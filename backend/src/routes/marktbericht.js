@@ -247,7 +247,20 @@ router.post('/hauscheck-objekt', authenticate, async function (req, res) {
     const ec = require('../services/einzelcheck'), hc = require('../services/hausCheck');
     const ref = Object.assign({}, j.data.ref || {}, { wert_stufe: (j.data.ref && j.data.ref.wert_stufe) || 3 });
     const m = ec.marktAus({ data: Object.assign({}, j.data, { ref: ref }) });
-    res.json({ verfuegbar: true, report_id: j.report_id, stand: j.created_at, wert: hc.hausWert(m.wert), belw: hc.belwAus(j.beleihungswert), umfeld: hc.umfeldAus(j.umfeld) });
+    /* v5180e1 · der volle gespeicherte Bericht (GET /reports/one, nur eigener Nutzer) fuer Markt am Ort, Region und Karte,
+       genauso aufbereitet wie beim bezahlten Haus-Check (hausCheck.marktAmOrt, regionAus, einzelcheck.karteHolen). Faellt still
+       weg, wenn der Bericht nicht lesbar ist. */
+    let voll = null, karte = null;
+    try {
+      const r1 = await forward('GET', '/reports/one', { query: 'id=' + encodeURIComponent(j.report_id) + '&user_id=' + encodeURIComponent(req.user.id) });
+      if (r1.status === 200 && r1.data && r1.data.data) voll = { data: Object.assign({}, r1.data.data, { ref: ref }) };
+    } catch (e) { voll = null; }
+    const mv = voll ? ec.marktAus(voll) : m;
+    try { const kt = await ec.karteHolen((voll && voll.data.address) || j.data.address); if (kt) karte = kt.bild; } catch (e) { karte = null; }
+    res.json({ verfuegbar: true, report_id: j.report_id, stand: j.created_at, wert: hc.hausWert(m.wert), belw: hc.belwAus(j.beleihungswert), umfeld: hc.umfeldAus(j.umfeld),
+      lage: mv.lage || null, vergleichsmiete: mv.vergleichsmiete || null, markt: mv.markt ? { qm: mv.markt.qm, miete_qm: mv.markt.miete_qm } : null, stichtag: mv.stichtag || null, karte,
+      am_ort: voll ? (function () { try { return hc.marktAmOrt(voll, mv); } catch (e) { return null; } })() : null,
+      region: voll ? (function () { try { return hc.regionAus(voll); } catch (e) { return null; } })() : null });
   } catch (e) { res.status(502).json({ error: 'mb_unreachable', message: e.message }); }
 });
 

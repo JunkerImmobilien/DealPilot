@@ -267,6 +267,18 @@
         + karte('', kz('Leerstand', d.leer === 'gut' ? 'niedrig' : d.leer ? 'erhöht' : '–', 'am Ort'))
         + karte('', kz('Bevölkerung', d.bev != null ? (d.bev > 0 ? '+' : '') + kom(d.bev, 1) + ' %' : '–', 'Entwicklung je Jahr'))
         + karte('', kz('Lage im Score', G[2].s == null ? '–' : G[2].s, 'aus Makrolage, Leerstand und Bevölkerung')) + '</div>'
+        + (function () {
+          var RG = B && B.region, AO = B && B.am_ort, z = [];
+          if (RG && RG.brw) z.push(zeile('Bodenrichtwert', RG.brw.stichtag ? 'Stichtag ' + RG.brw.stichtag.split('-').reverse().join('.') + (RG.brw.vor_qm ? ', davor ' + eur(RG.brw.vor_qm) + ' je m²' : '') : '', eur(RG.brw.qm) + ' je m²'));
+          if (RG && RG.zensus && RG.zensus.gemeinde) { var g0 = RG.zensus.gemeinde; if (g0.leerstand_pct != null) z.push(zeile('Leerstand', esc(g0.name || '') + ', Zensus 2022', pz(g0.leerstand_pct, 1))); if (g0.eigentum_pct != null) z.push(zeile('Eigentumsquote', esc(g0.name || ''), pz(g0.eigentum_pct, 1))); }
+          ((RG && RG.werte) || []).slice(0, 5).forEach(function (w) { z.push(zeile(esc(w.label), (w.gebiet ? esc(w.gebiet) : '') + (w.jahr ? ', ' + w.jahr : ''), (w.vorzeichen && w.wert > 0 ? '+' : '') + kom(w.wert, w.nachkomma != null ? w.nachkomma : 1) + ' ' + esc(w.einheit || ''))); });
+          var m = [];
+          if (AO && AO.wert) m.push(zeile('Marktpreisindikation', 'aus Angebotspreisen' + (AO.abschlag_pct ? ', nach ' + kom(AO.abschlag_pct, 0) + ' % Abschlag' : '') + ', kein Verkehrswert', eur(AO.wert)));
+          if (AO && AO.kauf && AO.kauf.median) m.push(zeile('Angebotspreise am Ort', 'Median' + (AO.kauf.n ? ' aus ' + AO.kauf.n + ' Angeboten' : '') + ', aktueller Marktdurchschnitt', eur(AO.kauf.median) + ' je m²'));
+          if (AO && AO.miete && AO.miete.median) m.push(zeile('Angebotsmieten am Ort', 'Median' + (AO.miete.n ? ' aus ' + AO.miete.n + ' Angeboten' : ''), kom(AO.miete.median, 2) + ' € je m²'));
+          if (AO && AO.preis_trend_pct != null) m.push(zeile('Preisentwicklung', 'je Jahr', (AO.preis_trend_pct > 0 ? '+' : '') + pz(AO.preis_trend_pct, 1)));
+          return (z.length || m.length) ? '<div class="eig-grid zwei" style="margin-top:12px">' + (z.length ? karte('Region', '<table class="eig-tab">' + z.join('') + '</table>') : '') + (m.length ? karte('Markt am Ort', '<table class="eig-tab">' + m.join('') + '</table>') : '') + '</div>' : '';
+        })()
         + karte('Umfeld', U && U.ok ? '<table class="eig-tab">' + U.kategorien.filter(function (c) { return c.naechster; }).slice(0, 12).map(function (c) {
             return zeile(esc(c.label), esc(c.naechster.name || ''), (c.naechster.luftlinie_m >= 1000 ? kom(c.naechster.luftlinie_m / 1000, 1) + ' km' : c.naechster.luftlinie_m + ' m') + (c.naechster.fuss_min ? ' · ' + c.naechster.fuss_min + ' Min.' : ''));
           }).join('') + '</table><p class="eig-hinweis">' + esc(U.vermerk || '') + '</p>' : '<p>Das Umfeld (Supermarkt, Schule, Arzt, Bus und Bahn) kommt mit dem Marktbericht Stufe 3 des Objekts.</p>', '');
