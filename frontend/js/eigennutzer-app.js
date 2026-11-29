@@ -77,6 +77,7 @@
     + '.eig-pill{display:inline-block;padding:2px 9px;border-radius:999px;font:600 11px Inter,sans-serif}'
     + '.eig-pill.gruen{background:rgba(63,165,108,.14);color:#2f8a57}.eig-pill.gelb{background:rgba(201,168,76,.18);color:#8a6d1f}.eig-pill.rot{background:rgba(184,98,92,.15);color:#9c4a44}.eig-pill.grau{background:rgba(127,127,127,.15);color:#6b6560}'
     + '.eig-in{width:100%;margin:4px 0 8px;padding:8px 10px;border-radius:9px;border:1px solid rgba(127,127,127,.4);font:500 14px Inter,sans-serif;background:transparent;color:inherit;box-sizing:border-box}'
+    + '.eig-card a{color:var(--wl-b8932f,#b8932f);text-decoration:none;font-weight:600}.eig-card a:hover{text-decoration:underline}'
     + '.eig-hinweis{font:400 11.5px/1.5 Inter,sans-serif;color:var(--muted,#8a826f);margin-top:8px}'
     + '.eig-btn{border:0;border-radius:999px;padding:9px 18px;font:600 13px Inter,sans-serif;cursor:pointer;background:var(--wl-c9a84c,#C9A84C);color:#1a1408}'
     + '.eig-btn.l{background:transparent;border:1px solid rgba(127,127,127,.45);color:inherit}'
@@ -276,8 +277,8 @@
       var szen = rs > 0 && F.tilg != null ? [az || null, (F.zins || 0) + 1, (F.zins || 0) + 2].filter(function (z, i, a) { return z != null && a.indexOf(z) === i; }).map(function (z) { return zeile('Anschluss zu ' + pz(z, 2), '', eur(rs * (z + F.tilg) / 1200)); }).join('') : '';
       return '<div class="eig-grid zwei">'
         + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', '', eur(F.d1)) + zeile('Zins', 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', 'anfänglich', pz(F.tilg, 1))
-          + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen + '</table>'
-          + (F.d1 == null ? '<p class="eig-hinweis">Unten im Reiter Finanzierung das Darlehen eintragen.</p>' : ''))
+          + zeile('Rate im Monat', '', F.d1 > 0 ? eur(F.rate) : '0 €', 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen + '</table>'
+          + (F.d1 == null ? '<p class="eig-hinweis">Unten im Reiter Finanzierung das Darlehen eintragen.</p>' : !(F.d1 > 0) ? '<p class="eig-hinweis">Ohne Darlehen gekauft. Für eine Finanzierung unten im Reiter Finanzierung das Darlehen eintragen.</p>' : ''))
         + karte('Leistbarkeit', '<label class="eig-lbl" for="eig_netto">Netto-Haushaltseinkommen im Monat</label><input id="eig_netto" class="eig-in" inputmode="decimal" placeholder="z. B. 5.200" value="' + (HH.netto != null ? esc(HH.netto.toLocaleString('de-DE')) : '') + '">'
           + (L ? '<p>' + (L.quote != null ? 'Rate und alle Wohnkosten liegen bei <b>' + pz(L.quote, 0) + '</b> vom Netto. ' + ampelPill(L.ampel) : 'Netto eintragen, dann rechnen wir die Belastung. Gut tragbar bis 40 %, knapp bis 50 %.') + '</p>'
             + '<table class="eig-tab">' + (L.aufstellung || []).map(function (x) { return zeile((x.teil ? '&nbsp;&nbsp;' : '') + esc(String(x.l).replace(/ \(.*\)$/, '')), x.herkunft ? esc(x.herkunft) : '', eur(x.eur), x.summe); }).join('') + '</table>' : '')
