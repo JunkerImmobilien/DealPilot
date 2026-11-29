@@ -6873,6 +6873,8 @@
   }
   /* eine Eingabe: Ziel zeigen, Band und Tafel, 2,5 s Pause, tippen, Standzeit (mindestens Sprech-/Lesedauer), 5 s Ruhe */
   async function kmEingabe(s, ziel, titel, text, tafel, sprich, aktion, nach) {
+    /* V1 · erst ins Bild scrollen, dann hervorheben: sonst lag der Rahmen beim AfA-Satz auf einer leeren Fläche (Webinar Kap. 6) */
+    try { var ze = typeof ziel === 'function' ? ziel() : null; if (ze && ze.scrollIntoView) { ze.scrollIntoView({ block: 'center' }); await warte(450); } } catch (e) {}
     if (Array.isArray(ziel)) await zeigeGruppe(ziel[0], ziel[1], 8); else if (ziel) await zeige(ziel, 10);
     kmTafel(tafel);
     s.zeile(titel, text); kmMerke(sprich, tafel);
@@ -7352,7 +7354,10 @@
           'Das ergibt eine Abschreibung von ' + (r6Id('afa_kalk') || 'einem festen Betrag') + ' im Jahr — Jahr für Jahr, ohne dass Geld fließt. Genau das macht vermietete Immobilien steuerlich interessant.', null,
           { was: 'Nichts, DealPilot rechnet die AfA.', warum: 'Gebäudeanteil am Kaufpreis mal AfA-Satz.', folge: 'Die AfA mindert das steuerliche Ergebnis Jahr für Jahr.' });
         var ein = r6TaxWert(/^Einnahmen V\+V/), wk = r6TaxWert(/^Werbungskosten gesamt/), erg = r6TaxWert(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/);
-        await zeige(function () { return r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/) || r6TaxItem(/^Einnahmen V\+V/); }, 8);
+        /* V1 · die sichtbare Kachel mit genau diesem Betrag hervorheben (vorher ein leerer Balken) */
+        var kvK = function () { var t = erg && [].filter.call(document.querySelectorAll('#s3-tax b, #s3-tax strong, #s3-tax span, #s3-tax div'), function (x) { return x.offsetWidth && x.children.length === 0 && r6Text(x) === erg; })[0]; return t ? (t.parentElement || t) : null; };
+        if (kvK()) { kvK().scrollIntoView({ block: 'center' }); await warte(400); await zeige(kvK, 8); }
+        else await zeige(function () { return r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/) || r6TaxItem(/^Einnahmen V\+V/); }, 8);
         await kmSag(s, 'Was im Jahr übrig bleibt', 'Einnahmen <b>' + (ein || '–') + '</b>, Werbungskosten ' + (wk || '–') + ', Ergebnis aus Vermietung <b>' + (erg || '–') + '</b>.',
           'Unten die Rechnung für das Jahr: Mieteinnahmen ' + (ein || 'aus den Wohnungen') + ', Werbungskosten ' + (wk || '') + ' — das sind Zinsen, Bewirtschaftung und Abschreibung. Das Ergebnis aus Vermietung: ' + (erg || 'siehe Bild') + '. Mit deinem Grenzsteuersatz verrechnet ergibt sich daraus der Cashflow nach Steuern.', null,
           { was: 'Nichts, das Ergebnis rechnet DealPilot.', warum: 'Zinsen, Kosten und AfA mindern die Einnahmen.', folge: 'Das Ergebnis bestimmt den Cashflow nach Steuern.' });
