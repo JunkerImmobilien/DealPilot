@@ -3194,6 +3194,9 @@
      Portfolio-Spiegel. Geklickt werden nur Reiter, Unter-Reiter und der
      Soll/Ist-Umschalter - kein Deal-Status, kein PDF, kein „Stand neu nehmen". */
   var R11_WESTERFELD = 'ae155d38-c0ea-462b-8b69-253e9eb311a8', R11_PARK = '0da7e9b6-da19-4910-8259-905f5ac10123';
+  /* V1 · Musterhof 8 Herford (2026-1188, im Bestand, mit eingelesenen Unterlagen) für die Szene „Haus und Unterlagen“:
+     die Westerfeldstr. 140 hat keine Unterlagen, das Video zeigte dort nur „Noch keine Unterlagen ausgewertet“ */
+  var R11_MH8 = 'efc78191-c258-4766-9aa4-1687965d991e';
   var R11_VERBOTEN = /scout|immowelt|wohnungsboerse|immonet|kleinanzeig/i;
   function r11Panel() { return [].filter.call(document.querySelectorAll('#ai-content .dp-pa-panel'), function (x) { return x.offsetWidth > 0; })[0] || null; }
   async function r11PaTab(re) {
@@ -10923,9 +10926,10 @@
         await b2oZeile(s, 'Steuer', 'Die Anlage V Jahr für Jahr. Grün heißt Verlust, die Steuer sinkt. Rot heißt Überschuss.');
       },
       async function (s) {   /* 5 · Haus & Unterlagen */
+        await l6Original(R11_MH8);
         await l6Tab(/^Haus/);
         await zeige(k5Karte(/Risiken aus den Unterlagen|Hausgeld/), 8);
-        await b2oZeile(s, 'Haus und Unterlagen', 'Oben die Risiken aus Protokollen und Abrechnungen, darunter Hausgeld, Rücklage und deine Dokumente.');
+        await b2oZeile(s, 'Haus und Unterlagen', 'Ein Objekt mit eingelesenen Unterlagen, Musterhof 8: oben die Risiken aus Protokollen und Abrechnungen, darunter Hausgeld, Rücklage und deine Dokumente.');
       }
     ]
   };
@@ -11161,9 +11165,11 @@
         await b2oZeile(s, 'Steuer', 'AfA, Gebäudeanteil und Grenzsteuersatz als Kacheln, darunter das Ergebnis aus Vermietung Jahr für Jahr.');
       },
       async function (s) {   /* 5 · Haus & Unterlagen */
+        await l6Original(R11_MH8);
         await l6Tab(/^Haus/);
         await zeige(l6Karte(/Risiken aus den Unterlagen|Unterlagen einlesen|Belege, Unterlagen/), 8);
-        await b2oZeile(s, 'Haus und Unterlagen', 'Mietverträge, Protokolle und Wirtschaftsplan einlesen. Die Risiken stehen oben.');
+        await b2oZeile(s, 'Haus und Unterlagen', 'Am Beispiel Musterhof 8 mit eingelesenen Unterlagen: Mietverträge, Protokolle und Wirtschaftsplan, die Risiken stehen oben.');
+        await l6Original(R11_WESTERFELD);
       },
       async function (s) {   /* 6 · Potenzial & Risiken */
         await l6Tab(/^Potenzial/);
@@ -11263,7 +11269,14 @@
       async function (s) {   /* 4 · Belege je Jahr */
         var b = function () { return k5Eng(rhIm(q('#s3-tax') || document.body, /Belege/), 160); };
         if (b()) await zeige(b, 8);
+        /* V1 · die Demo-Kopie hat keine Belege; statt einer leeren Leiste das Einlese-Fenster zeigen (nur ansehen, nichts hochladen) */
+        try { if (window.DpEingang && DpEingang.oeffnen) DpEingang.oeffnen(); } catch (e) {}
+        await warteAuf(function () { return q('#oabi-ov'); }, 5000);
+        await warte(500);
+        if (q('#oabi-ov')) await zeige(function () { var o = q('#oabi-ov'); return o && (o.firstElementChild || o); }, 8);
         await b2oZeile(s, 'Belege je Jahr', 'Belege einlesen, die Zuordnung zur Anlage V schlägt DealPilot vor. Umbuchen geht jederzeit.');
+        var ov15 = q('#oabi-ov');
+        if (ov15) { var zu15 = [].filter.call(ov15.querySelectorAll('button'), function (x) { return x.offsetWidth && /^(×|✕|Schließen|Abbrechen)$/.test((x.textContent || '').trim()); })[0]; if (zu15) zu15.click(); else ov15.remove(); }
       }
     ]
   };
