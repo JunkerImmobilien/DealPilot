@@ -2107,7 +2107,7 @@ function _calcImmediate(){
   var rs_dw = _dwAktiv ? DpDarlehenWeitere.restNach(_dwListe, (12 - _zbM1) + bindj * 12, _dwOpt) : 0;
   /* Plan je Projektionsjahr (Zins, Tilgung, Restschuld) - fuer EZB, Anschluss und cfRows */
   var _dwPlan = _dwAktiv ? DpDarlehenWeitere.plan(_dwListe, { basisJahr: _dwBy, monateJahr1: _zbM1,
-    jahre: Math.max(parseInt(g('btj') || '20', 10) || 20, bindj + 1) }) : [];
+    jahre: Math.max(parseInt(g('btj') || '15', 10) || 15, bindj + 1) }) : [];
   function _dwJahr(y) { return (_dwPlan[y - 1]) || { zins: 0, tilg: 0, rs_ende: 0 }; }
   State.dw_plan = _dwPlan;
   var rs_total = rs + rs2 + rs_dw;
@@ -2667,7 +2667,7 @@ function _calcImmediate(){
      Auswahl) tritt hinter den Marktbericht zurück. Gemessen Westerfeldstr. 146: Feld 567.000 € ohne Herkunft (Demodaten), Anker 740.000 €,
      Wertpuffer und Investment-PDF nannten trotzdem +22.000 € und „Marktwert (eigene Schätzung)“. */
   try { var _waE = State.wert_anker; if (_waE && _waE.wert > 0 && svw > 0 && !/^mpi/.test(_waE.art || '') && (_svwHerk === 'eigene' || !_svwHerkExpl)) wp_kpi = _waE.wert - kp; } catch (_eWe) {}
-  var btj=parseInt(g('btj')||'20');
+  var btj=parseInt(g('btj')||'15');   /* w1 29.11.2026: Vorgabe 15 statt 20 (Marcel), einheitlich mit dem 15-Jahres-Cashflow */
   /* v5110 GG6 · Marcel 26.11.2026 (Betrachtungszeitraum 15, die Steuer wird laenger angezeigt): bei leerem Feld rechnete die
      App still mit 20 Jahren, das Feld zeigte nichts. Jetzt steht der gerechnete Wert im Feld. Keine Rechenaenderung. */
   try { var _btjF = document.getElementById('btj'); if (_btjF && !String(_btjF.value || '').trim() && document.activeElement !== _btjF) _btjF.value = String(btj); } catch (_eBtj) {}
