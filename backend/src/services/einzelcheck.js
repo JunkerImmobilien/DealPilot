@@ -755,7 +755,8 @@ function zielAus(z) {
   const b = s(z.bestand_max_qm), nm = s(z.neu_max_qm);
   if (!b || !nm) return null;
   const f = _n(z.faktor);
-  return { bestand_max_qm: b, neu_max_qm: nm, neu_sicher_qm: s(z.neu_sicher_qm), mittel_qm: s(z.mittel_qm),
+  return { bestand_max_qm: b, bestand_zulaessig_qm: s(z.bestand_zulaessig_qm), neu_max_qm: nm, neu_zulaessig_qm: s(z.neu_zulaessig_qm), neu_sicher_qm: s(z.neu_sicher_qm), mittel_qm: s(z.mittel_qm),
+    warnung: z.warnung === 'wistg' || z.warnung === 'wucher' ? z.warnung : null,   /* M1 */
     faktor: (f > 1 && f <= 1.2) ? f : null, bremse_gilt: z.bremse_gilt === true ? true : (z.bremse_gilt === false ? false : null),
     neubau: z.neubau === true, ca: z.ca === true, bedingung: z.bedingung === true };
 }
