@@ -226,7 +226,7 @@
         + karte('Leistbarkeit', '<div class="eig-wert">' + (r.quote != null ? pz(r.quote, 0) : '–') + '</div>' + ampelPill(r.ampel) + '<p>' + (r.quote != null ? 'Rate und Wohnkosten vom Netto-Einkommen.' : 'Im Reiter Finanzierung das Netto eintragen.') + '</p>') + '</div>'
         + '<div class="eig-grid" style="margin-top:12px">'
         + karte('', kz(W ? W.name : 'Wert', W ? eur(W.betrag) : '–', W ? esc(W.quelle) : wertLaeuft ? 'Der Wert aus dem Marktbericht wird geholt …' : 'Im Reiter Haus den Marktbericht Stufe 3 abrufen.'))
-        + karte('', kz('Rate im Monat', eur(F.rate || r.rate), 'Zins ' + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest'))
+        + karte('', F.d1 > 0 ? kz('Rate im Monat', eur(F.rate || r.rate), 'Zins ' + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest') : kz('Rate im Monat', 'keine', 'Kauf ohne Darlehen. Im Reiter Finanzierung lässt sich eines eintragen.'))
         + karte('', kz('Ersparte Miete', eur(r.miete) + ' <span style="font-size:13px">im Monat</span>', esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert'))
         + karte('', kz('Kaufen oder mieten', r.jahr ? 'ab Jahr ' + r.jahr : 'nicht in 20 J.', r.jahr ? 'Ab dann ist Kaufen günstiger als Mieten und Anlegen.' : 'In 20 Jahren wird Kaufen hier nicht günstiger.')) + '</div>'
         + karte('Kurzurteil', '<ul>' + (K.urteil || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '')
@@ -288,8 +288,8 @@
       var rs = F.rs, ra = F.rate_an, az = F.anschl_z;
       var szen = rs > 0 && F.tilg != null ? [az || null, (F.zins || 0) + 1, (F.zins || 0) + 2].filter(function (z, i, a) { return z != null && a.indexOf(z) === i; }).map(function (z) { return zeile('Anschluss zu ' + pz(z, 2), '', eur(rs * (z + F.tilg) / 1200)); }).join('') : '';
       return '<div class="eig-grid zwei">'
-        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', '', eur(F.d1)) + zeile('Zins', 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', 'anfänglich', pz(F.tilg, 1))
-          + zeile('Rate im Monat', '', F.d1 > 0 ? eur(F.rate) : '0 €', 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen + '</table>'
+        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', '', F.d1 > 0 ? eur(F.d1) : 'keines')
+          + (F.d1 > 0 ? zeile('Zins', 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', 'anfänglich', pz(F.tilg, 1)) + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen : zeile('Rate im Monat', 'Kauf ohne Darlehen', 'keine', 1)) + '</table>'
           + (F.d1 == null ? '<p class="eig-hinweis">Unten im Reiter Finanzierung das Darlehen eintragen.</p>' : !(F.d1 > 0) ? '<p class="eig-hinweis">Ohne Darlehen gekauft. Für eine Finanzierung unten im Reiter Finanzierung das Darlehen eintragen.</p>' : ''))
         + karte('Leistbarkeit', '<label class="eig-lbl" for="eig_netto">Netto-Haushaltseinkommen im Monat</label><input id="eig_netto" class="eig-in" inputmode="decimal" placeholder="z. B. 5.200" value="' + (HH.netto != null ? esc(HH.netto.toLocaleString('de-DE')) : '') + '">'
           + (L ? '<p>' + (L.quote != null ? 'Rate und alle Wohnkosten liegen bei <b>' + pz(L.quote, 0) + '</b> vom Netto. ' + ampelPill(L.ampel) : 'Netto eintragen, dann rechnen wir die Belastung. Gut tragbar bis 40 %, knapp bis 50 %.') + '</p>'

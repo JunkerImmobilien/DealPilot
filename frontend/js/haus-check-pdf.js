@@ -78,7 +78,9 @@
     var zeile = function (l, klein, w, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + (w === null ? '' : '<td class="z">' + w + '</td>') + '</tr>'; };
     var kachel = function (l, v, s) { return '<div class="kachel"><span>' + l + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>'; };
     var leist = (e.gruppen || []).filter(function (x) { return x.k === 'Leistbarkeit'; })[0] || null;
-    var zinsSatz = 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 0) + ' Tilgung';
+    /* v5180e1e · Barkauf: ohne Darlehen keine Zins- und Tilgungsangabe (vorher „Rate 0 €, 4,56 % Zins“), Tilgung mit Nachkommastelle */
+    var BAR = !(F.darlehen > 0);
+    var zinsSatz = BAR ? 'Kauf ohne Darlehen, also ohne Rate' : 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 1) + ' Tilgung';
 
     var S = [];    /* [kurztitel, html ohne Kopf/Fuß] */
     var KAP = [];  /* Inhaltsverzeichnis: [nr, titel, seitenindex] */
@@ -100,7 +102,7 @@
       + '<p class="unter">' + [esc((O.adresse || '').split(',')[0]), zahl(O.wfl) + ' m² Wohnfläche', !ETW && O.gsfl ? zahl(O.gsfl) + ' m² Grundstück' : '', 'Baujahr ' + D.jahr(O.baujahr), 'Kaufpreis ' + eur(O.kaufpreis)].filter(Boolean).join(' · ') + '</p>'
       + '<div class="score"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#efebe2" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="' + hex(H.haus.score) + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + U2.toFixed(1) + '" stroke-dashoffset="' + (U2 * (1 - H.haus.score / 100)).toFixed(1) + '"/></svg><b>' + H.haus.score + '</b></div>'
       + '<div class="urteil"><p class="ober">Ist das Haus gut?</p><h2>' + esc(H.haus.stufe.wort) + '. ' + esc(urteilKurz) + '</h2><p style="margin:1.5mm 0 0;color:var(--mut)">Für dich als Selbstnutzer: Preis, Zustand und Lage ergeben den Haus-Score. Ob es zu deinem Einkommen passt, steht getrennt in der Leistbarkeit.</p></div></div>'
-      + '<div class="kacheln">' + deckWert + kachel('Ersparte Miete', eur(H.miete.monat), 'im Monat, ortsüblich') + kachel('Rate', eur(F.rate), 'im Monat, ' + pct(F.zins_pct, 2) + ' Zins')
+      + '<div class="kacheln">' + deckWert + kachel('Ersparte Miete', eur(H.miete.monat), 'im Monat, ortsüblich') + (BAR ? kachel('Rate', 'keine', 'Kauf ohne Darlehen') : kachel('Rate', eur(F.rate), 'im Monat, ' + pct(F.zins_pct, 2) + ' Zins'))
       + kachel('Kaufen lohnt', KM.jahr ? 'ab Jahr ' + KM.jahr : 'nicht in 20 J.', 'gegen Mieten und Anlegen') + '</div>'
       + '<table><tr><th>Stand</th><th>Grundlage</th><th>Bewertungsstichtag</th></tr><tr><td>' + D.datum(new Date()) + '</td><td>deine Angaben, amtliche Daten, Marktdaten</td><td>' + (e.stichtag ? D.datum(e.stichtag) : D.datum(new Date())) + '</td></tr></table>']);
 
@@ -227,7 +229,7 @@
     var lb = '<p class="ober">' + kapNr() + ' · Leistbarkeit</p><h2>Was dich das Haus im Monat kostet</h2><p class="unter">Gerechnet mit ' + esc(zinsSatz) + '.</p>'
       + '<table class="eng"><tr><th>Finanzierung</th><th class="z">Betrag</th></tr>' + zeile('Kaufpreis', '', eur(O.kaufpreis)) + zeile('Kaufnebenkosten', 'Kapitel Kaufnebenkosten', eur(NK.summe))
       + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile('Darlehen', '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
-      + zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1)) + '</table>'
+      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
       + '<div class="zwei"><div><h3>Monatliche Belastung</h3><table class="eng">' + haupt.map(function (x) {
         return zeile(esc(x.k === 'uebrige' ? 'Nebenkosten ohne Heizung' : x.l), x.k === 'uebrige' ? 'Posten rechts' : esc(x.herkunft || ''), eur(x.eur)); }).join('')
       + (sum ? zeile('Wohnkosten im Monat', '', eur(sum.eur), 'summe') : '')
