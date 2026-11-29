@@ -1,0 +1,66 @@
+/* demo-hero-3d-1 · Bildschirm des Laptops (iframe, feste Breite 1100, skaliert von demo-hero-3d.js).
+   Gold immer über var(--wl-…), Statusfarben fest. */
+html,body{margin:0;height:100%;overflow:hidden}
+body.scr{width:1240px;min-height:775px;height:100%;background:#050505;color:#f3efe6;font:14px/1.5 var(--body);
+  background:radial-gradient(900px 500px at 78% 40%, color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 10%, transparent), transparent 70%), #050505}
+
+.scr-bar{height:56px;display:flex;align-items:center;gap:22px;padding:0 28px;border-bottom:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(#0d0c0a,#080807)}
+.scr-logo{height:26px;width:auto;display:block}
+.scr-pfad{font:600 12px/1 var(--mono);letter-spacing:.06em;color:#8d877a;text-transform:uppercase}
+.scr-pfad i{font-style:normal;margin:0 6px;color:#5b564c}
+.scr-pfad b{color:#e6dfcf;font-weight:600}
+.scr-status{margin-left:auto;font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--wl-e8cc7a, #E8CC7A);display:flex;align-items:center;gap:8px}
+.scr-status .dot{width:7px;height:7px;border-radius:50%;background:#3FA56C;box-shadow:0 0 0 4px rgba(63,165,108,.18)}
+
+.scr-main{display:grid;grid-template-columns:340px 1fr;gap:28px;padding:0 26px;align-content:center;height:calc(100% - 56px);box-sizing:border-box}
+
+/* ── links: Exposé, Adresse, Kacheln ───────────────────────────────── */
+.scr-links{display:flex;flex-direction:column;gap:18px}
+.scr-drop{border:1.5px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);border-radius:14px;padding:18px;
+  background:rgba(255,255,255,.025)}
+.scr-datei{display:flex;align-items:center;gap:14px;background:#14120e;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;
+  opacity:0;transform:translate(-40px,-26px) rotate(-6deg);transition:opacity .5s, transform .8s cubic-bezier(.2,.9,.25,1.15)}
+.scr-datei b{display:block;font:600 15px/1.2 var(--disp);color:#fff}
+.scr-datei small{display:block;color:#8d877a;font-size:12px;margin-top:3px}
+.scr-pdf{width:38px;height:46px;border-radius:6px;background:#B8625C;color:#fff;font:800 11px/46px var(--mono);text-align:center;flex:0 0 auto}
+.scr-haken{margin-left:auto;width:26px;height:26px;border-radius:50%;background:#3FA56C;color:#fff;display:grid;place-items:center;font-weight:800;
+  transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.scr-lauf{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+.scr-lauf i{display:block;height:100%;width:0;background:linear-gradient(90deg, var(--wl-e8cc7a, #E8CC7A), var(--wl-c9a84c, #C9A84C) 55%, var(--wl-b8932f, #b8932f));
+  transition:width 1s cubic-bezier(.5,0,.3,1)}
+.scr-lauf-t{font:600 11px/1 var(--mono);letter-spacing:.05em;color:#8d877a;margin-top:10px;opacity:0;transition:opacity .4s}
+
+.scr-adr{display:flex;flex-direction:column;gap:6px;background:#0e0d0b;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:12px 14px;position:relative}
+.scr-adr span{font:700 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#8d877a}
+.scr-adr b{font:500 16px/1.3 var(--body);color:#fff;min-height:21px;display:inline}
+.scr-cursor{position:absolute;width:2px;height:18px;background:var(--wl-e8cc7a, #E8CC7A);bottom:13px;left:14px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.scr-kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scr-kacheln div{background:#0f0e0b;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 15px;
+  opacity:.35;transform:translateY(8px);transition:opacity .5s, transform .5s, border-color .5s}
+.scr-kacheln div.an{opacity:1;transform:none;border-color:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent)}
+.scr-kacheln span{display:block;font:700 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8d877a}
+.scr-kacheln b{display:block;font:700 26px/1.1 var(--disp);color:#fff;margin-top:8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.scr-kacheln [data-k="cf"] b,.scr-kacheln [data-k="bmy"] b{color:#5cc28a}
+.scr-fuss{font:500 11px/1.4 var(--mono);color:#6f695e;margin:auto 0 30px}
+
+/* ── rechts: dieselbe Hero-Karte wie auf der Startseite ────────────── */
+.scr-hero.hero{min-height:0;padding:0;margin:0;background:none;overflow:visible;display:block;position:relative}
+.scr-hero .idscard{margin:6px 0 0 !important;max-width:none}
+.scr-hero .n6-hk{width:100%}
+
+/* Schmal (Eltern-Seite ≤ 980 px): Tablet hochkant, iframe 680 px breit, eine Spalte */
+@media (max-width:900px){
+  body.scr{width:680px}
+  .scr-pfad{display:none}
+  .scr-main{grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 20px;align-content:start}
+  .scr-links{gap:12px}
+  .scr-adr,.scr-fuss,.scr-lauf,.scr-lauf-t{display:none}
+  .scr-drop{padding:10px}
+  .scr-kacheln{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .scr-kacheln div{padding:10px}
+  .scr-kacheln b{font-size:19px}
+}
