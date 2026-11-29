@@ -44,7 +44,7 @@
     ['fin', 'Finanzierung', 'bank'], ['kaufen', 'Kaufen oder mieten', 'euro'], ['foerder', 'Förderung', 'handshake'], ['unterlagen', 'Unterlagen', 'fileText']];
   /* echter Eingabeabschnitt unter der Auswertung */
   var SEC = { haus: 's0', preis: 's1', fin: 's3' };
-  var aktiv = 'ueberblick', R = null, D = null, B = null, Bref = null, rechnetGerade = false, sig0 = '';
+  var wertLaeuft = false, aktiv = 'ueberblick', R = null, D = null, B = null, Bref = null, rechnetGerade = false, sig0 = '';
   /* nur im Speicher dieser Seite */
   var HH = { netto: null, kinder: null, hhe: null, erste: true, kfwZins: {} };
 
@@ -57,7 +57,7 @@
     + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
     + '.eig-schalter{display:inline-flex;gap:2px;align-items:center;padding:3px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06)}'
     + '.eig-schalter span{font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a826f);padding:0 8px 0 6px}'
-    + '.eig-schalter button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:600 12px Inter,sans-serif;color:inherit;cursor:pointer}'
+    + '.eig-schalter button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:600 12px Inter,sans-serif;color:var(--text,#2a2727);cursor:pointer}nav.tabs .eig-schalter button:not(.an){color:#d9d2c3}'
     + '.eig-schalter button.an{background:var(--wl-c9a84c,#C9A84C);color:#1a1408}'
     + '.eig-schalter-zeile{display:flex;justify-content:flex-end;margin:0 0 10px}'
     + 'nav.eig-tabs .eig-schalter{margin-left:auto}'
@@ -120,9 +120,9 @@
     var ref = window._currentObjKey || null;
     if (!ref || !window.Auth || typeof Auth.apiCall !== 'function') return Promise.resolve(null);
     if (Bref === ref && B) return Promise.resolve(B);
-    var F = fin();
-    return Auth.apiCall('/marktbericht/hauscheck-objekt', { method: 'POST', body: { ref: ref, darlehen: F.d1 || null, objektart: art() } })
-      .then(function (b) { Bref = ref; B = b && b.verfuegbar ? b : { verfuegbar: false }; return B; }).catch(function () { return null; });
+    var F = fin(); wertLaeuft = true;
+    return Auth.apiCall('/marktbericht/hauscheck-objekt', { method: 'POST', timeout: 90000, body: { ref: ref, darlehen: F.d1 || null, objektart: art() } })
+      .then(function (b) { wertLaeuft = false; Bref = ref; B = b && b.verfuegbar ? b : { verfuegbar: false }; return B; }).catch(function () { wertLaeuft = false; return null; });
   }
   function wertInfo() {
     var W = B && B.verfuegbar && B.wert && B.wert.verfuegbar ? B.wert : null;
@@ -140,10 +140,11 @@
     var e = eingabe();
     if (!(e.kp > 0 && e.wfl > 0 && e.bj > 1000)) { R = null; zeichnen(); return; }
     rechnetGerade = true;
-    Promise.all([E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte') }), wertHolen()]).then(function (x) {
-      D = x[0]; var W = wertInfo(); e.wert = W ? { betrag: W.betrag } : null;
-      R = E.rechne(e, D);
-    }).catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen(); });
+    var mitWert = function () { var W = wertInfo(); var x = Object.assign({}, e, { wert: W ? { betrag: W.betrag } : null }); R = E.rechne(x, D); };
+    /* erst ohne Warten auf den Marktbericht rechnen (der erste Abruf des Umfelds dauert), dann mit Wert nachziehen */
+    E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte') }).then(function (d) { D = d; mitWert(); })
+      .catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen();
+        var vorher = B; wertHolen().then(function () { if (B !== vorher && D) { mitWert(); zeichnen(); } }); });
   }
 
   /* ── Bausteine ─────────────────────────────────────────────────────── */
@@ -223,7 +224,7 @@
         + '<div class="eig-grid">' + G.slice(0, 3).map(function (g) { return karte(g.k, '<div class="eig-wert" style="color:' + farbe(g.s) + '">' + (g.s == null ? '–' : g.s) + '<span style="font-size:13px;color:var(--muted,#8a826f)"> / 100</span></div>' + balken(g.s) + '<p>' + esc(g.t) + '</p>'); }).join('')
         + karte('Leistbarkeit', '<div class="eig-wert">' + (r.quote != null ? pz(r.quote, 0) : '–') + '</div>' + ampelPill(r.ampel) + '<p>' + (r.quote != null ? 'Rate und Wohnkosten vom Netto-Einkommen.' : 'Im Reiter Finanzierung das Netto eintragen.') + '</p>') + '</div>'
         + '<div class="eig-grid" style="margin-top:12px">'
-        + karte('', kz(W ? W.name : 'Wert', W ? eur(W.betrag) : '–', W ? esc(W.quelle) : 'Im Reiter Haus den Marktbericht Stufe 3 abrufen.'))
+        + karte('', kz(W ? W.name : 'Wert', W ? eur(W.betrag) : '–', W ? esc(W.quelle) : wertLaeuft ? 'Der Wert aus dem Marktbericht wird geholt …' : 'Im Reiter Haus den Marktbericht Stufe 3 abrufen.'))
         + karte('', kz('Rate im Monat', eur(F.rate || r.rate), 'Zins ' + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest'))
         + karte('', kz('Ersparte Miete', eur(r.miete) + ' <span style="font-size:13px">im Monat</span>', esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert'))
         + karte('', kz('Kaufen oder mieten', r.jahr ? 'ab Jahr ' + r.jahr : 'nicht in 20 J.', r.jahr ? 'Ab dann ist Kaufen günstiger als Mieten und Anlegen.' : 'In 20 Jahren wird Kaufen hier nicht günstiger.')) + '</div>'
