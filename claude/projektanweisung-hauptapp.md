@@ -45965,3 +45965,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 **Commit:** Rückmerge 7dfd89d27, QQ6 21e88bb08.
 **Nachweis:** Prüfer eigennutzer, hauscheck, wertermittlung (B10k), nebenkosten, buster, vorschau, jahreswerte, gold-audit grün.
 **Rest:** siehe wissen/2026-11-27.md (Videos Schritt 2 offen, drei App-Fehler, M10a-Rohdateien löschen, Abnahmen Marcel).
+
+## Rollout-Journal · 29.11.2026 — Betrachtungszeitraum 15, Haus-Check abgenommen
+
+**Was:** Ein leerer Betrachtungszeitraum rechnet mit 15 statt 20 Jahren (v5170w1, calc.js 2×, immokalk-import.js), Buster calc.js und immokalk-import.js v5170w1. Marcel hat den Haus-Check auf Prod abgenommen („Haus check hat funktioniert“). Die liegengebliebenen Ü3-Objekte sind auf Staging nicht mehr vorhanden.
+**Commit:** v5170w1 `3dd62d81b` (Hash auf main im Rollout).
+**Nachweis:** steuerjahr 43 grün, flow-berechnen RC 0, score-ketten 216 Punkte gleich, buster-ebenen sauber.
+**Rest:** Bewertungs-Mail verschickt Marcel (`Dateien/GEO/Bewertungen-Mail.md`).

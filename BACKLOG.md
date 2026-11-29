@@ -42,10 +42,13 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - [ ] Nebenkosten Haus-Check, offen aus PP6: Müll je Kreis (keine freie amtliche Quelle gefunden), Abwasserentgelt direkt (Regionaldatenbank führt es nicht regional, nur Landesämter als PDF), Grundsteuer nach der Reform (Hebesätze 2025), Rundungsversatz schnellcheck (€/m² gerundet, Kern 22/43 statt 23/44 €).
 - [x] 26.11.2026 Haus-Check: Netto nur im Browser (1.0.256), Bericht im Muster-Aufbau mit Markt am Ort und Originallogo (1.0.257), Zins/Tilgung/Zustand/Geschosse und Region (1.0.259), PP6, main 20bb8942.
 - [ ] Haus-Check offen aus PP6: Altersstruktur und Wohnungsbestand im Bericht (fehlen in der mb-Antwort), bei drei und mehr Geschossen Vergleichs- oder Ertragswert führen lassen (Verfahrenswahl im mb-Kern), Prod-PDF einmal durch einen echten Kauf nachmessen.
-- [ ] **Abnahmekauf mit Erstattung (Marcel)** nach `Dateien/Konzepte/Eigennutzer-Bericht-Muster/Abnahme-Haus-Check-Prod.md`.
+- [x] 29.11.2026 **Abnahmekauf mit Erstattung (Marcel) bestanden** (Marcel: „Haus check hat funktioniert“), nach `Dateien/Konzepte/Eigennutzer-Bericht-Muster/Abnahme-Haus-Check-Prod.md`.
 - [ ] App-Knopf „Haus-Check als PDF“ am echten Objekt mit Stufe-3-Bericht im Browser abnehmen (Staging-Abnahmepunkt, Route ohne Anmeldung 401 gemessen).
 - [x] 26.11.2026 Score angeglichen: nach dem Kauf rechnet das Ergebnis oben mit dem Wert (v5130kkk6).
 - [x] 26.11.2026 Haus-Check: Anrechnung aufs Abo wie beim Einzel-Check (Marcel), gebaut v5130kkk6.
+- [x] 29.11.2026 Betrachtungszeitraum: leeres Feld rechnet mit 15 statt 20 Jahren (Marcel „ja passt“), v5170w1.
+- [x] 29.11.2026 Liegengebliebene Ü3-Objekte Parkstr. 9 (f8d1538f) und Lindenallee 14 (db2414ed): Marcel „ja weg“; auf Staging gemessen nicht mehr vorhanden, nichts zu tun.
+- [ ] Bewertungen G2, Capterra, OMR: Mail an Nutzer und Partner liegt in Dateien/GEO/Bewertungen-Mail.md, Marcel verschickt.
 - [ ] Gemischter Fall MFH „eine Einheit selbst, Rest vermietet“: heute abgewiesen mit „Für Mehrfamilienhäuser den Modus Vermieten nutzen“. Offen, ob ein eigener Mischmodus kommt.
 - **MM6 v5130 Modernisierung in der Mietnäherung:** Prod nach Marcels OK. Faktor Neuvermietung je Kreis: `node tools/neuvermietung-faktor-ableiten.mjs --prod` monatlich, ab 20 Messungen je Kreis Schreibweg bauen (Untergrenze 1,20). Modernisierungs-Zuschlag mit mehr Mietspiegeln nachmessen (bisher nur Kreise Unna und Herford).
 
