@@ -252,33 +252,62 @@ const param = {
 {
   const { mietspiegelWerteFuer } = await import(pathToFileURL(path.join(MS, 'werte.js')).href);
   const WD = path.join(MS, 'werte');
-  const STUFEN = [{ ab: 14, re: /modernisierung_ueberwiegend|energetische_vollmodernisierung|vollmodernis|kernsanierung|komplettsanier/i, name: 'überwiegend bzw. umfassend modernisiert' },
+  /* M1 · 29.11.2026 · Stufen nach den Klassen der Anlage 2 ImmoWertV (Marcel: „die Tabelle taugt“):
+     6–10 mittlerer Modernisierungsgrad · 11–17 überwiegend modernisiert · ab 18 umfassend modernisiert.
+     Bis M1 hieß es „ab 14“ (überwiegend und umfassend zusammen) und „ab 6“, 11 bis 13 Punkte bekamen nur den kleinen
+     Zuschlag. Gelesen werden beide Satzformen (alt wert/einheit, neu werte/art eur_qm|pct|faktor). Je KREIS (AGS
+     5-stellig) zählt ein Median, damit ein Kreis-Mietspiegel mit vielen Gemeinden nicht die Stufe stellt. Dazu
+     amtliche Belege aus Mietspiegeln, die nicht als Wertedatei im Register liegen (Recherche 29.11.2026, nur die
+     Prozentzahl mit Fundstelle, keine Tabelle). */
+  const STUFEN = [
+    { ab: 18, re: /energetische_vollmodernisierung|vollmodernis|vollsanier|kernsanier|komplettsanier|^energetisch_modernisiert$/i, name: 'umfassend modernisiert' },
+    { ab: 11, re: /modernisierung_ueberwiegend|^modernisiert$|^energetisch_saniert$|teilmodernis/i, name: 'überwiegend modernisiert' },
     { ab: 6, re: /modernisierung_mittel/i, name: 'mittlerer Modernisierungsgrad' }];
-  const je = STUFEN.map(() => new Map());
+  const EXTERN = [
+    { stufe: 18, gemeinde: 'Freiburg im Breisgau', pct: 16, beleg: 'Mietspiegel 2025/2026, Vollmodernisierung ab 1996 (ab 2021: +22 %)', url: 'https://www.freiburg.de/servicebw/Mietspiegel_2025_2026.pdf' },
+    { stufe: 18, gemeinde: 'Augsburg', pct: 21, beleg: 'Mietspiegel 2025, Vollmodernisierung seit 2011, Baujahr vor 2000', url: 'https://www.augsburg.de/fileadmin/user_upload/buergerservice_rathaus/wohnen_bauen/mietspiegel/251128_Mietspiegel-Broschuere_DIN_A4-WEB-v06-web.pdf' },
+    { stufe: 18, gemeinde: 'Mannheim', pct: 14, beleg: 'Mietspiegel 2025/2026, Vollsanierung seit 2012', url: 'https://www.mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf' },
+    { stufe: 11, gemeinde: 'Koblenz', pct: 8, beleg: 'Mietspiegel 2025/2026, umfassend modernisiert nach Punkten (11 bis 18)', url: 'https://www.koblenz.de/downloads/aemter-und-eigenbetriebe/statistikstelle/bauen-und-wohnen/mietspiegel/mietspiegel-koblenz-2025-2026.pdf' },
+    { stufe: 6, gemeinde: 'Mannheim', pct: 6, beleg: 'Mietspiegel 2025/2026, mindestens drei Einzelmaßnahmen', url: 'https://www.mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf' }];
+  const zahlVon = (z) => { const v = z.werte != null ? z.werte : z.wert; return typeof v === 'number' ? v : null; };
+  const pctVon = (z, mittel) => {
+    const v = zahlVon(z); if (v == null) return null;
+    const art = String(z.art || z.einheit || '').toLowerCase();
+    if (art === 'faktor') return (v - 1) * 100;
+    if (/pct|prozent|%/.test(art)) return v;
+    return v / mittel * 100;   /* eur_qm */
+  };
+  const je = STUFEN.map(() => new Map());   /* Kreis -> [{pct, ags, gemeinde}] */
   for (const f of fs.readdirSync(WD).filter((x) => x.endsWith('.json')).sort()) {
     let w; try { w = JSON.parse(fs.readFileSync(path.join(WD, f), 'utf8')); } catch (e) { continue; }
     if (w.freigabe === 'gesperrt') continue;
     const zs = [].concat((w.tabelle || {}).zuschlaege || [], (w.regression || {}).faktoren || []);
     const base = mietspiegelWerteFuer(w, { baujahr: 1975, wfl: 70, merkmale: {} });
     if (!base || !(base.mittel > 0)) continue;
-    const dok = String(w.url || w.dokument || f);
+    const kreis = f.slice(0, 5);
     STUFEN.forEach((st, i) => {
-      const z = zs.find((x) => st.re.test(String(x.merkmal || '')) && Number(x.wert) > 0);
-      if (!z || je[i].has(dok)) return;
-      const pct = /pct|prozent|%/i.test(String(z.einheit || '')) ? Number(z.wert) : Number(z.wert) / base.mittel * 100;
-      if (pct > 0 && pct < 60) je[i].set(dok, { pct, ags: f.slice(0, 8), gemeinde: w.gemeinde || null });
+      /* je Datei der höchste passende Zuschlag dieser Stufe (z. B. Kernsanierung seit 2016 vor 2002–2015) */
+      const kand = zs.filter((x) => st.re.test(String(x.merkmal || ''))).map((x) => pctVon(x, base.mittel)).filter((p) => p > 0 && p < 60);
+      if (!kand.length) return;
+      const pct = Math.max.apply(null, kand);
+      if (!je[i].has(kreis)) je[i].set(kreis, []);
+      je[i].get(kreis).push({ pct, ags: f.slice(0, 8), gemeinde: w.gemeinde || null });
     });
   }
   const loso = (arr) => { if (arr.length < 3) return null; let fm = 0, f0 = 0;
     arr.forEach((x, i) => { const m = med(arr.filter((_, j) => j !== i)); fm += Math.abs(x - m); f0 += Math.abs(x); });
     return { mae_mit_pp: r3(fm / arr.length), mae_ohne_pp: r3(f0 / arr.length) }; };
-  const stufen = STUFEN.map((st, i) => { const a = [...je[i].values()].map((x) => x.pct);
-    return a.length ? { ab_punkte: st.ab, pct: Math.round(med(a) * 10) / 10, n_dokumente: a.length, name: st.name, loso: loso(a),
-      dokumente: [...je[i].values()].map((x) => ({ ags: x.ags, gemeinde: x.gemeinde, pct: Math.round(x.pct * 10) / 10 })) } : null; }).filter(Boolean);
-  if (stufen.length) param.modernisierung = { stufen, bezug: 'Zuschlag in % auf Mittel, oben und unten der Näherung, Punkte nach Anlage 2 ImmoWertV (Feld mod_punkte)',
-    verfahren: 'Median der Modernisierungs-Zuschläge freier Mietspiegel (Baujahr 1975, 70 m²), je Dokument einmal; Leave-one-Dokument-out',
-    nicht_genommen: 'Baujahr-Verschiebung über die Restnutzungsdauer (Anlage 2): trägt an denselben Mietspiegeln nur rund 13 % statt 22 %' };
-  if (stufen.length) console.log('Modernisierung: ' + stufen.map((s) => 'ab ' + s.ab_punkte + ' Punkten +' + s.pct + ' % (n ' + s.n_dokumente + ', LOO ' + (s.loso ? s.loso.mae_mit_pp + ' statt ' + s.loso.mae_ohne_pp + ' Pp' : '–') + ')').join(' · '));
+  const stufen = STUFEN.map((st, i) => {
+    const gruppen = [...je[i].entries()].map(([kreis, l]) => ({ kreis, pct: med(l.map((x) => x.pct)), n: l.length, gemeinden: l.map((x) => x.gemeinde).filter(Boolean) }));
+    const ext = EXTERN.filter((x) => x.stufe === st.ab);
+    const a = gruppen.map((g) => g.pct).concat(ext.map((x) => x.pct));
+    return a.length ? { ab_punkte: st.ab, pct: Math.round(med(a) * 10) / 10, n_quellen: a.length, name: st.name, loso: loso(a),
+      register: gruppen.map((g) => ({ kreis: g.kreis, gemeinden: g.gemeinden, pct: Math.round(g.pct * 10) / 10 })),
+      extern: ext.map((x) => ({ gemeinde: x.gemeinde, pct: x.pct, beleg: x.beleg, url: x.url })) } : null; }).filter(Boolean);
+  if (stufen.length) param.modernisierung = { stufen, bezug: 'Zuschlag in % auf Mittel, oben und unten der Näherung, Punkte nach Anlage 2 ImmoWertV (Feld mod_punkte), Klassen 6–10, 11–17, ab 18',
+    verfahren: 'Median der Modernisierungs-Zuschläge (Baujahr 1975, 70 m²): je Kreis ein Median aus den freien Mietspiegeln des Registers plus amtliche Einzelbelege; Leave-one-Quelle-out',
+    nicht_genommen: 'Baujahr-Verschiebung über die Restnutzungsdauer (Anlage 2): trägt an denselben Mietspiegeln nur rund 13 % statt 22 %. Einzelmaßnahmen (Bad, Fenster, Heizung) zählen nicht als Stufe' };
+  if (stufen.length) console.log('Modernisierung: ' + stufen.map((s) => 'ab ' + s.ab_punkte + ' Punkten +' + s.pct + ' % (n ' + s.n_quellen + ', LOO ' + (s.loso ? s.loso.mae_mit_pp + ' statt ' + s.loso.mae_ohne_pp + ' Pp' : '–') + ')').join(' · '));
 }
 const neu = JSON.stringify(param, null, 1) + '\n';
 const alt = fs.existsSync(NAEHERUNG_DATEI) ? fs.readFileSync(NAEHERUNG_DATEI, 'utf8') : '';

@@ -479,7 +479,8 @@
         qm: q2, monat: Math.round(q2 * wfl * 100) / 100, basis_qm: bq > 0 ? bq : null, maximum_qm: mq,
         gedeckelt: bq > mq + 0.004, obergrenze_qm: mq, bremse_gilt: mx.bremse_gilt, ungeprueft: mx.bremse_gilt == null,
         markt_begrenzt: bq > 0 && bq < mq - 0.004, ohne_markt: !(bq > 0),
-        spanne: { konservativ_qm: zahl(mx.konservativ_qm), bestand_max_qm: zahl(mx.bestand_max_qm), maximum_qm: mq, ca: !!mx.ca,
+        spanne: { konservativ_qm: zahl(mx.konservativ_qm), bestand_max_qm: zahl(mx.bestand_max_qm), bestand_zulaessig_qm: zahl(mx.bestand_zulaessig_qm), neu_zulaessig_qm: zahl(mx.neu_zulaessig_qm), maximum_qm: mq, ca: !!mx.ca,
+          warnung: mx.warnung || null, stand: mx.stand || null,   /* M1 */
           bedingung: mx.bedingung || null, texte: mx.texte || [], hinweis: mx.hinweis || null },
         text: (mx.texte && mx.texte[1]) || '',
         bestand: p.vermietet

@@ -84,10 +84,11 @@ export function zielAusAuszug(auszug, bremse, baujahr) {
   const mittel = num(auszug.mittel) > 0 ? num(auszug.mittel) : num(auszug.qm);
   if (!(mittel > 0)) return null;
   const oben = num(auszug.oben) > 0 ? num(auszug.oben) : mittel;
-  const v = { mittel: mittel, oben: oben, ca: !!auszug.ca, einordnung: { belegt_oben: auszug.einordnung === 'oben' } };
+  const v = { mittel: mittel, oben: oben, qm: auszug.einordnung === 'oben' ? oben : mittel, ca: !!auszug.ca, einordnung: { belegt_oben: auszug.einordnung === 'oben' } };   /* M1 · qm = Vergleichsmiete der Wohnung */
   const z = zielMaximum(v, bremse || null, Number(baujahr) >= 2015 ? '556f_neubau' : '', undefined);
   if (!z) return null;
-  return { bestand_max_qm: z.bestand_max_qm, neu_max_qm: z.neu_max_qm, neu_sicher_qm: z.neu_sicher_qm, mittel_qm: r2(mittel),
+  return { bestand_max_qm: z.bestand_max_qm, bestand_zulaessig_qm: z.bestand_zulaessig_qm, neu_max_qm: z.neu_max_qm, neu_zulaessig_qm: z.neu_zulaessig_qm, neu_sicher_qm: z.neu_sicher_qm, mittel_qm: r2(mittel),
+    warnung: z.warnung ? z.warnung.stufe : null,   /* M1 */
     faktor: z.faktor, bremse_gilt: z.bremse_gilt == null ? null : !!z.bremse_gilt, neubau: !!z.neubau, ca: !!z.ca,
     bedingung: z.bedingung ? true : false };
 }

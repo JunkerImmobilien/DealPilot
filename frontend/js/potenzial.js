@@ -627,7 +627,12 @@
           + (maxQ > 0 ? '<span><small>Neuvermietung höchstens</small>' + ca + qmDe(maxQ) + '</span>' : '') + '</div>';
       var quelleT = vg.etikett || (vg.herkunft && String(vg.herkunft).length > 14 ? vg.herkunft : '') || (vg.quelle === 'naeherung' ? 'DealPilot-Näherung aus amtlichen Mietdaten der Gemeinde' : 'Mietspiegel der Gemeinde');   /* v3860: nie das Kürzel aus vg.quelle */
       mehr += '<p>Spanne für eine Wohnung mit ' + Math.round(z.wfl) + ' m². Quelle: ' + esc(quelleT) + '.</p>';
-      if (sp && sp.bestand_max_qm) mehr += '<p>Im laufenden Mietvertrag bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m², in Schritten der Kappungsgrenze (§ 558 BGB).</p>';
+      /* M1 · zulässig (Vergleichsmiete der Wohnung) und Maximum (Oberwert, wenn die Wohnung ihn trägt) getrennt */
+      if (sp && sp.bestand_max_qm) mehr += (sp.bestand_zulaessig_qm > 0 && sp.bestand_zulaessig_qm < sp.bestand_max_qm - 0.004
+        ? '<p>Im laufenden Mietvertrag zulässig ist die Vergleichsmiete der Wohnung, ' + ca + qmDe(sp.bestand_zulaessig_qm) + ' €/m². Bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m², wenn Ausstattung, Lage und Zustand den Oberwert tragen. Jeweils in Schritten der Kappungsgrenze (§ 558 BGB).</p>'
+        : '<p>Im laufenden Mietvertrag bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m², in Schritten der Kappungsgrenze (§ 558 BGB).</p>');
+      if (sp && sp.warnung && sp.warnung.text) mehr += '<p class="dp-zv-warn">' + esc(sp.warnung.text) + '</p>';
+      if (sp && sp.stand) mehr += '<p><small>' + esc(sp.stand) + '</small></p>';
       if (sp && sp.bedingung) mehr += '<p>Der Oberwert ' + esc(sp.bedingung) + '.</p>';
       if (v.groesse) mehr += '<p>' + esc(v.groesse) + '.</p>';
       if (v.ohne_markt) mehr += '<p>Ohne Marktbewertung gerechnet. Am Markt prüfen.</p>';
@@ -654,12 +659,14 @@
     var sp = v && v.spanne; if (!sp) return '';
     var ca = sp.ca ? 'ca. ' : '';
     var t = 'Konservativ ' + ca + qmDe(sp.konservativ_qm) + ' €/m² (Vergleichsmiete, Mittelwert). Maximum bei Neuvermietung ' + ca + qmDe(sp.maximum_qm) + ' €/m²'
-      + (v.bremse_gilt === false ? ' (' + (window.DpMieteRegel ? DpMieteRegel.pct() : 120) + ' % ohne Mietpreisbremse). Über 120 % Bußgeldrisiko nach § 5 WiStG nur bei Ausnutzung eines geringen Angebots.' : ' (110 % mit Mietpreisbremse). Darüber nur mit Ausnahme nach § 556e oder § 556f BGB.')
-      + ' Bestandsmieter bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m² in Schritten der Kappungsgrenze.'
+      + (v.bremse_gilt === false ? ' (' + (window.DpMieteRegel ? DpMieteRegel.pct() : 120) + ' % ohne Mietpreisbremse). Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).'   /* M1 */ : ' (110 % mit Mietpreisbremse). Darüber nur mit Ausnahme nach § 556e oder § 556f BGB.')
+      + (sp.bestand_zulaessig_qm > 0 && sp.bestand_zulaessig_qm < sp.bestand_max_qm - 0.004 ? ' Bestandsmieter: zulässig ist die Vergleichsmiete der Wohnung ' + ca + qmDe(sp.bestand_zulaessig_qm) + ' €/m², bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m², wenn die Wohnung den Oberwert trägt, in Schritten der Kappungsgrenze.'   /* M1 */
+        : ' Bestandsmieter bis ' + ca + qmDe(sp.bestand_max_qm) + ' €/m² in Schritten der Kappungsgrenze.')
       + (v.markt_begrenzt ? ' Angesetzt ist die niedrigere Marktmiete.' : '') + (v.ohne_markt ? ' Ohne Marktbewertung, am Markt prüfen.' : '')
       + (sp.bedingung ? ' Der Oberwert ' + sp.bedingung.replace(/^gilt, /, 'gilt, ') + '.' : '')
       + (v.prognose && v.prognose.ziel_maximum ? ' Im Jahr ' + v.prognose.jahr + ' ' + ca + qmDe(v.prognose.ziel_maximum.neu_max_qm) + ' €/m² (fortgeschrieben mit ' + String(v.prognose.rate.pct).replace('.', ',') + ' % je Jahr).' : '')
-      + ' ' + (sp.hinweis || 'Orientierung, keine Rechtsberatung.');
+      + (sp.warnung && sp.warnung.text ? ' ' + sp.warnung.text : '')   /* M1 */
+      + ' ' + (sp.stand || sp.hinweis || 'Orientierung, keine Rechtsberatung.');
     return '<small class="dp-zv-sp">' + esc(t) + '</small>';
   }
   function zvStil() {

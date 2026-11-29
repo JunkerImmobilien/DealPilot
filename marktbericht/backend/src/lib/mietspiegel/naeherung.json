@@ -1959,147 +1959,161 @@
  "modernisierung": {
   "stufen": [
    {
-    "ab_punkte": 14,
-    "pct": 21.7,
-    "n_dokumente": 15,
-    "name": "überwiegend bzw. umfassend modernisiert",
+    "ab_punkte": 18,
+    "pct": 14,
+    "n_quellen": 9,
+    "name": "umfassend modernisiert",
     "loso": {
-     "mae_mit_pp": 4.096,
-     "mae_ohne_pp": 20.063
+     "mae_mit_pp": 4.559,
+     "mae_ohne_pp": 13.21
     },
-    "dokumente": [
+    "register": [
      {
-      "ags": "05758004",
-      "gemeinde": "Bünde",
-      "pct": 16.2
+      "kreis": "03405",
+      "gemeinden": [
+       "Wilhelmshaven"
+      ],
+      "pct": 11.4
      },
      {
-      "ags": "05758008",
-      "gemeinde": "Enger",
-      "pct": 17.1
+      "kreis": "05334",
+      "gemeinden": [
+       "Aachen"
+      ],
+      "pct": 9
      },
      {
-      "ags": "05758012",
-      "gemeinde": "Herford",
+      "kreis": "05758",
+      "gemeinden": [
+       "Bünde",
+       "Enger",
+       "Herford",
+       "Hiddenhausen",
+       "Löhne",
+       "Rödinghausen",
+       "Vlotho"
+      ],
       "pct": 17
      },
      {
-      "ags": "05758016",
-      "gemeinde": "Hiddenhausen",
-      "pct": 16.9
+      "kreis": "05915",
+      "gemeinden": [
+       "Hamm"
+      ],
+      "pct": 15
      },
      {
-      "ags": "05758024",
-      "gemeinde": "Löhne",
-      "pct": 17.8
+      "kreis": "09184",
+      "gemeinden": [
+       "Garching b. München"
+      ],
+      "pct": 7
      },
      {
-      "ags": "05758028",
-      "gemeinde": "Rödinghausen",
-      "pct": 18.5
+      "kreis": "14626",
+      "gemeinden": [
+       "Görlitz"
+      ],
+      "pct": 8.5
+     }
+    ],
+    "extern": [
+     {
+      "gemeinde": "Freiburg im Breisgau",
+      "pct": 16,
+      "beleg": "Mietspiegel 2025/2026, Vollmodernisierung ab 1996 (ab 2021: +22 %)",
+      "url": "https://www.freiburg.de/servicebw/Mietspiegel_2025_2026.pdf"
      },
      {
-      "ags": "05758036",
-      "gemeinde": "Vlotho",
-      "pct": 12.8
+      "gemeinde": "Augsburg",
+      "pct": 21,
+      "beleg": "Mietspiegel 2025, Vollmodernisierung seit 2011, Baujahr vor 2000",
+      "url": "https://www.augsburg.de/fileadmin/user_upload/buergerservice_rathaus/wohnen_bauen/mietspiegel/251128_Mietspiegel-Broschuere_DIN_A4-WEB-v06-web.pdf"
      },
      {
-      "ags": "05978004",
-      "gemeinde": "Bergkamen",
+      "gemeinde": "Mannheim",
+      "pct": 14,
+      "beleg": "Mietspiegel 2025/2026, Vollsanierung seit 2012",
+      "url": "https://www.mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf"
+     }
+    ]
+   },
+   {
+    "ab_punkte": 11,
+    "pct": 11,
+    "n_quellen": 3,
+    "name": "überwiegend modernisiert",
+    "loso": {
+     "mae_mit_pp": 8.934,
+     "mae_ohne_pp": 13.967
+    },
+    "register": [
+     {
+      "kreis": "05978",
+      "gemeinden": [
+       "Bergkamen",
+       "Bönen",
+       "Fröndenberg/Ruhr",
+       "Holzwickede",
+       "Kamen",
+       "Selm",
+       "Unna",
+       "Werne"
+      ],
       "pct": 22.9
      },
      {
-      "ags": "05978008",
-      "gemeinde": "Bönen",
-      "pct": 24.8
-     },
+      "kreis": "06433",
+      "gemeinden": [
+       "Nauheim",
+       "Rüsselsheim am Main"
+      ],
+      "pct": 11
+     }
+    ],
+    "extern": [
      {
-      "ags": "05978012",
-      "gemeinde": "Fröndenberg/Ruhr",
-      "pct": 24.5
-     },
-     {
-      "ags": "05978016",
-      "gemeinde": "Holzwickede",
-      "pct": 22.2
-     },
-     {
-      "ags": "05978020",
-      "gemeinde": "Kamen",
-      "pct": 23.2
-     },
-     {
-      "ags": "05978032",
-      "gemeinde": "Selm",
-      "pct": 22.9
-     },
-     {
-      "ags": "05978036",
-      "gemeinde": "Unna",
-      "pct": 21.7
-     },
-     {
-      "ags": "05978040",
-      "gemeinde": "Werne",
-      "pct": 22.6
+      "gemeinde": "Koblenz",
+      "pct": 8,
+      "beleg": "Mietspiegel 2025/2026, umfassend modernisiert nach Punkten (11 bis 18)",
+      "url": "https://www.koblenz.de/downloads/aemter-und-eigenbetriebe/statistikstelle/bauen-und-wohnen/mietspiegel/mietspiegel-koblenz-2025-2026.pdf"
      }
     ]
    },
    {
     "ab_punkte": 6,
-    "pct": 5.1,
-    "n_dokumente": 8,
+    "pct": 5.5,
+    "n_quellen": 2,
     "name": "mittlerer Modernisierungsgrad",
-    "loso": {
-     "mae_mit_pp": 0.168,
-     "mae_ohne_pp": 5.133
-    },
-    "dokumente": [
+    "loso": null,
+    "register": [
      {
-      "ags": "05978004",
-      "gemeinde": "Bergkamen",
+      "kreis": "05978",
+      "gemeinden": [
+       "Bergkamen",
+       "Bönen",
+       "Fröndenberg/Ruhr",
+       "Holzwickede",
+       "Kamen",
+       "Selm",
+       "Unna",
+       "Werne"
+      ],
       "pct": 5.1
-     },
+     }
+    ],
+    "extern": [
      {
-      "ags": "05978008",
-      "gemeinde": "Bönen",
-      "pct": 5.5
-     },
-     {
-      "ags": "05978012",
-      "gemeinde": "Fröndenberg/Ruhr",
-      "pct": 5.4
-     },
-     {
-      "ags": "05978016",
-      "gemeinde": "Holzwickede",
-      "pct": 4.9
-     },
-     {
-      "ags": "05978020",
-      "gemeinde": "Kamen",
-      "pct": 5.1
-     },
-     {
-      "ags": "05978032",
-      "gemeinde": "Selm",
-      "pct": 5.1
-     },
-     {
-      "ags": "05978036",
-      "gemeinde": "Unna",
-      "pct": 4.8
-     },
-     {
-      "ags": "05978040",
-      "gemeinde": "Werne",
-      "pct": 5
+      "gemeinde": "Mannheim",
+      "pct": 6,
+      "beleg": "Mietspiegel 2025/2026, mindestens drei Einzelmaßnahmen",
+      "url": "https://www.mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf"
      }
     ]
    }
   ],
-  "bezug": "Zuschlag in % auf Mittel, oben und unten der Näherung, Punkte nach Anlage 2 ImmoWertV (Feld mod_punkte)",
-  "verfahren": "Median der Modernisierungs-Zuschläge freier Mietspiegel (Baujahr 1975, 70 m²), je Dokument einmal; Leave-one-Dokument-out",
-  "nicht_genommen": "Baujahr-Verschiebung über die Restnutzungsdauer (Anlage 2): trägt an denselben Mietspiegeln nur rund 13 % statt 22 %"
+  "bezug": "Zuschlag in % auf Mittel, oben und unten der Näherung, Punkte nach Anlage 2 ImmoWertV (Feld mod_punkte), Klassen 6–10, 11–17, ab 18",
+  "verfahren": "Median der Modernisierungs-Zuschläge (Baujahr 1975, 70 m²): je Kreis ein Median aus den freien Mietspiegeln des Registers plus amtliche Einzelbelege; Leave-one-Quelle-out",
+  "nicht_genommen": "Baujahr-Verschiebung über die Restnutzungsdauer (Anlage 2): trägt an denselben Mietspiegeln nur rund 13 % statt 22 %. Einzelmaßnahmen (Bad, Fenster, Heizung) zählen nicht als Stufe"
  }
 }
