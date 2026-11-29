@@ -146,7 +146,7 @@ window.QcHeuristik = (function () {
     if (preisart === 'transaktion') return 'belegter Transaktionspreis — kein Angebotsabschlag nötig.';
     var wie = quelle ? ' (' + quelle + ')' : '';
     if (preisart === 'angebot') {
-      return 'Angebotspreise — ' + _pctTxt(a) + ' Abschlag angesetzt' + wie + ', '
+      return 'Angebotspreise, ' + _pctTxt(a) + ' Abschlag angesetzt' + wie + ', '
         + 'weil erfahrungsgemäß darunter verkauft wird.' + (quelle ? '' : ' Das ist eine ANNAHME, keine Messung.');
     }
     return 'Die Art dieser Quelle ist nicht feststellbar (Angebot oder Transaktion). '
@@ -521,7 +521,7 @@ window.QcHeuristik = (function () {
     if (+d.dscr > 0 && +d.dscr < 1) t.push('DSCR ' + b((+d.dscr).toFixed(2).replace('.', ',')) + ' (die Miete deckt die Rate nicht)');
     if (+d.nmr > 0) t.push('Nettomietrendite ' + b((Math.round(+d.nmr * 10) / 10).toFixed(1).replace('.', ',') + ' %'));
     return 'Warum trotzdem nicht: der Preisabstand ist ein Wert auf dem Papier, er zahlt keine Monatsrate. ' +
-      (t.length ? 'Als Kapitalanlage trägt die Rechnung nicht — ' + t.join(', ') + '. ' : '') +
+      (t.length ? 'Als Kapitalanlage trägt die Rechnung nicht: ' + t.join(', ') + '. ' : '') +
       'Der Puffer hilft erst beim Verkauf oder als Sicherheit gegenüber der Bank; bis dahin musst du die Lücke jeden Monat selbst zahlen. ' +
       'Mit mehr Eigenkapital, besserer Miete oder niedrigerem Zins kann das Bild kippen — dann neu rechnen.';
   }
@@ -569,7 +569,7 @@ window.QcHeuristik = (function () {
                ueber + ' % über dem Marktwert von ' + b(_fmtEur(markt)) + '. ' +
                (d.marktwert_grund ? d.marktwert_grund + ' ' : '') +
                'Der laufende Ertrag trägt das, der Wiederverkauf nicht. ' +
-               'Empfehlung: auf ' + b(_fmtEur(ziel)) + ' oder darunter verhandeln — ' +
+               'Empfehlung: auf ' + b(_fmtEur(ziel)) + ' oder darunter verhandeln, ' +
                'bei diesen Kennzahlen hast du das Argument auf deiner Seite.';
     } else if (score >= SCHWELLE.verhandeln) {
       /* ── v1935 · EIN URTEIL, DAS SEINE EIGENE BEGRUENDUNG AUFHOB ──────
@@ -639,7 +639,7 @@ window.QcHeuristik = (function () {
         var diffPct2 = Math.round((1 - ziel / kp) * 100);
         var diffEur2 = Math.round(kp - ziel);
         advice = 'Die Kennzahlen sind zu schwach. Damit es ein Investment wird, müsste der Kaufpreis auf ' +
-                 b(_fmtEur(ziel)) + ' (' + diffPct2 + ' % Nachlass = ' + _fmtEur(diffEur2) + ' weniger) sinken — ' +
+                 b(_fmtEur(ziel)) + ' (' + diffPct2 + ' % Nachlass = ' + _fmtEur(diffEur2) + ' weniger) sinken, ' +
                  'oder die Miete deutlich steigen. ' +
                  (cfMon < 0 ? 'Der Cashflow ist negativ (' + _eurMon(cfMon) + ') — ein klares Warnsignal. ' : '') +
                  'Eher absagen oder hart verhandeln.';
@@ -761,7 +761,7 @@ window.QcHeuristik = (function () {
       var puffer = markt - kp, pp = Math.round((markt - kp) / kp * 100);
       wert = { marktwert: markt, puffer: puffer, pct: pp };
       advice = String(advice || '').replace(/\s*$/, ' ') + 'Über deinen Maßstab hinaus: gekauft für ' + _fmtEur(kp) + ', realistisch wert rund ' + b(_fmtEur(markt)) +
-        ' — ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) Wertpuffer ab dem ersten Tag. ' +
+        ', ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) Wertpuffer ab dem ersten Tag. ' +
         ((lage && !lage.passt)
           ? 'Als Renditeobjekt passt er nicht zu deiner ' + lage.klasse + '-Lage, als Substanzkauf kann er sich trotzdem lohnen.'
           : (verdict === 'PASS' || verdict === 'KRITISCH')
@@ -1114,16 +1114,16 @@ window.QcHeuristik = (function () {
           + ' €/Monat · Skala −200 €/Mon = 0 Pkt, 0 € = 50 Pkt, +200 €/Mon = 100 Pkt (linear) · '
           + 'Formel: NKM − nicht umlagefähige Kosten − Zins − Tilgung' },
       { id: 'sicherheit', was: 'Sicherheit', punkte: na.dscr ? '–' : pz(p.risiko),
-        wert: na.dscr ? ('entfällt — ' + na.dscr) : ('DSCR ' + (d.dscr ? zwei(d.dscr) : '–')),
+        wert: na.dscr ? ('entfällt: ' + na.dscr) : ('DSCR ' + (d.dscr ? zwei(d.dscr) : '–')),
         rechenweg: na.dscr
-          ? ('Ohne Kapitaldienst gibt es keinen Deckungsgrad — ' + na.dscr)
+          ? ('Ohne Kapitaldienst gibt es keinen Deckungsgrad: ' + na.dscr)
           : ('DSCR ' + (d.dscr ? zwei(d.dscr) : '–') + ' · Skala 0,9 und darunter = 0 Pkt, 1,0 = 60 Pkt, 1,2 = 80 Pkt, 1,5 und mehr = 100 Pkt · '
             + 'Formel: (NKM × 12 − nicht umlagefähige Kosten) / Kapitaldienst (Zins + Tilgung) · '
             + 'Harte Grenze: unter 1,2 höchstens „Gut", unter 1,0 höchstens „Solide", unter 0,8 höchstens „Schwach"') },
       { id: 'finanzierung', was: 'Finanzierung', punkte: na.ltv ? '–' : pz(p.ltv),
-        wert: na.ltv ? ('entfällt — ' + na.ltv) : ('LTV ' + (+d.ltv || 0).toFixed(0) + ' %'),
+        wert: na.ltv ? ('entfällt: ' + na.ltv) : ('LTV ' + (+d.ltv || 0).toFixed(0) + ' %'),
         rechenweg: na.ltv
-          ? ('Ohne Darlehen gibt es kein Loan-to-Value — ' + na.ltv)
+          ? ('Ohne Darlehen gibt es kein Loan-to-Value: ' + na.ltv)
           : ('Loan-to-Value ' + (+d.ltv || 0).toFixed(0) + ' % · Skala linear (110 − LTV) × 2,5: '
             + '70 % und darunter = 100 Pkt, 80 % = 75 Pkt, 90 % = 50 Pkt, 100 % = 25 Pkt, 110 % und mehr = 0 Pkt · '
             + 'Formel: Darlehen / Kaufpreis') },
@@ -1137,7 +1137,7 @@ window.QcHeuristik = (function () {
             ? 'zulässige Steigerung der Bestandsmiete in 3 Jahren +' + zwei(mp) + ' % (Vergleichsmiete und Kappungsgrenze, nicht die Angebotsmiete) → +'
               + zwei(Math.min(10, Math.max(0, mp) / 2)) + ' Pkt (halber Prozentwert, höchstens +10)'
             : 'Mietsteigerung über 1,5 % p. a. → +10 Pkt')
-          + ' · Bewirtschaftungskosten ' + (na.bwk ? ('entfallen — ' + na.bwk) : ((+d.bewirtPctNkm || 0).toFixed(0) + ' % der NKM'))
+          + ' · Bewirtschaftungskosten ' + (na.bwk ? ('entfallen: ' + na.bwk) : ((+d.bewirtPctNkm || 0).toFixed(0) + ' % der NKM'))
           + ' gehen über Cashflow und Nettomietrendite ein, nicht hier' }
     ];
   }
