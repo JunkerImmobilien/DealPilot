@@ -292,6 +292,7 @@
     var v = typeof global.v === 'function' && e ? zahl(global.v('ze')) : (s.indexOf(',') >= 0 ? zahl(s.replace(/\./g, '').replace(',', '.')) : zahl(s));   /* calc.js v() wie die Kaltmiete */
     return v != null && v > 0 ? v : 0;
   }
+  function mieteFuerUrteil(z) { return z && (z.miete_eigen || z.miete_vivi) ? z.miete_ist : null; }
   function mpUrteil(mp, zus, mieteJahr) {
     zus = zahl(zus) > 0 ? zahl(zus) : 0;
     /* v4500 · mit zul_jahr (Monat für Monat, mpRein) statt „zulässig am 01.01. × 12“, sonst wie bisher */
@@ -621,7 +622,10 @@
   function potenzialHtml(z, lauf) {
     var mp = mpJahr(z.jahr);
     if (!mp || !mp.n) return '';
-    var zus = zusatzMonat(), U = mpUrteil(mp, zus, z.miete_ist);   /* v4410 */
+    /* v5160v1m · nur eine TATSÄCHLICHE Jahresmiete (eigene Summe oder ViVi) kann über § 558 liegen. Die Projektion rechnet mit der
+       Nettokaltmiete des Objekts (nkm), in der z. B. Stellplätze stecken, die zulässige Miete nur mit den Wohnungen plus Zuschlägen (ze):
+       Parkstr. 9 zeigte so „über der Grenze“ bei 3.165 € eingetragen und 3.175 € zulässig (Video M14, Jahresabgleich). */
+    var zus = zusatzMonat(), U = mpUrteil(mp, zus, mieteFuerUrteil(z));   /* v4410 */
     var ungenutzt = U.luft_m, quote = mp.zul > 0 ? Math.min(100, Math.round(mp.ist / mp.zul * 100)) : 100;
     var gen = mp.genutzt.filter(function (x) { return istZahl(x.auf); });
     var genT = gen.length ? ' ' + (gen.length === 1 ? 'Erhöhung' : 'Erhöhungen') + ' ' + gen.map(function (x) { return (x.nr ? 'Whg. ' + esc(x.nr) + ' ' : '') + 'auf ' + eur(x.auf) + ' ab ' + mmjj(x.datum); }).join(', ') + ' eingetragen.' : '';
@@ -704,7 +708,7 @@
       var dscr = zahl(kz._kpis_dscr), score = zahl(kz._ds2_score);
       var planM = istZahl(z.miete_plan) ? eur(z.miete_plan) : (istZahl(z.miete_proj) ? '<span style="color:#9A9285">' + eur(z.miete_proj) + '</span><small>kein Plan vom Kauf</small>' : '–');
       var gen = mp && mp.n && !lauf && mp.genutzt.length && mp.zul > mp.ist + 0.5 && mp.ungenutzt_jahr <= Math.max(5, (mp.zul - mp.ist) * 1.2);
-      var U = mp && mp.n ? mpUrteil(mp, zusatzMonat(), z.miete_ist) : null;   /* v4410 · gleiche Grundlage wie die Spalte Kaltmiete */
+      var U = mp && mp.n ? mpUrteil(mp, zusatzMonat(), mieteFuerUrteil(z)) : null;   /* v4410 · v5160v1m nur tatsächliche Jahresmiete */
       var ung = mp && mp.n ? (U.ueber ? '<small class="dp-ja-schlecht"' + (U.erh.length ? ' title="' + esc(U.erh.map(function (x) { return 'Erhöhung zum ' + datumText(x.datum) + ' auf ' + eur(x.auf) + ', zulässig ' + eur(x.zul); }).join(', ')) + '"' : '') + '>' + (U.erh.length ? 'Erhöhung zu hoch' : 'tatsächlich darüber') + '</small>' : gen ? '<small class="dp-ja-gut">genutzt</small>' : mp.ungenutzt_jahr > 0 ? '<small class="dp-ja-schlecht">' + vz(-mp.ungenutzt_jahr) + ' ungenutzt</small>' : (mp.zul > mp.ist + 0.5 ? '<small>ab ' + mmjj(mp.wirksam_ab) + '</small>' : '<small class="dp-ja-gut">ausgeschöpft</small>')) : '';
       var cfP = istZahl(z.cf_plan) ? z.cf_plan : z.cf_proj, cfI = istZahl(z.cf_stand) ? z.cf_stand : null;
       var rs = istZahl(z.rs_ist) ? z.rs_ist : z.rs_proj;
