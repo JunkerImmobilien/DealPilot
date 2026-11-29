@@ -198,3 +198,21 @@ Quellen: [Berliner Mieterverein, BGH-Übersicht](https://www.berliner-mietervere
 - [BGH VIII ZR 346/10](https://www.anwalt24.de/urteile/bgh/2012-02-29/viii-zr-346_10) · [BGH VIII ZR 82/18](https://urteile-gesetze.de/rechtsprechung/viii-zr-82-18)
 - [Destatis: Wohnen, Zensus 2022](https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Wohnen/_inhalt.html)
 - [Haufe: Baualtersklasse nach Modernisierung](https://www.haufe.de/immobilien/wohnungswirtschaft/baualtersklasse-nach-modernisierung-und-sanierung_260_602254.html) · [BMGEV: Baualtersklasse nach Modernisierung](https://bmgev.de/mietrecht/urteile/mieterhoehung-und-baualtersklasse-nach-modernisierung)
+
+## Nachtrag 29.11.2026 · Abgleich mit Perplexity und zwei Recherchen, Umsetzung M1
+
+Perplexity lag in einigen Punkten falsch, die Primärquellen sagen:
+- **§ 5 WiStG:** Der Vergleichszeitraum beträgt 6 Jahre, nicht 4.
+- **§ 558 Abs. 1 S. 3 und Abs. 3 S. 1:** Die §§ 559 bis 560 zählen bei der Kappung NICHT mit.
+- **Wucher bei Wohnraum:** ab etwa 50 % über der Vergleichsmiete, nicht ab dem Doppelten.
+- **§ 558a Abs. 3:** Die Mitteilung gilt nur bei einem fristgerechten qualifizierten Mietspiegel, nicht „immer“.
+- **VIII ZR 30/09** ist vom 21.10.2009. **VIII ZR 110/04** verwirft die Auffassung, ein Wert innerhalb der Spanne genüge.
+
+Bestätigt wurden:
+- Maßstab ist die Einzelvergleichsmiete der Wohnung.
+- Die Mietpreisbremse gilt bis 31.12.2029.
+- BW hat neue Verordnungen ab 01.01.2027.
+- Mietrecht II und BT-Drs. 21/1397 sind nicht in Kraft.
+- Die Klassen der Anlage 2 sind 0–1, 2–5, 6–10, 11–17 und 18–20.
+
+Umsetzung und offene Entscheidungen: siehe `wissen/2026-11-29.md`, Abschnitt M1.
