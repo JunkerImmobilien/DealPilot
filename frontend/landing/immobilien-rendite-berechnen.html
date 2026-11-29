@@ -6,7 +6,7 @@
 <title>Immobilien Rendite berechnen: Rechner und Software · DealPilot</title>
 <meta name="description" content="Immobilien Rendite berechnen mit Software statt Tabelle: Bruttomietrendite, Nettomietrendite, Eigenkapitalrendite und Kaufpreisfaktor. Kostenlos mit Beispiel.">
 <link rel="canonical" href="https://dealpilot.immo/immobilien-rendite-berechnen.html">
-<meta property="og:title" content="Immobilien Rendite berechnen: Rechner und Software · DealPilot"><meta property="og:description" content="Immobilien Rendite berechnen mit Software statt Tabelle: Bruttomietrendite, Nettomietrendite, Eigenkapitalrendite und Kaufpreisfaktor. Kostenlos mit Beispiel."><meta property="og:url" content="https://dealpilot.immo/immobilien-rendite-berechnen.html"><meta property="og:image" content="https://dealpilot.immo/assets/og-dealpilot.jpg">
+<meta property="og:title" content="Immobilien Rendite berechnen: Rechner und Software · DealPilot"><meta property="og:description" content="Immobilien Rendite berechnen mit Software statt Tabelle: Bruttomietrendite, Nettomietrendite, Eigenkapitalrendite und Kaufpreisfaktor. Kostenlos mit Beispiel."><meta property="og:url" content="https://dealpilot.immo/immobilien-rendite-berechnen.html"><meta property="og:image" content="https://dealpilot.immo/assets/blog/immobilien-rendite-berechnen.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
 <link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
 <link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
 <link rel="stylesheet" href="seo.css?v=landing-seo-5">
+<link rel="stylesheet" href="blog.css?v=l1b">
 <style>
 /* Methodik-Seite: Bausteine wie sicherheit.html (Kopf .sk, Abschnitte .kz,
    Tabellen .tab-d, Hinweis), dazu Inhaltsverzeichnis und Fliesstext.
@@ -129,7 +130,7 @@ section[id]{scroll-margin-top:70px}
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was ist der Unterschied zwischen Bruttomietrendite und Nettomietrendite?","acceptedAnswer":{"@type":"Answer","text":"Die Bruttomietrendite teilt die Jahresnettokaltmiete durch den Kaufpreis. Die Nettomietrendite zieht vorher die nicht umlagefähigen Kosten ab und teilt durch die Gesamtinvestition aus Kaufpreis, Kaufnebenkosten und Sanierung. Sie liegt deshalb fast immer deutlich unter der Bruttomietrendite."}},{"@type":"Question","name":"Welche Kaufnebenkosten fallen beim Immobilienkauf an?","acceptedAnswer":{"@type":"Answer","text":"Die Grunderwerbsteuer liegt je nach Bundesland zwischen 3,5 und 6,5 Prozent des Kaufpreises. Für Notar und Grundbuch kommen meist 1,5 bis 2 Prozent dazu, bei einem Kauf über einen Makler zusätzlich die Maklerprovision. Zusammen sind das oft 7 bis 12 Prozent."}},{"@type":"Question","name":"Welche Rendite ist gut?","acceptedAnswer":{"@type":"Answer","text":"Eine feste Grenze gibt es nicht. Eine Rendite hängt von Lage, Zustand, Mietniveau und Zins ab, und eine hohe Rendite in einer schwachen Lage kann mehr Risiko bedeuten als eine niedrigere in einer starken. DealPilot ordnet die Rendite deshalb im Investor Deal Score zusammen mit 23 weiteren Kennzahlen ein."}},{"@type":"Question","name":"Was ist die Eigenkapitalrendite einer Immobilie?","acceptedAnswer":{"@type":"Answer","text":"Die Eigenkapitalrendite ist der Cashflow vor Steuer im Jahr geteilt durch das eingesetzte Eigenkapital. Sie zeigt, was dein eigenes Geld verdient. Liegt die Nettomietrendite über dem Zins, steigt sie mit dem Darlehensanteil, liegt sie darunter, sinkt sie."}},{"@type":"Question","name":"Reicht eine Tabelle oder brauche ich eine Software, um die Rendite zu berechnen?","acceptedAnswer":{"@type":"Answer","text":"Für Bruttomietrendite und Kaufpreisfaktor reicht eine Tabelle. Sobald Finanzierung, Steuer, Anschlusszins und mehrere Jahre dazukommen, rechnet eine Software zuverlässiger, weil alle Kennzahlen aus denselben Eingaben entstehen und keine Formel unbemerkt bricht."}},{"@type":"Question","name":"Werden meine Eingaben gespeichert?","acceptedAnswer":{"@type":"Answer","text":"Nein. Gerechnet wird in deinem Browser. Geladen werden nur der Tageszins und, wenn du eine PLZ einträgst, die Lagedaten zu dieser PLZ. Erst wenn du über den Knopf auf der Karte in die App wechselst, nimmt sie deine Zahlen mit, damit du nicht neu tippen musst."}}]}
 </script>
 <!-- faq-schema:ende -->
-</head><body>
+</head><body class="bl-art">
 
 <svg style="display:none" aria-hidden="true">
 <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></symbol>
@@ -166,11 +167,15 @@ section[id]{scroll-margin-top:70px}
         <li><a href="leistungsumfang.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Leistungsumfang</b><span>Alle 22 Kapitel ausführlich, was jedes Modul kann</span></span></a></li>
         <li><a href="preise.html#feature-matrix"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Cockpit-Matrix</b><span>Jede Funktion, jeder Tarif im Vergleich</span></span></a></li>
         <li><a href="api.html"><svg class="ico si"><use href="#i-code"/></svg><span><b>API</b><span>REST-Schnittstelle, voller CRUD, im Pro-Plan</span></span></a></li>
-        <li><a href="ratgeber.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Praxiswissen</b><span>Rendite, Steuer und Finanzierung verständlich erklärt</span></span></a></li>
+        <li><a href="ratgeber.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Blog</b><span>Rendite, Steuer und Finanzierung verständlich erklärt</span></span></a></li>
         <li><a href="forschung.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Forschung &amp; Entwicklung</b><span>Bescheinigtes Vorhaben: das ganze Portfolio im Blick</span></span></a></li>
       </ul></li>
-    <li><a href="geschichten.html">Geschichten</a></li>
-    <li><a href="videothek.html">Videothek</a></li>
+    <li><a href="geschichten.html">Entdecken<i class="kar"></i></a><!-- l1-entdecken -->
+      <ul class="sub">
+        <li><a href="/#dealcheck"><svg class="ico si"><use href="#i-blitz"/></svg><span><b>Deal-Check</b><span>In 30 Sekunden selbst ausprobieren</span></span></a></li>
+        <li><a href="geschichten.html"><svg class="ico si"><use href="#i-haus"/></svg><span><b>Geschichten</b><span>So nutzen Investoren DealPilot, an Beispielobjekten</span></span></a></li>
+        <li><a href="videothek.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Videothek</b><span>Alle Funktionen im Video</span></span></a></li>
+      </ul></li>
     <li><a href="/#pricing">Preise<i class="kar"></i></a>
       <ul class="sub">
         <li><a href="preise.html"><svg class="ico si"><use href="#i-bank"/></svg><span><b>Alle Preise</b><span>Vier Pakete von kostenlos bis Pro, im Detail</span></span></a></li>
@@ -201,12 +206,14 @@ section[id]{scroll-margin-top:70px}
 <!-- landing-seo-2 · Marcel 15.11.2026 (SEO-Empfehlung): Rechner-Seite „Rendite berechnen". Demo-first: liegt auf Staging,
      Prod erst nach Marcels Blick. landing-seo-3 · Marcel 15.11.2026: „ein Rechner, nicht vier“ - hier steht der Deal-Check der
      Startseite (dp2-dealcheck.js, Fokus per data-dk-fokus), kein eigener Rechner mehr. Kundentext ohne Gedankenstrich und Semikolon. -->
-<div class="sk"><div class="raster"></div><div class="w">
-  <div class="kick">Rechner · Rendite</div>
+<header class="bl-kopf"><div class="w">
+  <div class="brot"><a href="/">DEALPILOT</a> › <a href="ratgeber.html">BLOG</a> › RENDITE</div>
+  <span class="bl-tag">Rendite</span>
   <h1>Immobilien Rendite berechnen. <em>Mit Software statt Tabelle.</em></h1>
-  <p>Kaufpreis und Miete eintragen, Karte umdrehen. Die Rendite-Software von DealPilot zeigt Bruttomietrendite und Nettomietrendite, dazu Cashflow und Deal Score, gerechnet mit demselben Rechenkern wie die DealPilot-App.</p>
-  <div class="brot"><a href="/">DEALPILOT</a> › <a href="leistungsumfang.html">FUNKTIONEN</a> › RENDITE BERECHNEN</div>
-</div></div>
+  <p class="bl-lead">Kaufpreis und Miete eintragen, Karte umdrehen. Die Rendite-Software von DealPilot zeigt Bruttomietrendite und Nettomietrendite, dazu Cashflow und Deal Score, gerechnet mit demselben Rechenkern wie die DealPilot-App.</p>
+  <div class="bl-meta"><span><b>Marcel Junker</b>, DealPilot</span><span>15.11.2026</span><span>6 Min. Lesezeit</span></div>
+  <img class="bl-cover" src="assets/blog/immobilien-rendite-berechnen.webp" srcset="assets/blog/immobilien-rendite-berechnen-600.webp 600w, assets/blog/immobilien-rendite-berechnen.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" width="1200" height="630" alt="" fetchpriority="high">
+</div></header>
 
 <section class="sec sec-cream dealcheck dk" id="dealcheck" data-dk-fokus="rendite" data-dk-kp="200.000" data-dk-nkm="800"><div class="wrap dk-g">
   <div class="dk-text"><div class="eye">Deal-Check · Rendite</div>
@@ -298,6 +305,13 @@ section[id]{scroll-margin-top:70px}
   <a href="immobilien-ankauf-checkliste.html">Checkliste für den Immobilienankauf</a><!-- zz5 -->
 </div>
 </div></section>
+<section class="bl-verwandt"><div class="w">
+<div class="kz"><div class="kick">Weiterlesen</div><h2>Verwandte Artikel</h2></div>
+<div class="bl-raster"><a class="bl-karte" data-kat="rendite" href="cashflow-immobilie-berechnen.html"><img src="assets/blog/cashflow-immobilie-berechnen-600.webp" srcset="assets/blog/cashflow-immobilie-berechnen-600.webp 600w, assets/blog/cashflow-immobilie-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Cashflow einer Immobilie berechnen</b><p>Miete, Kosten, Zins und Tilgung, Steuer mit AfA und DSCR Schritt für Schritt.</p><span class="bl-km">15.11.2026 · 8 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="rendite" href="kaufpreisfaktor-berechnen.html"><img src="assets/blog/kaufpreisfaktor-berechnen-600.webp" srcset="assets/blog/kaufpreisfaktor-berechnen-600.webp 600w, assets/blog/kaufpreisfaktor-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Kaufpreisfaktor berechnen</b><p>Wie viele Jahresmieten eine Immobilie kostet und was der Wert aussagt.</p><span class="bl-km">15.11.2026 · 3 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="rendite" href="immobilien-investment-rechner.html"><img src="assets/blog/immobilien-investment-rechner-600.webp" srcset="assets/blog/immobilien-investment-rechner-600.webp 600w, assets/blog/immobilien-investment-rechner.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Investment Rechner und Analyse Tool</b><p>Die fünf Prüfungen, mit denen Kapitalanleger ein Objekt in Minuten einordnen.</p><span class="bl-km">22.11.2026 · 8 Min. Lesezeit</span></div></a></div>
+<div class="bl-cta"><div><b>Rechne dein Objekt in 30 Sekunden.</b><span>Kaufpreis und Miete eintragen, Score und Cashflow sehen.</span></div><a class="btn-p" href="/#dealcheck">Deal-Check starten</a></div>
+</div></section>
 </main>
 
 <footer class="footer"><div class="wrap">
@@ -314,7 +328,7 @@ section[id]{scroll-margin-top:70px}
     <div><h4>Vertrauen</h4>
       <a href="sicherheit.html">Sicherheit &amp; Server</a><a href="fragen.html">Häufige Fragen</a>
       <a href="/#daten">Datenbasis</a><a href="/#partner">Wegbegleiter</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a></div>
-    <div><h4>Praxiswissen</h4>
+    <div><h4>Blog</h4>
       <a href="immobilien-rendite-berechnen.html">Immobilien Rendite berechnen</a>
       <a href="cashflow-immobilie-berechnen.html">Cashflow einer Immobilie berechnen</a>
       <a href="immobilien-investment-rechner.html">Investment-Rechner für Kapitalanleger</a>
@@ -344,4 +358,5 @@ section[id]{scroll-margin-top:70px}
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
   <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
 <script src="dealcheck-laden.js?v=v4760"></script><!-- landing-seo-3 · Kerne der App und der Deal-Check der Startseite -->
+<script src="blog.js?v=l1b" defer></script>
 </body></html>
