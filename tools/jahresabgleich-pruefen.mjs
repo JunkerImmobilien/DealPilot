@@ -76,7 +76,11 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
     const U0 = JA.mpUrteil(mpW, 0, 39420);
     ok(U0.ueber === true && U0.luft_m === 0, 'M v4410 Gegenprobe: ohne die übrige Miete wäre die Kaltmiete über „zulässig“ und es gibt keine Mieterhöhung');
     ok(JA.mpUrteil({ ist: 900, zul: 900 }, 0, 10900).ueber === true, 'M v4410 Ist-Kaltmiete des Jahres über zulässig → keine Mieterhöhung');
-    ok(/mpUrteil\(mp, zus, z\.miete_ist\)/.test(lies('frontend/js/jahresabgleich.js')) && /mpUrteil\(mp, zusatzMonat\(\), z\.miete_ist\)/.test(lies('frontend/js/jahresabgleich.js')), 'M v4410 Karte und Tabelle rechnen mit derselben Funktion');
+    ok(/mpUrteil\(mp, zus, mieteFuerUrteil\(z\)\)/.test(lies('frontend/js/jahresabgleich.js')) && /mpUrteil\(mp, zusatzMonat\(\), mieteFuerUrteil\(z\)\)/.test(lies('frontend/js/jahresabgleich.js')), 'M v4410 Karte und Tabelle rechnen mit derselben Funktion');
+    /* v5160v1m · Parkstr. 9 (Video M14): Projektion mit nkm inkl. Stellplätzen, Zuschlag im Feld nicht gelesen → „über der Grenze“ bei Luft.
+       Nur eine tatsächliche Jahresmiete (eigene Summe, ViVi) darf das Urteil kippen, nie die Projektion. */
+    ok(/function mieteFuerUrteil\(z\) \{ return z && \(z\.miete_eigen \|\| z\.miete_vivi\) \? z\.miete_ist : null; \}/.test(lies('frontend/js/jahresabgleich.js')), 'M v5160v1m nur tatsächliche Jahresmiete kippt das Urteil, nicht die Projektion');
+    ok(!JA.mpUrteil(mpW, 0, null).ueber, 'M v5160v1m ohne tatsächliche Jahresmiete kein „über der Grenze“ (Projektion zählt nicht)');
   }
   ok(!/\bkappung\(|function sollFuer/.test(lies('frontend/js/jahresabgleich.js')), 'M keine zweite Rechnung: jahresabgleich.js ruft den Kern, rechnet § 558 nicht selbst');
   /* v4500 · Demostraße 5 (Staging 24.11.2026, erfundene Zahlen): 68 m², Vergleichsmiete 7,40 €/m² (503,20 €), Miete 520 €,
