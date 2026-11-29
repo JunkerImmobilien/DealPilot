@@ -30,9 +30,9 @@
   function foto() {
     document.body.classList.add('geraet-foto');
     var fx = document.createElement('div'); fx.className = 'fx'; fx.id = 'fx';
-    var p = 'assets/demo-hero-3d/laptop-studio-';
+    var p = 'assets/demo-hero-3d/laptop-studio-', bv = '.webp?v=2';
     fx.innerHTML = '<picture class="fx-bild">'
-      + '<img src="' + p + '1600.webp" srcset="' + p + '1000.webp 1000w, ' + p + '1600.webp 1600w" sizes="(max-width:1400px) 56vw, 780px" width="1600" height="1000" alt="" fetchpriority="high"></picture>'
+      + '<img src="' + p + '1600' + bv + '" srcset="' + p + '1000' + bv + ' 1000w, ' + p + '1600' + bv + ' 1600w" sizes="(max-width:1400px) 56vw, 780px" width="1600" height="1000" alt="" fetchpriority="high"></picture>'
       + '<div class="fx-flaeche"></div>';
     buehne.insertBefore(fx, buehne.firstChild);
     var fl = fx.querySelector('.fx-flaeche');
@@ -70,7 +70,7 @@
   document.body.classList.add('geraet-webgl');
   var gb = document.createElement('div'); gb.className = 'gl-buehne'; gb.id = 'glBuehne';
   buehne.insertBefore(gb, buehne.firstChild);
-  import('./demo-hero-3d-webgl.js?v=demo-hero-3d-webgl-1').then(function (m) {
+  import('./demo-hero-3d-webgl.js?v=demo-hero-3d-webgl-2').then(function (m) {
     if (!m.starteLive()) throw new Error('kein Start');
     bereit();
   }).catch(function (e) {

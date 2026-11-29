@@ -20,21 +20,27 @@ const ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduc
 export const MASSE = { W: 31, baseD: 21.5, baseH: 1.25, lidH: 20.4, lidT: 0.5, SW: 28.4, SH: 28.4 / 1.6, schirmY: 10.55, AUF: -0.2 };
 
 function tastenTextur() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 400;
+  /* dunkle Tasten im Space-Grau-Gehäuse: Mulde fast schwarz, Kappen dunkelgrau mit heller Oberkante und schwachen Zeichen */
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 800;
   const g = c.getContext('2d');
-  g.fillStyle = '#0c0c0d'; g.fillRect(0, 0, c.width, c.height);
-  const reihen = [14, 14, 14, 13, 12, 10], pad = 10, h = (c.height - pad * 7) / 6;
+  g.fillStyle = '#060607'; g.fillRect(0, 0, c.width, c.height);
+  const reihen = [14, 14, 14, 13, 12, 9], pad = 16, h = (c.height - pad * 7) / 6;
+  const zeichen = 'QWERTZUIOPÜASDFGHJKLÖÄYXCVBNM1234567890';
+  let z = 0;
   reihen.forEach((n, r) => {
-    const w = (c.width - pad * (n + 1)) / n;
-    for (let i = 0; i < n; i++) {
-      let x = pad + i * (w + pad), ww = w;
-      if (r === 5 && i === 4) ww = w * 4.6;   /* Leertaste */
-      if (r === 5 && i > 4) x += w * 3.6 + pad * 3.6;
-      if (r === 5 && i > 4 && x + ww > c.width - pad) continue;
-      const y = pad + r * (h + pad);
-      const grd = g.createLinearGradient(0, y, 0, y + h); grd.addColorStop(0, '#2a2a2d'); grd.addColorStop(1, '#1b1b1d');
-      g.fillStyle = grd; g.beginPath(); g.roundRect(x, y, ww, h, 7); g.fill();
-    }
+    const breiten = [];
+    for (let i = 0; i < n; i++) breiten.push(r === 5 && i === 4 ? 5.2 : (r === 0 ? .8 : 1));
+    if (r === 0) for (let i = 0; i < n; i++) breiten[i] = 1;
+    const summe = breiten.reduce((a, b) => a + b, 0), einheit = (c.width - pad * (n + 1)) / summe;
+    let x = pad;
+    breiten.forEach((b, i) => {
+      const w = b * einheit, y = pad + r * (h + pad) + (r === 0 ? h * .35 : 0), hh = r === 0 ? h * .65 : h;
+      g.fillStyle = '#1b1c1f'; g.beginPath(); g.roundRect(x, y, w, hh, 12); g.fill();
+      const glanz = g.createLinearGradient(0, y, 0, y + hh); glanz.addColorStop(0, 'rgba(255,255,255,.10)'); glanz.addColorStop(.18, 'rgba(255,255,255,.03)'); glanz.addColorStop(1, 'rgba(0,0,0,.25)');
+      g.fillStyle = glanz; g.beginPath(); g.roundRect(x, y, w, hh, 12); g.fill();
+      if (r > 0 && r < 5 && b === 1) { g.fillStyle = 'rgba(220,220,225,.42)'; g.font = '600 30px Inter, Arial, sans-serif'; g.fillText(zeichen[z++ % zeichen.length], x + 14, y + 40); }
+      x += w + pad;
+    });
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -70,21 +76,26 @@ export function baueLaptop(host, opt = {}) {
   kamera.position.set(-17, 20, 64); kamera.lookAt(0, 8.6, 0);
 
   /* Licht: weich von vorn links, goldene Kante von hinten rechts (Marke) */
-  const key = new THREE.DirectionalLight('#fff6e8', 1.9); key.position.set(-6, 46, 8); key.castShadow = true;
+  const key = new THREE.DirectionalLight('#ffffff', 2.1); key.position.set(-6, 46, 8); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 9; key.shadow.blurSamples = 20; key.shadow.bias = -.0004;
   Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 }); szene.add(key);
-  const gold = new THREE.SpotLight('#E8CC7A', 1500, 130, .5, .95, 1.3); gold.position.set(30, 30, -46); gold.target.position.set(2, 12, -16); szene.add(gold.target); szene.add(gold);   /* goldene Kante */
+  /* Gold nur als Kantenlicht: von hinten rechts und knapp UNTER der Tastaturebene, so trifft es Deckelrand und
+     Gehäusekanten, aber nie die Oberseite (Tastatur und Touchpad bleiben Space-Grau, gemessen 29.11.2026) */
+  const gold = new THREE.DirectionalLight('#E8CC7A', 3.4); gold.position.set(30, -3, -34); szene.add(gold);
   const fuell = new THREE.DirectionalLight('#9fb0c8', .35); fuell.position.set(30, 10, 40); szene.add(fuell);
 
-  const alu = new THREE.MeshPhysicalMaterial({ color: '#4a4b4f', metalness: 1, roughness: .34, roughnessMap: buerstTextur(), clearcoat: .2, clearcoatRoughness: .45, envMapIntensity: .55 });
+  const alu = new THREE.MeshPhysicalMaterial({ color: '#6a6c72', metalness: 1, roughness: .36, roughnessMap: buerstTextur(), clearcoat: .2, clearcoatRoughness: .45, envMapIntensity: .85 });
   const kante = new THREE.MeshPhysicalMaterial({ color: '#6b6c70', metalness: 1, roughness: .22, envMapIntensity: 1.3 });
 
   const wurzel = new THREE.Group(); szene.add(wurzel);
   const basis = new THREE.Mesh(new RoundedBoxGeometry(M.W, M.baseH, M.baseD, 6, .55), alu);
   basis.position.y = M.baseH / 2; basis.castShadow = true; wurzel.add(basis);
-  const tasten = new THREE.Mesh(new THREE.PlaneGeometry(M.W * .86, M.baseD * .42), new THREE.MeshStandardMaterial({ map: tastenTextur(), color: '#8a8a8a', roughness: .9, metalness: 0, envMapIntensity: .2 }));
-  tasten.rotation.x = -Math.PI / 2; tasten.position.set(0, M.baseH + .012, -M.baseD * .13); wurzel.add(tasten);
-  const pad = new THREE.Mesh(new RoundedBoxGeometry(M.W * .37, .04, M.baseD * .31, 4, .02), new THREE.MeshPhysicalMaterial({ color: '#3d3e42', metalness: .9, roughness: .28, clearcoat: .5, envMapIntensity: .5 }));
+  const tasten = new THREE.Mesh(new THREE.PlaneGeometry(M.W * .86, M.baseD * .42), new THREE.MeshStandardMaterial({ map: tastenTextur(), roughness: .6, metalness: 0, envMapIntensity: .35 }));
+  tasten.rotation.x = -Math.PI / 2; tasten.position.set(0, M.baseH + .02, -M.baseD * .13); wurzel.add(tasten);
+  const pad = new THREE.Mesh(new RoundedBoxGeometry(M.W * .37, .04, M.baseD * .31, 4, .02), new THREE.MeshPhysicalMaterial({ color: '#2c2d31', metalness: .6, roughness: .32, clearcoat: .7, clearcoatRoughness: .2, envMapIntensity: .55 }));
+  /* Mulde um das Tastenfeld */
+  const mulde2 = new THREE.Mesh(new RoundedBoxGeometry(M.W * .875, .02, M.baseD * .44, 3, .01), new THREE.MeshStandardMaterial({ color: '#0a0a0b', roughness: .7, metalness: .2 }));
+  mulde2.position.set(0, M.baseH + .002, -M.baseD * .13); wurzel.add(mulde2);
   pad.position.set(0, M.baseH + .005, M.baseD * .26); wurzel.add(pad);
   /* Schliff an der Vorderkante (Daumenmulde) als heller Strich */
   const mulde = new THREE.Mesh(new THREE.BoxGeometry(5, .05, .3), kante); mulde.position.set(0, M.baseH - .02, M.baseD / 2 - .05); wurzel.add(mulde);

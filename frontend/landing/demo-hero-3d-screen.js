@@ -12,6 +12,21 @@
   var ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var BSP = { kp: 180000, nkPct: 10.5, nkm: 1300, bwkNul: 1500, d1: 168900, zins: 3.6, tilg: 2 };
   var RUECKFALL = { cf: 386.8, bmy: 8.666666666666668 };
+
+  /* demo-hero-3d-geraet-2 · Beim Aufklappen fliegen die zwei Score-Karten ein, ihr Inhalt (.zs-pad) blendet in
+     landing-faecher.js erst nach 520 ms aus Deckkraft 0 und Unschärfe ein. Gemessen 29.11.2026 (Bildreihe alle 0,3 s):
+     dazwischen standen zwei LEERE weiße Karten, bei langsamer Grafik deutlich länger. Hier, nur auf dem Laptop-
+     Bildschirm (eigenes Dokument, die Startseite bleibt unberührt), startet der Inhalt sofort und halb sichtbar. */
+  if (Element.prototype.animate) {
+    var animOrig = Element.prototype.animate;
+    Element.prototype.animate = function (kf, o) {
+      if (this.classList && this.classList.contains('zs-pad')) {
+        kf = [{ opacity: .6 }, { opacity: 1 }];
+        o = Object.assign({}, o, { delay: 0, duration: 420 });
+      }
+      return animOrig.call(this, kf, o);
+    };
+  }
   function $(s) { return document.querySelector(s); }
   function eur(n, nachkomma) { return n.toLocaleString('de-DE', { minimumFractionDigits: nachkomma || 0, maximumFractionDigits: nachkomma || 0 }) + ' €'; }
   function melde(art) { try { parent.postMessage({ dpBildschirm: art }, location.origin); } catch (e) {} }

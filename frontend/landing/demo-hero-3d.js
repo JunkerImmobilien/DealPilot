@@ -14,7 +14,7 @@
   /* ══ Laptop ══════════════════════════════════════════════════════════ */
   var lp = $('#lp'), rig = $('#lpRig'), schirm = $('#lpSchirm'), frame = $('#lpFrame'), video = $('#lpVideo');
   var glanz = $('#lpGlanz'), wahl = $('#h3Wahl'), ton = $('#h3Ton'), hero = $('.h3-hero');
-  var SCREEN_SRC = 'demo-hero-3d-screen.html?v=demo-hero-3d-1';
+  var SCREEN_SRC = 'demo-hero-3d-screen.html?v=demo-hero-3d-geraet-2';
 
   function skaliere() {
     var w = schirm.clientWidth, h = schirm.clientHeight; if (!w) return;
