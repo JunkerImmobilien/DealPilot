@@ -7004,24 +7004,24 @@
           'Willkommen zum großen Komplettbeispiel. Wir nehmen uns heute Zeit und gehen mit einem einzigen Mehrfamilienhaus den ganzen Weg durch DealPilot: wir legen es an, erfassen jede Wohnung, die Miete, die Finanzierung und die Steuer, holen den Marktbericht mit der Wertermittlung, planen ein Zielbild und landen am Ende beim Ergebnis und beim PDF für die Bank.');
         var m = q('.main-col'); if (m) m.scrollTop = 0;
         await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
-        await kmSag(s, 'Ein neues Objekt', 'Wir starten leer: <b>„Neues Objekt“</b> — und tippen jedes Feld selbst.',
+        await kmSag(s, 'Ein neues Objekt', 'Wir starten leer: <b>„Neues Objekt“</b>, und tippen jedes Feld selbst.',
           'Wir beginnen mit einem leeren Objekt. DealPilot kann ein Exposé und weitere Unterlagen auslesen — das zeigen wir in Kapitel neun an einem zweiten Haus. Hier tippen wir jedes Feld selbst, damit du siehst, was wofür gebraucht wird.', null,
-          { was: 'Nichts — ein leeres Objekt über „Neues Objekt“.', warum: 'Jedes Feld einmal sehen und verstehen, wofür es gebraucht wird.', folge: 'Alle Zahlen im Video rechnet die App aus genau diesen Eingaben.' });
+          { was: 'Nichts, ein leeres Objekt über „Neues Objekt“.', warum: 'Jedes Feld einmal sehen und verstehen, wofür es gebraucht wird.', folge: 'Alle Zahlen im Video rechnet die App aus genau diesen Eingaben.' });
         await zeige(function () { return q('nav.tabs'); }, 6);
         var tabs = [].map.call(document.querySelectorAll('nav.tabs .tab[data-target-sec]'), function (t) { return t.offsetWidth ? r6Text(t) : null; }).filter(Boolean);
         await kmSag(s, 'Die Reiter', (tabs.length ? tabs.length + ' Reiter: ' + tabs.join(' · ') : 'Die Reiter oben') + '. Die wichtigsten gehen wir heute durch.',
           'Oben siehst du die Reiter: ' + (tabs.length ? tabs.join(', ') : 'Objekt, Investition, Miete und so weiter') + '. Sie sind die Kapitel eines Objekts. Wir gehen die wichtigsten durch — in der Reihenfolge, in der man ein Haus durchdenkt: erst das Objekt und seine Wohnungen, dann Miete, Finanzierung und Steuer, dann Wert, Plan und Ergebnis.', null,
-          { was: 'Noch nichts — wir schauen uns die Reiter an.', warum: 'Jeder Reiter ist ein Kapitel des Objekts.', folge: 'Was du in einem Reiter einträgst, rechnet in allen anderen mit.' });
+          { was: 'Noch nichts, wir schauen uns die Reiter an.', warum: 'Jeder Reiter ist ein Kapitel des Objekts.', folge: 'Was du in einem Reiter einträgst, rechnet in allen anderen mit.' });
         var stz = function () { return q('#oe-stufen') || q('#oab-dp-stufen'); };
         if (stz()) {
           await zeige(stz, 8);
-          await kmSag(s, 'Drei Eingabestufen', 'Oben steht, was für die Marktbewertung noch fehlt — <b>Stufe 1, 2 und 3</b>.',
+          await kmSag(s, 'Drei Eingabestufen', 'Oben steht, was für die Marktbewertung noch fehlt, <b>Stufe 1, 2 und 3</b>.',
             'Ganz oben zeigt DealPilot die Eingabestufen. Für eine schnelle Marktpreisindikation reicht wenig, für die amtliche Wertermittlung in Stufe drei braucht es mehr Angaben. Die Liste darunter sagt dir jederzeit, was noch fehlt. Unser Ziel heute ist Stufe drei.', null,
-            { was: 'Noch nichts — die Liste zeigt, was fehlt.', warum: 'Die Wertermittlung braucht vollständige Angaben.', folge: 'Ist Stufe 3 erreicht, kann der Marktbericht amtlich rechnen.' });
+            { was: 'Noch nichts, die Liste zeigt, was fehlt.', warum: 'Die Wertermittlung braucht vollständige Angaben.', folge: 'Ist Stufe 3 erreicht, kann der Marktbericht amtlich rechnen.' });
         }
-        await kmSag(s, 'Das Beispiel', 'Ein Haus aus dem Demo-Konto: <b>' + KM.str + ' ' + KM.hnr + ', ' + KM.ort + '</b> — fünf Wohnungen, Baujahr ' + KM.baujahr + '.',
+        await kmSag(s, 'Das Beispiel', 'Ein Haus aus dem Demo-Konto: <b>' + KM.str + ' ' + KM.hnr + ', ' + KM.ort + '</b>, fünf Wohnungen, Baujahr ' + KM.baujahr + '.',
           'Unser Beispiel ist ein echtes Haus aus dem Demo-Konto: die ' + KM.str.replace('Parkstr.', 'Parkstraße') + ' ' + KM.hnr + ' in ' + KM.ort + '. Ein Altbau von ' + KM.baujahr + ' mit fünf Wohnungen. Wir tippen seine echten Angaben ab — und das Original im Konto bleibt dabei unberührt.', null,
-          { was: 'Die Angaben eines echten Hauses aus dem Demo-Konto.', warum: 'Echte Daten zeigen echte Ergebnisse — keine geschönten.', folge: 'Am Ende stehen Score, Marktwert, Zielbild und Bank-PDF für dieses Haus.' });
+          { was: 'Die Angaben eines echten Hauses aus dem Demo-Konto.', warum: 'Echte Daten zeigen echte Ergebnisse, keine geschönten.', folge: 'Am Ende stehen Score, Marktwert, Zielbild und Bank-PDF für dieses Haus.' });
       },
 
       /* ════ KAPITEL 2 · OBJEKT ANLEGEN ════ */
@@ -7033,11 +7033,11 @@
           { was: 'Postleitzahl, Ort, Straße, Hausnummer.', warum: 'An der Adresse hängen Lage, Bodenrichtwert und der zuständige Gutachterausschuss.', folge: 'Der Marktbericht findet später genau diese Stelle auf der Karte.' },
           'Zuerst die Adresse. Das ist mehr als eine Anschrift: an ihr hängen die Lage, der Bodenrichtwert und der zuständige Gutachterausschuss, dessen Daten später in die Wertermittlung gehen.',
           async function () { await kmTipp('plz', KM.plz); await kmTipp('ort', KM.ort); await kmTipp('str', KM.str); await kmTipp('hnr', KM.hnr); });
-        await kmEingabe(s, feldVon('objart'), 'Objektart', '<b>Mehrfamilienhaus</b> — davon hängt ab, welche Felder und welche Rechenwege gelten.',
+        await kmEingabe(s, feldVon('objart'), 'Objektart', '<b>Mehrfamilienhaus</b>, davon hängt ab, welche Felder und welche Rechenwege gelten.',
           { was: 'Objektart: Mehrfamilienhaus.', warum: 'Die Art bestimmt Felder, Bewirtschaftungskosten und den Liegenschaftszins.', folge: 'Darunter erscheint die Erfassung der einzelnen Einheiten.' },
           'Die Objektart: Mehrfamilienhaus. Das ist keine Formsache. Davon hängt ab, welche Felder erscheinen, welche Bewirtschaftungskosten angesetzt werden und welcher Liegenschaftszins in der Wertermittlung gilt.',
           async function () { await kmWahl('objart', 'MFH'); });
-        await kmEingabe(s, feldVon('nutzungsart'), 'Nutzungsart', '<b>' + (function () { var e = document.getElementById('nutzungsart'); var o = e && [].filter.call(e.options, function (x) { return x.value === 'kapitalanlage'; })[0]; return o ? r6Text(o) : 'Vermietet'; })() + '</b> — wir sind Vermieter.',
+        await kmEingabe(s, feldVon('nutzungsart'), 'Nutzungsart', '<b>' + (function () { var e = document.getElementById('nutzungsart'); var o = e && [].filter.call(e.options, function (x) { return x.value === 'kapitalanlage'; })[0]; return o ? r6Text(o) : 'Vermietet'; })() + '</b>, wir sind Vermieter.',
           { was: 'Nutzungsart: vermietet als Kapitalanlage.', warum: 'Vermieter rechnen anders als Selbstnutzer.', folge: 'Steuer als Einkünfte aus Vermietung, Cashflow aus Sicht des Vermieters.' },
           'Die Nutzungsart: vermietet, als Kapitalanlage. Dadurch rechnet DealPilot die Steuer als Einkünfte aus Vermietung und Verpachtung und den Cashflow aus Sicht des Vermieters. Der Marktbericht braucht die Angabe ebenfalls.',
           async function () { await kmWahl('nutzungsart', 'kapitalanlage'); });
@@ -7047,7 +7047,7 @@
           await zeige(kasten, 8);
           await kmSag(s, 'Mit Einheiten erfassen', 'Der Erklärkasten: Fläche, Miete, Vermietungsstand und Zustand kommen bei einem Haus <b>aus den Einheiten</b>.',
             'Sofort erscheint ein Erklärkasten. Bei einem Haus mit Einheiten erfassen wir jede Wohnung einzeln. Daraus füllen sich Wohnfläche, Anzahl der Wohnungen, Zimmer, Nettokaltmiete, Vermietungsstand und der Zustand des Gebäudes von selbst. Das machen wir im nächsten Kapitel.', null,
-            { was: 'Noch nichts — der Kasten erklärt die Einheiten.', warum: 'Ein Haus ist die Summe seiner Wohnungen.', folge: 'Fläche, Miete und Zustand kommen später aus den Einheiten.' });
+            { was: 'Noch nichts, der Kasten erklärt die Einheiten.', warum: 'Ein Haus ist die Summe seiner Wohnungen.', folge: 'Fläche, Miete und Zustand kommen später aus den Einheiten.' });
         }
         await kmEingabe(s, [feldVon('baujahr'), feldVon('etagen_ges')], 'Baujahr und Etagen', 'Baujahr <b>' + KM.baujahr + '</b>, ' + KM.etagen + ' Etagen.',
           { was: 'Baujahr ' + KM.baujahr + ', Anzahl Etagen ' + KM.etagen + '.', warum: 'Aus Baujahr und Modernisierung ergibt sich die Restnutzungsdauer.', folge: 'Sie steckt im Ertragswert, im Sachwert und in der Abschreibung.' },
@@ -7058,21 +7058,21 @@
           'Die Standardstufe nach den Normalherstellungskosten: zwei, also einfach. Sie bestimmt im Sachwertverfahren, was das Gebäude neu kosten würde. Dazu die Energieklasse G — die geht in die Risikobewertung des Deal Score ein.',
           async function () { await kmWahl('standardstufe', '2'); await kmWahl('ds2_energie', 'G'); });
         await kmEingabe(s, [feldVon('gsfl'), feldVon('kuerzel')], 'Grundstück und Kürzel', 'Grundstück <b>' + KM.gsfl + ' m²</b>, dazu ein Kürzel für die Liste.',
-          { was: 'Grundstücksfläche ' + KM.gsfl + ' m² und ein Kürzel.', warum: 'Fläche mal Bodenrichtwert ergibt den Bodenwert.', folge: 'Boden wird nicht abgeschrieben — er fehlt in der AfA.' },
+          { was: 'Grundstücksfläche ' + KM.gsfl + ' m² und ein Kürzel.', warum: 'Fläche mal Bodenrichtwert ergibt den Bodenwert.', folge: 'Boden wird nicht abgeschrieben, er fehlt in der AfA.' },
           'Die Grundstücksfläche: ' + KM.gsfl + ' Quadratmeter. Mit dem Bodenrichtwert ergibt sich daraus der Bodenwert — wichtig, weil Boden sich nicht abnutzt und deshalb steuerlich nicht abgeschrieben wird. Dazu ein Kürzel, unter dem wir das Haus in der Liste wiederfinden.',
           async function () { await kmTipp('gsfl', KM.gsfl); await kmTipp('kuerzel', KM.kuerzel); });
         await kmEingabe(s, feldVon('kaufdat'), 'Kaufdatum', 'Gekauft am <b>' + datum(KM.kaufdat) + '</b>.',
           { was: 'Das Datum des Kaufvertrags.', warum: 'Ab hier laufen Abschreibung, Fristen und der Steuerverlauf.', folge: 'Auch die Drei-Jahres-Frist der 15-%-Grenze zählt ab diesem Tag.' },
           'Das Kaufdatum, hier der dreiundzwanzigste Dezember zweitausendvierundzwanzig. Ab diesem Tag laufen Abschreibung und Steuerverlauf, und auch die Drei-Jahres-Frist für anschaffungsnahe Herstellungskosten.',
           async function () { await kmTipp('kaufdat', KM.kaufdat); });
-        await kmEingabe(s, [feldVon('brw'), feldVon('brw_stichtag')], 'Bodenrichtwert', '<b>' + KM.brw + ' €/m²</b>, Stichtag ' + datum(KM.brwStichtag) + ' — vom amtlichen Portal.',
+        await kmEingabe(s, [feldVon('brw'), feldVon('brw_stichtag')], 'Bodenrichtwert', '<b>' + KM.brw + ' €/m²</b>, Stichtag ' + datum(KM.brwStichtag) + ', vom amtlichen Portal.',
           { was: 'Bodenrichtwert ' + KM.brw + ' €/m² mit Stichtag.', warum: 'Er ist der amtliche Wert für den Boden in dieser Zone.', folge: 'Bodenwert, Gebäudeanteil und Ertragswert hängen daran.' },
           'Der Bodenrichtwert. DealPilot kann ihn selbst beim amtlichen Bodenrichtwert-Portal abfragen; hier tragen wir den Wert direkt ein: ' + KM.brw + ' Euro je Quadratmeter, Stichtag erster Januar zweitausendsechsundzwanzig. Daraus entsteht der Bodenwert, und der entscheidet mit über den Gebäudeanteil für die Abschreibung.',
           async function () { await kmTipp('brw', KM.brw); await kmTipp('brw_stichtag', KM.brwStichtag); });
         /* Modernisierung: vier Gewerke, je volle Punkte nach Anlage 2 */
         var gw = function () { return b2oHuelle(feldVon(KM.mod[0][0])(), feldVon(KM.mod[KM.mod.length - 1][0])()); };
         await kmEingabe(s, [feldVon(KM.mod[0][0]), feldVon(KM.mod[KM.mod.length - 1][0])], 'Modernisierung', KM.mod.map(function (x) { return x[2]; }).join(', ') + ': in den letzten <b>fünf Jahren</b> erneuert.',
-          { was: 'Je Gewerk: wann zuletzt modernisiert.', warum: 'Anlage 2 ImmoWertV gibt dafür Modernisierungspunkte.', folge: 'Mehr Punkte, längere Restnutzungsdauer — höherer Wert.' },
+          { was: 'Je Gewerk: wann zuletzt modernisiert.', warum: 'Anlage 2 ImmoWertV gibt dafür Modernisierungspunkte.', folge: 'Mehr Punkte, längere Restnutzungsdauer, höherer Wert.' },
           'Jetzt der Stand der Modernisierung, Gewerk für Gewerk. Bei unserem Haus sind Heizung, Bäder, Leitungen und Innenausbau in den letzten fünf Jahren erneuert worden. Die Anlage 2 der Immobilienwertermittlungsverordnung vergibt dafür Punkte — und die verlängern die Restnutzungsdauer.',
           async function () { for (var i = 0; i < KM.mod.length; i++) await kmWahl(KM.mod[i][0], KM.mod[i][1]); KM.ausst.forEach(function (x) { r6Setz(x[0], x[1]); }); });
         var mp = function () { var e = document.getElementById('mod_punkte'); return e && (e.closest('.f') || e); };
@@ -7080,18 +7080,18 @@
           await zeige(mp, 8);
           await kmSag(s, 'Modernisierungspunkte', 'DealPilot zählt: <b>' + (wert('mod_punkte') || '–') + ' Punkte</b> nach Anlage 2.',
             'DealPilot zählt die Punkte selbst zusammen: ' + (wert('mod_punkte') || 'keine') + ' Punkte. Mit diesem Wert rechnen die Restnutzungsdauer und später die Wertermittlung.', null,
-            { was: 'Nichts — die Punkte rechnet DealPilot.', warum: 'Eine Zahl statt vier Einzelangaben für die Wertermittlung.', folge: 'Die Restnutzungsdauer verlängert sich mit jedem Punkt.' });
+            { was: 'Nichts, die Punkte rechnet DealPilot.', warum: 'Eine Zahl statt vier Einzelangaben für die Wertermittlung.', folge: 'Die Restnutzungsdauer verlängert sich mit jedem Punkt.' });
         }
         await kmEingabe(s, [feldVon('garagen'), feldVon('stellpl_aussen')], 'Stellplätze', 'Keine Garage, <b>' + KM.stellpl + ' Außenstellplätze</b>.',
           { was: 'Garagen und Außenstellplätze.', warum: 'Stellplätze haben einen eigenen Wert und eigene Miete.', folge: 'Sie fließen in Marktwert und Ertragswert ein.' },
           'Keine Garage, aber vier Außenstellplätze. Stellplätze haben einen eigenen Wert und oft eine eigene Miete — sie fließen in Marktwert und Ertragswert ein.',
           async function () { await kmTipp('garagen', '0'); await kmTipp('stellpl_aussen', KM.stellpl); });
-        await kmEingabe(s, feldVon('bgf'), 'Bruttogrundfläche', 'Bruttogrundfläche <b>' + KM.bgf + ' m²</b> — für das Sachwertverfahren.',
-          { was: 'Die Bruttogrundfläche in m².', warum: 'Das Sachwertverfahren rechnet Herstellungskosten je m² BGF.', folge: 'Ohne BGF schätzt DealPilot sie — mit ihr rechnet der Sachwert genauer.' },
+        await kmEingabe(s, feldVon('bgf'), 'Bruttogrundfläche', 'Bruttogrundfläche <b>' + KM.bgf + ' m²</b>, für das Sachwertverfahren.',
+          { was: 'Die Bruttogrundfläche in m².', warum: 'Das Sachwertverfahren rechnet Herstellungskosten je m² BGF.', folge: 'Ohne BGF schätzt DealPilot sie, mit ihr rechnet der Sachwert genauer.' },
           'Die Bruttogrundfläche, ' + KM.bgf + ' Quadratmeter. Die braucht das Sachwertverfahren: dort werden die Herstellungskosten je Quadratmeter Bruttogrundfläche gerechnet.',
           async function () { await kmTipp('bgf', KM.bgf); });
-        await kmEingabe(s, [feldVon('lageklasse'), feldVon('ds2_entwicklung')], 'Die Lage — deine Einschätzung', 'Lageklasse <b>C</b>, Makrolage durchschnittlich, Mikrolage — zunächst vorsichtig — <b>sehr schwach</b>.',
-          { was: 'Lageklasse, Makro- und Mikrolage, Markt am Ort.', warum: 'Eine schwächere Lage verlangt eine höhere Rendite.', folge: 'Der Marktbericht misst die Lage später nach — und vergleicht.' },
+        await kmEingabe(s, [feldVon('lageklasse'), feldVon('ds2_entwicklung')], 'Die Lage, deine Einschätzung', 'Lageklasse <b>C</b>, Makrolage durchschnittlich, Mikrolage, zunächst vorsichtig, <b>sehr schwach</b>.',
+          { was: 'Lageklasse, Makro- und Mikrolage, Markt am Ort.', warum: 'Eine schwächere Lage verlangt eine höhere Rendite.', folge: 'Der Marktbericht misst die Lage später nach, und vergleicht.' },
           'Die Lage, zunächst als eigene Einschätzung. Lageklasse C, die Stadt insgesamt durchschnittlich, die Straße schätzen wir vorsichtig als sehr schwach ein. Dazu Bevölkerung stabil, Nachfrage und Wertsteigerung mittel. Warum das zählt: eine schwächere Lage braucht eine höhere Rendite. Der Marktbericht misst die Lage später nach — wir werden sehen, ob wir zu vorsichtig waren.',
           async function () { for (var i = 0; i < KM.lage.length; i++) await kmWahl(KM.lage[i][0], KM.lage[i][1]); });
         var wa = function () { var e = document.getElementById('svwert'); return e && (e.closest('.wa-raster') || e.closest('.f')); };
@@ -7100,14 +7100,14 @@
           var hk = [].map.call((q('#svw_herkunft') || { options: [] }).options, function (o) { return o.value ? r6Text(o).replace(/\s*\(.*\)$/, '') : null; }).filter(Boolean);
           await kmSag(s, 'Wertangabe in einer Zeile', 'Marktwert/Verkehrswert · <b>Herkunft</b> · Bericht. Herkunft: ' + hk.join(', ') + '.',
             'Eine Zeile für den Wert des Hauses: Marktwert oder Verkehrswert, daneben die Herkunft und der Bericht. Als Herkunft wählst du ' + hk.join(', ') + '. Eine Bankbewertung ist also kein eigenes Feld mehr, sondern eine Herkunft. Wir lassen die Zeile vorerst leer — der Marktbericht liefert gleich einen Wert.', null,
-            { was: 'Vorerst nichts — die Zeile bleibt leer.', warum: 'Nur ein Gutachten oder eine Bankbewertung trägt den Beleihungsauslauf.', folge: 'Ohne Wert rechnet der LTV mit dem Kaufpreis.' });
+            { was: 'Vorerst nichts, die Zeile bleibt leer.', warum: 'Nur ein Gutachten oder eine Bankbewertung trägt den Beleihungsauslauf.', folge: 'Ohne Wert rechnet der LTV mit dem Kaufpreis.' });
         }
         var ws = function () { var e = document.getElementById('wertermittlungsstichtag'); return e && (e.closest('.f') || e.parentElement); };
         if (ws()) {
           await zeige(ws, 8);
           await kmSag(s, 'Wertermittlungsstichtag', 'Leer heißt <b>heute</b>. Der Knopf „= Kaufdatum“ setzt den Tag des Kaufs.',
             'Neu ist das Feld Wertermittlungsstichtag. Leer bedeutet: bewertet wird zum heutigen Tag. Mit dem Knopf daneben übernimmst du das Kaufdatum — dann rechnet die Wertermittlung mit dem Baupreisindex, dem Alter und den Mieten zu diesem Tag. Wir lassen es leer.', null,
-            { was: 'Nichts — leer bedeutet heute.', warum: 'Jeder Wert gilt für einen Tag: Index, Alter und Mieten.', folge: 'Der Stichtag steht oben im Marktbericht.' });
+            { was: 'Nichts, leer bedeutet heute.', warum: 'Jeder Wert gilt für einen Tag: Index, Alter und Mieten.', folge: 'Der Stichtag steht oben im Marktbericht.' });
         }
       },
 
@@ -7118,7 +7118,7 @@
         var m = q('.main-col'); if (m) m.scrollTop = 0;
         var kn = function () { var b = q('#mff-oeffnen') || q('#mfh-oeffnen'); return b && b.offsetWidth ? b : null; };
         await zeige(kn, 10);
-        await kmSag(s, 'Einheiten erfassen', 'Der Knopf im Erklärkasten öffnet die Erfassung — <b>vier Schritte</b>.',
+        await kmSag(s, 'Einheiten erfassen', 'Der Knopf im Erklärkasten öffnet die Erfassung, <b>vier Schritte</b>.',
           'Ein Klick auf „Einheiten erfassen“ öffnet die Erfassung. Sie hat vier Schritte: das Gebäude, die Einheiten, den Zustand je Einheit und das Ergebnis.', 2500,
           { was: 'Ein Klick auf „Einheiten erfassen“.', warum: 'Wohnungen einzeln erfassen statt Summen schätzen.', folge: 'Vier Schritte: Gebäude, Einheiten, Zustand, Ergebnis.' });
         var b = kn(); if (b) b.click();
@@ -7126,9 +7126,9 @@
         kegelHoch(true); await kmPause(1000);
         await zeige(function () { return r26Mfh('#mfh-body table'); }, 6);
         var gp = r6Text(r26Mfh('#mfh-geb-p'));
-        await kmSag(s, 'Schritt 1 · Das Gebäude', 'Die Gewerke nach <b>Anlage 2</b> — übernommen aus dem Reiter Objekt' + (gp ? ': <b>' + gp + ' von 20 Punkten</b>' : '') + '.',
+        await kmSag(s, 'Schritt 1 · Das Gebäude', 'Die Gewerke nach <b>Anlage 2</b>, übernommen aus dem Reiter Objekt' + (gp ? ': <b>' + gp + ' von 20 Punkten</b>' : '') + '.',
           'Schritt eins: das Gebäude. Hier stehen die Gewerke der Anlage 2 — Dach, Außenwände, Leitungen und Heizung gehören dem ganzen Haus, Fenster, Bäder und Innenausbau sind die Vorgabe für die Wohnungen. Die Angaben aus dem Reiter Objekt sind schon übernommen. Wir ändern nichts.', null,
-          { was: 'Nichts — die Modernisierung steht schon.', warum: 'Dach, Fassade, Heizung und Leitungen gehören dem ganzen Haus.', folge: 'Jede Wohnung erbt diese Angaben, bis sie widerspricht.' });
+          { was: 'Nichts, die Modernisierung steht schon.', warum: 'Dach, Fassade, Heizung und Leitungen gehören dem ganzen Haus.', folge: 'Jede Wohnung erbt diese Angaben, bis sie widerspricht.' });
         var wb = r26Mfh('#mfh-weiter'); if (wb) wb.click();
         await warteAuf(function () { return r26Zelle(0, 'nr'); }, 3000);
         await kmPause(900);
@@ -7154,10 +7154,10 @@
         var su = r26Summe(), sm = /(\d+) Einheiten.*?·\s*([\d.,]+ m²).*?Ist ([\d.]+ €)\/Monat/.exec(su);
         await kmSag(s, 'Das Haus in Zahlen', sm ? '<b>' + sm[1] + ' Einheiten, ' + sm[2] + '</b>, Ist-Miete <b>' + sm[3] + '</b> im Monat.' : su,
           sm ? 'Die Summenzeile rechnet mit: ' + sm[1] + ' Wohnungen, ' + sm[2].replace('m²', 'Quadratmeter') + ' und ' + sm[3].replace('€', 'Euro') + ' Kaltmiete im Monat.' : 'Die Summenzeile rechnet mit.', null,
-          { was: 'Nichts — die Summe rechnet sich selbst.', warum: 'Kein Abtippen von Summen, keine Rechenfehler.', folge: 'Diese Summen gehen gleich ins Objekt.' });
+          { was: 'Nichts, die Summe rechnet sich selbst.', warum: 'Kein Abtippen von Summen, keine Rechenfehler.', folge: 'Diese Summen gehen gleich ins Objekt.' });
         /* Gesamtzustand je Wohnung (Details · Stammdaten) */
         await zeige(function () { return r26Mfh('[data-det="0"]'); }, 8);
-        await kmSag(s, 'Der Zustand je Wohnung', 'In den <b>Details</b> jeder Wohnung steht ihr Gesamtzustand — von neuwertig bis stark sanierungsbedürftig.',
+        await kmSag(s, 'Der Zustand je Wohnung', 'In den <b>Details</b> jeder Wohnung steht ihr Gesamtzustand, von neuwertig bis stark sanierungsbedürftig.',
           'Eine Angabe holen wir noch nach: den Zustand jeder Wohnung. Er steht in den Details. Aus allen fünf rechnet DealPilot nach Fläche gewichtet den Zustand des Gebäudes.', 2500,
           { was: 'Je Wohnung: Gesamtzustand in den Details.', warum: 'Wohnungen sind unterschiedlich gut in Schuss.', folge: 'Daraus ergibt sich der Zustand des Gebäudes, nach Fläche gewichtet.' });
         for (var j = 0; j < KM.we.length; j++) {
@@ -7176,9 +7176,9 @@
         wb = r26Mfh('#mfh-weiter'); if (wb) wb.click();
         await kmPause(900);
         await zeige(function () { return r26Mfh('#mfh-body table') || r26Mfh('#mfh-body'); }, 6);
-        await kmSag(s, 'Schritt 3 · Zustand je Einheit', 'Vorgabe ist <b>„wie Gebäude“</b> — nur Wohnungen, die abweichen, bekommen eigene Angaben.',
+        await kmSag(s, 'Schritt 3 · Zustand je Einheit', 'Vorgabe ist <b>„wie Gebäude“</b>, nur Wohnungen, die abweichen, bekommen eigene Angaben.',
           'Schritt drei zeigt Fenster, Bäder, Innenausbau und Grundriss je Wohnung. Die Vorgabe ist „wie Gebäude“ — nur eine Wohnung, die abweicht, bekommt eigene Angaben. Bei uns stimmt alles.', null,
-          { was: 'Nichts — die Vorgabe „wie Gebäude“ passt.', warum: 'Nur Abweichungen kosten Zeit, nicht der Normalfall.', folge: 'Jede Wohnung bekommt ihre Modernisierungspunkte.' });
+          { was: 'Nichts, die Vorgabe „wie Gebäude“ passt.', warum: 'Nur Abweichungen kosten Zeit, nicht der Normalfall.', folge: 'Jede Wohnung bekommt ihre Modernisierungspunkte.' });
         wb = r26Mfh('#mfh-weiter'); if (wb) wb.click();
         await warteAuf(function () { return r26Mfh('#mfh-uep') || r26Mfh('#mfh-body'); }, 3000);
         await kmPause(900);
@@ -7187,11 +7187,11 @@
         _km.rnd = rg ? rg[1] : null;
         await kmSag(s, 'Schritt 4 · Ergebnis', (pg ? '<b>' + (pg[1] || pg[2]) + ' Punkte</b> nach Anlage 2' : 'Punkte nach Anlage 2') + (rg ? ', Restnutzungsdauer <b>' + rg[1] + ' Jahre</b>' : '') + '.',
           'Schritt vier, das Ergebnis: ' + (pg ? (pg[1] || pg[2]) + ' Modernisierungspunkte' : 'die Modernisierungspunkte') + (rg ? ' und daraus eine Restnutzungsdauer von ' + rg[1] + ' Jahren' : '') + '. Mit diesem Stand rechnen Score und Wertermittlung.', null,
-          { was: 'Nichts — das Ergebnis rechnet DealPilot.', warum: 'Punkte und Restnutzungsdauer für das ganze Haus auf einen Blick.', folge: 'Die Restnutzungsdauer trägt Ertragswert und Sachwert.' });
+          { was: 'Nichts, das Ergebnis rechnet DealPilot.', warum: 'Punkte und Restnutzungsdauer für das ganze Haus auf einen Blick.', folge: 'Die Restnutzungsdauer trägt Ertragswert und Sachwert.' });
         var san = r26Mfh('#mfh-san'); if (san && san.checked) san.click();
         await zeige(function () { return r26Mfh('#mfh-weiter'); }, 8);
         await kmSag(s, 'Übernehmen', 'Ein Klick: Fläche, Einheiten, Miete, Zustand und Vermietungsstand gehen ins Objekt.', 'Ein Klick auf Übernehmen …', 1200,
-          { was: 'Ein Klick auf „Übernehmen“.', warum: 'Die Summen gehören ins Objekt.', folge: 'Diese Felder sind danach schreibgeschützt — sie kommen aus den Einheiten.' });
+          { was: 'Ein Klick auf „Übernehmen“.', warum: 'Die Summen gehören ins Objekt.', folge: 'Diese Felder sind danach schreibgeschützt, sie kommen aus den Einheiten.' });
         wb = r26Mfh('#mfh-weiter'); if (wb) wb.click();
         await warteAuf(function () { return !q('#mfh-modal'); }, 5000);
         kegelHoch(false);
@@ -7200,9 +7200,9 @@
         await zeigeGruppe(feldVon('wfl'), feldVon('vermstand'), 8);
         var ro = ['wfl', 'einheiten', 'vermstand', 'ds2_zustand'].filter(function (id) { var e = document.getElementById(id); return e && e.classList.contains('mff-gesperrt'); }).length;
         _km.ro = ro;
-        await kmSag(s, 'Aus den Einheiten', '<b>' + wert('einheiten') + ' Einheiten</b>, ' + wert('wfl') + ' m², Vermietungsstand <b>' + kmOpt('vermstand') + '</b>, Zustand <b>' + kmOpt('ds2_zustand') + '</b> — schreibgeschützt.',
+        await kmSag(s, 'Aus den Einheiten', '<b>' + wert('einheiten') + ' Einheiten</b>, ' + wert('wfl') + ' m², Vermietungsstand <b>' + kmOpt('vermstand') + '</b>, Zustand <b>' + kmOpt('ds2_zustand') + '</b>, schreibgeschützt.',
           'Und alles steht im Objekt: ' + wert('einheiten') + ' Einheiten, ' + wert('wfl') + ' Quadratmeter, Vermietungsstand ' + kmOpt('vermstand') + ', Zustand des Gebäudes ' + kmOpt('ds2_zustand') + '. Diese Felder sind jetzt schreibgeschützt: sie kommen aus den Einheiten. Wer etwas ändern will, ändert die Wohnung — so können Haus und Wohnungen nie auseinanderlaufen.', null,
-          { was: 'Nichts — die Felder sind übernommen.', warum: 'Eine Quelle für Fläche, Miete und Zustand.', folge: 'Der Vermietungsstand wird gegen die übrigen Felder geprüft.' });
+          { was: 'Nichts, die Felder sind übernommen.', warum: 'Eine Quelle für Fläche, Miete und Zustand.', folge: 'Der Vermietungsstand wird gegen die übrigen Felder geprüft.' });
       },
 
       /* ════ KAPITEL 4 · MIETE ════ */
@@ -7211,14 +7211,14 @@
           'Kapitel vier: die Miete. Sie entscheidet, ob ein Haus sich trägt. Wir sehen, wo die Kaltmiete herkommt, tragen einen Mietvertrag mit Staffelmiete ein und schauen auf die Kosten der Bewirtschaftung.');
         reiter('s2'); await kmPause(1300);
         await zeige(feldVon('nkm'), 10);
-        await kmSag(s, 'Nettokaltmiete', '<b>' + kmEur('nkm') + '</b> im Monat — die Summe der fünf Wohnungen.',
+        await kmSag(s, 'Nettokaltmiete', '<b>' + kmEur('nkm') + '</b> im Monat, die Summe der fünf Wohnungen.',
           'Im Reiter Miete steht die Nettokaltmiete: ' + de(zahl('nkm') || 0) + ' Euro im Monat. Wir haben sie nicht getippt — sie ist die Summe der fünf Wohnungen.', null,
-          { was: 'Nichts — die Miete kommt aus den Einheiten.', warum: 'Die Summe der Wohnungen ist die Miete des Hauses.', folge: 'Sie trägt Rendite, Cashflow und Ertragswert.' });
+          { was: 'Nichts, die Miete kommt aus den Einheiten.', warum: 'Die Summe der Wohnungen ist die Miete des Hauses.', folge: 'Sie trägt Rendite, Cashflow und Ertragswert.' });
         /* Mietvertrag Wohnung 1: Staffelmiete */
         reiter('s0'); await kmPause(900);
         var kn = function () { var b = q('#mff-oeffnen') || q('#mfh-oeffnen'); return b && b.offsetWidth ? b : null; };
         await zeige(kn, 10);
-        await kmSag(s, 'Der Mietvertrag gehört zur Wohnung', 'Mietverträge stehen <b>je Wohnung</b> in den Details — wir öffnen Wohnung 1.',
+        await kmSag(s, 'Der Mietvertrag gehört zur Wohnung', 'Mietverträge stehen <b>je Wohnung</b> in den Details, wir öffnen Wohnung 1.',
           'Mietverträge gehören zur einzelnen Wohnung. Wir öffnen die Einheiten noch einmal, diesmal die Details von Wohnung eins.', 2500,
           { was: 'Ein Klick auf „Einheiten bearbeiten“.', warum: 'Jede Wohnung hat ihren eigenen Vertrag.', folge: 'Vertragsart und Fristen gelten genau für diese Wohnung.' });
         var b = kn(); if (b) b.click();
@@ -7238,7 +7238,7 @@
         var na = r26We('[data-wk="mv_naechste_anpassung"]');
         await kmSag(s, 'Die nächste Stufe', na && na.value ? 'Nächste Anpassung: <b>' + datum(na.value) + '</b>.' : 'Die Staffel steht im Vertrag der Wohnung.',
           na && na.value ? 'Die nächste Stufe ist am ' + datum(na.value) + ' fällig. Genau so rechnet die Mietentwicklung dieser Wohnung weiter.' : 'Die Staffel steht jetzt im Vertrag der Wohnung, und die Mietentwicklung rechnet mit ihr.', null,
-          { was: 'Nichts — die nächste Stufe steht im Vertrag.', warum: 'Fristen sind Geld: sie bestimmen, wann die Miete steigt.', folge: 'Die Mietentwicklung des Hauses rechnet mit der Staffel.' });
+          { was: 'Nichts, die nächste Stufe steht im Vertrag.', warum: 'Fristen sind Geld: sie bestimmen, wann die Miete steigt.', folge: 'Die Mietentwicklung des Hauses rechnet mit der Staffel.' });
         await r26WohnungZu();
         var wbx;
         /* über „Übernehmen“ schließen (Schritt 4), damit der Vertrag ins Objekt geht */
@@ -7252,7 +7252,7 @@
         if (me()) {
           await zeige(function () { var x = me(); return x && x.parentElement; }, 10);
           var modi = [].map.call(document.querySelectorAll('.me-mode-toggle .me-mode-btn'), function (x) { return x.offsetWidth ? r6Text(x) : null; }).filter(Boolean);
-          await kmEingabe(s, function () { var x = me(); return x && x.parentElement; }, 'Mietentwicklung', (modi.length ? modi.map(function (x) { return '„' + x + '“'; }).join(', ') : '') + ' — für das Haus: <b>„' + r6Text(me()) + '“</b>.',
+          await kmEingabe(s, function () { var x = me(); return x && x.parentElement; }, 'Mietentwicklung', (modi.length ? modi.map(function (x) { return '„' + x + '“'; }).join(', ') : '') + ', für das Haus: <b>„' + r6Text(me()) + '“</b>.',
             { was: 'Wie die Miete fortgeschrieben wird.', warum: 'Jede Wohnung hat ihren eigenen Vertrag und Termin.', folge: 'Die Tabelle rechnet Jahr für Jahr je Wohnung.' },
             'Darunter die Mietentwicklung. Es gibt mehrere Wege, die Miete in die Zukunft zu schreiben. Für ein Haus mit erfassten Wohnungen nehmen wir „' + r6Text(me()) + '“: dann rechnet jede Wohnung mit ihrem eigenen Vertrag, die Staffel von Wohnung eins eingeschlossen.',
             async function () { var k = me(); if (k && !k.classList.contains('active')) k.click(); await kmPause(900); });
@@ -7265,7 +7265,7 @@
           async function () { await kmWahl('ds2_mietausfall', 'mittel'); });
         /* Bewirtschaftung - die Werte des Demo-Objekts, getippt */
         reiter('s4'); await kmPause(1300);
-        await kmEingabe(s, [feldVon('grundsteuer'), feldVon('weg_r')], 'Bewirtschaftung', 'Grundsteuer <b>' + eur(+KM.grundsteuer) + '</b>, nicht umlagefähige Kosten <b>' + eur(+KM.hgNul) + '</b>, Rücklage <b>' + eur(+KM.wegR) + '</b> — je Jahr.',
+        await kmEingabe(s, [feldVon('grundsteuer'), feldVon('weg_r')], 'Bewirtschaftung', 'Grundsteuer <b>' + eur(+KM.grundsteuer) + '</b>, nicht umlagefähige Kosten <b>' + eur(+KM.hgNul) + '</b>, Rücklage <b>' + eur(+KM.wegR) + '</b>, je Jahr.',
           { was: 'Grundsteuer, nicht umlagefähige Kosten und Rücklage je Jahr.', warum: 'Nur was nicht umlagefähig ist, bleibt beim Eigentümer.', folge: 'Diese Kosten mindern Cashflow und Rendite.' },
           'Im Reiter Bewirtschaftung die laufenden Kosten, je Jahr. Die Grundsteuer, dreihundertsechsunddreißig Euro, zahlt der Mieter über die Nebenkosten — sie ist umlagefähig. Was beim Eigentümer bleibt — Verwaltung und Instandhaltung, hier siebentausendsechshundertachtzig Euro, und die Rücklage von siebenhundertachtundneunzig Euro — ist nicht umlagefähig. Nur das schmälert den Cashflow.',
           async function () { await kmTipp('grundsteuer', KM.grundsteuer); await kmTipp('hg_nul', KM.hgNul); await kmTipp('weg_r', KM.wegR); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
@@ -7273,7 +7273,7 @@
 
       /* ════ KAPITEL 5 · FINANZIERUNG ════ */
       async function (s) {
-        await kmKapitel(s, 5, 'Finanzierung', 'Kaufpreis, Nebenkosten, Inventar — und das Darlehen.',
+        await kmKapitel(s, 5, 'Finanzierung', 'Kaufpreis, Nebenkosten, Inventar, und das Darlehen.',
           'Kapitel fünf: die Finanzierung. Erst was das Haus insgesamt kostet — Kaufpreis, Nebenkosten, Inventar —, dann wie wir es bezahlen.');
         reiter('s1'); await kmPause(1300);
         await kmEingabe(s, feldVon('kp'), 'Kaufpreis', '<b>' + eur(+KM.kp) + '</b>.',
@@ -7281,17 +7281,17 @@
           'Im Reiter Investition: der Kaufpreis, dreihundertfünfundneunzigtausend Euro. Er ist die Basis für alles Weitere — für die Nebenkosten, die Rendite und die Finanzierung.',
           async function () { await kmTipp('kp', KM.kp); try { DealPilotInvestmentProfile.nachziehen('kp'); } catch (e) {} });
         await kmEingabe(s, [feldVon('makler_p'), feldVon('ji_p')], 'Nebenkosten', 'Makler <b>' + KM.makler + ' %</b>; Notar, Grundbuch und Grunderwerbsteuer kommen aus dem Profil und dem Bundesland.',
-          { was: 'Maklerprovision in Prozent.', warum: 'Nebenkosten zahlst du meist aus Eigenkapital.', folge: 'Grunderwerbsteuer setzt DealPilot je Bundesland — hier 6,5 %.' },
+          { was: 'Maklerprovision in Prozent.', warum: 'Nebenkosten zahlst du meist aus Eigenkapital.', folge: 'Grunderwerbsteuer setzt DealPilot je Bundesland, hier 6,5 %.' },
           'Die Nebenkosten. Die Maklerprovision tragen wir ein: drei Komma fünf sieben Prozent. Notar und Grundbuch kommen aus deinem Profil, die Grunderwerbsteuer setzt DealPilot nach dem Bundesland — Nordrhein-Westfalen, sechs Komma fünf Prozent.',
           async function () { await kmTipp('makler_p', KM.makler); });
         var gestVor = zahl('gest_e') != null ? de(zahl('gest_e')) : '';
         await zeige(feldVon('gest_e'), 10);
-        await kmSag(s, 'Grunderwerbsteuer', '<b>' + (gestVor || '–') + ' €</b> — 6,5 % auf den Kaufpreis.',
+        await kmSag(s, 'Grunderwerbsteuer', '<b>' + (gestVor || '–') + ' €</b>, 6,5 % auf den Kaufpreis.',
           'Die Grunderwerbsteuer beträgt jetzt ' + (gestVor || 'einen Betrag') + ' Euro. Merken wir uns die Zahl.', null,
-          { was: 'Nichts — DealPilot rechnet die Steuer.', warum: 'Sie ist der größte Posten der Nebenkosten.', folge: 'Gleich sehen wir, warum Inventar sie senkt.' });
+          { was: 'Nichts, DealPilot rechnet die Steuer.', warum: 'Sie ist der größte Posten der Nebenkosten.', folge: 'Gleich sehen wir, warum Inventar sie senkt.' });
         var inv = function () { var e = document.getElementById('moebl'); return e && (e.closest('.f') || e); };
         var it = q('#inv_detail_toggle'); if (it && !it.checked && !(document.getElementById('moebl') || {}).offsetWidth) { it.click(); await kmPause(600); }
-        await kmEingabe(s, inv, 'Inventar', 'Mitverkauftes Inventar — Einbauküchen, Möbel: <b>' + eur(+KM.moebl) + '</b>.',
+        await kmEingabe(s, inv, 'Inventar', 'Mitverkauftes Inventar, Einbauküchen, Möbel: <b>' + eur(+KM.moebl) + '</b>.',
           { was: 'Wert des mitverkauften Inventars.', warum: 'Auf Inventar fällt keine Grunderwerbsteuer an.', folge: 'Inventar wird schneller abgeschrieben als das Gebäude.' },
           'Jetzt das Inventar: mitverkaufte Einbauküchen und Möbel für siebentausend Euro. Das ist mehr als eine Randnotiz. Auf Inventar fällt keine Grunderwerbsteuer an, und steuerlich wird es über wenige Jahre abgeschrieben statt über Jahrzehnte.',
           async function () { await kmTipp('moebl', KM.moebl); });
@@ -7299,7 +7299,7 @@
         await zeige(feldVon('gest_e'), 10);
         await kmSag(s, 'Keine Grunderwerbsteuer auf Inventar', 'Grunderwerbsteuer jetzt <b>' + (gestNach || '–') + ' €</b>' + (gestVor && gestNach && gestVor !== gestNach ? ' statt ' + gestVor + ' €' : '') + '.',
           'Und tatsächlich: die Grunderwerbsteuer sinkt auf ' + (gestNach || 'einen kleineren Betrag') + ' Euro' + (gestVor && gestNach && gestVor !== gestNach ? ', vorher waren es ' + gestVor + ' Euro' : '') + '. Sie wird nur auf den Kaufpreis ohne das Inventar erhoben.', null,
-          { was: 'Nichts — DealPilot rechnet neu.', warum: 'Grunderwerbsteuer gilt nur für Grundstück und Gebäude.', folge: 'Weniger Nebenkosten, weniger Eigenkapital.' });
+          { was: 'Nichts, DealPilot rechnet neu.', warum: 'Grunderwerbsteuer gilt nur für Grundstück und Gebäude.', folge: 'Weniger Nebenkosten, weniger Eigenkapital.' });
         /* Darlehen */
         reiter('s3'); await kmPause(1300);
         await kmEingabe(s, [feldVon('d1'), feldVon('d1_bindj')], 'Das Darlehen', '<b>' + eur(+KM.d1) + '</b> zu ' + KM.d1z + ' %, Tilgung ' + KM.d1t + ' %, Zinsbindung ' + KM.bindj + ' Jahre.',
@@ -7313,10 +7313,10 @@
         DPM_KM.kapital = kdz.slice(0, 200);
         if (kd() && fehltB && q('#kd-btn-ek') && q('#kd-btn-ek').offsetWidth) {
           await zeige(kd, 8);
-          await kmSag(s, 'Es fehlen ' + fehltB[1], 'Eigenkapital aus dem Profil und Darlehen decken die <b>Gesamtinvestition</b> nicht — DealPilot sagt es sofort.',
+          await kmSag(s, 'Es fehlen ' + fehltB[1], 'Eigenkapital aus dem Profil und Darlehen decken die <b>Gesamtinvestition</b> nicht, DealPilot sagt es sofort.',
             'Und hier meldet sich DealPilot: es fehlen ' + fehltB[1].replace('€', 'Euro') + '. Das Eigenkapital stand noch auf dem Wert aus deinem Profil, und zusammen mit dem Darlehen deckt es die Gesamtinvestition — Kaufpreis plus Nebenkosten — nicht. Eine Lücke in der Finanzierung fällt so nicht erst bei der Bank auf.', null,
-            { was: 'Noch nichts — DealPilot prüft die Deckung.', warum: 'Eigenkapital plus Darlehen muss die Gesamtinvestition decken.', folge: 'Ein Knopf setzt Eigenkapital oder Darlehen passend.' });
-          await kmEingabe(s, function () { var b = q('#kd-btn-ek'); return b && b.offsetWidth ? b : kd(); }, 'Eigenkapital passend setzen', 'Ein Klick: das Eigenkapital deckt den Rest — das Darlehen bleibt bei <b>' + eur(+KM.d1) + '</b>.',
+            { was: 'Noch nichts, DealPilot prüft die Deckung.', warum: 'Eigenkapital plus Darlehen muss die Gesamtinvestition decken.', folge: 'Ein Knopf setzt Eigenkapital oder Darlehen passend.' });
+          await kmEingabe(s, function () { var b = q('#kd-btn-ek'); return b && b.offsetWidth ? b : kd(); }, 'Eigenkapital passend setzen', 'Ein Klick: das Eigenkapital deckt den Rest, das Darlehen bleibt bei <b>' + eur(+KM.d1) + '</b>.',
             { was: 'Ein Klick auf „Eigenkapital passend setzen“.', warum: 'Das Darlehen steht fest, den Rest bringst du ein.', folge: 'Eigenkapital-Rendite und Cashflow rechnen mit dem echten Einsatz.' },
             'Wir klicken auf „Eigenkapital passend setzen“. Das Darlehen bleibt, wie es mit der Bank verhandelt ist, und das Eigenkapital deckt genau den Rest.',
             async function () { var b = q('#kd-btn-ek'); if (b) b.click(); await kmPause(1200); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
@@ -7325,42 +7325,42 @@
         await zeige(feldVon('ek'), 10);
         await kmSag(s, 'Eigenkapital', 'Eigenkapital <b>' + kmEur('ek') + '</b>' + (K.ltv != null ? ', Beleihungsauslauf <b>' + de(K.ltv, 1) + ' %</b>' : '') + '.',
           'Das Eigenkapital ergibt sich: ' + de(zahl('ek') || 0) + ' Euro' + (K.ltv != null ? '. Der Beleihungsauslauf liegt bei ' + de(K.ltv, 1).replace(',', ' Komma ') + ' Prozent — gerechnet auf den Kaufpreis, weil wir noch keinen Wert aus Gutachten oder Bank haben' : '') + '.', null,
-          { was: 'Nichts — das Eigenkapital ergibt sich.', warum: 'Gesamtkosten minus Darlehen musst du selbst aufbringen.', folge: 'Der Beleihungsauslauf ist die Kennzahl der Bank.' });
+          { was: 'Nichts, das Eigenkapital ergibt sich.', warum: 'Gesamtkosten minus Darlehen musst du selbst aufbringen.', folge: 'Der Beleihungsauslauf ist die Kennzahl der Bank.' });
       },
 
       /* ════ KAPITEL 6 · STEUER ════ */
       async function (s) {
-        await kmKapitel(s, 6, 'Steuer', 'Abschreibung, Gebäudeanteil — und was am Jahresende übrig bleibt.',
+        await kmKapitel(s, 6, 'Steuer', 'Abschreibung, Gebäudeanteil, und was am Jahresende übrig bleibt.',
           'Kapitel sechs: die Steuer. Wir sehen, wie viel vom Kaufpreis abgeschrieben wird, wie hoch die Abschreibung ist und was nach Steuern übrig bleibt. Wichtig vorab: DealPilot rechnet mit deinen Eingaben, eine Steuerberatung ersetzt das nicht.');
         reiter('s3-tax'); await kmPause(1300);
         await zeigeGruppe(feldVon('zve'), feldVon('grenz'), 8);
         var gz = pz(wert('grenz'));
-        await kmSag(s, 'Dein Steuersatz', 'zvE und Grenzsteuersatz <b>' + (gz || '–') + ' %</b> kommen aus deinem <b>Profil</b> — sie gehören zu dir, nicht zum Haus.',
+        await kmSag(s, 'Dein Steuersatz', 'zvE und Grenzsteuersatz <b>' + (gz || '–') + ' %</b> kommen aus deinem <b>Profil</b>, sie gehören zu dir, nicht zum Haus.',
           'Oben stehen dein zu versteuerndes Einkommen und dein Grenzsteuersatz, hier ' + (gz ? gz.replace(',', ' Komma ') : 'aus dem Profil') + ' Prozent. Die tippen wir hier nicht: sie gehören zu dir als Steuerpflichtigem, nicht zum Haus, und kommen aus deinem Investmentprofil.', null,
-          { was: 'Nichts — beides steht in deinem Profil.', warum: 'Der Steuersatz gehört zur Person, nicht zur Immobilie.', folge: 'Jeder Euro Verlust spart Steuer zu diesem Satz.' });
+          { was: 'Nichts, beides steht in deinem Profil.', warum: 'Der Steuersatz gehört zur Person, nicht zur Immobilie.', folge: 'Jeder Euro Verlust spart Steuer zu diesem Satz.' });
         await kmEingabe(s, feldVon('geb_ant'), 'Gebäudeanteil', '<b>' + KM.gebAnt + ' %</b> des Kaufpreises entfallen auf das Gebäude.',
-          { was: 'Anteil des Gebäudes am Kaufpreis.', warum: 'Nur das Gebäude nutzt sich ab — der Boden nicht.', folge: 'Nur dieser Anteil wird abgeschrieben.' },
+          { was: 'Anteil des Gebäudes am Kaufpreis.', warum: 'Nur das Gebäude nutzt sich ab, der Boden nicht.', folge: 'Nur dieser Anteil wird abgeschrieben.' },
           'Der Gebäudeanteil: vierundfünfzig Komma drei eins Prozent. Nur dieser Teil des Kaufpreises wird abgeschrieben, denn der Boden nutzt sich nicht ab. Den Anteil kann DealPilot auch mit der Arbeitshilfe des Bundesfinanzministeriums aufteilen — dazu gibt es ein eigenes Video.',
           async function () { await kmTipp('geb_ant', KM.gebAnt); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
         var afaVor = kmOpt('afa_satz');
-        await kmEingabe(s, feldVon('afa_satz'), 'Der AfA-Satz', 'Vorgabe: ' + afaVor + '. Unser Haus ist von ' + KM.baujahr + ' — wir wählen <b>2,5 % · Baujahr vor 1925</b>.',
+        await kmEingabe(s, feldVon('afa_satz'), 'Der AfA-Satz', 'Vorgabe: ' + afaVor + '. Unser Haus ist von ' + KM.baujahr + ', wir wählen <b>2,5 % · Baujahr vor 1925</b>.',
           { was: 'Den AfA-Satz: 2,5 % linear.', warum: 'Fertigstellung vor 1925: 2,5 %, danach 2 % (§ 7 Abs. 4 EStG).', folge: 'Das Gebäude wird in 40 statt 50 Jahren abgeschrieben.' },
           'Der AfA-Satz. Vorgegeben sind zwei Prozent, der Regelfall. Der Satz richtet sich aber nach dem Jahr der Fertigstellung: für Gebäude, die vor neunzehnhundertfünfundzwanzig fertig wurden, gelten zweieinhalb Prozent. Unser Haus ist von ' + KM.baujahr + ', also wählen wir zweieinhalb Prozent.',
           async function () { await kmWahl('afa_satz', '2.5'); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
         await zeigeGruppe(feldVon('afa_satz'), function () { return q('#afa_kalk') && (q('#afa_kalk').closest('.f') || q('#afa_kalk')); }, 8);
         await kmSag(s, 'Die Abschreibung', 'AfA-Satz <b>' + kmOpt('afa_satz').replace(/\s*—.*$/, '') + '</b> auf den Gebäudeanteil: <b>' + (r6Id('afa_kalk') || '–') + '</b> im Jahr.',
           'Das ergibt eine Abschreibung von ' + (r6Id('afa_kalk') || 'einem festen Betrag') + ' im Jahr — Jahr für Jahr, ohne dass Geld fließt. Genau das macht vermietete Immobilien steuerlich interessant.', null,
-          { was: 'Nichts — DealPilot rechnet die AfA.', warum: 'Gebäudeanteil am Kaufpreis mal AfA-Satz.', folge: 'Die AfA mindert das steuerliche Ergebnis Jahr für Jahr.' });
+          { was: 'Nichts, DealPilot rechnet die AfA.', warum: 'Gebäudeanteil am Kaufpreis mal AfA-Satz.', folge: 'Die AfA mindert das steuerliche Ergebnis Jahr für Jahr.' });
         var ein = r6TaxWert(/^Einnahmen V\+V/), wk = r6TaxWert(/^Werbungskosten gesamt/), erg = r6TaxWert(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/);
         await zeige(function () { return r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/) || r6TaxItem(/^Einnahmen V\+V/); }, 8);
-        await kmSag(s, 'Was im Jahr übrig bleibt', 'Einnahmen <b>' + (ein || '–') + '</b>, Werbungskosten ' + (wk || '–') + ' — Ergebnis aus Vermietung <b>' + (erg || '–') + '</b>.',
+        await kmSag(s, 'Was im Jahr übrig bleibt', 'Einnahmen <b>' + (ein || '–') + '</b>, Werbungskosten ' + (wk || '–') + ', Ergebnis aus Vermietung <b>' + (erg || '–') + '</b>.',
           'Unten die Rechnung für das Jahr: Mieteinnahmen ' + (ein || 'aus den Wohnungen') + ', Werbungskosten ' + (wk || '') + ' — das sind Zinsen, Bewirtschaftung und Abschreibung. Das Ergebnis aus Vermietung: ' + (erg || 'siehe Bild') + '. Mit deinem Grenzsteuersatz verrechnet ergibt sich daraus der Cashflow nach Steuern.', null,
-          { was: 'Nichts — das Ergebnis rechnet DealPilot.', warum: 'Zinsen, Kosten und AfA mindern die Einnahmen.', folge: 'Das Ergebnis bestimmt den Cashflow nach Steuern.' });
+          { was: 'Nichts, das Ergebnis rechnet DealPilot.', warum: 'Zinsen, Kosten und AfA mindern die Einnahmen.', folge: 'Das Ergebnis bestimmt den Cashflow nach Steuern.' });
       },
 
       /* ════ KAPITEL 7 · MARKTBERICHT UND WERTERMITTLUNG ════ */
       async function (s) {
-        await kmKapitel(s, 7, 'Marktbericht und Wertermittlung', 'Marktwert, Lage, Ertrags- und Sachwert — mit Rechenweg und Quelle.',
+        await kmKapitel(s, 7, 'Marktbericht und Wertermittlung', 'Marktwert, Lage, Ertrags- und Sachwert, mit Rechenweg und Quelle.',
           'Kapitel sieben: der Marktbericht mit der Wertermittlung. Jetzt zeigt sich, ob unsere Eingaben vollständig sind — und was das Haus aus Sicht des Marktes und nach den amtlichen Verfahren wert ist.');
         reiter('s0'); var m = q('.main-col'); if (m) m.scrollTop = 0;
         await kmPause(900);
@@ -7382,9 +7382,9 @@
         }, 8);
         var mw = kartenText(/MARKTEINSCHÄTZUNG\s+\S+\s+([\d.]+ €)/i), un = kartenText(/UNTEN\s+([\d.]+ €)/i), ob = kartenText(/OBEN\s+([\d.]+ €)/i), abs = kartenText(/inkl\.\s*([\d,]+ %) Abschlag/);
         _km.mw = mw;
-        await kmSag(s, 'Das Ergebnis im Objekt', 'Marktpreisindikation <b>' + (mw || '–') + '</b>' + (un && ob ? ', Spanne ' + un + ' bis ' + ob : '') + (abs ? ' — nach ' + abs + ' Abschlag auf Angebotspreise' : '') + '.',
+        await kmSag(s, 'Das Ergebnis im Objekt', 'Marktpreisindikation <b>' + (mw || '–') + '</b>' + (un && ob ? ', Spanne ' + un + ' bis ' + ob : '') + (abs ? ', nach ' + abs + ' Abschlag auf Angebotspreise' : '') + '.',
           'Das Ergebnis steht direkt im Objekt: eine Marktpreisindikation von ' + (mw ? mw.replace('€', 'Euro') : 'einem Betrag') + (un && ob ? ', in einer Spanne von ' + un.replace('€', 'Euro') + ' bis ' + ob.replace('€', 'Euro') : '') + '. ' + (abs ? 'Angebotspreise liegen über den echten Kaufpreisen; deshalb zieht DealPilot ' + abs.replace('%', 'Prozent') + ' ab, örtlich gemessen an den Kauffällen des Gutachterausschusses. ' : '') + 'Den vollen Bericht öffnen wir jetzt.', null,
-          { was: 'Nichts — der Bericht ist da.', warum: 'Angebotspreise sind keine Kaufpreise — der Abschlag ist örtlich gemessen.', folge: 'Der volle Bericht zeigt jeden Rechenweg.' });
+          { was: 'Nichts, der Bericht ist da.', warum: 'Angebotspreise sind keine Kaufpreise, der Abschlag ist örtlich gemessen.', folge: 'Der volle Bericht zeigt jeden Rechenweg.' });
         /* der volle Bericht (gespeicherter Bericht 371, nur gelesen) */
         await r16MbOeffnen(KM_BERICHT);
         var kopf = function () { var d = r16Doc(); return d && [].filter.call(d.querySelectorAll('#resultBody *'), function (x) { return x.children.length < 3 && /Wertermittlungsstichtag/.test(x.textContent) && x.offsetWidth; })[0]; };
@@ -7394,16 +7394,16 @@
           var kt = r6Text(kopf());
           await kmSag(s, 'Der Stichtag oben', '<b>' + kt.replace(/^.*?(Wertermittlungsstichtag[^·|]*).*$/, '$1').trim() + '</b>.',
             'Ganz oben im Bericht steht der Wertermittlungsstichtag: ' + kt.replace(/^.*?Wertermittlungsstichtag:?\s*/, '').replace(/\(.*$/, '').trim() + '. Für diesen Tag gelten alle Werte darunter.', null,
-            { was: 'Nichts — der Bericht nennt seinen Stichtag.', warum: 'Ein Wert gilt immer für einen bestimmten Tag.', folge: 'Leer gelassen bedeutet: der Tag der Berichtserstellung.' });
+            { was: 'Nichts, der Bericht nennt seinen Stichtag.', warum: 'Ein Wert gilt immer für einen bestimmten Tag.', folge: 'Leer gelassen bedeutet: der Tag der Berichtserstellung.' });
         }
         var sb = function () { return r16Mb('#resultBody .scorebox'); };
         if (sb()) {
           await r16Hin(sb(), true);
           await zeigeGruppe(sb, function () { return r16Mb('#resultBody .kpis') || sb(); }, 8);
           var sc = r6Text(sb()), num = /(\d+)\s*\/\s*100/.exec(sc);
-          await kmSag(s, 'Oben das Ergebnis', 'Marktwert, Bruttorendite <b>' + (r6Text(r16Mb('#kYield')) || '–') + '</b>, Abstand des Kaufpreises zum Marktwert — und eine Kurzwertung des Berichts.',
+          await kmSag(s, 'Oben das Ergebnis', 'Marktwert, Bruttorendite <b>' + (r6Text(r16Mb('#kYield')) || '–') + '</b>, Abstand des Kaufpreises zum Marktwert, und eine Kurzwertung des Berichts.',
             'Darunter die Übersicht: Marktwert, Bruttorendite ' + (r6Text(r16Mb('#kYield')) || '').replace(',', ' Komma ').replace('%', 'Prozent') + ' und der Abstand des Kaufpreises zum Marktwert. Der Bericht trägt dazu eine eigene Kurzwertung aus seinen Marktdaten. Den Deal Score und den Investor Deal Score, die alle deine Eingaben einbeziehen — auch Finanzierung und Steuer —, sehen wir am Ende im Reiter Bewertung.', null,
-            { was: 'Nichts — alles aus den Eingaben gerechnet.', warum: 'Erst der Überblick, dann die Herleitung.', folge: 'Jede Zahl hat darunter ihren Rechenweg.' });
+            { was: 'Nichts, alles aus den Eingaben gerechnet.', warum: 'Erst der Überblick, dann die Herleitung.', folge: 'Jede Zahl hat darunter ihren Rechenweg.' });
         }
         var ag = function () { return r16Mb('#assessGrid'); };
         if (ag()) {
@@ -7412,9 +7412,9 @@
           if (r18AssessEl(/^Mikrolage/)() && r18AssessEl(/^Nachfrage/)()) await zeigeGruppe(r18AssessEl(/^Mikrolage/), r18AssessEl(/^Nachfrage/), 8); else await zeige(ag, 8);
           var lg = function (re) { var v = r18Assess(re); return v ? v.split(' · ')[0] : '–'; };
           _km.mikro = lg(/^Mikrolage(\s*·|$)/);
-          await kmSag(s, 'Die Lage — gemessen', 'Mikrolage <b>' + _km.mikro + '</b>, Makrolage ' + lg(/^Makrolage(\s*·|$)/) + ', Nachfrage ' + lg(/^Nachfrage(\s*·|$)/) + '.',
+          await kmSag(s, 'Die Lage, gemessen', 'Mikrolage <b>' + _km.mikro + '</b>, Makrolage ' + lg(/^Makrolage(\s*·|$)/) + ', Nachfrage ' + lg(/^Nachfrage(\s*·|$)/) + '.',
             'Die Lage, diesmal gemessen statt geschätzt: Mikrolage ' + _km.mikro + ', Makrolage ' + lg(/^Makrolage(\s*·|$)/) + ', Nachfrage ' + lg(/^Nachfrage(\s*·|$)/) + '. Erinnern wir uns: wir hatten die Mikrolage als sehr schwach eingeschätzt. Darauf kommen wir gleich zurück.', null,
-            { was: 'Nichts — die Lage wird gemessen.', warum: 'Infrastruktur und Umfeld lassen sich zählen.', folge: 'Weicht deine Einschätzung ab, sagt es dir das Objekt.' });
+            { was: 'Nichts, die Lage wird gemessen.', warum: 'Infrastruktur und Umfeld lassen sich zählen.', folge: 'Weicht deine Einschätzung ab, sagt es dir das Objekt.' });
         }
         var wv = function () { return r16Mb('#wv-box'); };
         if (wv()) {
@@ -7425,7 +7425,7 @@
           _km.ew = kartenW(/^Ertragswert/i); _km.sw = kartenW(/^Sachwert/i); _km.vw = kartenW(/^Vergleichswert/i);
           await kmSag(s, 'Wertermittlung · Stufe 3', 'Bodenwert <b>' + (bw ? bw[1] : '–') + '</b>, Ertragswert <b>' + _km.ew + '</b>, Sachwert ' + _km.sw + '.',
             'Das Herzstück: die Wertermittlung nach der Immobilienwertermittlungsverordnung. Bodenwert ' + (bw ? bw[1] : '') + ', Ertragswert ' + _km.ew + ', Sachwert ' + _km.sw + '. Weil wir ein Renditeobjekt bewerten, führt das Ertragswertverfahren.', null,
-            { was: 'Nichts — drei Verfahren, eine Herleitung.', warum: 'Bei Renditeobjekten führt der Ertragswert (§ 6 ImmoWertV).', folge: 'Jeder Wert trägt Quelle, Stufe und Rechenweg.' });
+            { was: 'Nichts, drei Verfahren, eine Herleitung.', warum: 'Bei Renditeobjekten führt der Ertragswert (§ 6 ImmoWertV).', folge: 'Jeder Wert trägt Quelle, Stufe und Rechenweg.' });
           /* der Liegenschaftszins: im Bericht „Liegenschaftszinssatz: x % · amtlich“ samt Quelle (gemessen am Bericht 371).
              „A, angepasst“ (§ 33) steht dort nur, wo der Ausschuss eine Formel oder Koeffizienten führt. */
           var lzE = function () { var d = r16Doc(); return d && [].filter.call(d.querySelectorAll('#wv-box *'), function (x) { return x.offsetWidth && /^Liegenschaftszinssatz:/.test(r6Text(x)) && r6Text(x).length < 120; }).pop(); };
@@ -7438,9 +7438,9 @@
             var lzA = String(EWk.liegenschaftszins_quelle || '').split(',')[0];
             if (EWk.liegenschaftszins_anpassung && EWk.liegenschaftszins_anpassung.angepasst) ang = true;
             _km.lzsZeile = lzt;
-            await kmSag(s, 'Der Liegenschaftszins', '<b>' + lzt.replace(/^Liegenschaftszinssatz:\s*/, '') + '</b>' + (lzA ? ' — ' + lzA : '') + (ang ? ', objektspezifisch angepasst („A, angepasst“).' : '.'),
+            await kmSag(s, 'Der Liegenschaftszins', '<b>' + lzt.replace(/^Liegenschaftszinssatz:\s*/, '') + '</b>' + (lzA ? ', ' + lzA : '') + (ang ? ', objektspezifisch angepasst („A, angepasst“).' : '.'),
               'Der stärkste Hebel im Ertragswert ist der Liegenschaftszins: hier ' + lzt.replace(/^Liegenschaftszinssatz:\s*/, '').replace(/\s*·.*$/, '').replace(',', ' Komma ').replace('%', 'Prozent') + ', amtlich, vom zuständigen Gutachterausschuss, mit Jahrgang und Link zur Quelle. Führt ein Ausschuss eine Formel oder Koeffizienten, passt DealPilot den Zins nach Paragraf 33 an das Objekt an; im Bericht steht dann „A, angepasst“. ' + (ang ? 'Genau das ist hier der Fall.' : 'Für dieses Haus führt der Ausschuss einen festen Satz — er gilt unverändert.'), null,
-              { was: 'Nichts — der Zins kommt vom Gutachterausschuss.', warum: 'Der Zins ist der stärkste Hebel im Ertragswert.', folge: 'Mit Formel des Ausschusses: angepasst nach § 33, „A, angepasst“.' });
+              { was: 'Nichts, der Zins kommt vom Gutachterausschuss.', warum: 'Der Zins ist der stärkste Hebel im Ertragswert.', folge: 'Mit Formel des Ausschusses: angepasst nach § 33, „A, angepasst“.' });
           }
           /* Vergleichswert: nur mit vollständig anpassbaren amtlichen Vergleichsfaktoren - hier keine Karte */
           var vkK = function () { var d = r16Doc(); return d && [].filter.call(d.querySelectorAll('#wv-box .wv-k'), function (x) { return /^Vergleichswert/i.test(r6Text(x.querySelector('.wv-t'))); })[0]; };
@@ -7450,9 +7450,9 @@
             await r16Hin(wv(), true);
             await zeigeGruppe(function () { var d = r16Doc(); var kk = d && d.querySelectorAll('#wv-box .wv-k'); return kk && kk[0]; }, function () { var d = r16Doc(); var kk = d && d.querySelectorAll('#wv-box .wv-k'); return kk && kk[kk.length - 1]; }, 8);
             DPM_KM.vergleich = { karten: nKarten, grund: avf.grund || null, verfuegbar: avf.verfuegbar };
-            await kmSag(s, 'Kein Vergleichswert', nKarten + ' Karten, <b>kein Vergleichswert</b> — ' + (avf.grund === 'objektart_ohne_tabelle' ? 'für Mehrfamilienhäuser führt der Ausschuss keine Vergleichsfaktoren.' : 'ohne vollständig anpassbare Vergleichsfaktoren keine Zahl.'),
+            await kmSag(s, 'Kein Vergleichswert', nKarten + ' Karten, <b>kein Vergleichswert</b>, ' + (avf.grund === 'objektart_ohne_tabelle' ? 'für Mehrfamilienhäuser führt der Ausschuss keine Vergleichsfaktoren.' : 'ohne vollständig anpassbare Vergleichsfaktoren keine Zahl.'),
               'Und was fehlt? Ein Vergleichswert. DealPilot rechnet ihn nur mit amtlichen Vergleichsfaktoren, die sich vollständig an das Objekt anpassen lassen. ' + (avf.grund === 'objektart_ohne_tabelle' ? 'Für Mehrfamilienhäuser führt der Gutachterausschuss hier keine Vergleichsfaktoren.' : 'Fehlt eine Anpassung, rechnet DealPilot nicht halb.') + ' Dann gibt es keinen Wert — statt einer Zahl, die nur so aussieht wie eine.', null,
-              { was: 'Nichts — DealPilot prüft die Vergleichsfaktoren.', warum: 'Ein halb angepasster Faktor wäre eine erfundene Zahl.', folge: 'Ohne volle Anpassung: kein Vergleichswert.' });
+              { was: 'Nichts, DealPilot prüft die Vergleichsfaktoren.', warum: 'Ein halb angepasster Faktor wäre eine erfundene Zahl.', folge: 'Ohne volle Anpassung: kein Vergleichswert.' });
           }
         }
         r16MbZu(); await kmPause(1200);
@@ -7467,21 +7467,21 @@
           await zeige(ab, 8);
           var hz = [].map.call(document.querySelectorAll('#mba-objekt li, #mba-objekt .mba-satz'), function (x) { return r6Text(x); }).filter(Boolean);
           _km.hinweise = hz; DPM_KM.hinweise = hz;
-          await kmSag(s, 'Abgleich mit dem Marktbericht', r6Text(q('#mba-objekt [data-mba-auf]') || ab()).replace(/[▾▸]/g, '').trim().slice(0, 90) + (hz.length ? ' — z. B. ' + hz[0].slice(0, 110) + (hz[0].length > 110 ? ' …' : '') : '') + '.',
+          await kmSag(s, 'Abgleich mit dem Marktbericht', r6Text(q('#mba-objekt [data-mba-auf]') || ab()).replace(/[▾▸]/g, '').trim().slice(0, 90) + (hz.length ? ', z. B. ' + hz[0].slice(0, 110) + (hz[0].length > 110 ? ' …' : '') : '') + '.',
             'Zurück im Objekt wartet ein kompakter Abgleich mit dem Marktbericht. Er zeigt nur, was eine Folge hat: geänderte Eingaben seit dem Bericht, eine eigene Lage-Einschätzung, die deutlich von der Messung abweicht, einen anderen Bodenrichtwert oder einen Verkehrswert, der weit weg liegt. ' + (hz.length ? 'Hier meldet er: ' + hz[0] : ''), null,
-            { was: 'Nichts — der Abgleich meldet sich selbst.', warum: 'Er zeigt nur Abweichungen, die eine Folge haben.', folge: 'Ein Klick übernimmt die Messung ins Objekt.' });
+            { was: 'Nichts, der Abgleich meldet sich selbst.', warum: 'Er zeigt nur Abweichungen, die eine Folge haben.', folge: 'Ein Klick übernimmt die Messung ins Objekt.' });
           var ueb = function () { return q('#mba-objekt [data-mba-ueb="mikrolage"]') || q('#mba-objekt [data-mba-ueb]'); };
           if (ueb()) {
             await zeige(ueb, 10);
             var vor = kmOpt('mikrolage');
-            await kmSag(s, 'Messung übernehmen', 'Ein Klick — die Mikrolage aus dem Bericht ersetzt unsere Schätzung „' + vor + '“.', 'Wir waren zu vorsichtig. Ein Klick auf „Messung übernehmen“ …', 1200,
+            await kmSag(s, 'Messung übernehmen', 'Ein Klick, die Mikrolage aus dem Bericht ersetzt unsere Schätzung „' + vor + '“.', 'Wir waren zu vorsichtig. Ein Klick auf „Messung übernehmen“ …', 1200,
               { was: 'Ein Klick auf „Messung übernehmen“.', warum: 'Die Messung ist belastbarer als unsere Schätzung.', folge: 'Deal Score und Investor Deal Score rechnen neu.' });
             var u = ueb(); if (u) u.click();
             await kmPause(1500);
             await zeige(feldVon('mikrolage'), 10);
-            await kmSag(s, 'Übernommen', 'Mikrolage jetzt <b>' + kmOpt('mikrolage') + '</b> — Herkunft: gemessen.',
+            await kmSag(s, 'Übernommen', 'Mikrolage jetzt <b>' + kmOpt('mikrolage') + '</b>, Herkunft: gemessen.',
               '… und die Mikrolage steht jetzt auf ' + kmOpt('mikrolage') + ', mit der Herkunft „gemessen“. Score und Investor Deal Score rechnen ab sofort damit.', null,
-              { was: 'Nichts — der Wert ist übernommen.', warum: 'Jede Lage-Angabe trägt ihre Herkunft.', folge: 'Die Bewertung des Objekts steigt mit der besseren Lage.' });
+              { was: 'Nichts, der Wert ist übernommen.', warum: 'Jede Lage-Angabe trägt ihre Herkunft.', folge: 'Die Bewertung des Objekts steigt mit der besseren Lage.' });
           }
         }
         /* Wertangabe: Marktwert aus dem Bericht */
@@ -7489,7 +7489,7 @@
         if (wa()) {
           await zeige(wa, 8);
           var vwb = kmOpt('oe-vw-wahl');
-          await kmSag(s, 'Die Wertangabe', 'Bericht: <b>' + (vwb || '–') + '</b>. Marktwert/Verkehrswert bleibt leer — Herkunft „automatisch“.',
+          await kmSag(s, 'Die Wertangabe', 'Bericht: <b>' + (vwb || '–') + '</b>. Marktwert/Verkehrswert bleibt leer, Herkunft „automatisch“.',
             'Und die Wertangabe: in der Zeile steht jetzt der Bericht' + (vwb ? ', ' + vwb.replace(/ · /g, ', ').replace('€', 'Euro') : '') + '. Das Feld Marktwert oder Verkehrswert lassen wir trotzdem leer. Für den Beleihungsauslauf zählt nur ein Wert aus einem Gutachten oder einer Bankbewertung — ein Marktbericht ist eine Indikation, kein Gutachten.', null,
             { was: 'Die Herkunft des Werts.', warum: 'Gutachten, Bank, Marktbericht oder Schätzung wiegen verschieden.', folge: 'Nur Gutachten und Bank tragen den Beleihungsauslauf.' });
         }
@@ -7497,7 +7497,7 @@
 
       /* ════ KAPITEL 8 · ZIELBILD ════ */
       async function (s) {
-        await kmKapitel(s, 8, 'Zielbild', 'Mieterhöhung, Maßnahmen am Haus und je Wohnung — der Plan.',
+        await kmKapitel(s, 8, 'Zielbild', 'Mieterhöhung, Maßnahmen am Haus und je Wohnung, der Plan.',
           'Kapitel acht: das Zielbild. Bisher haben wir beschrieben, was ist. Jetzt planen wir: welche Mieterhöhung der Vertrag erlaubt, was wir am ganzen Haus machen und was in einzelnen Wohnungen nach einem Mieterwechsel.');
         reiter('s0'); var m = q('.main-col'); if (m) m.scrollTop = 0;
         var kn = function () { var b = q('#mff-oeffnen') || q('#mfh-oeffnen'); return b && b.offsetWidth ? b : null; };
@@ -7522,7 +7522,7 @@
           { was: 'Eine oder mehrere Maßnahmen am Haus, mit Kosten.', warum: 'Dach, Fassade oder Heizung betreffen alle Wohnungen.', folge: 'Kosten nach Fläche verteilt, Punkte für jede Wohnung.' });
         for (var j = 0; j < KM.haus.length; j++) {
           var H = KM.haus[j];
-          await kmEingabe(s, hm, 'Fassade dämmen', 'Fassade/Dämmung für <b>' + de(+H[1]) + ' €</b>. Die Mieter bleiben im Haus — <b>' + H[3] + ' %</b> davon sind Erhaltung.',
+          await kmEingabe(s, hm, 'Fassade dämmen', 'Fassade/Dämmung für <b>' + de(+H[1]) + ' €</b>. Die Mieter bleiben im Haus, <b>' + H[3] + ' %</b> davon sind Erhaltung.',
             { was: 'Fassade/Dämmung, Kosten, „Mieter bleibt drin“ und Erhaltungsanteil.', warum: 'Modernisierung darf auf die Miete umgelegt werden (§ 559 BGB).', folge: '8 % der Kosten ohne Erhaltungsanteil pro Jahr auf die Miete.' },
             'Wir planen eine Maßnahme: die Fassade dämmen, sechzigtausend Euro laut Angebot. Die Mieter bleiben während der Arbeiten im Haus — deshalb setzen wir das Häkchen „Mieter bleibt drin — Kosten auf die Miete umlegen“. Das ist die Modernisierungsumlage nach Paragraf 559 BGB. Aber nicht alles ist Modernisierung: dreißig Prozent sind ohnehin fällige Instandsetzung, also Erhaltung. Die tragen wir ein — sie dürfen nicht umgelegt werden.',
             async function () {
@@ -7543,12 +7543,12 @@
           await zeige(info, 8);
           await kmSag(s, 'Die Modernisierungsumlage', r6Text(info()).replace(/^Modernisierungsumlage \(§ 559 BGB\):\s*/, '').slice(0, 160) + (r6Text(info()).length > 200 ? ' …' : ''),
             'Die Regel steht direkt darunter: acht Prozent der Kosten pro Jahr dürfen auf die Miete — ohne den Erhaltungsanteil, und gedeckelt: höchstens drei Euro je Quadratmeter in sechs Jahren, bei einer Miete unter sieben Euro höchstens zwei Euro. Das geht in die Soll-Miete jeder Wohnung ein.', null,
-            { was: 'Nichts — DealPilot rechnet die Umlage.', warum: 'Die Kappung schützt die Mieter.', folge: 'Die Umlage erscheint in der Soll-Miete jeder Wohnung.' });
+            { was: 'Nichts, DealPilot rechnet die Umlage.', warum: 'Die Kappung schützt die Mieter.', folge: 'Die Umlage erscheint in der Soll-Miete jeder Wohnung.' });
         }
         await zeige(hm, 8);
-        await kmSag(s, 'Am Haus', r6Text(r26Mfh('#mfh-haus-sum')).replace(/ — in den Kosten.*$/, '').replace(/^Am Haus:\s*/, '') + ' — nach Fläche auf die Wohnungen verteilt.',
+        await kmSag(s, 'Am Haus', r6Text(r26Mfh('#mfh-haus-sum')).replace(/, in den Kosten.*$/, '').replace(/^Am Haus:\s*/, '') + ', nach Fläche auf die Wohnungen verteilt.',
           'Zusammen: ' + r6Text(r26Mfh('#mfh-haus-sum')).replace(/ — in den Kosten.*$/, '').replace(/^Am Haus:\s*/, '') + '. Die Kosten stecken anteilig in jeder Wohnung.', 3000,
-          { was: 'Nichts — die Summe am Haus.', warum: 'Eine Maßnahme, fünf Wohnungen.', folge: 'Jede Wohnung trägt ihren Anteil nach Fläche.' });
+          { was: 'Nichts, die Summe am Haus.', warum: 'Eine Maßnahme, fünf Wohnungen.', folge: 'Jede Wohnung trägt ihren Anteil nach Fläche.' });
         /* Wohnungen */
         var wb = r26Mfh('#mfh-weiter'); if (wb) wb.click();
         await warteAuf(function () { return r26Zelle(0, 'nr'); }, 3000);
@@ -7570,16 +7570,16 @@
         var hk2 = String(kv['Herkunft'] || '').replace(/^gerechnet \(§ 558\) · /, '');
         DPM_KM.soll2 = { kv: kv, hinweis: kt };
         var wab = String(kv['wirksam ab'] || kv['erreichbar ab'] || '').replace(/\s*\(.*$/, '');   /* v3790 · seit v3080 „verlangbar ab“ / „wirksam ab“ statt „erreichbar ab“ */
-        await kmSag(s, 'Die Soll-Miete', '<b>' + (kv['Soll-Miete'] || '–') + '</b>, wirksam ab <b>' + (wab || '–') + '</b>' + (hk2 ? ' — ' + hk2 : '') + '.',
+        await kmSag(s, 'Die Soll-Miete', '<b>' + (kv['Soll-Miete'] || '–') + '</b>, wirksam ab <b>' + (wab || '–') + '</b>' + (hk2 ? ', ' + hk2 : '') + '.',
           'Das Ergebnis: eine Soll-Miete von ' + String(kv['Soll-Miete'] || '').replace('€/Monat', 'Euro im Monat').replace('€/m²', 'Euro je Quadratmeter') + ', wirksam ab ' + wab + '. Sie liegt über der Vergleichsmiete, weil die Umlage der Fassadendämmung dazukommt: die Erhöhung nach Paragraf 558 bis zur Vergleichsmiete' + (kg ? ', begrenzt durch die Kappungsgrenze von ' + kg[1] + ' Prozent in drei Jahren,' : '') + ' und die Modernisierungsumlage nach Paragraf 559 stehen nebeneinander. Die Soll-Miete ist das, was der laufende Vertrag hergibt — ohne Mieterwechsel.', null,
-          { was: 'Nichts — DealPilot rechnet die Soll-Miete.', warum: 'Vergleichsmiete und Kappungsgrenze (§ 558) plus Umlage (§ 559).', folge: 'Ab dem Termin rechnet die Mietentwicklung mit ihr.' });
+          { was: 'Nichts, DealPilot rechnet die Soll-Miete.', warum: 'Vergleichsmiete und Kappungsgrenze (§ 558) plus Umlage (§ 559).', folge: 'Ab dem Termin rechnet die Mietentwicklung mit ihr.' });
         await r26WohnungZu();
         /* Wohnungen 3 und 5: Zielbild nach Mieterwechsel */
         var ziele = [2, 4];
         for (var z = 0; z < ziele.length; z++) {
           var i = ziele[z], Q = KM.plan[i], W = KM.we[i];
           await r26WohnungAuf(i);
-          await kmEingabe(s, r26Block('ziel'), 'Wohnung ' + W[0] + ' · Zielbild', (z === 0 ? 'Bad für 18.000 €, Böden für 9.000 €' : 'Bad für 15.000 €, Renovierung 6.000 €') + ' — danach <b>' + Q.ziel_qm + ' €/m²</b> ' + Q.ziel_wann + '.',
+          await kmEingabe(s, r26Block('ziel'), 'Wohnung ' + W[0] + ' · Zielbild', (z === 0 ? 'Bad für 18.000 €, Böden für 9.000 €' : 'Bad für 15.000 €, Renovierung 6.000 €') + ', danach geplant <b>' + Q.ziel_qm + ' €/m²</b> ' + Q.ziel_wann + ', DealPilot prüft sie gegen das Zulässige.',
             { was: 'Maßnahmen als Bausteine, Kosten, Zielmiete und Zeitpunkt.', warum: 'Nach einem Mieterwechsel ist Neuvermietung zur Marktmiete möglich.', folge: 'Kosten, Punkte und Zielmiete je Wohnung.' },
             z === 0 ? 'Wohnung drei ist stark sanierungsbedürftig. Für den nächsten Mieterwechsel planen wir ein neues Bad für achtzehntausend Euro und neue Böden für neuntausend. Danach vermieten wir neu, zu zehn Euro je Quadratmeter.' : 'Ebenso Wohnung fünf im Dachgeschoss: neues Bad für fünfzehntausend Euro und eine Renovierung für sechstausend, danach neun Euro fünfzig je Quadratmeter.',
             async function () { await kmPause(800); await kmMassnahmen(Q.mass); await kmPause(1200); await r26Feld('ziel_qm', Q.ziel_qm, kmT()); await kmPause(1200); await r26Feld('ziel_wann', Q.ziel_wann, 60); });
@@ -7588,7 +7588,7 @@
           await zeige(function () { return r26We('#mfh-we-ziel'); }, 6);
           await kmSag(s, 'Wohnung ' + W[0] + ' · Kosten und Punkte', 'Kosten <b>' + kgs + '</b>' + (kgH ? ', davon ' + kgH[1] + ' Anteil an der Fassade' : '') + '; ' + String(kz['Modernisierungspunkte'] || '–').replace(/\s*\(Anlage 2\)/, '') + ' Punkte, Zielmiete <b>' + (kz['Zielmiete'] || '–') + '</b>.',
             'DealPilot zeigt die Kosten dieser Wohnung, ' + kgs.replace('€', 'Euro') + (kgH ? ' — darin ' + kgH[1].replace('€', 'Euro') + ' als ihr Anteil an der Fassade' : '') + ' —, die zusätzlichen Modernisierungspunkte nach Anlage 2 und die Zielmiete von ' + String(kz['Zielmiete'] || '').replace('€/Monat', 'Euro im Monat') + '.', null,
-            { was: 'Nichts — Kosten und Punkte rechnet DealPilot.', warum: 'Jede Maßnahme hat Kosten und bringt Punkte.', folge: 'Das Zielbild steht neben Ist und Soll — als Plan, nicht als Ist.' });
+            { was: 'Nichts, Kosten und Punkte rechnet DealPilot.', warum: 'Jede Maßnahme hat Kosten und bringt Punkte.', folge: 'Das Zielbild steht neben Ist und Soll, als Plan, nicht als Ist.' });
           await r26WohnungZu();
         }
         /* Ergebnis und übernehmen */
@@ -7600,9 +7600,9 @@
         var et = r6Text(r26Mfh('#mfh-body'));
         DPM_KM.ergebnisText = et.slice(0, 1500);
         var zr = /Zielbild[^.]*?Restnutzungsdauer[^\d]*(\d+) Jahre/.exec(et) || /nach (?:dem )?Zielbild[^\d]*(\d+) Jahre/.exec(et);
-        await kmSag(s, 'Heute und im Zielbild', 'Restnutzungsdauer heute <b>' + (_km.rnd || '–') + ' Jahre</b>' + (zr ? ', im Zielbild <b>' + zr[1] + ' Jahre</b>' : '') + ' — gerechnet wird mit dem Bestand.',
+        await kmSag(s, 'Heute und im Zielbild', 'Restnutzungsdauer heute <b>' + (_km.rnd || '–') + ' Jahre</b>' + (zr ? ', im Zielbild <b>' + zr[1] + ' Jahre</b>' : '') + ', gerechnet wird mit dem Bestand.',
           'Das Ergebnis zeigt beides: das Haus heute und nach dem Zielbild. Score und Wertermittlung rechnen weiter mit dem Bestand, denn das Zielbild ist ein Plan. In Pilot-Analyse und Bank-PDF steht es neben Ist und Soll.', null,
-          { was: 'Nichts — Bestand und Zielbild nebeneinander.', warum: 'Ein Plan ist kein Ist.', folge: 'Bewertet wird der Bestand; das Zielbild zeigt das Potenzial.' });
+          { was: 'Nichts, Bestand und Zielbild nebeneinander.', warum: 'Ein Plan ist kein Ist.', folge: 'Bewertet wird der Bestand; das Zielbild zeigt das Potenzial.' });
         var san = r26Mfh('#mfh-san'); if (san && san.checked) san.click();
         await zeige(function () { return r26Mfh('#mfh-weiter'); }, 8);
         await kmPause(2500);
@@ -7627,7 +7627,7 @@
           await zeigeGruppe(feldVon('zb_fertig_jahr'), feldVon('zb_ziel_wann'), 8);
           await kmSag(s, 'Im Reiter Miete', 'Zielbild <b>' + (wert('zb_fertig_jahr') || KM.zbJahr) + '</b>: Soll-Miete ' + (wert('zb_soll_qm') || '–') + ' €/m², Zielmiete <b>' + (wert('zb_ziel_qm') || '–') + ' €/m²</b>.',
             'Im Reiter Miete steht das Zielbild zusammengefasst: das Jahr ' + (wert('zb_fertig_jahr') || KM.zbJahr) + ', die Soll-Miete und die Zielmiete im Schnitt des Hauses.', null,
-            { was: 'Nichts — die Zusammenfassung aus den Wohnungen.', warum: 'Ein Blick auf den ganzen Plan.', folge: 'Pilot-Analyse und Bank-PDF zeigen Ist, Soll und Zielbild.' });
+            { was: 'Nichts, die Zusammenfassung aus den Wohnungen.', warum: 'Ein Blick auf den ganzen Plan.', folge: 'Pilot-Analyse und Bank-PDF zeigen Ist, Soll und Zielbild.' });
         }
       },
 
@@ -7637,7 +7637,7 @@
 
       /* ════ KAPITEL 10 · ERGEBNIS UND BANK-PDF ════ */
       async function (s) {
-        await kmKapitel(s, 10, 'Ergebnis und Bank-PDF', 'Investor Deal Score, Kennzahlen — und das PDF für die Bank.',
+        await kmKapitel(s, 10, 'Ergebnis und Bank-PDF', 'Investor Deal Score, Kennzahlen, und das PDF für die Bank.',
           'Kapitel zehn: das Ergebnis. Wir sehen, wie DealPilot das Haus bewertet, und erzeugen das PDF für das Gespräch mit der Bank.');
         /* v3790f · Reiter Bewertung seit dem Umbau: EIN Gesamturteil (Investor Deal Score) oben, darunter Investment- und Finanzierungs-Score (d3Kopf/d3Teil wie Modul 12) */
         reiter('s6'); await kmPause(1500);
@@ -7649,18 +7649,18 @@
         await zeige(function () { return q('#s6 .dpz-kopf'); }, 10);
         await kmSag(s, 'Das Gesamturteil', 'Investor Deal Score <b>' + (K0.score || '–') + ' · ' + (K0.wort || '–') + '</b>' + (K0.empf ? ', Empfehlung <b>' + K0.empf.charAt(0) + K0.empf.slice(1).toLowerCase() + '</b>' : '') + '.',
           'Im Reiter Bewertung steht ganz oben das Gesamturteil: der Investor Deal Score, ' + (K0.score || '') + ' von hundert, ' + (K0.wort || '') + '.' + (K0.empf ? ' Die Empfehlung: ' + K0.empf.charAt(0) + K0.empf.slice(1).toLowerCase() + '.' : '') + ' Er fasst alles zusammen, was wir eingegeben haben — Rendite, Risiko, Lage, Potenzial und die Finanzierung.', null,
-          { was: 'Nichts — der Score rechnet sich aus allen Eingaben.', warum: 'Eine Zahl für den schnellen Vergleich von Objekten.', folge: 'Die Gewichte stellst du in den Einstellungen ein.' });
+          { was: 'Nichts, der Score rechnet sich aus allen Eingaben.', warum: 'Eine Zahl für den schnellen Vergleich von Objekten.', folge: 'Die Gewichte stellst du in den Einstellungen ein.' });
         await zeige(function () { return q('#s6 .dpz-score'); }, 10);
-        await kmSag(s, 'Investment und Finanzierung', (ti ? 'Investment <b>' + ti.n + ' · ' + ti.wort + '</b>' : 'Investment') + (tf ? ', Finanzierung <b>' + tf.n + ' · ' + tf.wort + '</b>' : '') + (g0 ? ' — gewichtet ' + g0[2] + ' zu ' + g0[4] : '') + '.',
+        await kmSag(s, 'Investment und Finanzierung', (ti ? 'Investment <b>' + ti.n + ' · ' + ti.wort + '</b>' : 'Investment') + (tf ? ', Finanzierung <b>' + tf.n + ' · ' + tf.wort + '</b>' : '') + (g0 ? ', gewichtet ' + g0[2] + ' zu ' + g0[4] : '') + '.',
           'Darunter die zwei Teile: der Investment-Score' + (ti ? ', ' + ti.n + ' von hundert,' : '') + ' fragt, wie gut die Immobilie ist, egal wie sie finanziert wird — hier fließen die gemessene Mikrolage und der Markt am Ort ein. Der Finanzierungs-Score' + (tf ? ', ' + tf.n + ',' : '') + ' fragt, ob die geplante Finanzierung das Objekt trägt.' + (g0 ? ' Gewichtet werden sie ' + g0[2].replace(',', ' Komma ').replace('%', 'Prozent') + ' zu ' + g0[4].replace(',', ' Komma ').replace('%', 'Prozent') + '.' : ''), null,
-          { was: 'Nichts — die Lage aus dem Marktbericht ist schon drin.', warum: 'Rendite allein sagt nichts über das Risiko.', folge: 'Zwei Blickwinkel auf dasselbe Haus.' });
+          { was: 'Nichts, die Lage aus dem Marktbericht ist schon drin.', warum: 'Rendite allein sagt nichts über das Risiko.', folge: 'Zwei Blickwinkel auf dasselbe Haus.' });
         var K = (window.State && State.kpis) || {};
         var kb = function () { return q('#s6 .dpsh-statstrip') || q('#s6 .kpi-grid') || q('#s6 .dpz-score') || r12Karte(0)(); };
         await zeige(kb, 8);
         DPM_KM.kpis = { bmy: K.bmy, dscr: K.dscr, cf_op: K.cf_op, cf_ns: K.cf_ns, ltv: K.ltv };
         await kmSag(s, 'Die Kennzahlen', 'Bruttomietrendite <b>' + (K.bmy != null ? de(K.bmy, 2) + ' %' : '–') + '</b>, DSCR <b>' + (K.dscr != null ? de(K.dscr, 2) : '–') + '</b>, Cashflow vor Steuern <b>' + (K.cf_op != null ? eur(K.cf_op) : '–') + '</b> im Jahr' + (K.cf_ns != null ? ', nach Steuern ' + eur(K.cf_ns) : '') + '.',
           'Die wichtigsten Kennzahlen: Bruttomietrendite ' + (K.bmy != null ? de(K.bmy, 2) : '') + ' Prozent. Schuldendienstdeckung ' + (K.dscr != null ? de(K.dscr, 2) : '') + '' + (K.dscr != null ? ' — der Reinertrag deckt Zins und Tilgung ' + de(K.dscr, 1).replace(',', ' Komma ') + '-fach' : '') + '. Und der Cashflow vor Steuern: ' + (K.cf_op != null ? de(Math.round(K.cf_op)) + ' Euro' : '') + ' im Jahr' + (K.cf_ns != null ? ', nach Steuern ' + de(Math.round(K.cf_ns)) + ' Euro' : '') + '.', null,
-          { was: 'Nichts — alles aus den Eingaben gerechnet.', warum: 'Die Bank schaut auf DSCR und Beleihungsauslauf.', folge: 'Genau diese Zahlen stehen im Bank-PDF.' });
+          { was: 'Nichts, alles aus den Eingaben gerechnet.', warum: 'Die Bank schaut auf DSCR und Beleihungsauslauf.', folge: 'Genau diese Zahlen stehen im Bank-PDF.' });
         /* Bank-PDF */
         try { _r19.wahl = localStorage.getItem('dp_pdf_wahl'); localStorage.removeItem('dp_pdf_wahl'); } catch (e) {}
         await zeige(function () { return qs('.sb-act-item[onclick*="bank"]') || qs('[onclick*="exportPDFBank"]') || q('nav.tabs'); }, 8);
@@ -7669,15 +7669,15 @@
           { was: 'Ein Klick auf das Bank-PDF.', warum: 'Die Bank will Zahlen sauber und vollständig.', folge: 'Ein PDF mit Objekt, Finanzierung, Kennzahlen und Annahmen.' });
         var bank = await kmBankPdf();
         _r19.bank = bank;
-        if (!bank) { await kmSag(s, 'Das Bank-PDF', 'Das PDF entsteht im Browser — nichts wird verschickt.', null, 2000); return; }
+        if (!bank) { await kmSag(s, 'Das Bank-PDF', 'Das PDF entsteht im Browser, nichts wird verschickt.', null, 2000); return; }
         zeige(null); kegelHoch(true); kmTafel(null);
         await r19Seite(bank, 1);
         var Kk = r19K();
         await kmSag(s, 'Seite 1 · Objekt und Investition', 'Kaufpreis <b>' + eur(Kk.kp) + '</b>, Gesamtinvestition ' + eur(Kk.gi) + ', Darlehen <b>' + eur(Kk.d1) + '</b>.',
           'Seite eins: das Objekt mit allen Eckdaten, die Investition mit jeder Nebenkostenzeile — Gesamtinvestition ' + (eur(Kk.gi) || '') + ' — und die Finanzierung.', null,
-          { was: 'Nichts — das PDF entsteht aus dem Objekt.', warum: 'Die Bank prüft zuerst Objekt und Investition.', folge: 'Jede Zahl ist dieselbe wie in der App.' });
+          { was: 'Nichts, das PDF entsteht aus dem Objekt.', warum: 'Die Bank prüft zuerst Objekt und Investition.', folge: 'Jede Zahl ist dieselbe wie in der App.' });
         await r19Seite(bank, 2, 190);
-        await kmSag(s, 'Seite 2 · Kennzahlen', 'Rendite, Cashflow, DSCR, Beleihungsauslauf — mit Ampeln.',
+        await kmSag(s, 'Seite 2 · Kennzahlen', 'Rendite, Cashflow, DSCR, Beleihungsauslauf, mit Ampeln.',
           'Seite zwei: die Kennzahlen mit Ampeln — Rendite, Cashflow, Schuldendienstdeckung und Beleihungsauslauf.', null,
           { was: 'Nichts.', warum: 'Die Bank entscheidet über DSCR und Beleihungsauslauf.', folge: 'Ampeln zeigen, wo das Haus stark oder schwach ist.' });
         var st = r19Stelle(/^BELASTUNGSPROBE/, 7);
@@ -7688,16 +7688,16 @@
         var wp = r19Stelle(/^WERTPOTENZIAL|^ZIELBILD/, null);
         if (wp && wp.seite && /WERTPOTENZIAL|ZIELBILD/.test((_r19.tok || []).join(' '))) {
           await r19Seite(bank, wp.seite, wp.oben);
-          await kmSag(s, 'Zielbild im PDF', 'Der Plan aus Kapitel 8 — auch im PDF für die Bank.',
+          await kmSag(s, 'Zielbild im PDF', 'Der Plan aus Kapitel 8, auch im PDF für die Bank.',
             'Auch das Zielbild aus Kapitel acht steht im PDF.', null,
             { was: 'Nichts.', warum: 'Die Bank sieht nicht nur das Heute, sondern den Plan.', folge: 'Das Potenzial des Hauses ist belegt, nicht behauptet.' });
         }
         r19Zu(); kegelHoch(false);
         reiter('s0'); var mm = q('.main-col'); if (mm) mm.scrollTop = 0;
         await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
-        await kmSag(s, 'Geschafft', 'Ein Haus, zehn Kapitel: angelegt, erfasst, finanziert, bewertet, geplant — <b>bereit für die Bank</b>.',
+        await kmSag(s, 'Geschafft', 'Ein Haus, zehn Kapitel: angelegt, erfasst, finanziert, bewertet, geplant, <b>bereit für die Bank</b>.',
           'Geschafft. Ein Mehrfamilienhaus, zehn Kapitel: angelegt, Wohnung für Wohnung erfasst, finanziert, steuerlich eingeordnet, amtlich bewertet, mit Zielbild geplant, dazu Unterlagen gelesen — und bereit für das Gespräch mit der Bank. Jede Zahl, die du gesehen hast, hat DealPilot aus unseren Eingaben gerechnet. Danke fürs Zuschauen.', 3000,
-          { was: 'Deine eigenen Objekte — genauso.', warum: 'Erst rechnen, dann kaufen.', folge: 'dealpilot.immo' });
+          { was: 'Deine eigenen Objekte, genauso.', warum: 'Erst rechnen, dann kaufen.', folge: 'dealpilot.immo' });
       }
     ].map(function (f, i) { return async function (s) { await kmHalt(i); return f(s); }; })
   };
@@ -7791,10 +7791,10 @@
   var LU_WARTEN = [
     ['Jede Datei einzeln', 'DealPilot öffnet jede PDF und liest ihren Text. Ist eine Seite nur ein Bild, ein <b>Scan</b>, wird sie Seite für Seite gelesen.',
       'Jetzt arbeitet DealPilot die sieben Dateien nacheinander ab. Jede PDF wird geöffnet und ihr Text gelesen. Ist eine Seite nur ein Bild, also ein Scan, wird sie Seite für Seite gelesen.',
-      { was: 'Nichts — DealPilot liest.', warum: 'Unterlagen kommen als Text-PDF oder als Scan.', folge: 'Beides wird gelesen, Seite für Seite.' }],
+      { was: 'Nichts, DealPilot liest.', warum: 'Unterlagen kommen als Text-PDF oder als Scan.', folge: 'Beides wird gelesen, Seite für Seite.' }],
     ['Die Art erkennen', 'Exposé, Mieterliste, Grundbuch, Teilungserklärung, Energieausweis, Protokoll — erkannt am <b>Kopf</b> und an Leitbegriffen.',
       'Für jede Datei erkennt DealPilot die Art: Exposé, Mieterliste, Grundbuchauszug, Teilungserklärung, Energieausweis oder Protokoll der Eigentümerversammlung. Erkannt wird am Kopf des Dokuments und an eindeutigen Begriffen.',
-      { was: 'Nichts — die Art steht gleich neben jeder Datei.', warum: 'Jede Art hat ihre eigenen Felder.', folge: 'Ist eine Art falsch erkannt, stellst du sie um.' }],
+      { was: 'Nichts, die Art steht gleich neben jeder Datei.', warum: 'Jede Art hat ihre eigenen Felder.', folge: 'Ist eine Art falsch erkannt, stellst du sie um.' }],
     ['Personendaten geschwärzt', 'Namen von Mietern, Eigentümern und Ansprechpartnern werden <b>vor</b> der Auswertung entfernt.',
       'Bevor etwas ausgewertet wird, werden Personendaten geschwärzt: die Namen von Mietern, Eigentümern, Maklern und Ansprechpartnern. Für die Bewertung des Hauses braucht es sie nicht.',
       { was: 'Nichts.', warum: 'Personendaten gehören nicht in die Bewertung.', folge: 'Gelesen wird das Haus, nicht die Menschen darin.' }],
@@ -7855,9 +7855,9 @@
           'Lindenallee vierzehn in Herford: ein Mehrfamilienhaus mit acht Wohnungen, angeboten für eine Million neunzigtausend Euro. Dazu gibt es ein Exposé und sechs weitere Unterlagen. Wir lassen DealPilot alle sieben lesen — und schauen, was das Exposé nicht erzählt.');
         var m0 = q('.main-col'); if (m0) m0.scrollTop = 0;
         await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
-        await kmSag(s, 'Ein neues Objekt', 'Wir starten leer — <b>kein Feld getippt</b>. Alles kommt aus den Unterlagen.',
+        await kmSag(s, 'Ein neues Objekt', 'Wir starten leer, <b>kein Feld getippt</b>. Alles kommt aus den Unterlagen.',
           'Wir starten mit einem leeren Objekt und tippen kein einziges Feld. Alles, was gleich im Objekt steht, kommt aus den Unterlagen.', LU_NACH,
-          { was: 'Nichts — ein leeres Objekt.', warum: 'Zeigen, was allein aus den Unterlagen entsteht.', folge: 'Am Ende stehen Felder, Einheiten, Risiken und These im Objekt.' });
+          { was: 'Nichts, ein leeres Objekt.', warum: 'Zeigen, was allein aus den Unterlagen entsteht.', folge: 'Am Ende stehen Felder, Einheiten, Risiken und These im Objekt.' });
         var kachel = rhKachel('import');
         if (kachel()) {
           await zeige(kachel, 10);
@@ -7867,7 +7867,7 @@
         }
         await kmSag(s, 'Die Geschichte', 'Das Exposé: <b>„Gepflegtes Mehrfamilienhaus“</b>, Baujahr 1996, acht Wohnungen. Was sagen die Protokolle?',
           'Das Exposé verspricht ein gepflegtes Mehrfamilienhaus, Baujahr neunzehnhundertsechsundneunzig, acht Wohnungen, solide vermietet. Ein Exposé ist zum Verkaufen geschrieben. Die Protokolle der Eigentümerversammlung sind es nicht. Mal sehen, was sie erzählen.', LU_NACH,
-          { was: 'Noch nichts.', warum: 'Das Exposé verkauft — die Protokolle erzählen.', folge: 'Wir lesen beides und vergleichen.' });
+          { was: 'Noch nichts.', warum: 'Das Exposé verkauft, die Protokolle erzählen.', folge: 'Wir lesen beides und vergleichen.' });
       },
 
       /* ════ KAPITEL 2 · LESEN ════ */
@@ -7886,7 +7886,7 @@
         await zeige(function () { return q('#oabi-files'); }, 8);
         await kmSag(s, 'Sieben Dateien', 'Exposé, Mietaufstellung, Grundbuchauszug, Teilungserklärung, Energieausweis und <b>zwei Protokolle</b>.',
           'Sieben Dateien: das Exposé, die Mietaufstellung, ein Grundbuchauszug, die Teilungserklärung, Energieausweis mit Flurkarte und die Protokolle der Eigentümerversammlungen zweitausendvierundzwanzig und zweitausendfünfundzwanzig.', LU_NACH,
-          { was: 'Sieben PDFs.', warum: 'Erst alle Unterlagen zusammen ergeben das Bild.', folge: 'Jetzt wird gelesen — das dauert einen Moment.' });
+          { was: 'Sieben PDFs.', warum: 'Erst alle Unterlagen zusammen ergeben das Bild.', folge: 'Jetzt wird gelesen, das dauert einen Moment.' });
         await luWarten(s);
         var arten = luDateiZeilen().map(luArt).filter(Boolean);
         DPM_LU.arten = arten;
@@ -7904,7 +7904,7 @@
           'Kapitel drei: auswerten und übernehmen. Wir sehen, was in jeder Unterlage steht, was die gemeinsame Auswertung daraus macht — und was davon ins Objekt geht.');
         await zeige(function () { return q('#oabi-reiter'); }, 8);
         var nR = document.querySelectorAll('#oabi-reiter .dpu-tab').length;
-        await kmSag(s, 'Die Reiter', '<b>' + nR + ' Reiter</b>: die Übernahme, je Dokument ein Reiter — und die Auswertung.',
+        await kmSag(s, 'Die Reiter', '<b>' + nR + ' Reiter</b>: die Übernahme, je Dokument ein Reiter, und die Auswertung.',
           'Oben stehen jetzt ' + nR + ' Reiter: die Übernahme, für jedes Dokument ein eigener Reiter mit allem, was gelesen wurde, und die gemeinsame Auswertung.', LU_NACH,
           { was: 'Nichts.', warum: 'Jede Unterlage einzeln nachprüfbar.', folge: 'Erst prüfen, dann übernehmen.' });
         /* Übernahme: Grundbuch, Grundstück, Energie */
@@ -7913,9 +7913,9 @@
         if (fl()) {
           await luZeige(fl, 8);
           var flQ = luQuelle(fl()), flN = luKurz(r6Text(fl().cells[1]), 40), fst = luZeile(/^Flurstück/)();
-          await kmSag(s, 'Jeder Wert mit Quelle', flN + ' <b>' + luKurz(luWert(fl()), 40) + '</b>' + (fst ? ', Flurstück <b>' + luKurz(luWert(fst), 30) + '</b>' : '') + (flQ ? ' — Quelle: ' + flQ : '') + '.',
+          await kmSag(s, 'Jeder Wert mit Quelle', flN + ' <b>' + luKurz(luWert(fl()), 40) + '</b>' + (fst ? ', Flurstück <b>' + luKurz(luWert(fst), 30) + '</b>' : '') + (flQ ? ', Quelle: ' + flQ : '') + '.',
             'In der Übernahme stehen die gelesenen Werte, jeder mit seiner Quelle. Zum Beispiel ' + flN + ' ' + luKurz(luWert(fl()), 40) + (fst ? ', Flurstück ' + luKurz(luWert(fst), 30) : '') + (flQ ? ' — gelesen aus dem ' + flQ : '') + '.', LU_NACH,
-            { was: 'Nichts — gelesen, nicht getippt.', warum: 'Flur und Flurstück braucht jede Anfrage beim Amt.', folge: 'Sie stehen nach der Übernahme im Objekt.' });
+            { was: 'Nichts, gelesen, nicht getippt.', warum: 'Flur und Flurstück braucht jede Anfrage beim Amt.', folge: 'Sie stehen nach der Übernahme im Objekt.' });
         }
         var gs = luZeile(/Grundstücksfläche/), en = luZeile(/Energie/);
         if (gs() || en()) {
@@ -7932,7 +7932,7 @@
           var lp = luPanel(); if (lp && lp.scrollIntoView) { try { lp.scrollIntoView({ block: 'start' }); } catch (x) {} }
           await zeige(function () { return luPanel(); }, 8);
           var nRp = (function () { var b = p25(); var n = b && b.querySelector('.dpu-n'); return n ? r6Text(n) : ''; })();
-          await kmSag(s, 'Das Protokoll 2025', 'Der Reiter zeigt alles, was im Protokoll steht' + (nRp ? ' — und <b>' + nRp + ' Risiken</b> allein aus diesem Dokument' : '') + '.',
+          await kmSag(s, 'Das Protokoll 2025', 'Der Reiter zeigt alles, was im Protokoll steht' + (nRp ? ', und <b>' + nRp + ' Risiken</b> allein aus diesem Dokument' : '') + '.',
             'Der Reiter des Protokolls zweitausendfünfundzwanzig zeigt alles, was darin steht: Wirtschaftsplan, Rücklage und jeden Beschluss' + (nRp ? ' — und ' + nRp + ' Risiken allein aus diesem einen Dokument' : '') + '.', LU_NACH,
             { was: 'Nichts.', warum: 'Hier stehen die Beschlüsse der Gemeinschaft.', folge: 'Jeder Beschluss mit Kosten wird ein Risiko.' });
           var dach = function () { var p = luPanel(); return p && [].filter.call(p.querySelectorAll('tr, li, .dpu-risiko, dd, p'), function (x) { return x.offsetWidth && /Flachdach|Dach/i.test(r6Text(x)) && r6Text(x).length < 400; })[0] || null; };
@@ -7941,7 +7941,7 @@
             var dt = luKurz(luTxt(dach()), 150);
             await kmSag(s, 'Was das Exposé nicht sagt', '<b>' + dt + '</b>',
               'Und hier steht, was im Exposé fehlt: ' + dt + '. Im Exposé heißt es nur: Flachdach mit Abdichtung aus der Bauzeit.', LU_NACH,
-              { was: 'Nichts.', warum: 'Das Exposé verkauft — die Protokolle erzählen.', folge: 'Diese Kosten trägt der Käufer mit.' });
+              { was: 'Nichts.', warum: 'Das Exposé verkauft, die Protokolle erzählen.', folge: 'Diese Kosten trägt der Käufer mit.' });
           }
         }
         /* die Auswertung */
@@ -7955,11 +7955,11 @@
           await luZeige(function () { return q('#oabi-ov [data-panel="ausw"] .dpu-these'); }, 8);
           await kmSag(s, 'Die Investitionsthese', '<b>' + luKurz(DPM_LU.ergebnis.these, 170) + '</b>',
             'Die Auswertung aller Unterlagen beginnt mit einer Investitionsthese, geschrieben aus dem, was in den Unterlagen steht: ' + luKurz(DPM_LU.ergebnis.these, 180), LU_NACH,
-            { was: 'Nichts — DealPilot schreibt sie.', warum: 'Eine These zwingt zur Frage: warum dieses Haus?', folge: 'Sie geht gleich ins Feld Investitionsthese.' });
+            { was: 'Nichts, DealPilot schreibt sie.', warum: 'Eine These zwingt zur Frage: warum dieses Haus?', folge: 'Sie geht gleich ins Feld Investitionsthese.' });
           var r1 = function () { return document.querySelectorAll('#oabi-ov [data-panel="ausw"] .dpu-risiko')[0] || null; };
           if (r1()) {
             await luZeige(r1, 8);
-            await kmSag(s, 'Die Risiken', '<b>' + risiken.length + ' Risiken</b>, nach Schwere geordnet — jedes mit Betrag, wo es einen gibt, und mit Quelle.',
+            await kmSag(s, 'Die Risiken', '<b>' + risiken.length + ' Risiken</b>, nach Schwere geordnet, jedes mit Betrag, wo es einen gibt, und mit Quelle.',
               'Darunter die Risiken, nach Schwere geordnet: ' + risiken.length + ' sind es. Jedes mit Betrag, wo die Unterlagen einen nennen, und mit der Quelle — welches Dokument, welche Stelle.', LU_NACH,
               { was: 'Nichts.', warum: 'Ein Risiko ohne Quelle ist ein Gerücht.', folge: 'Die Risiken gehen ins Feld „Bekannte Risiken“.' });
             await zeige(r1, 8);
@@ -7980,13 +7980,13 @@
         var zr = luZeile(/Bekannte Risiken/), zt = luZeile(/Investitionsthese/), ze = luZeile(/Einheiten erfassen/);
         if ((zr() || zt()) && kmParam('lukurz') == null) {   /* v3016z · ?lukurz: Zeile entfällt, die Felder zeigen es gleich */
           await luZeige(function () { return zr() || zt(); }, 8);
-          await kmSag(s, 'Bereit zur Übernahme', 'In der Übernahme stehen jetzt auch <b>„Bekannte Risiken“</b> und <b>„Investitionsthese“</b> — als Felder für das Objekt.',
+          await kmSag(s, 'Bereit zur Übernahme', 'In der Übernahme stehen jetzt auch <b>„Bekannte Risiken“</b> und <b>„Investitionsthese“</b>, als Felder für das Objekt.',
             'In der Übernahme stehen jetzt auch die Zeilen Bekannte Risiken und Investitionsthese. Sie gehen direkt in die gleichnamigen Felder des Objekts.', LU_NACH,
             { was: 'Nichts.', warum: 'Was ausgewertet ist, soll nicht abgetippt werden.', folge: 'Ein Klick übernimmt alles Ausgewählte.' });
         }
         if (ze()) {
           await luZeige(ze, 8);
-          await kmSag(s, 'Einheiten erfassen', '<b>' + luKurz(luWert(ze()), 60) + '</b> — aus der Mieterliste.',
+          await kmSag(s, 'Einheiten erfassen', '<b>' + luKurz(luWert(ze()), 60) + '</b>, aus der Mieterliste.',
             'Und die Wohnungen: ' + luKurz(luWert(ze()), 60).replace(/·/g, ',') + ', gelesen aus der Mieterliste. Nach dem Übernehmen öffnet sich die Erfassung der Einheiten.', LU_NACH,
             { was: 'Nichts.', warum: 'Ein Haus ist die Summe seiner Wohnungen.', folge: 'Die Einheiten-Erfassung öffnet sich gleich.' });
         }
@@ -8001,9 +8001,9 @@
         if (mfh) {
           await zeige(function () { return q('#mfh-modal .mfh-box') || q('#mfh-modal > div') || q('#mfh-modal'); }, 8);
           var zeilen = q('#mfh-modal') ? q('#mfh-modal').querySelectorAll('tbody tr').length : 0;
-          await kmSag(s, 'Die Einheiten', (zeilen ? '<b>' + zeilen + ' Wohnungen</b>' : 'Die Wohnungen') + ' aus der Mieterliste — mit Fläche, Miete und Status. Eine ist <b>leer</b>.',
+          await kmSag(s, 'Die Einheiten', (zeilen ? '<b>' + zeilen + ' Wohnungen</b>' : 'Die Wohnungen') + ' aus der Mieterliste, mit Fläche, Miete und Status. Eine ist <b>leer</b>.',
             (zeilen ? zeilen + ' Wohnungen' : 'Die Wohnungen') + ' aus der Mieterliste, jede mit Fläche, Kaltmiete und Status. Eine steht leer — die Wohnung fünf. Das Exposé sagt dazu: kann nach Renovierung des Bades zur Marktmiete neu vermietet werden.', LU_NACH,
-            { was: 'Nichts — prüfen.', warum: 'Die Mieterliste ist die Basis der Miete.', folge: 'Wir gehen die Schritte durch und übernehmen.' });
+            { was: 'Nichts, prüfen.', warum: 'Die Mieterliste ist die Basis der Miete.', folge: 'Wir gehen die Schritte durch und übernehmen.' });
           for (var k = 0; k < 6 && q('#mfh-modal'); k++) {
             var wb = q('#mfh-weiter'); if (!wb || !wb.offsetWidth) break;
             await zeige(function () { return q('#mfh-weiter'); }, 10); await kmPause(900);
@@ -8019,16 +8019,16 @@
         if (ri()) {
           await zeige(ri, 10);
           var rz = String(ri().value || '').split(/\n/).filter(function (x) { return x.trim(); }).length;
-          await kmSag(s, 'Bekannte Risiken', 'Im Feld stehen jetzt <b>' + rz + ' Zeilen</b> — jedes Risiko mit Betrag und Quelle.',
+          await kmSag(s, 'Bekannte Risiken', 'Im Feld stehen jetzt <b>' + rz + ' Zeilen</b>, jedes Risiko mit Betrag und Quelle.',
             'Im Objekt steht jetzt das Feld Bekannte Risiken, gefüllt mit ' + rz + ' Zeilen — jedes Risiko mit Betrag und Quelle, so wie es die Auswertung gefunden hat.', LU_NACH,
-            { was: 'Nichts — übernommen.', warum: 'Risiken gehören ins Objekt, nicht in einen Ordner.', folge: 'Pilot-Analyse und Bank-PDF lesen dieses Feld.' });
+            { was: 'Nichts, übernommen.', warum: 'Risiken gehören ins Objekt, nicht in einen Ordner.', folge: 'Pilot-Analyse und Bank-PDF lesen dieses Feld.' });
         }
         var th = function () { var e = document.getElementById('thesis'); return e && e.offsetWidth ? e : null; };
         if (th()) {
           await zeige(th, 10);
-          await kmSag(s, 'Investitionsthese', 'Und die <b>These</b> steht im Feld — geschrieben aus den Unterlagen, von dir weiter zu schärfen.',
+          await kmSag(s, 'Investitionsthese', 'Und die <b>These</b> steht im Feld, geschrieben aus den Unterlagen, von dir weiter zu schärfen.',
             'Und die Investitionsthese steht im Feld, direkt aus den Unterlagen geschrieben. Du kannst sie weiter schärfen — aber du fängst nicht bei null an.', LU_NACH,
-            { was: 'Nichts — übernommen.', warum: 'Eine These ist der Kern jeder Kaufentscheidung.', folge: 'Die Pilot-Analyse prüft sie gegen die Zahlen.' });
+            { was: 'Nichts, übernommen.', warum: 'Eine These ist der Kern jeder Kaufentscheidung.', folge: 'Die Pilot-Analyse prüft sie gegen die Zahlen.' });
         }
       },
 
@@ -8052,9 +8052,9 @@
         if (!q('#ai-content .dp-pa-tab') || !(await r11PaTab(/Unterlagen/))) {
           DPM_LU.ohnePilot = true; console.warn('[messe] lindenallee-unterlagen: keine Pilot-Analyse mit Reiter „Unterlagen & WEG“ - Kapitel 4 übersprungen');
           await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
-          await kmSag(s, 'Das Exposé verkauft', 'Die Protokolle erzählen — <b>und DealPilot liest sie für dich</b>.',
+          await kmSag(s, 'Das Exposé verkauft', 'Die Protokolle erzählen, <b>und DealPilot liest sie für dich</b>.',
             'Das Exposé verkauft — die Protokolle erzählen. Sieben Unterlagen, gelesen, ausgewertet und übernommen: Risiken mit Betrag und Quelle, eine Investitionsthese und die Lage der Eigentümergemeinschaft. Bevor du kaufst, nicht danach.', LU_NACH,
-            { was: 'Deine eigenen Unterlagen — genauso.', warum: 'Erst lesen, dann kaufen.', folge: 'dealpilot.immo' });
+            { was: 'Deine eigenen Unterlagen, genauso.', warum: 'Erst lesen, dann kaufen.', folge: 'dealpilot.immo' });
           return;
         }
         var einf = function () { var p = r11Panel(); return p && p.querySelector('.dpu-umschalter button[data-art="einfach"]'); };
@@ -8075,7 +8075,7 @@
         if (geld()) {
           await zeige(geld, 8);
           var gz = r6Text(geld().querySelector('.dpu-gross')), gw = r6Text(geld().querySelector('p'));
-          await kmSag(s, 'Was absehbar Geld kostet', (gz ? '<b>' + gz + '</b> — ' : '') + luKurz(gw, 120),
+          await kmSag(s, 'Was absehbar Geld kostet', (gz ? '<b>' + gz + '</b>, ' : '') + luKurz(gw, 120),
             'Daneben die Karte: was absehbar Geld kostet' + (gz ? ' — ' + gz : '') + '. ' + (gw ? 'Darin: ' + luListe(luKurz(gw, 160)) + '.' : '') + ' Nichts davon steht im Exposé.', LU_NACH,
             { was: 'Nichts.', warum: 'Absehbare Kosten gehören in den Kaufpreis.', folge: 'Grundlage für die Verhandlung.' });
         }
@@ -8084,7 +8084,7 @@
           await zeige(wk, 8);
           await kmSag(s, 'Die Gemeinschaft', 'Die Karte der WEG: <b>' + luKurz(r6Text(wk().querySelector('p')), 110) + '</b>',
             'Die Karte der Eigentümergemeinschaft fasst zusammen: ' + luKurz(r6Text(wk().querySelector('p')), 200), LU_NACH,
-            { was: 'Nichts.', warum: 'Eine Gemeinschaft, die handelt, ist ein gutes Zeichen — aber sie kostet.', folge: 'Rücklage und Beschlüsse stehen dabei.' });
+            { was: 'Nichts.', warum: 'Eine Gemeinschaft, die handelt, ist ein gutes Zeichen, aber sie kostet.', folge: 'Rücklage und Beschlüsse stehen dabei.' });
         }
         var gen = function () { var p = r11Panel(); return p && p.querySelector('.dpu-umschalter button[data-art="genau"]'); };
         if (gen()) {
@@ -8093,7 +8093,7 @@
           var tb = function () { var p = r11Panel(); return p && p.querySelector('[data-dpu-ansicht="genau"] .dpu-tbl'); };
           await zeige(tb() ? tb : function () { var p = r11Panel(); return p && p.querySelector('[data-dpu-ansicht="genau"]'); }, 8);
           var nm = tb() ? tb().querySelectorAll('tr').length - 1 : 0;
-          await kmSag(s, 'Genau', 'Die Ansicht <b>Genau</b>: alle Risiken, der WEG-Teil' + (nm ? ' mit <b>' + nm + ' Maßnahmen</b>' : '') + ' — Status, Jahr, Kosten.',
+          await kmSag(s, 'Genau', 'Die Ansicht <b>Genau</b>: alle Risiken, der WEG-Teil' + (nm ? ' mit <b>' + nm + ' Maßnahmen</b>' : '') + ', Status, Jahr, Kosten.',
             'Umgeschaltet auf Genau: jetzt steht alles da — jedes Risiko, die Eigentümergemeinschaft' + (nm ? ' mit ' + nm + ' Maßnahmen' : '') + ', jede mit Status, Jahr und Kosten, dazu die Fragen an Verwalter oder Verkäufer.', LU_NACH,
             { was: 'Die Ansicht „Genau“.', warum: 'Vor dem Kauf zählt jedes Detail.', folge: 'Daraus werden die Fragen an den Verkäufer.' });
         }
@@ -8108,9 +8108,9 @@
             { was: 'Nichts.', warum: 'Die Analyse kennt jetzt auch die Unterlagen.', folge: 'Das Urteil rechnet mit dem, was wirklich ansteht.' });
         }
         await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
-        await kmSag(s, 'Das Exposé verkauft', 'Die Protokolle erzählen — <b>und DealPilot liest sie für dich</b>.',
+        await kmSag(s, 'Das Exposé verkauft', 'Die Protokolle erzählen, <b>und DealPilot liest sie für dich</b>.',
           'Das Exposé verkauft — die Protokolle erzählen. Sieben Unterlagen, gelesen, ausgewertet und übernommen: Risiken mit Betrag und Quelle, eine Investitionsthese und die Lage der Eigentümergemeinschaft. Bevor du kaufst, nicht danach.', LU_NACH,
-          { was: 'Deine eigenen Unterlagen — genauso.', warum: 'Erst lesen, dann kaufen.', folge: 'dealpilot.immo' });
+          { was: 'Deine eigenen Unterlagen, genauso.', warum: 'Erst lesen, dann kaufen.', folge: 'dealpilot.immo' });
       }
     ].map(function (f, i) { return async function (s) { await kmHalt(i); return f(s); }; })
   };
@@ -8244,21 +8244,21 @@
       rhNur([]);
       var m = q('.main-col'); if (m) m.scrollTop = 0;
     })();
-    await kmKapitel(s, 9, 'Unterlagen einlesen', 'Ein zweites Haus mit Exposé, Grundbuch und Protokollen — DealPilot liest sie.',
+    await kmKapitel(s, 9, 'Unterlagen einlesen', 'Ein zweites Haus mit Exposé, Grundbuch und Protokollen, DealPilot liest sie.',
       'Kapitel neun: Unterlagen. Bisher haben wir jedes Feld selbst getippt. Oft liegen aber schon Unterlagen vor — ein Exposé, die Mieterliste, ein Grundbuchauszug, die Protokolle der Eigentümerversammlung. Dafür nehmen wir kurz ein zweites Haus: die Lindenallee vierzehn in Herford, acht Wohnungen, aufgeteilt nach Wohnungseigentum. Danach geht es mit der Parkstraße weiter.');
     await anlegen;
     _ku.bl = await vorab;
     DPM_KU.messung.l = _ku.l; DPM_KU.messung.w = _ku.w;
     if (!daten || !_ku.l || _ku.l === _ku.w) {
       _ku.aus = true;
-      await kmSag(s, 'Unterlagen einlesen', 'Für dieses Kapitel fehlt der Mitschnitt — es entfällt.', null, 1000);
+      await kmSag(s, 'Unterlagen einlesen', 'Für dieses Kapitel fehlt der Mitschnitt, es entfällt.', null, 1000);
       return;
     }
     _rh.ku = true;
     var kachel = rhKachel('import');
     if (kachel()) {
       await zeige(kachel, 10);
-      await kmSag(s, 'Exposé / Dokumente', 'Ein leeres Objekt, die Kachel <b>„' + rhNameKachel('import') + '“</b> — hier kommen alle PDFs hinein, auch viele auf einmal.',
+      await kmSag(s, 'Exposé / Dokumente', 'Ein leeres Objekt, die Kachel <b>„' + rhNameKachel('import') + '“</b>, hier kommen alle PDFs hinein, auch viele auf einmal.',
         'Wieder ein leeres Objekt. In der Datenaufnahme gibt es die Kachel Exposé und Dokumente. Hier kommen alle PDFs eines Objekts hinein — auch viele auf einmal.', LU_NACH,
         { was: 'Die Kachel „Exposé / Dokumente“.', warum: 'Ein Weg für alle Unterlagen eines Objekts.', folge: 'Es öffnet sich das Fenster zum Einlesen.' });
     }
@@ -8270,7 +8270,7 @@
     kuEinlegen(KU_A, _ku.bl.slice(0, KU_A.length));
     await warteAuf(function () { return luDateiZeilen().length >= KU_A.length; }, 8000);
     await zeige(function () { return q('#oabi-files'); }, 8);
-    await kmSag(s, 'Sieben Dateien', 'Exposé, Mietaufstellung, Grundbuch, Teilungserklärung, Energieausweis und <b>zwei Protokolle</b> — alle auf einmal.',
+    await kmSag(s, 'Sieben Dateien', 'Exposé, Mietaufstellung, Grundbuch, Teilungserklärung, Energieausweis und <b>zwei Protokolle</b>, alle auf einmal.',
       'Sieben Dateien auf einmal: das Exposé, die Mietaufstellung, ein Grundbuchauszug, die Teilungserklärung, der Energieausweis mit Flurkarte und zwei Protokolle der Eigentümerversammlung.', LU_NACH,
       { was: 'Sieben PDFs.', warum: 'Erst alle Unterlagen zusammen ergeben das Bild.', folge: 'Jetzt wird gelesen.' });
     await kuWarten(s, KU_A.length, [LU_WARTEN[1], LU_WARTEN[2], LU_WARTEN[3]]);
@@ -8290,7 +8290,7 @@
     await zeige(function () { return q('#oabi-reiter'); }, 8);
     var nR = document.querySelectorAll('#oabi-reiter .dpu-tab').length;
     DPM_KU.messung.reiter = nR;
-    await kmSag(s, 'Ein Reiter je Dokument', '<b>' + nR + ' Reiter</b>: die Übernahme, je Dokument ein eigener — und die gemeinsame Auswertung.',
+    await kmSag(s, 'Ein Reiter je Dokument', '<b>' + nR + ' Reiter</b>: die Übernahme, je Dokument ein eigener, und die gemeinsame Auswertung.',
       'Oben stehen jetzt ' + nR + ' Reiter: die Übernahme, für jedes Dokument ein eigener Reiter mit allem, was darin gelesen wurde, und die gemeinsame Auswertung aller Unterlagen.', LU_NACH,
       { was: 'Nichts.', warum: 'Jede Unterlage einzeln nachprüfbar.', folge: 'Erst prüfen, dann übernehmen.' });
     var ueb = luReiter(/^Übernahme/)(); if (ueb) ueb.click(); await warte(600);
@@ -8302,9 +8302,9 @@
       var zw = luKurz(kuWertText(zf()), 40), zq = luQuelle(zf()), ww = wf() ? kuWertText(wf()) : '', wq = wf() ? luQuelle(wf()) : '';
       var flt = fl() && fs() ? ', Flur ' + kuWertText(fl()) + ', Flurstück ' + kuWertText(fs()) : '';
       DPM_KU.messung.zeile = { grundstueck: zw, quelle: zq, flur: flt, wohnflaeche: ww, wq: wq };
-      await kmSag(s, 'Jeder Wert mit Einheit und Quelle', 'Grundstück <b>' + zw + '</b>' + flt + (zq ? ' — Quelle: ' + zq : '') + (ww ? '. Wohnfläche <b>' + ww + '</b>' + (wq ? ' — ' + wq : '') : '') + '.',
+      await kmSag(s, 'Jeder Wert mit Einheit und Quelle', 'Grundstück <b>' + zw + '</b>' + flt + (zq ? ', Quelle: ' + zq : '') + (ww ? '. Wohnfläche <b>' + ww + '</b>' + (wq ? ', ' + wq : '') : '') + '.',
         'In der Übernahme steht jeder Wert mit seiner Einheit und seiner Quelle. Die Grundstücksfläche, ' + zw + flt + (zq ? ' — aus dem ' + zq : '') + (ww ? '. Die Wohnfläche, ' + ww + (wq ? ', aus dem ' + wq : '') : '') + '. Was du nicht willst, hakst du einfach ab.', LU_NACH,
-        { was: 'Nichts — gelesen, nicht getippt.', warum: 'Eine Zahl ohne Einheit und Quelle ist nicht prüfbar.', folge: 'Was du nicht willst, hakst du ab.' });
+        { was: 'Nichts, gelesen, nicht getippt.', warum: 'Eine Zahl ohne Einheit und Quelle ist nicht prüfbar.', folge: 'Was du nicht willst, hakst du ab.' });
     }
     var aw = luReiter(/^Auswertung/);
     if (aw()) {
@@ -8329,9 +8329,9 @@
       await zeige(function () { return q('#mfh-modal .mfh-box') || q('#mfh-modal > div') || q('#mfh-modal'); }, 8);
       var zeilen = q('#mfh-modal') ? q('#mfh-modal').querySelectorAll('tbody tr').length : 0;
       DPM_KU.messung.einheiten = zeilen;
-      await kmSag(s, 'Die Einheiten', (zeilen ? '<b>' + zeilen + ' Wohnungen</b>' : 'Die Wohnungen') + ' aus der Mieterliste — Fläche, Miete, Status. Ein paar Klicks bis zur Übernahme.',
+      await kmSag(s, 'Die Einheiten', (zeilen ? '<b>' + zeilen + ' Wohnungen</b>' : 'Die Wohnungen') + ' aus der Mieterliste, Fläche, Miete, Status. Ein paar Klicks bis zur Übernahme.',
         (zeilen ? zeilen + ' Wohnungen' : 'Die Wohnungen') + ' aus der Mieterliste, jede mit Fläche, Kaltmiete und Status — die Erfassung aus Kapitel drei, nur schon ausgefüllt.', LU_NACH,
-        { was: 'Nichts — prüfen.', warum: 'Die Mieterliste ist die Basis der Miete.', folge: 'Durchklicken und übernehmen.' });
+        { was: 'Nichts, prüfen.', warum: 'Die Mieterliste ist die Basis der Miete.', folge: 'Durchklicken und übernehmen.' });
       for (var k = 0; k < 6 && q('#mfh-modal'); k++) {
         var wb = q('#mfh-weiter'); if (!wb || !wb.offsetWidth) break;
         await zeige(function () { return q('#mfh-weiter'); }, 10); await kmPause(900);
@@ -8380,7 +8380,7 @@
       var A = kuUnterlagen() || {}, su = (A.risiken || []).filter(function (x) { return /sonderumlage/i.test(x.titel || '') && Number(x.kosten_eur) > 0; })[0];
       var suRaus = !!(su && gw.indexOf(su.titel) < 0);
       DPM_KU.messung.kosten = { summe: gz, posten: gw, sonderumlageRaus: suRaus ? su.titel + ' ' + su.kosten_eur : null };
-      await kmSag(s, 'Was absehbar Geld kostet', (gz ? '<b>' + gz + '</b> — ' : '') + luKurz(gw, 110).replace(/\s*…$/, ' …') + (suRaus ? ' Die <b>Sonderumlage</b> zählt nicht doppelt.' : ''),
+      await kmSag(s, 'Was absehbar Geld kostet', (gz ? '<b>' + gz + '</b>, ' : '') + luKurz(gw, 110).replace(/\s*…$/, ' …') + (suRaus ? ' Die <b>Sonderumlage</b> zählt nicht doppelt.' : ''),
         'Daneben die Karte: was absehbar Geld kostet' + (gz ? ' — ' + gz : '') + '. ' + (gw ? 'Darin: ' + luListe(luKurz(gw, 160)) + '.' : '') + (suRaus ? ' Die Sonderumlage zählt dabei nicht doppelt — sie ist der Weg, auf dem die Gemeinschaft das Dach bezahlt, keine zweite Ausgabe.' : ''), LU_NACH,
         { was: 'Nichts.', warum: 'Absehbare Kosten gehören in den Kaufpreis.', folge: 'Grundlage für die Verhandlung.' });
     }
@@ -8395,7 +8395,7 @@
         var wie = (function () { var p = tb().parentNode && tb().parentNode.querySelector('.dpu-weg-p'); return r6Text(p).replace(/^Dein Anteil:\s*/, '').replace(/\.$/, ''); })();
         var r1 = tb().rows[1], r1t = r1 ? [].map.call(r1.cells, r6Text) : [];
         DPM_KU.messung.massnahmen = { n: nm, wie: wie, erste: r1t };
-        await kmSag(s, 'Maßnahmen und dein Anteil', '<b>' + nm + ' Maßnahmen</b> mit Status, Jahr, Kosten gesamt und <b>Dein Anteil</b>' + (wie ? ' — ' + wie : '') + '.',
+        await kmSag(s, 'Maßnahmen und dein Anteil', '<b>' + nm + ' Maßnahmen</b> mit Status, Jahr, Kosten gesamt und <b>Dein Anteil</b>' + (wie ? ', ' + wie : '') + '.',
           'Umgeschaltet auf Genau: die Maßnahmen am Gemeinschaftseigentum, ' + nm + ' Stück, jede mit Status, Jahr und Kosten — und mit einer Spalte Dein Anteil. Bei einer einzelnen Wohnung rechnet DealPilot die Gesamtkosten mal Miteigentumsanteil, beim ganzen Haus wie hier sind es hundert Prozent.' + (r1t.length > 4 ? ' Zum Beispiel ' + r1t[0] + ', ' + r1t[1] + (r1t[2] ? ' ' + r1t[2] : '') + ': ' + r1t[4] + '.' : ''), LU_NACH,
           { was: 'Die Ansicht „Genau“.', warum: 'Wer eine Wohnung kauft, zahlt nur seinen Anteil.', folge: 'Der Anteil steht fest gerechnet, nicht geschätzt.' });
       }
@@ -8404,7 +8404,7 @@
         var blN = blH().nextElementSibling, blT = blN && blN.querySelectorAll('li').length ? [].map.call(blN.querySelectorAll('li'), r6Text).join(' · ') : r6Text(blN);
         DPM_KU.messung.baulastenVorher = blT;
         await luZeige(function () { return blH().nextElementSibling || blH(); }, 8);
-        await kmSag(s, 'Baulasten', '<b>Nicht im Grundbuch</b> — ' + luKurz(blT.replace(/^Baulasten stehen nicht im Grundbuch, sondern /, 'sondern '), 120),
+        await kmSag(s, 'Baulasten', '<b>Nicht im Grundbuch</b>, ' + luKurz(blT.replace(/^Baulasten stehen nicht im Grundbuch, sondern /, 'sondern '), 120),
           'Und ein Block, den man leicht vergisst: die Baulasten. Sie stehen nicht im Grundbuch, sondern im Baulastenverzeichnis der Bauaufsicht. ' + (/liegt nicht vor/.test(blT) ? 'Eine Auskunft liegt hier noch nicht vor — wir reichen sie gleich nach.' : luKurz(blT, 160)), LU_NACH,
           { was: 'Nichts.', warum: 'Eine Baulast kann ein Grundstück stärker binden als jede Grundschuld.', folge: 'Die Auskunft gehört zu den Unterlagen.' });
       }
@@ -8419,7 +8419,7 @@
        = 3.313 € im Jahr) - sie wird wie von Hand als nicht umlagefähiges Hausgeld eingetragen. Die Auswertung im
        Mitschnitt hängt nicht an diesem Feld (Änderungen, Baulasten, Hausgeld-Text gemessen). */
     reiter('s4'); await kmPause(1300);
-    await kmEingabe(s, feldVon('hg_nul'), 'Bisher bekannt', 'Aus dem Protokoll 2025 nur die <b>Verwaltervergütung</b>: ' + eur(3313) + ' im Jahr — als nicht umlagefähiges Hausgeld.',
+    await kmEingabe(s, feldVon('hg_nul'), 'Bisher bekannt', 'Aus dem Protokoll 2025 nur die <b>Verwaltervergütung</b>: ' + eur(3313) + ' im Jahr, als nicht umlagefähiges Hausgeld.',
       { was: 'Nicht umlagefähiges Hausgeld: ' + eur(3313) + ' im Jahr.', warum: 'Mehr gaben die Unterlagen bis hier nicht her.', folge: 'Der Wirtschaftsplan wird gleich etwas anderes sagen.' },
       'Bevor wir weitere Unterlagen nachreichen: bekannt ist bisher nur die Verwaltervergütung aus dem Protokoll zweitausendfünfundzwanzig — neunundzwanzig Euro netto je Wohnung und Monat, für acht Wohnungen rund dreitausenddreihundertdreizehn Euro im Jahr. Die tragen wir als nicht umlagefähiges Hausgeld ein.',
       async function () { await kmTipp('hg_nul', '3313'); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
@@ -8430,7 +8430,7 @@
     if (!nb()) { DPM_KU.messung.nachreichen = 'kein Knopf'; return; }
     var m0 = q('.main-col'); if (m0) m0.scrollTop = 0;
     await luZeige(function () { var p = r11Panel(); return p && (p.querySelector('.dpu-nach') || nb()); }, 8);
-    await kmSag(s, 'Unterlagen nachreichen', '<b>+ Unterlagen nachreichen</b>: Wirtschaftsplan und Baulastenauskunft kommen später — die Auswertung wird ergänzt, nicht ersetzt.',
+    await kmSag(s, 'Unterlagen nachreichen', '<b>+ Unterlagen nachreichen</b>: Wirtschaftsplan und Baulastenauskunft kommen später, die Auswertung wird ergänzt, nicht ersetzt.',
       'Unterlagen kommen selten auf einmal. Der Wirtschaftsplan und die Baulastenauskunft fehlen noch. Mit Unterlagen nachreichen legen wir sie dazu. Gelesen werden nur die neuen Dateien; die bisherige Auswertung bleibt die Grundlage und wird ergänzt, nicht ersetzt.', LU_NACH,
       { was: 'Zwei PDFs: Wirtschaftsplan und Baulastenauskunft.', warum: 'Unterlagen kommen nach und nach.', folge: 'Vor der Übernahme siehst du jede Änderung.' });
     nb().click();
@@ -8442,7 +8442,7 @@
     await kuWarten(s, KU_B.length, [
       ['Nur die neuen', 'Gelesen werden nur der <b>Wirtschaftsplan</b> und die <b>Baulastenauskunft</b> — dann wird zusammengeführt.',
         'DealPilot liest jetzt nur die zwei neuen Dateien und führt sie mit der bisherigen Auswertung zusammen. Was sich dadurch ändert — an Risiken, These, Hausgeld und Steuer — steht gleich vor der Übernahme.',
-        { was: 'Nichts — DealPilot liest.', warum: 'Schon Gelesenes muss nicht noch einmal gelesen werden.', folge: 'Die Änderungen stehen vor der Übernahme.' }]
+        { was: 'Nichts, DealPilot liest.', warum: 'Schon Gelesenes muss nicht noch einmal gelesen werden.', folge: 'Die Änderungen stehen vor der Übernahme.' }]
     ]);
     var ueb = luReiter(/^Übernahme/)(); if (ueb) ueb.click(); await warte(600);
     var hg = luZeile(/^Hausgeld nicht umlage/);
@@ -8451,9 +8451,9 @@
       var hw = kuWertText(hg()), hl = r6Text(hg().querySelector('.oabi-herl')), hb = r6Text(hg().querySelector('.oabi-bisher'));
       DPM_KU.messung.hausgeld = { wert: hw, herleitung: hl, bisher: hb, vorgehakt: !!(hg().querySelector('input[type=checkbox]') || {}).checked };
       var hu = luZeile(/^Hausgeld umlage/)(), huw = hu ? kuWertText(hu) : '';
-      await kmSag(s, 'Hausgeld aus dem Wirtschaftsplan', 'Nicht umlagefähig, inkl. Rücklage: <b>' + luKurz(hw, 60) + '</b>' + (hl ? ' — ' + luKurz(hl.replace(/^.*darin:\s*/, ''), 110) : '') + '.',
+      await kmSag(s, 'Hausgeld aus dem Wirtschaftsplan', 'Nicht umlagefähig, inkl. Rücklage: <b>' + luKurz(hw, 60) + '</b>' + (hl ? ', ' + luKurz(hl.replace(/^.*darin:\s*/, ''), 110) : '') + '.',
         'Aus dem Wirtschaftsplan kommt das Hausgeld, getrennt in umlagefähig' + (huw ? ', ' + huw.replace(/\s*\(.*$/, '').replace(/\s*\/\s*Jahr/, ' im Jahr') : '') + ', und nicht umlagefähig einschließlich Rücklage: ' + hw.replace(/\s*\(.*$/, '').replace(/\s*\/\s*Jahr/, ' im Jahr') + '. Die Zeile zeigt, wie sich der Betrag zusammensetzt' + (hl ? ': ' + luKurz(hl, 140) : '') + '.', LU_NACH,
-        { was: 'Nichts — gelesen.', warum: 'Was nicht umlagefähig ist, trägst du selbst.', folge: 'Es geht in die Bewirtschaftung des Objekts.' });
+        { was: 'Nichts, gelesen.', warum: 'Was nicht umlagefähig ist, trägst du selbst.', folge: 'Es geht in die Bewirtschaftung des Objekts.' });
     }
     var abw = function () { return q('#oabi-ov .oabi-abw-kopf'); };
     var abwZ = function () { var p = luPanel() || q('#oabi-ov'); return p && [].filter.call(p.querySelectorAll('tr.oabi-abw'), function (tr) { return tr.offsetWidth && tr.querySelector('.oabi-bisher'); })[0] || null; };
@@ -8461,9 +8461,9 @@
       await luZeige(abwZ, 8);
       var an = r6Text(abw().querySelector('b')), az = luKurz(r6Text(abwZ().cells[1]), 50), ab = r6Text(abwZ().querySelector('.oabi-bisher'));
       DPM_KU.messung.abweichung = { kopf: an, zeile: az, bisher: ab, vorgehakt: !!(abwZ().querySelector('input[type=checkbox]') || {}).checked };
-      await kmSag(s, 'Im Dokument — bisher im Objekt', '<b>' + an + '</b> Solche Zeilen sind <b>nicht vorgehakt</b>: ' + az + ', ' + luKurz(ab, 70) + '.',
+      await kmSag(s, 'Im Dokument, bisher im Objekt', '<b>' + an + '</b> Solche Zeilen sind <b>nicht vorgehakt</b>: ' + az + ', ' + luKurz(ab, 70) + '.',
         'Wo das Dokument etwas anderes sagt als das Objekt, steht beides untereinander: der Wert im Dokument und darunter, was bisher im Objekt steht. ' + an.replace(/\.$/, '') + '. Solche Zeilen sind nicht vorgehakt — du entscheidest, wer recht hat. Hier zum Beispiel ' + az + ', ' + luKurz(ab, 90) + '.', LU_NACH,
-        { was: 'Haken setzen — oder nicht.', warum: 'Ein Dokument überschreibt nie still, was du eingetragen hast.', folge: 'Nur Angehaktes geht ins Objekt.' });
+        { was: 'Haken setzen, oder nicht.', warum: 'Ein Dokument überschreibt nie still, was du eingetragen hast.', folge: 'Nur Angehaktes geht ins Objekt.' });
     }
     var st = function () { var p = luPanel() || q('#oabi-ov'); return p && [].filter.call(p.querySelectorAll('.oabi-tbl tr'), function (tr) { return tr.offsetWidth && tr.cells && tr.cells.length > 1 && /^Steuer \d{4}/.test(r6Text(tr.cells[1])); }) || []; };
     if (st().length) {
@@ -8474,7 +8474,7 @@
       DPM_KU.messung.steuer = { jahr: sj, posten: sl, werte: sw };
       await kmSag(s, 'Steuer-Vorschläge', 'Für die Steuer ' + sj + ': <b>' + sl.map(function (x, i) { return luKurz(x, 40) + ' ' + (sw[i] || '').replace(/\s*im Jahr \d{4}/, ''); }).join(' · ') + '</b>.',
         'Und der Wirtschaftsplan liefert Vorschläge für den Steuer-Reiter ' + sj + ': ' + luListe(sl.map(function (x, i) { return x.replace(/\s*\(ohne Rücklage und Verwaltung\)/, '') + ' ' + (sw[i] || '').replace(/\s*im Jahr \d{4}/, ''); }).join(' · ')) + '. Weicht ein Vorschlag von deiner Angabe ab, ist auch er nicht vorgehakt.', LU_NACH,
-        { was: 'Nichts — prüfen.', warum: 'Hausverwaltung, nicht umlagefähige Kosten und Erhaltung sind Werbungskosten.', folge: 'Sie landen im Steuer-Reiter des Jahres.' });
+        { was: 'Nichts, prüfen.', warum: 'Hausverwaltung, nicht umlagefähige Kosten und Erhaltung sind Werbungskosten.', folge: 'Sie landen im Steuer-Reiter des Jahres.' });
     }
     await zeige(function () { return q('#oabi-apply'); }, 10);
     s.zeile('Übernehmen', 'Ausgewählte übernehmen, die Auswertung wird ergänzt.'); kmMerke(null);
@@ -8521,7 +8521,7 @@
       await luZeige(box, 8);
       var gr = [].map.call(box().querySelectorAll('.ai-pdf-gruppe'), function (g) { return r6Text(g.querySelector('.ai-pdf-gruppe-h')); });
       DPM_KU.messung.bausteine = gr;
-      await kmSag(s, 'Bausteine im PDF', 'Drei Gruppen: <b>' + gr.map(function (x) { return x.replace(/\s*·.*$/, ''); }).join(' · ') + '</b> — mit dem Hinweis, welche bei diesem Objekt greift. Das <b>Urteil</b> steht nur einmal im PDF.',
+      await kmSag(s, 'Bausteine im PDF', 'Drei Gruppen: <b>' + gr.map(function (x) { return x.replace(/\s*·.*$/, ''); }).join(' · ') + '</b>, mit dem Hinweis, welche bei diesem Objekt greift. Das <b>Urteil</b> steht nur einmal im PDF.',
         'Unter der Analyse wählst du die Bausteine fürs PDF. Sie sind sortiert: was im Ankauf und im Bestand gilt, was nur im Ankauf zählt und was erst im Bestand. Dazu steht, welche Gruppe bei diesem Objekt greift. Das Urteil steht nur einmal im PDF, in der Gesamtbewertung — und was schon gerechnet im PDF steht, kommt nicht noch einmal als Text.', LU_NACH,
         { was: 'Haken setzen oder abwählen.', warum: 'Jedes PDF hat einen anderen Leser.', folge: 'Die Auswahl merkt sich DealPilot je Objekt.' });
       var cb = function () { return document.getElementById('ai-pdf-sec-fotos'); };
@@ -8530,7 +8530,7 @@
         await kmPause(1200);
         cb().click(); await warte(500);
         DPM_KU.messung.fotosAus = !cb().checked;
-        await kmSag(s, 'Je Objekt gemerkt', 'Ohne Fotos kein <b>optischer Eindruck</b> — Haken ab. Die Auswahl merkt sich DealPilot für <b>dieses Objekt</b>.',
+        await kmSag(s, 'Je Objekt gemerkt', 'Ohne Fotos kein <b>optischer Eindruck</b>, Haken ab. Die Auswahl merkt sich DealPilot für <b>dieses Objekt</b>.',
           'Dieses Haus hat keine Fotos, also nehmen wir den optischen Eindruck heraus. Die Auswahl gilt für dieses Objekt und ist beim nächsten Öffnen wieder da — ein anderes Objekt behält seine eigene.', LU_NACH,
           { was: 'Ein Haken weniger.', warum: 'Jedes Objekt braucht sein eigenes PDF.', folge: 'Gespeichert mit dem Objekt.' });
       }
@@ -8552,7 +8552,7 @@
     await zeige(function () { return q('#hdr-obj') || q('header.hdr'); }, 8);
     await kmSag(s, 'Zurück zur Parkstraße', 'Das gilt für jedes Objekt, auch für unser Haus. Weiter mit <b>' + (wert('str') ? wert('str') + ' ' + wert('hnr') : 'der Parkstraße') + '</b>.',
       'So liest DealPilot Unterlagen — bei jedem Objekt, auch bei unserem Haus. Wir gehen zurück zur Parkstraße neun und schauen uns das Ergebnis an.', LU_NACH,
-      { was: 'Nichts — wir wechseln das Objekt.', warum: 'Das Webinar-Haus ist fertig erfasst.', folge: 'Jetzt kommt das Ergebnis.' });
+      { was: 'Nichts, wir wechseln das Objekt.', warum: 'Das Webinar-Haus ist fertig erfasst.', folge: 'Jetzt kommt das Ergebnis.' });
   }
 
   /* Entwicklung und Mitschnitt: nur das Kapitel 9, mit eigenem leerem Webinar-Objekt
