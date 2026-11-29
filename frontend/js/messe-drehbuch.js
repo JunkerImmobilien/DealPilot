@@ -3196,7 +3196,7 @@
   var R11_WESTERFELD = 'ae155d38-c0ea-462b-8b69-253e9eb311a8', R11_PARK = '0da7e9b6-da19-4910-8259-905f5ac10123';
   /* V1 · Musterhof 8 Herford (2026-1188, im Bestand, mit eingelesenen Unterlagen) für die Szene „Haus und Unterlagen“:
      die Westerfeldstr. 140 hat keine Unterlagen, das Video zeigte dort nur „Noch keine Unterlagen ausgewertet“ */
-  var R11_MH8 = 'efc78191-c258-4766-9aa4-1687965d991e';
+  var R11_MH8 = 'a9dd8642-d100-4425-9672-626fbba713e9';   /* Mustergasse 3 Bielefeld (2026-1179): Bestand, Pilot-Analyse und Unterlagen; Musterhof 8 hatte keine Analyse */
   var R11_VERBOTEN = /scout|immowelt|wohnungsboerse|immonet|kleinanzeig/i;
   function r11Panel() { return [].filter.call(document.querySelectorAll('#ai-content .dp-pa-panel'), function (x) { return x.offsetWidth > 0; })[0] || null; }
   async function r11PaTab(re) {
@@ -10929,7 +10929,7 @@
         await l6Original(R11_MH8);
         await l6Tab(/^Haus/);
         await zeige(k5Karte(/Risiken aus den Unterlagen|Hausgeld/), 8);
-        await b2oZeile(s, 'Haus und Unterlagen', 'Ein Objekt mit eingelesenen Unterlagen, Musterhof 8: oben die Risiken aus Protokollen und Abrechnungen, darunter Hausgeld, Rücklage und deine Dokumente.');
+        await b2oZeile(s, 'Haus und Unterlagen', 'Ein Objekt mit eingelesenen Unterlagen, Mustergasse 3: oben die Risiken aus Protokollen und Abrechnungen, darunter Hausgeld, Rücklage und deine Dokumente.');
       }
     ]
   };
@@ -11168,7 +11168,7 @@
         await l6Original(R11_MH8);
         await l6Tab(/^Haus/);
         await zeige(l6Karte(/Risiken aus den Unterlagen|Unterlagen einlesen|Belege, Unterlagen/), 8);
-        await b2oZeile(s, 'Haus und Unterlagen', 'Am Beispiel Musterhof 8 mit eingelesenen Unterlagen: Mietverträge, Protokolle und Wirtschaftsplan, die Risiken stehen oben.');
+        await b2oZeile(s, 'Haus und Unterlagen', 'Am Beispiel Mustergasse 3 mit eingelesenen Unterlagen: Mietverträge, Protokolle und Wirtschaftsplan, die Risiken stehen oben.');
         await l6Original(R11_WESTERFELD);
       },
       async function (s) {   /* 6 · Potenzial & Risiken */
