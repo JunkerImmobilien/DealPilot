@@ -40,3 +40,20 @@ Umschalter „Zum Vermieten / Selbst nutzen“ über dem Score. Bei „Selbst nu
 - `eigennutzer-kern.js` ist ein Demo-Kern (Annahmen fest im Code). Für echt: Annahmen in config, Kern sauber schneiden, ins Backend spiegeln (`rechenkerne-spiegeln`), eigener Prüfer.
 - Mehrfamilienhaus als Selbstnutzer passt nicht in dieses Modell (ersparte Miete auf ganze Fläche). Für echt: nur EFH/ZFH/DHH/RH/ETW, bei MFH „eine Einheit selbst, Rest vermietet“ als eigener Fall.
 - Pilot-Analyse-Prompt für Selbstnutzer, Cockpit „Mein Haus“, Förderung (JJ6), Marktbericht-Bausteine in „Lage und Markt“.
+
+
+## Zweiter Anlauf 29.11.2026 (E1, v5180e1 bis v5180e1d, nur Staging, Vorschau `eigennutzer`)
+Marcel 29.11.: „Als Selbstnutzer brauche ich eine Bewertung und auch den Score, auch Finanzierung und KfW.“ Datei `frontend/js/eigennutzer-app.js` (ersetzt die gelöschte Demo).
+
+| Reiter | zeigt | darunter bedienbar |
+|---|---|---|
+| Überblick | Haus-Score als Ring (Preis 35, Zustand 35, Lage 30), Leistbarkeit als eigene Ampel, Wert, Rate, ersparte Miete, Kaufen ab Jahr, Kurzurteil, Knopf Haus-Bericht | |
+| Haus | Zustand mit Modernisierungspunkten, Heizkosten und Energieklasse, was genauer macht | Reiter Objekt (#s0) mit Marktbericht-Abruf |
+| Preis und Wert | Kaufpreis gegen Wert (Verkehrswert nur bei vollständiger Stufe 3, sonst indikativ), Rechenweg des Sachwert- bzw. Vergleichswertverfahrens, Kaufnebenkosten, Jahresmieten | Reiter Investition (#s1) |
+| Lage und Markt | Makrolage, Leerstand, Bevölkerung, Region (Bodenrichtwert, Zensus, Kennzahlen), Markt am Ort (Marktpreisindikation, Angebotspreise und -mieten), Umfeld mit Entfernungen | |
+| Finanzierung | Darlehen, Zins, Tilgung, Rate, Restschuld nach der Bindung, Anschluss mit drei Zinsen, Leistbarkeit mit Netto und Nebenkosten je Posten, Beleihungswert § 4 Abs. 2 BelWertV | Reiter Finanzierung (#s3) |
+| Kaufen oder mieten | ersparte Miete (Mittelwert), Vermögen nach 10 und 20 Jahren, Linie Kaufen gegen Mieten und Anlegen | |
+| Förderung | Kinder, Haushaltseinkommen, erste Immobilie (nur im Speicher), je Programm erfüllt bzw. prüfen, nicht passende mit Grund, Ratenwirkung mit eingetragenem KfW-Zins | |
+| Unterlagen | Risiken aus Objekt und Unterlagen, Besichtigungs-Checkliste (besichtigung.js) | |
+
+Daten: Wert, Umfeld, Region und Markt am Ort über `POST /marktbericht/hauscheck-objekt` (wieder eingesetzt, hinter `vorschau.darf`), seit v5180e1c mit dem vollen gespeicherten Bericht (`GET /reports/one`). Ohne Stufe-3-Bericht fällt der Wert auf den Wertanker der App zurück, sonst steht „Marktbericht Stufe 3 abrufen“. Netto, Kinder und Einkommen bleiben im Speicher der Seite.

@@ -29,6 +29,7 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **Bleibt (live, gewollt):** Haus-Check auf der Landing (`haus-check.html`, Reiter „Selbst nutzen“ im Deal-Check), Kern `eigennutzer-kern.js` + Backend-Spiegel, Kauf 9,99 €, PDF, Nebenkosten-Register, Verkauf-Schalter. Die mb-Route `/hauscheck-objekt` liegt noch im Marktbericht-Backend (intern, ohne Aufrufer).
 - **Daten:** Feld `_nutzung` bleibt in storage.js gelistet, damit gespeicherte Werte nicht still verloren gehen. Auf Staging tragen 2 Objekte `_nutzung: 'eigen'` (nicht angefasst).
 - **Vor dem nächsten Anlauf:** mit Marcel abstimmen, wie es in der App aussehen soll (Demo zeigen, nicht direkt bauen).
+- **29.11.2026 · zweiter Anlauf als Demo auf Staging (E1, v5180e1 bis v5180e1d), wartet auf Marcels Abnahme:** Vorschau `eigennutzer` (Admin, Freigabeliste), Umschalter im Reiter Objekt, acht Reiter mit ECHTEN Objektdaten (Darlehen, Zins, Tilgung, Restschuld, Anschluss aus dem Reiter Finanzierung, Wert aus dem Marktbericht Stufe 3 des Objekts mit Rechenweg, Region, Markt am Ort, Umfeld), Förderung mit Bedingungsprüfung und Ratenwirkung (KfW-Zins eintragen), Haus-Bericht aus dem Objekt (16 Seiten, Druck im Browser). Selbst genutzte Objekte fallen aus den Portfolio-Summen. Demo-Objekt „Demo Eigenheim“ (2026-1203, Musterweg 5 Kirchlengern). Muster: `Dateien/Konzepte/Eigennutzer-Bericht-Muster/app-e1/`. Nicht auf Prod.
 
 ## → Offen aus dem 26.11.2026 (Weitermachen + Marcel entscheidet)
 
