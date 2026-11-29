@@ -45972,3 +45972,17 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 **Commit:** v5170w1 `3dd62d81b` (Hash auf main im Rollout).
 **Nachweis:** steuerjahr 43 grün, flow-berechnen RC 0, score-ketten 216 Punkte gleich, buster-ebenen sauber.
 **Rest:** Bewertungs-Mail verschickt Marcel (`Dateien/GEO/Bewertungen-Mail.md`).
+
+### Rollout 1.0.261 · v5160v1l/m/n · Urteile ohne Gedankenstrich, Jahresabgleich-Karte, Wertanker (V1, 29.11.2026)
+- **Was:**
+  - Quick-Check-Urteile und Gutachten-Empfehlung mit Punkt statt Gedankenstrich (quickcheck-app.html, rnd-calc.js, qc-heuristik.js; beide Kerne gespiegelt, Backend neu gebaut).
+  - Die Mieterhöhungskarte im Jahresabgleich kippt nur bei tatsächlicher Jahresmiete (eigene Summe oder ViVi) auf „über der Grenze“, nie bei der Projektion (Parkstr. 9: 3.165 € eingetragen, 3.175 € zulässig).
+  - Wertanker: Ein übernommener Ertrags-, Sach- oder amtlicher Vergleichswert des Berichts gilt als gerechneter Verkehrswert. Der Hinweis „Kein Verkehrswert gerechnet“ entfällt.
+- **Commit:**
+  - staging 0f717918b, 0a7fcc012, 854c57dcf
+  - main 0daa25f16, dc3c1615c, 07631ead4, ef9c02389 (Cherry-Pick, Buster auf main eigens gesetzt; calc.js v5170w1v1n)
+- **Nachweis:**
+  - Prüfer: buster-ebenen, score-ketten, rnd-kerne, jahresabgleich (179/179), wertermittlung, vorschau, jeweils RC 0. rnd-eingabe RC 0 mit dem Export.
+  - Prod (gelesen per curl): version.json patch 261, die vier Dateien liefern den neuen Text bzw. Code aus, im Backend-Container steht der neue rnd-calc.
+  - Sicherung: /root/backups/haupt-20261129-2048.sql.gz (7,3 MB) und mb-20261129-2048.sql.gz (31 MB).
+- **Rest:** Die drei Commits auf main sind Cherry-Picks, beim nächsten Rückmerge main → staging die Buster nach der Regel „der neuere Stand“ setzen.
