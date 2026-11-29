@@ -1,15 +1,3 @@
-/* l1d · Vorschau ?variante=foto: Grafik-Artikel mit Hausfoto und Plakette (nur zum Vergleich auf Staging) */
-(function () {
-  if (!/[?&]variante=foto(&|$)/.test(location.search)) return;
-  document.querySelectorAll('img[data-foto]').forEach(function (img) {
-    var s = img.getAttribute('data-foto');
-    img.src = 'assets/blog/' + s + '-foto.webp';
-    img.srcset = 'assets/blog/' + s + '-foto-600.webp 600w, assets/blog/' + s + '-foto.webp 1200w, assets/blog/' + s + '-foto-2400.webp 2400w';
-  });
-  document.querySelectorAll('a[href$=".html"]').forEach(function (a) {
-    if (a.closest('.bl-raster,.bl-held') && !/variante=/.test(a.href)) a.href = a.getAttribute('href') + '?variante=foto';
-  });
-})();
 /* l1 · 29.11.2026 · Blog: Kategorie-Filter (Uebersicht) und Inhaltsverzeichnis (Artikel) */
 (function () {
   // Filter
