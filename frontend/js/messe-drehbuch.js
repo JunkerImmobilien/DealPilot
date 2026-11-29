@@ -3865,7 +3865,11 @@
         await zeigeGruppe(feldVon('afa_satz'), function () { return q('#afa_kalk') && q('#afa_kalk').closest('.f'); }, 8);
         await b2oZeile(s, 'Steuer', 'Gebäudeanteil ' + r6Pz(wert('geb_ant')) + ' %, AfA ' + r6Optionstext('afa_satz').split(' — ')[0] + ', <b>' + r6Id('afa_kalk') + '</b> Abschreibung im Jahr.');
         var e = r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/);
-        if (e) { var bx = e.closest('.card') || e; bx.scrollIntoView({ block: 'center' }); await warte(400); await zeige(function () { return r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/); }, 8); }
+        /* V1 · die Hervorhebung lag auf einem leeren Balken (Video Ü2 3:10): jetzt die sichtbare Kachel mit genau diesem Betrag */
+        var wv2 = r6TaxWert(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/);
+        var kv2 = function () { var t = wv2 && [].filter.call(document.querySelectorAll('#s3-tax b, #s3-tax strong, #s3-tax span, #s3-tax div'), function (x) { return x.offsetWidth && x.children.length === 0 && r6Text(x) === wv2; })[0]; return t ? (t.parentElement || t) : null; };
+        if (kv2()) { kv2().scrollIntoView({ block: 'center' }); await warte(400); await zeige(kv2, 8); }
+        else if (e) { var bx = e.closest('.card') || e; bx.scrollIntoView({ block: 'center' }); await warte(400); await zeige(function () { return r6TaxItem(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/); }, 8); }
         await b2oZeile(s, 'Steuer', 'Ergebnis aus Vermietung: <b>' + (r6TaxWert(/^Überschuss \/ Verlust V\+V \(diese Immobilie\)/) || '–') + '</b> im ersten Jahr, mit deinem Grenzsteuersatz verrechnet.');
       },
       async function (s) {   /* 8 · Kennzahlen mit Ampel */
@@ -5779,7 +5783,7 @@
       },
       async function (s) {   /* 10 · deine Sicht, Ende der Fragen */
         await zeige(r25Bereich, 6);
-        var zb = r6Beginn(s, 'Etappe 5 · Deine Sicht', 'Warum dieses Objekt, was könnte schiefgehen — in deinen Worten.');
+        var zb = r6Beginn(s, 'Zum Schluss · Deine Sicht', 'Warum dieses Objekt, was könnte schiefgehen, in deinen Worten.');
         /* v2372 · GEMESSEN (18.10.): nach der letzten Pflichtfrage bietet der Co-Pilot erst die
            Feinheiten an (_rfTiefeAnbieten, v1282) - „Zur Übersicht" kommt erst nach einem „Nein".
            Vorher wartete das Drehbuch auf den Knopf, die Übersicht blieb leer, nichts kam ins Objekt. */
@@ -6538,7 +6542,7 @@
     szenen: [
       async function (s) {   /* 1 · das Beispiel */
         await rhNurStart();
-        await r27Laden(R27_DT, 'DEMO-DT4');
+        await r27Laden(R27_DT, 'DEMO-DT4'); reiter('s0'); await warte(900);   /* V1 · gewonnene Objekte öffnen im Cockpit, die Felder stehen im Reiter Objekt */
         await zeigeGruppe(feldVon('plz'), feldVon('baujahr'), 8);
         var we = wert('einheiten');
         await b2oZeile(s, 'Das Beispiel', 'Ein Mehrfamilienhaus aus dem Bestand: <b>' + wert('str') + ' ' + wert('hnr') + '</b>, ' + wert('ort') + (we ? ', ' + we + ' Wohnungen' : '') + ', Kaufpreis <b>' + eur(zahl('kp')) + '</b>, gekauft am <b>' + datum(wert('kaufdat')) + '</b>.');
@@ -6700,7 +6704,7 @@
         else if (karte()) await b2oZeile(s, 'Auch im Cockpit', 'Dieselbe Grafik steht im Objekt-Cockpit unter Steuer, mit denselben Jahreswerten.', 800);
       },
       async function (s) {   /* 11 · Gegenbild Westerfeldstr. 140 */
-        await r27Laden(R27_BI, 'DEMO-BI1');
+        await r27Laden(R27_BI, 'DEMO-BI1'); reiter('s0'); await warte(900);
         await zeigeGruppe(feldVon('plz'), feldVon('baujahr'), 8);
         await b2oZeile(s, 'Das Gegenbild', '<b>' + wert('str') + ' ' + wert('hnr') + '</b>, ' + wert('ort') + ', Kaufpreis <b>' + eur(zahl('kp')) + '</b>, gekauft am <b>' + datum(wert('kaufdat')) + '</b>.');
         reiter('s3-tax'); await warte(1500);
@@ -11326,7 +11330,10 @@
         await b2oZeile(s, 'Eingelesen und übernommen', 'Jede Unterlage mit Zuordnung, ein Klick springt dorthin. Dazu ein Filter nach Art, Jahr und Stand.');
       },
       async function (s) {   /* 4 · Adressprüfung */
-        await b2oZeile(s, 'Falsche Adresse, kein Eintrag', 'Gehört eine Unterlage zu einer anderen Adresse, lehnt DealPilot sie ab. Vorhandene Werte werden nie still überschrieben.');
+        /* V1 · Bild zum Satz: die Adresse des Objekts oben, gegen die jede Unterlage geprüft wird (vorher stand die Bauchbinde über der unveränderten Liste) */
+        var ad = function () { var e = q('#hdr-obj'); return e && e.offsetWidth ? e : null; };
+        if (ad()) await zeige(ad, 8);
+        await b2oZeile(s, 'Nur zu diesem Haus', 'Jede Unterlage prüft DealPilot gegen diese Adresse. Gehört sie zu einer anderen, wird sie abgelehnt und nichts übernommen. Vorhandene Werte werden nie still überschrieben.');
       }
     ]
   };
