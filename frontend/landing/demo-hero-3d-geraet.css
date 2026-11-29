@@ -1,0 +1,25 @@
+/* demo-hero-3d-geraet-1 · Varianten A (Foto) und B (WebGL) für den Laptop im Hero, nur ab 981 px.
+   Darunter gilt der flache Bildschirm aus demo-hero-3d.css. */
+@media (min-width:981px){
+  .geraet-foto .lp,.geraet-webgl .lp{display:none}
+
+  /* A · Studiobild, Bildschirm per matrix3d auf der Glasfläche */
+  .fx{position:relative;width:min(100%, 780px);margin:0 auto;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+  .fx-bild{display:block;position:relative}
+  /* goldener Lichtsaum unter dem Gerät (das Bild ist freigestellt, der Grund kommt von der Seite) */
+  .fx::before{content:'';position:absolute;left:8%;right:-4%;bottom:-2%;height:44%;pointer-events:none;
+    background:radial-gradient(ellipse 50% 40% at 62% 70%, color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 26%, transparent), transparent 75%);filter:blur(6px)}
+  .fx-bild img{display:block;width:100%;height:auto}
+  .fx-flaeche{position:absolute;left:0;top:0;width:1240px;height:775px;transform-origin:0 0;pointer-events:none}
+  .fx-flaeche .lp-schirm{border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+  .fx-flaeche .lp-glanz{background:linear-gradient(118deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.04) 26%, transparent 44%),
+    linear-gradient(0deg, rgba(0,0,0,.18), transparent 30%)}
+  .geraet-foto .h3-wahl{margin-top:-2%}
+
+  /* B · three.js, CSS3D-Bildschirm über dem WebGL-Bild */
+  .gl-buehne{position:relative;width:100%;aspect-ratio:16/11.5}
+  .gl-buehne canvas{display:block;position:absolute;inset:0}
+  .gl-css{position:absolute !important;inset:0;pointer-events:none}
+  .gl-css .lp-schirm{border-radius:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .geraet-webgl .h3-wahl{margin-top:-1%}
+}

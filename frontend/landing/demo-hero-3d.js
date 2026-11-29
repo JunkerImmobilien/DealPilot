@@ -107,7 +107,12 @@
     ton.insertAdjacentHTML('beforebegin', html);
   }).catch(function () {});
 
-  zeigeScore();
+  /* demo-hero-3d-foto/-webgl · dort hängt demo-hero-3d-geraet.js den Bildschirm erst in das Foto bzw. die 3D-Szene um.
+     Ein iframe lädt beim Umhängen neu, deshalb startet der Ablauf erst danach (spätestens nach 5 s). */
+  if (document.body.dataset.geraet && !flach()) {
+    var los = false, start = function () { if (!los) { los = true; skaliere(); zeigeScore(); } };
+    document.addEventListener('dp:geraet-bereit', start); setTimeout(start, 5000);
+  } else zeigeScore();
 
   /* ══ Idee 1 · Zahlenleiste ═════════════════════════════════════════════ */
   function zahlenleiste() {

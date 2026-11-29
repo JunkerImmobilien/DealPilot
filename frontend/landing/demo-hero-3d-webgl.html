@@ -1,0 +1,325 @@
+<!DOCTYPE html><!-- demo-hero-3d-1 (H1, 29.11.2026) · DEMO, nur Staging. Marcel 29.11.2026: „ich würde gerne die Landingpage
+  professioneller haben und im Hero-Bereich soll auf einem Laptop in 3D der Deal Score ablaufen und danach die Videos.
+  kannst du sowas bauen? 5-6 tolle Ideen“. Die Live-Startseite (index.html) bleibt unberührt. Topbar, Navigation und
+  Fuß sind aus index.html übernommen (Stand landing-deal-sprung-2), damit die Demo im echten Rahmen steht.
+  Nicht in der Sitemap, noindex. -->
+<!-- demo-hero-3d-geraet-1 (H1, 29.11.2026) · Variante B (three.js 0.160.0, CSS3D-Bildschirm, Rückfall auf A): Marcel 29.11.2026 „Kannst du bei der Demo den Laptop so grafisch darstellen, dass er echt wirkt?“.
+  Laptop siehe demo-hero-3d-geraet.js. Rest der Seite wie demo-hero-3d.html. -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DealPilot · Demo Hero WebGL</title>
+<link rel="preload" href="/fonts/SpaceGrotesk-300_700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
+<link rel="stylesheet" href="seo.css?v=landing-seo-5">
+<link rel="stylesheet" href="demo-hero-3d.css?v=demo-hero-3d-1">
+<link rel="stylesheet" href="demo-hero-3d-geraet.css?v=demo-hero-3d-geraet-1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body class="h3" data-geraet="webgl">
+<svg style="display:none" aria-hidden="true">
+<symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></symbol>
+<symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+<symbol id="i-globus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1"/><rect x="3" y="13" width="18" height="7" rx="1"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 2 4 5.5v6c0 5 3.4 8.9 8 10.5 4.6-1.6 8-5.5 8-10.5v-6L12 2Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+<symbol id="i-schloss" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-pokal" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M9 21h6M12 14v7"/></symbol>
+<symbol id="i-ebenen" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5"/></symbol>
+<symbol id="i-handy" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-buch" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5V4.5Z"/><path d="M8 7h8M8 11h6"/></symbol>
+<symbol id="i-mikro" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></symbol>
+<symbol id="i-zahnrad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3m0 14v3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M2 12h3m14 0h3M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 2h7l5 5v15H7V2Z"/><path d="M14 2v5h5"/><path d="M10 12h6M10 16h6"/></symbol>
+<symbol id="i-ziel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v8m5-8v8m4-8v8m5-8v8M3 21h18"/></symbol>
+<symbol id="i-frage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4M12 17.5h.01"/></symbol>
+<symbol id="i-blitz2" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+</svg>
+
+<div class="tb"><div class="wrap">
+  <span class="pkt"><i></i>4 WOCHEN PRO, OHNE ZAHLUNGSDATEN</span>
+  <span class="pkt"><i></i>MONATLICH KÜNDBAR</span>
+  <span class="pkt hidemid"><i></i>KEINE BEWERTUNG VERFÄLLT</span>
+  <div class="rechts">
+    <span class="nz">&gt; <b data-nutzer data-umfang="nutzer_rund" data-zaehl>880</b> NUTZER</span>
+    <a href="mailto:info@dealpilot.immo">INFO@DEALPILOT.IMMO</a>
+    <a href="mailto:support@dealpilot.immo">SUPPORT</a>
+  </div>
+</div></div>
+
+<nav class="nav"><div class="wrap">
+  <a class="mark mark-gross" href="index.html"><span class="wort">Deal<b>Pilot</b></span></a>
+  <button class="burger" aria-label="Menü"><span></span><span></span><span></span></button>
+  <ul>
+    <li><a href="index.html#features">Funktionen<i class="kar"></i></a>
+      <ul class="sub">
+        <li><a href="index.html#features"><svg class="ico si"><use href="#i-blitz"/></svg><span><b>Die <b data-modulzahl style="display:inline;margin:0">19</b> Module</b><!-- landing-zahlen-2a: dp2.css .sub b {display:block} trifft auch die innere Zahl - inline gehalten --><span>Von Boarding über Deal Score bis Bankexport</span></span></a></li>
+        <li><a href="leistungsumfang.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Leistungsumfang</b><span>Alle 22 Kapitel ausführlich, was jedes Modul kann</span></span></a></li>
+        <li><a href="preise.html#feature-matrix"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Cockpit-Matrix</b><span>Jede Funktion, jeder Tarif im Vergleich</span></span></a></li>
+        <li><a href="api.html"><svg class="ico si"><use href="#i-code"/></svg><span><b>API</b><span>REST-Schnittstelle, voller CRUD, im Pro-Plan</span></span></a></li>
+        <li><a href="forschung.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Forschung &amp; Entwicklung</b><span>Bescheinigtes Vorhaben: das ganze Portfolio im Blick</span></span></a></li>
+      </ul></li>
+    <li><a href="index.html#dealcheck">Deal-Check</a></li>
+    <li><a href="geschichten.html">Geschichten</a></li>
+    <li><a href="videothek.html">Videothek</a></li>
+    <li><a href="ratgeber.html">Ratgeber</a></li>
+    <li><a href="index.html#pricing">Preise<i class="kar"></i></a>
+      <ul class="sub">
+        <li><a href="preise.html"><svg class="ico si"><use href="#i-bank"/></svg><span><b>Alle Preise</b><span>Vier Pakete von kostenlos bis Pro, im Detail</span></span></a></li>
+        <li><a href="preise.html#partner-plan"><svg class="ico si"><use href="#i-ebenen"/></svg><span><b>Partner &amp; Whitelabel</b><span>Deine Mandanten unter deiner Marke</span></span></a></li>
+        <li><a href="preise.html#feature-matrix"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Alles im Vergleich</b><span>Die vollständige Matrix</span></span></a></li>
+        <li><a href="preise.html#nachkauf"><svg class="ico si"><use href="#i-blitz"/></svg><span><b>Kontingent nachlegen</b><span>Bewertungen einzeln oder im Paket</span></span></a></li>
+      </ul></li>
+    <li><a href="partner.html">Für Partner<i class="kar"></i></a>
+      <ul class="sub"><!-- landing-loesungen-1 -->
+        <li><a href="loesungen.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Individuelle Lösungen</b><span>Prozesse, Automatisierung, Homepage &amp; iFrame</span></span></a></li>
+        <li><a href="partner.html"><svg class="ico si"><use href="#i-ebenen"/></svg><span><b>Partner-Programm</b><span>Cockpit, eigene Marke und der Ablauf</span></span></a></li><!-- landing-partner-1 -->
+        <li><a href="preise.html#module"><svg class="ico si"><use href="#i-code"/></svg><span><b>Module &amp; Schnittstellen</b><span>Rechenkerne als Schnittstelle, auf Anfrage</span></span></a></li>
+        <li><a href="loesungen.html#makler-hub"><svg class="ico si"><use href="#i-haus"/></svg><span><b>Makler-Hub</b><span>Der Maklerprozess bis zum Notar · für Makler</span></span></a></li>
+        <li><a href="index.html#partner"><svg class="ico si"><use href="#i-pokal"/></svg><span><b>Unsere Partner</b><span>Wer mit uns zusammenarbeitet</span></span></a></li>
+      </ul></li>
+    <li><a href="sicherheit.html">Sicherheit<i class="kar"></i></a>
+      <ul class="sub">
+        <li><a href="sicherheit.html"><svg class="ico si"><use href="#i-schild"/></svg><span><b>Daten &amp; Server</b><span>Hetzner, DSGVO, was gespeichert wird</span></span></a></li>
+        <li><a href="fragen.html"><svg class="ico si"><use href="#i-frage"/></svg><span><b>Häufige Fragen</b><span>Die Antworten, die wir sonst am Telefon geben</span></span></a></li>
+        <li><a href="methodik.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Datenbasis &amp; Prüfung</b><span>Amtliche Daten, Herkunft je Wert, Prüfung</span></span></a></li><!-- landing-methodik-1 -->
+      </ul></li>
+  </ul>
+  <a class="b-log" href="https://app.dealpilot.immo/">Anmelden</a>
+  <a class="b-cta" href="https://app.dealpilot.immo/?register=1"><span class="b-cta-voll">Kostenlos starten</span><span class="b-cta-kurz">Starten</span></a>
+</div></nav>
+
+<!-- ══ HERO · Laptop in 3D ════════════════════════════════════════════
+     demo-hero-3d-1 · Marcel 29.11.2026: „im Hero-Bereich soll auf einem Laptop in 3D der Deal Score ablaufen
+     und danach die Videos“, dazu „der mit dem Riss und den zwei Scores“. Der Bildschirm ist ein eigenes Dokument
+     (demo-hero-3d-screen.html) mit demselben Riss wie die Startseite, danach der Spot aus der Videothek. -->
+<section class="h3-hero" id="top">
+  <div class="h3-glow" aria-hidden="true"></div>
+  <div class="h3-raster" aria-hidden="true"></div>
+  <div class="wrap h3-grid">
+    <div class="h3-text">
+      <div class="h3-eye"><span class="h3-strich"></span>Immobilien-Investmentanalyse</div>
+      <h1>Rechnet sich der Deal?<br><em>Prüf es in 30 Sekunden.</em></h1>
+      <p class="h3-lead">Kaufpreis und Miete eintragen oder das Exposé hochladen. DealPilot rechnet Rendite, Cashflow und Finanzierung und trennt im Investor Deal Score sauber zwischen Objekt und Finanzierung.</p>
+      <div class="h3-knoepfe">
+        <a class="h3-btn h3-btn-gold" href="index.html#dealcheck">Deal-Check starten<svg class="ico" aria-hidden="true"><use href="#i-pfeil"/></svg></a>
+        <a class="h3-btn h3-btn-linie" href="https://app.dealpilot.immo/?register=1">Kostenlos testen</a>
+      </div>
+      <ul class="h3-vertrauen">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-server"/></svg>Server in Deutschland</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-schild"/></svg>Amtliche Daten</li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-ziel"/></svg>Monatlich kündbar</li>
+      </ul>
+    </div>
+
+    <div class="h3-buehne" id="h3Buehne">
+      <div class="lp" id="lp">
+        <div class="lp-rig" id="lpRig">
+          <div class="lp-deckel" id="lpDeckel">
+            <div class="lp-vorn">
+              <div class="lp-kamera" aria-hidden="true"></div>
+              <div class="lp-schirm" id="lpSchirm">
+                <iframe class="lp-frame" id="lpFrame" title="DealPilot: Exposé einlesen und Investor Deal Score" tabindex="-1" loading="eager"></iframe>
+                <video class="lp-video" id="lpVideo" muted playsinline preload="none" aria-label="Video aus der Videothek"></video>
+                <div class="lp-glanz" id="lpGlanz" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div class="lp-hinten" aria-hidden="true"><img src="assets/dealpilot-logo-2026.png" alt="" width="512" height="161"></div>
+          </div>
+          <div class="lp-basis" aria-hidden="true">
+            <div class="lp-tasten"></div><div class="lp-pad"></div>
+          </div>
+          <div class="lp-schatten" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="h3-wahl" id="h3Wahl" role="group" aria-label="Was auf dem Bildschirm läuft">
+        <button type="button" data-wahl="score" class="an">Deal Score</button>
+        <!-- weitere Knöpfe baut demo-hero-3d.js aus assets/videothek/videos.json -->
+        <button type="button" class="h3-ton" id="h3Ton" aria-pressed="false" hidden>Ton an</button>
+      </div>
+      <p class="h3-bu">Beispieldaten. Videos aus der Videothek.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IDEE 1 · Zahlenleiste ═══════════════════════════════════════════
+     Zahlen nur aus datenumfang.js (DPS_UMFANG, tools/datenumfang-messen.mjs) und register-stand.js
+     (DPS_REGISTER, tools/messe-schleife-daten.mjs). Ohne die Dateien bleibt die Leiste verborgen. -->
+<section class="h3-sec h3-zahlen" id="idee1" hidden>
+  <span class="h3-idee">Idee 1 · Zahlenleiste</span>
+  <div class="wrap h3-zahlen-g">
+    <div><b data-z="punkte">–</b><span>amtliche Datenpunkte</span></div>
+    <div><b data-z="ausschuesse">–</b><span>Gutachterausschüsse mit Werten</span></div>
+    <div><b data-z="werte">–</b><span>amtliche Werte im Register</span></div>
+    <div><b data-z="boris">–</b><span>Bodenrichtwert-Dienste angebunden</span></div>
+  </div>
+  <p class="wrap h3-stand" data-z="stand"></p>
+</section>
+
+<!-- ══ IDEE 2 · Scroll-Erzählung ═══════════════════════════════════════ -->
+<section class="h3-sec h3-story" id="idee2">
+  <span class="h3-idee">Idee 2 · Scroll-Erzählung</span>
+  <div class="h3-story-klebe">
+    <div class="wrap h3-story-g">
+      <div class="h3-story-text">
+        <div class="h3-eye"><span class="h3-strich"></span>Ein Bildschirm, vier Module</div>
+        <h2>Alles, was die Bank fragt, steht schon da.</h2>
+        <ol class="h3-story-liste">
+          <li data-teil="0"><b>Score</b><span>Investor Deal Score aus 24 Kennzahlen, getrennt nach Objekt und Finanzierung.</span></li>
+          <li data-teil="1"><b>Steuer</b><span>AfA, Kaufpreisaufteilung und Steuerverlauf über die ganze Haltedauer.</span></li>
+          <li data-teil="2"><b>Wert</b><span>Ertrags-, Sach- und Vergleichswert nach ImmoWertV, jede Zahl mit Herkunft.</span></li>
+          <li data-teil="3"><b>Bank</b><span>Finanzierung mit DSCR und Investment-PDF in der Bankfassung.</span></li>
+        </ol>
+      </div>
+      <div class="h3-story-bild" id="h3Story" aria-hidden="true">
+        <div class="h3-kachel" data-teil="0"><img src="assets/dp-strecke/02-score-1100.webp" alt="" loading="lazy"><span>Score</span></div>
+        <div class="h3-kachel" data-teil="1"><img src="assets/dp-strecke/05-steuer-1100.webp" alt="" loading="lazy"><span>Steuer</span></div>
+        <div class="h3-kachel" data-teil="2"><img src="assets/dp-strecke/06-wertermittlung-1100.webp" alt="" loading="lazy"><span>Wert</span></div>
+        <div class="h3-kachel" data-teil="3"><img src="assets/dp-strecke/04-finanzierung-1100.webp" alt="" loading="lazy"><span>Bank</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IDEE 3 · Vorher und nachher ═════════════════════════════════════ -->
+<section class="h3-sec h3-vn" id="idee3">
+  <span class="h3-idee">Idee 3 · Vorher und nachher</span>
+  <div class="wrap">
+    <div class="h3-kopf">
+      <div class="h3-eye"><span class="h3-strich"></span>Exposé gegen Auswertung</div>
+      <h2>Links steht, was der Makler schreibt.<br><em>Rechts, was die Zahlen sagen.</em></h2>
+    </div>
+    <div class="h3-vn-feld" id="h3Vn" style="--teil:50%">
+      <div class="h3-vn-nach"><img src="assets/dp-strecke/02-score-1100.webp" alt="DealPilot-Auswertung mit Investor Deal Score, Beispieldaten" loading="lazy"></div>
+      <div class="h3-vn-vor">
+        <div class="h3-expose">
+          <div class="h3-expose-t">
+            <span class="h3-expose-k">Exposé · Eigentumswohnung</span>
+            <b>Ruhige Lage, solide vermietet</b>
+            <p>Gepflegte Wohnung mit Balkon, langjähriger Mieter, ideal für Kapitalanleger.</p>
+            <dl><div><dt>Kaufpreis</dt><dd>180.000 €</dd></div><div><dt>Wohnfläche</dt><dd>100 m²</dd></div><div><dt>Kaltmiete</dt><dd>1.300 €</dd></div></dl>
+          </div>
+          <img src="assets/bild/haus-640.webp" alt="" loading="lazy">
+        </div>
+      </div>
+      <input class="h3-vn-regler" type="range" min="0" max="100" value="50" aria-label="Exposé und Auswertung vergleichen">
+      <span class="h3-vn-griff" aria-hidden="true"><i>‹</i><i>›</i></span>
+      <span class="h3-vn-mark l">Exposé</span><span class="h3-vn-mark r">DealPilot</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IDEE 4 · Partner (dieselben acht wie auf der Startseite #partner) ═ -->
+<section class="h3-sec h3-partner" id="idee4">
+  <span class="h3-idee">Idee 4 · Partnerleiste</span>
+  <div class="wrap">
+    <p class="h3-partner-t">Mit uns arbeiten</p>
+    <div class="h3-partner-band"><div class="h3-partner-lauf">
+      <img src="assets/partner/immometrica.webp" alt="ImmoMetrica" loading="lazy">
+      <img src="assets/partner/realestatepilot.webp" alt="RealEstatePilot" loading="lazy">
+      <img src="assets/partner/onevoice.webp" alt="OneVoice" loading="lazy">
+      <img src="assets/partner/sauerland-finanzen.webp" alt="Sauerland Finanzen" loading="lazy">
+      <img src="assets/partner/funck-it.webp" alt="Funck IT" loading="lazy">
+      <img src="assets/partner/christian-sperling.webp" alt="Christian Sperling" loading="lazy">
+      <img src="assets/partner/junker-immobilien.webp" alt="Junker Immobilien" loading="lazy">
+      <img src="assets/partner/schmidt-und-partner.webp" alt="Schmidt und Partner Steuerberatungsgesellschaft" loading="lazy">
+    </div></div>
+  </div>
+</section>
+
+<!-- ══ IDEE 5 · Preise als Glaskarten (Preise wie index.html #pricing, config.js PRICING) ═ -->
+<section class="h3-sec h3-preise" id="idee5">
+  <span class="h3-idee">Idee 5 · Preise als Glaskarten</span>
+  <div class="wrap">
+    <div class="h3-kopf h3-mitte">
+      <div class="h3-eye"><span class="h3-strich"></span>Preise</div>
+      <h2>Vier Klassen. Monatlich kündbar.</h2>
+      <p>Vier Wochen voller Pro-Umfang ohne Zahlungsdaten, danach automatisch Free.</p>
+    </div>
+    <div class="h3-glas-g">
+      <article class="h3-glas"><span class="h3-klasse">Economy</span><h3>Free</h3><p class="h3-preis"><b>0</b> € / Monat</p>
+        <ul><li>1 Objekt</li><li>4 Wochen voller Pro-Umfang</li><li>Co-Pilot: 10 Fragen am Tag</li></ul>
+        <a href="https://app.dealpilot.immo/?register=1">Kostenlos starten</a></article>
+      <article class="h3-glas"><span class="h3-klasse">Premium Economy</span><h3>Starter</h3><p class="h3-preis"><b>19,99</b> € / Monat</p><p class="h3-jahr">oder 219 € im Jahr</p>
+        <ul><li>5 Objekte</li><li>5 Bewertungen im Monat</li><li>Investment-PDF ohne Wasserzeichen</li></ul>
+        <a href="preise.html">Starter wählen</a></article>
+      <article class="h3-glas h3-glas-top"><span class="h3-klasse">Business</span><span class="h3-band">Bestseller</span><h3>Investor</h3><p class="h3-preis"><b>34,99</b> € / Monat</p><p class="h3-jahr">oder 384 € im Jahr</p>
+        <ul><li>25 Objekte</li><li>Investor Deal Score mit 24 KPIs</li><li>Track-Record-PDF und Bankexport</li></ul>
+        <a href="preise.html">Investor wählen</a></article>
+      <article class="h3-glas"><span class="h3-klasse">First</span><h3>Pro</h3><p class="h3-preis"><b>49,99</b> € / Monat</p><p class="h3-jahr">oder 549 € im Jahr</p>
+        <ul><li>Unbegrenzte Objekte</li><li>15 Bewertungen im Monat</li><li>API-Zugang</li></ul>
+        <a href="preise.html">Pro wählen</a></article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ IDEE 6 · Ruhiger Abschluss mit Score-Dial ═══════════════════════ -->
+<section class="h3-sec h3-ende" id="idee6">
+  <span class="h3-idee">Idee 6 · Abschluss</span>
+  <div class="wrap h3-ende-g">
+    <div class="h3-dial" id="h3Dial" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="53"/><circle class="pg" cx="60" cy="60" r="53"/></svg>
+      <b>0</b><small data-stufe="87">Sehr gut</small>
+    </div>
+    <div>
+      <h2>Dein nächster Deal verdient<br><em>eine zweite Meinung.</em></h2>
+      <p>Zwei Zahlen genügen für den Start. Den Rest liest DealPilot aus deinen Unterlagen.</p>
+      <div class="h3-knoepfe">
+        <a class="h3-btn h3-btn-gold" href="index.html#dealcheck">Deal-Check starten<svg class="ico" aria-hidden="true"><use href="#i-pfeil"/></svg></a>
+        <a class="h3-btn h3-btn-linie" href="https://app.dealpilot.immo/?register=1">Kostenlos testen</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer"><div class="wrap">
+  <div class="footer-grid">
+    <div>
+      <div class="mark mark-gross" style="color:#fff"><span class="wort">Deal<b>Pilot</b></span></div>
+      <p class="footer-tag">Immobilien-Investmentanalyse für strukturierte Entscheidungen.
+        DealPilot ist eine Marke von Junker Solution.<!-- landing-kern-1 · Betreiber Junker Solution (Einzelunternehmen), das Sachverständigenbüro ist eine eigene Marke und nur verlinkt --></p>
+    </div>
+    <div><h4>Produkt</h4>
+      <a href="index.html#workflow">So funktioniert's</a><a href="index.html#features">Funktionen</a>
+      <a href="leistungsumfang.html">Leistungsumfang</a><a href="preise.html">Preise</a>
+      <a href="api.html">API</a><a href="videothek.html">Videothek</a><a href="partner.html">Für Partner</a><a href="forschung.html">Forschung &amp; Entwicklung</a></div>
+    <div><h4>Vertrauen</h4>
+      <a href="sicherheit.html">Sicherheit &amp; Server</a><a href="fragen.html">Häufige Fragen</a>
+      <a href="index.html#daten">Datenbasis</a><a href="index.html#partner">Wegbegleiter</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a></div>
+    <div><h4>Ratgeber</h4>
+      <a href="immobilien-rendite-berechnen.html">Immobilien Rendite berechnen</a>
+      <a href="cashflow-immobilie-berechnen.html">Cashflow einer Immobilie berechnen</a>
+      <a href="immobilien-investment-rechner.html">Investment-Rechner für Kapitalanleger</a>
+      <a href="renditeobjekt-pruefen.html">Renditeobjekt vor dem Kauf prüfen</a>
+      <a href="kaufpreisfaktor-berechnen.html">Kaufpreisfaktor berechnen</a>
+      <a href="immobilien-ankauf-checkliste.html">Ankauf Checkliste</a>
+      <a href="immobilienbewertung-immowertv.html">Bewertung nach ImmoWertV online</a>
+      <a href="methodik.html">Immobilienbewertung nach ImmoWertV</a>
+      <a href="prozesskarte.html">Der ganze Weg auf einer Karte</a></div>
+    <div><h4>Junker Immobilien</h4>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Sachverständigenbüro</a>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Kapitalanlage</a>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Projektentwicklung</a></div>
+    <div><h4>Kontakt</h4>
+      <a href="mailto:support@dealpilot.immo">support@dealpilot.immo</a>
+      <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a>
+      <a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a>
+      <a href="/agb.html">AGB</a></div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 Junker Solution · DealPilot</div>
+    <div>Keine Steuer- oder Finanzberatung. Analyse-Werkzeug für eigene Kalkulationen.</div>
+  </div>
+</div></footer>
+
+<script src="datenumfang.js?v=landing-kern-1" defer></script>
+<script src="register-stand.js?v=landing-zahlen-1" defer></script>
+<script src="dp2.js?v=landing-zaehlen-1" defer></script>
+<script src="demo-hero-3d-geraet.js?v=demo-hero-3d-geraet-1" defer></script>
+<script src="demo-hero-3d.js?v=demo-hero-3d-geraet-1" defer></script>
+</body></html>
