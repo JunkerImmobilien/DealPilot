@@ -6515,23 +6515,23 @@ const QcApp = (function() {
 
     /* Handlung statt Note — Begruendung im Block darueber. */
     var WORTE = {
-      KAUFEN:     { ton: '',     zeichen: '💚', kopf: 'Starker Kauf — empfehlenswert',
+      KAUFEN:     { ton: '',     zeichen: '💚', kopf: 'Starker Kauf. Empfehlenswert',
                     kurz: 'sachlich gerechtfertigt' },
-      VERHANDELN: { ton: 'warn', zeichen: '⚖️', kopf: 'Kauf möglich — verhandeln nötig',
+      VERHANDELN: { ton: 'warn', zeichen: '⚖️', kopf: 'Kauf möglich. Verhandeln nötig',
                     kurz: 'vertretbar, wenn der Preis nachgibt' },
-      PRUEFEN:    { ton: 'warn', zeichen: '🔍', kopf: 'Kauf möglich — genauer prüfen',
+      PRUEFEN:    { ton: 'warn', zeichen: '🔍', kopf: 'Kauf möglich. Genauer prüfen',
                     kurz: 'vertretbar, aber noch nicht geprüft' },
       KRITISCH:   { ton: 'bad',  zeichen: '⚠️', kopf: 'Nur mit Nachbesserung tragfähig',
                     kurz: 'so noch nicht tragfähig' },
-      PASS:       { ton: 'bad',  zeichen: '🔴', kopf: 'Finger weg — weitersuchen',
+      PASS:       { ton: 'bad',  zeichen: '🔴', kopf: 'Finger weg. Weitersuchen',
                     kurz: 'nicht empfehlenswert' },
       /* v2226 · die Lage kippt das Urteil, nicht den Score (qc-heuristik) */
       'NICHT KAUFEN': { ton: 'bad', zeichen: '📍',
-                    kopf: 'Nicht kaufen — Rendite unter deinem Ziel für die ' + ((e.lage && e.lage.klasse) || '') + '-Lage',
+                    kopf: 'Nicht kaufen. Rendite unter deinem Ziel für die ' + ((e.lage && e.lage.klasse) || '') + '-Lage',
                     kurz: 'gemessen an deiner Lage-Vorgabe zu teuer' }   /* qc-v2450: „zu kaufen ist passt nicht" */
     };
     var w = WORTE[e.verdict] || WORTE.PRUEFEN;
-    if (e.finanzierung) w = { ton: 'warn', zeichen: '🔍', kopf: 'Objekt passt — Finanzierung prüfen', kurz: 'tragfähig mit mehr Eigenkapital' };   /* v3081 */
+    if (e.finanzierung) w = { ton: 'warn', zeichen: '🔍', kopf: 'Objekt passt. Finanzierung prüfen', kurz: 'tragfähig mit mehr Eigenkapital' };   /* v3081 */
 
     /* Die Schwachpunkte als Verhandlungsargument — sie standen schon
        vorher im Rat, nur in einem der drei Zweige. */
@@ -8071,7 +8071,7 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
   <!-- v1945: derselbe Bewertungskern, den der Quick-Check-Tab und der
        Telegram-Bot benutzen. Bis v1944 hatte dieses Dokument ein EIGENES
        Urteil mit eigener Schwellenkette — die fuenfte Stelle im Haus. -->
-  <script src="js/qc-heuristik.js?v=v3085"></script>
+  <script src="js/qc-heuristik.js?v=v5160v1l"></script>
   <!-- v3660 · Rangfolge der Modernisierungspunkte: worauf sich der Zustand im Ergebnis stuetzt -->
   <script src="js/modernisierung-herkunft.js?v=v3660f"></script>
   <script src="js/qc-zustand-bilder.js?v=v3660f"></script><!-- v3660f · Zustand aus den Fotos, Hinweis unter dem Feld Zustand -->

@@ -981,16 +981,16 @@
     let ampel, empfehlung;
     if (netto >= 5000) {
       ampel = 'gruen';
-      empfehlung = 'Gutachten lohnt sich klar — hohe Steuerersparnis erwartbar';
+      empfehlung = 'Gutachten lohnt sich klar. Hohe Steuerersparnis erwartbar';
     } else if (netto >= 1000) {
       ampel = 'gelb';
-      empfehlung = 'Gutachten könnte sich lohnen — Einzelfallabwägung';
+      empfehlung = 'Gutachten könnte sich lohnen. Einzelfall abwägen';
     } else if (netto >= 0) {
       ampel = 'gelb';
-      empfehlung = 'Grenzfall — ROI nur knapp positiv';
+      empfehlung = 'Grenzfall. ROI nur knapp positiv';
     } else {
       ampel = 'rot';
-      empfehlung = 'Gutachten lohnt sich nicht — Standard-AfA bleibt wirtschaftlicher';
+      empfehlung = 'Gutachten lohnt sich nicht. Standard-AfA bleibt wirtschaftlicher';
     }
 
     return {
