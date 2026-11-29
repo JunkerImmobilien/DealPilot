@@ -1416,7 +1416,11 @@ function _calcImmediate(){
   try { (function () {
     var sel = el('svw_herkunft'), f = sel && sel.closest ? sel.closest('.f') : null; if (!f) return;
     var h = document.getElementById('wa-anker-hinweis');
-    var ohneVerfahren = !(_mbAnker && /^(ertragswert|sachwert|vergleichswert)$/.test(_mbAnker.art)) && !(svw > 0 && _svwBelastbar);
+    /* v5160v1n · Hat der Nutzer einen gerechneten Verfahrenswert des Berichts (Ertrags-, Sach- oder amtlicher Vergleichswert)
+       als Verkehrswert übernommen, ist ein Verkehrswert gerechnet, auch wenn der Bericht ein anderes Verfahren führend nennt
+       (Video M04/M30: Ertragswert 218.000 € übernommen, daneben „Kein Verkehrswert gerechnet“). */
+    var _svwAusVerfahren = svw > 0 && _svwHerk === 'marktbericht' && !!_wzW && ['ertragswert', 'sachwert', 'vergleichswert'].some(function (k) { var x = _wzW[k]; return x && x.wert > 0 && !x.vorlaeufig && Math.abs(x.wert - svw) < 1; });
+    var ohneVerfahren = !(_mbAnker && /^(ertragswert|sachwert|vergleichswert)$/.test(_mbAnker.art)) && !(svw > 0 && _svwBelastbar) && !_svwAusVerfahren;
     var t = [];
     if (State.svw_ohne_herkunft) t.push('Der Wert im Feld hat keine Herkunft und rechnet nicht mit. Bitte Herkunft angeben.');
     if (ohneVerfahren) t.push(_mbAnker ? 'Kein Verkehrswert gerechnet, maßgebend ist die Marktpreisindikation aus Angebotspreisen.' : 'Kein Verkehrswert gerechnet.');
