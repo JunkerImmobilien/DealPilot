@@ -83,7 +83,7 @@
     + '.eig-btn.l{background:transparent;border:1px solid rgba(127,127,127,.45);color:inherit}'
     + '.eig-unter{margin:18px 0 4px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#8a826f)}'
     + '@media(max-width:700px){body.eig-obj nav.tabs.eig-tabs{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;padding-left:10px!important}'
-    + 'nav.eig-tabs .tab{flex:0 0 auto!important}nav.eig-tabs .eig-schalter{order:99;flex:0 0 auto;margin:0 10px 0 8px}.eig-grid.zwei{grid-template-columns:1fr}.eig-wert{font-size:21px}}';
+    + 'nav.eig-tabs .tab{flex:0 0 auto!important;min-width:44px}nav.eig-tabs .eig-schalter{order:99;flex:0 0 auto;margin:0 10px 0 8px}.eig-grid.zwei{grid-template-columns:1fr}.eig-wert{font-size:21px}}';
 
   /* ── Objektdaten ───────────────────────────────────────────────────── */
   function art() {
@@ -205,7 +205,7 @@
   /* ── Inhalte je Reiter ─────────────────────────────────────────────── */
   function kopfZeile() {
     var a = adresse();
-    return '<div class="eig-schalter-zeile"><span class="eig-lbl" style="margin-right:auto;align-self:center">Selbst genutzt' + (a ? ' · ' + esc(a) : '') + '</span></div>';
+    return '<div class="eig-schalter-zeile"><span class="eig-lbl" style="margin-right:auto;align-self:center">Selbst genutzt · ' + esc((REITER.filter(function (r) { return r[0] === aktiv; })[0] || [0, ''])[1]) + (a ? ' · ' + esc(a) : '') + '</span></div>';
   }
   function fehlt() {
     var f = []; if (!(feld('kp') > 0)) f.push('Kaufpreis (Reiter Preis und Wert)'); if (!(feld('wfl') > 0)) f.push('Wohnfläche (Reiter Haus)'); if (!(feld('baujahr') > 1000)) f.push('Baujahr (Reiter Haus)');
@@ -393,7 +393,7 @@
     var z = document.createElement('div'); z.className = 'eig-schalter-zeile'; z.id = 'eig-schalter-objekt'; z.innerHTML = schalterHtml();
     var t = s0.querySelector('.sec-title'); if (t && t.parentNode) t.parentNode.insertBefore(z, t); else s0.insertBefore(z, s0.firstChild);
     var panel = document.createElement('div'); panel.id = 'eig-panel'; s0.parentNode.insertBefore(panel, s0);
-    try { if (window.DpIcons && DpIcons.render) DpIcons.render(en); } catch (e) {}
+    try { if (typeof window.refreshDataIcos === 'function') window.refreshDataIcos(); } catch (e) {}   /* icons.js füllt data-ico */
     document.addEventListener('click', function (ev) {
       var tb = ev.target.closest && ev.target.closest('nav.eig-tabs .tab'); if (tb) { aktiv = tb.getAttribute('data-eig'); zeichnen(); return; }
       var b = ev.target.closest && ev.target.closest('.eig-schalter button'); if (b) { nutzung(b.getAttribute('data-n')); return; }
