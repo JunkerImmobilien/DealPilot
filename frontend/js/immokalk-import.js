@@ -303,7 +303,7 @@ window.ImmoKalkImport = (function() {
       mietstg: mietstg || 1.5,
       kostenstg: kostenstg || 1,
       wertstg: wertstg || 1.5,
-      btj: 20,
+      btj: 15,   /* w1 29.11.2026: Vorgabe 15 */
       _format: 'immocation'
     };
     var afa_dropdown = '2.0';
@@ -484,7 +484,7 @@ window.ImmoKalkImport = (function() {
       kostenstg: kostenstg || 1,
       wertstg: wertstg || 1.5,
       leerstand: leerstand,
-      btj: btj_excel || 20
+      btj: btj_excel || 15
     };
 
     // Spezial: AfA-Satz als Dropdown-Wert (DealPilot hat Dropdown 2/2.5/3)
