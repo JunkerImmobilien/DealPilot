@@ -1560,7 +1560,9 @@
         ertrag_weg: weg(cc.ertragswert), sachwert_weg: weg(cc.sachwert),
         fuehrend: vw.verfahren || null, fuehrend_grund: vw.grund || null, fuehrend_quelle: vw.quelle || null,
         /* v3270 · Modul 30: die Liste „Marktberichte“ der Deal-Aktion zeigt nur Einträge mit report_id */
-        report_id: (_rh && _rh.mbListe) ? 990000 + i : null };
+        /* V1 · immer mit report_id: mb-abgleich.js zählt nur Zeilen mit report_id und liest den Bericht per /reports/one
+           (sonst „Noch kein Marktbericht zu diesem Objekt“ direkt nach Stufe 3, Video M04/M30) */
+        report_id: 990000 + i };
     });
   }
   function rhAntwort(u, m, opt) {
@@ -1586,6 +1588,10 @@
     }
     if (/\/ai\/extract-text/.test(u) && body && String(body.text || '').trim() === D.gefuehrt.text) return rhJ({ transcript: D.gefuehrt.text, fields: D.gefuehrt.felder, unsicher: [], kosten: null, modus: 'antwort' });
     if (m === 'POST' && /\/marktbericht\/reports\/generate-stream/.test(u)) return rhStrom(body && body.wert_stufe >= 2 ? Number(body.wert_stufe) : 1);
+    if (m === 'GET' && /\/marktbericht\/reports\/one\?/.test(u)) {
+      var rid1 = +((u.match(/[?&]id=(\d+)/) || [])[1]), L1 = ((_rh && _rh.berichte) || []).slice().reverse(), b1 = rid1 >= 990000 ? L1[rid1 - 990000] : null;
+      if (b1 && b1.p) return rhJ({ id: rid1, created_at: b1.at, data: Object.assign({}, b1.p, { ref: Object.assign({}, b1.p.ref || {}, { wert_stufe: b1.stufe }) }) });
+    }
     if (m === 'GET' && /\/marktbericht\/objects\/history\?/.test(u)) {
       var ref = decodeURIComponent((u.match(/[?&]ref=([^&]+)/) || [])[1] || '');
       /* v5160v1 · wert-zielbild.js, mb-abgleich.js und dashboard.js fragen ?key=dp:<Objekt>, nicht ?ref= - die gingen im
