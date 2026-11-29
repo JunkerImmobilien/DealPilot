@@ -1,6 +1,6 @@
 /* l1d · Vorschau ?variante=foto: Grafik-Artikel mit Hausfoto und Plakette (nur zum Vergleich auf Staging) */
 (function () {
-  if (!/[?&]variante=foto/.test(location.search)) return;
+  if (!/[?&]variante=foto(&|$)/.test(location.search)) return;
   document.querySelectorAll('img[data-foto]').forEach(function (img) {
     var s = img.getAttribute('data-foto');
     img.src = 'assets/blog/' + s + '-foto.webp';
