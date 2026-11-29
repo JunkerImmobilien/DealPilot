@@ -72,6 +72,28 @@
       "backend_stellen": [],
       "nur_frontend": "reine Darstellung von Werten, die der Nutzer in der App ohnehin sieht (State.cfRows, Jahresbuch, DpMieteMax, Portfolio-Payload). Es gibt keine Route und keinen Datenweg, den eine Backend-Sperre schützen könnte.",
       "backend_erkennung": ""
+    },
+    {
+      "schluessel": "eigennutzer",
+      "bezeichnung": "Eigennutzer-Modus: Haus selbst nutzen (Demo)",
+      "seit": "v5180",
+      "beschreibung": "Umschalter „Vermieten / Selbst nutzen“ im Reiter Objekt und Eigennutzer-Leiste am Objekt (_nutzung = 'eigen'): Überblick mit Haus-Score, Haus, Preis und Wert (Marktbericht des Objekts), Lage und Markt, Finanzierung mit Leistbarkeit, Kaufen oder mieten, Förderung mit Bedingungsprüfung, Unterlagen, Haus-Bericht als PDF. Kern js/eigennutzer-kern.js. Selbst genutzte Objekte fallen aus den Portfolio-Summen. Marcel 29.11.2026, zweiter Anlauf nach v5150qq6.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "eig-schalter|eig-tabs|hauscheck-objekt",
+      "frontend_ausgenommen": {
+        "frontend/js/haus-check-ablauf.js": "nennt die Route nur im Kopfkommentar, ruft sie nicht auf (die Landing haus-check.html nutzt die Datei ohne Vorschau)"
+      },
+      "routen": [],
+      "backend_stellen": [
+        {
+          "datei": "backend/src/routes/marktbericht.js",
+          "grund": "Haus-Bericht aus dem Marktbericht des Objekts (POST /marktbericht/hauscheck-objekt)"
+        }
+      ],
+      "backend_erkennung": ""
     }
   ]
 }

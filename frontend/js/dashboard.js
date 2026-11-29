@@ -214,6 +214,8 @@
      schrieb der Spiegel ein Portfolio aus einem Haus. */
   function detailArr(alleTrotzAuswahl){
     var all = wonList().map(function(o){ return _details[o.id||o.key]; }).filter(Boolean);
+    /* v5180e1 · selbst genutzte Objekte (_nutzung eigen, Vorschau eigennutzer) gehoeren nicht ins Anlage-Portfolio */
+    all = all.filter(function(d){ return d._nutzung !== 'eigen'; });
     all = (window.DealPilotMandanten && window.DealPilotMandanten.filterByHalter) ? window.DealPilotMandanten.filterByHalter(all) : all; /* mand-filter v803 */
     if(!alleTrotzAuswahl && _dashSelIdx>=0 && _dashSelIdx<all.length) return [all[_dashSelIdx]];   // v475: Einzelobjekt-Ansicht
     return all;

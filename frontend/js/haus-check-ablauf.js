@@ -38,7 +38,7 @@
       lage: b.lage || null, vmiete: b.vergleichsmiete || null, markt: b.markt || null, stichtag: b.stichtag || null,
       anrechnung: o.anrechnung || null,
       objekt: { adresse: o.adresse || ((e.plz || '') + ' ' + ((o.d && o.d.gebiet) || '')).trim(), objektart: String(e.objektart || 'efh').toLowerCase(),
-        baujahr: e.bj, wfl: e.wfl, kaufpreis: e.kp, unterlagen: e.unterlagen || [], foerderung: foerderung(e),
+        baujahr: e.bj, wfl: e.wfl, kaufpreis: e.kp, unterlagen: e.unterlagen || [], foerderung: o.foerderung || foerderung(e),
         gsfl: e.gsfl || null, keller: e.keller || null, geschosse: e.geschosse || null, dach: e.dach || null, ausst: e.ausst || null, ek: e.ek || 0, str: e.str || '',
         /* pp6 · Zustand, Heizung und Energieklasse aus der Eingabe */
         zustand_text: e.zustand && e.zustand.stufe ? ({ unsaniert: 'unsaniert', teilweise: 'teilweise modernisiert', ueberwiegend: 'überwiegend modernisiert', kernsaniert: 'kernsaniert' })[e.zustand.stufe] || null : null,
@@ -50,5 +50,5 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name || 'DealPilot Haus-Check.pdf';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
-  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5150pp6' };
+  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5180e1' };   /* v5180e1 · o.foerderung aus dem Objekt (Bedingungsprüfung, Ratenwirkung) */
 })(typeof window !== 'undefined' ? window : this);
