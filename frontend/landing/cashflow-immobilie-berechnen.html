@@ -6,7 +6,7 @@
 <title>Cashflow Immobilie berechnen: Kalkulation und Rechner · DealPilot</title>
 <meta name="description" content="Cashflow einer Immobilie online berechnen: Miete, Kosten, Zins und Tilgung, Steuer mit AfA und DSCR. Kostenloser Rechner, Schritt für Schritt mit Beispiel.">
 <link rel="canonical" href="https://dealpilot.immo/cashflow-immobilie-berechnen.html">
-<meta property="og:title" content="Cashflow Immobilie berechnen: online Rechner · DealPilot"><meta property="og:description" content="Cashflow einer Immobilie online berechnen: Miete, Kosten, Zins und Tilgung, Steuer mit AfA und DSCR. Kostenloser Rechner, Schritt für Schritt mit Beispiel."><meta property="og:url" content="https://dealpilot.immo/cashflow-immobilie-berechnen.html"><meta property="og:image" content="https://dealpilot.immo/assets/og-dealpilot.jpg">
+<meta property="og:title" content="Cashflow Immobilie berechnen: online Rechner · DealPilot"><meta property="og:description" content="Cashflow einer Immobilie online berechnen: Miete, Kosten, Zins und Tilgung, Steuer mit AfA und DSCR. Kostenloser Rechner, Schritt für Schritt mit Beispiel."><meta property="og:url" content="https://dealpilot.immo/cashflow-immobilie-berechnen.html"><meta property="og:image" content="https://dealpilot.immo/assets/blog/cashflow-immobilie-berechnen.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
 <link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
 <link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
 <link rel="stylesheet" href="seo.css?v=landing-seo-5">
+<link rel="stylesheet" href="blog.css?v=l1b">
 <style>
 /* Methodik-Seite: Bausteine wie sicherheit.html (Kopf .sk, Abschnitte .kz,
    Tabellen .tab-d, Hinweis), dazu Inhaltsverzeichnis und Fliesstext.
@@ -129,7 +130,7 @@ section[id]{scroll-margin-top:70px}
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was ist der Cashflow einer Immobilie?","acceptedAnswer":{"@type":"Answer","text":"Der Cashflow ist der Betrag, der dir nach allen laufenden Zahlungen bleibt oder den du zuschießen musst: Nettokaltmiete minus nicht umlagefähige Kosten minus Zins und Tilgung. Umlagefähige Nebenkosten wie Heizung oder Müll zahlt der Mieter, sie laufen durch und ändern den Cashflow nicht."}},{"@type":"Question","name":"Warum ist der Cashflow nach Steuer oft besser als vor Steuer?","acceptedAnswer":{"@type":"Answer","text":"Weil Zinsen, nicht umlagefähige Kosten und die AfA steuerlich abziehbar sind, die Tilgung aber nicht. In den ersten Jahren ist das Ergebnis aus Vermietung deshalb häufig negativ. Das mindert deine übrige Steuer, und die Erstattung verbessert den Cashflow."}},{"@type":"Question","name":"Was ist ein guter DSCR?","acceptedAnswer":{"@type":"Answer","text":"Ein DSCR von 1 heißt, dass die Miete nach Kosten den Kapitaldienst gerade deckt. Viele Banken erwarten mehr als 1, damit Puffer für Leerstand und Reparaturen bleibt. Welchen Wert deine Bank verlangt, sagt sie dir im Gespräch."}},{"@type":"Question","name":"Wie hoch sollte der Cashflow einer Immobilie sein?","acceptedAnswer":{"@type":"Answer","text":"Eine feste Zahl gibt es nicht. Ein Cashflow vor Steuer um null heißt, dass sich das Objekt selbst trägt und der Mieter die Tilgung bezahlt. Ein positiver Cashflow gibt Puffer für Reparaturen und Leerstand. Vergleiche Angebote immer mit denselben Annahmen zu Eigenkapital, Zins und Kosten."}},{"@type":"Question","name":"Ist ein negativer Cashflow schlecht?","acceptedAnswer":{"@type":"Answer","text":"Nicht automatisch. In den ersten Jahren ist er bei wenig Eigenkapital häufig, und ein Teil davon ist Tilgung, also Vermögensaufbau. Entscheidend ist, ob du den Zuschuss dauerhaft tragen kannst, auch wenn der Anschlusszins höher ausfällt, und ob er mit steigender Miete kleiner wird."}},{"@type":"Question","name":"Woher kommt der vorgeschlagene Zins?","acceptedAnswer":{"@type":"Answer","text":"Aus der Bundesanleihe des Tages, einem Marktaufschlag aus der amtlichen Zinsstatistik und einem Zuschlag je nach Beleihung. Er ist indikativ und ersetzt kein Angebot deiner Bank. Trägst du einen eigenen Zins ein, rechnet der Rechner mit deinem."}},{"@type":"Question","name":"Werden meine Eingaben gespeichert?","acceptedAnswer":{"@type":"Answer","text":"Nein. Gerechnet wird in deinem Browser. Geladen werden nur der Tageszins und, wenn du eine PLZ einträgst, die Lagedaten zu dieser PLZ. Erst wenn du über den Knopf auf der Karte in die App wechselst, nimmt sie Kaufpreis, Miete, Eigenkapital, Zins und Nebenkosten mit."}}]}
 </script>
 <!-- faq-schema:ende -->
-</head><body>
+</head><body class="bl-art">
 
 <svg style="display:none" aria-hidden="true">
 <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></symbol>
@@ -166,11 +167,15 @@ section[id]{scroll-margin-top:70px}
         <li><a href="leistungsumfang.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Leistungsumfang</b><span>Alle 22 Kapitel ausführlich, was jedes Modul kann</span></span></a></li>
         <li><a href="preise.html#feature-matrix"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Cockpit-Matrix</b><span>Jede Funktion, jeder Tarif im Vergleich</span></span></a></li>
         <li><a href="api.html"><svg class="ico si"><use href="#i-code"/></svg><span><b>API</b><span>REST-Schnittstelle, voller CRUD, im Pro-Plan</span></span></a></li>
-        <li><a href="ratgeber.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Praxiswissen</b><span>Rendite, Steuer und Finanzierung verständlich erklärt</span></span></a></li>
+        <li><a href="ratgeber.html"><svg class="ico si"><use href="#i-buch"/></svg><span><b>Blog</b><span>Rendite, Steuer und Finanzierung verständlich erklärt</span></span></a></li>
         <li><a href="forschung.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Forschung &amp; Entwicklung</b><span>Bescheinigtes Vorhaben: das ganze Portfolio im Blick</span></span></a></li>
       </ul></li>
-    <li><a href="geschichten.html">Geschichten</a></li>
-    <li><a href="videothek.html">Videothek</a></li>
+    <li><a href="geschichten.html">Entdecken<i class="kar"></i></a><!-- l1-entdecken -->
+      <ul class="sub">
+        <li><a href="/#dealcheck"><svg class="ico si"><use href="#i-blitz"/></svg><span><b>Deal-Check</b><span>In 30 Sekunden selbst ausprobieren</span></span></a></li>
+        <li><a href="geschichten.html"><svg class="ico si"><use href="#i-haus"/></svg><span><b>Geschichten</b><span>So nutzen Investoren DealPilot, an Beispielobjekten</span></span></a></li>
+        <li><a href="videothek.html"><svg class="ico si"><use href="#i-ziel"/></svg><span><b>Videothek</b><span>Alle Funktionen im Video</span></span></a></li>
+      </ul></li>
     <li><a href="/#pricing">Preise<i class="kar"></i></a>
       <ul class="sub">
         <li><a href="preise.html"><svg class="ico si"><use href="#i-bank"/></svg><span><b>Alle Preise</b><span>Vier Pakete von kostenlos bis Pro, im Detail</span></span></a></li>
@@ -201,12 +206,14 @@ section[id]{scroll-margin-top:70px}
 <!-- landing-seo-2 · Marcel 15.11.2026 (SEO-Empfehlung): Rechner-Seite „Cashflow berechnen". Demo-first: liegt auf Staging,
      Prod erst nach Marcels Blick. landing-seo-3 · Marcel 15.11.2026: „ein Rechner, nicht vier“ - hier steht der Deal-Check der
      Startseite (dp2-dealcheck.js, Fokus per data-dk-fokus), kein eigener Rechner mehr. Kundentext ohne Gedankenstrich und Semikolon. -->
-<div class="sk"><div class="raster"></div><div class="w">
-  <div class="kick">Rechner · Cashflow</div>
+<header class="bl-kopf"><div class="w">
+  <div class="brot"><a href="/">DEALPILOT</a> › <a href="ratgeber.html">BLOG</a> › RENDITE</div>
+  <span class="bl-tag">Rendite</span>
   <h1>Cashflow einer Immobilie <em>online berechnen.</em></h1>
-  <p>Was bleibt im Monat übrig, wenn Kosten, Zins und Tilgung bezahlt sind? Der Deal-Check rechnet es online und kostenlos mit tagesaktuellem Bauzins vor, mit demselben Rechenkern wie die DealPilot-App. Wie die Steuer den Cashflow ändert, steht darunter.</p>
-  <div class="brot"><a href="/">DEALPILOT</a> › <a href="leistungsumfang.html">FUNKTIONEN</a> › CASHFLOW BERECHNEN</div>
-</div></div>
+  <p class="bl-lead">Was bleibt im Monat übrig, wenn Kosten, Zins und Tilgung bezahlt sind? Der Deal-Check rechnet es online und kostenlos mit tagesaktuellem Bauzins vor, mit demselben Rechenkern wie die DealPilot-App. Wie die Steuer den Cashflow ändert, steht darunter.</p>
+  <div class="bl-meta"><span><b>Marcel Junker</b>, DealPilot</span><span>15.11.2026</span><span>8 Min. Lesezeit</span></div>
+  <img class="bl-cover" src="assets/blog/cashflow-immobilie-berechnen.webp" srcset="assets/blog/cashflow-immobilie-berechnen-600.webp 600w, assets/blog/cashflow-immobilie-berechnen.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" width="1200" height="630" alt="" fetchpriority="high">
+</div></header>
 
 <section class="sec sec-cream dealcheck dk" id="dealcheck" data-dk-fokus="cashflow" data-dk-kp="200.000" data-dk-nkm="800"><div class="wrap dk-g">
   <div class="dk-text"><div class="eye">Deal-Check · Cashflow</div>
@@ -320,6 +327,13 @@ section[id]{scroll-margin-top:70px}
   <a href="methodik.html">Immobilienbewertung nach ImmoWertV</a>
 </div>
 </div></section>
+<section class="bl-verwandt"><div class="w">
+<div class="kz"><div class="kick">Weiterlesen</div><h2>Verwandte Artikel</h2></div>
+<div class="bl-raster"><a class="bl-karte" data-kat="rendite" href="immobilien-rendite-berechnen.html"><img src="assets/blog/immobilien-rendite-berechnen-600.webp" srcset="assets/blog/immobilien-rendite-berechnen-600.webp 600w, assets/blog/immobilien-rendite-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Immobilien Rendite berechnen</b><p>Bruttomietrendite, Nettomietrendite und Eigenkapitalrendite mit Beispiel und Rechner.</p><span class="bl-km">15.11.2026 · 6 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="rendite" href="kaufpreisfaktor-berechnen.html"><img src="assets/blog/kaufpreisfaktor-berechnen-600.webp" srcset="assets/blog/kaufpreisfaktor-berechnen-600.webp 600w, assets/blog/kaufpreisfaktor-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Kaufpreisfaktor berechnen</b><p>Wie viele Jahresmieten eine Immobilie kostet und was der Wert aussagt.</p><span class="bl-km">15.11.2026 · 3 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="rendite" href="immobilien-investment-rechner.html"><img src="assets/blog/immobilien-investment-rechner-600.webp" srcset="assets/blog/immobilien-investment-rechner-600.webp 600w, assets/blog/immobilien-investment-rechner.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Investment Rechner und Analyse Tool</b><p>Die fünf Prüfungen, mit denen Kapitalanleger ein Objekt in Minuten einordnen.</p><span class="bl-km">22.11.2026 · 8 Min. Lesezeit</span></div></a></div>
+<div class="bl-cta"><div><b>Rechne dein Objekt in 30 Sekunden.</b><span>Kaufpreis und Miete eintragen, Score und Cashflow sehen.</span></div><a class="btn-p" href="/#dealcheck">Deal-Check starten</a></div>
+</div></section>
 </main>
 
 <footer class="footer"><div class="wrap">
@@ -336,7 +350,7 @@ section[id]{scroll-margin-top:70px}
     <div><h4>Vertrauen</h4>
       <a href="sicherheit.html">Sicherheit &amp; Server</a><a href="fragen.html">Häufige Fragen</a>
       <a href="/#daten">Datenbasis</a><a href="/#partner">Wegbegleiter</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a></div>
-    <div><h4>Praxiswissen</h4>
+    <div><h4>Blog</h4>
       <a href="immobilien-rendite-berechnen.html">Immobilien Rendite berechnen</a>
       <a href="cashflow-immobilie-berechnen.html">Cashflow einer Immobilie berechnen</a>
       <a href="immobilien-investment-rechner.html">Investment-Rechner für Kapitalanleger</a>
@@ -366,4 +380,5 @@ section[id]{scroll-margin-top:70px}
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
   <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
 <script src="dealcheck-laden.js?v=v4760"></script><!-- landing-seo-3 · Kerne der App und der Deal-Check der Startseite -->
+<script src="blog.js?v=l1b" defer></script>
 </body></html>

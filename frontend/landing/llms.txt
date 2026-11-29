@@ -16,7 +16,7 @@ DealPilot läuft im Browser und auf dem Handy. Die Server stehen in Deutschland.
 - [Preise](https://dealpilot.immo/preise.html): Free 0 Euro mit 1 Objekt. Starter 19,99 Euro im Monat mit 5 Objekten. Investor 34,99 Euro im Monat mit 25 Objekten. Pro 49,99 Euro im Monat. Jährlich 219, 384 und 549 Euro. Monatlich kündbar.
 - Partner-Plan für Makler, Sachverständige, Steuerberater und Finanzierer: 99 Euro im Monat, dazu Kundenplätze und Teamplätze mit Mengenstaffel, Einzelheiten auf der Preisseite.
 
-## Rechner und Praxiswissen
+## Rechner und Blog
 - [Immobilien Rendite berechnen](https://dealpilot.immo/immobilien-rendite-berechnen.html): Brutto-, Netto- und Eigenkapitalrendite mit Beispiel
 - [Cashflow einer Immobilie berechnen](https://dealpilot.immo/cashflow-immobilie-berechnen.html): Cashflow vor und nach Steuer, Kalkulation über 15 Jahre
 - [Immobilien Investment Rechner und Analyse Tool](https://dealpilot.immo/immobilien-investment-rechner.html)
@@ -24,7 +24,7 @@ DealPilot läuft im Browser und auf dem Handy. Die Server stehen in Deutschland.
 - [Renditeobjekt vor dem Kauf prüfen](https://dealpilot.immo/renditeobjekt-pruefen.html)
 - [Immobilien Ankauf Checkliste](https://dealpilot.immo/immobilien-ankauf-checkliste.html): Unterlagen, Besichtigung nach Baujahr, Eigentumswohnung und Mehrfamilienhaus
 - [Immobilienbewertung nach ImmoWertV online](https://dealpilot.immo/immobilienbewertung-immowertv.html): Ertragswert, Sachwert und Vergleichswert mit Rechenweg
-- [Alles Praxiswissen](https://dealpilot.immo/ratgeber.html)
+- [Blog](https://dealpilot.immo/ratgeber.html)
 - [Mietpotenzial berechnen](https://dealpilot.immo/mietpotenzial-berechnen.html): Mietspiegel, Kappungsgrenze, Sperrfrist und Mietpreisbremse
 - [Ertragswert berechnen](https://dealpilot.immo/ertragswert-berechnen.html)
 - [Restnutzungsdauer berechnen](https://dealpilot.immo/restnutzungsdauer-berechnen.html)
