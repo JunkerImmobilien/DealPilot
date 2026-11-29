@@ -36,7 +36,7 @@ body.bl-art .kz h2{scroll-margin-top:110px}
 .bl-raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .bl-karte{display:flex;flex-direction:column;background:#fff;border:1px solid rgba(22,19,13,.08);border-radius:16px;overflow:hidden;
   text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
-.bl-karte:hover{transform:translateY(-3px);box-shadow:0 18px 40px -22px rgba(7,7,7,.35)}
+.bl-karte:hover{transform:translateY(-2px);box-shadow:0 16px 36px -24px rgba(7,7,7,.35)}
 .bl-karte img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;background:var(--ob)}
 .bl-kk{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .bl-kk b{font:700 19px/1.25 var(--disp,'Space Grotesk'),sans-serif}
@@ -87,23 +87,11 @@ body.bl-art .kz h2{scroll-margin-top:110px}
   .bl-cta{padding:22px}
 }
 
-/* l1c · Bildrahmen, Zoom der Hausbilder, animierte Grafik-Motive */
+/* l1d · 29.11.2026 · Bildrahmen, ruhiger Zoom fuer alle Karten (Marcel: Animationen sahen billig aus) */
 .bl-bild{display:block;position:relative;overflow:hidden;aspect-ratio:1200/630;background:var(--ob)}
-.bl-bild img,.bl-bild .bm-box{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
-.bl-bild img{transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
-.bl-karte:hover .bl-bild img,.bl-held:hover .bl-bild img{transform:scale(1.07) translate(-1%,-1%)}
+.bl-bild img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:auto;transition:transform .7s cubic-bezier(.22,.61,.36,1)}
+.bl-karte:hover .bl-bild img,.bl-held:hover .bl-bild img{transform:scale(1.04)}
 .bl-held .bl-bild{height:100%;aspect-ratio:auto;min-height:100%}
 .bl-kopf .bl-bild{border-radius:18px 18px 0 0;box-shadow:0 30px 60px -30px rgba(7,7,7,.45)}
 .bl-kopf .bl-bild .bl-cover{border-radius:0;box-shadow:none}
-.bm-box svg{display:block;width:100%;height:100%}
-.bm-an .bm-bal{transform-box:fill-box;transform-origin:50% 100%;animation:bmWachs .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
-.bm-an .bm-linie{stroke-dasharray:1;animation:bmZeichnen 1.5s ease .25s both}
-.bm-an .bm-ring{animation:bmRing 1.3s cubic-bezier(.3,.7,.2,1) both}
-.bm-an .bm-nadel{animation:bmNadel 1.5s cubic-bezier(.3,1.35,.5,1) both}
-.bm-an .bm-punkt{transform-box:fill-box;transform-origin:center;animation:bmPop .5s .9s both}
-@keyframes bmWachs{from{transform:scaleY(0);opacity:.3}to{transform:scaleY(1);opacity:1}}
-@keyframes bmZeichnen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes bmRing{from{stroke-dashoffset:var(--u)}to{stroke-dashoffset:var(--z)}}
-@keyframes bmNadel{from{transform:rotate(-90deg)}to{transform:rotate(var(--w))}}
-@keyframes bmPop{from{transform:scale(0)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.bl-bild img{transition:none}.bl-karte:hover .bl-bild img,.bl-held:hover .bl-bild img{transform:none}.bm-an *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bl-bild img,.bl-karte,.bl-held{transition:none!important}.bl-karte:hover .bl-bild img,.bl-held:hover .bl-bild img{transform:none}.bl-karte:hover{transform:none!important}}
