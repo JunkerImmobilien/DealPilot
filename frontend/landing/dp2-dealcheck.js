@@ -440,7 +440,7 @@
         /* landing-dealcheck-13 · Marcel 19.11.2026: „bei Vergleichsmieten nicht den Mittelwert, sondern den obersten Wert,
            darunter die Spanne". */
         if (vg && vg.qm > 0) k.push(kachel('Vergleichsmiete bis', (vg.quelle === 'mietspiegel' && vg.oben > 0 ? dez(vg.oben, 2) : 'ca. ' + dez(vg.qm * OBEN_TYPISCH, 2)) + ' €/m²',
-          (vg.quelle === 'mietspiegel' ? (vg.unten && vg.oben ? 'Spanne ' + dez(vg.unten, 2) + ' bis ' + dez(vg.oben, 2) + ' · Mittel ' + dez(vg.qm, 2) : 'Mittel ' + dez(vg.qm, 2)) : 'Mittel ' + dez(vg.qm, 2) + ' · Näherung ±' + dez(vg.abweichung_pct || 7.5, 1).replace(',0', '') + ' %')
+          (vg.quelle === 'mietspiegel' ? (vg.unten && vg.oben ? 'Spanne ' + dez(vg.unten, 2) + ' bis ' + dez(vg.oben, 2) + ' · Mittel ' + dez(vg.qm, 2) : 'Mittel ' + dez(vg.qm, 2)) : 'Mittel ' + dez(vg.qm, 2) + ' · Näherung ±' + dez(vg.abweichung_pct || 7.5, 1).replace(',0', '') + ' %' + (vg.kalibrierung_text ? ', ' + String(vg.kalibrierung_text).replace(/[<>&]/g, '') : ''))
           + (vg.objekt && vg.objekt.norm ? ' · Bj. ' + vg.objekt.baujahr + ', ' + vg.objekt.wfl + ' m²' : '')
           /* D6 · F-D · 30.11.2026 · der Schnellcheck kennt keine Objektart: ab 150 m² sagen, dass als EINE Wohnung gerechnet wurde */
           + (wfl && wfl > 150 ? ' · gerechnet als eine Wohnung mit ' + dez(wfl, 0) + ' m²' : ''), null));

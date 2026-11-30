@@ -177,7 +177,7 @@ export function vergleichsmieteWohnung(k, wfl) {
     const ersatz = n.zensus && n.zensus.flaeche && n.zensus.flaeche.ersatz_fuer
       ? (n.hinweise || []).filter((h) => /als eine Wohnung/.test(String(h)))[0] || null : null;
     return { quelle: 'naeherung', unten, mittel: n.qm, oben, ca: true, einordnung: e, qm,
-      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung' + (ersatz ? ', Größenklasse ersetzt' : '') + (n.hausansatz ? ', mit Hausansatz' : '') + ')',
+      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung' + (n.kalibrierung && n.kalibrierung.stufe && n.kalibrierung.stufe !== 'bund' ? ', ' + n.kalibrierung.text : '') + (ersatz ? ', Größenklasse ersetzt' : '') + (n.hausansatz ? ', mit Hausansatz' : '') + ')',
       herkunft: n.text + (k.werte_ende_text ? '. ' + k.werte_ende_text : '') + (ersatz ? '. ' + ersatz : ''), genauigkeit: n.genauigkeit_text || null,
       rechnung: (n.rechnung || '') + (ersatz ? (n.rechnung ? ' · ' : '') + ersatz : ''), hinweise: n.hinweise || [], ersatz,
       haus_zuschlag_pct: n.haus_zuschlag_pct || null, werte_ende: k.werte_ende_text || null };   /* D8 */
