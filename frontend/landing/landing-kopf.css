@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   landing-kopf.css · landing-kopf-1 (30.11.2026)
+   Marcel 30.11.2026: Menüleiste nach dem Vorbild junker-immobilien.io (Produkte klappt groß auf, Wissen als Klappmenü)
+   und Startbild nach Entwurf 3.01: links der Text, rechts das Video (Laptop vor dem Haus mit der App), dahinter das Haus.
+   Vorlage: Klickdummy (Artifact 6GMhqRwcHQwKYoHY2yS3pz, Standard „3.01 Video + Haus“). Übernommen ist die Gestaltung,
+   alle Klassen tragen das Präfix lk-, damit nichts mit dp2.css (.nav, .hero, .sub, .eye) kollidiert.
+   Gold nur über die Tokens aus dp2.css (--gd, --gdh, --gdd, --runway), Transparenzen per color-mix: keine harten
+   Goldwerte in dieser Datei (gold-audit). Die obere Zeile .tb bleibt die aus dp2.css (Marcel 22.09.2026: dort nur
+   DealPilot, kein Verweis aufs Sachverständigenbüro), sie liegt jetzt im festen Kopf und klappt beim Rollen weg.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root{--lk-njh:76px;--nav-h:76px;--lk-hh:calc(var(--bar-h) + var(--lk-njh))}
+@media (max-width:980px){:root{--lk-njh:62px;--nav-h:62px}}
+
+/* ── Kopf ─────────────────────────────────────────────────────────────── */
+.lk-kopf{position:fixed;left:0;right:0;top:0;z-index:200;padding-top:env(safe-area-inset-top,0px);
+  border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.lk-kopf .tb{background:transparent;transition:height .3s,opacity .25s,border-color .3s;overflow:hidden}
+.lk-kopf.lk-fest,.lk-kopf.lk-mauf,.lk-kopf.lk-auf{background:rgba(10,9,8,.94);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom-color:color-mix(in srgb,var(--gd) 24%,transparent)}
+.lk-kopf.lk-fest .tb{height:0;opacity:0;border-bottom-color:transparent}
+.lk-nj .wrap{height:var(--lk-njh);display:flex;align-items:center;gap:24px}
+.lk-logo{font:700 26px var(--disp);letter-spacing:-.01em;color:#F3EFE6;white-space:nowrap}
+.lk-logo b{color:var(--gd);font-weight:700}
+.lk-nl{margin-left:auto}
+.lk-tl-liste{display:flex;gap:30px;list-style:none;margin:0;padding:0;align-items:center}
+.lk-tl-liste>li{position:static}
+.lk-tl-liste>li.lk-dd-li{position:relative}
+.lk-tl{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.82);position:relative;padding:8px 0;
+  font:500 14.5px var(--body);background:none;border:0;cursor:pointer;transition:color .2s}
+.lk-tl:hover,.lk-tl[aria-expanded="true"],.lk-tl.lk-akt{color:#fff}
+.lk-tl[aria-expanded="true"]::after,.lk-tl.lk-akt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--runway)}
+.lk-tl:focus-visible,.lk-mi:focus-visible,.lk-karte:focus-visible,.lk-cta:focus-visible,.lk-anm:focus-visible,.lk-burger:focus-visible,.lk-acc-b:focus-visible{outline:2px solid var(--gdh);outline-offset:3px}
+.lk-car{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4;transition:transform .2s}
+[aria-expanded="true"]>.lk-car{transform:rotate(180deg)}
+
+/* Mega-Menü „Produkte“ (volle Breite) und Klappmenü „Wissen“ */
+.lk-mega{position:absolute;left:0;right:0;top:100%;background:#FDFCFA;color:#16140F;
+  box-shadow:0 26px 50px -30px rgba(20,18,14,.5);border-top:1px solid color-mix(in srgb,var(--gd) 35%,transparent);
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.lk-auf>.lk-mega{opacity:1;visibility:visible}
+.lk-mega-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 250px;padding:0 26px}
+.lk-mcol{padding:30px 22px 34px;border-left:1px solid #EAE3D2;min-width:0}
+.lk-mcol:first-child{border-left:0;padding-left:0}
+.lk-mstart{background:#F4EFE3;border-left:0;padding:30px 24px 34px}
+.lk-mh{font:500 9.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gdi);margin-bottom:12px}
+.lk-mi{display:block;padding:9px 0;border-radius:6px;color:inherit;text-decoration:none}
+.lk-mi b{display:block;font:600 14.5px/1.3 var(--disp);color:#14120E;transition:color .15s}
+.lk-mi small{display:block;font:400 12.5px/1.45 var(--body);color:#6f685b;margin-top:2px}
+.lk-mi:hover b{color:var(--gdi)}
+.lk-karte{display:block;background:#0A0908;padding:16px 16px 17px;margin:4px 0 14px;text-decoration:none}
+.lk-karte b{display:block;color:var(--gdh);font:600 15px/1.3 var(--disp)}
+.lk-karte small{display:block;color:rgba(255,255,255,.78);font:400 13px/1.45 var(--body);margin-top:4px}
+.lk-karte:hover{outline:1px solid var(--gd)}
+.lk-dd{position:absolute;top:calc(100% + 10px);left:-22px;width:300px;background:#FDFCFA;color:#16140F;
+  border:1px solid rgba(20,18,14,.13);box-shadow:0 20px 44px -24px rgba(20,18,14,.45);padding:8px;
+  opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .22s,visibility .22s,transform .22s}
+.lk-auf>.lk-dd{opacity:1;visibility:visible;transform:none}
+.lk-dd .lk-mi{padding:10px 12px}
+.lk-dd .lk-mi:hover{background:#F4EFE3}
+
+.lk-nr{display:flex;align-items:center;gap:18px;padding-left:26px;border-left:1px solid rgba(255,255,255,.14)}
+.lk-anm{font:500 14.5px var(--body);color:rgba(255,255,255,.85);text-decoration:none;white-space:nowrap}
+.lk-anm:hover{color:#fff}
+.lk-cta{background:var(--runway);color:#050505;font:700 14.5px var(--disp);padding:11px 18px;border-radius:9px;
+  white-space:nowrap;text-decoration:none;box-shadow:0 6px 20px color-mix(in srgb,var(--gd) 22%,transparent)}
+.lk-cta .lk-k{display:none}
+.lk-burger{display:none;position:relative;width:40px;height:40px;margin-right:-8px;background:none;border:0;cursor:pointer}
+.lk-burger span{position:absolute;left:9px;width:22px;height:2px;background:#F3EFE6;border-radius:2px;transition:transform .25s,opacity .2s}
+.lk-burger span:nth-child(1){top:13px}.lk-burger span:nth-child(2){top:19px}.lk-burger span:nth-child(3){top:25px}
+.lk-kopf.lk-auf .lk-burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.lk-kopf.lk-auf .lk-burger span:nth-child(2){opacity:0}
+.lk-kopf.lk-auf .lk-burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.lk-panel{display:none}
+
+@media (max-width:1180px){.lk-tl-liste{gap:22px}.lk-nj .wrap{gap:18px}}
+@media (max-width:980px){
+  .lk-nl,.lk-anm{display:none}
+  .lk-nr{margin-left:auto;border-left:0;padding-left:0;gap:10px}
+  .lk-cta{font-size:13px;padding:9px 12px}
+  .lk-cta .lk-l{display:none}.lk-cta .lk-k{display:inline}
+  .lk-burger{display:block}
+  .lk-logo{font-size:21px}
+  .lk-panel{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + var(--lk-njh) + var(--lk-tbh,0px));bottom:0;
+    background:rgba(5,5,5,.6);z-index:199}
+  .lk-kopf.lk-auf~.lk-panel{display:block}
+  .lk-panel nav{background:#0A0908;border-bottom:1px solid color-mix(in srgb,var(--gd) 30%,transparent);
+    padding:6px max(20px,env(safe-area-inset-right,0px)) 22px max(20px,env(safe-area-inset-left,0px));
+    max-height:calc(100dvh - var(--lk-njh) - var(--lk-tbh,0px) - env(safe-area-inset-top,0px));overflow-y:auto}
+  .lk-panel .lk-pk,.lk-panel .lk-acc-b{display:flex;width:100%;justify-content:space-between;align-items:center;padding:16px 0;
+    border:0;border-bottom:1px solid #2a261e;background:none;color:#F3EFE6;font:500 17px var(--body);text-align:left;text-decoration:none;cursor:pointer}
+  .lk-panel .lk-pk small{font:600 10px var(--mono);letter-spacing:.1em;color:#A39C8C;text-transform:uppercase}
+  .lk-panel .lk-acc-b .lk-car{width:12px;height:12px}
+  .lk-panel .lk-acc-p{padding:6px 0 10px 14px;border-bottom:1px solid #2a261e}
+  .lk-panel .lk-acc-p .lk-mh{color:var(--gdh);margin:12px 0 2px}
+  .lk-panel .lk-acc-p .lk-mi{padding:8px 0}
+  .lk-panel .lk-acc-p .lk-mi b{color:#F3EFE6;font-size:15px}
+  .lk-panel .lk-acc-p .lk-mi small{color:#A39C8C}
+  .lk-panel .lk-pa{display:block;padding:16px 0 4px;color:rgba(255,255,255,.85);text-decoration:none}
+  .lk-panel .lk-cta{display:flex;justify-content:center;margin-top:12px;padding:15px;font-size:16px}
+  .lk-panel .lk-cta .lk-l{display:inline}.lk-panel .lk-cta .lk-k{display:none}
+}
+/* Die obere Zeile bleibt am Handy, aber nur die drei Merkpunkte ohne Mail-Adressen (dp2.css blendet .rechts dort aus) */
+@media (max-width:980px){:root{--lk-tbh:var(--bar-h)}.lk-kopf.lk-fest{--lk-tbh:0px}}
+
+/* ── Startbild (Entwurf 3.01) ─────────────────────────────────────────── */
+.lk-hero{position:relative;overflow:hidden;background:#050505;color:#F3EFE6;
+  padding-top:calc(var(--lk-hh) + env(safe-area-inset-top,0px) + 40px);padding-bottom:110px}
+.lk-hbg{position:absolute;inset:0;z-index:0;background:#050505 url(assets/bild/hero-haus.jpg) right center/cover no-repeat}
+.lk-hbg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#050505 0%,rgba(5,5,5,.94) 30%,rgba(5,5,5,.72) 55%,rgba(5,5,5,.5) 100%),
+             linear-gradient(0deg,#050505 0%,rgba(5,5,5,0) 30%),linear-gradient(180deg,rgba(5,5,5,.7) 0%,rgba(5,5,5,0) 22%)}
+.lk-raster{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(color-mix(in srgb,var(--gd) 7%,transparent) 1px,transparent 1px),
+                   linear-gradient(90deg,color-mix(in srgb,var(--gd) 7%,transparent) 1px,transparent 1px);
+  background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%);
+  mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%)}
+.lk-hg{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.15fr;gap:70px;align-items:center}
+.lk-hg>*{min-width:0}
+.lk-eye{font:600 13px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gdh);display:flex;align-items:center;gap:10px;margin:0 0 18px}
+.lk-eye::before{content:"";width:26px;height:2px;background:currentColor}
+.lk-hero h1{font:700 clamp(40px,5.6vw,80px)/1 var(--disp);letter-spacing:-.03em;margin:0;color:#F3EFE6;text-wrap:balance}
+.lk-satz{font:400 clamp(17px,1.6vw,23px)/1.4 var(--body);opacity:.86;margin:22px 0 0;max-width:640px}
+.lk-btn{display:inline-flex;align-items:center;gap:12px;background:var(--runway);color:#050505;font:700 19px var(--disp);
+  padding:19px 32px;border-radius:11px;margin-top:26px;text-decoration:none;box-shadow:0 10px 30px color-mix(in srgb,var(--gd) 25%,transparent)}
+.lk-btn:hover{filter:brightness(1.05)}
+.lk-btn:focus-visible{outline:2px solid #F3EFE6;outline-offset:3px}
+.lk-haken{display:flex;gap:18px;flex-wrap:wrap;font:400 14px var(--body);opacity:.75;margin-top:16px}
+.lk-haken span::before{content:"✓ ";color:var(--grn);font-weight:700}
+.lk-media{position:relative;height:520px}
+.lk-rahmen{position:absolute;inset:0;border-radius:16px;overflow:hidden;border:1px solid color-mix(in srgb,var(--gd) 45%,transparent);
+  box-shadow:0 30px 90px color-mix(in srgb,var(--gd) 18%,transparent);background:#0b0b0b}
+.lk-video{width:100%;height:100%;object-fit:cover;object-position:center 62%;display:block}
+.lk-karte-score{position:absolute;right:-26px;bottom:-26px;z-index:3;background:#0E0D0B;color:#F3EFE6;
+  border:1px solid color-mix(in srgb,var(--gd) 40%,transparent);border-radius:18px;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.lk-karte-score .lk-t{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gdh)}
+.lk-karte-score .lk-w{display:flex;align-items:center;gap:16px;margin-top:10px}
+.lk-karte-score b{font:700 24px var(--disp);display:block}
+.lk-karte-score small{display:block;font:400 12px var(--body);opacity:.65}
+.lk-karte-score svg{flex:0 0 auto}
+
+@media (max-width:1180px){.lk-hg{grid-template-columns:1fr;gap:46px}.lk-media{height:auto;aspect-ratio:16/9}}
+@media (max-width:980px){
+  .lk-hero{padding-top:calc(var(--lk-njh) + var(--bar-h) + env(safe-area-inset-top,0px) + 24px);padding-bottom:64px}
+  .lk-hbg{background-image:url(assets/bild/hero-haus-hoch.jpg);background-position:center bottom}
+  .lk-eye{font-size:11px;margin-bottom:12px}
+  .lk-satz{margin-top:14px}
+  .lk-btn{font-size:17px;padding:16px 24px;margin-top:20px}
+  .lk-media{height:250px;aspect-ratio:auto}
+  .lk-video{object-position:center 55%}
+  .lk-karte-score{right:10px;bottom:-14px;padding:10px 14px}
+  .lk-karte-score svg{width:44px;height:44px}
+  .lk-karte-score b{font-size:17px}
+}
+@media (max-width:560px){.lk-hg{gap:34px}.lk-haken{gap:12px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){.lk-kopf,.lk-kopf .tb,.lk-mega,.lk-dd,.lk-burger span{transition:none}}
