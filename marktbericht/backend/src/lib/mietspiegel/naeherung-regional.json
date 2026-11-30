@@ -13,128 +13,128 @@
  "guete_leave_one_out": {
   "a": {
    "name": "Bundesfaktor (heute)",
-   "staedte": 222,
+   "staedte": 223,
    "felder": {
-    "n": 3979,
+    "n": 3997,
     "median_pct": 6.82,
     "mittel_pct": 8.49,
     "anteil_5_pct": 37,
     "anteil_10_pct": 68
    },
    "normwohnung": {
-    "n": 222,
-    "median_pct": 5.58,
-    "mittel_pct": 6.57,
-    "anteil_5_pct": 45,
+    "n": 223,
+    "median_pct": 5.59,
+    "mittel_pct": 6.58,
+    "anteil_5_pct": 44,
     "anteil_10_pct": 78
    }
   },
   "b": {
    "name": "regional, nur freie Mietspiegel",
-   "staedte": 222,
+   "staedte": 223,
    "felder": {
-    "n": 3979,
-    "median_pct": 6.47,
+    "n": 3997,
+    "median_pct": 6.49,
     "mittel_pct": 8.26,
     "anteil_5_pct": 40,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 222,
-    "median_pct": 5.04,
-    "mittel_pct": 6.3,
+    "n": 223,
+    "median_pct": 5.05,
+    "mittel_pct": 6.32,
     "anteil_5_pct": 48,
     "anteil_10_pct": 79
    }
   },
   "c": {
    "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
-   "staedte": 222,
+   "staedte": 223,
    "felder": {
-    "n": 3979,
-    "median_pct": 6.55,
+    "n": 3997,
+    "median_pct": 6.56,
     "mittel_pct": 8.34,
     "anteil_5_pct": 39,
     "anteil_10_pct": 68
    },
    "normwohnung": {
-    "n": 222,
-    "median_pct": 5.2,
-    "mittel_pct": 6.36,
+    "n": 223,
+    "median_pct": 5.23,
+    "mittel_pct": 6.37,
     "anteil_5_pct": 46,
     "anteil_10_pct": 78
    }
   },
   "d": {
    "name": "wie b, mit Landesstufe",
-   "staedte": 222,
+   "staedte": 223,
    "felder": {
-    "n": 3979,
-    "median_pct": 6.79,
-    "mittel_pct": 8.49,
+    "n": 3997,
+    "median_pct": 6.8,
+    "mittel_pct": 8.48,
     "anteil_5_pct": 38,
     "anteil_10_pct": 67
    },
    "normwohnung": {
-    "n": 222,
+    "n": 223,
     "median_pct": 5.18,
-    "mittel_pct": 6.63,
+    "mittel_pct": 6.64,
     "anteil_5_pct": 46,
     "anteil_10_pct": 77
    }
   },
   "e": {
    "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
-   "staedte": 20,
+   "staedte": 21,
    "felder": {
-    "n": 360,
-    "median_pct": 4.38,
+    "n": 378,
+    "median_pct": 4.37,
     "mittel_pct": 5.97,
     "anteil_5_pct": 54,
     "anteil_10_pct": 82
    },
    "normwohnung": {
-    "n": 20,
-    "median_pct": 3.12,
-    "mittel_pct": 5.22,
-    "anteil_5_pct": 75,
-    "anteil_10_pct": 85
+    "n": 21,
+    "median_pct": 2.99,
+    "mittel_pct": 5.12,
+    "anteil_5_pct": 76,
+    "anteil_10_pct": 86
    }
   },
   "b_gesperrte": {
    "name": "regional nur frei, an den gesperrten Gemeinden",
-   "staedte": 20,
+   "staedte": 21,
    "felder": {
-    "n": 360,
-    "median_pct": 6.92,
-    "mittel_pct": 8.54,
-    "anteil_5_pct": 37,
-    "anteil_10_pct": 68
-   },
-   "normwohnung": {
-    "n": 20,
-    "median_pct": 5.28,
-    "mittel_pct": 7.65,
-    "anteil_5_pct": 45,
-    "anteil_10_pct": 75
-   }
-  },
-  "a_gesperrte": {
-   "name": "Bundesfaktor, an den gesperrten Gemeinden",
-   "staedte": 20,
-   "felder": {
-    "n": 360,
-    "median_pct": 6.85,
-    "mittel_pct": 8.43,
+    "n": 378,
+    "median_pct": 7.04,
+    "mittel_pct": 8.48,
     "anteil_5_pct": 37,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 20,
-    "median_pct": 6.18,
-    "mittel_pct": 7.84,
-    "anteil_5_pct": 35,
-    "anteil_10_pct": 80
+    "n": 21,
+    "median_pct": 5.45,
+    "mittel_pct": 7.7,
+    "anteil_5_pct": 43,
+    "anteil_10_pct": 76
+   }
+  },
+  "a_gesperrte": {
+   "name": "Bundesfaktor, an den gesperrten Gemeinden",
+   "staedte": 21,
+   "felder": {
+    "n": 378,
+    "median_pct": 6.94,
+    "mittel_pct": 8.37,
+    "anteil_5_pct": 37,
+    "anteil_10_pct": 69
+   },
+   "normwohnung": {
+    "n": 21,
+    "median_pct": 6.69,
+    "mittel_pct": 7.88,
+    "anteil_5_pct": 33,
+    "anteil_10_pct": 81
    }
   }
  },
@@ -1115,6 +1115,14 @@
    "gesperrt": true,
    "gruppe": "a",
    "gemeinde": "Heilbronn",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08212000": {
+   "f": 1.193,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Karlsruhe",
    "text_ebene": "region",
    "text_n": 1
   },

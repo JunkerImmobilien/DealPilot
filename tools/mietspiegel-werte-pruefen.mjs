@@ -53,7 +53,7 @@ for (const f of liste) {
   for (const k of ['stand', 'erhebungsstichtag', 'gueltig_ab', 'gueltig_bis']) if (w[k] && !DATUM.test(w[k])) F(d, k + ' „' + w[k] + '“ ist kein Datum (JJJJ, JJJJ-MM, JJJJ-MM-TT)');
   if (!['qualifiziert', 'einfach'].includes(w.art)) F(d, 'art muss qualifiziert oder einfach sein');
   if (w.einheit !== 'eur_qm_nettokalt') F(d, 'einheit muss eur_qm_nettokalt sein');
-  if (!['tabelle', 'regression', 'punkte'].includes(w.form)) F(d, 'form unbekannt: ' + w.form);
+  if (!['tabelle', 'regression', 'punkte', 'formel'].includes(w.form)) F(d, 'form unbekannt: ' + w.form);
   const q = w.quelle || {};
   for (const k of ['url', 'dokument', 'seite', 'lizenz', 'abgerufen']) if (!q[k]) F(d, 'quelle.' + k + ' fehlt');
   if (q.url && !/^https?:\/\//.test(q.url)) F(d, 'quelle.url ist kein Link');
@@ -129,6 +129,25 @@ for (const f of liste) {
       }
     });
     if (!R.spanne) warn.push(d + ': regression ohne spanne');
+  } else if (w.form === 'formel') {
+    /* M5 01.12.2026 · lineare Mietfunktion (Rheine): Zweige mit Konstante und Termen, beschriebene Größen, Belege */
+    const R = w.formel || {};
+    if (!Array.isArray(R.zweige) || !R.zweige.length) F(d, 'formel braucht zweige');
+    const G = R.groessen || {};
+    (R.zweige || []).forEach((z, i) => {
+      if (!isNum(z.konstante)) F(d, 'zweige[' + i + '].konstante keine Zahl');
+      if (!z.beleg) F(d, 'zweige[' + i + '].beleg fehlt');
+      (z.terme || []).forEach((t, j) => {
+        if (!isNum(t.koeff)) F(d, 'zweige[' + i + '].terme[' + j + '].koeff keine Zahl');
+        if (!['baujahr', 'wfl'].includes(t.groesse) && !G[t.groesse]) F(d, 'zweige[' + i + '].terme[' + j + '] Größe ' + t.groesse + ' nicht beschrieben');
+      });
+    });
+    Object.entries(G).forEach(([k, g]) => { if (!g.beleg) F(d, 'groessen.' + k + '.beleg fehlt'); });
+    (R.faktoren || []).forEach((f, i) => {
+      if (!isNum(f.wert) || f.wert < 0.5 || f.wert > 1.6) F(d, 'faktoren[' + i + '] Faktor ' + f.wert + ' unplausibel');
+      if (!f.beleg) F(d, 'faktoren[' + i + '].beleg fehlt');
+    });
+    if (!R.spanne) warn.push(d + ': formel ohne spanne');
   } else if (w.form === 'punkte') {
     if (!w.punkte || !w.punkte.beleg) F(d, 'punkte.beleg fehlt');
   }
@@ -165,7 +184,8 @@ for (const f of liste) {
     if (!H.beleg) F(ags, 'haus ohne beleg');
     if (H.regel === 'zuschlag') {
       const namen = typeof H.merkmal === 'string' ? [H.merkmal] : Object.values(H.merkmal || {});
-      const da = new Set([...(((w.tabelle || {}).zuschlaege) || []), ...(((w.regression || {}).faktoren) || []), ...((((w.regression || {}).basis || {}).ersatz) || [])].map((z) => z.merkmal));
+      const da = new Set([...(((w.tabelle || {}).zuschlaege) || []), ...(((w.regression || {}).faktoren) || []), ...((((w.regression || {}).basis || {}).ersatz) || []),
+        ...(((w.formel || {}).faktoren) || [])].map((z) => z.merkmal));   /* M5: Gebäudefaktoren der Formel (Rheine) */
       for (const m of namen) if (!da.has(m)) F(ags, 'haus.merkmal ' + m + ' fehlt in den Zuschlägen der Datei');
     }
     if (H.regel === 'ausgeschlossen') {

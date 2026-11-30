@@ -313,6 +313,15 @@ function spanneAnwenden(sp, mittel, bj, n, hinweise, objekt) {
     if (i < 0) { hinweise.push('keine Spanne für Baujahr ' + bj + ' im Mietspiegel'); return { unten: null, oben: null, text: '' }; }
     s = sp.baujahr_klassen[i];
   }
+  /* M5 01.12.2026 · Spanne je Lage (München Tabelle 4: zentrale Wohnlagen breiter). sp.lage = { schluessel: { unten_abs, oben_abs } };
+     greift, wenn objekt.lage (bzw. ein Alias aus sp.lage_aliase) einen Schlüssel trifft, sonst die Grundspanne des Blocks */
+  if (s && sp && sp.lage && typeof sp.lage === 'object' && objekt && objekt.lage) {
+    const a = norm(objekt.lage);
+    for (const k of Object.keys(sp.lage)) {
+      const namen = [k].concat((sp.lage_aliase && sp.lage_aliase[k]) || []).map(norm);
+      if (namen.includes(a)) { s = Object.assign({}, sp.lage[k]); break; }
+    }
+  }
   if (!s) return { unten: null, oben: null, text: '' };
   const up = num(s.unten_pct), op = num(s.oben_pct), ua = num(s.unten_abs), oa = num(s.oben_abs);
   if (up !== null || op !== null) {
@@ -511,6 +520,72 @@ function regressionRechnen(w, objekt, bj, wfl, n, hinweise) {
   return { unten: sp.unten, mittel, oben: sp.oben, zelle: null, rechnung, hinweise };
 }
 
+/* ── Formel (M5, 01.12.2026) ───────────────────────────────────────────────
+   Lineare Mietfunktion mit stetigen Größen, wie sie manche qualifizierten Mietspiegel als Formel veröffentlichen
+   (Rheine: Konstante + Koeffizient × Baujahr, Wohnfläche, Lagewert, Ausstattungs- und Modernisierungspunkte, danach
+   × Gebäudefaktor × Baujahreszuschlag × Indexfaktor). Aufbau unter w.formel:
+     zweige:   [{ bedingung, konstante, terme: [{ groesse, koeff }], beleg }]  – erster Zweig mit passender Bedingung
+     groessen: { name: { merkmal, standard | standard_baujahr: [{ von, bis, wert }], schalter?, von?, bis?, label, beleg } }
+               baujahr und wfl sind eingebaut; ein Schalter (true/false) zählt 1/0
+     faktoren: [{ merkmal?, wert, bedingung?, ausser_merkmale?, label, beleg }] – multiplikativ; ohne merkmal immer,
+               mit merkmal nur wenn objekt.merkmale[merkmal] wahr; ausser_merkmale: entfällt, wenn eines davon wahr ist
+     spanne, geltung, rundung wie bei den anderen Formen. Fehlt eine Größe ohne Standard → kein Wert. Die Formel
+     extrapoliert nicht über geltung hinaus. */
+function formelRechnen(w, objekt, bj, wfl, n, hinweise) {
+  const R = w.formel || {};
+  const g = geltungPruefen(R.geltung, bj, wfl);
+  if (g) return leer(hinweise.concat(g), { ende: endeGeltung(R.geltung, bj, wfl) });
+  if (bj === null) return leer(hinweise.concat('Baujahr fehlt, die Formel des Mietspiegels braucht es'));
+  if (wfl === null) return leer(hinweise.concat('Wohnfläche fehlt, die Formel des Mietspiegels braucht sie'));
+  const zweig = (R.zweige || []).find(z => bedingungErfuellt(z.bedingung, bj));
+  if (!zweig) return leer(hinweise.concat('Baujahr ' + bj + ' liegt außerhalb der Formeln des Mietspiegels'));
+  const G = R.groessen || {}, m = objekt.merkmale || {};
+  const wertVon = (name) => {
+    if (name === 'baujahr') return { v: bj };
+    if (name === 'wfl') return { v: wfl };
+    const d = G[name];
+    if (!d) return { fehlt: 'Größe ' + name + ' ist in der Datei nicht beschrieben' };
+    const roh = d.merkmal ? m[d.merkmal] : undefined;
+    if (d.schalter) {
+      if (roh === undefined || roh === null || roh === '') return { v: num(d.standard) || 0, angenommen: true, d };
+      return { v: (roh === true || roh === 1 || roh === 'ja' || roh === 'true') ? 1 : 0 };
+    }
+    const x = (roh === true || roh === false) ? null : num(roh);
+    if (x !== null) {
+      if ((num(d.von) !== null && x < num(d.von)) || (num(d.bis) !== null && x > num(d.bis)))
+        return { fehlt: (d.label || name) + ' ' + zahlText(x, 2) + ' liegt außerhalb des Mietspiegels (' + zahlText(num(d.von), 2) + ' bis ' + zahlText(num(d.bis), 2) + ')' };
+      return { v: x };
+    }
+    if (Array.isArray(d.standard_baujahr)) {
+      const i = klasseFinden(d.standard_baujahr, bj);
+      if (i >= 0) return { v: num(d.standard_baujahr[i].wert), angenommen: true, d };
+    }
+    if (num(d.standard) !== null) return { v: num(d.standard), angenommen: true, d };
+    return { fehlt: (d.label || name) + ' nicht angegeben, die Formel braucht den Wert' };
+  };
+  let summe = num(zweig.konstante) || 0; const teile = [], angenommen = [];
+  for (const t of (zweig.terme || [])) {
+    const r = wertVon(t.groesse);
+    if (r.fehlt) return leer(hinweise.concat(r.fehlt));
+    summe += num(t.koeff) * r.v;
+    if (r.angenommen && r.d && r.v !== 0) angenommen.push((r.d.label || t.groesse) + ' ' + zahlText(r.v, r.v % 1 ? 2 : 0));
+  }
+  let prod = 1; const fz = [];
+  for (const f of (R.faktoren || [])) {
+    if (!bedingungErfuellt(f.bedingung, bj)) continue;
+    if (f.merkmal && !merkmalWahr(objekt, f.merkmal)) continue;
+    if (Array.isArray(f.ausser_merkmale) && f.ausser_merkmale.some(a => merkmalWahr(objekt, a))) continue;
+    const v = num(f.wert); if (v === null) continue;
+    prod *= v; if (v !== 1) fz.push((f.label || f.merkmal || 'Faktor') + ' × ' + zahlText(v, 3));
+  }
+  if (angenommen.length) hinweise.push('Merkmale nicht angegeben, mittlere Annahme laut Mietspiegel: ' + angenommen.join(', '));
+  const mittel = runden(summe * prod, n);
+  const sp = spanneAnwenden(R.spanne, mittel, bj, n, hinweise, objekt);
+  const rechnung = 'Formel des Mietspiegels (' + (zweig.label || 'Baujahr ' + klasseText({ von: num((zweig.bedingung || {}).baujahr_von), bis: num((zweig.bedingung || {}).baujahr_bis) })) + ') = '
+    + zahlText(summe, 3) + ' €/m²' + (fz.length ? ' · ' + fz.join(', ') : '') + ' → Mittelwert ' + eur(mittel) + ' €/m²' + (sp.text ? ' · ' + sp.text : '');
+  return { unten: sp.unten, mittel, oben: sp.oben, zelle: null, rechnung, hinweise };
+}
+
 /**
  * Mietspiegelwerte für ein Objekt (eine Wohnung).
  * werte:  Inhalt von werte/<ags>.json
@@ -532,6 +607,7 @@ export function mietspiegelWerteFuer(werte, objekt) {
   if (w.einheit && w.einheit !== 'eur_qm_nettokalt') r = leer(['Einheit ' + w.einheit + ' wird nicht gerechnet']);
   else if (w.form === 'tabelle') r = tabelleRechnen(w, o, bj, wflOk, n, hinweise);
   else if (w.form === 'regression') r = regressionRechnen(w, o, bj, wflOk, n, hinweise);
+  else if (w.form === 'formel') r = formelRechnen(w, o, bj, wflOk, n, hinweise);
   else if (w.form === 'punkte') r = leer(['Punkte-Mietspiegel, DealPilot rechnet ihn noch nicht. Werte im Dokument der Stadt ablesen']);
   else r = leer(['Form des Mietspiegels unbekannt']);
   /* w.hinweis ist die Arbeitsnotiz der Ernte (Ablesung, Besonderheiten) - eigenes Feld, nicht in die Kundenhinweise */

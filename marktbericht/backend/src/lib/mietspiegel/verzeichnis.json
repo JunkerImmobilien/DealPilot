@@ -200,10 +200,13 @@
    "url": "https://web1.karlsruhe.de/service/Buergerdienste/leistung.php?id=6002637",
    "zugang": "frei",
    "preis": "7,50 € zzgl. MwSt. Broschüre (Versand 1,80 €); PDF kostenlos",
-   "form": "regression",
-   "quelle_geprueft_am": "2026-11-09",
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://web1.karlsruhe.de/service/Buergerdienste/leistung.php?id=6002637 (gültig 01.01.2025–31.12.2026, PDF frei); https://web6.karlsruhe.de/Stadtentwicklung/statistik/pdf/mietspiegel/karlsruher-mietspiegel-2025-dokumentation.pdf Kap. 1 (qualifiziert § 558d Abs. 1), Kap. 4 Regressionsanalyse mit Punktekatalog Lage/Ausstattung",
-   "hinweis": "Tabellen mit Punktesystem für Lage und Ausstattung aus Regressionsmodell; auch Einfamilienhäuser enthalten. Fortschreibung zum 01.01.2027 rechtlich fällig (Anpassung nach zwei Jahren); im Ratsinformationssystem und auf der Stadtseite keine Vorlage oder Veröffentlichung gefunden — Stand geprüft am 2026-11-09 (frühere Fortschreibungen jeweils im Spätjahr vom Gemeinderat behandelt)."
+   "hinweis": "Tabellen mit Punktesystem für Lage und Ausstattung aus Regressionsmodell; auch Einfamilienhäuser enthalten. Fortschreibung zum 01.01.2027 rechtlich fällig (Anpassung nach zwei Jahren); im Ratsinformationssystem und auf der Stadtseite keine Vorlage oder Veröffentlichung gefunden — Stand geprüft am 2026-11-09 (frühere Fortschreibungen jeweils im Spätjahr vom Gemeinderat behandelt).",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
+   "werte_nutzung_beleg": "werte/08212000.json freigabe_grund (Impressum PDF-S. 2)"
   },
   {
    "ags": "08311000",
@@ -247,10 +250,13 @@
    "url": "https://www.heidelberg.de/HD/Rathaus/Mietspiegel.html",
    "zugang": "frei",
    "preis": null,
-   "form": "regression",
-   "quelle_geprueft_am": "2026-11-09",
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://www.heidelberg.de/HD/Rathaus/Mietspiegel.html (gültig 01.10.2025–30.09.2027, Broschüre-PDF, Rechner); https://www.heidelberg.de/HD/Presse/08_09_2025+neuer+mietspiegel+gilt+ab+1_+oktober.html (qualifiziert, Fortschreibung per VPI, Neuerhebung 2027); Form: https://www.heidelberg.de/site/Heidelberg2021/get/documents_E1590746314/heidelberg/Objektdatenbank/61/12/PDF/Statistik/Mietspiegel/12_pdf_Mietspiegel_2025.pdf, PDF-S. 8 ('Die Nettokaltmiete errechnet sich aus der Basismietpreistabelle (Tabelle 1) und aus den in Tabelle 2 aufgeführten prozentualen Zu- und Abschlägen'; Tabelle 1 nach Wohnungsgröße und Baualter, PDF-S. 10–13), Berechnungsbogen PDF-S. 32–33; Dokumentation https://www.heidelberg.de/site/Heidelberg2021/get/documents_E2082351520/heidelberg/Objektdatenbank/61/12/PDF/Statistik/Mietspiegel/12_pdf_Mietspiegel_2025_Dokumentation.pdf, PDF-S. 4 ('Als Auswertungsmethodik wurde die Regressionsmethode verwendet') → regression",
-   "hinweis": "Fortschreibung des Mietspiegels 2023 per Verbraucherpreisindex; Neuerhebung für 2027 vorgesehen; Online-Rechner"
+   "hinweis": "Fortschreibung des Mietspiegels 2023 per Verbraucherpreisindex; Neuerhebung für 2027 vorgesehen; Online-Rechner",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
+   "werte_nutzung_beleg": "werte/08221000.json freigabe_grund (Impressum)"
   },
   {
    "ags": "08231000",
@@ -317,9 +323,12 @@
    "zugang": "frei",
    "preis": null,
    "form": "regression",
-   "quelle_geprueft_am": "2026-11-09",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://nu.neu-ulm.de/buerger-service/leben-in-neu-ulm/bauen-und-wohnen/mietspiegel (qualifizierter Mietspiegel 2025, gilt 'ab dem 12.11.2025 für zwei Jahre', Fortschreibung per Preisindex); Vorgänger: https://Ulm.de/-/media/ulm/zdv/downloads/oeffentliche-bekanntmachungen/2023/november-2023/2023_11_11_mietspiegel_signed.pdf; Form: regression · Beleg nur mittelbar: Dokumentation des Mietspiegels 2023 https://www.ulm.de/-/media/ulm/sub/sub-i/dokumentation-mietspiegel-ulm-neu-ulm-2023.pdf (laut Suchindex: Basis-Nettomiete als erster Faktor des Regressionsmodells); der Mietspiegel 2025 ist laut Stadtseite Neu-Ulm eine Preisindex-Fortschreibung des Mietspiegels 2023 durch das EMA-Institut",
-   "hinweis": "Gemeinsamer Mietspiegel Ulm/Neu-Ulm, Indexfortschreibung des Mietspiegels 2023; Beleg auf der Seite der Stadt Neu-Ulm (ulm.de lieferte 403); gueltig_bis aus 'zwei Jahre' errechnet; Online-Rechner"
+   "hinweis": "Gemeinsamer Mietspiegel Ulm/Neu-Ulm, Indexfortschreibung des Mietspiegels 2023; Beleg auf der Seite der Stadt Neu-Ulm (ulm.de lieferte 403); gueltig_bis aus 'zwei Jahre' errechnet; Online-Rechner",
+   "werte_nutzung": "verboten",
+   "werte_nutzung_grund": "Speicherung nur mit Genehmigung des Herausgebers",
+   "werte_nutzung_beleg": "„Es ist nicht gestattet, ohne ausdrückliche Genehmigung der beteiligten Städte die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Dokumentation zum Mietspiegel Ulm/Neu-Ulm, PDF-Seite 3) (gemeinsamer Mietspiegel Ulm/Neu-Ulm, Beleg am Eintrag Neu-Ulm, M5 01.12.2026)"
   },
   {
    "ags": "08415061",
@@ -826,10 +835,13 @@
    "url": "https://stadt.muenchen.de/infos/mietspiegel.html",
    "zugang": "frei",
    "preis": "Broschüre kostenlos",
-   "form": "regression",
-   "quelle_geprueft_am": "2026-11-09",
+   "form": "tabelle",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://stadt.muenchen.de/infos/mietspiegel.html (Mietspiegel 2025, vom Stadtrat am 26.03.2025 als qualifiziert anerkannt; Erstellung alle zwei Jahre)",
-   "hinweis": "Gültigkeitsbeginn auf Seite nicht genannt; nächste Ausgabe aus Zweijahresrhythmus abgeleitet; Online-Rechner mietspiegel-muenchen.de; Tabellen mit Zu-/Abschlägen; Form: Regression (Basismiete × Faktoren), korrigiert 09.11.2026 bei der Werte-Ernte"
+   "hinweis": "Gültigkeitsbeginn auf Seite nicht genannt; nächste Ausgabe aus Zweijahresrhythmus abgeleitet; Online-Rechner mietspiegel-muenchen.de; Tabellen mit Zu-/Abschlägen; Form: Regression (Basismiete × Faktoren), korrigiert 09.11.2026 bei der Werte-Ernte",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
+   "werte_nutzung_beleg": "werte/09162000.json freigabe_grund (Impressum Broschüre S. 2)"
   },
   {
    "ags": "09564000",
@@ -924,9 +936,12 @@
    "zugang": "frei",
    "preis": null,
    "form": "regression",
-   "quelle_geprueft_am": "2026-11-09",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://www.ingolstadt.de/mietspiegel (Mietspiegel 2025–2027, Indexfortschreibung des qualifizierten Mietspiegels 2023, Regressionsmethode, Stadtrat 30.10.2025, gültig bis 31.10.2027)",
-   "hinweis": "Basismiete nach Wohnfläche mit prozentualen Zu-/Abschlägen; Erhebung Dez. 2022–März 2023; Online-Rechner; Gültigkeitsbeginn nicht ausdrücklich genannt"
+   "hinweis": "Basismiete nach Wohnfläche mit prozentualen Zu-/Abschlägen; Erhebung Dez. 2022–März 2023; Online-Rechner; Gültigkeitsbeginn nicht ausdrücklich genannt",
+   "werte_nutzung": "verboten",
+   "werte_nutzung_grund": "Speicherung nur mit Genehmigung des Herausgebers",
+   "werte_nutzung_beleg": "„Copyright beim Herausgeber: © 2025 Stadt Ingolstadt Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Qualifizierter Mietspiegel November 2025, https://www.ingolstadt.de/loadDocument.phtml?FID=3052.9046.1&Ext=PDF, PDF-Seite 13)"
   },
   {
    "ags": "09663000",
@@ -3034,9 +3049,9 @@
    "zugang": "frei",
    "preis": "gedruckt kostenlos (Rathausinformation, Geschäftsstelle Gutachterausschuss)",
    "form": "regression",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "https://www.rheine.de/media/www.rheine.de/org/med_1364/19115_dokumentation_mietspiegel_stand_2026_07_22.pdf (Dokumentation zum qualifizierten Mietspiegel 2026, Stand 22.07.2026); Startseite rheine.de (gilt rückwirkend ab 01.07.2026)",
-   "hinweis": "VPI-Fortschreibung des Mietspiegels 2024 (+4,4 %); Online-Rechner KEINE Wertedatei: lineare Regressionsfunktion mit stetigen Größen (Baujahr, Wohnfläche, Bodenrichtwert als Lagewert, Ausstattungs- und Modernisierungspunkte, × Gebäudefaktor × Indexfaktor 1,044, PDF-S. 16–17 des Mietspiegels 2026 https://www.rheine.de/media/www.rheine.de/org/med_1364/19144_mietspiegel_2026_a5_stand_2026-07-30.pdf) — vom Kern nicht abbildbar. „gilt als qualifizierter Mietspiegel bis zum 30. Juni 2028“ (S. 18)"
+   "hinweis": "VPI-Fortschreibung des Mietspiegels 2024 (+4,4 %); Online-Rechner M5 01.12.2026: Formel als Wertedatei (form formel, werte/05566076.json), kein Rechtevermerk im Dokument."
   },
   {
    "ags": "05382068",
