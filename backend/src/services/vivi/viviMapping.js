@@ -426,11 +426,18 @@ function nachVivi(daten, opt) {
     if (tz != null && tz > 0 && tz <= 100) notiz.push('Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % (' + eur(rund(betrag * tz / 100)) + '), senkt die Restschuld');
     if (b.repayment_free_months) notiz.push(b.repayment_free_months + ' Monate tilgungsfrei');
     if (notiz.length) b.notes = ('Aus DealPilot: ' + notiz.join(', ') + '.').slice(0, 2000);
+    /* v5390t5 · gemessen 30.11.2026 (T4/T5): ViVi nimmt notes beim Anlegen an, gibt sie aber in FinancingResource nicht
+       zurueck, man sieht sie ueber die Schnittstelle nie wieder. Der Tilgungszuschuss steht deshalb zusaetzlich in der
+       Bezeichnung, dem einzigen Textfeld, das ViVi auch zeigt und zurueckliefert. */
+    if (tz != null && tz > 0 && tz <= 100) {
+      const zus = ', Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' %';
+      b.name = (b.name.slice(0, 255 - zus.length) + zus);
+    }
     if (!start && kauf) hinweise.push('Beginn von ' + bez + ' fehlt, angesetzt ist der Übergang.');
     darlehen.push({ schluessel: schluessel, body: b });
     zeige('Darlehen', bez, eur(betrag) + ', ' + String(b.interest_rate).replace('.', ',') + ' % Zins' + (b.initial_repayment != null ? ', ' + String(b.initial_repayment).replace('.', ',') + ' % Tilgung' : '') + (tilgAus ? ', Tilgungsersatz' : '')
       + (b.repayment_free_months ? ', ' + b.repayment_free_months + ' Monate tilgungsfrei' : ''),
-      [b.fixed_interest_period != null ? 'Zinsbindung ' + b.fixed_interest_period + ' Jahre' : '', tz != null && tz > 0 ? 'Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % als Notiz, ViVi kennt kein eigenes Feld' : ''].filter(Boolean).join('. '));
+      [b.fixed_interest_period != null ? 'Zinsbindung ' + b.fixed_interest_period + ' Jahre' : '', tz != null && tz > 0 ? 'Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % in der Bezeichnung und als Notiz, ViVi kennt kein eigenes Feld dafür' : ''].filter(Boolean).join('. '));
   }
   darl('d1', 'Darlehen I', zahl(daten.d1), zahl(daten.d1z), zahl(daten.d1t), zahl(daten.d1_bindj), monatDatum(daten.d1_auszahl), daten.bank_inst, text(daten.d1_type) === 'tilgungsaussetzung', 'primary', { kurs: daten.d1_kurs, tfMon: daten.d1_tf_mon, stPct: daten.d1_st_pct, tzPct: daten.d1_tz_pct, kfw: text(daten.d1_type) === 'kfw', vertrag: daten.d1_vertrag });
   darl('d2', 'Darlehen II', zahl(daten.d2), zahl(daten.d2z), zahl(daten.d2t), zahl(daten.d2_bindj), monatDatum(daten.d2_auszahl), daten.d2_inst, text(daten.d2_type) === 'tilgungsaussetzung', 'parallel', { kurs: daten.d2_kurs, tfMon: daten.d2_tf_mon, stPct: daten.d2_st_pct, tzPct: daten.d2_tz_pct, kfw: text(daten.d2_type) === 'kfw', vertrag: daten.d2_vertrag });

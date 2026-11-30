@@ -126,7 +126,7 @@ async function vorschau(userId, objectId, opt) {
   return {
     optionen: optionenAntwort(po),
     status: v ? v.anlage_status : null,
-    gesperrt: !!(v && (v.anlage_status === 'fertig' || v.herkunft === 'zugeordnet')),
+    gesperrt: !!(v && v.anlage_status !== 'geloescht' && (v.anlage_status === 'fertig' || v.herkunft === 'zugeordnet')),   /* v5390t5 */
     ok: plan.ok, fehlt: plan.fehlt, hinweise: plan.hinweise, vorschau: plan.vorschau,
     anzahl: { einheiten: plan.einheiten.length, mietverhaeltnisse: plan.einheiten.filter(function (e) { return e.miete; }).length, darlehen: plan.darlehen.length },
     nutzlast: { projekt: plan.projekt, einheiten: plan.einheiten.map(function (e) { return { name: e.name, einheit: e.miete ? null : e.einheit, mietverhaeltnis: e.miete || null }; }), darlehen: plan.darlehen.map(function (d) { return d.body; }) }
@@ -449,9 +449,12 @@ async function abrufen(userId, objectId, opt) {
          rausnehmen“. Nur wenn ViVi das Objekt mit 404 ablehnt UND die vollstaendige Objektliste desselben Kontos es nicht
          mehr fuehrt (anderes Konto, Rechte oder eine weitere Seite der Liste loesen nie). Die Werte bleiben im Objekt. */
       if (e && e.code === 'nicht_gefunden' && await inViviGeloescht(cl, v, q)) {
-        await sp.loesen(userId, objectId);
-        await sp.protokoll({ user_id: userId, object_id: objectId, art: opt.takt ? 'takt' : 'abruf', anfragen: cl.zaehler.anfragen - vorher, ok: false, fehler: 'in ViVi geloescht, Verknuepfung geloest', dauer_ms: deps().jetzt() - t0 });
-        const g = fehler(410, 'in_vivi_geloescht', 'Dieses Objekt gibt es in ViVi nicht mehr. Die Verknüpfung ist gelöst, die Werte bleiben in DealPilot als deine Angaben.');
+        /* v5390t5 · Marcel 30.11.2026: nicht mehr stumm loesen, sondern Status 'geloescht' mit Hinweis und Neu-Uebertragen */
+        const GELOESCHT_TEXT = 'Dieses Objekt gibt es in ViVi nicht mehr. Deine Werte bleiben in DealPilot. Du kannst es neu übertragen oder mit einem anderen ViVi-Objekt verknüpfen.';
+        if (typeof sp.alsGeloeschtMarkieren === 'function') await sp.alsGeloeschtMarkieren(userId, objectId, GELOESCHT_TEXT);
+        else await sp.loesen(userId, objectId);
+        await sp.protokoll({ user_id: userId, object_id: objectId, art: opt.takt ? 'takt' : 'abruf', anfragen: cl.zaehler.anfragen - vorher, ok: false, fehler: 'in ViVi geloescht, Status geloescht', dauer_ms: deps().jetzt() - t0 });
+        const g = fehler(410, 'in_vivi_geloescht', GELOESCHT_TEXT);
         g.geloest = true;
         throw g;
       }

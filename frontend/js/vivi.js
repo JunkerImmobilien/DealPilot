@@ -153,6 +153,7 @@
         var v = V[String(o.id)], st, k = '';
         var adr = [o.str, o.hnr].filter(Boolean).join(' ') + (o.ort ? ', ' + o.ort : '');
         if (v && v.anlage_status === 'fertig') st = 'Mit ViVi verknüpft · ' + standText(v.letzter_abruf) + (v.letzter_fehler ? ' · ' + v.letzter_fehler : '');
+        else if (v && v.anlage_status === 'geloescht') { st = 'In ViVi gelöscht. Deine Werte bleiben in DealPilot.'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">Neu in ViVi anlegen</button><button type="button" class="btn btn-sm btn-ghost" data-vivi-obj="zuordnen" data-id="' + esc(o.id) + '">Verknüpfen</button>'; }   /* v5390t5 */
         else if (v && v.anlage_status === 'abgebrochen') { st = 'Übertragung unterbrochen. Ein neuer Versuch setzt an der letzten Stelle fort.'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">Fortsetzen</button>'; }
         else if (v) st = 'Übertragung läuft';
         else { st = 'Nicht mit ViVi verknüpft'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">In ViVi anlegen</button><button type="button" class="btn btn-sm btn-ghost" data-vivi-obj="zuordnen" data-id="' + esc(o.id) + '">Verknüpfen</button>'; }
@@ -276,10 +277,10 @@
         /* v3996 · in ViVi geloescht: das Backend hat die Verknuepfung schon geloest. Sperren weg, Werte bleiben. */
         if (e && e.code === 'in_vivi_geloescht') {
           if (window._currentObjKey !== key) return;
-          _stand = { verknuepft: false, status: null };
+          _stand = { verknuepft: false, status: 'geloescht' };   /* v5390t5 */
           try { if (window.DpViviFelder) window.DpViviFelder.setzen(_stand); } catch (x) {}
           leiste();
-          meldung(e.message || 'Dieses Objekt gibt es in ViVi nicht mehr. Die Verknüpfung ist gelöst.');
+          meldung(e.message || 'Dieses Objekt gibt es in ViVi nicht mehr. Deine Werte bleiben in DealPilot.');
           if (typeof window.saveObj === 'function') setTimeout(function () { try { if (window._currentObjKey === key) window.saveObj(); } catch (x) {} }, 300);
           return;
         }
@@ -521,6 +522,7 @@
           if (r && r.verknuepft) return { verknuepft: true, text: 'In ViVi verwaltet. ' + standText(r.letzter_abruf) + '. ' + reiterText(r.felder) };
           if (r && r.status === 'laeuft') return { laeuft: true };
           if (r && r.status === 'abgebrochen') return { verknuepft: false, unterbrochen: true, text: '' };   /* v4400 */
+          if (r && r.status === 'geloescht') return { verknuepft: false, geloescht: true, text: r.letzter_fehler || '' };   /* v5390t5 */
           return { verknuepft: false };
         });
       },
