@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:24:14.636Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:25:24.580Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-11-30",
@@ -1343,26 +1343,54 @@ window.DPS_VIDEOTHEK = {
    "id": "modul-21-portfolio-cockpit-und-pilot",
    "nr": "21",
    "kategorie": "Erweitert",
-   "titel": "Portfolio-Cockpit und Pilot",
-   "unterzeile": "Alle Objekte auf einer Seite, und ein Pilot, der sie kennt.",
-   "datei": "dealpilot-modul-21-portfolio-cockpit-und-pilot-v1130.mp4",
-   "dauer": 69,
+   "titel": "Portfolio-Cockpit und Baukasten",
+   "unterzeile": "Alle Objekte auf einer Seite, jedes als Karte.",
+   "datei": "dealpilot-modul-21-portfolio-cockpit-und-pilot-v1130d.mp4",
+   "dauer": 173,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 18,
+     "t": 20,
+     "titel": "Das Portfolio-Cockpit"
+    },
+    {
+     "t": 32,
+     "titel": "Wie wird gerechnet?"
+    },
+    {
+     "t": 46,
+     "titel": "Zwei Teil-Scores"
+    },
+    {
+     "t": 63,
+     "titel": "Bestand und Zielbild"
+    },
+    {
+     "t": 79,
      "titel": "Deine Kennzahlen"
     },
     {
-     "t": 30,
+     "t": 92,
      "titel": "Jedes Objekt als Karte"
     },
     {
-     "t": 43,
+     "t": 109,
+     "titel": "Die Rückseite"
+    },
+    {
+     "t": 123,
+     "titel": "Sortieren"
+    },
+    {
+     "t": 137,
      "titel": "Ansicht anpassen"
+    },
+    {
+     "t": 151,
+     "titel": "Der Baukasten"
     }
    ]
   },
@@ -1857,6 +1885,92 @@ window.DPS_VIDEOTHEK = {
     {
      "t": 63,
      "titel": "Gelesen, nicht getippt"
+    }
+   ]
+  },
+  {
+   "id": "modul-38-kfw-foerderung",
+   "nr": "38",
+   "kategorie": "Erweitert",
+   "titel": "KfW-Förderung in der Finanzierung",
+   "unterzeile": "Förderdarlehen als Darlehen II, tilgungsfreie Zeit und Zuschuss.",
+   "datei": "dealpilot-modul-38-kfw-foerderung-v1130d.mp4",
+   "dauer": 149,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 15,
+     "titel": "Das Beispiel"
+    },
+    {
+     "t": 33,
+     "titel": "Darlehen II"
+    },
+    {
+     "t": 47,
+     "titel": "Tilgungsfrei"
+    },
+    {
+     "t": 57,
+     "titel": "Tilgungsfreie Anlaufzeit"
+    },
+    {
+     "t": 71,
+     "titel": "Tilgungszuschuss"
+    },
+    {
+     "t": 82,
+     "titel": "Tilgungszuschuss"
+    },
+    {
+     "t": 97,
+     "titel": "Die Rate"
+    },
+    {
+     "t": 109,
+     "titel": "Die passenden Programme"
+    },
+    {
+     "t": 124,
+     "titel": "Die Zusage einlesen"
+    }
+   ]
+  },
+  {
+   "id": "modul-40-duplizieren-und-loeschen",
+   "nr": "40",
+   "kategorie": "Erweitert",
+   "titel": "Duplizieren und Löschen",
+   "unterzeile": "Direkt an der Objektkarte, mit Rückgängig.",
+   "datei": "dealpilot-modul-40-duplizieren-und-loeschen-v1130d.mp4",
+   "dauer": 116,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 34,
+     "titel": "Die Objektkarte"
+    },
+    {
+     "t": 48,
+     "titel": "Duplizieren"
+    },
+    {
+     "t": 62,
+     "titel": "Löschen?"
+    },
+    {
+     "t": 81,
+     "titel": "Rückgängig"
+    },
+    {
+     "t": 98,
+     "titel": "Nichts verloren"
     }
    ]
   },
