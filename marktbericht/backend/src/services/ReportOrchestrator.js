@@ -23,6 +23,7 @@ import { flaechenaufteilung, manuelleAufteilung } from '../lib/umrechnung_nrw.js
 import { groessenanpassung as ukAusRegister, naeherung as ukNaeherung,
          sperreSchliesstNaeherungAus } from '../lib/umrechnung_flaeche.js';   /* v2280, v2288 */
 import { wgfzAnpassung, wgfzNaeherung, wgfzAbleitung } from '../lib/umrechnung_wgfz.js';   /* v2361, v2377, v3293 */
+import { wohnungszahl as _d5Wohnungszahl } from '../lib/mietspiegel/naeherung.js';   /* D5 · F3 */
 import { zustaendig as niZoneZustaendig, holeZonen as niZonenHolen, waehleZone as niZoneWaehlen } from '../connectors/boris/ni-zone.js';   /* v2284 */
 /* v1073-WGAA-4 · Vorschlag fuer den Gartenland-Wertansatz aus dem
  * zustaendigen Grundstuecksmarktbericht. */
@@ -728,10 +729,15 @@ export const ReportOrchestrator = {
            /potenzial). Dasselbe Muster wie v2556b im Mietvergleich: Mittel aus der
            Einheitenliste, sonst Wohnflaeche / Einheiten. */
         let _wflAmt = ref.living_area;
-        if (/^mfh$|mehrfamilien/i.test(String(ref.property_type || '')) && !(ref.gewerbe && Number(ref.gewerbe.wfl_gewerbe) > 0)) {
+        /* D5 · F3 · 30.11.2026 · auch ZFH, DHH und EFH mit Einheiten staffeln nach WOHNUNGSgroesse, dieselbe Regel
+           wie die Naeherung (wohnungszahl): ZFH ohne Angabe 2, RH/ETW nie geteilt. Vorher nur MFH: ein ZFH 195 m²
+           fiel in Huellhorst in die oberste Klasse (4,10 statt 4,73 €/m²). */
+        const _d5Art = ref.property_subtype || ref.property_type;
+        const _d5N = /^mfh$|mehrfamilien/i.test(String(ref.property_type || '')) ? (Number(ref.units) || 1) : _d5Wohnungszahl(_d5Art, ref.units);
+        if (_d5N > 1 && !(ref.gewerbe && Number(ref.gewerbe.wfl_gewerbe) > 0)) {
           const _eh = Array.isArray(ref.einheiten_miete) ? ref.einheiten_miete.map((e) => Number(e && e.wfl)).filter((x) => x > 0) : [];
           if (_eh.length) _wflAmt = _eh.reduce((a, x) => a + x, 0) / _eh.length;
-          else if (Number(ref.units) > 1) _wflAmt = Number(ref.living_area) / Number(ref.units);
+          else _wflAmt = Number(ref.living_area) / _d5N;
         }
         _amtMieteEin = {
           ags: ref.ags || null,   /* v1071-WZUS-5 */

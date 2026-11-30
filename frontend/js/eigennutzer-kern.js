@@ -337,7 +337,8 @@
     var art = String(e.objektart || 'efh').toLowerCase();
     var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
-      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' ? 0 : 15),
+      /* D5 · R2 · hat die Route die Haus-Regel des Mietspiegels schon angewandt, kein zweiter Pauschal-Zuschlag */
+      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' || d.hausRegelEnthalten ? 0 : 15),
       lage_score: lageAusMarkt(d), zustand: e.zustand, weg: e.weg, wert: e.wert,
       /* nn6 · ortsgenaue Nebenkosten (ohne Heizung), Rückfall bleibt die Pauschale im Kern */
       nebenkosten_qm: d.nebenkosten && d.nebenkosten.qm > 0 ? { wert: d.nebenkosten.qm, posten: d.nebenkosten.posten || null,
@@ -376,9 +377,13 @@
       if (IR['10']) { d.zinsStand = j.abgerufen || null; d.zinsBindungen = Object.keys(IR).map(Number).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
         d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
     }).catch(function () {});
-    var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : ''))
+    var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : '')
+      /* D5 · R2 · Objektart (und Wohnungen) an die Route: Haus ab 180 m² mit Ersatzklasse, Haus-Regel des Mietspiegels */
+      + (/^(efh|zfh|dhh|rh|etw|haus)$/.test(String(opt.objektart || '').toLowerCase()) ? '&objektart=' + String(opt.objektart).toLowerCase() : '')
+      + (num(opt.einheiten) > 0 ? '&einheiten=' + Math.round(num(opt.einheiten)) : ''))
       .then(function (r) { return r.json(); }).then(function (j) {
-        if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung'; }
+        if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung';
+          d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten; }   /* D5 · R2 */
         if (j.makrolage && j.makrolage.wert != null) d.makro = j.makrolage.wert;
         if (j.leerstand && j.leerstand.ton) d.leer = j.leerstand.ton;
         if (j.bevoelkerung && j.bevoelkerung.wert != null) d.bev = j.bevoelkerung.wert;

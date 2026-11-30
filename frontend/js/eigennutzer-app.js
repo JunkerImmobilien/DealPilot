@@ -210,7 +210,7 @@
     rechnetGerade = true;
     var mitWert = function () { var W = wertInfo(); var x = Object.assign({}, e, { wert: W ? { betrag: W.betrag } : null }); R = E.rechne(x, D); };
     /* erst ohne Warten auf den Marktbericht rechnen (der erste Abruf des Umfelds dauert), dann mit Wert nachziehen */
-    E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte') }).then(function (d) { D = d; mitWert(); })
+    E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte'), objektart: e.objektart }).then(function (d) { D = d; mitWert(); })
       .catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen(); hausScoreMerken();
         var vorher = B; wertHolen().then(function () { if (B !== vorher && D) { mitWert(); zeichnen(); hausScoreMerken(); } }); });
   }

@@ -1287,7 +1287,7 @@
     if (!window.Auth || typeof Auth.apiCall !== 'function') return null;
     var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
     /* D4 · mit erfassten Einheiten ist fl die Wohnungsgröße, die Zahl der Wohnungen sagt der Route „keine Haus-Regel“ */
-    var flQ = ganz ? '&wfl_objekt=' + fl + (zahl(wert('einheiten')) > 0 ? '&einheiten=' + Math.round(zahl(wert('einheiten'))) : '') : '&wfl=' + fl + (_nE > 1 ? '&einheiten=' + _nE : '');
+    var flQ = ganz ? '&wfl_objekt=' + fl + (zahl(wert('einheiten')) > 0 ? '&einheiten=' + Math.round(zahl(wert('einheiten'))) : '') : '&wfl=' + fl + (_nE >= 1 ? '&einheiten=' + _nE : '');   /* D5 · F4: auch bei genau 1 erfassten Einheit, sonst setzt die Route beim ZFH 2 an */
     _msWerte[k] = Auth.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(g) + '&baujahr=' + bj + flQ + msMerkmalQuery(), { method: 'GET' }).then(function (a) {
       _msWerte[k] = a && a.werte ? a.werte : null;
       _msNz[k] = a && a.naeherung ? a.naeherung : null;   /* v3266 */

@@ -76,9 +76,13 @@ export function istHausArt(art) {
     Häuser mit Einliegerwohnung zählen die angegebenen Einheiten, ohne Angabe eine (bzw. zwei bei Einliegerwohnung). */
 export function wohnungszahl(art, einheiten) {
   const s = String(art || '').toLowerCase().trim();
-  if (/^(rh|reh|rmh|etw)$/.test(s) || /reihen|eigentumswohnung/.test(s)) return 1;
+  /* D5 · auch „wohnung"/„whg" (Mapper-Wert der ETW) ist nie geteilt — „Einliegerwohnung" bleibt ein Haus */
+  if (/^(rh|reh|rmh|etw|whg|wohnung)$/.test(s) || /reihen|eigentumswohnung/.test(s)) return 1;
+  if (/wohnung/.test(s) && !/einlieger|haus/.test(s)) return 1;
   const n = num(einheiten);
-  if (n !== null && n >= 1) return Math.round(n);
+  /* D5 · ein Haus (EFH, ZFH, DHH) mit mehr als 3 Wohnungen ist eine Fehleingabe: wie der Deal-Check (weWert) wird die Angabe
+     verworfen, es gilt der Begriff (ZFH 2, sonst 1). Wer mehr Wohnungen hat, waehlt MFH. */
+  if (n !== null && n >= 1 && !(istHausArt(s) && !/^mfh$/.test(s) && n > 3)) return Math.round(n);
   if (/^zfh$/.test(s) || /zweifamilien|einlieger/.test(s)) return 2;
   return 1;
 }

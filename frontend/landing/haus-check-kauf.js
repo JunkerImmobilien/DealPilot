@@ -134,7 +134,7 @@
     warteBezahlt(t, 10).then(function () {
       meldung('Bezahlt. Wert, Beleihungswert und Umfeld werden gerechnet, das dauert bis zu einer Minute …');
       var Z = E.ZSTUFE || {};
-      return E.daten(e.plz, e.bj, e.wfl, { mod_punkte: e.zstufe && Z[e.zstufe] ? Z[e.zstufe].punkte : null });
+      return E.daten(e.plz, e.bj, e.wfl, { mod_punkte: e.zstufe && Z[e.zstufe] ? Z[e.zstufe].punkte : null, objektart: e.objektart });
     }).then(function (dd) {
       d = dd;
       var vor = E.rechne({ kp: e.kp, wfl: e.wfl, bj: e.bj, ek: e.ek, netto: e.netto, plz: e.plz, objektart: e.objektart, bindung: e.bindung, zins_eigen: e.zins_eigen, tilgung: e.tilgung }, d);

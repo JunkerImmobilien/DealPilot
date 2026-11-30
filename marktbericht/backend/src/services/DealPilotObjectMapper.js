@@ -473,7 +473,10 @@ export const DealPilotObjectMapper = {
       /* v1437: Wohneinheiten fehlten - der Ertragswert setzt die Verwaltungskosten
          je BEWERTETER Einheit an (Anlage 3 ImmoWertV) und rechnete auf dem Objektweg
          ohne sie am Durchschnitt. Der Sprechlauf fragt sie beim MFH jetzt ab. */
-      units: num(pick(d, ['einheiten', 'units'])),
+      /* D5 · „Einfamilienhaus mit Einliegerwohnung" ohne Angabe: zwei Wohnungen, wie naeherung.js wohnungszahl (das Wort ging
+         sonst im Subtype „efh" verloren und der Wertkern rechnete eine Wohnung, die Route zwei) */
+      units: num(pick(d, ['einheiten', 'units'])) != null ? num(pick(d, ['einheiten', 'units']))
+        : (/einlieger/i.test(String(pick(d, ['objart', 'objektart']) || '')) ? 2 : null),
       /* v3945 · Wohnungseigentum: Wohnungen im ganzen Gebaeude (eigenes Feld wohnungen_geb), nur fuer die Staffel
          des Liegenschaftszinses (zweigwahl.wohnungenImGebaeude). NICHT units: units teilt die Wohnflaeche. */
       wohnungen_im_gebaeude: num(pick(d, ['wohnungen_geb', 'wohnungen_im_gebaeude'])),

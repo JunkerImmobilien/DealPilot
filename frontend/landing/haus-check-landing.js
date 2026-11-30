@@ -131,7 +131,7 @@
     /* pp6 · während die Daten kommen, sagt der Knopf, dass gerechnet wird; gedreht wird erst mit dem fertigen Ergebnis */
     var sb = document.getElementById('egStart'), sbText = sb.textContent; sb.disabled = true; sb.textContent = 'Wird geprüft …';
     var fertig = function () { sb.disabled = false; sb.textContent = sbText; };
-    E.daten(e.plz, e.bj, e.wfl, { mod_punkte: modP }).then(function (d) { fertig(); var r = E.rechne(e, d); if (!r.ok) return; zeige(r); zusatz(r, d, e); drehe(true); }, fertig);
+    E.daten(e.plz, e.bj, e.wfl, { mod_punkte: modP, objektart: e.objektart }).then(function (d) { fertig(); var r = E.rechne(e, d); if (!r.ok) return; zeige(r); zusatz(r, d, e); drehe(true); }, fertig);
   }
   document.getElementById('egStart').addEventListener('click', start);
 
