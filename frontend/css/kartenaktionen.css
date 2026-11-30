@@ -15,8 +15,8 @@
    bringt die ID-Spezifität mit, und die Klasse .sbc-akt dreifach, damit sie auch
    die doppelten Attributketten aus layout-varianten.css (v1929a) überstimmt.
 
-   Farben: Grund der Karte ist in beiden Fassungen dunkel (Schiene und Schublade),
-   außer in der hellen Schublade (body.dp-chrome-hell aside.sidebar, Karte #F6F2E9).
+   Farben: Grund der Karte ist in beiden Fassungen und beiden Layouts dunkel,
+   gemessen rgb(14,13,11). Eine helle Variante gibt es deshalb nicht (siehe unten).
    Gold nur als Whitelabel-Token, Rot bleibt Statusfarbe.
    ══════════════════════════════════════════════════════════════════════════════ */
 
@@ -97,25 +97,6 @@ html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-geht .
   }
 }
 
-/* ── Helle Schublade: Karte creme (#F6F2E9), also dunkle Symbole auf weiß ── */
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt {
-  background: #FFFFFF !important; border-color: rgba(42,39,39,.32) !important; color: #2A2727 !important;
-  box-shadow: 0 1px 2px rgba(42,39,39,.18) !important;
-}
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-dup:hover {
-  background: #FBF6E9 !important; border-color: var(--wl-b8932f, #b8932f) !important; color: var(--wl-b8932f, #b8932f) !important;
-}
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-del:hover {
-  background: #FBEAE8 !important; border-color: #B8625C !important; color: #A2433B !important;
-}
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions.sbc-actions:is(.sbc-fragt, .sbc-geht) {
-  background: #F6F2E9 !important; box-shadow: -10px 0 12px #F6F2E9 !important;
-}
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-frage-text { color: #A2433B !important; }
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions.sbc-geht .sbc-frage-text { color: #2A2727 !important; }
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-ja {
-  background: #D8564C !important; border-color: #D8564C !important; color: #FFFFFF !important;
-}
-html body:is(.dp-chrome-hell, [data-dp-skin="hell"]) aside.sidebar#sidebar .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-zurueck {
-  color: var(--wl-b8932f, #b8932f) !important; border-color: var(--wl-b8932f, #b8932f) !important;
-}
+/* Keine eigene helle Fassung: gemessen 30.11.2026 liegt die Karte in Aktenmappe und Kanzlei,
+   dunkel und hell, 1440 und 390 px immer auf rgb(14,13,11). Die alte Regel
+   body.dp-chrome-hell aside.sidebar .sb-card { #F6F2E9 } greift in keinem der beiden Layouts. */
