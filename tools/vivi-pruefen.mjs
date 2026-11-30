@@ -1733,6 +1733,27 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   ok(m6.rent === 655 && !(m6.aenderungen || []).length && !gepl.hinweise.some((h) => /passen die Mieterhöhungen nicht/.test(h)),
     'T3-11 geplante Erhöhung 01.02.2027: heutige Miete 655 €, kein „passen nicht“, die Planung bleibt bei Mieterhöhung in ViVi');
 }
+{
+  /* T3-12/13: 422 „Einheit nicht anlegen“ → Einheit über /units, Mietverhältnis mit unit_id, genau einmal; andere 422 unverändert */
+  const DI = require(P('backend/src/services/vivi/viviDienst.js'));
+  const lauf = async (fehlerText) => {
+    const rufe = [];
+    const cl = { post: async (pfad, body) => {
+      rufe.push(pfad + (body.unit_id ? ' mit unit_id' : ''));
+      if (/rental-units$/.test(pfad) && !body.unit_id) { const e = new Error('422'); e.code = 'ungueltig'; e.details = fehlerText; throw e; }
+      if (/units$/.test(pfad) && !/rental/.test(pfad)) return { data: { id: 'unt_neu' } };
+      return { data: { id: 'rtu_neu', unit_id: body.unit_id } };
+    } };
+    const g = {}, gz = {};
+    try { const r = await DI._mietverhaeltnisAnlegen(cl, '/projects/prj_x', { rent: 635 }, { identifier: 'WE 2 · EG rechts', unit_type: 'residential' }, {}, g, gz); return { rufe, r, g, gz }; }
+    catch (e) { return { rufe, fehler: e.code, g, gz }; }
+  };
+  const a = await lauf('Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.');
+  ok(a.rufe.join(' | ') === '/projects/prj_x/rental-units | /projects/prj_x/units | /projects/prj_x/rental-units mit unit_id' && a.g.unit_id === 'unt_neu' && a.r.data.id === 'rtu_neu' && a.gz.einheiten === 1,
+    'T3-12 ViVi 422 „Einheit nicht anlegen“: Einheit zuerst, dann Mietverhältnis mit unit_id (' + a.rufe.join(' | ') + ')');
+  const b = await lauf('Mietbeginn liegt nach Mietende.');
+  ok(b.fehler === 'ungueltig' && b.rufe.length === 1, 'T3-13 Gegenprobe: ein anderer 422 bleibt ein Abbruch ohne zweite Anfrage');
+}
 
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
 process.exit(rot ? 1 : 0);

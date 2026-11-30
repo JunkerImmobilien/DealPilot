@@ -152,6 +152,23 @@ async function aenderungenSenden(cl, P, z, liste, q, gezaehlt, merke) {
   }
 }
 
+/* v5350t3 · 30.11.2026 (T3, Musterpark 21): ViVi lehnte ein Mietverhältnis, das seine Einheit mit anlegen sollte, mit 422 ab:
+   „Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.“ (WE 2, mit Stellplatz). Laut Spezifikation geht
+   das, gemessen geht es nicht mehr, WE 1 auf der vorhandenen Einheit ging durch. Dann wird die Einheit erst über den erlaubten
+   Pfad /units angelegt und das Mietverhältnis mit unit_id wiederholt, genau einmal. Andere 422 laufen weiter wie bisher. */
+async function mietverhaeltnisAnlegen(cl, P, rumpf, einheit, q, g, gezaehlt) {
+  try { return await cl.post(P + '/rental-units', rumpf, q); }
+  catch (e) {
+    const t = e && e.details != null ? String(typeof e.details === 'string' ? e.details : JSON.stringify(e.details)) : '';
+    if (!(e && e.code === 'ungueltig' && !rumpf.unit_id && einheit && /Einheit nicht anlegen/i.test(t))) throw e;
+    const u = await cl.post(P + '/units', einheit, q);
+    const uid = u && u.data && u.data.id;
+    if (!uid) throw fehler(502, 'antwort_ohne_id', 'ViVi hat die Einheit ohne ID bestätigt.');
+    g.unit_id = uid; gezaehlt.einheiten = (gezaehlt.einheiten || 0) + 1;
+    return await cl.post(P + '/rental-units', Object.assign({}, rumpf, { unit_id: String(uid) }), q);
+  }
+}
+
 async function anlegen(userId, objectId, opt) {
   opt = opt || {};
   const o = await objekt(userId, objectId);
@@ -217,7 +234,7 @@ async function anlegen(userId, objectId, opt) {
             else {
               const rumpf = Object.assign({}, v); delete rumpf.aenderungen;
               if (g.unit_id) rumpf.unit_id = String(g.unit_id);
-              const r = await cl.post(P + '/rental-units', rumpf, q);
+              const r = await mietverhaeltnisAnlegen(cl, P, rumpf, e.einheit, q, g, gezaehlt);
               fz.rental_id = r && r.data && r.data.id;
               g.unit_id = (r && r.data && r.data.unit_id) || g.unit_id;
               if (!fz.rental_id) throw fehler(502, 'antwort_ohne_id', 'ViVi hat das frühere Mietverhältnis ohne ID bestätigt.');
@@ -239,7 +256,7 @@ async function anlegen(userId, objectId, opt) {
           else {
             const rumpf = Object.assign({}, e.miete); delete rumpf.aenderungen;   /* v4210 · die Erhoehungen gehen danach als Mietaenderung */
             if (g.unit_id) rumpf.unit_id = String(g.unit_id);
-            const r = await cl.post(P + '/rental-units', rumpf, q);
+            const r = await mietverhaeltnisAnlegen(cl, P, rumpf, e.einheit, q, g, gezaehlt);
             g.rental_id = r && r.data && r.data.id;
             g.unit_id = (r && r.data && r.data.unit_id) || g.unit_id;
             if (!g.rental_id) throw fehler(502, 'antwort_ohne_id', 'ViVi hat das Mietverhältnis ohne ID bestätigt.');
@@ -790,5 +807,6 @@ module.exports = {
   ANBIETER, verbindungMeta, verbindungSpeichern, verbindungLoeschen, probe, vorschau, anlegen, zuordnen, projekte,
   abrufen, werte, loesen, taktLauf, starteTakt, _setzeDeps, alsAntwort, planOptionen,
   steuerEinstellung, steuerEinstellungSpeichern, steuerLesen, mieterhoehung, MIET_ART, importierbar, importieren, bewirtschaftungZumKauf, IMPORT_VORSCHAU_MAX,
+  _mietverhaeltnisAnlegen: mietverhaeltnisAnlegen,   /* v5350t3 · nur für tools/vivi-pruefen.mjs */
   _deps: deps, _token: token   /* v4130 · viviAuskunft.js (Co-Pilot, nur lesen) nutzt dieselben Abhaengigkeiten */
 };
