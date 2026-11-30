@@ -250,6 +250,21 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   ok(/Darlehen beim Kauf/.test(kH) && /Eigenkapital\s+(deine Angabe\s+)?(−\s+)?10\.000 €/.test(kH) && !/34\.400 €/.test(kH), 'h6: Bericht zeigt EK 10.000 € und Darlehen beim Kauf, nirgends 34.400 €');
   const kO = (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, eK, { ek_eingetragen: false }), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ');
   ok(!/Darlehen beim Kauf/.test(kO), 'h6: Gegenprobe ohne eingetragenes EK: Beschriftung bleibt „Darlehen“');
+  /* h7 · Nachrüstpflichten nach dem Kauf nur, wo sie greifen (GModG Fassung 29.07.2026: § 35 oberste Geschossdecke,
+     § 69 Abs. 2 bis 4 Leitungen, Kessel-Austauschpflicht und 65-%-Regel aufgehoben). Marcel 30.11.2026 zu 2026-1132. */
+  const h7tx = async (x) => (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, x), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const neuB = await h7tx({ bj: 2007, keller: 'nein', dach: '1' });
+  ok(/Keine Nachrüstpflicht nach dem Kauf/.test(neuB) && !/Pflicht nach dem Kauf, falls/.test(neuB) && !/Leitungen im Keller/.test(neuB) && !/\(Pflicht nach Kauf\)/.test(neuB), 'h7: Baujahr 2007 ohne Keller: keine Nachrüstpflicht, keine Keller-Leitungen, kein Prüfpunkt Pflicht nach Kauf');
+  ok(!/Austauschpflicht nach 30 Jahren/.test(neuB) && !/65 % erneuerbarer Energie/.test(neuB) && /Gebäudemodernisierungsgesetz/.test(neuB) && /§ 43 GModG/.test(neuB), 'h7: keine aufgehobenen Regeln (30-Jahre-Austausch, 65 %), Stand GModG');
+  ok(!/Heizung ab 30 Jahren tauschen/.test(neuB), 'h7: Zustand Baujahr 1995 bis 2009 ohne Austausch-Satz');
+  const alt = await h7tx({ bj: 1975, keller: 'ja', dach: '2' });
+  ok(/Pflicht nach dem Kauf, falls noch nicht erledigt/.test(alt) && /oberste Geschossdecke zum unbeheizten Dachboden/.test(alt) && /leitungen im Keller, falls er unbeheizt ist/i.test(alt) && /nur, wo der Mindestwärmeschutz fehlt/.test(alt), 'h7: Altbau 1975 mit Keller und kaltem Dachboden: Pflicht mit Bedingung');
+  const unb = await h7tx({ bj: 1975, keller: null, dach: null });
+  ok(/falls darüber ein unbeheizter Dachboden liegt/.test(unb) && /etwa einem unbeheizten Keller/.test(unb) && !/Leitungen im Keller, falls er/.test(unb), 'h7: Keller und Dach unbekannt: nur als Prüfpunkt formuliert');
+  const ohneK = await h7tx({ bj: 1975, keller: 'nein', dach: '2' });
+  ok(/unbeheizten Räumen wie Garage oder Dachboden/.test(ohneK) && !/im Keller/.test(ohneK), 'h7: Altbau ohne Keller: Leitungen in unbeheizten Räumen, nicht im Keller');
+  const etw = await h7tx({ bj: 1975, objektart: 'etw', gsfl: null });
+  ok(!/Nachrüstpflicht|Pflicht nach dem Kauf/.test(etw), 'h7: ETW ohne Nachrüstpflicht-Hinweis');
 }
 
 /* 10 · Spiegel im Backend gleich der Quelle */

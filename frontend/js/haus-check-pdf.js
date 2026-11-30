@@ -123,7 +123,27 @@
     var lText = LB.quote != null ? 'Wohnkosten ' + pct(LB.quote, 1) + ' vom Netto-Einkommen.' : abGruen ? 'Gut tragbar ab ' + eur(abGruen) + ' Netto im Monat, knapp ab ' + eur(abGelb) + '.' : 'Ohne Einkommen keine Note.';
     var gr = function (k, s, t) { return '<div class="gr"><span>' + k + '</span><div class="bal"><i style="width:' + (s == null ? 0 : s) + '%;background:' + farbe(s) + '"></i></div><b>' + (s == null ? '–' : s) + '</b><p>' + t + '</p></div>'; };
     var wissen = (H.urteil || []).slice(1).map(function (t) { return '<li>' + esc(t) + '</li>'; });
-    if (!ETW) wissen.push('<li><b>Pflicht nach dem Kauf:</b> Nach dem Eigentümerwechsel hast du zwei Jahre Zeit, die oberste Geschossdecke und die Leitungen im Keller zu dämmen, falls das noch nicht geschehen ist.</li>');
+
+    /* h7 · Nachrüstpflichten nach dem Kauf nur, wo sie greifen. Gebäudemodernisierungsgesetz (GModG, vormals GEG) in der
+       Fassung vom 29.07.2026: § 35 oberste Geschossdecke (nur ohne Mindestwärmeschutz nach DIN 4108-2, erfüllt auch durch
+       gedämmtes Dach, Abs. 3 zwei Jahre nach Eigentümerwechsel, Abs. 4 entfällt ohne Wirtschaftlichkeit), § 69 Abs. 2 bis 4
+       ungedämmte Leitungen in unbeheizten Räumen. Die Kessel-Austauschpflicht (§ 72 a. F.) und die 65-%-Regel (§ 71 a. F.)
+       sind aufgehoben. Baujahr ab 2002 (Energieeinsparverordnung): Mindestwärmeschutz und Leitungsdämmung waren beim Bau
+       Pflicht, eine Nachrüstpflicht entsteht dann nicht. Marcel 30.11.2026 zu 2026-1132 (2007, KfW 40, kein Keller). */
+    var NR = (function () {
+      if (ETW) return null;
+      if (BJ && BJ >= 2002) return { keine: true };
+      var t = [];
+      t.push(O.dach === '2' ? 'die oberste Geschossdecke zum unbeheizten Dachboden'
+        : O.dach === '1' || O.dach === '3' ? 'die oberste Geschossdecke oder das Dach darüber'
+        : 'die oberste Geschossdecke, falls darüber ein unbeheizter Dachboden liegt');
+      t.push(O.keller === 'ja' ? 'ungedämmte Heizungs- und Warmwasserleitungen im Keller, falls er unbeheizt ist'
+        : O.keller === 'nein' ? 'ungedämmte Heizungs- und Warmwasserleitungen in unbeheizten Räumen wie Garage oder Dachboden'
+        : 'ungedämmte Heizungs- und Warmwasserleitungen in unbeheizten Räumen, etwa einem unbeheizten Keller');
+      return { keine: false, teile: t };
+    })();
+    if (NR && NR.keine) wissen.push('<li><b>Keine Nachrüstpflicht nach dem Kauf:</b> Baujahr ' + D.jahr(O.baujahr) + ', gebaut nach der Energieeinsparverordnung. Dämmung der obersten Geschossdecke und der Leitungen war beim Bau schon vorgeschrieben.</li>');
+    else if (NR) wissen.push('<li><b>Pflicht nach dem Kauf, falls noch nicht erledigt:</b> Innerhalb von zwei Jahren nach dem Eigentümerwechsel dämmst du ' + NR.teile.join(' und ') + '. Das gilt nur, wo der Mindestwärmeschutz fehlt.</li>');
     seite('Kurzurteil', '<p class="ober">' + kapNr() + ' · Kurzurteil</p><h2>Ist das Haus gut? ' + esc(H.haus.stufe.wort) + ', ' + H.haus.score + ' von 100.</h2>'
       + '<p class="unter">Vier Fragen, die für dich als Selbstnutzer zählen. Jede Frage hat eine eigene Note.</p><div class="gruppen">'
       + (g.preis ? gr('Preis', g.preis.score, (H.miete.faktor ? 'Du zahlst ' + zahl(H.miete.faktor, 1) + ' Jahresmieten. Üblich sind rund 22 bis 26. ' : '') + (g.preis.abweichung_pct != null ? 'Der Kaufpreis liegt ' + (g.preis.abweichung_pct > 0 ? pct(g.preis.abweichung_pct, 1) + ' über' : pct(-g.preis.abweichung_pct, 1) + ' unter') + ' dem Wert.' : '')) : '')
@@ -358,10 +378,9 @@
     var zs = '<p class="ober">' + kapNr() + ' · Zustand, Energie und Sanierung</p><h2>Was in den nächsten Jahren auf dich zukommt</h2>'
       + '<div class="zwei"><div><h3 style="margin-top:0">Typisch für Baujahr ' + D.jahr(O.baujahr) + '</h3><ul class="p">' + g.zustand.punkte.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>'
       + '<div><h3 style="margin-top:0">Aus deinen Angaben</h3><ul class="p">' + ang.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></div></div>'
-      + '<h3>Heizung und Gebäudeenergiegesetz</h3><table class="eng">'
-      + zeile('Austauschpflicht nach 30 Jahren', 'Öl- und Gaskessel, gilt nicht für Brennwert- und Niedertemperaturkessel', O.heizung_baujahr ? (new Date().getFullYear() - O.heizung_baujahr >= 30 ? 'prüfen' : 'keine') : 'Typenschild')
-      + zeile('Beim Tausch', 'neue Heizung mit 65 % erneuerbarer Energie, Übergangsfristen je nach Wärmeplanung der Gemeinde', 'ab Tausch')
-      + (!ETW ? zeile('Nach dem Eigentümerwechsel', 'oberste Geschossdecke und Leitungen im Keller dämmen, falls noch nicht geschehen', '2 Jahre') : '')
+      + '<h3>Heizung und Gebäudemodernisierungsgesetz</h3><table class="eng">'
+      + zeile('Neue Öl- oder Gasheizung', 'beim Einbau ab dem 29.07.2026 steigt der Pflichtanteil aus Biobrennstoff oder Wasserstoff von 10 % ab 2029 auf 60 % ab 2040 (§ 43 GModG). Die frühere Austauschpflicht für alte Kessel ist entfallen.', 'nur bei Einbau')
+      + (NR ? zeile('Nach dem Eigentümerwechsel', NR.keine ? 'keine Nachrüstpflicht, Baujahr ab 2002 nach der Energieeinsparverordnung gebaut' : 'Dämmen: ' + esc(NR.teile.join(' und ')) + '. Gilt nur, wo der Mindestwärmeschutz fehlt.', NR.keine ? 'keine' : '2 Jahre') : '')
       + (HZ.kwh_qm ? zeile('Heizkosten heute', zahl(HZ.kwh_qm * O.wfl) + ' kWh im Jahr × ' + zahl(HZ.ct / 100, 2) + ' €/kWh, ' + esc(HZ.herkunft || ''), eur(HZ.kwh_qm * O.wfl * HZ.ct / 100) + ' im Jahr') : '') + '</table>';
     if (BJ) zs += '<h3>Bauteile nach Alter</h3><table class="eng"><tr><th>Bauteil</th><th>worauf achten</th><th class="z">Alter</th></tr>'
       + [['Heizung', 'Typenschild, Wartung, Schornsteinfeger'], ['Dach', 'Eindeckung, Rinnen, Dämmung'], ['Fenster', 'Dichtungen, Beschläge, Verglasung'], ['Fassade', 'Risse, Feuchte, Algen'], ['Elektrik', 'Fehlerstromschutzschalter, Schutzleiter'], ['Bäder und Leitungen', 'Material der Rohre, Feuchte']]
@@ -437,7 +456,7 @@
     var links = grp.filter(function (G) { return G.art !== 'allgemein'; }), rechts = grp.filter(function (G) { return G.art === 'allgemein'; });
     var eigen = '<h3 style="margin-top:0">Aus deinen Angaben</h3><ul class="check">'
       + (O.heizung_baujahr ? '<li>Heizung von ' + esc(O.heizung_baujahr) + ': Typenschild, Wartung</li>' : '<li>Heizung: Baujahr vom Typenschild notieren</li>')
-      + (!ETW ? '<li>Oberste Geschossdecke gedämmt? <small>(Pflicht nach Kauf)</small></li>' : '') + '<li>Wohnflächenberechnung zeigen lassen</li></ul>';
+      + (NR && !NR.keine ? '<li>Oberste Geschossdecke und Leitungen in unbeheizten Räumen gedämmt? <small>(Pflicht nach Kauf)</small></li>' : '') + '<li>Wohnflächenberechnung zeigen lassen</li></ul>';
     seite('Besichtigung', '<p class="ober">' + kapNr() + ' · Checkliste für die Besichtigung</p><h2>Zum Ausdrucken und Abhaken</h2>'
       + '<div class="zwei"><div>' + eigen + links.map(function (G) { return liste(G, 6, false); }).join('') + '</div>'
       + '<div>' + rechts.map(function (G) { return liste(G, 10, true); }).join('')
