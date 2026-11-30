@@ -2038,7 +2038,7 @@
     mv_letzte_erhoehung: 'Letzte Erhöhung', mv_kaution: 'Kaution', nk_vorauszahlung: 'Nebenkosten', stellplatz_miete: 'Stellplatzmiete' };
   var ABW_ZAHL = { ist: '€', wfl: 'm²', zimmer: '', mv_kaution: '€', nk_vorauszahlung: '€', stellplatz_miete: '€' };
   var _abw = [];
-  function abwVon(e) { for (var i = 0; i < _abw.length; i++) if (_abw[i].e === e) return _abw[i]; return null; }
+  function abwVon(e) { for (var i = 0; i < _abw.length; i++) if (_abw[i].e === e && _abw[i].felder.length) return _abw[i]; return null; }
   function abwWert(k, v) {
     if (v == null || String(v).trim() === '') return '–';
     if (k in ABW_ZAHL) return zahl(v).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + (ABW_ZAHL[k] ? ' ' + ABW_ZAHL[k] : '');
@@ -2102,7 +2102,10 @@
            weil die Vorgabe-Art schon gesetzt war. Bei einer bestehenden Zeile bleibt die eigene Angabe. */
         var hat = String(e[k] == null ? '' : e[k]).trim() !== '';
         if (!neu && hat && k !== 'status') {
-          if (ABW_FELDER[k] && !abwGleich(k, e[k], v)) felder.push({ k: k, alt: e[k], neu: String(v) });   /* v5260f3 */
+          /* „unbefristet“ ist die Lesart, wenn eine Mieterliste keine Vertragsart nennt (gemessen Musterpark 21: WE 4 Staffel,
+             WE 5 Index, die Liste ohne Spalte Vertragsart). Gegen eine eigene Staffel oder Index ist das keine Abweichung. */
+          var _nurVorgabe = k === 'mv_art' && String(v) === 'unbefristet';
+          if (ABW_FELDER[k] && !_nurVorgabe && !abwGleich(k, e[k], v)) felder.push({ k: k, alt: e[k], neu: String(v) });   /* v5260f3 */
           return;
         }
         e[k] = String(v);
