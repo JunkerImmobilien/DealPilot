@@ -197,7 +197,11 @@
   /* V1 26.11.2026 · Kapitelnummer laufend vergeben: nach Szenen ohne Bauchbinde sprang die Zahl (2 auf 4, 7 auf 9). */
   var _nrFuer = null, _nrMap = {}, _nrN = 0;
   function kapNr(i) { if (_nrFuer !== _aktiv) { _nrFuer = _aktiv; _nrMap = {}; _nrN = 0; } if (!(i in _nrMap)) _nrMap[i] = _nrN++; return _nrMap[i]; }
+  /* V5 30.11.2026 · Kundentext ohne Gedankenstrich (Marcel): auch was live aus der App gelesen wird (z. B. ein Maßstab
+     „… — grobe Orientierung …“) kommt so nicht mehr ins Bild. Bereiche wie 5–6 % bleiben (ohne Leerzeichen). */
+  function ohneStrich(t) { return String(t == null ? '' : t).replace(/\s+[—–]\s+/g, ', ').replace(/—/g, ', '); }
   function zeile(kick, text, i, n) {
+    kick = ohneStrich(kick); text = ohneStrich(text);
     zeileMerken(kick, text, i);
     i = kapNr(i);
     if (STUDIO) { anStudio({ type: 'kapitel', kick: (_aktiv && _aktiv.titel) || 'DealPilot', titel: kick, text: text, i: i, n: n }); return; }
@@ -1300,7 +1304,7 @@
 
   DREHBUECHER['boarding-zum-objekt'] = {
     titel: 'Vom Quick Boarding zum Objekt',
-    unterzeile: 'Zwei Wege ins Portfolio — und was dabei mitwandert',
+    unterzeile: 'Zwei Wege ins Portfolio, und was dabei mitwandert',
     objekt: null,
     abspann: [
       { ms: 5200, html: '<div class="k ab">So funktioniert DealPilot · Modul 02</div><h1 class="ab z2">Dein Objekt ist an Bord.</h1><p class="ab z3">Aus dem Quick Boarding übernommen — oder leer angelegt und selbst gefüllt.</p>' },
@@ -1393,7 +1397,7 @@
         try { qcWin()._oabFeedTrigger(); } catch (e) {}
         await warte(900);
         await zeige(function () { return qcEl('oab-results'); }, 6);
-        await b2oZeile(s, 'Der Markt schätzt mit', 'DealPilot-Marktbewertung: Marktpreisindikation <b>' + eur(k.mw.med) + '</b> (Spanne ' + eur(k.mw.low) + ' – ' + eur(k.mw.high) + '), Marktmiete <b>' + eur(k.mm.med) + '</b> kalt.');
+        await b2oZeile(s, 'Der Markt schätzt mit', 'DealPilot-Marktbewertung: Marktpreisindikation <b>' + eur(k.mw.med) + '</b> (Spanne ' + eur(k.mw.low) + ' bis ' + eur(k.mw.high) + '), Marktmiete <b>' + eur(k.mm.med) + '</b> kalt.');
       },
       async function (s) {   /* 6 · Als Objekt speichern -> Übernahme-Fenster */
         await zeige(function () { var b = qcEl('save-btn'); return b && b.getBoundingClientRect().width ? b : null; }, 12);
@@ -2032,7 +2036,7 @@
   /* ── MODUL 04 · MARKTBEWERTUNG IN DREI STUFEN ────────────────────── */
   DREHBUECHER['reihe-stufen'] = {
     titel: 'Marktbewertung in drei Stufen',
-    unterzeile: 'Was jede Stufe braucht — und was sie liefert',
+    unterzeile: 'Was jede Stufe braucht, und was sie liefert',
     objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: rhAufraeumen,
@@ -2067,7 +2071,7 @@
         var k = mbKarteH() || {};
         var m = q('.main-col'); if (m) m.scrollTop = 0;
         await zeige(function () { return q('#avsec'); }, 8);
-        await b2oZeile(s, 'Ergebnis Stufe 1', 'Marktpreisindikation <b>' + eur(k.mw && k.mw.med) + '</b> (Spanne ' + eur(k.mw && k.mw.low) + ' – ' + eur(k.mw && k.mw.high) + '), Marktmiete <b>' + eur(k.mm && k.mm.med) + '</b> kalt.');
+        await b2oZeile(s, 'Ergebnis Stufe 1', 'Marktpreisindikation <b>' + eur(k.mw && k.mw.med) + '</b> (Spanne ' + eur(k.mw && k.mw.low) + ' bis ' + eur(k.mw && k.mw.high) + '), Marktmiete <b>' + eur(k.mm && k.mm.med) + '</b> kalt.');
         if (k.abschlag && k.abschlag.roh) {
           await zeige(function () { return q('#avsec .dp-abschlag') || q('#avsec .legal') || q('#avsec'); }, 10);
           await b2oZeile(s, 'Der Abschlag', 'Geschätzt aus <b>Angebotspreisen</b> (' + eur(k.abschlag.roh.med) + '), DealPilot zieht <b>' + String(k.abschlag.pct).replace('.', ',') + ' %</b> ab (' + k.abschlag.quelle + ').');
@@ -2363,7 +2367,7 @@
       async function (s) {   /* 2 · Kaufpreis */
         reiter('s1'); await warte(700);
         await zeige(r6Gruppe('kp'), 10);
-        var zb = r6Beginn(s, 'Der Kaufpreis', 'Eingetippt — alles andere in diesem Reiter rechnet DealPilot daraus.');
+        var zb = r6Beginn(s, 'Der Kaufpreis', 'Eingetippt, alles andere in diesem Reiter rechnet DealPilot daraus.');
         await tippeH('kp', '180000', 80);
         try { DealPilotInvestmentProfile.nachziehen('kp'); } catch (e) {}
         await warte(1200);
@@ -2400,7 +2404,7 @@
         var t = q('#sanbedarf_toggle'); if (t && !t.checked) t.click();
         await warte(700);
         await zeige(function () { return q('#sanbedarf_body .fesh-grid'); }, 8);
-        var zb = r6Beginn(s, 'Sanierung', 'Welche Bereiche müssen gemacht werden? Ein Klick je Gewerk — mit Richtwert.');
+        var zb = r6Beginn(s, 'Sanierung', 'Welche Bereiche müssen gemacht werden? Ein Klick je Gewerk, mit Richtwert.');
         await warte(1800);
         ['fesh_b', 'fesh_e'].forEach(function (id) { var c = document.getElementById(id); if (c && !c.checked) c.click(); });
         await warte(1200);
@@ -2423,7 +2427,7 @@
         var t = q('#inv_detail_toggle'); if (t && !t.checked) t.click();
         await warte(700);
         await zeigeGruppe(feldVon('inv_kueche'), feldVon('inv_geraete'), 8);
-        var zb = r6Beginn(s, 'Inventar', 'Küche und Möbel, die mitverkauft werden — sie stecken im Kaufpreis und werden getrennt vom Gebäude erfasst.');
+        var zb = r6Beginn(s, 'Inventar', 'Küche und Möbel, die mitverkauft werden, sie stecken im Kaufpreis und werden getrennt vom Gebäude erfasst.');
         await tippeH('inv_kueche', '6000', 90); await tippeH('inv_moebel', '2500', 90);
         await warte(1000);
         await r6Ende(zb);
@@ -2453,7 +2457,7 @@
       async function (s) {   /* 2 · Nettokaltmiete */
         reiter('s2'); await warte(700);
         await zeige(r6Gruppe('nkm'), 10);
-        var zb = r6Beginn(s, 'Die Ist-Miete', 'Was der Mieter heute kalt zahlt — eingetippt.');
+        var zb = r6Beginn(s, 'Die Ist-Miete', 'Was der Mieter heute kalt zahlt, eingetippt.');
         /* v3281 · N147 (Marcel 10.11.2026): 900 € lagen mit 9,00 €/m² über der Vergleichsmiete
            (7,80 €/m²) - nach § 558 war nichts drin, die Erhöhungstreppe blieb leer. 600 € = 6,00 €/m²:
            die erste Erhöhung endet an der Kappungsgrenze (+20 % = 720 €), erst die zweite an der
@@ -2488,7 +2492,7 @@
       },
       async function (s) {   /* 4 · Marktmiete */
         await zeige(r6Gruppe('ds2_marktmiete'), 10);
-        var zb = r6Beginn(s, 'Die Marktmiete', 'Was eine Neuvermietung heute bringt — aus der Marktbewertung (Modul 30) oder von dir.');
+        var zb = r6Beginn(s, 'Die Marktmiete', 'Was eine Neuvermietung heute bringt, aus der Marktbewertung (Modul 30) oder von dir.');
         var k = window.DPM_REIHE_DATEN && DPM_REIHE_DATEN.mb && DPM_REIHE_DATEN.mb[1];
         var qm = (function () { try { return k.valuation.inputs.market_rent_sqm; } catch (e) { return null; } })();
         if (!(qm > 0)) qm = 8;   /* nur Rückfall, gelesen wird unten aus dem Feld */
@@ -2506,7 +2510,7 @@
       },
       async function (s) {   /* 6 · Mietvertrag (v3272: unbefristet - bei Index/Staffel gilt § 558 nicht) */
         await zeigeGruppe(feldVon('mv_art'), feldVon('mv_letzte_erhoehung'), 8);
-        var zb = r6Beginn(s, 'Der Mietvertrag', 'Vertragsart, Beginn und letzte Erhöhung — für jede Objektart.');
+        var zb = r6Beginn(s, 'Der Mietvertrag', 'Vertragsart, Beginn und letzte Erhöhung, für jede Objektart.');
         await warte(1500);
         var sel = document.getElementById('mv_art');
         if (sel && sel.value !== 'unbefristet') { sel.value = 'unbefristet'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -2546,7 +2550,7 @@
         var b = q('#me-mode-detail'); if (b) b.click();
         await warte(900);
         await zeige(function () { return q('#me-block-detail .g2'); }, 8);
-        var zb = r6Beginn(s, 'Oder im Detail', 'Einzelne Erhöhungen bis zur Vergleichsmiete der Mietspiegel-Zeile — höchstens bis zur Kappungsgrenze.');
+        var zb = r6Beginn(s, 'Oder im Detail', 'Einzelne Erhöhungen bis zur Vergleichsmiete der Mietspiegel-Zeile, höchstens bis zur Kappungsgrenze.');
         /* v3272 · der Zielwert ist die Vergleichsmiete aus der Mietspiegel-Zeile (§ 558), nicht ein Angebotsniveau */
         var vgm = (/^([\d,]+) €\/m²/.exec(r6MrWert(/^Vergleichsmiete$/i)) || [])[1] || '8,50';   /* v3910v · zeilenweise gelesen */
         /* v3281 · zwei Schritte im Abstand der Kappungsgrenze (3 Jahre); der Prozentsatz kommt aus der Soll-Miete (übernehmen) */
@@ -2586,6 +2590,25 @@
           await zeige(function () { return ha() || zk(); }, 8);
           var an = !!(q('#zb_aktiv') && q('#zb_aktiv').checked);
           await b2oZeile(s, 'Mieterhöhung und Zielbild', 'Optional: mit dem Haken <b>Zielbild festlegen</b> öffnet sich die Karte für Soll-Miete, Zielmiete, Maßnahmen und Mietspiegel.' + (an ? ' Hier ist er schon gesetzt.' : ' Kann, nicht muss.') + ' Mehr dazu in Modul 26.');
+          /* V5 30.11.2026 · Mietlogik M1 (1.0.267): Haken nur im Beispielobjekt (wird gelöscht), dann die Leiter oben in
+             der Karte: groß „zulässig“, daneben das Maximum, Knopf „Maximum übernehmen“, und die Neuvermietung. */
+          var hk = q('#zb_aktiv');
+          if (hk && !hk.checked) { hk.click(); await warte(1200); }
+          var mlz = function (c) { return [].filter.call(document.querySelectorAll('#zb-leiter .dp-ml-z.dp-ml-' + c), function (x) { return x.offsetWidth; })[0] || null; };
+          if (mlz('soll')) {
+            var y0 = mlz('soll'); var sy = scroller(y0); if (sy) { sy.scrollTop += rect(y0).top - 200; await warte(500); }
+            await zeige(function () { return mlz('soll'); }, 6);
+            var mv7 = r6Text(mlz('soll').querySelector('.dp-ml-v'));
+            var zul7 = /zulässig auf ([\d.]+ €)\/Monat/.exec(mv7), mx7 = /Maximum ([\d.]+ €)\/Monat/.exec(mv7);
+            await b2oZeile(s, 'Zulässig und Maximum', zul7 && mx7 ? 'Zulässig ist die Vergleichsmiete der Wohnung: <b>' + zul7[1] + '</b>. Das <b>Maximum ' + mx7[1] + '</b> gilt, wenn Ausstattung, Lage und Zustand den oberen Wert tragen. „Maximum übernehmen“ trägt es als Soll ein.'
+              : 'Die nächste Mieterhöhung: <b>' + mv7 + '</b>. Zulässig ist die Vergleichsmiete der Wohnung, das Maximum gilt am oberen Wert.');
+          }
+          if (mlz('neu')) {
+            await zeige(function () { return mlz('neu'); }, 6);
+            var nv7 = r6Text(mlz('neu').querySelector('.dp-ml-v')), nu7 = r6Text(mlz('neu').querySelector('.dp-ml-u'));
+            await b2oZeile(s, 'Bei Neuvermietung', '<b>' + nv7 + '</b>. ' + (/Mietpreisbremse gilt/.test(nu7) ? 'Hier gilt die Mietpreisbremse: höchstens Vergleichsmiete plus zehn Prozent.' : /Marktdurchschnitt/.test(nu7) ? 'Ohne Mietpreisbremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'Ohne Mietpreisbremse rechnet DealPilot mit einem Aufschlag auf die Vergleichsmiete.'));
+          }
+          if (hk && hk.checked && !an) { hk.click(); await warte(700); }
           if (zu0 && zk()) zk().classList.add('v212-collapsed');
         }
       },
@@ -2601,7 +2624,7 @@
   function r6Rate10() { return { zins: r6Id('mrpf-top-rate-10'), weg: r6Id('mrpf-top-detail-10') }; }
   async function r6Ltv(key) { var b = q('#dpfk-band .dpfk-ltv-btn[data-margin="' + key + '"]'); if (b) b.click(); await warte(900); return r6Rate10(); }
   DREHBUECHER['reihe-finanzierung'] = {
-    titel: 'Finanzierung', unterzeile: 'Wie der Zins entsteht — und wo du die Standardwerte setzt', objekt: null,
+    titel: 'Finanzierung', unterzeile: 'Wie der Zins entsteht, und wo du die Standardwerte setzt', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }], aufraeumen: function () { try { var b = q('#dpfk-band .dpfk-ltv-btn[data-margin="standard"]'); if (b) b.click(); } catch (e) {} var c = q('#v10-market-modal .v10-modal-close'); if (c) { try { c.click(); } catch (e) {} } r6EinstellungenZu(); rhAufraeumen(); },
     szenen: [
       async function (s) {   /* 1 · das Beispiel */
@@ -2620,7 +2643,7 @@
       },
       async function (s) {   /* 3 · Zuschlag nach Beleihung */
         await zeige(function () { return q('#dpfk-band .dpfk-ltv'); }, 10);
-        var zb = r6Beginn(s, 'Zuschlag nach Beleihung', 'Je mehr die Bank finanziert, desto höher der Zins — die Knöpfe zeigen es.');
+        var zb = r6Beginn(s, 'Zuschlag nach Beleihung', 'Je mehr die Bank finanziert, desto höher der Zins, die Knöpfe zeigen es.');
         await warte(1800);
         var a = await r6Ltv('premium'); await warte(700);
         var c = await r6Ltv('schwach'); await warte(700);
@@ -2656,7 +2679,7 @@
       async function (s) {   /* 6 · Kaufpreis -> Eigenkapital -> Darlehen */
         reiter('s1'); await warte(600);
         await zeige(r6Gruppe('kp'), 10);
-        var zb = r6Beginn(s, 'Erst der Kaufpreis', 'Im Reiter Investition: 180.000 € — mit Nebenkosten die Gesamtinvestition.');
+        var zb = r6Beginn(s, 'Erst der Kaufpreis', 'Im Reiter Investition: 180.000 €, mit Nebenkosten die Gesamtinvestition.');
         await tippeH('kp', '180000', 70);
         try { DealPilotInvestmentProfile.nachziehen('kp'); } catch (e) {}
         await warte(1400);
@@ -2704,7 +2727,7 @@
         var x = q('#d1_grp_werkz'); if (x) x.scrollIntoView({ block: 'center' });
         await warte(400);
         await zeige(function () { return q('#d1_grp_werkz'); }, 8);
-        var zb = r6Beginn(s, 'Werkzeuge', '<b>Tilgungsplan</b> und <b>Daten aus Bank-PDF importieren</b> — der Plan öffnet sich mit einem Klick.');
+        var zb = r6Beginn(s, 'Werkzeuge', '<b>Tilgungsplan</b> und <b>Daten aus Bank-PDF importieren</b>, der Plan öffnet sich mit einem Klick.');
         await warte(1600);
         try { window.openTilgungsplanModal('d1'); } catch (e) {}
         await warteAuf(function () { return q('#tilgplan-modal .tilgplan-modal'); }, 4000);
@@ -2757,7 +2780,7 @@
       async function (s) {   /* 2 · Miete eintragen (Mietausfall kommt nach) */
         reiter('s2'); await warte(600);
         await zeige(r6Gruppe('nkm'), 10);
-        var zb = r6Beginn(s, 'Erst die Miete', 'Im Reiter Miete: 900 € kalt — daran hängen die Prozent-Werte und der Mietausfall aus dem Leerstand.');
+        var zb = r6Beginn(s, 'Erst die Miete', 'Im Reiter Miete: 900 € kalt, daran hängen die Prozent-Werte und der Mietausfall aus dem Leerstand.');
         await tippeH('nkm', '900', 90);
         try { DealPilotInvestmentProfile.nachziehen('nkm'); } catch (e) {}
         await warte(1300);
@@ -2779,7 +2802,7 @@
       },
       async function (s) {   /* 5 · umlagefähig */
         await zeigeGruppe(feldVon('hg_ul'), feldVon('ul_sonst'), 8);
-        var zb = r6Beginn(s, 'Umlagefähig', 'Zahlt der Mieter über die Nebenkosten — dazu die Grundsteuer.');
+        var zb = r6Beginn(s, 'Umlagefähig', 'Zahlt der Mieter über die Nebenkosten, dazu die Grundsteuer.');
         await tippeH('grundsteuer', '190', 110);
         await warte(1100);
         await r6Ende(zb);
@@ -2978,7 +3001,7 @@
         await b2oZeile(s, 'Restnutzungsdauer ermitteln', 'Acht Schritte, die Objektdaten sind schon da: ' + wert('str') + ' ' + wert('hnr') + ', Baujahr ' + wert('baujahr') + ', ' + de(zahl('wfl')) + ' m².');
       },
       async function (s) {   /* 6 · durch den Wizard */
-        var zb = r6Beginn(s, 'Restnutzungsdauer ermitteln', 'Bauweise, Technik, Modernisierungen, Zustand der Gewerke, Schäden — vorbelegt aus dem Objekt.');
+        var zb = r6Beginn(s, 'Restnutzungsdauer ermitteln', 'Bauweise, Technik, Modernisierungen, Zustand der Gewerke, Schäden, vorbelegt aus dem Objekt.');
         for (var i = 0; i < 8 && !/Schritt 8 von 8/.test(r6WizTitel()); i++) { if (!(await r6WizWeiter())) break; await warte(1100); }
         await warteAuf(function () { return /Schritt 8 von 8/.test(r6WizTitel()); }, 4000);
         await warte(700);
@@ -3035,7 +3058,7 @@
   function r6BmfKarte(v) { return [].filter.call(document.querySelectorAll('#bmfOverlay [onclick*="_v292SelectVariant"]'), function (x) { return x.tagName !== 'INPUT' && new RegExp("'" + v + "'").test(x.getAttribute('onclick')); })[0] || null; }
   var _r6Vorher = null;
   DREHBUECHER['reihe-bmf'] = {
-    titel: 'BMF-Kaufpreisaufteilung', unterzeile: 'Gebäude und Boden — Abschlag, Klausel, 15-%-Grenze', objekt: null,
+    titel: 'BMF-Kaufpreisaufteilung', unterzeile: 'Gebäude und Boden, Abschlag, Klausel, 15-%-Grenze', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { try { if (r6Bmf() && typeof window.closeBMFModal === 'function') window.closeBMFModal(); } catch (e) {} r6WizZu(); rhAufraeumen(); },
     szenen: [
@@ -3122,7 +3145,7 @@
         r6BmfOben(tafel());
         await warte(400);
         await zeige(tab, 6);
-        var zb = r6Beginn(s, 'Schritt 4 · Du wählst', 'Amtlich, zwei Abschläge und Jacoby — eine Zeile je Variante: Gebäudeanteil, AfA, Steuer, Nachweis.');
+        var zb = r6Beginn(s, 'Schritt 4 · Du wählst', 'Amtlich, zwei Abschläge und Jacoby, eine Zeile je Variante: Gebäudeanteil, AfA, Steuer, Nachweis.');
         await warte(3200);
         var ob = q('#bmf-wahl-tafel [data-tafel="optimiert"]'); if (ob) ob.click();
         await warte(1100);
@@ -3159,7 +3182,7 @@
         /* v3276 · übernommen wird in Schritt 5 (v3188) - kein Rücksprung auf Schritt 4 mehr */
         await warte(600);
         await zeige(function () { return q('#btnBmfApply') || r6Knopf('#bmfOverlay', /Übernehmen/); }, 10);
-        var zb = r6Beginn(s, 'Übernehmen', 'Ein Klick — der Gebäudeanteil der gewählten Variante geht in den Reiter Steuer.');
+        var zb = r6Beginn(s, 'Übernehmen', 'Ein Klick, der Gebäudeanteil der gewählten Variante geht in den Reiter Steuer.');
         await warte(2600);
         var ub = q('#btnBmfApply') || r6Knopf('#bmfOverlay', /Übernehmen/); if (ub) ub.click();
         await warteAuf(function () { return !r6Bmf() || !r6Bmf().classList.contains('open'); }, 5000);
@@ -3343,14 +3366,16 @@
       },
       async function (s) {   /* 9 · Finanzierung & Bank */
         await r11PaTab(/^Finanzierung/);
-        await zeige(r11Karte(/^BANKARGUMENTE$/), 8);
+        /* V5 30.11.2026 · Prüflauf ohne Kegel: die Karte heißt heute anders, Rückfall über den Text */
+        await zeige(function () { var k = r11Karte(/^BANKARGUMENTE$/)(); if (k) return k; var e = rhIm(r11Panel(), /Bankargument|Bankgespräch/i); return e && (e.closest('.dp-pa-card') || e.parentElement); }, 8);
         await b2oZeile(s, 'Bankargumente', 'Was du im Bankgespräch sagst: Kapitaldienst, Beleihung, Sicherheiten, kurz und belastbar.');
       },
       async function (s) {   /* 10 · Steuer */
         await r11PaTab(/^Steuer$/);
-        var sv = r11Karte(/^STEUERVERLAUF/i);
+        /* V5 30.11.2026 · wie Bankargumente: Rückfall über den Text der Steuerkarte („ab 2029 dauerhaft steuerlich positiv“) */
+        var sv = function () { var k = r11Karte(/^STEUERVERLAUF/i)(); if (k) return k; var e = rhIm(r11Panel(), /dauerhaft steuerlich positiv|Ergebnis aus Vermietung|Verlauf mit Steuern/i); return e && (e.closest('.dp-pa-card') || e.parentElement); };
         await zeige(sv, 8);
-        var tx = r6Inner(sv()).replace(/\s+/g, ' '), ab = /DAUERHAFT POSITIV AB (\d{4})/i.exec(tx);
+        var tx = r6Inner(r11Panel() || sv()).replace(/\s+/g, ' '), ab = /DAUERHAFT POSITIV AB (\d{4})/i.exec(tx) || /ab (\d{4}) dauerhaft steuerlich positiv/i.exec(tx);
         await b2oZeile(s, 'Steuer', (ab ? 'Steuerlich dauerhaft positiv ab <b>' + ab[1] + '</b>. ' : '') + 'Darunter Zusammenfassung, Belege und die Werbungskosten je Jahr. Keine Steuerberatung, der Pilot sagt das auch dazu.');
       },
       async function (s) {   /* 11 · Unterlagen & WEG */
@@ -3502,7 +3527,7 @@
         var m = q('.main-col'); if (m) m.scrollTop = 0;
         var kn = function () { return [].filter.call(document.querySelectorAll('#s6 .dpz-kopf .dpz-knopf'), function (b) { return /Alle KPIs/.test(b.textContent); })[0] || null; };
         await zeige(kn, 10);
-        var zb = r6Beginn(s, 'Alle KPIs', 'Oben im Urteil: <b>„Alle KPIs“</b> — jede Kennzahl mit Wert, Punkten und Maßstab.');
+        var zb = r6Beginn(s, 'Alle KPIs', 'Oben im Urteil: <b>„Alle KPIs“</b>, jede Kennzahl mit Wert, Punkten und Maßstab.');
         await warte(1500);
         if (kn()) kn().click(); else { try { DealPilotScoreHero.openKpi(); } catch (e) {} }
         await warteAuf(function () { return q('.dpshm-overlay .dpshm-kpi'); }, 5000);
@@ -3513,7 +3538,7 @@
         var h = br() ? r6Inner(br()).split('\n').map(function (x) { return x.trim(); }).filter(Boolean) : [];
         var n = document.querySelectorAll('.dpshm-overlay .dpshm-kpi').length;
         await b2oZeile(s, 'Zielwert je Kennzahl', '<b>' + n + ' Kennzahlen</b>. Bruttorendite <b>' + (h[2] || '–') + '</b>, ' + String(h[3] || '').replace(/\/100$/, '') + ' von 100 Punkten, Maßstab: „' + (h[1] || '') + '“');
-        var zf = r6Beginn(s, 'Die Formel', 'Ein Klick auf die Kennzahl zeigt, wie sie gerechnet wird — und welche Felder einfließen.');
+        var zf = r6Beginn(s, 'Die Formel', 'Ein Klick auf die Kennzahl zeigt, wie sie gerechnet wird, und welche Felder einfließen.');
         await warte(1500);
         if (br()) br().click();
         await warteAuf(function () { return q('#dpsh-parts-overlay .dpshp-formula'); }, 4000);
@@ -3814,7 +3839,7 @@
            alte Sätze (Notar/Grundbuch 2,2 %, GrESt 5,5 % in NRW). Ein neues Objekt
            bekäme die Standardwerte - die setzen wir hier sichtbar ein, die
            Grunderwerbsteuer über die PLZ-Automatik. Nur an der Kopie. */
-        var zb = r6Beginn(s, 'Investition', 'Kaufpreis ' + eur(zahl('kp')) + ' — die Nebenkosten kommen aus deinen Standardwerten.');
+        var zb = r6Beginn(s, 'Investition', 'Kaufpreis ' + eur(zahl('kp')) + ', die Nebenkosten kommen aus deinen Standardwerten.');
         try {
           var IP = window.DealPilotInvestmentProfile;
           [['makler', 'maklerkosten'], ['notar', 'notar_pct'], ['gba', 'grundbuch_pct'], ['ji', 'sonstige_nk_pct']].forEach(function (x) {
@@ -3904,7 +3929,7 @@
             var ov = q('#dp-pdf-wahl'); if (ov) ov.remove(); zeige(null);
           }
         } catch (e) { var ov2 = q('#dp-pdf-wahl'); if (ov2) ov2.remove(); }
-        var zb = r6Beginn(s, 'Das Investment-PDF', 'Ein Klick — der Business-Case für die Bank: Kaufpreis, Finanzierung, Cashflow, DSCR und LTV, Stresstest.');
+        var zb = r6Beginn(s, 'Das Investment-PDF', 'Ein Klick, der Business-Case für die Bank: Kaufpreis, Finanzierung, Cashflow, DSCR und LTV, Stresstest.');
         try { _ue2Brand = DealPilotConfig.branding.get; DealPilotConfig.branding.get = function () { var b = _ue2Brand.apply(this, arguments) || {}; var c = {}; Object.keys(b).forEach(function (k) { c[k] = b[k]; }); ['name', 'role', 'address', 'plz', 'city', 'phone', 'email', 'website'].forEach(function (k) { c[k] = ''; }); return c; }; } catch (e) {}
         /* GEMESSEN (Prueflauf Ü2): exportPDFBlob ruft exportPDF - das ist seit
            pdf-wahl.js die Fassungs-Rückfrage und lieferte kein Blob (null). Für
@@ -4067,7 +4092,7 @@
         var k = r15Diagramm();
         if (k) {
           await zeige(r15Diagramm, 10);
-          var zb = r6Beginn(s, 'Das Diagramm', 'Das Diagramm ist eingeklappt — ein Klick klappt es auf.');
+          var zb = r6Beginn(s, 'Das Diagramm', 'Das Diagramm ist eingeklappt, ein Klick klappt es auf.');
           await warte(1500);
           if (r15Diagramm() && /aufklappen/.test(r15Diagramm().textContent)) r15Diagramm().click();
           await warte(900);
@@ -4240,7 +4265,7 @@
   function r16Gewerk(id) { return function () { var e = document.getElementById(id); return e && e.closest('tr'); }; }
   async function r16Setze(id, v) { var e = document.getElementById(id); if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); await warte(500); }
   DREHBUECHER['reihe-stufe3'] = {
-    titel: 'Stufe 3 genauer', unterzeile: 'Pflichtfelder, optionale Felder — und was sie bewegen', objekt: null,
+    titel: 'Stufe 3 genauer', unterzeile: 'Pflichtfelder, optionale Felder, und was sie bewegen', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r16MbZu(); rhAufraeumen(); },
     szenen: [
@@ -4311,7 +4336,7 @@
       },
       async function (s) {   /* 7 · Hinterland (angenommen) */
         await zeigeGruppe(feldVon('hinterland_qm'), feldVon('hinterland_eur_qm'), 8);
-        var zb = r6Beginn(s, 'Optional: Hinterland', 'Angenommen: 250 m² Gartenland à 5 €/m² — es zählt zum Bodenwert, nicht zum Preis des Baulands.');
+        var zb = r6Beginn(s, 'Optional: Hinterland', 'Angenommen: 250 m² Gartenland à 5 €/m², es zählt zum Bodenwert, nicht zum Preis des Baulands.');
         await tippeH('hinterland_qm', '250', 110);
         await tippeH('hinterland_eur_qm', '5', 110);
         await warte(800);
@@ -4484,7 +4509,7 @@
   function r19K() { return (window.State && State.kpis) || {}; }
   function r19Pz(n, st) { return n == null || !isFinite(n) ? '–' : de(n, st == null ? 2 : st) + ' %'; }
   DREHBUECHER['reihe-bankpdf'] = {
-    titel: 'Das Bank-PDF', unterzeile: 'Deine Marke, die Bankfassung — der Investment Case', objekt: null,
+    titel: 'Das Bank-PDF', unterzeile: 'Deine Marke, die Bankfassung, der Investment Case', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r19Zu(); rhAufraeumen(); },
     szenen: [
@@ -4622,7 +4647,7 @@
     await warte(4000);
   }
   DREHBUECHER['reihe-marktbericht'] = {
-    titel: 'Der Marktbericht', unterzeile: 'Lage, Vergleichsdaten, Wertermittlung, Quellen — und das PDF', objekt: null,
+    titel: 'Der Marktbericht', unterzeile: 'Lage, Vergleichsdaten, Wertermittlung, Quellen, und das PDF', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r18Zu(); r16MbZu(); rhAufraeumen(); },
     szenen: [
@@ -4776,7 +4801,7 @@
   }
   function r10cKarte() { var e = rhIm(r6Wiz(), /^Geschätzte Restnutzungsdauer$/i); return e && e.parentElement; }
   DREHBUECHER['reihe-rnd'] = {
-    titel: 'Der Restnutzungsdauer-Rechner', unterzeile: 'Ganze Jahre, Spanne, übernehmen — und wo die Anlage 2 endet', objekt: null,
+    titel: 'Der Restnutzungsdauer-Rechner', unterzeile: 'Ganze Jahre, Spanne, übernehmen, und wo die Anlage 2 endet', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r6WizZu(); rhAufraeumen(); },
     szenen: [
@@ -4798,7 +4823,7 @@
         /* v3272 · acht Schritte (Objekt … Ergebnis), Namen aus der Schrittleiste */
         var sn = r6Wiz() ? [].map.call(r6Wiz().querySelectorAll('.rnd-wiz-modal *'), function (e) { return e.children.length ? '' : r6Text(e); }).filter(function (x) { return /^(Objekt|Auftrag|Bau|Technik|Modernisierung|Gewerke|Mängel|Ergebnis)$/.test(x); }) : [];
         sn = sn.filter(function (x, i) { return sn.indexOf(x) === i; });
-        var zb = r6Beginn(s, (sn.length || 8) === 8 ? 'Acht Schritte' : sn.length + ' Schritte', (sn.length ? sn.join(', ') : 'Objekt, Auftrag, Bau, Technik, Modernisierung, Gewerke, Mängel, Ergebnis') + ' — jeder Schritt ist vorbelegt, du korrigierst nur.');
+        var zb = r6Beginn(s, (sn.length || 8) === 8 ? 'Acht Schritte' : sn.length + ' Schritte', (sn.length ? sn.join(', ') : 'Objekt, Auftrag, Bau, Technik, Modernisierung, Gewerke, Mängel, Ergebnis') + ', jeder Schritt ist vorbelegt, du korrigierst nur.');
         for (var i = 0; i < 8 && !/Schritt 8 von 8/.test(r6WizTitel()); i++) { if (!(await r6WizWeiter())) break; await warte(1300); }
         await warteAuf(function () { return /Schritt 8 von 8/.test(r6WizTitel()); }, 4000);
         await r6Ende(zb);
@@ -4858,7 +4883,7 @@
   function r23Kv(id) { return function () { var e = document.getElementById(id); return e && (e.closest('.kv') || e); }; }
   function r23Auf() { var d = q('#san_15pct_details'); if (d && !d.open) d.open = true; return d; }
   DREHBUECHER['reihe-15pct'] = {
-    titel: 'Die 15-%-Grenze', unterzeile: 'Anschaffungsnahe Herstellungskosten — Schwelle, netto, drei Jahre', objekt: null,
+    titel: 'Die 15-%-Grenze', unterzeile: 'Anschaffungsnahe Herstellungskosten, Schwelle, netto, drei Jahre', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { rhAufraeumen(); },
     szenen: [
@@ -4873,7 +4898,7 @@
         await zeigeGruppe(g, feldVon('san_ust'), 8);
         /* Prüflauf 23: das Demo-Objekt trägt keine Sanierung (Modul 10b hatte sie im Lauf eingetippt) */
         if (!zahl('san')) {
-          var zb = r6Beginn(s, 'Angenommen: eine Sanierung', 'Dach, Fenster, Bäder in den ersten drei Jahren — 87.000 € laut Angebot, brutto.');
+          var zb = r6Beginn(s, 'Angenommen: eine Sanierung', 'Dach, Fenster, Bäder in den ersten drei Jahren, 87.000 € laut Angebot, brutto.');
           await tippeH('san_ust', 'brutto', 300);
           await tippeH('san', '87000', 110);
           await warte(900);
@@ -4961,7 +4986,7 @@
   function r24Ul() { return q('#dp-unterlagen-modal'); }
   function r24UlZu() { try { if (window.DealPilotUnterlagen) DealPilotUnterlagen.schliessen(); } catch (e) {} var m = r24Ul(); if (m && m.parentNode) m.parentNode.removeChild(m); }
   DREHBUECHER['reihe-brw-unterlagen'] = {
-    titel: 'Bodenrichtwert und Unterlagen', unterzeile: 'BORIS, die zuständigen Ämter — und was DealPilot nicht verschickt', objekt: null,
+    titel: 'Bodenrichtwert und Unterlagen', unterzeile: 'BORIS, die zuständigen Ämter, und was DealPilot nicht verschickt', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { try { if (window.DpBrwKarte) DpBrwKarte.schliessen(); } catch (e) {} r24UlZu(); rhAufraeumen(); },
     szenen: [
@@ -4980,7 +5005,7 @@
       async function (s) {   /* 3 · BORIS abrufen */
         var vor = wert('brw');
         await zeige(function () { return q('#brw-boris-btn'); }, 10);
-        var zb = r6Beginn(s, 'Bodenrichtwert abrufen', 'Ein Klick: DealPilot fragt das Bodenrichtwert-Portal des Landes — kostenlos, amtlich.');
+        var zb = r6Beginn(s, 'Bodenrichtwert abrufen', 'Ein Klick: DealPilot fragt das Bodenrichtwert-Portal des Landes, kostenlos, amtlich.');
         await tippeH('brw', '', 80);
         await warte(900);
         var b = q('#brw-boris-btn'); if (b) b.click();
@@ -5078,7 +5103,7 @@
   function r20Karte(re) { var m = r20M(); return m && [].filter.call(m.querySelectorAll('.bank-sum-card'), function (c) { return re.test(r6Text(c.querySelector('.bank-sum-label'))); })[0] || null; }
   function r20Wert(re) { var c = r20Karte(re); return c ? r6Text(c.querySelector('.bank-sum-val')) : '–'; }
   DREHBUECHER['reihe-bankexport'] = {
-    titel: 'Bankexport Portfolio', unterzeile: 'Alle Darlehen in einer Tabelle — für das Bankgespräch', objekt: null,
+    titel: 'Bankexport Portfolio', unterzeile: 'Alle Darlehen in einer Tabelle, für das Bankgespräch', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r20Zu(); kegelHoch(false); rhAufraeumen(); },
     szenen: [
@@ -5287,7 +5312,7 @@
     return c;
   }
   DREHBUECHER['reihe-uebertragen'] = {
-    titel: 'Objekt übertragen', unterzeile: 'Die DealPilot-Sicherung — was mitgeht und was nicht', objekt: null,
+    titel: 'Objekt übertragen', unterzeile: 'Die DealPilot-Sicherung, was mitgeht und was nicht', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r17Zu(); kegelHoch(false); rhAufraeumen(); _r17 = null; },
     szenen: [
@@ -5313,7 +5338,7 @@
         await b2oZeile(s, 'Ein Objekt oder alle', 'Hier das geladene: <b>' + wert('str') + ' ' + wert('hnr') + '</b>. Wahlweise mit Passwort verschlüsselt (AES-256).');
       },
       async function (s) {   /* 4 · die Datei entsteht (lokal) */
-        var zb = r6Beginn(s, 'Die Datei entsteht', 'Ein Klick — die Sicherung wird gebaut. Im Video laden wir sie nicht herunter, wir schauen hinein.');
+        var zb = r6Beginn(s, 'Die Datei entsteht', 'Ein Klick, die Sicherung wird gebaut. Im Video laden wir sie nicht herunter, wir schauen hinein.');
         _r17.klick = HTMLAnchorElement.prototype.click;
         _r17.confirm = window.confirm;
         window.confirm = function () { return true; };
@@ -5434,7 +5459,7 @@
     return d ? r22Blase('bot', r22Md(d.antwort)) : r22Blase('bot', '–');
   }
   DREHBUECHER['reihe-telegram'] = {
-    titel: 'Der Telegram-Bot', unterzeile: 'Dein Portfolio im Chat — nachgestellt mit echten Antworten', objekt: null,
+    titel: 'Der Telegram-Bot', unterzeile: 'Dein Portfolio im Chat, nachgestellt mit echten Antworten', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { r22Zu(); kegelHoch(false); rhAufraeumen(); },
     szenen: [
@@ -5473,7 +5498,7 @@
         await b2oZeile(s, 'Angelegt, und nachgefragt', 'Der Bot übernimmt, was gesagt wurde, und fragt nur nach dem, was fehlt: Baujahr, Kaufpreis, Postleitzahl.');
       },
       async function (s) {   /* 5 · in der App */
-        var zb = r6Beginn(s, 'In der App', 'Dasselbe Objekt erscheint im Portfolio — hier als Kopie mit denselben Angaben, nach dem Video gelöscht.');
+        var zb = r6Beginn(s, 'In der App', 'Dasselbe Objekt erscheint im Portfolio, hier als Kopie mit denselben Angaben, nach dem Video gelöscht.');
         r22Zu(); kegelHoch(false);
         zeige(function () { return q('aside.sidebar'); }, 6);   /* Prüflauf 22: ohne Ziel 34 Messpunkte ohne Kegel */
         var d = { objart: 'ETW', str: 'Musterstraße', hnr: '12', ort: 'Hannover', wfl: '85', zimmer: '4', etage: '2', vermstand: 'Vollvermietet' };
@@ -5625,7 +5650,7 @@
   /* mehrere Antworten am Stück, der Kegel auf Frage, Verlauf und Eingabe */
   async function r25Reihe(liste) { for (var i = 0; i < liste.length; i++) { await zeige(r25Bereich, 6); await r25Antwort(liste[i]); } }
   DREHBUECHER['reihe-gefuehrt'] = {
-    titel: 'Die geführte Eingabe', unterzeile: 'Ein Mehrfamilienhaus, Frage für Frage — bis zu Deal Score und Investor Deal Score', objekt: null,
+    titel: 'Die geführte Eingabe', unterzeile: 'Ein Mehrfamilienhaus, Frage für Frage, bis zu Deal Score und Investor Deal Score', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: rhAufraeumen,
     /* v2373 · jede Szene meldet ihr s an r25AbrufWeg (die Zeile zum Abruf-Angebot) */
@@ -5659,7 +5684,7 @@
       },
       async function (s) {   /* 3 · Adresse */
         await zeige(r25Bereich, 6);
-        var zb = r6Beginn(s, 'Frage 1 · Adresse', 'Straße, Hausnummer, PLZ und Ort — in einem Satz.');
+        var zb = r6Beginn(s, 'Frage 1 · Adresse', 'Straße, Hausnummer, PLZ und Ort, in einem Satz.');
         /* v2372 · GEMESSEN: nach der Adresse bleibt die Frage stehen (Rückfrage „Stimmt das so?") -
            auf die nächste Frage zu warten kostete 20 s Stillstand im Bild. Gewartet wird auf die Rückfrage. */
         var bl = function () { var e = rhIm('#vi-rf-chat', /Ich habe verstanden/); return e && e.closest('.vi-rf-blase'); };
@@ -5704,7 +5729,7 @@
       },
       async function (s) {   /* 6 · Geld */
         await zeige(r25Bereich, 6);
-        var zb = r6Beginn(s, 'Etappe 2 · Geld', 'Eigenkapital, Zins, Tilgung, Zinsbindung — in einem Satz.');
+        var zb = r6Beginn(s, 'Etappe 2 · Geld', 'Eigenkapital, Zins, Tilgung, Zinsbindung, in einem Satz.');
         await r25Antwort(R25.fin);
         await r6Ende(zb);
         /* v2372 · GEMESSEN: der Vorschlag steht in der Blase im Verlauf (.vi-rf-vorschlag),
@@ -5719,7 +5744,7 @@
       },
       async function (s) {   /* 7 · Lage & Zustand */
         await zeige(r25Bereich, 6);
-        var zb = r6Beginn(s, 'Etappe 3 · Lage & Zustand', 'Lageklasse, Lage, Zustand, Sanierung, Grundstück — Auswahlfragen gehen auch per Klick.');
+        var zb = r6Beginn(s, 'Etappe 3 · Lage & Zustand', 'Lageklasse, Lage, Zustand, Sanierung, Grundstück, Auswahlfragen gehen auch per Klick.');
         await r25Antwort(R25.klasse);
         await r25Antwort(R25.lage);
         await r6Ende(zb);
@@ -5763,7 +5788,7 @@
         await zeige(r25Bereich, 6);
         /* v2373 · Mehrfamilienhaus: kein Hausgeld, sondern die Bewirtschaftungskosten im Jahr
            (_rfNachArt fragt beim MFH „wie viel davon ist nicht umlagefähig") */
-        var zb = r6Beginn(s, 'Etappe 4 · Feinschliff', 'Die Bewirtschaftungskosten im Jahr — und wie viel davon nicht umlagefähig ist.');
+        var zb = r6Beginn(s, 'Etappe 4 · Feinschliff', 'Die Bewirtschaftungskosten im Jahr, und wie viel davon nicht umlagefähig ist.');
         await r25Antwort(R25.bwk);
         await r6Ende(zb);
         var HZ = /^\s*✓?\s*(Hausgeld|Bewirtschaftung[a-zäöüß]*)/;   /* v3276: \w* fraß die erste Ziffer des Betrags */
@@ -5775,11 +5800,11 @@
         /* v2388 · GEMESSEN: ohne eigene Zeile stand „Umlagefähig und eigener Teil" 40 s über drei
            ganz anderen Antworten */
         await zeige(r25Bereich, 6);
-        var zb1 = r6Beginn(s, 'Annahmen und Standort', 'Mietsteigerung, Wertsteigerung, Leerstand — und wie sich der Ort entwickelt.');
+        var zb1 = r6Beginn(s, 'Annahmen und Standort', 'Mietsteigerung, Wertsteigerung, Leerstand, und wie sich der Ort entwickelt.');
         await r25Reihe([R25.langfrist, R25.ausfall, R25.ort]);
         await r6Ende(zb1);
         await zeige(r25Bereich, 6);
-        var zb2 = r6Beginn(s, 'Überspringen', '„Weiß ich nicht" — und es geht weiter. Erfunden wird nichts.');
+        var zb2 = r6Beginn(s, 'Überspringen', '„Weiß ich nicht", und es geht weiter. Erfunden wird nichts.');
         await r25Antwort(R25.weissNicht);
         await r6Ende(zb2);
         await r25Reihe([R25.einst]);
@@ -5986,7 +6011,7 @@
     return fang;
   }
   DREHBUECHER['reihe-zielbild'] = {
-    titel: 'Mieterhöhung und Zielbild', unterzeile: 'Ein Mehrfamilienhaus, Wohnung für Wohnung — Ist, Soll und Zielbild bis zum Wertpotenzial', objekt: null,
+    titel: 'Mieterhöhung und Zielbild', unterzeile: 'Ein Mehrfamilienhaus, Wohnung für Wohnung, Ist, Soll und Zielbild bis zum Wertpotenzial', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { if (_r26.wahl) { clearInterval(_r26.wahl); _r26.wahl = null; } [].forEach.call(document.querySelectorAll('.dpm-wahl'), function (b) { b.classList.remove('dpm-wahl'); ['background', 'color', 'font-weight'].forEach(function (p) { b.style.removeProperty(p); }); }); var w = q('#mfh-we-ov'); if (w) w.remove(); var m = q('#mfh-modal'); if (m) m.remove(); r19Zu();
       /* v2481p · Gewonnen-Status und Ankauf-Stand gehören nur zum erfundenen Objekt (es wird gelöscht) */
@@ -6043,7 +6068,7 @@
         await warteAuf(function () { return r26Zelle(0, 'nr'); }, 3000);
         await warte(500);
         await zeige(function () { return r26Mfh('.mfh-tab'); }, 6);
-        var zb = r6Beginn(s, 'Schritt 2 · Die Wohnungen', 'Nummer, Lage, Fläche, Zimmer, Ist-Miete, Status — nur das Nötigste.');
+        var zb = r6Beginn(s, 'Schritt 2 · Die Wohnungen', 'Nummer, Lage, Fläche, Zimmer, Ist-Miete, Status, nur das Nötigste.');
         for (var i = 0; i < R26.we.length; i++) {
           if (i > 0) { var nb = r26Mfh('#mfh-neu'); if (nb) nb.click(); await warteAuf(function () { return r26Zelle(i, 'nr'); }, 2000); }
           var r = R26.we[i];
@@ -6074,7 +6099,7 @@
         await r26WohnungAuf(0);
         var P = R26.plan[0];
         await zeige(r26BlockTitel(/^Mietvertrag/), 6);
-        var zb = r6Beginn(s, 'Wohnung 1 · Der Mietvertrag', 'Vertragsart, Mietbeginn — und das Datum der letzten Erhöhung.');
+        var zb = r6Beginn(s, 'Wohnung 1 · Der Mietvertrag', 'Vertragsart, Mietbeginn, und das Datum der letzten Erhöhung.');
         await r26Feld('mv_art', P.mv_art); await r26Feld('mv_beginn', P.mv_beginn); await r26Feld('mv_letzte_erhoehung', P.mv_letzte_erhoehung);
         await r6Ende(zb);
         await b2oZeile(s, 'Die Frist', 'Letzte Erhöhung am <b>' + datum(P.mv_letzte_erhoehung) + '</b>: verlangen darf man die nächste frühestens ein Jahr danach, wirksam wird sie frühestens 15 Monate danach (§ 558, § 558b BGB).');
@@ -6091,9 +6116,25 @@
         await zeige(function () { return r26We('#mfh-we-soll'); }, 6);
         await b2oZeile(s, 'Der Vorschlag von DealPilot', 'Vergleichsmiete <b>' + P.vgl_qm + ' €/m²</b>, DealPilot rechnet die Soll-Miete: <b>' + (kv['Soll-Miete'] || '–') + '</b>, ' + (kv['Herkunft'] || '').replace(/^gerechnet \(§ 558\) · /, '') + '.');
         await b2oZeile(s, 'Die Kappungsgrenze', (kg ? '<b>' + kg[1] + ' % in drei Jahren</b>' : 'Die Kappungsgrenze') + (vo ? ', Bielefeld steht in der <b>' + vo[1] + '</b>' : '') + '. DealPilot setzt sie je Gemeinde selbst. ' + r26Termin(kv) + '.');
+        /* V5 30.11.2026 · Mietlogik M1 (1.0.267): die Leiter zeigt groß „zulässig“ (Vergleichsmiete der Wohnung) und
+           daneben das Maximum am Oberwert, Knopf „Maximum übernehmen“. Alles aus der Leiter gelesen. */
+        var ml = function () { var z = [].filter.call(document.querySelectorAll('#mfh-we-leiter .dp-ml-z.dp-ml-soll'), function (x) { return x.offsetWidth; })[0]; return z || null; };
+        var mlx = ml(); if (mlx) { var sx = scroller(mlx); if (sx) { sx.scrollTop += rect(mlx).top - 180; await warte(500); } }
+        if (ml()) {
+          await zeige(ml, 6);
+          var mv = r6Text(ml().querySelector('.dp-ml-v')), mk = ml().querySelector('.dp-ml-k');
+          var zul = /zulässig auf ([\d.]+ €)\/Monat(?: · ([\d,]+ €\/m²))?/.exec(mv), mx = /Maximum ([\d.]+ €)\/Monat/.exec(mv);
+          if (zul && mx) await b2oZeile(s, 'Zulässig und Maximum', 'Zulässig ist die Vergleichsmiete der Wohnung: <b>' + zul[1] + '</b> im Monat. Daneben das <b>Maximum ' + mx[1] + '</b>, wenn Ausstattung, Lage und Zustand den oberen Wert tragen.');
+          else if (/kein Spielraum/.test(mv)) await b2oZeile(s, 'Zulässig und Maximum', 'Zulässig ist die Vergleichsmiete der Wohnung. Hier ist <b>kein Spielraum</b>, das Maximum am oberen Wert steht daneben.');
+          else await b2oZeile(s, 'Die Mieterhöhung', 'In der Leiter: <b>' + mv + '</b>.');
+          if (mk && /Maximum/.test(r6Text(mk))) {
+            await zeige(function () { var y = ml(); return y && y.querySelector('.dp-ml-k'); }, 6);
+            await b2oZeile(s, 'Maximum übernehmen', 'Ein Klick trägt das Maximum als Soll-Miete ein, mit dem Termin, ab dem es wirksam wird. DealPilot rechnet im Zielbild mit dem Maximum.');
+          }
+        }
         /* v2481m · Erklärkarte: was die Soll-Miete ist (keine Zahl, nur die Regel) */
         await zeige(function () { return r26We('#mfh-we-soll'); }, 6);
-        await b2oZeile(s, 'Was „Soll-Miete“ heißt', 'Die Miete, die der Vermieter ohne Umbau verlangen darf: höchstens die Vergleichsmiete, höchstens die Kappungsgrenze, und frühestens 15 Monate nach der letzten Erhöhung.', 1500);
+        await b2oZeile(s, 'Was „Soll-Miete“ heißt', 'Die Miete, die der Vermieter ohne Umbau verlangen kann: bis zur Vergleichsmiete der Wohnung, als Maximum bis zum oberen Wert, wenn die Wohnung ihn trägt. Höchstens bis zur Kappungsgrenze und frühestens 15 Monate nach der letzten Erhöhung.', 1500);
       },
       async function (s) {   /* 6 · Wohnung 1: Zielbild */
         var P = R26.plan[0];
@@ -6110,7 +6151,7 @@
       },
       async function (s) {   /* 7 · Wohnung 1: Ertragswert */
         await zeige(r26Block('ew'), 6);
-        var zb = r6Beginn(s, 'Ertragswert dieser Wohnung', 'Derselbe Rechenkern wie der Marktbericht Stufe 3 — je Stufe: Bestand, Mieterhöhung, Zielbild.');
+        var zb = r6Beginn(s, 'Ertragswert dieser Wohnung', 'Derselbe Rechenkern wie der Marktbericht Stufe 3, je Stufe: Bestand, Mieterhöhung, Zielbild.');
         await r26Ertragswert();
         await r6Ende(zb);
         try { DPM_REIHE.r26stichtag.push(wert('wertermittlungsstichtag')); } catch (e) {}
@@ -6152,7 +6193,7 @@
       },
       async function (s) {   /* 9 · die übrigen Wohnungen, zügig */
         await zeige(function () { return r26Mfh('.mfh-tab'); }, 6);
-        var zb = r6Beginn(s, 'Die übrigen Wohnungen', 'Dasselbe zügig: Vergleichsmiete, letzte Erhöhung, wo geplant ein Zielbild — die leere Wohnung bekommt nur das Zielbild.');
+        var zb = r6Beginn(s, 'Die übrigen Wohnungen', 'Dasselbe zügig: Vergleichsmiete, letzte Erhöhung, wo geplant ein Zielbild, die leere Wohnung bekommt nur das Zielbild.');
         for (var i = 2; i < R26.we.length; i++) {
           var P = R26.plan[i]; if (!P) continue;
           await r26WohnungAuf(i);
@@ -6244,11 +6285,13 @@
         await b2oZeile(s, 'Was sich geändert hat', 'Statt einer pauschalen Steigerung fürs ganze Haus: je Wohnung die Ist-Miete und die Soll-Miete nach Mieterhöhung, jede mit ihrem eigenen Termin.', 2500);
         var zeilen = [].filter.call(document.querySelectorAll('#me_table_wrap tbody tr'), function (r) { return r.cells.length >= 4; });
         /* die erste Zeile, deren Faktor mehr springt als die Prognose-Steigerung: dort greifen die Soll-Mieten */
-        var fx = function (r) { return parseFloat(r6Text(r.cells[3]).replace(',', '.')) || 0; }, stg = (parseFloat(wert('mietstg').replace(',', '.')) || 0) / 100;
+        /* V5 30.11.2026 · die Tabelle hat heute vier Spalten Jahr, Stand, Kaltmiete im Jahr, je Monat (keinen Faktor mehr); gemessen stand im Satz „Kaltmiete Ist statt …“ */
+        var fx = function (r) { return Number(r6Text(r.cells[2]).replace(/[^\d,]/g, '').replace(',', '.')) || 0; }, stg = (parseFloat(wert('mietstg').replace(',', '.')) || 0) / 100;
         var hz = null, vorF = 1;
-        for (var j = 0; j < zeilen.length && !hz; j++) { var f = fx(zeilen[j]); if (f / vorF - 1 > stg + 0.005) hz = zeilen[j]; vorF = f; }
-        var hj = hz ? r6Text(hz.cells[0]).replace(/\s*⬆/, '') : null, hv = hz ? r6Text(hz.cells[1]) : null;
-        var hp = hz && hz.previousElementSibling ? r6Text(hz.previousElementSibling.cells[1]) : eur((zahl('nkm') || 0) * 12);
+        vorF = zeilen.length ? fx(zeilen[0]) : 1;
+        for (var j = 1; j < zeilen.length && !hz; j++) { var f = fx(zeilen[j]); if (vorF > 0 && f / vorF - 1 > stg + 0.005) hz = zeilen[j]; vorF = f; }
+        var hj = hz ? r6Text(hz.cells[0]).replace(/\s*⬆/, '') : null, hv = hz ? r6Text(hz.cells[2]) : null;
+        var hp = hz && hz.previousElementSibling ? r6Text(hz.previousElementSibling.cells[2]) : eur((zahl('nkm') || 0) * 12);
         var kopf = r6Text(q('#me_table_wrap .me-herkunft'));
         DPM_REIHE.r26me = { modus: ME && ME.getMode ? ME.getMode() : null, sprung: hj, vor: hp, nach: hv, kopf: kopf };
         await b2oZeile(s, 'Der Sprung zur Soll-Miete', hz ? 'In <b>' + hj + '</b> greifen die Soll-Mieten: Kaltmiete <b>' + hv + '</b> statt ' + hp + ' im Jahr, danach weiter mit der Prognose.' : 'Ab ihrem Termin rechnet jede Wohnung mit ihrer Soll-Miete.');
@@ -6259,7 +6302,7 @@
         reiter('s5'); await warte(1200);
         var btn = function () { var b = q('#ai-btn'); if (b && b.offsetWidth) return b; var n = q('#ai-content .dp-pa4-neu'); return n && n.offsetWidth ? n : null; };   /* v3276q · v4: „Neu abrufen“ im Kopf, #ai-btn ausgeblendet */
         await zeige(btn, 10);
-        var zb = r6Beginn(s, 'Pilot-Analyse', 'Der Pilot liest alles — auch die Pläne je Wohnung und die Ertragswerte je Stufe.');
+        var zb = r6Beginn(s, 'Pilot-Analyse', 'Der Pilot liest alles, auch die Pläne je Wohnung und die Ertragswerte je Stufe.');
         /* v2488vr · Mitschnitt-Lauf: HALT vor dem einen KI-Abruf, wenn der Ertragswert nicht
            Bestand < Mieterhöhung < Zielbild steigt - sonst wäre der bezahlte Abruf für Zahlen,
            die so nicht ins Video gehören. Ergebnis in DPM_REIHE.r26halt. */
@@ -6535,7 +6578,7 @@
   function r27Eur(v) { return (v < 0 ? '−' : '+') + ' ' + Math.round(Math.abs(v)).toLocaleString('de-DE') + ' €'; }
 
   DREHBUECHER['reihe-steuerverlauf'] = {
-    titel: 'Steuerverlauf mit Wendepunkt', unterzeile: 'Wann ein Objekt steuerlich positiv wird — und warum das der Zeitpunkt fürs nächste Investment ist', objekt: null,
+    titel: 'Steuerverlauf mit Wendepunkt', unterzeile: 'Wann ein Objekt steuerlich positiv wird, und warum das der Zeitpunkt fürs nächste Investment ist', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () {
       r27TipWeg();
@@ -6982,7 +7025,7 @@
   }
 
   DREHBUECHER['komplett-mfh'] = {
-    titel: 'Komplettbeispiel Mehrfamilienhaus', unterzeile: 'Das große Webinar — ein Haus, alle Schritte, ausführlich erklärt', objekt: null,
+    titel: 'Komplettbeispiel Mehrfamilienhaus', unterzeile: 'Das große Webinar, ein Haus, alle Schritte, ausführlich erklärt', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () {
       var w = q('#mfh-we-ov'); if (w) w.remove(); var m = q('#mfh-modal'); if (m) m.remove();
@@ -7832,7 +7875,7 @@
   }
 
   DREHBUECHER['lindenallee-unterlagen'] = {
-    titel: 'Lindenallee 14 — Unterlagen einlesen', unterzeile: 'Das Exposé verkauft — die Protokolle erzählen.', objekt: null,
+    titel: 'Lindenallee 14, Unterlagen einlesen', unterzeile: 'Das Exposé verkauft, die Protokolle erzählen.', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () {
       var w = q('#mfh-we-ov'); if (w) w.remove(); var m = q('#mfh-modal'); if (m) m.remove();
@@ -8698,7 +8741,7 @@
     return t;
   }
   DREHBUECHER['reihe-drei'] = {
-    titel: 'Drei Objekte, drei Urteile', unterzeile: 'Kaufen, verhandeln, Finger weg — und warum', objekt: null,
+    titel: 'Drei Objekte, drei Urteile', unterzeile: 'Kaufen, verhandeln, Finger weg, und warum', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { d3Tafel(false); rhAufraeumen(); },
     szenen: [
@@ -8737,7 +8780,7 @@
      „PDF abrufen“ (gezeigt, nicht geklickt - die gespielten Berichte haben kein PDF). */
   var _r30 = { vorher: null };
   DREHBUECHER['reihe-marktbewertung'] = {
-    titel: 'Marktbewertung im Reiter Objekt', unterzeile: 'Drei Stufen, ein Ort — und danach das PDF', objekt: null,
+    titel: 'Marktbewertung im Reiter Objekt', unterzeile: 'Drei Stufen, ein Ort, und danach das PDF', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: rhAufraeumen,
     szenen: [
@@ -8795,7 +8838,7 @@
   function qcSatz(t, re) { var m = re.exec(t || ''); return m ? m[0].replace(/\s+$/, '') : ''; }
   async function qcHole(el) { try { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } catch (e) {} await warte(400); }
   DREHBUECHER['reihe-quickcheck'] = {
-    titel: 'Quick-Check', unterzeile: 'Vom Exposé zum ersten Urteil — in wenigen Minuten', objekt: null,
+    titel: 'Quick-Check', unterzeile: 'Vom Exposé zum ersten Urteil, in wenigen Minuten', objekt: null,
     aufraeumen: DREHBUECHER.quickcheck.aufraeumen,
     abspann: DREHBUECHER.quickcheck.abspann,
     szenen: DREHBUECHER['quickcheck-rundgang'].szenen.slice(0, 11).concat([
@@ -8892,7 +8935,7 @@
   }
   function ulApply() { return q('#oabi-apply'); }
   DREHBUECHER['reihe-unterlagen'] = {
-    titel: 'Alle Unterlagen reinladen', unterzeile: 'Dreizehn PDFs, eine Übernahme — und was der Detailgrad damit macht', objekt: null,
+    titel: 'Alle Unterlagen reinladen', unterzeile: 'Dreizehn PDFs, eine Übernahme, und was der Detailgrad damit macht', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () { kuAufraeumen(); rhAufraeumen(); },
     szenen: [
@@ -9092,7 +9135,7 @@
   function qgIm(wurzel, re) { return function () { var w = typeof wurzel === 'function' ? wurzel() : wurzel; return rhIm(w, re); }; }
 
   DREHBUECHER['spot-quittengarten'] = {
-    titel: 'Das Haus hab ich.', unterzeile: 'Vom Exposé bis in den Bestand — Am Quittengarten 12', objekt: null,
+    titel: 'Das Haus hab ich.', unterzeile: 'Vom Exposé bis in den Bestand, Am Quittengarten 12', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () {
       try { r19Zu(); } catch (e) {}
@@ -9175,7 +9218,7 @@
         var kk = null; try { kk = JSON.parse(st.value).card; } catch (e) {}
         await warte(700);
         await qcHole(ob()); await zeige(ob, 8);
-        if (kk && kk.mw) await b2oZeile(s, 'Marktbewertung', 'Marktpreisindikation <b>' + eur(kk.mw.med) + '</b>, Spanne ' + eur(kk.mw.low) + ' – ' + eur(kk.mw.high) + '.');
+        if (kk && kk.mw) await b2oZeile(s, 'Marktbewertung', 'Marktpreisindikation <b>' + eur(kk.mw.med) + '</b>, Spanne ' + eur(kk.mw.low) + ' bis ' + eur(kk.mw.high) + '.');
         DPM_QG.zeiten.push({ szene: 'A2', ms: Date.now() - t1 });
       },
       /* ── A3 · Beleihung 80 %, Score ── */
@@ -9603,7 +9646,7 @@
   function qgbZeileTab(re) { return function () { var p = r11Panel(); if (!p) return null; var c = [].filter.call(p.querySelectorAll('tr'), function (tr) { var w = tr.querySelector('td'); return w && re.test(r6Text(w)); })[0]; return c || null; }; }
 
   DREHBUECHER['spot-quittengarten-bestand'] = {
-    titel: 'Das Haus hab ich.', unterzeile: 'Nach dem Kauf, im Bestand — Am Quittengarten 12', objekt: null,
+    titel: 'Das Haus hab ich.', unterzeile: 'Nach dem Kauf, im Bestand, Am Quittengarten 12', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
     aufraeumen: function () {
       ['#mfh-we-ov', '#mfh-modal'].forEach(function (sel) { var x = q(sel); if (x && x.parentNode) x.parentNode.removeChild(x); });
@@ -10985,6 +11028,29 @@
         await zeige(function () { return r21('#dp-pscore-hero'); }, 8);
         await b2oZeile(s, 'Das Portfolio-Cockpit', 'Oben der Investor Deal Score, geteilt in Investment und Finanzierung.');
       },
+      /* V5 30.11.2026 · ausführlich wie die alte Fassung (3:00, 11 Kapitel): wie gerechnet wird, die zwei Teil-Scores,
+         Bestand und Zielbild, Projektion, eine Karte umgedreht, Sortieren. Alles aus der Seite gelesen. */
+      async function (s) {   /* 1b · wie wird gerechnet */
+        var d = function () { return r21('details.dpz-wie'); };
+        if (d()) { d().open = true; await warte(900); }
+        await zeige(function () { return r21('#dp-pscore-hero') || d(); }, 8);
+        var t = r6Text(r21('#dp-pscore-hero')), g = /Gesamt aus Investment (\d+) \((\d+) %\) und Finanzierung (\d+) \((\d+) %\), (\d+) von (\d+) Objekten/.exec(t);
+        await b2oZeile(s, 'Wie wird gerechnet?', g ? 'Investment <b>' + g[1] + '</b> zählt ' + g[2] + ' %, Finanzierung <b>' + g[3] + '</b> ' + g[4] + ' %. ' + g[5] + ' von ' + g[6] + ' Objekten gehen ein, gewichtet nach Kaufpreis.' : 'Investment und Finanzierung, gewichtet nach Kaufpreis über alle Objekte.');
+        if (d()) { d().open = false; await warte(400); }
+      },
+      async function (s) {   /* 1c · zwei Teil-Scores */
+        var iv = function () { var h = rhIm(q('#dp-stage') || document.body, /^Investment-Score$/); return h && (h.closest('section,article,.card,[class*="karte"]') || k5Eng(h, 260)); };
+        var fi = function () { var h = rhIm(q('#dp-stage') || document.body, /^Finanzierungs-Score$/); return h && (h.closest('section,article,.card,[class*="karte"]') || k5Eng(h, 260)); };
+        if (iv() && fi()) await zeigeGruppe(iv, fi, 8); else await zeige(iv, 8);
+        await b2oZeile(s, 'Zwei Teil-Scores', 'Investment: Objektrendite, Risiko und Zustand, Lage und Markt, Potenzial und Preis. Finanzierung: Kapitaldienst und Beleihung, Cashflow und EK-Rendite.');
+      },
+      async function (s) {   /* 1d · Bestand und Zielbild */
+        var h = function () { return rhIm(q('#dp-stage') || document.body, /^Bestand & Zielbild$/); };
+        if (!h()) return;
+        var x = h(); var sx = scroller(x); if (sx) { sx.scrollTop += rect(x).top - 140; await warte(500); }
+        await zeige(function () { var y = h(); return y && k5Eng(y.parentElement || y, 420); }, 8);
+        await b2oZeile(s, 'Bestand und Zielbild', 'Über alle Objekte: was heute da ist und was nach Mieterhöhung und Zielbild möglich ist. Objekte ohne Plan haben den Knopf „Zielbild anlegen“.');
+      },
       async function (s) {   /* 2 · Kennzahlen */
         await zeige(function () { return k5Eng(rhIm(q('#dp-stage') || document.body, /Vermögen netto/), 220); }, 8);
         await b2oZeile(s, 'Deine Kennzahlen', 'Wertansatz, Vermögen netto, Miete, Cashflow, DSCR, Zinsbindung und EK-Rendite. Welche, bestimmst du.');
@@ -10993,6 +11059,30 @@
         var om = rhIm(q('#dp-stage') || document.body, /EK im Objekt/);   /* nur in der Vorlage Objektmatrix (Standard); im Aufnahmekonto gesetzt */
         if (om) await zeige(function () { return k5Eng(rhIm(q('#dp-stage') || document.body, /EK im Objekt/), 420); }, 8);
         await b2oZeile(s, 'Jedes Objekt als Karte', 'Foto oder Lagekarte, Score und die wichtigsten Zahlen. Ein Klick dreht die Karte um.');
+      },
+      async function (s) {   /* 3b · Projektion */
+        var pj = function () { var e = rhIm(q('#dp-stage') || document.body, /^Projektion bis$/); return e && k5Eng(e.parentElement || e, 80); };
+        if (!pj()) return;
+        var x = pj(); var sx = scroller(x); if (sx) { sx.scrollTop += rect(x).top - 200; await warte(500); }
+        await zeige(pj, 8);
+        await b2oZeile(s, 'Projektion', 'Mit dem Regler rechnest du die Kennzahlen bis in ein späteres Jahr, mit Tilgung, Mietentwicklung und Wertansatz.');
+      },
+      async function (s) {   /* 3c · eine Karte umdrehen */
+        var k = function () { return [].filter.call(document.querySelectorAll('#dp-stage .om-k'), function (x) { return x.offsetWidth; })[0] || null; };
+        if (!k()) return;
+        var x = k(); var sx = scroller(x); if (sx) { sx.scrollTop += rect(x).top - 160; await warte(500); }
+        await zeige(k, 8);
+        await warte(900);
+        k().click(); await warte(1200);
+        await zeige(k, 8);
+        await b2oZeile(s, 'Die Rückseite', 'EK-Rendite in vier Stufen, Finanzierung, Miete und Risiken des Objekts. Noch ein Klick, und die Karte dreht zurück.');
+        if (k() && k().classList.contains('om-gedreht')) { k().click(); await warte(800); }
+      },
+      async function (s) {   /* 3d · sortieren */
+        var so = function () { var e = q('#dp-stage [data-om-sort]'); return e && (e.closest('label,div') || e); };
+        if (!so()) return;
+        await zeige(so, 8);
+        await b2oZeile(s, 'Sortieren', 'Nach ' + [].map.call((q('#dp-stage [data-om-sort]') || { options: [] }).options, function (o) { return r6Text(o); }).join(', ').replace(/, ([^,]*)$/, ' oder $1') + '. So steht oben, was du gerade suchst.');
       },
       async function (s) {   /* 4 · Ansicht anpassen */
         var b = function () { return qs('[data-gp-a="ansicht"]'); };
@@ -11412,6 +11502,155 @@
     ]
   };
 
+  /* ═══ V5 · MODUL 15 AUSFÜHRLICH (30.11.2026) ═══
+     Prüflauf der alten Fassung reihe-steuer-bestand (17 Zeilen): Szenen 1-5, „Was du einträgst“ und „Für die Erklärung“
+     tragen, Steuerverlauf, „Das Jahr“, Detail-Modus, Erhaltung und Belege lasen leere oder falsche Werte (Spalten der
+     Tabelle geändert, „Schuldzinsen –“). Die tragen jetzt die vier Szenen aus neu-steuer-bestand (Cockpit Steuer, Eckdaten,
+     Verlauf mit Steuern, Belege je Jahr), an DERSELBEN Kopie der Parkstr. 9 (kein zweites k5Cockpit, sonst bliebe die
+     erste Kopie liegen). */
+  (function () {
+    var A = DREHBUECHER['reihe-steuer-bestand'], N = DREHBUECHER['neu-steuer-bestand'];
+    if (!A || !N) return;
+    DREHBUECHER['lang-steuer-bestand'] = {
+      titel: 'Steuer im Bestand', unterzeile: 'Halter, AfA, Steuer-Modul, Anlage V und Belege je Jahr', objekt: null,
+      abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
+      aufraeumen: function () { try { var o = q('#oabi-ov'); if (o) o.remove(); } catch (e) {} A.aufraeumen(); },
+      szenen: A.szenen.slice(0, 5).concat([A.szenen[7], A.szenen[11]], [
+        async function (s) {   /* Cockpit Steuer an derselben Kopie */
+          if (!q('#s5.active')) { reiter('s5'); await warte(900); }
+          await warteAuf(function () { return q('#ai-content .dp-pa-tab'); }, 10000);
+          await warte(800);
+          await k5Tab(/^Steuer/);
+          await zeige(l6Karte(/Ergebnis aus Vermietung|Anlage V/i), 8);
+          await b2oZeile(s, 'Im Objekt-Cockpit', 'Dasselbe Ergebnis aus Vermietung im Cockpit, Jahr für Jahr. Grün heißt Verlust, die Steuer sinkt. Rot heißt Überschuss.');
+        }
+      ], N.szenen.slice(1))
+    };
+  })();
+
+  /* ═══ V5 · NEUE VIDEOS 30.11.2026 (Marcel: „ja mach die videos fertig das es alles wieder passt“) ═══
+     Duplizieren und Löschen an der Objektkarte (K1, karten-loeschen.js). Gelöscht wird nur die KOPIE eines Demo-Objekts,
+     und auch die nicht: der Lauf klickt „Rückgängig“. Die Fristen der Karte (4 s Frage, 5 s Rückgängig) werden nur für
+     die Dauer der Zeile gestreckt, sonst wäre die Frage weg, bevor der Untertitel fertig ist. Danach räumt rhAufraeumen
+     die Kopie wie immer ab. */
+  function v5Karte() {
+    var k = window._currentObjKey; if (!k) return null;
+    var l = [].filter.call(document.querySelectorAll('.sbc-actions[data-key="' + k + '"]'), function (x) { return x.getBoundingClientRect().width > 0; })[0];
+    return l ? { karte: l.closest('.sb-card'), leiste: l } : null;
+  }
+  function v5Gestreckt(fn) {   /* nur die zwei Fristen von karten-loeschen.js, nur während fn synchron läuft */
+    var st = window.setTimeout;
+    window.setTimeout = function (f, ms) { var a = [].slice.call(arguments); if (ms === 4000 || ms === 5000) a[1] = 90000; return st.apply(window, a); };
+    try { fn(); } finally { window.setTimeout = st; }
+  }
+  DREHBUECHER['neu-karten-loeschen'] = {
+    titel: 'Duplizieren und Löschen', unterzeile: 'Direkt an der Objektkarte, mit Rückgängig', objekt: null,
+    abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
+    aufraeumen: function () {
+      try { var x = v5Karte(); if (x && x.leiste) { var z = x.leiste.querySelector('[data-kl="zurueck"]') || x.leiste.querySelector('[data-kl="nein"]'); if (z) z.click(); } } catch (e) {}
+      rhAufraeumen();
+    },
+    szenen: [
+      async function (s) {   /* 1 · die Karte */
+        await r6KopieStart(R11_PARK, { ohneAnkauf: true });
+        await warteAuf(function () { return v5Karte(); }, 8000);
+        var x = v5Karte(); if (x && x.karte) { try { x.karte.scrollIntoView({ block: 'center' }); } catch (e) {} }
+        await warte(700);
+        await zeige(function () { var y = v5Karte(); return y && y.karte; }, 8);
+        await b2oZeile(s, 'Die Objektkarte', 'Links in der Liste. Fährst du mit der Maus darüber, erscheinen zwei Knöpfe, gut sichtbar auf dunklem Grund.');
+      },
+      async function (s) {   /* 2 · Duplizieren (nur gezeigt) */
+        var d = function () { var y = v5Karte(); return y && y.leiste.querySelector('.sbc-dup'); };
+        if (d()) { try { d().focus({ preventScroll: true }); } catch (e) {} }
+        await zeige(d, 6);
+        await b2oZeile(s, 'Duplizieren', 'Legt eine Kopie des Objekts an, zum Beispiel für eine zweite Finanzierung zum Vergleich.');
+      },
+      async function (s) {   /* 3 · Löschen: die Frage an der Karte */
+        var del = function () { var y = v5Karte(); return y && y.leiste.querySelector('.sbc-del'); };
+        await zeige(del, 6);
+        await warte(900);
+        if (del()) v5Gestreckt(function () { del().click(); });
+        await warteAuf(function () { var y = v5Karte(); return y && y.leiste.classList.contains('sbc-fragt'); }, 3000);
+        await zeige(function () { var y = v5Karte(); return y && y.leiste; }, 8);
+        await b2oZeile(s, 'Löschen?', 'Kein Fenster oben im Browser. Die Frage steht an der Karte, der Haken genau dort, wo eben der Papierkorb war. Ohne Klick ist sie nach vier Sekunden wieder weg.');
+      },
+      async function (s) {   /* 4 · bestätigt, Rückgängig */
+        var ja = function () { var y = v5Karte(); return y && y.leiste.querySelector('[data-kl="ja"]'); };
+        if (ja()) { await zeige(ja, 6); await warte(700); v5Gestreckt(function () { ja().click(); }); }
+        await warteAuf(function () { var y = v5Karte(); return y && y.leiste.classList.contains('sbc-geht'); }, 3000);
+        await zeige(function () { var y = v5Karte(); return y && y.karte; }, 8);
+        await b2oZeile(s, 'Rückgängig', 'Die Karte wird blass, an derselben Stelle steht <b>Rückgängig</b>. Erst nach fünf Sekunden ist das Objekt wirklich gelöscht.');
+      },
+      async function (s) {   /* 5 · zurückgeholt */
+        var z = function () { var y = v5Karte(); return y && y.leiste.querySelector('[data-kl="zurueck"]'); };
+        if (z()) { await zeige(z, 6); await warte(800); z().click(); }
+        await warteAuf(function () { var y = v5Karte(); return y && !y.leiste.classList.contains('sbc-geht'); }, 4000);
+        await warte(600);
+        await zeige(function () { var y = v5Karte(); return y && y.karte; }, 8);
+        await b2oZeile(s, 'Nichts verloren', 'Ein Klick auf Rückgängig, und das Objekt bleibt, wie es war.');
+      }
+    ]
+  };
+
+  /* KfW in der Finanzierung (Testobjekt MFH 2026-1211 Musterpark 21, erfunden; KfW 261 als Darlehen II). Kopie, beim
+     Aufräumen gelöscht. Felder aus dem Ausbau F2 (v5250f2: tilgungsfreie Zeit und Tilgungszuschuss auch im Darlehen II)
+     werden über ihre Beschriftung gesucht; fehlt ein Feld, fällt die Szene weg (kein erfundener Satz). */
+  var V5_KFW_OBJ = '6ed75c42-f1fd-4c00-a2b5-0fa40be3cf09';
+  function v5D2Feld(re) {
+    var s3 = q('#s3'); if (!s3) return null;
+    var l = [].filter.call(s3.querySelectorAll('label'), function (x) { return x.offsetWidth && re.test(r6Text(x)) && /d2|darlehen ?ii/i.test(((x.closest('[id]') || {}).id || '') + ' ' + (x.htmlFor || '') + ' ' + ((x.parentElement && x.parentElement.querySelector('input,select') || {}).id || '')); })[0];
+    if (!l) return null;
+    var f = l.closest('.f') || l.parentElement; var i = f && f.querySelector('input,select');
+    return { feld: f, input: i, label: r6Text(l) };
+  }
+  function v5D2Karte() { var t = q('#d2_type'); return t && (t.closest('.card') || t.closest('.dp-dl-karte') || t.closest('section')); }
+  DREHBUECHER['neu-kfw'] = {
+    titel: 'KfW-Förderung in der Finanzierung', unterzeile: 'Förderdarlehen als Darlehen II, tilgungsfreie Jahre und Zuschuss', objekt: null,
+    abspann: [{ ms: 6200, html: ABSPANN_LOGO }], aufraeumen: rhAufraeumen,
+    szenen: [
+      async function (s) {   /* 1 · das Beispiel */
+        await r6KopieStart(V5_KFW_OBJ, { ohneAnkauf: true });
+        var m = q('.main-col'); if (m) m.scrollTop = 0;
+        await zeigeGruppe(feldVon('plz'), feldVon('baujahr'), 8);
+        await b2oZeile(s, 'Das Beispiel', 'Ein erfundenes Mehrfamilienhaus: <b>' + wert('str') + ' ' + wert('hnr') + '</b>, ' + wert('ort') + ', Kaufpreis <b>' + eur(zahl('kp')) + '</b>. Gekauft mit einem Bankdarlehen und einem KfW-Kredit für die Sanierung.');
+      },
+      async function (s) {   /* 2 · Darlehen II = KfW */
+        reiter('s3'); await warte(1200);
+        var k = v5D2Karte(); if (k) { var sx = scroller(k); if (sx) { sx.scrollTop += rect(k).top - 140; await warte(500); } }
+        await zeigeGruppe(feldVon('d2_type'), feldVon('d2t'), 8);
+        await b2oZeile(s, 'Darlehen II', 'Art <b>' + r6Optionstext('d2_type') + '</b>' + (wert('d2_inst') ? ' über ' + wert('d2_inst') : '') + ': <b>' + eur(zahl('d2')) + '</b> zu ' + wert('d2z') + ' %, ' + wert('d2_bindj') + ' Jahre fest. Verwendung: ' + (r6Optionstext('d2_verwendung') || 'Sanierung') + '.');
+      },
+      async function (s) {   /* 3 · tilgungsfreie Zeit */
+        var tf = v5D2Feld(/tilgungsfrei/i);
+        if (!tf || !tf.input) return;
+        await zeige(function () { return tf.feld; }, 8);
+        var v = tf.input.tagName === 'SELECT' ? r6Text(tf.input.options[tf.input.selectedIndex]) : tf.input.value;
+        await b2oZeile(s, 'Tilgungsfreie Anlaufjahre', (v && !/^0$/.test(v) ? tf.label + ': <b>' + v + '</b>. ' : 'Eingetragen wird die tilgungsfreie Zeit aus der Zusage. ') + 'In dieser Zeit zahlst du nur Zinsen, danach die volle Rate. DealPilot rechnet Cashflow und Restschuld damit.');
+      },
+      async function (s) {   /* 4 · Tilgungszuschuss */
+        var tz = v5D2Feld(/zuschuss/i);
+        if (!tz || !tz.input) return;
+        await zeige(function () { return tz.feld; }, 8);
+        await b2oZeile(s, 'Tilgungszuschuss', (tz.input.value ? 'Hier <b>' + tz.input.value + (/%/.test(tz.label) ? ' %' : '') + '</b>. ' : '') + 'Den Zuschuss zahlt die KfW auf das Darlehen, die Restschuld sinkt entsprechend. DealPilot zieht ihn ab, sobald er gutgeschrieben ist.');
+      },
+      async function (s) {   /* 5 · Rate */
+        await zeige(feldVon('d2_rate'), 8);
+        await b2oZeile(s, 'Die Rate', 'Rate Darlehen II <b>' + (r6Id('d2_rate') || wert('d2_rate')) + '</b> im Monat, nach der tilgungsfreien Zeit mit Tilgung ' + wert('d2t') + ' %.');
+      },
+      async function (s) {   /* 6 · die Programme */
+        var kb = function () { var b = q('#d2_kfw_box'); return b && b.offsetHeight ? b : null; };
+        if (!kb()) return;
+        var x = kb(); var sx = scroller(x); if (sx) { sx.scrollTop += rect(x).top - 200; await warte(500); }
+        await zeige(kb, 8);
+        await b2oZeile(s, 'Die passenden Programme', 'Darunter die KfW-Programme, die zu Verwendung und Objekt passen, mit Link zur KfW. Ob du eine Zusage bekommst, entscheidet die Bank.');
+      },
+      async function (s) {   /* 7 · die Zusage einlesen (nur erklärt, nichts hochgeladen) */
+        await zeige(function () { var k = v5D2Karte(); return k; }, 8);
+        await b2oZeile(s, 'Die Zusage einlesen', 'Liegt die KfW-Zusage als PDF vor, liest DealPilot sie unter <b>Unterlagen</b> ein und trägt sie als Darlehen II ein: Betrag, Zins, Bindung, tilgungsfreie Zeit und Zuschuss.');
+      }
+    ]
+  };
+
   /* v3502 · Marcel 16.11.2026: die Videoreihe läuft nicht mehr in info@, sondern in einem Konto mit Kopien der
      Demo-Objekte (tools/videoreihe-konto-anlegen.js). Die festen Kennungen der Drehbücher zeigen auf die Originale;
      liegt die Zuordnung Original → Kopie in localStorage dpm_kennungen (setzt nur das Aufnahmewerkzeug), werden sie
@@ -11426,6 +11665,39 @@
     if (LH && !m[LU_ID] && !/^[0-9a-f-]{36}$/.test(String(m[LU_ID] || ''))) LU_ID = LH; else LU_ID = k(LU_ID);
     if (LH && !m[D3_IDS.lh14]) D3_IDS.lh14 = LH; else D3_IDS.lh14 = k(D3_IDS.lh14);
     D3_IDS.park = k(D3_IDS.park); D3_IDS.km18 = k(D3_IDS.km18); QG_A = k(QG_A); QG_B = k(QG_B);
+  }
+  /* V5 30.11.2026 · SOLL JE DREHBUCH. Gemessen: sieben Neuaufnahmen vom 30.11. waren nur ein Viertel so lang wie
+     ihre Vorgänger (Modul 26: 4 statt 16 Kapitel, 1:13 statt 12:26). Ursache waren die bewusst kurzen Drehbücher
+     „neu-*“ vom 25.11. (v4960), nicht ein Abbruch. Niemand hat die Länge gegen den Vorgänger gehalten. Deshalb hat
+     jedes Videothek-Drehbuch hier ein Soll: Mindestzahl der Untertitel-Zeilen (= Kapitel im Studio) und
+     Mindestlaufzeit, umgerechnet auf Tempo 1,4. Fällt ein Lauf darunter, setzt er window.DPM_SOLL_FEHLER und
+     meldet „soll“ ans Studio; das Aufnahmewerkzeug (cdp-auf.mjs) wertet die Aufnahme dann als fehlgeschlagen.
+     Neues Soll nur bewusst setzen, nie an eine kurze Aufnahme anpassen. */
+  var SOLL = {
+    /* lange Fassungen (Prüflauf 30.11. mit Zeilen; Sekunden = 80 % der alten Videolänge) */
+    'reihe-pilot': { zeilen: 18, sek: 260 },
+    'reihe-bewertung': { zeilen: 14, sek: 210 },
+    'reihe-dealaktion': { zeilen: 12, sek: 180 },
+    'lang-steuer-bestand': { zeilen: 13, sek: 200 },
+    'reihe-zielbild': { zeilen: 40, sek: 600 },
+    'neu-portfolio-baukasten': { zeilen: 10, sek: 140 },
+    'reihe-miete': { zeilen: 12 },
+    'neu-karten-loeschen': { zeilen: 5, sek: 40 },
+    'neu-kfw': { zeilen: 6, sek: 50 },
+    'landing-hauscheck': { zeilen: 9, sek: 60 }
+  };
+  function sollPruefen(name, D) {
+    window.DPM_SOLL_FEHLER = null;
+    var s = D.soll || SOLL[name]; if (!s) return;
+    var z = (window.DPM_ZEILEN || []).length;
+    var sek = ((window.DPM_ZEILEN_META && window.DPM_ZEILEN_META.ende_ms) || 0) / 1000 * (1.4 / TEMPO);
+    var f = [];
+    if (s.zeilen && z < s.zeilen) f.push(z + ' von mindestens ' + s.zeilen + ' Zeilen');
+    if (s.sek && sek < s.sek) f.push(Math.round(sek) + ' s statt mindestens ' + s.sek + ' s (Tempo 1,4)');
+    if (!f.length) { console.log('[messe] Soll erfüllt: ' + name + ', ' + z + ' Zeilen, ' + Math.round(sek) + ' s'); return; }
+    window.DPM_SOLL_FEHLER = name + ': ' + f.join(', ');
+    console.error('[messe] SOLL VERFEHLT ' + window.DPM_SOLL_FEHLER);
+    anStudio({ type: 'soll', text: window.DPM_SOLL_FEHLER });
   }
   /* ── Ablauf ───────────────────────────────────────────────────── */
   var lauf = 0, _aktiv = null;
@@ -11505,6 +11777,7 @@
           await D.szenen[i]({ zeile: function (k, t) { zeile(k, t, ii, n); } });
         }
         try { window.DPM_ZEILEN_META.ende_ms = Date.now() - _zt0; } catch (e) {}
+        sollPruefen(name, D);   /* V5 30.11.2026 */
         /* v2235 · im Studio erst das Outro, dann aufräumen (es deckt den Rahmen) */
         if (STUDIO) { anStudio({ type: 'ende' }); await warte(1400); }
         _ziel = null; kegel(null); zeileWeg();
