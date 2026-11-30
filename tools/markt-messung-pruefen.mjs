@@ -11,8 +11,10 @@
         die erlaubten Felder, nichts aus den mitgeschickten Vergleichsangeboten
      C  Schreiben entdoppelt (NOT EXISTS über die Gleich-Spalten), für Miete und Kauf
      D  jede GeoMap-Abrufstelle ist protokolliert oder bewusst ausgenommen (Liste unten), eine neue Stelle wird rot
-     E  Auswertung berechne(): Schwelle 20, gleiche Abrufe zählen einmal, 'alle' und je Klasse, Abschlag-Segmente,
-        Faktor Neuvermietung
+     B2 vergleichsMessungen() (v5320g2): Kauf-Vergleichsobjekte je Größenklasse zusammengefasst, nur ab 3 Angeboten,
+        kein Preis, keine PLZ, keine Adresse, keine ID
+     E  Auswertung berechne() (v5320g2): belastbar ab 30 Angeboten aus 5 Abrufen, Ausschnitt Gemeinde × Klasse × Quartal
+        zählt mit der größten Angebotszahl, gewichteter Median, gleiche Abrufe einmal, Abschlag-Segmente, Faktor
      F  Takt unter Sperre und keine Verwendung in der Rechnung
      G  Gegenproben: jede Prüfung wird rot, wenn man ihren Gegenstand verdirbt
    RC 0 = sauber. */
@@ -55,6 +57,19 @@ function schemaPruefen(m028, m029, still) {
 const M028 = lies('marktbericht/backend/migrations/028_angebot_miete_messung.sql');
 const M029 = lies('marktbericht/backend/migrations/029_markt_messung_kreis.sql');
 schemaPruefen(M028, M029).forEach(rot);
+/* v5320g2 · Migration 030 fügt nur Zählspalten an */
+const M030 = lies('marktbericht/backend/migrations/030_markt_kennzahl_angebote.sql');
+function m030Pruefen(sql, still) {
+  const f = [];
+  const neu = [...sql.matchAll(/ADD COLUMN IF NOT EXISTS\s+(\w+)\s+(\w+)/gi)].map((x) => [x[1], x[2]]);
+  const unerlaubt = neu.filter(([n, t]) => VERBOTEN.test(n) || !/^int/i.test(t));
+  if (unerlaubt.length) f.push('030 fügt andere als Zählspalten an: ' + unerlaubt.map((x) => x.join(' ')).join(', '));
+  if (!['n_angebote', 'abrufe', 'gemeinden'].every((n) => neu.some((x) => x[0] === n))) f.push('030: n_angebote, abrufe oder gemeinden fehlt');
+  if (/CREATE TABLE/i.test(sql)) f.push('030 legt eine Tabelle an');
+  if (!f.length && !still) ok('030: nur Zählspalten n_angebote, abrufe, gemeinden (INT)');
+  return f;
+}
+m030Pruefen(M030).forEach(rot);
 if (/UNIQUE \(kreis, objektart, wfl_klasse, kennzahl\)/.test(M029)) ok('markt_kennzahl_kreis: eine Zeile je Kreis, Objektart, Klasse, Kennzahl'); else rot('UNIQUE fehlt in markt_kennzahl_kreis');
 
 /* ── B · messungAus ─────────────────────────────────────────────────────── */
@@ -97,6 +112,40 @@ function bPruefen(fn, still) {
 bPruefen(AM.messungAus).forEach(rot);
 if (AM.messungAus(lev('miete'), REF) && AM.messungAus(lev('miete'), REF).monat) ok('Aufruf wie v5090 (ohne Art) zählt als Miete'); else rot('Aufruf ohne Art bricht');
 
+/* ── B2 · Vergleichsobjekte je Größenklasse (v5320g2) ───────────────────── */
+console.log('B2 · Vergleichsobjekte zusammengefasst je Größenklasse');
+/* 10 erfundene Vergleichsobjekte mit allem, was ein Angebot trägt: 4 in 60 - 79, 3 in 80 - 99, 2 in 40 - 59, 1 ohne Fläche */
+const VO = [[65, 2000], [70, 2100], [72, 2200], [78, 2300], [82, 2500], [90, 2600], [95, 2700], [45, 1800], [55, 1900], [null, 3000]]
+  .map(([wfl, p], i) => ({ id: 'offer-' + (900 + i), address: 'Geheimweg ' + i, postcode: '32052', city: 'Herford', lat: 52.2 + i / 1000, lon: 8.7,
+    title: 'Angebot ' + i, url: 'https://example.invalid/' + i, living_area: wfl, build_year: 1970 + i, price: wfl ? Math.round(wfl * p) : 99000,
+    price_per_sqm: p, offer_date: '2026-11-0' + ((i % 9) + 1) }));
+function b2Pruefen(fn, still) {
+  const f = [];
+  const z = fn(lev('kauf', { comparables: VO }), REF, STICHTAG);
+  if (!Array.isArray(z)) return ['vergleichsMessungen gibt keine Liste'];
+  const kl = z.map((x) => x.wfl_klasse).sort().join(' | ');
+  if (kl !== '60 - 79 m² | 80 - 99 m²') f.push('Klassen erwartet 60 - 79 und 80 - 99 (2 Angebote in 40 - 59 zu wenig), ist ' + kl);
+  const a = z.find((x) => x.wfl_klasse === '60 - 79 m²'), b = z.find((x) => x.wfl_klasse === '80 - 99 m²');
+  if (!a || a.n !== 4 || a.median_eur_qm !== 2150 || a.q25_eur_qm !== 2075 || a.q75_eur_qm !== 2225) f.push('60 - 79: n 4, Median 2.150, Q25 2.075, Q75 2.225 erwartet, ist ' + JSON.stringify(a));
+  if (!b || b.n !== 3 || b.median_eur_qm !== 2600) f.push('80 - 99: n 3, Median 2.600 erwartet, ist ' + JSON.stringify(b));
+  for (const x of z) {
+    const fremd = Object.keys(x).filter((k) => !ERLAUBT.has(k));
+    if (fremd.length) f.push('unerlaubte Felder ' + fremd.join(', '));
+    if (/offer-9|Geheimweg|32052|Herford|example\.invalid|Angebot \d|52\.2/.test(JSON.stringify(x))) f.push('Inhalt eines Angebots in der Zeile');
+    if (x.gruppe !== 'vergleichsobjekte' || x.bj_klasse !== null) f.push('gruppe vergleichsobjekte und ohne Baujahresklasse erwartet');
+    if (!(x.n >= AM.MIN_VERGLEICH_N)) f.push('Zeile mit weniger als ' + AM.MIN_VERGLEICH_N + ' Angeboten');
+  }
+  for (const [name, x] of [['Cache', { cached: true }], ['Demo', { enthaelt_demodaten: true }], ['Miete', { listing_type: 'miete' }], ['ohne Liste', { comparables: [] }]]) {
+    if (fn(lev('kauf', Object.assign({ comparables: VO }, x)), REF, STICHTAG).length) f.push(name + ' ergibt Vergleichszeilen');
+  }
+  if (!f.length && !still) ok('nur Klassen ab ' + AM.MIN_VERGLEICH_N + ' Angeboten, Median und Quartile, kein Preis, keine PLZ, keine Adresse, keine ID, Cache/Demo/Miete ohne Zeilen');
+  return f;
+}
+b2Pruefen(AM.vergleichsMessungen).forEach(rot);
+if (AM.MIN_VERGLEICH_N === 3) ok('Mindestzahl je Vergleichszeile 3'); else rot('MIN_VERGLEICH_N ist ' + AM.MIN_VERGLEICH_N);
+{ const t = lies('marktbericht/backend/src/services/AngebotMieteService.js');
+  if (/art === 'kauf' \? vergleichsMessungen\(lev, ref/.test(t)) ok('protokolliere(kauf) schreibt die Vergleichszeilen mit'); else rot('Vergleichszeilen werden nicht geschrieben'); }
+
 /* ── C · Entdoppeln ─────────────────────────────────────────────────────── */
 console.log('C · Schreiben entdoppelt');
 function cPruefen(sqlFn, gleich, still) {
@@ -111,7 +160,7 @@ function cPruefen(sqlFn, gleich, still) {
   return f;
 }
 cPruefen(AM.einfuegeSql, AM.GLEICH).forEach(rot);
-for (const g of ['jahr', 'monat', 'ags', 'objektart', 'median_eur_qm', 'n']) if (!AM.GLEICH.includes(g)) rot('GLEICH ohne ' + g);
+for (const g of ['jahr', 'monat', 'ags', 'objektart', 'median_eur_qm', 'n', 'gruppe']) if (!AM.GLEICH.includes(g)) rot('GLEICH ohne ' + g);
 
 /* ── D · Abrufstellen ───────────────────────────────────────────────────── */
 console.log('D · jede GeoMap-Abrufstelle protokolliert oder bewusst ausgenommen');
@@ -171,43 +220,61 @@ dPruefen(DATEIEN).forEach(rot);
 console.log('E · Auswertung je Kreis');
 const zeile = (i, extra) => Object.assign({ jahr: 2026, monat: 11, ags: '05758012', objektart: 'wohnung', wfl_klasse: '60 - 79 m²',
   bj_klasse: '1970 - 1979', median: 7 + i / 100, n: 30 + i, radius_m: 3000, erfasst_am: '2026-11-' + String(1 + (i % 28)).padStart(2, '0') + 'T10:00:00Z' }, extra || {});
-function ePruefen(berechne, minN, still) {
+/* v5320g2 · fünf Gemeinden desselben Kreises 05758 */
+const GEM = ['05758004', '05758008', '05758012', '05758016', '05758020'];
+const sigVon = (z) => [z.jahr, z.monat, z.ags, z.objektart, z.wfl_klasse, z.bj_klasse, z.median, z.n, z.radius_m, z.gruppe || ''].join('|');
+function ePruefen(berechne, minA, minB, still) {
   const f = [];
   const finde = (r, kz, kl = 'alle', art = 'wohnung') => r.find((x) => x.kennzahl === kz && x.wfl_klasse === kl && x.objektart === art && x.kreis === '05758');
-  /* 19 verschiedene → geführt, nicht belastbar; 20 → belastbar */
-  const r19 = berechne({ miete: Array.from({ length: 19 }, (_, i) => zeile(i)) });
-  const m19 = finde(r19, 'miete_median_qm');
-  if (!m19 || m19.n !== 19 || m19.belastbar) f.push('19 Messungen: erwartet geführt, nicht belastbar, ist ' + JSON.stringify(m19));
+  /* 1 · 20 Abrufe in EINER Gemeinde, Klasse, Quartal = ein Ausschnitt: zählt mit der größten Angebotszahl, nicht der Summe */
   const r20 = berechne({ miete: Array.from({ length: 20 }, (_, i) => zeile(i)) });
   const m20 = finde(r20, 'miete_median_qm');
-  if (!m20 || m20.n !== 20 || !m20.belastbar) f.push('20 Messungen: erwartet belastbar, ist ' + JSON.stringify(m20));
-  if (m20 && Math.abs(m20.wert - 7.095) > 0.0011) f.push('Median von 7,00 bis 7,19 erwartet 7,095, ist ' + m20.wert);
+  const sw = Array.from({ length: 20 }, (_, i) => 30 + i).reduce((a, b) => a + b, 0);
+  const soll = Array.from({ length: 20 }, (_, i) => (30 + i) * (7 + i / 100)).reduce((a, b) => a + b, 0) / sw;
+  if (!m20 || m20.abrufe !== 20 || m20.n_angebote !== 49 || m20.gemeinden !== 1 || !m20.belastbar) f.push('20 Abrufe einer Gemeinde: erwartet 20 Abrufe, 49 Angebote (größte, nicht Summe), belastbar, ist ' + JSON.stringify(m20 && { a: m20.abrufe, n: m20.n_angebote, g: m20.gemeinden, b: m20.belastbar }));
+  if (m20 && Math.abs(m20.wert - Math.round(soll * 1000) / 1000) > 0.0011) f.push('Ausschnitt-Wert: nach Angeboten gewichtetes Mittel ' + soll.toFixed(3) + ' erwartet, ist ' + m20.wert);
   if (!finde(r20, 'miete_median_qm', '60 - 79 m²')) f.push('Zeile je Klasse fehlt');
-  /* 30 gleiche Abrufe → eine Messung */
-  const rd = berechne({ miete: Array.from({ length: 30 }, () => zeile(1)) });
-  const md = finde(rd, 'miete_median_qm');
-  if (!md || md.n !== 1 || md.n_zeilen !== 30) f.push('30 gleiche Abrufe: erwartet n 1 aus 30 Zeilen, ist ' + JSON.stringify(md && { n: md.n, z: md.n_zeilen }));
-  /* Kauf, Faktor, Abschlag */
-  const mz = Array.from({ length: 3 }, (_, i) => zeile(i));
-  const fak = new Map(mz.map((z, i) => [[z.jahr, z.monat, z.ags, z.objektart, z.wfl_klasse, z.bj_klasse, z.median, z.n, z.radius_m].join('|'), 1.1 + i / 10]));
-  const rk = berechne({ kauf: [zeile(0, { median: 2100 }), zeile(1, { median: 2300 })], miete: mz, faktoren: fak,
+  /* 2 · Schwelle Angebote: 5 Gemeinden mit je 6 = 30 belastbar, je 5 = 25 nicht */
+  const g6 = finde(berechne({ miete: GEM.map((a, i) => zeile(i, { ags: a, n: 6 })) }), 'miete_median_qm');
+  const g5 = finde(berechne({ miete: GEM.map((a, i) => zeile(i, { ags: a, n: 5 })) }), 'miete_median_qm');
+  if (!g6 || g6.n_angebote !== 30 || g6.gemeinden !== 5 || !g6.belastbar) f.push('5 × 6 Angebote: erwartet 30, belastbar, ist ' + JSON.stringify(g6 && { n: g6.n_angebote, b: g6.belastbar }));
+  if (!g5 || g5.n_angebote !== 25 || g5.belastbar) f.push('5 × 5 Angebote: erwartet 25, nicht belastbar, ist ' + JSON.stringify(g5 && { n: g5.n_angebote, b: g5.belastbar }));
+  /* 3 · Schwelle Abrufe: 4 Gemeinden mit je 50 Angeboten = 200, aber nur 4 Abrufe */
+  const g4 = finde(berechne({ miete: GEM.slice(0, 4).map((a, i) => zeile(i, { ags: a, n: 50 })) }), 'miete_median_qm');
+  if (!g4 || g4.n_angebote !== 200 || g4.abrufe !== 4 || g4.belastbar) f.push('4 Abrufe mit 200 Angeboten: erwartet nicht belastbar, ist ' + JSON.stringify(g4 && { n: g4.n_angebote, a: g4.abrufe, b: g4.belastbar }));
+  /* 4 · anderes Quartal derselben Gemeinde ist ein eigener Ausschnitt */
+  const q2 = finde(berechne({ miete: [zeile(0, { n: 20 }), zeile(1, { n: 25, monat: 7, erfasst_am: '2026-07-10T10:00:00Z' })] }), 'miete_median_qm');
+  if (!q2 || q2.n_angebote !== 45) f.push('zwei Quartale: erwartet 20 + 25 = 45 Angebote, ist ' + (q2 && q2.n_angebote));
+  /* 5 · Vergleichszeile desselben Abrufs (gleiche Gemeinde, Klasse, Quartal) zählt nicht doppelt */
+  const vz = finde(berechne({ kauf: [zeile(0, { median: 2100, n: 40 }), zeile(0, { median: 2150, n: 4, bj_klasse: null, gruppe: 'vergleichsobjekte' })] }), 'kauf_median_qm');
+  if (!vz || vz.n_angebote !== 40 || vz.abrufe !== 2) f.push('Kennzahl 40 + Vergleichszeile 4 im selben Ausschnitt: erwartet 40 Angebote, ist ' + JSON.stringify(vz && { n: vz.n_angebote, a: vz.abrufe }));
+  /* 6 · gewichteter Median: 2.000 € mit 100 Angeboten, 3.000 € mit 10 */
+  const gm = finde(berechne({ kauf: [zeile(0, { ags: GEM[0], median: 2000, n: 100 }), zeile(1, { ags: GEM[1], median: 3000, n: 10 })] }), 'kauf_median_qm');
+  if (!gm || Math.abs(gm.wert - 2090.909) > 0.002) f.push('gewichteter Median 2.000 (100) / 3.000 (10) erwartet 2.090,909, ist ' + (gm && gm.wert));
+  /* 7 · 30 gleiche Abrufe → ein Abruf */
+  const md = finde(berechne({ miete: Array.from({ length: 30 }, () => zeile(1)) }), 'miete_median_qm');
+  if (!md || md.abrufe !== 1 || md.n_zeilen !== 30 || md.n_angebote !== 31) f.push('30 gleiche Abrufe: erwartet 1 Abruf, 31 Angebote, 30 Zeilen, ist ' + JSON.stringify(md && { a: md.abrufe, n: md.n_angebote, z: md.n_zeilen }));
+  /* 8 · Kauf, Faktor, Abschlag über drei Gemeinden mit gleichem Gewicht */
+  const mz = Array.from({ length: 3 }, (_, i) => zeile(i, { ags: GEM[i], n: 40 }));
+  const fak = new Map(mz.map((z, i) => [sigVon(z), 1.1 + i / 10]));
+  const rk = berechne({ kauf: [zeile(0, { ags: GEM[0], median: 2100, n: 40 }), zeile(1, { ags: GEM[1], median: 2300, n: 40 })], miete: mz, faktoren: fak,
     abschlag: [{ ags: '05758012', segment: 'etw', abschlag_pct: 9.5, angebotsmedian: 2100, angebote_n: 41, gemessen_am: '2026-11-20' },
       { ags: '05758012', segment: 'etw', abschlag_pct: 9.5, angebotsmedian: 2100, angebote_n: 41, gemessen_am: '2026-11-21' },
       { ags: '05758012', segment: 'mfh', abschlag_pct: 12, angebotsmedian: 1700, angebote_n: 22, gemessen_am: '2026-11-21' }] });
   const k = finde(rk, 'kauf_median_qm');
-  if (!k || k.wert !== 2200 || k.n !== 2) f.push('Kauf-Median 2.100/2.300 erwartet 2.200 aus 2, ist ' + JSON.stringify(k && { w: k.wert, n: k.n }));
+  if (!k || k.wert !== 2200 || k.abrufe !== 2 || k.n_angebote !== 80) f.push('Kauf 2.100/2.300 je 40: erwartet 2.200, 2 Abrufe, 80 Angebote, ist ' + JSON.stringify(k && { w: k.wert, a: k.abrufe, n: k.n_angebote }));
   const fz = finde(rk, 'faktor_neuvermietung');
-  if (!fz || Math.abs(fz.wert - 1.2) > 0.001 || fz.n !== 3) f.push('Faktor 1,1/1,2/1,3 erwartet 1,2 aus 3, ist ' + JSON.stringify(fz && { w: fz.wert, n: fz.n }));
+  if (!fz || Math.abs(fz.wert - 1.2) > 0.001 || fz.abrufe !== 3) f.push('Faktor 1,1/1,2/1,3 erwartet 1,2 aus 3, ist ' + JSON.stringify(fz && { w: fz.wert, a: fz.abrufe }));
   const ab = finde(rk, 'angebot_abschlag_pct');
-  if (!ab || ab.wert !== 9.5 || ab.n !== 1 || ab.n_zeilen !== 2) f.push('Abschlag ETW: doppelte Messung einmal, Segment etw = wohnung, ist ' + JSON.stringify(ab && { w: ab.wert, n: ab.n, z: ab.n_zeilen }));
+  if (!ab || ab.wert !== 9.5 || ab.abrufe !== 1 || ab.n_zeilen !== 2 || ab.n_angebote !== 41) f.push('Abschlag ETW: doppelte Messung einmal, 41 Angebote, Segment etw = wohnung, ist ' + JSON.stringify(ab && { w: ab.wert, a: ab.abrufe, z: ab.n_zeilen, n: ab.n_angebote }));
   if (!finde(rk, 'angebot_abschlag_pct', 'alle', 'mfh')) f.push('Abschlag MFH fehlt');
   if (rk.some((x) => x.kennzahl === 'angebot_abschlag_pct' && x.wfl_klasse !== 'alle')) f.push('Abschlag mit Größenklasse, die er nicht führt');
   if (berechne({ miete: [zeile(0, { ags: null })] }).length) f.push('Zeile ohne AGS wird gezählt');
-  if (minN !== 20) f.push('Schwelle ist ' + minN + ', nicht 20');
-  if (!f.length && !still) ok('Schwelle 20 (19 geführt, 20 belastbar), gleiche Abrufe einmal, Klasse und alle, Kauf, Faktor, Abschlag je Segment');
+  if (minA !== 30 || minB !== 5) f.push('Schwellen sind ' + minA + ' Angebote / ' + minB + ' Abrufe, nicht 30 / 5');
+  if (!f.length && !still) ok('belastbar ab 30 Angeboten aus 5 Abrufen, eine Gemeinde/Klasse/Quartal = ein Ausschnitt mit der größten Angebotszahl, gewichteter Median, gleiche Abrufe einmal, Vergleichszeile nicht doppelt, Kauf, Faktor, Abschlag');
   return f;
 }
-ePruefen((x) => MK.berechne(x), MK.MIN_N).forEach(rot);
+ePruefen((x) => MK.berechne(x), MK.MIN_ANGEBOTE, MK.MIN_ABRUFE).forEach(rot);
 if (MK.klassenMitte('60 - 79 m²') === 70 && MK.klassenMitte('Vor 1919', 'bj') === 1910 && MK.klassenMitte('2016 und später', 'bj') === 2018) ok('Klassenmitten für die Vergleichsmiete'); else rot('Klassenmitten falsch');
 
 /* ── F · Takt und Rechnung ──────────────────────────────────────────────── */
@@ -237,8 +304,13 @@ gp('Cache wird gezählt', bPruefen((l, r, j, a) => AM.messungAus(Object.assign({
 gp('ohne Entdoppeln', cPruefen((a) => AM.einfuegeSql(a).replace(/WHERE NOT EXISTS[\s\S]*$/, ''), AM.GLEICH, true));
 gp('Kauf nicht protokolliert', dPruefen(DATEIEN.map(([r, t]) => [r, r === 'services/ReportOrchestrator.js' ? t.replace('protokolliereKauf(sale, ref)', '') : t]), true));
 gp('neue Abrufstelle', dPruefen(DATEIEN.concat([['services/NeuService.js', 'GeoMapConnector.kpiCollection({})']]), true));
-gp('Schwelle 19', ePruefen((x) => MK.berechne(x, 19), 19, true));
-gp('ohne Entdoppeln in der Auswertung', ePruefen((x) => MK.berechne(Object.assign({}, x, { miete: (x.miete || []).map((z, i) => Object.assign({}, z, { radius_m: i })) })), 20, true));
+gp('Schwelle 29 Angebote', ePruefen((x) => MK.berechne(x, 29, 5), 29, 5, true));
+gp('Schwelle 4 Abrufe', ePruefen((x) => MK.berechne(x, 30, 4), 30, 4, true));
+gp('ohne Entdoppeln in der Auswertung', ePruefen((x) => MK.berechne(Object.assign({}, x, { miete: (x.miete || []).map((z, i) => Object.assign({}, z, { radius_m: i })) })), 30, 5, true));
+gp('Ausschnitt summiert statt größte Zahl', ePruefen((x) => MK.berechne(Object.assign({}, x, { miete: (x.miete || []).map((z, i) => Object.assign({}, z, { monat: 1 + (i % 12), erfasst_am: null })) })), 30, 5, true));
+gp('Vergleichszeile mit einem Angebot', b2Pruefen((l, r, j) => AM.vergleichsMessungen(l, r, j).concat([Object.assign({}, AM.vergleichsMessungen(l, r, j)[0], { n: 1 })]), true));
+gp('Vergleichszeile mit PLZ', b2Pruefen((l, r, j) => AM.vergleichsMessungen(l, r, j).map((z) => Object.assign({}, z, { gruppe: 'vergleichsobjekte 32052' })), true));
+gp('030 mit Textspalte', m030Pruefen(M030 + '\nALTER TABLE mb.markt_kennzahl_kreis ADD COLUMN IF NOT EXISTS hinweis TEXT;', true));
 gp('Rechnung liest die Tabelle', fPruefen(DATEIEN.concat([['services/CrossCheckService2.js', 'SELECT * FROM mb.markt_kennzahl_kreis']]), true));
 
 console.log('\n' + (fehler ? fehler + ' ROT, ' : '') + gut + ' Punkte grün');
