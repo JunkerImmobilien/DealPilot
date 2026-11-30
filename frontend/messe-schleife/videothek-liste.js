@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:25:24.580Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:42:53.738Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-11-30",
@@ -1611,25 +1611,201 @@ window.DPS_VIDEOTHEK = {
    "nr": "26",
    "kategorie": "Erweitert",
    "titel": "Mieterhöhung und Zielbild",
-   "unterzeile": "Ist, Soll und Zielbild in einer Tabelle, bis zum Wertpotenzial.",
-   "datei": "dealpilot-modul-26-mieterhoehung-und-zielbild-v1130c.mp4",
-   "dauer": 73,
+   "unterzeile": "Ein Mehrfamilienhaus, Wohnung für Wohnung. Ist, Soll und Zielbild bis zum Wertpotenzial.",
+   "datei": "dealpilot-modul-26-mieterhoehung-und-zielbild-v1130d.mp4",
+   "dauer": 784,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 24,
-     "titel": "Gerechnet als Investor"
+     "t": 35,
+     "titel": "Das Beispiel"
     },
     {
-     "t": 41,
-     "titel": "Was rechtlich gilt"
+     "t": 48,
+     "titel": "Einheiten erfassen"
     },
     {
-     "t": 66,
-     "titel": "Ist, Soll und Zielbild, das Potenzial steht"
+     "t": 62,
+     "titel": "Schritt 1 · Das Haus"
+    },
+    {
+     "t": 76,
+     "titel": "Zielbild fertig (Jahr)"
+    },
+    {
+     "t": 84,
+     "titel": "Ein Jahr je Stufe"
+    },
+    {
+     "t": 100,
+     "titel": "Schritt 2 · Die Wohnungen"
+    },
+    {
+     "t": 130,
+     "titel": "Sechs Wohnungen"
+    },
+    {
+     "t": 142,
+     "titel": "In Wohnungseigentum aufgeteilt"
+    },
+    {
+     "t": 157,
+     "titel": "Details"
+    },
+    {
+     "t": 170,
+     "titel": "Wohnung 1 · Der Mietvertrag"
+    },
+    {
+     "t": 180,
+     "titel": "Die Frist"
+    },
+    {
+     "t": 196,
+     "titel": "Wohnung 1 · Soll-Miete"
+    },
+    {
+     "t": 208,
+     "titel": "Der Vorschlag von DealPilot"
+    },
+    {
+     "t": 220,
+     "titel": "Die Kappungsgrenze"
+    },
+    {
+     "t": 237,
+     "titel": "Die Mieterhöhung"
+    },
+    {
+     "t": 246,
+     "titel": "Was „Soll-Miete“ heißt"
+    },
+    {
+     "t": 271,
+     "titel": "Wohnung 1 · Zielbild"
+    },
+    {
+     "t": 282,
+     "titel": "Kosten und Punkte"
+    },
+    {
+     "t": 294,
+     "titel": "Soll und Zielbild"
+    },
+    {
+     "t": 313,
+     "titel": "Ertragswert dieser Wohnung"
+    },
+    {
+     "t": 359,
+     "titel": "Ertragswert mit Stufe 3"
+    },
+    {
+     "t": 374,
+     "titel": "Wohnung 2"
+    },
+    {
+     "t": 384,
+     "titel": "Wieder die Kappungsgrenze"
+    },
+    {
+     "t": 400,
+     "titel": "Wohnung 2 · Zielbild"
+    },
+    {
+     "t": 410,
+     "titel": "Wohnung 2 · Zielbild"
+    },
+    {
+     "t": 420,
+     "titel": "Die übrigen Wohnungen"
+    },
+    {
+     "t": 454,
+     "titel": "Jede Wohnung für sich"
+    },
+    {
+     "t": 470,
+     "titel": "Schritt 4 · Ergebnis"
+    },
+    {
+     "t": 484,
+     "titel": "Kein Umbau im Bestand"
+    },
+    {
+     "t": 499,
+     "titel": "Übernehmen"
+    },
+    {
+     "t": 507,
+     "titel": "Im Objekt"
+    },
+    {
+     "t": 521,
+     "titel": "Im Bestand seit 2025"
+    },
+    {
+     "t": 538,
+     "titel": "Tab Miete · Mietentwicklung"
+    },
+    {
+     "t": 555,
+     "titel": "„Aus Wohnungen“"
+    },
+    {
+     "t": 570,
+     "titel": "Gewählt: „Aus Wohnungen“"
+    },
+    {
+     "t": 586,
+     "titel": "Was sich geändert hat"
+    },
+    {
+     "t": 605,
+     "titel": "Der Sprung zur Soll-Miete"
+    },
+    {
+     "t": 619,
+     "titel": "Je Wohnung ihr Termin"
+    },
+    {
+     "t": 635,
+     "titel": "Pilot-Analyse"
+    },
+    {
+     "t": 647,
+     "titel": "Ein eigener Reiter"
+    },
+    {
+     "t": 659,
+     "titel": "4 Spalten nebeneinander"
+    },
+    {
+     "t": 675,
+     "titel": "Jede Stufe hat ihr Jahr"
+    },
+    {
+     "t": 695,
+     "titel": "Tab Bewertung"
+    },
+    {
+     "t": 709,
+     "titel": "Das Bank-PDF"
+    },
+    {
+     "t": 724,
+     "titel": "Seite Wertpotenzial"
+    },
+    {
+     "t": 740,
+     "titel": "Kennzahlen je Stufe"
+    },
+    {
+     "t": 756,
+     "titel": "Ist, Soll, Zielbild"
     }
    ]
   },
@@ -1889,6 +2065,57 @@ window.DPS_VIDEOTHEK = {
    ]
   },
   {
+   "id": "modul-37-haus-check",
+   "nr": "37",
+   "kategorie": "Erweitert",
+   "titel": "Der Haus-Check",
+   "unterzeile": "Für alle, die selbst einziehen. Ist das Haus gut, und passt es zu mir?",
+   "datei": "dealpilot-modul-37-haus-check-v1130d.mp4",
+   "dauer": 132,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 9,
+     "titel": "Ist das Haus gut?"
+    },
+    {
+     "t": 22,
+     "titel": "Die Eingaben"
+    },
+    {
+     "t": 33,
+     "titel": "Weitere Angaben"
+    },
+    {
+     "t": 50,
+     "titel": "Das Urteil"
+    },
+    {
+     "t": 61,
+     "titel": "Preis, Zustand, Leistbarkeit"
+    },
+    {
+     "t": 73,
+     "titel": "Kaufen oder mieten?"
+    },
+    {
+     "t": 85,
+     "titel": "Passt es zu mir?"
+    },
+    {
+     "t": 97,
+     "titel": "Kaufnebenkosten"
+    },
+    {
+     "t": 110,
+     "titel": "Der ganze Haus-Check als PDF"
+    }
+   ]
+  },
+  {
    "id": "modul-38-kfw-foerderung",
    "nr": "38",
    "kategorie": "Erweitert",
@@ -1940,6 +2167,81 @@ window.DPS_VIDEOTHEK = {
    ]
   },
   {
+   "id": "modul-39-marktbericht",
+   "nr": "39",
+   "kategorie": "Erweitert",
+   "titel": "Der Marktbericht",
+   "unterzeile": "Lage, Markt am Ort, Wertermittlung und das PDF.",
+   "datei": "dealpilot-modul-39-marktbericht-v1130d.mp4",
+   "dauer": 244,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 14,
+     "titel": "Das Beispiel"
+    },
+    {
+     "t": 31,
+     "titel": "Wo der Bericht liegt"
+    },
+    {
+     "t": 51,
+     "titel": "Das Ergebnis oben"
+    },
+    {
+     "t": 65,
+     "titel": "Marktwert · Indikation"
+    },
+    {
+     "t": 80,
+     "titel": "Lage"
+    },
+    {
+     "t": 93,
+     "titel": "Bodenrichtwert und Zensus"
+    },
+    {
+     "t": 108,
+     "titel": "Marktentwicklung"
+    },
+    {
+     "t": 120,
+     "titel": "Vergleichspreise"
+    },
+    {
+     "t": 131,
+     "titel": "Wertermittlung · Stufe 3"
+    },
+    {
+     "t": 147,
+     "titel": "Im Rechenweg"
+    },
+    {
+     "t": 160,
+     "titel": "Quellennachweis"
+    },
+    {
+     "t": 175,
+     "titel": "Der Bericht in Worten"
+    },
+    {
+     "t": 192,
+     "titel": "Das PDF"
+    },
+    {
+     "t": 206,
+     "titel": "Das PDF"
+    },
+    {
+     "t": 223,
+     "titel": "Im Dokument"
+    }
+   ]
+  },
+  {
    "id": "modul-40-duplizieren-und-loeschen",
    "nr": "40",
    "kategorie": "Erweitert",
@@ -1971,57 +2273,6 @@ window.DPS_VIDEOTHEK = {
     {
      "t": 98,
      "titel": "Nichts verloren"
-    }
-   ]
-  },
-  {
-   "id": "modul-37-haus-check",
-   "nr": "37",
-   "kategorie": "Erweitert",
-   "titel": "Der Haus-Check",
-   "unterzeile": "Für alle, die selbst einziehen. Ist das Haus gut, und passt es zu mir?",
-   "datei": "dealpilot-modul-37-haus-check-v1130d.mp4",
-   "dauer": 132,
-   "kapitel": [
-    {
-     "t": 0,
-     "titel": "Einstieg"
-    },
-    {
-     "t": 9,
-     "titel": "Ist das Haus gut?"
-    },
-    {
-     "t": 22,
-     "titel": "Die Eingaben"
-    },
-    {
-     "t": 33,
-     "titel": "Weitere Angaben"
-    },
-    {
-     "t": 50,
-     "titel": "Das Urteil"
-    },
-    {
-     "t": 61,
-     "titel": "Preis, Zustand, Leistbarkeit"
-    },
-    {
-     "t": 73,
-     "titel": "Kaufen oder mieten?"
-    },
-    {
-     "t": 85,
-     "titel": "Passt es zu mir?"
-    },
-    {
-     "t": 97,
-     "titel": "Kaufnebenkosten"
-    },
-    {
-     "t": 110,
-     "titel": "Der ganze Haus-Check als PDF"
     }
    ]
   },
