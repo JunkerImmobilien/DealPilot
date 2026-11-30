@@ -67,3 +67,6 @@
 .eg-karte .rt-feld .eg-opt{grid-column:1/-1}
 @media (max-width:420px){.eg-karte .rt-tab .rt-n{display:none}}
 .dk-d3 .eg-erg .rt-kern{margin-top:8px}
+/* landing-reiter-1d · Felder füllen die feste Reiterhöhe, „Weiter“ steht unten über dem Startknopf */
+.dk-d3 .rt-flaeche{display:flex;flex-direction:column}
+.dk-d3 .rt-feld{flex:1 1 auto}
