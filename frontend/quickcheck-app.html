@@ -8758,10 +8758,20 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     var btn = document.querySelector(".ltv-btn.active"), ltv = btn ? btn.getAttribute("data-ltv") : null;
     var zinsAuto = !!(zEl && zEl.dataset.userSet !== "1" && zEl.dataset.zinsAuto && String(zEl.value||"").trim() === zEl.dataset.zinsAuto);
     var IP = null; try { IP = window.parent && window.parent.DealPilotInvestmentProfile; } catch (e) {}
-    var knk = (n(i.knk) || (window._qcKnkPct ? window._qcKnkPct() : 0)) / 100;
+    /* Notar und Grundbuch nach GNotKG haengen nicht linear am Preis (_qcKnkPct liest qc_kp): je Kandidat
+       den Preis kurz ins Feld setzen, ohne Ereignis, und danach zuruecksetzen. */
+    var kpEl = document.getElementById("qc_kp");
+    function knkBei(x){
+      if (n(i.knk)) return n(i.knk) / 100;
+      if (!window._qcKnkPct) return 0;
+      var alt = kpEl ? kpEl.value : null;
+      try { if (kpEl) kpEl.value = String(Math.round(x)); return (Number(window._qcKnkPct()) || 0) / 100; }
+      finally { if (kpEl) kpEl.value = alt; }
+    }
     function cfBei(x){
+      var knk = knkBei(x);
       var j = {}; for (var key in i) j[key] = i[key];
-      j.kp = String(Math.round(x));
+      j.kp = String(Math.round(x)); j.knk = String(Math.round(knk * 100000) / 1000).replace(".", ",");
       if (ekVonKnopf && ltv) j.ek = String(ltv === "voll" ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(ltv) / 100)));
       if (zinsAuto && IP && typeof IP.getZins === "function") {
         var ek = n(j.ek), dl = Math.max(0, x * (1 + knk) + Math.max(0, n(j.san)) - ek);
