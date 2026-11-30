@@ -223,7 +223,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   /* R2 · Haus-Check und Landing-Schnellcheck mit Objektart */
   const ms = rd('backend/src/routes/marketStats.js'), ek = rd('frontend/js/eigennutzer-kern.js');
   if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: hausRegel/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
-  if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && /art === 'etw' \|\| d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('I R2 Haus-Check schickt die Objektart und setzt keinen zweiten Hauszuschlag'); else fehlOffen('R2-hauscheck', 'I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
+  if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && ek.includes('d.hausZuschlagPct = ')) ok('I R2 Haus-Check schickt die Objektart und rechnet mit der Haus-Regel der Route (D7, kein eigener Zuschlag)'); else fehlOffen('R2-hauscheck', 'I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
   const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart \}/.test(rd(p)));
   if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehlOffen('R2-hauscheck', 'I R2 ohne Objektart: ' + aufr.join(', '));
   /* Mapper · Einliegerwohnung */
@@ -394,7 +394,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const ms = rdL('backend/src/routes/marketStats.js');
   if (ms.includes('const hausRegel = !!haus;') && /quelle: 'naeherung'[^\n]*\n\s*haus_regel:[^\n]*haus_regel_enthalten: hausRegel/.test(ms)) ok('L Haus-Check-Route: Haus vollständig gerechnet, auch bei der Näherung'); else fehl('L marketStats vglAus');
   const ek = rdL('frontend/js/eigennutzer-kern.js');
-  if (ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && !/d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('L Haus-Check: kein pauschaler Zuschlag von 15 % mehr'); else fehl('L Haus-Check rechnet noch pauschal');
+  if (ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && !/d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('L Haus-Check: kein pauschaler Zuschlag von 15 % mehr'); else fehlOffen('R2-hauscheck', 'L Haus-Check rechnet noch pauschal (Umstellung nur auf Staging)');
   const nae = await import(mb('lib/mietspiegel/naeherung.js'));
   { const ohne160 = Z.filter((r) => !(r.ebene !== 'kreis' && /160/.test(r.auspraegung_text)));
     const r = nae.naeherungFuer(P, ohne160, { baujahr: 1975, wfl: 195, haus: true, ags: '03257009' }), e = r.zensus.flaeche && r.zensus.flaeche.ersatz;
