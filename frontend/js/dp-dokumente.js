@@ -1304,7 +1304,7 @@
         wertLabel: 'Gebäudeanteil', wert: B.pct(gebPctG, 2),
         wertNeben: abw ? (B.esc(T.name) + '<br>amtlich ' + B.pct(w('gebaeudeanteil_prozent'), 2)) : ('Grund und Boden ' + B.eur(w('kaufpreisanteil_grund')) + '<br>Gebäude ' + B.eur(w('kaufpreisanteil_gebaeude'))),
         meta: [['Kaufpreis', B.eur(z.kp)]].concat(ST ? [[ST.label, ST.text]] : []).concat([['Stand', c.stand], ['Grundlage', (abw ? 'BMF-Arbeitshilfe · ' + (T.wahl === 'jacoby' ? 'Jacoby' : 'Bodenabschlag') : 'BMF-Arbeitshilfe') + (r._vorlage ? ' (' + r._vorlage + ')' : '')]]) }));   /* v3481 · Fassung der verwendeten Vorlage */
-      S.push(B.seite(c, 'Herleitung', B.abschnitt('Abschnitt 1', 'Herleitung nach der Arbeitshilfe', 'Sach- und Ertragswert nach der Arbeitshilfe des Bundesministeriums der Finanzen; maßgeblich ist der höhere Bezug je Objektart.')
+      S.push(B.seite(c, 'Herleitung', B.abschnitt('Abschnitt 1', 'Herleitung nach der Arbeitshilfe', 'Sach- und Ertragswert nach der Arbeitshilfe des Bundesministeriums der Finanzen. Maßgeblich ist der höhere Bezug je Objektart.')
         + B.liste((ST ? [[ST.label + ' (Datum der Arbeitshilfe)', ST.text]] : []).concat([['Bodenwert', B.eur(w('bodenwert'))], ['Vorläufiger Sachwert', B.eur(w('sachwert_vorlaeufig'))], ['Marktangepasster Sachwert', B.eur(w('sachwert_marktangepasst'))],
           ['Vorläufiger Ertragswert', B.eur(w('ertragswert'))], ['Maßgebender Verkehrswert', B.eur(w('massgebender_verkehrswert')), { art: 'summe' }],
           ['Grund und Boden (Einzelwert)', B.eur(w('grund_boden_wert')), { art: 'ein' }], ['Gebäude (Einzelwert)', B.eur(w('gebaeude_wert')), { art: 'ein' }],
@@ -1319,7 +1319,7 @@
             ['Erwerbsnebenkosten (anteilig)', B.eur(ak - kpI)], ['Anschaffungskosten', B.eur(ak), { art: 'summe' }],
             ['Anteil Grund und Boden (' + B.zahl(100 - pct, 2) + ' %)', B.eur(akG), { art: 'ein' }], ['Anteil Gebäude (' + B.zahl(pct, 2) + ' %) · AfA-Bemessungsgrundlage', B.eur(akB), { art: 'ende' }]])
             + (abw ? '' : '<h3>Aufteilung des Kaufpreises für den Kaufvertrag</h3>' + B.liste([['Grund und Boden', B.eur(vBod)], ['Gebäude', B.eur(vGeb)], ['Kaufpreis Immobilie', B.eur(kpI), { art: 'ende' }]])
-              + '<div class="hinweis">Formulierungsvorschlag: „Vom Kaufpreis entfallen ' + B.eur(vGeb) + ' auf das Gebäude und ' + B.eur(vBod) + ' auf Grund und Boden' + (z.inventar ? '; ' + B.eur(z.inventar) + ' entfallen auf mitverkauftes Inventar' : '') + '." Die Aufteilung folgt der Arbeitshilfe des Bundesministeriums der Finanzen; keine Steuerberatung.</div>');
+              + '<div class="hinweis">Formulierungsvorschlag: „Vom Kaufpreis entfallen ' + B.eur(vGeb) + ' auf das Gebäude und ' + B.eur(vBod) + ' auf Grund und Boden' + (z.inventar ? ', ' + B.eur(z.inventar) + ' entfallen auf mitverkauftes Inventar' : '') + '." Die Aufteilung folgt der Arbeitshilfe des Bundesministeriums der Finanzen. Keine Steuerberatung.</div>');
         })()));
       /* v3480 · Inhalt der frueheren „Anlage zur Steuererklaerung" (pdf-anlage-bmf.js, jsPDF): Anschaffungskosten
          im Einzelnen, Verprobung aller drei Verfahren, lineare AfA nach § 7 Abs. 4 EStG. Seit v3018d war dieses
@@ -1355,7 +1355,7 @@
           ['Ertragswertverfahren' + (mass === 'ew' ? ' · maßgebend' : ''), B.eur(ew, 2), mass === 'ew' ? { art: 'summe' } : {}],
           ['Sachwertverfahren (marktangepasst)' + (mass === 'sw' ? ' · maßgebend' : ''), B.eur(sw, 2), mass === 'sw' ? { art: 'summe' } : {}],
           ['Vergleichswertverfahren' + (mass === 'vgw' ? ' · maßgebend' : ''), vgw != null ? B.eur(vgw, 2) : 'nicht angewandt', mass === 'vgw' ? { art: 'summe' } : { det: vgw != null ? '' : 'kein Vergleichsfaktor' }]])
-          + '<p class="det">Alle drei Verfahren rechnet die Arbeitshilfe; maßgebend ist das nach ihrer Logik gewählte (bekannte Miete: Ertragswert, Vergleichsfaktor: Vergleichswert, sonst Sachwert).</p>';
+          + '<p class="det">Alle drei Verfahren rechnet die Arbeitshilfe. Maßgebend ist das nach ihrer Logik gewählte (bekannte Miete: Ertragswert, Vergleichsfaktor: Vergleichswert, sonst Sachwert).</p>';
         var lin = (window.Afa && Afa.linearNachFertigstellung) ? Afa.linearNachFertigstellung(o.bj) : null;
         var hk = zahlAus('bmf_hk') || 0, basisG = (Number(w('kaufpreisanteil_gebaeude')) || 0) + hk;
         var afaT = '';
@@ -1369,7 +1369,7 @@
             .concat(gew && gew.methode === 'linear' && Math.abs(gew.satzPct - lin.satz) > 1e-9 ? [['Im Objekt gewählt' + (eig ? ' (eigener Satz, § 7 Abs. 4 Satz 2 EStG)' : ''), B.pct(gew.satzPct, 2), { det: 'jährlich ' + B.eur(basisG * gew.satzPct / 100, 2) }]] : []))
             + afa1925(B, { baujahr: o.bj, afa_satz: sel ? sel.value : '', afa_eigen: eig ? '1' : '', _kpis_afa_geb_basis: basisG }, false).replace(' Die Beträge dieses Blatts sind mit 2,0 % gerechnet.', '');
         }
-        return B.seite(c, 'Anschaffungskosten und AfA', B.abschnitt('Anlage zur Steuererklärung', 'Anschaffungskosten, Verprobung und AfA', 'Nachvollziehbarkeit gegenüber dem Finanzamt; keine Steuerberatung.') + akTab + verp + afaT);
+        return B.seite(c, 'Anschaffungskosten und AfA', B.abschnitt('Anlage zur Steuererklärung', 'Anschaffungskosten, Verprobung und AfA', 'Nachvollziehbarkeit gegenüber dem Finanzamt. Keine Steuerberatung.') + akTab + verp + afaT);
       })());
       if (abw) {
         /* v3991 · F13 Gesamt-Flow 22.11.2026: „+146 €“ neben 4.176 und 4.323 €. Unterschied aus den gezeigten, auf Euro gerundeten Werten */
@@ -1413,7 +1413,7 @@
             })()));
       }
       if (T && T.klausel) {
-        S.push(B.seite(c, 'Vertragstext und Begründung', B.abschnitt('Abschnitt ' + (abw ? 3 : 2), 'Text für den Kaufvertrag', 'Wortlaut für die Urkunde; die Begründung darunter ist für Rückfragen des Finanzamts.')
+        S.push(B.seite(c, 'Vertragstext und Begründung', B.abschnitt('Abschnitt ' + (abw ? 3 : 2), 'Text für den Kaufvertrag', 'Wortlaut für die Urkunde. Die Begründung darunter ist für Rückfragen des Finanzamts.')
           + '<div class="zitat" style="white-space:pre-line">' + B.esc(T.klausel.trim()) + '</div>'
           + (T.hinweis ? '<p class="det">' + B.esc(T.hinweis) + '</p>' : '')
           + (T.zusatz ? '<h3>Ergänzende Begründung</h3><div class="fliess" style="white-space:pre-line">' + B.esc(T.zusatz.replace(/^Ergänzende Begründung[^\n]*\n+/, '')) + '</div>' : '')

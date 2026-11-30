@@ -339,7 +339,7 @@
         : (M ? 'Ohne Mieterwechsel, bis zur Vergleichsmiete und innerhalb der Kappungsgrenze.' : 'Nach Umbau oder Neuvermietung.') });
     if (top.bmy != null) K.push({ schluessel: 'rendite', titel: 'Bruttomietrendite · ' + stufeWort, wert: top.bmy, wert_text: pctTxt(top.bmy),
       vergleich_text: B.bmy != null ? 'heute ' + pctTxt(B.bmy) + ' · ' + delta(top.bmy, B.bmy, 'pct') : '', ton: B.bmy != null ? (top.bmy >= B.bmy ? 'pos' : 'neg') : null,
-      text: 'Jahresmiete auf Kaufpreis plus Maßnahmen' + (top.cf_monat != null ? '; Cashflow ' + eur(top.cf_monat) + ' im Monat' : '') + '.' });
+      text: 'Jahresmiete auf Kaufpreis plus Maßnahmen' + (top.cf_monat != null ? '. Cashflow ' + eur(top.cf_monat) + ' im Monat' : '') + '.' });
     var stau = top.sanierungsstau;
     if (Z.ertragswert_gesperrt) K.push({ schluessel: 'ertragswert', titel: 'Ertragswert · ' + stufeWort, wert: null, wert_text: 'mit Stufe 3', vergleich_text: '',
       text: 'Den Ertragswert je Stufe rechnet DealPilot Stufe 3 (Wertermittlung nach ImmoWertV).' });
