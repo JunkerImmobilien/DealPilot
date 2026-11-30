@@ -1764,6 +1764,15 @@ export const ReportOrchestrator = {
         const _bwCc = (_bwP && _bwP.vollstaendig !== false && Number(_bwP.wert) >= 0) ? Number(_bwP.wert)
           : (crossCheck && crossCheck.sachwert && Number(crossCheck.sachwert.bodenwert_eur) >= 0 ? Number(crossCheck.sachwert.bodenwert_eur) : null);
         const _ein2 = { ..._erbEin };
+        /* dieselbe Bodenwert-Korrektur fuer die Marktpreisindikation im Erbbaurecht (Bericht 626: 93.750 statt 91.598) */
+        if (_bwCc != null && erbbauMpi) {
+          try {
+            const _einM = { ..._erbEin, bodenwert: _bwCc };
+            const _c = Erbbaurecht.compute(_einM);
+            const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
+            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
+          } catch (e) { /* bleibt die erste Rechnung */ }
+        }
         if (_vf) _ein2.volleigentum = _vf.wert;
         if (_bwCc != null) _ein2.bodenwert = _bwCc;
         /* Kapitalisiert wird weiter mit dem Zins nach § 193 Abs. 4 BewG (wie compute() ihn waehlt).
