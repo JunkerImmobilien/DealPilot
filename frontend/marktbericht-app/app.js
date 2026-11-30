@@ -1524,6 +1524,7 @@ function _mbKundentext(s) {
     .replace(/([\d€%²])\s+[–—]\s+(?=[\d])/g, '$1 bis ')
     .replace(/(\S)\s+[–—]\s+(?=\S)/g, '$1, ')
     .replace(/(\S)\s+[–—]\s*$/g, '$1')
+    .replace(/^\s+[–—]\s+(?=\S)/, ': ')   /* Strich am Anfang eines Textknotens, etwa nach <b>…</b> */
     .replace(/(&#?\w+)?;\s+/g, function (m, ent) { return ent ? m : ', '; })
     .replace(/;$/g, '.')
     .replace(/,\s*,/g, ',')
@@ -1598,7 +1599,7 @@ function render(out) {
     } else if (m && m.simplified) {
       dm.classList.remove('hide');
       dm.innerHTML = `<div style="background:#16161b;border:1px solid #2a2a30;border-radius:12px;padding:12px 14px;">
-        <span style="font-size:13px;color:#cfcfd6;"><b>Vereinfachter Score</b> — ${m.note}</span></div>`;
+        <span style="font-size:13px;color:#cfcfd6;"><b>Vereinfachter Score</b>: ${m.note}</span></div>`;
     } else dm.classList.add('hide');
   }
 
