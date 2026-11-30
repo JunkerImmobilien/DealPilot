@@ -1,0 +1,63 @@
+/* ════════════════════════════════════════════════════════════════════
+   dealcheck-reiter.css · landing-reiter-1 (30.11.2026)
+   Reiter auf der Vorderseite (Investor und Selbst nutzen) und die kurze
+   Auswertung. Nur Darstellung, siehe dealcheck-reiter.js. Gold als
+   --wl-Token, Status-Grün und -Rot fest.
+   ════════════════════════════════════════════════════════════════════ */
+.dk-d3 .rt-box{display:flex;flex-direction:column;gap:12px}
+.dk-d3 .rt-leiste{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:#050505;border:1px solid rgba(255,255,255,.08)}
+.dk-d3 .rt-tab{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:6px 8px;border:0;border-radius:9px;background:transparent;cursor:pointer;
+  font:600 12.5px/1.15 var(--body,Inter,sans-serif);color:rgba(236,230,214,.62);transition:background .2s,color .2s}
+.dk-d3 .rt-tab:hover{color:#ECE6D6}
+.dk-d3 .rt-tab.an{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 18%,transparent),color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 6%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 55%,transparent)}
+.dk-d3 .rt-tab:focus-visible{outline:2px solid var(--wl-e8cc7a,#E8CC7A);outline-offset:2px}
+.dk-d3 .rt-n{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 10px/1 var(--mono,JetBrains Mono,monospace);
+  border:1px solid color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 35%,transparent);color:var(--wl-e8cc7a,#E8CC7A)}
+.dk-d3 .rt-tab.an .rt-n{background:var(--wl-c9a84c,#C9A84C);color:#1a1405;border-color:transparent}
+.dk-d3 .rt-pfl{font:700 8.5px/1 var(--mono,JetBrains Mono,monospace);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-e8cc7a,#E8CC7A);opacity:.8}
+.dk-d3 .rt-flaeche{position:relative}
+.dk-d3 .rt-feld{display:flex;flex-direction:column;gap:12px}
+.dk-d3 .rt-feld[hidden]{display:none!important}
+.dk-d3 .rt-hinweis{margin:0;font:500 11.5px/1.4 var(--body,Inter,sans-serif);color:rgba(236,230,214,.5)}
+.dk-d3 .rt-weiter{align-self:flex-end;margin-top:auto;border:0;background:transparent;cursor:pointer;padding:6px 2px;font:600 12.5px/1.2 var(--body,Inter,sans-serif);color:var(--wl-e8cc7a,#E8CC7A)}
+.dk-d3 .rt-weiter:hover{text-decoration:underline}
+.dk-d3 .rt-weiter:focus-visible{outline:2px solid var(--wl-e8cc7a,#E8CC7A);outline-offset:2px;border-radius:6px}
+/* Zusatzeinnahmen im Reiter Optional: offen, ohne Klappe */
+.dk-d3 details.rt-offen>summary{pointer-events:none;list-style:none}
+.dk-d3 details.rt-offen>summary::-webkit-details-marker{display:none}
+.dk-d3 details.rt-offen>summary::before,.dk-d3 details.rt-offen>summary::after{display:none!important}
+
+/* Selbst nutzen: die Felder im Reiter wie vorher in „Weitere Angaben“ */
+.eg-karte .rt-box{display:flex;flex-direction:column;gap:12px;margin:4px 0 12px}
+.eg-karte .rt-feld .eg-felder{margin:0}
+
+/* ── Kurze Auswertung ─────────────────────────────────────────────── */
+.dk-d3 .rt-kurz{display:flex;flex-direction:column;gap:10px}
+.dk-d3 .rt-kern{margin:0;font:500 14px/1.45 var(--body,Inter,sans-serif);color:rgba(236,230,214,.75)}
+.dk-d3 .rt-kern b{font:700 22px/1.1 var(--disp,Space Grotesk,sans-serif);color:#fff;font-variant-numeric:tabular-nums}
+.dk-d3 .rt-kern b.pos{color:#5BD98E}
+.dk-d3 .rt-kern b.neg{color:#E08A7E}
+.dk-d3 .eg-erg .rt-kern b{font-size:17px}
+.dk-d3 .eg-erg .rt-kern span{display:block;margin-top:4px;color:#fff;font-weight:600}
+.dk-d3 .rt-gruende{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.dk-d3 .rt-gruende li{position:relative;padding-left:18px;font:500 13.5px/1.4 var(--body,Inter,sans-serif);color:#ECE6D6}
+.dk-d3 .rt-gruende li::before{content:"";position:absolute;left:0;top:.45em;width:9px;height:9px;border-radius:50%;background:var(--wl-c9a84c,#C9A84C)}
+.dk-d3 .rt-gruende li[data-ton="gut"]::before{background:#5BD98E}
+.dk-d3 .rt-gruende li[data-ton="schlecht"]::before{background:#E08A7E}
+.dk-d3 .rt-mehr{border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(255,255,255,.02)}
+.dk-d3 .rt-mehr>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:44px;font:600 13px/1.2 var(--body,Inter,sans-serif);color:#ECE6D6}
+.dk-d3 .rt-mehr>summary::-webkit-details-marker{display:none}
+.dk-d3 .rt-mehr>summary::before{content:"+";flex:0 0 20px;height:20px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 30%,transparent);color:var(--wl-e8cc7a,#E8CC7A);transition:transform .2s}
+.dk-d3 .rt-mehr[open]>summary::before{transform:rotate(45deg)}
+.dk-d3 .rt-mehr>summary em{margin-left:auto;font:500 10.5px/1.3 var(--mono,JetBrains Mono,monospace);font-style:normal;color:rgba(236,230,214,.4);text-align:right}
+.dk-d3 .rt-mehr>summary:focus-visible{outline:2px solid var(--wl-e8cc7a,#E8CC7A);outline-offset:2px;border-radius:12px}
+.dk-d3 .rt-mehr-in{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+.dk-d3 #dcErg .rt-mehr-in .dk-kpi{margin:0}
+@media (max-width:420px){
+  .dk-d3 .rt-tab{font-size:11.5px;gap:5px;padding:6px 4px}
+  .dk-d3 .rt-pfl{display:none}
+  .dk-d3 .rt-mehr>summary em{display:none}
+}
+@media (prefers-reduced-motion:reduce){.dk-d3 .rt-mehr>summary::before,.dk-d3 .rt-tab{transition:none}}
