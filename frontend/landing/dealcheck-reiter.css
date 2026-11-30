@@ -66,3 +66,4 @@
 .eg-karte .rt-feld .eg-felder>.eg-breit:has(#egStr),.eg-karte .rt-feld .eg-felder>.eg-breit:has(#egErb),.eg-karte .rt-feld .eg-felder>.eg-breit:has(#egArt){grid-column:1/-1}
 .eg-karte .rt-feld .eg-opt{grid-column:1/-1}
 @media (max-width:420px){.eg-karte .rt-tab .rt-n{display:none}}
+.dk-d3 .eg-erg .rt-kern{margin-top:8px}
