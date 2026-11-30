@@ -102,7 +102,11 @@
     var y = window.scrollY + window.innerHeight * 0.35, akt = '';
     spuren.forEach(function (s) { var el = document.getElementById(s[0]); if (el && el.offsetTop <= y) akt = s[1]; });
     if (window.scrollY < 200) akt = '';
-    tops.forEach(function (el) { el.classList.toggle('lk-akt', el.getAttribute('data-lk-top') === akt); });
+    tops.forEach(function (el) {
+      /* data-lk-top sitzt bei Produkte/Wissen am li, die Markierung gehört an den Knopf (.lk-tl) */
+      var ziel = el.classList.contains('lk-tl') ? el : el.querySelector('.lk-tl');
+      if (ziel) ziel.classList.toggle('lk-akt', el.getAttribute('data-lk-top') === akt);
+    });
   }
   window.addEventListener('scroll', spur, { passive: true });
   spur();
