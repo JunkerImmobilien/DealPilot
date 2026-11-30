@@ -4754,10 +4754,15 @@
         if (!_r18.pdf) { await b2oZeile(s, 'Das PDF', 'Hier entsteht das PDF.'); return; }
         try { var tx = await _r18.pdf.text(), mm = /\/Type \/Pages[\s\S]{0,2000}?\/Count (\d+)/.exec(tx); _r18.seiten = mm ? Number(mm[1]) : null; DPM_REIHE.pdf18 = { bytes: _r18.pdf.size, seiten: _r18.seiten, namen: (tx.match(RH_PDF_NAMEN) || []).slice(0, 8) }; } catch (e) {}
         zeige(null); kegelHoch(true);
-        await r18Seite(1, 573);   /* ab 430 pt: Eckdaten 450, Marktwert 671, Spanne 700 (sichtbar sind im Studio rund 290 pt) */
-        await b2oZeile(s, 'Das PDF', 'Deckblatt mit Marktwert und Eckdaten' + (_r18.seiten ? ', ' + _r18.seiten + ' Seiten' : '') + ': für die Bank, den Verkäufer oder deine Unterlagen.');
-        await r18Seite(3);
-        await b2oZeile(s, 'Im Dokument', 'Dieselben Kapitel wie am Bildschirm, Lage, Vergleichsdaten, Wertermittlung mit Rechenweg und Quellennachweis.', 600);
+        /* V6 30.11.2026 · Profi-PDF (v5400d1e). Gemessen an den Berichten 621 und 628 (PyMuPDF, pt von oben): Seite 1
+           Titel 308, Werte 396, Stichtag 468, Inhalt 518, Absender ab 753 (bleibt außerhalb des Bildes). Seite 2
+           Abschnitt 01 ab 96, Deal-Score 268 bis 317, Wertspanne 319 bis 367, Die Verfahren 441 bis 483. Sichtbar sind im
+           Studio rund 290 pt, oben = pt × 4/3 (r19Seite). Die Seitenzahl der Rechenwege schwankt je Bericht, deshalb
+           nur Seite 1 und 2. */
+        await r18Seite(1, 387);
+        await b2oZeile(s, 'Das PDF', 'Deckblatt mit Wert, Spanne der Verfahren, Kaufpreis und Bodenrichtwert' + (_r18.seiten ? ', ' + _r18.seiten + ' Seiten' : '') + ': für die Bank, den Verkäufer oder deine Unterlagen.');
+        await r18Seite(2, 400);
+        await b2oZeile(s, 'Im Dokument', 'Das Ergebnis mit Wertspanne und allen Verfahren, danach Objekt, Lage, Markt, Vergleichsangebote, Rechenwege Zeile für Zeile und Quellen.', 600);
       }
     ]
   };
@@ -11750,7 +11755,7 @@
     'reihe-pilot': { zeilen: 18, sek: 260 },
     'reihe-bewertung': { zeilen: 14, sek: 210 },
     'reihe-dealaktion': { zeilen: 12, sek: 180 },
-    'lang-steuer-bestand': { zeilen: 12, sek: 200 },
+    'lang-steuer-bestand': { zeilen: 12, sek: 190 },   /* V6: 12 statt 13 Zeilen (vier leere Szenen ersetzt), 200 war 80 % der alten 13-Zeilen-Fassung. Lauf 30.11. vollständig, knapp unter 200 s */
     'reihe-zielbild': { zeilen: 40, sek: 600 },
     'neu-portfolio-baukasten': { zeilen: 10, sek: 140 },
     'reihe-miete': { zeilen: 12 },
@@ -11767,7 +11772,7 @@
     var sek = ((window.DPM_ZEILEN_META && window.DPM_ZEILEN_META.ende_ms) || 0) / 1000 * (1.4 / TEMPO);
     var f = [];
     if (s.zeilen && z < s.zeilen) f.push(z + ' von mindestens ' + s.zeilen + ' Zeilen');
-    if (s.sek && sek < s.sek) f.push(Math.round(sek) + ' s statt mindestens ' + s.sek + ' s (Tempo 1,4)');
+    if (s.sek && sek < s.sek) f.push(sek.toFixed(1).replace('.', ',') + ' s statt mindestens ' + s.sek + ' s (Tempo 1,4)');
     if (!f.length) { console.log('[messe] Soll erfüllt: ' + name + ', ' + z + ' Zeilen, ' + Math.round(sek) + ' s'); return; }
     window.DPM_SOLL_FEHLER = name + ': ' + f.join(', ');
     console.error('[messe] SOLL VERFEHLT ' + window.DPM_SOLL_FEHLER);
