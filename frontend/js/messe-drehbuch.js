@@ -11682,6 +11682,7 @@
     'reihe-zielbild': { zeilen: 40, sek: 600 },
     'neu-portfolio-baukasten': { zeilen: 10, sek: 140 },
     'reihe-miete': { zeilen: 12 },
+    'reihe-unterlagen': { zeilen: 18, sek: 240 },
     'neu-karten-loeschen': { zeilen: 5, sek: 40 },
     'neu-kfw': { zeilen: 6, sek: 50 },
     'landing-hauscheck': { zeilen: 9, sek: 60 }
