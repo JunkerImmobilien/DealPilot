@@ -1747,8 +1747,12 @@ export const ReportOrchestrator = {
     if (ref && ref.leasehold && _erbEin) {
       try {
         const _vf = Erbbaurecht.volleigentumAusQuercheck(crossCheck);
-        const _bwCc = crossCheck && crossCheck.bodenwert && crossCheck.bodenwert.vollstaendig !== false
-          && Number(crossCheck.bodenwert.wert) >= 0 ? Number(crossCheck.bodenwert.wert) : null;
+        /* der Bodenwert, der im Verfahren steckt: _wertParams.bodenwert (crossCheck.bodenwert wird erst
+           weiter unten daraus gebaut), sonst der des Sachwerts. Gemessen an Bericht 624: ohne diese Zeile
+           rechnete das Erbbaurecht mit 125 x 750 = 93.750 statt dem angepassten 91.598 EUR. */
+        const _bwP = _wertParams && _wertParams.bodenwert;
+        const _bwCc = (_bwP && _bwP.vollstaendig !== false && Number(_bwP.wert) >= 0) ? Number(_bwP.wert)
+          : (crossCheck && crossCheck.sachwert && Number(crossCheck.sachwert.bodenwert_eur) >= 0 ? Number(crossCheck.sachwert.bodenwert_eur) : null);
         const _ein2 = { ..._erbEin };
         if (_vf) _ein2.volleigentum = _vf.wert;
         if (_bwCc != null) _ein2.bodenwert = _bwCc;
