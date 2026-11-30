@@ -1910,6 +1910,13 @@ function _ohnePortal(s) {
     .replace(/\b(ImmobilienScout\s?24|Immobilien\s?Scout\s?24|ImmoScout\s?24|ImmoScout|Scout\s?24|Immowelt|Immonet|immoportal|Wohnungsb(oe|ö)rse(\.net)?|Homeday|meinestadt(\.de)?|miete-aktuell(\.de)?|mietspiegel\.(com|net|org)|wohnpreis(\.de)?|Kleinanzeigen)(\.de)?(\s*(\/|,|und|&)\s*(ImmobilienScout\s?24|ImmoScout\s?24|ImmoScout|Scout\s?24|Immowelt|Immonet|Wohnungsb(oe|ö)rse|Kleinanzeigen)(\.de)?)*(?![\wäöü])/gi, 'aktueller Marktdurchschnitt')
     .replace(/\b(laut|gemäß|nach|von|aus|bei) aktueller Marktdurchschnitt/g, '$1 aktuellem Marktdurchschnitt')
     .replace(/\b(Sprengnetter|PriceHubble)\b/gi, 'unabhängiger Bewertungspartner')
+    /* v5280p1 · Kundentext ohne Gedankenstrich und Semikolon (Marcel 12.11.2026). Der Prompt verbietet beides, gespeicherte
+       Analysen davor tragen sie noch: gemessen 30.11.2026 an Lindenallee 14 (2026-1198) und Hermannstraße 9 (2026-001) in
+       Übersicht, Steuer, Finanzierung & Bank. Zahl – Zahl wird „bis“, sonst Komma. Ein Strich allein (leere Tabellenzelle) bleibt. */
+    .replace(/(\d)\s+[–—]\s+(?=\d)/g, '$1 bis ')
+    .replace(/(\S)\s+[–—]\s+(?=\S)/g, '$1, ')
+    .replace(/(&#?\w+)?;\s+/g, function (m, ent) { return ent ? m : ', '; })
+    .replace(/,\s*,/g, ',')
     .replace(/ {2,}/g, ' ');
 }
 try { window._dpOhnePortal = _ohnePortal; } catch (e) {}   /* pdf.js, pdf-investment-bank.js */

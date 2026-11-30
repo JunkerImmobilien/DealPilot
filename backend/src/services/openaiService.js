@@ -1963,7 +1963,7 @@ function buildPrompt(payload, opts) {
     '    "text": "Höfliches, sehr wertschätzendes Anschreiben an Makler oder Verkäufer, 10-16 Sätze. Beschreibe die Situation sachlich und respektvoll, würdige das Objekt, lege Vorteile UND Nachteile transparent dar (gestützt auf Investitionsthese und benannte Risiken) und leite daraus die Preisvorstellung wertschätzend und nachvollziehbar her. Freundlicher, seriöser Ton, kein Druck, mit höflicher Grußformel."',
     '  },',
     '  "bankargumente": [',
-    '    "Argument 1 zur Vorlage bei Bank — DSCR/LTV/Lage, 2-3 Sätze mit konkreten Zahlen",',
+    '    "Argument 1 zur Vorlage bei Bank — DSCR/LTV/Lage, 2-3 Sätze mit konkreten Zahlen. NUR Punkte, die FÜR die Finanzierung sprechen (die Überschrift lautet „Was für die Finanzierung spricht“). Schwächen wie DSCR unter 1 oder hoher LTV gehören in die Risiken, nicht hierher. Trägt das Objekt sich nicht, nenne, was trotzdem für den Kredit spricht (Eigenkapital, Wert gegen Darlehen, Lage, Vermietbarkeit, Tilgung), und lieber weniger als fünf Argumente als ein Gegenargument",',
     '    "Argument 2",',
     '    "Argument 3",',
     '    "Argument 4",',
