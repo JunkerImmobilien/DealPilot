@@ -13,6 +13,7 @@ export const SCHLUESSEL = Object.freeze({
   jahreswerte: 3,    // services/JahreswerteService.js
   makro: 4,          // services/MakroImportService.js (Makro + Gemeinden)
   mietspiegel: 5,    // services/MietspiegelWaechterService.js, täglich, je Quelle alle 30 Tage (v5080)
+  marktkennzahl: 6,  // services/MarktKennzahlService.js, täglich geprüft, einmal je Monat (v5310g1)
 });
 
 const log = (t) => console.log('[takt-sperre] ' + t);

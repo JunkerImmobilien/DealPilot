@@ -20,6 +20,7 @@
 //
 // Aus: JAHRESWERTE_TAKT=0. Von Hand: POST /api/v1/marktbericht/jahreswerte/abruf.
 import { ueberblick as angebotMieteUeberblick } from './AngebotMieteService.js';   /* v5090 */
+import { ueberblick as marktKennzahlUeberblick } from './MarktKennzahlService.js';   /* v5310g1 */
 import { q } from '../lib/db.js';
 import { takt as _taktSperre } from '../lib/taktSperre.js';   /* v3311: Sperre gegen Doppellauf */
 import { REIHEN, holeSeite, holeGenesis, pruefe } from '../lib/destatis_reihen.js';
@@ -220,6 +221,7 @@ export async function stand() {
                                   FROM mb.angebot_abschlag_jahr ORDER BY jahr DESC, segment`);
   } catch (e) { o.fehler = e.message; }
   try { o.angebot_miete = await angebotMieteUeberblick(); } catch (e) { o.angebot_miete = { fehler: e.message }; }   /* v5090 */
+  try { o.markt_kennzahl = await marktKennzahlUeberblick(); } catch (e) { o.markt_kennzahl = { fehler: e.message }; }   /* v5310g1 */
   o.genesis_token = !!process.env.GENESIS_TOKEN;
   o.bwk_vorschlag = bwkVorschlag();
   return o;
