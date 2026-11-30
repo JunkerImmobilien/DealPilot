@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-11-30T16:57:45.090Z",
+ "erzeugt_am": "2026-11-30T17:12:19.136Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -16,7 +16,7 @@
  ],
  "quellen": {
   "dscr-engine.js": "7860b05e0580f415887b60e695fbbd083482423460e9948069f6c46706a165c2",
-  "darlehen-weitere.js": "e7a9e11d094ad8efd358bac0aefdf8c718dbbd2dcf6d187856b851740e14638f",
+  "darlehen-weitere.js": "ad4bc4678abf31a3b5b2718d70153fc909e1ce728655c68194df2a900b150886",
   "deal-kpis.js": "7de4271d585bc1d358d91c4f8a8e40f829bbdaaeb1e03b5da82a7ff06c16f7ad",
   "score-tiers.js": "840322fdd10bec5859d2854a89f7f432bbb4c203f2582d79d1bc02ca99c04bd5",
   "dealscore.js": "f1b44c828311c3164448c393debb7887ff83c6393d5b78f29b5cd50051081ed6",

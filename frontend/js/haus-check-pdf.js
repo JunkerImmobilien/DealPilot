@@ -287,16 +287,17 @@
     if (DL.length) {
       var mo = function (x) { return x ? String(x.m).padStart(2, '0') + '/' + x.y : 'offen'; };
       var sumH = 0, sumR = 0, hatH = true;
-      DL.forEach(function (d) { if (d.rs_heute == null) hatH = false; else sumH += d.rs_heute; sumR += d.rate || 0; });
+      var sumU = 0, hatBank = DL.some(function (d) { return d.bank; });   /* v5440h5 · Stand laut Bank */
+      DL.forEach(function (d) { if (d.rs_heute == null) hatH = false; else sumH += d.rs_heute; sumR += d.rate || 0; sumU += d.betrag || 0; });
       var spF = ['#1a1818', gold(), '#6b6560', goldD(), '#3FA56C'];
       var fz = '<p class="ober">' + kapNr() + ' · Deine Darlehen</p><h2>' + (hatH ? 'Heute noch ' + eur(sumH) + ' offen' : 'Deine Darlehen im Überblick') + '</h2>'
-        + '<p class="unter">Aus deinen Angaben im Reiter Finanzierung, Stand ' + esc(e.darlehen.stand || '') + '. Gerechnet Monat für Monat mit deinen Konditionen, nach der Zinsbindung mit gleicher Rate weiter.</p>'
+        + '<p class="unter">Aus deinen Angaben im Reiter Finanzierung, Stand ' + esc(e.darlehen.stand || '') + '. Gerechnet Monat für Monat ' + (hatBank ? 'ab dem Stand laut deiner Bank' : 'mit deinen Konditionen') + ', nach der Zinsbindung mit gleicher Rate weiter.</p>'
         + '<table class="eng"><tr><th></th>' + DL.map(function (d, i) { return '<th class="z"><span class="ampel" style="background:' + spF[i % spF.length] + '"></span>' + esc(d.bez) + '</th>'; }).join('') + '</tr>';
       var dzeile = function (l, klein, f) { return '<tr><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + DL.map(function (d) { return '<td class="z">' + f(d) + '</td>'; }).join('') + '</tr>'; };
-      fz += dzeile('Betrag', '', function (d) { return eur(d.betrag) + '<small>ab ' + mo(d.start) + '</small>'; })
+      fz += dzeile(hatBank ? 'Betrag ursprünglich' : 'Betrag', '', function (d) { return eur(d.betrag) + '<small>ab ' + mo(d.start) + '</small>'; })
         + dzeile('Zins fest', '', function (d) { return pct(d.zins, 2); })
-        + dzeile('Rate im Monat', '', function (d) { return eur(d.rate, 2); })
-        + (hatH ? dzeile('Restschuld heute', '', function (d) { return eur(d.rs_heute); }) : '')
+        + dzeile('Rate im Monat', '', function (d) { return eur(d.rate, 2) + (d.rate_bank ? '<small>laut Bank</small>' : ''); })
+        + (hatH ? dzeile('Restschuld heute', '', function (d) { return eur(d.rs_heute) + (d.bank && d.rs_heute_bank ? '<small>laut Bank, Stand ' + mo(d.bank.am) + '</small>' : d.bank ? '<small>ab Stand laut Bank ' + mo(d.bank.am) + '</small>' : ''); }) : '')
         + dzeile('Zinsbindung bis', '', function (d) { return mo(d.bindung_bis); })
         + dzeile('Restschuld am Ende der Zinsbindung', '', function (d) { return eur(d.rs_bindung); })
         + dzeile('Anschluss ab', '', function (d) { return d.anschluss ? mo(d.anschluss_ab) : 'keiner'; })
@@ -304,7 +305,7 @@
         + dzeile('Tilgung im Anschluss', '', function (d) { return d.anschluss ? (d.anschluss.deckt ? pct(d.anschluss.tilg, 2) : 'Rate deckt den Zins nicht') : 'keiner'; })
         + dzeile('Schuldenfrei', 'bei dieser Annahme', function (d) { return d.schuldenfrei ? mo(d.schuldenfrei) : 'nicht absehbar'; })
         + dzeile('Sondertilgung erlaubt', '', function (d) { return d.st_pct > 0 ? pct(d.st_pct, 0) + ' im Jahr' : 'keine Angabe'; })
-        + (DL.length > 1 ? '<tr class="summe"><td>Zusammen</td><td class="z" colspan="' + DL.length + '">' + (hatH ? eur(sumH) + ' offen, ' : '') + eur(sumR, 2) + ' Rate im Monat</td></tr>' : '')
+        + (DL.length > 1 ? '<tr class="summe"><td>Zusammen</td><td class="z" colspan="' + DL.length + '">' + (hatBank ? 'ursprünglich ' + eur(sumU) + ', ' : '') + (hatH ? eur(sumH) + ' offen, ' : '') + eur(sumR, 2) + ' Rate im Monat</td></tr>' : '')
         + '</table>';
       /* Diagramm: Restschuld je Darlehen am Jahresende, ab heute */
       /* x = Zeitpunkt in Jahren (Jahr + (Monat - 1) / 12). Start: heute mit der Restschuld heute, danach je 1. Januar die

@@ -135,6 +135,11 @@ ok(S.COUPON.id === hc.ANRECHNUNG_COUPON && S.COUPON.amount_off === 999 && S.COUP
   const landHc = fs.readFileSync(path.join(W, 'frontend/landing/haus-check.html'), 'utf8');
   ok(/e\.darlehen && e\.darlehen\.liste/.test(pdfJs) && /if \(DL\.length\)/.test(pdfJs), 'O  Darlehen-Seite hängt an e.darlehen.liste');
   ok(!/darlehen\s*:/.test(landHc.replace(/<!--[\s\S]*?-->/g, '')) && !/darlehenAufstellung/.test(landHc), 'O  Landing gibt keine Darlehen an den Bericht');
+  /* v5440h5 · Stand laut Bank: Felder nur in der App hinter der Vorschau eigennutzer, Bericht kennzeichnet ihn */
+  const idx = fs.readFileSync(path.join(W, 'frontend/index.html'), 'utf8');
+  const bankBl = idx.match(/<div[^>]*eig-bankstand[^>]*>/g) || [];
+  ok(bankBl.length === 2 && bankBl.every((x) => /data-vorschau="eigennutzer"/.test(x)) && /id="d1_bank_rs"/.test(idx) && /id="d2_bind_bis"/.test(idx), 'P  Stand laut Bank je Darlehen I und II, hinter Vorschau eigennutzer');
+  ok(/hatBank \? 'Betrag ursprünglich'/.test(pdfJs) && /laut Bank, Stand/.test(pdfJs) && !/bank_rs|bankStand/.test(landHc), 'P  Bericht zeigt ursprünglichen Betrag und Stand laut Bank, Landing ohne Bankstand');
   /* Gegenprobe: die alte Zeile (Netto im Body) würde rot */
   ok(!/html: htmlServer/.test("fetch(API + '/pdf', { body: JSON.stringify({ token: t, html: html, titel: x }) })"), 'N  Gegenprobe greift');
 }

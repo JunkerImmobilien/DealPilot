@@ -126,6 +126,17 @@
       if (rateJ > 0 && num(K.zins_j) != null) { z = num(K.zins_j) / dSum * 100; t = num(K.tilg_j) / dSum * 100; }
       d1 = dSum;
     }
+    /* v5440h5 · Stand laut Bank: die Rate im Bericht (Leistbarkeit, Kachel Rate) ist die Summe der Raten laut Bank
+       (ohne eigene Rate die rechnerische). Tilgung so, dass Darlehen x (Zins + Tilgung) diese Rate ergibt. */
+    try {
+      var rb = 0, hatB = false;
+      [['d1', true], ['d2', (function () { var c = $('d2_enable'); return !!(c && c.checked); })()]].forEach(function (p) {
+        var b = p[1] && feld(p[0]) > 0 ? bankStandFeld(p[0]) : null;
+        if (b) hatB = true;
+        if (p[1] && feld(p[0]) > 0) rb += b && b.rate > 0 ? b.rate : feld(p[0]) * ((feld(p[0] + 'z') || 0) + (val(p[0] + '_type') === 'tilgungsaussetzung' ? 0 : (feld(p[0] + 't') || 0))) / 1200;
+      });
+      if (hatB && rb > 0 && d1 > 0 && z != null && !(num(K.d_total) > (feld('d1') || 0) + (feld('d2') || 0) + 0.5)) { t = rb * 1200 / d1 - z; rateJ = rb * 12; }
+    } catch (x) {}
     return { d1: d1, mehrere: mehrere, zins: z, tilg: t, bindj: (window.State && State.bindj) || feld('d1_bindj') || 10, rate: rateJ > 0 ? rateJ / 12 : (d1 && z != null && t != null ? d1 * (z + t) / 1200 : null),
       rs: window.State && num(State.rs) != null ? num(State.rs) : null, rate_an: num(K.rate_an_m), anschl_z: feld('anschl_z'), ek: num(K.ek) != null ? num(K.ek) : feld('ek'), gi: num(K.gi) };
   }
@@ -421,7 +432,15 @@
      Anschlussfinanzierung“ und Zins), sonst der Bauzins von heute für die Beleihung am Ende der Bindung. */
   function monatAus(s) {
     var m = String(s || '').trim().match(/^(\d{1,2})[.\/](\d{4})$/); if (m) return { y: +m[2], m: +m[1] };
+    m = String(s || '').trim().match(/^\d{1,2}\.(\d{1,2})\.(\d{4})$/); if (m) return { y: +m[2], m: +m[1] };   /* v5440h5 · TT.MM.JJJJ wie im Kontoauszug */
     m = String(s || '').trim().match(/^(\d{4})-(\d{1,2})/); return m ? { y: +m[1], m: +m[2] } : null;
+  }
+  /* v5440h5 · Stand laut Bank aus dem Reiter Finanzierung (Felder dN_bank_rs, dN_bank_am, dN_bank_rate,
+     dN_bind_bis). Ohne Restschuld und Monat kein Stand: dann rechnet der Kern ab Auszahlung wie bisher. */
+  function bankStandFeld(d) {
+    var rs = feld(d + '_bank_rs'), am = monatAus(val(d + '_bank_am'));
+    if (!(rs > 0) || !am) return null;
+    return { rs: rs, am: am, rate: feld(d + '_bank_rate'), bind_bis: monatAus(val(d + '_bind_bis')) };
   }
   function darlehenAufstellung(wert) {
     var K = window.DpDarlehenWeitere; if (!K || typeof K.verlauf !== 'function') return null;
@@ -432,10 +451,10 @@
     var roh = [];
     if (feld('d1') > 0) roh.push({ bez: 'Darlehen I', betrag: feld('d1'), zins: feld('d1z'), tilg: val('d1_type') === 'tilgungsaussetzung' ? 0 : feld('d1t'),
       art: val('d1_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d1_bindj') || 10, start: start1,
-      anschl_zins: an('d1_anschl_enable') ? feld('anschl_z') : null, st_pct: feld('d1_st_pct') });
+      anschl_zins: an('d1_anschl_enable') ? feld('anschl_z') : null, st_pct: feld('d1_st_pct'), bank: bankStandFeld('d1') });
     if (an('d2_enable') && feld('d2') > 0) roh.push({ bez: 'Darlehen II', betrag: feld('d2'), zins: feld('d2z'), tilg: val('d2_type') === 'tilgungsaussetzung' ? 0 : feld('d2t'),
       art: val('d2_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d2_bindj') || 10, start: monatAus(val('d2_auszahl')) || start1,
-      anschl_zins: an('d2_anschl_enable') ? feld('d2_az') : null, st_pct: feld('d2_st_pct') });
+      anschl_zins: an('d2_anschl_enable') ? feld('d2_az') : null, st_pct: feld('d2_st_pct'), bank: bankStandFeld('d2') });
     try {
       K.lesen(val('darlehen_weitere')).forEach(function (x, i) {
         roh.push({ bez: K.name(x, i), betrag: x.betrag, zins: x.zins, tilg: x.tilg, art: x.art, bindj: x.bindj || 10,

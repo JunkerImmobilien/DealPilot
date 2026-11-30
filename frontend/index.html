@@ -3040,6 +3040,14 @@ label.dp-required.qc-required::after {
             <div class="f"><label>Vertragsnummer</label><input id="d1_vertrag" type="text" placeholder="z.B. KD-2025-001"></div>
             <div class="f"><label>Vertragsdatum</label><input id="d1_vertragsdatum" type="text" oninput="calc()" placeholder="z.B. 14.03.2025"></div>
             <div class="f"><label title="Nur zur Information: das vertragliche Recht, jährlich bis zu diesem Anteil der Darlehenssumme zusätzlich zu tilgen. DealPilot rechnet keine Sondertilgung ein. Rate, Restschuld und Cashflow folgen dem Tilgungsplan ohne Sondertilgungen.">Sondertilgungsrecht</label><div class="iw"><input id="d1_st_pct" type="text" inputmode="decimal" placeholder="0" class="tr"><span class="sfx">% p. a.</span></div></div><!-- v3992 · F6 nur Angabe, nicht eingerechnet -->
+            <div class="f fz-s2 eig-bankstand" data-vorschau="eigennutzer" style="grid-column:1/-1;margin-top:4px"><label title="Für Objekte im Bestand: trag hier den Stand aus deinem Kontoauszug oder der Jahresübersicht deiner Bank ein. Dann rechnet der Bericht ab diesem Monat mit Restschuld und Rate laut Bank weiter. Betrag und Auszahlung oben bleiben deine ursprünglichen Angaben.">Stand laut Bank (Bestand)</label>
+              <div class="fz-raster" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+                <div class="iw"><input id="d1_bank_rs" type="text" inputmode="decimal" placeholder="Restschuld" class="tr" oninput="calc()"><span class="sfx">€</span></div>
+                <input id="d1_bank_am" type="text" placeholder="am, z.B. 11.2026" oninput="calc()">
+                <div class="iw"><input id="d1_bank_rate" type="text" inputmode="decimal" placeholder="Rate laut Bank" class="tr" oninput="calc()"><span class="sfx">€/M</span></div>
+                <input id="d1_bind_bis" type="text" placeholder="Zinsbindung bis, z.B. 12.2027" oninput="calc()">
+              </div>
+            </div><!-- v5440h5 · Stand laut Bank, nur Haus-Bericht (Vorschau eigennutzer) -->
           </div>
           </div>
         </details>
@@ -3195,6 +3203,14 @@ label.dp-required.qc-required::after {
               <div class="f"><label>Vertragsnummer</label><input id="d2_vertrag" type="text" placeholder="z.B. KfW-1234567"></div>
               <div class="f"><label>Vertragsdatum</label><input id="d2_vertragsdatum" type="text" oninput="calc()" placeholder="z.B. 02.06.2026"></div>
               <div class="f"><label title="Nur zur Information: das vertragliche Recht, jährlich bis zu diesem Anteil der Darlehenssumme zusätzlich zu tilgen. DealPilot rechnet keine Sondertilgung ein. Rate, Restschuld und Cashflow folgen dem Tilgungsplan ohne Sondertilgungen.">Sondertilgungsrecht</label><div class="iw"><input id="d2_st_pct" type="text" inputmode="decimal" placeholder="0" class="tr"><span class="sfx">% p. a.</span></div></div><!-- v3992 · F6 nur Angabe, nicht eingerechnet -->
+            <div class="f fz-s2 eig-bankstand" data-vorschau="eigennutzer" style="grid-column:1/-1;margin-top:4px"><label title="Für Objekte im Bestand: trag hier den Stand aus deinem Kontoauszug oder der Jahresübersicht deiner Bank ein. Dann rechnet der Bericht ab diesem Monat mit Restschuld und Rate laut Bank weiter. Betrag und Auszahlung oben bleiben deine ursprünglichen Angaben.">Stand laut Bank (Bestand)</label>
+              <div class="fz-raster" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+                <div class="iw"><input id="d2_bank_rs" type="text" inputmode="decimal" placeholder="Restschuld" class="tr" oninput="calc()"><span class="sfx">€</span></div>
+                <input id="d2_bank_am" type="text" placeholder="am, z.B. 11.2026" oninput="calc()">
+                <div class="iw"><input id="d2_bank_rate" type="text" inputmode="decimal" placeholder="Rate laut Bank" class="tr" oninput="calc()"><span class="sfx">€/M</span></div>
+                <input id="d2_bind_bis" type="text" placeholder="Zinsbindung bis, z.B. 12.2027" oninput="calc()">
+              </div>
+            </div><!-- v5440h5 · Stand laut Bank, nur Haus-Bericht (Vorschau eigennutzer) -->
               <div class="f"><label title="Bausparvertrag (optional)">Bausparvertrag</label><input id="d2_bspar" type="text" placeholder="Bausparvertragsnr."></div>
             </div>
             </div>
@@ -4036,7 +4052,7 @@ label.dp-required.qc-required::after {
 <script src="js/schwellen.js?v=v2240"></script><!-- v2240 · EINE Quelle fuer die Ampel-Schwellen (DSCR/LTV/Cashflow) aus den Einstellungen -->
 <script src="js/dp-qr.js?v=v2180"></script>
 <script src="js/hausgeld-engine.js?v=v2191a"></script>
-<script src="js/darlehen-weitere.js?v=v5420h4"></script><!-- v3215 · W-17: Kern weitere Darlehen, VOR deal-kpis.js und calc.js -->
+<script src="js/darlehen-weitere.js?v=v5440h5"></script><!-- v3215 · W-17: Kern weitere Darlehen, VOR deal-kpis.js und calc.js -->
 <script src="js/deal-kpis.js?v=v3215"></script>
 <script src="js/afa-engine.js?v=v4810"></script>
 <script src="js/irr-engine.js?v=v1260"></script>
@@ -4132,7 +4148,7 @@ label.dp-required.qc-required::after {
 <script src="js/ui.js?v=v5280p1a"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v5380p2"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v5440h5"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4287,7 +4303,7 @@ label.dp-required.qc-required::after {
 <script src="js/bwk-profil.js?v=v4810"></script>
 <script src="js/dashboard.js?v=v5270f4"></script>
 <!-- v5180e1 · Eigennutzer-Modus am Objekt (Vorschau eigennutzer, Marcel 29.11.2026, zweiter Anlauf): Kern, Haus-Bericht, Leiste -->
-<script src="js/eigennutzer-kern.js?v=v5410h3"></script><script src="js/haus-check-pdf.js?v=v5420h4a"></script><script src="js/haus-check-ablauf.js?v=v5420h4"></script><script src="js/eigennutzer-app.js?v=v5420h4b"></script>
+<script src="js/eigennutzer-kern.js?v=v5410h3"></script><script src="js/haus-check-pdf.js?v=v5440h5"></script><script src="js/haus-check-ablauf.js?v=v5420h4"></script><script src="js/eigennutzer-app.js?v=v5440h5"></script>
 <script src="js/grafiken-neu.js?v=v4520"></script><!-- v4140 · neue Grafiken Pilot-Analyse und Portfolio-Cockpit (Vorschau-Funktion grafiken_neu), v4160 Verlauf Jahresabgleich -->
 <script src="js/grafiken-premium.js?v=v5270f4"></script><!-- v4160 · Pilot-Analyse im Premium-Stil: Einordnung, Fingerabdruck, Heatmap, Mieteuro, Fahrplan, Wertverlauf, Monte-Carlo, Hebel, Ausstieg (Vorschau grafiken_neu), API window.DpGrafiken -->
 <script src="js/pf-kit.js?v=v5000a"></script><script src="js/pf-bausteine.js?v=v5000a"></script><script src="js/pf-katalog.js?v=v4730a"></script><script src="js/pf-modell.js?v=v4770"></script><!-- v4730 · Portfolio-Module aus den Demos (Runde d): Motor, Bausteine, Katalog, Datenmodell --><script src="js/portfolio-objektmatrix.js?v=v5000a"></script><!-- v4690 · Objektmatrix (Demo 07): Objektkarten zum Umdrehen --><script src="js/pf-werkstatt.js?v=v4995a"></script><!-- v4870 · Arbeitsbereich „Ansicht anpassen“ (nur Staging bis zur Freigabe) --><script src="js/grafiken-portfolio.js?v=v5000b"></script><!-- v4480 · Pilot-Farben, Cashflow vor/nach Steuer je Objekt, Cashflow-Verlauf, Stichpunkte in Einfach · v4180 · Portfolio auf einen Blick: Kennzahlen und Gesamtbewertung oben vereint, je Objekt Miete, Cashflow n. St., Steuer; Zinsbindung mit Mehrbelastung (Vorschau grafiken_neu) -->

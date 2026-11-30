@@ -198,6 +198,28 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   ok(/Annahme/.test(kap) && /trägst du Zins und Rate am Darlehen/.test(kap), 'h4: Anschluss als Annahme, mit Weg zum echten Anschluss');
   const txt = kap.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
   ok(!/[–—;]/.test(txt) && !/\b(ING|Sparkasse|Volksbank|garantiert|sicher)\b/i.test(txt), 'h4: Kundentext ohne Gedankenstrich, Semikolon, Banknamen und Garantie');
+
+  /* 14 · v5440h5 · Stand laut Bank: ursprünglicher Betrag und Auszahlung bleiben, gerechnet ab der Restschuld laut Bank.
+     Prüfmaß wie oben: Bankunterlagen vom 30.11.2026 (Restschuld vor der Rate 11/2026, Rate, Zinsbindung bis). */
+  const b1 = DW.verlauf({ bez: 'Darlehen I', betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 }, st_pct: 5,
+    bank: { rs: 52376.24, am: { y: 2026, m: 11 }, rate: 435.48, bind_bis: { y: 2027, m: 12 } } }, { heute, marktzins: 3.95 });
+  const b2 = DW.verlauf({ bez: 'Darlehen II', betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 }, st_pct: 5,
+    bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }, { heute, marktzins: 3.95 });
+  ok(b1.betrag === 98600 && b1.start.y === 2017 && b2.betrag === 87000, 'h5: ursprünglicher Betrag und Auszahlung bleiben (98.600 € und 87.000 € ab 2017)');
+  ok(b1.rate === 435.48 && b2.rate === 245.05 && b1.rate_bank && b2.rate_bank, 'h5: Rate laut Bank, nicht Betrag x (Zins + Tilgung)');
+  ok(b1.rs_heute === 52376.24 && b2.rs_heute === 33761.46 && b1.rs_heute_bank, 'h5: Restschuld heute = Stand laut Bank');
+  ok(nah(b1.rs_bindung, a1.rs_bindung, 1) && nah(b2.rs_bindung, 29123.27, 0.10), 'h5: Ende der Zinsbindung wie der Behelf von h4, Darlehen II wie die Bank (' + b2.rs_bindung.toFixed(2) + ')');
+  ok(b1.bindung_bis.y === 2027 && b1.bindung_bis.m === 12 && b2.anschluss_ab.y === 2028 && b2.anschluss_ab.m === 10, 'h5: Zinsbindung bis aus dem Bankstand (12/2027, Anschluss II ab 10/2028)');
+  ok(b1.reihe[0].y === 2026 && b1.reihe.every(function (p) { return p.rs != null; }), 'h5: vor dem Stand wird nicht zurückgerechnet, Reihe ab 2026');
+  const g2 = DW.verlauf({ betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 }, bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }, { heute, marktzins: 1.65 });
+  ok(g2.schuldenfrei && g2.schuldenfrei.y === 2039 && g2.schuldenfrei.m === 7, 'h5: Darlehen II bei gleichem Zins schuldenfrei 07/2039 wie die Bank');
+  const ohneB = DW.verlauf({ betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 } }, { heute, marktzins: 3.95 });
+  const leerB = DW.verlauf({ betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 }, bank: { rs: '', am: null } }, { heute, marktzins: 3.95 });
+  ok(JSON.stringify(ohneB) === JSON.stringify(leerB) && !ohneB.bank && ohneB.reihe[0].y === 2017, 'h5: Gegenprobe ohne Bankstand rechnet unverändert ab Auszahlung');
+  const mitB = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [b1, b2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const kapB = mitB.html.slice(mitB.html.indexOf('· Deine Darlehen'), mitB.html.indexOf('Maßgeblich sind die Unterlagen deiner Bank'));
+  ok(/Betrag ursprünglich/.test(kapB) && /98\.600 €/.test(kapB) && /87\.000 €/.test(kapB) && /ursprünglich 185\.600 €/.test(kapB), 'h5: Bericht zeigt ursprüngliche Beträge und Summe 185.600 €');
+  ok(/Heute noch 86\.138 € offen/.test(kapB) && /laut Bank, Stand 11\/2026/.test(kapB) && /680,53 €/.test(kapB) && !/90\.1\d\d €/.test(kapB), 'h5: heute 86.138 € offen laut Bank, Rate 680,53 €, keine 90.1xx €');
 }
 
 /* 10 · Spiegel im Backend gleich der Quelle */
