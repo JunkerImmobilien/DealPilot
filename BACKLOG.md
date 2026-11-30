@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Videos für Landing und Werbung (Marcel 30.11.2026: „ins Backlog, das machen wir ein anderes Mal“)
+- **Piloten-Video (Kapitänsdurchsage):** Neun Konzepte liegen vor (Artifact BSDTBwevDp5FsY8gNWaoi4, Texte in `Dateien/Social-Media/Pilot-Durchsage-2026-11-30/konzepte-profi.md` und `skripte-einfach.md`). Favoriten: „Laptop vor dem Haus“ (~15 Credits), „Die Instrumente“ (~35), „Bordansage“ (~70). Offen bei Marcel: Konzept, Stimme (selbst einsprechen oder Klon), Credit-Rahmen. Vorbedingung: Das Video verspricht eine Ampel, also die Ampel im Deal-Check-Ergebnis zuerst bauen (Grün ab Gut, Gelb Solide, Rot darunter).
+- **Laptop-Video für den ersten Bildschirm der Landing:** fertig und bereinigt (ohne Partnerlogos, 60 fps), liegt unter `Dateien/Landing/Hero-Video-2026-11-30/` (hero-16x9/9x16, -laptop, app-screen, Hausbilder, laptop-real.png). Der Einbau als 3.01 (Text links, Video rechts, Haus im Hintergrund) war auf Staging und wurde am 30.11. zurückgenommen (Revert ba76da728). Offen: ob und wie es mit Menü E2 und neuem Hero-Text wieder rein soll. Kosten bisher 7,75 Higgsfield-Credits.
+
 ## → Marktbericht-PDF nur im neuen Design (D1 v5400d1, Staging, 30.11.2026)
 - Erledigt 30.11.2026 (f2de8f94a, 09af29be5, v5400d1b): alle Wege auf marktbericht-profi.js (PDF-Dienst, Rueckfall Vorschau), Stufe 2 im neuen Design, Inhalte aus dem alten PDF uebernommen, Erbbaurecht als Ergebnis.
 - Offen: Abnahme der Optik durch Marcel, dann Prod. Messe-Drehbuecher rufen noch exportPdf (messe-drehbuch.js ~Z.4637), bei der naechsten Aufnahme umstellen.
