@@ -47,6 +47,7 @@
       if (i !== 0) p.hidden = true;
       leiste.appendChild(b); flaeche.appendChild(p); knoepfe.push(b); felder.push(p);
     });
+    leiste.style.gridTemplateColumns = 'repeat(' + liste.length + ',1fr)';
     box.appendChild(leiste); box.appendChild(flaeche);
     vorDiesem.parentNode.insertBefore(box, vorDiesem);
 
@@ -168,20 +169,23 @@
     vorne.setAttribute('data-rt', '1');
     var $ = function (id) { return document.getElementById(id); };
     var feld = function (id) { var f = $(id); return f ? (f.closest('.eg-f') || f) : null; };
-    var fin = el('div', 'eg-felder'), opt = el('div', 'eg-felder');
+    var fin = el('div', 'eg-felder'), zus = el('div', 'eg-felder'), ber = el('div', 'eg-felder');
     ['egEk', 'egNetto', 'egBindung', 'egZins', 'egTilg'].forEach(function (id) { var f = feld(id); if (f) fin.appendChild(f); });
-    /* Alles Übrige aus „Weitere Angaben“ in Optional, in der bisherigen Reihenfolge */
+    /* Optional in zwei Reitern, sonst wäre er doppelt so hoch wie die übrigen (gemessen 733 gegen 277 px):
+       Zustand des Hauses, dann was nur der Bericht braucht (Straße, Grundstück, Erbbaurecht) */
+    ['egKeller', 'egGeschosse', 'egDach', 'egAusst', 'egZustand', 'egHzBj', 'egEkl'].forEach(function (id) { var f = feld(id); if (f) zus.appendChild(f); });
     var rest = mehr.querySelector('.eg-felder');
-    if (rest) [].slice.call(rest.children).forEach(function (c) { opt.appendChild(c); });
+    if (rest) [].slice.call(rest.children).forEach(function (c) { ber.appendChild(c); });
     var R = reiter(vorne, start, [
       { titel: 'Haus', pflicht: true, knoten: [grund] },
       { titel: 'Finanzierung', knoten: [fin] },
-      { titel: 'Optional', optional: true, knoten: [opt] }
+      { titel: 'Zustand', optional: true, knoten: [zus] },
+      { titel: 'Bericht', optional: true, knoten: [ber] }
     ], 'Eingaben Haus-Check');
     /* haus-check-kauf.js öffnet für Straße und Grundstück $('egMehr').open = true: das zeigt jetzt den Reiter Optional */
     mehr.parentNode.removeChild(mehr);
-    var anker = R.felder[2]; anker.id = 'egMehr';
-    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden; }, set: function (v) { if (v) R.zeige(2, false); } }); } catch (x) {}
+    var anker = R.felder[3]; anker.id = 'egMehr';
+    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden; }, set: function (v) { if (v) R.zeige(3, false); } }); } catch (x) {}
     /* Erbbaurecht blendet zwei Felder ein und aus: danach neu messen */
     var erb = $('egErb'); if (erb) erb.addEventListener('change', function () { setTimeout(R.messen, 30); });
     return true;

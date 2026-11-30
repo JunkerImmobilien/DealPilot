@@ -61,3 +61,8 @@
   .dk-d3 .rt-mehr>summary em{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dk-d3 .rt-mehr>summary::before,.dk-d3 .rt-tab{transition:none}}
+/* landing-reiter-1b · im Reiter Zustand stehen die Auswahlfelder paarweise, nur Straße, Objekt und Erbbaurecht über die volle Breite */
+.eg-karte .rt-feld .eg-felder>.eg-breit{grid-column:auto}
+.eg-karte .rt-feld .eg-felder>.eg-breit:has(#egStr),.eg-karte .rt-feld .eg-felder>.eg-breit:has(#egErb),.eg-karte .rt-feld .eg-felder>.eg-breit:has(#egArt){grid-column:1/-1}
+.eg-karte .rt-feld .eg-opt{grid-column:1/-1}
+@media (max-width:420px){.eg-karte .rt-tab .rt-n{display:none}}
