@@ -83,7 +83,15 @@ ${p.marktkontext.segment === 'gewerbe' ? [
   p.marktkontext.rendite ? `- **Angebotsrendite am Ort:** Median **${p.marktkontext.rendite.median_pct} %** (Q25 ${p.marktkontext.rendite.q25_pct} / Q75 ${p.marktkontext.rendite.q75_pct}, n=${p.marktkontext.rendite.n}). Vergleiche die Bruttorendite des Objekts damit.` : null,
   p.marktkontext.erbbau_markt ? `- **Erbbaurecht am Markt:** ${fmt(p.marktkontext.erbbau_markt.median_sqm, ' €/m²')} (n=${p.marktkontext.erbbau_markt.n}, Anteil ${p.marktkontext.erbbau_markt.anteil_pct.toFixed(1)} % der Angebote), Abstand zur Basis **${p.marktkontext.erbbau_markt.abstand_pct.toFixed(1)} %**. ACHTUNG: Volltextsuche, kein Filter — ein Angebot mit „kein Erbbaurecht" wird mitgezählt. Signal, kein Beleg.` : null,
 ].filter(Boolean).join('\n')}
-` : ''}${p.erbbaurecht && p.erbbaurecht.ok ? `
+` : ''}${p.erbbaurecht && p.erbbaurecht.ok && p.erbbaurecht.vorlaeufig ? `
+## D4) Erbbaurecht, vorläufig ohne Bodenwert
+Das Objekt steht auf einem Erbbaurechtsgrundstück. Erbbauzins und Restlaufzeit sind nicht bekannt.
+- Wert des fiktiven Volleigentums (${p.erbbaurecht.basis || 'Marktpreisindikation'}): ${fmt(p.erbbaurecht.volleigentum_eur, ' €')}
+- Bodenwert (gehört dem Erbbaurechtsgeber, nicht enthalten): ${fmt(p.erbbaurecht.teile.bodenwert, ' €')}
+- **Vorläufiger Wert des Erbbaurechts ohne Bodenwertanteil: ${fmt(p.erbbaurecht.erbbaurechtswert, ' €')}**
+${(p.erbbaurecht.hinweise || []).map((h) => `- ${h}`).join('\n')}
+SCHREIBE im Text genau diesen Sinn: Grundstück im Erbbaurecht, Bodenwert nicht enthalten, mit Erbbauzins und Restlaufzeit genauer bestimmbar.
+` : ''}${p.erbbaurecht && p.erbbaurecht.ok && !p.erbbaurecht.vorlaeufig ? `
 ## D4) Erbbaurecht (§ 50 ImmoWertV)
 Das Objekt steht auf einem Erbbaurechtsgrundstück. Der Marktwert oben ist ein
 **Volleigentumswert** — kein Bewertungspartner nimmt den Parameter entgegen.
@@ -407,7 +415,14 @@ async function callOpenAI(payload, opts = {}) {
         + 'ausdruecklich, dass es eine MODELLFORTSCHREIBUNG des bisherigen Preistrends ist, keine Vorhersage '
         + 'und kein Gutachten. Ist "prognose" null, schreibe, dass ohne Preistrend keine Fortschreibung moeglich ist.';
     }
-    if (payload.erbbaurecht && payload.erbbaurecht.ok && (g.id === 'g1' || g.id === 'g3')) {
+    if (payload.erbbaurecht && payload.erbbaurecht.ok && payload.erbbaurecht.vorlaeufig && (g.id === 'g1' || g.id === 'g3')) {
+      /* v5300h2 · vorlaeufig ohne Bodenwert (lib/erbbaurecht.js vorlaeufigOhneBodenwert) */
+      const eb = payload.erbbaurecht;
+      extra += `\n\nERBBAURECHT: Das Objekt steht auf einem Erbbaurechtsgrundstueck, Erbbauzins und Restlaufzeit `
+        + `sind nicht bekannt. Der Bodenwert von ${fmt(eb.teile.bodenwert, ' EUR')} gehoert dem Erbbaurechtsgeber und `
+        + `ist nicht enthalten. Vorlaeufiger Wert des Erbbaurechts ohne Bodenwertanteil: ${fmt(eb.erbbaurechtswert, ' EUR')}. `
+        + `DAS MUSS IM TEXT VORKOMMEN, mit dem Satz, dass er sich mit Erbbauzins und Restlaufzeit genauer bestimmen laesst.`;
+    } else if (payload.erbbaurecht && payload.erbbaurecht.ok && (g.id === 'g1' || g.id === 'g3')) {
       const eb = payload.erbbaurecht;
       extra += `\n\nERBBAURECHT: Das Objekt steht auf einem Erbbaurechtsgrundstueck. Der ermittelte `
         + `Marktwert ist ein VOLLEIGENTUMSWERT — kein Bewertungspartner nimmt den Parameter entgegen. `

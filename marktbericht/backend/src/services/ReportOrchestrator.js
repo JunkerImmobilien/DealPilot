@@ -1619,6 +1619,7 @@ export const ReportOrchestrator = {
        BORIS oder die Nutzereingabe, mal Flaeche. Fehlt er, fehlt auch der
        Abschlag: kein Verfahren rechnet halb. */
     let erbbau = null;
+    let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
     if (ref && ref.leasehold) {
       try {
         /* Bodenwert: Bodenrichtwert mal Flaeche, bei einer ETW auf den
@@ -1697,8 +1698,7 @@ export const ReportOrchestrator = {
           }
         } catch (e) { /* ohne Koeffizient rechnet die Formel weiter */ }
 
-        erbbau = Erbbaurecht.compute({
-
+        _erbEin = {
           volleigentum: _mv,
           bodenwert: _bwGesamt,
           restlaufzeit: ref.leasehold_years_left,
@@ -1710,7 +1710,9 @@ export const ReportOrchestrator = {
           koeffizient: _koeff,               /* v1342 */
           koeffizientQuelle: _koeffQuelle,
           koeffizientSpanne: _koeffSpanne,
-        });
+        };
+        erbbau = Erbbaurecht.compute(_erbEin);
+        if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen };
 
         if (erbbau && erbbau.ok && _zinsAmtlich != null) {
           erbbau.annahmen.zinsQuelle = _zinsQuelle;
@@ -1736,6 +1738,40 @@ export const ReportOrchestrator = {
       catch (e) { step('vergleichsmiete: fehler ' + e.message); }
     }
     let crossCheck = CrossCheckService.compute(ref, landValue, rent, valuation, _wertParams);
+    /* === v5300h2 · ERBBAURECHT AM FUEHRENDEN VERFAHREN (Marcel 30.11.2026, Habighorst 17) ===
+       Die erste Rechnung oben steht an der Marktpreisindikation, weil der Quercheck dort noch nicht
+       gerechnet ist. Massgeblich ist aber der Wert des fiktiven Volleigentums aus dem FUEHRENDEN
+       Verfahren (Sach-, Ertrags- oder Vergleichswert), mit dem Bodenwert, der in ihm steckt. Liegt er
+       vor, wird hier neu gerechnet. Fehlt die Restlaufzeit, gilt der vorlaeufige Weg ohne Bodenwert
+       (lib/erbbaurecht.js vorlaeufigOhneBodenwert), mit Hinweis statt stiller Volleigentumszahl. */
+    if (ref && ref.leasehold && _erbEin) {
+      try {
+        const _vf = Erbbaurecht.volleigentumAusQuercheck(crossCheck);
+        const _bwCc = crossCheck && crossCheck.bodenwert && crossCheck.bodenwert.vollstaendig !== false
+          && Number(crossCheck.bodenwert.wert) >= 0 ? Number(crossCheck.bodenwert.wert) : null;
+        const _ein2 = { ..._erbEin };
+        if (_vf) _ein2.volleigentum = _vf.wert;
+        if (_bwCc != null) _ein2.bodenwert = _bwCc;
+        let _e2 = Erbbaurecht.compute(_ein2);
+        if (_e2 && _e2.ok && _erbZinsSatz) {
+          _e2.annahmen.zinsQuelle = _erbZinsSatz.quelle;
+          _e2.annahmen.zinsHinweis = _erbZinsSatz.hinweis;
+          _e2.hinweise.push(_erbZinsSatz.eigen
+            ? 'Der angemessene Erbbauzins von ' + String(_erbZinsSatz.wert).replace('.', ',') + ' % ist eine eigene Angabe.'
+            : 'Der angemessene Erbbauzins von ' + Number(_erbZinsSatz.wert).toFixed(1).replace('.', ',') + ' % ist örtlich erhoben (' + _erbZinsSatz.quelle + '), nicht die bundesweite Marktmitte.');
+        }
+        if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
+        if (_e2) {
+          _e2.basis = _vf ? _vf.basis : 'marktpreisindikation';
+          _e2.volleigentum_eur = _ein2.volleigentum != null ? Math.round(Number(_ein2.volleigentum)) : null;
+          erbbau = _e2;
+          if (crossCheck) crossCheck.erbbaurecht = _e2;
+          step(_e2.ok
+            ? 'Erbbaurecht am ' + _e2.basis + ': ' + (_e2.vorlaeufig ? 'vorlaeufig ohne Bodenwert' : (_e2.weg === 'koeffizient' ? 'Koeffizient' : 'Paragraf 50')) + ', Wert ' + Math.round(_e2.erbbaurechtswert).toLocaleString('de-DE') + ' EUR'
+            : 'Erbbaurecht am fuehrenden Verfahren: nicht rechenbar (fehlt: ' + (_e2.fehlt || []).join(', ') + ')');
+        }
+      } catch (e) { step('erbbaurecht (fuehrend): fehler ' + e.message); }
+    }
     /* v2988 · Sanierungskosten: welche Regel gilt - im Bericht offen, nicht still */
     try {
       if (crossCheck && ref.san_status) {

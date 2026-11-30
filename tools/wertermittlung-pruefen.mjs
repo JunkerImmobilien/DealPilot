@@ -1881,6 +1881,42 @@ try {
   }
 } catch (e) { hinweise.push('C2 nicht gelaufen: ' + e.message); }
 
+/* ══ v5300h2 · ERBBAURECHT (§ 50 ImmoWertV) UND AUSSENANLAGEN NACH MODELL ══════════════════
+   A  amtliches Anwendungsbeispiel des Erbbaurechtskoeffizienten (GAA Braunschweig-Wolfsburg:
+      500.000 × 0,79 = 395.000), am echten lib/erbbaurecht.js.
+   B  Zwillingsformel Backend = Frontend (pruefwert 41.277), vorlaeufiger Weg ohne Bodenwert
+      (Habighorst 17), Volleigentum aus dem fuehrenden Verfahren, Aussenanlagen-Auskunft am
+      Herforder Modelltext (6 %, 4 bis 8 %).
+   OFFEN: ein amtliches Anwendungsbeispiel zum finanzmathematischen Weg (ImmoWertA zu § 50)
+      liegt nicht im Repo; die Formel ist gegen die Handrechnung vom 11.09.2026 geprueft. */
+try {
+  const EB = await lade('lib/erbbaurecht.js');
+  const k = EB.compute({ volleigentum: 500000, bodenwert: 100000, restlaufzeit: 60, objektart: 'efh', restnutzungsdauer: 60, koeffizient: 0.79 });
+  pruefe('A', 'A-ERB1', 'Erbbaurechtskoeffizient Braunschweig-Wolfsburg 500.000 × 0,79 = 395.000', k.ok && k.weg === 'koeffizient' && k.erbbaurechtswert === 395000, String(k.erbbaurechtswert));
+  E.A.faelle++;
+  pruefe('B', 'B-ERB1', 'pruefwert § 50 = 41.277', EB.pruefwert() === 41277, String(EB.pruefwert()));
+  try {
+    const vm = await import('node:vm');
+    const ctx = { window: {} }; vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx);
+    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    pruefe('B', 'B-ERB2', 'Zwilling Frontend erbbau-engine.js = Backend (41.277)', fe.ok && Math.round(fe.abschlag) === 41277, String(fe.ok && Math.round(fe.abschlag)));
+  } catch (e) { pruefe('B', 'B-ERB2', 'Zwilling Frontend laden', false, e.message); }
+  const v = EB.vorlaeufigOhneBodenwert({ volleigentum: 417656, bodenwert: 91598 });
+  pruefe('B', 'B-ERB3', 'ohne Restlaufzeit: vorlaeufig 417.656 − 91.598 = 326.058 mit Satz', v && v.ok && v.vorlaeufig && v.erbbaurechtswert === 326058 && v.hinweise[0] === EB.SATZ_OHNE_BODENWERT, v ? String(v.erbbaurechtswert) : 'null');
+  pruefe('B', 'B-ERB4', 'Kundentext ohne Gedankenstrich und Semikolon', !/[–—;]/.test((v.hinweise || []).join(' ') + EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 25, objektart: 'etw' }).hinweise.join(' ')), '');
+  pruefe('B', 'B-ERB5', 'ohne Bodenwert kein vorlaeufiger Wert', EB.vorlaeufigOhneBodenwert({ volleigentum: 400000 }) === null, '');
+  const vf = EB.volleigentumAusQuercheck({ verfahrenswahl: { verfahren: 'sachwert' }, sachwert: { value_eur: 417656 }, ertragswert: { value_eur: 304000 } });
+  pruefe('B', 'B-ERB6', 'Volleigentum aus dem fuehrenden Verfahren (Sachwert)', vf && vf.wert === 417656 && vf.basis === 'sachwert', JSON.stringify(vf));
+  const am = CCS.aussenanlagenModell({ hinweis: 'Gesamtnutzungsdauer 80 Jahre und Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, { aussenanlagen_eur: 30000, aussenanlagen_herkunft: '8 % des Gebäudesachwerts' });
+  pruefe('B', 'B-AUS1', 'Aussenanlagen Herford: Regelfall 6, Spanne 4 bis 8, 8 % im Rahmen', am && am.regel_pct === 6 && am.spanne_pct[0] === 4 && am.spanne_pct[1] === 8 && am.im_rahmen === true, JSON.stringify(am && [am.regel_pct, am.spanne_pct, am.im_rahmen]));
+  const am0 = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, {});
+  pruefe('B', 'B-AUS2', 'ohne eigenen Ansatz: Satz „unter dem Modell“', am0 && !am0.angesetzt && /unter dem Modell/.test(am0.satz), am0 && am0.satz);
+  pruefe('B', 'B-AUS3', 'Satz ohne Angabe im Modell: keine Auskunft', CCS.aussenanlagenModell({ modellansaetze: { aussenanlagen_prozent: 'Zeitwerte' } }, {}) === null, '');
+  E.B.faelle++;
+  offen('A', 'A-ERB2', 'amtliches Anwendungsbeispiel zum finanzmathematischen Weg (ImmoWertA zu § 50) fehlt im Repo, Formel gegen Handrechnung geprueft');
+} catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
+
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */
 if (ALLE) detail.forEach((z) => console.log(z));
 const titel = { A: 'amtliche Anwendungsbeispiele', B: 'Prompt-Testfälle 1–11', C: 'Demo-Objekte (eingefroren ' + (C.stand || '–') + ')' };

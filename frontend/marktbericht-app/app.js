@@ -1296,6 +1296,7 @@ function _renderWertverfahren(d) {
       inhalt: (sw.pauschal && sw.fehlt && sw.fehlt.length ? absatz('Es fehlt: ' + esc(sw.fehlt.join(', ')) + '.') : '')
         + (sw.marktangepasst ? swQuelle : '')
         + rechenweg(sw.staffel)
+        + (sw.aussenanlagen_modell && sw.aussenanlagen_modell.satz ? absatz(esc(sw.aussenanlagen_modell.satz)) : '')   /* v5300h2 */
         + vorbehalt(!sw.marktangepasst ? (sw.sachwertfaktor_hinweis || null) : null)
         + (fuehrt === 'sachwert' ? fuehrGrund : '')
         + erklaerung('sach'),
@@ -1346,6 +1347,24 @@ function _renderWertverfahren(d) {
         inhalt: ewBand ? absatz(ewBand + '.') : '',
       })
     : '';
+  /* v5300h2 · Erbbaurecht neben dem Bodenwert: der Wert des Rechts, am führenden Verfahren gerechnet
+     (ReportOrchestrator, cross_check.erbbaurecht), vorläufig ohne Bodenwert, wenn Vertragsdaten fehlen */
+  var ebx = cc.erbbaurecht || d.erbbaurecht || null;
+  var EBN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+  var erbKarte = (ebx && ebx.ok)
+    ? karte({
+        klein: true, klasse: 'wv-erbbau', titel: 'Erbbaurecht' + (ebx.vorlaeufig ? ' · vorläufig' : ''),
+        wert: eur(ebx.erbbaurechtswert),
+        herkunft: ebx.vorlaeufig
+          ? 'ohne Bodenwert, aus dem ' + esc(EBN[ebx.basis] || 'Marktwert') + (ebx.volleigentum_eur != null ? ' von ' + eur(ebx.volleigentum_eur) : '')
+          : (ebx.weg === 'koeffizient' ? 'Erbbaurechtskoeffizient' : '§ 50 ImmoWertV') + ', Abschlag ' + eur(ebx.abschlag)
+            + (ebx.basis ? ' vom ' + esc(EBN[ebx.basis] || '') : ''),
+        sichtbar: '<div class="wv-quelle">' + esc((ebx.hinweise || [])[0] || '') + '</div>',
+        label: 'Woher kommt das?',
+        inhalt: (ebx.hinweise || []).slice(1).map(function (h) { return absatz(esc(h)); }).join('')
+          + absatz(esc((ebx.annahmen && ebx.annahmen.quelle) || '')),
+      })
+    : '';
   var fuehrPill = fuehrt
     ? '<span class="wv-pill" title="' + esc(vw.grund || '') + '">Führend: ' + esc(VW_KURZ[fuehrt] || fuehrt)
       + (vw.basis === 'angebote' && fuehrt === 'vergleichswert' ? ' · indikativ' : '') + '</span>'   /* v3242 */
@@ -1355,7 +1374,7 @@ function _renderWertverfahren(d) {
     '<div class="wv-kopf"><h3 class="wv-h">Wertermittlung</h3>' + fuehrPill + '</div>'
     + '<div class="wv-g">' + karten.join('') + '</div>'
     + (zeilen.length ? '<div class="wv-zeilen">' + zeilen.join('') + '</div>' : '')
-    + '<div class="wv-g2">' + bodenKarte + mieteKarte + '</div>'
+    + '<div class="wv-g2">' + bodenKarte + mieteKarte + erbKarte + '</div>'
     /* === v1107-WNACH - DIE NAMENSNENNUNG IST EINE AUFLAGE ==============
        Wo eine Zahl unter dl-de/by-2-0 steht, gehoert ihr Quellenvermerk
        sichtbar dazu. Genannt wird nur, was in diesem Bericht wirklich steckt.
@@ -5203,6 +5222,31 @@ async function exportPdf(out) {
        was wir ehrlich sagen koennen. Deshalb steht er auch dann, wenn der
        Sachwert unangepasst bleibt. */
     _druckeQuelleSwf(_swx && _swx.sachwertfaktor_quelle_link);
+    y += 4;
+  }
+
+  /* v5300h2 · Erbbaurecht im PDF (Habighorst 17): der Wert des Rechts am führenden Verfahren,
+     vorläufig ohne Bodenwert, wenn Erbbauzins oder Restlaufzeit fehlen. Vorher stand es im PDF nirgends. */
+  const _ebp = (d.cross_check && d.cross_check.erbbaurecht) || d.erbbaurecht || null;
+  if (_ebp && _ebp.ok) {
+    const _ebN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+    sectionTitle('Erbbaurecht' + (_ebp.vorlaeufig ? ', vorläufig' : ''), 60);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TXT);
+    const _ebz = [
+      ['Wert bei Volleigentum (' + (_ebN[_ebp.basis] || 'Marktwert') + ')', _ebp.volleigentum_eur],
+      [_ebp.vorlaeufig ? 'Bodenwert, nicht enthalten' : 'Abschlag', _ebp.vorlaeufig ? (_ebp.teile && _ebp.teile.bodenwert) : _ebp.abschlag],
+      [_ebp.vorlaeufig ? 'Wert des Erbbaurechts, vorläufig' : 'Wert des Erbbaurechts', _ebp.erbbaurechtswert],
+    ];
+    _ebz.forEach((z, i) => {
+      if (z[1] == null) return;
+      need(6); doc.setFont('helvetica', i === 2 ? 'bold' : 'normal');
+      doc.text(z[0], M, y); doc.text(euro(z[1]), M + blockW - 2, y, { align: 'right' }); y += 5;
+    });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUT);
+    (_ebp.hinweise || []).forEach((h) => {
+      const _hz = doc.splitTextToSize('· ' + String(h), blockW);
+      need(_hz.length * 3.2 + 3); doc.text(_hz, M, y); y += _hz.length * 3.2 + 2;
+    });
     y += 4;
   }
 
