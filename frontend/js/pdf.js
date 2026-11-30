@@ -1160,7 +1160,18 @@ function _renderAiJsonInPdf(doc, a, cy, M, CW, W, C, stripMd, newPage) {
 
   // 2. Stärken / Risiken
   bulletBlock('Stärken', a.staerken,   [232, 247, 234], [42, 138, 86]);
-  bulletBlock('Risiken', a.risiken,    [248, 232, 230], [184, 98, 92], 'Schwächen');
+  /* v5260f3 · angekündigte Maßnahmen der Gemeinschaft immer unter den Schwächen, außer die KI nennt sie schon */
+  var _risL = Array.isArray(a.risiken) ? a.risiken.slice() : [];
+  try {
+    var _ankL = (window.DpSonderumlage && DpSonderumlage.angekuendigt) ? DpSonderumlage.angekuendigt() : [];
+    var _ankT = DpSonderumlage.angekuendigtSaetze ? DpSonderumlage.angekuendigtSaetze(_ankL) : [];
+    _ankL.forEach(function (m, mi) {
+      var w = String(m.titel || '').toLowerCase().split(/\s+/).filter(function (x) { return x.length >= 5; });
+      var genannt = _risL.some(function (r) { var t = String(r || '').toLowerCase(); return w.some(function (x) { return t.indexOf(x) >= 0; }) && (!m.jahr || t.indexOf(String(m.jahr)) >= 0); });
+      if (!genannt && _ankT[mi]) _risL.push(_ankT[mi]);
+    });
+  } catch (_re) {}
+  bulletBlock('Risiken', _risL,    [248, 232, 230], [184, 98, 92], 'Schwächen');
 
   // 3. Risikoanalyse
   if (a.risikoanalyse && typeof a.risikoanalyse === 'object') {
@@ -2540,6 +2551,15 @@ async function _exportPDFInner() {
     /* v3214 \u00b7 N137: Einmalzahlungen (geplante Sanierungen, Sonderumlagen) nennen - die Tabelle hat keine Kostenspalte */
     var _einmT = (window.DpSanierungPlan && DpSanierungPlan.einmaligText) ? DpSanierungPlan.einmaligText(State.cfRows).trim() : '';
     if (_einmT) doc.splitTextToSize(_einmT.replace('in Bewirtschaftung und CF', 'in CF v.St. und CF n.St.'), _tblW).forEach(function (z) { doc.text(z, _tblM, cy); cy += 3.5; });
+    /* v5260f3 · angekündigte Maßnahmen der Gemeinschaft (nicht beschlossen) als Risiko unter der Tabelle */
+    try {
+      var _ankS = (window.DpSonderumlage && DpSonderumlage.angekuendigtSaetze) ? DpSonderumlage.angekuendigtSaetze() : [];
+      if (_ankS.length) {
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(184, 98, 92);
+        doc.splitTextToSize('Risiko: ' + _ankS.join(' '), _tblW).forEach(function (z, zi) { if (zi === 1) { doc.setFont('helvetica', 'normal'); } doc.text(z, _tblM, cy); cy += 3.5; });
+        doc.setFont('helvetica', 'normal'); doc.setTextColor.apply(doc, C.MID);
+      }
+    } catch (_ae) { console.warn('[pdf] angekündigte Maßnahmen', _ae); }
     doc.text('LTV-F\u00e4rbung: gr\u00fcn bis ' + _pdfSw().ltvGruenTxt + ' %  \u00b7  gold ' + _pdfSw().ltvGruenTxt + '-' + _pdfSw().ltvRotTxt + ' %  \u00b7  rot \u00fcber ' + _pdfSw().ltvRotTxt + ' %  \u00b7  Anschluss-Konditionen ab Jahr ' + g('d1_bindj') + ': ' + pP(v('anschl_z'), 1) + ' / ' + pP(v('anschl_t'), 1), _tblM, cy);
     cy += 6;
     console.log('[pdf] V63.99 CF-Projektion 13-Spalten (ohne BWK n.u., ohne Sum-Row), finalY=' + cy);

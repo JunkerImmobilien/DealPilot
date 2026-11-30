@@ -227,8 +227,20 @@
   /** Was im Objekt-Tab steht, beim Oeffnen uebernehmen - sonst fragt das
    *  Modal noch einmal, was der Nutzer laengst gesagt hat. */
   var _objektVorher = {};
+  /* v5260f3 · Marcel 30.11.2026 (T1, Musterpark 21): „Die Modernisierungen aus dem Exposé (4 Punkte) kamen nicht
+     in den Schritt Gebäude, dort stand 0 von 20". Die Exposé-Ableitung liegt im versteckten Feld mod_ableitung
+     (modernisierung-ui.js), die acht Felder mod_* bleiben dabei leer. Belegte Gewerke (Quelle Exposé-Text oder
+     Bilder, nie „angenommen") belegen jetzt die Stufe vor: ab drei Vierteln der Höchstpunkte „erneuert“, über
+     null „teilweise“. Bleibt die Stufe unverändert, geht sie beim Übernehmen NICHT als grobe Stufe in die Felder
+     zurück, die Ableitung bleibt dort die Grundlage. */
+  var _ausExpose = {};
+  function exposeAbleitung() {
+    try { var f = el('mod_ableitung'), r = f && f.value ? JSON.parse(f.value) : null; return r && r.gewerke ? r : null; } catch (x) { return null; }
+  }
   function ausObjektVorbelegen() {
     _objektVorher = {};
+    _ausExpose = {};
+    var abl = exposeAbleitung();
     GEB_IDS.concat(WE_IDS).forEach(function (id) {
       var f = el('mod_' + id);
       var w = f ? String(f.value || '') : '';
@@ -236,6 +248,13 @@
       /* Nur vorbelegen, wo das Modal noch nichts weiss - eine im Modal
          getroffene Angabe ist die juengere und gilt. */
       if (w && !_geb[id]) _geb[id] = objektZuStufe(id, w);
+      else if (!w && !_geb[id] && abl) {
+        var g = abl.gewerke[id], p = g ? Number(g.punkte) : NaN;
+        if (g && (g.quelle === 'text' || g.quelle === 'bild') && isFinite(p)) {
+          _geb[id] = p >= maxPunkte(id) * 0.75 ? 'v' : (p > 0 ? 'h' : '0');
+          _ausExpose[id] = _geb[id];
+        }
+      }
     });
   }
 
@@ -248,6 +267,7 @@
     GEB_IDS.forEach(function (id) {
       var stufe = _geb[id] || '';
       if (!stufe) return;
+      if (_ausExpose[id] && _ausExpose[id] === stufe) return;   /* v5260f3 · unverändert aus dem Exposé: die Ableitung bleibt */
       var f = el('mod_' + id);
       if (!f) return;
       var alt = _objektVorher[id] || '';
@@ -392,6 +412,10 @@
         'Die Kriterien sind die der Anlage 2 ImmoWertV, dieselben wie im Restnutzungsdauer-Assistenten. Dach, Außenwand, Leitungen und Heizung kann eine einzelne Wohnung nicht abweichend haben. '
         + 'Aus den Punkten entstehen Modernisierungsgrad und Restnutzungsdauer des Hauses (Schritt 4).')
       + (_vor ? '<div class="mfh-notiz"><b>' + _vor + ' Angaben' + (_vor === 1 ? ' stammt' : ' stammen') + ' aus dem Tab Objekt</b> und sind unten schon gesetzt. Was du hier änderst, geht zurück dorthin.</div>' : '')
+      + (function () {   /* v5260f3 · aus dem Exposé vorbelegt */
+          var ids = GEB_IDS.concat(WE_IDS).filter(function (id) { return _ausExpose[id]; });
+          return ids.length ? '<div class="mfh-notiz" id="mfh-aus-expose"><b>Aus dem Exposé vorbelegt:</b> ' + esc(ids.map(labelVon).join(', ')) + '. Bitte prüfen. Was du hier änderst, gilt.</div>' : '';
+        })()
       + '<div class="mfh-fakten">'
         + '<div><span>Baujahr</span><b>' + esc(bj) + '</b></div>'
         + '<div><span>Gesamtnutzungsdauer</span><b>' + gnd() + ' Jahre</b></div>'
@@ -440,7 +464,8 @@
        Höhe (.mfh-akt-reihe): Details fester Breite (mit oder ohne „Plan"-Marke), dann Duplizieren
        und Löschen als gleich große Quadrate. data-det/-dup/-del und .mfh-det/.mit-plan bleiben.
        data-l trägt die Spaltenbeschriftung für die Kartenansicht am Handy. */
-    return '<tr>' +
+    var _abwE = abwVon(e);   /* v5260f3 */
+    return '<tr' + (_abwE ? ' class="mfh-abw-zeile" title="Die neue Mieterliste weicht ab, siehe oben"' : '') + '>' +
       '<td data-l="Nr.">' + inp('nr', 44, String(i + 1)) + (e.art === 'gewerbe' ? '<div class="mfh-tag">Gewerbe</div>' : '') + '</td>' +
       '<td data-l="Lage">' + inp('lage', 86, 'EG links') + '</td>' +
       '<td data-l="m²">' + inp('wfl', 60, 'm²', 'decimal') + '</td>' +
@@ -953,6 +978,13 @@
       if (it) { try { it.innerHTML = (a === 'index' && window.DpPotenzial && DpPotenzial.indexmieteHtml) ? DpPotenzial.indexmieteHtml({ hat_index: true, art: 'einzel', wohnungen: [{ index: DpPotenzial.indexmieteFuer(e) }] }) : ''; } catch (x) { it.innerHTML = ''; } }
     }
     if (vArt) vArt.addEventListener("change", erhoehungZeigen);
+    /* v5260f3 · auch von Hand: wer Staffel oder Index wählt und den Haken noch nie angefasst hat, bekommt ihn gesetzt */
+    if (vArt) vArt.addEventListener("change", function () {
+      if ((vArt.value === 'staffel' || vArt.value === 'index') && (e.mv_in_mietentwicklung == null || e.mv_in_mietentwicklung === '')) {
+        e.mv_in_mietentwicklung = true;
+        var hb = ov.querySelector('[data-wkb="mv_in_mietentwicklung"]'); if (hb) hb.checked = true;
+      }
+    });
     ov.addEventListener('change', function (ev) { var k = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-wk'); if (k === 'mv_beginn' || k === 'mv_letzte_erhoehung' || k === 'ist' || k === 'status') erhoehungZeigen(); });   /* v3026 */
     erhoehungZeigen();
     /* v2600 · E3 · Leerstandsblock nur bei Status „leer" */
@@ -1024,6 +1056,7 @@
   function schritt2() {
     return intro('Eine Zeile je Einheit, nur das Nötigste. Alles Weitere steckt hinter <b>Details</b>.',
         '<b>Details</b> öffnet die Wohnung: Mietvertrag, Soll-Miete (Mieter bleibt), Zielbild mit Maßnahmen und den Ertragswert. Ähnliche Wohnungen mit ⧉ duplizieren. Übernommen werden Fläche, Einheitenzahl und Ist-Kaltmiete der vermieteten Einheiten.')
+      + abwHtml()   /* v5260f3 · Abweichungen der neuen Mieterliste */
       /* v1628 · KEIN min-width - feste Aufteilung in Prozent. v2430: sieben Spalten. */
       + '<table class="mfh-tab mfh-liste"><colgroup>'
       + ['8%','24%','11%','8%','14%','13%','22%'].map(function (w) {
@@ -1467,6 +1500,7 @@
     zeichnenSumme(); punkteZeigen(); hausBinden(); zvZeichnen();   /* v3130 */
     try { jahreZeichnen(); } catch (x) { try { console.warn('[v3860] Jahre je Wohnung', x); } catch (y) {} }
     var neu = el('mfh-neu'); if (neu) neu.onclick = function () { _arbeit.push({ nr: String(_arbeit.length + 1), art: standardArt(), status: 'vermietet' }); zeichnen(); };
+    abwBinden();   /* v5260f3 */
   }
   /* v2966 · N80 · Chips und Kosten der Hausmassnahmen (dieselbe Bedienung wie je Wohnung) */
   function hausSumme() {
@@ -1677,6 +1711,15 @@
       '#mfh-modal .mfh-mehr-text{flex:1 1 100%;font-size:12px;color:#6B6356;padding:6px 10px;margin-top:4px;background:#fff;',
       '  border-left:2px solid var(--wl-c9a84c, #C9A84C)}',
       '#mfh-modal .mfh-notiz{font-size:12px;color:#6B6356;margin:-4px 0 10px}',
+      /* v5260f3 · Abweichungen der neuen Mieterliste */
+      '#mfh-modal .mfh-abw{background:#FBF6E9;border:1px solid var(--wl-c9a84c, #C9A84C);border-radius:4px;padding:8px 10px;margin:0 0 10px;font-size:12px;color:#2A2727}',
+      '#mfh-modal .mfh-abw-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}',
+      '#mfh-modal .mfh-abw-kopf .btn{margin-left:auto}',
+      '#mfh-modal .mfh-abw-zeile-box{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 0;border-top:1px solid #E6E0D3}',
+      '#mfh-modal .mfh-abw-we{font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--wl-9a7f33, #9a7f33);min-width:70px}',
+      '#mfh-modal .mfh-abw-felder{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}',
+      '#mfh-modal tr.mfh-abw-zeile td{background:#FBF6E9}',
+      '#mfh-modal tr.mfh-abw-zeile td:first-child{box-shadow:inset 3px 0 0 var(--wl-c9a84c, #C9A84C)}',
       '#mfh-modal .mfh-leise{font-size:11.5px;color:#8A8272}',
       /* Karten */
       '#mfh-modal .mfh-blatt{background:#fff;border:1px solid #E6E0D3;border-radius:4px;padding:10px 12px 12px;margin:0 0 10px;min-width:0}',
@@ -1850,6 +1893,7 @@
     var d = daten();
     _arbeit = JSON.parse(JSON.stringify(d.einheiten || []));
     _geb = JSON.parse(JSON.stringify(d.gebaeude || {}));
+    _abw = [];   /* v5260f3 */
     /* v3015 · ERST nach _geb vorbelegen. Gemessen am Webinar-Lauf 27.10.2026: das Vorbelegen lief vor
        dieser Zeile und wurde von ihr überschrieben - Schritt 1 sagte „8 Angaben stammen aus dem Tab
        Objekt und sind unten schon gesetzt“, zeigte aber 0 von 20 Punkten, und „Übernehmen“ schrieb
@@ -1986,10 +2030,62 @@
      mit „Übernehmen“. Vorhandene Einheiten werden über Nr. oder Lage ergänzt, nie geleert.
      liste: [{nr, lage, art, wfl, zimmer, ist, status, mv_art, mv_beginn, mv_kaution,
               nk_vorauszahlung, mv_letzte_erhoehung, mv_befristet_bis, stellplatz_miete}] */
+  /* v5260f3 · Marcel 30.11.2026 (T1): „Eine neue Mieterliste im Bestand ändert die vorhandenen Ist-Mieten nicht und
+     zeigt auch keinen Unterschied an". Bei einer bestehenden Zeile bleibt die eigene Angabe (v3016h), aber jede
+     Abweichung wird jetzt gemerkt, im Schritt Einheiten markiert und je Einheit oder für alle zur Übernahme
+     angeboten. Übernommen wird erst mit dem Knopf, nie still. */
+  var ABW_FELDER = { ist: 'Ist-Miete', wfl: 'Fläche', zimmer: 'Zimmer', mv_art: 'Vertragsart', mv_beginn: 'Mietbeginn',
+    mv_letzte_erhoehung: 'Letzte Erhöhung', mv_kaution: 'Kaution', nk_vorauszahlung: 'Nebenkosten', stellplatz_miete: 'Stellplatzmiete' };
+  var ABW_ZAHL = { ist: '€', wfl: 'm²', zimmer: '', mv_kaution: '€', nk_vorauszahlung: '€', stellplatz_miete: '€' };
+  var _abw = [];
+  function abwVon(e) { for (var i = 0; i < _abw.length; i++) if (_abw[i].e === e) return _abw[i]; return null; }
+  function abwWert(k, v) {
+    if (v == null || String(v).trim() === '') return '–';
+    if (k in ABW_ZAHL) return zahl(v).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + (ABW_ZAHL[k] ? ' ' + ABW_ZAHL[k] : '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return String(v).split('-').reverse().join('.');
+    if (k === 'mv_art') { var a = MIETVERTRAG_ARTEN.filter(function (x) { return x[0] === v; })[0]; return a ? a[1].replace(/ \(.*\)$/, '') : String(v); }
+    return String(v);
+  }
+  function abwGleich(k, a, b) {
+    if (k in ABW_ZAHL) return Math.abs(zahl(a) - zahl(b)) < 0.005;
+    return String(a == null ? '' : a).trim().toLowerCase() === String(b == null ? '' : b).trim().toLowerCase();
+  }
+  function abwHtml() {
+    var offen = _abw.filter(function (x) { return _arbeit.indexOf(x.e) >= 0 && x.felder.length; });
+    if (!offen.length) return '';
+    return '<div class="mfh-abw" id="mfh-abw"><div class="mfh-abw-kopf"><b>Die neue Mieterliste weicht bei ' + offen.length + (offen.length === 1 ? ' Einheit' : ' Einheiten') + ' ab.</b> '
+      + 'Deine Angaben bleiben, bis du übernimmst.'
+      + '<button type="button" id="mfh-abw-alle" class="btn btn-outline btn-sm">Alle übernehmen</button></div>'
+      + offen.map(function (x) {
+          var i = _arbeit.indexOf(x.e);
+          return '<div class="mfh-abw-zeile-box"><span class="mfh-abw-we">' + esc(x.e.nr ? 'WE ' + x.e.nr : 'Einheit ' + (i + 1)) + (x.e.lage ? ' · ' + esc(x.e.lage) : '') + '</span>'
+            + '<span class="mfh-abw-felder">' + x.felder.map(function (f) { return esc(ABW_FELDER[f.k]) + ' ' + esc(abwWert(f.k, f.alt)) + ' → <b>' + esc(abwWert(f.k, f.neu)) + '</b>'; }).join(', ') + '</span>'
+            + '<button type="button" class="btn btn-outline btn-sm" data-abw="' + i + '">Übernehmen</button></div>';
+        }).join('') + '</div>';
+  }
+  function abwAnwenden(x) {
+    x.felder.forEach(function (f) { x.e[f.k] = String(f.neu); });
+    if (x.felder.some(function (f) { return f.k === 'mv_art'; })) staffelHaken(x.e, true);
+    x.felder = [];
+  }
+  function abwBinden() {
+    var host = el('mfh-abw'); if (!host) return;
+    host.querySelectorAll('[data-abw]').forEach(function (b) {
+      b.onclick = function () { var e = _arbeit[parseInt(b.getAttribute('data-abw'), 10)], x = e && abwVon(e); if (x) { abwAnwenden(x); zeichnen(); } };
+    });
+    var alle = el('mfh-abw-alle'); if (alle) alle.onclick = function () { _abw.forEach(function (x) { if (_arbeit.indexOf(x.e) >= 0) abwAnwenden(x); }); zeichnen(); };
+  }
+  /* v5260f3 · Marcel 30.11.2026: bei Staffel- und Indexmiete ist der Haken „in die Mietentwicklung einrechnen“
+     beim Einlesen gesetzt. Eine eigene Entscheidung (Haken abgewählt = false) bleibt, außer bei einem neuen Vertrag. */
+  function staffelHaken(e, neuerVertrag) {
+    if (!e || (e.mv_art !== 'staffel' && e.mv_art !== 'index')) return;
+    if (neuerVertrag || e.mv_in_mietentwicklung == null || e.mv_in_mietentwicklung === '') e.mv_in_mietentwicklung = true;
+  }
   function vorbelegen(liste) {
     oeffnen(1);
     var leer = _arbeit.length === 1 && !zahl(_arbeit[0].wfl) && !zahl(_arbeit[0].ist) && !String(_arbeit[0].lage || '').trim();
     if (leer) _arbeit = [];
+    _abw = [];
     var n = 0;
     (liste || []).forEach(function (w) {
       if (!w) return;
@@ -1997,14 +2093,22 @@
       var e = _arbeit.filter(function (x) { return (nr && String(x.nr || '') === nr) || (lage && String(x.lage || '').toLowerCase() === lage.toLowerCase()); })[0];
       var neu = !e;
       if (!e) { e = { nr: nr || String(_arbeit.length + 1), art: standardArt(), status: 'vermietet' }; _arbeit.push(e); }
+      var felder = [];
       Object.keys(w).forEach(function (k) {
         var v = w[k];
         if (v == null || v === '' || k === 'nr') return;
+        if (typeof v === 'boolean') { if (neu || e[k] == null || e[k] === '') e[k] = v; return; }   /* v5260f3 · Haken bleiben Haken */
         /* v3016h · eine NEUE Zeile übernimmt alles Gelesene - gemessen: das Ladenlokal blieb „Wohnen“,
            weil die Vorgabe-Art schon gesetzt war. Bei einer bestehenden Zeile bleibt die eigene Angabe. */
-        if (!neu && String(e[k] == null ? '' : e[k]).trim() !== '' && k !== 'status') return;
+        var hat = String(e[k] == null ? '' : e[k]).trim() !== '';
+        if (!neu && hat && k !== 'status') {
+          if (ABW_FELDER[k] && !abwGleich(k, e[k], v)) felder.push({ k: k, alt: e[k], neu: String(v) });   /* v5260f3 */
+          return;
+        }
         e[k] = String(v);
       });
+      if (felder.length) _abw.push({ e: e, felder: felder });
+      staffelHaken(e, false);   /* v5260f3 */
       n++;
     });
     zeichnen();

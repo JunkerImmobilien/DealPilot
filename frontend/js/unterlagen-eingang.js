@@ -182,7 +182,8 @@
       var _M = window.DpMfhEinheiten;
       if (_M && typeof _M.vertragAblegen === 'function') _M.vertragAblegen(e, 'neuer Vertrag aus ' + (quelle || 'Mietvertrag'));
       ['mv_art', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_naechste_anpassung', 'mv_befristet_bis', 'mv_kuendigungsverzicht_bis',
-        'mv_kaution', 'nk_vorauszahlung', 'stellplatz_miete', 'mv_mieter', 'mv_abw_jahre'].forEach(function (k) { if (k in e) e[k] = ''; });
+        'mv_kaution', 'nk_vorauszahlung', 'stellplatz_miete', 'mv_mieter', 'mv_abw_jahre',
+        'mv_erhoehung_art', 'mv_erhoehung_wert', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_in_mietentwicklung'].forEach(function (k) { if (k in e) e[k] = ''; });   /* v5260f3: Staffelwerte und Haken des alten Vertrags */
     }
     setz('ist', zahl(ext.kaltmiete_eur));
     if (zahl(ext.kaltmiete_eur)) e.status = 'vermietet';
@@ -207,7 +208,27 @@
     if (Array.isArray(ext.staffeln)) {
       var naechste = ext.staffeln.map(function (s) { return isoAus(s && s.ab); }).filter(function (d) { return d && d > heute; }).sort()[0];
       setz('mv_naechste_anpassung', naechste);
+      /* v5260f3 · Marcel 30.11.2026: Staffel „gleich in die Mietentwicklung“. Damit der Haken auch rechnet
+         (mietentwicklung.js _staffelEinheit braucht Höhe, Rhythmus und offene Stufen), kommen die drei Werte aus den
+         künftigen Stufen des Vertrags: Höhe in Euro je Stufe (Mittel der künftigen Stufen), Rhythmus in Jahren. */
+      try {
+        var _st = ext.staffeln.map(function (s) { return { ab: isoAus(s && s.ab), m: zahl(s && s.kaltmiete_eur) }; }).filter(function (s) { return s.ab && s.m > 0; }).sort(function (a, b) { return a.ab < b.ab ? -1 : 1; });
+        var _kuenftig = _st.filter(function (s) { return s.ab > heute; }), _bis = _st.filter(function (s) { return s.ab <= heute; });
+        var _jetzt = _bis.length ? _bis[_bis.length - 1].m : zahl(ext.kaltmiete_eur);
+        if (_kuenftig.length && _jetzt > 0 && _kuenftig[_kuenftig.length - 1].m > _jetzt) {
+          var _schritt = Math.round((_kuenftig[_kuenftig.length - 1].m - _jetzt) / _kuenftig.length * 100) / 100;
+          var _von = _bis.length ? _bis[_bis.length - 1].ab : _kuenftig[0].ab, _jahre = function (a, b) { return (new Date(b) - new Date(a)) / (365.25 * 86400000); };
+          var _rh = _kuenftig.length > 1 ? _jahre(_kuenftig[0].ab, _kuenftig[_kuenftig.length - 1].ab) / (_kuenftig.length - 1) : (_bis.length ? _jahre(_von, _kuenftig[0].ab) : 1);
+          if (!String(e.mv_erhoehung_wert || '').trim() || neuerVertrag) {
+            e.mv_erhoehung_art = 'betrag'; e.mv_erhoehung_wert = String(_schritt);
+            e.mv_rhythmus_jahre = String(Math.max(1, Math.round(_rh))); e.mv_stufen_offen = String(_kuenftig.length);
+          }
+        }
+      } catch (_x) {}
     }
+    /* v5260f3 · Staffel- und Indexmiete: der Haken „in die Mietentwicklung einrechnen“ ist gesetzt, eine eigene
+       Abwahl (false) bleibt, außer bei einem neuen Vertrag */
+    if ((e.mv_art === 'staffel' || e.mv_art === 'index') && (neuerVertrag || e.mv_in_mietentwicklung == null || e.mv_in_mietentwicklung === '')) e.mv_in_mietentwicklung = true;
     if (!zahl(e.wfl)) setz('wfl', zahl(ext.wohnflaeche_m2));
     if (!zahl(e.zimmer)) setz('zimmer', zahl(ext.zimmer));
     return true;

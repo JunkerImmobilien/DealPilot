@@ -530,6 +530,20 @@
        herein (faktor_ohne, Einstellung DpMieteRegel, ein Kern liest keine Einstellungen), wird auf diese Grenze
        begrenzt wie bei der Bremse. Ohne faktor_ohne bleibt alles wie bisher (Einzel-Check, Backend). */
     var fo = zahl(p.faktor_ohne);
+    /* v5260f3 · M1 (Marcel 30.11.2026): ohne Bremse ist das Maximum bei Neuvermietung der aktuelle Marktdurchschnitt
+       abzüglich Abschlag, sonst die Vergleichsmiete der Wohnung × Faktor. Reicht der Aufrufer dieses Maximum herein
+       (neu_max_qm aus mietanker.js zielMaximum, grundlage 'marktmiete' oder 'faktor'), begrenzt es die Zielmiete. */
+    var nm = zahl(p.neu_max_qm), nmMarkt = nm > 0 && p.neu_grundlage === 'marktmiete';
+    if (!og && nm > 0 && !(br && br.gilt === true)) {
+      if (ein > 0 && ein > nm + 0.004) {
+        r.qm = Math.round(nm * 100) / 100; r.obergrenze_qm = r.qm; r.gekappt = true; r.grenze = nmMarkt ? 'markt' : 'wistg';
+        r.text = nmMarkt
+          ? 'Zielmiete auf das Maximum bei Neuvermietung begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(r.qm) + '/m² (aktueller Marktdurchschnitt abzüglich Abschlag, keine Mietpreisbremse)'
+          : 'Zielmiete auf die zulässige Höchstmiete bei Neuvermietung begrenzt: eingetragen ' + eur2(ein).replace(/\s*€$/, '') + ' → ' + eur2(r.qm) + '/m²'
+            + (fo > 1 ? ' (' + Math.round(fo * 100) + ' % der Vergleichsmiete der Wohnung, § 5 WiStG)' : ' (§ 5 WiStG)');
+      }
+      return r;
+    }
     if (!og && fo > 1 && vgl > 0 && !(br && br.gilt === true)) {
       var ogW = Math.round(vgl * fo * 100) / 100;
       if (ein > 0 && ein > ogW + 0.004) {

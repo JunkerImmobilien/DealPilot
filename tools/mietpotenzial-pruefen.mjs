@@ -835,6 +835,16 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   wahr('O4b Hinweis nennt § 5 WiStG und 120 %', /Höchstmiete bei Neuvermietung/.test(r.text) && /120 %/.test(r.text) && /§ 5 WiStG/.test(r.text) && !/[—;]/.test(r.text));
   r = K.zielmieteBremse({ ziel_qm: 8.8, vgl_qm: 7.4, bremse: { gilt: false }, faktor_ohne: 1.2 });
   gleich('O4c ohne Bremse unter 120 %: unverändert', [r.qm, r.gekappt], [8.8, false]);
+  /* v5260f3 · M1-Rest: ohne Bremse begrenzt das Maximum aus zielMaximum (Lindenallee 14: Markt 8,25 - 10 % = 7,43) */
+  r = K.zielmieteBremse({ ziel_qm: 9, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
+  gleich('O4e ohne Bremse, Maximum Markt 7,43: 9,00 auf 7,43 begrenzt (grenze markt)', [r.qm, r.gekappt, r.obergrenze_qm, r.grenze], [7.43, true, 7.43, 'markt']);
+  wahr('O4e Hinweis nennt Marktdurchschnitt, keine Höchstmiete, ohne Semikolon/Gedankenstrich', /Marktdurchschnitt abzüglich Abschlag/.test(r.text) && !/Höchstmiete/.test(r.text) && !/[—–;]/.test(r.text));
+  r = K.zielmieteBremse({ ziel_qm: 7.4, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
+  gleich('O4f unter dem Maximum: unverändert', [r.qm, r.gekappt], [7.4, false]);
+  r = K.zielmieteBremse({ ziel_qm: 9, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.76, neu_grundlage: 'faktor' });
+  gleich('O4g Maximum aus Faktor (ohne Marktbewertung): grenze wistg', [r.qm, r.grenze], [7.76, 'wistg']);
+  r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 8.43, bremse: { gilt: true }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
+  gleich('O4h Bremse gilt: neu_max_qm ohne Wirkung, 110 %', [r.qm, r.obergrenze_qm], [9.27, 9.27]);
   r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 8.43, bremse: { gilt: true }, faktor_ohne: 1.2 });
   gleich('O4d Bremse gilt: weiter 110 % (faktor_ohne ohne Wirkung)', [r.qm, r.obergrenze_qm], [9.27, 9.27]);
   r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 0, bremse: BR });
