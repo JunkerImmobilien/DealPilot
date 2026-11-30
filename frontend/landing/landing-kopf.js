@@ -64,19 +64,10 @@
   function alleZu() { mlis.forEach(function (li) { setM(li, false); }); }
   mlis.forEach(function (li) {
     var b = li.querySelector('.lk-tl');
-    /* Ein Klick auf ein Menü, das gerade per Maus aufgegangen ist, lässt es offen (sonst schloss der Klick es sofort
-       wieder, auf Staging gemessen). Erst ein zweiter Klick schließt. */
-    b.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var offen = li.classList.contains('lk-auf');
-      var auf = offen && !li._perKlick ? true : !offen;
-      alleZu(); setM(li, auf); li._perKlick = auf;
-    });
+    b.addEventListener('click', function (e) { e.stopPropagation(); var auf = !li.classList.contains('lk-auf'); alleZu(); setM(li, auf); });
     li.addEventListener('mouseenter', function () {
       if (!fein.matches) return; clearTimeout(tmr);
-      mlis.forEach(function (x) { if (x !== li) setM(x, false); });
-      if (!li.classList.contains('lk-auf')) li._perKlick = false;
-      setM(li, true);
+      mlis.forEach(function (x) { if (x !== li) setM(x, false); }); setM(li, true);
     });
     li.addEventListener('mouseleave', function () {
       if (!fein.matches) return; clearTimeout(tmr);
