@@ -112,11 +112,18 @@
     "      <button type=\"button\" role=\"radio\" aria-checked=\"false\" data-b=\"15\"><b>15 J</b><small>–</small></button>",
     "      <button type=\"button\" role=\"radio\" aria-checked=\"false\" data-b=\"20\"><b>20 J</b><small>–</small></button>",
     "    </div>",
+    /* landing-reiter-2 · Marcel 30.11.2026 „bei beiden Bereichen gleich halten, Finanzierung, EK und so": Eigenkapital wie im
+       Haus-Check. Leer = Vorgabe 80 % Finanzierung (Rest des Kaufpreises und die Nebenkosten), sonst die eigene Zahl. */
+    "    <label class=\"dk-f dk-ek\"><span>Eigenkapital <em>leer = 80 % Finanzierung</em></span><input id=\"dcEk\" inputmode=\"decimal\" placeholder=\"automatisch\" aria-label=\"Eigenkapital in Euro, optional\"><i>€</i></label>",
     "    <label class=\"dk-f dk-zins-eigen\" id=\"dkZinsEigen\" hidden><span>Zins selbst eintragen</span><input id=\"dcZins\" inputmode=\"decimal\" placeholder=\"z. B. 4,1\" aria-label=\"Sollzins in Prozent\"><i>%</i></label>",
     "    <label class=\"dk-f dk-tilg\"><span>Tilgung im Jahr</span><input id=\"dcTilg\" inputmode=\"decimal\" value=\"1,5\" aria-label=\"Anfängliche Tilgung in Prozent im Jahr\"><i>%</i></label>",
     "    <small class=\"dk-stand\" id=\"dkStand\">Zins wird geladen …</small>",
     "  </fieldset>",
-    "  <label class=\"dk-f dk-plz\"><span>PLZ <em>optional · Lage &amp; Markt</em></span><input id=\"dcPlz\" inputmode=\"numeric\" maxlength=\"5\" placeholder=\"z. B. 12345\" aria-label=\"Postleitzahl, optional\"></label>",
+    /* landing-reiter-2 · Anschrift wie im Haus-Check: Straße und Hausnummer (nur im Browser, für den Bericht und die App),
+       PLZ, Ort nur bei mehrdeutiger PLZ (Auswahl aus /market-stats/schnellcheck gemeinden_zur_plz, wie D10 im Haus-Check) */
+    "  <label class=\"dk-f dk-str\"><span>Straße und Hausnummer <em>optional · genauer mit Adresse</em></span><input id=\"dcStr\" maxlength=\"80\" autocomplete=\"off\" placeholder=\"z. B. Musterstraße 1\" aria-label=\"Straße und Hausnummer, optional\"></label>",
+    "  <label class=\"dk-f dk-plz\"><span>PLZ <em>optional · Lage &amp; Markt</em></span><input id=\"dcPlz\" inputmode=\"numeric\" maxlength=\"5\" value=\"@@PLZ@@\" placeholder=\"z. B. 12345\" aria-label=\"Postleitzahl, optional\"></label>",
+    "  <label class=\"dk-f dk-ort\" id=\"dcOrtF\" hidden><span>Ort</span><select id=\"dcOrt\" aria-label=\"Ort zur Postleitzahl\"></select></label>",
     "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
     "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label></div>",
     "  <button type=\"submit\" class=\"btn-p dk-los\" id=\"dkDreh\">Deal prüfen <span aria-hidden=\"true\">↻</span></button>",
@@ -165,7 +172,8 @@
   var kEl = document.getElementById('dkKarte');
   if (kEl && !document.getElementById('dkVorn')) {
     kEl.innerHTML = KARTE.replace('@@KP@@', box.getAttribute('data-dk-kp') || '150.000')
-      .replace('@@NKM@@', box.getAttribute('data-dk-nkm') || '950').replace('@@KPI@@', kpiHtml());
+      .replace('@@NKM@@', box.getAttribute('data-dk-nkm') || '950')
+      .replace('@@PLZ@@', box.classList.contains('dk-d3') ? (box.getAttribute('data-dk-plz') || '33602') : '')   /* landing-reiter-2 · Beispiel-PLZ wie im Haus-Check, nur wo die PLZ Pflicht ist */.replace('@@KPI@@', kpiHtml());
   }
   /* v5440q2d · Marcel 30.11.2026: „Standard 80 % Beleihung und 10 Jahre Laufzeit beim Deal-Check“. Bis hier: 10 %
      Eigenkapital, Darlehen = Kaufpreis (100 %), Zins der Stufe „voll“. Jetzt: Darlehen = 80 % des Kaufpreises, den Rest
@@ -178,7 +186,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var karte = $('dkKarte'), vorn = $('dkVorn'), hinten = $('dcErg');
   var F = { kp: $('dcKp'), nkm: $('dcNkm'), zins: $('dcZins'), plz: $('dcPlz'), bj: $('dcBj'), wfl: $('dcWfl'),
-            zeStp: $('dcZeStp'), zeKue: $('dcZeKue'), zeSon: $('dcZeSon'), tilg: $('dcTilg') };
+            zeStp: $('dcZeStp'), zeKue: $('dcZeKue'), zeSon: $('dcZeSon'), tilg: $('dcTilg'),
+            ek: $('dcEk'), str: $('dcStr'), ort: $('dcOrt') };   /* landing-reiter-2 */
+  /* landing-reiter-2 · PLZ ist auf der Startseite und der Haus-Check-Seite Pflicht (Karte mit .dk-d3), wie im Haus-Check.
+     Die Rechner-Seiten (ohne .dk-d3) rechnen weiter ohne PLZ. */
+  var PLZ_PFLICHT = box.classList.contains('dk-d3');
+  var irAlle = null, stufenLtv = null;   /* landing-reiter-2 · alle Zinsstufen, damit eigenes Eigenkapital die Stufe wählt */
   var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zinsen = null;            /* { '5': 4.11, … } vom Endpunkt, sonst null */
   var standText = '';
@@ -209,9 +222,33 @@
 
   /* ── Zins je Bindung ────────────────────────────────────────────────── */
   function zinsJetzt() {
+    /* landing-reiter-2 · ein eingetragener Zins gilt vor dem indikativen (wie im Haus-Check „Zins %“) */
+    var eig = zahl(F.zins);
+    if (String(F.zins && F.zins.value || '').trim() && eig > 0 && eig < 20) return eig;
     if (zinsen && zinsen[bindung] != null) return zinsen[bindung];
-    var z = zahl(F.zins);
-    return z >= 0 && z < 20 ? z : NaN;
+    return NaN;
+  }
+  /* landing-reiter-2 · Eigenkapital: leer = Vorgabe (80 % Finanzierung, Rest und Nebenkosten), sonst die eigene Zahl */
+  function ekJetzt(kp) {
+    var nk = kp * VORGABE.nk_pct / 100;
+    var ek = Math.max(0, Math.round(kp + nk - kp * VORGABE.ltv_pct / 100));
+    var s = String(F.ek && F.ek.value || '').trim(), e = zahl(F.ek);
+    return s && e >= 0 && e <= kp * 2 ? Math.round(e) : ek;
+  }
+  /* landing-reiter-2 · Zinsstufe aus der Beleihung, dieselbe Rechnung wie eigennutzer-kern.js rechneDemo (ltv0 = (Kaufpreis × 1,1 − EK) / Kaufpreis)
+     und dieselben Grenzen (stufen_ltv des Zinsabrufs). Ohne eigenes EK ergibt das 80 %, also „standard“ wie bisher. */
+  function stufeJetzt() {
+    var kp = zahl(F.kp);
+    if (!(kp > 0) || !stufenLtv) return STUFE;
+    var ltv = Math.max(0, kp * 1.1 - ekJetzt(kp)) / kp * 100, st = stufenLtv;
+    return ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll';
+  }
+  function zinsenNeu() {
+    if (!irAlle) return;
+    var s = stufeJetzt(), z = {}, n = 0;
+    ['5', '10', '15', '20'].forEach(function (b) { var w = irAlle[b] && irAlle[b][s]; if (w != null && isFinite(w)) { z[b] = Math.round(w * 100) / 100; n++; } });
+    if (n) { zinsen = z; chipsZeigen(); }
+    if (stufenLtv && stufenLtv[s] && standText) setze('dkStand', standText.replace(/Zins für \d+ % Beleihung/, 'Zins für ' + stufenLtv[s] + ' % Beleihung'));
   }
   /* landing-faecher-1 · Tilgung: leer = Vorgabe der App (1,5 %), sonst 0 bis 10 % */
   function tilgJetzt() {
@@ -252,6 +289,8 @@
     bindung = b.getAttribute('data-b');
     chipsZeigen();
   });
+  /* landing-reiter-2 · Eigenkapital und Kaufpreis bestimmen die Beleihung und damit die Zinsstufe */
+  [F.ek, F.kp].forEach(function (el) { if (el) el.addEventListener('input', zinsenNeu); });
 
   fetch('/api/v1/market-rates/bauzins')
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -267,6 +306,7 @@
       });
       if (!n) throw new Error('kein Zins');
       zinsen = z;
+      irAlle = ir; stufenLtv = d.stufen_ltv || null;   /* landing-reiter-2 */
       if (zinsen[bindung] == null) bindung = Object.keys(zinsen)[0];
       var bd = d.formel && d.formel.bund_datum && (d.formel.bund_datum['10'] || d.formel.bund_datum[bindung]);
       var st = datum(bd) || datum(d.abgerufen);
@@ -301,8 +341,9 @@
     var kp = zahl(F.kp), nkm = zahl(F.nkm), zins = zinsJetzt(), ze = zeMonat(), tilg = tilgJetzt();
     if (!(kp > 0) || !(nkm > 0) || !isFinite(zins) || !isFinite(tilg) || !window.DealKpis || !window.DealScore || !window.ScoreTier) return null;
     var nkPct = VORGABE.nk_pct, nk = kp * nkPct / 100;
-    var ek = Math.max(0, Math.round(kp + nk - kp * VORGABE.ltv_pct / 100));   /* v5440q2d · Rest und Nebenkosten */
+    var ek = ekJetzt(kp);   /* v5440q2d · Rest und Nebenkosten; landing-reiter-2 · oder das eingetragene Eigenkapital */
     var darlehen = Math.max(0, kp + nk - ek);
+    var eigenEk = !!String(F.ek && F.ek.value || '').trim(), eigenZins = !!String(F.zins && F.zins.value || '').trim();
     var k = DealKpis.compute({
       /* landing-dealcheck-14 · ze = zusätzliche Einnahmen. Die 17 % nicht umlagefähige Kosten stehen wie in der App
          (calc.js bwk_nul_pct x nkm, ohne ze) auf der Kaltmiete der Wohnung. */
@@ -315,7 +356,10 @@
       wp_kpi: kp * 0.05, mstg: 1.5,
       darlehen: (k.d_total != null && isFinite(k.d_total)) ? k.d_total : null
     });
-    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: zinsen ? +bindung : null, ek: ek, nk: nk, nkPct: nkPct, darlehen: darlehen, ltvPct: VORGABE.ltv_pct, zinsStand: zinsen ? zinsStand : null, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds };
+    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: zinsen ? +bindung : null, ek: ek, nk: nk, nkPct: nkPct, darlehen: darlehen,
+      ltvPct: eigenEk ? Math.round(darlehen / kp * 100) : VORGABE.ltv_pct, eigenEk: eigenEk, eigenZins: eigenZins,
+      plz: /^\d{5}$/.test(String(F.plz.value || '')) ? String(F.plz.value) : null, ort: F.ort && F.ort.value ? F.ort.value : null,
+      zinsStand: zinsen && !eigenZins ? zinsStand : null, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds };
   }
 
   function zeichne(r, anteil) {
@@ -347,11 +391,13 @@
            und setzt ze = 0, bis sie nachgezogen ist (offener Punkt). */
         + (r.ze > 0 ? '&ze=' + Math.round(r.ze) : '')
         /* landing-faecher-1 · Tilgung und Zinsbindung (js/dealcheck-uebernahme.js liest &tilg und &bind seit v3932) */
-        + '&tilg=' + (Math.round(r.tilg * 100) / 100) + (r.bindung ? '&bind=' + r.bindung : ''));
+        + '&tilg=' + (Math.round(r.tilg * 100) / 100) + (r.bindung ? '&bind=' + r.bindung : '')
+        /* landing-reiter-2 · PLZ und Ort (js/dealcheck-uebernahme.js liest &plz und &ort). Die Straße geht nicht mit. */
+        + (r.plz ? '&plz=' + r.plz : '') + (r.ort ? '&ort=' + encodeURIComponent(r.ort) : ''));
     }
     setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Annahme: ' + r.ltvPct + ' % Finanzierung' + (r.bindung ? ', ' + r.bindung + ' Jahre Zinsbindung' : '') + ', ' + pct(r.zins) + ' Zins'
-      + (r.bindung ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '
-      + eur(r.ek) + ' Eigenkapital für den Rest des Kaufpreises und die Nebenkosten von ' + eur(r.nk) + ' (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
+      + (r.bindung && !r.eigenZins ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '
+      + eur(r.ek) + (r.eigenEk ? ' Eigenkapital (deine Angabe), Nebenkosten ' : ' Eigenkapital für den Rest des Kaufpreises und die Nebenkosten von ') + eur(r.nk) + ' (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
     letztes = r;
     try { document.dispatchEvent(new CustomEvent('dp:dealcheck-ergebnis', { detail: r })); } catch (e) {}
     if (ruhig) { zeichne(r, 1); return; }
@@ -386,6 +432,14 @@
     if (h.indexOf('localhost') >= 0 || h.indexOf('127.0.0.1') === 0) return '/api/v1';
     return location.protocol + '//' + (h.indexOf('app.') === 0 ? h : 'app.' + h) + '/api/v1';
   }
+  /* landing-reiter-2 · Ort-Auswahl bei mehrdeutiger PLZ, gleiche Bedienung wie im Haus-Check (egOrtF) */
+  function ortZeigen(liste) {
+    var f = $('dcOrtF'), s = F.ort; if (!f || !s) return;
+    if (!liste || liste.length < 2) { if (!s.value) { f.hidden = true; } return; }
+    if (s.options.length && s.getAttribute('data-plz') === String(F.plz.value)) { f.hidden = false; return; }
+    s.innerHTML = '<option value="">Ort wählen</option>' + liste.map(function (n) { var t = String(n).replace(/[<>&"]/g, ''); return '<option value="' + t + '">' + t + '</option>'; }).join('');
+    s.setAttribute('data-plz', String(F.plz.value)); f.hidden = false;
+  }
   function lage(plz) {
     var feld = $('dkLage'), g = $('dkLageG'), n = lauf;
     if (!/^\d{5}$/.test(plz)) { feld.hidden = true; return; }
@@ -397,13 +451,17 @@
     /* landing-dealcheck-6 · Baujahr/Wohnfläche optional für die Vergleichsmiete */
     var bj = parseInt(String(F.bj.value || '').replace(/\D/g, ''), 10), wfl = zahl(F.wfl);
     bj = bj >= 1800 && bj <= 2030 ? bj : null; wfl = wfl >= 15 && wfl <= 400 ? wfl : null;
-    fetch(appApi() + '/market-stats/schnellcheck?plz=' + plz + (bj ? '&baujahr=' + bj : '') + (wfl ? '&wfl=' + Math.round(wfl) : ''))
+    var ortW = F.ort && F.ort.value ? F.ort.value : '';   /* landing-reiter-2 · gewählter Ort bei mehrdeutiger PLZ */
+    fetch(appApi() + '/market-stats/schnellcheck?plz=' + plz + (bj ? '&baujahr=' + bj : '') + (wfl ? '&wfl=' + Math.round(wfl) : '') + (ortW ? '&ort=' + encodeURIComponent(ortW) : ''))
       .then(function (r) { return r.ok ? r.json() : (r.status === 429 ? { _bremse: true } : null); })
       .then(function (d) {
         if (n !== lauf) return;
         g.innerHTML = '';
         if (!d || d._bremse) { setze('dkLageQ', d && d._bremse ? 'Gerade zu viele Abrufe. Bitte in ein paar Minuten noch einmal.' : 'Lage & Markt gerade nicht abrufbar.'); return; }
         if (d.gebiet) setze('dkLageTitel', 'Lage & Markt · ' + String(d.gebiet).split(',')[0]);
+        /* landing-reiter-2 · mehrdeutige PLZ (wie D10 im Haus-Check): Ort zur Auswahl im Reiter Objekt, nach der Wahl neu */
+        ortZeigen(d.gemeinde_eindeutig === false && Array.isArray(d.gemeinden_zur_plz) ? d.gemeinden_zur_plz : null);
+        if (d.gemeinde_eindeutig === false && !ortW) { setze('dkLageQ', 'Die PLZ gehört zu mehreren Orten. Wähl unter „Eingaben ändern“ den Ort, dann rechnet Lage & Markt genau.'); return; }
         var k = [];
         if (d.makrolage) k.push(kachel('Makrolage', d.makrolage.wert + ' / 100', d.makrolage.wort, d.makrolage.ton));
         /* landing-dealcheck-5 · Marcel 12.11.2026 „es gibt nichts zu den Einwohnern": die Zahl selbst, mit Ebene
@@ -512,7 +570,16 @@
     vorn.setAttribute('aria-hidden', hintenAn ? 'true' : 'false');
     if ('inert' in hinten) { hinten.inert = !hintenAn; vorn.inert = hintenAn; }
   }
+  /* landing-reiter-2 · PLZ Pflicht (Karte mit .dk-d3), wie im Haus-Check: Feld markieren und anspringen */
+  function plzFehlt() {
+    if (!PLZ_PFLICHT || /^\d{5}$/.test(String(F.plz.value || ''))) return false;
+    var pf = F.plz.closest('.dk-f');
+    if (pf) { pf.classList.add('dk-fehlt'); setTimeout(function () { pf.classList.remove('dk-fehlt'); }, 2400); }
+    F.plz.focus();
+    return true;
+  }
   function pruefen() {
+    if (plzFehlt()) return;
     var r = rechnen();
     if (!r) {
       var leer = !(zahl(F.kp) > 0) ? F.kp : !(zahl(F.nkm) > 0) ? F.nkm : (!zinsen && !isFinite(zinsJetzt()) ? F.zins : (!isFinite(tilgJetzt()) ? F.tilg : null));
@@ -535,7 +602,11 @@
     seite(false);
     if (perTaste) setTimeout(function () { F.kp.focus({ preventScroll: true }); }, ruhig ? 0 : 500);
   });
-  F.plz.addEventListener('input', function () { F.plz.value = String(F.plz.value).replace(/\D/g, '').slice(0, 5); });
+  F.plz.addEventListener('input', function () {
+    F.plz.value = String(F.plz.value).replace(/\D/g, '').slice(0, 5);
+    /* landing-reiter-2 · neue PLZ: die Ortswahl der alten gilt nicht mehr */
+    if (F.ort && F.ort.getAttribute('data-plz') !== F.plz.value) { F.ort.innerHTML = ''; F.ort.removeAttribute('data-plz'); if ($('dcOrtF')) $('dcOrtF').hidden = true; }
+  });
   F.bj.addEventListener('input', function () { F.bj.value = String(F.bj.value).replace(/\D/g, '').slice(0, 4); });
   seite(false);
 

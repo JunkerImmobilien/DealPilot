@@ -63,7 +63,7 @@
 (function () {
   'use strict';
   if (window.DpEinzelCheck) return;
-  var VERSION = 'einzelcheck-10d';   /* D4 · gleich dem Buster */
+  var VERSION = 'einzelcheck-10f';   /* D4 · gleich dem Buster */
   var ANSCHLUSS_ZINS = 5.0;     /* v3946 · Marcel 22.11.2026: „Anschlussfinanzierung, die wir einfach auf fünf Prozent rechnen mit derselben Tilgung“ */
   var ABLAGE_STUNDEN = 2;       /* v3946 · Unterlagen im Browser höchstens so lange (die Stripe-Kasse läuft nach 60 Minuten ab) */
   var SPEICHER = 'dp_ec_kauf';
@@ -169,6 +169,15 @@
      Ohne sie fehlt beim erneuten Bericht der Bodenrichtwert. */
   function adrMerken() { try { var t = tokenLesen(); if (t && S.adresse) sessionStorage.setItem('dp_ec_adr', JSON.stringify({ t: t, a: S.adresse })); } catch (e) {} }
   function adrHolen() { if (S.adresse) return; try { var x = JSON.parse(sessionStorage.getItem('dp_ec_adr') || 'null'); if (x && x.t === tokenLesen() && x.a) S.adresse = String(x.a); } catch (e) {} }
+  /* landing-reiter-2 · die aus den Unterlagen gelesene Anschrift füllt auch die Felder der Deal-Check-Karte,
+     nur leere bzw. die Beispiel-PLZ, im Browser, nichts wird gespeichert */
+  function karteAdresse(j) {
+    try {
+      var kS = document.getElementById('dcStr'), kP = document.getElementById('dcPlz'), av = j && j.adresse_vorschlag, zz = (j && j.zahlen) || {};
+      if (kS && !String(kS.value || '').trim() && av && av.strasse) kS.value = String(av.strasse).slice(0, 80);
+      if (kP && /^\d{5}$/.test(String(zz.plz || '')) && (!kP.value || kP.value === kP.defaultValue)) { kP.value = String(zz.plz); kP.dispatchEvent(new Event('input')); }
+    } catch (x) {}
+  }
   function ablageAus(token) {
     return { zeit: Date.now(), token: token, grund: S.grund, adresse: S.adresse || '', frei: S.frei,
       dateien: S.dateien.map(function (f) { return { name: f.name, type: f.type || 'application/pdf', blob: f }; }) };
@@ -399,7 +408,9 @@
       return '<option value="' + j + '"' + ((g.bindung_j || 10) === j ? ' selected' : '') + '>' + j + ' Jahre</option>'; }).join('') + '</select></label>';
     /* einzelcheck-4 · Strasse und Hausnummer aus den Unterlagen vorschlagen (Marcel 25.11.2026), eigene Eingabe gewinnt */
     var adrV = (S.frei && S.frei.adresse_vorschlag && S.frei.adresse_vorschlag.strasse) ? S.frei.adresse_vorschlag : null;
-    var strasse = S.adresse ? String(S.adresse).split(',')[0] : (adrV ? adrV.strasse : '');
+    /* landing-reiter-2 · sonst die Straße aus der Deal-Check-Karte (bleibt im Browser) */
+    var kStr = document.getElementById('dcStr'), kartenStr = kStr && String(kStr.value || '').trim().length >= 3 ? String(kStr.value).trim().slice(0, 80) : '';
+    var strasse = S.adresse ? String(S.adresse).split(',')[0] : (adrV ? adrV.strasse : kartenStr);
     if (!S.adresse && adrV) { vb.quelle.strasse = adrV.herkunft || 'Unterlagen'; g.strasse = adrV.strasse; }
     /* Kopf: was die Unterlagen gefüllt haben, was fehlt, wo zu wählen ist */
     var ausDok = Object.keys(vb.quelle).filter(function (k) { return vb.quelle[k] !== 'eingabe' && vb.quelle[k] !== 'dealcheck' && vb.quelle[k] !== 'vorgabe' && !vb.konflikt[k]; }).length;
@@ -582,6 +593,7 @@
       if (!j._ok) { zeigeUnterlagen(j.error || 'Das Auslesen hat nicht geklappt.'); return; }
       S.frei = j; S.herkunft = j.herkunft || {}; S.ohneUnterlagen = false;
       zeigeGrund();   /* einzelcheck-3 · erst auslesen, dann die Grundangaben mit dem, was die Unterlagen wissen */
+      karteAdresse(j);   /* landing-reiter-2 */
     }).catch(function () { if (nr === schritt) zeigeUnterlagen('Keine Verbindung. Bitte noch einmal versuchen.'); });
   }
 

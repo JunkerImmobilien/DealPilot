@@ -70,3 +70,29 @@
 /* landing-reiter-1d · Felder füllen die feste Reiterhöhe, „Weiter“ steht unten über dem Startknopf */
 .dk-d3 .rt-flaeche{display:flex;flex-direction:column}
 .dk-d3 .rt-feld{flex:1 1 auto}
+/* ── landing-reiter-2 · beide Modi gleich: Felder als Kästen, Anschrift oben, Finanzierung gleich aufgebaut ── */
+.dk-d3 #dkVorn .rt-feld .dk-f:not(.d3-haupt .dk-f){display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;background:#050505;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px 8px;margin:0}
+.dk-d3 #dkVorn .rt-feld .dk-f:not(.d3-haupt .dk-f):focus-within{border-color:var(--wl-c9a84c,#C9A84C)}
+.dk-d3 #dkVorn .rt-feld .dk-f:not(.d3-haupt .dk-f) span{grid-column:1/-1;font:600 10px/1.2 var(--mono,'JetBrains Mono',monospace);letter-spacing:.12em;text-transform:uppercase;color:rgba(236,230,214,.45)}
+.dk-d3 #dkVorn .rt-feld .dk-f:not(.d3-haupt .dk-f) input,.dk-d3 #dkVorn .rt-feld .dk-f select{font:700 18px/1.2 var(--disp,'Space Grotesk',sans-serif);color:#fff;background:transparent;border:0;padding:4px 0 0;width:100%;min-width:0;outline:0}
+.dk-d3 #dkVorn .rt-feld .dk-f select{font:600 14px/1.3 var(--body,Inter,sans-serif);padding:6px 0 2px}
+.dk-d3 #dkVorn .rt-feld .dk-f select option,.eg-karte select option{color:#050505}
+.dk-d3 .rt-feld .dk-f span em,.eg-karte .rt-feld .eg-f span em{font-style:normal;letter-spacing:.04em;text-transform:none;font-weight:500;color:rgba(236,230,214,.35)}
+.dk-d3 .rt-adr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dk-d3 .rt-adr>.dk-str,.dk-d3 .rt-adr>.eg-breit{grid-column:1/-1}
+.dk-d3 .rt-adr>[hidden]{display:none!important}
+.dk-d3 #dkVorn .rt-zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dk-d3 .rt-fin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dk-d3 .rt-fin>.dk-ek,.dk-d3 .rt-fin>.rt-zb,.dk-d3 .rt-fin>.dk-stand{grid-column:1/-1}
+.dk-d3 #dkVorn .dk-bind{border:0;padding:0;margin:0;min-width:0}
+.dk-d3 .rt-lab{display:block;margin:0 0 6px;font:600 10px/1.2 var(--mono,'JetBrains Mono',monospace);letter-spacing:.12em;text-transform:uppercase;color:rgba(236,230,214,.45)}
+.dk-d3 .rt-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dk-d3 .rt-chips button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid rgba(255,255,255,.10);border-radius:10px;background:#050505;color:#fff;cursor:pointer;min-height:46px}
+.dk-d3 .rt-chips button b{font:700 13px/1 var(--body,Inter,sans-serif)}
+.dk-d3 .rt-chips button small{font:500 10.5px/1 var(--mono,'JetBrains Mono',monospace);color:rgba(236,230,214,.55)}
+.dk-d3 .rt-chips button.an{background:linear-gradient(180deg,color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 18%,transparent),color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 6%,transparent));border-color:var(--wl-c9a84c,#C9A84C)}
+.dk-d3 .rt-chips button:focus-visible{outline:2px solid var(--wl-e8cc7a,#E8CC7A);outline-offset:2px}
+.dk-d3 .rt-stand{display:block;font:500 11px/1.4 var(--body,Inter,sans-serif);color:rgba(236,230,214,.4)}
+.dk-d3 .dk-f.dk-fehlt{border-color:#E08A7E!important;box-shadow:0 0 0 3px rgba(224,138,126,.18)}
+.dk-d3 .eg-karte .rt-adr{margin:0}
+@media (max-width:420px){.dk-d3 .rt-chips button small{font-size:9.5px}}

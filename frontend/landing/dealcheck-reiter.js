@@ -23,6 +23,13 @@
 
   function el(tag, kl, html) { var e = document.createElement(tag); if (kl) e.className = kl; if (html != null) e.innerHTML = html; return e; }
   function txt(n) { return String(n == null ? '' : n).replace(/[<>&]/g, ''); }
+  /* Zahl aus einem Feld, deutsch geschrieben („310.000“, „4,1“) */
+  function zahlFeld(id) {
+    var e = document.getElementById(id), s = e ? String(e.value || '').trim().replace(/\s|€|%/g, '') : '';
+    if (!s) return null;
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+    var n = parseFloat(s.replace(',', '.')); return isFinite(n) ? n : null;
+  }
   var lfd = 0;
 
   /* ── Reiter-Gerüst, für beide Karten gleich ──────────────────────── */
@@ -36,7 +43,8 @@
       b.type = 'button'; b.id = id + 't' + i; b.setAttribute('role', 'tab');
       b.setAttribute('aria-controls', id + 'p' + i); b.setAttribute('aria-selected', i === 0 ? 'true' : 'false'); b.tabIndex = i === 0 ? 0 : -1;
       var p = el('div', 'rt-feld'); p.id = id + 'p' + i; p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
-      if (r.pflicht) p.appendChild(el('p', 'rt-hinweis', 'Pflichtangaben. Mit ihnen kannst du sofort prüfen.'));
+      if (r.hinweis) p.appendChild(el('p', 'rt-hinweis', r.hinweis));
+      else if (r.pflicht) p.appendChild(el('p', 'rt-hinweis', 'Pflichtangaben. Mit ihnen kannst du sofort prüfen.'));
       else if (r.optional) p.appendChild(el('p', 'rt-hinweis', 'Alles freiwillig. Es macht das Ergebnis genauer.'));
       r.knoten.forEach(function (k) { if (k) p.appendChild(k); });
       if (i < liste.length - 1) {
@@ -99,10 +107,25 @@
     vorn.setAttribute('data-rt', '1');
     var $ = function (id) { return document.getElementById(id); };
     var haupt = vorn.querySelector('.d3-haupt'), bind = vorn.querySelector('.dk-bind'), tilg = vorn.querySelector('.dk-tilg'),
-        zusatz = $('dkZusatz'), plz = vorn.querySelector('.dk-plz'), obj = $('dkObj'), mehr = vorn.querySelector('.d3-mehr'), los = $('dkDreh');
+        zusatz = $('dkZusatz'), plz = vorn.querySelector('.dk-plz'), obj = $('dkObj'), mehr = vorn.querySelector('.d3-mehr'), los = $('dkDreh'),
+        str = vorn.querySelector('.dk-str'), ort = $('dcOrtF'), ek = vorn.querySelector('.dk-ek'), zinsE = $('dkZinsEigen'), chips = $('dkChips');
     if (!haupt || !bind || !los) return true;
-    /* Tilgung zurück in die Finanzierung, vor den Zinsstand */
-    var stand = $('dkStand'); if (tilg) bind.insertBefore(tilg, stand || null);
+    /* landing-reiter-2 · Reiter Objekt wie im Haus-Check: Anschrift (Straße und Hausnummer, PLZ, Ort), dann die Zahlen */
+    var adr = el('div', 'rt-adr'); [str, plz, ort].forEach(function (x) { if (x) adr.appendChild(x); });
+    var pl = plz && plz.querySelector('span'); if (pl) pl.innerHTML = 'PLZ';
+    if (obj) { obj.classList.add('rt-zwei'); [].forEach.call(obj.querySelectorAll('.dk-f span'), function (s) { s.innerHTML = s.innerHTML.replace(/\s*<em>optional<\/em>/, ' <em>optional</em>'); }); }
+    /* landing-reiter-2 · Finanzierung in derselben Reihenfolge wie im Haus-Check: Eigenkapital, Zinsbindung, Zins, Tilgung */
+    var fin = el('div', 'rt-fin'), leg = bind.querySelector('legend');
+    if (ek) fin.appendChild(ek);
+    var zb = el('div', 'rt-zb', '<span class="rt-lab">Zinsbindung</span>'); if (chips) zb.appendChild(chips); fin.appendChild(zb);
+    if (zinsE) { zinsE.hidden = false; zinsE.removeAttribute('hidden'); var zs = zinsE.querySelector('span'); if (zs) zs.innerHTML = 'Zins <em>leer = indikativ</em>'; fin.appendChild(zinsE); }
+    if (tilg) fin.appendChild(tilg);
+    var stand = $('dkStand'); if (stand) fin.appendChild(stand);
+    if (leg) leg.hidden = true;
+    bind.appendChild(fin);
+    /* Platzhalter des Zinsfelds = gerade gewählter indikativer Zins */
+    var zf = $('dcZins'), zinsPh = function () { var a = chips && chips.querySelector('button.an small'); if (zf && a && /\d/.test(a.textContent)) zf.placeholder = a.textContent.replace(' %', ''); };
+    if (chips) { new MutationObserver(zinsPh).observe(chips, { subtree: true, childList: true, characterData: true, attributes: true }); zinsPh(); }
     /* Zusatzeinnahmen: im Reiter offen, ohne Klappe */
     if (zusatz) {
       zusatz.open = true; zusatz.classList.add('rt-offen');
@@ -110,9 +133,9 @@
       if (sm) { sm.tabIndex = -1; sm.addEventListener('click', function (e) { e.preventDefault(); }); }
     }
     reiter(vorn, los, [
-      { titel: 'Kauf', pflicht: true, knoten: [haupt] },
+      { titel: 'Objekt', pflicht: true, hinweis: 'Pflicht sind PLZ, Kaufpreis und Kaltmiete. Genauer mit Adresse, Baujahr und Fläche.', knoten: [adr, haupt, obj] },
       { titel: 'Finanzierung', knoten: [bind] },
-      { titel: 'Optional', optional: true, knoten: [zusatz, plz, obj] }
+      { titel: 'Optional', optional: true, knoten: [zusatz] }
     ], 'Eingaben Deal-Check');
     if (mehr && !mehr.querySelector('input')) mehr.parentNode.removeChild(mehr);
     return true;
@@ -169,15 +192,64 @@
     vorne.setAttribute('data-rt', '1');
     var $ = function (id) { return document.getElementById(id); };
     var feld = function (id) { var f = $(id); return f ? (f.closest('.eg-f') || f) : null; };
-    var fin = el('div', 'eg-felder'), zus = el('div', 'eg-felder'), ber = el('div', 'eg-felder');
-    ['egEk', 'egNetto', 'egBindung', 'egZins', 'egTilg'].forEach(function (id) { var f = feld(id); if (f) fin.appendChild(f); });
+    var fin = el('div', 'eg-felder'), zus = el('div', 'eg-felder'), ber = el('div', 'eg-felder'), adr = el('div', 'eg-felder rt-adr');
+    /* landing-reiter-2 · Reiter Objekt wie beim Investor: Anschrift zuerst (Straße und Hausnummer, PLZ, Ort), dann die Zahlen */
+    var fStr = feld('egStr'), fPlz = feld('egPlz'), fOrt = $('egOrtF');
+    if (fStr) { var sl = fStr.querySelector('span'); if (sl) sl.innerHTML = 'Straße und Hausnummer <em>optional · genauer mit Adresse</em>'; fStr.classList.add('eg-breit'); adr.appendChild(fStr); }
+    if (fPlz) adr.appendChild(fPlz);
+    if (fOrt) adr.appendChild(fOrt);
+    grund.parentNode.insertBefore(adr, grund);
+    /* landing-reiter-2 · Finanzierung in derselben Reihenfolge wie beim Investor: Eigenkapital, Zinsbindung, Zins, Tilgung, dann Netto */
+    var fEk = feld('egEk'); if (fEk) { fEk.classList.add('eg-breit'); fin.appendChild(fEk); }
+    var sel = $('egBindung'), chipsBox = el('div', 'eg-breit rt-zb', '<span class="rt-lab">Zinsbindung</span>');
+    var chips = el('div', 'dk-chips rt-chips'); chips.setAttribute('role', 'radiogroup'); chips.setAttribute('aria-label', 'Zinsbindung');
+    if (sel && !sel.querySelector('option[value="5"]')) { var o5 = document.createElement('option'); o5.value = '5'; o5.textContent = '5 Jahre'; sel.insertBefore(o5, sel.firstChild); }
+    ['5', '10', '15', '20'].forEach(function (b) {
+      var k = el('button', '', '<b>' + b + ' J</b><small>–</small>'); k.type = 'button'; k.setAttribute('role', 'radio'); k.setAttribute('data-b', b);
+      k.addEventListener('click', function () { if (sel) { sel.value = b; sel.dispatchEvent(new Event('change')); } chipsSetzen(); });
+      chips.appendChild(k);
+    });
+    chipsBox.appendChild(chips); fin.appendChild(chipsBox);
+    if (sel) { var fb = sel.closest('.eg-f'); if (fb) { fb.hidden = true; fb.style.display = 'none'; ber.appendChild(fb); } }
+    var fZ = feld('egZins'); if (fZ) { var zl = fZ.querySelector('span'); if (zl) zl.innerHTML = 'Zins <em>leer = indikativ</em>'; fin.appendChild(fZ); }
+    var fT = feld('egTilg'); if (fT) { var tl = fT.querySelector('span'); if (tl) tl.innerHTML = 'Tilgung im Jahr'; fin.appendChild(fT); }
+    var fN = feld('egNetto'); if (fN) fin.appendChild(fN);
+    var stand = el('small', 'dk-stand eg-breit rt-stand', 'Zins wird geladen …'); fin.appendChild(stand);
+    /* indikativer Zins je Bindung: dieselbe Quelle und Stufe wie der Kern (eigennutzer-kern.js daten/rechneDemo) */
+    var IR = null, ST = null, standT = '';
+    function stufe() {
+      var kp = zahlFeld('egKp'), ek = zahlFeld('egEk') || 0;
+      if (!(kp > 0) || !ST) return 'standard';
+      var ltv = Math.max(0, kp * 1.1 - ek) / kp * 100;
+      return ltv <= ST.premium ? 'premium' : ltv <= ST.standard ? 'standard' : ltv <= ST.schwach ? 'schwach' : 'voll';
+    }
+    function chipsSetzen() {
+      var s = stufe(), cur = sel ? sel.value : '10', zf = $('egZins');
+      [].forEach.call(chips.querySelectorAll('button'), function (k) {
+        var b = k.getAttribute('data-b'), an = b === cur, w = IR && IR[b] && IR[b][s];
+        k.classList.toggle('an', an); k.setAttribute('aria-checked', an ? 'true' : 'false');
+        k.querySelector('small').textContent = w != null && isFinite(w) ? Number(w).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %' : '–';
+        if (an && zf && w != null) zf.placeholder = Number(w).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      });
+      if (ST && ST[s] && standT) stand.textContent = standT.replace(/@@/, ST[s]);
+    }
+    ['egKp', 'egEk'].forEach(function (id) { var f = $(id); if (f) f.addEventListener('input', chipsSetzen); });
+    var h = location.hostname, api = (/^app\./.test(h) || h === 'localhost' ? location.origin : (/staging/.test(h) ? 'https://app.staging.dealpilot.immo' : 'https://app.dealpilot.immo')) + '/api/v1/market-rates/bauzins';
+    fetch(api).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.indicativeRates) throw 0;
+      IR = d.indicativeRates; ST = d.stufen_ltv || null;
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.abgerufen || '')), st = m ? m[3] + '.' + m[2] + '.' + m[1] : '';
+      standT = 'Zins für @@ % Beleihung, indikativ aus amtlichen Zinsdaten' + (st ? ' · Stand ' + st : '');
+      chipsSetzen();
+    }).catch(function () { stand.textContent = 'Der Tageszins ist gerade nicht abrufbar. Ohne eigenen Zins rechnet der Haus-Check mit dem gespeicherten Stand.'; chipsSetzen(); });
+    chipsSetzen();
     /* Optional in zwei Reitern, sonst wäre er doppelt so hoch wie die übrigen (gemessen 733 gegen 277 px):
        Zustand des Hauses, dann was nur der Bericht braucht (Straße, Grundstück, Erbbaurecht) */
     ['egKeller', 'egGeschosse', 'egDach', 'egAusst', 'egZustand', 'egHzBj', 'egEkl'].forEach(function (id) { var f = feld(id); if (f) zus.appendChild(f); });
     var rest = mehr.querySelector('.eg-felder');
     if (rest) [].slice.call(rest.children).forEach(function (c) { ber.appendChild(c); });
     var R = reiter(vorne, start, [
-      { titel: 'Haus', pflicht: true, knoten: [grund] },
+      { titel: 'Objekt', pflicht: true, hinweis: 'Pflicht sind PLZ, Kaufpreis, Wohnfläche und Baujahr. Genauer mit Adresse.', knoten: [adr, grund] },
       { titel: 'Finanzierung', knoten: [fin] },
       { titel: 'Zustand', optional: true, knoten: [zus] },
       { titel: 'Bericht', optional: true, knoten: [ber] }
@@ -192,7 +264,7 @@
   }
 
   /* Rückseite Selbst nutzen: Urteil, Kernzahl, die drei Gruppen als Gründe; der Rest unter „Mehr anzeigen“ */
-  var BEHALTE = ['eg-oben', 'eg-gr', 'rt-kern', 'hc-kauf', 'rt-mehr'];
+  var BEHALTE = ['eg-oben', 'rt-kern', 'rt-gruende', 'hc-kauf', 'rt-mehr'];   /* landing-reiter-2 · Balken der Gruppen unter „Mehr anzeigen“, Gründe als Liste wie beim Investor */
   var arbeitet = false;
   function selbstHinten() {
     var erg = document.getElementById('egErg'); if (!erg || arbeitet || !erg.querySelector('.eg-oben')) return;
@@ -206,7 +278,15 @@
         var miete = w(0), rate = w(1);
         kern = el('p', 'rt-kern', (rate ? '<b>' + rate + '</b> Rate im Monat' + (miete && /\d/.test(miete) ? ', ersparte Miete <b>' + miete + '</b>' : '') + '. ' : '')
           + (satz ? '<span>' + txt(satz.textContent) + '</span>' : ''));
-        var gr = erg.querySelector('.eg-gr'); erg.insertBefore(kern, gr ? gr.nextSibling : erg.firstChild.nextSibling);
+        var ob = erg.querySelector('.eg-oben'); erg.insertBefore(kern, ob ? ob.nextSibling : erg.firstChild);
+      }
+      /* landing-reiter-2 · die drei Gruppen (Preis, Zustand, Leistbarkeit) als Gründe mit Ampelpunkt, Schwellen wie farbe() in haus-check-landing.js */
+      if (kern && !erg.querySelector(':scope > .rt-gruende')) {
+        var g = [].map.call(erg.querySelectorAll('.eg-gr .eg-g'), function (x) {
+          var s = parseFloat((x.querySelector('b') || {}).textContent), k = txt((x.querySelector('span') || {}).textContent), t = txt((x.querySelector('small') || {}).textContent);
+          return { ton: !isFinite(s) ? '' : s >= 70 ? 'gut' : s < 50 ? 'schlecht' : '', t: (k ? k.charAt(0) + k.slice(1).toLowerCase() + ': ' : '') + t };
+        }).filter(function (x) { return x.t; }).slice(0, 3);
+        if (g.length) { var ul = el('div', '', listeHtml(g)).firstChild; erg.insertBefore(ul, kern.nextSibling); }
       }
       var mehr = erg.querySelector(':scope > .rt-mehr');
       if (!mehr) {
