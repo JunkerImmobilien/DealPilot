@@ -1125,29 +1125,6 @@
     window.open(u, '_blank', 'noopener');
   }
 
-  /* v895g-mbreports: Marktberichte je Objekt in Deal-Aktion + PDF aus report_md (jsPDF) */
-  function _mbReportPdf(reportMd, meta) {
-    var NS = window.jspdf || window.jsPDF || {};
-    var JS = NS.jsPDF || NS;
-    var doc = new JS({ unit: 'pt', format: 'a4' });
-    var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
-    var m = 48, y = m, maxw = W - 2 * m;
-    function nl(h) { y += h; if (y > H - m) { doc.addPage(); y = m; } }
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(30, 30, 30);
-    doc.text('Marktbericht', m, y); nl(20);
-    if (meta && meta.date) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(120, 120, 120); doc.text(meta.date, m, y); nl(18); }
-    String(reportMd || 'Kein Berichtstext.').replace(/\r/g, '').split('\n').forEach(function (ln) {
-      ln = ln.replace(/\*\*/g, '').replace(/^\s*[-*]\s+/, '\u2022 ');
-      var h1 = ln.match(/^#\s+(.*)/), h2 = ln.match(/^##\s+(.*)/), h3 = ln.match(/^###\s+(.*)/);
-      if (h1) { nl(8); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(154, 125, 40); doc.text(h1[1].replace(/^[A-Z]\d?\)\s*/, ''), m, y); nl(18); return; }
-      if (h2) { nl(6); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(60, 60, 60); doc.text(h2[1].replace(/^[A-Z]\d?\)\s*/, ''), m, y); nl(15); return; }
-      if (h3) { doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(80, 80, 80); doc.text(h3[1], m, y); nl(14); return; }
-      if (!ln.trim()) { nl(7); return; }
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(40, 40, 40);
-      doc.splitTextToSize(ln, maxw).forEach(function (w) { doc.text(w, m, y); nl(13.5); });
-    });
-    return doc;
-  }
   function _mbInjectCss() {
     if (document.getElementById('dab-mb-css')) return;
     var st = document.createElement('style'); st.id = 'dab-mb-css';
@@ -1361,40 +1338,6 @@
       host.innerHTML = '<div class="dab-mbl">' + _kopf + _head + _tail + '</div>' + _tog + _spur;
     } catch (e) { host.innerHTML = '<div class="dab-mb-empty">Konnte Marktberichte nicht laden.</div>'; }
   }
-  /* v949-realpdf
-   * ────────────────────────────────────────────────────────────────────────
-   * Bis v948 baute _mbReportPdf() hier ein eigenes A4 aus dem Markdown-Fliesstext
-   * des Berichts. Der ECHTE Marktbericht entsteht in marktbericht-app/app.js
-   * (exportPdf, 11x addPage/addImage: Deckblatt, Karten, Tachos, Diagramme).
-   * Der Mandant bekam eine Textabschrift und hielt sie fuer seinen Bericht.
-   * Jetzt fragen wir die echte Engine — Offscreen-iframe, Muster MA27/W27.
-   */
-  function _mbEnginePdf(rid) {
-    return new Promise(function (resolve, reject) {
-      var fr = document.createElement('iframe');
-      fr.setAttribute('aria-hidden', 'true');
-      fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:2000px;border:0;visibility:hidden';
-      var done = false, to = null;
-      function cleanup() {
-        if (done) return; done = true;
-        window.removeEventListener('message', onMsg);
-        if (to) clearTimeout(to);
-        setTimeout(function () { try { fr.remove(); } catch (e) {} }, 1500); /* save() braucht den Kontext noch */
-      }
-      function onMsg(ev) {
-        if (!ev.data) return;
-        if (ev.data.type === 'mbv-pdf-done') { cleanup(); resolve(); }
-        else if (ev.data.type === 'mbv-pdf-fail') { cleanup(); reject(new Error(ev.data.error || 'Engine-Fehler')); }
-      }
-      window.addEventListener('message', onMsg);
-      /* Der Bericht ist gross (Karten, Charts) — 90 s statt eines knappen Timers.
-       * Der Timer ist hier kein Rennen um Daten, sondern eine Notbremse gegen
-       * ein iframe, das gar nichts mehr meldet. */
-      to = setTimeout(function () { cleanup(); reject(new Error('Zeitueberschreitung')); }, 90000);
-      fr.src = '/marktbericht-app/index.html?v=5400d1&theme=light&autopdf=1&report=' + encodeURIComponent(rid);
-      document.body.appendChild(fr);
-    });
-  }
 
   /* v966-delreport
    * Loescht einen Marktbericht ENDGUELTIG (Entscheidung 17.07.: "komplett in
@@ -1442,7 +1385,7 @@
 
   /* v5400d1 · Marcel 30.11.2026: nur noch das neue Marktbericht-Design (marktbericht-profi.js). Der PDF-Dienst
      druckt es (GET /rechenkerne/profi-pdf), ohne Dienst die Vorschau mit Druckknopf. Die alte jsPDF-Engine
-     (_mbEnginePdf) und die Textabschrift bleiben im Code, hängen aber an keinem Weg mehr. */
+     (_mbEnginePdf) und die Textabschrift (_mbReportPdf) sind seit v5400d1e entfernt. */
   async function _mbProfiPdf(rid) {
     var t = token(); var oid = null;
     try { var k = String(window._currentObjKey || ''); if (/^[0-9a-f-]{36}$/i.test(k)) oid = k; } catch (e) {}
@@ -1460,7 +1403,6 @@
     try { var j = res && await res.json(); if (j && (j.message || j.error)) msg = j.message || j.error; } catch (e) {}
     throw new Error(msg);
   }
-  void _mbEnginePdf;
 
   async function downloadReport(rid) {
     try {
@@ -1468,17 +1410,6 @@
       await _mbProfiPdf(rid);
       return;
     } catch (e) { var _mP = 'Marktbericht-PDF fehlgeschlagen: ' + e.message; if (window.DpBestaetigen) window.DpBestaetigen.hinweis(_mP); else alert(_mP); return; }   /* v5400d1 */
-    /* eslint-disable no-unreachable */
-    try {
-      /* Rueckfall: die alte Textabschrift. Der Nutzer MUSS erfahren, dass er
-       * nicht den vollen Bericht hat — sonst legt er die Kurzfassung der Bank vor. */
-      var t = token(); var res = await fetch('/api/v1/marktbericht/reports/one?id=' + encodeURIComponent(rid), { headers: t ? { Authorization: 'Bearer ' + t } : {} });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      var out = await res.json();
-      var doc = _mbReportPdf(out.report_md, {});
-      doc.save('Marktbericht-Kurzfassung.pdf');
-      toast('\u26a0 Nur die Textfassung \u2014 der vollst\u00e4ndige Bericht konnte nicht erzeugt werden. Im Tab Bewertung erneut versuchen.');
-    } catch (e) { var _mT = 'Marktbericht-PDF fehlgeschlagen: ' + e.message; if (window.DpBestaetigen) window.DpBestaetigen.hinweis(_mT); else alert(_mT); }   /* v5290f5 */
   }
 
   /* v965-mbtog: klappt den Rest der Marktberichte auf/zu. Nur eine Klasse am
