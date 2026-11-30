@@ -3267,6 +3267,13 @@
        (JPG, PNG, WebP) laufen wie eine gescannte Seite: Texterkennung und Schwärzen auf dem Server. */
     var files = Array.prototype.slice.call(fileList).filter(function (f) { return (/\.pdf$/i.test(f.name) || _istFoto(f)) && f.size <= 100 * 1024 * 1024; });
     if (!files.length) { toast('Bitte PDFs oder Fotos (JPG, PNG, max 100 MB) wählen.'); return; }
+    /* v5240f1 · dieselbe Datei nicht zweimal in die Liste (T2): gleicher Name, gleiche Größe und gleiches Änderungsdatum,
+       gegen die Liste und innerhalb der Auswahl. Foto-Gruppen zählen je Foto. */
+    var _merk = function (f) { return f.name + '|' + f.size + '|' + (f.lastModified || 0); }, _da = {}, _doppelt = [];
+    (_files || []).forEach(function (x) { (x.fotos || (x.file ? [x.file] : [])).forEach(function (d) { _da[_merk(d)] = 1; }); });
+    files = files.filter(function (f) { var k = _merk(f); if (_da[k]) { _doppelt.push(f.name); return false; } _da[k] = 1; return true; });
+    if (_doppelt.length) toast(_doppelt.length === 1 ? '„' + _doppelt[0] + '“ ist schon in der Liste und wird nicht noch einmal gelesen.' : _doppelt.length + ' Dateien sind schon in der Liste und werden nicht noch einmal gelesen.');
+    if (!files.length) return;
     var filesHost = $('oabi-files');
     /* v3052 · Marcel 30.10.2026: „schneller auswerten bei bleibender Qualität". Bis v3051 lief jede
        Datei erst ganz durch (Text, dann KI), bevor die nächste begann - zehn Unterlagen mit je

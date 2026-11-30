@@ -134,11 +134,18 @@
     var hinweise = [];
     z = z || {};
     var zs = z.stufe && ZSTUFE[z.stufe] ? ZSTUFE[z.stufe] : null;
+    /* v5240f1 · eigene Modernisierungspunkte des Objekts (App, Reiter Objekt) statt der Bandmitte: Text und Punkte nach Anlage 2.
+       Die Stufe (und damit der Score) bleibt die des Bandes, der Haus-Check der Landing gibt keine Punkte mit und rechnet wie bisher. */
+    var mpEigen = num(z.mod_punkte);
+    if (zs && mpEigen != null && mpEigen >= 0 && mpEigen <= 20) {
+      var band = mpEigen >= 18 ? 'umfassend modernisiert' : mpEigen >= 11 ? 'überwiegend modernisiert' : mpEigen >= 6 ? 'mittlerer Modernisierungsgrad' : mpEigen >= 2 ? 'kleine Modernisierungen im Rahmen der Instandhaltung' : 'nicht modernisiert';
+      zs = { punkte: zs.punkte, eigen: Math.round(mpEigen * 10) / 10, text: mpEigen >= 2 && mpEigen < 6 ? 'mit kleinen Modernisierungen' : zs.text, wort: band };
+    }
     if (zs) {
       /* Modernisierung hebt den Zustand auf das Niveau ihres Bandes (40 + 2,5 je Punkt), unsaniert senkt ihn bei älteren Häusern */
       var sMod = 40 + zs.punkte * 2.5;
       if (zs.punkte >= 8) s = Math.max(s, sMod); else if (bj < 2010) s -= bj < 1995 ? 8 : 4;
-      hinweise.push('Zustand ' + zs.text + ' (deine Angabe), nach Anlage 2 ImmoWertV ' + zs.punkte + ' Punkte, ' + zs.wort + '.');
+      hinweise.push('Zustand ' + zs.text + ' (deine Angabe), nach Anlage 2 ImmoWertV ' + komma(zs.eigen != null ? zs.eigen : zs.punkte, zs.eigen != null && zs.eigen % 1 ? 1 : 0) + ' Punkte, ' + zs.wort + '.');
     }
     var ek = z.energieklasse ? String(z.energieklasse).toUpperCase() : null;
     if (ek) {
@@ -155,7 +162,7 @@
       if (rq != null && rq < 10) { s -= 8; hinweise.push('Rücklage nur ' + komma(rq) + ' €/m², eher knapp.'); }
       if (weg.sanierung_beschlossen) { s -= 5; hinweise.push('Beschlossene Sanierung in der Gemeinschaft: ' + String(weg.sanierung_beschlossen) + '.'); }
     }
-    return { score: r0(klemm(s)), punkte: punkte, hinweise: hinweise, mod_punkte: zs ? zs.punkte : null, stufe: zs ? z.stufe : null };
+    return { score: r0(klemm(s)), punkte: punkte, hinweise: hinweise, mod_punkte: zs ? (zs.eigen != null ? zs.eigen : zs.punkte) : null, stufe: zs ? z.stufe : null };
   }
 
   /* ── Preis: Kaufpreis gegen Wert und gegen ersparte Miete ─────────── */
@@ -181,9 +188,11 @@
 
     /* Darlehen: Kaufpreis + Nebenkosten − EK; Nebenkosten hängen über Notar/Grundbuch am Darlehen → zwei Durchläufe */
     var nk = nebenkosten(kp, 0, e.grest_pct, e.makler_pct);
-    var darlehen = Math.max(0, kp + nk.summe - ek);
+    /* v5240f1 · Sanierung beim Kauf (App: Feld san) wird mitfinanziert wie im Reiter Investition. Ohne Angabe 0, die Landing gibt keine mit. */
+    var san = Math.max(0, num(e.sanierung) || 0);
+    var darlehen = Math.max(0, kp + nk.summe + san - ek);
     nk = nebenkosten(kp, darlehen, e.grest_pct, e.makler_pct);
-    darlehen = Math.max(0, kp + nk.summe - ek);
+    darlehen = Math.max(0, kp + nk.summe + san - ek);
     var tilg = num(e.tilgung_pct); if (tilg == null || tilg < 0.5 || tilg > 10) tilg = A.tilgung_pct;   /* pp6 · eigene Tilgung, sonst 2 % */
     var rate = darlehen * (zins + tilg) / 100 / 12;
     var bewirt = wfl * A.bewirt_qm;
@@ -282,7 +291,7 @@
       leistbarkeit: { quote: quote != null ? r2(quote) : null, ampel: ampel, wohnkosten: r0(wohnkosten), netto: netto, aufstellung: aufstellung,
         grenzen: { gruen: A.ampel_gruen_pct, gelb: A.ampel_gelb_pct }, betriebskosten: r0(heizMonat + uebrig),
         heizung: { kwh_qm: heiz.kwh_qm, traeger: heiz.traeger, ct: heiz.ct, herkunft: heizHerkunft } },
-      finanzierung: { zins_pct: zins, tilgung_pct: tilg, bindung_jahre: num(e.bindung_jahre) || 10, zins_herkunft: e.zins_herkunft || null, darlehen: r0(darlehen), rate: r0(rate), ltv_pct: r2(darlehen / kp * 100), bewirt: r0(bewirt) },
+      finanzierung: { zins_pct: zins, tilgung_pct: tilg, bindung_jahre: num(e.bindung_jahre) || 10, zins_herkunft: e.zins_herkunft || null, darlehen: r0(darlehen), rate: r0(rate), ltv_pct: r2(darlehen / kp * 100), bewirt: r0(bewirt), sanierung: san > 0 ? r0(san) : null },
       nebenkosten: nk,
       miete: { vergleich_qm: vm, hauszuschlag_pct: zuschlag, qm: mieteQm != null ? r2(mieteQm) : null, monat: miete != null ? r0(miete) : null,
         faktor: faktor != null ? r2(faktor) : null, basis: 'Mittelwert der Vergleichsmiete' },
@@ -308,7 +317,7 @@
     var zins = typeof d.zinsFn === 'function' ? d.zinsFn(ltv0, bindung) : num(d.zins), zinsHer = d.zinsLive ? 'tagesaktuell' : 'Durchschnitt, nicht tagesaktuell';
     if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = 'deine Angabe'; }
     var art = String(e.objektart || 'efh').toLowerCase();
-    var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto,
+    var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung,
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
       hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' ? 0 : 15),
       lage_score: lageAusMarkt(d), zustand: e.zustand, weg: e.weg, wert: e.wert,

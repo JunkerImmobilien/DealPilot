@@ -135,7 +135,7 @@
       + (!ETW && O.geschosse ? zeile('Geschosse und Keller', 'für den Gebäudetyp nach NHK 2010', esc((GES[O.geschosse] || O.geschosse) + (O.keller ? ', ' + (KEL[O.keller] || O.keller) : ''))) : '')
       + (!ETW && O.dach ? zeile('Dach', '', esc(DAC[O.dach] || O.dach)) : '') + (O.ausst ? zeile('Ausstattung', 'Standardstufe', esc(O.ausst)) : '')
       + (O.zustand_text ? zeile('Zustand', 'deine Angabe', esc(O.zustand_text)) : '')
-      + zeile('Kaufpreis', 'deine Angabe', eur(O.kaufpreis)) + zeile('Eigenkapital', 'deine Angabe', eur(O.ek || 0));
+      + zeile('Kaufpreis', 'deine Angabe', eur(O.kaufpreis)) + (O.sanierung > 0 ? zeile('Sanierung', 'deine Angabe', eur(O.sanierung)) : '') + zeile('Eigenkapital', 'deine Angabe', eur(O.ek || 0));
     seite('Grundangaben', '<p class="ober">' + kapNr() + ' · Grundangaben</p><h2>Womit dieser Bericht rechnet</h2>'
       + '<p class="unter">Alle Merkmale stammen aus deiner Angabe beim Kauf. Dazu die Daten, die DealPilot für diese Anschrift geholt hat.</p>'
       + '<table class="eng"><tr><th>Merkmal</th><th class="z">Wert</th></tr>' + ga.replace(/<small>deine Angabe<\/small>/g, '') + '</table>'
@@ -231,6 +231,7 @@
     var AU = LB.aufstellung || [], haupt = AU.filter(function (x) { return !x.teil && !x.summe; }), teile = AU.filter(function (x) { return x.teil; }), sum = AU.filter(function (x) { return x.summe; })[0];
     var lb = '<p class="ober">' + kapNr() + ' · Leistbarkeit</p><h2>Was dich das Haus im Monat kostet</h2><p class="unter">Gerechnet mit ' + esc(zinsSatz) + '.</p>'
       + '<table class="eng"><tr><th>Finanzierung</th><th class="z">Betrag</th></tr>' + zeile('Kaufpreis', '', eur(O.kaufpreis)) + zeile('Kaufnebenkosten', 'Kapitel Kaufnebenkosten', eur(NK.summe))
+      + (F.sanierung > 0 ? zeile('Sanierung', 'deine Angabe, mitfinanziert', eur(F.sanierung)) : '')
       + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile('Darlehen', '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
       + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
       + '<div class="zwei"><div><h3>Monatliche Belastung</h3><table class="eng">' + haupt.map(function (x) {

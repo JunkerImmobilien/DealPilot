@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-11-29T21:50:11.992Z",
+ "erzeugt_am": "2026-11-30T04:23:57.311Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -25,6 +25,6 @@
   "rnd-gnd-table.js": "ed1df0eab13887a1c971f26e129924063b2665e0d33d249843c11f9cac206fb0",
   "rnd-calc.js": "d85d19e34d5d013911e77457a8873de445a50b2c3222ad67f68ca3157b4ea808",
   "gnotkg.js": "d439b1cf178a7fa5c55a1428fb62ca90de5267d6aec0d9eb7ab9dc2ec152c83e",
-  "eigennutzer-kern.js": "cec7ba81229f8fc96ea162df51091aa8265879f78a2d78701b810e4cf10925d4"
+  "eigennutzer-kern.js": "1344c5e0067f46df52b561318bc43a63e11be1c4b00b4db9e88f2d0a541c9685"
  }
 }

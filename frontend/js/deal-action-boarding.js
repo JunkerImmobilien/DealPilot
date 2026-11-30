@@ -341,7 +341,7 @@
       X + '.dab-mbl-dat small{display:block;font-size:11px;color:#8a8378}',
       X + '.dab-mbl-art{min-width:0}',
       X + '.dab-mbl-art b{display:block;font:600 13.5px/1.35 Inter,sans-serif;color:#1a1814}',
-      X + '.dab-mbl-adr{display:block;font-size:11.5px;color:#6B6356;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      X + '.dab-mbl-adr{display:block;font-size:11.5px;color:#6B6356;white-space:normal;overflow-wrap:anywhere}',   /* v5240f1 · Adresse umbrechen statt abschneiden (Messkabine T1, 768 px) */
       X + '.dab-mbl-wert{font:700 14px/1.3 \'JetBrains Mono\',monospace;color:#2A2727;white-space:nowrap}',
       X + '.dab-mbl-wert small{display:block;font:600 9.5px/1.3 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8a8378}',
       X + '.dab-mbl-wert.nod{font-weight:500;font-size:11.5px;color:#8a8378}',

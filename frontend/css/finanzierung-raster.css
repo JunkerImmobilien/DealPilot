@@ -256,6 +256,8 @@ body.dp-dg-2 #s3 .fz-gruppen .fz-anschluss:not(:has(.f:not([data-dp-dg="3"])))  
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fz-gruppe-inhalt { padding: 10px 12px; min-width: 0; }
+/* v5240f1 · Stand der Gruppe auf dem Handy umbrechen statt abschneiden (Messkabine T1: 390 px, Darlehen I und II) */
+@media (max-width: 600px) { .fz-gruppe > summary .fz-g-stand { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; } }
 
 /* Anschluss-Kasten in seiner Gruppe: kein zweiter Rahmen */
 .fz-gruppe .fz-anschluss {

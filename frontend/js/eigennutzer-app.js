@@ -58,6 +58,8 @@
        Datenaufnahme-Zähler der Vermieter-Reiter, „Was für die Finanzierung spricht“ (DSCR, Reinertrag) und der DSCR-Hinweis der weiteren Darlehen. */
     + 'body.eig-obj #tabs-status-badge,body.eig-obj #s0 .f:has(> #vermstand),body.eig-obj #s0 .f:has(> #wirtschaftlicher_uebergang),body.eig-obj #s0 .f:has(> #lageklasse),'
     + 'body.eig-obj #oe-karte-lage .oe-ct-hint,body.eig-obj #s1 .f:has(> #san_ust),body.eig-obj #s1 .san-tax-options,body.eig-obj #san_limit_hint,body.eig-obj .eig-weg{display:none!important}'
+    /* v5240f1 · Reste aus T2: Markt-Faktor, 15-%-Grenze (Steuer der Vermietung) und die Weiter-Leiste zum versteckten Reiter Miete */
+    + 'body.eig-obj #s1 .f:has(> #qm_marktfaktor),body.eig-obj #san_15pct_details,body.eig-obj .sec .v235-tab-nav-footer{display:none!important}'
     /* Objektkarte links: selbst genutzte Objekte ohne DSCR, Cashflow, Bruttomietrendite und Investor-Score (Klasse aus storage.js) */
     + '.sb-card-eigen .sbc-mini-grid,.sb-card-eigen .sbc-score-overlay,.sb-card-eigen .sbc-ds2-hint,.sb-card-eigen .sbc-investor-ribbon{display:none!important}'
     + '.sb-card-eigen .sbc-kp-row::after{content:"Selbst genutzt";margin-left:8px;padding:1px 8px;border-radius:999px;font:600 10px Inter,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.85;white-space:nowrap;align-self:center}'
@@ -91,7 +93,11 @@
     + '.eig-btn.l{background:transparent;border:1px solid rgba(127,127,127,.45);color:inherit}'
     + '.eig-unter{margin:18px 0 4px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#8a826f)}'
     + '@media(max-width:700px){body.eig-obj nav.tabs.eig-tabs{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;padding-left:10px!important}'
-    + 'nav.eig-tabs .tab{flex:0 0 auto!important;min-width:44px}nav.eig-tabs .eig-schalter{order:99;flex:0 0 auto;margin:0 10px 0 8px}.eig-grid.zwei{grid-template-columns:1fr}.eig-wert{font-size:21px}}';
+    + 'nav.eig-tabs .tab{flex:0 0 auto!important;min-width:44px}nav.eig-tabs .eig-schalter{order:99;flex:0 0 auto;margin:0 10px 0 8px}'
+    /* v5240f1 · unter 700 px eigene Zeile für den Schalter, statt rechts aus der scrollenden Reiterleiste zu ragen (T2, 390 px) */
+    + 'body.eig-obj nav.tabs.eig-tabs{flex-wrap:wrap!important;overflow-x:visible!important;row-gap:4px}nav.eig-tabs .tab{flex:1 1 0!important;min-width:34px!important}'
+    + 'nav.eig-tabs .eig-schalter{flex:0 0 auto!important;margin:2px auto 6px!important}'
+    + '.eig-grid.zwei{grid-template-columns:1fr}.eig-wert{font-size:21px}}';
 
   /* ── Objektdaten ───────────────────────────────────────────────────── */
   function art() {
@@ -109,7 +115,8 @@
   function eingabe() {
     var mp = feld('mod_punkte'), F = fin(), kp = feld('kp'), plz = val('plz');
     var e = { kp: kp, wfl: feld('wfl'), bj: feld('baujahr'), plz: plz, objektart: art(), gsfl: feld('gsfl'), str: val('str'),
-      zustand: { stufe: zstufe(mp), energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
+      zustand: { stufe: zstufe(mp), mod_punkte: mp, energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
+      sanierung: feld('san') || 0,
       netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj };
     /* Darlehen des Objekts: Eigenkapital so ansetzen, dass der Kern dasselbe Darlehen rechnet wie der Reiter Finanzierung */
     try {
@@ -117,7 +124,8 @@
       var grPct = gr && typeof gr === 'object' ? num(gr.rate != null ? gr.rate : gr.pct) : num(gr);
       if (grPct != null && grPct < 1) grPct = grPct * 100;
       if (grPct != null) e.grest_pct = grPct;
-      if (E && kp > 0 && F.d1 != null) { var nk = E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe - F.d1); }
+      /* v5240f1 · mit Sanierung (Feld san), wie die Gesamtinvestition im Reiter Investition */
+      if (E && kp > 0 && F.d1 != null) { var nk = E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
       else e.ek = F.ek || 0;
     } catch (x) { e.ek = F.ek || 0; }
     return e;

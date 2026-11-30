@@ -180,7 +180,8 @@
       var wt = wertTeile(w);
       var leer = wt.z === '—' || wt.z === '…';
       return '<div class="oe-kachel' + (leer ? ' leer' : '') + '" data-oe-kachel="' + i + '" role="button" tabindex="0" title="' + esc(qText ? k + ' — ' + qText : k) + '">'
-        + '<span class="oe-kachel-k">' + esc(k) + '</span>'
+        /* v5240f1 · lange Wörter mit weicher Trennung, die Kachel ist unter 430 px schmaler als „Modernisierungspunkte" (Messkabine T1) */
+        + '<span class="oe-kachel-k">' + esc(k).replace(/(Modernisierungs|Grundstücks|Bodenrichtwert|Liegenschafts|Sachwert|Restnutzungs)(?=[a-zäöü])/g, '$1&shy;') + '</span>'
         + '<span class="oe-kachel-w' + (wt.text && wt.z.length > 11 ? ' lang' : '') + (wt.text ? ' text' : '') + '"><span class="oe-kachel-z">' + esc(wt.z) + '</span>'
         + (wt.e ? '<span class="oe-kachel-e">' + esc(wt.e) + '</span>' : '') + '</span>'
         + (marken.length || ind ? '<span class="oe-kachel-m">' + marken.map(function (m) { return m.outerHTML; }).join('') + (ind ? '<span class="oe-kachel-ind">' + ind + '</span>' : '') + '</span>' : '')
