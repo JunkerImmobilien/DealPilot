@@ -46317,3 +46317,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging f3bbbff6a · main 6b905d8a2 (1.0.291, reine Datendateien, mb-backend neu gebaut) · Rückmerge cbf167d6e (-s ours) und a0560117b (version.json).
 - **Nachweis:** Route Prod mit nur_frei: Herten Bj 1965 70 m² 5,33/5,60/5,86 (Tabelle S. 1), Stolberg Bj 1975 mittlere Lage 5,20/6,05/6,90, EFH Stolberg 6,50 (+7,5 %), EFH Herten 6,75 (+5 %). Prüfer grün (dhh, mietspiegel-werte, -verzeichnis, haus-regel-massstab, mietpotenzial, eigennutzer, hauscheck, wertermittlung, einzelcheck). Backups /root/backups/e1-haupt-20261130-2223.sql.gz (7,3 MB), e1-mb-20261130-2223.sql.gz (31 MB).
 - **Rest:** Näherung nicht neu kalibriert (Zensus-Ausschnitt ohne die neuen Städte; das Werkzeug verliert guete.bereich, siehe wissen).
+
+## Rollout-Journal · 30.11.2026 nachts — v5540d10 Haus-Regel, Mietspiegel-Ende, Haus-Check (1.0.292)
+- **Was:** Prüfbericht D9 behoben (Option B im Wertkern, Ortsauswahl bei mehrdeutiger PLZ, PDF-Zeile nach Art, kein Faktor 26, 3 Wohnungen ohne Hausansatz) und mit Marcels Freigabe der Haus-Check-Teil aus D5 bis D10 auf Prod (Hauszuschlag aus freien Mietspiegeln, Tabellenende ohne Wert, keine pauschalen 15 %).
+- **Commit:** staging 9d01f3c2f, 85166ff99; main c76f63900 (Cherry-Pick), b5ac2c6f2 (Haus-Check-Dateien auf Staging-Stand), a17df59b1 (1.0.292); Rückmerge 1e5a7bc51, a5265958b.
+- **Nachweis:** alle Prüfer grün auf staging und main; Prod gemessen: Biberbach 7,00 €/m², Bückeburg 5,06, Herford DHH 7,74, Bremen 160 m² „Mietspiegel endet bei 140 m²“, PLZ 25767 mit Ortsauswahl. Backups d10-haupt/d10-mb 20261130-2229.
+- **Rest:** Warendorf EFH-Mietspiegel (Kapitel 3) nicht geerntet; Option C (Anschluss am letzten Tabellenwert) nur beschrieben.
