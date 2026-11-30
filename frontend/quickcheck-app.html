@@ -4224,6 +4224,8 @@ const QcEngine = (function() {
        `zustand` traegt die Werte des Hauptformulars (ds2_zustand), `san` heisst wie dort;
        qc-save schreibt sie als qc_<id>, quick-check.js uebernimmt sie ins Objekt. */
     { id: 'zustand', required: false }, { id: 'san', required: false },
+    /* D4 · Wohnungen (ZFH/DHH/EFH/MFH) reisen beim Speichern als qc_einheiten ins Objekt (vorher still verworfen) */
+    { id: 'einheiten', required: false },
     /* v3081d: vgl_qm, mv_letzte, kappung ausgebaut */
   ];
   function num(v) {
@@ -8601,16 +8603,19 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
       return (mb.herkunft === 'eigene' || mb.herkunft === 'zustand' || mb.herkunft === 'abgeleitet') ? Number(mb.punkte) : null;
     } catch (e) { return null; }
   }
-  function _qcMsFuer(ags, bj, wflE, objart, modP){
-    if (!ags || !(bj > 1000) || !(wflE > 0)) return null;
+  /* D4 · 30.11.2026 · die Fläche des GANZEN Objekts geht als wfl_objekt mit, die Wohnungszahl als einheiten. Teilung und
+     die Regel „ZFH ohne Angabe = 2 Wohnungen“ stehen an EINER Stelle im Backend (naeherung.js wohnungszahl). */
+  function _qcMsFuer(ags, bj, wflObj, objart, modP, einh){
+    if (!ags || !(bj > 1000) || !(wflObj > 0)) return null;
     var mp = (Number(modP) > 0) ? Math.round(Number(modP) * 10) / 10 : 0;
-    var fl = Math.round(wflE * 100) / 100, k = ags + '|' + bj + '|' + fl + '|' + (objart || '') + '|' + mp;
+    var eh = (Number(einh) > 0) ? Math.round(Number(einh)) : 0;
+    var fl = Math.round(wflObj * 100) / 100, k = ags + '|' + bj + '|' + fl + '|' + (objart || '') + '|' + mp + '|' + eh;
     if (_qcMs[k] !== undefined) return _qcMs[k];
     if (_qcMsLauf[k]) return null;
     var P = _par(), A = P && P.Auth;
     if (!A || typeof A.apiCall !== 'function') return null;
     var R = (P && P.DpMieteRegel) || window.DpMieteRegel;
-    _qcMsLauf[k] = A.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(ags) + '&baujahr=' + bj + '&wfl=' + fl
+    _qcMsLauf[k] = A.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(ags) + '&baujahr=' + bj + '&wfl_objekt=' + fl + (eh > 0 ? '&einheiten=' + eh : '')
         + (objart ? '&objektart=' + encodeURIComponent(objart) : '') + (mp > 0 ? '&mod_punkte=' + mp : '') + (R && R.query ? R.query() : ''), { method:'GET' })
       .then(function(a){ _qcMs[k] = a || null; })
       .catch(function(){ _qcMs[k] = null; })
@@ -8628,8 +8633,10 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     }
     if (nz && (Number(nz.oben) > 0 || Number(nz.qm) > 0)) {
       var q = Number(nz.oben) > 0 ? Number(nz.oben) : Number(nz.qm);
+      /* D4 · R2 · Ersatz der Zensus-Größenklasse ab 180 m² sichtbar machen */
+      var _ers = (Array.isArray(nz.hinweise) ? nz.hinweise : []).filter(function(h){ return /als eine Wohnung/.test(String(h)); })[0] || null;
       return { qm: Math.round(q * 100) / 100, mittel: Number(nz.qm) || null, quelle_art: 'dealpilot_naeherung', ziel: ms.ziel_maximum || null,   /* M1a */
-        herkunft: (nz.text || 'DealPilot-Näherung') + ', oberer Wert', genauigkeit: nz.genauigkeit_text || null };
+        herkunft: (nz.text || 'DealPilot-Näherung') + ', oberer Wert' + (_ers ? '. ' + _ers : ''), genauigkeit: nz.genauigkeit_text || null, ersatz: _ers };
     }
     return null;
   }
@@ -8675,9 +8682,9 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     /* D3 · 30.11.2026: auch ZFH, DHH und EFH mit Einliegerwohnung rechnen die Miete je Wohnung nach ihrer Größe.
        Ein ZFH ohne Angabe hat zwei Wohnungen. Vorher fiel ein ZFH mit 195 m² als EINE Wohnung in die schwache
        Zensus-Klasse ab 180 m² (Bückeburg: 4,10 statt 5,95 €/m²). */
-    if (_art === 'ZFH' && !(_einh > 0)) _einh = 2;
-    var _wflE = (/^(MFH|ZFH|DHH|EFH|RH)$/.test(_art) && _einh > 1) ? wfl / _einh : wfl;
-    var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, _wflE, _art, _qcModPunkte(i))) : null;
+    /* D4 · Einheiten nur, wo das Feld sichtbar ist (MFH, ZFH, DHH, EFH). Beim Reihenhaus blieb sonst ein alter Wert stehen. */
+    if (!/^(MFH|ZFH|DHH|EFH)$/.test(_art)) _einh = 0;
+    var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, wfl, _art, _qcModPunkte(i), _einh)) : null;
     var vglA = (!msV && mm>0 && wfl>0 && Km.vglAusAngebot) ? Km.vglAusAngebot(mm/wfl, abS) : null;
     var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm>0 && wfl>0) ? Math.round(mm/wfl*100)/100 : null));
     var zul = leer ? null : Km.zulaessig({ ist:grund, wfl:wfl, vgl_qm:vglQm, kappung_pct:kapp.pct, letzte:null });

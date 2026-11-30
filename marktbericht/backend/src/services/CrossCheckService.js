@@ -49,7 +49,8 @@ import { schaetzung as rndSchaetzung } from '../lib/rnd-einheitlich.js';
 import { STUFE_ANGEBOT, NAME_ANGEBOT, abschlagKurz, wegVergleichsfaktor } from '../lib/verfahrenswahl.js';
 import { ladeKontakte, schluesselVon } from '../lib/sperren_anfragen.js';
 import { LC as LAND_KURZ } from '../lib/register_deckung.js';
-import { vergleichsmieteWohnung, bandWohnung } from '../lib/mietanker.js';   /* v3343 · Vergleichsmiete der Wohnung */
+import { vergleichsmieteWohnung, bandWohnung } from '../lib/mietanker.js';
+import { wohnungszahl as msWohnungszahl } from '../lib/mietspiegel/naeherung.js';   /* D4 */   /* v3343 · Vergleichsmiete der Wohnung */
 let _kontakte = null;
 /** Belegtes Funktionspostfach des Ausschusses (ausschuss_kontakte.json), sonst null - nie geraten. */
 /* === v5300h2 · AUSSENANLAGEN NACH DEM MODELL DES AUSSCHUSSES (Habighorst 17, Marcel 30.11.2026) ===
@@ -1351,7 +1352,8 @@ export const CrossCheckService = {
     const _ehWfl = (function () {
       const l = Array.isArray(ref.einheiten_miete) ? ref.einheiten_miete.filter((e) => _num(e && e.wfl)) : [];
       if (l.length) return l.reduce((a, e) => a + Number(e.wfl), 0) / l.length;
-      const u = Number(ref.units) || 0, wf = _num(ref.living_area);
+      /* D4 · Wohnungszahl nach EINER Regel (naeherung.js): ZFH ohne Angabe = 2, Reihenhaus nie geteilt */
+      const u = msWohnungszahl(ref.property_subtype || ref.property_type, ref.units), wf = _num(ref.living_area);
       return wf ? (u > 1 ? wf / u : wf) : null;
     })();
     const _vglHaus = (_vglK && p.lzs_stufe !== 'D') ? vergleichsmieteWohnung(_vglK, _ehWfl) : null;

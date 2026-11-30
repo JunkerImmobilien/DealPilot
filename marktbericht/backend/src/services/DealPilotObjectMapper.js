@@ -115,6 +115,7 @@ function num(v) {
  */
 function mapPropertyType(raw) {
   const s = String(raw || '').toLowerCase();
+  if (/einlieger/.test(s)) return 'haus';   /* D4 · „Einfamilienhaus mit Einliegerwohnung" ist ein Haus */
   if (/etw|wohnung|eigentumswohnung/.test(s)) return 'wohnung';
   if (/mfh|mehrfamilien|wohn.*gesch(ae|ä)?ft|^wgh$/.test(s)) return 'mfh';
   if (/^grst$|grundst(ue|ü)ck|bauland|unbebaut/.test(s)) return 'grundstueck';   /* v2241 */

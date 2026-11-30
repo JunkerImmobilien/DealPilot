@@ -63,7 +63,7 @@
 (function () {
   'use strict';
   if (window.DpEinzelCheck) return;
-  var VERSION = 'einzelcheck-10a';
+  var VERSION = 'einzelcheck-10d';   /* D4 · gleich dem Buster */
   var ANSCHLUSS_ZINS = 5.0;     /* v3946 · Marcel 22.11.2026: „Anschlussfinanzierung, die wir einfach auf fünf Prozent rechnen mit derselben Tilgung“ */
   var ABLAGE_STUNDEN = 2;       /* v3946 · Unterlagen im Browser höchstens so lange (die Stripe-Kasse läuft nach 60 Minuten ab) */
   var SPEICHER = 'dp_ec_kauf';
@@ -321,6 +321,9 @@
     return g;
   }
   /* einzelcheck-3 · Felder, die eine Unterlage vorbelegen kann, mit Art des Vergleichs */
+  /* D4 · Platzhalter und Plausibilität der Wohnungszahl je Objektart */
+  function wePh(art) { return art === 'MFH' ? 'nötig für den Sachwert' : (art === 'ZFH' ? 'ohne Angabe 2' : 'nur mit Einliegerwohnung'); }
+  function weWert(art, n) { if (!/^(MFH|ZFH|DHH|EFH)$/.test(art || '')) return null; if (/^(ZFH|DHH|EFH)$/.test(art) && n > 3) return null; return n; }
   var VORBELEGBAR = { kp: 'eur', nkm: 'eur', wfl: 'qm', ze: 'eur', bj: 'jahr', gsfl: 'qm', mea_pct: 'pct', nk_pct: 'pct', plz: 'text', ort: 'text', art: 'art', einheiten: 'zahl' };
   var AUS_ART = { 'Exposé': 'dem Exposé', 'Mietaufstellung': 'der Mietaufstellung', 'Marktbericht': 'dem Marktbericht', 'Energieausweis': 'dem Energieausweis',
     'Wirtschaftsplan': 'dem Wirtschaftsplan', 'WEG-Protokoll': 'dem WEG-Protokoll', 'Mietvertrag': 'dem Mietvertrag', 'Teilungserklärung': 'der Teilungserklärung' };
@@ -422,7 +425,7 @@
       + f('ecgZe', 'ze', 'Zusatzeinnahmen im Monat', feldText(g.ze), { einheit: '€', frei: 1, ph: 'Stellplatz, Küche' }) + f('ecgBj', 'bj', 'Baujahr', g.bj ? String(Math.round(g.bj)) : '', { frei: 1, max: 4 })
       + f('ecgGsfl', 'gsfl', 'Grundstücksfläche', feldText(g.gsfl), { einheit: 'm²', frei: 1, ph: 'bei Häusern' }) + f('ecgMea', 'mea_pct', 'Miteigentumsanteil', feldText(g.mea_pct, 2), { einheit: '%', frei: 1, ph: 'bei Wohnungen' })
       /* einzelcheck-10 · Anzahl Wohnungen nur bei Mehrfamilienhaus: ohne sie rechnet der Sachwert nicht */
-      + '<div class="ec-we-feld"' + (/^(MFH|ZFH|DHH|EFH)$/.test(g.art || '') ? '' : ' hidden') + '>'   /* D3 · auch ZFH, DHH, EFH mit Einliegerwohnung */ + f('ecgWe', 'einheiten', 'Anzahl Wohnungen', g.einheiten != null ? String(Math.round(g.einheiten)) : '', { frei: 1, max: 4, ph: 'nötig für den Sachwert' })
+      + '<div class="ec-we-feld"' + (/^(MFH|ZFH|DHH|EFH)$/.test(g.art || '') ? '' : ' hidden') + '>'   /* D3 · auch ZFH, DHH, EFH mit Einliegerwohnung */ + f('ecgWe', 'einheiten', 'Anzahl Wohnungen', g.einheiten != null ? String(Math.round(g.einheiten)) : '', { frei: 1, max: 4, ph: wePh(g.art) })
         + '<label class="ec-f"><span>Ausstattung</span><select id="ecgAusst">' + [['einfach', 'Einfach'], ['normal', 'Normal'], ['gehoben', 'Gehoben'], ['luxus', 'Luxuriös']].map(function (a) { return '<option value="' + a[0] + '"' + ((g.ausst || 'normal') === a[0] ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('') + '</select><small class="ec-her">bestimmt die Standardstufe im Sachwert</small></label></div>'
       + f('ecgStr', 'strasse', 'Straße und Hausnummer', strasse, { text: 1, frei: 1, breit: 1, ph: 'nur für den Bodenrichtwert, wird nicht gespeichert' })
       + '</div>' + wertInfo + '</fieldset><fieldset><legend>Finanzierung</legend><div class="ec-raster">'
@@ -441,7 +444,13 @@
       }); });
       if (el) el.addEventListener(k === 'art' ? 'change' : 'input', function () { delete offen[k]; if (w.parentNode) w.parentNode.classList.remove('wahl'); standWahl(); });
     });
-    (function () { var a = document.getElementById('ecgArt'), w = $('.ec-we-feld', inhalt); if (a && w) a.addEventListener('change', function () { w.hidden = !/^(MFH|ZFH|DHH|EFH)$/.test(a.value); }); })();   /* D3 */
+    (function () { var a = document.getElementById('ecgArt'), w = $('.ec-we-feld', inhalt), we = document.getElementById('ecgWe');
+      /* D4 · Platzhalter je Objektart und Hinweis, wenn die Zahl nicht zum Haus passt (ZFH/DHH/EFH mit mehr als 3 Wohnungen) */
+      function weHinweis() { if (!w) return; var h = $('.ec-we-hinweis', w); var n = we ? zahlAus(we.value) : null, art = a ? a.value : '';
+        var t = (/^(ZFH|DHH|EFH)$/.test(art) && n > 3) ? 'Bei mehr als 3 Wohnungen bitte Mehrfamilienhaus wählen. So zählt die Angabe nicht.' : '';
+        if (!t) { if (h) h.remove(); return; } if (!h) { h = document.createElement('div'); h.className = 'ec-we-hinweis'; h.style.cssText = 'font-size:12px;color:#B8625C;margin-top:4px'; w.appendChild(h); } h.textContent = t; }
+      if (a && w) a.addEventListener('change', function () { w.hidden = !/^(MFH|ZFH|DHH|EFH)$/.test(a.value); if (we) we.placeholder = wePh(a.value); weHinweis(); });
+      if (we) we.addEventListener('input', weHinweis); weHinweis(); })();   /* D3, D4 */
     /* hh4 (25.11.2026) · Zeile unter dem Feld folgt dem Tippen: ein selbst geänderter Wert heißt „deine Angabe“,
        ein gefülltes Pflichtfeld verliert „fehlt, bitte ergänzen“ (vorher blieb „aus deinem Deal-Check“ bei 0 € Eigenkapital stehen) */
     Object.keys(IDS).forEach(function (k) {
@@ -481,7 +490,7 @@
       e.preventDefault();
       var v = function (id) { var x = document.getElementById(id); return x ? x.value : ''; };
       var n = { art: v('ecgArt'), kp: zahlAus(v('ecgKp')), nkm: zahlAus(v('ecgNkm')), wfl: zahlAus(v('ecgWfl')), plz: String(v('ecgPlz')).replace(/\D/g, '').slice(0, 5),
-        ort: String(v('ecgOrt')).trim().slice(0, 60), ze: zahlAus(v('ecgZe')), bj: zahlAus(v('ecgBj')), gsfl: zahlAus(v('ecgGsfl')), mea_pct: zahlAus(v('ecgMea')), einheiten: /^(MFH|ZFH|DHH|EFH)$/.test(v('ecgArt')) ? zahlAus(v('ecgWe')) : null, ausst: v('ecgArt') === 'MFH' ? v('ecgAusst') : null,
+        ort: String(v('ecgOrt')).trim().slice(0, 60), ze: zahlAus(v('ecgZe')), bj: zahlAus(v('ecgBj')), gsfl: zahlAus(v('ecgGsfl')), mea_pct: zahlAus(v('ecgMea')), einheiten: weWert(v('ecgArt'), zahlAus(v('ecgWe'))), ausst: v('ecgArt') === 'MFH' ? v('ecgAusst') : null,
         ek_eur: zahlAus(v('ecgEk')), nk_pct: zahlAus(v('ecgNk')), zins_pct: zahlAus(v('ecgZins')), tilg_pct: zahlAus(v('ecgTilg')), bindung_j: zahlAus(v('ecgBind')) };
       Object.keys(n).forEach(function (k) { if (n[k] === null || n[k] === '') delete n[k]; });
       var m = $('.ec-grund-m', inhalt); if (!m) { m = document.createElement('p'); m.className = 'ec-meldung warn ec-grund-m'; m.setAttribute('role', 'alert'); $('.ec-knoepfe', inhalt).before(m); }

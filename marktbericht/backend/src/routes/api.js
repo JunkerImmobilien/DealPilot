@@ -23,7 +23,7 @@ import { stand as msWaechterStand } from '../services/MietspiegelWaechterService
 import { mietspiegelMitNaeherung } from '../lib/mietspiegel/naeherung.js';       /* v3266 */
 import { vergleichsmieteWohnung, zielMaximum, signaleAus, mietsteigerungRate, fortschreibung, spanneFortschreiben, kappungsPfad } from '../lib/mietanker.js';   /* v3343 */
 import { werteFuer as msWerteFuer, hausAnwenden as msHausAnwenden } from '../lib/mietspiegel/werte.js';   /* v3343, v5080 */
-import { naeherungParameter as msNaeherungParameter, istHausArt as msIstHausArt } from '../lib/mietspiegel/naeherung.js';   /* v3343 */
+import { naeherungParameter as msNaeherungParameter, istHausArt as msIstHausArt, wohnungQuery as msWohnungQuery } from '../lib/mietspiegel/naeherung.js';   /* v3343 */
 import { kappungFuer, mietpreisbremseFuer } from '../lib/kappung.js';           /* landing-dealcheck-5 */
 import { zensusMieteAmStichtag, nkmIndexAm, NKM_INDEX } from '../lib/zensus_miete.js';   /* v3028 */
 import { GeoMapImportService } from '../services/GeoMapImportService.js';
@@ -1198,20 +1198,24 @@ router.get('/nebenkosten', (req, res) => {
 
 router.get('/mietspiegel', async (req, res) => {
   try {
-    const r = mietspiegelFuer(req.query.ags);
+    /* D4 · 30.11.2026 · Wohnungsgröße und Haus-Regel an EINER Stelle (naeherung.js wohnungQuery): mit wfl_objekt teilt die
+       Route selbst durch die Wohnungszahl (ZFH ohne Angabe = 2), haus nur bei einer Wohnung. Alle Teile der Antwort
+       (Mietspiegel-Werte, Näherung, Vergleichsmiete der Wohnung) rechnen mit derselben Fläche. */
+    const qn = msWohnungQuery(req.query);
+    const r = mietspiegelFuer(qn.ags);
     if (!r) return res.status(400).json({ error: 'ags (8-stellig) erforderlich' });
     /* v3255 · Werte (lib/mietspiegel/werte/<ags>.json): werte_verfuegbar immer; mit baujahr und/oder wfl
        zusätzlich werte = mietspiegelWerteFuer(...) für dieses Objekt (außerhalb der Tabelle null mit Hinweis). */
-    const satz = mietspiegelMitWerten(r, req.query);
+    const satz = mietspiegelMitWerten(r, qn);
     /* v3266 · DealPilot-Näherung (lib/mietspiegel/naeherung.js) NUR ohne verwendbare Mietspiegel-Werte (keine Datei, gesperrt
        und nicht ausgeliefert, Speicherverbot, kein/unklarer Mietspiegel) - aus der Zensus-Bestandsmiete der Gemeinde. */
-    await mietspiegelMitNaeherung(satz, req.query, (ags) => q(
+    await mietspiegelMitNaeherung(satz, qn, (ags) => q(
       "SELECT dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE ebene = 'gemeinde' AND kennzahl = 'nettokaltmiete_qm' AND ags = $1",
       [ags]));
     /* v3343 · Vergleichsmiete der Wohnung, Einordnung in die Spanne und Zielbild-Maximum (lib/mietanker.js) -
        dieselbe Rechnung wie im Wertkern. Merkmale: standardstufe, mikrolage, mod_punkte, zustand; ausnahme 556e|556f;
        zieljahr + mietstg fuer die Fortschreibung. Werte mit Rechtevorbehalt nur, wo die Route sie selbst ausliefert. */
-    if (req.query.wfl && (satz.werte || satz.naeherung)) {
+    if (qn.wfl && (satz.werte || satz.naeherung)) {
       try {
         const ags = String(satz.ags || '').replace(/\D/g, '');
         let w = satz.werte && satz.werte.mittel > 0 ? msWerteFuer(ags) : null;
@@ -1219,34 +1223,34 @@ router.get('/mietspiegel', async (req, res) => {
         const zeilen = (!w && satz.naeherung && satz.naeherung.qm > 0) ? await q(
           "SELECT dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE ebene = 'gemeinde' AND kennzahl = 'nettokaltmiete_qm' AND ags = $1", [ags]) : null;
         const merk = {};
-        String(req.query.merkmale || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => { const i = x.indexOf(':'); if (i > 0) merk[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merk[x] = true; });
-        if (w) msHausAnwenden(w, req.query.objektart, merk);   /* v5080 · Hauszuschlag auch in der Vergleichsmiete der Wohnung */
-        const k = { ags, werte: w, naeherung_param: w ? null : msNaeherungParameter(), zensus_zeilen: zeilen, baujahr: req.query.baujahr,
-          haus: msIstHausArt(req.query.objektart) && !(Number(req.query.einheiten) > 1),   /* D3 */
-          lage: req.query.lage || null, ausstattung: req.query.ausstattung || null, merkmale: merk,
-          signale: signaleAus({ standardstufe: req.query.standardstufe, mikrolage: req.query.mikrolage, mod_punkte: req.query.mod_punkte,
-            baujahr: req.query.baujahr, zustand: req.query.zustand }, jahr) };
-        const v = vergleichsmieteWohnung(k, req.query.wfl);
+        String(qn.merkmale || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => { const i = x.indexOf(':'); if (i > 0) merk[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merk[x] = true; });
+        if (w) msHausAnwenden(w, qn.objektart, merk);   /* v5080 · Hauszuschlag auch in der Vergleichsmiete der Wohnung */
+        const k = { ags, werte: w, naeherung_param: w ? null : msNaeherungParameter(), zensus_zeilen: zeilen, baujahr: qn.baujahr,
+          haus: qn.haus,   /* D3, D4 */
+          lage: qn.lage || null, ausstattung: qn.ausstattung || null, merkmale: merk,
+          signale: signaleAus({ standardstufe: qn.standardstufe, mikrolage: qn.mikrolage, mod_punkte: qn.mod_punkte,
+            baujahr: qn.baujahr, zustand: qn.zustand }, jahr) };
+        const v = vergleichsmieteWohnung(k, qn.wfl);
         if (v) {
           const br = mietpreisbremseFuer(ags);
           /* M1a · Marcel 30.11.2026: ohne Bremse zählt der Markt. markt_qm = Angebotsmiete nach Abschlag (rechnet der
              Aufrufer, config.js mieteAngebotAbschlag), nur als Zahl, nie ein Quellenname */
-          const _mq = Number(String(req.query.markt_qm || '').replace(',', '.'));
+          const _mq = Number(String(qn.markt_qm || '').replace(',', '.'));
           const markt = (_mq > 1 && _mq < 60) ? { qm: Math.round(_mq * 100) / 100 } : null;
           satz.vergleich_wohnung = { quelle: v.quelle, genauigkeit: v.genauigkeit || null, unten: v.unten, mittel: v.mittel, oben: v.oben, ca: v.ca, qm: v.qm,
             einordnung: v.einordnung, etikett: v.etikett, herkunft: v.herkunft };
-          satz.ziel_maximum = zielMaximum(v, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne, markt);
-          const zj = Number(req.query.zieljahr);
+          satz.ziel_maximum = zielMaximum(v, br, (qn.ausnahme || (Number(qn.baujahr) >= 2015 ? '556f_neubau' : '')), qn.faktor_ohne, markt);
+          const zj = Number(qn.zieljahr);
           if (zj > jahr && zj <= jahr + 30) {
-            const rate = mietsteigerungRate(req.query.mietstg);
+            const rate = mietsteigerungRate(qn.mietstg);
             if (rate) {
               const f = fortschreibung(rate.pct, zj - jahr);
               const vF = spanneFortschreiben(v, f);
               satz.ziel_prognose = { jahr: zj, rate, faktor: Math.round(f * 10000) / 10000, vergleich: { unten: vF.unten, mittel: vF.mittel, oben: vF.oben, ca: v.ca },
-                ziel_maximum: zielMaximum(vF, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne,
+                ziel_maximum: zielMaximum(vF, br, (qn.ausnahme || (Number(qn.baujahr) >= 2015 ? '556f_neubau' : '')), qn.faktor_ohne,
                   markt ? { qm: Math.round(markt.qm * f * 100) / 100 } : null),   /* M1a · Marktmiete mit derselben Rate fortgeschrieben */
-                pfad: Number(req.query.ist_qm) > 0 ? kappungsPfad({ ist_qm: Number(req.query.ist_qm), vgl_qm: v.oben, rate_pct: rate.pct, wfl: Number(req.query.wfl) || 0,
-                  kappung_pct: Number(req.query.kappung_pct) || 20, monate: (zj - jahr) * 12, erste_ab_monat: Number(req.query.erste_ab_monat) || 0 }) : null };
+                pfad: Number(qn.ist_qm) > 0 ? kappungsPfad({ ist_qm: Number(qn.ist_qm), vgl_qm: v.oben, rate_pct: rate.pct, wfl: Number(qn.wfl) || 0,
+                  kappung_pct: Number(qn.kappung_pct) || 20, monate: (zj - jahr) * 12, erste_ab_monat: Number(qn.erste_ab_monat) || 0 }) : null };
             }
           }
         }

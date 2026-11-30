@@ -63,8 +63,39 @@ export const HAUS_GROSS_AB_QM = 180;
 /** D3 · Objektart eines Hauses (EFH, ZFH, DHH, RH, auch als Wort) — für die Ersatzklasse ab 180 m² */
 export function istHausArt(art) {
   const s = String(art || '').toLowerCase().trim();
-  if (!s || /mfh|mehrfam|etw|wohnung|gewerbe|gesch/.test(s)) return false;
-  return /^(efh|zfh|dhh|rh|reh|rmh|haus)$/.test(s) || /einfamilien|zweifamilien|doppelhaus|reihenhaus|reihenend|reihenmittel/.test(s);
+  if (!s) return false;
+  /* D4 · „Einfamilienhaus mit Einliegerwohnung" ist ein Haus, obwohl „wohnung" im Wort steht */
+  const haus = /^(efh|zfh|dhh|rh|reh|rmh|haus|house|villa|bungalow)$/.test(s)
+    || /einfamilien|zweifamilien|doppelhaus|reihenhaus|reihenend|reihenmittel|einlieger|villa|bungalow/.test(s);
+  if (haus) return true;
+  return false;
+}
+
+/** D4 · 30.11.2026 · EINE Regel für die Zahl der Wohnungen eines Objekts (Route, Wertkern, Quick-Check, Deal-Check):
+    Reihenhaus und Wohnung haben nie Einheiten. Ein ZFH ohne Angabe hat zwei Wohnungen (Begriff). MFH, DHH, EFH und
+    Häuser mit Einliegerwohnung zählen die angegebenen Einheiten, ohne Angabe eine (bzw. zwei bei Einliegerwohnung). */
+export function wohnungszahl(art, einheiten) {
+  const s = String(art || '').toLowerCase().trim();
+  if (/^(rh|reh|rmh|etw)$/.test(s) || /reihen|eigentumswohnung/.test(s)) return 1;
+  const n = num(einheiten);
+  if (n !== null && n >= 1) return Math.round(n);
+  if (/^zfh$/.test(s) || /zweifamilien|einlieger/.test(s)) return 2;
+  return 1;
+}
+
+/** D4 · Haus, das als EINE Wohnung vermietet wird (nur dann gilt die Ersatzklasse ab 180 m²) */
+export function hausAlsEineWohnung(art, einheiten) { return istHausArt(art) && wohnungszahl(art, einheiten) <= 1; }
+
+/** D4 · Abfrage der Route normalisieren: mit wfl_objekt (Fläche des ganzen Objekts) teilt die Route selbst durch die
+    Wohnungszahl. Ohne wfl_objekt ist wfl schon die Wohnungsgröße (App mit erfassten Einheiten). */
+export function wohnungQuery(query) {
+  const q = Object.assign({}, query || {});
+  const n = wohnungszahl(q.objektart, q.einheiten);
+  const wo = num(q.wfl_objekt);
+  if (wo !== null && wo > 0) q.wfl = String(Math.round(wo / n * 100) / 100);
+  q.wohnungen = n;
+  q.haus = hausAlsEineWohnung(q.objektart, q.einheiten);
+  return q;
 }
 
 export function zensusBlock(zeilen, baujahr, wfl, opts) {
@@ -80,7 +111,7 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
     });
     /* D3 · 30.11.2026 (Marcel: „fängt die nächstkleinere Größenklasse die schwache Zensus-Klasse ab 180 m² ab"):
        Ein HAUS, das als eine Wohnung vermietet wird, landet mit 180 m² und mehr in der obersten, nach oben offenen
-       Größenklasse. Sie beruht in kleinen Gemeinden auf sehr wenigen Wohnungen (Bückeburg: 4,10 gegen 5,95 €/m²
+       Größenklasse. Gemessen ist nur Bückeburg, wie stark sie belegt ist, ist je Gemeinde nicht gemessen (D4). (Bückeburg: 4,10 gegen 5,95 €/m²
        eine Klasse darunter). Für Häuser zählt dann die nächstkleinere Klasse, ausgewiesen als Ersatz. Wohnungen
        im MFH bleiben unberührt, dort kommt die Wohnungsgröße aus den Einheiten. */
     /* Gemessen 30.11.2026 an Bückeburg: der Zensus teilt dort in „180 bis 199" (3,98) und „200 und mehr" (3,85),
@@ -171,8 +202,9 @@ export function naeherungFuer(param, zeilen, objekt) {
   const leer = (h) => ({ qm: null, quelle_art: 'dealpilot_naeherung', hinweise: hinweise.concat(h), stand: p.stand || null });
   if (!p.modell || !(num(p.faktor) > 0)) return leer('DealPilot-Näherung nicht kalibriert');
   const b = zensusBlock(zeilen, o.baujahr, o.wfl, { haus: !!o.haus });   /* D3 */
-  if (b.flaeche && b.flaeche.ersatz_fuer) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: gerechnet mit der Größenklasse '
-    + klTxt(b.flaeche.klasse) + ', weil die Zensus-Klasse ' + klTxt(b.flaeche.ersatz_fuer) + ' in der Gemeinde auf sehr wenigen Wohnungen beruht');
+  /* D4 · Hinweistext ohne ungemessene Behauptung (keine Fallzahl je Gemeinde gemessen) */
+  if (b.flaeche && b.flaeche.ersatz_fuer) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: gerechnet mit der Zensus-Größenklasse '
+    + klTxt(b.flaeche.klasse) + ' statt ' + klTxt(b.flaeche.ersatz_fuer) + ' (DealPilot-Regel für Häuser ab 180 m², als Ersatz ausgewiesen)');
   if (!(b.gesamt > 0)) return leer('keine Zensus-Bestandsmiete für die Gemeinde, keine Näherung');
   const ff = faktorFuer(p, o.marktlage);
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');
@@ -268,7 +300,7 @@ export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
   let zeilen = null;
   try { zeilen = await holeZeilen(satz.ags); } catch (e) { zeilen = null; }
   satz.naeherung = naeherungFuer(p, zeilen, { baujahr: q.baujahr, wfl: q.wfl, marktlage: q.marktlage || null, ags: satz.ags, mod_punkte: q.mod_punkte,   /* MM6 */
-    haus: istHausArt(q.objektart),   /* D3 */
+    haus: q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten),   /* D3, D4 · nie bei mehreren Wohnungen */
     marktmiete: marktmieteFuer(marktmieteParameter(), satz.ags) });   /* v5110 */
   return satz;
 }

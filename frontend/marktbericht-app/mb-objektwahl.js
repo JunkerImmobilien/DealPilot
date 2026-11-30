@@ -252,6 +252,8 @@
     var s = String(raw).toLowerCase();
     if (/doppelhaus|dhh/.test(s)) return 'DHH';
     if (/reihenhaus|reihen|\brh\b/.test(s)) return 'RH';
+    /* D4 · „Einfamilienhaus mit Einliegerwohnung“ wurde wegen „wohnung“ zur ETW */
+    if (/einlieger/.test(s) && !/eigentumswohnung|\betw\b/.test(s)) return 'EFH';
     if (/eigentumswohnung|etw|wohnung|whg|apartment/.test(s)) return 'ETW';
     if (/zweifamilien|zfh/.test(s)) return 'ZFH';   /* D3 */
     if (/einfamilien|efh/.test(s)) return 'EFH';
