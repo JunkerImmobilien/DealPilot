@@ -319,10 +319,20 @@
     var vw = m.filter(function (x) { return !x.k; }).map(function (x) { return x.w; });
     var vLo = Math.min.apply(null, vw), vHi = Math.max.apply(null, vw);
     var h = '<div class="sp"><div class="sb"></div>' + (vw.length > 1 ? '<div class="sband" style="left:' + pos(vLo) + '%;width:' + (pos(vHi) - pos(vLo)).toFixed(2) + '%"></div>' : '');
+    /* v5400d1c · Beschriftung in Bahnen: abwechselnd oben/unten wie bisher, aber liegt die letzte Beschriftung
+       derselben Bahn naeher als MIN_ABST Prozent, weicht sie auf die andere Seite bzw. eine zweite Zeile aus
+       (Habighorst Bericht 630: Vergleichswert 424 T€ und Sachwert 439 T€ standen uebereinander). */
+    var MIN_ABST = 13, BAHN = ['', ' u', ' o2', ' u2'], letzte = [null, null, null, null], zweite = false, teile = '';
     m.sort(function (x, y) { return x.w - y.w; }).forEach(function (x, i) {
       var farbe = x.k ? '#050505' : x.f ? 'var(--gold)' : '#8a8478';
-      h += '<div class="sm" style="left:' + pos(x.w) + '%;background:' + farbe + '"></div><div class="st' + (i % 2 ? ' u' : '') + '" style="left:' + pos(x.w) + '%">' + esc(x.t) + '<br><b>' + zahl(Math.round(x.w / 1000), 0) + ' T€</b></div>';
+      var p = Number(pos(x.w)), folge = (i % 2) ? [1, 0, 3, 2] : [0, 1, 2, 3], bahn = -1;
+      for (var j = 0; j < folge.length; j++) { var b = folge[j]; if (letzte[b] == null || p - letzte[b] >= MIN_ABST) { bahn = b; break; } }
+      if (bahn < 0) bahn = folge.slice().sort(function (u, v) { return (letzte[u] || 0) - (letzte[v] || 0); })[0];
+      letzte[bahn] = p; if (bahn > 1) zweite = true;
+      teile += '<div class="sm" style="left:' + pos(x.w) + '%;background:' + farbe + '"></div><div class="st' + BAHN[bahn] + '" style="left:' + pos(x.w) + '%">' + esc(x.t) + '<br><b>' + zahl(Math.round(x.w / 1000), 0) + ' T€</b></div>';
     });
+    if (zweite) h = h.replace('<div class="sp">', '<div class="sp sp2">');
+    h += teile;
     return h + '</div><div class="spl"><span>' + zahl(Math.round(a / 1000), 0) + ' T€</span><span>Spanne der Verfahren ' + zahl(Math.round(vLo / 1000), 0) + '–' + zahl(Math.round(vHi / 1000), 0) + ' T€'
       + (vLo > 0 && vw.length > 1 ? ' (' + zahl((vHi / vLo - 1) * 100, 1) + ' % auseinander)' : '') + '</span><span>' + zahl(Math.round(z / 1000), 0) + ' T€</span></div>';
   }
@@ -618,7 +628,7 @@
     '.sp{position:relative;height:17mm;margin:10mm 2mm 0}.sp .sb{position:absolute;left:0;right:0;top:6mm;height:2.4mm;border-radius:2mm;background:#efece4}',
     '.sp .sband{position:absolute;top:5.2mm;height:4mm;border-radius:2mm;background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--gold) 55%,var(--wl-b8932f, #b8932f));opacity:.5}',
     '.sp .sm{position:absolute;top:4.2mm;width:1mm;height:6mm;margin-left:-.5mm;border-radius:.5mm}.sp .st{position:absolute;top:-7.4mm;transform:translateX(-50%);font-size:6.6pt;color:var(--muted);text-align:center;line-height:1.2;white-space:nowrap}',
-    '.sp .st b{font:600 7.2pt "JetBrains Mono",monospace;color:var(--ink)}.sp .st.u{top:11.4mm}.spl{display:flex;justify-content:space-between;font:6.2pt "JetBrains Mono",monospace;color:#888;margin:3mm 2mm 0}',
+    '.sp .st b{font:600 7.2pt "JetBrains Mono",monospace;color:var(--ink)}.sp .st.u{top:11.4mm}.sp .st.o2{top:-14.6mm}.sp .st.u2{top:18.6mm}.sp.sp2{margin-top:17mm;height:24mm}.spl{display:flex;justify-content:space-between;font:6.2pt "JetBrains Mono",monospace;color:#888;margin:3mm 2mm 0}',
     '.vb{display:grid;grid-template-columns:46mm 1fr 30mm;align-items:center;gap:3mm;margin-bottom:2.2mm;break-inside:avoid}.vb .vn{font-size:8.2pt;line-height:1.3}.vb .vn i{font-style:normal;color:color-mix(in srgb,var(--gold) 70%,#000);font-size:6.8pt;display:block}',
     '.vb .vt{position:relative;height:3mm;background:#efece4;border-radius:2mm}.vb .vf{height:100%;border-radius:2mm;background:#d9cfb3}.vb .vf.g{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--gold) 55%,var(--wl-b8932f, #b8932f))}.vb .vm{position:absolute;top:-1mm;width:.6mm;height:5mm;background:var(--ink)}',
     '.vb .vw{font:600 8.4pt/1.3 "JetBrains Mono",monospace;text-align:right}.vb .vw small{display:block;font-weight:400;font-size:7pt;color:var(--muted)}',
