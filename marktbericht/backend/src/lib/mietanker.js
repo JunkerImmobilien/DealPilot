@@ -44,7 +44,7 @@
    Kern ohne Einstellung, Uhr, Datei oder Datenbank: alles kommt als Parameter.
    Prüfer: tools/mietanker-pruefen.mjs.
    ═══════════════════════════════════════════════════════════════════════ */
-import { mietspiegelWerteFuer, hausAnwenden, hausWerteAnwenden } from './mietspiegel/werte.js';
+import { mietspiegelWerteFuer, hausAnwenden, hausWerteAnwenden, hausAnsatzAufNaeherung, endeText } from './mietspiegel/werte.js';
 import { naeherungFuer, marktmieteFuer, marktmieteParameter } from './mietspiegel/naeherung.js';
 
 export const MIETBAND_PCT = 20;                 /* = CrossCheckService MIETBAND.pct (E11) */
@@ -109,6 +109,16 @@ export function einordnung(signale, ohne) {
       : 'Einordnung am Mittelwert' + (pos.length || neg.length ? ' (' + pos.concat(neg).join(', ') + '. Für eine Einordnung oben oder unten braucht es zwei Merkmalgruppen in derselben Richtung)' : ' (keine Merkmale eingetragen, die eine Einordnung oben oder unten tragen)') };
 }
 
+/* D8 · Prüfbericht D7 Befund 5: die Auswahl der Mietspiegel-Werte für den Wertkern als reine Funktion (ohne Datenbank), damit
+   der Prüfer (dhh-pruefen L) sie echt laufen lässt. Gesperrte Datei (Rechtevorbehalt) nur ohne nurFrei; schließt die
+   Haus-Regel diese Bauform aus, keine Werte (dann rechnet die Näherung). → { werte, haus_ausgeschlossen } */
+export function kontextWerte(werte, objektart, nurFrei) {
+  let w = werte || null, hausAus = null;
+  if (w && w.freigabe === 'gesperrt' && nurFrei !== false) w = null;
+  if (w && objektart) { const h = hausAnwenden(w, objektart, {}); if (h && h.regel === 'ausgeschlossen') { hausAus = h.hinweis; w = null; } }
+  return { werte: w, haus_ausgeschlossen: hausAus };
+}
+
 /** Was der Mietspiegel schon selbst unterscheidet (dann zählt das Merkmal nicht doppelt). */
 function eigeneAchsen(werte) {
   const w = werte || {}, T = w.tabelle || {}, A = T.achsen || {}, R = w.regression || {};
@@ -136,7 +146,12 @@ export function vergleichsmieteWohnung(k, wfl) {
     const merk = Object.assign({}, k.merkmale || {});
     const haus = k.objektart ? hausAnwenden(k.werte, k.objektart, merk) : null;
     const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk });
-    if (!(r && r.mittel > 0)) return null;   /* Wo die Quelle endet, endet die Rechnung - keine Näherung neben einer freien Datei */
+    /* D8 · Prüfbericht D7 Befund 2: endet der Mietspiegel vor DIESEM Objekt (Wohnfläche außerhalb, r.ende), rechnet
+       die Näherung wie in der Route (Hinweis „Mietspiegel endet bei X m²“). Leeres Tabellenfeld oder fehlendes Merkmal: kein Wert. */
+    if (!(r && r.mittel > 0)) {
+      if (!(r && r.ende && r.ende.art === 'wfl' && k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length)) return null;   /* nur Ende der Wohnfläche, Baujahr bleibt ohne Wert (v3266) */
+      return vergleichsmieteWohnung(Object.assign({}, k, { werte: null, werte_ende_text: endeText(r.ende) }), wfl);
+    }
     if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2);
     const e = einordnung(k.signale, eigeneAchsen(k.werte));
     const unten = r.unten > 0 ? r.unten : r.mittel, oben = r.oben > 0 ? r.oben : r.mittel;
@@ -151,6 +166,9 @@ export function vergleichsmieteWohnung(k, wfl) {
     const n = naeherungFuer(k.naeherung_param, k.zensus_zeilen, { baujahr: k.baujahr, wfl: fl, haus: !!k.haus /* D3 */, marktlage: k.marktlage || null, ags: k.ags || null, mod_punkte: k.signale ? k.signale.mod_punkte : null,   /* MM6 */
       marktmiete: k.ags ? marktmieteFuer(marktmieteParameter(), k.ags) : null });   /* v5110 · amtliche Marktmiete wie in der Route */
     if (!(n && n.qm > 0)) return null;
+    /* D8 · Hausansatz für EFH, DHH und RH als eine Wohnung, dieselbe Stelle wie die Route (werte.js hausAnsatzAufNaeherung) */
+    hausAnsatzAufNaeherung(n, k.objektart, !!k.haus);
+    if (k.werte_ende_text) n.hinweise = [k.werte_ende_text].concat(n.hinweise || []);
     /* MM6 · ist die Modernisierung schon als Zuschlag in der Näherung, zählt sie in der Einordnung nicht noch einmal */
     const e = einordnung(k.signale, n.modernisierung ? { modernisierung: true } : {});
     /* v5110 · Spanne aus naeherung.json (dieselbe wie die Route /mietspiegel), sonst die Konstanten */
@@ -160,9 +178,10 @@ export function vergleichsmieteWohnung(k, wfl) {
     const ersatz = n.zensus && n.zensus.flaeche && n.zensus.flaeche.ersatz_fuer
       ? (n.hinweise || []).filter((h) => /als eine Wohnung/.test(String(h)))[0] || null : null;
     return { quelle: 'naeherung', unten, mittel: n.qm, oben, ca: true, einordnung: e, qm,
-      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung' + (ersatz ? ', Größenklasse ersetzt' : '') + ')',
-      herkunft: n.text + (ersatz ? '. ' + ersatz : ''), genauigkeit: n.genauigkeit_text || null,
-      rechnung: (n.rechnung || '') + (ersatz ? (n.rechnung ? ' · ' : '') + ersatz : ''), hinweise: n.hinweise || [], ersatz };
+      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung' + (ersatz ? ', Größenklasse ersetzt' : '') + (n.hausansatz ? ', mit Hausansatz' : '') + ')',
+      herkunft: n.text + (k.werte_ende_text ? '. ' + k.werte_ende_text : '') + (ersatz ? '. ' + ersatz : ''), genauigkeit: n.genauigkeit_text || null,
+      rechnung: (n.rechnung || '') + (ersatz ? (n.rechnung ? ' · ' : '') + ersatz : ''), hinweise: n.hinweise || [], ersatz,
+      haus_zuschlag_pct: n.haus_zuschlag_pct || null, werte_ende: k.werte_ende_text || null };   /* D8 */
   }
   return null;
 }

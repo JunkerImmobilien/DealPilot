@@ -1,6 +1,7 @@
 {
  "ags": "05754028",
  "gemeinde": "Rheda-Wiedenbrück",
+ "haus": {"regel":"gilt","gilt_fuer":["efh","zfh","dhh","rh"],"beleg":"Stadt-Mietspiegel 2026 der Gemeinde (Register verlinkt die Kreis-Dokumentation, dort fehlt der Abschnitt); gleiche Vorlage aller 13 Städte und Gemeinden im Kreis Gütersloh, z. B. Borgholzhausen PDF-S. 8 Nr. 5.1 Art: „Im Mietspiegel … wurden sowohl Daten aus vermieteten Mehrfamilienhäusern mit drei und mehr Wohnungen als auch Mietwohnungen aus Ein- und Zweifamilienhäusern einbezogen.“","lesart":"D8 (Prüfbericht D7 Befund 4): Mieten aus Ein- und Zweifamilienhäusern stecken in den Daten, kein Hauszuschlag. Zu ganzen vermieteten Häusern sagt das Dokument nichts.","d8":"D8 30.11.2026: Prüfbericht D7, Maßstab gehärtet (tools/haus-regel-massstab.mjs)"},
  "art": "qualifiziert",
  "stand": "2026-01",
  "erhebungsstichtag": "2024-01-01",

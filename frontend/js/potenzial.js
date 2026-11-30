@@ -1337,7 +1337,9 @@
     var _oa = ((el('objart') && el('objart').value) || '');
     var _rj = reg && reg.haus_regel_je_typ && /^(EFH|ZFH|DHH|RH)$/.test(_oa) ? reg.haus_regel_je_typ[_oa.toLowerCase()] : null;
     var hausAus = !!(reg && /^(EFH|ZFH|DHH|RH)$/.test(_oa) && (_rj ? _rj === 'ausgeschlossen' : reg.haus_regel === 'ausgeschlossen'));
-    if (!reg || ((reg.werte_verfuegbar || !reg.naeherung_verfuegbar) && !hausAus)) return null;
+    /* D8 · auch wenn der Mietspiegel vor der Wohnfläche des Objekts endet: die Route liefert dann je Objekt eine Näherung
+       (werte_ende), obwohl das Register werte_verfuegbar sagt. Entschieden wird am Ergebnis je Objekt, nicht am Register. */
+    if (!reg || (!(reg.werte_verfuegbar || reg.naeherung_verfuegbar) && !hausAus)) return null;
     if (zahl(wert('zb_vgl_qm')) > 0 || zahl(wert('ms_unten')) > 0 || zahl(wert('ms_mittel')) > 0 || zahl(wert('ms_oben')) > 0) return null;
     var fl = Math.round(zahl(msObjektWfl()) * 100) / 100, bj = parseInt(wert('baujahr'), 10);
     if (!(bj > 1000) || !(fl > 0)) return null;
@@ -1345,6 +1347,8 @@
     var _k = msSchluessel(agsJetzt(), bj, fl);   /* D4 · derselbe Schlüssel wie msWerteFuer */
     var c = _msNz[_k];   /* v3343 · derselbe Schlüssel wie msWerteFuer */
     if (!(c && c.qm > 0)) return null;
+    var _mw = _msWerte[_k];   /* D8 · nie neben verwendbaren Mietspiegelwerten (die Route liefert sie dann ohnehin nicht) */
+    if (_mw && typeof _mw.then !== "function" && _mw.mittel > 0) return null;
     /* v3356 · Prüfung 13.11.2026 A1: die Spanne der Näherung (Backend vergleich_wohnung, oben = Mittel × 1,14) mitgeben,
        damit § 558 auch hier mit dem gewählten Wert rechnet (v3347: oben) */
     var vz = _msVz[_k] && _msVz[_k].vergleich;

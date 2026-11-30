@@ -298,7 +298,7 @@
     if (faktor) urteil.push('Du zahlst ' + komma(faktor) + ' Jahresmieten für das, was du an Miete sparst.');
     zu.hinweise.slice(0, art === 'etw' ? 4 : 2).forEach(function (h) { urteil.push(h); });
     if (ampel) urteil.push('Rate und alle Wohnkosten zusammen liegen bei ' + r0(quote) + ' % vom Netto-Einkommen' + (ampel === 'gruen' ? ', das ist gut tragbar.' : ampel === 'gelb' ? ', das ist knapp.' : ', das ist zu hoch.'));
-    if (reihe.length) urteil.push(jahr ? 'Kaufen ist nach ' + jahr + ' Jahren günstiger als mieten.' : 'In ' + A.jahre + ' Jahren wird Kaufen hier nicht günstiger als mieten.');
+    if (reihe.length) urteil.push(jahr ? 'Kaufen ist nach ' + (jahr === 1 ? 'einem Jahr' : jahr + ' Jahren') + ' günstiger als mieten.' : 'In ' + A.jahre + ' Jahren wird Kaufen hier nicht günstiger als mieten.');   /* D8 · „1 Jahren“ */
 
     return {
       ok: true, version: 'v5150pp6',
@@ -335,7 +335,11 @@
     var art = String(e.objektart || 'efh').toLowerCase();
     var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
-      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' ? 0 : 15),
+      /* D7 · 30.11.2026 · EINE Haus-Regel: die Route rechnet das Haus selbst (Regel des Mietspiegels bzw. abgeleiteter
+         Hauszuschlag, werte.js hausWerteAnwenden; D8: Näherung mit gemessenem Hausansatz, hausAnsatzAufNaeherung).
+         Der pauschale Zuschlag von 15 % entfällt, angezeigt wird der Zuschlag der Route. */
+      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,
+      hauszuschlag_enthalten_pct: d.hausZuschlagPct || null,
       lage_score: lageAusMarkt(d), zustand: e.zustand, weg: e.weg, wert: e.wert,
       /* nn6 · ortsgenaue Nebenkosten (ohne Heizung), Rückfall bleibt die Pauschale im Kern */
       nebenkosten_qm: d.nebenkosten && d.nebenkosten.qm > 0 ? { wert: d.nebenkosten.qm, posten: d.nebenkosten.posten || null,
@@ -359,7 +363,10 @@
   }
 
   /* ── Datenholer der Demo (Browser, öffentliche Endpunkte). Kein Rechenteil. ── */
-  var RUECK = { zins: 4.09, miete: 7.87, makro: 51, leer: 'gut', bev: 0.13, gebiet: 'Bielefeld, Stadt', quelle: 'Rückfall' };
+  /* D8 · 30.11.2026 · Prüfbericht D7 Befund 2: hier stand miete 7,87 (Bielefeld) als Rückfall, wenn die Route keine
+     Vergleichsmiete lieferte - auf der Landing als „DealPilot-Näherung mit Hauszuschlag“ beschriftet. Ohne Vergleichsmiete
+     rechnet der Haus-Check jetzt ohne ersparte Miete und sagt es (quelle 'keine'). Kein Treffer heißt kein Wert. */
+  var RUECK = { zins: 4.09, miete: null, makro: 51, leer: 'gut', bev: 0.13, gebiet: 'Bielefeld, Stadt', quelle: 'keine' };
   function daten(plz, bj, wfl, opt) {
     opt = opt || {};
     var d = { zinsFn: function () { return RUECK.zins; }, mieteQm: RUECK.miete, makro: RUECK.makro, leer: RUECK.leer, bev: RUECK.bev, gebiet: RUECK.gebiet, quelle: RUECK.quelle };

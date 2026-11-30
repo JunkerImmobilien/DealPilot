@@ -29,6 +29,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hausAnsatzAufNaeherung } from './werte.js';   /* D8 · Hausansatz der Näherung an EINER Stelle */
 
 export const NAEHERUNG_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung.json');
 export const ZENSUS_LIZENZ = '© Statistische Ämter des Bundes und der Länder, Zensus 2022, Datenlizenz Deutschland – Namensnennung – 2.0';
@@ -280,15 +281,25 @@ export function naeherungFuer(param, zeilen, objekt) {
       qm = neu;
     }
   }
+  /* D8 · Kalibrierbereich der Genauigkeit */
+  const gb = (p.guete && p.guete.bereich) || null, owfl = num(o.wfl), obj = num(o.baujahr);
+  const imBereich = !gb || ((owfl === null || ((num(gb.wfl_von) === null || owfl >= num(gb.wfl_von)) && (num(gb.wfl_bis) === null || owfl <= num(gb.wfl_bis))))
+    && (obj === null || ((num(gb.baujahr_von) === null || obj >= num(gb.baujahr_von)) && (num(gb.baujahr_bis) === null || obj <= num(gb.baujahr_bis)))));
+  const bereichText = gb ? (gb.wfl_von + ' bis ' + gb.wfl_bis + ' m² und Baujahr ' + gb.baujahr_von + ' bis ' + gb.baujahr_bis) : '';
   /* v5110 · Spanne wie beim Mietspiegel (Marcel 26.11.2026 „nicht zu niedrig"): die App rechnet mit dem OBEREN Wert (potenzial.js msWahl) */
   const sp = p.spanne || {};
   const oben = num(sp.oben) > 1 ? runden(qm * num(sp.oben), 2) : null;
   const unten = num(sp.unten) > 0 && num(sp.unten) < 1 ? runden(qm * num(sp.unten), 2) : null;
   return {
-    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung', text: naeherungText(), genauigkeit_text: genauigkeitText(p, o.ags), text_detail: naeherungTextDetail(p, o.ags), rechnung, hinweise,
+    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung', text: naeherungText(),
+    /* D8 · Prüfbericht D7 Befund 11: die Genauigkeit ist an Wohnungen im Kalibrierbereich gemessen (naeherung.json guete.bereich),
+       außerhalb (z. B. Haus mit 200 m²) wird keine Zahl ausgewiesen */
+    genauigkeit_text: imBereich ? genauigkeitText(p, o.ags) : 'Genauigkeit für dieses Objekt nicht gemessen',
+    text_detail: naeherungTextDetail(p, o.ags) + (imBereich ? '' : ' Die Abweichung ist an Wohnungen von ' + bereichText + ' gemessen, für dieses Objekt nicht.'),
+    rechnung, hinweise,
     faktor: ff.f, basis: runden(basis, 2), marktlage: ff.je,
     zensus: { gemeinde: b.name, gesamt: b.gesamt, baujahr: b.baujahr, flaeche: b.flaeche, stichtag: '2022-05-15' },
-    n_staedte: p.n_staedte || null, mape_pct: genauigkeit(p, o.ags).pct || null, genauigkeit_ebene: genauigkeit(p, o.ags).ebene, stand: p.stand || null,
+    n_staedte: p.n_staedte || null, mape_pct: imBereich ? (genauigkeit(p, o.ags).pct || null) : null, genauigkeit_ebene: genauigkeit(p, o.ags).ebene, stand: p.stand || null,
     lizenz: ZENSUS_LIZENZ
   };
 }
@@ -315,15 +326,18 @@ export function naeherungParameter(datei = NAEHERUNG_DATEI) {
 
 /**
  * Route GET /mietspiegel: Näherung NUR, wenn keine verwendbaren Mietspiegel-Werte vorliegen
- * (keine Wertedatei, Datei gesperrt und nicht ausgeliefert, Speicherverbot, kein/unklarer Mietspiegel).
- * Liegt eine freie Wertedatei vor, nie — auch nicht außerhalb ihrer Tabelle („Wo die Quelle endet, endet die Rechnung“).
+ * (keine Wertedatei, Datei gesperrt und nicht ausgeliefert, Speicherverbot, kein/unklarer Mietspiegel, Ausschluss der Bauform).
+ * D8 · 30.11.2026 · Hier stand „Liegt eine freie Wertedatei vor, nie — auch nicht außerhalb ihrer Tabelle“. Endet der
+ * Mietspiegel vor der Wohnfläche des Objekts (werte.js satz.werte_ende; ein Baujahr außerhalb bleibt ohne Wert), gibt es für DIESES Objekt keine
+ * verwendbaren Werte. Die Näherung ist dann ein Treffer der Stufe N, keine Extrapolation der Quelle; vorher fiel der
+ * Haus-Check auf eine feste Zahl (Prüfbericht D7 Befund 2). Die Antwort sagt „Mietspiegel endet bei X m², DealPilot-Näherung“.
  * Setzt satz.naeherung_verfuegbar immer; mit baujahr oder wfl und Zensuszeilen zusätzlich satz.naeherung.
  * holeZeilen: async (ags) → Zensuszeilen (die Route liest mb.zensus_werte; der Prüfer reicht sie herein).
  */
 export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
   if (!satz) return satz;
   const p = param === undefined ? naeherungParameter() : param;
-  satz.naeherung_verfuegbar = !satz.werte_verfuegbar && !!(p && p.modell);
+  satz.naeherung_verfuegbar = (!satz.werte_verfuegbar || !!satz.werte_ende) && !!(p && p.modell);   /* D8 · auch am Ende des Mietspiegels */
   q = q || {};
   if (!satz.naeherung_verfuegbar || !(q.baujahr || q.wfl) || typeof holeZeilen !== 'function') return satz;
   let zeilen = null;
@@ -331,5 +345,8 @@ export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
   satz.naeherung = naeherungFuer(p, zeilen, { baujahr: q.baujahr, wfl: q.wfl, marktlage: q.marktlage || null, ags: satz.ags, mod_punkte: q.mod_punkte,   /* MM6 */
     haus: q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten),   /* D3, D4 · nie bei mehreren Wohnungen */
     marktmiete: marktmieteFuer(marktmieteParameter(), satz.ags) });   /* v5110 */
+  /* D8 · Hausansatz für EFH, DHH und RH als eine Wohnung (werte.js hausAnsatzAufNaeherung), Hinweis zum Ende des Mietspiegels */
+  hausAnsatzAufNaeherung(satz.naeherung, q.objektart, q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten));
+  if (satz.werte_ende_text && satz.naeherung) satz.naeherung.hinweise = [satz.werte_ende_text].concat(satz.naeherung.hinweise || []);
   return satz;
 }
