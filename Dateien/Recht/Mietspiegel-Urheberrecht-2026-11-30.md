@@ -107,6 +107,7 @@ DealPilot · Junker Solution
 
 | Gemeinde | Land | Einwohner | Art | Herausgeber | Sperre | Vermerk (Auszug, Seite im Register) | Gruppe |
 |---|---|---:|---|---|---|---|---|
+| München | BY | 1.505.005 | qualifiziert | Landeshauptstadt München (Sozialreferat, Statistisches Amt) | Vorbehalt | „Vervielfältigungen jeder Art, sowie Verkauf und alle sonstigen Rechte am Mietspiegel … bleiben der Landeshauptstadt München vorbehalten.“ (M5, Broschüre S. 2) | a |
 | Köln | NW | 1.024.621 | einfach | Rheinische Immobilienbörse e. V. mit Arbeitskreis Miets | Speicherverbot | „Nachdruck und/oder Wiedergabe im Internet und anderen Kommunikationsmitteln nur mit vorheriger Zustimmung.“ | b |
 | Frankfurt am Main | HE | 756.021 | qualifiziert | Stadt Frankfurt am Main | Vorbehalt | „© Alle Rechte vorbehalten“ | a |
 | Düsseldorf | NW | 618.685 | einfach | Haus und Grund Düsseldorf und Umgebung e.V. und Mieterv | Speicherverbot | „© 2026 urheberrechtlich geschützt, Abdruck verboten“ | b |
@@ -116,6 +117,7 @@ DealPilot · Junker Solution
 | Nürnberg | BY | 529.508 | qualifiziert | Stadt Nürnberg (Erstellung EMA) | Speicherverbot | „Es ist nicht gestattet, ohne ausdrückliche Genehmigung die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und an …“ | a |
 | Duisburg | NW | 502.270 | qualifiziert | Mietspiegel-AG Stadt Duisburg (Erstellung DOMUS) | Speicherverbot | „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ | a |
 | Mannheim | BW | 318.035 | qualifiziert | Stadt Mannheim  | Speicherverbot | „Es ist nicht gestattet, ohne ausdrückliche Genehmigung des Fachbereichs Geoinformation und Stadtplanung, diese Veröffentlichung oder Teile daraus für gewerbliche Zwecke z …“ | a |
+| Karlsruhe | BW | 309.050 | qualifiziert | Stadt Karlsruhe, Amt für Stadtentwicklung | Vorbehalt | „Vervielfältigungen und Veröffentlichungen jeder Art … bleiben der Stadt Karlsruhe vorbehalten.“ (M5, PDF-S. 2) | a |
 | Münster | NW | 308.258 | qualifiziert | Stadt Münster  | Speicherverbot | „Alle Rechte vorbehalten. Der Mietspiegel einschließlich seines Titels ist urheberrechtlich geschützt. Jede Veröffentlichung und Verwertung außerhalb der Grenzen des Urheb …“ | a |
 | Augsburg | BY | 301.105 | qualifiziert | Stadt Augsburg (Erstellung EMA) | Speicherverbot | „Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Stadt die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speich …“ | a |
 | Wiesbaden | HE | 288.850 | einfach | Landeshauptstadt Wiesbaden | Speicherverbot | „Nachdruck verboten !“ | c |
@@ -129,8 +131,10 @@ DealPilot · Junker Solution
 | Ludwigshafen am Rhein | RP | 177.222 | qualifiziert | Stadt Ludwigshafen am Rhein | Speicherverbot | „Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfält …“ | a |
 | Leverkusen | NW | 168.581 | qualifiziert | Stadt Leverkusen | Speicherverbot | „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ | a |
 | Solingen | NW | 165.626 | einfach | Mieterbund Rheinisch-Bergisches Land e.V. | Vorbehalt | „Vervielfältigung über Druckerzeugnisse oder elektronische Medien, auch auszugsweise, wird zivil- und strafrechtlich verfolgt.“ | b |
+| Heidelberg | BW | 155.756 | qualifiziert | Stadt Heidelberg, Amt für Stadtentwicklung und Statistik | Vorbehalt | „Abdruck (auch auszugsweise) nur mit ausdrücklicher Genehmigung der Stadt Heidelberg.“ (M5, Impressum) | a |
 | Neuss | NW | 154.317 | einfach | Haus- | Vorbehalt | „Eine Veröffentlichung des Mietspiegels ist ohne die Genehmigung der o.g. Vereine nicht gestattet“ | b |
 | Regensburg | BY | 151.389 | qualifiziert | Stadt Regensburg | Vorbehalt | „Herausgeber und Layout: © Stadt Regensburg“ | a |
+| Ingolstadt | BY | 141.185 | qualifiziert | Stadt Ingolstadt | Speicherverbot | „Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (M5, PDF-S. 13) | a |
 | Würzburg | BY | 133.258 | qualifiziert | Stadt Würzburg (Erstellung EMA) | Speicherverbot | „Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfält …“ | a |
 | Heilbronn | BW | 131.986 | qualifiziert | Stadt Heilbronn | Vorbehalt | „Dieser Mietspiegel ist in allen Teilen urheberrechtlich geschützt. Alle Rechte vorbehalten.“ | a |
 | Göttingen | NI | 127.259 | einfach | Stadt Göttingen | Speicherverbot | „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ | c |
@@ -197,6 +201,8 @@ DealPilot · Junker Solution
 | Böblingen | BW | 51.483 | qualifiziert | Städte Böblingen und Sindelfingen | Speicherverbot | „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ | a |
 | Rastatt | BW | 50.741 | qualifiziert | Stadt Rastatt  | Vorbehalt | „Copyright © 2025 Stadt Rastatt. Alle Rechte vorbehalten. Abdruck (auch auszugsweise) nur mit ausdrücklicher Genehmigung der Stadt Rastatt.“ | a |
 | Ravensburg | BW | 50.628 | qualifiziert | Stadt Ravensburg | Speicherverbot | „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ | a |
+
+> M5 01.12.2026: München, Karlsruhe, Heidelberg (Vorbehalt, Wertedatei gesperrt) und Ingolstadt (Speicherverbot) nachgetragen; die Zählungen oben (Abschnitt Zahlen) sind der Stand von R9.
 
 ## Anhang B: Gesperrte Gemeinden unter 50.000 Einwohnern (53)
 

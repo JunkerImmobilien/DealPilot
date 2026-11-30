@@ -86,6 +86,9 @@ export function staedte() {
   for (const f of fs.readdirSync(path.join(MS, 'werte')).sort()) {
     if (!/^\d{8}\.json$/.test(f)) continue;
     const w = JSON.parse(fs.readFileSync(path.join(MS, 'werte', f), 'utf8'));
+    /* M5 01.12.2026 · kalibrierung: false = der Mittelwert ohne Merkmale ist kein typischer Wert der Stadt (Basis einer
+       Zu-/Abschlagsrechnung, z. B. München Grundpreis, Heidelberg Lagetyp 5), deshalb nicht als Kalibrierpunkt */
+    if (w.kalibrierung === false) continue;
     const gesperrt = JSON.stringify(w.freigabe || '').includes('gesperrt');
     const gr = gesperrt ? (gruppe[normName(w.gemeinde)] || null) : null;
     if (gesperrt && gr !== 'a' && gr !== 'c') continue;   /* Verbands-Mietspiegel (b) und unbekannte nie */

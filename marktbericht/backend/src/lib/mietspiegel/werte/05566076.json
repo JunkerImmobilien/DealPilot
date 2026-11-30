@@ -1,0 +1,391 @@
+{
+  "ags": "05566076",
+  "gemeinde": "Rheine",
+  "haus": {
+    "regel": "zuschlag",
+    "merkmal": {
+      "efh": "haus_efh_freistehend",
+      "zfh": "haus_zfh",
+      "dhh": "haus_dhh_rh",
+      "rh": "haus_dhh_rh"
+    },
+    "beleg": "S. 7 Nr. 6.2: Gebäudefaktoren „Mehrfamilienhäuser 1,00 · Gemischt genutzte Gebäude 1,03 · Zweifamilienhäuser/Einfamilienhäuser mit Einliegerwohnung 1,05 · Doppelhaushälften und Reihenhäuser 1,10 · freistehende Einfamilienhäuser Baujahr bis 1959 1,11 · Baujahr ab 1960 1,24“",
+    "lesart": "M5 01.12.2026: eigener Hausansatz des Mietspiegels als Gebäudefaktor, kein abgeleiteter Zuschlag"
+  },
+  "art": "qualifiziert",
+  "stand": "2026-07-01",
+  "erhebungsstichtag": "2024-07-01",
+  "gueltig_ab": "2026-07-01",
+  "gueltig_bis": "2028-06-30",
+  "quelle": {
+    "url": "https://www.rheine.de/media/www.rheine.de/org/med_1364/19144_mietspiegel_2026_a5_stand_2026-07-30.pdf",
+    "dokument": "Mietspiegel für nicht preisgebundene Wohnungen in der Stadt Rheine zum 01.07.2026 (Fortschreibung des Mietspiegels 2024)",
+    "seite": "5, 7, 13-17",
+    "lizenz": "keine Angabe im Dokument (Herausgeberin Stadt Rheine, Geschäftsstelle des Gutachterausschusses)",
+    "abgerufen": "2026-12-01"
+  },
+  "einheit": "eur_qm_nettokalt",
+  "form": "formel",
+  "rundung": 2,
+  "hinweis": "M5 01.12.2026: Formelgleichungen S. 16 (zwei Zweige bis 1959 und ab 1960), mittlere Ausstattung und Modernisierung je Baualtersklasse S. 15 Nr. 6.6, Standardwohnung S. 5 (Lagewert 330 €/m², Gebäudefaktor 1,0, kein Energieausweis vor 1960, Baujahreszuschlag 1,1 ab 2020 nur MFH, Indexfaktor 1,044). Lagewert = Bodenrichtwert 01.01.2024 der Zone (S. 8–12, Merkmal lagewert); ohne Angabe 330. Spanne ±2 % laut Genauigkeit der Funktionen (S. 4). Kein Rechtevermerk im Dokument. Die Mietwerttabelle S. 5 ist aus den Formeln gerechnet und dient nur als Gegenprobe.",
+  "formel": {
+    "geltung": {
+      "baujahr_von": null,
+      "baujahr_bis": 2024,
+      "wfl_von": null,
+      "wfl_bis": null
+    },
+    "zweige": [
+      {
+        "label": "Baujahre bis 1959",
+        "bedingung": {
+          "baujahr_von": null,
+          "baujahr_bis": 1959
+        },
+        "konstante": 25.0441,
+        "terme": [
+          {
+            "groesse": "baujahr",
+            "koeff": -0.0103
+          },
+          {
+            "groesse": "wfl",
+            "koeff": -0.0177
+          },
+          {
+            "groesse": "ausstattung",
+            "koeff": 0.2237
+          },
+          {
+            "groesse": "modernisierung",
+            "koeff": 0.0017
+          },
+          {
+            "groesse": "energieausweis",
+            "koeff": 0.9219
+          }
+        ],
+        "beleg": "S. 16 Formelgleichung Baujahre bis 1959 (mit und ohne Energieausweis)"
+      },
+      {
+        "label": "Baujahre ab 1960",
+        "bedingung": {
+          "baujahr_von": 1960,
+          "baujahr_bis": null
+        },
+        "konstante": -103.2954,
+        "terme": [
+          {
+            "groesse": "baujahr",
+            "koeff": 0.055
+          },
+          {
+            "groesse": "wfl",
+            "koeff": -0.0174
+          },
+          {
+            "groesse": "lagewert",
+            "koeff": 0.0033
+          },
+          {
+            "groesse": "ausstattung",
+            "koeff": 0.0651
+          },
+          {
+            "groesse": "modernisierung",
+            "koeff": 0.0791
+          }
+        ],
+        "beleg": "S. 16 Formelgleichung Baujahre ab 1960"
+      }
+    ],
+    "groessen": {
+      "ausstattung": {
+        "merkmal": "ausstattung_punkte",
+        "label": "Ausstattungspunkte",
+        "beleg": "S. 13–14 Nr. 6.4 Punkte, S. 15 Nr. 6.6 mittlere Ausstattung",
+        "standard_baujahr": [
+          {
+            "von": null,
+            "bis": 1909,
+            "wert": 10
+          },
+          {
+            "von": 1910,
+            "bis": 1919,
+            "wert": 10
+          },
+          {
+            "von": 1920,
+            "bis": 1929,
+            "wert": 10
+          },
+          {
+            "von": 1930,
+            "bis": 1939,
+            "wert": 9
+          },
+          {
+            "von": 1940,
+            "bis": 1949,
+            "wert": 10
+          },
+          {
+            "von": 1950,
+            "bis": 1959,
+            "wert": 7
+          },
+          {
+            "von": 1960,
+            "bis": 1969,
+            "wert": 10
+          },
+          {
+            "von": 1970,
+            "bis": 1979,
+            "wert": 10
+          },
+          {
+            "von": 1980,
+            "bis": 1989,
+            "wert": 11
+          },
+          {
+            "von": 1990,
+            "bis": 1999,
+            "wert": 11
+          },
+          {
+            "von": 2000,
+            "bis": 2009,
+            "wert": 11
+          },
+          {
+            "von": 2010,
+            "bis": 2019,
+            "wert": 13
+          },
+          {
+            "von": 2020,
+            "bis": null,
+            "wert": 14
+          }
+        ]
+      },
+      "modernisierung": {
+        "merkmal": "modernisierung_punkte",
+        "label": "Modernisierungspunkte",
+        "beleg": "S. 14 Nr. 6.5 Punkte, S. 15 Nr. 6.6 mittlere Modernisierung",
+        "standard_baujahr": [
+          {
+            "von": null,
+            "bis": 1909,
+            "wert": 5
+          },
+          {
+            "von": 1910,
+            "bis": 1919,
+            "wert": 5
+          },
+          {
+            "von": 1920,
+            "bis": 1929,
+            "wert": 4.25
+          },
+          {
+            "von": 1930,
+            "bis": 1939,
+            "wert": 5.75
+          },
+          {
+            "von": 1940,
+            "bis": 1949,
+            "wert": 3
+          },
+          {
+            "von": 1950,
+            "bis": 1959,
+            "wert": 2.5
+          },
+          {
+            "von": 1960,
+            "bis": 1969,
+            "wert": 3
+          },
+          {
+            "von": 1970,
+            "bis": 1979,
+            "wert": 2
+          },
+          {
+            "von": 1980,
+            "bis": 1989,
+            "wert": 2
+          },
+          {
+            "von": 1990,
+            "bis": 1999,
+            "wert": 2
+          },
+          {
+            "von": 2000,
+            "bis": 2009,
+            "wert": 1.5
+          },
+          {
+            "von": 2010,
+            "bis": 2019,
+            "wert": 0
+          },
+          {
+            "von": 2020,
+            "bis": null,
+            "wert": 0
+          }
+        ]
+      },
+      "lagewert": {
+        "merkmal": "lagewert",
+        "label": "Lagewert (Bodenrichtwert 01.01.2024, €/m²)",
+        "standard": 330,
+        "beleg": "S. 5 Standardwohnung „mittlerer Lagewert 330 €/m²“, S. 7 Nr. 6.3, Zonen S. 8–12"
+      },
+      "energieausweis": {
+        "merkmal": "energieausweis",
+        "label": "Energieausweis vorhanden",
+        "schalter": true,
+        "standard": 0,
+        "beleg": "S. 5 Standardwohnung „Energieausweis (vor 1960): nicht vorhanden“, S. 16"
+      }
+    },
+    "faktoren": [
+      {
+        "merkmal": "gemischt_genutzt",
+        "wert": 1.03,
+        "label": "Gebäudefaktor gemischt genutztes Gebäude",
+        "beleg": "S. 7 Nr. 6.2"
+      },
+      {
+        "merkmal": "haus_zfh",
+        "wert": 1.05,
+        "label": "Gebäudefaktor Zweifamilienhaus/Einfamilienhaus mit Einliegerwohnung",
+        "beleg": "S. 7 Nr. 6.2"
+      },
+      {
+        "merkmal": "haus_dhh_rh",
+        "wert": 1.1,
+        "label": "Gebäudefaktor Doppelhaushälfte/Reihenhaus",
+        "beleg": "S. 7 Nr. 6.2"
+      },
+      {
+        "merkmal": "haus_efh_freistehend",
+        "wert": 1.11,
+        "bedingung": {
+          "baujahr_von": null,
+          "baujahr_bis": 1959
+        },
+        "label": "Gebäudefaktor freistehendes Einfamilienhaus bis 1959",
+        "beleg": "S. 7 Nr. 6.2"
+      },
+      {
+        "merkmal": "haus_efh_freistehend",
+        "wert": 1.24,
+        "bedingung": {
+          "baujahr_von": 1960,
+          "baujahr_bis": null
+        },
+        "label": "Gebäudefaktor freistehendes Einfamilienhaus ab 1960",
+        "beleg": "S. 7 Nr. 6.2"
+      },
+      {
+        "wert": 1.1,
+        "bedingung": {
+          "baujahr_von": 2020,
+          "baujahr_bis": null
+        },
+        "ausser_merkmale": [
+          "gemischt_genutzt",
+          "haus_zfh",
+          "haus_dhh_rh",
+          "haus_efh_freistehend"
+        ],
+        "label": "Baujahreszuschlag Mehrfamilienhaus ab 2020",
+        "beleg": "S. 16 „Baujahr ab 2020 Baujahreszuschlag: 1,1“"
+      },
+      {
+        "wert": 1.044,
+        "label": "Indexfaktor (Fortschreibung 01.07.2026)",
+        "beleg": "S. 4 Nr. 5 und S. 16"
+      }
+    ],
+    "spanne": {
+      "unten_pct": -2,
+      "oben_pct": 2,
+      "beleg": "S. 4 Nr. 5: „Genauigkeit von +/-2,0 %“"
+    }
+  },
+  "pruefbeispiele": [
+    {
+      "eingabe": {
+        "baujahr": 1938,
+        "wfl": 80,
+        "merkmale": {
+          "ausstattung_punkte": 8,
+          "modernisierung_punkte": 5.75,
+          "energieausweis": false
+        }
+      },
+      "erwartet": {
+        "unten": 5.6,
+        "mittel": 5.71,
+        "oben": 5.82
+      },
+      "seite": "17",
+      "art": "anwendungsbeispiel",
+      "anmerkung": "S. 17 Beispielrechnung bis 1959: 5,71 €/m²"
+    },
+    {
+      "eingabe": {
+        "baujahr": 1986,
+        "wfl": 95,
+        "merkmale": {
+          "lagewert": 350,
+          "ausstattung_punkte": 13,
+          "modernisierung_punkte": 0
+        }
+      },
+      "erwartet": {
+        "unten": 6.43,
+        "mittel": 6.56,
+        "oben": 6.69
+      },
+      "seite": "17",
+      "art": "anwendungsbeispiel",
+      "anmerkung": "S. 17 Beispielrechnung ab 1960: 6,56 €/m²"
+    },
+    {
+      "eingabe": {
+        "baujahr": 1960,
+        "wfl": 60
+      },
+      "erwartet": {
+        "unten": 5.57,
+        "mittel": 5.68,
+        "oben": 5.79
+      },
+      "seite": "5",
+      "art": "rechenweg",
+      "anmerkung": "Standardwohnung S. 5 (Lagewert 330, Ausstattung 10, Modernisierung 3), Mietwerttabelle Mittelwert 5,68"
+    },
+    {
+      "eingabe": {
+        "baujahr": 2025,
+        "wfl": 70
+      },
+      "erwartet": null,
+      "seite": "4",
+      "art": "tabellenzelle",
+      "anmerkung": "Auswertung Baujahre bis 2024"
+    }
+  ]
+}

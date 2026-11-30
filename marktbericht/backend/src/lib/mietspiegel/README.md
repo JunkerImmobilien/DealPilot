@@ -280,6 +280,15 @@ schreibt, muss nichts davon kennen.
 | `spanne.baujahr_klassen[].merkmal` (v3261) | beide | eine Spannen-Klasse zählt nur, wenn `objekt.merkmale[merkmal]` wahr ist; sonst gilt die nächste passende Klasse der Liste (gebundene Klasse also VOR die allgemeine stellen) | Wolfsburg: vor 1961 mit Denkmalschutz 5,72/7,31 statt 5,87/6,85 |
 | Route `merkmale=name:wert` (v3261) | Route | neben Schaltern `a,b` auch `name:wert` für Auswahl-Merkmale und Beträge (Dezimalpunkt) | `merkmale=waermedaemmung:2_seit_2016,aufzug` |
 | `pruefbeispiele[].art` | alle | zusätzlich `rechenweg`: kein Zahlenbeispiel im Dokument, nach seinem Rechenweg aus den Tabellen gerechnet (mit `anmerkung`) | Leipzig |
+| `spanne.lage` (M5, 01.12.2026) | beide | Spanne je Lage: `{ schluessel: { unten_abs, oben_abs } }` (oder `_pct`), greift, wenn `objekt.lage` den Schlüssel (oder einen Namen aus `spanne.lage_aliase`) trifft; sonst gilt die Grundspanne des Blocks | München: zentrale Lagen −3,71/+3,80 statt −2,81/+2,77 |
+| `kalibrierung: false` + `kalibrierung_grund` (M5) | Kopf | Die Datei rechnet ganz normal, zählt aber nicht als Kalibrierpunkt des DealPilot-Mietmodells (`tools/mietmodell-regional-ableiten.mjs`), weil der Wert ohne Merkmale kein typischer Wert der Stadt ist (Basis einer Zuschlagsrechnung) | München (Grundpreis), Heidelberg (Lagetyp 5) |
+
+**Formel-Mietspiegel (M5, 01.12.2026):** Die Liste „Regression/Online-Rechner“ der Lückenliste (53 Städte ab 50.000 Einwohnern)
+ist keine Lücke der Rechenform, die Formen `regression` und `tabelle` decken sie ab. Entscheidend sind die Rechte: 46 der 53
+haben ein Speicherverbot (Faktor nur nach dem M4-Verfahren), Ingolstadt ebenfalls (neu belegt). Eingebaut, gesperrt (Vorbehalt):
+München (Tabelle 2 Grundpreis × Tabelle 3 €-Zuschläge, Spanne je Lage), Karlsruhe (Baujahr × Lage × Ausstattung × Fläche,
+990 Felder, Spannenmitte), Heidelberg (Basistabelle je m² × %-Zuschläge, Spanne ±24 %). Einzelheiten:
+`Dateien/Register/Formel-Mietspiegel-Rechte-2026-12-01.md`.
 
 **Rechenreihenfolge (beide Formen):** Mittelwert = Basis bzw. Zellwert × Gesamtfaktor × (1 + Σ pct/100)
 + Σ €/m², auf `rundung` gerundet; danach die Spanne auf diesen Mittelwert. Hat die Tabelle eigene
