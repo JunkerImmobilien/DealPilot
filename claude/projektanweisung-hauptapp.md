@@ -46108,3 +46108,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** Staging f1fc52843, Rückmerge 95c81a2e0. Prod 63383ce99, Version 3f7c0d59e.
 - **Nachweis:** markt-messung-pruefen 32 grün (14 Gegenproben) auf staging und main. Migration 030 auf Staging und Prod angewandt, Takt mit neuer Schwelle angemeldet, Prod version.json patch 269, Admin-Buster v5320g2 live. Staging-Auswertung 77 Zeilen, 15 belastbar. Überlappung gemessen (562 Staging-Berichte): Median 22 %, oberes Viertel ab 50 % gemeinsame Vergleichsobjekte je Gemeinde.
 - **Rest:** Entdopplung über Angebotskennungen offen (Lizenz, Marcel nach GeoMap-Bestätigung Dezember). Miete hat keine Vergleichsliste, nur die Kennzahl. Verwendung in Miete, Wert, Abschlag entscheidet Marcel.
+
+
+### Rollout 1.0.270 · v5330g3 Mietangebote je Kundenbericht mitholen (30.11.2026)
+- **Was:** Bis zu 10 Mietangebote mit Details je Kundenbericht (`GEOMAP_REPORT_MIET_LISTINGS`, Standard 10, 0 = aus), nur zusammengefasst je Größenklasse in `mb.angebot_miete_messung`, danach aus dem Bericht entfernt. Nicht in NUR_WERT. Marcel: „ja ruf die gleich mit ab“.
+- **Commit:** staging 68d4537d1, main 9f47a426c + dc2f501f6, Rückmerge 0a49eee8e.
+- **Nachweis:** Preis gemessen 0,10 € je 10 Details (Kontostand Staging). Kettenprobe im Staging-Container: 10 geholt, 1 Messzeile aus 8 Angeboten. markt-messung-pruefen 37 grün auf staging und main. Prod mb-backend neu gebaut, Schalter 10, version.json patch 270.
+- **Rest:** Mehrkosten etwa 0,10 € je Kundenbericht. Das mb-Backend kennt keine Testkonten (gilt auch für die Kaufliste).
