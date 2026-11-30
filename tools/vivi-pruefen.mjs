@@ -1727,6 +1727,11 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   const ohne = mapping.nachVivi(Object.assign({}, basis, { d2_tf_mon: '', d2_tz_pct: '', d2_type: 'annuitaet' }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
   const d2o = (ohne.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
   ok(!d2o.notes && d2o.repayment_free_months == null, 'T3-10 Gegenprobe: Darlehen II ohne KfW-Angaben bleibt wie bisher');
+  const gepl = mapping.nachVivi(Object.assign({}, basis, { _mfh: { einheiten: [{ nr: '6', lage: '2. OG', wfl: '74', ist: '655', status: 'vermietet', mv_beginn: '2017-11-01',
+    erhoehungen: [{ datum: '2027-02-01', art: '558', von: 655, auf: 679 }] }] } }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const m6 = (gepl.einheiten[0] || {}).miete || {};
+  ok(m6.rent === 655 && !(m6.aenderungen || []).length && !gepl.hinweise.some((h) => /passen die Mieterhöhungen nicht/.test(h)),
+    'T3-11 geplante Erhöhung 01.02.2027: heutige Miete 655 €, kein „passen nicht“, die Planung bleibt bei Mieterhöhung in ViVi');
 }
 
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));

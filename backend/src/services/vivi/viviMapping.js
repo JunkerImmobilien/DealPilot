@@ -283,7 +283,9 @@ function nachVivi(daten, opt) {
       } else hinweise.push('Bei ' + name + ' fehlen Angaben zur Staffel (nächste Anpassung, Höhe, Rhythmus oder offene Stufen). In ViVi steht nur die Vertragsart.');
     }
     /* v4210 · Anfangsmiete und Erhoehungen dieses Vertrags (siehe vertragsKette) */
-    const kette = beginn ? vertragsKette(erhoehungenSortiert(erhListe), beginn, null, ist) : { aenderungen: [] };
+    /* v5350t3 · nur Erhöhungen bis heute: eine geplante (Datum in der Zukunft, Musterpark 21 WE 6 ab 01.02.2027) liess die Kette
+       nicht aufgehen, ViVi bekam dann die heutige Miete ab Mietbeginn ohne den Verlauf. Geplante gehen über „Mieterhöhung in ViVi“. */
+    const kette = beginn ? vertragsKette(erhoehungenSortiert(erhListe), beginn, heuteIso(opt.jetzt), ist) : { aenderungen: [] };
     if (kette && kette.aenderungen.length) { m.rent = rund(kette.anfang); m.aenderungen = kette.aenderungen; }
     else if (!kette) hinweise.push('Bei ' + name + ' passen die Mieterhöhungen nicht zur heutigen Miete. In ViVi steht die heutige Miete ab Mietbeginn.');
     /* v4050 · Zielmiete (Zielbild €/m² × Fläche) als target_rent, in ViVi rein informativ */
