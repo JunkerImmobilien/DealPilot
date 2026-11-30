@@ -11444,6 +11444,26 @@
     css(); stopp(); kennungenAufloesen();   /* v3502 */
     try { document.documentElement.classList.add('dpm-laeuft'); if (STUDIO) document.documentElement.classList.add('dpm-studio'); } catch (e) {}
     var g = lauf = Date.now(); _aktiv = D;
+    /* v5210v3 · Sperre gegen den falschen Modus (30.11.2026): M11 und Modul 31 liefen live mit der Seite
+       „Für dieses Objekt passt der Modus nicht“, weil das Demo-Objekt auf Selbst nutzen stand. Steht der
+       Eigennutzer-Modus an (body.eig-obj) und das Drehbuch ist kein Eigennutzer-Drehbuch, oder erscheint eine
+       Sperrseite, bricht der Lauf ab: window.DPM_SPERRE, Nachricht „sperre“ ans Studio, rote Karte. */
+    window.DPM_SPERRE = null;
+    var wache = setInterval(function () {
+      if (g !== lauf) { clearInterval(wache); return; }
+      var grund = null;
+      try {
+        if (!D.eigennutzer && document.body.classList.contains('eig-obj')) grund = 'Eigennutzer-Modus am Objekt ' + (window._currentObjKey || '');
+        var p = document.getElementById('eig-panel');
+        if (!grund && p && p.offsetWidth && /passt der Modus nicht/.test(p.textContent || '')) grund = 'Sperrseite: Modus passt nicht';
+      } catch (e) {}
+      if (!grund) return;
+      clearInterval(wache); window.DPM_SPERRE = grund; console.error('[messe] SPERRE ' + grund);
+      anStudio({ type: 'sperre', text: grund });
+      stopp();
+      try { karte('<h1>Aufnahme gestoppt</h1><p>' + esc2(grund) + '</p>'); } catch (e) {}
+    }, 700);
+    function esc2(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
     var b = el('dpm-stopp', 'button'); b.type = 'button'; b.textContent = '■'; b.title = 'Drehbuch beenden (Esc)'; b.onclick = stopp;
     document.addEventListener('keydown', esc, true);
     var n = D.szenen.length;
