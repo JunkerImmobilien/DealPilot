@@ -42,6 +42,10 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - Preis-Score Eigennutzer bei Kauf oder Bau vor vielen Jahren (Habighorst: Kosten 2009 gegen heutigen Wert).
 - Amtliches Zahlenbeispiel zu § 50 (ImmoWertA) beschaffen, Prüfer A-ERB2.
 
+## → Marktkennzahlen je Kreis (G1, 30.11.2026, Prod 1.0.268, Verwendung entscheidet Marcel)
+- Seit 1.0.268 sammelt jeder Kundenabruf Miete und Kauf je m² (entdoppelt), ein Monatslauf schreibt `mb.markt_kennzahl_kreis` (belastbar ab 20). Offen für Marcel, nach der GeoMap-Bestätigung im Dezember: Faktor Neuvermietung je Kreis statt × 1,20 (Untergrenze 1,20), Mietspiegel-Näherung mit eigener Angebotsmiete, Angebotsabschlag je Kreis.
+- Prod zeigt 0 Mietmessungen seit 26.11.: einmal lesend prüfen, ob dort seither ein Kundenbericht mit GeoMap lief (`marktbericht_cost_log` gegen `mb.angebot_miete_messung`).
+
 ## → Finanzierung und Steuer (F2, 30.11.2026, Staging, wartet auf Abnahme)
 - **30.11.2026 · F2 v5250f2 (`b01f877ec`, Staging):** Fragen 1 bis 5 und 17: Verlustrücktrag § 10d (Steuertabelle 2026-1211 erklärt und behoben), KfW tilgungsfrei und Tilgungszuschuss in Darlehen II, KfW-Zusage als Darlehen II einlesen, Zahlungsjahr § 11 für Einzelrechnungen, Beleg ersetzt Plan bis zu seiner Höhe, Notar und Grundbuch exakt nach GNotKG, Zinsbescheinigung angesetzt. Einzelheiten in wissen/2026-11-30.md.
 - **Offen · Marcel entscheidet:** Verzicht auf den Verlustrücktrag als Wahl anbieten? Tilgungszuschuss steuerlich abbilden (AfA-Basis bzw. Werbungskosten)?
