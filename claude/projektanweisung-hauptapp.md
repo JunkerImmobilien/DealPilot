@@ -46140,3 +46140,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commits:** b21e21558, 5acd3a80a, 20c532603, 74c7323d9, b7afb6308, 3751c48d9.
 - **Nachweis:** vivi-pruefen 365/365, jahresbuch 68/68 (5 neue Staffel-Fälle), mietpotenzial 318/318, gesamtflow 97/97, buster sauber; Browser: 1211 DSCR 1,41 an beiden Stellen, WE 4 810 €, Kaltmiete 5.409, PDF/Web/Profi Bericht 630 je 421.574 €.
 - **Rest:** Index-Anpassung bleibt manuell; Staffel bei Einzelobjekten (ETW ohne Einheitenliste) nicht automatisch.
+
+### Rollout v5390t5 (Staging, 30.11.2026) · ViVi „in ViVi gelöscht“
+- **Was:** Status `geloescht` statt stummer Lösung (Migration 136), Hinweis und Neu anlegen bzw. Verknüpfen in Deal-Aktion und Bestandsliste. KfW-Tilgungszuschuss zusätzlich in der Darlehensbezeichnung, weil ViVi `notes` nicht zurückliefert.
+- **Commit:** 36aefd10a (staging), Backend neu gebaut, Migration 136 angewandt.
+- **Nachweis:** vivi-pruefen 375 grün (T5-1 bis T5-10, Gegenprobe rot). 8 Staging-Verknüpfungen über den neuen Code auf `geloescht`, Objekte md5-gleich.
+- **Rest:** Prod erst mit dem nächsten Rollout. Musterpark 21 in ViVi trägt den Zuschuss nur in den (unsichtbaren) Notizen.
