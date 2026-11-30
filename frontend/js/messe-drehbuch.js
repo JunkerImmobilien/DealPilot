@@ -7345,7 +7345,7 @@
           'Der Gebäudeanteil: vierundfünfzig Komma drei eins Prozent. Nur dieser Teil des Kaufpreises wird abgeschrieben, denn der Boden nutzt sich nicht ab. Den Anteil kann DealPilot auch mit der Arbeitshilfe des Bundesfinanzministeriums aufteilen — dazu gibt es ein eigenes Video.',
           async function () { await kmTipp('geb_ant', KM.gebAnt); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
         var afaVor = kmOpt('afa_satz');
-        await kmEingabe(s, feldVon('afa_satz'), 'Der AfA-Satz', 'Vorgabe: ' + afaVor + '. Unser Haus ist von ' + KM.baujahr + ', wir wählen <b>2,5 % · Baujahr vor 1925</b>.',
+        await kmEingabe(s, function () { return q('#afa_satz'); }, 'Der AfA-Satz', 'Vorgabe: ' + afaVor + '. Unser Haus ist von ' + KM.baujahr + ', wir wählen <b>2,5 % · Baujahr vor 1925</b>.',
           { was: 'Den AfA-Satz: 2,5 % linear.', warum: 'Fertigstellung vor 1925: 2,5 %, danach 2 % (§ 7 Abs. 4 EStG).', folge: 'Das Gebäude wird in 40 statt 50 Jahren abgeschrieben.' },
           'Der AfA-Satz. Vorgegeben sind zwei Prozent, der Regelfall. Der Satz richtet sich aber nach dem Jahr der Fertigstellung: für Gebäude, die vor neunzehnhundertfünfundzwanzig fertig wurden, gelten zweieinhalb Prozent. Unser Haus ist von ' + KM.baujahr + ', also wählen wir zweieinhalb Prozent.',
           async function () { await kmWahl('afa_satz', '2.5'); try { if (typeof window.calc === 'function') window.calc(); } catch (e) {} });
@@ -8408,7 +8408,7 @@
       if (blH()) {
         var blN = blH().nextElementSibling, blT = blN && blN.querySelectorAll('li').length ? [].map.call(blN.querySelectorAll('li'), r6Text).join(' · ') : r6Text(blN);
         DPM_KU.messung.baulastenVorher = blT;
-        await luZeige(function () { return blH().nextElementSibling || blH(); }, 8);
+        await zeigeGruppe(blH, function () { return blH().nextElementSibling || blH(); }, 8);   /* V1 · Überschrift mit Inhalt, der Inhalt allein war ein leerer Streifen */
         await kmSag(s, 'Baulasten', '<b>Nicht im Grundbuch</b>, ' + luKurz(blT.replace(/^Baulasten stehen nicht im Grundbuch, sondern /, 'sondern '), 120),
           'Und ein Block, den man leicht vergisst: die Baulasten. Sie stehen nicht im Grundbuch, sondern im Baulastenverzeichnis der Bauaufsicht. ' + (/liegt nicht vor/.test(blT) ? 'Eine Auskunft liegt hier noch nicht vor — wir reichen sie gleich nach.' : luKurz(blT, 160)), LU_NACH,
           { was: 'Nichts.', warum: 'Eine Baulast kann ein Grundstück stärker binden als jede Grundschuld.', folge: 'Die Auskunft gehört zu den Unterlagen.' });
@@ -8511,7 +8511,7 @@
       var blN = blH().nextElementSibling, blT = blN && blN.querySelectorAll('li').length ? [].map.call(blN.querySelectorAll('li'), r6Text).join(' · ') : r6Text(blN);
       DPM_KU.messung.baulastenNachher = blT;
       if (!/liegt nicht vor/.test(blT)) {
-        await luZeige(function () { return blH().nextElementSibling || blH(); }, 8);
+        await zeigeGruppe(blH, function () { return blH().nextElementSibling || blH(); }, 8);   /* V1 · Überschrift mit Inhalt, der Inhalt allein war ein leerer Streifen */
         await kmSag(s, 'Baulasten', '<b>' + luKurz(blT, 160) + '</b>',
           'Und der Block Baulasten ist jetzt gefüllt, aus der Auskunft der Bauaufsicht: ' + luKurz(blT, 200), LU_NACH,
           { was: 'Nichts.', warum: 'Eine Baulast bindet auch den Käufer.', folge: 'Steht vor dem Kauf auf dem Tisch, nicht danach.' });
