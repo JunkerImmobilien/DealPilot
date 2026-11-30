@@ -1,7 +1,0 @@
-{
-  "_zweck": "Bewusst offene Befunde von tools/dhh-pruefen.mjs. Jeder Eintrag braucht Grund und Frist. Nach Ablauf zählt der Befund wieder rot.",
-  "offen": [
-    { "kennung": "R2-hauscheck", "seit": "2026-11-30", "bis": "2026-12-14",
-      "grund": "Haus-Check mit Objektart und Haus-Regel des Mietspiegels steht nur auf Staging, Prod wartet auf Marcels Entscheidung (Werte verschieben sich, D5/D6)" }
-  ]
-}

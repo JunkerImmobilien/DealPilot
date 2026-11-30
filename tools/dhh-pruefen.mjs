@@ -224,7 +224,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const ms = rd('backend/src/routes/marketStats.js') + '\n' + rd('backend/src/services/hausCheckMiete.js'), ek = rd('frontend/js/eigennutzer-kern.js');   /* D8 · vglAus liegt in services/hausCheckMiete.js */
   if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: hausRegel/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
   if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && ek.includes('d.hausZuschlagPct = ')) ok('I R2 Haus-Check schickt die Objektart und rechnet mit der Haus-Regel der Route (D7, kein eigener Zuschlag)'); else fehlOffen('R2-hauscheck', 'I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
-  const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart \}/.test(rd(p)));
+  const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart[ ,}]/.test(rd(p)));   /* D10 · danach darf ort folgen */
   if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehlOffen('R2-hauscheck', 'I R2 ohne Objektart: ' + aufr.join(', '));
   /* Mapper · Einliegerwohnung */
   const rE = ri({ objart: 'Einfamilienhaus mit Einliegerwohnung', wfl: '195' });
