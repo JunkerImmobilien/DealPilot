@@ -1521,6 +1521,48 @@ fallB('B60', () => {
     Fk.fuehrend === 'vergleichswert' && Fk.kopfwert === C.faelle.etw.argumente[3].market_value.estimated, JSON.stringify({ f: Fk.fuehrend, k: Fk.kopfwert }));
 }
 
+/* ══ v5450a2 · B60x ANGEBOTSWERT IMMER DANEBEN (Wunsch Portfolio-Strategie, 30.11.2026) ════════
+   Der Angebotswert geht als eigenes Feld mit, auch neben einem amtlichen Wert. Er aendert weder
+   das fuehrende Verfahren noch eine Zahl des Quercheck. Bericht- und Verlaufsweg liefern dasselbe. */
+{
+  const AW = await lade('lib/angebotswert_ausgabe.js');
+  const mvE = C.faelle.etw.argumente[3].market_value;
+  const amt = ccFall('etw', (a) => { a[4].register_vergleichsfaktor = { verfuegbar: true, wert_eur: 182500, faktor_qm: 2500,
+    rechenweg: 'Prüfer', ausschuss: 'Prüfer-Ausschuss' }; });
+  const vorher = JSON.stringify(amt);
+  const a1 = AW.angebotswertAusBericht({ crossCheck: amt, valuation: C.faelle.etw.argumente[3], ref: C.faelle.etw.argumente[0], sale: { sample_size: 42 } });
+  pruefe('B', 'B60x', 'amtlich + Angebotswert: Feld da, nicht führend, Stufe M, Wert = Angebotsindikation nach Abschlag',
+    a1.verfuegbar === true && a1.fuehrend === false && a1.stufe === 'M' && a1.wert_eur === Math.round(mvE.estimated) && a1.anzahl_angebote === 42,
+    JSON.stringify({ v: a1.verfuegbar, f: a1.fuehrend, w: a1.wert_eur }));
+  wert('B', 'B60x', 'Abweichung zum amtlichen Vergleichswert (Angebot/amtlich − 1)', a1.abweichung_zum_amtlichen_vergleichswert_pct,
+    Math.round((Math.round(mvE.estimated) / 182500 - 1) * 1000) / 10, 0.11);
+  pruefe('B', 'B60x', 'Quercheck unverändert: führendes Verfahren amtlich, Vergleichswert 182.500, nichts mutiert',
+    JSON.stringify(amt) === vorher && amt.verfahrenswahl.basis === 'kaufpreise' && amt.comparison.vergleichswert_eur === 182500);
+  const m = ccFall('etw');
+  const a2 = AW.angebotswertAusBericht({ crossCheck: m, valuation: C.faelle.etw.argumente[3], ref: C.faelle.etw.argumente[0] });
+  pruefe('B', 'B60x', 'Stufe M: Angebotswert führt, keine Abweichung zu sich selbst',
+    a2.fuehrend === true && a2.fuehrender_wert_eur === null && a2.abweichung_zum_fuehrenden_wert_pct === null);
+  const d = ccFall('demo');
+  const a3 = AW.angebotswertAusBericht({ crossCheck: d, valuation: C.faelle.demo.argumente[3], ref: C.faelle.demo.argumente[0] });
+  pruefe('B', 'B60x', 'MFH: Ertragswert führt, Angebotswert daneben mit Abweichung zum Ertragswert',
+    a3.verfuegbar && a3.fuehrend === false && a3.fuehrendes_verfahren === 'ertragswert' && a3.fuehrender_wert_eur === Math.round(d.ertragswert.value_eur)
+      && a3.abweichung_zum_fuehrenden_wert_pct != null, JSON.stringify({ fv: a3.fuehrendes_verfahren, fw: a3.fuehrender_wert_eur, s: a3.segment, v: a3.verfuegbar }));
+  const g = AW.angebotswertAusgabe({ segment: AW.segmentAusArt('gewerbe'), wert: 500000 });
+  pruefe('B', 'B60x', 'Gewerbe: kein Angebotswert, Grund objektart', g.verfuegbar === false && g.grund === 'objektart');
+  const k = AW.angebotswertAusgabe({ segment: 'etw', wert: null });
+  pruefe('B', 'B60x', 'ohne Angebotspreise: null mit Grund', k.verfuegbar === false && k.grund === 'keine_angebote');
+  /* Verlaufsweg (GET /objects/history, Spalten) = Berichtsweg */
+  const zeile = { angebotswert_eur: mvE.estimated, market_value: mvE.estimated, market_value_low: mvE.low, market_value_high: mvE.high,
+    market_value_roh: mvE.angebot_abschlag && mvE.angebot_abschlag.roh ? mvE.angebot_abschlag.roh.estimated : null,
+    angebot_abschlag_pct: mvE.angebot_abschlag ? mvE.angebot_abschlag.pct : null, angebot_abschlag_herkunft: mvE.angebot_abschlag ? mvE.angebot_abschlag.herkunft : null,
+    angebote_anzahl: 42, living_area: C.faelle.etw.argumente[0].living_area, property_type: 'wohnung',
+    fuehrend: 'vergleichswert', fuehrend_basis: 'kaufpreise', vergleichswert_eur: 182500, amtlicher_vergleich_eur: 182500, amtlicher_vergleich_art: 'vergleichsfaktor_register' };
+  const a4 = AW.angebotswertAusVerlauf(zeile);
+  const ohne = (o) => { const c = { ...o }; delete c.stand; delete c.segment; return JSON.stringify(c); };
+  pruefe('B', 'B60x', 'Verlaufsweg liefert dasselbe Feld wie der Berichtsweg', ohne(a4) === ohne(a1), ohne(a4).slice(0, 200) + ' | ' + ohne(a1).slice(0, 200));
+  pruefe('B', 'B60x', 'keine Datenquelle im Feld', !/ImmoScout|Immowelt|GeoMap|RealEstatePilot|ImmoMetrica/i.test(JSON.stringify([a1, a2, a3, a4])));
+}
+
 /* ══ v3265 · B63 WERT JE WOHNUNG BEI AUFTEILUNG AUS DEM LETZTEN ABRUF „MARKTPREISE" ═══════════
    Marcel 09.11.2026: aufgeteilt → je Wohnung das Vergleichswertverfahren (Angebotspreise minus
    Abschlag, indikativ), der Ertragswert stützend. Ohne abgerechneten Abruf nimmt der freie Lauf

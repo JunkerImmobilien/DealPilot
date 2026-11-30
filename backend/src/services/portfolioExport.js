@@ -101,6 +101,9 @@ function _verlaufPunkt(x) {
     bodenwert_eur: _zahl(x.sw_bodenwert_eur),
     vergleichswert: (vw != null || _zahl(x.irw_vergleichswert_eur) != null) ? { eur: vw, amtlich: x.vergleichsfaktor_amtlich === true,   /* v3157a: boolean, nicht Zahl */
       irw_eur: _zahl(x.irw_vergleichswert_eur), ausschuss: x.vergleich_ausschuss || null, hinweis: x.vergleich_hinweis || null } : null,
+    /* v5450a2 · Wunsch Portfolio-Strategie: der Angebotswert als eigenes Feld, auch neben einem amtlichen Wert.
+       Gebaut im Marktbericht-Dienst (lib/angebotswert_ausgabe.js), hier nur durchgereicht - keine zweite Rechnung. */
+    angebotswert: (x.angebotswert && typeof x.angebotswert === 'object') ? x.angebotswert : null,
     lzs: x.lzs_pct != null ? { pct: _zahl(x.lzs_pct), stufe: x.lzs_stufe || null, zweig: x.lzs_zweig || null, jahr: x.lzs_berichtsjahr || null, aus_register: x.lzs_aus_register === true } : null,
     rnd_jahre: _zahl(x.sw_rnd_jahre), gnd_jahre: _zahl(x.gnd_jahre),
     fuehrend: x.fuehrend ? { verfahren: x.fuehrend, grund: x.fuehrend_grund || null, quelle: x.fuehrend_quelle || null } : null,

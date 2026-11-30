@@ -59,6 +59,7 @@ import { stichtagVon, stichtagJahr, stichtagIso } from '../lib/stichtag.js';
 import { vergleichsmieteKontext } from '../lib/mietanker_kontext.js';   /* v3343 · Vergleichsmiete der Wohnung */
 import { mietpreisbremseFuer as _mpbFuer } from '../lib/kappung.js';   /* einzelcheck-9 */
 import { vergleichsmieteAuszug, zielAusAuszug } from '../lib/vergleichsmiete_auszug.js';   /* v3944 · Einzel-Check: nur die Vergleichsmiete aus dem Quercheck */
+import { angebotswertAusBericht } from '../lib/angebotswert_ausgabe.js';   /* v5450a2 */
 import { regVfEingabe, regVfErgebnis } from '../lib/vergleichsfaktor_eingabe.js';   /* v3200 */   /* v3010 · Wertermittlungsstichtag */
 
 /* v3043 · Fortschreibungsfaktor der Zensus-Miete zum Stichtag an den Zensus-Block haengen */
@@ -1763,6 +1764,10 @@ export const ReportOrchestrator = {
       catch (e) { step('vergleichsmiete: fehler ' + e.message); }
     }
     let crossCheck = CrossCheckService.compute(ref, landValue, rent, valuation, _wertParams);
+    /* v5450a2 · Wunsch Portfolio-Strategie: der Angebotswert geht als eigenes Feld mit, auch neben einem amtlichen
+       Wert (lib/angebotswert_ausgabe.js). Keine neue Rechnung, kein Abruf - das fuehrende Verfahren bleibt. */
+    try { if (crossCheck) crossCheck.angebotswert = angebotswertAusBericht({ crossCheck, valuation, ref, sale }); }
+    catch (e) { step('angebotswert: fehler ' + e.message); }
     /* === v5300h2 · ERBBAURECHT AM FUEHRENDEN VERFAHREN (Marcel 30.11.2026, Habighorst 17) ===
        Die erste Rechnung oben steht an der Marktpreisindikation, weil der Quercheck dort noch nicht
        gerechnet ist. Massgeblich ist aber der Wert des fiktiven Volleigentums aus dem FUEHRENDEN
