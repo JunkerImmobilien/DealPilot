@@ -1815,5 +1815,27 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   ok(((nkPl2.einheiten[0] || {}).miete || {}).monthly_utility_costs === 6, 'T3-17 Gegenprobe ohne umlagef: Kostenfelder wie bisher (6 €)');
 }
 
+/* ── VH8 · v5450v8 (30.11.2026): Häuser mit Einheiten (DHH/EFH optional, ZFH fest) gehen wie das MFH an ViVi ── */
+{
+  const basis = { str: 'Musterstraße', hnr: '2', plz: '12345', ort: 'Musterstadt', kp: '320000', kaufdat: '2024-03-01', baujahr: '1975' };
+  const zwei = { einheiten: [{ wfl: '110', ist: '780', lage: 'EG', mv_beginn: '2024-04-01' }, { wfl: '65', ist: '480', lage: 'DG', mv_beginn: '2024-04-01' }] };
+  ['DHH', 'EFH', 'ZFH'].forEach(function (a) {
+    const pl = mapping.nachVivi(Object.assign({}, basis, { objart: a, _mfh: zwei }), { musterAnschrift: true });
+    ok(pl.ok && pl.einheiten.length === 2, 'VH8-' + a + ' mit 2 erfassten Einheiten: 2 Einheiten an ViVi (' + pl.einheiten.length + ')');
+    ok(pl.einheiten.every(function (e) { return e.miete && e.miete.rent > 0 && e.miete.unit_square_meters > 0; }), 'VH8-' + a + ' je Einheit Miete und Fläche');
+    const ohne = mapping.nachVivi(Object.assign({}, basis, { objart: a, wfl: '175', nkm: '1200' }), { musterAnschrift: true });
+    ok(ohne.einheiten.length === 1, 'VH8-' + a + ' ohne Einheiten: eine Einheit wie bisher (' + ohne.einheiten.length + ')');
+  });
+  ok(mapping.nachVivi(Object.assign({}, basis, { objart: 'RH', _mfh: zwei }), { musterAnschrift: true }).einheiten.length === 1, 'VH8-RH Reihenhaus trägt keine Einheiten (wie mfh-einheiten.js)');
+  ok(mapping.artMitEinheiten('DHH') && !mapping.ARTEN_MIT_EINHEITEN.DHH, 'VH8 DHH nur optional, nicht fest');
+  const paket = { projekt: { id: 'prj_t', type: 'single_family_house', purchase_date: '2024-03-01', purchase_price: 320000 },
+    einheiten: [{ id: 'u1', identifier: 'WE 1', unit_type: 'residential', square_meters: 110 }, { id: 'u2', identifier: 'WE 2', unit_type: 'residential', square_meters: 65 }],
+    mietverhaeltnisse: [], darlehen: [] };
+  const ids = mapping.importIds(paket, 'EFH');
+  ok(Object.keys(ids.einheiten).length === 2 && ids.einheiten.e1 && ids.einheiten.e1.index === 1, 'VH8 Import EFH mit 2 Einheiten aus ViVi: beide mit Index');
+  const ids1 = mapping.importIds(Object.assign({}, paket, { einheiten: paket.einheiten.slice(0, 1) }), 'EFH');
+  ok(ids1.einheiten.e0 && ids1.einheiten.e0.index === null, 'VH8 Gegenprobe Import EFH mit 1 Einheit: Haus ohne Index wie bisher');
+}
+
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
 process.exit(rot ? 1 : 0);
