@@ -188,8 +188,50 @@ window.DpDarlehenWeitere = (function () {
     return aus;
   }
 
+  /* v5420h4 · Verlauf EINES Darlehens fuer die Aufstellung im Haus-Bericht (Bestand, Objekt 2026-1132):
+     Bindung mit den eigenen Konditionen, danach Anschluss mit GLEICHER Monatsrate. Anschlusszins: der am
+     Darlehen eingetragene (e.anschl_zins), sonst o.marktzins als Annahme. Gerechnet nur ueber laufen(),
+     dieselbe Monatsschleife wie monatsplan() - keine zweite Rechnung.
+     e: { bez, betrag, zins, tilg, art, bindj, start: { y, m } (Auszahlung, m 1..12, Rate ab diesem Monat),
+          anschl_zins (optional), st_pct (optional, Sondertilgungsrecht % p. a., nur Angabe) }
+     o: { heute: { y, m }, marktzins }
+     null ohne Betrag oder Start. Monatsindex ab Auszahlung (0 = Auszahlungsmonat). */
+  function verlauf(e, o) {
+    o = o || {};
+    var n = lesen([e])[0];
+    if (!n || !e.start || !(e.start.y > 1900) || !(e.start.m >= 1 && e.start.m <= 12)) return null;
+    var s0 = e.start.y * 12 + (e.start.m - 1);
+    var mon = function (idx) { var t = s0 + idx; return { y: Math.floor(t / 12), m: (t % 12) + 1 }; };
+    var bm = (n.bindj || 10) * 12, rate = rateM(n);
+    var phase1 = [], rsB = laufen(n, 0, bm, function (m, zm, tm, rs) { phase1.push(rs); });
+    var azEig = zahl(e.anschl_zins), az = azEig > 0 ? azEig : zahl(o.marktzins);
+    var aus = { bez: n.bez, betrag: n.betrag, zins: n.zins, tilg: n.tilg, art: n.art, rate: rate, st_pct: zahl(e.st_pct),
+      start: mon(0), bindung_bis: mon(bm - 1), anschluss_ab: mon(bm), rs_bindung: rsB, anschluss: null, schuldenfrei: null, reihe: [] };
+    var phase2 = [], i;
+    for (i = 0; i < phase1.length; i++) if (phase1[i] <= 0.005) { aus.schuldenfrei = mon(i); break; }
+    if (!aus.schuldenfrei && n.art !== 'tilgungsaussetzung' && rsB > 0.005 && az > 0) {
+      var tA = rate * 12 / rsB * 100 - az;
+      aus.anschluss = { zins: az, herkunft: azEig > 0 ? 'eingetragen' : 'annahme', rate: rate, tilg: tA, deckt: tA > 0 };
+      if (tA > 0) laufen({ betrag: rsB, zins: az, tilg: tA, art: 'annuitaet' }, 0, 1200, function (m, zm, tm, rs) { phase2.push(rs); });
+      for (i = 0; i < phase2.length; i++) if (phase2[i] <= 0.005) { aus.schuldenfrei = mon(bm + i); break; }
+    }
+    var rsNach = function (idx) {   /* Restschuld nach der Rate des Monats idx; vor der Auszahlung der Betrag */
+      if (idx < 0) return n.betrag;
+      if (idx < bm) return phase1[idx];
+      var k = idx - bm;
+      return phase2.length ? (k < phase2.length ? phase2[k] : 0) : (aus.schuldenfrei ? 0 : rsB);
+    };
+    /* Restschuld heute = vor der Rate des laufenden Monats */
+    var h = o.heute && o.heute.y ? o.heute.y * 12 + (o.heute.m - 1) - s0 : null;
+    aus.rs_heute = h == null ? null : rsNach(h - 1);
+    /* Jahresreihe: Restschuld am 31.12. ab dem Startjahr bis zum Schuldenfrei-Jahr (hoechstens 60 Jahre) */
+    var ende = aus.schuldenfrei ? aus.schuldenfrei.y : e.start.y + 60;
+    for (var y = e.start.y; y <= ende; y++) aus.reihe.push({ y: y, rs: Math.max(0, rsNach(y * 12 + 11 - s0)) });
+    return aus;
+  }
+
   return {
-    version: 'v3256',
+    version: 'v5420h4', verlauf: verlauf,
     lesen: lesen, anfang: anfang, plan: plan, restNach: restNach, ausObjekt: ausObjekt, basisJahrAus: basisJahrAus,
     restBindungsende: restBindungsende, rateM: rateM, abKauf: abKauf, name: name, zahl: zahl,
     monatsplan: monatsplan

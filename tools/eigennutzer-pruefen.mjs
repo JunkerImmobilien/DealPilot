@@ -161,6 +161,45 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   const demoNk = K.rechne({ kp: 310000, wfl: 130, bj: 1998, ek: 100000, netto: 5200, objektart: 'efh' }, { zinsFn: () => 4.09, mieteQm: 7.3, makro: 60, leer: 'gut', nebenkosten: { qm: 1.09, ortsgenau: ['grundsteuer'] } });
   ok(demoNk.ok, 'nn6: Demo-Adapter nimmt d.nebenkosten an');
 }
+/* 13 · v5420h4 · Darlehen im Bestand: DpDarlehenWeitere.verlauf (Bindung, Anschluss mit gleicher Rate) und die Seite
+   „Deine Darlehen“ im Haus-Bericht. Prüfmaß: zwei Darlehen aus Bankunterlagen vom 30.11.2026 (Rate, Restschuld heute,
+   Restschuld am Ende der Zinsbindung, schuldenfrei bei gleichem Zins). */
+{
+  const cx = { console, Math, Number, String, Array, Object, Date, isFinite, JSON, location: { hostname: 'x', origin: 'http://x' },
+    fetch: () => Promise.reject(new Error('kein Netz')), FileReader: function () {} };
+  cx.globalThis = cx; cx.window = cx; vm.createContext(cx);
+  for (const f of ['score-tiers.js', 'gnotkg.js', 'eigennutzer-kern.js', 'darlehen-weitere.js', 'haus-check-pdf.js', 'haus-check-ablauf.js']) {
+    vm.runInContext(fs.readFileSync(path.join(W, 'frontend', 'js', f), 'utf8'), cx, { filename: f });
+  }
+  const DW = cx.DpDarlehenWeitere, heute = { y: 2026, m: 11 };
+  /* Bank: Rate 435,48 €, Restschuld 52.376,24 € (11/2026, vor der Rate), schuldenfrei bei 1,30 % 07/2037 (eigene Rechnung, Bank 08/2036 mit Sondertilgung) */
+  const a1 = DW.verlauf({ bez: 'Darlehen I', betrag: 56141.16, zins: 1.30, tilg: 8.0083, bindj: 2, start: { y: 2026, m: 1 }, st_pct: 5 }, { heute, marktzins: 3.95 });
+  ok(nah(a1.rate, 435.48, 0.01) && nah(a1.rs_heute, 52376.24, 0.05), 'h4: Darlehen I Rate 435,48 € und Restschuld heute 52.376,24 € (' + a1.rs_heute.toFixed(2) + ')');
+  ok(a1.bindung_bis.y === 2027 && a1.bindung_bis.m === 12 && a1.anschluss_ab.y === 2028 && a1.anschluss_ab.m === 1, 'h4: Zinsbindung bis 12/2027, Anschluss ab 01/2028');
+  ok(a1.anschluss && a1.anschluss.herkunft === 'annahme' && a1.anschluss.zins === 3.95 && nah(a1.anschluss.rate, a1.rate, 1e-9), 'h4: Anschluss ohne eingetragenen Zins = Bauzins heute als Annahme, gleiche Rate');
+  ok(nah(a1.anschluss.tilg, a1.rate * 12 / a1.rs_bindung * 100 - 3.95, 1e-9), 'h4: Tilgung im Anschluss aus gleicher Rate');
+  const a2 = DW.verlauf({ bez: 'Darlehen II', betrag: 33959.82, zins: 1.65, tilg: 7.0091, bindj: 2, start: { y: 2026, m: 10 }, anschl_zins: 1.65 }, { heute, marktzins: 3.95 });
+  ok(nah(a2.rs_heute, 33761.46, 0.05) && nah(a2.rs_bindung, 29123.27, 0.10), 'h4: Darlehen II heute 33.761,46 €, Ende Bindung 29.123,27 € wie die Bank (' + a2.rs_bindung.toFixed(2) + ')');
+  ok(a2.anschluss.herkunft === 'eingetragen' && a2.anschluss.zins === 1.65, 'h4: eingetragener Anschlusszins geht vor dem Bauzins');
+  ok(a2.schuldenfrei && a2.schuldenfrei.y === 2039 && a2.schuldenfrei.m === 7, 'h4: Darlehen II schuldenfrei 07/2039 wie die Bank (' + JSON.stringify(a2.schuldenfrei) + ')');
+  const mp = DW.monatsplan({ betrag: 56141.16, zins: 1.30, tilg: 8.0083 }, 10);
+  ok(nah(mp[9].rs, a1.rs_heute, 1e-6), 'h4: verlauf und monatsplan rechnen dieselbe Schleife');
+  ok(a1.reihe.length && a1.reihe[a1.reihe.length - 1].rs === 0 && a1.reihe[0].y === 2026, 'h4: Jahresreihe bis zur Restschuld 0');
+  const nie = DW.verlauf({ betrag: 100000, zins: 2, tilg: 1, bindj: 10, start: { y: 2020, m: 1 } }, { heute, marktzins: 12 });
+  ok(nie.anschluss && nie.anschluss.deckt === false && nie.schuldenfrei === null, 'h4: Rate deckt den Anschlusszins nicht, kein Schuldenfrei-Datum');
+  ok(DW.verlauf({ betrag: 1000, zins: 1, tilg: 2 }, {}) === null, 'h4: ohne Auszahlungsmonat kein Verlauf');
+  const e = { kp: 220000, wfl: 140, bj: 2007, plz: '32278', objektart: 'efh', ek: 10000, zins_eigen: 1.46, tilgung: 3.5, bindung: 10 };
+  const d = { zinsFn: () => 3.6, mieteQm: 7.5, makro: 55, leer: 'gut', bev: 0.1, gebiet: 'Test' };
+  const mit = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [a1, a2], heute_jahr: 2026, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const ohne = await cx.DpHausCheckAblauf.html({ e, d, bericht: {}, adresse: 'Musterweg 1' });
+  const kap = mit.html.slice(mit.html.indexOf('· Deine Darlehen'), mit.html.indexOf('Maßgeblich sind die Unterlagen deiner Bank'));
+  ok(/Deine Darlehen/.test(mit.html) && !/Deine Darlehen/.test(ohne.html), 'h4: Seite „Deine Darlehen“ nur mit Darlehen aus der App, Haus-Check der Landing ohne');
+  ok(/Heute noch 86\.138 € offen/.test(kap) && /680,53 €/.test(kap) && /<svg class="chart"/.test(kap), 'h4: Summe heute, Gesamtrate und Diagramm Restschuldverlauf');
+  ok(/Annahme/.test(kap) && /trägst du Zins und Rate am Darlehen/.test(kap), 'h4: Anschluss als Annahme, mit Weg zum echten Anschluss');
+  const txt = kap.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
+  ok(!/[–—;]/.test(txt) && !/\b(ING|Sparkasse|Volksbank|garantiert|sicher)\b/i.test(txt), 'h4: Kundentext ohne Gedankenstrich, Semikolon, Banknamen und Garantie');
+}
+
 /* 10 · Spiegel im Backend gleich der Quelle */
 const quelle = path.join(W, 'frontend', 'js', 'eigennutzer-kern.js');
 const spiegel = path.join(W, 'backend', 'src', 'generated', 'rechenkerne', 'eigennutzer-kern.js');

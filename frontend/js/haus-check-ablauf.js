@@ -44,6 +44,7 @@
       amort: b.am_ort || null, region: b.region || null, gruppen: r.gruppen || null,   /* pp6 · Marktdaten am Ort, Noten inkl. Leistbarkeit */
       lage: b.lage || null, vmiete: b.vergleichsmiete || null, markt: b.markt || null, stichtag: b.stichtag || null,
       anrechnung: o.anrechnung || null,
+      darlehen: e.darlehen || null,   /* v5420h4 · Darlehen aus der App (Bestand), auf der Landing leer */
       objekt: { adresse: o.adresse || ((e.plz || '') + ' ' + ((o.d && o.d.gebiet) || '')).trim(), objektart: String(e.objektart || 'efh').toLowerCase(),
         baujahr: e.bj, wfl: e.wfl, kaufpreis: e.kp, unterlagen: e.unterlagen || [], foerderung: o.foerderung || foerderung(e),
         gsfl: e.gsfl || null, keller: e.keller || null, geschosse: e.geschosse || null, dach: e.dach || null, ausst: e.ausst || null, ek: e.ek || 0, str: e.str || '',
@@ -57,5 +58,5 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name || 'DealPilot Haus-Check.pdf';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
-  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5240f1' };   /* v5180e1 · o.foerderung aus dem Objekt (Bedingungsprüfung, Ratenwirkung) */
+  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5420h4' };   /* v5180e1 · o.foerderung aus dem Objekt (Bedingungsprüfung, Ratenwirkung) */
 })(typeof window !== 'undefined' ? window : this);

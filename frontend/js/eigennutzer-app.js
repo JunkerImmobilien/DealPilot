@@ -414,6 +414,44 @@
     if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   }
 
+  /* ── v5420h4 · Darlehen für den Bericht (Seite „Deine Darlehen“) ─────────
+     Je Darlehen aus dem Reiter Finanzierung der Verlauf über den Kern DpDarlehenWeitere.verlauf (Bindung,
+     danach Anschluss mit gleicher Rate). Anschlusszins: der am Darlehen eingetragene (Haken „eigene
+     Anschlussfinanzierung“ und Zins), sonst der Bauzins von heute für die Beleihung am Ende der Bindung. */
+  function monatAus(s) {
+    var m = String(s || '').trim().match(/^(\d{1,2})[.\/](\d{4})$/); if (m) return { y: +m[2], m: +m[1] };
+    m = String(s || '').trim().match(/^(\d{4})-(\d{1,2})/); return m ? { y: +m[1], m: +m[2] } : null;
+  }
+  function darlehenAufstellung(wert) {
+    var K = window.DpDarlehenWeitere; if (!K || typeof K.verlauf !== 'function') return null;
+    var jetzt = new Date(), heute = { y: jetzt.getFullYear(), m: jetzt.getMonth() + 1 };
+    var start1 = monatAus(val('d1_auszahl'));
+    if (!start1) { try { start1 = monatAus(window.DealPilotAnteilig && DealPilotAnteilig.getFinanzierungStartDate ? DealPilotAnteilig.getFinanzierungStartDate() : ''); } catch (x) {} }
+    var an = function (id) { var c = $(id); return !!(c && c.checked); };
+    var roh = [];
+    if (feld('d1') > 0) roh.push({ bez: 'Darlehen I', betrag: feld('d1'), zins: feld('d1z'), tilg: val('d1_type') === 'tilgungsaussetzung' ? 0 : feld('d1t'),
+      art: val('d1_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d1_bindj') || 10, start: start1,
+      anschl_zins: an('d1_anschl_enable') ? feld('anschl_z') : null, st_pct: feld('d1_st_pct') });
+    if (an('d2_enable') && feld('d2') > 0) roh.push({ bez: 'Darlehen II', betrag: feld('d2'), zins: feld('d2z'), tilg: val('d2_type') === 'tilgungsaussetzung' ? 0 : feld('d2t'),
+      art: val('d2_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d2_bindj') || 10, start: monatAus(val('d2_auszahl')) || start1,
+      anschl_zins: an('d2_anschl_enable') ? feld('d2_az') : null, st_pct: feld('d2_st_pct') });
+    try {
+      K.lesen(val('darlehen_weitere')).forEach(function (x, i) {
+        roh.push({ bez: K.name(x, i), betrag: x.betrag, zins: x.zins, tilg: x.tilg, art: x.art, bindj: x.bindj || 10,
+          start: x.start_jahr ? { y: x.start_jahr, m: 1 } : start1 });
+      });
+    } catch (x) {}
+    roh = roh.filter(function (x) { return x.start; });
+    if (!roh.length) return null;
+    /* Bauzins heute zur Beleihung am Ende der Bindung (Summe der Restschulden gegen den Wert), 10 Jahre */
+    var vor = roh.map(function (x) { return K.verlauf(x, { heute: heute }); }).filter(Boolean);
+    var rsB = vor.reduce(function (s, v) { return s + (v.rs_bindung || 0); }, 0);
+    var ltv = wert > 0 ? rsB / wert * 100 : 80, mz = null;
+    try { if (D && typeof D.zinsFn === 'function') mz = num(D.zinsFn(ltv, 10)); } catch (x) {}
+    var liste = roh.map(function (x) { return K.verlauf(x, { heute: heute, marktzins: mz }); }).filter(Boolean);
+    return { liste: liste, heute_jahr: heute.y, marktzins: mz, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
+  }
+
   /* ── PDF ───────────────────────────────────────────────────────────── */
   function pdf() {
     var btn = $('eig_pdf'), msg = $('eig_pdf_msg');
@@ -421,6 +459,7 @@
     btn.disabled = true; if (msg) msg.textContent = 'Der Bericht wird gebaut …';
     var e = eingabe(), FL = foerderListe();
     var W = wertInfo(); e.wert = W ? { betrag: W.betrag } : null;
+    try { e.darlehen = darlehenAufstellung(W ? W.betrag : null); } catch (x) { e.darlehen = null; }   /* v5420h4 */
     var bericht = B && B.verfuegbar ? B : {};
     if (!bericht.wert && W) bericht = Object.assign({}, bericht, { wert: { verfuegbar: true, vollstaendig: false, betrag: W.betrag, verfahren: null } });
     DpHausCheckAblauf.html({ e: e, d: D || {}, bericht: bericht, adresse: adresse(),
