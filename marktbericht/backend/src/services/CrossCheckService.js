@@ -1398,12 +1398,21 @@ export const CrossCheckService = {
                 quelle: 'aktueller Marktdurchschnitt der Angebotsmieten' }
             : null);
     /* v3343 · Einsortieren: Mietspiegel vor allem, Naeherung vor Ø-Satzmiete/Zensus/Angebot */
-    const _anker = !_vglHaus ? _anker0
+    /* D9 · endet der Mietspiegel vor der Wohnung, steht der Weg dorthin am Anker */
+    const _msEnde = (_vglK && !_vglHaus && p.lzs_stufe !== 'D') ? mietspiegelEndeHinweis(_vglK, _ehWfl) : null;
+    const _ankerRoh = !_vglHaus ? _anker0
       : (_vglHaus.quelle === 'mietspiegel' ? _vglAnker(_vglHaus)
         : ((_anker0 && _anker0.stufe === 'amtlich') ? _anker0 : _vglAnker(_vglHaus)));
+    /* D10 · 30.11.2026 · Prüfbericht D9 Befund 1 (Option B auch im Wertkern): endet der Mietspiegel vor der Wohnung,
+       springt KEINE Zensus-, Näherungs- oder Ø-Satz-Stufe ein. Erlaubt bleiben gemessene Quellen mit eigener
+       Kennzeichnung: amtliche Übersicht, die Angebotsmiete (ausdrücklich als Ersatz) und die Ist-Miete (über
+       mieteNachBand, ohne Band ungeprüft und so benannt). Fehlt alles, rechnet der Ertragswert nicht. */
+    const _anker = !_msEnde ? _ankerRoh
+      : ((_ankerRoh && _ankerRoh.stufe === 'amtlich') ? _ankerRoh
+        : (rentSqm > 0 ? { qm: _r2a(rentSqm), stufe: 'angebot',
+            etikett: 'Ersatz: Angebotsmiete (aktueller Marktdurchschnitt), Mietspiegel endet',
+            quelle: 'aktueller Marktdurchschnitt der Angebotsmieten' } : null));
     if (_anker && _anker !== _anker0 && _anker0) _anker.ersetzt = { stufe: _anker0.stufe, etikett: _anker0.etikett, qm: _anker0.qm };
-    /* D9 · endet der Mietspiegel vor der Wohnung, steht der Weg dorthin am Anker (der Anker selbst ist dann eine andere Stufe) */
-    const _msEnde = (_vglK && !_vglHaus) ? mietspiegelEndeHinweis(_vglK, _ehWfl) : null;
     if (_anker && _msEnde) _anker.mietspiegel_ende = _msEnde;
     if (_anker && _amtVerlangt && !_amtFuehrt && _amtM.ausserhalb_hinweis) _anker.amtlich_nicht_fuehrend = _amtM.ausserhalb_hinweis;
     const _refQm = _anker ? _anker.qm : null;
@@ -1478,6 +1487,7 @@ export const CrossCheckService = {
       amtlich_qm: _amtQmBand, angebot_qm: _angQmBand != null ? Math.round(_angQmBand * 100) / 100 : null,
       satz_qm: _satzMiete ? _r2a(_satzMiete.qm) : null,
       amtlich_nicht_fuehrend: _anker.amtlich_nicht_fuehrend || null,
+      mietspiegel_ende: _anker.mietspiegel_ende || null,   /* D10 · Befund 1 */
       regel: _bandVgl
         ? _anker.etikett + ', Band ' + (_anker.vgl.quelle === 'mietspiegel' ? 'Spanne des Mietspiegels' : 'Spanne ca.') + ', mindestens ± ' + MIETBAND.pct + ' % (' + MIETBAND.art + ')'
         : _anker.etikett + ' ± ' + MIETBAND.pct + ' % (' + MIETBAND.art + ')',
@@ -1563,7 +1573,7 @@ export const CrossCheckService = {
     const mieteQuelle = _je
       ? ('Ist-Miete je Wohnung, soweit im Band der Marktüblichkeit (§ 31 Abs. 2 ImmoWertV); außerhalb des Bandes die ' + _ankEt
         + (_je.n_leer ? ', leere Wohnungen ebenso' : ''))
-      : ((_istFuehrt ? 'Ist-Miete (marktüblich, § 31 Abs. 2 ImmoWertV)'
+      : ((_istFuehrt ? ((!_band && _msEnde) ? 'Ist-Miete, ungeprüft (Mietspiegel endet, kein Vergleichswert für das Band)' : 'Ist-Miete (marktüblich, § 31 Abs. 2 ImmoWertV)')
       : (_kante != null ? _ankEt + ' (Ist-Miete außerhalb des Bandes)' : _ankEt))
       /* v2520 · bei Leerstand gilt die Zahl nur fuer die vermietete Flaeche */
       + (_ls ? ' auf der vermieteten Fläche; leere Fläche mit der ' + _ankEt : ''));
@@ -1776,6 +1786,15 @@ export const CrossCheckService = {
         + 'dann rechnet der Ertragswert.');
       out.ertragswert = { available: false, grund_code: 'leerstand_ohne_vergleichsmiete',
         grund: 'Leerstand ohne Vergleichsmiete — die leere Fläche ist nicht bewertbar, der Ertragswert entfällt (§ 31 Abs. 2 ImmoWertV).' };
+    }
+
+    /* D10 · Befund 1 · Mietspiegel endet und keine erlaubte Quelle (amtlich, Angebot, Ist-Miete): kein halber Ertragswert */
+    if (_msEnde) out.mietspiegel_ende = _msEnde;
+    if (_msEnde && !mieteQm && !_gewObjekt && !(out.ertragswert && (out.ertragswert.available || out.ertragswert.grund_code))) {
+      out.notes.push('Ertragswert entfällt: ' + _msEnde + ' Weder eine amtliche Übersicht noch Angebotsmieten oder eine Ist-Miete liegen vor, '
+        + 'deshalb ist der Rohertrag nicht bestimmbar (§ 31 Abs. 2 ImmoWertV). Eine Näherung wird am Ende des Mietspiegels bewusst nicht eingesetzt.');
+      out.ertragswert = { available: false, grund_code: 'mietspiegel_ende',
+        grund: 'Mietspiegel endet vor dieser Wohnung, keine andere gemessene Miete. Der Ertragswert entfällt.', mietspiegel_ende: _msEnde };
     }
 
     if (!_gewObjekt && wfl && mieteQm && rnd != null && !_gewSperre && wflWohnen > 0 && !_leerOhneMarkt) {
@@ -2217,7 +2236,8 @@ export const CrossCheckService = {
           /* v2600 · E1 · Stufe der Miete (amtlich / Ø Miete des Satzes / Angebotsmiete) */
           miete_stufe: _anker ? { code: _anker.stufe, etikett: _anker.etikett, quelle: _anker.quelle, qm: _anker.qm,
             band_pct: MIETBAND.pct, band_art: MIETBAND.art, amtlich_nicht_fuehrend: _anker.amtlich_nicht_fuehrend || null,
-            groessenklasse_hinweis: _anker.groessenklasse_hinweis || null } : null,
+            groessenklasse_hinweis: _anker.groessenklasse_hinweis || null,
+            mietspiegel_ende: _anker.mietspiegel_ende ? ('Mietspiegel endet: ' + _anker.mietspiegel_ende + ' Ertragswert mit ' + _anker.etikett + '.') : null } : null,
           /* v2600 · E2/E3 · boG aus Mietabweichung und Leerstand; vorlaeufig, wo nicht beziffert */
           miete_bog: _mietBog,
           leerstand_bog: _leerBog,

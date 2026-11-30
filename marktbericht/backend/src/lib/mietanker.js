@@ -151,7 +151,7 @@ export function vergleichsmieteWohnung(k, wfl) {
     if (!(r && r.mittel > 0)) {
       return null;   /* D9 · Option B: am Ende des Mietspiegels kein Wert (mietspiegelEndeHinweis sagt den Weg dorthin) */
     }
-    if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2);
+    if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2, k.wohnungen);   /* D10 */
     const e = einordnung(k.signale, eigeneAchsen(k.werte));
     const unten = r.unten > 0 ? r.unten : r.mittel, oben = r.oben > 0 ? r.oben : r.mittel;
     const qm = e.wahl === 'oben' ? oben : e.wahl === 'unten' ? unten : r.mittel;
@@ -166,7 +166,7 @@ export function vergleichsmieteWohnung(k, wfl) {
       marktmiete: k.ags ? marktmieteFuer(marktmieteParameter(), k.ags) : null });   /* v5110 · amtliche Marktmiete wie in der Route */
     if (!(n && n.qm > 0)) return null;
     /* D8 · Hausansatz für EFH, DHH und RH als eine Wohnung, dieselbe Stelle wie die Route (werte.js hausAnsatzAufNaeherung) */
-    hausAnsatzAufNaeherung(n, k.objektart, !!k.haus, fl);   /* D9 */
+    hausAnsatzAufNaeherung(n, k.objektart, !!k.haus, fl, k.wohnungen);   /* D9, D10 · Wohnungszahl */
     if (k.werte_ende_text) n.hinweise = [k.werte_ende_text].concat(n.hinweise || []);
     /* MM6 · ist die Modernisierung schon als Zuschlag in der Näherung, zählt sie in der Einordnung nicht noch einmal */
     const e = einordnung(k.signale, n.modernisierung ? { modernisierung: true } : {});

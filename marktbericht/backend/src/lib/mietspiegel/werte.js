@@ -190,8 +190,9 @@ export function hausAnwenden(werte, objektart, merkmale) {
   const wort = HAUS_WORT[ht];
   /* D8 · Befund 4: beim ZFH (zwei Wohnungen) ist ein stiller Mietspiegel im Regelfall einer, der Wohnungen in Zweifamilienhäusern
      enthält - kein Hauszuschlag (hausZuschlag), der Text sagt das */
-  /* D9 · Prüfbericht D8 Befund 4: das ZFH bekommt bei „keine Angabe“ denselben Ansatz wie die anderen Häuser (die eigenen
-     ZFH-Werte der Mietspiegel liegen im Median bei +8 %, 7 von 8 positiv). Kein Ansatz nur bei 'gilt'. */
+  /* D9 · Prüfbericht D8 Befund 4: das ZFH bekommt bei „keine Angabe“ denselben Ansatz wie die anderen Häuser. Die eigenen
+     ZFH-Werte der freien Mietspiegel (haus-zuschlag.json familien.zfh): 6 Familien, Median 7,35 %, 5 von 6 positiv
+     (D10, Prüfbericht D9 Befund 8; hier stand „+8 %, 7 von 8“). Wegen n < 10 gilt „wie Einfamilienhaus“. Kein Ansatz bei 'gilt'. */
   if (!H || !H.regel) return { regel: 'unbekannt', hinweis: 'Der Mietspiegel sagt nichts zu Häusern' };
   const gilt = Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;   /* v5080: gilt_fuer (Wortlaut bzw. Rechtslage), fuer = alter Name */
   if (Array.isArray(gilt) && gilt.length && gilt.indexOf(ht) < 0) {
@@ -243,12 +244,16 @@ export function hausZuschlag(regel, objektart) {
       + (b.herkunft === 'wie_efh' ? ', Wert wie Einfamilienhaus' : '') + ')' };
 }
 /** Ergebnis von mietspiegelWerteFuer um die Haus-Regel ergänzen (oberer Spannenwert bzw. Hauszuschlag). Verändert r. */
-export function hausWerteAnwenden(r, haus, objektart, n) {
+export function hausWerteAnwenden(r, haus, objektart, n, wohnungen) {
   if (!r || !haus) return r;
   r.haus = haus.regel;
   const hin = [haus.hinweis];
   if (haus.regel === 'oberer_spannenwert' && r.oben > 0) r.mittel = r.oben;
-  const z = hausZuschlag(haus.regel, objektart);
+  /* D10 · Prüfbericht D9 Befund 8: ein Haus mit 3 Wohnungen ist kein Ein- oder Zweifamilienhaus (§ 181 Abs. 2 BewG: bis zu
+     zwei Wohnungen). Mietspiegel erfassen Wohnungen in Häusern ab drei Wohnungen als Mehrfamilienhaus, z. B. Warendorf S. 5
+     Nr. 2.1 „Wohnungen in Zwei-, Drei- und Mehrfamilienhäusern“, Lingen S. 5 und Wolfsburg S. 7 (nur MFH ab 3 Wohnungen).
+     Dann kein Hauszuschlag. */
+  const z = (Number(wohnungen) >= 3) ? null : hausZuschlag(haus.regel, objektart);
   if (z && r.mittel > 0) {
     const f = 1 + z.pct / 100, nn = n != null ? n : 2;
     for (const k of ['unten', 'mittel', 'oben']) if (r[k] > 0) r[k] = runden(r[k] * f, nn);
@@ -270,9 +275,10 @@ export function hausWerteAnwenden(r, haus, objektart, n) {
    - ZFH und Häuser mit zwei Wohnungen: je Wohnung derselbe Ansatz (Wert zfh, „wie Einfamilienhaus“ bis 10 eigene Familien).
    - Fläche: gemessen an der Normwohnung; ab 180 m² ist der Abstand gemessen größer, aber zu dünn belegt, angesetzt ist
      derselbe Wert (der Text sagt das). Am Ende einer Mietspiegel-Tabelle rechnet die Näherung nicht mehr (Option B). */
-export function hausAnsatzNaeherung(objektart, alsEineWohnung, wfl) {
+export function hausAnsatzNaeherung(objektart, alsEineWohnung, wfl, wohnungen) {
   const ht = hausTyp(objektart);
   if (!ht) return null;
+  if (Number(wohnungen) >= 3) return null;   /* D10 · Befund 8: drei Wohnungen = Mehrfamilienhaus, kein Hausansatz */
   const key = (ht === 'zfh' || alsEineWohnung === false) ? 'zfh' : ht;
   const D = hausZuschlagDaten(), a = D.bauform ? D.bauform[key] : null;
   if (!a || !Number.isFinite(Number(a.pct)) || !(Number(a.pct) > 0)) return null;
@@ -283,9 +289,9 @@ export function hausAnsatzNaeherung(objektart, alsEineWohnung, wfl) {
       + (gross ? '. Ab 180 m² ist der Abstand gemessen größer, aber zu dünn belegt, angesetzt ist derselbe Wert' : '') };
 }
 /** D8 · Näherung (Ergebnis von naeherungFuer) um den Hausansatz ergänzen. Verändert n. */
-export function hausAnsatzAufNaeherung(n, objektart, alsEineWohnung, wfl) {
+export function hausAnsatzAufNaeherung(n, objektart, alsEineWohnung, wfl, wohnungen) {
   if (!n || !(n.qm > 0)) return n;
-  const a = hausAnsatzNaeherung(objektart, alsEineWohnung, wfl);
+  const a = hausAnsatzNaeherung(objektart, alsEineWohnung, wfl, wohnungen);
   if (!a) return n;
   const f = 1 + a.pct / 100;
   for (const k of ['qm', 'oben', 'unten']) if (n[k] > 0) n[k] = runden(n[k] * f, 2);
@@ -597,7 +603,7 @@ export function mietspiegelMitWerten(satz, q, ordner) {
     });
     const haus = hausAnwenden(w, q.objektart, merkmale);
     satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale });
-    hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung));   /* D7 · eine Stelle */
+    hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung), num(q.einheiten));   /* D7 · eine Stelle, D10 · Wohnungszahl */
     /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
        dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */
     if (satz.werte && !(satz.werte.mittel > 0) && satz.werte.ende) { satz.werte_ende = satz.werte.ende; satz.werte_ende_text = endeText(satz.werte.ende, q.wfl); }

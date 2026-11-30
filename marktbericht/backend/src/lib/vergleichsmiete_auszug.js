@@ -46,6 +46,9 @@ export function vergleichsmieteAuszug(crossCheck) {
   const ms = ew.miete_stufe || null;
   const b = (crossCheck && crossCheck.miete_band && crossCheck.miete_band.anker_stufe) ? crossCheck.miete_band : (ew.miete_band || null);
   const code = (b && b.anker_stufe) || (ms && ms.code) || null;
+  /* D10 · Prüfbericht D9 Befund 1: endet der Mietspiegel vor der Wohnung, sagt der Auszug das (fester Text aus endeText, ohne Quellennamen) */
+  const ende = crossCheck && crossCheck.mietspiegel_ende ? String(crossCheck.mietspiegel_ende) : null;
+  if (ende && (!code || VGL_STUFEN.indexOf(code) < 0)) return { verfuegbar: false, grund: 'mietspiegel_ende', hinweis: ende };
   if (!code) return { verfuegbar: false, grund: 'nicht_ermittelt' };
   if (VGL_STUFEN.indexOf(code) < 0) return { verfuegbar: false, grund: 'keine_vergleichsmiete' };
   const qm = num(b && b.anker_stufe ? b.anker_qm : (ms && ms.qm));

@@ -142,7 +142,7 @@
   }
   function eingabe() {
     var mp = feld('mod_punkte'), F = fin(), kp = feld('kp'), plz = val('plz');
-    var e = { kp: kp, wfl: feld('wfl'), bj: feld('baujahr'), plz: plz, objektart: art(), gsfl: feld('gsfl'), str: val('str'),
+    var e = { kp: kp, wfl: feld('wfl'), bj: feld('baujahr'), plz: plz, ort: val('ort') || null, objektart: art(), gsfl: feld('gsfl'), str: val('str'),   /* D10 · Ort fürs Auflösen mehrdeutiger PLZ */
       /* h7 · Keller und Dach aus dem NHK-Block (Reiter Objekt) für die Nachrüstpflichten im Bericht: 0/1 mit Keller, 2/3 ohne */
       keller: /^[01]$/.test(val('nhk_geschosse')) ? 'ja' : /^[23]$/.test(val('nhk_geschosse')) ? 'nein' : null, dach: val('nhk_dach') || null,
       zustand: { stufe: zstufe(mp), mod_punkte: mp, energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
@@ -212,7 +212,7 @@
     rechnetGerade = true;
     var mitWert = function () { var W = wertInfo(); var x = Object.assign({}, e, { wert: W ? { betrag: W.betrag } : null }); R = E.rechne(x, D); };
     /* erst ohne Warten auf den Marktbericht rechnen (der erste Abruf des Umfelds dauert), dann mit Wert nachziehen */
-    E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte'), objektart: e.objektart }).then(function (d) { D = d; mitWert(); })
+    E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte'), objektart: e.objektart, ort: e.ort }).then(function (d) { D = d; mitWert(); })
       .catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen(); hausScoreMerken();
         var vorher = B; wertHolen().then(function () { if (B !== vorher && D) { mitWert(); zeichnen(); hausScoreMerken(); } }); });
   }
@@ -242,6 +242,13 @@
   }
 
   /* ── Bausteine ─────────────────────────────────────────────────────── */
+  /* D10 · 30.11.2026 · Prüfbericht D9 Befund 6: ohne Vergleichsmiete den Grund nennen (Mietspiegel endet, Ort unklar) */
+  function mieteGrund(D, r) {
+    var e = (r && r.miete_ende) || (D && D.mieteEnde) || null;
+    if (e) return String(e);
+    if ((r && r.ort_unklar) || (D && D.ortUnklar)) return 'Die Postleitzahl gehört zu mehreren Gemeinden, der Ort fehlt.';
+    return 'Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor.';
+  }
   function karte(t, inner, cls) { return '<div class="eig-card' + (cls ? ' ' + cls : '') + '">' + (t ? '<h3>' + esc(t) + '</h3>' : '') + inner + '</div>'; }
   /* v5320e3 · ⓘ zum Begriff Erbbaurecht (tooltip-content.js tab1.erbbaurecht) */
   function erbTip(t) { return /Erbbaurecht/.test(String(t || '')) ? ' <span title="Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins." tabindex="0" style="cursor:help;opacity:.75" aria-label="Was ist das Erbbaurecht?">ⓘ</span>' : ''; }   /* title, weil die Hover-Hilfe nur an Feldkästen (.f) greift */
@@ -322,7 +329,7 @@
         + '<div class="eig-grid" style="margin-top:12px">'
         + karte('', kz(W ? W.name : 'Wert', W ? eur(W.betrag) : '–', W ? esc(W.quelle) : wertLaeuft ? 'Der Wert aus dem Marktbericht wird geholt …' : 'Im Reiter Haus den Marktbericht Stufe 3 abrufen.'))
         + karte('', F.d1 > 0 ? kz('Rate im Monat', eur(F.rate || r.rate), (F.mehrere ? 'im Mittel Zins ' : 'Zins ') + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest') : kz('Rate im Monat', 'keine', 'Kauf ohne Darlehen. Im Reiter Finanzierung lässt sich eines eintragen.'))
-        + karte('', kz('Ersparte Miete', eur(r.miete) + ' <span style="font-size:13px">im Monat</span>', esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert'))
+        + karte('', kz('Ersparte Miete', r.miete ? eur(r.miete) + ' <span style="font-size:13px">im Monat</span>' : 'keine', r.miete ? esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert' : esc(mieteGrund(D, r))))
         + karte('', kz('Kaufen oder mieten', r.jahr ? 'ab Jahr ' + r.jahr : 'nicht in 20 J.', r.jahr ? 'Ab dann ist Kaufen günstiger als Mieten und Anlegen.' : 'In 20 Jahren wird Kaufen hier nicht günstiger.')) + '</div>'
         + karte('Kurzurteil', '<ul>' + (K.urteil || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '')
         + '<div class="eig-card" style="margin-top:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><h3>Haus-Bericht als PDF</h3><p>Score, Wert nach ImmoWertV mit Rechenweg, Finanzierung, Förderung mit Ratenwirkung, Lage und Umfeld, Besichtigung und eine Seite für die Bank. Gedruckt wird im Browser, das Netto verlässt ihn nicht.</p><p class="eig-hinweis" id="eig_pdf_msg"></p></div><button type="button" class="eig-btn" id="eig_pdf">Haus-Bericht (PDF)</button></div>';
@@ -395,7 +402,7 @@
     }
     if (k === 'kaufen') {
       var re = K.kaufen_mieten.reihe || [], j10 = re[10], j20 = re[20];
-      return '<div class="eig-grid">' + karte('', kz('Ersparte Miete', eur(r.miete) + ' <span style="font-size:13px">im Monat</span>', esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert, ' + kom(K.miete.qm, 2) + ' € je m²'))
+      return '<div class="eig-grid">' + karte('', kz('Ersparte Miete', r.miete ? eur(r.miete) + ' <span style="font-size:13px">im Monat</span>' : 'keine', r.miete ? esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert, ' + kom(K.miete.qm, 2) + ' € je m²' : esc(mieteGrund(D, r))))
         + karte('', kz('Nach 10 Jahren', j10 ? eur(j10.kaufen) : '–', j10 ? 'Mieten und Anlegen: ' + eur(j10.mieten) : ''))
         + karte('', kz('Nach 20 Jahren', j20 ? eur(j20.kaufen) : '–', j20 ? 'Mieten und Anlegen: ' + eur(j20.mieten) : ''))
         + karte('', kz('Kaufen lohnt', r.jahr ? 'ab Jahr ' + r.jahr : 'nicht in 20 J.', '')) + '</div>'

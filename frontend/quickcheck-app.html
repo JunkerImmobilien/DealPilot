@@ -6288,7 +6288,10 @@ const QcApp = (function() {
     /* v5140 · OO6 · Karte „Miete“: dieselbe Kette wie App und Deal-Check (Ist, zulässig, Vergleichsmiete, Neuvermietung) */
     const wflM = QcEngine.num(inputs.wfl) || 0, qm2 = x => (x == null || !isFinite(x)) ? '—' : (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + ' €/m²';
     const grundM = mp.grund != null ? mp.grund : mp.nkm_heute;
-    const vglHer = mp.vgl_herkunft ? mp.vgl_herkunft : (mp.vgl_quelle === 'marktbewertung' ? 'aus dem Marktdurchschnitt abgeleitet' : 'noch nicht ermittelt');
+    /* D10 · Befund 2: am Ende des Mietspiegels Ersatz als Ersatz benennen, ohne Ersatz den Weg dorthin */
+    const vglHer = mp.vgl_herkunft ? mp.vgl_herkunft
+      : (mp.vgl_ende ? (mp.vgl_quelle === 'marktbewertung' ? 'Ersatz: Schätzung aus Angebotsmieten. ' : '') + mp.vgl_ende
+        : (mp.vgl_quelle === 'marktbewertung' ? 'aus dem Marktdurchschnitt abgeleitet' : 'noch nicht ermittelt'));
     const tip = mp.vgl_genauigkeit ? ` <span class="qc-mk-tip" tabindex="0" role="note" title="${esc(mp.vgl_genauigkeit)}" aria-label="${esc(mp.vgl_genauigkeit)}">ⓘ</span>` : '';
     const mk = (l, v, u) => `<div class="qc-mk-z"><div class="qc-mk-l">${l}</div><div class="qc-mk-v">${v}</div><div class="qc-mk-u">${u}</div></div>`;
     let mkHtml = '<div class="qc-mk"><div class="qc-mk-h">Miete</div><div class="qc-mk-g">'
@@ -8684,7 +8687,11 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
        Zensus-Klasse ab 180 m² (Bückeburg: 4,10 statt 5,95 €/m²). */
     /* D4 · Einheiten nur, wo das Feld sichtbar ist (MFH, ZFH, DHH, EFH). Beim Reihenhaus blieb sonst ein alter Wert stehen. */
     if (!/^(MFH|ZFH|DHH|EFH)$/.test(_art)) _einh = 0;
-    var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, wfl, _art, _qcModPunkte(i), _einh)) : null;
+    var _msRoh = (_ags && _art !== 'Gewerbe') ? _qcMsFuer(_ags, bjQ, wfl, _art, _qcModPunkte(i), _einh) : null;
+    var msV = _qcVglAusMs(_msRoh);
+    /* D10 · Prüfbericht D9 Befund 2: endet der Mietspiegel vor dem Objekt, wird das gesagt und ein Ersatz als Ersatz benannt */
+    var _msEnde = (!msV && _msRoh) ? ((_msRoh.werte && Array.isArray(_msRoh.werte.hinweise) ? _msRoh.werte.hinweise : []).concat(_msRoh.ende ? [_msRoh.ende] : [])
+      .filter(function(h){ return /Mietspiegel (endet|beginnt) bei|außerhalb des Mietspiegels/.test(String(h)); })[0] || null) : null;
     var vglA = (!msV && mm>0 && wfl>0 && Km.vglAusAngebot) ? Km.vglAusAngebot(mm/wfl, abS) : null;
     var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm>0 && wfl>0) ? Math.round(mm/wfl*100)/100 : null));
     var zul = leer ? null : Km.zulaessig({ ist:grund, wfl:wfl, vgl_qm:vglQm, kappung_pct:kapp.pct, letzte:null });
@@ -8711,7 +8718,8 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     return { kapp:kapp, bremse:bremse, zul:zul, neu:neu, zusatz:zusatz, grund:grund /* v3670 */, leer:leer, markt_monat:mm, vgl_qm:vglQm,
       /* v3356 · B6: eine „obere Spanne“ nur, wenn sie gemessen ist - dealpilot-mb.js setzt ohne q75 high = Mitte × 1,1 */
       markt_oben:(mmSpanne && Number(mmSpanne.high) > 0 && Number(mmSpanne.med) > 0 && Math.abs(Number(mmSpanne.high) / Number(mmSpanne.med) - 1.1) > 0.005 ? Number(mmSpanne.high) : null),
-      vgl_abschlag: abS, vgl_text: vglA ? vglA.text : null,
+      vgl_abschlag: abS, vgl_text: vglA ? ((_msEnde ? 'Ersatz: ' : '') + vglA.text + (_msEnde ? ', ' + String(_msEnde).split('.')[0] : '')) : null,
+      vgl_ende: _msEnde,
       grenze_monat: (msV && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
       vgl_quelle:(msV ? msV.quelle_art : (vglQm ? 'marktbewertung' : null)), vgl_herkunft:(msV ? msV.herkunft : null), vgl_genauigkeit:(msV ? msV.genauigkeit : null), vgl_mittel:(msV ? msV.mittel : null),
       nkm_heute:nkm, nkm_3j:(zul && zul.miete_monat>0 ? zul.miete_monat : grund) + zusatz };

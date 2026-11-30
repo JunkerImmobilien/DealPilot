@@ -778,6 +778,10 @@ function marktAus(out) {
       preis_trend_pct: _n(p.price_trend_pct), miete_trend_pct: _n(p.rent_trend_pct) },
     /* v3944 · Vergleichsmiete aus dem Auszug des mb-Dienstes (nie aus cross_check), sonst null */
     vergleichsmiete: vglAus(out && out.vergleichsmiete),
+    /* D10 · Befund 1: Mietspiegel endet vor der Wohnung, nur der feste Text (Weissliste) */
+    vergleichsmiete_ende: (out && out.vergleichsmiete && out.vergleichsmiete.grund === 'mietspiegel_ende'
+      && /^Mietspiegel (endet|beginnt) bei [\d.,]+ m²\. [^<>]{0,200}$|^(Wohnfläche|Baujahr) liegt außerhalb des Mietspiegels[^<>]{0,200}$/.test(String(out.vergleichsmiete.hinweis || '')))
+      ? String(out.vergleichsmiete.hinweis) : null,
     /* v3946 · Stufe 3: Bodenrichtwert und Verfahren ueber die Weissliste wertAus() */
     wert: wert,
     text: (out && out.ai_mode === 'openai') ? textAus(out.report_md, wert.verfuegbar === true) : [],

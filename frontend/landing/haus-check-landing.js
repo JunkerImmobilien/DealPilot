@@ -24,6 +24,8 @@
       '<label class="eg-f"><span>Wohnfläche m²</span><input id="egWfl" inputmode="numeric" value="130"></label>' +
       '<label class="eg-f klein"><span>Baujahr</span><input id="egBj" inputmode="numeric" value="1998"></label>' +
       '<label class="eg-f klein"><span>PLZ</span><input id="egPlz" inputmode="numeric" value="33602"></label>' +
+      /* D10 · Prüfbericht D9 Befund 4: gehört die PLZ zu mehreren Gemeinden, wird nach dem Ort gefragt */
+      '<label class="eg-f klein" id="egOrtF" hidden style="display:none"><span>Ort</span><select id="egOrt"></select></label>' +
       '<label class="eg-f klein eg-breit"><span>Objekt</span><select id="egArt"><option value="efh">Einfamilienhaus</option><option value="zfh">Zweifamilienhaus</option><option value="dhh">Doppelhaushälfte</option><option value="rh">Reihenhaus</option><option value="etw">Eigentumswohnung</option><option value="mfh">Mehrfamilienhaus</option></select></label>' +
     '</div>' +
     '<details class="eg-mehr" id="egMehr"><summary>Weitere Angaben <small>Eigenkapital, Einkommen, Adresse und Haus</small></summary>' +
@@ -78,14 +80,17 @@
     var satz = r.jahr ? 'Kaufen ist nach ' + r.jahr + ' Jahren günstiger als mieten.' : 'In 20 Jahren wird Kaufen hier nicht günstiger als mieten.';
     document.getElementById('egErg').innerHTML =
       '<div class="eg-oben"><div class="eg-dial"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="' + U + '" stroke-dashoffset="' + U + '"/></svg><b id="egZahl">0</b><small>von 100</small></div>' +
-      '<div class="eg-urteil"><h3>Ist das Haus gut? ' + r.stufe.wort + '.</h3><p>' + (r.gebiet || '') + '. Gerechnet mit dem Zins von heute und der ortsüblichen Miete.</p></div></div>' +
+      '<div class="eg-urteil"><h3>Ist das Haus gut? ' + r.stufe.wort + '.</h3><p>' + (r.gebiet ? r.gebiet + '. ' : '') + (r.quelle === 'keine' ? 'Gerechnet mit dem Zins von heute, ohne Vergleichsmiete.' : 'Gerechnet mit dem Zins von heute und der ortsüblichen Miete.') + '</p></div></div>' +
       '<div class="eg-gr">' + g + '</div>' +
       '<div class="eg-zahlen"><div><b>' + E.eur(r.miete) + '</b><span>Ersparte Miete im Monat</span></div><div><b>' + E.eur(r.rate) + '</b><span>Rate im Monat</span></div><div><b>' + r.zins.toFixed(2).replace('.', ',') + ' %</b><span>Zins ' + (r.kern && r.kern.finanzierung ? r.kern.finanzierung.bindung_jahre : 10) + ' Jahre</span></div></div>' +
       '<div class="eg-satz">' + satz + '</div>' +
       (r.kern && r.kern.finanzierung ? '<div class="eg-fuss"><b>Zins ' + String(r.kern.finanzierung.zins_pct.toFixed(2)).replace('.', ',') + ' % für ' + r.kern.finanzierung.bindung_jahre + ' Jahre, ' + (r.kern.finanzierung.zins_herkunft || 'tagesaktuell') + ', ' + String(r.kern.finanzierung.tilgung_pct).replace('.', ',') + ' % Tilgung.</b></div>' : '') +
       (r.kern && r.kern.haus.gruppen.preis && r.kern.haus.gruppen.preis.wert_score != null ? '<div class="eg-fuss"><b>Mit dem Wert nach ImmoWertV gerechnet</b>, derselbe Haus-Score wie im PDF.</div>' : '<div class="eg-fuss">Kostenlose Schnellrechnung ohne den Wert nach ImmoWertV. Der Haus-Check rechnet den Preis zusätzlich gegen den ermittelten Wert, der Score kann sich dadurch ändern.</div>') +
       /* D8 · „mit Hauszuschlag“ nur, wenn einer angewandt wurde; ohne Vergleichsmiete steht das da (Prüfbericht D7 Befund 2) */
-      (r.quelle === 'keine' ? '<div class="eg-fuss">Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor. Ersparte Miete und Kaufen oder Mieten bleiben deshalb ohne Wert.' + (r.miete_ende ? ' ' + String(r.miete_ende).replace(/[<>&]/g, '') : '') + '</div>'
+      /* D10 · Befund 4: der Text nennt die Ursache (Ort unklar, Mietspiegel endet, keine Daten) */
+      (r.quelle === 'keine' ? '<div class="eg-fuss">' + (r.ort_unklar ? 'Die Postleitzahl gehört zu mehreren Gemeinden. Bitte den Ort wählen, dann rechnen wir mit der Miete am Ort.'
+          : r.miete_ende ? String(r.miete_ende).replace(/[<>&]/g, '')
+          : 'Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor.') + ' Ersparte Miete und Kaufen oder Mieten bleiben deshalb ohne Wert.</div>'
         : '<div class="eg-fuss">Beispielrechnung. Ersparte Miete aus ' + (r.quelle === 'Mietspiegel' ? 'dem Mietspiegel' : 'der DealPilot-Näherung')
           + (r.kern && r.kern.miete && r.kern.miete.hauszuschlag_pct > 0 ? ' mit Hauszuschlag ' + String(r.kern.miete.hauszuschlag_pct).replace('.', ',') + ' %' : '')
           + ', Wertentwicklung 1,5 % und Mietsteigerung 2 % im Jahr angenommen. Keine Finanzierungszusage.</div>');
@@ -129,14 +134,30 @@
       objektart: document.getElementById('egArt').value,
       /* pp6 · Zustand, Heizung, Energieklasse, Zinsbindung, eigener Zins, Tilgung */
       zustand: { stufe: document.getElementById('egZustand').value || null, heizung_baujahr: zahl('egHzBj') || null, energieklasse: document.getElementById('egEkl').value || null },
-      bindung: Number(document.getElementById('egBindung').value) || 10, zins_eigen: komma('egZins'), tilgung: komma('egTilg') };
+      bindung: Number(document.getElementById('egBindung').value) || 10, zins_eigen: komma('egZins'), tilgung: komma('egTilg'),
+      ort: ortGewaehlt() };
     var ZS = E.ZSTUFE || {}, modP = e.zustand.stufe && ZS[e.zustand.stufe] ? ZS[e.zustand.stufe].punkte : null;
     if (e.objektart === 'mfh') { var erg0 = document.getElementById('egErg'); erg0.innerHTML = '<div class="eg-satz">' + E.MFH_HINWEIS + '</div>'; erg0.classList.add('da'); drehe(true); return; }
     /* pp6 · während die Daten kommen, sagt der Knopf, dass gerechnet wird; gedreht wird erst mit dem fertigen Ergebnis */
     var sb = document.getElementById('egStart'), sbText = sb.textContent; sb.disabled = true; sb.textContent = 'Wird geprüft …';
     var fertig = function () { sb.disabled = false; sb.textContent = sbText; };
-    E.daten(e.plz, e.bj, e.wfl, { mod_punkte: modP, objektart: e.objektart }).then(function (d) { fertig(); var r = E.rechne(e, d); if (!r.ok) return; zeige(r); zusatz(r, d, e); drehe(true); }, fertig);
+    E.daten(e.plz, e.bj, e.wfl, { mod_punkte: modP, objektart: e.objektart, ort: e.ort }).then(function (d) {
+      fertig();
+      /* D10 · Befund 4: mehrdeutige PLZ ohne gewählten Ort, erst den Ort fragen */
+      if (d.ortUnklar && !e.ort && d.gemeinden && d.gemeinden.length > 1) { ortFragen(d.gemeinden); return; }
+      var r = E.rechne(e, d); if (!r.ok) return; zeige(r); zusatz(r, d, e); drehe(true);
+    }, fertig);
   }
+  function ortGewaehlt() { var f = document.getElementById('egOrtF'), s = document.getElementById('egOrt'); return f && !f.hidden && s && s.value ? s.value : null; }
+  function ortFragen(liste) {
+    var f = document.getElementById('egOrtF'), s = document.getElementById('egOrt');
+    s.innerHTML = '<option value="">PLZ gehört zu mehreren Gemeinden, bitte wählen</option>' + liste.map(function (n) { var t = String(n).replace(/[<>&"]/g, ''); return '<option value="' + t + '">' + t + '</option>'; }).join('');
+    f.hidden = false; f.style.display = '';
+    try { s.focus(); } catch (x) {}
+  }
+  document.getElementById('egPlz').addEventListener('change', function () {
+    var f = document.getElementById('egOrtF'); if (f) { f.hidden = true; f.style.display = 'none'; document.getElementById('egOrt').innerHTML = ''; }
+  });
   document.getElementById('egStart').addEventListener('click', start);
 
   /* pp6 · Umdrehen wie die Karten der Objektmatrix: halbe Drehung, Seite tauschen, zurück. Die Höhe folgt der sichtbaren Seite.

@@ -154,6 +154,8 @@
       + '<div class="box">Die Note folgt den Stufen von DealPilot: ab 85 sehr gut, ab 70 gut, ab 50 solide, ab 35 schwach, darunter kritisch. Der Haus-Score gewichtet Preis 35 %, Zustand 35 % und Lage 30 %. Die Leistbarkeit steht getrennt, weil sie von dir abhängt und nicht vom Haus.</div>', 'Kurzurteil: Ist das Haus gut?');
 
     /* 4 · Grundangaben */
+    var VM_ART = { mietspiegel: 'Mietspiegel der Gemeinde', amtlich: 'amtliche Mietpreisübersicht', naeherung: 'DealPilot-Näherung' };
+    var vmWert = e.vmiete && e.vmiete.mittel > 0 ? e.vmiete.mittel : (e.vmiete && e.vmiete.qm > 0 ? e.vmiete.qm : null);
     var KEL = { ja: 'unterkellert', nein: 'ohne Keller' }, GES = { '1': 'nur Erdgeschoss', '2': 'Erd- und Obergeschoss', '3': 'Erdgeschoss und 2 Obergeschosse', '4': '3 und mehr Vollgeschosse' },
       DAC = { '1': 'Dachgeschoss ausgebaut', '2': 'Dachgeschoss nicht ausgebaut', '3': 'Flachdach' };
     var ga = zeile('Objektart', 'deine Angabe', esc(ARTNAME[O.objektart] || '')) + zeile('Anschrift', 'deine Angabe', esc(O.adresse || ''))
@@ -168,7 +170,10 @@
       + '<table class="eng"><tr><th>Merkmal</th><th class="z">Wert</th></tr>' + ga.replace(/<small>deine Angabe<\/small>/g, '') + '</table>'
       + '<h3>Was DealPilot dazu geholt hat</h3><table class="eng">'
       + zeile('Bodenrichtwert und Sachwertfaktor', 'des zuständigen Gutachterausschusses', W ? 'ja' : 'nicht vollständig')
-      + zeile('Ortsübliche Vergleichsmiete', e.vmiete && e.vmiete.art === 'mietspiegel' ? 'Mietspiegel der Gemeinde' : 'DealPilot-Näherung', e.vmiete && e.vmiete.mittel ? eur(e.vmiete.mittel, 2) + ' je m²' : 'ja')
+      /* D10 · 30.11.2026 · Prüfbericht D9 Befund 3: nach Art beschriftet, ohne Wert „keine“ mit dem Grund (bis hier stand
+         ohne Wert „DealPilot-Näherung · ja“ und eine amtliche Miete hieß ebenfalls Näherung) */
+      + zeile('Ortsübliche Vergleichsmiete', VM_ART[e.vmiete && e.vmiete.art] || (vmWert ? 'Vergleichsmiete' : 'keine'),
+          vmWert ? eur(vmWert, 2) + ' je m²' : esc(e.miete_ende || (H && H.miete_ende) || (e.ort_unklar ? 'Die Postleitzahl gehört zu mehreren Gemeinden, der Ort ist nicht angegeben.' : 'Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor.')))
       + zeile('Bauzins', 'tagesaktuell je Beleihung und Zinsbindung', pct(F.zins_pct, 2))
       + zeile('Angebote am Ort', 'aktueller Marktdurchschnitt', M && M.kauf && M.kauf.n ? zahl(M.kauf.n) + ' Angebote' : 'keine')
       + zeile('Grundsteuer und Trinkwasser', 'je Gemeinde', 'ja') + zeile('Umfeld', 'Nahversorgung, Schulen, Verkehr', U && U.ok ? zahl(U.kategorien.length) + ' Kategorien' : 'nicht abrufbar') + '</table>'

@@ -3,7 +3,7 @@
    Dieselbe Regel wie die Route GET /mietspiegel: gesperrte Wertedatei nur auf Staging (nurFrei=false). */
 import { q } from './db.js';
 import { werteFuer } from './mietspiegel/werte.js';
-import { naeherungParameter, hausAlsEineWohnung } from './mietspiegel/naeherung.js';
+import { naeherungParameter, hausAlsEineWohnung, wohnungszahl } from './mietspiegel/naeherung.js';
 import { mietpreisbremseFuer } from './kappung.js';
 import { signaleAus, kontextWerte } from './mietanker.js';
 
@@ -35,6 +35,7 @@ export async function vergleichsmieteKontext(ref, opts = {}) {
     /* D3 · Haus als eine Wohnung: Ersatzklasse ab 180 m² (naeherung.js). Mit mehreren Wohnungen rechnet der Kern je Wohnung. */
     /* D4 · dieselbe Regel wie die Route (naeherung.js wohnungszahl): ZFH ohne Angabe = 2 Wohnungen */
     haus: hausAlsEineWohnung(ref.property_subtype || ref.property_type, ref.units),
+    wohnungen: wohnungszahl(ref.property_subtype || ref.property_type, ref.units),   /* D10 · Befund 8: ab 3 Wohnungen kein Hausansatz */
     signale: signaleAus({ standardstufe: ref.standardstufe, mikrolage: ref.mikrolage, mod_punkte: ref.mod_punkte,
       baujahr: ref.build_year, zustand: ref.condition }, jahr),
     bremse: (function () { try { return mietpreisbremseFuer(ags, st); } catch (e) { return null; } })(),

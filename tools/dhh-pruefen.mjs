@@ -479,6 +479,44 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     if (sU.werte_ende && /beginnt bei/.test(sU.werte_ende_text || '')) ok('L unter dem Tabellenanfang heißt es beginnt bei (Befund 7)'); else fehl('L Text unter dem Tabellenanfang: ' + sU.werte_ende_text);
     const sF = WM.mietspiegelMitWerten({ ags: '04011000' }, { wfl: 120, objektart: 'EFH' });
     if (!sF.werte_ende) ok('L Gegenprobe: fehlendes Baujahr ist kein Ende des Mietspiegels'); else fehl('L fehlendes Baujahr als Ende gewertet'); }
+  /* ── M · D10 · Prüfbericht D9 (Befunde 1, 7, 8, 9): Option B im Wertkern, Baujahr-Ende, Hinweis ab 180 m², 3 Wohnungen ── */
+  { const CCS = (await import(mb('services/CrossCheckService.js'))).CrossCheckService;
+    const wB = WM.werteFuer('04011000');
+    const kB = { ags: '04011000', werte: wB, naeherung_param: P, zensus_zeilen: Z, baujahr: 1975, objektart: 'EFH', haus: true, wohnungen: 1, merkmale: {}, signale: null };
+    const pB = (x) => Object.assign({ vergleichsmiete_kontext: kB, lzs_pct: 2.5, lzs_stufe: 'A', zensus_miete: { qm: 8.46, text: 'Zensus' } }, x || {});
+    const ref = { property_type: 'efh', living_area: 160, build_year: 1975, plot_area: 600 };
+    let c1 = null, c2 = null, c3 = null;
+    try { c1 = CCS.compute(ref, { available: true, value_sqm: 200 }, { median_per_sqm: 9.1 }, { market_value: { estimated: null } }, pB()); } catch (e) { c1 = { fehler: e.message }; }
+    try { c2 = CCS.compute(ref, { available: true, value_sqm: 200 }, null, { market_value: { estimated: null } }, pB()); } catch (e) { c2 = { fehler: e.message }; }
+    try { c3 = CCS.compute(Object.assign({}, ref, { living_area: 120 }), { available: true, value_sqm: 200 }, { median_per_sqm: 9.1 }, { market_value: { estimated: null } }, pB()); } catch (e) { c3 = { fehler: e.message }; }
+    const b1 = c1 && (c1.miete_band || (c1.ertragswert && c1.ertragswert.miete_band)) || {};
+    const st1 = c1 && c1.ertragswert && c1.ertragswert.miete_stufe;
+    if (b1.anker_stufe === 'angebot' && /endet bei 140 m²/.test(b1.mietspiegel_ende || '') && /^Ersatz: Angebotsmiete/.test(b1.anker_etikett || '')
+        && (!st1 || /Mietspiegel endet/.test(st1.mietspiegel_ende || '')) && /endet bei 140/.test(c1.mietspiegel_ende || ''))
+      ok('M Wertkern am Tabellenende: Angebotsmiete als Ersatz benannt, Ende im Band, in der Stufe und im Bericht, kein Zensus (G3)');
+    else fehl('M Wertkern am Ende (Befund 1): ' + JSON.stringify([b1.anker_stufe, b1.anker_etikett, b1.mietspiegel_ende, st1 && st1.mietspiegel_ende, c1 && c1.mietspiegel_ende, c1 && c1.fehler]));
+    const e2 = c2 && c2.ertragswert;
+    if (e2 && e2.available === false && e2.grund_code === 'mietspiegel_ende' && !(c2.miete_band && c2.miete_band.anker_stufe === 'zensus'))
+      ok('M Wertkern am Ende ohne Angebot und ohne Ist-Miete: kein Ertragswert, Grund genannt, keine Zensus-Stufe');
+    else fehl('M Ende ohne erlaubte Quelle: ' + JSON.stringify([e2 && e2.available, e2 && e2.grund_code, c2 && c2.miete_band && c2.miete_band.anker_stufe, c2 && c2.fehler]));
+    const b3 = c3 && (c3.miete_band || (c3.ertragswert && c3.ertragswert.miete_band)) || {};
+    if (b3.anker_stufe === 'mietspiegel' && !b3.mietspiegel_ende) ok('M Gegenprobe Bremen 120 m²: Mietspiegel, kein Ende'); else fehl('M Bremen 120 m²: ' + JSON.stringify([b3.anker_stufe, b3.mietspiegel_ende]));
+    /* G12 · Baujahr außerhalb der Tabelle: der Text nennt das Baujahr, nicht die Wohnfläche */
+    const tBj = WM.endeText({ art: 'baujahr', von: 1950, bis: 2020 }, 100), tWf = WM.endeText({ art: 'wfl', von: 20, bis: 140 }, 160);
+    if (/^Baujahr liegt außerhalb des Mietspiegels \(1950–2020\)/.test(tBj || '') && /^Mietspiegel endet bei 140 m²/.test(tWf || '')) ok('M Ende-Text für Baujahr und Wohnfläche getrennt (G12)');
+    else fehl('M Ende-Text Baujahr/Wohnfläche: ' + JSON.stringify([tBj, tWf]));
+    /* G13 · Hinweis ab 180 m² beim Hausansatz */
+    const a195 = WM.hausAnsatzNaeherung('EFH', true, 195), a120 = WM.hausAnsatzNaeherung('EFH', true, 120);
+    if (a195 && /Ab 180 m² ist der Abstand gemessen größer/.test(a195.text) && a120 && !/Ab 180 m²/.test(a120.text)) ok('M Hinweis ab 180 m² steht nur ab 180 m² (G13)');
+    else fehl('M Hinweis ab 180 m²: ' + JSON.stringify([a195 && a195.text, a120 && a120.text]));
+    /* Befund 8 · drei Wohnungen: kein Haus- bzw. ZFH-Ansatz, zwei Wohnungen schon */
+    const a3 = WM.hausAnsatzNaeherung('ZFH', false, 100, 3), a2 = WM.hausAnsatzNaeherung('ZFH', false, 100, 2);
+    const rr = { mittel: 6, unten: 5, oben: 7 }; WM.hausWerteAnwenden(rr, { regel: 'orientierung', hinweis: 'x' }, 'EFH', 2, 3);
+    if (a3 === null && a2 && a2.pct > 0 && !rr.haus_zuschlag_pct && rr.mittel === 6) ok('M Haus mit 3 Wohnungen: kein Hausansatz und kein Zuschlag (Befund 8), mit 2 Wohnungen schon');
+    else fehl('M 3 Wohnungen: ' + JSON.stringify([a3, a2 && a2.pct, rr]));
+    /* Befund 10 · Familie ohne Datumsordner */
+    if (HZ.familie('https://www.kleve.de/mietspiegel/2025-08/a.pdf') === HZ.familie('https://kleve.de/mietspiegel/2026/b.pdf')) ok('M Familienschlüssel ohne Datumsordner (Befund 10)');
+    else fehl('M Familienschlüssel: ' + HZ.familie('https://www.kleve.de/mietspiegel/2025-08/a.pdf') + ' / ' + HZ.familie('https://kleve.de/mietspiegel/2026/b.pdf')); }
   /* D8 · Haus-Check ohne Vergleichsmiete: keine feste Zahl (vorher 7,87 Bielefeld) */
   { const vm = await import('node:vm'); const src = rdL('frontend/js/eigennutzer-kern.js');
     const ctx = { console, Math, Number, String, Object, Array, JSON, Promise, Date, isFinite, parseFloat, parseInt };

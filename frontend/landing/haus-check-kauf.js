@@ -35,6 +35,7 @@
     var str = ($('egStr') || {}).value || '';
     return { kp: zahl('egKp'), wfl: zahl('egWfl'), gsfl: zahl('egGsfl'), bj: zahl('egBj'), ek: zahl('egEk'), netto: zahl('egNetto'),
       plz: (($('egPlz') || {}).value || '').trim(), objektart: ($('egArt') || {}).value || 'efh', str: str.trim(),
+      ort: (($('egOrtF') && !$('egOrtF').hidden && $('egOrt')) ? $('egOrt').value : '') || '',   /* D10 · Befund 4 */
       keller: ($('egKeller') || {}).value || 'ja', geschosse: ($('egGeschosse') || {}).value || '2', dach: ($('egDach') || {}).value || '1', ausst: ($('egAusst') || {}).value || 'normal',
       /* pp6 · Zustand, Heizung, Energieklasse, Zinsbindung, eigener Zins, Tilgung */
       zstufe: ($('egZustand') || {}).value || '', hzbj: zahl('egHzBj') || null, ekl: ($('egEkl') || {}).value || '', bindung: Number(($('egBindung') || {}).value) || 10,
@@ -134,11 +135,12 @@
     warteBezahlt(t, 10).then(function () {
       meldung('Bezahlt. Wert, Beleihungswert und Umfeld werden gerechnet, das dauert bis zu einer Minute …');
       var Z = E.ZSTUFE || {};
-      return E.daten(e.plz, e.bj, e.wfl, { mod_punkte: e.zstufe && Z[e.zstufe] ? Z[e.zstufe].punkte : null, objektart: e.objektart });
+      return E.daten(e.plz, e.bj, e.wfl, { mod_punkte: e.zstufe && Z[e.zstufe] ? Z[e.zstufe].punkte : null, objektart: e.objektart, ort: e.ort || null });
     }).then(function (dd) {
       d = dd;
       var vor = E.rechne({ kp: e.kp, wfl: e.wfl, bj: e.bj, ek: e.ek, netto: e.netto, plz: e.plz, objektart: e.objektart, bindung: e.bindung, zins_eigen: e.zins_eigen, tilgung: e.tilgung }, d);
-      var adresse = (e.str ? e.str + ', ' : '') + e.plz + ' ' + String(d.gebiet || '').replace(/,.*$/, '');
+      /* D10 · Befund 4: nie „PLZ Kreisname“. Gewählter Ort, sonst die Gemeinde (nur bei eindeutiger PLZ), sonst nur die PLZ */
+      var adresse = ((e.str ? e.str + ', ' : '') + e.plz + ' ' + (e.ort || (d.ortUnklar ? '' : String(d.gebiet || '').replace(/,.*$/, '')))).trim();
       return post('/bericht', { token: t, adresse: adresse, darlehen: vor && vor.darlehen, nhk: e.objektart === 'etw' ? null : nhkAus(e),
         erbbau: e.erb ? { an: true, zins: e.erb_zins, restlaufzeit: e.erb_rest } : null }).then(function (b) {   /* v5340e4 */
         if (!b || b._status >= 400) throw new Error((b && b.error) || 'Der Bericht ging gerade nicht.');
