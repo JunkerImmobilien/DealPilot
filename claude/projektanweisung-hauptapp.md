@@ -46253,3 +46253,37 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging `cdaa78caf`; Prod Cherry-Pick `62c1e7dbb` (ohne Haus-Check-Teil) + `b0d70283b` (1.0.286); Rückmerge `75f743c7d` -s ours + `ff020a236` version.json.
 - **Nachweis:** `dhh-pruefen` Abschnitt I (Verwaltung am echten Ertragswert-Kern mit Kürzel, Hüllhorst amtlich 97,5 m² 4,73 gegen 195 m² 4,10, Deal-Check über `mbEingabe` → Mapper und Marktbericht-App beide 5,95 €/m²); Gegenprobe 14 Verdrahtungen einzeln entfernt, alle rot. Auf main meldet `dhh-pruefen` 2 × R2 rot (Haus-Check-Teil gewollt nicht dabei). Grün: wertermittlung, mietpotenzial 318, einzelcheck, objekt-mapper, score-ketten, flow-berechnen, prompt-lecks, vorschau, hauscheck, eigennutzer, buster-ebenen. Prod: Route Wohnung 195 m² mit 3 Einheiten 4,10 (nicht geteilt), EFH mit 6 Einheiten 5,19 (Fehleingabe = ein Haus), ZFH 5,95; Haus-Check-Schnellcheck unverändert. Backups `/root/backups/d5-haupt-20261130-1913.sql.gz` (7,3 MB), `d5-mb-20261130-1913.sql.gz` (31 MB).
 - **R1 (MFH ohne Einheitenliste):** Prod nur lesend gezählt: kein MFH mit Feld Einheiten > 1 ohne Liste (die zwei MFH ohne Liste haben kein Feld Einheiten). Score-Verschiebung durch D4 betrifft auf Prod also kein Objekt.
+
+## Rollout-Journal · 30.11.2026 abends — v5490d6 DHH/ZFH: dritter Prüfbericht (1.0.287)
+
+- **Was:**
+  - Schnellcheck `vglAus` setzt `haus_regel_enthalten` in beiden Mietspiegel-Zweigen und nur, wenn der Mietspiegel eine Haus-Regel angewandt hat (`zuschlag`, `oberer_spannenwert`, `gilt`). Vorher zählte ein Haus ohne Zustand die Haus-Regel doppelt (Bremen 5,33 → 6,13), und bei `orientierung` fiel der Pauschalzuschlag weg (Enger −13 %).
+  - Register: Bielefeld `haus.regel` `ausgeschlossen` → `orientierung` (Broschüre 2026 S. 4, Wortlaut im Beleg). 7 Platzhalter-Belege durch Wortlaut und Seite ersetzt, die Regel bleibt dort unverändert. Herford und Hiddenhausen sind nicht angefasst, die Entscheidung liegt bei Marcel.
+  - RH mit 3 Einheiten zählt überall als eine Wohnung: CrossCheck gibt `hausart` an den Ertragswert, `bwk-profil` setzt RH = 1.
+  - NRW-Rechenweg nennt beim EZFH „1 Wohngebäude“.
+  - Amtliche Übersicht: Ein MFH mit Einheitenliste staffelt auch bei `units` leer.
+  - Der Cache-Schlüssel der App trägt die Einheitenzahl.
+  - Route und Schnellcheck nennen `wfl_wohnung` und `wohnungen`.
+  - Landing-Schnellcheck: ab 150 m² der Hinweis „gerechnet als eine Wohnung“.
+  - `dhh-pruefen` Abschnitt J prüft inhaltlich an herausgelösten echten Funktionen. Neu ist `tools/dhh-pruefen-offen.json`: bewusst offene Befunde mit Frist (R2-hauscheck bis 14.12.2026), nach Ablauf wieder rot.
+- **Commit:**
+  - staging `252f8e9de`
+  - Prod Cherry-Pick `cf23c7d33` (index.html: main-Stand, nur zwei Buster) und `8d030efe7` (1.0.287)
+  - Rückmerge `fa72c9131` (-s ours) und `9e4a87711` (version.json)
+- **Nachweis:**
+  - `dhh-pruefen` RC 0 auf staging, auf main RC 0 mit 2 × OFFEN (R2).
+  - Gegenprobe: 10 Verdrahtungen einzeln entfernt, jede rot.
+  - wertermittlung, mietpotenzial (318), einzelcheck, objekt-mapper, score-ketten, flow-berechnen, prompt-lecks, vorschau, hauscheck (47), eigennutzer (93), buster-ebenen, mietspiegel-werte, mietanker und `saat-pruefen --basislinie` sind grün.
+  - Prod gemessen:
+    - Bremen EFH 120 ohne Zustand: 5,33, `zuschlag`, Flag true.
+    - Enger mit Zustand: 5,92, `orientierung`, Flag false.
+    - Bückeburg ZFH 195: 5,95 mit `wfl_wohnung` 97,5.
+    - `bwk-profil.js` und `dp2-dealcheck.js` werden neu ausgeliefert, das Backend ist healthy.
+  - Backups: `/root/backups/d6-haupt-20261130-1943.sql.gz` (7,3 MB) und `d6-mb-20261130-1943.sql.gz` (31 MB), Anfang jeweils angesehen.
+- **Rest (Marcel):**
+  - Haus-Check-Teil (Prod unverändert)
+  - Herford bzw. Hiddenhausen
+  - Lesart Wolfsburg bzw. Löhne (ZFH/DHH/RH)
+  - Ersatzklasse ab 180 m² (Schwelle −15 %, bis 300 m²)
+  - ZFH-Faktor 1,05 bei Einliegerwohnung
+  - MFH mit 2 WE als Zweifamilienhaus nach Anlage 3?
