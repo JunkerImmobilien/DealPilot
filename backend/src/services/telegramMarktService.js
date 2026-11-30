@@ -305,9 +305,9 @@ async function berichte(userId, objektId) {
     report_id: x.report_id, erstellt: x.created_at, adresse: x.address || null })) };
 }
 
-/* Der Marktbericht-PDF entsteht im Browser (marktbericht-app/app.js
-   exportPdf, jsPDF). `?report=ID&autopdf=1` oeffnet den Bericht und
-   speichert das PDF — derselbe Weg wie die Deal-Aktion (v949). */
+/* `?report=ID&autopdf=1` oeffnet den Bericht in der Marktbericht-App und
+   speichert das PDF (seit v5400d1 das neue Design ueber den PDF-Dienst,
+   GET /rechenkerne/profi-pdf) — derselbe Weg wie die Deal-Aktion (v949). */
 function berichtPdfLink(reportId) {
   const b = String((config.frontend && config.frontend.baseUrl) || '').replace(/\/+$/, '');
   return b + '/marktbericht-app/index.html?report=' + encodeURIComponent(reportId) + '&autopdf=1';

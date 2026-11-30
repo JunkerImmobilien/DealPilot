@@ -4632,15 +4632,19 @@
   }; }
   function r18Assess(re) { var d = r16Doc(); if (!d) return null; var a = [].filter.call(d.querySelectorAll('#assessGrid .assess'), function (x) { var l = x.querySelector('.l'); return x.offsetWidth && l && re.test(r6Text(l)); })[0]; return a ? r6Text(a.querySelector('.v')) : null; }
   function r18AssessEl(re) { return function () { var d = r16Doc(); return d && [].filter.call(d.querySelectorAll('#assessGrid .assess'), function (x) { var l = x.querySelector('.l'); return x.offsetWidth && l && re.test(r6Text(l)); })[0]; }; }
+  /* v5400d1e · Marcel 30.11.2026: nur noch das neue Marktbericht-PDF. Vorher rief das Drehbuch exportPdf()
+     (jsPDF, altes Design) im iframe; jetzt dasselbe PDF wie der Knopf: GET /rechenkerne/profi-pdf. */
   async function r18Pdf() {
-    var f = r16Frame(), w = f && f.contentWindow, fang = null;
-    if (!w || !w.jspdf || !w._lastOut || typeof w.exportPdf !== 'function') return null;
-    var api = w.jspdf.jsPDF.API; _r18.save = api.save;
-    api.save = function () { fang = this.output('blob'); return this; };
-    /* das Deckblatt nennt die Marke des Kontos - im Lauf neutral (wie branding.get in Ü2) */
-    var mk = w._mbMarkenName; w._mbMarkenName = 'DealPilot';
-    try { await w.exportPdf(w._lastOut); } catch (e) {} finally { api.save = _r18.save; _r18.save = null; w._mbMarkenName = mk; }
-    return fang;
+    var f = r16Frame(), w = f && f.contentWindow, out = w && w._lastOut;
+    if (!out || !out.report_id) return null;
+    var oid = null; try { oid = typeof w._mbObjektId === 'function' ? w._mbObjektId(out) : null; } catch (e) {}
+    var t = ''; try { t = localStorage.getItem('ji_token') || ''; } catch (e) {}
+    try {
+      var r = await fetch('/api/v1/rechenkerne/profi-pdf?report_id=' + encodeURIComponent(out.report_id) + (oid ? '&objekt_id=' + encodeURIComponent(oid) : ''),
+        { headers: t ? { Authorization: 'Bearer ' + t } : {} });
+      if (!r.ok || !/pdf/i.test(r.headers.get('Content-Type') || '')) return null;
+      return await r.blob();
+    } catch (e) { return null; }
   }
   async function r18Seite(n, oben) {   /* v2276c/e · oben = FitH,top in px von oben (siehe r19Seite): Deckblatt ab der Adresse */
     if (!_r18.pdf) return;
