@@ -201,7 +201,7 @@ export function sachwertBel(sw, bwFallback) {
    Eigennutzung. Ohne Ertragswert zeigen wir genau das, gekennzeichnet. */
 function ohneErtragswert(E, out, grund) {
   const art = String(E.objektart || '').toLowerCase();
-  const ezfhEtw = /efh|zfh|einfamil|zweifamil|dhh|doppel|reihen|rh|etw|wohnung/.test(art);
+  const ezfhEtw = /efh|zfh|einfamil|zweifamil|dhh|doppel|reihen|\brh\b|etw|wohnung/.test(art);
   const sw = sachwertBel(E.sachwert, E.bodenwert);
   const vg = E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
   const k = vg != null ? { art: 'vergleichswert', wert: vg } : (sw ? { art: 'sachwert', wert: sw.wert } : null);

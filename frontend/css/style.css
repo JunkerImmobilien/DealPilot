@@ -40414,8 +40414,8 @@ body.dp-ankauf-ansicht #ank-ansicht-host{opacity:1;pointer-events:auto}
 /* Freigegeben: voll sichtbar und bedienbar, aber der Rahmen bleibt. */
 body.dp-ankauf-frei .sec,
 body.dp-ankauf-frei nav.tabs{filter:none;pointer-events:auto}
-/* v2039 - VOLLFLAECHIG rot, nicht als Schleier. Marcel: das sollte
-   da schon komplett rot dargestellt sein" und eine weisse Schrift
+/* v2039 - VOLLFLAECHIG rot, nicht als Schleier. Marcel: „das sollte
+   da schon komplett rot dargestellt sein" und „eine weisse Schrift
    unter dem Roten, das kann man nicht lesen".
 
    Der Freigabe-Zustand war ein 10-Prozent-Rotschleier mit hellgrauem

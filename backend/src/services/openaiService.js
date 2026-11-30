@@ -3186,7 +3186,7 @@ async function suggestDs2Fields(payload, opts) {
          und Enum-Schluessel (sehr_niedrig) gehoeren in Worte (gemessen im zweiten Lauf). */
       if (sugg.vergleich_text) _zusatz.vergleich_text = _neutral(sugg.vergleich_text)
         .replace(/^Dein(e)? (Wert|Einstufung)/, function (x, e, w) { return w === 'Wert' ? 'Der Pilot-Wert' : 'Die Pilot-Einstufung'; })
-        .replace(/sehr_niedrig/g, 'sehr niedrig').replace(/erhoeht/g, 'erhöht')
+        .replace(/\bsehr_niedrig\b/g, 'sehr niedrig').replace(/\berhoeht\b/g, 'erhöht')
         .slice(0, 400);
       if (Array.isArray(sugg.stuetzt_sich_auf)) {
         _zusatz.stuetzt_sich_auf = sugg.stuetzt_sich_auf.map(String).filter(function (k, i, a) {

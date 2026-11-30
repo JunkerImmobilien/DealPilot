@@ -212,6 +212,20 @@ if (Test-Path "tools\markt-messung-pruefen.mjs") {
     Write-Host "   [ok] Messungen je Abruf (tools/markt-messung-pruefen.mjs)"
 }
 
+# --- v5550f7 - Steuerzeichen in Quelltexten (30.11.2026) ---
+# Zweimal stand 0x08 (Backspace) statt \b im Regex: der Regex griff nie, und im Editor sah es richtig aus.
+if (Test-Path "tools\steuerzeichen-pruefen.mjs") {
+    $null = node tools/steuerzeichen-pruefen.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/steuerzeichen-pruefen.mjs
+        Write-Host ""
+        Write-Host "ABBRUCH: Steuerzeichen in Quelltexten (meist ein \b, das zum Backspace wurde)." -ForegroundColor Red
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Keine Steuerzeichen in Quelltexten (tools/steuerzeichen-pruefen.mjs)"
+}
+
 # landing-zaehlen-1 (Marcel 23.11.2026): jede Seite der Landing zaehlt Besucher. Vom 24.09. bis 23.11.2026 zaehlte nichts.
 if (Test-Path "tools\landing-zaehlen-pruefen.mjs") {
     $null = node tools/landing-zaehlen-pruefen.mjs --still 2>&1

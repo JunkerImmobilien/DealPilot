@@ -1318,7 +1318,7 @@ function renderTaxTimeline() {
     var _stvH = document.getElementById('tax-verlauf-chart');
     if (!_stvH && box.parentNode) {
       _stvH = document.createElement('div'); _stvH.id = 'tax-verlauf-chart';
-      var _vor = box.previousElementSibling && /hint/.test(box.previousElementSibling.className || '') ? box.previousElementSibling : box;
+      var _vor = box.previousElementSibling && /\bhint\b/.test(box.previousElementSibling.className || '') ? box.previousElementSibling : box;
       box.parentNode.insertBefore(_stvH, _vor);
     }
     /* v3257 · im Reiter Steuer ist das Diagramm einklappbar, standardmäßig zu (steuer-verlauf.js) */
