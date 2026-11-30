@@ -452,7 +452,7 @@
     /* 12 · Checkliste */
     var BS = window.DpBesichtigung, grp = [];
     try { grp = BS && BS.gruppen ? BS.gruppen({ bj: BJ, art: String(O.objektart || '').toUpperCase() }) : []; } catch (x) { grp = []; }
-    var liste = function (G, n, erste) { return '<h3' + (erste ? ' style="margin-top:0"' : '') + '>' + esc(G.titel) + '</h3><ul class="check">' + G.punkte.slice(0, n).map(function (p) { return '<li>' + esc(p.titel) + '</li>'; }).join('') + '</ul>'; };
+    var liste = function (G, n, erste) { return '<h3' + (erste ? ' style="margin-top:0"' : '') + '>' + esc(G.titel) + '</h3><ul class="check">' + G.punkte.slice(0, n).map(function (p) { return '<li>' + esc(O.keller === 'nein' && p.id === 'feuchte' ? 'Feuchtigkeit am Sockel und an den Außenwänden' : p.titel) + '</li>'; }).join('') + '</ul>'; };
     var links = grp.filter(function (G) { return G.art !== 'allgemein'; }), rechts = grp.filter(function (G) { return G.art === 'allgemein'; });
     var eigen = '<h3 style="margin-top:0">Aus deinen Angaben</h3><ul class="check">'
       + (O.heizung_baujahr ? '<li>Heizung von ' + esc(O.heizung_baujahr) + ': Typenschild, Wartung</li>' : '<li>Heizung: Baujahr vom Typenschild notieren</li>')

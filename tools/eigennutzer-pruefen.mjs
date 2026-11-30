@@ -166,9 +166,11 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
    Restschuld am Ende der Zinsbindung, schuldenfrei bei gleichem Zins). */
 {
   const cx = { console, Math, Number, String, Array, Object, Date, isFinite, JSON, location: { hostname: 'x', origin: 'http://x' },
-    fetch: () => Promise.reject(new Error('kein Netz')), FileReader: function () {} };
+    fetch: () => Promise.reject(new Error('kein Netz')), FileReader: function () {},
+    /* h7 · besichtigung.js hängt beim Laden einen change-Lauscher an document */
+    document: { addEventListener() {}, getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, createElement() { return { style: {}, appendChild() {} }; }, head: { appendChild() {} }, body: { appendChild() {} }, readyState: 'complete' } };
   cx.globalThis = cx; cx.window = cx; vm.createContext(cx);
-  for (const f of ['score-tiers.js', 'gnotkg.js', 'eigennutzer-kern.js', 'darlehen-weitere.js', 'haus-check-pdf.js', 'haus-check-ablauf.js']) {
+  for (const f of ['score-tiers.js', 'gnotkg.js', 'eigennutzer-kern.js', 'darlehen-weitere.js', 'besichtigung.js', 'haus-check-pdf.js', 'haus-check-ablauf.js']) {
     vm.runInContext(fs.readFileSync(path.join(W, 'frontend', 'js', f), 'utf8'), cx, { filename: f });
   }
   const DW = cx.DpDarlehenWeitere, heute = { y: 2026, m: 11 };
@@ -255,6 +257,7 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   const h7tx = async (x) => (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, x), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   const neuB = await h7tx({ bj: 2007, keller: 'nein', dach: '1' });
   ok(/Keine Nachrüstpflicht nach dem Kauf/.test(neuB) && !/Pflicht nach dem Kauf, falls/.test(neuB) && !/Leitungen im Keller/.test(neuB) && !/\(Pflicht nach Kauf\)/.test(neuB), 'h7: Baujahr 2007 ohne Keller: keine Nachrüstpflicht, keine Keller-Leitungen, kein Prüfpunkt Pflicht nach Kauf');
+  ok(!/Feuchtigkeit im Keller/.test(neuB) && /Feuchtigkeit am Sockel und an den Außenwänden/.test(neuB), 'h7: Besichtigung ohne Keller ohne Keller-Punkt');
   ok(!/Austauschpflicht nach 30 Jahren/.test(neuB) && !/65 % erneuerbarer Energie/.test(neuB) && /Gebäudemodernisierungsgesetz/.test(neuB) && /§ 43 GModG/.test(neuB), 'h7: keine aufgehobenen Regeln (30-Jahre-Austausch, 65 %), Stand GModG');
   ok(!/Heizung ab 30 Jahren tauschen/.test(neuB), 'h7: Zustand Baujahr 1995 bis 2009 ohne Austausch-Satz');
   const alt = await h7tx({ bj: 1975, keller: 'ja', dach: '2' });
