@@ -17,10 +17,7 @@
  "form": "tabelle",
  "rundung": 2,
  "hinweis": "Einfacher Mietspiegel (§ 558c BGB, S. 2), Mieten der letzten sechs Jahre in Enger. Tabelle S. 1 aus der Textschicht, am Druckbild (110 dpi) geprüft (Textschicht verschiebt die Zeilen 1961–1980 / 1981–2000). Baujahr 2001–2023: Größenklassen bis 60 und über 60 bis 80 m² im Dokument zu „Bis 80 m² *“ zusammengefasst („Aufgrund zu geringer Fallzahlen“) — hier beide Klassen mit demselben Feld. Bezieht sich auf normale bzw. gute Wohnlage; Lage, fehlende Merkmale und Sonderausstattung nur innerhalb der Spanne (S. 2). Vollmodernisierungszuschlag 1,00 €/m² nur bei allen vier Maßnahmen, sonst anteilig — hier nur ganz; keine Baujahrsgrenze genannt. Dieselbe Ausgabe liegt als Pflichtexemplar bei der ULB Münster (https://epflicht.ulb.uni-muenster.de/download/pdf/1036847), Zahlen gleich.",
- "haus": {
-  "regel": "orientierung",
-  "beleg": "S. 2 Allgemeine Erläuterungen: „Für die Vermietung von Einfamilienhäusern kann der Mietspiegel als Orientierungshilfe dienen.“"
- },
+ "haus": {"regel":"orientierung","beleg":"S. 2 Allgemeine Erläuterungen: „Für die Vermietung von Einfamilienhäusern kann der Mietspiegel als Orientierungshilfe dienen.“","gilt_fuer":["efh","dhh","rh"],"d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "tabelle": {
   "achsen": {
    "baujahr": [

@@ -65,15 +65,20 @@ function vglAus(ms, bj, wfl, modP, haus) {
      'oberer_spannenwert' oder 'gilt' (gilt auch fuer Haeuser, ohne eigenen Zuschlag). Bei 'orientierung', 'unbekannt'
      bzw. ohne Angabe rechnet die Route wie eine Wohnung gleicher Groesse, dann bleibt der Pauschalzuschlag. In BEIDEN
      Zweigen (mit und ohne Zustand), sonst zaehlt ein Haus ohne Zustand die Haus-Regel doppelt (Bremen 5,33 -> 6,13). */
-  const hausRegel = !!haus && !!w && ['zuschlag', 'oberer_spannenwert', 'gilt'].indexOf(w.haus) >= 0;
+  /* D7 · 30.11.2026 · EINE Haus-Regel: die Route rechnet ein Haus vollständig (werte.js hausWerteAnwenden: Regel des
+     Mietspiegels bzw. abgeleiteter Hauszuschlag bei Orientierung; bei Ausschluss die Näherung, deren Zensusmieten vermietete
+     Häuser enthalten). Der Haus-Check schlägt deshalb nichts mehr auf, er zeigt den Zuschlag der Route nur an. */
+  const hausRegel = !!haus;
+  const hausPct = w && Number(w.haus_zuschlag_pct) > 0 ? Number(w.haus_zuschlag_pct) : null;
   if (modP != null && w && Number(w.mittel) > 0 && vw && Number(vw.qm) > 0) return { qm: Number(vw.qm), unten: Number(w.unten) || null, oben: Number(w.oben) || null, einordnung: vw.einordnung || null,
     quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt, mod_punkte: modP,
-    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel };
+    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct };
   if (w && Number(w.mittel) > 0) return { qm: Number(w.mittel), unten: Number(w.unten) || null, oben: Number(w.oben) || null,
     quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt,
-    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel };
+    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct };
   const n = ms.naeherung;
-  if (n && Number(n.qm) > 0) return { qm: Number(n.qm), unten: null, oben: null, quelle: 'naeherung', abweichung_pct: n.mape_pct || null, objekt };
+  if (n && Number(n.qm) > 0) return { qm: Number(n.qm), unten: null, oben: null, quelle: 'naeherung', abweichung_pct: n.mape_pct || null, objekt,
+    haus_regel: ms.haus_ausgeschlossen ? 'ausgeschlossen' : null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: null };
   return null;
 }
 /* v5130 · KK6 · GET /api/v1/market-stats/umfeld?lat=&lon=  oder  ?adresse=  — oeffentlich fuer den Eigennutzer-Check

@@ -280,13 +280,16 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     ['zuschlag mit Zustand', fl({ werte: W('zuschlag'), vergleich_wohnung: { qm: 5.33 } }, 4, true), true],
     ['oberer_spannenwert ohne Zustand', fl({ werte: W('oberer_spannenwert') }, null, true), true],
     ['gilt ohne Zustand', fl({ werte: W('gilt') }, null, true), true],
-    ['orientierung mit Zustand (Enger)', fl({ werte: W('orientierung'), vergleich_wohnung: { qm: 5.92 } }, 4, true), false],
-    ['orientierung ohne Zustand', fl({ werte: W('orientierung') }, null, true), false],
-    ['unbekannt ohne Zustand', fl({ werte: W('unbekannt') }, null, true), false],
-    ['keine Angabe', fl({ werte: W(undefined) }, null, true), false],
+    /* D7 · eine Haus-Regel: die Route rechnet ein Haus immer vollständig (bei Orientierung mit abgeleitetem Zuschlag),
+       der Haus-Check schlägt nie selbst auf. Das Flag ist deshalb bei jedem Haus wahr, bei einer Wohnung nie. */
+    ['orientierung mit Zustand (Enger)', fl({ werte: W('orientierung'), vergleich_wohnung: { qm: 5.92 } }, 4, true), true],
+    ['orientierung ohne Zustand', fl({ werte: W('orientierung') }, null, true), true],
+    ['unbekannt ohne Zustand', fl({ werte: W('unbekannt') }, null, true), true],
+    ['keine Angabe', fl({ werte: W(undefined) }, null, true), true],
+    ['Näherung (Haus)', fl({ naeherung: { qm: 4.6 } }, null, true), true],
     ['Wohnung (kein Haus) mit zuschlag', fl({ werte: W('zuschlag') }, null, false), false]];
   const j2f = j2.filter((x) => x[1] !== x[2]).map((x) => x[0] + ': ' + x[1]);
-  if (!j2f.length) ok('J Schnellcheck: Hauszuschlag-Flag nur bei angewandter Haus-Regel, mit und ohne Zustand (Bremen gleich, Enger behält den Pauschalzuschlag)'); else fehl('J Schnellcheck-Flag: ' + j2f.join(' · '));
+  if (!j2f.length) ok('J Schnellcheck: Haus-Regel steckt bei jedem Haus in der Route (D7), bei einer Wohnung nie'); else fehl('J Schnellcheck-Flag: ' + j2f.join(' · '));
   /* J3 · Register Bielefeld: Orientierung mit Wortlaut S. 4 */
   const bi = JSON.parse(fs.readFileSync(path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte/05711000.json'), 'utf8'));
   if (bi.haus && bi.haus.regel === 'orientierung' && /S\. 4/.test(bi.haus.beleg) && /Orientierungswerte/.test(bi.haus.beleg)) ok('J Register Bielefeld: Haus-Regel orientierung mit Wortlaut S. 4'); else fehl('J Register Bielefeld: ' + JSON.stringify(bi.haus));
@@ -333,10 +336,71 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const dir = path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte');
   const nurDaten = fs.readdirSync(dir).filter((x) => /^\d{8}\.json$/.test(x)).map((x) => { try { return JSON.parse(fs.readFileSync(path.join(dir, x), 'utf8')); } catch (e) { return null; } })
     .filter((j) => j && j.haus && j.haus.regel === 'ausgeschlossen' && /unberücksichtigt|nicht erfasst|Nicht in die Erhebung|enthält keine|in der Datenerhebung nicht/i.test(j.haus.beleg || '')
-      && !/keine Anwendung|gilt nicht|nicht anzuwenden|ausgenommen|gilt nur|ausschließlich|Ausschlüsse/i.test(j.haus.beleg || ''))
+      && !/keine Anwendung|gilt nicht|nicht anzuwenden|ausgenommen|gilt nur|ausschließlich|Ausschlüsse|Richtschnur[^.]*Mehrfamilien/i.test(j.haus.beleg || ''))
     .map((j) => j.gemeinde);
   if (!nurDaten.length) ok('K Register: kein Ausschluss, der nur fehlende Erhebungsdaten nennt'); else fehl('K Register „ausgeschlossen“ ohne Anwendungsausschluss: ' + nurDaten.join(', '));
   if (/S\. 11 Tabelle 4/.test(bre.haus.beleg) && /8,9/.test(bre.haus.beleg)) ok('K Bremen: Abschlag freistehendes EZFH −8,9 % mit Wortlaut und Seite'); else fehl('K Bremen-Beleg ohne Seite');
+}
+
+/* K2 · D7 (30.11.2026) · EIN Maßstab für das ganze Register, in BEIDE Richtungen (tools/haus-regel-massstab.mjs):
+   ausgeschlossen nur mit Ausschluss-Wortlaut, orientierung nie mit Ausschluss-Wortlaut ohne Erlaubnis, gilt_fuer nach einer Regel. */
+{
+  const MS = await import(pathToFileURL(path.join(wurzel, 'tools/haus-regel-massstab.mjs')).href);
+  const bf = MS.alleBefunde();
+  if (!bf.length) ok('K2 Register nach Maßstab D7: Regel, gilt_fuer und Beleg in allen Dateien'); else fehl('K2 Maßstab: ' + bf.map((x) => x.datei + ' ' + x.befunde.join('/')).join(' · '));
+  const wdh = (a) => JSON.parse(fs.readFileSync(path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte', a + '.json'), 'utf8')).haus;
+  /* Gegenproben am echten Prüfer: die falsche Richtung muss rot werden */
+  const gp = [['Aachen → orientierung', Object.assign({}, wdh('05334002'), { regel: 'orientierung' })],
+    ['Dresden → Ausschluss ohne Ausschluss-Wortlaut', Object.assign({}, wdh('14612000'), { beleg: 'S. 8: „Mieten für Einfamilienhäuser sind nicht erfasst“', regel: 'ausgeschlossen' })],
+    ['Euskirchen gilt_fuer erweitert', Object.assign({}, wdh('05366016'), { gilt_fuer: ['efh', 'zfh', 'dhh', 'rh'] })],
+    ['Euskirchen gilt_fuer nur efh', Object.assign({}, wdh('05366016'), { gilt_fuer: ['efh'] })],
+    ['Schweinfurt → ausgeschlossen nur mit Tabellenkopf', { regel: 'ausgeschlossen', beleg: 'S. 2 Tabellenkopf: „für Wohnungen in Mehrfamilienhäusern“' }],
+    ['Beleg ohne Wortlaut', { regel: 'orientierung', beleg: 'S. 10 Kapitel 4', gilt_fuer: ['efh', 'dhh', 'rh'] }]];
+  const still = gp.filter(([, h]) => !MS.pruefeHaus(h).length).map(([t]) => t);
+  if (!still.length) ok('K2 Gegenproben: ' + gp.length + ' falsche Einträge werden alle rot'); else fehl('K2 Gegenprobe bleibt grün: ' + still.join(', '));
+}
+
+/* L · D7 (30.11.2026) · EIN Hauszuschlag statt pauschal 15 %, an EINER Stelle (werte.js hausWerteAnwenden) für Route,
+   App, Haus-Check und Wertkern; Ersatzklasse „nächstkleinere mit Wert“; Gewerbeanteil im EZFH. */
+{
+  const WM = await import(mb('lib/mietspiegel/werte.js'));
+  const MA = await import(mb('lib/mietanker.js'));
+  const HZ = await import(pathToFileURL(path.join(wurzel, 'tools/hauszuschlag-ableiten.mjs')).href);
+  const rdL = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
+  const datei = JSON.parse(fs.readFileSync(HZ.ZIEL, 'utf8'));
+  if (JSON.stringify(datei.bauform) === JSON.stringify(HZ.ableiten().bauform)) ok('L haus-zuschlag.json passt zur Messung am Register (EFH ' + datei.bauform.efh.pct + ' %, n ' + datei.bauform.efh.n + ')'); else fehl('L haus-zuschlag.json veraltet, node tools/hauszuschlag-ableiten.mjs');
+  if (datei.bauform.efh.n >= 10 && datei.bauform.efh.pct > 0 && datei.bauform.efh.pct < 30) ok('L Zuschlag EFH belegt (n ≥ 10) und plausibel'); else fehl('L Zuschlag EFH: ' + JSON.stringify(datei.bauform.efh));
+  const fall = (ags, oa, wfl, bj) => {
+    const s = WM.mietspiegelMitWerten({ ags }, { baujahr: bj, wfl, objektart: oa });
+    const roh = WM.mietspiegelWerteFuer(WM.werteFuer(ags), { baujahr: bj, wfl, merkmale: {} });
+    const v = s.haus_ausgeschlossen ? null : MA.vergleichsmieteWohnung({ ags, werte: WM.werteFuer(ags), baujahr: bj, objektart: oa, merkmale: {} }, wfl);
+    return { s, roh, v };
+  };
+  { const { s, roh, v } = fall('05758012', 'DHH', 120, 1985); const soll = WM.runden(roh.mittel * (1 + datei.bauform.dhh.pct / 100), 2);
+    if (s.werte.haus === 'orientierung' && s.werte.mittel === soll && s.werte.haus_zuschlag_pct === datei.bauform.dhh.pct && v && v.mittel === soll)
+      ok('L Herford DHH (Orientierung): ' + roh.mittel + ' × (1 + ' + datei.bauform.dhh.pct + ' %) = ' + soll + ', Route und Wertkern gleich'); else fehl('L Herford DHH: Route ' + s.werte.mittel + ' Kern ' + (v && v.mittel) + ' soll ' + soll); }
+  { const { s, roh, v } = fall('05758024', 'ZFH', 97.5, 1975);
+    if (s.werte.haus === 'gilt' && s.werte.mittel === roh.mittel && !s.werte.haus_zuschlag_pct && v && v.mittel === roh.mittel) ok('L Löhne ZFH (Daten enthalten ZFH): Mietspiegel unmittelbar, kein Zuschlag'); else fehl('L Löhne ZFH: ' + s.werte.mittel + ' / ' + roh.mittel); }
+  { const { s, v } = fall('05758024', 'EFH', 120, 1975);
+    if (s.haus_ausgeschlossen && !s.werte && v === null) ok('L Löhne EFH (Ausschluss): keine Mietspiegelwerte'); else fehl('L Löhne EFH nicht ausgeschlossen'); }
+  { const { s, v } = fall('04011000', 'EFH', 120, 1975);
+    if (s.werte.haus === 'zuschlag' && !s.werte.haus_zuschlag_pct && v && v.mittel === s.werte.mittel) ok('L Bremen EFH: eigene Regel des Mietspiegels (' + s.werte.mittel + '), kein zweiter Zuschlag, Wertkern gleich'); else fehl('L Bremen EFH: Route ' + (s.werte && s.werte.mittel) + ' Kern ' + (v && v.mittel)); }
+  { const { s, roh } = fall('05913000', 'MFH', 70, 1975);
+    if (!s.werte.haus && s.werte.mittel === roh.mittel) ok('L Gegenprobe MFH: keine Haus-Regel'); else fehl('L MFH verändert'); }
+  const kx = rdL('marktbericht/backend/src/lib/mietanker_kontext.js');
+  if (kx.includes('hausAnwenden(werte, objektart, {})') && kx.includes("h.regel === 'ausgeschlossen') { hausAus = h.hinweis; werte = null; }")) ok('L Wertkern-Kontext: Ausschluss lädt die Näherung (R7 Befund 1)'); else fehl('L mietanker_kontext liest die Haus-Regel nicht');
+  const ma = rdL('marktbericht/backend/src/lib/mietanker.js');
+  if (ma.includes('hausWerteAnwenden(r, haus, k.objektart')) ok('L Wertkern rechnet die Haus-Regel an derselben Stelle wie die Route'); else fehl('L mietanker ohne hausWerteAnwenden');
+  const ms = rdL('backend/src/routes/marketStats.js');
+  if (ms.includes('const hausRegel = !!haus;') && /quelle: 'naeherung'[^\n]*\n\s*haus_regel:[^\n]*haus_regel_enthalten: hausRegel/.test(ms)) ok('L Haus-Check-Route: Haus vollständig gerechnet, auch bei der Näherung'); else fehl('L marketStats vglAus');
+  const ek = rdL('frontend/js/eigennutzer-kern.js');
+  if (ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && !/d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('L Haus-Check: kein pauschaler Zuschlag von 15 % mehr'); else fehl('L Haus-Check rechnet noch pauschal');
+  const nae = await import(mb('lib/mietspiegel/naeherung.js'));
+  { const ohne160 = Z.filter((r) => !(r.ebene !== 'kreis' && /160/.test(r.auspraegung_text)));
+    const r = nae.naeherungFuer(P, ohne160, { baujahr: 1975, wfl: 195, haus: true, ags: '03257009' }), e = r.zensus.flaeche && r.zensus.flaeche.ersatz;
+    if (e && /140/.test(e.niveau_klasse) && r.hinweise.some((h) => /nächstkleinere Klasse mit Wert/.test(h))) ok('L Ersatzklasse ohne Wert 160 bis 179: nimmt 140 bis 159, der Hinweis nennt es (R7 Befund 7)'); else fehl('L Ersatzklasse leere 160-179: ' + JSON.stringify(r.zensus.flaeche)); }
+  const es = rdL('marktbericht/backend/src/services/ErtragswertService.js');
+  if (es.includes('const _ezfh = ((_hausArt && _wzHaus <= 2) || _mfh2) && !_istEinheit && _gewAnteil < 0.5;')) ok('L EZFH mit Gewerbe unter 50 % bleibt EZFH (§ 181 Abs. 2 Satz 2 BewG)'); else fehl('L Gewerbeanteil im EZFH fehlt');
 }
 
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');

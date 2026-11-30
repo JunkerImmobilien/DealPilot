@@ -130,7 +130,10 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
        streut die Abweichung davon in BEIDE Richtungen (5./95. Perzentil -0,34/+0,52), das Bild kleiner Fallzahlen.
        Jetzt: Mietniveau aus der Klasse 160 bis 179 der GEMEINDE × Größenverhältnis des KREISES (Klasse der Fläche zu 160-179,
        höchstens 1,0). Der Kreis ist die übergeordnete Ebene derselben Quelle und liefert nur das Verhältnis, nie den Wert.
-       Fehlt eine Zelle, gilt die eigene Klasse der Gemeinde (ohne Ersatz). Wohnungen im MFH bleiben unberührt. */
+       Fehlt eine Zelle, gilt die eigene Klasse der Gemeinde (ohne Ersatz). Wohnungen im MFH bleiben unberührt.
+       D7 · 30.11.2026 (Prüfbericht R7 Befund 7): genau gesagt nimmt die Regel die NÄCHSTKLEINERE KLASSE MIT WERT unter
+       180 m² - meist 160 bis 179, fehlt sie (4.097 von 10.713 Gemeinden mit Zensusmiete), 140 bis 159 oder kleiner, jeweils
+       mit dem Kreisverhältnis genau dieser Klasse. Der Hinweis nennt die verwendete Klasse. Prüffall: dhh-pruefen Abschnitt L. */
     if (r && dim === 'flaeche' && opts && opts.haus && x >= HAUS_GROSS_AB_QM) {
       const k = zensusKlasse(r.auspraegung);
       if (k && k.von >= HAUS_GROSS_AB_QM) {
@@ -230,7 +233,7 @@ export function naeherungFuer(param, zeilen, objekt) {
   /* R7 · Niveau der Gemeinde, Größeneffekt des Kreises */
   if (b.flaeche && b.flaeche.ersatz) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: Mietniveau aus der Zensus-Größenklasse '
     + klTxt(b.flaeche.ersatz.niveau_klasse) + ' der Gemeinde (' + dez(b.flaeche.ersatz.niveau_wert) + ' €/m²), Größeneffekt aus dem Kreis (Klasse '
-    + klTxt(b.flaeche.ersatz.kreis_klasse) + ', Faktor ' + dez(b.flaeche.ersatz.kreis_verhaeltnis, 3) + '), Zensus 2022. Größenklasse ersetzt, weil sie in der Gemeinde auf wenigen Wohnungen beruhen kann');
+    + klTxt(b.flaeche.ersatz.kreis_klasse) + ', Faktor ' + dez(b.flaeche.ersatz.kreis_verhaeltnis, 3) + '), Zensus 2022. Größenklasse ersetzt (nächstkleinere Klasse mit Wert), weil sie in der Gemeinde auf wenigen Wohnungen beruhen kann');
   if (!(b.gesamt > 0)) return leer('keine Zensus-Bestandsmiete für die Gemeinde, keine Näherung');
   const ff = faktorFuer(p, o.marktlage);
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');

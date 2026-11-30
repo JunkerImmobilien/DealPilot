@@ -1,7 +1,7 @@
 {
  "ags": "09271119",
  "gemeinde": "Deggendorf",
- "haus": {"regel":"orientierung","gilt_fuer":["efh"],"gilt_fuer_herkunft":"wortlaut","hinweis":"Einfamilienhäuser wurden nach der MsV aus der Auswertung ausgeschlossen.","beleg":"S. 1 Abschnitt 2 Erstellung","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"},
+ "haus": {"regel":"orientierung","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"wortlaut","hinweis":"Einfamilienhäuser wurden nach der MsV aus der Auswertung ausgeschlossen.","beleg":"S. 1 Abschnitt 2 Erstellung: „Nach Streichung der nach der MsV auszuschließenden Wohnungen (z.B. geförderte Wohnungen, Einfamilienhäuser) konnten …“","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt","d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "art": "qualifiziert",
  "stand": "2026-07-27",
  "erhebungsstichtag": null,

@@ -311,7 +311,7 @@
         heizung: { kwh_qm: heiz.kwh_qm, traeger: heiz.traeger, ct: heiz.ct, herkunft: heizHerkunft } },
       finanzierung: { zins_pct: zins, tilgung_pct: tilg, bindung_jahre: num(e.bindung_jahre) || 10, zins_herkunft: e.zins_herkunft || null, darlehen: r0(darlehen), rate: r0(rate), ltv_pct: r2(darlehen / kp * 100), bewirt: r0(bewirt), sanierung: san > 0 ? r0(san) : null },
       nebenkosten: nk,
-      miete: { vergleich_qm: vm, hauszuschlag_pct: zuschlag, qm: mieteQm != null ? r2(mieteQm) : null, monat: miete != null ? r0(miete) : null,
+      miete: { vergleich_qm: vm, hauszuschlag_pct: zuschlag || (num(e.hauszuschlag_enthalten_pct) || 0), hauszuschlag_enthalten: !zuschlag && num(e.hauszuschlag_enthalten_pct) > 0, qm: mieteQm != null ? r2(mieteQm) : null, monat: miete != null ? r0(miete) : null,
         faktor: faktor != null ? r2(faktor) : null, basis: 'Mittelwert der Vergleichsmiete' },
       kaufen_mieten: { reihe: reihe, jahr: jahr, annahmen: { wertsteigerung_pct: A.wertsteigerung_pct, mietsteigerung_pct: A.mietsteigerung_pct, anlagezins_pct: A.anlagezins_pct } },
       urteil: urteil
@@ -337,8 +337,11 @@
     var art = String(e.objektart || 'efh').toLowerCase();
     var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
-      /* D5 · R2 · hat die Route die Haus-Regel des Mietspiegels schon angewandt, kein zweiter Pauschal-Zuschlag */
-      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' || d.hausRegelEnthalten ? 0 : 15),
+      /* D7 · 30.11.2026 · EINE Haus-Regel: die Route rechnet das Haus selbst (Regel des Mietspiegels bzw. abgeleiteter
+         Hauszuschlag, werte.js hausWerteAnwenden; Näherung ohne Zuschlag, weil der Zensus vermietete Häuser enthält).
+         Der pauschale Zuschlag von 15 % entfällt, angezeigt wird der Zuschlag der Route. */
+      hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,
+      hauszuschlag_enthalten_pct: d.hausZuschlagPct || null,
       lage_score: lageAusMarkt(d), zustand: e.zustand, weg: e.weg, wert: e.wert,
       /* nn6 · ortsgenaue Nebenkosten (ohne Heizung), Rückfall bleibt die Pauschale im Kern */
       nebenkosten_qm: d.nebenkosten && d.nebenkosten.qm > 0 ? { wert: d.nebenkosten.qm, posten: d.nebenkosten.posten || null,
@@ -383,7 +386,8 @@
       + (num(opt.einheiten) > 0 ? '&einheiten=' + Math.round(num(opt.einheiten)) : ''))
       .then(function (r) { return r.json(); }).then(function (j) {
         if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung';
-          d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten; }   /* D5 · R2 */
+          d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten;   /* D5 · R2 */
+          d.hausZuschlagPct = Number(j.vergleichsmiete.haus_zuschlag_pct) > 0 ? Number(j.vergleichsmiete.haus_zuschlag_pct) : null; }   /* D7 */
         if (j.makrolage && j.makrolage.wert != null) d.makro = j.makrolage.wert;
         if (j.leerstand && j.leerstand.ton) d.leer = j.leerstand.ton;
         if (j.bevoelkerung && j.bevoelkerung.wert != null) d.bev = j.bevoelkerung.wert;

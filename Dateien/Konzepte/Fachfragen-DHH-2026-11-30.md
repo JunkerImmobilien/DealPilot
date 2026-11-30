@@ -19,7 +19,7 @@ Abgerufen am 30.11.2026. Lokale Kopien liegen in `scratchpad/r7/`. gesetze-im-in
   - Im Register steht „Seite 1“. Das Faltblatt hat zwei Seiten, der Satz steht auf der zweiten. Bitte berichtigen.
 - BGH, Urteil vom 17.09.2008, VIII ZR 58/08 (Vorinstanz LG Krefeld 2 S 40/07): Ein Mieterhöhungsverlangen für ein **Einfamilienhaus** kann mit einem Mietspiegel begründet werden, der keine Angaben zu Einfamilienhäusern enthält. Das gilt jedenfalls dann, wenn die geforderte Miete in der Spanne für Wohnungen in Mehrfamilienhäusern liegt.
   - Wiedergegeben nach Sekundärquellen: IWW MK 05.01.2009, anwaltonline „Mietspiegel auch für Einfamilienhäuser“.
-  - Den Volltext konnte ich nicht abrufen (Cloudflare-Sperre). Ob der BGH ausdrücklich sagt, dass Häuser „regelmäßig“ teurer sind, ist **nicht belegt**. Das nehme ich nicht auf.
+  - Den Volltext konnte ich nicht abrufen (Cloudflare-Sperre). ~~Ob der BGH ausdrücklich sagt, dass Häuser „regelmäßig“ teurer sind, ist nicht belegt.~~ **Korrektur D7 (4. Prüfbericht): belegt.** Tragender Satz des Urteils (IWW Quellenmaterial): „Denn die Miete für Einfamilienhäuser liegt im Regelfall über der Miete für Wohnungen in Mehrfamilienhäusern.“ Für ein Haus ist der Mietspiegelwert deshalb eher eine Untergrenze. Daraus folgt der abgeleitete Hauszuschlag (D7). Der BGH trennt nicht zwischen „nur Daten fehlen“ und „Wortlaut schließt aus“, diese Unterscheidung ist unser Maßstab (Sekundärquellen), nicht Inhalt des Urteils.
 - Gegenansicht (Berliner Mieterverein): Schließt ein Mietspiegel Ein- und Zweifamilienhäuser **ausdrücklich** aus, taugt er dafür nicht. Herford schließt nicht ausdrücklich aus.
 
 **Umsetzung (Phase 2):**
@@ -48,7 +48,7 @@ Abgerufen am 30.11.2026. Lokale Kopien liegen in `scratchpad/r7/`. gesetze-im-in
 **Regel (Phase 2):** Gilt nur für ein Haus, das als **eine** Wohnung vermietet wird, ab 180 m².
 - Wert = Gemeinde(160–179) × Kreis(Klasse der Fläche) / Kreis(160–179). Das Verhältnis ist auf höchstens 1,0 begrenzt.
 - Fehlt eine dieser Zellen, gilt die echte Klasse der Gemeinde ohne Ersatz, mit dem Hinweis darauf.
-- Hinweistext: „Haus mit X m² als eine Wohnung: Mietniveau aus der Zensus-Klasse 160 bis 179 m² der Gemeinde, Größeneffekt aus dem Kreis (Zensus 2022)“.
+- Hinweistext: „Haus mit X m² als eine Wohnung: Mietniveau aus der Zensus-Klasse 160 bis 179 m² der Gemeinde, Größeneffekt aus dem Kreis (Zensus 2022)“. **Korrektur D7:** genau gesagt nimmt die Regel die nächstkleinere Klasse MIT WERT unter 180 m² (meist 160 bis 179; fehlt sie, wie in 4.097 von 10.713 Gemeinden, 140 bis 159 oder kleiner), jeweils mit dem Kreisverhältnis dieser Klasse. Der Hinweis nennt die verwendete Klasse.
 - Der Kreis ist die übergeordnete Ebene derselben Quelle und keine Nachbarregion. Er liefert nur das Verhältnis, nicht den Wert.
 - Wohnungen in MFH und ETW bleiben unberührt.
 
@@ -68,7 +68,7 @@ Abgerufen am 30.11.2026. Lokale Kopien liegen in `scratchpad/r7/`. gesetze-im-in
   - Die Zeilen „Doppel- und Reihenendhäuser“ und „Reihenmittelhäuser“ tragen diese Fußnote nicht.
   - Quelle: https://www.bundesanzeiger.de/pub/publication/RQVGjhAdgfhzFDSogLu/content/RQVGjhAdgfhzFDSogLu/BAnz%20AT%2018.10.2012%20B1.pdf
 - **ImmoWertV 2021, Anlage 4**, übernimmt die NHK 2010. Den Tabellenteil konnte ich bei buzer.de nur als Bild sehen, die Fußnote ist dort also nicht als Text geprüft.
-- **§ 181 Abs. 2 BewG**: „Zweifamilienhäuser sind Wohngrundstücke, die bis zu zwei Wohnungen enthalten und kein Wohnungseigentum sind.“ https://www.buzer.de/181_BewG.htm
+- **§ 181 Abs. 2 BewG** (Korrektur D7, vollständig): „Ein- und Zweifamilienhäuser sind Wohngrundstücke, die bis zu zwei Wohnungen enthalten und kein Wohnungseigentum sind.“ Satz 2: Die Eigenschaft bleibt bei Mitbenutzung zu gewerblichen Zwecken erhalten, wenn sie weniger als 50 % (Wohn- und Nutzfläche) ausmacht. **„Genau 2 Wohnungen = Zweifamilienhaus“ ist eine Folgerung daraus, kein Wortlaut.** Abs. 9 verlangt eine abgeschlossene Wohnung (Wohnfläche soll mindestens 20 m²), der Code prüft nur die Zahl der Einheiten. https://www.buzer.de/181_BewG.htm
 - **§ 181 Abs. 9 BewG**, Begriff der Wohnung: „baulich getrennte, in sich abgeschlossene Wohneinheit … selbständigen Zugang … Küche, Bad oder Dusche, Toilette … Die Wohnfläche soll mindestens 20 Quadratmeter betragen.“
   - Die BFH-Rechtsprechung zu § 75 BewG a. F. sagt dasselbe: Eine abgeschlossene Einliegerwohnung ist eine Wohnung, siehe BFH 1990, 24,47 m².
 
@@ -120,7 +120,7 @@ Abgerufen am 30.11.2026. Lokale Kopien liegen in `scratchpad/r7/`. gesetze-im-in
 
 | Punkt | Umgesetzt | Fundstelle |
 |---|---|---|
-| 1 Herford und Register | 22 Dateien von `ausgeschlossen` auf `orientierung` gesetzt (nur Erhebungsdaten fehlen). Löhne bleibt `ausgeschlossen`, aber nur für EFH/DHH/RH (`gilt_fuer`), für Wohnungen im ZFH gilt der Mietspiegel. Die App liest die Regel jetzt je Bauform (`haus_regel_je_typ`). Bremen hat einen echten Beleg. | Herford S. 2, Hiddenhausen S. 1, Löhne S. 1/2, Bremen S. 11 Tab. 4, BGH VIII ZR 58/08 |
+| 1 Herford und Register | (Korrektur D7: es waren 25 Umstellungen in 27 Dateien, nicht 22) 22 Dateien von `ausgeschlossen` auf `orientierung` gesetzt (nur Erhebungsdaten fehlen). Löhne bleibt `ausgeschlossen`, aber nur für EFH/DHH/RH (`gilt_fuer`), für Wohnungen im ZFH gilt der Mietspiegel. Die App liest die Regel jetzt je Bauform (`haus_regel_je_typ`). Bremen hat einen echten Beleg. | Herford S. 2, Hiddenhausen S. 1, Löhne S. 1/2, Bremen S. 11 Tab. 4, BGH VIII ZR 58/08 |
 | 2 Ersatzklasse ab 180 m² | Mietniveau aus der Klasse 160 bis 179 der Gemeinde × Größenverhältnis des Kreises (höchstens 1,0). Ohne Kreiszellen gilt die eigene Klasse der Gemeinde. | Messung `mb.zensus_werte` 4000W-0009 (siehe Nr. 2) |
 | 3 ZFH-Faktor 1,05 | Nur NHK-Typ 1.xx (freistehend). Ein Haus mit genau 2 Wohnungen zählt als ZFH. | SW-RL Anl. 1 S. 12 Fn. 3, § 181 Abs. 2 und 9 BewG |
 | 4 MFH mit 2 WE | Verwaltung einmal je Wohngebäude, im Ertragswert und in der App-BWK | Anlage 3 I.1 ImmoWertV, § 181 Abs. 2 BewG |

@@ -260,7 +260,7 @@
     }
     km += '<div class="box"><b>Ersparte Miete:</b> ' + eur(H.miete.monat) + ' im Monat. Das ist die ortsübliche Vergleichsmiete für ein Haus dieser Größe und dieses Baujahrs'
       + (e.vmiete && e.vmiete.mittel ? ' (' + eur(e.vmiete.unten, 2) + ' bis ' + eur(e.vmiete.oben, 2) + ' je m², Mittelwert ' + eur(e.vmiete.mittel, 2) + (e.vmiete.art === 'mietspiegel' ? ' laut Mietspiegel' : '') + ')' : '')
-      + (H.miete.hauszuschlag_pct ? ', mit ' + zahl(H.miete.hauszuschlag_pct) + ' % Hauszuschlag' : '') + '. Für Selbstnutzer rechnen wir bewusst mit dem Mittelwert, nicht mit der höchstmöglichen Miete.</div>'
+      + (H.miete.hauszuschlag_pct ? (H.miete.hauszuschlag_enthalten ? ', darin ' : ', mit ') + zahl(H.miete.hauszuschlag_pct) + ' % Hauszuschlag' + (H.miete.hauszuschlag_enthalten ? ' (abgeleitet aus Mietspiegeln mit eigenem Hausansatz, weil der Mietspiegel für Häuser nur zur Orientierung gilt)' : '') : '') + '. Für Selbstnutzer rechnen wir bewusst mit dem Mittelwert, nicht mit der höchstmöglichen Miete.</div>'
       + '<p class="quelle">Annahmen: Wertentwicklung ' + pct(KM.annahmen.wertsteigerung_pct, 1) + ' im Jahr, Mietsteigerung ' + pct(KM.annahmen.mietsteigerung_pct, 1) + ' im Jahr, Anlagezins ' + pct(KM.annahmen.anlagezins_pct, 1) + ' im Jahr. Heizung und Nebenkosten zahlst du als Mieter genauso, sie stehen deshalb nicht im Vergleich. Andere Annahmen ändern das Ergebnis. Keine Prognose.</p>';
     seite('Kaufen oder mieten', km, 'Kaufen oder mieten?');
 

@@ -3,7 +3,7 @@
  "freigabe": "gesperrt",
  "freigabe_grund": "„Vervielfältigungen sind nicht erlaubt.“ (PDF-S. 2, Erläuterungen) — Rechtevorbehalt ohne ausdrückliches Speicherverbot; auf Prod gesperrt bis zur Klärung",
  "gemeinde": "Velbert",
- "haus": {"regel":"orientierung","beleg":"PDF-S. 2: „Der Mietspiegel dient als Richtschnur … für vergleichbare Wohnungen in Mehrfamilienhäusern. Er enthält keine Werte für Einfamilienhäuser.“","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"},
+ "haus": {"regel":"ausgeschlossen","beleg":"PDF-S. 1 Erläuterungen: „Der Mietspiegel dient als Richtschnur zur Ermittlung von ortsüblichen Mieten für vergleichbare Wohnungen in Mehrfamilienhäusern. Er enthält keine Werte für Einfamilienhäuser.“","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt","gilt_fuer":["efh","zfh","dhh","rh"],"d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "art": "einfach",
  "stand": "2025-01-01",
  "erhebungsstichtag": null,

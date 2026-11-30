@@ -19,18 +19,7 @@
  "form": "tabelle",
  "rundung": 2,
  "hinweis": "Qualifizierter Mietspiegel für WOHNUNGEN (Kapitel 2, Regression, als Basistabelle Baualter × Wohnfläche veröffentlicht) — der EINFACHE Mietspiegel für Einfamilienhäuser im selben Dokument (Kapitel 3, Tabelle 12 ff.) ist hier NICHT abgebildet. Basistabelle S. 7 (Textschicht, am Druckbild geprüft); Wohnflächenklassen ganzzahlig 21–30 … 121–150 m² als stetige Grenzen (über 20 bis 30 usw.), außerhalb 21–150 m² kein Wert. Zu-/Abschläge in €/m² werden addiert (S. 7): Ausstattungsstandard aus Punktesystem (Tabelle 2/3: bis −3 Punkte −0,98, ab 8 Punkte +0,49 — Punkte selbst nicht gerechnet, als Merkmal), Aufzug +0,29, Küchenmobiliar +0,40, 3.–6. OG −0,43, Terrasse +0,24 / Dachterrasse +0,44 (nur eines), Modernisierungsstufe 2/3/4 aus Punkten (Tabelle 8/9) +0,47/+0,82/+0,96 (Punkte nicht gerechnet, als Merkmal; nur Maßnahmen, die nicht schon bei Errichtung vollzogen waren), Lagezonen Tabelle 11 (Zuordnung laut Karten 1–5; ohne Angabe ±0 = Ortsrand). Spanne ±14 % auf die durchschnittliche Vergleichsmiete nach allen Zu-/Abschlägen (S. 23). Berechnungsbeispiel S. 24: das Dokument schreibt bei den Spannengrenzen „8,00 EUR/m² × 1,14 / × 0,86“, die Ergebnisse 9,14 / 6,90 passen aber zum Mittel 8,02 — Druckfehler im Rechenweg, das Prüfbeispiel nimmt 8,02 / 6,90 / 9,14.",
- "haus": {
-  "regel": "ausgeschlossen",
-  "gilt_fuer": [
-   "efh",
-   "dhh",
-   "rh"
-  ],
-  "gilt_fuer_herkunft": "rechtslage",
-  "gilt_fuer_begruendung": "Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG).",
-  "hinweis": "Für Einfamilienhäuser gibt es im selben Dokument einen eigenen einfachen Mietspiegel (Kapitel 3), der hier nicht abgebildet ist",
-  "beleg": "S. 19 Kapitel 3 „Einfacher Mietspiegel für Einfamilienhäuser“"
- },
+ "haus": {"regel":"orientierung","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"rechtslage","gilt_fuer_begruendung":"Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG).","hinweis":"Für Einfamilienhäuser gibt es im selben Dokument einen eigenen einfachen Mietspiegel (Kapitel 3, S. 19). Er ist noch nicht abgebildet.","beleg":"Inhaltsverzeichnis und S. 19 Kapitel 3: „Einfacher Mietspiegel für Einfamilienhäuser“, eigener Mietspiegel für Einfamilienhäuser im selben Dokument. Einen Ausschluss-Wortlaut für den Wohnungsmietspiegel gibt es nicht; bis Kapitel 3 geerntet ist, gilt der Wohnungsmietspiegel zur Orientierung.","d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "tabelle": {
   "achsen": {
    "baujahr": [

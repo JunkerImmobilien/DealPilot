@@ -109,3 +109,26 @@ Wo der Beleg nur Einfamilienhäuser nennt, bleibt `gilt_fuer` [efh, dhh, rh] erh
 Offen: Warendorf hat einen eigenen EFH-Mietspiegel (S. 19, Kapitel 3), der noch zu ernten ist.
 
 Einzelheiten und Haus-Check-Tabelle: `Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md`. Den Maßstab bewacht `tools/dhh-pruefen.mjs` Abschnitt K.
+
+
+## Maßstab D7 (30.11.2026, nach dem 4. Prüfbericht)
+
+Ein Maßstab für ALLE Wertedateien, bewacht von `tools/haus-regel-massstab.mjs` (einzeln lauffähig, RC 1 bei Abweichung) und `tools/dhh-pruefen.mjs` Abschnitt K2 in beiden Richtungen.
+
+**regel**
+- `ausgeschlossen` nur, wenn der Wortlaut den Geltungsbereich ausdrücklich beschränkt: „gilt nicht für“, „gilt nur für“, „ausgenommen“, „keine Anwendung“, „nicht anzuwenden“, „nicht anwendbar“, „gilt ausschließlich“, „nicht mietspiegelrelevant“, „Richtschnur … für … Wohnungen in Mehrfamilienhäusern“, „gilt für … in Mehrfamilienhäusern“. Ausnahme: das Dokument erlaubt selbst Orientierung, Anhaltspunkt oder mittelbare Anwendung (z. B. Wolfsburg S. 7 „Nicht unmittelbar …“, Erfurt, Rudolstadt). Ein Tabellenkopf, der nur „für Wohnungen in Mehrfamilienhäusern“ beschreibt, schließt nicht aus.
+- `orientierung` sonst: es fehlen nur Erhebungsdaten („blieben unberücksichtigt“, „nicht erfasst“, „nicht in die Erhebung“), oder das Dokument erlaubt Orientierung.
+
+**gilt_fuer** (eine Regel): nennt der Beleg Zweifamilienhäuser, „weniger als 3 Wohnungen“ oder einen Geltungsbereich nur für Mehrfamilienhäuser bzw. Geschosswohnungsbau: efh, zfh, dhh, rh. Nennt er nur Einfamilienhäuser bzw. „Gebäude mit nur einer Wohneinheit“: efh, dhh, rh (§ 181 Abs. 2 BewG, DHH und RH sind Einfamilienhäuser in anderer Bauweise). Eine engere Liste nur mit eigenem Beleg im Feld `gilt_fuer_beleg` (Trier: DHH und Reihenhäuser stecken laut Dokument in den Daten; Annaberg-Buchholz: das 2-Familien-Haus ist ein Merkmal der Tabelle).
+
+**Wirkung (eine Stelle, `werte.js hausWerteAnwenden`, für Route, App, Haus-Check und Wertkern)**
+- Eigene Haus-Regel des Mietspiegels (`zuschlag`, `oberer_spannenwert`, `gilt`): dessen Regel.
+- Rückfall `gilt` (Bauform außerhalb `gilt_fuer`): ihre Mieten stecken in den Daten, Mietspiegel unmittelbar, kein Zuschlag.
+- `orientierung` und Mietspiegel ohne Angabe zu Häusern: Mietspiegelwert × abgeleiteter Hauszuschlag (`haus-zuschlag.json`, `tools/hauszuschlag-ableiten.mjs`: Median der Mietspiegel mit eigenem Hausansatz je Dokument und Bauform; Stand 30.11.2026 EFH +10 % aus 58 Dokumenten, Quartile 9 bis 20 %; DHH +9,3 % (56); RH +9,3 % (55); ZFH aus unter 10 Dokumenten, deshalb Gesamtmedian +10 % (59)). Grund: BGH VIII ZR 58/08 („im Regelfall über der Miete für Wohnungen in Mehrfamilienhäusern“).
+- `ausgeschlossen`: keine Mietspiegelwerte, die DealPilot-Näherung rechnet. Sie enthält vermietete Häuser (Zensus 2022 erfasst alle Mietwohnungen in Wohngebäuden), deshalb dort kein Zuschlag.
+- Der pauschale Zuschlag von 15 % im Haus-Check entfällt.
+
+**Geänderte Dateien D7 (28 haus-Felder)**
+- Regel geändert: Velbert `orientierung` → `ausgeschlossen` („Richtschnur … in Mehrfamilienhäusern“, PDF-S. 1), Warendorf `ausgeschlossen` → `orientierung` (kein Ausschluss-Wortlaut, eigener EFH-Mietspiegel Kapitel 3 S. 19 noch nicht geerntet), Schweinfurt `ausgeschlossen` → `orientierung` (nur Tabellenkopf).
+- gilt_fuer nach der einen Regel: Euskirchen, Weilerswist, Enger, Gera, Rudolstadt, Annaberg-Buchholz (mit Beleg), 8 Gemeinden der Mietübersicht Hockenheim/Schwetzingen, Deggendorf → efh, dhh, rh; Hagen, Wolfsburg, Velbert, Bonn, Schweinfurt, Erfurt, Rheinisch-Bergischer Kreis (5) → alle vier; Trier efh mit Beleg.
+- Belege mit Wortlaut ersetzt: Wolfsburg (tragender Satz S. 7), Bonn (Seite der Stadt Bonn, „gilt er nicht für Ein- und Zweifamilienhäuser“; die Broschüre 2024 ist 34 MB groß und wurde nicht geladen), Rheinisch-Bergischer Kreis (Dokumentation PDF-S. 3, am Dokument gelesen; Tabelle nur bis 150 m², Feld geltung.wfl_bis), Trier (S. 4), Hockenheim/Schwetzingen (S. 10), Deggendorf (S. 1), Erfurt (S. 6), Velbert (PDF-S. 1).
