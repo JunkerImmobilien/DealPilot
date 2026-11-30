@@ -52,7 +52,7 @@
     var host = document.getElementById('lp-body'); if (!host) return;
     var g = d.gesamt || { klassen: {} }, z = d.zeitraum || {};
     var html = '<div class="lp-zeit">Zeitraum ' + datum(z.von) + ' bis ' + datum(z.bis) + ' · gezählt seit ' + datum(z.zaehl_beginn) +
-      ' · anonym, ohne Cookie und ohne IP</div>';
+      ' · anonym, ohne Cookie, ohne IP und seit 30.11.2026 ohne Speicherung im Browser</div>';
 
     var em = d.empfehlungen || [];
     html += karte('Auswertung und Empfehlungen', em.length ? em.map(function (e) {
@@ -60,7 +60,7 @@
     }).join('') : '<div class="lp-empty">Keine Auffälligkeiten.</div>', 'Regeln mit festen Schwellen, jede ab 30 Besuchern. Die Zahl steht immer dabei.');
 
     html += '<div class="lp-kpis">' +
-      kpi('Besucher', zahl(g.n), 'Sitzungen im Zeitraum') +
+      kpi('Besucher', zahl(g.n), (z.von < z.zaehl_v3 ? 'bis 30.11. je Tab, danach je Aufruf' : 'je Aufruf, Folgeseiten nicht mitgezählt') + (d.folgeseiten ? ' · ' + zahl(d.folgeseiten) + ' Folgeseiten' : '')) +
       kpi('Angesehen', zahl(g.klassen.aktiv), pz(g.aktiv_pct) + ' gescrollt, geklickt oder weiter') +
       kpi('Im Startbild weg', zahl(g.klassen.startbild), pz(g.startbild_pct) + ' der Startseiten-Besucher') +
       kpi('Unter 1 Sekunde', zahl(g.klassen.vorschau), pz(g.vorschau_pct) + ' Fehlklick oder Vorschau') +
@@ -80,7 +80,7 @@
       z.von < z.zaehl_v2 ? 'Bis zum 30.11.2026 wurden Bildband und Ablauf nicht gezählt. Für die Zeit davor sind diese Zeilen zu niedrig.' : '');
 
     var ab = d.absprung || [], amax = ab.reduce(function (a, x) { return Math.max(a, x.n); }, 0);
-    html += karte('Wo sie gehen (tiefster erreichter Abschnitt, ohne Klick auf Starten)', ab.length ? ab.map(function (x) { return bar(esc(x.name), x.n, amax, ROT); }).join('') : '<div class="lp-empty">Keine Daten.</div>');
+    html += karte('Wo sie gehen (tiefster erreichter Abschnitt, ohne Klick auf einen Knopf oder Link)', ab.length ? ab.map(function (x) { return bar(esc(x.name), x.n, amax, ROT); }).join('') : '<div class="lp-empty">Keine Daten.</div>');
 
     var zeile = function (name, x) { return [name, zahl(x.n), pz(x.startbild_pct), pz(x.aktiv_pct), pz(x.vorschau_pct), sek(x.dauer_median), pz(x.klick_pct), stapel(x.klassen, x.n)]; };
     var kopf = ['', 'Besucher', 'im Startbild weg', 'angesehen', 'unter 1 s', 'Dauer (Median)', 'klickt', ''];
@@ -89,11 +89,11 @@
     if ((d.kampagnen || []).length) html += karte('Anzeigen-Kampagnen (utm_campaign)', tabelle(kopf, d.kampagnen.map(function (x) { return zeile(esc(x.kampagne), x); })));
 
     var kg = d.klickGruppen || [], kmax = kg.reduce(function (a, x) { return Math.max(a, x.n); }, 0);
-    var KN = { registrieren: 'Registrieren / Starten', dealcheck: 'Deal-Check', hauscheck: 'Haus-Check', preise: 'Preise', video: 'Videos', kontakt: 'Kontakt', kauf: 'Kaufen' };
-    html += '<div class="lp-row"><div class="lp-half">' + karte('Klicks auf Knöpfe (Besucher je Gruppe)', kg.length ? kg.map(function (x) { return bar(esc(KN[x.gruppe] || x.gruppe), x.n, kmax, GRUEN, pz(x.pct)); }).join('') +
+    var KN = { registrieren: 'Registrieren / Starten', dealcheck: 'Deal-Check', hauscheck: 'Haus-Check', preise: 'Preise', video: 'Videos', kontakt: 'Kontakt', kauf: 'Kaufen', weiter: 'Weiter auf eine Unterseite' };
+    html += '<div class="lp-row"><div class="lp-half">' + karte('Klicks auf Knöpfe (Aufrufe je Gruppe)', kg.length ? kg.map(function (x) { return bar(esc(KN[x.gruppe] || x.gruppe), x.n, kmax, GRUEN, pz(x.pct)); }).join('') +
       '<div class="lp-klein">' + (d.klickTexte || []).map(function (x) { return esc(x.text) + ' (' + x.n + ')'; }).join(' · ') + '</div>' : '<div class="lp-empty">Keine Klicks.</div>') + '</div>';
     var se = d.seiten || [], smax = se.reduce(function (a, x) { return Math.max(a, x.n); }, 0);
-    html += '<div class="lp-half">' + karte('Seiten (Besucher je Seite)', se.map(function (x) { return bar(esc(x.pfad), x.n, smax, GOLD); }).join('')) + '</div></div>';
+    html += '<div class="lp-half">' + karte('Seiten (Aufrufe je Seite, mit Folgeseiten)', se.map(function (x) { return bar(esc(x.pfad), x.n, smax, GOLD); }).join('')) + '</div></div>';
 
     var u = d.umwandlung || {};
     var jp = u.je_produkt || {};
