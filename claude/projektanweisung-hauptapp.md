@@ -46019,3 +46019,16 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** Staging 4499cd6f0, Prod df07cd0ff + 9d0a28ff5 (Version 1.0.266), Rückmerge 01fb587e6.
 - **Nachweis:** Staging und Prod im Browser bei 1600 und 390 px: `img[data-bild=5]` 1600 px natürlich geladen, Streifen-Kacheln laden `05-steuer-1100.webp?v=landing-steuerbild-1`, Auszug 190 % / 0 % 8 %, leistungsumfang 1920 px. Prod-Sicherung der alten Bilder `/root/backups/landing-steuerbild-20261130-*/`.
 - **Rest:** Die Videothek-Titelbilder von M27 (`dealpilot-modul-27-steuerverlauf-mit-wendepunkt*.webp`) zeigen noch die alte Grafik. Sie gehören zu den Videos (Fork V2).
+
+### Prod · landing-videothek-19 · Titelbilder der Videothek nachgezogen (V2, 30.11.2026)
+- **Anlass:** Fork L2 fand in den M27-Titelbildern noch die alte Steuergrafik. Die Durchsicht aller 45 Titelbilder ergab dazu Gedankenstriche in der Bauchbinde bei 14 Bildern und zwei Leerseiten.
+- **Was:** 17 neue Titelbilder `*-v1130b.webp` (960×512), aus dem jeweils gleichen Video:
+  - **M27:** die neue Steuerkarte „Eine Säule je Jahr“. Die ungenutzten Altvarianten `-v3502` und ohne Version tragen jetzt dasselbe Bild.
+  - **Szene ohne Strich:** Ü3, 06, 07, 08, 09, 10b, 10c, 17, 19, 22, 23.
+  - **05, 24, 29:** Dort hat jede Bauchbinde einen Strich, das Bild ist deshalb ohne Bauchbinde geschnitten (`crop=1730:922:0:0`).
+  - **M11 und 31:** Das Bild zeigte bisher die Leerseite „Für dieses Objekt passt der Modus nicht“, jetzt Haus und Unterlagen.
+  - Buster `landing-videothek-19` (`videos.json` in `dp2-live.js`, `dp2-live.js` in index, videothek, haus-check).
+- **Commit:** staging `efb6d7efe`, main `56e4d1af6`. Im Cherry-Pick gab es einen Konflikt in index/haus-check, weil der Buster von `landing-faecher.js` auf main anders ist. Gelöst mit dem Stand von main plus dp2-live `-19`.
+- **Nachweis:** Headless-Chrome auf Staging und Prod: alle 45 Titelbilder laden, die 17 neuen mit 960 px, die Seite lädt `dp2-live.js?v=landing-videothek-19`, `buster-ebenen-pruefen` SAUBER (staging und main).
+- **Sicherung:** `/root/backups/videos-20261130-titelbilder/` auf Prod (19 alte Bilder und `videos.json`).
+- **Befund, offen:** Die Videos **M11 (Pilot-Analyse) und 31 (Objekt-Cockpit)** zeigen selbst in den meisten Kapiteln (Übersicht, Ankauf/Soll/Zielbild, Wert und Lage, Steuer) nur die Leerseite „Für dieses Objekt passt der Modus nicht“ (Westerfeldstr. 140, Modus „Selbst nutzen“?). Nur „Haus und Unterlagen“ (Mustergasse 3) hat Inhalt. Beide Videos sind so live und müssen neu aufgenommen werden.
