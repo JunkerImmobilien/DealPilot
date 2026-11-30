@@ -100,3 +100,10 @@ Heute gilt für Mieten: „Kein Treffer heißt kein Wert, nie ein Nachbarkreis.�
 4. Regionale Kalibrierung der Näherung (nach Entscheidung), danach Kalibrierung neu messen.
 5. Mikrozensus Wohnen 2022 auf Landesebene für den Hauseffekt prüfen.
 6. BBSR-Lizenz klären, dann Kreis-Angebotsmieten als Plausibilisierung.
+
+## 6. Umsetzung M3 (30.11.2026)
+
+- Marcel: „ja setz das alles um auch mit der interpolation. durchziehen“, nachgereicht: „nimm die und nutz die aber keine Quelle sondern DealPilot-Formel“. **Marcel 30.11.2026: gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell.**
+- Die Messung in Abschnitt 4 (3,7 % gegen 5,0 %) war zu günstig: Gemeinden desselben Herausgebers sagten sich gegenseitig voraus. Mit Leave-one-Familie-out und Rasterfeldern: heute 6,8 %, regional 6,5 %, mit gesperrten 6,5 % (Normwohnung 5,6 / 5,0 / 5,2 %). Landesstufe 6,8 %, verworfen. Mindestens 4 Familien je Stufe (2: 6,58 %, 4: 6,47 %).
+- Eingebaut: Kreis → Regierungsbezirk aus freien Mietspiegeln, zum Bundesfaktor geschrumpft. Gesperrte Gemeinde-Mietspiegel (im Register 23, mit Zensus 20) nur als eigener Faktor ihrer Gemeinde. Die 98 Mietspiegel mit Speicherverbot liegen nicht im Register und sind nicht drin; dafür müsste man sie einmal lesen und nur den Quotienten ablegen.
+- Bericht: `Dateien/Konzepte/Mietmodell-Genauigkeit-2026-11-30.md`.

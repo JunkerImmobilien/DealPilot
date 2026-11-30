@@ -2,93 +2,214 @@
  "titel": "DealPilot-Mietmodell: regionaler Kalibrierfaktor der Näherung (Stufe N)",
  "stand": "2026-11-26",
  "erzeugt_von": "tools/mietmodell-regional-ableiten.mjs",
- "entscheidung": "Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ (Ausnahme von „nie Nachbarkreis“ für Mieten, wie beim Liegenschaftszins)",
- "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell) der freien Mietspiegel, Kaskade Kreis → Region → Bund, je Stufe mindestens 2 Familien (Herausgeber), geschrumpft zum Bundesfaktor mit K = 2. Keine Landesstufe (gemessen schlechter). Gesperrte Mietspiegel gehen nie ein. Güte: Leave-one-Familie-out gegen den Bundesfaktor.",
- "min_n": 2,
+ "entscheidung": "Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ und „nimm die und nutz die aber keine Quelle sondern DealPilot-Formel“ (gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell)",
+ "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell, Raster Baujahr 1955–2005 × 50/70/90 m²), Kaskade Kreis → Region → Bund, je Stufe mindestens 4 Familien, zum Bundesfaktor geschrumpft (K = 2). Keine Landesstufe (gemessen schlechter). Gesperrte Gemeinde-Mietspiegel gehen nicht in die Gruppen ein (gemessen nicht besser als nur freie), nur als eigener Faktor ihrer Gemeinde (Stufe gemeinde). Verbands-Mietspiegel nie.",
+ "min_n": 4,
  "schrumpf": 2,
+ "mit_gesperrten": false,
  "bund": {
-  "f": 1.123,
-  "n": 202
+  "f": 1.123
  },
  "guete_leave_one_out": {
-  "n": 202,
-  "regional": {
-   "median_pct": 4.57,
-   "mittel_pct": 5.77,
-   "anteil_5_pct": 54,
-   "anteil_10_pct": 84
+  "a": {
+   "name": "Bundesfaktor (heute)",
+   "staedte": 222,
+   "felder": {
+    "n": 3979,
+    "median_pct": 6.82,
+    "mittel_pct": 8.49,
+    "anteil_5_pct": 37,
+    "anteil_10_pct": 68
+   },
+   "normwohnung": {
+    "n": 222,
+    "median_pct": 5.58,
+    "mittel_pct": 6.57,
+    "anteil_5_pct": 45,
+    "anteil_10_pct": 78
+   }
   },
-  "bund": {
-   "median_pct": 5.25,
-   "mittel_pct": 5.91,
-   "anteil_5_pct": 49,
-   "anteil_10_pct": 82
+  "b": {
+   "name": "regional, nur freie Mietspiegel",
+   "staedte": 222,
+   "felder": {
+    "n": 3979,
+    "median_pct": 6.47,
+    "mittel_pct": 8.26,
+    "anteil_5_pct": 40,
+    "anteil_10_pct": 69
+   },
+   "normwohnung": {
+    "n": 222,
+    "median_pct": 5.04,
+    "mittel_pct": 6.3,
+    "anteil_5_pct": 48,
+    "anteil_10_pct": 79
+   }
   },
-  "stufen_im_test": {
-   "bund": 50,
-   "region": 122,
-   "kreis": 30
+  "c": {
+   "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
+   "staedte": 222,
+   "felder": {
+    "n": 3979,
+    "median_pct": 6.55,
+    "mittel_pct": 8.34,
+    "anteil_5_pct": 39,
+    "anteil_10_pct": 68
+   },
+   "normwohnung": {
+    "n": 222,
+    "median_pct": 5.2,
+    "mittel_pct": 6.36,
+    "anteil_5_pct": 46,
+    "anteil_10_pct": 78
+   }
+  },
+  "d": {
+   "name": "wie b, mit Landesstufe",
+   "staedte": 222,
+   "felder": {
+    "n": 3979,
+    "median_pct": 6.79,
+    "mittel_pct": 8.49,
+    "anteil_5_pct": 38,
+    "anteil_10_pct": 67
+   },
+   "normwohnung": {
+    "n": 222,
+    "median_pct": 5.18,
+    "mittel_pct": 6.63,
+    "anteil_5_pct": 46,
+    "anteil_10_pct": 77
+   }
+  },
+  "e": {
+   "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
+   "staedte": 20,
+   "felder": {
+    "n": 360,
+    "median_pct": 4.38,
+    "mittel_pct": 5.97,
+    "anteil_5_pct": 54,
+    "anteil_10_pct": 82
+   },
+   "normwohnung": {
+    "n": 20,
+    "median_pct": 3.12,
+    "mittel_pct": 5.22,
+    "anteil_5_pct": 75,
+    "anteil_10_pct": 85
+   }
+  },
+  "b_gesperrte": {
+   "name": "regional nur frei, an den gesperrten Gemeinden",
+   "staedte": 20,
+   "felder": {
+    "n": 360,
+    "median_pct": 6.92,
+    "mittel_pct": 8.54,
+    "anteil_5_pct": 37,
+    "anteil_10_pct": 68
+   },
+   "normwohnung": {
+    "n": 20,
+    "median_pct": 5.28,
+    "mittel_pct": 7.65,
+    "anteil_5_pct": 45,
+    "anteil_10_pct": 75
+   }
+  },
+  "a_gesperrte": {
+   "name": "Bundesfaktor, an den gesperrten Gemeinden",
+   "staedte": 20,
+   "felder": {
+    "n": 360,
+    "median_pct": 6.85,
+    "mittel_pct": 8.43,
+    "anteil_5_pct": 37,
+    "anteil_10_pct": 69
+   },
+   "normwohnung": {
+    "n": 20,
+    "median_pct": 6.18,
+    "mittel_pct": 7.84,
+    "anteil_5_pct": 35,
+    "anteil_10_pct": 80
+   }
   }
  },
  "kreis": {
-  "05154": {
-   "f": 1.078,
-   "f_roh": 1.033,
-   "n": 2,
-   "n_staedte": 5,
-   "staedte": [
-    "Issum",
-    "Kerken",
-    "Kleve",
-    "Rheurdt",
-    "Wachtendonk"
-   ]
-  },
-  "05170": {
-   "f": 1.123,
-   "f_roh": 1.122,
-   "n": 2,
-   "n_staedte": 8,
-   "staedte": [
-    "Alpen",
-    "Dinslaken",
-    "Kamp-Lintfort",
-    "Moers",
-    "Neukirchen-Vluyn",
-    "Rheinberg",
-    "Sonsbeck",
-    "Xanten"
-   ]
-  },
-  "05334": {
-   "f": 1.16,
-   "f_roh": 1.198,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Aachen",
-    "Eschweiler"
-   ]
-  },
   "05754": {
    "f": 1.132,
    "f_roh": 1.136,
    "n": 5,
    "n_staedte": 13,
-   "staedte": [
-    "Borgholzhausen",
-    "Gütersloh",
-    "Halle (Westf.)",
-    "Harsewinkel",
-    "Herzebrock-Clarholz",
-    "Langenberg",
-    "Rheda-Wiedenbrück",
-    "Rietberg",
-    "Schloß Holte-Stukenbrock",
-    "Steinhagen",
-    "Verl",
-    "Versmold",
-    "Werther (Westf.)"
+   "herkunft": [
+    {
+     "ags": "05754004",
+     "gemeinde": "Borgholzhausen",
+     "q": 1.119
+    },
+    {
+     "ags": "05754008",
+     "gemeinde": "Gütersloh",
+     "q": 1.173
+    },
+    {
+     "ags": "05754012",
+     "gemeinde": "Halle (Westf.)",
+     "q": 1.159
+    },
+    {
+     "ags": "05754016",
+     "gemeinde": "Harsewinkel",
+     "q": 1.17
+    },
+    {
+     "ags": "05754020",
+     "gemeinde": "Herzebrock-Clarholz",
+     "q": 1.129
+    },
+    {
+     "ags": "05754024",
+     "gemeinde": "Langenberg",
+     "q": 1.131
+    },
+    {
+     "ags": "05754028",
+     "gemeinde": "Rheda-Wiedenbrück",
+     "q": 1.154
+    },
+    {
+     "ags": "05754032",
+     "gemeinde": "Rietberg",
+     "q": 1.136
+    },
+    {
+     "ags": "05754036",
+     "gemeinde": "Schloß Holte-Stukenbrock",
+     "q": 1.183
+    },
+    {
+     "ags": "05754040",
+     "gemeinde": "Steinhagen",
+     "q": 1.142
+    },
+    {
+     "ags": "05754044",
+     "gemeinde": "Verl",
+     "q": 1.201
+    },
+    {
+     "ags": "05754048",
+     "gemeinde": "Versmold",
+     "q": 1.118
+    },
+    {
+     "ags": "05754052",
+     "gemeinde": "Werther (Westf.)",
+     "q": 1.219
+    }
    ]
   },
   "05758": {
@@ -96,147 +217,72 @@
    "f_roh": 1.126,
    "n": 7,
    "n_staedte": 7,
-   "staedte": [
-    "Bünde",
-    "Enger",
-    "Herford",
-    "Hiddenhausen",
-    "Löhne",
-    "Rödinghausen",
-    "Vlotho"
-   ]
-  },
-  "05770": {
-   "f": 1.129,
-   "f_roh": 1.135,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Bad Oeynhausen",
-    "Petershagen"
-   ]
-  },
-  "05954": {
-   "f": 1.077,
-   "f_roh": 1.03,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Hattingen",
-    "Witten"
-   ]
-  },
-  "05962": {
-   "f": 1.118,
-   "f_roh": 1.114,
-   "n": 2,
-   "n_staedte": 15,
-   "staedte": [
-    "Altena",
-    "Balve",
-    "Halver",
-    "Hemer",
-    "Herscheid",
-    "Iserlohn",
-    "Kierspe",
-    "Lüdenscheid",
-    "Meinerzhagen",
-    "Menden (Sauerland)",
-    "Nachrodt-Wiblingwerde",
-    "Neuenrade",
-    "Plettenberg",
-    "Schalksmühle",
-    "Werdohl"
-   ]
-  },
-  "05978": {
-   "f": 1.107,
-   "f_roh": 1.096,
-   "n": 3,
-   "n_staedte": 10,
-   "staedte": [
-    "Bergkamen",
-    "Bönen",
-    "Fröndenberg/Ruhr",
-    "Holzwickede",
-    "Kamen",
-    "Lünen",
-    "Schwerte",
-    "Selm",
-    "Unna",
-    "Werne"
-   ]
-  },
-  "06433": {
-   "f": 1.088,
-   "f_roh": 1.053,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Nauheim",
-    "Rüsselsheim am Main"
-   ]
-  },
-  "06435": {
-   "f": 1.151,
-   "f_roh": 1.179,
-   "n": 2,
-   "n_staedte": 9,
-   "staedte": [
-    "Bruchköbel",
-    "Erlensee",
-    "Großkrotzenburg",
-    "Hanau",
-    "Langenselbold",
-    "Maintal",
-    "Nidderau",
-    "Rodenbach",
-    "Schöneck"
-   ]
-  },
-  "07339": {
-   "f": 1.055,
-   "f_roh": 0.986,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Bingen am Rhein",
-    "Ingelheim am Rhein"
+   "herkunft": [
+    {
+     "ags": "05758004",
+     "gemeinde": "Bünde",
+     "q": 1.145
+    },
+    {
+     "ags": "05758008",
+     "gemeinde": "Enger",
+     "q": 1.126
+    },
+    {
+     "ags": "05758012",
+     "gemeinde": "Herford",
+     "q": 1.221
+    },
+    {
+     "ags": "05758016",
+     "gemeinde": "Hiddenhausen",
+     "q": 1.175
+    },
+    {
+     "ags": "05758024",
+     "gemeinde": "Löhne",
+     "q": 1.088
+    },
+    {
+     "ags": "05758028",
+     "gemeinde": "Rödinghausen",
+     "q": 1.125
+    },
+    {
+     "ags": "05758036",
+     "gemeinde": "Vlotho",
+     "q": 1.124
+    }
    ]
   }
  },
  "region": {
-  "031": {
-   "f": 1.077,
-   "f_roh": 1.031,
-   "n": 2,
-   "n_staedte": 2,
-   "staedte": [
-    "Peine",
-    "Wolfsburg"
-   ]
-  },
-  "033": {
-   "f": 1.081,
-   "f_roh": 1.038,
-   "n": 2,
-   "n_staedte": 3,
-   "staedte": [
-    "Cuxhaven",
-    "Otterndorf",
-    "Winsen (Luhe)"
-   ]
-  },
   "034": {
    "f": 1.092,
    "f_roh": 1.076,
    "n": 4,
    "n_staedte": 4,
-   "staedte": [
-    "Lingen (Ems)",
-    "Oldenburg (Oldenburg)",
-    "Osnabrück",
-    "Wilhelmshaven"
+   "herkunft": [
+    {
+     "ags": "03403000",
+     "gemeinde": "Oldenburg (Oldenburg)",
+     "q": 1.074
+    },
+    {
+     "ags": "03404000",
+     "gemeinde": "Osnabrück",
+     "q": 1.078
+    },
+    {
+     "ags": "03405000",
+     "gemeinde": "Wilhelmshaven",
+     "q": 1.012
+    },
+    {
+     "ags": "03454032",
+     "gemeinde": "Lingen (Ems)",
+     "q": 1.108
+    }
    ]
   },
   "051": {
@@ -244,24 +290,92 @@
    "f_roh": 1.095,
    "n": 7,
    "n_staedte": 17,
-   "staedte": [
-    "Alpen",
-    "Dinslaken",
-    "Issum",
-    "Kamp-Lintfort",
-    "Kerken",
-    "Kleve",
-    "Langenfeld (Rheinland)",
-    "Moers",
-    "Mülheim an der Ruhr",
-    "Neukirchen-Vluyn",
-    "Oberhausen",
-    "Rheinberg",
-    "Rheurdt",
-    "Sonsbeck",
-    "Wachtendonk",
-    "Wuppertal",
-    "Xanten"
+   "herkunft": [
+    {
+     "ags": "05117000",
+     "gemeinde": "Mülheim an der Ruhr",
+     "q": 0.984
+    },
+    {
+     "ags": "05119000",
+     "gemeinde": "Oberhausen",
+     "q": 1.14
+    },
+    {
+     "ags": "05124000",
+     "gemeinde": "Wuppertal",
+     "q": 1.136
+    },
+    {
+     "ags": "05154020",
+     "gemeinde": "Issum",
+     "q": 1.017
+    },
+    {
+     "ags": "05154028",
+     "gemeinde": "Kerken",
+     "q": 1.018
+    },
+    {
+     "ags": "05154036",
+     "gemeinde": "Kleve",
+     "q": 1.062
+    },
+    {
+     "ags": "05154048",
+     "gemeinde": "Rheurdt",
+     "q": 0.99
+    },
+    {
+     "ags": "05154060",
+     "gemeinde": "Wachtendonk",
+     "q": 0.959
+    },
+    {
+     "ags": "05158020",
+     "gemeinde": "Langenfeld (Rheinland)",
+     "q": 1.095
+    },
+    {
+     "ags": "05170004",
+     "gemeinde": "Alpen",
+     "q": 1.016
+    },
+    {
+     "ags": "05170008",
+     "gemeinde": "Dinslaken",
+     "q": 1.149
+    },
+    {
+     "ags": "05170020",
+     "gemeinde": "Kamp-Lintfort",
+     "q": 1.16
+    },
+    {
+     "ags": "05170024",
+     "gemeinde": "Moers",
+     "q": 1.134
+    },
+    {
+     "ags": "05170028",
+     "gemeinde": "Neukirchen-Vluyn",
+     "q": 1.083
+    },
+    {
+     "ags": "05170032",
+     "gemeinde": "Rheinberg",
+     "q": 1.138
+    },
+    {
+     "ags": "05170040",
+     "gemeinde": "Sonsbeck",
+     "q": 1
+    },
+    {
+     "ags": "05170052",
+     "gemeinde": "Xanten",
+     "q": 1.095
+    }
    ]
   },
   "053": {
@@ -269,13 +383,37 @@
    "f_roh": 1.151,
    "n": 5,
    "n_staedte": 6,
-   "staedte": [
-    "Aachen",
-    "Düren",
-    "Eschweiler",
-    "Euskirchen",
-    "Troisdorf",
-    "Weilerswist"
+   "herkunft": [
+    {
+     "ags": "05334002",
+     "gemeinde": "Aachen",
+     "q": 1.155
+    },
+    {
+     "ags": "05334012",
+     "gemeinde": "Eschweiler",
+     "q": 1.241
+    },
+    {
+     "ags": "05358008",
+     "gemeinde": "Düren",
+     "q": 1.06
+    },
+    {
+     "ags": "05366016",
+     "gemeinde": "Euskirchen",
+     "q": 1.143
+    },
+    {
+     "ags": "05366040",
+     "gemeinde": "Weilerswist",
+     "q": 1.089
+    },
+    {
+     "ags": "05382068",
+     "gemeinde": "Troisdorf",
+     "q": 1.151
+    }
    ]
   },
   "055": {
@@ -283,56 +421,220 @@
    "f_roh": 1.204,
    "n": 7,
    "n_staedte": 17,
-   "staedte": [
-    "Ahlen",
-    "Ascheberg",
-    "Billerbeck",
-    "Bocholt",
-    "Bottrop",
-    "Coesfeld",
-    "Dülmen",
-    "Gelsenkirchen",
-    "Havixbeck",
-    "Ibbenbüren",
-    "Lüdinghausen",
-    "Marl",
-    "Nordkirchen",
-    "Nottuln",
-    "Olfen",
-    "Rosendahl",
-    "Senden"
+   "herkunft": [
+    {
+     "ags": "05512000",
+     "gemeinde": "Bottrop",
+     "q": 1.157
+    },
+    {
+     "ags": "05513000",
+     "gemeinde": "Gelsenkirchen",
+     "q": 1.168
+    },
+    {
+     "ags": "05554008",
+     "gemeinde": "Bocholt",
+     "q": 1.069
+    },
+    {
+     "ags": "05558004",
+     "gemeinde": "Ascheberg",
+     "q": 1.204
+    },
+    {
+     "ags": "05558008",
+     "gemeinde": "Billerbeck",
+     "q": 1.164
+    },
+    {
+     "ags": "05558012",
+     "gemeinde": "Coesfeld",
+     "q": 1.246
+    },
+    {
+     "ags": "05558016",
+     "gemeinde": "Dülmen",
+     "q": 1.202
+    },
+    {
+     "ags": "05558020",
+     "gemeinde": "Havixbeck",
+     "q": 1.219
+    },
+    {
+     "ags": "05558024",
+     "gemeinde": "Lüdinghausen",
+     "q": 1.226
+    },
+    {
+     "ags": "05558028",
+     "gemeinde": "Nordkirchen",
+     "q": 1.2
+    },
+    {
+     "ags": "05558032",
+     "gemeinde": "Nottuln",
+     "q": 1.242
+    },
+    {
+     "ags": "05558036",
+     "gemeinde": "Olfen",
+     "q": 1.174
+    },
+    {
+     "ags": "05558040",
+     "gemeinde": "Rosendahl",
+     "q": 1.186
+    },
+    {
+     "ags": "05558044",
+     "gemeinde": "Senden",
+     "q": 1.245
+    },
+    {
+     "ags": "05562024",
+     "gemeinde": "Marl",
+     "q": 1.226
+    },
+    {
+     "ags": "05566028",
+     "gemeinde": "Ibbenbüren",
+     "q": 1.24
+    },
+    {
+     "ags": "05570004",
+     "gemeinde": "Ahlen",
+     "q": 1.221
+    }
    ]
   },
   "057": {
    "f": 1.132,
-   "f_roh": 1.134,
+   "f_roh": 1.133,
    "n": 16,
    "n_staedte": 24,
-   "staedte": [
-    "Bad Oeynhausen",
-    "Bielefeld",
-    "Borgholzhausen",
-    "Bünde",
-    "Enger",
-    "Gütersloh",
-    "Halle (Westf.)",
-    "Harsewinkel",
-    "Herford",
-    "Herzebrock-Clarholz",
-    "Hiddenhausen",
-    "Langenberg",
-    "Löhne",
-    "Paderborn",
-    "Petershagen",
-    "Rheda-Wiedenbrück",
-    "Rietberg",
-    "Rödinghausen",
-    "Schloß Holte-Stukenbrock",
-    "Steinhagen",
-    "Verl",
-    "Versmold",
-    "Vlotho",
-    "Werther (Westf.)"
+   "herkunft": [
+    {
+     "ags": "05711000",
+     "gemeinde": "Bielefeld",
+     "q": 1.152
+    },
+    {
+     "ags": "05754004",
+     "gemeinde": "Borgholzhausen",
+     "q": 1.119
+    },
+    {
+     "ags": "05754008",
+     "gemeinde": "Gütersloh",
+     "q": 1.173
+    },
+    {
+     "ags": "05754012",
+     "gemeinde": "Halle (Westf.)",
+     "q": 1.159
+    },
+    {
+     "ags": "05754016",
+     "gemeinde": "Harsewinkel",
+     "q": 1.17
+    },
+    {
+     "ags": "05754020",
+     "gemeinde": "Herzebrock-Clarholz",
+     "q": 1.129
+    },
+    {
+     "ags": "05754024",
+     "gemeinde": "Langenberg",
+     "q": 1.131
+    },
+    {
+     "ags": "05754028",
+     "gemeinde": "Rheda-Wiedenbrück",
+     "q": 1.154
+    },
+    {
+     "ags": "05754032",
+     "gemeinde": "Rietberg",
+     "q": 1.136
+    },
+    {
+     "ags": "05754036",
+     "gemeinde": "Schloß Holte-Stukenbrock",
+     "q": 1.183
+    },
+    {
+     "ags": "05754040",
+     "gemeinde": "Steinhagen",
+     "q": 1.142
+    },
+    {
+     "ags": "05754044",
+     "gemeinde": "Verl",
+     "q": 1.201
+    },
+    {
+     "ags": "05754048",
+     "gemeinde": "Versmold",
+     "q": 1.118
+    },
+    {
+     "ags": "05754052",
+     "gemeinde": "Werther (Westf.)",
+     "q": 1.219
+    },
+    {
+     "ags": "05758004",
+     "gemeinde": "Bünde",
+     "q": 1.145
+    },
+    {
+     "ags": "05758008",
+     "gemeinde": "Enger",
+     "q": 1.126
+    },
+    {
+     "ags": "05758012",
+     "gemeinde": "Herford",
+     "q": 1.221
+    },
+    {
+     "ags": "05758016",
+     "gemeinde": "Hiddenhausen",
+     "q": 1.175
+    },
+    {
+     "ags": "05758024",
+     "gemeinde": "Löhne",
+     "q": 1.088
+    },
+    {
+     "ags": "05758028",
+     "gemeinde": "Rödinghausen",
+     "q": 1.125
+    },
+    {
+     "ags": "05758036",
+     "gemeinde": "Vlotho",
+     "q": 1.124
+    },
+    {
+     "ags": "05770004",
+     "gemeinde": "Bad Oeynhausen",
+     "q": 1.232
+    },
+    {
+     "ags": "05770028",
+     "gemeinde": "Petershagen",
+     "q": 1.037
+    },
+    {
+     "ags": "05774032",
+     "gemeinde": "Paderborn",
+     "q": 1.047
+    }
    ]
   },
   "059": {
@@ -340,62 +642,282 @@
    "f_roh": 1.09,
    "n": 12,
    "n_staedte": 55,
-   "staedte": [
-    "Altena",
-    "Anröchte",
-    "Balve",
-    "Bergkamen",
-    "Bestwig",
-    "Bochum",
-    "Brilon",
-    "Burbach",
-    "Bönen",
-    "Dortmund",
-    "Erwitte",
-    "Eslohe (Sauerland)",
-    "Freudenberg",
-    "Fröndenberg/Ruhr",
-    "Geseke",
-    "Hallenberg",
-    "Halver",
-    "Hamm",
-    "Hattingen",
-    "Hemer",
-    "Herne",
-    "Herscheid",
-    "Hilchenbach",
-    "Holzwickede",
-    "Iserlohn",
-    "Kamen",
-    "Kierspe",
-    "Kreuztal",
-    "Lippstadt",
-    "Lüdenscheid",
-    "Lünen",
-    "Marsberg",
-    "Medebach",
-    "Meinerzhagen",
-    "Menden (Sauerland)",
-    "Meschede",
-    "Nachrodt-Wiblingwerde",
-    "Netphen",
-    "Neuenrade",
-    "Neunkirchen",
-    "Olsberg",
-    "Plettenberg",
-    "Rüthen",
-    "Schalksmühle",
-    "Schmallenberg",
-    "Schwerte",
-    "Selm",
-    "Siegen",
-    "Sundern (Sauerland)",
-    "Unna",
-    "Werdohl",
-    "Werne",
-    "Wilnsdorf",
-    "Winterberg",
-    "Witten"
+   "herkunft": [
+    {
+     "ags": "05911000",
+     "gemeinde": "Bochum",
+     "q": 1.039
+    },
+    {
+     "ags": "05913000",
+     "gemeinde": "Dortmund",
+     "q": 1.05
+    },
+    {
+     "ags": "05915000",
+     "gemeinde": "Hamm",
+     "q": 1.111
+    },
+    {
+     "ags": "05916000",
+     "gemeinde": "Herne",
+     "q": 1.053
+    },
+    {
+     "ags": "05954016",
+     "gemeinde": "Hattingen",
+     "q": 1.008
+    },
+    {
+     "ags": "05954036",
+     "gemeinde": "Witten",
+     "q": 1.052
+    },
+    {
+     "ags": "05958008",
+     "gemeinde": "Bestwig",
+     "q": 1.247
+    },
+    {
+     "ags": "05958012",
+     "gemeinde": "Brilon",
+     "q": 1.153
+    },
+    {
+     "ags": "05958016",
+     "gemeinde": "Eslohe (Sauerland)",
+     "q": 1.247
+    },
+    {
+     "ags": "05958020",
+     "gemeinde": "Hallenberg",
+     "q": 1.295
+    },
+    {
+     "ags": "05958024",
+     "gemeinde": "Marsberg",
+     "q": 1.172
+    },
+    {
+     "ags": "05958028",
+     "gemeinde": "Medebach",
+     "q": 1.297
+    },
+    {
+     "ags": "05958032",
+     "gemeinde": "Meschede",
+     "q": 1.147
+    },
+    {
+     "ags": "05958036",
+     "gemeinde": "Olsberg",
+     "q": 1.139
+    },
+    {
+     "ags": "05958040",
+     "gemeinde": "Schmallenberg",
+     "q": 1.13
+    },
+    {
+     "ags": "05958044",
+     "gemeinde": "Sundern (Sauerland)",
+     "q": 1.138
+    },
+    {
+     "ags": "05958048",
+     "gemeinde": "Winterberg",
+     "q": 1.038
+    },
+    {
+     "ags": "05962004",
+     "gemeinde": "Altena",
+     "q": 1.233
+    },
+    {
+     "ags": "05962008",
+     "gemeinde": "Balve",
+     "q": 1.109
+    },
+    {
+     "ags": "05962012",
+     "gemeinde": "Halver",
+     "q": 1.051
+    },
+    {
+     "ags": "05962016",
+     "gemeinde": "Hemer",
+     "q": 1.059
+    },
+    {
+     "ags": "05962020",
+     "gemeinde": "Herscheid",
+     "q": 1.098
+    },
+    {
+     "ags": "05962024",
+     "gemeinde": "Iserlohn",
+     "q": 1.091
+    },
+    {
+     "ags": "05962028",
+     "gemeinde": "Kierspe",
+     "q": 1.065
+    },
+    {
+     "ags": "05962032",
+     "gemeinde": "Lüdenscheid",
+     "q": 1.063
+    },
+    {
+     "ags": "05962036",
+     "gemeinde": "Meinerzhagen",
+     "q": 1.028
+    },
+    {
+     "ags": "05962040",
+     "gemeinde": "Menden (Sauerland)",
+     "q": 1.133
+    },
+    {
+     "ags": "05962044",
+     "gemeinde": "Nachrodt-Wiblingwerde",
+     "q": 1.153
+    },
+    {
+     "ags": "05962048",
+     "gemeinde": "Neuenrade",
+     "q": 1.113
+    },
+    {
+     "ags": "05962052",
+     "gemeinde": "Plettenberg",
+     "q": 1.119
+    },
+    {
+     "ags": "05962056",
+     "gemeinde": "Schalksmühle",
+     "q": 1.01
+    },
+    {
+     "ags": "05962060",
+     "gemeinde": "Werdohl",
+     "q": 1.146
+    },
+    {
+     "ags": "05970008",
+     "gemeinde": "Burbach",
+     "q": 1.062
+    },
+    {
+     "ags": "05970016",
+     "gemeinde": "Freudenberg",
+     "q": 1.063
+    },
+    {
+     "ags": "05970020",
+     "gemeinde": "Hilchenbach",
+     "q": 1.095
+    },
+    {
+     "ags": "05970024",
+     "gemeinde": "Kreuztal",
+     "q": 1.1
+    },
+    {
+     "ags": "05970032",
+     "gemeinde": "Netphen",
+     "q": 1.086
+    },
+    {
+     "ags": "05970036",
+     "gemeinde": "Neunkirchen",
+     "q": 1.137
+    },
+    {
+     "ags": "05970040",
+     "gemeinde": "Siegen",
+     "q": 1.084
+    },
+    {
+     "ags": "05970044",
+     "gemeinde": "Wilnsdorf",
+     "q": 1.041
+    },
+    {
+     "ags": "05974004",
+     "gemeinde": "Anröchte",
+     "q": 1.126
+    },
+    {
+     "ags": "05974016",
+     "gemeinde": "Erwitte",
+     "q": 1.051
+    },
+    {
+     "ags": "05974020",
+     "gemeinde": "Geseke",
+     "q": 1.106
+    },
+    {
+     "ags": "05974028",
+     "gemeinde": "Lippstadt",
+     "q": 1.062
+    },
+    {
+     "ags": "05974036",
+     "gemeinde": "Rüthen",
+     "q": 1.171
+    },
+    {
+     "ags": "05978004",
+     "gemeinde": "Bergkamen",
+     "q": 1.14
+    },
+    {
+     "ags": "05978008",
+     "gemeinde": "Bönen",
+     "q": 1.064
+    },
+    {
+     "ags": "05978012",
+     "gemeinde": "Fröndenberg/Ruhr",
+     "q": 1.074
+    },
+    {
+     "ags": "05978016",
+     "gemeinde": "Holzwickede",
+     "q": 1.109
+    },
+    {
+     "ags": "05978020",
+     "gemeinde": "Kamen",
+     "q": 1.071
+    },
+    {
+     "ags": "05978024",
+     "gemeinde": "Lünen",
+     "q": 1.153
+    },
+    {
+     "ags": "05978028",
+     "gemeinde": "Schwerte",
+     "q": 1.039
+    },
+    {
+     "ags": "05978032",
+     "gemeinde": "Selm",
+     "q": 1.107
+    },
+    {
+     "ags": "05978036",
+     "gemeinde": "Unna",
+     "q": 1.109
+    },
+    {
+     "ags": "05978040",
+     "gemeinde": "Werne",
+     "q": 1.084
+    }
    ]
   },
   "064": {
@@ -403,34 +925,87 @@
    "f_roh": 1.104,
    "n": 6,
    "n_staedte": 16,
-   "staedte": [
-    "Bad Homburg v. d. Höhe",
-    "Bad Schwalbach",
-    "Bruchköbel",
-    "Erlensee",
-    "Großkrotzenburg",
-    "Hanau",
-    "Idstein",
-    "Langenselbold",
-    "Maintal",
-    "Nauheim",
-    "Nidderau",
-    "Niedernhausen",
-    "Rodenbach",
-    "Rüsselsheim am Main",
-    "Schöneck",
-    "Taunusstein"
-   ]
-  },
-  "065": {
-   "f": 1.076,
-   "f_roh": 1.044,
-   "n": 3,
-   "n_staedte": 3,
-   "staedte": [
-    "Gießen",
-    "Marburg",
-    "Wetzlar"
+   "herkunft": [
+    {
+     "ags": "06433009",
+     "gemeinde": "Nauheim",
+     "q": 0.998
+    },
+    {
+     "ags": "06433012",
+     "gemeinde": "Rüsselsheim am Main",
+     "q": 1.107
+    },
+    {
+     "ags": "06434001",
+     "gemeinde": "Bad Homburg v. d. Höhe",
+     "q": 1.041
+    },
+    {
+     "ags": "06435006",
+     "gemeinde": "Bruchköbel",
+     "q": 1.144
+    },
+    {
+     "ags": "06435007",
+     "gemeinde": "Erlensee",
+     "q": 1.156
+    },
+    {
+     "ags": "06435011",
+     "gemeinde": "Großkrotzenburg",
+     "q": 1.168
+    },
+    {
+     "ags": "06435014",
+     "gemeinde": "Hanau",
+     "q": 1.124
+    },
+    {
+     "ags": "06435017",
+     "gemeinde": "Langenselbold",
+     "q": 1.189
+    },
+    {
+     "ags": "06435019",
+     "gemeinde": "Maintal",
+     "q": 1.207
+    },
+    {
+     "ags": "06435021",
+     "gemeinde": "Nidderau",
+     "q": 1.164
+    },
+    {
+     "ags": "06435023",
+     "gemeinde": "Rodenbach",
+     "q": 1.137
+    },
+    {
+     "ags": "06435026",
+     "gemeinde": "Schöneck",
+     "q": 1.142
+    },
+    {
+     "ags": "06439002",
+     "gemeinde": "Bad Schwalbach",
+     "q": 1.127
+    },
+    {
+     "ags": "06439008",
+     "gemeinde": "Idstein",
+     "q": 1.163
+    },
+    {
+     "ags": "06439011",
+     "gemeinde": "Niedernhausen",
+     "q": 1.007
+    },
+    {
+     "ags": "06439015",
+     "gemeinde": "Taunusstein",
+     "q": 1.077
+    }
    ]
   },
   "073": {
@@ -438,34 +1013,190 @@
    "f_roh": 1.073,
    "n": 4,
    "n_staedte": 4,
-   "staedte": [
-    "Bingen am Rhein",
-    "Frankenthal (Pfalz)",
-    "Ingelheim am Rhein",
-    "Mainz"
+   "herkunft": [
+    {
+     "ags": "07311000",
+     "gemeinde": "Frankenthal (Pfalz)",
+     "q": 1.166
+    },
+    {
+     "ags": "07315000",
+     "gemeinde": "Mainz",
+     "q": 1.156
+    },
+    {
+     "ags": "07339005",
+     "gemeinde": "Bingen am Rhein",
+     "q": 0.983
+    },
+    {
+     "ags": "07339030",
+     "gemeinde": "Ingelheim am Rhein",
+     "q": 0.99
+    }
    ]
+  }
+ },
+ "gemeinde": {
+  "14713000": {
+   "f": 0.95,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Leipzig",
+   "text_ebene": "region",
+   "text_n": 1
   },
-  "091": {
-   "f": 1.14,
-   "f_roh": 1.152,
-   "n": 3,
-   "n_staedte": 3,
-   "staedte": [
-    "Garching b. München",
-    "Germering",
-    "Rosenheim"
-   ]
+  "03158037": {
+   "f": 1.093,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Wolfenbüttel",
+   "text_ebene": "region",
+   "text_n": 1
   },
-  "094": {
-   "f": 1.16,
-   "f_roh": 1.184,
-   "n": 3,
-   "n_staedte": 3,
-   "staedte": [
-    "Bamberg",
-    "Bayreuth",
-    "Hof"
-   ]
+  "05166032": {
+   "f": 1.223,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Viersen",
+   "text_ebene": "region",
+   "text_n": 7
+  },
+  "05362012": {
+   "f": 1.05,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Brühl",
+   "text_ebene": "region",
+   "text_n": 5
+  },
+  "05562032": {
+   "f": 1.142,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Recklinghausen",
+   "text_ebene": "region",
+   "text_n": 7
+  },
+  "05570052": {
+   "f": 1.181,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Warendorf",
+   "text_ebene": "region",
+   "text_n": 7
+  },
+  "05766020": {
+   "f": 1.061,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Detmold",
+   "text_ebene": "region",
+   "text_n": 16
+  },
+  "05770024": {
+   "f": 1.246,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Minden",
+   "text_ebene": "region",
+   "text_n": 16
+  },
+  "05914000": {
+   "f": 1.169,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Hagen",
+   "text_ebene": "region",
+   "text_n": 12
+  },
+  "08121000": {
+   "f": 1.181,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Heilbronn",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226003": {
+   "f": 1.214,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Altlußheim",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226009": {
+   "f": 1.113,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Brühl",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226018": {
+   "f": 1.015,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Eppelheim",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226032": {
+   "f": 1.136,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Hockenheim",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226037": {
+   "f": 1.106,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Ketsch",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226062": {
+   "f": 1.139,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Oftersheim",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226063": {
+   "f": 1.1,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Plankstadt",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "08226084": {
+   "f": 1.022,
+   "gesperrt": true,
+   "gruppe": "c",
+   "gemeinde": "Schwetzingen",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "09362000": {
+   "f": 1.189,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Regensburg",
+   "text_ebene": "region",
+   "text_n": 1
+  },
+  "09572132": {
+   "f": 1.133,
+   "gesperrt": true,
+   "gruppe": "a",
+   "gemeinde": "Herzogenaurach",
+   "text_ebene": "region",
+   "text_n": 1
   }
  }
 }

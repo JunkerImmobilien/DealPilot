@@ -2,14 +2,17 @@
 /* tools/mietmodell-pruefen.mjs · M3 (30.11.2026) — DealPilot-Mietmodell, regionale Kalibrierung der Näherung
    Prüft an den echten Dateien und Funktionen:
    A  naeherung-regional.json = Ableitung (tools/mietmodell-regional-ableiten.mjs)
-   B  Leave-one-Familie-out: Median-Fehler regional < bundesweit
-   C  jede Stufe mit mindestens min_n Familien, keine Landesstufe, Faktor zwischen 0,8 und 1,5
-   D  kein gesperrter Mietspiegel in der Kalibrierung (auch als Gegenprobe: eine Stadt gesperrt → fällt heraus)
-   E  naeherungFuer: Kreis Herford → Stufe kreis mit Kennzeichnung, Biberbach (Bayern, keine Gruppe) → bund, ohne p.regional unverändert
+   B  Leave-one-Familie-out: regional (b) genauer als der Bundesfaktor (a), Landesstufe (d) nicht besser als b
+   C  jede Stufe mit mindestens min_n Familien, keine Landesstufe, Faktoren plausibel
+   D  Verbands-Mietspiegel (Gruppe b) nie in der Kalibrierung, gesperrte nur Gemeinde-Gruppen a und c,
+      gesperrte in den Gruppen nur, wenn mit_gesperrten
+   E  naeherungFuer: Kreis Herford → Stufe kreis, Biberbach → bund, gesperrte Gemeinde → eigener Faktor,
+      ohne p.regional unverändert
+   G  nach außen weder Stadt- noch Herausgebername eines gesperrten Mietspiegels, kein Tabellenwert:
+      Ausgabe = Zensus-Modell × Faktor (Gegenprobe gegen die Zellen der gesperrten Datei)
    F  Kennzeichnung bis zur Oberfläche: Haus-Check (vglAus kalibrierung_text), Wertkern-Etikett, Landing-Texte
    RC 0 = sauber. */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,6 +21,7 @@ const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MS = path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel');
 const R = await import(pathToFileURL(path.join(WURZEL, 'tools/mietmodell-regional-ableiten.mjs')).href);
 const N = await import(pathToFileURL(path.join(MS, 'naeherung.js')).href);
+const W = await import(pathToFileURL(path.join(MS, 'werte.js')).href);
 const require = createRequire(import.meta.url);
 const { vglAus } = require(path.join(WURZEL, 'backend/src/services/hausCheckMiete.js'));
 
@@ -26,44 +30,63 @@ const wahr = (name, ok, info) => { console.log((ok ? 'ok   ' : 'ROT  ') + name +
 
 const nae = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung.json'), 'utf8'));
 const reg = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung-regional.json'), 'utf8'));
-const neu = R.ableiten(nae, path.join(MS, 'werte'));
+const alle = R.staedte();
+const neu = R.ableiten(nae, alle);
 
 /* A */
 wahr('A Datei = Ableitung', JSON.stringify(neu) === JSON.stringify(reg));
 /* B */
 const g = reg.guete_leave_one_out || {};
-wahr('B Leave-one-Familie-out regional < bund (Median)', g.regional && g.bund && g.regional.median_pct < g.bund.median_pct,
-  JSON.stringify({ regional: g.regional, bund: g.bund }));
+wahr('B regional (b) genauer als Bundesfaktor (a), Feld-Median', g.a && g.b && g.b.felder.median_pct < g.a.felder.median_pct, JSON.stringify({ a: g.a && g.a.felder, b: g.b && g.b.felder }));
+wahr('B regional (b) genauer als Bundesfaktor (a), Normwohnung', g.a && g.b && g.b.normwohnung.median_pct < g.a.normwohnung.median_pct);
+wahr('B Landesstufe (d) nicht besser als b (deshalb nicht verdrahtet)', g.d && g.d.felder.median_pct >= g.b.felder.median_pct);
 /* C */
 const stufen = ['kreis', 'region'].flatMap((eb) => Object.entries(reg[eb] || {}).map(([k, z]) => ({ eb, k, z })));
 wahr('C mindestens ' + reg.min_n + ' Familien je Stufe', stufen.length > 0 && stufen.every((s) => s.z.n >= reg.min_n), stufen.filter((s) => s.z.n < reg.min_n).map((s) => s.k).join(','));
-wahr('C keine Landesstufe (gemessen schlechter)', !reg.land);
-wahr('C Faktoren plausibel 0,8 bis 1,5', stufen.every((s) => s.z.f > 0.8 && s.z.f < 1.5));
+wahr('C keine Landesstufe', !reg.land);
+wahr('C Faktoren plausibel 0,8 bis 1,5', stufen.every((s) => s.z.f > 0.8 && s.z.f < 1.5) && Object.values(reg.gemeinde || {}).every((z) => z.f > 0.7 && z.f < 1.7));
 /* D */
-const frei = R.freieKalibrierung(nae, path.join(MS, 'werte'));
-const gesperrt = new Set(fs.readdirSync(path.join(MS, 'werte')).filter((f) => JSON.stringify(JSON.parse(fs.readFileSync(path.join(MS, 'werte', f), 'utf8')).freigabe || '').includes('gesperrt')).map((f) => f.slice(0, 8)));
-wahr('D keine gesperrte Stadt in der Kalibrierung', frei.every((s) => !gesperrt.has(s.ags)), frei.filter((s) => gesperrt.has(s.ags)).map((s) => s.ags).join(','));
-{ /* Gegenprobe: eine freie Stadt im Kreis Herford in einer Kopie sperren → sie muss herausfallen */
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'm3w-'));
-  for (const f of fs.readdirSync(path.join(MS, 'werte'))) fs.copyFileSync(path.join(MS, 'werte', f), path.join(tmp, f));
-  const ziel = frei.find((s) => s.ags.startsWith('05758'));
-  const w = JSON.parse(fs.readFileSync(path.join(tmp, ziel.ags + '.json'), 'utf8')); w.freigabe = 'gesperrt';
-  fs.writeFileSync(path.join(tmp, ziel.ags + '.json'), JSON.stringify(w));
-  const neu2 = R.freieKalibrierung(nae, tmp);
-  wahr('D Gegenprobe: gesperrte Stadt fällt heraus (' + ziel.gemeinde + ')', !neu2.some((s) => s.ags === ziel.ags));
-  fs.rmSync(tmp, { recursive: true, force: true });
-}
+const gruppe = R.rechteGruppen();
+const werte = Object.fromEntries(fs.readdirSync(path.join(MS, 'werte')).filter((f) => /^\d{8}\.json$/.test(f)).map((f) => { const w = JSON.parse(fs.readFileSync(path.join(MS, 'werte', f), 'utf8')); return [w.ags, w]; }));
+const istGesperrt = (a) => !!werte[a] && JSON.stringify(werte[a].freigabe || '').includes('gesperrt');
+const herkunft = stufen.flatMap((s) => s.z.herkunft || []);
+const verband = (a) => istGesperrt(a) && !/^[ac]$/.test(gruppe[R.normName(werte[a].gemeinde)] || '');
+wahr('D kein Verbands-Mietspiegel in den Gruppen', herkunft.every((h) => !verband(h.ags)), herkunft.filter((h) => verband(h.ags)).map((h) => h.ags).join(','));
+wahr('D kein Verbands-Mietspiegel als eigener Faktor', Object.keys(reg.gemeinde || {}).every((a) => !verband(a)));
+wahr('D gesperrte in den Gruppen nur bei mit_gesperrten', reg.mit_gesperrten || herkunft.every((h) => !istGesperrt(h.ags)));
+wahr('D eigene Faktoren nur für gesperrte Gemeinde-Mietspiegel (a, c)', Object.entries(reg.gemeinde || {}).every(([a, z]) => istGesperrt(a) && /^[ac]$/.test(z.gruppe)));
+wahr('D Gegenprobe: Verbands-Mietspiegel stehen im Register, fallen aber heraus', Object.keys(werte).some((a) => verband(a)) && !alle.some((s) => verband(s.ags)));
 /* E */
 const p = N.naeherungParameter();
 wahr('E naeherungParameter lädt die regionale Kalibrierung', !!(p && p.regional && p.regional.kreis));
 const zz = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung-zensus.json'), 'utf8')).gemeinden;
-const zeilen = (zz['05758012'] || Object.values(zz)[0]).zeilen.map((r) => ({ dimension: r.d, auspraegung: r.a, text: r.t, wert: r.w }));   /* echte Zensuszeilen (Herford); die Kalibrierung hängt nur an der AGS */
+const zgs = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung-zensus-gesperrt.json'), 'utf8')).gemeinden;
+const zl = (g2) => g2.zeilen.map((r) => ({ dimension: r.d, auspraegung: r.a, text: r.t, wert: r.w }));
+const zeilen = zl(zz['05758012']);
 const her = N.naeherungFuer(p, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70 });
 wahr('E Kreis Herford: Stufe kreis, Text gekennzeichnet', her.kalibrierung && her.kalibrierung.stufe === 'kreis' && /abgeglichen an \d+ Mietspiegeln aus dem Kreis/.test(her.text || '') && /DealPilot-Mietmodell/.test(her.text_detail || ''), JSON.stringify(her.kalibrierung) + ' ' + her.text);
 const ohne = N.naeherungFuer({ ...p, regional: null }, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70 });
 wahr('E Kreis Herford: Faktor regional statt bund', her.faktor === reg.kreis['05758'].f && ohne.faktor === nae.faktor, her.faktor + ' / ' + ohne.faktor);
 const bib = N.naeherungFuer(p, zeilen, { ags: '09772121', baujahr: 1966, wfl: 100 });
 wahr('E Biberbach (keine Gruppe): bundesweit, Text unverändert', bib.kalibrierung && bib.kalibrierung.stufe === 'bund' && bib.text === 'DealPilot-Näherung' && bib.faktor === nae.faktor);
+/* G · gesperrte Gemeinde: eigener Faktor, kein Name, kein Tabellenwert */
+const gAgs = Object.keys(reg.gemeinde || {});
+let gFehl = [];
+for (const a of gAgs) {
+  if (!zgs[a]) continue;
+  const z = zl(zgs[a]), name = werte[a].gemeinde, ersteller = String((werte[a].quelle && werte[a].quelle.dokument) || '');
+  for (const [bj, wfl] of [[1965, 50], [1975, 70], [1995, 90]]) {
+    const r = N.naeherungFuer(p, z, { ags: a, baujahr: bj, wfl });
+    const basis = N.naeherungFuer({ modell: 'klassen_faktor', faktor: 1 }, z, { baujahr: bj, wfl }).qm;
+    const aussen = JSON.stringify({ text: r.text, rechnung: r.rechnung, text_detail: r.text_detail, kalibrierung: r.kalibrierung, hinweise: r.hinweise });
+    const zelle = W.mietspiegelWerteFuer(werte[a], { baujahr: bj, wfl });
+    const istModell = Math.abs(r.qm - Math.round(basis * reg.gemeinde[a].f * 100) / 100) <= 0.011;
+    const kopie = zelle && zelle.mittel > 0 && Math.abs(r.qm - zelle.mittel) < 0.005 && !istModell;
+    const nameDrin = name && aussen.toLowerCase().includes(R.normName(name)) || (ersteller && aussen.includes(ersteller));
+    if (!r.kalibrierung || r.kalibrierung.stufe !== 'gemeinde' || nameDrin || kopie || !istModell) gFehl.push(a + '@' + bj + '/' + wfl);
+  }
+}
+wahr('G gesperrte Gemeinden: Stufe gemeinde, Ausgabe = Zensus-Modell × Faktor, kein Name nach außen (' + gAgs.length + ' Gemeinden)', gAgs.length > 0 && gFehl.length === 0, gFehl.slice(0, 5).join(','));
 /* F */
 const vg = vglAus({ naeherung: her }, 1975, 70, null, false);
 wahr('F Haus-Check vglAus trägt kalibrierung_text', vg && /abgeglichen an/.test(vg.kalibrierung_text || ''));
@@ -73,6 +96,7 @@ const src = (f) => fs.readFileSync(path.join(WURZEL, f), 'utf8');
 wahr('F Wertkern-Etikett nennt die Kalibrierung', /n\.kalibrierung\.text/.test(src('marktbericht/backend/src/lib/mietanker.js')));
 wahr('F Landing Deal-Check zeigt kalibrierung_text', /vg\.kalibrierung_text/.test(src('frontend/landing/dp2-dealcheck.js')));
 wahr('F Haus-Check-Kern übernimmt kalibrierung_text', /vergleichsmiete\.kalibrierung_text/.test(src('frontend/js/eigennutzer-kern.js')));
+wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('marktbericht/backend/src/lib/mietspiegel/naeherung.js')));
 
 console.log(rot ? '\nROT · ' + rot + ' Befund(e)' : '\nSAUBER · DealPilot-Mietmodell regional');
 process.exit(rot ? 1 : 0);
