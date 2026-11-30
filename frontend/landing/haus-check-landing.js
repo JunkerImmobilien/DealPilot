@@ -91,7 +91,8 @@
       (r.quelle === 'keine' ? '<div class="eg-fuss">' + (r.ort_unklar ? 'Die Postleitzahl gehört zu mehreren Gemeinden. Bitte den Ort wählen, dann rechnen wir mit der Miete am Ort.'
           : r.miete_ende ? String(r.miete_ende).replace(/[<>&]/g, '')
           : 'Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor.') + ' Ersparte Miete und Kaufen oder Mieten bleiben deshalb ohne Wert.</div>'
-        : '<div class="eg-fuss">Beispielrechnung. Ersparte Miete aus ' + (r.quelle === 'Mietspiegel' ? 'dem Mietspiegel' : 'der DealPilot-Näherung')
+        : '<div class="eg-fuss">Beispielrechnung. Ersparte Miete aus ' + (r.quelle === 'Mietspiegel' ? 'dem Mietspiegel' : 'der ' + String(r.quelle && /^DealPilot-Näherung/.test(r.quelle) ? r.quelle : 'DealPilot-Näherung').replace(/[<>&]/g, ''))   /* M3 · mit regionaler Kalibrierung */
+          
           + (r.kern && r.kern.miete && r.kern.miete.hauszuschlag_pct > 0 ? ' mit Hauszuschlag ' + String(r.kern.miete.hauszuschlag_pct).replace('.', ',') + ' %' : '')
           + ', Wertentwicklung 1,5 % und Mietsteigerung 2 % im Jahr angenommen. Keine Finanzierungszusage.</div>');
     var erg = document.getElementById('egErg'); erg.classList.add('da');

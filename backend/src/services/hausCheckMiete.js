@@ -31,7 +31,9 @@ function vglAus(ms, bj, wfl, modP, haus) {
   const n = ms.naeherung;
   if (n && Number(n.qm) > 0) return { qm: Number(n.qm), unten: null, oben: null, quelle: 'naeherung', abweichung_pct: n.mape_pct || null, objekt,
     haus_regel: ms.haus_ausgeschlossen ? 'ausgeschlossen' : null, haus_regel_enthalten: hausRegel,
-    haus_zuschlag_pct: Number(n.haus_zuschlag_pct) > 0 ? Number(n.haus_zuschlag_pct) : null };   /* D8 · Hausansatz der Näherung */
+    haus_zuschlag_pct: Number(n.haus_zuschlag_pct) > 0 ? Number(n.haus_zuschlag_pct) : null,   /* D8 · Hausansatz der Näherung */
+    /* M3 · DealPilot-Mietmodell: regionale Kalibrierung sichtbar machen (nur wenn nicht bundesweit) */
+    kalibrierung_text: n.kalibrierung && n.kalibrierung.stufe && n.kalibrierung.stufe !== 'bund' ? String(n.kalibrierung.text || '') || null : null };
   /* D9 · Option B: endet der Mietspiegel vor dem Objekt, kein Wert, aber der Weg dorthin (qm null, quelle 'keine') */
   if (ms.werte_ende_text) return { qm: null, quelle: 'keine', ende: ms.werte_ende_text, objekt };
   return null;

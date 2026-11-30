@@ -593,6 +593,15 @@ eine selbst ausgerechnete Zahl.
   Ertragswert rechnet — aber jede Ebene unter A wird im Bericht ausgewiesen, mit
   dem Satz, dass es genauer geht (örtlichen Zins eintragen, Weg zum Ausschuss).
   Für Sachwertfaktor, UK und alle übrigen Werte gilt die Regel unverändert.
+  **Ausnahme Miete, DealPilot-Mietmodell (Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation.
+  durchziehen“):** Die Mietnäherung (`lib/mietspiegel/naeherung.js`, Stufe N) nimmt statt des bundesweiten
+  Kalibrierfaktors den Median der freien Mietspiegel aus Kreis bzw. Region (mindestens 2 Herausgeber-Familien,
+  zum Bundesfaktor geschrumpft, keine Landesstufe, weil gemessen schlechter). Die Zensusmiete bleibt die der
+  Gemeinde, gesperrte Mietspiegel gehen nie ein, das Tabellenende eines Mietspiegels bleibt ohne Wert (Option B).
+  Im Bericht steht „DealPilot-Näherung, abgeglichen an n Mietspiegeln aus dem Kreis/der Region“. Ableitung
+  `tools/mietmodell-regional-ableiten.mjs` (Leave-one-Familie-out: Median-Fehler 4,6 % statt 5,3 %), Prüfer
+  `tools/mietmodell-pruefen.mjs`. Nach jeder Neukalibrierung der Näherung (`mietspiegel-naeherung-ableiten.mjs`)
+  die regionale Ableitung neu laufen lassen.
 - **Stufe N · DealPilot-Formel (seit v2401, Marcel 19.10.2026)** — zwischen C
   und D; D heißt nur noch „gesetzlicher Auffangwert § 256 BewG". N tragen die
   UK-Flächen-, die WGFZ- und die LZS-Formel; nie amtlich, im Bericht immer

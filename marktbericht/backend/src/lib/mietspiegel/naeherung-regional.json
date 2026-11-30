@@ -1,0 +1,471 @@
+{
+ "titel": "DealPilot-Mietmodell: regionaler Kalibrierfaktor der Näherung (Stufe N)",
+ "stand": "2026-11-26",
+ "erzeugt_von": "tools/mietmodell-regional-ableiten.mjs",
+ "entscheidung": "Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ (Ausnahme von „nie Nachbarkreis“ für Mieten, wie beim Liegenschaftszins)",
+ "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell) der freien Mietspiegel, Kaskade Kreis → Region → Bund, je Stufe mindestens 2 Familien (Herausgeber), geschrumpft zum Bundesfaktor mit K = 2. Keine Landesstufe (gemessen schlechter). Gesperrte Mietspiegel gehen nie ein. Güte: Leave-one-Familie-out gegen den Bundesfaktor.",
+ "min_n": 2,
+ "schrumpf": 2,
+ "bund": {
+  "f": 1.123,
+  "n": 202
+ },
+ "guete_leave_one_out": {
+  "n": 202,
+  "regional": {
+   "median_pct": 4.57,
+   "mittel_pct": 5.77,
+   "anteil_5_pct": 54,
+   "anteil_10_pct": 84
+  },
+  "bund": {
+   "median_pct": 5.25,
+   "mittel_pct": 5.91,
+   "anteil_5_pct": 49,
+   "anteil_10_pct": 82
+  },
+  "stufen_im_test": {
+   "bund": 50,
+   "region": 122,
+   "kreis": 30
+  }
+ },
+ "kreis": {
+  "05154": {
+   "f": 1.078,
+   "f_roh": 1.033,
+   "n": 2,
+   "n_staedte": 5,
+   "staedte": [
+    "Issum",
+    "Kerken",
+    "Kleve",
+    "Rheurdt",
+    "Wachtendonk"
+   ]
+  },
+  "05170": {
+   "f": 1.123,
+   "f_roh": 1.122,
+   "n": 2,
+   "n_staedte": 8,
+   "staedte": [
+    "Alpen",
+    "Dinslaken",
+    "Kamp-Lintfort",
+    "Moers",
+    "Neukirchen-Vluyn",
+    "Rheinberg",
+    "Sonsbeck",
+    "Xanten"
+   ]
+  },
+  "05334": {
+   "f": 1.16,
+   "f_roh": 1.198,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Aachen",
+    "Eschweiler"
+   ]
+  },
+  "05754": {
+   "f": 1.132,
+   "f_roh": 1.136,
+   "n": 5,
+   "n_staedte": 13,
+   "staedte": [
+    "Borgholzhausen",
+    "Gütersloh",
+    "Halle (Westf.)",
+    "Harsewinkel",
+    "Herzebrock-Clarholz",
+    "Langenberg",
+    "Rheda-Wiedenbrück",
+    "Rietberg",
+    "Schloß Holte-Stukenbrock",
+    "Steinhagen",
+    "Verl",
+    "Versmold",
+    "Werther (Westf.)"
+   ]
+  },
+  "05758": {
+   "f": 1.125,
+   "f_roh": 1.126,
+   "n": 7,
+   "n_staedte": 7,
+   "staedte": [
+    "Bünde",
+    "Enger",
+    "Herford",
+    "Hiddenhausen",
+    "Löhne",
+    "Rödinghausen",
+    "Vlotho"
+   ]
+  },
+  "05770": {
+   "f": 1.129,
+   "f_roh": 1.135,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Bad Oeynhausen",
+    "Petershagen"
+   ]
+  },
+  "05954": {
+   "f": 1.077,
+   "f_roh": 1.03,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Hattingen",
+    "Witten"
+   ]
+  },
+  "05962": {
+   "f": 1.118,
+   "f_roh": 1.114,
+   "n": 2,
+   "n_staedte": 15,
+   "staedte": [
+    "Altena",
+    "Balve",
+    "Halver",
+    "Hemer",
+    "Herscheid",
+    "Iserlohn",
+    "Kierspe",
+    "Lüdenscheid",
+    "Meinerzhagen",
+    "Menden (Sauerland)",
+    "Nachrodt-Wiblingwerde",
+    "Neuenrade",
+    "Plettenberg",
+    "Schalksmühle",
+    "Werdohl"
+   ]
+  },
+  "05978": {
+   "f": 1.107,
+   "f_roh": 1.096,
+   "n": 3,
+   "n_staedte": 10,
+   "staedte": [
+    "Bergkamen",
+    "Bönen",
+    "Fröndenberg/Ruhr",
+    "Holzwickede",
+    "Kamen",
+    "Lünen",
+    "Schwerte",
+    "Selm",
+    "Unna",
+    "Werne"
+   ]
+  },
+  "06433": {
+   "f": 1.088,
+   "f_roh": 1.053,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Nauheim",
+    "Rüsselsheim am Main"
+   ]
+  },
+  "06435": {
+   "f": 1.151,
+   "f_roh": 1.179,
+   "n": 2,
+   "n_staedte": 9,
+   "staedte": [
+    "Bruchköbel",
+    "Erlensee",
+    "Großkrotzenburg",
+    "Hanau",
+    "Langenselbold",
+    "Maintal",
+    "Nidderau",
+    "Rodenbach",
+    "Schöneck"
+   ]
+  },
+  "07339": {
+   "f": 1.055,
+   "f_roh": 0.986,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Bingen am Rhein",
+    "Ingelheim am Rhein"
+   ]
+  }
+ },
+ "region": {
+  "031": {
+   "f": 1.077,
+   "f_roh": 1.031,
+   "n": 2,
+   "n_staedte": 2,
+   "staedte": [
+    "Peine",
+    "Wolfsburg"
+   ]
+  },
+  "033": {
+   "f": 1.081,
+   "f_roh": 1.038,
+   "n": 2,
+   "n_staedte": 3,
+   "staedte": [
+    "Cuxhaven",
+    "Otterndorf",
+    "Winsen (Luhe)"
+   ]
+  },
+  "034": {
+   "f": 1.092,
+   "f_roh": 1.076,
+   "n": 4,
+   "n_staedte": 4,
+   "staedte": [
+    "Lingen (Ems)",
+    "Oldenburg (Oldenburg)",
+    "Osnabrück",
+    "Wilhelmshaven"
+   ]
+  },
+  "051": {
+   "f": 1.101,
+   "f_roh": 1.095,
+   "n": 7,
+   "n_staedte": 17,
+   "staedte": [
+    "Alpen",
+    "Dinslaken",
+    "Issum",
+    "Kamp-Lintfort",
+    "Kerken",
+    "Kleve",
+    "Langenfeld (Rheinland)",
+    "Moers",
+    "Mülheim an der Ruhr",
+    "Neukirchen-Vluyn",
+    "Oberhausen",
+    "Rheinberg",
+    "Rheurdt",
+    "Sonsbeck",
+    "Wachtendonk",
+    "Wuppertal",
+    "Xanten"
+   ]
+  },
+  "053": {
+   "f": 1.143,
+   "f_roh": 1.151,
+   "n": 5,
+   "n_staedte": 6,
+   "staedte": [
+    "Aachen",
+    "Düren",
+    "Eschweiler",
+    "Euskirchen",
+    "Troisdorf",
+    "Weilerswist"
+   ]
+  },
+  "055": {
+   "f": 1.186,
+   "f_roh": 1.204,
+   "n": 7,
+   "n_staedte": 17,
+   "staedte": [
+    "Ahlen",
+    "Ascheberg",
+    "Billerbeck",
+    "Bocholt",
+    "Bottrop",
+    "Coesfeld",
+    "Dülmen",
+    "Gelsenkirchen",
+    "Havixbeck",
+    "Ibbenbüren",
+    "Lüdinghausen",
+    "Marl",
+    "Nordkirchen",
+    "Nottuln",
+    "Olfen",
+    "Rosendahl",
+    "Senden"
+   ]
+  },
+  "057": {
+   "f": 1.132,
+   "f_roh": 1.134,
+   "n": 16,
+   "n_staedte": 24,
+   "staedte": [
+    "Bad Oeynhausen",
+    "Bielefeld",
+    "Borgholzhausen",
+    "Bünde",
+    "Enger",
+    "Gütersloh",
+    "Halle (Westf.)",
+    "Harsewinkel",
+    "Herford",
+    "Herzebrock-Clarholz",
+    "Hiddenhausen",
+    "Langenberg",
+    "Löhne",
+    "Paderborn",
+    "Petershagen",
+    "Rheda-Wiedenbrück",
+    "Rietberg",
+    "Rödinghausen",
+    "Schloß Holte-Stukenbrock",
+    "Steinhagen",
+    "Verl",
+    "Versmold",
+    "Vlotho",
+    "Werther (Westf.)"
+   ]
+  },
+  "059": {
+   "f": 1.095,
+   "f_roh": 1.09,
+   "n": 12,
+   "n_staedte": 55,
+   "staedte": [
+    "Altena",
+    "Anröchte",
+    "Balve",
+    "Bergkamen",
+    "Bestwig",
+    "Bochum",
+    "Brilon",
+    "Burbach",
+    "Bönen",
+    "Dortmund",
+    "Erwitte",
+    "Eslohe (Sauerland)",
+    "Freudenberg",
+    "Fröndenberg/Ruhr",
+    "Geseke",
+    "Hallenberg",
+    "Halver",
+    "Hamm",
+    "Hattingen",
+    "Hemer",
+    "Herne",
+    "Herscheid",
+    "Hilchenbach",
+    "Holzwickede",
+    "Iserlohn",
+    "Kamen",
+    "Kierspe",
+    "Kreuztal",
+    "Lippstadt",
+    "Lüdenscheid",
+    "Lünen",
+    "Marsberg",
+    "Medebach",
+    "Meinerzhagen",
+    "Menden (Sauerland)",
+    "Meschede",
+    "Nachrodt-Wiblingwerde",
+    "Netphen",
+    "Neuenrade",
+    "Neunkirchen",
+    "Olsberg",
+    "Plettenberg",
+    "Rüthen",
+    "Schalksmühle",
+    "Schmallenberg",
+    "Schwerte",
+    "Selm",
+    "Siegen",
+    "Sundern (Sauerland)",
+    "Unna",
+    "Werdohl",
+    "Werne",
+    "Wilnsdorf",
+    "Winterberg",
+    "Witten"
+   ]
+  },
+  "064": {
+   "f": 1.109,
+   "f_roh": 1.104,
+   "n": 6,
+   "n_staedte": 16,
+   "staedte": [
+    "Bad Homburg v. d. Höhe",
+    "Bad Schwalbach",
+    "Bruchköbel",
+    "Erlensee",
+    "Großkrotzenburg",
+    "Hanau",
+    "Idstein",
+    "Langenselbold",
+    "Maintal",
+    "Nauheim",
+    "Nidderau",
+    "Niedernhausen",
+    "Rodenbach",
+    "Rüsselsheim am Main",
+    "Schöneck",
+    "Taunusstein"
+   ]
+  },
+  "065": {
+   "f": 1.076,
+   "f_roh": 1.044,
+   "n": 3,
+   "n_staedte": 3,
+   "staedte": [
+    "Gießen",
+    "Marburg",
+    "Wetzlar"
+   ]
+  },
+  "073": {
+   "f": 1.09,
+   "f_roh": 1.073,
+   "n": 4,
+   "n_staedte": 4,
+   "staedte": [
+    "Bingen am Rhein",
+    "Frankenthal (Pfalz)",
+    "Ingelheim am Rhein",
+    "Mainz"
+   ]
+  },
+  "091": {
+   "f": 1.14,
+   "f_roh": 1.152,
+   "n": 3,
+   "n_staedte": 3,
+   "staedte": [
+    "Garching b. München",
+    "Germering",
+    "Rosenheim"
+   ]
+  },
+  "094": {
+   "f": 1.16,
+   "f_roh": 1.184,
+   "n": 3,
+   "n_staedte": 3,
+   "staedte": [
+    "Bamberg",
+    "Bayreuth",
+    "Hof"
+   ]
+  }
+ }
+}

@@ -32,6 +32,25 @@ import { fileURLToPath } from 'node:url';
 import { hausAnsatzAufNaeherung } from './werte.js';   /* D8 · Hausansatz der Näherung an EINER Stelle */
 
 export const NAEHERUNG_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung.json');
+/* M3 · 30.11.2026 · DealPilot-Mietmodell, regionale Kalibrierung (Marcel: „ja setz das alles um auch mit der interpolation.
+   durchziehen“). Ausnahme von „nie Kreis, nie Land“ (Kopf oben) NUR für den Kalibrierfaktor: Median der Quotienten der FREIEN
+   Mietspiegel aus Kreis → Region (je mindestens 2 Herausgeber-Familien, zum Bundesfaktor geschrumpft), sonst Bund. Keine
+   Landesstufe (gemessen schlechter als der Bund). Die Zensusmiete bleibt die der Gemeinde. Abgeleitet von
+   tools/mietmodell-regional-ableiten.mjs (Leave-one-Familie-out: Median-Fehler 4,6 % statt 5,3 % mit dem Bundesfaktor). */
+export const REGIONAL_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung-regional.json');
+const EBENE_TXT = { kreis: 'dem Kreis', region: 'der Region', land: 'dem Land' };
+/** regionaler Faktor für eine AGS → { f, stufe, n, staedte, text } oder null (dann Bundesfaktor) */
+export function regionalFuer(reg, ags) {
+  const a = String(ags == null ? '' : ags);
+  if (!reg || !/^\d{8}$/.test(a)) return null;
+  for (const [eb, len] of [['kreis', 5], ['region', 3], ['land', 2]]) {
+    const z = reg[eb] && reg[eb][a.slice(0, len)];
+    if (z && num(z.f) > 0 && (num(z.n) || 0) >= (num(reg.min_n) || 2))
+      return { f: num(z.f), stufe: eb, n: num(z.n), staedte: Array.isArray(z.staedte) ? z.staedte : [],
+        text: 'abgeglichen an ' + num(z.n) + ' Mietspiegeln aus ' + EBENE_TXT[eb] };
+  }
+  return null;
+}
 export const ZENSUS_LIZENZ = '© Statistische Ämter des Bundes und der Länder, Zensus 2022, Datenlizenz Deutschland – Namensnennung – 2.0';
 
 function num(v) {
@@ -236,7 +255,10 @@ export function naeherungFuer(param, zeilen, objekt) {
     + klTxt(b.flaeche.ersatz.niveau_klasse) + ' der Gemeinde (' + dez(b.flaeche.ersatz.niveau_wert) + ' €/m²), Größeneffekt aus dem Kreis (Klasse '
     + klTxt(b.flaeche.ersatz.kreis_klasse) + ', Faktor ' + dez(b.flaeche.ersatz.kreis_verhaeltnis, 3) + '), Zensus 2022. Größenklasse ersetzt (nächstkleinere Klasse mit Wert), weil sie in der Gemeinde auf wenigen Wohnungen beruhen kann');
   if (!(b.gesamt > 0)) return leer('keine Zensus-Bestandsmiete für die Gemeinde, keine Näherung');
-  const ff = faktorFuer(p, o.marktlage);
+  let ff = faktorFuer(p, o.marktlage);
+  /* M3 · regionaler Faktor, wenn naeherungParameter ihn mitgeladen hat (p.regional); Kerne/Prüfer ohne p.regional rechnen wie bisher */
+  const rg = regionalFuer(p.regional, o.ags);
+  if (rg) ff = { f: rg.f, je: null };
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');
   let basis = b.gesamt;
   const teile = ['Zensus 2022 Bestandsmiete der Gemeinde ' + dez(b.gesamt) + ' €/m²'];
@@ -250,7 +272,7 @@ export function naeherungFuer(param, zeilen, objekt) {
   } else if (p.modell !== 'gesamt_faktor') return leer('Modell ' + p.modell + ' unbekannt');
   let qm = runden(basis * ff.f, 2);
   let rechnung = teile.join(' · ') + (p.modell === 'klassen_faktor' ? ' → ' + dez(basis) + ' €/m²' : '')
-    + ' × Kalibrierfaktor ' + dez(ff.f, 3) + (ff.je ? ' (Marktlage ' + ff.je + ')' : '') + ' = ' + dez(qm) + ' €/m²';
+    + ' × Kalibrierfaktor ' + dez(ff.f, 3) + (rg ? ' (DealPilot-Mietmodell, ' + rg.text + ': ' + rg.staedte.join(', ') + ')' : ff.je ? ' (Marktlage ' + ff.je + ')' : ' (bundesweit)') + ' = ' + dez(qm) + ' €/m²';
   /* v5110 · amtliche Marktmiete als örtliches Niveau (Gewicht je Ebene aus dem Leave-one-Stadt-out, naeherung.json marktmiete) */
   const pm = p.marktmiete, mmo = o.marktmiete;
   let mmTeil = null;
@@ -291,11 +313,16 @@ export function naeherungFuer(param, zeilen, objekt) {
   const oben = num(sp.oben) > 1 ? runden(qm * num(sp.oben), 2) : null;
   const unten = num(sp.unten) > 0 && num(sp.unten) < 1 ? runden(qm * num(sp.unten), 2) : null;
   return {
-    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung', text: naeherungText(),
+    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung',
+    /* M3 · Kennzeichnung der regionalen Kalibrierung im sichtbaren Text (kurz, v5080), Städte in rechnung bzw. kalibrierung */
+    text: naeherungText() + (rg ? ', ' + rg.text : ''),
+    kalibrierung: rg ? { stufe: rg.stufe, n: rg.n, staedte: rg.staedte, faktor: rg.f, text: rg.text, modell: 'DealPilot-Mietmodell (Stufe N)' }
+      : { stufe: 'bund', n: num(p.n_staedte) || null, staedte: [], faktor: ff.f, text: 'abgeglichen an ' + (p.n_staedte || '–') + ' Mietspiegeln bundesweit', modell: 'DealPilot-Mietmodell (Stufe N)' },
     /* D8 · Prüfbericht D7 Befund 11: die Genauigkeit ist an Wohnungen im Kalibrierbereich gemessen (naeherung.json guete.bereich),
        außerhalb (z. B. Haus mit 200 m²) wird keine Zahl ausgewiesen */
     genauigkeit_text: imBereich ? genauigkeitText(p, o.ags) : 'Genauigkeit für dieses Objekt nicht gemessen',
-    text_detail: naeherungTextDetail(p, o.ags) + (imBereich ? '' : ' Die Abweichung ist an Wohnungen von ' + bereichText + ' gemessen, für dieses Objekt nicht.'),
+    text_detail: naeherungTextDetail(p, o.ags) + (rg ? ' DealPilot-Mietmodell (Stufe N): Kalibrierfaktor ' + rg.text + ' (' + rg.staedte.join(', ') + '), nicht bundesweit.' : '')
+      + (imBereich ? '' : ' Die Abweichung ist an Wohnungen von ' + bereichText + ' gemessen, für dieses Objekt nicht.'),
     rechnung, hinweise,
     faktor: ff.f, basis: runden(basis, 2), marktlage: ff.je,
     zensus: { gemeinde: b.name, gesamt: b.gesamt, baujahr: b.baujahr, flaeche: b.flaeche, stichtag: '2022-05-15' },
@@ -320,6 +347,8 @@ export function naeherungParameter(datei = NAEHERUNG_DATEI) {
   if (_cache && _cache.datei === datei) return _cache.param;
   let param = null;
   try { param = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (e) { param = null; }
+  /* M3 · regionale Kalibrierung dazuladen (nur für die Standarddatei) */
+  if (param && datei === NAEHERUNG_DATEI) { try { param.regional = JSON.parse(fs.readFileSync(REGIONAL_DATEI, 'utf8')); } catch (e) { param.regional = null; } }
   _cache = { datei, param };
   return param;
 }

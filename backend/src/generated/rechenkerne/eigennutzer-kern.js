@@ -396,7 +396,7 @@
       /* D10 · Befund 4: bei mehrdeutiger PLZ der gewählte Ort */
       + (opt.ort ? '&ort=' + encodeURIComponent(String(opt.ort).slice(0, 60)) : ''))
       .then(function (r) { return r.json(); }).then(function (j) {
-        if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung';
+        if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung' + (j.vergleichsmiete.kalibrierung_text ? ', ' + String(j.vergleichsmiete.kalibrierung_text) : '');   /* M3 */
           d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten;   /* D5 · R2 */
           d.hausZuschlagPct = Number(j.vergleichsmiete.haus_zuschlag_pct) > 0 ? Number(j.vergleichsmiete.haus_zuschlag_pct) : null; }   /* D7 */
         if (j.vergleichsmiete && !j.vergleichsmiete.qm && j.vergleichsmiete.ende) d.mieteEnde = String(j.vergleichsmiete.ende);   /* D9 · Mietspiegel endet vor dem Objekt, kein Wert (Option B) */
