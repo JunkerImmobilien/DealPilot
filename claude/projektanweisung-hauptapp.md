@@ -46083,3 +46083,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging bccdb8af2, ba894a52, df8cd25e9.
 - **Nachweis:** Browser Staging: Habighorst 17 Projektion 2009–2040, Beleihung heute 20,1 % statt 53,6 %, Cashflow heute +377 €, DSCR 1,45; Musterpark 21 Bank-PDF 708 KB als Blob, WE 6 „letzte Erhöhung“ leer statt 01.02.2027; Rückfrage „Stand neu nehmen“ am Knopf, Klick daneben lässt sie stehen, Abbrechen schließt. Prüfer siehe wissen/2026-11-30.md.
 - **Rest:** Prod mit dem nächsten Rollout. Cashflow heute im Bestand (kpis.cf_op = erstes Jahr), rund 120 Browser-Dialoge außerhalb von Deal-Aktion/Bestand.
+
+### Staging · v5300h2 bis v5300h2f · Erbbaurecht am führenden Verfahren, Marktpreisindikation im Erbbaurecht, Außenanlagen nach Modell, Habighorst 17 (H2, 30.11.2026)
+- **Was:** lib/erbbaurecht.js vorlaeufigOhneBodenwert und volleigentumAusQuercheck. ReportOrchestrator rechnet das Erbbaurecht nach dem Quercheck am führenden Verfahren und die Marktpreisindikation im Erbbaurecht (erbbaurecht_mpi). CrossCheckService.aussenanlagenModell. Web-Karte, PDF, Profi, KI-Absatz (erbbauSatzSichern, zeichenGlaetten). Eigennutzer-Wert im Erbbaurecht (backend routes/marktbericht.js, eigennutzer-app.js).
+- **Commit:** c1a5ca576, bc4731f29, 4d2c76b82, 1c30989b5, 73eeccf01, 0aed024d6, c806f5985.
+- **Nachweis:** Bericht 627 Habighorst: Sachwert 438.551, Erbbaurecht 423.541 (3,4 %), Indikation 431.000, im Erbbaurecht 415.990, Außenanlagen 30.088, Haus-Score 81. Bericht 628 ETW 1210 Stufe 3. wertermittlung-pruefen RC 0.
+- **Rest:** Bewertungsfragen in wissen/2026-11-30.md (H2). Nicht auf Prod.

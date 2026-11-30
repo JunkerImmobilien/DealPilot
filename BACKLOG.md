@@ -35,6 +35,13 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
 - **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
 
+## → Erbbaurecht und Außenanlagen (H2, 30.11.2026, Staging, wartet auf Abnahme und Bewertungsfragen)
+- Kapitalisierungszins § 50: BewG 2,5 % (heute) oder Liegenschaftszins des Berichts? Angemessener Erbbauzinssatz Herford fehlt im Register.
+- Regelfall-Außenanlagen des Ausschussmodells automatisch ansetzen, wenn nichts eingetragen ist? (heute nur Hinweis, sonst verschieben sich alle Sachwerte)
+- erbbau-engine.js (App) nimmt Bodenrichtwert mal Fläche ohne Umrechnungskoeffizient, der Bericht den angepassten Bodenwert: angleichen.
+- Preis-Score Eigennutzer bei Kauf oder Bau vor vielen Jahren (Habighorst: Kosten 2009 gegen heutigen Wert).
+- Amtliches Zahlenbeispiel zu § 50 (ImmoWertA) beschaffen, Prüfer A-ERB2.
+
 ## → Finanzierung und Steuer (F2, 30.11.2026, Staging, wartet auf Abnahme)
 - **30.11.2026 · F2 v5250f2 (`b01f877ec`, Staging):** Fragen 1 bis 5 und 17: Verlustrücktrag § 10d (Steuertabelle 2026-1211 erklärt und behoben), KfW tilgungsfrei und Tilgungszuschuss in Darlehen II, KfW-Zusage als Darlehen II einlesen, Zahlungsjahr § 11 für Einzelrechnungen, Beleg ersetzt Plan bis zu seiner Höhe, Notar und Grundbuch exakt nach GNotKG, Zinsbescheinigung angesetzt. Einzelheiten in wissen/2026-11-30.md.
 - **Offen · Marcel entscheidet:** Verzicht auf den Verlustrücktrag als Wahl anbieten? Tilgungszuschuss steuerlich abbilden (AfA-Basis bzw. Werbungskosten)?
