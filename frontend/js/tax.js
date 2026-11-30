@@ -4018,6 +4018,9 @@ function _miete66Css() {
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _hook);
     else setTimeout(_hook, 300);
+    /* v5230t2 · loadData setzt nkm, ds2_marktmiete und wfl ohne input-Ereignis: der Kasten blieb nach dem Laden auf
+       „fehlt die Nettokaltmiete“ stehen, obwohl sie eingetragen war (gemessen T2-ETW 2026-1210). */
+    window.addEventListener('dp:object-ready', function () { setTimeout(_hook, 80); });
   }
 })();
 

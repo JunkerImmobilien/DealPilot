@@ -2060,6 +2060,14 @@ function _calcImmediate(){
       rs2=_jahrMonatlich(rs2, d2z, d2_rate_m).rs;   /* v3029-rechnen */
     }
   }
+  /* v5230t2 · Restschuld Darlehen II am Ende der D1-Bindung nach der EIGENEN Regel von Darlehen II
+     (_d2PlanJahre: in d2_bindj die Annuitaet, danach die eigene Anschlussfinanzierung). Bis hier lief
+     Darlehen II mit seinen Anfangskonditionen ueber die ganze D1-Bindung weiter (gemessen T2-ETW
+     2026-1210: KfW 25.000 EUR 2,35/2 % 10 J., Anschluss 4/2 %, D1 15 J.: 16.019 statt 17.269 EUR). */
+  if (d2_enabled && d2 > 0 && d2_type !== 'tilgungsaussetzung' && bindj > 0) {
+    var _rs2Plan = _d2PlanJahre(bindj);
+    if (_rs2Plan[bindj - 1]) rs2 = _rs2Plan[bindj - 1].rs;
+  }
   /* ═══ v2852 · EINE RECHNUNG FUER DIE RESTSCHULD AM ENDE DER ZINSBINDUNG ═══
      Bis hier rechnete diese Schleife die D1-Restschuld in bindj VOLLEN
      Jahresschritten ab heute, die Projektion (cfRows) daneben ab dem Kaufjahr
@@ -2112,7 +2120,10 @@ function _calcImmediate(){
   State.dw_plan = _dwPlan;
   var rs_total = rs + rs2 + rs_dw;
   State.rs=rs_total; State.rs1=rs; State.rs2=rs2; State.rs_dw=rs_dw;
-  st('restschuld',fE(rs_total,0));
+  /* v5210t1 · Testobjekt MFH 30.11.2026: #restschuld steht in der Karte Darlehen I (Konditionen, Kopfzeile
+     „Annuitätendarlehen · Restschuld nach 10 J.“). Bis hier stand dort die Summe aller Darlehen: mit KfW-Darlehen II
+     zeigte Darlehen I 502.463 statt 470.619 € (Vertrag 470.616,48 €). Die Summe steht in der Übersicht (#r-rs). */
+  st('restschuld',fE(rs,0));
   /* v2850 · Zinsbindungsende ab dem FINANZIERUNGSBEGINN, nicht ab heute.
      Bis hier stand `new Date() + bindj`: jedes Bestandsobjekt zeigte im Reiter
      Finanzierung, im Investment-PDF und in der Bankfassung „Zinsbindung bis
