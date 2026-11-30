@@ -39,15 +39,19 @@ export const NAEHERUNG_DATEI = path.join(path.dirname(fileURLToPath(import.meta.
    tools/mietmodell-regional-ableiten.mjs (Leave-one-Familie-out: Median-Fehler 4,6 % statt 5,3 % mit dem Bundesfaktor). */
 export const REGIONAL_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung-regional.json');
 const EBENE_TXT = { kreis: 'dem Kreis', region: 'der Region', land: 'dem Land' };
-/** regionaler Faktor für eine AGS → { f, stufe, n, staedte, text } oder null (dann Bundesfaktor) */
+/** regionaler Faktor für eine AGS → { f, stufe, n, text } oder null (dann Bundesfaktor). Nach außen nie Stadt- oder
+    Herausgebernamen; die Herkunft steht nur intern in naeherung-regional.json (Marcel 30.11.2026). */
 export function regionalFuer(reg, ags) {
   const a = String(ags == null ? '' : ags);
   if (!reg || !/^\d{8}$/.test(a)) return null;
+  /* gesperrter Gemeinde-Mietspiegel: eigener Faktor (nur die aggregierte Zahl, nie eine Tabellenzelle), Text regional */
+  const gm = reg.gemeinde && reg.gemeinde[a];
+  if (gm && num(gm.f) > 0) return { f: num(gm.f), stufe: 'gemeinde', n: num(gm.text_n) || null,
+    text: num(gm.text_n) > 1 ? 'abgeglichen an ' + num(gm.text_n) + ' Mietspiegeln aus ' + (EBENE_TXT[gm.text_ebene] || 'der Region') : 'abgeglichen an Mietspiegeln aus der Region' };
   for (const [eb, len] of [['kreis', 5], ['region', 3], ['land', 2]]) {
     const z = reg[eb] && reg[eb][a.slice(0, len)];
     if (z && num(z.f) > 0 && (num(z.n) || 0) >= (num(reg.min_n) || 2))
-      return { f: num(z.f), stufe: eb, n: num(z.n), staedte: Array.isArray(z.staedte) ? z.staedte : [],
-        text: 'abgeglichen an ' + num(z.n) + ' Mietspiegeln aus ' + EBENE_TXT[eb] };
+      return { f: num(z.f), stufe: eb, n: num(z.n), text: 'abgeglichen an ' + num(z.n) + ' Mietspiegeln aus ' + EBENE_TXT[eb] };
   }
   return null;
 }
@@ -272,7 +276,7 @@ export function naeherungFuer(param, zeilen, objekt) {
   } else if (p.modell !== 'gesamt_faktor') return leer('Modell ' + p.modell + ' unbekannt');
   let qm = runden(basis * ff.f, 2);
   let rechnung = teile.join(' · ') + (p.modell === 'klassen_faktor' ? ' → ' + dez(basis) + ' €/m²' : '')
-    + ' × Kalibrierfaktor ' + dez(ff.f, 3) + (rg ? ' (DealPilot-Mietmodell, ' + rg.text + ': ' + rg.staedte.join(', ') + ')' : ff.je ? ' (Marktlage ' + ff.je + ')' : ' (bundesweit)') + ' = ' + dez(qm) + ' €/m²';
+    + ' × Kalibrierfaktor ' + dez(ff.f, 3) + (rg ? ' (DealPilot-Mietmodell, ' + rg.text + ')' : ff.je ? ' (Marktlage ' + ff.je + ')' : ' (bundesweit)') + ' = ' + dez(qm) + ' €/m²';
   /* v5110 · amtliche Marktmiete als örtliches Niveau (Gewicht je Ebene aus dem Leave-one-Stadt-out, naeherung.json marktmiete) */
   const pm = p.marktmiete, mmo = o.marktmiete;
   let mmTeil = null;
@@ -316,12 +320,12 @@ export function naeherungFuer(param, zeilen, objekt) {
     qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung',
     /* M3 · Kennzeichnung der regionalen Kalibrierung im sichtbaren Text (kurz, v5080), Städte in rechnung bzw. kalibrierung */
     text: naeherungText() + (rg ? ', ' + rg.text : ''),
-    kalibrierung: rg ? { stufe: rg.stufe, n: rg.n, staedte: rg.staedte, faktor: rg.f, text: rg.text, modell: 'DealPilot-Mietmodell (Stufe N)' }
-      : { stufe: 'bund', n: num(p.n_staedte) || null, staedte: [], faktor: ff.f, text: 'abgeglichen an ' + (p.n_staedte || '–') + ' Mietspiegeln bundesweit', modell: 'DealPilot-Mietmodell (Stufe N)' },
+    kalibrierung: rg ? { stufe: rg.stufe, n: rg.n, faktor: rg.f, text: rg.text, modell: 'DealPilot-Mietmodell (Stufe N)' }
+      : { stufe: 'bund', n: num(p.n_staedte) || null, faktor: ff.f, text: 'abgeglichen an ' + (p.n_staedte || '–') + ' Mietspiegeln bundesweit', modell: 'DealPilot-Mietmodell (Stufe N)' },
     /* D8 · Prüfbericht D7 Befund 11: die Genauigkeit ist an Wohnungen im Kalibrierbereich gemessen (naeherung.json guete.bereich),
        außerhalb (z. B. Haus mit 200 m²) wird keine Zahl ausgewiesen */
     genauigkeit_text: imBereich ? genauigkeitText(p, o.ags) : 'Genauigkeit für dieses Objekt nicht gemessen',
-    text_detail: naeherungTextDetail(p, o.ags) + (rg ? ' DealPilot-Mietmodell (Stufe N): Kalibrierfaktor ' + rg.text + ' (' + rg.staedte.join(', ') + '), nicht bundesweit.' : '')
+    text_detail: naeherungTextDetail(p, o.ags) + (rg ? ' DealPilot-Mietmodell (Stufe N): Kalibrierfaktor ' + rg.text + ', nicht bundesweit.' : '')
       + (imBereich ? '' : ' Die Abweichung ist an Wohnungen von ' + bereichText + ' gemessen, für dieses Objekt nicht.'),
     rechnung, hinweise,
     faktor: ff.f, basis: runden(basis, 2), marktlage: ff.je,

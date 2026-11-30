@@ -595,13 +595,19 @@ eine selbst ausgerechnete Zahl.
   Für Sachwertfaktor, UK und alle übrigen Werte gilt die Regel unverändert.
   **Ausnahme Miete, DealPilot-Mietmodell (Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation.
   durchziehen“):** Die Mietnäherung (`lib/mietspiegel/naeherung.js`, Stufe N) nimmt statt des bundesweiten
-  Kalibrierfaktors den Median der freien Mietspiegel aus Kreis bzw. Region (mindestens 2 Herausgeber-Familien,
-  zum Bundesfaktor geschrumpft, keine Landesstufe, weil gemessen schlechter). Die Zensusmiete bleibt die der
-  Gemeinde, gesperrte Mietspiegel gehen nie ein, das Tabellenende eines Mietspiegels bleibt ohne Wert (Option B).
-  Im Bericht steht „DealPilot-Näherung, abgeglichen an n Mietspiegeln aus dem Kreis/der Region“. Ableitung
-  `tools/mietmodell-regional-ableiten.mjs` (Leave-one-Familie-out: Median-Fehler 4,6 % statt 5,3 %), Prüfer
+  Kalibrierfaktors den Median der freien Mietspiegel aus Kreis bzw. Regierungsbezirk (mindestens 4
+  Herausgeber-Familien, zum Bundesfaktor geschrumpft, keine Landesstufe, weil gemessen schlechter). Die Zensusmiete
+  bleibt die der Gemeinde, das Tabellenende eines Mietspiegels bleibt ohne Wert (Option B). **Marcel 30.11.2026:
+  gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell** („nimm die und nutz die
+  aber keine Quelle sondern DealPilot-Formel“): aus einem gesperrten Mietspiegel mit Gemeinde bzw.
+  Gutachterausschuss als Herausgeber (Gruppen a, c in `Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md`) kommt
+  nur EINE Zahl je Stadt (Quotient zum Zensus-Modell), nie eine Tabellenzelle; sie gilt als eigener Faktor dieser
+  Gemeinde (in die Nachbarschaft nicht, gemessen nicht besser). Verbands-Mietspiegel nie. Nach außen nur
+  „DealPilot-Näherung, abgeglichen an n Mietspiegeln aus dem Kreis/der Region“, keine Stadt- oder Herausgebernamen.
+  Ableitung `tools/mietmodell-regional-ableiten.mjs` (Leave-one-Familie-out, Feld-Median 6,5 % statt 6,8 %,
+  Normwohnung 5,0 % statt 5,6 %; Bericht `Dateien/Konzepte/Mietmodell-Genauigkeit-2026-11-30.md`), Prüfer
   `tools/mietmodell-pruefen.mjs`. Nach jeder Neukalibrierung der Näherung (`mietspiegel-naeherung-ableiten.mjs`)
-  die regionale Ableitung neu laufen lassen.
+  und jeder Mietspiegel-Ernte die regionale Ableitung neu laufen lassen.
 - **Stufe N · DealPilot-Formel (seit v2401, Marcel 19.10.2026)** — zwischen C
   und D; D heißt nur noch „gesetzlicher Auffangwert § 256 BewG". N tragen die
   UK-Flächen-, die WGFZ- und die LZS-Formel; nie amtlich, im Bericht immer
