@@ -46127,3 +46127,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** `42e30d8b4`, `d035d3770`, `514881c69` (staging).
 - **Nachweis:** wertermittlung-pruefen RC 0 mit B-ERB11/A-ERB4/B-ERB12, saat, buster, gold-audit RC 0, hauscheck 42, eigennutzer 58, einzelcheck grün. Bericht 630 Habighorst 17: 421.574 € (vorher 374.649 €), Rechenweg 12 Zeilen auch an Bericht 629 aus gespeicherten Daten. Haus-Bericht Habighorst als PDF (17 S.) erzeugt. Landing 388 px ohne Überlauf.
 - **Rest:** Erbbaurechtsfaktoren NRW, GMD 2025 Erbbauzinssätze ins Register, Prod-Rollout nach Abnahme (Haus-Check ist Kaufprodukt).
+
+### Staging · v5350t3 bis v5350t3d MFH-Test erweitert, ViVi am Musterpark 21 (30.11.2026)
+- **Was:** ViVi-Mapping: Darlehen II tilgungsfrei und KfW-Zuschuss als Notiz, Staffelstufen als rent_steps, geplante Erhöhungen brechen die Vertragskette nicht, NK-Vorschlag zuerst aus umlagef (Backend und nk-vorauszahlung.js gleich). viviClient: 403 beim Lesen ehrlich benannt, 422 mit Grund und Abo-Limit. viviDienst: Einheit einzeln anlegen, wenn ViVi sie mit dem Mietverhältnis ablehnt. mieterhoehungen.js: leeres „Miete bisher“ nimmt den Vorschlag, kein alter Betrag neben neuem Datum.
+- **Commits:** cf4b75da9, 54474e2ba, 886111106, 0913c99db, 17570e812 (Staging, Backend neu gebaut).
+- **Nachweis:** vivi-pruefen T3-1 bis T3-17 grün (5 rote Punkte AB/AC schon vorher), jahresbuch-pruefen 63/63, miete-reiter 37/37, buster sauber. ViVi-Testkonto: Projekt prj_12hgE10gwYhY angelegt, WE 1 Feld für Feld richtig, Rest scheitert am Einheiten-Limit des ViVi-Abos.
+- **Rest:** ViVi-Abo erweitern oder alte Testprojekte in ViVi löschen (Marcel), dann Übertragung fortsetzen. Nicht auf Prod.
+
