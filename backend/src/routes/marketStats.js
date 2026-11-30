@@ -51,7 +51,7 @@ function kachelAusFeld(f) {
   return { wert: Number(f.wert), einheit: f.einheit || null, wort: f.wort || null, ton: f.ton || null,
     stand: f.stand == null ? null : (typeof f.stand === 'object' ? (f.stand.bevoelkerung || null) : f.stand), ebene: f.ebene || null };
 }
-function vglAus(ms, bj, wfl, modP) {
+function vglAus(ms, bj, wfl, modP, haus) {
   if (!ms) return null;
   const objekt = { baujahr: bj || 1975, wfl: wfl || 70, norm: !bj || !wfl };
   const w = ms.werte;
@@ -59,7 +59,10 @@ function vglAus(ms, bj, wfl, modP) {
      Wertkern): modernisiert rückt in Richtung Oberwert, unsaniert in Richtung Unterwert. Ohne Punkte bleibt es der Mittelwert. */
   const vw = ms.vergleich_wohnung;
   if (modP != null && w && Number(w.mittel) > 0 && vw && Number(vw.qm) > 0) return { qm: Number(vw.qm), unten: Number(w.unten) || null, oben: Number(w.oben) || null, einordnung: vw.einordnung || null,
-    quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt, mod_punkte: modP };
+    quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt, mod_punkte: modP,
+    /* D5 · R2 · mit Objektart Haus hat die Route die Haus-Regel DES MIETSPIEGELS schon angewandt (werte.js hausAnwenden),
+       der Haus-Check setzt dann keinen eigenen Pauschal-Zuschlag mehr obendrauf */
+    haus_regel_enthalten: !!haus };
   if (w && Number(w.mittel) > 0) return { qm: Number(w.mittel), unten: Number(w.unten) || null, oben: Number(w.oben) || null,
     quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt };
   const n = ms.naeherung;
@@ -102,8 +105,15 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
      (Rechtevorbehalt) rechnen dort nie, dann rechnet die DealPilot-Naeherung. */
   const _staging = /staging|localhost|127\.0\.0\.1/i.test(String(process.env.APP_URL || '') + ' ' + String(process.env.APP_DOMAIN || ''));
   const modIn = parseInt(String(req.query.mod_punkte || ''), 10), modP = modIn >= 0 && modIn <= 20 ? modIn : null;   /* pp6 · Anlage 2, 0 bis 20 */
-  const msQ = '&baujahr=' + (bj || 1975) + '&wfl=' + (wfl || 70) + (modP != null ? '&mod_punkte=' + modP : '') + (_staging ? '' : '&nur_frei=1');
-  const key = plz + '|' + ort.toLowerCase() + '|' + (bj || '') + '|' + (wfl || '') + '|' + (modP == null ? '' : modP);
+  /* D5 · R2 · 30.11.2026 · Objektart und Wohnungen an die Route: dieselbe Regel wie App, Quick-Check und Marktbericht
+     (naeherung.js wohnungQuery: wfl_objekt geteilt durch die Wohnungszahl, Haus ab 180 m² als eine Wohnung mit Ersatzklasse).
+     Ohne Objektart bleibt es wie bisher (wfl = Wohnungsgroesse). */
+  const oaIn = String(req.query.objektart || '').toLowerCase().trim(), oa = /^(efh|zfh|dhh|rh|etw|mfh|haus)$/.test(oaIn) ? oaIn : null;
+  const einIn = parseInt(String(req.query.einheiten || ''), 10), einh = einIn >= 1 && einIn <= 20 ? einIn : null;
+  const istHaus = !!oa && oa !== 'etw' && oa !== 'mfh';
+  const flQ = oa && wfl ? '&wfl_objekt=' + wfl + '&objektart=' + oa + (einh ? '&einheiten=' + einh : '') : '&wfl=' + (wfl || 70) + (oa ? '&objektart=' + oa : '');
+  const msQ = '&baujahr=' + (bj || 1975) + flQ + (modP != null ? '&mod_punkte=' + modP : '') + (_staging ? '' : '&nur_frei=1');
+  const key = plz + '|' + ort.toLowerCase() + '|' + (bj || '') + '|' + (wfl || '') + '|' + (modP == null ? '' : modP) + '|' + (oa || '') + '|' + (einh || '');
   const alt = schnellSpeicher.get(key);
   if (alt && Date.now() - alt.t < SCHNELL_TTL) return res.set('Cache-Control', 'public, max-age=3600').json(alt.d);
   const q = '?plz=' + plz + (ort ? '&ort=' + encodeURIComponent(ort) : '');
@@ -121,7 +131,7 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
     bevoelkerung: kachelAusFeld(fe.ds2_bevoelkerung),
     leerstand: kachelAusFeld(fe.ds2_mietausfall),
     miete: miete && miete.available && miete.qm > 0 ? { qm: miete.qm, ebene: miete.ebene || null, monat: miete.fortgeschrieben_auf || null } : null,
-    vergleichsmiete: vglAus(ms, bj, wfl, modP),
+    vergleichsmiete: vglAus(ms, bj, wfl, modP, istHaus),
     einwohner: ort2 && ort2.einwohner ? ort2.einwohner : null,
     nebenkosten: nk && nk.summe_qm > 0 ? { qm: nk.summe_qm, ortsgenau: (nk.posten || []).filter((p) => p.herkunft === 'gemeinde').map((p) => p.id), posten: (nk.posten || []).map((p) => ({ id: p.id, name: p.name, qm: p.qm_monat, herkunft: p.herkunft })) } : null,
     kappung: ort2 && ort2.kappung ? { pct: ort2.kappung.pct, verordnung: ort2.kappung.herkunft === 'verordnung', pruefen: ort2.kappung.pruefen, text: ort2.kappung.text } : null,

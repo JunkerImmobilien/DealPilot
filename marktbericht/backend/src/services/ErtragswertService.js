@@ -19,6 +19,7 @@ import {
 } from '../lib/immowertv.js';
 import { ABZUG as MP_ABZUG } from '../lib/modellpruefung.js';   /* v2595 */
 import { stellplatzErtrag } from '../lib/zusatz_einnahmen.js';   /* v3670 */
+import { istHausArt, wohnungszahl as _d5Wz } from '../lib/mietspiegel/naeherung.js';   /* D5 · Haus auch als Kürzel (ZFH/EFH/DHH aus der Marktbericht-App) */
 
 /* FIX-NUM: Number(null) ist 0, nicht NaN. Ohne diese Wache lieferte
  * num(null) ?? Default die 0 und kippte die gesamten Bewirtschaftungs-
@@ -432,7 +433,9 @@ export const ErtragswertService = {
        * statt der ueblichen 12 %, und der Ertragswert entsprechend zu tief
        * (137.000 statt rund 200.000). Die Zahl der Einheiten im Gebaeude
        * bleibt fuer die Objektart-Zuordnung relevant, nicht fuer die Kosten. */
-      const _istEinheit = /etw|wohnung|whg|apartment/i.test(String(ein.objektart || ''));
+      /* D5 · ein Haus (auch „Einfamilienhaus mit Einliegerwohnung", Kürzel ZFH/EFH/DHH) ist nie eine Einheit */
+      const _hausArt = istHausArt(ein.objektart);
+      const _istEinheit = !_hausArt && /etw|wohnung|whg|apartment/i.test(String(ein.objektart || ''));
       /* v2241: ausdrueckliche 0 Wohneinheiten nur beim reinen Gewerbeobjekt
          (dort traegt die Verwaltung 3 % des Gewerbe-Rohertrags). Sonst wie
          bisher mindestens eine. */
@@ -440,13 +443,15 @@ export const ErtragswertService = {
       /* D4 · R3 · 30.11.2026 · Anlage 3 ImmoWertV Nr. I.1: Verwaltungskosten „jährlich je Wohnung bzw. je Wohngebäude bei
          Ein- und Zweifamilienhäusern“. Ein Haus (EFH, ZFH, DHH, RH) mit bis zu zwei Wohnungen trägt den Satz EINMAL.
          Vorher rechnete ein ZFH mit 2 Einheiten 2 × den Satz. */
-      const _ezfh = String(ein.objektart || '').toLowerCase() === 'haus' && !_istEinheit && !(gewerbe > 0) && (pos(ein.anzahl_we) || 1) <= 2;
-      const we = _istEinheit ? 1 : (_ezfh ? 1 : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1)));
+      /* D5 · Wohnungszahl eines Hauses nach EINER Regel (naeherung.js wohnungszahl: RH 1, mehr als 3 = Fehleingabe) */
+      const _wzHaus = _hausArt ? _d5Wz(ein.objektart, ein.anzahl_we) : null;
+      const _ezfh = _hausArt && !_istEinheit && !(gewerbe > 0) && _wzHaus <= 2;
+      const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && !(gewerbe > 0) ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
       const wfl = pos(ein.wohnflaeche_qm) || 0;
       /* v1047-WBWK-2 · Bei Wohnungseigentum gilt der hoehere Ansatz aus
        * Anlage 3 I.1 — WEG-Verwaltung, Eigentuemerversammlung,
        * Jahresabrechnung. */
-      const _istWhg = /etw|wohnung|whg|apartment|appartement/i.test(String(ein.objektart || ''));
+      const _istWhg = !_hausArt && /etw|wohnung|whg|apartment|appartement/i.test(String(ein.objektart || ''));
 
       /* v1048-WBWK-2 · Traegt der Zinssatz den Vermerk agvga_nrw_2016,
        * gelten dessen Bewirtschaftungskosten — nicht die der ImmoWertV.
@@ -585,7 +590,7 @@ export const ErtragswertService = {
       const betriebNul = round0(pos(ein.bwk_betrieb_nul_jahr) || 0);
 
       bwkDetail.push({
-        pos: `Verwaltungskosten (${we} WE × ${vJeWe} €`
+        pos: `Verwaltungskosten (${_ezfh ? '1 Wohngebäude (Ein-/Zweifamilienhaus)' : we + ' WE'} × ${vJeWe} €`   /* D5 · Anlage 3 I.1 je Wohngebäude */
              + (spKosten ? ` + ${spKosten} Stellpl. × ${vJeStp} €` : '')
              + (verwGewerbe ? ` + Gewerbe ${_gewVerwPct} % vom Rohertrag` : '')
              + ')',
@@ -733,7 +738,7 @@ export const ErtragswertService = {
        Ertragswert = Bodenwert (480.000) - das ist die Annahme einer alsbaldigen
        Freilegung (§ 43), ohne deren Kosten. Jetzt: § 28 unveraendert, daneben der
        Bodenwert als Liquidationshinweis (§ 8 Abs. 3: Freilegungskosten). */
-    const _etw = /etw|wohnung|whg|apartment|appartement/i.test(String(ein.objektart || ''));   /* wie _istWhg oben */
+    const _etw = !istHausArt(ein.objektart) && /etw|wohnung|whg|apartment|appartement/i.test(String(ein.objektart || ''));   /* wie _istWhg oben */
     if (hatBw && gebReinertrag <= 0 && !_etw) {
       out.liquidationshinweis = { bodenwert_eur: round0(bw),
         hinweis: 'Liquidationsobjekt prüfen: Die Bodenwertverzinsung übersteigt den Reinertrag, der Gebäudereinertrag ist negativ. '

@@ -113,6 +113,11 @@ function gitDatum(args) {
 /* NUR die mehrfach geladenen: `git log -S` ueber alle 193 Dateien x 5
    Dokumente braucht Minuten und misst nichts, was hier gefragt ist. */
 let veraltet = 0;
+/* D5 · R4 · 30.11.2026 · ohne git kann der Altersvergleich nicht messen. Vorher lief er dann still leer und meldete „sauber“. */
+if (!gitDatum(['rev-parse', '--is-inside-work-tree'])) {
+  console.log('  ROT kein git-Repository: der Altersvergleich der Buster ist nicht messbar');
+  rot++;
+}
 mehrfach.forEach(function (f) {
   const quelle = 'frontend/js/' + f;
   if (!fs.existsSync(path.join(process.cwd(), quelle))) return;

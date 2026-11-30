@@ -153,6 +153,14 @@
        Haus  Verwaltung je Wohnung × Wohnungen + Instandhaltung je m² (Anlage 3), wie vorschlag().
      Anteil = diese Summe / Hausgeld (bzw. Bewirtschaftung) im Jahr, begrenzt auf 5-80 %.
      o = { objart, wfl, hg_monat, einheiten } → { pct, eur_jahr, text, art } oder null. */
+  /* D5 · 30.11.2026 · Verwaltung nach Anlage 3 ImmoWertV I.1 „je Wohnung bzw. je Wohngebaeude bei Ein- und Zweifamilienhaeusern“,
+     dieselbe Regel wie im Marktbericht (ErtragswertService _ezfh, naeherung.js wohnungszahl): ein Haus mit bis zu zwei Wohnungen
+     traegt den Satz einmal, ein Haus mit drei Wohnungen je Wohnung, mehr als drei bei einem Haus ist eine Fehleingabe (einmal). */
+  function verwEinheiten(a, einheiten) {
+    var we = Math.max(1, zahl(einheiten) || 1);
+    if (a === 'mfh') return we;
+    return we === 3 ? 3 : 1;
+  }
   function nulAnteil(o) {
     var a = artVon(o && o.objart), wfl = zahl(o && o.wfl), hg = zahl(o && o.hg_monat);
     if (!a || !(wfl > 0) || !(hg > 0)) return null;
@@ -162,7 +170,7 @@
       eur = verw + rl * wfl;
       text = 'Verwaltung ' + de(verw) + ' € je Wohnung + Rücklage der Gemeinschaft ' + de(rl, 2) + ' €/m² × ' + de(wfl) + ' m² (Instandhaltung ' + de(inst, 2) + ' €/m² nach ImmoWertV Anlage 3, ohne die eigene Rücklage fürs Sondereigentum)';
     } else {
-      var h = S[a], we = a === 'mfh' ? Math.max(1, zahl(o.einheiten) || 1) : 1;
+      var h = S[a], we = verwEinheiten(a, o.einheiten);   /* D5 */
       eur = h.verw * we + h.inst_qm * wfl;
       text = 'Verwaltung ' + de(h.verw) + ' € × ' + de(we) + (we === 1 ? ' Wohnung' : ' Wohnungen') + ' + Instandhaltung ' + de(h.inst_qm, 2) + ' €/m² × ' + de(wfl) + ' m² (ImmoWertV Anlage 3)';
     }
@@ -179,7 +187,7 @@
       return { art: a, hg_ul: Math.round(hg - nul), hg_nul: Math.round(nul), eigen_r: Math.round(e.ruecklage_qm * wfl * 12),
         text: 'Hausgeld ' + de(e.hg_qm, 2) + ' €/m² × ' + de(wfl) + ' m² × 12, davon ' + de(e.nul_pct) + ' % nicht umlagefähig, eigene Rücklage ' + de(e.ruecklage_qm, 2) + ' €/m²' };
     }
-    var h = p[a], einheiten = a === 'mfh' ? we : 1;
+    var h = p[a], einheiten = verwEinheiten(a, we);   /* D5 */
     var verw = (h.verw * einheiten + (h.stp_verw || 0) * (a === 'mfh' ? stp : 0)) * f;
     var inst = (h.inst_qm * wfl + h.stp_inst * stp) * f;
     return { art: a, hg_ul: Math.round(h.bk_qm * wfl * 12), hg_nul: Math.round(verw), eigen_r: Math.round(inst),

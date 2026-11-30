@@ -164,5 +164,69 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   if (!/sehr wenigen Wohnungen/.test(nzs)) ok('H Hinweistext ohne ungemessene Behauptung'); else fehl('H Hinweistext behauptet ungemessen');
 }
 
+/* I · D5 (30.11.2026, zweiter Prüfbericht zu D3/D4): Verwaltung je Wohngebäude auch mit Kürzel, amtliche Mietpreisübersicht
+   je Wohnung, App mit einer erfassten Einheit, Haus-Check und Landing mit Objektart, Wohnung nie geteilt, Fehleingabe
+   „Haus mit mehr als 3 Wohnungen“, Einliegerwohnung im Mapper, die Wege Deal-Check und Marktbericht-App über den echten
+   Eingang (mbEingabe bzw. Rohwerte der Marktbericht-App → Mapper → Regel → Kern). Jede Zeile wird rot, sobald die
+   Verdrahtung fehlt (Gegenprobe im Commit-Text). */
+{
+  const NS = await import(mb('lib/mietspiegel/naeherung.js'));
+  const { vergleichsmieteWohnung } = await import(mb('lib/mietanker.js'));
+  const { ErtragswertService } = await import(mb('services/ErtragswertService.js'));
+  const M = await import(mb('lib/mietmodell_nrw.js'));
+  const W = NS.wohnungszahl, HE = NS.hausAlsEineWohnung;
+  const rd = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
+  /* R3 und Fehleingabe */
+  const t = [['wohnung', 12, 1], ['Wohnung', 3, 1], ['whg', 2, 1], ['EFH', 6, 1], ['DHH', 5, 1], ['ZFH', 4, 2], ['EFH', 3, 3], ['MFH', 6, 6], ['Einfamilienhaus mit Einliegerwohnung', null, 2]];
+  for (const [a, e, soll] of t) { const r = W(a, e); if (r === soll) ok('I wohnungszahl(' + a + ', ' + e + ') = ' + soll); else fehl('I wohnungszahl(' + a + ', ' + e + ') = ' + r + ' statt ' + soll); }
+  /* F1 · Verwaltung am echten Ertragswert-Kern, Eingabe wie aus der Marktbericht-App (Kürzel) und aus der App („haus“) */
+  const verw = (oa, we) => { const r = ErtragswertService.ertragswert({ objektart: oa, baujahr: 1975, wohnflaeche_qm: 195, anzahl_we: we, stichtag_jahr: 2026,
+    miete_markt_jahr: 5.95 * 195 * 12, lzs_pct: 2.5, rnd_jahre: 30, gnd_jahre: 80 }, { vollstaendig: true, wert: 60000, quelle: {} });
+    const v = (r.staffel || []).find((x) => /Verwaltung/.test(x.pos || '')); return v ? v.wert : null; };
+  const vHaus = verw('haus', 2), vZfh = verw('ZFH', 2), vDhh = verw('DHH', 2), vEfh = verw('EFH', 2), vMfh = verw('MFH', 2), vZ3 = verw('ZFH', 3), vEfh5 = verw('EFH', 5);
+  if (vHaus > 0 && vZfh === vHaus && vDhh === vHaus && vEfh === vHaus) ok('I F1 Verwaltung je Wohngebäude: haus/ZFH/DHH/EFH mit 2 WE je ' + vHaus + ' €'); else fehl('I F1 Verwaltung: haus ' + vHaus + ' ZFH ' + vZfh + ' DHH ' + vDhh + ' EFH ' + vEfh);
+  if (vMfh === 2 * vHaus && vZ3 === 3 * vHaus && vEfh5 === vHaus) ok('I F1 MFH 2 WE und Haus mit 3 WE je Wohnung, EFH mit 5 (Fehleingabe) einmal'); else fehl('I F1 MFH ' + vMfh + ' ZFH3 ' + vZ3 + ' EFH5 ' + vEfh5);
+  /* F3 · amtliche Mietpreisübersicht staffelt nach Wohnungsgröße: Hüllhorst Bj 1975 */
+  const a975 = M.marktmiete({ gemeinde: 'Hüllhorst', baujahr: 1975, wohnflaeche_qm: 97.5, wohnlage: 'mittel', stichtag_jahr: 2026 });
+  const a195 = M.marktmiete({ gemeinde: 'Hüllhorst', baujahr: 1975, wohnflaeche_qm: 195, wohnlage: 'mittel', stichtag_jahr: 2026 });
+  console.log('       Hüllhorst Bj 1975 amtlich: Wohnung 97,5 m² → ' + (a975 && a975.miete_qm) + ' · ganzes Haus 195 m² → ' + (a195 && a195.miete_qm) + ' €/m²');
+  const ro = rd('marktbericht/backend/src/services/ReportOrchestrator.js');
+  if (/const _d5N = [^\n]*_d5Wohnungszahl\(_d5Art, ref\.units\)/.test(ro) && /else _wflAmt = Number\(ref\.living_area\) \/ _d5N;/.test(ro) && a975 && a975.miete_qm === 4.73)
+    ok('I F3 amtliche Übersicht teilt ZFH/DHH/EFH mit Einheiten nach derselben Regel (ZFH 2 × 97,5 m² → 4,73 €/m²)'); else fehl('I F3 amtliche Übersicht nur beim MFH geteilt');
+  /* F4 · App mit genau einer erfassten Einheit schickt einheiten=1 */
+  const pz = rd('frontend/js/potenzial.js');
+  if (/'&wfl=' \+ fl \+ \(_nE >= 1 \? '&einheiten=' \+ _nE : ''\)/.test(pz)) ok('I F4 App schickt einheiten auch bei genau einer erfassten Einheit'); else fehl('I F4 App lässt einheiten=1 weg');
+  /* R2 · Haus-Check und Landing-Schnellcheck mit Objektart */
+  const ms = rd('backend/src/routes/marketStats.js'), ek = rd('frontend/js/eigennutzer-kern.js');
+  if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: !!haus/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
+  if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && /art === 'etw' \|\| d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('I R2 Haus-Check schickt die Objektart und setzt keinen zweiten Hauszuschlag'); else fehl('I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
+  const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart \}/.test(rd(p)));
+  if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehl('I R2 ohne Objektart: ' + aufr.join(', '));
+  /* Mapper · Einliegerwohnung */
+  const rE = ri({ objart: 'Einfamilienhaus mit Einliegerwohnung', wfl: '195' });
+  if (rE.units === 2) ok('I Mapper: Einfamilienhaus mit Einliegerwohnung ohne Angabe = 2 Wohnungen'); else fehl('I Mapper Einlieger: units ' + rE.units);
+  /* Quick-Check-Verdrahtung (Prüfer 2: unbewacht) */
+  const qcs = qc.replace(/\r\n/g, '\n'), qb = rd('frontend/js/qc-bridge.js'), mfh = rd('frontend/js/mfh-einheiten.js'), bwk = rd('frontend/js/bwk-profil.js');
+  if (/\['qc_einheiten', ''\]/.test(qb)) ok('I Träger qc_einheiten in qc-bridge.js'); else fehl('I qc-bridge ohne qc_einheiten');
+  if (/\{ id: 'einheiten', required: false \}/.test(qcs)) ok('I Feld einheiten in den FIELDS des Quick-Checks'); else fehl('I FIELDS ohne einheiten');
+  if (/if \(!\/\^\(MFH\|ZFH\|DHH\|EFH\)\$\/\.test\(_art\)\) _einh = 0;/.test(qcs)) ok('I Quick-Check: Reihenhaus ohne alte Wohnungszahl'); else fehl('I Quick-Check: _einh beim RH');
+  if (/if \(meaBox && !meaAnfassen && meaBox\.style\.display === 'none'\) meaBox\.style\.display = '';/.test(mfh)) ok('I MEA-Box nach Wechsel ZFH → DHH wieder frei'); else fehl('I MEA-Box bleibt versteckt');
+  if (/function verwEinheiten\(a, einheiten\)/.test(bwk) && /we = verwEinheiten\(a, o\.einheiten\)/.test(bwk) && /einheiten = verwEinheiten\(a, we\)/.test(bwk)) ok('I App-BWK: Verwaltung nach derselben Regel wie der Marktbericht'); else fehl('I App-BWK eigene Regel');
+  /* echte Wege Bückeburg: Deal-Check (mbEingabe → Mapper) und Marktbericht-App (Rohwerte ZFH, 2) */
+  const { createRequire } = await import('module');
+  const req = createRequire(pathToFileURL(path.join(wurzel, 'backend/src/services/x.js')).href);
+  let dcMiete = null;
+  try {
+    const EC = req(path.join(wurzel, 'backend/src/services/einzelcheck.js'));
+    const eb = EC.mbEingabe({ art: 'ZFH', wfl: 195, bj: 1975, plz: '31675', ort: 'Bückeburg', kp: 300000 });
+    const ref = DealPilotObjectMapper.reportInput({ data: eb.dealpilot });
+    const art = ref.property_subtype || ref.property_type, u = W(art, ref.units);
+    const v = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE(art, ref.units), signale: {} }, 195 / u);
+    dcMiete = v && v.mittel;
+  } catch (e) { console.log('       Deal-Check-Weg nicht ladbar: ' + e.message.slice(0, 120)); }
+  const mbaU = W('ZFH', 2), mbaV = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE('ZFH', 2), signale: {} }, 195 / mbaU);
+  if (dcMiete != null && mbaV && dcMiete === mbaV.mittel && dcMiete === wo975w.qm) ok('I Deal-Check (mbEingabe → Mapper) und Marktbericht-App (ZFH, 2) beide ' + dcMiete + ' €/m²'); else fehl('I echte Wege: Deal-Check ' + dcMiete + ' · Marktbericht-App ' + (mbaV && mbaV.mittel) + ' · Soll ' + wo975w.qm);
+}
+
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');
 process.exit(rot ? 1 : 0);
