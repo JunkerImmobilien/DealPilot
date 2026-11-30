@@ -763,10 +763,11 @@ TEILE.V = async function (svc, q) {
   if (typeof A.zielAusAuszug !== 'function') return ['mb: zielAusAuszug fehlt'];
   const aus = { verfuegbar: true, qm: 6.98, art: 'mietspiegel', ca: false, unten: 6, mittel: 6.98, oben: 7.8, einordnung: 'mittel' };
   const zFrei = A.zielAusAuszug(aus, { gilt: false }, 1994), zBr = A.zielAusAuszug(aus, { gilt: true }, 1994), zOff = A.zielAusAuszug(aus, { gilt: null }, 1994), zNeu = A.zielAusAuszug(aus, { gilt: true }, 2018);
-  if (!zFrei || zFrei.bestand_max_qm !== 7.8 || zFrei.neu_max_qm !== 9.36 || zFrei.faktor !== 1.2) f.push('ohne Bremse: ' + JSON.stringify(zFrei) + ' (erwartet Oberwert 7,80, Neuvermietung 9,36)');
+  /* M1a · Marcel 30.11.2026: ohne Bremse Vergleichsmiete der Wohnung (Mittel 6,98) × 1,2 = 8,38, nicht mehr Oberwert 7,80 × 1,2 */
+  if (!zFrei || zFrei.bestand_max_qm !== 7.8 || zFrei.neu_max_qm !== 8.38 || zFrei.faktor !== 1.2) f.push('ohne Bremse: ' + JSON.stringify(zFrei) + ' (erwartet Oberwert 7,80, Neuvermietung 8,38)');
   if (!zBr || zBr.neu_max_qm !== 8.58 || zBr.faktor !== 1.1 || zBr.bremse_gilt !== true) f.push('mit Bremse: ' + JSON.stringify(zBr) + ' (erwartet 7,80 x 1,10 = 8,58)');
   if (!zOff || zOff.neu_max_qm !== 8.58 || zOff.bremse_gilt !== null) f.push('Bremse offen rechnet nicht vorsichtig: ' + JSON.stringify(zOff));
-  if (!zNeu || zNeu.neu_max_qm !== 9.36 || !zNeu.neubau) f.push('Erstbezug ab 2015 ohne § 556f: ' + JSON.stringify(zNeu));
+  if (!zNeu || zNeu.neu_max_qm !== 8.38 || !zNeu.neubau) f.push('Erstbezug ab 2015 ohne § 556f: ' + JSON.stringify(zNeu));
   if (A.zielAusAuszug({ verfuegbar: false }, { gilt: false }, 1994) !== null) f.push('ohne Vergleichsmiete trotzdem eine Grenze');
   const o = q.mbOrch;
   if (!/_vglAuszug\.ziel = zielAusAuszug\(_vglAuszug, [\w$]+\(ref\.ags\), ref\.build_year\)/.test(o)) f.push('mb: Auszug bekommt die Obergrenze nicht (zielAusAuszug im Orchestrator)');
@@ -775,7 +776,7 @@ TEILE.V = async function (svc, q) {
     try { return await svc.markt({ plz: '32052', ort: 'Herford', wfl: 96, kp: 180000, nkm: 850, art: 'ETW' }, STRASSE + ', 32052 Herford'); } finally { svc._setzeDeps(null); } };
   const m = await lauf(Object.assign({}, aus, { ziel: Object.assign({ texte: ['Mietspiegel Herford 2025'], quelle: 'X' }, zFrei) }));
   const zj = JSON.stringify(m.vergleichsmiete && m.vergleichsmiete.ziel);
-  if (!m.vergleichsmiete || !m.vergleichsmiete.ziel || m.vergleichsmiete.ziel.neu_max_qm !== 9.36 || m.vergleichsmiete.ziel.bestand_max_qm !== 7.8) f.push('Dienst reicht die Obergrenze nicht durch: ' + zj);
+  if (!m.vergleichsmiete || !m.vergleichsmiete.ziel || m.vergleichsmiete.ziel.neu_max_qm !== 8.38 || m.vergleichsmiete.ziel.bestand_max_qm !== 7.8) f.push('Dienst reicht die Obergrenze nicht durch: ' + zj);
   if (/texte|quelle|Herford/.test(zj || '')) f.push('Dienst reicht Text der Obergrenze durch: ' + zj);
   if (!m.vergleichsmiete || !m.vergleichsmiete.ziel) return f;
   const F = frontMiete(q.front);
@@ -796,9 +797,9 @@ TEILE.V = async function (svc, q) {
     return sz;
   };
   const a = F.mietpotenzialAus(MP, KD, 850, 96, mitOrt(m, '05758012'));
-  const sa = pruef('Herford ohne Bremse', a, { qm: 9.36, monat: 898.56, plus: 48.56 });
+  const sa = pruef('Herford ohne Bremse', a, { qm: 8.38, monat: 804.48, plus: -45.52 });   /* M1a · Ist 850 liegt über 8,38 × 96 */
   if (!a.zul || a.zul.grund !== 'vergleichsmiete_erreicht' || !a.bestand || a.bestand.monat !== 850) f.push('Herford Bestand: ' + JSON.stringify(a.bestand) + ' (Ist 8,85 über Oberwert 7,80, keine Erhöhung)');
-  if (sa && !/keine Mietpreisbremse\. Obergrenze bei Neuvermietung 9,36 €\/m², das sind 120 % der Vergleichsmiete am Oberwert/.test(sa)) f.push('Herford: Satz Neuvermietung ohne Bremse fehlt');
+  if (sa && !/keine Mietpreisbremse\. Obergrenze bei Neuvermietung 8,38 €\/m², das sind 120 % der Vergleichsmiete der Wohnung/.test(sa)) f.push('Herford: Satz Neuvermietung ohne Bremse fehlt');
   const mBr = Object.assign({}, m, { vergleichsmiete: Object.assign({}, m.vergleichsmiete, { ziel: Object.assign({}, m.vergleichsmiete.ziel, { neu_max_qm: 8.58, neu_sicher_qm: 7.68, faktor: 1.1, bremse_gilt: true }) }) });
   const b = F.mietpotenzialAus(MP, KD, 700, 96, mitOrt(mBr, '05758012'));
   pruef('Bremse, Ist 700', b, { qm: 8.58, monat: 823.68, plus: 123.68 });

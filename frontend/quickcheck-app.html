@@ -8600,12 +8600,12 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     var w = ms.werte, nz = ms.naeherung;
     if (w && (Number(w.oben) > 0 || Number(w.mittel) > 0)) {
       var o = Number(w.oben) > 0 ? Number(w.oben) : Number(w.mittel);
-      return { qm: Math.round(o * 100) / 100, mittel: Number(w.mittel) || null, quelle_art: 'mietspiegel',
+      return { qm: Math.round(o * 100) / 100, mittel: Number(w.mittel) || null, quelle_art: 'mietspiegel', ziel: ms.ziel_maximum || null,   /* M1a */
         herkunft: 'Mietspiegel der Gemeinde, oberer Spannenwert', genauigkeit: null };
     }
     if (nz && (Number(nz.oben) > 0 || Number(nz.qm) > 0)) {
       var q = Number(nz.oben) > 0 ? Number(nz.oben) : Number(nz.qm);
-      return { qm: Math.round(q * 100) / 100, mittel: Number(nz.qm) || null, quelle_art: 'dealpilot_naeherung',
+      return { qm: Math.round(q * 100) / 100, mittel: Number(nz.qm) || null, quelle_art: 'dealpilot_naeherung', ziel: ms.ziel_maximum || null,   /* M1a */
         herkunft: (nz.text || 'DealPilot-Näherung') + ', oberer Wert', genauigkeit: nz.genauigkeit_text || null };
     }
     return null;
@@ -8660,14 +8660,25 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     if (msV && wfl > 0) {
       var _R = (_par() && _par().DpMieteRegel) || window.DpMieteRegel, _fo = (_R && _R.faktorOhne) ? _R.faktorOhne() : 1.2;
       var _mit = !!(bremse && bremse.gilt === true), _f = _mit ? 1.1 : _fo, _nq = Math.round(msV.qm * _f * 100) / 100;
+      /* M1a · Marcel 30.11.2026: ohne Bremse zählt der Markt (Angebotsmiete der Marktbewertung abzüglich Abschlag), sonst die
+         Vergleichsmiete DER WOHNUNG × Faktor (mb-Backend ziel_maximum.bestand_zulaessig_qm bzw. Mittelwert), nicht der Oberwert */
+      var _txtN = null;
+      if (!_mit) {
+        var _va = (mm > 0 && wfl > 0 && Km.vglAusAngebot && abS) ? Km.vglAusAngebot(mm / wfl, abS) : null;
+        if (_va && !_va.ohne_abschlag && _va.qm > 0) { _nq = _va.qm; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag'; }
+        else {
+          var _evm = (msV.ziel && Number(msV.ziel.bestand_zulaessig_qm) > 0) ? Number(msV.ziel.bestand_zulaessig_qm) : (Number(msV.mittel) > 0 ? Number(msV.mittel) : msV.qm);
+          _nq = Math.round(_evm * _f * 100) / 100; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit der Vergleichsmiete der Wohnung × ' + String(_f).replace('.', ',');
+        }
+      }
       neu = { qm:_nq, markt_qm:_nq, faktor:_f, bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(_nq * wfl * 100) / 100, jahr: Math.round(_nq * wfl * 12 * 100) / 100,
-        text: _mit ? 'Mietpreisbremse: höchstens Vergleichsmiete plus 10 % (§ 556d BGB)' : 'Keine Mietpreisbremse, DealPilot rechnet mit Vergleichsmiete × ' + String(_f).replace('.', ',') + ' (§ 5 WiStG)' };
+        text: _mit ? 'Mietpreisbremse: höchstens Vergleichsmiete plus 10 % (§ 556d BGB)' : _txtN };
     }
     return { kapp:kapp, bremse:bremse, zul:zul, neu:neu, zusatz:zusatz, grund:grund /* v3670 */, leer:leer, markt_monat:mm, vgl_qm:vglQm,
       /* v3356 · B6: eine „obere Spanne“ nur, wenn sie gemessen ist - dealpilot-mb.js setzt ohne q75 high = Mitte × 1,1 */
       markt_oben:(mmSpanne && Number(mmSpanne.high) > 0 && Number(mmSpanne.med) > 0 && Math.abs(Number(mmSpanne.high) / Number(mmSpanne.med) - 1.1) > 0.005 ? Number(mmSpanne.high) : null),
       vgl_abschlag: abS, vgl_text: vglA ? vglA.text : null,
-      grenze_monat: (vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null,
+      grenze_monat: (msV && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
       vgl_quelle:(msV ? msV.quelle_art : (vglQm ? 'marktbewertung' : null)), vgl_herkunft:(msV ? msV.herkunft : null), vgl_genauigkeit:(msV ? msV.genauigkeit : null), vgl_mittel:(msV ? msV.mittel : null),
       nkm_heute:nkm, nkm_3j:(zul && zul.miete_monat>0 ? zul.miete_monat : grund) + zusatz };
   };

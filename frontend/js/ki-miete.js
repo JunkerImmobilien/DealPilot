@@ -630,7 +630,12 @@ function _kmUebersicht(o) {
         brWert = '<b style="color:#2f7d55">gilt hier nicht</b>';
         /* v3770 · wie die Mietleiter (potenzial.js leiterZeilen, v3356 B3). M1 · 29.11.2026: kein „unbedenklich“, Warnung über 120 % */
         var _foK = window.DpMieteRegel ? DpMieteRegel.faktorOhne() : 1.2;   /* v3845 · Einstellung, Vorgabe 120 % */
-        brText = 'Bei einer Neuvermietung ist die Miete frei vereinbar.' + (vgQ ? ' DealPilot rechnet mit ' + Math.round(_foK * 100) + ' % der Vergleichsmiete, ca. <b>' + _kmQmK(Math.round(vgQ * _foK * 100) / 100) + '</b> (' + vgT + '). ' + 'Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen.' : ' Orientierung ist der Markt.') + mfhT;
+        /* M1a · Marcel 30.11.2026: das Maximum aus EINER Stelle (miete-max.js, Backend zielMaximum): Marktdurchschnitt nach
+           Abschlag, sonst Vergleichsmiete der Wohnung × Faktor. Nur Einzelobjekt, beim MFH je Wohnung in der Mietleiter. */
+        var _nmK = null; try { var _e0 = (window.DpMieteMax && !mfhT) ? DpMieteMax.einheit('objekt') : null; _nmK = _e0 && _e0.neu && _e0.bremse === false && /Marktdurchschnitt|Wohnung/.test(_e0.neu.regel || '') ? _e0.neu : null; } catch (eN) { _nmK = null; }
+        if (_nmK) brText = 'Bei einer Neuvermietung ist die Miete frei vereinbar. DealPilot rechnet mit ' + (/Marktdurchschnitt/.test(_nmK.regel) ? 'dem aktuellen Marktdurchschnitt abzüglich Abschlag' : Math.round(_foK * 100) + ' % der Vergleichsmiete der Wohnung')
+          + ', ca. <b>' + _kmQmK(_nmK.qm) + '</b>' + (wfl > 0 ? ' = ' + _kmEur(_nmK.qm * wfl) + ' im Monat' : '') + '.' + (_nmK.warnung && _nmK.warnung.text ? ' ' + _kmEsc(_nmK.warnung.text) : '') + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen.';
+        else brText = 'Bei einer Neuvermietung ist die Miete frei vereinbar.' + (vgQ ? ' DealPilot rechnet mit ' + Math.round(_foK * 100) + ' % der Vergleichsmiete, ca. <b>' + _kmQmK(Math.round(vgQ * _foK * 100) / 100) + '</b> (' + vgT + '). ' + 'Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen.' : ' Orientierung ist der Markt.') + mfhT;
       } else { brWert = 'bitte prüfen'; brText = _kmEsc(br.text || ''); }
       var quelleBr = br.verordnung ? ' · ' + lnk(br.verordnung, br.url) : '';
       var kpWert = (kp.pct ? kp.pct + ' % in 3 Jahren' : '—');
