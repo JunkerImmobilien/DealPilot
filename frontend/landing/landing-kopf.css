@@ -45,7 +45,9 @@
   color:var(--gdi);margin:0 0 14px}
 .nav.nav-e2 .kopf-eintr{display:grid;gap:2px}
 .nav.nav-e2 .kopf-eintr li{display:block;position:static}
-.nav.nav-e2 .kopf-eintr a{display:block;padding:7px 8px;margin:0 -8px;color:var(--ink);text-decoration:none;
+/* landing-kopf-e2-1b · dp2.css:418 setzt `.nav ul li > a{white-space:nowrap}` fuer jeden Link im Kopf. Im grossen Menue liefen die
+   Unterzeilen deshalb ueber die Spaltengrenze (gemessen bei 1440 px). Hier wieder normal umbrechen. */
+.nav.nav-e2 .kopf-eintr a{display:block;padding:7px 8px;margin:0 -8px;color:var(--ink);text-decoration:none;white-space:normal;
   transition:background .15s}
 .nav.nav-e2 .kopf-eintr a:hover,.nav.nav-e2 .kopf-eintr a:focus-visible{background:var(--cream2)}
 .nav.nav-e2 .kopf-eintr b{display:block;font:600 14.5px/1.3 var(--disp);color:var(--ink);letter-spacing:-.005em}
@@ -53,7 +55,7 @@
 .nav.nav-e2 .kopf-fue{display:inline-block;margin-left:6px;font:700 8.5px/1.4 var(--mono);letter-spacing:.08em;
   text-transform:uppercase;color:var(--gdi);border:1px solid currentColor;padding:1px 5px;vertical-align:2px}
 .nav.nav-e2 .kopf-start{flex:0 0 250px;background:var(--cream2);padding:24px 20px 26px;border-right:0}
-.nav.nav-e2 .kopf-karte{display:block;background:var(--ob0);padding:14px 16px;margin-bottom:12px;text-decoration:none;
+.nav.nav-e2 .kopf-karte{display:block;white-space:normal;background:var(--ob0);padding:14px 16px;margin-bottom:12px;text-decoration:none;
   transition:transform .2s var(--e-weich)}
 .nav.nav-e2 .kopf-karte:hover{transform:translateY(-2px)}
 .nav.nav-e2 .kopf-karte b{display:block;font:600 15px/1.3 var(--disp);color:var(--gdh)}

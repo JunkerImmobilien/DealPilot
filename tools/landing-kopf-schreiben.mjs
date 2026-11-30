@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LANDING = path.join(ROOT, 'frontend', 'landing');
-const BUSTER = 'landing-kopf-e2-1';
+const BUSTER = 'landing-kopf-e2-1b';
 const PRUEFEN = process.argv.includes('--pruefen');
 
 /* ── Inhalt des Menüs (Klickdummy L7, Variante E2) ─────────────────────────────── */
