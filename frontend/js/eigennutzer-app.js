@@ -450,7 +450,7 @@
     var ltv = wert > 0 ? rsB / wert * 100 : 80, mz = null;
     try { if (D && typeof D.zinsFn === 'function') mz = num(D.zinsFn(ltv, 10)); } catch (x) {}
     var liste = roh.map(function (x) { return K.verlauf(x, { heute: heute, marktzins: mz }); }).filter(Boolean);
-    return { liste: liste, heute_jahr: heute.y, marktzins: mz, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
+    return { liste: liste, heute_jahr: heute.y, heute_monat: heute.m, marktzins: mz, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
   }
 
   /* ── PDF ───────────────────────────────────────────────────────────── */

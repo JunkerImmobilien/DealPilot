@@ -293,38 +293,41 @@
         + '<p class="unter">Aus deinen Angaben im Reiter Finanzierung, Stand ' + esc(e.darlehen.stand || '') + '. Gerechnet Monat für Monat mit deinen Konditionen, nach der Zinsbindung mit gleicher Rate weiter.</p>'
         + '<table class="eng"><tr><th></th>' + DL.map(function (d, i) { return '<th class="z"><span class="ampel" style="background:' + spF[i % spF.length] + '"></span>' + esc(d.bez) + '</th>'; }).join('') + '</tr>';
       var dzeile = function (l, klein, f) { return '<tr><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + DL.map(function (d) { return '<td class="z">' + f(d) + '</td>'; }).join('') + '</tr>'; };
-      fz += dzeile('Betrag', 'wie im Reiter Finanzierung', function (d) { return eur(d.betrag) + '<small>ab ' + mo(d.start) + '</small>'; })
+      fz += dzeile('Betrag', '', function (d) { return eur(d.betrag) + '<small>ab ' + mo(d.start) + '</small>'; })
         + dzeile('Zins fest', '', function (d) { return pct(d.zins, 2); })
-        + dzeile('Rate im Monat', 'Zins und Tilgung', function (d) { return eur(d.rate, 2); })
+        + dzeile('Rate im Monat', '', function (d) { return eur(d.rate, 2); })
         + (hatH ? dzeile('Restschuld heute', '', function (d) { return eur(d.rs_heute); }) : '')
         + dzeile('Zinsbindung bis', '', function (d) { return mo(d.bindung_bis); })
         + dzeile('Restschuld am Ende der Zinsbindung', '', function (d) { return eur(d.rs_bindung); })
         + dzeile('Anschluss ab', '', function (d) { return d.anschluss ? mo(d.anschluss_ab) : 'keiner'; })
         + dzeile('Zins im Anschluss', 'Annahme', function (d) { return d.anschluss ? pct(d.anschluss.zins, 2) + '<small>' + (d.anschluss.herkunft === 'eingetragen' ? 'am Darlehen eingetragen' : 'Bauzins heute') + '</small>' : 'keiner'; })
-        + dzeile('Tilgung im Anschluss', 'bei gleicher Rate', function (d) { return d.anschluss ? (d.anschluss.deckt ? pct(d.anschluss.tilg, 2) : 'Rate deckt den Zins nicht') : 'keiner'; })
+        + dzeile('Tilgung im Anschluss', '', function (d) { return d.anschluss ? (d.anschluss.deckt ? pct(d.anschluss.tilg, 2) : 'Rate deckt den Zins nicht') : 'keiner'; })
         + dzeile('Schuldenfrei', 'bei dieser Annahme', function (d) { return d.schuldenfrei ? mo(d.schuldenfrei) : 'nicht absehbar'; })
-        + dzeile('Sondertilgung erlaubt', 'laut deiner Angabe', function (d) { return d.st_pct > 0 ? pct(d.st_pct, 0) + ' im Jahr' : 'keine Angabe'; })
+        + dzeile('Sondertilgung erlaubt', '', function (d) { return d.st_pct > 0 ? pct(d.st_pct, 0) + ' im Jahr' : 'keine Angabe'; })
         + (DL.length > 1 ? '<tr class="summe"><td>Zusammen</td><td class="z" colspan="' + DL.length + '">' + (hatH ? eur(sumH) + ' offen, ' : '') + eur(sumR, 2) + ' Rate im Monat</td></tr>' : '')
         + '</table>';
       /* Diagramm: Restschuld je Darlehen am Jahresende, ab heute */
-      var j0 = e.darlehen.heute_jahr || new Date().getFullYear(), j1 = j0;
-      DL.forEach(function (d) { (d.reihe || []).forEach(function (p) { if (p.rs > 0.5 && p.y + 1 > j1) j1 = p.y + 1; }); });
+      /* x = Zeitpunkt in Jahren (Jahr + (Monat - 1) / 12). Start: heute mit der Restschuld heute, danach je 1. Januar die
+         Restschuld vom 31.12. des Vorjahres (Jahresreihe des Kerns). */
+      var j0 = e.darlehen.heute_jahr || new Date().getFullYear(), m0 = e.darlehen.heute_monat || 1, x0 = j0 + (m0 - 1) / 12, j1 = j0 + 1;
+      DL.forEach(function (d) { (d.reihe || []).forEach(function (p) { if (p.rs > 0.5 && p.y + 2 > j1) j1 = p.y + 2; }); });
       j1 = Math.min(j1, j0 + 40);
       var rsJ = function (d, y) { var p = (d.reihe || []).filter(function (q) { return q.y === y; })[0]; return p ? p.rs : (d.reihe && d.reihe.length && y > d.reihe[d.reihe.length - 1].y ? 0 : d.betrag); };
-      var mxR = 0; DL.forEach(function (d) { for (var y = j0; y <= j1; y++) mxR = Math.max(mxR, rsJ(d, y)); });
-      if (j1 > j0 && mxR > 0) {
-        var Wd = 640, Hd = 230, Ld = 56, Rd = 20, Td = 22, Bd = 30, stR = mxR > 100000 ? 25000 : mxR > 40000 ? 10000 : 5000, topR = Math.ceil(mxR / stR) * stR;
-        var Xd = function (y) { return Ld + (y - j0) / (j1 - j0) * (Wd - Ld - Rd); }, Yd = function (v) { return Td + (1 - v / topR) * (Hd - Td - Bd); };
+      var punkte = function (d) { var P = [[x0, d.rs_heute != null ? d.rs_heute : rsJ(d, j0 - 1)]]; for (var y = j0 + 1; y <= j1; y++) P.push([y, rsJ(d, y - 1)]); return P; };
+      var mxR = 0; DL.forEach(function (d) { punkte(d).forEach(function (p) { mxR = Math.max(mxR, p[1]); }); });
+      if (j1 > x0 && mxR > 0) {
+        var Wd = 640, Hd = 170, Ld = 46, Rd = 16, Td = 18, Bd = 24, stR = mxR > 100000 ? 25000 : mxR > 40000 ? 10000 : 5000, topR = Math.ceil(mxR / stR) * stR;
+        var Xd = function (x) { return Ld + (x - x0) / (j1 - x0) * (Wd - Ld - Rd); }, Yd = function (v) { return Td + (1 - v / topR) * (Hd - Td - Bd); };
         var sd = '';
-        for (var vv = 0; vv <= topR + 1; vv += stR) sd += '<line x1="' + Ld + '" x2="' + (Wd - Rd) + '" y1="' + Yd(vv).toFixed(1) + '" y2="' + Yd(vv).toFixed(1) + '" stroke="#ece7dc"/><text x="' + (Ld - 8) + '" y="' + (Yd(vv) + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + zahl(vv / 1000) + '</text>';
+        for (var vv = 0; vv <= topR + 1; vv += stR) sd += '<line x1="' + Ld + '" x2="' + (Wd - Rd) + '" y1="' + Yd(vv).toFixed(1) + '" y2="' + Yd(vv).toFixed(1) + '" stroke="#ece7dc"/><text x="' + (Ld - 6) + '" y="' + (Yd(vv) + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + zahl(vv / 1000) + '</text>';
         var tJ = j1 - j0 > 20 ? 5 : j1 - j0 > 8 ? 2 : 1;
-        for (var yy = j0; yy <= j1; yy += tJ) sd += '<text x="' + Xd(yy).toFixed(1) + '" y="' + (Hd - 10) + '" text-anchor="middle" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + yy + '</text>';
+        for (var yy = j0 + 1; yy <= j1; yy += tJ) sd += '<text x="' + Xd(yy).toFixed(1) + '" y="' + (Hd - 8) + '" text-anchor="middle" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + yy + '</text>';
         DL.forEach(function (d, i) {
-          var pts = []; for (var y = j0; y <= j1; y++) pts.push((pts.length ? 'L' : 'M') + Xd(y).toFixed(1) + ' ' + Yd(rsJ(d, y)).toFixed(1));
-          sd += '<path d="' + pts.join(' ') + '" fill="none" stroke="' + spF[i % spF.length] + '" stroke-width="2.4"/>';
-          if (d.anschluss && d.anschluss_ab && d.anschluss_ab.y > j0 && d.anschluss_ab.y < j1) sd += '<line x1="' + Xd(d.anschluss_ab.y - 1 + d.anschluss_ab.m / 12).toFixed(1) + '" x2="' + Xd(d.anschluss_ab.y - 1 + d.anschluss_ab.m / 12).toFixed(1) + '" y1="' + Td + '" y2="' + (Hd - Bd) + '" stroke="' + spF[i % spF.length] + '" stroke-dasharray="3 3" opacity=".7"/>';
+          sd += '<path d="' + punkte(d).map(function (p, k) { return (k ? 'L' : 'M') + Xd(p[0]).toFixed(1) + ' ' + Yd(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + spF[i % spF.length] + '" stroke-width="2.4"/>';
+          var xa = d.anschluss && d.anschluss_ab ? d.anschluss_ab.y + (d.anschluss_ab.m - 1) / 12 : null;
+          if (xa != null && xa > x0 && xa < j1) sd += '<line x1="' + Xd(xa).toFixed(1) + '" x2="' + Xd(xa).toFixed(1) + '" y1="' + Td + '" y2="' + (Hd - Bd) + '" stroke="' + spF[i % spF.length] + '" stroke-dasharray="3 3" opacity=".7"/>';
         });
-        sd += '<text x="' + Ld + '" y="11" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Restschuld am Jahresende in Tsd. €, gestrichelt der Beginn des Anschlusses</text>';
+        sd += '<text x="' + Ld + '" y="10" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Restschuld in Tsd. €, gestrichelt der Beginn des Anschlusses</text>';
         fz += '<h3>Restschuld im Verlauf</h3><svg class="chart" viewBox="0 0 ' + Wd + ' ' + Hd + '">' + sd + '</svg>';
       }
       fz += '<div class="box"><b>Anschluss ist eine Annahme.</b> Nach der Zinsbindung rechnen wir mit ' + (DL.some(function (d) { return d.anschluss && d.anschluss.herkunft !== 'eingetragen'; }) ? 'dem Bauzins von heute für diese Beleihung' : 'dem Zins, der am Darlehen eingetragen ist') + ' und derselben Rate wie heute. '
