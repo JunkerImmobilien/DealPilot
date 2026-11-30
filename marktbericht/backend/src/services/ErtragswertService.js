@@ -444,7 +444,7 @@ export const ErtragswertService = {
          Ein- und Zweifamilienhäusern“. Ein Haus (EFH, ZFH, DHH, RH) mit bis zu zwei Wohnungen trägt den Satz EINMAL.
          Vorher rechnete ein ZFH mit 2 Einheiten 2 × den Satz. */
       /* D5 · Wohnungszahl eines Hauses nach EINER Regel (naeherung.js wohnungszahl: RH 1, mehr als 3 = Fehleingabe) */
-      const _wzHaus = _hausArt ? _d5Wz(ein.objektart, ein.anzahl_we) : null;
+      const _wzHaus = _hausArt ? _d5Wz(ein.hausart || ein.objektart, ein.anzahl_we) : null;   /* D6 · F-G · Hausart (rh) vor dem Sammelbegriff haus */
       const _ezfh = _hausArt && !_istEinheit && !(gewerbe > 0) && _wzHaus <= 2;
       const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && !(gewerbe > 0) ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
       const wfl = pos(ein.wohnflaeche_qm) || 0;
@@ -462,7 +462,7 @@ export const ErtragswertService = {
       if (String(ein.modellversion || '') === 'agvga_nrw_2016') {
         _nrw = nrwBwk({
           rohertrag_eur: rohertrag, wohnflaeche_qm: wfl, ist_eigentumswohnung: _istWhg,
-          wohneinheiten: we, garagen: _spOhneErtrag ? 0 : (pos(ein.garagen_anz) || 0),   /* v2541 */
+          wohneinheiten: we, ein_wohngebaeude: _ezfh, garagen: _spOhneErtrag ? 0 : (pos(ein.garagen_anz) || 0),   /* v2541, D6 */
           stellplaetze: _spOhneErtrag ? 0 : (pos(ein.aussen_anz) || 0),
           stichtag_jahr: ein.stichtag_jahr,
         });

@@ -1,7 +1,7 @@
 {
  "ags": "05711000",
  "gemeinde": "Bielefeld",
- "haus": {"regel":"ausgeschlossen","beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei"},
+ "haus": {"regel":"orientierung","beleg":"S. 4, Abschnitt „Wohnungen in Ein- und Zweifamilienhäusern“: „Der Mietspiegel ist nur bedingt anwendbar für Wohneinheiten in Ein- und Zweifamilienhäusern. Die Werte aus den jeweiligen Mietspiegeltabellen können allerdings als Orientierungswerte herangezogen werden.“ (D6, 30.11.2026, vorher ausgeschlossen mit Platzhalter-Beleg)"},
  "art": "qualifiziert",
  "stand": "2026-03",
  "erhebungsstichtag": null,

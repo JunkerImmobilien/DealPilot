@@ -1256,6 +1256,8 @@ router.get('/mietspiegel', async (req, res) => {
         }
       } catch (e) { satz.vergleich_fehler = e.message; }
     }
+    /* D6 · F-G · mit welcher Wohnungsgroesse gerechnet wurde (wfl_objekt / Wohnungszahl), damit Aufrufer sie anzeigen */
+    if (qn.wfl) { satz.wfl_wohnung = Number(qn.wfl); satz.wohnungen = qn.wohnungen || 1; }
     res.json(satz);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
