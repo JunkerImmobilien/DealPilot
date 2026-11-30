@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-11-26T22:27:55.895Z",
+ "erzeugt_am": "2026-11-30T03:34:27.313Z",
  "quellen": {
   "voice-import": "b034c89b8920e501",
   "objektart-felder": "f3795cd7fc2b9b70",
   "storage": "0e6d1ef8ff1f1c78",
-  "index-html": "ac201c4a6a462862",
+  "index-html": "98990ecf57514181",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -1220,19 +1220,19 @@
     "optionen": [
      {
       "wert": "2.0",
-      "text": "2,0 % linear — Standard ab 1925"
+      "text": "2,0 % linear, Standard ab 1925"
      },
      {
       "wert": "2.5",
-      "text": "2,5 % linear — Baujahr vor 1925"
+      "text": "2,5 % linear, Baujahr vor 1925"
      },
      {
       "wert": "3.0",
-      "text": "3,0 % linear — Wohnzwecke ab 2023"
+      "text": "3,0 % linear, Wohnzwecke ab 2023"
      },
      {
       "wert": "5.0_deg",
-      "text": "5,0 % degressiv — ohne Wechsel"
+      "text": "5,0 % degressiv, ohne Wechsel"
      },
      {
       "wert": "5.0_deg_wechsel",
