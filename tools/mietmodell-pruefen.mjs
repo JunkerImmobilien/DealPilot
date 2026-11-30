@@ -10,6 +10,9 @@
       ohne p.regional unverändert
    G  nach außen weder Stadt- noch Herausgebername eines gesperrten Mietspiegels, kein Tabellenwert:
       Ausgabe = Zensus-Modell × Faktor (Gegenprobe gegen die Zellen der gesperrten Datei)
+   H  M4 · naeherung-speicherverbot.json: nur erlaubte Felder (Quotient, n, Link, Stand, Gruppe, Vermerk), keine
+      Tabellenwerte (Gegenprobe: ein Feld mittel bzw. tabelle wird rot), nur Gemeinde-Gruppen a und c, eigener
+      Faktor = Quotient, nach außen kein Stadt- oder Herausgebername
    F  Kennzeichnung bis zur Oberfläche: Haus-Check (vglAus kalibrierung_text), Wertkern-Etikett, Landing-Texte
    RC 0 = sauber. */
 import fs from 'node:fs';
@@ -54,7 +57,8 @@ const verband = (a) => istGesperrt(a) && !/^[ac]$/.test(gruppe[R.normName(werte[
 wahr('D kein Verbands-Mietspiegel in den Gruppen', herkunft.every((h) => !verband(h.ags)), herkunft.filter((h) => verband(h.ags)).map((h) => h.ags).join(','));
 wahr('D kein Verbands-Mietspiegel als eigener Faktor', Object.keys(reg.gemeinde || {}).every((a) => !verband(a)));
 wahr('D gesperrte in den Gruppen nur bei mit_gesperrten', reg.mit_gesperrten || herkunft.every((h) => !istGesperrt(h.ags)));
-wahr('D eigene Faktoren nur für gesperrte Gemeinde-Mietspiegel (a, c)', Object.entries(reg.gemeinde || {}).every(([a, z]) => istGesperrt(a) && /^[ac]$/.test(z.gruppe)));
+const svG = R.svGemeinden();
+wahr('D eigene Faktoren nur für gesperrte Gemeinde-Mietspiegel (a, c), auch mit Speicherverbot', Object.entries(reg.gemeinde || {}).every(([a, z]) => (z.speicherverbot ? !!svG[a] : istGesperrt(a)) && /^[ac]$/.test(z.gruppe)));
 wahr('D Gegenprobe: Verbands-Mietspiegel stehen im Register, fallen aber heraus', Object.keys(werte).some((a) => verband(a)) && !alle.some((s) => verband(s.ags)));
 /* E */
 const p = N.naeherungParameter();
@@ -87,6 +91,29 @@ for (const a of gAgs) {
   }
 }
 wahr('G gesperrte Gemeinden: Stufe gemeinde, Ausgabe = Zensus-Modell × Faktor, kein Name nach außen (' + gAgs.length + ' Gemeinden)', gAgs.length > 0 && gFehl.length === 0, gFehl.slice(0, 5).join(','));
+/* H · M4 Speicherverbot */
+const svRoh = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung-speicherverbot.json'), 'utf8'));
+const ERLAUBT = new Set(svRoh.felder_erlaubt || []);
+const VERBOTEN = /^(mittel|tabelle|tabellen|werte|zellen|spanne|spannen|unten|oben|basis|basismiete|zeilen|punkte)$/i;
+const svSauber = (obj) => Object.values(obj.gemeinden || {}).every((g) => Object.keys(g).every((k) => ERLAUBT.has(k) && !VERBOTEN.test(k))
+  && Object.values(g).every((v) => !Array.isArray(v) && (typeof v !== 'object' || v === null)));
+wahr('H Speicherverbot-Datei: nur erlaubte Felder, keine Tabellenwerte (' + Object.keys(svRoh.gemeinden || {}).length + ' Gemeinden)', svSauber(svRoh));
+const svA = Object.keys(svRoh.gemeinden || {})[0];
+const gp1 = JSON.parse(JSON.stringify(svRoh)); if (svA) gp1.gemeinden[svA].mittel = 7.5;
+const gp2 = JSON.parse(JSON.stringify(svRoh)); if (svA) gp2.gemeinden[svA].tabelle = [[7.5, 7.1]];
+wahr('H Gegenprobe: Feld mittel bzw. tabelle wird erkannt', !!svA && !svSauber(gp1) && !svSauber(gp2));
+wahr('H nur Gemeinde-Gruppen a und c, nie Verband', Object.values(svRoh.gemeinden || {}).every((g) => /^[ac]$/.test(g.gruppe) && g.speicherverbot === true));
+wahr('H eigener Faktor = Quotient der Datei', Object.entries(svRoh.gemeinden || {}).every(([a, g]) => reg.gemeinde[a] && Math.abs(reg.gemeinde[a].f - g.q) < 0.0005 && reg.gemeinde[a].speicherverbot === true));
+let hFehl = [];
+for (const [a, g] of Object.entries(svRoh.gemeinden || {})) {
+  const r = N.naeherungFuer(p, zeilen, { ags: a, baujahr: 1975, wfl: 70 });
+  const aussen = JSON.stringify({ text: r.text, rechnung: r.rechnung, text_detail: r.text_detail, kalibrierung: r.kalibrierung, hinweise: r.hinweise }).toLowerCase();
+  const nm = R.normName(g.gemeinde);
+  const woerter = aussen.split(/[^a-zäöüß0-9-]+/);
+  const nameDrin = nm.includes(' ') ? aussen.includes(nm) : woerter.includes(nm);
+  if (!r.kalibrierung || r.kalibrierung.stufe !== 'gemeinde' || nameDrin || aussen.includes('speicherverbot')) hFehl.push(a);
+}
+wahr('H Speicherverbot-Gemeinden: Stufe gemeinde, kein Name nach außen', hFehl.length === 0, hFehl.slice(0, 5).join(','));
 /* F */
 const vg = vglAus({ naeherung: her }, 1975, 70, null, false);
 wahr('F Haus-Check vglAus trägt kalibrierung_text', vg && /abgeglichen an/.test(vg.kalibrierung_text || ''));

@@ -104,3 +104,26 @@ Gemessen werden kann nur, wo es einen Mietspiegel gibt. Die Orte, für die das M
 - Regensburg (BY, 09362000): heute 6,6 %, regional 6,6 %
 - Herzogenaurach (BY, 09572132): heute 6,7 %, regional 6,7 %
 - Leipzig (SN, 14713000): heute 18,2 %, regional 18,2 %
+
+
+## M4 · Abgleichsfaktoren aus Mietspiegeln mit Speicherverbot (01.12.2026)
+
+Marcel 30.11.2026: „ja mach das“. Aus Mietspiegeln mit Speicherverbot, deren Herausgeber eine Gemeinde ist (Gruppen a und c), liegt je Gemeinde nur EIN Quotient in `marktbericht/backend/src/lib/mietspiegel/naeherung-speicherverbot.json`: Median über die Rasterfelder (Baujahr 1955 bis 2005 × 50/70/90 m²) von Mietspiegel-Mittelwert bzw. Basismiete (nur Baujahrszuschlag, keine Merkmalszuschläge) geteilt durch das Zensus-Modell. Die Tabellen wurden am 01.12.2026 einmal gelesen (Text bzw. Bild) und danach gelöscht. In der Datei stehen keine Tabellenzellen. Nach außen nur „DealPilot-Näherung, abgeglichen an …“.
+
+**Genutzt: 61 Gemeinden** (von 94 Gemeinde-Mietspiegeln mit Speicherverbot): Aalen, Augsburg, Backnang, Bad Waldsee, Baden-Baden, Bremerhaven, Buxtehude, Böblingen, Celle, Dachau, Delmenhorst, Dessau-Roßlau, Duisburg, Erding, Essen, Esslingen am Neckar, Ettlingen, Feucht, Flensburg, Freiberg, Freiburg im Breisgau, Freising, Fulda, Göppingen, Halle (Saale), Hameln, Hennef (Sieg), Hoyerswerda, Kiel, Koblenz, Landshut, Lauf a.d.Pegnitz, Laupheim, Leverkusen, Ludwigsburg, Ludwigshafen am Rhein, Mannheim, Münster, Neckarsulm, Neu-Ulm, Neumarkt in der Oberpfalz, Nürtingen, Offenburg, Pfaffenhofen a.d.Ilm, Plauen, Radolfzell am Bodensee, Ravensburg, Reinbek, Salzgitter, Schwabach, Sindelfingen, Speyer, Straubing, Stuttgart, Villingen-Schwenningen, Wangen im Allgäu, Wismar, Worms, Würzburg, Zweibrücken, Überlingen.
+
+**(d) Messung**
+- Leave-one-Familie-out an den 222 Städten mit Rasterpunkten, Verfahren s (frei plus Speicherverbot-Quotienten in Kreis bzw. Region): Feld-Median 6,50 % (unter 5 %: 40 %), Normwohnung 5,11 %. Zum Vergleich (a) 6,82 % (unter 5 %: 37 %), Normwohnung 5,59 %, (b) 6,49 % (unter 5 %: 40 %), Normwohnung 5,05 %, (c) 6,56 % (unter 5 %: 39 %), Normwohnung 5,23 %.
+- s ist nicht besser als b, die Quotienten gehen deshalb **nicht** in die Nachbarschaft ein (`mit_speicherverbot: false`), nur als eigener Faktor ihrer Gemeinde.
+- An der eigenen Stadt (feste Messung, nicht vorhergesagt, 1.085 Felder): Bundesfaktor 5,86 % (unter 5 %: 45 %), Normwohnung 4,21 %, regional heute 5,92 % (unter 5 %: 45 %), Normwohnung 4,31 %, eigener Faktor 3,22 % (unter 5 %: 67 %), Normwohnung 2,31 %.
+- Quotienten zwischen 0,96 (Celle) und 1,28 (Dachau), Bundesfaktor 1,123.
+
+**Bestand Prod:** 0 Objekte in diesen Gemeinden (PLZ der 72 Prod-Objekte gegen die Gemeindeschlüssel, nur lesend).
+
+**Zweite Runde** (33 Gemeinde-Mietspiegel mit Speicherverbot nicht gelesen):
+- kein PDF über den Link gefunden (Seite oder Online-Rechner): Reutlingen, Schwäbisch Gmünd, Friedrichshafen, Waiblingen, Greifswald, Stralsund, Göttingen, Hildesheim, Nordhorn, Bad Salzuflen, Neustadt an der Weinstraße
+- geladen war nur Methodenbericht oder Dokumentation, keine Werttabelle: Konstanz, Nürnberg, Chemnitz, Allensbach, Reichenau
+- Bild-PDF oder Tabelle nicht im Textauszug gefunden, nicht bearbeitet: Aschaffenburg, Passau, Braunschweig, Remscheid, Arnsberg, Wesel, Hilden, Pirna, Weiden in der Oberpfalz, Puchheim
+- Layout nicht eindeutig zuordenbar (Spalten oder Klassen): Brandenburg an der Havel, Wiesbaden, Zwickau, Rheinstetten
+- Punkte-Mietspiegel, nicht bearbeitet: Kaiserslautern, Neuwied, Magdeburg
+- dazu die 48 Formel-Städte mit Speicherverbot aus M5 (`Dateien/Register/Formel-Mietspiegel-Rechte-2026-12-01.md`), soweit nicht oben genutzt.

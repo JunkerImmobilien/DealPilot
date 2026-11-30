@@ -632,6 +632,7 @@ eine selbst ausgerechnete Zahl.
   wo es per Leave-one-Ausschuss-out genauer ist als § 256 und die Formel;
   dieselben Sperren wie die Formel, im Bericht „DealPilot-Landesmittel aus n
   amtlichen Zinssätzen (Land, Objektart, Jahrgänge)". Für SWF/UK nie.
+- **Mietmodell, Speicherverbot (M4, 01.12.2026, Marcel „ja mach das“):** aus Gemeinde-Mietspiegeln mit Speicherverbot nur EIN Quotient je Gemeinde (`naeherung-speicherverbot.json`), nie Tabellenzellen; eigener Faktor der Gemeinde, nach außen nur „DealPilot-Näherung, abgeglichen an …“. Prüfer `mietmodell-pruefen` H.
 - **Stufe M · Vergleichswert aus Angebotspreisen (seit v3242, Marcel 09.11.2026)** — nur
   typisches Wohnungseigentum ohne amtliche Kaufpreisbasis (IRW, Vergleichsfaktor): dann FÜHRT der
   Angebotswert minus Abschlag (lib/angebot_abschlag.js), bewusste Ausnahme von § 25 Abs. 1
