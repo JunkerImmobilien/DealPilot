@@ -70,6 +70,11 @@ async function _design(userId) {
 }
 
 async function erzeugen(userId, art, objektId, reportId, optionen) {
+  /* v5400d1d · Marcel 30.11.2026: es gibt nur noch EIN Marktbericht-PDF (neues Design, marktbericht-profi.js).
+     Die Art 'marktbericht' lief ueber ?autopdf=1 und wartete auf das jsPDF der Marktbericht-App (window.__dpPdf);
+     seit v5400d1 druckt autopdf ueber den PDF-Dienst, das alte Warten lief ins Leere (kein_pdf nach 60 s,
+     Telegram-Werkzeug agentWerkzeuge.js ctx.pdfAuftrag). Deshalb hier auf die neue Art umleiten. */
+  if (art === 'marktbericht') art = 'marktbericht_profi';
   if (NEU_FUER[art] && (await _design(userId)) === 'neu') art = NEU_FUER[art];
   if (!ARTEN[art]) throw Object.assign(new Error('Unbekannte PDF-Art: ' + art), { fachlich: true });
   if (!verfuegbar()) {
