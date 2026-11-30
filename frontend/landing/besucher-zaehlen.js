@@ -1,4 +1,12 @@
-/* besucher-zaehlen.js · landing-zaehlen-2 (30.11.2026)
+/* besucher-zaehlen.js · landing-zaehlen-3 (30.11.2026)
+   Marcel 30.11.2026 („ja ok weiter“ zu Variante B): die Zaehlung speichert und liest NICHTS mehr auf dem Geraet.
+   Kein sessionStorage, kein localStorage, kein Cookie. Die Besuchskennung lebt nur, solange diese Seite offen ist
+   (Variable im Speicher). Damit greift § 25 TDDDG nicht. Folge: jede Seite ist ein eigener Aufruf. Kommt der Aufruf
+   von einer eigenen Seite (document.referrer gleicher Host), meldet das Skript referrer 'intern', die Auswertung
+   zaehlt ihn als Folgeseite und nicht als neuen Besucher (landingAuswertung.js, ZAEHL_V3).
+   Interne Links ausserhalb der festen Gruppen melden sich als cta 'weiter:...', damit ein Wechsel auf eine
+   Unterseite nicht als Absprung gilt.
+   ---- landing-zaehlen-2 (30.11.2026) ----
    Vorgaenger landing-zaehlen-1 (23.11.2026). Marcel 30.11.2026: „pruef das ... und Empfehlung im Admin fuer Strategie“.
    Gemessen an Prod (23.11. bis 30.11., 396 Sitzungen) und an der Startseite bei 1536 px:
    - Startbild (.hero) und Bildband (.n6-band) haben keine id und wurden nie gemeldet.
@@ -7,18 +15,18 @@
    - Scroll nur in 25-%-Schritten der ganzen Seite (12.600 px): 25 % lagen schon bei #workflow. Neu: 5/10/25/50/75/90/100
      und value 1 = ueberhaupt gescrollt.
    - Ohne Ende-Ereignis (In-App-Browser schliessen hart) fehlte die Verweildauer. Neu: Lebenszeichen nach 5/15/30/60/120/300 s.
-   Weiter anonym: kein Cookie, keine IP, kein Fingerabdruck. Die Sitzungskennung lebt nur im Tab (sessionStorage).
+   Weiter anonym: kein Cookie, keine IP, kein Fingerabdruck, seit landing-zaehlen-3 keine Speicherung im Browser.
    Dieselben Ereignisarten wie bisher (pageview, scroll, section, cta, exit, heartbeat), Endpunkt /api/v1/track. */
 (function () {
   try {
     var EP = '/api/v1/track';
-    var sid = sessionStorage.getItem('dp_sid');
-    if (!sid) { sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('dp_sid', sid); }
+    /* Kennung nur fuer diese Seite, nie gespeichert (landing-zaehlen-3) */
+    var sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
     var q = new URLSearchParams(location.search);
     var dev = (function () { var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
       if (matchMedia && matchMedia('(pointer:coarse)').matches && w < 900) return w < 560 ? 'mobile' : 'tablet'; return 'desktop'; })();
     var ref = (function () { try { var r = document.referrer; if (!r) return 'direct';
-      var h = new URL(r).hostname.replace(/^www\./, ''); if (location.hostname && h === location.hostname) return 'direct';
+      var h = new URL(r).hostname.replace(/^www\./, ''); if (location.hostname && h === location.hostname.replace(/^www\./, '')) return 'intern';
       if (/google|bing|duckduck|ecosia|yahoo/.test(h)) return 'search';
       if (/facebook|instagram|linkedin|twitter|x\.com|t\.co|youtube|tiktok/.test(h)) return 'social'; return h; } catch (e) { return 'direct'; } })();
     var t0 = Date.now(), maxScroll = 0, lastSection = 'hero', sent = {};
@@ -71,7 +79,9 @@
       var lbl = (a.getAttribute('data-cta') || a.textContent || '').replace(/\s+/g, ' ').trim();
       var roh = a.getAttribute('href') || '';
       var href = roh.split('?')[0] + (/register=1/.test(roh) ? '?register=1' : '');
-      var g = gruppe(href, lbl); if (!g) return;
+      var g = gruppe(href, lbl);
+      if (!g && a.tagName === 'A' && roh && roh.charAt(0) !== '#' && !/^(https?:)?\/\//.test(roh) && !/^(mailto|tel|javascript):/.test(roh)) g = 'weiter';
+      if (!g) return;
       send('cta', { section: (g + ':' + lbl).slice(0, 60) });
     }, true);
 

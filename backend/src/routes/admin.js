@@ -2260,7 +2260,7 @@ router.get('/landing-analytics', requireAdmin, async (req, res) => {
     const k = LA.auswerten(rows, { umwandlung: umw, vonTag });
     await LA.wochenNachtragen(db, heute);
     const wochen = await LA.wochen(db);
-    res.json({ zeitraum: { von: vonTag, bis: bisTag, zaehl_beginn: LA.ZAEHL_BEGINN, zaehl_v2: LA.ZAEHL_V2 }, ...k, wochen });
+    res.json({ zeitraum: { von: vonTag, bis: bisTag, zaehl_beginn: LA.ZAEHL_BEGINN, zaehl_v2: LA.ZAEHL_V2, zaehl_v3: LA.ZAEHL_V3 }, ...k, wochen });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

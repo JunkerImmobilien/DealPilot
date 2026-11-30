@@ -668,6 +668,14 @@ async function start() {
     console.error('✗ Einzel-Check-Takt konnte nicht starten:', e.message);
   }
 
+  /* landing-zaehlen-3 · Landing-Zaehlung: Einzelereignisse (landing_events) nach 12 Monaten loeschen, vorher den
+     Wochenstand anlegen. Unter takt('landingLoeschen'), taeglich. */
+  try {
+    require('./services/landingAuswertung').starteTakt(pool);
+  } catch (e) {
+    console.error('✗ Landing-Loeschtakt konnte nicht starten:', e.message);
+  }
+
   /* v3950 · ViVi: verknuepfte Objekte lesen (nur GET), unter takt('viviAbruf'). Ohne verbundene Nutzer leer. */
   try {
     require('./services/vivi/viviDienst').starteTakt();

@@ -11,6 +11,13 @@
 const ZAEHL_BEGINN = '2026-11-23';
 /* Ab diesem Tag zaehlt landing-zaehlen-2 auch Startbild, Bildband, hohe Abschnitte, feine Scroll-Tiefe und Lebenszeichen */
 const ZAEHL_V2 = '2026-11-30';
+/* landing-zaehlen-3 (30.11.2026 abends, Marcel „ja ok weiter“ zu Variante B): nichts mehr im Browser gespeichert.
+   Jede Seite ist ein eigener Aufruf. Aufrufe von einer eigenen Seite (referrer 'intern') sind Folgeseiten und
+   zaehlen nicht als neue Besucher. Wer in einem neuen Tab oeffnet oder spaeter wiederkommt, zaehlt neu.
+   Ab dem 01.12.2026 ist die Zaehlung durchgehend so, der 30.11. ist gemischt. */
+const ZAEHL_V3 = '2026-12-01';
+/* Loeschfrist der Einzelereignisse (landing_events), Marcel 30.11.2026. Der Wochenstand bleibt. */
+const LOESCH_MONATE = 12;
 
 /* Abschnitte der Startseite in Seitenreihenfolge (frontend/landing/index.html). Der Pruefer haelt die Liste gegen die Seite:
    ein neuer Abschnitt ohne Eintrag hier ist rot. */
@@ -56,6 +63,7 @@ function herkunft(r) {
   if (/chatgpt|openai|perplexity|gemini|copilot|claude/.test(u + ' ' + ref)) return 'KI-Assistent';
   if (ref === 'social') return 'Soziale Netzwerke';
   if (ref === 'search') return 'Suchmaschine';
+  if (ref === 'intern') return 'Folgeseite';
   if (ref === 'direct' || !ref) return 'Direkt';
   return 'Verweis';
 }
@@ -64,7 +72,7 @@ function num(v) { return v == null ? null : Number(v); }
 
 /* Klick-Gruppe. Ab landing-zaehlen-2 sendet das Skript „gruppe:Beschriftung“. Aeltere Klicks tragen nur die
    Beschriftung, sie werden mit denselben Regeln wie im Skript (gruppe() in besucher-zaehlen.js) eingeordnet. */
-const KLICK_GRUPPEN = ['registrieren', 'hauscheck', 'dealcheck', 'preise', 'video', 'kontakt', 'kauf'];
+const KLICK_GRUPPEN = ['registrieren', 'hauscheck', 'dealcheck', 'preise', 'video', 'kontakt', 'kauf', 'weiter'];
 function klickGruppe(text) {
   const t = String(text || '');
   const p = t.split(':')[0];
@@ -107,7 +115,7 @@ function sitzung(r) {
   else if (dauer < 1) klasse = 'vorschau';
   else klasse = START_PFADE.has(r.einstieg) ? 'startbild' : 'kurz';
   return {
-    klasse, dauer: dauerBekannt ? dauer : null, start, seiten, tiefe,
+    klasse, dauer: dauerBekannt ? dauer : null, start, seiten, tiefe, folge: r.referrer === 'intern',
     tiefster: start ? (tiefster < 0 ? 'hero' : ABSCHNITTE[tiefster].id) : null,
     abschnitte, klicks: klicks.map(klickGruppe),
     klickTexte: klicks, geraet: r.geraet || '?', herkunft: herkunft(r),
@@ -145,7 +153,11 @@ function gruppeStat(liste) {
 /* Kennzahlen aus den Sitzungen. umwandlung kommt aus der Route (Registrierungen, Kaeufe im selben Zeitraum). */
 function auswerten(rows, opt) {
   opt = opt || {};
-  const S = rows.map(sitzung);
+  /* landing-zaehlen-3: Folgeseiten (Aufruf von einer eigenen Seite) sind kein neuer Besucher. Sie zaehlen in
+     Seiten und Klicks mit, nicht in Besuchern, Herkunft, Geraet und Trichter. Vor landing-zaehlen-3 gibt es sie nicht. */
+  const A = rows.map(sitzung);
+  const S = A.filter((s) => !s.folge);
+  const folgeseiten = A.length - S.length;
   const start = S.filter((s) => s.start);
   const gesamt = gruppeStat(S);
   const tage = zaehle(S, 'tag').map(([tag]) => tag).filter(Boolean).sort().map((tag) => {
@@ -157,21 +169,21 @@ function auswerten(rows, opt) {
     const n = i === 0 ? start.length : start.filter((s) => s.abschnitte.includes(a.id)).length;
     return { id: a.id, name: a.name, n, pct: pct(n, start.length) };
   });
-  const absprung = zaehle(start.filter((s) => s.seiten <= 1 && !s.klicks.includes('registrieren')), 'tiefster')
+  const absprung = zaehle(start.filter((s) => s.seiten <= 1 && !s.klicks.length), 'tiefster')
     .map(([id, n]) => ({ id, name: (ABSCHNITTE[IDX[id]] || {}).name || id, n }));
   const nachHerkunft = zaehle(S, 'herkunft').map(([h]) => ({ herkunft: h, ...gruppeStat(S.filter((s) => s.herkunft === h)) }));
   const nachGeraet = zaehle(S, 'geraet').map(([g]) => ({ geraet: g, ...gruppeStat(S.filter((s) => s.geraet === g)) }));
   const kampagnen = zaehle(S.filter((s) => s.kampagne), 'kampagne').slice(0, 10)
     .map(([k]) => ({ kampagne: k, ...gruppeStat(S.filter((s) => s.kampagne === k)) }));
-  const seiten = (() => { const m = new Map(); S.forEach((s) => s.pfade.forEach((p) => m.set(p, (m.get(p) || 0) + 1)));
+  const seiten = (() => { const m = new Map(); A.forEach((s) => s.pfade.forEach((p) => m.set(p, (m.get(p) || 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([pfad, n]) => ({ pfad, n })); })();
-  const klickGruppen = (() => { const m = new Map(); S.forEach((s) => new Set(s.klicks).forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
+  const klickGruppen = (() => { const m = new Map(); A.forEach((s) => new Set(s.klicks).forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([gruppe, n]) => ({ gruppe, n, pct: pct(n, S.length) })); })();
-  const klickTexte = (() => { const m = new Map(); S.forEach((s) => s.klickTexte.forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
+  const klickTexte = (() => { const m = new Map(); A.forEach((s) => s.klickTexte.forEach((k) => m.set(k, (m.get(k) || 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([text, n]) => ({ text, n })); })();
   const tiefe = [1, 5, 10, 25, 50, 75, 90, 100].map((st) => ({ stufe: st, n: start.filter((s) => s.tiefe != null && s.tiefe >= st).length }));
   const k = { gesamt, trichter, absprung, nachHerkunft, nachGeraet, kampagnen, seiten, klickGruppen, klickTexte, tiefe, tage,
-    startseite: start.length, umwandlung: opt.umwandlung || null };
+    startseite: start.length, folgeseiten, umwandlung: opt.umwandlung || null };
   k.empfehlungen = empfehlungen(k, opt);
   return k;
 }
@@ -240,6 +252,10 @@ function empfehlungen(k, opt) {
     add('info', 'Zählweise geändert am 30.11.2026',
       'Bis zum 30.11.2026 wurden Startbild, Bildband und der hohe Abschnitt „Ablauf“ nicht gezählt, Scroll-Tiefe nur grob und ohne Lebenszeichen. Trichter und Absprung sind für die Zeit davor zu niedrig. Vergleiche ab dem 01.12.2026 sind belastbar.', null);
   }
+  if (opt.vonTag && opt.vonTag < ZAEHL_V3) {
+    add('info', 'Zählung ohne Speicherung im Browser seit 30.11.2026',
+      'Seit dem Abend des 30.11.2026 speichert die Zählung nichts mehr im Browser. Jede Seite ist ein eigener Aufruf. Wer von einer unserer Seiten kommt, zählt als Folgeseite und nicht als neuer Besucher. Wer die Seite in einem neuen Tab öffnet oder später wiederkommt, zählt neu. Davor galt ein Tab als ein Besucher. Besucherzahlen ab dem 01.12.2026 liegen deshalb etwas höher als davor.', null);
+  }
   const rang = { hoch: 0, mittel: 1, info: 2 };
   return out.sort((a, b) => rang[a.stufe] - rang[b.stufe]);
 }
@@ -248,7 +264,7 @@ function empfehlungen(k, opt) {
 function wochenstand(k) {
   const h = (name) => { const x = k.nachHerkunft.find((y) => y.herkunft === name); return x ? { n: x.n, startbild_pct: x.startbild_pct } : null; };
   return {
-    besucher: k.gesamt.n, aktiv: k.gesamt.klassen.aktiv, startbild: k.gesamt.klassen.startbild, vorschau: k.gesamt.klassen.vorschau,
+    besucher: k.gesamt.n, folgeseiten: k.folgeseiten || 0, aktiv: k.gesamt.klassen.aktiv, startbild: k.gesamt.klassen.startbild, vorschau: k.gesamt.klassen.vorschau,
     startbild_pct: k.gesamt.startbild_pct, dauer_median: k.gesamt.dauer_median, klick_pct: k.gesamt.klick_pct,
     instagram_anzeige: h('Instagram-Anzeige'), suche: h('Suchmaschine'), direkt: h('Direkt'),
     preise_gesehen: (k.trichter.find((x) => x.id === 'pricing') || {}).n || 0,
@@ -296,8 +312,10 @@ async function wochenNachtragen(db, heute) {
   try {
     const vorhanden = new Set((await db.query('SELECT woche::text AS w FROM landing_wochenstand')).rows.map((x) => x.w.slice(0, 10)));
     const aktuell = montag(heute);
+    /* Wochen, deren Einzelereignisse schon geloescht sind, nie nachtragen (sie kaemen leer an) */
+    const frueheste = loeschGrenzeTag(heute);
     for (let w = montag(ZAEHL_BEGINN); w < aktuell && angelegt < 8; w = plusTage(w, 7)) {
-      if (vorhanden.has(w)) continue;
+      if (vorhanden.has(w) || w < frueheste) continue;
       const von = w + 'T00:00:00+01:00', bis = plusTage(w, 7) + 'T00:00:00+01:00';
       const k = auswerten(await sitzungen(db, von, bis), { umwandlung: await umwandlung(db, von, bis), vonTag: w });
       await db.query(
@@ -316,5 +334,49 @@ async function wochen(db) {
   } catch (e) { return []; }
 }
 
-module.exports = { klickGruppe, ZAEHL_BEGINN, ZAEHL_V2, ABSCHNITTE, SITZUNGS_SQL, herkunft, sitzung, auswerten, empfehlungen, wochenstand,
+/* ── Loeschfrist landing_events (landing-zaehlen-3) ───────────────────────
+   Einzelereignisse aelter als LOESCH_MONATE werden geloescht. Vorher werden fehlende Wochenstaende angelegt.
+   Fehlt trotzdem ein Wochenstand, wird nur bis zum Beginn dieser Woche geloescht, damit keine Woche verloren
+   geht, die noch nicht verdichtet ist. Der Wochenstand braucht die Einzelereignisse danach nicht mehr:
+   er wird einmal je abgeschlossene Woche geschrieben (ON CONFLICT DO NOTHING) und nie neu gerechnet. */
+function loeschGrenzeTag(heute) {
+  const t = new Date(heute + 'T12:00:00Z'); t.setUTCMonth(t.getUTCMonth() - LOESCH_MONATE); return t.toISOString().slice(0, 10);
+}
+/* reine Rechnung: bis zu welchem Tag (ausschliesslich) darf geloescht werden */
+function loeschBis(heute, vorhandeneWochen) {
+  const grenze = loeschGrenzeTag(heute);
+  const da = new Set(vorhandeneWochen || []);
+  const aktuell = montag(heute);
+  for (let w = montag(ZAEHL_BEGINN); w < aktuell && w < grenze; w = plusTage(w, 7)) {
+    if (plusTage(w, 7) > grenze) break;      /* Woche reicht ueber die Grenze: ihre Ereignisse bleiben ohnehin */
+    if (!da.has(w)) return w;                /* nicht verdichtet: nur bis davor loeschen */
+  }
+  return grenze;
+}
+async function loeschen(db, heute, opt) {
+  opt = opt || {};
+  heute = heute || new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  for (let i = 0; i < 10; i++) { if ((await wochenNachtragen(db, heute)) < 8) break; }
+  const vorhanden = (await db.query('SELECT woche::text AS w FROM landing_wochenstand')).rows.map((x) => x.w.slice(0, 10));
+  const bis = loeschBis(heute, vorhanden);
+  const grenze = bis + 'T00:00:00+01:00';
+  if (opt.trocken) {
+    const r = await db.query('SELECT COUNT(*) AS n FROM landing_events WHERE created_at < $1', [grenze]);
+    return { bis, geloescht: 0, waeren: Number(r.rows[0].n) };
+  }
+  const r = await db.query('DELETE FROM landing_events WHERE created_at < $1', [grenze]);
+  return { bis, geloescht: r.rowCount || 0 };
+}
+function starteTakt(pool) {
+  const _ts = require('../utils/taktSperre');
+  const lauf = _ts.takt('landingLoeschen', function () {
+    return loeschen(pool).then(function (r) { if (r.geloescht) console.log('[landing-loeschen] ' + r.geloescht + ' Ereignisse vor ' + r.bis + ' gelöscht'); })
+      .catch(function (e) { console.error('[landing-loeschen] Fehler:', e.message); });
+  });
+  setTimeout(lauf, 7 * 60 * 1000);
+  setInterval(lauf, 24 * 60 * 60 * 1000);
+}
+
+module.exports = { ZAEHL_V3, LOESCH_MONATE, loeschGrenzeTag, loeschBis, loeschen, starteTakt,
+  klickGruppe, ZAEHL_BEGINN, ZAEHL_V2, ABSCHNITTE, SITZUNGS_SQL, herkunft, sitzung, auswerten, empfehlungen, wochenstand,
   montag, plusTage, umwandlung, sitzungen, wochenNachtragen, wochen };

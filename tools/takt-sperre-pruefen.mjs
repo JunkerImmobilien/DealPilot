@@ -158,6 +158,19 @@ for (const [basis, modPfad, esm] of [['backend/src', 'backend/src/utils/taktSper
   ok(basis + ': ' + n + ' Aufrufe mit Takt-Namen abgeglichen');
 }
 
+/* ── B3 · Löschfrist der Landing-Zählung (landing-zaehlen-3, 30.11.2026) ──
+ * Marcel 30.11.2026: Einzelereignisse nach 12 Monaten löschen. Der Takt muss im Server gestartet werden,
+ * sonst läuft die Frist nie (wie partnerFristen bis v3931). */
+console.log('B3 · Löschtakt der Landing-Zählung');
+{
+  const ts = require(path.join(WURZEL, 'backend/src/utils/taktSperre.js'));
+  const la = fs.readFileSync(path.join(WURZEL, 'backend/src/services/landingAuswertung.js'), 'utf8');
+  const ix = fs.readFileSync(path.join(WURZEL, 'backend/src/index.js'), 'utf8');
+  if (ts.SCHLUESSEL.landingLoeschen != null) ok('landingLoeschen in SCHLUESSEL (' + ts.SCHLUESSEL.landingLoeschen + ')'); else rot('landingLoeschen fehlt in SCHLUESSEL');
+  if (/takt\('landingLoeschen'/.test(la) && /DELETE FROM landing_events/.test(la)) ok('landingAuswertung.js löscht unter takt(\'landingLoeschen\')'); else rot('landingAuswertung.js: Löschung nicht unter takt(\'landingLoeschen\')');
+  if (/require\('\.\/services\/landingAuswertung'\)\.starteTakt\(/.test(ix)) ok('index.js startet den Löschtakt'); else rot('index.js startet den Löschtakt nicht');
+}
+
 /* ── C · echte Datenbank ──────────────────────────────────────────────── */
 if (process.argv.includes('--live')) {
   const server = (process.argv.find((a) => a.startsWith('--server=')) || '--server=root@116.203.214.11').slice(9);

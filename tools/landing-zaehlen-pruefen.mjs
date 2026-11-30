@@ -17,6 +17,10 @@
  *   H  Empfehlungen: Schwellen, Zahlen, kein Gedankenstrich, kein Semikolon
  *   I  Admin-Route nur fuer Admins, Wochenstand
  *   K  Gegenproben zu E bis H
+ *   landing-zaehlen-3 (30.11.2026, Marcel „ja ok weiter“ zu Variante B):
+ *   L  kein Zugriff auf sessionStorage, localStorage, Cookie oder IndexedDB, Kennung nur im Speicher,
+ *      Folgeseiten (referrer 'intern') zaehlen nicht als Besucher, interne Links melden sich als 'weiter'
+ *   M  Loeschfrist 12 Monate: Grenze, nie eine unverdichtete Woche, Takt, Gegenproben
  * RC 0 = sauber. --still: nur bei Rot ausgeben.
  */
 import fs from 'node:fs';
@@ -51,7 +55,7 @@ ok(/besucher-zaehlen\.js/.test(dp2) && /__dpZaehlen/.test(dp2), 'B dp2.js lädt 
 const bz = lies(path.join(L, 'besucher-zaehlen.js'));
 ok(/\/api\/v1\/track/.test(bz), 'B besucher-zaehlen.js sendet an /api/v1/track');
 ok(['pageview', 'section', 'exit', 'scroll', 'cta'].every((t) => bz.indexOf("'" + t + "'") >= 0), 'B Ereignisse pageview, scroll, section, cta, exit');
-ok(!/document\.cookie|localStorage/.test(bz), 'B anonym: kein Cookie, kein localStorage (nur sessionStorage im Tab)');
+ok(!/document\.cookie|localStorage|sessionStorage/.test(bz.replace(/\/\*[\s\S]*?\*\//g, '')), 'B anonym: kein Cookie, kein localStorage, kein sessionStorage');
 
 /* C */
 const tr = lies(path.join(R, 'backend', 'src', 'routes', 'track.js'));
@@ -77,7 +81,8 @@ function datenschutz(t, z, m) {
   if (/\bip\b|user_agent/i.test(m.replace(/--.*$/gm, '').split('CREATE INDEX')[0])) f.push('Tabelle hat IP/User-Agent-Spalte');
   const code = z.replace(/\/\*[\s\S]*?\*\//g, '');
   if (/document\.cookie|localStorage|navigator\.userAgent|toDataURL|getContext\(|deviceMemory|hardwareConcurrency/.test(code)) f.push('Zaehlskript nutzt Cookie, localStorage oder Fingerabdruck-Merkmale');
-  if (!/sessionStorage/.test(code)) f.push('Sitzungskennung nicht im sessionStorage');
+  /* landing-zaehlen-3: nichts im Geraet speichern oder lesen (§ 25 TDDDG) */
+  if (/sessionStorage|indexedDB|caches\.|serviceWorker/.test(code)) f.push('Zaehlskript speichert oder liest im Browser (sessionStorage/IndexedDB/Cache)');
   return f;
 }
 const ds = datenschutz(tr, bz, mig);
@@ -169,6 +174,40 @@ ok(abschnittsFehler([...startAbschnitte].reverse(), LA.ABSCHNITTE).length > 0, '
 ok(datenschutz(tr.replace('utm_campaign)', 'utm_campaign, ip)'), bz, mig).length > 0, 'K3 Gegenprobe: IP im INSERT wird rot');
 ok(datenschutz(tr, bz + '\ndocument.cookie="x";', mig).length > 0, 'K4 Gegenprobe: Cookie im Skript wird rot');
 ok(/[–—;]/.test('a – b'), 'K5 Gegenprobe: Gedankenstrich wird erkannt');
+
+/* L · keine Speicherung im Browser (landing-zaehlen-3) */
+const bzCode = bz.replace(/\/\*[\s\S]*?\*\//g, '');
+ok(/var sid = Date\.now\(\)/.test(bzCode) && !/getItem|setItem/.test(bzCode), 'L1 Kennung nur im Speicher der Seite, kein getItem/setItem');
+ok(datenschutz(tr, bz.replace('var sid = Date.now()', "var sid = sessionStorage.getItem('dp_sid') || Date.now()"), mig).length > 0, 'L2 Gegenprobe: sessionStorage im Skript wird rot');
+ok(/return 'intern'/.test(bzCode) && /g = 'weiter'/.test(bzCode), 'L3 Skript meldet Folgeseiten (intern) und interne Links (weiter)');
+ok(LA.herkunft({ referrer: 'intern' }) === 'Folgeseite' && LA.klickGruppe('weiter:Ratgeber') === 'weiter', 'L4 Auswertung kennt Folgeseite und weiter');
+{
+  const rr = [];
+  for (let i = 0; i < 40; i++) rr.push(z({ session_id: 'n' + i, ende: 3, referrer: 'search', utm: null, kampagne: null }));
+  for (let i = 0; i < 10; i++) rr.push(z({ session_id: 'f' + i, ende: 20, einstieg: '/preise.html', pfade: ['/preise.html'], referrer: 'intern', utm: null, kampagne: null }));
+  for (let i = 0; i < 5; i++) rr.push(z({ session_id: 'w' + i, ende: 6, klicks: ['weiter:Ratgeber'], referrer: 'search', utm: null, kampagne: null }));
+  const kk = LA.auswerten(rr, { vonTag: '2026-12-01' });
+  ok(kk.gesamt.n === 45 && kk.folgeseiten === 10, 'L5 Folgeseiten zaehlen nicht als Besucher (45 Besucher, 10 Folgeseiten; ist ' + kk.gesamt.n + '/' + kk.folgeseiten + ')');
+  ok(!kk.nachHerkunft.some((h) => h.herkunft === 'Folgeseite'), 'L6 Folgeseite erscheint nicht als Herkunft');
+  ok((kk.seiten.find((x) => x.pfad === '/preise.html') || {}).n === 10, 'L7 Folgeseiten zaehlen in den Seiten mit');
+  ok((kk.absprung.find((x) => x.id === 'hero') || {}).n === 40, 'L8 Klick auf einen internen Link gilt nicht als Absprung (40 statt 45)');
+  ok(LA.wochenstand(kk).folgeseiten === 10, 'L9 Wochenstand fuehrt Folgeseiten');
+  const hin = LA.empfehlungen(kk, { vonTag: '2026-11-23' }).find((e) => /ohne Speicherung im Browser/.test(e.titel));
+  ok(!!hin && !/[–—;]/.test(hin.titel + hin.text), 'L10 Hinweis zur Umstellung fuer Zeitraeume vor dem 01.12.2026, ohne Gedankenstrich');
+  ok(!LA.empfehlungen(kk, { vonTag: '2026-12-01' }).some((e) => /ohne Speicherung im Browser/.test(e.titel)), 'L11 ab 01.12.2026 kein Umstellungshinweis');
+}
+
+/* M · Loeschfrist 12 Monate */
+ok(LA.LOESCH_MONATE === 12 && LA.loeschGrenzeTag('2027-12-15') === '2026-12-15', 'M1 Grenze = heute minus 12 Monate');
+{
+  const alle = []; for (let w = LA.montag(LA.ZAEHL_BEGINN); w < '2028-01-01'; w = LA.plusTage(w, 7)) alle.push(w);
+  ok(LA.loeschBis('2027-12-15', alle) === '2026-12-15', 'M2 alle Wochen verdichtet: Loeschung bis zur Grenze');
+  ok(LA.loeschBis('2027-12-15', alle.filter((w) => w !== '2026-11-30')) === '2026-11-30', 'M3 Gegenprobe: fehlt ein Wochenstand vor der Grenze, nur bis vor diese Woche');
+  ok(LA.loeschGrenzeTag('2026-12-01') < LA.ZAEHL_BEGINN && LA.loeschBis('2026-12-01', []) === LA.loeschGrenzeTag('2026-12-01'), 'M4 heute liegt die Grenze vor Beginn der Zaehlung');
+}
+const laText = n2(path.join(R, 'backend', 'src', 'services', 'landingAuswertung.js'));
+ok(/DELETE FROM landing_events WHERE created_at < \$1/.test(laText) && /takt\('landingLoeschen'/.test(laText), 'M5 Loeschung unter takt(landingLoeschen)');
+ok(/landingAuswertung'\)\.starteTakt\(pool\)/.test(n2(path.join(R, 'backend', 'src', 'index.js'))), 'M6 index.js startet den Loeschtakt');
 
 console.log((rot ? 'ROT · ' + rot + ' Befund(e), ' : 'SAUBER · ') + gruen + ' Prüfpunkte grün');
 process.exit(rot ? 1 : 0);
