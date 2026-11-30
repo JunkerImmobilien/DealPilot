@@ -912,7 +912,7 @@ function loadData(d) {
        (Z. 150) und wird gespeichert - aber diese Zeile kannte den
        dritten nicht und warf ihn beim Laden stumm auf `prog`.
 
-       Wer Aus Wohnungen" waehlte, speicherte und neu lud, bekam die
+       Wer „Aus Wohnungen" waehlte, speicherte und neu lud, bekam die
        geometrische Progression zu sehen. Ohne Meldung, ohne Luecke -
        nur eine andere Zahl.
 
@@ -2182,7 +2182,7 @@ async function renderSaved(opts) {
         '<div class="sbc-top-body">' +
           '<div class="sbc-top-line1">' +
             seqHtml +
-            /* v2036 - HIER STAND DER DREH-KNOPF. Marcel: vielleicht
+            /* v2036 - HIER STAND DER DREH-KNOPF. Marcel: „vielleicht
                machen wir oben dann einen Umschalter ... dann bleiben die
                Karten wie sie sind."
 
@@ -2813,7 +2813,7 @@ function _resetUiAfterDelete() {
 // ══════════════════════════════════════════════════
 /* v2045 - EINE Beschaffung fuer beide Sicherungswege.
 
-   Marcel: pass die DealPilot-Sicherung an." Beide Wege - alle und
+   Marcel: „pass die DealPilot-Sicherung an." Beide Wege - alle und
    einzeln - holen dasselbe Paket vom Server: Objekte PLUS Lexikon,
    Score-Stufen, Einheiten-Hinweise, Projektwissen und die eigene
    Ergaenzung. Die Datei bleibt `.dpkt` und ist damit beides:
@@ -2949,7 +2949,7 @@ async function exportSingleObjectJson(objId) {
     return;
   }
   if (!objId) { toast('⚠ Kein Objekt ausgewählt'); return; }
-  /* v2045 - dasselbe Paket wie bei alle", nur auf ein Objekt
+  /* v2045 - dasselbe Paket wie bei „alle", nur auf ein Objekt
      gefiltert. Das Lexikon bleibt dabei vollstaendig: eine
      Einzeldatei ohne Lexikon waere wieder nur eine Liste aus
      Kuerzeln. */
@@ -3307,7 +3307,7 @@ async function importJSON(inp) {
 
          `Array.isArray(data) ? data : [data]` haette das umhuellte
          Paket als EIN Objekt importiert - DealPilot haette ein
-         Objekt namens lexikon" angelegt.
+         Objekt namens „lexikon" angelegt.
 
          Alte Dateien (reines Array) laufen unveraendert durch. Das
          ist keine Hoeflichkeit, sondern Pflicht: es gibt

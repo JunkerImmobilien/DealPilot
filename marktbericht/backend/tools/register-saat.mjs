@@ -217,7 +217,7 @@ console.log('Kennzahlen:', Object.keys(nachKennzahl).sort()
    unterscheidende Angabe nicht in den Schlüssel gelegt. Das zu melden,
    NACHDEM einer den anderen gelöscht hat, hilft niemandem. */
 const _schl = (m) => [m.land_code, m.ags, m.kennzahl, m.zweig || 'standard',
-  (m.berichtsjahr == null ? -1 : m.berichtsjahr), m.quelle_url].join('');
+  (m.berichtsjahr == null ? -1 : m.berichtsjahr), m.quelle_url].join('\u0001');
 const _nachSchl = new Map();
 saetze.forEach((m) => {
   const k = _schl(m);

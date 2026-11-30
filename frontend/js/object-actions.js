@@ -2590,7 +2590,7 @@
       /* Schreibweisen sind keine Abweichung: „Hermannstr" = „Hermannstraße",
          „Eigentumswohnung" = „Eigentumswohnung (ETW)" (gemessen 14.10.2026
          am Hüllhorst-Gutachten: zwei Fehlalarme von fünf). */
-      var nt = function (x) { return String(x == null ? '' : x).toLowerCase().replace(/stra(ss|ß)e/g, 'str').replace(/str\./g, 'str').replace(/[^a-z0-9äöüß]/g, ''); };
+      var nt = function (x) { return String(x == null ? '' : x).toLowerCase().replace(/stra(ss|ß)e\b/g, 'str').replace(/str\./g, 'str').replace(/[^a-z0-9äöüß]/g, ''); };
       var gleichText = function (x, y) { x = nt(x); y = nt(y); return x === y || (x.length > 3 && y.length > 3 && (x.indexOf(y) === 0 || y.indexOf(x) === 0)); };
       if (el && el.tagName === 'SELECT') { if (String(el.value) === String(neu) || gleichText(ist, it.value) || gleichText(el.value, neu)) return; }
       else {
