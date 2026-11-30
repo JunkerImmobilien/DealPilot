@@ -2237,62 +2237,30 @@ router.post('/marktzinsen/uebernehmen', requireAdmin, async (req, res) => {
   catch (e) { res.status(502).json({ error: 'mb-Backend nicht erreichbar: ' + e.message }); }
 });
 
+/* landing-zaehlen-2 (30.11.2026) · Auswertung mit Zeitraum (von/bis, Tage oder seit Beginn), Einordnung je Sitzung,
+   Trichter, Absprung, Herkunft, Geraet, Klicks, Umwandlung, Wochenstand und regelbasierten Empfehlungen.
+   Rechnung in services/landingAuswertung.js (Pruefer tools/landing-zaehlen-pruefen.mjs). Nur Summen verlassen den Server. */
 router.get('/landing-analytics', requireAdmin, async (req, res) => {
   const db = req.app.get('db');
-  let days = parseInt(req.query.days, 10); if (!days || days < 1 || days > 365) days = 30;
-  const since = `NOW() - INTERVAL '${days} days'`;
+  const LA = require('../services/landingAuswertung');
+  const tagOk = (t) => /^\d{4}-\d{2}-\d{2}$/.test(String(t || ''));
+  const heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  let vonTag, bisTag;
+  if (req.query.alles === '1') { vonTag = LA.ZAEHL_BEGINN; bisTag = heute; }
+  else if (tagOk(req.query.von)) { vonTag = req.query.von; bisTag = tagOk(req.query.bis) ? req.query.bis : heute; }
+  else {
+    let days = parseInt(req.query.days, 10); if (!days || days < 1 || days > 365) days = 30;
+    bisTag = heute; vonTag = LA.plusTage(heute, -(days - 1));
+  }
+  if (bisTag < vonTag) { const x = vonTag; vonTag = bisTag; bisTag = x; }
+  const von = vonTag + 'T00:00:00+01:00', bis = LA.plusTage(bisTag, 1) + 'T00:00:00+01:00';
   try {
-    const kpi = await db.query(
-      `SELECT
-         COUNT(DISTINCT session_id) FILTER (WHERE event_type='pageview') AS visitors,
-         COUNT(*) FILTER (WHERE event_type='pageview') AS pageviews,
-         AVG(value) FILTER (WHERE event_type='exit' AND value IS NOT NULL) AS avg_duration
-       FROM landing_events WHERE created_at > ${since}`);
-    // Bounce = Sessions mit hoechstens 1 gesehener Section
-    const bounce = await db.query(
-      `WITH s AS (
-         SELECT session_id, COUNT(DISTINCT section) AS secs
-         FROM landing_events WHERE created_at > ${since} AND event_type='section' GROUP BY session_id),
-       v AS (SELECT DISTINCT session_id FROM landing_events WHERE created_at > ${since} AND event_type='pageview')
-       SELECT
-         (SELECT COUNT(*) FROM v) AS total,
-         (SELECT COUNT(*) FROM v WHERE session_id NOT IN (SELECT session_id FROM s WHERE secs>1)) AS bounced`);
-    const timeline = await db.query(
-      `SELECT to_char(date_trunc('day', created_at),'DD.MM') AS day,
-              COUNT(DISTINCT session_id) FILTER (WHERE event_type='pageview') AS visitors
-       FROM landing_events WHERE created_at > ${since}
-       GROUP BY date_trunc('day', created_at) ORDER BY date_trunc('day', created_at)`);
-    const funnel = await db.query(
-      `SELECT section, COUNT(DISTINCT session_id) AS sessions
-       FROM landing_events WHERE created_at > ${since} AND event_type='section' AND section IS NOT NULL
-       GROUP BY section ORDER BY sessions DESC LIMIT 12`);
-    const dropoff = await db.query(
-      `SELECT section, COUNT(*) AS n FROM landing_events
-       WHERE created_at > ${since} AND event_type='exit' AND section IS NOT NULL
-       GROUP BY section ORDER BY n DESC LIMIT 10`);
-    const cta = await db.query(
-      `SELECT section, COUNT(*) AS n FROM landing_events
-       WHERE created_at > ${since} AND event_type='cta' GROUP BY section ORDER BY n DESC LIMIT 12`);
-    const devices = await db.query(
-      `SELECT COALESCE(device,'?') AS device, COUNT(DISTINCT session_id) AS n
-       FROM landing_events WHERE created_at > ${since} AND event_type='pageview' GROUP BY device ORDER BY n DESC`);
-    const referrers = await db.query(
-      `SELECT COALESCE(referrer,'?') AS referrer, COUNT(DISTINCT session_id) AS n
-       FROM landing_events WHERE created_at > ${since} AND event_type='pageview' GROUP BY referrer ORDER BY n DESC LIMIT 10`);
-    const bk = bounce.rows[0] || {};
-    const bounceRate = (bk.total > 0) ? (Number(bk.bounced) / Number(bk.total) * 100) : null;
-    res.json({
-      days,
-      kpis: { visitors: Number(kpi.rows[0].visitors || 0), pageviews: Number(kpi.rows[0].pageviews || 0),
-              avg_duration: kpi.rows[0].avg_duration != null ? Number(kpi.rows[0].avg_duration) : null,
-              bounce_rate: bounceRate },
-      timeline: timeline.rows.map(r => ({ day: r.day, visitors: Number(r.visitors) })),
-      funnel: funnel.rows.map(r => ({ section: r.section, sessions: Number(r.sessions) })),
-      dropoff: dropoff.rows.map(r => ({ section: r.section, n: Number(r.n) })),
-      cta: cta.rows.map(r => ({ section: r.section, n: Number(r.n) })),
-      devices: devices.rows.map(r => ({ device: r.device, n: Number(r.n) })),
-      referrers: referrers.rows.map(r => ({ referrer: r.referrer, n: Number(r.n) }))
-    });
+    const rows = await LA.sitzungen(db, von, bis);
+    const umw = await LA.umwandlung(db, von, bis);
+    const k = LA.auswerten(rows, { umwandlung: umw, vonTag });
+    await LA.wochenNachtragen(db, heute);
+    const wochen = await LA.wochen(db);
+    res.json({ zeitraum: { von: vonTag, bis: bisTag, zaehl_beginn: LA.ZAEHL_BEGINN, zaehl_v2: LA.ZAEHL_V2 }, ...k, wochen });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
