@@ -60,7 +60,8 @@
           umlage559: so.umlage559 && zahl(so.umlage559.monat) > 0.5 ? r2(zahl(so.umlage559.monat)) : 0 };
         /* M1a · zulässig mit der Vergleichsmiete der Wohnung (potenzial.js sollZulFuer), das Maximum bleibt b.monat */
         var sz = w.soll_zul;
-        if (sz && sz.miete != null) b.zul = r2(Math.max(ist, zahl(sz.miete)));
+        if (sz) b.zul = sz.miete != null ? r2(Math.max(ist, zahl(sz.miete))) : ist;   /* ohne Spielraum bei der Vergleichsmiete der Wohnung: heute */
+        if (sz) b.evm_qm = zahl(sz.evm_qm) || null;
       }
       var ix = w.index && w.index.ok && w.index.naechste ? w.index.naechste : null;
       if (ix && zahl(ix.miete_neu) > b.monat + 0.5) b = { monat: r2(zahl(ix.miete_neu)), mehr: true, art: 'index', ab: ix.wirksam || '', grenze: 'Indexanpassung' };
@@ -97,7 +98,8 @@
           + eur(b.monat) + ' möglich (plus ' + eur(b.monat - ist) + ' im Monat' + (b.umlage559 ? ', davon ' + eur(b.umlage559) + ' Modernisierungsumlage nach § 559 BGB' : '') + (b.ab ? ', ' + b.ab : '') + ').';
         /* M1a · zulässig vorne, das Maximum mit seiner Bedingung */
         if (b.art === '558' && b.zul != null && b.zul < b.monat - 0.5)
-          s = 'Mieterhöhung zulässig ' + (b.zul > ist + 0.5 ? 'auf ' + eur(b.zul) + ' (plus ' + eur(b.zul - ist) + ' im Monat)' : 'derzeit nicht') + ', das ist die Vergleichsmiete der Wohnung. '
+          s = (b.zul > ist + 0.5 ? 'Mieterhöhung zulässig auf ' + eur(b.zul) + ' (plus ' + eur(b.zul - ist) + ' im Monat), das ist die Vergleichsmiete der Wohnung' + (b.evm_qm ? ' (' + qm(b.evm_qm) + ')' : '') + '. '
+              : 'Mit der Vergleichsmiete der Wohnung' + (b.evm_qm ? ' (' + qm(b.evm_qm) + ')' : '') + ' ist heute keine Mieterhöhung zulässig. ')
             + 'Maximum ' + eur(b.monat) + ' (plus ' + eur(b.monat - ist) + ' im Monat' + (b.ab ? ', ' + b.ab : '') + '), wenn Ausstattung, Lage und Zustand den oberen Wert der Spanne tragen.';
       } else if (vgl > 0 && istQ > vgl + 0.005) {
         s = 'Die Miete liegt bereits über der ortsüblichen Vergleichsmiete (bis ' + qm(vgl) + '). Eine Erhöhung nach § 558 BGB ist nicht möglich.';
@@ -115,9 +117,15 @@
       if (!b.mehr && !(n && n.mehr)) s += ' Mehr ist nur über eine Modernisierung möglich (§ 559 BGB).';
       /* v4290 · Marcel 23.11.2026: die heutige Miete wird nie gesetzt oder gedeckelt gerechnet. Liegt sie über der
          zulässigen Höchstmiete, sagt es der Satz klar, mit dem Risiko. */
-      if (n && istQ > n.qm + 0.005) {
-        ueber = { ist_qm: r2(istQ), max_qm: n.qm, kurz: n.kurz };
-        s += ' Die heutige Miete liegt mit ' + qm(istQ) + ' über der zulässigen Höchstmiete von ' + qm(n.qm) + '. DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Der Mieter kann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. Bitte rechtlich prüfen lassen.';
+      /* M1a · ohne Mietpreisbremse ist das Maximum der Neuvermietung (Marktdurchschnitt, Faktor) KEINE gesetzliche Höchstmiete.
+         Die Warnung gilt dort erst über 120 % der Vergleichsmiete der Wohnung (§ 5 WiStG), mit Bremse wie bisher über der Obergrenze. */
+      var evmW = 0; try { var zmW = (brGilt !== true && P.zielMaxFuer && w.art !== 'gewerbe') ? P.zielMaxFuer(wfl) : null; evmW = zmW && zmW.ziel ? zahl(zmW.ziel.bestand_zulaessig_qm) : 0; } catch (e) { evmW = 0; }
+      var hoechst = n ? (brGilt === true ? n.qm : (evmW > 0 ? r2(evmW * 1.2) : (vgl > 0 ? r2(vgl * 1.2) : 0))) : 0;
+      if (n && hoechst > 0 && istQ > hoechst + 0.005) {
+        ueber = { ist_qm: r2(istQ), max_qm: hoechst, kurz: n.kurz };
+        s += brGilt === true
+          ? ' Die heutige Miete liegt mit ' + qm(istQ) + ' über der zulässigen Höchstmiete von ' + qm(hoechst) + '. DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Der Mieter kann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. Bitte rechtlich prüfen lassen.'
+          : ' Die heutige Miete liegt mit ' + qm(istQ) + ' mehr als 20 % über der Vergleichsmiete' + (evmW > 0 ? ' der Wohnung' : '') + ' (120 % sind ' + qm(hoechst) + '). Wurde dabei ein geringes Angebot an Wohnungen ausgenutzt, kann eine Mietpreisüberhöhung nach § 5 WiStG vorliegen. Der Mieter kann dann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Bitte rechtlich prüfen lassen.';
       }
     }
     return {
@@ -151,6 +159,6 @@
   function wieHtml() {
     return '<details class="dp-mmax-wie"><summary>Wie wir die maximale Miete ermitteln</summary><p>' + WIE + '</p></details>';
   }
-  g.DpMieteMax = { VERSION: 'v5190m1a', alle: alle, einheit: einheit, rechne: rechne, wieHtml: wieHtml, WIE: WIE };
+  g.DpMieteMax = { VERSION: 'v5190m1b', alle: alle, einheit: einheit, rechne: rechne, wieHtml: wieHtml, WIE: WIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = g.DpMieteMax;
 })(typeof window !== 'undefined' ? window : globalThis);
