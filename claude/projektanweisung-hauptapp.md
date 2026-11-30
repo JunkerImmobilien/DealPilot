@@ -45986,3 +45986,36 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Prod (gelesen per curl): version.json patch 261, die vier Dateien liefern den neuen Text bzw. Code aus, im Backend-Container steht der neue rnd-calc.
   - Sicherung: /root/backups/haupt-20261129-2048.sql.gz (7,3 MB) und mb-20261129-2048.sql.gz (31 MB).
 - **Rest:** Die drei Commits auf main sind Cherry-Picks, beim nächsten Rückmerge main → staging die Buster nach der Regel „der neuere Stand“ setzen.
+
+### Prod · landing-videothek-18 · Videothek auf die abgenommenen Videos vom 30.11.2026 (V2, 30.11.2026)
+- **Was:**
+  - Marcel hat am 30.11. die 26 Videos aus `Dateien/Messe/Videos/2026-11-26/v1/` abgenommen („videos kannst du auf prod ausrollen“).
+  - Ersetzt in `videos.json`: Ü1, Ü2, 02, 03, 10a, 11 bis 15, 21, 25 bis 28, 30. Modul 30 ist nicht mehr `geplant`.
+  - Ü3: die neuen Kapitel 6 und 8 bis 10 sind an die alte Aufnahme (v3730) angesetzt, Schnitt an den Tonzeilen q60, q66 und q80. Die Kapitelzeiten in 8 bis 10 kommen aus einem Tonabgleich der Sprecherdateien mit dem Clip (r ≥ 0,98). Kapitel 7 zeigt weiter die Oberfläche vom 19.11.
+  - Neu: Spot 2 „Das Haus hab ich. Im Bestand“ (Überblick) sowie die Module 31 bis 36 (Objekt-Cockpit, Jahresabgleich, Belege, EK-Rendite, ViVi, Deal-Check).
+  - M04 kommt nicht in die Videothek, es ist durch Modul 30 abgelöst.
+  - Dateien: `dealpilot-<id>-v1130.mp4` (ohne Ton) und `-v1130-sprecher.mp4` per scp in `medien/videothek/`. Die Vorschaubilder `-v1130.webp` liegen im Git.
+  - Kapitel und Texte: Kapitel aus Tonzeilen und Schnittliste. Wo die alten Kapitel noch passen, bleiben die alten Titel. Die Texte der stark gekürzten Module 11, 12, 13, 15, 21, 26 und 28 sind neu geschrieben.
+  - Landing-Zahlen: 45 Videos, 3,1 Stunden. Neuer Buster `landing-videothek-18` für `dp2-live.js` und `videos.json`.
+  - Google-Ablage `G:\Meine Ablage\DealPilot\Werbung\Videos-2026-11-26\` und der Tagesordner `2026-11-26/` tragen jetzt die v1-Fassungen, alle 26 md5-gleich.
+  - Gelöscht nach der Abnahme: die gesperrte M10a-Altfassung (scratchpad `_gesperrt`) sowie `roh-10a.mp4` und `schnitt-10a.mp4`.
+- **Commit:** staging `e78ebbcee`, main `be8053a52` (Cherry-Pick, nur Landing, ohne Versionssprung).
+- **Nachweis:**
+  - Headless-Chrome auf Staging und Prod (`/videothek.html`): 45 Karten, keine Überbreite. Alle 48 neuen MP4 laden mit 1920×1080, spielen an, und ihre Dauer liegt bei ±2 s zum Eintrag. Das letzte Kapitel liegt vor dem Ende.
+  - Der Deeplink `?v=modul-36-deal-check` öffnet das Kino.
+  - Alle Video- und Bild-URLs antworten mit 206. Die md5 lokal, auf Staging und auf Prod sind gleich (48 Dateien).
+  - Die Startseite auf Prod zeigt 45 Videos. `buster-ebenen-pruefen` ist SAUBER.
+- **Sicherung:** `/root/backups/videos-20261130/` auf Prod mit den abgelösten Dateien und der alten `videos.json` (49 Dateien, 778 MB).
+- **Rest:**
+  - Die alten MP4 bleiben auf beiden Servern liegen, Aufräumen nach Marcels OK.
+  - Die Bauchbinde „Bericht 246.000 € (Vergleichswert)“ in M04/M30 wartet auf Marcels Antwort.
+  - Der Ton von Modul 26 sagt „bis zum Oberwert des Mietspiegels“. Kommt die Mietlogik M1 (zulässig = Mittelwert), passt die Stelle nicht mehr ganz.
+
+### Rollout 1.0.266 · landing-steuerbild-1 · Steuerbilder der Landing mit heutiger Steuergrafik (L2, 30.11.2026)
+- **Was:** Marcel 30.11.: „auf der landingpage ist noch alte steuer chart angezeigt beim bild“. Neu aufgenommen auf Staging (Konto app-bilder@landing-bilder.dealpilot.test, Kurz-Token, eigener Headless-Chrome Port 9801, Speichern stumm):
+  - `assets/dp-strecke/05-steuer.webp` (1600×900) und `-1100.webp`: Karte „Verlauf mit Steuern“ der Hölderlinstr. 1 (Kopie), Ausschnitt mit Faktor 1,268, Nachbarn nur in der Aufnahme unsichtbar. Auszug Etappe 06 im Streifen `[200,0,14]` → `[190,0,8]` (Überschrift „Ab 2031 zahlst du Steuer“ und Linie „ab hier Steuer“).
+  - `assets/app-bilder/16-steuerverlauf.webp` (leistungsumfang.html, 1280×800 bei DPR 1,5): Am Quittengarten 12 (Kopie), Kopf des Steuerverlaufs auf 168 px, Anschrift geblurrt, Konto demo@example.com, Figur aus.
+  - Buster `landing-steuerbild-1`, `landing-faecher.js` mit Endung `-st1` (Prod `zahlen-raus-1-v5130kk6-st1`, Staging `…v5190m1a-st1`).
+- **Commit:** Staging 4499cd6f0, Prod df07cd0ff + 9d0a28ff5 (Version 1.0.266), Rückmerge 01fb587e6.
+- **Nachweis:** Staging und Prod im Browser bei 1600 und 390 px: `img[data-bild=5]` 1600 px natürlich geladen, Streifen-Kacheln laden `05-steuer-1100.webp?v=landing-steuerbild-1`, Auszug 190 % / 0 % 8 %, leistungsumfang 1920 px. Prod-Sicherung der alten Bilder `/root/backups/landing-steuerbild-20261130-*/`.
+- **Rest:** Die Videothek-Titelbilder von M27 (`dealpilot-modul-27-steuerverlauf-mit-wendepunkt*.webp`) zeigen noch die alte Grafik. Sie gehören zu den Videos (Fork V2).
