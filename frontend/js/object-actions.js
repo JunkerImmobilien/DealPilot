@@ -3451,6 +3451,18 @@
         var iE = -1; M.einheiten.forEach(function (e, i) { if (iE < 0 && e && er.einheit && nrN(e.nr) === nrN(er.einheit)) iE = i; });
         if (iE < 0) { _importHinweise.push('Mieterhöhung ' + (er.einheit || '') + ': keine passende Wohnung gefunden, bitte im Fenster „Einheiten erfassen" eintragen.'); return null; }
         var eu = M.einheiten[iE]; eu.erhoehungen = (Array.isArray(eu.erhoehungen) ? eu.erhoehungen : []).filter(function (y) { return y && y.datum !== er.datum; }).concat([neuE.eintrag]);
+        /* v5220t1a · Testobjekt MFH 30.11.2026: die eingelesene Erhöhung (WE 1: 610 → 665 € ab 01.06.2025) stand in der Liste,
+           „Letzte Erhöhung“ der Wohnung blieb aber auf 01.03.2023 - Sperrfrist und Kappung rechneten mit dem alten Datum.
+           Von Hand setzt die jüngste Erhöhung das Feld (mieterhoehungen.js einheitBinden), jetzt auch beim Einlesen.
+           Die Ist-Miete bleibt wie von Hand: sie wird nicht still geändert, der Hinweis nennt den Weg. */
+        try {
+          var aE = E.ableiten ? E.ableiten(eu.erhoehungen) : null;
+          if (aE && aE.letzte) eu.mv_letzte_erhoehung = aE.letzte;
+          if (aE && aE.betrag != null) eu.mv_letzte_erhoehung_betrag = String(aE.betrag).replace('.', ',');
+          var _istE = parseFloat(String(eu.ist == null ? '' : eu.ist).replace(',', '.')), _heuteE = new Date().toISOString().slice(0, 10);
+          if (aE && aE.miete_zuletzt > 0 && neuE.eintrag.datum <= _heuteE && isFinite(_istE) && Math.abs(_istE - aE.miete_zuletzt) >= 0.5)
+            _importHinweise.push('Wohnung ' + (eu.nr || (iE + 1)) + ': die Ist-Miete steht noch auf ' + _istE.toLocaleString('de-DE') + ' €, nach der Erhöhung gelten ' + aE.miete_zuletzt.toLocaleString('de-DE') + ' €. Im Fenster „Einheiten erfassen“ bei der Wohnung eintragen.');
+        } catch (eA) {}
       } else {
         var dO = window._currentObjData; if (!dO) return null;
         dO._erhoehungen = (Array.isArray(dO._erhoehungen) ? dO._erhoehungen : []).filter(function (y) { return y && y.datum !== er.datum; }).concat([neuE.eintrag]);
