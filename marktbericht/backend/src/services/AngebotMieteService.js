@@ -84,7 +84,7 @@ export function messungAus(lev, ref, jetzt = new Date(), art = 'miete') {
    (Abschlag: 1.875 Zeilen, 97 verschiedene). Dieselbe Kennzahl am selben Ort im selben Monat zählt einmal. */
 const SPALTEN = ['jahr', 'monat', 'ags', 'land', 'objektart', 'wfl_klasse', 'bj_klasse', 'median_eur_qm', 'q25_eur_qm',
   'q75_eur_qm', 'n', 'radius_m', 'gruppe', 'zeitfenster_monate', 'erbbau', 'quelle'];
-export const GLEICH = ['jahr', 'monat', 'ags', 'objektart', 'wfl_klasse', 'bj_klasse', 'median_eur_qm', 'n', 'radius_m'];
+export const GLEICH = ['jahr', 'monat', 'ags', 'objektart', 'wfl_klasse', 'bj_klasse', 'median_eur_qm', 'n', 'radius_m', 'gruppe'];   /* gruppe seit v5320g2 */
 export function einfuegeSql(art) {
   const t = TABELLE[art];
   if (!t) throw new Error('unbekannte Art ' + art);
@@ -97,14 +97,48 @@ export function einfuegeSql(art) {
           WHERE NOT EXISTS (SELECT 1 FROM ${t} x WHERE ${gleich})`;
 }
 
-/** Eine Messung protokollieren (fire and forget, Fehler brechen den Bericht nie). */
+/* v5320g2 · MEHRERE WERTE JE ABRUF (Marcel 30.11.2026: „bei geomap abruf auch vergleichmieten und vergleichsobjekte
+   … da hätten wir zu jedem abruf gleich mehrere werte“). Gemessen 30.11.2026: GeoMap liefert je Abruf die Kennzahl
+   (Median, Quartile, n über alle passenden Angebote, Miete Median n = 62, Kauf n = 46 auf Staging) und NUR beim Kauf
+   eine Liste von Vergleichsobjekten (GEOMAP_REPORT_LISTINGS = 10, Staging und Prod). Für die Miete gibt es keine
+   Liste. Die Kauf-Vergleichsobjekte verteilen sich im Median auf 5 Klassen (Fläche × Baujahr), weil der Suchfilter
+   breiter ist als eine Zensus-Klasse. Daraus werden je GRÖSSENKLASSE zusammengefasste Zeilen (Median, Quartile, n),
+   nur ab MIN_VERGLEICH_N Angeboten: eine Zeile mit einem Angebot wäre ein Rohangebot. Nichts Einzelnes wird
+   gespeichert: kein Preis, keine Adresse, keine PLZ, keine Koordinate, keine ID. Gemessen an 562 Staging-Berichten:
+   1,47 Zeilen je Bericht, 81 % der Vergleichsobjekte stecken in einer Zeile. */
+export const MIN_VERGLEICH_N = 3;
+const _quantil = (a, p) => { const b = a.slice().sort((x, y) => x - y); const i = (b.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+  return b[lo] + (b[hi] - b[lo]) * (i - lo); };
+const _r2 = (x) => Math.round(x * 100) / 100;
+export function vergleichsMessungen(lev, ref, jetzt = new Date()) {
+  const basis = messungAus(lev, ref, jetzt, 'kauf');
+  if (!basis || !Array.isArray(lev.comparables) || !lev.comparables.length) return [];
+  const je = new Map();
+  for (const c of lev.comparables) {
+    const ppsm = Number(c && c.price_per_sqm), kl = wflKlasse(c && c.living_area);
+    if (!(ppsm > 0) || !kl) continue;
+    (je.get(kl) || je.set(kl, []).get(kl)).push(ppsm);
+  }
+  const aus = [];
+  for (const [kl, werte] of je) {
+    if (werte.length < MIN_VERGLEICH_N) continue;
+    aus.push(Object.assign({}, basis, { wfl_klasse: kl, bj_klasse: null, median_eur_qm: _r2(_quantil(werte, 0.5)),
+      q25_eur_qm: _r2(_quantil(werte, 0.25)), q75_eur_qm: _r2(_quantil(werte, 0.75)), n: werte.length, gruppe: 'vergleichsobjekte' }));
+  }
+  return aus;
+}
+
+/** Eine Messung protokollieren (fire and forget, Fehler brechen den Bericht nie). Kauf seit v5320g2 mit den
+    zusammengefassten Vergleichsobjekten je Größenklasse. */
 export async function protokolliere(art, lev, ref) {
   const m = messungAus(lev, ref, new Date(), art);
   if (!m) return false;
-  try {
-    await q(einfuegeSql(art), SPALTEN.map((s) => (m[s] === undefined ? null : m[s])));
-    return true;
-  } catch (e) { return false; }
+  const alle = [m].concat(art === 'kauf' ? vergleichsMessungen(lev, ref, new Date()) : []);
+  let ok = false;
+  for (const z of alle) {
+    try { await q(einfuegeSql(art), SPALTEN.map((s) => (z[s] === undefined ? null : z[s]))); ok = true; } catch (e) { /* nächste Zeile */ }
+  }
+  return ok;
 }
 export const protokolliereMiete = (rent, ref) => protokolliere('miete', rent, ref);   /* v5090 */
 export const protokolliereKauf = (sale, ref) => protokolliere('kauf', sale, ref);     /* v5310g1 */

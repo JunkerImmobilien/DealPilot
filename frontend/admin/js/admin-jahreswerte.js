@@ -132,12 +132,15 @@
     if (a.fehler) return h + '<p class="rg-hint rg-rot">' + esc(a.fehler) + '</p>';
     var lauf = a.letzter_lauf;
     h += '<p class="rg-hint">Aus den Messungen je Abruf der letzten ' + (a.fenster_monate || 12) + ' Monate, einmal im Monat gerechnet'
-      + (lauf ? ', zuletzt am ' + datum(lauf.gelaufen_am) : ', noch kein Lauf') + '. Belastbar ab ' + (a.min_n || 20) + ' Messungen. Noch nicht in der Rechnung.</p>';
+      + (lauf ? ', zuletzt am ' + datum(lauf.gelaufen_am) : ', noch kein Lauf') + '. Belastbar ab ' + (a.min_angebote || 30) + ' Angeboten aus ' + (a.min_abrufe || 5) + ' Abrufen. Abrufe derselben Gemeinde, Größenklasse und desselben Quartals zählen als ein Ausschnitt. Noch nicht in der Rechnung.</p>';
     var k = a.kreise || [];
     if (!k.length) return h + '<p class="rg-sub">Noch keine Kennzahl gerechnet.</p>';
     var zeilen = {};
     k.forEach(function (x) { var s = x.kreis + '|' + x.objektart; (zeilen[s] = zeilen[s] || { kreis: x.kreis, objektart: x.objektart, kz: {}, stand: x.stand }).kz[x.kennzahl] = x; });
-    var zelle = function (x) { return x ? zahl(x.wert) + ' <span class="rg-sub">(' + x.n + (x.belastbar ? ', belastbar' : '') + ')</span>' : '–'; };
+    /* v5320g2 · Angebote nach dem Entdoppeln, Abrufe, Gemeinden */
+    var zelle = function (x) { return x ? zahl(x.wert) + ' <span class="rg-sub" title="Angebote nach dem Entdoppeln · verschiedene Abrufe · Gemeinden">('
+      + (x.n_angebote != null ? x.n_angebote + ' Angebote, ' : '') + (x.abrufe != null ? x.abrufe : x.n) + ' Abrufe' + (x.gemeinden ? ', ' + x.gemeinden + ' Gem.' : '')
+      + (x.belastbar ? ', belastbar' : '') + ')</span>' : '–'; };
     return h + '<table class="data-table rg-tab"><thead><tr><th>Kreis</th><th>Objektart</th>'
       + Object.keys(KZ_NAME).map(function (n) { return '<th>' + KZ_NAME[n] + '</th>'; }).join('') + '<th>Stand</th></tr></thead><tbody>'
       + Object.keys(zeilen).map(function (s) { var z = zeilen[s];
