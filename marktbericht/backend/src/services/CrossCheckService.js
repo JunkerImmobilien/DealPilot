@@ -81,12 +81,15 @@ export function aussenanlagenModell(tab, sw) {
   const pctIst = sw && /^(\d+(?:[.,]\d+)?) %/.test(String(sw.aussenanlagen_herkunft || ''))
     ? _pz(String(sw.aussenanlagen_herkunft).match(/^(\d+(?:[.,]\d+)?)/)[1]) : null;
   const imRahmen = pctIst == null || von == null ? null : (pctIst >= von && pctIst <= bis);
-  const satz = angesetzt
+  const satz = (angesetzt && sw.aussenanlagen_auto)
+    ? 'Außenanlagen nach Modell des Gutachterausschusses (Regelfall ' + pz(pctIst != null ? pctIst : regel) + ' %), weil keine eigene Angabe vorliegt'
+      + (von != null ? '. Spanne des Modells ' + pz(von) + ' bis ' + pz(bis) + ' %' : '') + '. Aufwändige oder einfache Außenanlagen bitte selbst eintragen.'
+    : angesetzt
     ? 'Außenanlagen angesetzt mit ' + sw.aussenanlagen_herkunft + '. Modell des Gutachterausschusses: '
       + modellText + '.' + (imRahmen === false ? ' Der Ansatz liegt außerhalb der Spanne des Modells.' : '')
     : 'Das Modell des Gutachterausschusses setzt Außenanlagen ' + modellText + ' an. Ohne eigene Angabe '
       + 'sind sie hier nicht enthalten, der Sachwert liegt insoweit unter dem Modell. Eintragen unter Außenanlagen.';
-  return { regel_pct: regel, spanne_pct: von != null ? [von, bis] : null, angesetzt, ist_pct: pctIst, im_rahmen: imRahmen, satz };
+  return { regel_pct: regel, spanne_pct: von != null ? [von, bis] : null, angesetzt, automatisch: !!(sw && sw.aussenanlagen_auto), ist_pct: pctIst, im_rahmen: imRahmen, satz };
 }
 
 function kontaktMail(ags, stelle) {
@@ -749,6 +752,7 @@ export const CrossCheckService = {
        * Ein gepflegter Wert aus der Parametertabelle hat Vorrang: die
        * Tabelle ist kuratiert, die Matrix gilt fuer genau einen Kreis. */
       let _swfTab = null;
+      let _aaAuto = null;   /* v5320e3 · Regelansatz Aussenanlagen aus dem Modell, wenn nichts eingetragen */
       /* v1144-SWFELD · Dieselbe Feldverwechslung wie in nhk2010.js:868.
        * Geprüft wurde `.sachwertfaktor`, geliefert wird `.wert` — die Weiche
        * stand deshalb IMMER auf Tabellenweg, auch wenn ein eigener Wert
@@ -848,6 +852,26 @@ export const CrossCheckService = {
             }
           }
         }
+        /* === v5320e3 · AUSSENANLAGEN NACH MODELL AUTOMATISCH (Marcel 30.11.2026: „ja") ==========
+           Nennt das Sachwertmodell des Ausschusses einen Regelansatz fuer die Aussenanlagen und hat der
+           Nutzer weder Betrag noch Prozent eingetragen, gilt der Regelansatz. Der Sachwertfaktor ist aus
+           Sachwerten MIT diesem Ansatz abgeleitet (§ 10 Abs. 1, § 21 Abs. 3 ImmoWertV); ohne ihn lag der
+           Sachwert unter dem Modell. Wie beim Regionalfaktor: erster Lauf neu, Faktor neu nachschlagen,
+           nur uebernehmen, wenn der Ausschuss damit weiter einen Faktor liefert. Nur eine Spanne ohne
+           Regelfall setzt nichts an (kein Wert wird gewaehlt, den das Modell nicht nennt). */
+        if (_swfTab && _swfTab.verfuegbar
+            && !((p && (Number(p.aussenanlagen) > 0 || Number(p.aussenanlagen_pct) > 0)) || Number(ref.aussenanlagen_pct) > 0)) {
+          const _amR = aussenanlagenModell(_swfTab, null);
+          if (_amR && Number(_amR.regel_pct) > 0) {
+            const _sw1aa = nhkSachwert({ ..._ein1, regionalfaktor: _rfSw != null ? _rfSw : _ein1.regionalfaktor,
+              aussenanlagen_pct: Number(_amR.regel_pct), aussenanlagen_modell_auto: true }, _bwSw, null);
+            if (_sw1aa && _sw1aa.vorlaeufiger_sachwert_eur != null) {
+              const _tab3 = mitRegisterStichtag(_wst.eigen ? _wst.iso : null, () => swfNachTabelle({ ..._swfArgs,
+                sachwert_eur: _sw1aa.vorlaeufiger_sachwert_eur, rnd_jahre: _sw1aa.restnutzungsdauer_jahre }));
+              if (_tab3 && _tab3.verfuegbar) { _sw = _sw1aa; _swfTab = _tab3; _aaAuto = Number(_amR.regel_pct); }
+            }
+          }
+        }
         if (_swfTab && _swfTab.verfuegbar) {
           /* v1338: Fuehrt das Modell des Ausschusses eine eigene
              Gesamtnutzungsdauer, gilt SIE - sonst passt der Faktor auf
@@ -890,7 +914,8 @@ export const CrossCheckService = {
              * kannte die v1072er-Felder nicht. Mit Garage oder Aussenanlagen-
              * Prozent wich sein vorlaeufiger Sachwert vom ersten Lauf ab, und
              * die Uebernahme-Bedingung verwarf den amtlichen Faktor still. */
-            aussenanlagen_pct: (p && p.aussenanlagen_pct) || ref.aussenanlagen_pct || null,
+            aussenanlagen_pct: (p && p.aussenanlagen_pct) || ref.aussenanlagen_pct || _aaAuto || null,
+            aussenanlagen_modell_auto: _aaAuto != null && !((p && p.aussenanlagen_pct) || ref.aussenanlagen_pct),   /* v5320e3 */
             garagen_bgf_qm: (p && p.garagen_bgf_qm) || ref.garagen_bgf_qm || null,
             garagen_stufe: (p && p.garagen_stufe) || ref.garagen_stufe || null,
             garagen_baujahr: (p && p.garagen_baujahr) || ref.garagen_baujahr || null, baujahr_haus: ref.build_year || null, stichtag_jahr: _wst.datum.getFullYear(),   /* v3043 */

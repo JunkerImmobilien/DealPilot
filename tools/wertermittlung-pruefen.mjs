@@ -1887,8 +1887,12 @@ try {
    B  Zwillingsformel Backend = Frontend (pruefwert 41.277), vorlaeufiger Weg ohne Bodenwert
       (Habighorst 17), Volleigentum aus dem fuehrenden Verfahren, Aussenanlagen-Auskunft am
       Herforder Modelltext (6 %, 4 bis 8 %).
-   OFFEN: ein amtliches Anwendungsbeispiel zum finanzmathematischen Weg (ImmoWertA zu § 50)
-      liegt nicht im Repo; die Formel ist gegen die Handrechnung vom 11.09.2026 geprueft. */
+   v5320e3 · A-ERB2 jetzt amtlich: ImmoWertA (BMWSB 2023, hier in der hessischen Fassung vom
+      21.02.2024) Anhang G.I.2 Fall (1) und Fall (2): finanzmathematischer Wert 254.402 / 232.173 EUR,
+      mal Erbbaurechtsfaktor 0,70 / 0,68 = 178.081 / 157.878 EUR. Toleranz 15 EUR: das Beispiel rundet den
+      angemessenen Erbbauzins auf 2.432 EUR (97.290 x 2,5 % = 2.432,25), der Kern rechnet ungerundet.
+      Zinswahl nach ImmoWertA 50.1, 50.(2).1 und 50.(2).5 (B-ERB9), Zwilling am Anhang-G-Fall (B-ERB10),
+      Aussenanlagen-Regelansatz automatisch (B-AUS4, B-AUS5). */
 try {
   const EB = await lade('lib/erbbaurecht.js');
   const k = EB.compute({ volleigentum: 500000, bodenwert: 100000, restlaufzeit: 60, objektart: 'efh', restnutzungsdauer: 60, koeffizient: 0.79 });
@@ -1920,8 +1924,27 @@ try {
   pruefe('B', 'B-ERB7', 'Marktpreisindikation 431.000 im Erbbaurecht (Habighorst 17): Volleigentum − Bodenwert + Zinsvorteil − Heimfall', mpi.ok && Math.abs(mpi.erbbaurechtswert - mpiSoll) < 0.01 && Math.round(mpi.erbbaurechtswert) === 415990, String(Math.round(mpi.erbbaurechtswert)));
   const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
   pruefe('B', 'B-ERB8', 'Marktpreisindikation ohne Restlaufzeit: 431.000 − 91.598 = 339.402, Zinsvorteil nur genannt', mpiV && mpiV.erbbaurechtswert === 339402 && /2\.206 €/.test(mpiV.hinweise.join(' ')), mpiV ? String(mpiV.erbbaurechtswert) : 'null');
+  /* v5320e3 · ImmoWertA Anhang G.I.2 */
+  const g1 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 55, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, faktor: 0.70 });
+  pruefe('A', 'A-ERB2', 'ImmoWertA Anhang G Fall (1): finanzmathematisch 254.402, x 0,70 = 178.081 (± 15 €)', g1.ok && Math.abs(g1.finanzmathematischer_wert - 254402) <= 15 && Math.abs(g1.erbbaurechtswert - 178081) <= 15 && g1.teile.heimfallabschlag === 0, Math.round(g1.finanzmathematischer_wert) + ' / ' + Math.round(g1.erbbaurechtswert));
+  const g2 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 27, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, entschaedigungPct: 75, gebaeudewertBeiAblauf: 80000, faktor: 0.68 });
+  pruefe('A', 'A-ERB3', 'ImmoWertA Anhang G Fall (2): Heimfall 13.380, finanzmathematisch 232.173, x 0,68 = 157.878 (± 15 €)', g2.ok && Math.abs(g2.teile.heimfallabschlag - 13380) <= 2 && Math.abs(g2.finanzmathematischer_wert - 232173) <= 15 && Math.abs(g2.erbbaurechtswert - 157878) <= 15, Math.round(g2.teile.heimfallabschlag) + ' / ' + Math.round(g2.finanzmathematischer_wert) + ' / ' + Math.round(g2.erbbaurechtswert));
+  E.A.faelle++;
+  const hz = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+  pruefe('B', 'B-ERB9', 'Zinswahl ImmoWertA 50.1: ohne oertlichen Satz angemessen = Liegenschaftszins 1,8 %, Wert 374.649 unter Volleigentum', hz.ok && hz.annahmen.zinssatzAngemessen === 1.8 && hz.annahmen.zinssatzAngemessenHerkunft === 'liegenschaftszins' && hz.annahmen.kapitalzinsHerkunft === 'liegenschaftszins' && Math.round(hz.erbbaurechtswert) === 374649 && hz.erbbaurechtswert < 438551, Math.round(hz.erbbaurechtswert) + ' ' + hz.annahmen.zinssatzAngemessenHerkunft);
+  try {
+    const vm2 = await import('node:vm');
+    const ctx2 = { window: {} }; vm2.createContext(ctx2);
+    vm2.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx2);
+    const fe2 = ctx2.window.Erbbau.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 27, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, entschaedigungPct: 75, gebaeudewertBeiAblauf: 80000, faktor: 0.68 });
+    const fe3 = ctx2.window.Erbbau.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+    pruefe('B', 'B-ERB10', 'Zwilling Frontend = Backend am Anhang-G-Fall (2) und an der Zinswahl', Math.abs(fe2.erbbaurechtswert - g2.erbbaurechtswert) < 0.01 && Math.abs(fe3.erbbaurechtswert - hz.erbbaurechtswert) < 0.01, Math.round(fe2.erbbaurechtswert) + ' / ' + Math.round(fe3.erbbaurechtswert));
+  } catch (e) { pruefe('B', 'B-ERB10', 'Zwilling Frontend laden', false, e.message); }
+  const amA = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, { aussenanlagen_eur: 20000, aussenanlagen_herkunft: '6 % des Gebäudesachwerts, Regelfall nach Modell des Gutachterausschusses', aussenanlagen_auto: true });
+  pruefe('B', 'B-AUS4', 'automatischer Regelansatz: Satz „nach Modell des Gutachterausschusses (Regelfall 6 %)“', amA && amA.automatisch && /nach Modell des Gutachterausschusses \(Regelfall 6 %\)/.test(amA.satz) && !/[–—;]/.test(amA.satz), amA && amA.satz);
+  const nA = NHK.sachwert({ nhk_typ: '1.01', standardstufe: 3, wohnflaeche_qm: 150, objektart: 'efh', baupreisindex: 1.91, gnd_jahre: 80, rnd_jahre: 60, aussenanlagen_pct: 6, aussenanlagen_modell_auto: true }, { vollstaendig: true, wert: 100000 }, null);
+  pruefe('B', 'B-AUS5', 'nhk2010: Regelansatz 6 % trägt Herkunft und Kennung', nA && nA.aussenanlagen_auto === true && /^6 % des Gebäudesachwerts, Regelfall nach Modell/.test(String(nA.aussenanlagen_herkunft)), nA && String(nA.aussenanlagen_herkunft));
   E.B.faelle++;
-  offen('A', 'A-ERB2', 'amtliches Anwendungsbeispiel zum finanzmathematischen Weg (ImmoWertA zu § 50) fehlt im Repo, Formel gegen Handrechnung geprueft');
 } catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
 
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */

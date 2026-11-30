@@ -164,12 +164,21 @@
       return out;
     }
 
-    var zsAng = _zahl(e.zinssatzAngemessen);
-    if (!(zsAng > 0)) zsAng = ZINSSATZ_ANGEMESSEN;
-
+    /* v5320e3 · Zwilling zu marktbericht/backend/src/lib/erbbaurecht.js (ImmoWertA 50.1, 50.(2).1, 50.(2).5):
+       Kapitalisierung und Abzinsung mit dem Liegenschaftszins (kapitalzins, aus dem letzten Marktbericht),
+       angemessener Erbbauzins oertlich bzw. eigene Angabe, sonst hilfsweise derselbe Liegenschaftszins.
+       Ohne Liegenschaftszins bleibt der Rueckfall § 193 BewG, gekennzeichnet. */
     var liz = _zahl(e.kapitalzins);
-    if (!(liz > 0)) liz = zinsFuerArt(e.objektart);
+    var lizUebergeben = liz > 0;
+    if (!lizUebergeben) liz = zinsFuerArt(e.objektart);
     var i = liz / 100;
+
+    var zsAng = _zahl(e.zinssatzAngemessen);
+    var zsAngHerkunft = 'angegeben';
+    if (!(zsAng > 0)) {
+      if (lizUebergeben) { zsAng = liz; zsAngHerkunft = 'liegenschaftszins'; }
+      else { zsAng = ZINSSATZ_ANGEMESSEN; zsAngHerkunft = 'marktmitte'; }
+    }
 
     var ent = _zahl(e.entschaedigungPct);
     if (ent == null || ent < 0) ent = ENTSCHAEDIGUNG_PCT;
@@ -206,7 +215,11 @@
     var azf = abzinsfaktor(i, rlz);
     var heimfall = 0;
     var restGeb = 0;
-    if (rnd != null && rnd > rlz) {
+    var gebAblauf = _zahl(e.gebaeudewertBeiAblauf);   /* v5320e3 · ImmoWertA 50.(2).3 */
+    if (gebAblauf != null && gebAblauf >= 0 && (rnd == null || rnd > rlz)) {
+      restGeb = gebAblauf;
+      heimfall = restGeb * (1 - ent / 100) * azf;
+    } else if (rnd != null && rnd > rlz) {
       /* Linearer Restwert des Gebaeudes am Ende der Vertragslaufzeit -
          so rechnet auch § 193 Abs. 5 BewG. */
       restGeb = gebaeudeanteil * ((rnd - rlz) / rnd);
@@ -219,6 +232,14 @@
     /* Zusammensetzen. */
     var wert = gebaeudeanteil + zinsvorteil - heimfall;
     if (wert < 0) wert = 0;
+    /* v5320e3 · § 49 Abs. 2 Satz 1 Nr. 2 ImmoWertV: x objektspezifisch angepasster Erbbaurechtsfaktor */
+    var finanzmathematisch = wert;
+    var faktor = _zahl(e.faktor);
+    if (faktor != null && faktor > 0) wert = wert * faktor;
+    if (wert > voll) {
+      out.hinweise.push('Der finanzmathematische Wert liegt über dem Wert des Volleigentums. Das entsteht, wenn der angemessene ' +
+        'Erbbauzinssatz deutlich über dem Liegenschaftszins liegt. Ohne Erbbaurechtsfaktor des Gutachterausschusses ist das kein Marktwert.');
+    }
     var abschlag = voll - wert;
     var abschlagPct = voll > 0 ? (abschlag / voll * 100) : 0;
 
@@ -246,6 +267,8 @@
 
     out.ok = true;
     out.erbbaurechtswert = wert;
+    out.finanzmathematischer_wert = finanzmathematisch;
+    if (faktor != null && faktor > 0) out.faktor = { wert: faktor, quelle: e.faktorQuelle || null };
     out.abschlag = abschlag;
     out.abschlagPct = abschlagPct;
     out.teile = {
@@ -266,7 +289,11 @@
       restlaufzeit: rlz,
       restnutzungsdauer: rnd,
       zinsGeschaetzt: !zinsBekannt,
-      quelle: '§ 50 ImmoWertV 2021, Zinssätze nach § 193 Abs. 4 BewG, Entschädigung § 27 ErbbauRG'
+      kapitalzinsHerkunft: lizUebergeben ? 'liegenschaftszins' : 'bewg193',
+      zinssatzAngemessenHerkunft: zsAngHerkunft,
+      quelle: lizUebergeben
+        ? '§ 50 ImmoWertV 2021 mit ImmoWertA 50.1, 50.(2).1 und 50.(2).5, Entschädigung § 27 ErbbauRG'
+        : '§ 50 ImmoWertV 2021, Näherung ohne Liegenschaftszins (Zinssätze § 193 Abs. 4 BewG), Entschädigung § 27 ErbbauRG'
     };
     out.markt = markt;
     return out;

@@ -907,6 +907,12 @@ router.get('/objects/history', async (req, res) => {
                    THEN (data->'cross_check'->'sachwert'->>'sachwertfaktor')::numeric END AS sw_faktor,
               (data->'cross_check'->'sachwert'->>'restnutzungsdauer_jahre')::numeric AS sw_rnd_jahre,
               (data->'cross_check'->'sachwert'->>'marktangepasst')::boolean AS sw_marktangepasst,
+              /* v5320e3 · Erbbaurecht des Berichts fuer den Wertanker der App (ein Wert, keine zweite Rechnung).
+                 Keine Backticks hier. */
+              (data->'cross_check'->'erbbaurecht'->>'erbbaurechtswert')::numeric AS erbbau_wert_eur,
+              data->'cross_check'->'erbbaurecht'->>'basis' AS erbbau_basis,
+              (data->'cross_check'->'erbbaurecht'->>'vorlaeufig')::boolean AS erbbau_vorlaeufig,
+              (data->'erbbaurecht_mpi'->>'erbbaurechtswert')::numeric AS erbbau_mpi_wert_eur,
               data->'cross_check'->'sachwert'->>'sachwertfaktor_grund' AS sw_faktor_grund,
               /* v2987 · angewandte Umrechnung Grundstücksgröße (ErtragswertService out.flaechenaufteilung) -
                  der Reiter Objekt zeigt den Wert, den die DealPilot-Formel bzw. der Ausschuss im Bericht ergab */

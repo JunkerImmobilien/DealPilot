@@ -269,7 +269,10 @@ function keepOnlyChapters(md, kapitel) {
 
 async function callOpenAI(payload, opts = {}) {
   const onStep = (typeof opts.onStep === 'function') ? opts.onStep : () => {};
-  const userJson = 'STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, null, 2);
+  /* v5320e3 · Das Feld der App heisst „Balkon / Terrasse (m²)", im Bericht kam es als balcony_area an, und die KI
+     schrieb bei Habighorst 17 aus 40 m² Terrasse einen „Balkon" (H2, 30.11.2026). Neutral benannt. */
+  const userJson = ('STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, null, 2))
+    .replace(/"balcony_area":/g, '"balkon_oder_terrasse_qm":');
   console.log(`[openai] split-call model=${cfg.ai.model} groups=${CHAPTER_GROUPS.length}`);
   onStep(`report: ${CHAPTER_GROUPS.length} Kapitelgruppen werden parallel geschrieben…`);
   const tStart = Date.now();

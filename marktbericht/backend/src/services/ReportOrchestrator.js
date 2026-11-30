@@ -1709,6 +1709,8 @@ export const ReportOrchestrator = {
           objektart: ref.property_type,
           restnutzungsdauer: _rnd,
           zinssatzAngemessen: _zinsAmtlich,
+          /* v5320e3 · Kapitalisierung und Abzinsung mit dem Liegenschaftszins des Berichts (ImmoWertA 50.(2).1/.5) */
+          kapitalzins: (_wertParams && Number(_wertParams.lzs_pct) > 0) ? Number(_wertParams.lzs_pct) : null,
           entschaedigungPct: ref.leasehold_compensation_pct,   /* v3175: eigene Angabe, sonst § 27 ErbbauRG */
           koeffizient: _koeff,               /* v1342 */
           koeffizientQuelle: _koeffQuelle,
@@ -1769,7 +1771,7 @@ export const ReportOrchestrator = {
         /* dieselbe Bodenwert-Korrektur fuer die Marktpreisindikation im Erbbaurecht (Bericht 626: 93.750 statt 91.598) */
         if (_bwCc != null && erbbauMpi) {
           try {
-            const _einM = { ..._erbEin, bodenwert: _bwCc };
+            const _einM = { ..._erbEin, bodenwert: _bwCc, kapitalzins: (crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0) ? Number(crossCheck.ertragswert.lzs_pct) : _erbEin.kapitalzins };   /* v5320e3 */
             const _c = Erbbaurecht.compute(_einM);
             const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
             if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
@@ -1777,18 +1779,27 @@ export const ReportOrchestrator = {
         }
         if (_vf) _ein2.volleigentum = _vf.wert;
         if (_bwCc != null) _ein2.bodenwert = _bwCc;
-        /* Kapitalisiert wird weiter mit dem Zins nach § 193 Abs. 4 BewG (wie compute() ihn waehlt).
-           Gemessen 30.11.2026 an Habighorst 17: mit dem Liegenschaftszins des Berichts (1,8 %, Stufe A)
-           und dem angemessenen Erbbauzins 3,5 % laege das Erbbaurecht UEBER dem Volleigentum (420.230
-           gegen 417.656 EUR), weil die beiden Saetze nicht zueinander passen. Welcher Satz gilt, ist eine
-           Bewertungsfrage an Marcel; bis dahin bleibt es beim bisherigen Weg. */
+        /* v5320e3 · der Liegenschaftszins, mit dem der Ertragswert tatsaechlich gerechnet ist (objektspezifisch angepasst, § 33) */
+        const _lzEw = crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0 ? Number(crossCheck.ertragswert.lzs_pct) : null;
+        if (_lzEw != null) _ein2.kapitalzins = _lzEw;
+        /* v5320e3 · Marcel 30.11.2026 zur Bewertungsfrage: „so wie es richtig ist". Kapitalisiert und abgezinst
+           wird mit dem Liegenschaftszins des Berichts (ImmoWertA 50.(2).1 und 50.(2).5). Liegt kein oertlicher
+           angemessener Erbbauzinssatz vor, gilt hilfsweise derselbe Liegenschaftszins (ImmoWertA 50.1). Damit
+           passen beide Saetze zueinander, und die Bodenwertverzinsung kann den Bodenwert nicht uebersteigen.
+           Vorher (bis v5300h2) § 193 Abs. 4 BewG, also Steuerbewertung, und 3,5 % Marktmitte. Herleitung und
+           Fundstellen: Dateien/Konzepte/Erbbaurecht-Bewertung-2026-11-30.md */
         let _e2 = Erbbaurecht.compute(_ein2);
         if (_e2 && _e2.ok) {
-          _e2.annahmen.kapitalzinsQuelle = 'Zinssatz nach § 193 Abs. 4 BewG';
-          _e2.hinweise.push('Kapitalisiert mit ' + String(_e2.annahmen.kapitalzins).replace('.', ',') + ' % ('
-            + _e2.annahmen.kapitalzinsQuelle + ').');
+          const _lzT = String(_e2.annahmen.kapitalzins).replace('.', ',');
+          _e2.annahmen.kapitalzinsQuelle = _e2.annahmen.kapitalzinsHerkunft === 'liegenschaftszins'
+            ? 'Liegenschaftszins des Berichts' : 'Näherung nach § 193 Abs. 4 BewG, kein Liegenschaftszins verfügbar';
+          _e2.hinweise.push('Kapitalisiert und abgezinst mit ' + _lzT + ' % (' + _e2.annahmen.kapitalzinsQuelle + ').');
+          if (_e2.annahmen.zinssatzAngemessenHerkunft === 'liegenschaftszins') {
+            _e2.hinweise.push('Für diesen Ort ist kein angemessener Erbbauzinssatz veröffentlicht. Angesetzt ist hilfsweise der Liegenschaftszins von '
+              + _lzT + ' %. Ein örtlicher Erbbauzinssatz des Gutachterausschusses rechnet genauer.');
+          }
           if (_e2.weg !== 'koeffizient') _e2.hinweise.push('Finanzmathematischer Wert nach § 50 ImmoWertV ohne Marktanpassung, '
-            + 'weil für diesen Ort kein Erbbaurechtskoeffizient des Gutachterausschusses vorliegt.');
+            + 'weil für diesen Ort weder ein Erbbaurechtsfaktor noch ein Erbbaurechtskoeffizient des Gutachterausschusses vorliegt.');
         }
         if (_e2 && _e2.ok && _erbZinsSatz) {
           _e2.annahmen.zinsQuelle = _erbZinsSatz.quelle;

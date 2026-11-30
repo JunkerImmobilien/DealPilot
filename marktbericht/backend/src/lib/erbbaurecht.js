@@ -95,12 +95,29 @@ export function compute(e = {}) {
   if (!(rlz > 0)) out.fehlt.push('restlaufzeit');
   if (out.fehlt.length) return out;
 
-  let zsAng = zahl(e.zinssatzAngemessen);
-  if (!(zsAng > 0)) zsAng = ZINSSATZ_ANGEMESSEN;
-
+  /* === v5320e3 · WELCHER ZINS (Marcel 30.11.2026: „so wie es richtig ist") ==========
+     ImmoWertA 50.(2).1: kapitalisiert wird mit dem Liegenschaftszinssatz, dem angemessenen
+     Erbbauzinssatz oder einem anderen geeigneten Zinssatz, die Wahl ist zu begruenden.
+     ImmoWertA 50.(2).5: abgezinst (Heimfall) wird mit dem marktueblichen Liegenschaftszinssatz
+     des fiktiven Volleigentums. ImmoWertA 50.3: liegt ein Erbbaurechtsfaktor vor, gelten die
+     Zinssaetze seines Modells. ImmoWertA 50.1: ist kein angemessener Erbbauzinssatz feststellbar,
+     kann hilfsweise ein geeigneter Liegenschaftszinssatz angesetzt werden.
+     Daraus: Kapitalisierung und Abzinsung mit dem Liegenschaftszins des Berichts (kapitalzins),
+     angemessener Erbbauzins oertlich oder eigene Angabe, sonst hilfsweise derselbe
+     Liegenschaftszins. § 193 BewG ist Steuerbewertung (Erbschaft, Schenkung) und bleibt nur der
+     Rueckfall, wenn GAR KEIN Liegenschaftszins uebergeben wird (App ohne Bericht), gekennzeichnet.
+     Begruendung: Dateien/Konzepte/Erbbaurecht-Bewertung-2026-11-30.md */
   let liz = zahl(e.kapitalzins);
-  if (!(liz > 0)) liz = zinsFuerArt(e.objektart);
+  const lizUebergeben = liz > 0;
+  if (!lizUebergeben) liz = zinsFuerArt(e.objektart);
   const i = liz / 100;
+
+  let zsAng = zahl(e.zinssatzAngemessen);
+  let zsAngHerkunft = 'angegeben';
+  if (!(zsAng > 0)) {
+    if (lizUebergeben) { zsAng = liz; zsAngHerkunft = 'liegenschaftszins'; }
+    else { zsAng = ZINSSATZ_ANGEMESSEN; zsAngHerkunft = 'marktmitte'; }
+  }
 
   let ent = zahl(e.entschaedigungPct);
   if (ent == null || ent < 0) ent = ENTSCHAEDIGUNG_PCT;
@@ -168,7 +185,11 @@ export function compute(e = {}) {
   const azf = abzinsfaktor(i, rlz);
   let heimfall = 0;
   let restGeb = 0;
-  if (rnd != null && rnd > rlz) {
+  const gebAblauf = zahl(e.gebaeudewertBeiAblauf);   /* v5320e3 · ImmoWertA 50.(2).3, wenn bekannt (Anhang G Fall 2: 80.000) */
+  if (gebAblauf != null && gebAblauf >= 0 && (rnd == null || rnd > rlz)) {
+    restGeb = gebAblauf;
+    heimfall = restGeb * (1 - ent / 100) * azf;
+  } else if (rnd != null && rnd > rlz) {
     restGeb = gebaeudeanteil * ((rnd - rlz) / rnd);
     heimfall = restGeb * (1 - ent / 100) * azf;
   } else if (rnd == null) {
@@ -178,6 +199,15 @@ export function compute(e = {}) {
 
   let wert = gebaeudeanteil + zinsvorteil - heimfall;
   if (wert < 0) wert = 0;
+  /* v5320e3 · § 49 Abs. 2 Satz 1 Nr. 2 ImmoWertV: finanzmathematischer Wert x objektspezifisch
+     angepasster Erbbaurechtsfaktor = vorlaeufiger Vergleichswert (ImmoWertA Anhang G.I). */
+  const finanzmathematisch = wert;
+  const faktor = zahl(e.faktor);
+  if (faktor != null && faktor > 0) wert = wert * faktor;
+  if (wert > voll) {
+    out.hinweise.push('Der finanzmathematische Wert liegt über dem Wert des Volleigentums. Das entsteht, wenn der angemessene '
+      + 'Erbbauzinssatz deutlich über dem Liegenschaftszins liegt. Ohne Erbbaurechtsfaktor des Gutachterausschusses ist das kein Marktwert.');
+  }
   const abschlag = voll - wert;
   const abschlagPct = voll > 0 ? (abschlag / voll) * 100 : 0;
 
@@ -201,6 +231,8 @@ export function compute(e = {}) {
 
   out.ok = true;
   out.erbbaurechtswert = wert;
+  out.finanzmathematischer_wert = finanzmathematisch;
+  if (faktor != null && faktor > 0) out.faktor = { wert: faktor, quelle: e.faktorQuelle || null };
   out.abschlag = abschlag;
   out.abschlagPct = abschlagPct;
   out.teile = {
@@ -211,7 +243,11 @@ export function compute(e = {}) {
   out.annahmen = {
     zinssatzAngemessen: zsAng, kapitalzins: liz, entschaedigungPct: ent,
     restlaufzeit: rlz, restnutzungsdauer: rnd, zinsGeschaetzt: !zinsBekannt,
-    quelle: '§ 50 ImmoWertV 2021, Zinssätze nach § 193 Abs. 4 BewG, Entschädigung § 27 ErbbauRG',
+    kapitalzinsHerkunft: lizUebergeben ? 'liegenschaftszins' : 'bewg193',
+    zinssatzAngemessenHerkunft: zsAngHerkunft,
+    quelle: lizUebergeben
+      ? '§ 50 ImmoWertV 2021 mit ImmoWertA 50.1, 50.(2).1 und 50.(2).5, Entschädigung § 27 ErbbauRG'
+      : '§ 50 ImmoWertV 2021, Näherung ohne Liegenschaftszins (Zinssätze § 193 Abs. 4 BewG), Entschädigung § 27 ErbbauRG',
   };
   out.markt = markt;
 

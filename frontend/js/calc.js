@@ -1445,14 +1445,25 @@ function _calcImmediate(){
     /* v4580b · Marcel 24.11.2026: „Nee, der Aufteilerwert steht nur daneben.“ Bei aufgeteilten Häusern rechnet der Anker mit dem Wert
        des Hauses als Ganzes (führendes Verfahren des Berichts). Der Vergleichswert je Wohnung (wert-zielbild.js mitAufteilung) ist eine
        zusätzliche Angabe „Wert nach Aufteilung“ und rechnet nicht mit. v4580/a hatte ihn kurz als Anker (1.0.185). */
+    /* v5320e3 · Spiegel statt zweiter Rechnung: hat der Bericht das Erbbaurecht am fuehrenden Verfahren bzw. an der
+       Indikation selbst gerechnet (§ 50 ImmoWertV, Bodenwert mit Umrechnungskoeffizient), gilt SEIN Wert. Der Abschlag aus
+       dem Formular (erbbau-ui.js, Bodenwert ohne Umrechnung) lag bei Habighorst 17 um 463 EUR daneben. */
+    var _erbB = (_wzW && _wzW.erbbaurecht) || null;
+    var _erbAbzugFuer = function (basis, vollwert) {
+      if (_erbAbzug > 0 && _erbB) {
+        var w = basis === 'mpi' ? _erbB.mpi : (_erbB.basis === basis ? _erbB.wert : null);
+        if (w > 0 && vollwert > 0) return Math.max(0, vollwert - w);
+      }
+      return _erbAbzug;
+    };
     if (_wzW && _ankWahl === 'massgebend' && _wzW.fuehrend) {
       var _fv = _wzW[_wzW.fuehrend];
-      if (_fv && _fv.wert > 0 && !_fv.vorlaeufig) _mbAnker = { wert: Math.max(0, _fv.wert - _erbAbzug), art: _wzW.fuehrend, vor_bog: !!_fv.vor_bog, datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+      if (_fv && _fv.wert > 0 && !_fv.vorlaeufig) _mbAnker = { wert: Math.max(0, _fv.wert - _erbAbzugFuer(_wzW.fuehrend, _fv.wert)), art: _wzW.fuehrend, vor_bog: !!_fv.vor_bog, datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
       /* Stufe M: führt der Vergleichswert ohne amtliche Basis, IST er die Marktpreisindikation nach Abschlag */
-      else if (_wzW.fuehrend === 'vergleichswert' && !_wzW.vergleichswert && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzug), art: 'vergleichswert_m', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+      else if (_wzW.fuehrend === 'vergleichswert' && !_wzW.vergleichswert && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzugFuer('mpi', _mpiM)), art: 'vergleichswert_m', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
     }
     /* v4900 · ohne gerechnetes Verfahren gilt die Marktpreisindikation aus Angeboten (gekennzeichnet, kein Verkehrswert), auch wenn der Bericht keinen Abschlag ausweist */
-    if (_wzW && !_mbAnker && _ankWahl !== 'mpi_ohne' && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzug), art: _wzW.ohne_abschlag || _ankWahl === 'mpi_mit' ? 'mpi_mit' : 'mpi_ohne', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+    if (_wzW && !_mbAnker && _ankWahl !== 'mpi_ohne' && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzugFuer('mpi', _mpiM)), art: _wzW.ohne_abschlag || _ankWahl === 'mpi_mit' ? 'mpi_mit' : 'mpi_ohne', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
     if (_wzW && !_mbAnker && _ankWahl === 'mpi_ohne' && (_mpiO > 0 || _mpiM > 0)) _mbAnker = { wert: Math.max(0, (_mpiO > 0 ? _mpiO : _mpiM) - _erbAbzug), art: _mpiO > 0 ? 'mpi_ohne' : 'mpi_mit', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
   } catch (_e) { _mbAnker = null; }
   State.wert_anker_wahl = _ankWahl || 'massgebend';

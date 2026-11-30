@@ -160,6 +160,9 @@
         /* v4940 · Marcel 25.11.2026 („ja so machen“): der vorläufige Ertragswert vor besonderen objektspezifischen Grundstücksmerkmalen ist maßgebend, solange keine boG beziffert sind (sonst weist der Bericht den Ertragswert nach boG aus) */ vor_bog: /vor besonderen/.test(String(h.ertragswert_bezeichnung || '')), vorlaeufig: /vorläufig/.test(String(h.ertragswert_bezeichnung || '')) && !/vor besonderen/.test(String(h.ertragswert_bezeichnung || '')), lzs_pct: zahl(h.lzs_pct), lzs_stufe: h.lzs_stufe || null } : null,
       sachwert: sw != null ? { wert: sw, vorlaeufig: swVorl, faktor: zahl(h.sw_faktor) } : null,
       vergleichswert: vw != null ? { wert: vw, art: vwArt } : null,
+      /* v5320e3 · Erbbaurecht wie im Bericht gerechnet (§ 50 ImmoWertV am fuehrenden Verfahren bzw. an der Indikation) */
+      erbbaurecht: (zahl(h.erbbau_wert_eur) != null || zahl(h.erbbau_mpi_wert_eur) != null)
+        ? { wert: zahl(h.erbbau_wert_eur), basis: h.erbbau_basis || null, vorlaeufig: !!h.erbbau_vorlaeufig, mpi: zahl(h.erbbau_mpi_wert_eur) } : null,
       kaufpreis: kp, verfahren: []
     };
     var V = D.verfahren;
