@@ -397,8 +397,23 @@
     return fetch(base + q).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
+  /* v5440h6 · Eigenkapital beim Kauf im Bestand. Ein eingetragenes Eigenkapital geht vor dem aus den Darlehen von heute
+     abgeleiteten (Anschlussfinanzierung ist nicht die Kauffinanzierung). Darlehen beim Kauf = Kosten minus Eigenkapital,
+     Tilgung so, dass dieses Darlehen x (Zins + Tilgung) die Rate von heute ergibt. Ausserhalb 0,5 bis 10 % Tilgung bleibt
+     es beim abgeleiteten Eigenkapital (der Kern setzt sonst 2 % und die Rate stimmt nicht mehr). Liest keine Einstellung. */
+  function kaufEk(p) {
+    p = p || {};
+    var kosten = num(p.kosten), abg = num(p.ek_abgeleitet), ein = num(p.ek_eingetragen), rate = num(p.rate_monat), zins = num(p.zins_pct);
+    var aus = { ek: abg != null ? abg : 0, tilgung_pct: null, eingetragen: false, darlehen_kauf: null };
+    if (!(kosten > 0) || !(ein > 0) || abg == null || Math.abs(ein - abg) <= 1 || !(rate > 0) || zins == null) return aus;
+    var dK = Math.max(0, kosten - ein); if (!(dK > 0)) return aus;
+    var t = rate * 1200 / dK - zins;
+    if (!(t >= 0.5 && t <= 10)) return aus;
+    return { ek: ein, tilgung_pct: t, eingetragen: true, darlehen_kauf: dK };
+  }
+
   var api = { rechne: function (e, d) { return arguments.length >= 2 || (e && e.kp != null) ? rechneDemo(e, d) : rechne(e); },
-    kern: rechne, rechneDemo: rechneDemo, daten: daten, ZSTUFE: ZSTUFE, umfeld: umfeld, nebenkosten: nebenkosten, eur: eur, stufe: stufe,
+    kern: rechne, rechneDemo: rechneDemo, daten: daten, ZSTUFE: ZSTUFE, umfeld: umfeld, nebenkosten: nebenkosten, eur: eur, stufe: stufe, kaufEk: kaufEk,
     GEWICHT: GEWICHT, STANDARD: STANDARD, ARTEN: ARTEN, MFH_HINWEIS: MFH_HINWEIS, version: 'v5140nn6' };
   root.DpEigennutzerKern = api;
   root.DpEigennutzer = api;

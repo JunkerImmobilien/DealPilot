@@ -161,7 +161,19 @@
       if (_nkO.summe > 0) e.nebenkosten_eur = _nkO;
       /* v5410h3 · Kaufnebenkosten 0 € im Objekt sind eine Angabe, kein Fehlen (Kern rechnet sonst eigene dazu) */
       else if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp) < 5) { _nkO.summe = 0; _nkO.objekt = true; e.nebenkosten_eur = _nkO; }
-      if (E && kp > 0 && F.d1 != null) { var nk = (_nkO.summe > 0 || _nkO.objekt) ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
+      if (E && kp > 0 && F.d1 != null) {
+        var nk = (_nkO.summe > 0 || _nkO.objekt) ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null);
+        e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1);
+        /* v5440h6 · eingetragenes Eigenkapital (Reiter Finanzierung, Feld ek) hat Vorrang. Im Bestand mit Anschlussfinanzierung
+           ist die heutige Darlehenssumme nicht die Kauffinanzierung: gemessen 2026-1132 rechnete der Bericht das Eigenkapital
+           aus den Darlehen von heute zurück (Kaufseite falsch). Darlehen beim Kauf = Kosten minus Eigenkapital. Die Rate
+           bleibt die echte Rate von heute (Leistbarkeit): Tilgung so, dass Darlehen beim Kauf x (Zins + Tilgung) diese Rate
+           ergibt (Kern kaufEk). */
+        if (typeof E.kaufEk === 'function') {
+          var KE = E.kaufEk({ kosten: kp + nk.summe + e.sanierung, ek_abgeleitet: e.ek, ek_eingetragen: feld('ek'), rate_monat: F.rate, zins_pct: F.zins });
+          if (KE.eingetragen) { e.ek = KE.ek; e.tilgung = KE.tilgung_pct; e.ek_eingetragen = true; }
+        }
+      }
       else e.ek = F.ek || 0;
     } catch (x) { e.ek = F.ek || 0; }
     return e;

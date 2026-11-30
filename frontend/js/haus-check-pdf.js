@@ -88,6 +88,8 @@
     var leist = (e.gruppen || []).filter(function (x) { return x.k === 'Leistbarkeit'; })[0] || null;
     /* v5180e1e · Barkauf: ohne Darlehen keine Zins- und Tilgungsangabe (vorher „Rate 0 €, 4,56 % Zins“), Tilgung mit Nachkommastelle */
     var BAR = !(F.darlehen > 0);
+    /* v5440h6 · Bestand: eingetragenes Eigenkapital, Darlehen beim Kauf; die Darlehen von heute stehen im Kapitel Deine Darlehen */
+    var KAUF_BESTAND = !!(O.ek_eingetragen && e.darlehen && e.darlehen.liste && e.darlehen.liste.length);
     var zinsSatz = BAR ? 'Kauf ohne Darlehen, also ohne Rate' : 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 1) + ' Tilgung';
 
     var S = [];    /* [kurztitel, html ohne Kopf/Fuß] */
@@ -267,8 +269,8 @@
     var lb = '<p class="ober">' + kapNr() + ' · Leistbarkeit</p><h2>Was dich das Haus im Monat kostet</h2><p class="unter">Gerechnet mit ' + esc(zinsSatz) + '.</p>'
       + '<table class="eng"><tr><th>Finanzierung</th><th class="z">Betrag</th></tr>' + zeile('Kaufpreis', '', eur(O.kaufpreis)) + zeile('Kaufnebenkosten', 'Kapitel Kaufnebenkosten', eur(NK.summe))
       + (F.sanierung > 0 ? zeile('Sanierung', 'deine Angabe, mitfinanziert', eur(F.sanierung)) : '')
-      + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile('Darlehen', '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
-      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
+      + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile(KAUF_BESTAND ? 'Darlehen beim Kauf' : 'Darlehen', KAUF_BESTAND ? 'Kosten minus Eigenkapital' : '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
+      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', KAUF_BESTAND ? 'so gesetzt, dass die Rate deiner heutigen Rate entspricht' : 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
       + '<div class="zwei"><div><h3>Monatliche Belastung</h3><table class="eng">' + haupt.map(function (x) {
         return zeile(esc(x.k === 'uebrige' ? 'Nebenkosten ohne Heizung' : x.l), x.k === 'uebrige' ? 'Posten rechts' : esc(x.herkunft || ''), eur(x.eur)); }).join('')
       + (sum ? zeile('Wohnkosten im Monat', '', eur(sum.eur), 'summe') : '')

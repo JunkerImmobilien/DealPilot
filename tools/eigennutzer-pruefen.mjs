@@ -230,6 +230,26 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   ok(/Anschluss Darlehen I angenommen zum heutigen indikativen Zins für 10 Jahre Zinsbindung \(3,95 %, Stand 29\.11\.2026\)\./.test(kapZ)
     && /Darlehen II angenommen zum heutigen indikativen Zins für 15 Jahre Zinsbindung \(4,15 %, Stand 29\.11\.2026\)/.test(kapZ) && /indikativ, 15 Jahre fest/.test(kapZ), 'h5b: Satz zum indikativen Zins je Darlehen mit Bindung und Stand');
   ok(!/Bundesbank|Bundesanleihe|Pfandbrief|Interhyp|Dr\. Klein/.test(kapZ.slice(kapZ.indexOf('Deine Darlehen'))), 'h5b: keine Quelle nach außen');
+  /* v5440h6 · Eigenkapital beim Kauf im Bestand: eingetragenes EK geht vor dem aus den Darlehen von heute abgeleiteten.
+     Muster: Kosten 220.000 €, eingetragen 10.000 €, Darlehen heute 185.600 € (abgeleitet 34.400 €), Rate heute 680,53 €. */
+  const KK = cx.DpEigennutzerKern;
+  const zM = (98600 * 1.30 + 87000 * 1.65) / 185600;
+  const ke = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 10000, rate_monat: 680.53, zins_pct: zM });
+  ok(ke.eingetragen && ke.ek === 10000 && ke.darlehen_kauf === 210000, 'h6: eingetragenes EK 10.000 € vor abgeleitetem 34.400 €, Darlehen beim Kauf 210.000 €');
+  const rk = KK.rechne({ kp: 220000, wfl: 140, bj: 2007, plz: '32278', objektart: 'efh', ek: ke.ek, zins_eigen: zM, tilgung: ke.tilgung_pct, bindung: 10,
+    nebenkosten_eur: { summe: 0, objekt: true } }, { zinsFn: () => 3.6, mieteQm: 7.5, makro: 55, leer: 'gut', bev: 0.1 });
+  ok(rk.ok && rk.darlehen === 210000 && nah(rk.rate, 680.53, 0.6), 'h6: Kern rechnet 210.000 € Darlehen und die Rate von heute 680,53 € (' + (rk.rate) + ')');
+  const ohneE = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: null, rate_monat: 680.53, zins_pct: zM });
+  ok(!ohneE.eingetragen && ohneE.ek === 34400 && ohneE.tilgung_pct === null, 'h6: Gegenprobe ohne eingetragenes EK bleibt beim abgeleiteten');
+  const gleich = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 34400, rate_monat: 680.53, zins_pct: zM });
+  ok(!gleich.eingetragen && gleich.ek === 34400, 'h6: Gegenprobe Neukauf (eingetragen = abgeleitet) unverändert');
+  const weit = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 200000, rate_monat: 680.53, zins_pct: zM });
+  ok(!weit.eingetragen, 'h6: Tilgung ausserhalb 0,5 bis 10 % bleibt beim abgeleiteten EK');
+  const eK = Object.assign({}, e, { ek: 10000, ek_eingetragen: true, darlehen: { liste: [b1, c2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } });
+  const kH = (await cx.DpHausCheckAblauf.html({ e: eK, d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ');
+  ok(/Darlehen beim Kauf/.test(kH) && /Eigenkapital\s+(deine Angabe\s+)?(−\s+)?10\.000 €/.test(kH) && !/34\.400 €/.test(kH), 'h6: Bericht zeigt EK 10.000 € und Darlehen beim Kauf, nirgends 34.400 €');
+  const kO = (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, eK, { ek_eingetragen: false }), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ');
+  ok(!/Darlehen beim Kauf/.test(kO), 'h6: Gegenprobe ohne eingetragenes EK: Beschriftung bleibt „Darlehen“');
 }
 
 /* 10 · Spiegel im Backend gleich der Quelle */
