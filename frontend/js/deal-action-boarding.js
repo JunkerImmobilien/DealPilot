@@ -1391,7 +1391,7 @@
        * Der Timer ist hier kein Rennen um Daten, sondern eine Notbremse gegen
        * ein iframe, das gar nichts mehr meldet. */
       to = setTimeout(function () { cleanup(); reject(new Error('Zeitueberschreitung')); }, 90000);
-      fr.src = '/marktbericht-app/index.html?v=5370f6a&theme=light&autopdf=1&report=' + encodeURIComponent(rid);
+      fr.src = '/marktbericht-app/index.html?v=5400d1&theme=light&autopdf=1&report=' + encodeURIComponent(rid);
       document.body.appendChild(fr);
     });
   }
@@ -1440,15 +1440,36 @@
     }
   }
 
+  /* v5400d1 · Marcel 30.11.2026: nur noch das neue Marktbericht-Design (marktbericht-profi.js). Der PDF-Dienst
+     druckt es (GET /rechenkerne/profi-pdf), ohne Dienst die Vorschau mit Druckknopf. Die alte jsPDF-Engine
+     (_mbEnginePdf) und die Textabschrift bleiben im Code, hängen aber an keinem Weg mehr. */
+  async function _mbProfiPdf(rid) {
+    var t = token(); var oid = null;
+    try { var k = String(window._currentObjKey || ''); if (/^[0-9a-f-]{36}$/i.test(k)) oid = k; } catch (e) {}
+    var res = null;
+    try { res = await fetch('/api/v1/rechenkerne/profi-pdf?report_id=' + encodeURIComponent(rid) + (oid ? '&objekt_id=' + encodeURIComponent(oid) : ''), { headers: t ? { Authorization: 'Bearer ' + t } : {} }); } catch (e) { res = null; }
+    if (res && res.ok && /pdf/i.test(res.headers.get('Content-Type') || '')) {
+      var blob = await res.blob(); var name = 'Marktbericht-' + rid + '.pdf';
+      try { var m = /filename\*=UTF-8''([^;]+)/i.exec(res.headers.get('Content-Disposition') || ''); if (m) name = decodeURIComponent(m[1]); } catch (e) {}
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 4000);
+      return;
+    }
+    if (window.DpProfi && typeof window.DpProfi.oeffnen === 'function') { await window.DpProfi.oeffnen(oid, rid); return; }
+    var msg = 'HTTP ' + (res ? res.status : 'ohne Antwort');
+    try { var j = res && await res.json(); if (j && (j.message || j.error)) msg = j.message || j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  void _mbEnginePdf;
+
   async function downloadReport(rid) {
     try {
-      try {
-        toast('Marktbericht wird erzeugt \u2026');
-        await _mbEnginePdf(rid);
-        return;   /* echte Engine hat geliefert */
-      } catch (e) {
-        try { console.warn('[dab] Engine-PDF fehlgeschlagen, Rückfall auf Kurzfassung:', e.message); } catch (x) {}
-      }
+      toast('Marktbericht wird erzeugt \u2026');
+      await _mbProfiPdf(rid);
+      return;
+    } catch (e) { var _mP = 'Marktbericht-PDF fehlgeschlagen: ' + e.message; if (window.DpBestaetigen) window.DpBestaetigen.hinweis(_mP); else alert(_mP); return; }   /* v5400d1 */
+    /* eslint-disable no-unreachable */
+    try {
       /* Rueckfall: die alte Textabschrift. Der Nutzer MUSS erfahren, dass er
        * nicht den vollen Bericht hat — sonst legt er die Kurzfassung der Bank vor. */
       var t = token(); var res = await fetch('/api/v1/marktbericht/reports/one?id=' + encodeURIComponent(rid), { headers: t ? { Authorization: 'Bearer ' + t } : {} });

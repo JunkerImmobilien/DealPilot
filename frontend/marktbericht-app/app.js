@@ -1788,7 +1788,8 @@ function render(out) {
       var _cc = out.data && out.data.cross_check;
       var _profiOk = !!(_cc && _cc.available && !_cc.nicht_im_umfang && out.report_id);
       var _hat = false; try { _hat = !!(window.parent && window.parent !== window && window.parent.DpProfi); } catch (e) {}
-      $('pdfProfiBtn').style.display = (_profiOk && _hat) ? '' : 'none';
+      $('pdfProfiBtn').style.display = 'none';   /* v5400d1 · „Als PDF exportieren“ ist jetzt dieses Design, ein zweiter Knopf entfällt */
+      void _profiOk; void _hat;
     }
     if (_st1) $('reportMd').innerHTML = '<p><b>Stufe 1 · Marktpreisindikation.</b> Sie steht auf der Objektkarte in DealPilot. '
       + 'Einen Marktbericht mit Lage, Markt und Text gibt es ab <b>Stufe 2</b>, die Wertermittlung nach ImmoWertV in <b>Stufe 3</b>.</p>';
@@ -2865,7 +2866,7 @@ async function _mbOpenReport(rid, asPdf){
     var res=await fetch(API + '/reports/one?id=' + encodeURIComponent(rid), { headers:_mbAuth() }); /* v942 */
     if(!res.ok) throw new Error('HTTP '+res.status);
     var out=await res.json(); render(out);
-    if(asPdf){ try{ await exportPdf(out); }catch(e){ alert('PDF-Fehler: '+e.message); } }
+    if(asPdf){ try{ await _mbBerichtPdf(out); }catch(e){ var _off0=false; try{ _off0=new URLSearchParams(location.search).get('autopdf')==='1'; }catch(x){} if(_off0) throw e; alert('PDF-Fehler: '+e.message); } }   /* v5400d1 · nur noch das neue Design */
     else { _mbScrollTop(); } /* v945-scroll */
   }catch(e){
     /* v949-autopdf: im Offscreen-Betrieb gibt es niemanden, der ein alert() sieht.
@@ -3282,12 +3283,43 @@ function mdToHtml(md) {
    Payload: die Haupt-App liest sie (dealpilot-mb.js, objekt-reiter.js). Die
    Herkunft je Zahl steht im Bericht selbst, die KI-Kennzeichnung am Text. */
 
-// --- PDF-Export (DealPilot-Stil, an PriceHubble/Sprengnetter orientiert) ---
+// --- PDF-Export ---
+/* v5400d1 · Marcel 30.11.2026: „bei der Markteinschätzung hast du zuletzt ein PDF generiert und wieder das alte
+   Design genommen. bitte lass das“. Es gibt nur noch EIN Marktbericht-PDF: das Design aus marktbericht-profi.js
+   (HTML/A4, gedruckt vom PDF-Dienst, GET /rechenkerne/profi-pdf). exportPdf() (jsPDF, altes Design) bleibt im
+   Code, hängt aber an keinem Weg mehr: Knopf, Berichtsliste, ?autopdf=1 (Deal-Aktion, Telegram-Link) gehen hierher.
+   Rückfall ohne PDF-Dienst: die Vorschau der Haupt-App mit Druckknopf, nie das alte jsPDF. */
+function _mbObjektId(out) {
+  var ref = (out && out.data && out.data.ref) || {};
+  var key = ref.external_ref || String((out && out.object_key) || '').replace(/^dp:/, '') || null;
+  return key && /^[0-9a-f-]{36}$/i.test(key) ? key : null;
+}
+async function _mbBerichtPdf(out) {
+  if (!out || !out.report_id) throw new Error('Kein gespeicherter Bericht.');
+  var oid = _mbObjektId(out);
+  var url = API.replace(/\/marktbericht\/?$/, '') + '/rechenkerne/profi-pdf?report_id=' + encodeURIComponent(out.report_id) + (oid ? '&objekt_id=' + encodeURIComponent(oid) : '');
+  var res = null;
+  try { res = await fetch(url, { headers: _mbAuth() }); } catch (e) { res = null; }
+  if (res && res.ok && /pdf/i.test(res.headers.get('Content-Type') || '')) {
+    var blob = await res.blob();
+    var name = 'Marktbericht-' + out.report_id + '.pdf';
+    try { var cd = res.headers.get('Content-Disposition') || ''; var m = /filename\*=UTF-8''([^;]+)/i.exec(cd); if (m) name = decodeURIComponent(m[1]); } catch (e) {}
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 4000);
+    return;
+  }
+  var _hat = false; try { _hat = !!(window.parent && window.parent !== window && window.parent.DpProfi); } catch (e) {}
+  if (_hat) { await window.parent.DpProfi.oeffnen(oid, out.report_id); return; }
+  var msg = 'HTTP ' + (res ? res.status : 'ohne Antwort');
+  try { var j = res && await res.json(); if (j && (j.message || j.error)) msg = j.message || j.error; } catch (e) {}
+  throw new Error(msg);
+}
 $('pdfBtn').addEventListener('click', async () => {
   const out = window._lastOut;
   if (!out) return;
   const btn = $('pdfBtn'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'erstelle PDF…';
-  try { await exportPdf(out); } catch (e) { alert('PDF-Fehler: ' + e.message); }
+  try { await _mbBerichtPdf(out); } catch (e) { alert('PDF-Fehler: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = old; }
 });
 

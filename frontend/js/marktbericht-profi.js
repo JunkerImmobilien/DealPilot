@@ -27,7 +27,7 @@
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  var VERSION = 'v3338a';
+  var VERSION = 'v5400d1';
 
   /* ── kleine Helfer ─────────────────────────────────────────────────── */
   function esc(s) {
@@ -543,22 +543,27 @@
     return api('/marktbericht/objects/history?ref=' + encodeURIComponent(objKey)).then(function (h) {
       var l = (h && h.history) || [];
       var drei = l.filter(function (x) { return String(x.wert_stufe || '') === '3'; });
-      var x = drei[0] || null;
+      /* v5400d1 · Marcel 30.11.2026: es gibt nur noch dieses Design. Ohne Stufe 3 der neueste Bericht ab Stufe 2 */
+      var zwei = l.filter(function (x) { return Number(x.wert_stufe || 0) >= 2; });
+      var x = drei[0] || zwei[0] || null;
       return x ? x.report_id : null;
     }).catch(function () { return null; });
   }
   function sammeln(objKey, reportId) {
     var rid = reportId ? Promise.resolve(reportId) : berichtFuer(objKey);
     return rid.then(function (id) {
-      if (!id) throw new Error('Für dieses Objekt liegt kein Marktbericht der Stufe 3 vor. Bitte zuerst die Wertermittlung (Stufe 3) erstellen.');
+      if (!id) throw new Error('Für dieses Objekt liegt noch kein Marktbericht vor. Bitte zuerst einen Marktbericht erstellen.');
       return Promise.all([
         api('/marktbericht/reports/one?id=' + encodeURIComponent(id)),
         objKey ? api('/objects/' + encodeURIComponent(objKey)).catch(function () { return null; }) : Promise.resolve(null)
       ]).then(function (r) {
         var rep = r[0] || {}, obj = r[1] || {};
         var p = rep.payload || rep.data || rep;
-        if (!p || !p.cross_check || p.cross_check.nicht_im_umfang || !p.cross_check.available) {
-          throw new Error('Dieser Bericht enthält keine Wertermittlung (Stufe 3).');
+        /* v5400d1 · auch Stufe 2 (Marktpreisindikation, Lage, Markt, Text) im selben Design; Stufe 3 bringt die Rechenwege dazu */
+        var _mvS = p && p.valuation && p.valuation.market_value;
+        var _wer = p && p.cross_check && p.cross_check.available && !p.cross_check.nicht_im_umfang;
+        if (!p || (!_wer && !(_mvS && istZahl(_mvS.estimated)))) {
+          throw new Error('Dieser Bericht enthält weder eine Wertermittlung noch eine Marktpreisindikation.');
         }
         var lat = p.ref && p.ref.lat, lon = p.ref && p.ref.lon;
         var b = marke();
@@ -694,7 +699,7 @@
   function fuss(d) {
     var b = d.marke || {};
     var a = [b.company, [b.address, ((b.plz || '') + ' ' + (b.city || '')).trim()].filter(Boolean).join(', '), b.phone, b.email].filter(Boolean).join(' · ');
-    return '<div class="fuss"><span>' + esc(a) + '</span><span>Marktbericht Profi · Bericht ' + esc(d.id) + '</span></div>';
+    return '<div class="fuss"><span>' + esc(a) + '</span><span>Marktbericht · Bericht ' + esc(d.id) + '</span></div>';
   }
   function seite(d, titel, innen) { return '<section class="seite">' + kopf(d, titel) + innen + fuss(d) + '</section>'; }
 
@@ -711,7 +716,10 @@
     /* bb6b · „Verkehrswert" nur nach ImmoWertV: Stufe 3, Ertragswert ohne offene boG und mit Zins Stufe A, Sachwert marktangepasst,
        Vergleichswert amtlich; sonst „Wertindikation aus dem …“ bzw. „vorläufiger Ertragswert“ (gleiche Regel wie ki_text_pruefung.textFakten) */
     var _cc = p.cross_check || {}, _ewB = _cc.ertragswert || {}, _swB = _cc.sachwert || {};
-    var _st3 = Number(r.wert_stufe) >= 3, _lzsA = String((_cc.assumptions && _cc.assumptions.liegenschaftszins_stufe) || '').toUpperCase() === 'A';
+    /* v5400d1 · Stufe des Berichts: Stufe 3 nur mit Wertermittlung im Bericht */
+    var _wer3 = !!(c.available && !c.nicht_im_umfang);
+    var stufe = _wer3 ? 3 : 2;
+    var _st3 = Number(r.wert_stufe) >= 3 && _wer3, _lzsA = String((_cc.assumptions && _cc.assumptions.liegenschaftszins_stufe) || '').toUpperCase() === 'A';
     var _fid = v.fuehrend ? v.fuehrend.id : null;
     var _vorl = _fid === 'ertragswert' ? (!!(_ewB.vorlaeufig_vor_bog || _ewB.vorlaeufig) || !_lzsA) : _fid === 'sachwert' ? !!_swB.vorlaeufig : _fid !== 'vergleichswert';
     var ergName = (!_fid || _fid === 'angebote') ? 'Marktpreisindikation'
@@ -750,22 +758,25 @@
         + (abw == null ? '' : Math.abs(abw) < 0.5 ? 'gleich dem Marktwert' : zahl(Math.abs(abw), 1) + ' % ' + (abw < 0 ? 'unter' : 'über') + ' dem Marktwert') + '</div></div>');
     }
     if (istZahl(lvD.value_sqm)) kpis.push('<div class="kpi"><div class="kl">Bodenrichtwert</div><div class="kw">' + zahl(lvD.value_sqm, 0) + ' €/m²</div><div class="ks">' + esc(lvD.stichtag ? 'Stichtag ' + datum(lvD.stichtag) : 'amtlich') + '</div></div>');
+    /* v5400d1 · Erbbaurecht auf dem Deckblatt (wie im bisherigen PDF): Wert des Rechts neben dem Volleigentum */
+    var _ebD = (c && c.erbbaurecht) || p.erbbaurecht;
+    if (_ebD && _ebD.ok && istZahl(_ebD.erbbaurechtswert) && kpis.length < 4) kpis.push('<div class="kpi"><div class="kl">Im Erbbaurecht' + (_ebD.vorlaeufig ? ', vorläufig' : '') + '</div><div class="kw">' + eur(_ebD.erbbaurechtswert) + '</div><div class="ks">' + (istZahl(_ebD.abschlagPct) ? 'Abschlag ' + zahl(_ebD.abschlagPct, 1) + ' % nach § 50 ImmoWertV' : '§ 50 ImmoWertV') + '</div></div>');
     teile.push('<section class="seite deck">'
       + '<div class="bild"><div class="links">'
       + (d.logo && d.logo.b64 ? '<div class="logo"><img src="' + d.logo.b64 + '" alt=""></div>' : '<div class="logo" style="font:600 12pt Space Grotesk,sans-serif;color:#111">' + esc(b.company || '') + '</div>')
-      + '<div class="lk">Marktbericht Profi<b>' + esc(r.gemeinde || r.city || '') + '</b></div></div>'
+      + '<div class="lk">Marktbericht<b>' + esc(r.gemeinde || r.city || '') + '</b></div></div>'
       + '<div class="rechts">' + (titelbild ? '<img src="' + titelbild + '" alt="' + (istKarte ? 'Karte' : 'Objektfoto') + '">' : '')
       + (titelbild && istKarte ? '<span class="osm">' + esc(OSM_VERMERK) + '</span>' : '') + '</div></div>'
-      + '<div class="inhalt"><div class="eyebrow">Marktbericht Profi · Wertermittlung mit Herleitung</div>'
+      + '<div class="inhalt"><div class="eyebrow">' + (stufe >= 3 ? 'Marktbericht · Wertermittlung mit Herleitung' : 'Marktbericht · Marktpreisindikation, Lage und Markt') + '</div>'
       + '<h1>' + esc(r.address || '') + '</h1><div class="adr">' + esc(art) + (istZahl(r.living_area) ? ' · ' + zahl(r.living_area, 0) + ' m² Wohnfläche' : '')
       + (istZahl(r.build_year) ? ' · Baujahr ' + jahr(r.build_year) : '') + (istZahl(r.plot_area) ? ' · Grundstück ' + zahl(r.plot_area, 0) + ' m²' : '') + '</div>'
       + '<div class="kpis" style="grid-template-columns:repeat(' + kpis.length + ',1fr)">' + kpis.join('') + '</div>'
-      + '<div class="meta"><div><b>Wertermittlungsstichtag</b>' + esc(datum(stichtag)) + '</div><div><b>Grundlage</b>ImmoWertV 2021</div><div><b>Bericht</b>Nr. ' + esc(d.id) + ' · Stufe 3</div></div>'
+      + '<div class="meta"><div><b>Wertermittlungsstichtag</b>' + esc(datum(stichtag)) + '</div><div><b>Grundlage</b>' + (stufe >= 3 ? 'ImmoWertV 2021' : 'Angebotsdaten und amtliche Statistik') + '</div><div><b>Bericht</b>Nr. ' + esc(d.id) + ' · Stufe ' + stufe + '</div></div>'
       + '%%INHALT%%</div>'
       + '<div class="abs"><div><strong>' + esc(b.company || '') + '</strong>' + (b.name && b.name !== b.company ? '<br>' + esc(b.name) : '')
       + '<br>' + esc([b.address, ((b.plz || '') + ' ' + (b.city || '')).trim()].filter(Boolean).join(', '))
       + '<br>' + esc([b.phone, b.email].filter(Boolean).join(' · ')) + '</div>'
-      + '<div style="text-align:right">Indikative Wertermittlung,<br>kein Gutachten nach § 194 BauGB</div></div></section>');
+      + '<div style="text-align:right">' + (stufe >= 3 ? 'Indikative Wertermittlung,' : 'Indikative Marktpreiseinschätzung,') + '<br>kein Gutachten nach § 194 BauGB</div></div></section>');
 
     /* 2 · Ergebnis */
     /* v3178 · je Verfahren der Preis je m² Wohnfläche; bei der Marktpreisindikation dazu Spanne und
@@ -801,8 +812,29 @@
     teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + ergName + ' ' + eur(ergebnis) + '</h2>'
       + '<p class="sub">' + (istZahl(ergebnis) && wflQm ? zahl(Number(ergebnis) / wflQm, 0) + ' €/m² Wohnfläche' : '')
       + (p.sale && istZahl(p.sale.sample_size) ? (wflQm ? ' · ' : '') + zahl(p.sale.sample_size, 0) + ' Vergleichsangebote' : '') + (v.fuehrend ? '' : ' · ' + esc(v.grund)) + '</p>'
-      + fuehrendBox(v) + '<h3>Wertspanne</h3>' + spanneBand(v.liste, r.purchase_price) + '<h3>Die Verfahren</h3>' + verfahrenBalken(v, wflQm)
+      + fuehrendBox(v) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(v.liste, r.purchase_price) + '<h3>Die Verfahren</h3>' + verfahrenBalken(v, wflQm)
       + (d.md ? '<h3>Einschätzung</h3>' + zusammenfassung(d.md) : '')));
+
+    /* v5400d1 · was das bisherige PDF auf der Ergebnisseite zeigte und hier fehlte (gestaltung-nimmt-funktion-mit):
+       Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
+    function ergZusatz() {
+      var mvE = (p.valuation && p.valuation.market_value) || {}, out = [];
+      var kv2 = [];
+      if (istZahl(mvE.confidence_pct)) kv2.push(['Aussagekraft der Indikation', (mvE.confidence_label ? mvE.confidence_label + ', ' : '') + zahl(mvE.confidence_pct, 0) + ' %'
+        + (p.sale && istZahl(p.sale.sample_size) ? ' · ' + zahl(p.sale.sample_size, 0) + ' Vergleiche' : '')
+        + (istZahl(mvE.input_filled) && istZahl(mvE.input_total) ? ' · ' + mvE.input_filled + ' von ' + mvE.input_total + ' Objektangaben' : '')]);
+      var em = p.erbbaurecht_mpi;
+      if (em && em.ok && istZahl(em.erbbaurechtswert) && istZahl(mvE.estimated)) kv2.push(['Marktpreisindikation', 'für Volleigentum ' + eur(mvE.estimated) + ', im Erbbaurecht ' + eur(em.erbbaurechtswert) + (em.vorlaeufig ? ' (vorläufig)' : '')]);
+      var ds = p.deal_score || {};
+      if (istZahl(ds.score)) {
+        var wort = ''; try { wort = window.ScoreTier ? ScoreTier.stufe(Number(ds.score)).wort : ''; } catch (e) {}
+        kv2.push(['Deal-Score', zahl(ds.score, 0) + ' von 100' + (wort ? ', ' + wort : '')]);
+      }
+      if (kv2.length) out.push('<div class="kv" style="margin-top:4mm">' + kv2.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span></div>'; }).join('') + '</div>');
+      var pl = Array.isArray(p.plausibilitaet) ? p.plausibilitaet.filter(Boolean) : [];
+      if (pl.length) out.push('<div class="hinweis"><b>Angaben, die geprüft gehören</b><br>' + pl.map(function (t, i) { return (i + 1) + '. ' + esc(String(t)); }).join('<br>') + '</div>');
+      return out.join('');
+    }
 
     /* 3 · Objekt */
     var kv = [
@@ -920,7 +952,19 @@
         return '';
       });
       teile.push(rwTeil(d, 'Ertragswert', '<div class="eyebrow">Abschnitt 6</div><h2>Ertragswert</h2><p class="sub">Allgemeines Ertragswertverfahren. Liegenschaftszins: ' + esc(ew.liegenschaftszins_quelle || '–') + '.</p>'
-        + staffelTabelle(ew.staffel, ewQ)));
+        + staffelTabelle(ew.staffel, ewQ) + lzsBlock(ew)));
+    }
+    /* v5400d1 · Liegenschaftszins mit Belastbarkeit, Modellprüfung und Empfindlichkeit wie im bisherigen PDF */
+    function lzsBlock(e) {
+      var t = [];
+      if (istZahl(e.liegenschaftszins_pct)) t.push('<p class="det"><b>Liegenschaftszinssatz ' + zahl(e.liegenschaftszins_pct, 2) + ' %</b>' + (e.liegenschaftszins_quelle ? ', ' + esc(e.liegenschaftszins_quelle) : '') + '</p>');
+      if (e.belastbarkeit && istZahl(e.belastbarkeit.pct)) t.push('<p class="det">Belastbarkeit ' + zahl(e.belastbarkeit.pct, 0) + ' %' + (e.belastbarkeit.label ? ' (' + esc(e.belastbarkeit.label) + ')' : '')
+        + (Array.isArray(e.belastbarkeit.abzuege) && e.belastbarkeit.abzuege.length ? ': ' + esc(e.belastbarkeit.abzuege.join(', ')) : '') + '</p>');
+      var mp = e.modellpruefung;
+      if (mp && mp.geprueft && Array.isArray(mp.abweichend) && mp.abweichend.length && mp.text) t.push('<p class="det"><b>Modellprüfung des Liegenschaftszinses.</b> ' + esc(mp.text) + ' Der Ertragswert ist unverändert.</p>');
+      var sv = e.sensitivitaet && e.sensitivitaet.lzs_plus_05;
+      if (sv && istZahl(sv.wert)) t.push('<p class="det">Ein halber Zinspunkt mehr (' + zahl(sv.lzs_pct, 2) + ' %) ergibt ' + eur(sv.wert) + (istZahl(sv.abweichung_pct) ? ', das sind ' + zahl(sv.abweichung_pct, 1) + ' %' : '') + '.</p>');
+      return t.length ? '<div class="block">' + t.join('') + '</div>' : '';
     }
 
     /* 9 · Erbbaurecht */
@@ -1003,12 +1047,12 @@
         .replace(/(&[#\w]+;)|;\s*/g, function (m, e) { return e || ', '; })
         .replace(/,\s*,/g, ',').replace(/,\s*\./g, '.');
     }
-    var toc = '<div class="umf"><div class="umk"><span class="eyebrow">Inhalt</span><span>Stufe 3 · Profi</span></div><div class="toc2">'
+    var toc = '<div class="umf"><div class="umk"><span class="eyebrow">Inhalt</span><span>Stufe ' + stufe + '</span></div><div class="toc2">'
       + inhalt.map(function (t, i) { return '<div class="tz"><span class="tn">' + ('0' + (i + 1)).slice(-2) + '</span><span>' + esc(t) + '</span></div>'; }).join('') + '</div></div>';
     teile[0] = teile[0].replace('%%INHALT%%', toc);
     var fonts = (location && location.origin ? location.origin : '') + '/fonts/dp-fonts.css';
     var koerper = teile.join('').replace(/>([^<]+)</g, function (m, t) { return '>' + satz(t) + '<'; });
-    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Marktbericht Profi · ' + esc(r.address || '') + '</title>'
+    return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Marktbericht · ' + esc(r.address || '') + '</title>'
       + '<link rel="stylesheet" href="' + fonts + '"><style>' + CSS + markenGold() + '</style></head><body>' + koerper
       + '<script>' + EINPASSEN + '</scr' + 'ipt></body></html>';
   }
@@ -1038,9 +1082,9 @@
        sonst in einen fremden Bericht. Dann eben ohne Fotos. */
     var key = objKey || (reportId ? null : window._currentObjKey);
     if (!key && !reportId) { alertlos('Bitte zuerst ein Objekt öffnen.'); return Promise.resolve(); }
-    if (typeof window.toast === 'function') window.toast('Marktbericht Profi wird zusammengestellt …');
-    return sammeln(key, reportId).then(function (d) { vorschau(html(d), 'Marktbericht Profi · ' + ((d.p.ref && d.p.ref.address) || '')); })
-      .catch(function (e) { alertlos(e && e.message ? e.message : 'Der Marktbericht Profi ließ sich nicht erstellen.'); });
+    if (typeof window.toast === 'function') window.toast('Marktbericht wird zusammengestellt …');
+    return sammeln(key, reportId).then(function (d) { vorschau(html(d), 'Marktbericht · ' + ((d.p.ref && d.p.ref.address) || '')); })
+      .catch(function (e) { alertlos(e && e.message ? e.message : 'Der Marktbericht ließ sich nicht erstellen.'); });
   }
   function alertlos(t) {
     if (typeof window.toast === 'function') window.toast(t);
