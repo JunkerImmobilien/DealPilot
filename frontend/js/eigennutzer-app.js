@@ -69,7 +69,8 @@
     + 'body.eig-obj #inv_hint_verm,body.eig-obj #inv_tax_optionen{display:none!important}'
     + '#inv_hint_eigen{display:none}body.eig-obj #inv_hint_eigen{display:block!important}'
     + '.eig-nur{display:none}body.eig-obj .eig-nur{display:inline!important}body.eig-obj .eig-aus{display:none!important}'
-    + '.sb-card-eigen .sbc-kp-row::after{content:"Selbst genutzt";margin-left:8px;padding:1px 8px;border-radius:999px;font:600 10px Inter,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.85;white-space:nowrap;align-self:center}'
+    /* v5420e5 · Marcel 30.11.2026: „das ‚selbst genutzt‘ muss nicht in der Objekt Kartei im menü stehen“. Hier stand
+       das Etikett .sb-card-eigen .sbc-kp-row::after "Selbst genutzt". Sortieren und Filtern nach Nutzung bleiben (storage.js). */
     + 'nav.tabs.eig-tabs{display:none}body.eig-obj nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
     + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
     + '.eig-schalter{display:inline-flex;gap:2px;align-items:center;padding:3px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06)}'
