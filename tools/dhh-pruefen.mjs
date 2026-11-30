@@ -89,5 +89,23 @@ if (/_art === 'ZFH' && !\(_einh > 0\)\) _einh = 2/.test(qc)) ok('F Quick-Check: 
 const qcj = fs.readFileSync(path.join(wurzel, 'frontend/js/quick-check.js'), 'utf8');
 if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App behält DHH und RH'); else fehl('F Übernahme macht DHH/RH zum EFH');
 
+/* G · Q4 (Marcel 30.11.2026): Modernisierungspunkte wirken auf die Naeherung (MM6) und der Quick-Check reicht sie durch.
+   Fall Bückeburg, Wohnung 97,5 m², Baujahr 1975, mit 0, 8 und 14 Punkten nach Anlage 2 ImmoWertV. */
+{
+  const m = (p) => naeherungFuer(P, Z, { baujahr: 1975, wfl: 97.5, haus: false, ags: '03257009', mod_punkte: p });
+  const g0 = m(0), g8 = m(8), g14 = m(14);
+  console.log('       Fall Bückeburg 97,5 m² Bj 1975: 0 Pkt → ' + g0.qm + ' · 8 Pkt → ' + g8.qm + ' · 14 Pkt → ' + g14.qm + ' €/m² (Mittel)');
+  if (g0.qm === wo975.qm && !g0.modernisierung) ok('G ohne Punkte bleibt alles wie bisher (' + g0.qm + ' €/m²)'); else fehl('G ohne Punkte weicht ab');
+  if (g8.qm > g0.qm && g8.modernisierung && /Anlage 2/.test(g8.rechnung)) ok('G 8 Punkte heben die Miete (' + g8.modernisierung.stufe + ', + ' + g8.modernisierung.pct + ' %)'); else fehl('G 8 Punkte wirken nicht');
+  if (g14.qm > g8.qm) ok('G 14 Punkte heben mehr als 8'); else fehl('G 14 Punkte nicht über 8');
+}
+{
+  const qcs = qc.replace(/\r\n/g, '\n');
+  if (/function _qcModPunkte\(i\)/.test(qcs) && /mb\.herkunft === 'eigene' \|\| mb\.herkunft === 'zustand' \|\| mb\.herkunft === 'abgeleitet'/.test(qcs)) ok('G Quick-Check nimmt nur echte Angaben (eigene, Zustand, Ableitung)'); else fehl('G Quick-Check: Herkunftsregel der Punkte fehlt');
+  if (/'&mod_punkte=' \+ mp/.test(qcs)) ok('G Quick-Check übergibt mod_punkte an die Route'); else fehl('G Quick-Check übergibt mod_punkte nicht');
+  if (/_qcMsFuer\(_ags, bjQ, _wflE, _art, _qcModPunkte\(i\)\)/.test(qcs)) ok('G Quick-Check ruft die Mietkette mit den Punkten'); else fehl('G Mietkette ohne Punkte gerufen');
+  if (/\+ '\|' \+ mp;/.test(qcs)) ok('G Zwischenspeicher trennt nach Punkten'); else fehl('G Zwischenspeicher mischt Punkte');
+}
+
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');
 process.exit(rot ? 1 : 0);
