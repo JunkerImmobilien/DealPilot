@@ -937,7 +937,7 @@
       var ebSt = ebRw.map(function (z) {
         var t = String(z.text || ''), i = t.indexOf(': ');
         var kopf = i > 0 ? t.slice(0, i) : t, rest = i > 0 ? t.slice(i + 2) : '';
-        if (z.einheit === 'eur_jahr') kopf += ' je Jahr';
+        if (z.einheit === 'eur_jahr' && !/je Jahr\s*$/.test(kopf)) kopf += ' je Jahr';   /* v5370f6 · stand „Vorteil je Jahr je Jahr“ */
         var op = z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
         return { pos: op + kopf, detail: rest || null, wert: z.einheit === 'eur' || z.einheit === 'eur_jahr' ? z.betrag : null, faktor: z.einheit === 'faktor' ? z.betrag : null };
       });

@@ -5281,7 +5281,7 @@ async function exportPdf(out) {
       _ebRw.forEach((z, i) => {
         const op = z.art === 'minus' ? '- ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
         const rechts = z.betrag == null ? '' : z.einheit === 'faktor' ? String(Math.round(z.betrag * 1000) / 1000).replace('.', ',')
-          : euro(Math.abs(z.betrag)) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');
+          : euro(Math.round(Math.abs(z.betrag))) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');   /* v5370f6 · PDF zeigte „74.620,534 €“, die Webansicht 74.621 €: ganze Euro wie dort */
         const zl = doc.splitTextToSize(op + String(z.text || ''), blockW - 40);
         need(zl.length * 3.4 + 2.2);
         const fett = z.art === 'ergebnis' && i === _ebRw.length - 1;
@@ -5304,7 +5304,7 @@ async function exportPdf(out) {
     _ebz.forEach((z, i) => {
       if (z[1] == null) return;
       need(6); doc.setFont('helvetica', i === 2 ? 'bold' : 'normal');
-      doc.text(z[0], M, y); doc.text(euro(z[1]), M + blockW - 2, y, { align: 'right' }); y += 5;
+      doc.text(z[0], M, y); doc.text(euro(Math.round(z[1])), M + blockW - 2, y, { align: 'right' }); y += 5;
     });
     if (!_ebRw) {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUT);
