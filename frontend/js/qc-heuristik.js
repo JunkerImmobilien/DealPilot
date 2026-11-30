@@ -309,6 +309,17 @@ window.QcHeuristik = (function () {
       deltaKp = (cfMon < 0) ? Math.abs(cfMon) * 12 / (_ann / 100 * _q) : 0;
     }
     var kpForCf0 = kp - deltaKp;
+    /* ── v5440q2 · CASHFLOW NULL AUS DER ECHTEN RECHNUNG (Marcel 30.11.2026) ──
+       „ich habe den Kaufpreis korrigiert, um einen Cashflow null zu erreichen, so wie
+       vorgeschlagen, das passt aber nicht." Die Formel oben haelt die Quote Darlehen/Kaufpreis
+       fest. Das stimmt nur bei den Beleihungsknoepfen. Bei selbst eingetragenem Eigenkapital
+       sinkt das Darlehen um Kaufpreis x (1 + Nebenkosten), und der Zins folgt der Beleihung.
+       Gemessen (189.000 EUR, EK 20.000 EUR fest): Vorschlag 114.691 EUR, eingetragen +39 EUR/Monat.
+       Der Aufrufer, der die echte Rechnung kennt, reicht den Preis herein (kpCf0, gesucht
+       ueber DealKpis mit genau den Eingaben, die beim Eintragen gelten). Ohne ihn bleibt die
+       Formel (Telegram, alte Aufrufer). */
+    var _kpCf0 = +d.kpCf0;
+    if (cfMon < 0 && isFinite(_kpCf0) && _kpCf0 > 0 && _kpCf0 < kp) kpForCf0 = _kpCf0;
 
     /* ── v1939 · DER MARKT IST DIE DRITTE OBERGRENZE ───────────────────
      *
