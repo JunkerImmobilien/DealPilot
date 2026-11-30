@@ -437,7 +437,11 @@ export const ErtragswertService = {
          (dort traegt die Verwaltung 3 % des Gewerbe-Rohertrags). Sonst wie
          bisher mindestens eine. */
       const _nurGewerbe = ein.anzahl_we === 0 && gewerbe > 0 && !mieteMarkt;
-      const we = _istEinheit ? 1 : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1));
+      /* D4 · R3 · 30.11.2026 · Anlage 3 ImmoWertV Nr. I.1: Verwaltungskosten „jährlich je Wohnung bzw. je Wohngebäude bei
+         Ein- und Zweifamilienhäusern“. Ein Haus (EFH, ZFH, DHH, RH) mit bis zu zwei Wohnungen trägt den Satz EINMAL.
+         Vorher rechnete ein ZFH mit 2 Einheiten 2 × den Satz. */
+      const _ezfh = String(ein.objektart || '').toLowerCase() === 'haus' && !_istEinheit && !(gewerbe > 0) && (pos(ein.anzahl_we) || 1) <= 2;
+      const we = _istEinheit ? 1 : (_ezfh ? 1 : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1)));
       const wfl = pos(ein.wohnflaeche_qm) || 0;
       /* v1047-WBWK-2 · Bei Wohnungseigentum gilt der hoehere Ansatz aus
        * Anlage 3 I.1 — WEG-Verwaltung, Eigentuemerversammlung,

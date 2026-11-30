@@ -52,9 +52,11 @@
     ETW:   { passt: ['zimmer', 'bad_anz', 'etage', 'etagen_ges', 'mea', 'wohnungen_geb' /* v3945 */],
              pflicht: ['mea'],
              hinweis: { mea: 'Bei Wohnungseigentum trägt der Miteigentumsanteil den Bodenwert.' } },
-    EFH:   { passt: ['zimmer', 'bad_anz', 'etagen_ges'], pflicht: [] },
+    /* D4 · 30.11.2026 · EFH und DHH können Einheiten tragen (Einliegerwohnung, beide Hälften). Ohne `einheiten` hier
+       versteckte das Formular das Feld und dealpilot-mb.js ließ die Zahl weg, der Bericht sah keine Wohnungen. */
+    EFH:   { passt: ['zimmer', 'bad_anz', 'etagen_ges', 'einheiten'], pflicht: [] },
     ZFH:   { passt: ['zimmer', 'bad_anz', 'etagen_ges', 'einheiten'], pflicht: [] },
-    DHH:   { passt: ['zimmer', 'bad_anz', 'etagen_ges'], pflicht: [] },
+    DHH:   { passt: ['zimmer', 'bad_anz', 'etagen_ges', 'einheiten'], pflicht: [] },
     RH:    { passt: ['zimmer', 'bad_anz', 'etagen_ges'], pflicht: [] },
     MFH:   { passt: ['etagen_ges', 'einheiten'], pflicht: ['einheiten'],
              hinweis: { einheiten: 'Beim Mehrfamilienhaus zählt die Zahl der Wohneinheiten, nicht die Zimmer einer einzelnen.' } },
@@ -205,8 +207,29 @@
         }
       });
     }
+    /* D4 · R4 · Hausform gegen Objektart nur PRÜFEN, nie still umschreiben (DHH mit „freistehend“, EFH mit Doppel-/Reihenhaus) */
+    var hSel = el('nhk_haus');
+    if (hSel && !hSel._dpHfWired) { hSel._dpHfWired = 1; hSel.addEventListener('change', hausformPruefen); }
+    if (!sel._dpHfWired) { sel._dpHfWired = 1; sel.addEventListener('change', hausformPruefen); }
     anwenden();
+    hausformPruefen();
     return true;
+  }
+  function hausformPruefen() {
+    var sel = el('objart'), h = el('nhk_haus');
+    if (!sel || !h) return;
+    var art = String(sel.value || '').toUpperCase(), hf = String(h.value || ''), txt = '';
+    if (art === 'DHH' && hf === '1') txt = 'Hausform „freistehend“ passt nicht zur Doppelhaushälfte. Bitte prüfen.';
+    else if ((art === 'EFH' || art === 'ZFH') && (hf === '2' || hf === '3')) txt = 'Hausform „' + (hf === '2' ? 'Doppelhaus / Reihenendhaus' : 'Reihenmittelhaus') + '“ passt nicht zum freistehenden Haus. Bitte Objektart oder Hausform prüfen.';
+    else if (art === 'RH' && hf === '1') txt = 'Hausform „freistehend“ passt nicht zum Reihenhaus. Bitte prüfen.';
+    var box = document.getElementById('dp-hausform-hinweis');
+    if (!txt) { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'dp-hausform-hinweis';
+      box.style.cssText = 'font-size:11.5px;color:#B8625C;margin-top:4px;line-height:1.35';
+      var host = h.closest('.f') || h.parentNode; if (host) host.appendChild(box);
+    }
+    box.textContent = txt;
   }
 
   /* Beim Laden eines Objekts setzt storage.js die Felder, ohne ein

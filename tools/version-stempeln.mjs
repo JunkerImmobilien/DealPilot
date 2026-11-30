@@ -24,8 +24,9 @@ const d = new Date();
 v.stand = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 try {
   const log = execSync('git log -200 --format=%s', { encoding: 'utf8' });
-  const nr = [...log.matchAll(/\bv(\d{3,5})[a-z]?\b/g)].map((m) => +m[1]);
-  if (nr.length) v.paket = 'v' + Math.max(...nr);
+  /* D4 · 30.11.2026 · der Paket-Buchstabe samt Nummer bleibt (v5450d3 statt v5450): die jüngste Nennung der höchsten Nummer */
+  const tr = [...log.matchAll(/\bv(\d{3,5})([a-z][a-z0-9]*)?\b/g)].map((m) => ({ n: +m[1], s: m[1] + (m[2] || '') }));
+  if (tr.length) { const max = Math.max(...tr.map((t) => t.n)); v.paket = 'v' + tr.find((t) => t.n === max).s; }
 } catch (e) { /* ohne git bleibt das Paket */ }
 
 writeFileSync(DATEI, JSON.stringify(v, null, 2) + '\n', 'utf8');

@@ -1254,7 +1254,7 @@
     var g = agsJetzt(), bj = parseInt(wert('baujahr'), 10), fl = Math.round(zahl(wflW) * 100) / 100;
     if (!g || !(bj > 1000) || !(fl > 0)) return null;
     msWerteFuer(fl);
-    var c = _msVz[g + '|' + bj + '|' + fl + '|' + msMerkmalQuery()];
+    var c = _msVz[msSchluessel(g, bj, fl)];   /* D4 */
     return c || null;
   }
   function msWerteNachladen() {
@@ -1266,16 +1266,29 @@
        +34.739 EUR). Wer davon abhaengt, hoert auf dieses Ereignis. */
     try { window.dispatchEvent(new CustomEvent('dp:mietspiegel-werte')); } catch (e) {}
   }
+  /* D4 · 30.11.2026 · Ohne erfasste Einheiten ist die übergebene Fläche die des GANZEN Objekts (gleich dem Feld wfl). Dann
+     geht sie als wfl_objekt mit der Wohnungszahl an die Route, die nach EINER Regel teilt (naeherung.js wohnungszahl:
+     ZFH ohne Angabe = 2). So zeigen App, Quick-Check, Deal-Check und Marktbericht dieselbe Vergleichsmiete. */
+  function msGanzesObjekt(fl) {
+    var D = window._dpMfh;
+    if (artMitEinheiten() && D && Array.isArray(D.einheiten) && D.einheiten.length) return false;
+    var w = Math.round(zahl(wert('wfl')) * 100) / 100;
+    return w > 0 && Math.abs(w - fl) < 0.01;
+  }
+  function msSchluessel(g, bj, fl) { return g + '|' + bj + '|' + fl + '|' + msMerkmalQuery() + (msGanzesObjekt(fl) ? '|o' + (wert('einheiten') || '') : ''); }
   function msWerteFuer(wflW) {
     var g = agsJetzt(), reg = msRegister();
     if (!g || !reg || !(reg.werte_verfuegbar || reg.naeherung_verfuegbar)) return null;   /* v3266: auch für die Näherung */
     var bj = parseInt(wert('baujahr'), 10), fl = Math.round(zahl(wflW) * 100) / 100;
     if (!(bj > 1000)) return { unten: null, mittel: null, oben: null, hinweise: ['Baujahr fehlt, der Mietspiegel ordnet nach Baualter'] };
     if (!(fl > 0)) return { unten: null, mittel: null, oben: null, hinweise: ['Wohnfläche fehlt, der Mietspiegel ordnet nach Wohnungsgröße'] };
-    var k = g + '|' + bj + '|' + fl + '|' + msMerkmalQuery();
+    var k = msSchluessel(g, bj, fl), ganz = msGanzesObjekt(fl);   /* D4 */
     if (k in _msWerte) { var c = _msWerte[k]; return c && typeof c.then !== 'function' ? c : null; }
     if (!window.Auth || typeof Auth.apiCall !== 'function') return null;
-    _msWerte[k] = Auth.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(g) + '&baujahr=' + bj + '&wfl=' + fl + msMerkmalQuery(), { method: 'GET' }).then(function (a) {
+    var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+    /* D4 · mit erfassten Einheiten ist fl die Wohnungsgröße, die Zahl der Wohnungen sagt der Route „keine Haus-Regel“ */
+    var flQ = ganz ? '&wfl_objekt=' + fl + (zahl(wert('einheiten')) > 0 ? '&einheiten=' + Math.round(zahl(wert('einheiten'))) : '') : '&wfl=' + fl + (_nE > 1 ? '&einheiten=' + _nE : '');
+    _msWerte[k] = Auth.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(g) + '&baujahr=' + bj + flQ + msMerkmalQuery(), { method: 'GET' }).then(function (a) {
       _msWerte[k] = a && a.werte ? a.werte : null;
       _msNz[k] = a && a.naeherung ? a.naeherung : null;   /* v3266 */
       _msVz[k] = a && a.vergleich_wohnung ? { vergleich: a.vergleich_wohnung, ziel: a.ziel_maximum || null, prognose: a.ziel_prognose || null } : null;   /* v3343 */
@@ -1324,7 +1337,7 @@
     var fl = Math.round(zahl(msObjektWfl()) * 100) / 100, bj = parseInt(wert('baujahr'), 10);
     if (!(bj > 1000) || !(fl > 0)) return null;
     msWerteFuer(fl);   /* holt einmal je Gemeinde × Baujahr × Fläche */
-    var _k = agsJetzt() + '|' + bj + '|' + fl + '|' + msMerkmalQuery();
+    var _k = msSchluessel(agsJetzt(), bj, fl);   /* D4 · derselbe Schlüssel wie msWerteFuer */
     var c = _msNz[_k];   /* v3343 · derselbe Schlüssel wie msWerteFuer */
     if (!(c && c.qm > 0)) return null;
     /* v3356 · Prüfung 13.11.2026 A1: die Spanne der Näherung (Backend vergleich_wohnung, oben = Mittel × 1,14) mitgeben,

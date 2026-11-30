@@ -145,7 +145,9 @@ export function vergleichsfaktor({
   const gem = String(gemeinde || '').trim();
   const istWohnung = /etw|eigentumswohnung|wohnung|whg/i.test(String(objektart || ''));
   /* D3 · 30.11.2026: Abschnitt 5.1.2 gilt nur fuer FREISTEHENDE Ein- und Zweifamilienhaeuser. Doppelhaushaelften
-     und Reihenhaeuser fuehrt der Ausschuss dort nicht; bis hier fielen sie ueber „haus“ (Doppelhaus…) hinein. */
+     und Reihenhaeuser fuehrt der Ausschuss dort nicht; bis hier fielen sie ueber „haus“ (Doppelhaus…) hinein.
+     D4 · belegt am Dokument: GMB 2025 Minden-Luebbecke, Abschnitt 5.1.2, S. 57, Ueberschrift und Tabelle
+     „Freistehende Ein- und Zweifamilienhaeuser“ (gebrauchte, freistehende Ein- und Zweifamilienhaeuser). */
   const _oaVf = String(objektart || '');
   const istHaus = /efh|zfh|einfamilien|zweifamilien|haus/i.test(_oaVf)
     && !/dhh|doppel|\brh\b|reihen|\breh\b|\brmh\b/i.test(_oaVf);

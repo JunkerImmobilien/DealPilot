@@ -208,8 +208,11 @@ if (!window._wlc) {
        Wohnmietansatz. Jetzt geht eine schlanke Liste mit (kein Bild, kein
        Mietername): Art, Flaeche, Ist/Soll, Status, Gewerbe-Nutzung, Marktmiete. */
     try {
-      var m = window._dpMfh;
-      if (m && Array.isArray(m.einheiten) && m.einheiten.length) {
+      var m = window._dpMfh, _ME = window.DpMfhEinheiten;
+      /* D4 · R5 · nur bei einer Objektart, die Einheiten tragen darf: nach einem Wechsel auf RH oder ETW sind sie in der App
+         unsichtbar und rechneten im Bericht trotzdem je Wohnung weiter */
+      var _erl = !(_ME && typeof _ME.artErlaubt === 'function') || _ME.artErlaubt(art);
+      if (_erl && m && Array.isArray(m.einheiten) && m.einheiten.length) {
         o._mfh_einheiten = m.einheiten.map(function (e) {
           /* v2820 · Nummer und Lage reisen mit: ohne sie nannte die Nutzungsart-Nachfrage
                    im Bericht „GE 1" statt der Einheit, wie sie im Formular heisst */

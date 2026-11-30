@@ -1862,6 +1862,7 @@
       d1t:          n('qc_tilg'),
       // Optional
       objektart:    v('qc_objektart'),
+      einheiten:    n('qc_einheiten'),   /* D4 · Wohnungen aus dem Quick-Check (ZFH/DHH/EFH/MFH) */
       energieklasse:v('qc_energieklasse'),
       /* v1958: die Lageklasse aus dem Quick-Check. Der versteckte
          Traeger `qc_lageklasse` kommt aus qc-bridge.js (v1956). */
@@ -2046,6 +2047,10 @@
             sel.selectedIndex = oi; break;
           }
         }
+        /* D4 · R4 · wie eine Wahl von Hand: objektart-felder.js blendet passend und belegt die Hausform vor (DHH → 2) */
+        try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+        /* D4 · F3 · die Wohnungen gehen mit (vorher still verworfen: ZFH 5,95 im Quick-Check, 5,19 nach dem Übernehmen) */
+        if (snapshot.einheiten > 0 && /^(MFH|ZFH|DHH|EFH)$/.test(target)) set('einheiten', String(Math.round(snapshot.einheiten)));
       }
     } else {
       // V63.31: Default ETW wenn der User keine Objektart gewählt hat

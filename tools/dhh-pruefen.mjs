@@ -85,7 +85,7 @@ if (/var meaAnfassen = !!ARTEN_MIT_EINHEITEN\[art\]/.test(me)) ok('F Miteigentum
 if (/return artAktiv\(art\);/.test(me)) ok('F artMitEinheiten gilt bei DHH/EFH erst mit erfassten Einheiten'); else fehl('F artMitEinheiten ohne Einheiten-Bedingung');
 const qc = fs.readFileSync(path.join(wurzel, 'frontend/quickcheck-app.html'), 'utf8');
 if (/<option value="ZFH">Zweifamilienhaus<\/option>/.test(qc)) ok('F Quick-Check kennt ZFH'); else fehl('F Quick-Check ohne ZFH');
-if (/_art === 'ZFH' && !\(_einh > 0\)\) _einh = 2/.test(qc)) ok('F Quick-Check: ZFH ohne Angabe = 2 Wohnungen'); else fehl('F ZFH ohne Wohnungsvorgabe');
+if (/'&wfl_objekt=' \+ fl \+ \(eh > 0 \? '&einheiten=' \+ eh : ''\)/.test(qc.replace(/\r\n/g, '\n'))) ok('F Quick-Check schickt Objektfläche und Wohnungen, die Regel steht im Backend (D4)'); else fehl('F Quick-Check teilt die Fläche selbst');
 const qcj = fs.readFileSync(path.join(wurzel, 'frontend/js/quick-check.js'), 'utf8');
 if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App behält DHH und RH'); else fehl('F Übernahme macht DHH/RH zum EFH');
 
@@ -103,8 +103,65 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const qcs = qc.replace(/\r\n/g, '\n');
   if (/function _qcModPunkte\(i\)/.test(qcs) && /mb\.herkunft === 'eigene' \|\| mb\.herkunft === 'zustand' \|\| mb\.herkunft === 'abgeleitet'/.test(qcs)) ok('G Quick-Check nimmt nur echte Angaben (eigene, Zustand, Ableitung)'); else fehl('G Quick-Check: Herkunftsregel der Punkte fehlt');
   if (/'&mod_punkte=' \+ mp/.test(qcs)) ok('G Quick-Check übergibt mod_punkte an die Route'); else fehl('G Quick-Check übergibt mod_punkte nicht');
-  if (/_qcMsFuer\(_ags, bjQ, _wflE, _art, _qcModPunkte\(i\)\)/.test(qcs)) ok('G Quick-Check ruft die Mietkette mit den Punkten'); else fehl('G Mietkette ohne Punkte gerufen');
-  if (/\+ '\|' \+ mp;/.test(qcs)) ok('G Zwischenspeicher trennt nach Punkten'); else fehl('G Zwischenspeicher mischt Punkte');
+  if (/_qcMsFuer\(_ags, bjQ, wfl, _art, _qcModPunkte\(i\), _einh\)/.test(qcs)) ok('G Quick-Check ruft die Mietkette mit den Punkten'); else fehl('G Mietkette ohne Punkte gerufen');
+  if (/\+ '\|' \+ mp \+ '\|' \+ eh;/.test(qcs)) ok('G Zwischenspeicher trennt nach Punkten und Wohnungen'); else fehl('G Zwischenspeicher mischt Punkte');
+}
+
+/* H · D4 (30.11.2026, Prüfbericht zu D3): EINE Regel für die Wohnungszahl und die Verdrahtung bis in Route, Wertkern,
+   App und Quick-Check. Die vier Stellen, deren Entfernen der Prüfer vorher nicht bemerkte, sind hier rot. */
+{
+  const NS = await import(mb('lib/mietspiegel/naeherung.js'));
+  const { vergleichsmieteWohnung } = await import(mb('lib/mietanker.js'));
+  const W = NS.wohnungszahl, HE = NS.hausAlsEineWohnung, WQ = NS.wohnungQuery;
+  if (typeof W === 'function' && typeof HE === 'function' && typeof WQ === 'function') ok('H Regel wohnungszahl, hausAlsEineWohnung, wohnungQuery vorhanden'); else fehl('H Regel fehlt');
+  const t = [['ZFH', null, 2], ['zfh', '', 2], ['ZFH', 3, 3], ['DHH', null, 1], ['DHH', 2, 2], ['EFH', null, 1], ['Einfamilienhaus mit Einliegerwohnung', null, 2], ['RH', 6, 1], ['ETW', 4, 1], ['MFH', 6, 6]];
+  for (const [a, e, soll] of t) { const r = W(a, e); if (r === soll) ok('H wohnungszahl(' + a + ', ' + e + ') = ' + soll); else fehl('H wohnungszahl(' + a + ', ' + e + ') = ' + r + ' statt ' + soll); }
+  if (!HE('ZFH', null) && HE('DHH', null) && !HE('DHH', 2) && !HE('EFH', 2) && HE('RH', 6) && !HE('MFH', 1)) ok('H Haus-Regel nur bei einer Wohnung'); else fehl('H Haus-Regel falsch');
+  const q1 = WQ({ objektart: 'ZFH', wfl_objekt: '195' }), q2 = WQ({ objektart: 'DHH', wfl_objekt: '200' }), q3 = WQ({ objektart: 'DHH', wfl: '190', einheiten: '2' });
+  if (Number(q1.wfl) === 97.5 && q1.haus === false) ok('H Route teilt ZFH 195 m² ohne Angabe in 2 × 97,5 m²'); else fehl('H ZFH: wfl ' + q1.wfl + ' haus ' + q1.haus);
+  if (Number(q2.wfl) === 200 && q2.haus === true) ok('H DHH 200 m² ohne Einheiten = ein Haus'); else fehl('H DHH ganz: ' + q2.wfl + ' ' + q2.haus);
+  if (Number(q3.wfl) === 190 && q3.haus === false) ok('H DHH mit 2 Einheiten: Wohnung 190 m² ohne Haus-Regel'); else fehl('H DHH mit Einheiten: haus ' + q3.haus);
+  /* eine Antwort, eine Miete: Näherung und Vergleichsmiete der Wohnung aus derselben normalisierten Abfrage */
+  const qn200 = Object.assign({ baujahr: '1975' }, WQ({ objektart: 'ZFH', wfl_objekt: '200', einheiten: '2' }));
+  const satz = { ags: '03257009', werte_verfuegbar: false };
+  await NS.mietspiegelMitNaeherung(satz, qn200, async () => Z, P);
+  const vw = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: qn200.haus, signale: {} }, Number(qn200.wfl));
+  if (satz.naeherung && vw && satz.naeherung.qm === vw.mittel) ok('H ZFH 200 m², 2 Wohnungen: Näherung und Vergleichsmiete der Wohnung gleich (' + vw.mittel + ' €/m²)'); else fehl('H zwei Mieten in einer Antwort: ' + (satz.naeherung && satz.naeherung.qm) + ' gegen ' + (vw && vw.mittel));
+  /* Fall Bückeburg auf allen fünf Wegen dieselbe Vergleichsmiete (Mittel) */
+  const viaRoute = async (q) => { const s2 = { ags: '03257009', werte_verfuegbar: false }; await NS.mietspiegelMitNaeherung(s2, Object.assign({ baujahr: '1975' }, WQ(q)), async () => Z, P); return s2.naeherung && s2.naeherung.qm; };
+  const viaKern = (art, units) => { const u = W(art, units); const r = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE(art, units), signale: {} }, 195 / u); return r && r.mittel; };
+  const wege = [
+    ['Quick-Check (ZFH, keine Angabe)', await viaRoute({ objektart: 'ZFH', wfl_objekt: '195' })],
+    ['App ohne erfasste Einheiten (wfl_objekt)', await viaRoute({ objektart: 'ZFH', wfl_objekt: '195', einheiten: '' })],
+    ['Marktbericht aus der App ohne Einheiten', viaKern('zfh', null)],
+    ['Deal-Check ohne Wohnungszahl', viaKern('zfh', null)],
+    ['Marktbericht-App (ZFH mit 2)', viaKern('zfh', 2)],
+  ];
+  console.log('       Bückeburg ZFH 195 m², Bj 1975, Vergleichsmiete (Mittel) je Weg:');
+  wege.forEach((w) => console.log('         ' + w[0].padEnd(44) + (w[1] != null ? String(w[1]).replace('.', ',') + ' €/m²' : '–')));
+  const menge = new Set(wege.map((w) => w[1]));
+  if (menge.size === 1 && wege[0][1] > 0) ok('H Bückeburg: alle fünf Wege ' + wege[0][1] + ' €/m²'); else fehl('H Bückeburg: Wege weichen ab ' + [...menge].join(' / '));
+  /* Verdrahtung im echten Code (Text, rot sobald entfernt) */
+  const rd = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
+  const api = rd('marktbericht/backend/src/routes/api.js'), kx = rd('marktbericht/backend/src/lib/mietanker_kontext.js'), cc = rd('marktbericht/backend/src/services/CrossCheckService.js'), ro = rd('marktbericht/backend/src/services/ReportOrchestrator.js');
+  const nzs = rd('marktbericht/backend/src/lib/mietspiegel/naeherung.js'), pz = rd('frontend/js/potenzial.js'), dmb = rd('frontend/js/dealpilot-mb.js'), oaf = rd('frontend/js/objektart-felder.js'), qcj2 = rd('frontend/js/quick-check.js');
+  const rseg = api.slice(api.indexOf("router.get('/mietspiegel', async"), api.indexOf('// landing-dealcheck-5'));
+  const pr = [
+    [/const qn = msWohnungQuery\(req\.query\);/.test(rseg) && /haus: qn\.haus,/.test(rseg) && (rseg.match(/req\.query/g) || []).length === 1, 'Route /mietspiegel rechnet nur mit der normalisierten Abfrage'],
+    [/haus: q\.haus != null \? !!q\.haus : hausAlsEineWohnung\(q\.objektart, q\.einheiten\)/.test(nzs), 'Route-Näherung: haus nur bei einer Wohnung'],
+    [/haus: hausAlsEineWohnung\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(kx), 'Wertkern-Kontext: haus nach derselben Regel'],
+    [/const u = msWohnungszahl\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(cc), 'Wertkern: Wohnungsgröße nach derselben Regel'],
+    [/property_subtype: input\.property_subtype/.test(ro), 'Orchestrator reicht die Hausart weiter'],
+    [/msGanzesObjekt\(fl\)/.test(pz) && /'&wfl_objekt=' \+ fl/.test(pz), 'App schickt die Objektfläche ohne erfasste Einheiten'],
+    [/EFH:\s+\{ passt: \[[^\]]*'einheiten'/.test(oaf) && /DHH:\s+\{ passt: \[[^\]]*'einheiten'/.test(oaf), 'Formular zeigt Wohnungen bei EFH und DHH (F1)'],
+    [/_ME\.artErlaubt\(art\)/.test(dmb), 'Bericht bekommt Einheiten nur bei passender Objektart (R5)'],
+    [/einheiten:\s+n\('qc_einheiten'\)/.test(qcj2) && /set\('einheiten', String\(Math\.round\(snapshot\.einheiten\)\)\)/.test(qcj2) && /sel\.dispatchEvent\(new Event\('change'/.test(qcj2), 'Übernahme Quick-Check → App: Wohnungen und change-Ereignis'],
+  ];
+  pr.forEach(([b, t2]) => (b ? ok('H ' + t2) : fehl('H ' + t2)));
+  /* R2 · Ersatz im Etikett */
+  const vErs = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: true, signale: {} }, 195);
+  if (vErs && vErs.ersatz && /ersetzt/.test(vErs.etikett) && /statt 180 bis 199/.test(vErs.herkunft)) ok('H Ersatz steht im Etikett und in der Herkunft'); else fehl('H Ersatz nicht im Etikett: ' + (vErs && vErs.etikett));
+  if (!/sehr wenigen Wohnungen/.test(nzs)) ok('H Hinweistext ohne ungemessene Behauptung'); else fehl('H Hinweistext behauptet ungemessen');
 }
 
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');

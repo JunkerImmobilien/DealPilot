@@ -150,9 +150,13 @@ export function vergleichsmieteWohnung(k, wfl) {
     /* v5110 · Spanne aus naeherung.json (dieselbe wie die Route /mietspiegel), sonst die Konstanten */
     const unten = n.unten > 0 ? n.unten : r2(n.qm * NAEHERUNG_UNTEN), oben = n.oben > 0 ? n.oben : r2(n.qm * NAEHERUNG_OBEN);
     const qm = e.wahl === 'oben' ? oben : e.wahl === 'unten' ? unten : n.qm;
+    /* D4 · R2 · der Ersatz der Zensus-Größenklasse ab 180 m² steht im Etikett, in der Herkunft und im Rechenweg */
+    const ersatz = n.zensus && n.zensus.flaeche && n.zensus.flaeche.ersatz_fuer
+      ? (n.hinweise || []).filter((h) => /als eine Wohnung/.test(String(h)))[0] || null : null;
     return { quelle: 'naeherung', unten, mittel: n.qm, oben, ca: true, einordnung: e, qm,
-      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung)',
-      herkunft: n.text, genauigkeit: n.genauigkeit_text || null, rechnung: n.rechnung, hinweise: n.hinweise || [] };
+      etikett: 'Vergleichsmiete der Wohnung (DealPilot-Näherung' + (ersatz ? ', Größenklasse ersetzt' : '') + ')',
+      herkunft: n.text + (ersatz ? '. ' + ersatz : ''), genauigkeit: n.genauigkeit_text || null,
+      rechnung: (n.rechnung || '') + (ersatz ? (n.rechnung ? ' · ' : '') + ersatz : ''), hinweise: n.hinweise || [], ersatz };
   }
   return null;
 }

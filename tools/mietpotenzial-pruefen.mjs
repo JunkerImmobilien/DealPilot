@@ -622,7 +622,8 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   const imp = (d) => import(new URL('file:///' + path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel', d).replace(/\\/g, '/')).href);
   const { mietspiegelFuer } = await imp('verzeichnis.js');
   const { mietspiegelMitWerten, mietspiegelWerteFuer, werteFuer } = await imp('werte.js');
-  const route = (q) => mietspiegelMitWerten(mietspiegelFuer(q.ags), q);   /* = GET /mietspiegel (routes/api.js) */
+  const { wohnungQuery: wqM } = await imp('naeherung.js');   /* D4 · die Route normalisiert die Abfrage (wfl_objekt, einheiten) */
+  const route = (q) => { q = wqM(q); return mietspiegelMitWerten(mietspiegelFuer(q.ags), q); };   /* = GET /mietspiegel (routes/api.js) */
   let a = route({ ags: '05770024', baujahr: '1972', wfl: '50.3' });
   gleich('M1 Tabelle Minden 1972, 50,3 m² (gerundet 50): 6,55 / 7,70 / 8,93, Zelle genannt', [a.werte_verfuegbar, a.werte.unten, a.werte.mittel, a.werte.oben, a.werte.zelle],
     [true, 6.55, 7.7, 8.93, 'Baujahr 1961 bis 1977 · 50 m²']);
@@ -669,7 +670,7 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   gleich('M4 Einzelobjekt Minden: Register-Werte rechnen, oberer Wert 8,93 (Standard, v3347), qualifiziert, Quelle Register',
     [m.vgl.qm, m.vgl.quelle_art, m.vgl.ms.quelle, m.vgl.ms.unten, m.vgl.ms.mittel, m.vgl.werte && m.vgl.werte.zelle], [8.93, 'mietspiegel_qualifiziert', 'register', 6.55, 7.7, 'Baujahr 1961 bis 1977 · 50 m²']);
   /* M1a · 30.11.2026: mit Marktbewertung reist die Angebotsmiete nach Abschlag mit (Maximum ohne Bremse) */
-  wahr('M4 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=05770024&baujahr=1972&wfl=50&markt_qm=\d+(\.\d+)?$/.test(u)));
+  wahr('M4 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=05770024&baujahr=1972&wfl_objekt=50&markt_qm=\d+(\.\d+)?$/.test(u)));
   wahr('M1a Angebotsmiete 12 € abzüglich Abschlag geht als markt_qm mit (unter 12, über 9)', rufe.some((u) => { const x = /&markt_qm=([\d.]+)$/.exec(u); return x && Number(x[1]) < 12 && Number(x[1]) > 9; }));
   P = await lauf({ plz: '32423', baujahr: '1972', wfl: '50', ds2_marktmiete: '12', 'ms-hinweis': '' }, '05770024');
   P.modell(); await warte(); await warte();
@@ -729,7 +730,8 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
     { dimension: 'flaeche', auspraegung: 'WFL060B079', auspraegung_text: '60 - 79 m²', wert: 11 }];
   const soll = Math.round(9 * 11 / 10 * P0.faktor * 100) / 100;
   const holen = async () => ZEILEN;
-  const route = async (q) => mietspiegelMitNaeherung(mietspiegelMitWerten(mietspiegelFuer(q.ags), q), q, holen);   /* = GET /mietspiegel */
+  const { wohnungQuery: wqN } = await imp('naeherung.js');   /* D4 */
+  const route = async (q) => { q = wqN(q); return mietspiegelMitNaeherung(mietspiegelMitWerten(mietspiegelFuer(q.ags), q), q, holen); };   /* = GET /mietspiegel */
   let a = await route({ ags: '08111000', baujahr: '1975', wfl: '70' });   /* Stuttgart: Speicherverbot, keine Wertedatei */
   gleich('N1 Route Speicherverbot (Stuttgart): keine Werte, Näherung = Faktor × 9 × 11 / 10', [a.werte_verfuegbar, a.naeherung_verfuegbar, a.werte_nutzung, a.naeherung.qm, a.naeherung.quelle_art],
     [false, true, 'verboten', soll, 'dealpilot_naeherung']);
@@ -777,7 +779,7 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   let m = P.modell({ einheiten: EIN1 });
   gleich('N5 Rangfolge: ohne Mietspiegel-Werte rechnet die Näherung (vor der Schätzung aus Angebotsmieten)', [m.vgl.qm, m.vgl.quelle_art, m.vgl.marktmiete, P.vglKurz(m.vgl)], [soll, 'dealpilot_naeherung', undefined, 'DealPilot-Näherung']);
   wahr('N5 Herkunft = Wortlaut der Route', /^DealPilot-Näherung/.test(m.vgl.herkunft));
-  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=08111000&baujahr=1975&wfl=70&markt_qm=\d+(\.\d+)?$/.test(u)));   /* M1a */
+  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=08111000&baujahr=1975&wfl_objekt=70&markt_qm=\d+(\.\d+)?$/.test(u)));   /* M1a */
   P.msHinweis();
   const txt = String((P._el['ms-hinweis'] || {}).innerHTML || '').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ');
   wahr('N6 #ms-hinweis bei Speicherverbot (v5080): amtlicher Mietspiegel, Link, Näherung, § 558a Abs. 3, ohne Werte „laut Mietspiegel“',
