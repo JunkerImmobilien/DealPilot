@@ -49,7 +49,7 @@ import { schaetzung as rndSchaetzung } from '../lib/rnd-einheitlich.js';
 import { STUFE_ANGEBOT, NAME_ANGEBOT, abschlagKurz, wegVergleichsfaktor } from '../lib/verfahrenswahl.js';
 import { ladeKontakte, schluesselVon } from '../lib/sperren_anfragen.js';
 import { LC as LAND_KURZ } from '../lib/register_deckung.js';
-import { vergleichsmieteWohnung, bandWohnung } from '../lib/mietanker.js';
+import { vergleichsmieteWohnung, bandWohnung, mietspiegelEndeHinweis } from '../lib/mietanker.js';
 import { wohnungszahl as msWohnungszahl, istHausArt as msIstHausArt } from '../lib/mietspiegel/naeherung.js';   /* D4 */   /* v3343 · Vergleichsmiete der Wohnung */
 /* R7 · 30.11.2026 · Zweifamilienhaus = Wohngrundstueck mit bis zu zwei Wohnungen, kein Wohnungseigentum (§ 181 Abs. 2 BewG), also auch
    ein Haus (EFH, DHH, „mit Einliegerwohnung“) mit genau zwei Wohnungen. Fuer den NHK-Faktor 1,05 zaehlt zusaetzlich die Bauweise
@@ -1402,6 +1402,9 @@ export const CrossCheckService = {
       : (_vglHaus.quelle === 'mietspiegel' ? _vglAnker(_vglHaus)
         : ((_anker0 && _anker0.stufe === 'amtlich') ? _anker0 : _vglAnker(_vglHaus)));
     if (_anker && _anker !== _anker0 && _anker0) _anker.ersetzt = { stufe: _anker0.stufe, etikett: _anker0.etikett, qm: _anker0.qm };
+    /* D9 · endet der Mietspiegel vor der Wohnung, steht der Weg dorthin am Anker (der Anker selbst ist dann eine andere Stufe) */
+    const _msEnde = (_vglK && !_vglHaus) ? mietspiegelEndeHinweis(_vglK, _ehWfl) : null;
+    if (_anker && _msEnde) _anker.mietspiegel_ende = _msEnde;
     if (_anker && _amtVerlangt && !_amtFuehrt && _amtM.ausserhalb_hinweis) _anker.amtlich_nicht_fuehrend = _amtM.ausserhalb_hinweis;
     const _refQm = _anker ? _anker.qm : null;
     /* ══ v2367 · DIE IST-MIETE, WENN SIE MARKTUEBLICH IST (§ 31 Abs. 2 ImmoWertV) ══

@@ -31,8 +31,9 @@ function vglAus(ms, bj, wfl, modP, haus) {
   const n = ms.naeherung;
   if (n && Number(n.qm) > 0) return { qm: Number(n.qm), unten: null, oben: null, quelle: 'naeherung', abweichung_pct: n.mape_pct || null, objekt,
     haus_regel: ms.haus_ausgeschlossen ? 'ausgeschlossen' : null, haus_regel_enthalten: hausRegel,
-    haus_zuschlag_pct: Number(n.haus_zuschlag_pct) > 0 ? Number(n.haus_zuschlag_pct) : null,   /* D8 · Hausansatz der Näherung */
-    ende: ms.werte_ende_text || null };   /* D8 · Mietspiegel endet vor dem Objekt */
+    haus_zuschlag_pct: Number(n.haus_zuschlag_pct) > 0 ? Number(n.haus_zuschlag_pct) : null };   /* D8 · Hausansatz der Näherung */
+  /* D9 · Option B: endet der Mietspiegel vor dem Objekt, kein Wert, aber der Weg dorthin (qm null, quelle 'keine') */
+  if (ms.werte_ende_text) return { qm: null, quelle: 'keine', ende: ms.werte_ende_text, objekt };
   return null;
 }
 module.exports = { vglAus };

@@ -1,71 +1,145 @@
 {
  "stand": "2026-11-30",
- "methode": "Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
+ "methode": "Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
  "gilt_fuer_regeln": [
   "orientierung",
   "unbekannt"
  ],
+ "gilt_auch": "Hausansatz der DealPilot-Näherung (werte.js hausAnsatzNaeherung): dieselbe Zahl. ZFH bzw. Haus mit zwei Wohnungen je Wohnung: Wert zfh.",
+ "flaeche_hinweis": "Gemessen an der Normwohnung (110 m² bzw. 80 m²). Ab 180 m² liegt der Abstand der Näherung zum Hauswert gemessen höher (rund 37 %), aber nur aus 7 Familien; angesetzt ist derselbe Wert.",
  "gesamt": {
-  "n_familien": 32,
-  "median_pct": 9.6,
-  "p25_pct": 6.9,
+  "n_familien": 21,
+  "median_pct": 10.5,
+  "p25_pct": 7.3,
   "p75_pct": 15
  },
  "bauform": {
   "efh": {
-   "pct": 9.8,
-   "n": 31,
-   "n_dokumente": 60,
-   "p25_pct": 7.3,
-   "p75_pct": 16.1,
+   "pct": 10.6,
+   "n": 20,
+   "n_dokumente": 47,
+   "p25_pct": 7.4,
+   "p75_pct": 18.1,
    "min_pct": -8.3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "zfh": {
-   "pct": 9.8,
-   "n": 31,
-   "n_bauform": 8,
+   "pct": 10.6,
+   "n": 20,
+   "n_bauform": 6,
    "herkunft": "wie_efh",
    "grund": "unter 10 Familien mit eigenem Wert für diese Bauform"
   },
   "dhh": {
-   "pct": 9.9,
-   "n": 29,
-   "n_dokumente": 58,
+   "pct": 10.5,
+   "n": 19,
+   "n_dokumente": 46,
    "p25_pct": 7.3,
-   "p75_pct": 15,
-   "min_pct": 2.5,
+   "p75_pct": 15.2,
+   "min_pct": 3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "rh": {
-   "pct": 9.6,
-   "n": 28,
-   "n_dokumente": 57,
-   "p25_pct": 7.4,
-   "p75_pct": 15.1,
+   "pct": 10,
+   "n": 19,
+   "n_dokumente": 46,
+   "p25_pct": 7.3,
+   "p75_pct": 15.2,
    "min_pct": 3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   }
  },
+ "familien": {
+  "efh": {
+   "bab-bremen.de/sixcms/media.php/49": -8.3,
+   "bottrop.de/downloads/wohnen": 17.5,
+   "cms.muelheim-ruhr.de/sites/default/files/2026-01": 7.4,
+   "daten2.verwaltungsportal.de/dateien/seitengenerator/8f74b2a02acb46276bfde4edaf30666b99276": 24.1,
+   "elmshorn.de/media/custom": 5.8,
+   "garching.de/Qualifizierter-Mietspiegel/_": 10.7,
+   "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
+   "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
+   "hanau.de/mam/formulare": 27.5,
+   "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
+   "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
+   "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 20,
+   "kleve.de/system/files/2025-08": 20,
+   "kreis-coesfeld.de/media/GAA/Downloads": 9.1,
+   "lippstadt.de/fileadmin/user_upload": 10.5,
+   "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
+   "neumuenster.de/fileadmin/neumuenster.de/media/wirtschaft_und_bauen/wohnen/mietspiegel": 15,
+   "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
+   "troisdorf.de/de/rathaus-service/buergerservice/wohnungsamt/mietspiegel": 12,
+   "wetzlar.de/medien/bindata/aktuelleDateien/2026": 7.3
+  },
+  "zfh": {
+   "bab-bremen.de/sixcms/media.php/49": -8.3,
+   "cms.muelheim-ruhr.de/sites/default/files/2026-01": 7.4,
+   "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
+   "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 2.6,
+   "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
+   "wetzlar.de/medien/bindata/aktuelleDateien/2026": 7.3
+  },
+  "dhh": {
+   "bottrop.de/downloads/wohnen": 17.5,
+   "cms.muelheim-ruhr.de/sites/default/files/2026-01": 7.4,
+   "daten2.verwaltungsportal.de/dateien/seitengenerator/8f74b2a02acb46276bfde4edaf30666b99276": 24.1,
+   "elmshorn.de/media/custom": 5.8,
+   "garching.de/Qualifizierter-Mietspiegel/_": 10.7,
+   "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
+   "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
+   "hanau.de/mam/formulare": 27.5,
+   "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
+   "herne.de/PDF/mietspiegel": 9.9,
+   "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
+   "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 15,
+   "kleve.de/system/files/2025-08": 12.5,
+   "kreis-coesfeld.de/media/GAA/Downloads": 3.9,
+   "lippstadt.de/fileadmin/user_upload": 10.5,
+   "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
+   "neumuenster.de/fileadmin/neumuenster.de/media/wirtschaft_und_bauen/wohnen/mietspiegel": 15,
+   "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
+   "wetzlar.de/medien/bindata/aktuelleDateien/2026": 7.3
+  },
+  "rh": {
+   "bottrop.de/downloads/wohnen": 17.5,
+   "cms.muelheim-ruhr.de/sites/default/files/2026-01": 7.4,
+   "daten2.verwaltungsportal.de/dateien/seitengenerator/8f74b2a02acb46276bfde4edaf30666b99276": 24.1,
+   "elmshorn.de/media/custom": 5.8,
+   "garching.de/Qualifizierter-Mietspiegel/_": 10.7,
+   "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
+   "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
+   "hanau.de/mam/formulare": 27.5,
+   "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
+   "herne.de/PDF/mietspiegel": 8.3,
+   "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
+   "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 10,
+   "kleve.de/system/files/2025-08": 12.5,
+   "kreis-coesfeld.de/media/GAA/Downloads": 3.9,
+   "lippstadt.de/fileadmin/user_upload": 10.5,
+   "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
+   "neumuenster.de/fileadmin/neumuenster.de/media/wirtschaft_und_bauen/wohnen/mietspiegel": 15,
+   "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
+   "wetzlar.de/medien/bindata/aktuelleDateien/2026": 7.3
+  }
+ },
  "ohne_wert": {
   "zweite_norm": 2,
   "an_beiden_normen_ohne_wert": [
-   "Frankfurter Mietspiegel 2026, erste Auflage Juni 2026, Magistrat der S",
    "Mietspiegel 2025 Stadt Krefeld, zum 01.08.2025 (Mietrichtwerttabelle),",
    "Mietspiegel 2026 mit Dokumentation für nicht preisgebundene Wohnungen ",
    "Qualifizierter Mietspiegel 2024 der Universitätsstadt Tübingen (Dezemb",
    "Qualifizierter Mietspiegel 2026 der Hansestadt Lüneburg (Broschüre)",
-   "Qualifizierter Mietspiegel Sankt Augustin 2026 (Fortschreibung des Mie",
-   "Rastatter Mietspiegel 2025/2026 (qualifiziert nach § 558d Abs. 1 BGB),"
+   "Qualifizierter Mietspiegel Sankt Augustin 2026 (Fortschreibung des Mie"
   ]
  },
  "naeherung": {
   "stand": "2026-11-30",
   "methode": "Hauswert der Mietspiegel mit eigenem Hausansatz / DealPilot-Näherung (haus) - 1; Baujahr 1975 und 1985 × 110, 130, 150 m²; Median je Dokument, je Familie, über die Familien (tools/hausansatz-naeherung-messen.mjs)",
-  "gilt": "EFH, DHH, RH als eine Wohnung, bei Ausschluss des Mietspiegels, ohne Mietspiegel und am Ende seiner Tabelle (werte.js hausAnsatzAufNaeherung). Nicht ZFH, nicht je Wohnung.",
+  "gilt": "Nur zur Information (D9, Prüfbericht D8 Befund 3): angesetzt wird EINE Zahl, der Hauszuschlag (bauform). Diese Messung zerlegt sich in den Hauseffekt plus die Ortsabweichung einer Teilmenge.",
   "bauform": {
    "efh": {
     "pct": 11.4,

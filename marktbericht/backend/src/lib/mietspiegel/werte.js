@@ -114,12 +114,23 @@ function endeKlassen(liste, art) {
   const bis = L.map((k) => num(k && k.bis)), von = L.map((k) => num(k && k.von));
   return { art, von: von.some((x) => x === null) ? null : Math.min(...von), bis: bis.some((x) => x === null) ? null : Math.max(...bis) };
 }
-/** D8 · Text zum Ende des Mietspiegels für den Hinweis der Näherung */
-export function endeText(e) {
+/* D9 · 30.11.2026 · Prüfbericht D8 Befund 1 (Option B, Entscheidung „so umsetzen, dass es richtig ist“): endet der
+   Mietspiegel vor dem Objekt, gibt es KEINEN Wert, sondern den Weg dorthin. Wo die Quelle endet, endet die Rechnung
+   (CLAUDE.md, naeherung.json geltung „nie neben freien Werten“). D8 rechnete dort die Näherung frei; gemessen sprang sie an
+   der Grenze um −22 bis +66 % (Bremen 140 → 141 m²: 5,24 → 8,57). Option C (Anschluss an den letzten Tabellenwert,
+   Bremen 160 m² ≈ 5,22) ist in Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md beschrieben und nicht gebaut.
+   Befund 7: unter dem Tabellenanfang sagt der Text „beginnt bei“, nicht „endet bei“. */
+export function endeText(e, wfl) {
   if (!e) return null;
-  if (e.art === 'wfl') return e.bis !== null && e.bis !== undefined ? 'Mietspiegel endet bei ' + zahlText(e.bis, e.bis % 1 ? 1 : 0) + ' m², DealPilot-Näherung'
-    : 'Wohnfläche liegt außerhalb des Mietspiegels, DealPilot-Näherung';
-  return 'Baujahr liegt außerhalb des Mietspiegels' + (e.von != null || e.bis != null ? ' (' + (e.von != null ? e.von : '…') + '–' + (e.bis != null ? e.bis : '…') + ')' : '') + ', DealPilot-Näherung';
+  const z = (x) => zahlText(x, x % 1 ? 1 : 0);
+  const w = num(wfl);
+  if (e.art === 'wfl') {
+    const unten = w !== null && e.von !== null && e.von !== undefined && w < e.von;
+    if (unten) return 'Mietspiegel beginnt bei ' + z(e.von) + ' m². Für kleinere Flächen gibt es dort keinen amtlichen Wert. Genauer wird es mit Vergleichswohnungen oder einem Gutachten.';
+    if (e.bis !== null && e.bis !== undefined) return 'Mietspiegel endet bei ' + z(e.bis) + ' m². Für größere Flächen gibt es dort keinen amtlichen Wert. Genauer wird es mit Vergleichswohnungen oder einem Gutachten.';
+    return 'Wohnfläche liegt außerhalb des Mietspiegels, dort gibt es keinen amtlichen Wert. Genauer wird es mit Vergleichswohnungen oder einem Gutachten.';
+  }
+  return 'Baujahr liegt außerhalb des Mietspiegels' + (e.von != null || e.bis != null ? ' (' + (e.von != null ? e.von : '…') + '–' + (e.bis != null ? e.bis : '…') + ')' : '') + ', dort gibt es keinen amtlichen Wert. Genauer wird es mit Vergleichswohnungen oder einem Gutachten.';
 }
 
 /** Bedingung eines Zu-/Abschlags { baujahr_von, baujahr_bis } */
@@ -179,7 +190,9 @@ export function hausAnwenden(werte, objektart, merkmale) {
   const wort = HAUS_WORT[ht];
   /* D8 · Befund 4: beim ZFH (zwei Wohnungen) ist ein stiller Mietspiegel im Regelfall einer, der Wohnungen in Zweifamilienhäusern
      enthält - kein Hauszuschlag (hausZuschlag), der Text sagt das */
-  if (!H || !H.regel) return { regel: 'unbekannt', hinweis: ht === 'zfh' ? 'Der Mietspiegel sagt nichts zu Häusern. Wohnungen im Zweifamilienhaus wie Wohnungen gleicher Größe' : 'Der Mietspiegel sagt nichts zu Häusern' };
+  /* D9 · Prüfbericht D8 Befund 4: das ZFH bekommt bei „keine Angabe“ denselben Ansatz wie die anderen Häuser (die eigenen
+     ZFH-Werte der Mietspiegel liegen im Median bei +8 %, 7 von 8 positiv). Kein Ansatz nur bei 'gilt'. */
+  if (!H || !H.regel) return { regel: 'unbekannt', hinweis: 'Der Mietspiegel sagt nichts zu Häusern' };
   const gilt = Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;   /* v5080: gilt_fuer (Wortlaut bzw. Rechtslage), fuer = alter Name */
   if (Array.isArray(gilt) && gilt.length && gilt.indexOf(ht) < 0) {
     /* D7 · Rückfall: die Haus-Regel der Datei betrifft diese Bauform nicht, ihre Mieten stecken in den Daten (z. B. ZFH in
@@ -223,11 +236,10 @@ export function hausZuschlagDaten() {
 export function hausZuschlag(regel, objektart) {
   const ht = hausTyp(objektart), D = hausZuschlagDaten();
   if (!ht || (D.gilt_fuer_regeln || []).indexOf(regel) < 0) return null;
-  if (regel === 'unbekannt' && ht === 'zfh') return null;   /* D8 · Befund 4 */
   const b = D.bauform && D.bauform[ht];
   if (!b || !Number.isFinite(Number(b.pct))) return null;
   return { pct: Number(b.pct), n: b.n || null,
-    text: 'Hauszuschlag ' + zahlText(Number(b.pct), Number(b.pct) % 1 ? 1 : 0) + ' % (DealPilot-Ableitung aus ' + (b.n || 'mehreren') + ' Mietspiegeln mit eigenem Hausansatz'
+    text: 'Hauszuschlag ' + zahlText(Number(b.pct), Number(b.pct) % 1 ? 1 : 0) + ' % (DealPilot-Ableitung aus ' + (b.n || 'mehreren') + ' Mietspiegel-Familien mit eigenem Hausansatz'
       + (b.herkunft === 'wie_efh' ? ', Wert wie Einfamilienhaus' : '') + ')' };
 }
 /** Ergebnis von mietspiegelWerteFuer um die Haus-Regel ergänzen (oberer Spannenwert bzw. Hauszuschlag). Verändert r. */
@@ -249,23 +261,31 @@ export function hausWerteAnwenden(r, haus, objektart, n) {
   return r;
 }
 
-/* D8 · 30.11.2026 · Hausansatz der DealPilot-Näherung (Prüfbericht D7 Befund 1). Gilt für EFH, DHH und RH als EINE Wohnung,
-   auch bei Ausschluss des Mietspiegels, ohne Mietspiegel und am Ende seiner Tabelle. Nicht für das ZFH (seine Wohnungen
-   stecken wie Wohnungen gleicher Größe in den Daten) und nicht für Häuser mit mehreren Wohnungen (je Wohnung gerechnet).
-   Wert: Median je Mietspiegel-Familie von Hauswert des Mietspiegels / Näherung, gemessen unter 180 m². */
-export function hausAnsatzNaeherung(objektart, alsEineWohnung) {
+/* D8 · 30.11.2026 · Hausansatz der DealPilot-Näherung (Prüfbericht D7 Befund 1): die Näherung ist an Mietspiegel-WOHNUNGEN
+   kalibriert und liegt rund 10 % unter dem Hauswert. Gilt bei Ausschluss des Mietspiegels und ohne Mietspiegel.
+   D9 · 30.11.2026 (Prüfbericht D8 Befunde 3, 4, 8):
+   - EINE Zahl für den Hauseffekt: derselbe Wert wie der Hauszuschlag auf den Mietspiegel (haus-zuschlag.json bauform, nur
+     freie Mietspiegel). Die eigene Messung gegen die Näherung (Block `naeherung`, 11,4 %) zerlegt sich in diesen Hauseffekt
+     plus die Ortsabweichung einer Teilmenge und wird nur noch zur Information geführt.
+   - ZFH und Häuser mit zwei Wohnungen: je Wohnung derselbe Ansatz (Wert zfh, „wie Einfamilienhaus“ bis 10 eigene Familien).
+   - Fläche: gemessen an der Normwohnung; ab 180 m² ist der Abstand gemessen größer, aber zu dünn belegt, angesetzt ist
+     derselbe Wert (der Text sagt das). Am Ende einer Mietspiegel-Tabelle rechnet die Näherung nicht mehr (Option B). */
+export function hausAnsatzNaeherung(objektart, alsEineWohnung, wfl) {
   const ht = hausTyp(objektart);
-  if (!ht || ht === 'zfh' || alsEineWohnung === false) return null;
-  const D = hausZuschlagDaten(), a = D.naeherung && D.naeherung.bauform ? D.naeherung.bauform[ht] : null;
+  if (!ht) return null;
+  const key = (ht === 'zfh' || alsEineWohnung === false) ? 'zfh' : ht;
+  const D = hausZuschlagDaten(), a = D.bauform ? D.bauform[key] : null;
   if (!a || !Number.isFinite(Number(a.pct)) || !(Number(a.pct) > 0)) return null;
-  const pct = Number(a.pct);
+  const pct = Number(a.pct), gross = num(wfl) !== null && num(wfl) >= 180;
   return { pct, n: a.n || null,
-    text: 'Hausansatz ' + zahlText(pct, pct % 1 ? 1 : 0) + ' % (DealPilot-Ableitung aus ' + (a.n || 'mehreren') + ' Mietspiegeln mit eigenem Hausansatz, gemessen gegen die Näherung)' };
+    text: 'Hausansatz ' + zahlText(pct, pct % 1 ? 1 : 0) + ' % (DealPilot-Ableitung aus ' + (a.n || 'mehreren') + ' Mietspiegel-Familien mit eigenem Hausansatz'
+      + (a.herkunft === 'wie_efh' ? ', Wert wie Einfamilienhaus' : '') + ')'
+      + (gross ? '. Ab 180 m² ist der Abstand gemessen größer, aber zu dünn belegt, angesetzt ist derselbe Wert' : '') };
 }
 /** D8 · Näherung (Ergebnis von naeherungFuer) um den Hausansatz ergänzen. Verändert n. */
-export function hausAnsatzAufNaeherung(n, objektart, alsEineWohnung) {
+export function hausAnsatzAufNaeherung(n, objektart, alsEineWohnung, wfl) {
   if (!n || !(n.qm > 0)) return n;
-  const a = hausAnsatzNaeherung(objektart, alsEineWohnung);
+  const a = hausAnsatzNaeherung(objektart, alsEineWohnung, wfl);
   if (!a) return n;
   const f = 1 + a.pct / 100;
   for (const k of ['qm', 'oben', 'unten']) if (n[k] > 0) n[k] = runden(n[k] * f, 2);
@@ -578,10 +598,9 @@ export function mietspiegelMitWerten(satz, q, ordner) {
     const haus = hausAnwenden(w, q.objektart, merkmale);
     satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale });
     hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung));   /* D7 · eine Stelle */
-    /* D8 · Befund 2: endet der Mietspiegel vor dem Objekt, rechnet die Näherung (mietspiegelMitNaeherung) */
-    /* nur das Ende der WOHNFLÄCHE: ein Baujahr außerhalb (Neubau nach der letzten Klasse) bleibt bewusst ohne Wert (v3266,
-       Prüfer mietpotenzial N2) - die Baujahresklassen der Näherung sind dort kein Ersatz für die ausgeschlossene Gruppe */
-    if (satz.werte && !(satz.werte.mittel > 0) && satz.werte.ende && satz.werte.ende.art === 'wfl') { satz.werte_ende = satz.werte.ende; satz.werte_ende_text = endeText(satz.werte.ende); }
+    /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
+       dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */
+    if (satz.werte && !(satz.werte.mittel > 0) && satz.werte.ende) { satz.werte_ende = satz.werte.ende; satz.werte_ende_text = endeText(satz.werte.ende, q.wfl); }
   }
   return satz;
 }

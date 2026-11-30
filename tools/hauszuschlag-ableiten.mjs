@@ -9,8 +9,14 @@
      zählen als EINE Familie: Familie = Host + Ordner der Quelle-URL. n ist die Zahl der Familien.
    - Ohne Wert an der Normwohnung wird an einer zweiten Normgröße gemessen (Baujahr 1975, 80 m²).
    - Eine Bauform bekommt einen eigenen Wert nur ab MIN_N Familien, sonst ausdrücklich „wie Einfamilienhaus“ (ZFH).
-   Schreibt marktbericht/backend/src/lib/mietspiegel/haus-zuschlag.json (der Block `naeherung` bleibt unberührt, ihn
-   schreibt tools/hausansatz-naeherung-messen.mjs mit den Zensuszeilen).
+   D9 · 30.11.2026 (Prüfbericht D8 Befunde 2, 3, 6):
+   - Nur FREIE Mietspiegel (freigabe !== 'gesperrt'), wie die Hausansatz-Messung. Gesperrte Dateien (Rechtevorbehalt v3260)
+     liefern auf Prod keine Werte, also auch keinen Zuschlag.
+   - EINE Zahl für den Hauseffekt: dieser Wert gilt auf den Mietspiegel (Orientierung, keine Angabe) UND als Hausansatz auf
+     die Näherung (werte.js hausAnsatzNaeherung liest bauform, nicht mehr den Block `naeherung`).
+   - Die Werte je Familie stehen in der Datei (`familien`), dhh-pruefen rechnet den Median daraus nach.
+   Schreibt marktbericht/backend/src/lib/mietspiegel/haus-zuschlag.json (der Block `naeherung` bleibt als reine Messung zur
+   Information, ihn schreibt tools/hausansatz-naeherung-messen.mjs).
    Nach jeder Ernte von Mietspiegeln laufen lassen:  node tools/hauszuschlag-ableiten.mjs [--pruefen]
    --pruefen: RC 1, wenn die Datei nicht zur Messung passt (dhh-pruefen Abschnitt L ruft das). */
 import fs from 'fs';
@@ -48,6 +54,7 @@ export function ableiten() {
   const je = Object.fromEntries(BF.map((b) => [b, new Map()]));
   const ohneNorm = new Set(), zweiteNorm = new Set();
   for (const w of W.werteLaden().jeAgs.values()) {
+    if (w.freigabe === 'gesperrt') continue;   /* D9 · Befund 2: nur freie Mietspiegel */
     if (!w.haus || ['zuschlag', 'oberer_spannenwert'].indexOf(w.haus.regel) < 0) continue;
     const u = (w.quelle && w.quelle.url) || w.ags, F = familie(u);
     let irgendeiner = false;
@@ -66,8 +73,10 @@ export function ableiten() {
   }
   /* Median der Dateien je Dokument, Median der Dokumente je Familie */
   const famWerte = (fm) => [...fm.values()].map((dm) => med([...dm.values()].map((a) => med(a))));
-  const bauform = {}, roh = {};
+  const bauform = {}, roh = {}, familien = {};
   for (const ht of BF) roh[ht] = famWerte(je[ht]);
+  /* D9 · Befund 6: Werte je Familie in die Datei, damit der Prüfer den Median nachrechnet */
+  for (const ht of BF) familien[ht] = Object.fromEntries([...je[ht].entries()].map(([F, dm]) => [F, r1(med([...dm.values()].map((a) => med(a))))]).sort((x, y) => x[0] < y[0] ? -1 : 1));
   for (const ht of BF) {
     const a = roh[ht];
     const dok = [...je[ht].values()].reduce((s, dm) => s + dm.size, 0);
@@ -83,10 +92,12 @@ export function ableiten() {
   for (const ht of BF) for (const [F, dm] of je[ht]) { if (!alleF.has(F)) alleF.set(F, []); for (const a of dm.values()) alleF.get(F).push(...a); }
   const ges = [...alleF.values()].map((a) => med(a));
   return { stand: '2026-11-30',
-    methode: 'Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)',
+    methode: 'Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)',
     gilt_fuer_regeln: ['orientierung', 'unbekannt'],
+    gilt_auch: 'Hausansatz der DealPilot-Näherung (werte.js hausAnsatzNaeherung): dieselbe Zahl. ZFH bzw. Haus mit zwei Wohnungen je Wohnung: Wert zfh.',
+    flaeche_hinweis: 'Gemessen an der Normwohnung (110 m² bzw. 80 m²). Ab 180 m² liegt der Abstand der Näherung zum Hauswert gemessen höher (rund 37 %), aber nur aus 7 Familien; angesetzt ist derselbe Wert.',
     gesamt: { n_familien: ges.length, median_pct: r1(med(ges)), p25_pct: r1(q(ges, 0.25)), p75_pct: r1(q(ges, 0.75)) },
-    bauform,
+    bauform, familien,
     ohne_wert: { zweite_norm: zweiteNorm.size, an_beiden_normen_ohne_wert: [...ohneNorm].sort() } };
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
@@ -94,7 +105,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   let alt = {};
   try { alt = JSON.parse(fs.readFileSync(ZIEL, 'utf8')); } catch (e) { alt = {}; }
   if (process.argv.includes('--pruefen')) {
-    const ok = JSON.stringify(alt.bauform) === JSON.stringify(neu.bauform);
+    const ok = JSON.stringify(alt.bauform) === JSON.stringify(neu.bauform) && JSON.stringify(alt.familien) === JSON.stringify(neu.familien);
     console.log(ok ? 'SAUBER' : 'ROT: haus-zuschlag.json passt nicht zur Messung, neu ableiten'); process.exit(ok ? 0 : 1);
   }
   if (alt.naeherung) neu.naeherung = alt.naeherung;   /* D8 · Block der Näherung bleibt (tools/hausansatz-naeherung-messen.mjs) */

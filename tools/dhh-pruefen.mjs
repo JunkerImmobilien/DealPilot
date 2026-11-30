@@ -147,11 +147,11 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const qn200 = Object.assign({ baujahr: '1975' }, WQ({ objektart: 'ZFH', wfl_objekt: '200', einheiten: '2' }));
   const satz = { ags: '03257009', werte_verfuegbar: false };
   await NS.mietspiegelMitNaeherung(satz, qn200, async () => Z, P);
-  const vw = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: qn200.haus, signale: {} }, Number(qn200.wfl));
+  const vw = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: qn200.haus, objektart: 'ZFH', signale: {} }, Number(qn200.wfl));   /* D9 · der Wertkern trägt die Objektart (mietanker_kontext) */
   if (satz.naeherung && vw && satz.naeherung.qm === vw.mittel) ok('H ZFH 200 m², 2 Wohnungen: Näherung und Vergleichsmiete der Wohnung gleich (' + vw.mittel + ' €/m²)'); else fehl('H zwei Mieten in einer Antwort: ' + (satz.naeherung && satz.naeherung.qm) + ' gegen ' + (vw && vw.mittel));
   /* Fall Bückeburg auf allen fünf Wegen dieselbe Vergleichsmiete (Mittel) */
   const viaRoute = async (q) => { const s2 = { ags: '03257009', werte_verfuegbar: false }; await NS.mietspiegelMitNaeherung(s2, Object.assign({ baujahr: '1975' }, WQ(q)), async () => Z, P); return s2.naeherung && s2.naeherung.qm; };
-  const viaKern = (art, units) => { const u = W(art, units); const r = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE(art, units), signale: {} }, 195 / u); return r && r.mittel; };
+  const viaKern = (art, units) => { const u = W(art, units); const r = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE(art, units), objektart: art, signale: {} }, 195 / u);   /* D9 · mit Objektart wie mietanker_kontext */ return r && r.mittel; };
   const wege = [
     ['Quick-Check (ZFH, keine Angabe)', await viaRoute({ objektart: 'ZFH', wfl_objekt: '195' })],
     ['App ohne erfasste Einheiten (wfl_objekt)', await viaRoute({ objektart: 'ZFH', wfl_objekt: '195', einheiten: '' })],
@@ -383,7 +383,17 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const HZ = await import(pathToFileURL(path.join(wurzel, 'tools/hauszuschlag-ableiten.mjs')).href);
   const rdL = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
   const datei = JSON.parse(fs.readFileSync(HZ.ZIEL, 'utf8'));
-  if (JSON.stringify(datei.bauform) === JSON.stringify(HZ.ableiten().bauform)) ok('L haus-zuschlag.json passt zur Messung am Register (EFH ' + datei.bauform.efh.pct + ' %, n ' + datei.bauform.efh.n + ')'); else fehl('L haus-zuschlag.json veraltet, node tools/hauszuschlag-ableiten.mjs');
+  const _hzNeu = HZ.ableiten();   /* D9 · bauform UND familien gegen die Messung */
+  if (JSON.stringify(datei.bauform) === JSON.stringify(_hzNeu.bauform) && JSON.stringify(datei.familien) === JSON.stringify(_hzNeu.familien)) ok('L haus-zuschlag.json passt zur Messung am Register (EFH ' + datei.bauform.efh.pct + ' %, n ' + datei.bauform.efh.n + ')'); else fehl('L haus-zuschlag.json veraltet, node tools/hauszuschlag-ableiten.mjs');
+  /* D9 · Prüfbericht D8 Befund 6: der Median je Familie wird aus der Datei NACHGERECHNET (Werte je Familie), Befund 2: nur freie */
+  { const medL = (a) => { const x = a.slice().sort((p, q) => p - q), i = (x.length - 1) / 2, lo = Math.floor(i); return x[lo] + (x[Math.ceil(i)] - x[lo]) * (i - lo); };
+    const fam = datei.familien || {}, falsch = [];
+    for (const ht of ['efh', 'dhh', 'rh']) { const b = datei.bauform[ht], v = Object.values(fam[ht] || {});
+      if (!b || b.herkunft !== 'bauform' || v.length !== b.n || Math.abs(Math.round(medL(v) * 10) / 10 - b.pct) > 0.05) falsch.push(ht + ' ' + (b && b.pct) + ' gegen ' + (v.length ? Math.round(medL(v) * 10) / 10 : '-') + ' (n ' + v.length + ')'); }
+    if (!falsch.length && datei.bauform.zfh && datei.bauform.zfh.pct === datei.bauform.efh.pct) ok('L Hauszuschlag je Familie nachgerechnet (Median stimmt, n stimmt, ZFH wie EFH)'); else fehl('L Hauszuschlag passt nicht zu den Familienwerten: ' + falsch.join(', '));
+    const WL = WM.werteLaden(), frei = [...WL.jeAgs.values()].filter((w) => w.freigabe !== 'gesperrt' && w.haus && ['zuschlag', 'oberer_spannenwert'].includes(w.haus.regel)).map((w) => HZ.familie((w.quelle && w.quelle.url) || w.ags));
+    const nurGesperrt = Object.keys(fam.efh || {}).filter((F) => frei.indexOf(F) < 0);
+    if (!nurGesperrt.length) ok('L Hauszuschlag nur aus freien Mietspiegeln (keine Familie nur aus gesperrten Dateien)'); else fehl('L Hauszuschlag enthält gesperrte Familien: ' + nurGesperrt.join(', ')); }
   if (datei.bauform.efh.n >= 10 && datei.bauform.efh.pct > 0 && datei.bauform.efh.pct < 30) ok('L Zuschlag EFH belegt (n ≥ 10) und plausibel'); else fehl('L Zuschlag EFH: ' + JSON.stringify(datei.bauform.efh));
   const fall = (ags, oa, wfl, bj) => {
     const s = WM.mietspiegelMitWerten({ ags }, { baujahr: bj, wfl, objektart: oa });
@@ -410,12 +420,13 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     else fehl('L kontextWerte: ' + JSON.stringify([!!k1.werte, k1.haus_ausgeschlossen, !!k2.werte, !!k3.werte, !!k4.werte])); }
   { const req = (await import('module')).createRequire(pathToFileURL(path.join(wurzel, 'backend/src/services/x.js')).href);
     const { vglAus } = req(path.join(wurzel, 'backend/src/services/hausCheckMiete.js'));
-    const a = vglAus({ naeherung: { qm: 5.12, haus_zuschlag_pct: 11.4, mape_pct: null }, werte_ende_text: 'Mietspiegel endet bei 140 m², DealPilot-Näherung' }, 1975, 160, null, true);
+    const a = vglAus({ naeherung: { qm: 5.12, haus_zuschlag_pct: 10.6, mape_pct: null } }, 1975, 160, null, true);
+    const a2 = vglAus({ werte: { mittel: null }, werte_ende_text: 'Mietspiegel endet bei 140 m². Für größere Flächen gibt es dort keinen amtlichen Wert.' }, 1975, 160, null, true);   /* D9 · Option B */
     const b = vglAus({ werte: { mittel: 7.74, haus: 'orientierung', haus_zuschlag_pct: 9.9 } }, 1985, 120, null, true);
     const c = vglAus({ werte: { mittel: 7.74, haus: 'orientierung', haus_zuschlag_pct: 9.9 }, vergleich_wohnung: { qm: 7.9 } }, 1985, 120, 8, true);
-    if (a && a.quelle === 'naeherung' && a.haus_zuschlag_pct === 11.4 && a.ende && b.haus_zuschlag_pct === 9.9 && c.qm === 7.9 && c.haus_zuschlag_pct === 9.9)
-      ok('L Haus-Check-Route (vglAus): Hausansatz der Näherung und Zuschlag des Mietspiegels werden angezeigt, Ende des Mietspiegels steht da');
-    else fehl('L vglAus: ' + JSON.stringify([a, b && b.haus_zuschlag_pct, c && c.qm])); }
+    if (a && a.quelle === 'naeherung' && a.haus_zuschlag_pct === 10.6 && a2 && a2.qm === null && a2.quelle === 'keine' && /endet bei 140/.test(a2.ende) && b.haus_zuschlag_pct === 9.9 && c.qm === 7.9 && c.haus_zuschlag_pct === 9.9)
+      ok('L Haus-Check-Route (vglAus): Hausansatz der Näherung und Zuschlag des Mietspiegels angezeigt; am Ende des Mietspiegels kein Wert, aber der Weg dorthin');
+    else fehl('L vglAus: ' + JSON.stringify([a, a2, b && b.haus_zuschlag_pct, c && c.qm])); }
   { const VW = await import(mb('lib/verwaltung_we.js'));
     const v = (oa, we) => VW.verwaltungEinheiten({ objektart: oa, anzahl_we: we, wohnflaeche_qm: 150 }, 0, 10000).we;
     const soll = [['haus', 1, 1], ['haus', 2, 1], ['haus', 3, 3], ['ZFH', 2, 1], ['EFH', 2, 1], ['RH', 3, 1], ['MFH', 2, 1], ['MFH', 3, 3], ['MFH', 5, 5], ['ETW', 1, 1]];
@@ -432,30 +443,37 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     if (e && /140/.test(e.niveau_klasse) && r.hinweise.some((h) => /nächstkleinere Klasse mit Wert/.test(h))) ok('L Ersatzklasse ohne Wert 160 bis 179: nimmt 140 bis 159, der Hinweis nennt es (R7 Befund 7)'); else fehl('L Ersatzklasse leere 160-179: ' + JSON.stringify(r.zensus.flaeche)); }
   const es = rdL('marktbericht/backend/src/services/ErtragswertService.js');
   if (/verwaltungEinheiten\(ein, gewerbe, mieteMarkt\)/.test(es) && /we = _vw\.we/.test(es)) ok('L ErtragswertService rechnet mit verwaltungEinheiten'); else fehl('L ErtragswertService nutzt verwaltungEinheiten nicht');
-  /* D8 · Prüfbericht D7 Befund 1: Hausansatz der Näherung für EFH, DHH, RH als eine Wohnung, nicht ZFH, nicht je Wohnung */
-  { const ha = datei.naeherung && datei.naeherung.bauform;
-    if (ha && ha.efh && ha.efh.n >= 10 && ha.efh.pct > 0 && ha.efh.pct < 30 && ha.dhh && ha.dhh.pct > 0) ok('L Hausansatz der Näherung gemessen (EFH ' + ha.efh.pct + ' %, n ' + ha.efh.n + ' Familien; DHH ' + ha.dhh.pct + ' %)'); else fehl('L haus-zuschlag.json ohne Block naeherung');
+  /* D8 · Prüfbericht D7 Befund 1: Hausansatz der Näherung. D9 · Prüfbericht D8 Befunde 3, 4: EINE Zahl (bauform, wie der
+     Hauszuschlag auf den Mietspiegel), auch für das ZFH und je Wohnung im Haus mit zwei Wohnungen (Wert zfh) */
+  { const ha = datei.bauform;
+    const ein = WM.hausAnsatzNaeherung('EFH', true), zf = WM.hausZuschlag('orientierung', 'EFH');
+    if (ha && ha.efh && ein && zf && ein.pct === zf.pct && ein.pct === ha.efh.pct) ok('L eine Zahl für den Hauseffekt: Hausansatz der Näherung = Hauszuschlag auf den Mietspiegel (EFH ' + ha.efh.pct + ' %, n ' + ha.efh.n + ' Familien)'); else fehl('L zwei Zahlen für den Hauseffekt: ' + JSON.stringify([ein && ein.pct, zf && zf.pct, ha && ha.efh && ha.efh.pct]));
+    const zfU = WM.hausZuschlag('unbekannt', 'ZFH');
+    if (zfU && zfU.pct === ha.zfh.pct) ok('L ZFH bei keiner Angabe mit Ansatz (' + ha.zfh.pct + ' %, ' + ha.zfh.herkunft + ')'); else fehl('L ZFH ohne Angabe ohne Ansatz');
     const n0 = nae.naeherungFuer(P, Z, { baujahr: 1975, wfl: 120, haus: true, ags: '03257009' });
     const nE = WM.hausAnsatzAufNaeherung(nae.naeherungFuer(P, Z, { baujahr: 1975, wfl: 120, haus: true, ags: '03257009' }), 'EFH', true);
     const nZ = WM.hausAnsatzAufNaeherung(nae.naeherungFuer(P, Z, { baujahr: 1975, wfl: 120, haus: true, ags: '03257009' }), 'ZFH', true);
     const nW = WM.hausAnsatzAufNaeherung(nae.naeherungFuer(P, Z, { baujahr: 1975, wfl: 60, haus: false, ags: '03257009' }), 'EFH', false);
     const soll = WM.runden(n0.qm * (1 + ha.efh.pct / 100), 2);
-    if (nE.qm === soll && nE.haus_zuschlag_pct === ha.efh.pct && !nZ.haus_zuschlag_pct && !nW.haus_zuschlag_pct && /Hausansatz/.test(nE.rechnung))
-      ok('L Näherung EFH 120 m²: ' + n0.qm + ' × (1 + ' + ha.efh.pct + ' %) = ' + soll + ', ZFH und Wohnung ohne Hausansatz');
+    if (nE.qm === soll && nE.haus_zuschlag_pct === ha.efh.pct && nZ.haus_zuschlag_pct === ha.zfh.pct && nW.haus_zuschlag_pct === ha.zfh.pct && /Hausansatz/.test(nE.rechnung))
+      ok('L Näherung EFH 120 m²: ' + n0.qm + ' × (1 + ' + ha.efh.pct + ' %) = ' + soll + ', ZFH und Wohnung im Haus mit zwei Wohnungen mit ' + ha.zfh.pct + ' %');
     else fehl('L Hausansatz Näherung: ' + JSON.stringify([n0.qm, nE.qm, soll, nZ.haus_zuschlag_pct, nW.haus_zuschlag_pct]));
     /* Route und Wertkern gleich (Bückeburg ohne Mietspiegel, EFH 120 m²) */
     const sR = { ags: '03257009', werte_verfuegbar: false }; await nae.mietspiegelMitNaeherung(sR, { baujahr: 1975, wfl: 120, objektart: 'EFH', haus: true }, async () => Z, P);
     const vK = MA.vergleichsmieteWohnung({ ags: '03257009', werte: null, naeherung_param: P, zensus_zeilen: Z, baujahr: 1975, objektart: 'EFH', haus: true, merkmale: {} }, 120);
     if (sR.naeherung && sR.naeherung.qm === soll && vK && vK.mittel === soll && vK.haus_zuschlag_pct === ha.efh.pct) ok('L Route und Wertkern: Näherung mit Hausansatz gleich (' + soll + ')'); else fehl('L Route ' + (sR.naeherung && sR.naeherung.qm) + ' Kern ' + (vK && vK.mittel) + ' soll ' + soll); }
-  /* D8 · Prüfbericht D7 Befund 2: endet der Mietspiegel vor dem Objekt, rechnet die Näherung (Route und Wertkern), mit Hinweis */
+  /* D8 · Prüfbericht D7 Befund 2 / D9 · Prüfbericht D8 Befund 1, Option B: endet der Mietspiegel vor dem Objekt, KEIN Wert, nur der Weg dorthin */
   { const wB = WM.werteFuer('04011000');
     const s = WM.mietspiegelMitWerten({ ags: '04011000' }, { baujahr: 1975, wfl: 160, objektart: 'EFH', haus: true });
     await nae.mietspiegelMitNaeherung(s, { baujahr: 1975, wfl: 160, objektart: 'EFH', haus: true }, async () => Z, P);
     const vK = MA.vergleichsmieteWohnung({ ags: '04011000', werte: wB, naeherung_param: P, zensus_zeilen: Z, baujahr: 1975, objektart: 'EFH', haus: true, merkmale: {} }, 160);
     const vL = MA.vergleichsmieteWohnung({ ags: '04011000', werte: wB, naeherung_param: P, zensus_zeilen: Z, baujahr: 1975, objektart: 'EFH', haus: true, merkmale: {} }, 120);
-    if (s.werte_ende && s.naeherung_verfuegbar && s.naeherung && s.naeherung.qm > 0 && /endet bei 140 m²/.test(s.naeherung.hinweise[0]) && vK && vK.quelle === 'naeherung' && vK.werte_ende && vL && vL.quelle === 'mietspiegel')
-      ok('L Bremen EFH 160 m² (Tabelle endet bei 140 m²): Route und Wertkern rechnen die Näherung mit Hinweis, 120 m² bleibt Mietspiegel');
-    else fehl('L Ende des Mietspiegels: ' + JSON.stringify([s.werte_ende, s.naeherung_verfuegbar, s.naeherung && s.naeherung.qm, s.naeherung && s.naeherung.hinweise && s.naeherung.hinweise[0], vK && vK.quelle, vL && vL.quelle]));
+    const hE = MA.mietspiegelEndeHinweis({ werte: wB, baujahr: 1975, merkmale: {} }, 160);
+    const sU = WM.mietspiegelMitWerten({ ags: '04011000' }, { baujahr: 1975, wfl: 15, objektart: 'ETW' });
+    if (s.werte_ende && !s.naeherung_verfuegbar && !s.naeherung && /endet bei 140 m². Für größere Flächen gibt es dort keinen amtlichen Wert/.test(s.werte_ende_text) && vK === null && /endet bei 140/.test(hE || '') && vL && vL.quelle === 'mietspiegel')
+      ok('L Bremen EFH 160 m² (Tabelle endet bei 140 m²): Route und Wertkern ohne Wert, der Weg dorthin steht da; 120 m² bleibt Mietspiegel');
+    else fehl('L Ende des Mietspiegels: ' + JSON.stringify([s.werte_ende, s.naeherung_verfuegbar, s.naeherung && s.naeherung.qm, s.werte_ende_text, vK && vK.quelle, hE, vL && vL.quelle]));
+    if (sU.werte_ende && /beginnt bei/.test(sU.werte_ende_text || '')) ok('L unter dem Tabellenanfang heißt es beginnt bei (Befund 7)'); else fehl('L Text unter dem Tabellenanfang: ' + sU.werte_ende_text);
     const sF = WM.mietspiegelMitWerten({ ags: '04011000' }, { wfl: 120, objektart: 'EFH' });
     if (!sF.werte_ende) ok('L Gegenprobe: fehlendes Baujahr ist kein Ende des Mietspiegels'); else fehl('L fehlendes Baujahr als Ende gewertet'); }
   /* D8 · Haus-Check ohne Vergleichsmiete: keine feste Zahl (vorher 7,87 Bielefeld) */
