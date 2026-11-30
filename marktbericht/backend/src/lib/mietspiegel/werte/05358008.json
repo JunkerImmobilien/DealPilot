@@ -1,7 +1,7 @@
 {
  "ags": "05358008",
  "gemeinde": "Düren",
- "haus": {"regel":"gilt","beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei"},
+ "haus": {"regel":"gilt","beleg":"PDF-S. 3 Nr. 1: „Weiterhin gilt er für vermietete Einfamilienhäuser, Reihenhäuser, Doppelhaushälften und Wohnungen in Zweifamilienhäusern.“","d8":"D8 30.11.2026: Prüfbericht D7, Maßstab gehärtet (tools/haus-regel-massstab.mjs)"},
  "art": "qualifiziert",
  "stand": "2025-01-01",
  "erhebungsstichtag": "2024-08-01",

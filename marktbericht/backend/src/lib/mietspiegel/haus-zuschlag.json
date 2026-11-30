@@ -1,49 +1,116 @@
 {
  "stand": "2026-11-30",
- "methode": "Median je Dokument und Bauform, Normwohnung Baujahr 1985 / 110 m², echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
+ "methode": "Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
  "gilt_fuer_regeln": [
   "orientierung",
   "unbekannt"
  ],
  "gesamt": {
-  "n": 59,
-  "median_pct": 10,
-  "p25_pct": 9,
-  "p75_pct": 20
+  "n_familien": 32,
+  "median_pct": 9.6,
+  "p25_pct": 6.9,
+  "p75_pct": 15
  },
  "bauform": {
   "efh": {
-   "pct": 10,
-   "n": 58,
-   "p25_pct": 9,
-   "p75_pct": 20,
+   "pct": 9.8,
+   "n": 31,
+   "n_dokumente": 60,
+   "p25_pct": 7.3,
+   "p75_pct": 16.1,
    "min_pct": -8.3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "zfh": {
-   "pct": 10,
-   "n": 59,
-   "n_bauform": 6,
-   "herkunft": "gesamt (unter 10 Dokumenten für diese Bauform)"
+   "pct": 9.8,
+   "n": 31,
+   "n_bauform": 8,
+   "herkunft": "wie_efh",
+   "grund": "unter 10 Familien mit eigenem Wert für diese Bauform"
   },
   "dhh": {
-   "pct": 9.3,
-   "n": 56,
-   "p25_pct": 4.7,
-   "p75_pct": 18.2,
+   "pct": 9.9,
+   "n": 29,
+   "n_dokumente": 58,
+   "p25_pct": 7.3,
+   "p75_pct": 15,
    "min_pct": 2.5,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "rh": {
-   "pct": 9.3,
-   "n": 55,
-   "p25_pct": 5.4,
-   "p75_pct": 19,
+   "pct": 9.6,
+   "n": 28,
+   "n_dokumente": 57,
+   "p25_pct": 7.4,
+   "p75_pct": 15.1,
    "min_pct": 3,
    "max_pct": 27.5,
    "herkunft": "bauform"
+  }
+ },
+ "ohne_wert": {
+  "zweite_norm": 2,
+  "an_beiden_normen_ohne_wert": [
+   "Frankfurter Mietspiegel 2026, erste Auflage Juni 2026, Magistrat der S",
+   "Mietspiegel 2025 Stadt Krefeld, zum 01.08.2025 (Mietrichtwerttabelle),",
+   "Mietspiegel 2026 mit Dokumentation für nicht preisgebundene Wohnungen ",
+   "Qualifizierter Mietspiegel 2024 der Universitätsstadt Tübingen (Dezemb",
+   "Qualifizierter Mietspiegel 2026 der Hansestadt Lüneburg (Broschüre)",
+   "Qualifizierter Mietspiegel Sankt Augustin 2026 (Fortschreibung des Mie",
+   "Rastatter Mietspiegel 2025/2026 (qualifiziert nach § 558d Abs. 1 BGB),"
+  ]
+ },
+ "naeherung": {
+  "stand": "2026-11-30",
+  "methode": "Hauswert der Mietspiegel mit eigenem Hausansatz / DealPilot-Näherung (haus) - 1; Baujahr 1975 und 1985 × 110, 130, 150 m²; Median je Dokument, je Familie, über die Familien (tools/hausansatz-naeherung-messen.mjs)",
+  "gilt": "EFH, DHH, RH als eine Wohnung, bei Ausschluss des Mietspiegels, ohne Mietspiegel und am Ende seiner Tabelle (werte.js hausAnsatzAufNaeherung). Nicht ZFH, nicht je Wohnung.",
+  "bauform": {
+   "efh": {
+    "pct": 11.4,
+    "n": 18,
+    "p25_pct": 7.6,
+    "p75_pct": 20.2,
+    "herkunft": "gemessen"
+   },
+   "dhh": {
+    "pct": 9.3,
+    "n": 17,
+    "p25_pct": 5.9,
+    "p75_pct": 21.4,
+    "herkunft": "gemessen"
+   },
+   "rh": {
+    "pct": 9.3,
+    "n": 17,
+    "p25_pct": 2.9,
+    "p75_pct": 21.4,
+    "herkunft": "gemessen"
+   }
+  },
+  "ab_180_nur_info": {
+   "werte": {
+    "efh": {
+     "pct": 37,
+     "n": 7,
+     "p25_pct": 24,
+     "p75_pct": 45.9
+    },
+    "dhh": {
+     "pct": 37,
+     "n": 7,
+     "p25_pct": 20.1,
+     "p75_pct": 45.9
+    },
+    "rh": {
+     "pct": 37,
+     "n": 7,
+     "p25_pct": 20.1,
+     "p75_pct": 45.9
+    }
+   },
+   "hinweis": "ab 180 m² (Ersatzklasse) gemessen, nicht angewandt: zu wenige Familien; dort liegt die Näherung noch weiter unter dem Hauswert"
   }
  }
 }

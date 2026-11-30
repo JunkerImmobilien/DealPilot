@@ -10,6 +10,7 @@
  "n_punkte": 3619,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
+  "bereich": { "wfl_von": 50, "wfl_bis": 90, "baujahr_von": 1955, "baujahr_bis": 2005, "d8": "Genauigkeit nur in diesem Bereich ausgewiesen (Prüfbericht D7 Befund 11)" },
   "mape_pct": 8.4,
   "mae_eur": 0.59,
   "anteil_5_pct": 38,

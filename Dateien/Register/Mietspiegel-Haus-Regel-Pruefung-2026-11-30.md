@@ -132,3 +132,26 @@ Ein Maßstab für ALLE Wertedateien, bewacht von `tools/haus-regel-massstab.mjs`
 - Regel geändert: Velbert `orientierung` → `ausgeschlossen` („Richtschnur … in Mehrfamilienhäusern“, PDF-S. 1), Warendorf `ausgeschlossen` → `orientierung` (kein Ausschluss-Wortlaut, eigener EFH-Mietspiegel Kapitel 3 S. 19 noch nicht geerntet), Schweinfurt `ausgeschlossen` → `orientierung` (nur Tabellenkopf).
 - gilt_fuer nach der einen Regel: Euskirchen, Weilerswist, Enger, Gera, Rudolstadt, Annaberg-Buchholz (mit Beleg), 8 Gemeinden der Mietübersicht Hockenheim/Schwetzingen, Deggendorf → efh, dhh, rh; Hagen, Wolfsburg, Velbert, Bonn, Schweinfurt, Erfurt, Rheinisch-Bergischer Kreis (5) → alle vier; Trier efh mit Beleg.
 - Belege mit Wortlaut ersetzt: Wolfsburg (tragender Satz S. 7), Bonn (Seite der Stadt Bonn, „gilt er nicht für Ein- und Zweifamilienhäuser“; die Broschüre 2024 ist 34 MB groß und wurde nicht geladen), Rheinisch-Bergischer Kreis (Dokumentation PDF-S. 3, am Dokument gelesen; Tabelle nur bis 150 m², Feld geltung.wfl_bis), Trier (S. 4), Hockenheim/Schwetzingen (S. 10), Deggendorf (S. 1), Erfurt (S. 6), Velbert (PDF-S. 1).
+
+## Nachtrag D8 (30.11.2026, nach dem 5. Prüfbericht)
+
+**Maßstab gehärtet** (`tools/haus-regel-massstab.mjs`): ein Ausschluss zählt nur, wenn derselbe Satz die Beschränkung mit Bezug auf Häuser bzw. Gebäudearten ausspricht; eine verneinte Erlaubnis („Eine Orientierung ist nicht möglich“) erlaubt nichts; neue Formulierungen „nicht übertragbar“, „gehören nicht zum Geltungsbereich“, „betrifft nur Wohnungen in …“, „sind ausgeschlossen: …“; die auf Velbert zugeschnittene Regex „Richtschnur … Mehrfamilienh“ ist entfernt; die Seite ist Pflicht (eine URL reicht nicht); `gilt_fuer_beleg` braucht selbst Seite und Wortlaut; alle Wertedateien werden auf Feldform und Beleg geprüft (`pruefeFeld`). Stand: 77 ohne Angabe, 81 zuschlag, 39 orientierung, 39 ausgeschlossen, 32 gilt, 1 oberer Spannenwert.
+
+**21 Einträge geändert:**
+
+| Datei | Gemeinde | vorher → nachher | Beleg |
+|---|---|---|---|
+| 05158032 | Velbert | ausgeschlossen → orientierung | PDF-S. 1: Zweckangabe „Richtschnur … Mehrfamilienhäuser“, „enthält keine Werte für Einfamilienhäuser“, kein Ausschlussverb |
+| 05570052 | Warendorf | orientierung → ausgeschlossen (efh, dhh, rh), ZFH gilt | S. 5 Nr. 2.1: „… betrifft nur Wohnungen in Zwei-, Drei- und Mehrfamilienhäusern.“ Kapitel 3 (eigener EFH-Mietspiegel, S. 19) noch nicht geerntet |
+| 05314000 | Bonn | ausgeschlossen, Beleg ersetzt | Dokumentation 2024 mit Anlagen, PDF-S. 68 und 42; Webseite nur ergänzend |
+| 07211000 | Trier | gilt_fuer_beleg | PDF-S. 6 Merkmal Art (Doppelhäuser, Reihenhäuser in den Daten) |
+| 14521020 | Annaberg-Buchholz | gilt_fuer_beleg | PDF-S. 11 Ausstattungstabelle „2-Familien-Haus“ |
+| 05114000 | Krefeld | oberer Spannenwert, Beleg | PDF-S. 3 |
+| 05170008 | Dinslaken | gilt, Beleg | PDF-S. 3 Nr. 7 d) (Bild-PDF, abgelesen) |
+| 05358008 | Düren | gilt, Beleg | PDF-S. 3 Nr. 1 |
+| 05554008 | Bocholt | gilt, Beleg | PDF-S. 7 |
+| 05754004 … 05754052 | Kreis Gütersloh (12) | ohne Angabe → gilt | Nr. 5.1 Art: Mietwohnungen aus Ein- und Zweifamilienhäusern einbezogen (Borgholzhausen S. 8, Langenberg S. 10, Rietberg S. 9, Versmold S. 8; die übrigen 8 verlinken die Kreis-Dokumentation, dort fehlt der Abschnitt, gleiche Vorlage) |
+
+**Hauszuschlag je Familie** (`tools/hauszuschlag-ableiten.mjs`): Familie = Host und Ordner der Quelle (Moers 11, Coesfeld 11, Unna 8, Neuss 3 zählen je einmal), Mehrdatei-Dokument als Median, zweite Normgröße 1975 / 80 m². EFH +9,8 % (31 Familien, 60 Dokumente), DHH +9,9 % (29), RH +9,6 % (28), ZFH wie EFH (nur 8 Familien mit eigenem Wert). 7 Dokumente ohne Wert an beiden Normgrößen (Frankfurt, Krefeld, Mönchengladbach, Tübingen, Lüneburg, Sankt Augustin, Rastatt).
+
+**Hausansatz der Näherung** (`tools/hausansatz-naeherung-messen.mjs`, Prüfbericht D7 Befund 1): Hauswert der Mietspiegel mit eigenem Hausansatz / Näherung − 1 unter 180 m² (Bj 1975, 1985 × 110, 130, 150 m²): EFH +11,4 % (18 Familien, Quartile 7,6 bis 20,2), DHH und RH +9,3 % (17). Ab 180 m² gemessen +37 % (nur 7 Familien), nicht angewandt. Die Näherung trifft den Wohnungswert dieser Mietspiegel (Median −6 bis +2 %), die Begründung „Zensus enthält Häuser“ ist damit widerlegt.

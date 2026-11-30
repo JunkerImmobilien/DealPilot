@@ -157,3 +157,9 @@ Abgerufen am 30.11.2026. Lokale Kopien liegen in `scratchpad/r7/`. gesetze-im-in
 - **Betroffen sind die zwei ZFH in Hiddenhausen** (233 m², 2 Einheiten). Die Vergleichsmiete der App kommt jetzt aus dem Mietspiegel statt aus der Näherung: Mittelwert 5,89 statt 5,95 €/m², oberer Wert 6,96 statt 6,35 €/m².
 - Gespeicherte Berichte ändern sich nicht. Die neuen Regeln gelten für neue Abrufe.
 - Der Haus-Check auf Prod schickt keine Objektart und ist unverändert (Bückeburg 4,10). Er wartet auf Marcels Freigabe (`tools/dhh-pruefen-offen.json`, R2 bis 14.12.).
+
+## Nachtrag D8 (30.11.2026)
+- **Hausansatz der Näherung:** EFH, DHH und RH als eine Wohnung bekommen in der Näherung einen gemessenen Hausansatz (EFH +11,4 %, DHH/RH +9,3 %), auch bei Ausschluss des Mietspiegels, ohne Mietspiegel und am Ende seiner Tabelle. ZFH nicht (seine Wohnungen stecken wie Wohnungen gleicher Größe in den Daten).
+- **Ende der Tabelle:** endet die WOHNFLÄCHE des Mietspiegels vor dem Objekt, rechnet die Näherung mit dem Hinweis „Mietspiegel endet bei X m², DealPilot-Näherung“. Ein Baujahr außerhalb bleibt ohne Wert (v3266).
+- **Haus-Check:** ohne Vergleichsmiete keine feste Zahl mehr (vorher 7,87 €/m² aus Bielefeld), „mit Hauszuschlag“ nur, wenn einer angewandt wurde.
+- **Kreis Gütersloh:** Mietwohnungen aus Ein- und Zweifamilienhäusern einbezogen → gilt, kein Zuschlag. „Keine Angabe“ beim ZFH: kein Zuschlag. Bei EFH/DHH/RH bleibt der Hausansatz, weil der Wohnungswert solcher Mietspiegel gemessen auf Höhe der Näherung liegt (Median −4 bis +4 %), also wie ein Wohnungswert.

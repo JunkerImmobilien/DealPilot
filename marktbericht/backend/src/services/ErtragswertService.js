@@ -19,7 +19,8 @@ import {
 } from '../lib/immowertv.js';
 import { ABZUG as MP_ABZUG } from '../lib/modellpruefung.js';   /* v2595 */
 import { stellplatzErtrag } from '../lib/zusatz_einnahmen.js';   /* v3670 */
-import { istHausArt, wohnungszahl as _d5Wz } from '../lib/mietspiegel/naeherung.js';   /* D5 · Haus auch als Kürzel (ZFH/EFH/DHH aus der Marktbericht-App) */
+import { istHausArt, wohnungszahl as _d5Wz } from '../lib/mietspiegel/naeherung.js';
+import { verwaltungEinheiten } from '../lib/verwaltung_we.js';   /* D8 */   /* D5 · Haus auch als Kürzel (ZFH/EFH/DHH aus der Marktbericht-App) */
 
 /* FIX-NUM: Number(null) ist 0, nicht NaN. Ohne diese Wache lieferte
  * num(null) ?? Default die 0 und kippte die gesamten Bewirtschaftungs-
@@ -434,30 +435,11 @@ export const ErtragswertService = {
        * (137.000 statt rund 200.000). Die Zahl der Einheiten im Gebaeude
        * bleibt fuer die Objektart-Zuordnung relevant, nicht fuer die Kosten. */
       /* D5 · ein Haus (auch „Einfamilienhaus mit Einliegerwohnung", Kürzel ZFH/EFH/DHH) ist nie eine Einheit */
-      const _hausArt = istHausArt(ein.objektart);
-      const _istEinheit = !_hausArt && /etw|wohnung|whg|apartment/i.test(String(ein.objektart || ''));
-      /* v2241: ausdrueckliche 0 Wohneinheiten nur beim reinen Gewerbeobjekt
-         (dort traegt die Verwaltung 3 % des Gewerbe-Rohertrags). Sonst wie
-         bisher mindestens eine. */
-      const _nurGewerbe = ein.anzahl_we === 0 && gewerbe > 0 && !mieteMarkt;
-      /* D4 · R3 · 30.11.2026 · Anlage 3 ImmoWertV Nr. I.1: Verwaltungskosten „jährlich je Wohnung bzw. je Wohngebäude bei
-         Ein- und Zweifamilienhäusern“. Ein Haus (EFH, ZFH, DHH, RH) mit bis zu zwei Wohnungen trägt den Satz EINMAL.
-         Vorher rechnete ein ZFH mit 2 Einheiten 2 × den Satz. */
-      /* D5 · Wohnungszahl eines Hauses nach EINER Regel (naeherung.js wohnungszahl: RH 1, mehr als 3 = Fehleingabe) */
-      const _wzHaus = _hausArt ? _d5Wz(ein.hausart || ein.objektart, ein.anzahl_we) : null;   /* D6 · F-G · Hausart (rh) vor dem Sammelbegriff haus */
-      /* R7 · 30.11.2026 · ein Gebäude mit genau zwei Wohnungen ist ein Zweifamilienhaus, auch wenn es als MFH angelegt ist
-         (§ 181 Abs. 2 BewG: „bis zu zwei Wohnungen … kein Wohnungseigentum“; Anlage 3 I.1 „je Wohngebäude bei Ein- und
-         Zweifamilienhäusern“). Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md Nr. 4. Ab drei Wohnungen je Wohnung. */
-      const _mfh2 = !_hausArt && !_istEinheit && /mfh|mehrfamilien/i.test(String(ein.objektart || '')) && pos(ein.anzahl_we) === 2;
-      /* D7 · Befund 9 · § 181 Abs. 2 Satz 2 BewG: ein Ein- oder Zweifamilienhaus bleibt es, wenn es zu weniger als 50 %
-         (Wohn- und Nutzfläche) gewerblich genutzt wird. Anteil nach Fläche (gewerbe_flaechen gegen wohnflaeche_qm), ohne
-         Flächen nach Rohertrag. Vorher fiel jedes Haus mit etwas Gewerbe aus der Regel (App-BWK zählt nur Wohnungen). */
-      const _gewFlSumme = (ein.gewerbe_flaechen && typeof ein.gewerbe_flaechen === 'object')
-        ? Object.values(ein.gewerbe_flaechen).reduce((s2, v) => s2 + (pos(v) || 0), 0) : 0;
-      const _gewAnteil = !(gewerbe > 0) ? 0 : (_gewFlSumme > 0 && pos(ein.wohnflaeche_qm) > 0
-        ? _gewFlSumme / (_gewFlSumme + pos(ein.wohnflaeche_qm)) : gewerbe / ((mieteMarkt || 0) + gewerbe));
-      const _ezfh = ((_hausArt && _wzHaus <= 2) || _mfh2) && !_istEinheit && _gewAnteil < 0.5;
-      const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && _gewAnteil < 0.5 ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
+      /* D8 · Regel herausgelöst nach lib/verwaltung_we.js (verwaltungEinheiten), vom Prüfer echt gerechnet (Prüfbericht D7
+         Befund 5). Inhalt unverändert: D4 R3 (Anlage 3 I.1 je Wohngebäude), D5/D6 Wohnungszahl, R7 MFH mit 2 WE = ZFH,
+         D7 Befund 9 Gewerbe unter 50 % (§ 181 Abs. 2 Satz 2 BewG). */
+      const _vw = verwaltungEinheiten(ein, gewerbe, mieteMarkt);
+      const _hausArt = _vw.hausArt, _ezfh = _vw.ezfh, we = _vw.we;
       const wfl = pos(ein.wohnflaeche_qm) || 0;
       /* v1047-WBWK-2 · Bei Wohnungseigentum gilt der hoehere Ansatz aus
        * Anlage 3 I.1 — WEG-Verwaltung, Eigentuemerversammlung,

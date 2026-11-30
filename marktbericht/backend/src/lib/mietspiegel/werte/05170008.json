@@ -1,7 +1,7 @@
 {
  "ags": "05170008",
  "gemeinde": "Dinslaken",
- "haus": {"regel":"gilt","hinweis":"Zuschlag für Einfamilienhaus mit Gartennutzung wählbar","beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei"},
+ "haus": {"regel":"gilt","hinweis":"Zuschlag für Einfamilienhaus mit Gartennutzung wählbar","beleg":"PDF-S. 3 (Bild-PDF ohne Textebene, abgelesen) Nr. 7 d) Zu- und Abschläge: „Einfamilienhäuser mit Gartennutzung + 15 %“. Ohne Gartennutzung kein eigener Hausansatz, der Mietspiegel gilt dann wie für eine Wohnung gleicher Größe","d8":"D8 30.11.2026: Prüfbericht D7, Maßstab gehärtet (tools/haus-regel-massstab.mjs)"},
  "art": "einfach",
  "stand": "2026-01-01",
  "erhebungsstichtag": null,

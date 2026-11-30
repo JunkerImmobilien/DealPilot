@@ -2,10 +2,10 @@
    Getrennt vom Kern: hier Dateien (Mietspiegel-Werte, Näherungsparameter) und mb.zensus_werte, dort nur Rechnung.
    Dieselbe Regel wie die Route GET /mietspiegel: gesperrte Wertedatei nur auf Staging (nurFrei=false). */
 import { q } from './db.js';
-import { werteFuer, hausAnwenden } from './mietspiegel/werte.js';
+import { werteFuer } from './mietspiegel/werte.js';
 import { naeherungParameter, hausAlsEineWohnung } from './mietspiegel/naeherung.js';
 import { mietpreisbremseFuer } from './kappung.js';
-import { signaleAus } from './mietanker.js';
+import { signaleAus, kontextWerte } from './mietanker.js';
 
 export const ZENSUS_SQL = "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))";
 
@@ -16,19 +16,20 @@ export async function vergleichsmieteKontext(ref, opts = {}) {
   /* Der Wertkern nimmt gesperrte Wertedateien (Rechtevorbehalt, v3260) NIE - auf Staging und Prod gleich, damit
      die Ertragswerte beider Server vergleichbar bleiben. Die Route zeigt sie auf Staging weiter an. */
   const nurFrei = opts.nurFrei != null ? !!opts.nurFrei : true;
-  let werte = werteFuer(ags);
-  if (werte && werte.freigabe === 'gesperrt' && nurFrei) werte = null;
+  /* D8 · Auswahl als reine Funktion (mietanker.js kontextWerte), vom Prüfer echt gerechnet */
   /* D7 · 30.11.2026 · schließt der Mietspiegel diese Bauform aus (Wortlaut, Maßstab D7), rechnet der Wertkern wie die
-     Route mit der Näherung (Zensus enthält vermietete Häuser). Vorher nahm er den Mietspiegel trotzdem (R7 Befund 1). */
+     Route mit der Näherung, mit Hausansatz für EFH, DHH und RH (D8). Vorher nahm er den Mietspiegel trotzdem (R7 Befund 1). */
   const objektart = (ref && (ref.property_subtype || ref.property_type)) || null;
-  let hausAus = null;
-  if (werte && objektart) { const h = hausAnwenden(werte, objektart, {}); if (h && h.regel === 'ausgeschlossen') { hausAus = h.hinweis; werte = null; } }
+  const kw = kontextWerte(werteFuer(ags), objektart, nurFrei);
+  const werte = kw.werte, hausAus = kw.haus_ausgeschlossen;
+  /* D8 · die Zensuszeilen und Näherungsparameter auch NEBEN einem Mietspiegel laden: endet er vor der Wohnfläche des Objekts (
+     Baujahr), rechnet der Kern die Näherung (mietanker.js vergleichsmieteWohnung, Prüfbericht D7 Befund 2) */
   let zeilen = null;
-  if (!werte) { try { zeilen = await q(ZENSUS_SQL, [ags]); } catch (e) { zeilen = null; } }
+  try { zeilen = await q(ZENSUS_SQL, [ags]); } catch (e) { zeilen = null; }
   const st = ref.wertermittlungsstichtag ? new Date(ref.wertermittlungsstichtag) : new Date();
   const jahr = Number.isFinite(st.getTime()) ? st.getUTCFullYear() : new Date().getUTCFullYear();
   return {
-    ags, werte: werte || null, naeherung_param: werte ? null : naeherungParameter(), zensus_zeilen: zeilen,
+    ags, werte: werte || null, naeherung_param: naeherungParameter(), zensus_zeilen: zeilen,
     objektart, haus_ausgeschlossen: hausAus,   /* D7 */
     baujahr: ref.build_year || null,
     /* D3 · Haus als eine Wohnung: Ersatzklasse ab 180 m² (naeherung.js). Mit mehreren Wohnungen rechnet der Kern je Wohnung. */

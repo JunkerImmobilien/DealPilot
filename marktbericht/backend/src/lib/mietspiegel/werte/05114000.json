@@ -1,7 +1,7 @@
 {
   "ags": "05114000",
   "gemeinde": "Krefeld",
-  "haus": {"regel":"oberer_spannenwert","gilt_fuer":["efh","dhh","rh"],"beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei","gilt_fuer_herkunft":"rechtslage","gilt_fuer_begruendung":"Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG: Wohngrundstück mit bis zu zwei Wohnungen; AG Hanau: Doppelhaushälfte ist Einfamilienhaus im Sinne des Mietspiegels). Zweifamilienhaus nur, wo genannt."},
+  "haus": {"regel":"oberer_spannenwert","gilt_fuer":["efh","dhh","rh"],"beleg":"PDF-S. 3: „Bei der Ermittlung der ortsüblichen Vergleichsmiete ist bei Zwei- und Mehrfamilienhäusern in der Regel vom Mittelwert nebst Zu- und Abschlägen auszugehen. Bei Einfamilienhäusern ist vom oberen Spannenwert nebst Zuschlägen auszugehen.“","gilt_fuer_herkunft":"rechtslage","gilt_fuer_begruendung":"Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG: Wohngrundstück mit bis zu zwei Wohnungen; AG Hanau: Doppelhaushälfte ist Einfamilienhaus im Sinne des Mietspiegels). Zweifamilienhaus nur, wo genannt.","d8":"D8 30.11.2026: Prüfbericht D7, Maßstab gehärtet (tools/haus-regel-massstab.mjs)"},
   "art": "einfach",
   "stand": "2025-08",
   "erhebungsstichtag": null,
