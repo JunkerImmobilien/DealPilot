@@ -160,7 +160,8 @@
      naeherung.js wohnungszahl: Reihenhaus immer 1, Haus mit mehr als 3 Wohnungen = Fehleingabe (1), Haus mit 3 = je Wohnung. */
   function verwEinheiten(a, einheiten, objart) {
     var we = Math.max(1, zahl(einheiten) || 1);
-    if (a === 'mfh') return we;
+    /* R7 · 30.11.2026 · MFH mit genau zwei Wohnungen = Zweifamilienhaus (§ 181 Abs. 2 BewG, Anlage 3 I.1 je Wohngebaeude): einmal */
+    if (a === 'mfh') return we === 2 ? 1 : we;
     if (String(objart || '').toUpperCase() === 'RH') return 1;
     return we === 3 ? 3 : 1;
   }

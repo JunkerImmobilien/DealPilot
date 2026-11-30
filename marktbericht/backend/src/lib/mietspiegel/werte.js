@@ -133,6 +133,18 @@ const HAUS_WORT = { efh: 'Einfamilienhaus', zfh: 'Zweifamilienhaus', dhh: 'Doppe
  * Hausregel der Datei für eine Objektart anwenden. Setzt bei 'zuschlag' das Merkmal in `merkmale` (nur wenn der Nutzer
  * selbst kein Hausmerkmal gewählt hat) und gibt { regel, hinweis } zurück, sonst null (kein Haus oder keine Angabe).
  */
+/* R7 · 30.11.2026 (Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md Nr. 1, Register-Prüfung D6): Maßstab für `haus.regel`:
+   ausgeschlossen nur, wo der Wortlaut die ANWENDUNG ausschließt; fehlen nur die Erhebungsdaten („blieben unberücksichtigt“,
+   „nicht erfasst“), ist es Orientierung (BGH VIII ZR 58/08). Ein Ausschluss nur für das Einfamilienhaus gilt über `gilt_fuer`
+   nur für diese Bauformen; ein ZFH (Wohnungen) bekommt dann 'gilt'. Die App bekommt die wirksame Regel je Bauform, weil sie
+   ohne Objektart fragt - vorher sah sie nur `haus_regel` und schloss den Mietspiegel z. B. in Löhne auch für ein ZFH aus. */
+export function hausRegelnJeTyp(H) {
+  if (!H || !H.regel) return null;
+  const gilt = Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;
+  const o = {};
+  for (const ht of ['efh', 'zfh', 'dhh', 'rh']) o[ht] = Array.isArray(gilt) && gilt.length && gilt.indexOf(ht) < 0 ? 'gilt' : H.regel;
+  return o;
+}
 export function hausAnwenden(werte, objektart, merkmale) {
   const ht = hausTyp(objektart);
   if (!ht || !werte) return null;
@@ -430,6 +442,7 @@ export function mietspiegelMitWerten(satz, q, ordner) {
   /* v5080 · Häuser: schließt der Mietspiegel Häuser aus, gilt er für dieses Objekt nicht. Dann keine Werte, die Route
      rechnet mit der DealPilot-Näherung (mietspiegelMitNaeherung sieht werte_verfuegbar false). */
   satz.haus_regel = w && w.haus && w.haus.regel ? w.haus.regel : null;   /* v5080 · die App braucht sie ohne Objektart in der Anfrage */
+  satz.haus_regel_je_typ = w && w.haus ? hausRegelnJeTyp(w.haus) : null;   /* R7 · je Bauform (je_typ) */
   if (w && q && q.objektart && hausTyp(q.objektart)) {
     const h0 = hausAnwenden(w, q.objektart, {});
     if (h0 && h0.regel === 'ausgeschlossen') { w = null; satz.haus_ausgeschlossen = true; satz.haus_hinweis = h0.hinweis; }

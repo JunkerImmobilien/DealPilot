@@ -676,7 +676,11 @@ export function korrekturWohnung({ wohnflaeche_je_we, grundriss }) {
  * zfhKorrektur). Fuer Mehrfamilienhaeuser gilt er nicht — dort stehen die
  * Korrekturen fuer Wohnungsgroesse und Grundriss. */
 export function zfhKorrektur({ nhk_typ, objektart, zweifamilienhaus } = {}) {
-  if (!/^[123]./.test(String(nhk_typ || ''))) return 1;
+  /* R7 · 30.11.2026 · SW-RL 2012 Anlage 1 (BAnz AT 18.10.2012 B1, S. 12, Fußnote 3): „Korrekturfaktor für freistehende
+     Zweifamilienhäuser: 1,05“ - nur an der Zeile der FREISTEHENDEN Häuser (Typ 1.xx). Doppel- und Reihenhäuser (2.xx, 3.xx)
+     tragen die Fußnote nicht. Bis R7 galt er bei 1.xx bis 3.xx. Ein Haus mit zwei Wohnungen (§ 181 Abs. 2 BewG: „bis zu zwei
+     Wohnungen … kein Wohnungseigentum“, auch EFH mit Einliegerwohnung) setzt der Aufrufer über zweifamilienhaus. */
+  if (!/^1\.\d/.test(String(nhk_typ || ''))) return 1;
   const zfh = zweifamilienhaus === true
     || /(^|[^a-z])zfh([^a-z]|$)|zweifamilien/i.test(String(objektart || ''));
   return zfh ? 1.05 : 1;

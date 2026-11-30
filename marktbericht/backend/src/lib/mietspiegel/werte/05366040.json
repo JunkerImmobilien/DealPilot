@@ -2,12 +2,13 @@
  "ags": "05366040",
  "gemeinde": "Weilerswist",
  "haus": {
-  "regel": "ausgeschlossen",
+  "regel": "orientierung",
   "gilt_fuer": [
    "efh"
   ],
   "beleg": "S. 1 Allgemeine Erläuterungen: „Einfamilienhäuser sind nicht erfasst.“",
-  "gilt_fuer_herkunft": "wortlaut"
+  "gilt_fuer_herkunft": "wortlaut",
+  "lesart": "R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"
  },
  "art": "einfach",
  "stand": "2026-10-01",

@@ -1210,7 +1210,7 @@ router.get('/mietspiegel', async (req, res) => {
     /* v3266 · DealPilot-Näherung (lib/mietspiegel/naeherung.js) NUR ohne verwendbare Mietspiegel-Werte (keine Datei, gesperrt
        und nicht ausgeliefert, Speicherverbot, kein/unklarer Mietspiegel) - aus der Zensus-Bestandsmiete der Gemeinde. */
     await mietspiegelMitNaeherung(satz, qn, (ags) => q(
-      "SELECT dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE ebene = 'gemeinde' AND kennzahl = 'nettokaltmiete_qm' AND ags = $1",
+      "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))",
       [ags]));
     /* v3343 · Vergleichsmiete der Wohnung, Einordnung in die Spanne und Zielbild-Maximum (lib/mietanker.js) -
        dieselbe Rechnung wie im Wertkern. Merkmale: standardstufe, mikrolage, mod_punkte, zustand; ausnahme 556e|556f;
@@ -1221,7 +1221,7 @@ router.get('/mietspiegel', async (req, res) => {
         let w = satz.werte && satz.werte.mittel > 0 ? msWerteFuer(ags) : null;
         const jahr = new Date().getUTCFullYear();
         const zeilen = (!w && satz.naeherung && satz.naeherung.qm > 0) ? await q(
-          "SELECT dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE ebene = 'gemeinde' AND kennzahl = 'nettokaltmiete_qm' AND ags = $1", [ags]) : null;
+          "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))", [ags]) : null;
         const merk = {};
         String(qn.merkmale || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => { const i = x.indexOf(':'); if (i > 0) merk[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merk[x] = true; });
         if (w) msHausAnwenden(w, qn.objektart, merk);   /* v5080 · Hauszuschlag auch in der Vergleichsmiete der Wohnung */

@@ -18,7 +18,7 @@
  "rundung": 2,
  "hinweis": "Einfacher Mietspiegel (§ 558c BGB, S. 2). BILD-TABELLE: die Werte stehen auf S. 1 nur als Bild (keine Textschicht) — am Druckbild (220 dpi, Ausschnitt) abgelesen. Felder „bis 40 qm“ für bis 1960 und ab 2001 im Dokument leer (kein Wert). Bezieht sich auf normale bzw. gute Wohnlage; belastete und überdurchschnittliche Lagen nur innerhalb der Spanne (S. 2). Vollmodernisierungszuschlag durchschnittlich 0,70 €/m² nur bei allen vier Maßnahmen, sonst anteilig (S. 2) — hier nur ganz; das Dokument nennt keine Baujahrsgrenze. Stand 2023: nach § 558c Abs. 3 BGB soll ein einfacher Mietspiegel nach zwei Jahren angepasst werden — eine Neuausgabe war am 26.11.2026 nicht verlinkt (Mietpreiskalkulator des Kreises verlinkt weiter die Ausgabe 2023: https://geoportal.kreis-herford.de/mietspiegel/vlotho/).",
  "haus": {
-  "regel": "ausgeschlossen",
+  "regel": "orientierung",
   "gilt_fuer": [
    "efh",
    "dhh",
@@ -26,7 +26,8 @@
   ],
   "gilt_fuer_herkunft": "rechtslage",
   "gilt_fuer_begruendung": "Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Zweifamilienhaus nicht genannt.",
-  "beleg": "S. 2 Allgemeine Erläuterungen: „Mietwerte für Einfamilienhäuser bleiben dabei unberücksichtigt.“"
+  "beleg": "S. 2 Allgemeine Erläuterungen: „Mietwerte für Einfamilienhäuser bleiben dabei unberücksichtigt.“",
+  "lesart": "R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"
  },
  "tabelle": {
   "achsen": {

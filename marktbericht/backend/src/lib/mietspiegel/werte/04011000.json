@@ -1,7 +1,7 @@
 {
  "ags": "04011000",
  "gemeinde": "Bremen",
- "haus": {"regel":"zuschlag","merkmal":"efh_zfh","gilt_fuer":["efh","zfh"],"beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei","gilt_fuer_herkunft":"wortlaut"},
+ "haus": {"regel":"zuschlag","merkmal":"efh_zfh","gilt_fuer":["efh","zfh"],"beleg":"S. 11 Tabelle 4 „Zu- und Abschläge für die Art des Gebäudes oder der Wohnung“: „Freistehendes Ein- und Zweifamilienhaus – 8,9 %“ (R7 30.11.2026 am Dokument gelesen)","gilt_fuer_herkunft":"wortlaut"},
  "art": "qualifiziert",
  "stand": "2026-01-01",
  "erhebungsstichtag": "2023-03-01",

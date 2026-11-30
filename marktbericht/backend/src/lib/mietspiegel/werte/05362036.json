@@ -1054,7 +1054,7 @@
   }
  ],
  "haus": {
-  "regel": "ausgeschlossen",
+  "regel": "orientierung",
   "gilt_fuer": [
    "efh",
    "dhh",
@@ -1062,6 +1062,7 @@
   ],
   "gilt_fuer_herkunft": "rechtslage",
   "gilt_fuer_begruendung": "Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Zweifamilienhaus nicht genannt.",
-  "beleg": "S. 1: „Einfamilienhäuser und Kleinappartements sind nicht erfasst.“"
+  "beleg": "S. 1: „Einfamilienhäuser und Kleinappartements sind nicht erfasst.“",
+  "lesart": "R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"
  }
 }

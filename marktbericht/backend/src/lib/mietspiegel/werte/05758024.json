@@ -1,7 +1,7 @@
 {
  "ags": "05758024",
  "gemeinde": "Löhne",
- "haus": {"regel":"ausgeschlossen","beleg":"S. 1: „(Keine Anwendung für Einfamilienhäuser)“, S. 2: „Mietwerte für Einfamilienhäuser blieben unberücksichtigt“. Zu ZFH, DHH und RH sagt das Faltblatt nichts, Lesart für diese Bauformen offen (Marcel) (D6, 30.11.2026)"},
+ "haus": {"regel":"ausgeschlossen","beleg":"S. 1: „(Keine Anwendung für Einfamilienhäuser)“; S. 2: „Mietwerte für Einfamilienhäuser blieben unberücksichtigt“","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"rechtslage","gilt_fuer_begruendung":"Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Wohnungen im Zweifamilienhaus schließt der Wortlaut nicht aus.","lesart":"R7 30.11.2026: ausgeschlossen nur für Einfamilienhäuser (Wortlaut „Keine Anwendung“), für Wohnungen im ZFH gilt der Mietspiegel"},
  "art": "einfach",
  "stand": "2025-11",
  "erhebungsstichtag": null,

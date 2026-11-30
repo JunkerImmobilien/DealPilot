@@ -50,7 +50,16 @@ import { STUFE_ANGEBOT, NAME_ANGEBOT, abschlagKurz, wegVergleichsfaktor } from '
 import { ladeKontakte, schluesselVon } from '../lib/sperren_anfragen.js';
 import { LC as LAND_KURZ } from '../lib/register_deckung.js';
 import { vergleichsmieteWohnung, bandWohnung } from '../lib/mietanker.js';
-import { wohnungszahl as msWohnungszahl } from '../lib/mietspiegel/naeherung.js';   /* D4 */   /* v3343 · Vergleichsmiete der Wohnung */
+import { wohnungszahl as msWohnungszahl, istHausArt as msIstHausArt } from '../lib/mietspiegel/naeherung.js';   /* D4 */   /* v3343 · Vergleichsmiete der Wohnung */
+/* R7 · 30.11.2026 · Zweifamilienhaus = Wohngrundstueck mit bis zu zwei Wohnungen, kein Wohnungseigentum (§ 181 Abs. 2 BewG), also auch
+   ein Haus (EFH, DHH, „mit Einliegerwohnung“) mit genau zwei Wohnungen. Fuer den NHK-Faktor 1,05 zaehlt zusaetzlich die Bauweise
+   (nhk2010.js zfhKorrektur: nur freistehend, Typ 1.xx). */
+function _istZfh(ref) {
+  if (!ref) return false;
+  if (ref.zweifamilienhaus === true) return true;
+  const art = ref.property_subtype || ref.property_type;
+  return msIstHausArt(art) && msWohnungszahl(art, ref.units) === 2;
+}
 let _kontakte = null;
 /** Belegtes Funktionspostfach des Ausschusses (ausschuss_kontakte.json), sonst null - nie geraten. */
 /* === v5300h2 · AUSSENANLAGEN NACH DEM MODELL DES AUSSCHUSSES (Habighorst 17, Marcel 30.11.2026) ===
@@ -704,7 +713,7 @@ export const CrossCheckService = {
           || _nhkTypAuto(), keller_dg: (p && p.keller_dg) || ref.keller_dg,
         standardstufe: (p && p.standardstufe) || ref.standardstufe,
         bgf_direkt: (p && p.bgf_direkt) || ref.bgf, wohnflaeche_qm: wfl, objektart: ref.property_type,
-        zweifamilienhaus: ref.zweifamilienhaus === true,   /* v1427b-ZFH */
+        zweifamilienhaus: _istZfh(ref),   /* v1427b-ZFH */
         /* v2383 · Korrekturfaktoren NHK 2010 Anlage 4 fuer Mehrfamilienhaeuser (Wohnungsgroesse,
            Grundrissart) - der Kern konnte sie seit jeher, sie kamen nie an. */
         ..._mfhKorr,
@@ -890,7 +899,7 @@ export const CrossCheckService = {
             standardstufe: (p && p.standardstufe) || ref.standardstufe,
             bgf_direkt: (p && p.bgf_direkt) || ref.bgf, wohnflaeche_qm: wfl,
             objektart: ref.property_type, baupreisindex: BPI(_wst.datum),   /* v3005 · W7 */
-            zweifamilienhaus: ref.zweifamilienhaus === true,   /* v1427b-ZFH · zweiter Lauf */
+            zweifamilienhaus: _istZfh(ref),   /* v1427b-ZFH · zweiter Lauf */
             /* v2720 · Bezug des Index im Modell des Ausschusses (nur fuer den Rechenweg). */
             baupreisindex_bezug: ((_swfTab.modellansaetze || {}).baupreisindex_bezug) || null,
             ..._mfhKorr,   /* v2383 · zweiter Lauf */
