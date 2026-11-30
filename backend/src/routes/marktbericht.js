@@ -260,16 +260,8 @@ router.post('/hauscheck-objekt', authenticate, async function (req, res) {
     /* v5300h2 · Erbbaurecht (Habighorst 17): der Wert des Hauses ist der Wert des Erbbaurechts, gerechnet im
        Marktbericht am fuehrenden Verfahren (cross_check.erbbaurecht). Nur wenn dieselbe Volleigentumszahl zugrunde
        liegt, sonst bleibt der Wert wie er ist. */
-    const _hw = hc.hausWert(m.wert);
-    try {
-      const _eb = j.data && j.data.cross_check && j.data.cross_check.erbbaurecht;
-      if (_hw && _hw.verfuegbar && _eb && _eb.ok && Number(_eb.erbbaurechtswert) > 0
-          && Math.abs(Number(_eb.volleigentum_eur) - Number(_hw.betrag)) < 1) {
-        _hw.erbbaurecht = { volleigentum: _hw.betrag, wert: Math.round(Number(_eb.erbbaurechtswert)), vorlaeufig: !!_eb.vorlaeufig,
-          abschlag_pct: Math.round(Number(_eb.abschlagPct) * 10) / 10, hinweis: (_eb.hinweise || [])[0] || null };
-        _hw.betrag = _hw.erbbaurecht.wert;
-      }
-    } catch (e) { /* Wert bleibt Volleigentum */ }
+    /* v5340e4 · eine Stelle fuer beide Wege (bezahlter Haus-Check und Eigennutzer-Modus), mit Rechenweg aus dem Bericht */
+    const _hw = hc.mitErbbaurecht(hc.hausWert(m.wert), (voll && voll.data && voll.data.cross_check) || (j.data && j.data.cross_check));
     res.json({ verfuegbar: true, report_id: j.report_id, stand: j.created_at, wert: _hw, belw: hc.belwAus(j.beleihungswert), umfeld: hc.umfeldAus(j.umfeld),
       lage: mv.lage || null, vergleichsmiete: mv.vergleichsmiete || null, markt: mv.markt ? { qm: mv.markt.qm, miete_qm: mv.markt.miete_qm } : null, stichtag: mv.stichtag || null, karte,
       am_ort: voll ? (function () { try { return hc.marktAmOrt(voll, mv); } catch (e) { return null; } })() : null,

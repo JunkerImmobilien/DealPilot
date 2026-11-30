@@ -76,7 +76,12 @@
     var gold = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-c9a84c').trim() || '#C9A84C'; } catch (x) { return '#C9A84C'; } };
     var goldD = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-b8932f').trim() || '#b8932f'; } catch (x) { return '#b8932f'; } };
     var hex = function (s) { return s >= 70 ? '#3FA56C' : s >= 50 ? gold() : '#B8625C'; };
-    var wertName = function (w) { return w && w.vollstaendig ? 'Verkehrswert' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert'); };
+    var wertName = function (w) {
+      /* v5340e4 · im Erbbaurecht ist der Wert des Hauses der Wert des Erbbaurechts (Marktbericht, § 50 ImmoWertV) */
+      if (w && w.erbbaurecht) return (w.erbbaurecht.vorlaeufig || !w.vollstaendig ? 'vorläufiger ' : '') + 'Wert im Erbbaurecht';
+      return w && w.vollstaendig ? 'Verkehrswert' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert'); };
+    var EB = W && W.erbbaurecht ? W.erbbaurecht : null;   /* v5340e4 */
+    var vollName = function (w) { return w && w.vollstaendig ? 'Verkehrswert bei Volleigentum' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert') + ' bei Volleigentum'; };
     var glatt = function (t) { return t == null ? '' : String(t).replace(/\s[–—]\s/g, ', ').replace(/[–—]/g, ' bis ').replace(/;/g, ','); };
     var zeile = function (l, klein, w, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + (w === null ? '' : '<td class="z">' + w + '</td>') + '</tr>'; };
     var kachel = function (l, v, s) { return '<div class="kachel"><span>' + l + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>'; };
@@ -156,7 +161,8 @@
         + W.rechenweg.slice(0, 11).map(function (z) {
           var wert = typeof z.wert === 'number' ? (z.wert < 0 ? '− ' + eur(-z.wert) : eur(z.wert)) : (typeof z.faktor === 'number' ? '× ' + zahl(z.faktor, 3) : '');
           return zeile(esc(glatt(z.pos)), z.detail ? esc(glatt(z.detail)) : '', wert);
-        }).join('') + zeile(esc(wertName(W)) + ', gerundet', '', eur(W.betrag), 'summe') + '</table>';
+        }).join('') + (EB ? zeile(esc(vollName(W)) + ', gerundet', 'das Erbbaurecht folgt im nächsten Kapitel', eur(EB.volleigentum), 'summe')
+          : zeile(esc(wertName(W)) + ', gerundet', '', eur(W.betrag), 'summe')) + '</table>';
     } else if (W) pw += '<table>' + zeile(esc(wertName(W)), '', eur(W.betrag), 'summe') + '</table>';
     else if (!ETW && (O.geschosse === '3' || O.geschosse === '4')) pw += '<div class="box"><b>Kein Sachwert für dieses Haus.</b> Für Ein- und Zweifamilienhäuser mit mehr als zwei Vollgeschossen kennen die Normalherstellungskosten 2010 keinen Gebäudetyp. Kein Verfahren rechnet halb, deshalb weist dieser Bericht hier keinen Sachwert aus. Zur Einordnung dient die Marktpreisindikation unten. Für einen Verkehrswert braucht es ein Gutachten.</div>';
     else pw += '<div class="box">Für dieses Objekt liegt noch keine vollständige Wertermittlung vor. ' + esc(glatt(Wroh && (Wroh.weg || Wroh.grund) && !/^[a-z_]+$/.test(String(Wroh.weg || Wroh.grund)) ? (Wroh.weg || Wroh.grund) : 'Mit Straße, Hausnummer und Grundstücksfläche rechnet DealPilot den Wert nach ImmoWertV.')) + '</div>';
@@ -168,6 +174,35 @@
       + (ab > 10 ? 'Hier lohnt es sich, nachzuverhandeln.' : ab > 3 ? 'Ein Gespräch über den Preis lohnt sich.' : 'Das ist ein fairer Preis.') + (!W.vollstaendig ? ' Einen Verkehrswert weist dieser Bericht nicht aus, solange eine amtliche Angabe fehlt.' : '') + '</div>';
     pw += '<p class="quelle">Indikative Wertermittlung nach ImmoWertV mit den Daten des zuständigen Gutachterausschusses, ohne Ortsbesichtigung, kein Gutachten. Lizenzvermerke im Kapitel Quellen.</p>';
     seite('Wert', pw, 'Preis gegen Wert, mit Rechenweg');
+
+    /* v5340e4 · Erbbaurecht (Erbpacht): eigener Abschnitt mit dem Rechenweg des Marktberichts (lib/erbbaurecht.js
+       rechenweg), Zeile für Zeile. Hier wird nichts gerechnet, nur gezeigt. */
+    if (EB) {
+      var ebZ = (EB.rechenweg && EB.rechenweg.zeilen) || [];
+      var ebBetrag = function (z) {
+        if (z.betrag == null) return '';
+        var b = z.einheit === 'faktor' ? zahl(z.betrag, 2) : eur(Math.abs(z.betrag)) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');
+        return (z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' && z.einheit !== 'faktor' ? '= ' : '') + b;
+      };
+      var ebT = function (t) { var i = String(t).indexOf(': '); return i > 0 ? [String(t).slice(0, i), String(t).slice(i + 2)] : [String(t), '']; };
+      var ep = '<p class="ober">' + kapNr() + ' · Erbbaurecht</p><h2>Was das Erbbaurecht wert ist</h2>'
+        + '<p class="unter">Das Grundstück gehört einem anderen, du zahlst dafür einen jährlichen Erbbauzins. Umgangssprachlich heißt das Erbpacht. '
+        + 'Der Wert des Hauses ist deshalb der Wert des Erbbaurechts, gerechnet nach § 50 ImmoWertV.</p>'
+        + '<div class="kacheln">' + kachel('Bei Volleigentum', eur(EB.volleigentum), 'mit eigenem Grundstück')
+        + kachel(EB.vorlaeufig ? 'Erbbaurecht, vorläufig' : 'Im Erbbaurecht', eur(EB.wert), 'Wert des Hauses')
+        + kachel('Unterschied', pct(EB.abschlag_pct, 1), 'gegenüber Volleigentum') + '</div>';
+      if (ebZ.length) {
+        ep += '<table class="eng"><tr><th>Erbbaurecht · Rechenweg</th><th class="z">Betrag</th></tr>'
+          + ebZ.map(function (z, i) {
+            var t = ebT(glatt(z.text));
+            return zeile(esc(t[0]), t[1] ? esc(t[1]) : '', ebBetrag(z), i === ebZ.length - 1 ? 'summe' : '');
+          }).join('') + '</table>';
+      }
+      if (EB.vorlaeufig) ep += '<div class="box"><b>Vorläufig.</b> Mit dem Erbbauzins und der Restlaufzeit aus dem Erbbaurechtsvertrag lässt sich der Wert genauer bestimmen.</div>';
+      ep += '<p class="quelle">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50, indikativ, kein Gutachten. '
+        + 'Die Zahlen stammen aus der Wertermittlung dieses Berichts.</p>';
+      seite('Erbbaurecht', ep, 'Erbbaurecht (Erbpacht)');
+    }
 
     /* 6 · Markt am Ort (neu, Marktdaten) */
     if (M && M.aus_markt) {

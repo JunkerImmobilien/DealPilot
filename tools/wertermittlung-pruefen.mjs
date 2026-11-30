@@ -1940,6 +1940,30 @@ try {
     const fe3 = ctx2.window.Erbbau.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
     pruefe('B', 'B-ERB10', 'Zwilling Frontend = Backend am Anhang-G-Fall (2) und an der Zinswahl', Math.abs(fe2.erbbaurechtswert - g2.erbbaurechtswert) < 0.01 && Math.abs(fe3.erbbaurechtswert - hz.erbbaurechtswert) < 0.01, Math.round(fe2.erbbaurechtswert) + ' / ' + Math.round(fe3.erbbaurechtswert));
   } catch (e) { pruefe('B', 'B-ERB10', 'Zwilling Frontend laden', false, e.message); }
+  /* v5340e4 · Rechenweg des Erbbaurechts: die Zeilen tragen den Wert (Summe), Kundentext ohne Gedankenstrich und Semikolon */
+  {
+    const rwPruef = (r, voll) => {
+      const rw = EB.rechenweg(Object.assign({}, r, { volleigentum_eur: voll, basis: 'sachwert' }));
+      if (!rw) return { ok: false, grund: 'kein rechenweg' };
+      const z = {}; rw.zeilen.forEach((x) => { z[x.nr] = x; });
+      const geb = z[1].betrag - z[2].betrag, diff = z[4].betrag - z[5].betrag;
+      const anteil = diff * z[7].betrag, fin = z[3].betrag + (z[8].art === 'minus' ? -Math.abs(z[8].betrag) : z[8].betrag) - z[9].betrag;
+      const fak = z[11] && z[11].einheit === 'faktor' ? z[11].betrag : 1;
+      const ok = Math.abs(geb - z[3].betrag) < 0.01 && Math.abs(Math.abs(diff) - z[6].betrag) < 0.01 && Math.abs(Math.abs(anteil) - Math.abs(z[8].betrag)) < 0.01
+        && Math.abs(fin - z[10].betrag) < 0.01 && Math.abs(fin * fak - z[12].betrag) < 0.01 && Math.abs(z[12].betrag - r.erbbaurechtswert) < 0.01
+        && !rw.zeilen.some((x) => /[–—;]/.test(x.text));
+      return { ok, grund: Math.round(z[12].betrag) + ' (' + rw.zeilen.length + ' Zeilen)' };
+    };
+    const hz3 = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, zinssatzAngemessen: 3, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+    const rH = rwPruef(hz3, 438551);
+    pruefe('B', 'B-ERB11', 'Rechenweg Habighorst 17 (Erbbauzins Kreis Herford 3 %): Zeilen ergeben 421.574', rH.ok && Math.round(hz3.erbbaurechtswert) === 421574, rH.grund);
+    const rG1 = rwPruef(g1, 330000), rG2 = rwPruef(g2, 330000);
+    pruefe('A', 'A-ERB4', 'Rechenweg an ImmoWertA Anhang G Fall (1) und (2): Zeilen ergeben den Wert, mit Faktor 0,70 bzw. 0,68 und Heimfall', rG1.ok && rG2.ok, rG1.grund + ' / ' + rG2.grund);
+    E.A.faelle++;
+    const neg = EB.rechenweg(Object.assign({}, hz3, { erbbaurechtswert: hz3.erbbaurechtswert + 1000, volleigentum_eur: 438551 }));
+    const nz = {}; neg.zeilen.forEach((x) => { nz[x.nr] = x; });
+    pruefe('B', 'B-ERB12', 'Gegenprobe: ein verstellter Endwert faellt auf (Zeile 10 ungleich Zeile 12 ohne Faktor)', Math.abs(nz[10].betrag - nz[12].betrag) > 1, String(Math.round(nz[12].betrag - nz[10].betrag)));
+  }
   const amA = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, { aussenanlagen_eur: 20000, aussenanlagen_herkunft: '6 % des Gebäudesachwerts, Regelfall nach Modell des Gutachterausschusses', aussenanlagen_auto: true });
   pruefe('B', 'B-AUS4', 'automatischer Regelansatz: Satz „nach Modell des Gutachterausschusses (Regelfall 6 %)“', amA && amA.automatisch && /nach Modell des Gutachterausschusses \(Regelfall 6 %\)/.test(amA.satz) && !/[–—;]/.test(amA.satz), amA && amA.satz);
   const nA = NHK.sachwert({ nhk_typ: '1.01', standardstufe: 3, wohnflaeche_qm: 150, objektart: 'efh', baupreisindex: 1.91, gnd_jahre: 80, rnd_jahre: 60, aussenanlagen_pct: 6, aussenanlagen_modell_auto: true }, { vollstaendig: true, wert: 100000 }, null);

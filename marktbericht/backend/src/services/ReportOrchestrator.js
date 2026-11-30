@@ -1662,7 +1662,7 @@ export const ReportOrchestrator = {
 
            Modellkonformitaet ist das Leitprinzip: wo die Quelle endet,
            endet die Rechnung, und jede Zahl traegt ihre Herkunft. */
-        let _zinsAmtlich = null, _zinsQuelle = null, _zinsHinweis = null;
+        let _zinsAmtlich = null, _zinsQuelle = null, _zinsHinweis = null, _zinsAusschuss = null;
         try {
           const _gAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.gemeinde_ags) || null;
           const _kAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.kreis_ags) || null;
@@ -1673,6 +1673,7 @@ export const ReportOrchestrator = {
             _zinsAmtlich = Number(_e.formel.wert);
             _zinsQuelle = _e.formel.bezeichnung || 'oertlicher Erbbauzinssatz';
             _zinsHinweis = _e.formel.hinweis || null;
+            _zinsAusschuss = _e.gaa_name || null;   /* v5340e4 */
           }
         } catch (e) { /* ohne amtlichen Satz rechnet die Vorgabe weiter */ }
         /* v3175 · eigene Angabe des Nutzers geht vor (wie bei Zins, Faktor und UK) - die App
@@ -1736,7 +1737,7 @@ export const ReportOrchestrator = {
           const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
           if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
         } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
-        if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen };
+        if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen, ausschuss: _zinsEigen ? null : _zinsAusschuss };
 
         if (erbbau && erbbau.ok && _zinsAmtlich != null) {
           erbbau.annahmen.zinsQuelle = _zinsQuelle;
@@ -1814,9 +1815,10 @@ export const ReportOrchestrator = {
         if (_e2 && _e2.ok && _erbZinsSatz) {
           _e2.annahmen.zinsQuelle = _erbZinsSatz.quelle;
           _e2.annahmen.zinsHinweis = _erbZinsSatz.hinweis;
+          if (_erbZinsSatz.ausschuss) _e2.annahmen.zinsAusschuss = _erbZinsSatz.ausschuss;   /* v5340e4 */
           _e2.hinweise.push(_erbZinsSatz.eigen
             ? 'Der angemessene Erbbauzins von ' + String(_erbZinsSatz.wert).replace('.', ',') + ' % ist eine eigene Angabe.'
-            : 'Der angemessene Erbbauzins von ' + Number(_erbZinsSatz.wert).toFixed(1).replace('.', ',') + ' % ist örtlich erhoben (' + _erbZinsSatz.quelle + '), nicht die bundesweite Marktmitte.');
+            : 'Der angemessene Erbbauzins von ' + Number(_erbZinsSatz.wert).toFixed(1).replace('.', ',') + ' % stammt vom Gutachterausschuss vor Ort: ' + _erbZinsSatz.quelle + '.');   /* v5340e4 */
         }
         if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
         if (_e2) {
@@ -2173,6 +2175,8 @@ export const ReportOrchestrator = {
         ],
       },
     };
+    /* v5340e4 · Rechenweg des Erbbaurechts Zeile fuer Zeile (Web, PDF, Profi-Bericht) */
+    try { Erbbaurecht.rechenwegAnhaengen(payload); } catch (e) { step('erbbaurecht rechenweg: fehler ' + e.message); }
 
     // 9) KI-Report (im Schnell-Modus uebersprungen -> kein OpenAI-Mehrfach-Call)
     let report;

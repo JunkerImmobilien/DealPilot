@@ -924,14 +924,28 @@
     }
 
     /* 9 · Erbbaurecht */
-    var eb = p.erbbaurecht;
+    var eb = (c && c.erbbaurecht) || p.erbbaurecht;   /* v5340e4 · am fuehrenden Verfahren, sonst die erste Rechnung */
     /* v5300h2 · vorläufig ohne Bodenwert, wenn Erbbauzins oder Restlaufzeit fehlen (lib/erbbaurecht.js) */
     var EB_BASIS = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
     /* v5320e3 · Begriff: am Bildschirm als Tooltip, gedruckt als Satz unter der Überschrift */
     var EB_TIP = 'Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.';
     var EB_BEGRIFF = '<span title="' + EB_TIP + '" style="border-bottom:1px dotted currentColor;cursor:help">Erbbaurecht</span>';
     var EB_SATZ = '<p class="sub">Erbbaurecht (umgangssprachlich Erbpacht): Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.</p>';
-    if (eb && eb.ok && eb.vorlaeufig) {
+    /* v5340e4 · Rechenweg Zeile für Zeile (lib/erbbaurecht.js rechenweg), Marcel 30.11.2026: „wird die Rechnung im Bericht dann angegeben?“ */
+    var ebRw = eb && eb.ok && eb.rechenweg && Array.isArray(eb.rechenweg.zeilen) ? eb.rechenweg.zeilen : null;
+    if (ebRw) {
+      var ebSt = ebRw.map(function (z) {
+        var t = String(z.text || ''), i = t.indexOf(': ');
+        var kopf = i > 0 ? t.slice(0, i) : t, rest = i > 0 ? t.slice(i + 2) : '';
+        if (z.einheit === 'eur_jahr') kopf += ' je Jahr';
+        var op = z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
+        return { pos: op + kopf, detail: rest || null, wert: z.einheit === 'eur' || z.einheit === 'eur_jahr' ? z.betrag : null, faktor: z.einheit === 'faktor' ? z.betrag : null };
+      });
+      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + (eb.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
+        + '<p class="sub">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50.</p>'
+        + staffelTabelle(ebSt)
+        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')));
+    } else if (eb && eb.ok && eb.vorlaeufig) {
       teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ
         + '<div class="kv"><div><span>Wert bei Volleigentum (' + esc(EB_BASIS[eb.basis] || 'Marktpreisindikation') + ')</span><span class="num">' + eur(eb.volleigentum_eur) + '</span></div>'
         + '<div><span>Bodenwert, nicht enthalten</span><span class="num">' + eur(eb.teile && eb.teile.bodenwert) + '</span></div>'

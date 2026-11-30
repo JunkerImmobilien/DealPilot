@@ -66,6 +66,7 @@ import { registerStand } from '../lib/ausschuss_register.js';
 import { mbDatenumfang } from '../lib/datenumfang.js';   /* v3930 · landing-zahlen-live-1 */
 import { beleihungswert as belwCheck, eingabenAusBericht as belwEingaben } from '../lib/beleihungswert.js';   /* v2630 */
 import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 · Wohnnebenkosten je Gemeinde */
+import { rechenwegAnhaengen } from '../lib/erbbaurecht.js';   /* v5340e4 */
 
 export const router = express.Router();
 
@@ -765,6 +766,7 @@ router.post('/hauscheck-objekt', async (req, res) => {
     const a = d.address || {};
     let umfeld = null;
     try { if (Number.isFinite(Number(a.lat)) && Number.isFinite(Number(a.lon))) umfeld = await UmfeldService.analyze(Number(a.lat), Number(a.lon)); } catch (e) { umfeld = null; }
+    try { rechenwegAnhaengen(d); } catch (e) { /* v5340e4 · Rechenweg Erbbaurecht aus dem gespeicherten Stand */ }
     res.json({ verfuegbar: true, report_id: r.report_id, created_at: r.created_at,
       data: { cross_check: d.cross_check, land_value: d.land_value, address: d.address, ref: d.ref, wertermittlung_herkunft: d.wertermittlung_herkunft,
         quellen_nachweis_markt: d.quellen_nachweis_markt },
@@ -1516,6 +1518,8 @@ router.get('/reports/one', async (req, res) => {
     if (!r) return res.status(404).json({ error: 'kein Bericht (id=' + id + ')' });
     let data = r.payload;
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
+    /* v5340e4 · gespeicherte Berichte zeigen den Erbbaurecht-Rechenweg aus ihren teile/annahmen (kein neuer Abruf) */
+    try { rechenwegAnhaengen(data); } catch (e) { /* Bericht bleibt wie gespeichert */ }
     res.json({ data: data, report_md: r.report_md, ai_mode: r.ai_mode, report_id: r.id, _replay: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });

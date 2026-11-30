@@ -363,6 +363,98 @@ export function volleigentumAusQuercheck(cc) {
   return Number(w) > 0 ? { wert: Number(w), basis: v } : null;
 }
 
+/* ═══ v5340e4 · RECHENWEG DES ERBBAURECHTS (Marcel 30.11.2026: „wird die Rechnung im Bericht dann angegeben?“) ══
+   Zeile fuer Zeile wie der Ertragswert-Rechenweg (WPDF-1), fuer Web, PDF und Profi-Bericht. Alle Zahlen kommen
+   aus dem Ergebnis von compute() bzw. vorlaeufigOhneBodenwert() (teile, annahmen). Das Frontend rechnet nichts,
+   es zeigt nur. Gilt auch fuer gespeicherte Berichte: routes/api.js haengt den Rechenweg beim Lesen an, wenn
+   teile vorhanden sind (Bericht 629 und aelter). Fundstellen: § 50 ImmoWertV, ImmoWertA 50.
+   Zeile: { text, betrag, einheit ('eur' | 'eur_jahr' | 'faktor' | null), art ('wert' | 'minus' | 'plus' | 'ergebnis' | 'info') }
+   kontext: { basisName, bodenwertDetail, ausschuss } (alles optional, nur Text) */
+const _VERF = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+function _pz(n, st = 1) { return Number(n).toFixed(st).replace('.', ','); }
+function _tsd(n) { return Math.round(Number(n)).toLocaleString('de-DE'); }
+export function rechenweg(r, kontext = {}) {
+  if (!r || !r.ok || !r.teile) return null;
+  const t = r.teile, a = r.annahmen || {};
+  const z = [];
+  const basis = kontext.basisName || _VERF[r.basis] || 'Marktwert';
+  const voll = zahl(r.volleigentum_eur) != null ? zahl(r.volleigentum_eur)
+    : (zahl(t.gebaeudeanteil) != null && zahl(t.bodenwert) != null ? t.gebaeudeanteil + t.bodenwert : null);
+  z.push({ nr: 1, text: 'Wert bei Volleigentum (' + basis + ')', betrag: voll, einheit: 'eur', art: 'wert' });
+  z.push({ nr: 2, text: 'Bodenwert, gehört dem Erbbaurechtsgeber' + (kontext.bodenwertDetail ? ': ' + kontext.bodenwertDetail : ''),
+    betrag: t.bodenwert, einheit: 'eur', art: 'minus' });
+  z.push({ nr: 3, text: 'Gebäudewertanteil', betrag: t.gebaeudeanteil, einheit: 'eur', art: 'ergebnis' });
+  if (r.vorlaeufig) {
+    z.push({ nr: 4, text: 'Vorteil oder Nachteil aus dem Erbbauzins und Heimfall: ohne Restlaufzeit nicht rechenbar, deshalb nicht eingerechnet',
+      betrag: null, einheit: null, art: 'info' });
+    z.push({ nr: 5, text: 'Vorläufiger Wert des Erbbaurechts ohne Bodenwertanteil', betrag: r.erbbaurechtswert, einheit: 'eur', art: 'ergebnis' });
+    return { zeilen: z, fundstelle: '§ 50 ImmoWertV, ImmoWertA 50' };
+  }
+  const zsAng = zahl(a.zinssatzAngemessen);
+  const herkAng = a.zinssatzAngemessenHerkunft === 'angegeben'
+    ? (a.zinsQuelle && a.zinsQuelle !== 'eigene Angabe' ? 'vom Gutachterausschuss vor Ort: ' + a.zinsQuelle : 'eigene Angabe')
+    : a.zinssatzAngemessenHerkunft === 'liegenschaftszins'
+      ? 'kein örtlicher Satz veröffentlicht, hilfsweise der Liegenschaftszins (ImmoWertA 50.1)'
+      : 'bundesweite Marktmitte, kein örtlicher Satz';
+  z.push({ nr: 4, text: 'Angemessener Erbbauzins: ' + _tsd(t.bodenwert) + ' € × ' + _pz(zsAng, 2) + ' % (' + herkAng + ')',
+    betrag: t.zinsAngemessenEur, einheit: 'eur_jahr', art: 'wert' });
+  z.push({ nr: 5, text: a.zinsGeschaetzt ? 'Vertraglicher Erbbauzins (nicht angegeben, marktgerecht angenommen)' : 'Vertraglicher Erbbauzins',
+    betrag: t.zinsVertragEur, einheit: 'eur_jahr', art: 'minus' });
+  const diff = zahl(t.zinsAngemessenEur) - zahl(t.zinsVertragEur);
+  z.push({ nr: 6, text: diff >= 0 ? 'Vorteil je Jahr' : 'Nachteil je Jahr', betrag: Math.abs(diff), einheit: 'eur_jahr', art: 'ergebnis' });
+  const herkKap = a.kapitalzinsHerkunft === 'liegenschaftszins' ? 'Liegenschaftszins des Berichts, ImmoWertA 50.(2).1' : 'Zinssatz nach § 193 BewG, kein Liegenschaftszins vorhanden';
+  z.push({ nr: 7, text: 'Barwertfaktor für ' + _tsd(a.restlaufzeit) + ' Jahre Restlaufzeit bei ' + _pz(a.kapitalzins, 2) + ' % (' + herkKap + ')',
+    betrag: t.barwertfaktor, einheit: 'faktor', art: 'wert' });
+  z.push({ nr: 8, text: 'Bodenwertanteil des Erbbaurechts: ' + _tsd(Math.abs(diff)) + ' € × ' + _pz(t.barwertfaktor, 2),
+    betrag: t.zinsvorteil, einheit: 'eur', art: t.zinsvorteil >= 0 ? 'plus' : 'minus' });
+  if (zahl(t.heimfallabschlag) > 0) {
+    z.push({ nr: 9, text: 'Gebäudewert bei Ablauf ' + _tsd(t.gebaeuderestwertBeiAblauf) + ' €, davon nicht entschädigt ' + _pz(100 - zahl(a.entschaedigungPct), 1)
+      + ' %, abgezinst mit ' + _pz(t.abzinsfaktor, 4), betrag: t.heimfallabschlag, einheit: 'eur', art: 'minus' });
+  } else {
+    z.push({ nr: 9, text: 'Gebäude bei Ablauf: ' + (a.restnutzungsdauer != null && a.restnutzungsdauer <= a.restlaufzeit
+      ? 'die Restnutzungsdauer von ' + _tsd(a.restnutzungsdauer) + ' Jahren endet vor dem Vertrag, kein Heimfall'
+      : 'kein Heimfall angesetzt'), betrag: 0, einheit: 'eur', art: 'minus' });
+  }
+  const fin = zahl(r.finanzmathematischer_wert) != null ? zahl(r.finanzmathematischer_wert)
+    : (r.weg === 'koeffizient' ? zahl(r.erbbaurechtswert_formel) : zahl(r.erbbaurechtswert));
+  z.push({ nr: 10, text: 'Finanzmathematischer Wert', betrag: fin, einheit: 'eur', art: 'ergebnis' });
+  if (r.weg === 'koeffizient' && r.koeffizient) {
+    z.push({ nr: 11, text: 'Erbbaurechtskoeffizient ' + _pz(r.koeffizient.wert, 2) + ' auf das Volleigentum' + (r.koeffizient.quelle ? ' (' + r.koeffizient.quelle + ')' : '')
+      + '. Er geht der Rechnung vor, weil er aus Kauffällen stammt', betrag: r.koeffizient.wert, einheit: 'faktor', art: 'wert' });
+  } else if (r.faktor && zahl(r.faktor.wert) > 0) {
+    z.push({ nr: 11, text: 'Erbbaurechtsfaktor' + (r.faktor.quelle ? ' (' + r.faktor.quelle + ')' : ''), betrag: r.faktor.wert, einheit: 'faktor', art: 'wert' });
+  } else {
+    z.push({ nr: 11, text: 'Erbbaurechtsfaktor: für diesen Ort nicht veröffentlicht, deshalb ohne Marktanpassung. '
+      + (kontext.ausschuss ? 'Erfragen beim ' + kontext.ausschuss : 'Erfragen beim örtlichen Gutachterausschuss'), betrag: null, einheit: null, art: 'info' });
+  }
+  z.push({ nr: 12, text: 'Wert des Erbbaurechts', betrag: r.erbbaurechtswert, einheit: 'eur', art: 'ergebnis' });
+  return { zeilen: z, fundstelle: '§ 50 ImmoWertV, ImmoWertA 50' };
+}
+
+/* v5340e4 · Rechenweg an einen Berichts-Payload haengen (beim Erzeugen im ReportOrchestrator und beim Lesen
+   gespeicherter Berichte in routes/api.js). Ueberschreibt nichts, was schon da ist. */
+export function rechenwegAnhaengen(data) {
+  if (!data || typeof data !== 'object') return data;
+  const cc = data.cross_check || {};
+  const bwc = cc.bodenwert || null;
+  const ausschuss = (bwc && bwc.flaechenaufteilung && bwc.flaechenaufteilung.quelle_art) || null;
+  function detailFuer(bw) {
+    const s = bwc && Array.isArray(bwc.schritte) ? bwc.schritte.find((x) => x && Math.round(Number(x.wert)) === Math.round(Number(bw))) : null;
+    return s && s.detail ? String(s.detail) : null;
+  }
+  for (const o of [cc.erbbaurecht, data.erbbaurecht, data.erbbaurecht_mpi]) {
+    if (!o || !o.ok || !o.teile || o.rechenweg) continue;
+    try {
+      const a = o.annahmen || {};
+      o.rechenweg = rechenweg(o, {
+        bodenwertDetail: detailFuer(o.teile.bodenwert),
+        ausschuss: a.zinsAusschuss || ausschuss,
+      });
+    } catch (e) { /* ohne Rechenweg bleibt der Bericht wie er war */ }
+  }
+  return data;
+}
+
 /**
  * pruefwert() — hält die beiden Fassungen zusammen.
  * Muss 41277 ergeben. Dieselbe Eingabe liefert im Frontend dieselbe Zahl;
