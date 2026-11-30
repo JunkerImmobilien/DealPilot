@@ -46010,3 +46010,12 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Die alten MP4 bleiben auf beiden Servern liegen, Aufräumen nach Marcels OK.
   - Die Bauchbinde „Bericht 246.000 € (Vergleichswert)“ in M04/M30 wartet auf Marcels Antwort.
   - Der Ton von Modul 26 sagt „bis zum Oberwert des Mietspiegels“. Kommt die Mietlogik M1 (zulässig = Mittelwert), passt die Stelle nicht mehr ganz.
+
+### Rollout 1.0.266 · landing-steuerbild-1 · Steuerbilder der Landing mit heutiger Steuergrafik (L2, 30.11.2026)
+- **Was:** Marcel 30.11.: „auf der landingpage ist noch alte steuer chart angezeigt beim bild“. Neu aufgenommen auf Staging (Konto app-bilder@landing-bilder.dealpilot.test, Kurz-Token, eigener Headless-Chrome Port 9801, Speichern stumm):
+  - `assets/dp-strecke/05-steuer.webp` (1600×900) und `-1100.webp`: Karte „Verlauf mit Steuern“ der Hölderlinstr. 1 (Kopie), Ausschnitt mit Faktor 1,268, Nachbarn nur in der Aufnahme unsichtbar. Auszug Etappe 06 im Streifen `[200,0,14]` → `[190,0,8]` (Überschrift „Ab 2031 zahlst du Steuer“ und Linie „ab hier Steuer“).
+  - `assets/app-bilder/16-steuerverlauf.webp` (leistungsumfang.html, 1280×800 bei DPR 1,5): Am Quittengarten 12 (Kopie), Kopf des Steuerverlaufs auf 168 px, Anschrift geblurrt, Konto demo@example.com, Figur aus.
+  - Buster `landing-steuerbild-1`, `landing-faecher.js` mit Endung `-st1` (Prod `zahlen-raus-1-v5130kk6-st1`, Staging `…v5190m1a-st1`).
+- **Commit:** Staging 4499cd6f0, Prod df07cd0ff + 9d0a28ff5 (Version 1.0.266), Rückmerge 01fb587e6.
+- **Nachweis:** Staging und Prod im Browser bei 1600 und 390 px: `img[data-bild=5]` 1600 px natürlich geladen, Streifen-Kacheln laden `05-steuer-1100.webp?v=landing-steuerbild-1`, Auszug 190 % / 0 % 8 %, leistungsumfang 1920 px. Prod-Sicherung der alten Bilder `/root/backups/landing-steuerbild-20261130-*/`.
+- **Rest:** Die Videothek-Titelbilder von M27 (`dealpilot-modul-27-steuerverlauf-mit-wendepunkt*.webp`) zeigen noch die alte Grafik. Sie gehören zu den Videos (Fork V2).
