@@ -3419,7 +3419,7 @@
    "gemeinde": "Herten",
    "land": "NW",
    "einwohner_ca": 60941,
-   "art": "unklar",
+   "art": "einfach",
    "stand": "2025-08-01",
    "erhebungsstichtag": null,
    "gueltig_ab": "2025-08-01",
@@ -3432,10 +3432,10 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-11-30",
    "beleg": "https://www.herten.de/fileadmin/user_upload/citkoBuerger/Sozialamt/Mietspiegel_2025_2027.pdf (Flyer: 'MIETSPIEGEL 2025/2027 für nicht preisgebundene Wohnungen in Herten, gültig ab dem 1. August 2025'; 'Erläuterungen zur Mietrichtwerttabelle (Stand: 1. August 2025)'; 'Er bietet den Mietparteien eine Orientierungshilfe …'; 'Der Mietspiegel wird von den Beteiligten alle 2 Jahre überprüft und bei Bedarf fortgeschrieben'; 'An der Erstellung haben mitgewirkt …'; Impressum: Herausgeber Stadt Herten, Veröffentlichung Juli 2025). Stadtseite https://www.herten.de/buergerservice/dienstleistungen-a-z/detailseite/mietspiegel; Pressemeldung 04.08.2025 https://www.herten.de/buergerservice/pressemeldungen/meldung/mietspiegel-fuer-herten-aktualisiert-flyer-ab-sofort-erhaeltlich ('Die Verwaltung hat den Mietspiegel unter Beteiligung der Wohnungswirtschaft und Mieter-/Eigentümerverbände erarbeitet').",
-   "hinweis": "Weder Flyer noch Pressemeldung nennen § 558c/§ 558d oder 'einfach'/'qualifiziert'. Für einfach spricht: Mietrichtwerttabelle nach Baualtersgruppen 1–11 (ab 2014 'Marktwerte, frei verhandelbar'), Lage ±10 %, 'Orientierungshilfe', Überprüfung 'bei Bedarf' — kein Hinweis auf wissenschaftliche Erhebung oder Anerkennung. Ende 2027 nur aus dem Titel '2025/2027', nicht ausdrücklich als Gültigkeitsende. Flyer kostenlos. 26.11.2026 erneut geprüft: Flyer nennt nur „§ 558 BGB“ (Gliederung der Vergleichsmiete), weder § 558c/§ 558d noch einfach/qualifiziert. Keine Wertedatei, solange die Art offen ist.",
-   "werte_datei": null
+   "hinweis": "Weder Flyer noch Pressemeldung nennen § 558c/§ 558d oder 'einfach'/'qualifiziert'. Für einfach spricht: Mietrichtwerttabelle nach Baualtersgruppen 1–11 (ab 2014 'Marktwerte, frei verhandelbar'), Lage ±10 %, 'Orientierungshilfe', Überprüfung 'bei Bedarf' — kein Hinweis auf wissenschaftliche Erhebung oder Anerkennung. Ende 2027 nur aus dem Titel '2025/2027', nicht ausdrücklich als Gültigkeitsende. Flyer kostenlos. 26.11.2026 erneut geprüft: Flyer nennt nur „§ 558 BGB“ (Gliederung der Vergleichsmiete), weder § 558c/§ 558d noch einfach/qualifiziert. Keine Wertedatei, solange die Art offen ist. E1 30.11.2026: Einstufung „einfach“ begründet (wie Ratingen, Dorsten, Eschweiler): Übersicht über die ortsübliche Vergleichsmiete, von der Gemeinde herausgegeben und unter Mitwirkung von Mieter- und Vermieterverbänden erstellt (§ 558c Abs. 1 BGB), ohne Hinweis auf wissenschaftliche Erhebung oder Anerkennung (§ 558d). Wertedatei angelegt, kein Rechtevorbehalt im Dokument.",
+   "werte_datei": "werte/05562020.json (frei)"
   },
   {
    "ags": "05170048",
@@ -3534,7 +3534,7 @@
    "gemeinde": "Stolberg (Rhld.)",
    "land": "NW",
    "einwohner_ca": 57684,
-   "art": "unklar",
+   "art": "einfach",
    "stand": "2026",
    "erhebungsstichtag": null,
    "gueltig_ab": "2026-01-01",
@@ -3547,10 +3547,10 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-11-30",
    "beleg": "https://www.stolberg.de/Mietspiegel-2026.pdf — S. 1: 'Mietspiegel für freifinanzierte Wohnungen, steuerbegünstigte Wohnungen und Altbauten im Stadtgebiet Stolberg (Rhld.) für die Zeit ab 01.01.2026', 'Herausgeber: Kupferstadt Stolberg (Rhld.)', erstellt in Zusammenarbeit mit dem Verein der Haus-, Wohnungs- und Grundeigentümer e. V. und dem Mieterschutzverein für Aachen und Umgegend e. V.; Abschnitt 9 Allgemeines: 'Der Mietspiegel dient als Richtlinie zur Festlegung ortsüblicher Vergleichsmieten …', 'Orientierungsmöglichkeit'; letzte Seite: 'Die in der Tabelle genannten Mietsätze gelten vorbehaltlich außergewöhnlicher Änderungen zunächst bis zum 31.12.2027.'",
-   "hinweis": "Das Dokument nennt weder § 558c/§ 558d noch 'einfach'/'qualifiziert'; nur 'Richtlinie' und 'Orientierungsmöglichkeit' (reicht nach den Regeln nicht für 'einfach'). Für einfach spricht: Spannentabelle nach Baujahr und Wohnlage ohne Methodik- oder Erhebungsangaben, gemeinsam mit den Verbänden erstellt. Ab Baujahr 2021: 'Es gilt die auf dem Wohnungsmarkt erzielbare Miete.' PDF nur mit Browser-Kennung abrufbar (sonst Weiterleitung). 26.11.2026 erneut geprüft: Dokument unverändert ohne Art (nur „Richtlinie“, „Orientierungsmöglichkeit“, Abschnitt 9); Websuche ohne amtliche Einstufung (Ratsvorlage o. ä. nicht gefunden). Kein Rechtevorbehalt im Dokument. Keine Wertedatei, solange die Art offen ist. Inhalt wäre abbildbar: Tabelle Baujahr (bis 1960 … 2011–2020; ab 2021 „auf dem Wohnungsmarkt erzielbare Miete“) × Wohnlage, Größenzu-/-abschläge (S. 2), Eigenheime Zuschlag bis 15 % (S. 2, Nr. 6).",
-   "werte_datei": null
+   "hinweis": "Das Dokument nennt weder § 558c/§ 558d noch 'einfach'/'qualifiziert'; nur 'Richtlinie' und 'Orientierungsmöglichkeit' (reicht nach den Regeln nicht für 'einfach'). Für einfach spricht: Spannentabelle nach Baujahr und Wohnlage ohne Methodik- oder Erhebungsangaben, gemeinsam mit den Verbänden erstellt. Ab Baujahr 2021: 'Es gilt die auf dem Wohnungsmarkt erzielbare Miete.' PDF nur mit Browser-Kennung abrufbar (sonst Weiterleitung). 26.11.2026 erneut geprüft: Dokument unverändert ohne Art (nur „Richtlinie“, „Orientierungsmöglichkeit“, Abschnitt 9); Websuche ohne amtliche Einstufung (Ratsvorlage o. ä. nicht gefunden). Kein Rechtevorbehalt im Dokument. Keine Wertedatei, solange die Art offen ist. Inhalt wäre abbildbar: Tabelle Baujahr (bis 1960 … 2011–2020; ab 2021 „auf dem Wohnungsmarkt erzielbare Miete“) × Wohnlage, Größenzu-/-abschläge (S. 2), Eigenheime Zuschlag bis 15 % (S. 2, Nr. 6). E1 30.11.2026: Einstufung „einfach“ begründet (wie Ratingen, Dorsten, Eschweiler): von der Gemeinde herausgegeben und gemeinsam mit Mieter- und Vermieterverband erstellt (§ 558c Abs. 1 BGB), ohne Hinweis auf wissenschaftliche Erhebung oder Anerkennung (§ 558d). Wertedatei angelegt.",
+   "werte_datei": "werte/05334032.json (frei)"
   },
   {
    "ags": "05334012",

@@ -1,0 +1,231 @@
+{
+ "ags": "05562020",
+ "gemeinde": "Herten",
+ "art": "einfach",
+ "stand": "2025-08-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2025-08-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.herten.de/fileadmin/user_upload/citkoBuerger/Sozialamt/Mietspiegel_2025_2027.pdf",
+  "dokument": "Mietspiegel 2025/2027 für nicht preisgebundene Wohnungen in Herten (Flyer, Stand 1. August 2025)",
+  "seite": "1",
+  "lizenz": "keine Angabe im Dokument (Herausgeber Stadt Herten); kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-11-30"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "E1 30.11.2026: Mietrichtwerttabelle S. 1 (PDF-Seite 1, Außenseite des Flyers) nach Baugruppe 1 bis 11, normale Wohnlage, ohne Größenklassen; Spanne und Mittelwert aus dem Dokument. Gruppen 2, 4, 6 = modernisierte Wohnungen (Erläuterung S. 1: Bündel von mindestens drei Maßnahmen) → Ausstattung „modernisiert“. Gruppe 11 (ab 2014) ohne Wert („Marktwerte, frei verhandelbar“). Zu- und Abschläge nur als „bis zu“ (Lage ±10 %, Kleinwohnung bis 50 m² bis +5 %, ab 100 m² entsprechender Abschlag, Gartenteile bis 3 %, Barrierebündel bis 8 %) und deshalb nicht abgebildet; fest nur barrierefrei nach DIN 18040-2 +10 % (S. 2). Häuser: Zuschlag Mitte der Spanne wie Recklinghausen.",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "haus_efh_freistehend",
+   "dhh": "haus_dhh_reh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "gilt_fuer_begruendung": "Wortlaut S. 1: freistehende Einfamilienhäuser bis zu 10 %, Doppelhaushälften/Reihenendhäuser bis zu 5 %; Reihenmittelhaus nicht genannt, nach Rechtslage wie Reihenendhaus. Zweifamilienhaus nicht genannt.",
+  "hinweis": "Mitte der Spanne des Mietspiegels",
+  "beleg": "S. 1 Gebäudetyp: „Der Mietspiegel bezieht sich grundsätzlich auf Wohnungen im Geschosswohnungsbau ab 2 Wohneinheiten. Bei vermieteten, freistehenden Einfamilienhäusern ist ein Zuschlag auf den entsprechenden Wert der Mietwerttabelle von bis zu 10 %, bei vermieteten Doppelhaushälften/Reihenendhäusern ein Zuschlag von bis zu 5 % möglich.“ (E1, am PDF gelesen 30.11.2026)"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1947,
+     "label": "bis 1947 (Gruppe 1/2)"
+    },
+    {
+     "von": 1948,
+     "bis": 1960,
+     "label": "1948–1960 (Gruppe 3/4)"
+    },
+    {
+     "von": 1961,
+     "bis": 1970,
+     "label": "1961–1970 (Gruppe 5/6)"
+    },
+    {
+     "von": 1971,
+     "bis": 1980,
+     "label": "1971–1980 (Gruppe 7)"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990 (Gruppe 8)"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "1991–2000 (Gruppe 9)"
+    },
+    {
+     "von": 2001,
+     "bis": 2013,
+     "label": "2001–2013 (Gruppe 10)"
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "standard",
+     "label": "nicht modernisiert (Gruppen 1, 3, 5, 7–10)",
+     "standard": true
+    },
+    {
+     "schluessel": "modernisiert",
+     "label": "modernisierte Wohnung (Gruppen 2, 4, 6; Erläuterung S. 1)"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "ausstattung": "standard",
+    "unten": 3.94,
+    "mittel": 4.13,
+    "oben": 4.33,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "ausstattung": "modernisiert",
+    "unten": 4.96,
+    "mittel": 5.23,
+    "oben": 5.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "ausstattung": "standard",
+    "unten": 4.85,
+    "mittel": 5.13,
+    "oben": 5.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "ausstattung": "modernisiert",
+    "unten": 5.75,
+    "mittel": 6.05,
+    "oben": 6.34,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "ausstattung": "standard",
+    "unten": 5.33,
+    "mittel": 5.6,
+    "oben": 5.86,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "ausstattung": "modernisiert",
+    "unten": 5.84,
+    "mittel": 6.35,
+    "oben": 6.86,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "ausstattung": "standard",
+    "unten": 6.1,
+    "mittel": 6.43,
+    "oben": 6.76,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "ausstattung": "standard",
+    "unten": 6.35,
+    "mittel": 6.67,
+    "oben": 6.99,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "ausstattung": "standard",
+    "unten": 7.43,
+    "mittel": 7.83,
+    "oben": 8.23,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "ausstattung": "standard",
+    "unten": 8.14,
+    "mittel": 8.59,
+    "oben": 9.03,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh_freistehend",
+    "art": "pct",
+    "wert": 5,
+    "label": "freistehendes Einfamilienhaus (Mitte von bis zu 10 %)",
+    "beleg": "S. 1 Gebäudetyp (freistehende Einfamilienhäuser bis zu 10 %)"
+   },
+   {
+    "merkmal": "haus_dhh_reh",
+    "art": "pct",
+    "wert": 2.5,
+    "label": "Doppelhaushälfte oder Reihenendhaus (Mitte von bis zu 5 %)",
+    "beleg": "S. 1 Gebäudetyp (Doppelhaushälften/Reihenendhäuser bis zu 5 %)"
+   },
+   {
+    "merkmal": "barrierefrei_din_18040",
+    "art": "pct",
+    "wert": 10,
+    "label": "barrierefreie Wohnung nach DIN 18040-2",
+    "beleg": "S. 2 Barrierefreiheit: „Zuschlag … von 10 % möglich“"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.33,
+    "mittel": 5.6,
+    "oben": 5.86
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 70,
+    "ausstattung": "modernisiert"
+   },
+   "erwartet": {
+    "unten": 5.75,
+    "mittel": 6.05,
+    "oben": 6.34
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2018,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle"
+  }
+ ]
+}

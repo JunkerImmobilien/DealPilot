@@ -139,3 +139,37 @@ Nutzung nur nach Klärung der Rechte beim Herausgeber (Anfrage-Vorlage wie bei d
 - gesperrte Dateien: kein Ernteaufwand, nur Rechteklärung (Mails an Herausgeber)
 
 Lizenz: Die meisten Mietspiegel sind amtliche Werke ohne ausdrückliche Lizenz. § 5 UrhG (amtliche Werke) greift nur bei Veröffentlichung im amtlichen Interesse; bei Verbands-Mietspiegeln (Haus & Grund, Mieterverein) gilt Urheberrecht. Je Datei wird deshalb wie bisher `freigabe` geführt.
+
+## Ernte E1 (30.11.2026): Ergebnis für die 25 „nicht geerntet“
+
+Gemessen am Dokument und am Verzeichnisfeld `werte_nutzung`. Die Spalte „nicht geerntet“ oben hatte das Speicherverbot nicht berücksichtigt: 18 der Städte sind im Verzeichnis schon als `verboten` geführt, die meisten mit wörtlichem Speicherverbot im Dokument.
+
+| Stadt | Ergebnis | Grund (Seite, Wortlaut gekürzt) |
+|---|---|---|
+| Herten | **geerntet, frei** (`werte/05562020.json`) | kein Rechtevorbehalt; Tabelle S. 1, Häuser S. 1 (EFH bis 10 %, DHH/REH bis 5 %) |
+| Stolberg (Rhld.) | **geerntet, frei** (`werte/05334032.json`) | kein Rechtevorbehalt; Tabelle S. 1 (nur Spannen, Mitte = DealPilot-Rechnung), Eigenheime bis 15 % S. 3 |
+| Köln | nicht geerntet | Verzeichnis `verboten`; Impressum „Nachdruck und/oder Wiedergabe im Internet … nur mit vorheriger Zustimmung“ |
+| Düsseldorf | nicht geerntet | `verboten`; „urheberrechtlich geschützt, Abdruck verboten“ |
+| Ratingen | nicht geerntet | `verboten`; „Urheberrechtlich geschützt, Abdruck verboten“ |
+| Wiesbaden | nicht geerntet | `verboten`; „Nachdruck verboten“ |
+| Duisburg | nicht geerntet | Speicherverbot: „Vervielfältigung … und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung“ |
+| Salzgitter | nicht geerntet | Speicherverbot, gleicher Wortlaut |
+| Hildesheim | nicht geerntet | „Vervielfältigungen nur mit schriftlicher Genehmigung … Als Vervielfältigung gelten … Speicherung“ |
+| Villingen-Schwenningen | nicht geerntet | Speicherverbot („Speicherung in elektronischen Systemen nur mit ausdrücklicher Genehmigung“) |
+| Neustadt an der Weinstraße | nicht geerntet | Speicherverbot |
+| Bremerhaven | nicht geerntet | „Als Vervielfältigung gelten z. B. … Speicherung auf Datenträger“ |
+| Kaiserslautern | nicht geerntet | Speicherverbot (S. 17); dazu Punkte-Mietspiegel |
+| Zwickau | nicht geerntet | Speicherverbot |
+| Dessau-Roßlau | nicht geerntet | Speicherverbot (S. 46) |
+| Brandenburg an der Havel | nicht geerntet | „für gewerbliche Zwecke … in elektronische Systeme einzuspeichern“ nur mit Genehmigung |
+| Hameln | nicht geerntet | Speicherverbot |
+| Nordhorn | nicht geerntet | `verboten` im Verzeichnis; Broschüre ohne lesbare Textschicht |
+| Bad Salzuflen | nicht geerntet | `verboten`; nur Online-Rechner |
+| Gladbeck | nicht geerntet | aktuelles Dokument nicht auffindbar (Stadtseite nur per Skript, Suche ohne amtlichen Treffer) |
+| Grevenbroich | nicht geerntet | kostenpflichtig, nur im Bürgerbüro |
+| Lörrach | nicht geerntet | Verzeichnis `keiner` |
+| Lahr/Schwarzwald | nicht geerntet | Verzeichnis `unklar`, kein Mietspiegel belegt |
+
+**Zusätzlich abgedeckt:** rund 118.600 Einwohner (Herten 60.941, Stolberg 57.684).
+**Weg für die übrigen:** schriftliche Genehmigung je Herausgeber (Mustertext liegt vor, Versand macht Marcel).
+**Hauszuschlag neu abgeleitet** (zwei neue Familien mit eigenem Hausansatz): EFH 10,6 → 9,9 % (n 22), DHH 10,5 → 9,9 % (n 21), RH 10,0 → 9,6 % (n 20), ZFH wie EFH.

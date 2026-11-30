@@ -1,0 +1,317 @@
+{
+ "ags": "05334032",
+ "gemeinde": "Stolberg (Rhld.)",
+ "art": "einfach",
+ "stand": "2026-01-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-01-01",
+ "gueltig_bis": "2027-12-31",
+ "quelle": {
+  "url": "https://www.stolberg.de/Mietspiegel-2026.pdf",
+  "dokument": "Mietspiegel für freifinanzierte Wohnungen, steuerbegünstigte Wohnungen und Altbauten im Stadtgebiet Stolberg (Rhld.) für die Zeit ab 01.01.2026",
+  "seite": "1",
+  "lizenz": "keine Angabe im Dokument (Herausgeber Kupferstadt Stolberg); kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-11-30"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "E1 30.11.2026: Tabelle S. 1 nach Baujahr × Wohnlage, nur Spannen von–bis, kein Mittelwert im Dokument: „mittel“ = Mitte der Spanne (DealPilot-Rechnung), unten/oben sind die Dokumentwerte (am Bild der Seite abgelesen und mit der Textschicht abgeglichen). Ab Baujahr 2021 kein Wert („Es gilt die auf dem Wohnungsmarkt erzielbare Miete“). Größenzu- und -abschläge S. 2 Nr. 5 nur „möglich“ bzw. „im Einzelfall“ (Kleinwohnungen bis +30 %, über 90 m² Abschläge nur auf die Mehrfläche) und nicht abgebildet; wertmindernde/-steigernde Merkmale S. 2 Nr. 3/4 ohne Zahl. Modernisierung S. 3 Nr. 7 = Einstufung in eine jüngere Baujahrsklasse (nicht automatisch abgebildet). Gültig laut S. 4 „zunächst bis zum 31.12.2027“.",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": "haus_eigenheim",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Rechtslage: „Eigenheim“ = Einfamilienhaus einschließlich Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Zweifamilienhaus nicht genannt.",
+  "hinweis": "Mitte der Spanne des Mietspiegels (bis zu 15 %)",
+  "beleg": "S. 3 Nr. 6 Eigenheime: „Für vermietete Eigenheime gelten die Werte des Mietspiegels sinngemäß, wobei ein Zuschlag von bis zu 15% möglich ist. Ein Großwohnabschlag erfolgt nicht. Die Vergütung für die Nutzung des Gartens, einer Garage bzw. eines Garagenstellplatzes und ähnliches werden durch den Zuschlag abgegolten.“ (E1, am PDF gelesen 30.11.2026)"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1960,
+     "label": "bis 1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1970,
+     "label": "1961–1970"
+    },
+    {
+     "von": 1971,
+     "bis": 1980,
+     "label": "1971–1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "1991–2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2010,
+     "label": "2001–2010"
+    },
+    {
+     "von": 2011,
+     "bis": 2020,
+     "label": "2011–2020"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "unten": 3.95,
+    "mittel": 4.43,
+    "oben": 4.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "unten": 4.15,
+    "mittel": 4.72,
+    "oben": 5.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 4.8,
+    "mittel": 5.2,
+    "oben": 5.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "unten": 4.6,
+    "mittel": 5.15,
+    "oben": 5.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "unten": 4.7,
+    "mittel": 5.35,
+    "oben": 6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 4.8,
+    "mittel": 5.5,
+    "oben": 6.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "unten": 5,
+    "mittel": 5.75,
+    "oben": 6.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "unten": 5.2,
+    "mittel": 6.05,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 5.3,
+    "mittel": 6.2,
+    "oben": 7.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "unten": 5.2,
+    "mittel": 5.93,
+    "oben": 6.65,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "unten": 5.8,
+    "mittel": 6.57,
+    "oben": 7.35,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 6,
+    "mittel": 6.8,
+    "oben": 7.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "unten": 6.5,
+    "mittel": 7.25,
+    "oben": 8,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "unten": 7.2,
+    "mittel": 7.8,
+    "oben": 8.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 7.7,
+    "mittel": 8.45,
+    "oben": 9.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "unten": 6.8,
+    "mittel": 7.45,
+    "oben": 8.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "unten": 7.8,
+    "mittel": 8.55,
+    "oben": 9.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 8.5,
+    "mittel": 9.1,
+    "oben": 9.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "unten": 7,
+    "mittel": 7.6,
+    "oben": 8.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "unten": 8.1,
+    "mittel": 9,
+    "oben": 9.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "unten": 8.6,
+    "mittel": 9.85,
+    "oben": 11.1,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_eigenheim",
+    "art": "pct",
+    "wert": 7.5,
+    "label": "vermietetes Eigenheim (Mitte von bis zu 15 %, inkl. Garten und Garage)",
+    "beleg": "S. 3 Nr. 6 Eigenheime (Zuschlag bis zu 15 %)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "mittel"
+   },
+   "erwartet": {
+    "unten": 5.2,
+    "mittel": 6.05,
+    "oben": 6.9
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 70,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 4.8,
+    "mittel": 5.2,
+    "oben": 5.6
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle"
+  }
+ ]
+}
