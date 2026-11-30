@@ -206,7 +206,9 @@
 
   /* ── Bausteine ─────────────────────────────────────────────────────── */
   function karte(t, inner, cls) { return '<div class="eig-card' + (cls ? ' ' + cls : '') + '">' + (t ? '<h3>' + esc(t) + '</h3>' : '') + inner + '</div>'; }
-  function kz(l, w, sub) { return '<div class="eig-lbl">' + esc(l) + '</div><div class="eig-wert">' + w + '</div>' + (sub ? '<p>' + sub + '</p>' : ''); }
+  /* v5320e3 · ⓘ zum Begriff Erbbaurecht (tooltip-content.js tab1.erbbaurecht) */
+  function erbTip(t) { return /Erbbaurecht/.test(String(t || '')) ? ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' : ''; }
+  function kz(l, w, sub) { return '<div class="eig-lbl">' + esc(l) + erbTip(l) + '</div><div class="eig-wert">' + w + '</div>' + (sub ? '<p>' + sub + '</p>' : ''); }
   function zeile(l, sub, w, s) { return '<tr' + (s ? ' class="s"' : '') + '><td>' + l + (sub ? '<small>' + sub + '</small>' : '') + '</td><td class="z">' + w + '</td></tr>'; }
   function ring(s) {
     var c = 2 * Math.PI * 34, f = Math.max(0, Math.min(100, s || 0)) / 100 * c;
@@ -306,9 +308,9 @@
       var rw = W && W.rechenweg && W.rechenweg.length ? '<table class="eig-tab">' + W.rechenweg.slice(0, 12).map(function (z) {
           var w = typeof z.wert === 'number' ? eur(z.wert) : typeof z.faktor === 'number' ? '× ' + kom(z.faktor, 3) : '';
           return zeile(esc(z.pos || ''), z.detail ? esc(z.detail) : '', w);
-        }).join('') + zeile('<b>' + esc(W.name) + '</b>', '', eur(W.betrag), 1) + '</table>' : '';
+        }).join('') + zeile('<b>' + esc(W.name) + '</b>' + erbTip(W.name), '', eur(W.betrag), 1) + '</table>' : '';
       return '<div class="eig-grid zwei">'
-        + karte('Preis gegen Wert', W ? '<table class="eig-tab">' + zeile('Kaufpreis', e.wfl ? eur(e.kp / e.wfl) + ' je m²' : '', eur(e.kp)) + zeile(esc(W.name), esc(W.quelle), eur(W.betrag))
+        + karte('Preis gegen Wert', W ? '<table class="eig-tab">' + zeile('Kaufpreis', e.wfl ? eur(e.kp / e.wfl) + ' je m²' : '', eur(e.kp)) + zeile(esc(W.name) + erbTip(W.name), esc(W.quelle), eur(W.betrag))
             + zeile(ab == null ? 'Abstand' : ab > 0 ? 'Du zahlst mehr als den Wert' : 'Du zahlst weniger als den Wert', '', ab == null ? '–' : pz(Math.abs(ab), 1), 1) + '</table>'
             + (W.voll ? '' : '<p class="eig-hinweis">Indikativ, kein Verkehrswert. Mit Marktbericht Stufe 3 und allen Pflichtangaben rechnet DealPilot den Wert nach ImmoWertV.</p>')
           : '<p>Für dieses Objekt liegt noch kein Marktbericht vor. Im Reiter Haus unter „Marktbericht abrufen“ Stufe 3 wählen. ' + (e.objektart === 'etw' ? 'Bei der Wohnung führt der Vergleichswert.' : 'Beim selbst genutzten Haus führt der Sachwert.') + '</p>')

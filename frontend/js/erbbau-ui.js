@@ -175,7 +175,7 @@
         return '<li>' + escH(FEHLT_TEXT[k] || k) + '</li>';
       }).join('');
       return '<div style="font-size:12px;line-height:1.5">' +
-        '<b>Erbbaurechts-Abschlag lässt sich noch nicht rechnen.</b>' +
+        '<b>Erbbaurechts-Abschlag lässt sich noch nicht rechnen.</b>' + ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' +   /* v5320e3 */
         '<ul style="margin:6px 0 0 16px;padding:0">' + liste + '</ul>' +
         '<div style="margin-top:6px;color:var(--muted)">Der Erbbauzins läuft trotzdem schon im Cashflow mit.</div>' +
         '</div>';
@@ -191,7 +191,7 @@
     ];
 
     var h = '<div style="font-size:12px;line-height:1.6">';
-    h += '<div style="font-weight:700;color:' + G + ';margin-bottom:4px">Erbbaurechts-Abschlag nach § 50 ImmoWertV</div>';
+    h += '<div style="font-weight:700;color:' + G + ';margin-bottom:4px">Erbbaurechts-Abschlag nach § 50 ImmoWertV' + ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' + '</div>';   /* v5320e3 */
     h += '<table style="width:100%;border-collapse:collapse">';
     zeilen.forEach(function (z) {
       h += '<tr><td style="padding:1px 0">' + z[0] + '</td><td style="padding:1px 0;text-align:right;white-space:nowrap">' + z[1] + '</td></tr>';

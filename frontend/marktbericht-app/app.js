@@ -1,3 +1,5 @@
+/* v5320e3 · Begriff Erbbaurecht als Tooltip (Marcel 30.11.2026) */
+var ERB_TIP = "Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.";
 /* W40-pdf-svg: Whitelabel-Farbe als Hex zur Laufzeit. Ein Hex ist ueberall
    gueltig — in SVG-Praesentationsattributen, in CSS, in Leaflet. var() ist es
    nicht. Genau daran ist W36 hier gescheitert. */
@@ -1350,10 +1352,12 @@ function _renderWertverfahren(d) {
   /* v5300h2 · Erbbaurecht neben dem Bodenwert: der Wert des Rechts, am führenden Verfahren gerechnet
      (ReportOrchestrator, cross_check.erbbaurecht), vorläufig ohne Bodenwert, wenn Vertragsdaten fehlen */
   var ebx = cc.erbbaurecht || d.erbbaurecht || null;
+  /* v5320e3 · Marcel 30.11.2026: Begriff als Tooltip (eigenes Dokument, deshalb title statt tooltip-engine) */
+  function ERB_BEGRIFF(t) { return '<span title="' + ERB_TIP + '" tabindex="0" style="border-bottom:1px dotted currentColor;cursor:help">' + t + '</span>'; }
   var EBN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
   var erbKarte = (ebx && ebx.ok)
     ? karte({
-        klein: true, klasse: 'wv-erbbau', titel: 'Erbbaurecht' + (ebx.vorlaeufig ? ' · vorläufig' : ''),
+        klein: true, klasse: 'wv-erbbau', titel: ERB_BEGRIFF('Erbbaurecht') + (ebx.vorlaeufig ? ' · vorläufig' : ''),
         wert: eur(ebx.erbbaurechtswert),
         herkunft: ebx.vorlaeufig
           ? 'ohne Bodenwert, aus dem ' + esc(EBN[ebx.basis] || 'Marktwert') + (ebx.volleigentum_eur != null ? ' von ' + eur(ebx.volleigentum_eur) : '')
@@ -1671,6 +1675,7 @@ function render(out) {
     if (_ebm && _ebm.ok && _kv && _kv.parentNode) {
       var _z = document.createElement('div'); _z.id = 'kMvErb'; _z.className = 'sp';
       _z.textContent = 'für Volleigentum ' + fmt(mv.estimated, ' €') + ', im Erbbaurecht ' + fmt(Math.round(_ebm.erbbaurechtswert), ' €') + (_ebm.vorlaeufig ? ' (vorläufig)' : '');
+      _z.title = ERB_TIP; _z.style.cursor = 'help';   /* v5320e3 */
       _kv.parentNode.appendChild(_z);
     }
   } catch (e) { /* nur Anzeige */ }
@@ -4015,10 +4020,13 @@ async function exportPdf(out) {
   if (mv.low != null && mv.high != null)
     doc.text(euro(mv.low) + '  –  ' + euro(mv.high) + (mv.basis_median_sqm ? '   ·   ' + Math.round(mv.basis_median_sqm).toLocaleString('de-DE') + ' €/m²' : ''), LX, 247);
   /* v5300h2 · Marktpreisindikation im Erbbaurecht */
+  let _erbErkl = false;   /* v5320e3 · im PDF beim ersten Vorkommen einmal „Erbbaurecht (umgangssprachlich Erbpacht)“ */
   if (d.erbbaurecht_mpi && d.erbbaurecht_mpi.ok) {
     doc.setFontSize(9.5); doc.setTextColor(...C.range);
-    doc.text('Marktpreisindikation für Volleigentum ' + euro(mv.estimated) + ', im Erbbaurecht ' + euro(Math.round(d.erbbaurecht_mpi.erbbaurechtswert))
-      + (d.erbbaurecht_mpi.vorlaeufig ? ' (vorläufig)' : ''), LX, 252.5);
+    const _ebT = 'Marktpreisindikation für Volleigentum ' + euro(mv.estimated) + ', im Erbbaurecht (umgangssprachlich Erbpacht) ' + euro(Math.round(d.erbbaurecht_mpi.erbbaurechtswert))
+      + (d.erbbaurecht_mpi.vorlaeufig ? ' (vorläufig)' : '');
+    if (doc.getTextWidth(_ebT) > 210 - 2 * LX) doc.setFontSize(8);
+    doc.text(_ebT, LX, 252.5); _erbErkl = true;
     doc.setFontSize(12.5);
   }
   // Aussagekraft-Pille (Mockup: y255.2, h8.6)
@@ -5248,7 +5256,8 @@ async function exportPdf(out) {
   const _ebp = (d.cross_check && d.cross_check.erbbaurecht) || d.erbbaurecht || null;
   if (_ebp && _ebp.ok) {
     const _ebN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
-    sectionTitle('Erbbaurecht' + (_ebp.vorlaeufig ? ', vorläufig' : ''), 60);
+    sectionTitle('Erbbaurecht' + (_erbErkl ? '' : ' (umgangssprachlich Erbpacht)') + (_ebp.vorlaeufig ? ', vorläufig' : ''), 60);   /* v5320e3 */
+    _erbErkl = true;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TXT);
     const _ebz = [
       ['Wert bei Volleigentum (' + (_ebN[_ebp.basis] || 'Marktwert') + ')', _ebp.volleigentum_eur],

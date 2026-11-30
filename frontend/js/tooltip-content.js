@@ -36,6 +36,17 @@
 
   var T = {
     // ──────── TAB 1: OBJEKT ──────────────────────────────────────────────
+    /* v5320e3 · Marcel 30.11.2026: Begriff erklären, im Feld „Erbpacht“ umgekehrt den Rechtsbegriff nennen */
+    'tab1.erbpacht': {
+      title: 'Erbbaurecht',
+      body: 'Rechtlich heißt es Erbbaurecht (Erbbaurechtsgesetz), umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.',
+      severity: 'critical'
+    },
+    'tab1.erbbaurecht': {
+      title: 'Erbbaurecht',
+      body: 'Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.',
+      severity: 'critical'
+    },
     'tab1.energieklasse': {
       title: 'Energieklasse',
       body: 'Die Energieklasse (A+ bis H) zeigt den Energieverbrauch des Gebäudes. Sie steht im Energieausweis und ist seit 2014 Pflichtangabe in Immobilien-Inseraten. A+ = sehr sparsam (Passivhaus), H = sehr hoher Verbrauch (unsaniert).',
