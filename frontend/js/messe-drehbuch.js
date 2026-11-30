@@ -11298,7 +11298,7 @@
         await b2oZeile(s, 'Eine Tabelle', 'Ankauf, heute, nach Mieterhöhung und Zielbild. Abweichungen sind markiert.');
       },
       async function (s) {   /* 2 · Investorenlogik */
-        await b2oZeile(s, 'Gerechnet als Investor', 'Im Bestand bis zum Oberwert des Mietspiegels, gedeckelt durch die Kappungsgrenze. Bei Neuvermietung Oberwert plus zehn Prozent mit Mietpreisbremse.');
+        await b2oZeile(s, 'Gerechnet als Investor', 'Im Bestand bis zum Oberwert, wenn die Wohnung ihn trägt, gedeckelt durch die Kappungsgrenze. Bei Neuvermietung mit Mietpreisbremse die Vergleichsmiete plus zehn Prozent.');
       },
       async function (s) {   /* 3 · Aufteilung */
         var a = function () { var e = rhIm(k5Panel(), /Wert nach Aufteilung/); return e && (e.closest('tr') || e); };
