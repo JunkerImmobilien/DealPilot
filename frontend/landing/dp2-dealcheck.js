@@ -351,7 +351,7 @@
     }
     setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Annahme: ' + r.ltvPct + ' % Finanzierung' + (r.bindung ? ', ' + r.bindung + ' Jahre Zinsbindung' : '') + ', ' + pct(r.zins) + ' Zins'
       + (r.bindung ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '
-      + eur(r.ek) + ' Eigenkapital für den Rest und ' + eur(r.nk) + ' Nebenkosten (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
+      + eur(r.ek) + ' Eigenkapital für den Rest des Kaufpreises und die Nebenkosten von ' + eur(r.nk) + ' (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
     letztes = r;
     try { document.dispatchEvent(new CustomEvent('dp:dealcheck-ergebnis', { detail: r })); } catch (e) {}
     if (ruhig) { zeichne(r, 1); return; }
