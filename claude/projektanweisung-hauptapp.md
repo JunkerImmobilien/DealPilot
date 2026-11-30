@@ -46323,3 +46323,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 9d01f3c2f, 85166ff99; main c76f63900 (Cherry-Pick), b5ac2c6f2 (Haus-Check-Dateien auf Staging-Stand), a17df59b1 (1.0.292); Rückmerge 1e5a7bc51, a5265958b.
 - **Nachweis:** alle Prüfer grün auf staging und main; Prod gemessen: Biberbach 7,00 €/m², Bückeburg 5,06, Herford DHH 7,74, Bremen 160 m² „Mietspiegel endet bei 140 m²“, PLZ 25767 mit Ortsauswahl. Backups d10-haupt/d10-mb 20261130-2229.
 - **Rest:** Warendorf EFH-Mietspiegel (Kapitel 3) nicht geerntet; Option C (Anschluss am letzten Tabellenwert) nur beschrieben.
+
+## Rollout-Journal · 30.11.2026 nachts — v5550f7 Steuerzeichen raus (1.0.293)
+
+- **Was:** An vier Stellen stand seit Oktober 0x08 (Backspace) statt `\b` im Regex, der Regex griff nie: `object-actions.js` nt() (Straße/Str. beim Exposé-Abgleich), `tax.js` (Verlaufsgrafik vor dem Hinweis), `openaiService.js` (Enum-Schlüssel sehr_niedrig/erhoeht im Miet-Beleg-Text), `beleihungswert.js` (Kürzel RH als EZFH). Dazu 0x1E statt „ in neun Kommentaren und ein rohes 0x01 in `register-saat.mjs`. Neuer Prüfer `tools/steuerzeichen-pruefen.mjs`, in `deploy-staging.ps1` eingehängt.
+- **Commit:** staging eb6fc4133; main 8d3c3fba4 (Cherry-Pick, index.html auf main-Stand mit Buster v5550f7), b4aa15c96 (1.0.293); Rückmerge 127450c54, 3b79314ef.
+- **Nachweis:** Prüfer RC 0 auf staging und main, Gegenprobe mit eingefügtem 0x08 rot. Wirkung an den echten Zeilen gemessen (vorher/nachher): Adressabgleich „Hermannstraße 9“ = „Hermannstr. 9“ false → true, `/\bhint\b/` greift, „sehr_niedrig“ → „sehr niedrig“, RH zählt als EZFH. Prod: version.json 293, index.html v5550f7, Backend healthy. Backups `/root/backups/f7-haupt-20261130-2238.sql.gz` (7,3 MB), `f7-mb-20261130-2238.sql.gz` (31 MB), Anfang angesehen.
+- **Rest:** Reiter Steuer und Exposé-Abgleich nicht im Browser nachgesehen (Anmeldung nötig), nur an den Zeilen gemessen.
