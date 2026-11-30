@@ -35,6 +35,10 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
 - **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
 
+## → Finanzierung und Steuer (F2, 30.11.2026, Staging, wartet auf Abnahme)
+- **30.11.2026 · F2 v5250f2 (`b01f877ec`, Staging):** Fragen 1 bis 5 und 17: Verlustrücktrag § 10d (Steuertabelle 2026-1211 erklärt und behoben), KfW tilgungsfrei und Tilgungszuschuss in Darlehen II, KfW-Zusage als Darlehen II einlesen, Zahlungsjahr § 11 für Einzelrechnungen, Beleg ersetzt Plan bis zu seiner Höhe, Notar und Grundbuch exakt nach GNotKG, Zinsbescheinigung angesetzt. Einzelheiten in wissen/2026-11-30.md.
+- **Offen · Marcel entscheidet:** Verzicht auf den Verlustrücktrag als Wahl anbieten? Tilgungszuschuss steuerlich abbilden (AfA-Basis bzw. Werbungskosten)?
+
 ## → Einlesen und Mieten (F3, 30.11.2026, Staging, wartet auf Abnahme)
 - **30.11.2026 · F3 v5260f3 bis v5260f3b (`a4b27defd`, `1d5de5749`, `b10856a25`, Staging):** Fragen 6 bis 10 umgesetzt: Abweichungen einer neuen Mieterliste markieren und übernehmen, Staffel/Index-Haken beim Einlesen, Modernisierung aus dem Exposé im Schritt Gebäude, angekündigte WEG-Maßnahmen als Risiko im Investment-PDF, Zielmiete und Zielbild nach dem M1-Maximum. Prod nach Marcels Abnahme.
 - **Offen:** „Letzte Erhöhung“ kann in der Zukunft stehen (2026-1211 WE 6: 01.02.2027, vermutlich aus einer eingetragenen Mieterhöhung). Prüfen, wo das Datum gesetzt wird.
