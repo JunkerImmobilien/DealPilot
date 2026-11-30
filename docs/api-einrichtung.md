@@ -442,6 +442,36 @@ N DealPilot-Formel bzw. Landesmittel · D gesetzlicher Auffangwert § 256 BewG �
 Zusätzlich je Objekt `marktbericht.beleihungswert` = { eur, basis, bericht_id, stand, indikativ: true }
 (indikativer Check nach BelWertV, kein Gutachten).
 
+#### `verlauf[].angebotswert` — der Angebotswert immer daneben (v5450a2, 30.11.2026)
+
+Wunsch aus dem Modul Portfolio-Strategie: auch wenn ein amtlicher Wert vorliegt, geht der Wert aus
+Angebotspreisen als eigenes Feld mit. So hat ein Objekt beide Werte, und die Abweichung lässt sich messen.
+**Das führende Verfahren und der Verkehrswert ändern sich dadurch nicht** (§ 25 Abs. 1 ImmoWertV: das
+Vergleichswertverfahren braucht Kaufpreise). Der Angebotswert führt nur in Stufe M, also bei
+Wohnungseigentum ohne amtliche Kaufpreisbasis. Es ist dieselbe Zahl wie `marktwert_eur`, nur beschriftet.
+Gerechnet und abgerufen wird dafür nichts zusätzlich. Dasselbe Feld steht im Bericht unter
+`cross_check.angebotswert` (`POST /rechenkerne/verkehrswert`) und in `GET /marktbericht/objects/history`.
+
+```jsonc
+"angebotswert": {
+  "verfuegbar": true,
+  "wert_eur": 171000, "von_eur": 158000, "bis_eur": 184000, "je_m2": 2443,
+  "ohne_abschlag_eur": 181500, "abschlag_pct": 5.8, "abschlag_herkunft": "aktueller Marktdurchschnitt",
+  "anzahl_angebote": 42, "stand": "2026-11-30", "segment": "etw",
+  "stufe": "M", "fuehrend": false,
+  "hinweis": "indikativ, aus Angebotspreisen abgeleitet. Steht neben dem führenden Verfahren und ändert den Wert nicht.",
+  "amtlicher_vergleichswert_eur": 182500, "amtlicher_vergleichswert_art": "vergleichsfaktor_register",
+  "abweichung_zum_amtlichen_vergleichswert_pct": -6.3,   // Angebotswert / amtlich − 1, positiv = Angebot liegt darüber
+  "fuehrendes_verfahren": "vergleichswert", "fuehrender_wert_eur": 182500,
+  "abweichung_zum_fuehrenden_wert_pct": -6.3,
+  "abweichung_hinweis": "Prozent = Angebotswert / Bezugswert − 1. Positiv: der Angebotswert liegt über dem Bezugswert."
+}
+```
+
+Ohne Angebotspreise oder für Gewerbe, Grundstücke und gemischt genutzte Objekte:
+`{ "verfuegbar": false, "grund": "keine_angebote" | "objektart", "hinweis": "…" }`. In Stufe 1 und 2
+(ohne Wertermittlung) ist der Angebotswert die Marktpreisindikation des Berichts, `fuehrendes_verfahren` ist dann null.
+
 ### Kopf `markt.bauzins`
 
 Tabelle **Zinsbindung × Beleihungsauslauf** für alle Objekte gleich:

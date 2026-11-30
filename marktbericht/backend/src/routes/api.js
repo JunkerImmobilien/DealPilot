@@ -15,6 +15,7 @@ import { bwkAnsaetze } from '../lib/immowertv.js';   /* v2186 */
 import * as Jahreswerte from '../services/JahreswerteService.js';   /* v3021 */
 import { oeffentlich as abschlagOeffentlich, RECHERCHE as ABSCHLAG_RECHERCHE, aktive as abschlagAktive } from '../lib/angebot_abschlag.js';   /* v3021 */
 import { jahreswerteRegister, jahreswerteStatus } from '../lib/jahreswerte.js';   /* v3021 */
+import { angebotswertAusVerlauf } from '../lib/angebotswert_ausgabe.js';   /* v5450a2 */
 import { indexreihen } from '../lib/indexreihen.js';                             /* v3026 */
 import { mietspiegelFuer } from '../lib/mietspiegel/verzeichnis.js';              /* v3250 */
 import { mietspiegelMitWerten } from '../lib/mietspiegel/werte.js';               /* v3255 */
@@ -1033,12 +1034,20 @@ router.get('/objects/history', async (req, res) => {
               (data->'cross_check'->'quellen_nachweis')                     AS quellen_nachweis,
               (data->'quellen_nachweis_markt')                              AS quellen_nachweis_markt,
               (data->>'wertermittlungsstichtag')                            AS wertermittlungsstichtag,
+              /* v5450a2 . Angebotswert immer daneben (Wunsch Portfolio-Strategie): Zahl der Angebote,
+                 amtlicher Vergleichswert und Basis des fuehrenden Verfahrens. Keine Backticks hier. */
+              (data->'sale'->>'sample_size')::numeric                       AS angebote_anzahl,
+              (data->'cross_check'->'comparison'->'amtlicher_vergleich'->>'wert_eur')::numeric AS amtlicher_vergleich_eur,
+              (data->'cross_check'->'comparison'->'amtlicher_vergleich'->>'art') AS amtlicher_vergleich_art,
+              (data->'cross_check'->'verfahrenswahl'->>'basis')             AS fuehrend_basis,
               (data ? 'cross_check')                                        AS hat_crosscheck
          FROM mb.object_snapshots
         WHERE user_id = $1${cond}
         ORDER BY created_at ASC`,
       args
     );
+    /* v5450a2 · ein Feld, beschriftet, auch fuer Berichte vor v5450a2 (aus den Spalten) */
+    for (const x of r) { try { x.angebotswert = angebotswertAusVerlauf(x); } catch (e) { x.angebotswert = null; } }
     res.json({ key: key || null, ref: ref || null, count: r.length, history: r });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });

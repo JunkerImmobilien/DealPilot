@@ -81,6 +81,39 @@ components:
         sachwert: { type: object, nullable: true }
         bodenwert_eur: { type: number, nullable: true }
         vergleichswert: { type: object, nullable: true }
+        angebotswert:
+          type: object
+          nullable: true
+          description: |
+            v5450a2 · Der Angebotswert (aus Angebotspreisen abgeleitet, nach Abschlag zwischen Angebots- und
+            Kaufpreisen), auch wenn ein amtlicher Wert oder ein Sach-/Ertragswert führt. Er ändert das führende
+            Verfahren und den Verkehrswert nicht. Fehlt er, steht verfuegbar false mit grund
+            (objektart | keine_angebote). Abweichung in Prozent = Angebotswert / Bezugswert − 1, positiv heißt:
+            der Angebotswert liegt darüber. Gleiches Feld im Bericht unter cross_check.angebotswert
+            (POST /rechenkerne/verkehrswert) und in GET /marktbericht/objects/history.
+          properties:
+            verfuegbar: { type: boolean }
+            grund: { type: string, enum: [objektart, keine_angebote], nullable: true }
+            wert_eur: { type: number, example: 171000 }
+            von_eur: { type: number, nullable: true }
+            bis_eur: { type: number, nullable: true }
+            je_m2: { type: number, nullable: true, example: 2443 }
+            ohne_abschlag_eur: { type: number, nullable: true, example: 181500 }
+            abschlag_pct: { type: number, nullable: true, example: 5.8 }
+            abschlag_herkunft: { type: string, nullable: true, enum: ["eigene Angabe", "örtlich gemessen an den Kauffällen des Gutachterausschusses", "aktueller Marktdurchschnitt"] }
+            anzahl_angebote: { type: integer, nullable: true, example: 42 }
+            stand: { type: string, format: date, nullable: true }
+            segment: { type: string, enum: [etw, haus, mfh] }
+            stufe: { type: string, enum: [M] }
+            fuehrend: { type: boolean, description: "true nur in Stufe M (Wohnungseigentum ohne amtliche Kaufpreisbasis)" }
+            hinweis: { type: string, example: "indikativ, aus Angebotspreisen abgeleitet. Steht neben dem führenden Verfahren und ändert den Wert nicht." }
+            amtlicher_vergleichswert_eur: { type: number, nullable: true, example: 182500 }
+            amtlicher_vergleichswert_art: { type: string, nullable: true, example: "vergleichsfaktor_register" }
+            abweichung_zum_amtlichen_vergleichswert_pct: { type: number, nullable: true, example: -6.3 }
+            fuehrendes_verfahren: { type: string, nullable: true, enum: [sachwert, ertragswert, vergleichswert] }
+            fuehrender_wert_eur: { type: number, nullable: true }
+            abweichung_zum_fuehrenden_wert_pct: { type: number, nullable: true }
+            abweichung_hinweis: { type: string }
         lzs:
           type: object
           nullable: true
