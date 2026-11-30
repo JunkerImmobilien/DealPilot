@@ -212,7 +212,7 @@ function _mbCheckup() {
     if (fak > 60) W.push('Kaufpreisfaktor ' + fak.toFixed(1).replace('.', ',') + ' — sehr hoch. Ist die Miete monatlich?');
   }
   if (!istHaus && plot)
-    W.push('Grundstücksfläche bei einer Wohnung — die fließt nur bei Häusern in die Bewertung ein.');
+    W.push('Grundstücksfläche bei einer Wohnung. Sie fließt nur bei Häusern in die Bewertung ein.');
   if (istHaus && plot && wfl && plot < wfl * 0.5)
     W.push('Grundstück (' + plot + ' m²) kleiner als die halbe Wohnfläche (' + wfl + ' m²) — bitte prüfen.');
   if (istHaus && etage > 0)
@@ -351,7 +351,7 @@ async function generate() {
           + '<div style="font-size:13px;line-height:1.55;">'
           + 'Es fehlt noch: <b>' + _offen.join(', ') + '</b>.<br><br>'
           + 'Die fehlenden Felder sind im Formular gold markiert. Du kannst auch eine '
-          + 'geringere Tiefe wählen — dann werden weniger Angaben gebraucht.'
+          + 'geringere Tiefe wählen. Dann werden weniger Angaben gebraucht.'
           + '</div>';
         _box.classList.remove('hide');
         try { _box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
@@ -2952,7 +2952,7 @@ async function _mbLoadReportsList(opts){
   }
 
   if(_mbRepScope==='obj' && !qs){
-    host.innerHTML=head(0)+'<div class="mbrep-list"><div class="mbrep-empty">Kein Objekt gew\u00e4hlt \u2014 oben ein Bestandsobjekt laden oder auf \u201eAlle\u201c umschalten.</div></div>'; /* v944 */
+    host.innerHTML=head(0)+'<div class="mbrep-list"><div class="mbrep-empty">Kein Objekt gew\u00e4hlt. Oben ein Bestandsobjekt laden oder auf \u201eAlle\u201c umschalten.</div></div>'; /* v944 */
     host.style.display=''; wire(); return;
   }
   try{

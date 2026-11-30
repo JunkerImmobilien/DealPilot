@@ -628,7 +628,7 @@
 
     wo.innerHTML =
       '<h4>Was soll der Bericht leisten?</h4>' +
-      '<div class="mbst-sub">Tiefe wählen — der Preis richtet sich danach, nicht nach den Angaben.</div>' +
+      '<div class="mbst-sub">Tiefe wählen. Der Preis richtet sich danach, nicht nach den Angaben.</div>' +
       ms +
       '<div class="mbst-info">' + info + '</div>' +
       (g === 3 ? '<div class="mbst-tiefe" id="mbstTiefe">' + (_tiefe && _tiefe.html ? _tiefe.html : '') + '</div>' : '');
