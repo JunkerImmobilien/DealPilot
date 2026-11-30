@@ -677,7 +677,7 @@
       /* v4310e · gemessen Demostraße 5: State.wert_basis ist der auf den Projektionsbeginn zurückgerechnete Wert (126.186 € für 2024),
          der Bericht sagt 130.000 € (2026). Mit Bericht gilt dessen Wert zu seinem Jahr (State.wert_anker), sonst wert_basis. */
       var S0 = window.State || {}, kp0 = wert('kp'), A0 = S0.wert_anker && zahl(S0.wert_anker.wert) > 0 ? S0.wert_anker : null, ow = A0 ? Number(A0.wert) : zahl(S0.wert_basis);
-      var artText = A0 ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert aus Angeboten', mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' }[A0.art] || 'Objektwert') + ' laut Marktbericht' : null;
+      var artText = A0 ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation aus Angeboten', /* v5270f4 */ mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' }[A0.art] || 'Objektwert') + ' laut Marktbericht' : null;
       if (kp0 > 0 && ow > 0 && S0.wert_basis_quelle && S0.wert_basis_quelle !== 'kaufpreis') {
         var d0 = ow - kp0;
         /* v4390 · der Wert gilt zum Wertermittlungsstichtag des Berichts (Demostraße 5: 03/2024), nicht zum Erstellungsjahr */ B.unshift({ name: 'Objektwert' + (A0 && A0.jahr ? ' (Stichtag ' + (A0.monat ? String(A0.monat).padStart(2, '0') + '/' : '') + A0.jahr + ')' : ''), notiz: artText || S0.wert_basis_text || 'Objektwert', wert: ow, ziel: kp0, zielText: 'Kaufpreis', hoch: true, ohneSchwelle: true,

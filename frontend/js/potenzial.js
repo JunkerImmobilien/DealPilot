@@ -2652,7 +2652,7 @@
     var t = [];
     /* v3322 · Immobilienrichtwert beim Namen */
     if (z.amtlich) t.push(z.amtlich + ' × Vergleichswert aus ' + (!z.irw ? 'dem amtlichen Vergleichsfaktor' : (z.irw === z.amtlich ? 'dem Immobilienrichtwert' : 'amtlichem Vergleichsfaktor bzw. Immobilienrichtwert (' + z.irw + ' ×)')));
-    if (z.angebote) t.push(z.angebote + ' × Vergleichswert aus Angebotspreisen (abzüglich Angebotsabschlag, indikativ)');
+    if (z.angebote) t.push(z.angebote + ' × Marktpreisindikation aus Angebotspreisen (abzüglich Angebotsabschlag)' /* v5270f4 */);
     if (z.ertragswert) t.push(z.ertragswert + ' × Ertragswert als Eigentumswohnung ersatzweise (kein Vergleichswert verfügbar)');
     if (z.gewerbe) t.push(z.gewerbe + ' × Gewerbe mit Anteil am Haus');
     if (z.fehlt) t.push(z.fehlt + ' × ohne Wert');

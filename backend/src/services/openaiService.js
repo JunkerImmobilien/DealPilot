@@ -4034,6 +4034,25 @@ function _urlsSaeubern(text) {
   });
 }
 
+/* v5270f4 · Regel fuer selbst genutzte Objekte. Greift nur, wenn das Frontend (copilot.js context()) den Block
+   "eigennutzung" mit modus "selbst_genutzt" mitschickt. Geprueft in tools/prompt-lecks-pruefen.mjs. */
+function _eigennutzungRegel(ctx) {
+  const e = ctx && ctx.eigennutzung;
+  if (!e || e.modus !== 'selbst_genutzt') return '';
+  return [
+    '',
+    'SELBST GENUTZT (verbindlich): Im Kontext steht "eigennutzung" mit modus "selbst_genutzt". Der Nutzer will das',
+    'Objekt selbst bewohnen, nicht vermieten.',
+    '- Beurteile mit dem Haus-Score (eigennutzung.haus_score aus Preis 35 %, Zustand 35 %, Lage 30 %) und der',
+    '  Leistbarkeit (Rate und Wohnkosten vom Netto). DSCR, Cashflow, Mietrendite, Investor-Score und Exit-Szenarien',
+    '  spielen hier keine Rolle, nenne sie nicht.',
+    '- Sprich nicht von Rendite, Mieteinnahmen, Abschreibung oder Werbungskosten. Eine Miete im Kontext ist die',
+    '  ersparte Miete (Vergleichsmiete des Hauses), keine Einnahme.',
+    '- Kaufen oder mieten: nutze eigennutzung.kaufen_guenstiger_ab_jahr. Foerderung: nur Programme fuer Selbstnutzer.',
+    '- Fehlt der Haus-Score (null), sage, welche Angabe fehlt (Kaufpreis, Wohnflaeche oder Baujahr), statt zu raten.'
+  ].join('\n');
+}
+
 async function copilotChat(payload, opts) {
   opts = opts || {};
   payload = payload || {};
@@ -4106,6 +4125,8 @@ async function copilotChat(payload, opts) {
     'Knopf \u201eMarktpreis \u00b7 1 Abruf\u201c oben hin - und rate keine Zahl.',
     /* v3028 \u00b7 Mieterhoehungen im Objektwissen (verlangen_ab, wirksam_ab) - beide nennen */
     MH_TERMIN_REGEL,
+    /* v5270f4 · selbst genutzt (Eigennutzer-Modus): sonst antwortet der Co-Pilot wie fuer Vermieter */
+    _eigennutzungRegel(ctx),
     /* v1704: die Regeln, die nur fuer das Portfolio gelten. Sie stehen
        hier und nicht im Frontend-Auftrag, weil sie auch fuer jede
        Rueckfrage danach gelten muessen - nicht nur fuer die Analyse. */
@@ -4995,5 +5016,6 @@ module.exports = {
 };
 
 module.exports._wertVergleich = _wertVergleich;
+module.exports._eigennutzungRegel = _eigennutzungRegel;   /* v5270f4 */
 module.exports._wertVergleichPruefen = _wertVergleichPruefen;
 module.exports._wertBegriffePruefen = _wertBegriffePruefen;

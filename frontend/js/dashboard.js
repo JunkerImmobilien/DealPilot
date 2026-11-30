@@ -684,7 +684,7 @@
     }
     return { wert: kp, quelle: k && !(k in _mbHist) ? 'laedt' : 'kp', art: null, datum: null };
   }
-  var _ART_TXT = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert aus Angeboten', mpi_mit: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', mpi_ohne: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', aufteiler: 'Haus als Ganzes', gutachten: 'Gutachten', bank: 'Bankbewertung' };
+  var _ART_TXT = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation aus Angeboten', /* v5270f4 */ mpi_mit: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', mpi_ohne: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', aufteiler: 'Haus als Ganzes', gutachten: 'Gutachten', bank: 'Bankbewertung' };
   function _wertAnsatzText(x){
     if (!x) return '';
     if (x.quelle === 'kp') return 'Kaufpreis (kein Bericht)';

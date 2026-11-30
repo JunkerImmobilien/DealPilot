@@ -314,7 +314,7 @@
       var ber = W[fu] != null ? W[fu] : null;
       var eig = zahl(fv('svwert'));
       /* v3242 · Stufe M: der fuehrende Vergleichswert ohne amtliche Grundlage heisst, was er ist */
-      var namen = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: (vf.basis === 'angebote' ? 'Vergleichswert (indikativ, aus Angebotspreisen)' : 'Vergleichswert') };
+      var namen = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: (vf.basis === 'angebote' ? 'Marktpreisindikation (aus Angebotspreisen)' : 'Vergleichswert') };   /* v5270f4 · Marcel 30.11.2026: Wert aus Angebotspreisen heißt im Kundentext Marktpreisindikation, nicht Vergleichswert */
       var alle = Object.keys(W).filter(function (x) { return W[x] != null; }).map(function (x) { return namen[x] + ' ' + eur(W[x]) + (x === fu ? ' (führend)' : ''); });
       if (zahl(mv) != null) alle.push('Marktpreisindikation ' + eur(zahl(mv)) + ' (Angebotspreise)');
       var a = ampelZahl(eig, ber, 5);
@@ -517,8 +517,9 @@
     /* Verkehrswert */
     var vf = cc.verfahrenswahl || {}, fu = String(vf.verfahren || ''), W = { ertragswert: zahl((cc.ertragswert || {}).value_eur), sachwert: zahl((cc.sachwert || {}).value_eur), vergleichswert: zahl((cc.comparison || {}).vergleichswert_eur) };
     var bW = W[fu], eW = zahl(fv('svwert'));
-    var name = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: (vf.basis === 'angebote' ? 'indikativen Vergleichswert' : 'Vergleichswert') }[fu];   /* v3242 */
-    if (bW && eW && pct(eW, bW) >= 10) H.push({ satz: 'Dein Markt-/Verkehrswert liegt ' + pct(eW, bW) + ' % ' + (eW > bW ? 'über' : 'unter') + ' dem ' + name + ' des Berichts (' + eur(bW) + '), Finanzierung und Wertpuffer rechnen mit deinem Wert.',
+    var name = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: (vf.basis === 'angebote' ? 'Marktpreisindikation' : 'Vergleichswert') }[fu];   /* v3242, v5270f4 */
+    var _art = fu === 'vergleichswert' && vf.basis === 'angebote' ? 'der' : 'dem';
+    if (bW && eW && pct(eW, bW) >= 10) H.push({ satz: 'Dein Markt-/Verkehrswert liegt ' + pct(eW, bW) + ' % ' + (eW > bW ? 'über' : 'unter') + ' ' + _art + ' ' + name + ' des Berichts (' + eur(bW) + '), Finanzierung und Wertpuffer rechnen mit deinem Wert.',
       k: 'Markt-/Verkehrswert', reiter: eur(eW), bericht: eur(bW) + ' (' + name + ')' });
     return H;
   }

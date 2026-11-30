@@ -1056,6 +1056,10 @@
       2: { name: 'Fortgeschritten · Stufe 2', kurz: 'Dazu Rendite und Abschlag zum Markt aus Kaufpreis, Miete und Zustand', sub: 'Erweiterte Indikation: dazu Kaufpreis, Miete, Zustand, Energie und Ausstattung, mit Rendite und Abschlag zum Markt.', art: 'erweiterte Indikation' },
       3: { name: 'Experte · Stufe 3', kurz: 'Boden-, Ertrags- und Sachwert nach ImmoWertV mit amtlichen Werten', sub: 'Wertermittlung nach ImmoWertV: Boden-, Ertrags- und Sachwert mit amtlichem Zins und Sachwertfaktor, Quellennachweis.', art: 'Wertermittlung' }
     };
+    /* v5270f4 · selbst genutzt (Eigennutzer-Modus, body.eig-obj): Stufe 2 ohne Rendite. Beide Fassungen stehen im HTML,
+       eigennutzer-app.js blendet per Klasse um, damit ein Wechsel des Modus ohne neues Zeichnen stimmt. */
+    kacheln[2].kurzEig = 'Dazu der Abschlag zum Markt aus Kaufpreis, Zustand und Ausstattung';
+    if (document.body && document.body.classList.contains('eig-obj')) kacheln[2].sub = 'Erweiterte Indikation: dazu Kaufpreis, Zustand, Energie und Ausstattung, mit dem Abschlag zum Markt.';
     var ab = { 2: 'ab Investor', 3: 'ab Pro' };
     var z = dgStufe(), w = mbWahl();
     /* v1858 · Marcel: „nicht so viel Weiß … in der gleichen Größe wie oben
@@ -1078,7 +1082,7 @@
       return '<div class="oe-row' + (s === w ? ' on' : '') + '" data-oe-zeile="' + s + '" role="button" tabindex="0" aria-pressed="' + (s === w) + '" title="' + esc(k.sub) + (aus && ab[s] ? ' · ' + ab[s] : '') + (fehlt ? ' · Klick zeigt die fehlenden Felder' : '') + '">'
         + '<span class="oe-k">' + k.name + '</span>'
         + '<span class="oe-w">' + (r == null ? '—' : r + ' frei') + ' ' + (fehlt ? st('x', fehlt + ' fehlt') : st('a', 'bereit')) + '</span>'
-        + '<span class="oe-q oe-q-kompakt">' + esc(k.kurz || k.sub) + (aus && ab[s] ? ' · ' + ab[s] : '') + '</span>'
+        + '<span class="oe-q oe-q-kompakt">' + (k.kurzEig ? '<span class="eig-aus">' + esc(k.kurz) + '</span><span class="eig-nur">' + esc(k.kurzEig) + '</span>' : esc(k.kurz || k.sub)) + (aus && ab[s] ? ' · ' + ab[s] : '') + '</span>'   /* v5270f4 */
         /* v3213 · W-13 (Partner): der Knopf „was fehlt" doppelte die Chip-Liste „Für Stufe n
            fehlt noch" (#oe-fehlt), die ein Klick auf die Zeile ohnehin zeigt. Ohne fehlende
            Felder steht weiter „abrufen"; mit fehlenden bleibt die Pille „n fehlt". */
@@ -1327,7 +1331,7 @@
       /* v2255: der Marktwert heisst hier, was er ist - Marktwertindikation,
          mit dem Abschlag dahinter */
       var _art = h.art === 'Marktwert' ? 'Marktpreisindikation'
-        : (h.art === 'Vergleichswert' && !h.amtlich ? (h.fuehrend ? 'Vergleichswert (indikativ, aus Angebotspreisen)' : 'Vergleichswert (Angebotspreise)') : (h.art || 'Marktpreisindikation'));   /* v3242 */
+        : (h.art === 'Vergleichswert' && !h.amtlich ? 'Marktpreisindikation (aus Angebotspreisen)' /* v5270f4, vorher Vergleichswert (indikativ, aus Angebotspreisen) */ : (h.art || 'Marktpreisindikation'));   /* v3242 */
       var _ab = (h.art === 'Marktwert' && h.abschlag > 0) ? ' (−' + String(h.abschlag).replace('.', ',') + ' %)' : '';
       var _tr = _trauen(h.trau);
       return '<option value="' + i + '"' + _t + '>' + _art + ' · '
@@ -1388,7 +1392,7 @@
   }
   /* v2255 · der Knopf sagt, ALS WAS übernommen wird */
   function _vwAmtlich(h) { return !!h && (h.art === 'Ertragswert' || h.art === 'Sachwert' || (h.art === 'Vergleichswert' && !!h.amtlich)); }   /* v2256 */
-  function _vwKnopf(h) { return _vwAmtlich(h) ? 'als Verkehrswert übernehmen' : (h && h.art === 'Vergleichswert' ? 'als Vergleichswert übernehmen' : 'als Marktpreisindikation übernehmen'); }   /* v5160v1 · Kundentext Marktpreisindikation */
+  function _vwKnopf(h) { return _vwAmtlich(h) ? 'als Verkehrswert übernehmen' : 'als Marktpreisindikation übernehmen' /* v5270f4 · nicht amtlicher Vergleichswert = Angebotspreise */; }   /* v5160v1 · Kundentext Marktpreisindikation */
   function verkehrswertSetzen() {
     var box = $('oe-vw'), el = $('svwert'); if (!box || !el || !box._liste) return;
     /* v1979a: der Aufruf von `_unterschiedZeigen` stand HIER — in

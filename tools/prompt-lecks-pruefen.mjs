@@ -920,8 +920,26 @@ const gesendet = new Set();
 console.log('  Feldnamen im Sender   : ~' + gesendet.size
   + ' (geprueft werden ' + ERWARTET.length + ' Stellen gezielt, nicht alle)');
 
+/* v5270f4 · Co-Pilot im Eigennutzer-Modus: die Regel greift genau dann, wenn copilot.js context() den Block
+   eigennutzung mitschickt, und sie liest den Haus-Score von dort. Gegenprobe ohne Block und mit modus vermieten. */
+let eigRot = 0;
+(function () {
+  const regel = openai._eigennutzungRegel;
+  const pr = function (ok, t) { if (!ok) { eigRot++; console.log('  ROT  Eigennutzer-Regel: ' + t); } };
+  if (typeof regel !== 'function') { pr(false, '_eigennutzungRegel ist nicht exportiert'); return; }
+  const mit = regel({ eigennutzung: { modus: 'selbst_genutzt', haus_score: 71 } });
+  pr(/SELBST GENUTZT/.test(mit) && /haus_score/.test(mit) && /Leistbarkeit/.test(mit), 'mit Block fehlt die Regel');
+  pr(/keine Rolle/.test(mit) && /nicht von Rendite/.test(mit), 'Regel verbietet Rendite-Sprache nicht');
+  pr(regel({}) === '' && regel({ eigennutzung: { modus: 'vermieten' } }) === '' && regel(null) === '', 'Regel steht auch ohne Eigennutzer-Modus');
+  const src = fs.readFileSync(path.join(WURZEL, 'backend', 'src', 'services', 'openaiService.js'), 'utf8');
+  pr(/MH_TERMIN_REGEL,\s*\n(?:\s*\/\*[^*]*\*\/\s*\n)?\s*_eigennutzungRegel\(ctx\),/.test(src), 'copilotChat ruft die Regel nicht im Systemtext');
+  const cp = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'copilot.js'), 'utf8');
+  pr(/c\.eigennutzung\s*=/.test(cp) && /DpEigApp\.kontext\(\)/.test(cp), 'copilot.js schickt den Block eigennutzung nicht');
+})();
+console.log('  Eigennutzer-Regel     : 6 Proben (Co-Pilot), rot: ' + eigRot);
+
 const rc = (rot > 0 || blind > 0 || ohneDaten > 0 || typRot > 0 || ohneRot > 0
-  || vorgabeRot > 0 || ds2Rot > 0) ? 1 : 0;
+  || vorgabeRot > 0 || ds2Rot > 0 || eigRot > 0) ? 1 : 0;
 console.log('\n' + (rc === 0
   ? 'SAUBER — jedes belegte Feld kommt im Prompt an.'
   : 'ROT — ' + rot + ' Feld(er) verschwinden, ' + blind + ' blinde Probe(n), '

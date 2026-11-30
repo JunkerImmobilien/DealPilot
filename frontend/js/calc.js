@@ -1410,7 +1410,7 @@ function _calcImmediate(){
     jahr: (function () { var d = _mbAnker.datum ? new Date(_mbAnker.datum) : null; return d && !isNaN(d) ? d.getFullYear() : null; })(),
     monat: (function () { var d = _mbAnker.datum ? new Date(_mbAnker.datum) : null; return d && !isNaN(d) ? d.getMonth() + 1 : null; })() } : null;
   State.wert_basis_text = _wbQuelle === 'verkehrswert' ? (State.svw_label || 'Wertangabe') + ' (Reiter Objekt)'
-    : _wbQuelle === 'marktbericht' ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert', mpi_mit: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', mpi_ohne: 'Marktpreisindikation (aus Angebotspreisen, kein Verkehrswert)' }[_mbAnker.art] || 'Wert') + (_mbAnker.vor_bog ? ' vor besonderen objektspezifischen Grundstücksmerkmalen' : '') + ' aus dem Marktbericht'
+    : _wbQuelle === 'marktbericht' ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', /* v5270f4 */ mpi_mit: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', mpi_ohne: 'Marktpreisindikation (aus Angebotspreisen, kein Verkehrswert)' }[_mbAnker.art] || 'Wert') + (_mbAnker.vor_bog ? ' vor besonderen objektspezifischen Grundstücksmerkmalen' : '') + ' aus dem Marktbericht'
     : _wbQuelle === 'bankbewertung' ? 'Bankbewertung' : 'Kaufpreis';
   /* v4900 · Hinweise am Wertanker: Wertangabe ohne Herkunft, und kein gerechneter Verkehrswert */
   try { (function () {

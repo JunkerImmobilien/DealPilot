@@ -190,7 +190,7 @@
   /* v4580 · der maßgebende Objektwert, mit dem die App rechnet (calc.js wert_basis / wert_anker), mit Verfahren und Stichtag. null, wenn
      ein Gutachten oder eine Bankbewertung aus dem Reiter Objekt führt (dann steht die Formularangabe mit ihrem Namen) oder nur der Kaufpreis. */
   var ANKER_NAME = { aufteiler: 'Vergleichswert je Wohnung', ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert',
-    vergleichswert_m: 'Vergleichswert (indikativ, aus Angebotspreisen)', mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' };
+    vergleichswert_m: 'Marktpreisindikation (aus Angebotspreisen)', /* v5270f4 */ mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' };
   function massgebend(B) {
     var S = St(), A = S.wert_anker;
     if (S.wert_basis_quelle !== 'marktbericht' || !A || !(Number(A.wert) > 0)) return null;

@@ -61,7 +61,14 @@
     /* v5240f1 · Reste aus T2: Markt-Faktor, 15-%-Grenze (Steuer der Vermietung) und die Weiter-Leiste zum versteckten Reiter Miete */
     + 'body.eig-obj #s1 .f:has(> #qm_marktfaktor),body.eig-obj #san_15pct_details,body.eig-obj .sec .v235-tab-nav-footer{display:none!important}'
     /* Objektkarte links: selbst genutzte Objekte ohne DSCR, Cashflow, Bruttomietrendite und Investor-Score (Klasse aus storage.js) */
-    + '.sb-card-eigen .sbc-mini-grid,.sb-card-eigen .sbc-score-overlay,.sb-card-eigen .sbc-ds2-hint,.sb-card-eigen .sbc-investor-ribbon{display:none!important}'
+    + '.sb-card-eigen .sbc-mini-grid,.sb-card-eigen .sbc-score-overlay:not(.sbc-haus),.sb-card-eigen .sbc-ds2-hint,.sb-card-eigen .sbc-investor-ribbon{display:none!important}'
+    /* v5270f4 · Marcel 30.11.2026 „alles wie vorgeschlagen“: Lagefelder, die nur der Investor-Score liest (Nachfrage,
+       Wertsteigerungspotenzial, Entwicklungsmöglichkeiten), und die Marke DS2 aus. Inventar: statt Abschreibung der Hinweis
+       zur Grunderwerbsteuer, Steuerverteilung des Inventars aus. Die Werte bleiben im Objekt. */
+    + 'body.eig-obj .f:has(#ds2_nachfrage),body.eig-obj .f:has(> #ds2_wertsteigerung),body.eig-obj .f:has(> #ds2_entwicklung),body.eig-obj .ds2-tag,'
+    + 'body.eig-obj #inv_hint_verm,body.eig-obj #inv_tax_optionen{display:none!important}'
+    + '#inv_hint_eigen{display:none}body.eig-obj #inv_hint_eigen{display:block!important}'
+    + '.eig-nur{display:none}body.eig-obj .eig-nur{display:inline!important}body.eig-obj .eig-aus{display:none!important}'
     + '.sb-card-eigen .sbc-kp-row::after{content:"Selbst genutzt";margin-left:8px;padding:1px 8px;border-radius:999px;font:600 10px Inter,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.85;white-space:nowrap;align-self:center}'
     + 'nav.tabs.eig-tabs{display:none}body.eig-obj nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
     + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
@@ -160,8 +167,32 @@
     var mitWert = function () { var W = wertInfo(); var x = Object.assign({}, e, { wert: W ? { betrag: W.betrag } : null }); R = E.rechne(x, D); };
     /* erst ohne Warten auf den Marktbericht rechnen (der erste Abruf des Umfelds dauert), dann mit Wert nachziehen */
     E.daten(e.plz || '', e.bj, e.wfl, { mod_punkte: feld('mod_punkte') }).then(function (d) { D = d; mitWert(); })
-      .catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen();
-        var vorher = B; wertHolen().then(function () { if (B !== vorher && D) { mitWert(); zeichnen(); } }); });
+      .catch(function () { R = null; }).then(function () { rechnetGerade = false; zeichnen(); hausScoreMerken();
+        var vorher = B; wertHolen().then(function () { if (B !== vorher && D) { mitWert(); zeichnen(); hausScoreMerken(); } }); });
+  }
+  /* v5270f4 · Haus-Score ins Objekt (verstecktes Feld _haus_score, storage.js): die Objektkarte zeigt ihn statt des
+     Investor-Scores, und die Sortierung nach Score nimmt ihn. Gespeichert wird nur, wenn er sich geändert hat. */
+  function hausScore() { return R && R.ok && typeof R.gesamt === 'number' && isFinite(R.gesamt) ? Math.round(R.gesamt) : null; }
+  function hausScoreMerken() {
+    var f = $('_haus_score'), s = hausScore(); if (!f || s == null || !document.body.classList.contains('eig-obj')) return;
+    if (String(f.value) === String(s)) return;
+    f.value = String(s);
+    clearTimeout(hausScoreMerken._t);
+    hausScoreMerken._t = setTimeout(function () {
+      try { if (typeof window.saveObj === 'function') window.saveObj(); } catch (e) {}
+      try { if (typeof window.renderSaved === 'function') window.renderSaved(); } catch (e) {}
+    }, 2500);
+  }
+  /* v5270f4 · Kontext für den Co-Piloten (copilot.js context()): nur Gelesenes, gerechnet wird nichts */
+  function kontext() {
+    var r = R && R.ok ? R : null, G = r && r.gruppen;
+    var g = function (i) { return G && G[i] && G[i].s != null ? G[i].s : null; };
+    return { modus: 'selbst_genutzt', haus_score: r ? r.gesamt : null, stufe: r ? stufe(r.gesamt).wort : null,
+      preis_score: g(0), zustand_score: g(1), lage_score: g(2),
+      leistbarkeit_quote_prozent: r && r.quote != null ? r.quote : null, leistbarkeit_ampel: r ? r.ampel || null : null,
+      rate_monat_eur: r && r.rate != null ? Math.round(r.rate) : null, ersparte_miete_monat_eur: r && r.miete != null ? Math.round(r.miete) : null,
+      kaufen_guenstiger_ab_jahr: r ? r.jahr || null : null,
+      hinweis: 'Der Nutzer will selbst einziehen. Bewertet wird mit Haus-Score und Leistbarkeit, nicht mit Rendite.' };
   }
 
   /* ── Bausteine ─────────────────────────────────────────────────────── */
@@ -383,9 +414,19 @@
     var eig = val('_nutzung') === 'eigen', bs = document.querySelectorAll('.eig-schalter button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('an', (bs[i].getAttribute('data-n') === 'eigen') === eig);
   }
+  /* v5270f4 · Nutzungsart im Reiter Haus folgt dem Modus (davon hängt der Zinssatz im Marktbericht ab) */
+  function nutzungsartSetzen(eig) {
+    var na = $('nutzungsart'); if (!na) return false;
+    var soll = eig ? 'eigennutzung' : 'kapitalanlage';
+    if (na.value === soll) return false;
+    na.value = soll;
+    try { na.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    return true;
+  }
   function nutzung(n) {
     var f = $('_nutzung'); if (!f) return;
     f.value = n === 'eigen' ? 'eigen' : '';
+    nutzungsartSetzen(n === 'eigen');
     if (n === 'eigen') aktiv = 'ueberblick';
     anwenden();
     try { if (typeof window.saveObj === 'function') window.saveObj(); } catch (e) {}
@@ -394,6 +435,7 @@
     var eig = val('_nutzung') === 'eigen';
     document.body.classList.toggle('eig-obj', eig);
     if (!eig) document.body.removeAttribute('data-eig-sec');
+    if (eig) nutzungsartSetzen(true);   /* v5270f4 · selbst genutzte Objekte aus der Zeit vor v5270f4 */
     schalterZeigen();
     if (eig) { R = null; zeichnen(); rechnen(); }
   }
@@ -447,6 +489,6 @@
     return true;
   }
   (function warte(n) { if (!aufbau() && n < 40) setTimeout(function () { warte(n + 1); }, 500); })(0);
-  window.DpEigApp = { nutzung: nutzung, anwenden: anwenden, zeige: function (k) { aktiv = k; zeichnen(); }, version: 'v5200e2a' };
+  window.DpEigApp = { nutzung: nutzung, anwenden: anwenden, zeige: function (k) { aktiv = k; zeichnen(); }, hausScore: hausScore, kontext: kontext, version: 'v5270f4' };
   }
 })();

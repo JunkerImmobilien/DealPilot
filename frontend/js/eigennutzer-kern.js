@@ -135,16 +135,25 @@
     z = z || {};
     var zs = z.stufe && ZSTUFE[z.stufe] ? ZSTUFE[z.stufe] : null;
     /* v5240f1 · eigene Modernisierungspunkte des Objekts (App, Reiter Objekt) statt der Bandmitte: Text und Punkte nach Anlage 2.
-       Die Stufe (und damit der Score) bleibt die des Bandes, der Haus-Check der Landing gibt keine Punkte mit und rechnet wie bisher. */
+       v5270f4 · seit Marcels Freigabe 30.11.2026 bestimmen die GENAUEN Punkte auch den Score (nicht mehr die Stufe):
+       Grad nach Anlage 2 ImmoWertV aus DpModernisierung.grad() (modernisierung-herkunft.js), wo geladen, sonst dieselben Grenzen.
+       ab 6 Punkten (mittlerer Grad) hebt die Modernisierung auf 40 + 2,5 je Punkt, 2 bis 5 Punkte (kleine Modernisierungen
+       im Rahmen der Instandhaltung) weder Hebung noch Abzug, unter 2 Punkten der Abzug wie unsaniert.
+       Der Haus-Check der Landing gibt keine Punkte mit und rechnet wie bisher mit der Bandmitte der Stufe. */
     var mpEigen = num(z.mod_punkte);
-    if (zs && mpEigen != null && mpEigen >= 0 && mpEigen <= 20) {
-      var band = mpEigen >= 18 ? 'umfassend modernisiert' : mpEigen >= 11 ? 'überwiegend modernisiert' : mpEigen >= 6 ? 'mittlerer Modernisierungsgrad' : mpEigen >= 2 ? 'kleine Modernisierungen im Rahmen der Instandhaltung' : 'nicht modernisiert';
-      zs = { punkte: zs.punkte, eigen: Math.round(mpEigen * 10) / 10, text: mpEigen >= 2 && mpEigen < 6 ? 'mit kleinen Modernisierungen' : zs.text, wort: band };
+    if (mpEigen != null && mpEigen >= 0 && mpEigen <= 20) {
+      var DM = root.DpModernisierung;
+      var band = DM && DM.grad ? DM.grad(mpEigen) : (mpEigen >= 17.5 ? 'umfassend modernisiert' : mpEigen >= 10.5 ? 'überwiegend modernisiert' : mpEigen >= 5.5 ? 'mittlerer Modernisierungsgrad' : mpEigen >= 1.5 ? 'kleine Modernisierungen im Rahmen der Instandhaltung' : 'nicht modernisiert');
+      var txt = { 'nicht modernisiert': 'unsaniert', 'kleine Modernisierungen im Rahmen der Instandhaltung': 'mit kleinen Modernisierungen',
+        'mittlerer Modernisierungsgrad': 'teilweise modernisiert', 'überwiegend modernisiert': 'überwiegend modernisiert', 'umfassend modernisiert': 'kernsaniert' }[band] || (zs ? zs.text : 'modernisiert');
+      zs = { punkte: Math.round(mpEigen * 10) / 10, eigen: Math.round(mpEigen * 10) / 10, text: txt, wort: band, genau: true };
     }
     if (zs) {
-      /* Modernisierung hebt den Zustand auf das Niveau ihres Bandes (40 + 2,5 je Punkt), unsaniert senkt ihn bei älteren Häusern */
+      /* Modernisierung hebt den Zustand auf das Niveau ihrer Punkte (40 + 2,5 je Punkt), unsaniert senkt ihn bei älteren Häusern */
       var sMod = 40 + zs.punkte * 2.5;
-      if (zs.punkte >= 8) s = Math.max(s, sMod); else if (bj < 2010) s -= bj < 1995 ? 8 : 4;
+      var hebt = zs.genau ? zs.punkte >= 5.5 : zs.punkte >= 8;
+      var neutral = zs.genau && zs.punkte >= 1.5 && zs.punkte < 5.5;
+      if (hebt) s = Math.max(s, sMod); else if (!neutral && bj < 2010) s -= bj < 1995 ? 8 : 4;
       hinweise.push('Zustand ' + zs.text + ' (deine Angabe), nach Anlage 2 ImmoWertV ' + komma(zs.eigen != null ? zs.eigen : zs.punkte, zs.eigen != null && zs.eigen % 1 ? 1 : 0) + ' Punkte, ' + zs.wort + '.');
     }
     var ek = z.energieklasse ? String(z.energieklasse).toUpperCase() : null;
@@ -162,7 +171,7 @@
       if (rq != null && rq < 10) { s -= 8; hinweise.push('Rücklage nur ' + komma(rq) + ' €/m², eher knapp.'); }
       if (weg.sanierung_beschlossen) { s -= 5; hinweise.push('Beschlossene Sanierung in der Gemeinschaft: ' + String(weg.sanierung_beschlossen) + '.'); }
     }
-    return { score: r0(klemm(s)), punkte: punkte, hinweise: hinweise, mod_punkte: zs ? (zs.eigen != null ? zs.eigen : zs.punkte) : null, stufe: zs ? z.stufe : null };
+    return { score: r0(klemm(s)), punkte: punkte, hinweise: hinweise, mod_punkte: zs ? (zs.eigen != null ? zs.eigen : zs.punkte) : null, stufe: zs ? (z.stufe || null) : null, grad: zs ? zs.wort : null };
   }
 
   /* ── Preis: Kaufpreis gegen Wert und gegen ersparte Miete ─────────── */

@@ -181,6 +181,7 @@ var FIELDS = [
   'mv_befristet_bis','mv_kuendigungsverzicht_bis','mv_abw_jahre',   /* v2660 · E2 · Restlaufzeit der Mietabweichung am Einzelobjekt */
   '_besichtigung',   /* v5020 · Checkliste der Besichtigung (js/besichtigung.js): Haken und Notizen, JSON */
   '_nutzung',        /* v5120ii6 · Demo Eigennutzer ('eigen'). v5150qq6: Modus ausgebaut, Feld bleibt nur, damit gespeicherte Werte beim Speichern nicht still verloren gehen */
+  '_haus_score',     /* v5270f4 · Haus-Score selbst genutzter Objekte (eigennutzer-app.js schreibt ihn), Karte und Sortierung nach Score */
   'nk_vorauszahlung',   /* v3950 · Nebenkosten-Vorauszahlung des Mieters je Monat (§ 556 Abs. 2 BGB), Stammdatum fuer ViVi, kein Kern liest es. Beim MFH je Wohnung in _mfh */
   '_vivi',              /* v3950 · ViVi-Verknuepfung (js/vivi-felder.js): eigene Werte und Anzeige-Spiegel, JSON im versteckten Feld */
   // V36: DealScore 2.0 Zusatzangaben
@@ -724,6 +725,7 @@ function loadData(d) {
     'mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre',
     '_besichtigung',   /* v5020: sonst erbt Objekt B die Haken und Notizen der Besichtigung von A */
     '_nutzung',        /* v5120ii6: sonst erbt Objekt B die Nutzung von A */
+    '_haus_score',     /* v5270f4: sonst erbt Objekt B den Haus-Score von A */
     'nk_vorauszahlung', '_vivi',   /* v3950: sonst erbt Objekt B die Vorauszahlung und die ViVi-Verknuepfung von A */
     /* v3073: sonst erbt ein Bestandsobjekt ohne Detailgrad den des vorigen Objekts (leer = Experte) */
     'dp_stufe'
@@ -2140,8 +2142,8 @@ async function renderSaved(opts) {
     // Overlay rechts oben auf der Card. Damit kann der Body (Adresse + Kaufpreis)
     // sich frei nach oben/unten erstrecken und der Score überlappt nur im Notfall.
     var scoreOverlay = (opts.ds2Score != null)
-      ? '<div class="sbc-score-overlay">' +
-          '<div class="sbc-mini-score ' + opts.ds2ScoreCls + '" title="DealScore 2.0: ' + opts.ds2Score + '/100">' +
+      ? '<div class="sbc-score-overlay' + (opts.eigen ? ' sbc-haus' : '') + '">' +   /* v5270f4 · selbst genutzt: Haus-Score statt Investor-Score */
+          '<div class="sbc-mini-score ' + opts.ds2ScoreCls + '" title="' + (opts.eigen ? 'Haus-Score' : 'DealScore 2.0') + ': ' + opts.ds2Score + '/100">' +
             '<svg viewBox="0 0 32 32" width="28" height="28"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-opacity="0.18"/>' +
             '<circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="' + (opts.ds2Score / 100 * 81.7).toFixed(1) + ' 81.7" stroke-linecap="round" transform="rotate(-90 16 16)"/></svg>' +
             '<span class="sbc-mini-score-num">' + opts.ds2Score + '</span>' +
@@ -2287,7 +2289,7 @@ async function renderSaved(opts) {
       /* v1982: die Paare fuer die Gruppenkoepfe, aus DEMSELBEN Array wie die
          Karten - sonst zeigt ein Kopf auf eine Karte, die woanders steht. */
       _sbLagePaare = items.map(function(o) {
-        return { key: o.id, klasse: sortMode === 'kunde' ? _sbKundeVon(o) : _sbLageVon(o) };   /* v3640 · Gruppenkopf je Kunde */
+        return { key: o.id, klasse: sortMode === 'kunde' ? _sbKundeVon(o) : sortMode === 'nutzung' ? _sbNutzungVon(o) : _sbLageVon(o) };   /* v3640 · Gruppenkopf je Kunde, v5270f4 je Nutzung */
       });
 
       // V63.25: Duplikat-Detection — Set aller seq_no und markieren welche doppelt vorkommen
@@ -2311,6 +2313,14 @@ async function renderSaved(opts) {
         var _kfItems = items.filter(function (o) { return o.kunde_client_id === _kf; });
         if (_kfItems.length) { items = _kfItems; _kfBand = _sbKundeFilterBand(_sbKundeVon(_kfItems[0]), _kfItems.length); }
         else _sbKundeFilterSetzen(null, true);
+      }
+      /* v5270f4 · Filter nach Nutzung (Marcel 30.11.2026: Sortierung fuer selbst genutzte Immobilien fehlt noch).
+         Ergibt der Filter nichts mehr, faellt er weg statt eine leere Liste zu zeigen. */
+      var _nf = _sbNutzungFilter();
+      if (_nf) {
+        var _nfItems = items.filter(function (o) { return _sbNutzungVon(o) === _nf; });
+        if (_nfItems.length) { _kfBand += _sbNutzungFilterBand(_nf, _nfItems.length); items = _nfItems; }
+        else _sbNutzungFilterSetzen(null, true);
       }
       list.innerHTML = _addNewBtn() + _kfBand + items.map(function(o) {
         // V63.26: KONSISTENTER Score-Pfad
@@ -2395,6 +2405,8 @@ async function renderSaved(opts) {
             } catch(e) {}
           }
         }
+        /* v5270f4 · selbst genutzt: die Karte zeigt den Haus-Score (ohne gespeicherten Haus-Score keinen Ring) */
+        if (o.nutzung === 'eigen') { var _hsL = (o.id === _currentObjKey && window.DpEigApp && DpEigApp.hausScore) ? DpEigApp.hausScore() : null; ds2Score = _hsL != null ? _hsL : _sbHausScore(o); }
         if (ds2Score != null) {
           ds2Cls = ds2Score >= 85 ? 'sbc-score-green-strong' :
                    ds2Score >= 70 ? 'sbc-score-green' :
@@ -2433,6 +2445,7 @@ async function renderSaved(opts) {
                    o.kunde_client_id ? (o.kunde_ziel === 'kunde' ? 'Kundenobjekt von ' : 'Kunde ') + _sbKundeVon(o) : ''].filter(Boolean).join(' · ') || null   /* v3202 */
         });
       }).join('');   /* v1512: der Knopf steht jetzt OBEN */
+      try { var _nfx = list.querySelector('[data-sb-nutzung-aus]'); if (_nfx) _nfx.onclick = function (e) { e.stopPropagation(); _sbNutzungFilterSetzen(null); }; } catch (eN) {}   /* v5270f4 */
       try { var _kfx = list.querySelector('[data-sb-kunde-aus]'); if (_kfx) _kfx.onclick = function (e) { e.stopPropagation(); _sbKundeFilterSetzen(null); }; } catch (_e) {}
       _sbLageKoepfeEinsetzen(list);   /* v1982 */
       list.querySelectorAll('.sb-card').forEach(function(el) {
@@ -2472,11 +2485,12 @@ async function renderSaved(opts) {
         try { d = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) {}
         return { id: k, seq_no: d.seq_no || d._seq || k, updated_at: d._at || 0,
                  kaufdat: d.kaufdat || (d.data && d.data.kaufdat) || null,
-                 lageklasse: d.lageklasse || (d.data && d.data.lageklasse) || null };
+                 lageklasse: d.lageklasse || (d.data && d.data.lageklasse) || null,
+                 nutzung: d._nutzung || null, haus_score: d._haus_score != null ? d._haus_score : null };   /* v5270f4 */
       });
       _lokal.sort(_sbVergleich(_sbSortModus()));
       _sbLagePaare = _lokal.map(function (o) {
-        return { key: o.id, klasse: _sbLageVon(o) };
+        return { key: o.id, klasse: _sbSortModus() === 'nutzung' ? _sbNutzungVon(o) : _sbLageVon(o) };   /* v5270f4 */
       });
       keys = _lokal.map(function (o) { return o.id; });
 
@@ -2520,8 +2534,8 @@ async function renderSaved(opts) {
         dscr: (window.Dscr && Dscr.ausGespeichert ? Dscr.ausGespeichert(d) : d._kpis_dscr),   /* v3031 */
         bmy: d._kpis_bmy,
         ltv: d._kpis_ltv,                     // V110: LTV für Toggle DSCR↔LTV
-        ds2Score: ds2Score,
-        ds2ScoreCls: ds2Cls,
+        ds2Score: d._nutzung === 'eigen' ? _sbHausScore({ haus_score: d._haus_score }) : ds2Score,   /* v5270f4 */
+        ds2ScoreCls: d._nutzung === 'eigen' ? _sbScoreKlasse(_sbHausScore({ haus_score: d._haus_score })) : ds2Cls,
         eigen: d._nutzung === 'eigen',        // v5200e2
         showInvestor: showInvestorLs,         // V63.25 NEU
         canDs2: hasDs2FeatureLs,              // V63.25: Plan kann DS2
@@ -5275,8 +5289,14 @@ window._toggleSbcDscr = function(card) {
    Kundenobjekte des Partners nach Kundennummer, mit Gruppenkopf je Kunde, eigene Objekte dahinter. Im Menue erscheint
    er nur, wenn die Liste ein Kundenobjekt enthaelt (oder er schon gewaehlt ist). Dazu ein Filter „Kunde zeigen“
    (dp_sb_kunde) im selben Menue. Wie bei `lage` steht das aktive Objekt nicht zwingend oben. */
-var _SB_MODI = ['recent', 'id', 'kaufdat', 'lage', 'kunde'];
+/* v5270f4 · Modus `score` (hoechster zuerst; selbst genutzte Objekte mit dem Haus-Score, vermietete mit dem
+   gespeicherten Investor- bzw. DealPilot-Score, ohne Score nach hinten) und Modus `nutzung` (Gruppen Vermietet
+   und Selbst genutzt, je Gruppe zuletzt bearbeitet zuerst). `nutzung` erscheint im Menue nur, wenn die Liste ein
+   selbst genutztes Objekt enthaelt. Dazu ein Filter Nutzung zeigen (dp_sb_nutzung) im selben Menue. */
+var _SB_MODI = ['recent', 'id', 'kaufdat', 'lage', 'score', 'nutzung', 'kunde'];
 var _SB_MODI_TEXT = {
+  score:   { wort: 'Score',              icon: 'i-gauge' },
+  nutzung: { wort: 'Nutzung',            icon: 'i-home' },
   recent:  { wort: 'Zuletzt bearbeitet', icon: 'i-clock' },
   id:      { wort: 'Objekt-ID',          icon: 'i-hash' },
   kaufdat: { wort: 'Kaufdatum',          icon: 'i-calendar' },
@@ -5309,6 +5329,42 @@ function _sbKundenInListe() {
   l.forEach(function (o) { if (o.kunde_client_id && !seen[o.kunde_client_id]) { seen[o.kunde_client_id] = 1; out.push({ id: o.kunde_client_id, text: _sbKundeVon(o), nr: o.kunde_nr || '' }); } });
   out.sort(function (a, b) { return String(a.nr || a.text).localeCompare(String(b.nr || b.text), 'de', { numeric: true, sensitivity: 'base' }); });
   return out;
+}
+
+/* v5270f4 · Nutzung und Score eines Listeneintrags */
+function _sbNutzungVon(o) { return o && (o.nutzung === 'eigen' || (o.data && o.data._nutzung === 'eigen')) ? 'eigen' : 'vermietet'; }
+function _sbHausScore(o) {
+  var v = o ? o.haus_score : null;
+  if (v == null || v === '') return null;
+  v = Number(v);
+  return isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : null;
+}
+function _sbScoreKlasse(x) {
+  return x == null ? '' : x >= 85 ? 'sbc-score-green-strong' : x >= 70 ? 'sbc-score-green' : x >= 50 ? 'sbc-score-gold' : 'sbc-score-red';
+}
+function _sbScoreVon(o) {
+  if (_sbNutzungVon(o) === 'eigen') return _sbHausScore(o);
+  var v = o.ds2_score_persist != null ? o.ds2_score_persist : o.dealpilot_score;
+  if (v == null || v === '') return null;
+  v = Number(v);
+  return isFinite(v) ? v : null;
+}
+function _sbNutzungFilter() {
+  try { var v = localStorage.getItem('dp_sb_nutzung'); return v === 'eigen' || v === 'vermietet' ? v : null; } catch (e) { return null; }
+}
+function _sbNutzungFilterSetzen(v, still) {
+  try { if (v) localStorage.setItem('dp_sb_nutzung', v); else localStorage.removeItem('dp_sb_nutzung'); } catch (e) {}
+  if (!still && typeof renderSaved === 'function') renderSaved();
+}
+window._sbNutzungFilterSetzen = _sbNutzungFilterSetzen;
+function _sbNutzungFilterBand(v, n) {
+  return '<div class="sb-lage-kopf sb-kunde-filter sb-nutzung-filter" data-lage="nutzung-filter" style="display:flex;align-items:center;gap:6px">' +
+    '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Nur ' + (v === 'eigen' ? 'selbst genutzte' : 'vermietete') + ' Objekte (' + n + ')</span>' +
+    '<button type="button" data-sb-nutzung-aus="1" title="Filter aufheben" aria-label="Nutzungsfilter aufheben" style="border:0;background:none;color:inherit;cursor:pointer;font:600 13px/1 Inter,sans-serif;padding:0 2px">×</button></div>';
+}
+function _sbEigenInListe() {
+  var l = (_renderCache && _renderCache.items) || [];
+  return l.some(function (o) { return _sbNutzungVon(o) === 'eigen'; });
 }
 
 function _sbSortModus() {
@@ -5347,7 +5403,7 @@ function _sbKaufdatZahl(o) {
 function _sbVergleich(modus) {
   return function (a, b) {
     /* Aktives Objekt zuerst - ausser im Lage- und Kunden-Modus, siehe Kommentar oben */
-    if (modus !== 'lage' && modus !== 'kunde') {
+    if (modus !== 'lage' && modus !== 'kunde' && modus !== 'nutzung') {
       if (a.id === _currentObjKey && b.id !== _currentObjKey) return -1;
       if (b.id === _currentObjKey && a.id !== _currentObjKey) return 1;
     }
@@ -5375,6 +5431,19 @@ function _sbVergleich(modus) {
       if (kb == null) return -1;
       return kb - ka;
     }
+    if (modus === 'score') {   /* v5270f4 · hoechster Score zuerst, ohne Score nach hinten */
+      var sca = _sbScoreVon(a), scb = _sbScoreVon(b);
+      if (sca == null && scb == null) return new Date(b.updated_at || b._at || 0) - new Date(a.updated_at || a._at || 0);
+      if (sca == null) return 1;
+      if (scb == null) return -1;
+      if (scb !== sca) return scb - sca;
+      return new Date(b.updated_at || b._at || 0) - new Date(a.updated_at || a._at || 0);
+    }
+    if (modus === 'nutzung') {   /* v5270f4 · erst vermietet, dann selbst genutzt */
+      var nua = _sbNutzungVon(a), nub = _sbNutzungVon(b);
+      if (nua !== nub) return nua === 'vermietet' ? -1 : 1;
+      return new Date(b.updated_at || b._at || 0) - new Date(a.updated_at || a._at || 0);
+    }
     if (modus === 'kunde') {
       /* v3640 · Kundenobjekte nach Kundennummer (zahlenbewusst), eigene Objekte dahinter; je Kunde zuletzt bearbeitet zuerst */
       var kaa = _sbKundeVon(a), kbb = _sbKundeVon(b);
@@ -5400,7 +5469,7 @@ function _sbVergleich(modus) {
    erweitern hiesse, denselben Eingriff doppelt zu fuehren. */
 function _sbLageKoepfeEinsetzen(list) {
   var _modus = _sbSortModus();
-  if (_modus !== 'lage' && _modus !== 'kunde') return 0;
+  if (_modus !== 'lage' && _modus !== 'kunde' && _modus !== 'nutzung') return 0;
   if (!list || !_sbLagePaare.length) return 0;
   var map = {};
   _sbLagePaare.forEach(function (p) { map[p.key] = p.klasse; });
@@ -5412,6 +5481,14 @@ function _sbLageKoepfeEinsetzen(list) {
     if (letzte !== null && k === letzte) continue;
     letzte = k;
     var h = document.createElement('div');
+    if (_modus === 'nutzung') {   /* v5270f4 */
+      h.className = 'sb-lage-kopf sb-nutzung-kopf';
+      h.setAttribute('data-nutzung', k || 'vermietet');
+      h.textContent = k === 'eigen' ? 'Selbst genutzt' : 'Vermietet';
+      karten[i].parentNode.insertBefore(h, karten[i]);
+      gesetzt++;
+      continue;
+    }
     if (_modus === 'kunde') {   /* v3640 */
       h.className = 'sb-lage-kopf sb-kunde-kopf' + (k ? '' : ' sb-lage-kopf-ohne');
       h.setAttribute('data-kunde', k || 'ohne');
@@ -5452,8 +5529,10 @@ function toggleSidebarSortMenu(ev) {
   m.setAttribute('role', 'menu');
   var html = '<div class="sb-sort-menu-kopf">Sortieren nach</div>';
   var _kunden = _sbKundenInListe();   /* v3640 */
+  var _eigenDa = _sbEigenInListe();   /* v5270f4 */
   _SB_MODI.forEach(function (k) {
     if (k === 'kunde' && !_kunden.length && aktiv !== 'kunde') return;
+    if (k === 'nutzung' && !_eigenDa && aktiv !== 'nutzung') return;   /* v5270f4 */
     var d = _SB_MODI_TEXT[k];
     html += '<button type="button" class="sb-sort-opt' + (k === aktiv ? ' aktiv' : '')
       + '" data-sort="' + k + '" role="menuitem">'
@@ -5462,6 +5541,19 @@ function toggleSidebarSortMenu(ev) {
       + (k === aktiv ? '<svg class="sb-sort-haken" width="13" height="13"><use href="#i-check"/></svg>' : '')
       + '</button>';
   });
+  /* v5270f4 · Filter nach Nutzung, nur wenn die Liste ein selbst genutztes Objekt enthaelt */
+  if (_eigenDa || _sbNutzungFilter()) {
+    var _nfa = _sbNutzungFilter();
+    html += '<div class="sb-sort-menu-kopf">Nutzung zeigen</div>';
+    [{ id: '', text: 'Alle Objekte' }, { id: 'vermietet', text: 'Vermietet' }, { id: 'eigen', text: 'Selbst genutzt' }].forEach(function (x) {
+      var an = (x.id || null) === (_nfa || null);
+      html += '<button type="button" class="sb-sort-opt' + (an ? ' aktiv' : '') + '" data-nutzung="' + x.id + '" role="menuitem">'
+        + '<svg width="13" height="13" aria-hidden="true"><use href="#i-home"/></svg>'
+        + '<span>' + x.text + '</span>'
+        + (an ? '<svg class="sb-sort-haken" width="13" height="13"><use href="#i-check"/></svg>' : '')
+        + '</button>';
+    });
+  }
   /* v3640 · Filter nach Kunde */
   if (_kunden.length) {
     var _kfa = _sbKundeFilter();
@@ -5492,6 +5584,7 @@ function toggleSidebarSortMenu(ev) {
     if (!b) return;
     e.stopPropagation();
     if (b.hasAttribute('data-kunde')) { _sbMenueZu(); _sbKundeFilterSetzen(b.getAttribute('data-kunde') || null); return; }   /* v3640 */
+    if (b.hasAttribute('data-nutzung')) { _sbMenueZu(); _sbNutzungFilterSetzen(b.getAttribute('data-nutzung') || null); return; }   /* v5270f4 */
     setSidebarSort(b.getAttribute('data-sort'));
     _sbMenueZu();
   });
