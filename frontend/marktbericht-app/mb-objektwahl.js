@@ -253,6 +253,7 @@
     if (/doppelhaus|dhh/.test(s)) return 'DHH';
     if (/reihenhaus|reihen|\brh\b/.test(s)) return 'RH';
     if (/eigentumswohnung|etw|wohnung|whg|apartment/.test(s)) return 'ETW';
+    if (/zweifamilien|zfh/.test(s)) return 'ZFH';   /* D3 */
     if (/einfamilien|efh/.test(s)) return 'EFH';
     if (/mehrfamilien|mfh/.test(s)) return 'MFH';
     if (/buero|b\u00fcro/.test(s)) return 'BUERO';

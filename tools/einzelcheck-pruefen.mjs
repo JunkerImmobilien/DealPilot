@@ -1337,7 +1337,8 @@ for (const [teil, was, ueber] of GEGEN) {
   const gW = ecW.grundSauber({ art: 'MFH', einheiten: 8, kp: 900000 });
   if (gW.einheiten === 8) ok('Grundangaben: Wohnungszahl wird angenommen'); else fehl('Grundangaben: Wohnungszahl fällt weg');
   if (ecW.grundSauber({ einheiten: 0 }).einheiten == null) ok('Grundangaben: Wohnungszahl 0 fällt weg'); else fehl('Grundangaben: Wohnungszahl 0 angenommen');
-  if (/class="ec-we-feld"' \+ \(g\.art === 'MFH' \? '' : ' hidden'\)/.test(frontW) && /einheiten: v\('ecgArt'\) === 'MFH' \? zahlAus\(v\('ecgWe'\)\) : null/.test(frontW)) ok('Formular: Anzahl Wohnungen nur beim Mehrfamilienhaus'); else fehl('Formular: Wohnungszahl fehlt oder gilt für jede Objektart');
+  /* D3 · 30.11.2026: Wohnungszahl bei MFH, ZFH, DHH und EFH (Einliegerwohnung), nie bei ETW, RH oder Gewerbe */
+  if (/class="ec-we-feld"' \+ \(\/\^\(MFH\|ZFH\|DHH\|EFH\)\$\/\.test\(g\.art \|\| ''\)/.test(frontW) && /einheiten: \/\^\(MFH\|ZFH\|DHH\|EFH\)\$\/\.test\(v\('ecgArt'\)\) \? zahlAus\(v\('ecgWe'\)\) : null/.test(frontW)) ok('Formular: Anzahl Wohnungen bei MFH, ZFH, DHH und EFH'); else fehl('Formular: Wohnungszahl fehlt oder gilt für jede Objektart');
   if (/sessionStorage\.setItem\('dp_ec_adr'/.test(frontW) && !/localStorage\.setItem\('dp_ec_adr'/.test(frontW) && /x\.t === tokenLesen\(\)/.test(frontW)) ok('Anschrift: nur im Browser-Tab, je Kauf'); else fehl('Anschrift: falsch gemerkt');
   const mbW = ecW.mbEingabe({ art: 'MFH', einheiten: 8, plz: '32052' }, '').dealpilot, mbE = ecW.mbEingabe({ art: 'ETW', plz: '32052' }, '').dealpilot;
   if (mbW.einheiten === 8 && mbW.ausst === 'normal' && !mbE.ausst) ok('Marktbericht: MFH mit Wohnungszahl und Ausstattung Normal (Standardstufe), ETW ohne'); else fehl('Marktbericht: MFH ohne Wohnungszahl oder Ausstattung');

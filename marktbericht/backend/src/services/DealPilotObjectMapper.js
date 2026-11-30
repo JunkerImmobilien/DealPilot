@@ -604,7 +604,12 @@ export const DealPilotObjectMapper = {
       abschlag_deckel_pct: dez(pick(d, ['abschlag_deckel_pct'])),   /* v3043 */
       angebot_abschlag_pct: dez(pick(d, ['angebot_abschlag_pct'])),   /* v2367 · eigener Angebotsabschlag */
       nhk_typ: (function () {
-        const h = pick(d, ['nhk_haus']), g = pick(d, ['nhk_geschosse']), dd = pick(d, ['nhk_dach']);
+        let h = pick(d, ['nhk_haus']);
+        const g = pick(d, ['nhk_geschosse']), dd = pick(d, ['nhk_dach']);
+        /* D3 · 30.11.2026: Eine Doppelhaushälfte ist nach NHK 2010 (Anlage 4 ImmoWertV) immer Hausform 2
+           „Doppel- und Reihenendhäuser". Ohne Angabe fehlte der Gebäudetyp, und der Sachwert rechnete nicht.
+           Beim Reihenhaus bleibt die Lücke: End- (2) oder Mittelhaus (3) entscheidet nur der Nutzer. */
+        if (!h && /dhh|doppel/.test(String(pick(d, ['objart', 'objektart']) || '').toLowerCase())) h = '2';
         return (h && g != null && g !== '' && dd) ? (String(h) + '.' + String(g) + String(dd)) : null;
       })(),
       /* v2396 · Reihenend- oder Reihenmittelhaus fuer die Zweigwahl des

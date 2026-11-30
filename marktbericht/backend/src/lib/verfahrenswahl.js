@@ -160,7 +160,9 @@ export function fuehrendesVerfahren({ objektart, wohneinheiten = null, nutzung =
   const eigen = /eigen|selbst/i.test(String(nutzung || ''));
 
   const istWohnung = /etw|eigentumswohnung|wohnung|whg/.test(s);
-  const istHaus = /efh|zfh|einfamilien|zweifamilien|doppel|reihe|haus/.test(s) && !istWohnung;
+  /* D3 · 30.11.2026: die Kuerzel dhh, rh, reh, rmh fehlten. Aus der Marktbericht-App kommt die Objektart als
+     Kuerzel („DHH“, „RH“), und beide fielen in „Objektart ohne feste Verfahrensregel“ statt in den Sachwert. */
+  const istHaus = /efh|zfh|einfamilien|zweifamilien|doppel|reihe|haus|\bdhh\b|\brh\b|\breh\b|\brmh\b/.test(s) && !istWohnung;
   const istMfh = /mfh|mehrfamilien/.test(s);
   const istGewerbe = /gewerbe|buero|büro|handel|industrie|halle/.test(s);
 

@@ -3746,6 +3746,7 @@ button[onclick="QcApp.openQc6Settings()"] { display:none !important; }
           <option value="">– bitte wählen –</option>
           <option value="ETW">Eigentumswohnung</option>
           <option value="EFH">Einfamilienhaus</option>
+          <option value="ZFH">Zweifamilienhaus</option><!-- D3 · 30.11.2026 -->
           <option value="MFH">Mehrfamilienhaus</option>
           <option value="DHH">Doppelhaushälfte</option>
           <option value="RH">Reihenhaus</option>
@@ -7923,7 +7924,9 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
       var hs = document.getElementById("qc_hg_split"); if (!hs) return;
       if (!hs._nulBound) { hs._nulBound = 1; hs.addEventListener("input", function(){ if (hs.dataset.nulAuto === "1") hs.dataset.nulAuto = ""; else hs.dataset.userSet = "1"; }); }
       var art = ((document.getElementById("qc_objektart") || {}).value || "").toUpperCase();
-      var ef = document.getElementById("qc_einheiten_feld"); if (ef) ef.hidden = art !== "MFH";
+      /* D3 · Wohnungen auch beim ZFH (Vorgabe 2), bei DHH und EFH (Einliegerwohnung, Vorgabe 1) */
+      var ef = document.getElementById("qc_einheiten_feld"); if (ef) ef.hidden = !/^(MFH|ZFH|DHH|EFH)$/.test(art);
+      var eIn = document.getElementById("qc_einheiten"); if (eIn) eIn.placeholder = art === "MFH" ? "6" : (art === "ZFH" ? "2" : "1");
       if (hs.dataset.userSet === "1") return;
       var BP = window.parent && window.parent.DealPilotBwkProfil; if (!BP || !BP.nulAnteil) return;
       var p = BP.lesen ? BP.lesen() : null, S = BP.STANDARD || {};
@@ -8652,7 +8655,11 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     /* v5140 · zuerst die gemeinsame Kette (Mietspiegel bzw. Naeherung), nur ohne sie wie bisher aus der Angebotsmiete */
     var _einh = 0; try { var _ee = document.getElementById('qc_einheiten'); _einh = n(i.einheiten || (_ee && _ee.value)); } catch (e) {}
     var _art = String(i.objektart || '');
-    var _wflE = (_art === 'MFH' && _einh > 1) ? wfl / _einh : wfl;
+    /* D3 · 30.11.2026: auch ZFH, DHH und EFH mit Einliegerwohnung rechnen die Miete je Wohnung nach ihrer Größe.
+       Ein ZFH ohne Angabe hat zwei Wohnungen. Vorher fiel ein ZFH mit 195 m² als EINE Wohnung in die schwache
+       Zensus-Klasse ab 180 m² (Bückeburg: 4,10 statt 5,95 €/m²). */
+    if (_art === 'ZFH' && !(_einh > 0)) _einh = 2;
+    var _wflE = (/^(MFH|ZFH|DHH|EFH|RH)$/.test(_art) && _einh > 1) ? wfl / _einh : wfl;
     var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, _wflE, _art)) : null;
     var vglA = (!msV && mm>0 && wfl>0 && Km.vglAusAngebot) ? Km.vglAusAngebot(mm/wfl, abS) : null;
     var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm>0 && wfl>0) ? Math.round(mm/wfl*100)/100 : null));

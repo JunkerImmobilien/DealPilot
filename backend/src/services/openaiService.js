@@ -3583,7 +3583,7 @@ async function extractExpose(text, opts) {
     '  - grundstuecksflaeche: Zahl in m² (nur bei Häusern relevant)',
     '  - baujahr: 4-stellige Jahreszahl',
     '  - sanierungsjahr: 4-stellige Jahreszahl falls eine Sanierung erwähnt wird',
-    '  - objektart: einer von: "Wohnung", "Eigentumswohnung", "Einfamilienhaus", "Mehrfamilienhaus", "Reihenhaus", "Doppelhaushälfte", "Gewerbe"',
+    '  - objektart: einer von: "Wohnung", "Eigentumswohnung", "Einfamilienhaus", "Zweifamilienhaus", "Mehrfamilienhaus", "Reihenhaus", "Doppelhaushälfte", "Gewerbe". Ein Haus mit genau zwei Wohnungen ist ein "Zweifamilienhaus"; eine Doppelhaushälfte bleibt "Doppelhaushälfte", auch mit Einliegerwohnung',   /* D3 */
     '  - zimmer: Zahl (z.B. 3 oder 3.5)',
     '  - nettokaltmiete: Zahl in Euro/MONAT (falls vermietet oder Mieteinnahmen erwähnt). Nennt das Exposé nur eine JAHRES-Miete (z. B. "Mieteinnahmen p.a.", "Jahresnettokaltmiete", "IST-Miete/Jahr"), teile sie durch 12',
     /* v3670 · Wohnungsmiete getrennt von Stellplatz/Garage und Kuechenzuschlag: der Mietvergleich je m² gilt nur fuer die Wohnung */
@@ -3591,7 +3591,7 @@ async function extractExpose(text, opts) {
     '  - stellplatz_miete_monat: Zahl in Euro/MONAT (Miete für Stellplatz/Garage/Tiefgarage, nur falls genannt)',
     '  - kueche_miete_monat: Zahl in Euro/MONAT (gesondert vereinbarte Küchen- oder Möblierungsmiete, nur falls genannt; eine Einbauküche ohne eigenen Betrag ist KEINE)',
     '  - zusatz_miete_monat: Zahl in Euro/MONAT (sonstige Zusatzeinnahmen neben der Wohnungsmiete, z. B. Werbefläche, Keller, nur falls genannt)',
-    '  - wohneinheiten: Anzahl der Wohneinheiten im Gebäude (Zahl; beim Mehrfamilienhaus die Zahl der Wohnungen, bei einer Eigentumswohnung die Wohnungen der Anlage, falls genannt)',
+    '  - wohneinheiten: Anzahl der Wohneinheiten im Gebäude (Zahl; beim Mehrfamilienhaus die Zahl der Wohnungen, beim Zweifamilienhaus 2, bei einem Haus mit Einliegerwohnung 2, bei einer Eigentumswohnung die Wohnungen der Anlage, falls genannt)',   /* D3 */
     '  - kaeuferprovision_pct: Maklerprovision des KÄUFERS in Prozent inkl. MwSt (z. B. 3.57); 0, wenn "provisionsfrei" oder "keine Käuferprovision"; weglassen, wenn nichts dazu steht',
     '  - nebenkosten: Zahl in Euro/Monat (Nebenkosten, BK)',
     '  - hausgeld: Zahl in Euro/Monat (nur bei ETW)',
@@ -3769,7 +3769,7 @@ async function extractMarketData(text, opts) {
     '  - adresse: vollständige Adresse des bewerteten Objekts als String. Nennt das Dokument keine Straße, dann nur "PLZ Ort" und nie einen Stadtteil als Straße',   /* v5430q1 */
     '  - plz: STRING mit 5 Ziffern, führende Null behalten (z.B. "04275")',
     '  - ort: Stadt/Gemeinde',
-    '  - objektart: einer von "Wohnung","Eigentumswohnung","Einfamilienhaus","Mehrfamilienhaus","Reihenhaus","Doppelhaushälfte"',
+    '  - objektart: einer von "Wohnung","Eigentumswohnung","Einfamilienhaus","Zweifamilienhaus","Mehrfamilienhaus","Reihenhaus","Doppelhaushälfte"',   /* D3 */
     '  - wohnflaeche: Zahl in m²',
     '  - grundstuecksflaeche: Zahl in m² (bei Häusern)',
     '  - baujahr: 4-stellige Jahreszahl',

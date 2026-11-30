@@ -144,7 +144,11 @@ export function vergleichsfaktor({
   const wfl = Number(wohnflaeche_qm);
   const gem = String(gemeinde || '').trim();
   const istWohnung = /etw|eigentumswohnung|wohnung|whg/i.test(String(objektart || ''));
-  const istHaus = /efh|zfh|einfamilien|zweifamilien|haus/i.test(String(objektart || ''));
+  /* D3 · 30.11.2026: Abschnitt 5.1.2 gilt nur fuer FREISTEHENDE Ein- und Zweifamilienhaeuser. Doppelhaushaelften
+     und Reihenhaeuser fuehrt der Ausschuss dort nicht; bis hier fielen sie ueber „haus“ (Doppelhaus…) hinein. */
+  const _oaVf = String(objektart || '');
+  const istHaus = /efh|zfh|einfamilien|zweifamilien|haus/i.test(_oaVf)
+    && !/dhh|doppel|\brh\b|reihen|\breh\b|\brmh\b/i.test(_oaVf);
 
   if (!(wfl > 0) || !(Number(baujahr) > 1500)) {
     return { verfuegbar: false, grund: 'angaben_fehlen' };

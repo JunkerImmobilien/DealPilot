@@ -57,7 +57,17 @@ export function zensusKlasse(auspraegung) {
  * zeilen: [{ dimension: 'gesamt'|'baujahr'|'flaeche', auspraegung, auspraegung_text, wert, gebiet_name }]
  * → { name, gesamt, baujahr: { klasse, wert } | null, flaeche: { klasse, wert } | null }
  */
-export function zensusBlock(zeilen, baujahr, wfl) {
+/** D3 · Ab dieser Wohnfläche rechnet ein Haus als eine Wohnung mit der Zensus-Größenklasse unter 180 m² */
+export const HAUS_GROSS_AB_QM = 180;
+
+/** D3 · Objektart eines Hauses (EFH, ZFH, DHH, RH, auch als Wort) — für die Ersatzklasse ab 180 m² */
+export function istHausArt(art) {
+  const s = String(art || '').toLowerCase().trim();
+  if (!s || /mfh|mehrfam|etw|wohnung|gewerbe|gesch/.test(s)) return false;
+  return /^(efh|zfh|dhh|rh|reh|rmh|haus)$/.test(s) || /einfamilien|zweifamilien|doppelhaus|reihenhaus|reihenend|reihenmittel/.test(s);
+}
+
+export function zensusBlock(zeilen, baujahr, wfl, opts) {
   const z = Array.isArray(zeilen) ? zeilen : [];
   const g = z.find((r) => r && r.dimension === 'gesamt');
   const bj = num(baujahr), fl = num(wfl);
@@ -68,6 +78,24 @@ export function zensusBlock(zeilen, baujahr, wfl) {
       const k = zensusKlasse(r.auspraegung);
       return k && x >= k.von && (k.bis === null || x <= k.bis);
     });
+    /* D3 · 30.11.2026 (Marcel: „fängt die nächstkleinere Größenklasse die schwache Zensus-Klasse ab 180 m² ab"):
+       Ein HAUS, das als eine Wohnung vermietet wird, landet mit 180 m² und mehr in der obersten, nach oben offenen
+       Größenklasse. Sie beruht in kleinen Gemeinden auf sehr wenigen Wohnungen (Bückeburg: 4,10 gegen 5,95 €/m²
+       eine Klasse darunter). Für Häuser zählt dann die nächstkleinere Klasse, ausgewiesen als Ersatz. Wohnungen
+       im MFH bleiben unberührt, dort kommt die Wohnungsgröße aus den Einheiten. */
+    /* Gemessen 30.11.2026 an Bückeburg: der Zensus teilt dort in „180 bis 199" (3,98) und „200 und mehr" (3,85),
+       160 bis 179 liegt bei 5,04 €/m². Die Grenze ist deshalb 180 m², nicht nur die offene Klasse. */
+    if (r && dim === 'flaeche' && opts && opts.haus && x >= HAUS_GROSS_AB_QM) {
+      const k = zensusKlasse(r.auspraegung);
+      if (k && k.von >= HAUS_GROSS_AB_QM) {
+        const darunter = z.filter((q) => q && q.dimension === 'flaeche' && num(q.wert) > 0)
+          .map((q) => ({ q, k: zensusKlasse(q.auspraegung) }))
+          .filter((x) => x.k && x.k.bis !== null && x.k.bis < HAUS_GROSS_AB_QM)
+          .sort((a, b) => b.k.von - a.k.von)[0];
+        if (darunter) return { klasse: darunter.q.auspraegung_text || darunter.q.auspraegung, wert: num(darunter.q.wert),
+          ersatz_fuer: r.auspraegung_text || r.auspraegung };
+      }
+    }
     return r && num(r.wert) > 0 ? { klasse: r.auspraegung_text || r.auspraegung, wert: num(r.wert) } : null;
   };
   return {
@@ -142,7 +170,9 @@ export function naeherungFuer(param, zeilen, objekt) {
   const hinweise = [];
   const leer = (h) => ({ qm: null, quelle_art: 'dealpilot_naeherung', hinweise: hinweise.concat(h), stand: p.stand || null });
   if (!p.modell || !(num(p.faktor) > 0)) return leer('DealPilot-Näherung nicht kalibriert');
-  const b = zensusBlock(zeilen, o.baujahr, o.wfl);
+  const b = zensusBlock(zeilen, o.baujahr, o.wfl, { haus: !!o.haus });   /* D3 */
+  if (b.flaeche && b.flaeche.ersatz_fuer) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: gerechnet mit der Größenklasse '
+    + klTxt(b.flaeche.klasse) + ', weil die Zensus-Klasse ' + klTxt(b.flaeche.ersatz_fuer) + ' in der Gemeinde auf sehr wenigen Wohnungen beruht');
   if (!(b.gesamt > 0)) return leer('keine Zensus-Bestandsmiete für die Gemeinde, keine Näherung');
   const ff = faktorFuer(p, o.marktlage);
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');
@@ -238,6 +268,7 @@ export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
   let zeilen = null;
   try { zeilen = await holeZeilen(satz.ags); } catch (e) { zeilen = null; }
   satz.naeherung = naeherungFuer(p, zeilen, { baujahr: q.baujahr, wfl: q.wfl, marktlage: q.marktlage || null, ags: satz.ags, mod_punkte: q.mod_punkte,   /* MM6 */
+    haus: istHausArt(q.objektart),   /* D3 */
     marktmiete: marktmieteFuer(marktmieteParameter(), satz.ags) });   /* v5110 */
   return satz;
 }

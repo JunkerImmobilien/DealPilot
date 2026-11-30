@@ -765,7 +765,7 @@ export const ReportOrchestrator = {
           /* v1071-WZUS-6 · Ohne diesen Parameter blieb die Pruefung im Modul
            * wirkungslos — der Weg von A nach B, den node --check nie findet. */
           ags: ref.ags || null,
-          objektart: ref.property_type, gemeinde: _gem4,
+          objektart: ref.property_subtype || ref.property_type, gemeinde: _gem4,   /* D3 · Hausart (dhh/rh) statt nur „haus“ */
           baujahr: ref.build_year, wohnflaeche_qm: ref.living_area,
           wohneinheiten: ref.units, grundstuecksflaeche_qm: ref.plot_area,
           erstverkauf: /erstbezug|neubau|erstverkauf/i.test(String(ref.baustatus || '')),

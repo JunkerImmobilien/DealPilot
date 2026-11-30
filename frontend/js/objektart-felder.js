@@ -194,6 +194,16 @@
     if (!sel._dpOaWired) {
       sel._dpOaWired = 1;
       sel.addEventListener('change', anwenden);
+      /* D3 · 30.11.2026: Wer „Doppelhaushälfte" WÄHLT, bekommt die NHK-Hausform 2 „Doppelhaus / Reihenendhaus"
+         vorbelegt (Anlage 4 ImmoWertV), aber nur, wenn das Feld leer ist. Nur beim Wechsel durch den Nutzer,
+         nie beim Laden: ein gespeichertes Objekt ändert sich nicht still. */
+      sel.addEventListener('change', function () {
+        var h = el('nhk_haus');
+        if (sel.value === 'DHH' && h && !h.value) {
+          h.value = '2';
+          try { h.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+        }
+      });
     }
     anwenden();
     return true;

@@ -32,6 +32,17 @@
   /* v2824 · GEW dazu (Marcel 22.10.2026: „das soll man auch machen können“) - Gewerbe-/
      Industriegebaeude mit Gewerbeeinheiten je Nutzungsart, wie das Geschaeftshaus. */
   var ARTEN_MIT_EINHEITEN = { MFH: 1, ZFH: 1, GESCH: 1, BUERO: 1, HOTEL: 1, GEW: 1 };
+  /* D3 · 30.11.2026 (Marcel: „wie bei MFH auch beide Einheiten angeben können, mit allem"): Doppelhaushälfte und
+     Einfamilienhaus können Einheiten tragen (Einliegerwohnung, beide Hälften als ein Objekt). OPTIONAL heißt: der
+     Knopf „Einheiten erfassen" erscheint, aber alles andere (Miteigentumsanteil, Zimmer als Summe, Rechnung je
+     Wohnung) gilt erst, wenn wirklich Einheiten erfasst sind. Ein Haus ohne Einheiten bleibt genau, wie es war. */
+  var ARTEN_EINHEITEN_OPTIONAL = { DHH: 1, EFH: 1 };
+  function artErlaubt(art) { return !!(ARTEN_MIT_EINHEITEN[art] || ARTEN_EINHEITEN_OPTIONAL[art]); }
+  function artAktiv(art) {
+    if (ARTEN_MIT_EINHEITEN[art]) return true;
+    if (!ARTEN_EINHEITEN_OPTIONAL[art]) return false;
+    try { return !!((daten().einheiten || []).length); } catch (e) { return false; }
+  }
   /* v2824 · Art einer NEUEN Einheit: im Gewerbe-/Industriegebaeude Gewerbe, sonst Wohnen. */
   function standardArt() { return ((el('objart') && el('objart').value) || '') === 'GEW' ? 'gewerbe' : 'wohnen'; }
   var ZUSTAND = [['', '–'], ['5', 'neuwertig'], ['4', 'modernisiert'], ['3', 'gepflegt'], ['2', 'renovierungsbed.'], ['1', 'sanierungsbed.']];
@@ -292,7 +303,7 @@
       f.appendChild(k);
     }
     objektfelderNachArt(art);
-    if (!ARTEN_MIT_EINHEITEN[art]) { k.innerHTML = ''; k.style.display = 'none'; return; }
+    if (!artErlaubt(art)) { k.innerHTML = ''; k.style.display = 'none'; return; }   /* D3 */
     var d = daten(), n = d.einheiten.length;
     k.style.display = '';
     /* v3236 · Marcel 09.11.2026: „Dann haben wir einmal Einheiten bearbeiten und Einheiten
@@ -337,11 +348,14 @@
   }
   function objektfelderNachArt(art) {
     art = art || ((el('objart') && el('objart').value) || '');
-    var mitEinheiten = !!ARTEN_MIT_EINHEITEN[art];
+    var mitEinheiten = artAktiv(art);   /* D3 · optionale Arten erst mit erfassten Einheiten */
+    /* D3 · den Miteigentumsanteil fasst nur die feste Liste an: eine Doppelhaushälfte kann geteiltes Eigentum
+       nach WEG sein (MEA 50 %), der wird hier nie still auf 100 gesetzt. */
+    var meaAnfassen = !!ARTEN_MIT_EINHEITEN[art];
 
     var meaBox = feldBox('mea'), mea = el('mea');
-    if (meaBox) meaBox.style.display = mitEinheiten ? 'none' : '';
-    if (mea && mitEinheiten && String(mea.value).trim() !== '100') {
+    if (meaBox && meaAnfassen) meaBox.style.display = mitEinheiten ? 'none' : '';
+    if (mea && meaAnfassen && mitEinheiten && String(mea.value).trim() !== '100') {
       mea.value = '100';
       try { mea.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
     }
@@ -1355,11 +1369,11 @@
   }
   function hatEinheiten() {
     var art = (el('objart') && el('objart').value) || '';
-    return !!ARTEN_MIT_EINHEITEN[art] && !!((daten().einheiten || []).length);
+    return artErlaubt(art) && !!((daten().einheiten || []).length);   /* D3 */
   }
   function hausPunkte() {
     var art = (el('objart') && el('objart').value) || '';
-    if (!ARTEN_MIT_EINHEITEN[art]) return null;
+    if (!artErlaubt(art)) return null;   /* D3 · ohne Einheiten folgt unten return null */
     if (modQuelle() === 'felder') return null;   /* v2540 · dann gilt das Feld mod_punkte */
     var d = daten(), list = d.einheiten || [];
     if (!list.length) return null;
@@ -2293,7 +2307,7 @@
     var host = el('mfh-istsoll');
     if (!host) return;
     var d = daten(), s = summe(d.einheiten || []), K = (window.State && window.State.kpis) || {};
-    if (!ARTEN_MIT_EINHEITEN[(el('objart') && el('objart').value) || ''] || !s.hatSoll || !(K.kp > 0)) { host.style.display = 'none'; return; }
+    if (!artAktiv((el('objart') && el('objart').value) || '') || !s.hatSoll || !(K.kp > 0)) { host.style.display = 'none'; return; }
     var ist_j = (K.nkm_j || 0), ze_j = zahl(el('ze') && el('ze').value) * 12, soll_j = s.soll * 12 + ze_j;
     var bmySoll = (window.DealKpis && typeof window.DealKpis.compute === 'function')
       ? window.DealKpis.compute({ kp: K.kp, nkm: s.soll, ze: ze_j / 12 }).bmy : null;   /* v2410 */
@@ -2383,7 +2397,7 @@
      antworten, nicht fehlen. Ohne Argument liest sie das Feld selbst. */
   function artMitEinheiten(art) {
     if (art == null) art = (el('objart') && el('objart').value) || '';
-    return !!ARTEN_MIT_EINHEITEN[art];
+    return artAktiv(art);   /* D3 · DHH/EFH zählen erst mit erfassten Einheiten als Haus mit Einheiten */
   }
   window.DpMfhEinheiten = { /* v2430: Punkte-Helfer fuer potenzial.js - keine zweite Tabelle */
     punkteVon: punkteVon, maxPunkte: maxPunkte, labelVon: labelVon, punkteObjekt: punkteObjekt, WE_IDS: WE_IDS, GEB_IDS: GEB_IDS,
