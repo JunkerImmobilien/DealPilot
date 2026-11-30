@@ -409,14 +409,18 @@
        Übernehmen-Knopf und einen Balken „+0 %“. Eine Erhöhung beginnt jetzt bei einem vollen Euro. */
     else if (so.miete != null && so.miete >= ist + 1) {
       var eigenS = /^eigene Angabe/.test(so.herkunft || ''), wirk = so.termine && so.termine.wirksam_ab;
-      z.push({ c: 'soll', t: 'Mieterhöhung', v: 'auf ' + eur(so.miete) + '/Monat' + qm(so.miete),
-        u: (so.termine ? so.termine.text : '') + (so.grenze ? ' · Grenze ' + so.grenze : '')
+      /* M1a · Entscheidung 1: groß der zulässige Wert (Vergleichsmiete der Wohnung), daneben das Maximum am Oberwert */
+      var sz = !eigenS && w.soll_zul ? w.soll_zul : null, zulM = sz && sz.miete != null ? zahl(sz.miete) : null;
+      var zulT = sz ? (zulM != null && zulM >= ist + 1 ? 'zulässig auf ' + eur(zulM) + '/Monat' + qm(zulM) : 'zulässig kein Spielraum') + ' · Maximum ' + eur(so.miete) + '/Monat' : null;
+      z.push({ c: 'soll', t: 'Mieterhöhung', v: zulT || ('auf ' + eur(so.miete) + '/Monat' + qm(so.miete)),
+        u: (sz ? 'Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum. ' : '')
+          + (so.termine ? so.termine.text : '') + (so.grenze ? ' · Grenze ' + so.grenze : '')
           + (so.vgl_qm > 0 && !eigenS ? ' · Vergleichsmiete ' + eur2(so.vgl_qm) + '/m²' + (vglKurz(so) ? ' (' + vglKurz(so) + ')' : '') : '')   /* v3246 */
           + (so.ueber_kappung > 0 ? ' · eigene Soll ' + eur(so.eigen_soll) + ' über der Kappungsgrenze — ' + eur(so.ueber_kappung) + '/Monat sind keine Erhöhung nach § 558' : '')   /* v3246 */
           + (so.umlage559 && so.umlage559.monat > 0 ? ' · darin Umlage § 559 ' + eur(so.umlage559.monat) : '')
           + (so.termine && so.termine.letzte_fehlt ? ' · letzte Erhöhung nicht eingetragen' : ''),
         tag: eigenS ? 'eigene Angabe' : 'DealPilot rechnet vor',
-        k: (eigenS || !f.sollSetzen) ? null : { lbl: 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } } });
+        k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } } });
     } else {
       /* v3860 · Marcel 19.11.2026 (Westerfeldstr. Whg. 1): „Warum steht da kein Spielraum? ... Mir ist ganz wichtig, dass immer
          hervorgeht, warum wir keinen Spielraum haben und auf was sich das bezieht." Grund + Ist + Vergleichsmiete + Quelle + Ausweg. */
@@ -435,8 +439,12 @@
     else if (br && br.gilt === false) {   /* v3356 · Prüfung B3: die 120-%-Grenze mit Zahl, wie mietanker.js zielMaximum */
       var _fo = window.DpMieteRegel ? DpMieteRegel.faktorOhne() : 1.2;   /* v3845 · Einstellung, Vorgabe 120 % */
       var _vq = zahl(so.vgl_qm) || zahl(w.vgl_qm), _og = _vq > 0 ? Math.round(_vq * _fo * 100) / 100 : 0;
+      /* M1a · Entscheidung 2 und 3: das Maximum rechnet das Backend (Marktdurchschnitt nach Abschlag, sonst Vergleichsmiete der Wohnung × Faktor) */
+      var _zmN = w.art !== 'gewerbe' ? zielMaxFuer(wfl) : null, _zN = _zmN && _zmN.ziel && _zmN.ziel.bremse_gilt === false && zahl(_zmN.ziel.neu_max_qm) > 0 ? _zmN.ziel : null;
+      if (_zN) _og = zahl(_zN.neu_max_qm);
+      var _ogS = _zN ? (_zN.grundlage_neu === 'marktmiete' ? 'DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'DealPilot rechnet mit ' + Math.round(_fo * 100) + ' % der Vergleichsmiete der Wohnung.') + (_zN.warnung && _zN.warnung.text ? ' ' + _zN.warnung.text : '') : null;
       z.push({ c: 'neu', t: 'Bei Neuvermietung', v: _og > 0 ? 'frei, bis ca. ' + eur2(_og) + '/m²' : 'frei',
-        u: (br.neubau ? br.text : 'keine Mietpreisbremse an dieser Adresse') + (_og > 0 ? '. ' + (window.DpMieteRegel ? DpMieteRegel.satz() : 'DealPilot rechnet mit 120 % der Vergleichsmiete (§ 5 WiStG).') + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen' : ''),
+        u: (br.neubau ? br.text : 'keine Mietpreisbremse an dieser Adresse') + (_og > 0 ? '. ' + (_ogS || (window.DpMieteRegel ? DpMieteRegel.satz() : 'DealPilot rechnet mit 120 % der Vergleichsmiete (§ 5 WiStG).')) + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen' : ''),
         k: (_og > 0 && f.zielSetzen) ? { lbl: 'als Zielmiete', fn: function () { f.zielSetzen(_og); } } : null });
     }
     else z.push({ c: 'neu', t: 'Bei Neuvermietung', v: 'bitte prüfen', u: (br && br.text) || '' });
@@ -1195,7 +1203,32 @@
       ['objektart', (el('objart') && el('objart').value) || '']]   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
       .filter(function (x) { return x[1] != null && String(x[1]).trim() !== ''; })
       .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(String(x[1]).trim().replace(',', '.')); });
-    return q.join('') + (window.DpMieteRegel ? DpMieteRegel.query() : '');   /* v3845 */
+    return q.join('') + (window.DpMieteRegel ? DpMieteRegel.query() : '') + msMarktQuery();   /* v3845, M1a */
+  }
+  /* M1a · Marcel 30.11.2026: ohne Mietpreisbremse ist das Maximum der Neuvermietung die Angebotsmiete der Marktbewertung
+     abzüglich des Abschlags nach Marktlage (config.js mieteAngebotAbschlag, dieselbe Stufe wie vglAusAngebot). Ohne
+     Marktbewertung oder ohne bekannten Abschlag geht nichts mit, dann rechnet das Backend Vergleichsmiete der Wohnung × Faktor. */
+  function msMarktQuery() {
+    var v = zahl(wert('ds2_marktmiete')); if (!(v > 0) || !K || !K.vglAusAngebot) return '';
+    var ab = null; try { ab = mieteAbschlag(); } catch (e) { ab = null; }
+    var s = K.vglAusAngebot(v, ab);
+    return s && !s.ohne_abschlag && s.qm > 0 ? '&markt_qm=' + s.qm : '';
+  }
+  /* M1a · Entscheidung 1 (Marcel 30.11.2026): im Bestand ZULÄSSIG ist die Vergleichsmiete der Wohnung (BGH), daneben das
+     MAXIMUM am Oberwert. Gerechnet wird weiter mit dem Maximum (msWahl 'oben', Marcel 13.11.2026), hier nur die zweite
+     Rechnung derselben Kette mit der Vergleichsmiete der Wohnung aus dem mb-Backend (ziel_maximum.bestand_zulaessig_qm).
+     Nur wenn die Vergleichsmiete aus Mietspiegel-Register oder DealPilot-Näherung kommt, nie gegen eine eigene Angabe. */
+  function sollZulFuer(e, ctxB, sMax, wflW) {
+    if (!sMax || !(zahl(sMax.vgl_qm) > 0) || !e || e.art === 'gewerbe' || zahl(e.vgl_qm) > 0) return null;
+    if (zahl(wert('zb_vgl_qm')) > 0 || zahl(wert('ms_unten')) > 0 || zahl(wert('ms_mittel')) > 0 || zahl(wert('ms_oben')) > 0) return null;
+    var art = String((ctxB && ctxB.vgl_art) || '');
+    if (!/^mietspiegel_|^dealpilot_naeherung$/.test(art)) return null;
+    var zm = zielMaxFuer(wflW), ev = zm && zm.ziel ? zahl(zm.ziel.bestand_zulaessig_qm) : 0;
+    if (!(ev > 0) || ev >= zahl(sMax.vgl_qm) - 0.004) return null;
+    var s2 = sollFuer(e, Object.assign({}, ctxB, { vgl_qm: ev, vgl_herkunft: 'Vergleichsmiete der Wohnung' }));
+    if (!s2) return null;
+    s2.evm_qm = ev;
+    return s2;
   }
   /** v3343 · { vergleich, ziel, prognose } für eine Wohnungsgröße oder null (lädt einmal nach) */
   function zielMaxFuer(wflW) {
@@ -1408,6 +1441,7 @@
             vgl_hinweise: mwW.hinweise.concat(msW.werte && msW.werte.hinweise ? msW.werte.hinweise : []), vgl_ms: mwW });
         }
         var s = sollFuer(hausL.length ? Object.assign({}, e, { massnahmen: ml }) : e, ctxW);
+        var sZ = null; try { sZ = sollZulFuer(hausL.length ? Object.assign({}, e, { massnahmen: ml }) : e, ctxW, s, wfl); } catch (x) { sZ = null; }   /* M1a */
         /* v3312 · die eingetragene Zielmiete gegen die Mietpreisbremse (Kern zielmieteBremse) - gerechnet wird
            IMMER mit der zulässigen, auch bevor das Feld umgetragen ist (zielBremseUmtragen) */
         var zb = zielBremseFuer(e.ziel_qm, e.ziel_bremse, e.bremse_ausnahme, s.vgl_qm || vg.qm, e.art);
@@ -1419,7 +1453,7 @@
         if (s.miete != null && s.miete > ist) out.hat_soll = true;
         if (zielM > 0 || ml.length) out.hat_ziel = true;
         return { i: i, nr: e.nr || String(i + 1), lage: e.lage || '', art: e.art || 'wohnen', wfl: wfl, zimmer: zahl(e.zimmer) || null,
-          status: e.status || 'vermietet', ist: ist, soll: s, ziel: zielM || null, ziel_qm: zielQm || null, ziel_wann: e.ziel_wann || '', ziel_bremse: zb,   /* v3312 */
+          status: e.status || 'vermietet', ist: ist, soll: s, soll_zul: sZ, ziel: zielM || null, ziel_qm: zielQm || null, ziel_wann: e.ziel_wann || '', ziel_bremse: zb,   /* v3312 */
           massnahmen: mlEigen, kosten: kAlle, kosten_bewohnt: kBew, mea: zahl(e.mea_anteil) || null,
           kosten_haus: ml.filter(function (m) { return m.haus; }).reduce(function (a, m) { return a + m.k; }, 0),   /* v2966 */
           plus_soll: Math.min(20, punkteGewinn(ml, e, geb, true)), plus_ziel: Math.min(20, punkteGewinn(ml, e, geb, false)),
@@ -1441,11 +1475,12 @@
         mv_art: wert('mv_art'), mv_beginn: wert('mv_beginn'),   /* v3026 · bis hier sah die Objektebene ihre Vertragsart nicht */
         massnahmen: objektMassnahmen() };
       var sO = sollFuer(eO, ctx);
+      var sOZ = null; try { sOZ = sollZulFuer(eO, ctx, sO, wflO); } catch (x) { sOZ = null; }   /* M1a */
       var zbO = zielBremseFuer(wert('zb_ziel_qm'), wert('zb_ziel_bremse'), wert('zb_bremse_ausnahme'), sO.vgl_qm || vg.qm, 'wohnen');   /* v3312 */
       var zQ = zbO.qm || 0;
       var mlO = eO.massnahmen;
       out.wfl = wflO;
-      out.wohnungen = [{ i: 0, nr: '', lage: '', art: 'wohnen', wfl: wflO, status: eO.status, ist: istO, soll: sO,
+      out.wohnungen = [{ i: 0, nr: '', lage: '', art: 'wohnen', wfl: wflO, status: eO.status, ist: istO, soll: sO, soll_zul: sOZ,
         ziel: zQ > 0 && wflO > 0 ? zQ * wflO : null, ziel_qm: zQ || null, ziel_wann: wert('zb_ziel_wann'), ziel_bremse: zbO,   /* v3312 */
         massnahmen: mlO, kosten: mlO.reduce(function (a, m) { return a + zahl(m.k); }, 0),
         kosten_bewohnt: mlO.filter(function (m) { return m.bewohnt; }).reduce(function (a, m) { return a + zahl(m.k); }, 0),
@@ -3667,6 +3702,7 @@
     msRegister: msRegister, msRegisterHolen: msRegisterHolen,   /* v3250 · Mietspiegel-Verzeichnis der Gemeinde */
     standardhebung: standardhebung, standardhebungHtml: standardhebungHtml, feshBinden: feshBinden,   /* v3064 */
     leiterZeilen: leiterZeilen, leiterHtml: leiterHtml, leiterBinden: leiterBinden,   /* v3067 */
+    zielMaxFuer: zielMaxFuer,   /* M1a · Maximum je Wohnungsgröße aus dem mb-Backend für miete-max.js */
     marktSaniert: marktSaniert, vorschlagFuer: vorschlagFuer, zielVorschlaege: zielVorschlaege, zielVorschlagHtml: zielVorschlagHtml,   /* v3130 · N115 */
     wohnungenAusText: wohnungenAusText, _datumAus: datumAus,
     ohneZielbild: ohneZielbild,   /* v3018d */

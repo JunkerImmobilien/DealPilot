@@ -181,16 +181,19 @@ export function bandWohnung(v) {
      neu_zulaessig_qm      mit Bremse Einzelvergleichsmiete × 1,10 (§ 556d Abs. 1), ohne Bremse frei (null)
      warnung               Neuvermietung zur Einzelvergleichsmiete: über 1,20 § 5 WiStG prüfen (Vergleich der letzten
                            6 Jahre, nur bei Ausnutzung eines geringen Angebots), über 1,50 Mietwucher prüfen.
-     markt (optional)      { qm, text } Angebotsmiete nach Abschlag (lib/angebot_abschlag.js). Ohne Bremse ist sie das
-                           Maximum der Neuvermietung, wenn sie über dem Faktor-Wert liegt. Gedeckelt wird nie, nur gewarnt. */
+     markt (optional)      { qm, text } Angebotsmiete nach Abschlag (Aufrufer, config.js mieteAngebotAbschlag). Ohne Bremse
+                           ist sie das Maximum der Neuvermietung (M1a, Marcel 30.11.2026: „wo wir echte Angebotsmieten haben,
+                           zählt der Markt“), sonst die Vergleichsmiete DER WOHNUNG × Faktor (Vorgabe 1,20), nicht mehr der
+                           Oberwert × Faktor. Gedeckelt wird nie, nur gewarnt. */
 export const HINWEIS_STAND = 'Rechtsstand 11/2026. Keine Rechtsberatung, kein Begründungsmittel für ein Mieterhöhungsverlangen.';
 export function warnstufe(neuQm, evmQm) {
   const n = num(neuQm), e = num(evmQm);
   if (!(n > 0) || !(e > 0)) return null;
   const q = n / e;
-  if (q > 1.5 + 1e-9) return { stufe: 'wucher', quote: Math.round(q * 1000) / 1000,
+  /* M1a · auf den Cent gerundet vergleichen: Vergleichsmiete × 1,20 aufgerundet (6,98 × 1,2 = 8,38) ist keine Warnung */
+  if (n > r2(e * 1.5) + 0.004) return { stufe: 'wucher', quote: Math.round(q * 1000) / 1000,
     text: 'Mehr als 50 % über der Vergleichsmiete. Hier kann Mietwucher vorliegen (§ 291 StGB, § 138 BGB). Bitte rechtlich prüfen lassen.' };
-  if (q > 1.2 + 1e-9) return { stufe: 'wistg', quote: Math.round(q * 1000) / 1000,
+  if (n > r2(e * 1.2) + 0.004) return { stufe: 'wistg', quote: Math.round(q * 1000) / 1000,
     text: 'Mehr als 20 % über der Vergleichsmiete. Wird dabei ein geringes Angebot an Wohnungen ausgenutzt, kann eine Mietpreisüberhöhung nach § 5 WiStG vorliegen. Bitte rechtlich prüfen lassen.' };
   return null;
 }
@@ -208,14 +211,15 @@ export function zielMaximum(v, bremse, ausnahme, faktorOhne, markt) {
   const bed = (v.einordnung && v.einordnung.belegt_oben) ? null
     : 'gilt, wenn Ausstattung, Lage und Zustand der Wohnung die Einordnung am Oberwert der Spanne tragen (BGH VIII ZR 82/18). Sonst gilt die Vergleichsmiete der Wohnung ' + ca + qmDe(evm) + ' €/m²';
   const mq = markt && num(markt.qm) > 0 ? num(markt.qm) : null;
-  const ausFaktor = r2(oben * f);
-  const nachMarkt = !mitBremse && mq != null && mq > ausFaktor;
+  /* M1a · mit Bremse bleibt das Maximum Oberwert × 1,10 (mit Bedingung), ohne Bremse zählt die Vergleichsmiete der Wohnung */
+  const ausFaktor = r2((mitBremse ? oben : evm) * f);
+  const nachMarkt = !mitBremse && mq != null;
   const neuMax = nachMarkt ? r2(mq) : ausFaktor, kons = r2(v.mittel);
   const ausn = mitBremse && (ausnahme === '556e' || ausnahme === '556f');
   /* v3347 · Marcel 13.11.2026: Maximum mit Bedingung UND der sichere Wert, seit M1 von der Vergleichsmiete der Wohnung */
   const neuSicher = r2(evm * f);
   const neuZul = mitBremse ? r2(evm * FAKTOR_BREMSE) : null;
-  const sicher = (oben > evm) ? ' Ohne Einordnung am Oberwert ' + ca + qmDe(neuSicher) + ' €/m².' : '';
+  const sicher = (mitBremse && oben > evm) ? ' Ohne Einordnung am Oberwert ' + ca + qmDe(neuSicher) + ' €/m².' : '';
   /* mit Bremse ist das Maximum nur erreichbar, wenn die Wohnung den Oberwert trägt (dann ist er ihre Vergleichsmiete),
      ohne Bremse zählt die Vergleichsmiete der Wohnung, so wie sie heute eingeordnet ist */
   const warnung = warnstufe(neuMax, mitBremse ? oben : evm);
@@ -225,8 +229,8 @@ export function zielMaximum(v, bremse, ausnahme, faktorOhne, markt) {
       ? 'Neuvermietung: höchstens 110 % der Vergleichsmiete, ' + ca + qmDe(neuMax) + ' €/m² (Mietpreisbremse § 556d BGB' + (gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ')'
         + (ausn ? '. Eingetragene Ausnahme (' + (ausnahme === '556e' ? 'höhere Vormiete § 556e' : 'umfassende Modernisierung § 556f') + ') erlaubt mehr.' : '. Mehr nur mit Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f).') + sicher
       : 'Neuvermietung: ' + (neubau ? 'Mietpreisbremse gilt nicht (Erstbezug nach dem 01.10.2014, § 556f BGB), ' : 'ohne Mietpreisbremse ') + 'frei vereinbar. '
-        + (nachMarkt ? 'DealPilot rechnet mit der Marktmiete aus Angeboten, ' + ca + qmDe(neuMax) + ' €/m²' + (markt.text ? ' (' + markt.text + ')' : '') + '.'
-          : 'DealPilot rechnet mit ' + pctDe(fOhne) + ' % der Vergleichsmiete, ' + ca + qmDe(neuMax) + ' €/m².') + sicher,
+        + (nachMarkt ? 'DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag, ' + qmDe(neuMax) + ' €/m².'
+          : 'DealPilot rechnet mit ' + pctDe(fOhne) + ' % der Vergleichsmiete der Wohnung, ' + ca + qmDe(neuMax) + ' €/m².') + sicher,
   ];
   if (warnung) texte.push(warnung.text);
   return { bestand_max_qm: r2(oben), bestand_zulaessig_qm: r2(evm), neu_max_qm: neuMax, neu_zulaessig_qm: neuZul, neu_sicher_qm: neuSicher,

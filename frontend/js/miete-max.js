@@ -27,10 +27,12 @@
   function qm(x) { return (Math.round(x * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €/m²'; }
   function r2(x) { return Math.round(x * 100) / 100; }
 
-  var WIE = 'So ermittelt DealPilot die maximale Miete: Im Bestand die ortsübliche Vergleichsmiete am oberen Wert der Spanne, '
-    + 'begrenzt durch die Kappungsgrenze (15 oder 20 % in 3 Jahren) und die Sperrfrist (§ 558 BGB). Staffel- und Indexmiete folgen dem Vertrag. '
-    + 'Bei Neuvermietung mit Mietpreisbremse höchstens Vergleichsmiete plus 10 % (§ 556d BGB), ohne Bremse rechnet DealPilot mit der Grenze '
-    + 'von 120 % der Vergleichsmiete (§ 5 WiStG, in den Einstellungen wählbar). Die Mietrecherche zeigt dazu, was der Markt heute zahlt.';
+  /* M1a · Marcel 30.11.2026: zulässig (Vergleichsmiete der Wohnung) und Maximum (Oberwert) getrennt, ohne Bremse zählt der Markt */
+  var WIE = 'So ermittelt DealPilot die Miete: Im Bestand ist die Vergleichsmiete der Wohnung zulässig. Das Maximum ist der obere Wert der Spanne, '
+    + 'wenn Ausstattung, Lage und Zustand ihn tragen. Beides ist begrenzt durch die Kappungsgrenze (15 oder 20 % in 3 Jahren) und die Sperrfrist (§ 558 BGB). '
+    + 'Staffel- und Indexmiete folgen dem Vertrag. Bei Neuvermietung mit Mietpreisbremse höchstens Vergleichsmiete plus 10 % (§ 556d BGB). '
+    + 'Ohne Bremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag, ohne Marktbewertung mit 120 % der Vergleichsmiete der Wohnung '
+    + '(in den Einstellungen wählbar). Liegt die Miete mehr als 20 % über der Vergleichsmiete, weist DealPilot auf § 5 WiStG hin. DealPilot rechnet im Zielbild mit dem Maximum.';
 
   function modell() {
     var P = g.DpPotenzial; if (!P || !P.modell) return null;
@@ -56,6 +58,9 @@
       } else if (so.miete != null && zahl(so.miete) > ist + 0.5) {
         b = { monat: r2(zahl(so.miete)), mehr: true, art: '558', ab: so.ab_text || '', grenze: so.grenze || '',
           umlage559: so.umlage559 && zahl(so.umlage559.monat) > 0.5 ? r2(zahl(so.umlage559.monat)) : 0 };
+        /* M1a · zulässig mit der Vergleichsmiete der Wohnung (potenzial.js sollZulFuer), das Maximum bleibt b.monat */
+        var sz = w.soll_zul;
+        if (sz && sz.miete != null) b.zul = r2(Math.max(ist, zahl(sz.miete)));
       }
       var ix = w.index && w.index.ok && w.index.naechste ? w.index.naechste : null;
       if (ix && zahl(ix.miete_neu) > b.monat + 0.5) b = { monat: r2(zahl(ix.miete_neu)), mehr: true, art: 'index', ab: ix.wirksam || '', grenze: 'Indexanpassung' };
@@ -65,7 +70,16 @@
     var n = null;
     if (wfl > 0) {
       if (brGilt === true && zahl(d.obergrenze) > 0) n = { qm: r2(zahl(d.obergrenze)), regel: 'Mietpreisbremse, Vergleichsmiete plus 10 % nach § 556d BGB', kurz: '110 %, Mietpreisbremse' };
-      else if (vgl > 0) n = { qm: r2(vgl * fo), regel: (brGilt === false ? 'keine Mietpreisbremse, ' : 'Mietpreisbremse nicht geprüft, ') + pct + ' % der Vergleichsmiete nach § 5 WiStG', kurz: pct + ' %, ohne Bremse' };
+      else {
+        /* M1a · ohne Bremse rechnet das mb-Backend das Maximum (lib/mietanker.js zielMaximum): Marktdurchschnitt nach Abschlag,
+           sonst Vergleichsmiete der Wohnung × Faktor. Ohne Antwort wie bisher. */
+        var zm = null; try { zm = (P.zielMaxFuer && w.art !== 'gewerbe') ? P.zielMaxFuer(wfl) : null; } catch (e) { zm = null; }
+        var zz = zm && zm.ziel && zm.ziel.bremse_gilt === false && zahl(zm.ziel.neu_max_qm) > 0 ? zm.ziel : null;
+        if (zz) n = zz.grundlage_neu === 'marktmiete'
+          ? { qm: r2(zahl(zz.neu_max_qm)), regel: 'keine Mietpreisbremse, aktueller Marktdurchschnitt abzüglich Abschlag', kurz: 'Marktdurchschnitt, ohne Bremse', warnung: zz.warnung || null }
+          : { qm: r2(zahl(zz.neu_max_qm)), regel: 'keine Mietpreisbremse, ' + pct + ' % der Vergleichsmiete der Wohnung', kurz: pct + ' %, ohne Bremse', warnung: zz.warnung || null };
+        else if (vgl > 0) n = { qm: r2(vgl * fo), regel: (brGilt === false ? 'keine Mietpreisbremse, ' : 'Mietpreisbremse nicht geprüft, ') + pct + ' % der Vergleichsmiete', kurz: pct + ' %, ohne Bremse' };
+      }
       if (n) { n.monat = r2(n.qm * wfl); n.mehr = n.monat > Math.max(ist, b.monat) + 0.5; }
     }
 
@@ -81,6 +95,10 @@
       if (b.mehr) {
         s = (b.art === '558' ? 'Mieterhöhung auf ' : b.art === 'index' ? 'Indexanpassung auf ' : 'Nächste Stufe laut Vertrag auf ')
           + eur(b.monat) + ' möglich (plus ' + eur(b.monat - ist) + ' im Monat' + (b.umlage559 ? ', davon ' + eur(b.umlage559) + ' Modernisierungsumlage nach § 559 BGB' : '') + (b.ab ? ', ' + b.ab : '') + ').';
+        /* M1a · zulässig vorne, das Maximum mit seiner Bedingung */
+        if (b.art === '558' && b.zul != null && b.zul < b.monat - 0.5)
+          s = 'Mieterhöhung zulässig ' + (b.zul > ist + 0.5 ? 'auf ' + eur(b.zul) + ' (plus ' + eur(b.zul - ist) + ' im Monat)' : 'derzeit nicht') + ', das ist die Vergleichsmiete der Wohnung. '
+            + 'Maximum ' + eur(b.monat) + ' (plus ' + eur(b.monat - ist) + ' im Monat' + (b.ab ? ', ' + b.ab : '') + '), wenn Ausstattung, Lage und Zustand den oberen Wert der Spanne tragen.';
       } else if (vgl > 0 && istQ > vgl + 0.005) {
         s = 'Die Miete liegt bereits über der ortsüblichen Vergleichsmiete (bis ' + qm(vgl) + '). Eine Erhöhung nach § 558 BGB ist nicht möglich.';
       } else if (so.vertrag) {
@@ -92,7 +110,7 @@
       } else {
         s = 'Ohne Vergleichsmiete rechnet DealPilot keine Erhöhung. Trag sie im Zielbild ein oder lass den Mietspiegel laufen.';
       }
-      if (n && n.mehr) s += ' Bei Neuvermietung bis ' + eur(n.monat) + ' (' + qm(n.qm) + ', ' + n.regel + ').';
+      if (n && n.mehr) s += ' Bei Neuvermietung bis ' + eur(n.monat) + ' (' + qm(n.qm) + ', ' + n.regel + ').' + (n.warnung && n.warnung.text ? ' ' + n.warnung.text : '');
       else if (n && !b.mehr) s += ' Auch bei Neuvermietung nicht mehr: DealPilot rechnet dort mit höchstens ' + qm(n.qm) + ' (' + n.kurz + ').';
       if (!b.mehr && !(n && n.mehr)) s += ' Mehr ist nur über eine Modernisierung möglich (§ 559 BGB).';
       /* v4290 · Marcel 23.11.2026: die heutige Miete wird nie gesetzt oder gedeckelt gerechnet. Liegt sie über der
@@ -106,7 +124,7 @@
       i: w.i == null ? null : w.i, j: j, nr: w.nr || '', lage: w.lage || '', wfl: wfl, leer: leer,
       heute: ist, heute_qm: r2(istQ),
       vgl: { qm: vgl > 0 ? r2(vgl) : null, herkunft: d.vgl_herkunft || so.vgl_herkunft || '' },
-      bestand: b, neu: n, bremse: brGilt,
+      bestand: b, neu: n, bremse: brGilt, zulaessig: b.zul != null ? b.zul : null,   /* M1a */
       max: r2(max), max_qm: wfl > 0 ? r2(max / wfl) : null,
       spielraum_bestand: r2(Math.max(0, b.monat - ist)),
       spielraum: r2(Math.max(0, max - ist)),
@@ -133,6 +151,6 @@
   function wieHtml() {
     return '<details class="dp-mmax-wie"><summary>Wie wir die maximale Miete ermitteln</summary><p>' + WIE + '</p></details>';
   }
-  g.DpMieteMax = { VERSION: 'v4290', alle: alle, einheit: einheit, rechne: rechne, wieHtml: wieHtml, WIE: WIE };
+  g.DpMieteMax = { VERSION: 'v5190m1a', alle: alle, einheit: einheit, rechne: rechne, wieHtml: wieHtml, WIE: WIE };
   if (typeof module !== 'undefined' && module.exports) module.exports = g.DpMieteMax;
 })(typeof window !== 'undefined' ? window : globalThis);

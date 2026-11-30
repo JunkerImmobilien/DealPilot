@@ -668,7 +668,9 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   let m = P.modell();
   gleich('M4 Einzelobjekt Minden: Register-Werte rechnen, oberer Wert 8,93 (Standard, v3347), qualifiziert, Quelle Register',
     [m.vgl.qm, m.vgl.quelle_art, m.vgl.ms.quelle, m.vgl.ms.unten, m.vgl.ms.mittel, m.vgl.werte && m.vgl.werte.zelle], [8.93, 'mietspiegel_qualifiziert', 'register', 6.55, 7.7, 'Baujahr 1961 bis 1977 · 50 m²']);
-  wahr('M4 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=05770024&baujahr=1972&wfl=50$/.test(u)));
+  /* M1a · 30.11.2026: mit Marktbewertung reist die Angebotsmiete nach Abschlag mit (Maximum ohne Bremse) */
+  wahr('M4 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=05770024&baujahr=1972&wfl=50&markt_qm=\d+(\.\d+)?$/.test(u)));
+  wahr('M1a Angebotsmiete 12 € abzüglich Abschlag geht als markt_qm mit (unter 12, über 9)', rufe.some((u) => { const x = /&markt_qm=([\d.]+)$/.exec(u); return x && Number(x[1]) < 12 && Number(x[1]) > 9; }));
   P = await lauf({ plz: '32423', baujahr: '1972', wfl: '50', ds2_marktmiete: '12', 'ms-hinweis': '' }, '05770024');
   P.modell(); await warte(); await warte();
   P.msHinweis && P.msHinweis();
@@ -775,7 +777,7 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   let m = P.modell({ einheiten: EIN1 });
   gleich('N5 Rangfolge: ohne Mietspiegel-Werte rechnet die Näherung (vor der Schätzung aus Angebotsmieten)', [m.vgl.qm, m.vgl.quelle_art, m.vgl.marktmiete, P.vglKurz(m.vgl)], [soll, 'dealpilot_naeherung', undefined, 'DealPilot-Näherung']);
   wahr('N5 Herkunft = Wortlaut der Route', /^DealPilot-Näherung/.test(m.vgl.herkunft));
-  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=08111000&baujahr=1975&wfl=70$/.test(u)));
+  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=08111000&baujahr=1975&wfl=70&markt_qm=\d+(\.\d+)?$/.test(u)));   /* M1a */
   P.msHinweis();
   const txt = String((P._el['ms-hinweis'] || {}).innerHTML || '').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ');
   wahr('N6 #ms-hinweis bei Speicherverbot (v5080): amtlicher Mietspiegel, Link, Näherung, § 558a Abs. 3, ohne Werte „laut Mietspiegel“',

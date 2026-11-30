@@ -1209,9 +1209,13 @@ router.get('/mietspiegel', async (req, res) => {
         const v = vergleichsmieteWohnung(k, req.query.wfl);
         if (v) {
           const br = mietpreisbremseFuer(ags);
+          /* M1a · Marcel 30.11.2026: ohne Bremse zählt der Markt. markt_qm = Angebotsmiete nach Abschlag (rechnet der
+             Aufrufer, config.js mieteAngebotAbschlag), nur als Zahl, nie ein Quellenname */
+          const _mq = Number(String(req.query.markt_qm || '').replace(',', '.'));
+          const markt = (_mq > 1 && _mq < 60) ? { qm: Math.round(_mq * 100) / 100 } : null;
           satz.vergleich_wohnung = { quelle: v.quelle, genauigkeit: v.genauigkeit || null, unten: v.unten, mittel: v.mittel, oben: v.oben, ca: v.ca, qm: v.qm,
             einordnung: v.einordnung, etikett: v.etikett, herkunft: v.herkunft };
-          satz.ziel_maximum = zielMaximum(v, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne);
+          satz.ziel_maximum = zielMaximum(v, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne, markt);
           const zj = Number(req.query.zieljahr);
           if (zj > jahr && zj <= jahr + 30) {
             const rate = mietsteigerungRate(req.query.mietstg);
@@ -1219,7 +1223,8 @@ router.get('/mietspiegel', async (req, res) => {
               const f = fortschreibung(rate.pct, zj - jahr);
               const vF = spanneFortschreiben(v, f);
               satz.ziel_prognose = { jahr: zj, rate, faktor: Math.round(f * 10000) / 10000, vergleich: { unten: vF.unten, mittel: vF.mittel, oben: vF.oben, ca: v.ca },
-                ziel_maximum: zielMaximum(vF, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne),
+                ziel_maximum: zielMaximum(vF, br, (req.query.ausnahme || (Number(req.query.baujahr) >= 2015 ? '556f_neubau' : '')), req.query.faktor_ohne,
+                  markt ? { qm: Math.round(markt.qm * f * 100) / 100 } : null),   /* M1a · Marktmiete mit derselben Rate fortgeschrieben */
                 pfad: Number(req.query.ist_qm) > 0 ? kappungsPfad({ ist_qm: Number(req.query.ist_qm), vgl_qm: v.oben, rate_pct: rate.pct, wfl: Number(req.query.wfl) || 0,
                   kappung_pct: Number(req.query.kappung_pct) || 20, monate: (zj - jahr) * 12, erste_ab_monat: Number(req.query.erste_ab_monat) || 0 }) : null };
             }
