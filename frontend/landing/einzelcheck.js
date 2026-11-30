@@ -336,6 +336,9 @@
     return String(w);
   }
   function feldWertForm(art, w) { return art === 'jahr' ? String(Math.round(w)) : art === 'pct' ? feldText(w, 2) : art === 'qm' ? feldText(w, w % 1 ? 1 : 0) : art === 'eur' ? feldText(w) : String(w); }
+  /* v5440q2d · Standard der Finanzierung: Darlehen 80 % des Kaufpreises, Eigenkapital traegt Rest und Nebenkosten */
+  var LTV_STANDARD = 80;
+  function ekBei80(kp, nkPct) { return Math.max(0, Math.round(kp * (1 + (nkPct > 0 ? nkPct : 10) / 100) - kp * LTV_STANDARD / 100)); }
   /* Je Feld: Wert, Herkunft und ob Unterlage und Angabe sich widersprechen */
   function vorbelegung() {
     var basis = grundBasis(), g = basis.g || {}, z = (S.frei && S.frei.zahlen) || {}, her = S.herkunft || {};
@@ -343,6 +346,14 @@
     Object.keys(g).forEach(function (k) { if (g[k] != null && g[k] !== '') { werte[k] = g[k]; quelle[k] = basis.q; } });
     /* Vorgaben, die das Formular schon immer zeigte (Tilgung 1,5 %, 10 Jahre, Nebenkosten 10 %): als Vorschlag markiert */
     [['tilg_pct', 1.5], ['bindung_j', 10], ['nk_pct', 10]].forEach(function (x) { if (werte[x[0]] == null && !(z[x[0]] > 0)) { werte[x[0]] = x[1]; quelle[x[0]] = 'vorgabe'; } });
+    /* v5440q2d · Marcel 30.11.2026: „Standard 80 % Beleihung und 10 Jahre Laufzeit beim Deal-Check“. Ohne Deal-Check-Lauf
+       standen Eigenkapital und Zins leer. Jetzt Vorschlag: Darlehen 80 % des Kaufpreises, Eigenkapital = Rest + Nebenkosten,
+       Zins der App fuer die Zinsbindung bei 80 % Beleihung (js/indicative-zins.js, Stufe standard). */
+    var kpV = werte.kp != null ? Number(werte.kp) : (z.kp > 0 ? z.kp : null), nkV = werte.nk_pct != null ? Number(werte.nk_pct) : 10;
+    if ((werte.ek_eur == null || werte.ek_eur === '') && kpV > 0) { werte.ek_eur = ekBei80(kpV, nkV); quelle.ek_eur = 'vorgabe'; }
+    if ((werte.zins_pct == null || werte.zins_pct === '') && typeof window.dpGetIndicativeZins === 'function') {
+      try { var zv = window.dpGetIndicativeZins(Number(werte.bindung_j) || 10, 'standard'); if (zv > 0 && zv < 20) { werte.zins_pct = Math.round(zv * 100) / 100; quelle.zins_pct = 'vorgabe'; } } catch (e) {}
+    }
     Object.keys(VORBELEGBAR).forEach(function (k) {
       var u = z[k]; if (u == null || u === '') return;
       if (werte[k] == null || werte[k] === '') { werte[k] = u; quelle[k] = her[k] || 'Unterlagen'; return; }
@@ -591,16 +602,17 @@
     var g = S.grund;
     if (g && !grundFehlt(g).length) {
       return { kp: g.kp, nkm: g.nkm, ze: g.ze > 0 ? g.ze : (z.ze > 0 ? z.ze : 0), zins: g.zins_pct, tilg: g.tilg_pct, bindung: g.bindung_j,
-        nkPct: g.nk_pct > 0 ? g.nk_pct : (z.nk_pct > 0 ? z.nk_pct : 10), ek: g.ek_eur, herkunft: { kp: 'eingabe', nkm: 'eingabe' }, dc: !!dc, grund: true };
+        nkPct: g.nk_pct > 0 ? g.nk_pct : (z.nk_pct > 0 ? z.nk_pct : 10), ek: g.ek_eur, herkunft: { kp: 'eingabe', nkm: 'eingabe' }, dc: !!dc, grund: true,
+        zinsStand: dc && dc.zinsStand && dc.zins === g.zins_pct ? dc.zinsStand : null };
     }
     var kp = z.kp > 0 ? z.kp : (dc && dc.kp > 0 ? dc.kp : null); herkunft.kp = z.kp > 0 ? 'unterlagen' : (kp ? 'dealcheck' : null);
     var nkm = z.nkm > 0 ? z.nkm : (dc && dc.nkm > 0 ? dc.nkm : null); herkunft.nkm = z.nkm > 0 ? 'unterlagen' : (nkm ? 'dealcheck' : null);
     var zins = dc && dc.zins > 0 ? dc.zins : null, bindung = dc ? dc.bindung : null;
-    if (!(zins > 0) && typeof window.dpGetIndicativeZins === 'function') { try { zins = window.dpGetIndicativeZins(10, 'voll'); bindung = 10; } catch (e) { zins = null; } }
+    if (!(zins > 0) && typeof window.dpGetIndicativeZins === 'function') { try { zins = window.dpGetIndicativeZins(10, 'standard'); bindung = 10; } catch (e) { zins = null; } }   /* v5440q2d · 80 % Beleihung, bis hier 'voll' */
     var tilg = dc && dc.tilg != null ? dc.tilg : 1.5;
     var ze = z.ze > 0 ? z.ze : (dc && dc.ze > 0 ? dc.ze : 0);
     var nkPct = z.nk_pct > 0 ? z.nk_pct : (dc && dc.nkPct > 0 ? dc.nkPct : 10);
-    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: bindung, nkPct: nkPct, herkunft: herkunft, dc: !!dc };
+    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: bindung, nkPct: nkPct, herkunft: herkunft, dc: !!dc, zinsStand: dc && dc.zinsStand ? dc.zinsStand : null };
   }
   /* einzelcheck-6 · Bewertung GENAU wie im Quick-Check (Marcel 25.11.2026: „wie im Quick Check bewerten. Und nicht
      nochmal irgendwie was Gesondertes“). Bis hier rechnete der Deal-Check eine eigene Fassung (Wertpuffer pauschal
@@ -614,7 +626,7 @@
     opt = opt || {};
     var e = eingaben(z || {});
     if (!(e.kp > 0) || !(e.nkm > 0) || !(e.zins > 0)) return { fehlt: !(e.kp > 0) ? 'kp' : (!(e.nkm > 0) ? 'nkm' : 'zins'), e: e };
-    var nk = e.kp * e.nkPct / 100, ek = e.grund ? e.ek : Math.round(e.kp * 0.10), d1 = Math.max(0, e.kp + nk - ek);
+    var nk = e.kp * e.nkPct / 100, ek = e.grund ? e.ek : ekBei80(e.kp, e.nkPct), d1 = Math.max(0, e.kp + nk - ek);   /* v5440q2d · bis hier 10 % Eigenkapital */
     var mitBwk = z && z.bwk_nul_jahr != null;
     var bwkNul = mitBwk ? z.bwk_nul_jahr : e.nkm * 12 * 0.17;   /* ohne Wirtschaftsplan: dieselbe Annahme wie der Deal-Check */
     var W = DpQcScore.rechne({ kp: e.kp, nk: nk, san: 0, nkm: e.nkm, ze: e.ze, leerstand_pct: opt.leerPct || 0, bwk_ul: 0, bwk_nul: bwkNul,
@@ -624,9 +636,13 @@
     return { e: e, k: k, ds: ds, K: W.K, st: ScoreTier.stufe(ds.score), nk: nk, ek: ek, d1: d1, bwkNul: bwkNul, mitBwk: mitBwk };
   }
   function kundenSatz(t) { return String(t || '').replace(/\s*[—–]\s*/g, ', ').replace(/;/g, ','); }
+  /* v5440q2d · vorneweg klar die Annahme: Anteil finanziert (Darlehen / Kaufpreis), Zinsbindung, Zins mit Stand */
   function annahmeText(r) {
-    return (r.e.grund ? 'Finanzierung aus deinen Grundangaben: ' + eur(r.ek) + ' Eigenkapital, Darlehen ' + eur(r.d1) + ', Nebenkosten ' : (r.e.dc ? 'Finanzierung wie im Deal-Check: ' : 'Finanzierung mit Standardannahmen: ') + eur(r.ek) + ' Eigenkapital (10 %), Nebenkosten ') + dez(r.e.nkPct, 1) + ' %, '
-      + dez(r.e.zins, 2) + ' % Zins' + (r.e.bindung ? ' bei ' + r.e.bindung + ' Jahren Zinsbindung' : '') + ', ' + dez(r.e.tilg, 2) + ' % Tilgung. '
+    var lq = r.e.kp > 0 ? Math.round(r.d1 / r.e.kp * 100) : null;
+    return 'Annahme: ' + (lq != null ? lq + ' % Finanzierung, ' : '') + (r.e.bindung ? r.e.bindung + ' Jahre Zinsbindung, ' : '') + dez(r.e.zins, 2) + ' % Zins'
+      + (r.e.zinsStand ? ' (Stand ' + r.e.zinsStand + ')' : (r.e.grund ? '' : ' (indikativ)')) + '. '
+      + (r.e.grund ? 'Aus deinen Grundangaben: ' : (r.e.dc ? 'Wie im Deal-Check: ' : 'Standard von DealPilot: ')) + 'Darlehen ' + eur(r.d1) + ', ' + eur(r.ek) + ' Eigenkapital, Nebenkosten ' + dez(r.e.nkPct, 1) + ' %, '
+      + dez(r.e.tilg, 2) + ' % Tilgung. '
       + (r.mitBwk ? 'Nicht umlagefähige Kosten aus dem Wirtschaftsplan.' : 'Ohne Wirtschaftsplan rechnet DealPilot mit 17 % der Kaltmiete als nicht umlagefähige Kosten.')
       + (r.e.herkunft.kp === 'dealcheck' ? ' Kaufpreis aus deinem Deal-Check.' : '') + (r.e.herkunft.nkm === 'dealcheck' ? ' Kaltmiete aus deinem Deal-Check.' : '');
   }

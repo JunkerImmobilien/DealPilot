@@ -167,8 +167,13 @@
     kEl.innerHTML = KARTE.replace('@@KP@@', box.getAttribute('data-dk-kp') || '150.000')
       .replace('@@NKM@@', box.getAttribute('data-dk-nkm') || '950').replace('@@KPI@@', kpiHtml());
   }
-  var VORGABE = { ek_pct: 10, tilg: 1.5, nul_pct: 17, nk_pct: 10, bindung: '10' };
-  var STUFE = 'voll';   /* landing-dealcheck-3 · Beleihungsstufe aus /market-rates/bauzins (voll = 100 %) */
+  /* v5440q2d · Marcel 30.11.2026: „Standard 80 % Beleihung und 10 Jahre Laufzeit beim Deal-Check“. Bis hier: 10 %
+     Eigenkapital, Darlehen = Kaufpreis (100 %), Zins der Stufe „voll“. Jetzt: Darlehen = 80 % des Kaufpreises, den Rest
+     und die Nebenkosten traegt das Eigenkapital (bankueblich, wie die Beleihungsknoepfe im Quick-Check), Zins der Stufe
+     „standard“ (80 % Beleihung) aus derselben Quelle wie die App, Zinsbindung 10 Jahre. */
+  var VORGABE = { ltv_pct: 80, tilg: 1.5, nul_pct: 17, nk_pct: 10, bindung: '10' };
+  var STUFE = 'standard';   /* v5440q2d · Beleihungsstufe aus /market-rates/bauzins (standard = 80 %), bis hier 'voll' */
+  var zinsStand = null;     /* v5440q2d · Datum des Zinsstands fuer die Annahme im Ergebnis und im Bericht */
   var RING_U = 2 * Math.PI * 52;
   var $ = function (id) { return document.getElementById(id); };
   var karte = $('dkKarte'), vorn = $('dkVorn'), hinten = $('dcErg');
@@ -226,7 +231,7 @@
     zinsen = z;
     if (zinsen[bindung] == null) bindung = Object.keys(zinsen)[0];
     $('dkChips').hidden = false; $('dkZinsEigen').hidden = true;
-    standText = 'Zins für Vollfinanzierung (100 % Beleihung), indikativ nach der Marktformel von DealPilot mit dem zuletzt gespeicherten Stand. Der Tageszins ist gerade nicht abrufbar.';   /* landing-faecher-2 · ohne Quellenname */
+    standText = 'Zins für 80 % Beleihung, indikativ nach der Marktformel von DealPilot mit dem zuletzt gespeicherten Stand. Der Tageszins ist gerade nicht abrufbar.';   /* landing-faecher-2 · ohne Quellenname */
     setze('dkStand', standText);
     chipsZeigen();
     return true;
@@ -266,7 +271,8 @@
       var bd = d.formel && d.formel.bund_datum && (d.formel.bund_datum['10'] || d.formel.bund_datum[bindung]);
       var st = datum(bd) || datum(d.abgerufen);
       var ltvS = d.stufen_ltv && d.stufen_ltv[STUFE];
-      standText = 'Zins für Vollfinanzierung (' + (ltvS || 100) + ' % Beleihung), indikativ aus amtlichen Zinsdaten' + (st ? ' · Stand ' + st : '');   /* landing-faecher-2 · ohne Quellenname */
+      zinsStand = st || null;
+      standText = 'Zins für ' + (ltvS || 80) + ' % Beleihung, indikativ aus amtlichen Zinsdaten' + (st ? ' · Stand ' + st : '');   /* landing-faecher-2 · ohne Quellenname */
       setze('dkStand', standText);
       chipsZeigen();
     })
@@ -294,8 +300,8 @@
   function rechnen() {
     var kp = zahl(F.kp), nkm = zahl(F.nkm), zins = zinsJetzt(), ze = zeMonat(), tilg = tilgJetzt();
     if (!(kp > 0) || !(nkm > 0) || !isFinite(zins) || !isFinite(tilg) || !window.DealKpis || !window.DealScore || !window.ScoreTier) return null;
-    var ek = Math.round(kp * VORGABE.ek_pct / 100);
     var nkPct = VORGABE.nk_pct, nk = kp * nkPct / 100;
+    var ek = Math.max(0, Math.round(kp + nk - kp * VORGABE.ltv_pct / 100));   /* v5440q2d · Rest und Nebenkosten */
     var darlehen = Math.max(0, kp + nk - ek);
     var k = DealKpis.compute({
       /* landing-dealcheck-14 · ze = zusätzliche Einnahmen. Die 17 % nicht umlagefähige Kosten stehen wie in der App
@@ -309,7 +315,7 @@
       wp_kpi: kp * 0.05, mstg: 1.5,
       darlehen: (k.d_total != null && isFinite(k.d_total)) ? k.d_total : null
     });
-    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: zinsen ? +bindung : null, ek: ek, nk: nk, nkPct: nkPct, darlehen: darlehen, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds };
+    return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: zinsen ? +bindung : null, ek: ek, nk: nk, nkPct: nkPct, darlehen: darlehen, ltvPct: VORGABE.ltv_pct, zinsStand: zinsen ? zinsStand : null, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds };
   }
 
   function zeichne(r, anteil) {
@@ -343,9 +349,9 @@
         /* landing-faecher-1 · Tilgung und Zinsbindung (js/dealcheck-uebernahme.js liest &tilg und &bind seit v3932) */
         + '&tilg=' + (Math.round(r.tilg * 100) / 100) + (r.bindung ? '&bind=' + r.bindung : ''));
     }
-    setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Vorab-Rechnung mit ' + eur(r.ek) + ' Eigenkapital (10 %), ' + eur(r.nk) + ' Nebenkosten (10 %), Darlehen '
-      + eur(r.darlehen) + ' zu ' + pct(r.zins) + (r.bindung ? ' (' + r.bindung + ' J Zinsbindung)' : '') + ', ' + pct(r.tilg)
-      + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
+    setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Annahme: ' + r.ltvPct + ' % Finanzierung' + (r.bindung ? ', ' + r.bindung + ' Jahre Zinsbindung' : '') + ', ' + pct(r.zins) + ' Zins'
+      + (r.bindung ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '
+      + eur(r.ek) + ' Eigenkapital für den Rest und ' + eur(r.nk) + ' Nebenkosten (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
     letztes = r;
     try { document.dispatchEvent(new CustomEvent('dp:dealcheck-ergebnis', { detail: r })); } catch (e) {}
     if (ruhig) { zeichne(r, 1); return; }

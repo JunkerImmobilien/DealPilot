@@ -1350,5 +1350,27 @@ for (const [teil, was, ueber] of GEGEN) {
   if (!/X\{y:1\}/.test(h2) && ohne !== dokText) ok('Gegenprobe: ohne opt.css-Zweig fehlt das CSS'); else fehl('Gegenprobe greift nicht');
 }
 
+/* v5440q2d · STANDARD DER FINANZIERUNG IM DEAL-CHECK (Marcel 30.11.2026: „Standard 80 % Beleihung und 10 Jahre
+   Laufzeit beim Deal-Check“). Darlehen 80 % des Kaufpreises, Eigenkapital = Rest + Nebenkosten, Zins der Stufe
+   „standard“ (80 % Beleihung), Zinsbindung 10 Jahre, Annahme-Satz vorneweg in Ergebnis und Bericht. */
+{
+  const pathQ = await import('node:path'), urlQ = await import('node:url'), vmQ = await import('node:vm');
+  const wurzelQ = pathQ.resolve(pathQ.dirname(urlQ.fileURLToPath(import.meta.url)), '..');
+  const dcT = fs.readFileSync(pathQ.join(wurzelQ, 'frontend/landing/dp2-dealcheck.js'), 'utf8');
+  const ecT = fs.readFileSync(pathQ.join(wurzelQ, 'frontend/landing/einzelcheck.js'), 'utf8');
+  const ekFn = (text) => { const m = /var LTV_STANDARD = (\d+);\s*function ekBei80\(kp, nkPct\) \{[^\n]*\}/.exec(text); if (!m) return null;
+    const c = {}; vmQ.createContext(c); vmQ.runInContext(m[0], c); return c.ekBei80; };
+  const pruefeEk = (fn) => { if (!fn) return false; const ek = fn(200000, 10), d1 = 200000 * 1.1 - ek; return ek === 60000 && Math.abs(d1 - 160000) < 1 && fn(150000, 12) === 48000; };
+  if (pruefeEk(ekFn(ecT))) ok('Deal-Check: Standard-Eigenkapital ergibt Darlehen 80 % des Kaufpreises (200.000 € → 60.000 € EK, 160.000 € Darlehen)'); else fehl('Deal-Check: Standard-Eigenkapital ergibt nicht 80 % Darlehen');
+  if (!pruefeEk(ekFn(ecT.replace('var LTV_STANDARD = 80;', 'var LTV_STANDARD = 100;')))) ok('Gegenprobe: mit 100 % Beleihung wird die Eigenkapital-Prüfung rot'); else fehl('Gegenprobe Eigenkapital greift nicht');
+  if (/var VORGABE = \{ ltv_pct: 80,[^}]*bindung: '10' \}/.test(dcT) && /var STUFE = 'standard';/.test(dcT) && /var ek = Math\.max\(0, Math\.round\(kp \+ nk - kp \* VORGABE\.ltv_pct \/ 100\)\);/.test(dcT))
+    ok('Deal-Check Startseite: 80 % Beleihung, Zins der Stufe standard, 10 Jahre Zinsbindung'); else fehl('Deal-Check Startseite: Standard nicht 80 % / standard / 10 Jahre');
+  if (/'Annahme: ' \+ r\.ltvPct \+ ' % Finanzierung'/.test(dcT) && /'Annahme: ' \+ \(lq != null \? lq \+ ' % Finanzierung, '/.test(ecT) && /Stand ' \+ r\.e\.zinsStand/.test(ecT))
+    ok('Annahme-Satz „Annahme: 80 % Finanzierung, 10 Jahre Zinsbindung, X % Zins (Stand …)“ in Deal-Check und Bericht'); else fehl('Annahme-Satz fehlt');
+  if (/dpGetIndicativeZins\(10, 'standard'\)/.test(ecT) && !/dpGetIndicativeZins\(10, 'voll'\)/.test(ecT) && /dpGetIndicativeZins\(Number\(werte\.bindung_j\) \|\| 10, 'standard'\)/.test(ecT))
+    ok('Bericht: Zins-Rückfall und Vorschlag mit der Stufe standard (80 %)'); else fehl('Bericht: Zins-Rückfall noch Vollfinanzierung');
+  const ohneKomm = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
+  if (!/Eigenkapital \(10 %\)/.test(ohneKomm(ecT)) && !/Eigenkapital \(10 %\)/.test(ohneKomm(dcT))) ok('Kein Kundentext mehr mit „Eigenkapital (10 %)“'); else fehl('Kundentext nennt noch 10 % Eigenkapital');
+}
 console.log('\n' + (rot ? 'ROT: ' + rot + ' Befund(e)' : 'GRÜN: alles sauber') + ' · RC=' + (rot ? 1 : 0));
 process.exit(rot ? 1 : 0);
