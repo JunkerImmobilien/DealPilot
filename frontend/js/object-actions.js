@@ -3102,8 +3102,9 @@
     'Wohnraummietvertrag', 'Mieterliste', 'Mietaufstellung', 'Mieterübersicht', 'Mietenliste', 'Einladung zur', 'Protokoll', 'Grundbuch', 'Flurkarte', 'Liegenschaftskarte',
     /* v3017 */ 'Wirtschaftsplan', 'Hausgeldabrechnung', 'Jahresabrechnung', 'Einzelabrechnung', 'Baulastenverzeichnis', 'Baulastenauskunft',
     /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag',
-    /* v5210t1 · Testobjekt MFH 30.11.2026: ein Kaufvertrag ohne „UR-Nr“/„Auflassung“ im Text (Auszug) lief als Marktbericht */ 'Kaufvertrag'];
-  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag/i;   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
+    /* v5210t1 · Testobjekt MFH 30.11.2026: ein Kaufvertrag ohne „UR-Nr“/„Auflassung“ im Text (Auszug) lief als Marktbericht */ 'Kaufvertrag',
+    /* v5250f2 · die KfW-Kreditzusage geht an den Dokument-Leser (Darlehen II) */ 'Kreditzusage', 'Darlehenszusage'];
+  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag|kreditzusage|kfw/i;   /* v5250f2: kreditzusage|kfw */   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
   function istDokument(text, name) {
     var t = String(text || '');
     /* v3120 · der Schutz gilt den eigenen DealPilot-Berichten. Steht ein eindeutiger Leitbegriff am Anfang

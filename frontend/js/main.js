@@ -107,6 +107,7 @@ window.dpNkAusEinstellungen = function () {
     e.value = de(neu);
     try { e.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {}
   });
+  try { var _gm = el('nk_gn_modus'); if (_gm) _gm.value = _dpNkGnotkg() ? 'auto' : 'eigen'; } catch (x) {}   /* v5250f2 · Knopf: Notar und Grundbuch wieder nach GNotKG */
   try { if (typeof calc === 'function') calc(); } catch (x) {}
   var info = el('nk-aus-einst-info');
   if (!info) return;
@@ -143,6 +144,7 @@ function setDefaults() {
      NEUE Objekte. Bestehende behalten ihren gespeicherten Wert — ihre
      Zahlen verschieben sich nicht rueckwirkend. */
   sv('gba_p',   _dpProfilWert('grundbuch_pct', 0.50));
+  try { sv('nk_gn_modus', (window.DealPilotInvestmentProfile && DealPilotInvestmentProfile.get('nk_gnotkg') === false) ? '' : 'auto'); } catch (e) {}   /* v5250f2 · neues Objekt: Notar und Grundbuch nach GNotKG */
   try { if (!(window.DealPilotInvestmentProfile && DealPilotInvestmentProfile.get('nk_gnotkg') === false)) { el('gba_p').dataset.gnAuto = el('gba_p').value; } else { delete el('gba_p').dataset.gnAuto; } } catch (e) {}
   sv('gest_p',  (function () {
     try {

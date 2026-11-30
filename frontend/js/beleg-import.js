@@ -449,7 +449,24 @@
      das Datum. Eine Hausgeldabrechnung traegt als Datum ihren Erstellungstag
      — das Jahr, um das es geht, steht woanders. Wer nur das Datum liest,
      bucht die Abrechnung 2025 ins Jahr 2026. */
+  /* v5250f2 · ZAHLUNGSJAHR § 11 Abs. 2 EStG (Marcel 30.11.2026 „mach das bitte alles fertig“). Eine Einzelrechnung
+     (Handwerker, Steuerberatung, Fahrt, Inserat, Porto, Anwalt, Hotel, Sonstiges) zählt in dem Jahr, in dem sie BEZAHLT
+     wurde, nicht im Jahr, das sie betrifft. Gemessen T1 30.11.: „Rechnung Steuerberatung Anlage V 2024“ vom 2025 landete
+     in Steuer 2024. Reihenfolge: Zahlungsvermerk auf dem Beleg, sonst die Fälligkeit (Zahlung zum Ziel angenommen), sonst
+     das Rechnungsdatum. Abrechnungen, Bescheide, Beitragsrechnungen und die Zinsbescheinigung bleiben beim
+     Abrechnungsjahr (wiederkehrende Zahlungen, die 10-Tage-Regel ordnet sie dem Jahr zu, für das sie gezahlt werden). */
+  var EINZEL_KAT = { 'Erhaltungsaufwand / Reparatur': 1, 'Steuerberatung': 1, 'Fahrtkosten': 1, 'Inserat / Vermietung': 1, 'Porto & Telefon': 1,
+    'Gericht & Rechtsanwalt': 1, 'Sonstiges': 1, 'Übernachtung / Hotel': 1, 'Verpflegung (nur Pauschale)': 1 };
+  function _jahrVon(s) { var m = String(s || '').match(/(?:^|\D)((?:19|20)\d{2})(?:\D|$)/); var j = m ? parseInt(m[1], 10) : null; return j >= 1990 && j <= 2200 ? j : null; }
+  function _jahrQuelle(d) {
+    if (!d || !EINZEL_KAT[d.kategorie]) return null;
+    var z = _jahrVon(d.zahlungsdatum); if (z) return { jahr: z, quelle: 'zahlung' };
+    var f = _jahrVon(d.faellig); if (f) return { jahr: f, quelle: 'faellig' };
+    var r = _jahrVon(d.datum); if (r) return { jahr: r, quelle: 'datum' };
+    return null;
+  }
   function _jahrAus(d) {
+    var _q = _jahrQuelle(d); if (_q) return _q.jahr;   /* v5250f2 */
     var j = parseInt(d && d.jahr, 10);
     if (j >= 1990 && j <= 2200) return j;
     var s = String((d && d.datum) || '');
@@ -478,6 +495,7 @@
            Hausgeldabrechnung fuer 2025, die im Mai 2026 kommt, gehoert
            ins Veranlagungsjahr 2025 — deshalb hat 'jahr' Vorrang. */
         jahr: _jahrAus(d),
+        jahrQuelle: (_jahrQuelle(d) || {}).quelle || null, faellig: d.faellig || null, zahlungsdatum: d.zahlungsdatum || null,   /* v5250f2 */
         netto: netto, ust: ust, brutto: brutto, kategorie: kat,
         konfidenz: (d.konfidenz || '—'), keep: true
       });
@@ -746,8 +764,15 @@
         /* v4340b · Marcel 24.11.2026: Zinsbelege ersetzen den Jahreszins aus dem Tilgungsplan nicht mehr. Gemessen: ein
            Quartalsauszug machte aus 4.624 € Jahreszins 1.156 €. Angesetzt bleibt der Wert der Anlage V, der Beleg wird
            gemerkt und in „Belege je Jahr“ gegen den Tilgungsplan geprüft (belege-anlage-v.js zinsPruefung). */
-        if (f === 'schuldzinsen') { zeilen.push({ jahr: j, feld: f, label: LABELS_WK[f] || f, betrag: b, override: st.override, auto: st.auto, zins: true, neu: st.override != null ? st.override : (st.auto || 0) }); return; }
-        zeilen.push({ jahr: j, feld: f, label: LABELS_WK[f] || f, betrag: b, override: st.override, auto: st.auto, neu: st.override != null ? st.override + b : b });
+        if (f === 'schuldzinsen') {
+          /* v5250f2 · eine einzelne Zinsbescheinigung des Jahres wird angesetzt (siehe _applyWk) */
+          var _zr = _rows.filter(function (r) { return r.keep && String(r.jahr) === String(j) && FIELD_MAP_WK[r.kategorie] === 'schuldzinsen' && _zaehlt(r); });
+          var _zbes = _zr.length === 1 && /zinsbescheinigung|jahresbescheinigung|jahreszins/i.test(String(_zr[0].name || '') + ' ' + String(_zr[0].beschreibung || ''));
+          zeilen.push({ jahr: j, feld: f, label: LABELS_WK[f] || f, betrag: b, override: st.override, auto: st.auto, zins: true, zinsBesch: _zbes, neu: _zbes ? b : (st.override != null ? st.override : (st.auto || 0)) }); return;
+        }
+        /* v5250f2 · beim Erhaltungsaufwand ersetzt der Beleg die geplante Sanierung bis zu seiner Höhe (tax.js dpWkBelegNeu) */
+        var _bn = typeof window.dpWkBelegNeu === 'function' ? window.dpWkBelegNeu(j, f, b) : null;
+        zeilen.push({ jahr: j, feld: f, label: LABELS_WK[f] || f, betrag: b, override: st.override, auto: st.auto, planErsetzt: !!(_bn && _bn.ersetzt), plan: _bn ? _bn.plan : 0, neu: _bn ? _bn.neu : (st.override != null ? st.override + b : b) });
       });
     });
     var gefuehrt = []; try { gefuehrt = (typeof window.dpWkJahre === 'function') ? (window.dpWkJahre() || []) : []; } catch (e) {}
@@ -760,7 +785,10 @@
       var p = _planWk(); n = p.zeilen.length;
       h = '<table><thead><tr><th>Wohin</th><th class="num">bisher</th><th class="num">aus den Belegen</th><th class="num">neu</th></tr></thead><tbody>'
         + (p.zeilen.map(function (z) {
+            if (z.zins && z.zinsBesch) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.override != null ? z.override : (z.auto || 0)) + '<div class="bi-k">' + (z.override != null ? 'eingetragen' : 'aus dem Tilgungsplan') + '</div></td><td class="num">' + eur(z.betrag) + '<div class="bi-k">Zinsbescheinigung</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">wird angesetzt</div></td></tr>';   /* v5250f2 */
             if (z.zins) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.neu) + '<div class="bi-k">' + (z.override != null ? 'eingetragen' : 'aus dem Tilgungsplan') + '</div></td><td class="num">' + eur(z.betrag) + '<div class="bi-k">wird geprüft, nicht addiert</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">bleibt angesetzt</div></td></tr>';   /* v4340b */
+            /* v5250f2 · geplante Sanierung: der Beleg ersetzt den Plan bis zu seiner Höhe, der Rest bleibt */
+            if (z.planErsetzt) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.override != null ? z.override : z.plan) + '<div class="bi-k">mit geplanter Sanierung ' + eur(z.plan) + '</div></td><td class="num">' + (z.betrag < 0 ? '− ' : '+ ') + eur(Math.abs(z.betrag)) + '<div class="bi-k">ersetzt den Plan bis zu dieser Höhe</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">' + (z.neu > z.plan + 0.5 ? 'Belege über dem Plan' : 'Rest des Plans bleibt') + '</div></td></tr>';
             var bisher = z.override != null ? eur(z.override) + '<div class="bi-k">eingetragen, wird addiert</div>'
               : (z.auto > 0 ? eur(z.auto) + '<div class="bi-k">Schätzung der App, der Beleg ersetzt sie</div>' : '–');
             return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + bisher + '</td><td class="num">' + (z.betrag < 0 ? '− ' : '+ ') + eur(Math.abs(z.betrag)) + '</td><td class="num"><b>' + eur(z.neu) + '</b></td></tr>';
@@ -826,7 +854,7 @@
             var ziel = _modus === 'wk' ? (f === null ? 'wird nicht übernommen' : (f ? 'Steuer ' + (r.jahr || '?') + ' · ' + (LABELS_WK[f] || f) + _avOrt(r.jahr, f) : '–')) : (f ? (_beschrift()[f] || f) : 'nur 15-%-Prüfung');
             return '<tr' + (r.keep ? '' : ' class="off"') + '><td><input type="checkbox"' + (r.keep ? ' checked' : '') + ' onchange="DealPilotBelegImport._keep(' + i + ',this.checked)"></td>'
               + '<td>' + _esc(r.beschreibung || r.aussteller || '—') + (r.pruefen && r.pruefen.length ? '<div class="bi-pr">⚠ ' + r.pruefen.map(_esc).join('<br>⚠ ') + '</div>' : '') + '</td>'
-              + '<td style="white-space:nowrap">' + _esc(r.datum) + '</td>'
+              + '<td style="white-space:nowrap">' + _esc(r.datum) + (_modus === 'wk' ? '<div class="bi-k">Steuerjahr <input type="text" inputmode="numeric" value="' + _esc(r.jahr || '') + '" onchange="DealPilotBelegImport._jahrSetzen(' + i + ',this.value)" title="Jahr der Zahlung (§ 11 EStG)" style="width:52px;font:600 12px Inter,sans-serif;padding:2px 4px;border:1px solid #ddd;border-radius:5px"></div>' : '') + '</td>'   /* v5250f2 */
               /* v3155b · Betrag von Hand korrigierbar - gemessen: die KI fasste Übernachtung und Frühstück zu einer Zeile zusammen,
                  Abwählen half dort nicht; die Gegenprobe zeigt sofort, ob es danach passt */
               + '<td class="num"><input type="text" inputmode="decimal" value="' + _fmtEur(r.brutto) + '" onchange="DealPilotBelegImport._betragSetzen(' + i + ',this.value)" title="Betrag korrigieren" style="width:86px;text-align:right;font:600 12.5px Inter,sans-serif;padding:3px 5px;border:1px solid #ddd;border-radius:5px' + (r.hand ? ';border-color:var(--wl-c9a84c, #C9A84C)' : '') + '"> €' + (r.hand ? '<div class="bi-k">von Hand (gelesen ' + _fmtEur(r.hand) + ' €)</div>' : '') + '</td>'
@@ -872,6 +900,13 @@
   }
   function _keep(i, v) { if (_rows[i]) { _rows[i].keep = !!v; _render(); } }   /* v3155: Leiste, Gegenprobe und Ziel ziehen mit */
   function _kat(i, v)  { if (_rows[i]) { _rows[i].kategorie = v; _render(); } }
+  /* v5250f2 · Steuerjahr von Hand (bezahlt in einem anderen Jahr als angenommen, § 11 EStG) */
+  function _jahrSetzen(i, v) {
+    var r = _rows[i]; if (!r) return;
+    var j = parseInt(String(v || '').trim(), 10);
+    if (j >= 1990 && j <= 2200) { r.jahr = j; r.jahrQuelle = 'hand'; if (_modus === 'wk' && r.brutto) r.keep = true; }
+    _pruefen(); _render();
+  }
   function _betragSetzen(i, v) {   /* v3155b · eigener Name: _betrag ist die Liste der Rechnungsbetraege */
     var r = _rows[i]; if (!r) return;
     var n = _parseDe(v); if (!isFinite(n)) { _render(); return; }
@@ -894,6 +929,9 @@
       var d = String(r.datum || '').trim();
       if (!d || d === '—' || !/\d/.test(d)) g.push('kein Rechnungsdatum erkannt');
       if (!r.jahr) g.push('kein Jahr erkannt, bitte Datum prüfen');
+      /* v5250f2 · § 11 EStG: ohne Zahlungsvermerk ist das Zahlungsjahr angenommen */
+      if (r.jahr && r.jahrQuelle === 'faellig') g.push('Steuerjahr ' + r.jahr + ' ist das Jahr der Zahlung (§ 11 EStG), angenommen zur Fälligkeit ' + r.faellig + '. Anders bezahlt? Jahr ändern');
+      else if (r.jahr && r.jahrQuelle === 'datum') g.push('Steuerjahr ' + r.jahr + ' ist das Jahr der Zahlung (§ 11 EStG), angenommen im Jahr des Rechnungsdatums. Anders bezahlt? Jahr ändern');
       if (!r.aussteller || r.aussteller === '—') g.push('kein Aussteller erkannt');
       if (/nied|low/i.test(String(r.konfidenz || ''))) g.push('die Lesung war unsicher');
       if (r.brutto > 25000) g.push('ungewöhnlich hoher Betrag');
@@ -1185,8 +1223,24 @@
         uebernommen: p.zeilen.map(function (z) { return 'Steuer ' + z.jahr + ' · ' + z.label + ': ' + (z.override != null ? _fmtEur(z.override) + ' € → ' : '') + _fmtEur(z.neu) + ' € (' + (z.betrag < 0 ? '−' : '+') + _fmtEur(Math.abs(z.betrag)) + ' €)'; }),
         nicht_gelesen: _leer.map(function (x) { return x.name; }) });
     } catch (e) {}
-    var _zinsB = p.zeilen.some(function (z) { return z.zins; });   /* v4340b */
-    try { if (window.toast) window.toast('✓ ' + n + (n === 1 ? ' Wert' : ' Werte') + ' in den Reiter Steuer übernommen.' + (_zinsB ? ' Zinsbelege sind gemerkt und werden in „Belege je Jahr“ gegen den Tilgungsplan geprüft.' : '')); } catch (e) {}
+    /* v5250f2 · Marcel 30.11.2026 („alles wie vorgeschlagen“): eine Zinsbescheinigung der Bank zählt als Beleg für die
+       Schuldzinsen des Jahres. Ist sie im Jahr der einzige Zinsbeleg und deckt sie das ganze Jahr, wird ihr Betrag
+       angesetzt (dieselbe Wahl wie „Belege ansetzen“ in „Belege je Jahr“). Quartalsauszüge bleiben bei der Prüfung (v4340b). */
+    var _zbAngesetzt = [];
+    try {
+      var _zbJ = {};
+      (typeof _buch !== 'undefined' ? _buch : []).forEach(function (b) { if (b.feld === 'schuldzinsen') (_zbJ[b.jahr] = _zbJ[b.jahr] || []).push(b); });
+      Object.keys(_zbJ).forEach(function (j) {
+        var L = _zbJ[j];
+        if (!window.DpBelegeAv || L.length !== 1 || !/zinsbescheinigung|jahresbescheinigung|jahreszins/i.test(String(L[0].datei || '') + ' ' + String(L[0].position || ''))) return;
+        var zp = window.DpBelegeAv.zinsPruefung(j);
+        if (zp.belege !== 1 || !zp.voll) return;
+        if (zp.lage !== 'gleich') { var w = window.DpBelegeAv.zinsWahl(j, 'belege'); if (w && w.ok) _zbAngesetzt.push(j); }
+        else _zbAngesetzt.push(j);
+      });
+    } catch (eZb) {}
+    var _zinsB = p.zeilen.some(function (z) { return z.zins; }) && _zbAngesetzt.length === 0;   /* v4340b */
+    try { if (window.toast) window.toast('✓ ' + n + (n === 1 ? ' Wert' : ' Werte') + ' in den Reiter Steuer übernommen.' + (_zinsB ? ' Zinsbelege sind gemerkt und werden in „Belege je Jahr“ gegen den Tilgungsplan geprüft.' : '') + (_zbAngesetzt.length ? ' Schuldzinsen ' + _zbAngesetzt.join(', ') + ' aus der Zinsbescheinigung angesetzt.' : '')); } catch (e) {}
     /* v3163 · keine Ablage der Originale (Marcel: nur auslesen, nichts speichern) */
     close();
   }
@@ -1222,6 +1276,6 @@
     _keep: _keep, _kat: _kat,
     /* v4340b · nur Prüfstand (tools/unterlagen-steuer-pruefen.mjs): Positionen setzen, als von Hand bestätigt */
     _pruefstand: function (rows) { _modus = 'wk'; _rows = rows; _geprueft = {}; rows.forEach(function (r) { _geprueft[r.name] = true; }); return _planWk(); },
-    /* v3154 */ bilder: _fileToImages, _ansehen: _ansehen, _ansehenLeer: _ansehenLeer, /* v3155 */ _waehle: _waehle, /* v3156 */ _pruefung: _pruefung, _betragSetzen: _betragSetzen, /* v3166 */ _bildLesen: _bildLesen
+    /* v3154 */ bilder: _fileToImages, _ansehen: _ansehen, _ansehenLeer: _ansehenLeer, /* v3155 */ _waehle: _waehle, /* v3156 */ _pruefung: _pruefung, _betragSetzen: _betragSetzen, _jahrSetzen: _jahrSetzen, /* v3166 */ _bildLesen: _bildLesen
   };
 })();

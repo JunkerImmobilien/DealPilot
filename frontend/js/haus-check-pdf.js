@@ -345,9 +345,10 @@
     /* 13 · Kaufnebenkosten und Bank */
     seite('Nebenkosten', '<p class="ober">' + kapNr() + ' · Kaufnebenkosten</p><h2>Was zum Kaufpreis dazukommt</h2><table><tr><th>Posten</th><th class="z">Betrag</th></tr>'
       + zeile('Grunderwerbsteuer', NK.grest_pct ? pct(NK.grest_pct, 1) + ' im Bundesland' : 'Satz des Bundeslands', eur(NK.grest))
-      + zeile('Notar', 'Kaufvertrag und Grundschuld nach Gerichts- und Notarkostengesetz, mit Umsatzsteuer', eur(NK.notar))
+      + zeile('Notar', NK.objekt && !NK.gnotkg ? 'Kaufvertrag und Grundschuld, deine Angabe' : 'Kaufvertrag und Grundschuld nach Gerichts- und Notarkostengesetz, mit Umsatzsteuer', eur(NK.notar))   /* v5250f2 */
       + zeile('Grundbuchamt', 'Eigentumsumschreibung und Grundschuld', eur(NK.grundbuch))
       + zeile('Makler', NK.makler_pct ? pct(NK.makler_pct, 2) + ' Käuferanteil mit Umsatzsteuer' : 'Käuferanteil laut Exposé', eur(NK.makler))
+      + (NK.sonstige > 0 ? zeile('Sonstige', 'Gutachten, Anfahrt und Gebühren, deine Angabe', eur(NK.sonstige)) : '')   /* v5250f2 · Kaufnebenkosten des Objekts */
       + zeile('Kaufnebenkosten gesamt', pct(NK.pct, 1) + ' des Kaufpreises', eur(NK.summe), 'summe') + '</table>'
       + '<div class="box">Notar- und Grundbuchkosten sind gesetzlich festgelegt und bei jedem Notar gleich. Banken finanzieren die Nebenkosten oft nicht mit, plane sie aus dem Eigenkapital.</div>'
       + (L && L.verfuegbar !== false && L.beleihungswert ? '<h3>Für das Bankgespräch</h3><table class="eng">' + zeile('Beleihungswert, indikativ', 'nach der Beleihungswertverordnung, die Bank bewertet selbst', eur(L.beleihungswert))

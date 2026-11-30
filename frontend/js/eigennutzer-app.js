@@ -132,7 +132,13 @@
       if (grPct != null && grPct < 1) grPct = grPct * 100;
       if (grPct != null) e.grest_pct = grPct;
       /* v5240f1 · mit Sanierung (Feld san), wie die Gesamtinvestition im Reiter Investition */
-      if (E && kp > 0 && F.d1 != null) { var nk = E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
+      /* v5250f2 · Kaufnebenkosten des Objekts (Reiter Investition) an den Kern, keine zweite Rechnung */
+      var _nkO = { grest: feld('gest_e') || 0, notar: feld('notar_e') || 0, grundbuch: feld('gba_e') || 0, makler: feld('makler_e') || 0, sonstige: feld('ji_e') || 0 };
+      _nkO.summe = _nkO.grest + _nkO.notar + _nkO.grundbuch + _nkO.makler + _nkO.sonstige;
+      _nkO.gnotkg = val('nk_gn_modus') === 'auto';
+      if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp - _nkO.summe) < 5) _nkO.summe = num(State._akKpNk) - kp;
+      if (_nkO.summe > 0) e.nebenkosten_eur = _nkO;
+      if (E && kp > 0 && F.d1 != null) { var nk = _nkO.summe > 0 ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
       else e.ek = F.ek || 0;
     } catch (x) { e.ek = F.ek || 0; }
     return e;
@@ -303,7 +309,7 @@
             + zeile(ab == null ? 'Abstand' : ab > 0 ? 'Du zahlst mehr als den Wert' : 'Du zahlst weniger als den Wert', '', ab == null ? '–' : pz(Math.abs(ab), 1), 1) + '</table>'
             + (W.voll ? '' : '<p class="eig-hinweis">Indikativ, kein Verkehrswert. Mit Marktbericht Stufe 3 und allen Pflichtangaben rechnet DealPilot den Wert nach ImmoWertV.</p>')
           : '<p>Für dieses Objekt liegt noch kein Marktbericht vor. Im Reiter Haus unter „Marktbericht abrufen“ Stufe 3 wählen. ' + (e.objektart === 'etw' ? 'Bei der Wohnung führt der Vergleichswert.' : 'Beim selbst genutzten Haus führt der Sachwert.') + '</p>')
-        + karte('Kaufnebenkosten', '<table class="eig-tab">' + zeile('Grunderwerbsteuer', '', eur(NK.grest)) + zeile('Notar', '', eur(NK.notar)) + zeile('Grundbuch', '', eur(NK.grundbuch)) + zeile('Makler', 'Käuferanteil', eur(NK.makler)) + zeile('Summe', pz(NK.pct, 1) + ' vom Kaufpreis', eur(NK.summe), 1) + '</table>')
+        + karte('Kaufnebenkosten', '<table class="eig-tab">' + zeile('Grunderwerbsteuer', '', eur(NK.grest)) + zeile('Notar', '', eur(NK.notar)) + zeile('Grundbuch', '', eur(NK.grundbuch)) + zeile('Makler', 'Käuferanteil', eur(NK.makler)) + (NK.sonstige > 0 ? zeile('Sonstige', '', eur(NK.sonstige)) : '') + zeile('Summe', pz(NK.pct, 1) + ' vom Kaufpreis', eur(NK.summe), 1) + '</table>')
         + (rw ? karte((W.verfahren || 'Wert') + ' · Rechenweg', rw) : '')
         + karte('Preis gegen Miete', kz('Jahresmieten', kom(r.faktor, 1), 'So viele Jahre Miete zahlst du mit dem Kaufpreis, gemessen an der ersparten Miete. Üblich sind rund 22 bis 26.'))
         + '</div><div class="eig-unter">Kaufpreis und Kosten · Reiter Investition</div>';

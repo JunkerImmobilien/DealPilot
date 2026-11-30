@@ -4531,7 +4531,7 @@ const _WK_PROMPT =
   'Grundsteuerbescheid, Versicherungsrechnung, Handwerkerrechnung, Zinsbescheinigung. ' +
   'Das Bild kann gedreht sein - lies es trotzdem. ' +
   'Gib AUSSCHLIESSLICH ein JSON-Objekt zurueck, ohne Vorrede, ohne Markdown:\n' +
-  '{"positionen":[{"datum":"TT.MM.JJJJ oder null","jahr":JJJJ oder null,"aussteller":"string oder null",' +
+  '{"positionen":[{"datum":"TT.MM.JJJJ oder null","jahr":JJJJ oder null,"zahlungsdatum":"TT.MM.JJJJ oder null","faellig":"TT.MM.JJJJ oder null","aussteller":"string oder null",' +
   '"betrag_netto":Zahl oder null,"ust_betrag":Zahl oder null,"ust_satz":19 oder 7 oder 0 oder null,' +
   '"betrag_brutto":Zahl oder null,"kategorie":"eine aus der Liste",' +
   '"konfidenz":"hoch oder mittel oder niedrig","beschreibung":"kurzer Hinweis"}],"rechnungsbetrag":Zahl oder null,"objekt_anschrift":"string oder null"}\n' +
@@ -4563,6 +4563,11 @@ const _WK_PROMPT =
   'Steht beides da, nimm den Anteil und vermerke es in der beschreibung.\n' +
   '- "jahr" ist das ABRECHNUNGSJAHR, auf das sich der Beleg bezieht - bei einer Hausgeldabrechnung ' +
   'also das abgerechnete Wirtschaftsjahr, NICHT das Datum der Erstellung. Steht kein Jahr da, null.\n' +
+  /* v5250f2 · § 11 EStG: Einzelrechnungen zaehlen im Jahr der Zahlung, das Frontend rechnet es aus diesen beiden Feldern */
+  '- "zahlungsdatum": nur wenn auf dem Beleg ein Zahlungsvermerk steht (z. B. "bezahlt am", "Betrag erhalten", "abgebucht am", ' +
+  '"Kartenzahlung am", "bar bezahlt"), sonst null. NIE raten.\n' +
+  '- "faellig": Faelligkeit, wenn genannt ("zahlbar bis", "faellig am"), oder Rechnungsdatum plus genanntes Zahlungsziel in Tagen ' +
+  '("zahlbar innerhalb von 14 Tagen"), sonst null.\n' +
   '- Normale Einzelrechnungen (Handwerker, Versicherung, Grundsteuer): je eine Position, ' +
   'betrag_brutto = Gesamt-/Endbetrag.\n' +
   '- Eine Handwerkerrechnung ist "Erhaltungsaufwand / Reparatur" - es sei denn, sie schafft etwas NEUES ' +

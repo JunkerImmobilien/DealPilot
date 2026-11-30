@@ -201,6 +201,13 @@
     var san = Math.max(0, num(e.sanierung) || 0);
     var darlehen = Math.max(0, kp + nk.summe + san - ek);
     nk = nebenkosten(kp, darlehen, e.grest_pct, e.makler_pct);
+    /* v5250f2 · App: die Kaufnebenkosten des Objekts in Euro (Reiter Investition, Notar und Grundbuch dort nach derselben
+       Gebührenordnung), statt sie hier ein zweites Mal zu rechnen (gemessen F1: 33.421 gegen 34.882 €). Die Landing gibt keine mit. */
+    var nkE = e.nebenkosten_eur;
+    if (nkE && typeof nkE === 'object' && num(nkE.summe) > 0) {
+      nk = { grest: r0(num(nkE.grest) || 0), notar: r0(num(nkE.notar) || 0), grundbuch: r0(num(nkE.grundbuch) || 0), makler: r0(num(nkE.makler) || 0),
+        sonstige: r0(num(nkE.sonstige) || 0), summe: r0(num(nkE.summe)), pct: r2(num(nkE.summe) / kp * 100), gnotkg: !!nkE.gnotkg, objekt: true };
+    }
     darlehen = Math.max(0, kp + nk.summe + san - ek);
     var tilg = num(e.tilgung_pct); if (tilg == null || tilg < 0.5 || tilg > 10) tilg = A.tilgung_pct;   /* pp6 · eigene Tilgung, sonst 2 % */
     var rate = darlehen * (zins + tilg) / 100 / 12;
@@ -326,7 +333,7 @@
     var zins = typeof d.zinsFn === 'function' ? d.zinsFn(ltv0, bindung) : num(d.zins), zinsHer = d.zinsLive ? 'tagesaktuell' : 'Durchschnitt, nicht tagesaktuell';
     if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = 'deine Angabe'; }
     var art = String(e.objektart || 'efh').toLowerCase();
-    var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung,
+    var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
       hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : (art === 'etw' ? 0 : 15),
       lage_score: lageAusMarkt(d), zustand: e.zustand, weg: e.weg, wert: e.wert,
