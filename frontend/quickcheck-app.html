@@ -8584,16 +8584,33 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
      nicht, nur_frei setzt das Backend). Gerechnet wird NUR dort, hier wird nur ausgewaehlt: oberer Wert
      wie in der App (msWahl 'oben'). Ein lesender Abruf je Gemeinde x Baujahr x Flaeche x Objektart. */
   var _qcMs = {}, _qcMsLauf = {};
-  function _qcMsFuer(ags, bj, wflE, objart){
+  /* Q4 · Marcel 30.11.2026 („ja das umsetzen"): Modernisierungspunkte wirken auf die Miete der Naeherung (MM6,
+     gemessener Zuschlag der freien Mietspiegel je Stufe, naeherung.json modernisierung). Dieselbe Rangfolge wie im
+     Ergebnis (js/modernisierung-herkunft.js). Nur echte Angaben zaehlen: eigene Punkte, gewaehlter Zustand oder die
+     Ableitung je Gewerk. Ein angenommener Grad (kein Zustand, Rueckfall Energieklasse) und Gebaeude unter 30 Jahren
+     geben KEINE Punkte mit, dort bleibt die Miete wie bisher. Echte Mietspiegel rechnen ihre eigenen Merkmale. */
+  function _qcModPunkte(i){
+    try {
+      var DM = window.DpModernisierung; if (!DM || typeof DM.bestimmen !== 'function') return null;
+      var fv = function(id){ var x = document.getElementById(id); return x ? String(x.value || '').trim() : ''; };
+      var abl = null; try { abl = fv('qc_mod_ableitung') ? JSON.parse(fv('qc_mod_ableitung')) : null; } catch (e) {}
+      var mb = DM.bestimmen({ zustand: fv('qc_zustand') || null, zustand_quelle: fv('qc_zustand_quelle') || 'eigene',
+        ableitung: abl && abl.punkte != null ? abl : null, baujahr: (i && i.bj) || fv('qc_bj'), energieklasse: fv('qc_energieklasse') });
+      if (!mb || !(Number(mb.punkte) > 0)) return null;
+      return (mb.herkunft === 'eigene' || mb.herkunft === 'zustand' || mb.herkunft === 'abgeleitet') ? Number(mb.punkte) : null;
+    } catch (e) { return null; }
+  }
+  function _qcMsFuer(ags, bj, wflE, objart, modP){
     if (!ags || !(bj > 1000) || !(wflE > 0)) return null;
-    var fl = Math.round(wflE * 100) / 100, k = ags + '|' + bj + '|' + fl + '|' + (objart || '');
+    var mp = (Number(modP) > 0) ? Math.round(Number(modP) * 10) / 10 : 0;
+    var fl = Math.round(wflE * 100) / 100, k = ags + '|' + bj + '|' + fl + '|' + (objart || '') + '|' + mp;
     if (_qcMs[k] !== undefined) return _qcMs[k];
     if (_qcMsLauf[k]) return null;
     var P = _par(), A = P && P.Auth;
     if (!A || typeof A.apiCall !== 'function') return null;
     var R = (P && P.DpMieteRegel) || window.DpMieteRegel;
     _qcMsLauf[k] = A.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(ags) + '&baujahr=' + bj + '&wfl=' + fl
-        + (objart ? '&objektart=' + encodeURIComponent(objart) : '') + (R && R.query ? R.query() : ''), { method:'GET' })
+        + (objart ? '&objektart=' + encodeURIComponent(objart) : '') + (mp > 0 ? '&mod_punkte=' + mp : '') + (R && R.query ? R.query() : ''), { method:'GET' })
       .then(function(a){ _qcMs[k] = a || null; })
       .catch(function(){ _qcMs[k] = null; })
       .then(function(){ delete _qcMsLauf[k]; if (_qcMs[k]) { try { QcApp.scheduleUpdate(); } catch (e) {} } });
@@ -8659,7 +8676,7 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
        Zensus-Klasse ab 180 m² (Bückeburg: 4,10 statt 5,95 €/m²). */
     if (_art === 'ZFH' && !(_einh > 0)) _einh = 2;
     var _wflE = (/^(MFH|ZFH|DHH|EFH|RH)$/.test(_art) && _einh > 1) ? wfl / _einh : wfl;
-    var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, _wflE, _art)) : null;
+    var msV = (_ags && _art !== 'Gewerbe') ? _qcVglAusMs(_qcMsFuer(_ags, bjQ, _wflE, _art, _qcModPunkte(i))) : null;
     var vglA = (!msV && mm>0 && wfl>0 && Km.vglAusAngebot) ? Km.vglAusAngebot(mm/wfl, abS) : null;
     var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm>0 && wfl>0) ? Math.round(mm/wfl*100)/100 : null));
     var zul = leer ? null : Km.zulaessig({ ist:grund, wfl:wfl, vgl_qm:vglQm, kappung_pct:kapp.pct, letzte:null });
