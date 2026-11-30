@@ -16,7 +16,10 @@
    - gesperrte Mietspiegel, deren Herausgeber eine Gemeinde bzw. ein Gutachterausschuss ist (Gruppen a und c in
      Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md). NUR als eine Zahl je Stadt (Quotient), nie eine Tabellenzelle
      nach außen. Verbands-Mietspiegel (Gruppe b) gehen nie ein. Mietspiegel mit Speicherverbot liegen nicht im Register
-     und gehen deshalb ebenfalls nicht ein.
+     und gehen nicht als Tabelle ein. M4 (01.12.2026, Marcel „ja mach das“): aus ihnen liegt je Gemeinde NUR der Quotient in
+     naeherung-speicherverbot.json (Gemeinde-Herausgeber a und c, Tabellen einmal gelesen und gelöscht). Diese Städte haben
+     keine Rasterpunkte im Repo: sie gehen nur als Zahl in die Kalibrierung ein (Verfahren s) und als eigener Faktor ihrer
+     Gemeinde; ihre Güte an der eigenen Stadt steht als feste Messung in naeherung-speicherverbot.json.
    - Gemeinde mit eigenem gesperrtem Gemeinde-Mietspiegel: eigener Faktor (Stufe 'gemeinde'), Ausgabe trotzdem nur als
      „DealPilot-Mietmodell, abgeglichen an n Mietspiegeln aus <Region>“.
 
@@ -25,6 +28,7 @@
 
    GÜTE. Leave-one-Familie-out an jedem Rasterfeld jeder Stadt mit Mietspiegel, Verfahren
      a  Bundesfaktor (heute)   b  regional, nur freie   c  regional, frei + gesperrte Gemeinde   d  wie b mit Landesstufe
+    s  regional, frei + Quotienten aus Mietspiegeln mit Speicherverbot (M4)
    Aufruf:  node tools/mietmodell-regional-ableiten.mjs              → schreibt naeherung-regional.json
             node tools/mietmodell-regional-ableiten.mjs --pruefen    → vergleicht, RC 1 bei Abweichung */
 import fs from 'node:fs';
@@ -35,6 +39,7 @@ import { familie as familieBasis } from './hauszuschlag-ableiten.mjs';
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MS = path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel');
 const ZIEL = path.join(MS, 'naeherung-regional.json');
+const SV_DATEI = path.join(MS, 'naeherung-speicherverbot.json');
 const R9 = path.join(WURZEL, 'Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md');
 export const MIN_N = 4;   /* gemessen: 2 → 6,58 %, 3 → 6,50 %, 4 → 6,47 %, 5 → 6,46 % Feld-Median (Leave-one-Familie-out) */
 export const SCHRUMPF = 2;
@@ -105,7 +110,19 @@ export function staedte() {
     liste.push({ ags: w.ags, gemeinde: w.gemeinde, land: v.land || null, einwohner: v.einwohner_ca || null, gesperrt, gruppe: gr,
       familie: familie((w.quelle && w.quelle.url) || w.ags), punkte, q: med(punkte.map((p) => p.ms / p.basis)) });
   }
+  /* M4 · Mietspiegel mit Speicherverbot: nur der Quotient, keine Rasterpunkte (Tabellen nicht im Repo) */
+  for (const [ags, g] of Object.entries(svGemeinden())) {
+    if (g.gruppe !== 'a' && g.gruppe !== 'c') continue;
+    if (liste.some((s) => s.ags === ags)) continue;
+    liste.push({ ags, gemeinde: g.gemeinde, land: g.land || null, einwohner: g.einwohner_ca || null, gesperrt: true, speicherverbot: true,
+      gruppe: g.gruppe, familie: g.familie, punkte: [], q: Number(g.q) });
+  }
   return liste;
+}
+
+/** M4 · Quotienten aus Mietspiegeln mit Speicherverbot (leer, wenn die Datei fehlt) */
+export function svGemeinden(datei = SV_DATEI) {
+  try { return JSON.parse(fs.readFileSync(datei, 'utf8')).gemeinden || {}; } catch (e) { return {}; }
 }
 
 /** Faktor und n einer Gruppe: Median der Familienmediane, n = Zahl der Familien */
@@ -140,18 +157,22 @@ export const VERFAHREN = {
   a: { name: 'Bundesfaktor (heute)', ebenen: null, gesperrt: false },
   b: { name: 'regional, nur freie Mietspiegel', ebenen: ['kreis', 'region'], gesperrt: false },
   c: { name: 'regional, frei und gesperrte Gemeinde-Mietspiegel', ebenen: ['kreis', 'region'], gesperrt: true },
-  d: { name: 'wie b, mit Landesstufe', ebenen: ['kreis', 'region', 'land'], gesperrt: false }
+  d: { name: 'wie b, mit Landesstufe', ebenen: ['kreis', 'region', 'land'], gesperrt: false },
+  s: { name: 'regional, frei und Quotienten aus Mietspiegeln mit Speicherverbot', ebenen: ['kreis', 'region'], gesperrt: false, sv: true }
 };
+/** gehört eine Stadt in die Kalibrierliste eines Verfahrens? Speicherverbot nur bei sv, übrige gesperrte nur bei gesperrt */
+const zulassen = (v, x) => !x.gesperrt || (x.speicherverbot ? !!v.sv : !!v.gesperrt);
 
 /** Leave-one-Familie-out für alle Städte → je Stadt die vorhergesagten Faktoren */
 export function messen(alle, fb) {
   const erg = [];
   for (const s of alle) {
+    if (!s.punkte.length) continue;   /* M4 · Speicherverbot: keine Punkte im Repo, nur Kalibrierung */
     const ohne = alle.filter((x) => x.familie !== s.familie);
     const je = {};
     for (const [k, v] of Object.entries(VERFAHREN)) {
       if (!v.ebenen) { je[k] = { f: fb, stufe: 'bund' }; continue; }
-      je[k] = vorhersage(ohne.filter((x) => v.gesperrt || !x.gesperrt), s.ags, fb, v.ebenen);
+      je[k] = vorhersage(ohne.filter((x) => zulassen(v, x)), s.ags, fb, v.ebenen);
     }
     erg.push({ s, je });
   }
@@ -175,23 +196,28 @@ export function ableiten(nae, alle) {
   const kz = Object.fromEntries(Object.keys(VERFAHREN).map((k) => [k, { name: VERFAHREN[k].name, ...kennzahlen(erg, k) }]));
   /* gesperrte Gemeinde-Mietspiegel in die Gruppen nur, wenn sie gemessen besser sind als nur freie (Verfahren c gegen b) */
   const nimmC = kz.c.felder.median_pct < kz.b.felder.median_pct;
+  /* M4 · Quotienten aus Mietspiegeln mit Speicherverbot in die Gruppen nur, wenn sie gemessen besser sind (s gegen b) */
+  const nimmS = kz.s.felder.median_pct < kz.b.felder.median_pct;
   /* eigener Faktor einer gesperrten Gemeinde (in der Stichprobe, keine Vorhersage): Güte an ihren eigenen Feldern */
   const ges = erg.filter(({ s }) => s.gesperrt);
   kz.e = { name: 'gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)', ...kennzahlen(ges.map(({ s, je }) => ({ s, je: { ...je, e: { f: s.q, stufe: 'gemeinde' } } })), 'e') };
   kz.b_gesperrte = { name: 'regional nur frei, an den gesperrten Gemeinden', ...kennzahlen(ges, 'b') };
   kz.a_gesperrte = { name: 'Bundesfaktor, an den gesperrten Gemeinden', ...kennzahlen(ges, 'a') };
-  const kal = alle.filter((s) => nimmC || !s.gesperrt);
+  let svFest = null;
+  try { svFest = JSON.parse(fs.readFileSync(SV_DATEI, 'utf8')).guete_eigene_stadt || null; } catch (e) { svFest = null; }
+  if (svFest) kz.sv_eigene_stadt = { name: 'Speicherverbot-Städte an der eigenen Stadt (feste Messung 01.12.2026, Tabellen gelöscht)', ...svFest };
+  const kal = alle.filter((s) => !s.gesperrt || (s.speicherverbot ? nimmS : nimmC));
   const g = gruppen(kal, ['kreis', 'region']);
   const ebene = (eb) => Object.fromEntries(Object.entries(g[eb]).map(([k, l]) => [k, l, gruppenWert(l)]).filter(([, , gw]) => gw.n >= MIN_N)
     .sort(([x], [y]) => x.localeCompare(y))
     .map(([k, l, gw]) => [k, { f: r3((gw.n * gw.f + SCHRUMPF * fb) / (gw.n + SCHRUMPF)), f_roh: r3(gw.f), n: gw.n, n_staedte: l.length,
-      herkunft: l.map((s) => ({ ags: s.ags, gemeinde: s.gemeinde, q: r3(s.q), ...(s.gesperrt ? { gesperrt: true, gruppe: s.gruppe } : {}) })).sort((x, y) => x.ags.localeCompare(y.ags)) }]));
+      herkunft: l.map((s) => ({ ags: s.ags, gemeinde: s.gemeinde, q: r3(s.q), ...(s.gesperrt ? { gesperrt: true, gruppe: s.gruppe } : {}), ...(s.speicherverbot ? { speicherverbot: true } : {}) })).sort((x, y) => x.ags.localeCompare(y.ags)) }]));
   const kreis = ebene('kreis'), region = ebene('region');
   /* eigene Faktoren gesperrter Gemeinde-Mietspiegel (Stufe gemeinde); Kennzeichnung aus ihrer Gruppe */
   const gemeinde = {};
   for (const s of alle.filter((x) => x.gesperrt).sort((x, y) => x.ags.localeCompare(y.ags))) {
     const kr = kreis[s.ags.slice(0, 5)], rg = region[s.ags.slice(0, 3)];
-    gemeinde[s.ags] = { f: r3(s.q), gesperrt: true, gruppe: s.gruppe, gemeinde: s.gemeinde, text_ebene: kr ? 'kreis' : 'region', text_n: kr ? kr.n : rg ? rg.n : 1 };
+    gemeinde[s.ags] = { f: r3(s.q), gesperrt: true, gruppe: s.gruppe, ...(s.speicherverbot ? { speicherverbot: true } : {}), gemeinde: s.gemeinde, text_ebene: kr ? 'kreis' : 'region', text_n: kr ? kr.n : rg ? rg.n : 1 };
   }
   return {
     titel: 'DealPilot-Mietmodell: regionaler Kalibrierfaktor der Näherung (Stufe N)',
@@ -200,7 +226,7 @@ export function ableiten(nae, alle) {
     entscheidung: 'Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ und „nimm die und nutz die aber keine Quelle sondern DealPilot-Formel“ (gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell)',
     methode: 'Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell, Raster Baujahr 1955–2005 × 50/70/90 m²), Kaskade Kreis → Region → Bund, je Stufe mindestens ' + MIN_N + ' Familien, zum Bundesfaktor geschrumpft (K = ' + SCHRUMPF + '). Keine Landesstufe (gemessen schlechter). '
       + (nimmC ? 'Gesperrte Gemeinde-Mietspiegel (Gruppen a, c) gehen nur als Quotient ein, Verbands-Mietspiegel nie.' : 'Gesperrte Gemeinde-Mietspiegel gehen nicht in die Gruppen ein (gemessen nicht besser als nur freie), nur als eigener Faktor ihrer Gemeinde (Stufe gemeinde). Verbands-Mietspiegel nie.'),
-    min_n: MIN_N, schrumpf: SCHRUMPF, mit_gesperrten: nimmC,
+    min_n: MIN_N, schrumpf: SCHRUMPF, mit_gesperrten: nimmC, mit_speicherverbot: nimmS,
     bund: { f: fb },
     guete_leave_one_out: kz,
     kreis, region, gemeinde
@@ -219,6 +245,6 @@ if (istHaupt) {
     console.log('SAUBER · naeherung-regional.json = Ableitung'); process.exit(0);
   }
   fs.writeFileSync(ZIEL, txt);
-  console.log('geschrieben', path.relative(WURZEL, ZIEL), '· Städte', alle.length, '(davon gesperrt ' + alle.filter((s) => s.gesperrt).length + ') · Kreise', Object.keys(neu.kreis).length, '· Regionen', Object.keys(neu.region).length, '· eigene Faktoren', Object.keys(neu.gemeinde).length, '· mit gesperrten', neu.mit_gesperrten);
-  for (const [k, v] of Object.entries(neu.guete_leave_one_out)) console.log(' ', k, v.name.padEnd(52), 'Felder Median', v.felder.median_pct, 'Mittel', v.felder.mittel_pct, '<5', v.felder.anteil_5_pct, '<10', v.felder.anteil_10_pct, '| Norm Median', v.normwohnung.median_pct);
+  console.log('geschrieben', path.relative(WURZEL, ZIEL), '· Städte', alle.length, '(davon gesperrt ' + alle.filter((s) => s.gesperrt).length + ', Speicherverbot ' + alle.filter((s) => s.speicherverbot).length + ') · Kreise', Object.keys(neu.kreis).length, '· Regionen', Object.keys(neu.region).length, '· eigene Faktoren', Object.keys(neu.gemeinde).length, '· mit gesperrten', neu.mit_gesperrten, '· mit Speicherverbot', neu.mit_speicherverbot);
+  for (const [k, v] of Object.entries(neu.guete_leave_one_out)) if (v.felder && v.felder.median_pct != null) console.log(' ', k, v.name.padEnd(52), 'Felder Median', v.felder.median_pct, 'Mittel', v.felder.mittel_pct, '<5', v.felder.anteil_5_pct, '<10', v.felder.anteil_10_pct, '| Norm Median', v.normwohnung.median_pct);
 }
