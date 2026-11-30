@@ -204,7 +204,9 @@
     /* v5250f2 · App: die Kaufnebenkosten des Objekts in Euro (Reiter Investition, Notar und Grundbuch dort nach derselben
        Gebührenordnung), statt sie hier ein zweites Mal zu rechnen (gemessen F1: 33.421 gegen 34.882 €). Die Landing gibt keine mit. */
     var nkE = e.nebenkosten_eur;
-    if (nkE && typeof nkE === 'object' && num(nkE.summe) > 0) {
+    /* v5410h3 · auch 0 € aus dem Objekt gilt (Reiter Investition mit 0 %), sonst rechnete der Kern still eigene Nebenkosten
+       dazu (gemessen 2026-1132: 25.224 € statt 0 €). Die Landing gibt keine mit. */
+    if (nkE && typeof nkE === 'object' && (num(nkE.summe) > 0 || (nkE.objekt === true && num(nkE.summe) === 0))) {
       nk = { grest: r0(num(nkE.grest) || 0), notar: r0(num(nkE.notar) || 0), grundbuch: r0(num(nkE.grundbuch) || 0), makler: r0(num(nkE.makler) || 0),
         sonstige: r0(num(nkE.sonstige) || 0), summe: r0(num(nkE.summe)), pct: r2(num(nkE.summe) / kp * 100), gnotkg: !!nkE.gnotkg, objekt: true };
     }
@@ -331,7 +333,7 @@
     var ltv0 = kp > 0 ? Math.max(0, kp * 1.1 - ek) / kp * 100 : 80;
     var bindung = [5, 10, 15, 20].indexOf(Number(e.bindung)) >= 0 ? Number(e.bindung) : 10;
     var zins = typeof d.zinsFn === 'function' ? d.zinsFn(ltv0, bindung) : num(d.zins), zinsHer = d.zinsLive ? 'tagesaktuell' : 'Durchschnitt, nicht tagesaktuell';
-    if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = 'deine Angabe'; }
+    if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = e.zins_text ? String(e.zins_text) : 'deine Angabe'; }   /* v5410h3 · zins_text: Mittel aus mehreren Darlehen */
     var art = String(e.objektart || 'efh').toLowerCase();
     var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,

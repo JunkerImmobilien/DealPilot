@@ -116,7 +116,16 @@
     var K = (window.State && State.kpis) || {};
     var d1 = num(K.d1) != null ? num(K.d1) : feld('d1'), z = num(K.d1z_pct) != null ? num(K.d1z_pct) : feld('d1z'), t = num(K.d1t_pct) != null ? num(K.d1t_pct) : feld('d1t');
     var rateJ = (num(K.zins_j) || 0) + (num(K.tilg_j) || 0);
-    return { d1: d1, zins: z, tilg: t, bindj: (window.State && State.bindj) || feld('d1_bindj') || 10, rate: rateJ > 0 ? rateJ / 12 : (d1 && z != null && t != null ? d1 * (z + t) / 1200 : null),
+    /* v5410h3 · mehrere Darlehen (Darlehen II, weitere): Summe als Darlehen, Zins und Tilgung nach Betrag gewichtet, damit
+       Darlehen x (Zins + Tilgung) dieselbe Rate ergibt wie der Reiter Finanzierung (zins_j + tilg_j). Gemessen 2026-1132:
+       Haus-Bericht mit 87.000 € und 337 € Rate statt 185.600 € und 773 €, Eigenkapital negativ. */
+    var dSum = num(K.d_total), mehrere = false;
+    if (dSum != null && d1 != null && dSum > d1 + 0.5) {
+      mehrere = true;
+      if (rateJ > 0 && num(K.zins_j) != null) { z = num(K.zins_j) / dSum * 100; t = num(K.tilg_j) / dSum * 100; }
+      d1 = dSum;
+    }
+    return { d1: d1, mehrere: mehrere, zins: z, tilg: t, bindj: (window.State && State.bindj) || feld('d1_bindj') || 10, rate: rateJ > 0 ? rateJ / 12 : (d1 && z != null && t != null ? d1 * (z + t) / 1200 : null),
       rs: window.State && num(State.rs) != null ? num(State.rs) : null, rate_an: num(K.rate_an_m), anschl_z: feld('anschl_z'), ek: num(K.ek) != null ? num(K.ek) : feld('ek'), gi: num(K.gi) };
   }
   function eingabe() {
@@ -124,7 +133,7 @@
     var e = { kp: kp, wfl: feld('wfl'), bj: feld('baujahr'), plz: plz, objektart: art(), gsfl: feld('gsfl'), str: val('str'),
       zustand: { stufe: zstufe(mp), mod_punkte: mp, energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
       sanierung: feld('san') || 0,
-      netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj };
+      netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj, zins_text: F.mehrere ? 'Mittel deiner Darlehen' : null };
     /* Darlehen des Objekts: Eigenkapital so ansetzen, dass der Kern dasselbe Darlehen rechnet wie der Reiter Finanzierung */
     try {
       var E = window.DpEigennutzerKern, gr = window.DealPilotGrest && DealPilotGrest.forPlz ? DealPilotGrest.forPlz(plz) : null;
@@ -138,7 +147,9 @@
       _nkO.gnotkg = val('nk_gn_modus') === 'auto';
       if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp - _nkO.summe) < 5) _nkO.summe = num(State._akKpNk) - kp;
       if (_nkO.summe > 0) e.nebenkosten_eur = _nkO;
-      if (E && kp > 0 && F.d1 != null) { var nk = _nkO.summe > 0 ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
+      /* v5410h3 · Kaufnebenkosten 0 € im Objekt sind eine Angabe, kein Fehlen (Kern rechnet sonst eigene dazu) */
+      else if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp) < 5) { _nkO.summe = 0; _nkO.objekt = true; e.nebenkosten_eur = _nkO; }
+      if (E && kp > 0 && F.d1 != null) { var nk = (_nkO.summe > 0 || _nkO.objekt) ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
       else e.ek = F.ek || 0;
     } catch (x) { e.ek = F.ek || 0; }
     return e;
@@ -284,7 +295,7 @@
         + karte('Leistbarkeit', '<div class="eig-wert">' + (r.quote != null ? pz(r.quote, 0) : '–') + '</div>' + ampelPill(r.ampel) + '<p>' + (r.quote != null ? 'Rate und Wohnkosten vom Netto-Einkommen.' : 'Im Reiter Finanzierung das Netto eintragen.') + '</p>') + '</div>'
         + '<div class="eig-grid" style="margin-top:12px">'
         + karte('', kz(W ? W.name : 'Wert', W ? eur(W.betrag) : '–', W ? esc(W.quelle) : wertLaeuft ? 'Der Wert aus dem Marktbericht wird geholt …' : 'Im Reiter Haus den Marktbericht Stufe 3 abrufen.'))
-        + karte('', F.d1 > 0 ? kz('Rate im Monat', eur(F.rate || r.rate), 'Zins ' + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest') : kz('Rate im Monat', 'keine', 'Kauf ohne Darlehen. Im Reiter Finanzierung lässt sich eines eintragen.'))
+        + karte('', F.d1 > 0 ? kz('Rate im Monat', eur(F.rate || r.rate), (F.mehrere ? 'im Mittel Zins ' : 'Zins ') + pz(F.zins, 2) + ', Tilgung ' + pz(F.tilg, 1) + ', ' + F.bindj + ' Jahre fest') : kz('Rate im Monat', 'keine', 'Kauf ohne Darlehen. Im Reiter Finanzierung lässt sich eines eintragen.'))
         + karte('', kz('Ersparte Miete', eur(r.miete) + ' <span style="font-size:13px">im Monat</span>', esc((D && D.quelle) || 'Vergleichsmiete') + ', Mittelwert'))
         + karte('', kz('Kaufen oder mieten', r.jahr ? 'ab Jahr ' + r.jahr : 'nicht in 20 J.', r.jahr ? 'Ab dann ist Kaufen günstiger als Mieten und Anlegen.' : 'In 20 Jahren wird Kaufen hier nicht günstiger.')) + '</div>'
         + karte('Kurzurteil', '<ul>' + (K.urteil || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>', '')
@@ -346,8 +357,8 @@
       var rs = F.rs, ra = F.rate_an, az = F.anschl_z;
       var szen = rs > 0 && F.tilg != null ? [az || null, (F.zins || 0) + 1, (F.zins || 0) + 2].filter(function (z, i, a) { return z != null && a.indexOf(z) === i; }).map(function (z) { return zeile('Anschluss zu ' + pz(z, 2), '', eur(rs * (z + F.tilg) / 1200)); }).join('') : '';
       return '<div class="eig-grid zwei">'
-        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', '', F.d1 > 0 ? eur(F.d1) : 'keines')
-          + (F.d1 > 0 ? zeile('Zins', 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', 'anfänglich', pz(F.tilg, 1)) + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen : zeile('Rate im Monat', 'Kauf ohne Darlehen', 'keine', 1)) + '</table>'
+        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', F.mehrere ? 'alle Darlehen zusammen' : '', F.d1 > 0 ? eur(F.d1) : 'keines')
+          + (F.d1 > 0 ? zeile('Zins', (F.mehrere ? 'Mittel, ' : '') + 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', F.mehrere ? 'Mittel, anfänglich' : 'anfänglich', pz(F.tilg, 1)) + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen : zeile('Rate im Monat', 'Kauf ohne Darlehen', 'keine', 1)) + '</table>'
           + (F.d1 == null ? '<p class="eig-hinweis">Unten im Reiter Finanzierung das Darlehen eintragen.</p>' : !(F.d1 > 0) ? '<p class="eig-hinweis">Ohne Darlehen gekauft. Für eine Finanzierung unten im Reiter Finanzierung das Darlehen eintragen.</p>' : ''))
         + karte('Leistbarkeit', '<label class="eig-lbl" for="eig_netto">Netto-Haushaltseinkommen im Monat</label><input id="eig_netto" class="eig-in" inputmode="decimal" placeholder="z. B. 5.200" value="' + (HH.netto != null ? esc(HH.netto.toLocaleString('de-DE')) : '') + '">'
           + (L ? '<p>' + (L.quote != null ? 'Rate und alle Wohnkosten liegen bei <b>' + pz(L.quote, 0) + '</b> vom Netto. ' + ampelPill(L.ampel) : 'Netto eintragen, dann rechnen wir die Belastung. Gut tragbar bis 40 %, knapp bis 50 %.') + '</p>'
