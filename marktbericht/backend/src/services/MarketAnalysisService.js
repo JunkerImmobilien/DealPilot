@@ -246,7 +246,7 @@ export const MarketAnalysisService = {
     }
     if (!kpi || kpi.median == null) return null;
 
-    // Einzelobjekte nur wenn gewuenscht (Kostenbremse) und nur fuer Kauf sinnvoll.
+    // Einzelobjekte nur wenn gewuenscht (Kostenbremse). Miete seit v5330g3 nur fuer die zusammengefasste Messung.
     let comparables = [];
     if (want > 0) {
       /* WSEG12-4 · Die Beispielliste bekommt dieselben Filter wie der Median. */
@@ -386,8 +386,9 @@ export const MarketAnalysisService = {
   },
 
   // Mietspiegel-Indikation: Median €/m² Miete (GeoMap-KPI, sonst Seed)
-  async rentLevel(ref) {
-    return this.marketLevel(ref, 'miete');
+  /* v5330g3 · opts.listings nur aus dem ReportOrchestrator (Kundenabruf), sonst 0 wie bisher. */
+  async rentLevel(ref, opts = {}) {
+    return this.marketLevel(ref, 'miete', opts);
   },
   async saleLevel(ref) {
     return this.marketLevel(ref, 'kauf');
