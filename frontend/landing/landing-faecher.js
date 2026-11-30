@@ -115,7 +115,7 @@
       ['04-finanzierung.webp', null, 'Etappe 05 · Rechnen', 'Finanzierung und Cashflow', 'modul-08-finanzierung', 'Der indikative Zins', 32],
       ['04-finanzierung.webp', [190, 100, 10], 'Auszug · Etappe 05', 'Zins je Zinsbindung und Beleihung', 'modul-08-finanzierung', 'Zuschlag nach Beleihung', 54],
       ['05-steuer.webp', null, 'Etappe 06 · Rechnen', 'Steuer, AfA und Restnutzungsdauer', 'modul-27-steuerverlauf-mit-wendepunkt', 'Steuerverlauf', 50],
-      ['05-steuer.webp', [200, 0, 14], 'Auszug · Etappe 06', 'Der Zeitpunkt fürs nächste Investment', 'modul-27-steuerverlauf-mit-wendepunkt', 'Der Zeitpunkt fürs nächste Investment', 213],
+      ['05-steuer.webp', [190, 0, 8], 'Auszug · Etappe 06', 'Der Zeitpunkt fürs nächste Investment', 'modul-27-steuerverlauf-mit-wendepunkt', 'Der Zeitpunkt fürs nächste Investment', 213],
       ['06-wertermittlung.webp', null, 'Etappe 07 · Bewerten', 'Wertermittlung nach ImmoWertV', 'ueberblick-3-komplettbeispiel-mehrfamilienhaus', 'Kapitel 7 · Marktbericht und Wertermittlung', 1250],
       ['06-wertermittlung.webp', [200, 50, 8], 'Auszug · Etappe 07', 'Ertragswert mit Liegenschaftszins', 'ueberblick-3-komplettbeispiel-mehrfamilienhaus', 'Der Liegenschaftszins', 1419],
       ['06-wertermittlung.webp', [200, 0, 100], 'Auszug · Etappe 07', 'Bodenrichtwert', 'ueberblick-3-komplettbeispiel-mehrfamilienhaus', 'Bodenrichtwert und Modernisierung', 318],
@@ -321,8 +321,8 @@
     return liste.map(function (x, i) {
       var klein = x[0].replace(/\.webp$/, '-1100.webp');
       var bild = x[1]
-        ? '<span class="bild" style="background-image:url(assets/dp-strecke/' + klein + '?v=landing-tempo-1);background-size:' + x[1][0] + '% auto;background-position:' + x[1][1] + '% ' + x[1][2] + '%"></span>'
-        : '<span class="bild"><img src="assets/dp-strecke/' + klein + '?v=landing-tempo-1" alt="" loading="lazy" decoding="async" width="1600" height="900"></span>';
+        ? '<span class="bild" style="background-image:url(assets/dp-strecke/' + klein + '?v=' + (/^05-/.test(x[0]) ? 'landing-steuerbild-1' : 'landing-tempo-1') + ');background-size:' + x[1][0] + '% auto;background-position:' + x[1][1] + '% ' + x[1][2] + '%"></span>'
+        : '<span class="bild"><img src="assets/dp-strecke/' + klein + '?v=' + (/^05-/.test(x[0]) ? 'landing-steuerbild-1' : 'landing-tempo-1') + '" alt="" loading="lazy" decoding="async" width="1600" height="900"></span>';
       var hinweis = esc(x[3]) + ': Video ab ' + mmss(x[6]) + ', Kapitel ' + esc(x[5]);
       return '<a class="st" href="videothek.html?v=' + x[4] + '&amp;t=' + x[6] + '" data-v="' + x[4] + '" data-t="' + x[6] + '" title="' + hinweis + '" aria-label="' + hinweis + '">'
         + bild + '<figcaption aria-hidden="true">' + esc(x[2]) + '<b>' + esc(x[3]) + '</b></figcaption></a>';
