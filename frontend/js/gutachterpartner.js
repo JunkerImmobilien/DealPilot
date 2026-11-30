@@ -575,7 +575,7 @@
       reiterZeigen(st.reiterListe.length - 1);
       el('gp-ergebnis').innerHTML = '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">' + ({ beauftragt: 'Beauftragt', bestellt: 'Bestellt' }[a.status] || 'Entwurf gespeichert')
         + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + '</div><div class="gp-zahl" style="font-size:22px;margin:4px 0">' + eurT(a.preis && a.preis.endpreis) + '</div>'
-        + '<p class="gp-herk" style="margin:0">' + (a.status === 'beauftragt' || a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten und gibt sie an ' + MARKE + ' weiter. Die Rechnung kommt nach Erhalt des Gutachtens.' : 'Du kannst den Entwurf später beauftragen.') + '</p></div>';
+        + '<p class="gp-herk" style="margin:0">' + (a.status === 'beauftragt' ? 'Der Auftrag ist bei ' + MARKE + ' eingegangen. Den Stand siehst du hier unter „Stand abrufen“. Die Rechnung kommt nach Erhalt des Gutachtens.' : a.status === 'bestellt' ? 'Junker Immobilien hat deine Bestellung erhalten und gibt sie an ' + MARKE + ' weiter. Die Rechnung kommt nach Erhalt des Gutachtens.' : 'Du kannst den Entwurf später beauftragen.') + '</p></div>';
       el('gp-ergebnis').scrollIntoView({ block: 'center', behavior: 'smooth' });
     }).catch(function (e) {
       if (e && e.data && e.data.request_id) st.rid = e.data.request_id;
