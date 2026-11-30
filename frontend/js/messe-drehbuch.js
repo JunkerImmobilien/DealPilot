@@ -2535,7 +2535,7 @@
         /* v3281 · N147: die nächste Erhöhung nach § 558 - Betrag, Grenze und die zwei Termine (verlangbar ab · wirksam ab), alles aus der Karte gelesen */
         var ne = function () { return [].filter.call(document.querySelectorAll('#dp-mietrecht-karte .dp-mr-z'), function (z) { return /Nächste Erhöhung/i.test(r6Text(z.querySelector('.dp-mr-k'))); })[0] || null; };
         if (ne()) {
-          await zeige(ne, 8);
+          try { ne().scrollIntoView({ block: 'center' }); } catch (e) {} await warte(500); await zeige(function () { var z = ne(); return z && (z.offsetHeight > 20 ? z : z.parentElement); }, 8);   /* V5: Prüflauf 30.11. Kegel 6 % */
           var nv = r6Text(ne().querySelector('.dp-mr-v')), nu = r6Text(ne().querySelector('.dp-mr-u'));
           /* v3910v · seit v3840b trennt kurzSaetze() mit Punkt statt „·“ („verlangbar ab sofort. Wirksam ab 02/2027. Grenze § 558: …“) */
           var tv = /verlangbar ab (sofort|\d{2}\/\d{4})/i.exec(nu), tw = /wirksam ab (sofort|\d{2}\/\d{4})/i.exec(nu), gr = /Grenze § 558: (.+?)(?:\s*[·.](?:\s|$)|$)/.exec(nu);
@@ -2596,7 +2596,7 @@
           if (hk && !hk.checked) { hk.click(); await warte(1200); }
           var mlz = function (c) { return [].filter.call(document.querySelectorAll('#zb-leiter .dp-ml-z.dp-ml-' + c), function (x) { return x.offsetWidth; })[0] || null; };
           if (mlz('soll')) {
-            var y0 = mlz('soll'); var sy = scroller(y0); if (sy) { sy.scrollTop += rect(y0).top - 200; await warte(500); }
+            try { mlz('soll').scrollIntoView({ block: 'center' }); } catch (e) {} await warte(600);   /* V5: Prüflauf 30.11. Kegel 0 % */
             await zeige(function () { return mlz('soll'); }, 6);
             var mv7 = r6Text(mlz('soll').querySelector('.dp-ml-v'));
             var zul7 = /zulässig auf ([\d.]+ €)\/Monat/.exec(mv7), mx7 = /Maximum ([\d.]+ €)\/Monat/.exec(mv7);
@@ -2604,7 +2604,7 @@
               : 'Die nächste Mieterhöhung: <b>' + mv7 + '</b>. Zulässig ist die Vergleichsmiete der Wohnung, das Maximum gilt am oberen Wert.');
           }
           if (mlz('neu')) {
-            await zeige(function () { return mlz('neu'); }, 6);
+            try { mlz('neu').scrollIntoView({ block: 'center' }); } catch (e) {} await warte(600); await zeige(function () { return mlz('neu'); }, 6);
             var nv7 = r6Text(mlz('neu').querySelector('.dp-ml-v')), nu7 = r6Text(mlz('neu').querySelector('.dp-ml-u'));
             await b2oZeile(s, 'Bei Neuvermietung', '<b>' + nv7 + '</b>. ' + (/Mietpreisbremse gilt/.test(nu7) ? 'Hier gilt die Mietpreisbremse: höchstens Vergleichsmiete plus zehn Prozent.' : /Marktdurchschnitt/.test(nu7) ? 'Ohne Mietpreisbremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'Ohne Mietpreisbremse rechnet DealPilot mit einem Aufschlag auf die Vergleichsmiete.'));
           }
@@ -11528,6 +11528,44 @@
     };
   })();
 
+  /* ═══ V5 · DER MARKTBERICHT ALS GANZES (30.11.2026) ═══
+     Aus reihe-marktbericht (Prüflauf 15 Zeilen): der Menüpunkt „Marktbericht“ links ist seit v3253 weg, deshalb führt
+     der Einstieg über Deal-Aktion › Marktberichte (dort liegt jeder Bericht mit „PDF abrufen“). Der Bericht selbst ist
+     derselbe, den das PDF druckt (marktbericht-app, gespeicherter Bericht, nichts neu abgerufen). Führt der Bericht
+     Erbbaurecht oder Außenanlagen (H2, v5300h2), kommt eine Szene dazu; sonst fällt sie weg. Kein Habighorst. */
+  (function () {
+    var A = DREHBUECHER['reihe-marktbericht']; if (!A) return;
+    DREHBUECHER['neu-marktbericht'] = {
+      titel: 'Der Marktbericht', unterzeile: 'Lage, Markt am Ort, Wertermittlung, Quellen und das PDF', objekt: null,
+      abspann: [{ ms: 6200, html: ABSPANN_LOGO }], aufraeumen: A.aufraeumen,
+      szenen: [A.szenen[0],
+        async function (s) {   /* 2 · wo der Bericht liegt, dann öffnen */
+          reiter('s8'); await warte(1400);
+          var h = function () { var x = q('#dab-mb-host'); return x && x.offsetHeight ? x : null; };
+          await warteAuf(h, 6000);
+          if (h()) { var sx = scroller(h()); if (sx) { sx.scrollTop += rect(h()).top - 180; await warte(500); } await zeige(h, 8); }
+          await b2oZeile(s, 'Wo der Bericht liegt', 'In der Deal-Aktion unter <b>Marktberichte</b>: jeder Bericht des Objekts, neuester oben, mit „PDF abrufen“. So sieht ein fertiger Bericht aus.');
+          await r16MbOeffnen(R18_BERICHT);
+          var sb = function () { return r16Mb('#resultBody .scorebox'); };
+          await r16Hin(sb(), true);
+          await zeigeGruppe(sb, function () { return r16Mb('#resultBody .kpis'); }, 8);
+          var sc = r6Text(r16Mb('#resultBody .scorebox')), num = /(\d+)\s*\/\s*100/.exec(sc), wort = /(Sehr gut|Gut|Solide|Schwach|Kritisch)/i.exec(sc);
+          await b2oZeile(s, 'Das Ergebnis oben', 'Deal-Score <b>' + (num ? num[1] : '–') + ' · ' + (wort ? wort[1] : '–') + '</b>, daneben Marktwert, Bruttorendite ' + (r6Text(r16Mb('#kYield')) || '–') + ', Kaufpreisfaktor und Abstand zum Marktwert.');
+        }
+      ].concat(A.szenen.slice(2, A.szenen.length - 1), [
+        async function (s) {   /* Erbbaurecht und Außenanlagen, nur wenn der Bericht sie führt */
+          var d = r16Doc(); if (!d) return;
+          var e = [].filter.call(d.querySelectorAll('#wv-box *'), function (x) { return x.children.length < 3 && /Außenanlagen|Erbbau/i.test(x.textContent || '') && x.offsetHeight; })[0];
+          if (!e) return;
+          await r16Hin(e, false);
+          await zeige(function () { return e.closest('tr,li,.wv-zeile,div') || e; }, 8);
+          var erb = /Erbbau/i.test(r6Text(d.getElementById('wv-box')));
+          await b2oZeile(s, erb ? 'Erbbaurecht und Außenanlagen' : 'Außenanlagen', (erb ? 'Ein Erbbaurecht mindert den Bodenwert, der Bericht rechnet es mit. ' : '') + 'Außenanlagen wie Wege, Einfriedung und Garten stehen im Sachwert als eigener Posten.');
+        }
+      ], [A.szenen[A.szenen.length - 1]])
+    };
+  })();
+
   /* ═══ V5 · NEUE VIDEOS 30.11.2026 (Marcel: „ja mach die videos fertig das es alles wieder passt“) ═══
      Duplizieren und Löschen an der Objektkarte (K1, karten-loeschen.js). Gelöscht wird nur die KOPIE eines Demo-Objekts,
      und auch die nicht: der Lauf klickt „Rückgängig“. Die Fristen der Karte (4 s Frage, 5 s Rückgängig) werden nur für
@@ -11620,22 +11658,33 @@
         await zeigeGruppe(feldVon('d2_type'), feldVon('d2t'), 8);
         await b2oZeile(s, 'Darlehen II', 'Art <b>' + r6Optionstext('d2_type') + '</b>' + (wert('d2_inst') ? ' über ' + wert('d2_inst') : '') + ': <b>' + eur(zahl('d2')) + '</b> zu ' + wert('d2z') + ' %, ' + wert('d2_bindj') + ' Jahre fest. Verwendung: ' + (r6Optionstext('d2_verwendung') || 'Sanierung') + '.');
       },
+      /* F2 (v5250f2): #d2_tf_mon „Tilgungsfrei“ in Monaten, #d2_tz_pct „Tilgungszuschuss“ in % (nur bei KfW sichtbar),
+         #d2_tf_hint rechnet beides vor. Das Testobjekt hat beide leer: eingetippt wird in der KOPIE (erfundene Zusage). */
       async function (s) {   /* 3 · tilgungsfreie Zeit */
-        var tf = v5D2Feld(/tilgungsfrei/i);
-        if (!tf || !tf.input) return;
-        await zeige(function () { return tf.feld; }, 8);
-        var v = tf.input.tagName === 'SELECT' ? r6Text(tf.input.options[tf.input.selectedIndex]) : tf.input.value;
-        await b2oZeile(s, 'Tilgungsfreie Anlaufjahre', (v && !/^0$/.test(v) ? tf.label + ': <b>' + v + '</b>. ' : 'Eingetragen wird die tilgungsfreie Zeit aus der Zusage. ') + 'In dieser Zeit zahlst du nur Zinsen, danach die volle Rate. DealPilot rechnet Cashflow und Restschuld damit.');
+        if (!q('#d2_tf_mon')) return;
+        await zeige(feldVon('d2_tf_mon'), 8);
+        var zb = r6Beginn(s, 'Tilgungsfrei', 'Laut Zusage die ersten Monate ohne Tilgung, hier eingetippt.');
+        if (!zahl('d2_tf_mon')) await tippeH('d2_tf_mon', '12', 120);
+        await warte(900);
+        await r6Ende(zb);
+        await zeige(function () { var h = q('#d2_tf_hint'); return h && h.textContent ? (h.closest('.f') || h) : document.getElementById('d2_tf_field'); }, 8);
+        await b2oZeile(s, 'Tilgungsfreie Anlaufzeit', ohneStrich(r6Text(q('#d2_tf_hint')) || ('Die ersten ' + wert('d2_tf_mon') + ' Monate nur Zinsen.')) + ' DealPilot rechnet Cashflow und Restschuld damit.');
       },
       async function (s) {   /* 4 · Tilgungszuschuss */
-        var tz = v5D2Feld(/zuschuss/i);
-        if (!tz || !tz.input) return;
-        await zeige(function () { return tz.feld; }, 8);
-        await b2oZeile(s, 'Tilgungszuschuss', (tz.input.value ? 'Hier <b>' + tz.input.value + (/%/.test(tz.label) ? ' %' : '') + '</b>. ' : '') + 'Den Zuschuss zahlt die KfW auf das Darlehen, die Restschuld sinkt entsprechend. DealPilot zieht ihn ab, sobald er gutgeschrieben ist.');
+        var f = function () { var x = document.getElementById('d2_tz_field'); return x && x.offsetWidth ? x : null; };
+        if (!f()) return;
+        await zeige(f, 8);
+        var zb = r6Beginn(s, 'Tilgungszuschuss', 'Den Zuschuss in Prozent der Darlehenssumme, wie er in der Zusage steht.');
+        if (!zahl('d2_tz_pct')) await tippeH('d2_tz_pct', '5', 140);
+        await warte(900);
+        await r6Ende(zb);
+        var h = r6Text(q('#d2_tf_hint')), m = /Tilgungszuschuss ([\d.]+ €) nach (\d+) Monaten/.exec(h);
+        await zeige(function () { var x = q('#d2_tf_hint'); return x && x.textContent ? (x.closest('.f') || x) : f(); }, 8);
+        await b2oZeile(s, 'Tilgungszuschuss', (m ? '<b>' + wert('d2_tz_pct') + ' %</b> sind <b>' + m[1] + '</b>, gutgeschrieben nach ' + m[2] + ' Monaten. ' : '') + 'Der Zuschuss senkt die Restschuld und verkürzt die Laufzeit. Die Rate bleibt gleich.');
       },
       async function (s) {   /* 5 · Rate */
         await zeige(feldVon('d2_rate'), 8);
-        await b2oZeile(s, 'Die Rate', 'Rate Darlehen II <b>' + (r6Id('d2_rate') || wert('d2_rate')) + '</b> im Monat, nach der tilgungsfreien Zeit mit Tilgung ' + wert('d2t') + ' %.');
+        await b2oZeile(s, 'Die Rate', 'Rate Darlehen II <b>' + (r6Id('d2_rate') || wert('d2_rate')) + '</b> im Monat nach der tilgungsfreien Zeit, mit Tilgung ' + wert('d2t') + ' %.');
       },
       async function (s) {   /* 6 · die Programme */
         var kb = function () { var b = q('#d2_kfw_box'); return b && b.offsetHeight ? b : null; };
@@ -11685,6 +11734,7 @@
     'reihe-unterlagen': { zeilen: 18, sek: 240 },
     'neu-karten-loeschen': { zeilen: 5, sek: 40 },
     'neu-kfw': { zeilen: 6, sek: 50 },
+    'neu-marktbericht': { zeilen: 13, sek: 150 },
     'landing-hauscheck': { zeilen: 9, sek: 60 }
   };
   function sollPruefen(name, D) {
