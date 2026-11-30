@@ -69,12 +69,16 @@
   /** Was die Liste für die Vertragsfelder sagt. heute: Stichtag für die Drei-Jahres-Summe (nur Hinweis). */
   function ableiten(liste, heute) {
     heute = istDatum(heute) ? heute : heuteIso();
-    var l = sortiert(liste), sperre = l.filter(function (x) { return SPERRE_ARTEN[x.art]; });
-    var e558 = l.filter(function (x) { return x.art === '558'; });
+    /* v5290f5 · Eine Erhöhung mit Datum in der Zukunft ist noch nicht „die letzte“ (30.11.2026: Musterpark 21 WE 6 zeigte
+       „letzte Erhöhung 01.02.2027“). Sie zählt erst ab ihrem Datum für Sperrfrist und Betrag, bis dahin steht sie unter geplant. */
+    var l = sortiert(liste), sperreAlle = l.filter(function (x) { return SPERRE_ARTEN[x.art]; });
+    var sperre = sperreAlle.filter(function (x) { return x.datum <= heute; }), kuenftig = sperreAlle.filter(function (x) { return x.datum > heute; });
+    var e558 = l.filter(function (x) { return x.art === '558' && x.datum <= heute; });
     var letzte = sperre.length ? sperre[sperre.length - 1] : null, l558 = e558.length ? e558[e558.length - 1] : null;
     var ab = minusJahre(heute, 3), drei = e558.filter(function (x) { return x.datum > ab && x.datum <= heute; });
     var summe = drei.reduce(function (s, x) { var p = plus(x); return s + (istZahl(p) ? p : 0); }, 0);
     return { letzte: letzte ? letzte.datum : null, betrag: l558 ? plus(l558) : null, letzte_art: letzte ? letzte.art : null,
+      geplant: kuenftig.length ? kuenftig[0].datum : null,
       summe558_3j: Math.round(summe * 100) / 100, n558_3j: drei.length, anzahl: l.length,
       miete_zuletzt: l.length && istZahl(zahl(l[l.length - 1].auf)) ? zahl(l[l.length - 1].auf) : null };
   }
@@ -359,9 +363,22 @@
     });
   }
   /* ── Wohnung im MFH (Fenster „Einheiten erfassen" › Details) ───── */
+  /** v5290f5 · Wohnung e: steht als „Letzte Erhöhung“ das Datum eines künftigen Listeneintrags, zurück auf die jüngste vergangene. true = geändert. */
+  function kuenftigeLetzteBereinigen(e) {
+    try {
+      var lz = String((e && e.mv_letzte_erhoehung) || '');
+      if (!(istDatum(lz) && lz > heuteIso() && Array.isArray(e.erhoehungen) && e.erhoehungen.some(function (x) { return x && x.datum === lz; }))) return false;
+      var a0 = ableiten(e.erhoehungen); e.mv_letzte_erhoehung = a0.letzte || '';
+      if (a0.betrag != null) e.mv_letzte_erhoehung_betrag = String(a0.betrag).replace('.', ',');
+      return true;
+    } catch (x0) { return false; }
+  }
   function einheitBinden(host, e, nachher) {
     if (!host || !e) return;
     if (!Array.isArray(e.erhoehungen)) e.erhoehungen = [];
+    /* v5290f5 · Altbestand bis v5290f5: eine eingetragene künftige Erhöhung stand schon als „Letzte Erhöhung“. Steht dort genau
+       das Datum eines künftigen Eintrags der Liste, gilt wieder die jüngste vergangene Erhöhung (oder nichts). */
+    kuenftigeLetzteBereinigen(e);
     binden(host, {
       wo: 'in dieser Wohnung',
       wohin: 'für diese Wohnung, in der Mietentwicklung und für die Sperrfrist. Die heutige Miete der Wohnung änderst du oben im Feld Ist-Miete',
@@ -395,7 +412,7 @@
     VERSION: VERSION, ARTEN: ARTEN, artWort: artWort,
     ableiten: ableiten, mieteAm: mieteAm, imJahr: imJahr, eintragAus: eintragAus, ausVertrag: ausVertrag, sortiert: sortiert,
     html: html, binden: binden, rueckmeldung: rueckmeldung,   /* v3840 */
- objektMount: objektMount, einheitBinden: einheitBinden, objektListe: objektListe, alle: alle,
+ objektMount: objektMount, einheitBinden: einheitBinden, kuenftigeLetzteBereinigen: kuenftigeLetzteBereinigen, objektListe: objektListe, alle: alle,
     mieteMonat: mieteMonat, jahresFaktor: jahresFaktor, quellenObjekt: quellenObjekt, istFaktor: istFaktor,   /* v3366 */
     planFaktor: planFaktor, geplant: geplant, geplantObjekt: geplantObjekt, geplantLetztesJahr: geplantLetztesJahr, geplantNiveau: geplantNiveau   /* v4037 */
   };

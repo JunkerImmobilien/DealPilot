@@ -24,6 +24,10 @@
 window.DealPilotDealAction = (function() {
 
   // ───────────────────────── Helpers ─────────────────────────
+  /* v5290f5 · Meldungen und Rückfragen im DealPilot-Design am Knopf (dp-bestaetigen.js) statt alert()/confirm() des Browsers.
+     Rückfall auf den Browser nur, wenn das Modul fehlt. */
+  function _daHinweis(t) { if (window.DpBestaetigen) return window.DpBestaetigen.hinweis(String(t)); window.alert(t); return Promise.resolve(); }
+  function _daFrage(o) { if (window.DpBestaetigen) return window.DpBestaetigen.frage(o); return Promise.resolve(window.confirm(o.text)); }
   function $(id)        { return document.getElementById(id); }
   function val(id)      { var e = $(id); return e ? (e.value || '').trim() : ''; }
   function num(id)      {
@@ -904,7 +908,7 @@ window.DealPilotDealAction = (function() {
     var data = collectObjectData();
     var docs = cfg().bankDocs || [];
     if (!data.objekt.adresse || !data.finanz.kaufpreis) {
-      return alert('Bitte zuerst Adresse und Kaufpreis im Objekt-Tab erfassen.');
+      return _daHinweis('Bitte zuerst Adresse und Kaufpreis im Objekt-Tab erfassen.');
     }
 
     openModal({
@@ -940,7 +944,7 @@ window.DealPilotDealAction = (function() {
     var data = collectObjectData();
     var docs = cfg().fbDocs || [];
     if (!data.objekt.adresse || !data.finanz.kaufpreis) {
-      return alert('Bitte zuerst Adresse und Kaufpreis im Objekt-Tab erfassen.');
+      return _daHinweis('Bitte zuerst Adresse und Kaufpreis im Objekt-Tab erfassen.');
     }
 
     openModal({
@@ -1036,7 +1040,7 @@ window.DealPilotDealAction = (function() {
         // V63.77: Format-Validierung vor Annahme
         var validation = validateFiles(inp.files);
         if (validation.errors.length) {
-          alert('Fehler bei den hochgeladenen Dateien:\n\n• ' + validation.errors.join('\n• '));
+          _daHinweis('Fehler bei den hochgeladenen Dateien:\n\n• ' + validation.errors.join('\n• '));
           inp.value = '';
           return;
         }
@@ -1217,7 +1221,7 @@ window.DealPilotDealAction = (function() {
           showSuccess(kind, to, mode);
         } else {
           if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = ico('upload', 14) + ' An ' + _brandCompany() + ' senden'; }
-          alert('Versand fehlgeschlagen. Bitte E-Mail-Programm prüfen oder später erneut versuchen.');
+          _daHinweis('Versand fehlgeschlagen. Bitte E-Mail-Programm prüfen oder später erneut versuchen.');
         }
       });
     });
@@ -1442,7 +1446,7 @@ window.DealPilotDealAction = (function() {
     opts = (opts && typeof opts === 'object' && !opts.target) ? opts : {};
     var data = collectObjectData();
     if (!data.objekt.adresse) {
-      return alert('Bitte zuerst Adresse im Objekt-Tab erfassen.');
+      return _daHinweis('Bitte zuerst Adresse im Objekt-Tab erfassen.');
     }
 
     openModal({
@@ -1545,7 +1549,7 @@ window.DealPilotDealAction = (function() {
       files: files
     }, function(success, mode) {
       if (success) showSuccess('expert', c.expert.email, mode);
-      else alert('Versand fehlgeschlagen.');
+      else _daHinweis('Versand fehlgeschlagen.');
     });
     });
   }
@@ -1592,7 +1596,7 @@ window.DealPilotDealAction = (function() {
       files: {}
     }, function(success, mode) {
       if (success) showSuccess('expert', c.expert.email, mode);
-      else alert('Versand fehlgeschlagen.');
+      else _daHinweis('Versand fehlgeschlagen.');
     });
   }
 
@@ -1600,7 +1604,7 @@ window.DealPilotDealAction = (function() {
   function openConsult() {
     var data = collectObjectData();
     if (!data.objekt.adresse) {
-      return alert('Bitte zuerst Adresse im Objekt-Tab erfassen.');
+      return _daHinweis('Bitte zuerst Adresse im Objekt-Tab erfassen.');
     }
     var c = cfg();
     var b = brand();
@@ -1671,7 +1675,7 @@ window.DealPilotDealAction = (function() {
 
   function submitConsultQuick() {
     var msg  = val('da-consult-msg');
-    if (!msg) return alert('Bitte beschreibe dein Anliegen.');
+    if (!msg) return _daHinweis('Bitte beschreibe dein Anliegen.');
 
     var data = collectObjectData();
     var c    = cfg();
@@ -1691,7 +1695,7 @@ window.DealPilotDealAction = (function() {
       files: files
     }, function(success, mode) {
       if (success) showSuccess('consult', c.consult.email, mode);
-      else alert('Versand fehlgeschlagen.');
+      else _daHinweis('Versand fehlgeschlagen.');
     });
   }
 
@@ -1719,10 +1723,8 @@ window.DealPilotDealAction = (function() {
       })
       .catch(function() {
         // Fallback: per E-Mail anfragen
-        var ok = confirm(
-          'Online-Buchung noch nicht aktiviert.\n\n' +
-          'Möchtest du stattdessen einen ' + minutes + '-Min-Termin (' + fmtEur(price) + ') per E-Mail anfragen?'
-        );
+        return _daFrage({ titel: 'Online-Buchung noch nicht aktiviert',
+          text: 'Möchtest du stattdessen einen ' + minutes + '-Min-Termin (' + fmtEur(price) + ') per E-Mail anfragen?', ja: 'Per E-Mail anfragen' }).then(function (ok) {
         if (!ok) return;
 
         var subject = 'Termin-Anfrage ' + minutes + ' Min — ' + (data.objekt.adresse || 'Objekt');
@@ -1739,7 +1741,8 @@ window.DealPilotDealAction = (function() {
           files: {}
         }, function(success, mode) {
           if (success) showSuccess('consult', c.consult.email, mode);
-          else alert('Versand fehlgeschlagen.');
+          else _daHinweis('Versand fehlgeschlagen.');
+        });
         });
       });
   }
@@ -2020,7 +2023,7 @@ window.DealPilotDealAction = (function() {
   // V142: Zeigt nach Wizard-Abschluss das Ergebnis mit "Lohnt sich"-Bewertung
   function _showRndWizardResult(gutachtenState) {
     if (typeof window.DealPilotRND === 'undefined' || typeof window.DealPilotRND.calcAll !== 'function') {
-      alert('RND-Modul nicht verfügbar.');
+      _daHinweis('RND-Modul nicht verfügbar.');
       return;
     }
 
@@ -2031,7 +2034,7 @@ window.DealPilotDealAction = (function() {
       result = window.DealPilotRND.calcAll(calcInput);
     } catch (e) {
       console.error('[RND] Berechnung fehlgeschlagen:', e);
-      alert('Berechnung fehlgeschlagen: ' + e.message);
+      _daHinweis('Berechnung fehlgeschlagen: ' + e.message);
       return;
     }
 
@@ -2206,7 +2209,7 @@ window.DealPilotDealAction = (function() {
   function _rndOrderExpert() {
     var r = window._lastRndResult;
     if (!r) {
-      alert('Keine Wizard-Daten zum Senden vorhanden.');
+      _daHinweis('Keine Wizard-Daten zum Senden vorhanden.');
       return;
     }
     /* v1447 · Backlog v22 Punkt 22: Marcels Entscheidung - direkt an Gutachten.org.
@@ -2316,7 +2319,7 @@ window.DealPilotDealAction = (function() {
     else if (typeof openSettings === 'function')        opener = openSettings;
 
     if (!opener) {
-      alert('Settings konnten nicht geöffnet werden. Bitte Seite neu laden.');
+      _daHinweis('Settings konnten nicht geöffnet werden. Bitte Seite neu laden.');
       return;
     }
     // showSettings akzeptiert optional initialTab — direkt auf "datenraum" wechseln
@@ -2342,7 +2345,7 @@ window.DealPilotDealAction = (function() {
     } else {
       // Fallback wenn das UI-Modul noch nicht geladen ist
       try { localStorage.setItem('dp_ps_unlocked', 'true'); } catch(e) {}
-      alert('Portfolio-Strategiemodul wird geladen, bitte Seite neu laden.');
+      _daHinweis('Portfolio-Strategiemodul wird geladen, bitte Seite neu laden.');
     }
   }
 
@@ -2402,7 +2405,7 @@ window.DealPilotDealAction = (function() {
         bodenrichtwertField.focus();
       } else {
         // Falls Feld nicht existiert, dem User Hinweis geben
-        alert('Bodenrichtwert-Feld nicht gefunden. Bitte unter Objekt-Tab → Erweiterte Angaben → Bodenrichtwert pflegen.');
+        _daHinweis('Bodenrichtwert-Feld nicht gefunden. Bitte unter Objekt-Tab → Erweiterte Angaben → Bodenrichtwert pflegen.');
       }
     }, 300);
   }

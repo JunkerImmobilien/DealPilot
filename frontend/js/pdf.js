@@ -2304,10 +2304,10 @@ async function _exportPDFInner() {
   ══════════════════════════════════════════════════ */
   console.log('[pdf] V63.94 CF-Projektion start, cy=' + cy + ' (Schwelle: > 175)');
   if (cy > 175) {
-    cy = newPage('Cashflow-Projektion ' + g('btj') + ' Jahre');
+    cy = newPage('Cashflow-Projektion ' + ((window.State && State.btj) || g('btj')) + ' Jahre');
   } else {
     cy += 3;
-    cy = secH(doc, cy, 'Cashflow-Projektion ' + g('btj') + ' Jahre', M, CW);
+    cy = secH(doc, cy, 'Cashflow-Projektion ' + ((window.State && State.btj) || g('btj')) + ' Jahre', M, CW);
   }
 
   // Annahmen-Leiste — kompakt, zentriert

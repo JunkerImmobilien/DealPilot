@@ -1494,8 +1494,41 @@ function _wstText(d) {
   return { text: 'Wertermittlungsstichtag: ' + t, zusatz: w && w.eigen ? 'eigene Angabe'
     : (w && w.verworfen ? 'Tag der Berichtserstellung (Angabe „' + w.verworfen + '“ liegt in der Zukunft oder ist kein Datum)' : 'Tag der Berichtserstellung') };
 }
+/* v5290f5 · Kundentext ohne Gedankenstrich und Semikolon (Marcel 12.11.2026). Gemessen 30.11.2026 (P1): die Herkunftszeile
+   „… gemessen 25,1 %, gedeckelt …“ und der Rechenweg im PDF trugen beides, sie kommen als fertiger Text aus dem mb-Backend
+   (ValuationService, gutachterausschuss, kappung …), dazu Texte dieser Datei. Statt jede Zeichenkette einzeln: EINE Regel für
+   alles, was der Kunde sieht, im Web (Textknoten unter #resultPanel) und im PDF (doc.text). Zahl/Betrag – Zahl wird „bis“,
+   sonst Komma, Semikolon wird Komma, HTML-Entitäten bleiben. Ein Strich allein (leere Zelle „–“) bleibt. Rechnung unverändert. */
+function _mbKundentext(s) {
+  if (typeof s !== 'string' || !/[–—;]/.test(s)) return s;
+  return s
+    .replace(/([\d€%²])\s+[–—]\s+(?=[\d])/g, '$1 bis ')
+    .replace(/(\S)\s+[–—]\s+(?=\S)/g, '$1, ')
+    .replace(/(\S)\s+[–—]\s*$/g, '$1')
+    .replace(/(&#?\w+)?;\s+/g, function (m, ent) { return ent ? m : ', '; })
+    .replace(/;$/g, '.')
+    .replace(/,\s*,/g, ',')
+    .replace(/,\s*\./g, '.');
+}
+window._mbKundentext = _mbKundentext;
+function _mbKundentextKnoten(wurzel) {
+  if (!wurzel || !document.createTreeWalker) return;
+  const tw = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, null);
+  let n; while ((n = tw.nextNode())) {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.nodeName)) continue;
+    const v = n.nodeValue; if (!v || !/[–—;]/.test(v)) continue;
+    const w = _mbKundentext(v); if (w !== v) n.nodeValue = w;
+  }
+}
+function _mbKundentextWache() {
+  const host = $('resultPanel'); if (!host || host._dpKtWache) return;
+  host._dpKtWache = true;
+  _mbKundentextKnoten(host);
+  try { new MutationObserver(function () { _mbKundentextKnoten(host); }).observe(host, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+}
 function render(out) {
   const d = out.data;
+  try { _mbKundentextWache(); } catch (e) {}
   try { fillFormFromOut(d); } catch (e) { /* Formular-Befuellung optional */ }
   $('placeholder').classList.add('hide');
   $('resultBody').classList.remove('hide');
@@ -3295,6 +3328,8 @@ async function exportPdf(out) {
   const d = out.data;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  /* v5290f5 · Kundentext im PDF ohne Gedankenstrich und Semikolon, auch in den Tabellen (autoTable schreibt über doc.text) */
+  try { const _t0 = doc.text.bind(doc); doc.text = function (t) { const a = Array.prototype.slice.call(arguments); a[0] = Array.isArray(t) ? t.map(_mbKundentext) : _mbKundentext(t); return _t0.apply(null, a); }; } catch (e) {}
   const W = 210, H = 297, M = 18;
   const GOLD = window._pdfGold(), INK = [20, 20, 23], TXT = [34, 34, 38], MUT = [120, 120, 130];
   /* v963-wlrgb: EINE Quelle fuer die Gold-Familie als RGB-Tripel.

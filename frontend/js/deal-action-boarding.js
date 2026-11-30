@@ -1391,7 +1391,7 @@
        * Der Timer ist hier kein Rennen um Daten, sondern eine Notbremse gegen
        * ein iframe, das gar nichts mehr meldet. */
       to = setTimeout(function () { cleanup(); reject(new Error('Zeitueberschreitung')); }, 90000);
-      fr.src = '/marktbericht-app/index.html?v=3641&theme=light&autopdf=1&report=' + encodeURIComponent(rid);
+      fr.src = '/marktbericht-app/index.html?v=5290f5&theme=light&autopdf=1&report=' + encodeURIComponent(rid);
       document.body.appendChild(fr);
     });
   }
@@ -1418,7 +1418,11 @@
         /* v3224: die Listenzeile traegt Adresse und Datum am Loeschknopf (data-adr / data-dat) */
         was = '\n\n' + (row.getAttribute('data-adr') || '').replace(/&lt;/g, '<').replace(/&quot;/g, '"') + '\n' + (row.getAttribute('data-dat') || '');
       }
-      if (!window.confirm('Diesen Marktbericht endg\u00fcltig l\u00f6schen?' + was + '\n\nDas kann nicht r\u00fcckg\u00e4ngig gemacht werden.')) return;
+      /* v5290f5 · Rückfrage im DealPilot-Design am Löschknopf (dp-bestaetigen.js) statt Browser-confirm */
+      var _okDel = window.DpBestaetigen
+        ? await window.DpBestaetigen.frage({ titel: 'Diesen Marktbericht endg\u00fcltig l\u00f6schen?', text: (was ? was.replace(/^\n+/, '') + '\n\n' : '') + 'Das kann nicht r\u00fcckg\u00e4ngig gemacht werden.', ja: 'L\u00f6schen', gefahr: true, anker: row })
+        : window.confirm('Diesen Marktbericht endg\u00fcltig l\u00f6schen?' + was + '\n\nDas kann nicht r\u00fcckg\u00e4ngig gemacht werden.');
+      if (!_okDel) return;
       var t = token();
       var res = await fetch('/api/v1/marktbericht/reports/' + (rid | 0), {
         method: 'DELETE',
@@ -1453,7 +1457,7 @@
       var doc = _mbReportPdf(out.report_md, {});
       doc.save('Marktbericht-Kurzfassung.pdf');
       toast('\u26a0 Nur die Textfassung \u2014 der vollst\u00e4ndige Bericht konnte nicht erzeugt werden. Im Tab Bewertung erneut versuchen.');
-    } catch (e) { alert('Marktbericht-PDF fehlgeschlagen: ' + e.message); }
+    } catch (e) { var _mT = 'Marktbericht-PDF fehlgeschlagen: ' + e.message; if (window.DpBestaetigen) window.DpBestaetigen.hinweis(_mT); else alert(_mT); }   /* v5290f5 */
   }
 
   /* v965-mbtog: klappt den Rest der Marktberichte auf/zu. Nur eine Klasse am

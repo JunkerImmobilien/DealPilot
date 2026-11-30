@@ -58,6 +58,20 @@ function el(id){return document.getElementById(id);}
 // V36: v() nutzt parseDe — akzeptiert deutsche und amerikanische Zahlenformate.
 function v(id){var e=el(id);if(!e)return 0;return parseDe(e.value);}
 function g(id){var e=el(id);if(!e)return'';return e.value||'';}
+/* v5290f5 · Betrachtungszeitraum, der heute nicht mehr erreicht. Gemessen 30.11.2026 an Habighorst 17 (Staging 2026-1132,
+   Kauf 06.2009, 15 Jahre): die Projektion lief 2009 bis 2023, heute (2026) lag dahinter. Cockpit und Grafiken lesen das
+   heutige Jahr aus der Reihe und fanden nichts: „Beleihung heute 0,0 %“, Cashflow heute 0 €, DSCR 0,00, Vermögensaufbau 0 €.
+   Endet der Zeitraum vor dem laufenden Jahr, läuft er ab heute noch einmal so lange (2009 bis 2040). Das Feld bleibt, wie es ist.
+   Sonst unverändert. EINE Stelle, auch für Mietentwicklung und weitere Darlehen. */
+function dpBtjEffektiv(btj) {
+  btj = parseInt(btj, 10) || 15;
+  try {
+    var by = (window.DealPilotAnteilig && DealPilotAnteilig.getBaseYear) ? DealPilotAnteilig.getBaseYear() : null, hj = new Date().getFullYear();
+    if (by && by + btj - 1 < hj) return (hj - by) + btj;
+  } catch (e) {}
+  return btj;
+}
+window.dpBtjEffektiv = dpBtjEffektiv;
 function sv(id,val){var e=el(id);if(e)e.value=val;}
 function st(id,txt){var e=el(id);if(e)e.textContent=txt;}
 var State={cfRows:[],kpis:{},gi:0,bwk:0,rs:0,bindj:10,d1_rate_monthly:0,d1z:0,az:0,at:0};
@@ -2199,7 +2213,7 @@ function _calcImmediate(){
   var rs_dw = _dwAktiv ? DpDarlehenWeitere.restNach(_dwListe, (12 - _zbM1) + bindj * 12, _dwOpt) : 0;
   /* Plan je Projektionsjahr (Zins, Tilgung, Restschuld) - fuer EZB, Anschluss und cfRows */
   var _dwPlan = _dwAktiv ? DpDarlehenWeitere.plan(_dwListe, { basisJahr: _dwBy, monateJahr1: _zbM1,
-    jahre: Math.max(parseInt(g('btj') || '15', 10) || 15, bindj + 1) }) : [];
+    jahre: Math.max(dpBtjEffektiv(g('btj') || '15'), bindj + 1) }) : [];   /* v5290f5 */
   function _dwJahr(y) { return (_dwPlan[y - 1]) || { zins: 0, tilg: 0, rs_ende: 0 }; }
   State.dw_plan = _dwPlan;
   var rs_total = rs + rs2 + rs_dw;
@@ -2766,6 +2780,7 @@ function _calcImmediate(){
   /* v5110 GG6 · Marcel 26.11.2026 (Betrachtungszeitraum 15, die Steuer wird laenger angezeigt): bei leerem Feld rechnete die
      App still mit 20 Jahren, das Feld zeigte nichts. Jetzt steht der gerechnete Wert im Feld. Keine Rechenaenderung. */
   try { var _btjF = document.getElementById('btj'); if (_btjF && !String(_btjF.value || '').trim() && document.activeElement !== _btjF) _btjF.value = String(btj); } catch (_eBtj) {}
+  State._btjFeld = btj; btj = dpBtjEffektiv(btj);   /* v5290f5 · reicht der Zeitraum nicht bis heute, läuft er ab heute weiter */
   /* v816-CUT: Privat-Objekt-Cut bei Ueberfuehrung. Gated ueber Feld 'ueberf_ende' (Datum).
      Kappt btj auf volle Jahre bis zum Stichtagsjahr; letztes Jahr wird anteilig (Monat/12) gerechnet.
      OHNE ueberf_ende bleibt alles unveraendert (active=false, factor=1). */

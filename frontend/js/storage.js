@@ -813,6 +813,8 @@ function loadData(d) {
   window._dpPbHatFeld = Array.isArray(d._pdf_bausteine_aus);   /* v3018b */
   /* v1448: Einheitenliste - fehlt sie, ist sie leer (sonst erbte das Objekt die des vorigen) */
   window._dpMfh = (d._mfh && Array.isArray(d._mfh.einheiten)) ? d._mfh : null;
+  /* v5290f5 · künftige Erhöhung stand als „Letzte Erhöhung“ (Altbestand), mieterhoehungen.js */
+  try { if (window._dpMfh && window.DpErhoehungen && window.DpErhoehungen.kuenftigeLetzteBereinigen) window._dpMfh.einheiten.forEach(function (e) { window.DpErhoehungen.kuenftigeLetzteBereinigen(e); }); } catch (eK) {}
   /* v2068: RND-Ergebnis. Fehlt es, ist es NULL - sonst erbte das
      geladene Objekt die Restnutzungsdauer des vorigen, und zwar eine,
      die zu seinen Bauteilen gar nicht passt. */
