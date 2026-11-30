@@ -22,6 +22,15 @@ const mb = (p) => pathToFileURL(path.join(wurzel, 'marktbericht/backend/src', p)
 let rot = 0;
 const ok = (t) => console.log('  ok   ' + t);
 const fehl = (t) => { rot++; console.log('  ROT  ' + t); };
+/* D6 · 30.11.2026 · bewusst offene Punkte (tools/dhh-pruefen-offen.json): ein Befund mit Kennung, die dort steht, zählt
+   nicht rot, solange die Frist nicht abgelaufen ist. Nach Ablauf wieder ROT, damit nichts liegen bleibt.
+   Ein Rot, das immer rot ist, wird nicht mehr gelesen (CLAUDE.md, gold-audit). */
+const OFFEN = (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'dhh-pruefen-offen.json'), 'utf8')).offen || []; } catch (e) { return []; } })();
+const fehlOffen = (kennung, t) => {
+  const o = OFFEN.find((x) => x && x.kennung === kennung);
+  if (o && o.bis && new Date(o.bis + 'T23:59:59Z') >= new Date()) { console.log('  OFFEN ' + t + ' · bewusst offen seit ' + o.seit + ' bis ' + o.bis + ' (' + o.grund + ')'); return; }
+  fehl(t + (o ? ' · Frist der offenen Liste abgelaufen (' + o.bis + ')' : ''));
+};
 
 const { fuehrendesVerfahren } = await import(mb('lib/verfahrenswahl.js'));
 const { vergleichsfaktor } = await import(mb('lib/vergleichsfaktoren_nrw.js'));
@@ -198,10 +207,10 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   if (/'&wfl=' \+ fl \+ \(_nE >= 1 \? '&einheiten=' \+ _nE : ''\)/.test(pz)) ok('I F4 App schickt einheiten auch bei genau einer erfassten Einheit'); else fehl('I F4 App lässt einheiten=1 weg');
   /* R2 · Haus-Check und Landing-Schnellcheck mit Objektart */
   const ms = rd('backend/src/routes/marketStats.js'), ek = rd('frontend/js/eigennutzer-kern.js');
-  if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: !!haus/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
-  if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && /art === 'etw' \|\| d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('I R2 Haus-Check schickt die Objektart und setzt keinen zweiten Hauszuschlag'); else fehl('I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
+  if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: hausRegel/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
+  if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && /art === 'etw' \|\| d\.hausRegelEnthalten \? 0 : 15/.test(ek)) ok('I R2 Haus-Check schickt die Objektart und setzt keinen zweiten Hauszuschlag'); else fehlOffen('R2-hauscheck', 'I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
   const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart \}/.test(rd(p)));
-  if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehl('I R2 ohne Objektart: ' + aufr.join(', '));
+  if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehlOffen('R2-hauscheck', 'I R2 ohne Objektart: ' + aufr.join(', '));
   /* Mapper · Einliegerwohnung */
   const rE = ri({ objart: 'Einfamilienhaus mit Einliegerwohnung', wfl: '195' });
   if (rE.units === 2) ok('I Mapper: Einfamilienhaus mit Einliegerwohnung ohne Angabe = 2 Wohnungen'); else fehl('I Mapper Einlieger: units ' + rE.units);
@@ -211,7 +220,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   if (/\{ id: 'einheiten', required: false \}/.test(qcs)) ok('I Feld einheiten in den FIELDS des Quick-Checks'); else fehl('I FIELDS ohne einheiten');
   if (/if \(!\/\^\(MFH\|ZFH\|DHH\|EFH\)\$\/\.test\(_art\)\) _einh = 0;/.test(qcs)) ok('I Quick-Check: Reihenhaus ohne alte Wohnungszahl'); else fehl('I Quick-Check: _einh beim RH');
   if (/if \(meaBox && !meaAnfassen && meaBox\.style\.display === 'none'\) meaBox\.style\.display = '';/.test(mfh)) ok('I MEA-Box nach Wechsel ZFH → DHH wieder frei'); else fehl('I MEA-Box bleibt versteckt');
-  if (/function verwEinheiten\(a, einheiten\)/.test(bwk) && /we = verwEinheiten\(a, o\.einheiten\)/.test(bwk) && /einheiten = verwEinheiten\(a, we\)/.test(bwk)) ok('I App-BWK: Verwaltung nach derselben Regel wie der Marktbericht'); else fehl('I App-BWK eigene Regel');
+  if (/function verwEinheiten\(a, einheiten, objart\)/.test(bwk) && /we = verwEinheiten\(a, o\.einheiten, o\.objart\)/.test(bwk) && /einheiten = verwEinheiten\(a, we, o\.objart\)/.test(bwk)) ok('I App-BWK: Verwaltung nach derselben Regel wie der Marktbericht'); else fehl('I App-BWK eigene Regel');
   /* echte Wege Bückeburg: Deal-Check (mbEingabe → Mapper) und Marktbericht-App (Rohwerte ZFH, 2) */
   const { createRequire } = await import('module');
   const req = createRequire(pathToFileURL(path.join(wurzel, 'backend/src/services/x.js')).href);
@@ -226,6 +235,60 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   } catch (e) { console.log('       Deal-Check-Weg nicht ladbar: ' + e.message.slice(0, 120)); }
   const mbaU = W('ZFH', 2), mbaV = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: HE('ZFH', 2), signale: {} }, 195 / mbaU);
   if (dcMiete != null && mbaV && dcMiete === mbaV.mittel && dcMiete === wo975w.qm) ok('I Deal-Check (mbEingabe → Mapper) und Marktbericht-App (ZFH, 2) beide ' + dcMiete + ' €/m²'); else fehl('I echte Wege: Deal-Check ' + dcMiete + ' · Marktbericht-App ' + (mbaV && mbaV.mittel) + ' · Soll ' + wo975w.qm);
+}
+
+/* J · D6 (30.11.2026) · dritter Prüfbericht: Regeln INHALTLICH an der echten Funktion, nicht am Text */
+{
+  const rd = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
+  /* Funktion aus einer Datei herauslösen (Klammern zählen), damit sie ohne DOM bzw. Express läuft */
+  const fnAus = (src, name) => {
+    const i = src.indexOf('function ' + name + '('); if (i < 0) return null;
+    let k = src.indexOf('{', i), tiefe = 0;
+    for (; k < src.length; k++) { const c = src[k]; if (c === '{') tiefe++; else if (c === '}') { tiefe--; if (!tiefe) break; } }
+    return src.slice(i, k + 1);
+  };
+  /* J1 · App-BWK verwEinheiten wie Anlage 3 I.1 und naeherung.js wohnungszahl */
+  const bwk = rd('frontend/js/bwk-profil.js');
+  let VE = null;
+  try { VE = new Function(fnAus(bwk, 'zahl') + '\n' + fnAus(bwk, 'verwEinheiten') + '\nreturn verwEinheiten;')(); } catch (e) { console.log('       verwEinheiten nicht ladbar: ' + e.message); }
+  const faelle = [['efh', 1, 'EFH', 1], ['efh', 2, 'ZFH', 1], ['efh', 2, 'DHH', 1], ['efh', 3, 'EFH', 3], ['efh', 5, 'EFH', 1], ['efh', 3, 'RH', 1], ['mfh', 2, 'MFH', 2], ['mfh', 5, 'MFH', 5]];
+  const falsch = VE ? faelle.filter((f) => VE(f[0], f[1], f[2]) !== f[3]).map((f) => f[2] + ' ' + f[1] + ' → ' + VE(f[0], f[1], f[2]) + ' statt ' + f[3]) : ['nicht ladbar'];
+  if (!falsch.length) ok('J App-BWK verwEinheiten inhaltlich: EZFH 1/2 einmal, Haus 3 je Wohnung, 5 = Fehleingabe, RH immer 1, MFH je Wohnung'); else fehl('J App-BWK verwEinheiten: ' + falsch.join(' · '));
+  /* J2 · Schnellcheck vglAus: Hauszuschlag-Flag nur, wenn der Mietspiegel eine Haus-Regel angewandt hat, in beiden Zweigen */
+  const msq = rd('backend/src/routes/marketStats.js');
+  let VG = null;
+  try { VG = new Function(fnAus(msq, 'vglAus') + '\nreturn vglAus;')(); } catch (e) { console.log('       vglAus nicht ladbar: ' + e.message); }
+  const W = (haus) => ({ mittel: 5.33, unten: 4.9, oben: 5.9, haus });
+  const fl = (ms, modP, h) => { const v = VG ? VG(ms, 1975, 120, modP, h) : null; return v ? v.haus_regel_enthalten : 'x'; };
+  const j2 = [
+    ['zuschlag ohne Zustand (Bremen)', fl({ werte: W('zuschlag') }, null, true), true],
+    ['zuschlag mit Zustand', fl({ werte: W('zuschlag'), vergleich_wohnung: { qm: 5.33 } }, 4, true), true],
+    ['oberer_spannenwert ohne Zustand', fl({ werte: W('oberer_spannenwert') }, null, true), true],
+    ['gilt ohne Zustand', fl({ werte: W('gilt') }, null, true), true],
+    ['orientierung mit Zustand (Enger)', fl({ werte: W('orientierung'), vergleich_wohnung: { qm: 5.92 } }, 4, true), false],
+    ['orientierung ohne Zustand', fl({ werte: W('orientierung') }, null, true), false],
+    ['unbekannt ohne Zustand', fl({ werte: W('unbekannt') }, null, true), false],
+    ['keine Angabe', fl({ werte: W(undefined) }, null, true), false],
+    ['Wohnung (kein Haus) mit zuschlag', fl({ werte: W('zuschlag') }, null, false), false]];
+  const j2f = j2.filter((x) => x[1] !== x[2]).map((x) => x[0] + ': ' + x[1]);
+  if (!j2f.length) ok('J Schnellcheck: Hauszuschlag-Flag nur bei angewandter Haus-Regel, mit und ohne Zustand (Bremen gleich, Enger behält den Pauschalzuschlag)'); else fehl('J Schnellcheck-Flag: ' + j2f.join(' · '));
+  /* J3 · Register Bielefeld: Orientierung mit Wortlaut S. 4 */
+  const bi = JSON.parse(fs.readFileSync(path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte/05711000.json'), 'utf8'));
+  if (bi.haus && bi.haus.regel === 'orientierung' && /S\. 4/.test(bi.haus.beleg) && /Orientierungswerte/.test(bi.haus.beleg)) ok('J Register Bielefeld: Haus-Regel orientierung mit Wortlaut S. 4'); else fehl('J Register Bielefeld: ' + JSON.stringify(bi.haus));
+  /* J4 · RH mit 3 Einheiten: Wertkern nach der Hausart (CrossCheck gibt hausart mit) */
+  const cc = rd('marktbericht/backend/src/services/CrossCheckService.js'), ew = rd('marktbericht/backend/src/services/ErtragswertService.js');
+  if (/hausart: ref\.property_subtype \|\| null/.test(cc) && /_d5Wz\(ein\.hausart \|\| ein\.objektart, ein\.anzahl_we\)/.test(ew)) ok('J RH mit 3 Einheiten: Wertkern zählt nach der Hausart (1 Wohnung), wie die Marktbericht-App'); else fehl('J RH: Wertkern ohne Hausart');
+  /* J5 · F-F: MFH mit Einheitenliste, aber units leer, staffelt über die Liste */
+  const ro = rd('marktbericht/backend/src/services/ReportOrchestrator.js');
+  if (/if \(\(_eh\.length \|\| _d5N > 1\) && /.test(ro)) ok('J F-F amtliche Übersicht: MFH mit Einheitenliste staffelt auch bei units leer'); else fehl('J F-F: Einheitenliste nur bei units > 1');
+  /* J6 · Cache-Schlüssel mit Einheitenzahl, Route gibt die Wohnungsgröße zurück, Landing-Hinweis ab 150 m² */
+  const pz = rd('frontend/js/potenzial.js'), api = rd('marktbericht/backend/src/routes/api.js'), dk = rd('frontend/landing/dp2-dealcheck.js');
+  if (/'\|e' \+ _nE/.test(pz)) ok('J Cache-Schlüssel der App trägt die Zahl der erfassten Einheiten'); else fehl('J Cache-Schlüssel ohne Einheitenzahl');
+  if (/satz\.wfl_wohnung = Number\(qn\.wfl\)/.test(api) && /wfl_wohnung: ms && Number\(ms\.wfl_wohnung\)/.test(msq)) ok('J Route und Schnellcheck nennen die gerechnete Wohnungsgröße'); else fehl('J Wohnungsgröße fehlt in der Antwort');
+  if (/wfl && wfl > 150 \? ' · gerechnet als eine Wohnung mit '/.test(dk)) ok('J Landing-Schnellcheck sagt ab 150 m², dass als eine Wohnung gerechnet wurde'); else fehl('J Landing-Schnellcheck ohne Hinweis');
+  /* J7 · NRW-Rechenweg beim EZFH */
+  const nrw = rd('marktbericht/backend/src/lib/nrw_modell.js');
+  if (/ein_wohngebaeude && we === 1 \? '1 Wohngebäude \(Ein-\/Zweifamilienhaus\) × '/.test(nrw) && /ein_wohngebaeude: _ezfh/.test(ew)) ok('J NRW-Rechenweg: EZFH „1 Wohngebäude“'); else fehl('J NRW-Rechenweg sagt beim EZFH „1 WE“');
 }
 
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');

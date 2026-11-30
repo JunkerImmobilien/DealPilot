@@ -734,8 +734,9 @@ export const ReportOrchestrator = {
            fiel in Huellhorst in die oberste Klasse (4,10 statt 4,73 €/m²). */
         const _d5Art = ref.property_subtype || ref.property_type;
         const _d5N = /^mfh$|mehrfamilien/i.test(String(ref.property_type || '')) ? (Number(ref.units) || 1) : _d5Wohnungszahl(_d5Art, ref.units);
-        if (_d5N > 1 && !(ref.gewerbe && Number(ref.gewerbe.wfl_gewerbe) > 0)) {
-          const _eh = Array.isArray(ref.einheiten_miete) ? ref.einheiten_miete.map((e) => Number(e && e.wfl)).filter((x) => x > 0) : [];
+        /* D6 · F-F · ein MFH mit Einheitenliste, aber units leer/1, staffelt weiter ueber das Mittel der Liste (wie vor D5) */
+        const _eh = Array.isArray(ref.einheiten_miete) ? ref.einheiten_miete.map((e) => Number(e && e.wfl)).filter((x) => x > 0) : [];
+        if ((_eh.length || _d5N > 1) && !(ref.gewerbe && Number(ref.gewerbe.wfl_gewerbe) > 0)) {
           if (_eh.length) _wflAmt = _eh.reduce((a, x) => a + x, 0) / _eh.length;
           else _wflAmt = Number(ref.living_area) / _d5N;
         }

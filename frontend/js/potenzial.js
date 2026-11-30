@@ -1275,7 +1275,9 @@
     var w = Math.round(zahl(wert('wfl')) * 100) / 100;
     return w > 0 && Math.abs(w - fl) < 0.01;
   }
-  function msSchluessel(g, bj, fl) { return g + '|' + bj + '|' + fl + '|' + msMerkmalQuery() + (msGanzesObjekt(fl) ? '|o' + (wert('einheiten') || '') : ''); }
+  /* D6 · F-G · der Schluessel traegt auch die Zahl der erfassten Einheiten (1 gegen 2 gleich grosse Einheiten = andere Abfrage) */
+  function msSchluessel(g, bj, fl) { var _D = window._dpMfh, _nE = (artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+    return g + '|' + bj + '|' + fl + '|' + msMerkmalQuery() + (msGanzesObjekt(fl) ? '|o' + (wert('einheiten') || '') : '|e' + _nE); }
   function msWerteFuer(wflW) {
     var g = agsJetzt(), reg = msRegister();
     if (!g || !reg || !(reg.werte_verfuegbar || reg.naeherung_verfuegbar)) return null;   /* v3266: auch für die Näherung */

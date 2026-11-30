@@ -441,7 +441,9 @@
            darunter die Spanne". */
         if (vg && vg.qm > 0) k.push(kachel('Vergleichsmiete bis', (vg.quelle === 'mietspiegel' && vg.oben > 0 ? dez(vg.oben, 2) : 'ca. ' + dez(vg.qm * OBEN_TYPISCH, 2)) + ' €/m²',
           (vg.quelle === 'mietspiegel' ? (vg.unten && vg.oben ? 'Spanne ' + dez(vg.unten, 2) + ' bis ' + dez(vg.oben, 2) + ' · Mittel ' + dez(vg.qm, 2) : 'Mittel ' + dez(vg.qm, 2)) : 'Mittel ' + dez(vg.qm, 2) + ' · Näherung ±' + dez(vg.abweichung_pct || 7.5, 1).replace(',0', '') + ' %')
-          + (vg.objekt && vg.objekt.norm ? ' · Bj. ' + vg.objekt.baujahr + ', ' + vg.objekt.wfl + ' m²' : ''), null));
+          + (vg.objekt && vg.objekt.norm ? ' · Bj. ' + vg.objekt.baujahr + ', ' + vg.objekt.wfl + ' m²' : '')
+          /* D6 · F-D · 30.11.2026 · der Schnellcheck kennt keine Objektart: ab 150 m² sagen, dass als EINE Wohnung gerechnet wurde */
+          + (wfl && wfl > 150 ? ' · gerechnet als eine Wohnung mit ' + dez(wfl, 0) + ' m²' : ''), null));
         /* Kappungsgrenze und Mietpreisbremse in EINER Kachel (landing-dealcheck-5 hatte zwei) */
         var mb = d.mietpreisbremse, kp = d.kappung;
         if ((kp && kp.pct) || (mb && mb.gilt != null)) {

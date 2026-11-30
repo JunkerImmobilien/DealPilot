@@ -1833,6 +1833,7 @@ export const CrossCheckService = {
 
       const ein = {
         objektart: ref.property_type, baujahr: buildYear, baustatus: ref.baustatus || 'bestand',
+        hausart: ref.property_subtype || null,   /* D6 · F-G · RH mit 3 Einheiten: Wohnungszahl nach der Hausart, wie Kuerzel aus der Marktbericht-App */
         /* v2210: Wohnflaeche und Einheiten nur des WOHNteils - Verwaltung je
            Wohnung und Instandhaltung je m2 Wohnflaeche gelten nur dort. */
         wohnflaeche_qm: wflWohnen,

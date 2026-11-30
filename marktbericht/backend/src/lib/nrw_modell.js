@@ -100,7 +100,7 @@ export const VPI_OKTOBER_IMMOWERTV = {
  */
 export function bewirtschaftungskosten({
   rohertrag_eur, wohnflaeche_qm, ist_eigentumswohnung,
-  wohneinheiten = 1, garagen = 0, carports = 0, stellplaetze = 0,
+  wohneinheiten = 1, garagen = 0, carports = 0, stellplaetze = 0, ein_wohngebaeude = false,   /* D6 · F-G · EZFH: Anlage 3 I.1 je Wohngebaeude */
   stichtag_jahr = null,
 }) {
   const roh = Number(rohertrag_eur) || 0;
@@ -143,7 +143,7 @@ export function bewirtschaftungskosten({
     summe_eur: Math.round(summe),
     anteil_pct: Math.round(summe / roh * 1000) / 10,
     posten: [
-      { pos: `Verwaltung (${ist_eigentumswohnung ? '1 ETW × ' + vETW : we + ' WE × ' + vWhg} €`
+      { pos: `Verwaltung (${ist_eigentumswohnung ? '1 ETW × ' + vETW : (ein_wohngebaeude && we === 1 ? '1 Wohngebäude (Ein-/Zweifamilienhaus) × ' + vWhg : we + ' WE × ' + vWhg)} €`
              + (plaetze ? ` + ${plaetze} Stellpl. × ${vSP} €` : '') + ')', wert: Math.round(verwaltung) },
       { pos: `Instandhaltung (${wfl} m² × ${String(iQm).replace('.', ',')} €`
              + (plaetze ? ' + Stellplätze' : '') + ')', wert: Math.round(instandhaltung) },
