@@ -817,11 +817,12 @@ function loadData(d) {
   try { if (window._dpMfh && window.DpErhoehungen && window.DpErhoehungen.kuenftigeLetzteBereinigen) window._dpMfh.einheiten.forEach(function (e) { window.DpErhoehungen.kuenftigeLetzteBereinigen(e); }); } catch (eK) {}
   /* v5370f6 · fällige Staffelstufen werden Ist (§ 557a BGB), nicht in der Ankauf-Ansicht */
   try { var _aaS = window.DealPilotAnkaufAnsicht; if (window._dpMfh && window.DpErhoehungen && window.DpErhoehungen.staffelFaelligUebernehmen && !(_aaS && _aaS.aktiv && _aaS.aktiv())) {
-    var _zS = function (v) { var s = String(v == null ? '' : v).trim(), n = parseFloat(s.indexOf(',') >= 0 ? s.replace(/\./g, '').replace(',', '.') : s); return isFinite(n) ? n : 0; }, _dS = 0;
+    /* deutsch lesen: das Feld nkm steht als „5.389“ im Objekt (Punkt = Tausender, FALLEN punkt-ist-kein-tausender) */
+    var _zS = function (v) { var s = String(v == null ? '' : v).trim(); var n = typeof window.parseDe === 'function' ? window.parseDe(s) : parseFloat(s.replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; }, _dS = 0;
     window._dpMfh.einheiten.forEach(function (e) { var vor = _zS(e.ist); if (window.DpErhoehungen.staffelFaelligUebernehmen(e)) _dS += _zS(e.ist) - vor; });
     /* die Kaltmiete des Objekts ist die Summe der Wohnungen (mfh-einheiten.js uebernehmen): sie steigt mit */
     /* d wird mitgeändert: ein zweiter loadData mit demselben Objekt (dessen Wohnungen schon 810 tragen) setzt sonst das Feld aus d.nkm zurück */
-    var _nkS = document.getElementById('nkm'); if (_dS > 0 && _nkS && _zS(_nkS.value) > 0) { _nkS.value = String(Math.round((_zS(_nkS.value) + _dS) * 100) / 100); try { d.nkm = _nkS.value; } catch (eD) {} }
+    var _nkS = document.getElementById('nkm'); if (_dS > 0 && _nkS && _zS(_nkS.value) > 0) { _nkS.value = (Math.round((_zS(_nkS.value) + _dS) * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }); try { d.nkm = _nkS.value; } catch (eD) {} }
   } } catch (eS) {}
   /* v2068: RND-Ergebnis. Fehlt es, ist es NULL - sonst erbte das
      geladene Objekt die Restnutzungsdauer des vorigen, und zwar eine,
