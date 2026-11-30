@@ -1227,6 +1227,7 @@ router.get('/mietspiegel', async (req, res) => {
         if (w) msHausAnwenden(w, qn.objektart, merk);   /* v5080 · Hauszuschlag auch in der Vergleichsmiete der Wohnung */
         const k = { ags, werte: w, naeherung_param: w ? null : msNaeherungParameter(), zensus_zeilen: zeilen, baujahr: qn.baujahr,
           haus: qn.haus,   /* D3, D4 */
+          objektart: qn.objektart || null,   /* D7 · Haus-Regel des Mietspiegels wie in satz.werte (werte.js hausWerteAnwenden) */
           lage: qn.lage || null, ausstattung: qn.ausstattung || null, merkmale: merk,
           signale: signaleAus({ standardstufe: qn.standardstufe, mikrolage: qn.mikrolage, mod_punkte: qn.mod_punkte,
             baujahr: qn.baujahr, zustand: qn.zustand }, jahr) };
@@ -1238,7 +1239,7 @@ router.get('/mietspiegel', async (req, res) => {
           const _mq = Number(String(qn.markt_qm || '').replace(',', '.'));
           const markt = (_mq > 1 && _mq < 60) ? { qm: Math.round(_mq * 100) / 100 } : null;
           satz.vergleich_wohnung = { quelle: v.quelle, genauigkeit: v.genauigkeit || null, unten: v.unten, mittel: v.mittel, oben: v.oben, ca: v.ca, qm: v.qm,
-            einordnung: v.einordnung, etikett: v.etikett, herkunft: v.herkunft };
+            einordnung: v.einordnung, etikett: v.etikett, herkunft: v.herkunft, haus: v.haus || null, haus_zuschlag_pct: v.haus_zuschlag_pct || null };   /* D7 */
           satz.ziel_maximum = zielMaximum(v, br, (qn.ausnahme || (Number(qn.baujahr) >= 2015 ? '556f_neubau' : '')), qn.faktor_ohne, markt);
           const zj = Number(qn.zieljahr);
           if (zj > jahr && zj <= jahr + 30) {

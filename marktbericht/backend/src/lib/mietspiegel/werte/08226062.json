@@ -3,7 +3,7 @@
  "freigabe": "gesperrt",
  "freigabe_grund": "Gemeinsamer Gutachterausschuss Südwestlicher Rhein-Neckar-Kreis: „Irrtum vorbehalten. Alle Rechte vorbehalten. Diese Mietübersicht ist urheberrechtlich geschützt. … Eine nicht kommerzielle, nur auszugsweise Vervielfältigung jeder Art ist nur mit Quellenangabe bei Übersendung eines Belegexemplars gestattet.“ (S. 2). Rechtevorbehalt ohne ausdrückliches Speicherverbot, auf Prod gesperrt bis zur Klärung",
  "gemeinde": "Oftersheim",
- "haus": {"regel":"orientierung","gilt_fuer":["efh"],"gilt_fuer_herkunft":"wortlaut","hinweis":"Zu Einfamilienhäusern lagen nur 21 Fragebögen vor; der Mietrechner kann als Orientierungshilfe herangezogen werden.","beleg":"S. 10 Kapitel 4"},
+ "haus": {"regel":"orientierung","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"wortlaut","hinweis":"Zu Einfamilienhäusern lagen nur 21 Fragebögen vor; der Mietrechner kann als Orientierungshilfe herangezogen werden.","beleg":"S. 10 Kapitel 4: „Zu Einfamilienhäusern, also Gebäuden mit nur einer Wohneinheit, lagen nur 21 Fragebögen vor. … Der Mietrechner kann deshalb als Orientierungshilfe für diese Wohneinheiten herangezogen werden.“","d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "art": "einfach",
  "stand": "2025-10-10",
  "erhebungsstichtag": "2024-09-30",

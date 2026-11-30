@@ -44,7 +44,7 @@
    Kern ohne Einstellung, Uhr, Datei oder Datenbank: alles kommt als Parameter.
    Prüfer: tools/mietanker-pruefen.mjs.
    ═══════════════════════════════════════════════════════════════════════ */
-import { mietspiegelWerteFuer } from './mietspiegel/werte.js';
+import { mietspiegelWerteFuer, hausAnwenden, hausWerteAnwenden } from './mietspiegel/werte.js';
 import { naeherungFuer, marktmieteFuer, marktmieteParameter } from './mietspiegel/naeherung.js';
 
 export const MIETBAND_PCT = 20;                 /* = CrossCheckService MIETBAND.pct (E11) */
@@ -130,16 +130,22 @@ export function vergleichsmieteWohnung(k, wfl) {
   const fl = num(wfl);
   if (!(fl > 0)) return null;
   if (k.werte) {
-    const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: k.merkmale || {} });
+    /* D7 · 30.11.2026 · Haus-Regel des Mietspiegels an derselben Stelle wie die Route (werte.js hausWerteAnwenden):
+       Zuschlag-Merkmal, oberer Spannenwert bzw. abgeleiteter Hauszuschlag bei Orientierung. Vorher las der Wertkern die
+       Haus-Regel gar nicht (Prüfbericht R7 Befund 1). Ausgeschlossen filtert mietanker_kontext.js vorher heraus. */
+    const merk = Object.assign({}, k.merkmale || {});
+    const haus = k.objektart ? hausAnwenden(k.werte, k.objektart, merk) : null;
+    const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk });
     if (!(r && r.mittel > 0)) return null;   /* Wo die Quelle endet, endet die Rechnung - keine Näherung neben einer freien Datei */
+    if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2);
     const e = einordnung(k.signale, eigeneAchsen(k.werte));
     const unten = r.unten > 0 ? r.unten : r.mittel, oben = r.oben > 0 ? r.oben : r.mittel;
     const qm = e.wahl === 'oben' ? oben : e.wahl === 'unten' ? unten : r.mittel;
     const art = r.art === 'qualifiziert' ? 'qualifizierter Mietspiegel' : 'Mietspiegel';
     return { quelle: 'mietspiegel', unten, mittel: r.mittel, oben, ca: false, einordnung: e, qm,
-      etikett: 'Vergleichsmiete der Wohnung (' + art + (r.gemeinde ? ' ' + r.gemeinde : '') + ')',
+      etikett: 'Vergleichsmiete der Wohnung (' + art + (r.gemeinde ? ' ' + r.gemeinde : '') + (r.haus_zuschlag_pct ? ', mit Hauszuschlag' : '') + ')',
       herkunft: (r.dokument || ('Mietspiegel ' + (r.gemeinde || ''))) + (r.seite ? ', S. ' + r.seite : '') + (r.zelle ? ', ' + r.zelle : ''),
-      rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null };
+      rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null, haus: r.haus || null, haus_zuschlag_pct: r.haus_zuschlag_pct || null };
   }
   if (k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length) {
     const n = naeherungFuer(k.naeherung_param, k.zensus_zeilen, { baujahr: k.baujahr, wfl: fl, haus: !!k.haus /* D3 */, marktlage: k.marktlage || null, ags: k.ags || null, mod_punkte: k.signale ? k.signale.mod_punkte : null,   /* MM6 */

@@ -150,10 +150,12 @@ export function hausAnwenden(werte, objektart, merkmale) {
   if (!ht || !werte) return null;
   const H = werte.haus;
   const wort = HAUS_WORT[ht];
-  if (!H || !H.regel) return { regel: 'unbekannt', hinweis: 'Der Mietspiegel sagt nichts zu Häusern. Gerechnet wie eine Wohnung gleicher Größe' };
+  if (!H || !H.regel) return { regel: 'unbekannt', hinweis: 'Der Mietspiegel sagt nichts zu Häusern' };
   const gilt = Array.isArray(H.gilt_fuer) ? H.gilt_fuer : H.fuer;   /* v5080: gilt_fuer (Wortlaut bzw. Rechtslage), fuer = alter Name */
   if (Array.isArray(gilt) && gilt.length && gilt.indexOf(ht) < 0) {
-    return { regel: 'gilt', hinweis: 'Der Mietspiegel kennt für ' + wort + ' keinen eigenen Zuschlag. Gerechnet wie eine Wohnung gleicher Größe' };
+    /* D7 · Rückfall: die Haus-Regel der Datei betrifft diese Bauform nicht, ihre Mieten stecken in den Daten (z. B. ZFH in
+       Löhne, DHH in Trier). Dann gilt der Mietspiegel unmittelbar, ohne Hauszuschlag. */
+    return { regel: 'gilt', hinweis: 'Der Mietspiegel erfasst auch ' + wort + '. Gerechnet wie eine Wohnung gleicher Größe' };
   }
   const zus = H.hinweis ? '. ' + H.hinweis : '';
   if (H.regel === 'ausgeschlossen') return { regel: 'ausgeschlossen', hinweis: 'Mietspiegel gilt nicht für Häuser, Näherung' };
@@ -161,13 +163,55 @@ export function hausAnwenden(werte, objektart, merkmale) {
   if (H.regel === 'oberer_spannenwert') return { regel: 'oberer_spannenwert', hinweis: 'Für ' + wort + ' gilt laut Mietspiegel der obere Spannenwert' + zus };
   if (H.regel === 'zuschlag') {
     const name = typeof H.merkmal === 'string' ? H.merkmal : (H.merkmal && (H.merkmal[ht] || H.merkmal.standard)) || null;
-    if (!name) return { regel: 'gilt', hinweis: 'Der Mietspiegel kennt für ' + wort + ' keinen eigenen Zuschlag. Gerechnet wie eine Wohnung gleicher Größe' };
+    if (!name) return { regel: 'gilt', hinweis: 'Der Mietspiegel erfasst auch ' + wort + ', ohne eigenen Zuschlag. Gerechnet wie eine Wohnung gleicher Größe' };
     const m = merkmale || {};
     const eigenes = Object.keys(m).some(k => /efh|zfh|familien|dhh|reihen|doppelh/i.test(k) && m[k] !== false && m[k] !== 'nein');
     if (!eigenes) m[name] = true;
     return { regel: 'zuschlag', merkmal: eigenes ? null : name, hinweis: 'Zuschlag für ' + wort + ' laut Mietspiegel' + zus };
   }
   return { regel: 'gilt', hinweis: 'Der Mietspiegel gilt auch für ' + wort + ', ohne eigenen Zuschlag' + zus };
+}
+
+/* ── D7 · 30.11.2026 · EINE Haus-Regel (Dateien/Register/Mietspiegel-Haus-Regel-Pruefung-2026-11-30.md, Maßstab D7) ──
+   Wirkt der Mietspiegel für ein Haus nur zur Orientierung oder sagt er nichts zu Häusern, wird sein Wert mit dem
+   abgeleiteten Hauszuschlag gerechnet (haus-zuschlag.json, tools/hauszuschlag-ableiten.mjs: Median der Mietspiegel mit
+   eigenem Hausansatz, je Bauform). Grund: BGH VIII ZR 58/08, „die Miete für Einfamilienhäuser liegt im Regelfall über der
+   Miete für Wohnungen in Mehrfamilienhäusern“. Eigene Haus-Regel des Mietspiegels (zuschlag, oberer_spannenwert, gilt):
+   dessen Regel, kein zweiter Zuschlag. Ausgeschlossen: keine Mietspiegelwerte, die Näherung rechnet (Zensus enthält
+   vermietete Häuser, deshalb dort kein Zuschlag). Dieselbe Stelle für Route, App, Haus-Check und Wertkern. */
+let _hz = null;
+export function hausZuschlagDaten() {
+  if (_hz) return _hz;
+  try { _hz = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'haus-zuschlag.json'), 'utf8')); }
+  catch (e) { _hz = { bauform: {}, gilt_fuer_regeln: [] }; }
+  return _hz;
+}
+/** Hauszuschlag für eine Haus-Regel und Objektart → { pct, n, text } | null */
+export function hausZuschlag(regel, objektart) {
+  const ht = hausTyp(objektart), D = hausZuschlagDaten();
+  if (!ht || (D.gilt_fuer_regeln || []).indexOf(regel) < 0) return null;
+  const b = D.bauform && D.bauform[ht];
+  if (!b || !Number.isFinite(Number(b.pct))) return null;
+  return { pct: Number(b.pct), n: b.n || null,
+    text: 'Hauszuschlag ' + zahlText(Number(b.pct), Number(b.pct) % 1 ? 1 : 0) + ' % (DealPilot-Ableitung aus ' + (b.n || 'mehreren') + ' Mietspiegeln mit eigenem Hausansatz)' };
+}
+/** Ergebnis von mietspiegelWerteFuer um die Haus-Regel ergänzen (oberer Spannenwert bzw. Hauszuschlag). Verändert r. */
+export function hausWerteAnwenden(r, haus, objektart, n) {
+  if (!r || !haus) return r;
+  r.haus = haus.regel;
+  const hin = [haus.hinweis];
+  if (haus.regel === 'oberer_spannenwert' && r.oben > 0) r.mittel = r.oben;
+  const z = hausZuschlag(haus.regel, objektart);
+  if (z && r.mittel > 0) {
+    const f = 1 + z.pct / 100, nn = n != null ? n : 2;
+    for (const k of ['unten', 'mittel', 'oben']) if (r[k] > 0) r[k] = runden(r[k] * f, nn);
+    r.haus_zuschlag_pct = z.pct;
+    hin.push(z.text);
+    if (r.rechnung) r.rechnung = r.rechnung + ' · ' + z.text;
+  }
+  r.haus_regel_enthalten = true;
+  r.hinweise = hin.concat(r.hinweise || []);
+  return r;
 }
 
 /** Spanne auf einen (gerundeten) Mittelwert: { unten_pct, oben_pct } | { unten_abs, oben_abs } | { baujahr_klassen: [...] } */
@@ -471,11 +515,7 @@ export function mietspiegelMitWerten(satz, q, ordner) {
     });
     const haus = hausAnwenden(w, q.objektart, merkmale);
     satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale });
-    if (haus) {
-      satz.werte.haus = haus.regel;
-      if (haus.regel === 'oberer_spannenwert' && satz.werte.oben > 0) satz.werte.mittel = satz.werte.oben;
-      satz.werte.hinweise = [haus.hinweis].concat(satz.werte.hinweise || []);
-    }
+    hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung));   /* D7 · eine Stelle */
   }
   return satz;
 }

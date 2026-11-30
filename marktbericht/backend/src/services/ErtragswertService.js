@@ -449,8 +449,15 @@ export const ErtragswertService = {
          (§ 181 Abs. 2 BewG: „bis zu zwei Wohnungen … kein Wohnungseigentum“; Anlage 3 I.1 „je Wohngebäude bei Ein- und
          Zweifamilienhäusern“). Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md Nr. 4. Ab drei Wohnungen je Wohnung. */
       const _mfh2 = !_hausArt && !_istEinheit && /mfh|mehrfamilien/i.test(String(ein.objektart || '')) && pos(ein.anzahl_we) === 2;
-      const _ezfh = ((_hausArt && _wzHaus <= 2) || _mfh2) && !_istEinheit && !(gewerbe > 0);
-      const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && !(gewerbe > 0) ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
+      /* D7 · Befund 9 · § 181 Abs. 2 Satz 2 BewG: ein Ein- oder Zweifamilienhaus bleibt es, wenn es zu weniger als 50 %
+         (Wohn- und Nutzfläche) gewerblich genutzt wird. Anteil nach Fläche (gewerbe_flaechen gegen wohnflaeche_qm), ohne
+         Flächen nach Rohertrag. Vorher fiel jedes Haus mit etwas Gewerbe aus der Regel (App-BWK zählt nur Wohnungen). */
+      const _gewFlSumme = (ein.gewerbe_flaechen && typeof ein.gewerbe_flaechen === 'object')
+        ? Object.values(ein.gewerbe_flaechen).reduce((s2, v) => s2 + (pos(v) || 0), 0) : 0;
+      const _gewAnteil = !(gewerbe > 0) ? 0 : (_gewFlSumme > 0 && pos(ein.wohnflaeche_qm) > 0
+        ? _gewFlSumme / (_gewFlSumme + pos(ein.wohnflaeche_qm)) : gewerbe / ((mieteMarkt || 0) + gewerbe));
+      const _ezfh = ((_hausArt && _wzHaus <= 2) || _mfh2) && !_istEinheit && _gewAnteil < 0.5;
+      const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && _gewAnteil < 0.5 ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
       const wfl = pos(ein.wohnflaeche_qm) || 0;
       /* v1047-WBWK-2 · Bei Wohnungseigentum gilt der hoehere Ansatz aus
        * Anlage 3 I.1 — WEG-Verwaltung, Eigentuemerversammlung,

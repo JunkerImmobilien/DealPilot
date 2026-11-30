@@ -1,7 +1,7 @@
 {
  "ags": "14521020",
  "gemeinde": "Annaberg-Buchholz",
- "haus": {"regel":"ausgeschlossen","gilt_fuer":["efh"],"gilt_fuer_herkunft":"wortlaut","beleg":"S. 5 Geltungsbereich: nicht anwendbar für „Wohnungen in Einfamilienhäusern (vermietete Einfamilienhäuser)“; das 2-Familien-Haus ist dagegen als Merkmal der Ausstattungstabelle erfasst (S. 10)"},
+ "haus": {"regel":"ausgeschlossen","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"wortlaut","beleg":"S. 5 Geltungsbereich: nicht anwendbar für „Wohnungen in Einfamilienhäusern (vermietete Einfamilienhäuser)“; das 2-Familien-Haus ist dagegen als Merkmal der Ausstattungstabelle erfasst (S. 10)","gilt_fuer_beleg":"S. 10: das 2-Familien-Haus ist ein Merkmal der Ausstattungstabelle, Zweifamilienhäuser stecken also in den Daten.","d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "art": "einfach",
  "stand": "2024-01-01",
  "erhebungsstichtag": "2023-07-01",

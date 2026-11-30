@@ -340,6 +340,8 @@ Mehrfamilienhäuser". Ein Mietspiegel gilt für **Wohnungen**. Was er zu vermiet
 der Spanne mit Seite im `beleg` (Kleve, Moers, Neuss, Recklinghausen, am PDF geprüft 26.11.2026). Ohne Feld `haus`: Hinweis
 „Der Mietspiegel sagt nichts zu Häusern“, gerechnet wie eine Wohnung. Prüfer: `mietspiegel-werte-pruefen.mjs`, Abschnitt Häuser.
 
+**D7 (30.11.2026), eine Haus-Regel:** `orientierung` und Mietspiegel ohne Angabe zu Häusern rechnen jetzt mit dem abgeleiteten Hauszuschlag (`haus-zuschlag.json`, `tools/hauszuschlag-ableiten.mjs`, Median der Mietspiegel mit eigenem Hausansatz, BGH VIII ZR 58/08). Der Rückfall `gilt` (Bauform außerhalb `gilt_fuer`) rechnet ohne Zuschlag, weil ihre Mieten in den Daten stecken. Stelle: `werte.js hausWerteAnwenden`, dieselbe für Route und Wertkern (`mietanker.js`). Maßstab für `regel` und `gilt_fuer`: `tools/haus-regel-massstab.mjs`, Doku `Dateien/Register/Mietspiegel-Haus-Regel-Pruefung-2026-11-30.md`.
+
 **Mehrfamilienhaus:** kein Haus in diesem Sinn. Die App rechnet je Wohnung mit der eigenen Zelle (Wohnungsgröße, v3255
 in `potenzial.js`), ohne Mietspiegel-Werte die Näherung je Größenklasse (Zensus nach Fläche).
 

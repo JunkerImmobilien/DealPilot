@@ -1,10 +1,7 @@
 {
  "ags": "16073076",
  "gemeinde": "Rudolstadt",
- "haus": {
-  "regel": "orientierung",
-  "beleg": "S. 3 Art: „Er gilt nicht für Einfamilienhäuser, Reihenhäuser, Doppelhaushälften. Er kann jedoch hierfür als geeigneter Anhaltspunkt herangezogen werden.“"
- },
+ "haus": {"regel":"orientierung","beleg":"S. 3 Art: „Er gilt nicht für Einfamilienhäuser, Reihenhäuser, Doppelhaushälften. Er kann jedoch hierfür als geeigneter Anhaltspunkt herangezogen werden.“","gilt_fuer":["efh","dhh","rh"],"d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
  "art": "einfach",
  "stand": "2026-01-01",
  "erhebungsstichtag": null,

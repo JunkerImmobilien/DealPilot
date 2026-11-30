@@ -1,7 +1,7 @@
 {
   "ags": "07211000",
   "gemeinde": "Trier",
-  "haus": {"regel":"orientierung","gilt_fuer":["efh"],"beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei","gilt_fuer_herkunft":"wortlaut"},
+  "haus": {"regel":"orientierung","gilt_fuer":["efh"],"beleg":"S. 4 Geltungsbereich, ausgenommen: „freistehende Einfamilienhäuser“, und „Für Wohnungen in freistehenden Einfamilienhäusern kann der Mietspiegel als Orientierung im Sinne eines einfachen Mietspiegels (§ 558c BGB) herangezogen werden.“","gilt_fuer_herkunft":"wortlaut","gilt_fuer_beleg":"Merkmal Art: „bis auf Wohnungen in freistehenden Einfamilienhäusern alle Mietwohnungen berücksichtigt. Hierzu gehören auch … Wohnungen in Doppelhäusern und Reihenmittel- sowie Reihenendhäusern.“ ZFH, DHH und RH stecken also in den Daten.","d7":"D7 30.11.2026: einheitlicher Maßstab (tools/haus-regel-massstab.mjs, Register-Doku Abschnitt Maßstab D7)"},
   "art": "qualifiziert",
   "stand": "2025-12-01",
   "erhebungsstichtag": null,
