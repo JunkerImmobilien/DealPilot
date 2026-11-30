@@ -102,7 +102,7 @@
   }
 
   /* ── Kerne nachladen (Buster wie frontend/index.html, tools/buster-ebenen-pruefen.mjs) ── */
-  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v4830a1', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v5080a', DealScore2: 'js/dealscore2.js?v=v4760',
+  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v4830a1', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v5170m1', DealScore2: 'js/dealscore2.js?v=v4760',
     DpDarlehenWeitere: 'js/darlehen-weitere.js?v=v3256',
     pdfjsLib: 'vendor/cdn/pdf.js/3.11.174/pdf.min.js' };   /* einzelcheck-2 · Fotos aus dem Exposé (wie js/pdf-import.js) */   /* v3946 · Monatsplan der Darlehen (Restschuld, Anschluss) */
   var _geladen = {};
@@ -973,10 +973,10 @@
     }
     s.push(mi.kAus ? 'Kappungsgrenze ' + mi.kPct + ' % in drei Jahren ' + (mi.kVo ? 'laut Landesverordnung.' : 'nach § 558 Abs. 3 BGB, für die Gemeinde gilt keine Landesverordnung.') : 'Kappungsgrenze vorsichtig mit 15 % angesetzt. Gilt in der Gemeinde keine Verordnung, sind es 20 %.');
     var pct = dez(nv.faktor * 100, 0) + ' %';
-    if (nv.art === 'bremse') s.push('In der Gemeinde gilt die Mietpreisbremse. Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind 110 % der Vergleichsmiete am Oberwert (§ 556d BGB). Mehr nur mit höherer Vormiete (§ 556e BGB) oder nach umfassender Modernisierung (§ 556f BGB).');
+    if (nv.art === 'bremse') s.push('In der Gemeinde gilt die Mietpreisbremse. Höchstwert bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind 110 % der Vergleichsmiete am Oberwert, wenn die Wohnung ihn trägt (§ 556d BGB). Mehr nur mit höherer Vormiete (§ 556e BGB) oder nach umfassender Modernisierung (§ 556f BGB).');
     else if (nv.art === 'bremse_pruefen') s.push('Ob in der Gemeinde die Mietpreisbremse gilt, bitte prüfen. DealPilot rechnet vorsichtig mit 110 % der Vergleichsmiete am Oberwert, ' + qmText(nv.qm, ca) + '.');
-    else if (nv.art === 'frei_neubau') s.push('Erstbezug nach dem 01.10.2014, die Mietpreisbremse gilt nicht (§ 556f BGB). Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete am Oberwert (§ 5 WiStG).');
-    else s.push('In der Gemeinde gilt keine Mietpreisbremse. Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete am Oberwert, die rechtliche Grenze nach § 5 WiStG.');
+    else if (nv.art === 'frei_neubau') s.push('Erstbezug nach dem 01.10.2014, die Mietpreisbremse gilt nicht (§ 556f BGB). Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete am Oberwert.' + (nv.faktor > 1.2 + 1e-9 ? ' Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' : ''));
+    else s.push('In der Gemeinde gilt keine Mietpreisbremse. Obergrenze bei Neuvermietung ' + qmText(nv.qm, ca) + ', das sind ' + pct + ' der Vergleichsmiete am Oberwert. Mehr als 20 % über der Vergleichsmiete der Wohnung kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).');   /* M1 · keine „rechtliche Grenze“ */
     if (nv.qm > 0) {
       if (nv.plus_monat > 0.5) s.push('Abstand zur Ist-Miete bei Neuvermietung: ' + eurS(nv.plus_monat) + ' im Monat, ' + eurS(nv.plus_jahr) + ' im Jahr.');
       else s.push('Die Ist-Miete liegt schon an oder über der Obergrenze bei Neuvermietung.' + (nv.art === 'bremse' || nv.art === 'bremse_pruefen' ? ' Eine höhere Vormiete darf weiter verlangt werden (§ 556e BGB).' : ''));

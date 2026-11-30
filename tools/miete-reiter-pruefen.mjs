@@ -74,9 +74,9 @@ const ok = (ab, was, b, ist) => { n++; if (!b) rot++; console.log((b ? '  ok  ' 
   };
   let x = mk(null);
   ok('R', 'ohne Wahl 1,20 und kein Abruf-Parameter', x.R.faktorOhne() === 1.2 && x.R.query() === '' && x.R.istVorgabe());
-  ok('R', 'Satz bei 120 % nennt die Grenze', /rechnet mit 120 %/.test(x.R.satz()) && /rechtliche Grenze/.test(x.R.satz()));
+  ok('R', 'Satz bei 120 % ohne „rechtliche Grenze“ (M1, § 5 WiStG ist keine feste Grenze)', /rechnet mit 120 %/.test(x.R.satz()) && !/rechtliche Grenze|unbedenklich/i.test(x.R.satz()));
   x = mk('1.1');
-  ok('R', '110 %: Faktor 1,1, Parameter faktor_ohne=1.1, Satz nennt 120 % als Grenze', x.R.faktorOhne() === 1.1 && x.R.query() === '&faktor_ohne=1.1' && /bis 120 %/.test(x.R.satz()));
+  ok('R', '110 %: Faktor 1,1, Parameter faktor_ohne=1.1, Satz ohne „unbedenklich“ (M1)', x.R.faktorOhne() === 1.1 && x.R.query() === '&faktor_ohne=1.1' && /rechnet mit 110 %/.test(x.R.satz()) && !/unbedenklich/i.test(x.R.satz()));
   x = mk('1.3');
   ok('R', 'unbekannter Wert → Vorgabe', x.R.faktorOhne() === 1.2);
   x = mk('1.15'); x.R.setzen(1.2);

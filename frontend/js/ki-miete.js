@@ -628,9 +628,9 @@ function _kmUebersicht(o) {
         brText += ' Ausnahmen: Neubau (erstmals ab Oktober 2014 vermietet), umfassend modernisiert, oder die Vormiete lag schon höher.';
       } else if (br.gilt === false) {
         brWert = '<b style="color:#2f7d55">gilt hier nicht</b>';
-        /* v3770 · wie die Mietleiter (potenzial.js leiterZeilen, v3356 B3): unbedenklich bis rund 120 % der Vergleichsmiete */
+        /* v3770 · wie die Mietleiter (potenzial.js leiterZeilen, v3356 B3). M1 · 29.11.2026: kein „unbedenklich“, Warnung über 120 % */
         var _foK = window.DpMieteRegel ? DpMieteRegel.faktorOhne() : 1.2;   /* v3845 · Einstellung, Vorgabe 120 % */
-        brText = 'Bei einer Neuvermietung ist die Miete frei vereinbar.' + (vgQ ? ' DealPilot rechnet mit ' + Math.round(_foK * 100) + ' % der Vergleichsmiete, ca. <b>' + _kmQmK(Math.round(vgQ * _foK * 100) / 100) + '</b> (' + vgT + '). ' + (_foK < 1.199 ? 'Rechtlich unbedenklich sind bis 120 % (§ 5 WiStG).' : 'Das ist die rechtliche Grenze (§ 5 WiStG).') + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen.' : ' Orientierung ist der Markt.') + mfhT;
+        brText = 'Bei einer Neuvermietung ist die Miete frei vereinbar.' + (vgQ ? ' DealPilot rechnet mit ' + Math.round(_foK * 100) + ' % der Vergleichsmiete, ca. <b>' + _kmQmK(Math.round(vgQ * _foK * 100) / 100) + '</b> (' + vgT + '). ' + 'Mehr als 20 % über der Vergleichsmiete kann bei Ausnutzung eines geringen Angebots eine Mietpreisüberhöhung sein (§ 5 WiStG).' + ' Das gilt, wenn Ausstattung, Lage und Zustand es tragen.' : ' Orientierung ist der Markt.') + mfhT;
       } else { brWert = 'bitte prüfen'; brText = _kmEsc(br.text || ''); }
       var quelleBr = br.verordnung ? ' · ' + lnk(br.verordnung, br.url) : '';
       var kpWert = (kp.pct ? kp.pct + ' % in 3 Jahren' : '—');

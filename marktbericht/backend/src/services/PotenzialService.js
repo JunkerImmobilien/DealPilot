@@ -1112,9 +1112,9 @@ function zielHerleitung(bb, wlB, mieteZ) {
     return { nr: w.nr || String(i + 1), wfl: z.wfl, angesetzt_qm: z.wfl > 0 && m != null ? Math.round(m / 12 / z.wfl * 100) / 100 : null,
       eingabe_qm: zahl(w.miete_jahr && w.miete_jahr.zielbild) > 0 && z.wfl > 0 ? Math.round(zahl(w.miete_jahr.zielbild) / 12 / z.wfl * 100) / 100 : null,
       vergleichsmiete: v ? { quelle: v.quelle, unten: v.unten, mittel: v.mittel, oben: v.oben, ca: !!v.ca, einordnung: v.einordnung ? v.einordnung.wahl : null } : null,
-      maximum: zm ? { bestand_qm: zm.bestand_max_qm, neu_qm: zm.neu_max_qm, konservativ_qm: zm.konservativ_qm, faktor: zm.faktor, bremse_gilt: zm.bremse_gilt, bedingung: zm.bedingung } : null,
-      satz: zm ? ('Vergleichsmiete ' + (v.ca ? 'ca. ' : '') + de(v.mittel) + ' €/m², Spanne ' + de(v.unten) + ' bis ' + de(v.oben) + ' €/m². Rechtlich erzielbar bei Neuvermietung bis ' + de(zm.neu_max_qm)
-        + ' €/m² (' + (zm.bremse_gilt === false ? Math.round(zm.faktor * 100) + ' % ohne Mietpreisbremse' : '110 % mit Mietpreisbremse') + '). Im Zielbild zählt die Zielmiete bis zu diesem Maximum.') : null };
+      maximum: zm ? { bestand_qm: zm.bestand_max_qm, bestand_zulaessig_qm: zm.bestand_zulaessig_qm, neu_qm: zm.neu_max_qm, neu_zulaessig_qm: zm.neu_zulaessig_qm, konservativ_qm: zm.konservativ_qm, faktor: zm.faktor, bremse_gilt: zm.bremse_gilt, bedingung: zm.bedingung, warnung: zm.warnung || null, stand: zm.stand || null } : null,   /* M1 */
+      satz: zm ? ('Vergleichsmiete ' + (v.ca ? 'ca. ' : '') + de(v.mittel) + ' €/m², Spanne ' + de(v.unten) + ' bis ' + de(v.oben) + ' €/m². Maximum bei Neuvermietung ' + de(zm.neu_max_qm)
+        + ' €/m² (' + (zm.bremse_gilt === false ? Math.round(zm.faktor * 100) + ' % ohne Mietpreisbremse' : '110 % mit Mietpreisbremse') + '). Im Zielbild zählt die Zielmiete bis zu diesem Maximum.' + (zm.warnung ? ' ' + zm.warnung.text : '')) : null };   /* M1 */
   }).filter(Boolean);
 }
 function zielbildPrognose(basis, ref, kB, zb, auftrag) {

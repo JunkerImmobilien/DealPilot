@@ -63,7 +63,7 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
   gleich('H', 'Bestandsmieter bis Oberwert', z.bestand_max_qm, 7.80); gleich('H', 'Neuvermietung 120 % × 7,80', z.neu_max_qm, 9.36);
   gleich('H', 'konservativ Mittelwert', z.konservativ_qm, 6.98);
   ok('H', 'Bedingung genannt (Einordnung nicht belegt)', !!z.bedingung && /BGH VIII ZR 82\/18/.test(z.bedingung));
-  ok('H', 'Text § 5 WiStG ohne „Mietwucher", ohne Semikolon', /§ 5 WiStG/.test(z.texte[1]) && !/wucher/i.test(z.texte.join(' ')) && !/;/.test(z.texte.join(' ') + z.bedingung));
+  ok('H', 'Text § 5 WiStG (Warnung über 120 % der Vergleichsmiete) ohne „Mietwucher", ohne Semikolon', /§ 5 WiStG/.test(z.texte.join(' ')) && !/wucher/i.test(z.texte.join(' ')) && !/;/.test(z.texte.join(' ') + z.bedingung));
 }
 /* E */
 {
@@ -105,7 +105,31 @@ const brH = KP.mietpreisbremseFuer('05758012', new Date('2026-11-12'));
   gleich('R', 'unbekannter Wert 1,3 → Vorgabe 120 %', MA.zielMaximum(vH, ohne, '', 1.3).neu_max_qm, 9.36);
   gleich('R', 'mit Bremse bleibt 110 %, auch mit 1,20', MA.zielMaximum(vH, { gilt: true }, '', 1.2).neu_max_qm, 8.58);
   gleich('R', 'Neubau § 556f nimmt den Faktor ohne Bremse (1,15)', MA.zielMaximum(vH, { gilt: true }, '556f_neubau', 1.15).neu_max_qm, 8.97);
-  ok('R', 'Text nennt 110 % und die Grenze 120 %', /rechnet mit 110 %/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]) && /bis 120 % \(§ 5 WiStG\)/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]));
+  ok('R', 'Text nennt 110 %, ohne „rechtliche Grenze" und ohne „unbedenklich" (M1)', /rechnet mit 110 %/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]) && !/rechtliche Grenze|unbedenklich/i.test(MA.zielMaximum(vH, ohne, '', 1.1).texte.join(' ')));
+  /* M1 · 29.11.2026 · zulässig (BGH) neben Maximum (Investor), Warnstufen, Marktmiete ohne Bremse */
+  {
+    const zM = MA.zielMaximum(vH, { gilt: true });
+    gleich('M1', 'Bestand zulässig = Vergleichsmiete der Wohnung (Mittelwert ohne Merkmale)', zM.bestand_zulaessig_qm, vH.qm);
+    gleich('M1', 'Bestand Maximum = Oberwert', zM.bestand_max_qm, vH.oben);
+    gleich('M1', 'Neuvermietung mit Bremse zulässig = Vergleichsmiete × 1,10', zM.neu_zulaessig_qm, Math.round(vH.qm * 1.1 * 100) / 100);
+    ok('M1', 'mit Bremse 110 % keine Warnung', zM.warnung === null && zM.neu_max_qm <= vH.oben * 1.1 + 1e-9);
+    const zO = MA.zielMaximum(vH, { gilt: false });
+    ok('M1', 'ohne Bremse nichts zu deckeln (zulässig null)', zO.neu_zulaessig_qm === null);
+    ok('M1', 'Oberwert × 1,2 über 120 % der Vergleichsmiete → Warnung § 5 WiStG', !!(zO.warnung && zO.warnung.stufe === 'wistg' && /geringes Angebot/.test(zO.warnung.text)), zO.warnung && zO.warnung.quote);
+    const zMk = MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: vH.qm * 1.6, text: 'Angebotsmiete nach Abschlag' });
+    ok('M1', 'Marktmiete über dem Faktor-Wert wird Maximum, nicht gedeckelt', zMk.grundlage_neu === 'marktmiete' && Math.abs(zMk.neu_max_qm - Math.round(vH.qm * 1.6 * 100) / 100) < 0.011, zMk.neu_max_qm);
+    ok('M1', 'über 150 % → Wucher-Hinweis', !!(zMk.warnung && zMk.warnung.stufe === 'wucher'));
+    const zMb = MA.zielMaximum(vH, { gilt: true }, '', 1.2, { qm: vH.qm * 1.6 });
+    ok('M1', 'Marktmiete zählt mit Bremse nicht', zMb.grundlage_neu === 'faktor' && zMb.neu_max_qm <= vH.oben * 1.1 + 1e-9);
+    ok('M1', 'Marktmiete unter dem Faktor-Wert ändert nichts', MA.zielMaximum(vH, { gilt: false }, '', 1.2, { qm: 1 }).grundlage_neu === 'faktor');
+    ok('M1', 'Warnstufe genau 120 % → keine', MA.warnstufe(12, 10) === null);
+    ok('M1', 'Warnstufe 120,1 % → wistg, 150,1 % → wucher', MA.warnstufe(12.01, 10).stufe === 'wistg' && MA.warnstufe(15.01, 10).stufe === 'wucher');
+    ok('M1', 'Stand mit Rechtsstand und „kein Begründungsmittel"', /Rechtsstand 11\/2026/.test(zM.stand) && /kein Begründungsmittel/.test(zM.stand));
+    ok('M1', 'alle Texte ohne Gedankenstrich und Semikolon', ![zM, zO, zMk].some((x) => /[—–;]/.test(x.texte.join(' ') + (x.bedingung || ''))));
+    /* Gegenprobe: die alte Formulierung würde rot */
+    ok('M1', 'Gegenprobe: Prüfregel erkennt „rechtlich unbedenklich"', /rechtliche Grenze|unbedenklich/i.test('Rechtlich unbedenklich sind bis 120 %'));
+  }
+
   ok('R', 'Text ohne Gedankenstrich und Semikolon', !/[—–;]/.test(MA.zielMaximum(vH, ohne, '', 1.1).texte[1]));
 }
 /* N */

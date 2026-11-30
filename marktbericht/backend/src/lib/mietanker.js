@@ -23,7 +23,7 @@
                          Ausstattung/Lage/Zustand sie tragen – BGH VIII ZR 82/18,
                          VIII ZR 346/10), Kappung und Sperrfrist als Zeitpfad
          Neuvermietung   mit Mietpreisbremse 110 % (§ 556d Abs. 1 BGB),
-                         ohne 120 % (§ 5 WiStG: darüber Bußgeldrisiko nur bei
+                         ohne 120 % (Einstellung, seit M1 Warnung statt „Grenze“: § 5 WiStG nur bei
                          Ausnutzung eines geringen Angebots) – je auf den Oberwert
        daneben konservativ (Mittelwert) und die Risikozone darüber.
 
@@ -53,7 +53,7 @@ export const NAEHERUNG_UNTEN = 0.86;            /* Median Unterwert/Mittel, 12.1
 export const FAKTOR_BREMSE = 1.10;              /* § 556d Abs. 1 BGB */
 export const FAKTOR_WISTG = 1.20;               /* § 5 Abs. 2 WiStG, „nicht unerheblich" ab mehr als 20 % */
 /* v3845 · Marcel 19.11.2026: ohne Mietpreisbremse wählt der Nutzer in den Einstellungen 110 / 115 / 120 %
-   (Vorgabe 120 %, rechtliche Grenze § 5 WiStG). Der Kern liest KEINE Einstellung: der Faktor kommt als
+   (Vorgabe 120 %, ab mehr als 20 % warnt die App nach § 5 WiStG). Der Kern liest KEINE Einstellung: der Faktor kommt als
    Parameter, ohne Parameter oder mit unbekanntem Wert gilt FAKTOR_WISTG. Mit Bremse bleibt 110 % fest. */
 export const FAKTOREN_OHNE_BREMSE = [1.10, 1.15, 1.20];
 export function faktorOhneBremse(x) {
@@ -173,7 +173,28 @@ export function bandWohnung(v) {
  * bremse: Ergebnis mietpreisbremseFuer() ({ gilt: true|false|null }); ausnahme: '' | '556e' | '556f'
  * → { bestand_max_qm, neu_max_qm, konservativ_qm, risiko_ab_qm, faktor, bremse_gilt, bedingung, texte[] }
  */
-export function zielMaximum(v, bremse, ausnahme, faktorOhne) {
+/* M1 · 29.11.2026 · einheitliche Mietkette, „die App muss als Investor denken" (Marcel), geprüft gegen BGH und Gesetz
+   (Recherche A/B 29.11.2026, Dateien/Register/Pruefung-Vergleichsmiete-2026-11-29.md):
+     ZULÄSSIG (Rechtslage) und MAXIMUM (Investor) stehen getrennt nebeneinander, das Zielbild bleibt das Maximum.
+     bestand_zulaessig_qm  Einzelvergleichsmiete der Wohnung (v.qm, eingeordnet nach Merkmalen, sonst Mittelwert,
+                           BGH VIII ZR 346/10, 62/18, 22/20). Kappung und Sperrfrist rechnet kappungsPfad().
+     neu_zulaessig_qm      mit Bremse Einzelvergleichsmiete × 1,10 (§ 556d Abs. 1), ohne Bremse frei (null)
+     warnung               Neuvermietung zur Einzelvergleichsmiete: über 1,20 § 5 WiStG prüfen (Vergleich der letzten
+                           6 Jahre, nur bei Ausnutzung eines geringen Angebots), über 1,50 Mietwucher prüfen.
+     markt (optional)      { qm, text } Angebotsmiete nach Abschlag (lib/angebot_abschlag.js). Ohne Bremse ist sie das
+                           Maximum der Neuvermietung, wenn sie über dem Faktor-Wert liegt. Gedeckelt wird nie, nur gewarnt. */
+export const HINWEIS_STAND = 'Rechtsstand 11/2026. Keine Rechtsberatung, kein Begründungsmittel für ein Mieterhöhungsverlangen.';
+export function warnstufe(neuQm, evmQm) {
+  const n = num(neuQm), e = num(evmQm);
+  if (!(n > 0) || !(e > 0)) return null;
+  const q = n / e;
+  if (q > 1.5 + 1e-9) return { stufe: 'wucher', quote: Math.round(q * 1000) / 1000,
+    text: 'Mehr als 50 % über der Vergleichsmiete. Hier kann Mietwucher vorliegen (§ 291 StGB, § 138 BGB). Bitte rechtlich prüfen lassen.' };
+  if (q > 1.2 + 1e-9) return { stufe: 'wistg', quote: Math.round(q * 1000) / 1000,
+    text: 'Mehr als 20 % über der Vergleichsmiete. Wird dabei ein geringes Angebot an Wohnungen ausgenutzt, kann eine Mietpreisüberhöhung nach § 5 WiStG vorliegen. Bitte rechtlich prüfen lassen.' };
+  return null;
+}
+export function zielMaximum(v, bremse, ausnahme, faktorOhne, markt) {
   if (!v || !(v.mittel > 0)) return null;
   /* v3356 · Prüfung 13.11.2026 B1: § 556f Satz 1 BGB, Erstbezug nach dem 01.10.2014 - die Bremse gilt dauerhaft nicht */
   const neubau = ausnahme === '556f_neubau';
@@ -182,23 +203,35 @@ export function zielMaximum(v, bremse, ausnahme, faktorOhne) {
   const fOhne = faktorOhneBremse(faktorOhne);
   const f = mitBremse ? FAKTOR_BREMSE : fOhne;
   const oben = v.oben > 0 ? v.oben : v.mittel;
+  const evm = v.qm > 0 ? v.qm : v.mittel;     /* M1 · Einzelvergleichsmiete der Wohnung */
   const ca = v.ca ? 'ca. ' : '';
   const bed = (v.einordnung && v.einordnung.belegt_oben) ? null
-    : 'gilt, wenn Ausstattung, Lage und Zustand der Wohnung die Einordnung am Oberwert der Spanne tragen (BGH VIII ZR 82/18). Sonst gilt der Mittelwert ' + ca + qmDe(v.mittel) + ' €/m²';
-  const neuMax = r2(oben * f), kons = r2(v.mittel);
+    : 'gilt, wenn Ausstattung, Lage und Zustand der Wohnung die Einordnung am Oberwert der Spanne tragen (BGH VIII ZR 82/18). Sonst gilt die Vergleichsmiete der Wohnung ' + ca + qmDe(evm) + ' €/m²';
+  const mq = markt && num(markt.qm) > 0 ? num(markt.qm) : null;
+  const ausFaktor = r2(oben * f);
+  const nachMarkt = !mitBremse && mq != null && mq > ausFaktor;
+  const neuMax = nachMarkt ? r2(mq) : ausFaktor, kons = r2(v.mittel);
   const ausn = mitBremse && (ausnahme === '556e' || ausnahme === '556f');
-  /* v3347 · Marcel 13.11.2026: Maximum mit Bedingung UND der sichere Wert (vom Mittelwert), wie die Landing */
-  const neuSicher = r2(v.mittel * f);
-  const sicher = (oben > v.mittel) ? ' Ohne Einordnung am Oberwert ' + ca + qmDe(neuSicher) + ' €/m².' : '';
+  /* v3347 · Marcel 13.11.2026: Maximum mit Bedingung UND der sichere Wert, seit M1 von der Vergleichsmiete der Wohnung */
+  const neuSicher = r2(evm * f);
+  const neuZul = mitBremse ? r2(evm * FAKTOR_BREMSE) : null;
+  const sicher = (oben > evm) ? ' Ohne Einordnung am Oberwert ' + ca + qmDe(neuSicher) + ' €/m².' : '';
+  /* mit Bremse ist das Maximum nur erreichbar, wenn die Wohnung den Oberwert trägt (dann ist er ihre Vergleichsmiete),
+     ohne Bremse zählt die Vergleichsmiete der Wohnung, so wie sie heute eingeordnet ist */
+  const warnung = warnstufe(neuMax, mitBremse ? oben : evm);
   const texte = [
-    'Bestandsmieter: bis zum Oberwert ' + ca + qmDe(oben) + ' €/m² (§ 558 BGB), in Schritten der Kappungsgrenze, frühestens 15 Monate nach der letzten Erhöhung.',
+    'Bestandsmieter: zulässig ist die Vergleichsmiete der Wohnung, ' + ca + qmDe(evm) + ' €/m² (§ 558 BGB)' + (oben > evm ? ', bis zum Oberwert ' + ca + qmDe(oben) + ' €/m², wenn die Wohnung ihn trägt' : '') + '. In Schritten der Kappungsgrenze, frühestens 15 Monate nach der letzten Erhöhung.',
     mitBremse
       ? 'Neuvermietung: höchstens 110 % der Vergleichsmiete, ' + ca + qmDe(neuMax) + ' €/m² (Mietpreisbremse § 556d BGB' + (gilt == null ? ', ob sie gilt, bitte prüfen' : '') + ')'
         + (ausn ? '. Eingetragene Ausnahme (' + (ausnahme === '556e' ? 'höhere Vormiete § 556e' : 'umfassende Modernisierung § 556f') + ') erlaubt mehr.' : '. Mehr nur mit Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f).') + sicher
-      : 'Neuvermietung: ' + (neubau ? 'Mietpreisbremse gilt nicht (Erstbezug nach dem 01.10.2014, § 556f BGB), ' : 'ohne Mietpreisbremse ') + 'frei vereinbar. DealPilot rechnet mit ' + pctDe(fOhne) + ' % der Vergleichsmiete, ' + ca + qmDe(neuMax) + ' €/m².' + (fOhne < FAKTOR_WISTG - 0.001 ? ' Rechtlich unbedenklich sind bis 120 % (§ 5 WiStG).' : '') + sicher + ' Darüber Bußgeldrisiko nach § 5 WiStG nur bei Ausnutzung eines geringen Angebots.',
+      : 'Neuvermietung: ' + (neubau ? 'Mietpreisbremse gilt nicht (Erstbezug nach dem 01.10.2014, § 556f BGB), ' : 'ohne Mietpreisbremse ') + 'frei vereinbar. '
+        + (nachMarkt ? 'DealPilot rechnet mit der Marktmiete aus Angeboten, ' + ca + qmDe(neuMax) + ' €/m²' + (markt.text ? ' (' + markt.text + ')' : '') + '.'
+          : 'DealPilot rechnet mit ' + pctDe(fOhne) + ' % der Vergleichsmiete, ' + ca + qmDe(neuMax) + ' €/m².') + sicher,
   ];
-  return { bestand_max_qm: r2(oben), neu_max_qm: neuMax, neu_sicher_qm: neuSicher, konservativ_qm: kons, risiko_ab_qm: neuMax, faktor: f,
-    bremse_gilt: gilt, neubau: neubau, ausnahme: ausn ? ausnahme : (neubau ? '556f_neubau' : null), ca: !!v.ca, bedingung: bed, texte, hinweis: HINWEIS_RECHT };
+  if (warnung) texte.push(warnung.text);
+  return { bestand_max_qm: r2(oben), bestand_zulaessig_qm: r2(evm), neu_max_qm: neuMax, neu_zulaessig_qm: neuZul, neu_sicher_qm: neuSicher,
+    konservativ_qm: kons, risiko_ab_qm: neuMax, faktor: f, grundlage_neu: nachMarkt ? 'marktmiete' : 'faktor', warnung,
+    bremse_gilt: gilt, neubau: neubau, ausnahme: ausn ? ausnahme : (neubau ? '556f_neubau' : null), ca: !!v.ca, bedingung: bed, texte, hinweis: HINWEIS_RECHT, stand: HINWEIS_STAND };
 }
 
 /** Kontext aus Objektangaben (Wertkern und Route nutzen denselben Weg). */
