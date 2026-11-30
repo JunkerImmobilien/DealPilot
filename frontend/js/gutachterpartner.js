@@ -234,7 +234,7 @@
     var a = A(), props = (items && items.properties) || {};
     return '<div class="gp-person" data-person="' + k + '"><div class="rnd-wiz-grid rnd-hub-felder">' + Object.keys(props).map(function (u) {
       var e = props[u].enum, lab = a.UNTERFELD[u] || u;
-      var ein = e ? '<select data-u="' + u + '">' + optionenHtml(u === 'title' ? 'owner.ownerDetailsData.title' : 'x.country', e.map(function (v) { return { value: v, label: v }; }), '– bitte wählen –') + '</select>'
+      var ein = e ? '<select data-u="' + u + '">' + optionenHtml(u === 'title' ? 'owner.ownerDetailsData.title' : 'x.country', e.map(function (v) { return { value: v, label: v }; }), 'bitte wählen') + '</select>'
         : '<input type="' + (u === 'email' ? 'email' : u === 'phoneNumber' ? 'tel' : 'text') + '" data-u="' + u + '">';
       return '<div class="rnd-wiz-field"><label>' + esc(lab) + '</label>' + ein + '</div>';
     }).join('') + '</div></div>';
@@ -247,7 +247,7 @@
     var breit = /^(multiselect|textarea|array|radio)$/.test(f.inputType) ? ' rnd-wiz-col-2' : '';
     var eing;
     if (f.inputType === 'select' && opts.length) {
-      eing = '<select id="' + id + '">' + optionenHtml(p, opts, '– bitte wählen –') + '</select>';
+      eing = '<select id="' + id + '">' + optionenHtml(p, opts, 'bitte wählen') + '</select>';
     } else if ((f.inputType === 'radio' || f.inputType === 'multiselect') && opts.length) {
       var typ = f.inputType === 'radio' ? 'radio' : 'checkbox';
       eing = '<div id="' + id + '" class="gp-wahl rnd-hub-chips" data-wahl="' + typ + '">' + opts.map(function (o) {
@@ -260,7 +260,7 @@
     } else if (f.inputType === 'textarea') {
       eing = '<textarea id="' + id + '" rows="2"' + ph + '></textarea>';
     } else if (f.inputType === 'file') {
-      eing = '<select id="' + id + '"><option value="">– keine Unterlage –</option>'
+      eing = '<select id="' + id + '"><option value="">keine Unterlage</option>'
         + st.unterlagen.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc((d.ordner ? d.ordner + ' / ' : '') + d.name) + '</option>'; }).join('')
         + '</select><input type="file" id="' + id + '-datei" style="margin-top:6px;font-size:12px"><div class="gp-herk">aus den Objektunterlagen wählen oder vom Gerät hochladen</div>';
     } else {
@@ -627,12 +627,12 @@
     var partner = Number(r.annualDepreciation);
     var abw = isFinite(partner) && unsere && Math.abs(partner - unsere) >= 0.005;
     return '<div class="gp-erg"><div class="gp-herk" style="text-transform:uppercase;letter-spacing:1.4px;font-weight:600">Ersteinschätzung von ' + MARKE + (a.request_number ? ' · Nr. ' + esc(a.request_number) : '') + (a.umgebung === 'test' ? ' · Testumgebung' : '') + (ms ? ' · in ' + zahl(ms / 1000, 1) + ' s' : '') + '</div>'
-      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(r.finalAverageRUL) + ' Jahre</div><div class="gp-herk">voraussichtliche Restnutzungsdauer' + (r.finalRangeRUL ? ' (Spanne ' + esc(r.finalRangeRUL) + ' Jahre)' : '') + '</div></div>'
+      + '<div style="display:flex;gap:32px;flex-wrap:wrap;margin:6px 0 8px"><div><div class="gp-zahl">' + zahl(r.finalAverageRUL) + ' Jahre</div><div class="gp-herk">voraussichtliche Restnutzungsdauer' + (r.finalRangeRUL ? ' (Spanne ' + esc(String(r.finalRangeRUL).replace(/\s*[-–]\s*/, ' bis ')) + ' Jahre)' : '') + '</div></div>'
       + (unsere ? '<div><div class="gp-zahl">' + zahl(unsere, 2) + ' %</div><div class="gp-herk">jährliche AfA (100 ÷ ' + zahl(Math.round(r.finalAverageRUL)) + ' Jahre)' + (abw ? ' · ' + MARKE + ' nennt ' + zahl(partner, 2) + ' %' : '') + '</div></div>' : '') + '</div>'
       + '<p class="gp-herk" style="margin:0 0 10px">Ersteinschätzung, kein Gutachten. Für einen eigenen AfA-Satz verlangt das Finanzamt ein Gutachten.</p>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gp-knopf" id="gp-uebernehmen">Als Restnutzungsdauer übernehmen</button>'
       + '<button type="button" class="gp-knopf gp-primaer" id="gp-zum-gutachten">Gutachten beauftragen →</button></div>'
-      + '<p class="gp-herk" style="margin:8px 0 0">Das Gutachten erstellt ' + MARKE + ', beauftragt über ' + esc(st.ueber || 'Junker Immobilien') + ' – Festpreis nach Wohnfläche, Preis vor dem Absenden.</p></div>';
+      + '<p class="gp-herk" style="margin:8px 0 0">Das Gutachten erstellt ' + MARKE + ', beauftragt über ' + esc(st.ueber || 'Junker Immobilien') + '. Festpreis nach Wohnfläche, Preis vor dem Absenden.</p></div>';
   }
   function ergebnisZeigen(a, abgesendet, ms) {
     var box = el('gp-ergebnis'); if (!box || !a) return;
