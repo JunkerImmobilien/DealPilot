@@ -11793,6 +11793,13 @@
     window.DPM_SPERRE = null;
     var wache = setInterval(function () {
       if (g !== lauf) { clearInterval(wache); return; }
+      /* V5 30.11.2026 · Habighorst 17 ist ein echtes Objekt im Aufnahmekonto (Admin), es gehört in kein Video:
+         Karte in der Seitenleiste, Karte der Objektmatrix und Tabellenzeilen im Lauf ausblenden. */
+      try {
+        [].forEach.call(document.querySelectorAll('.sb-card, .om-k, tr, .dab-mbl-z'), function (x) {
+          if (x.style.display !== 'none' && /Habighorst/i.test(x.textContent || '')) x.style.setProperty('display', 'none', 'important');
+        });
+      } catch (e) {}
       var grund = null;
       try {
         if (!D.eigennutzer && document.body.classList.contains('eig-obj')) grund = 'Eigennutzer-Modus am Objekt ' + (window._currentObjKey || '');
