@@ -1764,6 +1764,7 @@ function render(out) {
      Kundenbild - Anbieter-Neutralität: kein Dienstleistername nach außen. */
   $('aiMode').textContent = out.ai_mode ? '· ' + (out.ai_mode === 'schnell' ? 'Kurzfassung' : 'KI-Auswertung') + (out.ai_error ? ' (Text nicht verfügbar)' : '') : '';
   $('reportMd').innerHTML = mdToHtml(out.report_md || '');
+  try { _mbKundentextKnoten($('reportMd')); } catch (e) {}   /* v5320e3 · KI-Text liegt ausserhalb von #resultPanel, die Wache griff dort nicht (Bericht 628: 2 Semikolons) */
   /* v2387 · Stufe 1 (Schnellmodus) ist die Marktpreisindikation der Objektkarte -
      kein Bericht, kein PDF. Den Marktbericht gibt es ab Stufe 2. */
   try {
