@@ -158,7 +158,10 @@
     var W = B && B.verfuegbar && B.wert && B.wert.verfuegbar ? B.wert : null;
     if (W) {
       var vn = { sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', ertragswert: 'Ertragswert' }[W.verfahren] || 'Wert';
-      return { betrag: W.betrag, name: W.vollstaendig ? 'Verkehrswert' : 'Indikativer Wert (' + vn + ')', verfahren: vn, rechenweg: W.rechenweg || null, quelle: 'Marktbericht des Objekts, Stufe 3' + (B.stand ? ', Stand ' + String(B.stand).slice(0, 10).split('-').reverse().join('.') : ''), voll: !!W.vollstaendig, roh: W };
+      /* v5300h2 · im Erbbaurecht: der Wert des Rechts, Volleigentum daneben (backend routes/marktbericht.js) */
+      var EB = W.erbbaurecht || null;
+      var ebText = EB ? ', im Erbbaurecht' + (EB.vorlaeufig ? ' vorläufig' : '') + ' (Volleigentum ' + Math.round(EB.volleigentum).toLocaleString('de-DE') + ' €)' : '';
+      return { betrag: W.betrag, name: (W.vollstaendig ? 'Verkehrswert' : 'Indikativer Wert (' + vn + ')') + (EB ? ' im Erbbaurecht' : ''), verfahren: vn, rechenweg: W.rechenweg || null, quelle: 'Marktbericht des Objekts, Stufe 3' + (B.stand ? ', Stand ' + String(B.stand).slice(0, 10).split('-').reverse().join('.') : '') + ebText, voll: !!W.vollstaendig, roh: W, erbbaurecht: EB };
     }
     var A = window.State && State.wert_anker;
     if (A && A.wert > 0) return { betrag: A.wert, name: (State.wert_basis_text || 'Wert aus dem Marktbericht').replace(/\s*\(.*$/, ''), verfahren: null, rechenweg: null, quelle: 'Marktbericht des Objekts', voll: false, roh: null };
