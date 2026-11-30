@@ -820,7 +820,8 @@ function loadData(d) {
     var _zS = function (v) { var s = String(v == null ? '' : v).trim(), n = parseFloat(s.indexOf(',') >= 0 ? s.replace(/\./g, '').replace(',', '.') : s); return isFinite(n) ? n : 0; }, _dS = 0;
     window._dpMfh.einheiten.forEach(function (e) { var vor = _zS(e.ist); if (window.DpErhoehungen.staffelFaelligUebernehmen(e)) _dS += _zS(e.ist) - vor; });
     /* die Kaltmiete des Objekts ist die Summe der Wohnungen (mfh-einheiten.js uebernehmen): sie steigt mit */
-    var _nkS = document.getElementById('nkm'); if (_dS > 0 && _nkS && _zS(_nkS.value) > 0) _nkS.value = String(Math.round((_zS(_nkS.value) + _dS) * 100) / 100);
+    /* d wird mitgeändert: ein zweiter loadData mit demselben Objekt (dessen Wohnungen schon 810 tragen) setzt sonst das Feld aus d.nkm zurück */
+    var _nkS = document.getElementById('nkm'); if (_dS > 0 && _nkS && _zS(_nkS.value) > 0) { _nkS.value = String(Math.round((_zS(_nkS.value) + _dS) * 100) / 100); try { d.nkm = _nkS.value; } catch (eD) {} }
   } } catch (eS) {}
   /* v2068: RND-Ergebnis. Fehlt es, ist es NULL - sonst erbte das
      geladene Objekt die Restnutzungsdauer des vorigen, und zwar eine,
