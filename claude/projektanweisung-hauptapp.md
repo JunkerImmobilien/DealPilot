@@ -46121,3 +46121,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 0418fd0f2, 9cf70cad3, fcbd9dd49, 273e0ab3e (mb-Backend neu gebaut).
 - **Nachweis:** wertermittlung-pruefen RC 0 mit ImmoWertA Anhang G Fall (1)/(2), saat, ki-text-zahlen 60/60, rechenkerne-spiegeln aktuell, buster-ebenen sauber, gold-audit RC 0, flow-berechnen RC 0. Bericht 629 Habighorst 374.649 €, App-Anker gleich.
 - **Rest:** nicht auf Prod. Erbbaurechtsfaktoren ernten, Erbbau-Kasten im Reiter Objekt auf den Bericht umstellen.
+
+### Staging · v5340e4 bis v5340e4b Erbbauzins Herford, Rechenweg Erbbaurecht, Erbbaurecht im Haus-Check (30.11.2026)
+- **Was:** Register `erbbau-nw-2026.json` (Kreis Herford 05758, Erbbauzins Neubegründung Wohnen 3 %, GMB 2026 Kap. 7 Druck-S. 68). `lib/erbbaurecht.js` `rechenweg()`/`rechenwegAnhaengen()` (neue und gespeicherte Berichte), Anzeige in marktbericht-app (Web, PDF), marktbericht-profi.js, haus-check-pdf.js (Kapitel Erbbaurecht). `hausCheck.mitErbbaurecht()`/`erbbauSauber()`, Landing-Eingabe Erbbaurecht (nur /bericht). erbbau-ui.js zeigt die Rechnung des Berichts. Formulartexte marktbericht-app ohne Gedankenstrich/Semikolon.
+- **Commit:** `42e30d8b4`, `d035d3770`, `514881c69` (staging).
+- **Nachweis:** wertermittlung-pruefen RC 0 mit B-ERB11/A-ERB4/B-ERB12, saat, buster, gold-audit RC 0, hauscheck 42, eigennutzer 58, einzelcheck grün. Bericht 630 Habighorst 17: 421.574 € (vorher 374.649 €), Rechenweg 12 Zeilen auch an Bericht 629 aus gespeicherten Daten. Haus-Bericht Habighorst als PDF (17 S.) erzeugt. Landing 388 px ohne Überlauf.
+- **Rest:** Erbbaurechtsfaktoren NRW, GMD 2025 Erbbauzinssätze ins Register, Prod-Rollout nach Abnahme (Haus-Check ist Kaufprodukt).
