@@ -207,7 +207,7 @@
   /* ── Bausteine ─────────────────────────────────────────────────────── */
   function karte(t, inner, cls) { return '<div class="eig-card' + (cls ? ' ' + cls : '') + '">' + (t ? '<h3>' + esc(t) + '</h3>' : '') + inner + '</div>'; }
   /* v5320e3 · ⓘ zum Begriff Erbbaurecht (tooltip-content.js tab1.erbbaurecht) */
-  function erbTip(t) { return /Erbbaurecht/.test(String(t || '')) ? ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' : ''; }
+  function erbTip(t) { return /Erbbaurecht/.test(String(t || '')) ? ' <span title="Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins." tabindex="0" style="cursor:help;opacity:.75" aria-label="Was ist das Erbbaurecht?">ⓘ</span>' : ''; }   /* title, weil die Hover-Hilfe nur an Feldkästen (.f) greift */
   function kz(l, w, sub) { return '<div class="eig-lbl">' + esc(l) + erbTip(l) + '</div><div class="eig-wert">' + w + '</div>' + (sub ? '<p>' + sub + '</p>' : ''); }
   function zeile(l, sub, w, s) { return '<tr' + (s ? ' class="s"' : '') + '><td>' + l + (sub ? '<small>' + sub + '</small>' : '') + '</td><td class="z">' + w + '</td></tr>'; }
   function ring(s) {
