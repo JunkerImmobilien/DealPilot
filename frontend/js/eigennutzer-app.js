@@ -122,6 +122,8 @@
   function eingabe() {
     var mp = feld('mod_punkte'), F = fin(), kp = feld('kp'), plz = val('plz');
     var e = { kp: kp, wfl: feld('wfl'), bj: feld('baujahr'), plz: plz, objektart: art(), gsfl: feld('gsfl'), str: val('str'),
+      /* h7 · Keller und Dach aus dem NHK-Block (Reiter Objekt) für die Nachrüstpflichten im Bericht: 0/1 mit Keller, 2/3 ohne */
+      keller: /^[01]$/.test(val('nhk_geschosse')) ? 'ja' : /^[23]$/.test(val('nhk_geschosse')) ? 'nein' : null, dach: val('nhk_dach') || null,
       zustand: { stufe: zstufe(mp), mod_punkte: mp, energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
       sanierung: feld('san') || 0,
       netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj };

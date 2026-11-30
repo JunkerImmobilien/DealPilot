@@ -127,7 +127,7 @@
   function zustand(bj, z, objektart, weg) {
     var s, punkte;
     if (bj >= 2010) { s = 90; punkte = ['Gewährleistung und Bauabnahme prüfen', 'Lüftungsanlage und Wartung', 'Energieausweis mit Bedarfswerten']; }
-    else if (bj >= 1995) { s = 78; punkte = ['Wärmedämmfassade auf Risse prüfen', 'Fenster und Lüftung', 'Heizung ab 30 Jahren tauschen']; }
+    else if (bj >= 1995) { s = 78; punkte = ['Wärmedämmfassade auf Risse prüfen', 'Fenster und Lüftung', 'Heizung: Alter, Wartung und Effizienz prüfen']; }
     else if (bj >= 1978) { s = 62; punkte = ['Asbest möglich bis 1993', 'Flachdach und Isolierglas', 'Heizung oft schon über 30 Jahre']; }
     else if (bj >= 1949) { s = 48; punkte = ['Asbest, PCB und Bleileitungen möglich', 'kaum Dämmung, hohe Energiekosten', 'Elektrik und Bäder oft veraltet']; }
     else { s = 42; punkte = ['Holzbalkendecken und Feuchte', 'Elektrik erneuern', 'Denkmalschutz prüfen']; }
