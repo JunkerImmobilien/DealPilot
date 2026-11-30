@@ -46310,3 +46310,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging ff1a3b8eb, b78bb233a · Prod auf main nachgebaut e500479d1 und 0cb1c7a4b (1.0.290) · Rückmerge 38f4db304 (-s ours) und 6bf914d0d (version.json).
 - **Nachweis:** eigennutzer-pruefen staging 101 grün (h7: 7 Punkte, Gegenprobe Neubau-Ausnahme aus rot), main 58 grün, hauscheck 47 bzw. 42 grün, buster-ebenen und vorschau sauber. Prod: Buster v5530h7b in App und Landing ausgeliefert, Backend healthy, version.json 290. Sicherung /root/backups/h7-haupt-20261130-2203.sql.gz (7,3 MB).
 - **Rest:** Förderliste im Bericht von 2026-1132 nennt KfW 458 (Heizungstausch) und BAFA Gebäudehülle, kommt aus der Förderliste des Objekts. Andere Stellen der App (Pilot-Analyse, GEG-Hinweise) sprechen noch vom GEG bzw. 65 %, nicht geprüft.
+
+## Rollout-Journal · 30.11.2026 nachts — E1 Mietspiegel Herten und Stolberg (1.0.291)
+
+- **Was:** zwei neue freie Wertedateien (Herten 05562020, Stolberg 05334032), Verzeichnis beider auf „einfach“ mit Begründung; Hauszuschlag mit dem jeweiligen Werkzeug neu abgeleitet (Prod: EFH 10, ZFH 9,9, DHH/RH 9,3; Staging D9: EFH 9,9, DHH 9,9, RH 9,6). 18 der 25 Lückenstädte nicht erntbar (Speicherverbot bzw. verboten), Liste in Dateien/Register/Mietspiegel-Luecken-2026-11-30.md.
+- **Commit:** staging f3bbbff6a · main 6b905d8a2 (1.0.291, reine Datendateien, mb-backend neu gebaut) · Rückmerge cbf167d6e (-s ours) und a0560117b (version.json).
+- **Nachweis:** Route Prod mit nur_frei: Herten Bj 1965 70 m² 5,33/5,60/5,86 (Tabelle S. 1), Stolberg Bj 1975 mittlere Lage 5,20/6,05/6,90, EFH Stolberg 6,50 (+7,5 %), EFH Herten 6,75 (+5 %). Prüfer grün (dhh, mietspiegel-werte, -verzeichnis, haus-regel-massstab, mietpotenzial, eigennutzer, hauscheck, wertermittlung, einzelcheck). Backups /root/backups/e1-haupt-20261130-2223.sql.gz (7,3 MB), e1-mb-20261130-2223.sql.gz (31 MB).
+- **Rest:** Näherung nicht neu kalibriert (Zensus-Ausschnitt ohne die neuen Städte; das Werkzeug verliert guete.bereich, siehe wissen).
