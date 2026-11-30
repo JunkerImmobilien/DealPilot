@@ -2156,7 +2156,7 @@ async function renderSaved(opts) {
        heutigen. Ein Band, das sagt was man sieht, ist hier keine
        Zierde. */
     var ankaufBand = '';
-    return '<div class="sb-card' + (opts.ankaufBand ? ' sb-card-ankauf' : '') + (opts.isActive ? ' active' : '') + (opts.showInvestor ? ' has-investor-ribbon' : '') + (opts.dealWon ? ' deal-won' : '') + (opts.dealLost ? ' deal-lost' : '') /* V248-03 */ + '" data-key="' + _esc(opts.key) + '"' + (opts.dateUpdated ? ' data-updated="' + _esc(opts.dateUpdated) + '"' : '') /* v844-card-kaufdat: updated_at fuers Filtern */ + ' data-tip="' + _esc((opts.seq ? opts.seq + ' · ' : '') + (opts.name || '')) + '">' +
+    return '<div class="sb-card' + (opts.eigen ? ' sb-card-eigen' : '') /* v5200e2 · selbst genutzt: Vermieterkacheln blendet eigennutzer-app.js aus */ + (opts.ankaufBand ? ' sb-card-ankauf' : '') + (opts.isActive ? ' active' : '') + (opts.showInvestor ? ' has-investor-ribbon' : '') + (opts.dealWon ? ' deal-won' : '') + (opts.dealLost ? ' deal-lost' : '') /* V248-03 */ + '" data-key="' + _esc(opts.key) + '"' + (opts.dateUpdated ? ' data-updated="' + _esc(opts.dateUpdated) + '"' : '') /* v844-card-kaufdat: updated_at fuers Filtern */ + ' data-tip="' + _esc((opts.seq ? opts.seq + ' · ' : '') + (opts.name || '')) + '">' +
       ankaufBand +
       investorRibbon +
       wonRibbon +
@@ -2415,6 +2415,7 @@ async function renderSaved(opts) {
           ltv:  o.ltv,                          // V110: LTV für Toggle DSCR↔LTV
           ds2Score: ds2Score,
           ds2ScoreCls: ds2Cls,
+          eigen: o.nutzung === 'eigen',       // v5200e2: Spalte nutzung aus der Listenabfrage
           showInvestor: showInvestor,         // V63.25 NEU
           canDs2: hasDs2Feature,              // V63.25: Plan kann DS2
           dealWon: !!o.deal_won,              // V104: Won-Flag aus DB
@@ -2521,6 +2522,7 @@ async function renderSaved(opts) {
         ltv: d._kpis_ltv,                     // V110: LTV für Toggle DSCR↔LTV
         ds2Score: ds2Score,
         ds2ScoreCls: ds2Cls,
+        eigen: d._nutzung === 'eigen',        // v5200e2
         showInvestor: showInvestorLs,         // V63.25 NEU
         canDs2: hasDs2FeatureLs,              // V63.25: Plan kann DS2
         photoSrc: photoSrc,

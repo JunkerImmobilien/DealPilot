@@ -1,4 +1,4 @@
-/* eigennutzer-app.js · v5180e1 · EIGENNUTZER-MODUS AM OBJEKT (Vorschau „eigennutzer“, nur Admin und Freigabeliste)
+/* eigennutzer-app.js · v5180e1, v5200e2 (Vermieterfelder ausgeblendet) · EIGENNUTZER-MODUS AM OBJEKT (Vorschau „eigennutzer“, nur Admin und Freigabeliste)
    Marcel 29.11.2026, zweiter Anlauf nach v5150qq6: „Als Selbstnutzer brauche ich eine Bewertung und auch den Score,
    auch Finanzierung und KfW“, dazu der Haus-Bericht, nur genauer.
 
@@ -53,6 +53,14 @@
     + 'body.eig-obj .sec{display:none!important}'
     + 'body.eig-obj[data-eig-sec="s0"] #s0,body.eig-obj[data-eig-sec="s1"] #s1,body.eig-obj[data-eig-sec="s3"] #s3{display:block!important}'
     + 'body.eig-obj #hdr-badges,body.eig-obj .dpl-teil-score,body.eig-obj #hdr-ziel-mini,body.eig-obj #ank-ansicht-host{display:none!important}'
+    /* v5200e2 · Marcel 30.11.2026: „Blenden wir alle Felder aus, die unwichtig sind?“ Nur ausgeblendet, die Werte bleiben im Objekt.
+       Vermietungsstand, wirtschaftlicher Übergang (AfA-Beginn), Lageklasse Ziel, Steuerteil der Sanierung (15-%-Grenze, Werbungskosten),
+       Datenaufnahme-Zähler der Vermieter-Reiter, „Was für die Finanzierung spricht“ (DSCR, Reinertrag) und der DSCR-Hinweis der weiteren Darlehen. */
+    + 'body.eig-obj #tabs-status-badge,body.eig-obj #s0 .f:has(> #vermstand),body.eig-obj #s0 .f:has(> #wirtschaftlicher_uebergang),body.eig-obj #s0 .f:has(> #lageklasse),'
+    + 'body.eig-obj #oe-karte-lage .oe-ct-hint,body.eig-obj #s1 .f:has(> #san_ust),body.eig-obj #s1 .san-tax-options,body.eig-obj #san_limit_hint,body.eig-obj .eig-weg{display:none!important}'
+    /* Objektkarte links: selbst genutzte Objekte ohne DSCR, Cashflow, Bruttomietrendite und Investor-Score (Klasse aus storage.js) */
+    + '.sb-card-eigen .sbc-mini-grid,.sb-card-eigen .sbc-score-overlay,.sb-card-eigen .sbc-ds2-hint,.sb-card-eigen .sbc-investor-ribbon{display:none!important}'
+    + '.sb-card-eigen .sbc-kp-row::after{content:"Selbst genutzt";margin-left:8px;padding:1px 8px;border-radius:999px;font:600 10px Inter,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.85;white-space:nowrap;align-self:center}'
     + 'nav.tabs.eig-tabs{display:none}body.eig-obj nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
     + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
     + '.eig-schalter{display:inline-flex;gap:2px;align-items:center;padding:3px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06)}'
@@ -381,6 +389,18 @@
     schalterZeigen();
     if (eig) { R = null; zeichnen(); rechnen(); }
   }
+  /* v5200e2 · Karten und Hinweise ohne eigene ID, die im Eigennutzer-Modus nichts sagen: per Überschrift gefunden, Klasse eig-weg wirkt nur unter body.eig-obj */
+  function vermieterTeileMarkieren() {
+    var s3 = $('s3'); if (!s3) return;
+    [].forEach.call(s3.querySelectorAll('.card'), function (k) { var ct = k.querySelector('.ct'); if (ct && /Was für die Finanzierung spricht/i.test(ct.textContent)) k.classList.add('eig-weg'); });
+    var dw = $('dw-card'), h = dw && dw.querySelector('.hint'); if (h && /DSCR/.test(h.textContent)) h.classList.add('eig-weg');
+  }
+  /* Satz im Deckungshinweis (calc.js schreibt ihn bei jeder Rechnung neu): im Eigennutzer-Modus ohne Rendite-Begründung */
+  var EKR = ' — die EK-Rendite sähe zu gut aus.';
+  function satzEntmieten() {
+    var z = $('kd-zeile'); if (!z || !document.body.classList.contains('eig-obj')) return;
+    for (var n = z.lastChild; n; n = n.previousSibling) if (n.nodeType === 3 && n.nodeValue.indexOf(EKR) >= 0) n.nodeValue = n.nodeValue.replace(EKR, '.');
+  }
   function aufbau() {
     if ($('eig-panel')) return true;
     var nav = document.querySelector('nav.tabs'), s0 = $('s0');
@@ -393,6 +413,7 @@
     var z = document.createElement('div'); z.className = 'eig-schalter-zeile'; z.id = 'eig-schalter-objekt'; z.innerHTML = schalterHtml();
     var t = s0.querySelector('.sec-title'); if (t && t.parentNode) t.parentNode.insertBefore(z, t); else s0.insertBefore(z, s0.firstChild);
     var panel = document.createElement('div'); panel.id = 'eig-panel'; s0.parentNode.insertBefore(panel, s0);
+    vermieterTeileMarkieren();
     try { if (typeof window.refreshDataIcos === 'function') window.refreshDataIcos(); } catch (e) {}   /* icons.js füllt data-ico */
     document.addEventListener('click', function (ev) {
       var tb = ev.target.closest && ev.target.closest('nav.eig-tabs .tab'); if (tb) { aktiv = tb.getAttribute('data-eig'); zeichnen(); return; }
@@ -410,6 +431,7 @@
       if (t.closest && t.closest('#s0,#s1,#s3')) { clearTimeout(aufbau._t); aufbau._t = setTimeout(function () { Bref = null; rechnen(); }, 700); }
     });
     setInterval(function () {   /* Objektwechsel und Laden erkennen */
+      satzEntmieten();
       var sig = (window._currentObjKey || '') + '|' + val('_nutzung') + '|' + val('kp') + '|' + val('wfl') + '|' + val('baujahr') + '|' + val('mod_punkte') + '|' + val('d1') + '|' + val('d1z');
       if (sig !== sig0) { var neuObj = sig.split('|')[0] !== sig0.split('|')[0]; sig0 = sig; if (neuObj) { B = null; Bref = null; HH.kfwZins = {}; } anwenden(); }
     }, 1000);
@@ -417,6 +439,6 @@
     return true;
   }
   (function warte(n) { if (!aufbau() && n < 40) setTimeout(function () { warte(n + 1); }, 500); })(0);
-  window.DpEigApp = { nutzung: nutzung, anwenden: anwenden, zeige: function (k) { aktiv = k; zeichnen(); }, version: 'v5180e1' };
+  window.DpEigApp = { nutzung: nutzung, anwenden: anwenden, zeige: function (k) { aktiv = k; zeichnen(); }, version: 'v5200e2' };
   }
 })();
