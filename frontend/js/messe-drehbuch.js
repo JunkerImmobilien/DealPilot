@@ -2535,7 +2535,11 @@
         /* v3281 · N147: die nächste Erhöhung nach § 558 - Betrag, Grenze und die zwei Termine (verlangbar ab · wirksam ab), alles aus der Karte gelesen */
         var ne = function () { return [].filter.call(document.querySelectorAll('#dp-mietrecht-karte .dp-mr-z'), function (z) { return /Nächste Erhöhung/i.test(r6Text(z.querySelector('.dp-mr-k'))); })[0] || null; };
         if (ne()) {
-          try { ne().scrollIntoView({ block: 'center' }); } catch (e) {} await warte(500); await zeige(function () { var z = ne(); return z && (z.offsetHeight > 20 ? z : z.parentElement); }, 8);   /* V5: Prüflauf 30.11. Kegel 6 % */
+          /* V5: Prüflauf 30.11. Kegel 6 %: die Mietrecht-Karte liegt unter „Was hier gilt“ zugeklappt. Gezeigt wird die
+             sichtbare Kachel „Mieterhöhung“ der Karte „Miete heute und Spielraum“, gelesen weiter aus der Mietrecht-Karte. */
+          var mhK = function () { var e = rhIm(q('#s2'), /^Mieterhöhung$/i); if (!e) return null; var x = e; while (x.parentElement && x.parentElement.getBoundingClientRect().height < 130) x = x.parentElement; return x; };
+          var neZ = function () { var z = ne(); return z && z.offsetHeight > 20 ? z : mhK(); };
+          try { neZ().scrollIntoView({ block: 'center' }); } catch (e) {} await warte(500); await zeige(neZ, 8);
           var nv = r6Text(ne().querySelector('.dp-mr-v')), nu = r6Text(ne().querySelector('.dp-mr-u'));
           /* v3910v · seit v3840b trennt kurzSaetze() mit Punkt statt „·“ („verlangbar ab sofort. Wirksam ab 02/2027. Grenze § 558: …“) */
           var tv = /verlangbar ab (sofort|\d{2}\/\d{4})/i.exec(nu), tw = /wirksam ab (sofort|\d{2}\/\d{4})/i.exec(nu), gr = /Grenze § 558: (.+?)(?:\s*[·.](?:\s|$)|$)/.exec(nu);
@@ -2592,23 +2596,23 @@
           await b2oZeile(s, 'Mieterhöhung und Zielbild', 'Optional: mit dem Haken <b>Zielbild festlegen</b> öffnet sich die Karte für Soll-Miete, Zielmiete, Maßnahmen und Mietspiegel.' + (an ? ' Hier ist er schon gesetzt.' : ' Kann, nicht muss.') + ' Mehr dazu in Modul 26.');
           /* V5 30.11.2026 · Mietlogik M1 (1.0.267): Haken nur im Beispielobjekt (wird gelöscht), dann die Leiter oben in
              der Karte: groß „zulässig“, daneben das Maximum, Knopf „Maximum übernehmen“, und die Neuvermietung. */
-          var hk = q('#zb_aktiv');
-          if (hk && !hk.checked) { hk.click(); await warte(1200); }
-          var mlz = function (c) { return [].filter.call(document.querySelectorAll('#zb-leiter .dp-ml-z.dp-ml-' + c), function (x) { return x.offsetWidth; })[0] || null; };
-          if (mlz('soll')) {
-            try { mlz('soll').scrollIntoView({ block: 'center' }); } catch (e) {} await warte(600);   /* V5: Prüflauf 30.11. Kegel 0 % */
-            await zeige(function () { return mlz('soll'); }, 6);
-            var mv7 = r6Text(mlz('soll').querySelector('.dp-ml-v'));
-            var zul7 = /zulässig auf ([\d.]+ €)\/Monat/.exec(mv7), mx7 = /Maximum ([\d.]+ €)\/Monat/.exec(mv7);
-            await b2oZeile(s, 'Zulässig und Maximum', zul7 && mx7 ? 'Zulässig ist die Vergleichsmiete der Wohnung: <b>' + zul7[1] + '</b>. Das <b>Maximum ' + mx7[1] + '</b> gilt, wenn Ausstattung, Lage und Zustand den oberen Wert tragen. „Maximum übernehmen“ trägt es als Soll ein.'
-              : 'Die nächste Mieterhöhung: <b>' + mv7 + '</b>. Zulässig ist die Vergleichsmiete der Wohnung, das Maximum gilt am oberen Wert.');
+          /* Prüflauf 30.11. (Kegel 0 %): die Leiter #zb-leiter liegt zugeklappt. Sichtbar steht M1 oben im Reiter in der Karte
+             „Miete heute und Spielraum“: ein Satz (zulässig, Maximum, Neuvermietung) und die Kacheln Mieterhöhung und Neuvermietung. */
+          var v7Satz = function () { return [].filter.call(document.querySelectorAll('#s2 p, #s2 div'), function (x) { return x.offsetHeight && x.children.length < 6 && /^Mieterhöhung zulässig auf/.test(r6Text(x)); }).pop() || null; };
+          var v7Kachel = function (re) { var e = rhIm(q('#s2'), re); if (!e) return null; var x = e; while (x.parentElement && x.parentElement.getBoundingClientRect().height < 130) x = x.parentElement; return x; };
+          if (v7Satz()) {
+            try { v7Satz().scrollIntoView({ block: 'center' }); } catch (e) {} await warte(600);
+            await zeige(v7Satz, 6);
+            var st7 = r6Text(v7Satz()), zul7 = /zulässig auf ([\d.]+ €)/.exec(st7), mx7 = /Maximum ([\d.]+ €)/.exec(st7);
+            await b2oZeile(s, 'Zulässig und Maximum', zul7 && mx7 ? 'Zulässig ist die Vergleichsmiete der Wohnung: <b>' + zul7[1] + '</b>. Das <b>Maximum ' + mx7[1] + '</b> gilt, wenn Ausstattung, Lage und Zustand den oberen Wert der Spanne tragen.'
+              : 'Zulässig ist die Vergleichsmiete der Wohnung, das Maximum gilt am oberen Wert der Spanne.');
+            var nk7 = function () { return v7Kachel(/^Neuvermietung$/i); };
+            if (nk7()) {
+              await zeige(nk7, 6);
+              var nv7 = /Neuvermietung bis ([\d.]+ €) \(([\d,]+ €\/m²)/.exec(st7);
+              await b2oZeile(s, 'Bei Neuvermietung', (nv7 ? 'Bis <b>' + nv7[1] + '</b>, ' + nv7[2] + '. ' : '') + (/keine Mietpreisbremse/.test(st7) ? 'Ohne Mietpreisbremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'Wo die Mietpreisbremse gilt: höchstens Vergleichsmiete plus zehn Prozent.'));
+            }
           }
-          if (mlz('neu')) {
-            try { mlz('neu').scrollIntoView({ block: 'center' }); } catch (e) {} await warte(600); await zeige(function () { return mlz('neu'); }, 6);
-            var nv7 = r6Text(mlz('neu').querySelector('.dp-ml-v')), nu7 = r6Text(mlz('neu').querySelector('.dp-ml-u'));
-            await b2oZeile(s, 'Bei Neuvermietung', '<b>' + nv7 + '</b>. ' + (/Mietpreisbremse gilt/.test(nu7) ? 'Hier gilt die Mietpreisbremse: höchstens Vergleichsmiete plus zehn Prozent.' : /Marktdurchschnitt/.test(nu7) ? 'Ohne Mietpreisbremse rechnet DealPilot mit dem aktuellen Marktdurchschnitt abzüglich Abschlag.' : 'Ohne Mietpreisbremse rechnet DealPilot mit einem Aufschlag auf die Vergleichsmiete.'));
-          }
-          if (hk && hk.checked && !an) { hk.click(); await warte(700); }
           if (zu0 && zk()) zk().classList.add('v212-collapsed');
         }
       },
@@ -11515,7 +11519,20 @@
       titel: 'Steuer im Bestand', unterzeile: 'Halter, AfA, Steuer-Modul, Anlage V und Belege je Jahr', objekt: null,
       abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
       aufraeumen: function () { try { var o = q('#oabi-ov'); if (o) o.remove(); } catch (e) {} A.aufraeumen(); },
-      szenen: A.szenen.slice(0, 5).concat([A.szenen[7], A.szenen[11]], [
+      /* Prüflauf 30.11.: „Was du einträgst“ (alte Szene 8) zeigte ohne die Szene davor ins Leere (Kegel 0 %). Ersetzt durch
+         eine Szene, die die Karte „Steuerformular pro Jahr“ selbst holt. Soll bewusst 12 Zeilen: die alte Fassung hatte 13,
+         davon lasen vier leere oder falsche Werte. */
+      szenen: A.szenen.slice(0, 5).concat([
+        async function (s) {   /* Steuerformular pro Jahr */
+          reiter('s3-tax'); await warte(1200);
+          var k = r15KarteText(/Steuerformular pro Jahr/i);
+          if (!k()) return;
+          try { k().scrollIntoView({ block: 'start' }); } catch (e) {} await warte(600);
+          await zeige(k, 8);
+          await b2oZeile(s, 'Steuerformular pro Jahr', 'Eine Zeile je Jahr: Einnahmen, Schuldzinsen, AfA, Bewirtschaftung, sonstige Werbungskosten, Erhaltung, und was davon bei der Steuer ankommt.');
+          await b2oZeile(s, 'Was du einträgst', 'Die App schlägt jede Zahl vor. Liegt die Erklärung vor, trägst du die echten ein, aus der Anlage V, der Zinsbescheinigung und dem Steuerbescheid. „Vorschläge wiederherstellen“ setzt alles zurück.');
+        },
+        A.szenen[11]], [
         async function (s) {   /* Cockpit Steuer an derselben Kopie */
           if (!q('#s5.active')) { reiter('s5'); await warte(900); }
           await warteAuf(function () { return q('#ai-content .dp-pa-tab'); }, 10000);
@@ -11729,7 +11746,7 @@
     'reihe-pilot': { zeilen: 18, sek: 260 },
     'reihe-bewertung': { zeilen: 14, sek: 210 },
     'reihe-dealaktion': { zeilen: 12, sek: 180 },
-    'lang-steuer-bestand': { zeilen: 13, sek: 200 },
+    'lang-steuer-bestand': { zeilen: 12, sek: 200 },
     'reihe-zielbild': { zeilen: 40, sek: 600 },
     'neu-portfolio-baukasten': { zeilen: 10, sek: 140 },
     'reihe-miete': { zeilen: 12 },
