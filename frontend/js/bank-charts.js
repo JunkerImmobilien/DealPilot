@@ -508,6 +508,10 @@ if (!window._wlc) {
     // V63.83: ltvToday wie Frontend — = kpis.ltv (vor 1. Tilgung), nicht ltvArr[0] (nach 1. Tilgung)
     // Frontend Bild zeigt 84,4 %, PDF zeigte 83,5 % — durch Tilgung im 1. Jahr.
     var ltvToday = (state.kpis && typeof state.kpis.ltv === 'number') ? state.kpis.ltv : ltvArr[0];
+    /* v5290f5 · Im Bestand (Kauf in einem früheren Jahr) ist „heute“ die Zeile des laufenden Jahres, nicht der Kauf.
+       Gemessen 30.11.2026 an Habighorst 17 (Kauf 2009, 225.000 € auf 420.000 €): „Beleihung heute 53,6 %“ war der LTV
+       bei Auszahlung, heute stehen 83.792 € auf 417.656 € = 20,1 %. Beim Ankauf (Zeile 0 = laufendes Jahr) bleibt kpis.ltv. */
+    try { var _hjL = new Date().getFullYear(); for (var _iL = 1; _iL < cfRows.length; _iL++) { if (cfRows[_iL].cal === _hjL) { if (isFinite(ltvArr[_iL])) ltvToday = ltvArr[_iL]; break; } } } catch (eL) {}
     var ltvEzb = ltvArr[_ezbIdx(state, bindj, ltvArr.length)] || ltvArr[ltvArr.length - 1];   /* v2833 */
     var ltvEnd = ltvArr[ltvArr.length - 1];
 
