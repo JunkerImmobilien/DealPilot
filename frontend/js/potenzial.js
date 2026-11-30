@@ -413,12 +413,12 @@
       var sz = !eigenS && w.soll_zul ? w.soll_zul : null, zulM = sz && sz.miete != null ? zahl(sz.miete) : null;
       var zulT = sz ? (zulM != null && zulM >= ist + 1 ? 'zulässig auf ' + eur(zulM) + '/Monat' + qm(zulM) : 'zulässig kein Spielraum') + ' · Maximum ' + eur(so.miete) + '/Monat' : null;
       z.push({ c: 'soll', t: 'Mieterhöhung', v: zulT || ('auf ' + eur(so.miete) + '/Monat' + qm(so.miete)),
-        u: (sz ? 'Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum. ' : '')
-          + (so.termine ? so.termine.text : '') + (so.grenze ? ' · Grenze ' + so.grenze : '')
+        u: (so.termine ? so.termine.text : '') + (so.grenze ? ' · Grenze ' + so.grenze : '')
           + (so.vgl_qm > 0 && !eigenS ? ' · Vergleichsmiete ' + eur2(so.vgl_qm) + '/m²' + (vglKurz(so) ? ' (' + vglKurz(so) + ')' : '') : '')   /* v3246 */
           + (so.ueber_kappung > 0 ? ' · eigene Soll ' + eur(so.eigen_soll) + ' über der Kappungsgrenze — ' + eur(so.ueber_kappung) + '/Monat sind keine Erhöhung nach § 558' : '')   /* v3246 */
           + (so.umlage559 && so.umlage559.monat > 0 ? ' · darin Umlage § 559 ' + eur(so.umlage559.monat) : '')
-          + (so.termine && so.termine.letzte_fehlt ? ' · letzte Erhöhung nicht eingetragen' : ''),
+          + (so.termine && so.termine.letzte_fehlt ? ' · letzte Erhöhung nicht eingetragen' : '')
+          + (sz ? ' · Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum.' : ''),   /* M1a */
         tag: eigenS ? 'eigene Angabe' : 'DealPilot rechnet vor',
         k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } } });
     } else {
@@ -848,10 +848,16 @@
     var istH = w ? zahl(w.ist) : 0, wflH = w ? zahl(w.wfl) : 0;
     if (w && istH > 0 && wflH > 0 && w.status !== 'leer') {
       var foH = window.DpMieteRegel ? DpMieteRegel.faktorOhne() : 1.2;
-      var hoechst = obergrenze ? obergrenze : (vglQm > 0 && !(br && br.gilt === true) ? vglQm * foH : 0);
+      /* M1a · 30.11.2026: ohne Bremse ist die Einstellung (110/115/120 %) keine gesetzliche Höchstmiete. Hinweis erst über 120 % der
+         Vergleichsmiete der Wohnung (§ 5 WiStG), mit Bremse wie bisher über Vergleichsmiete plus 10 % */
+      var zmH = null; try { zmH = (!obergrenze && w.art !== 'gewerbe') ? zielMaxFuer(wflH) : null; } catch (x) { zmH = null; }
+      var evmH = zmH && zmH.ziel ? zahl(zmH.ziel.bestand_zulaessig_qm) : 0;
+      var hoechst = obergrenze ? obergrenze : (!(br && br.gilt === true) ? (evmH > 0 ? Math.round(evmH * 1.2 * 100) / 100 : (vglQm > 0 ? Math.round(vglQm * 1.2 * 100) / 100 : 0)) : 0);
       if (hoechst > 0 && istH / wflH > hoechst + 0.005) {
-        z.push({ k: 'Heutige Miete', v: eur2(istH / wflH) + '/m², über der zulässigen Höchstmiete', bad: true, ist_ueber: true, hoechst_qm: Math.round(hoechst * 100) / 100,
-          u: 'Die heutige Miete liegt mit ' + eur2(istH / wflH) + '/m² über der zulässigen Höchstmiete von ' + eur2(hoechst) + '/m² (' + (obergrenze ? 'Mietpreisbremse, Vergleichsmiete plus 10 %' : Math.round(foH * 100) + ' % der Vergleichsmiete') + '). DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Der Mieter kann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. Bitte rechtlich prüfen lassen.' });
+        z.push({ k: 'Heutige Miete', v: eur2(istH / wflH) + '/m², ' + (obergrenze ? 'über der zulässigen Höchstmiete' : 'mehr als 20 % über der Vergleichsmiete'), bad: true, ist_ueber: true, hoechst_qm: Math.round(hoechst * 100) / 100,
+          u: obergrenze
+            ? 'Die heutige Miete liegt mit ' + eur2(istH / wflH) + '/m² über der zulässigen Höchstmiete von ' + eur2(hoechst) + '/m² (Mietpreisbremse, Vergleichsmiete plus 10 %). DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Der Mieter kann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. Bitte rechtlich prüfen lassen.'
+            : 'Die heutige Miete liegt mit ' + eur2(istH / wflH) + '/m² mehr als 20 % über der Vergleichsmiete' + (evmH > 0 ? ' der Wohnung' : '') + ' (120 % sind ' + eur2(hoechst) + '/m²). Wurde dabei ein geringes Angebot an Wohnungen ausgenutzt, kann eine Mietpreisüberhöhung nach § 5 WiStG vorliegen. Der Mieter kann dann unter Umständen eine Herabsetzung oder Rückzahlung verlangen. DealPilot rechnet mit der vereinbarten Miete weiter und ändert sie nicht. Bitte rechtlich prüfen lassen.' });
       }
     }
     /* 4 · Zielmiete gegen die Bremse */
@@ -965,7 +971,7 @@
           + '<div class="dp-mr-w1"><b>Wohnung ' + esc(w.nr) + (w.lage ? ', ' + esc(w.lage) : '') + '</b><span>' + istQm + '</span>'
           + '<span class="dp-mr-w-v">' + esc(naechst ? naechst.v : 'keine Angabe') + '</span></div>'
           + '<div class="dp-mr-w2">' + esc(naechst && naechst.u ? kurzSaetze(naechst.u) : '')
-          + (istU ? '<br><b>Heutige Miete über der zulässigen Höchstmiete von ' + eur2(istU.hoechst_qm) + '/m².</b> Sie bleibt in der Rechnung, wie vereinbart. Bitte rechtlich prüfen lassen.' : '')
+          + (istU ? '<br><b>Heutige Miete ' + (/Höchstmiete/.test(istU.v || '') ? 'über der zulässigen Höchstmiete von ' : 'mehr als 20 % über der Vergleichsmiete, 120 % sind ') + eur2(istU.hoechst_qm) + '/m².</b> Sie bleibt in der Rechnung, wie vereinbart. Bitte rechtlich prüfen lassen.' : '')
           + (w.ziel_qm ? '<br>Zielmiete ' + eur2(w.ziel_qm) + '/m².' + (ziel && ziel.bad ? ' <b>Sie liegt über der Mietpreisbremse.</b> Höchstens ' + eur2(d.obergrenze) + '/m², außer nach § 556e oder § 556f BGB.'
               : ziel && ziel.gekappt ? (ziel.wistg ? ' <b>Gesetzt auf die zulässige Höchstmiete bei Neuvermietung.</b> Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ' <b>Begrenzt auf die Mietpreisbremse.</b> Eingetragen waren ' + eur2(ziel.ein) + '/m². Mehr geht nur mit einer Ausnahme nach § 556e oder § 556f BGB.')   /* v3312 */
               : ziel && ziel.ueber ? ' Sie liegt über der Bremse, eine Ausnahme ist eingetragen.' : '') : '') + '</div></div>';

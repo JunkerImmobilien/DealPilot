@@ -979,7 +979,8 @@ async function bremseLauf(feld, mfh) {
   gleich('AA1 Demostraße: Ist 9,12 über der Höchstmiete 8,88, heute bleibt 620 €, Markierung am Ergebnis',
     [M1.heute, M1.ueber_hoechst && M1.ueber_hoechst.ist_qm, M1.ueber_hoechst && M1.ueber_hoechst.max_qm], [620, 9.12, 8.88]);
   wahr('AA2 Satz nennt die Höchstmiete und das Risiko, ohne Gedankenstrich und Semikolon',
-    /über der zulässigen Höchstmiete von 8,88 €\/m²/.test(M1.satz) && /ändert sie nicht/.test(M1.satz) && /Herabsetzung oder Rückzahlung/.test(M1.satz) && !/–|—|;/.test(M1.satz), M1.satz);
+    /* M1a · ohne Bremse keine „zulässige Höchstmiete“, sondern der Hinweis auf § 5 WiStG über 120 % der Vergleichsmiete */
+    /mehr als 20 % über der Vergleichsmiete \(120 % sind 8,88 €\/m²\)/.test(M1.satz) && /§ 5 WiStG/.test(M1.satz) && /ändert sie nicht/.test(M1.satz) && /Herabsetzung oder Rückzahlung/.test(M1.satz) && !/–|—|;/.test(M1.satz), M1.satz);
   const mr1 = c1.DpPotenzial.mietrechtDaten(c1.DpPotenzial.modell(), 0).zeilen.filter((x) => x.ist_ueber)[0];
   wahr('AA3 Rechtsbox: Zeile „Heutige Miete“ über der Höchstmiete 8,88, Feld nkm unverändert', mr1 && mr1.bad && mr1.hoechst_qm === 8.88 && c1.document.getElementById('nkm').value === '620', mr1 && mr1.u);
   const mrU = c2.DpPotenzial.mietrechtDaten(c2.DpPotenzial.modell(), 0).zeilen.filter((x) => x.ist_ueber)[0];
