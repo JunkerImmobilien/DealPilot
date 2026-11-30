@@ -1,0 +1,50 @@
+[
+  {
+    "land_code": "NW",
+    "ags": "05758",
+    "ebene": "kreis",
+    "gebiet_name": "Herford, Kreis",
+    "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Herford und in der Stadt Herford",
+    "kennzahl": "erbbauzinssatz",
+    "zweig": "iwb",
+    "formel": {
+      "form": "konstante",
+      "wert": 3,
+      "liefert": "prozent",
+      "bezeichnung": "Erbbauzins bei Neubegründung für Wohnbauflächen mit Laufzeit bis 99 Jahre",
+      "hinweis": "Vom Gutachterausschuss aus den wenigen Neubegründungen der letzten Jahre ausgewertet. Er entspricht dem bei Neubestellung üblichen Zinssatz nach § 50 Abs. 3 ImmoWertV. Eine Fallzahl nennt der Bericht nicht."
+    },
+    "korrekturen": [],
+    "modellansaetze": {
+      "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Erbbauzins in Prozent des Bodenwerts bei Neubegründung, Wohnbaufläche, Laufzeit bis 99 Jahre. Kein Erbbaurechtsfaktor veröffentlicht.",
+      "laufzeit_bis_jahre": 99,
+      "grundstuecksart": "Wohnbaufläche",
+      "erbbaurechtsfaktor_veroeffentlicht": false
+    },
+    "geltungsbereich": {
+      "gilt_fuer": "Kreis Herford einschließlich Stadt Herford",
+      "nutzung": "Wohnbaufläche"
+    },
+    "belege": [
+      {
+        "art": "abgedruckte_tabelle",
+        "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Herford, Kap. 7 Erbbauzinssätze, Druck-S. 68 (PDF-S. 66)",
+        "wortlaut": "Art Wohnbaufläche, Laufzeit bis 99 Jahre, Erbbauzins 3 % (gewerbliche Baufläche bis 60 Jahre 5 %)",
+        "pruefprotokoll": "Am 30.11.2026 aus der amtlichen PDF (pdftotext -layout) gelesen, Tabelle zeichengleich."
+      }
+    ],
+    "stufe": "A",
+    "indikativ": false,
+    "vollstaendig": true,
+    "fallzahl": null,
+    "streuung": null,
+    "stichtag": "2025-12-31",
+    "berichtsjahr": 2026,
+    "modellversion": "GMB-Kreis-Herford-2026",
+    "fundstelle": "Kap. 7, Druck-S. 68",
+    "quelle_url": "https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_31000_2026.pdf",
+    "quelle_parser": "v5340e4-hand",
+    "quellenvermerk": "Gutachterausschuss für Grundstückswerte im Kreis Herford und in der Stadt Herford, Grundstücksmarktbericht 2026",
+    "lizenz": "dl-de/zero-2-0"
+  }
+]

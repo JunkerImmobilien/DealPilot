@@ -84,6 +84,7 @@
   var MERKER = 'dp_pa_si_ansicht';
   var _hist = { key: null, laedt: null, eintrag: null };
 
+  function jsonObj(v) { if (v == null || v === '') return null; if (typeof v === 'object') return v; try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }   /* v5340e4 */
   function zahl(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
   function eur(v) { var n = zahl(v); return n == null ? '–' : Math.round(n).toLocaleString('de-DE') + ' €'; }
   function eurVz(v) { var n = zahl(v); return n == null ? '–' : (n > 0 ? '+ ' : (n < 0 ? '− ' : '')) + Math.round(Math.abs(n)).toLocaleString('de-DE') + ' €'; }
@@ -162,7 +163,9 @@
       vergleichswert: vw != null ? { wert: vw, art: vwArt } : null,
       /* v5320e3 · Erbbaurecht wie im Bericht gerechnet (§ 50 ImmoWertV am fuehrenden Verfahren bzw. an der Indikation) */
       erbbaurecht: (zahl(h.erbbau_wert_eur) != null || zahl(h.erbbau_mpi_wert_eur) != null)
-        ? { wert: zahl(h.erbbau_wert_eur), basis: h.erbbau_basis || null, vorlaeufig: !!h.erbbau_vorlaeufig, mpi: zahl(h.erbbau_mpi_wert_eur) } : null,
+        ? { wert: zahl(h.erbbau_wert_eur), basis: h.erbbau_basis || null, vorlaeufig: !!h.erbbau_vorlaeufig, mpi: zahl(h.erbbau_mpi_wert_eur),
+          /* v5340e4 · ganze Rechnung des Berichts fuer den Erbbau-Kasten im Reiter Objekt (erbbau-ui.js), keine zweite Rechnung */
+          detail: jsonObj(h.erbbau_detail), mpi_detail: jsonObj(h.erbbau_mpi_detail) } : null,
       kaufpreis: kp, verfahren: []
     };
     var V = D.verfahren;

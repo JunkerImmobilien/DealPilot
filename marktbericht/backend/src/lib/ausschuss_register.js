@@ -175,6 +175,8 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                                MARKTABGELEITET - wo sie vorliegen, gehen sie dem
                                finanzmathematischen Wert nach Paragraf 50 ImmoWertV vor. */
                             'erbbau-bs-wob.json',
+                            /* v5340e4: Erbbauzins bei Neubegruendung, Kreis Herford (GMB 2026, Kap. 7). */
+                            'erbbau-nw-2026.json',
                             /* v1098: Sachwertfaktoren Hamburg. EIGENE Datei, weil
                                `swf-nrw.json` sonst ein zweites Bundesland unter
                                falschem Namen truege. `rezept2register.py` schreibt

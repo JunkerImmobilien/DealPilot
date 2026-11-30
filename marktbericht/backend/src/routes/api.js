@@ -913,6 +913,8 @@ router.get('/objects/history', async (req, res) => {
               data->'cross_check'->'erbbaurecht'->>'basis' AS erbbau_basis,
               (data->'cross_check'->'erbbaurecht'->>'vorlaeufig')::boolean AS erbbau_vorlaeufig,
               (data->'erbbaurecht_mpi'->>'erbbaurechtswert')::numeric AS erbbau_mpi_wert_eur,
+              data->'cross_check'->'erbbaurecht' AS erbbau_detail,
+              data->'erbbaurecht_mpi' AS erbbau_mpi_detail,
               data->'cross_check'->'sachwert'->>'sachwertfaktor_grund' AS sw_faktor_grund,
               /* v2987 · angewandte Umrechnung Grundstücksgröße (ErtragswertService out.flaechenaufteilung) -
                  der Reiter Objekt zeigt den Wert, den die DealPilot-Formel bzw. der Ausschuss im Bericht ergab */

@@ -1743,7 +1743,7 @@ export const ReportOrchestrator = {
           erbbau.annahmen.zinsHinweis = _zinsHinweis;
           erbbau.hinweise.push(_zinsEigen
             ? `Der angemessene Erbbauzins von ${String(_zinsAmtlich).replace('.', ',')} % ist eine eigene Angabe.`
-            : `Der angemessene Erbbauzins von ${_zinsAmtlich.toFixed(1).replace('.', ',')} % ist oertlich erhoben (${_zinsQuelle}), nicht die bundesweite Marktmitte.`);
+            : `Der angemessene Erbbauzins von ${_zinsAmtlich.toFixed(1).replace('.', ',')} % stammt vom Gutachterausschuss vor Ort: ${_zinsQuelle}.`);   /* v5340e4 */
         }
         step(erbbau.ok
           ? `Erbbaurecht (${erbbau.weg === 'koeffizient' ? 'Koeffizient ' + _koeff : '\u00a7 50'}): Abschlag ${Math.round(erbbau.abschlag).toLocaleString('de-DE')} EUR (${erbbau.abschlagPct.toFixed(1)} %)`
