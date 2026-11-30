@@ -81,7 +81,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <link rel="stylesheet" href="landing-deal-sprung.css?v=landing-deal-sprung-1">
 <link rel="stylesheet" href="landing-faecher.css?v=zahlen-raus-1"><!-- landing-faecher-1 · Streifen, Riss, Startbahn „Fächer“, Videothek als Slider · landing-faecher-2 Gesamturteil, Datenbasis, Partnerkarten -->
 <link rel="stylesheet" href="seo.css?v=landing-seo-5">
-<link rel="stylesheet" href="landing-kopf.css?v=landing-kopf-1"><!-- landing-kopf-1 · Kopf und Startbild 3.01 -->
+<link rel="stylesheet" href="landing-kopf.css?v=landing-kopf-1a"><!-- landing-kopf-1 · Kopf und Startbild 3.01 -->
 </head><body>
 
 <svg style="display:none" aria-hidden="true">
@@ -217,9 +217,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 
 <!-- ══ HERO · landing-kopf-1 (Entwurf 3.01) ═════════════════════════════
      Das Flugzeug-Video im Hintergrund ist hier ausgebaut, die Dateien bleiben (haus-check.html und dp2-kern.js nutzen sie).
-     data-zaehl="hero" hält den Abschnittsnamen der Besucherzählung wie bisher (.hero). Die Zahlen der Karte sind die
+     id="hero" hält den Abschnittsnamen der Besucherzählung wie bisher (.hero). NICHT data-zaehl: das ist in dp2.js der Hochzähler und ersetzt den Inhalt. Die Zahlen der Karte sind die
      Endwerte im Video (Score 75 Gut, Cashflow +198 €/Monat), damit Karte und Video dasselbe sagen. -->
-<section class="lk-hero" data-zaehl="hero">
+<section class="lk-hero" id="hero">
   <div class="lk-hbg" aria-hidden="true"></div>
   <div class="lk-raster" aria-hidden="true"></div>
   <div class="wrap lk-hg">
@@ -773,7 +773,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <script src="dp2.js?v=landing-zaehlen-3"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
 <script src="dp2-kern.js?v=landing-hero-handy-1"></script>
-<script src="landing-kopf.js?v=landing-kopf-1"></script><!-- landing-kopf-1 -->
+<script src="landing-kopf.js?v=landing-kopf-1a"></script><!-- landing-kopf-1 -->
 <!-- landing-kern-2 · Deal-Check: die ECHTEN Kerne aus der App, gleiche Buster wie frontend/index.html
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
