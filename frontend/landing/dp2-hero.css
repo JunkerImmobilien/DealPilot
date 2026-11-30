@@ -206,3 +206,7 @@
   .hero .wrap{padding-top:210px}
   .hero h1,.hero .eye{text-shadow:0 2px 14px rgba(0,0,0,.75)}
 }
+
+/* landing-kopf-e2-1 (30.11.2026) · Unterzeile unter der neuen Überschrift „Rechnet sich deine Immobilie?“:
+   gleiche Einblendung wie .lead, heller und kräftiger, damit sie als Unterzeile und nicht als Absatz liest. */
+.hero .lead.hero-unter{color:var(--txtd);font-weight:600;font-size:18px;margin:0 0 12px}

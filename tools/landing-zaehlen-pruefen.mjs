@@ -209,5 +209,38 @@ const laText = n2(path.join(R, 'backend', 'src', 'services', 'landingAuswertung.
 ok(/DELETE FROM landing_events WHERE created_at < \$1/.test(laText) && /takt\('landingLoeschen'/.test(laText), 'M5 Loeschung unter takt(landingLoeschen)');
 ok(/landingAuswertung'\)\.starteTakt\(pool\)/.test(n2(path.join(R, 'backend', 'src', 'index.js'))), 'M6 index.js startet den Loeschtakt');
 
+/* N · landing-kopf-e2-1 (30.11.2026): Klicks im Kopf (Menü E2) zaehlen als Gruppe „nav“ mit dem Namen des Punkts */
+{
+  const bzOhne = bz.replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(/getAttribute\('data-nav'\)/.test(bzOhne) && /closest\('\.nav-e2'\)/.test(bzOhne) && /'nav:'\s*\+/.test(bzOhne), 'N1 besucher-zaehlen.js meldet Menüklicks als cta nav:<Punkt>');
+  /* echter Lauf: Klickhandler mit Attrappen. Menüklick → nav:Preise, derselbe Link außerhalb des Kopfs → preise:… */
+  const gesendet = []; let klick = null;
+  const el = (attrs, inNav) => ({ tagName: 'A', getAttribute: (k) => (k in attrs ? attrs[k] : null), textContent: attrs._t || '',
+    closest: (s) => (s === 'a,button' ? el(attrs, inNav) : (s === '.nav-e2' && inNav ? {} : null)) });
+  const doc = { addEventListener: (t, f) => { if (t === 'click') klick = f; }, querySelectorAll: () => [], visibilityState: 'visible',
+    referrer: '', documentElement: { scrollHeight: 2000 } };
+  const win = { addEventListener() {}, innerHeight: 800, innerWidth: 1400, scrollY: 0, document: doc };
+  const sb = { window: win, document: doc, location: { search: '', pathname: '/', hostname: 'dealpilot.immo' }, screen: { width: 1400 },
+    navigator: { sendBeacon: (u, b) => { gesendet.push(b); return true; } }, matchMedia: () => ({ matches: false }),
+    URLSearchParams, Blob: function (p) { this.s = p[0]; }, IntersectionObserver: function () { this.observe = () => {}; },
+    setTimeout: () => 0, fetch: () => Promise.resolve() };
+  try {
+    new Function(...Object.keys(sb), bz)(...Object.values(sb));
+    const ev = (ziel) => ({ target: { closest: (s) => ziel.closest(s) } });
+    const letzter = () => gesendet.map((b) => JSON.parse(b.s)).filter((x) => x.event_type === 'cta').pop();
+    gesendet.length = 0; klick && klick(ev(el({ href: '/preise.html', 'data-nav': 'Preise', _t: 'Preise' }, true)));
+    const a1 = letzter();
+    ok(!!a1 && a1.section === 'nav:Preise', 'N2 Menüklick „Preise“ im Kopf zählt als nav:Preise (' + (a1 && a1.section) + ')');
+    gesendet.length = 0; klick && klick(ev(el({ href: '/preise.html', _t: 'Alle Preise' }, false)));
+    const a2 = letzter();
+    ok(!!a2 && /^preise:/.test(a2.section), 'N3 Gegenprobe: derselbe Link außerhalb des Kopfs zählt weiter als preise:… (' + (a2 && a2.section) + ')');
+  } catch (e) { ok(false, 'N2/N3 Klickhandler lief nicht: ' + e.message); }
+  const kopfSeiten = fs.readdirSync(L).filter((f) => f.endsWith('.html')).filter((f) => /<!-- landing-kopf-e2:start/.test(lies(path.join(L, f))));
+  ok(kopfSeiten.length >= 20, 'N4 Menü E2 auf mindestens 20 Seiten (' + kopfSeiten.length + ')');
+  const ohneNav = kopfSeiten.filter((f) => { const k = lies(path.join(L, f)).match(/<!-- landing-kopf-e2:start[\s\S]*?<!-- landing-kopf-e2:ende -->/)[0];
+    return [...k.matchAll(/<(?:a|button)\b[^>]*class="kopf-pkt"[^>]*>/g)].some((m) => !/data-nav=/.test(m[0])); });
+  ok(ohneNav.length === 0, 'N5 jeder Hauptpunkt im Kopf trägt data-nav' + (ohneNav.length ? ' (fehlt: ' + ohneNav.join(', ') + ')' : ''));
+}
+
 console.log((rot ? 'ROT · ' + rot + ' Befund(e), ' : 'SAUBER · ') + gruen + ' Prüfpunkte grün');
 process.exit(rot ? 1 : 0);
