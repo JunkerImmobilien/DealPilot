@@ -53,29 +53,29 @@
   var BLOECKE = { erfassen: 'Erfassen', bewerten: 'Bewerten', finanzieren: 'Finanzieren & Steuern', wachsen: 'Wachsen' };
   var ABSCHNITTE = [
     { id: 'quickcheck', block: 'erfassen', modul: 'Ü1', kapitel: 'Quick-Check',
-      satz: 'Vom Exposé zum ersten Urteil — Marktwert, Spanne und Score in Minuten.', teile: [[89, 127]] },
+      satz: 'Vom Exposé zum ersten Urteil: Marktwert, Spanne und Score in Minuten.', teile: [[89, 127]] },
     { id: 'immometrica', block: 'erfassen', modul: '03', kapitel: 'ImmoMetrica-Import',
-      satz: 'Ein Inserat aus der gespeicherten Suche — Ort, Fläche, Baujahr und Preis gehen ins Objekt.', teile: [[110, 138]] },
+      satz: 'Ein Inserat aus der gespeicherten Suche: Ort, Fläche, Baujahr und Preis gehen ins Objekt.', teile: [[110, 138]] },
     { id: 'mfh', block: 'erfassen', modul: '26', kapitel: 'Mehrfamilienhaus · Wohnungen',
-      satz: 'Sechs Wohnungen in einer Liste — Fläche, Miete, Status und Details je Einheit.', teile: [[95, 125]] },
+      satz: 'Sechs Wohnungen in einer Liste: Fläche, Miete, Status und Details je Einheit.', teile: [[95, 125]] },
     { id: 'marktbericht', block: 'bewerten', modul: '18', kapitel: 'Marktbericht',
       satz: 'Score, Marktwert-Indikation mit Spanne und die Lage auf der Karte.', teile: [[43, 73]] },
     { id: 'score', block: 'bewerten', modul: '12', kapitel: 'DealScore',
-      satz: 'Fünf Teilnoten, ein Urteil — 78 von 100, Gut.', teile: [[123, 147]] },
+      satz: 'Fünf Teilnoten, ein Urteil: 78 von 100, Gut.', teile: [[123, 147]] },
     { id: 'pilot', block: 'bewerten', modul: '11', kapitel: 'Pilot-Analyse',
-      satz: 'Der Co-Pilot urteilt in ganzen Sätzen — bis zur begründeten Kaufpreis-Offerte.', teile: [[53, 62], [161, 181]] },
+      satz: 'Der Co-Pilot urteilt in ganzen Sätzen, bis zur begründeten Kaufpreis-Offerte.', teile: [[53, 62], [161, 181]] },
     { id: 'finanzierung', block: 'finanzieren', modul: '08', kapitel: 'Finanzierung',
-      satz: 'Der Zins nach Beleihung — mit Marktdaten und Zinsverlauf dahinter.', teile: [[30, 41], [80, 96]] },
+      satz: 'Der Zins nach Beleihung, mit Marktdaten und Zinsverlauf dahinter.', teile: [[30, 41], [80, 96]] },
     { id: 'bank', block: 'finanzieren', modul: '19', kapitel: 'Bank-PDF',
-      satz: 'Der Investment Case für die Bank — in deiner Marke, mit allen Kennzahlen.', teile: [[68, 79], [102, 116]] },
+      satz: 'Der Investment Case für die Bank, in deiner Marke, mit allen Kennzahlen.', teile: [[68, 79], [102, 116]] },
     { id: 'steuer', block: 'finanzieren', modul: '27', kapitel: 'Steuerverlauf',
-      satz: 'Das Ergebnis aus Vermietung Jahr für Jahr — und der Wendepunkt 2027.', teile: [[72, 98]] },
+      satz: 'Das Ergebnis aus Vermietung Jahr für Jahr und der Wendepunkt 2027.', teile: [[72, 98]] },
     { id: 'zielbild', block: 'wachsen', modul: '26', kapitel: 'Mieterhöhung · Zielbild',
-      satz: 'Bestand, Mieterhöhung, Zielbild — das Wertpotenzial des Hauses als PDF.', teile: [[860, 889]] },
+      satz: 'Bestand, Mieterhöhung, Zielbild: das Wertpotenzial des Hauses als PDF.', teile: [[860, 889]] },
     { id: 'portfolio', block: 'wachsen', modul: '21', kapitel: 'Portfolio-Cockpit',
-      satz: 'Alle Objekte, ein Portfolio-Score — Kennzahlen und Steuer über den ganzen Bestand.', teile: [[22, 46], [64, 73]] },
+      satz: 'Alle Objekte, ein Portfolio-Score: Kennzahlen und Steuer über den ganzen Bestand.', teile: [[22, 46], [64, 73]] },
     { id: 'telegram', block: 'wachsen', modul: '22', kapitel: 'Telegram-Bot',
-      satz: 'Dein Portfolio im Chat — fragen, vergleichen, Soll gegen Ist.', teile: [[27, 55]] }
+      satz: 'Dein Portfolio im Chat: fragen, vergleichen, Soll gegen Ist.', teile: [[27, 55]] }
   ];
   /* Tafeln zwischen den Blöcken (Sekunden). */
   var TAFELN = {
