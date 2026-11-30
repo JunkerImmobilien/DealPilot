@@ -1752,7 +1752,19 @@ export const ReportOrchestrator = {
         const _ein2 = { ..._erbEin };
         if (_vf) _ein2.volleigentum = _vf.wert;
         if (_bwCc != null) _ein2.bodenwert = _bwCc;
+        /* Kapitalisiert wird weiter mit dem Zins nach § 193 Abs. 4 BewG (wie compute() ihn waehlt).
+           Gemessen 30.11.2026 an Habighorst 17: mit dem Liegenschaftszins des Berichts (1,8 %, Stufe A)
+           und dem angemessenen Erbbauzins 3,5 % laege das Erbbaurecht UEBER dem Volleigentum (420.230
+           gegen 417.656 EUR), weil die beiden Saetze nicht zueinander passen. Welcher Satz gilt, ist eine
+           Bewertungsfrage an Marcel; bis dahin bleibt es beim bisherigen Weg. */
         let _e2 = Erbbaurecht.compute(_ein2);
+        if (_e2 && _e2.ok) {
+          _e2.annahmen.kapitalzinsQuelle = 'Zinssatz nach § 193 Abs. 4 BewG';
+          _e2.hinweise.push('Kapitalisiert mit ' + String(_e2.annahmen.kapitalzins).replace('.', ',') + ' % ('
+            + _e2.annahmen.kapitalzinsQuelle + ').');
+          if (_e2.weg !== 'koeffizient') _e2.hinweise.push('Finanzmathematischer Wert nach § 50 ImmoWertV ohne Marktanpassung, '
+            + 'weil für diesen Ort kein Erbbaurechtskoeffizient des Gutachterausschusses vorliegt.');
+        }
         if (_e2 && _e2.ok && _erbZinsSatz) {
           _e2.annahmen.zinsQuelle = _erbZinsSatz.quelle;
           _e2.annahmen.zinsHinweis = _erbZinsSatz.hinweis;
