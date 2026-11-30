@@ -46134,3 +46134,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Nachweis:** vivi-pruefen T3-1 bis T3-17 grün (5 rote Punkte AB/AC schon vorher), jahresbuch-pruefen 63/63, miete-reiter 37/37, buster sauber. ViVi-Testkonto: Projekt prj_12hgE10gwYhY angelegt, WE 1 Feld für Feld richtig, Rest scheitert am Einheiten-Limit des ViVi-Abos.
 - **Rest:** ViVi-Abo erweitern oder alte Testprojekte in ViVi löschen (Marcel), dann Übertragung fortsetzen. Nicht auf Prod.
 
+
+### Staging · v5370f6 bis v5370f6e Restbefunde T3/V5/E4 (30.11.2026)
+- **Was:** DSCR in „Das Wichtigste“ aus dem Kern, ViVi-Euro mit 2 Stellen, fällige Staffelstufen werden Ist (§ 557a), nächste Erhöhung auf den zulässigen Wert, vivi-pruefen unter Windows grün (CRLF), Erbbaurecht-Rechenweg PDF ganze Euro, Profi ohne doppeltes „je Jahr“, Marktbericht-Formular ohne Gedankenstriche.
+- **Commits:** b21e21558, 5acd3a80a, 20c532603, 74c7323d9, b7afb6308, 3751c48d9.
+- **Nachweis:** vivi-pruefen 365/365, jahresbuch 68/68 (5 neue Staffel-Fälle), mietpotenzial 318/318, gesamtflow 97/97, buster sauber; Browser: 1211 DSCR 1,41 an beiden Stellen, WE 4 810 €, Kaltmiete 5.409, PDF/Web/Profi Bericht 630 je 421.574 €.
+- **Rest:** Index-Anpassung bleibt manuell; Staffel bei Einzelobjekten (ETW ohne Einheitenliste) nicht automatisch.
