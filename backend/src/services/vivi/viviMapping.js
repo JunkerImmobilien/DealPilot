@@ -31,6 +31,10 @@ const OBJEKTTYP = Object.freeze({
 });
 const TYP_WORT = Object.freeze({ apartment: 'Eigentumswohnung', single_family_house: 'Einfamilienhaus', multi_family_house: 'Mehrfamilienhaus', commercial: 'Gewerbe', land: 'Grundstück', other: 'Sonstiges' });   /* v4400 · Anzeige im Fenster */
 const ARTEN_MIT_EINHEITEN = { MFH: 1, ZFH: 1, GESCH: 1, BUERO: 1, HOTEL: 1, GEW: 1 };
+/* v5450v8 · Marcel 30.11.2026: seit D3 (1.0.282) tragen DHH und EFH optional Einheiten (wie mfh-einheiten.js
+   ARTEN_EINHEITEN_OPTIONAL). Mit erfassten Einheiten gehen sie an ViVi wie beim MFH, ohne bleibt es ein Haus. */
+const ARTEN_EINHEITEN_OPTIONAL = { DHH: 1, EFH: 1 };
+function artMitEinheiten(a) { return !!(ARTEN_MIT_EINHEITEN[a] || ARTEN_EINHEITEN_OPTIONAL[a]); }
 const ART_WORT = { ETW: 'Wohnung', EFH: 'Einfamilienhaus', DHH: 'Einfamilienhaus', RH: 'Einfamilienhaus', ZFH: 'Mehrfamilienhaus', MFH: 'Mehrfamilienhaus',
   BUERO: 'Gewerbe', GESCH: 'Gewerbe', HOTEL: 'Gewerbe', GEW: 'Gewerbe', GRST: 'Grundstück', GAR: 'Objekt' };   /* v4050 · Anzeigename in ViVi */   /* wie mfh-einheiten.js */
 const VERTRAG_NACH_VIVI = { staffel: 'stepped_rent', index: 'indexed_rent' };
@@ -76,7 +80,7 @@ function art(daten) { return text(daten && daten.objart).toUpperCase(); }
 
 /* Die Einheiten, die zaehlen: wie mfh-felder.js liste() (Flaeche, Miete oder Lage angegeben). */
 function einheitenListe(daten) {
-  if (!ARTEN_MIT_EINHEITEN[art(daten)]) return [];
+  if (!artMitEinheiten(art(daten))) return [];
   const m = daten && daten._mfh;
   if (!m || !Array.isArray(m.einheiten)) return [];
   const aus = [];
@@ -857,7 +861,7 @@ function importDarlehen(paket) {
 function importIds(paket, objart) {
   const p = paket.projekt || {};
   const units = importEinheiten(paket);
-  const mehr = !!ARTEN_MIT_EINHEITEN[objart];
+  const mehr = !!ARTEN_MIT_EINHEITEN[objart] || (!!ARTEN_EINHEITEN_OPTIONAL[objart] && units.length > 1);   /* v5450v8 */
   const ids = { projekt: p.id, einheiten: {}, darlehen: {}, muster_anschrift: false, import: { am: null, kaufdatum: isoDatum(p.purchase_date) || null } };
   if (mehr) units.forEach(function (u, i) { ids.einheiten['e' + i] = { index: i, nr: String(i + 1), name: text(u.identifier), unit_id: u.id, fertig: true }; });
   else if (units[0]) ids.einheiten.e0 = { index: null, nr: '1', name: text(units[0].identifier), unit_id: units[0].id, fertig: true };
@@ -882,7 +886,7 @@ function importDaten(paket, kontext) {
   const heute = heuteIso(kontext.jetzt);
   const kauf = isoDatum(p.purchase_date);
   const stichtag = kauf && kauf <= heute ? kauf : heute;
-  const mehr = !!ARTEN_MIT_EINHEITEN[objart];
+  const mehr = !!ARTEN_MIT_EINHEITEN[objart] || (!!ARTEN_EINHEITEN_OPTIONAL[objart] && units.length > 1);   /* v5450v8 */
   const ids = importIds(paket, objart);
   const tag = Date.parse(stichtag + 'T12:00:00Z');
   /* der ganze Abbildungsweg von ausVivi, nur mit „heute“ = Kaufdatum: laufende Mietverhaeltnisse, letzte Erhoehung
@@ -1001,5 +1005,5 @@ function importFehlt(d, objart) {
 
 module.exports = { dpMietzeiten, mietLuecken, istStamm, stammAenderungen, STAMM_FELD, importDaten, importIds, importArt, importFehlt, BEWERTUNG_FELDER, erhoehungenAus, geplanteAus, istJahreAus, istJahreSumme, mieteImMonat,
   nachVivi, ausVivi, letzteErhoehung, erhoehungBetrag, nkVorschlag, ulJahr, einheitenListe, zahl, isoDatum, monatDatum, etageText, etageZahl, mieterName,
-  NK_MIN_QM, OBJEKTTYP, VERTRAG_NACH_VIVI, VERTRAG_AUS_VIVI, UL_FELDER, ARTEN_MIT_EINHEITEN, MUSTER_ANSCHRIFT
+  NK_MIN_QM, OBJEKTTYP, VERTRAG_NACH_VIVI, VERTRAG_AUS_VIVI, UL_FELDER, ARTEN_MIT_EINHEITEN, ARTEN_EINHEITEN_OPTIONAL, artMitEinheiten, MUSTER_ANSCHRIFT
 };
