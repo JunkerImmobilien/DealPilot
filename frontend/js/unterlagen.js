@@ -32,7 +32,10 @@
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
 
   function el(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* v5280p1 · die Auswertung ist KI-Text: ohne Gedankenstrich und Semikolon (dieselbe Regel wie ui.js _ohnePortal, gemessen 30.11.2026
+     an Lindenallee 14 „Zutrittsrecht Versorger) – uneingeschränkter Zugang“, „3.288 € pro Jahr; der Rücklagenstand“) */
+  function esc(s) { s = String(s == null ? '' : s); try { if (typeof window._dpOhnePortal === 'function') s = window._dpOhnePortal(s); } catch (e) {}
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function zahl(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
   function eur(v) { var n = zahl(v); return n == null ? '' : n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
 
