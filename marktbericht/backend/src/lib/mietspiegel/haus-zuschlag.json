@@ -6,41 +6,41 @@
   "unbekannt"
  ],
  "gesamt": {
-  "n": 59,
-  "median_pct": 10,
-  "p25_pct": 9,
+  "n": 61,
+  "median_pct": 9.9,
+  "p25_pct": 8.8,
   "p75_pct": 20
  },
  "bauform": {
   "efh": {
    "pct": 10,
-   "n": 58,
-   "p25_pct": 9,
+   "n": 60,
+   "p25_pct": 8.7,
    "p75_pct": 20,
    "min_pct": -8.3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "zfh": {
-   "pct": 10,
-   "n": 59,
+   "pct": 9.9,
+   "n": 61,
    "n_bauform": 6,
    "herkunft": "gesamt (unter 10 Dokumenten für diese Bauform)"
   },
   "dhh": {
    "pct": 9.3,
-   "n": 56,
-   "p25_pct": 4.7,
-   "p75_pct": 18.2,
+   "n": 58,
+   "p25_pct": 4.2,
+   "p75_pct": 17.3,
    "min_pct": 2.5,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "rh": {
    "pct": 9.3,
-   "n": 55,
-   "p25_pct": 5.4,
-   "p75_pct": 19,
+   "n": 56,
+   "p25_pct": 5.6,
+   "p75_pct": 18.2,
    "min_pct": 3,
    "max_pct": 27.5,
    "herkunft": "bauform"
