@@ -72,7 +72,10 @@
     var abN = function (p) { return LB.wohnkosten > 0 && p > 0 ? Math.ceil(LB.wohnkosten / p * 100 / 10) * 10 : null; };
     var abGruen = abN(LB.grenzen && LB.grenzen.gruen), abGelb = abN(LB.grenzen && LB.grenzen.gelb);
     var farbe = function (s) { return s == null ? '#efebe2' : s >= 70 ? 'var(--gruen)' : s >= 50 ? 'var(--gold)' : 'var(--rot)'; };
-    var hex = function (s) { return s >= 70 ? '#3FA56C' : s >= 50 ? '#C9A84C' : '#B8625C'; };
+    /* v5200e2 · Gold der Marke für SVG-Attribute (dort greift kein var()): Wert des Whitelabels am <html>, sonst DealPilot-Gold */
+    var gold = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-c9a84c').trim() || '#C9A84C'; } catch (x) { return '#C9A84C'; } };
+    var goldD = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-b8932f').trim() || '#b8932f'; } catch (x) { return '#b8932f'; } };
+    var hex = function (s) { return s >= 70 ? '#3FA56C' : s >= 50 ? gold() : '#B8625C'; };
     var wertName = function (w) { return w && w.vollstaendig ? 'Verkehrswert' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert'); };
     var glatt = function (t) { return t == null ? '' : String(t).replace(/\s[–—]\s/g, ', ').replace(/[–—]/g, ' bis ').replace(/;/g, ','); };
     var zeile = function (l, klein, w, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + (w === null ? '' : '<td class="z">' + w + '</td>') + '</tr>'; };
@@ -176,8 +179,8 @@
         var pfad = reihe.map(function (p, i) { return (i ? 'L' : 'M') + X(p.jahr).toFixed(1) + ' ' + Y(p.median).toFixed(1); }).join(' ');
         return '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '"><text x="' + l + '" y="9" font-size="8" fill="#6b6560" font-family="JetBrains Mono">' + titel + '</text>'
           + '<line x1="' + l + '" x2="' + (w - r) + '" y1="' + (h - b) + '" y2="' + (h - b) + '" stroke="#e4ded2"/>'
-          + '<path d="' + pfad + '" fill="none" stroke="#C9A84C" stroke-width="2"/>'
-          + reihe.map(function (p) { return '<circle cx="' + X(p.jahr).toFixed(1) + '" cy="' + Y(p.median).toFixed(1) + '" r="2.2" fill="#b8932f"/><text x="' + X(p.jahr).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="7.5" fill="#6b6560" font-family="JetBrains Mono">' + p.jahr + '</text>'
+          + '<path d="' + pfad + '" fill="none" stroke="' + gold() + '" stroke-width="2"/>'
+          + reihe.map(function (p) { return '<circle cx="' + X(p.jahr).toFixed(1) + '" cy="' + Y(p.median).toFixed(1) + '" r="2.2" fill="' + goldD() + '"/><text x="' + X(p.jahr).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="7.5" fill="#6b6560" font-family="JetBrains Mono">' + p.jahr + '</text>'
             + '<text x="' + X(p.jahr).toFixed(1) + '" y="' + (Y(p.median) - 5).toFixed(1) + '" text-anchor="middle" font-size="7" fill="#1a1818" font-family="JetBrains Mono">' + fmt(p.median) + '</text>'; }).join('') + '</svg>';
       };
       var mk = '<p class="ober">' + kapNr() + ' · Markt am Ort</p><h2>Was Häuser am Ort kosten und einbringen</h2>'
@@ -208,11 +211,11 @@
       for (var t = 0; t <= 20; t += 5) sv += '<text x="' + Xc(t) + '" y="' + (Hc - 12) + '" text-anchor="middle" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Jahr ' + t + '</text>';
       var pf = function (k) { return R.map(function (p, i) { return (i ? 'L' : 'M') + Xc(p.jahr).toFixed(1) + ' ' + Yc(p[k]).toFixed(1); }).join(' '); };
       var le = R[R.length - 1];
-      sv += '<path d="' + pf('mieten') + '" fill="none" stroke="#6b6560" stroke-width="2.2" stroke-dasharray="6 4"/><path d="' + pf('kaufen') + '" fill="none" stroke="#C9A84C" stroke-width="2.8"/>'
+      sv += '<path d="' + pf('mieten') + '" fill="none" stroke="#6b6560" stroke-width="2.2" stroke-dasharray="6 4"/><path d="' + pf('kaufen') + '" fill="none" stroke="' + gold() + '" stroke-width="2.8"/>'
         + '<text x="' + (Wc - Rc + 8) + '" y="' + (Yc(le.kaufen) + 4).toFixed(1) + '" font-size="11" fill="#1a1818" font-family="Inter">Kaufen ' + zahl(le.kaufen / 1000) + ' Tsd.</text>'
         + '<text x="' + (Wc - Rc + 8) + '" y="' + (Yc(le.mieten) + 16).toFixed(1) + '" font-size="11" fill="#6b6560" font-family="Inter">Mieten ' + zahl(le.mieten / 1000) + ' Tsd.</text>'
         + '<text x="' + Lc + '" y="11" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Vermögen in Tsd. €</text>';
-      if (KM.jahr) sv += '<line x1="' + Xc(KM.jahr) + '" x2="' + Xc(KM.jahr) + '" y1="' + Tc + '" y2="' + (Hc - Bc) + '" stroke="#b8932f" stroke-dasharray="3 3"/><text x="' + (Xc(KM.jahr) + 4) + '" y="' + (Tc + 10) + '" font-size="10" fill="#b8932f" font-family="JetBrains Mono">ab Jahr ' + KM.jahr + ' liegt Kaufen vorn</text>';
+      if (KM.jahr) sv += '<line x1="' + Xc(KM.jahr) + '" x2="' + Xc(KM.jahr) + '" y1="' + Tc + '" y2="' + (Hc - Bc) + '" stroke="' + goldD() + '" stroke-dasharray="3 3"/><text x="' + (Xc(KM.jahr) + 4) + '" y="' + (Tc + 10) + '" font-size="10" fill="' + goldD() + '" font-family="JetBrains Mono">ab Jahr ' + KM.jahr + ' liegt Kaufen vorn</text>';
       km += '<svg class="chart" viewBox="0 0 ' + Wc + ' ' + Hc + '">' + sv + '</svg>'
         + '<table class="eng"><tr><th>Nach Jahren</th><th class="z">Kaufen</th><th class="z">Mieten und anlegen</th><th class="z">Unterschied</th></tr>'
         + R.filter(function (p) { return p.jahr > 0 && (p.jahr % 5 === 0 || p.jahr === KM.jahr); }).map(function (p) { var d = p.kaufen - p.mieten;
