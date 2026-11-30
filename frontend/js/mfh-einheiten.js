@@ -1718,6 +1718,8 @@
       '#mfh-modal .mfh-abw-zeile-box{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 0;border-top:1px solid #E6E0D3}',
       '#mfh-modal .mfh-abw-we{font:600 10.5px/1.4 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--wl-9a7f33, #9a7f33);min-width:70px}',
       '#mfh-modal .mfh-abw-felder{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}',
+      '#mfh-modal .mfh-abw .btn{padding:4px 12px;font-size:12px;min-height:0;line-height:1.4}',
+      '#mfh-modal .mfh-abw-zeile-box .btn{margin-left:auto}',
       '#mfh-modal tr.mfh-abw-zeile td{background:#FBF6E9}',
       '#mfh-modal tr.mfh-abw-zeile td:first-child{box-shadow:inset 3px 0 0 var(--wl-c9a84c, #C9A84C)}',
       '#mfh-modal .mfh-leise{font-size:11.5px;color:#8A8272}',
