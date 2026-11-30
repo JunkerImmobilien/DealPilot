@@ -6011,7 +6011,7 @@ const QcApp = (function() {
       if (!(window.QcHeuristik && QcHeuristik.zielKaufpreisZweistufig)) return '';
       const san = Math.max(0, QcEngine.num(inputs.san) || 0);
       const z = QcHeuristik.zielKaufpreisZweistufig({ kp: kp, nkm: mp.nkm_heute, nkmZul: mp.nkm_3j, san: san,
-        zielBmr: D.zielBmr, marktwert: D.marktwert, cfMon: D.cfMon, dscr: D.dscr });
+        zielBmr: D.zielBmr, marktwert: D.marktwert, cfMon: D.cfMon, dscr: D.dscr, darlehen: D.darlehen, annuitaetPct: D.annuitaetPct, kpCf0: D.kpCf0 });
       if (!z || z.nach3 == null) return '';
       const v = z.nach3 >= kp ? kp : Math.floor(z.nach3 / 1000) * 1000;
       const nl = z.nach3 >= kp ? 'kein Nachlass nötig' : 'Nachlass ' + e0(kp - v) + ' (' + Math.round((1 - v / kp) * 100) + ' %)';
@@ -6134,7 +6134,7 @@ const QcApp = (function() {
         const zr = D.zielBmr != null ? String(D.zielBmr).replace('.', ',') + ' %' : '6 %';
         h += `<div class="qcb-box"><span class="qcb-l">Zielkaufpreis · was der Preis sein müsste</span><div class="qcb-ziel">`
           + zk('Rendite-Ziel ' + (lk ? lk + '-Lage' : '(ohne Lageklasse)'), T.rendite, 'rendite', zr + ' brutto')
-          + zk('Cashflow null · deine Finanzierung', T.cashflow, 'cashflow', '')
+          + zk('Cashflow null vor Steuern · deine Finanzierung', T.cashflow, 'cashflow', '')
           + (T.markt != null ? zk('Marktwert', T.markt, 'markt', '') : '')
           + `</div>${_qcbZweiteStufe(score, inputs, D, kp, e0, T.greift)}<p class="qcb-fuss">Verhandlungsrahmen, kein Wert.${T.greift === 'cashflow' ? ' Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.' : ''}</p></div>`;
       }
@@ -6254,7 +6254,7 @@ const QcApp = (function() {
     const kp = QcEngine.num(inputs.kp) || 0, san = Math.max(0, QcEngine.num(inputs.san) || 0);
     const zk = (window.QcHeuristik && QcHeuristik.zielKaufpreisZweistufig)
       ? QcHeuristik.zielKaufpreisZweistufig({ kp: kp, nkm: mp.nkm_heute, nkmZul: mp.nkm_3j, san: san,
-          zielBmr: D.zielBmr, marktwert: D.marktwert, cfMon: D.cfMon, dscr: D.dscr }) : null;
+          zielBmr: D.zielBmr, marktwert: D.marktwert, cfMon: D.cfMon, dscr: D.dscr, darlehen: D.darlehen, annuitaetPct: D.annuitaetPct, kpCf0: D.kpCf0 }) : null;
     const e0 = x => (x == null || !isFinite(x)) ? '—' : Math.round(x).toLocaleString('de-DE') + ' €';
     const p1 = x => (x == null || !isFinite(x)) ? '—' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %';
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -6495,7 +6495,9 @@ const QcApp = (function() {
       /* v3081 · Zins + Tilgung in %, fuer „mit x € mehr Eigenkapital traegt es sich“ */
       annuitaetPct: (QcEngine.num(inputs.zins) || 0) + (QcEngine.num(inputs.tilg) || 0),
       /* v3085 · das Darlehen dazu, damit der Kern die Cashflow-Grenze exakt rechnet (statt 5 % EK-Annahme) */
-      darlehen: QcEngine.num(k.darlehen) || 0
+      darlehen: QcEngine.num(k.darlehen) || 0,
+      /* v5440q2 · der Preis fuer Cashflow null aus derselben Rechnung wie die Anzeige */
+      kpCf0: (function () { try { return window._qcKpCf0 ? window._qcKpCf0(inputs) : null; } catch (e) { return null; } })()
     };
     _qcUrteilDaten = daten;   /* v3075 · dieselben Zahlen fuer den Zielkaufpreis im Mietpotenzial-Block */
 
@@ -8071,7 +8073,7 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
   <!-- v1945: derselbe Bewertungskern, den der Quick-Check-Tab und der
        Telegram-Bot benutzen. Bis v1944 hatte dieses Dokument ein EIGENES
        Urteil mit eigener Schwellenkette — die fuenfte Stelle im Haus. -->
-  <script src="js/qc-heuristik.js?v=v5160v1l"></script>
+  <script src="js/qc-heuristik.js?v=v5440q2"></script>
   <!-- v3660 · Rangfolge der Modernisierungspunkte: worauf sich der Zustand im Ergebnis stuetzt -->
   <script src="js/modernisierung-herkunft.js?v=v3660f"></script>
   <script src="js/qc-zustand-bilder.js?v=v3660f"></script><!-- v3660f · Zustand aus den Fotos, Hinweis unter dem Feld Zustand -->
@@ -8735,6 +8737,48 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
             hgY:Math.round(hgY), nulY:Math.round(hgY*split), ulY:Math.round(hgY*(1-split)),
             leerPct:leerPct, leerY:Math.round(k.nkm_j*leerPct/100),   /* v3339 */
             ltvKpPct:Math.round(darlehen/kp*1000)/10 } };
+  };
+
+  /* v5440q2 · KAUFPREIS FUER CASHFLOW NULL, GESUCHT UEBER DIE ECHTE RECHNUNG
+     Marcel 30.11.2026: „Kaufpreis korrigiert, um einen Cashflow null zu erreichen, so wie
+     vorgeschlagen, das passt aber nicht." Die Naeherung im Kern haelt Darlehen/Kaufpreis fest.
+     Hier wird der Preis gesucht, den man wirklich eintragen muss: dieselbe Funktion wie die
+     Anzeige (_dpPilotScore, DealKpis, Cashflow vor Steuern), und mit dem, was beim Eintragen
+     passiert. Das Eigenkapital folgt dem Beleihungsknopf, solange es von dort stammt, sonst
+     bleibt es stehen. Der Zins folgt der Beleihung, solange er automatisch gesetzt ist.
+     Ergebnis: hoechster Preis mit Cashflow >= 0, auf 1 EUR genau. */
+  window._qcKpCf0 = function(inputs){
+    var i = inputs||{}, kp = n(i.kp);
+    if (!(kp > 0) || typeof window._dpPilotScore !== "function") return null;
+    var basis = window._dpPilotScore(i, null);
+    if (!basis || !basis.kpi || !(basis.kpi.cfMon < 0)) return null;
+    var ekInp = document.getElementById("qc_ek"), zEl = document.getElementById("qc_zins");
+    var ekVonKnopf = !!(ekInp && ekInp.dataset.userSet !== "1" && (String(ekInp.value||"").trim() === "" || String(ekInp.value||"").trim() === (ekInp.dataset.qcAutoEk||"")));
+    var btn = document.querySelector(".ltv-btn.active"), ltv = btn ? btn.getAttribute("data-ltv") : null;
+    var zinsAuto = !!(zEl && zEl.dataset.userSet !== "1" && zEl.dataset.zinsAuto && String(zEl.value||"").trim() === zEl.dataset.zinsAuto);
+    var IP = null; try { IP = window.parent && window.parent.DealPilotInvestmentProfile; } catch (e) {}
+    var knk = (n(i.knk) || (window._qcKnkPct ? window._qcKnkPct() : 0)) / 100;
+    function cfBei(x){
+      var j = {}; for (var key in i) j[key] = i[key];
+      j.kp = String(Math.round(x));
+      if (ekVonKnopf && ltv) j.ek = String(ltv === "voll" ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(ltv) / 100)));
+      if (zinsAuto && IP && typeof IP.getZins === "function") {
+        var ek = n(j.ek), dl = Math.max(0, x * (1 + knk) + Math.max(0, n(j.san)) - ek);
+        var z = IP.getZins(dl / x * 100);
+        if (z != null && isFinite(z) && z > 0) j.zins = (Math.round(z * 100) / 100).toFixed(2).replace(".", ",");
+      }
+      var r = window._dpPilotScore(j, null);
+      return (r && r.kpi) ? r.kpi.cfMon : null;
+    }
+    var lo = 0, hi = kp;
+    var cLo = cfBei(1000); if (cLo == null || cLo < 0) return null;
+    lo = 1000;
+    for (var it = 0; it < 40 && hi - lo > 1; it++) {
+      var mid = (lo + hi) / 2, c = cfBei(mid);
+      if (c == null) return null;
+      if (c >= 0) lo = mid; else hi = mid;
+    }
+    return Math.floor(lo);
   };
 })();
 </script>
