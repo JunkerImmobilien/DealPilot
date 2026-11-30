@@ -301,7 +301,7 @@
         + dzeile('Zinsbindung bis', '', function (d) { return mo(d.bindung_bis); })
         + dzeile('Restschuld am Ende der Zinsbindung', '', function (d) { return eur(d.rs_bindung); })
         + dzeile('Anschluss ab', '', function (d) { return d.anschluss ? mo(d.anschluss_ab) : 'keiner'; })
-        + dzeile('Zins im Anschluss', 'Annahme', function (d) { return d.anschluss ? pct(d.anschluss.zins, 2) + '<small>' + (d.anschluss.herkunft === 'eingetragen' ? 'am Darlehen eingetragen' : 'Bauzins heute') + '</small>' : 'keiner'; })
+        + dzeile('Zins im Anschluss', 'Annahme', function (d) { return d.anschluss ? pct(d.anschluss.zins, 2) + '<small>' + (d.anschluss.herkunft === 'eingetragen' ? 'am Darlehen eingetragen' : 'indikativ' + (d.anschluss.bindj ? ', ' + d.anschluss.bindj + ' Jahre fest' : '')) + '</small>' : 'keiner'; })
         + dzeile('Tilgung im Anschluss', '', function (d) { return d.anschluss ? (d.anschluss.deckt ? pct(d.anschluss.tilg, 2) : 'Rate deckt den Zins nicht') : 'keiner'; })
         + dzeile('Schuldenfrei', 'bei dieser Annahme', function (d) { return d.schuldenfrei ? mo(d.schuldenfrei) : 'nicht absehbar'; })
         + dzeile('Sondertilgung erlaubt', '', function (d) { return d.st_pct > 0 ? pct(d.st_pct, 0) + ' im Jahr' : 'keine Angabe'; })
@@ -331,7 +331,13 @@
         sd += '<text x="' + Ld + '" y="10" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Restschuld in Tsd. €, gestrichelt der Beginn des Anschlusses</text>';
         fz += '<h3>Restschuld im Verlauf</h3><svg class="chart" viewBox="0 0 ' + Wd + ' ' + Hd + '">' + sd + '</svg>';
       }
-      fz += '<div class="box"><b>Anschluss ist eine Annahme.</b> Nach der Zinsbindung rechnen wir mit ' + (DL.some(function (d) { return d.anschluss && d.anschluss.herkunft !== 'eingetragen'; }) ? 'dem Bauzins von heute für diese Beleihung' : 'dem Zins, der am Darlehen eingetragen ist') + ' und derselben Rate wie heute. '
+      /* v5440h5b · Satz zum indikativen Zins je Zinsbindung, mit Stand (keine Quelle nach außen) */
+      var datD = function (iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; };
+      var anS = [];
+      DL.forEach(function (d) { var a = d.anschluss; if (!a || a.herkunft === 'eingetragen') return;
+        var t = 'Anschluss ' + (DL.length > 1 ? esc(d.bez) + ' ' : '') + 'angenommen zum heutigen indikativen Zins für ' + (a.bindj || 10) + ' Jahre Zinsbindung (' + pct(a.zins, 2) + (a.stand ? ', Stand ' + datD(a.stand) : '') + ').';
+        if (anS.indexOf(t) < 0) anS.push(t); });
+      fz += '<div class="box"><b>Anschluss ist eine Annahme.</b> ' + (anS.length ? anS.join(' ') + ' Wir wählen die Zinsbindung, die der Restlaufzeit ab dem Anschluss am nächsten liegt. ' : '') + 'Nach der Zinsbindung rechnen wir mit ' + (DL.some(function (d) { return d.anschluss && d.anschluss.herkunft !== 'eingetragen'; }) ? 'diesem Zins' : 'dem Zins, der am Darlehen eingetragen ist') + ' und derselben Rate wie heute. '
         + 'Steht dein echter Anschluss fest, trägst du Zins und Rate am Darlehen im Reiter Finanzierung ein, dann rechnet dieser Bericht damit. Sondertilgungen rechnen wir nicht ein. Jede Sondertilgung senkt die Restschuld und bringt das Ende nach vorn.</div>'
         + '<p class="quelle">Keine Finanzierungszusage und kein Angebot. Maßgeblich sind die Unterlagen deiner Bank.</p>';
       seite('Deine Darlehen', fz, 'Deine Darlehen: Restschuld, Zinsbindung und Anschluss');

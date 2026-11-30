@@ -468,8 +468,24 @@
     var rsB = vor.reduce(function (s, v) { return s + (v.rs_bindung || 0); }, 0);
     var ltv = wert > 0 ? rsB / wert * 100 : 80, mz = null;
     try { if (D && typeof D.zinsFn === 'function') mz = num(D.zinsFn(ltv, 10)); } catch (x) {}
-    var liste = roh.map(function (x) { return K.verlauf(x, { heute: heute, marktzins: mz }); }).filter(Boolean);
-    return { liste: liste, heute_jahr: heute.y, heute_monat: heute.m, marktzins: mz, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
+    /* v5440h5b · Marcel 30.11.2026: „wir können doch auf unsere indikativen Zinsen zurückgreifen“. Der Anschluss nimmt
+       den indikativen Zins der App (D.zinsFn, /market-rates/bauzins, Beleihungsstufe aus dem Auslauf) zu der
+       Zinsbindung, die der Restlaufzeit ab Anschluss am nächsten liegt (bei Gleichstand die kürzere). Erst mit 10 Jahren
+       rechnen, daraus die Restlaufzeit, dann einmal mit der gewählten Bindung nachrechnen. Der Kern bekommt nur den Zins. */
+    var BIND = (D && D.zinsBindungen && D.zinsBindungen.length ? D.zinsBindungen : [5, 10, 15, 20]);
+    var zinsZu = function (bj) { try { return D && typeof D.zinsFn === 'function' ? num(D.zinsFn(ltv, bj)) : null; } catch (x) { return null; } };
+    var naechste = function (jahre) { var b = 10, d0 = Infinity; BIND.forEach(function (x) { var dd = Math.abs(x - jahre); if (dd < d0 - 1e-9) { d0 = dd; b = x; } }); return b; };
+    var liste = roh.map(function (x) {
+      var v = K.verlauf(x, { heute: heute, marktzins: mz });
+      if (!v || !v.anschluss || v.anschluss.herkunft !== 'annahme' || !mz) return v;
+      var bj = 10;
+      if (v.schuldenfrei && v.anschluss_ab) bj = naechste((v.schuldenfrei.y * 12 + v.schuldenfrei.m - v.anschluss_ab.y * 12 - v.anschluss_ab.m + 1) / 12);
+      var z2 = bj !== 10 ? zinsZu(bj) : mz;
+      if (z2 && z2 !== mz) v = K.verlauf(x, { heute: heute, marktzins: z2 });
+      if (v && v.anschluss) { v.anschluss.bindj = bj; v.anschluss.stand = D && D.zinsStand || null; }
+      return v;
+    }).filter(Boolean);
+    return { liste: liste, heute_jahr: heute.y, heute_monat: heute.m, marktzins: mz, zins_stand: D && D.zinsStand || null, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
   }
 
   /* ── PDF ───────────────────────────────────────────────────────────── */

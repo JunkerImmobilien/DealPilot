@@ -372,7 +372,9 @@
     var z = fetch(API + '/market-rates/bauzins').then(function (r) { return r.json(); }).then(function (j) {
       var IR = j.indicativeRates || {}, st = j.stufen_ltv || { premium: 60, standard: 80, schwach: 90, voll: 100 };
       /* pp6 · Zins zur gewählten Zinsbindung (5, 10, 15, 20 Jahre), Beleihungsstufe aus dem Auslauf */
-      if (IR['10']) { d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
+      /* v5440h5b · Stand und angebotene Zinsbindungen für den Satz zum Anschluss im Haus-Bericht */
+      if (IR['10']) { d.zinsStand = j.abgerufen || null; d.zinsBindungen = Object.keys(IR).map(Number).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
+        d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
     }).catch(function () {});
     var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : ''))
       .then(function (r) { return r.json(); }).then(function (j) {

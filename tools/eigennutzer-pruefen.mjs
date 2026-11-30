@@ -220,6 +220,16 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   const kapB = mitB.html.slice(mitB.html.indexOf('· Deine Darlehen'), mitB.html.indexOf('Maßgeblich sind die Unterlagen deiner Bank'));
   ok(/Betrag ursprünglich/.test(kapB) && /98\.600 €/.test(kapB) && /87\.000 €/.test(kapB) && /ursprünglich 185\.600 €/.test(kapB), 'h5: Bericht zeigt ursprüngliche Beträge und Summe 185.600 €');
   ok(/Heute noch 86\.138 € offen/.test(kapB) && /laut Bank, Stand 11\/2026/.test(kapB) && /680,53 €/.test(kapB) && !/90\.1\d\d €/.test(kapB), 'h5: heute 86.138 € offen laut Bank, Rate 680,53 €, keine 90.1xx €');
+  /* v5440h5b · Anschluss zum indikativen Zins der App je Zinsbindung (eigennutzer-app.js wählt die Bindung, der Kern bekommt nur den Zins) */
+  const c2 = DW.verlauf(Object.assign({}, { bez: 'Darlehen II', betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 } },
+    { bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }), { heute, marktzins: 4.15 });
+  ok(c2.anschluss.zins === 4.15 && c2.schuldenfrei.y === 2041 && c2.schuldenfrei.m === 7, 'h5b: Zins kommt als Parameter, 4,15 % → schuldenfrei 07/2041');
+  b1.anschluss.bindj = 10; b1.anschluss.stand = '2026-11-29T18:00:00Z'; c2.anschluss.bindj = 15; c2.anschluss.stand = '2026-11-29T18:00:00Z';
+  const mitZ = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [b1, c2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const kapZ = mitZ.html.replace(/<[^>]+>/g, ' ');
+  ok(/Anschluss Darlehen I angenommen zum heutigen indikativen Zins für 10 Jahre Zinsbindung \(3,95 %, Stand 29\.11\.2026\)\./.test(kapZ)
+    && /Darlehen II angenommen zum heutigen indikativen Zins für 15 Jahre Zinsbindung \(4,15 %, Stand 29\.11\.2026\)/.test(kapZ) && /indikativ, 15 Jahre fest/.test(kapZ), 'h5b: Satz zum indikativen Zins je Darlehen mit Bindung und Stand');
+  ok(!/Bundesbank|Bundesanleihe|Pfandbrief|Interhyp|Dr\. Klein/.test(kapZ.slice(kapZ.indexOf('Deine Darlehen'))), 'h5b: keine Quelle nach außen');
 }
 
 /* 10 · Spiegel im Backend gleich der Quelle */
