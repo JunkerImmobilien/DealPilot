@@ -11035,7 +11035,7 @@
         if (d()) { d().open = true; await warte(900); }
         await zeige(function () { return r21('#dp-pscore-hero') || d(); }, 8);
         var t = r6Text(r21('#dp-pscore-hero')), g = /Gesamt aus Investment (\d+) \((\d+) %\) und Finanzierung (\d+) \((\d+) %\), (\d+) von (\d+) Objekten/.exec(t);
-        await b2oZeile(s, 'Wie wird gerechnet?', g ? 'Investment <b>' + g[1] + '</b> zählt ' + g[2] + ' %, Finanzierung <b>' + g[3] + '</b> ' + g[4] + ' %. ' + g[5] + ' von ' + g[6] + ' Objekten gehen ein, gewichtet nach Kaufpreis.' : 'Investment und Finanzierung, gewichtet nach Kaufpreis über alle Objekte.');
+        await b2oZeile(s, 'Wie wird gerechnet?', g ? 'Investment <b>' + g[1] + '</b> zählt ' + g[2] + ' %, Finanzierung <b>' + g[3] + '</b> zählt ' + g[4] + ' %. ' + g[5] + ' von ' + g[6] + ' Objekten gehen ein, gewichtet nach Kaufpreis.' : 'Investment und Finanzierung, gewichtet nach Kaufpreis über alle Objekte.');
         if (d()) { d().open = false; await warte(400); }
       },
       async function (s) {   /* 1c · zwei Teil-Scores */
@@ -11591,6 +11591,8 @@
     szenen: [
       async function (s) {   /* 1 · die Karte */
         await r6KopieStart(R11_PARK, { ohneAnkauf: true });
+        /* Prüflauf 30.11.: die Seitenleiste stand auf „Aktionen“, die Karten liegen unter „Ankauf“ (dk-seg) */
+        var ank = q('button.dk-seg[data-dk-modus="ankauf"]'); if (ank) { ank.click(); await warte(1200); }
         await warteAuf(function () { return v5Karte(); }, 8000);
         var x = v5Karte(); if (x && x.karte) { try { x.karte.scrollIntoView({ block: 'center' }); } catch (e) {} }
         await warte(700);
@@ -11656,7 +11658,7 @@
         reiter('s3'); await warte(1200);
         var k = v5D2Karte(); if (k) { var sx = scroller(k); if (sx) { sx.scrollTop += rect(k).top - 140; await warte(500); } }
         await zeigeGruppe(feldVon('d2_type'), feldVon('d2t'), 8);
-        await b2oZeile(s, 'Darlehen II', 'Art <b>' + r6Optionstext('d2_type') + '</b>' + (wert('d2_inst') ? ' über ' + wert('d2_inst') : '') + ': <b>' + eur(zahl('d2')) + '</b> zu ' + wert('d2z') + ' %, ' + wert('d2_bindj') + ' Jahre fest. Verwendung: ' + (r6Optionstext('d2_verwendung') || 'Sanierung') + '.');
+        await b2oZeile(s, 'Darlehen II', 'Art <b>' + r6Optionstext('d2_type') + '</b>' + (wert('d2_inst') ? ', ' + wert('d2_inst') : '') + ': <b>' + eur(zahl('d2')) + '</b> zu ' + wert('d2z') + ' %, ' + wert('d2_bindj') + ' Jahre fest. Verwendung: ' + (r6Optionstext('d2_verwendung') || 'Sanierung') + '.');
       },
       /* F2 (v5250f2): #d2_tf_mon „Tilgungsfrei“ in Monaten, #d2_tz_pct „Tilgungszuschuss“ in % (nur bei KfW sichtbar),
          #d2_tf_hint rechnet beides vor. Das Testobjekt hat beide leer: eingetippt wird in der KOPIE (erfundene Zusage). */
