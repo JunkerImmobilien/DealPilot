@@ -4255,8 +4255,9 @@ async function exportPDFBlob() {
     /* v5280p1 · seit pdf-wahl.js ist window.exportPDF die Fassungs-Rückfrage: ohne { ohneRueckfrage } öffnete der Aufruf
        den Dialog und lieferte kein Blob. Gemessen 30.11.2026: exportPDFBlob() = null an 2026-1210, 1211, 1198, damit fehlte
        das Investment-PDF still im Anhang der Deal-Aktion (deal-action.js step1_addInvestmentPdf). */
-    if (typeof window.exportPDF === 'function' && window.exportPDF.__dpw) await window.exportPDF({ ohneRueckfrage: true });
-    else await exportPDF();
+    /* v5280p1c · window.exportPDF ist zusätzlich in eine Rechte-Hülle gewickelt (ohne __dpw am äußeren Ring), die Argumente
+       reicht sie durch. Deshalb immer mit { ohneRueckfrage }, das Original nimmt kein Argument und übersieht es. */
+    await (typeof window.exportPDF === 'function' ? window.exportPDF({ ohneRueckfrage: true }) : exportPDF());
     var rm = window._exportPdfReturnMode;
     if (!rm || !rm.blob) return null;
     return { blob: rm.blob, filename: rm.filename };
