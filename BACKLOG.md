@@ -41,7 +41,7 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 
 ## → Einlesen und Mieten (F3, 30.11.2026, Staging, wartet auf Abnahme)
 - **30.11.2026 · F3 v5260f3 bis v5260f3b (`a4b27defd`, `1d5de5749`, `b10856a25`, Staging):** Fragen 6 bis 10 umgesetzt: Abweichungen einer neuen Mieterliste markieren und übernehmen, Staffel/Index-Haken beim Einlesen, Modernisierung aus dem Exposé im Schritt Gebäude, angekündigte WEG-Maßnahmen als Risiko im Investment-PDF, Zielmiete und Zielbild nach dem M1-Maximum. Prod nach Marcels Abnahme.
-- **Offen:** „Letzte Erhöhung“ kann in der Zukunft stehen (2026-1211 WE 6: 01.02.2027, vermutlich aus einer eingetragenen Mieterhöhung). Prüfen, wo das Datum gesetzt wird.
+- ~~**Offen:** „Letzte Erhöhung“ kann in der Zukunft stehen (2026-1211 WE 6: 01.02.2027).~~ **Erledigt 30.11.2026 v5290f5** (mieterhoehungen.js ableiten, künftige Erhöhung unter geplant).
 - **Offen:** Deal-Check (Landing) rechnet die Neuvermietung weiter ohne Marktdurchschnitt.
 
 ## → Offen aus dem 26.11.2026 (Weitermachen + Marcel entscheidet)
@@ -4923,6 +4923,8 @@ Damit es niemand für gemessen hält:
 ---
 
 ## Fertig
+
+- **30.11.2026 · v5290f5–v5290f5b · Befunde P1/H1/F3** (staging `bccdb8af2`, `ba894a52`, `df8cd25e9`): Zeitraum bis heute, Beleihung heute im Bestand, Bank-PDF als Anhang, Rückfragen im DealPilot-Design in Deal-Aktion und Ankauf-Stand, künftige Mieterhöhung, Marktbericht-Kundentext, zielerreichung-pruefen 58/58. Offen: Cashflow heute im Bestand (erstes Jahr), rund 120 Browser-Dialoge in anderen Bereichen (Liste in wissen/2026-11-30.md).
 
 - **30.11.2026 · v5170m1, v5190m1a/b · Mietkette M1: zulässig neben Maximum, ohne Bremse zählt der Markt** (staging c8bf0cedf 60298628e 7eb70e8c7, main b75328bba 0a3d28ba3 1e4822af9 f153df66c, Prod 1.0.267). Marcel 30.11.: „ja setz alle 3 sachen so um wie du meinst“. Rest: Zielmiete-Deckelung „wistg“ auf Oberwert × Faktor, PotenzialService/Deal-Check ohne Marktdurchschnitt, Video M26.
 - **26.11.2026 · v5070 · Handy-Menü wieder wie am Schreibtisch, Schublade schmaler** (staging `988e8440`, main `34f026ff` `a74d10f6`, Prod 1.0.232). Marcel 26.11.: v5000 sah anders aus als am Schreibtisch, Leiste zu breit. Reiter-Karten 84×44 statt einzeilig, Schublade 280 statt 359 px bei 390, Anschrift zweizeilig neben Knöpfen und Score. Schreibtisch unverändert gemessen.

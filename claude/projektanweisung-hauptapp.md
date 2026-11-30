@@ -46076,3 +46076,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging a4b27defd, 1d5de5749, b10856a25 (mb-backend neu gebaut).
 - **Nachweis:** Browser Staging: Musterpark 21 echte Mieterliste Stand 01.11.2026 → Kasten mit 3 Abweichungen, Übernehmen je Einheit und alle; Staffel-Haken gesetzt; Schritt Gebäude 5 Punkte wie die Ableitung. Musterring 8 Investment-PDF mit Risiko-Zeile Dachsanierung 2028, Anteil 7.500 €. Lindenallee 14 Zielmiete 9,50 → 7,43. Prüfer sonderumlage 30/30, mietpotenzial 318/318, beleg-leser, prompt-lecks, buster-ebenen, wertermittlung, gold-audit grün.
 - **Rest:** Prod nach Marcels Abnahme. „Letzte Erhöhung“ in der Zukunft an 2026-1211 WE 6 (eigener Punkt). Deal-Check rechnet weiter ohne Marktdurchschnitt.
+
+
+### Staging · v5290f5 bis v5290f5b · Befunde P1/H1/F3 (F5, 30.11.2026)
+- **Was:** Betrachtungszeitraum reicht bis heute (calc.js dpBtjEffektiv), Beleihung heute im Bestand aus der Zeile des laufenden Jahres (bank-charts.js, grafiken-bewertung.js), exportBankPdfBlob für den Anhang der Deal-Aktion, Rückfragen im DealPilot-Design (dp-bestaetigen.js) in Deal-Aktion und Ankauf-Stand, künftige Mieterhöhung nicht als letzte, Marktbericht-Kundentext ohne Gedankenstrich/Semikolon (Web und PDF), zielerreichung-pruefen auf Stand v3430/v4500.
+- **Commit:** staging bccdb8af2, ba894a52, df8cd25e9.
+- **Nachweis:** Browser Staging: Habighorst 17 Projektion 2009–2040, Beleihung heute 20,1 % statt 53,6 %, Cashflow heute +377 €, DSCR 1,45; Musterpark 21 Bank-PDF 708 KB als Blob, WE 6 „letzte Erhöhung“ leer statt 01.02.2027; Rückfrage „Stand neu nehmen“ am Knopf, Klick daneben lässt sie stehen, Abbrechen schließt. Prüfer siehe wissen/2026-11-30.md.
+- **Rest:** Prod mit dem nächsten Rollout. Cashflow heute im Bestand (kpis.cf_op = erstes Jahr), rund 120 Browser-Dialoge außerhalb von Deal-Aktion/Bestand.
