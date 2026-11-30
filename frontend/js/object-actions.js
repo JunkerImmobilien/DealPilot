@@ -3101,8 +3101,9 @@
   var DOK_KOPF = ['Energieausweis', 'Teilungserklärung', 'Teilungserklaerung', 'Gemeinschaftsordnung', 'Aufteilungsplan', 'Mietvertrag',
     'Wohnraummietvertrag', 'Mieterliste', 'Mietaufstellung', 'Mieterübersicht', 'Mietenliste', 'Einladung zur', 'Protokoll', 'Grundbuch', 'Flurkarte', 'Liegenschaftskarte',
     /* v3017 */ 'Wirtschaftsplan', 'Hausgeldabrechnung', 'Jahresabrechnung', 'Einzelabrechnung', 'Baulastenverzeichnis', 'Baulastenauskunft',
-    /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag'];
-  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen/i;   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
+    /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag',
+    /* v5210t1 · Testobjekt MFH 30.11.2026: ein Kaufvertrag ohne „UR-Nr“/„Auflassung“ im Text (Auszug) lief als Marktbericht */ 'Kaufvertrag'];
+  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag/i;   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
   function istDokument(text, name) {
     var t = String(text || '');
     /* v3120 · der Schutz gilt den eigenen DealPilot-Berichten. Steht ein eindeutiger Leitbegriff am Anfang
@@ -3133,6 +3134,11 @@
        „Marktbericht“ durch, die KI füllte Makrolage, Nachfrage und Entwicklung, die im Bescheid nicht stehen. Ohne jedes
        Merkmal keine Vermutung mehr, sondern „Art wählen“. Nie Werte, die nicht im Dokument stehen. */
     if (marketHits === 0 && exposeHits === 0) return 'unklar';
+    /* v5210t1 · Testobjekt MFH 30.11.2026: eine KfW-Kreditzusage („Bereitstellungsprovision“ = 1 Exposé-Treffer, 0 Markt-Treffer)
+       lief über „erst Marktbericht versuchen“ als Marktbericht durch. Die KI füllte Makro-/Mikrolage, Nachfrage und eine
+       Marktpreisindikation gleich dem Kaufpreis, vorgehakt. Ohne ein einziges Markt-Merkmal im Text gibt es keinen Marktbericht,
+       und ein einzelnes Exposé-Wort reicht nicht für ein Exposé: dann „Art wählen“. */
+    if (marketHits === 0 && exposeHits < 2) return 'unklar';
     return 'unknown';
   }
   // Marktbericht-typische Felder im Extraktionsergebnis? (valuation-spezifisch, in Exposés nicht vorhanden)

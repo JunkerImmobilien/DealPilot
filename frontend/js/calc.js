@@ -2112,7 +2112,10 @@ function _calcImmediate(){
   State.dw_plan = _dwPlan;
   var rs_total = rs + rs2 + rs_dw;
   State.rs=rs_total; State.rs1=rs; State.rs2=rs2; State.rs_dw=rs_dw;
-  st('restschuld',fE(rs_total,0));
+  /* v5210t1 · Testobjekt MFH 30.11.2026: #restschuld steht in der Karte Darlehen I (Konditionen, Kopfzeile
+     „Annuitätendarlehen · Restschuld nach 10 J.“). Bis hier stand dort die Summe aller Darlehen: mit KfW-Darlehen II
+     zeigte Darlehen I 502.463 statt 470.619 € (Vertrag 470.616,48 €). Die Summe steht in der Übersicht (#r-rs). */
+  st('restschuld',fE(rs,0));
   /* v2850 · Zinsbindungsende ab dem FINANZIERUNGSBEGINN, nicht ab heute.
      Bis hier stand `new Date() + bindj`: jedes Bestandsobjekt zeigte im Reiter
      Finanzierung, im Investment-PDF und in der Bankfassung „Zinsbindung bis
