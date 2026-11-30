@@ -486,13 +486,24 @@ async function callOpenAI(payload, opts = {}) {
 
   console.log(`[openai] ${Object.keys(okById).length}/${CHAPTER_GROUPS.length} Gruppen ok nach ${Date.now() - tStart}ms`);
   if (!merged) throw new Error('Leere OpenAI-Antwort (alle Gruppen)');
-  return { text: erbbauSatzSichern(merged, payload.erbbaurecht) /* v5300h2 */, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
+  return { text: zeichenGlaetten(erbbauSatzSichern(merged, payload.erbbaurecht)) /* v5300h2 */, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
 }
 
 /* === v5300h2 · DAS ERBBAURECHT MUSS IM TEXT STEHEN (Habighorst 17, Bericht 625) ===
    Der Prompt verlangt es (g1/g3 „DAS MUSS IM TEXT VORKOMMEN"), gpt-4.1-mini liess es trotzdem weg.
    Fehlt das Wort, setzt diese Stelle einen festen Absatz ans Ende von Kapitel A, mit den gerechneten
    Zahlen und ohne KI. Gedankenstriche und Semikolons kommen darin nicht vor. */
+/* v5300h2 · Kundentextregel (keine Semikolons, keine Gedankenstriche) auch fuer den KI-Fliesstext: Bericht 627/628
+   trugen beide Semikolons. Semikolon wird Satzende, Gedankenstrich zwischen Woertern ein Komma. Spannen wie
+   „114.000 bis 162.000" schreibt die KI ohnehin aus, ein Strich zwischen Zahlen bleibt unangetastet. */
+function zeichenGlaetten(md) {
+  if (!md) return md;
+  return String(md)
+    .replace(/\s*;\s+([a-zäöüß])/g, function (_, c) { return '. ' + c.toUpperCase(); })
+    .replace(/\s*;\s+/g, '. ')
+    .replace(/([A-Za-zÄÖÜäöüß)])\s+[\u2013\u2014]\s+(?=[A-Za-zÄÖÜäöüß„])/g, '$1, ');
+}
+
 function erbbauSatzSichern(md, eb) {
   if (!md || !eb || !eb.ok || /erbbau/i.test(md)) return md;
   const e = (n) => Math.round(Number(n)).toLocaleString('de-DE') + ' €';
