@@ -348,9 +348,20 @@
     if (k && Array.isArray(k.einordnung)) p = k.einordnung.map(function (x) { return norm(x); });
     if (k && p.length < 3 && Array.isArray(k.risiken)) p = p.concat(k.risiken.map(function (x) { return norm(x, 'schlecht'); }));
     p = p.filter(function (x) { return x.t && !/^\.\.\./.test(x.t); }).slice(0, 5);
-    var link = '<button type="button" class="bwa-knopf" onclick="var t=document.querySelector(\'nav.tabs .tab[data-target-sec=s5]\');if(t)t.click();">' + (window.DpObjektCockpit && window.DpObjektCockpit.aktiv() ? 'Zum Objekt-Cockpit' : 'Zur Pilot-Analyse') + '</button>';   /* v4460 · Reiter s5 heisst bei gewonnenen Objekten Objekt-Cockpit */
+    /* v5370f6 · 2026-1211: „Das Wichtigste“ zeigte DSCR 1,28 aus der älteren Pilot-Analyse, die Kachel daneben 1,41.
+       Eine im KI-Text genannte DSCR wird durch den heutigen Wert aus dem Kern ersetzt (State.kpis.dscr, Dscr.compute),
+       die Stichpunkte selbst bleiben die der Analyse. */
+    var dNeu = Number(K().dscr), ersetzt = false;
+    if (isFinite(dNeu) && dNeu > 0) {
+      var dTxt = dNeu.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      p.forEach(function (x) {
+        x.t = x.t.replace(/(DSCR[^0-9]{0,24}?)(\d+[,.]\d+)/g, function (m, vor, z) { if (z.replace('.', ',') !== dTxt) ersetzt = true; return vor + dTxt; });
+      });
+    }
+    var link ='<button type="button" class="bwa-knopf" onclick="var t=document.querySelector(\'nav.tabs .tab[data-target-sec=s5]\');if(t)t.click();">' + (window.DpObjektCockpit && window.DpObjektCockpit.aktiv() ? 'Zum Objekt-Cockpit' : 'Zur Pilot-Analyse') + '</button>';   /* v4460 · Reiter s5 heisst bei gewonnenen Objekten Objekt-Cockpit */
     if (!p.length) return '<div class="bwa-w-k"><b>Das Wichtigste</b>' + link + '</div><p class="bwa-w-hin">' + (a ? 'Mit der nächsten Pilot-Analyse steht hier das Wichtigste in Stichpunkten.' : 'Sobald eine Pilot-Analyse vorliegt, steht hier das Wichtigste in Stichpunkten.') + '</p>';
-    return '<div class="bwa-w-k"><b>Das Wichtigste</b>' + link + '</div><ul class="bwa-w">' + p.map(function (x) { return '<li class="' + x.ton + '">' + esc(x.t) + '</li>'; }).join('') + '</ul>';
+    return '<div class="bwa-w-k"><b>Das Wichtigste</b>' + link + '</div><ul class="bwa-w">' + p.map(function (x) { return '<li class="' + x.ton + '">' + esc(x.t) + '</li>'; }).join('') + '</ul>'
+      + '<p class="bwa-w-hin">Stichpunkte aus der Pilot-Analyse' + (ersetzt ? ', die DSCR nach heutigem Stand' : '') + '.</p>';
   }
   function wichtigesZeigen() {
     var s6 = document.getElementById('s6'); if (!s6) return;

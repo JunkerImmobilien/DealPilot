@@ -815,6 +815,8 @@ function loadData(d) {
   window._dpMfh = (d._mfh && Array.isArray(d._mfh.einheiten)) ? d._mfh : null;
   /* v5290f5 · künftige Erhöhung stand als „Letzte Erhöhung“ (Altbestand), mieterhoehungen.js */
   try { if (window._dpMfh && window.DpErhoehungen && window.DpErhoehungen.kuenftigeLetzteBereinigen) window._dpMfh.einheiten.forEach(function (e) { window.DpErhoehungen.kuenftigeLetzteBereinigen(e); }); } catch (eK) {}
+  /* v5370f6 · fällige Staffelstufen werden Ist (§ 557a BGB), nicht in der Ankauf-Ansicht */
+  try { var _aaS = window.DealPilotAnkaufAnsicht; if (window._dpMfh && window.DpErhoehungen && window.DpErhoehungen.staffelFaelligUebernehmen && !(_aaS && _aaS.aktiv && _aaS.aktiv())) window._dpMfh.einheiten.forEach(function (e) { window.DpErhoehungen.staffelFaelligUebernehmen(e); }); } catch (eS) {}
   /* v2068: RND-Ergebnis. Fehlt es, ist es NULL - sonst erbte das
      geladene Objekt die Restnutzungsdauer des vorigen, und zwar eine,
      die zu seinen Bauteilen gar nicht passt. */

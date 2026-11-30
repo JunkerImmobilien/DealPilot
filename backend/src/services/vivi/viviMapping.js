@@ -69,7 +69,8 @@ function monatDatum(v) {
   return isoDatum(s);
 }
 function deDatum(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text(iso)); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
-function eur(n) { return n == null ? '' : rund(n, 2).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'; }
+/* v5370f6 · „30.166,5 €“ stand in der Vorschau. Euro-Beträge immer mit zwei Nachkommastellen. */
+function eur(n) { return n == null ? '' : rund(n, 2).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
 
 function art(daten) { return text(daten && daten.objart).toUpperCase(); }
 

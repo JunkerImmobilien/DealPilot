@@ -39,7 +39,7 @@
 (function (global) {
   'use strict';
   if (global.DpErhoehungen) return;
-  var VERSION = 'v5350t3';
+  var VERSION = 'v5370f6';
   var ARTEN = [['558', 'Erhöhung auf die Vergleichsmiete (§ 558 BGB)'], ['559', 'Modernisierungsumlage (§ 559 BGB)'], ['staffel', 'Staffelmiete'],
     ['index', 'Indexmiete'], ['neuvermietung', 'Neuvermietung'], ['sonstig', 'sonstige Änderung']];
   var SPERRE_ARTEN = { '558': 1, staffel: 1, index: 1 };
@@ -371,6 +371,39 @@
   }
   /* ── Wohnung im MFH (Fenster „Einheiten erfassen" › Details) ───── */
   /** v5290f5 · Wohnung e: steht als „Letzte Erhöhung“ das Datum eines künftigen Listeneintrags, zurück auf die jüngste vergangene. true = geändert. */
+  /* v5370f6 · Fällige Staffelstufen. Eine Staffel wirkt ohne Erklärung des Vermieters (§ 557a BGB): ist der Termin der
+     nächsten Stufe vorbei, zahlt der Mieter die neue Miete. Gemessen 30.11.2026 an Musterpark 21 WE 4 (Staffel +20 €
+     jährlich, nächste Anpassung 01.05.2026, Ist 790 €): die Ist-Miete blieb stehen. Jetzt wird jede fällige Stufe als
+     Eintrag „Staffelmiete“ in die Liste geschrieben, die Ist-Miete steigt, der nächste Termin rückt um den Rhythmus
+     weiter, die offenen Stufen zählen herunter. Nur Staffel, nicht Index (die braucht die Erklärung, § 557b Abs. 3 BGB).
+     Rein, gibt die Zahl der übernommenen Stufen zurück. */
+  function staffelFaelligUebernehmen(e, heute) {
+    try {
+      heute = istDatum(heute) ? heute : heuteIso();
+      if (!e || e.mv_art !== 'staffel' || (e.status && e.status !== 'vermietet')) return 0;
+      var wert = zahl(e.mv_erhoehung_wert), ist = zahl(e.ist), termin = String(e.mv_naechste_anpassung || '');
+      if (!istZahl(wert) || !(wert > 0) || !istZahl(ist) || !(ist > 0) || !istDatum(termin) || termin > heute) return 0;
+      var rh = Math.max(1, Math.round(zahl(e.mv_rhythmus_jahre) || 1));
+      var offenRoh = zahl(e.mv_stufen_offen), offen = istZahl(offenRoh) ? Math.round(offenRoh) : null;   /* ohne Angabe: unbegrenzt */
+      if (!Array.isArray(e.erhoehungen)) e.erhoehungen = [];
+      var n = 0;
+      while (termin <= heute && (offen == null || offen > 0) && n < 50) {
+        var auf = e.mv_erhoehung_art === 'betrag' ? Math.round((ist + wert) * 100) / 100 : Math.round(ist * (1 + wert / 100) * 100) / 100;
+        if (!e.erhoehungen.some(function (x) { return x && x.datum === termin && x.art === 'staffel'; }))
+          e.erhoehungen.push({ id: 'erh-staffel-' + termin.replace(/-/g, ''), datum: termin, art: 'staffel', von: ist, auf: auf,
+            beleg: 'Staffelstufe laut Mietvertrag, von DealPilot übernommen', am: new Date().toISOString() });
+        ist = auf; n++;
+        if (offen != null) offen--;
+        e.mv_letzte_erhoehung = termin;
+        termin = (+termin.slice(0, 4) + rh) + termin.slice(4);
+      }
+      if (!n) return 0;
+      e.ist = String(ist).replace('.', ',');
+      e.mv_naechste_anpassung = (offen == null || offen > 0) ? termin : '';
+      if (offen != null) e.mv_stufen_offen = String(offen);
+      return n;
+    } catch (xS) { return 0; }
+  }
   function kuenftigeLetzteBereinigen(e) {
     try {
       var lz = String((e && e.mv_letzte_erhoehung) || '');
@@ -421,7 +454,7 @@
     VERSION: VERSION, ARTEN: ARTEN, artWort: artWort,
     ableiten: ableiten, mieteAm: mieteAm, imJahr: imJahr, eintragAus: eintragAus, ausVertrag: ausVertrag, sortiert: sortiert,
     html: html, binden: binden, rueckmeldung: rueckmeldung,   /* v3840 */
- objektMount: objektMount, einheitBinden: einheitBinden, kuenftigeLetzteBereinigen: kuenftigeLetzteBereinigen, objektListe: objektListe, alle: alle,
+ objektMount: objektMount, einheitBinden: einheitBinden, kuenftigeLetzteBereinigen: kuenftigeLetzteBereinigen, staffelFaelligUebernehmen: staffelFaelligUebernehmen,   /* v5370f6 */ objektListe: objektListe, alle: alle,
     mieteMonat: mieteMonat, jahresFaktor: jahresFaktor, quellenObjekt: quellenObjekt, istFaktor: istFaktor,   /* v3366 */
     planFaktor: planFaktor, geplant: geplant, geplantObjekt: geplantObjekt, geplantLetztesJahr: geplantLetztesJahr, geplantNiveau: geplantNiveau   /* v4037 */
   };

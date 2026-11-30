@@ -44,7 +44,10 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(WURZEL, rel);
-const lies = (rel) => fs.readFileSync(P(rel), 'utf8');
+/* v5370f6 · Windows-Checkout (autocrlf) liefert CRLF, die Funktions-Regexe (leiste, aktionen) erwarten LF.
+   AB1/AB9/AC1/AC2/AC10 waren deshalb nur unter Windows rot, die App war richtig. */
+const lf = (s) => s.split('\r\n').join('\n');
+const lies = (rel) => lf(fs.readFileSync(P(rel), 'utf8'));
 const ZEIGEN = process.argv.includes('--zeigen');
 
 let rot = 0, gruen = 0;
@@ -1273,7 +1276,7 @@ kopf('V  v4040 Reiter ViVi, Bewirtschaftung Ist heute aus dem Steuerjahr');
   const j1 = S.bewirtschaftungsJahr('2024-03-01', Date.parse('2026-11-23'), [2024, 2025, 2026]);
   const j2 = S.bewirtschaftungsJahr('2025-08-01', Date.parse('2026-11-23'), [2025, 2026]);
   ok(j1 && j1.jahr === 2025 && j1.monate === 12 && j2 && j2.jahr === 2025 && j2.monate === 5, 'V5 Jahr der Bewirtschaftung: letztes volles Jahr nach dem Kauf, sonst Kaufjahr anteilig');
-  const quelle = (f) => fs.readFileSync(P(f), 'utf8');
+  const quelle = (f) => lf(fs.readFileSync(P(f), 'utf8'));
   const pa = quelle('frontend/js/pilot-analyse-v4.js'), vr = quelle('frontend/js/vivi-reiter.js');
   ok(/bestand && window\.DpViviReiter && window\.DpViviReiter\.sichtbar\(\)/.test(pa) && /add\('vivi', 'ViVi'/.test(pa), 'V6 Pilot-Analyse: Reiter ViVi nur im Bestand und nur, wenn sichtbar()');
   ok(/function sichtbar\(\) \{[^}]*verknuepft[^}]*!einsteiger\(\)/.test(vr), 'V7 sichtbar(): nur verknüpft und nicht Einsteiger');
@@ -1711,7 +1714,7 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   const pl = mapping.nachVivi(basis, { jetzt: Date.parse('2026-11-30T12:00:00Z') });
   const d2 = (pl.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
   ok(d2.repayment_free_months === 36, 'T3-1 Darlehen II: 36 tilgungsfreie Monate gehen mit (bisher nur Darlehen I)');
-  ok(/KfW-Darlehen KfW-261-0000-4711/.test(d2.notes || '') && /Tilgungszuschuss 5 % \(3\.250 €\)/.test(d2.notes || ''), 'T3-2 Darlehen II: KfW, Vertrag und Tilgungszuschuss 5 % (3.250 €) als Notiz: ' + d2.notes);
+  ok(/KfW-Darlehen KfW-261-0000-4711/.test(d2.notes || '') && /Tilgungszuschuss 5 % \(3\.250,00 €\)/.test(d2.notes || ''), 'T3-2 Darlehen II: KfW, Vertrag und Tilgungszuschuss 5 % (3.250,00 €, v5370f6 zwei Nachkommastellen) als Notiz: ' + d2.notes);
   ok(!/[–—;]/.test(d2.notes || ''), 'T3-3 Notiz ohne Gedankenstrich und Semikolon');
   const d1 = (pl.darlehen.find((x) => x.schluessel === 'd1') || {}).body || {};
   ok(!d1.notes && !d1.repayment_free_months, 'T3-4 Gegenprobe: Darlehen I ohne KfW und ohne tilgungsfreie Monate bekommt keine Notiz');

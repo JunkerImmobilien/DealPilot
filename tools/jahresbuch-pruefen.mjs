@@ -64,6 +64,17 @@ const E = ctx.DpErhoehungen;
   const v = E.ausVertrag('2024-04-01', '35', '735');
   ok(v && v.von === 700 && v.auf === 735 && v.art === '558', 'E Vorbelegung aus Vertragsfeldern');
   ok(E.ausVertrag('', '35', '735') === null, 'E ohne Datum keine Vorbelegung');
+  /* v5370f6 · fällige Staffelstufen (Musterpark 21 WE 4: +20 € jährlich, nächste 01.05.2026, 3 offen, Ist 790) */
+  const st = { mv_art: 'staffel', status: 'vermietet', ist: '790', mv_erhoehung_art: 'betrag', mv_erhoehung_wert: '20', mv_rhythmus_jahre: '1', mv_stufen_offen: '3', mv_naechste_anpassung: '2026-05-01', erhoehungen: [] };
+  ok(E.staffelFaelligUebernehmen(st, '2026-11-30') === 1 && st.ist === '810' && st.mv_naechste_anpassung === '2027-05-01' && st.mv_stufen_offen === '2' && st.mv_letzte_erhoehung === '2026-05-01'
+    && st.erhoehungen.length === 1 && st.erhoehungen[0].art === 'staffel' && st.erhoehungen[0].von === 790 && st.erhoehungen[0].auf === 810, 'S fällige Staffelstufe: Ist 810, nächste 01.05.2027, 2 offen');
+  ok(E.staffelFaelligUebernehmen(st, '2026-11-30') === 0 && st.ist === '810' && st.erhoehungen.length === 1, 'S Doppellauf ändert nichts');
+  const st2 = { mv_art: 'staffel', ist: '1000', mv_erhoehung_art: 'prozent', mv_erhoehung_wert: '2', mv_stufen_offen: '2', mv_naechste_anpassung: '2023-01-01', erhoehungen: [] };
+  ok(E.staffelFaelligUebernehmen(st2, '2026-11-30') === 2 && st2.ist === '1040,4' && st2.mv_naechste_anpassung === '' && st2.mv_stufen_offen === '0', 'S Prozent, nur so viele Stufen wie offen (2), danach kein Termin');
+  const ix = { mv_art: 'index', ist: '640', mv_erhoehung_wert: '2', mv_naechste_anpassung: '2026-01-01', erhoehungen: [] };
+  ok(E.staffelFaelligUebernehmen(ix, '2026-11-30') === 0 && ix.ist === '640', 'S Gegenprobe Indexmiete: nichts automatisch (§ 557b Abs. 3)');
+  const fu = { mv_art: 'staffel', ist: '700', mv_erhoehung_art: 'betrag', mv_erhoehung_wert: '20', mv_naechste_anpassung: '2027-01-01', erhoehungen: [] };
+  ok(E.staffelFaelligUebernehmen(fu, '2026-11-30') === 0 && fu.ist === '700', 'S Gegenprobe künftiger Termin: nichts');
 }
 
 /* ── K ──────────────────────────────────────────────────────── */

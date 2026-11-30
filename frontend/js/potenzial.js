@@ -794,7 +794,15 @@
       if (s.vertrag) z.push({ k: 'Nächste Erhöhung', v: vertragZeileV(s, ist, function (x) { return wfl ? ' (' + eur2(x / wfl) + '/m²)' : ''; }), u: vertragZeileU(s) });   /* v3244 */
       else if (!(ist > 0)) z.push({ k: 'Nächste Erhöhung', v: '—', u: 'nicht vermietet' });
       else if (s.miete != null && s.miete >= ist + 1) z.push({ k: 'Nächste Erhöhung',
-        v: 'auf ' + eur(s.miete) + '/Monat' + (wfl ? ' (' + eur2(s.miete / wfl) + '/m²)' : ''),
+        /* v5370f6 · Video 07: hier stand „auf 720 €“, die Leiter daneben „zulässig 698 €, Maximum 720 €“. Wie M1a:
+           die nächste Erhöhung geht auf den zulässigen Wert (Vergleichsmiete der Wohnung), das Maximum am Oberwert
+           steht nur als Hinweis, weil die Merkmale der Wohnung ihn nicht tragen (soll_zul gibt es nur dann). */
+        v: (function () {
+          var sz = (!/^eigene Angabe/.test(s.herkunft || '') && w.soll_zul) ? w.soll_zul : null, zm = sz && sz.miete != null ? zahl(sz.miete) : null;
+          if (sz) return (zm != null && zm >= ist + 1 ? 'auf ' + eur(zm) + '/Monat' + (wfl ? ' (' + eur2(zm / wfl) + '/m²)' : '') : 'kein Spielraum')
+            + ', Maximum ' + eur(s.miete) + '/Monat nur, wenn Ausstattung, Lage und Zustand den Oberwert tragen';
+          return 'auf ' + eur(s.miete) + '/Monat' + (wfl ? ' (' + eur2(s.miete / wfl) + '/m²)' : '');
+        })(),
         /* v3062a · die § 559-Umlage gehört in die Zeile: Wohnung 3 Westerfeldstr. stieg auf 9,92 €/m² bei
            Vergleichsmiete 8,40 - 588 € nach § 558 plus 107 € Umlage. „Grenze: Vergleichsmiete" allein war falsch. */
         u: (s.termine ? s.termine.text : '') + (s.grenze ? ' · Grenze § 558: ' + s.grenze : '')
