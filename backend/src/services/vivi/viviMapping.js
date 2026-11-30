@@ -89,11 +89,14 @@ function einheitenListe(daten) {
 /* Umlagefaehige Kosten im Jahr: dieselben Posten wie calc.js (ul = hg_ul + grundsteuer + ul_sonst + kp1..4).
    Sind sie leer, gilt das Monatsfeld umlagef x 12 (Reiter Miete). */
 function ulJahr(daten) {
-  let s = 0, hat = false;
-  UL_FELDER.forEach(function (k) { const n = zahl(daten && daten[k]); if (n != null) { s += n; hat = true; } });
-  if (hat && s > 0) return s;
+  /* v5350t3 · 30.11.2026 (T3): Feld umlagef ist seit v2484 die Nebenkosten-Vorauszahlung DER MIETER (Warmmiete = NKM + umlagef).
+     Bis hier gewann die Summe der Kostenfelder, sobald eine davon über 0 lag. An Parkstr. 9 war das nur die Grundsteuer
+     (336 € im Jahr), in ViVi standen dann 5 bis 6 € Vorauszahlung je Wohnung statt rund 30 €. Jetzt zuerst die Vorauszahlung. */
   const m = zahl(daten && daten.umlagef);
-  return m != null && m > 0 ? m * 12 : 0;
+  if (m != null && m > 0) return m * 12;
+  let s = 0;
+  UL_FELDER.forEach(function (k) { const n = zahl(daten && daten[k]); if (n != null) s += n; });
+  return s > 0 ? s : 0;
 }
 
 /**

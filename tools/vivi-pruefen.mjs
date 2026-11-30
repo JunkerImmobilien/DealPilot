@@ -1762,6 +1762,13 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   ok(l && l.limit === true && /Einheiten-Limit des ViVi-Abos/.test(l.message) && !/[–—;]/.test(l.message), 'T3-14 Abo-Limit: klare Meldung mit Weg (' + (l && l.message) + ')');
   const n = await mitAntwort('Mietbeginn liegt nach Mietende.');
   ok(n && !n.limit && /abgelehnt \(422\): Mietbeginn liegt nach Mietende\./.test(n.message), 'T3-15 andere Begründung steht im Text (' + (n && n.message) + ')');
+  /* T3-16/17: Vorschlag Nebenkosten-Vorauszahlung aus umlagef (Vorauszahlung der Mieter) vor den Kostenfeldern (Parkstr. 9: 6 € statt 31 €) */
+  const nkPl = mapping.nachVivi({ objart: 'MFH', str: 'Parkstr.', hnr: '9', plz: '32545', ort: 'Bad Oeynhausen', kp: '500000', kaufdat: '2024-12-01', grundsteuer: '336', hg_ul: '0', umlagef: '143,92',
+    _mfh: { einheiten: [{ nr: '1', wfl: '92', ist: '644', status: 'vermietet', mv_beginn: '2022-04-01' }, { nr: '2', wfl: '335', ist: '2000', status: 'vermietet', mv_beginn: '2022-04-01' }] } }, {});
+  ok(((nkPl.einheiten[0] || {}).miete || {}).monthly_utility_costs === 31, 'T3-16 NK-Vorschlag aus umlagef 143,92 €/Monat nach Fläche: 31 € (' + (((nkPl.einheiten[0] || {}).miete || {}).monthly_utility_costs) + ')');
+  const nkPl2 = mapping.nachVivi({ objart: 'MFH', str: 'Parkstr.', hnr: '9', plz: '32545', ort: 'Bad Oeynhausen', kp: '500000', kaufdat: '2024-12-01', grundsteuer: '336',
+    _mfh: { einheiten: [{ nr: '1', wfl: '92', ist: '644', status: 'vermietet', mv_beginn: '2022-04-01' }, { nr: '2', wfl: '335', ist: '2000', status: 'vermietet', mv_beginn: '2022-04-01' }] } }, {});
+  ok(((nkPl2.einheiten[0] || {}).miete || {}).monthly_utility_costs === 6, 'T3-17 Gegenprobe ohne umlagef: Kostenfelder wie bisher (6 €)');
 }
 
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
