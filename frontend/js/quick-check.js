@@ -2038,7 +2038,8 @@
     if (snapshot.objektart) {
       var sel = document.getElementById('objart');
       if (sel) {
-        var lowMap = { 'ETW': 'ETW', 'EFH': 'EFH', 'MFH': 'MFH', 'DHH': 'EFH', 'RH': 'EFH', 'Gewerbe': 'Gewerbe' };
+        /* D3 · DHH und RH wurden hier zum EFH, obwohl das Objektformular beide führt; ZFH neu im Quick-Check */
+        var lowMap = { 'ETW': 'ETW', 'EFH': 'EFH', 'ZFH': 'ZFH', 'MFH': 'MFH', 'DHH': 'DHH', 'RH': 'RH', 'Gewerbe': 'GEW' };
         var target = lowMap[snapshot.objektart] || snapshot.objektart;
         for (var oi = 0; oi < sel.options.length; oi++) {
           if (sel.options[oi].value === target || sel.options[oi].text === target) {

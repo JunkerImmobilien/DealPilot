@@ -23,7 +23,8 @@
 (function () {
   if (window.DpNkVorauszahlung) return;
   var UL_FELDER = ['hg_ul', 'grundsteuer', 'ul_sonst', 'kp1', 'kp2', 'kp3', 'kp4'];
-  var ARTEN_MIT_EINHEITEN = { MFH: 1, ZFH: 1, GESCH: 1, BUERO: 1, HOTEL: 1, GEW: 1 };
+  /* D3 · DHH und EFH mit Einliegerwohnung: die Liste unten ist ohnehin leer, solange keine Einheiten erfasst sind */
+  var ARTEN_MIT_EINHEITEN = { MFH: 1, ZFH: 1, GESCH: 1, BUERO: 1, HOTEL: 1, GEW: 1, DHH: 1, EFH: 1 };
 
   /* wie DpDarlehenWeitere.zahl(): "50.000" -> 50000, "3,1" -> 3.1, "3.5" -> 3.5, leer -> null */
   function zahl(v) {

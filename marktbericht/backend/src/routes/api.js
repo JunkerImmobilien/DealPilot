@@ -23,7 +23,7 @@ import { stand as msWaechterStand } from '../services/MietspiegelWaechterService
 import { mietspiegelMitNaeherung } from '../lib/mietspiegel/naeherung.js';       /* v3266 */
 import { vergleichsmieteWohnung, zielMaximum, signaleAus, mietsteigerungRate, fortschreibung, spanneFortschreiben, kappungsPfad } from '../lib/mietanker.js';   /* v3343 */
 import { werteFuer as msWerteFuer, hausAnwenden as msHausAnwenden } from '../lib/mietspiegel/werte.js';   /* v3343, v5080 */
-import { naeherungParameter as msNaeherungParameter } from '../lib/mietspiegel/naeherung.js';   /* v3343 */
+import { naeherungParameter as msNaeherungParameter, istHausArt as msIstHausArt } from '../lib/mietspiegel/naeherung.js';   /* v3343 */
 import { kappungFuer, mietpreisbremseFuer } from '../lib/kappung.js';           /* landing-dealcheck-5 */
 import { zensusMieteAmStichtag, nkmIndexAm, NKM_INDEX } from '../lib/zensus_miete.js';   /* v3028 */
 import { GeoMapImportService } from '../services/GeoMapImportService.js';
@@ -1222,6 +1222,7 @@ router.get('/mietspiegel', async (req, res) => {
         String(req.query.merkmale || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((x) => { const i = x.indexOf(':'); if (i > 0) merk[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merk[x] = true; });
         if (w) msHausAnwenden(w, req.query.objektart, merk);   /* v5080 · Hauszuschlag auch in der Vergleichsmiete der Wohnung */
         const k = { ags, werte: w, naeherung_param: w ? null : msNaeherungParameter(), zensus_zeilen: zeilen, baujahr: req.query.baujahr,
+          haus: msIstHausArt(req.query.objektart) && !(Number(req.query.einheiten) > 1),   /* D3 */
           lage: req.query.lage || null, ausstattung: req.query.ausstattung || null, merkmale: merk,
           signale: signaleAus({ standardstufe: req.query.standardstufe, mikrolage: req.query.mikrolage, mod_punkte: req.query.mod_punkte,
             baujahr: req.query.baujahr, zustand: req.query.zustand }, jahr) };

@@ -142,7 +142,7 @@ export function vergleichsmieteWohnung(k, wfl) {
       rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null };
   }
   if (k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length) {
-    const n = naeherungFuer(k.naeherung_param, k.zensus_zeilen, { baujahr: k.baujahr, wfl: fl, marktlage: k.marktlage || null, ags: k.ags || null, mod_punkte: k.signale ? k.signale.mod_punkte : null,   /* MM6 */
+    const n = naeherungFuer(k.naeherung_param, k.zensus_zeilen, { baujahr: k.baujahr, wfl: fl, haus: !!k.haus /* D3 */, marktlage: k.marktlage || null, ags: k.ags || null, mod_punkte: k.signale ? k.signale.mod_punkte : null,   /* MM6 */
       marktmiete: k.ags ? marktmieteFuer(marktmieteParameter(), k.ags) : null });   /* v5110 · amtliche Marktmiete wie in der Route */
     if (!(n && n.qm > 0)) return null;
     /* MM6 · ist die Modernisierung schon als Zuschlag in der Näherung, zählt sie in der Einordnung nicht noch einmal */

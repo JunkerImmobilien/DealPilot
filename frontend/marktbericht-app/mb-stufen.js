@@ -192,7 +192,8 @@
      besser weiss, ueberschreibt ihn. Angefasst wird nur ein LEERES Feld
      - eine eigene Eingabe bleibt unangetastet (dieselbe Regel wie
      v1333 in mb-objektwahl.js). */
-  var EINHEIT_JE_ART = { ETW: 1, EFH: 1, DHH: 1, RH: 1, GAR: 1 };
+  /* D3 · ZFH hat zwei Wohnungen (vorbelegt, überschreibbar wie alle Werte hier) */
+  var EINHEIT_JE_ART = { ETW: 1, EFH: 1, ZFH: 2, DHH: 1, RH: 1, GAR: 1 };
   function _einheitenSelbstverstaendlich() {
     var pt = wert('ptype').toUpperCase();
     return Object.prototype.hasOwnProperty.call(EINHEIT_JE_ART, pt) ? EINHEIT_JE_ART[pt] : 0;
@@ -741,6 +742,8 @@
     document.addEventListener('change', function (ev) {
       if (ev && ev.target && ev.target.id === 'ptype') {
         try { einheitenVorbelegen(); } catch (e) {}
+        /* D3 · Doppelhaushälfte: NHK-Hausform 2 „Doppelhaus / Reihenendhaus" vorbelegen, nur in ein leeres Feld */
+        try { var _h = $('nhkHaus'); if (wert('ptype').toUpperCase() === 'DHH' && _h && !_h.value) { _h.value = '2'; _h.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
       }
     }, true);
     _letzte = 0;
