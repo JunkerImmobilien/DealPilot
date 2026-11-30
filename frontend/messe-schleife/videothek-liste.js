@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T07:43:47.523Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:24:14.636Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-11-30",
@@ -603,67 +603,91 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Basis",
    "titel": "Miete und Mietvertrag",
    "unterzeile": "Ist-Miete, Marktmiete, Vertragsart und Mietentwicklung.",
-   "datei": "dealpilot-modul-07-miete-und-mietvertrag-v3910.mp4",
-   "dauer": 287,
+   "datei": "dealpilot-modul-07-miete-und-mietvertrag-v1130d.mp4",
+   "dauer": 317,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 15,
+     "t": 20,
      "titel": "Das Beispiel"
     },
     {
-     "t": 31,
+     "t": 36,
      "titel": "Die Ist-Miete"
     },
     {
-     "t": 52,
+     "t": 45,
+     "titel": "Die Ist-Miete"
+    },
+    {
+     "t": 56,
      "titel": "Der Stellplatz"
     },
     {
-     "t": 69,
+     "t": 73,
      "titel": "Welche Miete kann ich ansetzen?"
     },
     {
-     "t": 88,
+     "t": 92,
      "titel": "Die Marktmiete"
     },
     {
-     "t": 112,
+     "t": 103,
+     "titel": "Die Marktmiete"
+    },
+    {
+     "t": 116,
      "titel": "Leerstand statt Mietausfall"
     },
     {
-     "t": 129,
+     "t": 133,
      "titel": "Der Mietvertrag"
     },
     {
-     "t": 154,
+     "t": 142,
+     "titel": "Der Mietvertrag"
+    },
+    {
+     "t": 158,
      "titel": "Mietrecht an dieser Adresse"
     },
     {
-     "t": 171,
+     "t": 176,
      "titel": "Die nächste Erhöhung"
     },
     {
-     "t": 185,
+     "t": 190,
      "titel": "Mietentwicklung"
     },
     {
-     "t": 199,
+     "t": 204,
      "titel": "Oder im Detail"
     },
     {
-     "t": 224,
+     "t": 216,
+     "titel": "Oder im Detail"
+    },
+    {
+     "t": 229,
      "titel": "Die Treppe"
     },
     {
-     "t": 241,
+     "t": 246,
      "titel": "Mieterhöhung und Zielbild"
     },
     {
-     "t": 259,
+     "t": 264,
+     "titel": "Zulässig und Maximum"
+    },
+    {
+     "t": 280,
+     "titel": "Bei Neuvermietung"
+    },
+    {
+     "t": 295,
      "titel": "Prognose-Annahmen"
     }
    ]
@@ -1833,6 +1857,57 @@ window.DPS_VIDEOTHEK = {
     {
      "t": 63,
      "titel": "Gelesen, nicht getippt"
+    }
+   ]
+  },
+  {
+   "id": "modul-37-haus-check",
+   "nr": "37",
+   "kategorie": "Erweitert",
+   "titel": "Der Haus-Check",
+   "unterzeile": "Für alle, die selbst einziehen. Ist das Haus gut, und passt es zu mir?",
+   "datei": "dealpilot-modul-37-haus-check-v1130d.mp4",
+   "dauer": 132,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 9,
+     "titel": "Ist das Haus gut?"
+    },
+    {
+     "t": 22,
+     "titel": "Die Eingaben"
+    },
+    {
+     "t": 33,
+     "titel": "Weitere Angaben"
+    },
+    {
+     "t": 50,
+     "titel": "Das Urteil"
+    },
+    {
+     "t": 61,
+     "titel": "Preis, Zustand, Leistbarkeit"
+    },
+    {
+     "t": 73,
+     "titel": "Kaufen oder mieten?"
+    },
+    {
+     "t": 85,
+     "titel": "Passt es zu mir?"
+    },
+    {
+     "t": 97,
+     "titel": "Kaufnebenkosten"
+    },
+    {
+     "t": 110,
+     "titel": "Der ganze Haus-Check als PDF"
     }
    ]
   },
