@@ -440,7 +440,10 @@ export const ReportOrchestrator = {
 
     const saleP = MarketAnalysisService.saleLevel(ref)
       .then((r) => { step(`Vergleichspreise: ${r.sample_size} Objekte`); return r; });
-    const rentP = MarketAnalysisService.rentLevel(ref)
+    /* v5330g3 · bis zu 10 Mietangebote mit Details mitholen (1 Cent je Angebot), nur fuer die Messung.
+       Nicht in NUR_WERT (Zielbild/Potenzial): dort wird kein Kontostand gelesen, die Kosten stuenden in keinem
+       Protokoll, und der Lauf wiederholt sich je Objekt. */
+    const rentP = MarketAnalysisService.rentLevel(ref, { listings: NUR_WERT ? 0 : cfg.geomap.reportMietListings })
       .then((r) => { step(`Vergleichsmieten: ${r.sample_size} Objekte`); return r; });
 
     /* v2430: die Mikrolage traegt nur die Verfahrenswahl, nicht den Ertragswert */
@@ -614,6 +617,13 @@ export const ReportOrchestrator = {
     ref.ags = ref.ags || _agsWert || null;
     /* v5090 · zusammengefasste Angebotsmiete dieses Abrufs mitnehmen (kein Zusatzabruf, keine Rohdaten) */
     protokolliereMiete(rent, ref).catch(() => {});
+    /* v5330g3 · Die Mietangebote dienen NUR der zusammengefassten Messung (protokolliere baut die Zeilen vor dem
+       ersten await). Danach raus aus dem Bericht: keine Einzelangebote, PLZ oder Koordinaten im gespeicherten
+       Bericht, und der Bericht sieht aus wie vorher. Die Anzahl bleibt fuer die Kostenzuordnung stehen. */
+    if (rent && Array.isArray(rent.comparables) && rent.comparables.length) {
+      rent.geomap_listings_messung = rent.comparables.length;
+      rent.comparables = [];
+    }
     /* v5310g1 · ebenso der Angebotskaufpreis je m² dieses Abrufs (Marcel 30.11.2026), gleiche Regeln, entdoppelt */
     protokolliereKauf(sale, ref).catch(() => {});
 

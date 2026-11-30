@@ -55,6 +55,11 @@ export const cfg = {
     // Anzahl echter Einzelobjekte pro Report fuer Karte/Tabelle (je 1 Abruf = Kosten).
     // 0 = nur guenstige KPI-Statistik (Marktwert/Mietspiegel), keine Einzelabrufe.
     reportListings: parseInt(process.env.GEOMAP_REPORT_LISTINGS || '0', 10),
+    /* v5330g3 · Mietangebote mit Details je Kundenbericht (Marcel 30.11.2026: „ja ruf die gleich mit ab“).
+       Gemessen 30.11.2026 auf Staging: 10 Details = 0,10 € Guthaben (1 Cent je Angebot). Sie gehen NUR
+       zusammengefasst in mb.angebot_miete_messung, nicht in den Bericht. 0 = aus (Schalter). */
+    reportMietListings: (() => { const n = parseInt(process.env.GEOMAP_REPORT_MIET_LISTINGS == null ? '10' : process.env.GEOMAP_REPORT_MIET_LISTINGS, 10);
+      return Number.isFinite(n) && n > 0 ? Math.min(n, 20) : 0; })(),
     // Wertentwicklung: ab welchem Jahr die Preishistorie geholt wird (je Jahr 1 guenstige KPI-Anfrage).
     historyStartYear: parseInt(process.env.GEOMAP_HISTORY_START || '2018', 10),
     // Max. Stuetzpunkte der Zeitreihe (Kostenbremse): Start+Ende bleiben immer erhalten,

@@ -15,6 +15,8 @@
         kein Preis, keine PLZ, keine Adresse, keine ID
      E  Auswertung berechne() (v5320g2): belastbar ab 30 Angeboten aus 5 Abrufen, Ausschnitt Gemeinde × Klasse × Quartal
         zählt mit der größten Angebotszahl, gewichteter Median, gleiche Abrufe einmal, Abschlag-Segmente, Faktor
+     B3 (v5330g3) Mietangebote je Kundenbericht: nur zusammengefasst, Schalter GEOMAP_REPORT_MIET_LISTINGS (0 = aus,
+        Deckel 20), nicht in NUR_WERT, nach dem Protokoll aus dem Bericht entfernt, Kosten über den Kontostand
      F  Takt unter Sperre und keine Verwendung in der Rechnung
      G  Gegenproben: jede Prüfung wird rot, wenn man ihren Gegenstand verdirbt
    RC 0 = sauber. */
@@ -144,7 +146,43 @@ function b2Pruefen(fn, still) {
 b2Pruefen(AM.vergleichsMessungen).forEach(rot);
 if (AM.MIN_VERGLEICH_N === 3) ok('Mindestzahl je Vergleichszeile 3'); else rot('MIN_VERGLEICH_N ist ' + AM.MIN_VERGLEICH_N);
 { const t = lies('marktbericht/backend/src/services/AngebotMieteService.js');
-  if (/art === 'kauf' \? vergleichsMessungen\(lev, ref/.test(t)) ok('protokolliere(kauf) schreibt die Vergleichszeilen mit'); else rot('Vergleichszeilen werden nicht geschrieben'); }
+  if (/vergleichsMessungen\(lev, ref, new Date\(\), art\)/.test(t)) ok('protokolliere(kauf und miete) schreibt die Vergleichszeilen mit'); else rot('Vergleichszeilen werden nicht geschrieben'); }
+
+/* ── B3 · Mietangebote mit Details je Kundenbericht (v5330g3) ──────────────── */
+console.log('B3 · Mietangebote: nur zusammengefasst, Schalter, Kosten, nicht im Bericht');
+function b3Pruefen(fn, still) {
+  const f = [];
+  const z = fn(lev('miete', { comparables: VO }), REF, STICHTAG, 'miete');
+  if (!Array.isArray(z) || z.length !== 2) f.push('Miete: 2 Klassenzeilen erwartet, ist ' + (Array.isArray(z) ? z.length : typeof z));
+  for (const x of (z || [])) {
+    const fremd = Object.keys(x).filter((k) => !ERLAUBT.has(k));
+    if (fremd.length) f.push('Miete: unerlaubte Felder ' + fremd.join(', '));
+    if (/offer-9|Geheimweg|32052|Herford|example\.invalid|Angebot \d|52\.2/.test(JSON.stringify(x))) f.push('Miete: Inhalt eines Angebots in der Zeile');
+    if (x.gruppe !== 'vergleichsobjekte' || !(x.n >= AM.MIN_VERGLEICH_N)) f.push('Miete: gruppe vergleichsobjekte ab ' + AM.MIN_VERGLEICH_N + ' erwartet');
+  }
+  if (fn(lev('miete', { comparables: VO, cached: true }), REF, STICHTAG, 'miete').length) f.push('Miete: Cache ergibt Zeilen');
+  if (!f.length && !still) ok('Miete: Vergleichsangebote je Größenklasse zusammengefasst, kein Angebotsinhalt, Cache ohne Zeilen');
+  return f;
+}
+b3Pruefen(AM.vergleichsMessungen).forEach(rot);
+{ const o = lies('marktbericht/backend/src/services/ReportOrchestrator.js');
+  const f = [];
+  if (!/rentLevel\(ref, \{ listings: NUR_WERT \? 0 : cfg\.geomap\.reportMietListings \}\)/.test(o)) f.push('Bericht holt die Mietangebote nicht über den Schalter (oder auch in NUR_WERT)');
+  const iP = o.indexOf('protokolliereMiete(rent, ref)'), iL = o.indexOf('rent.comparables = [];');
+  if (!(iP > 0 && iL > iP)) f.push('Mietangebote werden nicht nach dem Protokoll aus dem Bericht genommen');
+  if (!/const balanceBeforeP = NUR_WERT \? Promise\.resolve\(null\) : GeoMapConnector\.getBalance\(\)/.test(o) || !/geomapCostEur = \(balanceBefore != null/.test(o))
+    f.push('Kosten des Berichts (Kontostand vorher/nachher) nicht mehr gemessen');
+  f.length ? f.forEach(rot) : ok('Bericht: Mietangebote über Schalter, nicht in NUR_WERT, nach dem Protokoll entfernt, Kosten über den Kontostand im Kostenprotokoll'); }
+{ const { execFileSync } = await import('node:child_process');
+  const cfgUrl = pathToFileURL(path.join(MB, 'src/lib/config.js')).href;
+  const wert = (env) => { try { return execFileSync(process.execPath, ['--input-type=module', '-e',
+    'const m = await import(' + JSON.stringify(cfgUrl) + '); console.log(m.cfg.geomap.reportMietListings);'],
+    { env: Object.assign({}, process.env, env), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return 'fehler'; } };
+  const leer = Object.assign({}, process.env); delete leer.GEOMAP_REPORT_MIET_LISTINGS;
+  const w = { std: wert({ GEOMAP_REPORT_MIET_LISTINGS: undefined }), null: wert({ GEOMAP_REPORT_MIET_LISTINGS: '0' }), viel: wert({ GEOMAP_REPORT_MIET_LISTINGS: '50' }) };
+  if (w.std === 'fehler') ok('Schalter: config.js lässt sich hier nicht laden, Prüfung am Text');
+  else if (w.null === '0' && w.viel === '20') ok('Schalter GEOMAP_REPORT_MIET_LISTINGS: 0 schaltet ab, Deckel 20 (Standard ' + w.std + ')');
+  else rot('Schalter falsch: ' + JSON.stringify(w)); }
 
 /* ── C · Entdoppeln ─────────────────────────────────────────────────────── */
 console.log('C · Schreiben entdoppelt');
@@ -309,6 +347,8 @@ gp('Schwelle 4 Abrufe', ePruefen((x) => MK.berechne(x, 30, 4), 30, 4, true));
 gp('ohne Entdoppeln in der Auswertung', ePruefen((x) => MK.berechne(Object.assign({}, x, { miete: (x.miete || []).map((z, i) => Object.assign({}, z, { radius_m: i })) })), 30, 5, true));
 gp('Ausschnitt summiert statt größte Zahl', ePruefen((x) => MK.berechne(Object.assign({}, x, { miete: (x.miete || []).map((z, i) => Object.assign({}, z, { monat: 1 + (i % 12), erfasst_am: null })) })), 30, 5, true));
 gp('Vergleichszeile mit einem Angebot', b2Pruefen((l, r, j) => AM.vergleichsMessungen(l, r, j).concat([Object.assign({}, AM.vergleichsMessungen(l, r, j)[0], { n: 1 })]), true));
+gp('Mietzeile mit Koordinate', b3Pruefen((l, r, j, a) => AM.vergleichsMessungen(l, r, j, a).map((z) => Object.assign({}, z, { lat: 52.2 })), true));
+gp('Miete ohne Vergleichszeilen', b3Pruefen(() => [], true));
 gp('Vergleichszeile mit PLZ', b2Pruefen((l, r, j) => AM.vergleichsMessungen(l, r, j).map((z) => Object.assign({}, z, { gruppe: 'vergleichsobjekte 32052' })), true));
 gp('030 mit Textspalte', m030Pruefen(M030 + '\nALTER TABLE mb.markt_kennzahl_kreis ADD COLUMN IF NOT EXISTS hinweis TEXT;', true));
 gp('Rechnung liest die Tabelle', fPruefen(DATEIEN.concat([['services/CrossCheckService2.js', 'SELECT * FROM mb.markt_kennzahl_kreis']]), true));

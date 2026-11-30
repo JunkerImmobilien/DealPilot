@@ -110,8 +110,11 @@ export const MIN_VERGLEICH_N = 3;
 const _quantil = (a, p) => { const b = a.slice().sort((x, y) => x - y); const i = (b.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
   return b[lo] + (b[hi] - b[lo]) * (i - lo); };
 const _r2 = (x) => Math.round(x * 100) / 100;
-export function vergleichsMessungen(lev, ref, jetzt = new Date()) {
-  const basis = messungAus(lev, ref, jetzt, 'kauf');
+/* v5330g3 · auch für die Miete (Marcel 30.11.2026: „ja ruf die gleich mit ab“): bis zu 10 Mietangebote je
+   Kundenbericht mit Details (1 Cent je Angebot, gemessen 30.11.2026), dieselbe Zusammenfassung je Größenklasse wie beim
+   Kauf. Das Baujahr bleibt offen (bj_klasse null): 10 Angebote über Fläche × Baujahr ergäben kaum eine Klasse mit 3. */
+export function vergleichsMessungen(lev, ref, jetzt = new Date(), art = 'kauf') {
+  const basis = messungAus(lev, ref, jetzt, art);
   if (!basis || !Array.isArray(lev.comparables) || !lev.comparables.length) return [];
   const je = new Map();
   for (const c of lev.comparables) {
@@ -133,7 +136,7 @@ export function vergleichsMessungen(lev, ref, jetzt = new Date()) {
 export async function protokolliere(art, lev, ref) {
   const m = messungAus(lev, ref, new Date(), art);
   if (!m) return false;
-  const alle = [m].concat(art === 'kauf' ? vergleichsMessungen(lev, ref, new Date()) : []);
+  const alle = [m].concat(vergleichsMessungen(lev, ref, new Date(), art));   /* Miete seit v5330g3 */
   let ok = false;
   for (const z of alle) {
     try { await q(einfuegeSql(art), SPALTEN.map((s) => (z[s] === undefined ? null : z[s]))); ok = true; } catch (e) { /* nächste Zeile */ }
