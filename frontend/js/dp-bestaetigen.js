@@ -105,8 +105,22 @@
     });
   }
 
+  /* v5380p2 · Vorschau-Funktion bestaetigen_karte (Marcel 30.11.2026: „als extra deklarieren“).
+     Ohne Freigabe bleibt es beim Browser-confirm bzw. alert wie bisher auf Prod. */
+  try { if (global.DpVorschau) global.DpVorschau.frei('bestaetigen_karte'); } catch (e) {}   /* Stand frueh laden */
+  function _frei() { try { return !!(global.DpVorschau && global.DpVorschau.istFrei && global.DpVorschau.istFrei('bestaetigen_karte') === true); } catch (e) { return false; } }
+  function _text(o) { return (o.titel ? o.titel + '\n\n' : '') + (o.text || ''); }
+
   global.DpBestaetigen = {
-    frage: function (o) { return oeffnen(typeof o === 'string' ? { text: o } : (o || {}), false); },
-    hinweis: function (text, o) { o = o || {}; o.text = text; return oeffnen(o, true).then(function () {}); }
+    frage: function (o) {
+      o = typeof o === 'string' ? { text: o } : (o || {});
+      if (!_frei()) return Promise.resolve(global.confirm(_text(o)));
+      return oeffnen(o, false);
+    },
+    hinweis: function (text, o) {
+      o = o || {}; o.text = text;
+      if (!_frei()) { global.alert(_text(o)); return Promise.resolve(); }
+      return oeffnen(o, true).then(function () {});
+    }
   };
 })(window);

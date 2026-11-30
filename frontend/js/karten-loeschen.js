@@ -49,7 +49,13 @@
     }
   }
 
+  /* v5380p2 · Vorschau-Funktion karten_loeschen: ohne Freigabe der bisherige Weg (delSaved mit confirm) */
+  try { if (window.DpVorschau) window.DpVorschau.frei('karten_loeschen'); } catch (e) {}
   function fragen(btn, key) {
+    if (!(window.DpVorschau && window.DpVorschau.istFrei && window.DpVorschau.istFrei('karten_loeschen') === true)) {
+      if (typeof window.delSaved === 'function') window.delSaved(key);
+      return;
+    }
     if (warte[key]) return;
     if (frage) abbrechen();
     var l = btn.closest('.sbc-actions'); if (!l) return;

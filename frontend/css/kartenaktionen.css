@@ -92,7 +92,7 @@ html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-geht .
 
 /* Touch ohne Hover: Knöpfe immer zeigen (die Schublade unter 900 px tut das schon, v1191) */
 @media (hover: none) {
-  html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-actions {
+  html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-actions.sbc-k1 {
     opacity: 1 !important; pointer-events: auto !important;
   }
 }

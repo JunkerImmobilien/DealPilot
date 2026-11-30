@@ -1852,6 +1852,8 @@ function invalidateRenderCache() {
   /* v729-allobj-cache */ _allObjCache.data = null; _allObjCache.ts = 0; _allObjCache.inflight = null;
 }
 window.invalidateRenderCache = invalidateRenderCache;
+/* v5380p2 · Vorschau-Stand geladen (karten_loeschen, eigennutzer): Liste einmal neu zeichnen, damit Karte und Menue zur Freigabe passen */
+try { window.addEventListener('dp:vorschau', function () { try { if (typeof renderSaved === 'function') renderSaved({ _immediate: true }); } catch (e) {} }); } catch (e) {}
 
 async function renderSaved(opts) {
   /* v2031a - HIER, nicht auf oberster Ebene. `_renderRichCard` ist in
@@ -2209,13 +2211,19 @@ async function renderSaved(opts) {
         '</div>' +
       '</div>' +
       miniCards +
+      /* v5380p2 · K1 ist Vorschau-Funktion karten_loeschen: ohne Freigabe die bisherige Knopfleiste (Prod-Stand vor v5200k1) */
+      (!(window.DpVorschau && DpVorschau.istFrei && DpVorschau.istFrei('karten_loeschen') === true) ?
+      '<div class="sbc-actions">' +
+        '<button class="sbc-btn" onclick="event.stopPropagation();dupSaved(\'' + _esc(opts.key) + '\')" title="Duplizieren">⎘</button>' +
+        '<button class="sbc-btn sbc-del" onclick="event.stopPropagation();delSaved(\'' + _esc(opts.key) + '\')" title="Löschen">×</button>' +
+      '</div>' :
       /* v5200k1 · gut sichtbare Symbole, Löschen mit Rückfrage an der Karte (js/karten-loeschen.js) statt confirm() */
-      '<div class="sbc-actions" data-key="' + _esc(opts.key) + '">' +
+      '<div class="sbc-actions sbc-k1" data-key="' + _esc(opts.key) + '">' +
         '<button type="button" class="sbc-btn sbc-akt sbc-dup" onclick="event.stopPropagation();dupSaved(\'' + _esc(opts.key) + '\')" title="Duplizieren" aria-label="Duplizieren">' +
           '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>' +
         '<button type="button" class="sbc-btn sbc-akt sbc-del" onclick="event.stopPropagation();if(window.DpKartenLoeschen){DpKartenLoeschen.frage(this,\'' + _esc(opts.key) + '\')}else{delSaved(\'' + _esc(opts.key) + '\')}" title="Löschen" aria-label="Löschen">' +
           '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.3 11v5M13.7 11v5"/></svg></button>' +
-      '</div>' +
+      '</div>') +
     '</div>';
   }
 
@@ -2417,7 +2425,7 @@ async function renderSaved(opts) {
           }
         }
         /* v5270f4 · selbst genutzt: die Karte zeigt den Haus-Score (ohne gespeicherten Haus-Score keinen Ring) */
-        if (o.nutzung === 'eigen') { var _hsL = (o.id === _currentObjKey && window.DpEigApp && DpEigApp.hausScore) ? DpEigApp.hausScore() : null; ds2Score = _hsL != null ? _hsL : _sbHausScore(o); }
+        if (o.nutzung === 'eigen' && _sbEigFrei()) {   /* v5380p2 */ var _hsL = (o.id === _currentObjKey && window.DpEigApp && DpEigApp.hausScore) ? DpEigApp.hausScore() : null; ds2Score = _hsL != null ? _hsL : _sbHausScore(o); }
         if (ds2Score != null) {
           ds2Cls = ds2Score >= 85 ? 'sbc-score-green-strong' :
                    ds2Score >= 70 ? 'sbc-score-green' :
@@ -2438,7 +2446,7 @@ async function renderSaved(opts) {
           ltv:  o.ltv,                          // V110: LTV für Toggle DSCR↔LTV
           ds2Score: ds2Score,
           ds2ScoreCls: ds2Cls,
-          eigen: o.nutzung === 'eigen',       // v5200e2: Spalte nutzung aus der Listenabfrage
+          eigen: o.nutzung === 'eigen' && _sbEigFrei(),       // v5200e2: Spalte nutzung aus der Listenabfrage
           showInvestor: showInvestor,         // V63.25 NEU
           canDs2: hasDs2Feature,              // V63.25: Plan kann DS2
           dealWon: !!o.deal_won,              // V104: Won-Flag aus DB
@@ -2545,9 +2553,9 @@ async function renderSaved(opts) {
         dscr: (window.Dscr && Dscr.ausGespeichert ? Dscr.ausGespeichert(d) : d._kpis_dscr),   /* v3031 */
         bmy: d._kpis_bmy,
         ltv: d._kpis_ltv,                     // V110: LTV für Toggle DSCR↔LTV
-        ds2Score: d._nutzung === 'eigen' ? _sbHausScore({ haus_score: d._haus_score }) : ds2Score,   /* v5270f4 */
-        ds2ScoreCls: d._nutzung === 'eigen' ? _sbScoreKlasse(_sbHausScore({ haus_score: d._haus_score })) : ds2Cls,
-        eigen: d._nutzung === 'eigen',        // v5200e2
+        ds2Score: (d._nutzung === 'eigen' && _sbEigFrei()) ? _sbHausScore({ haus_score: d._haus_score }) : ds2Score,   /* v5270f4 */
+        ds2ScoreCls: (d._nutzung === 'eigen' && _sbEigFrei()) ? _sbScoreKlasse(_sbHausScore({ haus_score: d._haus_score })) : ds2Cls,
+        eigen: d._nutzung === 'eigen' && _sbEigFrei(),        // v5200e2
         showInvestor: showInvestorLs,         // V63.25 NEU
         canDs2: hasDs2FeatureLs,              // V63.25: Plan kann DS2
         photoSrc: photoSrc,
@@ -5360,7 +5368,12 @@ function _sbScoreVon(o) {
   v = Number(v);
   return isFinite(v) ? v : null;
 }
+/* v5380p2 · Sortierung Score/Nutzung, Filter Nutzung und Haus-Score auf der Karte gehoeren zur Vorschau-Funktion
+   eigennutzer (Marcel 30.11.2026: „als extra deklarieren“). Ohne Freigabe: Menue und Karte wie bisher auf Prod. */
+try { if (window.DpVorschau) { DpVorschau.frei('eigennutzer'); DpVorschau.frei('karten_loeschen'); } } catch (e) {}   /* v5380p2 · Stand frueh laden, dp:vorschau zeichnet neu */
+function _sbEigFrei() { try { return !!(window.DpVorschau && DpVorschau.istFrei && DpVorschau.istFrei('eigennutzer') === true); } catch (e) { return false; } }
 function _sbNutzungFilter() {
+  if (!_sbEigFrei()) return null;
   try { var v = localStorage.getItem('dp_sb_nutzung'); return v === 'eigen' || v === 'vermietet' ? v : null; } catch (e) { return null; }
 }
 function _sbNutzungFilterSetzen(v, still) {
@@ -5374,6 +5387,7 @@ function _sbNutzungFilterBand(v, n) {
     '<button type="button" data-sb-nutzung-aus="1" title="Filter aufheben" aria-label="Nutzungsfilter aufheben" style="border:0;background:none;color:inherit;cursor:pointer;font:600 13px/1 Inter,sans-serif;padding:0 2px">×</button></div>';
 }
 function _sbEigenInListe() {
+  if (!_sbEigFrei()) return false;
   var l = (_renderCache && _renderCache.items) || [];
   return l.some(function (o) { return _sbNutzungVon(o) === 'eigen'; });
 }
@@ -5381,6 +5395,7 @@ function _sbEigenInListe() {
 function _sbSortModus() {
   var m = null;
   try { m = localStorage.getItem('dp_sb_sort'); } catch (e) {}
+  if ((m === 'score' || m === 'nutzung') && !_sbEigFrei()) return 'recent';   /* v5380p2 */
   return _SB_MODI.indexOf(m) >= 0 ? m : 'recent';
 }
 
@@ -5544,6 +5559,7 @@ function toggleSidebarSortMenu(ev) {
   _SB_MODI.forEach(function (k) {
     if (k === 'kunde' && !_kunden.length && aktiv !== 'kunde') return;
     if (k === 'nutzung' && !_eigenDa && aktiv !== 'nutzung') return;   /* v5270f4 */
+    if ((k === 'score' || k === 'nutzung') && !_sbEigFrei()) return;   /* v5380p2 */
     var d = _SB_MODI_TEXT[k];
     html += '<button type="button" class="sb-sort-opt' + (k === aktiv ? ' aktiv' : '')
       + '" data-sort="' + k + '" role="menuitem">'

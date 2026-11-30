@@ -209,6 +209,11 @@ const proben = [
   ['gutachterpartner.js (App) ohne DpVorschau.frei', 'frontend/js/gutachterpartner.js', (t) => t.split("DpVorschau.frei('gutachten_org')").join('DpVorschau.x()')],
   ['index.html: Vermögen-Knopf ohne data-vorschau', 'frontend/index.html', (t) => t.replace('data-act="vermoegen" data-vorschau="vermoegen"', 'data-act="vermoegen"')],
   ['index.html: Umsetzungswünsche ohne data-vorschau', 'frontend/index.html', (t) => t.replace(' data-vorschau="umsetzungswuensche"', '')],
+  /* v5380p2 · K1, Rückfrage-Karte und Eigennutzer-Liste (Marcel 30.11.2026: „als extra deklarieren“) */
+  ['karten-loeschen.js ohne DpVorschau.frei (v5380p2)', 'frontend/js/karten-loeschen.js', (t) => t.split("DpVorschau.frei('karten_loeschen')").join('DpVorschau.x()')],
+  ['dp-bestaetigen.js ohne DpVorschau.frei (v5380p2)', 'frontend/js/dp-bestaetigen.js', (t) => t.split("DpVorschau.frei('bestaetigen_karte')").join('DpVorschau.x()')],
+  ['storage.js ohne DpVorschau.frei(eigennutzer) (v5380p2)', 'frontend/js/storage.js', (t) => t.split("DpVorschau.frei('eigennutzer')").join('DpVorschau.x()')],
+  ['storage.js ohne DpVorschau.frei(karten_loeschen) (v5380p2)', 'frontend/js/storage.js', (t) => t.split("DpVorschau.frei('karten_loeschen')").join('DpVorschau.x()')],
   ['index.html ohne Grundregel im <head>', 'frontend/index.html', (t) => t.replace(/<style id="dp-vorschau-grund">[^<]*<\/style>/, '')],
   ['neue Datei ruft /gutachterpartner ohne Sperre', 'frontend/js/__neu__.js', () => "Auth.apiCall('/gutachterpartner/status');"],
   ['neue Routendatei nutzt evalionClient ohne Sperre', 'backend/src/routes/__neu__.js', () => "const ev = require('../services/evalionClient'); router.get('/x', f);"]
