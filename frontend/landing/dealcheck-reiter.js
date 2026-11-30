@@ -260,6 +260,15 @@
     try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden; }, set: function (v) { if (v) R.zeige(3, false); } }); } catch (x) {}
     /* Erbbaurecht blendet zwei Felder ein und aus: danach neu messen */
     var erb = $('egErb'); if (erb) erb.addEventListener('change', function () { setTimeout(R.messen, 30); });
+    /* landing-reiter-2b · PLZ ist Pflicht und steht nicht mehr als Beispielwert im Feld: ohne PLZ wird nicht geprüft,
+       das Feld wird markiert und angesprungen (wie beim Investor). Läuft vor dem Klick-Hörer von haus-check-landing.js. */
+    document.addEventListener('click', function (ev) {
+      if (!ev.target.closest || !ev.target.closest('#egStart')) return;
+      var p = $('egPlz'); if (!p || /^\d{5}$/.test(String(p.value || '').trim())) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var f = p.closest('.eg-f'); if (f) { f.classList.add('dk-fehlt'); setTimeout(function () { f.classList.remove('dk-fehlt'); }, 2400); }
+      p.focus();
+    }, true);
     return true;
   }
 

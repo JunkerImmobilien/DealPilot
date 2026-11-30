@@ -173,7 +173,7 @@
   if (kEl && !document.getElementById('dkVorn')) {
     kEl.innerHTML = KARTE.replace('@@KP@@', box.getAttribute('data-dk-kp') || '150.000')
       .replace('@@NKM@@', box.getAttribute('data-dk-nkm') || '950')
-      .replace('@@PLZ@@', box.classList.contains('dk-d3') ? (box.getAttribute('data-dk-plz') || '33602') : '')   /* landing-reiter-2 · Beispiel-PLZ wie im Haus-Check, nur wo die PLZ Pflicht ist */.replace('@@KPI@@', kpiHtml());
+      .replace('@@PLZ@@', box.classList.contains('dk-d3') ? (box.getAttribute('data-dk-plz') || '') : '')   /* landing-reiter-2b · keine echte PLZ als Wert (Memory platzhalter-nur-muster), nur per data-dk-plz */.replace('@@KPI@@', kpiHtml());
   }
   /* v5440q2d · Marcel 30.11.2026: „Standard 80 % Beleihung und 10 Jahre Laufzeit beim Deal-Check“. Bis hier: 10 %
      Eigenkapital, Darlehen = Kaufpreis (100 %), Zins der Stufe „voll“. Jetzt: Darlehen = 80 % des Kaufpreises, den Rest
