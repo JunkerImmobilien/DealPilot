@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-11-30T22:19:45.090Z",
+ "erzeugt_am": "2026-11-30T22:26:48.203Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",
@@ -16,7 +16,7 @@
  ],
  "quellen": {
   "dscr-engine.js": "7860b05e0580f415887b60e695fbbd083482423460e9948069f6c46706a165c2",
-  "darlehen-weitere.js": "6ee2f0c3713d9a665005d2258131fc5310ae06ba2837218f65e3f0a80bb1ed1d",
+  "darlehen-weitere.js": "ad4bc4678abf31a3b5b2718d70153fc909e1ce728655c68194df2a900b150886",
   "deal-kpis.js": "7de4271d585bc1d358d91c4f8a8e40f829bbdaaeb1e03b5da82a7ff06c16f7ad",
   "score-tiers.js": "840322fdd10bec5859d2854a89f7f432bbb4c203f2582d79d1bc02ca99c04bd5",
   "dealscore.js": "f1b44c828311c3164448c393debb7887ff83c6393d5b78f29b5cd50051081ed6",
@@ -25,6 +25,6 @@
   "rnd-gnd-table.js": "ed1df0eab13887a1c971f26e129924063b2665e0d33d249843c11f9cac206fb0",
   "rnd-calc.js": "d85d19e34d5d013911e77457a8873de445a50b2c3222ad67f68ca3157b4ea808",
   "gnotkg.js": "d439b1cf178a7fa5c55a1428fb62ca90de5267d6aec0d9eb7ab9dc2ec152c83e",
-  "eigennutzer-kern.js": "37ab7c5855f7a3127c988d103d69adc67a5343cd836716b2a2de8d3b3d5c66c0"
+  "eigennutzer-kern.js": "92c19f1d72b9bc008f7be0c41bc7cf8c1d03b2573005856cecd1ec5fe2f0dd55"
  }
 }

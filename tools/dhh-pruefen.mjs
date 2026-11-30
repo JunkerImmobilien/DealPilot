@@ -224,7 +224,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const ms = rd('backend/src/routes/marketStats.js') + '\n' + rd('backend/src/services/hausCheckMiete.js'), ek = rd('frontend/js/eigennutzer-kern.js');   /* D8 · vglAus liegt in services/hausCheckMiete.js */
   if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: hausRegel/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
   if (/'&objektart=' \+ String\(opt\.objektart\)\.toLowerCase\(\)/.test(ek) && ek.includes('hauszuschlag_pct: e.hauszuschlag_pct != null ? e.hauszuschlag_pct : 0,') && ek.includes('d.hausZuschlagPct = ')) ok('I R2 Haus-Check schickt die Objektart und rechnet mit der Haus-Regel der Route (D7, kein eigener Zuschlag)'); else fehlOffen('R2-hauscheck', 'I R2 Haus-Check ohne Objektart oder doppelter Zuschlag');
-  const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart \}/.test(rd(p)));
+  const aufr = ['frontend/js/eigennutzer-app.js', 'frontend/landing/haus-check-kauf.js', 'frontend/landing/haus-check-landing.js'].filter((p) => !/objektart: e\.objektart[ ,}]/.test(rd(p)));   /* D10 · danach darf ort folgen */
   if (!aufr.length) ok('I R2 alle drei Haus-Check-Aufrufer geben die Objektart mit'); else fehlOffen('R2-hauscheck', 'I R2 ohne Objektart: ' + aufr.join(', '));
   /* Mapper · Einliegerwohnung */
   const rE = ri({ objart: 'Einfamilienhaus mit Einliegerwohnung', wfl: '195' });
@@ -386,10 +386,13 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const _hzNeu = HZ.ableiten();   /* D9 · bauform UND familien gegen die Messung */
   if (JSON.stringify(datei.bauform) === JSON.stringify(_hzNeu.bauform) && JSON.stringify(datei.familien) === JSON.stringify(_hzNeu.familien)) ok('L haus-zuschlag.json passt zur Messung am Register (EFH ' + datei.bauform.efh.pct + ' %, n ' + datei.bauform.efh.n + ')'); else fehl('L haus-zuschlag.json veraltet, node tools/hauszuschlag-ableiten.mjs');
   /* D9 · Prüfbericht D8 Befund 6: der Median je Familie wird aus der Datei NACHGERECHNET (Werte je Familie), Befund 2: nur freie */
+  /* E1 30.11.2026 · die Familienwerte stehen auf 0,1 gerundet in der Datei, der Median der Ableitung rechnet ungerundet:
+     bei gerader Anzahl kann der Median der gerundeten Werte genau auf ,x5 fallen (rh 9,65 gegen 9,6). Deshalb ungerundet
+     vergleichen, Toleranz 0,05 plus Rundung. */
   { const medL = (a) => { const x = a.slice().sort((p, q) => p - q), i = (x.length - 1) / 2, lo = Math.floor(i); return x[lo] + (x[Math.ceil(i)] - x[lo]) * (i - lo); };
     const fam = datei.familien || {}, falsch = [];
     for (const ht of ['efh', 'dhh', 'rh']) { const b = datei.bauform[ht], v = Object.values(fam[ht] || {});
-      if (!b || b.herkunft !== 'bauform' || v.length !== b.n || Math.abs(Math.round(medL(v) * 10) / 10 - b.pct) > 0.05) falsch.push(ht + ' ' + (b && b.pct) + ' gegen ' + (v.length ? Math.round(medL(v) * 10) / 10 : '-') + ' (n ' + v.length + ')'); }
+      if (!b || b.herkunft !== 'bauform' || v.length !== b.n || Math.abs(medL(v) - b.pct) > 0.051) falsch.push(ht + ' ' + (b && b.pct) + ' gegen ' + (v.length ? Math.round(medL(v) * 10) / 10 : '-') + ' (n ' + v.length + ')'); }
     if (!falsch.length && datei.bauform.zfh && datei.bauform.zfh.pct === datei.bauform.efh.pct) ok('L Hauszuschlag je Familie nachgerechnet (Median stimmt, n stimmt, ZFH wie EFH)'); else fehl('L Hauszuschlag passt nicht zu den Familienwerten: ' + falsch.join(', '));
     const WL = WM.werteLaden(), frei = [...WL.jeAgs.values()].filter((w) => w.freigabe !== 'gesperrt' && w.haus && ['zuschlag', 'oberer_spannenwert'].includes(w.haus.regel)).map((w) => HZ.familie((w.quelle && w.quelle.url) || w.ags));
     const nurGesperrt = Object.keys(fam.efh || {}).filter((F) => frei.indexOf(F) < 0);

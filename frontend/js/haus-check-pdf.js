@@ -88,6 +88,8 @@
     var leist = (e.gruppen || []).filter(function (x) { return x.k === 'Leistbarkeit'; })[0] || null;
     /* v5180e1e · Barkauf: ohne Darlehen keine Zins- und Tilgungsangabe (vorher „Rate 0 €, 4,56 % Zins“), Tilgung mit Nachkommastelle */
     var BAR = !(F.darlehen > 0);
+    /* v5440h6 · Bestand: eingetragenes Eigenkapital, Darlehen beim Kauf; die Darlehen von heute stehen im Kapitel Deine Darlehen */
+    var KAUF_BESTAND = !!(O.ek_eingetragen && e.darlehen && e.darlehen.liste && e.darlehen.liste.length);
     var zinsSatz = BAR ? 'Kauf ohne Darlehen, also ohne Rate' : 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 1) + ' Tilgung';
 
     var S = [];    /* [kurztitel, html ohne Kopf/Fuß] */
@@ -285,7 +287,7 @@
     if (!(H.miete.monat > 0)) km += '<div class="box"><b>Ersparte Miete:</b> Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor. Kaufen oder mieten lässt sich deshalb nicht rechnen.</div>';
     else km += '<div class="box"><b>Ersparte Miete:</b> ' + eur(H.miete.monat) + ' im Monat. Das ist die ortsübliche Vergleichsmiete für ein Haus dieser Größe und dieses Baujahrs'
       + (e.vmiete && e.vmiete.mittel ? ' (' + eur(e.vmiete.unten, 2) + ' bis ' + eur(e.vmiete.oben, 2) + ' je m², Mittelwert ' + eur(e.vmiete.mittel, 2) + (e.vmiete.art === 'mietspiegel' ? ' laut Mietspiegel' : '') + ')' : '')
-      + (H.miete.hauszuschlag_pct ? ', mit ' + zahl(H.miete.hauszuschlag_pct) + ' % Hauszuschlag' : '') + '. Für Selbstnutzer rechnen wir bewusst mit dem Mittelwert, nicht mit der höchstmöglichen Miete.</div>'
+      + (H.miete.hauszuschlag_pct ? (H.miete.hauszuschlag_enthalten ? ', darin ' : ', mit ') + zahl(H.miete.hauszuschlag_pct) + ' % Hauszuschlag' + (H.miete.hauszuschlag_enthalten ? ' (abgeleitet aus Mietspiegeln mit eigenem Hausansatz, weil der Mietspiegel für Häuser nur zur Orientierung gilt)' : '') : '') + '. Für Selbstnutzer rechnen wir bewusst mit dem Mittelwert, nicht mit der höchstmöglichen Miete.</div>'
       + '<p class="quelle">Annahmen: Wertentwicklung ' + pct(KM.annahmen.wertsteigerung_pct, 1) + ' im Jahr, Mietsteigerung ' + pct(KM.annahmen.mietsteigerung_pct, 1) + ' im Jahr, Anlagezins ' + pct(KM.annahmen.anlagezins_pct, 1) + ' im Jahr. Heizung und Nebenkosten zahlst du als Mieter genauso, sie stehen deshalb nicht im Vergleich. Andere Annahmen ändern das Ergebnis. Keine Prognose.</p>';
     seite('Kaufen oder mieten', km, 'Kaufen oder mieten?');
 
@@ -294,8 +296,8 @@
     var lb = '<p class="ober">' + kapNr() + ' · Leistbarkeit</p><h2>Was dich das Haus im Monat kostet</h2><p class="unter">Gerechnet mit ' + esc(zinsSatz) + '.</p>'
       + '<table class="eng"><tr><th>Finanzierung</th><th class="z">Betrag</th></tr>' + zeile('Kaufpreis', '', eur(O.kaufpreis)) + zeile('Kaufnebenkosten', 'Kapitel Kaufnebenkosten', eur(NK.summe))
       + (F.sanierung > 0 ? zeile('Sanierung', 'deine Angabe, mitfinanziert', eur(F.sanierung)) : '')
-      + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile('Darlehen', '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
-      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
+      + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile(KAUF_BESTAND ? 'Darlehen beim Kauf' : 'Darlehen', KAUF_BESTAND ? 'Kosten minus Eigenkapital' : '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
+      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', KAUF_BESTAND ? 'so gesetzt, dass die Rate deiner heutigen Rate entspricht' : 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
       + '<div class="zwei"><div><h3>Monatliche Belastung</h3><table class="eng">' + haupt.map(function (x) {
         return zeile(esc(x.k === 'uebrige' ? 'Nebenkosten ohne Heizung' : x.l), x.k === 'uebrige' ? 'Posten rechts' : esc(x.herkunft || ''), eur(x.eur)); }).join('')
       + (sum ? zeile('Wohnkosten im Monat', '', eur(sum.eur), 'summe') : '')
@@ -306,6 +308,69 @@
     lb += '<div class="box">Grün bis ' + LB.grenzen.gruen + ' %, gelb bis ' + LB.grenzen.gelb + ' % vom Netto. Banken rechnen meist nur die Rate gegen höchstens 40 % vom Netto. Je Gemeinde heißt: aus den Zahlen deiner Gemeinde abgeleitet, kein Bescheid.</div>'
       + '<p class="quelle">Keine Finanzierungszusage. Die Bank prüft Einkommen, Ausgaben und Objekt selbst.</p>';
     seite('Leistbarkeit', lb, 'Leistbarkeit: Was dich das Haus im Monat kostet');
+
+    /* v5420h4 · Deine Darlehen: nur im Bericht aus der App mit eingetragenen Darlehen (e.darlehen, gebaut in
+       eigennutzer-app.js über DpDarlehenWeitere.verlauf). Der verkaufte Haus-Check der Landing hat keine Darlehen
+       und bekommt diese Seite nicht. */
+    var DL = (e.darlehen && e.darlehen.liste || []).filter(function (d) { return d && d.betrag > 0; });
+    if (DL.length) {
+      var mo = function (x) { return x ? String(x.m).padStart(2, '0') + '/' + x.y : 'offen'; };
+      var sumH = 0, sumR = 0, hatH = true;
+      var sumU = 0, hatBank = DL.some(function (d) { return d.bank; });   /* v5440h5 · Stand laut Bank */
+      DL.forEach(function (d) { if (d.rs_heute == null) hatH = false; else sumH += d.rs_heute; sumR += d.rate || 0; sumU += d.betrag || 0; });
+      var spF = ['#1a1818', gold(), '#6b6560', goldD(), '#3FA56C'];
+      var fz = '<p class="ober">' + kapNr() + ' · Deine Darlehen</p><h2>' + (hatH ? 'Heute noch ' + eur(sumH) + ' offen' : 'Deine Darlehen im Überblick') + '</h2>'
+        + '<p class="unter">Aus deinen Angaben im Reiter Finanzierung, Stand ' + esc(e.darlehen.stand || '') + '. Gerechnet Monat für Monat ' + (hatBank ? 'ab dem Stand laut deiner Bank' : 'mit deinen Konditionen') + ', nach der Zinsbindung mit gleicher Rate weiter.</p>'
+        + '<table class="eng"><tr><th></th>' + DL.map(function (d, i) { return '<th class="z"><span class="ampel" style="background:' + spF[i % spF.length] + '"></span>' + esc(d.bez) + '</th>'; }).join('') + '</tr>';
+      var dzeile = function (l, klein, f) { return '<tr><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + DL.map(function (d) { return '<td class="z">' + f(d) + '</td>'; }).join('') + '</tr>'; };
+      fz += dzeile(hatBank ? 'Betrag ursprünglich' : 'Betrag', '', function (d) { return eur(d.betrag) + '<small>ab ' + mo(d.start) + '</small>'; })
+        + dzeile('Zins fest', '', function (d) { return pct(d.zins, 2); })
+        + dzeile('Rate im Monat', '', function (d) { return eur(d.rate, 2) + (d.rate_bank ? '<small>laut Bank</small>' : ''); })
+        + (hatH ? dzeile('Restschuld heute', '', function (d) { return eur(d.rs_heute) + (d.bank && d.rs_heute_bank ? '<small>laut Bank, Stand ' + mo(d.bank.am) + '</small>' : d.bank ? '<small>ab Stand laut Bank ' + mo(d.bank.am) + '</small>' : ''); }) : '')
+        + dzeile('Zinsbindung bis', '', function (d) { return mo(d.bindung_bis); })
+        + dzeile('Restschuld am Ende der Zinsbindung', '', function (d) { return eur(d.rs_bindung); })
+        + dzeile('Anschluss ab', '', function (d) { return d.anschluss ? mo(d.anschluss_ab) : 'keiner'; })
+        + dzeile('Zins im Anschluss', 'Annahme', function (d) { return d.anschluss ? pct(d.anschluss.zins, 2) + '<small>' + (d.anschluss.herkunft === 'eingetragen' ? 'am Darlehen eingetragen' : 'indikativ' + (d.anschluss.bindj ? ', ' + d.anschluss.bindj + ' Jahre fest' : '')) + '</small>' : 'keiner'; })
+        + dzeile('Tilgung im Anschluss', '', function (d) { return d.anschluss ? (d.anschluss.deckt ? pct(d.anschluss.tilg, 2) : 'Rate deckt den Zins nicht') : 'keiner'; })
+        + dzeile('Schuldenfrei', 'bei dieser Annahme', function (d) { return d.schuldenfrei ? mo(d.schuldenfrei) : 'nicht absehbar'; })
+        + dzeile('Sondertilgung erlaubt', '', function (d) { return d.st_pct > 0 ? pct(d.st_pct, 0) + ' im Jahr' : 'keine Angabe'; })
+        + (DL.length > 1 ? '<tr class="summe"><td>Zusammen</td><td class="z" colspan="' + DL.length + '">' + (hatBank ? 'ursprünglich ' + eur(sumU) + ', ' : '') + (hatH ? eur(sumH) + ' offen, ' : '') + eur(sumR, 2) + ' Rate im Monat</td></tr>' : '')
+        + '</table>';
+      /* Diagramm: Restschuld je Darlehen am Jahresende, ab heute */
+      /* x = Zeitpunkt in Jahren (Jahr + (Monat - 1) / 12). Start: heute mit der Restschuld heute, danach je 1. Januar die
+         Restschuld vom 31.12. des Vorjahres (Jahresreihe des Kerns). */
+      var j0 = e.darlehen.heute_jahr || new Date().getFullYear(), m0 = e.darlehen.heute_monat || 1, x0 = j0 + (m0 - 1) / 12, j1 = j0 + 1;
+      DL.forEach(function (d) { (d.reihe || []).forEach(function (p) { if (p.rs > 0.5 && p.y + 2 > j1) j1 = p.y + 2; }); });
+      j1 = Math.min(j1, j0 + 40);
+      var rsJ = function (d, y) { var p = (d.reihe || []).filter(function (q) { return q.y === y; })[0]; return p ? p.rs : (d.reihe && d.reihe.length && y > d.reihe[d.reihe.length - 1].y ? 0 : d.betrag); };
+      var punkte = function (d) { var P = [[x0, d.rs_heute != null ? d.rs_heute : rsJ(d, j0 - 1)]]; for (var y = j0 + 1; y <= j1; y++) P.push([y, rsJ(d, y - 1)]); return P; };
+      var mxR = 0; DL.forEach(function (d) { punkte(d).forEach(function (p) { mxR = Math.max(mxR, p[1]); }); });
+      if (j1 > x0 && mxR > 0) {
+        var Wd = 640, Hd = 170, Ld = 46, Rd = 16, Td = 18, Bd = 24, stR = mxR > 100000 ? 25000 : mxR > 40000 ? 10000 : 5000, topR = Math.ceil(mxR / stR) * stR;
+        var Xd = function (x) { return Ld + (x - x0) / (j1 - x0) * (Wd - Ld - Rd); }, Yd = function (v) { return Td + (1 - v / topR) * (Hd - Td - Bd); };
+        var sd = '';
+        for (var vv = 0; vv <= topR + 1; vv += stR) sd += '<line x1="' + Ld + '" x2="' + (Wd - Rd) + '" y1="' + Yd(vv).toFixed(1) + '" y2="' + Yd(vv).toFixed(1) + '" stroke="#ece7dc"/><text x="' + (Ld - 6) + '" y="' + (Yd(vv) + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + zahl(vv / 1000) + '</text>';
+        var tJ = j1 - j0 > 20 ? 5 : j1 - j0 > 8 ? 2 : 1;
+        for (var yy = j0 + 1; yy <= j1; yy += tJ) sd += '<text x="' + Xd(yy).toFixed(1) + '" y="' + (Hd - 8) + '" text-anchor="middle" font-size="10" fill="#6b6560" font-family="JetBrains Mono">' + yy + '</text>';
+        DL.forEach(function (d, i) {
+          sd += '<path d="' + punkte(d).map(function (p, k) { return (k ? 'L' : 'M') + Xd(p[0]).toFixed(1) + ' ' + Yd(p[1]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + spF[i % spF.length] + '" stroke-width="2.4"/>';
+          var xa = d.anschluss && d.anschluss_ab ? d.anschluss_ab.y + (d.anschluss_ab.m - 1) / 12 : null;
+          if (xa != null && xa > x0 && xa < j1) sd += '<line x1="' + Xd(xa).toFixed(1) + '" x2="' + Xd(xa).toFixed(1) + '" y1="' + Td + '" y2="' + (Hd - Bd) + '" stroke="' + spF[i % spF.length] + '" stroke-dasharray="3 3" opacity=".7"/>';
+        });
+        sd += '<text x="' + Ld + '" y="10" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Restschuld in Tsd. €, gestrichelt der Beginn des Anschlusses</text>';
+        fz += '<h3>Restschuld im Verlauf</h3><svg class="chart" viewBox="0 0 ' + Wd + ' ' + Hd + '">' + sd + '</svg>';
+      }
+      /* v5440h5b · Satz zum indikativen Zins je Zinsbindung, mit Stand (keine Quelle nach außen) */
+      var datD = function (iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; };
+      var anS = [];
+      DL.forEach(function (d) { var a = d.anschluss; if (!a || a.herkunft === 'eingetragen') return;
+        var t = 'Anschluss ' + (DL.length > 1 ? esc(d.bez) + ' ' : '') + 'angenommen zum heutigen indikativen Zins für ' + (a.bindj || 10) + ' Jahre Zinsbindung (' + pct(a.zins, 2) + (a.stand ? ', Stand ' + datD(a.stand) : '') + ').';
+        if (anS.indexOf(t) < 0) anS.push(t); });
+      fz += '<div class="box"><b>Anschluss ist eine Annahme.</b> ' + (anS.length ? anS.join(' ') + ' Wir wählen die Zinsbindung, die der Restlaufzeit ab dem Anschluss am nächsten liegt. ' : '') + 'Nach der Zinsbindung rechnen wir mit ' + (DL.some(function (d) { return d.anschluss && d.anschluss.herkunft !== 'eingetragen'; }) ? 'diesem Zins' : 'dem Zins, der am Darlehen eingetragen ist') + ' und derselben Rate wie heute. '
+        + 'Steht dein echter Anschluss fest, trägst du Zins und Rate am Darlehen im Reiter Finanzierung ein, dann rechnet dieser Bericht damit. Sondertilgungen rechnen wir nicht ein. Jede Sondertilgung senkt die Restschuld und bringt das Ende nach vorn.</div>'
+        + '<p class="quelle">Keine Finanzierungszusage und kein Angebot. Maßgeblich sind die Unterlagen deiner Bank.</p>';
+      seite('Deine Darlehen', fz, 'Deine Darlehen: Restschuld, Zinsbindung und Anschluss');
+    }
 
     /* 9 · Zustand */
     var HZ = LB.heizung || {};

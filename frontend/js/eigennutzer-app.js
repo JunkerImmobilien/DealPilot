@@ -69,7 +69,8 @@
     + 'body.eig-obj #inv_hint_verm,body.eig-obj #inv_tax_optionen{display:none!important}'
     + '#inv_hint_eigen{display:none}body.eig-obj #inv_hint_eigen{display:block!important}'
     + '.eig-nur{display:none}body.eig-obj .eig-nur{display:inline!important}body.eig-obj .eig-aus{display:none!important}'
-    + '.sb-card-eigen .sbc-kp-row::after{content:"Selbst genutzt";margin-left:8px;padding:1px 8px;border-radius:999px;font:600 10px Inter,sans-serif;background:rgba(127,127,127,.16);color:inherit;opacity:.85;white-space:nowrap;align-self:center}'
+    /* v5420e5 · Marcel 30.11.2026: „das ‚selbst genutzt‘ muss nicht in der Objekt Kartei im menü stehen“. Hier stand
+       das Etikett .sb-card-eigen .sbc-kp-row::after "Selbst genutzt". Sortieren und Filtern nach Nutzung bleiben (storage.js). */
     + 'nav.tabs.eig-tabs{display:none}body.eig-obj nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
     + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
     + '.eig-schalter{display:inline-flex;gap:2px;align-items:center;padding:3px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06)}'
@@ -116,7 +117,27 @@
     var K = (window.State && State.kpis) || {};
     var d1 = num(K.d1) != null ? num(K.d1) : feld('d1'), z = num(K.d1z_pct) != null ? num(K.d1z_pct) : feld('d1z'), t = num(K.d1t_pct) != null ? num(K.d1t_pct) : feld('d1t');
     var rateJ = (num(K.zins_j) || 0) + (num(K.tilg_j) || 0);
-    return { d1: d1, zins: z, tilg: t, bindj: (window.State && State.bindj) || feld('d1_bindj') || 10, rate: rateJ > 0 ? rateJ / 12 : (d1 && z != null && t != null ? d1 * (z + t) / 1200 : null),
+    /* v5410h3 · mehrere Darlehen (Darlehen II, weitere): Summe als Darlehen, Zins und Tilgung nach Betrag gewichtet, damit
+       Darlehen x (Zins + Tilgung) dieselbe Rate ergibt wie der Reiter Finanzierung (zins_j + tilg_j). Gemessen 2026-1132:
+       Haus-Bericht mit 87.000 € und 337 € Rate statt 185.600 € und 773 €, Eigenkapital negativ. */
+    var dSum = num(K.d_total), mehrere = false;
+    if (dSum != null && d1 != null && dSum > d1 + 0.5) {
+      mehrere = true;
+      if (rateJ > 0 && num(K.zins_j) != null) { z = num(K.zins_j) / dSum * 100; t = num(K.tilg_j) / dSum * 100; }
+      d1 = dSum;
+    }
+    /* v5440h5 · Stand laut Bank: die Rate im Bericht (Leistbarkeit, Kachel Rate) ist die Summe der Raten laut Bank
+       (ohne eigene Rate die rechnerische). Tilgung so, dass Darlehen x (Zins + Tilgung) diese Rate ergibt. */
+    try {
+      var rb = 0, hatB = false;
+      [['d1', true], ['d2', (function () { var c = $('d2_enable'); return !!(c && c.checked); })()]].forEach(function (p) {
+        var b = p[1] && feld(p[0]) > 0 ? bankStandFeld(p[0]) : null;
+        if (b) hatB = true;
+        if (p[1] && feld(p[0]) > 0) rb += b && b.rate > 0 ? b.rate : feld(p[0]) * ((feld(p[0] + 'z') || 0) + (val(p[0] + '_type') === 'tilgungsaussetzung' ? 0 : (feld(p[0] + 't') || 0))) / 1200;
+      });
+      if (hatB && rb > 0 && d1 > 0 && z != null && !(num(K.d_total) > (feld('d1') || 0) + (feld('d2') || 0) + 0.5)) { t = rb * 1200 / d1 - z; rateJ = rb * 12; }
+    } catch (x) {}
+    return { d1: d1, mehrere: mehrere, zins: z, tilg: t, bindj: (window.State && State.bindj) || feld('d1_bindj') || 10, rate: rateJ > 0 ? rateJ / 12 : (d1 && z != null && t != null ? d1 * (z + t) / 1200 : null),
       rs: window.State && num(State.rs) != null ? num(State.rs) : null, rate_an: num(K.rate_an_m), anschl_z: feld('anschl_z'), ek: num(K.ek) != null ? num(K.ek) : feld('ek'), gi: num(K.gi) };
   }
   function eingabe() {
@@ -126,7 +147,7 @@
       keller: /^[01]$/.test(val('nhk_geschosse')) ? 'ja' : /^[23]$/.test(val('nhk_geschosse')) ? 'nein' : null, dach: val('nhk_dach') || null,
       zustand: { stufe: zstufe(mp), mod_punkte: mp, energieklasse: val('ds2_energie') || null }, energieklasse: val('ds2_energie') || null,
       sanierung: feld('san') || 0,
-      netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj };
+      netto: HH.netto, zins_eigen: F.zins, tilgung: F.tilg, bindung: F.bindj, zins_text: F.mehrere ? 'Mittel deiner Darlehen' : null };
     /* Darlehen des Objekts: Eigenkapital so ansetzen, dass der Kern dasselbe Darlehen rechnet wie der Reiter Finanzierung */
     try {
       var E = window.DpEigennutzerKern, gr = window.DealPilotGrest && DealPilotGrest.forPlz ? DealPilotGrest.forPlz(plz) : null;
@@ -140,7 +161,21 @@
       _nkO.gnotkg = val('nk_gn_modus') === 'auto';
       if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp - _nkO.summe) < 5) _nkO.summe = num(State._akKpNk) - kp;
       if (_nkO.summe > 0) e.nebenkosten_eur = _nkO;
-      if (E && kp > 0 && F.d1 != null) { var nk = _nkO.summe > 0 ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null); e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1); }
+      /* v5410h3 · Kaufnebenkosten 0 € im Objekt sind eine Angabe, kein Fehlen (Kern rechnet sonst eigene dazu) */
+      else if (window.State && num(State._akKpNk) != null && kp > 0 && Math.abs(num(State._akKpNk) - kp) < 5) { _nkO.summe = 0; _nkO.objekt = true; e.nebenkosten_eur = _nkO; }
+      if (E && kp > 0 && F.d1 != null) {
+        var nk = (_nkO.summe > 0 || _nkO.objekt) ? _nkO : E.nebenkosten(kp, F.d1, e.grest_pct, null);
+        e.ek = Math.max(0, kp + nk.summe + e.sanierung - F.d1);
+        /* v5440h6 · eingetragenes Eigenkapital (Reiter Finanzierung, Feld ek) hat Vorrang. Im Bestand mit Anschlussfinanzierung
+           ist die heutige Darlehenssumme nicht die Kauffinanzierung: gemessen 2026-1132 rechnete der Bericht das Eigenkapital
+           aus den Darlehen von heute zurück (Kaufseite falsch). Darlehen beim Kauf = Kosten minus Eigenkapital. Die Rate
+           bleibt die echte Rate von heute (Leistbarkeit): Tilgung so, dass Darlehen beim Kauf x (Zins + Tilgung) diese Rate
+           ergibt (Kern kaufEk). */
+        if (typeof E.kaufEk === 'function') {
+          var KE = E.kaufEk({ kosten: kp + nk.summe + e.sanierung, ek_abgeleitet: e.ek, ek_eingetragen: feld('ek'), rate_monat: F.rate, zins_pct: F.zins });
+          if (KE.eingetragen) { e.ek = KE.ek; e.tilgung = KE.tilgung_pct; e.ek_eingetragen = true; }
+        }
+      }
       else e.ek = F.ek || 0;
     } catch (x) { e.ek = F.ek || 0; }
     return e;
@@ -355,8 +390,8 @@
       var rs = F.rs, ra = F.rate_an, az = F.anschl_z;
       var szen = rs > 0 && F.tilg != null ? [az || null, (F.zins || 0) + 1, (F.zins || 0) + 2].filter(function (z, i, a) { return z != null && a.indexOf(z) === i; }).map(function (z) { return zeile('Anschluss zu ' + pz(z, 2), '', eur(rs * (z + F.tilg) / 1200)); }).join('') : '';
       return '<div class="eig-grid zwei">'
-        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', '', F.d1 > 0 ? eur(F.d1) : 'keines')
-          + (F.d1 > 0 ? zeile('Zins', 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', 'anfänglich', pz(F.tilg, 1)) + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen : zeile('Rate im Monat', 'Kauf ohne Darlehen', 'keine', 1)) + '</table>'
+        + karte('Darlehen und Rate', '<table class="eig-tab">' + zeile('Darlehen', F.mehrere ? 'alle Darlehen zusammen' : '', F.d1 > 0 ? eur(F.d1) : 'keines')
+          + (F.d1 > 0 ? zeile('Zins', (F.mehrere ? 'Mittel, ' : '') + 'fest für ' + F.bindj + ' Jahre', pz(F.zins, 2)) + zeile('Tilgung', F.mehrere ? 'Mittel, anfänglich' : 'anfänglich', pz(F.tilg, 1)) + zeile('Rate im Monat', '', eur(F.rate), 1) + zeile('Restschuld nach ' + F.bindj + ' Jahren', '', eur(rs)) + szen : zeile('Rate im Monat', 'Kauf ohne Darlehen', 'keine', 1)) + '</table>'
           + (F.d1 == null ? '<p class="eig-hinweis">Unten im Reiter Finanzierung das Darlehen eintragen.</p>' : !(F.d1 > 0) ? '<p class="eig-hinweis">Ohne Darlehen gekauft. Für eine Finanzierung unten im Reiter Finanzierung das Darlehen eintragen.</p>' : ''))
         + karte('Leistbarkeit', '<label class="eig-lbl" for="eig_netto">Netto-Haushaltseinkommen im Monat</label><input id="eig_netto" class="eig-in" inputmode="decimal" placeholder="z. B. 5.200" value="' + (HH.netto != null ? esc(HH.netto.toLocaleString('de-DE')) : '') + '">'
           + (L ? '<p>' + (L.quote != null ? 'Rate und alle Wohnkosten liegen bei <b>' + pz(L.quote, 0) + '</b> vom Netto. ' + ampelPill(L.ampel) : 'Netto eintragen, dann rechnen wir die Belastung. Gut tragbar bis 40 %, knapp bis 50 %.') + '</p>'
@@ -412,6 +447,68 @@
     if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
   }
 
+  /* ── v5420h4 · Darlehen für den Bericht (Seite „Deine Darlehen“) ─────────
+     Je Darlehen aus dem Reiter Finanzierung der Verlauf über den Kern DpDarlehenWeitere.verlauf (Bindung,
+     danach Anschluss mit gleicher Rate). Anschlusszins: der am Darlehen eingetragene (Haken „eigene
+     Anschlussfinanzierung“ und Zins), sonst der Bauzins von heute für die Beleihung am Ende der Bindung. */
+  function monatAus(s) {
+    var m = String(s || '').trim().match(/^(\d{1,2})[.\/](\d{4})$/); if (m) return { y: +m[2], m: +m[1] };
+    m = String(s || '').trim().match(/^\d{1,2}\.(\d{1,2})\.(\d{4})$/); if (m) return { y: +m[2], m: +m[1] };   /* v5440h5 · TT.MM.JJJJ wie im Kontoauszug */
+    m = String(s || '').trim().match(/^(\d{4})-(\d{1,2})/); return m ? { y: +m[1], m: +m[2] } : null;
+  }
+  /* v5440h5 · Stand laut Bank aus dem Reiter Finanzierung (Felder dN_bank_rs, dN_bank_am, dN_bank_rate,
+     dN_bind_bis). Ohne Restschuld und Monat kein Stand: dann rechnet der Kern ab Auszahlung wie bisher. */
+  function bankStandFeld(d) {
+    var rs = feld(d + '_bank_rs'), am = monatAus(val(d + '_bank_am'));
+    if (!(rs > 0) || !am) return null;
+    return { rs: rs, am: am, rate: feld(d + '_bank_rate'), bind_bis: monatAus(val(d + '_bind_bis')) };
+  }
+  function darlehenAufstellung(wert) {
+    var K = window.DpDarlehenWeitere; if (!K || typeof K.verlauf !== 'function') return null;
+    var jetzt = new Date(), heute = { y: jetzt.getFullYear(), m: jetzt.getMonth() + 1 };
+    var start1 = monatAus(val('d1_auszahl'));
+    if (!start1) { try { start1 = monatAus(window.DealPilotAnteilig && DealPilotAnteilig.getFinanzierungStartDate ? DealPilotAnteilig.getFinanzierungStartDate() : ''); } catch (x) {} }
+    var an = function (id) { var c = $(id); return !!(c && c.checked); };
+    var roh = [];
+    if (feld('d1') > 0) roh.push({ bez: 'Darlehen I', betrag: feld('d1'), zins: feld('d1z'), tilg: val('d1_type') === 'tilgungsaussetzung' ? 0 : feld('d1t'),
+      art: val('d1_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d1_bindj') || 10, start: start1,
+      anschl_zins: an('d1_anschl_enable') ? feld('anschl_z') : null, st_pct: feld('d1_st_pct'), bank: bankStandFeld('d1') });
+    if (an('d2_enable') && feld('d2') > 0) roh.push({ bez: 'Darlehen II', betrag: feld('d2'), zins: feld('d2z'), tilg: val('d2_type') === 'tilgungsaussetzung' ? 0 : feld('d2t'),
+      art: val('d2_type') === 'tilgungsaussetzung' ? 'tilgungsaussetzung' : 'annuitaet', bindj: feld('d2_bindj') || 10, start: monatAus(val('d2_auszahl')) || start1,
+      anschl_zins: an('d2_anschl_enable') ? feld('d2_az') : null, st_pct: feld('d2_st_pct'), bank: bankStandFeld('d2') });
+    try {
+      K.lesen(val('darlehen_weitere')).forEach(function (x, i) {
+        roh.push({ bez: K.name(x, i), betrag: x.betrag, zins: x.zins, tilg: x.tilg, art: x.art, bindj: x.bindj || 10,
+          start: x.start_jahr ? { y: x.start_jahr, m: 1 } : start1 });
+      });
+    } catch (x) {}
+    roh = roh.filter(function (x) { return x.start; });
+    if (!roh.length) return null;
+    /* Bauzins heute zur Beleihung am Ende der Bindung (Summe der Restschulden gegen den Wert), 10 Jahre */
+    var vor = roh.map(function (x) { return K.verlauf(x, { heute: heute }); }).filter(Boolean);
+    var rsB = vor.reduce(function (s, v) { return s + (v.rs_bindung || 0); }, 0);
+    var ltv = wert > 0 ? rsB / wert * 100 : 80, mz = null;
+    try { if (D && typeof D.zinsFn === 'function') mz = num(D.zinsFn(ltv, 10)); } catch (x) {}
+    /* v5440h5b · Marcel 30.11.2026: „wir können doch auf unsere indikativen Zinsen zurückgreifen“. Der Anschluss nimmt
+       den indikativen Zins der App (D.zinsFn, /market-rates/bauzins, Beleihungsstufe aus dem Auslauf) zu der
+       Zinsbindung, die der Restlaufzeit ab Anschluss am nächsten liegt (bei Gleichstand die kürzere). Erst mit 10 Jahren
+       rechnen, daraus die Restlaufzeit, dann einmal mit der gewählten Bindung nachrechnen. Der Kern bekommt nur den Zins. */
+    var BIND = (D && D.zinsBindungen && D.zinsBindungen.length ? D.zinsBindungen : [5, 10, 15, 20]);
+    var zinsZu = function (bj) { try { return D && typeof D.zinsFn === 'function' ? num(D.zinsFn(ltv, bj)) : null; } catch (x) { return null; } };
+    var naechste = function (jahre) { var b = 10, d0 = Infinity; BIND.forEach(function (x) { var dd = Math.abs(x - jahre); if (dd < d0 - 1e-9) { d0 = dd; b = x; } }); return b; };
+    var liste = roh.map(function (x) {
+      var v = K.verlauf(x, { heute: heute, marktzins: mz });
+      if (!v || !v.anschluss || v.anschluss.herkunft !== 'annahme' || !mz) return v;
+      var bj = 10;
+      if (v.schuldenfrei && v.anschluss_ab) bj = naechste((v.schuldenfrei.y * 12 + v.schuldenfrei.m - v.anschluss_ab.y * 12 - v.anschluss_ab.m + 1) / 12);
+      var z2 = bj !== 10 ? zinsZu(bj) : mz;
+      if (z2 && z2 !== mz) v = K.verlauf(x, { heute: heute, marktzins: z2 });
+      if (v && v.anschluss) { v.anschluss.bindj = bj; v.anschluss.stand = D && D.zinsStand || null; }
+      return v;
+    }).filter(Boolean);
+    return { liste: liste, heute_jahr: heute.y, heute_monat: heute.m, marktzins: mz, zins_stand: D && D.zinsStand || null, stand: String(heute.m).padStart(2, '0') + '/' + heute.y };
+  }
+
   /* ── PDF ───────────────────────────────────────────────────────────── */
   function pdf() {
     var btn = $('eig_pdf'), msg = $('eig_pdf_msg');
@@ -419,6 +516,7 @@
     btn.disabled = true; if (msg) msg.textContent = 'Der Bericht wird gebaut …';
     var e = eingabe(), FL = foerderListe();
     var W = wertInfo(); e.wert = W ? { betrag: W.betrag } : null;
+    try { e.darlehen = darlehenAufstellung(W ? W.betrag : null); } catch (x) { e.darlehen = null; }   /* v5420h4 */
     var bericht = B && B.verfuegbar ? B : {};
     if (!bericht.wert && W) bericht = Object.assign({}, bericht, { wert: { verfuegbar: true, vollstaendig: false, betrag: W.betrag, verfahren: null } });
     DpHausCheckAblauf.html({ e: e, d: D || {}, bericht: bericht, adresse: adresse(),

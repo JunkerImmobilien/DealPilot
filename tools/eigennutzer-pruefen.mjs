@@ -161,6 +161,115 @@ ok(texte.every((t) => !/[–—;]/.test(t)), 'Kundentext ohne – — ;');
   const demoNk = K.rechne({ kp: 310000, wfl: 130, bj: 1998, ek: 100000, netto: 5200, objektart: 'efh' }, { zinsFn: () => 4.09, mieteQm: 7.3, makro: 60, leer: 'gut', nebenkosten: { qm: 1.09, ortsgenau: ['grundsteuer'] } });
   ok(demoNk.ok, 'nn6: Demo-Adapter nimmt d.nebenkosten an');
 }
+/* 13 · v5420h4 · Darlehen im Bestand: DpDarlehenWeitere.verlauf (Bindung, Anschluss mit gleicher Rate) und die Seite
+   „Deine Darlehen“ im Haus-Bericht. Prüfmaß: zwei Darlehen aus Bankunterlagen vom 30.11.2026 (Rate, Restschuld heute,
+   Restschuld am Ende der Zinsbindung, schuldenfrei bei gleichem Zins). */
+{
+  const cx = { console, Math, Number, String, Array, Object, Date, isFinite, JSON, location: { hostname: 'x', origin: 'http://x' },
+    fetch: () => Promise.reject(new Error('kein Netz')), FileReader: function () {},
+    /* h7 · besichtigung.js hängt beim Laden einen change-Lauscher an document */
+    document: { addEventListener() {}, getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, createElement() { return { style: {}, appendChild() {} }; }, head: { appendChild() {} }, body: { appendChild() {} }, readyState: 'complete' } };
+  cx.globalThis = cx; cx.window = cx; vm.createContext(cx);
+  for (const f of ['score-tiers.js', 'gnotkg.js', 'eigennutzer-kern.js', 'darlehen-weitere.js', 'besichtigung.js', 'haus-check-pdf.js', 'haus-check-ablauf.js']) {
+    vm.runInContext(fs.readFileSync(path.join(W, 'frontend', 'js', f), 'utf8'), cx, { filename: f });
+  }
+  const DW = cx.DpDarlehenWeitere, heute = { y: 2026, m: 11 };
+  /* Bank: Rate 435,48 €, Restschuld 52.376,24 € (11/2026, vor der Rate), schuldenfrei bei 1,30 % 07/2037 (eigene Rechnung, Bank 08/2036 mit Sondertilgung) */
+  const a1 = DW.verlauf({ bez: 'Darlehen I', betrag: 56141.16, zins: 1.30, tilg: 8.0083, bindj: 2, start: { y: 2026, m: 1 }, st_pct: 5 }, { heute, marktzins: 3.95 });
+  ok(nah(a1.rate, 435.48, 0.01) && nah(a1.rs_heute, 52376.24, 0.05), 'h4: Darlehen I Rate 435,48 € und Restschuld heute 52.376,24 € (' + a1.rs_heute.toFixed(2) + ')');
+  ok(a1.bindung_bis.y === 2027 && a1.bindung_bis.m === 12 && a1.anschluss_ab.y === 2028 && a1.anschluss_ab.m === 1, 'h4: Zinsbindung bis 12/2027, Anschluss ab 01/2028');
+  ok(a1.anschluss && a1.anschluss.herkunft === 'annahme' && a1.anschluss.zins === 3.95 && nah(a1.anschluss.rate, a1.rate, 1e-9), 'h4: Anschluss ohne eingetragenen Zins = Bauzins heute als Annahme, gleiche Rate');
+  ok(nah(a1.anschluss.tilg, a1.rate * 12 / a1.rs_bindung * 100 - 3.95, 1e-9), 'h4: Tilgung im Anschluss aus gleicher Rate');
+  const a2 = DW.verlauf({ bez: 'Darlehen II', betrag: 33959.82, zins: 1.65, tilg: 7.0091, bindj: 2, start: { y: 2026, m: 10 }, anschl_zins: 1.65 }, { heute, marktzins: 3.95 });
+  ok(nah(a2.rs_heute, 33761.46, 0.05) && nah(a2.rs_bindung, 29123.27, 0.10), 'h4: Darlehen II heute 33.761,46 €, Ende Bindung 29.123,27 € wie die Bank (' + a2.rs_bindung.toFixed(2) + ')');
+  ok(a2.anschluss.herkunft === 'eingetragen' && a2.anschluss.zins === 1.65, 'h4: eingetragener Anschlusszins geht vor dem Bauzins');
+  ok(a2.schuldenfrei && a2.schuldenfrei.y === 2039 && a2.schuldenfrei.m === 7, 'h4: Darlehen II schuldenfrei 07/2039 wie die Bank (' + JSON.stringify(a2.schuldenfrei) + ')');
+  const mp = DW.monatsplan({ betrag: 56141.16, zins: 1.30, tilg: 8.0083 }, 10);
+  ok(nah(mp[9].rs, a1.rs_heute, 1e-6), 'h4: verlauf und monatsplan rechnen dieselbe Schleife');
+  ok(a1.reihe.length && a1.reihe[a1.reihe.length - 1].rs === 0 && a1.reihe[0].y === 2026, 'h4: Jahresreihe bis zur Restschuld 0');
+  const nie = DW.verlauf({ betrag: 100000, zins: 2, tilg: 1, bindj: 10, start: { y: 2020, m: 1 } }, { heute, marktzins: 12 });
+  ok(nie.anschluss && nie.anschluss.deckt === false && nie.schuldenfrei === null, 'h4: Rate deckt den Anschlusszins nicht, kein Schuldenfrei-Datum');
+  ok(DW.verlauf({ betrag: 1000, zins: 1, tilg: 2 }, {}) === null, 'h4: ohne Auszahlungsmonat kein Verlauf');
+  const e = { kp: 220000, wfl: 140, bj: 2007, plz: '32278', objektart: 'efh', ek: 10000, zins_eigen: 1.46, tilgung: 3.5, bindung: 10 };
+  const d = { zinsFn: () => 3.6, mieteQm: 7.5, makro: 55, leer: 'gut', bev: 0.1, gebiet: 'Test' };
+  const mit = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [a1, a2], heute_jahr: 2026, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const ohne = await cx.DpHausCheckAblauf.html({ e, d, bericht: {}, adresse: 'Musterweg 1' });
+  const kap = mit.html.slice(mit.html.indexOf('· Deine Darlehen'), mit.html.indexOf('Maßgeblich sind die Unterlagen deiner Bank'));
+  ok(/Deine Darlehen/.test(mit.html) && !/Deine Darlehen/.test(ohne.html), 'h4: Seite „Deine Darlehen“ nur mit Darlehen aus der App, Haus-Check der Landing ohne');
+  ok(/Heute noch 86\.138 € offen/.test(kap) && /680,53 €/.test(kap) && /<svg class="chart"/.test(kap), 'h4: Summe heute, Gesamtrate und Diagramm Restschuldverlauf');
+  ok(/Annahme/.test(kap) && /trägst du Zins und Rate am Darlehen/.test(kap), 'h4: Anschluss als Annahme, mit Weg zum echten Anschluss');
+  const txt = kap.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ');
+  ok(!/[–—;]/.test(txt) && !/\b(ING|Sparkasse|Volksbank|garantiert|sicher)\b/i.test(txt), 'h4: Kundentext ohne Gedankenstrich, Semikolon, Banknamen und Garantie');
+
+  /* 14 · v5440h5 · Stand laut Bank: ursprünglicher Betrag und Auszahlung bleiben, gerechnet ab der Restschuld laut Bank.
+     Prüfmaß wie oben: Bankunterlagen vom 30.11.2026 (Restschuld vor der Rate 11/2026, Rate, Zinsbindung bis). */
+  const b1 = DW.verlauf({ bez: 'Darlehen I', betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 }, st_pct: 5,
+    bank: { rs: 52376.24, am: { y: 2026, m: 11 }, rate: 435.48, bind_bis: { y: 2027, m: 12 } } }, { heute, marktzins: 3.95 });
+  const b2 = DW.verlauf({ bez: 'Darlehen II', betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 }, st_pct: 5,
+    bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }, { heute, marktzins: 3.95 });
+  ok(b1.betrag === 98600 && b1.start.y === 2017 && b2.betrag === 87000, 'h5: ursprünglicher Betrag und Auszahlung bleiben (98.600 € und 87.000 € ab 2017)');
+  ok(b1.rate === 435.48 && b2.rate === 245.05 && b1.rate_bank && b2.rate_bank, 'h5: Rate laut Bank, nicht Betrag x (Zins + Tilgung)');
+  ok(b1.rs_heute === 52376.24 && b2.rs_heute === 33761.46 && b1.rs_heute_bank, 'h5: Restschuld heute = Stand laut Bank');
+  ok(nah(b1.rs_bindung, a1.rs_bindung, 1) && nah(b2.rs_bindung, 29123.27, 0.10), 'h5: Ende der Zinsbindung wie der Behelf von h4, Darlehen II wie die Bank (' + b2.rs_bindung.toFixed(2) + ')');
+  ok(b1.bindung_bis.y === 2027 && b1.bindung_bis.m === 12 && b2.anschluss_ab.y === 2028 && b2.anschluss_ab.m === 10, 'h5: Zinsbindung bis aus dem Bankstand (12/2027, Anschluss II ab 10/2028)');
+  ok(b1.reihe[0].y === 2026 && b1.reihe.every(function (p) { return p.rs != null; }), 'h5: vor dem Stand wird nicht zurückgerechnet, Reihe ab 2026');
+  const g2 = DW.verlauf({ betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 }, bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }, { heute, marktzins: 1.65 });
+  ok(g2.schuldenfrei && g2.schuldenfrei.y === 2039 && g2.schuldenfrei.m === 7, 'h5: Darlehen II bei gleichem Zins schuldenfrei 07/2039 wie die Bank');
+  const ohneB = DW.verlauf({ betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 } }, { heute, marktzins: 3.95 });
+  const leerB = DW.verlauf({ betrag: 98600, zins: 1.30, tilg: 4, bindj: 10, start: { y: 2017, m: 10 }, bank: { rs: '', am: null } }, { heute, marktzins: 3.95 });
+  ok(JSON.stringify(ohneB) === JSON.stringify(leerB) && !ohneB.bank && ohneB.reihe[0].y === 2017, 'h5: Gegenprobe ohne Bankstand rechnet unverändert ab Auszahlung');
+  const mitB = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [b1, b2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const kapB = mitB.html.slice(mitB.html.indexOf('· Deine Darlehen'), mitB.html.indexOf('Maßgeblich sind die Unterlagen deiner Bank'));
+  ok(/Betrag ursprünglich/.test(kapB) && /98\.600 €/.test(kapB) && /87\.000 €/.test(kapB) && /ursprünglich 185\.600 €/.test(kapB), 'h5: Bericht zeigt ursprüngliche Beträge und Summe 185.600 €');
+  ok(/Heute noch 86\.138 € offen/.test(kapB) && /laut Bank, Stand 11\/2026/.test(kapB) && /680,53 €/.test(kapB) && !/90\.1\d\d €/.test(kapB), 'h5: heute 86.138 € offen laut Bank, Rate 680,53 €, keine 90.1xx €');
+  /* v5440h5b · Anschluss zum indikativen Zins der App je Zinsbindung (eigennutzer-app.js wählt die Bindung, der Kern bekommt nur den Zins) */
+  const c2 = DW.verlauf(Object.assign({}, { bez: 'Darlehen II', betrag: 87000, zins: 1.65, tilg: 3, bindj: 10, start: { y: 2017, m: 10 } },
+    { bank: { rs: 33761.46, am: { y: 2026, m: 11 }, rate: 245.05, bind_bis: { y: 2028, m: 9 } } }), { heute, marktzins: 4.15 });
+  ok(c2.anschluss.zins === 4.15 && c2.schuldenfrei.y === 2041 && c2.schuldenfrei.m === 7, 'h5b: Zins kommt als Parameter, 4,15 % → schuldenfrei 07/2041');
+  b1.anschluss.bindj = 10; b1.anschluss.stand = '2026-11-29T18:00:00Z'; c2.anschluss.bindj = 15; c2.anschluss.stand = '2026-11-29T18:00:00Z';
+  const mitZ = await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, { darlehen: { liste: [b1, c2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } }), d, bericht: {}, adresse: 'Musterweg 1' });
+  const kapZ = mitZ.html.replace(/<[^>]+>/g, ' ');
+  ok(/Anschluss Darlehen I angenommen zum heutigen indikativen Zins für 10 Jahre Zinsbindung \(3,95 %, Stand 29\.11\.2026\)\./.test(kapZ)
+    && /Darlehen II angenommen zum heutigen indikativen Zins für 15 Jahre Zinsbindung \(4,15 %, Stand 29\.11\.2026\)/.test(kapZ) && /indikativ, 15 Jahre fest/.test(kapZ), 'h5b: Satz zum indikativen Zins je Darlehen mit Bindung und Stand');
+  ok(!/Bundesbank|Bundesanleihe|Pfandbrief|Interhyp|Dr\. Klein/.test(kapZ.slice(kapZ.indexOf('Deine Darlehen'))), 'h5b: keine Quelle nach außen');
+  /* v5440h6 · Eigenkapital beim Kauf im Bestand: eingetragenes EK geht vor dem aus den Darlehen von heute abgeleiteten.
+     Muster: Kosten 220.000 €, eingetragen 10.000 €, Darlehen heute 185.600 € (abgeleitet 34.400 €), Rate heute 680,53 €. */
+  const KK = cx.DpEigennutzerKern;
+  const zM = (98600 * 1.30 + 87000 * 1.65) / 185600;
+  const ke = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 10000, rate_monat: 680.53, zins_pct: zM });
+  ok(ke.eingetragen && ke.ek === 10000 && ke.darlehen_kauf === 210000, 'h6: eingetragenes EK 10.000 € vor abgeleitetem 34.400 €, Darlehen beim Kauf 210.000 €');
+  const rk = KK.rechne({ kp: 220000, wfl: 140, bj: 2007, plz: '32278', objektart: 'efh', ek: ke.ek, zins_eigen: zM, tilgung: ke.tilgung_pct, bindung: 10,
+    nebenkosten_eur: { summe: 0, objekt: true } }, { zinsFn: () => 3.6, mieteQm: 7.5, makro: 55, leer: 'gut', bev: 0.1 });
+  ok(rk.ok && rk.darlehen === 210000 && nah(rk.rate, 680.53, 0.6), 'h6: Kern rechnet 210.000 € Darlehen und die Rate von heute 680,53 € (' + (rk.rate) + ')');
+  const ohneE = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: null, rate_monat: 680.53, zins_pct: zM });
+  ok(!ohneE.eingetragen && ohneE.ek === 34400 && ohneE.tilgung_pct === null, 'h6: Gegenprobe ohne eingetragenes EK bleibt beim abgeleiteten');
+  const gleich = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 34400, rate_monat: 680.53, zins_pct: zM });
+  ok(!gleich.eingetragen && gleich.ek === 34400, 'h6: Gegenprobe Neukauf (eingetragen = abgeleitet) unverändert');
+  const weit = KK.kaufEk({ kosten: 220000, ek_abgeleitet: 34400, ek_eingetragen: 200000, rate_monat: 680.53, zins_pct: zM });
+  ok(!weit.eingetragen, 'h6: Tilgung ausserhalb 0,5 bis 10 % bleibt beim abgeleiteten EK');
+  const eK = Object.assign({}, e, { ek: 10000, ek_eingetragen: true, darlehen: { liste: [b1, c2], heute_jahr: 2026, heute_monat: 11, stand: '11/2026' } });
+  const kH = (await cx.DpHausCheckAblauf.html({ e: eK, d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ');
+  ok(/Darlehen beim Kauf/.test(kH) && /Eigenkapital\s+(deine Angabe\s+)?(−\s+)?10\.000 €/.test(kH) && !/34\.400 €/.test(kH), 'h6: Bericht zeigt EK 10.000 € und Darlehen beim Kauf, nirgends 34.400 €');
+  const kO = (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, eK, { ek_eingetragen: false }), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ');
+  ok(!/Darlehen beim Kauf/.test(kO), 'h6: Gegenprobe ohne eingetragenes EK: Beschriftung bleibt „Darlehen“');
+  /* h7 · Nachrüstpflichten nach dem Kauf nur, wo sie greifen (GModG Fassung 29.07.2026: § 35 oberste Geschossdecke,
+     § 69 Abs. 2 bis 4 Leitungen, Kessel-Austauschpflicht und 65-%-Regel aufgehoben). Marcel 30.11.2026 zu 2026-1132. */
+  const h7tx = async (x) => (await cx.DpHausCheckAblauf.html({ e: Object.assign({}, e, x), d, bericht: {}, adresse: 'Musterweg 1' })).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const neuB = await h7tx({ bj: 2007, keller: 'nein', dach: '1' });
+  ok(/Keine Nachrüstpflicht nach dem Kauf/.test(neuB) && !/Pflicht nach dem Kauf, falls/.test(neuB) && !/Leitungen im Keller/.test(neuB) && !/\(Pflicht nach Kauf\)/.test(neuB), 'h7: Baujahr 2007 ohne Keller: keine Nachrüstpflicht, keine Keller-Leitungen, kein Prüfpunkt Pflicht nach Kauf');
+  ok(!/Feuchtigkeit im Keller/.test(neuB) && /Feuchtigkeit am Sockel und an den Außenwänden/.test(neuB), 'h7: Besichtigung ohne Keller ohne Keller-Punkt');
+  ok(!/Austauschpflicht nach 30 Jahren/.test(neuB) && !/65 % erneuerbarer Energie/.test(neuB) && /Gebäudemodernisierungsgesetz/.test(neuB) && /§ 43 GModG/.test(neuB), 'h7: keine aufgehobenen Regeln (30-Jahre-Austausch, 65 %), Stand GModG');
+  ok(!/Heizung ab 30 Jahren tauschen/.test(neuB), 'h7: Zustand Baujahr 1995 bis 2009 ohne Austausch-Satz');
+  const alt = await h7tx({ bj: 1975, keller: 'ja', dach: '2' });
+  ok(/Pflicht nach dem Kauf, falls noch nicht erledigt/.test(alt) && /oberste Geschossdecke zum unbeheizten Dachboden/.test(alt) && /leitungen im Keller, falls er unbeheizt ist/i.test(alt) && /nur, wo der Mindestwärmeschutz fehlt/.test(alt), 'h7: Altbau 1975 mit Keller und kaltem Dachboden: Pflicht mit Bedingung');
+  const unb = await h7tx({ bj: 1975, keller: null, dach: null });
+  ok(/falls darüber ein unbeheizter Dachboden liegt/.test(unb) && /etwa einem unbeheizten Keller/.test(unb) && !/Leitungen im Keller, falls er/.test(unb), 'h7: Keller und Dach unbekannt: nur als Prüfpunkt formuliert');
+  const ohneK = await h7tx({ bj: 1975, keller: 'nein', dach: '2' });
+  ok(/unbeheizten Räumen wie Garage oder Dachboden/.test(ohneK) && !/im Keller/.test(ohneK), 'h7: Altbau ohne Keller: Leitungen in unbeheizten Räumen, nicht im Keller');
+  const etw = await h7tx({ bj: 1975, objektart: 'etw', gsfl: null });
+  ok(!/Nachrüstpflicht|Pflicht nach dem Kauf/.test(etw), 'h7: ETW ohne Nachrüstpflicht-Hinweis');
+}
+
 /* 10 · Spiegel im Backend gleich der Quelle */
 const quelle = path.join(W, 'frontend', 'js', 'eigennutzer-kern.js');
 const spiegel = path.join(W, 'backend', 'src', 'generated', 'rechenkerne', 'eigennutzer-kern.js');

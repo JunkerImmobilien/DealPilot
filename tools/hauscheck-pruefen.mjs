@@ -131,6 +131,18 @@ ok(S.COUPON.id === hc.ANRECHNUNG_COUPON && S.COUPON.amount_off === 999 && S.COUP
   ok(posts.length >= 3 && posts.every((p) => !/netto|quote|leistbar/i.test(p)), 'N  kein post() trägt netto oder die Quote (' + posts.length + ' Aufrufe)');
   const pdfJs = fs.readFileSync(path.join(W, 'frontend/js/haus-check-pdf.js'), 'utf8');
   ok(/Gut tragbar ab einem Netto-Einkommen von/.test(pdfJs), 'N  PDF ohne Netto nennt das nötige Netto für grün');
+  /* v5420h4 · Seite „Deine Darlehen“ nur aus der App: die Landing gibt keine Darlehen mit, der verkaufte Haus-Check bleibt gleich */
+  const landHc = fs.readFileSync(path.join(W, 'frontend/landing/haus-check.html'), 'utf8');
+  ok(/e\.darlehen && e\.darlehen\.liste/.test(pdfJs) && /if \(DL\.length\)/.test(pdfJs), 'O  Darlehen-Seite hängt an e.darlehen.liste');
+  ok(!/darlehen\s*:/.test(landHc.replace(/<!--[\s\S]*?-->/g, '')) && !/darlehenAufstellung/.test(landHc), 'O  Landing gibt keine Darlehen an den Bericht');
+  /* v5440h5 · Stand laut Bank: Felder nur in der App hinter der Vorschau eigennutzer, Bericht kennzeichnet ihn */
+  const idx = fs.readFileSync(path.join(W, 'frontend/index.html'), 'utf8');
+  const bankBl = idx.match(/<div[^>]*eig-bankstand[^>]*>/g) || [];
+  /* D10 · auf main (Prod) fehlt die Vorschau-Oberfläche des Bankstands im Index (nur Staging); dann prüft P nur Bericht und Landing */
+  if (bankBl.length || /eig-bankstand/.test(idx)) ok(bankBl.length === 2 && bankBl.every((x) => /data-vorschau="eigennutzer"/.test(x)) && /id="d1_bank_rs"/.test(idx) && /id="d2_bind_bis"/.test(idx), 'P  Stand laut Bank je Darlehen I und II, hinter Vorschau eigennutzer');
+  ok(/hatBank \? 'Betrag ursprünglich'/.test(pdfJs) && /laut Bank, Stand/.test(pdfJs) && !/bank_rs|bankStand/.test(landHc), 'P  Bericht zeigt ursprünglichen Betrag und Stand laut Bank, Landing ohne Bankstand');
+  /* v5440h6 · „Darlehen beim Kauf“ nur, wenn EK eingetragen UND Darlehen aus der App da sind. Die Landing gibt weder ek_eingetragen noch Darlehen mit */
+  ok(/KAUF_BESTAND = !!\(O\.ek_eingetragen && e\.darlehen/.test(pdfJs) && !/ek_eingetragen|kaufEk/.test(landHc), 'Q  Kaufseite „Darlehen beim Kauf“ nur im Bestand aus der App, Landing unverändert');
   /* Gegenprobe: die alte Zeile (Netto im Body) würde rot */
   ok(!/html: htmlServer/.test("fetch(API + '/pdf', { body: JSON.stringify({ token: t, html: html, titel: x }) })"), 'N  Gegenprobe greift');
 }

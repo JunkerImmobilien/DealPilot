@@ -205,7 +205,9 @@
     /* v5250f2 · App: die Kaufnebenkosten des Objekts in Euro (Reiter Investition, Notar und Grundbuch dort nach derselben
        Gebührenordnung), statt sie hier ein zweites Mal zu rechnen (gemessen F1: 33.421 gegen 34.882 €). Die Landing gibt keine mit. */
     var nkE = e.nebenkosten_eur;
-    if (nkE && typeof nkE === 'object' && num(nkE.summe) > 0) {
+    /* v5410h3 · auch 0 € aus dem Objekt gilt (Reiter Investition mit 0 %), sonst rechnete der Kern still eigene Nebenkosten
+       dazu (gemessen 2026-1132: 25.224 € statt 0 €). Die Landing gibt keine mit. */
+    if (nkE && typeof nkE === 'object' && (num(nkE.summe) > 0 || (nkE.objekt === true && num(nkE.summe) === 0))) {
       nk = { grest: r0(num(nkE.grest) || 0), notar: r0(num(nkE.notar) || 0), grundbuch: r0(num(nkE.grundbuch) || 0), makler: r0(num(nkE.makler) || 0),
         sonstige: r0(num(nkE.sonstige) || 0), summe: r0(num(nkE.summe)), pct: r2(num(nkE.summe) / kp * 100), gnotkg: !!nkE.gnotkg, objekt: true };
     }
@@ -312,7 +314,7 @@
         heizung: { kwh_qm: heiz.kwh_qm, traeger: heiz.traeger, ct: heiz.ct, herkunft: heizHerkunft } },
       finanzierung: { zins_pct: zins, tilgung_pct: tilg, bindung_jahre: num(e.bindung_jahre) || 10, zins_herkunft: e.zins_herkunft || null, darlehen: r0(darlehen), rate: r0(rate), ltv_pct: r2(darlehen / kp * 100), bewirt: r0(bewirt), sanierung: san > 0 ? r0(san) : null },
       nebenkosten: nk,
-      miete: { vergleich_qm: vm, hauszuschlag_pct: zuschlag, qm: mieteQm != null ? r2(mieteQm) : null, monat: miete != null ? r0(miete) : null,
+      miete: { vergleich_qm: vm, hauszuschlag_pct: zuschlag || (num(e.hauszuschlag_enthalten_pct) || 0), hauszuschlag_enthalten: !zuschlag && num(e.hauszuschlag_enthalten_pct) > 0, qm: mieteQm != null ? r2(mieteQm) : null, monat: miete != null ? r0(miete) : null,
         faktor: faktor != null ? r2(faktor) : null, basis: 'Mittelwert der Vergleichsmiete' },
       kaufen_mieten: { reihe: reihe, jahr: jahr, annahmen: { wertsteigerung_pct: A.wertsteigerung_pct, mietsteigerung_pct: A.mietsteigerung_pct, anlagezins_pct: A.anlagezins_pct } },
       urteil: urteil
@@ -334,7 +336,7 @@
     var ltv0 = kp > 0 ? Math.max(0, kp * 1.1 - ek) / kp * 100 : 80;
     var bindung = [5, 10, 15, 20].indexOf(Number(e.bindung)) >= 0 ? Number(e.bindung) : 10;
     var zins = typeof d.zinsFn === 'function' ? d.zinsFn(ltv0, bindung) : num(d.zins), zinsHer = d.zinsLive ? 'tagesaktuell' : 'Durchschnitt, nicht tagesaktuell';
-    if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = 'deine Angabe'; }
+    if (num(e.zins_eigen) != null && num(e.zins_eigen) > 0 && num(e.zins_eigen) < 15) { zins = num(e.zins_eigen); zinsHer = e.zins_text ? String(e.zins_text) : 'deine Angabe'; }   /* v5410h3 · zins_text: Mittel aus mehreren Darlehen */
     var art = String(e.objektart || 'efh').toLowerCase();
     var r = rechne({ kaufpreis: kp, wfl: e.wfl, baujahr: e.bj, objektart: art, ek: ek, netto: e.netto, sanierung: e.sanierung, nebenkosten_eur: e.nebenkosten_eur,   /* v5250f2 */
       zins_pct: zins, tilgung_pct: e.tilgung, bindung_jahre: bindung, zins_herkunft: zinsHer, grest_pct: e.grest_pct, vergleichsmiete_qm: d.mieteQm,
@@ -383,7 +385,9 @@
     var z = fetch(API + '/market-rates/bauzins').then(function (r) { return r.json(); }).then(function (j) {
       var IR = j.indicativeRates || {}, st = j.stufen_ltv || { premium: 60, standard: 80, schwach: 90, voll: 100 };
       /* pp6 · Zins zur gewählten Zinsbindung (5, 10, 15, 20 Jahre), Beleihungsstufe aus dem Auslauf */
-      if (IR['10']) { d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
+      /* v5440h5b · Stand und angebotene Zinsbindungen für den Satz zum Anschluss im Haus-Bericht */
+      if (IR['10']) { d.zinsStand = j.abgerufen || null; d.zinsBindungen = Object.keys(IR).map(Number).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
+        d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
     }).catch(function () {});
     var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : '')
       /* D5 · R2 · Objektart (und Wohnungen) an die Route: Haus ab 180 m² mit Ersatzklasse, Haus-Regel des Mietspiegels */
@@ -416,8 +420,23 @@
     return fetch(base + q).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
+  /* v5440h6 · Eigenkapital beim Kauf im Bestand. Ein eingetragenes Eigenkapital geht vor dem aus den Darlehen von heute
+     abgeleiteten (Anschlussfinanzierung ist nicht die Kauffinanzierung). Darlehen beim Kauf = Kosten minus Eigenkapital,
+     Tilgung so, dass dieses Darlehen x (Zins + Tilgung) die Rate von heute ergibt. Ausserhalb 0,5 bis 10 % Tilgung bleibt
+     es beim abgeleiteten Eigenkapital (der Kern setzt sonst 2 % und die Rate stimmt nicht mehr). Liest keine Einstellung. */
+  function kaufEk(p) {
+    p = p || {};
+    var kosten = num(p.kosten), abg = num(p.ek_abgeleitet), ein = num(p.ek_eingetragen), rate = num(p.rate_monat), zins = num(p.zins_pct);
+    var aus = { ek: abg != null ? abg : 0, tilgung_pct: null, eingetragen: false, darlehen_kauf: null };
+    if (!(kosten > 0) || !(ein > 0) || abg == null || Math.abs(ein - abg) <= 1 || !(rate > 0) || zins == null) return aus;
+    var dK = Math.max(0, kosten - ein); if (!(dK > 0)) return aus;
+    var t = rate * 1200 / dK - zins;
+    if (!(t >= 0.5 && t <= 10)) return aus;
+    return { ek: ein, tilgung_pct: t, eingetragen: true, darlehen_kauf: dK };
+  }
+
   var api = { rechne: function (e, d) { return arguments.length >= 2 || (e && e.kp != null) ? rechneDemo(e, d) : rechne(e); },
-    kern: rechne, rechneDemo: rechneDemo, daten: daten, ZSTUFE: ZSTUFE, umfeld: umfeld, nebenkosten: nebenkosten, eur: eur, stufe: stufe,
+    kern: rechne, rechneDemo: rechneDemo, daten: daten, ZSTUFE: ZSTUFE, umfeld: umfeld, nebenkosten: nebenkosten, eur: eur, stufe: stufe, kaufEk: kaufEk,
     GEWICHT: GEWICHT, STANDARD: STANDARD, ARTEN: ARTEN, MFH_HINWEIS: MFH_HINWEIS, version: 'v5140nn6' };
   root.DpEigennutzerKern = api;
   root.DpEigennutzer = api;
