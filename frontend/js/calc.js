@@ -2060,6 +2060,14 @@ function _calcImmediate(){
       rs2=_jahrMonatlich(rs2, d2z, d2_rate_m).rs;   /* v3029-rechnen */
     }
   }
+  /* v5230t2 · Restschuld Darlehen II am Ende der D1-Bindung nach der EIGENEN Regel von Darlehen II
+     (_d2PlanJahre: in d2_bindj die Annuitaet, danach die eigene Anschlussfinanzierung). Bis hier lief
+     Darlehen II mit seinen Anfangskonditionen ueber die ganze D1-Bindung weiter (gemessen T2-ETW
+     2026-1210: KfW 25.000 EUR 2,35/2 % 10 J., Anschluss 4/2 %, D1 15 J.: 16.019 statt 17.269 EUR). */
+  if (d2_enabled && d2 > 0 && d2_type !== 'tilgungsaussetzung' && bindj > 0) {
+    var _rs2Plan = _d2PlanJahre(bindj);
+    if (_rs2Plan[bindj - 1]) rs2 = _rs2Plan[bindj - 1].rs;
+  }
   /* ═══ v2852 · EINE RECHNUNG FUER DIE RESTSCHULD AM ENDE DER ZINSBINDUNG ═══
      Bis hier rechnete diese Schleife die D1-Restschuld in bindj VOLLEN
      Jahresschritten ab heute, die Projektion (cfRows) daneben ab dem Kaufjahr
