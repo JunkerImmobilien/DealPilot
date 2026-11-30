@@ -66,7 +66,7 @@ export function messen(zeilenDatei) {
   }
   return { stand: '2026-11-30',
     methode: 'Hauswert der Mietspiegel mit eigenem Hausansatz / DealPilot-Näherung (haus) - 1; Baujahr 1975 und 1985 × 110, 130, 150 m²; Median je Dokument, je Familie, über die Familien (tools/hausansatz-naeherung-messen.mjs)',
-    gilt: 'EFH, DHH, RH als eine Wohnung, bei Ausschluss des Mietspiegels, ohne Mietspiegel und am Ende seiner Tabelle (werte.js hausAnsatzAufNaeherung). Nicht ZFH, nicht je Wohnung.',
+    gilt: 'Nur zur Information (D9, Prüfbericht D8 Befund 3): angesetzt wird EINE Zahl, der Hauszuschlag (bauform). Diese Messung zerlegt sich in den Hauseffekt plus die Ortsabweichung einer Teilmenge.',
     bauform,
     ab_180_nur_info: { werte: ab180, hinweis: 'ab 180 m² (Ersatzklasse) gemessen, nicht angewandt: zu wenige Familien; dort liegt die Näherung noch weiter unter dem Hauswert' } };
 }

@@ -85,7 +85,7 @@
       (r.kern && r.kern.finanzierung ? '<div class="eg-fuss"><b>Zins ' + String(r.kern.finanzierung.zins_pct.toFixed(2)).replace('.', ',') + ' % für ' + r.kern.finanzierung.bindung_jahre + ' Jahre, ' + (r.kern.finanzierung.zins_herkunft || 'tagesaktuell') + ', ' + String(r.kern.finanzierung.tilgung_pct).replace('.', ',') + ' % Tilgung.</b></div>' : '') +
       (r.kern && r.kern.haus.gruppen.preis && r.kern.haus.gruppen.preis.wert_score != null ? '<div class="eg-fuss"><b>Mit dem Wert nach ImmoWertV gerechnet</b>, derselbe Haus-Score wie im PDF.</div>' : '<div class="eg-fuss">Kostenlose Schnellrechnung ohne den Wert nach ImmoWertV. Der Haus-Check rechnet den Preis zusätzlich gegen den ermittelten Wert, der Score kann sich dadurch ändern.</div>') +
       /* D8 · „mit Hauszuschlag“ nur, wenn einer angewandt wurde; ohne Vergleichsmiete steht das da (Prüfbericht D7 Befund 2) */
-      (r.quelle === 'keine' ? '<div class="eg-fuss">Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor. Ersparte Miete und Kaufen oder Mieten bleiben deshalb ohne Wert.</div>'
+      (r.quelle === 'keine' ? '<div class="eg-fuss">Für diesen Ort und diese Größe liegt keine Vergleichsmiete vor. Ersparte Miete und Kaufen oder Mieten bleiben deshalb ohne Wert.' + (r.miete_ende ? ' ' + String(r.miete_ende).replace(/[<>&]/g, '') : '') + '</div>'
         : '<div class="eg-fuss">Beispielrechnung. Ersparte Miete aus ' + (r.quelle === 'Mietspiegel' ? 'dem Mietspiegel' : 'der DealPilot-Näherung')
           + (r.kern && r.kern.miete && r.kern.miete.hauszuschlag_pct > 0 ? ' mit Hauszuschlag ' + String(r.kern.miete.hauszuschlag_pct).replace('.', ',') + ' %' : '')
           + ', Wertentwicklung 1,5 % und Mietsteigerung 2 % im Jahr angenommen. Keine Finanzierungszusage.</div>');

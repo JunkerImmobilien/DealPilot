@@ -337,7 +337,7 @@ export function naeherungParameter(datei = NAEHERUNG_DATEI) {
 export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
   if (!satz) return satz;
   const p = param === undefined ? naeherungParameter() : param;
-  satz.naeherung_verfuegbar = (!satz.werte_verfuegbar || !!satz.werte_ende) && !!(p && p.modell);   /* D8 · auch am Ende des Mietspiegels */
+  satz.naeherung_verfuegbar = !satz.werte_verfuegbar && !!(p && p.modell);   /* D9 · nie neben einem Mietspiegel, auch nicht an seinem Ende (Option B) */
   q = q || {};
   if (!satz.naeherung_verfuegbar || !(q.baujahr || q.wfl) || typeof holeZeilen !== 'function') return satz;
   let zeilen = null;
@@ -346,7 +346,6 @@ export async function mietspiegelMitNaeherung(satz, q, holeZeilen, param) {
     haus: q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten),   /* D3, D4 · nie bei mehreren Wohnungen */
     marktmiete: marktmieteFuer(marktmieteParameter(), satz.ags) });   /* v5110 */
   /* D8 · Hausansatz für EFH, DHH und RH als eine Wohnung (werte.js hausAnsatzAufNaeherung), Hinweis zum Ende des Mietspiegels */
-  hausAnsatzAufNaeherung(satz.naeherung, q.objektart, q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten));
-  if (satz.werte_ende_text && satz.naeherung) satz.naeherung.hinweise = [satz.werte_ende_text].concat(satz.naeherung.hinweise || []);
+  hausAnsatzAufNaeherung(satz.naeherung, q.objektart, q.haus != null ? !!q.haus : hausAlsEineWohnung(q.objektart, q.einheiten), q.wfl_objekt || q.wfl);   /* D9 · Fläche für den Hinweis ab 180 m² */
   return satz;
 }

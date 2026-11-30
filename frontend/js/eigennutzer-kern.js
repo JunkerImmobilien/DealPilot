@@ -354,7 +354,7 @@
       bew: r.finanzierung.bewirt, miete: r.miete.monat, faktor: r.miete.faktor, quote: L.quote, ampel: L.ampel,
       darlehen: r.finanzierung.darlehen, ltv: r.finanzierung.ltv_pct, jahr: r.kaufen_mieten.jahr,
       reihe: r.kaufen_mieten.reihe.map(function (p) { return { t: p.jahr, kauf: p.kaufen, mieten: p.mieten }; }),
-      gebiet: d.gebiet, quelle: d.quelle, nebenkosten: r.nebenkosten, urteil: r.urteil,
+      gebiet: d.gebiet, quelle: d.quelle, miete_ende: d.mieteEnde || null, nebenkosten: r.nebenkosten, urteil: r.urteil,
       gruppen: [
         { k: 'Preis', s: G.preis ? G.preis.score : null, t: r.miete.faktor ? 'Du zahlst ' + komma(r.miete.faktor) + ' Jahresmieten. Üblich sind rund 22 bis 26.' : 'Ohne Vergleichsmiete keine Preiseinordnung.' },
         { k: 'Zustand', s: G.zustand.score, t: 'Baujahr ' + e.bj + ': ' + G.zustand.punkte[0] + '.', punkte: G.zustand.punkte.concat(G.zustand.hinweise) },
@@ -391,6 +391,7 @@
         if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung';
           d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten;   /* D5 · R2 */
           d.hausZuschlagPct = Number(j.vergleichsmiete.haus_zuschlag_pct) > 0 ? Number(j.vergleichsmiete.haus_zuschlag_pct) : null; }   /* D7 */
+        if (j.vergleichsmiete && !j.vergleichsmiete.qm && j.vergleichsmiete.ende) d.mieteEnde = String(j.vergleichsmiete.ende);   /* D9 · Mietspiegel endet vor dem Objekt, kein Wert (Option B) */
         if (j.makrolage && j.makrolage.wert != null) d.makro = j.makrolage.wert;
         if (j.leerstand && j.leerstand.ton) d.leer = j.leerstand.ton;
         if (j.bevoelkerung && j.bevoelkerung.wert != null) d.bev = j.bevoelkerung.wert;

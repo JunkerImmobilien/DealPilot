@@ -149,8 +149,7 @@ export function vergleichsmieteWohnung(k, wfl) {
     /* D8 · Prüfbericht D7 Befund 2: endet der Mietspiegel vor DIESEM Objekt (Wohnfläche außerhalb, r.ende), rechnet
        die Näherung wie in der Route (Hinweis „Mietspiegel endet bei X m²“). Leeres Tabellenfeld oder fehlendes Merkmal: kein Wert. */
     if (!(r && r.mittel > 0)) {
-      if (!(r && r.ende && r.ende.art === 'wfl' && k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length)) return null;   /* nur Ende der Wohnfläche, Baujahr bleibt ohne Wert (v3266) */
-      return vergleichsmieteWohnung(Object.assign({}, k, { werte: null, werte_ende_text: endeText(r.ende) }), wfl);
+      return null;   /* D9 · Option B: am Ende des Mietspiegels kein Wert (mietspiegelEndeHinweis sagt den Weg dorthin) */
     }
     if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2);
     const e = einordnung(k.signale, eigeneAchsen(k.werte));
@@ -167,7 +166,7 @@ export function vergleichsmieteWohnung(k, wfl) {
       marktmiete: k.ags ? marktmieteFuer(marktmieteParameter(), k.ags) : null });   /* v5110 · amtliche Marktmiete wie in der Route */
     if (!(n && n.qm > 0)) return null;
     /* D8 · Hausansatz für EFH, DHH und RH als eine Wohnung, dieselbe Stelle wie die Route (werte.js hausAnsatzAufNaeherung) */
-    hausAnsatzAufNaeherung(n, k.objektart, !!k.haus);
+    hausAnsatzAufNaeherung(n, k.objektart, !!k.haus, fl);   /* D9 */
     if (k.werte_ende_text) n.hinweise = [k.werte_ende_text].concat(n.hinweise || []);
     /* MM6 · ist die Modernisierung schon als Zuschlag in der Näherung, zählt sie in der Einordnung nicht noch einmal */
     const e = einordnung(k.signale, n.modernisierung ? { modernisierung: true } : {});
@@ -184,6 +183,15 @@ export function vergleichsmieteWohnung(k, wfl) {
       haus_zuschlag_pct: n.haus_zuschlag_pct || null, werte_ende: k.werte_ende_text || null };   /* D8 */
   }
   return null;
+}
+
+/** D9 · Endet der Mietspiegel vor DIESER Wohnung, der Text mit dem Weg dorthin (sonst null). Für den Bericht. */
+export function mietspiegelEndeHinweis(k, wfl) {
+  if (!k || !k.werte) return null;
+  const fl = num(wfl);
+  if (!(fl > 0)) return null;
+  const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, merkmale: Object.assign({}, k.merkmale || {}) });
+  return r && !(r.mittel > 0) && r.ende ? endeText(r.ende, fl) : null;
 }
 
 /** Band der Marktüblichkeit um die eingeordnete Vergleichsmiete (Anker). */
