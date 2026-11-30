@@ -35,6 +35,11 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
 - **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
 
+## → Vorschau bis zur Abnahme (P2, Prod 1.0.271, 30.11.2026)
+- Hinter Vorschau auf Prod (nur Admin und Freigabeliste): eigennutzer (Modus, Sortierung Score/Nutzung, Filter, Haus-Score auf der Karte), karten_loeschen (K1), bestaetigen_karte (Rückfrage-Karte), gutachten_org (Widerrufsbelehrung im Bestellschritt noch Platzhalter). Freigabe für alle erst nach Marcels Abnahme, dann Videos 21 und 40 nach Prod (Dateien auf Staging, Einträge in staging videos.json).
+- Noch nicht auf Prod und ohne Abnahme: Arbeitsbereich „Ansicht anpassen“ (pf-werkstatt.js, grafiken-portfolio.js v4870 bis v5000), Landing-Hero demo-hero-3d (H1).
+- Prod-Log: „column created_at does not exist“ an ai_credits_log (backend/src/services/statsService.js), vor dem Rollout schon einmal, prüfen.
+
 ## → Erbbaurecht und Außenanlagen (H2, 30.11.2026, Staging, wartet auf Abnahme und Bewertungsfragen)
 - Kapitalisierungszins § 50: BewG 2,5 % (heute) oder Liegenschaftszins des Berichts? Angemessener Erbbauzinssatz Herford fehlt im Register.
 - Regelfall-Außenanlagen des Ausschussmodells automatisch ansetzen, wenn nichts eingetragen ist? (heute nur Hinweis, sonst verschieben sich alle Sachwerte)
