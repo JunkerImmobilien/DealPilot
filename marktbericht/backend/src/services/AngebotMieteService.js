@@ -1,10 +1,11 @@
-// AngebotMieteService.js — v5090 · zusammengefasste Angebotsmieten je Marktbericht protokollieren.
+// AngebotMieteService.js — v5090 · zusammengefasste Angebotsmieten je Marktbericht protokollieren (seit v5310g1 auch Kaufpreise).
 //
 // Marcel 26.11.2026: „mit jedem Abruf … die Daten mitnehmen und unsere Datenbank füllen".
 // Es wird NUR die Kennzahl gespeichert, die der Bericht ohnehin abruft (Median, Quartile, n der
 // Angebotsmiete im Umkreis): kein Zusatzabruf, keine Rohangebote, keine Adressen, keine Offer-IDs.
 // Fire and forget wie protokolliereMessung (JahreswerteService). Noch NICHT in der Rechnung.
-import { q } from '../lib/db.js';
+/* v5310g1 · db.js erst beim ersten Schreiben laden: so prüft tools/markt-messung-pruefen.mjs die echte Datei ohne pg */
+const q = async (...a) => (await import('../lib/db.js')).q(...a);
 
 const WFL = [[40, 'Unter 40 m²'], [60, '40 - 59 m²'], [80, '60 - 79 m²'], [100, '80 - 99 m²'], [120, '100 - 119 m²'],
   [140, '120 - 139 m²'], [160, '140 - 159 m²'], [180, '160 - 179 m²'], [200, '180 - 199 m²']];
@@ -43,53 +44,87 @@ export function gesuchteFlaeche(ref) {
   return Number(ref.units) > 1 ? wfl / Number(ref.units) : null;
 }
 
-/** Baut die Zeile; null, wenn nichts zu speichern ist (kein GeoMap-Wert, Cache, Gewerbe, Demo). */
-export function messungAus(rent, ref, jetzt = new Date()) {
-  if (!rent || rent.datenherkunft !== 'geomap' || rent.cached || rent.enthaelt_demodaten) return null;
-  if (rent.listing_type !== 'miete' || rent.segment === 'gewerbe') return null;
-  const med = Number(rent.median_per_sqm), n = Number(rent.sample_size);
+/* v5310g1 · Tabelle je Art. Kauf kam am 30.11.2026 dazu (Marcel: „bei den Quadratmeterpreisen und den
+   ortsüblichen Mieten … bei jedem Kundenabruf auswerten und in die Datenbank schreiben“). */
+export const TABELLE = Object.freeze({ miete: 'mb.angebot_miete_messung', kauf: 'mb.angebot_kauf_messung' });
+
+/** Fläche je Art: Miete beim MFH je Wohnung (so wird gesucht), Kauf immer die ganze Fläche. */
+function flaecheFuer(art, ref) {
+  if (art === 'miete') return gesuchteFlaeche(ref);
+  const w = Number(ref && ref.living_area);
+  return w > 0 ? w : null;
+}
+
+/** Baut die Zeile; null, wenn nichts zu speichern ist (kein GeoMap-Wert, Cache, Gewerbe, Demo).
+    art: 'miete' (Standard, wie v5090) oder 'kauf'. */
+export function messungAus(lev, ref, jetzt = new Date(), art = 'miete') {
+  if (art !== 'miete' && art !== 'kauf') return null;
+  if (!lev || lev.datenherkunft !== 'geomap' || lev.cached || lev.enthaelt_demodaten) return null;
+  if (lev.listing_type !== art || lev.segment === 'gewerbe') return null;
+  const med = Number(lev.median_per_sqm), n = Number(lev.sample_size);
   if (!(med > 0) || !(n > 0)) return null;
-  const art = objektart(ref && ref.property_type);
-  if (!art) return null;
+  const oa = objektart(ref && ref.property_type);
+  if (!oa) return null;
   const ags = String((ref && ref.ags) || '').replace(/\D/g, '') || null;
   return {
-    jahr: jetzt.getFullYear(), monat: jetzt.getMonth() + 1, ags, land: ags ? ags.slice(0, 2) : null, objektart: art,
-    wfl_klasse: wflKlasse(gesuchteFlaeche(ref)), bj_klasse: bjKlasse(ref && ref.build_year),
-    median_eur_qm: med, q25_eur_qm: Number(rent.q25_per_sqm) > 0 ? Number(rent.q25_per_sqm) : null,
-    q75_eur_qm: Number(rent.q75_per_sqm) > 0 ? Number(rent.q75_per_sqm) : null, n,
-    radius_m: Number(rent.used_radius_m) > 0 ? Math.round(Number(rent.used_radius_m)) : null,
-    gruppe: rent.comparable_group || null,
-    zeitfenster_monate: Number(rent.zeitfenster_monate) > 0 ? Number(rent.zeitfenster_monate) : null,
+    jahr: jetzt.getFullYear(), monat: jetzt.getMonth() + 1, ags, land: ags ? ags.slice(0, 2) : null, objektart: oa,
+    wfl_klasse: wflKlasse(flaecheFuer(art, ref)), bj_klasse: bjKlasse(ref && ref.build_year),
+    median_eur_qm: med, q25_eur_qm: Number(lev.q25_per_sqm) > 0 ? Number(lev.q25_per_sqm) : null,
+    q75_eur_qm: Number(lev.q75_per_sqm) > 0 ? Number(lev.q75_per_sqm) : null, n,
+    radius_m: Number(lev.used_radius_m) > 0 ? Math.round(Number(lev.used_radius_m)) : null,
+    gruppe: lev.comparable_group || null,
+    zeitfenster_monate: Number(lev.zeitfenster_monate) > 0 ? Number(lev.zeitfenster_monate) : null,
+    erbbau: ref && ref.leasehold != null ? !!ref.leasehold : null,
     quelle: 'geomap',
   };
 }
 
+/* v5310g1 · ENTDOPPELN beim Schreiben. Gemessen 30.11.2026 auf Staging: 105 Mietzeilen, aber nur 42
+   verschiedene, weil Testläufe und wiederholte Berichte dieselbe Adresse im selben Monat erneut abrufen
+   (Abschlag: 1.875 Zeilen, 97 verschiedene). Dieselbe Kennzahl am selben Ort im selben Monat zählt einmal. */
+const SPALTEN = ['jahr', 'monat', 'ags', 'land', 'objektart', 'wfl_klasse', 'bj_klasse', 'median_eur_qm', 'q25_eur_qm',
+  'q75_eur_qm', 'n', 'radius_m', 'gruppe', 'zeitfenster_monate', 'erbbau', 'quelle'];
+export const GLEICH = ['jahr', 'monat', 'ags', 'objektart', 'wfl_klasse', 'bj_klasse', 'median_eur_qm', 'n', 'radius_m'];
+export function einfuegeSql(art) {
+  const t = TABELLE[art];
+  if (!t) throw new Error('unbekannte Art ' + art);
+  const p = SPALTEN.map((_, i) => '$' + (i + 1));
+  const gleich = GLEICH.map((s) => `x.${s} IS NOT DISTINCT FROM $${SPALTEN.indexOf(s) + 1}`).join(' AND ');
+  return `INSERT INTO ${t} (${SPALTEN.join(', ')})
+          SELECT ${p.map((x, i) => x + (['median_eur_qm', 'q25_eur_qm', 'q75_eur_qm'].includes(SPALTEN[i]) ? '::numeric'
+            : ['jahr', 'monat', 'n', 'radius_m', 'zeitfenster_monate'].includes(SPALTEN[i]) ? '::int'
+            : SPALTEN[i] === 'erbbau' ? '::boolean' : '::text')).join(', ')}
+          WHERE NOT EXISTS (SELECT 1 FROM ${t} x WHERE ${gleich})`;
+}
+
 /** Eine Messung protokollieren (fire and forget, Fehler brechen den Bericht nie). */
-export async function protokolliereMiete(rent, ref) {
-  const m = messungAus(rent, ref);
+export async function protokolliere(art, lev, ref) {
+  const m = messungAus(lev, ref, new Date(), art);
   if (!m) return false;
   try {
-    await q(`INSERT INTO mb.angebot_miete_messung (jahr, monat, ags, land, objektart, wfl_klasse, bj_klasse, median_eur_qm,
-               q25_eur_qm, q75_eur_qm, n, radius_m, gruppe, zeitfenster_monate, quelle)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-    [m.jahr, m.monat, m.ags, m.land, m.objektart, m.wfl_klasse, m.bj_klasse, m.median_eur_qm, m.q25_eur_qm, m.q75_eur_qm,
-      m.n, m.radius_m, m.gruppe, m.zeitfenster_monate, m.quelle]);
+    await q(einfuegeSql(art), SPALTEN.map((s) => (m[s] === undefined ? null : m[s])));
     return true;
   } catch (e) { return false; }
 }
+export const protokolliereMiete = (rent, ref) => protokolliere('miete', rent, ref);   /* v5090 */
+export const protokolliereKauf = (sale, ref) => protokolliere('kauf', sale, ref);     /* v5310g1 */
 
-/** Admin-Überblick: Messungen je Land und Größenklasse. */
-export async function ueberblick() {
+/** Admin-Überblick: Messungen je Land und Größenklasse, Miete und Kauf. */
+async function ueberblickArt(t) {
   const o = { gesamt: 0, je_land: [], je_klasse: [] };
-  try {
-    const g = await q('SELECT count(*)::int AS n, count(DISTINCT ags)::int AS orte, min(erfasst_am) AS seit FROM mb.angebot_miete_messung');
-    o.gesamt = g[0] ? g[0].n : 0; o.orte = g[0] ? g[0].orte : 0; o.seit = g[0] ? g[0].seit : null;
-    o.je_land = await q(`SELECT coalesce(land,'?') AS land, count(*)::int AS n, count(DISTINCT ags)::int AS orte
-                           FROM mb.angebot_miete_messung GROUP BY 1 ORDER BY 1`);
-    o.je_klasse = await q(`SELECT coalesce(land,'?') AS land, objektart, coalesce(wfl_klasse,'ohne Fläche') AS wfl_klasse,
-                                  count(*)::int AS n,
-                                  round(percentile_cont(0.5) WITHIN GROUP (ORDER BY median_eur_qm)::numeric, 2)::float AS median
-                             FROM mb.angebot_miete_messung GROUP BY 1,2,3 ORDER BY 1,2,3`);
-  } catch (e) { o.fehler = e.message; }
+  const g = await q(`SELECT count(*)::int AS n, count(DISTINCT ags)::int AS orte, min(erfasst_am) AS seit FROM ${t}`);
+  o.gesamt = g[0] ? g[0].n : 0; o.orte = g[0] ? g[0].orte : 0; o.seit = g[0] ? g[0].seit : null;
+  o.je_land = await q(`SELECT coalesce(land,'?') AS land, count(*)::int AS n, count(DISTINCT ags)::int AS orte
+                         FROM ${t} GROUP BY 1 ORDER BY 1`);
+  o.je_klasse = await q(`SELECT coalesce(land,'?') AS land, objektart, coalesce(wfl_klasse,'ohne Fläche') AS wfl_klasse,
+                                count(*)::int AS n,
+                                round(percentile_cont(0.5) WITHIN GROUP (ORDER BY median_eur_qm)::numeric, 2)::float AS median
+                           FROM ${t} GROUP BY 1,2,3 ORDER BY 1,2,3`);
+  return o;
+}
+export async function ueberblick() {
+  let o = { gesamt: 0, je_land: [], je_klasse: [] };
+  try { o = await ueberblickArt(TABELLE.miete); } catch (e) { o.fehler = e.message; }
+  try { o.kauf = await ueberblickArt(TABELLE.kauf); } catch (e) { o.kauf = { fehler: e.message }; }   /* v5310g1 */
   return o;
 }

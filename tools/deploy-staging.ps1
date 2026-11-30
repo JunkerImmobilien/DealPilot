@@ -196,6 +196,22 @@ if (Test-Path "tools\vorschau-pruefen.mjs") {
     Write-Host "   [ok] Vorschau-Funktionen gesperrt (tools/vorschau-pruefen.mjs)"
 }
 
+# --- v5310g1 - Messungen je Kundenabruf (Miete, Kauf) und Marktkennzahlen je Kreis ---
+# Marcel 30.11.2026: bei jedem Kundenabruf auswerten und in die Datenbank schreiben. Rot heisst:
+# Rohdaten im Schema, eine GeoMap-Abrufstelle ohne Entscheidung oder kein Entdoppeln.
+if (Test-Path "tools\markt-messung-pruefen.mjs") {
+    $null = node tools/markt-messung-pruefen.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/markt-messung-pruefen.mjs | Select-String "ROT"
+        Write-Host ""
+        Write-Host "ABBRUCH: Messung je Abruf verletzt eine Regel." -ForegroundColor Red
+        Write-Host "         node tools/markt-messung-pruefen.mjs   (alle Punkte)" -ForegroundColor Yellow
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Messungen je Abruf (tools/markt-messung-pruefen.mjs)"
+}
+
 # landing-zaehlen-1 (Marcel 23.11.2026): jede Seite der Landing zaehlt Besucher. Vom 24.09. bis 23.11.2026 zaehlte nichts.
 if (Test-Path "tools\landing-zaehlen-pruefen.mjs") {
     $null = node tools/landing-zaehlen-pruefen.mjs --still 2>&1

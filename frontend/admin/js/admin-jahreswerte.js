@@ -113,6 +113,39 @@
     return h;
   }
 
+  /* v5310g1 · Angebotskaufpreise je Abruf und Marktkennzahlen je Kreis (noch nicht in der Rechnung) */
+  function angebotKauf(d) {
+    var a = ((d.automatisch && d.automatisch.angebot_miete) || {}).kauf || {};
+    var h = '<h3 class="rg-h" style="margin-top:14px">Angebotskaufpreise je Abruf</h3>';
+    if (a.fehler) return h + '<p class="rg-hint rg-rot">' + esc(a.fehler) + '</p>';
+    h += '<p class="rg-hint">Je Abruf eine Zeile aus dem ohnehin abgerufenen Kaufpreis je m² (Median, n), gleiche Abrufe im selben Monat einmal. '
+      + 'Bisher ' + (a.gesamt || 0) + ' Messungen an ' + (a.orte || 0) + ' Orten' + (a.seit ? ', seit ' + datum(a.seit) : '') + '.</p>';
+    var l = a.je_land || [];
+    if (!l.length) return h + '<p class="rg-sub">Noch keine Messung protokolliert.</p>';
+    return h + '<table class="data-table rg-tab"><thead><tr><th>Land</th><th>Messungen</th><th>Orte</th></tr></thead><tbody>'
+      + l.map(function (x) { return '<tr><td>' + esc(x.land) + '</td><td>' + x.n + '</td><td>' + x.orte + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  var KZ_NAME = { kauf_median_qm: 'Kauf €/m²', miete_median_qm: 'Miete €/m²', faktor_neuvermietung: 'Faktor Neuvermietung', angebot_abschlag_pct: 'Abschlag %' };
+  function marktKennzahl(d) {
+    var a = (d.automatisch && d.automatisch.markt_kennzahl) || {};
+    var h = '<h3 class="rg-h" style="margin-top:14px">Marktkennzahlen je Kreis</h3>';
+    if (a.fehler) return h + '<p class="rg-hint rg-rot">' + esc(a.fehler) + '</p>';
+    var lauf = a.letzter_lauf;
+    h += '<p class="rg-hint">Aus den Messungen je Abruf der letzten ' + (a.fenster_monate || 12) + ' Monate, einmal im Monat gerechnet'
+      + (lauf ? ', zuletzt am ' + datum(lauf.gelaufen_am) : ', noch kein Lauf') + '. Belastbar ab ' + (a.min_n || 20) + ' Messungen. Noch nicht in der Rechnung.</p>';
+    var k = a.kreise || [];
+    if (!k.length) return h + '<p class="rg-sub">Noch keine Kennzahl gerechnet.</p>';
+    var zeilen = {};
+    k.forEach(function (x) { var s = x.kreis + '|' + x.objektart; (zeilen[s] = zeilen[s] || { kreis: x.kreis, objektart: x.objektart, kz: {}, stand: x.stand }).kz[x.kennzahl] = x; });
+    var zelle = function (x) { return x ? zahl(x.wert) + ' <span class="rg-sub">(' + x.n + (x.belastbar ? ', belastbar' : '') + ')</span>' : '–'; };
+    return h + '<table class="data-table rg-tab"><thead><tr><th>Kreis</th><th>Objektart</th>'
+      + Object.keys(KZ_NAME).map(function (n) { return '<th>' + KZ_NAME[n] + '</th>'; }).join('') + '<th>Stand</th></tr></thead><tbody>'
+      + Object.keys(zeilen).map(function (s) { var z = zeilen[s];
+        return '<tr><td>' + esc(z.kreis) + '</td><td>' + esc(z.objektart) + '</td>'
+          + Object.keys(KZ_NAME).map(function (n) { return '<td>' + zelle(z.kz[n]) + '</td>'; }).join('') + '<td>' + datum(z.stand) + '</td></tr>'; }).join('')
+      + '</tbody></table>';
+  }
+
   function zeichne(d) {
     var box = document.getElementById('rg-jahreswerte');
     if (!box) return;
@@ -127,7 +160,9 @@
       + '<h3 class="rg-h" style="margin-top:14px">Automatisch geholte Reihen <a href="#" id="jw-holen" class="range-btn">jetzt holen</a></h3>'
       + reihen(d.automatisch)
       + abschlag(d)
-      + angebotMiete(d);
+      + angebotMiete(d)
+      + angebotKauf(d)
+      + marktKennzahl(d);
     var b = document.getElementById('jw-holen');
     if (b) b.addEventListener('click', function (ev) {
       ev.preventDefault(); b.textContent = 'holt …';
