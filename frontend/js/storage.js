@@ -2196,9 +2196,12 @@ async function renderSaved(opts) {
         '</div>' +
       '</div>' +
       miniCards +
-      '<div class="sbc-actions">' +
-        '<button class="sbc-btn" onclick="event.stopPropagation();dupSaved(\'' + _esc(opts.key) + '\')" title="Duplizieren">⎘</button>' +
-        '<button class="sbc-btn sbc-del" onclick="event.stopPropagation();delSaved(\'' + _esc(opts.key) + '\')" title="Löschen">×</button>' +
+      /* v5200k1 · gut sichtbare Symbole, Löschen mit Rückfrage an der Karte (js/karten-loeschen.js) statt confirm() */
+      '<div class="sbc-actions" data-key="' + _esc(opts.key) + '">' +
+        '<button type="button" class="sbc-btn sbc-akt sbc-dup" onclick="event.stopPropagation();dupSaved(\'' + _esc(opts.key) + '\')" title="Duplizieren" aria-label="Duplizieren">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg></button>' +
+        '<button type="button" class="sbc-btn sbc-akt sbc-del" onclick="event.stopPropagation();if(window.DpKartenLoeschen){DpKartenLoeschen.frage(this,\'' + _esc(opts.key) + '\')}else{delSaved(\'' + _esc(opts.key) + '\')}" title="Löschen" aria-label="Löschen">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15"/><path d="M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.3 11v5M13.7 11v5"/></svg></button>' +
       '</div>' +
     '</div>';
   }
@@ -2697,10 +2700,11 @@ async function dupSaved(k) {
   }
 }
 
-async function delSaved(k) {
+async function delSaved(k, opt) {   /* v5200k1 · opt.bestaetigt: an der Karte bestätigt, kein confirm() */
+  var _ok = !!(opt && opt.bestaetigt);
   var name = '';
   if (Auth.isApiMode()) {
-    if (!confirm('Objekt wirklich löschen?')) return;
+    if (!_ok && !confirm('Objekt wirklich löschen?')) return;
     _dpLoeschenBeginnt(k);   /* v3942 · VOR dem DELETE: ab hier speichert nichts mehr unter diesem Schluessel */
     try {
       await Auth.apiCall('/objects/' + k, { method: 'DELETE' });
@@ -2708,13 +2712,13 @@ async function delSaved(k) {
       _dpLoeschenAbschliessen(k);   /* v946 · v3942 */
       invalidateRenderCache();  // V98
       renderSaved({forceFresh: true, _immediate: true});
-      toast('Gelöscht');
+      if (!_ok) toast('Gelöscht');
     } catch (err) { _dpLoeschenGescheitert(k); toast('⚠ Fehler: ' + err.message); }
   } else {
     var d = {};
     try { d = JSON.parse(localStorage.getItem(k) || '{}'); } catch(e) {}
     name = d._name || 'Objekt';
-    if (!confirm('"' + name + '" wirklich löschen?')) return;
+    if (!_ok && !confirm('"' + name + '" wirklich löschen?')) return;
     localStorage.removeItem(k);
     if (_currentObjKey === k) {
       _currentObjKey = null; _dpFireObjectReady(null); /* v946 */
@@ -2723,7 +2727,7 @@ async function delSaved(k) {
     invalidateRenderCache();  // V98
     renderSaved();
     if(typeof updateSidebarPortfolio==='function')setTimeout(updateSidebarPortfolio,300);
-    toast('Gelöscht');
+    if (!_ok) toast('Gelöscht');
   }
 }
 
