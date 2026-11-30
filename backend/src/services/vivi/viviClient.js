@@ -127,7 +127,11 @@ function erzeugen(token, opt) {
     let daten = null;
     try { daten = await r.json(); } catch (e) { daten = null; }
     if (r.status === 429) { zaehler.bremse429 = true; throw fehler('bremse_429', 'ViVi hat die Anfragebremse gemeldet (429). Diese Runde ist beendet.', { status: 429 }); }
-    if (r.status === 401 || r.status === 403) throw fehler('nicht_berechtigt', r.status === 401 ? 'ViVi lehnt den Token ab (401).' : 'Der Token darf das nicht (403). Schreibrecht zum Anlegen bei ViVi anfragen.', { status: r.status });
+    /* v5350t3 · 30.11.2026: der Abruf (nur GET) meldete 29./30.11. bei 403 „Schreibrecht zum Anlegen bei ViVi anfragen“, obwohl nur
+       gelesen wurde (vivi_protokoll 70 Fehler, danach wieder frei). Der Text richtet sich jetzt nach der Methode. */
+    if (r.status === 401 || r.status === 403) throw fehler('nicht_berechtigt', r.status === 401 ? 'ViVi lehnt den Token ab (401).'
+      : (methode === 'GET' ? 'ViVi verweigert das Lesen (403). Bitte in ViVi prüfen, ob der Token noch Zugriff auf dieses Objekt hat.'
+        : 'Der Token darf das nicht (403). Schreibrecht zum Anlegen bei ViVi anfragen.'), { status: r.status });
     if (r.status === 404) throw fehler('nicht_gefunden', 'ViVi kennt diesen Eintrag nicht (404).', { status: 404 });
     if (r.status === 422) throw fehler('ungueltig', 'ViVi hat die Angaben abgelehnt (422).', { status: 422, details: daten && (daten.errors || daten.message) || null });
     if (r.status < 200 || r.status >= 300) throw fehler('vivi_fehler', 'ViVi antwortet mit ' + r.status + '.', { status: r.status });

@@ -1697,5 +1697,37 @@ kopf('AC v4510 keine ViVi-Leiste im Reiter Objekt, Aktionen im Cockpit und in De
   ok(baut(vjc.replace('function leiste() {', "function leiste() { x = '<button data-vivi=\"abgleichen\">'; ")), 'AC10 Gegenprobe: ein Knopf in leiste() wäre AC1 rot');
 }
 
+/* ═══ T3 · v5350t3 KfW in Darlehen II und Staffelstufen nach ViVi (Marcel 30.11.2026, T3 am Musterpark 21) ═══ */
+kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staffelstufen als rent_steps');
+{
+  const basis = { objart: 'MFH', str: 'Musterpark', hnr: '21', plz: '33602', ort: 'Bielefeld', kp: '845000', kaufdat: '2024-03-01',
+    d1: '620000', d1z: '3,65', d1t: '2', d1_bindj: '10', d1_auszahl: '03.2024',
+    d2: '65000', d2z: '2,05', d2t: '4,6', d2_bindj: '10', d2_auszahl: '06.2024', d2_type: 'kfw', d2_inst: 'KfW über Beispielbank eG',
+    d2_tf_mon: '36', d2_tz_pct: '5', d2_vertrag: 'KfW-261-0000-4711',
+    _mfh: { einheiten: [
+      { nr: '1', lage: 'EG', wfl: '74', ist: '790', status: 'vermietet', mv_beginn: '2021-05-01', mv_art: 'staffel', mv_erhoehung_art: 'betrag', mv_erhoehung_wert: '20', mv_rhythmus_jahre: '1', mv_naechste_anpassung: '2026-05-01', mv_stufen_offen: '3' },
+      { nr: '2', lage: 'OG', wfl: '68', ist: '640', status: 'vermietet', mv_beginn: '2020-07-01', mv_art: 'staffel', mv_erhoehung_art: 'prozent', mv_erhoehung_wert: '2', mv_rhythmus_jahre: '2', mv_naechste_anpassung: '2027-07-01', mv_stufen_offen: '2' },
+      { nr: '3', lage: 'DG', wfl: '60', ist: '600', status: 'vermietet', mv_beginn: '2020-07-01', mv_art: 'staffel' } ] } };
+  const pl = mapping.nachVivi(basis, { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const d2 = (pl.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(d2.repayment_free_months === 36, 'T3-1 Darlehen II: 36 tilgungsfreie Monate gehen mit (bisher nur Darlehen I)');
+  ok(/KfW-Darlehen KfW-261-0000-4711/.test(d2.notes || '') && /Tilgungszuschuss 5 % \(3\.250 €\)/.test(d2.notes || ''), 'T3-2 Darlehen II: KfW, Vertrag und Tilgungszuschuss 5 % (3.250 €) als Notiz: ' + d2.notes);
+  ok(!/[–—;]/.test(d2.notes || ''), 'T3-3 Notiz ohne Gedankenstrich und Semikolon');
+  const d1 = (pl.darlehen.find((x) => x.schluessel === 'd1') || {}).body || {};
+  ok(!d1.notes && !d1.repayment_free_months, 'T3-4 Gegenprobe: Darlehen I ohne KfW und ohne tilgungsfreie Monate bekommt keine Notiz');
+  const ein = (i) => ((pl.einheiten[i] || {}).miete) || {};
+  const s1 = ein(0).rent_steps || [];
+  ok(s1.length === 2 && s1[0].effective_date === '2027-05-01' && s1[0].rent === 810 && s1[1].effective_date === '2028-05-01' && s1[1].rent === 830,
+    'T3-5 Staffel um Betrag: Stufe 05/2026 liegt zurück und geht nicht mit, 05/2027 810 €, 05/2028 830 € ' + JSON.stringify(s1));
+  ok(pl.hinweise.some((h) => /01\.05\.2026/.test(h) && /Vergangenheit/.test(h)), 'T3-6 Hinweis zur vergangenen Stufe 01.05.2026');
+  const s2 = ein(1).rent_steps || [];
+  ok(s2.length === 2 && s2[0].rent === 652.8 && s2[1].effective_date === '2029-07-01' && s2[1].rent === 665.86, 'T3-7 Staffel um Prozent: 2 % alle 2 Jahre ab 07/2027 ' + JSON.stringify(s2));
+  ok(!ein(2).rent_steps && pl.hinweise.some((h) => /fehlen Angaben zur Staffel/.test(h)), 'T3-8 Staffel ohne Angaben: keine Stufen, Hinweis');
+  ok(ein(0).contract_type === 'stepped_rent', 'T3-9 Vertragsart Staffel bleibt stepped_rent');
+  const ohne = mapping.nachVivi(Object.assign({}, basis, { d2_tf_mon: '', d2_tz_pct: '', d2_type: 'annuitaet' }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const d2o = (ohne.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(!d2o.notes && d2o.repayment_free_months == null, 'T3-10 Gegenprobe: Darlehen II ohne KfW-Angaben bleibt wie bisher');
+}
+
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
 process.exit(rot ? 1 : 0);

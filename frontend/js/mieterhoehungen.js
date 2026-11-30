@@ -39,7 +39,7 @@
 (function (global) {
   'use strict';
   if (global.DpErhoehungen) return;
-  var VERSION = 'v4042a';
+  var VERSION = 'v5350t3';
   var ARTEN = [['558', 'Erhöhung auf die Vergleichsmiete (§ 558 BGB)'], ['559', 'Modernisierungsumlage (§ 559 BGB)'], ['staffel', 'Staffelmiete'],
     ['index', 'Indexmiete'], ['neuvermietung', 'Neuvermietung'], ['sonstig', 'sonstige Änderung']];
   var SPERRE_ARTEN = { '558': 1, staffel: 1, index: 1 };
@@ -75,6 +75,8 @@
     var sperre = sperreAlle.filter(function (x) { return x.datum <= heute; }), kuenftig = sperreAlle.filter(function (x) { return x.datum > heute; });
     var e558 = l.filter(function (x) { return x.art === '558' && x.datum <= heute; });
     var letzte = sperre.length ? sperre[sperre.length - 1] : null, l558 = e558.length ? e558[e558.length - 1] : null;
+    /* v5350t3 · ein Eintrag ohne „von“ (Altbestand) rechnet seinen Betrag gegen die Miete des vorigen Eintrags */
+    if (l558 && !istZahl(zahl(l558.von))) { var vor = l.filter(function (x) { return x.datum < l558.datum && istZahl(zahl(x.auf)); }); if (vor.length) l558 = Object.assign({}, l558, { von: zahl(vor[vor.length - 1].auf) }); }
     var ab = minusJahre(heute, 3), drei = e558.filter(function (x) { return x.datum > ab && x.datum <= heute; });
     var summe = drei.reduce(function (s, x) { var p = plus(x); return s + (istZahl(p) ? p : 0); }, 0);
     return { letzte: letzte ? letzte.datum : null, betrag: l558 ? plus(l558) : null, letzte_art: letzte ? letzte.art : null,
@@ -272,6 +274,10 @@
       if (neu) {
         ev.preventDefault();
         var f = {}; host.querySelectorAll('[data-erh-feld]').forEach(function (i) { f[i.getAttribute('data-erh-feld')] = i.value; });
+        /* v5350t3 · 30.11.2026 (T3, Musterpark 21 WE 2): „Miete bisher“ leer gelassen, obwohl der Vorschlag 670 dastand. Der Eintrag
+           hatte kein von, damit keinen Betrag, und „Letzte Erhöhung um“ behielt die 35 € von 2022 neben dem neuen Datum. Der
+           angezeigte Vorschlag (letzte Miete der Liste bzw. heutige Miete) gilt jetzt, wenn das Feld leer bleibt. */
+        if (!String(f.von || '').trim()) { var vi = host.querySelector('[data-erh-feld="von"]'); var vp = vi && zahl(vi.getAttribute('placeholder')); if (istZahl(vp) && vp > 0) f.von = String(vp); }
         var r = eintragAus(f), fe = host.querySelector('[data-erh-fehler]');
         if (r.fehler) { if (fe) fe.textContent = r.fehler; return; }
         fertig(h.liste().concat([r.eintrag]), r.eintrag);
@@ -357,6 +363,7 @@
       geaendert: function (a) {
         if (a.letzte) setzeFeld('mv_letzte_erhoehung', a.letzte);
         if (a.betrag != null) setzeFeld('mv_letzte_erhoehung_betrag', String(a.betrag).replace('.', ','));
+        else if (a.letzte) setzeFeld('mv_letzte_erhoehung_betrag', '');   /* v5350t3 */
         try { global.DpSpeichernFolge(); } catch (e) {}
         try { global.dispatchEvent(new CustomEvent('dp:erhoehungen', { detail: a })); } catch (e) {}
       }
@@ -369,7 +376,7 @@
       var lz = String((e && e.mv_letzte_erhoehung) || '');
       if (!(istDatum(lz) && lz > heuteIso() && Array.isArray(e.erhoehungen) && e.erhoehungen.some(function (x) { return x && x.datum === lz; }))) return false;
       var a0 = ableiten(e.erhoehungen); e.mv_letzte_erhoehung = a0.letzte || '';
-      if (a0.betrag != null) e.mv_letzte_erhoehung_betrag = String(a0.betrag).replace('.', ',');
+      e.mv_letzte_erhoehung_betrag = a0.betrag != null ? String(a0.betrag).replace('.', ',') : '';   /* v5350t3 · kein alter Betrag ohne Datum */
       return true;
     } catch (x0) { return false; }
   }
@@ -389,7 +396,9 @@
       vorbelegen: function (nurPruefen) { var x = ausVertrag(e.mv_letzte_erhoehung, e.mv_letzte_erhoehung_betrag, e.ist); return nurPruefen ? !!x : x; },
       geaendert: function (a) {
         if (a.letzte) e.mv_letzte_erhoehung = a.letzte;
+        /* v5350t3 · gibt die Liste für die neue letzte Erhöhung keinen Betrag her, bleibt kein Betrag einer früheren stehen */
         if (a.betrag != null) e.mv_letzte_erhoehung_betrag = String(a.betrag).replace('.', ',');
+        else if (a.letzte) e.mv_letzte_erhoehung_betrag = '';
         if (nachher) nachher(a);
       }
     });

@@ -50,6 +50,11 @@ const E = ctx.DpErhoehungen;
   const d = E.ableiten([{ datum: '2025-01-01', art: 'index', von: 800, auf: 824 }], '2026-11-14');
   ok(d.letzte === '2025-01-01' && d.betrag === null, 'E Indexmiete setzt die Frist, keinen § 558-Betrag');
   ok(E.ableiten([], '2026-11-14').letzte === null, 'E leere Liste: nichts abgeleitet (Felder bleiben)');
+  /* v5350t3 · T3 Musterpark 21 WE 2: Eintrag ohne „von“ rechnet gegen die Miete des vorigen Eintrags, statt keinen Betrag zu haben */
+  const t3 = E.ableiten([{ datum: '2022-09-01', art: '558', von: 635, auf: 670 }, { datum: '2026-11-01', art: '558', von: null, auf: 679 }], '2026-11-30');
+  ok(t3.letzte === '2026-11-01' && t3.betrag === 9, 'E Eintrag ohne bisherige Miete: Betrag gegen den vorigen Eintrag 670 → 679 = 9 (' + t3.betrag + ')');
+  const t3b = E.ableiten([{ datum: '2026-11-01', art: '558', von: null, auf: 679 }], '2026-11-30');
+  ok(t3b.letzte === '2026-11-01' && t3b.betrag === null, 'E Gegenprobe: einziger Eintrag ohne bisherige Miete bleibt ohne Betrag');
   ok(E.mieteAm(L, '2024-12-31') === 690 && E.mieteAm(L, '2022-01-01') === null && E.mieteAm(L, '2026-01-01') === 770, 'E mieteAm');
   ok(E.imJahr(L, 2025).length === 2 && E.imJahr(L, 2023).length === 0, 'E imJahr');
   ok(!!E.eintragAus({ datum: '', auf: '700' }).fehler, 'E ohne Datum abgewiesen');
