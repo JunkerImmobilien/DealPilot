@@ -890,10 +890,12 @@ function renderTaxModule(yearOverride) { /* V270-displayYear */ /* V283-tax-appl
       /* ─── VOLLE BREITE: Erstattung/Nachzahlung ─── */
       '<div class="tax-item tax-result" style="grid-column:1/-1"><div class="tax-label">' + refundLabel + ' (jährlich)</div><div class="tax-val" style="color:' + refundColor + ';font-size:20px">' + (impact.refund >= 0 ? '+' : '') + fE(refundAbs, 0) + '</div></div>' +
       /* v2891: Verlustvortrag sichtbar machen - genutzt aus Vorjahren, oder neu entstanden */
-      ((impact.vortragGenutzt > 0 || impact.verlustUeberhang > 0)
-        ? '<div class="tax-item" style="grid-column:1/-1;opacity:.92"><div class="tax-label">Verlustvortrag (§ 10d EStG)</div><div class="tax-val" style="font-size:12.5px;font-weight:400;line-height:1.45">'
+      /* v5250f2: dazu der Verlustrücktrag in die zwei Vorjahre (§ 10d Abs. 1), Kundentext ohne Gedankenstrich */
+      ((impact.vortragGenutzt > 0 || impact.verlustUeberhang > 0 || impact.ruecktrag > 0)
+        ? '<div class="tax-item" style="grid-column:1/-1;opacity:.92"><div class="tax-label">Verlustrücktrag und Verlustvortrag (§ 10d EStG)</div><div class="tax-val" style="font-size:12.5px;font-weight:400;line-height:1.45">'
           + (impact.vortragGenutzt > 0 ? 'Aus den Vorjahren verrechnet: ' + fE(impact.vortragGenutzt, 0) + '. ' : '')
-          + (impact.verlustUeberhang > 0 ? 'Der Verlust übersteigt das Einkommen um ' + fE(impact.verlustUeberhang, 0) + ' — dieser Teil wird ins Folgejahr vorgetragen (ein Rücktrag ins Vorjahr ist nicht gerechnet).' : '')
+          + (impact.ruecktrag > 0 ? 'Der Verlust übersteigt das Einkommen des Jahres. ' + (impact.ruecktragJahre || []).map(function (q) { return fE(q.betrag, 0) + ' gehen zurück nach ' + q.jahr + ' (Erstattung ' + fE(q.erstattung, 0) + ')'; }).join(', ') + '. Die Erstattung kommt mit dem Bescheid für dieses Jahr und ist oben eingerechnet. ' : '')
+          + (impact.verlustUeberhang > 0 ? (impact.ruecktrag > 0 ? 'Der Rest von ' : 'Der Verlust übersteigt das Einkommen um ') + fE(impact.verlustUeberhang, 0) + (impact.ruecktrag > 0 ? ' wird' : ', dieser Teil wird') + ' ins Folgejahr vorgetragen.' : '')
           + '</div></div>'
         : '') +
       /* ─── LINKS: Grenzsteuersatz ─── */
@@ -2072,18 +2074,74 @@ function _vvRoh(year, idx) {
   if (_vvMerk) _vvMerk[k] = r;
   return r;
 }
+/* v5250f2 · VERLUSTRÜCKTRAG (§ 10d Abs. 1 EStG). Bis v5240 ging ein Verlust, der das Einkommen des Jahres
+   übersteigt, nur in den Vortrag. Gemessen an 2026-1211 (Staging): 2024 Verlust 53.099 €, die anderen Objekte
+   senken das zvE schon von 68.000 auf 8.755 €, Wirkung 0 €, 44.344 € Vortrag, und 2025 stand bei positivem
+   Ergebnis eine Erstattung von 12.642 €. Gesetzlicher Regelfall ist aber zuerst der Rücktrag: in das
+   unmittelbar vorangegangene Jahr, dann in das zweite davor (seit VZ 2022 zwei Jahre), höchstens 1 Mio. €,
+   bei Zusammenveranlagung 2 Mio. € (ab VZ 2024, 2020 bis 2023 10 bzw. 20 Mio. €). Erst der Rest geht in den
+   Vortrag. Die Erstattung aus dem Rücktrag kommt mit der Veranlagung des Verlustjahres und steht deshalb in
+   SEINER Spalte. Der Verzicht auf den Rücktrag (Antrag, § 10d Abs. 1 S. 6) ist nicht abgebildet.
+   Nur Einkommensteuer (privat, GbR), die GmbH rechnet ihre Steuer in calc.js selbst.
+   Ohne Verlustüberhang ist alles bitgleich zu vorher. */
+var _rtMerk = null;
+function _dpVerlustPlan() {
+  if (_rtMerk) return _rtMerk;
+  var plan = { vortragVor: [0], rt: [] };
+  if (!State || !Array.isArray(State.cfRows)) return plan;
+  var corp = false;
+  try { corp = !!_dpBegriff().corp; } catch (e) { corp = false; }
+  var cap = {}, erstJahr = null;
+  var vortrag = 0;
+  for (var i = 0; i < State.cfRows.length; i++) {
+    var row = State.cfRows[i];
+    var info = { betrag: 0, erstattung: 0, jahre: [] };
+    if (row && typeof row.cal === 'number') {
+      if (erstJahr == null) erstJahr = row.cal - i;
+      var r = _vvRoh(row.cal, i);
+      var gesamt = r.basis + r.ergebnisAnteil;   /* v3268: GbR nur dein Anteil */
+      if (gesamt < 0) {
+        var u = -gesamt;
+        if (!corp && window.Tax && typeof Tax.calcImmoTaxImpact === 'function') {
+          var spl = false;
+          try { spl = !!Tax.calcImmoTaxImpact(0, 0, row.cal).splitting; } catch (e) { spl = false; }
+          var grenze = (row.cal >= 2024 ? 1000000 : 10000000) * (spl ? 2 : 1);
+          for (var k = 1; k <= 2 && u > 0.005 && grenze > 0.005; k++) {
+            var vj = row.cal - k;
+            if (cap[vj] == null) {
+              /* Vorjahr vor dem Kauf: Einkommen samt früher gekaufter Objekte, dieses Objekt noch ohne Ergebnis */
+              try { cap[vj] = Math.max(0, window._dpSteuerBasis(vj).basis || 0); } catch (e) { cap[vj] = 0; }
+            }
+            var nimm = Math.min(u, cap[vj], grenze);
+            if (nimm > 0.005) {
+              var erst = Tax.calcImmoTaxImpact(cap[vj], -nimm, vj).refund || 0;
+              cap[vj] -= nimm; u -= nimm; grenze -= nimm;
+              info.betrag += nimm; info.erstattung += erst;
+              info.jahre.push({ jahr: vj, betrag: nimm, erstattung: erst });
+            }
+          }
+        }
+        vortrag += u;
+        cap[row.cal] = 0;
+      } else {
+        var gen = vortrag > 0 ? Math.min(vortrag, gesamt) : 0;
+        vortrag -= gen;
+        cap[row.cal] = gesamt - gen;
+      }
+    }
+    plan.rt[i] = info;
+    plan.vortragVor[i + 1] = vortrag;
+  }
+  _rtMerk = plan;
+  try { Promise.resolve().then(function () { _rtMerk = null; }); } catch (e) { _rtMerk = null; }
+  return plan;
+}
+window._dpVerlustPlan = _dpVerlustPlan;
 function _dpVerlustvortragBis(yearIdx) {
   if (!(yearIdx > 0) || !State || !Array.isArray(State.cfRows)) return 0;
-  var vortrag = 0;
-  for (var i = 0; i < yearIdx && i < State.cfRows.length; i++) {
-    var row = State.cfRows[i];
-    if (!row || typeof row.cal !== 'number') continue;
-    var r = _vvRoh(row.cal, i);
-    var gesamt = r.basis + r.ergebnisAnteil;   /* v3268: GbR nur dein Anteil */
-    if (gesamt < 0) vortrag += -gesamt;
-    else if (vortrag > 0) vortrag -= Math.min(vortrag, gesamt);
-  }
-  return vortrag;
+  var p = _dpVerlustPlan();
+  var v = p.vortragVor[Math.min(yearIdx, State.cfRows.length)];
+  return v > 0 ? v : 0;
 }
 window._dpVerlustvortragBis = _dpVerlustvortragBis;
 
@@ -2434,6 +2492,16 @@ function _computeYearTotal(year, yearIdx, vorgabe, ohneVortrag) {
   var impact = Tax.calcImmoTaxImpact(baseIncome, ergebnisAnteil - _genutzt, year);
   impact.vortragGenutzt = _genutzt;
   impact.vortragVorhanden = _vortrag;
+  /* v5250f2 · Verlustrücktrag (§ 10d Abs. 1): Erstattung der Vorjahre gehört in die Spalte des Verlustjahres */
+  impact.ruecktrag = 0; impact.ruecktragErstattung = 0; impact.ruecktragJahre = [];
+  if (!vorgabe && !ohneVortrag && baseIncome + ergebnisAnteil < 0 && yearIdx >= 0) {
+    var _rt = _dpVerlustPlan().rt[yearIdx];
+    if (_rt && _rt.betrag > 0) {
+      impact.ruecktrag = _rt.betrag; impact.ruecktragErstattung = _rt.erstattung; impact.ruecktragJahre = _rt.jahre;
+      impact.verlustUeberhang = Math.max(0, (impact.verlustUeberhang || 0) - _rt.betrag);
+      impact.refund += _rt.erstattung; impact.taxDelta -= _rt.erstattung;
+    }
+  }
 
   return {
     auto: auto,
@@ -3073,6 +3141,35 @@ function updateTaxOverride(input) {
    ADDIEREN IST DER VORGABEFALL. Ein Jahr hat mehrere Handwerkerrechnungen,
    und die zweite darf die erste nicht löschen. Ersetzen nur, wenn der
    Aufrufer es ausdrücklich sagt.                                          */
+/* v5250f2 · BELEG ERSETZT DEN PLAN (Marcel 30.11.2026 „mach das bitte alles fertig“, Frage 3 entschieden von Claude):
+   Steht im Jahr eine geplante Sanierung als Erhaltungsaufwand (Auto-Vorschlag aus #san bzw. „Weitere Sanierungen“),
+   ersetzt ein Beleg den Plan bis zu seiner Höhe, der Rest des Plans bleibt stehen. Angesetzt wird also
+   max(Plan, Summe der Belege). Bis hier SETZTE der erste Beleg den Wert: 36.000 € Plan und eine Rechnung über
+   2.618 € ergaben 2.618 €, der Rest der Sanierung fiel still weg, ein zweiter Beleg wurde addiert.
+   Die Summe der früheren Belege kommt aus den Buchungen je Position (_dok_eingang, unterlagen-eingang.js).
+   Hat der Nutzer den Wert von Hand geändert (passt weder zum Plan noch zu den Belegen), wird wie bisher addiert. */
+function _dpBelegSumme(j, feld) {
+  try {
+    var e = document.getElementById('_dok_eingang'), o = e && e.value ? JSON.parse(e.value) : null;
+    return ((o && o.buchungen) || []).reduce(function (s, b) {
+      var f = b.zuordnung || b.feld;
+      return (Number(b.jahr) === j && f === feld && isFinite(Number(b.betrag))) ? s + Number(b.betrag) : s;
+    }, 0);
+  } catch (e) { return 0; }
+}
+function dpWkBelegNeu(jahr, feld, betrag) {
+  var j = parseInt(jahr, 10), alt = _getYearOverride(j, feld), b = Number(betrag) || 0;
+  var hatAlt = !(alt === undefined || alt === null || !isFinite(Number(alt)));
+  if (feld === 'erhaltungsaufwand') {
+    var plan = 0; try { plan = Number(dpWkStand(j, feld).auto) || 0; } catch (e) { plan = 0; }
+    if (plan > 0) {
+      var vor = _dpBelegSumme(j, feld);
+      if (!hatAlt || Math.abs(Number(alt) - Math.max(plan, vor)) < 0.5) return { neu: Math.max(plan, vor + b), plan: plan, belege: vor + b, ersetzt: true };
+    }
+  }
+  return { neu: hatAlt ? Number(alt) + b : b, plan: 0, belege: null, ersetzt: false };
+}
+window.dpWkBelegNeu = dpWkBelegNeu;
 function dpWkUebernehmen(jahr, posten, modus) {
   var j = parseInt(jahr, 10);
   if (!j || j < 1990 || j > 2200) return { ok: false, grund: 'kein gültiges Jahr' };
@@ -3084,7 +3181,9 @@ function dpWkUebernehmen(jahr, posten, modus) {
     if (!isFinite(betrag) || betrag === 0) return;
     var alt = _getYearOverride(j, feld);
     var neu;
-    if (ersetzen || alt === undefined || alt === null || !isFinite(Number(alt))) {
+    if (!ersetzen && feld === 'erhaltungsaufwand' && dpWkBelegNeu(j, feld, betrag).ersetzt) {
+      neu = dpWkBelegNeu(j, feld, betrag).neu;   /* v5250f2 · Beleg ersetzt den Plan bis zu seiner Höhe */
+    } else if (ersetzen || alt === undefined || alt === null || !isFinite(Number(alt))) {
       /* Kein Override vorhanden: der Beleg SETZT den Wert. Der Auto-Vorschlag
          der App wird damit überschrieben — genau das ist gewollt, ein Beleg
          ist die bessere Auskunft als eine Schätzung. */
@@ -4018,6 +4117,9 @@ function _miete66Css() {
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _hook);
     else setTimeout(_hook, 300);
+    /* v5230t2 · loadData setzt nkm, ds2_marktmiete und wfl ohne input-Ereignis: der Kasten blieb nach dem Laden auf
+       „fehlt die Nettokaltmiete“ stehen, obwohl sie eingetragen war (gemessen T2-ETW 2026-1210). */
+    window.addEventListener('dp:object-ready', function () { setTimeout(_hook, 80); });
   }
 })();
 

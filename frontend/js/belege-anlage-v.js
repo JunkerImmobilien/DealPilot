@@ -133,7 +133,8 @@
   var MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
   function quartale(b) {
     var t = String([b.position, b.datei, b.kategorie].join(' ')).toLowerCase().replace(/maerz|marz/g, 'märz'), q = {};
-    if (/jahreszins|jahresbescheinigung|jahresabschluss|ganzj[äa]hrig|gesamtjahr|01\.01\.\d{0,4}\s*(bis|-|–)\s*31\.12\./.test(t)) return [1, 2, 3, 4];
+    /* v5250f2 · die Zinsbescheinigung der Bank weist die Zinsen des ganzen Kalenderjahres aus */
+    if (/zinsbescheinigung|jahreszins|jahresbescheinigung|jahresabschluss|ganzj[äa]hrig|gesamtjahr|01\.01\.\d{0,4}\s*(bis|-|–)\s*31\.12\./.test(t) && !/quartal|\bq\s?[1-4]\b|halbjahr/.test(t)) return [1, 2, 3, 4];
     var m, re = /([1-4])\.\s*quartal|\bq\s?([1-4])\b|quartal\s*([1-4])/g;
     while ((m = re.exec(t))) q[Number(m[1] || m[2] || m[3])] = 1;
     if (/1\.\s*halbjahr|erstes halbjahr/.test(t)) { q[1] = q[2] = 1; }

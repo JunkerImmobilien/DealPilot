@@ -214,6 +214,8 @@
      schrieb der Spiegel ein Portfolio aus einem Haus. */
   function detailArr(alleTrotzAuswahl){
     var all = wonList().map(function(o){ return _details[o.id||o.key]; }).filter(Boolean);
+    /* v5180e1 · selbst genutzte Objekte (_nutzung eigen, Vorschau eigennutzer) gehoeren nicht ins Anlage-Portfolio */
+    all = all.filter(function(d){ return d._nutzung !== 'eigen'; });
     all = (window.DealPilotMandanten && window.DealPilotMandanten.filterByHalter) ? window.DealPilotMandanten.filterByHalter(all) : all; /* mand-filter v803 */
     if(!alleTrotzAuswahl && _dashSelIdx>=0 && _dashSelIdx<all.length) return [all[_dashSelIdx]];   // v475: Einzelobjekt-Ansicht
     return all;
@@ -682,7 +684,7 @@
     }
     return { wert: kp, quelle: k && !(k in _mbHist) ? 'laedt' : 'kp', art: null, datum: null };
   }
-  var _ART_TXT = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert aus Angeboten', mpi_mit: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', mpi_ohne: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', aufteiler: 'Haus als Ganzes', gutachten: 'Gutachten', bank: 'Bankbewertung' };
+  var _ART_TXT = { ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation aus Angeboten', /* v5270f4 */ mpi_mit: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', mpi_ohne: 'Marktpreisindikation aus Angeboten, kein Verkehrswert', aufteiler: 'Haus als Ganzes', gutachten: 'Gutachten', bank: 'Bankbewertung' };
   function _wertAnsatzText(x){
     if (!x) return '';
     if (x.quelle === 'kp') return 'Kaufpreis (kein Bericht)';

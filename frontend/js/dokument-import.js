@@ -463,9 +463,34 @@
     if ((m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/))) return { text: ('0' + m[1]).slice(-2) + '.' + ('0' + m[2]).slice(-2) + '.' + m[3], jahr: +m[3] };
     return { text: s, jahr: null };
   }
+  /* v5250f2 · KfW-Kreditzusage (oder KfW-Darlehensvertrag) gehört in Darlehen II, Art „KfW-Darlehen“, mit
+     tilgungsfreier Anlaufzeit und Tilgungszuschuss. Bis hier landete jeder Darlehensvertrag in Darlehen I. */
+  var ZIEL_D2 = { darlehensbetrag_eur: ['d2', 'Darlehen II: Darlehenssumme', 'eur'], sollzins_pct: ['d2z', 'Darlehen II: Zinssatz nominal', 'pct'],
+    tilgung_pct: ['d2t', 'Darlehen II: Tilgung', 'pct'], zinsbindung_jahre: ['d2_bindj', 'Darlehen II: Zinsbindung (Jahre)', 'zahl'],
+    tilgungsfrei_monate: ['d2_tf_mon', 'Darlehen II: Tilgungsfrei (Monate)', 'zahl'], tilgungszuschuss_pct: ['d2_tz_pct', 'Darlehen II: Tilgungszuschuss', 'pct'],
+    auszahlung: ['d2_auszahl', 'Darlehen II: Auszahlung', 'monat'], bank: ['d2_inst', 'Darlehen II: Institution', 'text'], vertragsnummer: ['d2_vertrag', 'Darlehen II: Vertragsnummer', 'text'],
+    auszahlungskurs_pct: ['d2_kurs', 'Darlehen II: Auszahlungskurs', 'pct'], bereitstellungsfrei_monate: ['d2_bz_frei', 'Darlehen II: Bereitstellungsfrei (Monate)', 'zahl'],
+    bereitstellungszins_pct_monat: ['d2_bz_satz', 'Darlehen II: Bereitstellungszins je Monat', 'pct'], sondertilgung_pct: ['d2_st_pct', 'Darlehen II: Sondertilgungsrecht (nur Angabe)', 'pct'] };
+  function _istKfw(f) {
+    return String(f.darlehensart || '').toLowerCase() === 'kfw' || /\bkfw\b|kreditanstalt für wiederaufbau/i.test(String(f.bank || '') + ' ' + String(f.foerderprogramm || ''))
+      || (Number(f.tilgungszuschuss_pct) > 0);
+  }
   function _abgleich(ext, typ, ktx) {
     if (typ === 'hausgeld') return _abgleichHausgeld(ext, ktx);   /* v3017 · v3029-import: ktx */
     var f = _flach(ext), zeilen = [], gesehen = {};
+    if (typ === 'darlehensvertrag' && _istKfw(f)) {
+      Object.keys(ZIEL_D2).forEach(function (k) {
+        if (f[k] === undefined || f[k] === null || f[k] === '') return;
+        var z = ZIEL_D2[k], el = document.getElementById(z[0]); if (!el) return;
+        var neu = _schreibwert(f[k], z[2]); if (neu === null || neu === '') return;
+        var ist = String(el.value || '').trim();
+        var anz = (_zahl(f[k]) != null && { eur: ' €', pct: ' %' }[z[2]]) ? _fmt(f[k]) + { eur: ' €', pct: ' %' }[z[2]] : typeof f[k] === 'number' ? _fmt(f[k]) : String(f[k]);
+        zeilen.push({ feld: z[0], wort: z[1], neu: neu, anzeige: anz, ist: ist, status: ist === '' ? 'neu' : (_gleich(ist, neu, z[2]) ? 'gleich' : 'abweichung') });
+      });
+      var tEl = document.getElementById('d2_type');
+      if (tEl) zeilen.push({ feld: 'd2_type', wort: 'Darlehen II: Art', neu: 'kfw', anzeige: 'KfW-Darlehen', ist: String(tEl.value || ''), status: String(tEl.value || '') === 'kfw' ? 'gleich' : 'neu' });
+      return zeilen;
+    }
     Object.keys(ZIEL).forEach(function (k) {
       if (f[k] === undefined || f[k] === null || f[k] === '') return;
       if (NUR_AUS[k] && !(typ && NUR_AUS[k][typ])) return;   /* v3016 */
@@ -484,6 +509,10 @@
   }
   function _uebernehmen(zeilen) {
     var n = 0;
+    /* v5250f2 · Felder von Darlehen II: Darlehen II einschalten, sonst rechnet calc() sie nicht */
+    var d2An = zeilen.some(function (z) { var cb = document.querySelector('#dpdi-abgleich input[data-feld="' + z.feld + '"]'); return cb && cb.checked && /^d2/.test(z.feld); });
+    var d2Cb = document.getElementById('d2_enable');
+    if (d2An && d2Cb && !d2Cb.checked) { d2Cb.checked = true; try { if (typeof window.toggleD2 === 'function') window.toggleD2(); } catch (e) {} }
     zeilen.forEach(function (z) {
       var cb = document.querySelector('#dpdi-abgleich input[data-feld="' + z.feld + '"]');
       if (!cb || !cb.checked) return;

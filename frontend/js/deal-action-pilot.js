@@ -84,8 +84,15 @@
     lastVis=vis; lastKey=key;
   }, 1200);
   /* v871: Teilen direkt hier beenden (Pass widerrufen) — nicht nur uebers Cockpit */
+  /* v5290f5 · Rückfrage und Meldungen im DealPilot-Design (dp-bestaetigen.js) statt Browser-confirm/alert */
+  function _dapFrage(o) { return window.DpBestaetigen ? window.DpBestaetigen.frage(o) : Promise.resolve(window.confirm(o.text)); }
+  function _dapHinweis(t) { if (window.DpBestaetigen) return window.DpBestaetigen.hinweis(t); window.alert(t); }
   window._dpEndShare = function (code) {
-    if (!window.confirm('Teilen beenden? Link und QR-Code werden sofort ung\u00fcltig.')) return;
+    var anker = null; try { anker = window.event && window.event.target; } catch (e) {}
+    return _dapFrage({ titel: 'Teilen beenden?', text: 'Link und QR-Code werden sofort ung\u00fcltig.', ja: 'Beenden', gefahr: true, anker: anker })
+      .then(function (ok) { if (ok) _dpEndShareJa(code); });
+  };
+  function _dpEndShareJa(code) {
     function done() { try { ensure(); } catch (e) {} }
     window.Auth.apiCall('/passes/' + encodeURIComponent(code), { method: 'DELETE' })
       .then(done)
@@ -97,7 +104,7 @@
   /* v876-share-modal: "Jetzt teilen" oeffnet dasselbe Modal wie im Objekt-Tab
      (QuickBoardingShare) statt eines stillen POST. Danach die Kachel nachziehen. */
   window._dpStartShare = function () {
-    if (!window._currentObjKey) { window.alert('Bitte zuerst ein Objekt laden.'); return; }
+    if (!window._currentObjKey) { _dapHinweis('Bitte zuerst ein Objekt laden.'); return; }
     if (window.QuickBoardingShare && typeof window.QuickBoardingShare.open === 'function') {
       window.QuickBoardingShare.open();
       var n = 0, iv = setInterval(function () { try { ensure(); } catch (e) {} if (++n >= 12) clearInterval(iv); }, 700);
@@ -107,7 +114,7 @@
     window.Auth.apiCall('/passes', { method: 'POST', body: { objectId: window._currentObjKey } })
       .then(function () { try { ensure(); } catch (e) {} })
       .catch(function () {
-        window.alert('Teilen hier gerade nicht m\u00f6glich \u2014 bitte einmal \u00fcber den Boarding-Pass im Tab Objekt teilen.');
+        _dapHinweis('Teilen hier gerade nicht m\u00f6glich. Bitte einmal \u00fcber den Boarding-Pass im Tab Objekt teilen.');
       });
   };
   window._dpDealShareRefresh = ensure;

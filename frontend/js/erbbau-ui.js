@@ -144,6 +144,18 @@
     var ve = volleigentum();
     var bw = bodenwertAnteilig();
 
+    /* v5340e4 · Spiegel statt zweiter Rechnung: hat der Marktbericht das Erbbaurecht gerechnet und gibt es
+       keinen eigenen Verkehrs- oder Bankwert im Formular, zeigt der Kasten SEINE Rechnung (Volleigentum aus dem
+       fuehrenden Verfahren, Bodenwert mit Umrechnungskoeffizient, oertlicher Erbbauzinssatz). Bis v5320e3
+       rechnete der Kasten mit dem Kaufpreis als Volleigentum (Habighorst 17: 210.453 EUR statt 374.649 EUR). */
+    var rb = ausBericht();
+    if (rb) {
+      if (erg) erg.innerHTML = _malen(rb.r, rb.ve, rb.r.teile.bodenwert) + rb.zusatz;
+      if (erg) erg.style.display = 'block';
+      try { W.State = W.State || {}; W.State.erbbau = rb.r; } catch (e) {}
+      return rb.r;
+    }
+
     var r = W.Erbbau.compute({
       volleigentum: ve ? ve.wert : null,
       bodenwert: bw,
@@ -162,6 +174,34 @@
     return r;
   }
 
+  var VERF_TEXT = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+  function _datum(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
+  function ausBericht() {
+    try {
+      var wa = window.DpWertangabe ? window.DpWertangabe.aufloesen(window.DpWertangabe.ausFormular()) : null;
+      if (wa && wa.wert > 0 && (wa.herkunft === 'bank' || wa.herkunft === 'gutachten')) return null;   /* eigener belastbarer Wert geht vor */
+      var Z = window.DpWertZielbild;
+      var B = Z && Z.bericht ? Z.bericht() : null;
+      var Wd = B && Z._wertDaten ? Z._wertDaten(B) : null;
+      var e = Wd && Wd.erbbaurecht;
+      if (!e) return null;
+      var d = (e.detail && e.detail.ok) ? e.detail : ((e.mpi_detail && e.mpi_detail.ok) ? e.mpi_detail : null);
+      if (!d || !d.teile) return null;
+      var basis = d === e.detail ? (d.basis || e.basis) : 'marktpreisindikation';
+      var voll = Number(d.volleigentum_eur) > 0 ? Number(d.volleigentum_eur) : (Number(d.teile.gebaeudeanteil) + Number(d.teile.bodenwert));
+      var dat = _datum(Wd.bericht_datum);
+      var ve = { wert: voll, quelle: (VERF_TEXT[basis] || 'Wert') + ' aus dem Marktbericht' + (dat ? ' vom ' + dat : '') };
+      /* Weichen Restlaufzeit oder Erbbauzins im Formular vom Bericht ab, sagt der Kasten es */
+      var zusatz = '';
+      var a = d.annahmen || {};
+      var rlF = val('erb_restlz'), ezF = val('erbbauzins');
+      var abw = (rlF > 0 && a.restlaufzeit != null && Math.round(rlF) !== Math.round(a.restlaufzeit))
+        || (ezF > 0 && d.teile.zinsVertragEur != null && Math.round(ezF) !== Math.round(d.teile.zinsVertragEur));
+      if (abw) zusatz = '<div style="margin-top:6px;font-size:12px;color:var(--muted)">Restlaufzeit oder Erbbauzins im Formular weichen vom Marktbericht ab. Für den neuen Stand den Marktbericht neu abrufen.</div>';
+      return { r: d, ve: ve, zusatz: zusatz };
+    } catch (x) { return null; }
+  }
+
   var FEHLT_TEXT = {
     volleigentum: 'ein Wert zum Rechnen, Verkehrswert, Bankbewertung oder wenigstens der Kaufpreis',
     bodenwert: 'der Bodenwert, Grundstücksfläche und Bodenrichtwert (BORIS abrufen geht direkt darüber)',
@@ -175,7 +215,7 @@
         return '<li>' + escH(FEHLT_TEXT[k] || k) + '</li>';
       }).join('');
       return '<div style="font-size:12px;line-height:1.5">' +
-        '<b>Erbbaurechts-Abschlag lässt sich noch nicht rechnen.</b>' +
+        '<b>Erbbaurechts-Abschlag lässt sich noch nicht rechnen.</b>' + ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' +   /* v5320e3 */
         '<ul style="margin:6px 0 0 16px;padding:0">' + liste + '</ul>' +
         '<div style="margin-top:6px;color:var(--muted)">Der Erbbauzins läuft trotzdem schon im Cashflow mit.</div>' +
         '</div>';
@@ -191,7 +231,7 @@
     ];
 
     var h = '<div style="font-size:12px;line-height:1.6">';
-    h += '<div style="font-weight:700;color:' + G + ';margin-bottom:4px">Erbbaurechts-Abschlag nach § 50 ImmoWertV</div>';
+    h += '<div style="font-weight:700;color:' + G + ';margin-bottom:4px">Erbbaurechts-Abschlag nach § 50 ImmoWertV' + ' <button type="button" class="dp-tip" data-tip-id="tab1.erbbaurecht" tabindex="-1" aria-label="Was ist das Erbbaurecht?"></button>' + '</div>';   /* v5320e3 */
     h += '<table style="width:100%;border-collapse:collapse">';
     zeilen.forEach(function (z) {
       h += '<tr><td style="padding:1px 0">' + z[0] + '</td><td style="padding:1px 0;text-align:right;white-space:nowrap">' + z[1] + '</td></tr>';
@@ -205,7 +245,7 @@
     if (r.markt) {
       h += '<div style="margin-top:6px;color:var(--muted)">Am Markt beobachtet bei ' + escH(r.markt.text) +
         ': <b>' + r.markt.von + '–' + r.markt.bis + ' %</b>' +
-        (r.markt.imRahmen ? ' — die Rechnung liegt darin.' : ' — die Rechnung liegt daneben.') + '</div>';
+        (r.markt.imRahmen ? ', die Rechnung liegt darin.' : ', die Rechnung liegt daneben.') + '</div>';
     }
 
     h += '<div style="margin-top:4px;color:var(--muted)">Gerechnet mit ' + pct(a.zinssatzAngemessen, 2).replace(' %', '') +

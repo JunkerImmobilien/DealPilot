@@ -282,11 +282,16 @@
     var f = zahl(feld), s = bremseStash(stash);
     return (s && f > 0 && Math.abs(f - s.auf) < 0.005) ? s.ein : f;
   }
-  function zielBremseFuer(feld, stash, ausnahme, vgl, art) {
+  function zielBremseFuer(feld, stash, ausnahme, vgl, art, wflW) {
     var br = art === 'gewerbe' ? null : mietpreisbremse(agsJetzt());   /* die Bremse gilt nur für Wohnraum */
     /* v4220 · B13: ohne Bremse die Höchstmiete bei Neuvermietung (Einstellung, Vorgabe 120 %), nur Wohnraum */
     var fo = null; try { fo = art !== 'gewerbe' && window.DpMieteRegel ? window.DpMieteRegel.faktorOhne() : (art !== 'gewerbe' ? 1.2 : null); } catch (e) { fo = null; }
-    return K.zielmieteBremse({ ziel_qm: zielEingetragen(feld, stash), vgl_qm: vgl, bremse: br, ausnahme: ausnahme, faktor_ohne: fo });
+    /* v5260f3 · M1-Rest: ohne Bremse begrenzt das Maximum aus dem mb-Backend (Marktdurchschnitt nach Abschlag, sonst
+       Vergleichsmiete der Wohnung × Faktor), dieselbe Zahl wie „Bei Neuvermietung“. Bis es geladen ist, gilt der Faktor. */
+    var zm = null; try { zm = art !== 'gewerbe' && zahl(wflW) > 0 ? zielMaxFuer(wflW) : null; } catch (e) { zm = null; }
+    var zz = zm && zm.ziel && zm.ziel.bremse_gilt === false && zahl(zm.ziel.neu_max_qm) > 0 ? zm.ziel : null;
+    return K.zielmieteBremse({ ziel_qm: zielEingetragen(feld, stash), vgl_qm: vgl, bremse: br, ausnahme: ausnahme, faktor_ohne: fo,
+      neu_max_qm: zz ? zz.neu_max_qm : null, neu_grundlage: zz ? zz.grundlage_neu : null });
   }
   function qmFeld(x) { return (Math.round(x * 100) / 100).toFixed(2).replace('.', ','); }
   /** was am Feld zu tun ist: null (nichts) · { feld: 'x,xx' | null (Feld bleibt), stash: {ein, auf} | null (Merker weg) } */
@@ -319,7 +324,7 @@
           var n = bremseUmtragenNeu(e.ziel_qm, e.ziel_bremse, w.ziel_bremse); if (!n) return;
           if (n.feld != null) e.ziel_qm = n.feld;
           if (n.stash) e.ziel_bremse = n.stash; else delete e.ziel_bremse;
-          if (n.stash) meld.push({ nr: w.nr, ein: n.stash.ein, auf: n.stash.auf, wistg: !!(w.ziel_bremse && w.ziel_bremse.grenze === 'wistg') });
+          if (n.stash) meld.push({ nr: w.nr, ein: n.stash.ein, auf: n.stash.auf, wistg: !!(w.ziel_bremse && w.ziel_bremse.grenze === 'wistg'), markt: !!(w.ziel_bremse && w.ziel_bremse.grenze === 'markt') });
         });
       } else {
         var f = el('zb_ziel_qm'), h = el('zb_ziel_bremse');
@@ -327,13 +332,13 @@
         var n = bremseUmtragenNeu(f.value, h.value, m.wohnungen[0] && m.wohnungen[0].ziel_bremse); if (!n) return meld;
         h.value = n.stash ? n.stash.ein + '|' + n.stash.auf : '';
         if (n.feld != null) { f.value = n.feld; try { f.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }   /* input: als geändert markieren */
-        if (n.stash) meld.push({ nr: '', ein: n.stash.ein, auf: n.stash.auf, wistg: !!(m.wohnungen[0] && m.wohnungen[0].ziel_bremse && m.wohnungen[0].ziel_bremse.grenze === 'wistg') });
+        if (n.stash) meld.push({ nr: '', ein: n.stash.ein, auf: n.stash.auf, wistg: !!(m.wohnungen[0] && m.wohnungen[0].ziel_bremse && m.wohnungen[0].ziel_bremse.grenze === 'wistg'), markt: !!(m.wohnungen[0] && m.wohnungen[0].ziel_bremse && m.wohnungen[0].ziel_bremse.grenze === 'markt') });
       }
     } finally { _ubLauf = false; }
     try { zielDeckelEinzelZeigen(m); } catch (x) {}   /* v4290 */
     var neu = meld.filter(function (x) { var k = (window._currentObjKey || '') + '|' + x.nr + '|' + x.ein + '|' + x.auf; if (_ubGemeldet[k]) return false; _ubGemeldet[k] = 1; return true; });
     if (neu.length && typeof window.toast === 'function') {
-      try { window.toast((neu.some(function (x) { return x.wistg; }) ? 'Zielmiete auf die zulässige Höchstmiete gesetzt: ' : 'Zielmiete auf die Mietpreisbremse begrenzt: ') + neu.map(function (x) { return (x.nr ? 'Wohnung ' + x.nr + ' ' : '') + qmFeld(x.ein) + ' → ' + qmFeld(x.auf) + ' €/m²'; }).join(' · ')); } catch (x) {}
+      try { window.toast((neu.some(function (x) { return x.markt; }) ? 'Zielmiete auf das Maximum bei Neuvermietung gesetzt: ' : neu.some(function (x) { return x.wistg; }) ? 'Zielmiete auf die zulässige Höchstmiete gesetzt: ' : 'Zielmiete auf die Mietpreisbremse begrenzt: ') + neu.map(function (x) { return (x.nr ? 'Wohnung ' + x.nr + ' ' : '') + qmFeld(x.ein) + ' → ' + qmFeld(x.auf) + ' €/m²'; }).join(' · ')); } catch (x) {}
     }
     return meld;
   }
@@ -345,8 +350,8 @@
      mietrechtDaten „Heutige Miete“ und DpMieteMax). */
   function zielDeckelText(zb, stash) {
     var s = bremseStash(stash); if (!zb || !zb.gekappt || !s || s.q) return '';
-    var wo = zb.grenze === 'wistg' ? 'die zulässige Höchstmiete' : 'die Obergrenze der Mietpreisbremse';
-    var wie = zb.grenze === 'wistg' ? (window.DpMieteRegel ? Math.round(DpMieteRegel.faktorOhne() * 100) : 120) + ' % der Vergleichsmiete' : 'Vergleichsmiete plus 10 %';
+    var wo = zb.grenze === 'markt' ? 'das Maximum bei Neuvermietung' : zb.grenze === 'wistg' ? 'die zulässige Höchstmiete' : 'die Obergrenze der Mietpreisbremse';   /* v5260f3 */
+    var wie = zb.grenze === 'markt' ? 'aktueller Marktdurchschnitt abzüglich Abschlag' : zb.grenze === 'wistg' ? (window.DpMieteRegel ? Math.round(DpMieteRegel.faktorOhne() * 100) : 120) + ' % der Vergleichsmiete' : 'Vergleichsmiete plus 10 %';
     return 'Eingegeben ' + qmFeld(s.ein) + ' €/m², gesetzt auf ' + wo + ' ' + qmFeld(s.auf) + ' €/m² (' + wie + ').';
   }
   function zielDeckelHtml(text, attr) {
@@ -458,7 +463,7 @@
     /* v3312 · Zielmiete aus dem Modell: über der Bremse ist sie dort schon auf die Obergrenze begrenzt (w.ziel_bremse) */
     var zb = w.ziel_bremse || {}, zq = zahl(w.ziel_qm), bad = !!(og && br && br.gilt === true && zq > og + 0.004 && !zb.ausnahme);
     z.push({ c: 'ziel', t: 'Zielbild', v: zq > 0 ? eur2(zq) + '/m²' + (wfl ? ' · ' + eur(zq * wfl) + '/Monat' : '') : 'noch keine Zielmiete', bad: bad,
-      tag: zb.gekappt ? (zb.grenze === 'wistg' ? 'auf die Höchstmiete bei Neuvermietung begrenzt' : 'auf die Mietpreisbremse begrenzt') : zb.ueber ? 'Ausnahme § ' + zb.ausnahme + ' BGB' : '', warn: !!zb.gekappt,
+      tag: zb.gekappt ? (zb.grenze === 'markt' ? 'auf das Maximum bei Neuvermietung begrenzt' : zb.grenze === 'wistg' ? 'auf die Höchstmiete bei Neuvermietung begrenzt' : 'auf die Mietpreisbremse begrenzt') : zb.ueber ? 'Ausnahme § ' + zb.ausnahme + ' BGB' : '', warn: !!zb.gekappt,
       u: bad ? 'über der Mietpreisbremse, nur mit höherer Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f)'
         : zb.text ? zb.text + (f.ziel_wann ? ' · ' + String(f.ziel_wann) : '')
         : (f.ziel_wann ? String(f.ziel_wann) : 'Zielmiete und Maßnahmen darunter eintragen') });
@@ -789,7 +794,15 @@
       if (s.vertrag) z.push({ k: 'Nächste Erhöhung', v: vertragZeileV(s, ist, function (x) { return wfl ? ' (' + eur2(x / wfl) + '/m²)' : ''; }), u: vertragZeileU(s) });   /* v3244 */
       else if (!(ist > 0)) z.push({ k: 'Nächste Erhöhung', v: '—', u: 'nicht vermietet' });
       else if (s.miete != null && s.miete >= ist + 1) z.push({ k: 'Nächste Erhöhung',
-        v: 'auf ' + eur(s.miete) + '/Monat' + (wfl ? ' (' + eur2(s.miete / wfl) + '/m²)' : ''),
+        /* v5370f6 · Video 07: hier stand „auf 720 €“, die Leiter daneben „zulässig 698 €, Maximum 720 €“. Wie M1a:
+           die nächste Erhöhung geht auf den zulässigen Wert (Vergleichsmiete der Wohnung), das Maximum am Oberwert
+           steht nur als Hinweis, weil die Merkmale der Wohnung ihn nicht tragen (soll_zul gibt es nur dann). */
+        v: (function () {
+          var sz = (!/^eigene Angabe/.test(s.herkunft || '') && w.soll_zul) ? w.soll_zul : null, zm = sz && sz.miete != null ? zahl(sz.miete) : null;
+          if (sz) return (zm != null && zm >= ist + 1 ? 'auf ' + eur(zm) + '/Monat' + (wfl ? ' (' + eur2(zm / wfl) + '/m²)' : '') : 'kein Spielraum')
+            + ', Maximum ' + eur(s.miete) + '/Monat nur, wenn Ausstattung, Lage und Zustand den Oberwert tragen';
+          return 'auf ' + eur(s.miete) + '/Monat' + (wfl ? ' (' + eur2(s.miete / wfl) + '/m²)' : '');
+        })(),
         /* v3062a · die § 559-Umlage gehört in die Zeile: Wohnung 3 Westerfeldstr. stieg auf 9,92 €/m² bei
            Vergleichsmiete 8,40 - 588 € nach § 558 plus 107 € Umlage. „Grenze: Vergleichsmiete" allein war falsch. */
         u: (s.termine ? s.termine.text : '') + (s.grenze ? ' · Grenze § 558: ' + s.grenze : '')
@@ -862,7 +875,7 @@
     }
     /* 4 · Zielmiete gegen die Bremse */
     var zq = zahl(w && w.ziel_qm), zbM = (w && w.ziel_bremse) || {};
-    if (zbM.gekappt) z.push({ k: 'Zielmiete', v: 'auf ' + eur2(zq) + '/m² begrenzt' + (zbM.grenze === 'wistg' ? ', über der zulässigen Höchstmiete bei Neuvermietung' : ''), warn: true, gekappt: true, wistg: zbM.grenze === 'wistg', ein: zbM.eingetragen_qm, u: zbM.text });   /* v3312, v4220 */
+    if (zbM.gekappt) z.push({ k: 'Zielmiete', v: 'auf ' + eur2(zq) + '/m² begrenzt' + (zbM.grenze === 'markt' ? ', über dem Maximum bei Neuvermietung' : zbM.grenze === 'wistg' ? ', über der zulässigen Höchstmiete bei Neuvermietung' : ''), warn: true, gekappt: true, wistg: zbM.grenze === 'wistg', markt: zbM.grenze === 'markt', ein: zbM.eingetragen_qm, u: zbM.text });   /* v3312, v4220 */
     else if (zbM.ueber) z.push({ k: 'Zielmiete', v: eur2(zq) + '/m² über der Bremse (Ausnahme)', warn: true, ueber: true, u: zbM.text });
     else if (obergrenze && zq > obergrenze + 0.004) z.push({ k: 'Zielmiete', v: eur2(zq) + '/m² liegt über der Bremse', bad: true,
       u: 'Zulässig nur mit höherer Vormiete (§ 556e) oder nach umfassender Modernisierung (§ 556f). Sonst höchstens ' + eur2(obergrenze) + '/m²' });
@@ -973,7 +986,7 @@
           + '<div class="dp-mr-w2">' + esc(naechst && naechst.u ? kurzSaetze(naechst.u) : '')
           + (istU ? '<br><b>Heutige Miete ' + (/Höchstmiete/.test(istU.v || '') ? 'über der zulässigen Höchstmiete von ' : 'mehr als 20 % über der Vergleichsmiete, 120 % sind ') + eur2(istU.hoechst_qm) + '/m².</b> Sie bleibt in der Rechnung, wie vereinbart. Bitte rechtlich prüfen lassen.' : '')
           + (w.ziel_qm ? '<br>Zielmiete ' + eur2(w.ziel_qm) + '/m².' + (ziel && ziel.bad ? ' <b>Sie liegt über der Mietpreisbremse.</b> Höchstens ' + eur2(d.obergrenze) + '/m², außer nach § 556e oder § 556f BGB.'
-              : ziel && ziel.gekappt ? (ziel.wistg ? ' <b>Gesetzt auf die zulässige Höchstmiete bei Neuvermietung.</b> Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ' <b>Begrenzt auf die Mietpreisbremse.</b> Eingetragen waren ' + eur2(ziel.ein) + '/m². Mehr geht nur mit einer Ausnahme nach § 556e oder § 556f BGB.')   /* v3312 */
+              : ziel && ziel.gekappt ? (ziel.markt ? ' <b>Gesetzt auf das Maximum bei Neuvermietung</b> (aktueller Marktdurchschnitt abzüglich Abschlag). Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ziel.wistg ? ' <b>Gesetzt auf die zulässige Höchstmiete bei Neuvermietung.</b> Eingegeben waren ' + eur2(ziel.ein) + '/m².' : ' <b>Begrenzt auf die Mietpreisbremse.</b> Eingetragen waren ' + eur2(ziel.ein) + '/m². Mehr geht nur mit einer Ausnahme nach § 556e oder § 556f BGB.')   /* v3312 */
               : ziel && ziel.ueber ? ' Sie liegt über der Bremse, eine Ausnahme ist eingetragen.' : '') : '') + '</div></div>';
       }).join('');
       /* v3840 · Marcel 19.11.2026: „darunter steht eine Auflistung der Einheiten, ohne zu sagen wozu" und
@@ -1450,7 +1463,7 @@
         var sZ = null; try { sZ = sollZulFuer(hausL.length ? Object.assign({}, e, { massnahmen: ml }) : e, ctxW, s, wfl); } catch (x) { sZ = null; }   /* M1a */
         /* v3312 · die eingetragene Zielmiete gegen die Mietpreisbremse (Kern zielmieteBremse) - gerechnet wird
            IMMER mit der zulässigen, auch bevor das Feld umgetragen ist (zielBremseUmtragen) */
-        var zb = zielBremseFuer(e.ziel_qm, e.ziel_bremse, e.bremse_ausnahme, s.vgl_qm || vg.qm, e.art);
+        var zb = zielBremseFuer(e.ziel_qm, e.ziel_bremse, e.bremse_ausnahme, s.vgl_qm || vg.qm, e.art, wfl);
         var zielQm = zb.qm || 0;
         var zielM = zielQm > 0 && wfl > 0 ? zielQm * wfl : 0;
         var kAlle = ml.reduce(function (a, m) { return a + zahl(m.k); }, 0);
@@ -1482,7 +1495,7 @@
         massnahmen: objektMassnahmen() };
       var sO = sollFuer(eO, ctx);
       var sOZ = null; try { sOZ = sollZulFuer(eO, ctx, sO, wflO); } catch (x) { sOZ = null; }   /* M1a */
-      var zbO = zielBremseFuer(wert('zb_ziel_qm'), wert('zb_ziel_bremse'), wert('zb_bremse_ausnahme'), sO.vgl_qm || vg.qm, 'wohnen');   /* v3312 */
+      var zbO = zielBremseFuer(wert('zb_ziel_qm'), wert('zb_ziel_bremse'), wert('zb_bremse_ausnahme'), sO.vgl_qm || vg.qm, 'wohnen', wflO);   /* v3312 */
       var zQ = zbO.qm || 0;
       var mlO = eO.massnahmen;
       out.wfl = wflO;
@@ -1681,6 +1694,9 @@
     var _ms0 = String(wert('mietstg') || '').trim();
     if (_ms0 !== '' && isFinite(zahl(_ms0))) body.mietsteigerung_pct = zahl(_ms0);
     if (window.DpMieteRegel && !DpMieteRegel.istVorgabe()) body.neu_faktor_ohne = DpMieteRegel.faktorOhne();   /* v3845 · nur abweichend: Prüfwert bleibt */
+    /* v5260f3 · M1-Rest: das Zielbild im Wertkern (PotenzialService) rechnet ohne Bremse mit demselben Maximum wie die App,
+       dem Marktdurchschnitt nach Abschlag (msMarktQuery, nur als Zahl) */
+    try { var _mqZ = msMarktQuery(); if (_mqZ) { var _mqN = Number(_mqZ.split('=')[1]); if (_mqN > 1 && _mqN < 60) body.neu_markt_qm = _mqN; } } catch (e) {}
     return body;
   }
   var _lauf = null;
@@ -2652,7 +2668,7 @@
     var t = [];
     /* v3322 · Immobilienrichtwert beim Namen */
     if (z.amtlich) t.push(z.amtlich + ' × Vergleichswert aus ' + (!z.irw ? 'dem amtlichen Vergleichsfaktor' : (z.irw === z.amtlich ? 'dem Immobilienrichtwert' : 'amtlichem Vergleichsfaktor bzw. Immobilienrichtwert (' + z.irw + ' ×)')));
-    if (z.angebote) t.push(z.angebote + ' × Vergleichswert aus Angebotspreisen (abzüglich Angebotsabschlag, indikativ)');
+    if (z.angebote) t.push(z.angebote + ' × Marktpreisindikation aus Angebotspreisen (abzüglich Angebotsabschlag)' /* v5270f4 */);
     if (z.ertragswert) t.push(z.ertragswert + ' × Ertragswert als Eigentumswohnung ersatzweise (kein Vergleichswert verfügbar)');
     if (z.gewerbe) t.push(z.gewerbe + ' × Gewerbe mit Anteil am Haus');
     if (z.fehlt) t.push(z.fehlt + ' × ohne Wert');

@@ -83,7 +83,15 @@ ${p.marktkontext.segment === 'gewerbe' ? [
   p.marktkontext.rendite ? `- **Angebotsrendite am Ort:** Median **${p.marktkontext.rendite.median_pct} %** (Q25 ${p.marktkontext.rendite.q25_pct} / Q75 ${p.marktkontext.rendite.q75_pct}, n=${p.marktkontext.rendite.n}). Vergleiche die Bruttorendite des Objekts damit.` : null,
   p.marktkontext.erbbau_markt ? `- **Erbbaurecht am Markt:** ${fmt(p.marktkontext.erbbau_markt.median_sqm, ' €/m²')} (n=${p.marktkontext.erbbau_markt.n}, Anteil ${p.marktkontext.erbbau_markt.anteil_pct.toFixed(1)} % der Angebote), Abstand zur Basis **${p.marktkontext.erbbau_markt.abstand_pct.toFixed(1)} %**. ACHTUNG: Volltextsuche, kein Filter — ein Angebot mit „kein Erbbaurecht" wird mitgezählt. Signal, kein Beleg.` : null,
 ].filter(Boolean).join('\n')}
-` : ''}${p.erbbaurecht && p.erbbaurecht.ok ? `
+` : ''}${p.erbbaurecht && p.erbbaurecht.ok && p.erbbaurecht.vorlaeufig ? `
+## D4) Erbbaurecht, vorläufig ohne Bodenwert
+Das Objekt steht auf einem Erbbaurechtsgrundstück. Erbbauzins und Restlaufzeit sind nicht bekannt.
+- Wert des fiktiven Volleigentums (${p.erbbaurecht.basis || 'Marktpreisindikation'}): ${fmt(p.erbbaurecht.volleigentum_eur, ' €')}
+- Bodenwert (gehört dem Erbbaurechtsgeber, nicht enthalten): ${fmt(p.erbbaurecht.teile.bodenwert, ' €')}
+- **Vorläufiger Wert des Erbbaurechts ohne Bodenwertanteil: ${fmt(p.erbbaurecht.erbbaurechtswert, ' €')}**
+${(p.erbbaurecht.hinweise || []).map((h) => `- ${h}`).join('\n')}
+SCHREIBE im Text genau diesen Sinn: Grundstück im Erbbaurecht, Bodenwert nicht enthalten, mit Erbbauzins und Restlaufzeit genauer bestimmbar.
+` : ''}${p.erbbaurecht && p.erbbaurecht.ok && !p.erbbaurecht.vorlaeufig ? `
 ## D4) Erbbaurecht (§ 50 ImmoWertV)
 Das Objekt steht auf einem Erbbaurechtsgrundstück. Der Marktwert oben ist ein
 **Volleigentumswert** — kein Bewertungspartner nimmt den Parameter entgegen.
@@ -261,7 +269,10 @@ function keepOnlyChapters(md, kapitel) {
 
 async function callOpenAI(payload, opts = {}) {
   const onStep = (typeof opts.onStep === 'function') ? opts.onStep : () => {};
-  const userJson = 'STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, null, 2);
+  /* v5320e3 · Das Feld der App heisst „Balkon / Terrasse (m²)", im Bericht kam es als balcony_area an, und die KI
+     schrieb bei Habighorst 17 aus 40 m² Terrasse einen „Balkon" (H2, 30.11.2026). Neutral benannt. */
+  const userJson = ('STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, null, 2))
+    .replace(/"balcony_area":/g, '"balkon_oder_terrasse_qm":');
   console.log(`[openai] split-call model=${cfg.ai.model} groups=${CHAPTER_GROUPS.length}`);
   onStep(`report: ${CHAPTER_GROUPS.length} Kapitelgruppen werden parallel geschrieben…`);
   const tStart = Date.now();
@@ -407,7 +418,14 @@ async function callOpenAI(payload, opts = {}) {
         + 'ausdruecklich, dass es eine MODELLFORTSCHREIBUNG des bisherigen Preistrends ist, keine Vorhersage '
         + 'und kein Gutachten. Ist "prognose" null, schreibe, dass ohne Preistrend keine Fortschreibung moeglich ist.';
     }
-    if (payload.erbbaurecht && payload.erbbaurecht.ok && (g.id === 'g1' || g.id === 'g3')) {
+    if (payload.erbbaurecht && payload.erbbaurecht.ok && payload.erbbaurecht.vorlaeufig && (g.id === 'g1' || g.id === 'g3')) {
+      /* v5300h2 · vorlaeufig ohne Bodenwert (lib/erbbaurecht.js vorlaeufigOhneBodenwert) */
+      const eb = payload.erbbaurecht;
+      extra += `\n\nERBBAURECHT: Das Objekt steht auf einem Erbbaurechtsgrundstueck, Erbbauzins und Restlaufzeit `
+        + `sind nicht bekannt. Der Bodenwert von ${fmt(eb.teile.bodenwert, ' EUR')} gehoert dem Erbbaurechtsgeber und `
+        + `ist nicht enthalten. Vorlaeufiger Wert des Erbbaurechts ohne Bodenwertanteil: ${fmt(eb.erbbaurechtswert, ' EUR')}. `
+        + `DAS MUSS IM TEXT VORKOMMEN, mit dem Satz, dass er sich mit Erbbauzins und Restlaufzeit genauer bestimmen laesst.`;
+    } else if (payload.erbbaurecht && payload.erbbaurecht.ok && (g.id === 'g1' || g.id === 'g3')) {
       const eb = payload.erbbaurecht;
       extra += `\n\nERBBAURECHT: Das Objekt steht auf einem Erbbaurechtsgrundstueck. Der ermittelte `
         + `Marktwert ist ein VOLLEIGENTUMSWERT — kein Bewertungspartner nimmt den Parameter entgegen. `
@@ -471,7 +489,41 @@ async function callOpenAI(payload, opts = {}) {
 
   console.log(`[openai] ${Object.keys(okById).length}/${CHAPTER_GROUPS.length} Gruppen ok nach ${Date.now() - tStart}ms`);
   if (!merged) throw new Error('Leere OpenAI-Antwort (alle Gruppen)');
-  return { text: merged, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
+  return { text: zeichenGlaetten(erbbauSatzSichern(merged, payload.erbbaurecht)) /* v5300h2 */, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
+}
+
+/* === v5300h2 · DAS ERBBAURECHT MUSS IM TEXT STEHEN (Habighorst 17, Bericht 625) ===
+   Der Prompt verlangt es (g1/g3 „DAS MUSS IM TEXT VORKOMMEN"), gpt-4.1-mini liess es trotzdem weg.
+   Fehlt das Wort, setzt diese Stelle einen festen Absatz ans Ende von Kapitel A, mit den gerechneten
+   Zahlen und ohne KI. Gedankenstriche und Semikolons kommen darin nicht vor. */
+/* v5300h2 · Kundentextregel (keine Semikolons, keine Gedankenstriche) auch fuer den KI-Fliesstext: Bericht 627/628
+   trugen beide Semikolons. Semikolon wird Satzende, Gedankenstrich zwischen Woertern ein Komma. Spannen wie
+   „114.000 bis 162.000" schreibt die KI ohnehin aus, ein Strich zwischen Zahlen bleibt unangetastet. */
+function zeichenGlaetten(md) {
+  if (!md) return md;
+  return String(md)
+    .replace(/\s*;\s+([a-zäöüß])/g, function (_, c) { return '. ' + c.toUpperCase(); })
+    .replace(/\s*;\s+/g, '. ')
+    .replace(/([A-Za-zÄÖÜäöüß)])\s+[\u2013\u2014]\s+(?=[A-Za-zÄÖÜäöüß„])/g, '$1, ');
+}
+
+function erbbauSatzSichern(md, eb) {
+  if (!md || !eb || !eb.ok || /erbbau/i.test(md)) return md;
+  const e = (n) => Math.round(Number(n)).toLocaleString('de-DE') + ' €';
+  const BN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+  const basis = BN[eb.basis] || 'Marktwert';
+  const satz = eb.vorlaeufig
+    ? 'Das Grundstück steht im Erbbaurecht. Der Bodenwert von ' + e(eb.teile.bodenwert) + ' gehört dem '
+      + 'Erbbaurechtsgeber und ist nicht enthalten. Vorläufig ergibt sich ohne Bodenwertanteil ein Wert des '
+      + 'Erbbaurechts von ' + e(eb.erbbaurechtswert) + '. Mit Erbbauzins und Restlaufzeit lässt er sich genauer bestimmen.'
+    : 'Das Grundstück steht im Erbbaurecht. Aus dem ' + basis + ' bei Volleigentum von ' + e(eb.volleigentum_eur)
+      + ' ergibt sich nach § 50 ImmoWertV ein Wert des Erbbaurechts von ' + e(eb.erbbaurechtswert) + ', das sind '
+      + String(Math.round(eb.abschlagPct * 10) / 10).replace('.', ',') + ' % weniger. '
+      + (eb.teile && eb.teile.zinsVertragEur != null ? 'Vereinbart sind ' + e(eb.teile.zinsVertragEur) + ' Erbbauzins im Jahr'
+        + (eb.annahmen && eb.annahmen.restlaufzeit ? ' bei rund ' + Math.round(eb.annahmen.restlaufzeit) + ' Jahren Restlaufzeit' : '') + '. ' : '')
+      + 'Für Finanzierung und Wiederverkauf ist das Erbbaurecht ein wesentlicher Punkt.';
+  const i = md.search(/\n#+\s*B\)/);
+  return i > 0 ? md.slice(0, i).replace(/\s+$/, '') + '\n\n' + satz + '\n' + md.slice(i) : md + '\n\n' + satz + '\n';
 }
 
 async function callOneGroup(userMsg) {

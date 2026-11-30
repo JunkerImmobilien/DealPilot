@@ -148,6 +148,9 @@
     '.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa4-urteil .u{display:grid;font:500 11.5px/1.35 Inter,sans-serif;color:#6B645A}',
     '.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa4-urteil .u b{font:600 13px Inter,sans-serif;color:#2A2727}',
     '.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa-empf{padding:5px 12px;font-size:12.5px}',
+    /* v5280p1 · gemessen 390 px, Lindenallee 14 (Ankauf, „Nicht kaufen“): Empfehlung + Ring + Stufe sind 393 px breit, das Feld 277,
+       „Finanzierung 17“ lief rechts aus dem Bild. Am Handy darf die Score-Karte umbrechen und die Zeile nimmt die volle Breite. */
+    '@media (max-width:640px){.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa5-rechts{flex:1 1 100%;min-width:0}.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa4-urteil{flex-wrap:wrap;max-width:100%}.dp-pa-wrap[data-dp-pa-v4] .dp-pa5-erg .dp-pa4-urteil .u{min-width:0;flex:1 1 140px}}',
     /* Kennzahlleiste mit Trennlinien (ersetzt die Kacheln mit farbiger Oberkante) */
     '.dp-pa-wrap[data-dp-pa-v4] .dp-pa4-zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border:1px solid #EFEAE0;border-radius:10px;overflow:hidden;margin:0 0 20px}',
     '.dp-pa-wrap[data-dp-pa-v4] .dp-pa4-zahlen.l4{grid-template-columns:repeat(4,minmax(0,1fr))}',

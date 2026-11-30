@@ -19,6 +19,13 @@
       return (f.liste || []).map(function (x) { return { name: x.name, warum: x.warum || '', betrag: x.betrag || '', satz: [x.warum, x.betrag].filter(Boolean).join(' ') }; });
     } catch (err) { return []; }
   }
+  /* v5240f1 · eigene Modernisierungspunkte aus der App (e.zustand.mod_punkte) mit nennen, die Landing gibt nur die Stufe */
+  function zustandText(z) {
+    var t = ({ unsaniert: 'unsaniert', teilweise: 'teilweise modernisiert', ueberwiegend: 'überwiegend modernisiert', kernsaniert: 'kernsaniert' })[z.stufe] || null;
+    var p = typeof z.mod_punkte === 'number' && isFinite(z.mod_punkte) ? z.mod_punkte : null;
+    if (t && p != null) { if (z.stufe === 'unsaniert' && p >= 2) t = 'mit kleinen Modernisierungen'; t += ', ' + String(Math.round(p * 10) / 10).replace('.', ',') + ' Punkte nach Anlage 2 ImmoWertV'; }
+    return t;
+  }
   function html(o) {
     var E = root.DpEigennutzerKern, P = root.DpHausCheck;
     if (!E || !P) return Promise.reject(new Error('Kern oder PDF-Baustein fehlt'));
@@ -38,10 +45,10 @@
       lage: b.lage || null, vmiete: b.vergleichsmiete || null, markt: b.markt || null, stichtag: b.stichtag || null,
       anrechnung: o.anrechnung || null,
       objekt: { adresse: o.adresse || ((e.plz || '') + ' ' + ((o.d && o.d.gebiet) || '')).trim(), objektart: String(e.objektart || 'efh').toLowerCase(),
-        baujahr: e.bj, wfl: e.wfl, kaufpreis: e.kp, unterlagen: e.unterlagen || [], foerderung: foerderung(e),
+        baujahr: e.bj, wfl: e.wfl, kaufpreis: e.kp, unterlagen: e.unterlagen || [], foerderung: o.foerderung || foerderung(e),
         gsfl: e.gsfl || null, keller: e.keller || null, geschosse: e.geschosse || null, dach: e.dach || null, ausst: e.ausst || null, ek: e.ek || 0, str: e.str || '',
         /* pp6 · Zustand, Heizung und Energieklasse aus der Eingabe */
-        zustand_text: e.zustand && e.zustand.stufe ? ({ unsaniert: 'unsaniert', teilweise: 'teilweise modernisiert', ueberwiegend: 'überwiegend modernisiert', kernsaniert: 'kernsaniert' })[e.zustand.stufe] || null : null,
+        zustand_text: e.zustand && e.zustand.stufe ? zustandText(e.zustand) : null, sanierung: e.sanierung > 0 ? e.sanierung : null,
         modernisiert: !!(e.zustand && /teilweise|ueberwiegend|kernsaniert/.test(e.zustand.stufe || '')),
         heizung_baujahr: e.zustand && e.zustand.heizung_baujahr || null, energieklasse: (e.zustand && e.zustand.energieklasse) || e.energieklasse || null }
     }).then(function (h) { return { html: h, haus: haus, r: r, anrechnung: o.anrechnung || null }; });
@@ -50,5 +57,5 @@
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name || 'DealPilot Haus-Check.pdf';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
-  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5150pp6' };
+  root.DpHausCheckAblauf = { html: html, laden: laden, version: 'v5240f1' };   /* v5180e1 · o.foerderung aus dem Objekt (Bedingungsprüfung, Ratenwirkung) */
 })(typeof window !== 'undefined' ? window : this);

@@ -67,6 +67,13 @@ const z0 = zB(null), zU = zB('unsaniert'), zK = zB('kernsaniert'), zT = zB('teil
 ok(zK.haus.gruppen.zustand.score > z0.haus.gruppen.zustand.score && zU.haus.gruppen.zustand.score < z0.haus.gruppen.zustand.score, 'Zustand: kernsaniert hebt, unsaniert senkt (' + zU.haus.gruppen.zustand.score + ' / ' + z0.haus.gruppen.zustand.score + ' / ' + zK.haus.gruppen.zustand.score + ')');
 ok(zK.haus.gruppen.zustand.mod_punkte === 19 && zT.haus.gruppen.zustand.mod_punkte === 8 && zU.haus.gruppen.zustand.mod_punkte === 0, 'Punkte nach Anlage 2: 0 / 8 / 19');
 ok(zK.haus.gruppen.zustand.hinweise.some((t) => /Anlage 2/.test(t)), 'Hinweis nennt Anlage 2');
+/* v5270f4 · genaue Modernisierungspunkte bestimmen den Zustand-Score (Marcel 30.11.2026), Grad nach Anlage 2 */
+const zP = (st, mp) => K.kern({ kaufpreis: 310000, wfl: 140, baujahr: 1975, objektart: 'efh', ek: 100000, zins_pct: 4, grest_pct: 6.5, vergleichsmiete_qm: 7.3, zustand: { stufe: st, mod_punkte: mp } }).haus.gruppen.zustand;
+const zp = [[null, 0], ['unsaniert', 1], ['unsaniert', 4], ['teilweise', 6], ['teilweise', 10], ['ueberwiegend', 12], ['kernsaniert', 19]].map((a) => zP(a[0], a[1]).score);
+ok(zp.every((x, i) => i === 0 || x >= zp[i - 1]) && zp[2] > zp[1] && zp[4] > zp[3], 'Zustand steigt mit den Punkten (' + zp.join(' / ') + ')');
+ok(zP('unsaniert', 4).score === zP('unsaniert', null).score + 8 && zP('unsaniert', 4).grad === 'kleine Modernisierungen im Rahmen der Instandhaltung', '4 Punkte zählen nicht mehr wie unsaniert (kein Abzug, Grad kleine Modernisierungen)');
+ok(zP('teilweise', 10).score === 65 && zP('teilweise', null).score === 60, 'eigene Punkte statt Bandmitte: 10 Punkte 65, Stufe allein 60');
+ok(zP(null, 12).score === zP('ueberwiegend', 12).score, 'Punkte ohne Stufe rechnen gleich');
 const t3 = K.kern({ kaufpreis: 310000, wfl: 140, baujahr: 1998, objektart: 'efh', ek: 100000, zins_pct: 4, tilgung_pct: 3, bindung_jahre: 15, zins_herkunft: 'tagesaktuell', grest_pct: 6.5, vergleichsmiete_qm: 7.3 });
 const t2 = K.kern({ kaufpreis: 310000, wfl: 140, baujahr: 1998, objektart: 'efh', ek: 100000, zins_pct: 4, grest_pct: 6.5, vergleichsmiete_qm: 7.3 });
 ok(t3.finanzierung.tilgung_pct === 3 && t2.finanzierung.tilgung_pct === 2 && Math.abs(t3.finanzierung.rate - t2.finanzierung.rate - t2.finanzierung.darlehen * 0.01 / 12) <= 1, 'Tilgung 3 % hebt die Rate um 1 % des Darlehens im Jahr');

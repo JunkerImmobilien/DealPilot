@@ -126,7 +126,7 @@ async function vorschau(userId, objectId, opt) {
   return {
     optionen: optionenAntwort(po),
     status: v ? v.anlage_status : null,
-    gesperrt: !!(v && (v.anlage_status === 'fertig' || v.herkunft === 'zugeordnet')),
+    gesperrt: !!(v && v.anlage_status !== 'geloescht' && (v.anlage_status === 'fertig' || v.herkunft === 'zugeordnet')),   /* v5390t5 */
     ok: plan.ok, fehlt: plan.fehlt, hinweise: plan.hinweise, vorschau: plan.vorschau,
     anzahl: { einheiten: plan.einheiten.length, mietverhaeltnisse: plan.einheiten.filter(function (e) { return e.miete; }).length, darlehen: plan.darlehen.length },
     nutzlast: { projekt: plan.projekt, einheiten: plan.einheiten.map(function (e) { return { name: e.name, einheit: e.miete ? null : e.einheit, mietverhaeltnis: e.miete || null }; }), darlehen: plan.darlehen.map(function (d) { return d.body; }) }
@@ -149,6 +149,24 @@ async function aenderungenSenden(cl, P, z, liste, q, gezaehlt, merke) {
     z.aend = i + 1;
     gezaehlt.mietaenderungen = (gezaehlt.mietaenderungen || 0) + 1;
     await merke();
+  }
+}
+
+/* v5350t3 · 30.11.2026 (T3, Musterpark 21): ViVi lehnte ein Mietverhältnis, das seine Einheit mit anlegen sollte, mit 422 ab:
+   „Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.“ (WE 2). Das nennt den Grund nicht. Der Versuch,
+   die Einheit einzeln über /units anzulegen, brachte ihn ans Licht: „Einheiten-Limit erreicht. Bitte Abo upgraden.“ (Abo des
+   ViVi-Kontos voll). v5350t3b hielt das zuerst für eine geänderte ViVi-Regel, das war falsch. Der Weg bleibt: Einheit einzeln,
+   dann Mietverhältnis mit unit_id, genau einmal. Geht es dort weiter, ist es gut, sonst kommt die klare Meldung von ViVi an. */
+async function mietverhaeltnisAnlegen(cl, P, rumpf, einheit, q, g, gezaehlt) {
+  try { return await cl.post(P + '/rental-units', rumpf, q); }
+  catch (e) {
+    const t = e && e.details != null ? String(typeof e.details === 'string' ? e.details : JSON.stringify(e.details)) : '';
+    if (!(e && e.code === 'ungueltig' && !rumpf.unit_id && einheit && /Einheit nicht anlegen/i.test(t))) throw e;
+    const u = await cl.post(P + '/units', einheit, q);
+    const uid = u && u.data && u.data.id;
+    if (!uid) throw fehler(502, 'antwort_ohne_id', 'ViVi hat die Einheit ohne ID bestätigt.');
+    g.unit_id = uid; gezaehlt.einheiten = (gezaehlt.einheiten || 0) + 1;
+    return await cl.post(P + '/rental-units', Object.assign({}, rumpf, { unit_id: String(uid) }), q);
   }
 }
 
@@ -217,7 +235,7 @@ async function anlegen(userId, objectId, opt) {
             else {
               const rumpf = Object.assign({}, v); delete rumpf.aenderungen;
               if (g.unit_id) rumpf.unit_id = String(g.unit_id);
-              const r = await cl.post(P + '/rental-units', rumpf, q);
+              const r = await mietverhaeltnisAnlegen(cl, P, rumpf, e.einheit, q, g, gezaehlt);
               fz.rental_id = r && r.data && r.data.id;
               g.unit_id = (r && r.data && r.data.unit_id) || g.unit_id;
               if (!fz.rental_id) throw fehler(502, 'antwort_ohne_id', 'ViVi hat das frühere Mietverhältnis ohne ID bestätigt.');
@@ -239,7 +257,7 @@ async function anlegen(userId, objectId, opt) {
           else {
             const rumpf = Object.assign({}, e.miete); delete rumpf.aenderungen;   /* v4210 · die Erhoehungen gehen danach als Mietaenderung */
             if (g.unit_id) rumpf.unit_id = String(g.unit_id);
-            const r = await cl.post(P + '/rental-units', rumpf, q);
+            const r = await mietverhaeltnisAnlegen(cl, P, rumpf, e.einheit, q, g, gezaehlt);
             g.rental_id = r && r.data && r.data.id;
             g.unit_id = (r && r.data && r.data.unit_id) || g.unit_id;
             if (!g.rental_id) throw fehler(502, 'antwort_ohne_id', 'ViVi hat das Mietverhältnis ohne ID bestätigt.');
@@ -431,9 +449,12 @@ async function abrufen(userId, objectId, opt) {
          rausnehmen“. Nur wenn ViVi das Objekt mit 404 ablehnt UND die vollstaendige Objektliste desselben Kontos es nicht
          mehr fuehrt (anderes Konto, Rechte oder eine weitere Seite der Liste loesen nie). Die Werte bleiben im Objekt. */
       if (e && e.code === 'nicht_gefunden' && await inViviGeloescht(cl, v, q)) {
-        await sp.loesen(userId, objectId);
-        await sp.protokoll({ user_id: userId, object_id: objectId, art: opt.takt ? 'takt' : 'abruf', anfragen: cl.zaehler.anfragen - vorher, ok: false, fehler: 'in ViVi geloescht, Verknuepfung geloest', dauer_ms: deps().jetzt() - t0 });
-        const g = fehler(410, 'in_vivi_geloescht', 'Dieses Objekt gibt es in ViVi nicht mehr. Die Verknüpfung ist gelöst, die Werte bleiben in DealPilot als deine Angaben.');
+        /* v5390t5 · Marcel 30.11.2026: nicht mehr stumm loesen, sondern Status 'geloescht' mit Hinweis und Neu-Uebertragen */
+        const GELOESCHT_TEXT = 'Dieses Objekt gibt es in ViVi nicht mehr. Deine Werte bleiben in DealPilot. Du kannst es neu übertragen oder mit einem anderen ViVi-Objekt verknüpfen.';
+        if (typeof sp.alsGeloeschtMarkieren === 'function') await sp.alsGeloeschtMarkieren(userId, objectId, GELOESCHT_TEXT);
+        else await sp.loesen(userId, objectId);
+        await sp.protokoll({ user_id: userId, object_id: objectId, art: opt.takt ? 'takt' : 'abruf', anfragen: cl.zaehler.anfragen - vorher, ok: false, fehler: 'in ViVi geloescht, Status geloescht', dauer_ms: deps().jetzt() - t0 });
+        const g = fehler(410, 'in_vivi_geloescht', GELOESCHT_TEXT);
         g.geloest = true;
         throw g;
       }
@@ -790,5 +811,6 @@ module.exports = {
   ANBIETER, verbindungMeta, verbindungSpeichern, verbindungLoeschen, probe, vorschau, anlegen, zuordnen, projekte,
   abrufen, werte, loesen, taktLauf, starteTakt, _setzeDeps, alsAntwort, planOptionen,
   steuerEinstellung, steuerEinstellungSpeichern, steuerLesen, mieterhoehung, MIET_ART, importierbar, importieren, bewirtschaftungZumKauf, IMPORT_VORSCHAU_MAX,
+  _mietverhaeltnisAnlegen: mietverhaeltnisAnlegen,   /* v5350t3 · nur für tools/vivi-pruefen.mjs */
   _deps: deps, _token: token   /* v4130 · viviAuskunft.js (Co-Pilot, nur lesen) nutzt dieselben Abhaengigkeiten */
 };

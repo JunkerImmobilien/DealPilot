@@ -197,6 +197,29 @@ function hausWert(w) {
   return { verfuegbar: true, vollstaendig: false, verfahren: v.art, betrag: v.wert_eur, rechenweg: v.rechenweg || null,
     ertragswert: ew ? ew.wert_eur : null, weg: w.wertindikation_grund || w.weg || null, quellen: w.quellen || [], hinweis: w.hinweis };
 }
+/* v5340e4 · Erbbaurecht im Haus-Check (Marcel 30.11.2026: „als Basis den Bericht, den wir auf der Landingpage für
+   selbstgenutzt anbieten“). Der Wert des Hauses ist dann der Wert des Erbbaurechts, gerechnet im Marktbericht am
+   fuehrenden Verfahren (cross_check.erbbaurecht, lib/erbbaurecht.js), mit Rechenweg. Nur wenn dieselbe
+   Volleigentumszahl zugrunde liegt, sonst bleibt der Wert, wie er ist. Keine eigene Rechnung hier. */
+function mitErbbaurecht(hw, cc) {
+  try {
+    const eb = cc && cc.erbbaurecht;
+    if (!hw || !hw.verfuegbar || !eb || !eb.ok || !(Number(eb.erbbaurechtswert) > 0)) return hw;
+    if (Math.abs(Number(eb.volleigentum_eur) - Number(hw.betrag)) >= 1) return hw;
+    hw.erbbaurecht = { volleigentum: hw.betrag, wert: Math.round(Number(eb.erbbaurechtswert)), vorlaeufig: !!eb.vorlaeufig,
+      abschlag_pct: Math.round(Number(eb.abschlagPct) * 10) / 10, hinweis: (eb.hinweise || [])[0] || null,
+      hinweise: Array.isArray(eb.hinweise) ? eb.hinweise.slice(0, 6) : [],
+      rechenweg: eb.rechenweg && Array.isArray(eb.rechenweg.zeilen) ? eb.rechenweg : null };
+    hw.betrag = hw.erbbaurecht.wert;
+  } catch (e) { /* Wert bleibt Volleigentum */ }
+  return hw;
+}
+/* v5340e4 · Eingabe der Landing (optional): Erbbaurecht, Erbbauzins je Jahr, Restlaufzeit in Jahren */
+function erbbauSauber(e) {
+  if (!e || typeof e !== 'object' || e.an !== true) return null;
+  const n = function (x, lo, hi) { const v = Number(x); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; };
+  return { _erbpacht: true, erbbauzins: n(e.zins, 0, 1e6), erb_restlz: n(e.restlaufzeit, 1, 199) };
+}
 function belwAus(b) {
   if (!b || !b.verfuegbar) return { verfuegbar: false };
   return { verfuegbar: true, beleihungswert: Math.round(Number(b.beleihungswert) || 0), basis: String(b.basis || ''), eigennutzung: !!b.eigennutzung,
@@ -263,7 +286,7 @@ function regionAus(j) {
     vor_qm: _z(String(raw.HBRW || '').trim()) || null, vor_stichtag: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.HTAG || '')) ? String(raw.HTAG) : null } : null;
   return { werte, makro_score: d.macro ? _z(d.macro.score) : null, zensus: z.available ? { stichtag: String(z.stichtag || '').slice(0, 10), gemeinde: zs(z.gemeinde), kreis: zs(z.kreis) } : null, brw };
 }
-async function bericht(zeile, adresse, darlehen, nhk) {
+async function bericht(zeile, adresse, darlehen, nhk, erbbau) {
   if (!zeile) throw _fehler('Der Kauf ist unbekannt.', 403, 'kauf_unbekannt');
   const darf = ec.berichtErlaubt(zeile);
   if (!darf.ok) throw _fehler('Der Bericht braucht einen bezahlten, gültigen Kauf.', darf.code === 'nicht_bezahlt' ? 402 : 403, darf.code);
@@ -272,6 +295,8 @@ async function bericht(zeile, adresse, darlehen, nhk) {
   const body = Object.assign(ec.mbEingabe(z, adr.length >= 5 ? adr : null), {
     hauscheck: { objektart: String(z.art || '').toLowerCase(), darlehen: Number(darlehen) > 0 && Number(darlehen) < 1e8 ? Math.round(Number(darlehen)) : null } });
   if (z.art !== 'ETW') Object.assign(body.dealpilot, nhkSauber(nhk));
+  const _eb = erbbauSauber(erbbau);   /* v5340e4 */
+  if (_eb) Object.assign(body.dealpilot, _eb);
   let j = null;
   try {
     const r = await deps().mbFetch(MB_BASE + '/reports/einzelcheck', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -285,11 +310,11 @@ async function bericht(zeile, adresse, darlehen, nhk) {
   const m = ec.marktAus(j);
   let karte = null;
   try { const kt = await ec.karteHolen(j.data && j.data.address); if (kt) karte = kt.bild; } catch (e) { karte = null; }
-  return { verfuegbar: true, zahlen: z, wert: hausWert(m.wert), belw: belwAus(j.beleihungswert), umfeld: umfeldAus(j.umfeld),
+  return { verfuegbar: true, zahlen: z, wert: mitErbbaurecht(hausWert(m.wert), j.data && j.data.cross_check), belw: belwAus(j.beleihungswert), umfeld: umfeldAus(j.umfeld),
     lage: m.lage, vergleichsmiete: m.vergleichsmiete, markt: { qm: m.markt.qm, miete_qm: m.markt.miete_qm }, stichtag: m.stichtag, karte,
     am_ort: (function () { try { return marktAmOrt(j, m); } catch (e) { return null; } })(),
     region: (function () { try { return regionAus(j); } catch (e) { return null; } })() };
 }
 
 module.exports = { VERSION, PRODUKT, LOOKUP_KEY, ANRECHNUNG_COUPON, aktiv, anrechnungAnlegen, ARTEN, PFLICHT, MFH_HINWEIS, grundSauber, grundFehlt, artErlaubt, preis, kaufAnlegen, kaufLesen,
-  statusAus, handlePaid, hausWert, belwAus, umfeldAus, nhkSauber, marktAmOrt, regionAus, bericht, _setzeDeps };
+  statusAus, handlePaid, hausWert, mitErbbaurecht, erbbauSauber, belwAus, umfeldAus, nhkSauber, marktAmOrt, regionAus, bericht, _setzeDeps };

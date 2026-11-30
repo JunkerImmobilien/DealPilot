@@ -38,7 +38,9 @@
       keller: ($('egKeller') || {}).value || 'ja', geschosse: ($('egGeschosse') || {}).value || '2', dach: ($('egDach') || {}).value || '1', ausst: ($('egAusst') || {}).value || 'normal',
       /* pp6 · Zustand, Heizung, Energieklasse, Zinsbindung, eigener Zins, Tilgung */
       zstufe: ($('egZustand') || {}).value || '', hzbj: zahl('egHzBj') || null, ekl: ($('egEkl') || {}).value || '', bindung: Number(($('egBindung') || {}).value) || 10,
-      zins_eigen: dez('egZins'), tilgung: dez('egTilg') };
+      zins_eigen: dez('egZins'), tilgung: dez('egTilg'),
+      /* v5340e4 · Erbbaurecht (optional): geht nur in den Bericht, nicht in den Kauf */
+      erb: (($('egErb') || {}).value === 'ja'), erb_zins: zahl('egErbZins') || null, erb_rest: zahl('egErbRest') || null };
   }
   /* Gebäudetyp nach NHK 2010 wie im Objekt-Formular der App (nhk_haus, nhk_geschosse, nhk_dach), Standardstufe über ausst */
   function dez(id) { var v = String((($(id) || {}).value) || '').trim().replace(',', '.'); var n = parseFloat(v); return v && isFinite(n) ? n : null; }
@@ -53,8 +55,9 @@
     return Object.assign({ haus: haus, geschosse: g, dach: String(e.dach || '1'), ausst: e.ausst || 'normal' }, zusatzNhk(e));
   }
   function setzeFelder(e) {
-    var map = { egZustand: e.zstufe, egHzBj: e.hzbj, egEkl: e.ekl, egBindung: e.bindung, egZins: e.zins_eigen, egTilg: e.tilgung, egKeller: e.keller, egGeschosse: e.geschosse, egDach: e.dach, egAusst: e.ausst, egKp: e.kp, egWfl: e.wfl, egGsfl: e.gsfl, egBj: e.bj, egEk: e.ek, egNetto: e.netto, egPlz: e.plz, egArt: e.objektart, egStr: e.str };
+    var map = { egZustand: e.zstufe, egHzBj: e.hzbj, egEkl: e.ekl, egBindung: e.bindung, egZins: e.zins_eigen, egTilg: e.tilgung, egKeller: e.keller, egGeschosse: e.geschosse, egDach: e.dach, egAusst: e.ausst, egKp: e.kp, egWfl: e.wfl, egGsfl: e.gsfl, egBj: e.bj, egEk: e.ek, egNetto: e.netto, egPlz: e.plz, egArt: e.objektart, egStr: e.str, egErb: e.erb ? 'ja' : '', egErbZins: e.erb_zins, egErbRest: e.erb_rest };
     Object.keys(map).forEach(function (id) { var el = $(id); if (el && map[id] != null && map[id] !== '') el.value = (typeof map[id] === 'number' && id !== 'egBj') ? map[id].toLocaleString('de-DE') : String(map[id]);   /* Baujahr nie mit Tausenderpunkt */ });
+    if (window.DemoEgErbFelder) window.DemoEgErbFelder();   /* v5340e4 */
   }
 
   /* Ohne Antwort von /preis (Schalter HAUSCHECK_AKTIV aus: 404) gilt „Bald verfügbar“, nie ein Kaufknopf ins Leere */
@@ -136,7 +139,8 @@
       d = dd;
       var vor = E.rechne({ kp: e.kp, wfl: e.wfl, bj: e.bj, ek: e.ek, netto: e.netto, plz: e.plz, objektart: e.objektart, bindung: e.bindung, zins_eigen: e.zins_eigen, tilgung: e.tilgung }, d);
       var adresse = (e.str ? e.str + ', ' : '') + e.plz + ' ' + String(d.gebiet || '').replace(/,.*$/, '');
-      return post('/bericht', { token: t, adresse: adresse, darlehen: vor && vor.darlehen, nhk: e.objektart === 'etw' ? null : nhkAus(e) }).then(function (b) {
+      return post('/bericht', { token: t, adresse: adresse, darlehen: vor && vor.darlehen, nhk: e.objektart === 'etw' ? null : nhkAus(e),
+        erbbau: e.erb ? { an: true, zins: e.erb_zins, restlaufzeit: e.erb_rest } : null }).then(function (b) {   /* v5340e4 */
         if (!b || b._status >= 400) throw new Error((b && b.error) || 'Der Bericht ging gerade nicht.');
         return post('/status', { token: t }).then(function (st) {
           /* pp6 · Datenschutz: das Netto-Einkommen verlässt den Browser nie. Fassung mit Netto nur lokal (Ansicht im Browser),

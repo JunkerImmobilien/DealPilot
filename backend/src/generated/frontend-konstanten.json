@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-11-30T03:34:27.313Z",
+ "erzeugt_am": "2026-11-30T08:53:31.582Z",
  "quellen": {
   "voice-import": "b034c89b8920e501",
   "objektart-felder": "f3795cd7fc2b9b70",
-  "storage": "0e6d1ef8ff1f1c78",
-  "index-html": "98990ecf57514181",
+  "storage": "b4a79e654846b469",
+  "index-html": "cdc84e030ba28236",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -621,6 +621,8 @@
    "mv_kuendigungsverzicht_bis",
    "mv_abw_jahre",
    "_besichtigung",
+   "_nutzung",
+   "_haus_score",
    "nk_vorauszahlung",
    "_vivi",
    "ds2_zustand",
@@ -708,6 +710,9 @@
    "d2_bz_frei",
    "d2_bz_satz",
    "d2_st_pct",
+   "d2_tf_mon",
+   "d2_tz_pct",
+   "nk_gn_modus",
    "halter",
    "halter_seit",
    "obj_herkunft",
@@ -2606,6 +2611,16 @@
     "id": "d2_st_pct",
     "kind": "text",
     "label": "Sondertilgungsrecht"
+   },
+   {
+    "id": "d2_tf_mon",
+    "kind": "text",
+    "label": "Tilgungsfrei"
+   },
+   {
+    "id": "d2_tz_pct",
+    "kind": "text",
+    "label": "Tilgungszuschuss"
    },
    {
     "id": "halter",

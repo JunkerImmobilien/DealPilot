@@ -58,6 +58,20 @@ function el(id){return document.getElementById(id);}
 // V36: v() nutzt parseDe — akzeptiert deutsche und amerikanische Zahlenformate.
 function v(id){var e=el(id);if(!e)return 0;return parseDe(e.value);}
 function g(id){var e=el(id);if(!e)return'';return e.value||'';}
+/* v5290f5 · Betrachtungszeitraum, der heute nicht mehr erreicht. Gemessen 30.11.2026 an Habighorst 17 (Staging 2026-1132,
+   Kauf 06.2009, 15 Jahre): die Projektion lief 2009 bis 2023, heute (2026) lag dahinter. Cockpit und Grafiken lesen das
+   heutige Jahr aus der Reihe und fanden nichts: „Beleihung heute 0,0 %“, Cashflow heute 0 €, DSCR 0,00, Vermögensaufbau 0 €.
+   Endet der Zeitraum vor dem laufenden Jahr, läuft er ab heute noch einmal so lange (2009 bis 2040). Das Feld bleibt, wie es ist.
+   Sonst unverändert. EINE Stelle, auch für Mietentwicklung und weitere Darlehen. */
+function dpBtjEffektiv(btj) {
+  btj = parseInt(btj, 10) || 15;
+  try {
+    var by = (window.DealPilotAnteilig && DealPilotAnteilig.getBaseYear) ? DealPilotAnteilig.getBaseYear() : null, hj = new Date().getFullYear();
+    if (by && by + btj - 1 < hj) return (hj - by) + btj;
+  } catch (e) {}
+  return btj;
+}
+window.dpBtjEffektiv = dpBtjEffektiv;
 function sv(id,val){var e=el(id);if(e)e.value=val;}
 function st(id,txt){var e=el(id);if(e)e.textContent=txt;}
 var State={cfRows:[],kpis:{},gi:0,bwk:0,rs:0,bindj:10,d1_rate_monthly:0,d1z:0,az:0,at:0};
@@ -946,9 +960,63 @@ function calcNow() {
   _calcImmediate();
 }
 
+/* v5250f2 · KAUFNEBENKOSTEN EXAKT NACH GNotKG (Marcel 30.11.2026 „mach das bitte alles fertig“, Frage 4).
+   Notar und Grundbuch rechnen in Euro aus gnotkg.js (eine Rechnung, dieselbe wie Haus-Check und Eigennutzer-Kern),
+   mit Kaufpreis und Grundschuld = Darlehen I + Darlehen II (ohne Darlehen keine Grundschuld). Der Prozentwert wird
+   daraus auf fünf Stellen zurückgeschrieben, damit DealKpis.nebenkosten (auch im Backend) denselben Euro-Betrag
+   rechnet. Bis hier stand dort ein auf zwei Stellen gerundeter Prozentsatz (gemessen F1: 33.421 € im Haus-Bericht
+   gegen 34.882 € im Reiter Investition).
+   Modus je Objekt im Feld nk_gn_modus: 'auto' rechnet nach Gebührenordnung, 'eigen' behält den eingetragenen Satz
+   (Notarrechnung liegt vor). Ein Objekt ohne Angabe gilt als 'auto', wenn sein gespeicherter Satz die alte
+   Vorbelegung nach Gebührenordnung ist (Abweichung unter 0,006 %), sonst als 'eigen'. So bleiben bewusst gesetzte
+   Sätze (z. B. 1,7 % und 0,5 %) unverändert. Einstellung nk_gnotkg aus: wie bisher. */
+function _dpNkGnModus(kp) {
+  var G = window.DealPilotGnotkg, f = el('nk_gn_modus');
+  try { var IP = window.DealPilotInvestmentProfile; if (IP && IP.get && IP.get('nk_gnotkg') === false) return 'aus'; } catch (e) {}
+  if (!G || !(kp > 0)) return 'aus';
+  var m = f ? String(f.value || '') : '';
+  if (m === 'auto' || m === 'eigen') return m;
+  var d1 = v('d1'), dd = _dpNkGnDarlehen(), np = v('notar_p'), gp = v('gba_p');
+  var passt = function (d) { var n = G.notar(kp, d), g = G.grundbuch(kp, d); return n && g && Math.abs(n.pct - np) < 0.006 && Math.abs(g.pct - gp) < 0.006; };
+  return (passt(d1 > 0 ? d1 : kp) || passt(dd)) ? 'auto' : 'eigen';
+}
+function _dpNkGnDarlehen() {
+  var d = v('d1') || 0;
+  try { if (el('d2_enable') && el('d2_enable').checked) d += v('d2') || 0; } catch (e) {}
+  return d > 0 ? d : 0;
+}
+window.dpNkGnModusSetzen = function (m) {
+  var f = el('nk_gn_modus'); if (!f) return;
+  f.value = m === 'eigen' ? 'eigen' : 'auto';
+  try { f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  calc();
+};
+function _dpNkGnAnwenden(kp) {
+  var modus = _dpNkGnModus(kp), h = el('nk_gn_hint');
+  if (modus === 'auto') {
+    var G = window.DealPilotGnotkg, d = _dpNkGnDarlehen(), n = G.notar(kp, d), g = G.grundbuch(kp, d);
+    if (n && g) {
+      [['notar_p', n.eur], ['gba_p', g.eur]].forEach(function (z) {
+        var e = el(z[0]); if (!e || document.activeElement === e) return;
+        var p = String(parseFloat((z[1] / kp * 100).toFixed(5))).replace('.', ',');
+        if (Math.abs((parseDe(e.value) || 0) - parseFloat(p.replace(',', '.'))) > 1e-9) e.value = p;
+        e.dataset.gnAuto = e.value;
+      });
+      if (h) h.innerHTML = 'Notar ' + fE(n.eur, 0) + ' und Grundbuch ' + fE(g.eur, 0) + ' nach Gebührenordnung (GNotKG) aus Kaufpreis'
+        + (d > 0 ? ' und Grundschuld ' + fE(d, 0) : ', ohne Darlehen keine Grundschuld') + '. Liegt eine Rechnung vor, trag den Betrag ein.';
+    }
+  } else if (h) {
+    h.innerHTML = modus === 'eigen' ? 'Notar und Grundbuch: eigene Angabe. <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:11.5px" onclick="dpNkGnModusSetzen(\'auto\')">Nach Gebührenordnung rechnen</button>' : '';
+  }
+}
+document.addEventListener('input', function (ev) {
+  var id = ev.target && ev.target.id;
+  if (ev.isTrusted && /^(notar|gba)_(p|e)$/.test(id || '')) { var f = el('nk_gn_modus'); if (f && f.value !== 'eigen') f.value = 'eigen'; }
+}, true);
 function _calcImmediate(){
   updHeader();
   var kp=v('kp');
+  try { _dpNkGnAnwenden(kp); } catch (_gnE) {}   /* v5250f2 */
   /* v3006c · Grunderwerbsteuer ohne ausgewiesenes Inventar (§ 2 GrEStG), Kern DealKpis.nebenkosten */
   var _nkK = (window.DealKpis && DealKpis.nebenkosten)
     ? DealKpis.nebenkosten({ kp: kp, inventar: Math.max(0, v('inv_kueche') || 0, v('moebl') || 0),
@@ -1377,14 +1445,25 @@ function _calcImmediate(){
     /* v4580b · Marcel 24.11.2026: „Nee, der Aufteilerwert steht nur daneben.“ Bei aufgeteilten Häusern rechnet der Anker mit dem Wert
        des Hauses als Ganzes (führendes Verfahren des Berichts). Der Vergleichswert je Wohnung (wert-zielbild.js mitAufteilung) ist eine
        zusätzliche Angabe „Wert nach Aufteilung“ und rechnet nicht mit. v4580/a hatte ihn kurz als Anker (1.0.185). */
+    /* v5320e3 · Spiegel statt zweiter Rechnung: hat der Bericht das Erbbaurecht am fuehrenden Verfahren bzw. an der
+       Indikation selbst gerechnet (§ 50 ImmoWertV, Bodenwert mit Umrechnungskoeffizient), gilt SEIN Wert. Der Abschlag aus
+       dem Formular (erbbau-ui.js, Bodenwert ohne Umrechnung) lag bei Habighorst 17 um 463 EUR daneben. */
+    var _erbB = (_wzW && _wzW.erbbaurecht) || null;
+    var _erbAbzugFuer = function (basis, vollwert) {
+      if (_erbAbzug > 0 && _erbB) {
+        var w = basis === 'mpi' ? _erbB.mpi : (_erbB.basis === basis ? _erbB.wert : null);
+        if (w > 0 && vollwert > 0) return Math.max(0, vollwert - w);
+      }
+      return _erbAbzug;
+    };
     if (_wzW && _ankWahl === 'massgebend' && _wzW.fuehrend) {
       var _fv = _wzW[_wzW.fuehrend];
-      if (_fv && _fv.wert > 0 && !_fv.vorlaeufig) _mbAnker = { wert: Math.max(0, _fv.wert - _erbAbzug), art: _wzW.fuehrend, vor_bog: !!_fv.vor_bog, datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+      if (_fv && _fv.wert > 0 && !_fv.vorlaeufig) _mbAnker = { wert: Math.max(0, _fv.wert - _erbAbzugFuer(_wzW.fuehrend, _fv.wert)), art: _wzW.fuehrend, vor_bog: !!_fv.vor_bog, datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
       /* Stufe M: führt der Vergleichswert ohne amtliche Basis, IST er die Marktpreisindikation nach Abschlag */
-      else if (_wzW.fuehrend === 'vergleichswert' && !_wzW.vergleichswert && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzug), art: 'vergleichswert_m', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+      else if (_wzW.fuehrend === 'vergleichswert' && !_wzW.vergleichswert && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzugFuer('mpi', _mpiM)), art: 'vergleichswert_m', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
     }
     /* v4900 · ohne gerechnetes Verfahren gilt die Marktpreisindikation aus Angeboten (gekennzeichnet, kein Verkehrswert), auch wenn der Bericht keinen Abschlag ausweist */
-    if (_wzW && !_mbAnker && _ankWahl !== 'mpi_ohne' && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzug), art: _wzW.ohne_abschlag || _ankWahl === 'mpi_mit' ? 'mpi_mit' : 'mpi_ohne', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
+    if (_wzW && !_mbAnker && _ankWahl !== 'mpi_ohne' && _mpiM > 0) _mbAnker = { wert: Math.max(0, _mpiM - _erbAbzugFuer('mpi', _mpiM)), art: _wzW.ohne_abschlag || _ankWahl === 'mpi_mit' ? 'mpi_mit' : 'mpi_ohne', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
     if (_wzW && !_mbAnker && _ankWahl === 'mpi_ohne' && (_mpiO > 0 || _mpiM > 0)) _mbAnker = { wert: Math.max(0, (_mpiO > 0 ? _mpiO : _mpiM) - _erbAbzug), art: _mpiO > 0 ? 'mpi_ohne' : 'mpi_mit', datum: _wzW.wert_stichtag || _wzW.bericht_datum, erstellt: _wzW.bericht_datum, stichtag_eigen: !!_wzW.wert_stichtag };
   } catch (_e) { _mbAnker = null; }
   State.wert_anker_wahl = _ankWahl || 'massgebend';
@@ -1410,7 +1489,7 @@ function _calcImmediate(){
     jahr: (function () { var d = _mbAnker.datum ? new Date(_mbAnker.datum) : null; return d && !isNaN(d) ? d.getFullYear() : null; })(),
     monat: (function () { var d = _mbAnker.datum ? new Date(_mbAnker.datum) : null; return d && !isNaN(d) ? d.getMonth() + 1 : null; })() } : null;
   State.wert_basis_text = _wbQuelle === 'verkehrswert' ? (State.svw_label || 'Wertangabe') + ' (Reiter Objekt)'
-    : _wbQuelle === 'marktbericht' ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert', mpi_mit: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', mpi_ohne: 'Marktpreisindikation (aus Angebotspreisen, kein Verkehrswert)' }[_mbAnker.art] || 'Wert') + (_mbAnker.vor_bog ? ' vor besonderen objektspezifischen Grundstücksmerkmalen' : '') + ' aus dem Marktbericht'
+    : _wbQuelle === 'marktbericht' ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', /* v5270f4 */ mpi_mit: 'Marktpreisindikation nach Abschlag (aus Angebotspreisen, kein Verkehrswert)', mpi_ohne: 'Marktpreisindikation (aus Angebotspreisen, kein Verkehrswert)' }[_mbAnker.art] || 'Wert') + (_mbAnker.vor_bog ? ' vor besonderen objektspezifischen Grundstücksmerkmalen' : '') + ' aus dem Marktbericht'
     : _wbQuelle === 'bankbewertung' ? 'Bankbewertung' : 'Kaufpreis';
   /* v4900 · Hinweise am Wertanker: Wertangabe ohne Herkunft, und kein gerechneter Verkehrswert */
   try { (function () {
@@ -1898,7 +1977,7 @@ function _calcImmediate(){
       _kl.innerHTML = (_fr.programme || []).filter(function (p) { return p.darlehen2; }).map(function (p) {
         return '<li><a href="' + p.url + '" target="_blank" rel="noopener">' + p.name + ' →</a></li>'; }).join('')
         + '<li><a href="' + _fr.konditionen_url + '" target="_blank" rel="noopener">Aktuelle KfW-Zinsen (Konditionenanzeiger) →</a></li>';
-      var _st = el('d2_kfw_stand'); if (_st) _st.textContent = 'Stand ' + String(_fr.stand).split('-').reverse().join('.') + '. Das KfW-Darlehen rechnet hier noch wie ein Annuitätendarlehen, tilgungsfreie Anlaufjahre und Tilgungszuschuss sind noch nicht abgebildet.';
+      var _st = el('d2_kfw_stand'); if (_st) _st.textContent = 'Stand ' + String(_fr.stand).split('-').reverse().join('.') + '. Tilgungsfreie Anlaufzeit und Tilgungszuschuss trägst du oben ein. Der Zuschuss senkt die Restschuld, die Rate bleibt, die Laufzeit wird kürzer. Steuerlich ist er nicht eingerechnet.';
     }
     if (tadBox) tadBox.style.display = d2_type === 'tilgungsaussetzung' ? '' : 'none';
 
@@ -1910,6 +1989,26 @@ function _calcImmediate(){
         : 'Anfängliche Tilgung in % p.a.';
     }
   }
+  /* v5250f2 · KfW richtig (Marcel 30.11.2026 „mach das bitte alles fertig“): tilgungsfreie Anlaufzeit auch fuer
+     Darlehen II (Monate ab Auszahlung, nur Zinsen, danach die Annuitaet wie bei Darlehen I) und beim KfW-Darlehen der
+     Tilgungszuschuss in % der Darlehenssumme. Die KfW schreibt ihn nach der Bestaetigung nach Durchfuehrung gut, er
+     senkt die Restschuld, die Rate bleibt, die Laufzeit wird kuerzer. Gerechnet zum Ende der tilgungsfreien Zeit,
+     ohne sie nach 12 Monaten. Kein Geldfluss beim Investor (keine Tilgung aus der Tasche).
+     Gemessen T1 (KfW 261, 65.000 €, 2,05 %, 3 Anlaufjahre): Vertrag 111 €/Monat in den Anlaufjahren, App bis hier
+     360 €/Monat ab Tag 1. Ohne beide Angaben rechnet alles bitgleich zu vorher. */
+  var d2_tf = (d2_enabled && d2_type !== 'tilgungsaussetzung') ? Math.max(0, Math.min(120, Math.round(v('d2_tf_mon') || 0))) : 0;
+  var d2_tzPct = (d2_enabled && d2_type === 'kfw') ? Math.max(0, Math.min(100, v('d2_tz_pct') || 0)) : 0;
+  var d2_tz = d2 > 0 ? d2 * d2_tzPct / 100 : 0;
+  var d2_tzMon = Math.max(d2_tf, 12);
+  var _d2Sonder = d2_tf > 0 || d2_tz > 0;
+  State.d2_tf = d2_tf; State.d2_tz = d2_tz; State.d2_tz_mon = d2_tzMon;
+  (function () {
+    var tzF = el('d2_tz_field'); if (tzF) tzF.style.display = (d2_enabled && d2_type === 'kfw') ? '' : 'none';
+    var tfF = el('d2_tf_field'); if (tfF) tfF.style.display = (d2_enabled && d2_type === 'tilgungsaussetzung') ? 'none' : '';
+    var h = el('d2_tf_hint');
+    if (h) h.textContent = d2_enabled && d2 > 0 && d2_tf > 0 ? 'In den ersten ' + d2_tf + ' Monaten nur Zinsen ' + fE(d2 * d2z / 12, 2) + ', danach ' + fE(d2_rate_m, 2) + '.'
+      + (d2_tz > 0 ? ' Tilgungszuschuss ' + fE(d2_tz, 0) + ' nach ' + d2_tzMon + ' Monaten.' : '') : (d2_tz > 0 ? 'Tilgungszuschuss ' + fE(d2_tz, 0) + ' nach ' + d2_tzMon + ' Monaten.' : '');
+  })();
   State.d2 = d2; State.d2z = d2z; State.d2t = d2t;
   State.d2_rate_m = d2_rate_m; State.d2_enabled = d2_enabled; State.d2_type = d2_type;
   // V354-read-d2: D2 Zinsbindung + eigene Anschlussfinanzierung (Checkbox) + Auszahlung
@@ -1938,7 +2037,7 @@ function _calcImmediate(){
       if (!(r > 0)) { out.push({ zy: 0, ty: 0, rs: 0 }); continue; }
       if (_d2IsAussetzung) { out.push({ zy: r * d2z, ty: 0, rs: r }); continue; }
       var _jm2;
-      if (_y2 <= d2_bindj) _jm2 = _jahrMonatlich(r, d2z, d2_rate_m);
+      if (_y2 <= d2_bindj) _jm2 = _d2Sonder ? _d2Lauf(r, d2z, d2_rate_m, 12, (_y2 - 1) * 12) : _jahrMonatlich(r, d2z, d2_rate_m);   /* v5250f2 */
       else if (d2_anschl_enable) { if (rateAn == null) rateAn = r * (d2_az + d2_at); _jm2 = _jahrMonatlich(r, d2_az, rateAn / 12); }
       else _jm2 = _jahrMonatlich(r, d2z, d2_rate_m);
       r = _jm2.rs;
@@ -2053,12 +2152,30 @@ function _calcImmediate(){
     }
     return { zy: zy, ty: ty, rs: r };
   }
+  /* v5250f2 · Darlehen II Monat fuer Monat mit tilgungsfreier Anlaufzeit und Tilgungszuschuss (vor = Monate seit Auszahlung) */
+  function _d2Lauf(r, zinsJ, rateM, monate, vor) {
+    var n = (monate == null) ? 12 : monate, zy = 0, ty = 0, zu = 0, v0 = vor > 0 ? vor : 0;
+    for (var _k = 0; _k < n; _k++) {
+      var _m = v0 + _k, _zm = r * zinsJ / 12, _tm = _m < d2_tf ? 0 : Math.min(r, Math.max(0, rateM - _zm));
+      zy += _zm; ty += _tm; r = Math.max(0, r - _tm);
+      if (d2_tz > 0 && _m + 1 === d2_tzMon) { var _z = Math.min(r, d2_tz); zu += _z; r -= _z; }
+    }
+    return { zy: zy, ty: ty, rs: r, zuschuss: zu };
+  }
   for(var y=0;y<bindj;y++){
     rs=_jahrMonatlich(rs, d1z, d1_rate_m, 12, d1_tf - y * 12).rs;   /* v3029-rechnen · v3980 tilgungsfrei */
     // Tilgung d2 nur wenn Annuität (nicht bei Tilgungsaussetzung)
     if(d2_enabled && d2_type !== 'tilgungsaussetzung'){
       rs2=_jahrMonatlich(rs2, d2z, d2_rate_m).rs;   /* v3029-rechnen */
     }
+  }
+  /* v5230t2 · Restschuld Darlehen II am Ende der D1-Bindung nach der EIGENEN Regel von Darlehen II
+     (_d2PlanJahre: in d2_bindj die Annuitaet, danach die eigene Anschlussfinanzierung). Bis hier lief
+     Darlehen II mit seinen Anfangskonditionen ueber die ganze D1-Bindung weiter (gemessen T2-ETW
+     2026-1210: KfW 25.000 EUR 2,35/2 % 10 J., Anschluss 4/2 %, D1 15 J.: 16.019 statt 17.269 EUR). */
+  if (d2_enabled && d2 > 0 && d2_type !== 'tilgungsaussetzung' && bindj > 0) {
+    var _rs2Plan = _d2PlanJahre(bindj);
+    if (_rs2Plan[bindj - 1]) rs2 = _rs2Plan[bindj - 1].rs;
   }
   /* ═══ v2852 · EINE RECHNUNG FUER DIE RESTSCHULD AM ENDE DER ZINSBINDUNG ═══
      Bis hier rechnete diese Schleife die D1-Restschuld in bindj VOLLEN
@@ -2107,12 +2224,15 @@ function _calcImmediate(){
   var rs_dw = _dwAktiv ? DpDarlehenWeitere.restNach(_dwListe, (12 - _zbM1) + bindj * 12, _dwOpt) : 0;
   /* Plan je Projektionsjahr (Zins, Tilgung, Restschuld) - fuer EZB, Anschluss und cfRows */
   var _dwPlan = _dwAktiv ? DpDarlehenWeitere.plan(_dwListe, { basisJahr: _dwBy, monateJahr1: _zbM1,
-    jahre: Math.max(parseInt(g('btj') || '15', 10) || 15, bindj + 1) }) : [];
+    jahre: Math.max(dpBtjEffektiv(g('btj') || '15'), bindj + 1) }) : [];   /* v5290f5 */
   function _dwJahr(y) { return (_dwPlan[y - 1]) || { zins: 0, tilg: 0, rs_ende: 0 }; }
   State.dw_plan = _dwPlan;
   var rs_total = rs + rs2 + rs_dw;
   State.rs=rs_total; State.rs1=rs; State.rs2=rs2; State.rs_dw=rs_dw;
-  st('restschuld',fE(rs_total,0));
+  /* v5210t1 · Testobjekt MFH 30.11.2026: #restschuld steht in der Karte Darlehen I (Konditionen, Kopfzeile
+     „Annuitätendarlehen · Restschuld nach 10 J.“). Bis hier stand dort die Summe aller Darlehen: mit KfW-Darlehen II
+     zeigte Darlehen I 502.463 statt 470.619 € (Vertrag 470.616,48 €). Die Summe steht in der Übersicht (#r-rs). */
+  st('restschuld',fE(rs,0));
   /* v2850 · Zinsbindungsende ab dem FINANZIERUNGSBEGINN, nicht ab heute.
      Bis hier stand `new Date() + bindj`: jedes Bestandsobjekt zeigte im Reiter
      Finanzierung, im Investment-PDF und in der Bankfassung „Zinsbindung bis
@@ -2671,6 +2791,7 @@ function _calcImmediate(){
   /* v5110 GG6 · Marcel 26.11.2026 (Betrachtungszeitraum 15, die Steuer wird laenger angezeigt): bei leerem Feld rechnete die
      App still mit 20 Jahren, das Feld zeigte nichts. Jetzt steht der gerechnete Wert im Feld. Keine Rechenaenderung. */
   try { var _btjF = document.getElementById('btj'); if (_btjF && !String(_btjF.value || '').trim() && document.activeElement !== _btjF) _btjF.value = String(btj); } catch (_eBtj) {}
+  State._btjFeld = btj; btj = dpBtjEffektiv(btj);   /* v5290f5 · reicht der Zeitraum nicht bis heute, läuft er ab heute weiter */
   /* v816-CUT: Privat-Objekt-Cut bei Ueberfuehrung. Gated ueber Feld 'ueberf_ende' (Datum).
      Kappt btj auf volle Jahre bis zum Stichtagsjahr; letztes Jahr wird anteilig (Monat/12) gerechnet.
      OHNE ueberf_ende bleibt alles unveraendert (active=false, factor=1). */
@@ -3766,6 +3887,7 @@ function _calcImmediate(){
   State.cfRows=[];var rs3=d1;
   State._zbEzbIdx = null; State._zbAnIdx = null; State._zbRsEzbProj = null;   /* v2852: je Lauf neu, nie vom Vorgaenger */
   var rs3_d2 = (typeof d2_enabled !== 'undefined' && d2_enabled && d2 > 0) ? d2 : 0;  // V354-rs3d2-init: D2-Restschuld-Strang
+  var _d2VorMon = 0;   /* v5250f2 · Monate seit Auszahlung Darlehen II (tilgungsfreie Zeit, Zuschuss) */
   var _d2RateAnProj = null;   /* v3760 · feste Anschlussrate Darlehen II (aus der Restschuld am Ende seiner Bindung) */
   var rs3_dw = 0;   /* v3215 · W-17: Restschuld der weiteren Darlehen (aus _dwPlan je Jahr) */
   // V268-06: Anzeige-Basisjahr aus Kaufjahr (WU/kaufdat), Fallback heute
@@ -4062,15 +4184,15 @@ function _calcImmediate(){
     var _v354_d2_active = false;
     if (typeof d2_enabled !== 'undefined' && d2_enabled && d2 > 0 && rs3_d2 > 0) {
       _v354_d2_active = true;
-      var zy2_d2 = 0, ty2_d2 = 0;
+      var zy2_d2 = 0, ty2_d2 = 0, _d2Zu = 0, _d2MonJ = 12;   /* v5250f2 */
       if (_d2IsAussetzung) {
         // Reines Zinsdarlehen (kein Tilgungstraeger im Modell) -> RS konstant
         zy2_d2 = rs3_d2 * d2z;
         ty2_d2 = 0;
       } else if (y <= d2_bindj) {
         // Zinsbindungsphase: Annuitaet - v3029-rechnen: Monat fuer Monat
-        var _d2Jm = _jahrMonatlich(rs3_d2, d2z, d2_rate_m);
-        zy2_d2 = _d2Jm.zy; ty2_d2 = _d2Jm.ty;
+        var _d2Jm = _d2Sonder ? _d2Lauf(rs3_d2, d2z, d2_rate_m, 12, _d2VorMon) : _jahrMonatlich(rs3_d2, d2z, d2_rate_m);   /* v5250f2 */
+        zy2_d2 = _d2Jm.zy; ty2_d2 = _d2Jm.ty; _d2Zu = _d2Jm.zuschuss || 0;
       } else if (d2_anschl_enable) {
         // Eigene Anschlussfinanzierung (Checkbox)
         /* v3760: die Rate steht EINMAL fest (Restschuld am Ende der Bindung × Anschlusszins + -tilgung),
@@ -4102,19 +4224,25 @@ function _calcImmediate(){
             if (_d2IsAussetzung) {
               var _d2rA0 = window.DealPilotAnteilig.computeY1Aussetzung(d2, d2z * 100, _d2_months);
               zy2_d2 = _d2rA0.zins; ty2_d2 = 0;
+            } else if (_d2Sonder) {
+              /* v5250f2 · tilgungsfreie Monate und Zuschuss auch im angebrochenen ersten Jahr */
+              var _d2rS = _d2Lauf(d2, d2z, d2_rate_m, _d2_months, 0);
+              zy2_d2 = _d2rS.zy; ty2_d2 = _d2rS.ty; rs3_d2 = _d2rS.rs; _d2Zu = 0;
             } else {
               var _d2rA = window.DealPilotAnteilig.computeY1Annuitaet(d2, d2z * 100, d2t * 100, _d2_months);
               zy2_d2 = _d2rA.zins; ty2_d2 = _d2rA.tilg;
               rs3_d2 = _d2rA.restschuld;  // RS nach anteiliger Tilgung (Annuitaet Y1)
             }
+            _d2MonJ = _d2_months;
             State._v354_d2_y1_months = _d2_months;
           }
         } catch(_d2_e) { console.warn('[V354] D2 Y1-Anteil:', _d2_e.message); }
       }
       // RS fortschreiben (ausser Y1-Annuitaet, wo rs3_d2 schon gesetzt wurde, und Aussetzung)
       if (!(y === 1 && State._v354_d2_y1_months) && !_d2IsAussetzung) {
-        rs3_d2 = Math.max(0, rs3_d2 - ty2_d2);
+        rs3_d2 = Math.max(0, rs3_d2 - ty2_d2 - _d2Zu);   /* v5250f2: Tilgungszuschuss ohne Geldfluss */
       }
+      _d2VorMon += _d2MonJ;
       // D2 zu Gesamt-Zins/Tilgung addieren
       zy2 += zy2_d2;
       ty2 += ty2_d2;

@@ -298,7 +298,8 @@
         var id = 'sp-' + i + '-', vert = String(e.vert || 'auto');
         return '<div class="sp-eintrag" data-i="' + i + '" style="border-top:1px solid var(--line,rgba(42,39,39,.12));padding:8px 0">'
           + '<div class="g2">'
-          + '<div class="f"><label for="' + id + 'bez">Bezeichnung</label><input id="' + id + 'bez" data-sp="bez" type="text" list="sp-bez-liste" placeholder="z. B. Küche, Dach, Bad" value="' + esc(e.bez) + '"></div>'
+          /* v5240f1 · Bezeichnung über die ganze Zeile, voller Text im Tooltip (Messkabine T1: auf allen Breiten abgeschnitten) */
+          + '<div class="f" style="grid-column:1/-1"><label for="' + id + 'bez">Bezeichnung</label><input id="' + id + 'bez" data-sp="bez" type="text" list="sp-bez-liste" placeholder="z. B. Küche, Dach, Bad" value="' + esc(e.bez) + '" title="' + esc(e.bez) + '"></div>'
           + '<div class="f"><label for="' + id + 'jahr">Jahr</label><input id="' + id + 'jahr" data-sp="jahr" data-zf-aus="1" type="text" inputmode="numeric" value="' + esc(e.jahr || '') + '"></div>'
           + '<div class="f"><label for="' + id + 'monat">Monat <span class="dp-tip" data-tip="Nur nötig im Grenzjahr der 3-Jahres-Frist (15-%-Regel): dort entscheidet der Monat, ob die Erhaltung mitzählt. Bei eigenen Wirtschaftsgütern: AfA im ersten Jahr ab dem Monat.">ⓘ</span></label><select id="' + id + 'monat" data-sp="monat">' + opt('', '–', String(e.monat || '')) + ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map(function (n, k) { return opt(String(k + 1), n, String(e.monat || '')); }).join('') + '</select></div>'
           + '<div class="f"><label for="' + id + 'betrag">Betrag</label><div class="iw"><span class="pfx">€</span><input id="' + id + 'betrag" data-sp="betrag" type="text" inputmode="decimal" class="trl" value="' + esc(e.betrag != null ? Math.round(e.betrag) : '') + '"></div></div>'

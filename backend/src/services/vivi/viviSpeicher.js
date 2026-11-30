@@ -30,6 +30,13 @@ async function beanspruchen(userId, objectId, accountId) {
      VALUES ($1, $2, $3, 'angelegt', 'laeuft')
      ON CONFLICT (object_id) DO NOTHING RETURNING *`, [objectId, userId, accountId || null]);
   if (neu.rows[0]) return { zeile: neu.rows[0], fortsetzen: false };
+  /* v5390t5 · in ViVi geloescht: dieselbe Zeile startet neu (neue ViVi-IDs, nichts wird fortgesetzt) */
+  const wieder = await q(
+    `UPDATE vivi_verknuepfung SET anlage_status = 'laeuft', herkunft = 'angelegt', vivi_objekt_id = NULL, vivi_ids = '{}'::jsonb,
+            vivi_account_id = COALESCE($3, vivi_account_id), letzter_abruf = NULL, letzter_fehler = NULL, aktualisiert_am = now()
+      WHERE object_id = $1 AND user_id = $2 AND anlage_status = 'geloescht'
+      RETURNING *`, [objectId, userId, accountId || null]);
+  if (wieder.rows[0]) return { zeile: wieder.rows[0], fortsetzen: false };
   const weiter = await q(
     `UPDATE vivi_verknuepfung SET anlage_status = 'laeuft', aktualisiert_am = now(), letzter_fehler = NULL
       WHERE object_id = $1 AND user_id = $2 AND herkunft = 'angelegt'
@@ -52,6 +59,13 @@ async function statusSetzen(objectId, status, fehlerText) {
 
 /* Ein vorhandenes ViVi-Objekt verknuepfen (nichts wird an ViVi gesendet). null, wenn schon verknuepft. */
 async function zuordnen(userId, objectId, viviObjektId, accountId) {
+  /* v5390t5 · eine in ViVi geloeschte Verknuepfung darf mit einem anderen ViVi-Objekt neu verknuepft werden */
+  const neuZu = await q(
+    `UPDATE vivi_verknuepfung SET vivi_objekt_id = $3, vivi_account_id = $4, vivi_ids = '{}'::jsonb, herkunft = 'zugeordnet',
+            anlage_status = 'fertig', letzter_abruf = NULL, letzter_fehler = NULL, aktualisiert_am = now()
+      WHERE object_id = $1 AND user_id = $2 AND anlage_status = 'geloescht' RETURNING *`,
+    [objectId, userId, String(viviObjektId), accountId || null]);
+  if (neuZu.rows[0]) return neuZu.rows[0];
   const r = await q(
     `INSERT INTO vivi_verknuepfung (object_id, user_id, vivi_objekt_id, vivi_account_id, herkunft, anlage_status)
      VALUES ($1, $2, $3, $4, 'zugeordnet', 'fertig')
@@ -70,7 +84,7 @@ async function importVerknuepfen(userId, objectId, viviObjektId, accountId, vivi
 }
 /* v4050 · alle ViVi-Objekt-IDs, die der Nutzer schon verknuepft hat (auch Kundenstaende, damit nichts doppelt kommt) */
 async function verknuepfteViviIds(userId) {
-  const r = await q('SELECT vivi_objekt_id FROM vivi_verknuepfung WHERE user_id = $1 AND vivi_objekt_id IS NOT NULL', [userId]);
+  const r = await q("SELECT vivi_objekt_id FROM vivi_verknuepfung WHERE user_id = $1 AND vivi_objekt_id IS NOT NULL AND anlage_status <> 'geloescht'", [userId]);   /* v5390t5 */
   return r.rows.map(function (x) { return String(x.vivi_objekt_id); });
 }
 /* v4050 · Felder am Objekt ergaenzen (oberste Ebene, jsonb ||). Nur fuer den Import: Bewirtschaftung zum Kaufdatum. */
@@ -82,6 +96,16 @@ async function objektDatenErgaenzen(userId, objectId, patch) {
 /* Loest NUR die DealPilot-Seite. In ViVi bleibt alles, wie es ist. */
 async function loesen(userId, objectId) {
   const r = await q('DELETE FROM vivi_verknuepfung WHERE object_id = $1 AND user_id = $2 RETURNING object_id', [objectId, userId]);
+  return r.rowCount > 0;
+}
+
+/* v5390t5 · Marcel 30.11.2026: in ViVi geloescht. Statt die Verknuepfung stumm zu loesen, bleibt sie mit Status
+   'geloescht' stehen (Hinweis in der Deal-Aktion, neu uebertragen moeglich). Die gelesenen ViVi-Werte fallen weg, die
+   Angaben im Objekt bleiben. Der Takt liest nur 'fertig', es gibt also keinen weiteren Fehlversuch. */
+async function alsGeloeschtMarkieren(userId, objectId, text) {
+  await q('DELETE FROM vivi_werte WHERE object_id = $1', [objectId]);
+  const r = await q(`UPDATE vivi_verknuepfung SET anlage_status = 'geloescht', letzter_fehler = $3, aktualisiert_am = now()
+                       WHERE object_id = $1 AND user_id = $2 RETURNING object_id`, [objectId, userId, text ? String(text).slice(0, 500) : null]);
   return r.rowCount > 0;
 }
 
@@ -170,6 +194,6 @@ async function protokoll(eintrag) {
 
 module.exports = {
   importVerknuepfen, verknuepfteViviIds, objektDatenErgaenzen,
-  objektHolen, verknuepfung, beanspruchen, idsSpeichern, statusSetzen, zuordnen, loesen,
+  objektHolen, verknuepfung, beanspruchen, idsSpeichern, statusSetzen, zuordnen, loesen, alsGeloeschtMarkieren,
   werteSchreiben, werteErgaenzen, steuerSchreiben, einstellungLesen, einstellungSchreiben, abrufFehler, werteLesen, verknuepfteObjekte, faelligeAbrufe, protokoll, ABGEBROCHEN_NACH_MIN
 };

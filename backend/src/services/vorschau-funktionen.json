@@ -72,6 +72,65 @@
       "backend_stellen": [],
       "nur_frontend": "reine Darstellung von Werten, die der Nutzer in der App ohnehin sieht (State.cfRows, Jahresbuch, DpMieteMax, Portfolio-Payload). Es gibt keine Route und keinen Datenweg, den eine Backend-Sperre schützen könnte.",
       "backend_erkennung": ""
+    },
+    {
+      "schluessel": "eigennutzer",
+      "bezeichnung": "Eigennutzer-Modus: Haus selbst nutzen (Demo)",
+      "seit": "v5180",
+      "beschreibung": "Umschalter „Vermieten / Selbst nutzen“ im Reiter Objekt und Eigennutzer-Leiste am Objekt (_nutzung = 'eigen'): Überblick mit Haus-Score, Haus, Preis und Wert (Marktbericht des Objekts), Lage und Markt, Finanzierung mit Leistbarkeit, Kaufen oder mieten, Förderung mit Bedingungsprüfung, Unterlagen, Haus-Bericht als PDF. Kern js/eigennutzer-kern.js. Selbst genutzte Objekte fallen aus den Portfolio-Summen. Marcel 29.11.2026, zweiter Anlauf nach v5150qq6. v5380p2 (Marcel 30.11.2026: „den Eigennutzer-Modus muss noch weiter entwickelt werden und geht erst später auf Prod“): auch die Sortierung Score und Nutzung, der Filter „Nutzung zeigen“ und der Haus-Score auf der Objektkarte (storage.js _sbEigFrei).",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "eig-schalter|eig-tabs|hauscheck-objekt|dp_sb_nutzung|sbc-haus",
+      "frontend_ausgenommen": {
+        "frontend/js/haus-check-ablauf.js": "nennt die Route nur im Kopfkommentar, ruft sie nicht auf (die Landing haus-check.html nutzt die Datei ohne Vorschau)"
+      },
+      "routen": [],
+      "backend_stellen": [
+        {
+          "datei": "backend/src/routes/marktbericht.js",
+          "grund": "Haus-Bericht aus dem Marktbericht des Objekts (POST /marktbericht/hauscheck-objekt)"
+        }
+      ],
+      "backend_erkennung": ""
+    },
+    {
+      "schluessel": "karten_loeschen",
+      "bezeichnung": "Objektkarte: neue Symbole und Löschen mit Rückfrage an der Karte",
+      "seit": "v5200",
+      "beschreibung": "js/karten-loeschen.js und css/kartenaktionen.css (K1, Marcel 30.11.2026): gut sichtbare Symbole Duplizieren/Löschen, Rückfrage „Löschen? × ✓“ am Mauszeiger, 5 s „Rückgängig“. Ohne Freigabe baut storage.js die bisherige Knopfleiste (⎘ ×) und delSaved fragt mit dem Browser-confirm wie bisher. Marcel 30.11.2026: „als extra deklarieren“.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "DpKartenLoeschen",
+      "frontend_ausgenommen": {},
+      "routen": [],
+      "backend_stellen": [],
+      "nur_frontend": "reine Bedienung an der Karte, der Löschweg (DELETE /objects/:id) ist derselbe wie bisher",
+      "backend_erkennung": ""
+    },
+    {
+      "schluessel": "bestaetigen_karte",
+      "bezeichnung": "Rückfragen und Meldungen als Karte am Knopf statt Browser-Fenster",
+      "seit": "v5290",
+      "beschreibung": "js/dp-bestaetigen.js (F5, 30.11.2026): DpBestaetigen.frage/hinweis zeigt eine Karte im DealPilot-Design am Knopf (Deal-Aktion, Ankauf-Stand, Marktbericht löschen, Teilen beenden). Ohne Freigabe ruft DpBestaetigen selbst confirm() bzw. alert() wie bisher. Marcel 30.11.2026: „als extra deklarieren“.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "DpBestaetigen",
+      "frontend_ausgenommen": {
+        "frontend/js/ankauf.js": "ruft nur DpBestaetigen.frage, das ohne Freigabe selbst confirm() nimmt (dp-bestaetigen.js)",
+        "frontend/js/deal-action.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt",
+        "frontend/js/deal-action-pilot.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt",
+        "frontend/js/deal-action-boarding.js": "ruft nur DpBestaetigen.frage/hinweis, das ohne Freigabe selbst confirm()/alert() nimmt"
+      },
+      "routen": [],
+      "backend_stellen": [],
+      "nur_frontend": "reine Darstellung der Rückfrage, kein Datenweg",
+      "backend_erkennung": ""
     }
   ]
 }

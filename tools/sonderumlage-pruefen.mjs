@@ -221,5 +221,23 @@ console.log('Sonderumlage: Import -> Liste -> Cashflow je Jahr');
   melde(p.length === 1 && p[0].jahr === 2027 && p[0].betrag === 4956 && p[0].faellig === '15.01.2027', '13 Plan 2026, faellig 15.01.2027 -> Jahr 2027, 4.956 EUR', l);
 }
 
+/* 14 · v5260f3 · angekuendigte Massnahmen der Gemeinschaft als Risiko (Investment-PDF), erfundene Daten wie Musterring 8 */
+if (typeof SU.angekuendigt === 'function') {
+  const dok = { dokumente: [
+    { typ: 'weg_protokoll', protokoll: { massnahmen: [{ titel: 'Dachsanierung', jahr: 2028, betrag: 120000, status: 'geplant' }, { titel: 'Fensteraustausch Treppenhaus', jahr: null, betrag: null, status: 'angeboten' }], sonderumlagen: [] } },
+    { typ: 'weg_protokoll', protokoll: { massnahmen: [{ titel: 'Dachsanierung', jahr: 2028, betrag: 120000, status: 'geplant' }],
+      sonderumlagen: [{ titel: 'Austausch der Fenster im Treppenhaus und der Haustür', betrag: 48000, jahr: 2027, status: 'beschlossen' }] } }] };
+  const erfasst = [{ zweck: 'Austausch der Fenster im Treppenhaus und der Haustür', jahr: 2027, betrag: 3000 }];
+  const a = SU.angekuendigt(dok, { objart: 'ETW', mea: 6.25, erfasst });
+  melde(a.length === 1 && a[0].titel === 'Dachsanierung' && a[0].jahr === 2028 && a[0].gesamt === 120000 && a[0].anteil === 7500,
+    '14a Dachsanierung 2028 geplant: einmal (zwei Protokolle), Anteil 120.000 x 6,25 % = 7.500, beschlossene Fenster-Umlage faellt heraus', a);
+  const t = SU.angekuendigtSaetze(a);
+  melde(t.length === 1 && /7\.500/.test(t[0]) && /Risiko/.test(t[0]) && !/[;–—]/.test(t[0]), '14b Satz nennt Anteil und Risiko, ohne Semikolon und Gedankenstrich', t);
+  const m = SU.angekuendigt(dok, { objart: 'MFH', mea: '', erfasst });
+  melde(m.length === 1 && m[0].anteil === 120000, '14c MFH (ganzes Haus): Anteil = Betrag der Gemeinschaft', m);
+  const b = SU.angekuendigt({ dokumente: [{ protokoll: { massnahmen: [{ titel: 'Aufzug', jahr: 2026, betrag: 50000, status: 'beschlossen' }] } }] }, { objart: 'ETW', mea: 10, erfasst: [] });
+  melde(b.length === 0, '14d beschlossene Massnahme ist kein angekuendigtes Risiko', b);
+} else melde(false, '14 DpSonderumlage.angekuendigt fehlt', null);
+
 console.log((fehler ? 'ROT' : 'GRUEN') + ': ' + (geprueft - fehler) + ' von ' + geprueft + ' Pruefpunkten' + (fehler ? ', ' + fehler + ' Fehler' : ''));
 process.exit(fehler ? 1 : 0);

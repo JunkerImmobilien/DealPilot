@@ -924,10 +924,36 @@
     }
 
     /* 9 · Erbbaurecht */
-    var eb = p.erbbaurecht;
-    if (eb && eb.ok) {
-      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>Erbbaurecht</h2>'
-        + '<div class="kv"><div><span>Wert bei Volleigentum</span><span class="num">' + eur((eb.teile && eb.teile.gebaeudeanteil || 0) + (eb.teile && eb.teile.bodenwert || 0)) + '</span></div>'
+    var eb = (c && c.erbbaurecht) || p.erbbaurecht;   /* v5340e4 · am fuehrenden Verfahren, sonst die erste Rechnung */
+    /* v5300h2 · vorläufig ohne Bodenwert, wenn Erbbauzins oder Restlaufzeit fehlen (lib/erbbaurecht.js) */
+    var EB_BASIS = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+    /* v5320e3 · Begriff: am Bildschirm als Tooltip, gedruckt als Satz unter der Überschrift */
+    var EB_TIP = 'Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.';
+    var EB_BEGRIFF = '<span title="' + EB_TIP + '" style="border-bottom:1px dotted currentColor;cursor:help">Erbbaurecht</span>';
+    var EB_SATZ = '<p class="sub">Erbbaurecht (umgangssprachlich Erbpacht): Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.</p>';
+    /* v5340e4 · Rechenweg Zeile für Zeile (lib/erbbaurecht.js rechenweg), Marcel 30.11.2026: „wird die Rechnung im Bericht dann angegeben?“ */
+    var ebRw = eb && eb.ok && eb.rechenweg && Array.isArray(eb.rechenweg.zeilen) ? eb.rechenweg.zeilen : null;
+    if (ebRw) {
+      var ebSt = ebRw.map(function (z) {
+        var t = String(z.text || ''), i = t.indexOf(': ');
+        var kopf = i > 0 ? t.slice(0, i) : t, rest = i > 0 ? t.slice(i + 2) : '';
+        if (z.einheit === 'eur_jahr' && !/je Jahr\s*$/.test(kopf)) kopf += ' je Jahr';   /* v5370f6 · stand „Vorteil je Jahr je Jahr“ */
+        var op = z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
+        return { pos: op + kopf, detail: rest || null, wert: z.einheit === 'eur' || z.einheit === 'eur_jahr' ? z.betrag : null, faktor: z.einheit === 'faktor' ? z.betrag : null };
+      });
+      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + (eb.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
+        + '<p class="sub">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50.</p>'
+        + staffelTabelle(ebSt)
+        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')));
+    } else if (eb && eb.ok && eb.vorlaeufig) {
+      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ
+        + '<div class="kv"><div><span>Wert bei Volleigentum (' + esc(EB_BASIS[eb.basis] || 'Marktpreisindikation') + ')</span><span class="num">' + eur(eb.volleigentum_eur) + '</span></div>'
+        + '<div><span>Bodenwert, nicht enthalten</span><span class="num">' + eur(eb.teile && eb.teile.bodenwert) + '</span></div>'
+        + '<div><span>Wert des Erbbaurechts, vorläufig</span><span class="num"><b>' + eur(eb.erbbaurechtswert) + '</b></span></div></div>'
+        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')));
+    } else if (eb && eb.ok) {
+      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ
+        + '<div class="kv"><div><span>Wert bei Volleigentum</span><span class="num">' + eur(eb.volleigentum_eur != null ? eb.volleigentum_eur : (eb.teile && eb.teile.gebaeudeanteil || 0) + (eb.teile && eb.teile.bodenwert || 0)) + '</span></div>'
         + '<div><span>Abschlag nach § 50 ImmoWertV</span><span class="num">' + eur(eb.abschlag) + ' (' + zahl(eb.abschlagPct, 1) + ' %)</span></div>'
         + '<div><span>Erbbauzins vertraglich</span><span class="num">' + eur(eb.teile && eb.teile.zinsVertragEur) + ' / Jahr</span></div>'
         + '<div><span>Erbbauzins angemessen</span><span class="num">' + eur(eb.teile && eb.teile.zinsAngemessenEur) + ' / Jahr (' + zahl(eb.annahmen && eb.annahmen.zinssatzAngemessen, 1) + ' %)</span></div>'

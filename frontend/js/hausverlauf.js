@@ -229,7 +229,7 @@
         if (art === 'abrechnung' && erg != null) { z.abrechnungsergebnis = erg; z._q.abrechnungsergebnis = 'dok'; }
         if (rl != null && z.ruecklage_stand == null) z.ruecklage_stand = rl;
       }
-      plusQ(z, (d.label || '') + (d.datum ? ' ' + d.datum : (d.jahr ? ' ' + d.jahr : '')));
+      plusQ(z, (d.label || '') + (d.datum && !/^null$/i.test(String(d.datum)) ? ' ' + d.datum : (d.jahr && !/^null$/i.test(String(d.jahr)) ? ' ' + d.jahr : '')));   /* v5280p1 */
     });
     /* 3 · Chronik: Beschlüsse, Verwalter, Sonderumlagen der Gemeinschaft */
     (Array.isArray(w.chronik) ? w.chronik : []).forEach(function (c) {
@@ -768,9 +768,9 @@
     stil();
     var L = lesen();
     var leer = '<div class="dp-pa-card"><div class="dp-pa-sec"><span class="dp-pa-bar"></span><span class="dp-pa-lbl">Hausverlauf</span><span class="dp-pa-rule"></span></div>'
-      + '<p class="dp-pa-p">Hier steht, wie sich das Haus verhält – Hausgeld laut Wirtschaftsplan und Abrechnung, Rücklage, Sonderumlagen, Beschlüsse und Verwalter, Jahr für Jahr. '
+      + '<p class="dp-pa-p">Hier steht, wie sich das Haus verhält. Hausgeld laut Wirtschaftsplan und Abrechnung, Rücklage, Sonderumlagen, Beschlüsse und Verwalter, Jahr für Jahr. '
       + 'Die Grundlage sind die WEG-Unterlagen dieses Objekts: Protokolle der Eigentümerversammlung, Wirtschaftspläne und Jahresabrechnungen. Sie gehören jedes Jahr in den Jahresabgleich.</p>'
-      + '<p class="dp-pa-p">Noch ist keine WEG-Unterlage eingelesen. Lade ein Protokoll hoch – nichts wird ohne deine Bestätigung ins Objekt übernommen.</p>' + knoepfe() + '</div>';
+      + '<p class="dp-pa-p">Noch ist keine WEG-Unterlage eingelesen. Lade ein Protokoll hoch, nichts wird ohne deine Bestätigung ins Objekt übernommen.</p>' + knoepfe() + '</div>';
     /* ohne WEG-Unterlagen nur bei Wohnungseigentum (dort gibt es eine Gemeinschaft) - ein ganzes Haus ohne WEG bekommt keinen leeren Reiter */
     if (!L.hatWeg || (!L.liste.length && !L.jahre.length)) return istEtw() ? leer : '';
     var w = (L.d && L.d.auswertung && L.d.auswertung.weg) || {}, J = L.jahre || [];
@@ -780,7 +780,9 @@
       + (w.fazit ? '<span class="q">' + esc(w.fazit) + '</span>' : '') + '</div>'
       + '<div class="dp-hv-hoch"><button type="button" class="btn-clean dp-pa4-btn" onclick="' + HOCH + '">Unterlagen hochladen</button>'
       + '<span>Protokoll, Wirtschaftsplan, Abrechnung, Belege oder Rechnungen. Art und Jahr erkennt DealPilot selbst, übernommen wird erst nach deiner Bestätigung.</span></div></div>';
-    var eing = L.doks.filter(function (x) { return x && WEG_TYPEN.test(String(x.typ || '')); }).map(function (x) { return esc(x.label + (x.datum ? ' ' + x.datum : (x.jahr ? ' ' + x.jahr : ''))); });
+    /* v5280p1 · die KI liefert ein fehlendes Datum manchmal als Text „null“ (gemessen 2026-1210: „Teilungserklärung null“) */
+    var leerW = function (v) { v = v == null ? '' : String(v).trim(); return /^(null|undefined|none|n\/a|-|–)$/i.test(v) ? '' : v; };
+    var eing = L.doks.filter(function (x) { return x && WEG_TYPEN.test(String(x.typ || '')); }).map(function (x) { var dt = leerW(x.datum), jr = leerW(x.jahr); return esc(x.label + (dt ? ' ' + dt : (jr ? ' ' + jr : ''))); });
     if (eing.length) h += '<p class="dp-pa-fuss dp-hv-eing">Eingelesen: ' + eing.join(' · ') + '</p>';
     h += kennzahlen(L, w);
     /* v4780 · Marcel 25.11.2026: „die Risiken aus den Unterlagen weiter oben, klar strukturiert, pro Jahr ansehbar“.

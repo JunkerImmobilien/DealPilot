@@ -459,8 +459,17 @@
     } finally { setTimeout(function () { _autoLaeuft = false; }, 1200); }
   }
 
+  /* v5290f5 · Rückfrage im DealPilot-Design am Knopf (dp-bestaetigen.js) statt Browser-confirm, der den Tab blockierte. */
+  function _ankFrage(o) {
+    if (window.DpBestaetigen) return window.DpBestaetigen.frage(o);
+    return Promise.resolve(window.confirm((o.titel ? o.titel + '\n\n' : '') + o.text));
+  }
   function zuruecknehmen() {
-    if (!confirm('Den automatisch festgeschriebenen Ankauf-Stand wieder entfernen?')) return;
+    var anker = null; try { anker = window.event && window.event.target; } catch (e) {}
+    return _ankFrage({ titel: 'Ankauf-Stand entfernen?', text: 'Der automatisch festgeschriebene Ankauf-Stand wird wieder entfernt.', ja: 'Entfernen', gefahr: true, anker: anker })
+      .then(function (ok) { if (ok) _zuruecknehmen(); });
+  }
+  function _zuruecknehmen() {
     verwerfen();
     window._dpAnkaufAuto = false;
     _autoAus = true;
@@ -504,8 +513,11 @@
   }
 
   function neuNehmen() {
-    if (!confirm('Den Ankauf-Stand durch den heutigen Stand ersetzen?\n\n'
-      + 'Der bisherige bleibt als Nachweis erhalten (Kurzfassung).')) return;
+    var anker = null; try { anker = window.event && window.event.target; } catch (e) {}
+    return _ankFrage({ titel: 'Ankauf-Stand neu nehmen?', text: 'Der Ankauf-Stand wird durch den heutigen Stand ersetzt. Der bisherige bleibt als Nachweis erhalten (Kurzfassung).', ja: 'Neu nehmen', anker: anker })
+      .then(function (ok) { if (ok) _neuNehmen(); });
+  }
+  function _neuNehmen() {
     try {
       korrigieren('daten', null);
       if (typeof saveObj === 'function') saveObj(true);

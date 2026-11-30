@@ -69,7 +69,8 @@ function monatDatum(v) {
   return isoDatum(s);
 }
 function deDatum(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(text(iso)); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
-function eur(n) { return n == null ? '' : rund(n, 2).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'; }
+/* v5370f6 · „30.166,5 €“ stand in der Vorschau. Euro-Beträge immer mit zwei Nachkommastellen. */
+function eur(n) { return n == null ? '' : rund(n, 2).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
 
 function art(daten) { return text(daten && daten.objart).toUpperCase(); }
 
@@ -89,11 +90,14 @@ function einheitenListe(daten) {
 /* Umlagefaehige Kosten im Jahr: dieselben Posten wie calc.js (ul = hg_ul + grundsteuer + ul_sonst + kp1..4).
    Sind sie leer, gilt das Monatsfeld umlagef x 12 (Reiter Miete). */
 function ulJahr(daten) {
-  let s = 0, hat = false;
-  UL_FELDER.forEach(function (k) { const n = zahl(daten && daten[k]); if (n != null) { s += n; hat = true; } });
-  if (hat && s > 0) return s;
+  /* v5350t3 · 30.11.2026 (T3): Feld umlagef ist seit v2484 die Nebenkosten-Vorauszahlung DER MIETER (Warmmiete = NKM + umlagef).
+     Bis hier gewann die Summe der Kostenfelder, sobald eine davon über 0 lag. An Parkstr. 9 war das nur die Grundsteuer
+     (336 € im Jahr), in ViVi standen dann 5 bis 6 € Vorauszahlung je Wohnung statt rund 30 €. Jetzt zuerst die Vorauszahlung. */
   const m = zahl(daten && daten.umlagef);
-  return m != null && m > 0 ? m * 12 : 0;
+  if (m != null && m > 0) return m * 12;
+  let s = 0;
+  UL_FELDER.forEach(function (k) { const n = zahl(daten && daten[k]); if (n != null) s += n; });
+  return s > 0 ? s : 0;
 }
 
 /**
@@ -261,8 +265,31 @@ function nachVivi(daten, opt) {
     const kaution = zahl(e.mv_kaution); if (kaution != null && kaution > 0) m.deposit_amount = rund(kaution);
     const erh = isoDatum(e.mv_letzte_erhoehung); if (erh) m.last_rent_increase = erh;
     const ct = VERTRAG_NACH_VIVI[text(e.mv_art)]; if (ct) m.contract_type = ct;
+    /* v5350t3 · Staffelmiete (Marcel 30.11.2026, T3): ViVi bekam nur contract_type ohne Stufen, der Mietverlauf dort kannte keine
+       Staffel. Mit Rhythmus, Höhe je Stufe, nächster Anpassung und offenen Stufen gehen die KÜNFTIGEN Stufen als rent_steps mit.
+       Eine Stufe mit Datum bis heute geht nicht mit: rent ist die heutige Miete, eine vergangene Stufe stünde in ViVi doppelt.
+       Fehlt eine der vier Angaben, bleibt es wie bisher und ein Hinweis sagt es. */
+    if (text(e.mv_art) === 'staffel') {
+      const ab = isoDatum(e.mv_naechste_anpassung), wert = zahl(e.mv_erhoehung_wert), rh = zahl(e.mv_rhythmus_jahre), off = zahl(e.mv_stufen_offen);
+      const prozent = text(e.mv_erhoehung_art) === 'prozent';
+      if (ab && wert > 0 && rh > 0 && off > 0 && ist > 0) {
+        const heute = heuteIso(opt.jetzt), stufen = [], vergangen = [];
+        let r = ist;
+        for (let k = 0; k < Math.min(Math.round(off), 30); k++) {
+          const j = +ab.slice(0, 4) + Math.round(rh * k), d = j + ab.slice(4, 7) + '-01';
+          if (d <= heute) { vergangen.push(deDatum(d)); continue; }
+          r = prozent ? r * (1 + wert / 100) : r + wert;
+          stufen.push({ effective_date: d, rent: rund(r) });
+        }
+        if (stufen.length) m.rent_steps = stufen;
+        if (vergangen.length) hinweise.push('Bei ' + name + ' liegt die Staffelstufe ' + vergangen.join(', ') + ' schon in der Vergangenheit. In ViVi gilt die heutige Miete von ' + eur(ist) + ', bitte die nächste Anpassung in DealPilot prüfen.');
+        if (stufen.length) zeige('Mietverhältnis', name + ' Staffel', stufen.map(function (x) { return deDatum(x.effective_date) + ' ' + eur(x.rent); }).join(', '), 'künftige Stufen');
+      } else hinweise.push('Bei ' + name + ' fehlen Angaben zur Staffel (nächste Anpassung, Höhe, Rhythmus oder offene Stufen). In ViVi steht nur die Vertragsart.');
+    }
     /* v4210 · Anfangsmiete und Erhoehungen dieses Vertrags (siehe vertragsKette) */
-    const kette = beginn ? vertragsKette(erhoehungenSortiert(erhListe), beginn, null, ist) : { aenderungen: [] };
+    /* v5350t3 · nur Erhöhungen bis heute: eine geplante (Datum in der Zukunft, Musterpark 21 WE 6 ab 01.02.2027) liess die Kette
+       nicht aufgehen, ViVi bekam dann die heutige Miete ab Mietbeginn ohne den Verlauf. Geplante gehen über „Mieterhöhung in ViVi“. */
+    const kette = beginn ? vertragsKette(erhoehungenSortiert(erhListe), beginn, heuteIso(opt.jetzt), ist) : { aenderungen: [] };
     if (kette && kette.aenderungen.length) { m.rent = rund(kette.anfang); m.aenderungen = kette.aenderungen; }
     else if (!kette) hinweise.push('Bei ' + name + ' passen die Mieterhöhungen nicht zur heutigen Miete. In ViVi steht die heutige Miete ab Mietbeginn.');
     /* v4050 · Zielmiete (Zielbild €/m² × Fläche) als target_rent, in ViVi rein informativ */
@@ -391,12 +418,29 @@ function nachVivi(daten, opt) {
     const kurs = zahl(mehr.kurs); if (kurs != null && kurs > 0 && kurs < 100) b.disagio_amount = rund(betrag * (100 - kurs) / 100);
     const tf = zahl(mehr.tfMon); if (tf != null && tf > 0 && tf <= 120) b.repayment_free_months = Math.round(tf);
     const stp = zahl(mehr.stPct); if (stp != null && stp > 0 && stp <= 100) { b.special_repayment_allowed = true; b.special_repayment_max_percent = rund(stp, 2); }
+    /* v5350t3 · KfW (Marcel 30.11.2026, T3): tilgungsfreie Monate gingen nur bei Darlehen I mit, Darlehen II (seit v5250f2 mit
+       Tilgungsfrei und Tilgungszuschuss) kam in ViVi ohne beides an. ViVi kennt keinen Tilgungszuschuss, er steht in den Notizen. */
+    const notiz = [];
+    if (mehr.kfw) notiz.push('KfW-Darlehen' + (text(mehr.vertrag) ? ' ' + text(mehr.vertrag) : ''));
+    const tz = zahl(mehr.tzPct);
+    if (tz != null && tz > 0 && tz <= 100) notiz.push('Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % (' + eur(rund(betrag * tz / 100)) + '), senkt die Restschuld');
+    if (b.repayment_free_months) notiz.push(b.repayment_free_months + ' Monate tilgungsfrei');
+    if (notiz.length) b.notes = ('Aus DealPilot: ' + notiz.join(', ') + '.').slice(0, 2000);
+    /* v5390t5 · gemessen 30.11.2026 (T4/T5): ViVi nimmt notes beim Anlegen an, gibt sie aber in FinancingResource nicht
+       zurueck, man sieht sie ueber die Schnittstelle nie wieder. Der Tilgungszuschuss steht deshalb zusaetzlich in der
+       Bezeichnung, dem einzigen Textfeld, das ViVi auch zeigt und zurueckliefert. */
+    if (tz != null && tz > 0 && tz <= 100) {
+      const zus = ', Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' %';
+      b.name = (b.name.slice(0, 255 - zus.length) + zus);
+    }
     if (!start && kauf) hinweise.push('Beginn von ' + bez + ' fehlt, angesetzt ist der Übergang.');
     darlehen.push({ schluessel: schluessel, body: b });
-    zeige('Darlehen', bez, eur(betrag) + ', ' + String(b.interest_rate).replace('.', ',') + ' % Zins' + (b.initial_repayment != null ? ', ' + String(b.initial_repayment).replace('.', ',') + ' % Tilgung' : '') + (tilgAus ? ', Tilgungsersatz' : ''), b.fixed_interest_period != null ? 'Zinsbindung ' + b.fixed_interest_period + ' Jahre' : '');
+    zeige('Darlehen', bez, eur(betrag) + ', ' + String(b.interest_rate).replace('.', ',') + ' % Zins' + (b.initial_repayment != null ? ', ' + String(b.initial_repayment).replace('.', ',') + ' % Tilgung' : '') + (tilgAus ? ', Tilgungsersatz' : '')
+      + (b.repayment_free_months ? ', ' + b.repayment_free_months + ' Monate tilgungsfrei' : ''),
+      [b.fixed_interest_period != null ? 'Zinsbindung ' + b.fixed_interest_period + ' Jahre' : '', tz != null && tz > 0 ? 'Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % in der Bezeichnung und als Notiz, ViVi kennt kein eigenes Feld dafür' : ''].filter(Boolean).join('. '));
   }
-  darl('d1', 'Darlehen I', zahl(daten.d1), zahl(daten.d1z), zahl(daten.d1t), zahl(daten.d1_bindj), monatDatum(daten.d1_auszahl), daten.bank_inst, text(daten.d1_type) === 'tilgungsaussetzung', 'primary', { kurs: daten.d1_kurs, tfMon: daten.d1_tf_mon, stPct: daten.d1_st_pct });
-  darl('d2', 'Darlehen II', zahl(daten.d2), zahl(daten.d2z), zahl(daten.d2t), zahl(daten.d2_bindj), monatDatum(daten.d2_auszahl), daten.d2_inst, text(daten.d2_type) === 'tilgungsaussetzung', 'parallel', { kurs: daten.d2_kurs, stPct: daten.d2_st_pct });
+  darl('d1', 'Darlehen I', zahl(daten.d1), zahl(daten.d1z), zahl(daten.d1t), zahl(daten.d1_bindj), monatDatum(daten.d1_auszahl), daten.bank_inst, text(daten.d1_type) === 'tilgungsaussetzung', 'primary', { kurs: daten.d1_kurs, tfMon: daten.d1_tf_mon, stPct: daten.d1_st_pct, tzPct: daten.d1_tz_pct, kfw: text(daten.d1_type) === 'kfw', vertrag: daten.d1_vertrag });
+  darl('d2', 'Darlehen II', zahl(daten.d2), zahl(daten.d2z), zahl(daten.d2t), zahl(daten.d2_bindj), monatDatum(daten.d2_auszahl), daten.d2_inst, text(daten.d2_type) === 'tilgungsaussetzung', 'parallel', { kurs: daten.d2_kurs, tfMon: daten.d2_tf_mon, stPct: daten.d2_st_pct, tzPct: daten.d2_tz_pct, kfw: text(daten.d2_type) === 'kfw', vertrag: daten.d2_vertrag });
   let weitere = daten.darlehen_weitere;
   if (typeof weitere === 'string') { try { weitere = weitere.trim() ? JSON.parse(weitere) : []; } catch (e) { weitere = []; } }
   if (Array.isArray(weitere)) {

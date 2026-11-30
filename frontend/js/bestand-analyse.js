@@ -345,7 +345,7 @@
         + (d.hinweis ? '<div class="dp-pa-fuss">' + esc(d.hinweis) + '</div>' : '') + fehltZeile(d.fehlt) + '</div>';
     }).join('')
       + '<div class="dp-pa-fuss">Gleiche Tilgung wie heute auf die Restschuld. Cashflow und DSCR bei heutiger Miete und heutigen Kosten'
-      + (a.cf_heute_m != null ? ' — heute ' + eur(a.cf_heute_m) + '/Monat, DSCR ' + dscr(a.dscr_heute) : '')
+      + (a.cf_heute_m != null ? ', heute ' + eur(a.cf_heute_m) + '/Monat, DSCR ' + dscr(a.dscr_heute) : '')
       + '. Der Marktzins ist eine Indikation, kein Angebot einer Bank.</div>';
   }
 
@@ -377,7 +377,7 @@
           + 'isoliert gerechnet, ohne Verlustvortrag und ohne das laufende Ergebnis des Jahres. Schädlich für die erweiterte Kürzung kann z. B. gewerblicher Grundstückshandel '
           + 'oder der Verkauf des letzten Objekts vor Ende des Erhebungszeitraums sein. Keine Steuerberatung: lass es von deinem Steuerberater bestätigen. '
         : '<div class="dp-pa-fuss">Indikativ, vor Verkaufskosten, Vorfälligkeitsentschädigung und Steuer. Verkaufst du vor Ende der Frist, ist der Gewinn als privates '
-      + 'Veräußerungsgeschäft steuerpflichtig, die bisher abgesetzte AfA mindert dabei die Anschaffungskosten. Die Frist läuft ab dem notariellen Kaufvertrag — '
+      + 'Veräußerungsgeschäft steuerpflichtig, die bisher abgesetzte AfA mindert dabei die Anschaffungskosten. Die Frist läuft ab dem notariellen Kaufvertrag, '
       + 'als Stichtag gilt hier das Kaufdatum im Objekt. Keine Steuerberatung: lass es von deinem Steuerberater bestätigen. ')
       + 'Der Beleihungsspielraum ist rechnerisch, die Bank setzt ihren eigenen Beleihungswert an.</div></div>';
   }

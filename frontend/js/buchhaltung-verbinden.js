@@ -90,6 +90,12 @@
         if (st.laeuft) return '<div class="buha-zeile"><span class="buha-txt"><span class="buha-marke">' + esc(a.name) + '</span>' + esc(st.text || 'Die Übernahme läuft.') + '</span></div>';
         /* v4400 · Marcel 24.11.2026: Anlegen UND Verknüpfen stehen hier (vorher als Leiste im Reiter Objekt). Unterbrochene
            Übertragung: derselbe Knopf setzt fort, es entsteht nichts doppelt. */
+        /* v5390t5 · Marcel 30.11.2026: das Objekt gibt es in der Objektverwaltung nicht mehr. Hinweis statt stummer Loesung,
+           neu anlegen oder mit einem anderen Objekt verknuepfen. */
+        if (st.geloescht === true) return '<div class="buha-zeile"><span class="buha-txt"><b>In ' + esc(a.name) + ' gelöscht</b><br>' +
+          esc(st.text || ('Dieses Objekt gibt es in ' + a.name + ' nicht mehr. Deine Werte bleiben in DealPilot. Du kannst es neu übertragen oder mit einem anderen Objekt verknüpfen.')) + '</span>' +
+          '<button type="button" class="btn btn-sm btn-gold" data-buha="' + esc(a.id) + '">Neu in ' + esc(a.name) + ' anlegen</button>' +
+          (typeof a.verknuepfen === 'function' ? '<button type="button" class="btn btn-sm btn-ghost" data-buha-verkn="' + esc(a.id) + '">Mit ' + esc(a.name) + '-Objekt verknüpfen</button>' : '') + '</div>';
         var fort = st.unterbrochen === true;
         return '<div class="buha-zeile"><span class="buha-txt"><b>' + (fort ? 'Übertragung unterbrochen' : 'In deine Objektverwaltung übernehmen') + '</b><br>' +
           (fort ? 'Ein neuer Versuch setzt an der letzten Stelle fort, es entsteht nichts doppelt.' : 'Das Objekt wird einmal angelegt, mit Einheiten, Mietverhältnissen und Darlehen. Danach liest DealPilot nur noch. Gibt es das Objekt schon in ' + esc(a.name) + ', verknüpfst du es.') + '</span>' +

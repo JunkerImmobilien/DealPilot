@@ -234,6 +234,42 @@ router.post('/beleihungswert', authenticate, async function (req, res) {
   } catch (e) { res.status(502).json({ error: 'mb_unreachable', message: e.message }); }
 });
 
+/* v5130 KK6, v5180e1 wieder eingesetzt · Haus-Check aus dem gespeicherten Marktbericht des Objekts (Eigennutzer-Modus, hinter der Vorschau
+   eigennutzer). Wert ueber die Weissliste des Einzel-Checks, Beleihungswert nach § 4 Abs. 2, Umfeld. */
+router.post('/hauscheck-objekt', authenticate, async function (req, res) {
+  try {
+    const vorschau = require('../services/vorschau');
+    if (!(await vorschau.darf(req.user, 'eigennutzer'))) return res.status(403).json({ error: 'nicht_freigeschaltet' });
+    const body = Object.assign({}, req.body || {}, { user_id: req.user && req.user.id });
+    const out = await forward('POST', '/hauscheck-objekt', { body: body });
+    const j = out.data || {};
+    if (out.status !== 200 || !j.verfuegbar) return res.status(out.status === 200 ? 200 : out.status).json({ verfuegbar: false, grund: j.grund || j.error || 'dienst' });
+    const ec = require('../services/einzelcheck'), hc = require('../services/hausCheck');
+    const ref = Object.assign({}, j.data.ref || {}, { wert_stufe: (j.data.ref && j.data.ref.wert_stufe) || 3 });
+    const m = ec.marktAus({ data: Object.assign({}, j.data, { ref: ref }) });
+    /* v5180e1 · der volle gespeicherte Bericht (GET /reports/one, nur eigener Nutzer) fuer Markt am Ort, Region und Karte,
+       genauso aufbereitet wie beim bezahlten Haus-Check (hausCheck.marktAmOrt, regionAus, einzelcheck.karteHolen). Faellt still
+       weg, wenn der Bericht nicht lesbar ist. */
+    let voll = null, karte = null;
+    try {
+      const r1 = await forward('GET', '/reports/one', { query: 'id=' + encodeURIComponent(j.report_id) + '&user_id=' + encodeURIComponent(req.user.id) });
+      if (r1.status === 200 && r1.data && r1.data.data) voll = { data: Object.assign({}, r1.data.data, { ref: ref }) };
+    } catch (e) { voll = null; }
+    const mv = voll ? ec.marktAus(voll) : m;
+    try { const kt = await ec.karteHolen((voll && voll.data.address) || j.data.address); if (kt) karte = kt.bild; } catch (e) { karte = null; }
+    /* v5300h2 · Erbbaurecht (Habighorst 17): der Wert des Hauses ist der Wert des Erbbaurechts, gerechnet im
+       Marktbericht am fuehrenden Verfahren (cross_check.erbbaurecht). Nur wenn dieselbe Volleigentumszahl zugrunde
+       liegt, sonst bleibt der Wert wie er ist. */
+    /* v5340e4 · eine Stelle fuer beide Wege (bezahlter Haus-Check und Eigennutzer-Modus), mit Rechenweg aus dem Bericht */
+    const _hw = hc.mitErbbaurecht(hc.hausWert(m.wert), (voll && voll.data && voll.data.cross_check) || (j.data && j.data.cross_check));
+    res.json({ verfuegbar: true, report_id: j.report_id, stand: j.created_at, wert: _hw, belw: hc.belwAus(j.beleihungswert), umfeld: hc.umfeldAus(j.umfeld),
+      lage: mv.lage || null, vergleichsmiete: mv.vergleichsmiete || null, markt: mv.markt ? { qm: mv.markt.qm, miete_qm: mv.markt.miete_qm } : null, stichtag: mv.stichtag || null, karte,
+      am_ort: voll ? (function () { try { return hc.marktAmOrt(voll, mv); } catch (e) { return null; } })() : null,
+      region: voll ? (function () { try { return hc.regionAus(voll); } catch (e) { return null; } })() : null });
+  } catch (e) { res.status(502).json({ error: 'mb_unreachable', message: e.message }); }
+});
+
+
 /* v972b: KI-Trend-Text. v1183: im Plan enthalten — er ist ein Begleittext
    zu einem Verlauf, keine Bewertung, und passt in keines der drei
    Kontingente. Der Aufruf wird weiter protokolliert, damit die Nutzung

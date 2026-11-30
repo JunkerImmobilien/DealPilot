@@ -62,6 +62,15 @@ const ok = (ab, was, b, ist) => { n++; if (!b) rot++; console.log((b ? '  ok  ' 
   const t2 = E.rueckmeldung({ datum: morgen, art: '558', auf: 720 }, E.ableiten([{ datum: morgen, art: '558', auf: 720 }]), 700, 'x');
   ok('E', 'künftige Erhöhung: sagt, dass die Prognose weiterrechnet', /liegt in der Zukunft/.test(t2) && !/data-erh-heute/.test(t2), t2);
   ok('E', 'Rückmeldung ohne Gedankenstrich und Semikolon', !/[—–;]/.test(t1 + t2));
+  /* v5290f5 · künftige Erhöhung ist nicht „die letzte“ (Musterpark 21 WE 6: 01.02.2027) */
+  const ak = E.ableiten([e1, { datum: morgen, art: '558', von: 700, auf: 720 }]);
+  ok('E', 'künftige Erhöhung: letzte bleibt die vergangene, künftige unter geplant', ak.letzte === gestern && ak.betrag === 50 && ak.geplant === morgen, JSON.stringify(ak));
+  const nurK = E.ableiten([{ datum: morgen, art: '558', von: 700, auf: 720 }]);
+  ok('E', 'nur künftige Erhöhung: keine letzte', nurK.letzte === null && nurK.betrag === null && nurK.geplant === morgen, JSON.stringify(nurK));
+  const we = { mv_letzte_erhoehung: morgen, erhoehungen: [e1, { datum: morgen, art: '558', von: 700, auf: 720 }] };
+  ok('E', 'Altbestand: künftiges Datum als letzte wird zur vergangenen', E.kuenftigeLetzteBereinigen(we) === true && we.mv_letzte_erhoehung === gestern, JSON.stringify(we));
+  const we2 = { mv_letzte_erhoehung: morgen, erhoehungen: [] };
+  ok('E', 'Gegenprobe: künftiges Datum ohne Listeneintrag bleibt stehen', E.kuenftigeLetzteBereinigen(we2) === false && we2.mv_letzte_erhoehung === morgen);
 }
 
 /* R */

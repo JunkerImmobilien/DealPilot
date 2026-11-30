@@ -304,11 +304,12 @@
     /* Plan gegen Ist: Cashflow v. St., wie beim Ankauf für dieses Jahr projiziert */
     (function () {
       if (!istZahl(A.plan_cf)) return;   /* ohne eingefrorene Projektion: weglassen (ankauf.js-Kopf) */
-      var f = fehltListe([['Cashflow heute', H.cf_vs]]);
-      var h = { id: 'plan', wort: 'Plan gegen Ist (Cashflow v. St. ' + (A.plan_jahr || '') + ')', einheit: 'eur', ankauf: null, heute: H.cf_vs, ziel: A.plan_cf, zaehlt: true, fehlt: f };
+      var ist = istZahl(H.cf_jahr) ? H.cf_jahr : H.cf_vs;   /* v5280p1 · dasselbe Jahr wie der Plan */
+      var f = fehltListe([['Cashflow heute', ist]]);
+      var h = { id: 'plan', wort: 'Plan gegen Ist (Cashflow v. St. ' + (A.plan_jahr || '') + ')', einheit: 'eur', ankauf: null, heute: ist, ziel: A.plan_cf, zaehlt: true, fehlt: f };
       if (!f.length) {
-        if (A.plan_cf > 0) h.pct = H.cf_vs / A.plan_cf * 100;
-        else { h.zaehlt = false; h.ohne_ziel = 'Plan ≤ 0, Abweichung ' + (H.cf_vs - A.plan_cf >= 0 ? '+' : '') + Math.round(H.cf_vs - A.plan_cf).toLocaleString('de-DE') + ' €'; }
+        if (A.plan_cf > 0) h.pct = ist / A.plan_cf * 100;
+        else { h.zaehlt = false; h.ohne_ziel = 'Plan ≤ 0, Abweichung ' + (ist - A.plan_cf >= 0 ? '+' : '') + Math.round(ist - A.plan_cf).toLocaleString('de-DE') + ' €'; }
       }
       h.text = 'Ist ÷ Plan des Ankaufs für das laufende Jahr';
       hebel.push(h);
@@ -369,8 +370,13 @@
       plan_cf: planCf, plan_jahr: planJahr, version: a.version || null };
     if (!istZahl(ankauf.ek)) ankauf.ek = kzH.ek;   /* das eingesetzte EK ist dieselbe Eingabe */
     /* heute */
+    /* v5280p1 · Plan gegen Ist im Kaufjahr: der eingefrorene Plan des Jahres ist anteilig (Kauf 01.11. = 2 Monate, gemessen 2026-1210:
+       Plan 136 € gegen Ist 1.063 € fürs volle Jahr, „erreicht“). Verglichen wird deshalb mit der Projektionszeile DESSELBEN Jahres aus
+       den heutigen Eingaben (State.cfRows, gleich anteilig). Ohne Zeile wie bisher der Jahreswert. */
+    var cfJahr = null;
+    try { (global.State && Array.isArray(global.State.cfRows) ? global.State.cfRows : []).forEach(function (r) { if (r && r.cal === planJahr && istZahl(r.cfop_y)) cfJahr = r.cfop_y; }); } catch (e) { cfJahr = null; }
     var heute = { nkm: zahl(heuteD.nkm), rs: x && istZahl(x.restschuld) ? x.restschuld : kzH.rs_gesamt, rs_jahr: x ? x.restschuld_jahr : kzH.rs_jahr,
-      cf_vs: zahl(heuteD._kpis_cf_vs), wert: x && istZahl(x.marktwert) ? x.marktwert : kzH.wert_mb,
+      cf_vs: zahl(heuteD._kpis_cf_vs), cf_jahr: cfJahr, wert: x && istZahl(x.marktwert) ? x.marktwert : kzH.wert_mb,
       wert_stand: x && x.marktwert_stand ? iso(x.marktwert_stand) : kzH.wert_mb_stand, gi: x ? x.gesamtinvestition : null };
     /* Ziel */
     var ziel = { nkm: null, rs: null, rs_ende: null, netto: null };

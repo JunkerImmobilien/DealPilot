@@ -970,7 +970,9 @@ export function sachwert(ein, bodenwertErgebnis, param) {
   const _aussenPct = Number(ein.aussenanlagen_pct);
   if (!aussen && Number.isFinite(_aussenPct) && _aussenPct > 0) {
     aussen = Math.round(geb * _aussenPct / 100);
-    aussenHerkunft = _aussenPct + ' % des Gebäudesachwerts';
+    /* v5320e3 · Regelansatz aus dem Sachwertmodell des Ausschusses, ohne eigene Angabe (Marcel 30.11.2026: „ja") */
+    aussenHerkunft = _aussenPct + ' % des Gebäudesachwerts' + (ein.aussenanlagen_modell_auto ? ', Regelfall nach Modell des Gutachterausschusses' : '');
+    if (ein.aussenanlagen_modell_auto) out.aussenanlagen_auto = true;
   }
   if (!aussen && NHK_2010.aussenanlagen_pct) {
     aussen = Math.round(geb * NHK_2010.aussenanlagen_pct / 100);

@@ -84,6 +84,7 @@
   var MERKER = 'dp_pa_si_ansicht';
   var _hist = { key: null, laedt: null, eintrag: null };
 
+  function jsonObj(v) { if (v == null || v === '') return null; if (typeof v === 'object') return v; try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }   /* v5340e4 */
   function zahl(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
   function eur(v) { var n = zahl(v); return n == null ? '–' : Math.round(n).toLocaleString('de-DE') + ' €'; }
   function eurVz(v) { var n = zahl(v); return n == null ? '–' : (n > 0 ? '+ ' : (n < 0 ? '− ' : '')) + Math.round(Math.abs(n)).toLocaleString('de-DE') + ' €'; }
@@ -160,6 +161,11 @@
         /* v4940 · Marcel 25.11.2026 („ja so machen“): der vorläufige Ertragswert vor besonderen objektspezifischen Grundstücksmerkmalen ist maßgebend, solange keine boG beziffert sind (sonst weist der Bericht den Ertragswert nach boG aus) */ vor_bog: /vor besonderen/.test(String(h.ertragswert_bezeichnung || '')), vorlaeufig: /vorläufig/.test(String(h.ertragswert_bezeichnung || '')) && !/vor besonderen/.test(String(h.ertragswert_bezeichnung || '')), lzs_pct: zahl(h.lzs_pct), lzs_stufe: h.lzs_stufe || null } : null,
       sachwert: sw != null ? { wert: sw, vorlaeufig: swVorl, faktor: zahl(h.sw_faktor) } : null,
       vergleichswert: vw != null ? { wert: vw, art: vwArt } : null,
+      /* v5320e3 · Erbbaurecht wie im Bericht gerechnet (§ 50 ImmoWertV am fuehrenden Verfahren bzw. an der Indikation) */
+      erbbaurecht: (zahl(h.erbbau_wert_eur) != null || zahl(h.erbbau_mpi_wert_eur) != null)
+        ? { wert: zahl(h.erbbau_wert_eur), basis: h.erbbau_basis || null, vorlaeufig: !!h.erbbau_vorlaeufig, mpi: zahl(h.erbbau_mpi_wert_eur),
+          /* v5340e4 · ganze Rechnung des Berichts fuer den Erbbau-Kasten im Reiter Objekt (erbbau-ui.js), keine zweite Rechnung */
+          detail: jsonObj(h.erbbau_detail), mpi_detail: jsonObj(h.erbbau_mpi_detail) } : null,
       kaufpreis: kp, verfahren: []
     };
     var V = D.verfahren;
@@ -339,7 +345,7 @@
         : (M ? 'Ohne Mieterwechsel, bis zur Vergleichsmiete und innerhalb der Kappungsgrenze.' : 'Nach Umbau oder Neuvermietung.') });
     if (top.bmy != null) K.push({ schluessel: 'rendite', titel: 'Bruttomietrendite · ' + stufeWort, wert: top.bmy, wert_text: pctTxt(top.bmy),
       vergleich_text: B.bmy != null ? 'heute ' + pctTxt(B.bmy) + ' · ' + delta(top.bmy, B.bmy, 'pct') : '', ton: B.bmy != null ? (top.bmy >= B.bmy ? 'pos' : 'neg') : null,
-      text: 'Jahresmiete auf Kaufpreis plus Maßnahmen' + (top.cf_monat != null ? '; Cashflow ' + eur(top.cf_monat) + ' im Monat' : '') + '.' });
+      text: 'Jahresmiete auf Kaufpreis plus Maßnahmen' + (top.cf_monat != null ? '. Cashflow ' + eur(top.cf_monat) + ' im Monat' : '') + '.' });
     var stau = top.sanierungsstau;
     if (Z.ertragswert_gesperrt) K.push({ schluessel: 'ertragswert', titel: 'Ertragswert · ' + stufeWort, wert: null, wert_text: 'mit Stufe 3', vergleich_text: '',
       text: 'Den Ertragswert je Stufe rechnet DealPilot Stufe 3 (Wertermittlung nach ImmoWertV).' });

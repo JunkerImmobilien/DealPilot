@@ -1,3 +1,5 @@
+/* v5320e3 · Begriff Erbbaurecht als Tooltip (Marcel 30.11.2026) */
+var ERB_TIP = "Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.";
 /* W40-pdf-svg: Whitelabel-Farbe als Hex zur Laufzeit. Ein Hex ist ueberall
    gueltig — in SVG-Praesentationsattributen, in CSS, in Leaflet. var() ist es
    nicht. Genau daran ist W36 hier gescheitert. */
@@ -210,7 +212,7 @@ function _mbCheckup() {
     if (fak > 60) W.push('Kaufpreisfaktor ' + fak.toFixed(1).replace('.', ',') + ' — sehr hoch. Ist die Miete monatlich?');
   }
   if (!istHaus && plot)
-    W.push('Grundstücksfläche bei einer Wohnung — die fließt nur bei Häusern in die Bewertung ein.');
+    W.push('Grundstücksfläche bei einer Wohnung. Sie fließt nur bei Häusern in die Bewertung ein.');
   if (istHaus && plot && wfl && plot < wfl * 0.5)
     W.push('Grundstück (' + plot + ' m²) kleiner als die halbe Wohnfläche (' + wfl + ' m²) — bitte prüfen.');
   if (istHaus && etage > 0)
@@ -349,7 +351,7 @@ async function generate() {
           + '<div style="font-size:13px;line-height:1.55;">'
           + 'Es fehlt noch: <b>' + _offen.join(', ') + '</b>.<br><br>'
           + 'Die fehlenden Felder sind im Formular gold markiert. Du kannst auch eine '
-          + 'geringere Tiefe wählen — dann werden weniger Angaben gebraucht.'
+          + 'geringere Tiefe wählen. Dann werden weniger Angaben gebraucht.'
           + '</div>';
         _box.classList.remove('hide');
         try { _box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
@@ -1296,6 +1298,7 @@ function _renderWertverfahren(d) {
       inhalt: (sw.pauschal && sw.fehlt && sw.fehlt.length ? absatz('Es fehlt: ' + esc(sw.fehlt.join(', ')) + '.') : '')
         + (sw.marktangepasst ? swQuelle : '')
         + rechenweg(sw.staffel)
+        + (sw.aussenanlagen_modell && sw.aussenanlagen_modell.satz ? absatz(esc(sw.aussenanlagen_modell.satz)) : '')   /* v5300h2 */
         + vorbehalt(!sw.marktangepasst ? (sw.sachwertfaktor_hinweis || null) : null)
         + (fuehrt === 'sachwert' ? fuehrGrund : '')
         + erklaerung('sach'),
@@ -1346,6 +1349,39 @@ function _renderWertverfahren(d) {
         inhalt: ewBand ? absatz(ewBand + '.') : '',
       })
     : '';
+  /* v5300h2 · Erbbaurecht neben dem Bodenwert: der Wert des Rechts, am führenden Verfahren gerechnet
+     (ReportOrchestrator, cross_check.erbbaurecht), vorläufig ohne Bodenwert, wenn Vertragsdaten fehlen */
+  var ebx = cc.erbbaurecht || d.erbbaurecht || null;
+  /* v5320e3 · Marcel 30.11.2026: Begriff als Tooltip (eigenes Dokument, deshalb title statt tooltip-engine) */
+  function ERB_BEGRIFF(t) { return '<span title="' + ERB_TIP + '" tabindex="0" style="border-bottom:1px dotted currentColor;cursor:help">' + t + '</span>'; }
+  var EBN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+  /* v5340e4 · Rechenweg Zeile für Zeile (lib/erbbaurecht.js rechenweg), in derselben Tabelle wie die anderen Rechenwege */
+  function erbStaffel(rw) {
+    if (!rw || !Array.isArray(rw.zeilen)) return null;
+    return rw.zeilen.map(function (z, i) {
+      var t = String(z.text || ''), k = t.indexOf(': ');
+      var op = z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
+      var anz = z.betrag == null ? '' : z.einheit === 'faktor' ? String(Math.round(z.betrag * 1000) / 1000).replace('.', ',')
+        : eur(Math.abs(z.betrag)) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');
+      return { pos: op + (k > 0 ? t.slice(0, k) : t), detail: k > 0 ? t.slice(k + 2) : null, anzeige: anz, summe: z.art === 'ergebnis' && i === rw.zeilen.length - 1 };
+    });
+  }
+  var ebSt = ebx && ebx.ok ? erbStaffel(ebx.rechenweg) : null;
+  var erbKarte = (ebx && ebx.ok)
+    ? karte({
+        klein: true, klasse: 'wv-erbbau', titel: ERB_BEGRIFF('Erbbaurecht') + (ebx.vorlaeufig ? ' · vorläufig' : ''),
+        wert: eur(ebx.erbbaurechtswert),
+        herkunft: ebx.vorlaeufig
+          ? 'ohne Bodenwert, aus dem ' + esc(EBN[ebx.basis] || 'Marktwert') + (ebx.volleigentum_eur != null ? ' von ' + eur(ebx.volleigentum_eur) : '')
+          : (ebx.weg === 'koeffizient' ? 'Erbbaurechtskoeffizient' : '§ 50 ImmoWertV') + ', Abschlag ' + eur(ebx.abschlag)
+            + (ebx.basis ? ' vom ' + esc(EBN[ebx.basis] || '') : ''),
+        sichtbar: '<div class="wv-quelle">' + esc((ebx.hinweise || [])[0] || '') + '</div>',
+        label: 'Woher kommt das?',
+        inhalt: (ebSt ? rechenweg(ebSt) + absatz('Rechenweg nach § 50 ImmoWertV und ImmoWertA 50.') : '')
+          + (ebx.hinweise || []).slice(1).map(function (h) { return absatz(esc(h)); }).join('')
+          + absatz(esc((ebx.annahmen && ebx.annahmen.quelle) || '')),
+      })
+    : '';
   var fuehrPill = fuehrt
     ? '<span class="wv-pill" title="' + esc(vw.grund || '') + '">Führend: ' + esc(VW_KURZ[fuehrt] || fuehrt)
       + (vw.basis === 'angebote' && fuehrt === 'vergleichswert' ? ' · indikativ' : '') + '</span>'   /* v3242 */
@@ -1355,7 +1391,7 @@ function _renderWertverfahren(d) {
     '<div class="wv-kopf"><h3 class="wv-h">Wertermittlung</h3>' + fuehrPill + '</div>'
     + '<div class="wv-g">' + karten.join('') + '</div>'
     + (zeilen.length ? '<div class="wv-zeilen">' + zeilen.join('') + '</div>' : '')
-    + '<div class="wv-g2">' + bodenKarte + mieteKarte + '</div>'
+    + '<div class="wv-g2">' + bodenKarte + mieteKarte + erbKarte + '</div>'
     /* === v1107-WNACH - DIE NAMENSNENNUNG IST EINE AUFLAGE ==============
        Wo eine Zahl unter dl-de/by-2-0 steht, gehoert ihr Quellenvermerk
        sichtbar dazu. Genannt wird nur, was in diesem Bericht wirklich steckt.
@@ -1494,8 +1530,42 @@ function _wstText(d) {
   return { text: 'Wertermittlungsstichtag: ' + t, zusatz: w && w.eigen ? 'eigene Angabe'
     : (w && w.verworfen ? 'Tag der Berichtserstellung (Angabe „' + w.verworfen + '“ liegt in der Zukunft oder ist kein Datum)' : 'Tag der Berichtserstellung') };
 }
+/* v5290f5 · Kundentext ohne Gedankenstrich und Semikolon (Marcel 12.11.2026). Gemessen 30.11.2026 (P1): die Herkunftszeile
+   „… gemessen 25,1 %, gedeckelt …“ und der Rechenweg im PDF trugen beides, sie kommen als fertiger Text aus dem mb-Backend
+   (ValuationService, gutachterausschuss, kappung …), dazu Texte dieser Datei. Statt jede Zeichenkette einzeln: EINE Regel für
+   alles, was der Kunde sieht, im Web (Textknoten unter #resultPanel) und im PDF (doc.text). Zahl/Betrag – Zahl wird „bis“,
+   sonst Komma, Semikolon wird Komma, HTML-Entitäten bleiben. Ein Strich allein (leere Zelle „–“) bleibt. Rechnung unverändert. */
+function _mbKundentext(s) {
+  if (typeof s !== 'string' || !/[–—;]/.test(s)) return s;
+  return s
+    .replace(/([\d€%²])\s+[–—]\s+(?=[\d])/g, '$1 bis ')
+    .replace(/(\S)\s+[–—]\s+(?=\S)/g, '$1, ')
+    .replace(/(\S)\s+[–—]\s*$/g, '$1')
+    .replace(/^\s+[–—]\s+(?=\S)/, ': ')   /* Strich am Anfang eines Textknotens, etwa nach <b>…</b> */
+    .replace(/(&#?\w+)?;\s+/g, function (m, ent) { return ent ? m : ', '; })
+    .replace(/;$/g, '.')
+    .replace(/,\s*,/g, ',')
+    .replace(/,\s*\./g, '.');
+}
+window._mbKundentext = _mbKundentext;
+function _mbKundentextKnoten(wurzel) {
+  if (!wurzel || !document.createTreeWalker) return;
+  const tw = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, null);
+  let n; while ((n = tw.nextNode())) {
+    const p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|CODE)$/.test(p.nodeName)) continue;
+    const v = n.nodeValue; if (!v || !/[–—;]/.test(v)) continue;
+    const w = _mbKundentext(v); if (w !== v) n.nodeValue = w;
+  }
+}
+function _mbKundentextWache() {
+  const host = $('resultPanel'); if (!host || host._dpKtWache) return;
+  host._dpKtWache = true;
+  _mbKundentextKnoten(host);
+  try { new MutationObserver(function () { _mbKundentextKnoten(host); }).observe(host, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+}
 function render(out) {
   const d = out.data;
+  try { _mbKundentextWache(); } catch (e) {}
   try { fillFormFromOut(d); } catch (e) { /* Formular-Befuellung optional */ }
   $('placeholder').classList.add('hide');
   $('resultBody').classList.remove('hide');
@@ -1546,7 +1616,7 @@ function render(out) {
     } else if (m && m.simplified) {
       dm.classList.remove('hide');
       dm.innerHTML = `<div style="background:#16161b;border:1px solid #2a2a30;border-radius:12px;padding:12px 14px;">
-        <span style="font-size:13px;color:#cfcfd6;"><b>Vereinfachter Score</b> — ${m.note}</span></div>`;
+        <span style="font-size:13px;color:#cfcfd6;"><b>Vereinfachter Score</b>: ${m.note}</span></div>`;
     } else dm.classList.add('hide');
   }
 
@@ -1611,6 +1681,17 @@ function render(out) {
   // KPIs
   const mv = d.valuation.market_value || {}, y = d.valuation.yield || {}, inp = d.valuation.inputs || {};
   $('kMv').textContent = fmt(mv.estimated, ' €');
+  /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026): Volleigentum X, im Erbbaurecht Y */
+  try {
+    var _ebm = d.erbbaurecht_mpi, _kv = $('kMv'), _alt = document.getElementById('kMvErb');
+    if (_alt) _alt.remove();
+    if (_ebm && _ebm.ok && _kv && _kv.parentNode) {
+      var _z = document.createElement('div'); _z.id = 'kMvErb'; _z.className = 'sp';
+      _z.textContent = 'für Volleigentum ' + fmt(mv.estimated, ' €') + ', im Erbbaurecht ' + fmt(Math.round(_ebm.erbbaurechtswert), ' €') + (_ebm.vorlaeufig ? ' (vorläufig)' : '');
+      _z.title = ERB_TIP; _z.style.cursor = 'help';   /* v5320e3 */
+      _kv.parentNode.appendChild(_z);
+    }
+  } catch (e) { /* nur Anzeige */ }
   /* v2273 · Dezimalkomma (stand „3.83 %“, „26.1“) */
   $('kYield').textContent = (y.gross_yield_pct != null ? String(y.gross_yield_pct).replace('.', ',') : '–') + ' %';
   $('kFactor').textContent = y.rent_multiplier != null ? String(y.rent_multiplier).replace('.', ',') : '–';
@@ -1696,6 +1777,7 @@ function render(out) {
      Kundenbild - Anbieter-Neutralität: kein Dienstleistername nach außen. */
   $('aiMode').textContent = out.ai_mode ? '· ' + (out.ai_mode === 'schnell' ? 'Kurzfassung' : 'KI-Auswertung') + (out.ai_error ? ' (Text nicht verfügbar)' : '') : '';
   $('reportMd').innerHTML = mdToHtml(out.report_md || '');
+  try { _mbKundentextKnoten($('reportMd')); } catch (e) {}   /* v5320e3 · KI-Text liegt ausserhalb von #resultPanel, die Wache griff dort nicht (Bericht 628: 2 Semikolons) */
   /* v2387 · Stufe 1 (Schnellmodus) ist die Marktpreisindikation der Objektkarte -
      kein Bericht, kein PDF. Den Marktbericht gibt es ab Stufe 2. */
   try {
@@ -2870,7 +2952,7 @@ async function _mbLoadReportsList(opts){
   }
 
   if(_mbRepScope==='obj' && !qs){
-    host.innerHTML=head(0)+'<div class="mbrep-list"><div class="mbrep-empty">Kein Objekt gew\u00e4hlt \u2014 oben ein Bestandsobjekt laden oder auf \u201eAlle\u201c umschalten.</div></div>'; /* v944 */
+    host.innerHTML=head(0)+'<div class="mbrep-list"><div class="mbrep-empty">Kein Objekt gew\u00e4hlt. Oben ein Bestandsobjekt laden oder auf \u201eAlle\u201c umschalten.</div></div>'; /* v944 */
     host.style.display=''; wire(); return;
   }
   try{
@@ -3295,6 +3377,8 @@ async function exportPdf(out) {
   const d = out.data;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  /* v5290f5 · Kundentext im PDF ohne Gedankenstrich und Semikolon, auch in den Tabellen (autoTable schreibt über doc.text) */
+  try { const _t0 = doc.text.bind(doc); doc.text = function (t) { const a = Array.prototype.slice.call(arguments); a[0] = Array.isArray(t) ? t.map(_mbKundentext) : _mbKundentext(t); return _t0.apply(null, a); }; } catch (e) {}
   const W = 210, H = 297, M = 18;
   const GOLD = window._pdfGold(), INK = [20, 20, 23], TXT = [34, 34, 38], MUT = [120, 120, 130];
   /* v963-wlrgb: EINE Quelle fuer die Gold-Familie als RGB-Tripel.
@@ -3949,6 +4033,16 @@ async function exportPdf(out) {
   doc.setFontSize(12.5); doc.setTextColor(...C.range); doc.setFont('helvetica', 'normal');
   if (mv.low != null && mv.high != null)
     doc.text(euro(mv.low) + '  –  ' + euro(mv.high) + (mv.basis_median_sqm ? '   ·   ' + Math.round(mv.basis_median_sqm).toLocaleString('de-DE') + ' €/m²' : ''), LX, 247);
+  /* v5300h2 · Marktpreisindikation im Erbbaurecht */
+  let _erbErkl = false;   /* v5320e3 · im PDF beim ersten Vorkommen einmal „Erbbaurecht (umgangssprachlich Erbpacht)“ */
+  if (d.erbbaurecht_mpi && d.erbbaurecht_mpi.ok) {
+    doc.setFontSize(9.5); doc.setTextColor(...C.range);
+    const _ebT = 'Marktpreisindikation für Volleigentum ' + euro(mv.estimated) + ', im Erbbaurecht (umgangssprachlich Erbpacht) ' + euro(Math.round(d.erbbaurecht_mpi.erbbaurechtswert))
+      + (d.erbbaurecht_mpi.vorlaeufig ? ' (vorläufig)' : '');
+    if (doc.getTextWidth(_ebT) > 210 - 2 * LX) doc.setFontSize(8);
+    doc.text(_ebT, LX, 252.5); _erbErkl = true;
+    doc.setFontSize(12.5);
+  }
   // Aussagekraft-Pille (Mockup: y255.2, h8.6)
   if (mv.confidence_pct != null) {
     const pl = 'Aussagekraft: ' + mv.confidence_label + ' · ' + mv.confidence_pct + ' %';
@@ -5169,6 +5263,57 @@ async function exportPdf(out) {
        Sachwert unangepasst bleibt. */
     _druckeQuelleSwf(_swx && _swx.sachwertfaktor_quelle_link);
     y += 4;
+  }
+
+  /* v5300h2 · Erbbaurecht im PDF (Habighorst 17): der Wert des Rechts am führenden Verfahren,
+     vorläufig ohne Bodenwert, wenn Erbbauzins oder Restlaufzeit fehlen. Vorher stand es im PDF nirgends. */
+  const _ebp = (d.cross_check && d.cross_check.erbbaurecht) || d.erbbaurecht || null;
+  if (_ebp && _ebp.ok) {
+    const _ebN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+    sectionTitle('Erbbaurecht' + (_erbErkl ? '' : ' (umgangssprachlich Erbpacht)') + (_ebp.vorlaeufig ? ', vorläufig' : ''), 60);   /* v5320e3 */
+    _erbErkl = true;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...TXT);
+    /* v5340e4 · Rechenweg Zeile für Zeile, wenn der Bericht ihn trägt (lib/erbbaurecht.js rechenweg) */
+    const _ebRw = _ebp.rechenweg && Array.isArray(_ebp.rechenweg.zeilen) ? _ebp.rechenweg.zeilen : null;
+    if (_ebRw) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUT);
+      need(5); doc.text('Rechenweg nach § 50 ImmoWertV und ImmoWertA 50', M, y); y += 4.5;
+      _ebRw.forEach((z, i) => {
+        const op = z.art === 'minus' ? '- ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
+        const rechts = z.betrag == null ? '' : z.einheit === 'faktor' ? String(Math.round(z.betrag * 1000) / 1000).replace('.', ',')
+          : euro(Math.round(Math.abs(z.betrag))) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');   /* v5370f6 · PDF zeigte „74.620,534 €“, die Webansicht 74.621 €: ganze Euro wie dort */
+        const zl = doc.splitTextToSize(op + String(z.text || ''), blockW - 40);
+        need(zl.length * 3.4 + 2.2);
+        const fett = z.art === 'ergebnis' && i === _ebRw.length - 1;
+        doc.setFont('helvetica', fett ? 'bold' : 'normal'); doc.setFontSize(7.3); doc.setTextColor(...TXT);
+        doc.text(zl, M, y); if (rechts) doc.text(rechts, M + blockW - 2, y, { align: 'right' });
+        y += zl.length * 3.4 + 1.4;
+      });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUT);
+      (_ebp.hinweise || []).forEach((h) => {
+        const _hz = doc.splitTextToSize('· ' + String(h), blockW);
+        need(_hz.length * 3.2 + 3); doc.text(_hz, M, y); y += _hz.length * 3.2 + 2;
+      });
+      y += 4;
+    }
+    const _ebz = _ebRw ? [] : [
+      ['Wert bei Volleigentum (' + (_ebN[_ebp.basis] || 'Marktwert') + ')', _ebp.volleigentum_eur],
+      [_ebp.vorlaeufig ? 'Bodenwert, nicht enthalten' : 'Abschlag', _ebp.vorlaeufig ? (_ebp.teile && _ebp.teile.bodenwert) : _ebp.abschlag],
+      [_ebp.vorlaeufig ? 'Wert des Erbbaurechts, vorläufig' : 'Wert des Erbbaurechts', _ebp.erbbaurechtswert],
+    ];
+    _ebz.forEach((z, i) => {
+      if (z[1] == null) return;
+      need(6); doc.setFont('helvetica', i === 2 ? 'bold' : 'normal');
+      doc.text(z[0], M, y); doc.text(euro(Math.round(z[1])), M + blockW - 2, y, { align: 'right' }); y += 5;
+    });
+    if (!_ebRw) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(...MUT);
+      (_ebp.hinweise || []).forEach((h) => {
+        const _hz = doc.splitTextToSize('· ' + String(h), blockW);
+        need(_hz.length * 3.2 + 3); doc.text(_hz, M, y); y += _hz.length * 3.2 + 2;
+      });
+      y += 4;
+    }
   }
 
   /* v1614c-WGRD · Wurde oben KEIN Sachwert gedruckt, steht der Weg zur

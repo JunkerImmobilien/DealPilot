@@ -3101,8 +3101,10 @@
   var DOK_KOPF = ['Energieausweis', 'Teilungserklärung', 'Teilungserklaerung', 'Gemeinschaftsordnung', 'Aufteilungsplan', 'Mietvertrag',
     'Wohnraummietvertrag', 'Mieterliste', 'Mietaufstellung', 'Mieterübersicht', 'Mietenliste', 'Einladung zur', 'Protokoll', 'Grundbuch', 'Flurkarte', 'Liegenschaftskarte',
     /* v3017 */ 'Wirtschaftsplan', 'Hausgeldabrechnung', 'Jahresabrechnung', 'Einzelabrechnung', 'Baulastenverzeichnis', 'Baulastenauskunft',
-    /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag'];
-  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen/i;   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
+    /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag',
+    /* v5210t1 · Testobjekt MFH 30.11.2026: ein Kaufvertrag ohne „UR-Nr“/„Auflassung“ im Text (Auszug) lief als Marktbericht */ 'Kaufvertrag',
+    /* v5250f2 · die KfW-Kreditzusage geht an den Dokument-Leser (Darlehen II) */ 'Kreditzusage', 'Darlehenszusage'];
+  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag|kreditzusage|kfw/i;   /* v5250f2: kreditzusage|kfw */   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
   function istDokument(text, name) {
     var t = String(text || '');
     /* v3120 · der Schutz gilt den eigenen DealPilot-Berichten. Steht ein eindeutiger Leitbegriff am Anfang
@@ -3133,6 +3135,11 @@
        „Marktbericht“ durch, die KI füllte Makrolage, Nachfrage und Entwicklung, die im Bescheid nicht stehen. Ohne jedes
        Merkmal keine Vermutung mehr, sondern „Art wählen“. Nie Werte, die nicht im Dokument stehen. */
     if (marketHits === 0 && exposeHits === 0) return 'unklar';
+    /* v5210t1 · Testobjekt MFH 30.11.2026: eine KfW-Kreditzusage („Bereitstellungsprovision“ = 1 Exposé-Treffer, 0 Markt-Treffer)
+       lief über „erst Marktbericht versuchen“ als Marktbericht durch. Die KI füllte Makro-/Mikrolage, Nachfrage und eine
+       Marktpreisindikation gleich dem Kaufpreis, vorgehakt. Ohne ein einziges Markt-Merkmal im Text gibt es keinen Marktbericht,
+       und ein einzelnes Exposé-Wort reicht nicht für ein Exposé: dann „Art wählen“. */
+    if (marketHits === 0 && exposeHits < 2) return 'unklar';
     return 'unknown';
   }
   // Marktbericht-typische Felder im Extraktionsergebnis? (valuation-spezifisch, in Exposés nicht vorhanden)
@@ -3261,6 +3268,13 @@
        (JPG, PNG, WebP) laufen wie eine gescannte Seite: Texterkennung und Schwärzen auf dem Server. */
     var files = Array.prototype.slice.call(fileList).filter(function (f) { return (/\.pdf$/i.test(f.name) || _istFoto(f)) && f.size <= 100 * 1024 * 1024; });
     if (!files.length) { toast('Bitte PDFs oder Fotos (JPG, PNG, max 100 MB) wählen.'); return; }
+    /* v5240f1 · dieselbe Datei nicht zweimal in die Liste (T2): gleicher Name, gleiche Größe und gleiches Änderungsdatum,
+       gegen die Liste und innerhalb der Auswahl. Foto-Gruppen zählen je Foto. */
+    var _merk = function (f) { return f.name + '|' + f.size + '|' + (f.lastModified || 0); }, _da = {}, _doppelt = [];
+    (_files || []).forEach(function (x) { (x.fotos || (x.file ? [x.file] : [])).forEach(function (d) { _da[_merk(d)] = 1; }); });
+    files = files.filter(function (f) { var k = _merk(f); if (_da[k]) { _doppelt.push(f.name); return false; } _da[k] = 1; return true; });
+    if (_doppelt.length) toast(_doppelt.length === 1 ? '„' + _doppelt[0] + '“ ist schon in der Liste und wird nicht noch einmal gelesen.' : _doppelt.length + ' Dateien sind schon in der Liste und werden nicht noch einmal gelesen.');
+    if (!files.length) return;
     var filesHost = $('oabi-files');
     /* v3052 · Marcel 30.10.2026: „schneller auswerten bei bleibender Qualität". Bis v3051 lief jede
        Datei erst ganz durch (Text, dann KI), bevor die nächste begann - zehn Unterlagen mit je
@@ -3445,6 +3459,18 @@
         var iE = -1; M.einheiten.forEach(function (e, i) { if (iE < 0 && e && er.einheit && nrN(e.nr) === nrN(er.einheit)) iE = i; });
         if (iE < 0) { _importHinweise.push('Mieterhöhung ' + (er.einheit || '') + ': keine passende Wohnung gefunden, bitte im Fenster „Einheiten erfassen" eintragen.'); return null; }
         var eu = M.einheiten[iE]; eu.erhoehungen = (Array.isArray(eu.erhoehungen) ? eu.erhoehungen : []).filter(function (y) { return y && y.datum !== er.datum; }).concat([neuE.eintrag]);
+        /* v5220t1a · Testobjekt MFH 30.11.2026: die eingelesene Erhöhung (WE 1: 610 → 665 € ab 01.06.2025) stand in der Liste,
+           „Letzte Erhöhung“ der Wohnung blieb aber auf 01.03.2023 - Sperrfrist und Kappung rechneten mit dem alten Datum.
+           Von Hand setzt die jüngste Erhöhung das Feld (mieterhoehungen.js einheitBinden), jetzt auch beim Einlesen.
+           Die Ist-Miete bleibt wie von Hand: sie wird nicht still geändert, der Hinweis nennt den Weg. */
+        try {
+          var aE = E.ableiten ? E.ableiten(eu.erhoehungen) : null;
+          if (aE && aE.letzte) eu.mv_letzte_erhoehung = aE.letzte;
+          if (aE && aE.betrag != null) eu.mv_letzte_erhoehung_betrag = String(aE.betrag).replace('.', ',');
+          var _istE = parseFloat(String(eu.ist == null ? '' : eu.ist).replace(',', '.')), _heuteE = new Date().toISOString().slice(0, 10);
+          if (aE && aE.miete_zuletzt > 0 && neuE.eintrag.datum <= _heuteE && isFinite(_istE) && Math.abs(_istE - aE.miete_zuletzt) >= 0.5)
+            _importHinweise.push('Wohnung ' + (eu.nr || (iE + 1)) + ': die Ist-Miete steht noch auf ' + _istE.toLocaleString('de-DE') + ' €, nach der Erhöhung gelten ' + aE.miete_zuletzt.toLocaleString('de-DE') + ' €. Im Fenster „Einheiten erfassen“ bei der Wohnung eintragen.');
+        } catch (eA) {}
       } else {
         var dO = window._currentObjData; if (!dO) return null;
         dO._erhoehungen = (Array.isArray(dO._erhoehungen) ? dO._erhoehungen : []).filter(function (y) { return y && y.datum !== er.datum; }).concat([neuE.eintrag]);

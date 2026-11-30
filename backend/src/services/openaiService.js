@@ -1963,7 +1963,7 @@ function buildPrompt(payload, opts) {
     '    "text": "Höfliches, sehr wertschätzendes Anschreiben an Makler oder Verkäufer, 10-16 Sätze. Beschreibe die Situation sachlich und respektvoll, würdige das Objekt, lege Vorteile UND Nachteile transparent dar (gestützt auf Investitionsthese und benannte Risiken) und leite daraus die Preisvorstellung wertschätzend und nachvollziehbar her. Freundlicher, seriöser Ton, kein Druck, mit höflicher Grußformel."',
     '  },',
     '  "bankargumente": [',
-    '    "Argument 1 zur Vorlage bei Bank — DSCR/LTV/Lage, 2-3 Sätze mit konkreten Zahlen",',
+    '    "Argument 1 zur Vorlage bei Bank — DSCR/LTV/Lage, 2-3 Sätze mit konkreten Zahlen. NUR Punkte, die FÜR die Finanzierung sprechen (die Überschrift lautet „Was für die Finanzierung spricht“). Schwächen wie DSCR unter 1 oder hoher LTV gehören in die Risiken, nicht hierher. Trägt das Objekt sich nicht, nenne, was trotzdem für den Kredit spricht (Eigenkapital, Wert gegen Darlehen, Lage, Vermietbarkeit, Tilgung), und lieber weniger als fünf Argumente als ein Gegenargument",',
     '    "Argument 2",',
     '    "Argument 3",',
     '    "Argument 4",',
@@ -4034,6 +4034,25 @@ function _urlsSaeubern(text) {
   });
 }
 
+/* v5270f4 · Regel fuer selbst genutzte Objekte. Greift nur, wenn das Frontend (copilot.js context()) den Block
+   "eigennutzung" mit modus "selbst_genutzt" mitschickt. Geprueft in tools/prompt-lecks-pruefen.mjs. */
+function _eigennutzungRegel(ctx) {
+  const e = ctx && ctx.eigennutzung;
+  if (!e || e.modus !== 'selbst_genutzt') return '';
+  return [
+    '',
+    'SELBST GENUTZT (verbindlich): Im Kontext steht "eigennutzung" mit modus "selbst_genutzt". Der Nutzer will das',
+    'Objekt selbst bewohnen, nicht vermieten.',
+    '- Beurteile mit dem Haus-Score (eigennutzung.haus_score aus Preis 35 %, Zustand 35 %, Lage 30 %) und der',
+    '  Leistbarkeit (Rate und Wohnkosten vom Netto). DSCR, Cashflow, Mietrendite, Investor-Score und Exit-Szenarien',
+    '  spielen hier keine Rolle, nenne sie nicht.',
+    '- Sprich nicht von Rendite, Mieteinnahmen, Abschreibung oder Werbungskosten. Eine Miete im Kontext ist die',
+    '  ersparte Miete (Vergleichsmiete des Hauses), keine Einnahme.',
+    '- Kaufen oder mieten: nutze eigennutzung.kaufen_guenstiger_ab_jahr. Foerderung: nur Programme fuer Selbstnutzer.',
+    '- Fehlt der Haus-Score (null), sage, welche Angabe fehlt (Kaufpreis, Wohnflaeche oder Baujahr), statt zu raten.'
+  ].join('\n');
+}
+
 async function copilotChat(payload, opts) {
   opts = opts || {};
   payload = payload || {};
@@ -4106,6 +4125,8 @@ async function copilotChat(payload, opts) {
     'Knopf \u201eMarktpreis \u00b7 1 Abruf\u201c oben hin - und rate keine Zahl.',
     /* v3028 \u00b7 Mieterhoehungen im Objektwissen (verlangen_ab, wirksam_ab) - beide nennen */
     MH_TERMIN_REGEL,
+    /* v5270f4 · selbst genutzt (Eigennutzer-Modus): sonst antwortet der Co-Pilot wie fuer Vermieter */
+    _eigennutzungRegel(ctx),
     /* v1704: die Regeln, die nur fuer das Portfolio gelten. Sie stehen
        hier und nicht im Frontend-Auftrag, weil sie auch fuer jede
        Rueckfrage danach gelten muessen - nicht nur fuer die Analyse. */
@@ -4510,7 +4531,7 @@ const _WK_PROMPT =
   'Grundsteuerbescheid, Versicherungsrechnung, Handwerkerrechnung, Zinsbescheinigung. ' +
   'Das Bild kann gedreht sein - lies es trotzdem. ' +
   'Gib AUSSCHLIESSLICH ein JSON-Objekt zurueck, ohne Vorrede, ohne Markdown:\n' +
-  '{"positionen":[{"datum":"TT.MM.JJJJ oder null","jahr":JJJJ oder null,"aussteller":"string oder null",' +
+  '{"positionen":[{"datum":"TT.MM.JJJJ oder null","jahr":JJJJ oder null,"zahlungsdatum":"TT.MM.JJJJ oder null","faellig":"TT.MM.JJJJ oder null","aussteller":"string oder null",' +
   '"betrag_netto":Zahl oder null,"ust_betrag":Zahl oder null,"ust_satz":19 oder 7 oder 0 oder null,' +
   '"betrag_brutto":Zahl oder null,"kategorie":"eine aus der Liste",' +
   '"konfidenz":"hoch oder mittel oder niedrig","beschreibung":"kurzer Hinweis"}],"rechnungsbetrag":Zahl oder null,"objekt_anschrift":"string oder null"}\n' +
@@ -4542,6 +4563,11 @@ const _WK_PROMPT =
   'Steht beides da, nimm den Anteil und vermerke es in der beschreibung.\n' +
   '- "jahr" ist das ABRECHNUNGSJAHR, auf das sich der Beleg bezieht - bei einer Hausgeldabrechnung ' +
   'also das abgerechnete Wirtschaftsjahr, NICHT das Datum der Erstellung. Steht kein Jahr da, null.\n' +
+  /* v5250f2 · § 11 EStG: Einzelrechnungen zaehlen im Jahr der Zahlung, das Frontend rechnet es aus diesen beiden Feldern */
+  '- "zahlungsdatum": nur wenn auf dem Beleg ein Zahlungsvermerk steht (z. B. "bezahlt am", "Betrag erhalten", "abgebucht am", ' +
+  '"Kartenzahlung am", "bar bezahlt"), sonst null. NIE raten.\n' +
+  '- "faellig": Faelligkeit, wenn genannt ("zahlbar bis", "faellig am"), oder Rechnungsdatum plus genanntes Zahlungsziel in Tagen ' +
+  '("zahlbar innerhalb von 14 Tagen"), sonst null.\n' +
   '- Normale Einzelrechnungen (Handwerker, Versicherung, Grundsteuer): je eine Position, ' +
   'betrag_brutto = Gesamt-/Endbetrag.\n' +
   '- Eine Handwerkerrechnung ist "Erhaltungsaufwand / Reparatur" - es sei denn, sie schafft etwas NEUES ' +
@@ -4995,5 +5021,6 @@ module.exports = {
 };
 
 module.exports._wertVergleich = _wertVergleich;
+module.exports._eigennutzungRegel = _eigennutzungRegel;   /* v5270f4 */
 module.exports._wertVergleichPruefen = _wertVergleichPruefen;
 module.exports._wertBegriffePruefen = _wertBegriffePruefen;

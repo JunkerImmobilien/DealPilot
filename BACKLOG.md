@@ -8,6 +8,119 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Mietspiegel (VV5, 26.11.2026)
+- **Vor Prod: anwaltliche Kurzbestätigung zu § 44b UrhG** (Text- und Data-Mining an Mietspiegeln mit Speicherverbot oder Rechtevorbehalt, Nutzungsvorbehalt?). Bis dahin TDM nur Staging, nichts davon in naeherung.json.
+- TDM mit Faktoren je Region/Marktlage erneut messen (mit einem Faktor kein Gewinn), Werkzeug `tools/mietspiegel-naeherung-tdm.mjs`.
+- Rückfall Angebotsmiete: Abschläge 22/10/5 % liegen gemessen 25 % daneben (Abstand real 17 bis 47 %), neu kalibrieren; Angebotsmieten je Kreis aus öffentlicher Quelle nach Lizenzprüfung als erklärende Größe testen.
+- Genauigkeit der Näherung im Investment-PDF und Marktbericht-PDF auf der Quellenseite ergänzen (App-Tooltip und Deal-Check erledigt).
+- Darmstadt über 30 €/m² und Velbert unter 3 €/m²: von der alten Prüfgrenze verdrängte Zellen am Dokument nachtragen.
+- Saarbrücken: Tabellen am Druckbild ablesen (Textschicht verfälscht), dann Wertedatei (SL hat sonst keine).
+- Darmstadt, Frankfurt, Karlsruhe, Heidelberg, Ulm, Essen, Münster, Koblenz, Hamm: frei, noch nicht geerntet.
+- Punkte-Mietspiegel (Pforzheim, Magdeburg, Schweinfurt, Gera, Siegen) rechnet werte.js noch nicht.
+- Einfache Mietspiegel nach Ablauf: App kennzeichnet bisher nur qualifizierte als veraltet.
+- Marcel: Hauszuschlag „Einfamilienhaus“ auch für DHH/RH (Annahme) ok? Prod-Freigabe v5080.
+
+## → Wunsch Marcel 26.11.2026: Eigennutzer-Modus in der App (Selbst nutzen / Vermieten) demnächst umsetzen
+
+Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wieder raus, das hat mir im DealPilot noch nicht zugesagt. Das sollten wir als Wunsch ins Backlog schreiben, dass wir das demnächst noch umsetzen.“
+
+- **Was es gab (Staging, ausgebaut in v5150qq6):** Umschalter „Nutzung: Vermieten / Selbst nutzen“ am Objekt, eigene Reiterleiste (Überblick, Haus, Preis und Wert, Lage und Markt, Finanzierung, Kaufen oder mieten, Förderung, Unterlagen), Umschalter im Quick-Check, Knopf „Haus-Check als PDF“ in der App, Vorschau-Funktion `eigennutzer`, Route `POST /marktbericht/hauscheck-objekt` (Haupt-Backend), Demo-Schalter `?eigennutzer=1`.
+- **Wo der Stand liegt:** Commits v5120ii6 … v5120cii6 (II6) und v5130*kk6 (KK6) in der staging-Historie; Dateien `frontend/js/eigennutzer-app-demo.js`, `eigennutzer-qc-demo.js` (gelöscht, aus der Historie wiederherstellbar); Reiter-Tabelle `Dateien/Konzepte/Eigennutzer-App-Reiter.md`; Fotos `Dateien/Konzepte/demo/fotos/app-qc-*.png`.
+- **Bleibt (live, gewollt):** Haus-Check auf der Landing (`haus-check.html`, Reiter „Selbst nutzen“ im Deal-Check), Kern `eigennutzer-kern.js` + Backend-Spiegel, Kauf 9,99 €, PDF, Nebenkosten-Register, Verkauf-Schalter. Die mb-Route `/hauscheck-objekt` liegt noch im Marktbericht-Backend (intern, ohne Aufrufer).
+- **Daten:** Feld `_nutzung` bleibt in storage.js gelistet, damit gespeicherte Werte nicht still verloren gehen. Auf Staging tragen 2 Objekte `_nutzung: 'eigen'` (nicht angefasst).
+- **Vor dem nächsten Anlauf:** mit Marcel abstimmen, wie es in der App aussehen soll (Demo zeigen, nicht direkt bauen).
+- **29.11.2026 · zweiter Anlauf als Demo auf Staging (E1, v5180e1 bis v5180e1d), wartet auf Marcels Abnahme:** Vorschau `eigennutzer` (Admin, Freigabeliste), Umschalter im Reiter Objekt, acht Reiter mit ECHTEN Objektdaten (Darlehen, Zins, Tilgung, Restschuld, Anschluss aus dem Reiter Finanzierung, Wert aus dem Marktbericht Stufe 3 des Objekts mit Rechenweg, Region, Markt am Ort, Umfeld), Förderung mit Bedingungsprüfung und Ratenwirkung (KfW-Zins eintragen), Haus-Bericht aus dem Objekt (16 Seiten, Druck im Browser). Selbst genutzte Objekte fallen aus den Portfolio-Summen. Demo-Objekt „Demo Eigenheim“ (2026-1203, Musterweg 5 Kirchlengern). Muster: `Dateien/Konzepte/Eigennutzer-Bericht-Muster/app-e1/`. Nicht auf Prod.
+
+- **30.11.2026 · F4 v5270f4 (`de7833ccb`, Staging):** die 6 Fragen umgesetzt, Haus-Score auf der Objektkarte, Sortierung „Score“/„Nutzung“ und Filter „Nutzung zeigen“, Zustand nach genauen Modernisierungspunkten. Wartet auf Marcels Abnahme, dann Prod (vorher Prod-Demokonto auf `_nutzung=eigen` messen).
+- **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
+- **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
+
+## → Erbbaurecht und Außenanlagen (H2, 30.11.2026, Staging, wartet auf Abnahme und Bewertungsfragen)
+- Kapitalisierungszins § 50: BewG 2,5 % (heute) oder Liegenschaftszins des Berichts? Angemessener Erbbauzinssatz Herford fehlt im Register.
+- Regelfall-Außenanlagen des Ausschussmodells automatisch ansetzen, wenn nichts eingetragen ist? (heute nur Hinweis, sonst verschieben sich alle Sachwerte)
+- erbbau-engine.js (App) nimmt Bodenrichtwert mal Fläche ohne Umrechnungskoeffizient, der Bericht den angepassten Bodenwert: angleichen.
+- Preis-Score Eigennutzer bei Kauf oder Bau vor vielen Jahren (Habighorst: Kosten 2009 gegen heutigen Wert).
+- Amtliches Zahlenbeispiel zu § 50 (ImmoWertA) beschaffen, Prüfer A-ERB2.
+
+## → Marktkennzahlen je Kreis (G1, 30.11.2026, Prod 1.0.268, Verwendung entscheidet Marcel)
+- Seit 1.0.268 sammelt jeder Kundenabruf Miete und Kauf je m² (entdoppelt), ein Monatslauf schreibt `mb.markt_kennzahl_kreis` (belastbar seit v5320g2 ab 30 Angeboten aus 5 Abrufen). Offen für Marcel, nach der GeoMap-Bestätigung im Dezember: Faktor Neuvermietung je Kreis statt × 1,20 (Untergrenze 1,20), Mietspiegel-Näherung mit eigener Angebotsmiete, Angebotsabschlag je Kreis.
+- ~~Prod zeigt 0 Mietmessungen seit 26.11.~~ **Geklärt 30.11.2026 (G2):** kein Fehler, seit 24.11. lief auf Prod kein Bericht (letzter Eintrag `mb.market_reports` und `marktbericht_cost_log` 24.11.).
+- **v5320g2 (Prod 1.0.269):** Kauf-Vergleichsobjekte je Größenklasse als eigene Messzeilen, belastbar jetzt ab 30 Angeboten aus 5 Abrufen (Ausschnitt Gemeinde × Klasse × Quartal mit größter Angebotszahl). Offen für Marcel nach der GeoMap-Bestätigung im Dezember: Entdopplung über gehashte Angebotskennungen erlauben? Dann ließen sich Angebote kreisweit genau einmal zählen statt über Ausschnitte. Miete hat keine Vergleichsliste (nur Kennzahl); eine Mietliste je Bericht würde zusätzliche Detailabrufe kosten, nicht gebaut.
+- **v5330g3 (Prod 1.0.270, 30.11.2026):** Mietliste jetzt gebaut nach Marcels „ja ruf die gleich mit ab“: 10 Mietangebote je Kundenbericht (1 Cent je Angebot, gemessen), nur zusammengefasst in die Messung, nicht im Bericht, nicht in NUR_WERT. Offen: Testkonten kennt das mb-Backend nicht (Kauf- und Mietliste werden auch für Testkonten geholt), bei Bedarf Kennzeichen vom Haupt-Backend mitgeben.
+
+## → Finanzierung und Steuer (F2, 30.11.2026, Staging, wartet auf Abnahme)
+- **30.11.2026 · F2 v5250f2 (`b01f877ec`, Staging):** Fragen 1 bis 5 und 17: Verlustrücktrag § 10d (Steuertabelle 2026-1211 erklärt und behoben), KfW tilgungsfrei und Tilgungszuschuss in Darlehen II, KfW-Zusage als Darlehen II einlesen, Zahlungsjahr § 11 für Einzelrechnungen, Beleg ersetzt Plan bis zu seiner Höhe, Notar und Grundbuch exakt nach GNotKG, Zinsbescheinigung angesetzt. Einzelheiten in wissen/2026-11-30.md.
+- **Offen · Marcel entscheidet:** Verzicht auf den Verlustrücktrag als Wahl anbieten? Tilgungszuschuss steuerlich abbilden (AfA-Basis bzw. Werbungskosten)?
+
+## → Einlesen und Mieten (F3, 30.11.2026, Staging, wartet auf Abnahme)
+- **30.11.2026 · F3 v5260f3 bis v5260f3b (`a4b27defd`, `1d5de5749`, `b10856a25`, Staging):** Fragen 6 bis 10 umgesetzt: Abweichungen einer neuen Mieterliste markieren und übernehmen, Staffel/Index-Haken beim Einlesen, Modernisierung aus dem Exposé im Schritt Gebäude, angekündigte WEG-Maßnahmen als Risiko im Investment-PDF, Zielmiete und Zielbild nach dem M1-Maximum. Prod nach Marcels Abnahme.
+- ~~**Offen:** „Letzte Erhöhung“ kann in der Zukunft stehen (2026-1211 WE 6: 01.02.2027).~~ **Erledigt 30.11.2026 v5290f5** (mieterhoehungen.js ableiten, künftige Erhöhung unter geplant).
+- **Offen:** Deal-Check (Landing) rechnet die Neuvermietung weiter ohne Marktdurchschnitt.
+
+## → Offen aus dem 26.11.2026 (Weitermachen + Marcel entscheidet)
+
+**Eigennutzer-Check (KK6, v5130kk6, Staging, hinter Vorschau `eigennutzer`):**
+- [x] 26.11.2026 OSM-Weg entschieden (Marcel „ja mach das“): Geoapify-Rückfall mit 30 Tagen Speicher bleibt, Autobahn „nicht ermittelt“.
+- [x] 26.11.2026 Beleihungswert § 4 Abs. 2 bei Eigennutzung (Haus Sachwert, ETW Vergleichswert), Prüffall 13 (v5130dkk6).
+- [x] 26.11.2026 Bezahlter Haus-Check 9,99 € über den Einzel-Check-Kaufweg, Bericht mit Wert, Beleihungswert und Umfeld, PDF-Knopf in App und Landing (`frontend/landing/haus-check.html`), Testpreis in der Sandbox, Testkauf auf Staging (v5130d bis v5130ikk6).
+- [x] 26.11.2026 Prod-Livegang Haus-Check und Deal-Check-Verkauf, Version 1.0.252 (main `2faa2805e`, `4f61259e`), Stripe live, Schalter an.
+- [x] 26.11.2026 Wohnnebenkosten je Gemeinde statt Pauschale (NN6, 1.0.254, main 5c7298de3): Grundsteuer ortsgenau, übrige Posten Bundesschnitt. Offen: Wasser je Land, Müll je Kreis, Grundsteuer nach Reform, Posten im Bericht einzeln zeigen.
+- [x] 26.11.2026 Haus-Check Nebenkosten einzeln mit Herkunft (PDF, Ergebniskarte), Wasser und Abwasser je Gemeinde aus dem Trinkwasserentgelt, Karte zum Umdrehen mit kompakten Eingaben, Lage und Umfeld nur im Bericht, Erklärung Netto, rnd-eingabe-pruefen ohne Export RC 2 (PP6, 1.0.255, main 85bf3ad0c, staging dcbe59c9d bis c3332048d).
+- [ ] Nebenkosten Haus-Check, offen aus PP6: Müll je Kreis (keine freie amtliche Quelle gefunden), Abwasserentgelt direkt (Regionaldatenbank führt es nicht regional, nur Landesämter als PDF), Grundsteuer nach der Reform (Hebesätze 2025), Rundungsversatz schnellcheck (€/m² gerundet, Kern 22/43 statt 23/44 €).
+- [x] 26.11.2026 Haus-Check: Netto nur im Browser (1.0.256), Bericht im Muster-Aufbau mit Markt am Ort und Originallogo (1.0.257), Zins/Tilgung/Zustand/Geschosse und Region (1.0.259), PP6, main 20bb8942.
+- [ ] Haus-Check offen aus PP6: Altersstruktur und Wohnungsbestand im Bericht (fehlen in der mb-Antwort), bei drei und mehr Geschossen Vergleichs- oder Ertragswert führen lassen (Verfahrenswahl im mb-Kern), Prod-PDF einmal durch einen echten Kauf nachmessen.
+- [x] 29.11.2026 **Abnahmekauf mit Erstattung (Marcel) bestanden** (Marcel: „Haus check hat funktioniert“), nach `Dateien/Konzepte/Eigennutzer-Bericht-Muster/Abnahme-Haus-Check-Prod.md`.
+- [ ] App-Knopf „Haus-Check als PDF“ am echten Objekt mit Stufe-3-Bericht im Browser abnehmen (Staging-Abnahmepunkt, Route ohne Anmeldung 401 gemessen).
+- [x] 26.11.2026 Score angeglichen: nach dem Kauf rechnet das Ergebnis oben mit dem Wert (v5130kkk6).
+- [x] 26.11.2026 Haus-Check: Anrechnung aufs Abo wie beim Einzel-Check (Marcel), gebaut v5130kkk6.
+- [x] 29.11.2026 Betrachtungszeitraum: leeres Feld rechnet mit 15 statt 20 Jahren (Marcel „ja passt“), v5170w1.
+- [x] 29.11.2026 Liegengebliebene Ü3-Objekte Parkstr. 9 (f8d1538f) und Lindenallee 14 (db2414ed): Marcel „ja weg“; auf Staging gemessen nicht mehr vorhanden, nichts zu tun.
+- [ ] Bewertungen G2, Capterra, OMR: Mail an Nutzer und Partner liegt in Dateien/GEO/Bewertungen-Mail.md, Marcel verschickt.
+- [ ] Gemischter Fall MFH „eine Einheit selbst, Rest vermietet“: heute abgewiesen mit „Für Mehrfamilienhäuser den Modus Vermieten nutzen“. Offen, ob ein eigener Mischmodus kommt.
+- **MM6 v5130 Modernisierung in der Mietnäherung:** Prod nach Marcels OK. Faktor Neuvermietung je Kreis: `node tools/neuvermietung-faktor-ableiten.mjs --prod` monatlich, ab 20 Messungen je Kreis Schreibweg bauen (Untergrenze 1,20). Modernisierungs-Zuschlag mit mehr Mietspiegeln nachmessen (bisher nur Kreise Unna und Herford).
+
+**GeoMap (v5090, XX5):** Mit GeoMap im Dezember 2026 schriftlich bestätigen lassen: KI-Nutzung, eigene Statistik aus API-Abrufen, kein Konkurrenzprodukt (AGB Stand 28.11.2025, Ziff. 7.2a/7.3a KI nur mit Zustimmung, Ziff. 7 d kein Konkurrenzprodukt). Pflichtvermerk „© by RealEstatePilot“ steht seit v5090a im Quellennachweis. Zusammengefasste Angebotsmieten je Marktbericht (mb.angebot_miete_messung, Admin › Register & Ernte › Jahreswerte) gehen erst in die Mietspiegel-Näherung, wenn je Kreis und Klasse mindestens 20 Messungen vorliegen und die Bestätigung da ist.
+
+**Stand Prod 1.0.232.** Live seit 25.11.: Handy-Menüband wie Desktop, Leiste 280 px (1.0.232), Leerzustände + Besichtigungs-Checkliste (1.0.231), Investment-PDF Kombi/Kurz/Bank (1.0.230), Hinweis Marktpreisindikation Zielbild (1.0.229), Feld-Tipps + Portfolio-Cockpit Handy (1.0.228), npm-Sicherheit (bcrypt 6, zod 4, nodemailer 10, puppeteer 25).
+
+**Weitermachen (Claude):**
+1. Videos neu aufnehmen: Objekt-Cockpit (0:09–0:54), M11 Pilot-Analyse (0:12–0:48), M26 Mieterhöhung und Zielbild. Westerfeldstr. 140 ist auf Staging korrigiert (Ankaufsmiete 2.650 €/Monat, Pilot-Analyse neu). Deal-Check-Video mit `-Sek 260` neu (Auslesen dauert ~121 s).
+2. Drehbücher schreiben und aufnehmen: Ü2, Ü3 Kap. 8–12, Spot Quittengarten Bestandsteil (Daten stimmig), Anpassungen Ü1/M02/M03/M25/M27/M30.
+3. Storybook neu erzeugen. Videothek/Landing erst nach Marcels Abnahme.
+4. Aufnahme: Sperrdatei `scratchpad/m6/aufnahme-laeuft.lock`, Wrapper `scratchpad/m8/auf.ps1` (Vollbild vor/zurück), Demo-Objekte vorher/nachher ganze Zeile vergleichen.
+
+**Marcel entscheidet:**
+- Stimme in den neuen Videos ok? (Dateien/Messe/Videos/2026-11-25 und -26)
+- Storybook-Geschichten ohne Objekt: Castrop-Rauxel 2026-1051, Kabelsketal 2026-1002 — raus oder neu anlegen?
+- Besichtigungs-Checkliste ins Offerte-PDF? In M11 mit aufnehmen?
+- Finanzamt-PDF im Ankauf ganz aus (jetzt aus) oder Vorschau Anlage V behalten?
+- Track Record erst mit gewonnenem Objekt (jetzt so) ok?
+- postgis-Upgrade Marktbericht-DB (braucht ALTER EXTENSION, erst Staging)
+- Baukasten Runde 5 (v4995, nur Staging) nach Prod?
+- Je Investment-PDF-Fassung einmal auf Prod erzeugen und ansehen.
+- **Ernte + Formeln 26.11. nach Prod?** (nur Staging): BY Ingolstadt 4 VGF-Werte, 6 MV-SWF-Werte werden Sperren (Lizenz), 70 neue/nachgebesserte Sperren, LZS-Formel neu gelernt (NI fällt aus dem Einsatz), WGFZ-Formel neu. Siehe wissen/2026-11-26.md „Ernte 26.11.“.
+- Genehmigungsanfragen an Ausschüsse (Rendsburg-Eckernförde, Segeberg, Pinneberg, Stormarn, MV, Regionalverband Saarbrücken) und Kauf Landesbericht Saarland 75 € / Bremen 50 €?
+- Offen Claude: UK-Flächen-Ableiter liest 29 Tabellen weniger als am 03.11. (Stadt 53 → 23), Ursache klären, erst dann neu lernen.
+- Ältere offene Punkte: siehe Blöcke 25.11. und 24.11. darunter.
+
+## → Offen aus dem 25.11.2026 (Marcel entscheidet)
+
+Einzelheiten: wissen/2026-11-25.md, Abschnitt „Stand 25.11.2026 mittags“. Investment-PDF-Muster, Deal-Score-Grundlage, EK-Rendite-Delta, Tipps Reiter Bank, Portfolio Lagekarte/Vermögenswert, Dokumentenablage, Werbung (Black Week Handy, #dealpilotimmo, LinkedIn, ViVi-OK), Logodateien, Meta-Sprache.
+
+**v5020 (Staging, QQ5):** Leerzustände (Ausgeben ohne Objekt aus, Track Record erst mit Bestand, Steuer-Tipp Jahresende und Finanzamt-PDF im Ankauf aus, leere Objektliste mit Weg) und Besichtigungs-Checkliste in der Pilot-Analyse (Kaufpreis & Offerte, auch ohne Analyse). Marcel prüft auf Staging, dann Prod. Einzelheiten wissen/2026-11-25.md, Abschnitt v5020.
+
+## → Offen aus dem 24.11.2026 (Marcel entscheidet)
+
+Stand und Einzelheiten: `wissen/2026-11-24.md`, Abschnitt „Abendstand 24.11.2026“. Prod 1.0.190.
+
+1. ~~**Investment-PDF neu gegliedert + Kurzfassung**~~ **Erledigt 26.11.2026 (v5060, main 70df7756, Prod 1.0.230):** drei Fassungen zur Auswahl, Kombi Standard, Kurzfassung, Bankfassung (Marcel 26.11.: „1. ja genau“). Rest: Marcel probiert je Fassung einmal auf Prod.
+2. **Portfolio-Cockpit neu** — zehn Demos `Dateien/Portfolio-Cockpit/Demos-2026-11-24/`, Empfehlung Demo 01 + Baukasten; Vermögenswert entscheiden.
+3. **EK-Rendite** — Marcel meldet sich.
+4. **Black Friday v2 / ViVi-Werbung** — Variante wählen, Hook, LinkedIn, ViVi-OK; nichts veröffentlichen ohne Freigabe.
+5. **Reiter Bank** — Tipps DSCR/CF nur mit Ziel?
+6. **Deal-Check-Testkauf Prod** — Marcel selbst.
+7. **Wortmarke design/logo/neu** aus Ersatzschrift — neu aufbauen?
+
 **Vorlagen und Bilder:** `design/` (Mockups, Logos). Siehe `design/README.md`.
 Marcel legt seine Screenshots **jedes Mal** in `design/mockups/` ab (lokal
 `E:\DealPilot\repo\design\mockups`). Vor jedem Punkt, der Optik betrifft,
@@ -4824,6 +4937,17 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **30.11.2026 · v5370f6 bis v5370f6e (F6, Staging):** DSCR in „Das Wichtigste“ aus dem Kern, ViVi-Euro mit 2 Stellen, fällige Staffelstufen werden Ist (§ 557a BGB, Index nicht), nächste Erhöhung auf den zulässigen Wert, vivi-pruefen unter Windows grün, Erbbaurecht-Rechenweg im PDF in ganzen Euro, Profi ohne doppeltes „je Jahr“. Commits b21e21558 bis 3751c48d9. Offen: Staffel bei Einzelobjekten ohne Einheitenliste.
+
+
+- **30.11.2026 · v5340e4–v5340e4b · Erbbauzins Kreis Herford 3 % ins Register (GMB 2026 Kap. 7), Rechenweg Erbbaurecht Zeile für Zeile in Marktbericht Web/PDF/Profi und Haus-Check, Erbbaurecht als Eingabe im Haus-Check der Landing, Erbbau-Kasten zeigt die Rechnung des Berichts** (staging `42e30d8b4`, `d035d3770`, `514881c69`): Habighorst 17 Bericht 630: 421.574 € statt 374.649 €. **Offen:** Erbbaurechtsfaktoren NRW (Herford keiner), GMD-Jahrgang 2025 der Erbbauzinssätze (16 Werte, Liste `Dateien/Register/Erbbauzins-NRW-2026-11-30.md`) ins Register.
+- **30.11.2026 · v5320e3–v5320e3c · Erbbaurecht nach ImmoWertA, Außenanlagen-Regelansatz, Begriff als Tooltip** (staging `0418fd0f2`, `9cf70cad3`, `fcbd9dd49`, `273e0ab3e`): Kapitalisierung und Abzinsung mit dem Liegenschaftszins des Berichts, angemessener Erbbauzins örtlich, sonst hilfsweise der Liegenschaftszins (ImmoWertA 50.1, 50.(2).1, 50.(2).5), § 193 BewG nur noch Rückfall ohne Bericht. Bodenwert roh (§ 50 Abs. 2 Nr. 1, Anhang G). Prüfer gegen ImmoWertA Anhang G Fall (1) und (2). App-Wertanker nimmt den Erbbaurechtswert des Berichts (463 € weg). Außenanlagen nach Modell automatisch, wenn nichts eingetragen. KI-Prompt Balkon/Terrasse neutral. Tooltip „Erbbaurecht, umgangssprachlich Erbpacht“ in App, Marktbericht-Web, Profi-Bericht, im PDF einmal ausgeschrieben. KI-Text im Web ohne Semikolon. Habighorst 17 neu bewertet (Bericht 629): 374.649 € statt 423.541 €. Herleitung `Dateien/Konzepte/Erbbaurecht-Bewertung-2026-11-30.md`. **Offen:** Erbbaurechtsfaktoren und örtliche Erbbauzinssätze ernten (Herford fehlt), Erbbau-Kasten im Reiter Objekt rechnet weiter mit dem Kaufpreis als Volleigentum (210.453 €), Ebene C ohne Fall mit Regelansatz.
+
+- **30.11.2026 · v5290f5–v5290f5b · Befunde P1/H1/F3** (staging `bccdb8af2`, `ba894a52`, `df8cd25e9`): Zeitraum bis heute, Beleihung heute im Bestand, Bank-PDF als Anhang, Rückfragen im DealPilot-Design in Deal-Aktion und Ankauf-Stand, künftige Mieterhöhung, Marktbericht-Kundentext, zielerreichung-pruefen 58/58. Offen: Cashflow heute im Bestand (erstes Jahr), rund 120 Browser-Dialoge in anderen Bereichen (Liste in wissen/2026-11-30.md).
+
+- **30.11.2026 · v5170m1, v5190m1a/b · Mietkette M1: zulässig neben Maximum, ohne Bremse zählt der Markt** (staging c8bf0cedf 60298628e 7eb70e8c7, main b75328bba 0a3d28ba3 1e4822af9 f153df66c, Prod 1.0.267). Marcel 30.11.: „ja setz alle 3 sachen so um wie du meinst“. Rest: Zielmiete-Deckelung „wistg“ auf Oberwert × Faktor, PotenzialService/Deal-Check ohne Marktdurchschnitt, Video M26.
+- **26.11.2026 · v5070 · Handy-Menü wieder wie am Schreibtisch, Schublade schmaler** (staging `988e8440`, main `34f026ff` `a74d10f6`, Prod 1.0.232). Marcel 26.11.: v5000 sah anders aus als am Schreibtisch, Leiste zu breit. Reiter-Karten 84×44 statt einzeilig, Schublade 280 statt 359 px bei 390, Anschrift zweizeilig neben Knöpfen und Score. Schreibtisch unverändert gemessen.
+- **25.11.2026 · v5000–v5000c · Handy: Menüband kompakt, lange Feldtexte ins ⓘ, Portfolio-Cockpit bei 390/822 px** (staging `0ba16f76` `6d5716e6` `4977d183` `014a7814`, main `b9b6dc0b`, Prod 1.0.228). Marcel 25.11.: Menüband „nicht so breit“, Mieterhöhung-Text in den Tooltip, Portfolio-Cockpit am Handy im Stil der anderen Tabs.
 - **16.11.2026 · v3480–v3481a · N165 Kanzlei-Mappe: AfA-Warnung vor 1925, Jahresabschluss und BMF-Anlage im einheitlichen Dokument, Kaufpreisaufteilung nachgeschärft** (`bbdab0e7`, `1b413d97`, `da774b28`, nur Staging). Warnung „AfA-Satz prüfen: Fertigstellung vor 1925“ (Steuer-Reiter, Steuer-PDFs, Anlagenspiegel, Überführung), still bei eigenem Satz; Typ `jahresabschluss`; BMF-Anlage-Inhalt in der Kaufpreisaufteilung; Veranlagungsart in den Steuer-PDFs; GmbH-Verlust ohne „Erstattung“; Anlage V Zeile 38/87 ohne interne Begriffe; Vertragstext ohne Abschlag-Satz, RND nur je Objekt, kein § 199 BewG, Abschreibung je Aufteilung mit Spanne. Prüfer `steuer-audit-pruefen` 99 grün. PDFs `Dateien/Steuern/PDF-aus-der-App/20–23`. Rest → N166.
 - **16.11.2026 · v3470–v3472 · Kanzlei-Mappe neu, Überführung als Gruppe, Steuer-Mappe im einheitlichen Design** (`4aac3746`, `0067178a`, `b254aa39`, nur Staging). Marcel 16.11.: Mappe mit den zwei zuerst gekauften Objekten, alle Felder befüllt, Überführung einer Gruppe nach und nach in eine bestehende GmbH; Korrektur: „du hast da die alten Vorlagen genommen“. **Befund:** der Cockpit-Knopf „Steuer-Mappe erstellen“ lief immer über die jsPDF-Fassung (`exportSteuerMappePDF` war nicht in `dok-weiche.js`); der Assistent speicherte das eingefrorene Privatobjekt ohne `calc()` (Steuersätze mit voller Jahresmiete im Stichtagsjahr). Mappe: `Dateien/Steuern/` 00, 03, 04 + `PDF-aus-der-App/` 10–17; Testkonto `tools/steuer-mappe-testkonto.js`.
 - **16.11.2026 · v3460/v3460a · E-Mail an den Kunden bei Rückmeldung (Marcel 16.11.: „E-Mail an den Kunden kann man im Portal-Cockpit auswählen, wo man die Einstellungen für den Kunden macht.“)** (`0e9e8a47`, `553c2c0f`, nur Staging): Schalter je Kunde im Partner-Cockpit › Kunden & Plätze › „Stufe und Rechte“ bzw. „Notiz und E-Mail“, Vorgabe an (Migration 107); Mail im Partner-Rahmen mit Objekt, Zahl der Anmerkungen, Begleittext und Knopf in Mein Partner › Aufgaben; Testadressen nie über SMTP, Mailfehler bricht nicht ab. Prüfer 46 + live 39 Punkte grün. Offen: echte Zustellung an ein reales Postfach, Prod.

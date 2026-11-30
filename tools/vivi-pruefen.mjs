@@ -44,7 +44,10 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (rel) => path.join(WURZEL, rel);
-const lies = (rel) => fs.readFileSync(P(rel), 'utf8');
+/* v5370f6 · Windows-Checkout (autocrlf) liefert CRLF, die Funktions-Regexe (leiste, aktionen) erwarten LF.
+   AB1/AB9/AC1/AC2/AC10 waren deshalb nur unter Windows rot, die App war richtig. */
+const lf = (s) => s.split('\r\n').join('\n');
+const lies = (rel) => lf(fs.readFileSync(P(rel), 'utf8'));
 const ZEIGEN = process.argv.includes('--zeigen');
 
 let rot = 0, gruen = 0;
@@ -430,14 +433,17 @@ function speicherImArbeitsspeicher(objekte) {
     async beanspruchen(u, o, acc) {
       if (!v[o]) { v[o] = { object_id: o, user_id: u, vivi_objekt_id: null, vivi_account_id: acc, vivi_ids: {}, herkunft: 'angelegt', anlage_status: 'laeuft', aktualisiert: zeit.jetzt }; return { zeile: Object.assign({}, v[o]), fortsetzen: false }; }
       const z = v[o];
+      if (z.user_id === u && z.anlage_status === 'geloescht') { Object.assign(z, { anlage_status: 'laeuft', herkunft: 'angelegt', vivi_objekt_id: null, vivi_ids: {}, letzter_abruf: null, letzter_fehler: null, aktualisiert: zeit.jetzt }); return { zeile: JSON.parse(JSON.stringify(z)), fortsetzen: false }; }   /* v5390t5 */
       if (z.user_id === u && z.herkunft === 'angelegt' && (z.anlage_status === 'abgebrochen' || (z.anlage_status === 'laeuft' && zeit.jetzt - z.aktualisiert > 10 * 60 * 1000))) { z.anlage_status = 'laeuft'; z.aktualisiert = zeit.jetzt; return { zeile: JSON.parse(JSON.stringify(z)), fortsetzen: true }; }
       return null;
     },
     async idsSpeichern(o, ids, pid) { v[o].vivi_ids = JSON.parse(JSON.stringify(ids)); if (pid) v[o].vivi_objekt_id = pid; v[o].aktualisiert = zeit.jetzt; },
     async statusSetzen(o, s, f) { v[o].anlage_status = s; v[o].letzter_fehler = f || null; v[o].aktualisiert = zeit.jetzt; },
-    async zuordnen(u, o, pid, acc) { if (v[o]) return null; v[o] = { object_id: o, user_id: u, vivi_objekt_id: pid, vivi_account_id: acc, vivi_ids: {}, herkunft: 'zugeordnet', anlage_status: 'fertig' }; return v[o]; },
-    async verknuepfteViviIds(u) { return Object.values(v).filter((x) => x.user_id === u && x.vivi_objekt_id).map((x) => String(x.vivi_objekt_id)); },   /* v4430 */
+    async zuordnen(u, o, pid, acc) { if (v[o] && v[o].user_id === u && v[o].anlage_status === 'geloescht') { Object.assign(v[o], { vivi_objekt_id: pid, vivi_account_id: acc, vivi_ids: {}, herkunft: 'zugeordnet', anlage_status: 'fertig', letzter_fehler: null }); return v[o]; }   /* v5390t5 */
+      if (v[o]) return null; v[o] = { object_id: o, user_id: u, vivi_objekt_id: pid, vivi_account_id: acc, vivi_ids: {}, herkunft: 'zugeordnet', anlage_status: 'fertig' }; return v[o]; },
+    async verknuepfteViviIds(u) { return Object.values(v).filter((x) => x.user_id === u && x.vivi_objekt_id && x.anlage_status !== 'geloescht').map((x) => String(x.vivi_objekt_id)); },   /* v4430 */
     async loesen(u, o) { if (!v[o] || v[o].user_id !== u) return false; delete v[o]; delete w[o]; return true; },
+    async alsGeloeschtMarkieren(u, o, t) { if (!v[o] || v[o].user_id !== u) return false; delete w[o]; v[o].anlage_status = 'geloescht'; v[o].letzter_fehler = t || null; return true; },   /* v5390t5 */
     async werteSchreiben(o, felder, info) { w[o] = []; Object.keys(felder).forEach((k) => w[o].push({ feld: k, jahr: 0, wert: felder[k].wert, vivi_quelle: felder[k].quelle, gelesen_am: new Date(zeit.jetzt).toISOString() }));
       Object.keys(info || {}).forEach((k) => { if (info[k] != null) w[o].push({ feld: '_info.' + k, jahr: 0, wert: info[k], vivi_quelle: null }); }); v[o].letzter_abruf = new Date(zeit.jetzt).toISOString(); },
     async abrufFehler(o, t) { if (v[o]) v[o].letzter_fehler = t; },
@@ -1134,6 +1140,39 @@ console.log('\nTeil S · in ViVi gelöscht: Verknüpfung lösen nur bei eindeuti
   const VJ = lies('frontend/js/vivi.js'), VF = lies('frontend/js/vivi-felder.js');
   ok(/in_vivi_geloescht/.test(VJ) && /DpViviFelder\.setzen\(_stand\)/.test(VJ), 'S6 Browser: bei in_vivi_geloescht fallen die Sperren, Werte bleiben, Objekt wird gespeichert');
   ok(!/im Reiter Objekt ausgegraut/.test(VJ) && /function reiterText/.test(VJ), 'S7 Deal-Aktion nennt die gemessenen Reiter statt immer „Reiter Objekt“');
+
+  /* v5390t5 · Marcel 30.11.2026: in ViVi geloescht -> Status 'geloescht' statt stummer Loesung, Hinweis, neu uebertragen */
+  {
+    const OID = 'o-t5';
+    const mem = speicherImArbeitsspeicher({ [OID]: { user: USER, data: { objart: 'ETW' } } });
+    mem.v[OID] = { object_id: OID, user_id: USER, vivi_objekt_id: 'prj_weg', vivi_account_id: null, vivi_ids: { projekt: 'prj_weg', einheiten: { a: 1 } }, herkunft: 'zugeordnet', anlage_status: 'fertig' };
+    mem.w[OID] = [{ feld: 'ist_miete', jahr: 0, wert: 500 }];
+    const cl5 = { zaehler: { anfragen: 0, bremse429: 0 }, get: async (p) => { cl5.zaehler.anfragen++; if (p === '/projects') return { data: [{ id: 'prj_anders' }] }; if (String(p).indexOf('/projects/prj_weg') === 0) { const e = new Error('404'); e.code = 'nicht_gefunden'; throw e; } return { data: [] }; } };
+    dienst._setzeDeps({ speicher: mem, creds: { getSecret: async () => 'x' }, client: () => cl5, jetzt: () => Date.parse('2026-11-30T10:00:00Z'), schlafen: async () => {}, testbetrieb: async () => false });
+    let e5 = null; try { await dienst.abrufen(USER, OID, { client: cl5 }); } catch (x) { e5 = x; }
+    ok(e5 && e5.status === 410 && e5.code === 'in_vivi_geloescht' && mem.v[OID] && mem.v[OID].anlage_status === 'geloescht' && !mem.w[OID],
+      'T5-1 404 und nicht in der Liste: Zeile bleibt mit Status geloescht, gelesene ViVi-Werte fallen weg');
+    ok(!/[;–—]/.test(String(e5 && e5.message)) && /neu übertragen/.test(String(e5 && e5.message)), 'T5-2 Hinweistext ohne Gedankenstrich und Semikolon, nennt den Weg „neu übertragen“');
+    ok((await mem.faelligeAbrufe()).every((x) => x.object_id !== OID), 'T5-3 Takt: eine geloeschte Verknüpfung wird nicht mehr abgerufen, kein Fehlversuch alle 6 Stunden');
+    const wv = await dienst.werte(USER, OID);
+    ok(wv.verknuepft === false && wv.status === 'geloescht' && /ViVi nicht mehr/.test(wv.letzter_fehler || ''), 'T5-4 werte(): nicht verknüpft, Status geloescht, Hinweis für die Deal-Aktion');
+    const z5 = await mem.beanspruchen(USER, OID, null);
+    ok(z5 && z5.fortsetzen === false && z5.zeile.anlage_status === 'laeuft' && z5.zeile.vivi_objekt_id === null && !z5.zeile.vivi_ids.projekt && z5.zeile.herkunft === 'angelegt',
+      'T5-5 Neu übertragen: dieselbe Zeile startet neu, alte ViVi-IDs sind weg, nichts wird an ein gelöschtes Projekt angehängt');
+    mem.v[OID].anlage_status = 'geloescht';
+    const zz = await mem.zuordnen(USER, OID, 'prj_neu', null);
+    ok(zz && zz.anlage_status === 'fertig' && zz.vivi_objekt_id === 'prj_neu' && (await mem.verknuepfteViviIds(USER)).includes('prj_neu'), 'T5-6 Mit anderem ViVi-Objekt verknüpfen geht aus dem Status geloescht');
+    /* Gegenprobe: abgebrochen bleibt Fortsetzen, fertig wird nicht neu beansprucht */
+    mem.v[OID].anlage_status = 'abgebrochen'; mem.v[OID].herkunft = 'angelegt'; mem.v[OID].vivi_ids = { projekt: 'prj_neu' };
+    const g1 = await mem.beanspruchen(USER, OID, null);
+    mem.v[OID].anlage_status = 'fertig';
+    const g2 = await mem.beanspruchen(USER, OID, null);
+    ok(g1 && g1.fortsetzen === true && g1.zeile.vivi_ids.projekt === 'prj_neu' && g2 === null, 'T5-7 Gegenprobe: abgebrochen setzt fort (IDs bleiben), fertig wird nie neu angelegt');
+    const BV = lies('frontend/js/buchhaltung-verbinden.js'), SPX = lies('backend/src/services/vivi/viviSpeicher.js'), MIG = lies('backend/migrations/136_vivi_geloescht.sql');
+    ok(/st.geloescht === true/.test(BV) && /data-buha="/.test(BV) && /r.status === 'geloescht'/.test(VJ) && /anlage_status === 'geloescht'/.test(VJ)
+      && /'geloescht'/.test(MIG) && /alsGeloeschtMarkieren/.test(SPX) && /anlage_status <> 'geloescht'/.test(SPX),
+      'T5-8 Deal-Aktion und Bestandsliste zeigen „In ViVi gelöscht“ mit Neu-anlegen und Verknüpfen, Migration 136 erlaubt den Status');
+  }
   const dS = { objart: 'MFH', str: 'A', hnr: '1', plz: '33607', ort: 'B', kp: 400000, wirtschaftlicher_uebergang: '2024-07-01', ze_stp_monat: 70, _mfh: { einheiten: [{ nr: '1', wfl: 60, ist: 500, status: 'vermietet' }, { nr: '2', wfl: 60, ist: 500, status: 'vermietet' }] } };
   const hS = (d) => mapping.nachVivi(d, {}).hinweise.filter((h) => /Stellplatzmiete/.test(h)).length;
   const pS = mapping.nachVivi(dS, {});
@@ -1273,7 +1312,7 @@ kopf('V  v4040 Reiter ViVi, Bewirtschaftung Ist heute aus dem Steuerjahr');
   const j1 = S.bewirtschaftungsJahr('2024-03-01', Date.parse('2026-11-23'), [2024, 2025, 2026]);
   const j2 = S.bewirtschaftungsJahr('2025-08-01', Date.parse('2026-11-23'), [2025, 2026]);
   ok(j1 && j1.jahr === 2025 && j1.monate === 12 && j2 && j2.jahr === 2025 && j2.monate === 5, 'V5 Jahr der Bewirtschaftung: letztes volles Jahr nach dem Kauf, sonst Kaufjahr anteilig');
-  const quelle = (f) => fs.readFileSync(P(f), 'utf8');
+  const quelle = (f) => lf(fs.readFileSync(P(f), 'utf8'));
   const pa = quelle('frontend/js/pilot-analyse-v4.js'), vr = quelle('frontend/js/vivi-reiter.js');
   ok(/bestand && window\.DpViviReiter && window\.DpViviReiter\.sichtbar\(\)/.test(pa) && /add\('vivi', 'ViVi'/.test(pa), 'V6 Pilot-Analyse: Reiter ViVi nur im Bestand und nur, wenn sichtbar()');
   ok(/function sichtbar\(\) \{[^}]*verknuepft[^}]*!einsteiger\(\)/.test(vr), 'V7 sichtbar(): nur verknüpft und nicht Einsteiger');
@@ -1695,6 +1734,85 @@ kopf('AC v4510 keine ViVi-Leiste im Reiter Objekt, Aktionen im Cockpit und in De
   ok(fragen.length && !fragen.some((f) => /[–—;]/.test(f)), 'AC8 Fragen ohne Gedankenstrich und Semikolon');
   ok(VA.frageErkennen('Wie ist das Wetter morgen?') === null, 'AC9 Gegenprobe: eine Frage ohne ViVi-Bezug holt nichts');
   ok(baut(vjc.replace('function leiste() {', "function leiste() { x = '<button data-vivi=\"abgleichen\">'; ")), 'AC10 Gegenprobe: ein Knopf in leiste() wäre AC1 rot');
+}
+
+/* ═══ T3 · v5350t3 KfW in Darlehen II und Staffelstufen nach ViVi (Marcel 30.11.2026, T3 am Musterpark 21) ═══ */
+kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staffelstufen als rent_steps');
+{
+  const basis = { objart: 'MFH', str: 'Musterpark', hnr: '21', plz: '33602', ort: 'Bielefeld', kp: '845000', kaufdat: '2024-03-01',
+    d1: '620000', d1z: '3,65', d1t: '2', d1_bindj: '10', d1_auszahl: '03.2024',
+    d2: '65000', d2z: '2,05', d2t: '4,6', d2_bindj: '10', d2_auszahl: '06.2024', d2_type: 'kfw', d2_inst: 'KfW über Beispielbank eG',
+    d2_tf_mon: '36', d2_tz_pct: '5', d2_vertrag: 'KfW-261-0000-4711',
+    _mfh: { einheiten: [
+      { nr: '1', lage: 'EG', wfl: '74', ist: '790', status: 'vermietet', mv_beginn: '2021-05-01', mv_art: 'staffel', mv_erhoehung_art: 'betrag', mv_erhoehung_wert: '20', mv_rhythmus_jahre: '1', mv_naechste_anpassung: '2026-05-01', mv_stufen_offen: '3' },
+      { nr: '2', lage: 'OG', wfl: '68', ist: '640', status: 'vermietet', mv_beginn: '2020-07-01', mv_art: 'staffel', mv_erhoehung_art: 'prozent', mv_erhoehung_wert: '2', mv_rhythmus_jahre: '2', mv_naechste_anpassung: '2027-07-01', mv_stufen_offen: '2' },
+      { nr: '3', lage: 'DG', wfl: '60', ist: '600', status: 'vermietet', mv_beginn: '2020-07-01', mv_art: 'staffel' } ] } };
+  const pl = mapping.nachVivi(basis, { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const d2 = (pl.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(d2.repayment_free_months === 36, 'T3-1 Darlehen II: 36 tilgungsfreie Monate gehen mit (bisher nur Darlehen I)');
+  ok(/KfW-Darlehen KfW-261-0000-4711/.test(d2.notes || '') && /Tilgungszuschuss 5 % \(3\.250,00 €\)/.test(d2.notes || ''), 'T3-2 Darlehen II: KfW, Vertrag und Tilgungszuschuss 5 % (3.250,00 €, v5370f6 zwei Nachkommastellen) als Notiz: ' + d2.notes);
+  ok(!/[–—;]/.test(d2.notes || ''), 'T3-3 Notiz ohne Gedankenstrich und Semikolon');
+  ok(/, Tilgungszuschuss 5 %$/.test(d2.name || '') && /^Darlehen II KfW über Beispielbank eG/.test(d2.name || '') && d2.name.length <= 255,
+    'T5-9 Tilgungszuschuss auch in der Bezeichnung (notes liefert ViVi nie zurück, gemessen an prj_12hgE10gwYhY): ' + d2.name);
+  const langB = mapping.nachVivi(Object.assign({}, basis, { d2_inst: 'X'.repeat(300) }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const d2l = (langB.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(d2l.name.length === 255 && /, Tilgungszuschuss 5 %$/.test(d2l.name), 'T5-10 lange Bankbezeichnung: Name bleibt bei 255 Zeichen, der Zuschuss steht trotzdem am Ende');
+  const d1 = (pl.darlehen.find((x) => x.schluessel === 'd1') || {}).body || {};
+  ok(!d1.notes && !d1.repayment_free_months, 'T3-4 Gegenprobe: Darlehen I ohne KfW und ohne tilgungsfreie Monate bekommt keine Notiz');
+  const ein = (i) => ((pl.einheiten[i] || {}).miete) || {};
+  const s1 = ein(0).rent_steps || [];
+  ok(s1.length === 2 && s1[0].effective_date === '2027-05-01' && s1[0].rent === 810 && s1[1].effective_date === '2028-05-01' && s1[1].rent === 830,
+    'T3-5 Staffel um Betrag: Stufe 05/2026 liegt zurück und geht nicht mit, 05/2027 810 €, 05/2028 830 € ' + JSON.stringify(s1));
+  ok(pl.hinweise.some((h) => /01\.05\.2026/.test(h) && /Vergangenheit/.test(h)), 'T3-6 Hinweis zur vergangenen Stufe 01.05.2026');
+  const s2 = ein(1).rent_steps || [];
+  ok(s2.length === 2 && s2[0].rent === 652.8 && s2[1].effective_date === '2029-07-01' && s2[1].rent === 665.86, 'T3-7 Staffel um Prozent: 2 % alle 2 Jahre ab 07/2027 ' + JSON.stringify(s2));
+  ok(!ein(2).rent_steps && pl.hinweise.some((h) => /fehlen Angaben zur Staffel/.test(h)), 'T3-8 Staffel ohne Angaben: keine Stufen, Hinweis');
+  ok(ein(0).contract_type === 'stepped_rent', 'T3-9 Vertragsart Staffel bleibt stepped_rent');
+  const ohne = mapping.nachVivi(Object.assign({}, basis, { d2_tf_mon: '', d2_tz_pct: '', d2_type: 'annuitaet' }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const d2o = (ohne.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(!d2o.notes && d2o.repayment_free_months == null && !/Tilgungszuschuss/.test(d2o.name || ''), 'T3-10 Gegenprobe: Darlehen II ohne KfW-Angaben bleibt wie bisher, auch die Bezeichnung');
+  const gepl = mapping.nachVivi(Object.assign({}, basis, { _mfh: { einheiten: [{ nr: '6', lage: '2. OG', wfl: '74', ist: '655', status: 'vermietet', mv_beginn: '2017-11-01',
+    erhoehungen: [{ datum: '2027-02-01', art: '558', von: 655, auf: 679 }] }] } }), { jetzt: Date.parse('2026-11-30T12:00:00Z') });
+  const m6 = (gepl.einheiten[0] || {}).miete || {};
+  ok(m6.rent === 655 && !(m6.aenderungen || []).length && !gepl.hinweise.some((h) => /passen die Mieterhöhungen nicht/.test(h)),
+    'T3-11 geplante Erhöhung 01.02.2027: heutige Miete 655 €, kein „passen nicht“, die Planung bleibt bei Mieterhöhung in ViVi');
+}
+{
+  /* T3-12/13: 422 „Einheit nicht anlegen“ → Einheit über /units, Mietverhältnis mit unit_id, genau einmal; andere 422 unverändert */
+  const DI = require(P('backend/src/services/vivi/viviDienst.js'));
+  const lauf = async (fehlerText) => {
+    const rufe = [];
+    const cl = { post: async (pfad, body) => {
+      rufe.push(pfad + (body.unit_id ? ' mit unit_id' : ''));
+      if (/rental-units$/.test(pfad) && !body.unit_id) { const e = new Error('422'); e.code = 'ungueltig'; e.details = fehlerText; throw e; }
+      if (/units$/.test(pfad) && !/rental/.test(pfad)) return { data: { id: 'unt_neu' } };
+      return { data: { id: 'rtu_neu', unit_id: body.unit_id } };
+    } };
+    const g = {}, gz = {};
+    try { const r = await DI._mietverhaeltnisAnlegen(cl, '/projects/prj_x', { rent: 635 }, { identifier: 'WE 2 · EG rechts', unit_type: 'residential' }, {}, g, gz); return { rufe, r, g, gz }; }
+    catch (e) { return { rufe, fehler: e.code, g, gz }; }
+  };
+  const a = await lauf('Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.');
+  ok(a.rufe.join(' | ') === '/projects/prj_x/rental-units | /projects/prj_x/units | /projects/prj_x/rental-units mit unit_id' && a.g.unit_id === 'unt_neu' && a.r.data.id === 'rtu_neu' && a.gz.einheiten === 1,
+    'T3-12 ViVi 422 „Einheit nicht anlegen“: Einheit zuerst, dann Mietverhältnis mit unit_id (' + a.rufe.join(' | ') + ')');
+  const b = await lauf('Mietbeginn liegt nach Mietende.');
+  ok(b.fehler === 'ungueltig' && b.rufe.length === 1, 'T3-13 Gegenprobe: ein anderer 422 bleibt ein Abbruch ohne zweite Anfrage');
+  /* T3-14/15: 422 mit Begründung von ViVi, Abo-Limit mit klarem Weg (gemessen 30.11.2026: „Einheiten-Limit erreicht. Bitte Abo upgraden.“) */
+  const VC = require(P('backend/src/services/vivi/viviClient.js'));
+  const altFetch = globalThis.fetch;
+  const mitAntwort = async (msg) => { globalThis.fetch = async () => ({ status: 422, json: async () => ({ message: msg }) });
+    try { await VC.erzeugen('test-token-t3', {}).post('/projects', { name: 'x' }); return null; } catch (e) { return e; } finally { globalThis.fetch = altFetch; } };
+  const l = await mitAntwort('Einheiten-Limit erreicht. Bitte Abo upgraden.');
+  ok(l && l.limit === true && /Einheiten-Limit des ViVi-Abos/.test(l.message) && !/[–—;]/.test(l.message), 'T3-14 Abo-Limit: klare Meldung mit Weg (' + (l && l.message) + ')');
+  const n = await mitAntwort('Mietbeginn liegt nach Mietende.');
+  ok(n && !n.limit && /abgelehnt \(422\): Mietbeginn liegt nach Mietende\./.test(n.message), 'T3-15 andere Begründung steht im Text (' + (n && n.message) + ')');
+  /* T3-16/17: Vorschlag Nebenkosten-Vorauszahlung aus umlagef (Vorauszahlung der Mieter) vor den Kostenfeldern (Parkstr. 9: 6 € statt 31 €) */
+  const nkPl = mapping.nachVivi({ objart: 'MFH', str: 'Parkstr.', hnr: '9', plz: '32545', ort: 'Bad Oeynhausen', kp: '500000', kaufdat: '2024-12-01', grundsteuer: '336', hg_ul: '0', umlagef: '143,92',
+    _mfh: { einheiten: [{ nr: '1', wfl: '92', ist: '644', status: 'vermietet', mv_beginn: '2022-04-01' }, { nr: '2', wfl: '335', ist: '2000', status: 'vermietet', mv_beginn: '2022-04-01' }] } }, {});
+  ok(((nkPl.einheiten[0] || {}).miete || {}).monthly_utility_costs === 31, 'T3-16 NK-Vorschlag aus umlagef 143,92 €/Monat nach Fläche: 31 € (' + (((nkPl.einheiten[0] || {}).miete || {}).monthly_utility_costs) + ')');
+  const nkPl2 = mapping.nachVivi({ objart: 'MFH', str: 'Parkstr.', hnr: '9', plz: '32545', ort: 'Bad Oeynhausen', kp: '500000', kaufdat: '2024-12-01', grundsteuer: '336',
+    _mfh: { einheiten: [{ nr: '1', wfl: '92', ist: '644', status: 'vermietet', mv_beginn: '2022-04-01' }, { nr: '2', wfl: '335', ist: '2000', status: 'vermietet', mv_beginn: '2022-04-01' }] } }, {});
+  ok(((nkPl2.einheiten[0] || {}).miete || {}).monthly_utility_costs === 6, 'T3-17 Gegenprobe ohne umlagef: Kostenfelder wie bisher (6 €)');
 }
 
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));

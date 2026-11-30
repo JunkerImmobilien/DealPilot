@@ -14,7 +14,7 @@ const VORLAEUFIG = {
   hinweis_quelle: 'Vorläufige Preise (Stand junker-immobilien.io, 16.11.2026) – werden ersetzt, sobald gutachten.org Preise liefert.',
   quelle: 'https://junker-immobilien.io/preise.html',
   stand: '2026-11-16',
-  steuer: 'Kleinunternehmer nach § 19 UStG – es wird keine Umsatzsteuer ausgewiesen, der Betrag ist der Endpreis.',
+  steuer: 'Kleinunternehmer nach § 19 UStG. Es wird keine Umsatzsteuer ausgewiesen, der Betrag ist der Endpreis.',
   /* Festpreise nach Wohn- bzw. Nutzflaeche, inkl. digitalem Versand; „bis“ einschliesslich */
   stufen: [
     { bis: 150, preis: 951, text: 'bis 150 m²' },

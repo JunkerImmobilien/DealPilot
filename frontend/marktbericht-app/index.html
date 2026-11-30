@@ -445,7 +445,7 @@
       <h1>Objekt eingeben</h1>
       <div class="upload" id="dpktDrop">
         <input type="file" id="dpktFile" accept=".dpkt,.json" style="display:none" />
-        <b>DealPilot-Objekt (.dpkt)</b> laden — Bericht automatisch erstellen
+        <b>DealPilot-Objekt (.dpkt)</b> laden und den Bericht automatisch erstellen
       </div>
       <!-- v1047-WBTN-1 · Hierher verschoben, aus dem Block unter
            "Marktbericht erstellen". Die IDs bleiben, damit die Bindung
@@ -459,7 +459,7 @@
       <input id="address" placeholder="Musterstraße 1, 12345 Musterstadt" value="" />
       <div class="row">
         <div><label>Objektart</label>
-          <select id="ptype"><option value="">– bitte wählen –</option><option value="ETW">Eigentumswohnung (ETW)</option><option value="EFH">Einfamilienhaus (EFH)</option><option value="MFH">Mehrfamilienhaus (MFH)</option><option value="DHH">Doppelhaushälfte (DHH)</option><option value="RH">Reihenhaus (RH)</option><option value="BUERO">Bürogebäude</option><option value="GESCH">Geschäftshaus</option><option value="HOTEL">Hotel</option><option value="GEW">Gewerbe-/Industriegebäude</option><option value="GAR">Garage / Stellplatz</option></select>
+          <select id="ptype"><option value="">bitte wählen</option><option value="ETW">Eigentumswohnung (ETW)</option><option value="EFH">Einfamilienhaus (EFH)</option><option value="MFH">Mehrfamilienhaus (MFH)</option><option value="DHH">Doppelhaushälfte (DHH)</option><option value="RH">Reihenhaus (RH)</option><option value="BUERO">Bürogebäude</option><option value="GESCH">Geschäftshaus</option><option value="HOTEL">Hotel</option><option value="GEW">Gewerbe-/Industriegebäude</option><option value="GAR">Garage / Stellplatz</option></select>
         </div>
         <div><label>Nutzung</label>
           <select id="usage"><option value="kapitalanlage">Kapitalanlage</option><option value="eigennutzung">Eigennutzung</option></select>
@@ -474,22 +474,22 @@
         <div><label>Etage</label><input id="floor" type="number" placeholder="z. B. 1" /></div>
       </div>
       <div class="row">
-        <div><label>Kaltmiete/Monat (€) <span style="color:#6a6a72;font-weight:400;font-size:11px;">— optional, sonst Marktmiete</span><span style="color:#6a6a72;font-weight:400;font-size:11px;display:block;margin-top:2px;line-height:1.4;">Nur Wohnraum, netto kalt — ohne Stellplatz, Küche oder Möblierung. Die Vergleichsmiete stammt aus reinen Wohnungsangeboten; Zuschläge hier würden eine Abweichung melden, die keine ist.</span></label><input id="rent" type="number" placeholder="falls vermietet" /></div>
-        <div><label>Kaufpreis (€) <span style="color:#6a6a72;font-weight:400;font-size:11px;">— optional</span></label><input id="price" type="number" placeholder="falls bekannt" /></div>
+        <div><label>Kaltmiete/Monat (€) <span style="color:#6a6a72;font-weight:400;font-size:11px;">(optional, sonst Marktmiete)</span><span style="color:#6a6a72;font-weight:400;font-size:11px;display:block;margin-top:2px;line-height:1.4;">Nur Wohnraum, netto kalt, ohne Stellplatz, Küche oder Möblierung. Die Vergleichsmiete stammt aus reinen Wohnungsangeboten. Zuschläge hier würden eine Abweichung melden, die keine ist.</span></label><input id="rent" type="number" placeholder="falls vermietet" /></div>
+        <div><label>Kaufpreis (€) <span style="color:#6a6a72;font-weight:400;font-size:11px;">(optional)</span></label><input id="price" type="number" placeholder="falls bekannt" /></div>
       </div>
 
       <!-- Genauere Angaben (optional) – heben die Konfidenz -->
       <div id="precHead" style="margin-top:14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#0f0f13;border:1px solid #26262c;border-radius:10px;font-size:12.5px;color:var(--wl-c9a84c, #c9a84c);">
-        <span><span id="precCaret">▸</span> &nbsp;Erweiterte Angaben <span style="color:#6a6a72;">— optional, erhöhen die Genauigkeit</span></span>
+        <span><span id="precCaret">▸</span> &nbsp;Erweiterte Angaben <span style="color:#6a6a72;">(optional, erhöhen die Genauigkeit)</span></span>
         <span id="precCount" style="color:#8a8a93;font-size:11.5px;">0/4</span>
       </div>
       <div id="precBox" style="display:none;margin-top:10px;">
         <div class="row">
           <div><label>Zustand</label>
-            <select id="cond"><option value="" selected>– keine Angabe –</option><option value="gepflegt">gepflegt</option><option value="neuwertig">neuwertig</option><option value="saniert">saniert</option><option value="modernisiert">modernisiert</option><option value="normal">normal</option><option value="renovierungsbeduerftig">renovierungsbedürftig</option></select>
+            <select id="cond"><option value="" selected>keine Angabe</option><option value="gepflegt">gepflegt</option><option value="neuwertig">neuwertig</option><option value="saniert">saniert</option><option value="modernisiert">modernisiert</option><option value="normal">normal</option><option value="renovierungsbeduerftig">renovierungsbedürftig</option></select>
           </div>
           <div><label>Energieklasse</label>
-            <select id="energy"><option value="" selected>– keine Angabe –</option><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select>
+            <select id="energy"><option value="" selected>keine Angabe</option><option>A+</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select>
           </div>
         </div>
         <div class="row"><!-- v736-mb-eq -->
@@ -499,51 +499,51 @@
                ueber GEG-Risiko, Betriebskosten und das Gewerk "Heizung"
                bei der Standardstufe. -->
           <div><label>Energieträger</label>
-            <select id="eq_energie"><option value="" selected>– keine Angabe –</option><option value="GAS">Gas</option><option value="OEL">Öl</option><option value="FERNWAERME">Fernwärme</option><option value="WAERMEPUMPE">Wärmepumpe</option><option value="PELLETS">Pellets / Holz</option><option value="STROM">Strom (direkt)</option><option value="SONSTIGE">Sonstige</option></select>
+            <select id="eq_energie"><option value="" selected>keine Angabe</option><option value="GAS">Gas</option><option value="OEL">Öl</option><option value="FERNWAERME">Fernwärme</option><option value="WAERMEPUMPE">Wärmepumpe</option><option value="PELLETS">Pellets / Holz</option><option value="STROM">Strom (direkt)</option><option value="SONSTIGE">Sonstige</option></select>
           </div>
-          <div><label>Heizung – Verteilung</label>
-            <select id="eq_heating"><option value="" selected>– keine Angabe –</option><option value="FUSSBODENHEIZUNG">Fußbodenheizung</option><option value="ZENTRALHEIZUNG">Zentralheizung</option><option value="EINZELOEFEN">Einzelöfen</option><option value="SONSTIGE">Sonstige</option></select>
+          <div><label>Heizung, Verteilung</label>
+            <select id="eq_heating"><option value="" selected>keine Angabe</option><option value="FUSSBODENHEIZUNG">Fußbodenheizung</option><option value="ZENTRALHEIZUNG">Zentralheizung</option><option value="EINZELOEFEN">Einzelöfen</option><option value="SONSTIGE">Sonstige</option></select>
           </div>
           <div><label>Verglasung</label>
-            <select id="eq_windows"><option value="" selected>– keine Angabe –</option><option value="ISOLIERVERGLASUNG">Isolierverglasung</option><option value="ZWEIFACHVERGLASUNG">Zweifachverglasung</option><option value="DREIFACHVERGLASUNG">Dreifachverglasung</option><option value="SPEZIALVERGLASUNG">Spezialverglasung</option><option value="RAUMHOHE_VERGLASUNG">Raumhohe Verglasung</option><option value="KASTENFENSTER">Kastenfenster</option><option value="EINFACH">Einfachverglasung</option><option value="SONSTIGE">Sonstige</option></select>
+            <select id="eq_windows"><option value="" selected>keine Angabe</option><option value="ISOLIERVERGLASUNG">Isolierverglasung</option><option value="ZWEIFACHVERGLASUNG">Zweifachverglasung</option><option value="DREIFACHVERGLASUNG">Dreifachverglasung</option><option value="SPEZIALVERGLASUNG">Spezialverglasung</option><option value="RAUMHOHE_VERGLASUNG">Raumhohe Verglasung</option><option value="KASTENFENSTER">Kastenfenster</option><option value="EINFACH">Einfachverglasung</option><option value="SONSTIGE">Sonstige</option></select>
           </div>
         </div>
         <div class="row">
           <div><label>Ausstattungsqualität</label>
-            <select id="quality"><option value="" selected>– keine Angabe –</option><option value="einfach">einfach</option><option value="normal">normal</option><option value="gehoben">gehoben</option><option value="luxurioes">luxuriös</option></select>
+            <select id="quality"><option value="" selected>keine Angabe</option><option value="einfach">einfach</option><option value="normal">normal</option><option value="gehoben">gehoben</option><option value="luxurioes">luxuriös</option></select>
           </div>
           <div><label>Modernisierung</label>
-            <select id="modern"><option value="" selected>– keine Angabe –</option><option value="kernsaniert">kernsaniert</option><option value="umfassend">umfassend modernisiert</option><option value="teilmodernisiert">teilmodernisiert</option><option value="keine">keine</option><option value="renovierungsstau">Renovierungsstau</option></select>
+            <select id="modern"><option value="" selected>keine Angabe</option><option value="kernsaniert">kernsaniert</option><option value="umfassend">umfassend modernisiert</option><option value="teilmodernisiert">teilmodernisiert</option><option value="keine">keine</option><option value="renovierungsstau">Renovierungsstau</option></select>
           </div>
         </div>
         <div class="row"><!-- v736-mb-eq -->
           <div><label>Bodenbelag</label>
-            <select id="eq_floor"><option value="" selected>– keine Angabe –</option><option value="FLIESEN">Fliesen</option><option value="KUNSTSTOFF_PVC">Kunststoff / PVC</option><option value="PARKETT_NATURSTEIN">Parkett / Naturstein</option><option value="TEPPICH_LAMINAT">Teppich / Laminat</option><option value="SONSTIGE">Sonstige</option></select>
+            <select id="eq_floor"><option value="" selected>keine Angabe</option><option value="FLIESEN">Fliesen</option><option value="KUNSTSTOFF_PVC">Kunststoff / PVC</option><option value="PARKETT_NATURSTEIN">Parkett / Naturstein</option><option value="TEPPICH_LAMINAT">Teppich / Laminat</option><option value="SONSTIGE">Sonstige</option></select>
           </div>
           <div><label>Bad</label>
-            <select id="eq_bath"><option value="" selected>– keine Angabe –</option><option value="EIN_BAD">Ein Bad</option><option value="MEHR_ALS_EIN_BAD">Mehr als ein Bad</option><option value="MIT_FENSTER">Mit Fenster</option><option value="INNENLIEGEND">Innenliegend</option></select>
+            <select id="eq_bath"><option value="" selected>keine Angabe</option><option value="EIN_BAD">Ein Bad</option><option value="MEHR_ALS_EIN_BAD">Mehr als ein Bad</option><option value="MIT_FENSTER">Mit Fenster</option><option value="INNENLIEGEND">Innenliegend</option></select>
           </div>
         </div>
         <div class="row"><!-- v736-mb-eq -->
           <div><label>Gäste-WC</label>
-            <select id="eq_guest_wc"><option value="" selected>– keine Angabe –</option><option value="GAESTE_WC">Gäste-WC vorhanden</option><option value="KEIN_GAESTE_WC">Kein Gäste-WC</option></select>
+            <select id="eq_guest_wc"><option value="" selected>keine Angabe</option><option value="GAESTE_WC">Gäste-WC vorhanden</option><option value="KEIN_GAESTE_WC">Kein Gäste-WC</option></select>
           </div>
           <div><label>Keller / Abstellraum</label>
-            <select id="eq_store_room"><option value="" selected>– keine Angabe –</option><option value="INNERHALB">Innerhalb</option><option value="AUSSERHALB">Außerhalb</option><option value="INNERHALB_UND_AUSSERHALB">Innerhalb und außerhalb</option><option value="KEINER">Keiner</option></select>
+            <select id="eq_store_room"><option value="" selected>keine Angabe</option><option value="INNERHALB">Innerhalb</option><option value="AUSSERHALB">Außerhalb</option><option value="INNERHALB_UND_AUSSERHALB">Innerhalb und außerhalb</option><option value="KEINER">Keiner</option></select>
           </div>
         </div>
         <div class="row"><!-- v736-mb-eq -->
           <div><label>Außenwände</label>
-            <select id="eq_walls"><option value="" selected>– keine Angabe –</option><option value="AUSSENWAENDE_GEDAEMMT">Gedämmt</option><option value="AUSSENWAENDE_NICHT_GEDAEMMT">Nicht gedämmt</option></select>
+            <select id="eq_walls"><option value="" selected>keine Angabe</option><option value="AUSSENWAENDE_GEDAEMMT">Gedämmt</option><option value="AUSSENWAENDE_NICHT_GEDAEMMT">Nicht gedämmt</option></select>
           </div>
           <!-- v1047-WFELD-3 · Die Dachform fehlte. Sie haengt mit dem
                Dachgeschossausbau zusammen und geht damit in den
                NHK-Kennwert ein — anders als die Eindeckung. -->
           <div><label>Dachform</label>
-            <select id="eq_dachform"><option value="" selected>– keine Angabe –</option><option value="SATTEL">Satteldach</option><option value="WALM">Walmdach</option><option value="KRUEPPELWALM">Krüppelwalmdach</option><option value="PULT">Pultdach</option><option value="FLACH">Flachdach</option><option value="MANSARD">Mansarddach</option></select>
+            <select id="eq_dachform"><option value="" selected>keine Angabe</option><option value="SATTEL">Satteldach</option><option value="WALM">Walmdach</option><option value="KRUEPPELWALM">Krüppelwalmdach</option><option value="PULT">Pultdach</option><option value="FLACH">Flachdach</option><option value="MANSARD">Mansarddach</option></select>
           </div>
           <div><label>Dacheindeckung</label>
-            <select id="eq_roof"><option value="" selected>– keine Angabe –</option><option value="DACHPFANNEN">Dachpfannen</option><option value="SCHIEFER">Schiefer</option><option value="METALL">Metall</option><option value="DACHPAPPE">Dachpappe</option><option value="SONSTIGE">Sonstige</option></select>
+            <select id="eq_roof"><option value="" selected>keine Angabe</option><option value="DACHPFANNEN">Dachpfannen</option><option value="SCHIEFER">Schiefer</option><option value="METALL">Metall</option><option value="DACHPAPPE">Dachpappe</option><option value="SONSTIGE">Sonstige</option></select>
           </div>
         </div>
         <div class="row">
@@ -553,8 +553,8 @@
         <div class="row">
           <div><label>Balkon / Terrasse (m²)</label><input id="balcony" type="number" placeholder="0" /></div>
           <div><label>Garten (m²)</label><input id="garden" type="number" placeholder="0" /></div>
-          <div><label>Grundstück (m²) <span style="color:#6a6a72;font-weight:400;font-size:11px;"><!-- WFELD-4 --> — bei Eigentumswohnung: Gesamtgrundstück, Anteil über MEA</span></label><input id="plot" type="number" placeholder="z.B. 650" /></div>
-          <div><label>Wohneinheiten <span style="color:#6a6a72;font-weight:400;font-size:11px;">— Wohnungen im Gebäude; bei ETW, EFH, DHH und Reihenhaus ist es 1</span></label><input id="units" type="number" placeholder="z.B. 4" /></div>
+          <div><label>Grundstück (m²) <span style="color:#6a6a72;font-weight:400;font-size:11px;"><!-- WFELD-4 --> (bei Eigentumswohnung das Gesamtgrundstück, Anteil über MEA)</span></label><input id="plot" type="number" placeholder="z.B. 650" /></div>
+          <div><label>Wohneinheiten <span style="color:#6a6a72;font-weight:400;font-size:11px;">(Wohnungen im Gebäude, bei ETW, EFH, DHH und Reihenhaus 1)</span></label><input id="units" type="number" placeholder="z.B. 4" /></div>
         </div>
         <div class="row">
           <div><label>Garagen / TG-Stellplätze</label><input id="garages" type="number" placeholder="0" /></div>
@@ -662,7 +662,7 @@
   <div id="view-finder" class="hide">
     <div class="panel" style="max-width:840px;">
       <h1>Standort-Finder</h1>
-      <p class="muted" style="margin-top:-8px;">Gib deine Investment-Absicht an — wir ranken passende Standorte. Basis: kostenlose Signale (Hochschulen/POI via Geoapify, Bevölkerungstrend via Destatis).</p>
+      <p class="muted" style="margin-top:-8px;">Gib deine Investment-Absicht an, wir ranken passende Standorte. Grundlage sind Hochschulen, Infrastruktur und Bevölkerungstrend.</p>
       <label>Investment-Absicht</label>
       <select id="lfIntent"></select>
       <div id="lfIntentDesc" class="muted" style="font-size:12px;margin-top:6px;line-height:1.4;"></div>
@@ -717,7 +717,7 @@ if (!window._wlrgbaH) {
 #map .leaflet-control-layers label{display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;white-space:nowrap}
 #map .leaflet-control-layers input[type=checkbox]{width:14px !important;height:14px !important;min-width:0 !important;margin:0 !important;padding:0 !important;appearance:auto !important;-webkit-appearance:checkbox !important;transform:none !important}
 </style>
-<script src="app.js?v=v5100bb6m"></script>
+<script src="app.js?v=v5370f6a"></script>
 <script src="mb-objektwahl.js?v=v3178c"></script><!-- v566-objektwahl -->
 <script>
 /* DealPilot-Partikelfeld: leichte, langsam driftende Gold-Punkte hinter dem Content */
@@ -747,7 +747,7 @@ try{var _u=new URLSearchParams(location.search).get('theme');if(_u==='light'||_u
 <!-- WUI10-1 · Wertermittlung: Zielfrage, Stufenfelder, Pflichtfeld-Ampel -->
 <script src="feldhilfe.js?v=v2392"></script>
 <script src="wertermittlung.js?v=v3177c"></script>
-<script src="mb-stufen.js?v=v4630d"></script>
+<script src="mb-stufen.js?v=v5370f6"></script>
 <script src="mb-wizard.js?v=1350"></script><!-- v1127: Reiter, nach mb-stufen.js --><!-- v1126: Stufen als Meilensteine, nach wertermittlung.js -->
 <!-- v1340: Eingabe-Karten (Variante B). NACH mb-wizard.js — vorher liegen die
      Zeilen noch nicht in ihren Reitern. -->

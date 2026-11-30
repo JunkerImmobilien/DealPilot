@@ -58,6 +58,8 @@ async function listForUser(userId, { limit = 100, offset = 0 } = {}) {
             COALESCE(data::jsonb->'_von_kunde'->>'kundennummer', (SELECT c.kundennummer FROM partner_objekt_kunden z JOIN reseller_clients c ON c.id = z.client_id WHERE z.object_id = objects.id)) AS kunde_nr,
             (SELECT z.client_id::text FROM partner_objekt_kunden z WHERE z.object_id = objects.id) AS kunde_zuordnung,
             data::jsonb->>'objart' AS objart,
+            data::jsonb->>'_nutzung' AS nutzung,  -- v5200e2: selbst genutzt (Eigennutzer-Modus), Sidebar-Karte ohne Vermieterkacheln
+            data::jsonb->>'_haus_score' AS haus_score,  -- v5270f4: Haus-Score selbst genutzter Objekte (eigennutzer-app.js), Karte und Sortierung nach Score
             CASE WHEN data::jsonb ? '_von_kunde' THEN COALESCE(data::jsonb->'_von_kunde'->>'modus', 'kunde') END AS kunde_ziel,  -- v3700: kunde = fuer den Kunden weitergefuehrt, eigen = eigener Bestand
             -- v2030: Ankauf-Stand. NUR die Kurzfassung (neun Zahlen) und der
             -- Stichtag - der eingefrorene Datensatz bleibt im Blob. Ohne diese

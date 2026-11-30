@@ -2001,6 +2001,32 @@
 
     fuss();
     var slug = (adr || 'Objekt').replace(/[^A-Za-z0-9äöüÄÖÜß]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
-    doc.save((KURZ ? 'Investment_Case_Kurz_' : 'Investment_Case_Bank_') + slug + '_' + heute().split('.').reverse().join('') + '.pdf');
+    var _fnBank = (KURZ ? 'Investment_Case_Kurz_' : 'Investment_Case_Bank_') + slug + '_' + heute().split('.').reverse().join('') + '.pdf';
+    /* v5290f5 · Blob statt Download für den Anhang der Deal-Aktion (exportBankPdfBlob). Wasserzeichen wie im save-Haken. */
+    var _rbB = window._exportBankReturnMode;
+    if (_rbB && typeof _rbB === 'object') {
+      try { if (typeof window._applyWatermarkIfFree === 'function') window._applyWatermarkIfFree(doc, W); } catch (eWm) {}
+      _rbB.blob = doc.output('blob'); _rbB.filename = _fnBank;
+      return;
+    }
+    doc.save(_fnBank);
+  };
+
+  /* v5290f5 · gemessen 30.11.2026 (P1): deal-action.js step2_addBankPdf fragt window.exportBankPdfBlob, die Funktion gab es
+     nie, das Bank-PDF fehlte deshalb IMMER still im Anhang. Dasselbe Muster wie exportPDFBlob (pdf.js): über window.exportPDFBank,
+     damit Rechte-Hülle und Fassungs-Rückfrage greifen, mit { ohneRueckfrage }, sonst öffnet der Aufruf den Dialog. */
+  window.exportBankPdfBlob = async function (opt) {
+    window._exportBankReturnMode = {};
+    try {
+      var o = Object.assign({ ohneRueckfrage: true }, opt || {});
+      await window.exportPDFBank(o);
+      var r = window._exportBankReturnMode;
+      return (r && r.blob) ? { blob: r.blob, filename: r.filename } : null;
+    } catch (e) {
+      try { console.error('[pdf-bank] exportBankPdfBlob fehlgeschlagen:', e && e.message); } catch (x) {}
+      return null;
+    } finally {
+      window._exportBankReturnMode = null;
+    }
   };
 })();

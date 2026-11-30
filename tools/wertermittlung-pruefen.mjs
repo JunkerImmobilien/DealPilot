@@ -1881,6 +1881,96 @@ try {
   }
 } catch (e) { hinweise.push('C2 nicht gelaufen: ' + e.message); }
 
+/* ══ v5300h2 · ERBBAURECHT (§ 50 ImmoWertV) UND AUSSENANLAGEN NACH MODELL ══════════════════
+   A  amtliches Anwendungsbeispiel des Erbbaurechtskoeffizienten (GAA Braunschweig-Wolfsburg:
+      500.000 × 0,79 = 395.000), am echten lib/erbbaurecht.js.
+   B  Zwillingsformel Backend = Frontend (pruefwert 41.277), vorlaeufiger Weg ohne Bodenwert
+      (Habighorst 17), Volleigentum aus dem fuehrenden Verfahren, Aussenanlagen-Auskunft am
+      Herforder Modelltext (6 %, 4 bis 8 %).
+   v5320e3 · A-ERB2 jetzt amtlich: ImmoWertA (BMWSB 2023, hier in der hessischen Fassung vom
+      21.02.2024) Anhang G.I.2 Fall (1) und Fall (2): finanzmathematischer Wert 254.402 / 232.173 EUR,
+      mal Erbbaurechtsfaktor 0,70 / 0,68 = 178.081 / 157.878 EUR. Toleranz 15 EUR: das Beispiel rundet den
+      angemessenen Erbbauzins auf 2.432 EUR (97.290 x 2,5 % = 2.432,25), der Kern rechnet ungerundet.
+      Zinswahl nach ImmoWertA 50.1, 50.(2).1 und 50.(2).5 (B-ERB9), Zwilling am Anhang-G-Fall (B-ERB10),
+      Aussenanlagen-Regelansatz automatisch (B-AUS4, B-AUS5). */
+try {
+  const EB = await lade('lib/erbbaurecht.js');
+  const k = EB.compute({ volleigentum: 500000, bodenwert: 100000, restlaufzeit: 60, objektart: 'efh', restnutzungsdauer: 60, koeffizient: 0.79 });
+  pruefe('A', 'A-ERB1', 'Erbbaurechtskoeffizient Braunschweig-Wolfsburg 500.000 × 0,79 = 395.000', k.ok && k.weg === 'koeffizient' && k.erbbaurechtswert === 395000, String(k.erbbaurechtswert));
+  E.A.faelle++;
+  pruefe('B', 'B-ERB1', 'pruefwert § 50 = 41.277', EB.pruefwert() === 41277, String(EB.pruefwert()));
+  try {
+    const vm = await import('node:vm');
+    const ctx = { window: {} }; vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx);
+    const fe = ctx.window.Erbbau.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 50, erbbauzins: 1200, objektart: 'etw', restnutzungsdauer: 60 });
+    pruefe('B', 'B-ERB2', 'Zwilling Frontend erbbau-engine.js = Backend (41.277)', fe.ok && Math.round(fe.abschlag) === 41277, String(fe.ok && Math.round(fe.abschlag)));
+  } catch (e) { pruefe('B', 'B-ERB2', 'Zwilling Frontend laden', false, e.message); }
+  const v = EB.vorlaeufigOhneBodenwert({ volleigentum: 417656, bodenwert: 91598 });
+  pruefe('B', 'B-ERB3', 'ohne Restlaufzeit: vorlaeufig 417.656 − 91.598 = 326.058 mit Satz', v && v.ok && v.vorlaeufig && v.erbbaurechtswert === 326058 && v.hinweise[0] === EB.SATZ_OHNE_BODENWERT, v ? String(v.erbbaurechtswert) : 'null');
+  pruefe('B', 'B-ERB4', 'Kundentext ohne Gedankenstrich und Semikolon', !/[–—;]/.test((v.hinweise || []).join(' ') + EB.compute({ volleigentum: 300000, bodenwert: 60000, restlaufzeit: 25, objektart: 'etw' }).hinweise.join(' ')), '');
+  pruefe('B', 'B-ERB5', 'ohne Bodenwert kein vorlaeufiger Wert', EB.vorlaeufigOhneBodenwert({ volleigentum: 400000 }) === null, '');
+  const vf = EB.volleigentumAusQuercheck({ verfahrenswahl: { verfahren: 'sachwert' }, sachwert: { value_eur: 417656 }, ertragswert: { value_eur: 304000 } });
+  pruefe('B', 'B-ERB6', 'Volleigentum aus dem fuehrenden Verfahren (Sachwert)', vf && vf.wert === 417656 && vf.basis === 'sachwert', JSON.stringify(vf));
+  const am = CCS.aussenanlagenModell({ hinweis: 'Gesamtnutzungsdauer 80 Jahre und Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, { aussenanlagen_eur: 30000, aussenanlagen_herkunft: '8 % des Gebäudesachwerts' });
+  pruefe('B', 'B-AUS1', 'Aussenanlagen Herford: Regelfall 6, Spanne 4 bis 8, 8 % im Rahmen', am && am.regel_pct === 6 && am.spanne_pct[0] === 4 && am.spanne_pct[1] === 8 && am.im_rahmen === true, JSON.stringify(am && [am.regel_pct, am.spanne_pct, am.im_rahmen]));
+  const am0 = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, {});
+  pruefe('B', 'B-AUS2', 'ohne eigenen Ansatz: Satz „unter dem Modell“', am0 && !am0.angesetzt && /unter dem Modell/.test(am0.satz), am0 && am0.satz);
+  pruefe('B', 'B-AUS3', 'Satz ohne Angabe im Modell: keine Auskunft', CCS.aussenanlagenModell({ modellansaetze: { aussenanlagen_prozent: 'Zeitwerte' } }, {}) === null, '');
+  /* Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026, gilt allgemein): die Angebote sind Volleigentum,
+     die Umrechnung ist § 50 am Volleigentumswert der Indikation, ohne Restlaufzeit vorlaeufig ohne Bodenwert. */
+  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63 });
+  const mpiSoll = 431000 - 91598 + mpi.teile.zinsvorteil - mpi.teile.heimfallabschlag;
+  pruefe('B', 'B-ERB7', 'Marktpreisindikation 431.000 im Erbbaurecht (Habighorst 17): Volleigentum − Bodenwert + Zinsvorteil − Heimfall', mpi.ok && Math.abs(mpi.erbbaurechtswert - mpiSoll) < 0.01 && Math.round(mpi.erbbaurechtswert) === 415990, String(Math.round(mpi.erbbaurechtswert)));
+  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+  pruefe('B', 'B-ERB8', 'Marktpreisindikation ohne Restlaufzeit: 431.000 − 91.598 = 339.402, Zinsvorteil nur genannt', mpiV && mpiV.erbbaurechtswert === 339402 && /2\.206 €/.test(mpiV.hinweise.join(' ')), mpiV ? String(mpiV.erbbaurechtswert) : 'null');
+  /* v5320e3 · ImmoWertA Anhang G.I.2 */
+  const g1 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 55, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, faktor: 0.70 });
+  pruefe('A', 'A-ERB2', 'ImmoWertA Anhang G Fall (1): finanzmathematisch 254.402, x 0,70 = 178.081 (± 15 €)', g1.ok && Math.abs(g1.finanzmathematischer_wert - 254402) <= 15 && Math.abs(g1.erbbaurechtswert - 178081) <= 15 && g1.teile.heimfallabschlag === 0, Math.round(g1.finanzmathematischer_wert) + ' / ' + Math.round(g1.erbbaurechtswert));
+  const g2 = EB.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 27, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, entschaedigungPct: 75, gebaeudewertBeiAblauf: 80000, faktor: 0.68 });
+  pruefe('A', 'A-ERB3', 'ImmoWertA Anhang G Fall (2): Heimfall 13.380, finanzmathematisch 232.173, x 0,68 = 157.878 (± 15 €)', g2.ok && Math.abs(g2.teile.heimfallabschlag - 13380) <= 2 && Math.abs(g2.finanzmathematischer_wert - 232173) <= 15 && Math.abs(g2.erbbaurechtswert - 157878) <= 15, Math.round(g2.teile.heimfallabschlag) + ' / ' + Math.round(g2.finanzmathematischer_wert) + ' / ' + Math.round(g2.erbbaurechtswert));
+  E.A.faelle++;
+  const hz = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+  pruefe('B', 'B-ERB9', 'Zinswahl ImmoWertA 50.1: ohne oertlichen Satz angemessen = Liegenschaftszins 1,8 %, Wert 374.649 unter Volleigentum', hz.ok && hz.annahmen.zinssatzAngemessen === 1.8 && hz.annahmen.zinssatzAngemessenHerkunft === 'liegenschaftszins' && hz.annahmen.kapitalzinsHerkunft === 'liegenschaftszins' && Math.round(hz.erbbaurechtswert) === 374649 && hz.erbbaurechtswert < 438551, Math.round(hz.erbbaurechtswert) + ' ' + hz.annahmen.zinssatzAngemessenHerkunft);
+  try {
+    const vm2 = await import('node:vm');
+    const ctx2 = { window: {} }; vm2.createContext(ctx2);
+    vm2.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/erbbau-engine.js'), 'utf8'), ctx2);
+    const fe2 = ctx2.window.Erbbau.compute({ volleigentum: 330000, bodenwert: 97290, restlaufzeit: 27, erbbauzins: 1850, zinssatzAngemessen: 2.5, kapitalzins: 1.5, restnutzungsdauer: 36, entschaedigungPct: 75, gebaeudewertBeiAblauf: 80000, faktor: 0.68 });
+    const fe3 = ctx2.window.Erbbau.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+    pruefe('B', 'B-ERB10', 'Zwilling Frontend = Backend am Anhang-G-Fall (2) und an der Zinswahl', Math.abs(fe2.erbbaurechtswert - g2.erbbaurechtswert) < 0.01 && Math.abs(fe3.erbbaurechtswert - hz.erbbaurechtswert) < 0.01, Math.round(fe2.erbbaurechtswert) + ' / ' + Math.round(fe3.erbbaurechtswert));
+  } catch (e) { pruefe('B', 'B-ERB10', 'Zwilling Frontend laden', false, e.message); }
+  /* v5340e4 · Rechenweg des Erbbaurechts: die Zeilen tragen den Wert (Summe), Kundentext ohne Gedankenstrich und Semikolon */
+  {
+    const rwPruef = (r, voll) => {
+      const rw = EB.rechenweg(Object.assign({}, r, { volleigentum_eur: voll, basis: 'sachwert' }));
+      if (!rw) return { ok: false, grund: 'kein rechenweg' };
+      const z = {}; rw.zeilen.forEach((x) => { z[x.nr] = x; });
+      const geb = z[1].betrag - z[2].betrag, diff = z[4].betrag - z[5].betrag;
+      const anteil = diff * z[7].betrag, fin = z[3].betrag + (z[8].art === 'minus' ? -Math.abs(z[8].betrag) : z[8].betrag) - z[9].betrag;
+      const fak = z[11] && z[11].einheit === 'faktor' ? z[11].betrag : 1;
+      const ok = Math.abs(geb - z[3].betrag) < 0.01 && Math.abs(Math.abs(diff) - z[6].betrag) < 0.01 && Math.abs(Math.abs(anteil) - Math.abs(z[8].betrag)) < 0.01
+        && Math.abs(fin - z[10].betrag) < 0.01 && Math.abs(fin * fak - z[12].betrag) < 0.01 && Math.abs(z[12].betrag - r.erbbaurechtswert) < 0.01
+        && !rw.zeilen.some((x) => /[–—;]/.test(x.text));
+      return { ok, grund: Math.round(z[12].betrag) + ' (' + rw.zeilen.length + ' Zeilen)' };
+    };
+    const hz3 = EB.compute({ volleigentum: 438551, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, zinssatzAngemessen: 3, kapitalzins: 1.8, restnutzungsdauer: 63, objektart: 'efh' });
+    const rH = rwPruef(hz3, 438551);
+    pruefe('B', 'B-ERB11', 'Rechenweg Habighorst 17 (Erbbauzins Kreis Herford 3 %): Zeilen ergeben 421.574', rH.ok && Math.round(hz3.erbbaurechtswert) === 421574, rH.grund);
+    const rG1 = rwPruef(g1, 330000), rG2 = rwPruef(g2, 330000);
+    pruefe('A', 'A-ERB4', 'Rechenweg an ImmoWertA Anhang G Fall (1) und (2): Zeilen ergeben den Wert, mit Faktor 0,70 bzw. 0,68 und Heimfall', rG1.ok && rG2.ok, rG1.grund + ' / ' + rG2.grund);
+    E.A.faelle++;
+    const neg = EB.rechenweg(Object.assign({}, hz3, { erbbaurechtswert: hz3.erbbaurechtswert + 1000, volleigentum_eur: 438551 }));
+    const nz = {}; neg.zeilen.forEach((x) => { nz[x.nr] = x; });
+    pruefe('B', 'B-ERB12', 'Gegenprobe: ein verstellter Endwert faellt auf (Zeile 10 ungleich Zeile 12 ohne Faktor)', Math.abs(nz[10].betrag - nz[12].betrag) > 1, String(Math.round(nz[12].betrag - nz[10].betrag)));
+  }
+  const amA = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, { aussenanlagen_eur: 20000, aussenanlagen_herkunft: '6 % des Gebäudesachwerts, Regelfall nach Modell des Gutachterausschusses', aussenanlagen_auto: true });
+  pruefe('B', 'B-AUS4', 'automatischer Regelansatz: Satz „nach Modell des Gutachterausschusses (Regelfall 6 %)“', amA && amA.automatisch && /nach Modell des Gutachterausschusses \(Regelfall 6 %\)/.test(amA.satz) && !/[–—;]/.test(amA.satz), amA && amA.satz);
+  const nA = NHK.sachwert({ nhk_typ: '1.01', standardstufe: 3, wohnflaeche_qm: 150, objektart: 'efh', baupreisindex: 1.91, gnd_jahre: 80, rnd_jahre: 60, aussenanlagen_pct: 6, aussenanlagen_modell_auto: true }, { vollstaendig: true, wert: 100000 }, null);
+  pruefe('B', 'B-AUS5', 'nhk2010: Regelansatz 6 % trägt Herkunft und Kennung', nA && nA.aussenanlagen_auto === true && /^6 % des Gebäudesachwerts, Regelfall nach Modell/.test(String(nA.aussenanlagen_herkunft)), nA && String(nA.aussenanlagen_herkunft));
+  E.B.faelle++;
+} catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
+
 /* ══ AUSGABE ═════════════════════════════════════════════════════════ */
 if (ALLE) detail.forEach((z) => console.log(z));
 const titel = { A: 'amtliche Anwendungsbeispiele', B: 'Prompt-Testfälle 1–11', C: 'Demo-Objekte (eingefroren ' + (C.stand || '–') + ')' };

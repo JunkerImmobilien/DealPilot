@@ -72,13 +72,23 @@
     var abN = function (p) { return LB.wohnkosten > 0 && p > 0 ? Math.ceil(LB.wohnkosten / p * 100 / 10) * 10 : null; };
     var abGruen = abN(LB.grenzen && LB.grenzen.gruen), abGelb = abN(LB.grenzen && LB.grenzen.gelb);
     var farbe = function (s) { return s == null ? '#efebe2' : s >= 70 ? 'var(--gruen)' : s >= 50 ? 'var(--gold)' : 'var(--rot)'; };
-    var hex = function (s) { return s >= 70 ? '#3FA56C' : s >= 50 ? '#C9A84C' : '#B8625C'; };
-    var wertName = function (w) { return w && w.vollstaendig ? 'Verkehrswert' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert'); };
+    /* v5200e2 · Gold der Marke für SVG-Attribute (dort greift kein var()): Wert des Whitelabels am <html>, sonst DealPilot-Gold */
+    var gold = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-c9a84c').trim() || '#C9A84C'; } catch (x) { return '#C9A84C'; } };
+    var goldD = function () { try { return getComputedStyle(document.documentElement).getPropertyValue('--wl-b8932f').trim() || '#b8932f'; } catch (x) { return '#b8932f'; } };
+    var hex = function (s) { return s >= 70 ? '#3FA56C' : s >= 50 ? gold() : '#B8625C'; };
+    var wertName = function (w) {
+      /* v5340e4 · im Erbbaurecht ist der Wert des Hauses der Wert des Erbbaurechts (Marktbericht, § 50 ImmoWertV) */
+      if (w && w.erbbaurecht) return (w.erbbaurecht.vorlaeufig || !w.vollstaendig ? 'vorläufiger ' : '') + 'Wert im Erbbaurecht';
+      return w && w.vollstaendig ? 'Verkehrswert' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert'); };
+    var EB = W && W.erbbaurecht ? W.erbbaurecht : null;   /* v5340e4 */
+    var vollName = function (w) { return w && w.vollstaendig ? 'Verkehrswert bei Volleigentum' : 'vorläufiger ' + (w && w.verfahren === 'vergleichswert' ? 'Vergleichswert' : 'Sachwert') + ' bei Volleigentum'; };
     var glatt = function (t) { return t == null ? '' : String(t).replace(/\s[–—]\s/g, ', ').replace(/[–—]/g, ' bis ').replace(/;/g, ','); };
     var zeile = function (l, klein, w, cls) { return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + l + (klein ? '<small>' + klein + '</small>' : '') + '</td>' + (w === null ? '' : '<td class="z">' + w + '</td>') + '</tr>'; };
     var kachel = function (l, v, s) { return '<div class="kachel"><span>' + l + '</span><b>' + v + '</b><small>' + (s || '') + '</small></div>'; };
     var leist = (e.gruppen || []).filter(function (x) { return x.k === 'Leistbarkeit'; })[0] || null;
-    var zinsSatz = 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 0) + ' Tilgung';
+    /* v5180e1e · Barkauf: ohne Darlehen keine Zins- und Tilgungsangabe (vorher „Rate 0 €, 4,56 % Zins“), Tilgung mit Nachkommastelle */
+    var BAR = !(F.darlehen > 0);
+    var zinsSatz = BAR ? 'Kauf ohne Darlehen, also ohne Rate' : 'Zins ' + pct(F.zins_pct, 2) + ' für ' + (F.bindung_jahre || 10) + ' Jahre' + (F.zins_herkunft ? ', ' + F.zins_herkunft : '') + ', ' + pct(F.tilgung_pct, 1) + ' Tilgung';
 
     var S = [];    /* [kurztitel, html ohne Kopf/Fuß] */
     var KAP = [];  /* Inhaltsverzeichnis: [nr, titel, seitenindex] */
@@ -100,7 +110,7 @@
       + '<p class="unter">' + [esc((O.adresse || '').split(',')[0]), zahl(O.wfl) + ' m² Wohnfläche', !ETW && O.gsfl ? zahl(O.gsfl) + ' m² Grundstück' : '', 'Baujahr ' + D.jahr(O.baujahr), 'Kaufpreis ' + eur(O.kaufpreis)].filter(Boolean).join(' · ') + '</p>'
       + '<div class="score"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#efebe2" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="' + hex(H.haus.score) + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + U2.toFixed(1) + '" stroke-dashoffset="' + (U2 * (1 - H.haus.score / 100)).toFixed(1) + '"/></svg><b>' + H.haus.score + '</b></div>'
       + '<div class="urteil"><p class="ober">Ist das Haus gut?</p><h2>' + esc(H.haus.stufe.wort) + '. ' + esc(urteilKurz) + '</h2><p style="margin:1.5mm 0 0;color:var(--mut)">Für dich als Selbstnutzer: Preis, Zustand und Lage ergeben den Haus-Score. Ob es zu deinem Einkommen passt, steht getrennt in der Leistbarkeit.</p></div></div>'
-      + '<div class="kacheln">' + deckWert + kachel('Ersparte Miete', eur(H.miete.monat), 'im Monat, ortsüblich') + kachel('Rate', eur(F.rate), 'im Monat, ' + pct(F.zins_pct, 2) + ' Zins')
+      + '<div class="kacheln">' + deckWert + kachel('Ersparte Miete', eur(H.miete.monat), 'im Monat, ortsüblich') + (BAR ? kachel('Rate', 'keine', 'Kauf ohne Darlehen') : kachel('Rate', eur(F.rate), 'im Monat, ' + pct(F.zins_pct, 2) + ' Zins'))
       + kachel('Kaufen lohnt', KM.jahr ? 'ab Jahr ' + KM.jahr : 'nicht in 20 J.', 'gegen Mieten und Anlegen') + '</div>'
       + '<table><tr><th>Stand</th><th>Grundlage</th><th>Bewertungsstichtag</th></tr><tr><td>' + D.datum(new Date()) + '</td><td>deine Angaben, amtliche Daten, Marktdaten</td><td>' + (e.stichtag ? D.datum(e.stichtag) : D.datum(new Date())) + '</td></tr></table>']);
 
@@ -130,7 +140,7 @@
       + (!ETW && O.geschosse ? zeile('Geschosse und Keller', 'für den Gebäudetyp nach NHK 2010', esc((GES[O.geschosse] || O.geschosse) + (O.keller ? ', ' + (KEL[O.keller] || O.keller) : ''))) : '')
       + (!ETW && O.dach ? zeile('Dach', '', esc(DAC[O.dach] || O.dach)) : '') + (O.ausst ? zeile('Ausstattung', 'Standardstufe', esc(O.ausst)) : '')
       + (O.zustand_text ? zeile('Zustand', 'deine Angabe', esc(O.zustand_text)) : '')
-      + zeile('Kaufpreis', 'deine Angabe', eur(O.kaufpreis)) + zeile('Eigenkapital', 'deine Angabe', eur(O.ek || 0));
+      + zeile('Kaufpreis', 'deine Angabe', eur(O.kaufpreis)) + (O.sanierung > 0 ? zeile('Sanierung', 'deine Angabe', eur(O.sanierung)) : '') + zeile('Eigenkapital', 'deine Angabe', eur(O.ek || 0));
     seite('Grundangaben', '<p class="ober">' + kapNr() + ' · Grundangaben</p><h2>Womit dieser Bericht rechnet</h2>'
       + '<p class="unter">Alle Merkmale stammen aus deiner Angabe beim Kauf. Dazu die Daten, die DealPilot für diese Anschrift geholt hat.</p>'
       + '<table class="eng"><tr><th>Merkmal</th><th class="z">Wert</th></tr>' + ga.replace(/<small>deine Angabe<\/small>/g, '') + '</table>'
@@ -151,7 +161,8 @@
         + W.rechenweg.slice(0, 11).map(function (z) {
           var wert = typeof z.wert === 'number' ? (z.wert < 0 ? '− ' + eur(-z.wert) : eur(z.wert)) : (typeof z.faktor === 'number' ? '× ' + zahl(z.faktor, 3) : '');
           return zeile(esc(glatt(z.pos)), z.detail ? esc(glatt(z.detail)) : '', wert);
-        }).join('') + zeile(esc(wertName(W)) + ', gerundet', '', eur(W.betrag), 'summe') + '</table>';
+        }).join('') + (EB ? zeile(esc(vollName(W)) + ', gerundet', 'das Erbbaurecht folgt im nächsten Kapitel', eur(EB.volleigentum), 'summe')
+          : zeile(esc(wertName(W)) + ', gerundet', '', eur(W.betrag), 'summe')) + '</table>';
     } else if (W) pw += '<table>' + zeile(esc(wertName(W)), '', eur(W.betrag), 'summe') + '</table>';
     else if (!ETW && (O.geschosse === '3' || O.geschosse === '4')) pw += '<div class="box"><b>Kein Sachwert für dieses Haus.</b> Für Ein- und Zweifamilienhäuser mit mehr als zwei Vollgeschossen kennen die Normalherstellungskosten 2010 keinen Gebäudetyp. Kein Verfahren rechnet halb, deshalb weist dieser Bericht hier keinen Sachwert aus. Zur Einordnung dient die Marktpreisindikation unten. Für einen Verkehrswert braucht es ein Gutachten.</div>';
     else pw += '<div class="box">Für dieses Objekt liegt noch keine vollständige Wertermittlung vor. ' + esc(glatt(Wroh && (Wroh.weg || Wroh.grund) && !/^[a-z_]+$/.test(String(Wroh.weg || Wroh.grund)) ? (Wroh.weg || Wroh.grund) : 'Mit Straße, Hausnummer und Grundstücksfläche rechnet DealPilot den Wert nach ImmoWertV.')) + '</div>';
@@ -164,6 +175,35 @@
     pw += '<p class="quelle">Indikative Wertermittlung nach ImmoWertV mit den Daten des zuständigen Gutachterausschusses, ohne Ortsbesichtigung, kein Gutachten. Lizenzvermerke im Kapitel Quellen.</p>';
     seite('Wert', pw, 'Preis gegen Wert, mit Rechenweg');
 
+    /* v5340e4 · Erbbaurecht (Erbpacht): eigener Abschnitt mit dem Rechenweg des Marktberichts (lib/erbbaurecht.js
+       rechenweg), Zeile für Zeile. Hier wird nichts gerechnet, nur gezeigt. */
+    if (EB) {
+      var ebZ = (EB.rechenweg && EB.rechenweg.zeilen) || [];
+      var ebBetrag = function (z) {
+        if (z.betrag == null) return '';
+        var b = z.einheit === 'faktor' ? zahl(z.betrag, 2) : eur(Math.abs(z.betrag)) + (z.einheit === 'eur_jahr' ? ' je Jahr' : '');
+        return (z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' && z.einheit !== 'faktor' ? '= ' : '') + b;
+      };
+      var ebT = function (t) { var i = String(t).indexOf(': '); return i > 0 ? [String(t).slice(0, i), String(t).slice(i + 2)] : [String(t), '']; };
+      var ep = '<p class="ober">' + kapNr() + ' · Erbbaurecht</p><h2>Was das Erbbaurecht wert ist</h2>'
+        + '<p class="unter">Das Grundstück gehört einem anderen, du zahlst dafür einen jährlichen Erbbauzins. Umgangssprachlich heißt das Erbpacht. '
+        + 'Der Wert des Hauses ist deshalb der Wert des Erbbaurechts, gerechnet nach § 50 ImmoWertV.</p>'
+        + '<div class="kacheln">' + kachel('Bei Volleigentum', eur(EB.volleigentum), 'mit eigenem Grundstück')
+        + kachel(EB.vorlaeufig ? 'Erbbaurecht, vorläufig' : 'Im Erbbaurecht', eur(EB.wert), 'Wert des Hauses')
+        + kachel('Unterschied', pct(EB.abschlag_pct, 1), 'gegenüber Volleigentum') + '</div>';
+      if (ebZ.length) {
+        ep += '<table class="eng"><tr><th>Erbbaurecht · Rechenweg</th><th class="z">Betrag</th></tr>'
+          + ebZ.map(function (z, i) {
+            var t = ebT(glatt(z.text));
+            return zeile(esc(t[0]), t[1] ? esc(t[1]) : '', ebBetrag(z), i === ebZ.length - 1 ? 'summe' : '');
+          }).join('') + '</table>';
+      }
+      if (EB.vorlaeufig) ep += '<div class="box"><b>Vorläufig.</b> Mit dem Erbbauzins und der Restlaufzeit aus dem Erbbaurechtsvertrag lässt sich der Wert genauer bestimmen.</div>';
+      ep += '<p class="quelle">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50, indikativ, kein Gutachten. '
+        + 'Die Zahlen stammen aus der Wertermittlung dieses Berichts.</p>';
+      seite('Erbbaurecht', ep, 'Erbbaurecht (Erbpacht)');
+    }
+
     /* 6 · Markt am Ort (neu, Marktdaten) */
     if (M && M.aus_markt) {
       var linie = function (reihe, fmt, titel) {
@@ -174,8 +214,8 @@
         var pfad = reihe.map(function (p, i) { return (i ? 'L' : 'M') + X(p.jahr).toFixed(1) + ' ' + Y(p.median).toFixed(1); }).join(' ');
         return '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '"><text x="' + l + '" y="9" font-size="8" fill="#6b6560" font-family="JetBrains Mono">' + titel + '</text>'
           + '<line x1="' + l + '" x2="' + (w - r) + '" y1="' + (h - b) + '" y2="' + (h - b) + '" stroke="#e4ded2"/>'
-          + '<path d="' + pfad + '" fill="none" stroke="#C9A84C" stroke-width="2"/>'
-          + reihe.map(function (p) { return '<circle cx="' + X(p.jahr).toFixed(1) + '" cy="' + Y(p.median).toFixed(1) + '" r="2.2" fill="#b8932f"/><text x="' + X(p.jahr).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="7.5" fill="#6b6560" font-family="JetBrains Mono">' + p.jahr + '</text>'
+          + '<path d="' + pfad + '" fill="none" stroke="' + gold() + '" stroke-width="2"/>'
+          + reihe.map(function (p) { return '<circle cx="' + X(p.jahr).toFixed(1) + '" cy="' + Y(p.median).toFixed(1) + '" r="2.2" fill="' + goldD() + '"/><text x="' + X(p.jahr).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" font-size="7.5" fill="#6b6560" font-family="JetBrains Mono">' + p.jahr + '</text>'
             + '<text x="' + X(p.jahr).toFixed(1) + '" y="' + (Y(p.median) - 5).toFixed(1) + '" text-anchor="middle" font-size="7" fill="#1a1818" font-family="JetBrains Mono">' + fmt(p.median) + '</text>'; }).join('') + '</svg>';
       };
       var mk = '<p class="ober">' + kapNr() + ' · Markt am Ort</p><h2>Was Häuser am Ort kosten und einbringen</h2>'
@@ -206,11 +246,11 @@
       for (var t = 0; t <= 20; t += 5) sv += '<text x="' + Xc(t) + '" y="' + (Hc - 12) + '" text-anchor="middle" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Jahr ' + t + '</text>';
       var pf = function (k) { return R.map(function (p, i) { return (i ? 'L' : 'M') + Xc(p.jahr).toFixed(1) + ' ' + Yc(p[k]).toFixed(1); }).join(' '); };
       var le = R[R.length - 1];
-      sv += '<path d="' + pf('mieten') + '" fill="none" stroke="#6b6560" stroke-width="2.2" stroke-dasharray="6 4"/><path d="' + pf('kaufen') + '" fill="none" stroke="#C9A84C" stroke-width="2.8"/>'
+      sv += '<path d="' + pf('mieten') + '" fill="none" stroke="#6b6560" stroke-width="2.2" stroke-dasharray="6 4"/><path d="' + pf('kaufen') + '" fill="none" stroke="' + gold() + '" stroke-width="2.8"/>'
         + '<text x="' + (Wc - Rc + 8) + '" y="' + (Yc(le.kaufen) + 4).toFixed(1) + '" font-size="11" fill="#1a1818" font-family="Inter">Kaufen ' + zahl(le.kaufen / 1000) + ' Tsd.</text>'
         + '<text x="' + (Wc - Rc + 8) + '" y="' + (Yc(le.mieten) + 16).toFixed(1) + '" font-size="11" fill="#6b6560" font-family="Inter">Mieten ' + zahl(le.mieten / 1000) + ' Tsd.</text>'
         + '<text x="' + Lc + '" y="11" font-size="10" fill="#6b6560" font-family="JetBrains Mono">Vermögen in Tsd. €</text>';
-      if (KM.jahr) sv += '<line x1="' + Xc(KM.jahr) + '" x2="' + Xc(KM.jahr) + '" y1="' + Tc + '" y2="' + (Hc - Bc) + '" stroke="#b8932f" stroke-dasharray="3 3"/><text x="' + (Xc(KM.jahr) + 4) + '" y="' + (Tc + 10) + '" font-size="10" fill="#b8932f" font-family="JetBrains Mono">ab Jahr ' + KM.jahr + ' liegt Kaufen vorn</text>';
+      if (KM.jahr) sv += '<line x1="' + Xc(KM.jahr) + '" x2="' + Xc(KM.jahr) + '" y1="' + Tc + '" y2="' + (Hc - Bc) + '" stroke="' + goldD() + '" stroke-dasharray="3 3"/><text x="' + (Xc(KM.jahr) + 4) + '" y="' + (Tc + 10) + '" font-size="10" fill="' + goldD() + '" font-family="JetBrains Mono">ab Jahr ' + KM.jahr + ' liegt Kaufen vorn</text>';
       km += '<svg class="chart" viewBox="0 0 ' + Wc + ' ' + Hc + '">' + sv + '</svg>'
         + '<table class="eng"><tr><th>Nach Jahren</th><th class="z">Kaufen</th><th class="z">Mieten und anlegen</th><th class="z">Unterschied</th></tr>'
         + R.filter(function (p) { return p.jahr > 0 && (p.jahr % 5 === 0 || p.jahr === KM.jahr); }).map(function (p) { var d = p.kaufen - p.mieten;
@@ -226,8 +266,9 @@
     var AU = LB.aufstellung || [], haupt = AU.filter(function (x) { return !x.teil && !x.summe; }), teile = AU.filter(function (x) { return x.teil; }), sum = AU.filter(function (x) { return x.summe; })[0];
     var lb = '<p class="ober">' + kapNr() + ' · Leistbarkeit</p><h2>Was dich das Haus im Monat kostet</h2><p class="unter">Gerechnet mit ' + esc(zinsSatz) + '.</p>'
       + '<table class="eng"><tr><th>Finanzierung</th><th class="z">Betrag</th></tr>' + zeile('Kaufpreis', '', eur(O.kaufpreis)) + zeile('Kaufnebenkosten', 'Kapitel Kaufnebenkosten', eur(NK.summe))
+      + (F.sanierung > 0 ? zeile('Sanierung', 'deine Angabe, mitfinanziert', eur(F.sanierung)) : '')
       + zeile('Eigenkapital', 'deine Angabe', '− ' + eur(O.ek || 0)) + zeile('Darlehen', '', eur(F.darlehen), 'summe') + zeile('Beleihung', 'Darlehen geteilt durch Kaufpreis', pct(F.ltv_pct, 0))
-      + zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1)) + '</table>'
+      + (BAR ? zeile('Zins und Tilgung', 'Kauf ohne Darlehen', 'keine') : zeile('Zins ' + (F.bindung_jahre || 10) + ' Jahre', esc(F.zins_herkunft || 'Bauzins heute für diese Beleihung'), pct(F.zins_pct, 2)) + zeile('Tilgung', 'im ersten Jahr', pct(F.tilgung_pct, 1))) + '</table>'
       + '<div class="zwei"><div><h3>Monatliche Belastung</h3><table class="eng">' + haupt.map(function (x) {
         return zeile(esc(x.k === 'uebrige' ? 'Nebenkosten ohne Heizung' : x.l), x.k === 'uebrige' ? 'Posten rechts' : esc(x.herkunft || ''), eur(x.eur)); }).join('')
       + (sum ? zeile('Wohnkosten im Monat', '', eur(sum.eur), 'summe') : '')
@@ -265,7 +306,11 @@
     var FO = O.foerderung || [];
     seite('Förderung', '<p class="ober">' + kapNr() + ' · Förderung</p><h2>Wofür es Geld vom Staat geben kann</h2><p class="unter">Öffentliche Programme ändern sich oft. Prüfe vor jedem Auftrag, was am Tag der Antragstellung gilt.</p>'
       + (FO.length ? '<table class="eng"><tr><th style="width:42%">Programm und wofür</th><th>Förderung, Größenordnung</th></tr>' + FO.slice(0, 7).map(function (f) {
-        return '<tr><td style="padding-right:4mm"><b>' + esc(f.name) + '</b><small>' + esc(f.warum || f.satz || '') + '</small></td><td style="font-size:8.6pt">' + esc(f.betrag || '') + '</td></tr>'; }).join('') + '</table>'
+        return '<tr><td style="padding-right:4mm"><b>' + esc(f.name) + '</b><small>' + esc(f.warum || f.satz || '') + '</small></td><td style="font-size:8.6pt">' + esc(f.betrag || '')
+          /* v5180e1 · aus dem Objekt: Bedingungsprüfung und Ratenwirkung (status, pruefen, teil, zins, rate_diff) */
+          + (f.status ? '<small style="margin-top:1.2mm;color:' + (f.status === 'erfuellt' ? 'var(--gruen)' : 'var(--gold-d)') + '">' + (f.status === 'erfuellt' ? 'Bedingungen nach deinen Angaben erfüllt' : 'Zu prüfen: ' + esc((f.pruefen || []).join(', '))) + '</small>' : '')
+          + (f.rate_diff > 0 ? '<small>Mit ' + eur(f.teil) + ' zu ' + zahl(f.zins, 2) + ' % sinkt die Rate um rund ' + eur(f.rate_diff) + ' im Monat.</small>' : '')
+          + '</td></tr>'; }).join('') + '</table>'
         : '<p>Für diese Angaben haben wir kein passendes Programm gefunden.</p>')
       + '<div class="box"><b>Tipp:</b> Lass vor dem ersten Auftrag einen Sanierungsfahrplan erstellen. Er bringt bei vielen Einzelmaßnahmen einen Bonus und zeigt dir die sinnvolle Reihenfolge, zum Beispiel erst Dach und Dämmung, dann die Heizung.</div>'
       + '<p class="quelle">Hinweis: Diese Übersicht ist allgemein. Höhe, Bedingungen und Fristen bestimmen die Programme selbst. Vor Vorhabenbeginn bzw. vor dem Kaufvertrag beantragen. DealPilot vermittelt keine Förderung.</p>', 'Förderung');
@@ -335,9 +380,10 @@
     /* 13 · Kaufnebenkosten und Bank */
     seite('Nebenkosten', '<p class="ober">' + kapNr() + ' · Kaufnebenkosten</p><h2>Was zum Kaufpreis dazukommt</h2><table><tr><th>Posten</th><th class="z">Betrag</th></tr>'
       + zeile('Grunderwerbsteuer', NK.grest_pct ? pct(NK.grest_pct, 1) + ' im Bundesland' : 'Satz des Bundeslands', eur(NK.grest))
-      + zeile('Notar', 'Kaufvertrag und Grundschuld nach Gerichts- und Notarkostengesetz, mit Umsatzsteuer', eur(NK.notar))
+      + zeile('Notar', NK.objekt && !NK.gnotkg ? 'Kaufvertrag und Grundschuld, deine Angabe' : 'Kaufvertrag und Grundschuld nach Gerichts- und Notarkostengesetz, mit Umsatzsteuer', eur(NK.notar))   /* v5250f2 */
       + zeile('Grundbuchamt', 'Eigentumsumschreibung und Grundschuld', eur(NK.grundbuch))
       + zeile('Makler', NK.makler_pct ? pct(NK.makler_pct, 2) + ' Käuferanteil mit Umsatzsteuer' : 'Käuferanteil laut Exposé', eur(NK.makler))
+      + (NK.sonstige > 0 ? zeile('Sonstige', 'Gutachten, Anfahrt und Gebühren, deine Angabe', eur(NK.sonstige)) : '')   /* v5250f2 · Kaufnebenkosten des Objekts */
       + zeile('Kaufnebenkosten gesamt', pct(NK.pct, 1) + ' des Kaufpreises', eur(NK.summe), 'summe') + '</table>'
       + '<div class="box">Notar- und Grundbuchkosten sind gesetzlich festgelegt und bei jedem Notar gleich. Banken finanzieren die Nebenkosten oft nicht mit, plane sie aus dem Eigenkapital.</div>'
       + (L && L.verfuegbar !== false && L.beleihungswert ? '<h3>Für das Bankgespräch</h3><table class="eng">' + zeile('Beleihungswert, indikativ', 'nach der Beleihungswertverordnung, die Bank bewertet selbst', eur(L.beleihungswert))

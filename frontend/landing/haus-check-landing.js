@@ -13,6 +13,7 @@
   var k = document.createElement('div'); k.className = 'eg-karte';
   /* pp6 · Karte zum Umdrehen (Marcel 26.11.2026): vorne die Eingaben, hinten das Ergebnis. Pflichtfelder zuerst,
      der Rest unter „Weitere Angaben“. IDs bleiben, haus-check-kauf.js liest sie. */
+  var ERB_TIP = 'Erbbaurecht, umgangssprachlich Erbpacht: Das Grundstück gehört einem anderen, du zahlst dafür einen jährlichen Erbbauzins. Der Bericht rechnet dann den Wert des Erbbaurechts nach § 50 ImmoWertV mit Rechenweg. Erbbauzins und Restlaufzeit stehen im Erbbaurechtsvertrag. Ohne sie ist der Wert vorläufig.';   /* v5340e4 */
   var TIP = 'Dein monatliches Netto-Haushaltseinkommen, also alles, was nach Steuern und Sozialabgaben auf dem Konto ankommt, von allen Personen, die mitfinanzieren. Freiwillig. Wir nutzen es nur für die Leistbarkeit und speichern es nicht.';
   k.innerHTML =
     '<div class="eg-flip" id="egFlip">' +
@@ -34,6 +35,13 @@
         '<input id="egNetto" inputmode="numeric" value="5.200"></div>' +
       '<label class="eg-f eg-breit"><span>Straße und Nr.</span><input id="egStr" placeholder="Musterstraße 1"></label>' +
       '<label class="eg-f klein" id="egGsflF"><span>Grundstück m²</span><input id="egGsfl" inputmode="numeric" value="600"></label>' +
+      /* v5340e4 · Erbbaurecht (Erbpacht), optional, nur für den Bericht: Wert nach § 50 ImmoWertV mit Rechenweg */
+      '<div class="eg-f klein eg-breit eg-mit-tip" id="egErbF"><label for="egErb"><span>Grundstück im Erbbaurecht</span></label>' +
+        '<button type="button" class="eg-i" id="egErbI" aria-label="Was heißt Erbbaurecht?" aria-describedby="egErbTip" aria-expanded="false">ⓘ</button>' +
+        '<span class="eg-tip" id="egErbTip" role="tooltip">' + ERB_TIP + '</span>' +
+        '<select id="egErb"><option value="">nein, eigenes Grundstück</option><option value="ja">ja, Erbbaurecht (Erbpacht)</option></select></div>' +
+      '<label class="eg-f klein eg-erb" hidden style="display:none"><span>Erbbauzins je Jahr €</span><input id="egErbZins" inputmode="numeric" placeholder="optional"></label>' +
+      '<label class="eg-f klein eg-erb" hidden style="display:none"><span>Restlaufzeit Jahre</span><input id="egErbRest" inputmode="numeric" placeholder="optional"></label>' +
       /* v5130 KK6 · für den Sachwert nach NHK 2010 (Gebäudetyp und Standardstufe), beim Haus */
       '<label class="eg-f klein"><span>Keller</span><select id="egKeller"><option value="ja">unterkellert</option><option value="nein">ohne Keller</option></select></label>' +
       '<label class="eg-f klein eg-breit"><span>Geschosse</span><select id="egGeschosse"><option value="2">Erd- und Obergeschoss</option><option value="1">nur Erdgeschoss</option><option value="3">Erdgeschoss und 2 Obergeschosse</option><option value="4">3 und mehr Vollgeschosse</option></select></label>' +
@@ -147,9 +155,15 @@
   window.DemoEgDrehe = drehe;
 
   /* pp6 · Erklärung zu „Netto im Monat“: Maus darüber zeigt sie (CSS), Tippen auf ⓘ schaltet sie */
-  var ib = document.getElementById('egNettoI');
-  function tipAus() { ib.setAttribute('aria-expanded', 'false'); ib.parentNode.classList.remove('eg-tip-an'); }
-  ib.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); var an = ib.getAttribute('aria-expanded') !== 'true'; ib.setAttribute('aria-expanded', String(an)); ib.parentNode.classList.toggle('eg-tip-an', an); });
+  /* v5340e4 · dasselbe für „Grundstück im Erbbaurecht“ (egErbI) */
+  var ibs = ['egNettoI', 'egErbI'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  function tipAus() { ibs.forEach(function (ib) { ib.setAttribute('aria-expanded', 'false'); ib.parentNode.classList.remove('eg-tip-an'); }); }
+  ibs.forEach(function (ib) { ib.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); var an = ib.getAttribute('aria-expanded') !== 'true'; tipAus(); ib.setAttribute('aria-expanded', String(an)); ib.parentNode.classList.toggle('eg-tip-an', an); }); });
+  /* v5340e4 · Erbbauzins und Restlaufzeit erscheinen nur bei „ja, Erbbaurecht“ */
+  var erbSel = document.getElementById('egErb');
+  function erbFelder() { var an = erbSel && erbSel.value === 'ja'; [].forEach.call(document.querySelectorAll('.eg-erb'), function (l) { l.hidden = !an; l.style.display = an ? '' : 'none'; }); }
+  if (erbSel) { erbSel.addEventListener('change', erbFelder); erbFelder(); }
+  window.DemoEgErbFelder = erbFelder;
   document.addEventListener('click', function (ev) { if (!ev.target.closest('.eg-mit-tip')) tipAus(); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') tipAus(); });
 

@@ -153,6 +153,12 @@
        liest es zur objekt_id aus der Datenbank (routes/ai.js _copilotObjektwissen), mit
        denselben Funktionen wie die Bot-Werkzeuge. Hier geht nur die Kennung mit. */
     try { if (window._currentObjKey) c.objekt_id = String(window._currentObjKey); } catch (e) {}
+    /* v5270f4 · Marcel 30.11.2026: der Co-Pilot kennt den Eigennutzer-Modus. Haus-Score, Leistbarkeit und Kaufen oder
+       mieten aus eigennutzer-app.js (gelesen, nicht gerechnet); die Regel dazu steht in openaiService copilotChat. */
+    try {
+      var _nz = document.getElementById('_nutzung');
+      if (_nz && _nz.value === 'eigen') c.eigennutzung = (window.DpEigApp && typeof DpEigApp.kontext === 'function') ? DpEigApp.kontext() : { modus: 'selbst_genutzt' };
+    } catch (e) {}
     return c;
   }
 

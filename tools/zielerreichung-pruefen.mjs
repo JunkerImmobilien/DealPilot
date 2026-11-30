@@ -210,9 +210,12 @@ let html = '';
 try { html = render(analyse); } catch (e) { html = 'FEHLER ' + e.message; }
 melde(html.includes('data-dp-ziel-host="1"') && html.includes('ZIELERREICHUNG'), 'Bestand: Zielerreichung im Reiter (oben)');
 melde(html.indexOf('data-dp-ziel-host') < html.indexOf('abw-tafel-host'), 'Zielerreichung steht VOR „Ankauf gegen Bestand"');
-melde(html.includes('Jahresstände') && html.includes('>' + (jetzt - 1) + '<'), 'Tabelle der Jahresstände mit Spalte ' + (jetzt - 1));
+/* v5290f5 · Seit v3430 (Marcel 15.11.2026) stehen die Jahresstände im Jahresabgleich (Tabelle „Jahr für Jahr“),
+   hier steht nur noch der Verweis. Seit v4500 (Marcel 24.11.2026) gibt es keinen Knopf „Stand festhalten“ mehr, jedes
+   Speichern hält den Stand fest (DpJahresstaende.beimSpeichern). Die zwei Prüfungen hier prüften noch den Stand vor v3430. */
+melde(/stehen im Jahresabgleich/.test(html) && !/<h4[^>]*>Jahresstände<\/h4>/.test(html), 'Jahresstände: Verweis auf den Jahresabgleich statt eigener Tabelle (v3430)');
 melde(/Rechenstand des Ankaufs unbekannt \(vor v2989\)/.test(html), 'Rechenstand-Satz in der Abweichungstafel (Ankauf ohne Version)');
-melde(html.includes('Stand ' + jetzt + ' festhalten'), 'Knopf „Stand festhalten"');
+melde(!html.includes('Stand ' + jetzt + ' festhalten'), 'kein Knopf „Stand festhalten“ mehr (v4500)');
 W.DealPilotAnkaufAnsicht = { aktiv: () => true };
 try { html = render(analyse); } catch (e) { html = 'FEHLER ' + e.message; }
 melde(!html.includes('data-dp-ziel-host'), 'Soll-Ansicht: keine Zielerreichung');

@@ -155,7 +155,7 @@
     var K = D.K, s = D.sw, C = D.C;
     var gruen = 'color-mix(in srgb,' + GRUEN + ' 30%,transparent)', rot = 'color-mix(in srgb,' + ROT + ' 30%,transparent)', mitte = 'var(--gb-neutral)';
     var dscrH = zahl(K.dscr), dscrA = dscrKern(K.nkm_an, K.zins_an, K.tilg_an, K.bspar_an, K.bwk_cf_an, (D.S.ze || 0) * 12);
-    var ltvH = zahl(K.ltv), cfm = zahl(K.cf_op) != null ? K.cf_op / 12 : null;
+    var ltvH = zahl(C && C.ltvToday != null ? C.ltvToday : K.ltv), cfm = zahl(K.cf_op) != null ? K.cf_op / 12 : null;   /* v5290f5 · heute wie das Cockpit (bank-charts.js), im Bestand die Zeile des laufenden Jahres */
     var r2 = function (v) { return Math.round(v * 100) / 100; };   /* v4170b · wie angezeigt: 0,997 steht als 1,00 und gilt als 1,00 */
     var dWort = function (v) { v = r2(v); return v >= s.dg ? '✓ solide' : v >= s.dy ? '◐ knapp' : '✕ kritisch'; };
     var dFarbe = function (v) { v = r2(v); return v >= s.dg ? GRUEN : v >= s.dy ? 'currentColor' : ROT; };

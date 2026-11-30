@@ -32,7 +32,10 @@
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
 
   function el(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* v5280p1 · die Auswertung ist KI-Text: ohne Gedankenstrich und Semikolon (dieselbe Regel wie ui.js _ohnePortal, gemessen 30.11.2026
+     an Lindenallee 14 „Zutrittsrecht Versorger) – uneingeschränkter Zugang“, „3.288 € pro Jahr; der Rücklagenstand“) */
+  function esc(s) { s = String(s == null ? '' : s); try { if (typeof window._dpOhnePortal === 'function') s = window._dpOhnePortal(s); } catch (e) {}
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function zahl(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
   function eur(v) { var n = zahl(v); return n == null ? '' : n.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
 
@@ -214,7 +217,7 @@
     var r = (a.risiken || []).slice(0, 12).map(function (x) { return '[' + (x.schwere || '') + '] ' + x.titel + ': ' + x.beschreibung + (x.kosten_eur ? ' (' + eur(x.kosten_eur) + ')' : '') + ' — ' + (x.quelle || ''); }).join(' | ');
     var w = a.weg ? [(a.weg.kernpunkte || []).join(' · '), a.weg.ruecklage ? 'Rücklage: ' + a.weg.ruecklage : '', a.weg.fazit || ''].filter(Boolean).join(' | ') : '';
     return {
-      dok_unterlagen: (d.dokumente || []).map(function (x) { return x.label + (x.datum ? ' ' + x.datum : ''); }).join(', ') || null,
+      dok_unterlagen: (d.dokumente || []).map(function (x) { return x.label + (x.datum && !/^null$/i.test(String(x.datum)) ? ' ' + x.datum : ''); }).join(', ') || null,   /* v5280p1 */
       dok_risiken: r || null,
       dok_weg: w || null
     };
@@ -503,7 +506,8 @@
       + '<div class="dpu-umschalter"><button type="button" data-art="einfach" class="' + (art === 'einfach' ? 'on' : '') + '" onclick="DpUnterlagen.ansicht(this,\'einfach\')">Einfach</button>'
       + '<button type="button" data-art="genau" class="' + (art === 'genau' ? 'on' : '') + '" onclick="DpUnterlagen.ansicht(this,\'genau\')">Genau</button></div>'
       + '<div class="dpu-hinweis">Ausgewertet am ' + esc(datum) + ' aus ' + (d.dokumente || []).filter(function (x) { return x && !x.entfernt; }).length + ' Unterlagen: '
-      + (d.dokumente || []).filter(function (x) { return x && !x.entfernt; }).map(function (x) { return esc(x.label) + (x.datum ? ' ' + esc(x.datum) : ''); }).join(' · ') + '. '
+      + (d.dokumente || []).filter(function (x) { return x && !x.entfernt; }).map(function (x) { var dt = x.datum == null ? '' : String(x.datum).trim(); if (/^(null|undefined|none|n\/a|-|–)$/i.test(dt)) dt = '';   /* v5280p1 · „Teilungserklärung null“ */
+        return esc(x.label) + (dt ? ' ' + esc(dt) : ''); }).join(' · ') + '. '
       + '</div>'
       /* v3017 · Marcel 28.10.2026: Unterlagen nachreichen - fließen in Risiken, These, Hausgeld und Steuer */
       + '<div class="dpu-nach"><button type="button" class="dpu-nach-btn" onclick="DpUnterlagen.nachreichen()">+ Unterlagen nachreichen</button>'

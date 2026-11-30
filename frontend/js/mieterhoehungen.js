@@ -39,7 +39,7 @@
 (function (global) {
   'use strict';
   if (global.DpErhoehungen) return;
-  var VERSION = 'v4042a';
+  var VERSION = 'v5370f6';
   var ARTEN = [['558', 'Erhöhung auf die Vergleichsmiete (§ 558 BGB)'], ['559', 'Modernisierungsumlage (§ 559 BGB)'], ['staffel', 'Staffelmiete'],
     ['index', 'Indexmiete'], ['neuvermietung', 'Neuvermietung'], ['sonstig', 'sonstige Änderung']];
   var SPERRE_ARTEN = { '558': 1, staffel: 1, index: 1 };
@@ -69,12 +69,18 @@
   /** Was die Liste für die Vertragsfelder sagt. heute: Stichtag für die Drei-Jahres-Summe (nur Hinweis). */
   function ableiten(liste, heute) {
     heute = istDatum(heute) ? heute : heuteIso();
-    var l = sortiert(liste), sperre = l.filter(function (x) { return SPERRE_ARTEN[x.art]; });
-    var e558 = l.filter(function (x) { return x.art === '558'; });
+    /* v5290f5 · Eine Erhöhung mit Datum in der Zukunft ist noch nicht „die letzte“ (30.11.2026: Musterpark 21 WE 6 zeigte
+       „letzte Erhöhung 01.02.2027“). Sie zählt erst ab ihrem Datum für Sperrfrist und Betrag, bis dahin steht sie unter geplant. */
+    var l = sortiert(liste), sperreAlle = l.filter(function (x) { return SPERRE_ARTEN[x.art]; });
+    var sperre = sperreAlle.filter(function (x) { return x.datum <= heute; }), kuenftig = sperreAlle.filter(function (x) { return x.datum > heute; });
+    var e558 = l.filter(function (x) { return x.art === '558' && x.datum <= heute; });
     var letzte = sperre.length ? sperre[sperre.length - 1] : null, l558 = e558.length ? e558[e558.length - 1] : null;
+    /* v5350t3 · ein Eintrag ohne „von“ (Altbestand) rechnet seinen Betrag gegen die Miete des vorigen Eintrags */
+    if (l558 && !istZahl(zahl(l558.von))) { var vor = l.filter(function (x) { return x.datum < l558.datum && istZahl(zahl(x.auf)); }); if (vor.length) l558 = Object.assign({}, l558, { von: zahl(vor[vor.length - 1].auf) }); }
     var ab = minusJahre(heute, 3), drei = e558.filter(function (x) { return x.datum > ab && x.datum <= heute; });
     var summe = drei.reduce(function (s, x) { var p = plus(x); return s + (istZahl(p) ? p : 0); }, 0);
     return { letzte: letzte ? letzte.datum : null, betrag: l558 ? plus(l558) : null, letzte_art: letzte ? letzte.art : null,
+      geplant: kuenftig.length ? kuenftig[0].datum : null,
       summe558_3j: Math.round(summe * 100) / 100, n558_3j: drei.length, anzahl: l.length,
       miete_zuletzt: l.length && istZahl(zahl(l[l.length - 1].auf)) ? zahl(l[l.length - 1].auf) : null };
   }
@@ -268,6 +274,10 @@
       if (neu) {
         ev.preventDefault();
         var f = {}; host.querySelectorAll('[data-erh-feld]').forEach(function (i) { f[i.getAttribute('data-erh-feld')] = i.value; });
+        /* v5350t3 · 30.11.2026 (T3, Musterpark 21 WE 2): „Miete bisher“ leer gelassen, obwohl der Vorschlag 670 dastand. Der Eintrag
+           hatte kein von, damit keinen Betrag, und „Letzte Erhöhung um“ behielt die 35 € von 2022 neben dem neuen Datum. Der
+           angezeigte Vorschlag (letzte Miete der Liste bzw. heutige Miete) gilt jetzt, wenn das Feld leer bleibt. */
+        if (!String(f.von || '').trim()) { var vi = host.querySelector('[data-erh-feld="von"]'); var vp = vi && zahl(vi.getAttribute('placeholder')); if (istZahl(vp) && vp > 0) f.von = String(vp); }
         var r = eintragAus(f), fe = host.querySelector('[data-erh-fehler]');
         if (r.fehler) { if (fe) fe.textContent = r.fehler; return; }
         fertig(h.liste().concat([r.eintrag]), r.eintrag);
@@ -353,15 +363,62 @@
       geaendert: function (a) {
         if (a.letzte) setzeFeld('mv_letzte_erhoehung', a.letzte);
         if (a.betrag != null) setzeFeld('mv_letzte_erhoehung_betrag', String(a.betrag).replace('.', ','));
+        else if (a.letzte) setzeFeld('mv_letzte_erhoehung_betrag', '');   /* v5350t3 */
         try { global.DpSpeichernFolge(); } catch (e) {}
         try { global.dispatchEvent(new CustomEvent('dp:erhoehungen', { detail: a })); } catch (e) {}
       }
     });
   }
   /* ── Wohnung im MFH (Fenster „Einheiten erfassen" › Details) ───── */
+  /** v5290f5 · Wohnung e: steht als „Letzte Erhöhung“ das Datum eines künftigen Listeneintrags, zurück auf die jüngste vergangene. true = geändert. */
+  /* v5370f6 · Fällige Staffelstufen. Eine Staffel wirkt ohne Erklärung des Vermieters (§ 557a BGB): ist der Termin der
+     nächsten Stufe vorbei, zahlt der Mieter die neue Miete. Gemessen 30.11.2026 an Musterpark 21 WE 4 (Staffel +20 €
+     jährlich, nächste Anpassung 01.05.2026, Ist 790 €): die Ist-Miete blieb stehen. Jetzt wird jede fällige Stufe als
+     Eintrag „Staffelmiete“ in die Liste geschrieben, die Ist-Miete steigt, der nächste Termin rückt um den Rhythmus
+     weiter, die offenen Stufen zählen herunter. Nur Staffel, nicht Index (die braucht die Erklärung, § 557b Abs. 3 BGB).
+     Rein, gibt die Zahl der übernommenen Stufen zurück. */
+  function staffelFaelligUebernehmen(e, heute) {
+    try {
+      heute = istDatum(heute) ? heute : heuteIso();
+      if (!e || e.mv_art !== 'staffel' || (e.status && e.status !== 'vermietet')) return 0;
+      var wert = zahl(e.mv_erhoehung_wert), ist = zahl(e.ist), termin = String(e.mv_naechste_anpassung || '');
+      if (!istZahl(wert) || !(wert > 0) || !istZahl(ist) || !(ist > 0) || !istDatum(termin) || termin > heute) return 0;
+      var rh = Math.max(1, Math.round(zahl(e.mv_rhythmus_jahre) || 1));
+      var offenRoh = zahl(e.mv_stufen_offen), offen = istZahl(offenRoh) ? Math.round(offenRoh) : null;   /* ohne Angabe: unbegrenzt */
+      if (!Array.isArray(e.erhoehungen)) e.erhoehungen = [];
+      var n = 0;
+      while (termin <= heute && (offen == null || offen > 0) && n < 50) {
+        var auf = e.mv_erhoehung_art === 'betrag' ? Math.round((ist + wert) * 100) / 100 : Math.round(ist * (1 + wert / 100) * 100) / 100;
+        if (!e.erhoehungen.some(function (x) { return x && x.datum === termin && x.art === 'staffel'; }))
+          e.erhoehungen.push({ id: 'erh-staffel-' + termin.replace(/-/g, ''), datum: termin, art: 'staffel', von: ist, auf: auf,
+            beleg: 'Staffelstufe laut Mietvertrag, von DealPilot übernommen', am: new Date().toISOString() });
+        ist = auf; n++;
+        if (offen != null) offen--;
+        e.mv_letzte_erhoehung = termin;
+        termin = (+termin.slice(0, 4) + rh) + termin.slice(4);
+      }
+      if (!n) return 0;
+      e.ist = String(ist).replace('.', ',');
+      e.mv_naechste_anpassung = (offen == null || offen > 0) ? termin : '';
+      if (offen != null) e.mv_stufen_offen = String(offen);
+      return n;
+    } catch (xS) { return 0; }
+  }
+  function kuenftigeLetzteBereinigen(e) {
+    try {
+      var lz = String((e && e.mv_letzte_erhoehung) || '');
+      if (!(istDatum(lz) && lz > heuteIso() && Array.isArray(e.erhoehungen) && e.erhoehungen.some(function (x) { return x && x.datum === lz; }))) return false;
+      var a0 = ableiten(e.erhoehungen); e.mv_letzte_erhoehung = a0.letzte || '';
+      e.mv_letzte_erhoehung_betrag = a0.betrag != null ? String(a0.betrag).replace('.', ',') : '';   /* v5350t3 · kein alter Betrag ohne Datum */
+      return true;
+    } catch (x0) { return false; }
+  }
   function einheitBinden(host, e, nachher) {
     if (!host || !e) return;
     if (!Array.isArray(e.erhoehungen)) e.erhoehungen = [];
+    /* v5290f5 · Altbestand bis v5290f5: eine eingetragene künftige Erhöhung stand schon als „Letzte Erhöhung“. Steht dort genau
+       das Datum eines künftigen Eintrags der Liste, gilt wieder die jüngste vergangene Erhöhung (oder nichts). */
+    kuenftigeLetzteBereinigen(e);
     binden(host, {
       wo: 'in dieser Wohnung',
       wohin: 'für diese Wohnung, in der Mietentwicklung und für die Sperrfrist. Die heutige Miete der Wohnung änderst du oben im Feld Ist-Miete',
@@ -372,7 +429,9 @@
       vorbelegen: function (nurPruefen) { var x = ausVertrag(e.mv_letzte_erhoehung, e.mv_letzte_erhoehung_betrag, e.ist); return nurPruefen ? !!x : x; },
       geaendert: function (a) {
         if (a.letzte) e.mv_letzte_erhoehung = a.letzte;
+        /* v5350t3 · gibt die Liste für die neue letzte Erhöhung keinen Betrag her, bleibt kein Betrag einer früheren stehen */
         if (a.betrag != null) e.mv_letzte_erhoehung_betrag = String(a.betrag).replace('.', ',');
+        else if (a.letzte) e.mv_letzte_erhoehung_betrag = '';
         if (nachher) nachher(a);
       }
     });
@@ -395,7 +454,7 @@
     VERSION: VERSION, ARTEN: ARTEN, artWort: artWort,
     ableiten: ableiten, mieteAm: mieteAm, imJahr: imJahr, eintragAus: eintragAus, ausVertrag: ausVertrag, sortiert: sortiert,
     html: html, binden: binden, rueckmeldung: rueckmeldung,   /* v3840 */
- objektMount: objektMount, einheitBinden: einheitBinden, objektListe: objektListe, alle: alle,
+ objektMount: objektMount, einheitBinden: einheitBinden, kuenftigeLetzteBereinigen: kuenftigeLetzteBereinigen, staffelFaelligUebernehmen: staffelFaelligUebernehmen,   /* v5370f6 */ objektListe: objektListe, alle: alle,
     mieteMonat: mieteMonat, jahresFaktor: jahresFaktor, quellenObjekt: quellenObjekt, istFaktor: istFaktor,   /* v3366 */
     planFaktor: planFaktor, geplant: geplant, geplantObjekt: geplantObjekt, geplantLetztesJahr: geplantLetztesJahr, geplantNiveau: geplantNiveau   /* v4037 */
   };

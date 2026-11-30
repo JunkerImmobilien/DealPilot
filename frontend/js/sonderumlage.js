@@ -299,6 +299,57 @@
     if (t.hasAttribute('data-wsu-zurueck')) { var j = +t.getAttribute('data-wsu-zurueck'); if (l[j]) { steuerAbziehen(l[j]); speichern(l, true); } return; }
   });
 
+  /* v5260f3 · Marcel 30.11.2026 (T2, Musterring 8): „Investment-PDF nennt die angekündigte Dachsanierung nicht, nur die
+     beschlossene Umlage". Angekündigte, geplante oder angebotene Maßnahmen und Sonderumlagen der Gemeinschaft aus den
+     gelesenen WEG-Unterlagen (Unterlagen-Auswertung, protokoll.massnahmen/.sonderumlagen) sind ein RISIKO: nie im
+     Cashflow, aber im PDF genannt. Was schon als beschlossene Sonderumlage erfasst ist, fällt heraus.
+     angekuendigt(dok?, ctx?) → [{ titel, jahr, gesamt, anteil, wie, status }] · ctx = { objart, mea } für den Prüfer. */
+  function _woerter(t) { return String(t || '').toLowerCase().replace(/[^a-zäöüß0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 5; }); }
+  function _aehnlich(a, b) {
+    var x = _woerter(a), y = _woerter(b);
+    return x.some(function (u) { return y.some(function (v) { return u.indexOf(v) >= 0 || v.indexOf(u) >= 0; }); });
+  }
+  function angekuendigt(dok, ctx) {
+    var d = dok;
+    if (!d) { try { d = window.DpUnterlagen && window.DpUnterlagen.laden ? window.DpUnterlagen.laden() : null; } catch (x) { d = null; } }
+    var doks = (d && Array.isArray(d.dokumente)) ? d.dokumente : [];
+    ctx = ctx || {};
+    var art = String(ctx.objart != null ? ctx.objart : ((document.getElementById('objart') || {}).value || '')).toUpperCase();
+    var mea = ctx.mea != null ? zahl(ctx.mea) : zahl((document.getElementById('mea') || {}).value);
+    var erfasst = []; try { erfasst = ctx.erfasst || liste(); } catch (x) { erfasst = []; }
+    var aus = [];
+    doks.forEach(function (q) {
+      var p = q && q.protokoll; if (!p) return;
+      var roh = [].concat((p.massnahmen || []).map(function (m) { return { titel: m.titel, jahr: m.jahr, gesamt: m.betrag, status: m.status }; }),
+        (p.sonderumlagen || []).map(function (s) { return { titel: s.titel, jahr: s.jahr, gesamt: s.betrag, status: s.status }; }));
+      roh.forEach(function (m) {
+        var st = String(m.status || '').toLowerCase();
+        if (!m.titel || /beschlossen|erledigt|abgeschlossen|durchgef/.test(st)) return;
+        var jahr = Math.round(zahl(m.jahr)) || null, ges = zahl(m.gesamt) > 0 ? Math.round(zahl(m.gesamt)) : null;
+        if (!jahr && !ges) return;
+        if (erfasst.some(function (e) { return _aehnlich(e.zweck, m.titel); })) return;
+        var dup = aus.filter(function (a) { return _aehnlich(a.titel, m.titel) && (!a.jahr || !jahr || a.jahr === jahr); })[0];
+        if (dup) { if (!dup.gesamt && ges) dup.gesamt = ges; if (!dup.jahr && jahr) dup.jahr = jahr; return; }
+        aus.push({ titel: String(m.titel).trim(), jahr: jahr, gesamt: ges, status: st || 'geplant' });
+      });
+    });
+    aus.forEach(function (a) {
+      if (!a.gesamt) return;
+      if (art === 'ETW' && mea > 0 && mea <= 100) { a.anteil = Math.round(a.gesamt * mea / 100); a.wie = 'Miteigentumsanteil ' + String(mea).replace('.', ',') + ' %'; }
+      else if (/^(MFH|WGH|ZFH)$/.test(art)) { a.anteil = a.gesamt; a.wie = 'ganzes Haus'; }
+    });
+    return aus;
+  }
+  /* Ein Satz je Maßnahme, Kundentext ohne Gedankenstrich und Semikolon */
+  function angekuendigtSaetze(l) {
+    return (l || angekuendigt()).map(function (a) {
+      return a.titel + (a.jahr ? ' ' + a.jahr : '') + ' laut WEG-Unterlagen ' + (a.status === 'angeboten' ? 'angeboten' : 'geplant') + ', noch nicht beschlossen'
+        + (a.gesamt ? '. Rund ' + eur(a.gesamt) + ' für die Gemeinschaft' + (a.anteil != null && a.wie !== 'ganzes Haus' ? ', Anteil dieses Objekts rund ' + eur(a.anteil) : '') : '')
+        + '. Nicht im Cashflow, als Risiko einplanen.';
+    });
+  }
+
   window.DpSonderumlage = { liste: liste, jeJahr: jeJahr, uebernehmen: uebernehmen, render: render, grenze15: grenze15,
+    angekuendigt: angekuendigt, angekuendigtSaetze: angekuendigtSaetze,   /* v5260f3 */
     _test: { vorUebergang: vorUebergang, datum: datum } };   /* v3211 · für tools/sonderumlage-pruefen.mjs */
 })();

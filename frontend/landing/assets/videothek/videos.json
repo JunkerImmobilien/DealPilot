@@ -1159,6 +1159,33 @@
       "poster": "dealpilot-modul-37-haus-check-v1130d.webp"
     },
     {
+      "id": "modul-38-kfw-foerderung",
+      "kategorie": "spezial",
+      "nr": "38",
+      "titel": "KfW-Förderung in der Finanzierung",
+      "unterzeile": "Förderdarlehen als Darlehen II, tilgungsfreie Zeit und Zuschuss.",
+      "story": "Ein Mehrfamilienhaus, gekauft mit Bankdarlehen und einem KfW-Kredit für die Sanierung. Der KfW-Kredit steht als Darlehen II, mit tilgungsfreier Anlaufzeit und Tilgungszuschuss aus der Zusage. DealPilot rechnet Rate, Restschuld und Cashflow damit, zeigt die passenden Programme und liest eine Zusage als PDF direkt ein.",
+      "nutzen": "Du siehst, was die Förderung an Rate und Restschuld wirklich bringt.",
+      "spruch": "Förderung an Bord, die Rate trägt.",
+      "youtube": { "titel": "DealPilot · KfW-Förderung in der Finanzierung", "tags": ["DealPilot", "KfW", "Förderdarlehen", "Tilgungszuschuss", "Finanzierung"], "youtube_id": null },
+      "dauer": 149,
+      "kapitel": [
+        { "t": 0, "titel": "Einstieg", "stichworte": "K-f-W-Förderung in der Finanzierung. Förderdarlehen als Darlehen zwei, tilgungsfreie Jahre und Zuschuss." },
+        { "t": 15, "titel": "Das Beispiel", "stichworte": "Ein erfundenes Mehrfamilienhaus: Musterpark 21, Bielefeld, Kaufpreis 845.000 €. Gekauft mit einem Bankdarlehen und einem KfW-Kredit für die Sanierung." },
+        { "t": 33, "titel": "Darlehen II", "stichworte": "Art KfW-Darlehen, KfW über Beispielbank eG: 65.000 € zu 2,05 %, 10 Jahre fest. Verwendung: Sanierung / Modernisierung." },
+        { "t": 47, "titel": "Tilgungsfrei", "stichworte": "Laut Zusage die ersten Monate ohne Tilgung, hier eingetippt." },
+        { "t": 57, "titel": "Tilgungsfreie Anlaufzeit", "stichworte": "In den ersten 12 Monaten nur Zinsen 111,04 €, danach 360,21 €. DealPilot rechnet Cashflow und Restschuld damit." },
+        { "t": 71, "titel": "Tilgungszuschuss", "stichworte": "Den Zuschuss in Prozent der Darlehenssumme, wie er in der Zusage steht." },
+        { "t": 82, "titel": "Tilgungszuschuss", "stichworte": "5 % sind 3.250 €, gutgeschrieben nach 12 Monaten. Der Zuschuss senkt die Restschuld und verkürzt die Laufzeit. Die Rate bleibt gleich." },
+        { "t": 97, "titel": "Die Rate", "stichworte": "Rate Darlehen II 360,21 € im Monat nach der tilgungsfreien Zeit, mit Tilgung 4,6 %." },
+        { "t": 109, "titel": "Die passenden Programme", "stichworte": "Darunter die KfW-Programme, die zu Verwendung und Objekt passen, mit Link zur KfW. Ob du eine Zusage bekommst, entscheidet die Bank." },
+        { "t": 124, "titel": "Die Zusage einlesen", "stichworte": "Liegt die KfW-Zusage als PDF vor, liest DealPilot sie unter Unterlagen ein und trägt sie als Darlehen II ein: Betrag, Zins, Bindung, tilgungsfreie Zeit und Zuschuss." }
+      ],
+      "datei": "dealpilot-modul-38-kfw-foerderung-v1130d.mp4",
+      "datei_ton": "dealpilot-modul-38-kfw-foerderung-v1130d-sprecher.mp4",
+      "poster": "dealpilot-modul-38-kfw-foerderung-v1130d.webp"
+    },
+    {
       "id": "modul-39-marktbericht",
       "kategorie": "spezial",
       "nr": "39",

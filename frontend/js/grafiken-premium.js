@@ -677,7 +677,7 @@
       /* v4310e · gemessen Demostraße 5: State.wert_basis ist der auf den Projektionsbeginn zurückgerechnete Wert (126.186 € für 2024),
          der Bericht sagt 130.000 € (2026). Mit Bericht gilt dessen Wert zu seinem Jahr (State.wert_anker), sonst wert_basis. */
       var S0 = window.State || {}, kp0 = wert('kp'), A0 = S0.wert_anker && zahl(S0.wert_anker.wert) > 0 ? S0.wert_anker : null, ow = A0 ? Number(A0.wert) : zahl(S0.wert_basis);
-      var artText = A0 ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Vergleichswert aus Angeboten', mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' }[A0.art] || 'Objektwert') + ' laut Marktbericht' : null;
+      var artText = A0 ? ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', vergleichswert_m: 'Marktpreisindikation aus Angeboten', /* v5270f4 */ mpi_mit: 'Marktpreisindikation nach Abschlag', mpi_ohne: 'Marktpreisindikation ohne Abschlag' }[A0.art] || 'Objektwert') + ' laut Marktbericht' : null;
       if (kp0 > 0 && ow > 0 && S0.wert_basis_quelle && S0.wert_basis_quelle !== 'kaufpreis') {
         var d0 = ow - kp0;
         /* v4390 · der Wert gilt zum Wertermittlungsstichtag des Berichts (Demostraße 5: 03/2024), nicht zum Erstellungsjahr */ B.unshift({ name: 'Objektwert' + (A0 && A0.jahr ? ' (Stichtag ' + (A0.monat ? String(A0.monat).padStart(2, '0') + '/' : '') + A0.jahr + ')' : ''), notiz: artText || S0.wert_basis_text || 'Objektwert', wert: ow, ziel: kp0, zielText: 'Kaufpreis', hoch: true, ohneSchwelle: true,
@@ -881,7 +881,13 @@
     var J = P.J, X = J.map(function (r) { return r.j; }), nach = J.filter(function (r) { return r.j > P.heute && r.cfns > 0; })[0], vor = J.filter(function (r) { return r.j > P.heute && r.cfop > 0; })[0];
     var be = steuerBreakEven(P), ende = J[J.length - 1], zb = J.filter(function (r) { return r.j === P.bindEnde; })[0];
     var titel = be ? 'Ab ' + be.j + ' zahlst du Steuer auf das Objekt' + (nach ? ', nach Steuer im Plus ab ' + nach.j : '') : (nach ? 'Nach Steuer im Plus ab ' + nach.j + (vor && vor.j !== nach.j ? ', vor Steuer ab ' + vor.j : '') : 'In den nächsten Jahren hilft die Steuer, den Cashflow zu tragen');
-    var unter = (be ? 'Bis ' + (be.j - 1) + ' ist das Ergebnis aus Vermietung negativ und senkt deine Steuer auf das übrige Einkommen. ' + be.j + ' wird es positiv (' + eurV(be.vuv) + '), darauf fallen ' + eur(be.steuer) + ' Steuer an. ' : '')
+    /* v5240f1 · „negativ“ nur, wenn es in der Tabelle auch so steht (T1, 2026-1211: 2025 Ergebnis +11.556 €, Steuer-Effekt trotzdem Erstattung).
+       Sonst sagt der Satz nur, was die Steuerspalte zeigt. */
+    var vorBe = be ? J.filter(function (r) { return r.j < be.j && r.j >= (P.kaufJ || -1e9); }) : [];
+    var allesNeg = vorBe.length && vorBe.every(function (r) { return !(r.vuv > 0); }), allesErst = vorBe.length && vorBe.every(function (r) { return !(r.steuer > 0.5); });
+    var unter = (be ? (allesNeg ? 'Bis ' + (be.j - 1) + ' ist das Ergebnis aus Vermietung negativ und senkt deine Steuer auf das übrige Einkommen. ' + be.j + ' wird es positiv (' + eurV(be.vuv) + '), darauf fallen '
+        : allesErst ? 'Bis ' + (be.j - 1) + ' senkt das Objekt deine Steuer auf das übrige Einkommen. ' + be.j + ' ist das Ergebnis aus Vermietung ' + eurV(be.vuv) + ', darauf fallen '
+        : 'Vor ' + be.j + ' zahlst du auf das Objekt kaum Steuer. ' + be.j + ' ist das Ergebnis aus Vermietung ' + eurV(be.vuv) + ', darauf fallen ') + eur(be.steuer) + ' Steuer an. ' : '')
       + 'Cashflow im Jahr vor und nach Steuer, die Lücke dazwischen ist deine Steuerwirkung. Rechts von ' + P.heute + ' Projektion der App.';
     var i = karte(k, { eyebrow: 'Verlauf mit Steuern', titel: titel, unter: unter, chips: ['gemessen'] });
     var ziel = document.createElement('div'); i.appendChild(ziel);

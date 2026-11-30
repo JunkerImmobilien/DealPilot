@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:44:08.504Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-11-30T10:52:32.387Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-11-30",
@@ -2084,6 +2084,57 @@ window.DPS_VIDEOTHEK = {
     {
      "t": 110,
      "titel": "Der ganze Haus-Check als PDF"
+    }
+   ]
+  },
+  {
+   "id": "modul-38-kfw-foerderung",
+   "nr": "38",
+   "kategorie": "Erweitert",
+   "titel": "KfW-Förderung in der Finanzierung",
+   "unterzeile": "Förderdarlehen als Darlehen II, tilgungsfreie Zeit und Zuschuss.",
+   "datei": "dealpilot-modul-38-kfw-foerderung-v1130d.mp4",
+   "dauer": 149,
+   "kapitel": [
+    {
+     "t": 0,
+     "titel": "Einstieg"
+    },
+    {
+     "t": 15,
+     "titel": "Das Beispiel"
+    },
+    {
+     "t": 33,
+     "titel": "Darlehen II"
+    },
+    {
+     "t": 47,
+     "titel": "Tilgungsfrei"
+    },
+    {
+     "t": 57,
+     "titel": "Tilgungsfreie Anlaufzeit"
+    },
+    {
+     "t": 71,
+     "titel": "Tilgungszuschuss"
+    },
+    {
+     "t": 82,
+     "titel": "Tilgungszuschuss"
+    },
+    {
+     "t": 97,
+     "titel": "Die Rate"
+    },
+    {
+     "t": 109,
+     "titel": "Die passenden Programme"
+    },
+    {
+     "t": 124,
+     "titel": "Die Zusage einlesen"
     }
    ]
   },

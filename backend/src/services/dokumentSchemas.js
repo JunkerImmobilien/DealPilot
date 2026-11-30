@@ -150,7 +150,8 @@ const DOKUMENT_TYPEN = {
   },
   darlehensvertrag: {
     label: 'Darlehensvertrag',
-    leit: ['Darlehensvertrag', 'Nettodarlehensbetrag', 'Sollzinsbindung', 'Effektiver Jahreszins', 'Tilgungsfreie Anlaufzeit', 'Annuitätendarlehen'],
+    /* v5250f2 · auch die KfW-Kreditzusage (T1 30.11.2026 lief sie als „Art unklar“), gelesen wird sie als Darlehen II */
+    leit: ['Darlehensvertrag', 'Nettodarlehensbetrag', 'Sollzinsbindung', 'Effektiver Jahreszins', 'Tilgungsfreie Anlaufzeit', 'Annuitätendarlehen', 'Kreditzusage', 'Darlehenszusage', 'Tilgungszuschuss', 'tilgungsfreie Anlaufjahre'],
     keywords: ['Darlehensnehmer', 'Darlehensgeber', 'Sollzins', 'Tilgung', 'Zinsbindung', 'Sondertilgung', 'Auszahlung', 'Grundschuld']
   },
   mieter_unterlagen: {
@@ -650,20 +651,22 @@ const SCHEMATA = {
       '  "bank": string|null (Name der Bank mit Rechtsform, z. B. "Musterbank eG"),',
       '  "vertragsnummer": string|null,',
       '  "darlehensart": "annuitaet"|"tilgungsaussetzung"|"endfaellig"|"kfw"|"sonstig",',
-      '  "darlehensbetrag_eur": number (Nettodarlehensbetrag),',
+      '  "darlehensbetrag_eur": number (Nettodarlehensbetrag, bei einer Kreditzusage der Kreditbetrag),',
       '  "sollzins_pct": number (gebundener Sollzins p. a.),',
       '  "tilgung_pct": number|null (anfaengliche Tilgung p. a.),',
       '  "zinsbindung_jahre": number|null,',
       '  "auszahlung": string|null DD.MM.JJJJ (Auszahlungstag),',
       '  "auszahlungskurs_pct": number|null (100 = kein Disagio),',
-      '  "tilgungsfrei_monate": number|null (tilgungsfreie Anlaufzeit in Monaten, 0 wenn "keine"),',
+      '  "tilgungsfrei_monate": number|null (tilgungsfreie Anlaufzeit in Monaten, Anlaufjahre mal 12, 0 wenn "keine"),',
+      '  "tilgungszuschuss_pct": number|null (KfW-Tilgungszuschuss in % des Kreditbetrags, nur wenn genannt),',
+      '  "foerderprogramm": string|null (z. B. "KfW 261", nur wenn genannt),',
       '  "rate_monat_eur": number|null (Monatsrate nach der Anlaufzeit),',
       '  "sondertilgung_pct": number|null (jaehrliches Sondertilgungsrecht in % des Darlehensbetrags),',
       '  "bereitstellungszins_pct_monat": number|null, "bereitstellungsfrei_monate": number|null,',
       '  "restschuld_ende_bindung_eur": number|null (laut Tilgungsplan, ohne Sondertilgungen)',
       '}'
     ],
-    zahlen: { darlehensbetrag_eur: [1000, 1e9], sollzins_pct: [0, 20], tilgung_pct: [0, 20], zinsbindung_jahre: [1, 40], tilgungsfrei_monate: [0, 120], auszahlungskurs_pct: [50, 110], sondertilgung_pct: [0, 100] }
+    zahlen: { darlehensbetrag_eur: [1000, 1e9], sollzins_pct: [0, 20], tilgung_pct: [0, 20], zinsbindung_jahre: [1, 40], tilgungsfrei_monate: [0, 120], auszahlungskurs_pct: [50, 110], sondertilgung_pct: [0, 100], tilgungszuschuss_pct: [0, 60] }
   },
   marktbericht: {
     einleitung: 'Aus dem folgenden Grundstuecksmarktbericht extrahiere die fuer eine Immobilienbewertung relevanten Daten als JSON.',

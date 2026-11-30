@@ -1631,6 +1631,8 @@ export const ReportOrchestrator = {
        BORIS oder die Nutzereingabe, mal Flaeche. Fehlt er, fehlt auch der
        Abschlag: kein Verfahren rechnet halb. */
     let erbbau = null;
+    let erbbauMpi = null;   /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026) */
+    let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
     if (ref && ref.leasehold) {
       try {
         /* Bodenwert: Bodenrichtwert mal Flaeche, bei einer ETW auf den
@@ -1660,7 +1662,7 @@ export const ReportOrchestrator = {
 
            Modellkonformitaet ist das Leitprinzip: wo die Quelle endet,
            endet die Rechnung, und jede Zahl traegt ihre Herkunft. */
-        let _zinsAmtlich = null, _zinsQuelle = null, _zinsHinweis = null;
+        let _zinsAmtlich = null, _zinsQuelle = null, _zinsHinweis = null, _zinsAusschuss = null;
         try {
           const _gAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.gemeinde_ags) || null;
           const _kAgs = (macroBundle && macroBundle.agsInfo && macroBundle.agsInfo.kreis_ags) || null;
@@ -1671,6 +1673,7 @@ export const ReportOrchestrator = {
             _zinsAmtlich = Number(_e.formel.wert);
             _zinsQuelle = _e.formel.bezeichnung || 'oertlicher Erbbauzinssatz';
             _zinsHinweis = _e.formel.hinweis || null;
+            _zinsAusschuss = _e.gaa_name || null;   /* v5340e4 */
           }
         } catch (e) { /* ohne amtlichen Satz rechnet die Vorgabe weiter */ }
         /* v3175 · eigene Angabe des Nutzers geht vor (wie bei Zins, Faktor und UK) - die App
@@ -1709,8 +1712,7 @@ export const ReportOrchestrator = {
           }
         } catch (e) { /* ohne Koeffizient rechnet die Formel weiter */ }
 
-        erbbau = Erbbaurecht.compute({
-
+        _erbEin = {
           volleigentum: _mv,
           bodenwert: _bwGesamt,
           restlaufzeit: ref.leasehold_years_left,
@@ -1718,18 +1720,31 @@ export const ReportOrchestrator = {
           objektart: ref.property_type,
           restnutzungsdauer: _rnd,
           zinssatzAngemessen: _zinsAmtlich,
+          /* v5320e3 · Kapitalisierung und Abzinsung mit dem Liegenschaftszins des Berichts (ImmoWertA 50.(2).1/.5) */
+          kapitalzins: (_wertParams && Number(_wertParams.lzs_pct) > 0) ? Number(_wertParams.lzs_pct) : null,
           entschaedigungPct: ref.leasehold_compensation_pct,   /* v3175: eigene Angabe, sonst § 27 ErbbauRG */
           koeffizient: _koeff,               /* v1342 */
           koeffizientQuelle: _koeffQuelle,
           koeffizientSpanne: _koeffSpanne,
-        });
+        };
+        erbbau = Erbbaurecht.compute(_erbEin);
+        /* v5300h2 · Marcel: „die marktpreisindikation auch mit dem parameter erbpacht ausführen".
+           Die Vergleichsangebote kennen kein Erbbaurecht (gemessen 11.09.2026: jede Schreibweise des
+           Parameters 400 „Unrecognized field", nur Volltext als Signal). Deshalb wird die Indikation
+           nach dem Abruf umgerechnet: § 50 ImmoWertV, ohne Restlaufzeit vorlaeufig ohne Bodenwert.
+           Ausgewiesen als „Marktpreisindikation für Volleigentum X, im Erbbaurecht Y". */
+        try {
+          const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
+          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
+        } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
+        if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen, ausschuss: _zinsEigen ? null : _zinsAusschuss };
 
         if (erbbau && erbbau.ok && _zinsAmtlich != null) {
           erbbau.annahmen.zinsQuelle = _zinsQuelle;
           erbbau.annahmen.zinsHinweis = _zinsHinweis;
           erbbau.hinweise.push(_zinsEigen
             ? `Der angemessene Erbbauzins von ${String(_zinsAmtlich).replace('.', ',')} % ist eine eigene Angabe.`
-            : `Der angemessene Erbbauzins von ${_zinsAmtlich.toFixed(1).replace('.', ',')} % ist oertlich erhoben (${_zinsQuelle}), nicht die bundesweite Marktmitte.`);
+            : `Der angemessene Erbbauzins von ${_zinsAmtlich.toFixed(1).replace('.', ',')} % stammt vom Gutachterausschuss vor Ort: ${_zinsQuelle}.`);   /* v5340e4 */
         }
         step(erbbau.ok
           ? `Erbbaurecht (${erbbau.weg === 'koeffizient' ? 'Koeffizient ' + _koeff : '\u00a7 50'}): Abschlag ${Math.round(erbbau.abschlag).toLocaleString('de-DE')} EUR (${erbbau.abschlagPct.toFixed(1)} %)`
@@ -1748,6 +1763,75 @@ export const ReportOrchestrator = {
       catch (e) { step('vergleichsmiete: fehler ' + e.message); }
     }
     let crossCheck = CrossCheckService.compute(ref, landValue, rent, valuation, _wertParams);
+    /* === v5300h2 · ERBBAURECHT AM FUEHRENDEN VERFAHREN (Marcel 30.11.2026, Habighorst 17) ===
+       Die erste Rechnung oben steht an der Marktpreisindikation, weil der Quercheck dort noch nicht
+       gerechnet ist. Massgeblich ist aber der Wert des fiktiven Volleigentums aus dem FUEHRENDEN
+       Verfahren (Sach-, Ertrags- oder Vergleichswert), mit dem Bodenwert, der in ihm steckt. Liegt er
+       vor, wird hier neu gerechnet. Fehlt die Restlaufzeit, gilt der vorlaeufige Weg ohne Bodenwert
+       (lib/erbbaurecht.js vorlaeufigOhneBodenwert), mit Hinweis statt stiller Volleigentumszahl. */
+    if (ref && ref.leasehold && _erbEin) {
+      try {
+        const _vf = Erbbaurecht.volleigentumAusQuercheck(crossCheck);
+        /* der Bodenwert, der im Verfahren steckt: _wertParams.bodenwert (crossCheck.bodenwert wird erst
+           weiter unten daraus gebaut), sonst der des Sachwerts. Gemessen an Bericht 624: ohne diese Zeile
+           rechnete das Erbbaurecht mit 125 x 750 = 93.750 statt dem angepassten 91.598 EUR. */
+        const _bwP = _wertParams && _wertParams.bodenwert;
+        const _bwCc = (_bwP && _bwP.vollstaendig !== false && Number(_bwP.wert) >= 0) ? Number(_bwP.wert)
+          : (crossCheck && crossCheck.sachwert && Number(crossCheck.sachwert.bodenwert_eur) >= 0 ? Number(crossCheck.sachwert.bodenwert_eur) : null);
+        const _ein2 = { ..._erbEin };
+        /* dieselbe Bodenwert-Korrektur fuer die Marktpreisindikation im Erbbaurecht (Bericht 626: 93.750 statt 91.598) */
+        if (_bwCc != null && erbbauMpi) {
+          try {
+            const _einM = { ..._erbEin, bodenwert: _bwCc, kapitalzins: (crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0) ? Number(crossCheck.ertragswert.lzs_pct) : _erbEin.kapitalzins };   /* v5320e3 */
+            const _c = Erbbaurecht.compute(_einM);
+            const _m = (_c && _c.ok) ? _c : Erbbaurecht.vorlaeufigOhneBodenwert(_einM);
+            if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = erbbauMpi.volleigentum_eur; erbbauMpi = _m; }
+          } catch (e) { /* bleibt die erste Rechnung */ }
+        }
+        if (_vf) _ein2.volleigentum = _vf.wert;
+        if (_bwCc != null) _ein2.bodenwert = _bwCc;
+        /* v5320e3 · der Liegenschaftszins, mit dem der Ertragswert tatsaechlich gerechnet ist (objektspezifisch angepasst, § 33) */
+        const _lzEw = crossCheck && crossCheck.ertragswert && Number(crossCheck.ertragswert.lzs_pct) > 0 ? Number(crossCheck.ertragswert.lzs_pct) : null;
+        if (_lzEw != null) _ein2.kapitalzins = _lzEw;
+        /* v5320e3 · Marcel 30.11.2026 zur Bewertungsfrage: „so wie es richtig ist". Kapitalisiert und abgezinst
+           wird mit dem Liegenschaftszins des Berichts (ImmoWertA 50.(2).1 und 50.(2).5). Liegt kein oertlicher
+           angemessener Erbbauzinssatz vor, gilt hilfsweise derselbe Liegenschaftszins (ImmoWertA 50.1). Damit
+           passen beide Saetze zueinander, und die Bodenwertverzinsung kann den Bodenwert nicht uebersteigen.
+           Vorher (bis v5300h2) § 193 Abs. 4 BewG, also Steuerbewertung, und 3,5 % Marktmitte. Herleitung und
+           Fundstellen: Dateien/Konzepte/Erbbaurecht-Bewertung-2026-11-30.md */
+        let _e2 = Erbbaurecht.compute(_ein2);
+        if (_e2 && _e2.ok) {
+          const _lzT = String(_e2.annahmen.kapitalzins).replace('.', ',');
+          _e2.annahmen.kapitalzinsQuelle = _e2.annahmen.kapitalzinsHerkunft === 'liegenschaftszins'
+            ? 'Liegenschaftszins des Berichts' : 'Näherung nach § 193 Abs. 4 BewG, kein Liegenschaftszins verfügbar';
+          _e2.hinweise.push('Kapitalisiert und abgezinst mit ' + _lzT + ' % (' + _e2.annahmen.kapitalzinsQuelle + ').');
+          if (_e2.annahmen.zinssatzAngemessenHerkunft === 'liegenschaftszins') {
+            _e2.hinweise.push('Für diesen Ort ist kein angemessener Erbbauzinssatz veröffentlicht. Angesetzt ist hilfsweise der Liegenschaftszins von '
+              + _lzT + ' %. Ein örtlicher Erbbauzinssatz des Gutachterausschusses rechnet genauer.');
+          }
+          if (_e2.weg !== 'koeffizient') _e2.hinweise.push('Finanzmathematischer Wert nach § 50 ImmoWertV ohne Marktanpassung, '
+            + 'weil für diesen Ort weder ein Erbbaurechtsfaktor noch ein Erbbaurechtskoeffizient des Gutachterausschusses vorliegt.');
+        }
+        if (_e2 && _e2.ok && _erbZinsSatz) {
+          _e2.annahmen.zinsQuelle = _erbZinsSatz.quelle;
+          _e2.annahmen.zinsHinweis = _erbZinsSatz.hinweis;
+          if (_erbZinsSatz.ausschuss) _e2.annahmen.zinsAusschuss = _erbZinsSatz.ausschuss;   /* v5340e4 */
+          _e2.hinweise.push(_erbZinsSatz.eigen
+            ? 'Der angemessene Erbbauzins von ' + String(_erbZinsSatz.wert).replace('.', ',') + ' % ist eine eigene Angabe.'
+            : 'Der angemessene Erbbauzins von ' + Number(_erbZinsSatz.wert).toFixed(1).replace('.', ',') + ' % stammt vom Gutachterausschuss vor Ort: ' + _erbZinsSatz.quelle + '.');   /* v5340e4 */
+        }
+        if (!(_e2 && _e2.ok)) _e2 = Erbbaurecht.vorlaeufigOhneBodenwert(_ein2) || _e2;
+        if (_e2) {
+          _e2.basis = _vf ? _vf.basis : 'marktpreisindikation';
+          _e2.volleigentum_eur = _ein2.volleigentum != null ? Math.round(Number(_ein2.volleigentum)) : null;
+          erbbau = _e2;
+          if (crossCheck) crossCheck.erbbaurecht = _e2;
+          step(_e2.ok
+            ? 'Erbbaurecht am ' + _e2.basis + ': ' + (_e2.vorlaeufig ? 'vorlaeufig ohne Bodenwert' : (_e2.weg === 'koeffizient' ? 'Koeffizient' : 'Paragraf 50')) + ', Wert ' + Math.round(_e2.erbbaurechtswert).toLocaleString('de-DE') + ' EUR'
+            : 'Erbbaurecht am fuehrenden Verfahren: nicht rechenbar (fehlt: ' + (_e2.fehlt || []).join(', ') + ')');
+        }
+      } catch (e) { step('erbbaurecht (fuehrend): fehler ' + e.message); }
+    }
     /* v2988 · Sanierungskosten: welche Regel gilt - im Bericht offen, nicht still */
     try {
       if (crossCheck && ref.san_status) {
@@ -1857,6 +1941,8 @@ export const ReportOrchestrator = {
           + 'und sind in dieser Marktpreisindikation nicht enthalten.',
       };
       step('quercheck: nicht im Umfang (Stufe ' + _stufe + ')');
+      /* v5300h2 · unter Stufe 3 kein Erbbaurecht am Sachwert (der waere sonst durch die Hintertuer im Bericht) */
+      if (erbbau && erbbau.basis && erbbau.basis !== 'marktpreisindikation') erbbau = erbbauMpi;
     }
     /* v3175 · PLZ-Abweichung beim Geocoding sichtbar machen (Bewertung und Quercheck) */
     if (_plzHinweis) {
@@ -2035,6 +2121,7 @@ export const ReportOrchestrator = {
          Unterschied; wer nur eine gekuerzte Zahl sieht, fragt sich, warum
          sie so niedrig ist. */
       erbbaurecht: erbbau,
+      erbbaurecht_mpi: erbbauMpi,   /* v5300h2 */
       /* v1321: der Marktkontext - vermietet gegen frei, Energieklassen-
          Spreizung, Angebotsrendite, Erbbaurechts-Anteil. Alles aus
          KPI-Abrufen, also gratis. Was die Datenlage nicht hergibt,
@@ -2088,6 +2175,8 @@ export const ReportOrchestrator = {
         ],
       },
     };
+    /* v5340e4 · Rechenweg des Erbbaurechts Zeile fuer Zeile (Web, PDF, Profi-Bericht) */
+    try { Erbbaurecht.rechenwegAnhaengen(payload); } catch (e) { step('erbbaurecht rechenweg: fehler ' + e.message); }
 
     // 9) KI-Report (im Schnell-Modus uebersprungen -> kein OpenAI-Mehrfach-Call)
     let report;

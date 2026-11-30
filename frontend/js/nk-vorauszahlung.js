@@ -36,12 +36,14 @@
     var n = parseFloat(s);
     return isFinite(n) ? n : null;
   }
+  /* v5350t3 · Spiegel von viviMapping.ulJahr: zuerst #umlagef (Vorauszahlung der Mieter, im UI per V187 = Summe der Kostenfelder / 12).
+     Stimmen beide nicht überein (Import schrieb nur umlagef, Parkstr. 9: 143,92 €/Monat gegen Grundsteuer 336 €/Jahr), gilt umlagef. */
   function ulJahr(d) {
-    var s = 0, hat = false;
-    UL_FELDER.forEach(function (k) { var n = zahl(d && d[k]); if (n != null) { s += n; hat = true; } });
-    if (hat && s > 0) return s;
     var m = zahl(d && d.umlagef);
-    return m != null && m > 0 ? m * 12 : 0;
+    if (m != null && m > 0) return m * 12;
+    var s = 0;
+    UL_FELDER.forEach(function (k) { var n = zahl(d && d[k]); if (n != null) s += n; });
+    return s > 0 ? s : 0;
   }
   function liste(d) {
     if (!ARTEN_MIT_EINHEITEN[String((d && d.objart) || '').toUpperCase()]) return [];

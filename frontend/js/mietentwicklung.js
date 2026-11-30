@@ -405,6 +405,7 @@ window.MietEntwicklung = (function() {
 
     var rows = [];
     var btj = Math.max(1, Math.round(_v('btj', 15)));
+    if (typeof window.dpBtjEffektiv === 'function') btj = window.dpBtjEffektiv(btj);   /* v5290f5 · wie die Projektion (calc.js) */
     var anz = Math.max(0, Math.round(_v('me_anz', 0)));
     var intv = Math.max(1, Math.round(_v('me_int', 1)));
 
@@ -503,6 +504,7 @@ window.MietEntwicklung = (function() {
      Dieselbe Kurve wie Projektion und Steuer (beide lesen factor). */
   function _bestandTabelle(wrap, off) {
     var by = _basisJahr(), cy = by + off, btj = Math.max(1, Math.round(_v('btj', 15)));
+    if (typeof window.dpBtjEffektiv === 'function') btj = window.dpBtjEffektiv(btj);   /* v5290f5 */
     var nkm_m = _v('nkm', 0), ze_m = _v('ze', 0), inc = appliesToZE();
     var E = window.DpErhoehungen, alle = (E && E.alle) ? E.alle() : [];
     var fE = function (n) { return Math.round(n || 0).toLocaleString('de-DE') + ' €'; };
