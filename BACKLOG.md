@@ -31,6 +31,10 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **Vor dem nächsten Anlauf:** mit Marcel abstimmen, wie es in der App aussehen soll (Demo zeigen, nicht direkt bauen).
 - **29.11.2026 · zweiter Anlauf als Demo auf Staging (E1, v5180e1 bis v5180e1d), wartet auf Marcels Abnahme:** Vorschau `eigennutzer` (Admin, Freigabeliste), Umschalter im Reiter Objekt, acht Reiter mit ECHTEN Objektdaten (Darlehen, Zins, Tilgung, Restschuld, Anschluss aus dem Reiter Finanzierung, Wert aus dem Marktbericht Stufe 3 des Objekts mit Rechenweg, Region, Markt am Ort, Umfeld), Förderung mit Bedingungsprüfung und Ratenwirkung (KfW-Zins eintragen), Haus-Bericht aus dem Objekt (16 Seiten, Druck im Browser). Selbst genutzte Objekte fallen aus den Portfolio-Summen. Demo-Objekt „Demo Eigenheim“ (2026-1203, Musterweg 5 Kirchlengern). Muster: `Dateien/Konzepte/Eigennutzer-Bericht-Muster/app-e1/`. Nicht auf Prod.
 
+- **30.11.2026 · F4 v5270f4 (`de7833ccb`, Staging):** die 6 Fragen umgesetzt, Haus-Score auf der Objektkarte, Sortierung „Score“/„Nutzung“ und Filter „Nutzung zeigen“, Zustand nach genauen Modernisierungspunkten. Wartet auf Marcels Abnahme, dann Prod (vorher Prod-Demokonto auf `_nutzung=eigen` messen).
+- **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
+- **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
+
 ## → Offen aus dem 26.11.2026 (Weitermachen + Marcel entscheidet)
 
 **Eigennutzer-Check (KK6, v5130kk6, Staging, hinter Vorschau `eigennutzer`):**
