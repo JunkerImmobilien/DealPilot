@@ -3575,7 +3575,7 @@ async function extractExpose(text, opts) {
     'Extrahiere folgende Felder als JSON. Wenn ein Feld nicht im Text steht: weglassen oder null.',
     '',
     'FELDER:',
-    '  - adresse: vollständige Adresse als String (z.B. "Dresdenstraße 116, 32052 Herford")',
+    '  - adresse: vollständige Adresse DES ANGEBOTENEN OBJEKTS als String (z.B. "Dresdenstraße 116, 32052 Herford"). Steht sie im Kopf des Exposés neben "Eigentümer"/"Objekt", ist das die Objektanschrift. Nie die Anschrift des Maklerbüros oder des angeschriebenen Interessenten. Nennt das Exposé keine Straße, dann nur "PLZ Ort" und nie einen Stadtteil oder eine Überschrift als Straße',   /* v5430q1 */
     '  - plz: Postleitzahl als STRING mit 5 Ziffern, führende Null behalten (z.B. "04275")',
     '  - ort: Stadt/Gemeinde',
     '  - kaufpreis: Zahl in Euro, ohne Währungssymbol (z.B. 285000)',
@@ -3766,7 +3766,7 @@ async function extractMarketData(text, opts) {
     'Extrahiere folgende Felder als JSON. Wenn ein Feld nicht im Text steht: weglassen oder null.',
     '',
     'KERNFELDER:',
-    '  - adresse: vollständige Adresse als String',
+    '  - adresse: vollständige Adresse des bewerteten Objekts als String. Nennt das Dokument keine Straße, dann nur "PLZ Ort" und nie einen Stadtteil als Straße',   /* v5430q1 */
     '  - plz: STRING mit 5 Ziffern, führende Null behalten (z.B. "04275")',
     '  - ort: Stadt/Gemeinde',
     '  - objektart: einer von "Wohnung","Eigentumswohnung","Einfamilienhaus","Mehrfamilienhaus","Reihenhaus","Doppelhaushälfte"',

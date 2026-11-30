@@ -1873,14 +1873,24 @@
     ds2_zustand: ['neubau','gut','normal','renovierungsbeduerftig','stark_sanierungsbeduerftig']   /* v3049 */
   };
   function validEnum(id, v) { if (v == null) return null; var t = String(v).trim().toLowerCase().replace(/\s+/g,'_'); var a = DS2_ENUMS[id]; return (a && a.indexOf(t) >= 0) ? t : null; }
+  /* v5430q1 · Marcel 30.11.2026: „die straße wird nicht ausgelesen“. Gemessen am Testexposé 1: fehlte
+     die Straße im Text an die KI, schrieb sie den Stadtteil aus der Überschrift als „adresse“, und hier
+     wurde er ungeprüft zur Straße („Bad Oeynhausen-Südstadt“ in qc_str). Eine Straße hat eine Hausnummer
+     oder ein Straßenwort, sonst bleibt das Feld leer und der Nutzer trägt sie ein. Dieselbe Prüfung für
+     Exposé und Marktbericht. */
+  /* nur eindeutige Straßenwörter: „-feld“, „-berg“, „-hof“ enden auch Ortsnamen (Bielefeld-Sennestadt) */
+  var _STRASSE_RE = /(stra(ss|ß)e|str\.|str$|weg|allee|gasse|platz|ring|damm|ufer|chaussee|pfad|steig|stieg|promenade)(\b|$)/i;
+  function _adresseZeilen(adresse, S) {
+    var s0 = String(adresse || '').split(',')[0].trim();
+    if (!s0 || /^\d{5}\b/.test(s0)) return;                 // nur PLZ und Ort, keine Straße
+    var m = s0.match(/^(.+?)\s+(\d+\w*)$/);
+    if (m) { addRow('str', 'Straße', m[1], m[1], S, 'input'); addRow('hnr', 'Hausnummer', m[2], m[2], S, 'input'); return; }
+    if (_STRASSE_RE.test(s0)) addRow('str', 'Straße', s0, s0, S, 'input');
+  }
   function mergeMarket(d) {
     var S = 'Marktbericht';
     // Adresse → str/hnr + plz/ort
-    if (d.adresse) {
-      var s0 = String(d.adresse).split(',')[0].trim(), m = s0.match(/^(.+?)\s+(\d+\w*)$/);
-      if (m) { addRow('str', 'Straße', m[1], m[1], S, 'input'); addRow('hnr', 'Hausnummer', m[2], m[2], S, 'input'); }
-      else addRow('str', 'Straße', s0, s0, S, 'input');
-    }
+    if (d.adresse) _adresseZeilen(d.adresse, S);
     addRow('plz', 'PLZ', d.plz, d.plz, S, 'input'); addRow('ort', 'Ort', d.ort, d.ort, S, 'input');
     addRow('wfl', 'Wohnfläche', d.wohnflaeche, d.wohnflaeche, S, 'input'); addRow('baujahr', 'Baujahr', d.baujahr, d.baujahr, S, 'input');
     addRow('zimmer', 'Zimmer', d.zimmer, d.zimmer, S, 'input');
@@ -1961,11 +1971,7 @@
   }
   function mergeExpose(d) {
     var S = 'Exposé';
-    if (d.adresse) {
-      var s0 = String(d.adresse).split(',')[0].trim(), m = s0.match(/^(.+?)\s+(\d+\w*)$/);
-      if (m) { addRow('str', 'Straße', m[1], m[1], S, 'input'); addRow('hnr', 'Hausnummer', m[2], m[2], S, 'input'); }
-      else addRow('str', 'Straße', s0, s0, S, 'input');
-    }
+    if (d.adresse) _adresseZeilen(d.adresse, S);
     addRow('plz', 'PLZ', d.plz, d.plz, S, 'input'); addRow('ort', 'Ort', d.ort, d.ort, S, 'input');
     addRow('wfl', 'Wohnfläche', d.wohnflaeche, d.wohnflaeche, S, 'input'); addRow('baujahr', 'Baujahr', d.baujahr, d.baujahr, S, 'input');
     addRow('zimmer', 'Zimmer', d.zimmer, d.zimmer, S, 'input');

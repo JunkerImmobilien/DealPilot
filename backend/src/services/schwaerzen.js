@@ -35,6 +35,15 @@ const STOP_WE = '(?!(?:Familie|Fam|Herr|Herrn|Frau|Eheleute|Hr|Fr|Nr|Nummer|Erdg
 const NOMEN_WE = String.raw`(?![A-ZÄÖÜ][a-zäöüß]*(?:ung|ungen|heit|keit|schaft|tion|kosten|arbeiten|maßnahmen?|umlage|beschluss)\b)`;
 const NAME_WE = STOP_WE + NOMEN_WE + W + '(?:\\s*/\\s*' + W + ')*';
 const DATUM = '\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{2,4}';
+/* v5430q1 · Marcel 30.11.2026: „beim quickcheck liest er das expose nicht richtig aus. die straße
+   wird nicht ausgelesen“. Gemessen am Testexposé 1: „Eigentümer: Vorname Nachname  Musterstr. 1
+   32547 Ort“ (Text aus pdf.js, Wörter nur durch Leerzeichen getrennt) → rolle_name nahm
+   „Musterstr“ als drittes Namenswort, an die KI ging „Eigentümer: [Name]. 1 32547 Ort“. Die
+   Objektanschrift war weg, die KI schrieb danach den Stadtteil aus der Überschrift als Adresse.
+   Ein Namenswort ist deshalb nie ein Straßenwort und steht nie vor einer Hausnummer. Das Wort muss
+   ganz enden (kein Zurückweichen auf „Musterst“ vor dem „r“). */
+const STRASSE_WORT = '(?![A-ZÄÖÜ][a-zäöüß\\-]*(?:straße|strasse|str|weg|allee|gasse|platz|ring|damm|ufer|chaussee|pfad)(?![a-zäöüß]))';
+const W_NAME = STRASSE_WORT + '(?!(?:Am|An|Auf|Im|In|Zum|Zur|Hinter|Unter|Bei)\\b)' + W +'(?![a-zäöüßA-ZÄÖÜ\\-])(?!\\.?\\s*\\d)';
 
 const REGELN = [
   // Grundbuch: „Müller, Erika, geb. Schmidt, …" → „Nachname, Vorname" vor jedem „geb."
@@ -58,12 +67,19 @@ const REGELN = [
   // sollen nicht an die KI. Nur nach einer Rollenbezeichnung - ein Strassen- oder Firmenname
   // ohne Rolle davor bleibt stehen.
   { name: 'rolle_name',
-    re: new RegExp('\\b((?:Ihr(?:e)?\\s+)?(?:Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Makler(?:in)?|Berater(?:in)?|Verkäufer(?:in)?|Eigentümer(?:in)?|Vermieter(?:in)?|Mieter(?:in)?|Verwalter(?:in)?|Sachbearbeiter(?:in)?)\\s*:?\\s+)(?!\\[)' + W + '\\s+' + W + '(?:\\s+' + W + ')?(?=[\\s,.;)]|$)', 'g'),
+    re: new RegExp('\\b((?:Ihr(?:e)?\\s+)?(?:Ansprechpartner(?:in)?|Kontaktperson|Kontakt|Makler(?:in)?|Berater(?:in)?|Verkäufer(?:in)?|Eigentümer(?:in)?|Vermieter(?:in)?|Mieter(?:in)?|Verwalter(?:in)?|Sachbearbeiter(?:in)?)\\s*:?\\s+)(?!\\[)' + W_NAME + '\\s+' + W_NAME + '(?:\\s+' + W_NAME + ')?(?=[\\s,.;)]|$)', 'g'),
     ersatz: (m, p1) => p1 + '[Name]' },
   // Anrede + Name (bis drei Wörter, Titel erlaubt)
   { name: 'anrede',
-    re: new RegExp('\\b(Herrn?|Frau|Eheleute|Notarin|Notar)\\s+((?:Dr\\.|Prof\\.|Dipl\\.-[A-Za-z]+\\.?)\\s*)*' + W + '(?:\\s+(?:und\\s+)?' + W + '){0,3}', 'g'),
+    re: new RegExp('\\b(Herrn?|Frau|Eheleute|Notarin|Notar)\\s+((?:Dr\\.|Prof\\.|Dipl\\.-[A-Za-z]+\\.?)\\s*)*' + W_NAME + '(?:\\s+(?:und\\s+)?' + W_NAME + '){0,3}', 'g'),
     ersatz: (m, p1) => p1 + ' [Name]' },
+  // v5430q1 · Empfängeranschrift eines Briefs ohne Komma: „Herrn [Name]  Musterstr. 9  12345 Musterort“
+  // (Anschreiben vor dem Exposé, Text aus pdf.js). Bis v5430q1 fraß „anrede“ das Straßenwort mit, die
+  // Hausnummer und der Ort blieben stehen. Jetzt fällt die ganze Privatanschrift. Hinter einer ROLLE
+  // („Eigentümer: [Name]  Musterstr. 1 …“) bleibt die Anschrift stehen: im Exposé ist es die des Objekts.
+  { name: 'anschrift_nach_anrede',
+    re: /(\b(?:Herrn?|Frau|Eheleute)\s+\[Name\])[ \t,]+[A-ZÄÖÜ][^\n,]{2,40}?\s?\d+\s?[a-zA-Z]?(?:\s*-\s*\d+)?[ \t,]+\d{5}[ \t]+[A-ZÄÖÜ][A-Za-zäöüß.\-]+(?: [A-ZÄÖÜ][A-Za-zäöüß.\-]+)?/g,
+    ersatz: (m, p1) => p1 + ', [Anschrift]' },
   // v3089 · Eigentümer in WEG-Protokollen: „der Wohnung Albers/Kowalski", „den Wohnungen
   // Petersen und Meyer". Gemessen 02.11.2026 an einem echten Protokoll: diese Namen blieben stehen,
   // weil kein Signalwort (Herr, Frau, Eheleute) davorsteht. Lage- und Nummernwörter sind ausgenommen.
