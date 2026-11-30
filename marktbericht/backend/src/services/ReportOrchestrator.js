@@ -1619,6 +1619,7 @@ export const ReportOrchestrator = {
        BORIS oder die Nutzereingabe, mal Flaeche. Fehlt er, fehlt auch der
        Abschlag: kein Verfahren rechnet halb. */
     let erbbau = null;
+    let erbbauMpi = null;   /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026) */
     let _erbEin = null, _erbZinsSatz = null;   /* v5300h2 · fuer die zweite Rechnung am fuehrenden Verfahren */
     if (ref && ref.leasehold) {
       try {
@@ -1712,6 +1713,15 @@ export const ReportOrchestrator = {
           koeffizientSpanne: _koeffSpanne,
         };
         erbbau = Erbbaurecht.compute(_erbEin);
+        /* v5300h2 · Marcel: „die marktpreisindikation auch mit dem parameter erbpacht ausführen".
+           Die Vergleichsangebote kennen kein Erbbaurecht (gemessen 11.09.2026: jede Schreibweise des
+           Parameters 400 „Unrecognized field", nur Volltext als Signal). Deshalb wird die Indikation
+           nach dem Abruf umgerechnet: § 50 ImmoWertV, ohne Restlaufzeit vorlaeufig ohne Bodenwert.
+           Ausgewiesen als „Marktpreisindikation für Volleigentum X, im Erbbaurecht Y". */
+        try {
+          const _m = (erbbau && erbbau.ok) ? { ...erbbau } : Erbbaurecht.vorlaeufigOhneBodenwert(_erbEin);
+          if (_m) { _m.basis = 'marktpreisindikation'; _m.volleigentum_eur = _mv != null ? Math.round(Number(_mv)) : null; erbbauMpi = _m; }
+        } catch (e) { /* ohne Umrechnung bleibt die Indikation Volleigentum, mit Hinweis im Text */ }
         if (_zinsAmtlich != null) _erbZinsSatz = { wert: _zinsAmtlich, quelle: _zinsQuelle, hinweis: _zinsHinweis, eigen: _zinsEigen };
 
         if (erbbau && erbbau.ok && _zinsAmtlich != null) {
@@ -1897,6 +1907,8 @@ export const ReportOrchestrator = {
           + 'und sind in dieser Marktpreisindikation nicht enthalten.',
       };
       step('quercheck: nicht im Umfang (Stufe ' + _stufe + ')');
+      /* v5300h2 · unter Stufe 3 kein Erbbaurecht am Sachwert (der waere sonst durch die Hintertuer im Bericht) */
+      if (erbbau && erbbau.basis && erbbau.basis !== 'marktpreisindikation') erbbau = erbbauMpi;
     }
     /* v3175 · PLZ-Abweichung beim Geocoding sichtbar machen (Bewertung und Quercheck) */
     if (_plzHinweis) {
@@ -2075,6 +2087,7 @@ export const ReportOrchestrator = {
          Unterschied; wer nur eine gekuerzte Zahl sieht, fragt sich, warum
          sie so niedrig ist. */
       erbbaurecht: erbbau,
+      erbbaurecht_mpi: erbbauMpi,   /* v5300h2 */
       /* v1321: der Marktkontext - vermietet gegen frei, Energieklassen-
          Spreizung, Angebotsrendite, Erbbaurechts-Anteil. Alles aus
          KPI-Abrufen, also gratis. Was die Datenlage nicht hergibt,

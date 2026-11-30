@@ -1664,6 +1664,16 @@ function render(out) {
   // KPIs
   const mv = d.valuation.market_value || {}, y = d.valuation.yield || {}, inp = d.valuation.inputs || {};
   $('kMv').textContent = fmt(mv.estimated, ' €');
+  /* v5300h2 · Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026): Volleigentum X, im Erbbaurecht Y */
+  try {
+    var _ebm = d.erbbaurecht_mpi, _kv = $('kMv'), _alt = document.getElementById('kMvErb');
+    if (_alt) _alt.remove();
+    if (_ebm && _ebm.ok && _kv && _kv.parentNode) {
+      var _z = document.createElement('div'); _z.id = 'kMvErb'; _z.className = 'sp';
+      _z.textContent = 'für Volleigentum ' + fmt(mv.estimated, ' €') + ', im Erbbaurecht ' + fmt(Math.round(_ebm.erbbaurechtswert), ' €') + (_ebm.vorlaeufig ? ' (vorläufig)' : '');
+      _kv.parentNode.appendChild(_z);
+    }
+  } catch (e) { /* nur Anzeige */ }
   /* v2273 · Dezimalkomma (stand „3.83 %“, „26.1“) */
   $('kYield').textContent = (y.gross_yield_pct != null ? String(y.gross_yield_pct).replace('.', ',') : '–') + ' %';
   $('kFactor').textContent = y.rent_multiplier != null ? String(y.rent_multiplier).replace('.', ',') : '–';
@@ -4004,6 +4014,13 @@ async function exportPdf(out) {
   doc.setFontSize(12.5); doc.setTextColor(...C.range); doc.setFont('helvetica', 'normal');
   if (mv.low != null && mv.high != null)
     doc.text(euro(mv.low) + '  –  ' + euro(mv.high) + (mv.basis_median_sqm ? '   ·   ' + Math.round(mv.basis_median_sqm).toLocaleString('de-DE') + ' €/m²' : ''), LX, 247);
+  /* v5300h2 · Marktpreisindikation im Erbbaurecht */
+  if (d.erbbaurecht_mpi && d.erbbaurecht_mpi.ok) {
+    doc.setFontSize(9.5); doc.setTextColor(...C.range);
+    doc.text('Marktpreisindikation für Volleigentum ' + euro(mv.estimated) + ', im Erbbaurecht ' + euro(Math.round(d.erbbaurecht_mpi.erbbaurechtswert))
+      + (d.erbbaurecht_mpi.vorlaeufig ? ' (vorläufig)' : ''), LX, 252.5);
+    doc.setFontSize(12.5);
+  }
   // Aussagekraft-Pille (Mockup: y255.2, h8.6)
   if (mv.confidence_pct != null) {
     const pl = 'Aussagekraft: ' + mv.confidence_label + ' · ' + mv.confidence_pct + ' %';

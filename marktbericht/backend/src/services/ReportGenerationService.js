@@ -486,7 +486,30 @@ async function callOpenAI(payload, opts = {}) {
 
   console.log(`[openai] ${Object.keys(okById).length}/${CHAPTER_GROUPS.length} Gruppen ok nach ${Date.now() - tStart}ms`);
   if (!merged) throw new Error('Leere OpenAI-Antwort (alle Gruppen)');
-  return { text: merged, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
+  return { text: erbbauSatzSichern(merged, payload.erbbaurecht) /* v5300h2 */, ki_text_pruefung: { version: 'v2670', basis: _F.werte, zaehl: _F.zaehl, gruppen: _pruefProt } };
+}
+
+/* === v5300h2 · DAS ERBBAURECHT MUSS IM TEXT STEHEN (Habighorst 17, Bericht 625) ===
+   Der Prompt verlangt es (g1/g3 „DAS MUSS IM TEXT VORKOMMEN"), gpt-4.1-mini liess es trotzdem weg.
+   Fehlt das Wort, setzt diese Stelle einen festen Absatz ans Ende von Kapitel A, mit den gerechneten
+   Zahlen und ohne KI. Gedankenstriche und Semikolons kommen darin nicht vor. */
+function erbbauSatzSichern(md, eb) {
+  if (!md || !eb || !eb.ok || /erbbau/i.test(md)) return md;
+  const e = (n) => Math.round(Number(n)).toLocaleString('de-DE') + ' €';
+  const BN = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
+  const basis = BN[eb.basis] || 'Marktwert';
+  const satz = eb.vorlaeufig
+    ? 'Das Grundstück steht im Erbbaurecht. Der Bodenwert von ' + e(eb.teile.bodenwert) + ' gehört dem '
+      + 'Erbbaurechtsgeber und ist nicht enthalten. Vorläufig ergibt sich ohne Bodenwertanteil ein Wert des '
+      + 'Erbbaurechts von ' + e(eb.erbbaurechtswert) + '. Mit Erbbauzins und Restlaufzeit lässt er sich genauer bestimmen.'
+    : 'Das Grundstück steht im Erbbaurecht. Aus dem ' + basis + ' bei Volleigentum von ' + e(eb.volleigentum_eur)
+      + ' ergibt sich nach § 50 ImmoWertV ein Wert des Erbbaurechts von ' + e(eb.erbbaurechtswert) + ', das sind '
+      + String(Math.round(eb.abschlagPct * 10) / 10).replace('.', ',') + ' % weniger. '
+      + (eb.teile && eb.teile.zinsVertragEur != null ? 'Vereinbart sind ' + e(eb.teile.zinsVertragEur) + ' Erbbauzins im Jahr'
+        + (eb.annahmen && eb.annahmen.restlaufzeit ? ' bei rund ' + Math.round(eb.annahmen.restlaufzeit) + ' Jahren Restlaufzeit' : '') + '. ' : '')
+      + 'Für Finanzierung und Wiederverkauf ist das Erbbaurecht ein wesentlicher Punkt.';
+  const i = md.search(/\n#+\s*B\)/);
+  return i > 0 ? md.slice(0, i).replace(/\s+$/, '') + '\n\n' + satz + '\n' + md.slice(i) : md + '\n\n' + satz + '\n';
 }
 
 async function callOneGroup(userMsg) {

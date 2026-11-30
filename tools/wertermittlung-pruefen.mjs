@@ -1913,6 +1913,13 @@ try {
   const am0 = CCS.aussenanlagenModell({ hinweis: 'Außenanlagen von im Regelfall 6 % (4 bis 8 %).' }, {});
   pruefe('B', 'B-AUS2', 'ohne eigenen Ansatz: Satz „unter dem Modell“', am0 && !am0.angesetzt && /unter dem Modell/.test(am0.satz), am0 && am0.satz);
   pruefe('B', 'B-AUS3', 'Satz ohne Angabe im Modell: keine Auskunft', CCS.aussenanlagenModell({ modellansaetze: { aussenanlagen_prozent: 'Zeitwerte' } }, {}) === null, '');
+  /* Marktpreisindikation im Erbbaurecht (Marcel 30.11.2026, gilt allgemein): die Angebote sind Volleigentum,
+     die Umrechnung ist § 50 am Volleigentumswert der Indikation, ohne Restlaufzeit vorlaeufig ohne Bodenwert. */
+  const mpi = EB.compute({ volleigentum: 431000, bodenwert: 91598, restlaufzeit: 82, erbbauzins: 1000, objektart: 'efh', restnutzungsdauer: 63 });
+  const mpiSoll = 431000 - 91598 + mpi.teile.zinsvorteil - mpi.teile.heimfallabschlag;
+  pruefe('B', 'B-ERB7', 'Marktpreisindikation 431.000 im Erbbaurecht (Habighorst 17): Volleigentum − Bodenwert + Zinsvorteil − Heimfall', mpi.ok && Math.abs(mpi.erbbaurechtswert - mpiSoll) < 0.01 && Math.round(mpi.erbbaurechtswert) === 415990, String(Math.round(mpi.erbbaurechtswert)));
+  const mpiV = EB.vorlaeufigOhneBodenwert({ volleigentum: 431000, bodenwert: 91598, erbbauzins: 1000 });
+  pruefe('B', 'B-ERB8', 'Marktpreisindikation ohne Restlaufzeit: 431.000 − 91.598 = 339.402, Zinsvorteil nur genannt', mpiV && mpiV.erbbaurechtswert === 339402 && /2\.206 €/.test(mpiV.hinweise.join(' ')), mpiV ? String(mpiV.erbbaurechtswert) : 'null');
   E.B.faelle++;
   offen('A', 'A-ERB2', 'amtliches Anwendungsbeispiel zum finanzmathematischen Weg (ImmoWertA zu § 50) fehlt im Repo, Formel gegen Handrechnung geprueft');
 } catch (e) { pruefe('B', 'B-ERB0', 'Erbbaurecht-Abschnitt', false, e.message); }
