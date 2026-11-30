@@ -90,3 +90,22 @@ Anlass: Dritter Prüfbericht zu D5, Befund F-C. Die Haus-Regel einer Mietspiegel
 | 15084355 | Naumburg (Saale) | ausgeschlossen | Fortschreibung 2026 S. 3 Tabellenkopf: „Der Mietspiegel der Stadt Naumburg (Saale) gilt nur für Wohnungen im Geschosswoh | https://www.naumburg.de/de/datei/anzeigen/id/109674,1164/fortschreibung_qualifizierter_mietspiegel_naumburg_+_bad_koesen_2026-2028.pdf |
 | 16052000 | Gera | ausgeschlossen | S. 5 Anwendungsbereich: „Der Mietspiegel findet keine Anwendung auf: … Wohnungen in Einfamilienhäusern“ | https://cms.gera.de/fileadmin/gera_de/Stadtverwaltung/3000/3100_Sozialamt/Dokumente/Dokumente/2026_Mietspiegel_Gera.pdf |
 | 16054000 | Suhl | ausgeschlossen | S. 6 Anwendungsbereich: „Der Mietspiegel gilt nicht für Ein- und Zweifamilienhäuser“ | https://www.suhl.eu/_files/ugd/b4a114_6fe15c80d2e7451cb1cefd9c5257fd2b.pdf |
+## Nachtrag R7 (30.11.2026, v5500r7)
+
+Marcels Auftrag lautete: „recherchier das und setz es so um, dass es richtig ist“. Der Maßstab dafür:
+- **ausgeschlossen** nur, wo der Wortlaut die ANWENDUNG ausschließt („ausgenommen“, „gilt nicht“, „gilt nur für … Mehrfamilienhäuser“, „nicht anzuwenden“, „Keine Anwendung“).
+- **orientierung**, wo nur die Erhebungsdaten fehlen („blieben unberücksichtigt“, „nicht erfasst“, „nicht in die Erhebung“, „enthält keine“), gestützt auf BGH VIII ZR 58/08.
+
+Umgestellt auf `orientierung` (22):
+- Wolfsburg, Lingen, Velbert, Dortmund
+- Rhein-Erft-Kreis (9)
+- Euskirchen, Weilerswist
+- Rheinisch-Bergischer Kreis (5)
+- Bünde, Vlotho, Herford, Hiddenhausen
+- Deggendorf
+
+Wo der Beleg nur Einfamilienhäuser nennt, bleibt `gilt_fuer` [efh, dhh, rh] erhalten. Für Wohnungen im ZFH gilt der Mietspiegel dann direkt. Löhne bleibt `ausgeschlossen` für efh/dhh/rh („Keine Anwendung“), ZFH gilt. Bremen hat jetzt den Wortlaut von S. 11 Tab. 4 als Beleg.
+
+Offen: Warendorf hat einen eigenen EFH-Mietspiegel (S. 19, Kapitel 3), der noch zu ernten ist.
+
+Einzelheiten und Haus-Check-Tabelle: `Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md`. Den Maßstab bewacht `tools/dhh-pruefen.mjs` Abschnitt K.

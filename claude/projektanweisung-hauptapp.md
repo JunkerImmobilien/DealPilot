@@ -46287,3 +46287,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Ersatzklasse ab 180 m² (Schwelle −15 %, bis 300 m²)
   - ZFH-Faktor 1,05 bei Einliegerwohnung
   - MFH mit 2 WE als Zweifamilienhaus nach Anlage 3?
+
+## Rollout-Journal · 30.11.2026 abends — v5500r7 Fachfragen DHH/ZFH (1.0.288)
+
+- **Was:** Ersatzklasse ab 180 m² mit Größenverhältnis des Kreises (naeherung.js, Zensus-SQL mit Kreiszeilen); ZFH-Faktor 1,05 nur NHK 1.xx, Haus mit 2 Wohnungen = ZFH (CrossCheckService _istZfh); MFH 2 WE Verwaltung einmal (ErtragswertService, bwk-profil); 22 Mietspiegel-Hausregeln ausgeschlossen → orientierung, Löhne nur EFH, App liest haus_regel_je_typ (werte.js, potenzial.js); dhh-pruefen Abschnitt K.
+- **Commit:** staging 3d7cc7d9b · Prod Cherry-Pick 825c38e19 (index.html main-Stand + 2 Buster) und 12069747f (1.0.288) · Rückmerge 5056cacad (-s ours) und 6d600a481 (version.json).
+- **Nachweis:** dhh-pruefen RC 0 (staging, main mit 2 × OFFEN R2), 9 + 1 Gegenproben einzeln rot; wertermittlung, mietpotenzial 318, einzelcheck, objekt-mapper, score-ketten, flow-berechnen, vorschau, hauscheck, eigennutzer, mietspiegel-werte, buster-ebenen, saat --basislinie grün. Prod-Route: Hiddenhausen ZFH Mietspiegel 5,89 (gilt), Bückeburg EFH 195 Näherung 4,60 mit Ersatz, Herford DHH orientierung 7,04; Haus-Check Prod unverändert 4,10.
+- **Rest:** Haus-Check-Teil wartet auf Marcel (Tabelle in Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md). Warendorf EFH-Mietspiegel ernten. Unabhängige Prüfung von R7 steht aus.
