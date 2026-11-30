@@ -493,24 +493,96 @@
       "id": "modul-11-pilot-analyse",
       "kategorie": "spezial",
       "nr": "11",
-      "dauer": 106,
+      "dauer": 327,
       "titel": "Pilot-Analyse im Detail",
-      "unterzeile": "Die KI-Einschätzung Reiter für Reiter, und was sie nicht tut.",
-      "story": "Die Übersicht mit Kaufpreis, Verkehrswert, DSCR, Cashflow und EK-Rendite, dazu der Investor Deal Score in zwei Teilen. Ankauf, Soll und Zielbild in einer Tabelle, Wert und Lage mit führendem und stützendem Verfahren, die Steuer Jahr für Jahr, Haus und Unterlagen mit den Risiken oben, Potenzial und Risiken als kurze Karten. Wahlweise einfach in Stichpunkten oder im Detail.",
-      "nutzen": "Eine zweite Meinung mit Begründung. Die Entscheidung bleibt bei dir.",
+      "unterzeile": "Die KI-Einschätzung Reiter für Reiter — und was sie nicht tut.",
+      "story": "Der Pilot liest das ganze Objekt und ordnet es in acht Reitern ein: das Urteil mit Begründung, Ankauf, Soll und Zielbild nebeneinander, Lage und Markt, Stärken, Risiken und drei Szenarien, eine begründete Kaufpreis-Offerte samt E-Mail, Argumente für die Bank und die Steuer. Kennzahlen und Scores rechnet DealPilot — der Pilot ordnet sie ein und sagt offen, wo seine Grenzen liegen.",
+      "nutzen": "Eine zweite Meinung mit Begründung — die Entscheidung bleibt bei dir.",
       "kapitel": [
-        { "t": 0, "titel": "Einstieg", "stichworte": "Pilot-Analyse Detail KI-Einschätzung Reiter nicht Übersicht Kaufpreis Verkehrswert DSCR Cashflow EK-Rendite Dazu Investor Deal" },
-        { "t": 23, "titel": "Ankauf, Soll, Zielbild", "stichworte": "Ankauf Soll Zielbild Eine Tabelle Kauf nach Mieterhöhung Gerechnet rechtlich höchstens geht" },
-        { "t": 39, "titel": "Wert und Lage", "stichworte": "Wert Lage Führendes stützendes Verfahren Kacheln Marktpreisindikation kommt Angeboten kein Verkehrswert" },
-        { "t": 51, "titel": "Steuer", "stichworte": "Steuer Gebäudeanteil Grenzsteuersatz Kacheln darunter Ergebnis Vermietung Jahr" },
-        { "t": 63, "titel": "Haus und Unterlagen", "stichworte": "Haus Unterlagen Beispiel Mustergasse drei eingelesenen Mietverträge Protokolle Wirtschaftsplan Risiken stehen oben" },
-        { "t": 77, "titel": "Potenzial und Risiken", "stichworte": "Potenzial Risiken Deine Hebel rechtlich gilt kurze Karten Einfach oder Detail zeigt Wichtigste Stichpunkten" }
+        {
+          "t": 0,
+          "titel": "Einstieg",
+          "stichworte": "Pilot-Analyse Detail KI-Einschätzung Reiter nicht"
+        },
+        {
+          "t": 18,
+          "titel": "Das Beispiel",
+          "stichworte": "Beispiel Mehrfamilienhaus Parkstr Oeynhausen Wohnungen Baujahr Kaufpreis Heute Pilot-Analyse"
+        },
+        {
+          "t": 35,
+          "titel": "Eine Kopfzeile",
+          "stichworte": "Kopfzeile Phase Ankauf Stand Zahlen haben sich seitdem nicht geändert Rechts Einfach Detail abrufen Ändert etwas"
+        },
+        {
+          "t": 64,
+          "titel": "Die Reiter",
+          "stichworte": "Reiter Übersicht Ankauf Soll Zielbild Wert Lage Kaufpreis Offerte Finanzierung Bank Steuer Haus Unterlagen Potenzial Risiken"
+        },
+        {
+          "t": 83,
+          "titel": "Das Urteil",
+          "stichworte": "Urteil oben Kaufen Investor Deal Score Daneben Begründung ganzen Sätzen Zahlen dazu Kaufpreis Cashflow Steuer Monat"
+        },
+        {
+          "t": 110,
+          "titel": "Ankauf · Soll · Zielbild",
+          "stichworte": "Ankauf Soll Zielbild Drei Spalten Bestand Mieterhöhung Kaltmiete Jahr Cashflow Monat rechnet Tabelle DealPilot rechnen Marktpreise"
+        },
+        {
+          "t": 140,
+          "titel": "Lage und Markt",
+          "stichworte": "Lage Markt Makro- Mikrolage recherchiert Einwohner Arbeitsmarkt Nachfrage Umfeld Straße Gegenüberstellung Merkmal Angabe Marktbericht Recherche Urteil"
+        },
+        {
+          "t": 167,
+          "titel": "Stärken und Risiken",
+          "stichworte": "Stärken Risiken Links rechts jeweils kurz begründet nebeneinander Abwägen Worst Plan Best Drei Szenarien Case Miete"
+        },
+        {
+          "t": 196,
+          "titel": "Verhandlungsempfehlung",
+          "stichworte": "Verhandlungsempfehlung ansetzen kannst Argumenten Zahlen Marktbericht Kaufpreis-Offerte Empfohlen genau Kaufpreis Begründung Verkäufer nennen Offerte E-Mail Fertig"
+        },
+        {
+          "t": 235,
+          "titel": "Bankargumente",
+          "stichworte": "Bankargumente Bankgespräch sagst Kapitaldienst Beleihung Sicherheiten kurz belastbar"
+        },
+        {
+          "t": 248,
+          "titel": "Steuer",
+          "stichworte": "Steuer Steuerlich dauerhaft positiv Darunter Zusammenfassung Belege Werbungskosten Jahr Keine Steuerberatung Pilot sagt dazu"
+        },
+        {
+          "t": 265,
+          "titel": "Unterlagen & WEG",
+          "stichworte": "Unterlagen Liegen Wirtschaftsplan Protokolle Mietverträge wertet Pilot Einlesen geht zeigt Modul"
+        },
+        {
+          "t": 282,
+          "titel": "Einfach statt Detail",
+          "stichworte": "Einfach statt Detail oben rechts Kurzfassung Urteil Kernzahlen kurze Sätze bringt zurück"
+        },
+        {
+          "t": 296,
+          "titel": "Was der Pilot nicht tut",
+          "stichworte": "Pilot nicht Kennzahlen Scores kommen DealPilot ordnet ersetzt kein Gutachten keine Steuerberatung kauft nichts dich"
+        }
       ],
-      "spruch": "Der Co-Pilot hat gesprochen, entscheiden tust du.",
-      "datei": "dealpilot-modul-11-pilot-analyse-v1130.mp4",
-      "datei_ton": "dealpilot-modul-11-pilot-analyse-v1130-sprecher.mp4",
-      "poster": "dealpilot-modul-11-pilot-analyse-v1130b.webp",
-      "youtube": { "titel": "DealPilot Modul 11 · Pilot-Analyse im Detail", "tags": ["DealPilot", "KI Immobilienanalyse", "Co-Pilot"], "youtube_id": null }
+      "spruch": "Der Co-Pilot hat gesprochen — entscheiden tust du.",
+      "datei": "dealpilot-modul-11-pilot-analyse-v3502.mp4",
+      "datei_ton": "dealpilot-modul-11-pilot-analyse-marcel-v3502.mp4",
+      "poster": "dealpilot-modul-11-pilot-analyse-v3502.webp",
+      "youtube": {
+        "titel": "DealPilot Modul 11 · Pilot-Analyse im Detail",
+        "tags": [
+          "DealPilot",
+          "KI Immobilienanalyse",
+          "Co-Pilot"
+        ],
+        "youtube_id": null
+      }
     },
     {
       "id": "modul-12-bewertung-und-kpis",
@@ -906,22 +978,11 @@
       "id": "modul-31-objekt-cockpit",
       "kategorie": "spezial",
       "nr": "31",
-      "dauer": 78,
       "titel": "Das Objekt-Cockpit",
       "unterzeile": "Dein Bestand auf einen Blick, Reiter für Reiter.",
-      "story": "Ein gewonnenes Objekt öffnet direkt im Objekt-Cockpit, ganz vorne und in Gold. Die Übersicht mit Kaufpreis, Verkehrswert, DSCR, Cashflow und EK-Rendite, Ankauf, Bestand und Zielbild in einer Tabelle, die Steuer Jahr für Jahr und Haus und Unterlagen mit den Risiken aus Protokollen und Abrechnungen.",
       "nutzen": "Ein Ort für alles, was nach dem Kauf zählt.",
-      "kapitel": [
-        { "t": 0, "titel": "Einstieg", "stichworte": "Objekt-Cockpit Dein Bestand einen Blick Reiter Gewonnen heißt gewonnenes Objekt öffnet direkt ganz vorne" },
-        { "t": 17, "titel": "Übersicht", "stichworte": "Übersicht Kaufpreis Verkehrswert DSCR Cashflow EK-Rendite einen Blick Ankauf Bestand Zielbild Eine Tabelle Kauf" },
-        { "t": 41, "titel": "Steuer", "stichworte": "Steuer Anlage Jahr Grün heißt Verlust sinkt Überschuss" },
-        { "t": 54, "titel": "Haus und Unterlagen", "stichworte": "Haus Unterlagen Objekt eingelesenen Mustergasse drei oben Risiken Protokollen Abrechnungen darunter Hausgeld Rücklage deine" }
-      ],
       "spruch": "Alles an Bord, alles im Blick.",
-      "datei": "dealpilot-modul-31-objekt-cockpit-v1130.mp4",
-      "datei_ton": "dealpilot-modul-31-objekt-cockpit-v1130-sprecher.mp4",
-      "poster": "dealpilot-modul-31-objekt-cockpit-v1130b.webp",
-      "youtube": { "titel": "DealPilot Modul 31 · Das Objekt-Cockpit", "tags": ["DealPilot", "Immobilien", "Bestand", "Objekt-Cockpit"], "youtube_id": null }
+      "geplant": true
     },
     {
       "id": "modul-32-jahresabgleich",
