@@ -726,6 +726,13 @@
       : (_st3 && !_vorl) ? 'Verkehrswert'
       : (_fid === 'ertragswert' && _ewB.vorlaeufig_vor_bog) ? 'Vorläufiger Ertragswert'
       : 'Wertindikation aus dem ' + ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert' })[_fid];
+    /* v5400d1 · Erbbaurecht: Ergebnis ist der Wert des Rechts (§ 50 ImmoWertV), das Volleigentum steht daneben.
+       Bisher stand oben der Wert bei Volleigentum (Habighorst: 438.551 statt 421.574 €). */
+    var ergVoll = null, _ebE = c.erbbaurecht || p.erbbaurecht;
+    if (_ebE && _ebE.ok && istZahl(_ebE.erbbaurechtswert) && istZahl(ergebnis)) {
+      ergVoll = ergebnis; ergebnis = Number(_ebE.erbbaurechtswert);
+      ergName = _ebE.vorlaeufig ? 'Wert im Erbbaurecht, vorläufig' : ergName + ' im Erbbaurecht';
+    }
     var art = OBJART[String(od.objart || r.property_type || '').toLowerCase()] || OBJART[String(r.property_type || '').toLowerCase()] || (od.objart || r.property_type || 'Immobilie');
     var b = d.marke || {};
     var teile = [];
@@ -760,7 +767,8 @@
     if (istZahl(lvD.value_sqm)) kpis.push('<div class="kpi"><div class="kl">Bodenrichtwert</div><div class="kw">' + zahl(lvD.value_sqm, 0) + ' €/m²</div><div class="ks">' + esc(lvD.stichtag ? 'Stichtag ' + datum(lvD.stichtag) : 'amtlich') + '</div></div>');
     /* v5400d1 · Erbbaurecht auf dem Deckblatt (wie im bisherigen PDF): Wert des Rechts neben dem Volleigentum */
     var _ebD = (c && c.erbbaurecht) || p.erbbaurecht;
-    if (_ebD && _ebD.ok && istZahl(_ebD.erbbaurechtswert) && kpis.length < 4) kpis.push('<div class="kpi"><div class="kl">Im Erbbaurecht' + (_ebD.vorlaeufig ? ', vorläufig' : '') + '</div><div class="kw">' + eur(_ebD.erbbaurechtswert) + '</div><div class="ks">' + (istZahl(_ebD.abschlagPct) ? 'Abschlag ' + zahl(_ebD.abschlagPct, 1) + ' % nach § 50 ImmoWertV' : '§ 50 ImmoWertV') + '</div></div>');
+    if (ergVoll != null) kpis[0] = kpis[0].slice(0, -12) + '<br>bei Volleigentum ' + eur(ergVoll) + '</div></div>';
+    if (_ebD && _ebD.ok && istZahl(_ebD.erbbaurechtswert) && kpis.length < 4 && ergVoll == null) kpis.push('<div class="kpi"><div class="kl">Im Erbbaurecht' + (_ebD.vorlaeufig ? ', vorläufig' : '') + '</div><div class="kw">' + eur(_ebD.erbbaurechtswert) + '</div><div class="ks">' + (istZahl(_ebD.abschlagPct) ? 'Abschlag ' + zahl(_ebD.abschlagPct, 1) + ' % nach § 50 ImmoWertV' : '§ 50 ImmoWertV') + '</div></div>');
     teile.push('<section class="seite deck">'
       + '<div class="bild"><div class="links">'
       + (d.logo && d.logo.b64 ? '<div class="logo"><img src="' + d.logo.b64 + '" alt=""></div>' : '<div class="logo" style="font:600 12pt Space Grotesk,sans-serif;color:#111">' + esc(b.company || '') + '</div>')
@@ -810,6 +818,7 @@
     }).join('') + '</tbody></table></div>' : '';
     void kacheln;
     teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + ergName + ' ' + eur(ergebnis) + '</h2>'
+      + (ergVoll != null ? '<p class="sub">Bei Volleigentum ' + eur(ergVoll) + ', Abschlag nach § 50 ImmoWertV ' + eur(_ebE.abschlag) + (istZahl(_ebE.abschlagPct) ? ' (' + zahl(_ebE.abschlagPct, 1) + ' %)' : '') + '. Der Rechenweg steht im Abschnitt Rechenwege.</p>' : '')
       + '<p class="sub">' + (istZahl(ergebnis) && wflQm ? zahl(Number(ergebnis) / wflQm, 0) + ' €/m² Wohnfläche' : '')
       + (p.sale && istZahl(p.sale.sample_size) ? (wflQm ? ' · ' : '') + zahl(p.sale.sample_size, 0) + ' Vergleichsangebote' : '') + (v.fuehrend ? '' : ' · ' + esc(v.grund)) + '</p>'
       + fuehrendBox(v) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(v.liste, r.purchase_price) + '<h3>Die Verfahren</h3>' + verfahrenBalken(v, wflQm)
