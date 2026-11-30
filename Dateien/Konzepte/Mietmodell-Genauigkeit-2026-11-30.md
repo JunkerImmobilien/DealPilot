@@ -127,3 +127,26 @@ Marcel 30.11.2026: „ja mach das“. Aus Mietspiegeln mit Speicherverbot, deren
 - Layout nicht eindeutig zuordenbar (Spalten oder Klassen): Brandenburg an der Havel, Wiesbaden, Zwickau, Rheinstetten
 - Punkte-Mietspiegel, nicht bearbeitet: Kaiserslautern, Neuwied, Magdeburg
 - dazu die 48 Formel-Städte mit Speicherverbot aus M5 (`Dateien/Register/Formel-Mietspiegel-Rechte-2026-12-01.md`), soweit nicht oben genutzt.
+
+## M6 · zweite Runde Speicherverbot (01.12.2026)
+
+24 weitere Gemeinden mit Speicherverbot (nur Gemeinde-Herausgeber, Gruppen a und c) haben einen eigenen Abgleichsfaktor. Gelesen wurde einmal, danach wurden PDFs, Bilder und Zwischentabellen gelöscht. In `naeherung-speicherverbot.json` stehen nur Quotient, Zahl der Felder, Streuung, Link, Stand, Gruppe und Vermerk (jetzt 85 Gemeinden).
+
+Neu mit Faktor: Reutlingen 1,113 · Konstanz 1,090 · Allensbach 1,099 · Reichenau 1,054 (gemeinsamer Mietspiegel, eine Familie) · Waiblingen 1,185 · Ingolstadt 1,059 · Aschaffenburg 1,130 · Wiesbaden 1,137 · Stralsund 1,221 · Braunschweig 0,957 · Göttingen 1,018 · Remscheid 1,026 · Arnsberg 1,085 · Wesel 0,915 · Hilden 1,107 · Bad Salzuflen 1,100 · Kaiserslautern 1,148 · Neuwied 1,151 · Neustadt a. d. W. 1,146 · Pirna 1,075 · Weiden 1,055 · Rheinstetten 0,997 · Ulm 1,117 · Chemnitz 1,082.
+
+Nicht gelesen (Rest, Grund):
+- Nürnberg: nur Dokumentation mit Basistabelle, Baualterszuschläge nicht auffindbar
+- Magdeburg: Punkte-Mietspiegel ohne genannte Normausprägung
+- Zwickau: Tabelle nach Ausstattungsklassen ohne Normausprägung
+- Brandenburg a. d. H.: Tabelle nach Lage und Zustand ohne Baujahr, Normlage unklar
+- Nordhorn: nur Tabellen je Stadtteil, keine Gesamttabelle
+- Puchheim: Formel ohne lesbare Basistabelle
+- Hildesheim: kein Tabellenwerk im geladenen Dokument
+- Passau: Bild-PDF ohne Textebene, nicht abgelesen
+- Schwäbisch Gmünd, Friedrichshafen, Greifswald: kein Dokument über amtliche Quellen gefunden
+
+Genauigkeit (Leave-one-Familie-out, 222 Städte mit freiem Mietspiegel, Feld-Median): a Bundesfaktor 6,82 % · b regional frei 6,49 % · c mit gesperrten 6,56 % · s mit Speicherverbot-Quotienten 6,46 %. Damit ist s nach der Regel im Ableitungswerkzeug (Median besser als b) jetzt in Kreis und Region eingebaut (`mit_speicherverbot: true`, 17 statt 8 Regionen). Die Normwohnung (1975, 70 m²) ist mit s etwas schlechter (5,31 gegen 5,05 %).
+
+An der eigenen Stadt der 24 neuen Gemeinden (427 Felder, keine Vorhersage): Bundesfaktor 6,30 % · regional heute 6,33 % · eigener Faktor 3,76 % (unter 5 %: 41 / 41 / 60 %).
+
+Bestand Prod (nur lesend, über PLZ): 35 Objekte mit geändertem Faktor, alle unter 6 %. Größte Änderung −5,8 % (PLZ 01640), Konstanz −2,9 %, alle anderen unter 1,1 %. Wirkt nur dort, wo die Näherung rechnet.
