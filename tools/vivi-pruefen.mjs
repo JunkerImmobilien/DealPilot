@@ -1753,6 +1753,15 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
     'T3-12 ViVi 422 „Einheit nicht anlegen“: Einheit zuerst, dann Mietverhältnis mit unit_id (' + a.rufe.join(' | ') + ')');
   const b = await lauf('Mietbeginn liegt nach Mietende.');
   ok(b.fehler === 'ungueltig' && b.rufe.length === 1, 'T3-13 Gegenprobe: ein anderer 422 bleibt ein Abbruch ohne zweite Anfrage');
+  /* T3-14/15: 422 mit Begründung von ViVi, Abo-Limit mit klarem Weg (gemessen 30.11.2026: „Einheiten-Limit erreicht. Bitte Abo upgraden.“) */
+  const VC = require(P('backend/src/services/vivi/viviClient.js'));
+  const altFetch = globalThis.fetch;
+  const mitAntwort = async (msg) => { globalThis.fetch = async () => ({ status: 422, json: async () => ({ message: msg }) });
+    try { await VC.erzeugen('test-token-t3', {}).post('/projects', { name: 'x' }); return null; } catch (e) { return e; } finally { globalThis.fetch = altFetch; } };
+  const l = await mitAntwort('Einheiten-Limit erreicht. Bitte Abo upgraden.');
+  ok(l && l.limit === true && /Einheiten-Limit des ViVi-Abos/.test(l.message) && !/[–—;]/.test(l.message), 'T3-14 Abo-Limit: klare Meldung mit Weg (' + (l && l.message) + ')');
+  const n = await mitAntwort('Mietbeginn liegt nach Mietende.');
+  ok(n && !n.limit && /abgelehnt \(422\): Mietbeginn liegt nach Mietende\./.test(n.message), 'T3-15 andere Begründung steht im Text (' + (n && n.message) + ')');
 }
 
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));

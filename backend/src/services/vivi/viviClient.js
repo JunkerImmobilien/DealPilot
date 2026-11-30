@@ -133,7 +133,14 @@ function erzeugen(token, opt) {
       : (methode === 'GET' ? 'ViVi verweigert das Lesen (403). Bitte in ViVi prüfen, ob der Token noch Zugriff auf dieses Objekt hat.'
         : 'Der Token darf das nicht (403). Schreibrecht zum Anlegen bei ViVi anfragen.'), { status: r.status });
     if (r.status === 404) throw fehler('nicht_gefunden', 'ViVi kennt diesen Eintrag nicht (404).', { status: 404 });
-    if (r.status === 422) throw fehler('ungueltig', 'ViVi hat die Angaben abgelehnt (422).', { status: 422, details: daten && (daten.errors || daten.message) || null });
+    /* v5350t3 · die Begründung von ViVi geht mit in den Text (bisher nur „(422)“ in letzter_fehler), das Abo-Limit mit klarem Weg */
+    if (r.status === 422) {
+      const det = daten && (daten.errors || daten.message) || null;
+      const grund = typeof det === 'string' ? det : (det && typeof det === 'object' ? Object.keys(det).map(function (k) { return [].concat(det[k]).join(' '); }).join(' ') : '');
+      const limit = /limit/i.test(grund) && /abo|upgrad/i.test(grund);
+      throw fehler('ungueltig', limit ? 'ViVi nimmt keine weitere Einheit an, das Einheiten-Limit des ViVi-Abos ist erreicht. Bitte in ViVi das Abo erweitern oder alte Objekte dort löschen, dann die Übertragung fortsetzen.'
+        : 'ViVi hat die Angaben abgelehnt (422)' + (grund ? ': ' + String(grund).slice(0, 300) : '.'), { status: 422, details: det, limit: limit });
+    }
     if (r.status < 200 || r.status >= 300) throw fehler('vivi_fehler', 'ViVi antwortet mit ' + r.status + '.', { status: r.status });
     return daten;
   }

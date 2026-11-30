@@ -153,9 +153,10 @@ async function aenderungenSenden(cl, P, z, liste, q, gezaehlt, merke) {
 }
 
 /* v5350t3 · 30.11.2026 (T3, Musterpark 21): ViVi lehnte ein Mietverhältnis, das seine Einheit mit anlegen sollte, mit 422 ab:
-   „Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.“ (WE 2, mit Stellplatz). Laut Spezifikation geht
-   das, gemessen geht es nicht mehr, WE 1 auf der vorhandenen Einheit ging durch. Dann wird die Einheit erst über den erlaubten
-   Pfad /units angelegt und das Mietverhältnis mit unit_id wiederholt, genau einmal. Andere 422 laufen weiter wie bisher. */
+   „Konnte neue Einheit nicht anlegen, bevor das Mietverhältnis erstellt wurde.“ (WE 2). Das nennt den Grund nicht. Der Versuch,
+   die Einheit einzeln über /units anzulegen, brachte ihn ans Licht: „Einheiten-Limit erreicht. Bitte Abo upgraden.“ (Abo des
+   ViVi-Kontos voll). v5350t3b hielt das zuerst für eine geänderte ViVi-Regel, das war falsch. Der Weg bleibt: Einheit einzeln,
+   dann Mietverhältnis mit unit_id, genau einmal. Geht es dort weiter, ist es gut, sonst kommt die klare Meldung von ViVi an. */
 async function mietverhaeltnisAnlegen(cl, P, rumpf, einheit, q, g, gezaehlt) {
   try { return await cl.post(P + '/rental-units', rumpf, q); }
   catch (e) {
