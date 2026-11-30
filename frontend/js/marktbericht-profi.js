@@ -779,7 +779,7 @@
       + '<h1>' + esc(r.address || '') + '</h1><div class="adr">' + esc(art) + (istZahl(r.living_area) ? ' · ' + zahl(r.living_area, 0) + ' m² Wohnfläche' : '')
       + (istZahl(r.build_year) ? ' · Baujahr ' + jahr(r.build_year) : '') + (istZahl(r.plot_area) ? ' · Grundstück ' + zahl(r.plot_area, 0) + ' m²' : '') + '</div>'
       + '<div class="kpis" style="grid-template-columns:repeat(' + kpis.length + ',1fr)">' + kpis.join('') + '</div>'
-      + '<div class="meta"><div><b>Wertermittlungsstichtag</b>' + esc(datum(stichtag)) + '</div><div><b>Grundlage</b>' + (stufe >= 3 ? 'ImmoWertV 2021' : 'Angebotsdaten und amtliche Statistik') + '</div><div><b>Bericht</b>Nr. ' + esc(d.id) + ' · Stufe ' + stufe + '</div></div>'
+      + '<div class="meta"><div><b>' + (stufe >= 3 ? 'Wertermittlungsstichtag' : 'Stichtag') + '</b>' + esc(datum(stichtag)) + '</div><div><b>Grundlage</b>' + (stufe >= 3 ? 'ImmoWertV 2021' : 'Angebotsdaten und amtliche Statistik') + '</div><div><b>Bericht</b>Nr. ' + esc(d.id) + ' · Stufe ' + stufe + '</div></div>'
       + '%%INHALT%%</div>'
       + '<div class="abs"><div><strong>' + esc(b.company || '') + '</strong>' + (b.name && b.name !== b.company ? '<br>' + esc(b.name) : '')
       + '<br>' + esc([b.address, ((b.plz || '') + ' ' + (b.city || '')).trim()].filter(Boolean).join(', '))

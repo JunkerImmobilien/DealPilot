@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Marktbericht-PDF nur im neuen Design (D1 v5400d1, Staging, 30.11.2026)
+- Erledigt 30.11.2026 (f2de8f94a, 09af29be5, v5400d1b): alle Wege auf marktbericht-profi.js (PDF-Dienst, Rueckfall Vorschau), Stufe 2 im neuen Design, Inhalte aus dem alten PDF uebernommen, Erbbaurecht als Ergebnis.
+- Offen: Abnahme der Optik durch Marcel, dann Prod. Messe-Drehbuecher rufen noch exportPdf (messe-drehbuch.js ~Z.4637), bei der naechsten Aufnahme umstellen.
+
 ## → Besucher der Website (A1 landing-zaehlen-2, Prod 1.0.272, 30.11.2026)
 - Erledigt 30.11.2026 (77a153b71, Prod 1f6226865): Zaehlung lueckenlos, Admin › Landing mit Auswertung und Empfehlungen, Wochenstand (Migration 137), Pruefer 78 Punkte.
 - Offen fuer Marcel: Datenschutzerklaerung nennt die anonyme Landing-Zaehlung (Sitzungskennung im sessionStorage, Abschnitte, Klicks) nicht ausdruecklich. Satz ergaenzen? (Datenschutz nur mit Marcel)

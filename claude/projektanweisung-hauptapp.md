@@ -46160,3 +46160,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Nachweis:** landing-zaehlen-pruefen 78 gruen, buster-ebenen sauber, gold-audit RC 0 (Staging). Staging im Browser: 11 von 11 Abschnitten inklusive workflow, Klickgruppen. Prod: Migration 137 angewandt, besucher-zaehlen.js landing-zaehlen-2 ausgeliefert, Route 401 ohne Admin, Auswertung im Container nur lesend: 393 Sitzungen seit 23.11., Instagram-Anzeige 93,5 % im Startbild weg.
 - **Rest:** Datenschutzerklaerung nennt die anonyme Landing-Zaehlung nicht ausdruecklich (Marcel). KI-Auswertung nicht gebaut. Wochenstand entsteht beim ersten Oeffnen im Admin.
 
+
+### v5400d1 bis v5400d1b · Marktbericht-PDF nur noch im neuen Design (30.11.2026, Staging)
+- **Was:** Alle Wege zum Marktbericht-PDF (Knopf, Berichtsliste, autopdf für Deal-Aktion und Telegram-Link, Deal-Aktion downloadReport) erzeugen das Design aus `marktbericht-profi.js` über GET /rechenkerne/profi-pdf, Rückfall Vorschau mit Druckknopf. Das Design kann Stufe 2. Ergänzt: Aussagekraft, Deal-Score, Angaben die geprüft gehören, Marktpreisindikation im Erbbaurecht, Liegenschaftszins-Block; im Erbbaurecht ist das Ergebnis der Wert des Rechts.
+- **Commit:** f2de8f94a, 09af29be5, v5400d1b (staging).
+- **Nachweis:** 4 PDFs über den PDF-Dienst (Berichte 630, 628, 621, 560), Text ohne Gedankenstrich/Semikolon, buster-ebenen sauber, DB unverändert.
+- **Rest:** Messe-Drehbücher rufen noch `exportPdf`. Abnahme Optik durch Marcel, dann Prod.
