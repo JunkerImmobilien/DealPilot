@@ -89,8 +89,8 @@ window.DPS_UMFANG = {
   "laender_mit_wert": 15,
   "api_endpunkte": 550,
   "pruefstrecken": 104,
-  "videos": 45,
-  "video_stunden": 3.1
+  "videos": 49,
+  "video_stunden": 3.8
  },
  "fakten": {
   "nutzer": 881,
@@ -98,7 +98,7 @@ window.DPS_UMFANG = {
   "api_haupt": 473,
   "api_mb": 77,
   "pruefstrecken": 104,
-  "videos": 45,
-  "video_stunden": 3.1
+  "videos": 49,
+  "video_stunden": 3.8
  }
 };

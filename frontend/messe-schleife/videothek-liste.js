@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T09:42:53.738Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-11-30T15:15:32.011Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-11-30",
@@ -603,91 +603,91 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Basis",
    "titel": "Miete und Mietvertrag",
    "unterzeile": "Ist-Miete, Marktmiete, Vertragsart und Mietentwicklung.",
-   "datei": "dealpilot-modul-07-miete-und-mietvertrag-v1130d.mp4",
-   "dauer": 317,
+   "datei": "dealpilot-modul-07-miete-und-mietvertrag-v1130e.mp4",
+   "dauer": 320,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 20,
+     "t": 19,
      "titel": "Das Beispiel"
     },
     {
-     "t": 36,
+     "t": 35,
      "titel": "Die Ist-Miete"
     },
     {
-     "t": 45,
+     "t": 43,
      "titel": "Die Ist-Miete"
     },
     {
-     "t": 56,
+     "t": 55,
      "titel": "Der Stellplatz"
     },
     {
-     "t": 73,
+     "t": 72,
      "titel": "Welche Miete kann ich ansetzen?"
     },
     {
-     "t": 92,
+     "t": 91,
      "titel": "Die Marktmiete"
     },
     {
-     "t": 103,
+     "t": 101,
      "titel": "Die Marktmiete"
     },
     {
-     "t": 116,
+     "t": 115,
      "titel": "Leerstand statt Mietausfall"
     },
     {
-     "t": 133,
+     "t": 132,
      "titel": "Der Mietvertrag"
     },
     {
-     "t": 142,
+     "t": 141,
      "titel": "Der Mietvertrag"
     },
     {
-     "t": 158,
+     "t": 157,
      "titel": "Mietrecht an dieser Adresse"
     },
     {
-     "t": 176,
+     "t": 174,
      "titel": "Die nächste Erhöhung"
     },
     {
-     "t": 190,
+     "t": 194,
      "titel": "Mietentwicklung"
     },
     {
-     "t": 204,
+     "t": 208,
      "titel": "Oder im Detail"
     },
     {
-     "t": 216,
+     "t": 219,
      "titel": "Oder im Detail"
     },
     {
-     "t": 229,
+     "t": 233,
      "titel": "Die Treppe"
     },
     {
-     "t": 246,
+     "t": 249,
      "titel": "Mieterhöhung und Zielbild"
     },
     {
-     "t": 264,
+     "t": 267,
      "titel": "Zulässig und Maximum"
     },
     {
-     "t": 280,
+     "t": 284,
      "titel": "Bei Neuvermietung"
     },
     {
-     "t": 295,
+     "t": 299,
      "titel": "Prognose-Annahmen"
     }
    ]
@@ -1037,32 +1037,92 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Pilot-Analyse im Detail",
    "unterzeile": "Die KI-Einschätzung Reiter für Reiter, und was sie nicht tut.",
-   "datei": "dealpilot-modul-11-pilot-analyse-v1130c.mp4",
-   "dauer": 117,
+   "datei": "dealpilot-modul-11-pilot-analyse-v1130d.mp4",
+   "dauer": 342,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 27,
-     "titel": "Ankauf, Soll, Zielbild"
+     "t": 37,
+     "titel": "Das Beispiel"
     },
     {
-     "t": 43,
-     "titel": "Wert und Lage"
+     "t": 53,
+     "titel": "Eine Kopfzeile"
     },
     {
-     "t": 57,
+     "t": 67,
+     "titel": "Ändert sich etwas?"
+    },
+    {
+     "t": 82,
+     "titel": "Die Reiter"
+    },
+    {
+     "t": 101,
+     "titel": "Das Urteil"
+    },
+    {
+     "t": 114,
+     "titel": "Die Zahlen dazu"
+    },
+    {
+     "t": 129,
+     "titel": "Ankauf · Soll · Zielbild"
+    },
+    {
+     "t": 144,
+     "titel": "Wer rechnet hier?"
+    },
+    {
+     "t": 159,
+     "titel": "Lage und Markt"
+    },
+    {
+     "t": 171,
+     "titel": "Gegenüberstellung"
+    },
+    {
+     "t": 187,
+     "titel": "Stärken und Risiken"
+    },
+    {
+     "t": 199,
+     "titel": "Worst, Plan, Best"
+    },
+    {
+     "t": 216,
+     "titel": "Verhandlungsempfehlung"
+    },
+    {
+     "t": 228,
+     "titel": "Die Kaufpreis-Offerte"
+    },
+    {
+     "t": 241,
+     "titel": "Offerte als E-Mail"
+    },
+    {
+     "t": 255,
+     "titel": "Bankargumente"
+    },
+    {
+     "t": 268,
      "titel": "Steuer"
     },
     {
-     "t": 71,
-     "titel": "Haus und Unterlagen"
+     "t": 285,
+     "titel": "Unterlagen & WEG"
     },
     {
-     "t": 86,
-     "titel": "Potenzial und Risiken"
+     "t": 303,
+     "titel": "Einfach statt Detail"
+    },
+    {
+     "t": 317,
+     "titel": "Was der Pilot nicht tut"
     }
    ]
   },
@@ -1072,24 +1132,76 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Bewertung und KPIs",
    "unterzeile": "Gesamturteil, Investment und Finanzierung, und jede Kennzahl dahinter.",
-   "datei": "dealpilot-modul-12-bewertung-und-kpis-v1130.mp4",
-   "dauer": 74,
+   "datei": "dealpilot-modul-12-bewertung-und-kpis-v1130d.mp4",
+   "dauer": 274,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 21,
+     "t": 40,
+     "titel": "Das Beispiel"
+    },
+    {
+     "t": 58,
+     "titel": "Das Gesamturteil"
+    },
+    {
+     "t": 71,
+     "titel": "Die Empfehlung"
+    },
+    {
+     "t": 84,
+     "titel": "Wie wird gerechnet?"
+    },
+    {
+     "t": 99,
      "titel": "Investment"
     },
     {
-     "t": 34,
+     "t": 108,
+     "titel": "Vier Gruppen"
+    },
+    {
+     "t": 121,
      "titel": "Finanzierung"
     },
     {
-     "t": 56,
-     "titel": "Deine Schwellen"
+     "t": 135,
+     "titel": "Was trägt, was drückt"
+    },
+    {
+     "t": 149,
+     "titel": "Alle KPIs"
+    },
+    {
+     "t": 161,
+     "titel": "Zielwert je Kennzahl"
+    },
+    {
+     "t": 176,
+     "titel": "Die Formel"
+    },
+    {
+     "t": 187,
+     "titel": "Die Formel"
+    },
+    {
+     "t": 202,
+     "titel": "Die Kennzahlen"
+    },
+    {
+     "t": 214,
+     "titel": "Deine eigenen Grenzen"
+    },
+    {
+     "t": 230,
+     "titel": "Dein Bewertungsprofil"
+    },
+    {
+     "t": 249,
+     "titel": "Warum zwei Teil-Scores"
     }
    ]
   },
@@ -1099,20 +1211,68 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Deal-Aktion",
    "unterzeile": "Bereit für die Bank, Unterlagen, Netzwerk. Der nächste Schritt nach der Analyse.",
-   "datei": "dealpilot-modul-13-deal-aktion-v1130.mp4",
-   "dauer": 54,
+   "datei": "dealpilot-modul-13-deal-aktion-v1130d.mp4",
+   "dauer": 247,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 21,
-     "titel": "Bereit für die Bank"
+     "t": 34,
+     "titel": "Das Beispiel"
     },
     {
-     "t": 33,
+     "t": 51,
+     "titel": "Bereit für die Bank?"
+    },
+    {
+     "t": 64,
+     "titel": "Was noch fehlt"
+    },
+    {
+     "t": 74,
+     "titel": "Bereit zum Abflug"
+    },
+    {
+     "t": 83,
+     "titel": "Gewonnen heißt: Soll steht fest"
+    },
+    {
+     "t": 100,
      "titel": "Dokumente und Exporte"
+    },
+    {
+     "t": 117,
+     "titel": "Empfohlen: das Investment-PDF"
+    },
+    {
+     "t": 130,
+     "titel": "Marktberichte"
+    },
+    {
+     "t": 147,
+     "titel": "Unterlagen fürs Bankgespräch"
+    },
+    {
+     "t": 162,
+     "titel": "Unterlagen vom Amt"
+    },
+    {
+     "t": 178,
+     "titel": "Der Datenraum"
+    },
+    {
+     "t": 191,
+     "titel": "Dein Netzwerk"
+    },
+    {
+     "t": 205,
+     "titel": "Erst die Voraussetzungen"
+    },
+    {
+     "t": 223,
+     "titel": "Gutachter und Beratung"
     }
    ]
   },
@@ -1169,24 +1329,60 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Steuer im Bestand",
    "unterzeile": "Halter, AfA, Steuerverlauf und das Steuerformular pro Jahr.",
-   "datei": "dealpilot-modul-15-steuer-im-bestand-v1130.mp4",
-   "dauer": 62,
+   "datei": "dealpilot-modul-15-steuer-im-bestand-v1130d.mp4",
+   "dauer": 216,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 23,
+     "t": 20,
+     "titel": "Das Beispiel"
+    },
+    {
+     "t": 37,
+     "titel": "Persönliche Steuer"
+    },
+    {
+     "t": 52,
+     "titel": "Halter & Eigentum"
+    },
+    {
+     "t": 70,
+     "titel": "Die AfA"
+    },
+    {
+     "t": 86,
+     "titel": "Das Steuer-Modul"
+    },
+    {
+     "t": 101,
+     "titel": "Steuerformular pro Jahr"
+    },
+    {
+     "t": 116,
+     "titel": "Was du einträgst"
+    },
+    {
+     "t": 136,
+     "titel": "Für die Erklärung"
+    },
+    {
+     "t": 156,
+     "titel": "Im Objekt-Cockpit"
+    },
+    {
+     "t": 170,
      "titel": "Die Eckdaten"
     },
     {
-     "t": 43,
-     "titel": "Belege je Jahr"
+     "t": 184,
+     "titel": "Verlauf mit Steuern"
     },
     {
-     "t": 55,
-     "titel": "Logbuch geführt, jedes Jahr sauber verbucht"
+     "t": 196,
+     "titel": "Belege je Jahr"
     }
    ]
   },
@@ -1866,24 +2062,92 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Alle Unterlagen reinladen",
    "unterzeile": "Mietverträge, Protokolle und Wirtschaftsplan auf einmal, mit Risiken und Adressprüfung.",
-   "datei": "dealpilot-modul-28-unterlagen-einlesen-v1130.mp4",
-   "dauer": 70,
+   "datei": "dealpilot-modul-28-unterlagen-einlesen-v1130d.mp4",
+   "dauer": 324,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 20,
-     "titel": "Protokolle im Einzelnen"
+     "t": 24,
+     "titel": "Ein leeres Objekt"
     },
     {
-     "t": 32,
-     "titel": "Eingelesen und übernommen"
+     "t": 37,
+     "titel": "Exposé / Dokumente"
     },
     {
-     "t": 45,
-     "titel": "Nur zu diesem Haus"
+     "t": 48,
+     "titel": "Alles auf einmal"
+    },
+    {
+     "t": 60,
+     "titel": "13 Dateien"
+    },
+    {
+     "t": 76,
+     "titel": "Jede Datei einzeln"
+    },
+    {
+     "t": 88,
+     "titel": "Die Art erkennen"
+    },
+    {
+     "t": 102,
+     "titel": "Personendaten geschwärzt"
+    },
+    {
+     "t": 114,
+     "titel": "Nur was dasteht"
+    },
+    {
+     "t": 125,
+     "titel": "Alles zusammen"
+    },
+    {
+     "t": 139,
+     "titel": "Erkannt"
+    },
+    {
+     "t": 158,
+     "titel": "Die Reiter"
+    },
+    {
+     "t": 169,
+     "titel": "Aus dem Exposé"
+    },
+    {
+     "t": 180,
+     "titel": "Erkannt, aber nicht übernommen"
+    },
+    {
+     "t": 199,
+     "titel": "Die Auswertung"
+    },
+    {
+     "t": 214,
+     "titel": "Übernehmen"
+    },
+    {
+     "t": 228,
+     "titel": "Im Objekt"
+    },
+    {
+     "t": 239,
+     "titel": "Detailgrad höher"
+    },
+    {
+     "t": 250,
+     "titel": "Erneut einlesen"
+    },
+    {
+     "t": 276,
+     "titel": "Jetzt auch die Wohnungen"
+    },
+    {
+     "t": 302,
+     "titel": "Fertig übertragen"
     }
    ]
   },
@@ -2172,71 +2436,71 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Erweitert",
    "titel": "Der Marktbericht",
    "unterzeile": "Lage, Markt am Ort, Wertermittlung und das PDF.",
-   "datei": "dealpilot-modul-39-marktbericht-v1130d.mp4",
-   "dauer": 244,
+   "datei": "dealpilot-modul-39-marktbericht-v1130e.mp4",
+   "dauer": 258,
    "kapitel": [
     {
      "t": 0,
      "titel": "Einstieg"
     },
     {
-     "t": 14,
+     "t": 17,
      "titel": "Das Beispiel"
     },
     {
-     "t": 31,
+     "t": 34,
      "titel": "Wo der Bericht liegt"
     },
     {
-     "t": 51,
+     "t": 55,
      "titel": "Das Ergebnis oben"
     },
     {
-     "t": 65,
+     "t": 68,
      "titel": "Marktwert · Indikation"
     },
     {
-     "t": 80,
+     "t": 83,
      "titel": "Lage"
     },
     {
-     "t": 93,
+     "t": 95,
      "titel": "Bodenrichtwert und Zensus"
     },
     {
-     "t": 108,
+     "t": 111,
      "titel": "Marktentwicklung"
     },
     {
-     "t": 120,
+     "t": 123,
      "titel": "Vergleichspreise"
     },
     {
-     "t": 131,
+     "t": 134,
      "titel": "Wertermittlung · Stufe 3"
     },
     {
-     "t": 147,
+     "t": 150,
      "titel": "Im Rechenweg"
     },
     {
-     "t": 160,
+     "t": 163,
      "titel": "Quellennachweis"
     },
     {
-     "t": 175,
+     "t": 178,
      "titel": "Der Bericht in Worten"
     },
     {
-     "t": 192,
+     "t": 195,
      "titel": "Das PDF"
     },
     {
-     "t": 206,
+     "t": 216,
      "titel": "Das PDF"
     },
     {
-     "t": 223,
+     "t": 235,
      "titel": "Im Dokument"
     }
    ]
