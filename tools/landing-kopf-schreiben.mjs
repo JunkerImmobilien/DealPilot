@@ -138,24 +138,28 @@ for (const f of seiten) {
   const datei = path.join(LANDING, f);
   const alt = fs.readFileSync(datei, 'utf8');
   let neu = alt, altZiele = null;
+  /* Zeilenenden der Datei behalten (git autocrlf schreibt beim Auschecken CRLF), verglichen wird ohne CR */
+  const nl = alt.includes('\r\n') ? '\r\n' : '\n';
+  const lf = (s) => s.replace(/\r\n/g, '\n');
+  const KOPF_D = KOPF.replace(/\n/g, nl), FUSS_D = FUSSB.replace(/\n/g, nl);
 
   if (RE_KOPF_MARK.test(neu)) {
-    if (neu.match(RE_KOPF_MARK)[0] !== KOPF) { if (PRUEFEN) fehl(`${f}: Kopf weicht vom Baustein ab`); neu = neu.replace(RE_KOPF_MARK, () => KOPF); }
+    if (lf(neu.match(RE_KOPF_MARK)[0]) !== KOPF) { if (PRUEFEN) fehl(`${f}: Kopf weicht vom Baustein ab`); neu = neu.replace(RE_KOPF_MARK, () => KOPF_D); }
   } else {
     const s = neu.indexOf('<nav class="nav');
     const e = neu.indexOf('</nav>', s);
     if (s < 0 || e < 0) { fehl(`${f}: kein Kopf gefunden`); continue; }
     if (PRUEFEN) { fehl(`${f}: alter Kopf, Baustein fehlt`); continue; }
     altZiele = ziele(neu.slice(s, e + 6), f);
-    neu = neu.slice(0, s) + KOPF + neu.slice(e + 6);
+    neu = neu.slice(0, s) + KOPF_D + neu.slice(e + 6);
   }
 
   if (RE_FUSS_MARK.test(neu)) {
-    if (neu.match(RE_FUSS_MARK)[0] !== FUSSB) { if (PRUEFEN) fehl(`${f}: Fußzeile weicht ab`); neu = neu.replace(RE_FUSS_MARK, () => FUSSB); }
+    if (lf(neu.match(RE_FUSS_MARK)[0]) !== FUSSB) { if (PRUEFEN) fehl(`${f}: Fußzeile weicht ab`); neu = neu.replace(RE_FUSS_MARK, () => FUSS_D); }
   } else {
     const i = neu.indexOf('<div class="footer-bottom">');
     if (i < 0) fehl(`${f}: kein footer-bottom für die Fußzeile`);
-    else { if (PRUEFEN) fehl(`${f}: Fußzeile fehlt`); neu = neu.slice(0, i) + FUSSB + '\n  ' + neu.slice(i); }
+    else { if (PRUEFEN) fehl(`${f}: Fußzeile fehlt`); neu = neu.slice(0, i) + FUSS_D + nl + '  ' + neu.slice(i); }
   }
 
   /* CSS nach dp2.css, JS nach dp2.js; vorhandene Einbindung bekommt den aktuellen Buster */
@@ -164,14 +168,14 @@ for (const f of seiten) {
   } else {
     const m = neu.match(/<link rel="stylesheet" href="dp2\.css\?v=[^"]*">/);
     if (!m) fehl(`${f}: dp2.css nicht eingebunden`);
-    else { if (PRUEFEN) fehl(`${f}: landing-kopf.css fehlt`); neu = neu.replace(m[0], m[0] + '\n' + CSS_TAG); }
+    else { if (PRUEFEN) fehl(`${f}: landing-kopf.css fehlt`); neu = neu.replace(m[0], m[0] + nl + CSS_TAG); }
   }
   if (/landing-kopf\.js\?v=[^"]*/.test(neu)) {
     if (!neu.includes(JS_TAG)) { if (PRUEFEN) fehl(`${f}: landing-kopf.js mit altem Buster`); neu = neu.replace(/<script src="landing-kopf\.js\?v=[^"]*"><\/script>/, JS_TAG); }
   } else {
     const m = neu.match(/<script src="dp2\.js\?v=[^"]*"><\/script>/);
     if (!m) fehl(`${f}: dp2.js nicht eingebunden`);
-    else { if (PRUEFEN) fehl(`${f}: landing-kopf.js fehlt`); neu = neu.replace(m[0], m[0] + '\n' + JS_TAG); }
+    else { if (PRUEFEN) fehl(`${f}: landing-kopf.js fehlt`); neu = neu.replace(m[0], m[0] + nl + JS_TAG); }
   }
 
   /* Linkprüfung beim Umstellen vom alten Kopf */
