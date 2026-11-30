@@ -18,7 +18,7 @@
  "rundung": 2,
  "hinweis": "Einfacher Mietspiegel (§ 558c BGB, S. 2), Erhebung in Bünde, Mieten der letzten sechs Jahre. Tabelle (S. 1) aus der Textschicht, am Druckbild (110 dpi) Feld für Feld abgelesen, weil die Textschicht die Zeilen 1961–1980 verschiebt. Lageabschlag und Zuschlag für energetische Vollmodernisierung wirken auf mittlere Miete UND Spanne (S. 2). Der Vollmodernisierungszuschlag ist ein Höchstwert („bis zu 1,00 €/m²“), bei einzelnen Maßnahmen anteilig (S. 2) — hier nur ganz. Besonders ungünstige Merkmale/überdurchschnittliche Ausstattung: Ab-/Zuschläge ohne Betrag (S. 2), nicht abgebildet. Baujahr nach 2024 nicht in der Tabelle. Mietpreiskalkulator des Gutachterausschusses: https://geoportal.kreis-herford.de/mietspiegel/buende",
  "haus": {
-  "regel": "ausgeschlossen",
+  "regel": "orientierung",
   "gilt_fuer": [
    "efh",
    "dhh",
@@ -26,7 +26,8 @@
   ],
   "gilt_fuer_herkunft": "rechtslage",
   "gilt_fuer_begruendung": "Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Zweifamilienhaus nicht genannt.",
-  "beleg": "S. 2 Allgemeine Erläuterungen: „Mietwerte für Einfamilienhäuser blieben unberücksichtigt.“"
+  "beleg": "S. 2 Allgemeine Erläuterungen: „Mietwerte für Einfamilienhäuser blieben unberücksichtigt.“",
+  "lesart": "R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"
  },
  "tabelle": {
   "achsen": {

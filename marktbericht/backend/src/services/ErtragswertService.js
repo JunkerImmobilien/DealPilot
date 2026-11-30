@@ -445,7 +445,11 @@ export const ErtragswertService = {
          Vorher rechnete ein ZFH mit 2 Einheiten 2 × den Satz. */
       /* D5 · Wohnungszahl eines Hauses nach EINER Regel (naeherung.js wohnungszahl: RH 1, mehr als 3 = Fehleingabe) */
       const _wzHaus = _hausArt ? _d5Wz(ein.hausart || ein.objektart, ein.anzahl_we) : null;   /* D6 · F-G · Hausart (rh) vor dem Sammelbegriff haus */
-      const _ezfh = _hausArt && !_istEinheit && !(gewerbe > 0) && _wzHaus <= 2;
+      /* R7 · 30.11.2026 · ein Gebäude mit genau zwei Wohnungen ist ein Zweifamilienhaus, auch wenn es als MFH angelegt ist
+         (§ 181 Abs. 2 BewG: „bis zu zwei Wohnungen … kein Wohnungseigentum“; Anlage 3 I.1 „je Wohngebäude bei Ein- und
+         Zweifamilienhäusern“). Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md Nr. 4. Ab drei Wohnungen je Wohnung. */
+      const _mfh2 = !_hausArt && !_istEinheit && /mfh|mehrfamilien/i.test(String(ein.objektart || '')) && pos(ein.anzahl_we) === 2;
+      const _ezfh = ((_hausArt && _wzHaus <= 2) || _mfh2) && !_istEinheit && !(gewerbe > 0);
       const we = _istEinheit ? 1 : (_ezfh ? 1 : (_hausArt && !(gewerbe > 0) ? _wzHaus : (pos(ein.anzahl_we) || (_nurGewerbe ? 0 : 1))));
       const wfl = pos(ein.wohnflaeche_qm) || 0;
       /* v1047-WBWK-2 · Bei Wohnungseigentum gilt der hoehere Ansatz aus

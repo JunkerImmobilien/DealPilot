@@ -60,18 +60,31 @@ const Z = [
   ['flaeche', 'WFL120B139', '120 - 139 m²', 5.36], ['flaeche', 'WFL140B159', '140 - 159 m²', 5.29],
   ['flaeche', 'WFL160B179', '160 - 179 m²', 5.04], ['flaeche', 'WFL180B199', '180 - 199 m²', 3.98],
   ['flaeche', 'WFL200BXXX', '200 m² und mehr', 3.85],
-].map(([dimension, auspraegung, auspraegung_text, wert]) => ({ dimension, auspraegung, auspraegung_text, wert, gebiet_name: 'Bückeburg, Stadt' }));
+].map(([dimension, auspraegung, auspraegung_text, wert]) => ({ dimension, auspraegung, auspraegung_text, wert, gebiet_name: 'Bückeburg, Stadt' }))
+  /* R7 · Größenklassen des Kreises Schaumburg (03257), eingefroren 30.11.2026 aus Staging mb.zensus_werte (4000W-0009) */
+  .concat([['WFL140B159', '140 - 159 m²', 4.75], ['WFL160B179', '160 - 179 m²', 4.52], ['WFL180B199', '180 - 199 m²', 4.01], ['WFL200BXXX', '200 m² und mehr', 3.78]]
+    .map(([auspraegung, auspraegung_text, wert]) => ({ ebene: 'kreis', dimension: 'flaeche', auspraegung, auspraegung_text, wert, gebiet_name: 'Schaumburg' })));
 const P = naeherungParameter();
 const n = (wfl, haus) => naeherungFuer(P, Z, { baujahr: 1975, wfl, haus, ags: '03257009' });
 const wo975 = n(97.5, true), wo975w = n(97.5, false);
 if (wo975.qm > 0 && wo975.qm === wo975w.qm) ok('C Wohnung 97,5 m²: Haus oder nicht, gleiche Miete ' + wo975.qm + ' €/m²'); else fehl('C 97,5 m² weicht ab');
 const g195h = n(195, true), g195w = n(195, false);
 if (g195w.zensus.flaeche && /180/.test(g195w.zensus.flaeche.klasse)) ok('C Wohnung 195 m² bleibt in der Klasse 180 bis 199 (' + g195w.qm + ' €/m²)'); else fehl('C Wohnung 195 m² hat die Klasse gewechselt');
-if (g195h.zensus.flaeche && /160/.test(g195h.zensus.flaeche.klasse) && g195h.zensus.flaeche.ersatz_fuer) ok('C Haus 195 m² als eine Wohnung: Klasse 160 bis 179 als Ersatz (' + g195h.qm + ' €/m²)'); else fehl('C Haus 195 m² ohne Ersatzklasse');
+/* R7 · Niveau der Gemeinde (160 bis 179: 5,04) × Größenverhältnis des Kreises (180-199 zu 160-179: 4,01/4,52 = 0,887) = 4,4713 */
+const e195 = g195h.zensus.flaeche && g195h.zensus.flaeche.ersatz;
+if (e195 && /160/.test(e195.niveau_klasse) && e195.kreis_verhaeltnis === 0.887 && g195h.zensus.flaeche.wert === 4.4713 && /180/.test(g195h.zensus.flaeche.klasse)) ok('C R7 Haus 195 m² als eine Wohnung: 5,04 × Kreis 0,887 = 4,4713 (' + g195h.qm + ' €/m²)'); else fehl('C R7 Haus 195 m²: ' + JSON.stringify(g195h.zensus.flaeche));
+{ const umgekehrt = naeherungFuer(P, Z.slice().reverse(), { baujahr: 1975, wfl: 150, haus: false, ags: '03257009' }), soll150 = naeherungFuer(P, Z.filter((r) => r.ebene !== 'kreis'), { baujahr: 1975, wfl: 150, haus: false, ags: '03257009' });
+  if (umgekehrt.qm === soll150.qm) ok('C R7 Kreiszeilen zählen nie als Gemeinde (auch wenn sie zuerst kommen)'); else fehl('C R7 Kreiszeile als Gemeinde gelesen: ' + umgekehrt.qm + ' statt ' + soll150.qm); }
+if (g195h.hinweise.some((h) => /Größeneffekt aus dem Kreis/.test(h))) ok('C R7 Hinweis nennt Niveau der Gemeinde und Größeneffekt des Kreises'); else fehl('C R7 Hinweis ohne Kreis');
+{ const ohneKreis = naeherungFuer(P, Z.filter((r) => r.ebene !== 'kreis'), { baujahr: 1975, wfl: 195, haus: true, ags: '03257009' });
+  if (ohneKreis.zensus.flaeche && !ohneKreis.zensus.flaeche.ersatz && ohneKreis.qm === g195w.qm) ok('C R7 ohne Kreiszeilen kein Ersatz, eigene Klasse der Gemeinde'); else fehl('C R7 ohne Kreis: ' + JSON.stringify(ohneKreis.zensus.flaeche)); }
+{ const hoch = Z.map((r) => r.ebene === 'kreis' && /180/.test(r.auspraegung_text) ? Object.assign({}, r, { wert: 5.2 }) : r);
+  const h = naeherungFuer(P, hoch, { baujahr: 1975, wfl: 195, haus: true, ags: '03257009' });
+  if (h.zensus.flaeche && h.zensus.flaeche.ersatz && h.zensus.flaeche.ersatz.kreis_verhaeltnis === 1 && h.zensus.flaeche.wert === 5.04) ok('C R7 Kreisverhältnis über 1 wird auf 1,0 begrenzt'); else fehl('C R7 Begrenzung fehlt: ' + JSON.stringify(h.zensus.flaeche)); }
 if (g195h.hinweise.some((h) => /Größenklasse/.test(h))) ok('C der Ersatz steht als Hinweis im Ergebnis'); else fehl('C Hinweis zum Ersatz fehlt');
 if (g195h.qm > g195w.qm) ok('C Haus 195 m² liegt über der schwachen Klasse (' + g195h.qm + ' gegen ' + g195w.qm + ')'); else fehl('C Ersatz hebt die Miete nicht');
 const g250h = n(250, true);
-if (g250h.zensus.flaeche && /160/.test(g250h.zensus.flaeche.klasse)) ok('C Haus 250 m² (offene Klasse) ebenso'); else fehl('C Haus 250 m² ohne Ersatz');
+if (g250h.zensus.flaeche && g250h.zensus.flaeche.ersatz && g250h.zensus.flaeche.ersatz.kreis_verhaeltnis === 0.836) ok('C R7 Haus 250 m² (offene Klasse): Kreis 200+ zu 160-179 = 0,836'); else fehl('C R7 Haus 250 m²: ' + JSON.stringify(g250h.zensus.flaeche));
 const g170h = n(170, true);
 if (g170h.zensus.flaeche && !g170h.zensus.flaeche.ersatz_fuer) ok('C Haus 170 m² bleibt in seiner eigenen Klasse'); else fehl('C Haus 170 m² wurde ersetzt');
 const d2 = (wo975.qm * 97.5 * 2), dg = g195h.qm * 195;
@@ -169,7 +182,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   pr.forEach(([b, t2]) => (b ? ok('H ' + t2) : fehl('H ' + t2)));
   /* R2 · Ersatz im Etikett */
   const vErs = vergleichsmieteWohnung({ ags: '03257009', naeherung_param: P, zensus_zeilen: Z, baujahr: '1975', haus: true, signale: {} }, 195);
-  if (vErs && vErs.ersatz && /ersetzt/.test(vErs.etikett) && /statt 180 bis 199/.test(vErs.herkunft)) ok('H Ersatz steht im Etikett und in der Herkunft'); else fehl('H Ersatz nicht im Etikett: ' + (vErs && vErs.etikett));
+  if (vErs && vErs.ersatz && /ersetzt/.test(vErs.etikett) && /Größeneffekt aus dem Kreis/.test(vErs.herkunft)) ok('H Ersatz steht im Etikett und in der Herkunft'); else fehl('H Ersatz nicht im Etikett: ' + (vErs && vErs.etikett));
   if (!/sehr wenigen Wohnungen/.test(nzs)) ok('H Hinweistext ohne ungemessene Behauptung'); else fehl('H Hinweistext behauptet ungemessen');
 }
 
@@ -194,7 +207,9 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     const v = (r.staffel || []).find((x) => /Verwaltung/.test(x.pos || '')); return v ? v.wert : null; };
   const vHaus = verw('haus', 2), vZfh = verw('ZFH', 2), vDhh = verw('DHH', 2), vEfh = verw('EFH', 2), vMfh = verw('MFH', 2), vZ3 = verw('ZFH', 3), vEfh5 = verw('EFH', 5);
   if (vHaus > 0 && vZfh === vHaus && vDhh === vHaus && vEfh === vHaus) ok('I F1 Verwaltung je Wohngebäude: haus/ZFH/DHH/EFH mit 2 WE je ' + vHaus + ' €'); else fehl('I F1 Verwaltung: haus ' + vHaus + ' ZFH ' + vZfh + ' DHH ' + vDhh + ' EFH ' + vEfh);
-  if (vMfh === 2 * vHaus && vZ3 === 3 * vHaus && vEfh5 === vHaus) ok('I F1 MFH 2 WE und Haus mit 3 WE je Wohnung, EFH mit 5 (Fehleingabe) einmal'); else fehl('I F1 MFH ' + vMfh + ' ZFH3 ' + vZ3 + ' EFH5 ' + vEfh5);
+  const vMfh3 = verw('MFH', 3);
+  /* R7 · MFH mit genau 2 WE = Zweifamilienhaus (§ 181 Abs. 2 BewG, Anlage 3 I.1): einmal; ab 3 je Wohnung */
+  if (vMfh === vHaus && vMfh3 === 3 * vHaus && vZ3 === 3 * vHaus && vEfh5 === vHaus) ok('I F1/R7 MFH 2 WE einmal (Zweifamilienhaus), MFH 3 und Haus mit 3 WE je Wohnung, EFH mit 5 (Fehleingabe) einmal'); else fehl('I F1/R7 MFH2 ' + vMfh + ' MFH3 ' + vMfh3 + ' ZFH3 ' + vZ3 + ' EFH5 ' + vEfh5);
   /* F3 · amtliche Mietpreisübersicht staffelt nach Wohnungsgröße: Hüllhorst Bj 1975 */
   const a975 = M.marktmiete({ gemeinde: 'Hüllhorst', baujahr: 1975, wohnflaeche_qm: 97.5, wohnlage: 'mittel', stichtag_jahr: 2026 });
   const a195 = M.marktmiete({ gemeinde: 'Hüllhorst', baujahr: 1975, wohnflaeche_qm: 195, wohnlage: 'mittel', stichtag_jahr: 2026 });
@@ -251,7 +266,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const bwk = rd('frontend/js/bwk-profil.js');
   let VE = null;
   try { VE = new Function(fnAus(bwk, 'zahl') + '\n' + fnAus(bwk, 'verwEinheiten') + '\nreturn verwEinheiten;')(); } catch (e) { console.log('       verwEinheiten nicht ladbar: ' + e.message); }
-  const faelle = [['efh', 1, 'EFH', 1], ['efh', 2, 'ZFH', 1], ['efh', 2, 'DHH', 1], ['efh', 3, 'EFH', 3], ['efh', 5, 'EFH', 1], ['efh', 3, 'RH', 1], ['mfh', 2, 'MFH', 2], ['mfh', 5, 'MFH', 5]];
+  const faelle = [['efh', 1, 'EFH', 1], ['efh', 2, 'ZFH', 1], ['efh', 2, 'DHH', 1], ['efh', 3, 'EFH', 3], ['efh', 5, 'EFH', 1], ['efh', 3, 'RH', 1], ['mfh', 2, 'MFH', 1], ['mfh', 3, 'MFH', 3], ['mfh', 5, 'MFH', 5]];   /* R7 · MFH 2 WE = Zweifamilienhaus */
   const falsch = VE ? faelle.filter((f) => VE(f[0], f[1], f[2]) !== f[3]).map((f) => f[2] + ' ' + f[1] + ' → ' + VE(f[0], f[1], f[2]) + ' statt ' + f[3]) : ['nicht ladbar'];
   if (!falsch.length) ok('J App-BWK verwEinheiten inhaltlich: EZFH 1/2 einmal, Haus 3 je Wohnung, 5 = Fehleingabe, RH immer 1, MFH je Wohnung'); else fehl('J App-BWK verwEinheiten: ' + falsch.join(' · '));
   /* J2 · Schnellcheck vglAus: Hauszuschlag-Flag nur, wenn der Mietspiegel eine Haus-Regel angewandt hat, in beiden Zweigen */
@@ -289,6 +304,39 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   /* J7 · NRW-Rechenweg beim EZFH */
   const nrw = rd('marktbericht/backend/src/lib/nrw_modell.js');
   if (/ein_wohngebaeude && we === 1 \? '1 Wohngebäude \(Ein-\/Zweifamilienhaus\) × '/.test(nrw) && /ein_wohngebaeude: _ezfh/.test(ew)) ok('J NRW-Rechenweg: EZFH „1 Wohngebäude“'); else fehl('J NRW-Rechenweg sagt beim EZFH „1 WE“');
+}
+
+/* K · R7 (30.11.2026, Marcel: „recherchier das und setz es so um, dass es richtig ist“; Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md):
+   ZFH-Faktor nur freistehend (SW-RL Anl. 1 S. 12 Fn. 3), Haus mit 2 Wohnungen = ZFH (§ 181 Abs. 2 BewG), Haus-Regel der Mietspiegel
+   nach dem Wortlaut (ausgeschlossen nur, wo die Anwendung ausgeschlossen ist), Bremen-Beleg. */
+{
+  const rd = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
+  const { zfhKorrektur } = await import(mb('lib/nhk2010.js'));
+  const zf = [[{ nhk_typ: '1.11', zweifamilienhaus: true }, 1.05], [{ nhk_typ: '1.21', objektart: 'ZFH' }, 1.05], [{ nhk_typ: '2.11', zweifamilienhaus: true }, 1],
+    [{ nhk_typ: '3.11', objektart: 'ZFH' }, 1], [{ nhk_typ: '12.1', objektart: 'ZFH' }, 1], [{ nhk_typ: '1.11', objektart: 'EFH' }, 1]];
+  const zfF = zf.filter(([e, soll]) => zfhKorrektur(e) !== soll).map(([e, soll]) => JSON.stringify(e) + ' → ' + zfhKorrektur(e) + ' statt ' + soll);
+  if (!zfF.length) ok('K ZFH-Faktor 1,05 nur freistehend (1.xx), DHH 2.xx und RH 3.xx ohne'); else fehl('K ZFH-Faktor: ' + zfF.join(' · '));
+  const cc = rd('marktbericht/backend/src/services/CrossCheckService.js');
+  if (cc.includes('return msIstHausArt(art) && msWohnungszahl(art, ref.units) === 2;') && cc.split('zweifamilienhaus: _istZfh(ref)').length === 3) ok('K Haus mit genau 2 Wohnungen zählt im Sachwert als Zweifamilienhaus (beide Läufe)'); else fehl('K _istZfh fehlt im Sachwert');
+  const WM = await import(mb('lib/mietspiegel/werte.js'));
+  const wd = (a) => JSON.parse(fs.readFileSync(path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte', a + '.json'), 'utf8'));
+  const her = wd('05758012'), loe = wd('05758024'), bre = wd('04011000');
+  const r = (w, oa) => { const x = WM.hausAnwenden(w, oa, {}); return x && x.regel; };
+  if (her.haus.regel === 'orientierung' && /S\. 2 /.test(her.haus.beleg) && /unberücksichtigt/.test(her.haus.beleg) && r(her, 'DHH') === 'orientierung' && r(her, 'ZFH') === 'gilt')
+    ok('K Herford: Orientierung für EFH/DHH/RH (S. 2 „blieben unberücksichtigt“), Wohnungen im ZFH gilt'); else fehl('K Herford: ' + her.haus.regel + ' DHH ' + r(her, 'DHH') + ' ZFH ' + r(her, 'ZFH'));
+  if (r(loe, 'EFH') === 'ausgeschlossen' && r(loe, 'ZFH') === 'gilt' && /Keine Anwendung/.test(loe.haus.beleg)) ok('K Löhne: „Keine Anwendung für Einfamilienhäuser“ schließt nur Einfamilienhäuser aus, ZFH gilt'); else fehl('K Löhne: EFH ' + r(loe, 'EFH') + ' ZFH ' + r(loe, 'ZFH'));
+  const je = WM.hausRegelnJeTyp(loe.haus);
+  if (je && je.efh === 'ausgeschlossen' && je.dhh === 'ausgeschlossen' && je.zfh === 'gilt') ok('K Regel je Bauform für die App (Löhne ZFH nicht ausgeschlossen)'); else fehl('K hausRegelnJeTyp: ' + JSON.stringify(je));
+  const pz = rd('frontend/js/potenzial.js'), we = rd('marktbericht/backend/src/lib/mietspiegel/werte.js');
+  if (pz.includes('reg.haus_regel_je_typ[_oa.toLowerCase()]') && pz.includes("_rj ? _rj === 'ausgeschlossen'") && we.includes('satz.haus_regel_je_typ = w && w.haus ? hausRegelnJeTyp(w.haus) : null;')) ok('K App liest die Regel je Bauform aus der Route'); else fehl('K App liest nur haus_regel');
+  /* Maßstab über das ganze Register: kein 'ausgeschlossen', dessen Beleg nur fehlende Erhebungsdaten nennt */
+  const dir = path.join(wurzel, 'marktbericht/backend/src/lib/mietspiegel/werte');
+  const nurDaten = fs.readdirSync(dir).filter((x) => /^\d{8}\.json$/.test(x)).map((x) => { try { return JSON.parse(fs.readFileSync(path.join(dir, x), 'utf8')); } catch (e) { return null; } })
+    .filter((j) => j && j.haus && j.haus.regel === 'ausgeschlossen' && /unberücksichtigt|nicht erfasst|Nicht in die Erhebung|enthält keine|in der Datenerhebung nicht/i.test(j.haus.beleg || '')
+      && !/keine Anwendung|gilt nicht|nicht anzuwenden|ausgenommen|gilt nur|ausschließlich|Ausschlüsse/i.test(j.haus.beleg || ''))
+    .map((j) => j.gemeinde);
+  if (!nurDaten.length) ok('K Register: kein Ausschluss, der nur fehlende Erhebungsdaten nennt'); else fehl('K Register „ausgeschlossen“ ohne Anwendungsausschluss: ' + nurDaten.join(', '));
+  if (/S\. 11 Tabelle 4/.test(bre.haus.beleg) && /8,9/.test(bre.haus.beleg)) ok('K Bremen: Abschlag freistehendes EZFH −8,9 % mit Wortlaut und Seite'); else fehl('K Bremen-Beleg ohne Seite');
 }
 
 console.log(rot ? 'ROT: ' + rot + ' Befund(e) · RC=1' : 'RC=0 sauber');

@@ -7,7 +7,7 @@ import { naeherungParameter, hausAlsEineWohnung } from './mietspiegel/naeherung.
 import { mietpreisbremseFuer } from './kappung.js';
 import { signaleAus } from './mietanker.js';
 
-export const ZENSUS_SQL = "SELECT dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE ebene = 'gemeinde' AND kennzahl = 'nettokaltmiete_qm' AND ags = $1";
+export const ZENSUS_SQL = "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))";
 
 /** ref: gemapptes Objekt (DealPilotObjectMapper) · → Kontext oder null (ohne 8-stellige AGS) */
 export async function vergleichsmieteKontext(ref, opts = {}) {

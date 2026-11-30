@@ -1,7 +1,7 @@
 {
  "ags": "03454032",
  "gemeinde": "Lingen (Ems)",
- "haus": {"regel":"ausgeschlossen","beleg":"S. 5, Geltungsbereich: keine Mieten berücksichtigt für „Wohnungen in Ein- und Zweifamilienhäusern (auch in Form von Doppel-, Reihen- und Kettenhäusern)“ (D6, 30.11.2026 am Dokument gelesen)"},
+ "haus": {"regel":"orientierung","beleg":"S. 5, Geltungsbereich: keine Mieten berücksichtigt für „Wohnungen in Ein- und Zweifamilienhäusern (auch in Form von Doppel-, Reihen- und Kettenhäusern)“ (D6, 30.11.2026 am Dokument gelesen)","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"},
  "art": "qualifiziert",
  "stand": "2026-04-01",
  "erhebungsstichtag": null,

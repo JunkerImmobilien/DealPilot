@@ -1,7 +1,7 @@
 {
  "ags": "03103000",
  "gemeinde": "Wolfsburg",
- "haus": {"regel":"ausgeschlossen","beleg":"S. 7: Wohnungen „in Einfamilien-, Zweifamilien-, Reihenhäusern oder Doppelhaushälften (weniger als 3 Wohnungen an der Adresse)“ liegen in der Datenerhebung nicht oder nur unzureichend vor. S. 8 verweist auf BGH VIII ZR 58/08 (Bezugnahme bei EFH möglich, wenn die Miete im Spektrum der MFH-Wohnungen liegt). Lesart ausgeschlossen oder Orientierung offen (Marcel) (D6, 30.11.2026)"},
+ "haus": {"regel":"orientierung","beleg":"S. 7: Wohnungen „in Einfamilien-, Zweifamilien-, Reihenhäusern oder Doppelhaushälften (weniger als 3 Wohnungen an der Adresse)“ liegen in der Datenerhebung nicht oder nur unzureichend vor. S. 8 verweist auf BGH VIII ZR 58/08 (Bezugnahme bei EFH möglich, wenn die Miete im Spektrum der MFH-Wohnungen liegt). (D6, 30.11.2026)","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"},
  "art": "qualifiziert",
  "stand": "2026-01-01",
  "erhebungsstichtag": "2025-03-01",

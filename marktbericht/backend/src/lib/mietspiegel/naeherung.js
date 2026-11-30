@@ -103,7 +103,11 @@ export function wohnungQuery(query) {
 }
 
 export function zensusBlock(zeilen, baujahr, wfl, opts) {
-  const z = Array.isArray(zeilen) ? zeilen : [];
+  const alle = Array.isArray(zeilen) ? zeilen : [];
+  /* R7 · 30.11.2026 · die Zeilen tragen auch die Größenklassen des KREISES (ebene 'kreis', nur dimension 'flaeche'), nur für
+     das Größenverhältnis der Ersatzregel unten. Gerechnet wird sonst nur mit der Gemeinde. Zeilen ohne ebene = Gemeinde. */
+  const z = alle.filter((r) => r && (!r.ebene || r.ebene === 'gemeinde'));
+  const kreis = alle.filter((r) => r && r.ebene === 'kreis' && r.dimension === 'flaeche' && num(r.wert) > 0);
   const g = z.find((r) => r && r.dimension === 'gesamt');
   const bj = num(baujahr), fl = num(wfl);
   const finde = (dim, x) => {
@@ -120,6 +124,13 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
        im MFH bleiben unberührt, dort kommt die Wohnungsgröße aus den Einheiten. */
     /* Gemessen 30.11.2026 an Bückeburg: der Zensus teilt dort in „180 bis 199" (3,98) und „200 und mehr" (3,85),
        160 bis 179 liegt bei 5,04 €/m². Die Grenze ist deshalb 180 m², nicht nur die offene Klasse. */
+    /* R7 · 30.11.2026 (Marcel: „recherchier das und setz es so um, dass es richtig ist"; Dateien/Konzepte/Fachfragen-DHH-2026-11-30.md
+       Nr. 2). Die D3-Regel (Klasse 160 bis 179 statt der eigenen) strich den echten Größeneffekt. Gemessen an mb.zensus_werte
+       (4000W-0009): in 400 Kreisen liegt 180-199 zu 160-179 im Median bei 0,956, 200+ zu 160-179 bei 0,881, stabil; je Gemeinde
+       streut die Abweichung davon in BEIDE Richtungen (5./95. Perzentil -0,34/+0,52), das Bild kleiner Fallzahlen.
+       Jetzt: Mietniveau aus der Klasse 160 bis 179 der GEMEINDE × Größenverhältnis des KREISES (Klasse der Fläche zu 160-179,
+       höchstens 1,0). Der Kreis ist die übergeordnete Ebene derselben Quelle und liefert nur das Verhältnis, nie den Wert.
+       Fehlt eine Zelle, gilt die eigene Klasse der Gemeinde (ohne Ersatz). Wohnungen im MFH bleiben unberührt. */
     if (r && dim === 'flaeche' && opts && opts.haus && x >= HAUS_GROSS_AB_QM) {
       const k = zensusKlasse(r.auspraegung);
       if (k && k.von >= HAUS_GROSS_AB_QM) {
@@ -127,8 +138,17 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
           .map((q) => ({ q, k: zensusKlasse(q.auspraegung) }))
           .filter((x) => x.k && x.k.bis !== null && x.k.bis < HAUS_GROSS_AB_QM)
           .sort((a, b) => b.k.von - a.k.von)[0];
-        if (darunter) return { klasse: darunter.q.auspraegung_text || darunter.q.auspraegung, wert: num(darunter.q.wert),
-          ersatz_fuer: r.auspraegung_text || r.auspraegung };
+        const kKl = (kz) => kreis.find((q) => { const kk = zensusKlasse(q.auspraegung); return kk && kz && kk.von === kz.von; });
+        const kreisX = kreis.find((q) => { const kk = zensusKlasse(q.auspraegung); return kk && x >= kk.von && (kk.bis === null || x <= kk.bis); });
+        const kreisBasis = darunter ? kKl(darunter.k) : null;
+        if (darunter && kreisX && kreisBasis) {
+          const v = Math.min(1, num(kreisX.wert) / num(kreisBasis.wert));
+          return { klasse: r.auspraegung_text || r.auspraegung, wert: Math.round(num(darunter.q.wert) * v * 10000) / 10000,
+            ersatz_fuer: r.auspraegung_text || r.auspraegung,
+            ersatz: { niveau_klasse: darunter.q.auspraegung_text || darunter.q.auspraegung, niveau_wert: num(darunter.q.wert),
+              kreis_verhaeltnis: Math.round(v * 1000) / 1000, kreis_klasse: kreisX.auspraegung_text || kreisX.auspraegung,
+              gemeinde_eigen: num(r.wert) > 0 ? num(r.wert) : null } };
+        }
       }
     }
     return r && num(r.wert) > 0 ? { klasse: r.auspraegung_text || r.auspraegung, wert: num(r.wert) } : null;
@@ -207,8 +227,10 @@ export function naeherungFuer(param, zeilen, objekt) {
   if (!p.modell || !(num(p.faktor) > 0)) return leer('DealPilot-Näherung nicht kalibriert');
   const b = zensusBlock(zeilen, o.baujahr, o.wfl, { haus: !!o.haus });   /* D3 */
   /* D4 · Hinweistext ohne ungemessene Behauptung (keine Fallzahl je Gemeinde gemessen) */
-  if (b.flaeche && b.flaeche.ersatz_fuer) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: gerechnet mit der Zensus-Größenklasse '
-    + klTxt(b.flaeche.klasse) + ' statt ' + klTxt(b.flaeche.ersatz_fuer) + ' (DealPilot-Regel für Häuser ab 180 m², als Ersatz ausgewiesen)');
+  /* R7 · Niveau der Gemeinde, Größeneffekt des Kreises */
+  if (b.flaeche && b.flaeche.ersatz) hinweise.push('Haus mit ' + String(Math.round(num(o.wfl))) + ' m² als eine Wohnung: Mietniveau aus der Zensus-Größenklasse '
+    + klTxt(b.flaeche.ersatz.niveau_klasse) + ' der Gemeinde (' + dez(b.flaeche.ersatz.niveau_wert) + ' €/m²), Größeneffekt aus dem Kreis (Klasse '
+    + klTxt(b.flaeche.ersatz.kreis_klasse) + ', Faktor ' + dez(b.flaeche.ersatz.kreis_verhaeltnis, 3) + '), Zensus 2022. Größenklasse ersetzt, weil sie in der Gemeinde auf wenigen Wohnungen beruhen kann');
   if (!(b.gesamt > 0)) return leer('keine Zensus-Bestandsmiete für die Gemeinde, keine Näherung');
   const ff = faktorFuer(p, o.marktlage);
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');

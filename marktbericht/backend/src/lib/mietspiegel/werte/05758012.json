@@ -1,7 +1,7 @@
 {
  "ags": "05758012",
  "gemeinde": "Herford",
- "haus": {"regel":"ausgeschlossen","beleg":"laut Dokument, siehe Zuschlag bzw. Geltungsbereich in dieser Datei"},
+ "haus": {"regel":"orientierung","beleg":"S. 2 Allgemeine Erläuterungen: „Dabei wurden gemäß §558 Abs. 2 BGB nur Mieten einbezogen, die in den letzten sechs Jahren neu vereinbart oder verändert wurden. Mietwerte für Einfamilienhäuser blieben unberücksichtigt. Es handelt sich um einen einfachen Mietspiegel nach § 558c BGB.“ (R7 30.11.2026 am Dokument gelesen)","gilt_fuer":["efh","dhh","rh"],"gilt_fuer_herkunft":"rechtslage","gilt_fuer_begruendung":"Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG); Wohnungen im Zweifamilienhaus sind „frei finanzierte Wohnungen“ des Mietspiegels.","lesart":"R7 30.11.2026: fehlen nur die Erhebungsdaten, gilt der Mietspiegel zur Orientierung (BGH VIII ZR 58/08); ausgeschlossen nur, wo der Wortlaut die Anwendung ausschließt"},
  "art": "einfach",
  "stand": "2025-10",
  "erhebungsstichtag": null,

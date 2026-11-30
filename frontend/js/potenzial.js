@@ -1333,7 +1333,10 @@
   function msNaeherung() {
     var reg = msRegister();
     /* v5080 · Mietspiegel schließt Häuser aus (z. B. Dortmund, Dresden): für EFH/ZFH/DHH/RH gilt die Näherung */
-    var hausAus = !!(reg && reg.haus_regel === 'ausgeschlossen' && /^(EFH|ZFH|DHH|RH)$/.test((el('objart') && el('objart').value) || ''));
+    /* R7 · wirksame Regel je Bauform (Register gilt_fuer: z. B. Löhne schließt nur Einfamilienhäuser aus, ein ZFH nicht) */
+    var _oa = ((el('objart') && el('objart').value) || '');
+    var _rj = reg && reg.haus_regel_je_typ && /^(EFH|ZFH|DHH|RH)$/.test(_oa) ? reg.haus_regel_je_typ[_oa.toLowerCase()] : null;
+    var hausAus = !!(reg && /^(EFH|ZFH|DHH|RH)$/.test(_oa) && (_rj ? _rj === 'ausgeschlossen' : reg.haus_regel === 'ausgeschlossen'));
     if (!reg || ((reg.werte_verfuegbar || !reg.naeherung_verfuegbar) && !hausAus)) return null;
     if (zahl(wert('zb_vgl_qm')) > 0 || zahl(wert('ms_unten')) > 0 || zahl(wert('ms_mittel')) > 0 || zahl(wert('ms_oben')) > 0) return null;
     var fl = Math.round(zahl(msObjektWfl()) * 100) / 100, bj = parseInt(wert('baujahr'), 10);
