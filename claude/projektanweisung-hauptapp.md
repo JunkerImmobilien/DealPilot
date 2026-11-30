@@ -46115,3 +46115,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 68d4537d1, main 9f47a426c + dc2f501f6, Rückmerge 0a49eee8e.
 - **Nachweis:** Preis gemessen 0,10 € je 10 Details (Kontostand Staging). Kettenprobe im Staging-Container: 10 geholt, 1 Messzeile aus 8 Angeboten. markt-messung-pruefen 37 grün auf staging und main. Prod mb-backend neu gebaut, Schalter 10, version.json patch 270.
 - **Rest:** Mehrkosten etwa 0,10 € je Kundenbericht. Das mb-Backend kennt keine Testkonten (gilt auch für die Kaufliste).
+
+### Staging · v5320e3 bis v5320e3c Erbbaurecht nach ImmoWertA, Außenanlagen-Regelansatz, Tooltip Erbbaurecht (30.11.2026)
+- **Was:** Zinswahl nach ImmoWertA 50.1/50.(2).1/50.(2).5 statt § 193 BewG, Bodenwert roh, Erbbaurechtsfaktor und Gebäudewert bei Ablauf als Eingaben, Zwilling gleich, App-Wertanker aus dem Bericht, Außenanlagen-Regelansatz automatisch, KI Balkon/Terrasse neutral, Begriff Erbbaurecht als Tooltip, KI-Text im Web ohne Semikolon.
+- **Commit:** staging 0418fd0f2, 9cf70cad3, fcbd9dd49, 273e0ab3e (mb-Backend neu gebaut).
+- **Nachweis:** wertermittlung-pruefen RC 0 mit ImmoWertA Anhang G Fall (1)/(2), saat, ki-text-zahlen 60/60, rechenkerne-spiegeln aktuell, buster-ebenen sauber, gold-audit RC 0, flow-berechnen RC 0. Bericht 629 Habighorst 374.649 €, App-Anker gleich.
+- **Rest:** nicht auf Prod. Erbbaurechtsfaktoren ernten, Erbbau-Kasten im Reiter Objekt auf den Bericht umstellen.
