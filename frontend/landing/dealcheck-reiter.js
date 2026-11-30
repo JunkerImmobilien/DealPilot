@@ -74,9 +74,11 @@
       if (max > 0) flaeche.style.minHeight = max + 'px';
     }
     messen();
-    var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { clearTimeout(box._t); box._t = setTimeout(messen, 80); }) : null;
-    if (ro) ro.observe(wurzel);
-    window.addEventListener('resize', function () { clearTimeout(box._t); box._t = setTimeout(messen, 120); });
+    /* nur bei geänderter Breite neu messen: messen() selbst ändert die Höhe, sonst misst es sich endlos */
+    var breite = wurzel.offsetWidth;
+    var neu = function () { var b = wurzel.offsetWidth; if (b === breite || !b) return; breite = b; clearTimeout(box._t); box._t = setTimeout(messen, 80); };
+    if ('ResizeObserver' in window) new ResizeObserver(neu).observe(wurzel);
+    window.addEventListener('resize', neu);
 
     /* Wird ein Feld in einem verdeckten Reiter angesprungen (z. B. leeres Pflichtfeld), erst den Reiter zeigen */
     felder.forEach(function (p, i) {
@@ -122,8 +124,8 @@
     var g = [];
     /* Schwellen wie die Messbalken in dp2-dealcheck-d3.js (DSCR 1,2 gut, unter 1 schlecht, Bruttorendite 5 % gut) */
     if (isFinite(k.cf_m)) g.push(k.cf_m >= 0
-      ? { ton: 'gut', t: 'Die Miete trägt Rate und Kosten, es bleiben ' + EUR(k.cf_m) + ' im Monat.' }
-      : { ton: 'schlecht', t: 'Rate und Kosten liegen ' + EUR(k.cf_m) + ' im Monat über der Miete.' });
+      ? { ton: 'gut', t: 'Die Miete trägt Rate und Kosten.' }
+      : { ton: 'schlecht', t: 'Die Miete reicht nicht für Rate und Kosten.' });
     if (k.d_total > 0 && isFinite(k.dscr)) g.push(k.dscr >= 1.2
       ? { ton: 'gut', t: 'Die Miete deckt den Kapitaldienst gut (DSCR ' + DEZ(k.dscr, 2) + ').' }
       : k.dscr >= 1 ? { ton: '', t: 'Die Miete deckt den Kapitaldienst nur knapp (DSCR ' + DEZ(k.dscr, 2) + ').' }
@@ -214,7 +216,7 @@
         inn.appendChild(c);
       });
       /* Kaufbox vor „Mehr anzeigen“, damit der Weg zum Bericht sichtbar bleibt */
-      var kauf = document.getElementById('hcKauf'); if (kauf && kauf.parentNode === erg) erg.insertBefore(kauf, mehr);
+      var kauf = document.getElementById('hcKauf'); if (kauf && kauf.parentNode === erg && kauf.nextSibling !== mehr) erg.insertBefore(kauf, mehr);
     } finally { arbeitet = false; }
   }
 
