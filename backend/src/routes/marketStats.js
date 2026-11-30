@@ -108,9 +108,12 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
   const [ms, ort2, nk] = gem ? await Promise.all([mbJson('/mietspiegel?ags=' + encodeURIComponent(gem) + msQ, 4000),
     mbJson('/schnell/ort?ags=' + encodeURIComponent(gem), 4000),
     mbJson('/nebenkosten?ags=' + encodeURIComponent(gem) + (wfl ? '&wfl=' + wfl : ''), 3000)]) : [null, null, null];
+  /* D10 · Prüfbericht D9 Befund 4: mehrdeutige PLZ, die Gemeinden zur Auswahl mitgeben (die Oberfläche fragt nach dem Ort) */
+  const gemListe = !gem ? await mbJson('/plz/gemeinden?plz=' + plz, 3000) : null;
   const fe = (lage && lage.felder) || {};
   const d = {
-    plz, gebiet: (miete && miete.available && miete.gebiet) || null, gemeinde_eindeutig: !!gem,
+    plz, gebiet: gem ? ((miete && miete.available && miete.gebiet) || null) : null, gemeinde_eindeutig: !!gem,
+    gemeinden_zur_plz: gemListe && Array.isArray(gemListe.gemeinden) && gemListe.gemeinden.length > 1 ? gemListe.gemeinden.map((g) => g.name) : null,
     makrolage: kachelAusFeld(fe.makrolage),
     bevoelkerung: kachelAusFeld(fe.ds2_bevoelkerung),
     leerstand: kachelAusFeld(fe.ds2_mietausfall),

@@ -135,5 +135,54 @@ ok(S.COUPON.id === hc.ANRECHNUNG_COUPON && S.COUPON.amount_off === 999 && S.COUP
   ok(!/html: htmlServer/.test("fetch(API + '/pdf', { body: JSON.stringify({ token: t, html: html, titel: x }) })"), 'N  Gegenprobe greift');
 }
 
+/* ── R · D10 · 30.11.2026 · Prüfbericht D9 Befunde 3, 4, 6, 7, 9: Haus-Check ohne Vergleichsmiete, mehrdeutige PLZ,
+   keine erfundenen Rückfälle, PDF-Zeile nach Art, kein Faktor 26. Echter Kern im vm, gestellter fetch. ── */
+{
+  const fsR = await import('node:fs'), vmR = await import('node:vm');
+  const kernSrc = fsR.readFileSync(path.join(W, 'frontend/js/eigennutzer-kern.js'), 'utf8');
+  const lade = (antwort) => {
+    const urls = [];
+    const ctx = { console, Math, Number, String, Object, Array, JSON, Promise, Date, isFinite, parseFloat, parseInt, encodeURIComponent,
+      location: { hostname: 'staging.dealpilot.immo', origin: 'https://staging.dealpilot.immo' },
+      fetch: (u) => { urls.push(String(u)); return Promise.resolve({ ok: true, json: () => Promise.resolve(/schnellcheck/.test(u) ? antwort : { indicativeRates: { '10': { standard: 3.9 } } }) }); } };
+    ctx.globalThis = ctx; ctx.window = ctx; vmR.createContext(ctx); vmR.runInContext(kernSrc, ctx);
+    return { K: ctx.DpEigennutzerKern || ctx.DemoEigennutzer, urls };
+  };
+  /* 1 · mehrdeutige PLZ: Ort unklar, Gemeinden zur Auswahl, kein Kreisname als Gebiet, Ort geht mit */
+  const a1 = lade({ plz: '25767', gebiet: null, gemeinde_eindeutig: false, gemeinden_zur_plz: ['Albersdorf', 'Arkebek', 'Bunsoh'], vergleichsmiete: null });
+  const d1 = await a1.K.daten('25767', 1975, 200, { objektart: 'efh', ort: 'Arkebek' });
+  ok(d1.ortUnklar === true && d1.gemeinden && d1.gemeinden.length === 3 && d1.gebiet == null, 'R  mehrdeutige PLZ: Ort unklar, Gemeinden zur Auswahl, kein Kreisname als Gebiet');
+  ok(a1.urls.some((u) => /schnellcheck\?[^ ]*&ort=Arkebek/.test(u)), 'R  der gewählte Ort geht an /schnellcheck');
+  /* 2 · ohne Daten keine erfundenen Rückfälle (Bielefeld, Makrolage 51, Leerstand „gut“) */
+  const a2 = lade({});
+  const d2 = await a2.K.daten('33602', 1975, 120, {});
+  ok(d2.gebiet == null && d2.makro == null && d2.leer == null && d2.bev == null && d2.mieteQm == null && d2.quelle === 'keine', 'R  ohne Daten: kein Rückfall auf Bielefeld, Lage 51 oder Leerstand gut');
+  ok(!/Bielefeld/.test((kernSrc.match(/var RUECK = \{[^}]*\}/) || [''])[0]), 'R  RUECK nennt keinen Ort');
+  /* 3 · Mietspiegel endet: Text kommt im Kern an */
+  const a3 = lade({ gemeinde_eindeutig: true, gebiet: 'Bremen', vergleichsmiete: { qm: null, ende: 'Mietspiegel endet bei 140 m². Für größere Flächen gibt es dort keinen amtlichen Wert.' } });
+  const d3 = await a3.K.daten('28195', 1975, 160, { objektart: 'efh' });
+  ok(/endet bei 140/.test(d3.mieteEnde || '') && d3.mieteQm == null, 'R  Mietspiegel-Ende kommt als Grund an, keine Zahl');
+  /* 4 · Befund 7: ohne Miete kein Faktor 26 in der Preisgruppe */
+  const r4 = a3.K.rechne({ kaufpreis: 300000, wfl: 160, baujahr: 1975, objektart: 'efh', wert: { betrag: 320000 } });
+  const pr = r4 && r4.haus && r4.haus.gruppen ? r4.haus.gruppen.preis : (r4 && r4.gruppen && r4.gruppen.preis);
+  ok(pr && pr.ohne_miete === true && pr.faktor_score == null && pr.score === pr.wert_score, 'R  ohne Miete: Preisgruppe nur am Wert, kein angenommener Faktor 26');
+  ok(!/preis\(kp, e\.wert, 26\)/.test(kernSrc), 'R  Gegenprobe: der Faktor 26 steht nicht mehr im Kern');
+  /* 5 · Oberfläche: Ortsauswahl, Texte nach Ursache, Überschrift nur mit Miete, Adresse ohne Kreisname */
+  const land = fsR.readFileSync(path.join(W, 'frontend/landing/haus-check-landing.js'), 'utf8');
+  const kaufR = fsR.readFileSync(path.join(W, 'frontend/landing/haus-check-kauf.js'), 'utf8');
+  ok(/id="egOrt"/.test(land) && /ortFragen\(d\.gemeinden\)/.test(land) && /ort: e\.ort/.test(land), 'R  Landing fragt bei mehrdeutiger PLZ nach dem Ort und schickt ihn mit');
+  ok(/r\.ort_unklar \?/.test(land) && /r\.miete_ende \?/.test(land) && /r\.quelle === 'keine' \? 'Gerechnet mit dem Zins von heute, ohne Vergleichsmiete\.'/.test(land), 'R  Texte nach Ursache, Überschrift ohne Miete ohne „ortsübliche Miete“');
+  ok(/e\.ort \|\| \(d\.ortUnklar \? ''/.test(kaufR) && /ort: e\.ort \|\| null/.test(kaufR), 'R  Kauf: Adresse nie „PLZ Kreisname“, Ort geht an daten()');
+  /* 6 · PDF-Zeile nach Art, ohne Wert „keine“ mit Grund */
+  const pdfR = fsR.readFileSync(path.join(W, 'frontend/js/haus-check-pdf.js'), 'utf8');
+  ok(/VM_ART = \{ mietspiegel: 'Mietspiegel der Gemeinde', amtlich: 'amtliche Mietpreisübersicht', naeherung: 'DealPilot-Näherung' \}/.test(pdfR)
+    && /\(vmWert \? 'Vergleichsmiete' : 'keine'\)/.test(pdfR) && !/'DealPilot-Näherung', e\.vmiete && e\.vmiete\.mittel \? eur\(e\.vmiete\.mittel, 2\) \+ ' je m²' : 'ja'/.test(pdfR),
+    'R  PDF: Zeile Vergleichsmiete nach Art, ohne Wert „keine“ mit Grund (nicht mehr „Näherung · ja“)');
+  const abl = fsR.readFileSync(path.join(W, 'frontend/js/haus-check-ablauf.js'), 'utf8');
+  ok(/miete_ende: \(r && r\.miete_ende\)/.test(abl) && /ort_unklar:/.test(abl), 'R  Ablauf gibt Ende und Ort-unklar an den Bericht');
+  /* Gegenprobe: eine alte RUECK-Zeile würde rot */
+  ok(/Bielefeld/.test("var RUECK = { zins: 4.09, miete: null, makro: 51, leer: 'gut', bev: 0.13, gebiet: 'Bielefeld, Stadt', quelle: 'keine' }"), 'R  Gegenprobe greift');
+}
+
 console.log((rot ? 'ROT' : 'sauber') + ' · ' + gruen + ' grün, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);

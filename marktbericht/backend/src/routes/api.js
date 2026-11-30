@@ -1107,6 +1107,15 @@ router.get('/destatis/check', async (req, res) => {
 // Kreis, Miete und Leerstand passend zu Baujahr und Flaeche, die Dauer des
 // Leerstands. Fuer die Reiter Miete und Investitionen der Haupt-App.
 // Referenzdaten, kein Nutzerbezug — deshalb ohne user_id.
+/* D10 · Prüfbericht D9 Befund 4 · die Gemeinden einer PLZ (Ortsauswahl bei mehrdeutiger PLZ). Referenzdaten, ohne user_id. */
+router.get('/plz/gemeinden', async (req, res) => {
+  try {
+    const plz = String(req.query.plz || '').trim();
+    if (!/^\d{5}$/.test(plz)) return res.status(400).json({ error: 'plz_fehlt' });
+    res.json({ plz, gemeinden: await AgsResolver.gemeindenFuerPlz(plz) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 router.get('/zensus/objekt', async (req, res) => {
   try {
     const plz = String(req.query.plz || '').trim();

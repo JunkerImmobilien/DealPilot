@@ -63,6 +63,21 @@ export const AgsResolver = {
     return passt.length === 1 ? { gemeinde_ags: passt[0][0], eindeutig: 'ort' } : null;
   },
 
+  /* D10 · 30.11.2026 · Prüfbericht D9 Befund 4: alle Gemeinden einer PLZ (für die Ortsauswahl im Haus-Check).
+     Eine PLZ kann mehrere Gemeinden umfassen (25767: 9 Gemeinden); dann fragt die Oberfläche nach dem Ort. */
+  async gemeindenFuerPlz(postcode) {
+    const plz = (postcode || '').toString().trim();
+    if (!/^\d{5}$/.test(plz)) return [];
+    let data;
+    try { data = await orteFuerPlz(plz); } catch { return []; }
+    const liste = Array.isArray(data) ? data : (data && data.content) || [];
+    const gem = new Map();
+    for (const l of liste) {
+      if (l && l.municipality && l.municipality.key && !gem.has(String(l.municipality.key))) gem.set(String(l.municipality.key), String(l.municipality.name || ''));
+    }
+    return [...gem.entries()].map(([ags, name]) => ({ ags, name: name.split(',')[0].trim() })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  },
+
   // postcode -> { kreis_ags, kreis_name, bundesland, gemeinde_ags } | null
   async fromPostcode(postcode) {
     const plz = (postcode || '').toString().trim();

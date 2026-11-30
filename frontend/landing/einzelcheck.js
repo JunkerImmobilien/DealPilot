@@ -963,7 +963,8 @@
     var rund = function (x) { return Math.round(x * 100) / 100; };
     if (nv.qm > 0) { nv.monat = rund(nv.qm * wfl); nv.plus_monat = rund(nv.monat - ist); nv.plus_jahr = rund(nv.plus_monat * 12); }
     var bestand = (zul && zul.miete_monat > 0) ? { monat: zul.miete_monat, plus_monat: rund(zul.miete_monat - ist), plus_jahr: rund((zul.miete_monat - ist) * 12) } : null;
-    return { ist_monat: ist, ist_qm: ist / wfl, wfl: wfl, vgl: vg, vgl_qm: vglQm, vgl_herkunft: vg ? (VGL_HERKUNFT[vg.art] || null) : null, vgl_genauigkeit: vg && vg.art === 'naeherung' && vg.genauigkeit ? vg.genauigkeit : null,   /* v5080 */
+    return { vgl_ende: m.vergleichsmiete_ende ? String(m.vergleichsmiete_ende) : null,   /* D10 · Befund 1 */
+      ist_monat: ist, ist_qm: ist / wfl, wfl: wfl, vgl: vg, vgl_qm: vglQm, vgl_herkunft: vg ? (VGL_HERKUNFT[vg.art] || null) : null, vgl_genauigkeit: vg && vg.art === 'naeherung' && vg.genauigkeit ? vg.genauigkeit : null,   /* v5080 */
       markt_qm: marktQm, zul: zul, bestand: bestand, kPct: kPct, kAus: !!(kapp && kapp.herkunft !== 'auffang' && kapp.pct === kPct), kVo: !!(kapp && kapp.herkunft === 'verordnung'),
       bremse: gilt, neu: neu, nv: nv, ziel: zi };
   }
@@ -1018,7 +1019,7 @@
     var z = mi.zul, vq = mi.vgl_qm, ca = !!(mi.vgl && mi.vgl.ca), nv = mi.nv || {};
     /* Vergleichsmiete */
     if (vq) s.push('Ortsübliche Vergleichsmiete ' + qmText(vq, ca) + ' (' + mi.vgl_herkunft + (mi.vgl_genauigkeit ? ', ' + mi.vgl_genauigkeit : '') + (spanneText(mi.vgl) ? ', ' + spanneText(mi.vgl) : '') + ').');
-    else s.push('Für diesen Ort liegen keine amtlichen Mietdaten zur Vergleichsmiete vor. DealPilot nennt deshalb keine Zahl.');
+    else s.push(mi.vgl_ende ? mi.vgl_ende + ' DealPilot nennt deshalb keine Zahl.' : 'Für diesen Ort liegen keine amtlichen Mietdaten zur Vergleichsmiete vor. DealPilot nennt deshalb keine Zahl.');
     /* Bestand nach drei Jahren */
     if (z && z.miete_monat > 0) {
       if (z.grund === 'vergleichsmiete_erreicht') s.push('Die Miete liegt schon an oder über der ortsüblichen Vergleichsmiete. Eine Erhöhung nach § 558 BGB ist nicht möglich.');

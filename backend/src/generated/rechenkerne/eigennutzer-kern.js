@@ -176,11 +176,12 @@
 
   /* ── Preis: Kaufpreis gegen Wert und gegen ersparte Miete ─────────── */
   function preis(kp, wert, faktor) {
-    var sFak = r0(lin(faktor, [[18, 100], [22, 85], [26, 65], [30, 45], [35, 20], [40, 5]]));
+    var sFak = faktor != null ? r0(lin(faktor, [[18, 100], [22, 85], [26, 65], [30, 45], [35, 20], [40, 5]])) : null;
     var w = wert && num(wert.betrag) > 0 ? num(wert.betrag) : null;
-    if (w == null) return { score: sFak, faktor_score: sFak, wert_score: null, abweichung_pct: null };
+    if (w == null) return sFak == null ? null : { score: sFak, faktor_score: sFak, wert_score: null, abweichung_pct: null };
     var abw = (kp / w - 1) * 100;
     var sWert = r0(lin(abw, [[-15, 100], [0, 82], [10, 58], [20, 32], [35, 5]]));
+    if (sFak == null) return { score: sWert, faktor_score: null, wert_score: sWert, abweichung_pct: r2(abw), ohne_miete: true };
     return { score: r0(sWert * 0.6 + sFak * 0.4), faktor_score: sFak, wert_score: sWert, abweichung_pct: r2(abw) };
   }
 
@@ -248,7 +249,9 @@
     var miete = mieteQm != null ? mieteQm * wfl : null;
     var faktor = miete ? kp / (miete * 12) : null;
 
-    var pr = faktor != null ? preis(kp, e.wert, faktor) : (e.wert ? preis(kp, e.wert, 26) : null);
+    /* D10 · 30.11.2026 · Prüfbericht D9 Befund 7: ohne Miete kein angenommener Faktor 26 mehr. Die Preisgruppe rechnet
+       dann nur mit dem Wert und sagt das (ohne_miete). */
+    var pr = faktor != null ? preis(kp, e.wert, faktor) : (e.wert ? preis(kp, e.wert, null) : null);
     var zu = zustand(bj, e.zustand, art, e.weg);
     var lage = num(e.lage_score);
 
@@ -352,9 +355,9 @@
       bew: r.finanzierung.bewirt, miete: r.miete.monat, faktor: r.miete.faktor, quote: L.quote, ampel: L.ampel,
       darlehen: r.finanzierung.darlehen, ltv: r.finanzierung.ltv_pct, jahr: r.kaufen_mieten.jahr,
       reihe: r.kaufen_mieten.reihe.map(function (p) { return { t: p.jahr, kauf: p.kaufen, mieten: p.mieten }; }),
-      gebiet: d.gebiet, quelle: d.quelle, miete_ende: d.mieteEnde || null, nebenkosten: r.nebenkosten, urteil: r.urteil,
+      gebiet: d.gebiet, quelle: d.quelle, miete_ende: d.mieteEnde || null, ort_unklar: !!d.ortUnklar, gemeinden: d.gemeinden || null, nebenkosten: r.nebenkosten, urteil: r.urteil,
       gruppen: [
-        { k: 'Preis', s: G.preis ? G.preis.score : null, t: r.miete.faktor ? 'Du zahlst ' + komma(r.miete.faktor) + ' Jahresmieten. Üblich sind rund 22 bis 26.' : 'Ohne Vergleichsmiete keine Preiseinordnung.' },
+        { k: 'Preis', s: G.preis ? G.preis.score : null, t: r.miete.faktor ? 'Du zahlst ' + komma(r.miete.faktor) + ' Jahresmieten. Üblich sind rund 22 bis 26.' : (G.preis && G.preis.ohne_miete ? 'Nur am Wert gemessen, ohne Vergleichsmiete.' : 'Ohne Vergleichsmiete keine Preiseinordnung.') },
         { k: 'Zustand', s: G.zustand.score, t: 'Baujahr ' + e.bj + ': ' + G.zustand.punkte[0] + '.', punkte: G.zustand.punkte.concat(G.zustand.hinweise) },
         { k: 'Lage', s: G.lage ? G.lage.score : null, t: d.makro != null ? 'Makrolage ' + d.makro + ' von 100, Leerstand ' + (d.leer === 'gut' ? 'niedrig' : 'erhöht') + '.' : 'Keine Lagedaten.' },
         { k: 'Leistbarkeit', s: leistS, ampel: L.ampel, eigen: true, t: L.quote == null ? 'Netto-Einkommen eintragen, dann rechnen wir die Belastung.' : 'Wohnkosten ' + r0(L.quote) + ' % vom Netto-Einkommen.' }
@@ -366,7 +369,10 @@
   /* D8 · 30.11.2026 · Prüfbericht D7 Befund 2: hier stand miete 7,87 (Bielefeld) als Rückfall, wenn die Route keine
      Vergleichsmiete lieferte - auf der Landing als „DealPilot-Näherung mit Hauszuschlag“ beschriftet. Ohne Vergleichsmiete
      rechnet der Haus-Check jetzt ohne ersparte Miete und sagt es (quelle 'keine'). Kein Treffer heißt kein Wert. */
-  var RUECK = { zins: 4.09, miete: null, makro: 51, leer: 'gut', bev: 0.13, gebiet: 'Bielefeld, Stadt', quelle: 'keine' };
+  /* D10 · 30.11.2026 · Prüfbericht D9 Befund 4: auch Makrolage 51, Leerstand „gut“, Bevölkerung und „Bielefeld, Stadt“
+     waren erfundene Rückfälle, die in Adresse und Lage-Score eingingen. Ohne Daten steht „nicht ermittelt“. Der Zins
+     bleibt als Rückfall, weil er nur die Vorbelegung der Finanzierung ist und im Ergebnis als Zins genannt wird. */
+  var RUECK = { zins: 4.09, miete: null, makro: null, leer: null, bev: null, gebiet: null, quelle: 'keine' };
   function daten(plz, bj, wfl, opt) {
     opt = opt || {};
     var d = { zinsFn: function () { return RUECK.zins; }, mieteQm: RUECK.miete, makro: RUECK.makro, leer: RUECK.leer, bev: RUECK.bev, gebiet: RUECK.gebiet, quelle: RUECK.quelle };
@@ -379,7 +385,12 @@
       /* pp6 · Zins zur gewählten Zinsbindung (5, 10, 15, 20 Jahre), Beleihungsstufe aus dem Auslauf */
       if (IR['10']) { d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
     }).catch(function () {});
-    var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : ''))
+    var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : '')
+      /* D5 · R2 · Objektart (und Wohnungen) an die Route: Haus ab 180 m² mit Ersatzklasse, Haus-Regel des Mietspiegels */
+      + (/^(efh|zfh|dhh|rh|etw|haus)$/.test(String(opt.objektart || '').toLowerCase()) ? '&objektart=' + String(opt.objektart).toLowerCase() : '')
+      + (num(opt.einheiten) > 0 ? '&einheiten=' + Math.round(num(opt.einheiten)) : '')
+      /* D10 · Befund 4: bei mehrdeutiger PLZ der gewählte Ort */
+      + (opt.ort ? '&ort=' + encodeURIComponent(String(opt.ort).slice(0, 60)) : ''))
       .then(function (r) { return r.json(); }).then(function (j) {
         if (j.vergleichsmiete && j.vergleichsmiete.qm) { d.mieteQm = j.vergleichsmiete.qm; d.mieteEinordnung = j.vergleichsmiete.einordnung || null; d.quelle = j.vergleichsmiete.quelle === 'mietspiegel' ? 'Mietspiegel' : 'DealPilot-Näherung';
           d.hausRegelEnthalten = !!j.vergleichsmiete.haus_regel_enthalten;   /* D5 · R2 */
@@ -389,6 +400,8 @@
         if (j.leerstand && j.leerstand.ton) d.leer = j.leerstand.ton;
         if (j.bevoelkerung && j.bevoelkerung.wert != null) d.bev = j.bevoelkerung.wert;
         if (j.gebiet) d.gebiet = j.gebiet;
+        /* D10 · Befund 4: PLZ über mehrere Gemeinden, die Oberfläche fragt nach dem Ort */
+        if (j.gemeinde_eindeutig === false) { d.ortUnklar = true; d.gemeinden = Array.isArray(j.gemeinden_zur_plz) ? j.gemeinden_zur_plz.slice(0, 40) : []; }
         if (j.nebenkosten && j.nebenkosten.qm > 0) d.nebenkosten = j.nebenkosten;   /* nn6 · Grundsteuer je Gemeinde, übrige Posten Bundesschnitt */
       }).catch(function () {});
     return Promise.all([z, m]).then(function () { return d; });

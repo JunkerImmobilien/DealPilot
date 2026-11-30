@@ -31,7 +31,9 @@ const med = (a) => q(a, 0.5);
 const r1 = (x) => Math.round(x * 1000) / 10;
 /** Familie einer Quelle: Host + Ordner (Reihen eines Herausgebers liegen im selben Ordner) */
 export function familie(url) {
-  try { const u = new URL(url); return u.host.replace(/^www\./, '') + path.posix.dirname(u.pathname); } catch (e) { return String(url || ''); }
+  /* D10 · Prüfbericht D9 Befund 10: Datumsordner (2025-08, 2026, 2026-01 …) gehören nicht zur Familie, eine neue Ausgabe
+     desselben Herausgebers bleibt dieselbe Familie */
+  try { const u = new URL(url); return u.host.replace(/^www\./, '') + path.posix.dirname(u.pathname).split('/').filter((t) => !/^(19|20)\d{2}([-_.]?\d{1,2}){0,2}$/.test(t)).join('/'); } catch (e) { return String(url || ''); }
 }
 /** Zuschlag einer Wertedatei für eine Bauform an der ersten Normgröße mit Wert → { f, zweite } | null */
 function zuschlagDatei(w, ht) {

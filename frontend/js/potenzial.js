@@ -1383,10 +1383,15 @@
     if (mw && mw.qm > 0) return { qm: mw.qm, art: 'mietspiegel_' + mw.art, quelle_art: 'mietspiegel_' + mw.art, qualifiziert: mw.qualifiziert,
       mietspiegel: true, ms: mw, herkunft: mw.herkunft, werte: ms.werte || null,   /* v3255 */
       hinweise: mw.hinweise.concat(ms.werte && ms.werte.hinweise ? ms.werte.hinweise : []) };
+    /* D10 · 30.11.2026 · Prüfbericht D9 Befund 2: endet der Mietspiegel vor dem Objekt, geht der Endtext nicht mehr
+       verloren, und ein Ersatz wird als Ersatz benannt (kein stiller Wechsel). */
+    var _ende = (ms && ms.werte && Array.isArray(ms.werte.hinweise)) ? ms.werte.hinweise.filter(function (h) {
+      return /Mietspiegel (endet|beginnt) bei|außerhalb des Mietspiegels/.test(String(h)); }) : [];
+    var _endeKurz = _ende.length ? String(_ende[0]).split('.')[0] : '';
     var a = amtlicheVgl();
     if (a) {
       var t = VGL_ART[a.art] || 'amtliche Vergleichsmiete';
-      return { qm: zahl(a.qm), art: a.art || 'amtlich', quelle_art: a.art || 'amtlich', qualifiziert: a.art === 'mietspiegel_qualifiziert', hinweise: [],
+      return { qm: zahl(a.qm), art: a.art || 'amtlich', quelle_art: a.art || 'amtlich', qualifiziert: a.art === 'mietspiegel_qualifiziert', hinweise: _ende.slice(),
         herkunft: t + (a.quelle ? ' — ' + a.quelle : '') + ((a.datum || a.stand) ? ', Stand ' + deDatum(String(a.datum || a.stand).slice(0, 10)) : '') + (a.ausserhalb ? ', außerhalb der Tabelle' : '') };
     }
     var nz = msNaeherung();   /* v3266 · Stufe N zwischen amtlicher Mietpreisübersicht und Schätzung aus Angebotsmieten */
@@ -1401,11 +1406,12 @@
     if (v > 0) {
       var abS = mieteAbschlag();
       var s = K.vglAusAngebot(v, abS);
-      return { qm: s.qm, herkunft: s.text, marktmiete: true, art: 'marktmiete', quelle_art: 'angebot_abschlag', angebot: s,
+      return { qm: s.qm, herkunft: (_endeKurz ? 'Ersatz: ' : '') + s.text + (_endeKurz ? ', ' + _endeKurz : ''), marktmiete: true, art: 'marktmiete', quelle_art: 'angebot_abschlag', angebot: s,
         abschlag: abS,   /* v3286 · Stufe und Grund des Abschlags für die Begründung in der Mietrecht-Karte */
-        warnung: s.warnung, hinweise: s.warnung ? [s.warnung] : [] };
+        mietspiegel_ende: _ende.length ? _ende[0] : null,
+        warnung: s.warnung, hinweise: (s.warnung ? [s.warnung] : []).concat(_ende) };
     }
-    return { qm: 0, herkunft: null, hinweise: [] };
+    return { qm: 0, herkunft: null, mietspiegel_ende: _ende.length ? _ende[0] : null, hinweise: _ende.slice() };
   }
   /* v3246 · kurze Herkunft für Leiter und Zeilen */
   function vglKurz(vg) {

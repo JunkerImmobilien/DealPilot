@@ -821,10 +821,12 @@
       ['Im Ertragswert angesetzt', ewM.miete_qm, ewM.miete_modellkonform_grund || (ewM.miete_herkunft && ewM.miete_herkunft.vergleich ? 'marktüblich erzielbar' : 'marktüblich erzielbar')],
       ['Band der Marktüblichkeit', istZahl(band.unten_qm) && istZahl(band.oben_qm) ? null : undefined, istZahl(band.unten_qm) ? zahl(band.unten_qm, 2) + ' bis ' + zahl(band.oben_qm, 2) + ' €/m² (± ' + zahl(band.band_pct, 0) + ' %)' : ''],
       ['Angebotsmieten (Median)', rm.median_per_sqm, istZahl(rm.q25_per_sqm) ? 'Quartile ' + zahl(rm.q25_per_sqm, 2) + ' bis ' + zahl(rm.q75_per_sqm, 2) + ' €/m², ' + zahl(rm.sample_size, 0) + ' Angebote' : ''],
-      ['Bestandsmiete Zensus 2022', zm.nettokaltmiete_qm, zm.available ? 'Gemeinde/Kreis, Stichtag Zensus' : '']
+      ['Bestandsmiete Zensus 2022', zm.nettokaltmiete_qm, zm.available ? 'Gemeinde/Kreis, Stichtag Zensus' : ''],
+      /* D10 · Prüfbericht D9 Befund 1: endet der Mietspiegel vor der Wohnung, steht das im Bericht */
+      ['Mietspiegel', (c.mietspiegel_ende || band.mietspiegel_ende || ewM.mietspiegel_ende) ? null : undefined, c.mietspiegel_ende || band.mietspiegel_ende || ewM.mietspiegel_ende || '']
     ].filter(function (z) { return istZahl(z[1]) || (z[1] === null && z[2]); });
     var mietTab = mieten.length ? '<div class="block"><h3>Mieten je m² Wohnfläche</h3><table><tbody>' + mieten.map(function (z) {
-      return '<tr><td>' + esc(z[0]) + '</td><td class="r num">' + (istZahl(z[1]) ? zahl(z[1], 2) + ' €/m²' : '') + '</td><td class="q">' + esc(String(z[2] || '').slice(0, 140)) + '</td></tr>';
+      return '<tr><td>' + esc(z[0]) + '</td><td class="r num">' + (istZahl(z[1]) ? zahl(z[1], 2) + ' €/m²' : '') + '</td><td class="q">' + esc(String(z[2] || '').slice(0, 200)) + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '';
     void kacheln;
     teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + ergName + ' ' + eur(ergebnis) + '</h2>'
