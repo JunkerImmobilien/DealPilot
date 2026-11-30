@@ -8,6 +8,13 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Besucher der Website (A1 landing-zaehlen-2, Prod 1.0.272, 30.11.2026)
+- Erledigt 30.11.2026 (77a153b71, Prod 1f6226865): Zaehlung lueckenlos, Admin › Landing mit Auswertung und Empfehlungen, Wochenstand (Migration 137), Pruefer 78 Punkte.
+- Offen fuer Marcel: Datenschutzerklaerung nennt die anonyme Landing-Zaehlung (Sitzungskennung im sessionStorage, Abschnitte, Klicks) nicht ausdruecklich. Satz ergaenzen? (Datenschutz nur mit Marcel)
+- Offen fuer Marcel: Instagram-Anzeige 93,5 % Absprung im Startbild nach 3 s (Handy). Anzeige und Startbild angleichen oder Anzeige auf Deal-Check/Haus-Check zeigen lassen.
+- Optional: KI-Auswertung der Wochenzahlen (neue KI-Aufrufstelle, ki-deckel-pruefen).
+- Ab 07.12.2026 erster belastbarer Wochenvergleich mit der neuen Zaehlweise.
+
 ## → Mietspiegel (VV5, 26.11.2026)
 - **Vor Prod: anwaltliche Kurzbestätigung zu § 44b UrhG** (Text- und Data-Mining an Mietspiegeln mit Speicherverbot oder Rechtevorbehalt, Nutzungsvorbehalt?). Bis dahin TDM nur Staging, nichts davon in naeherung.json.
 - TDM mit Faktoren je Region/Marktlage erneut messen (mit einem Faktor kein Gewinn), Werkzeug `tools/mietspiegel-naeherung-tdm.mjs`.
