@@ -425,7 +425,7 @@ export function rechenweg(r, kontext = {}) {
     z.push({ nr: 11, text: 'Erbbaurechtsfaktor' + (r.faktor.quelle ? ' (' + r.faktor.quelle + ')' : ''), betrag: r.faktor.wert, einheit: 'faktor', art: 'wert' });
   } else {
     z.push({ nr: 11, text: 'Erbbaurechtsfaktor: für diesen Ort nicht veröffentlicht, deshalb ohne Marktanpassung. '
-      + (kontext.ausschuss ? 'Erfragen beim ' + kontext.ausschuss : 'Erfragen beim örtlichen Gutachterausschuss'), betrag: null, einheit: null, art: 'info' });
+      + (kontext.ausschuss ? 'Erfragen beim ' + String(kontext.ausschuss).replace(/^(Der|Die|Das)\s+/, '').replace(/^Oberer /, 'Oberen ') : 'Erfragen beim örtlichen Gutachterausschuss'), betrag: null, einheit: null, art: 'info' });
   }
   z.push({ nr: 12, text: 'Wert des Erbbaurechts', betrag: r.erbbaurechtswert, einheit: 'eur', art: 'ergebnis' });
   return { zeilen: z, fundstelle: '§ 50 ImmoWertV, ImmoWertA 50' };
