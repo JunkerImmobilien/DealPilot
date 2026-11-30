@@ -54,7 +54,8 @@
     if (frage) abbrechen();
     var l = btn.closest('.sbc-actions'); if (!l) return;
     var karte = l.closest('.sb-card');
-    var fokus = document.activeElement === btn;
+    /* nur bei Tastatur (Enter/Leertaste, detail 0) den Fokus weiterreichen, sonst zeigt die Maus einen Fokusring */
+    var ev = window.event, fokus = !!(ev && ev.type === 'click' && ev.detail === 0);
     frage = { key: key, leiste: l, alt: l.innerHTML, fokus: fokus, timer: setTimeout(abbrechen, FRAGE_MS) };
     l.classList.add('sbc-fragt'); if (karte) karte.classList.add('sbc-fragt');
     l.innerHTML =
@@ -67,6 +68,7 @@
   function _warteZeigen(key) {
     var l = _leiste(key); if (!l || l.classList.contains('sbc-geht')) return;
     var karte = l.closest('.sb-card'); if (karte) karte.classList.add('sbc-geht');
+    l.classList.remove('sbc-fragt'); if (karte) karte.classList.remove('sbc-fragt');
     l.classList.add('sbc-geht');
     l.innerHTML = '<span class="sbc-frage-text">Gelöscht</span>' +
       '<button type="button" class="sbc-btn sbc-akt sbc-zurueck" data-kl="zurueck" data-key="' + _esc(key) + '" title="Rückgängig" aria-label="Rückgängig">Rückgängig</button>';
@@ -74,7 +76,7 @@
 
   function bestaetigen() {
     if (!frage) return;
-    var key = frage.key; clearTimeout(frage.timer); frage = null;
+    var key = frage.key, tastatur = !!frage.fokus; clearTimeout(frage.timer); frage = null;
     warte[key] = {
       timer: setTimeout(function () {
         delete warte[key];
@@ -83,7 +85,7 @@
     };
     _warteZeigen(key);
     var z = (_leiste(key) || {}).querySelector && _leiste(key).querySelector('.sbc-zurueck');
-    if (z) { try { z.focus({ preventScroll: true }); } catch (e) {} }
+    if (z && tastatur) { try { z.focus({ preventScroll: true }); } catch (e) {} }
   }
 
   function zurueck(key) {
