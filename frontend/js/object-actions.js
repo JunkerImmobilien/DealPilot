@@ -3477,13 +3477,13 @@
     var eur = function (v) { var n = z(v); return n == null ? null : n.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €'; };
     var put = function (t) { if (t) F.push(t); };
     if (typ === 'energieausweis') {
-      put(ex.ausweisart ? 'Ausweisart: ' + ex.ausweisart : '');
+      /* Ausweisart und Wohnungszahl bewusst NICHT: am Scan-Foto eines Ausweises (MFH Wolfenbüttel) kamen „Bedarf“ statt Verbrauch
+         und 8 statt 5 Wohnungen. Als „belegte Fakten“ an die KI wären das falsche Gewissheiten; die Wohnungszahl steht in Liste/Exposé. */
       put(ex.energieeffizienzklasse ? 'Effizienzklasse ' + ex.energieeffizienzklasse : '');
       put(z(ex.endenergie_kwh_m2a) != null ? 'Endenergie ' + z(ex.endenergie_kwh_m2a) + ' kWh/(m²·a)' : '');
       put(ex.wesentlicher_energietraeger ? 'Energieträger ' + ex.wesentlicher_energietraeger : '');
       put(z(ex.baujahr_waermeerzeuger) ? 'Wärmeerzeuger Baujahr ' + z(ex.baujahr_waermeerzeuger) : '');
       put(ex.gueltig_bis ? 'gültig bis ' + ex.gueltig_bis : '');
-      put(z(ex.anzahl_wohnungen) ? z(ex.anzahl_wohnungen) + ' Wohnungen' : '');
     } else if (typ === 'grundsteuerbescheid') {
       put(eur(ex.grundsteuer_jahr_eur) ? 'Grundsteuer ' + eur(ex.grundsteuer_jahr_eur) + ' im Jahr' + (z(ex.jahr) ? ' (' + z(ex.jahr) + ')' : '') : '');
       put(z(ex.hebesatz_pct) ? 'Hebesatz ' + z(ex.hebesatz_pct) + ' %' : '');
