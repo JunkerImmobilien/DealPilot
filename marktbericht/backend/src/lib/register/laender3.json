@@ -17,6 +17,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 12–13: „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“, Stichprobe vollständig vermieteter Objekte. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80 — hier gilt 70. Die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",
@@ -93,6 +95,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 12–13: „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“, Stichprobe vollständig vermieteter Objekte. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80 — hier gilt 70. Die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",
@@ -172,6 +176,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 12–13: „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“, Stichprobe vollständig vermieteter Objekte. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80 — hier gilt 70. Die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",
@@ -251,6 +257,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 12–13: „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“, Stichprobe vollständig vermieteter Objekte. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80 — hier gilt 70. Die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",
@@ -350,6 +358,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Wohnungseigentum, S. 14: „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80 — hier gilt 70. Die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",
@@ -440,6 +450,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Geschäfts- und gemischt genutzte Objekte, S. 17–20 (Wortlaut S. 20): „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. ACHTUNG: die Gesamtnutzungsdauer hängt hier an der GEBÄUDEART, nicht an der Lage — und beide Gebäudearten stecken in derselben Auswertung. Es gibt deshalb KEINE eine GND für dieses Modell.",
    "gnd_jahre": null,
    "gnd_je_gebaeudeart": {
@@ -508,6 +520,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Geschäfts- und gemischt genutzte Objekte, S. 17–20 (Wortlaut S. 20): „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV.",
    "gnd_jahre": 60,
    "gnd_beleg": "Das Dokument führt die Gesamtnutzungsdauer nach Gebäudeart getrennt: 50 Jahre Kauf-/Warenhäuser, 60 Jahre Geschäftshäuser und Bürogebäude, 70 Jahre Wohn-/Geschäftshäuser. Für diesen Satz gilt 60. Die Konstante GND_JAHRE = 80 des CrossCheckService ist hier in JEDEM Fall falsch.",
@@ -585,6 +599,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2023 GAG Hameln-Hannover (gag.niedersachsen.de/download/189398), Liegenschaftszinssätze Geschäfts- und gemischt genutzte Objekte, S. 17–20 (Wortlaut S. 20): „mit einem Jahresreinertrag, berechnet aus den nachhaltig gezahlten oder erzielbaren Jahresrohertrag (= Nettokaltmiete)“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Für Wohn-/Geschäftshäuser führt das Dokument 70 Jahre Gesamtnutzungsdauer — dieselbe wie beim Wohnen, anders als bei Geschäftshäusern (60) und Kauf-/Warenhäusern (50).",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Kapitel Liegenschaftszinssätze als Gesamtnutzungsdauer 70 Jahre geführt (Wohnnutzung).",

@@ -37,6 +37,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -113,6 +115,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -189,6 +193,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -265,6 +271,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -341,6 +349,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -417,6 +427,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.1, S. 48 (PDF 50): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -492,6 +504,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.2, S. 53 (PDF 55): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -568,6 +582,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.2, S. 53 (PDF 55): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,
@@ -646,6 +662,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). Mittelwert der Tabelle (fett gedruckt); der Median steht in Klammern daneben und ist hier nur Beleg."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Offenbach am Main (gds.hessen.de Downloadcenter, `2026_IMB_STADT_OFFENBACH.pdf), Kap. 9.3.2, S. 53 (PDF 55): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 20,

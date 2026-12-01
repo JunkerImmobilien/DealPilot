@@ -25,6 +25,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Hameln-Hannover (gag.niedersachsen.de/download/224465), Kap. 7.1 (Region Hannover S. 77–78, Landkreise S. 80–81), Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus dem Abschnitt „Verwendete Parameter und Bezugseinheiten\", S. 78 des Berichts.",
    "bewirtschaftungskosten": "gemäß § 12 Abs. 5 Satz 2 und Anlage 3 ImmoWertV",
    "bodenwert": "Bodenrichtwert, angepasst mit Umrechnungskoeffizienten; nur rentierliche Flächen, private Erschließungswege ohne Wertansatz",
@@ -80,6 +82,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Hameln-Hannover (gag.niedersachsen.de/download/224465), Kap. 7.1 (Region Hannover S. 77–78, Landkreise S. 80–81), Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus dem Abschnitt „Verwendete Parameter und Bezugseinheiten\", S. 78 des Berichts.",
    "bewirtschaftungskosten": "gemäß § 12 Abs. 5 Satz 2 und Anlage 3 ImmoWertV",
    "bodenwert": "Bodenrichtwert, angepasst mit Umrechnungskoeffizienten; nur rentierliche Flächen, private Erschließungswege ohne Wertansatz",
@@ -137,6 +141,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Hameln-Hannover (gag.niedersachsen.de/download/224465), Kap. 7.1 (Region Hannover S. 77–78, Landkreise S. 80–81), Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus dem Abschnitt „Verwendete Parameter und Bezugseinheiten\", S. 78 des Berichts.",
    "bewirtschaftungskosten": "gemäß § 12 Abs. 5 Satz 2 und Anlage 3 ImmoWertV",
    "bodenwert": "Bodenrichtwert, angepasst mit Umrechnungskoeffizienten; nur rentierliche Flächen, private Erschließungswege ohne Wertansatz",
@@ -194,6 +200,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Hameln-Hannover (gag.niedersachsen.de/download/224465), Kap. 7.1 (Region Hannover S. 77–78, Landkreise S. 80–81), Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus dem Abschnitt „Verwendete Parameter und Bezugseinheiten\", S. 78 des Berichts.",
    "bewirtschaftungskosten": "gemäß § 12 Abs. 5 Satz 2 und Anlage 3 ImmoWertV",
    "bodenwert": "Bodenrichtwert, angepasst mit Umrechnungskoeffizienten; nur rentierliche Flächen, private Erschließungswege ohne Wertansatz",
@@ -255,6 +263,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -316,6 +326,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99–100: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -378,6 +390,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -439,6 +453,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99–100: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -501,6 +517,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -562,6 +580,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99–100: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -624,6 +644,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
@@ -685,6 +707,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Sulingen-Verden (gag.niedersachsen.de/download/224471), Kap. 7.4, S. 99–100: „mit einem Rohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Verwendete Parameter: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich aus Kapitel 7.4, Druckseite 99.",
    "gnd_jahre": 50,
    "gnd_hinweis": "ABWEICHENDE Gesamtnutzungsdauer: 50 Jahre, nicht 80. Der Bericht schreibt „mit einer Gesamtnutzungsdauer von 50 Jahren\". Wer hier mit der Rückfallzahl 80 des Rechenkerns rechnet, rechnet nicht modellkonform.",
