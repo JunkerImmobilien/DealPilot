@@ -1962,6 +1962,8 @@
     try { if (window.DpZeAufteilung) window.DpZeAufteilung.zeichnen(); } catch (e) {}
     if (snapshot.wfl)  set('wfl', String(snapshot.wfl));
     if (snapshot.bj)   set('baujahr', String(snapshot.bj));
+    /* v5600j · Baujahr vor 1925: AfA 2,5 % statt 2,0 % (afa-ui.js), auch bei der Übernahme aus dem Quick-Check */
+    try { if (snapshot.bj && typeof window.afaAutoFertigstellung === 'function') window.afaAutoFertigstellung(); } catch (e) {}
     if (snapshot.zimmer) set('zimmer', String(snapshot.zimmer));   /* v1877a: der Snapshot trug die Zimmer, zurueckgeschrieben wurden sie nie (gemessen 05.10.2026) */
     if (snapshot.ek)   set('ek', String(snapshot.ek));
     if (snapshot.d1z)  set('d1z', String(snapshot.d1z));
