@@ -903,6 +903,12 @@ router.get('/objects/history', async (req, res) => {
               data->'cross_check'->'ertragswert'->'lzs_spanne'->>'deckung' AS ertragswert_spanne_deckung,
               (data->'cross_check'->'ertragswert'->>'miete_ist_qm')::numeric AS ew_miete_ist_qm,
               (data->'cross_check'->'ertragswert'->>'miete_vergleich_qm')::numeric AS ew_miete_vergleich_qm,
+              (data->'cross_check'->'ertragswert'->>'rohertrag_pa_eur')::numeric AS ew_rohertrag_eur,
+              CASE WHEN jsonb_typeof(data->'cross_check'->'ertragswert'->'miete_aufteilung'->'einheiten') = 'array' THEN
+                (SELECT round(sum((e->'band'->>'anker_qm')::numeric * (e->>'wfl')::numeric) / nullif(sum((e->>'wfl')::numeric), 0), 2)
+                   FROM jsonb_array_elements(data->'cross_check'->'ertragswert'->'miete_aufteilung'->'einheiten') e
+                  WHERE jsonb_typeof(e->'band') = 'object' AND (e->'band'->>'anker_qm') IS NOT NULL AND (e->>'wfl') IS NOT NULL)
+              END AS ew_miete_markt_haus_qm,
               data->'cross_check'->'ertragswert'->'miete_stufe'->>'etikett' AS ew_miete_stufe,
               (data->'cross_check'->'sachwert'->>'bodenwert_eur')::numeric AS sw_bodenwert_eur,
               (data->'cross_check'->'sachwert'->>'gebaeude_sachwert_eur')::numeric AS sw_gebaeude_eur,
