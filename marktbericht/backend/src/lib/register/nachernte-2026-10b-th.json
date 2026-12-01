@@ -20,6 +20,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -131,6 +134,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -242,6 +248,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -353,6 +362,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -465,6 +477,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -578,6 +593,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Fußnote zu den Kennzahlen der Stichprobe, Abb. 4–8): „marktübliche Wohnungsmieten entsprechend Modellbeschreibung“ bzw. bei WGH „marktüblich entsprechend Modellbeschreibung; Nutzungen: Wohnung, Büro, Laden, Praxis, Gewerbe (nicht näher spezifiziert)“; Modell (Abb. 2, S. 5): „Vollvermietung wird unterstellt (MFH, WGH)“.",
@@ -691,6 +709,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Kennzahlen der Stichprobe ETW, Abb. 11–13): „tatsächliche monatl. Nettokaltmiete [€/m²]“; Modell (Abb. 2, S. 5): „keine eigengenutzten Wohnungen (ETW) – vermietete Wohnungen (ETW)“, Rohertrag „marktüblich erzielbarer Jahresertrag … tatsächliche Mieten, wenn auch marktüblich“.",
@@ -802,6 +823,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Kennzahlen der Stichprobe ETW, Abb. 11–13): „tatsächliche monatl. Nettokaltmiete [€/m²]“; Modell (Abb. 2, S. 5): „keine eigengenutzten Wohnungen (ETW) – vermietete Wohnungen (ETW)“, Rohertrag „marktüblich erzielbarer Jahresertrag … tatsächliche Mieten, wenn auch marktüblich“.",
@@ -913,6 +937,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2026 (2026_LZ_RoF_R269), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus Abschnitt 2.1, Abb. 2 „Modellbeschreibung zur Ableitung der Liegenschaftszinssätze“, S. 5 (PDF-S. 7); Formel S. 4.",
    "rohertrag": "marktüblich erzielbarer Jahresertrag; Grundlage: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD",
    "mietdefinition": "Wörtlich (Kennzahlen der Stichprobe ETW, Abb. 11–13): „tatsächliche monatl. Nettokaltmiete [€/m²]“; Modell (Abb. 2, S. 5): „keine eigengenutzten Wohnungen (ETW) – vermietete Wohnungen (ETW)“, Rohertrag „marktüblich erzielbarer Jahresertrag … tatsächliche Mieten, wenn auch marktüblich“.",

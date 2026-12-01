@@ -26,6 +26,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -84,6 +87,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -142,6 +148,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -200,6 +209,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -258,6 +270,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -316,6 +331,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -375,6 +393,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -434,6 +455,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -493,6 +517,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,
@@ -552,6 +579,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Marktbericht Leipzig 2026, Kap. Liegenschaftszinssätze, Modellparameter, Druck-S. 80 (PDF-S. 82), Wortlaut Rohertrag „aus tatsächlichen Nettokaltmieten (auf Plausibilität geprüft)“. Eine Prüfung auf Marktüblichkeit beschreibt das Modell nicht, nur auf Plausibilität. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "rnd_min_jahre": 20,

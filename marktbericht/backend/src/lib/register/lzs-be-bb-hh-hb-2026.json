@@ -24,6 +24,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -104,6 +107,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -184,6 +190,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -282,6 +291,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -380,6 +392,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -478,6 +493,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -558,6 +576,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -652,6 +673,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Barnim 2025 (GMB_BAR.pdf), Kap. 13.6 Modellbeschreibung für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 163, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert (2,5-fache Standardabweichung); Objekte mit RND ≥ 20 Jahren",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -746,6 +770,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Brandenburg an der Havel 2025 (GMB_BRB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 92, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse (AKS Niedersachsen) mit Restnutzungsdauer, Bodenwertniveau, Mietfläche, Nettokaltmiete, Kaufdatum; Ausreißer ± 2,5 σ; bei geringer Anzahl arithmetisches Mittel",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -826,6 +853,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Brandenburg an der Havel 2025 (GMB_BRB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 92, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse (AKS Niedersachsen) mit Restnutzungsdauer, Bodenwertniveau, Mietfläche, Nettokaltmiete, Kaufdatum; Ausreißer ± 2,5 σ; bei geringer Anzahl arithmetisches Mittel",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -906,6 +936,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Brandenburg an der Havel 2025 (GMB_BRB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 92, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse (AKS Niedersachsen) mit Restnutzungsdauer, Bodenwertniveau, Mietfläche, Nettokaltmiete, Kaufdatum; Ausreißer ± 2,5 σ; bei geringer Anzahl arithmetisches Mittel",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -986,6 +1019,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Cottbus/Chóśebuz 2025 (GMB_CB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 122–123, Wortlaut „tatsächliche und auf Marktüblichkeit geprüfte Nettokaltmieten“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die stichtagsbezogenen marktüblich erzielbaren Nettokaltmieten angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Auswertung mit dem Programmsystem AKS (Automatisierte Kaufpreissammlung Niedersachsen); Stichtage 01.01.2025 und 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1066,6 +1102,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Cottbus/Chóśebuz 2025 (GMB_CB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 122–123, Wortlaut „tatsächliche und auf Marktüblichkeit geprüfte Nettokaltmieten“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die stichtagsbezogenen marktüblich erzielbaren Nettokaltmieten angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Auswertung mit dem Programmsystem AKS (Automatisierte Kaufpreissammlung Niedersachsen); Stichtage 01.01.2025 und 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1146,6 +1185,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Cottbus/Chóśebuz 2025 (GMB_CB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 122–123, Wortlaut „tatsächliche und auf Marktüblichkeit geprüfte Nettokaltmieten“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die stichtagsbezogenen marktüblich erzielbaren Nettokaltmieten angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Auswertung mit dem Programmsystem AKS (Automatisierte Kaufpreissammlung Niedersachsen); Stichtage 01.01.2025 und 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1226,6 +1268,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Cottbus/Chóśebuz 2025 (GMB_CB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 122–123, Wortlaut „tatsächliche und auf Marktüblichkeit geprüfte Nettokaltmieten“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die stichtagsbezogenen marktüblich erzielbaren Nettokaltmieten angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Auswertung mit dem Programmsystem AKS (Automatisierte Kaufpreissammlung Niedersachsen); Stichtage 01.01.2025 und 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1306,6 +1351,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Stadt Cottbus/Chóśebuz 2025 (GMB_CB.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, PDF-S. 122–123, Wortlaut „tatsächliche und auf Marktüblichkeit geprüfte Nettokaltmieten“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die stichtagsbezogenen marktüblich erzielbaren Nettokaltmieten angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Auswertung mit dem Programmsystem AKS (Automatisierte Kaufpreissammlung Niedersachsen); Stichtage 01.01.2025 und 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1386,6 +1434,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23 nach dem Landesmodell; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1466,6 +1517,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23 nach dem Landesmodell; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1546,6 +1600,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23 nach dem Landesmodell; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1626,6 +1683,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23 nach dem Landesmodell; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1706,6 +1766,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landeshauptstadt Potsdam 2025 (GMB_P.pdf), Liegenschaftszinssätze – Modellansätze und -parameter, PDF-S. 111, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen;“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse; Mittelwert mit 95-%-Vertrauensbereich abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1786,6 +1849,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landeshauptstadt Potsdam 2025 (GMB_P.pdf), Liegenschaftszinssätze – Modellansätze und -parameter, PDF-S. 111, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen;“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse; Mittelwert mit 95-%-Vertrauensbereich abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1866,6 +1932,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landeshauptstadt Potsdam 2025 (GMB_P.pdf), Liegenschaftszinssätze – Modellansätze und -parameter, PDF-S. 111, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen;“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse; Mittelwert mit 95-%-Vertrauensbereich abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -1946,6 +2015,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landeshauptstadt Potsdam 2025 (GMB_P.pdf), Liegenschaftszinssätze – Modellansätze und -parameter, PDF-S. 111, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen;“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse; Mittelwert mit 95-%-Vertrauensbereich abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2026,6 +2098,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landeshauptstadt Potsdam 2025 (GMB_P.pdf), Liegenschaftszinssätze – Modellansätze und -parameter, PDF-S. 111, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen;“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse; Mittelwert mit 95-%-Vertrauensbereich abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2106,6 +2181,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2202,6 +2280,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2298,6 +2379,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2394,6 +2478,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2490,6 +2577,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2586,6 +2676,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Dahme-Spreewald 2025 (GMB_LDS.pdf), Modellparameter für die Ermittlung von Liegenschaftszinssätzen, S. 136, Wortlaut „Tatsächliche Nettokaltmieten, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Anlage 1: Stichtag 01.07.2024; Mittelwert aus wenigen Verkaufsfällen, den OGA-Werten gegenübergestellt (Tabelle 8-3, S. 71)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -2974,6 +3067,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3068,6 +3164,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3162,6 +3261,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3256,6 +3358,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3350,6 +3455,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3451,6 +3559,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3541,6 +3652,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3641,6 +3755,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3731,6 +3848,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Havelland 2025 (GMB_HVL.pdf), Kap. 8.2.4 Liegenschaftszinssätze (Rahmenbedingungen der Ableitung), PDF-S. 70, Wortlaut „Tatsächliche Nettokaltmieten werden auf Marktüblichkeit geprüft. Ist diese nicht gegeben oder liegen keine Mieten vor, werden marktüblich erzielbare Mieten angesetzt.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "multiple Regressionsanalyse bzw. arithmetisches Mittel mit Eliminierung von Ausreißern (2,5-fache Standardabweichung); Stichtag 01.07.2025",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3825,6 +3945,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Märkisch-Oderland 2025 (GMB_MOL.pdf), Kap. 8.4.2, Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 88 und 90, Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; S. 90: „Grundlage der Auswertung sind die tatsächlich gezahlten und auf Marktüblichkeit geprüften Mieten“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert nach Eliminierung der Ausreißer (2,5-fache Standardabweichung)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -3921,6 +4044,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Märkisch-Oderland 2025 (GMB_MOL.pdf), Kap. 8.4.2, Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 88 und 90, Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; S. 90: „Grundlage der Auswertung sind die tatsächlich gezahlten und auf Marktüblichkeit geprüften Mieten“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert nach Eliminierung der Ausreißer (2,5-fache Standardabweichung)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4017,6 +4143,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Märkisch-Oderland 2025 (GMB_MOL.pdf), Kap. 8.4.2, Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 88 und 90, Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; S. 90: „Grundlage der Auswertung sind die tatsächlich gezahlten und auf Marktüblichkeit geprüften Mieten“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert nach Eliminierung der Ausreißer (2,5-fache Standardabweichung)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4113,6 +4242,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Märkisch-Oderland 2025 (GMB_MOL.pdf), Kap. 8.4.2, Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 88 und 90, Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; S. 90: „Grundlage der Auswertung sind die tatsächlich gezahlten und auf Marktüblichkeit geprüften Mieten“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert nach Eliminierung der Ausreißer (2,5-fache Standardabweichung)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4428,6 +4560,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4526,6 +4661,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4711,6 +4849,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4805,6 +4946,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4885,6 +5029,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -4965,6 +5112,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5063,6 +5213,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5161,6 +5314,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oberhavel 2025 (GMB_OHV.pdf), Anlage 2 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 123–124, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge; sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel bzw. Median, Ausreißer eliminiert (2-fache Standardabweichung); Stichtag 01.01.2026",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5259,6 +5415,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreise Spree-Neiße und Oberspreewald-Lausitz 2024 (GMB-SPN_OSL.pdf), Anlage 9 Modell zur Ableitung der Liegenschaftszinssätze, PDF-S. 131, Wortlaut „Dabei sind vorrangig die tatsächlichen Nettokaltmieten heranzuziehen, wenn sie mit den marktüblich erzielbaren Mieten (z. B. aus Mietspiegeln, Mietpreissammlungen) hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert; Stichtag 01.07.2024",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5339,6 +5498,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreise Spree-Neiße und Oberspreewald-Lausitz 2024 (GMB-SPN_OSL.pdf), Anlage 9 Modell zur Ableitung der Liegenschaftszinssätze, PDF-S. 131, Wortlaut „Dabei sind vorrangig die tatsächlichen Nettokaltmieten heranzuziehen, wenn sie mit den marktüblich erzielbaren Mieten (z. B. aus Mietspiegeln, Mietpreissammlungen) hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert; Stichtag 01.07.2024",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5419,6 +5581,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreise Spree-Neiße und Oberspreewald-Lausitz 2024 (GMB-SPN_OSL.pdf), Anlage 9 Modell zur Ableitung der Liegenschaftszinssätze, PDF-S. 131, Wortlaut „Dabei sind vorrangig die tatsächlichen Nettokaltmieten heranzuziehen, wenn sie mit den marktüblich erzielbaren Mieten (z. B. aus Mietspiegeln, Mietpreissammlungen) hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert; Stichtag 01.07.2024",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5499,6 +5664,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreise Spree-Neiße und Oberspreewald-Lausitz 2024 (GMB-SPN_OSL.pdf), Anlage 9 Modell zur Ableitung der Liegenschaftszinssätze, PDF-S. 131, Wortlaut „Dabei sind vorrangig die tatsächlichen Nettokaltmieten heranzuziehen, wenn sie mit den marktüblich erzielbaren Mieten (z. B. aus Mietspiegeln, Mietpreissammlungen) hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert, Ausreißer eliminiert; Stichtag 01.07.2024",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5579,6 +5747,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5687,6 +5858,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5795,6 +5969,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -5903,6 +6080,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6011,6 +6191,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6119,6 +6302,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Oder-Spree und Stadt Frankfurt (Oder) 2025 (GMB_LOS_FF.pdf), Modellansatz und -parameter für die Ermittlung von Liegenschaftszinssätzen – LIZI23, PDF-S. 143, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "regionale Auswertung LIZI23; Mittelwert und Spanne je Jahr abgedruckt",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6373,6 +6559,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Ostprignitz-Ruppin 2025 (GMB_OPR.pdf), Kap. 13.4 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 73 (PDF-S. 81), Wortlaut individueller Wohnungsbau und Mehrfamilienhäuser: „tatsächlich auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge der Verwaltungseinheiten sowie Mieten aus der Automatisierten Kaufpreissammlung“; Wohn- und Geschäftshäuser: „Mieten aus der Automatisierten Kaufpreissammlung“ (ohne Prüfvermerk). Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel (AKS); Stichtag 01.01.2025, Auswertezeitraum 01.01.2024–31.12.2025; keine Kauffälle mit LIZI < 0 (indiv. Wohnungsbau) bzw. < 1 (Mietgrundstücke)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6453,6 +6642,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Ostprignitz-Ruppin 2025 (GMB_OPR.pdf), Kap. 13.4 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 73 (PDF-S. 81), Wortlaut individueller Wohnungsbau und Mehrfamilienhäuser: „tatsächlich auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge der Verwaltungseinheiten sowie Mieten aus der Automatisierten Kaufpreissammlung“; Wohn- und Geschäftshäuser: „Mieten aus der Automatisierten Kaufpreissammlung“ (ohne Prüfvermerk). Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel (AKS); Stichtag 01.01.2025, Auswertezeitraum 01.01.2024–31.12.2025; keine Kauffälle mit LIZI < 0 (indiv. Wohnungsbau) bzw. < 1 (Mietgrundstücke)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6533,6 +6725,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Ostprignitz-Ruppin 2025 (GMB_OPR.pdf), Kap. 13.4 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 73 (PDF-S. 81), Wortlaut individueller Wohnungsbau und Mehrfamilienhäuser: „tatsächlich auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge der Verwaltungseinheiten sowie Mieten aus der Automatisierten Kaufpreissammlung“; Wohn- und Geschäftshäuser: „Mieten aus der Automatisierten Kaufpreissammlung“ (ohne Prüfvermerk). Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel (AKS); Stichtag 01.01.2025, Auswertezeitraum 01.01.2024–31.12.2025; keine Kauffälle mit LIZI < 0 (indiv. Wohnungsbau) bzw. < 1 (Mietgrundstücke)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6613,6 +6808,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Ostprignitz-Ruppin 2025 (GMB_OPR.pdf), Kap. 13.4 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 73 (PDF-S. 81), Wortlaut „Mieten aus der Automatisierten Kaufpreissammlung“ (für Wohn- und Geschäftshäuser, ohne Prüfvermerk; für individuellen Wohnungsbau und MFH dagegen „tatsächlich auf Marktüblichkeit geprüfte Nettokaltmieten“). Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel (AKS); Stichtag 01.01.2025, Auswertezeitraum 01.01.2024–31.12.2025; keine Kauffälle mit LIZI < 0 (indiv. Wohnungsbau) bzw. < 1 (Mietgrundstücke)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6693,6 +6891,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Ostprignitz-Ruppin 2025 (GMB_OPR.pdf), Kap. 13.4 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 73 (PDF-S. 81), Wortlaut individueller Wohnungsbau und Mehrfamilienhäuser: „tatsächlich auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge der Verwaltungseinheiten sowie Mieten aus der Automatisierten Kaufpreissammlung“; Wohn- und Geschäftshäuser: „Mieten aus der Automatisierten Kaufpreissammlung“ (ohne Prüfvermerk). Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetisches Mittel (AKS); Stichtag 01.01.2025, Auswertezeitraum 01.01.2024–31.12.2025; keine Kauffälle mit LIZI < 0 (indiv. Wohnungsbau) bzw. < 1 (Mietgrundstücke)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6773,6 +6974,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Potsdam-Mittelmark 2025 (GMB_PM.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 109 (PDF-S. 117), Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die marktüblich erzielbaren … angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) bzw. arithmetisches Mittel; Stichtag 31.12.2025; Ausreißer ± 2,5 σ; Miete ≥ 2,00 €/m²; Bodenwertanteil ≤ 80 %",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6853,6 +7057,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Potsdam-Mittelmark 2025 (GMB_PM.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 109 (PDF-S. 117), Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die marktüblich erzielbaren … angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) bzw. arithmetisches Mittel; Stichtag 31.12.2025; Ausreißer ± 2,5 σ; Miete ≥ 2,00 €/m²; Bodenwertanteil ≤ 80 %",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -6933,6 +7140,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Potsdam-Mittelmark 2025 (GMB_PM.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 109 (PDF-S. 117), Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die marktüblich erzielbaren … angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) bzw. arithmetisches Mittel; Stichtag 31.12.2025; Ausreißer ± 2,5 σ; Miete ≥ 2,00 €/m²; Bodenwertanteil ≤ 80 %",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7013,6 +7223,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Potsdam-Mittelmark 2025 (GMB_PM.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 109 (PDF-S. 117), Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die marktüblich erzielbaren … angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) bzw. arithmetisches Mittel; Stichtag 31.12.2025; Ausreißer ± 2,5 σ; Miete ≥ 2,00 €/m²; Bodenwertanteil ≤ 80 %",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7093,6 +7306,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Potsdam-Mittelmark 2025 (GMB_PM.pdf), Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, Druck-S. 109 (PDF-S. 117), Wortlaut „tatsächlich und auf Marktüblichkeit geprüfte Nettokaltmieten bzw. Erträge“; „sind die tatsächlichen Mieten nicht bekannt oder nicht marktüblich … werden die marktüblich erzielbaren … angesetzt“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) bzw. arithmetisches Mittel; Stichtag 31.12.2025; Ausreißer ± 2,5 σ; Miete ≥ 2,00 €/m²; Bodenwertanteil ≤ 80 %",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7173,6 +7389,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Prignitz 2025 (GMB_PR.pdf), Tabelle 98 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 97, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert (AKS); „eingeschränkte Aussagekraft wegen der geringen Größe der Stichproben“",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7253,6 +7472,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Prignitz 2025 (GMB_PR.pdf), Tabelle 98 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 97, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert (AKS); „eingeschränkte Aussagekraft wegen der geringen Größe der Stichproben“",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7333,6 +7555,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Prignitz 2025 (GMB_PR.pdf), Tabelle 98 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 97, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert (AKS); „eingeschränkte Aussagekraft wegen der geringen Größe der Stichproben“",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7413,6 +7638,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Prignitz 2025 (GMB_PR.pdf), Tabelle 98 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 97, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert (AKS); „eingeschränkte Aussagekraft wegen der geringen Größe der Stichproben“",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7493,6 +7721,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Prignitz 2025 (GMB_PR.pdf), Tabelle 98 Modellansätze und -parameter für die Ermittlung von Liegenschaftszinssätzen, S. 97, Wortlaut „tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "arithmetischer Mittelwert (AKS); „eingeschränkte Aussagekraft wegen der geringen Größe der Stichproben“",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7573,6 +7804,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7666,6 +7900,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7759,6 +7996,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7852,6 +8092,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -7945,6 +8188,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -8038,6 +8284,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -8131,6 +8380,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -8211,6 +8463,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",
@@ -8304,6 +8559,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB Landkreis Teltow-Fläming 2025 (GMB_TF.pdf), Anhang A1.4 Modell zur Ableitung von Liegenschaftszinssätzen, Druck-S. 109–110 (PDF-S. 119–120), Wortlaut „Tatsächliche Nettokaltmieten bzw. Erträge, sofern diese mit den marktüblich erzielbaren Mieten hinreichend übereinstimmen.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landeseinheitliches Modell: Verwaltungsvorschrift Ertrags- und Sachwert (VV EW-SW) vom 03.05.2023, Anlage 1; Bewirtschaftungskosten nach Anlage 3 ImmoWertV, mit dem VPI fortgeschrieben (Werte je Kaufvertragsjahr; hier der Stand ab 01.01.2025).",
    "verfahren": "Regressionsanalyse (AKS) nach den Rahmenbedingungen des Arbeitskreises Liegenschaftszinssätze; Stichtag 01.07.2024 (2023–2025), zusätzlich Stichtag 01.07.2025 (nur 2025)",
    "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; sonst marktüblich erzielbare Mieten",

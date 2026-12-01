@@ -13024,6 +13024,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA kreisfreie Stadt Erfurt, Liegenschaftszinssätze Mehrfamilienhäuser 2025 (LiegMehr2025.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „1. Ansatz von tatsächlichen Erträgen (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden; 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13089,6 +13092,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA kreisfreie Stadt Erfurt, Liegenschaftszinssätze Geschäftsgrundstücke 2025 (LiegGeschaeftsErfurt2025.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „1. Ansatz von tatsächlichen Erträgen (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden; 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13153,6 +13159,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sömmerda, Weimarer Land, Weimar 2025, Liegenschaftszinssätze/Rohertragsfaktoren (2025_LZ_RoF_R262), Modellbeschreibung PDF-S. 8, Wortlaut „1. tatsächliche Mieten (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13218,6 +13227,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sömmerda, Weimarer Land, Weimar 2025, Liegenschaftszinssätze/Rohertragsfaktoren (2025_LZ_RoF_R262), Modellbeschreibung PDF-S. 8, Wortlaut „1. tatsächliche Mieten (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13283,6 +13295,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sömmerda, Weimarer Land, Weimar 2025, Liegenschaftszinssätze/Rohertragsfaktoren (2025_LZ_RoF_R262), Modellbeschreibung PDF-S. 8, Wortlaut „1. tatsächliche Mieten (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13348,6 +13363,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sömmerda, Weimarer Land, Weimar 2025, Liegenschaftszinssätze/Rohertragsfaktoren (2025_LZ_RoF_R262), Modellbeschreibung PDF-S. 8, Wortlaut „1. tatsächliche Mieten (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13605,6 +13623,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Ilm-Kreis, Saalfeld-Rudolstadt, Sonneberg 2025 (LiegIlm2025.pdf), Modellbeschreibung PDF-S. 9, Wortlaut „Rohertrag: marktüblich erzielbare Mieten (§ 31 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: 1) tatsächliche Mieten, wenn auch marktüblich; 2) sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13707,6 +13728,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Ilm-Kreis, Saalfeld-Rudolstadt, Sonneberg 2025 (LiegIlm2025.pdf), Modellbeschreibung PDF-S. 9, Wortlaut „Rohertrag: marktüblich erzielbare Mieten (§ 31 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: 1) tatsächliche Mieten, wenn auch marktüblich; 2) sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13803,6 +13827,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Ilm-Kreis, Saalfeld-Rudolstadt, Sonneberg 2025 (LiegIlm2025.pdf), Modellbeschreibung PDF-S. 9, Wortlaut „Rohertrag: marktüblich erzielbare Mieten (§ 31 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: 1) tatsächliche Mieten, wenn auch marktüblich; 2) sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13872,6 +13899,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Ilm-Kreis, Saalfeld-Rudolstadt, Sonneberg 2025 (LiegIlm2025.pdf), Modellbeschreibung PDF-S. 9, Wortlaut „Rohertrag: marktüblich erzielbare Mieten (§ 31 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: 1) tatsächliche Mieten, wenn auch marktüblich; 2) sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -13936,6 +13966,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Saale-Holzland-Kreis, Saale-Orla-Kreis, Jena 2025 (LiegSHK2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (Jahr): Marktüblich erzielbarer Rohertrag (§ 31 ImmoWertV, Nr. 31.2 ImmoWertA)“. Wie die tatsächliche Miete geprüft wird, beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14000,6 +14033,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Saale-Holzland-Kreis, Saale-Orla-Kreis, Jena 2025 (LiegSHK2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (Jahr): Marktüblich erzielbarer Rohertrag (§ 31 ImmoWertV, Nr. 31.2 ImmoWertA)“. Wie die tatsächliche Miete geprüft wird, beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14064,6 +14100,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Saale-Holzland-Kreis, Saale-Orla-Kreis, Jena 2025 (LiegSHK2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (Jahr): Marktüblich erzielbarer Rohertrag (§ 31 ImmoWertV, Nr. 31.2 ImmoWertA)“. Wie die tatsächliche Miete geprüft wird, beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14127,6 +14166,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14193,6 +14235,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14260,6 +14305,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14327,6 +14375,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14394,6 +14445,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14460,6 +14514,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14527,6 +14584,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14594,6 +14654,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Gotha und Wartburgkreis 2024 (LiegRohGotha2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag: marktüblich erzielbarer Jahresrohertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten (Nettokaltmieten), sofern marktüblich; sachverständige Schätzung anhand IVD Preisspiegel …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14661,6 +14724,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14725,6 +14791,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14789,6 +14858,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14853,6 +14925,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14917,6 +14992,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -14981,6 +15059,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15044,6 +15125,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15107,6 +15191,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Altenburger Land, Greiz, Gera 2024 (LiegRohAltenburg2024.pdf), Modellbeschreibung PDF-S. 7, Wortlaut „Rohertrag (Jahr): marktüblich erzielbarer Jahresertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15171,6 +15258,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15237,6 +15327,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15303,6 +15396,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15371,6 +15467,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15439,6 +15538,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15505,6 +15607,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15571,6 +15676,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15637,6 +15745,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15703,6 +15814,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15769,6 +15883,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Eichsfeld und Unstrut-Hainich-Kreis 2025 (LiegEichsfeld2025.pdf), Modellbeschreibung PDF-S. 8, Wortlaut „Rohertrag (RoE) (Jahr): marktüblich erzielbarer Ertrag. Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; geeignete lokale Mietpreisspiegel; Mietpreisspiegel Thüringen des IVD“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15834,6 +15951,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15897,6 +16017,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -15960,6 +16083,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2025 (LiegWohnHildburghausen2025.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl; tatsächliche Mieten, auf Marktüblichkeit geprüft“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16024,6 +16150,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16087,6 +16216,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16150,6 +16282,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2025 (LiegWohnHildburghausen2025.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl; tatsächliche Mieten, auf Marktüblichkeit geprüft“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16214,6 +16349,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16277,6 +16415,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2023 (2023_LZ_RoF_R210.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: tatsächliche Mieten, wenn auch marktüblich; Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16340,6 +16481,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Hildburghausen, Schmalkalden-Meiningen, Suhl 2025 (LiegWohnHildburghausen2025.pdf), Modellbeschreibung PDF-S. 6, Wortlaut „Rohertrag: marktüblich nachhaltig erzielbare Mieten (§ 31 Abs. 2 ImmoWertV). Grundlage für die Ermittlung des Rohertrages: Mietpreisspiegel Thüringen des IVD; lokaler Mietpreisspiegel Suhl; tatsächliche Mieten, auf Marktüblichkeit geprüft“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell aus der Modellbeschreibung des Blattes (Abschnitt 2).",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; fehlen Angaben, sachverständige Schätzung (IVD-Preisspiegel Thüringen)",
       "bewirtschaftungskosten": "Verwaltung, Instandhaltung, Mietausfallwagnis nach Anlage 3 ImmoWertV (Anlage des Blattes beziffert die Jahreswerte)",
@@ -16586,6 +16730,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sachsen-Anhalt, Liegenschaftszinssätze und Rohertragsfaktoren Magdeburg 2025 (liegzinss_tze_rohertragfaktoren_md.pdf), Erläuterung S. 1, Wortlaut „Die Angaben in den Fragebögen wurden auf Plausibilität und insbesondere die Mietangaben auf Marktüblichkeit geprüft. In der Regel wurden die tatsächlichen Mieten angesetzt. Nur bei wesentlichen Abweichungen der tatsächlichen von der marktüblichen Miete wurde die marktübliche Miete angesetzt.“ Was „wesentlich“ ist, beziffert das Dokument nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Aus der „Modellbeschreibung für die Ableitung von Liegenschaftszinssätze und Rohertragsfaktoren“ (datei/anzeigen/id/466708,501) und dem Datenblatt.",
       "objektart_abgrenzung": "MFH: gewerblicher Anteil der Jahresnettokaltmiete am Rohertrag ≤ 20 %; WGH: 20–80 %",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; bei wesentlicher Abweichung marktübliche Miete; vorübergehende Leerstände mit marktüblichen Mieten aufgefüllt; Quelle Erwerberfragebögen und Makler-Exposés",
@@ -16702,6 +16849,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sachsen-Anhalt, Liegenschaftszinssätze und Rohertragsfaktoren Magdeburg 2025 (liegzinss_tze_rohertragfaktoren_md.pdf), Erläuterung S. 1, Wortlaut „Die Angaben in den Fragebögen wurden auf Plausibilität und insbesondere die Mietangaben auf Marktüblichkeit geprüft. In der Regel wurden die tatsächlichen Mieten angesetzt. Nur bei wesentlichen Abweichungen der tatsächlichen von der marktüblichen Miete wurde die marktübliche Miete angesetzt.“ Was „wesentlich“ ist, beziffert das Dokument nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Aus der „Modellbeschreibung für die Ableitung von Liegenschaftszinssätze und Rohertragsfaktoren“ (datei/anzeigen/id/466708,501) und dem Datenblatt.",
       "objektart_abgrenzung": "MFH: gewerblicher Anteil der Jahresnettokaltmiete am Rohertrag ≤ 20 %; WGH: 20–80 %",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; bei wesentlicher Abweichung marktübliche Miete; vorübergehende Leerstände mit marktüblichen Mieten aufgefüllt; Quelle Erwerberfragebögen und Makler-Exposés",
@@ -16852,6 +17002,9 @@
       }
     ],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sachsen-Anhalt, Liegenschaftszinssätze und Rohertragsfaktoren Halle (Saale) 2025 (liegzinss_tze_rohertragfaktoren_hal.pdf), Erläuterung S. 1, Wortlaut „Die Angaben für die Kauffallauswertungen wurden auf deren Plausibilität, besonders die Mietangaben auf die marktübliche Erzielbarkeit, überprüft. Bei wesentlichen Abweichungen der tatsächlichen von der marktüblichen Miete wurde die marktübliche Miete angesetzt.“ Was „wesentlich“ ist, beziffert das Dokument nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Aus der „Modellbeschreibung für die Ableitung von Liegenschaftszinssätze und Rohertragsfaktoren“ (datei/anzeigen/id/466708,501) und dem Datenblatt.",
       "objektart_abgrenzung": "MFH: gewerblicher Anteil der Jahresnettokaltmiete am Rohertrag ≤ 20 %; WGH: 20–80 %",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; bei wesentlicher Abweichung marktübliche Miete; vorübergehende Leerstände mit marktüblichen Mieten aufgefüllt; Quelle Erwerberfragebögen und Makler-Exposés",
@@ -16968,6 +17121,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sachsen-Anhalt, Liegenschaftszinssätze und Rohertragsfaktoren Halle (Saale) 2025 (liegzinss_tze_rohertragfaktoren_hal.pdf), Erläuterung S. 1, Wortlaut „Die Angaben für die Kauffallauswertungen wurden auf deren Plausibilität, besonders die Mietangaben auf die marktübliche Erzielbarkeit, überprüft. Bei wesentlichen Abweichungen der tatsächlichen von der marktüblichen Miete wurde die marktübliche Miete angesetzt.“ Was „wesentlich“ ist, beziffert das Dokument nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Aus der „Modellbeschreibung für die Ableitung von Liegenschaftszinssätze und Rohertragsfaktoren“ (datei/anzeigen/id/466708,501) und dem Datenblatt.",
       "objektart_abgrenzung": "MFH: gewerblicher Anteil der Jahresnettokaltmiete am Rohertrag ≤ 20 %; WGH: 20–80 %",
       "rohertrag": "tatsächliche, auf Marktüblichkeit geprüfte Nettokaltmieten; bei wesentlicher Abweichung marktübliche Miete; vorübergehende Leerstände mit marktüblichen Mieten aufgefüllt; Quelle Erwerberfragebögen und Makler-Exposés",

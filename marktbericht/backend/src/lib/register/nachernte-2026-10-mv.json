@@ -1730,6 +1730,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB 2026 Landkreis Ludwigslust-Parchim (kreis-lup.de, fid 3378.17133.1), Kap. 5.2 Liegenschaftszinssätze, Modellparameter, S. 66, Wortlaut „Rohertrag: tatsächliche Erträge bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "abschnitt": "5.2",
    "modell_quelle": "Grundstücksmarktbericht 2026, Tabelle 31, S. 66",
    "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen; nur schadensfreie Objekte ohne besondere objektspezifische Grundstücksmerkmale",
@@ -1815,6 +1818,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB 2026 Landkreis Ludwigslust-Parchim (kreis-lup.de, fid 3378.17133.1), Kap. 5.2 Liegenschaftszinssätze, Modellparameter, S. 66, Wortlaut „Rohertrag: tatsächliche Erträge bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "abschnitt": "5.2",
    "modell_quelle": "Grundstücksmarktbericht 2026, Tabelle 31, S. 66",
    "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen; nur schadensfreie Objekte ohne besondere objektspezifische Grundstücksmerkmale",
@@ -1900,6 +1906,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB 2026 Landkreis Ludwigslust-Parchim (kreis-lup.de, fid 3378.17133.1), Kap. 5.2 Liegenschaftszinssätze, Modellparameter, S. 66, Wortlaut „Rohertrag: tatsächliche Erträge bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "abschnitt": "5.2",
    "modell_quelle": "Grundstücksmarktbericht 2026, Tabelle 31, S. 66",
    "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen; nur schadensfreie Objekte ohne besondere objektspezifische Grundstücksmerkmale",
@@ -1984,6 +1993,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB 2026 Landkreis Ludwigslust-Parchim (kreis-lup.de, fid 3378.17133.1), Kap. 5.2 Liegenschaftszinssätze, Modellparameter, S. 66, Wortlaut „Rohertrag: tatsächliche Erträge bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "abschnitt": "5.2",
    "modell_quelle": "Grundstücksmarktbericht 2026, Tabelle 31, S. 66",
    "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen; nur schadensfreie Objekte ohne besondere objektspezifische Grundstücksmerkmale",
@@ -2068,6 +2080,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GMB 2026 Landkreis Ludwigslust-Parchim (kreis-lup.de, fid 3378.17133.1), Kap. 5.2 Liegenschaftszinssätze, Modellparameter, S. 66, Wortlaut „Rohertrag: tatsächliche Erträge bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "abschnitt": "5.2",
    "modell_quelle": "Grundstücksmarktbericht 2026, Tabelle 31, S. 66",
    "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen; nur schadensfreie Objekte ohne besondere objektspezifische Grundstücksmerkmale",

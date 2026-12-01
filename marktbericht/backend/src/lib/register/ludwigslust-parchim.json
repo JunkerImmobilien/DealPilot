@@ -24,6 +24,9 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "abschnitt": "5.2",
       "kauffaelle": "nur nachhaltig vermietete Kaufobjekte (Ertragsobjekte) ohne Einfluss von ungewöhnlichen oder persönlichen Verhältnissen",
       "bodenwert": "objekttypischer Bodenwert",
@@ -88,7 +91,11 @@
       "hinweis": "Ergebnis in PROZENT. Spanne wie im Bericht abgedruckt."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 117,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 117,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Die Modellparameter (Tabelle 30, S. 65) gelten für ALLE Zinssätze dieses Berichts gemeinsam; sie stehen vollständig am Satz ezfh." },
     "geltungsbereich": { "raeumlich": "Landkreis Ludwigslust-Parchim", "sachlich": "Reihenhäuser und Doppelhaushälften", "extrapolation": "gesperrt" },
@@ -116,7 +123,11 @@
       "hinweis": "Ergebnis in PROZENT. Reihenmittelhäuser führt der Ausschuss GETRENNT von Reihenhäusern/Doppelhaushälften — die Spanne ist dieselbe, der Mittelwert nicht."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 107,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 107,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Modellparameter vollständig am Satz ezfh (Tabelle 30, S. 65)." },
     "geltungsbereich": { "raeumlich": "Landkreis Ludwigslust-Parchim", "sachlich": "Reihenmittelhäuser", "extrapolation": "gesperrt" },
@@ -144,7 +155,11 @@
       "hinweis": "Ergebnis in PROZENT. Der Zweig heißt we_v (vermietetes Wohnungseigentum), weil der Bericht ausdrücklich NUR nachhaltig vermietete Kaufobjekte ausgewertet hat (Tabelle 30) — für selbstgenutztes Wohnungseigentum gilt dieser Satz nicht."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 66,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 66,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Modellparameter vollständig am Satz ezfh (Tabelle 30, S. 65)." },
     "geltungsbereich": { "raeumlich": "Landkreis Ludwigslust-Parchim", "sachlich": "Eigentumswohnungen (vermietet)", "extrapolation": "gesperrt" },
@@ -172,7 +187,11 @@
       "hinweis": "Ergebnis in PROZENT. Gilt für Wohn- und Geschäftshäuser mit im Mittel 60 % Wohnanteil an der Gesamtnutzfläche — bei deutlich abweichendem Gewerbeanteil ist der Satz nicht modellkonform."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 246,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 246,
       "wohnanteil_mittel_pct": 60,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Modellparameter vollständig am Satz ezfh (Tabelle 30, S. 65). Der Bericht nennt zusätzlich „Ø 60 % der Gesamtnutzfläche\" als Wohnanteil." },
@@ -201,7 +220,11 @@
       "hinweis": "Ergebnis in PROZENT. ACHTUNG, ÄLTERER AUSWERTUNGSSTAND: der Bericht 2025 kennzeichnet diese Zeile mit „(Auswertung 2022)\" — der Wert stammt also nicht aus dem Berichtszeitraum 2024, sondern aus einer früheren Auswertung, die der Ausschuss unverändert weiterführt."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 241,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 241,
       "auswertungsstand": 2022,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Modellparameter vollständig am Satz ezfh (Tabelle 30, S. 65)." },
@@ -231,7 +254,11 @@
       "hinweis": "Ergebnis in PROZENT. ACHTUNG, ÄLTERER AUSWERTUNGSSTAND: „(Auswertung 2022)\" im Bericht 2025."
     },
     "korrekturen": [],
-    "modellansaetze": { "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 528,
+    "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GMB 2025 Landkreis Ludwigslust-Parchim (GMB_2025.pdf), Kap. 5.2 Liegenschaftszinssätze, Modellparameter Tabelle 30, S. 65, Wortlaut „Rohertrag: Tatsächliche Erträge, bzw. marktübliche Erträge – Nettokaltmieten“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
+       "abschnitt": "5.2", "mittlere_wohnflaeche_qm": 528,
       "auswertungsstand": 2022,
       "modell_wie_zweig": "ezfh",
       "modell_hinweis": "Modellparameter vollständig am Satz ezfh (Tabelle 30, S. 65)." },
