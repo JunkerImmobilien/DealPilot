@@ -17,7 +17,7 @@ const ABMELDE_PLATZHALTER = '%%DP_ABMELDEN%%';
 
 /* v5630 · Werbung nur im Newsletter-Modus. Der Betriebsmodus erreicht ALLE Konten
    ohne Einwilligung; ein Rabattcode dort wäre Werbung ohne Einwilligung (§ 7 UWG). */
-const WERBUNG_MUSTER = /(rabatt|gutschein|promo|aktionscode|blacks*(friday|week)|cybers*monday|d{1,2}s*%s*(rabatt|g(ü|ue|&uuml;)nstiger|sparen|auf))/i;
+const WERBUNG_MUSTER = /(rabatt|gutschein|promo|aktionscode|black\s*(friday|week)|cyber\s*monday|\b\d{1,2}\s*%\s*(rabatt|g(ü|ue|&uuml;)nstiger|sparen|auf\b))/i;
 function istWerbung(subject, body) {
   return WERBUNG_MUSTER.test(String(subject || '') + ' ' + String(body || '').replace(/<[^>]+>/g, ' '));
 }

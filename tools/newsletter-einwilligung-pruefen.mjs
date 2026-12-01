@@ -94,6 +94,9 @@ const vorlageBody = (lies('frontend/admin/js/admin-app.js').match(/blackweek: \{
 ok(VORLAGE && BC.istWerbung(VORLAGE, vorlageBody), 'Black-Week-Vorlage gilt als Werbung');
 ok(!BC.istWerbung('Wartung am Sonntag', 'Die App ist am Sonntag von 2 bis 4 Uhr nicht erreichbar. 100 % deiner Daten bleiben erhalten.'), 'Wartungstext gilt nicht als Werbung');
 ok(BC.istWerbung('Neu', '<p>Jetzt <b>20 % Rabatt</b></p>'), '20 % Rabatt in HTML erkannt');
+ok(BC.istWerbung('Black Week', 'Nur heute'), '„Black Week“ mit Leerzeichen erkannt');
+ok(BC.istWerbung('Cyber Monday', '') && BC.istWerbung('Info', 'Spare 30 % auf dein Abo'), '„Cyber Monday“ und „30 % auf“ erkannt');
+ok(!/[\x00-\x08]/.test(lies('backend/src/services/broadcastService.js')), 'keine Steuerzeichen im Muster (\\b als Backspace)');
 const hNl = BC.buildHtml('B', 'Text', 'newsletter', false), hOp = BC.buildHtml('B', 'Text', 'operational', false);
 ok(hNl.includes(BC.ABMELDE_PLATZHALTER) && /abmelden/i.test(hNl), 'Newsletter-Fuß trägt Abmeldelink');
 ok(!hOp.includes(BC.ABMELDE_PLATZHALTER), 'Betriebsmail ohne Abmeldelink');
