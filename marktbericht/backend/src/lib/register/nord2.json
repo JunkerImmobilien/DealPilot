@@ -17,6 +17,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -87,6 +89,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -157,6 +161,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -227,6 +233,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -297,6 +305,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -367,6 +377,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -437,6 +449,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -507,6 +521,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 26–27: Datengrundlage „vermietete Ein- und Zweifamilienhausgrundstücke“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Der Bericht verweist für die Nutzungsdauer auf die Verordnung, nennt aber keinen Zahlenwert für die Gesamtnutzungsdauer. Für den CrossCheckService heißt das: die Konstante GND_JAHRE = 80 ist hier NICHT belegt, und der Wert 70, den die niedersächsischen Nachbarausschüsse führen, wird NICHT ersatzweise übernommen — das wäre eine Vermutung mit amtlichem Anstrich.",
@@ -576,6 +592,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -642,6 +660,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -708,6 +728,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -774,6 +796,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -840,6 +864,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -906,6 +932,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -972,6 +1000,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -1038,6 +1068,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Braunschweig-Wolfsburg (gag.niedersachsen.de/download/210957), Liegenschaftszinssätze, S. 28–29: Datengrundlage „vermietete Eigentumswohnungen“, „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "NICHT ALS ZAHL ABGEDRUCKT. Siehe ezfh-Zweig.",
    "restnutzungsdauer": "15 bis 70 Jahre, ermittelt gemäß § 4 (3) ImmoWertV",
@@ -1105,6 +1137,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Bericht mit „70 Jahren\" genannt. ACHTUNG für den CrossCheckService: dessen Konstante GND_JAHRE steht auf 80. Für diesen Satz gilt 70 — die GND ist aus dem Modellvermerk zu lesen, nicht aus der Konstante (dieselbe Klasse wie der Bonn-Befund mit GND 60).",
@@ -1175,6 +1209,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gnd_beleg": "Im Bericht mit „70 Jahren\" genannt. Nicht die Konstante GND_JAHRE = 80 verwenden.",
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
@@ -1244,6 +1280,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -1311,6 +1349,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -1378,6 +1418,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -1447,6 +1489,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -1516,6 +1560,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -1584,6 +1630,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Lüneburg (gag.niedersachsen.de/download/210959), Kap. 7, S. 40: „Jahresrohertrag, berechnet vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten oder aus marktüblich erzielbaren Mieten (= Nettokaltmiete)“; Modelltabellen S. 42–56: „Rohertrag: *marktüblich erzielbare Erträge“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15 bis 70 Jahre je Objektart, gemäß § 4 (3) ImmoWertV",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",

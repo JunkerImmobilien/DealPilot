@@ -35,6 +35,8 @@
    "hinweis": "Ergebnis in PROZENT (2,5 bedeutet 2,5 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.1, S. 9 (PDF 10): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -110,6 +112,8 @@
    "hinweis": "Ergebnis in PROZENT (2,1 bedeutet 2,1 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.1, S. 9 (PDF 10): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -185,6 +189,8 @@
    "hinweis": "Ergebnis in PROZENT (3,4 bedeutet 3,4 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.1, S. 9 (PDF 10): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -261,6 +267,8 @@
    "hinweis": "Ergebnis in PROZENT (3,8 bedeutet 3,8 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.1, S. 9 (PDF 10): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -338,6 +346,8 @@
    "hinweis": "Ergebnis in PROZENT (1 bedeutet 1 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.2, S. 13 (PDF 14): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -413,6 +423,8 @@
    "hinweis": "Ergebnis in PROZENT (1,7 bedeutet 1,7 %). "
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.2, S. 13 (PDF 14): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert i. d. R. auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt. Bei erheblichen Abweichungen zwischen tatsächlicher und marktüblich erzielbarer Nettokaltmiete entsprechend gültigem Mietspiegel … wird die marktüblich erzielbare Nettokaltmiete der Liegenschaftszinsermittlung zugrunde gelegt.“ „Erheblich“ ist nicht beziffert. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "gesamtnutzungsdauer": 70,
    "rnd_min_jahre": 15,
@@ -487,6 +499,8 @@
    "hinweis": "Ergebnis in PROZENT (2,2 bedeutet 2,2 %). Der Ausschuss führt zwei Tabellen (≤ 10 WE: 2,2 %, Stabw 2,1, 8 Fälle; > 10 WE: 2,2 %, Stabw 1,7, 21 Fälle). Beide drucken für 2024 denselben Zins 2,2 %; der Satz gilt deshalb für jede wiederverkaufte Eigentumswohnung. Fallzahl hier die Summe (8 + 21); Ø-Angaben aus der Tabelle ≤ 10 WE."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.3, S. 16 (PDF 17): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt.“ Anders als bei MFH/WGH/Dreifamilienhäusern nennt der Bericht für Wohnungseigentum keine Prüfung. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 15,
@@ -563,6 +577,8 @@
    "hinweis": "Ergebnis in PROZENT (2,6 bedeutet 2,6 %). Eigener Zweig für erstverkaufte (Neubau-)Wohnungen; die Auswahl nach Objektart „etw“ greift auf den Wiederverkauf (we_v)."
   },
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Stadt Offenbach am Main, Wertrelevante Daten (gds.hessen.de Downloadcenter, IMB regional 2025, `2025 IMB Stadt Offenbach Wertrelevante Daten.pdf), Kap. 1.3.3, S. 16 (PDF 17): „Die Ermittlung der Liegenschaftszinssätze und Rohertragsfaktoren basiert auf den mitgeteilten tatsächlichen Nettokaltmieten zum Verkaufszeitpunkt.“ Anders als bei MFH/WGH/Dreifamilienhäusern nennt der Bericht für Wohnungseigentum keine Prüfung. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "rnd_min_jahre": 15,

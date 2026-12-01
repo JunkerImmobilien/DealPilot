@@ -33,6 +33,9 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "GAA kreisfreie Stadt Erfurt 2025, Liegenschaftszinssätze/Rohertragsfaktoren (d-nb.info/137325114X), Modellbeschreibung PDF-S. 7, Wortlaut „Grundlage für die Ermittlung des Rohertrages: 1. Ansatz von tatsächlichen Erträgen (Nettokaltmieten), die auf Marktüblichkeit überprüft wurden; 2. wenn keine Angaben zu den Erträgen vorhanden sind: sachverständige Schätzung …“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich S. 6: „Die Anwendung des Ertragswertverfahrens führt nur dann zu marktgerechten Ergebnissen, wenn die in den folgenden Abschnitten veröffentlichten Liegenschaftszinssätze in dem Bewertungsmodell angewendet werden, in dem sie auch abgeleitet wurden (Modellkonformität).\"",
    "grundstuecksart": "Mehrfamilienhausgrundstücke, auch mit einem geringen gewerblichen Anteil (< 20 % vom Rohertrag)",
    "vermietung": "Vollvermietung wird unterstellt",

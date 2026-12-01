@@ -178,6 +178,31 @@ function _buildDeal2FromState() {
   var kp = v('kp');
   if (kp > 0 && nkm > 0) deal.eigenerFaktor = kp / (nkm * 12);
   deal.marktFaktor          = v('ds2_marktfaktor') || null;
+  /* v5625 · Marcel 01.12.2026: „das sollte eingetragen werden, wenn ein Bericht das liefert, mit dem Vermerk“.
+     Sind Marktmiete oder Marktfaktor leer und liegt ein Stufe-3-Bericht vor, kommen sie aus dem Bericht:
+     Marktmiete = Vergleichsmiete des ganzen Hauses (Mittel der Wohnungen nach Flaeche, ew_miete_markt_haus_qm),
+     ersatzweise die Vergleichsmiete des Berichts; Marktfaktor = massgebender Wert / Rohertrag des Berichts.
+     Damit gehen Ist-/Marktmiete, Mietsteigerungs-Potenzial und Faktor vs. Markt ein. Eine eigene Eingabe
+     im Feld schlaegt den Bericht. Der Vermerk steht an der Kennzahl (window._ds2BerichtVermerk). */
+  var _verm = {};
+  try {
+    var _B = window.DpWertZielbild && typeof DpWertZielbild.bericht === 'function' ? DpWertZielbild.bericht() : null;
+    if (_B && Number(_B.wert_stufe) >= 3) {
+      var _bNr = 'aus Marktbericht Nr. ' + (_B.report_id || _B.id) + (_B.created_at ? ' vom ' + new Date(_B.created_at).toLocaleDateString('de-DE') : '');
+      var _mm = Number(_B.ew_miete_markt_haus_qm) > 0 ? Number(_B.ew_miete_markt_haus_qm) : (Number(_B.ew_miete_vergleich_qm) > 0 ? Number(_B.ew_miete_vergleich_qm) : null);
+      if (deal.marktmieteEurQm == null && _mm) {
+        deal.marktmieteEurQm = _mm;
+        _verm.marktVsIst = _verm.mietsteigerung = _bNr + ' (Marktmiete ' + _mm.toFixed(2).replace('.', ',') + ' €/m²)';
+      }
+      var _wA = (window.State && State.wert_anker && State.wert_anker.wert > 0) ? State.wert_anker.wert : null;
+      var _roh = Number(_B.ew_rohertrag_eur) > 0 ? Number(_B.ew_rohertrag_eur) : null;
+      if (deal.marktFaktor == null && _wA && _roh) {
+        deal.marktFaktor = _wA / _roh;
+        _verm.kaufpreisFaktor = _bNr + ' (Wert ' + Math.round(_wA).toLocaleString('de-DE') + ' € / Rohertrag ' + Math.round(_roh).toLocaleString('de-DE') + ' €)';
+      }
+    }
+  } catch (_eV) { /* ohne Bericht wie bisher */ }
+  window._ds2BerichtVermerk = _verm;
   deal.wertsteigerung       = g('ds2_wertsteigerung') || null;
   deal.entwicklungsmoeglichkeiten = g('ds2_entwicklung') || null;
 
@@ -1115,6 +1140,9 @@ function showDs2KpiBreakdown() {
         if (_zv && (_zq === 'bilder' || _zq === 'text')) label += ' <span class="cf-hint ds2-kpi-herkunft">· Zustand abgeleitet aus ' + (_zq === 'bilder' ? 'Bildern' : 'dem Exposé-Text')
           + ' · <a href="#" onclick="return window._dpZustandEinstellen ? window._dpZustandEinstellen(event) : false">einstellen</a></span>';
       }
+      /* v5625 · Vermerk, wenn der Wert aus dem Marktbericht kommt */
+      if (window._ds2BerichtVermerk && window._ds2BerichtVermerk[b.key] && b.applied)
+        label += ' <span class="cf-hint ds2-kpi-herkunft">· ' + _escDs2(window._ds2BerichtVermerk[b.key]) + '</span>';
       var weight = Math.round((b.weight || 0) * 100);
       var jumpIdx = kpiTab[b.key];
       var jumpAttr = jumpIdx != null

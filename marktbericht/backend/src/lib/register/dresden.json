@@ -117,6 +117,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -171,6 +174,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -225,6 +231,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -279,6 +288,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -335,6 +347,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -398,6 +413,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -479,6 +497,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -560,6 +581,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -641,6 +665,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -722,6 +749,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -802,6 +832,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -882,6 +915,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -962,6 +998,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1042,6 +1081,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1122,6 +1164,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1202,6 +1247,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1286,6 +1334,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1370,6 +1421,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1453,6 +1507,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1534,6 +1591,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1615,6 +1675,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1696,6 +1759,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1777,6 +1843,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1858,6 +1927,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -1941,6 +2013,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2024,6 +2099,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2107,6 +2185,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2184,6 +2265,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2261,6 +2345,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2341,6 +2428,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2421,6 +2511,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2503,6 +2596,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2585,6 +2681,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2666,6 +2765,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2747,6 +2849,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",
@@ -2828,6 +2933,9 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Dresden 2026, Kap. 7.4 S. 80 (Parameter gelten laut S. 80 auch für Kap. 7.5 Liegenschaftszinssätze, Modelltabelle S. 85) und Begriffe S. 109, Wortlaut S. 80: „Der Ansatz für den Rohertrag erfolgt entsprechend der tatsächlich vereinbarten Miete oder dem jeweils gültigen Mietspiegel der Landeshauptstadt Dresden.“; S. 109: „Die Auswertung in der Kaufpreissammlung erfolgt auf Basis tatsächlicher Roherträge; liegen keine Angaben zu Roherträgen vor, werden Annahmen anhand amtlicher Mietspiegel oder nach sachverständiger Einschätzung getroffen“. Eine Prüfung der tatsächlichen Miete auf Marktüblichkeit beschreibt das Modell nicht. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Das Modell nennt keine Prüfung der tatsächlichen Miete auf Marktüblichkeit (rohertrag_regel 'ohne_pruefregel'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "bwk_grundlage": "§ 32 und Anlage 3 ImmoWertV, bezogen auf das Kalenderjahr 2025",
    "bodenwert": "objektspezifisch angepasster Bodenrichtwert, Stand 01.01.2024",

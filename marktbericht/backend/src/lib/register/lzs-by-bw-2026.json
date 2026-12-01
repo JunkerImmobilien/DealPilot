@@ -87,6 +87,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gemeinsamer Gutachterausschuss Horb a. N., Kap. 11.1, Druck-S. 23, Wortlaut „Die Mieten werden nach Angaben der Eigentümer eingerechnet bzw. kalkulatorisch gem. 15.3 angesetzt.“ Eine Prüfung der Eigentümerangabe auf Marktüblichkeit, eine Toleranz oder eine Spanne nennt das Modell nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Die Angaben stehen woertlich in Kapitel 11.1 (Druck-S. 23) und sind beim Rechnen einzuhalten.",
    "verfahren": "Vom Kaufpreis wird der Bodenwertanteil der Wohnung abgezogen, dann Zubehoer bzw. Preisanteile von Stellplaetzen und Garagen; fehlen Angaben im Kaufvertrag, werden kalkulatorische Preise nach Kapitel 15.1/15.2 angesetzt. Lineare Trendlinie ueber die Restnutzungsdauer.",
    "rohertrag": "Mieten nach Angaben der Eigentuemer, sonst kalkulatorisch nach Kapitel 15.3 (Basismiete aus dem Mietspiegel der Stadt Freudenstadt, fortgeschrieben ueber den Mietpreisindex, gestaffelt nach Baujahr und Wohnflaeche).",
@@ -237,6 +239,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gemeinsamer Gutachterausschuss Horb a. N., Kap. 11.1, Druck-S. 23, Wortlaut „Die Mieten werden nach Angaben der Eigentümer eingerechnet bzw. kalkulatorisch gem. 15.3 angesetzt.“ Eine Prüfung der Eigentümerangabe auf Marktüblichkeit, eine Toleranz oder eine Spanne nennt das Modell nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Die Angaben stehen woertlich in Kapitel 11.1 (Druck-S. 23) und sind beim Rechnen einzuhalten.",
    "verfahren": "Vom Kaufpreis wird der Bodenwertanteil der Wohnung abgezogen, dann Zubehoer bzw. Preisanteile von Stellplaetzen und Garagen; fehlen Angaben im Kaufvertrag, werden kalkulatorische Preise nach Kapitel 15.1/15.2 angesetzt. Lineare Trendlinie ueber die Restnutzungsdauer.",
    "rohertrag": "Mieten nach Angaben der Eigentuemer, sonst kalkulatorisch nach Kapitel 15.3 (Basismiete aus dem Mietspiegel der Stadt Freudenstadt, fortgeschrieben ueber den Mietpreisindex, gestaffelt nach Baujahr und Wohnflaeche).",
@@ -387,6 +391,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gemeinsamer Gutachterausschuss Horb a. N., Kap. 11.1, Druck-S. 23, Wortlaut „Die Mieten werden nach Angaben der Eigentümer eingerechnet bzw. kalkulatorisch gem. 15.3 angesetzt.“ Eine Prüfung der Eigentümerangabe auf Marktüblichkeit, eine Toleranz oder eine Spanne nennt das Modell nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Die Angaben stehen woertlich in Kapitel 11.1 (Druck-S. 23) und sind beim Rechnen einzuhalten.",
    "verfahren": "Vom Kaufpreis wird der Bodenwertanteil der Wohnung abgezogen, dann Zubehoer bzw. Preisanteile von Stellplaetzen und Garagen; fehlen Angaben im Kaufvertrag, werden kalkulatorische Preise nach Kapitel 15.1/15.2 angesetzt. Lineare Trendlinie ueber die Restnutzungsdauer.",
    "rohertrag": "Mieten nach Angaben der Eigentuemer, sonst kalkulatorisch nach Kapitel 15.3 (Basismiete aus dem Mietspiegel der Stadt Freudenstadt, fortgeschrieben ueber den Mietpreisindex, gestaffelt nach Baujahr und Wohnflaeche).",
@@ -11470,6 +11476,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -11582,6 +11590,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -11694,6 +11704,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -11806,6 +11818,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -11918,6 +11932,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12030,6 +12046,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12142,6 +12160,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12254,6 +12274,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12366,6 +12388,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12478,6 +12502,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12590,6 +12616,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",
@@ -12702,6 +12730,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2024 Gemeinsamer Gutachterausschuss bei der Stadt Bruchsal (Wertermittlungsstichtag 01.01.2024), Kap. 8.2, Druck-S. 28, Wortlaut „… mit ihren (gegebenenfalls normierten) Kaufpreisen einer Referenzmiete in Abhängigkeit von Lage, Größe und Zustand der Wohnung gegenübergestellt.“ Das Modell setzt eine Referenzmiete an, nicht die tatsächliche Miete; eine Prüfung der Ist-Miete mit Toleranz oder Spanne gibt es daher nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modellbeschreibung Druck-S. 29.",
    "gnd_jahre": 80,
    "gnd_wortlaut": "Gesamtnutzungsdauer 80 Jahre (Modellbeschreibung)",

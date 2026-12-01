@@ -18,6 +18,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel (kassel.de, Immobilienmarktbericht-Stadt-Kassel-2026.pdf), Kap. 7.3, Bewertungsmodell S. 56 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21“ S. 57: Rohertrag „Wohngrundstücke: Erträge aus ortsüblichen Vergleichsmieten (Mietspiegel), gewerbliche Grundstücke: auf Marktüblichkeit überprüfter Ist-Ertrag“; S. 56 für Wohnmieten „bzw. tatsächliche Mieten, sofern diese nicht mehr als i. d. R. +/- 20 %, von der ortsüblichen Vergleichsmiete abweichen“. Beim Wohn- und Geschäftshaus gilt die Zahl nur für den Wohnanteil, für den gewerblichen Anteil nennt das Modell keine; eine Objekttoleranz lässt sich nicht bilden. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gesamtnutzungsdauer": 80,
    "restnutzungsdauer_mittel": 25,
@@ -95,6 +97,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel (kassel.de, Immobilienmarktbericht-Stadt-Kassel-2026.pdf), Kap. 7.3, Bewertungsmodell S. 56 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21“ S. 57: Rohertrag „gewerbliche Grundstücke: auf Marktüblichkeit überprüfter Ist-Ertrag“. Die ± 20 % auf S. 56 gelten nur für die Wohnmiete (ortsübliche Vergleichsmiete). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 60,
    "gesamtnutzungsdauer": 60,
    "restnutzungsdauer_mittel": 28,
@@ -164,6 +168,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel (kassel.de, Immobilienmarktbericht-Stadt-Kassel-2026.pdf), Kap. 7.3, Bewertungsmodell S. 56 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21“ S. 57: Rohertrag „gewerbliche Grundstücke: auf Marktüblichkeit überprüfter Ist-Ertrag“. Die ± 20 % auf S. 56 gelten nur für die Wohnmiete (ortsübliche Vergleichsmiete). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 40,
    "gesamtnutzungsdauer": 40,
    "restnutzungsdauer_mittel": 19,

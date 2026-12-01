@@ -34,6 +34,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Hansestadt Lübeck, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZ2025Luebeck.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -298,6 +300,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Hansestadt Lübeck, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZ2025Luebeck.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -562,6 +566,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Hansestadt Lübeck, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZ2025Luebeck.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -827,6 +833,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Hansestadt Lübeck, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZ2025Luebeck.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -1092,6 +1100,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Herzogtum Lauenburg, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZHzgtLauenburg2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -1354,6 +1364,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Herzogtum Lauenburg, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZHzgtLauenburg2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -1616,6 +1628,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Herzogtum Lauenburg, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZHzgtLauenburg2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -1867,6 +1881,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Herzogtum Lauenburg, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZHzgtLauenburg2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -2129,6 +2145,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Ostholstein, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZOstholstein2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -2393,6 +2411,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Ostholstein, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZOstholstein2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -2658,6 +2678,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Ostholstein, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZOstholstein2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",
@@ -2922,6 +2944,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze Kreis Ostholstein, Berichtszeitraum 2021–2025 (schleswig-holstein.de/gaa, gaLiegZOstholstein2025.pdf), Bewertungsmodell S. 2 von 4: „Jahresrohertrag: Produkt aus Nettokaltmiete (marktüblich-erzielbar) und Wohnfläche“; die erzielbaren Kaltmieten sind „Angebotsmieten aus dem Internet“, nach Bodenrichtwertlage gegliedert und „vom Gutachterausschuss stichprobenartig geprüft“. Die Ist-Miete des Kauffalls geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell wörtlich aus dem Abschnitt „Modellbeschreibung\", S. 2 bis 4 des Blattes. Alle drei Ausschüsse (Lübeck, Herzogtum Lauenburg, Ostholstein) verwenden denselben Text — am 01.10.2026 Zeile für Zeile gegeneinander geprüft (diff), es unterscheiden sich nur der Ausschussname und die Mietstaffel.",
    "kaufpreis": "aus der Kaufpreissammlung, nur Weiterverkäufe; besondere objektspezifische Grundstücksmerkmale (boG) werden NICHT berücksichtigt",
    "rohertrag": "Produkt aus marktüblich erzielbarer Nettokaltmiete und Wohnfläche. Die Kaltmieten sind Angebotsmieten aus dem Internet, NICHT gemeindeweise, sondern nach der Lage (nach Bodenrichtwert) gegliedert und vom Gutachterausschuss stichprobenartig geprüft.",

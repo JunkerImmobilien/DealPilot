@@ -77,6 +77,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",
@@ -595,6 +597,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",
@@ -1081,6 +1085,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",
@@ -1628,6 +1634,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",
@@ -2114,6 +2122,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",
@@ -2604,6 +2614,8 @@
    }
   ],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Liegenschaftszinssätze für Mehrfamilienhäuser in Berlin, Stichtag 31.12.2024 (berlin.de/gutachterausschuss, 05-02-010-2500.pdf), Abschnitt 2 S. 2 (Auswahl: Kauffälle „mit einer bekannten Jahresnettokaltmiete“) und Abschnitt 2.6 S. 8: „Die durchschnittliche monatliche Objektkaltmiete zum Kaufvertragszeitpunkt … ist die auf das Gesamtobjekt bezogene tatsächliche monatliche Durchschnittsmiete“. Das Modell nimmt die tatsächliche Miete des Kauffalls; eine Prüfung auf Marktüblichkeit oder eine Toleranz nennt es nicht. Ausgeschlossen wurden nur Fälle mit Objektmiete > 25 €/m² (S. 2, Ausreißergrenze, keine Toleranz). Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich (Vorbemerkung 2, S. 2): „Die Verwendung der ermittelten Liegenschaftszinssätze führt nur dann zu einem marktgerechten Ergebnis, wenn die wertbestimmenden Ansätze (grundstückswirtschaftliche Rahmenbedingungen) in der Ertragswertermittlung nach dem Modell des Gutachterausschusses zugrunde gelegt werden – Modellkonformität.\"",
    "rohertrag": "Jahresnettokaltmieten (Objektkaltmiete einschließlich nutzflächenbezogener gewerblicher Mieterträge)",
    "bewirtschaftungskosten_quelle": "Anlage 3 zu § 12 Abs. 5 ImmoWertV, fortgeschrieben mit dem Verbraucherpreisindex für Deutschland (2020=100), Oktober 2001 = 77,1 gegenüber Oktober 2023 = 117,8",

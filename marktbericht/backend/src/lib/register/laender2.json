@@ -17,6 +17,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -101,6 +103,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -185,6 +189,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -269,6 +275,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -353,6 +361,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -437,6 +447,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 38, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Dieser Ausschuss beziffert die Gesamtnutzungsdauer — anders als Osnabrück-Meppen und Oldenburg-Cloppenburg, die auf Anlage 3 verweisen.",
    "gnd_jahre": 70,
    "gnd_beleg": "Wörtlich als Gesamtnutzungsdauer 70 Jahre abgedruckt. ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService passt NICHT zu diesem Modell. Wer diesen Zinssatz mit 80 Jahren kapitalisiert, rechnet gegen ein anderes Modell als das, aus dem er stammt — dieselbe Klasse wie der Bonn-Befund vom 12.08.",
@@ -521,6 +533,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Reihenhäuser und Doppelhaushälften, S. 39, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -603,6 +617,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Reihenhäuser und Doppelhaushälften, S. 39, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -685,6 +701,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Reihenhäuser und Doppelhaushälften, S. 39, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -767,6 +785,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Reihenhäuser und Doppelhaushälften, S. 39, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -849,6 +869,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Reihenhäuser und Doppelhaushälften, S. 39, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": 70,
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
    "bewirtschaftungskosten": "gemäß § 12 (5) Satz 2 und Anlage 3 ImmoWertV",
@@ -931,6 +953,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1011,6 +1035,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1091,6 +1117,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1171,6 +1199,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1251,6 +1281,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1331,6 +1363,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2025 GAG Aurich (gag.niedersachsen.de/download/210956), Eigentumswohnungen, S. 40, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete …)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_hinweis": "Für diese Objektart NICHT erreicht. Die 70 Jahre der beiden Hausobjektarten werden ausdrücklich NICHT übertragen.",
    "restnutzungsdauer": "15-70 Jahre (Spanne der Stichprobe)",
@@ -1784,6 +1818,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "hinweis": "MODELLVERMERK NACH § 10 ImmoWertV. Ohne diese Ansätze darf der Zinssatz nicht verwendet werden.",
    "gnd_jahre": null,
    "gnd_warnung": "Die Gesamtnutzungsdauer ist im Kapitel Liegenschaftszinssätze NICHT abgedruckt; beide Leseläufe waren ausdrücklich darauf gerichtet. Für die Umkehrrechnung ist die Restnutzungsdauer bindend, und die ist je Band angegeben (24 bzw. 32 Jahre im Mittel, Bandgrenzen 20–45). ACHTUNG: die Konstante GND_JAHRE = 80 im CrossCheckService darf hier NICHT stillschweigend eingesetzt werden. Der hessische Landesleitfaden II der ZGGH nennt für das SACHWERTmodell 80 Jahre, das Sachwertkapitel desselben Wiesbadener Berichts nennt 70 Jahre — drei verschiedene Zahlen für drei verschiedene Zwecke. Ein Übertrag wäre genau die Modellvermischung, die § 10 verbietet.",
@@ -1855,6 +1891,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt. Siehe die ausführliche Warnung beim Zweig mfh — die GND darf nicht aus einer Konstante oder aus dem Sachwertkapitel übernommen werden.",
    "restnutzungsdauer": "Bandgrenzen 25–35 Jahre; Mittel 30",
@@ -1922,6 +1960,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt. Für Gewerbeobjekte ist die Konstante GND_JAHRE = 80 des CrossCheckService ohnehin fachlich falsch; hier gilt die abgedruckte RND-Bandbreite 15–30 Jahre.",
    "restnutzungsdauer": "Bandgrenzen 15–30 Jahre; Mittel 21",
@@ -1985,6 +2025,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt. Gewerbe-GND ist im Projekt ohnehin als ungeprüft markiert (GND_TABELLE.geprueft = false).",
    "restnutzungsdauer": "Bandgrenzen 20–50 Jahre; Mittel 39",
@@ -2047,6 +2089,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt. Besonders zu beachten: die Bundesstadt Bonn rechnet Dreifamilienhäuser ausweislich der NRW-Ernte mit GND 60, nicht 80. Ein Übertrag der 80 wäre auch hier eine Modellvermischung.",
    "restnutzungsdauer": "Bandgrenzen 20–50 Jahre; Mittel 30",
@@ -2108,6 +2152,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 31, Fußnote * zur Spalte Ein-/Zweifamilienhäuser: „Überwiegend eigengenutzt. Berechnung ausschließlich auf der Grundlage von Mietspiegelmieten gemäß Mietspiegel für nicht preisgebundene Wohnungen im Gebiet der Stadt Wiesbaden, Stand 01.01.2021.“ Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt. Der hessische Landesleitfaden II der ZGGH nennt für Ein- und Zweifamilienhäuser im SACHWERTmodell 80 Jahre — das ist ein anderes Modell und darf hier nicht eingesetzt werden.",
    "restnutzungsdauer": "über 20 Jahre; Mittel 33",
@@ -2172,6 +2218,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt.",
    "restnutzungsdauer": "Bandgrenzen 20–50 Jahre; Mittel 29",
@@ -2235,6 +2283,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2025 Landeshauptstadt Wiesbaden (wiesbaden.de bzw. gds.hessen.de, IMB regional 2025, `2025_IMB_STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
    "gnd_jahre": null,
    "gnd_warnung": "Nicht abgedruckt.",
    "restnutzungsdauer": "Bandgrenzen 30–45 Jahre; Mittel 35",

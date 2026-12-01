@@ -107,6 +107,9 @@
       }
     ],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "GAA Sachsen-Anhalt, Liegenschaftszinssätze und Rohertragsfaktoren Landkreise (liegenschaftszinzs_tze_rohertragsfaktoren_landkreise.pdf), Erläuterung S. 1, Wortlaut „Die Angaben in den Fragebögen wurden auf Plausibilität und insbesondere die Mietangaben auf Marktüblichkeit geprüft. … Es wurden tatsächliche Mieten angesetzt, sofern diese marktüblich sind.“. Toleranz: Keine Toleranz in Prozent und keine Spanne genannt, deshalb kein rohertrag_toleranz_pct. Regel daher ohne Zahl (rohertrag_regel 'ohne_zahl'). Prüfebene abgeleitet, nicht ausdrücklich: das Modell setzt die Miete je Kauffall an (Kaufpreis gegen Reinertrag des verkauften Objekts, bei Wohnungseigentum der verkauften Wohnung); eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle ist das getrennte Erläuterungsdokument, nicht das Zahlenblatt.",
       "rohertrag": "Jahresnettokaltmiete. Wörtlich: tatsächliche Mieten, sofern marktüblich; Leerstände wurden mit Marktmieten aufgefüllt. Datenquelle ist der Erwerberfragebogen mit Plausibilitäts- und Marktüblichkeitsprüfung.",
       "reinertrag": "Rohertrag abzüglich Bewirtschaftungskosten. Wörtlich: „Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis, sowie für nicht umlegbare Betriebskosten“.",

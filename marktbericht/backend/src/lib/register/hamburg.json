@@ -48,6 +48,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Hamburg 2026 (daten-hamburg.de, IMB2026.pdf), Kap. 7.3.4 „Marktübliche Miete von Mehrfamilienhäusern“, S. 143 (PDF 145): „Die vom Gutachterausschuss ermittelten Gebäudefaktoren, Ertragsfaktoren und Liegenschaftszinssätze gelten bei Ansatz der marktüblich erzielbaren Erträge im Sinne des § 27 Abs. 1 Satz 1 ImmoWertV. Abweichungen der tatsächlichen Miete von der marktüblichen Miete sind bei der Wertermittlung gemäß § 8 ImmoWertV als besondere objektspezifische Grundstücksmerkmale (boG) zu berücksichtigen.“ Referenzmiete nach Formel S. 144. Keine Toleranz: jede Abweichung ist boG. Gelesen 01.12.2026.",
    "abschnitt": "7.3.3",
    "ertragswertmodell": "Entsprechend der ImmoWertV. Bei der Ermittlung der Restnutzungsdauer wurde regelhaft unterstellt, dass aufgrund von Modernisierungen eine Restnutzungsdauer von mindestens 30 Jahren zu verwenden ist",
    "selektionskriterien": "Verkaeufe von Mehrfamilienhaeuser in den Jahren 2009 bis 2019, ohne gewerblichen Anteil, ohne Erbbaurechte, keine ungewoehnlichen Verhaeltnisse und kein sozialer Wohnungsbau",
@@ -249,6 +251,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Hamburg 2026 (daten-hamburg.de, IMB2026.pdf), Kap. 7.4.4 „Miete von Büro- und Geschäftshäusern“, S. 157 (PDF 159): „Die vom Gutachterausschuss ermittelten Gebäudefaktoren, Ertragsfaktoren und Liegenschaftszinssätze gelten bei Ansatz der marktüblich erzielbaren Erträge im Sinne des § 27 Abs. 1 Satz 1 ImmoWertV. Abweichungen der tatsächlichen Miete von der marktüblichen Miete sind bei der Wertermittlung gemäß § 8 ImmoWertV als besondere objektspezifische Grundstücksmerkmale (boG) zu berücksichtigen.“ Keine Toleranz: jede Abweichung ist boG. Gelesen 01.12.2026.",
    "abschnitt": "7.4.3",
    "ertragswertmodell": "Entsprechend der ImmoWertV. Bei der Ermittlung der Restnutzungsdauer wurde regelhaft unterstellt, dass aufgrund von Modernisierungen eine Restnutzungsdauer von mindestens 25 Jahren zu verwenden ist",
    "selektionskriterien": "Verkaeufe von Buero- und Geschaeftshaeusern in den Jahren 1.1.2009 bis 1.1.2022 mit einem Wohnflaechenanteil < 20%, keine Erbbaurechte, keine ungewoehnlichen Verhaeltnisse",
@@ -329,6 +333,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ist_miete_unterstellt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Hamburg 2026 (daten-hamburg.de, IMB2026.pdf), Kap. 7.5.3, S. 166 (PDF 168): Miethöhenfaktor für den Liegenschaftszinssatz „Marktübliche Miete (MM) = Tatsächliche Miete“, Alternative zur marktüblichen Miete S. 169; dazu Kap. 7.5.4, S. 169 (PDF 171): „Die vom Gutachterausschuss ermittelten Gebäudefaktoren, Ertragsfaktoren und Liegenschaftszinssätze gelten bei Ansatz der marktüblich erzielbaren Erträge im Sinne des § 27 Abs. 1 Satz 1 ImmoWertV. Abweichungen der tatsächlichen Miete von der marktüblichen Miete sind bei der Wertermittlung gemäß § 8 ImmoWertV als besondere objektspezifische Grundstücksmerkmale (boG) zu berücksichtigen.“ Keine Zahl für eine Toleranz. Gelesen 01.12.2026.",
    "abschnitt": "7.5.3",
    "ertragswertmodell": null,
    "selektionskriterien": "Verkaeufe von Produktions- und Logistik-Immobilien in den Jahren 2009 bis 2021 mit einem Wohnflaechenanteil < 20 %, keine Erbbaurechte, keine ungewoehnlichen Verhaeltnisse",
@@ -411,6 +417,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Hamburg 2026 (daten-hamburg.de, IMB2026.pdf), Kap. 7.2.2, S. 116 (PDF 118): „Ertragswertmodell: Entsprechend der ImmoWertV“, Stichprobe „Verkäufe von vermieteten Einfamilienhäusern in den Jahren 2011 bis 2016“; der Ertragswert „bezieht sich auf ein unvermietetes Einfamilienhaus“, Satz nur für Wohnrechte u. ä. Den Mietansatz und eine Prüfung der tatsächlichen Miete beschreibt das Modell nicht. Gelesen 01.12.2026.",
    "abschnitt": "7.2.2",
    "ertragswertmodell": "Entsprechend der ImmoWertV. Bei der Ermittlung der Restnutzungsdauer wurde regelhaft unterstellt, dass aufgrund von Modernisierungen eine Restnutzungsdauer von mindestens 30 Jahren zu verwenden ist",
    "selektionskriterien": "Verkaeufe von vermieteten Einfamilienhaeusern in den Jahren 2011 bis 2016"
@@ -463,6 +471,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Hamburg 2026 (daten-hamburg.de, IMB2026.pdf), Kap. 7.6.2, S. 176 (PDF 178): „Ertragswertmodell: Entsprechend der ImmoWertV“, Stichprobe „Verkäufe von vermieteten Eigentumswohnungen in den Jahren 2009 bis 2016“; der Ertragswert „bezieht sich auf eine unvermietete Eigentumswohnung“, Satz nur für Wohnrechte u. ä. Den Mietansatz und eine Prüfung der tatsächlichen Miete beschreibt das Modell nicht. Gelesen 01.12.2026.",
    "abschnitt": "7.6.2",
    "ertragswertmodell": "Entsprechend der ImmoWertV. Bei der Ermittlung der Restnutzungsdauer wurde regelhaft unterstellt, dass aufgrund von Modernisierungen eine Restnutzungsdauer von mindestens 30 Jahren zu verwenden ist",
    "selektionskriterien": "Verkaeufe von vermieteten Eigentumswohnungen in den Jahren 2009 bis 2016",

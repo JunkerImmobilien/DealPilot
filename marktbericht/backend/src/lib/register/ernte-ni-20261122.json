@@ -19,6 +19,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 36, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -112,6 +114,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Reihenhäuser und Doppelhaushälften, S. 37, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -201,6 +205,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Eigentumswohnungen, S. 38, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -290,6 +296,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 36, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -383,6 +391,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Reihenhäuser und Doppelhaushälften, S. 37, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -472,6 +482,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Eigentumswohnungen, S. 38, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -561,6 +573,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 36, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -654,6 +668,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Reihenhäuser und Doppelhaushälften, S. 37, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -743,6 +759,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Eigentumswohnungen, S. 38, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -832,6 +850,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Liegenschaftszinssätze Ein- und Zweifamilienhäuser, S. 36, Verwendete Parameter: „Rohertrag: aus Mietspiegeln der Städte“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -925,6 +945,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Reihenhäuser und Doppelhaushälften, S. 37, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",
@@ -1014,6 +1036,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktdaten 2026 GAG Aurich (gag.niedersachsen.de/download/224463), Eigentumswohnungen, S. 38, Verwendete Parameter: „Rohertrag: aus Mietübersicht GAG 2024 (6-Jahresmittel Angebotsmiete 2018-2023)“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Landesweit einheitlicher Modellrahmen der niedersächsischen Gutachterausschüsse (Beschreibung der Dashboards 2026, Kachel 8.1–8.5).",
    "rohertrag": "Jahresrohertrag vorrangig aus auf Marktüblichkeit geprüften tatsächlichen Mieten, sonst marktüblich erzielbare Nettokaltmiete",
    "bewirtschaftungskosten": "nicht umlagefähige Kosten für Verwaltung, Instandhaltung und Mietausfallwagnis in Anlehnung an die indizierten Modellwerte der Anlage 3 ImmoWertV",

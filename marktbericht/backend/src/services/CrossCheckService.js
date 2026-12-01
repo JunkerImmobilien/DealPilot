@@ -1503,14 +1503,43 @@ export const CrossCheckService = {
        Ausserhalb: marktuebliche Miete je Wohnung, die Abweichung je Wohnung als boG (§ 8 Abs. 3).
        Ohne Angabe im Register: unveraendert die DealPilot-Setzung. */
     const _mAns = (p.lzs_modellansaetze && typeof p.lzs_modellansaetze === 'object') ? p.lzs_modellansaetze : null;
-    const _mTolPct = _mAns && Number(_mAns.rohertrag_toleranz_pct) > 0 ? Number(_mAns.rohertrag_toleranz_pct) : null;
-    const _mEbene = _mTolPct != null ? (_mAns.rohertrag_pruefebene || null) : null;
-    if (_band && _mTolPct != null && _mEbene === 'objekt') {
-      _band.unten_qm = Math.round(_band.anker_qm * (1 - _mTolPct / 100) * 100) / 100;
-      _band.oben_qm = Math.round(_band.anker_qm * (1 + _mTolPct / 100) * 100) / 100;
-      _band.faktor_oben = 1 + _mTolPct / 100; _band.band_pct = _mTolPct;
-      _band.modell_toleranz = { pct: _mTolPct, ebene: _mEbene, wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
-      _band.regel = _band.anker_etikett + ' ± ' + String(_mTolPct).replace('.', ',') + ' % (Modell des Gutachterausschusses, Prüfung über das ganze Objekt)';
+    /* v5622 · ganz Deutschland (Marcel 01.12.2026: „das muss überall funktionieren“): zwei Arten der
+       Toleranz. art 'anker' (Vorgabe): marktuebliche Miete ± pct. art 'spanne': die Spanne des Mietspiegels,
+       um pct von den Spannengrenzen erweitert (pct 0 = genau die Spanne, z. B. Ulm „innerhalb der Spannen“,
+       Giessen „max. rund 20 % Abweichung von den Spannengrenzen“). Ohne Spanne am Objekt rechnet 'spanne'
+       mit dem Anker ± pct, ohne pct bleibt die DealPilot-Setzung. Ebene 'objekt' oder 'wohnung'. */
+    const _mArt = _mAns && _mAns.rohertrag_toleranz_art === 'spanne' ? 'spanne' : 'anker';
+    const _mPctRoh = _mAns ? Number(_mAns.rohertrag_toleranz_pct) : NaN;
+    /* v5622a · rohertrag_regel (Ernte BW 01.12.2026): 'nur_marktmiete' = das Modell setzt IMMER die Marktmiete an
+       (Bruchsal, Boeblingen, Bodenseekreis, Heilbronn) -> Anker ± 0, die Abweichung wird boG. 'ist_miete_unterstellt'
+       = das Modell nimmt die Ist-Miete als marktueblich (Ulm Gewerbe) -> Ist ohne Band. 'ohne_zahl' und
+       'ohne_pruefregel' -> bewusst die DealPilot-Setzung ± 20 % (vorsichtig, im Register belegt). */
+    const _mRegel = _mAns ? (_mAns.rohertrag_regel || null) : null;
+    const _mTolPct = _mRegel === 'nur_marktmiete' ? 0 : (_mRegel === 'ist_miete_unterstellt' ? 1000
+      : ((_mAns && Number.isFinite(_mPctRoh) && (_mPctRoh > 0 || (_mPctRoh === 0 && _mArt === 'spanne'))) ? _mPctRoh : null));
+    const _mEbene = _mTolPct != null ? (_mAns.rohertrag_pruefebene === 'wohnung' ? 'wohnung' : 'objekt') : null;
+    /* Grenzen in €/m² aus Anker und (falls vorhanden) Spanne; null = nicht bestimmbar */
+    const _mGrenzen = (anker, sp) => {
+      if (_mTolPct == null) return null;
+      const t = _mTolPct / 100;
+      if (_mArt === 'spanne' && sp && Number(sp.unten) > 0 && Number(sp.oben) > 0)
+        return { unten: Math.round(Number(sp.unten) * (1 - t) * 100) / 100, oben: Math.round(Number(sp.oben) * (1 + t) * 100) / 100, art: 'spanne' };
+      if (!(anker > 0) || !(t > 0 || _mRegel === 'nur_marktmiete')) return null;
+      return { unten: Math.round(anker * (1 - t) * 100) / 100, oben: Math.round(anker * (1 + t) * 100) / 100, art: 'anker' };
+    };
+    const _mText = () => _mRegel === 'nur_marktmiete' ? 'nur marktübliche Miete (Modell des Gutachterausschusses setzt die Ist-Miete nicht an)'
+      : _mRegel === 'ist_miete_unterstellt' ? 'Ist-Miete gilt nach dem Modell des Gutachterausschusses als marktüblich' : (_mArt === 'spanne'
+      ? 'Spanne des Mietspiegels' + (_mTolPct > 0 ? ' ± ' + String(_mTolPct).replace('.', ',') + ' % an den Grenzen' : '')
+      : '± ' + String(_mTolPct).replace('.', ',') + ' %')
+      + ' (Modell des Gutachterausschusses, Prüfung ' + (_mEbene === 'wohnung' ? 'je Wohnung' : 'über das ganze Objekt') + ')';
+    if (_band && _mTolPct != null) {
+      const gB = _mGrenzen(_band.anker_qm, _band.spanne);
+      if (gB) {
+        _band.unten_qm = gB.unten; _band.oben_qm = gB.oben;
+        _band.faktor_oben = _band.anker_qm > 0 ? gB.oben / _band.anker_qm : _band.faktor_oben; _band.band_pct = _mTolPct;
+        _band.modell_toleranz = { pct: _mTolPct, art: gB.art, ebene: _mEbene, wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
+        _band.regel = (gB.art === 'spanne' ? '' : _band.anker_etikett + ' ') + _mText();
+      }
     }
     const _mnb = mieteNachBand(_istQm, _band, _refQm);   /* v2488 · eine Regel, auch je Wohnung */
     const _istLage = _mnb.lage;
@@ -1560,11 +1589,16 @@ export const CrossCheckService = {
         /* v3343 · je Wohnung ihre EIGENE Vergleichsmiete (Mietspiegel-Zelle nach Wohnungsgroesse) und ihr Band */
         const vW = _band && _band.je_wohnung ? vergleichsmieteWohnung(_vglK, Number(e.wfl)) : null;
         const bW = vW ? bandWohnung(vW) : null;
-        const bandE = bW ? Object.assign({}, _band, { anker_qm: bW.anker_qm, unten_qm: bW.unten_qm, oben_qm: bW.oben_qm, spanne: bW.spanne }) : _band;
+        let bandE = bW ? Object.assign({}, _band, { anker_qm: bW.anker_qm, unten_qm: bW.unten_qm, oben_qm: bW.oben_qm, spanne: bW.spanne }) : _band;
         const refE = bW ? bW.anker_qm : _refQm;
+        /* v5622 · Modelltoleranz je Wohnung: ihre eigenen Grenzen statt Spanne/± 20 % */
+        if (_mEbene === 'wohnung' && bandE) {
+          const gW = _mGrenzen(refE, bW ? bW.spanne : (_band && _band.spanne));
+          if (gW) bandE = Object.assign({}, bandE, { unten_qm: gW.unten, oben_qm: gW.oben });
+        }
         if (e.leer || !(Number(e.ist_monat) > 0)) {
           return { nr: e.nr, wfl: fl, ist_qm: null, qm: r2(refE), herkunft: 'leer_marktueblich', jahr: Math.round(refE * fl * 12),
-                   band: bW ? { anker_qm: bW.anker_qm, unten_qm: bW.unten_qm, oben_qm: bW.oben_qm } : null,
+                   band: bW ? { anker_qm: bW.anker_qm, unten_qm: bandE.unten_qm, oben_qm: bandE.oben_qm, spanne_unten: (bW.spanne && bW.spanne.unten) || null, spanne_oben: (bW.spanne && bW.spanne.oben) || null } : null,
                    leer_abzug: e.leer_abzug === true || e.leer_abzug === 'true' || e.leer_abzug === 1,
                    leer_monate: Number(e.leer_monate) > 0 ? Number(e.leer_monate) : null,
                    herrichtung_eur: Number(e.herrichtung_eur) > 0 ? Number(e.herrichtung_eur) : null };
@@ -1578,7 +1612,7 @@ export const CrossCheckService = {
         const jahr = r.fuehrt ? istJ : Math.round(r.qm * fl * 12);
         return Object.assign({ nr: e.nr, wfl: fl, ist_qm: iq, qm: r2(r.qm), jahr, ist_jahr: istJ,
                  differenz_jahr: istJ - jahr, herkunft: herkunftNachBand(r),
-                 band: bW ? { anker_qm: bW.anker_qm, unten_qm: bW.unten_qm, oben_qm: bW.oben_qm } : null }, vt);
+                 band: bW ? { anker_qm: bW.anker_qm, unten_qm: bandE.unten_qm, oben_qm: bandE.oben_qm, spanne_unten: (bW.spanne && bW.spanne.unten) || null, spanne_oben: (bW.spanne && bW.spanne.oben) || null } : null }, vt);
       });
       const v = zeilen.filter((z) => z.herkunft !== 'leer_marktueblich'), l = zeilen.filter((z) => z.herkunft === 'leer_marktueblich');
       const wflV = r2(v.reduce((a, z) => a + z.wfl, 0)), jV = v.reduce((a, z) => a + z.jahr, 0);
@@ -1598,30 +1632,45 @@ export const CrossCheckService = {
       const istS = v.reduce((a, z) => a + (z.ist_jahr || 0), 0);
       const mktS = v.reduce((a, z) => a + marktJ(z), 0);
       const abw = mktS > 0 ? (istS / mktS - 1) * 100 : null;
-      const innerhalb = abw != null && Math.abs(abw) < _mTolPct;
-      _modellRoh = { toleranz_pct: _mTolPct, ebene: 'objekt', ist_jahr: istS, markt_jahr: mktS,
+      /* v5622 · Grenzen des ganzen Hauses = Summe der Grenzen je Wohnung (Anker ± pct oder Spanne ± pct) */
+      const gz = v.map((z) => _mGrenzen(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm,
+        (z.band && z.band.spanne_unten) ? { unten: z.band.spanne_unten, oben: z.band.spanne_oben } : (_band && _band.spanne)));
+      const grenzOk = gz.every((g) => g);
+      const untenS = grenzOk ? v.reduce((a, z, i) => a + gz[i].unten * z.wfl * 12, 0) : null;
+      const obenS = grenzOk ? v.reduce((a, z, i) => a + gz[i].oben * z.wfl * 12, 0) : null;
+      const innerhalb = grenzOk && istS >= untenS && istS <= obenS && !(_mArt === 'anker' && Math.abs(abw) >= _mTolPct);
+      _modellRoh = { toleranz_pct: _mTolPct, art: grenzOk ? gz[0].art : _mArt, ebene: 'objekt', ist_jahr: istS, markt_jahr: mktS,
+                     grenzen_jahr: grenzOk ? { unten: Math.round(untenS), oben: Math.round(obenS) } : null,
                      abw_pct: abw != null ? Math.round(abw * 10) / 10 : null, innerhalb,
                      wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
-      v.forEach((z) => {
+      if (!grenzOk) _modellRoh = null;   /* Grenzen nicht bestimmbar: Pruefung je Wohnung wie bisher */
+      else v.forEach((z) => {
         z.herkunft_je_wohnung = z.herkunft;
         if (innerhalb) { z.jahr = z.ist_jahr; z.qm = z.ist_qm; z.differenz_jahr = 0; z.herkunft = 'ist_im_band'; }
         else {
-          z.jahr = marktJ(z); z.qm = r2m(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm);
+          /* v5622b · rohertrag_ausserhalb 'bandgrenze' (Bochum, GMB 2026 S. 80): ausserhalb der Toleranz die
+             Bandgrenze statt der Marktmiete - Ist des Hauses auf [unten, oben] gekappt, je Wohnung anteilig. */
+          if (_mAns.rohertrag_ausserhalb === 'bandgrenze' && istS > 0) {
+            const ziel = Math.min(Math.max(istS, untenS), obenS);
+            z.jahr = Math.round(z.ist_jahr * ziel / istS); z.qm = r2m(z.wfl > 0 ? z.jahr / 12 / z.wfl : z.ist_qm);
+          } else { z.jahr = marktJ(z); z.qm = r2m(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm); }
           z.differenz_jahr = z.ist_jahr - z.jahr;
           z.herkunft = z.differenz_jahr > 0 ? 'ueber_band' : (z.differenz_jahr < 0 ? 'unter_band' : 'ist_im_band');
         }
       });
       const wflV = r2m(v.reduce((a, z) => a + z.wfl, 0)), jV = v.reduce((a, z) => a + z.jahr, 0);
+      if (_modellRoh) {
       _je.jahr_vermietet = jV; _je.qm_vermietet = wflV > 0 ? r2m(jV / 12 / wflV) : null;
       _je.angepasst = v.filter((z) => z.herkunft !== 'ist_im_band');
       _je.modell = _modellRoh;
+      }
     }
     const mieteQm = _je && _je.qm_vermietet ? _je.qm_vermietet : _mnb.qm;
     const _ankEt = _anker ? _anker.etikett : 'Vergleichsmiete';
     const mieteQuelle = (_je && _modellRoh)
       ? (_modellRoh.innerhalb
-        ? 'Ist-Miete, nach dem Modell des Gutachterausschusses marktüblich (Abweichung über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' %, Toleranz ' + String(_modellRoh.toleranz_pct).replace('.', ',') + ' %, § 10 und § 31 Abs. 2 ImmoWertV)'
-        : 'marktübliche Miete je Wohnung (' + _ankEt + '), weil die Ist-Miete über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' % abweicht und das Modell des Gutachterausschusses nur ' + String(_modellRoh.toleranz_pct).replace('.', ',') + ' % zulässt. Die Abweichung je Wohnung ist ein besonderes objektspezifisches Merkmal')
+        ? 'Ist-Miete, nach dem Modell des Gutachterausschusses marktüblich (Abweichung über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' %, Rahmen ' + _mText() + ', § 10 und § 31 Abs. 2 ImmoWertV)'
+        : 'marktübliche Miete je Wohnung (' + _ankEt + '), weil die Ist-Miete über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' % abweicht und außerhalb des Rahmens liegt: ' + _mText() + '. Die Abweichung je Wohnung ist ein besonderes objektspezifisches Merkmal')
       : _je
       ? ('Ist-Miete je Wohnung, soweit im Band der Marktüblichkeit (§ 31 Abs. 2 ImmoWertV); außerhalb des Bandes die ' + _ankEt
         + (_je.n_leer ? ', leere Wohnungen ebenso' : ''))

@@ -164,6 +164,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_pruefregel",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Wissenschaftsstadt Darmstadt (gds.hessen.de Downloadcenter, 2026_IMB_STADT_DARMSTADT.pdf), Kap. 9.3.2 „Vermietete Eigentumswohnungen“, S. 76: Auswertung „basierend auf den erzielten Mieten“. Die Toleranz ± 15 % aus Abb. 9-3 (S. 74) gehört zu Kap. 9.3.1 „Ertragsobjekte im Normaleigentum“; für Eigentumswohnungen nennt der Bericht keine Prüfung. Gelesen 01.12.2026.",
    "modell_wortlaut": "Abb. 9-3 Ertragswertmodell (S. 74): Untersuchungszeitraum „Jeweiliges Kalenderjahr (Stichtag jeweils 1. Juli)“ · Berechnungsbasis „Erzielte Erträge, sofern sie hinreichend marktgerecht sind (± 15 %)“ · Bezugsmaßstab „Bewirtschaftungskosten nach ImmoWertV (bis 2013 nach Sprengnetter)“ · Gesamtnutzungsdauer „Gemäß Leitfaden I, Zentrale Geschäftsstelle der Gutachterausschüsse in Hessen“ · Restnutzungsdauer „Gesamtnutzungsdauer - Fiktives Alter (RND ≥ 30 Jahre)“ · Bodenwert „Bodenrichtwert zum Kaufzeitpunkt“",
    "mietdefinition": "„basierend auf den erzielten Mieten“ (Kap. 9.3.2, S. 76); Modell Abb. 9-3: „Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %)“",
    "gnd_jahre": 80,

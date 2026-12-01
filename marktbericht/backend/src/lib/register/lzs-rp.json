@@ -28,6 +28,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), „Liegenschaftszinssätze für Ein- und Zweifamilienhäuser“, S. 80: „Die Mietansätze entsprechen den tatsächlich erbrachten Mieten soweit sie der Geschäftsstelle als marktüblich erschienen.“ Keine Zahl. Die dort genannte Abweichung von 16 % (Ist-Miete über Medianmiete, langjähriges Mittel) ist ein Messergebnis, keine Toleranz; die „20%-Kappung“ ist eine Ausreißerbereinigung. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -131,6 +133,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), „Liegenschaftszinssätze für Renditeobjekte (MFH/WGH/G)“, S. 83: „Die Mietansätze entsprechen den tatsächlich erbrachten Mieten, soweit sie der Geschäftsstelle als marktüblich erzielbar schienen (in Anlehnung an „Qualifizierter Mietspiegel Mainz“).“ Keine Zahl; die „20%-Kappung“ des Berichts ist eine Ausreißerbereinigung, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -233,6 +237,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), „Liegenschaftszinssätze für Renditeobjekte (MFH/WGH/G)“, S. 83: „Die Mietansätze entsprechen den tatsächlich erbrachten Mieten, soweit sie der Geschäftsstelle als marktüblich erzielbar schienen (in Anlehnung an „Qualifizierter Mietspiegel Mainz“).“ Keine Zahl; die „20%-Kappung“ des Berichts ist eine Ausreißerbereinigung, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -336,6 +342,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ohne_zahl",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), „Liegenschaftszinssätze für Renditeobjekte (MFH/WGH/G)“, S. 83: „Die Mietansätze entsprechen den tatsächlich erbrachten Mieten, soweit sie der Geschäftsstelle als marktüblich erzielbar schienen (in Anlehnung an „Qualifizierter Mietspiegel Mainz“).“ Keine Zahl; die „20%-Kappung“ des Berichts ist eine Ausreißerbereinigung, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": null,
    "gnd_beleg": "Für Gewerbeobjekte nennt der Bericht KEINE einheitliche Zahl, sondern Spannen (S. 83): „Für mehrgeschossige Gewerbeimmobilien im innerstädtischen Bereich wurden 60-80 Jahre angenommen, wohingegen für Gewerbeimmobilien in Gewerbegebieten, je nach Nutzung, und Bauweise, 40-60 Jahre zum Ansatz kamen.\"",
@@ -502,6 +510,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -676,6 +686,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -873,6 +885,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1046,6 +1060,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1219,6 +1235,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1392,6 +1410,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1536,6 +1556,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1704,6 +1726,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -1877,6 +1901,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2035,6 +2061,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2206,6 +2234,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2379,6 +2409,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2552,6 +2584,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung Weiterverkauf Wohnungseigentum, S. 73: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2725,6 +2759,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2837,6 +2873,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -2940,6 +2978,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3043,6 +3083,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3137,6 +3179,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3231,6 +3275,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3326,6 +3372,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3422,6 +3470,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",
@@ -3518,6 +3568,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht Mainz 2025 (mainz.de, Grundstuecksmarktbericht-2025.pdf), Modellbeschreibung „Liegenschaftszinssätze für Erstverkäufe von Wohnungseigentum“, S. 64: „Der Mietansatz entspricht der ortsüblichen Medianmiete des Mietspiegels Mainz“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Wörtlich: „Das Wertermittlungsmodell fußt auf den Vorgaben der ImmoWertV21.\" Die Modellbeschreibungen stehen je Teilmarkt getrennt (S. 64 Wohnungseigentum, S. 80 Ein-/Zweifamilienhäuser, S. 83 Renditeobjekte) und unterscheiden sich im Mietansatz und in der Bodenwertbehandlung.",
    "gnd_jahre": 80,
    "gnd_beleg": "Wörtlich S. 64 (Wohnungseigentum): „Die wirtschaftliche Gesamtnutzungsdauer wurde generell mit 80 Jahren angenommen.\" Wörtlich S. 83 (Renditeobjekte): „der Ansatz der wirtschaftlichen Gesamtnutzungsdauer (GND) für Mehrfamilienhäuser und Wohn- und Geschäftshäuser einheitlich mit 80 Jahren (Angabe der wirtschaftlichen Restnutzungsdauer (RND) in % bezogen auf die GND).\" Dazu S. 61: „Die Gesamtnutzungsdauer wurde pauschal mit 80 Jahren angenommen.\"",

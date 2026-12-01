@@ -20,6 +20,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 35,
@@ -85,6 +87,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 32,
@@ -149,6 +153,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 31,
@@ -213,6 +219,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 32,
@@ -276,6 +284,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 33,
@@ -339,6 +349,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 32,
@@ -402,6 +414,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3, S. 50: „Diese Ist-Mieten wurden je nach Vertragsdatum auf Basis des jeweils gültigen Frankfurter Mietspiegels auf marktübliche Erzielbarkeit überprüft. Bei nur geringer Abweichung zwischen tatsächlicher Miete und Miete gemäß Mietspiegel wurde die Ist-Miete angehalten. Bei niedrigen Ist-Mieten (mehr als 20 % unterhalb des Frankfurter Mietspiegels) wurden die marktüblich erzielbaren Mieten in Ansatz gebracht … Lag die Miete um mehr als 20 % oberhalb des Frankfurter Mietspiegels, so wurde die Miete häufig auf Mietspiegelhöhe plus 20 % reduziert. Falls eine überhöhte Miete allerdings als marktüblich angesehen wird …, so wurde auch diese Miete zugrunde gelegt.“ Beziffert ist nur die Untergrenze (− 20 %); nach oben „häufig“ eine Kappung auf + 20 % mit Ausnahmen, keine feste Grenze. Der Kern kann keine einseitige Grenze, deshalb ohne Zahl. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 34,
@@ -467,6 +481,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.6, S. 54: „Unvermietete Einfamilienwohnhäuser … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026): Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 3,30 [€/m²]“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten (Betriebskosten)",
@@ -602,6 +618,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.6, S. 54: „Unvermietete Einfamilienwohnhäuser … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026): Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 3,30 [€/m²]“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten (Betriebskosten)",
@@ -731,6 +749,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.6, S. 54: „Unvermietete Einfamilienwohnhäuser … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026): Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 3,30 [€/m²]“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten (Betriebskosten)",
@@ -860,6 +880,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.7, S. 56: „Untersucht wurden unvermietete Wohnungen in allen Lagen … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026) Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 1,00 €/m²“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten",
@@ -990,6 +1012,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.7, S. 56: „Untersucht wurden unvermietete Wohnungen in allen Lagen … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026) Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 1,00 €/m²“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten",
@@ -1119,6 +1143,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Frankfurt am Main (gds.hessen.de Downloadcenter, `2026_IMB Stadt Frankfurt.pdf), Kap. 3.8.3.7, S. 56: „Untersucht wurden unvermietete Wohnungen in allen Lagen … Verwendung Mietspiegel 2024 (gültig bis 31.05.2026) Basis-Nettomiete zzgl. Lagezuschläge sowie sonstige Zuschläge in Höhe von 1,00 €/m²“. Die Ist-Miete geht nicht ein, keine Toleranz. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "bewirtschaftungskosten": "Anlage 3 ImmoWertV zzgl. 0,5 % nicht umlegbare Kosten",
@@ -1179,6 +1205,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 35,
@@ -1242,6 +1270,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 35,
@@ -1305,6 +1335,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 43,
@@ -1368,6 +1400,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "nur_marktmiete",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 30, Fußnote * zur Spalte Ein-/Zweifamilienhäuser: „Überwiegend eigengenutzt. Berechnung ausschließlich auf der Grundlage von Mietspiegelmieten gemäß Mietspiegel für nicht preisgebundene Wohnungen im Gebiet der Stadt Wiesbaden, Stand 01.01.2025.“ Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 36,
@@ -1431,6 +1465,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 34,
@@ -1494,6 +1530,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_pruefregel",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Landeshauptstadt Wiesbaden (gds.hessen.de Downloadcenter, `2026_IMB STADT WIESBADEN.pdf), Kap. 7.1, S. 29: „Grundlage sind die Kaufpreise und die entsprechenden Jahresnettokaltmieten, die von den Erwerbern abgefragt wurden …“; für Weiteres Verweis auf den Leitfaden II der ZGGH. Eine Prüfung der Miete auf Marktüblichkeit oder eine Toleranz nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 40,
@@ -2005,6 +2043,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Universitätsstadt Gießen (gds.hessen.de Downloadcenter, `2026_IMB Stadt Gießen.pdf), Kap. 9.3 Modell, S. 43: Rohertrag „tatsächliche Erträge, soweit sie innerhalb der Bandbreite marktüblich erzielbarer Erträge liegen, gesetzlich zulässige Erhöhungsmöglichkeiten wurden berücksichtigt. Bandbreiten: max. rund 20 % Abweichung von den Spannengrenzen des Mietspiegels Gießen 2024.“ Ebenso S. 47 (Tab. 27 ETW). Toleranz ausdrücklich, Art Spanne (20 % an den Spannengrenzen). Bei nicht voll vermieteten Objekten setzt das Modell einen Mietspiegelwert an (S. 43). Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -2103,6 +2145,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Universitätsstadt Gießen (gds.hessen.de Downloadcenter, `2026_IMB Stadt Gießen.pdf), Kap. 9.3 Modell, S. 43: Rohertrag „tatsächliche Erträge, soweit sie innerhalb der Bandbreite marktüblich erzielbarer Erträge liegen, gesetzlich zulässige Erhöhungsmöglichkeiten wurden berücksichtigt. Bandbreiten: max. rund 20 % Abweichung von den Spannengrenzen des Mietspiegels Gießen 2024.“ Ebenso S. 47 (Tab. 27 ETW). Toleranz ausdrücklich, Art Spanne (20 % an den Spannengrenzen). Bei nicht voll vermieteten Objekten setzt das Modell einen Mietspiegelwert an (S. 43). Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -2165,6 +2211,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Universitätsstadt Gießen (gds.hessen.de Downloadcenter, `2026_IMB Stadt Gießen.pdf), Kap. 9.3 Modell, S. 43: Rohertrag „tatsächliche Erträge, soweit sie innerhalb der Bandbreite marktüblich erzielbarer Erträge liegen, gesetzlich zulässige Erhöhungsmöglichkeiten wurden berücksichtigt. Bandbreiten: max. rund 20 % Abweichung von den Spannengrenzen des Mietspiegels Gießen 2024.“ Ebenso S. 47 (Tab. 27 ETW). Toleranz ausdrücklich, Art Spanne (20 % an den Spannengrenzen). Bei nicht voll vermieteten Objekten setzt das Modell einen Mietspiegelwert an (S. 43). Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -2232,6 +2282,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Universitätsstadt Gießen (gds.hessen.de Downloadcenter, `2026_IMB Stadt Gießen.pdf), Kap. 9.3 Modell, S. 43: Rohertrag „tatsächliche Erträge, soweit sie innerhalb der Bandbreite marktüblich erzielbarer Erträge liegen, gesetzlich zulässige Erhöhungsmöglichkeiten wurden berücksichtigt. Bandbreiten: max. rund 20 % Abweichung von den Spannengrenzen des Mietspiegels Gießen 2024.“ Ebenso S. 47 (Tab. 27 ETW). Toleranz ausdrücklich, Art Spanne (20 % an den Spannengrenzen). Bei nicht voll vermieteten Objekten setzt das Modell einen Mietspiegelwert an (S. 43). Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3591,6 +3645,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3652,6 +3710,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3713,6 +3775,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3774,6 +3840,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3835,6 +3905,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3896,6 +3970,10 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_toleranz_pct": 0,
+      "rohertrag_toleranz_art": "spanne",
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Fulda (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Fulda.pdf), Kap. 10.5, Tab. 10-3 „Ertragswertmodell Hessen“, S. 107: Rohertrag „auf Marktüblichkeit überprüfter Ist-Ertrag“, Fußnote: „Zur Berechnung des Liegenschaftszinssatzes und Rohertragsfaktors werden die tatsächlichen Mieten als Rohertrag in Ansatz gebracht, sofern diese innerhalb der Mietspiegelspanne liegen bzw. nicht mehr als +- 20% von der ortsüblichen Vergleichsmiete abweichen.“ Eingetragen als Spanne ohne Erweiterung (pct 0); die zweite Bedingung (± 20 % um die ortsübliche Vergleichsmiete) steht hier nur im Wortlaut. Prüfebene abgeleitet, nicht ausdrücklich: geprüft wird die vom Erwerber mitgeteilte Miete des Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -3957,6 +4035,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 42,
@@ -4018,6 +4098,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 37,
@@ -4079,6 +4161,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 34,
@@ -4140,6 +4224,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 42,
@@ -4201,6 +4287,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 37,
@@ -4262,6 +4350,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 34,
@@ -4323,6 +4413,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 42,
@@ -4384,6 +4476,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 37,
@@ -4445,6 +4539,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Homberg (Efze) (gds.hessen.de Downloadcenter, `2026_IMB_AfB_Homberg.pdf), Kap. 13.3, „Ertragswertmodell für Wohnungseigentum, Ein- und Zweifamilienhäuser sowie Drei- und Mehrfamilienhäuser“, S. 114: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“ (Leitfaden II der ZGGH). Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 34,
@@ -4506,6 +4602,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 40,
@@ -4567,6 +4665,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 43,
@@ -4663,6 +4763,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": null,
@@ -4724,6 +4826,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 49,
@@ -4785,6 +4889,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 41,
@@ -4881,6 +4987,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": null,
@@ -4942,6 +5050,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Korbach (gds.hessen.de Downloadcenter, `2026_IMB_AFB_KORBACH.pdf), Kap. 9.5.1, Tab. 54 „Beschreibung des Ertragswertmodells“, S. 177: „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag“. Eine Zahl für die zulässige Abweichung nennt der Bericht nicht. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "restnutzungsdauer_mittel": 45,
@@ -5096,6 +5206,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -5213,6 +5325,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -5419,6 +5533,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -5536,6 +5652,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -5742,6 +5860,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -5859,6 +5979,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -6065,6 +6187,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -6182,6 +6306,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Limburg (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Limburg.pdf), Kap. 9.2 „Ertragswertmodell für Mietwohngrundstücke“, S. 155 (PDF 157): „Die Miete wurde aus der Mietwertübersicht für Wohnobjekte (MIKA) abgeleitet. [Lagen] tatsächliche Mieten (aus den geprüften Käuferangaben im Fragebogen) vor, wurden diese nur dann zur Berechnung herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegten.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "miete": "Mietwertübersicht für Wohnobjekte (MIKA); tatsächliche Mieten nur im Rahmen der Übersicht",
@@ -7929,6 +8055,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8009,6 +8137,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8159,6 +8289,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8255,6 +8387,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8499,6 +8633,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8610,6 +8746,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8704,6 +8842,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 60,
       "gesamtnutzungsdauer": 60,
       "rnd_min_jahre": 20,
@@ -8859,6 +8999,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -8939,6 +9081,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9089,6 +9233,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9185,6 +9331,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9429,6 +9577,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9540,6 +9690,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9634,6 +9786,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 60,
       "gesamtnutzungsdauer": 60,
       "rnd_min_jahre": 20,
@@ -9789,6 +9943,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -9869,6 +10025,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10019,6 +10177,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10115,6 +10275,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10359,6 +10521,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10470,6 +10634,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10564,6 +10730,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 60,
       "gesamtnutzungsdauer": 60,
       "rnd_min_jahre": 20,
@@ -10719,6 +10887,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10799,6 +10969,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -10949,6 +11121,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11045,6 +11219,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11289,6 +11465,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11400,6 +11578,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11494,6 +11674,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 60,
       "gesamtnutzungsdauer": 60,
       "rnd_min_jahre": 20,
@@ -11649,6 +11831,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11729,6 +11913,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11879,6 +12065,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -11975,6 +12163,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -12219,6 +12409,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -12330,6 +12522,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 80,
       "gesamtnutzungsdauer": 80,
       "rnd_min_jahre": 20,
@@ -12424,6 +12618,8 @@
     },
     "korrekturen": [],
     "modellansaetze": {
+      "rohertrag_regel": "ohne_zahl",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Südhessen, AfB Heppenheim (gds.hessen.de Downloadcenter, 2026_IMB_SÜDHESSEN_ AFB_HEPPENHEIM_GESAMTAUSGABE.pdf), Kap. 8.2 Ertragswertmodell, S. 92: „Der Rohertrag wird aus der Mietwertübersicht für Wohnobjekte (Mika) bzw. aus der Mietwertübersicht für Gewerbeobjekte … abgeleitet. Tatsächliche Mieten werden nur dann zur Berechnung des Rohertrags herangezogen, wenn sich diese im üblichen Rahmen der Mietwertübersicht bewegen.“ Kein Prozentsatz und keine bezifferte Spanne. Gelesen 01.12.2026.",
       "gnd_jahre": 60,
       "gesamtnutzungsdauer": 60,
       "rnd_min_jahre": 20,
