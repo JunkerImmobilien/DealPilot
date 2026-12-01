@@ -621,14 +621,27 @@
     var tx = box.querySelector('.dk-text');
     if (tx && !tx.querySelector('.dk-ablauf')) {
       var ol = document.createElement('ol'); ol.className = 'dk-ablauf';
+      /* gleichzug-1201 · auf haus-check.html ist der Bericht der Haus-Check (eigener Preis aus /public/hauscheck/preis), nicht der Einzel-Check für 3,99 € */
+      var hausSeite = /haus-check/.test(location.pathname);
       /* einzelcheck-2 (Marcel 24.11.2026): die beiden Wege sind direkt anklickbar und waehlen die Stufe */
       ol.innerHTML = '<li class="dk-wahl" data-weg="frei" role="button" tabindex="0"><b>Kostenlos prüfen.</b> Zahlen eintragen, Deal prüfen, das Ergebnis steht sofort da.</li>'
-        + '<li class="dk-wahl" data-weg="bericht" role="button" tabindex="0"><b>Oder genauer mit Unterlagen.</b> Exposé und Co. hochladen und den kompletten Bericht für ' + dez(ec.preis, 2) + ' € holen, mit Bewertung und Marktbericht als PDF.</li>';
+        + (hausSeite
+          ? '<li class="dk-wahl" data-weg="hausbericht" role="button" tabindex="0"><b>Oder mit Bericht.</b> Im Reiter Bericht den Haus-Check für <span data-hc-preis>9,99 €</span> kaufen und den fertigen Bericht als PDF holen.</li>'
+          : '<li class="dk-wahl" data-weg="bericht" role="button" tabindex="0"><b>Oder genauer mit Unterlagen.</b> Exposé und Co. hochladen und den kompletten Bericht für ' + dez(ec.preis, 2) + ' € holen, mit Bewertung und Marktbericht als PDF.</li>');
       tx.appendChild(ol);
+      if (hausSeite) {
+        var h = location.hostname, hapi = (/^app./.test(h) || h === 'localhost' ? location.origin : (/staging/.test(h) ? 'https://app.staging.dealpilot.immo' : 'https://app.dealpilot.immo')) + '/api/v1/public/hauscheck/preis';
+        fetch(hapi).then(function (r) { return r.ok ? r.json() : null; }).then(function (pr) {
+          var hb = ol.querySelector('[data-weg="hausbericht"]'); if (!hb) return;
+          if (pr && pr.amount_cents) { var sp = hb.querySelector('[data-hc-preis]'); if (sp) sp.textContent = dez(pr.amount_cents / 100, 2) + ' €'; }
+          else hb.parentNode.removeChild(hb);   /* Verkauf aus: kein Kaufweg anbieten */
+        }).catch(function () {});
+      }
       var wahl = function (li) {
         if (!li) return;
         [].forEach.call(ol.querySelectorAll('.dk-wahl'), function (x) { x.classList.toggle('an', x === li); });
         if (li.getAttribute('data-weg') === 'bericht') { if ($('dkBericht')) $('dkBericht').click(); return; }
+        if (li.getAttribute('data-weg') === 'hausbericht') { var tb = [].filter.call(document.querySelectorAll('.rt-tab'), function (b) { return /Bericht/.test(b.textContent); })[0]; if (tb) { tb.click(); try { tb.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' }); } catch (e) {} } return; }
         try { box.scrollIntoView({ behavior: ruhig ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
         setTimeout(function () { try { F.kp.focus({ preventScroll: true }); } catch (e) {} }, ruhig ? 0 : 450);
       };
