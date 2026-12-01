@@ -60,6 +60,8 @@
     ze_stp_monat:'qc_nkm_stp', ze_kueche_monat:'qc_nkm_kueche', ze_sonst_monat:'qc_nkm_sonst',
     /* v5600g · Käuferprovision aus dem Exposé: im Quick-Check fehlte die Zuordnung, er rechnete immer mit dem Profilsatz */
     makler_p:'qc_makler_import',
+    /* v5600i · Wohneinheiten: ohne Zuordnung rechnete der Quick-Check die Verwaltung mit 1 Einheit (MFH Wolfenbüttel: 367 € statt 5 × 367 €) */
+    einheiten:'qc_einheiten',
     /* v3339 · Stellplaetze/Garagen der Mieterliste (_merged.ze, v3029-import) gingen nur ans spaetere Objekt,
        der Quick-Check rechnete ohne sie: Am Quittengarten 12 zeigte dort 4.240 statt 4.480 EUR/Monat,
        DSCR 1,16 statt 1,21. Als Mieten-Einzelposten kommen sie in die Summe qc_nkm (mieteAddUp) und
