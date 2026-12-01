@@ -2400,12 +2400,18 @@
   function _unterlagenZeilen() {
     var U = window.DpUnterlagen; if (!U) return;   /* v3198 · auch im Quick-Check (bis hier fehlten dort Einheiten, Risiken, These, Auswertung) */
     var a = _auswertung;
+    /* v5610f · Marcel 01.12.2026 („das muss 100 % passen“): beim erneuten Einlesen blieben die Risiken des LETZTEN Imports
+       oben im Feld stehen (MFH Wolfenbüttel: „Kein Effizienzlabel“ trotz Klasse C) und die neuen kamen nur darunter. Der Block
+       des letzten Imports (gespeicherte Auswertung) wird jetzt ersetzt, eigener Text bleibt. */
+    var _altA = {}; try { _altA = ((U.laden && U.laden()) || {}).auswertung || {}; } catch (e) {}
+    var _ohneAlt = function (txt, altBlock) { var t = String(txt || ''); if (altBlock && t.indexOf(altBlock) >= 0) t = t.split(altBlock).join(''); return t.replace(/(^|\n)Aus den Unterlagen:\s*(\n|$)/g, '$1').trim(); };
     if (a && a.risiken_text) {
-      var ist = String(($('risiken') || {}).value || '').trim();
-      _merged.risiken = { label: 'Bekannte Risiken', value: a.risiken_text, raw: a.risiken_text, source: 'Unterlagen', kind: 'anhaengen',
-        herleitung: ist ? 'wird unter deinen eigenen Text gesetzt, nichts wird ersetzt' : (a.risiken || []).length + ' Risiken aus ' + _unterlagenListe().length + ' Unterlagen' };
+      var istVoll = String(($('risiken') || {}).value || '').trim();
+      var altR = String(_altA.risiken_text || '').trim(), ist = _ohneAlt(istVoll, altR);
+      _merged.risiken = { label: 'Bekannte Risiken', value: a.risiken_text, raw: a.risiken_text, source: 'Unterlagen', kind: 'anhaengen', ersetzt: altR,
+        herleitung: (altR && istVoll.indexOf(altR) >= 0 ? 'ersetzt die Risiken des letzten Einlesens' + (ist ? ', dein eigener Text bleibt' : '') : ist ? 'wird unter deinen eigenen Text gesetzt, nichts wird ersetzt' : (a.risiken || []).length + ' Risiken aus ' + _unterlagenListe().length + ' Unterlagen') };
     }
-    if (a && a.investitionsthese) _merged.thesis = { label: 'Investitionsthese', value: a.investitionsthese, raw: a.investitionsthese, source: 'Unterlagen', kind: 'anhaengen' };
+    if (a && a.investitionsthese) _merged.thesis = { label: 'Investitionsthese', value: a.investitionsthese, raw: a.investitionsthese, source: 'Unterlagen', kind: 'anhaengen', ersetzt: String(_altA.investitionsthese || '').trim() };
     if (a) _merged._dok_auswertung = { label: 'Auswertung der Unterlagen', value: 'in der Pilot-Analyse, Reiter „Unterlagen & WEG“', raw: 1, source: 'Unterlagen', kind: 'merken' };
     var we = _einheitenListe();
     /* v3029-import · „Einheiten erfassen" nur beim Haus mit mehreren Einheiten. Bei einer Eigentums-
@@ -2571,6 +2577,9 @@
     var el = document.getElementById(id); if (!el) return '';
     if (el.tagName === 'SELECT') { var o = el.selectedOptions && el.selectedOptions[0]; return el.value && o ? String(o.textContent || '').trim() : ''; }
     if (el.type === 'checkbox') return '';
+    /* v5610f · eine 0 im Feld ist kein eigener Wert (Grundsteuer 0 € beim neuen Objekt): sonst kam der Bescheid mit
+       882,79 € nur als nicht angehakte „Abweichung“ (bisher im Objekt: 0 €) */
+    if (/^0([.,]0+)?$/.test(String(el.value || '').trim())) return '';
     return String(el.value || '').trim();
   }
   /* v3017a · der bisherige Wert in derselben Schreibweise wie der neue: „3313" → „3.313 €" */
@@ -3456,6 +3465,41 @@
     if (ex && n(ex.ruecklage_stand_eur) != null) w.ruecklage_stand = n(ex.ruecklage_stand_eur);
     return Object.keys(w).length ? w : null;
   }
+  /* v5610f · Kernfakten eines gelesenen Dokuments als kurze Sätze (Objektwissen, KI-Prompt). Nur, was im Dokument steht. */
+  function _dokFakten(typ, ex) {
+    ex = ex || {}; var F = [], z = function (v) { var n = numDe(v); return (n != null && isFinite(n)) ? n : null; };
+    var eur = function (v) { var n = z(v); return n == null ? null : n.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €'; };
+    var put = function (t) { if (t) F.push(t); };
+    if (typ === 'energieausweis') {
+      put(ex.ausweisart ? 'Ausweisart: ' + ex.ausweisart : '');
+      put(ex.energieeffizienzklasse ? 'Effizienzklasse ' + ex.energieeffizienzklasse : '');
+      put(z(ex.endenergie_kwh_m2a) != null ? 'Endenergie ' + z(ex.endenergie_kwh_m2a) + ' kWh/(m²·a)' : '');
+      put(ex.wesentlicher_energietraeger ? 'Energieträger ' + ex.wesentlicher_energietraeger : '');
+      put(z(ex.baujahr_waermeerzeuger) ? 'Wärmeerzeuger Baujahr ' + z(ex.baujahr_waermeerzeuger) : '');
+      put(ex.gueltig_bis ? 'gültig bis ' + ex.gueltig_bis : '');
+      put(z(ex.anzahl_wohnungen) ? z(ex.anzahl_wohnungen) + ' Wohnungen' : '');
+    } else if (typ === 'grundsteuerbescheid') {
+      put(eur(ex.grundsteuer_jahr_eur) ? 'Grundsteuer ' + eur(ex.grundsteuer_jahr_eur) + ' im Jahr' + (z(ex.jahr) ? ' (' + z(ex.jahr) + ')' : '') : '');
+      put(z(ex.hebesatz_pct) ? 'Hebesatz ' + z(ex.hebesatz_pct) + ' %' : '');
+      (Array.isArray(ex.gebuehren) ? ex.gebuehren : []).slice(0, 4).forEach(function (g) { put(g && g.bezeichnung && eur(g.jahr_eur) ? g.bezeichnung + ' ' + eur(g.jahr_eur) + ' im Jahr' : ''); });
+      put(eur(ex.summe_jahr_eur) ? 'Summe Abgaben ' + eur(ex.summe_jahr_eur) + ' im Jahr (umlagefähig nach § 2 BetrKV)' : '');
+    } else if (typ === 'modernisierungsliste') {
+      (Array.isArray(ex.massnahmen) ? ex.massnahmen : []).slice(0, 14).forEach(function (m) {
+        if (!m) return; put([m.jahr, m.massnahme || m.gewerk, eur(m.kosten_eur)].filter(Boolean).join(' · '));
+      });
+      put(eur(ex.summe_eur) ? 'Summe der Maßnahmen ' + eur(ex.summe_eur) : '');
+    } else if (typ === 'wohnflaechenberechnung') {
+      put(ex.grundlage ? 'Grundlage ' + ex.grundlage : '');
+      (Array.isArray(ex.einheiten) ? ex.einheiten : []).slice(0, 12).forEach(function (e) { if (e && z(e.wfl_m2)) put((e.lage || 'Einheit') + ' ' + z(e.wfl_m2) + ' m²'); });
+      put(z(ex.wohnflaeche_gesamt_m2) ? 'Wohnfläche gesamt ' + z(ex.wohnflaeche_gesamt_m2) + ' m²' : '');
+    } else if (typ === 'grundriss') {
+      put(z(ex.zimmer_gesamt) ? z(ex.zimmer_gesamt) + ' Zimmer laut Grundriss' : '');
+    } else if (typ === 'mietaufstellung') {
+      put(eur(ex.summe_kaltmiete_monat_eur) ? 'Kaltmiete laut Liste ' + eur(ex.summe_kaltmiete_monat_eur) + ' im Monat' : '');
+      put(z(ex.summe_wfl_m2) ? 'Wohnfläche laut Liste ' + z(ex.summe_wfl_m2) + ' m²' : '');
+    }
+    return F.slice(0, 16);
+  }
   function _wertSchreiben(id, it) {
     /* v3660a · Modernisierung und Zustand aus dem Exposé (modernisierung-ui.js schreibt mit Herkunft) */
     if (it.kind === 'modernisierung') return (window.DpModUI && window.DpModUI.uebernehmen(it.raw, false)) ? 'text' : null;
@@ -3464,7 +3508,9 @@
     if (it.kind === 'anhaengen') {
       var ta = document.getElementById(id); if (!ta) return null;
       var alt = String(ta.value || '').trim(), neu = String(it.raw || '').trim();
-      if (!neu || alt.indexOf(neu) >= 0) return null;
+      /* v5610f · Block des letzten Imports ersetzen statt stapeln */
+      if (it.ersetzt && alt.indexOf(it.ersetzt) >= 0) alt = alt.split(it.ersetzt).join('').replace(/(^|\n)Aus den Unterlagen:\s*(\n|$)/g, '$1').trim();
+      if (!neu || alt.indexOf(neu) >= 0) { if (alt !== String(ta.value || '').trim()) { ta.value = alt ? alt + '\n\n' + neu : neu; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} return 'text'; } return null; }
       ta.value = alt ? alt + '\n\n' + (id === 'risiken' ? 'Aus den Unterlagen:\n' : '') + neu : neu;
       try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       return 'text';
@@ -3530,6 +3576,10 @@
            Erhaltung 14.000 €, Sonderumlage 15.000 €, Verwaltung je Jahr kamen nie in der Anlage V an. Jetzt reisen sie mit dem
            Dokument, und der Jahresabschluss (Schritt Steuer) bietet an, was in der Anlage V noch fehlt. */
         try { var _sv = _vorschlaegeFuerDok(x); if (_sv.steuer.length) o.steuer = _sv.steuer; if (_sv.su.length) o.su = _sv.su; } catch (_e) {}
+        /* v5610f · Marcel 01.12.2026: „welche Daten gehen an die KI … das muss im Objektwissen gespeichert werden“. Bis hier
+           reiste je Dokument nur Art, Name und Datum - Wärmeerzeuger 2015, 79 kWh, Maßnahmen je Jahr, Grundsteuer gingen nach
+           dem Import verloren. Jetzt die Kernfakten als kurze Sätze (Pilot-Analyse, Co-Pilot, Bot lesen sie). */
+        try { var _fk = _dokFakten(x.typ, ex); if (_fk.length) o.fakten = _fk; } catch (_e3) {}
         return o; });
       /* v3017 · Nachreichen: die Liste der Unterlagen wächst, die Auswertung ist schon zusammengeführt */
       var alt = _ergaenzen ? (window.DpUnterlagen.laden() || {}) : {};

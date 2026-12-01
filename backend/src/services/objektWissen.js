@@ -117,6 +117,9 @@ function unterlagen(data, opts) {
   const aus = {
     stand: roh.stand || null,
     dokumente: (Array.isArray(roh.dokumente) ? roh.dokumente : []).map((x) => (x.label || x.typ || 'Dokument') + (x.datum ? ' (' + x.datum + ')' : '')),
+    /* v5610f · Kernfakten je Dokument (object-actions.js _dokFakten): Energieklasse, Wärmeerzeuger, Maßnahmen, Grundsteuer, Flächen */
+    fakten: kurz ? undefined : (Array.isArray(roh.dokumente) ? roh.dokumente : []).filter((x) => Array.isArray(x.fakten) && x.fakten.length)
+      .map((x) => (x.label || x.typ || 'Dokument') + ': ' + x.fakten.slice(0, 16).map((f) => _txt(f, 160)).filter(Boolean).join(' · ')),
     risiken_anzahl: zaehl,
     risiken: kurz ? risiken.slice(0, 3) : risiken.slice(0, 15),
     investitionsthese: kurz ? null : _txt(a.investitionsthese, 700),

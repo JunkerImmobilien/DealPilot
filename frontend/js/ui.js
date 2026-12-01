@@ -840,6 +840,7 @@ function _buildAIPayload() {
       /* v3016 · die ausgewerteten Unterlagen (WEG, Grundbuch, Teilung, Energieausweis) */
       dok_unterlagen: (window.DpUnterlagen && window.DpUnterlagen.promptTeile().dok_unterlagen) || null,
       dok_risiken: (window.DpUnterlagen && window.DpUnterlagen.promptTeile().dok_risiken) || null,
+      dok_fakten: (window.DpUnterlagen && window.DpUnterlagen.promptTeile().dok_fakten) || null,   /* v5610f */
       dok_weg: (window.DpUnterlagen && window.DpUnterlagen.promptTeile().dok_weg) || null,
       /* ── v1700 · DIE EINHEITEN EINES MEHRFAMILIENHAUSES ─────────────
          Marcel: „bei Mehrfamilienhaeusern gebe ich die Gesamtquadrat-

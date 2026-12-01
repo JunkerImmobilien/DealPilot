@@ -1091,7 +1091,13 @@
   }
   /* Kurze Gesamtbewertung für Fassung A und C: Gesamturteil, je bis zu drei Stärken und Schwächen, Lage und Markt in zwei Punkten.
      Die ausführliche Fassung (Risikoanalyse, Anschluss, Exit) steht in der Kombi. */
-  function kuerzen(t, n) { t = klar(t).replace(/\s+/g, ' '); if (t.length <= n) return t; var e = t.slice(0, n).lastIndexOf('. '); return e > n / 3 ? t.slice(0, e + 1) : t.slice(0, n).replace(/\s+\S*$/, '') + ' …'; }
+  /* v5610f · geschnitten wurde am letzten „. “ - auch nach „ca.“: Investment-PDF Wolfenbüttel endete mit „(ca.“.
+     Jetzt nur an einem echten Satzende (Punkt, Leerzeichen, Großbuchstabe, nicht nach einer Abkürzung). */
+  var ABK = /(?:^|[\s(])(?:ca|rd|bzw|vgl|ggf|inkl|zzgl|max|min|Nr|Str|Abs|S|z|B|u|a|d|h|o|v|Mio|Mrd|Tsd|p|bspw|etc|usw|evtl|sog|gem)$/;
+  function kuerzen(t, n) { t = klar(t).replace(/\s+/g, ' '); if (t.length <= n) return t;
+    var s = t.slice(0, n + 1), e = -1, re = /\.\s(?=[A-ZÄÖÜ])/g, m;
+    while ((m = re.exec(s))) { if (m.index < n && !ABK.test(s.slice(0, m.index))) e = m.index; }
+    return e > n / 4 ? t.slice(0, e + 1) : t.slice(0, n).replace(/\s+\S*$/, '') + ' …'; }
   function gesamtKompakt(B, bank) {
     var ai = window._aiAnalysis || null; if (!ai) return pilotAnalyse(B, true, bank);
     var gb = ai.gesamtbewertung || ai.fazit_kurz || '';
