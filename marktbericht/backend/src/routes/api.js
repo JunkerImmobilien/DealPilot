@@ -1297,7 +1297,7 @@ router.get('/mietspiegel/raster', async (req, res) => {
           const a = await mietspiegelAntwort(Object.assign({}, basis, { baujahr: String(bj), wfl: String(wfl), mod_punkte: String(mp) }));
           if (a.status !== 200) return res.status(a.status).json(a.satz);
           const v = a.satz && a.satz.vergleich_wohnung;
-          if (!gemeinde) gemeinde = a.satz.gemeinde || a.satz.name || null;
+          if (!gemeinde) gemeinde = a.satz.gemeinde || (a.satz.naeherung && a.satz.naeherung.gemeinde) || (a.satz.werte && a.satz.werte.gemeinde) || null;
           if (v && !quelle) { quelle = v.quelle; etikett = v.etikett; herkunft = v.herkunft; genauigkeit = v.genauigkeit || null; }
           if (!stand && a.satz.werte && a.satz.werte.stand) stand = a.satz.werte.stand;
           zelle.werte.push(v ? { wfl, qm: v.qm, mittel: v.mittel, unten: v.unten, oben: v.oben, ca: !!v.ca, einordnung: v.einordnung ? v.einordnung.wahl : null }
