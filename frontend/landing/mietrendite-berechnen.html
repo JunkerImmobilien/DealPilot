@@ -1,0 +1,368 @@
+<!DOCTYPE html><!-- DealPilot · mietrendite-berechnen.html · landing-seo-7 (01.12.2026), Rahmen aus dscr-berechnen.html, erzeugt mit scratchpad seo7/bau.cjs -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="sjsXb3XudmYE75JCus789-lKn_IIX5jOySZx50Iy4i0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mietrendite berechnen: brutto und netto mit Beispiel · DealPilot</title>
+<meta name="description" content="Mietrendite berechnen: Bruttomietrendite und Nettomietrendite mit Formel, Rechenbeispiel und den Kosten, die wirklich abgezogen werden. Mit kostenlosem Rechner.">
+<link rel="canonical" href="https://dealpilot.immo/mietrendite-berechnen.html">
+<meta property="og:title" content="Mietrendite berechnen: brutto und netto mit Beispiel · DealPilot"><meta property="og:description" content="Mietrendite berechnen: Bruttomietrendite und Nettomietrendite mit Formel, Rechenbeispiel und den Kosten, die wirklich abgezogen werden. Mit kostenlosem Rechner."><meta property="og:url" content="https://dealpilot.immo/mietrendite-berechnen.html"><meta property="og:image" content="https://dealpilot.immo/assets/blog/mietrendite-berechnen.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
+<link rel="stylesheet" href="landing-kopf.css?v=landing-kopf-e2-1b">
+<link rel="stylesheet" href="dp2-teile.css?v=gold-hell-1">
+<link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
+<link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
+<link rel="stylesheet" href="seo.css?v=landing-seo-5">
+<link rel="stylesheet" href="blog.css?v=l1e">
+<style>
+/* Methodik-Seite: Bausteine wie sicherheit.html (Kopf .sk, Abschnitte .kz,
+   Tabellen .tab-d, Hinweis), dazu Inhaltsverzeichnis und Fliesstext.
+   Der Inhalt wird aus der finalen Markdown-Fassung erzeugt
+   (scratchpad md2html.cjs) - Text nicht hier von Hand aendern, sondern dort. */
+.w, .w-schmal{max-width:var(--max);margin:0 auto;padding:0 26px}
+.w-schmal{max-width:920px}
+.sk{background:var(--ob);color:var(--txtd);padding:56px 0 50px;position:relative;overflow:hidden}
+.sk .raster{position:absolute;inset:0;opacity:.12;
+  background-image:linear-gradient(rgba(232,204,122,.4) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(232,204,122,.4) 1px,transparent 1px);
+  background-size:56px 56px}
+.sk .w{position:relative}
+.sk .kick{font:700 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--gdh);display:flex;align-items:center;gap:11px}
+.sk .kick::before{content:'';width:24px;height:1px;background:var(--gdh);flex:none}
+.sk h1{font-size:clamp(28px,4vw,46px);margin:15px 0 13px;color:#fff;line-height:1.08;hyphens:manual}
+.sk h1 em{font-style:normal;color:var(--gdh)}
+.sk p{margin:0;max-width:66ch;color:var(--mdk);font-size:17px}
+.sk .knopf{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sk .knopf .meta{font:700 10px/1.4 var(--mono);letter-spacing:.12em;color:var(--ddk);text-transform:uppercase}
+.brot{font:700 10px/1 var(--mono);letter-spacing:.13em;color:var(--ddk);margin-top:22px}
+.brot a{color:rgba(236,230,214,.55)}
+.brot a:hover{color:var(--gdh)}
+
+section{padding:64px 0}
+.sec-creme{background:var(--cream2)}
+.kz{max-width:800px;margin-bottom:26px}
+.kz .kick{font:700 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--gdi);display:flex;align-items:center;gap:11px}
+.kz .kick::before{content:'';width:24px;height:1px;background:var(--gd);flex:none}
+.kz h2{font-size:clamp(23px,3vw,34px);margin:13px 0 0}
+
+/* Inhaltsverzeichnis */
+.toc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);
+  border:1px solid var(--cream-line);background:#fff}
+.toc li{border-bottom:1px solid var(--cream-line)}
+.toc li:nth-child(odd){border-right:1px solid var(--cream-line)}
+.toc a{display:flex;gap:14px;align-items:baseline;padding:13px 18px;color:var(--ink);font-size:15px;line-height:1.35}
+.toc a:hover{background:var(--cream);color:var(--gdi)}
+.toc .n{font:700 11px/1 var(--mono);color:var(--gdi);letter-spacing:.08em;flex:none;width:20px}
+
+/* Fliesstext */
+.m-text{color:var(--inkm);font-size:15.5px;line-height:1.7}
+.m-text p{margin:0 0 14px}
+.m-text b{color:var(--ink)}
+.m-text h3{font-size:19px;margin:34px 0 12px;color:var(--ink);scroll-margin-top:90px}
+.m-text a{color:var(--gdi);border-bottom:1px solid rgba(138,108,30,.35);overflow-wrap:anywhere}
+.m-liste{margin:0 0 16px;padding-left:22px}
+.m-liste li{margin:0 0 8px;padding-left:4px}
+.m-liste .m-liste{margin:8px 0 4px}
+.formel{background:#fff;border-left:3px solid var(--gd);padding:14px 18px;margin:4px 0 16px;
+  font:500 14px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.tab-wrap{margin:6px 0 20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab-d{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--cream-line);font-size:14px}
+.tab-d th,.tab-d td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--cream-line);vertical-align:top}
+.tab-d th.r,.tab-d td.r{text-align:right;white-space:nowrap}
+.tab-d thead th{background:var(--runway);color:var(--gold-on);
+  font:700 10px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.tab-d td{color:var(--inkm);line-height:1.5}
+.tab-d td:first-child{color:var(--ink);font-weight:500}
+.tab-d tbody tr:nth-child(even){background:#FCFBF8}
+.tab-d tbody tr:last-child td{border-bottom:0}
+section[id]{scroll-margin-top:70px}
+.nach-oben{margin:18px 0 0;font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.nach-oben a{color:var(--gdi)}
+.hinweis{background:#fff;border-left:3px solid var(--gd);padding:17px 21px;
+  font-size:14.4px;color:var(--inkm);margin:22px 0 0;line-height:1.6}
+.hinweis b{color:var(--ink)}
+
+@media(max-width:760px){
+  .toc{grid-template-columns:1fr}
+  .toc li:nth-child(odd){border-right:0}
+}
+@media(max-width:640px){
+  .w, .w-schmal{padding:0 16px}
+  section{padding:44px 0}
+  .m-text{font-size:15px}
+  .tab-d{font-size:12.5px;table-layout:fixed}
+  .tab-d th,.tab-d td{padding:9px 7px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  .tab-d th.r,.tab-d td.r{white-space:normal}
+  .tab-d thead th{font-size:9px;letter-spacing:.03em}
+  /* Handy: jede Zeile als Karte, Spaltenname aus data-l */
+  .tab-m,.tab-m tbody,.tab-m tr,.tab-m td{display:block;width:100%}
+  .tab-m thead{display:none}
+  .tab-m{border:0;background:none}
+  .tab-m tbody tr{background:#fff!important;border:1px solid var(--cream-line);border-left:3px solid var(--gd);margin:0 0 10px;padding:6px 0}
+  .tab-m td,.tab-m td.r{display:grid;grid-template-columns:42% 1fr;gap:10px;padding:6px 12px;border:0;text-align:left;font-size:13.5px}
+  .tab-m td::before{content:attr(data-l);font:700 9.5px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gdi);padding-top:2px}
+  .tab-m td:first-child{font-size:15px}
+  .sk .knopf .btn-p{width:100%;text-align:center}
+}
+
+/* landing-methodik-3 · Registerstand als Karten (Zahlen aus register-stand.js) */
+.reg-karten{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 8px}
+.reg-karten .rk{background:#fff;border:1px solid var(--cream-line);border-top:3px solid var(--gd);padding:14px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.reg-karten .rk b{font:700 30px/1.05 var(--disp,'Space Grotesk'),sans-serif;color:var(--ink);letter-spacing:-.01em}
+.reg-karten .rk{min-width:0}.reg-karten .rk span{font-size:12.5px;line-height:1.4;color:var(--inkm);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.reg-karten .rk.gross{grid-column:span 2;grid-row:span 2;justify-content:flex-end;background:var(--ink);border-color:var(--ink);border-top-color:var(--gd)}
+.reg-karten .rk.gross b{font-size:44px;color:var(--gd)}
+.reg-karten .rk.gross span{color:#E9E4D8;font-size:13.5px}
+.rk-stand{font:500 11px/1.6 var(--mono);letter-spacing:.03em;color:var(--inkm);margin:4px 0 18px}
+@media(max-width:760px){.reg-karten{grid-template-columns:1fr 1fr}.reg-karten .rk.gross{grid-row:auto}.reg-karten .rk b{font-size:26px}.reg-karten .rk.gross b{font-size:36px}}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","@id":"https://dealpilot.immo/mietrendite-berechnen.html#rechner","name":"Mietrendite berechnen: brutto und netto mit Beispiel","url":"https://dealpilot.immo/mietrendite-berechnen.html","description":"Mietrendite berechnen: Bruttomietrendite und Nettomietrendite mit Formel, Rechenbeispiel und den Kosten, die wirklich abgezogen werden. Mit kostenlosem Rechner.","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"de","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","@id":"https://dealpilot.immo/#marcel-junker","name":"Marcel Junker","worksFor":{"@id":"https://dealpilot.immo/#organisation"}},"publisher":{"@type":"Organization","@id":"https://dealpilot.immo/#organisation","name":"Junker Solution","url":"https://dealpilot.immo/"},"datePublished":"2026-12-01","image":"https://dealpilot.immo/assets/blog/mietrendite-berechnen.webp"}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"DealPilot","item":"https://dealpilot.immo/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://dealpilot.immo/ratgeber.html"},{"@type":"ListItem","position":3,"name":"Mietrendite berechnen","item":"https://dealpilot.immo/mietrendite-berechnen.html"}]}
+</script>
+<!-- faq-schema:anfang · erzeugt von tools/faq-schema.mjs, nicht von Hand ändern -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie berechne ich die Mietrendite einer Wohnung?","acceptedAnswer":{"@type":"Answer","text":"Teile die Jahresnettokaltmiete durch den Kaufpreis und multipliziere mit 100. Das ist die Bruttomietrendite. Für die Nettomietrendite ziehst du vorher die nicht umlagefähigen Kosten ab und teilst durch Kaufpreis, Kaufnebenkosten und Sanierung."}},{"@type":"Question","name":"Welche Kosten ziehe ich bei der Nettomietrendite ab?","acceptedAnswer":{"@type":"Answer","text":"Die Kosten, die beim Eigentümer bleiben: Verwaltung, Instandhaltung und Erhaltungsrücklage, ein Ansatz für Mietausfall und nicht umlegbare Nebenkosten. Umlagefähige Betriebskosten zahlt der Mieter, sie bleiben außen vor. Zins und Tilgung gehören nicht hinein."}},{"@type":"Question","name":"Was ist der Unterschied zwischen Mietrendite und Eigenkapitalrendite?","acceptedAnswer":{"@type":"Answer","text":"Die Mietrendite beschreibt das Objekt ohne Finanzierung. Die Eigenkapitalrendite setzt den Cashflow nach Zins und Tilgung ins Verhältnis zum eingesetzten Eigenkapital und zeigt, was dein eigenes Geld verdient."}},{"@type":"Question","name":"Welche Mietrendite ist gut?","acceptedAnswer":{"@type":"Answer","text":"Eine feste Grenze gibt es nicht. Die Mietrendite hängt von Lage, Zustand und Zins ab, und eine hohe Rendite in einer schwachen Lage kann mehr Risiko bedeuten. DealPilot ordnet sie deshalb im Investor Deal Score zusammen mit weiteren Kennzahlen ein."}},{"@type":"Question","name":"Mit welcher Miete soll ich rechnen?","acceptedAnswer":{"@type":"Answer","text":"Mit der Ist-Miete aus dem Mietvertrag. Eine höhere Miete darfst du nur ansetzen, wenn das Mietrecht sie zulässt und der Zeitpunkt feststeht. Den Weg dorthin zeigt die Seite Mietpotenzial berechnen."}}]}
+</script>
+<!-- faq-schema:ende -->
+</head><body class="bl-art">
+
+<svg style="display:none" aria-hidden="true">
+<symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21V10l9-7 9 7v11"/><path d="M9 21v-6h6v6"/><path d="M3 21h18"/></symbol>
+<symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+<symbol id="i-schild" viewBox="0 0 24 24"><path d="M12 2 4 5.5v6c0 5 3.4 8.9 8 10.5 4.6-1.6 8-5.5 8-10.5v-6L12 2Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+<symbol id="i-pokal" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M9 21h6M12 14v7"/></symbol>
+<symbol id="i-ebenen" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5M3 18l9 5 9-5"/></symbol>
+<symbol id="i-pfeil" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-buch" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 0 4 22.5V4.5Z"/><path d="M8 7h8M8 11h6"/></symbol>
+<symbol id="i-ziel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v8m5-8v8m4-8v8m5-8v8M3 21h18"/></symbol>
+<symbol id="i-frage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4M12 17.5h.01"/></symbol>
+</svg>
+
+<div class="tb"><div class="wrap">
+  <span class="pkt"><i></i>4 WOCHEN PRO, OHNE ZAHLUNGSDATEN</span>
+  <span class="pkt"><i></i>MONATLICH KÜNDBAR</span>
+  <span class="pkt hidemid"><i></i>KEINE BEWERTUNG VERFÄLLT</span>
+  <div class="rechts">
+    <span class="nz">&gt; <b data-nutzer data-umfang="nutzer_rund" data-zaehl>880</b> NUTZER</span><a href="mailto:info@dealpilot.immo">INFO@DEALPILOT.IMMO</a>
+    <a href="mailto:support@dealpilot.immo">SUPPORT</a>
+  </div>
+</div></div>
+
+<!-- landing-kopf-e2:start · erzeugt von tools/landing-kopf-schreiben.mjs (Marcel 30.11.2026: Menü E2). Nicht von Hand ändern, sondern im Werkzeug. -->
+<nav class="nav nav-e2" aria-label="Hauptmenü"><div class="wrap">
+  <a class="mark mark-gross" href="/"><span class="wort">Deal<b>Pilot</b></span></a>
+  <ul class="kopf-menue" id="kopf-menue">
+    <li class="kopf-mega"><button type="button" class="kopf-pkt" aria-expanded="false" aria-controls="kopf-ueberblick" data-nav="Überblick">Überblick<i class="kar"></i></button>
+      <div class="kopf-flaeche" id="kopf-ueberblick"><div class="kopf-innen">
+        <div class="kopf-spalte"><h4>DealPilot-App</h4><ul class="kopf-eintr">
+          <li><a href="/#dealcheck" data-nav="Deal-Check"><b>Deal-Check</b><span>Lohnt sich die Wohnung? Antwort in 30 Sekunden</span></a></li>
+          <li><a href="/haus-check.html" data-nav="Haus-Check"><b>Haus-Check</b><span>Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten</span></a></li>
+          <li><a href="/leistungsumfang.html#lu-marktdaten" data-nav="Marktbericht und Wertermittlung"><b>Marktbericht und Wertermittlung</b><span>Was das Objekt wert ist, mit amtlichen Daten und Rechenweg</span></a></li>
+          <li><a href="/leistungsumfang.html#lu-portfolio" data-nav="Bestand und Steuer"><b>Bestand und Steuer</b><span>Alle Objekte, Mieten und Abschreibung an einem Ort</span></a></li>
+          <li><a href="/leistungsumfang.html#lu-ki-analyse" data-nav="Co-Pilot"><b>Co-Pilot</b><span>Fragen stellen, Antworten mit deinen eigenen Zahlen</span></a></li>
+        </ul></div>
+        <div class="kopf-spalte"><h4>Weitere Produkte</h4><ul class="kopf-eintr">
+          <li><a href="/forschung.html" data-nav="Portfolio-Strategie"><b>Portfolio-Strategie<i class="kopf-fue">in Forschung und Entwicklung</i></b><span>Welches Objekt halten, entwickeln oder verkaufen. Noch nicht buchbar</span></a></li>
+          <li><a href="/loesungen.html#makler-hub" data-nav="Makler-Hub"><b>Makler-Hub</b><span>Akte, Aufgaben, Fristen und Unterschrift bis zum Notar</span></a></li>
+          <li><a href="/partner.html" data-nav="DealPilot für Partner"><b>DealPilot für Partner</b><span>Eigene Marke, Kundenplätze, Partner-Programm</span></a></li>
+        </ul></div>
+        <div class="kopf-spalte"><h4>Für wen</h4><ul class="kopf-eintr">
+          <li><a href="/#workflow" data-nav="Für Investoren"><b>Für Investoren</b><span>Vom Exposé bis in den Bestand</span></a></li>
+          <li><a href="/haus-check.html" data-nav="Fürs eigene Haus"><b>Fürs eigene Haus</b><span>Fairer Preis, kaufen oder mieten</span></a></li>
+          <li><a href="/partner.html" data-nav="Für Partner und Makler"><b>Für Partner und Makler</b><span>Deine Kunden in deinem Cockpit</span></a></li>
+        </ul></div>
+        <div class="kopf-spalte"><h4>Wissen</h4><ul class="kopf-eintr">
+          <li><a href="/ratgeber.html" data-nav="Ratgeber"><b>Ratgeber</b></a></li>
+          <li><a href="/videothek.html" data-nav="Videothek"><b>Videothek</b></a></li>
+          <li><a href="/fragen.html" data-nav="Häufige Fragen"><b>Häufige Fragen</b></a></li>
+          <li><a href="/methodik.html" data-nav="Woher die Zahlen kommen"><b>Woher die Zahlen kommen</b></a></li>
+          <li><a href="/sicherheit.html" data-nav="Datenschutz und Sicherheit"><b>Datenschutz und Sicherheit</b></a></li>
+        </ul></div>
+        <div class="kopf-spalte kopf-start"><h4>Direkt starten</h4>
+          <a class="kopf-karte" href="/#dealcheck" data-nav="Deal-Check starten"><b>Deal-Check starten</b><span>Lohnt sich die Immobilie? Antwort in 30 Sekunden, ohne Anmeldung.</span></a>
+          <ul class="kopf-eintr">
+            <li><a href="/haus-check.html" data-nav="Haus-Check starten"><b>Haus-Check starten</b><span>Für dein eigenes Haus</span></a></li>
+            <li><a href="/preise.html" data-nav="Preise"><b>Preise</b><span>Von kostenlos bis Pro</span></a></li>
+          </ul></div>
+      </div></div></li>
+    <li><a class="kopf-pkt" href="/preise.html" data-nav="Preise">Preise</a></li>
+    <li><a class="kopf-pkt" href="/partner.html" data-nav="Für Partner">Für Partner</a></li>
+    <li class="kopf-mob"><a class="kopf-pkt" href="https://app.dealpilot.immo/" data-nav="Anmelden">Anmelden</a></li>
+  </ul>
+  <a class="b-log" href="https://app.dealpilot.immo/">Anmelden</a>
+  <a class="b-cta" href="https://app.dealpilot.immo/?register=1"><span class="b-cta-voll">Kostenlos starten</span><span class="b-cta-kurz">Starten</span></a>
+  <button type="button" class="kopf-burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="kopf-menue"><span></span><span></span><span></span></button>
+</div></nav>
+<!-- landing-kopf-e2:ende -->
+
+<main><style>@media (max-width:600px){.tab-d td,.tab-d th{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:normal;word-break:normal}}</style>
+<!-- landing-seo-7 · 01.12.2026 (Marcel: „ja mach das“) · Mietrendite berechnen. Beispiele erfunden, mit den App-Kernen gerechnet. Kundentext ohne Gedankenstrich und Semikolon. -->
+<header class="bl-kopf"><div class="w">
+  <div class="brot"><a href="/">DEALPILOT</a> › <a href="ratgeber.html">BLOG</a> › RENDITE</div>
+  <span class="bl-tag">Rendite</span>
+  <h1>Mietrendite berechnen. <em>Brutto, netto und was dazwischen liegt.</em></h1>
+  <p class="bl-lead">Die Mietrendite sagt, wie viel Miete eine Immobilie im Verhältnis zu dem bringt, was sie kostet. Wer sie richtig rechnet, vergleicht Angebote ehrlich und sieht früh, ob die Zahl im Exposé trägt.</p>
+  <div class="bl-meta"><span><b>Marcel Junker</b>, DealPilot</span><span>01.12.2026</span><span>5 Min. Lesezeit</span></div>
+  <span class="bl-bild"><img class="bl-cover" src="assets/blog/mietrendite-berechnen.webp" srcset="assets/blog/mietrendite-berechnen-600.webp 600w, assets/blog/mietrendite-berechnen.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" width="1200" height="630" alt="" fetchpriority="high"></span>
+</div></header>
+
+<section class="sec sec-cream dealcheck dk" id="dealcheck" data-dk-fokus="rendite" data-dk-kp="160.000" data-dk-nkm="650"><div class="wrap dk-g">
+  <div class="dk-text"><div class="eye">Deal-Check · Mietrendite</div>
+    <h2>Mietrendite prüfen. <span class="ac">Dreh die Karte um.</span></h2>
+    <p>Kaufpreis und Kaltmiete genügen. Annahmen wie auf der Startseite: 10 Prozent Eigenkapital, 10 Prozent Nebenkosten, 1,5 Prozent Tilgung, 17 Prozent nicht umlagefähige Kosten, Zins tagesaktuell je Zinsbindung.</p>
+    <ul class="dk-pkt"><li>Brutto- und Nettomietrendite</li><li>Cashflow und Deal Score dazu</li><li>Gerechnet mit dem Kern der App</li></ul></div>
+  <div class="dk-szene"><div class="dk-karte" id="dkKarte"><!-- baut dp2-dealcheck.js --></div></div>
+</div></section>
+
+<section id="formel"><div class="w-schmal">
+<div class="kz"><div class="kick">Die zwei Formeln</div><h2>Bruttomietrendite und Nettomietrendite</h2></div>
+<div class="m-text">
+<p>Die <b>Bruttomietrendite</b> ist die schnelle Zahl. Sie teilt die Jahresnettokaltmiete durch den Kaufpreis und kennt keine Kosten.</p>
+<p class="formel">Bruttomietrendite = Jahresnettokaltmiete ÷ Kaufpreis × 100</p>
+<p>Die <b>Nettomietrendite</b> ist die ehrliche Zahl. Sie zieht die Kosten ab, die du als Vermieter selbst trägst, und teilt durch alles, was du für die Immobilie ausgibst: Kaufpreis, Kaufnebenkosten und Sanierung.</p>
+<p class="formel">Nettomietrendite = (Jahresnettokaltmiete − nicht umlagefähige Kosten) ÷ (Kaufpreis + Nebenkosten + Sanierung) × 100</p>
+<p>Beide Formeln rechnet DealPilot genau so, in der App und im Deal-Check oben. Die Nettomietrendite liegt fast immer deutlich unter der Bruttomietrendite. Ein Exposé nennt deshalb gern nur die Bruttozahl.</p>
+</div>
+</div></section>
+
+<section class="sec-creme" id="kosten"><div class="w-schmal">
+<div class="kz"><div class="kick">Was abgezogen wird</div><h2>Welche Kosten in die Nettomietrendite gehören</h2></div>
+<div class="m-text">
+<p>Entscheidend ist die Trennung zwischen umlagefähigen und nicht umlagefähigen Kosten. Umlagefähige Betriebskosten wie Grundsteuer, Wasser oder Müllabfuhr zahlt der Mieter über die Nebenkostenabrechnung. Sie laufen durch und gehören weder zur Miete noch zu den Kosten.</p>
+<p>Abgezogen wird, was beim Eigentümer bleibt:</p>
+<ul class="m-liste">
+<li><b>Verwaltung.</b> Die WEG-Verwaltung und bei Bedarf eine Sondereigentumsverwaltung.</li>
+<li><b>Instandhaltung.</b> Der Anteil des <a href="glossar.html#hausgeld">Hausgelds</a>, der in die <a href="glossar.html#instandhaltungsruecklage">Erhaltungsrücklage</a> fließt, und eigene Reparaturen in der Wohnung.</li>
+<li><b>Mietausfall.</b> Ein Ansatz für Leerstand und ausbleibende Zahlungen, das <a href="glossar.html#leerstandsrisiko">Mietausfallwagnis</a>.</li>
+<li><b>Nicht umlegbare Nebenkosten.</b> Zum Beispiel Kontoführung oder Bankgebühren der Gemeinschaft, je nach Abrechnung.</li>
+</ul>
+<p>Zins und Tilgung gehören nicht in die Nettomietrendite. Sie beschreibt das Objekt, nicht die Finanzierung. Was nach Zins und Tilgung bleibt, zeigt der <a href="cashflow-immobilie-berechnen.html">Cashflow</a>.</p>
+</div>
+</div></section>
+
+<section id="beispiel"><div class="w-schmal">
+<div class="kz"><div class="kick">Rechenbeispiel</div><h2>Eine Wohnung durchgerechnet</h2></div>
+<div class="m-text">
+<p>Eine Eigentumswohnung kostet 160.000 €. Die Kaufnebenkosten liegen bei 10 Prozent, also 16.000 €. Die Nettokaltmiete beträgt 650 € im Monat, 7.800 € im Jahr. Nicht umlagefähig sind 103 € im Monat, das sind 1.236 € im Jahr.</p>
+<div class="tab-wrap"><table class="tab-d"><thead><tr><th>Kennzahl</th><th>Rechnung</th><th class="r">Ergebnis</th></tr></thead><tbody>
+<tr><td>Bruttomietrendite</td><td>7.800 € ÷ 160.000 €</td><td class="r">4,88 %</td></tr>
+<tr><td>Nettomietrendite</td><td>(7.800 € − 1.236 €) ÷ 176.000 €</td><td class="r">3,73 %</td></tr>
+<tr><td>Kaufpreisfaktor</td><td>160.000 € ÷ 7.800 €</td><td class="r">20,5</td></tr>
+</tbody></table></div>
+<p>Die Zahlen sind erfunden. Aus 4,88 Prozent werden netto 3,73 Prozent, mehr als ein Prozentpunkt weniger. Der <a href="glossar.html#kaufpreisfaktor">Kaufpreisfaktor</a> ist der Kehrwert der Bruttomietrendite, mehr dazu im <a href="kaufpreisfaktor-berechnen.html">Rechner für den Kaufpreisfaktor</a>.</p>
+</div>
+</div></section>
+
+<section class="sec-creme" id="miete"><div class="w-schmal">
+<div class="kz"><div class="kick">Die richtige Miete</div><h2>Ist-Miete, Marktmiete und Mietpotenzial</h2></div>
+<div class="m-text">
+<p>Eine Mietrendite ist nur so gut wie die Miete, auf der sie steht. Rechne zuerst mit der <b>Ist-Miete</b> aus dem Mietvertrag, nicht mit einer Wunschmiete. Liegt die Ist-Miete deutlich über dem örtlichen Niveau, ist sie ein Risiko beim nächsten Mieterwechsel. Liegt sie darunter, steckt darin ein <a href="glossar.html#mietpotenzial">Mietpotenzial</a>.</p>
+<p>Wie schnell sich ein Potenzial heben lässt, regelt das Mietrecht. Die Miete darf bis zur ortsüblichen Vergleichsmiete steigen (§ 558 Abs. 1 BGB), innerhalb von drei Jahren aber höchstens um 20 Prozent, in Gebieten mit Kappungsgrenzen-Verordnung um 15 Prozent (§ 558 Abs. 3 BGB). Wie du das rechnest, steht auf der Seite <a href="mietpotenzial-berechnen.html">Mietpotenzial berechnen</a>.</p>
+<p>DealPilot stellt die Miete deshalb neben den aktuellen Marktdurchschnitt und amtliche Daten zur Lage. So siehst du, ob die Rendite aus einer tragfähigen Miete kommt.</p>
+</div>
+</div></section>
+
+<section id="grenzen"><div class="w-schmal">
+<div class="kz"><div class="kick">Was die Mietrendite nicht sagt</div><h2>Grenzen der Kennzahl</h2></div>
+<div class="m-text">
+<p>Die Mietrendite ist ein Vergleich im ersten Jahr. Sie kennt keine Finanzierung, keine Steuer, keine Mietsteigerung und keine Wertentwicklung. Zwei Wohnungen mit gleicher Nettomietrendite können sich deshalb sehr verschieden entwickeln.</p>
+<p>Für eine Kaufentscheidung gehören dazu: der <a href="cashflow-immobilie-berechnen.html">Cashflow vor und nach Steuer</a>, der <a href="dscr-berechnen.html">DSCR</a> für die Bank, die <a href="glossar.html#eigenkapitalrendite">Eigenkapitalrendite</a> und ein Blick auf den Wert nach ImmoWertV. Den ganzen Weg beschreibt <a href="renditeobjekt-pruefen.html">Renditeobjekt vor dem Kauf prüfen</a>.</p>
+</div>
+</div></section>
+
+<section class="sec-creme" id="fragen"><div class="w-schmal">
+<div class="kz"><div class="kick">Häufige Fragen</div><h2>Fragen und Antworten</h2></div>
+  <details class="fq" open><summary>Wie berechne ich die Mietrendite einer Wohnung?</summary><div class="ant"><p>Teile die Jahresnettokaltmiete durch den Kaufpreis und multipliziere mit 100. Das ist die Bruttomietrendite. Für die Nettomietrendite ziehst du vorher die nicht umlagefähigen Kosten ab und teilst durch Kaufpreis, Kaufnebenkosten und Sanierung.</p></div></details>
+  <details class="fq"><summary>Welche Kosten ziehe ich bei der Nettomietrendite ab?</summary><div class="ant"><p>Die Kosten, die beim Eigentümer bleiben: Verwaltung, Instandhaltung und Erhaltungsrücklage, ein Ansatz für Mietausfall und nicht umlegbare Nebenkosten. Umlagefähige Betriebskosten zahlt der Mieter, sie bleiben außen vor. Zins und Tilgung gehören nicht hinein.</p></div></details>
+  <details class="fq"><summary>Was ist der Unterschied zwischen Mietrendite und Eigenkapitalrendite?</summary><div class="ant"><p>Die Mietrendite beschreibt das Objekt ohne Finanzierung. Die Eigenkapitalrendite setzt den Cashflow nach Zins und Tilgung ins Verhältnis zum eingesetzten Eigenkapital und zeigt, was dein eigenes Geld verdient.</p></div></details>
+  <details class="fq"><summary>Welche Mietrendite ist gut?</summary><div class="ant"><p>Eine feste Grenze gibt es nicht. Die Mietrendite hängt von Lage, Zustand und Zins ab, und eine hohe Rendite in einer schwachen Lage kann mehr Risiko bedeuten. DealPilot ordnet sie deshalb im Investor Deal Score zusammen mit weiteren Kennzahlen ein.</p></div></details>
+  <details class="fq"><summary>Mit welcher Miete soll ich rechnen?</summary><div class="ant"><p>Mit der Ist-Miete aus dem Mietvertrag. Eine höhere Miete darfst du nur ansetzen, wenn das Mietrecht sie zulässt und der Zeitpunkt feststeht. Den Weg dorthin zeigt die Seite Mietpotenzial berechnen.</p></div></details>
+</div></section>
+
+<section id="weiter"><div class="w-schmal">
+<div class="kz"><div class="kick">In der App weiterrechnen</div><h2>Mietrendite für dein Objekt.</h2></div>
+<div class="m-text"><p>In DealPilot rechnest du Brutto- und Nettomietrendite mit deinen echten Kosten, dazu Finanzierung, Cashflow vor und nach Steuer und den Investor Deal Score. Vier Wochen Pro kostenlos.</p></div>
+<div class="sk-knopf" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0 30px">
+  <a class="btn-p" href="https://app.dealpilot.immo/?register=1">Vier Wochen als Pro, kostenlos</a>
+  <span style="font:700 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)">Keine Zahlungsdaten · danach automatisch Free</span>
+</div>
+<div class="rr-mehr">
+  <a href="immobilien-rendite-berechnen.html">Immobilien Rendite berechnen</a>
+  <a href="kaufpreisfaktor-berechnen.html">Kaufpreisfaktor berechnen</a>
+  <a href="mietpotenzial-berechnen.html">Mietpotenzial berechnen</a>
+  <a href="glossar.html">Glossar</a>
+  <a href="ratgeber.html">Zum Blog</a>
+</div>
+</div></section>
+<section class="bl-verwandt"><div class="w">
+<div class="kz"><div class="kick">Weiterlesen</div><h2>Verwandte Artikel</h2></div>
+<div class="bl-raster"><a class="bl-karte" data-kat="rendite" href="immobilien-rendite-berechnen.html"><span class="bl-bild"><img src="assets/blog/immobilien-rendite-berechnen-600.webp" srcset="assets/blog/immobilien-rendite-berechnen-600.webp 600w, assets/blog/immobilien-rendite-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"></span><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Immobilien Rendite berechnen</b><p>Bruttomietrendite, Nettomietrendite und Eigenkapitalrendite mit Beispiel und Rechner.</p><span class="bl-km">15.11.2026 · 6 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="rendite" href="kaufpreisfaktor-berechnen.html"><span class="bl-bild"><img src="assets/blog/kaufpreisfaktor-berechnen-600.webp" srcset="assets/blog/kaufpreisfaktor-berechnen-600.webp 600w, assets/blog/kaufpreisfaktor-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"></span><div class="bl-kk"><span class="bl-tag">Rendite</span><b>Kaufpreisfaktor berechnen</b><p>Wie viele Jahresmieten eine Immobilie kostet und was der Wert aussagt.</p><span class="bl-km">15.11.2026 · 3 Min. Lesezeit</span></div></a>
+<a class="bl-karte" data-kat="miete" href="mietpotenzial-berechnen.html"><span class="bl-bild"><img src="assets/blog/mietpotenzial-berechnen-600.webp" srcset="assets/blog/mietpotenzial-berechnen-600.webp 600w, assets/blog/mietpotenzial-berechnen.webp 1200w" sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px" width="1200" height="630" alt="" loading="lazy"></span><div class="bl-kk"><span class="bl-tag">Miete</span><b>Mietpotenzial berechnen</b><p>Mietspiegel, Kappungsgrenze, Sperrfrist und Mietpreisbremse mit Rechenbeispiel.</p><span class="bl-km">26.11.2026 · 3 Min. Lesezeit</span></div></a></div>
+<div class="bl-cta"><div><b>Rechne dein Objekt in 30 Sekunden.</b><span>Kaufpreis und Miete eintragen, Score und Cashflow sehen.</span></div><a class="btn-p" href="/#dealcheck">Deal-Check starten</a></div>
+</div></section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="footer-grid"><!-- landing-pruefung-1 · Fuss gleich der Startseite (sechs Spalten, Ratgeber, AGB) -->
+    <div>
+      <div class="mark mark-gross" style="color:#fff"><span class="wort">Deal<b>Pilot</b></span></div>
+      <p class="footer-tag">Immobilien-Investmentanalyse für strukturierte Entscheidungen.
+        DealPilot ist eine Marke von Junker Solution.<!-- landing-kern-1 · Betreiber Junker Solution (Einzelunternehmen), das Sachverständigenbüro ist eine eigene Marke und nur verlinkt --></p>
+    </div>
+    <div><h4>Produkt</h4>
+      <a href="/#workflow">So funktioniert's</a><a href="/#features">Funktionen</a>
+      <a href="leistungsumfang.html">Leistungsumfang</a><a href="preise.html">Preise</a>
+      <a href="api.html">API</a><a href="videothek.html">Videothek</a><a href="partner.html">Für Partner</a><a href="forschung.html">Forschung &amp; Entwicklung</a></div>
+    <div><h4>Vertrauen</h4>
+      <a href="sicherheit.html">Sicherheit &amp; Server</a><a href="fragen.html">Häufige Fragen</a>
+      <a href="/#daten">Datenbasis</a><a href="/#partner">Wegbegleiter</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a></div>
+    <div><h4>Blog</h4>
+      <a href="immobilien-rendite-berechnen.html">Immobilien Rendite berechnen</a>
+      <a href="cashflow-immobilie-berechnen.html">Cashflow einer Immobilie berechnen</a>
+      <a href="immobilien-investment-rechner.html">Investment-Rechner für Kapitalanleger</a>
+      <a href="renditeobjekt-pruefen.html">Renditeobjekt vor dem Kauf prüfen</a>
+      <a href="kaufpreisfaktor-berechnen.html">Kaufpreisfaktor berechnen</a>
+      <a href="immobilien-ankauf-checkliste.html">Ankauf Checkliste</a>
+      <a href="immobilienbewertung-immowertv.html">Bewertung nach ImmoWertV online</a>
+      <a href="methodik.html">Immobilienbewertung nach ImmoWertV</a>
+      <a href="prozesskarte.html">Der ganze Weg auf einer Karte</a></div>
+    <div><h4>Junker Immobilien</h4>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Sachverständigenbüro</a>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Kapitalanlage</a>
+      <a href="https://junker-immobilien.io" target="_blank" rel="noopener">Projektentwicklung</a></div>
+    <div><h4>Kontakt</h4>
+      <a href="mailto:support@dealpilot.immo">support@dealpilot.immo</a>
+      <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a>
+      <a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a>
+      <a href="/agb.html">AGB</a></div>
+  </div>
+  <!-- landing-fuss-e2:start · erzeugt von tools/landing-kopf-schreiben.mjs: Seiten, die mit Menü E2 aus dem Kopf in den Fuß gewandert sind -->
+  <div class="fuss-e2">
+    <div><h4>Preise</h4><a href="/preise.html#feature-matrix">Pakete im Vergleich</a><a href="/preise.html#partner-plan">Eigene Marke</a><a href="/preise.html#nachkauf">Bewertungen nachkaufen</a><a href="/#pricing">Preise auf einen Blick</a></div>
+    <div><h4>Mehr zu DealPilot</h4><a href="/#features">Alle Funktionen</a><a href="/leistungsumfang.html">Leistungsumfang</a><a href="/geschichten.html">Beispiele aus der Praxis</a><a href="/#partner">Unsere Partner</a></div>
+    <div><h4>Für Partner</h4><a href="/loesungen.html">Individuelle Lösungen</a><a href="/preise.html#module">Module und Schnittstellen</a><a href="/api.html">API</a></div>
+  </div>
+  <!-- landing-fuss-e2:ende -->
+  <div class="footer-bottom">
+    <div>© 2026 Junker Solution · DealPilot</div>
+    <div>Keine Steuer- oder Finanzberatung. Analyse-Werkzeug für eigene Kalkulationen.</div>
+  </div>
+</div></footer>
+
+<script src="dp2.js?v=landing-seo-7"></script>
+<script src="landing-kopf.js?v=landing-kopf-e2-1b"></script>
+<script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
+  <script src="assets/umgebung.js?v=v1644"></script><!-- v1644 · Landing zeigt auf DIE App, in der sie steht -->
+<script src="dealcheck-laden.js?v=gleich-1201"></script><!-- landing-seo-3 · Kerne der App und der Deal-Check der Startseite -->
+<script src="blog.js?v=l1e" defer></script>
+</body></html>

@@ -6,6 +6,7 @@
    landing-seo-2 · auch die Rechner-Seiten (immobilien-rendite-berechnen, cashflow-immobilie-berechnen,
    kaufpreisfaktor-berechnen) tragen <details class="fq"> - sie werden mitgeschrieben, sofern vorhanden.
    landing-seo-6 (22.11.2026) · dazu immobilien-investment-rechner und renditeobjekt-pruefen.
+   landing-seo-7 (01.12.2026) · dazu die sechs Ratgeberseiten vom 01.12. (Mietrendite, AfA, Finanzierung, Excel, Kapitalanlage, Portfolio).
    Aufruf: node tools/faq-schema.mjs   (RC 0 · 1 wenn eine Seite keine Fragen hat) */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,9 @@ import { dirname, join } from 'node:path';
 const LANDING = join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend/landing');
 const SEITEN = ['fragen.html', 'immobilien-rendite-berechnen.html', 'cashflow-immobilie-berechnen.html', 'kaufpreisfaktor-berechnen.html',
   'immobilien-investment-rechner.html', 'renditeobjekt-pruefen.html',
-  'immobilienbewertung-immowertv.html', 'immobilien-ankauf-checkliste.html']
+  'immobilienbewertung-immowertv.html', 'immobilien-ankauf-checkliste.html',
+  /* landing-seo-7 (01.12.2026) */ 'mietrendite-berechnen.html', 'afa-rechner-immobilie.html', 'immobilienfinanzierung-berechnen.html',
+  'excel-oder-software-immobilienkalkulation.html', 'immobilie-als-kapitalanlage.html', 'immobilien-portfolio-software.html']
   .filter((s, i) => i === 0 || fs.existsSync(join(LANDING, s)));
 const ent = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&thinsp;/g, ' ').replace(/&shy;/g, '').replace(/&[a-z]+;/g, ' ');

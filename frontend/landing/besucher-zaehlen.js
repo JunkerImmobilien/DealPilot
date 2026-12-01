@@ -27,6 +27,8 @@
       if (matchMedia && matchMedia('(pointer:coarse)').matches && w < 900) return w < 560 ? 'mobile' : 'tablet'; return 'desktop'; })();
     var ref = (function () { try { var r = document.referrer; if (!r) return 'direct';
       var h = new URL(r).hostname.replace(/^www\./, ''); if (location.hostname && h === location.hostname.replace(/^www\./, '')) return 'intern';
+      /* landing-seo-7 · KI-Assistenten vor der Suche pruefen, sonst landet gemini.google.com als 'search' (Host bleibt, Auswertung ordnet ihn als KI-Assistent ein) */
+      if (/chatgpt|openai|perplexity|gemini|copilot|claude/.test(h)) return h;
       if (/google|bing|duckduck|ecosia|yahoo/.test(h)) return 'search';
       if (/facebook|instagram|linkedin|twitter|x\.com|t\.co|youtube|tiktok/.test(h)) return 'social'; return h; } catch (e) { return 'direct'; } })();
     var t0 = Date.now(), maxScroll = 0, lastSection = 'hero', sent = {};
