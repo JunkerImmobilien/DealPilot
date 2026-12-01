@@ -943,6 +943,8 @@
       + '<p class="dp-mr-teil-satz">' + esc(satz) + '</p>' + inhalt + '</details>';
   }
   function mrBinden(k) {
+    /* MT3 · Knopf „Tabelle“ an der Zeile Vergleichsmiete der Karte (dort sieht man die Zahl, die Mietspiegel-Zeile liegt eingeklappt) */
+    try { var zv = [].filter.call(k.querySelectorAll(".dp-mr-z"), function (z) { var t = z.querySelector(".dp-mr-k"); return t && /^Vergleichsmiete$/.test(t.textContent.trim()); })[0]; if (zv) msTabelleKnopf(zv.querySelector(".dp-mr-v") || zv); } catch (e) {}
     if (k._dpMr) return; k._dpMr = true;
     k.addEventListener('toggle', function (ev) {
       var d = ev.target; if (!d || !d.getAttribute || !d.getAttribute('data-dp-mr-teil')) return;
