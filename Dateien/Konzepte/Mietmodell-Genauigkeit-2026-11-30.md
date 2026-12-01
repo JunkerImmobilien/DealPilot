@@ -150,3 +150,33 @@ Genauigkeit (Leave-one-Familie-out, 222 Städte mit freiem Mietspiegel, Feld-Med
 An der eigenen Stadt der 24 neuen Gemeinden (427 Felder, keine Vorhersage): Bundesfaktor 6,30 % · regional heute 6,33 % · eigener Faktor 3,76 % (unter 5 %: 41 / 41 / 60 %).
 
 Bestand Prod (nur lesend, über PLZ): 35 Objekte mit geändertem Faktor, alle unter 6 %. Größte Änderung −5,8 % (PLZ 01640), Konstanz −2,9 %, alle anderen unter 1,1 %. Wirkt nur dort, wo die Näherung rechnet.
+
+## M7 · Formkorrektur und gespeicherte Raster (01.12.2026, v5627, Prod)
+
+Marcel 01.12.2026: „können wir noch genauer werden? mach das wir dürfen auch speichern“ und „mach das mit den mieten ganz genau“.
+
+**Gespeichert:** 45 von 85 Gemeinde-Mietspiegeln mit Speicherverbot neu gelesen und als Raster gespeichert, NUR LOKAL (Dateien/Mietspiegel-Kalibrierung, in .gitignore). Ins Repo und auf den Server gehen nur Quotienten und Formfaktoren. Gegenprobe gegen die M4/M6-Quotienten: 38 von 45 auf ±1 %, die übrigen am Seitenbild geprüft (Stuttgart +6,1 %, Sindelfingen −4,3 %, Ingolstadt −3,4 %, Ludwigshafen +2,8 %, Leverkusen +2,1 %, Villingen −1,3 %, Worms +1,1 %).
+
+**Formkorrektur (eingebaut):** basis × (Zensus Größe / gesamt)^(0,5 − 1) × c[Klassenpaar] / 0,9915, 48 Klassenpaare, bundesweit.
+
+| Messung (Leave-one-Familie-out, 268 Städte, 157 Familien) | Median | Mittel | unter 5 % | Normwohnung |
+|---|---|---|---|---|
+| dichtes Raster (Bj 1950–2018 × 35–120 m²), heute | 7,38 % | 9,76 % | 35 % | |
+| dichtes Raster mit Formkorrektur | 6,85 % | 8,72 % | 38 % | |
+| Standardraster (1955–2005 × 50/70/90), heute | 6,24 % | 7,87 % | 41 % | 5,37 % |
+| Standardraster mit Formkorrektur | 6,15 % | 7,87 % | 42 % | 5,32 % |
+
+Zum Vergleich der frühere Stand auf 223 Städten (Standardraster): 6,33 % (MT1). Das Standardraster misst nur 18 Punkte je Stadt, das dichte Raster rund 600 und trifft die Lage echter Objekte besser.
+
+**Eigene Stadt (gesperrte Gemeinde mit eigenem Faktor, nicht vorhergesagt):** 3,44 % Median, Normwohnung 1,92 % (vorher 4,32 % bzw. 2,99 %).
+
+**Verworfen (mit Zahl):**
+- Regionale Formkorrektur (Nord/West/Mitte/Süd/Ost, geschrumpft): 6,39 % statt 5,98 % (Experiment Standardraster).
+- Korrektur nur an den 18 Gitterpunkten gelernt: zwischen den Punkten keine Wirkung (Testraster 6,95 → 6,95 %).
+- Exponent 0,4: dicht 6,87 %, Standard 6,23 % (schlechter als 0,5).
+- Niveau aus Zensusniveau bzw. Einwohnerzahl: Korrelation −0,06 bzw. −0,10, Regression 6,88 % statt 6,33 %.
+- Angebotsmieten als Prädiktor: auf Staging nur 15 Gemeinden gemessen, zu dünn.
+
+**Ausreißer (Ursache):** Zirndorf, Tabelle stimmt mit dem PDF, der einfache Mietspiegel liegt rund ein Drittel unter der Zensus-Bestandsmiete der Stadt. Cuxhaven/Otterndorf und Bremen: Basismiete ohne die Ausstattung einer typischen Wohnung (Heizung bzw. Bodenbelag, Dusche, Verglasung). Leipzig: echter Niveauunterschied. Noch nicht aus der Kalibrierung genommen (Entscheidung offen, siehe Bericht).
+
+**Offen:** 40 Mietspiegel mit Speicherverbot noch nicht neu gelesen (Liste in naeherung-speicherverbot.json ohne kalibrier_raster). Gemessen ist nur bis 120 m² und 1950–2018, der Exponent wirkt auch darüber.

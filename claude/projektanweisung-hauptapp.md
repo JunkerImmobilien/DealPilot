@@ -46386,3 +46386,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** main 384f9ca3d (commit-tree, 38 Dateien), staging 7c6ec03d0 · e99bd17cd · e9be5f267 · 782eced4a · ed640836d · 520565bcb · 8d1fd96b7 · b015baa47.
 - **Nachweis:** buster-ebenen sauber, wertermittlung-, saat- (Basislinie) und beleihungswert-pruefen RC 0 auf dem Prod-Stand, register-saat Prod 1.401 Zeilen = Staging, Sicherung mb-20261201-1725-vor-saat-alle. Score am Kundenfall 69 → 67 mit Vermerk.
 - **Rest:** Backend-Score ohne Berichtsübernahme, Liste „nicht geprüft“ in wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 nachts — v5627 M7 Mietmodell Formkorrektur
+- **Was:** Formkorrektur der Mietnäherung (naeherung-form.json, beta 0,5, 48 Klassenpaare, bundesweit), 45 Raster gesperrter Gemeinde-Mietspiegel nur lokal als Kalibrierdaten (Dateien/Mietspiegel-Kalibrierung, .gitignore), Prüfer mietmodell-pruefen K.
+- **Commit:** staging a0c310e2d, main d99e04aa0 (commit-tree, 18 Dateien), Rückmerge c5a2769e8.
+- **Nachweis:** Leave-one-Familie-out dicht 7,38 → 6,85 %, Standard 6,24 → 6,15 %. mietmodell-, dhh-, hauscheck-, mietanker-, mietpotenzial-, mietspiegel-werte-, wertermittlung-, einzelcheck-pruefen RC 0. Route auf Staging und Prod: Rechenweg zeigt „Formkorrektur DealPilot-Mietmodell × …“ (Biberbach 7,79, Hildesheim 7,21, Stuttgart 10,00 €/m²).
+- **Rest:** 40 Speicherverbot-Mietspiegel ungelesen, Ausreißer Zirndorf/Cuxhaven/Bremen weiter in der Kalibrierung (Entscheidung offen).
