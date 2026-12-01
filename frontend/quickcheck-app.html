@@ -3905,6 +3905,8 @@ button[onclick="QcApp.openQc6Settings()"] { display:none !important; }
     <!-- qc-v2546a · Kaufnebenkosten einzeln, in % und €, jede Position abwählbar -->
     <div class="qc-knk-box" id="qc-knk-box"></div>
     <input type="hidden" id="qc_knk_teile" value="">
+    <!-- v5600g · Käuferprovision aus dem Exposé (object-actions OBJ2QC makler_p). Leer = Vorgabe aus den Einstellungen -->
+    <input type="hidden" id="qc_makler_import" value="">
     <div class="row row-4">
       <div class="field">
         <label class="req" for="qc_kp">Kaufpreis (€)</label>
@@ -4134,6 +4136,14 @@ window._qcKnkPct = function () {
      Herkunft der Grunderwerbsteuer: 'plz' (Bundesland aus der PLZ),
      'profil' (Bundesland aus den Einstellungen, Automatik aus) oder
      'vorgabe' (ohne PLZ 6,5 % wie die Vorbelegung im Objekt). */
+  /* v5600g · Marcel 01.12.2026 (MFH Wolfenbüttel): das Exposé nannte 7,14 % Käuferprovision, der Quick-Check rechnete
+     mit den 3,57 % aus dem Profil - rund 16.000 € Nebenkosten fehlten. Eine ausgelesene Provision (auch 0 = provisionsfrei)
+     ersetzt die Vorgabe; die Abwahl unter der Beleihung bleibt wirksam. */
+  var maklerQuelle = 'profil';
+  try {
+    var _mi = document.getElementById('qc_makler_import'), _mis = _mi ? String(_mi.value || '').trim() : '';
+    if (_mis !== '') { var _mv = parseFloat(_mis.replace(',', '.')); if (isFinite(_mv) && _mv >= 0 && _mv <= 15) { makler = _mv; maklerQuelle = 'expose'; } }
+  } catch (e) {}
   var grestQ = 'vorgabe', blName = '';
   try {
     var _plz2 = ((document.getElementById('qc_plz') || {}).value || '').trim();
@@ -4149,7 +4159,7 @@ window._qcKnkPct = function () {
   var A = window._qcKnkAus || {};
   var eff = {}; Object.keys(roh).forEach(function (k) { eff[k] = A[k] ? 0 : roh[k]; });
   window._qcKnkTeile = { grest: eff.grest, notar: eff.notar, gb: eff.gb, makler: eff.makler, sonst: eff.sonst,
-    roh: roh, aus: A, grestQuelle: grestQ, bundesland: blName,
+    roh: roh, aus: A, grestQuelle: grestQ, bundesland: blName, maklerQuelle: maklerQuelle,
     plz: (((document.getElementById('qc_plz') || {}).value || '').trim().length === 5) };
   /* Traeger fuer die Uebernahme ins Objekt (qc-bridge CARRIERS -> quick-check.js):
      die fuenf wirksamen Saetze in fester Reihenfolge. */
@@ -4952,7 +4962,7 @@ const QcApp = (function() {
       /* qc-v2546a: die Nebenkosten einzeln, wie im Kasten unter der Beleihung */
       var T = window._qcKnkTeile || {}, L = { grest: 'Grunderwerbsteuer', notar: 'Notar', gb: 'Grundbuchamt', makler: 'Makler', sonst: 'Sonstige' };
       return Object.keys(L).filter(function (x) { return T[x] > 0; }).map(function (x) {
-        return ['&nbsp;&nbsp;davon ' + L[x] + ' (' + pct(T[x]) + ')', eur(kp * T[x] / 100), ''];
+        return ['&nbsp;&nbsp;davon ' + L[x] + ' (' + pct(T[x]) + (x === 'makler' && T.maklerQuelle === 'expose' ? ', laut Exposé' : '') + ')', eur(kp * T[x] / 100), ''];   /* v5600g */
       });
     })()).concat(san > 0 ? [['+ Sanierungskosten', eur(san), '']] : []).concat([
       ['= Gesamtinvestition', eur(k.gesamt), 'stark'],

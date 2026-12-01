@@ -58,6 +58,8 @@
     d1z:'qc_zins', d1t:'qc_tilg', ze_stp:'qc_nkm_stp', ze_kueche:'qc_nkm_kueche', ze_sonst:'qc_nkm_sonst',
     /* v3670 · die Teile der Zusatzeinnahmen im Objekt (js/ze-aufteilung.js) */
     ze_stp_monat:'qc_nkm_stp', ze_kueche_monat:'qc_nkm_kueche', ze_sonst_monat:'qc_nkm_sonst',
+    /* v5600g · Käuferprovision aus dem Exposé: im Quick-Check fehlte die Zuordnung, er rechnete immer mit dem Profilsatz */
+    makler_p:'qc_makler_import',
     /* v3339 · Stellplaetze/Garagen der Mieterliste (_merged.ze, v3029-import) gingen nur ans spaetere Objekt,
        der Quick-Check rechnete ohne sie: Am Quittengarten 12 zeigte dort 4.240 statt 4.480 EUR/Monat,
        DSCR 1,16 statt 1,21. Als Mieten-Einzelposten kommen sie in die Summe qc_nkm (mieteAddUp) und
