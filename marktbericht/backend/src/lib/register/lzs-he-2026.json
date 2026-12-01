@@ -1562,6 +1562,9 @@
       "rohertragsfaktor": 22.7,
       "rnd_min_jahre": 15,
       "miete": "ortsübliche Nettokaltmiete gemäß Mietspiegel 2024 (bzw. tatsächliche Miete bei Abweichung < ±20 %)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel, Kap. 7.3, Bewertungsmodell S. 56 (gds.hessen.de Downloadcenter, `2026 IMB Stadt Kassel.pdf), Wortlaut „Miete: ortsübliche Nettokaltmieten (gemäß Mietspiegel 2024 …) bzw. tatsächliche Mieten, sofern diese nicht mehr als i. d. R. +/- 20 %, von der ortsüblichen Vergleichsmiete abweichen“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Grundlage laut S. 56: „die von den Erwerbern mitgeteilten Ertragsverhältnisse zum Verkaufszeitpunkt“. Gelesen 01.12.2026.",
       "bewirtschaftungskosten": "ImmoWertV 2021 Anlage 3",
       "bodenwert": "Bodenrichtwert zum 1. Januar des Vertragsjahres (ebf), WGFZ-/flächenangepasst",
       "bezug": "IMB 2026 Kassel, Kap. 7.3 Modellbeschreibung S. 56–57 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21\"",
@@ -1623,6 +1626,9 @@
       "rohertragsfaktor": 24.2,
       "rnd_min_jahre": 15,
       "miete": "ortsübliche Nettokaltmiete gemäß Mietspiegel 2024 (bzw. tatsächliche Miete bei Abweichung < ±20 %)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel, Kap. 7.3, Bewertungsmodell S. 56 (gds.hessen.de Downloadcenter, `2026 IMB Stadt Kassel.pdf), Wortlaut „Miete: ortsübliche Nettokaltmieten (gemäß Mietspiegel 2024 …) bzw. tatsächliche Mieten, sofern diese nicht mehr als i. d. R. +/- 20 %, von der ortsüblichen Vergleichsmiete abweichen“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Grundlage laut S. 56: „die von den Erwerbern mitgeteilten Ertragsverhältnisse zum Verkaufszeitpunkt“. Gelesen 01.12.2026.",
       "bewirtschaftungskosten": "ImmoWertV 2021 Anlage 3",
       "bodenwert": "Bodenrichtwert zum 1. Januar des Vertragsjahres (ebf), WGFZ-/flächenangepasst",
       "bezug": "IMB 2026 Kassel, Kap. 7.3 Modellbeschreibung S. 56–57 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21\"",
@@ -1732,6 +1738,9 @@
       "rohertragsfaktor": null,
       "rnd_min_jahre": 15,
       "miete": "ortsübliche Nettokaltmiete gemäß Mietspiegel 2024 (bzw. tatsächliche Miete bei Abweichung < ±20 %)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel, Kap. 7.3, Bewertungsmodell S. 56 (gds.hessen.de Downloadcenter, `2026 IMB Stadt Kassel.pdf), Wortlaut „Miete: ortsübliche Nettokaltmieten (gemäß Mietspiegel 2024 …) bzw. tatsächliche Mieten, sofern diese nicht mehr als i. d. R. +/- 20 %, von der ortsüblichen Vergleichsmiete abweichen“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Grundlage laut S. 56: „die von den Erwerbern mitgeteilten Ertragsverhältnisse zum Verkaufszeitpunkt“. Gelesen 01.12.2026.",
       "bewirtschaftungskosten": "ImmoWertV 2021 Anlage 3",
       "bodenwert": "Bodenrichtwert zum 1. Januar des Vertragsjahres (ebf), WGFZ-/flächenangepasst",
       "bezug": "IMB 2026 Kassel, Kap. 7.3 Modellbeschreibung S. 56–57 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21\""
@@ -1885,6 +1894,9 @@
       "rohertragsfaktor": null,
       "rnd_min_jahre": 15,
       "miete": "ortsübliche Nettokaltmiete gemäß Mietspiegel 2024 (bzw. tatsächliche Miete bei Abweichung < ±20 %)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Kassel, Kap. 7.3, Bewertungsmodell S. 56 (gds.hessen.de Downloadcenter, `2026 IMB Stadt Kassel.pdf), Wortlaut „Miete: ortsübliche Nettokaltmieten (gemäß Mietspiegel 2024 …) bzw. tatsächliche Mieten, sofern diese nicht mehr als i. d. R. +/- 20 %, von der ortsüblichen Vergleichsmiete abweichen“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Grundlage laut S. 56: „die von den Erwerbern mitgeteilten Ertragsverhältnisse zum Verkaufszeitpunkt“. Gelesen 01.12.2026.",
       "bewirtschaftungskosten": "ImmoWertV 2021 Anlage 3",
       "bodenwert": "Bodenrichtwert zum 1. Januar des Vertragsjahres (ebf), WGFZ-/flächenangepasst",
       "bezug": "IMB 2026 Kassel, Kap. 7.3 Modellbeschreibung S. 56–57 und Tabelle 19 „Ertragswertmodell nach ImmoWertV 21\"",
@@ -2354,7 +2366,10 @@
       "rohertragsfaktor_stabw": 5.4,
       "datengrundlage": "Kaufverträge tatsächlich vermieteter Objekte, Stichprobe aus 2 Jahren (jährlich unzureichend)",
       "bodenwert": "Bodenrichtwert zum 01.01. des dem Kaufdatum vorangegangenen geraden Kalenderjahres",
-      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)"
+      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Marburg, Ertragswertmodell Kap. 9.1, Druckseite 31 = PDF-Seite 32 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Marburg.PDF), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag x Wohn-/ Nutzfläche (tatsächliche Miete soll nicht mehr als 20 % von der ortsüblichen Vergleichsmiete abweichen)“; bei Eigentumswohnungen nur die Roherträge der Wohneinheit. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Ein- und Zweifamilienhäuser (vermietet)",
@@ -2417,7 +2432,10 @@
       "rohertragsfaktor_stabw": 5.4,
       "datengrundlage": "Kaufverträge tatsächlich vermieteter Objekte, Stichprobe aus 2 Jahren (jährlich unzureichend)",
       "bodenwert": "Bodenrichtwert zum 01.01. des dem Kaufdatum vorangegangenen geraden Kalenderjahres",
-      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)"
+      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Marburg, Ertragswertmodell Kap. 9.1, Druckseite 31 = PDF-Seite 32 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Marburg.PDF), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag x Wohn-/ Nutzfläche (tatsächliche Miete soll nicht mehr als 20 % von der ortsüblichen Vergleichsmiete abweichen)“; bei Eigentumswohnungen nur die Roherträge der Wohneinheit. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen (nur Roherträge der Wohneinheit, ohne Stellplatz; nur aus dem Jahr 2025)",
@@ -2480,7 +2498,10 @@
       "rohertragsfaktor_stabw": 5,
       "datengrundlage": "Kaufverträge tatsächlich vermieteter Objekte, Stichprobe aus 2 Jahren (jährlich unzureichend)",
       "bodenwert": "Bodenrichtwert zum 01.01. des dem Kaufdatum vorangegangenen geraden Kalenderjahres",
-      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)"
+      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Marburg, Ertragswertmodell Kap. 9.1, Druckseite 31 = PDF-Seite 32 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Marburg.PDF), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag x Wohn-/ Nutzfläche (tatsächliche Miete soll nicht mehr als 20 % von der ortsüblichen Vergleichsmiete abweichen)“; bei Eigentumswohnungen nur die Roherträge der Wohneinheit. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Mehrfamilienhäuser / Geschosswohnungsbau bis ca. 700 m² Wohnfläche",
@@ -2543,7 +2564,10 @@
       "rohertragsfaktor_stabw": 4.7,
       "datengrundlage": "Kaufverträge tatsächlich vermieteter Objekte, Stichprobe aus 2 Jahren (jährlich unzureichend)",
       "bodenwert": "Bodenrichtwert zum 01.01. des dem Kaufdatum vorangegangenen geraden Kalenderjahres",
-      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)"
+      "bezug": "IMB 2026 Stadt Marburg, Kap. 9.1 Ertragswertmodell (S. 32–33) und Tabelle 9.1.1 (S. 33)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Marburg, Ertragswertmodell Kap. 9.1, Druckseite 31 = PDF-Seite 32 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Marburg.PDF), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter Ist-Ertrag x Wohn-/ Nutzfläche (tatsächliche Miete soll nicht mehr als 20 % von der ortsüblichen Vergleichsmiete abweichen)“; bei Eigentumswohnungen nur die Roherträge der Wohneinheit. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Wohn- und Geschäftshäuser (Miete Wohnen 9,80 / Gewerbe 10,70 €/m²)",
@@ -2773,7 +2797,10 @@
       "brw_mittel_eur_qm": 320,
       "bewirtschaftungskosten_quote": 24,
       "bodenwert": "lage- und objektangepasster Bodenrichtwert, Stichtag 01.01.2024",
-      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)"
+      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Fulda, Kap. 9.1, S. 46 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Fulda.pdf), Wortlaut „Weicht die tatsächliche Miete um weniger als 20 % von der angegebenen Miete des Mietspiegels ab, wird die tatsächliche Miete als marktüblich angenommen … Lag die Miete um mehr als 20 % über oder unter der Miete des Mietspiegels so wurde der Kauffall nicht in die Auswertung … miteinbezogen“ (Ausnahme: überhöhte Miete bei sehr guter Lage). Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Mehrfamilienwohnhausgrundstücke",
@@ -2842,7 +2869,10 @@
       "brw_mittel_eur_qm": 1100,
       "bewirtschaftungskosten_quote": 19,
       "bodenwert": "lage- und objektangepasster Bodenrichtwert, Stichtag 01.01.2024",
-      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)"
+      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Fulda, Kap. 9.1, S. 46 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Fulda.pdf), Wortlaut „Weicht die tatsächliche Miete um weniger als 20 % von der angegebenen Miete des Mietspiegels ab, wird die tatsächliche Miete als marktüblich angenommen … Lag die Miete um mehr als 20 % über oder unter der Miete des Mietspiegels so wurde der Kauffall nicht in die Auswertung … miteinbezogen“ (Ausnahme: überhöhte Miete bei sehr guter Lage). Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Gemischt genutzte Grundstücke (gewerblicher Anteil im Mittel 40 %)",
@@ -2911,7 +2941,10 @@
       "brw_mittel_eur_qm": 213,
       "bewirtschaftungskosten_quote": 24,
       "bodenwert": "lage- und objektangepasster Bodenrichtwert, Stichtag 01.01.2024",
-      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)"
+      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Fulda, Kap. 9.1, S. 46 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Fulda.pdf), Wortlaut „Weicht die tatsächliche Miete um weniger als 20 % von der angegebenen Miete des Mietspiegels ab, wird die tatsächliche Miete als marktüblich angenommen … Lag die Miete um mehr als 20 % über oder unter der Miete des Mietspiegels so wurde der Kauffall nicht in die Auswertung … miteinbezogen“ (Ausnahme: überhöhte Miete bei sehr guter Lage). Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Ein- und Zweifamilienwohnhausgrundstücke",
@@ -2980,7 +3013,10 @@
       "brw_mittel_eur_qm": 308,
       "bewirtschaftungskosten_quote": 23,
       "bodenwert": "lage- und objektangepasster Bodenrichtwert, Stichtag 01.01.2024",
-      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)"
+      "bezug": "IMB 2026 Stadt Fulda, Kap. 9.1 (S. 47) und Abbildung 45 (S. 48, als Text gedruckt)",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 Stadt Fulda, Kap. 9.1, S. 46 (gds.hessen.de Downloadcenter, `2026_IMB_Stadt_Fulda.pdf), Wortlaut „Weicht die tatsächliche Miete um weniger als 20 % von der angegebenen Miete des Mietspiegels ab, wird die tatsächliche Miete als marktüblich angenommen … Lag die Miete um mehr als 20 % über oder unter der Miete des Mietspiegels so wurde der Kauffall nicht in die Auswertung … miteinbezogen“ (Ausnahme: überhöhte Miete bei sehr guter Lage). Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Wohnungseigentum (vermietet), zeitnahe Realisierungen 2 Jahre",
@@ -3109,7 +3145,10 @@
       "rnd_min_anteil_gnd_pct": 25,
       "bewirtschaftungskosten": "ImmoWertV Anlage 3 I (Wohnnutzung)",
       "bodenwert": "zum Kaufdatum gültiger BRW zum Stichtag 01.01.2022 bzw. 01.01.2024",
-      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73–74"
+      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73–74",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73 (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Büdingen.pdf), Wortlaut „Rohertrag: Auf Marktüblichkeit überprüfter Ist-Ertrag (Abweichung der tatsächlichen Miete zur ortsüblichen Miete um max. +/-20%). Die ortsübliche Miete wurde mit dem zum Zeitpunkt des Kaufes gültigen Mietwertkalkulator 2023 oder 2025 ermittelt.“ Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Freistehende Ein- und Zweifamilienhäuser (Tabelle 8.2.1; die Modellbeschreibung nennt auch RH/DHH, die Tabelle selbst „freistehende\")",
@@ -3237,7 +3276,10 @@
       "rnd_min_anteil_gnd_pct": 25,
       "bewirtschaftungskosten": "ImmoWertV Anlage 3 I (Wohnnutzung)",
       "bodenwert": "zum Kaufdatum gültiger BRW zum Stichtag 01.01.2022 bzw. 01.01.2024",
-      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2, S. 73–74"
+      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2, S. 73–74",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73 (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Büdingen.pdf), Wortlaut „Rohertrag: Auf Marktüblichkeit überprüfter Ist-Ertrag (Abweichung der tatsächlichen Miete zur ortsüblichen Miete um max. +/-20%). Die ortsübliche Miete wurde mit dem zum Zeitpunkt des Kaufes gültigen Mietwertkalkulator 2023 oder 2025 ermittelt.“ Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Mehrfamilienhäuser, Wohnfläche < 950 m², Baujahr nach 1950",
@@ -3364,7 +3406,10 @@
       "rnd_min_anteil_gnd_pct": 25,
       "bewirtschaftungskosten": "ImmoWertV Anlage 3 I (Wohnnutzung)",
       "bodenwert": "zum Kaufdatum gültiger BRW zum Stichtag 01.01.2022 bzw. 01.01.2024",
-      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73–74"
+      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73–74",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73 (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Büdingen.pdf), Wortlaut „Rohertrag: Auf Marktüblichkeit überprüfter Ist-Ertrag (Abweichung der tatsächlichen Miete zur ortsüblichen Miete um max. +/-20%). Die ortsübliche Miete wurde mit dem zum Zeitpunkt des Kaufes gültigen Mietwertkalkulator 2023 oder 2025 ermittelt.“ Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Freistehende Ein- und Zweifamilienhäuser (Tabelle 8.2.1; die Modellbeschreibung nennt auch RH/DHH, die Tabelle selbst „freistehende\")",
@@ -3492,7 +3537,10 @@
       "rnd_min_anteil_gnd_pct": 25,
       "bewirtschaftungskosten": "ImmoWertV Anlage 3 I (Wohnnutzung)",
       "bodenwert": "zum Kaufdatum gültiger BRW zum Stichtag 01.01.2022 bzw. 01.01.2024",
-      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2, S. 73–74"
+      "bezug": "IMB 2026 AfB Büdingen, Kap. 8.2, S. 73–74",
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Büdingen, Kap. 8.2 Beschreibung des Ertragswertmodells, S. 73 (gds.hessen.de Downloadcenter, `2026_IMB_AFB_Büdingen.pdf), Wortlaut „Rohertrag: Auf Marktüblichkeit überprüfter Ist-Ertrag (Abweichung der tatsächlichen Miete zur ortsüblichen Miete um max. +/-20%). Die ortsübliche Miete wurde mit dem zum Zeitpunkt des Kaufes gültigen Mietwertkalkulator 2023 oder 2025 ermittelt.“ Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Mehrfamilienhäuser, Wohnfläche < 950 m², Baujahr nach 1950",
@@ -6256,7 +6304,10 @@
       "rohertragsfaktor": 26.7,
       "rohertragsfaktor_stabw": 6.5,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 159
+      "objektgroesse_qm": 159,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Einfamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -6317,7 +6368,10 @@
       "rohertragsfaktor": 21.6,
       "rohertragsfaktor_stabw": 6.2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 201
+      "objektgroesse_qm": 201,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Zweifamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -6378,7 +6432,10 @@
       "rohertragsfaktor": 20.1,
       "rohertragsfaktor_stabw": 4.4,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, VERMIETETE Objekte, Jahrgang 2025",
@@ -6439,7 +6496,10 @@
       "rohertragsfaktor": 24.1,
       "rohertragsfaktor_stabw": 5.3,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, UNVERMIETETE Objekte, Jahrgang 2025",
@@ -6500,7 +6560,10 @@
       "rohertragsfaktor": 15.7,
       "rohertragsfaktor_stabw": 3.6,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 732
+      "objektgroesse_qm": 732,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Drei- und Mehrfamilienwohnhäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -6561,7 +6624,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 3.9,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 399
+      "objektgroesse_qm": 399,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Wohn- und Geschäftshäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -6622,7 +6688,10 @@
       "rohertragsfaktor": 13.2,
       "rohertragsfaktor_stabw": 2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2569
+      "objektgroesse_qm": 2569,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Bürogebäude, Mittelwert der Jahrgänge 2022–2025 (Jahrgang 2023 gedruckt)",
@@ -6683,7 +6752,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 8,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2071
+      "objektgroesse_qm": 2071,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Werkstatt-, Produktions- und Lagergebäude, Mittelwert der Jahrgänge 2021–2025",
@@ -6744,7 +6816,10 @@
       "rohertragsfaktor": 26.7,
       "rohertragsfaktor_stabw": 6.5,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 159
+      "objektgroesse_qm": 159,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Einfamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -6805,7 +6880,10 @@
       "rohertragsfaktor": 21.6,
       "rohertragsfaktor_stabw": 6.2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 201
+      "objektgroesse_qm": 201,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Zweifamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -6866,7 +6944,10 @@
       "rohertragsfaktor": 20.1,
       "rohertragsfaktor_stabw": 4.4,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, VERMIETETE Objekte, Jahrgang 2025",
@@ -6927,7 +7008,10 @@
       "rohertragsfaktor": 24.1,
       "rohertragsfaktor_stabw": 5.3,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, UNVERMIETETE Objekte, Jahrgang 2025",
@@ -6988,7 +7072,10 @@
       "rohertragsfaktor": 15.7,
       "rohertragsfaktor_stabw": 3.6,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 732
+      "objektgroesse_qm": 732,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Drei- und Mehrfamilienwohnhäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -7049,7 +7136,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 3.9,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 399
+      "objektgroesse_qm": 399,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Wohn- und Geschäftshäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -7110,7 +7200,10 @@
       "rohertragsfaktor": 13.2,
       "rohertragsfaktor_stabw": 2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2569
+      "objektgroesse_qm": 2569,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Bürogebäude, Mittelwert der Jahrgänge 2022–2025 (Jahrgang 2023 gedruckt)",
@@ -7171,7 +7264,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 8,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2071
+      "objektgroesse_qm": 2071,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Werkstatt-, Produktions- und Lagergebäude, Mittelwert der Jahrgänge 2021–2025",
@@ -7232,7 +7328,10 @@
       "rohertragsfaktor": 26.7,
       "rohertragsfaktor_stabw": 6.5,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 159
+      "objektgroesse_qm": 159,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Einfamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -7293,7 +7392,10 @@
       "rohertragsfaktor": 21.6,
       "rohertragsfaktor_stabw": 6.2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 201
+      "objektgroesse_qm": 201,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Zweifamilienhäuser, UNVERMIETETE Objekte (Hauptreihe), Jahrgang 2025 (2024–2025)",
@@ -7354,7 +7456,10 @@
       "rohertragsfaktor": 20.1,
       "rohertragsfaktor_stabw": 4.4,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, VERMIETETE Objekte, Jahrgang 2025",
@@ -7415,7 +7520,10 @@
       "rohertragsfaktor": 24.1,
       "rohertragsfaktor_stabw": 5.3,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 76
+      "objektgroesse_qm": 76,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Eigentumswohnungen, UNVERMIETETE Objekte, Jahrgang 2025",
@@ -7476,7 +7584,10 @@
       "rohertragsfaktor": 15.7,
       "rohertragsfaktor_stabw": 3.6,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 732
+      "objektgroesse_qm": 732,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Drei- und Mehrfamilienwohnhäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -7537,7 +7648,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 3.9,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 399
+      "objektgroesse_qm": 399,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Wohn- und Geschäftshäuser, Mittelwert der Jahrgänge 2022–2025 (geringe Fallzahl)",
@@ -7598,7 +7712,10 @@
       "rohertragsfaktor": 13.2,
       "rohertragsfaktor_stabw": 2,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2569
+      "objektgroesse_qm": 2569,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Bürogebäude, Mittelwert der Jahrgänge 2022–2025 (Jahrgang 2023 gedruckt)",
@@ -7659,7 +7776,10 @@
       "rohertragsfaktor": 12.5,
       "rohertragsfaktor_stabw": 8,
       "bezug": "IMB 2026 AfB Marburg, Kap. 9.3 Modell (S. 95–96) und Kap. 9.4.1 (S. 98–100)",
-      "objektgroesse_qm": 2071
+      "objektgroesse_qm": 2071,
+      "rohertrag_toleranz_pct": 20,
+      "rohertrag_pruefebene": "objekt",
+      "rohertrag_pruefebene_beleg": "IMB 2026 AfB Marburg, Kap. 9.3 Liegenschaftszinssätze im Ertragswertverfahren, Modelltabelle S. 95 (gds.hessen.de Downloadcenter, `2026_IMB_AfB Marburg.pdf), Wortlaut „Rohertrag: auf Marktüblichkeit überprüfter IST-Ertrag, tatsächliche Miete im Rahmen von +/- 20 % der ortsüblichen Miete“, Wohn-/Nutzfläche „Abfrage bei Erwerber, ggf. Bauakte“. Toleranz ausdrücklich, gilt laut Tabelle für Wohn- und Gewerbenutzung. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026."
     },
     "geltungsbereich": {
       "objektart_bez": "Werkstatt-, Produktions- und Lagergebäude, Mittelwert der Jahrgänge 2021–2025",

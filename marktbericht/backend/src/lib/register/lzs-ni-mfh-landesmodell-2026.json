@@ -98,6 +98,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -274,6 +277,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -450,6 +456,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -1506,6 +1515,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -1836,6 +1848,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -2496,6 +2511,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -2892,6 +2910,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -3200,6 +3221,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -4058,6 +4082,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -5026,6 +5053,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -5372,6 +5402,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -5966,6 +5999,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -6824,6 +6860,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -7814,6 +7853,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -8408,6 +8450,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -9200,6 +9245,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -10278,6 +10326,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -11026,6 +11077,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -12126,6 +12180,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -12522,6 +12579,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -13930,6 +13990,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -14964,6 +15027,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -15712,6 +15778,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -15888,6 +15957,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -16064,6 +16136,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -16240,6 +16315,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -16416,6 +16494,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -16592,6 +16673,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -16878,6 +16962,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -17494,6 +17581,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -17950,6 +18040,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -19424,6 +19517,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -19732,6 +19828,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -20442,6 +20541,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -20992,6 +21094,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -21482,6 +21587,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -22384,6 +22492,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -22758,6 +22869,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -23110,6 +23224,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,
@@ -23638,6 +23755,9 @@
   "modellansaetze": {
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell des Oberen Gutachterausschusses, Dokumentation vom 01.02.2026 (S. 1–2, 11).",
    "rohertrag": "auf Marktüblichkeit überprüfte tatsächliche Erträge oder ersatzweise marktüblich erzielbare Erträge (Mietspiegel, Mietpreisübersichten der GAG, Vergleichsmieten); tatsächliche Miete gilt als marktüblich bei weniger als ca. 10 % Abweichung",
+   "rohertrag_toleranz_pct": 10,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "OGA Niedersachsen, Beschreibung der Dashboards 2026 (gag.niedersachsen.de/download/225507), Selektion der Stichprobe: Jahresnettokaltmiete je Kauffall, also je Objekt. Die Toleranz von ca. 10 % steht in der Modellbeschreibung des Dashboards (S. 11).",
    "bewirtschaftungskosten": "nach Anlage 3 ImmoWertV",
    "bewirtschaftungskostenquote": null,
    "gnd_jahre": 80,

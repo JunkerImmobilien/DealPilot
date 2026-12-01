@@ -965,7 +965,7 @@
     if (istZahl(ew.value_eur) && Array.isArray(ew.staffel)) {
       var ewQ = ew.staffel.map(function (x) {
         var t = String(x.pos || '');
-        if (/^Rohertrag/.test(t)) return 'marktüblich erzielbar' + (istZahl(ew.miete_qm) ? ', ' + zahl(ew.miete_qm, 2) + ' €/m²' : '');
+        if (/^Rohertrag/.test(t)) return (/Ist-Miete/.test(t) ? 'Ist-Miete, nach dem Modell des Ausschusses marktüblich' : 'marktüblich erzielbar') + (istZahl(ew.miete_qm) ? ', ' + zahl(ew.miete_qm, 2) + ' €/m²' : '');
         if (/Bewirtschaftungskosten \(/.test(t)) return 'Anlage 3 ImmoWertV bzw. Modell des Ausschusses';
         if (/Bodenwertverzinsung/.test(t)) return 'Liegenschaftszins ' + zahl(ew.liegenschaftszins_pct, 2) + ' %, Stufe ' + (ew.liegenschaftszins_stufe || '–');
         if (/Barwertfaktor/.test(t)) return '§ 34 ImmoWertV, RND ' + zahl(ew.restnutzungsdauer_jahre, 1) + ' J.';

@@ -375,7 +375,7 @@ export const ErtragswertService = {
         + ` auf vermieteter Fläche ${deZahl(_auf.wfl_vermietet)} m² × ${deZahl(_auf.qm_vermietet)} €/m²`
         + ` + leere Fläche ${deZahl(_auf.wfl_leer)} m² mit marktüblicher Miete ${deZahl(_auf.qm_leer)} €/m² (je × 12)`
       : null;
-    if (mieteMarkt || !gewerbe) out.staffel.push(Object.assign({ pos: 'Rohertrag Wohnen (marktüblich erzielbar)', wert: round0(mieteMarkt) },
+    if (mieteMarkt || !gewerbe) out.staffel.push(Object.assign({ pos: ein.miete_modell_ist ? 'Rohertrag Wohnen (Ist-Miete, nach dem Modell des Gutachterausschusses marktüblich)' : 'Rohertrag Wohnen (marktüblich erzielbar)', wert: round0(mieteMarkt) },
       _aufDetail ? { detail: _aufDetail } : {}));
     if (gewerbe) out.staffel.push({ pos: 'Rohertrag Gewerbe', wert: round0(gewerbe) });
     /* v3670 · Beschriftung nach Aufteilung (ein.zusatz_aufgeteilt) */

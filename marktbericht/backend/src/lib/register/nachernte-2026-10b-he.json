@@ -61,6 +61,9 @@
   "modellansaetze": {
    "modell_wortlaut": "Abb. 9-3 Ertragswertmodell (S. 74): Untersuchungszeitraum „Jeweiliges Kalenderjahr (Stichtag jeweils 1. Juli)“ · Berechnungsbasis „Erzielte Erträge, sofern sie hinreichend marktgerecht sind (± 15 %)“ · Bezugsmaßstab „Bewirtschaftungskosten nach ImmoWertV (bis 2013 nach Sprengnetter)“ · Gesamtnutzungsdauer „Gemäß Leitfaden I, Zentrale Geschäftsstelle der Gutachterausschüsse in Hessen“ · Restnutzungsdauer „Gesamtnutzungsdauer - Fiktives Alter (RND ≥ 30 Jahre)“ · Bodenwert „Bodenrichtwert zum Kaufzeitpunkt“",
    "mietdefinition": "Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %) (Abb. 9-3, S. 74)",
+   "rohertrag_toleranz_pct": 15,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Wissenschaftsstadt Darmstadt, Kap. 9.3.1 Ertragsobjekte im Normaleigentum, Abb. 9-3 „Ertragswertmodell“, S. 74 (gds.hessen.de Downloadcenter, 2026_IMB_STADT_DARMSTADT.pdf; Abbildung als Bild gedruckt, abgelesen), Wortlaut „Berechnungsbasis: Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %)“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gnd_hinweis": "Darmstadt nennt keine Zahl, sondern verweist auf den hessenweiten Leitfaden I der ZGGH. Dessen Ansatz steht wörtlich in den hessischen Berichten desselben Jahrgangs: „Gem. Leitfaden I: 80 Jahre für Ein- und Zweifamilienhäuser sowie Mehrfamilienhäuser“ (IMB 2026 AfB Büdingen, Ertragswertmodell S. 73). Die 80 ist die Zahl des in Bezug genommenen Leitfadens, keine geschätzte.",
    "rnd_min_jahre": 30,
@@ -238,6 +241,9 @@
   "modellansaetze": {
    "modell_wortlaut": "Abb. 9-3 Ertragswertmodell (S. 74): Untersuchungszeitraum „Jeweiliges Kalenderjahr (Stichtag jeweils 1. Juli)“ · Berechnungsbasis „Erzielte Erträge, sofern sie hinreichend marktgerecht sind (± 15 %)“ · Bezugsmaßstab „Bewirtschaftungskosten nach ImmoWertV (bis 2013 nach Sprengnetter)“ · Gesamtnutzungsdauer „Gemäß Leitfaden I, Zentrale Geschäftsstelle der Gutachterausschüsse in Hessen“ · Restnutzungsdauer „Gesamtnutzungsdauer - Fiktives Alter (RND ≥ 30 Jahre)“ · Bodenwert „Bodenrichtwert zum Kaufzeitpunkt“",
    "mietdefinition": "Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %) (Abb. 9-3, S. 74)",
+   "rohertrag_toleranz_pct": 15,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Wissenschaftsstadt Darmstadt, Kap. 9.3.1 Ertragsobjekte im Normaleigentum, Abb. 9-3 „Ertragswertmodell“, S. 74 (gds.hessen.de Downloadcenter, 2026_IMB_STADT_DARMSTADT.pdf; Abbildung als Bild gedruckt, abgelesen), Wortlaut „Berechnungsbasis: Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %)“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gnd_hinweis": "Darmstadt nennt keine Zahl, sondern verweist auf den hessenweiten Leitfaden I der ZGGH. Dessen Ansatz steht wörtlich in den hessischen Berichten desselben Jahrgangs: „Gem. Leitfaden I: 80 Jahre für Ein- und Zweifamilienhäuser sowie Mehrfamilienhäuser“ (IMB 2026 AfB Büdingen, Ertragswertmodell S. 73). Die 80 ist die Zahl des in Bezug genommenen Leitfadens, keine geschätzte.",
    "rnd_min_jahre": 30,
@@ -311,6 +317,9 @@
   "modellansaetze": {
    "modell_wortlaut": "Abb. 9-3 Ertragswertmodell (S. 74): Untersuchungszeitraum „Jeweiliges Kalenderjahr (Stichtag jeweils 1. Juli)“ · Berechnungsbasis „Erzielte Erträge, sofern sie hinreichend marktgerecht sind (± 15 %)“ · Bezugsmaßstab „Bewirtschaftungskosten nach ImmoWertV (bis 2013 nach Sprengnetter)“ · Gesamtnutzungsdauer „Gemäß Leitfaden I, Zentrale Geschäftsstelle der Gutachterausschüsse in Hessen“ · Restnutzungsdauer „Gesamtnutzungsdauer - Fiktives Alter (RND ≥ 30 Jahre)“ · Bodenwert „Bodenrichtwert zum Kaufzeitpunkt“",
    "mietdefinition": "Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %) (Abb. 9-3, S. 74)",
+   "rohertrag_toleranz_pct": 15,
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "IMB 2026 Wissenschaftsstadt Darmstadt, Kap. 9.3.1 Ertragsobjekte im Normaleigentum, Abb. 9-3 „Ertragswertmodell“, S. 74 (gds.hessen.de Downloadcenter, 2026_IMB_STADT_DARMSTADT.pdf; Abbildung als Bild gedruckt, abgelesen), Wortlaut „Berechnungsbasis: Erzielte Erträge, sofern sie hinreichend marktgerecht sind ( ± 15 %)“. Toleranz ausdrücklich. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die vom Erwerber mitgeteilte Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt das Dokument nicht. Gelesen 01.12.2026.",
    "gnd_jahre": 80,
    "gnd_hinweis": "Darmstadt nennt keine Zahl, sondern verweist auf den hessenweiten Leitfaden I der ZGGH. Dessen Ansatz steht wörtlich in den hessischen Berichten desselben Jahrgangs: „Gem. Leitfaden I: 80 Jahre für Ein- und Zweifamilienhäuser sowie Mehrfamilienhäuser“ (IMB 2026 AfB Büdingen, Ertragswertmodell S. 73). Die 80 ist die Zahl des in Bezug genommenen Leitfadens, keine geschätzte.",
    "rnd_min_jahre": 30,

@@ -1492,6 +1492,26 @@ export const CrossCheckService = {
         ? _anker.etikett + ', Band ' + (_anker.vgl.quelle === 'mietspiegel' ? 'Spanne des Mietspiegels' : 'Spanne ca.') + ', mindestens ± ' + MIETBAND.pct + ' % (' + MIETBAND.art + ')'
         : _anker.etikett + ' ± ' + MIETBAND.pct + ' % (' + MIETBAND.art + ')',
     } : null;
+    /* ══ v5620 · DIE TOLERANZ DES MODELLS, NICHT DIE DEALPILOT-SETZUNG (§ 10 ImmoWertV) ══
+       Marcel 01.12.2026: „je nach Bundesland und Ort richtig rechnen". Nennt das Modell des
+       Ausschusses, dessen Zins der Ertragswert nutzt, eine Toleranz fuer die tatsaechliche Miete
+       (Register: modellansaetze.rohertrag_toleranz_pct, rohertrag_pruefebene, ..._beleg), gilt
+       SIE statt des Bandes ± 20 % (MIETBAND, DealPilot-Setzung). Pruefebene 'objekt': die
+       Jahresnettokaltmiete des ganzen Hauses gegen die Summe der marktueblichen Mieten - so
+       fuehrt die Kaufpreissammlung die Miete (OGA NI: Selektion „Jahresnettokaltmiete" je
+       Kauffall). Innerhalb: Ist-Miete aller vermieteten Wohnungen, keine Mietabweichung.
+       Ausserhalb: marktuebliche Miete je Wohnung, die Abweichung je Wohnung als boG (§ 8 Abs. 3).
+       Ohne Angabe im Register: unveraendert die DealPilot-Setzung. */
+    const _mAns = (p.lzs_modellansaetze && typeof p.lzs_modellansaetze === 'object') ? p.lzs_modellansaetze : null;
+    const _mTolPct = _mAns && Number(_mAns.rohertrag_toleranz_pct) > 0 ? Number(_mAns.rohertrag_toleranz_pct) : null;
+    const _mEbene = _mTolPct != null ? (_mAns.rohertrag_pruefebene || null) : null;
+    if (_band && _mTolPct != null && _mEbene === 'objekt') {
+      _band.unten_qm = Math.round(_band.anker_qm * (1 - _mTolPct / 100) * 100) / 100;
+      _band.oben_qm = Math.round(_band.anker_qm * (1 + _mTolPct / 100) * 100) / 100;
+      _band.faktor_oben = 1 + _mTolPct / 100; _band.band_pct = _mTolPct;
+      _band.modell_toleranz = { pct: _mTolPct, ebene: _mEbene, wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
+      _band.regel = _band.anker_etikett + ' ± ' + String(_mTolPct).replace('.', ',') + ' % (Modell des Gutachterausschusses, Prüfung über das ganze Objekt)';
+    }
     const _mnb = mieteNachBand(_istQm, _band, _refQm);   /* v2488 · eine Regel, auch je Wohnung */
     const _istLage = _mnb.lage;
     const _istAbw = (_istQm != null && _refQm > 0) ? (_istQm / _refQm - 1) : null;
@@ -1568,9 +1588,41 @@ export const CrossCheckService = {
                n_vermietet: v.length, n_leer: l.length,
                angepasst: v.filter((z) => z.herkunft !== 'ist_im_band'), wgh: !!_wghWo };
     })() : null;
+    /* v5620 · Modelltoleranz ueber das ganze Objekt (siehe oben bei _mTolPct). Die Pruefung je
+       Wohnung bleibt die Regel, wenn das Modell keine Toleranz und keine Pruefebene nennt. */
+    let _modellRoh = null;
+    if (_je && _mTolPct != null && _mEbene === 'objekt' && !_je.wgh) {
+      const r2m = (x) => Math.round(x * 100) / 100;
+      const v = _je.zeilen.filter((z) => z.herkunft !== 'leer_marktueblich');
+      const marktJ = (z) => Math.round((z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm) * z.wfl * 12);
+      const istS = v.reduce((a, z) => a + (z.ist_jahr || 0), 0);
+      const mktS = v.reduce((a, z) => a + marktJ(z), 0);
+      const abw = mktS > 0 ? (istS / mktS - 1) * 100 : null;
+      const innerhalb = abw != null && Math.abs(abw) < _mTolPct;
+      _modellRoh = { toleranz_pct: _mTolPct, ebene: 'objekt', ist_jahr: istS, markt_jahr: mktS,
+                     abw_pct: abw != null ? Math.round(abw * 10) / 10 : null, innerhalb,
+                     wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
+      v.forEach((z) => {
+        z.herkunft_je_wohnung = z.herkunft;
+        if (innerhalb) { z.jahr = z.ist_jahr; z.qm = z.ist_qm; z.differenz_jahr = 0; z.herkunft = 'ist_im_band'; }
+        else {
+          z.jahr = marktJ(z); z.qm = r2m(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm);
+          z.differenz_jahr = z.ist_jahr - z.jahr;
+          z.herkunft = z.differenz_jahr > 0 ? 'ueber_band' : (z.differenz_jahr < 0 ? 'unter_band' : 'ist_im_band');
+        }
+      });
+      const wflV = r2m(v.reduce((a, z) => a + z.wfl, 0)), jV = v.reduce((a, z) => a + z.jahr, 0);
+      _je.jahr_vermietet = jV; _je.qm_vermietet = wflV > 0 ? r2m(jV / 12 / wflV) : null;
+      _je.angepasst = v.filter((z) => z.herkunft !== 'ist_im_band');
+      _je.modell = _modellRoh;
+    }
     const mieteQm = _je && _je.qm_vermietet ? _je.qm_vermietet : _mnb.qm;
     const _ankEt = _anker ? _anker.etikett : 'Vergleichsmiete';
-    const mieteQuelle = _je
+    const mieteQuelle = (_je && _modellRoh)
+      ? (_modellRoh.innerhalb
+        ? 'Ist-Miete, nach dem Modell des Gutachterausschusses marktüblich (Abweichung über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' %, Toleranz ' + String(_modellRoh.toleranz_pct).replace('.', ',') + ' %, § 10 und § 31 Abs. 2 ImmoWertV)'
+        : 'marktübliche Miete je Wohnung (' + _ankEt + '), weil die Ist-Miete über das ganze Objekt ' + String(_modellRoh.abw_pct).replace('.', ',') + ' % abweicht und das Modell des Gutachterausschusses nur ' + String(_modellRoh.toleranz_pct).replace('.', ',') + ' % zulässt. Die Abweichung je Wohnung ist ein besonderes objektspezifisches Merkmal')
+      : _je
       ? ('Ist-Miete je Wohnung, soweit im Band der Marktüblichkeit (§ 31 Abs. 2 ImmoWertV); außerhalb des Bandes die ' + _ankEt
         + (_je.n_leer ? ', leere Wohnungen ebenso' : ''))
       : ((_istFuehrt ? ((!_band && _msEnde) ? 'Ist-Miete, ungeprüft (Mietspiegel endet, kein Vergleichswert für das Band)' : 'Ist-Miete (marktüblich, § 31 Abs. 2 ImmoWertV)')
@@ -1601,6 +1653,7 @@ export const CrossCheckService = {
       if (_je) _band.je_wohnung = { n_vermietet: _je.n_vermietet,
         angepasst: _je.angepasst.map((z) => ({ nr: z.nr, ist_qm: z.ist_qm, qm: z.qm, herkunft: z.herkunft })) };
       out.miete_band = _band;
+      if (_modellRoh) out.miete_modell = _modellRoh;   /* v5620 · Modelltoleranz des Ausschusses */
     }
     const _dq = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
     const _bandText = _band ? ('Band der Marktüblichkeit ' + _dq(_band.unten_qm) + ' bis ' + _dq(_band.oben_qm) + ' €/m² ('
@@ -1878,6 +1931,7 @@ export const CrossCheckService = {
         gewerbe_ohne_nutzung_qm: _gew ? _num(_gew.ohne_nutzung_qm) : null,
         miete_markt_qm: mieteQm, miete_quelle: mieteQuelle,   /* v1059-WMIET-7 */
         miete_aufteilung: _aufteilung,   /* v2520 · vermietet/leer im Rechenweg */
+        miete_modell_ist: !!(_modellRoh && _modellRoh.innerhalb),   /* v5620 · Beschriftung der Rohertragszeile */
         /* v1048-WSPL-1 · Vorher nur ref.garages — die Aussenstellplaetze
          * fielen unter den Tisch. Das PDF meldete "1 Stellpl." bei einem
          * Objekt mit einer Garage UND zwei Aussenplaetzen. */
