@@ -23,7 +23,7 @@
       '<label class="eg-f"><span>Kaufpreis</span><input id="egKp" inputmode="numeric" value="310.000"></label>' +
       '<label class="eg-f"><span>Wohnfläche m²</span><input id="egWfl" inputmode="numeric" value="130"></label>' +
       '<label class="eg-f klein"><span>Baujahr</span><input id="egBj" inputmode="numeric" value="1998"></label>' +
-      '<label class="eg-f klein"><span>PLZ</span><input id="egPlz" inputmode="numeric" value="33602"></label>' +
+      '<label class="eg-f klein"><span>PLZ</span><input id="egPlz" inputmode="numeric" maxlength="5" placeholder="z. B. 12345"></label>' +
       /* D10 · Prüfbericht D9 Befund 4: gehört die PLZ zu mehreren Gemeinden, wird nach dem Ort gefragt */
       '<label class="eg-f klein" id="egOrtF" hidden style="display:none"><span>Ort</span><select id="egOrt"></select></label>' +
       '<label class="eg-f klein eg-breit"><span>Objekt</span><select id="egArt"><option value="efh">Einfamilienhaus</option><option value="zfh">Zweifamilienhaus</option><option value="dhh">Doppelhaushälfte</option><option value="rh">Reihenhaus</option><option value="etw">Eigentumswohnung</option><option value="mfh">Mehrfamilienhaus</option></select></label>' +

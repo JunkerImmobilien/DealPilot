@@ -184,9 +184,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <div class="wrap"><div class="hero-grid">
     <div>
       <div class="eye">Immobilien-Investmentanalyse</div>
-      <!-- gleichzug-1201 · Prod behält die bisherige Überschrift, die neue mit „selbst genutzt“ bleibt auf Staging (Marcel 01.12.2026) -->
-      <h1><span class="zl"><i>Rechnet sich der Deal?</i></span>
-          <span class="zl"><i>Prüf es <em>in 30 Sekunden.</em></i></span></h1>
+      <!-- landing-kopf-e2-1 · Marcel 30.11.2026: Überschrift „Rechnet sich deine Immobilie?“, Unterzeile „Prüfe es in 30 Sekunden. Als Investor oder selbst genutzt.“ Knöpfe, Zahlen und Absatz bleiben. -->
+      <h1><span class="zl"><i>Rechnet sich deine</i></span>
+          <span class="zl"><i><em>Immobilie?</em></i></span></h1>
+      <p class="lead hero-unter">Prüfe es in 30 Sekunden. Als Investor oder selbst genutzt.</p>
       <!-- landing-satz-1 · Marcel 28.10.2026: im Hero in einem Satz, was DealPilot ist (Storybook, Fassung A) -->
       <p class="lead">Kaufpreis und Miete eintragen. DealPilot rechnet Rendite, Cashflow und Finanzierung mit denselben Kernen
         wie in der App. Danach begleitet es deine Immobilie bis in den Bestand. Ab dann fliegst du nach Flugdaten.</p>
@@ -269,9 +270,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <section class="sec sec-dark dealcheck dk dk-d3" id="dealcheck"><div class="wrap dk-g">
   <div class="dk-text rv"><div class="eye">Deal-Check · 20 Sekunden</div>
     <h2>Rechnet sich das? <span class="ac">Dreh die Karte um.</span></h2>
-    <p>Zwei Zahlen, Zinsbindung und Tilgung. DealPilot rechnet mit denselben Kernen wie in der App und sagt dir sofort, wo der Deal steht.</p>
+    <p>Kaufpreis, Miete und PLZ genügen, Zinsbindung und Tilgung wählst du dazu. DealPilot rechnet mit denselben Kernen wie in der App und sagt dir sofort, wo der Deal steht.</p>
     <ul class="dk-pkt"><li>Echter Deal Score, keine Schätzformel</li><li>Zins tagesaktuell je Zinsbindung</li><li>Mit PLZ: Lage &amp; Markt aus amtlichen Daten</li></ul>
-    <div class="d3-leiste" aria-hidden="true"><div><b>2 Zahlen</b><span>genügen zum Start</span></div><div><b>Tageszins</b><span>je Zinsbindung</span></div><div><b>20 s</b><span>bis zum Urteil</span></div></div></div>
+    <div class="d3-leiste" aria-hidden="true"><div><b>3 Angaben</b><span>genügen zum Start</span></div><div><b>Tageszins</b><span>je Zinsbindung</span></div><div><b>20 s</b><span>bis zum Urteil</span></div></div></div>
   <div class="dk-szene rv"><div class="dk-karte" id="dkKarte"><!-- landing-seo-3 · Inhalt baut dp2-dealcheck.js (eine Komponente für Startseite und Rechner-Seiten) --></div></div>
 </div></section>
 
@@ -602,7 +603,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
     <div><b data-umfang="api_endpunkte" data-zaehl>550</b><span>Programmschnittstellen (API-Endpunkte) in App und Marktbericht</span></div>
     <div><b data-umfang="register_saetze" data-zaehl>18.475</b><span>Sätze im Register der Gutachterausschüsse</span></div>
     <div><b data-umfang="pruefstrecken" data-zaehl>104</b><span>automatische Prüfwerkzeuge für Rechnung und Daten</span></div>
-    <div><b data-umfang="videos" data-zaehl>48</b><span>Videos in der Videothek, <i data-umfang="video_stunden">3,7</i> Stunden</span></div>
+    <div><b data-umfang="videos" data-zaehl>49</b><span>Videos in der Videothek, <i data-umfang="video_stunden">3,8</i> Stunden</span></div>
   </div>
 
   <!-- landing-zahlen-raus · Marcel 25.11.2026: Zusammensetzung der Datenpunkte (dtZusammen) entfernt -->
@@ -781,10 +782,10 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <!-- landing-kern-2 · Deal-Check: die ECHTEN Kerne aus der App, gleiche Buster wie frontend/index.html
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
-<script src="dealcheck-laden.js?v=v5550m3"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
-<script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
-<script src="dp2-live.js?v=landing-videothek-27"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
-<script src="landing-faecher.js?v=zahlen-raus-1-v5540d10"></script>
+<script src="dealcheck-laden.js?v=gleich-1201"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
+<script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=landing-reiter-2b"><script src="dealcheck-reiter.js?v=landing-reiter-2b"></script><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
+<script src="dp2-live.js?v=landing-videothek-26"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
+<script src="landing-faecher.js?v=zahlen-raus-1-l8b"></script>
 <script src="partner.js?v=landing-strecke-5"></script><!-- landing-strecke-1 · Aufzug der Strecke --><!-- landing-videothek-1, landing-partner-1 -->
 <!-- v1588: Zwei Funktionen, die der alten Landing schon gehoerten und
      hier gefehlt haben. Beide betreffen Geld, deshalb standen sie ganz
