@@ -150,7 +150,9 @@
     bereitstellungszins_pct_monat: ['d1_bz_satz', 'Bereitstellungszins je Monat', 'pct'], sondertilgung_pct: ['d1_st_pct', 'Sondertilgungsrecht (nur Angabe)', 'pct'],
     brutto_eur: ['san', 'Sanierungskosten (Angebot brutto)', 'eur'],
     stellplatz_miete_eur: ['ze_stp_monat', 'Zusätzliche Einnahmen: Stellplatz / Monat', 'eur'],
-    kueche_miete_eur: ['ze_kueche_monat', 'Zusätzliche Einnahmen: Küche / Möblierung / Monat', 'eur']
+    kueche_miete_eur: ['ze_kueche_monat', 'Zusätzliche Einnahmen: Küche / Möblierung / Monat', 'eur'],
+    /* v5610dk · Grundsteuerbescheid → Bewirtschaftung, Grundsteuer / Jahr (umlagefähig) */
+    grundsteuer_jahr_eur: ['grundsteuer', 'Grundsteuer / Jahr', 'eur']
   };
   /* v3016 · nur aus diesen Arten - eine Kaltmiete aus der Mieterliste eines MFH ist
      die Summe vieler Wohnungen und geht über die Einheiten, nicht in ein Feld */
@@ -160,7 +162,8 @@
   var NUR_AUS = { darlehensbetrag_eur: { darlehensvertrag: 1 }, sollzins_pct: { darlehensvertrag: 1 }, tilgung_pct: { darlehensvertrag: 1 }, zinsbindung_jahre: { darlehensvertrag: 1 },
     tilgungsfrei_monate: { darlehensvertrag: 1 }, auszahlung: { darlehensvertrag: 1 }, auszahlungskurs_pct: { darlehensvertrag: 1 }, bereitstellungsfrei_monate: { darlehensvertrag: 1 },
     bereitstellungszins_pct_monat: { darlehensvertrag: 1 }, sondertilgung_pct: { darlehensvertrag: 1 },   /* v3992 */ bank: { darlehensvertrag: 1 }, vertragsnummer: { darlehensvertrag: 1 }, brutto_eur: { sanierungsangebot: 1 },   /* v3982 */
-    kaltmiete_eur: { mietvertrag: 1 }, wohnflaeche_m2: { mietvertrag: 1, vwg_vorgutachten: 1 }, zimmer: { mietvertrag: 1 }, stellplatz_miete_eur: { mietvertrag: 1 }, kueche_miete_eur: { mietvertrag: 1 } };
+    kaltmiete_eur: { mietvertrag: 1 }, wohnflaeche_m2: { mietvertrag: 1, vwg_vorgutachten: 1 }, zimmer: { mietvertrag: 1 }, stellplatz_miete_eur: { mietvertrag: 1 }, kueche_miete_eur: { mietvertrag: 1 },
+    grundsteuer_jahr_eur: { grundsteuerbescheid: 1 } /* v5610dk */ };
   /* Klartext statt Schluessel fuer die uebrigen Angaben */
   var NAMEN = {
     notar: 'Notar', ur_nr: 'Urkundennummer', nebenkosten_eur: 'Nebenkosten', verkaeufer_anzahl: 'Verkäufer (Anzahl)', kaeufer_anzahl: 'Käufer (Anzahl)',
@@ -475,8 +478,61 @@
     return String(f.darlehensart || '').toLowerCase() === 'kfw' || /\bkfw\b|kreditanstalt für wiederaufbau/i.test(String(f.bank || '') + ' ' + String(f.foerderprogramm || ''))
       || (Number(f.tilgungszuschuss_pct) > 0);
   }
+  /* v5610dk · Marcel 01.12.2026: vier neue Arten. Wohnflächenberechnung ist Prüfwert (Fläche nur, wenn im
+     Quick-Check noch keine da ist), Modernisierungsliste und Grundriss nur Hinweis, Grundsteuer zusätzlich Gebühren. */
+  var GEWERK_WORT = { heizung: 'Heizung', dach: 'Dach', fenster: 'Fenster', fassade_daemmung: 'Fassade/Dämmung', leitungen: 'Leitungen', bad: 'Bad', kueche: 'Küche',
+    innenausbau: 'Innenausbau', grundriss: 'Grundriss', keller: 'Keller', aussenanlagen: 'Außenanlagen', sonstiges: 'Sonstiges' };
+  function _qm(n) { return _fmt(n) + ' m²'; }
+  function _abgleichWfl(ext, ktx) {
+    var ges = _zahl(ext.wohnflaeche_gesamt_m2), we = Array.isArray(ext.einheiten) ? ext.einheiten : [];
+    var summe = we.reduce(function (s, e) { return s + (_zahl(e && e.wfl_m2) || 0); }, 0);
+    if (ges == null && summe > 0) ges = Math.round(summe * 100) / 100;
+    if (ges == null) return [];
+    var teile = we.filter(function (e) { return e && _zahl(e.wfl_m2) > 0; }).map(function (e) { return (e.lage || 'Wohnung') + ' ' + _qm(e.wfl_m2); });
+    var aus = [], txt = 'Wohnflächenberechnung' + (ext.grundlage ? ' (' + ext.grundlage + ')' : '') + ': ' + _qm(ges) + ' gesamt' + (teile.length ? ', je Wohnung ' + teile.join(', ') : '') + '.';
+    if (summe > 0 && Math.abs(summe - ges) > ges * 0.01) txt += ' Die Wohnungen ergeben zusammen ' + _qm(summe) + ', bitte prüfen.';
+    var _de = function (v) { if (v == null || v === '') return null; var t = String(v).trim(); if (/,/.test(t)) t = t.split('.').join('').replace(',', '.'); var n = parseFloat(t); return isFinite(n) ? n : null; };
+    var ist = _de(ktx && ktx.eckdaten ? ktx.eckdaten.wohnflaeche : null);
+    if (ist == null && !(ktx && ktx.eckdaten)) { var _w = _feldWert('wfl'); ist = _de(_w); }
+    if (ist > 0) txt += Math.abs(ist - ges) <= Math.max(1, ges * 0.01) ? ' Sie bestätigt die übernommene Wohnfläche.' : ' Übernommen sind ' + _qm(ist) + ', die Wohnflächenberechnung weicht ab. Bitte prüfen, welcher Wert gilt.';
+    aus.push({ hinweis: txt });
+    /* Fläche nur im Quick-Check und nur, wenn keine andere Unterlage eine nennt (im Objekt kennt diese Stelle den Stand nicht) */
+    if (ktx && ktx.eckdaten && !(ist > 0) && document.getElementById('wfl')) aus.push({ feld: 'wfl', wort: 'Wohnfläche', neu: String(ges), anzeige: _qm(ges), ist: '', status: 'neu' });
+    return aus;
+  }
+  function _abgleichModListe(ext) {
+    var m = (Array.isArray(ext.massnahmen) ? ext.massnahmen : []).filter(function (x) { return x && (x.massnahme || x.gewerk); });
+    if (!m.length) return [];
+    var jahre = m.map(function (x) { return _zahl(x.jahr); }).filter(function (j) { return j > 1800; });
+    var summe = _zahl(ext.summe_eur); if (summe == null) { var s = m.reduce(function (a, x) { return a + (_zahl(x.kosten_eur) || 0); }, 0); summe = s > 0 ? s : null; }
+    var jeGewerk = {};
+    m.forEach(function (x) { var g = GEWERK_WORT[x.gewerk] || null, j = _zahl(x.jahr); if (!g || g === 'Sonstiges' || !(j > 1800)) return; if (!jeGewerk[g] || jeGewerk[g] < j) jeGewerk[g] = j; });
+    var gw = Object.keys(jeGewerk).map(function (g) { return g + ' ' + jeGewerk[g]; });
+    var txt = 'Modernisierungsliste: ' + m.length + ' Maßnahmen' + (jahre.length ? ' von ' + Math.min.apply(null, jahre) + ' bis ' + Math.max.apply(null, jahre) : '')
+      + (summe != null ? ', zusammen ' + _fmt(summe) + ' €' : '') + '.' + (gw.length ? ' Zuletzt: ' + gw.join(', ') + '.' : '')
+      + ' Für den Modernisierungsgrad (Anlage 2 ImmoWertV) bitte im Objekt die Gewerke bewerten, die Liste setzt keine Punkte.';
+    return [{ hinweis: txt }];
+  }
+  function _abgleichGrundriss(ext) {
+    var g = (Array.isArray(ext.geschosse) ? ext.geschosse : []).map(function (x) { return x && x.geschoss; }).filter(Boolean);
+    return [{ hinweis: 'Grundriss erkannt' + (g.length ? ' (' + g.join(', ') + ')' : '') + '. Er liegt bei den Unterlagen, Werte werden daraus nicht übernommen.' }];
+  }
+  function _gebuehrenHinweis(ext) {
+    var gs = _zahl(ext.grundsteuer_jahr_eur), geb = (Array.isArray(ext.gebuehren) ? ext.gebuehren : []).filter(function (x) { return x && _zahl(x.jahr_eur) > 0; });
+    if (gs == null && !geb.length) return null;
+    return 'Grundsteuerbescheid' + (ext.jahr ? ' ' + ext.jahr : '') + ': ' + (gs != null ? 'Grundsteuer ' + _fmt(gs) + ' € im Jahr' + (_zahl(ext.hebesatz_pct) != null ? ' (Hebesatz ' + _fmt(ext.hebesatz_pct) + ' %)' : '') : '')
+      + (geb.length ? (gs != null ? ', dazu ' : '') + geb.map(function (x) { return (x.bezeichnung || 'Gebühr') + ' ' + _fmt(x.jahr_eur) + ' €'; }).join(', ') : '')
+      + '. Grundsteuer und Straßenreinigung sind umlagefähig (§ 2 BetrKV) und gehen über die Nebenkosten an die Mieter.';
+  }
   function _abgleich(ext, typ, ktx) {
     if (typ === 'hausgeld') return _abgleichHausgeld(ext, ktx);   /* v3017 · v3029-import: ktx */
+    if (typ === 'wohnflaechenberechnung') return _abgleichWfl(ext || {}, ktx);   /* v5610dk */
+    if (typ === 'modernisierungsliste') return _abgleichModListe(ext || {});
+    if (typ === 'grundriss') return _abgleichGrundriss(ext || {});
+    if (typ === 'grundsteuerbescheid') { var _gh = _gebuehrenHinweis(ext || {}); var _gz = _abgleichAllg(ext, typ, ktx); return _gh ? _gz.concat([{ hinweis: _gh }]) : _gz; }
+    return _abgleichAllg(ext, typ, ktx);
+  }
+  function _abgleichAllg(ext, typ, ktx) {
     var f = _flach(ext), zeilen = [], gesehen = {};
     if (typ === 'darlehensvertrag' && _istKfw(f)) {
       Object.keys(ZIEL_D2).forEach(function (k) {

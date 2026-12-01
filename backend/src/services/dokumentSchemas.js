@@ -159,6 +159,28 @@ const DOKUMENT_TYPEN = {
     leit: ['Mietzahlungsbestätigung', 'Mietschuldenfreiheit', 'Selbstauskunft', 'Rentenbescheid', 'Gehaltsabrechnung', 'Lohnabrechnung', 'SCHUFA', 'Bonitätsauskunft', 'Entschädigungsrente'],
     keywords: ['Rente', 'Einkommen', 'Arbeitgeber']
   },
+  /* v5610dk · Marcel 01.12.2026: Grundsteuerbescheid, Modernisierungsliste, Wohnflächenberechnung und Grundrisse
+     eines MFH-Pakets liefen alle als „Art unklar“. Eigene Arten mit beweisenden Leitbegriffen. */
+  grundsteuerbescheid: {
+    label: 'Grundsteuerbescheid',
+    leit: ['Grundbesitzabgaben', 'Grundsteuerbescheid', 'Festsetzung der Grundsteuer', 'Festsetzungen Grundsteuer', 'Grundsteuermessbetrag', 'Grundsteuer B'],
+    keywords: ['Hebesatz', 'Messbetrag', 'Jahressteuer', 'Straßenreinigung', 'Winterdienst', 'Kassenzeichen', 'Fälligkeit']
+  },
+  modernisierungsliste: {
+    label: 'Modernisierungsliste',
+    leit: ['Modernisierungsmaßnahmen', 'Modernisierungsmassnahmen', 'Renovierungsmaßnahmen', 'Renovierungsmassnahmen', 'Erhaltungsmaßnahmen', 'Aufstellung der Modernisierungen', 'Modernisierungsliste', 'Sanierungshistorie'],
+    keywords: ['Maßnahme', 'Erneuerung', 'Renovierung', 'Austausch', 'Heizungsanlage', 'Fenster', 'Dach']
+  },
+  wohnflaechenberechnung: {
+    label: 'Wohnflächenberechnung',
+    leit: ['Wohnflächenberechnung', 'Wohnflaechenberechnung', 'Berechnung der Wohnfläche', 'Wohnflächenverordnung', 'DIN 283', 'Wohnfläche insgesamt'],
+    keywords: ['WoFlV', 'Wohnzimmer', 'Schlafzimmer', 'Küche', 'Bad', 'Flur', 'umbauter Raum', 'Grundfläche']
+  },
+  grundriss: {
+    label: 'Grundriss',
+    leit: ['Grundriss', 'Grundrisse', 'Grundrissplan'],
+    keywords: ['M 1:100', 'M 1:50', 'Wohnzimmer', 'Schlafzimmer', 'Kinderzimmer', 'Diele', 'Balkon']
+  },
   marktbericht: {
     label: 'Marktbericht',
     leit: ['Grundstücksmarktbericht', 'Kaufpreissammlung', 'Marktbericht'],
@@ -668,6 +690,55 @@ const SCHEMATA = {
     ],
     zahlen: { darlehensbetrag_eur: [1000, 1e9], sollzins_pct: [0, 20], tilgung_pct: [0, 20], zinsbindung_jahre: [1, 40], tilgungsfrei_monate: [0, 120], auszahlungskurs_pct: [50, 110], sondertilgung_pct: [0, 100], tilgungszuschuss_pct: [0, 60] }
   },
+  /* v5610dk · die vier neuen Arten. Werte gehen nur dorthin, wo es ein Feld gibt (Grundsteuer / Jahr,
+     Wohnflaeche nur ohne anderen Wert), der Rest ist Hinweis bzw. Vorschlag (dokument-import.js). */
+  grundsteuerbescheid: {
+    einleitung: 'Aus dem folgenden Bescheid ueber Grundsteuer bzw. Grundbesitzabgaben extrahiere die Daten als JSON. KEINE Namen, Anschriften oder Bankverbindungen der Eigentuemer.',
+    schema: [
+      '{',
+      '  "jahr": number (Veranlagungsjahr),',
+      '  "objekt": string|null (Strasse und Hausnummer des Objekts laut Bescheid),',
+      '  "grundsteuer_jahr_eur": number (Jahresbetrag Grundsteuer B bzw. A, neue Jahressteuer),',
+      '  "messbetrag_eur": number|null,',
+      '  "hebesatz_pct": number|null,',
+      '  "gebuehren": [{"bezeichnung": string (z. B. "Strassenreinigung", "Winterdienst", "Abfall"), "jahr_eur": number}],',
+      '  "summe_jahr_eur": number|null (alle Abgaben des Bescheids im Jahr)',
+      '}'
+    ],
+    zahlen: { jahr: [1990, 2100], grundsteuer_jahr_eur: [0, 1e7], messbetrag_eur: [0, 1e7], hebesatz_pct: [0, 3000], summe_jahr_eur: [0, 1e7] }
+  },
+  modernisierungsliste: {
+    einleitung: 'Aus der folgenden Aufstellung von Modernisierungs-, Renovierungs- oder Erhaltungsmassnahmen eines Gebaeudes extrahiere JEDE Massnahme als JSON. KEINE Namen von Eigentuemern oder Handwerkern.',
+    schema: [
+      '{',
+      '  "massnahmen": [{"jahr": number, "massnahme": string (wie im Dokument, kurz), "gewerk": "heizung"|"dach"|"fenster"|"fassade_daemmung"|"leitungen"|"bad"|"kueche"|"innenausbau"|"grundriss"|"keller"|"aussenanlagen"|"sonstiges", "einheit": string|null (z. B. "EG rechts", nur wenn genannt), "kosten_eur": number|null}],',
+      '  "summe_eur": number|null (Gesamtsumme, wenn im Dokument genannt)',
+      '}'
+    ],
+    zahlen: { summe_eur: [0, 1e8] }
+  },
+  wohnflaechenberechnung: {
+    einleitung: 'Aus der folgenden Wohnflaechenberechnung (DIN 283, II. BV oder WoFlV) extrahiere die Flaechen je Wohnung und die Gesamtwohnflaeche als JSON. KEINE Namen.',
+    schema: [
+      '{',
+      '  "grundlage": "DIN 283"|"II. BV"|"WoFlV"|"sonstig"|null,',
+      '  "einheiten": [{"lage": string (z. B. "EG links", "1. OG"), "wfl_m2": number (Summe der Wohnung, gerundet wie im Dokument), "zimmer": number|null (Wohn- und Schlafraeume, ohne Kueche, Bad, Flur), "wie": string|null (z. B. "wie EG rechts", wenn die Flaeche uebernommen ist)}],',
+      '  "wohnflaeche_gesamt_m2": number (Gesamtwohnflaeche laut Dokument),',
+      '  "bebaute_flaeche_m2": number|null, "umbauter_raum_m3": number|null',
+      '}'
+    ],
+    zahlen: { wohnflaeche_gesamt_m2: [1, 1e6], bebaute_flaeche_m2: [1, 1e6], umbauter_raum_m3: [1, 1e7] }
+  },
+  grundriss: {
+    einleitung: 'Der folgende Text stammt aus Grundrisszeichnungen. Extrahiere nur, was eindeutig beschriftet ist, als JSON. Keine Schaetzung aus Massen.',
+    schema: [
+      '{',
+      '  "geschosse": [{"geschoss": string (z. B. "EG", "1. OG", "DG", "KG"), "raeume": [string] (Raumbezeichnungen wie beschriftet), "flaeche_m2": number|null (nur wenn als Summe beschriftet)}],',
+      '  "zimmer_gesamt": number|null (nur wenn eindeutig zaehlbar)',
+      '}'
+    ],
+    zahlen: { zimmer_gesamt: [0, 500] }
+  },
   marktbericht: {
     einleitung: 'Aus dem folgenden Grundstuecksmarktbericht extrahiere die fuer eine Immobilienbewertung relevanten Daten als JSON.',
     schema: [
@@ -735,17 +806,103 @@ function weitereTypen(text, dateiname, haupt) {
   return aus.sort(function (a, b) { return b.leit - a.leit; }).slice(0, 2).map(function (x) { return x.typ; });
 }
 
+/* v5610dk · Marcel 01.12.2026: „mit den KI-Risiken … dass wir da was Besseres hinbekommen“. Gemessen an einem
+   MFH-Paket: „Baujahr des Waermeerzeugers unklar, Austauschpflicht § 72 GEG“ (der Ausweis nannte 2015),
+   „Keine Leerstandsreserve: alle Einheiten vermietet“, „Keine Gewerbe- oder Sondernutzung“, „Mieterliste
+   inkonsistent“ (war ein Lesefehler), „keine Effizienzklasse“. Deshalb: jedes Risiko braucht ein woertliches
+   Zitat aus DIESEM Dokument, Fehlendes und Binsen sind kein Risiko. risikenPruefen() setzt das im Code durch. */
+const RISIKO_REGELN = [
+  '',
+  'Regeln fuer "risiken" (streng):',
+  '- Nur Risiken, die IN DIESEM Dokument woertlich belegt sind. Jedes Risiko bekommt zusaetzlich "zitat": die belegende Stelle woertlich aus dem Dokument (hoechstens 160 Zeichen).',
+  '- Keine Aussagen ueber Fehlendes oder Unklares ("nicht angegeben", "unklar", "fehlt"), keine Vermutungen, keine Lesefehler als Inkonsistenz.',
+  '- Keine Binsen: Vollvermietung, reine Wohnnutzung, fehlender Einnahmenmix oder fehlende Stellplaetze sind KEIN Risiko.',
+  '- Austauschpflicht nach § 72 GEG nur, wenn das Baujahr des Waermeerzeugers im Dokument steht und mehr als 30 Jahre zurueckliegt.',
+  '- "schwere" nach Kostenfolge: hoch = absehbar fuenfstellig oder Rechtsfolge, mittel = vierstellig oder Verhandlungspunkt, niedrig = Hinweis.',
+  '- Gibt es kein belegtes Risiko: "risiken": [].'
+];
+
 /** Baut den vollständigen Prompt für eine Dokumentart. */
 function baueprompt(typ, text) {
   const s = SCHEMATA[typ];
   if (!s) return null;
+  const mitRisiken = s.schema.join('\n').indexOf('"risiken"') !== -1;
   return []
     .concat(s.einleitung)
     .concat(['Wenn ein Feld nicht auffindbar ist: null. Rate nichts.',
              'Gib keine Namen, Geburtsdaten oder Anschriften von Personen aus (v2210).', '', 'Schema:'])
     .concat(s.schema)
+    .concat(mitRisiken ? RISIKO_REGELN : [])
     .concat(['', 'Antworte NUR mit JSON.', '', 'Dokument:', text])
     .join('\n');
+}
+
+/* v5610dk · Risiken nach der Auslese pruefen: ohne Zitat, das im Dokument steht, ohne Wert; Binsen und
+   Aussagen ueber Fehlendes raus; § 72 GEG nur bei Waermeerzeuger aelter als 30 Jahre. Gibt die verworfenen
+   mit Grund zurueck (nie still verwerfen). */
+function _norm(s) {
+  return String(s || '').toLowerCase().replace(/[„“"'’`´]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9äöü%€,.]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _zitatImText(zitat, textNorm) {
+  const z = _norm(zitat);
+  if (z.length < 8) return false;
+  if (textNorm.indexOf(z) !== -1) return true;
+  /* OCR und Zeilenumbrueche: 80 % der Woerter (ab 3 Zeichen) muessen im Text stehen */
+  const w = z.split(' ').filter(function (x) { return x.length >= 3; });
+  if (w.length < 3) return false;
+  const da = w.filter(function (x) { return textNorm.indexOf(x) !== -1; }).length;
+  return da / w.length >= 0.8;
+}
+const BINSEN = /vollvermiet|alle (einheiten|wohnungen) (sind )?vermietet|keine leerstandsreserve|keine? (gewerbe|sondernutzung)|kein(en)? einnahmenmix|diversifi|ausschlie(ss|ß)lich wohn|keine stellpl/i;
+/* nur Aussagen ueber das DOKUMENT („unklar“, „nicht angegeben“), nicht ueber die Sache - „Erhaltungsruecklage fehlt“ bleibt ein Risiko */
+const FEHLENDES = /\b(unklar|nicht angegeben|nicht ersichtlich|keine angabe|nicht erkennbar|inkonsistent)/i;
+function risikenPruefen(ext, text, jetzt) {
+  const aus = { behalten: [], verworfen: [] };
+  if (!ext || !Array.isArray(ext.risiken)) return aus;
+  const tn = _norm(text);
+  const jahr = (jetzt instanceof Date ? jetzt : new Date()).getFullYear();
+  const bjW = Number(ext.baujahr_waermeerzeuger);
+  ext.risiken.forEach(function (r) {
+    if (!r || typeof r !== 'object') return;
+    const satz = [r.titel, r.beschreibung].join(' ');
+    let grund = null;
+    if (!r.zitat || !_zitatImText(r.zitat, tn)) grund = 'kein woertlicher Beleg im Dokument';
+    else if (BINSEN.test(satz)) grund = 'Binse, kein Risiko';
+    else if (FEHLENDES.test(r.titel || '') ) grund = 'Aussage ueber Fehlendes';
+    else if (/§\s*72|austauschpflicht/i.test(satz) && !(bjW > 1900 && jahr - bjW > 30)) grund = 'Waermeerzeuger nicht aelter als 30 Jahre oder Baujahr nicht im Dokument';
+    if (grund) aus.verworfen.push({ titel: r.titel || '', grund: grund });
+    else aus.behalten.push(r);
+  });
+  return aus;
+}
+
+/* v5610dk · dieselben Regeln fuer die Gesamtauswertung (dokumenteAuswerten): dort gibt es kein Zitat, nur
+   "quelle". Verworfen werden Binsen, Aussagen ueber Fehlendes (Titel) und § 72 GEG, wenn kein gelesener
+   Energieausweis ein Waermeerzeuger-Baujahr aelter als 30 Jahre nennt. Fiel etwas weg, wird risiken_text
+   aus den verbliebenen Risiken neu gesetzt, damit Feld und Liste uebereinstimmen. */
+function auswertungRisikenPruefen(ausw, doks, jetzt) {
+  const out = { auswertung: ausw, verworfen: [] };
+  if (!ausw || !Array.isArray(ausw.risiken)) return out;
+  const jahr = (jetzt instanceof Date ? jetzt : new Date()).getFullYear();
+  let bjW = null;
+  (doks || []).forEach(function (d) { const n = Number(((d && (d.daten || d.extracted)) || {}).baujahr_waermeerzeuger); if (n > 1900 && (bjW == null || n > bjW)) bjW = n; });
+  const SCH = { hoch: 0, mittel: 1, niedrig: 2 };
+  const bleiben = [];
+  ausw.risiken.forEach(function (r) {
+    if (!r || typeof r !== 'object') return;
+    const satz = [r.titel, r.beschreibung].join(' ');
+    let grund = null;
+    if (BINSEN.test(satz)) grund = 'Binse, kein Risiko';
+    else if (FEHLENDES.test(r.titel || '')) grund = 'Aussage ueber Fehlendes';
+    else if (/§\s*72|austauschpflicht/i.test(satz) && !(bjW && jahr - bjW > 30)) grund = 'Waermeerzeuger nicht aelter als 30 Jahre oder Baujahr in keiner Unterlage';
+    if (grund) out.verworfen.push({ titel: r.titel || '', grund: grund }); else bleiben.push(r);
+  });
+  if (out.verworfen.length) {
+    ausw.risiken = bleiben;
+    ausw.risiken_text = bleiben.slice().sort(function (a, b) { return (SCH[a.schwere] == null ? 3 : SCH[a.schwere]) - (SCH[b.schwere] == null ? 3 : SCH[b.schwere]); })
+      .map(function (r) { const s = String(r.beschreibung || '').split(/(?<=\.)\s/)[0]; return '– ' + (r.titel || 'Risiko') + ': ' + s + (r.quelle ? ' (' + r.quelle + ')' : ''); }).join('\n');
+  }
+  return out;
 }
 
 module.exports = {
@@ -754,6 +911,8 @@ module.exports = {
   klassifiziere,
   weitereTypen,   /* v3016 */
   baueprompt,
+  risikenPruefen,   /* v5610dk */
+  auswertungRisikenPruefen,   /* v5610dk */
   typenListe: function () {
     return Object.keys(DOKUMENT_TYPEN).map(function (id) {
       return { id: id, label: DOKUMENT_TYPEN[id].label, extrahierbar: !!SCHEMATA[id] };
