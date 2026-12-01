@@ -3,22 +3,72 @@
 # Domain die Startseite aus (200, aber HTML). Eine Suchmaschine liest das
 # als "keine robots.txt vorhanden" und findet keine Sitemap - die Seite
 # wird dann nur ueber Links gefunden, nicht ueber ihre eigene Struktur.
+#
+# landing-seo-7 · 01.12.2026 · Entscheidung Marcel ("ja mach das"):
+# Such- und Antwortdienste (klassische Suche und KI-Suche mit Quellenangabe)
+# duerfen lesen, reine Trainings-Crawler nicht. Tokens am 01.12.2026 gegen
+# die Dokus der Anbieter geprueft (Google, OpenAI, Anthropic, Perplexity,
+# Apple, Meta, DuckDuckGo, Common Crawl).
+#
+# WICHTIG: ein Crawler folgt NUR der spezifischsten Gruppe, die ihn nennt,
+# nicht zusaetzlich der Gruppe "*". Deshalb stehen die Sperren fuer App,
+# Admin, Entwuerfe und Demos in JEDER erlaubenden Gruppe noch einmal.
+# Wer hier eine Sperre ergaenzt, ergaenzt sie in beiden erlaubenden Bloecken (1 und 2).
+#
+# Anmerkungen:
+# - Google-Extended und Applebot-Extended crawlen nicht selbst, sie steuern
+#   nur die Nutzung fuer das Modelltraining. Die Google-Suche (Googlebot)
+#   bleibt davon unberuehrt. Laut Google wirkt Google-Extended aber auch auf
+#   das Grounding in der Gemini-App und in Vertex AI.
+# - ChatGPT-User, Claude-User und Perplexity-User sind Abrufe auf eine
+#   Nutzerfrage hin. Die Anbieter sagen selbst, dass diese robots.txt nicht
+#   immer beachten. Sie stehen hier trotzdem, damit die Absicht klar ist.
 
+# 1) Alle uebrigen Crawler
 User-agent: *
 Allow: /
-
 # Die Anwendung selbst gehoert nicht in den Index: sie steht hinter der
 # Anmeldung, und jede Adresse dort fuehrt fuer einen Besucher ohne Konto
 # ins Leere.
 Disallow: /app/
 Disallow: /admin/
-
 # Entwuerfe und Demoseiten, die nur zur Abstimmung liegen.
 Disallow: /entwurf-
 Disallow: /demo-
 Disallow: /quickcheck-app.html
 # landing-deal-sprung-1 · alte Startseite, nirgends verlinkt
 Disallow: /alt-original.html
+
+# 2) Suchmaschinen und KI-Suche mit Quellenangabe: ausdruecklich erlaubt
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+User-agent: DuckAssistBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /app/
+Disallow: /admin/
+Disallow: /entwurf-
+Disallow: /demo-
+Disallow: /quickcheck-app.html
+Disallow: /alt-original.html
+
+# 3) Reine Trainings-Crawler: gesperrt
+User-agent: GPTBot
+User-agent: Google-Extended
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
 
 # landing-kern-2 · die Methodik-PDF ist geloescht (Marcel 11.11.2026), kein Eintrag mehr noetig.
 

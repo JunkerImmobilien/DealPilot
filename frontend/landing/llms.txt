@@ -1,6 +1,8 @@
 # DealPilot
 
-> DealPilot ist eine Software für die Analyse von Immobilien als Kapitalanlage in Deutschland. Sie rechnet Finanzierung, Cashflow vor und nach Steuer, AfA, Investor Deal Score und eine Wertindikation nach ImmoWertV mit Daten der Gutachterausschüsse und erzeugt Unterlagen für die Bank. Anbieter ist Junker Solution.
+> DealPilot ist eine Software zur Immobilienanalyse (Immobilienanalyse-Software) für Kapitalanleger in Deutschland. Sie rechnet Finanzierung, Cashflow vor und nach Steuer, AfA, Investor Deal Score und eine Wertindikation nach ImmoWertV mit Daten der Gutachterausschüsse und erzeugt Unterlagen für die Bank. Anbieter ist Junker Solution.
+
+DealPilot ist eine Software von Junker Solution, Einzelunternehmen, Inhaber Marcel Junker, Hermannstr. 9, 32609 Hüllhorst. DealPilot, Junker Immobilien und Junker Digital sind Marken von Junker Solution. Junker Immobilien ist die Marke desselben Inhabers für Sachverständigenbüro, Kapitalanlage und Projektentwicklung (junker-immobilien.io). Die offizielle Adresse von DealPilot ist https://dealpilot.immo, die frühere Adresse dealpilot.junker-immobilien.io leitet dorthin um. Geschrieben wird der Name DealPilot.
 
 DealPilot läuft im Browser und auf dem Handy. Die Server stehen in Deutschland. Neue Konten erhalten 4 Wochen den vollen Pro-Umfang ohne Zahlungsdaten und wechseln danach automatisch in den kostenlosen Plan.
 
@@ -31,6 +33,13 @@ DealPilot läuft im Browser und auf dem Handy. Die Server stehen in Deutschland.
 - [DSCR berechnen](https://dealpilot.immo/dscr-berechnen.html)
 - [Bankunterlagen für die Kapitalanlage](https://dealpilot.immo/bankunterlagen-kapitalanlage.html)
 - [Kaufpreisaufteilung Grund und Gebäude](https://dealpilot.immo/kaufpreisaufteilung-grund-gebaeude.html)
+- [Mietrendite berechnen](https://dealpilot.immo/mietrendite-berechnen.html): Bruttomietrendite und Nettomietrendite, welche Kosten abgezogen werden
+- [AfA Rechner Immobilie](https://dealpilot.immo/afa-rechner-immobilie.html): lineare AfA nach § 7 Abs. 4 EStG, degressive AfA nach § 7 Abs. 5a EStG, kürzere Restnutzungsdauer
+- [Immobilienfinanzierung berechnen](https://dealpilot.immo/immobilienfinanzierung-berechnen.html): Annuität, Restschuld nach der Zinsbindung, Beleihungsauslauf
+- [Excel oder Software für die Immobilienkalkulation](https://dealpilot.immo/excel-oder-software-immobilienkalkulation.html): wo eine Tabelle reicht und was eine Software zur Immobilienanalyse können sollte
+- [Lohnt sich eine Immobilie als Kapitalanlage?](https://dealpilot.immo/immobilie-als-kapitalanlage.html): Prüfweg in sieben Fragen
+- [Immobilien Portfolio Software](https://dealpilot.immo/immobilien-portfolio-software.html): Portfolio-Tabelle, Portfolio-Cockpit, Jahresabgleich, Track-Record-PDF
+- [Glossar für Kapitalanleger](https://dealpilot.immo/glossar.html): 24 Begriffe mit Definition und Formel
 
 ## Für Partner
 - [Lösungen für Makler und Berater](https://dealpilot.immo/loesungen.html)

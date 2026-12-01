@@ -20,36 +20,7 @@
 <meta name="twitter:description" content="Rendite, Cashflow, Steuer und ein amtlich begründeter Wert, mit bankfertiger Unterlage. 4 Wochen Pro kostenlos.">
 <meta name="twitter:image" content="https://dealpilot.immo/assets/og-dealpilot.jpg">
 <!-- landing-kern-1 · Preise aus frontend/js/config.js PRICING (free/starter/investor/pro, monatlich) -->
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DealPilot",
- "applicationCategory":"BusinessApplication","operatingSystem":"Web",
- "url":"https://dealpilot.immo/","image":"https://dealpilot.immo/assets/og-dealpilot.jpg",
- "description":"Software für die Analyse von Immobilien-Investments: Finanzierung, Cashflow, Steuer, Deal Score und Wertindikation nach ImmoWertV mit amtlichen Daten der Gutachterausschüsse, Export für die Bank.",
- "inLanguage":"de","publisher":{"@id":"https://dealpilot.immo/#organisation"},"provider":{"@id":"https://dealpilot.immo/#organisation"},
- "featureList":["Rendite und Cashflow berechnen","Finanzierung und DSCR","Steuer mit AfA und Kaufpreisaufteilung","Investor Deal Score aus 24 Kennzahlen","Wertindikation nach ImmoWertV","Restnutzungsdauer nach Anlage 2 ImmoWertV","Exposé-Import","Bankexport"],
- "offers":[
-  {"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR","description":"1 Objekt, die ersten 4 Wochen mit vollem Pro-Umfang"},
-  {"@type":"Offer","name":"Starter","price":"19.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"19.99","priceCurrency":"EUR","unitCode":"MON"}},
-  {"@type":"Offer","name":"Investor","price":"34.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"34.99","priceCurrency":"EUR","unitCode":"MON"}},
-  {"@type":"Offer","name":"Pro","price":"49.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"49.99","priceCurrency":"EUR","unitCode":"MON"}},
-  {"@type":"Offer","name":"Starter jährlich","price":"219","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"219","priceCurrency":"EUR","unitCode":"ANN"}},
-  {"@type":"Offer","name":"Investor jährlich","price":"384","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"384","priceCurrency":"EUR","unitCode":"ANN"}},
-  {"@type":"Offer","name":"Pro jährlich","price":"549","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"549","priceCurrency":"EUR","unitCode":"ANN"}},
-  {"@type":"Offer","name":"Partner-Plan","price":"99","priceCurrency":"EUR","description":"Für Makler, Sachverständige, Steuerberater und Finanzierer, Kunden- und Teamplätze zubuchbar","priceSpecification":{"@type":"UnitPriceSpecification","price":"99","priceCurrency":"EUR","unitCode":"MON"}}
- ]}
-</script>
 <!-- landing-seo-1 · Betreiber wie im Impressum: Junker Solution, Einzelunternehmen von Marcel Junker, keine Gesellschaft. Keine Bewertungen (es gibt keine erhobenen). -->
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":"https://dealpilot.immo/#organisation","name":"Junker Solution","legalName":"Junker Solution",
-  "description":"Einzelunternehmen von Marcel Junker. DealPilot, Junker Immobilien und Junker Digital sind Marken von Junker Solution.",
-  "url":"https://dealpilot.immo/","logo":"https://dealpilot.immo/assets/dealpilot-logo-2026.png","email":"info@dealpilot.immo",
-  "founder":{"@type":"Person","name":"Marcel Junker"},
-  "address":{"@type":"PostalAddress","streetAddress":"Hermannstr. 9","postalCode":"32609","addressLocality":"Hüllhorst","addressCountry":"DE"},
-  "brand":{"@type":"Brand","name":"DealPilot"}},
- {"@type":"WebSite","@id":"https://dealpilot.immo/#website","url":"https://dealpilot.immo/","name":"DealPilot","inLanguage":"de","publisher":{"@id":"https://dealpilot.immo/#organisation"}}
-]}
-</script>
 <!-- landing-tempo-1 (22.11.2026) · Marcel: „die Seite hat sehr lange Ladezeiten“. Gemessen: die drei Schriften des
      ersten Bildschirms (Überschrift Space Grotesk, Text Inter, Kleinzeilen JetBrains Mono) fragte der Browser erst nach
      allen zwölf Stylesheets an (kalt bei 1,9 s), das Hero-Poster (= größtes Element, LCP) erst mit dem Video-Tag.
@@ -82,6 +53,11 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <link rel="stylesheet" href="landing-deal-sprung.css?v=landing-deal-sprung-1">
 <link rel="stylesheet" href="landing-faecher.css?v=zahlen-raus-1"><!-- landing-faecher-1 · Streifen, Riss, Startbahn „Fächer“, Videothek als Slider · landing-faecher-2 Gesamturteil, Datenbasis, Partnerkarten -->
 <link rel="stylesheet" href="seo.css?v=landing-seo-5">
+<!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dealpilot.immo/#organisation","name":"Junker Solution","legalName":"Junker Solution","description":"Einzelunternehmen von Marcel Junker. DealPilot, Junker Immobilien und Junker Digital sind Marken von Junker Solution. DealPilot ist die Software zur Immobilienanalyse, Junker Immobilien die Marke desselben Inhabers für Sachverständigenbüro, Kapitalanlage und Projektentwicklung.","url":"https://dealpilot.immo/","logo":"https://dealpilot.immo/assets/dealpilot-logo-2026.png","email":"info@dealpilot.immo","founder":{"@id":"https://dealpilot.immo/#marcel-junker"},"address":{"@type":"PostalAddress","streetAddress":"Hermannstr. 9","postalCode":"32609","addressLocality":"Hüllhorst","addressCountry":"DE"},"brand":[{"@type":"Brand","name":"DealPilot"},{"@type":"Brand","name":"Junker Immobilien","url":"https://junker-immobilien.io/"},{"@type":"Brand","name":"Junker Digital"}],"sameAs":["https://junker-immobilien.io/"]},{"@type":"Person","@id":"https://dealpilot.immo/#marcel-junker","name":"Marcel Junker","jobTitle":"Inhaber","worksFor":{"@id":"https://dealpilot.immo/#organisation"}},{"@type":"WebSite","@id":"https://dealpilot.immo/#website","url":"https://dealpilot.immo/","name":"DealPilot","inLanguage":"de","publisher":{"@id":"https://dealpilot.immo/#organisation"}},{"@type":"SoftwareApplication","@id":"https://dealpilot.immo/#software","name":"DealPilot","alternateName":"Dealpilot","applicationCategory":"BusinessApplication","applicationSubCategory":"Software zur Immobilienanalyse","operatingSystem":"Web","url":"https://dealpilot.immo/","image":"https://dealpilot.immo/assets/og-dealpilot.jpg","inLanguage":"de","description":"Software zur Immobilienanalyse für Kapitalanleger: Rendite, Finanzierung, Cashflow vor und nach Steuer, Investor Deal Score und Wertindikation nach ImmoWertV mit amtlichen Daten der Gutachterausschüsse, Export für die Bank. Eine Software von Junker Solution.","publisher":{"@id":"https://dealpilot.immo/#organisation"},"provider":{"@id":"https://dealpilot.immo/#organisation"},"creator":{"@id":"https://dealpilot.immo/#organisation"},"featureList":["Rendite und Cashflow berechnen","Finanzierung und DSCR","Steuer mit AfA und Kaufpreisaufteilung","Investor Deal Score aus 24 Kennzahlen","Wertindikation nach ImmoWertV","Restnutzungsdauer nach Anlage 2 ImmoWertV","Exposé-Import","Portfolio-Cockpit","Bankexport"],"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR","description":"1 Objekt, die ersten 4 Wochen mit vollem Pro-Umfang"},{"@type":"Offer","name":"Starter","price":"19.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"19.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Investor","price":"34.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"34.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Pro","price":"49.99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"49.99","priceCurrency":"EUR","unitCode":"MON"}},{"@type":"Offer","name":"Starter jährlich","price":"219","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"219","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Investor jährlich","price":"384","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"384","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Pro jährlich","price":"549","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"549","priceCurrency":"EUR","unitCode":"ANN"}},{"@type":"Offer","name":"Partner-Plan","price":"99","priceCurrency":"EUR","priceSpecification":{"@type":"UnitPriceSpecification","price":"99","priceCurrency":"EUR","unitCode":"MON"},"description":"Für Makler, Sachverständige, Steuerberater und Finanzierer, Kunden- und Teamplätze zubuchbar"}]},{"@type":"WebPage","@id":"https://dealpilot.immo/#webseite","url":"https://dealpilot.immo/","name":"Immobilien-Investment-Software: Rendite &amp; Wert","description":"Immobilien-Investment-Software für Kapitalanleger: Rendite und Cashflow berechnen, Steuer planen, Wert nach ImmoWertV prüfen. 4 Wochen Pro kostenlos.","inLanguage":"de","isPartOf":{"@id":"https://dealpilot.immo/#website"},"about":{"@id":"https://dealpilot.immo/#software"},"publisher":{"@id":"https://dealpilot.immo/#organisation"}}]}
+</script>
+<!-- landing-seo-7:schema-ende -->
 </head><body>
 
 <svg style="display:none" aria-hidden="true">
@@ -776,7 +752,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <script src="dp2-inhalt.js?v=landing-vivi-1"></script>
 <script src="dp2-module.js?v=landing-module-2"></script>
 <!-- dp2-ablauf.js abgeloest durch demo-wechsel.js (v1588) -->
-<script src="dp2.js?v=landing-zaehlen-4"></script>
+<script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-1b"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
 <script src="dp2-kern.js?v=landing-hero-handy-1"></script>
