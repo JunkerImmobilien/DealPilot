@@ -146,9 +146,12 @@
           '</label>' +
 
           // v428: Newsletter-Opt-in (freiwillig, default AUS)
-          '<label style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 6px;cursor:pointer;font-size:12px;line-height:1.5;color:rgba(250,246,232,0.70)">' +
+          /* v5630 · Wortlaut nach Marcel 01.12.2026. Bis v5629 kam das Häkchen nie an:
+             RegisterSchema (registerWithVerify.js) kannte das Feld nicht. Derselbe Satz
+             steht als TEXT in backend/src/services/newsletterService.js (Protokoll). */
+          '<label id="dp-reg-newsletter-label" style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 6px;cursor:pointer;font-size:12px;line-height:1.5;color:rgba(250,246,232,0.80)">' +
             '<input type="checkbox" id="dp-reg-newsletter" style="width:17px;height:17px;margin-top:1px;accent-color:var(--wl-c9a84c, #C9A84C);flex-shrink:0">' +
-            '<span>Ich möchte gelegentlich Produkt-News, Tipps und Angebote zu DealPilot per E-Mail erhalten. <em style="opacity:.8">(Freiwillig, jederzeit abbestellbar.)</em></span>' +
+            '<span>Ja, ich möchte Neuigkeiten, Tipps und Angebote von DealPilot per E-Mail erhalten. Abmelden geht jederzeit mit einem Klick. <em style="opacity:.8">(Freiwillig)</em></span>' +
           '</label>' +
 
           '<button class="auth-btn-v39" id="dp-reg-submit" type="button" disabled style="opacity:0.45;cursor:not-allowed">' +

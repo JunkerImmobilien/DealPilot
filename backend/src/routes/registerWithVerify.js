@@ -27,6 +27,7 @@ const userService = require('../services/userService');
 const emailVerifyService = require('../services/emailVerifyService');
 const mailerService = require('../services/mailerService');
 const verifyMailTemplate = require('../services/verifyMailTemplate'); // v627-verify-backend
+const newsletterService = require('../services/newsletterService');   // v5630
 const resellerBrandLookup = require('../services/resellerBrandLookup'); // W21-wire
 const objectService = require('../services/objectService');
 const jwtUtil = require('../utils/jwt');
@@ -58,7 +59,10 @@ const RegisterSchema = z.object({
   name: z.string().trim().min(2, 'Name zu kurz').max(100, 'Name zu lang'),
   email: z.string().trim().toLowerCase().email('Ungültige E-Mail-Adresse').max(200),
   password: z.string().min(10, 'Passwort muss mindestens 10 Zeichen haben').max(128),
-  hp: z.string().optional()  // Honeypot
+  hp: z.string().optional(),  // Honeypot
+  /* v5630 · Häkchen „Neuigkeiten und Angebote per E-Mail“. Stand seit v428 im
+     Fenster und wurde mitgeschickt, zod warf das unbekannte Feld still weg. */
+  newsletter: z.boolean().optional()
 });
 
 router.post('/register-with-verify', registerLimiter, async (req, res) => {
@@ -76,6 +80,7 @@ router.post('/register-with-verify', registerLimiter, async (req, res) => {
   }
 
   const { name, email, password: plainPassword } = parsed;
+  const wantsNews = parsed.newsletter === true;   /* v5630 */
   const baseUrl = process.env.FRONTEND_BASE_URL || 'https://dealpilot.junker-immobilien.io';
 
   try {
@@ -132,6 +137,15 @@ router.post('/register-with-verify', registerLimiter, async (req, res) => {
     );
     const user = r.rows[0];
 
+    /* v5630 · Einwilligung speichern und mit Wortlaut protokollieren.
+       Wirksam für den Versand erst mit bestätigter Adresse (Double-Opt-in). */
+    if (wantsNews) {
+      try {
+        await newsletterService.setzen({ userId: user.id, an: true, quelle: 'registrierung',
+          userAgent: req.headers['user-agent'] });
+      } catch (e) { console.error('[register-verify] Newsletter-Einwilligung fehlgeschlagen:', e.message); }
+    }
+
     /* v3316 · Testphase auch auf DIESEM Weg (Marcel 11.11.2026: Landing verspricht an jedem Knopf
        „4 Wochen voller Pro-Umfang“). Die App registriert ueber diese Route mit eigenem INSERT -
        userService.createUser (der „einzige Trichter“) wird hier NICHT durchlaufen, deshalb bekam
@@ -169,8 +183,8 @@ router.post('/register-with-verify', registerLimiter, async (req, res) => {
         fromName: _brand ? _brand.name : undefined,                 /* v3299 · Absendername des Partners */
         replyTo: (_brand && _brand.supportEmail) || undefined,      /* v3299 */
         subject: verifyMailTemplate.subject(),
-        text: verifyMailTemplate.renderVerifyText(firstName, verifyUrl, _brand),
-        html: verifyMailTemplate.renderVerifyMail(firstName, verifyUrl, _brand)
+        text: verifyMailTemplate.renderVerifyText(firstName, verifyUrl, _brand, { newsletter: wantsNews }),
+        html: verifyMailTemplate.renderVerifyMail(firstName, verifyUrl, _brand, { newsletter: wantsNews })
       });
       console.log('[register-verify] Verify-Mail gesendet an:', email);
     } catch (e) {
@@ -265,7 +279,7 @@ router.post('/resend-verify', resendLimiter, async (req, res) => {
       return res.json(neutral);
     }
     const r = await query(
-      'SELECT id, email, name, email_verified_at FROM users WHERE email = $1 AND deleted_at IS NULL',
+      'SELECT id, email, name, email_verified_at, newsletter_consent FROM users WHERE email = $1 AND deleted_at IS NULL',
       [email]
     );
     /* Unbekannt, oder schon bestaetigt: beides beantwortet derselbe Satz. */
@@ -284,8 +298,8 @@ router.post('/resend-verify', resendLimiter, async (req, res) => {
       fromName: _brand ? _brand.name : undefined,                   /* v3299 */
       replyTo: (_brand && _brand.supportEmail) || undefined,        /* v3299 */
       subject: verifyMailTemplate.subject(),
-      text: verifyMailTemplate.renderVerifyText(firstName, verifyUrl, _brand),
-      html: verifyMailTemplate.renderVerifyMail(firstName, verifyUrl, _brand)
+      text: verifyMailTemplate.renderVerifyText(firstName, verifyUrl, _brand, { newsletter: !!user.newsletter_consent }),
+      html: verifyMailTemplate.renderVerifyMail(firstName, verifyUrl, _brand, { newsletter: !!user.newsletter_consent })
     });
     console.log('[resend-verify] Verify-Mail erneut gesendet an:', email);
     return res.json(neutral);
@@ -332,10 +346,20 @@ router.get('/verify-email', async (req, res) => {
 
        COALESCE, damit ein zweiter Klick auf denselben Link den ersten
        Zeitpunkt nicht ueberschreibt. */
+    /* v5630 · Double-Opt-in: beim ERSTEN Bestätigen die Einwilligung als bestätigt protokollieren. */
+    let _warUnbestaetigt = false;
+    try {
+      const _v = await query('SELECT email_verified_at FROM users WHERE id = $1', [userId]);
+      _warUnbestaetigt = !!(_v.rows[0] && !_v.rows[0].email_verified_at);
+    } catch (e) { /* nicht kritisch */ }
     await query(
       'UPDATE users SET is_active = TRUE, email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = $1',
       [userId]
     );
+    if (_warUnbestaetigt) {
+      try { await newsletterService.bestaetigt({ userId, userAgent: req.headers['user-agent'] }); }
+      catch (e) { console.error('[verify-email] Newsletter-Bestätigung nicht protokolliert:', e.message); }
+    }
 
     // Free-Plan zuweisen falls nicht schon zugewiesen
     // (Subscriptions-Tabelle: insert wenn nicht existiert)

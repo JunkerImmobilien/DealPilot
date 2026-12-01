@@ -15,7 +15,8 @@ const router = express.Router();
 const registerSchema = z.object({
   email: z.string().email('Invalid email address').max(255),
   password: z.string().min(10, 'Password must be at least 10 characters').max(128),
-  name: z.string().min(1, 'Name is required').max(255).trim()
+  name: z.string().min(1, 'Name is required').max(255).trim(),
+  newsletter: z.boolean().optional()   /* v5630 */
 });
 
 const loginSchema = z.object({
@@ -57,6 +58,13 @@ router.post('/register', validate({ body: registerSchema }), async (req, res, ne
       plainPassword: password,
       name
     });
+    /* v5630 · Einwilligung über dieselbe Stelle wie register-with-verify (mit Protokoll). */
+    if (req.body.newsletter === true) {
+      try {
+        await require('../services/newsletterService').setzen({ userId: user.id, an: true,
+          quelle: 'registrierung', userAgent: req.headers['user-agent'] });
+      } catch (e) { console.error('[register] Newsletter-Einwilligung fehlgeschlagen:', e.message); }
+    }
 
     /* v1185: hier stand eine zweite Kopie der Trial-Vergabe mit eigener
        Tagezahl. Sie lief im Normalfall leer (createUser vergibt bereits,

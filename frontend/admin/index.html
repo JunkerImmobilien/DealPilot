@@ -142,9 +142,14 @@
             <option value="operational">Betrieb / Wartung (alle aktiven Nutzer)</option>
             <option value="newsletter">Newsletter (nur Opt-ins)</option>
           </select></label>
+          <label>Vorlage<br><select id="bc-vorlage" onchange="if(window._bcVorlage)window._bcVorlage(this.value)">
+            <option value="">– keine –</option>
+            <option value="blackweek">Black Week (Code BLACKFRIDAY26, bis 06.12.)</option>
+          </select></label>
           <div>Empfänger: <strong id="bc-count">…</strong></div>
         </div>
-        <div id="bc-newsletter-warn" style="display:none;color:#B86250;font-size:13px;margin-bottom:10px;">Noch keine Newsletter-Opt-ins vorhanden — die Einwilligung wird beim Registrieren aktuell nicht erfasst (separater kleiner Schritt).</div>
+        <div id="bc-newsletter-warn" style="display:none;color:#B86250;font-size:13px;margin-bottom:10px;">Noch keine Empfänger: Newsletter geht nur an Nutzer mit Häkchen bei der Registrierung (oder Schalter in den Einstellungen) UND bestätigter E-Mail-Adresse.</div>
+        <div id="bc-werbung-warn" style="display:none;color:#B86250;font-size:13px;margin-bottom:10px;">Das sieht nach Werbung aus (Rabatt, Code, Aktion). Werbung geht nur im Modus Newsletter, der Server lehnt sie im Betriebsmodus ab.</div>
         <label>Betreff<br><input type="text" id="bc-subject" style="width:100%;padding:8px;box-sizing:border-box;"></label>
         <label style="display:block;margin-top:10px;">Text<br><div id="bc-editor-host"></div><textarea id="bc-body" rows="9" style="width:100%;padding:8px;box-sizing:border-box;"></textarea></label>
         <div id="bc-op-confirm-box" style="margin-top:10px;">
@@ -547,7 +552,7 @@
 <script src="js/admin-auth.js?v=197"></script>
 <script src="js/admin-charts.js?v=197"></script>
 <script src="js/bc-editor.js?v=780d"></script>
-    <script src="js/admin-app.js?v=v3580"></script>
+    <script src="js/admin-app.js?v=v5630"></script>
     <script src="js/admin-audit-tools.js?v=802"></script> <!-- v802-audit-tools-js -->
     <script src="js/admin-stats.js?v=800"></script> <!-- v800-stats-js -->
     <script src="js/dp-rich-editor.js?v=802"></script> <!-- v802-rich-editor-js -->

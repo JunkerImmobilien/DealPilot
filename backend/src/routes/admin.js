@@ -1620,14 +1620,16 @@ router.post('/broadcast/send', requireAdmin, async (req, res) => {
     if (!b.subject || !b.body) return res.status(400).json({ error: 'Betreff/Text fehlt' });
     const r = await broadcastService.createAndSend({ adminLabel: b.adminLabel, mode: mode, subject: b.subject, bodyText: b.body, asHtml: !!b.html });
     res.json(r);
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { res.status(e.status || 500).json({ error: e.message, code: e.code }); }   /* v5630 · 400 bei Werbung im Betriebsmodus */
 });
 
 router.post('/broadcast/preview', requireAdmin, async (req, res) => {
   try {
     const b = req.body || {};
     const mode = (b.mode === 'newsletter') ? 'newsletter' : 'operational';
-    res.json({ html: broadcastService.buildHtml(b.subject || '', b.body || '', mode, !!b.html) });
+    res.json({ html: broadcastService.buildHtml(b.subject || '', b.body || '', mode, !!b.html)
+      .split(broadcastService.ABMELDE_PLATZHALTER).join('#'),   /* v5630 */
+      werbung: mode === 'operational' && broadcastService.istWerbung(b.subject, b.body) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 }); // v778e-preview
 
