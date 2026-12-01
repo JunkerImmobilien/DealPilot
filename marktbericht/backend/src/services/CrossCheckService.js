@@ -1648,7 +1648,12 @@ export const CrossCheckService = {
         z.herkunft_je_wohnung = z.herkunft;
         if (innerhalb) { z.jahr = z.ist_jahr; z.qm = z.ist_qm; z.differenz_jahr = 0; z.herkunft = 'ist_im_band'; }
         else {
-          z.jahr = marktJ(z); z.qm = r2m(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm);
+          /* v5622b · rohertrag_ausserhalb 'bandgrenze' (Bochum, GMB 2026 S. 80): ausserhalb der Toleranz die
+             Bandgrenze statt der Marktmiete - Ist des Hauses auf [unten, oben] gekappt, je Wohnung anteilig. */
+          if (_mAns.rohertrag_ausserhalb === 'bandgrenze' && istS > 0) {
+            const ziel = Math.min(Math.max(istS, untenS), obenS);
+            z.jahr = Math.round(z.ist_jahr * ziel / istS); z.qm = r2m(z.wfl > 0 ? z.jahr / 12 / z.wfl : z.ist_qm);
+          } else { z.jahr = marktJ(z); z.qm = r2m(z.band && z.band.anker_qm > 0 ? z.band.anker_qm : _refQm); }
           z.differenz_jahr = z.ist_jahr - z.jahr;
           z.herkunft = z.differenz_jahr > 0 ? 'ueber_band' : (z.differenz_jahr < 0 ? 'unter_band' : 'ist_im_band');
         }

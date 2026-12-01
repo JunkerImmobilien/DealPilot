@@ -18698,6 +18698,7 @@
    "objektgroesse_qm": 182,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -18754,6 +18755,7 @@
    "objektgroesse_qm": 130,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -18810,6 +18812,7 @@
    "objektgroesse_qm": 274,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -18866,6 +18869,7 @@
    "objektgroesse_qm": 465,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -18922,6 +18926,7 @@
    "objektgroesse_qm": 410,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -18978,6 +18983,7 @@
    "objektgroesse_qm": 1325,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -19034,6 +19040,7 @@
    "objektgroesse_qm": 985,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -19090,6 +19097,7 @@
    "objektgroesse_qm": 1397,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -19146,6 +19154,7 @@
    "objektgroesse_qm": 79,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
@@ -19202,6 +19211,7 @@
    "objektgroesse_qm": 59,
    "bezug": "AGVGA.NRW / ImmoWertV Anlage 3",
    "rohertrag_toleranz_pct": 20,
+   "rohertrag_ausserhalb": "bandgrenze",
    "rohertrag_toleranz_art": "anker",
    "rohertrag_pruefebene": "objekt",
    "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2026 (Berichtsjahr 2025) des Ausschusses, Modell der Liegenschaftszinssätze, PDF-Seite 80 (https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_10300_2026.pdf): Miete: „Sind tatsächliche Mieten erfasst und weichen diese um weniger als 20% von den ortsüblichen Mieten ab, so werden diese zur Berechnung des Rohertrages herangezogen. Weichen die tatsächlichen Mieten um mehr als 20% von den ortsüblichen Mieten ab, so wird der Wert der ortsüblichen Miete mit +/-20% angesetzt.“ Toleranz ausdrücklich; außerhalb setzt Bochum die Bandgrenze (ortsübliche Miete ± 20 %) an, nicht die ortsübliche Miete selbst. Einordnung: ± 20 %. Prüfebene abgeleitet, nicht ausdrücklich: das Modell prüft die Miete des einzelnen Kauffalls, also je Objekt; eine Prüfung je Mietverhältnis nennt es nicht. Grundlage ist das AGVGA-NRW-Modell zur Ableitung von Liegenschaftszinssätzen, das selbst keine Toleranz beziffert (tatsächliche Mieten „auf ihre Marktüblichkeit/Nachhaltigkeit zu prüfen“). Gelesen 01.12.2026."
