@@ -46405,3 +46405,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Was:** 40 weitere Raster (plus Nürnberg) nur lokal gelesen, Basistabellen im Tabellenmodus nachgelesen, regionale und Form-Ableitung neu (beta 0,5, k 0,993).
 - **Nachweis:** dicht 7,32 → 6,81 %, Standard 6,20 → 6,17 % (309 Städte). Prüfer wie v5627 RC 0.
 - **Rest:** M6-Rest (Magdeburg, Zwickau, Brandenburg, Puchheim, Nordhorn, Hildesheim, Passau, Friedrichshafen, Greifswald, Schwäbisch Gmünd) nicht lesbar, Gründe in wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 nachts — landing-seo-7 SEO/GEO: KI-Crawler, sechs Ratgeberseiten, Glossar, eine Entität
+- **Was:** robots.txt in drei Gruppen (Suche und KI-Suche erlaubt, Trainings-Crawler gesperrt, Sperren in jeder erlaubenden Gruppe), sieben neue Landing-Seiten mit Titelbild, JSON-LD einheitlich auf #organisation, #software, #website, #marcel-junker, WebPage und BreadcrumbList auf elf Seiten, llms.txt mit Markenbeziehung, KI-Referrer vor Suchmaschinen im Zählskript, tools/sitemap-lastmod.mjs, tools/landing-schema-pruefen.mjs, GEO-Monitoring-Konzept.
+- **Commit:** staging 204bc8776, 30c04a3fa · main (Cherry-Pick, kein Merge staging → main) 5d293542c, 95a915279. Prod per git pull (Landing volume-mounted, kein Rebuild).
+- **Nachweis:** landing-schema-pruefen --basis auf Staging und Prod 248 Punkte sauber, robots/sitemap/llms 200, neue Seiten 200 mit Canonical und lesbarem JSON-LD, landing-zaehlen 107 grün, faq-schema RC 0, buster-ebenen sauber, 390/1440 px ohne Überbreite. Lighthouse mobil Prod: Startseite 75 (LCP 6,2 s), dscr 97, mietrendite 96.
+- **Rest:** LCP Startseite (Rückfrage vor Umbau), eigener GEO-Lauf, externe Schritte Marcel (Bing Webmaster Tools, Search-Console-Adressänderung, Bewertungsportale, Social-Profile für sameAs), Entscheidung Google-Extended (sperrt auch Gemini-Grounding).

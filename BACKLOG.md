@@ -4957,6 +4957,8 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **01.12.2026 · landing-seo-7 SEO/GEO (Prod, main 5d293542c, 95a915279):** robots.txt mit erlaubten KI-Suchcrawlern und gesperrten Trainings-Crawlern, sechs Ratgeberseiten (Mietrendite, AfA, Finanzierung, Excel oder Software, Kapitalanlage, Portfolio) und Glossar (24 Begriffe), eine Entität im JSON-LD (#organisation Junker Solution, #software DealPilot), WebPage und Breadcrumb auf elf Seiten, llms.txt, Sitemap-lastmod aus git (tools/sitemap-lastmod.mjs), Prüfer tools/landing-schema-pruefen.mjs, GEO-Monitoring (Dateien/Konzepte/GEO-Monitoring.md). Offen: erster eigener GEO-Lauf, LCP Startseite 6,2 s (Rückfrage), externe Schritte Marcel (Bing, Adressänderung, Bewertungsportale, Social-Profile), Entscheidung Google-Extended.
+
 - **01.12.2026 · v5630 Newsletter-Einwilligung (Prod e5e087c11):** Häkchen bei der Registrierung kommt an (vorher still verworfen), Double-Opt-in, Abmeldelink mit List-Unsubscribe, Schalter in Einstellungen, Werbesperre im Betriebsmodus, Admin-Vorlage Black Week. Prüfer newsletter-einwilligung-pruefen 51/51. Offen: 0 Empfänger, Versand nur durch Marcel.
 
 - **30.11.2026 · W- Wunsch Portfolio-Strategie, erledigt · v5450a2 Angebotswert immer daneben (Prod 1.0.281):** Feld `angebotswert` in `cross_check`, GET /objects/history und Schnittstelle `marktbericht.verlauf[]`, auch neben amtlichem Wert, mit Abweichung zum amtlichen und zum führenden Wert. Führendes Verfahren unverändert. Commits staging `efc4c4d86`, Prod `5a705921a` + `8d174ba87`. Offen bei Marcel: Zeile zur Plausibilisierung im Profi-Bericht ja/nein.
