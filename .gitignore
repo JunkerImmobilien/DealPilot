@@ -98,3 +98,6 @@ frontend/landing/medien/
 # messe-schleife-1 · Clips der Messe-Schleife (Ausschnitte der Videoreihe) liegen wie
 # die Videothek NUR auf dem Server (scp), nie im Git.
 frontend/messe-schleife/clips/
+
+# M7 (01.12.2026): Raster gesperrter Mietspiegel nur lokal, nie in ein Remote (Speicherverbot der Herausgeber)
+Dateien/Mietspiegel-Kalibrierung/

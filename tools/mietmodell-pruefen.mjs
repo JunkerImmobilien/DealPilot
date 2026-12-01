@@ -14,6 +14,10 @@
       Tabellenwerte (Gegenprobe: ein Feld mittel bzw. tabelle wird rot), nur Gemeinde-Gruppen a und c, eigener
       Faktor = Quotient, nach außen kein Stadt- oder Herausgebername
    F  Kennzeichnung bis zur Oberfläche: Haus-Check (vglAus kalibrierung_text), Wertkern-Etikett, Landing-Texte
+   K  M7 · Kalibrier-Raster gesperrter Gemeinde-Mietspiegel (nur lokal in Dateien/Mietspiegel-Kalibrierung/raster, nie in git,
+      nur Kalibrierung, nie Ausgabe, kein Laufzeit-Code
+      liest sie) und Formkorrektur (naeherung-form.json: nur übernommen, wenn dichtes UND Standardraster besser; Gegenprobe
+      neutrale Form = ohne Form; Wirkung wie abgeleitet)
    RC 0 = sauber. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -78,15 +82,20 @@ const gAgs = Object.keys(reg.gemeinde || {});
 let gFehl = [];
 for (const a of gAgs) {
   if (!zgs[a]) continue;
-  const z = zl(zgs[a]), name = werte[a].gemeinde, ersteller = String((werte[a].quelle && werte[a].quelle.dokument) || '');
+  /* M7 · gesperrte Gemeinde aus werte/ oder aus kalibrierung/ (Speicherverbot mit Raster) */
+  const wq = werte[a] || (fs.existsSync(path.join(R.KAL_ORDNER, a + '.json')) ? JSON.parse(fs.readFileSync(path.join(R.KAL_ORDNER, a + '.json'), 'utf8')) : null);
+  if (!wq) continue;
+  const z = zl(zgs[a]), name = wq.gemeinde, ersteller = String((wq.quelle && wq.quelle.dokument) || '');
   for (const [bj, wfl] of [[1965, 50], [1975, 70], [1995, 90]]) {
     const r = N.naeherungFuer(p, z, { ags: a, baujahr: bj, wfl });
-    const basis = N.naeherungFuer({ modell: 'klassen_faktor', faktor: 1 }, z, { baujahr: bj, wfl }).qm;
+    const basis = N.naeherungFuer({ modell: 'klassen_faktor', faktor: 1, form: p.form }, z, { baujahr: bj, wfl }).qm;   /* M7 · Modell samt Formkorrektur */
     const aussen = JSON.stringify({ text: r.text, rechnung: r.rechnung, text_detail: r.text_detail, kalibrierung: r.kalibrierung, hinweise: r.hinweise });
-    const zelle = W.mietspiegelWerteFuer(werte[a], { baujahr: bj, wfl });
+    const zelle = W.mietspiegelWerteFuer(wq, { baujahr: bj, wfl });
     const istModell = Math.abs(r.qm - Math.round(basis * reg.gemeinde[a].f * 100) / 100) <= 0.011;
     const kopie = zelle && zelle.mittel > 0 && Math.abs(r.qm - zelle.mittel) < 0.005 && !istModell;
-    const nameDrin = name && aussen.toLowerCase().includes(R.normName(name)) || (ersteller && aussen.includes(ersteller));
+    /* M7 · ganze Wörter wie in H (Essen steckt sonst in „gemessene“) */
+    const nmG = R.normName(name), woerterG = aussen.toLowerCase().split(/[^a-zäöüß0-9-]+/);
+    const nameDrin = name && (nmG.includes(' ') ? aussen.toLowerCase().includes(nmG) : woerterG.includes(nmG)) || (ersteller && aussen.includes(ersteller));
     if (!r.kalibrierung || r.kalibrierung.stufe !== 'gemeinde' || nameDrin || kopie || !istModell) gFehl.push(a + '@' + bj + '/' + wfl);
   }
 }
@@ -124,6 +133,41 @@ wahr('F Wertkern-Etikett nennt die Kalibrierung', /n\.kalibrierung\.text/.test(s
 wahr('F Landing Deal-Check zeigt kalibrierung_text', /vg\.kalibrierung_text/.test(src('frontend/landing/dp2-dealcheck.js')));
 wahr('F Haus-Check-Kern übernimmt kalibrierung_text', /vergleichsmiete\.kalibrierung_text/.test(src('frontend/js/eigennutzer-kern.js')));
 wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('marktbericht/backend/src/lib/mietspiegel/naeherung.js')));
+
+/* ── K · M7 01.12.2026 · Kalibrier-Raster (Marcel: „mach das wir dürfen auch speichern“) und Formkorrektur ── */
+{
+  const KD = R.KAL_ORDNER;   /* nur lokal, nie im Remote */
+  const kal = fs.existsSync(KD) ? fs.readdirSync(KD).filter((f) => /^\d{8}\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(KD, f), 'utf8'))) : [];
+  wahr('K Kalibrier-Raster vorhanden (' + kal.length + ', nur lokal unter Dateien/Mietspiegel-Kalibrierung, sonst laufen A und K nur dort)', kal.length > 0);
+  const getrackt = (() => { try { return require('node:child_process').execFileSync('git', ['ls-files', '--', 'Dateien/Mietspiegel-Kalibrierung', 'marktbericht/backend/src/lib/mietspiegel/kalibrierung'], { cwd: WURZEL, encoding: 'utf8' }).trim(); } catch (e) { return 'git-fehler'; } })();
+  wahr('K kein Raster in git (nie in ein Remote, Speicherverbot der Herausgeber)', getrackt === '' && /Dateien\/Mietspiegel-Kalibrierung\//.test(fs.readFileSync(path.join(WURZEL, '.gitignore'), 'utf8')), getrackt);
+  wahr('K jedes Raster trägt den Vermerk „nur Kalibrierung, nie Ausgabe“', kal.every((w) => /NUR KALIBRIERUNG/.test(w.nutzung || '') && /nie Ausgabe/.test(w.nutzung || '')));
+  wahr('K nur Gemeinde-Gruppen a und c, nie Verband', kal.every((w) => /^[ac]$/.test(w.gruppe || '')));
+  wahr('K kein Raster zugleich in werte/ (sonst läge es in der Route)', kal.every((w) => !fs.existsSync(path.join(MS, 'werte', w.ags + '.json'))));
+  const quellen = ['routes', 'services', 'lib'].flatMap((d) => { const out = []; const lauf = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) lauf(q); else if (/\.(m?js)$/.test(e.name)) out.push(q); } }; lauf(path.join(WURZEL, 'marktbericht/backend/src', d)); return out; });
+  const leser = quellen.filter((q) => /['"`/]kalibrierung['"`/]/.test(fs.readFileSync(q, 'utf8')));
+  wahr('K kein Laufzeit-Code liest kalibrierung/ (nur tools/)', leser.length === 0, leser.map((q) => path.relative(WURZEL, q)).join(','));
+  const kalQ = alle.filter((s) => s.raster);
+  wahr('K Raster gehen mit Rasterpunkten in die Kalibrierung ein', kalQ.length === kal.length && kalQ.every((s) => s.punkte.length >= 6), kalQ.length + '/' + kal.length);
+  /* Formkorrektur */
+  const fd = JSON.parse(fs.readFileSync(path.join(MS, 'naeherung-form.json'), 'utf8'));
+  const fm = fd.form;
+  const gl = fd.guete_leave_one_out || {};
+  const gew = fm && (gl.varianten || []).find((v) => v.beta === fm.beta && v.mitKlasse === (Object.keys(fm.klassen || {}).length > 0));
+  wahr('K Formkorrektur nur, wenn dichtes UND Standardraster besser (Leave-one-Familie-out)', !fm || (gew && gew.dicht.median_pct < gl.heute.dicht.median_pct && gew.standard.median_pct < gl.heute.standard.median_pct), JSON.stringify({ heute: gl.heute && gl.heute.dicht, gew: gew && gew.dicht }));
+  wahr('K Formparameter plausibel (beta 0,4–1, k 0,8–1,25, Klassen 0,8–1,25)', !fm || (fm.beta >= 0.4 && fm.beta <= 1 && fm.k > 0.8 && fm.k < 1.25 && Object.values(fm.klassen).every((v) => v > 0.8 && v < 1.25)));
+  wahr('K Formdatei ohne Stadt- oder Herausgebernamen', !kal.some((w) => JSON.stringify(fd).toLowerCase().includes(R.normName(w.gemeinde))) && !/"ags"|gemeinde"/.test(JSON.stringify(fd.form || {})));
+  const zl = [{ dimension: 'gesamt', auspraegung: 'INSGESAMT', wert: 7 }, { dimension: 'baujahr', auspraegung: 'BAU1970B1979', wert: 6.6 }, { dimension: 'flaeche', auspraegung: 'WFL060B079', wert: 6.8 }];
+  const pOhne = { modell: 'klassen_faktor', faktor: 1.1 };
+  const r0 = N.naeherungFuer(pOhne, zl, { baujahr: 1975, wfl: 70 });
+  const rNeutral = N.naeherungFuer({ ...pOhne, form: { beta: 1, k: 1, klassen: {} } }, zl, { baujahr: 1975, wfl: 70 });
+  wahr('K Gegenprobe: neutrale Form (beta 1, k 1, keine Klasse) rechnet wie ohne Form', r0.qm === rNeutral.qm, r0.qm + ' / ' + rNeutral.qm);
+  const rK = N.naeherungFuer({ ...pOhne, form: { beta: 0.6, k: 1, klassen: { 'BAU1970B1979|WFL060B079': 1.05 } } }, zl, { baujahr: 1975, wfl: 70 });
+  const soll = Math.round(6.6 * 6.8 / 7 * Math.pow(6.8 / 7, -0.4) * 1.05 * 1.1 * 100) / 100;
+  wahr('K Formkorrektur wirkt wie abgeleitet (Exponent und Klassenfaktor)', rK.qm === soll && rK.form && /Formkorrektur/.test(rK.rechnung), rK.qm + ' / ' + soll);
+  const pStd = N.naeherungParameter();
+  wahr('K naeherungParameter lädt die Formkorrektur', JSON.stringify(pStd.form) === JSON.stringify(fm));
+}
 
 /* ── MT1/MT2 · 01.12.2026 (Marcel zur Mietaufstellung der fünf Orte) ── */
 {

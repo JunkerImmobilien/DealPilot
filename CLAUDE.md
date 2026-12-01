@@ -608,6 +608,12 @@ eine selbst ausgerechnete Zahl.
   Normwohnung 5,0 % statt 5,6 %; Bericht `Dateien/Konzepte/Mietmodell-Genauigkeit-2026-11-30.md`), Prüfer
   `tools/mietmodell-pruefen.mjs`. Nach jeder Neukalibrierung der Näherung (`mietspiegel-naeherung-ableiten.mjs`)
   und jeder Mietspiegel-Ernte die regionale Ableitung neu laufen lassen.
+  **M7 (Marcel 01.12.2026: „mach das wir dürfen auch speichern“):** Raster gesperrter Gemeinde-Mietspiegel (a, c) liegen als
+  reine Kalibrierdaten NUR LOKAL in `Dateien/Mietspiegel-Kalibrierung/raster/<ags>.json` (in `.gitignore`, nie in ein Remote,
+  nie Ausgabe, nie in `werte/`, kein Laufzeit-Code liest sie; auf den Server gehen nur Faktoren und Formkorrektur).
+  Dazu eine bundesweite **Formkorrektur** (`naeherung-form.json`, `tools/mietmodell-form-ableiten.mjs`: Größeneffekt des Zensus
+  flacher, Faktor je Zensus-Klassenpaar), gemessen auf einem dichten Raster Leave-one-Familie-out. Nach jeder Mietspiegel-Ernte
+  erst die regionale, dann die Form-Ableitung neu laufen lassen.
 - **Stufe N · DealPilot-Formel (seit v2401, Marcel 19.10.2026)** — zwischen C
   und D; D heißt nur noch „gesetzlicher Auffangwert § 256 BewG". N tragen die
   UK-Flächen-, die WGFZ- und die LZS-Formel; nie amtlich, im Bericht immer

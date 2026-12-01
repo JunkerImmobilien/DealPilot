@@ -167,9 +167,11 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
   const rd = (p) => fs.readFileSync(path.join(wurzel, p), 'utf8').replace(/\r\n/g, '\n');
   const api = rd('marktbericht/backend/src/routes/api.js'), kx = rd('marktbericht/backend/src/lib/mietanker_kontext.js'), cc = rd('marktbericht/backend/src/services/CrossCheckService.js'), ro = rd('marktbericht/backend/src/services/ReportOrchestrator.js');
   const nzs = rd('marktbericht/backend/src/lib/mietspiegel/naeherung.js'), pz = rd('frontend/js/potenzial.js'), dmb = rd('frontend/js/dealpilot-mb.js'), oaf = rd('frontend/js/objektart-felder.js'), qcj2 = rd('frontend/js/quick-check.js');
+  /* MT3 (01.12.2026) · die Route ruft mietspiegelAntwort(req.query), die Normalisierung steht dort */
+  const aseg = api.slice(api.indexOf('async function mietspiegelAntwort('), api.indexOf("router.get('/mietspiegel', async"));
   const rseg = api.slice(api.indexOf("router.get('/mietspiegel', async"), api.indexOf('// landing-dealcheck-5'));
   const pr = [
-    [/const qn = msWohnungQuery\(req\.query\);/.test(rseg) && /haus: qn\.haus,/.test(rseg) && (rseg.match(/req\.query/g) || []).length === 1, 'Route /mietspiegel rechnet nur mit der normalisierten Abfrage'],
+    [/const qn = msWohnungQuery\(query\);/.test(aseg) && /haus: qn\.haus,/.test(aseg) && !/query\.(wfl|baujahr|haus)\b/.test(aseg) && /mietspiegelAntwort\(req\.query\)/.test(rseg), 'Route /mietspiegel rechnet nur mit der normalisierten Abfrage'],
     [/haus: q\.haus != null \? !!q\.haus : hausAlsEineWohnung\(q\.objektart, q\.einheiten\)/.test(nzs), 'Route-Näherung: haus nur bei einer Wohnung'],
     [/haus: hausAlsEineWohnung\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(kx), 'Wertkern-Kontext: haus nach derselben Regel'],
     [/const u = msWohnungszahl\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(cc), 'Wertkern: Wohnungsgröße nach derselben Regel'],
