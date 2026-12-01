@@ -1931,6 +1931,7 @@ export const CrossCheckService = {
         gewerbe_ohne_nutzung_qm: _gew ? _num(_gew.ohne_nutzung_qm) : null,
         miete_markt_qm: mieteQm, miete_quelle: mieteQuelle,   /* v1059-WMIET-7 */
         miete_aufteilung: _aufteilung,   /* v2520 · vermietet/leer im Rechenweg */
+        miete_modell_ist: !!(_modellRoh && _modellRoh.innerhalb),   /* v5620 · Beschriftung der Rohertragszeile */
         /* v1048-WSPL-1 · Vorher nur ref.garages — die Aussenstellplaetze
          * fielen unter den Tisch. Das PDF meldete "1 Stellpl." bei einem
          * Objekt mit einer Garage UND zwei Aussenplaetzen. */
