@@ -318,6 +318,17 @@ Ernte-Texten) bzw. bei `vorbehalt` den Verweis auf die Wertedatei (dort `freigab
 steht „laut Impressum“ — nie ein erfundenes Zitat. `werte_nutzung_grund` ist der Kurzgrund im Hinweis.
 Prüfer: `tools/mietspiegel-verzeichnis-pruefen.mjs`.
 
+**M8 · 01.12.2026 (Marcel: „1. und 2. ja“) · der eine Wert der Anfrage aus gesperrten Gemeinde-Mietspiegeln.** Ist der
+Herausgeber eine Gemeinde bzw. ein Gutachterausschuss (Gruppen a und c, `Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md`),
+gibt die Route und der Wertkern den Mietspiegelwert der Anfrage selbst aus, auf Staging UND Prod (Kennzeichnung wie ein
+freier Mietspiegel: Dokument, Stand, Seite). Nie eine Tabelle, nie mehrere Zellen: `/mietspiegel/raster` rechnet dort die
+Näherung, die Zuschlagsliste (`auswahl.merkmale`) trägt keine Zahlen. Verbands-Mietspiegel (b) auf Prod nie. Eine Stelle:
+`werte.js ausgabeWerteFuer()`. Zwei Herkünfte: Wertedateien mit `freigabe: gesperrt` und `rechte_gruppe` (a, b, c) und
+Raster mit Speicherverbot, die NIE in git liegen: lokal `Dateien/Mietspiegel-Kalibrierung/raster/`, auf den Servern per scp
+in `marktbericht/backend/daten-lokal/mietspiegel-gesperrt/` (gitignored, wird ins mb-backend-Image gebacken). Fehlt der
+Ordner, rechnet still die Näherung. Antwort: `werte_einzelwert: true`, `werte_nutzung: 'einzelwert'` (die App zeigt dann
+keinen „nicht speichern“-Hinweis). Prüfer `tools/mietmodell-pruefen.mjs` Abschnitt M.
+
 **Hinweis am Objekt (#ms-hinweis):** „Mietspiegel der Gemeinde: qualifiziert · Stand … · Mietspiegel öffnen — Die
 Werte darf DealPilot nicht vorhalten (Speicherung nur mit Genehmigung des Herausgebers). Bitte die Spanne aus dem
 Mietspiegel eintragen — bis dahin rechnet DealPilot mit der DealPilot-Näherung.“ (Kern `mietspiegelRegister`).

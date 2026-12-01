@@ -22,7 +22,7 @@ import { mietspiegelMitWerten } from '../lib/mietspiegel/werte.js';             
 import { stand as msWaechterStand } from '../services/MietspiegelWaechterService.js';   /* v5080 */
 import { mietspiegelMitNaeherung } from '../lib/mietspiegel/naeherung.js';       /* v3266 */
 import { vergleichsmieteWohnung, zielMaximum, signaleAus, mietsteigerungRate, fortschreibung, spanneFortschreiben, kappungsPfad } from '../lib/mietanker.js';   /* v3343 */
-import { werteFuer as msWerteFuer, hausAnwenden as msHausAnwenden } from '../lib/mietspiegel/werte.js';   /* v3343, v5080 */
+import { ausgabeWerteFuer as msAusgabeWerteFuer, hausAnwenden as msHausAnwenden } from '../lib/mietspiegel/werte.js';   /* M8 · eine Stelle für die Auswahl */   /* v3343, v5080 */
 import { naeherungParameter as msNaeherungParameter, istHausArt as msIstHausArt, wohnungQuery as msWohnungQuery } from '../lib/mietspiegel/naeherung.js';   /* v3343 */
 import { kappungFuer, mietpreisbremseFuer } from '../lib/kappung.js';           /* landing-dealcheck-5 */
 import { zensusMieteAmStichtag, nkmIndexAm, NKM_INDEX } from '../lib/zensus_miete.js';   /* v3028 */
@@ -1212,7 +1212,9 @@ router.get('/nebenkosten', (req, res) => {
 });
 
 /* MT3 · 01.12.2026 · der Rumpf der Route als Funktion: /mietspiegel und /mietspiegel/raster rechnen an DERSELBEN Stelle */
-async function mietspiegelAntwort(query) {
+async function mietspiegelAntwort(query, opts) {
+  /* M8 · opts.tabelle (Raster-Route): aus gesperrten Mietspiegeln nie mehrere Werte, dort rechnet die Näherung */
+  const mo = { tabelle: !!(opts && opts.tabelle) };
   {
     /* D4 · 30.11.2026 · Wohnungsgröße und Haus-Regel an EINER Stelle (naeherung.js wohnungQuery): mit wfl_objekt teilt die
        Route selbst durch die Wohnungszahl (ZFH ohne Angabe = 2), haus nur bei einer Wohnung. Alle Teile der Antwort
@@ -1222,7 +1224,7 @@ async function mietspiegelAntwort(query) {
     if (!r) return { status: 400, satz: { error: 'ags (8-stellig) erforderlich' } };
     /* v3255 · Werte (lib/mietspiegel/werte/<ags>.json): werte_verfuegbar immer; mit baujahr und/oder wfl
        zusätzlich werte = mietspiegelWerteFuer(...) für dieses Objekt (außerhalb der Tabelle null mit Hinweis). */
-    const satz = mietspiegelMitWerten(r, qn);
+    const satz = mietspiegelMitWerten(r, qn, undefined, mo);
     /* v3266 · DealPilot-Näherung (lib/mietspiegel/naeherung.js) NUR ohne verwendbare Mietspiegel-Werte (keine Datei, gesperrt
        und nicht ausgeliefert, Speicherverbot, kein/unklarer Mietspiegel) - aus der Zensus-Bestandsmiete der Gemeinde. */
     await mietspiegelMitNaeherung(satz, qn, (ags) => q(
@@ -1234,7 +1236,7 @@ async function mietspiegelAntwort(query) {
     if (qn.wfl && (satz.werte || satz.naeherung)) {
       try {
         const ags = String(satz.ags || '').replace(/\D/g, '');
-        let w = satz.werte && satz.werte.mittel > 0 ? msWerteFuer(ags) : null;
+        let w = satz.werte && satz.werte.mittel > 0 ? msAusgabeWerteFuer(ags, { nurFrei: String(qn.nur_frei) === '1', tabelle: mo.tabelle }).werte : null;   /* M8 */
         const jahr = new Date().getUTCFullYear();
         const zeilen = (!w && satz.naeherung && satz.naeherung.qm > 0) ? await q(
           "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))", [ags]) : null;
@@ -1300,7 +1302,7 @@ router.get('/mietspiegel/raster', async (req, res) => {
         if (bj >= 2015 && mp > 0) continue;   /* Neubau: Modernisierungspunkte ergeben keinen Sinn */
         const zelle = { baujahr: bj, punkte: mp, werte: [] };
         for (const wfl of RASTER_WFL) {
-          const a = await mietspiegelAntwort(Object.assign({}, basis, { baujahr: String(bj), wfl: String(wfl), mod_punkte: String(mp) }));
+          const a = await mietspiegelAntwort(Object.assign({}, basis, { baujahr: String(bj), wfl: String(wfl), mod_punkte: String(mp) }), { tabelle: true });   /* M8 */
           if (a.status !== 200) return res.status(a.status).json(a.satz);
           const v = a.satz && a.satz.vergleich_wohnung;
           if (!gemeinde) gemeinde = a.satz.gemeinde || (a.satz.naeherung && a.satz.naeherung.gemeinde) || (a.satz.werte && a.satz.werte.gemeinde) || null;

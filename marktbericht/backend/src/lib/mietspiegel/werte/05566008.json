@@ -1,0 +1,338 @@
+{
+ "ags": "05566008",
+ "gemeinde": "Emsdetten",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "hinweis": "Einfamilienhäuser, Reihenhäuser und Doppelhaushälften fehlen nur mangels Daten in der Erhebung",
+  "beleg": "S. 5: „Angaben zu vermieteten Einfamilienhäusern, Reihenhäusern und Doppelhaushälften konnten aufgrund einer unzureichenden Datengrundlage nicht berücksichtigt werden.“"
+ },
+ "art": "qualifiziert",
+ "stand": "2026-06-01",
+ "erhebungsstichtag": "2024-06-01",
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.emsdetten.de/pdfs/bauen-wohnen-umwelt-verkehr/wohnen/fortschreibung-mietspiegel-emsdetten-2026.pdf?cid=1xod",
+  "dokument": "Qualifizierter Mietspiegel Emsdetten 2026 (Anpassung gem. § 558d BGB zum Stichtag 01.06.2026)",
+  "seite": "5, 10–14, 19",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (geprüft 01.12.2026, alle 19 Seiten; nur Kartenvermerk © OpenStreetMap contributors)",
+  "abgerufen": "2026-12-01"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "regression",
+ "rundung": 2,
+ "hinweis": "Fortschreibung des qualifizierten Mietspiegels (Stichtag 01.06.2024) per VPI um +4,86 % zum Stichtag 01.06.2026 (S. 2, 5): Basismiete 7,33 €/m² × Umrechnungskoeffizienten fiktives Baujahr (FBJ) × Wohnfläche (WF) × Art der Wohnung (ART) × Lage (LAGE) × Ausstattung (AM) (S. 10, 14). Die Spanne entsteht je Grenze aus dem Produkt der Spannen-Koeffizienten (nachgerechnet an der Vereinfachten Darstellung S. 19, alle 24 Felder). Das „Baujahr“ ist hier das FIKTIVE Baujahr: ohne Modernisierung = Baujahr; mit Modernisierungspunkten (S. 11, Schritt 1.1 bis 1.4) Jahr der Maßnahme mit der höchsten Punktzahl minus 30 (5 bis 8 Punkte), minus 20 (9 bis 13) bzw. minus 10 Jahre (ab 14), nie vor dem echten Baujahr. Diese Umrechnung rechnet DealPilot nicht selbst, der Nutzer gibt das fiktive Baujahr ein. Ausstattungsklasse aus Punkten (S. 12): unter 5 einfach, 5 bis unter 8 normal, ab 8 gehoben (S. 6 nennt die oberste Klasse „Besondere Ausstattung“). Lage: Zentrum = rund 500 m um „Am Markt“, sonst Stadtlage (S. 7). Ohne Angabe: Stadtlage, normale Wohnung, normale Ausstattung (= „typische Wohnung“ S. 19). Geltung: Baujahr nach 1948, Wohnfläche 30 bis unter 160 m² (S. 5); Wohnungen in Mehrfamilienhäusern sowie Wohn- und Geschäftshäusern. Stellplätze gesondert (S. 8), nicht übernommen.",
+ "regression": {
+  "geltung": {
+   "baujahr_von": 1949,
+   "baujahr_bis": null,
+   "wfl_von": 30,
+   "wfl_bis": 160
+  },
+  "basis_eur_qm": 7.33,
+  "verknuepfung": "produkt",
+  "faktoren": [
+   {
+    "merkmal": "baujahr",
+    "label": "Fiktives Baujahr",
+    "typ": "baujahr_klasse",
+    "art": "faktor",
+    "werte": [
+     {
+      "von": null,
+      "bis": 1989,
+      "label": "vor 1990",
+      "wert": 0.96,
+      "unten": 0.92,
+      "oben": 0.99
+     },
+     {
+      "von": 1990,
+      "bis": 1999,
+      "label": "1990 bis vor 2000",
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     {
+      "von": 2000,
+      "bis": 2009,
+      "label": "2000 bis vor 2010",
+      "wert": 1.06,
+      "unten": 1.01,
+      "oben": 1.11
+     },
+     {
+      "von": 2010,
+      "bis": 2014,
+      "label": "2010 bis vor 2015",
+      "wert": 1.12,
+      "unten": 1.09,
+      "oben": 1.16
+     },
+     {
+      "von": 2015,
+      "bis": 2019,
+      "label": "2015 bis vor 2020",
+      "wert": 1.27,
+      "unten": 1.23,
+      "oben": 1.31
+     },
+     {
+      "von": 2020,
+      "bis": null,
+      "label": "2020 und später",
+      "wert": 1.36,
+      "unten": 1.32,
+      "oben": 1.39
+     }
+    ],
+    "beleg": "S. 14 Fiktives Baujahr (FBJ)"
+   },
+   {
+    "merkmal": "wfl",
+    "label": "Wohnfläche",
+    "typ": "wfl_kurve",
+    "art": "faktor",
+    "werte": [
+     {
+      "von": 30,
+      "bis": 60,
+      "bis_inkl": false,
+      "label": "30 bis unter 60 m²",
+      "wert": 1.05,
+      "unten": 1.02,
+      "oben": 1.07
+     },
+     {
+      "von": 60,
+      "bis": 90,
+      "bis_inkl": false,
+      "label": "60 bis unter 90 m²",
+      "wert": 1,
+      "unten": 1,
+      "oben": 1
+     },
+     {
+      "von": 90,
+      "bis": 120,
+      "bis_inkl": false,
+      "label": "90 bis unter 120 m²",
+      "wert": 0.97,
+      "unten": 0.93,
+      "oben": 1
+     },
+     {
+      "von": 120,
+      "bis": 160,
+      "bis_inkl": false,
+      "label": "120 bis unter 160 m²",
+      "wert": 0.95,
+      "unten": 0.9,
+      "oben": 1
+     }
+    ],
+    "beleg": "S. 14 Wohnfläche (WF)"
+   },
+   {
+    "merkmal": "wohnungsart",
+    "label": "Art der Wohnung",
+    "typ": "auswahl",
+    "art": "faktor",
+    "standard": "normal",
+    "werte": {
+     "normal": {
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     "besonders": {
+      "wert": 1.09,
+      "unten": 1.05,
+      "oben": 1.14
+     }
+    },
+    "aliase": {
+     "normal": [
+      "normale wohnung"
+     ],
+     "besonders": [
+      "besondere wohnung",
+      "loft",
+      "penthouse",
+      "maisonette",
+      "galerie",
+      "studio"
+     ]
+    },
+    "beleg": "S. 14 Art der Wohnung (ART), Erläuterung S. 6–7"
+   },
+   {
+    "merkmal": "lage",
+    "label": "Lage der Wohnung",
+    "typ": "lage",
+    "art": "faktor",
+    "standard": "stadtlage",
+    "standard_label": "Stadtlage (1,00)",
+    "werte": {
+     "stadtlage": {
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     "zentrum": {
+      "wert": 1.05,
+      "unten": 1.03,
+      "oben": 1.07
+     }
+    },
+    "aliase": {
+     "stadtlage": [
+      "stadt",
+      "mittel",
+      "normal"
+     ],
+     "zentrum": [
+      "innenstadt",
+      "ortskern",
+      "zentral"
+     ]
+    },
+    "beleg": "S. 14 Lage der Wohnung (LAGE), Abgrenzung S. 7"
+   },
+   {
+    "merkmal": "ausstattung",
+    "label": "Ausstattung",
+    "typ": "auswahl",
+    "art": "faktor",
+    "standard": "normal",
+    "werte": {
+     "einfach": {
+      "wert": 0.97,
+      "unten": 0.95,
+      "oben": 1
+     },
+     "normal": {
+      "wert": 1,
+      "unten": 1,
+      "oben": 1
+     },
+     "gehoben": {
+      "wert": 1.07,
+      "unten": 1.04,
+      "oben": 1.1
+     }
+    },
+    "aliase": {
+     "einfach": [
+      "einfache ausstattung"
+     ],
+     "normal": [
+      "normale ausstattung",
+      "standard",
+      "mittel"
+     ],
+     "gehoben": [
+      "gehobene ausstattung",
+      "besondere ausstattung",
+      "besonders",
+      "gut"
+     ]
+    },
+    "beleg": "S. 14 Ausstattungsmerkmale (AM), Punkte S. 12"
+   }
+  ],
+  "spanne": {
+   "typ": "faktor_grenzen"
+  },
+  "beleg": "S. 10 Schritt 6, S. 14 Beispiel"
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1997,
+    "wfl": 96
+   },
+   "erwartet": {
+    "unten": 6.61,
+    "mittel": 7.11,
+    "oben": 7.55
+   },
+   "seite": "11, 14",
+   "art": "anwendungsbeispiel",
+   "anmerkung": "Beispiel S. 11–14: Baujahr 1950, 2017 modernisiert, 9 Punkte → fiktives Baujahr 2017 − 20 = 1997; 7,33 × 1,00 × 0,97 × 1,00 × 1,00 × 1,00 = 7,11 €/m² (682,57 € bei 96 m²). Die Spanne nennt das Beispiel nicht, sie steht in der Vereinfachten Darstellung S. 19 (1990 bis vor 2000, 90 bis unter 120 m²: 6,61 bis 7,55)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 45
+   },
+   "erwartet": {
+    "unten": 6.74,
+    "mittel": 7.39,
+    "oben": 7.92
+   },
+   "seite": "19",
+   "art": "tabellenzelle",
+   "anmerkung": "Vereinfachte Darstellung (typische Wohnung): vor 1990, 30 bis unter 60 m² = 7,39 [6,74 – 7,92]"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2021,
+    "wfl": 130
+   },
+   "erwartet": {
+    "unten": 8.53,
+    "mittel": 9.47,
+    "oben": 10.39
+   },
+   "seite": "19",
+   "art": "tabellenzelle",
+   "anmerkung": "Vereinfachte Darstellung: 2020 und später, 120 bis unter 160 m² = 9,47 [8,53 – 10,39]"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2005,
+    "wfl": 70,
+    "lage": "zentrum",
+    "merkmale": {
+     "ausstattung": "gehoben"
+    }
+   },
+   "erwartet": {
+    "unten": 7.85,
+    "mittel": 8.73,
+    "oben": 9.67
+   },
+   "seite": "14",
+   "art": "rechenweg",
+   "anmerkung": "nach dem Rechenweg S. 10/14 gerechnet (kein Dokumentbeispiel): 7,33 × 1,06 × 1,00 × 1,00 × 1,05 × 1,07 = 8,729 → 8,73; unten 7,33 × 1,01 (FBJ) × 1,00 (WF) × 0,99 (ART) × 1,03 (LAGE) × 1,04 (AM) = 7,851 → 7,85; oben 7,33 × 1,11 × 1,00 × 1,01 × 1,07 × 1,10 = 9,672 → 9,67"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 160
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "Wohnfläche ab 160 m² außerhalb des Mietspiegels"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahr vor 1949 außerhalb des Mietspiegels"
+  }
+ ]
+}

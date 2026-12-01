@@ -988,7 +988,10 @@
    "form": "regression",
    "quelle_geprueft_am": "2026-11-09",
    "beleg": "https://www.fuerth.de/fileadmin/redaktion/02-Bauen-Mobilitaet/02-Dokumente-Allgemein/Mietspiegel-Stadt-Fuerth-2025.pdf, S. 2 Titelei ('anerkannt ... am 30.07.2025. Gültig ab 1. August 2025'), Abschnitt Basismiete ('Regressionsmethode')",
-   "hinweis": "Basismiete plus Zu- und Abschläge 26.11.2026 gelesen, Rechtevorbehalt ohne Speicherverbot, S. 52: „Nachdruck - auch auszugsweise - und Kopien nicht gestattet.“ Keine Wertedatei angelegt."
+   "hinweis": "Basismiete plus Zu- und Abschläge 26.11.2026 gelesen, Rechtevorbehalt ohne Speicherverbot, S. 52: „Nachdruck - auch auszugsweise - und Kopien nicht gestattet.“",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
+   "werte_nutzung_beleg": "Wertedatei werte/09563000.json, freigabe gesperrt, Rechtevermerk S. 52"
   },
   {
    "ags": "09562000",
@@ -1010,7 +1013,10 @@
    "form": "regression",
    "quelle_geprueft_am": "2026-11-09",
    "beleg": "https://erlangen.de/uwao-api/faila/files/bypath/Dokumente/Statistik/Mietspiegel/doku_mietspiegel_erlangen_2025_teil2.pdf (Anerkennung 25.09.2025, gültig ab 01.10.2025); Broschüre Titel 'Erlanger Mietspiegel 2025–2027'",
-   "hinweis": "Titel 2025–2027; Form regression angenommen nach EMA-Methodik, nicht im Dokument geprüft 26.11.2026 gelesen, Rechtevorbehalt ohne Speicherverbot, S. 2: „Darüber hinaus sind Vervielfältigungen jeder Art, sowie Verkauf und alle sonstigen Rechte am Mietspiegel … vorbehalten.“ Keine Wertedatei angelegt."
+   "hinweis": "Titel 2025–2027; Form regression angenommen nach EMA-Methodik, nicht im Dokument geprüft 26.11.2026 gelesen, Rechtevorbehalt ohne Speicherverbot, S. 2: „Darüber hinaus sind Vervielfältigungen jeder Art, sowie Verkauf und alle sonstigen Rechte am Mietspiegel … vorbehalten.“",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
+   "werte_nutzung_beleg": "Wertedatei werte/09562000.json, freigabe gesperrt, Rechtevermerk S. 2"
   },
   {
    "ags": "09461000",
@@ -6901,9 +6907,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "regression",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "PDF S. 1: „Qualifizierter Mietspiegel Emsdetten 2026“, „Stichtag: 01.06.2026“; S. 2: „Der bestehende qualifizierte Mietspiegel mit Stichtag 01.06.2024 wird gem. § 558d … fortgeschrieben“, Basismiete 6,99 € (2024) → 7,33 € (2026), +4,86 %",
-   "hinweis": "Qualifizierter Mietspiegel (Fortschreibung 2026 des Gutachtens 2024 per VPI), Regressionsverfahren: Basismiete × Umrechnungskoeffizienten (Größe, Baujahr, Modernisierungspunkte nach Durchführungszeitpunkt, Ausstattung, Lage), Beispielrechnung S. 19. Wertedatei noch nicht angelegt (Koeffiziententabellen über mehrere Seiten, Punktesystem — Ernte offen). Kein Rechtevorbehalt bei der ersten Durchsicht gefunden."
+   "hinweis": "Qualifizierter Mietspiegel (Fortschreibung 2026 des Gutachtens 2024 per VPI), Regressionsverfahren: Basismiete × Umrechnungskoeffizienten (Größe, Baujahr, Modernisierungspunkte nach Durchführungszeitpunkt, Ausstattung, Lage), Beispielrechnung S. 19. Wertedatei werte/05566008.json seit 01.12.2026 (Regression mit Konfidenzgrenzen der Koeffizienten, S. 14; fiktives Baujahr aus Modernisierungspunkten gibt der Nutzer selbst ein). Kein Rechtevorbehalt im Dokument (geprüft 01.12.2026)."
   },
   {
    "ags": "05154016",
@@ -9297,9 +9303,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "Seite https://www.teltow.de/seite/714657/mietspiegel.html („Qualifizierter Mietspiegel für Teltow 2022“); PDF S. 1 (Stichtag 31.10.2021), S. 9 („tritt am 08.06.2022 in Kraft“); Ankündigung https://www.teltow.de/news/2609/1164676/kategorie/neuer-mietspiegel-ab-mitte-2026.html (28.11.2025, Domus Consult)",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 27.682). Kein Rechtevorbehalt im Dokument gefunden. Eine Anpassung nach zwei Jahren ist auf der Stadtseite nicht veröffentlicht, die Vermutung des § 558d Abs. 3 trägt daher wohl nicht mehr. Bewusst keine Wertedatei: die Ausgabe 2022 ist überholt, der Nachfolger angekündigt – nach Erscheinen ernten. Erläuterungsbericht: https://daten2.verwaltungsportal.de/dateien/seitengenerator/81095171b51384832e2face2346097f018268/Erlaeuterungsbericht_zur_Erstellung_des_Mietspiegels.pdf Nächste Ausgabe: 2026 (Neuerstellung, „Mitte des Jahres 2026“ angekündigt, Stand 26.11.2026 nicht veröffentlicht)."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 27.682). Kein Rechtevorbehalt im Dokument gefunden. Eine Anpassung nach zwei Jahren ist auf der Stadtseite nicht veröffentlicht, die Vermutung des § 558d Abs. 3 trägt daher wohl nicht mehr. Wertedatei werte/12069616.json seit 01.12.2026 aus der Ausgabe 2022 (überholt, Nachfolger angekündigt, am 01.12.2026 auf teltow.de nicht veröffentlicht; nach Erscheinen neu ernten). Erläuterungsbericht: https://daten2.verwaltungsportal.de/dateien/seitengenerator/81095171b51384832e2face2346097f018268/Erlaeuterungsbericht_zur_Erstellung_des_Mietspiegels.pdf Nächste Ausgabe: 2026 (Neuerstellung, „Mitte des Jahres 2026“ angekündigt, Stand 26.11.2026 nicht veröffentlicht)."
   },
   {
    "ags": "12072240",
@@ -9658,9 +9664,12 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-01",
    "beleg": "PDF S. 1 („Mietspiegel 2024/2025 … Stand: 31. Dezember 2023“, einvernehmlich vereinbarter einfacher Mietspiegel nach § 558c BGB „für den Zeitraum ab 01.01.2024“; „Dieser Mietspiegel wird von den Beteiligten bis zum 30.09.2025 überprüft und fortgeschrieben. Werden sich die Beteiligten über die Fortschreibung nicht einig, tritt die Mietwerttabelle spätestens am 31.12.2025 außer Kraft.“); Seite https://www.aschersleben.de/Mietspiegel",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 25.647). Gedruckt gegen Schutzgebühr 2,50 €, PDF frei. Eine Fortschreibung ab 2026 ist auf der Stadtseite nicht veröffentlicht (geprüft 26.11.2026); gueltig_bis = spätestes Außerkrafttreten laut Dokument. Keine Wertedatei, solange die Fortschreibung fehlt. Rechtevorbehalt im Dokument: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025 Aschersleben, Seite 1)"
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 25.647). Gedruckt gegen Schutzgebühr 2,50 €, PDF frei. Eine Fortschreibung ab 2026 ist auf der Stadtseite nicht veröffentlicht (geprüft 26.11.2026); gueltig_bis = spätestes Außerkrafttreten laut Dokument. Wertedatei werte/15089015.json seit 01.12.2026 (freigabe gesperrt, Rechtevorbehalt; Ausgabe 2024/2025 überholt, eine Fortschreibung ist am 01.12.2026 weiter nicht veröffentlicht). Rechtevorbehalt im Dokument: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025 Aschersleben, Seite 1)",
+   "werte_nutzung": "vorbehalt",
+   "werte_nutzung_grund": "Rechtevorbehalt des Herausgebers, Nutzung wird geklärt",
+   "werte_nutzung_beleg": "„Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025, Seite 1) (Wertedatei werte/15089015.json, freigabe gesperrt)"
   },
   {
    "ags": "16054000",

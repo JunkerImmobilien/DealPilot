@@ -2,7 +2,7 @@
    Getrennt vom Kern: hier Dateien (Mietspiegel-Werte, Näherungsparameter) und mb.zensus_werte, dort nur Rechnung.
    Dieselbe Regel wie die Route GET /mietspiegel: gesperrte Wertedatei nur auf Staging (nurFrei=false). */
 import { q } from './db.js';
-import { werteFuer } from './mietspiegel/werte.js';
+import { ausgabeWerteFuer } from './mietspiegel/werte.js';   /* M8 */
 import { naeherungParameter, hausAlsEineWohnung, wohnungszahl } from './mietspiegel/naeherung.js';
 import { mietpreisbremseFuer } from './kappung.js';
 import { signaleAus, kontextWerte } from './mietanker.js';
@@ -20,7 +20,8 @@ export async function vergleichsmieteKontext(ref, opts = {}) {
   /* D7 · 30.11.2026 · schließt der Mietspiegel diese Bauform aus (Wortlaut, Maßstab D7), rechnet der Wertkern wie die
      Route mit der Näherung, mit Hausansatz für EFH, DHH und RH (D8). Vorher nahm er den Mietspiegel trotzdem (R7 Befund 1). */
   const objektart = (ref && (ref.property_subtype || ref.property_type)) || null;
-  const kw = kontextWerte(werteFuer(ags), objektart, nurFrei);
+  /* M8 · dieselbe Auswahl wie die Route (werte.js ausgabeWerteFuer): auch Raster gesperrter Gemeinde-Mietspiegel vom Server */
+  const kw = kontextWerte(ausgabeWerteFuer(ags, { nurFrei }).werte, objektart, nurFrei);
   const werte = kw.werte, hausAus = kw.haus_ausgeschlossen;
   /* D8 · die Zensuszeilen und Näherungsparameter auch NEBEN einem Mietspiegel laden: endet er vor der Wohnfläche des Objekts (
      Baujahr), rechnet der Kern die Näherung (mietanker.js vergleichsmieteWohnung, Prüfbericht D7 Befund 2) */

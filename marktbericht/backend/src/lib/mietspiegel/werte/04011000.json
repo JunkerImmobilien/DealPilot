@@ -1,6 +1,8 @@
 {
  "ags": "04011000",
  "gemeinde": "Bremen",
+ "kalibrierung_merkmale": {"dusche":true,"bodenbelag":"laminat","waermeschutzverglasung":true,"balkon":true},
+ "kalibrierung_grund": "M8 01.12.2026: Basismiete ohne jede Ausstattung. Als Kalibrierpunkt mit typischer Ausstattung gerechnet (Dusche, Laminat, Wärmeschutzverglasung, Balkon).",
  "haus": {"regel":"zuschlag","merkmal":"efh_zfh","gilt_fuer":["efh","zfh"],"beleg":"S. 11 Tabelle 4 „Zu- und Abschläge für die Art des Gebäudes oder der Wohnung“: „Freistehendes Ein- und Zweifamilienhaus – 8,9 %“ (R7 30.11.2026 am Dokument gelesen)","gilt_fuer_herkunft":"wortlaut"},
  "art": "qualifiziert",
  "stand": "2026-01-01",

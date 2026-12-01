@@ -734,11 +734,11 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   const holen = async () => ZEILEN;
   const { wohnungQuery: wqN } = await imp('naeherung.js');   /* D4 */
   const route = async (q) => { q = wqN(q); return mietspiegelMitNaeherung(mietspiegelMitWerten(mietspiegelFuer(q.ags), q), q, holen); };   /* = GET /mietspiegel */
-  let a = await route({ ags: '09262000', baujahr: '1975', wfl: '70' });   /* Passau: Speicherverbot ohne eigenen und ohne regionalen Faktor (M4: Stuttgart, M6: Konstanz haben seit 01.12.2026 einen eigenen Abgleichsfaktor), keine Wertedatei */
-  gleich('N1 Route Speicherverbot (Passau): keine Werte, Näherung = Faktor × 9 × 11 / 10', [a.werte_verfuegbar, a.naeherung_verfuegbar, a.werte_nutzung, a.naeherung.qm, a.naeherung.quelle_art],
+  let a = await route({ ags: '13075039', baujahr: '1975', wfl: '70' });   /* Greifswald (M8: Passau hat seit 01.12.2026 ein Raster und eigenen Faktor): Speicherverbot ohne eigenen und ohne regionalen Faktor (M4: Stuttgart, M6: Konstanz haben seit 01.12.2026 einen eigenen Abgleichsfaktor), keine Wertedatei */
+  gleich('N1 Route Speicherverbot (Greifswald): keine Werte, Näherung = Faktor × 9 × 11 / 10', [a.werte_verfuegbar, a.naeherung_verfuegbar, a.werte_nutzung, a.naeherung.qm, a.naeherung.quelle_art],
     [false, true, 'verboten', soll, 'dealpilot_naeherung']);
   wahr('N1 Rechenweg nennt Zensus, Klassen und Faktor', /Zensus 2022 Bestandsmiete der Gemeinde 10,00/.test(a.naeherung.rechnung) && /1970 bis 1979: 9,00/.test(a.naeherung.rechnung) && !/\d - \d/.test(a.naeherung.rechnung) && /Kalibrierfaktor/.test(a.naeherung.rechnung));
-  gleich('N1 Wortlaut der Herkunft (v5080: eine Zeile mit Genauigkeit der Region)', a.naeherung.text, naeherungText(P0, '09262000'));
+  gleich('N1 Wortlaut der Herkunft (v5080: eine Zeile mit Genauigkeit der Region)', a.naeherung.text, naeherungText(P0, '13075039'));
   wahr('N1 Wortlaut „DealPilot-Näherung“, Genauigkeit nur im Tooltip-Feld, ohne Gedankenstrich und Semikolon', a.naeherung.text === 'DealPilot-Näherung' && /^im Mittel ±\d+,\d % zum Mietspiegel( der Stadt)?$/.test(a.naeherung.genauigkeit_text || '') && !/—|;/.test(a.naeherung.text_detail || ''));
   wahr('N1 ohne Portal- oder Anbieternamen', !/Scout|Immowelt|immonet|PriceHubble|Sprengnetter|BBSR/i.test(JSON.stringify(a.naeherung)));
   a = await route({ ags: '05711000', baujahr: '2030', wfl: '70' });   /* Bielefeld: freie Werte, Baujahr außerhalb */
@@ -746,8 +746,12 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   a = await route({ ags: '05770024', baujahr: '1972', wfl: '50' });
   gleich('N3 gesperrt auf Staging (Werte ausgeliefert): keine Näherung', [a.werte_verfuegbar, a.naeherung_verfuegbar, a.naeherung], [true, false, undefined]);
   a = await route({ ags: '05770024', baujahr: '1972', wfl: '50', nur_frei: '1' });
-  gleich('N3 gesperrt auf Prod (nur_frei): Näherung, Werte zurückgehalten', [a.werte_verfuegbar, a.werte_gesperrt, a.naeherung_verfuegbar, a.naeherung.qm > 0], [false, true, true, true]);
-  a = await route({ ags: '09262000' });
+  /* M8 · 01.12.2026 (Marcel: „1. und 2. ja“): Gemeinde-Mietspiegel (Gruppe a, Minden) auch auf Prod mit dem einen Wert der Anfrage.
+     Hier stand „gesperrt auf Prod (nur_frei): Näherung, Werte zurückgehalten“ - das gilt jetzt nur noch für Verbands-Mietspiegel (b). */
+  gleich('N3 gesperrter Gemeinde-Mietspiegel (a) auf Prod (nur_frei): der eine Wert, keine Näherung', [a.werte_verfuegbar, !!a.werte_gesperrt, a.werte_einzelwert, a.naeherung_verfuegbar, a.naeherung], [true, false, true, false, undefined]);
+  a = await route({ ags: '05162024', baujahr: '1972', wfl: '50', nur_frei: '1' });   /* Neuss: Verbands-Mietspiegel (b) */
+  gleich('N3 Verbands-Mietspiegel (b) auf Prod (nur_frei): Näherung, Werte zurückgehalten', [a.werte_verfuegbar, a.werte_gesperrt, a.naeherung_verfuegbar, a.naeherung && a.naeherung.qm > 0], [false, true, true, true]);
+  a = await route({ ags: '13075039' });
   gleich('N3 ohne Baujahr/Fläche: nur naeherung_verfuegbar', [a.naeherung_verfuegbar, a.naeherung], [true, undefined]);
   let r = naeherungFuer(P0, [], { baujahr: 1975, wfl: 70 });
   wahr('N4 ohne Zensuswert: kein Wert (nie Kreis, nie Land)', r.qm === null && /keine Zensus-Bestandsmiete/.test(r.hinweise.join(' ')));
@@ -776,12 +780,12 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   }
   const warte = () => new Promise((res) => setTimeout(res, 0));
   const EIN1 = [{ nr: '1', wfl: '70', ist: '420', status: 'vermietet', mv_letzte_erhoehung: '2023-01-01' }];
-  let P = await lauf({ plz: '94032', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', 'ms-hinweis': '', ms_unten: '', ms_mittel: '', ms_oben: '' }, '09262000');
+  let P = await lauf({ plz: '17489', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', 'ms-hinweis': '', ms_unten: '', ms_mittel: '', ms_oben: '' }, '13075039');
   P.modell(); await warte(); await warte();
   let m = P.modell({ einheiten: EIN1 });
   gleich('N5 Rangfolge: ohne Mietspiegel-Werte rechnet die Näherung (vor der Schätzung aus Angebotsmieten)', [m.vgl.qm, m.vgl.quelle_art, m.vgl.marktmiete, P.vglKurz(m.vgl)], [soll, 'dealpilot_naeherung', undefined, 'DealPilot-Näherung']);
   wahr('N5 Herkunft = Wortlaut der Route', /^DealPilot-Näherung/.test(m.vgl.herkunft));
-  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=09262000&baujahr=1975&wfl_objekt=70&markt_qm=\d+(\.\d+)?$/.test(u)));   /* M1a */
+  wahr('N5 Abruf mit Baujahr und Fläche über den Proxy', rufe.some((u) => /^\/marktbericht\/mietspiegel\?ags=13075039&baujahr=1975&wfl_objekt=70&markt_qm=\d+(\.\d+)?$/.test(u)));   /* M1a */
   P.msHinweis();
   const txt = String((P._el['ms-hinweis'] || {}).innerHTML || '').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ');
   wahr('N6 #ms-hinweis bei Speicherverbot (v5080): amtlicher Mietspiegel, Link, Näherung, § 558a Abs. 3, ohne Werte „laut Mietspiegel“',
@@ -789,11 +793,11 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   /* v3840 · Kundentext nur Punkt und Komma: „Gerechnet wird mit X/m². Quelle: DealPilot-Näherung …“ */
   wahr('N6 darunter: „Gerechnet wird mit …. Quelle: DealPilot-Näherung …“', /Gerechnet wird mit .*\/m²\. Quelle: DealPilot-Näherung/.test(txt) && !/Quelle: DealPilot-Näherung[^ⓘ]*±/.test(txt));   /* v5080: Genauigkeit nur im ⓘ */
   gleich('N6 Felder unten/mittel/oben: Platzhalter und Fokus-Hinweis', [P._el.ms_oben.placeholder, /^Für diese Gemeinde gibt es einen amtlichen Mietspiegel\. Seine Werte darf DealPilot nicht speichern/.test(P._el.ms_oben.title || '')], ['bitte aus dem Mietspiegel eintragen', true]);
-  P = await lauf({ plz: '94032', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', ms_oben: '9,80' }, '09262000');
+  P = await lauf({ plz: '17489', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', ms_oben: '9,80' }, '13075039');
   P.modell(); await warte(); await warte();
   m = P.modell({ einheiten: EIN1 });
   gleich('N7 eigene Mietspiegel-Eingabe schlägt die Näherung', [m.vgl.qm, m.vgl.quelle_art], [9.8, 'mietspiegel_qualifiziert']);
-  P = await lauf({ plz: '94032', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', zb_vgl_qm: '8,20' }, '09262000');
+  P = await lauf({ plz: '17489', baujahr: '1975', wfl: '70', ds2_marktmiete: '14', zb_vgl_qm: '8,20' }, '13075039');
   P.modell(); await warte(); await warte();
   m = P.modell({ einheiten: EIN1 });
   gleich('N7 eigene Vergleichsmiete schlägt die Näherung', [m.vgl.qm, m.vgl.quelle_art], [8.2, 'eigen']);
@@ -801,12 +805,18 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   P.modell(); await warte(); await warte();
   m = P.modell();
   gleich('N8 freie (bzw. auf Staging ausgelieferte) Werte: Mietspiegel, nie Näherung', [m.vgl.quelle_art, m.vgl.qm], ['mietspiegel_qualifiziert', 8.93]);
+  /* M8 · 01.12.2026: Gemeinde-Mietspiegel (a, Minden) auch auf Prod mit dem Wert der Anfrage, kein Nutzungshinweis */
   P = await lauf({ plz: '32423', baujahr: '1972', wfl: '50', ds2_marktmiete: '12', 'ms-hinweis': '' }, '05770024', { nur_frei: '1' });
+  P.modell(); await warte(); await warte();
+  m = P.modell();
+  gleich('N9 Gemeinde-Mietspiegel (a) auf Prod (Minden, nur_frei): Mietspiegel, keine Näherung', [m.vgl.quelle_art, m.vgl.qm], ['mietspiegel_qualifiziert', 8.93]);
+  /* Verbands-Mietspiegel (b, Neuss): weiter zurückgehalten, Näherung mit Hinweis (hier stand bis M8 Minden) */
+  P = await lauf({ plz: '41460', baujahr: '1972', wfl: '50', ds2_marktmiete: '12', 'ms-hinweis': '' }, '05162024', { nur_frei: '1' });
   P.modell(); await warte(); await warte();
   m = P.modell();
   P.msHinweis();
   const t2 = String((P._el['ms-hinweis'] || {}).innerHTML || '').replace(/<[^>]+>/g, '');
-  gleich('N9 Vorbehalt auf Prod (Minden, nur_frei): Näherung rechnet', m.vgl.quelle_art, 'dealpilot_naeherung');
+  gleich('N9 Vorbehalt auf Prod (Neuss, Verband, nur_frei): Näherung rechnet', m.vgl.quelle_art, 'dealpilot_naeherung');
   wahr('N9 Hinweis Vorbehalt: „Die Werte darf DealPilot derzeit nicht ausliefern (Rechtevorbehalt …) … DealPilot-Näherung.“',
     /Mietspiegel öffnen Für diese Gemeinde gibt es einen amtlichen Mietspiegel\. Seine Werte darf DealPilot derzeit nicht ausliefern \(Rechtevorbehalt des Herausgebers, die Nutzung wird geklärt\)\. Gerechnet wird mit der DealPilot-Näherung\./.test(t2));
   /* Kern: ohne Näherung (Route bietet sie nicht an) bleibt der Rückfall im Text */

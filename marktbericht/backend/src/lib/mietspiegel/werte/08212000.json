@@ -1,6 +1,7 @@
 {
   "ags": "08212000",
   "gemeinde": "Karlsruhe",
+  "rechte_gruppe": "a",
   "freigabe": "gesperrt",
   "freigabe_grund": "„Der Mietspiegel einschließlich seiner Dokumentation ist urheberrechtlich geschützt. Vervielfältigungen und Veröffentlichungen jeder Art sowie Verkauf und alle sonstigen Rechte am Mietspiegel einschließlich der Dokumentation bleiben der Stadt Karlsruhe vorbehalten. Ausschließlich für den eigenen Gebrauch ist eine Vervielfältigung … gestattet.“ (Impressum, PDF-S. 2) — Rechtevorbehalt ohne ausdrückliches Speicherverbot; auf Prod gesperrt, fließt nur als Kalibrierfaktor ein (Marcel 30.11.2026)",
   "haus": {

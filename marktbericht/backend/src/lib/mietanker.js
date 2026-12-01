@@ -44,7 +44,7 @@
    Kern ohne Einstellung, Uhr, Datei oder Datenbank: alles kommt als Parameter.
    Prüfer: tools/mietanker-pruefen.mjs.
    ═══════════════════════════════════════════════════════════════════════ */
-import { mietspiegelWerteFuer, hausAnwenden, hausWerteAnwenden, hausAnsatzAufNaeherung, endeText } from './mietspiegel/werte.js';
+import { mietspiegelWerteFuer, hausAnwenden, hausWerteAnwenden, hausAnsatzAufNaeherung, endeText, einzelwertErlaubt } from './mietspiegel/werte.js';
 import { naeherungFuer, marktmieteFuer, marktmieteParameter } from './mietspiegel/naeherung.js';
 
 export const MIETBAND_PCT = 20;                 /* = CrossCheckService MIETBAND.pct (E11) */
@@ -114,7 +114,8 @@ export function einordnung(signale, ohne) {
    Haus-Regel diese Bauform aus, keine Werte (dann rechnet die Näherung). → { werte, haus_ausgeschlossen } */
 export function kontextWerte(werte, objektart, nurFrei) {
   let w = werte || null, hausAus = null;
-  if (w && w.freigabe === 'gesperrt' && nurFrei !== false) w = null;
+  /* M8 · 01.12.2026 · gesperrte Gemeinde-Mietspiegel (Gruppen a, c): der eine Wert der Anfrage gilt auch im Wertkern */
+  if (w && w.freigabe === 'gesperrt' && nurFrei !== false && !einzelwertErlaubt(w)) w = null;
   if (w && objektart) { const h = hausAnwenden(w, objektart, {}); if (h && h.regel === 'ausgeschlossen') { hausAus = h.hinweis; w = null; } }
   return { werte: w, haus_ausgeschlossen: hausAus };
 }

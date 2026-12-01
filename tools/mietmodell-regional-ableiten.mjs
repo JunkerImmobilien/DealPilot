@@ -43,7 +43,10 @@ const SV_DATEI = path.join(MS, 'naeherung-speicherverbot.json');
 /* M7 · Raster gesperrter Mietspiegel liegen NUR lokal (Dateien/ ist für diesen Ordner in .gitignore), nie in einem Remote */
 export const KAL_ORDNER = process.env.MIETMODELL_KAL || path.join(WURZEL, 'Dateien/Mietspiegel-Kalibrierung/raster');
 const R9 = path.join(WURZEL, 'Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md');
-export const MIN_N = 4;   /* gemessen: 2 → 6,58 %, 3 → 6,50 %, 4 → 6,47 %, 5 → 6,46 % Feld-Median (Leave-one-Familie-out) */
+/* M8 · die Städte, die Marcel am 01.12.2026 als Ausreißer benannt hat (Zirndorf, Cuxhaven, Otterndorf, Bremen, Leipzig), nur für
+   die Messung auf derselben Menge vorher/nachher */
+export const AUSREISSER_LISTE = ['09573134', '03352011', '03352046', '04011000', '14713000'];
+export const MIN_N = 4;  /* gemessen: 2 → 6,58 %, 3 → 6,50 %, 4 → 6,47 %, 5 → 6,46 % Feld-Median (Leave-one-Familie-out) */
 export const SCHRUMPF = 2;
 export const BJ = [1955, 1965, 1975, 1985, 1995, 2005], WFL = [50, 70, 90];
 
@@ -73,11 +76,21 @@ export function rechteGruppen(datei = R9) {
   return m;
 }
 
+/* M8 · 01.12.2026 (Marcel: „1. und 2. ja und können wir noch genauer werden?“) · Ausreißer der Kalibrierung.
+   kalibrierung_region: false (Wertedatei) = die Stadt zieht ihre Nachbarn nicht mehr: sie geht in keine Kreis- oder Regionsgruppe
+   und in kein Training (Leave-one-Familie-out, Formkorrektur) ein, wird aber weiter gemessen und behält als gesperrte Gemeinde
+   ihren eigenen Faktor (Leipzig: echter Niveauunterschied). kalibrierung_merkmale = Merkmale, mit denen die Basismiete
+   auf die typische Ausstattung gebracht wird, BEVOR sie Kalibrierpunkt ist (Grundmiete ohne Zentralheizung bzw. ohne Ausstattung).
+   Welcher Weg je Stadt gilt, entscheidet die Messung (Journal M8). Für Messungen: MIETMODELL_AUSREISSER=0 schaltet beides ab. */
+export const AUSREISSER_AN = process.env.MIETMODELL_AUSREISSER !== '0';
+export const kalMerkmale = (w) => (AUSREISSER_AN && w && w.kalibrierung_merkmale && typeof w.kalibrierung_merkmale === 'object') ? w.kalibrierung_merkmale : null;
+export const istAusreisser = (w) => AUSREISSER_AN && !!w && w.kalibrierung_region === false;
 /** Mittelwert eines Mietspiegels an einem Rasterfeld (wie mietspiegel-naeherung-ableiten.mjs mittelwert) */
-function mittelwert(w, bj, wfl) {
-  let r = mietspiegelWerteFuer(w, { baujahr: bj, wfl });
+export function mittelwert(w, bj, wfl) {
+  const merkmale = kalMerkmale(w) || undefined;
+  let r = mietspiegelWerteFuer(w, { baujahr: bj, wfl, merkmale });
   if (r.mittel > 0) return r.mittel;
-  for (const l of ['normal', 'mittel']) { r = mietspiegelWerteFuer(w, { baujahr: bj, wfl, lage: l }); if (r.mittel > 0) return r.mittel; }
+  for (const l of ['normal', 'mittel']) { r = mietspiegelWerteFuer(w, { baujahr: bj, wfl, lage: l, merkmale }); if (r.mittel > 0) return r.mittel; }
   return null;
 }
 const zeilenAus = (g) => g ? g.zeilen.map((z) => ({ dimension: z.d, auspraegung: z.a, auspraegung_text: z.t, wert: z.w, gebiet_name: g.name })) : null;
@@ -97,7 +110,7 @@ export function staedte() {
        Zu-/Abschlagsrechnung, z. B. München Grundpreis, Heidelberg Lagetyp 5), deshalb nicht als Kalibrierpunkt */
     if (w.kalibrierung === false) continue;
     const gesperrt = JSON.stringify(w.freigabe || '').includes('gesperrt');
-    const gr = gesperrt ? (gruppe[normName(w.gemeinde)] || null) : null;
+    const gr = gesperrt ? (w.rechte_gruppe || gruppe[normName(w.gemeinde)] || null) : null;   /* M8 · Gruppe aus der Datei zuerst */
     if (gesperrt && gr !== 'a' && gr !== 'c') continue;   /* Verbands-Mietspiegel (b) und unbekannte nie */
     const zeilen = zeilenAus(gesperrt ? zg[w.ags] : zf[w.ags]);
     if (!zeilen) continue;
@@ -110,6 +123,7 @@ export function staedte() {
     if (!punkte.length) continue;
     const v = verz.find((x) => x.ags === w.ags) || {};
     liste.push({ ags: w.ags, gemeinde: w.gemeinde, land: v.land || null, einwohner: v.einwohner_ca || null, gesperrt, gruppe: gr,
+      ...(istAusreisser(w) ? { ausreisser: true } : {}),   /* M8 */
       familie: familie((w.quelle && w.quelle.url) || w.ags), punkte, q: med(punkte.map((p) => p.ms / p.basis)) });
   }
   /* M7 · 01.12.2026 (Marcel: „mach das wir dürfen auch speichern“): Kalibrier-Raster gesperrter Gemeinde-Mietspiegel
@@ -192,7 +206,7 @@ export function messen(alle, fb) {
   const erg = [];
   for (const s of alle) {
     if (!s.punkte.length) continue;   /* M4 · Speicherverbot: keine Punkte im Repo, nur Kalibrierung */
-    const ohne = alle.filter((x) => x.familie !== s.familie);
+    const ohne = alle.filter((x) => x.familie !== s.familie && !x.ausreisser);   /* M8 · Ausreißer ziehen keine andere Stadt */
     const je = {};
     for (const [k, v] of Object.entries(VERFAHREN)) {
       if (!v.ebenen) { je[k] = { f: fb, stufe: 'bund' }; continue; }
@@ -230,7 +244,10 @@ export function ableiten(nae, alle) {
   let svFest = null;
   try { svFest = JSON.parse(fs.readFileSync(SV_DATEI, 'utf8')).guete_eigene_stadt || null; } catch (e) { svFest = null; }
   if (svFest) kz.sv_eigene_stadt = { name: 'Speicherverbot-Städte an der eigenen Stadt (feste Messung 01.12.2026, Tabellen gelöscht)', ...svFest };
-  const kal = alle.filter((s) => !s.gesperrt || (s.speicherverbot ? nimmS : nimmC));
+  const kal = alle.filter((s) => !s.ausreisser && (!s.gesperrt || (s.speicherverbot ? nimmS : nimmC)));   /* M8 */
+  /* M8 · dieselben Kennzahlen ohne die benannten Ausreißer-Städte (Vergleich vorher/nachher auf derselben Menge) */
+  const ohneA = (s) => !AUSREISSER_LISTE.includes(s.ags);
+  kz.s_ohne_ausreisser = { name: 'wie s, gemessen ohne die fünf Ausreißer-Städte', ...kennzahlen(erg, 's', ohneA) };
   const g = gruppen(kal, ['kreis', 'region']);
   const ebene = (eb) => Object.fromEntries(Object.entries(g[eb]).map(([k, l]) => [k, l, gruppenWert(l)]).filter(([, , gw]) => gw.n >= MIN_N)
     .sort(([x], [y]) => x.localeCompare(y))

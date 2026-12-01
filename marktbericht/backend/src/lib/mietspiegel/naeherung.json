@@ -1,128 +1,127 @@
 {
  "titel": "DealPilot-Näherung der ortsüblichen Vergleichsmiete (nie amtlich, nicht der Mietspiegel)",
  "version": "v3266",
- "stand": "2026-11-26",
+ "stand": "2026-12-01",
  "erzeugt_von": "tools/mietspiegel-naeherung-ableiten.mjs",
  "methode": "Mittelwert ≈ Faktor × Zensus-2022-Bestandsmiete der Gemeinde nach Baujahresklasse × nach Größenklasse / gesamt (Form klassen_faktor) bzw. Faktor × gesamt (gesamt_faktor); Faktor = Median der Quotienten Mietspiegel-Mittelwert / Zensus über alle Rasterpunkte der freien Mietspiegel. Kalibriert nur an freien Wertedateien (freigabe ≠ gesperrt); Mietspiegel mit Speicherverbot sind nicht im Register und gehen nie ein.",
  "modell": "klassen_faktor",
- "faktor": 1.123,
- "n_staedte": 202,
- "n_punkte": 3619,
+ "faktor": 1.122,
+ "n_staedte": 207,
+ "n_punkte": 3708,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
-  "bereich": { "wfl_von": 50, "wfl_bis": 90, "baujahr_von": 1955, "baujahr_bis": 2005, "d8": "Genauigkeit nur in diesem Bereich ausgewiesen (Prüfbericht D7 Befund 11)" },
-  "mape_pct": 8.4,
-  "mae_eur": 0.59,
-  "anteil_5_pct": 38,
-  "anteil_10_pct": 68,
-  "median_pct": 6.7,
-  "n": 3619
+  "mape_pct": 8.3,
+  "mae_eur": 0.58,
+  "anteil_5_pct": 39,
+  "anteil_10_pct": 69,
+  "median_pct": 6.6,
+  "n": 3708
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
-  "mape_pct": 6.4,
+  "mape_pct": 6.3,
   "mae_eur": 0.44,
   "anteil_5_pct": 50,
-  "anteil_10_pct": 79,
-  "median_pct": 5,
-  "n": 202
+  "anteil_10_pct": 78,
+  "median_pct": 4.9,
+  "n": 207
  },
  "guete_region": {
   "Mitte": {
    "staedte": 26,
-   "mape_pct": 8.6,
-   "mae_eur": 0.72,
+   "mape_pct": 8.4,
+   "mae_eur": 0.71,
    "anteil_5_pct": 38,
-   "anteil_10_pct": 65,
-   "median_pct": 7.2,
+   "anteil_10_pct": 66,
+   "median_pct": 7,
    "n": 467
   },
   "Nord": {
    "staedte": 36,
-   "mape_pct": 9.9,
-   "mae_eur": 0.77,
-   "anteil_5_pct": 30,
-   "anteil_10_pct": 61,
-   "median_pct": 8.1,
+   "mape_pct": 9.7,
+   "mae_eur": 0.75,
+   "anteil_5_pct": 31,
+   "anteil_10_pct": 62,
+   "median_pct": 7.8,
    "n": 646
   },
   "Ost": {
-   "staedte": 11,
-   "mape_pct": 8.2,
-   "mae_eur": 0.54,
+   "staedte": 12,
+   "mape_pct": 8.7,
+   "mae_eur": 0.56,
    "anteil_5_pct": 38,
-   "anteil_10_pct": 64,
-   "median_pct": 6.7,
-   "n": 193
+   "anteil_10_pct": 61,
+   "median_pct": 7,
+   "n": 210
   },
   "Süd": {
    "staedte": 10,
-   "mape_pct": 10.8,
-   "mae_eur": 0.83,
-   "anteil_5_pct": 31,
-   "anteil_10_pct": 60,
-   "median_pct": 7.8,
+   "mape_pct": 10.9,
+   "mae_eur": 0.84,
+   "anteil_5_pct": 32,
+   "anteil_10_pct": 61,
+   "median_pct": 8,
    "n": 171
   },
   "West": {
-   "staedte": 119,
-   "mape_pct": 7.8,
-   "mae_eur": 0.5,
-   "anteil_5_pct": 41,
-   "anteil_10_pct": 72,
-   "median_pct": 6.2,
-   "n": 2142
+   "staedte": 123,
+   "mape_pct": 7.7,
+   "mae_eur": 0.49,
+   "anteil_5_pct": 42,
+   "anteil_10_pct": 73,
+   "median_pct": 6.1,
+   "n": 2214
   }
  },
  "marktmiete": {
   "gewicht_gemeinde": 0.25,
   "gewicht_kreis": 0.25,
-  "g": 0.964,
+  "g": 0.961,
   "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 123,
-  "mape_ohne_pct": 8.5,
-  "mape_mit_pct": 8.4
+  "staedte_mit_wert": 127,
+  "mape_ohne_pct": 8.4,
+  "mape_mit_pct": 8.3
  },
  "spanne": {
-  "oben": 1.132,
-  "unten": 0.871,
-  "n": 3313,
+  "oben": 1.13,
+  "unten": 0.873,
+  "n": 3402,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
-  "mittel_nachher_median_pct": -0.1,
-  "oben_vorher_median_pct": -12.1,
-  "oben_nachher_median_pct": -0.2,
+  "mittel_nachher_median_pct": 0,
+  "oben_vorher_median_pct": -11.9,
+  "oben_nachher_median_pct": -0.1,
   "anteil_unter_oben_vorher_pct": 82,
-  "anteil_unter_oben_nachher_pct": 51,
+  "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
  "vergleich": {
   "zensus_roh": {
-   "raster_mape_pct": 12.4,
+   "raster_mape_pct": 12.5,
    "raster_10_pct": 45,
    "norm_mape_pct": 7.8
   },
   "gesamt_faktor": {
-   "raster_mape_pct": 10.2,
+   "raster_mape_pct": 10.3,
    "raster_10_pct": 58,
    "norm_mape_pct": 8.6
   },
   "klassen_faktor": {
+   "raster_mape_pct": 8.3,
+   "raster_10_pct": 69,
+   "norm_mape_pct": 6.3
+  },
+  "klassen_faktor_marktlage": {
    "raster_mape_pct": 8.4,
    "raster_10_pct": 68,
    "norm_mape_pct": 6.4
   },
-  "klassen_faktor_marktlage": {
-   "raster_mape_pct": 8.6,
-   "raster_10_pct": 67,
-   "norm_mape_pct": 6.5
-  },
   "vpi_fortschreibung": {
-   "raster_mape_pct": 8.8,
+   "raster_mape_pct": 8.7,
    "raster_10_pct": 66,
-   "norm_mape_pct": 6.4
+   "norm_mape_pct": 6.3
   },
   "rueckfall_angebot_abschlag": "nicht messbar: DealPilot führt keine Angebotsmiete je Gemeinde (sie kommt je Objekt von außen)"
  },
@@ -143,7 +142,7 @@
    "stand": "2025-05-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.199
+   "quotient_median": 1.163
   },
   {
    "ags": "01004000",
@@ -152,7 +151,7 @@
    "stand": "2026-06-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.3
+   "quotient_median": 1.299
   },
   {
    "ags": "01056015",
@@ -208,7 +207,7 @@
    "marktlage": "angespannt",
    "punkte": 18,
    "lage": "normal",
-   "quotient_median": 1.154
+   "quotient_median": 1.141
   },
   {
    "ags": "03241002",
@@ -235,7 +234,7 @@
    "stand": "2025-04-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.261
+   "quotient_median": 1.238
   },
   {
    "ags": "03241005",
@@ -244,7 +243,7 @@
    "stand": "2025-04-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.252
+   "quotient_median": 1.129
   },
   {
    "ags": "03241006",
@@ -487,7 +486,7 @@
    "stand": "2024-11",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.136
+   "quotient_median": 1.13
   },
   {
    "ags": "05154020",
@@ -604,7 +603,7 @@
    "stand": "2025-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1
+   "quotient_median": 0.996
   },
   {
    "ags": "05170052",
@@ -622,7 +621,7 @@
    "stand": "2026-01-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.155
+   "quotient_median": 1.111
   },
   {
    "ags": "05334012",
@@ -632,6 +631,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.241
+  },
+  {
+   "ags": "05334032",
+   "gemeinde": "Stolberg (Rhld.)",
+   "land": "NW",
+   "stand": "2026-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.101
   },
   {
    "ags": "05358008",
@@ -739,7 +747,7 @@
    "stand": "2024-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.219
+   "quotient_median": 1.198
   },
   {
    "ags": "05558024",
@@ -748,7 +756,7 @@
    "stand": "2024-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.226
+   "quotient_median": 1.225
   },
   {
    "ags": "05558028",
@@ -784,7 +792,7 @@
    "stand": "2024-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.186
+   "quotient_median": 1.074
   },
   {
    "ags": "05558044",
@@ -793,7 +801,16 @@
    "stand": "2024-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.245
+   "quotient_median": 1.221
+  },
+  {
+   "ags": "05562020",
+   "gemeinde": "Herten",
+   "land": "NW",
+   "stand": "2025-08-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.129
   },
   {
    "ags": "05562024",
@@ -805,13 +822,31 @@
    "quotient_median": 1.226
   },
   {
+   "ags": "05566008",
+   "gemeinde": "Emsdetten",
+   "land": "NW",
+   "stand": "2026-06-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.234
+  },
+  {
    "ags": "05566028",
    "gemeinde": "Ibbenbüren",
    "land": "NW",
    "stand": "2025-08-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.24
+   "quotient_median": 1.228
+  },
+  {
+   "ags": "05566076",
+   "gemeinde": "Rheine",
+   "land": "NW",
+   "stand": "2026-07-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.133
   },
   {
    "ags": "05570004",
@@ -829,7 +864,7 @@
    "stand": "2026-03",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.152
+   "quotient_median": 1.142
   },
   {
    "ags": "05754004",
@@ -865,7 +900,7 @@
    "stand": "2026-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.17
+   "quotient_median": 1.156
   },
   {
    "ags": "05754020",
@@ -874,7 +909,7 @@
    "stand": "2026-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.129
+   "quotient_median": 1.124
   },
   {
    "ags": "05754024",
@@ -892,7 +927,7 @@
    "stand": "2026-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.154
+   "quotient_median": 1.141
   },
   {
    "ags": "05754032",
@@ -946,7 +981,7 @@
    "stand": "2026-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.219
+   "quotient_median": 1.218
   },
   {
    "ags": "05758004",
@@ -982,7 +1017,7 @@
    "stand": "2025-11",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.175
+   "quotient_median": 1.165
   },
   {
    "ags": "05758024",
@@ -1000,7 +1035,7 @@
    "stand": "2025-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.125
+   "quotient_median": 1.109
   },
   {
    "ags": "05758036",
@@ -1027,7 +1062,7 @@
    "stand": "2026-05",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.037
+   "quotient_median": 1.035
   },
   {
    "ags": "05774032",
@@ -1090,7 +1125,7 @@
    "stand": "2025-07-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.052
+   "quotient_median": 1.045
   },
   {
    "ags": "05958008",
@@ -1126,7 +1161,7 @@
    "stand": "2026-04-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.295
+   "quotient_median": 1.263
   },
   {
    "ags": "05958024",
@@ -1135,7 +1170,7 @@
    "stand": "2026-04-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.172
+   "quotient_median": 1.165
   },
   {
    "ags": "05958028",
@@ -1144,7 +1179,7 @@
    "stand": "2026-04-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.297
+   "quotient_median": 1.285
   },
   {
    "ags": "05958032",
@@ -1387,7 +1422,7 @@
    "stand": "2026-05-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.084
+   "quotient_median": 1.061
   },
   {
    "ags": "05970044",
@@ -1405,7 +1440,7 @@
    "stand": "2025-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.126
+   "quotient_median": 1.12
   },
   {
    "ags": "05974016",
@@ -1414,7 +1449,7 @@
    "stand": "2025-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.051
+   "quotient_median": 1.049
   },
   {
    "ags": "05974020",
@@ -1432,7 +1467,7 @@
    "stand": "2025-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.062
+   "quotient_median": 1.055
   },
   {
    "ags": "05974036",
@@ -1441,7 +1476,7 @@
    "stand": "2025-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.171
+   "quotient_median": 1.163
   },
   {
    "ags": "05978004",
@@ -1459,7 +1494,7 @@
    "stand": "2026-01-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.064
+   "quotient_median": 1.06
   },
   {
    "ags": "05978012",
@@ -1549,7 +1584,7 @@
    "stand": "2025-07-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.107
+   "quotient_median": 1.085
   },
   {
    "ags": "06434001",
@@ -1585,7 +1620,7 @@
    "stand": "2026-09-15",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.168
+   "quotient_median": 1.156
   },
   {
    "ags": "06435014",
@@ -1684,7 +1719,7 @@
    "stand": "2026-07-01",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.044
+   "quotient_median": 1.026
   },
   {
    "ags": "06532023",
@@ -1702,7 +1737,7 @@
    "stand": "2026-09-16",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.291
+   "quotient_median": 1.274
   },
   {
    "ags": "06611000",
@@ -1729,7 +1764,7 @@
    "stand": "2026-09-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.166
+   "quotient_median": 1.158
   },
   {
    "ags": "07315000",
@@ -1810,7 +1845,7 @@
    "stand": "2026-04",
    "marktlage": "angespannt",
    "punkte": 18,
-   "quotient_median": 1.192
+   "quotient_median": 1.189
   },
   {
    "ags": "09464000",
@@ -1885,6 +1920,15 @@
    "quotient_median": 1.101
   },
   {
+   "ags": "12069616",
+   "gemeinde": "Teltow",
+   "land": "BB",
+   "stand": "2022-06-08",
+   "marktlage": "angespannt",
+   "punkte": 17,
+   "quotient_median": 1.013
+  },
+  {
    "ags": "14612000",
    "gemeinde": "Dresden",
    "land": "SN",
@@ -1909,7 +1953,7 @@
    "stand": "2024-11-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.058
+   "quotient_median": 1.035
   },
   {
    "ags": "15084355",
@@ -1918,7 +1962,7 @@
    "stand": "2026-11-01",
    "marktlage": "mittel",
    "punkte": 14,
-   "quotient_median": 1.182
+   "quotient_median": 1.18
   },
   {
    "ags": "16051000",
