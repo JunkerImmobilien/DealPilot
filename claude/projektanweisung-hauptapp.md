@@ -46380,3 +46380,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** main b570a3f13 (commit-tree, 10 Dateien), staging 648117510 · d87c6c91e · 4f1be4c3e · 72dacb0bb · 8c1bcf3a6, Rückmerge 04958d9a6.
 - **Nachweis:** wertermittlung-pruefen RC 0, beleihungswert-pruefen 108 Werte RC 0, buster-ebenen sauber (Arbeitskopie auf dem Prod-Stand), Prod-Container mit v5621, Sicherungen haupt- und mb-20261201-1653.
 - **Rest:** `register-saat --nur=NI` und `--nur=HE` auf Prod (DB-Eingriff, Freigabe Marcel). BelWertV-Restpunkte siehe wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 spätabends — v5622/v5625 Mietprüfung nach Modell für alle Länder, Score aus dem Bericht
+- **Was:** Kern kennt Art (anker/spanne), Ebene, Regeln nur_marktmiete/ist_miete_unterstellt/ohne_zahl/ohne_pruefregel und Bandgrenze (Bochum). 1.401 LZS-Sätze aus allen Ländern mit Beleg. Score übernimmt Marktmiete und Marktfaktor aus dem Stufe-3-Bericht mit Vermerk.
+- **Commit:** main 384f9ca3d (commit-tree, 38 Dateien), staging 7c6ec03d0 · e99bd17cd · e9be5f267 · 782eced4a · ed640836d · 520565bcb · 8d1fd96b7 · b015baa47.
+- **Nachweis:** buster-ebenen sauber, wertermittlung-, saat- (Basislinie) und beleihungswert-pruefen RC 0 auf dem Prod-Stand, register-saat Prod 1.401 Zeilen = Staging, Sicherung mb-20261201-1725-vor-saat-alle. Score am Kundenfall 69 → 67 mit Vermerk.
+- **Rest:** Backend-Score ohne Berichtsübernahme, Liste „nicht geprüft“ in wissen/2026-12-01.md.
