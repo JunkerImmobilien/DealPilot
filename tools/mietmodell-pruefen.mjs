@@ -125,5 +125,33 @@ wahr('F Landing Deal-Check zeigt kalibrierung_text', /vg\.kalibrierung_text/.tes
 wahr('F Haus-Check-Kern übernimmt kalibrierung_text', /vergleichsmiete\.kalibrierung_text/.test(src('frontend/js/eigennutzer-kern.js')));
 wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('marktbericht/backend/src/lib/mietspiegel/naeherung.js')));
 
+/* ── MT1/MT2 · 01.12.2026 (Marcel zur Mietaufstellung der fünf Orte) ── */
+{
+  const zl = [{ dimension: 'gesamt', auspraegung: 'INSGESAMT', wert: 6 },
+    { dimension: 'baujahr', auspraegung: 'BAU1970B1979', wert: 5.5 }, { dimension: 'baujahr', auspraegung: 'BAU2000B2009', wert: 6.66 },
+    { dimension: 'baujahr', auspraegung: 'BAU2010B2015', wert: 6.4 }, { dimension: 'baujahr', auspraegung: 'BAU1919B1949', wert: 7 }];
+  const b15 = N.zensusBlock(zl, 2012, null).baujahr, b72 = N.zensusBlock(zl, 1972, null).baujahr;
+  wahr('MT1 jüngere Klasse ab 1980 nie unter älterer (2010-2015 6,40 → 6,66)', b15 && b15.wert === 6.66 && b15.angehoben && b15.angehoben.eigen === 6.4, JSON.stringify(b15));
+  wahr('MT1 vor 1980 bleibt der Zensus (1970-1979 nicht auf 1919-1949 angehoben)', b72 && b72.wert === 5.5 && !b72.angehoben, JSON.stringify(b72));
+}
+{
+  const pm = { modell: 'gesamt_faktor', faktor: 1, modernisierung: { stufen: [
+    { ab_punkte: 18, pct: 14, name: 'umfassend', register: [{ kreis: '05758', pct: 17 }] }, { ab_punkte: 6, pct: 5.5, name: 'mittel', register: [] }] } };
+  const zl = [{ dimension: 'gesamt', auspraegung: 'INSGESAMT', wert: 6 }];
+  const k8 = N.naeherungFuer(pm, zl, { ags: '05758020', mod_punkte: 8 }), k19 = N.naeherungFuer(pm, zl, { ags: '05758020', mod_punkte: 19 });
+  const b8 = N.naeherungFuer(pm, zl, { ags: '03241001', mod_punkte: 8 });
+  wahr('MT2 Näherung im Kreis mit Register: 8 Punkte ohne Zuschlag (die Mietspiegel der Region kennen keinen)', k8.qm === 6, String(k8.qm));
+  wahr('MT2 Näherung im Kreis: 19 Punkte mit dem Satz des Kreises (17 %)', k19.qm === 7.02 && k19.modernisierung && k19.modernisierung.kreis === '05758', String(k19.qm));
+  wahr('MT2 Gegenprobe: Kreis ohne Register behält die bundesweiten Stufen (8 Punkte +5,5 %)', b8.qm === 6.33, String(b8.qm));
+}
+{
+  const wh = JSON.parse(fs.readFileSync(path.join(MS, 'werte/05758012.json'), 'utf8'));
+  const r14 = W.mietspiegelWerteFuer(wh, { baujahr: 1970, wfl: 70, mod_punkte: 14, merkmale: {} });
+  const r19 = W.mietspiegelWerteFuer(wh, { baujahr: 1970, wfl: 70, mod_punkte: 19, merkmale: {} });
+  const rAb = W.mietspiegelWerteFuer(wh, { baujahr: 1970, wfl: 70, mod_punkte: 19, merkmale: { energetische_vollmodernisierung: false } });
+  wahr('MT2 Mietspiegel Herford 1970/70 m²: ab 18 Punkten Zuschlag Vollmodernisierung (+1,10 €/m²)', r19.mod_aus_punkten && Math.abs(r19.mittel - r14.mittel - 1.1) < 0.011, r14.mittel + ' / ' + r19.mittel);
+  wahr('MT2 Gegenprobe: abgewähltes Merkmal bleibt abgewählt', rAb.mittel === r14.mittel && !rAb.mod_aus_punkten, String(rAb.mittel));
+}
+
 console.log(rot ? '\nROT · ' + rot + ' Befund(e)' : '\nSAUBER · DealPilot-Mietmodell regional');
 process.exit(rot ? 1 : 0);

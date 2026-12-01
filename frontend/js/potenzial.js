@@ -943,6 +943,8 @@
       + '<p class="dp-mr-teil-satz">' + esc(satz) + '</p>' + inhalt + '</details>';
   }
   function mrBinden(k) {
+    /* MT3 · Knopf „Tabelle“ an der Zeile Vergleichsmiete der Karte (dort sieht man die Zahl, die Mietspiegel-Zeile liegt eingeklappt) */
+    try { var zv = [].filter.call(k.querySelectorAll(".dp-mr-z"), function (z) { var t = z.querySelector(".dp-mr-k"); return t && /^Vergleichsmiete$/.test(t.textContent.trim()); })[0]; if (zv) msTabelleKnopf(zv.querySelector(".dp-mr-v") || zv); } catch (e) {}
     if (k._dpMr) return; k._dpMr = true;
     k.addEventListener('toggle', function (ev) {
       var d = ev.target; if (!d || !d.getAttribute || !d.getAttribute('data-dp-mr-teil')) return;
@@ -3564,14 +3566,17 @@
     var vg = objektVgl(), rz = '';
     try { rz = msRegisterHtml(); } catch (e) {}
     try { msFelderOrdnen(); } catch (e) {}   /* v3840 */
-    if (!(vg.qm > 0)) { h.innerHTML = rz + 'Es gibt noch keine Vergleichsmiete. Trag die Werte aus dem Mietspiegel der Stadt ein. Sonst rechnet DealPilot die Mieterhöhung nur mit der Kappungsgrenze.'; return; }
+    if (!(vg.qm > 0)) { h.innerHTML = rz + 'Es gibt noch keine Vergleichsmiete. Trag die Werte aus dem Mietspiegel der Stadt ein. Sonst rechnet DealPilot die Mieterhöhung nur mit der Kappungsgrenze.'; msTabelleKnopf(h); return; }
     /* v3840 · die Hinweise der Quelle (Oberwert, Vermutungswirkung, Lage) stehen in der Karte „Mietrecht an dieser Adresse".
        Hier nur, womit gerechnet wird. Die Hinweise bleiben als Tooltip (Marcel 19.11.2026: Dopplungen raus). */
     h.innerHTML = rz + '<span' + ((vg.hinweise || []).length ? ' title="' + esc(kurzSaetze(vg.hinweise.join(' · '))) + '"' : '') + '>Gerechnet wird mit <b>' + esc(eur2(vg.qm)) + '/m²</b>. Quelle: ' + esc(kurzSaetze(vg.herkunft)) + '</span>'
       /* v5080 · Genauigkeit der Näherung nur im Tooltip (Marcel 26.11.2026), am Handy per Antippen des ⓘ */
       + (vg.naeherung && vg.naeherung.genauigkeit_text ? ' <span class="dp-ms-tip" tabindex="0" role="note" title="' + esc(vg.naeherung.genauigkeit_text) + '" aria-label="' + esc(vg.naeherung.genauigkeit_text) + '" onclick="var t=this.lastChild;t.style.display=(t.style.display==&quot;none&quot;)?&quot;inline&quot;:&quot;none&quot;" style="cursor:help">ⓘ<span class="dp-ms-tip-t" style="display:none"> ' + esc(vg.naeherung.genauigkeit_text) + '</span></span>' : '')
       + (vg.quelle_art === 'eigen' && mietspiegelObjekt() ? '<br>Die eigene Vergleichsmiete geht dem Mietspiegel vor.' : '');
+    msTabelleKnopf(h);
   }
+  /* MT3 · Knopf „Tabelle“ (js/miete-tabelle.js), nur mit bekannter Gemeinde */
+  function msTabelleKnopf(h) { try { if (window.DpMieteTabelle && agsJetzt()) DpMieteTabelle.knopf(h); } catch (e) {} }
   /* v3840 · Marcel 19.11.2026: „Mietspiegel, Art des Mietspiegels … unverständlich, was einzutragen ist. Automatisch
      befüllen, wo DealPilot es kennt". Kennt DealPilot die Werte (Register lib/mietspiegel/werte), rechnet er schon damit,
      die Felder sind nur eine Abweichung und stehen eingeklappt. Sonst offen, mit einem Satz, wozu. Eingetragene Werte
@@ -3750,6 +3755,7 @@
     mietpreisbremse: mietpreisbremse, mietrechtDaten: mietrechtDaten, mietrechtHtml: mietrechtHtml, mietrechtKarte: mietrechtKarte,   /* v3062 */
     mietrechtOrt: function () { var g = agsJetzt(); return { ags: g, kapp: kappung(g), bremse: mietpreisbremse(g) }; },   /* v3082: fuer die Pilot-Mietpreis-Analyse */
     msRegister: msRegister, msRegisterHolen: msRegisterHolen,   /* v3250 · Mietspiegel-Verzeichnis der Gemeinde */
+    agsJetzt: agsJetzt, msMerkmalQuery: msMerkmalQuery,   /* MT3 · Knopf „Tabelle“ (miete-tabelle.js) fragt mit denselben Merkmalen */
     standardhebung: standardhebung, standardhebungHtml: standardhebungHtml, feshBinden: feshBinden,   /* v3064 */
     leiterZeilen: leiterZeilen, leiterHtml: leiterHtml, leiterBinden: leiterBinden,   /* v3067 */
     zielMaxFuer: zielMaxFuer,   /* M1a · Maximum je Wohnungsgröße aus dem mb-Backend für miete-max.js */

@@ -282,6 +282,7 @@
      > Felder darin schon. */
   function nimm(t) {
     if (!t || t.tagName !== 'TABLE') return false;
+    if (t.hasAttribute('data-dptk-nein')) return false;   /* MT3 · eigene Handy-Fassung (js/miete-tabelle.js) */
     if (!t.querySelector('thead')) return false;
     var tb = t.querySelector('tbody');
     if (!tb || !tb.querySelector('tr')) return false;

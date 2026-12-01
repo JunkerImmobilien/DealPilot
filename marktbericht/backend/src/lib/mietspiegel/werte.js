@@ -143,6 +143,15 @@ function bedingungErfuellt(b, bj) {
   return true;
 }
 
+/* MT2 · Modernisierungs-Merkmale des Mietspiegels und die Punktschwelle (= MM6-Stufe „umfassend modernisiert“ der Näherung) */
+export const MOD_VOLL_PUNKTE = 18;
+const MOD_MERKMAL_RE = /modernis/i;
+function merkmalAbgewaehlt(objekt, name) {
+  const m = objekt && objekt.merkmale;
+  if (!m || typeof m !== 'object') return false;
+  const v = m[name];
+  return v === false || v === 0 || v === 'nein' || v === 'false';
+}
 function merkmalWahr(objekt, name) {
   const m = objekt && objekt.merkmale;
   if (!m || typeof m !== 'object') return false;
@@ -380,7 +389,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   if (!zelle) return leer(hinweise.concat('Tabellenfeld ' + zelleText + ' ist im Mietspiegel leer (zu wenige Fälle), kein Wert'), { zelle: zelleText });
 
   /* Zu-/Abschläge */
-  let pct = 0, eurSumme = 0; const zs = [];
+  let pct = 0, eurSumme = 0; const zs = []; let modAusPunkten = null;   /* MT2 */
   const lageAngabe = norm(objekt.lage);
   let lageZuschlagDa = false;
   for (const z of (T.zuschlaege || [])) {
@@ -397,12 +406,18 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
       if (!lageAngabe || !namen.includes(lageAngabe)) continue;
       wert = num(z.wert);
     } else {
-      if (!merkmalWahr(objekt, z.merkmal)) continue;
+      /* MT2 · 01.12.2026: dieselbe Regel wie in der Näherung. Ein Modernisierungs-Merkmal des Mietspiegels (energetische
+         Vollmodernisierung o. ä.) gilt ab MOD_VOLL_PUNKTE Punkten nach Anlage 2 auch ohne Haken, außer es ist ausdrücklich
+         abgewählt (merkmale[x] = false / 'nein'). Bis hier hob die Modernisierung nur in Gemeinden OHNE Mietspiegel. */
+      const ausPunkten = !merkmalWahr(objekt, z.merkmal) && MOD_MERKMAL_RE.test(String(z.merkmal || ''))
+        && num(objekt.mod_punkte) >= MOD_VOLL_PUNKTE && !merkmalAbgewaehlt(objekt, z.merkmal);
+      if (!merkmalWahr(objekt, z.merkmal) && !ausPunkten) continue;
       wert = num(z.wert);
+      if (ausPunkten && wert) modAusPunkten = { merkmal: z.merkmal, punkte: num(objekt.mod_punkte) };
     }
     if (wert === null || wert === 0) continue;
     if (z.art === 'pct') pct += wert; else eurSumme += wert;
-    zs.push((z.label || z.merkmal) + ' ' + (wert > 0 ? '+' : '') + (z.art === 'pct' ? zahlText(wert, 1) + ' %' : eur(wert) + ' €'));
+    zs.push((z.label || z.merkmal) + (modAusPunkten && modAusPunkten.merkmal === z.merkmal ? ' (aus ' + String(modAusPunkten.punkte).replace('.', ',') + ' Modernisierungspunkten nach Anlage 2)' : '') + ' ' + (wert > 0 ? '+' : '') + (z.art === 'pct' ? zahlText(wert, 1) + ' %' : eur(wert) + ' €'));
   }
   if (lageZuschlagDa && !lageAngabe) hinweise.push('Lage (Ortsteil/Gebiet) nicht angegeben, ohne Lagezu- oder -abschlag gerechnet');
   const f = (v) => v === null || v === undefined ? null : runden(num(v) * (1 + pct / 100) + eurSumme, n);
@@ -417,7 +432,7 @@ function tabelleRechnen(w, objekt, bj, wfl, n, hinweise) {
   }
   const rechnung = 'Tabellenfeld ' + zelleText + ': ' + [zelle.unten, zelle.mittel, zelle.oben].filter(v => v != null).map(v => eur(num(v))).join(' / ') + ' €/m²'
     + (zs.length ? ' · Zu-/Abschläge: ' + zs.join(', ') : '') + (spText ? ' · ' + spText : '');
-  return { unten, mittel, oben, zelle: zelleText, rechnung, hinweise, seite: zelle.seite || null };
+  return { unten, mittel, oben, zelle: zelleText, rechnung, hinweise, seite: zelle.seite || null, mod_aus_punkten: modAusPunkten };   /* MT2 */
 }
 
 /* ── Regression ────────────────────────────────────────────────────────── */
@@ -678,7 +693,7 @@ export function mietspiegelMitWerten(satz, q, ordner) {
       if (i > 0) merkmale[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merkmale[x] = true;
     });
     const haus = hausAnwenden(w, q.objektart, merkmale);
-    satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale });
+    satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
     hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung), num(q.einheiten));   /* D7 · eine Stelle, D10 · Wohnungszahl */
     /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
        dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */
