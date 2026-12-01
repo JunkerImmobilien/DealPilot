@@ -283,6 +283,8 @@
     setze('mv', mv, offenMv);   /* v4060 · auch bei der ETW eingeklappt, Zustand bleibt beim Neuzeichnen */   /* v4005 · auch beim MFH, dort eingeklappt in „Das Haus“ */
     setze('mr', mr, offenMr);
     setze('zb', zb, offenZb);
+    /* MT3 · Knopf „Tabelle“ an der Kachel Vergleichsmiete (js/miete-tabelle.js), nur mit bekannter Gemeinde */
+    try { var kv = [].filter.call(box.querySelectorAll('.zahl'), function (z) { var s = z.querySelector('small'); return s && /^Vergleichsmiete/.test(s.textContent.trim()); })[0]; if (kv && window.DpMieteTabelle && window.DpPotenzial && DpPotenzial.agsJetzt && DpPotenzial.agsJetzt()) DpMieteTabelle.knopf(kv); } catch (e) {}
     /* v4060 · „Weitere Angaben“ im Mietvertrag: von selbst offen, sobald dort etwas steht */
     try { var mw = document.querySelector('#mv-objekt-karte .mv-weitere'); if (mw && !mw.open && ['mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre'].some(function (id) { var f = el(id); return f && String(f.value || '').trim(); })) mw.open = true; } catch (eMw) {}   /* v3880b · auch beim MFH: die Karte trägt Mietspiegel-Felder und Merkmale */
     /* beim MFH bleiben Mietvertrag-Liste und Zielbild-Karte unsichtbar: beides steht je Wohnung in den Einheiten */

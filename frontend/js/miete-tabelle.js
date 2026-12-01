@@ -39,7 +39,7 @@
   function taste(ev) { if (ev.key === 'Escape' && el(ID)) { ev.stopPropagation(); zu(); } }
 
   function rahmen(inhalt) {
-    zu();
+    zu(); stil();
     var ov = document.createElement('div');
     ov.id = ID;
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Vergleichsmiete als Tabelle');
@@ -108,8 +108,20 @@
   }
 
   /* Knopf an die Mietspiegel-Zeile hängen (potenzial.js msHinweis zeichnet sie neu, deshalb jedes Mal) */
+  /* gemessen 01.12.2026: die globale Knopf-Regel der App setzt padding 10px 16px, daher eigene Regeln mit Vorrang */
+  function stil() {
+    if (el('dp-mt-stil')) return;
+    var st = document.createElement('style'); st.id = 'dp-mt-stil';
+    st.textContent = '[data-mt-knopf]{padding:2px 10px!important;min-height:0!important;height:auto!important;line-height:1.5!important;font-size:11.5px!important;width:auto!important;box-shadow:none!important}'
+      + '.zahl [data-mt-knopf]{display:block!important;margin:6px 0 0!important}'
+      + '#dp-mt-fenster button{min-height:0!important;height:auto!important;width:auto!important;box-shadow:none!important}'
+      + '#dp-mt-fenster .dp-mt-box{max-height:92vh}'
+      + '@media (max-width:480px){#dp-mt-fenster table{font-size:12px!important}#dp-mt-fenster td,#dp-mt-fenster th{padding:5px 4px!important}}';
+    document.head.appendChild(st);
+  }
   function knopf(h) {
     if (!h || h.querySelector('[data-mt-knopf]')) return;
+    stil();
     var b = document.createElement('button');
     b.type = 'button'; b.setAttribute('data-mt-knopf', '1'); b.textContent = 'Tabelle';
     b.title = 'Vergleichsmiete dieser Gemeinde nach Baujahr, Wohnfläche und Modernisierung';
