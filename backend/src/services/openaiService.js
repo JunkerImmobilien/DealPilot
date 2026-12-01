@@ -4731,7 +4731,7 @@ async function extractDokument(text, typ, opts) {
      schnitten eine Mieterliste mit 12 Einheiten mitten im JSON ab. */
   /* v3973 · hausgeld dazu: Wirtschaftsplan/Abrechnung mit 13 Positionen, Einzel- und Gesamtplan kam im Gesamtflow-Test 22.11.2026
      zweimal als „KI-Antwort konnte nicht ausgewertet werden“ zurück (1.400 Token reichen für die Positionsliste nicht sicher). */
-  const _lang = { weg_protokoll: 1, teilungserklaerung: 1, mietaufstellung: 1, grundbuch: 1, energieausweis: 1, mietvertrag: 1, hausgeld: 1 };
+  const _lang = { weg_protokoll: 1, teilungserklaerung: 1, mietaufstellung: 1, grundbuch: 1, energieausweis: 1, mietvertrag: 1, hausgeld: 1, modernisierungsliste: 1, wohnflaechenberechnung: 1 /* v5610dk */ };
   /* v4530f · WEG-Protokoll mit ALLEN Tagesordnungspunkten (beschluesse) braucht mehr Platz: 6.000 Token */
   const _grenze = typ === 'weg_protokoll' ? 6000 : _lang[typ] ? 3500 : 1400;
   let r = await callOpenAI(prompt, Object.assign({ maxTokens: _grenze, noWebSearch: true /* v3318 */ }, opts || {}));
@@ -4767,6 +4767,14 @@ async function extractDokument(text, typ, opts) {
     return ext[f] === null || ext[f] === undefined || ext[f] === '';
   });
 
+  /* v5610dk · Risiken ohne woertlichen Beleg, Binsen und falsche § 72 GEG raus - gemeldet, nicht still */
+  let risikenVerworfen = [];
+  if (Array.isArray(ext.risiken)) {
+    const rp = dokumentSchemas.risikenPruefen(ext, text);
+    ext.risiken = rp.behalten;
+    risikenVerworfen = rp.verworfen;
+  }
+
   return {
     success: true,
     model: r.model,
@@ -4775,7 +4783,8 @@ async function extractDokument(text, typ, opts) {
     extracted: ext,
     rechenbar: fehlend.length === 0,
     fehlende_pflichtfelder: fehlend,
-    verworfene_werte: verworfen
+    verworfene_werte: verworfen,
+    risiken_verworfen: risikenVerworfen
   };
 }
 
@@ -4949,6 +4958,9 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
     'Grundschulden des Verkaeufers in Abt. III sind beim Kauf ueblich und werden mit dem Kaufpreis abgeloest: hoechstens "niedrig" als Pruefpunkt (Loeschungsbewilligung), ausser es gibt Zwangsversteigerungs- oder Insolvenzvermerke.',
     'Den Anteil des Objekts bestimmt NUR "kauf_umfang" in den Eckdaten: "ganzes Gebaeude" heisst 100 % der Gemeinschaftskosten, auch wenn ein einzelnes Grundbuchblatt einen kleineren Miteigentumsanteil zeigt.',
     'Hoch ist nur, was mit Zahl oder Beschluss belegt ist und den Kaeufer absehbar Geld kostet oder die Nutzung einschraenkt.',
+    /* v5610dk · Marcel 01.12.2026: falsche und banale Risiken (Vollvermietung als Risiko, „Baujahr Waermeerzeuger unklar“ trotz 2015 im Ausweis) */
+    'Keine Binsen als Risiko: Vollvermietung, reine Wohnnutzung, fehlender Einnahmenmix oder fehlende Stellplaetze. Fehlende oder unklare Angaben sind kein Risiko, sondern gehoeren in "offene_fragen".',
+    'Austauschpflicht nach § 72 GEG nur, wenn ein Dokument das Baujahr des Waermeerzeugers nennt und es mehr als 30 Jahre zurueckliegt. Widersprechen sich zwei Unterlagen, ist das eine offene Frage, kein Risiko.',
     '',
     'Antworte NUR mit JSON:',
     '{',
@@ -4991,7 +5003,9 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
   const r = await callOpenAI(promptGesamt, { userApiKey: o.userApiKey, maxTokens: 8000, noWebSearch: true /* v3318 · v3430: 8000, weg.jahre kommt dazu */ });
   const parsed = extractJson(r.text);
   if (!parsed) return { success: false, error: 'KI-Antwort konnte nicht ausgewertet werden.' };
-  return { success: true, model: r.model, auswertung: parsed };
+  /* v5610dk · Binsen, Aussagen ueber Fehlendes und falsche § 72 GEG auch in der Gesamtauswertung verwerfen */
+  const ap = dokumentSchemas.auswertungRisikenPruefen(parsed, doks);
+  return { success: true, model: r.model, auswertung: ap.auswertung, risiken_verworfen: ap.verworfen };
 }
 
 module.exports = {

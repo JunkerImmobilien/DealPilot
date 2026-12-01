@@ -3126,7 +3126,8 @@
   var DOK_LEIT = ['Bestandsverzeichnis', 'Abteilung III', 'Liegenschaftskataster', 'Auflassung', 'UR-Nr',
     'Eigentümerversammlung', 'Eigentuemerversammlung', 'Verkehrswertgutachten', 'Restnutzungsdauergutachten',
     'Gutachten zur Restnutzungsdauer', 'Nutzungsdauergutachten', 'Punktrastermethode', 'Kaufpreisaufteilung',
-    'Grundstücksmarktbericht', 'Bodenrichtwertauskunft'];
+    'Grundstücksmarktbericht', 'Bodenrichtwertauskunft',
+    /* v5610dk · steht in keinem Exposé */ 'Grundbesitzabgaben', 'Grundsteuerbescheid'];
   /* v3016 · neue Arten. Diese Wörter stehen auch in Exposés („Mietvertrag liegt vor",
      „Energieausweis: Bedarf") - sie zählen deshalb nur im Kopf (erste 800 Zeichen) oder
      im Dateinamen. Ein Exposé, das als Dokument gelesen wird, verliert seine Felder. */
@@ -3135,8 +3136,9 @@
     /* v3017 */ 'Wirtschaftsplan', 'Hausgeldabrechnung', 'Jahresabrechnung', 'Einzelabrechnung', 'Baulastenverzeichnis', 'Baulastenauskunft',
     /* v3982 · F11 */ 'Mieterhöhungsverlangen', 'Betriebskostenabrechnung', 'Nebenkostenabrechnung', 'Heizkostenabrechnung', 'Kostenvoranschlag', 'Angebot Nr', 'Darlehensvertrag',
     /* v5210t1 · Testobjekt MFH 30.11.2026: ein Kaufvertrag ohne „UR-Nr“/„Auflassung“ im Text (Auszug) lief als Marktbericht */ 'Kaufvertrag',
-    /* v5250f2 · die KfW-Kreditzusage geht an den Dokument-Leser (Darlehen II) */ 'Kreditzusage', 'Darlehenszusage'];
-  var DOK_NAME = /grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag|kreditzusage|kfw/i;   /* v5250f2: kreditzusage|kfw */   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
+    /* v5250f2 · die KfW-Kreditzusage geht an den Dokument-Leser (Darlehen II) */ 'Kreditzusage', 'Darlehenszusage',
+    /* v5610dk · Marcel 01.12.2026: liefen als „Art unklar“; nur im Kopf, Exposés nennen Grundriss und Modernisierungen im Text */ 'Wohnflächenberechnung', 'Berechnung der Wohnfläche', 'Modernisierungsmaßnahmen', 'Renovierungsmaßnahmen', 'Erhaltungsmaßnahmen', 'Grundriss'];
+  var DOK_NAME = /grundsteuer|grundbesitz|wohnfl|modernisier|renovier|grundriss|grundbuch|\bgb\b|teilung|weg|etv|protokoll|energie|flur|kataster|mietvertrag|mieterliste|mietaufstellung|baulast|wirtschaftsplan|hausgeld|abrechnung|mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen|kaufvertrag|kreditzusage|kfw/i;   /* v5250f2: kreditzusage|kfw */   /* v3982: mieterh|betriebskost|nebenkost|angebot|kostenvoranschlag|darlehen */   /* v3017: wirtschaftsplan|hausgeld|abrechnung */
   function istDokument(text, name) {
     var t = String(text || '');
     /* v3120 · der Schutz gilt den eigenen DealPilot-Berichten. Steht ein eindeutiger Leitbegriff am Anfang
