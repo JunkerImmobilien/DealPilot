@@ -219,7 +219,11 @@
     return {
       dok_unterlagen: (d.dokumente || []).map(function (x) { return x.label + (x.datum && !/^null$/i.test(String(x.datum)) ? ' ' + x.datum : ''); }).join(', ') || null,   /* v5280p1 */
       dok_risiken: r || null,
-      dok_weg: w || null
+      dok_weg: w || null,
+      /* v5610f · Kernfakten je Dokument (object-actions.js _dokFakten), damit die KI nicht „fehlende Effizienzklasse“ schreibt,
+         wo der Ausweis Klasse und Wärmeerzeuger nennt */
+      dok_fakten: (d.dokumente || []).filter(function (x) { return x.fakten && x.fakten.length; })
+        .map(function (x) { return x.label + ': ' + x.fakten.join(' · '); }).join('\n') || null
     };
   }
 

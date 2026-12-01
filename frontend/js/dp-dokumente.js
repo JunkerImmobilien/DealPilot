@@ -331,6 +331,28 @@
     return '<div class="block"><h3>Bewirtschaftung</h3>' + B.liste(z)
       + (gs.length ? '<p class="det" style="margin-top:2mm">Die mit „geschätzt“ bezeichneten Posten hat DealPilot angesetzt, weil dazu keine Angabe vorlag – als Anteil der Jahresmiete nach den hinterlegten Standardwerten. Das kalkulatorische Mietausfallwagnis wird immer angesetzt. Alle übrigen Zahlen sind vorgelegte Werte.</p>' : '') + '</div>';
   }
+  /* v5610i · Marcel 01.12.2026: „warum haben wir keine Aussage zur Steuer unter dem Chart? was sagt mir der Verlauf?“
+     Die Sätze kommen aus der Jahresrechnung (cfop_y, cfns_y, tax_y), nicht aus der KI. tax_y < 0 heißt Erstattung. */
+  function steuerVerlauf(B) {
+    var R = (St().cfRows || []).filter(function (r) { return isFinite(Number(r.cfop_y)) && isFinite(Number(r.cfns_y)); });
+    if (R.length < 3) return '';
+    var j = function (r) { return Number(r.cal || r.y); }, voll = R.slice(1);   /* das Kaufjahr ist meist ein Teiljahr */
+    var erst = voll.filter(function (r) { return Number(r.tax_y) < 0; });
+    var ab = voll.filter(function (r) { return Number(r.tax_y) > 0; })[0] || null;
+    var S = [];
+    if (erst.length) {
+      var e1 = erst[0];
+      S.push('In den ersten Jahren liegt der Cashflow nach Steuern über dem vor Steuern. Abschreibung und Zinsen sind höher als der Mietüberschuss, das steuerliche Ergebnis der Immobilie ist negativ und senkt die übrige Steuerlast, im ersten vollen Jahr ('
+        + j(e1) + ') um rund ' + B.eur(Math.abs(Number(e1.tax_y))) + '.');
+    }
+    if (ab) S.push('Ab ' + j(ab) + ' kehrt sich das um. Mit jeder Tilgung sinken die Zinsen, die Miete steigt, das Ergebnis wird positiv und es fällt Steuer an. Ab dann liegt der Cashflow nach Steuern unter dem vor Steuern.');
+    var sprung = null;
+    for (var i = 1; i < R.length; i++) { var d = Number(R[i].cfop_y) - Number(R[i - 1].cfop_y); if (d > 1500 && (!sprung || d > sprung.d)) sprung = { r: R[i], d: d }; }
+    if (sprung) S.push('Im Jahr ' + j(sprung.r) + ' steigt der Cashflow sprunghaft um rund ' + B.eur(sprung.d) + '. Die Zinsbindung endet, die Anschlussfinanzierung rechnet mit Zins und Tilgung aus den Annahmen im Anhang auf die kleinere Restschuld, die Rate sinkt.');
+    var summe = voll.reduce(function (s, r) { return s + (Number(r.tax_y) || 0); }, 0);
+    if (voll.length > 4) S.push('Über ' + voll.length + ' Jahre (' + j(voll[0]) + ' bis ' + j(voll[voll.length - 1]) + ') ' + (summe < 0 ? 'bringt die Immobilie zusammen rund ' + B.eur(Math.abs(summe)) + ' Steuererstattung.' : 'fallen zusammen rund ' + B.eur(summe) + ' Steuern an.'));
+    return S.length ? '<div class="block"><h3>Was der Verlauf zeigt</h3><ul>' + S.map(function (s) { return '<li>' + B.esc(s) + '</li>'; }).join('') + '</ul></div>' : '';
+  }
   function steuerWirkung(K, B) {
     return '<div class="block"><h3>Steuerliche Wirkung</h3>' + B.liste([['Abschreibung (AfA) / Jahr', B.eur(K.afa)], ['Zu versteuerndes Ergebnis', B.eurS(K.zve_immo)],
       ['Persönlicher Grenzsteuersatz', B.pct(zahlAus('grenz'), 2)]]) + '</div>';
@@ -1091,7 +1113,13 @@
   }
   /* Kurze Gesamtbewertung für Fassung A und C: Gesamturteil, je bis zu drei Stärken und Schwächen, Lage und Markt in zwei Punkten.
      Die ausführliche Fassung (Risikoanalyse, Anschluss, Exit) steht in der Kombi. */
-  function kuerzen(t, n) { t = klar(t).replace(/\s+/g, ' '); if (t.length <= n) return t; var e = t.slice(0, n).lastIndexOf('. '); return e > n / 3 ? t.slice(0, e + 1) : t.slice(0, n).replace(/\s+\S*$/, '') + ' …'; }
+  /* v5610f · geschnitten wurde am letzten „. “ - auch nach „ca.“: Investment-PDF Wolfenbüttel endete mit „(ca.“.
+     Jetzt nur an einem echten Satzende (Punkt, Leerzeichen, Großbuchstabe, nicht nach einer Abkürzung). */
+  var ABK = /(?:^|[\s(])(?:ca|rd|bzw|vgl|ggf|inkl|zzgl|max|min|Nr|Str|Abs|S|z|B|u|a|d|h|o|v|Mio|Mrd|Tsd|p|bspw|etc|usw|evtl|sog|gem)$/;
+  function kuerzen(t, n) { t = klar(t).replace(/\s+/g, ' '); if (t.length <= n) return t;
+    var s = t.slice(0, n + 1), e = -1, re = /\.\s(?=[A-ZÄÖÜ])/g, m;
+    while ((m = re.exec(s))) { if (m.index < n && !ABK.test(s.slice(0, m.index))) e = m.index; }
+    return e > n / 4 ? t.slice(0, e + 1) : t.slice(0, n).replace(/\s+\S*$/, '') + ' …'; }
   function gesamtKompakt(B, bank) {
     var ai = window._aiAnalysis || null; if (!ai) return pilotAnalyse(B, true, bank);
     var gb = ai.gesamtbewertung || ai.fazit_kurz || '';
@@ -1227,7 +1255,7 @@
 
     /* 6 · Rendite und Steuer (nicht in der Bankfassung) */
     if (!bankF) add('EK-Rendite und Hebel', 'Vier Stufen, Hebel in beide Richtungen', ekRenditeSeite(B, K), 1);
-    if (!bankF) add('Steuer im Überblick', 'Cashflow vor und nach Steuern, Steuerwirkung', '<div class="block"><h3>Cashflow vor und nach Steuern</h3>' + cfDiagramm(B) + '</div>' + steuerWirkung(K, B), 1);
+    if (!bankF) add('Steuer im Überblick', 'Cashflow vor und nach Steuern, Steuerwirkung', '<div class="block"><h3>Cashflow vor und nach Steuern</h3>' + cfDiagramm(B) + '</div>' + steuerVerlauf(B) + steuerWirkung(K, B), 1);
 
     /* 7 · Vertiefung der Kombi */
     if (kombi) {

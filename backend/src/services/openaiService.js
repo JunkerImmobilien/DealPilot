@@ -506,6 +506,11 @@ function buildPrompt(payload, opts) {
     '  „relativ hoch" oder „erhöht" — das ist faktisch falsch und kontrastiert mit',
     '  unserer Skala.',
     '- Ein DSCR von 1,25 ist SOLIDE und damit eine STÄRKE, kein Risiko.',
+    /* v5610f · Marcel 01.12.2026 (Investment-PDF MFH Wolfenbüttel): „keine Leerstandsreserve“, „fehlende Effizienzklasse“ trotz Klasse C */
+    '- Keine Binsen als Schwäche: Vollvermietung, reine Wohnnutzung oder fehlender Einnahmenmix sind KEIN Risiko. Erledigte Modernisierungen',
+    '  der Vergangenheit sind ein Zustandsbeleg (Stärke), kein Risiko.',
+    '- Nenne eine Angabe NIE als fehlend, wenn sie in den Objektdaten oder in den Fakten aus den Unterlagen steht (z. B. Energieklasse,',
+    '  Baujahr des Wärmeerzeugers). Zahlen nur so, wie sie im Input stehen, keine eigenen Prozentwerte ableiten.',
     '',
     '## GEWICHTUNG & HEBEL-LOGIK (verbindlich)',
     '- LTV ist NUR EINER von mehreren Faktoren — gewichte ihn NICHT über. Ein hoher',
@@ -730,6 +735,8 @@ function buildPrompt(payload, opts) {
     o.dok_unterlagen ? '- Ausgewertete Unterlagen: ' + o.dok_unterlagen : '',
     o.dok_risiken ? '- Risiken aus den Unterlagen (mit Quelle; in Staerken/Risiken und Fazit beruecksichtigen, Kosten in die Rechnung einordnen): ' + o.dok_risiken : '',
     o.dok_weg ? '- Auswertung der WEG-Unterlagen: ' + o.dok_weg : '',
+    /* v5610f · Kernfakten je Dokument (Objektwissen): Energieklasse, Wärmeerzeuger, Maßnahmen je Jahr, Grundsteuer, Flächen */
+    o.dok_fakten ? '- Fakten aus den Unterlagen (je Dokument gelesen, gelten als belegt):\n' + String(o.dok_fakten).split('\n').map(function (l) { return '  ' + l; }).join('\n') : '',
     '',
     /* v1311: Die Herkunft je Feld — amtlich, abgerufen, geschaetzt. */
     hk ? '## HERKUNFT DER ANGABEN' : '',
@@ -4963,6 +4970,8 @@ async function dokumenteAuswerten(dokumente, objekt, opts) {
     'Den Anteil des Objekts bestimmt NUR "kauf_umfang" in den Eckdaten: "ganzes Gebaeude" heisst 100 % der Gemeinschaftskosten, auch wenn ein einzelnes Grundbuchblatt einen kleineren Miteigentumsanteil zeigt.',
     'Hoch ist nur, was mit Zahl oder Beschluss belegt ist und den Kaeufer absehbar Geld kostet oder die Nutzung einschraenkt.',
     /* v5610dk · Marcel 01.12.2026: falsche und banale Risiken (Vollvermietung als Risiko, „Baujahr Waermeerzeuger unklar“ trotz 2015 im Ausweis) */
+    /* v5610f · erledigte Modernisierungen (Modernisierungsliste) wurden als „hohe Instandhaltungskosten, Risiko hoch“ gefuehrt */
+    'Erledigte Massnahmen der Vergangenheit (Modernisierungsliste, Rechnungen) sind kein Risiko, sondern ein Zustandsbeleg. Ein Risiko ist nur kuenftiger, belegter Bedarf.',
     'Keine Binsen als Risiko: Vollvermietung, reine Wohnnutzung, fehlender Einnahmenmix oder fehlende Stellplaetze. Fehlende oder unklare Angaben sind kein Risiko, sondern gehoeren in "offene_fragen".',
     'Austauschpflicht nach § 72 GEG nur, wenn ein Dokument das Baujahr des Waermeerzeugers nennt und es mehr als 30 Jahre zurueckliegt. Widersprechen sich zwei Unterlagen, ist das eine offene Frage, kein Risiko.',
     '',
