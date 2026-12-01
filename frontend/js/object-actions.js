@@ -279,10 +279,11 @@
       '.oabi-drop{border:2px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);border-radius:12px;padding:26px;text-align:center;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 4%, transparent);cursor:pointer;color:var(--ch,#2A2727)}',
       '.oabi-drop.drag{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 12%, transparent);border-color:var(--gold,#C9A84C)}',
       '.oabi-files{margin:12px 0;display:grid;gap:6px}',
-      '.oabi-file{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 10px;background:#fff;border:1px solid var(--border,#E7E2DC);border-radius:8px}',
-      '.oabi-file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      ".oabi-file select{font:inherit;font-size:11.5px;padding:3px 6px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff}",
-      '.oabi-st{font-size:11px;color:var(--muted,#7A7370);min-width:64px;text-align:right}',
+      '.oabi-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;padding:6px 10px;background:#fff;border:1px solid var(--border,#E7E2DC);border-radius:8px}',
+      '.oabi-file .nm{flex:1 1 160px;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      /* v5600e · style.css setzt select{width:100%}: das Feld nahm die ganze Zeile, der Dateiname schrumpfte auf 0 px, Status und Ansehen liefen rechts aus dem Fenster (Marcel 01.12.2026, Bild einlesen.png) */
+      ".oabi-file select{width:auto;flex:0 0 auto;max-width:200px;font:inherit;font-size:11.5px;padding:3px 6px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff}",
+      '.oabi-st{font-size:11px;color:var(--muted,#7A7370);min-width:64px;text-align:right;flex:0 1 auto}',
       '.oabi-einzeln{font:inherit;font-size:11px;padding:3px 8px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff;color:var(--text,#2A2727);cursor:pointer;white-space:nowrap}',   /* v3093a */
       '.oabi-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}',
       '.oabi-tbl td{padding:7px 8px;border-bottom:1px solid rgba(42,39,39,0.07)}',
