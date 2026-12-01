@@ -64,7 +64,7 @@
     var bjM = naechste(d.baujahre, bjObj), flM = naechste(d.flaechen, wflObj), ptM = punkteStufe(d.punkte, ptObj);
     if (bjM >= 2015) ptM = 0;
     var th = 'padding:6px 8px;font-family:\'JetBrains Mono\',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6b6355;text-align:right;white-space:nowrap';
-    var h = '<table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>'
+    var h = '<table data-dptk-nein style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>'
       + '<th style="' + th + ';text-align:left">Baujahr</th><th style="' + th + ';text-align:left"><span class="dp-mt-lang">Modernisierung</span><span class="dp-mt-kurz">Mod.</span></th>'
       + d.flaechen.map(function (f) { return '<th style="' + th + (f === flM ? ';color:var(--wl-b8932f, #b8932f)' : '') + '">' + f + ' m²</th>'; }).join('') + '</tr></thead><tbody>';
     var vorher = null;
