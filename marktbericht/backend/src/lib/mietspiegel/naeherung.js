@@ -83,6 +83,8 @@ export function zensusKlasse(auspraegung) {
  */
 /** D3 · Ab dieser Wohnfläche rechnet ein Haus als eine Wohnung mit der Zensus-Größenklasse unter 180 m² */
 export const HAUS_GROSS_AB_QM = 180;
+/** MT1 · ab dieser Zensus-Baujahresklasse gilt: jünger ist nie günstiger als älter (laufendes Maximum) */
+export const BJ_MONOTON_AB = 1980;
 
 /** D3 · Objektart eines Hauses (EFH, ZFH, DHH, RH, auch als Wort) — für die Ersatzklasse ab 180 m² */
 export function istHausArt(art) {
@@ -178,6 +180,22 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
         }
       }
     }
+    /* MT1 · 01.12.2026 (Marcel zur Mietaufstellung: Kirchlengern Neubau 2015 6,57 €/m² unter Baujahr 2000 6,66 €/m²): ab der
+       Zensus-Klasse BJ_MONOTON_AB aufwärts ist eine jüngere Baujahresklasse nie günstiger als eine ältere derselben Gemeinde
+       (laufendes Maximum). Darunter bleibt der Zensus, wie er ist: dort kann Altbau am Markt teurer sein. */
+    if (r && dim === 'baujahr' && num(r.wert) > 0) {
+      const k = zensusKlasse(r.auspraegung);
+      if (k && k.von >= BJ_MONOTON_AB) {
+        const aelter = z.filter((q) => q && q.dimension === 'baujahr' && num(q.wert) > 0)
+          .map((q) => ({ q, k: zensusKlasse(q.auspraegung) }))
+          .filter((x) => x.k && x.k.von >= BJ_MONOTON_AB && x.k.von < k.von)
+          .sort((a, b) => num(b.q.wert) - num(a.q.wert))[0];
+        if (aelter && num(aelter.q.wert) > num(r.wert)) {
+          return { klasse: r.auspraegung_text || r.auspraegung, wert: num(aelter.q.wert),
+            angehoben: { eigen: num(r.wert), von_klasse: aelter.q.auspraegung_text || aelter.q.auspraegung } };
+        }
+      }
+    }
     return r && num(r.wert) > 0 ? { klasse: r.auspraegung_text || r.auspraegung, wert: num(r.wert) } : null;
   };
   return {
@@ -268,7 +286,8 @@ export function naeherungFuer(param, zeilen, objekt) {
   const teile = ['Zensus 2022 Bestandsmiete der Gemeinde ' + dez(b.gesamt) + ' €/m²'];
   if (p.modell === 'klassen_faktor') {
     const bj = b.baujahr ? b.baujahr.wert : b.gesamt, fl = b.flaeche ? b.flaeche.wert : b.gesamt;
-    if (b.baujahr) teile.push('Baujahr ' + klTxt(b.baujahr.klasse) + ': ' + dez(b.baujahr.wert));
+    if (b.baujahr) teile.push('Baujahr ' + klTxt(b.baujahr.klasse) + ': ' + dez(b.baujahr.wert)
+      + (b.baujahr.angehoben ? ' (Zensus ' + dez(b.baujahr.angehoben.eigen) + ', angehoben auf die ältere Klasse ' + klTxt(b.baujahr.angehoben.von_klasse) + ', jüngere Gebäude nie günstiger)' : ''));   /* MT1 */
     else hinweise.push(num(o.baujahr) > 1000 ? 'Zensus führt für die Baujahresklasse keinen Wert, Miete aller Baujahre' : 'Baujahr fehlt, Zensus-Miete aller Baujahre');
     if (b.flaeche) teile.push(klTxt(b.flaeche.klasse) + ': ' + dez(b.flaeche.wert));
     else hinweise.push(num(o.wfl) > 0 ? 'Zensus führt für die Größenklasse keinen Wert, Miete aller Größen' : 'Wohnfläche fehlt, Zensus-Miete aller Größen');
@@ -295,15 +314,23 @@ export function naeherungFuer(param, zeilen, objekt) {
   /* MM6 · Modernisierung (Anlage-2-Punkte, Feld mod_punkte): gemessener Zuschlag der freien Mietspiegel je Stufe (naeherung.json
      modernisierung, tools/mietspiegel-naeherung-ableiten.mjs). Nur mit Angabe, ohne Punkte bleibt alles wie bisher. */
   let modTeil = null;
-  const mpkt = num(o.mod_punkte), ms = (p.modernisierung && Array.isArray(p.modernisierung.stufen)) ? p.modernisierung.stufen : [];
+  const mpkt = num(o.mod_punkte), msAlle = (p.modernisierung && Array.isArray(p.modernisierung.stufen)) ? p.modernisierung.stufen : [];
+  /* MT2 · 01.12.2026 (Marcel zur Mietaufstellung: „Modernisierung wirkt nur in Kirchlengern“): dieselbe Regel wie im Mietspiegel
+     der Region. Führt das Register Modernisierungszuschläge von Mietspiegeln DIESES Kreises (stufen[].register), gelten nur
+     diese Stufen mit dem Satz des Kreises (Kreis Herford: nur „umfassend“, 17 %, wie die energetische Vollmodernisierung der
+     Mietspiegel Herford, Bünde, Hiddenhausen). Ohne Kreiseintrag die bundesweiten Stufen wie bisher (MM6). */
+  const kreisAgs = String(o.ags == null ? '' : o.ags).slice(0, 5);
+  const msKreis = kreisAgs.length === 5 ? msAlle.map((x) => { const e = (Array.isArray(x.register) ? x.register : []).find((r) => String(r.kreis) === kreisAgs);
+    return e && num(e.pct) > 0 ? Object.assign({}, x, { pct: num(e.pct), kreis: kreisAgs }) : null; }).filter(Boolean) : [];
+  const ms = msKreis.length ? msKreis : msAlle;
   if (mpkt != null && mpkt > 0 && ms.length) {
     const st = ms.filter((x) => num(x.ab_punkte) != null && mpkt >= num(x.ab_punkte) && num(x.pct) > 0)
       .sort((x, y) => num(y.ab_punkte) - num(x.ab_punkte))[0];
     if (st) {
       const neu = runden(qm * (1 + num(st.pct) / 100), 2);
-      rechnung += ' · modernisiert (' + String(mpkt).replace('.', ',') + ' Punkte nach Anlage 2 ImmoWertV, ' + st.name + ') + '
+      rechnung += ' · modernisiert (' + String(mpkt).replace('.', ',') + ' Punkte nach Anlage 2 ImmoWertV, ' + st.name + (st.kreis ? ', Satz der Mietspiegel im Kreis' : '') + ') + '
         + String(st.pct).replace('.', ',') + ' % = ' + dez(neu) + ' €/m²';
-      modTeil = { punkte: mpkt, pct: num(st.pct), ab_punkte: num(st.ab_punkte), stufe: st.name };
+      modTeil = { punkte: mpkt, pct: num(st.pct), ab_punkte: num(st.ab_punkte), stufe: st.name, kreis: st.kreis || null };   /* MT2 */
       qm = neu;
     }
   }

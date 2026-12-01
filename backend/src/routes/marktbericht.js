@@ -568,6 +568,20 @@ router.get('/mietspiegel', authenticate, async function (req, res) {
     res.status(502).json({ error: 'mb_unreachable', message: e.message });
   }
 });   /* v3250 · Mietspiegel-Verzeichnis je AGS (Datei im mb-Image, 0 Kontingent) */
+/* MT3 · 01.12.2026 · Raster der Vergleichsmiete (Knopf „Tabelle“ am Objekt), dieselbe Freigabe-Regel wie /mietspiegel */
+router.get('/mietspiegel/raster', authenticate, async function (req, res) {
+  try {
+    const p = new URLSearchParams(req.query || {});
+    p.set('user_id', String(req.user.id));
+    p.delete('nur_frei');
+    const staging = /staging|localhost|127\.0\.0\.1/i.test(String(process.env.APP_URL || '') + ' ' + String(process.env.APP_DOMAIN || ''));
+    if (!staging) p.set('nur_frei', '1');
+    const out = await forward('GET', '/mietspiegel/raster', { query: p.toString() });
+    res.status(out.status).json(out.data);
+  } catch (e) {
+    res.status(502).json({ error: 'mb_unreachable', message: e.message });
+  }
+});
 /* v3026 · Indexreihen (VPI, Nettokaltmieten, Baupreis) fuer die Indexmiete und die Fortschreibung.
    Viele Nutzer, wenig Aenderung (woechentlich): dieser Prozess haelt die Antwort 10 Minuten im
    Speicher und beantwortet If-None-Match mit 304 - ein Nutzerabruf erreicht weder GENESIS noch

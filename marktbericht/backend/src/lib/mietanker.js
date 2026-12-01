@@ -145,14 +145,15 @@ export function vergleichsmieteWohnung(k, wfl) {
        Haus-Regel gar nicht (Prüfbericht R7 Befund 1). Ausgeschlossen filtert mietanker_kontext.js vorher heraus. */
     const merk = Object.assign({}, k.merkmale || {});
     const haus = k.objektart ? hausAnwenden(k.werte, k.objektart, merk) : null;
-    const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk });
+    const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk, mod_punkte: k.signale ? k.signale.mod_punkte : null /* MT2 */ });
     /* D8 · Prüfbericht D7 Befund 2: endet der Mietspiegel vor DIESEM Objekt (Wohnfläche außerhalb, r.ende), rechnet
        die Näherung wie in der Route (Hinweis „Mietspiegel endet bei X m²“). Leeres Tabellenfeld oder fehlendes Merkmal: kein Wert. */
     if (!(r && r.mittel > 0)) {
       return null;   /* D9 · Option B: am Ende des Mietspiegels kein Wert (mietspiegelEndeHinweis sagt den Weg dorthin) */
     }
     if (haus && haus.regel !== 'ausgeschlossen') hausWerteAnwenden(r, haus, k.objektart, k.werte.rundung != null ? Number(k.werte.rundung) : 2, k.wohnungen);   /* D10 */
-    const e = einordnung(k.signale, eigeneAchsen(k.werte));
+    /* MT2 · ist die Modernisierung schon als Zuschlag des Mietspiegels eingerechnet, zählt sie in der Einordnung nicht noch einmal */
+    const e = einordnung(k.signale, Object.assign(eigeneAchsen(k.werte), r.mod_aus_punkten ? { modernisierung: true } : {}));
     const unten = r.unten > 0 ? r.unten : r.mittel, oben = r.oben > 0 ? r.oben : r.mittel;
     const qm = e.wahl === 'oben' ? oben : e.wahl === 'unten' ? unten : r.mittel;
     const art = r.art === 'qualifiziert' ? 'qualifizierter Mietspiegel' : 'Mietspiegel';

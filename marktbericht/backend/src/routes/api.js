@@ -1205,14 +1205,15 @@ router.get('/nebenkosten', (req, res) => {
   try { res.json(nebenkostenFuer(ags, { wfl: req.query.wfl, art: req.query.art })); } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
-router.get('/mietspiegel', async (req, res) => {
-  try {
+/* MT3 · 01.12.2026 · der Rumpf der Route als Funktion: /mietspiegel und /mietspiegel/raster rechnen an DERSELBEN Stelle */
+async function mietspiegelAntwort(query) {
+  {
     /* D4 · 30.11.2026 · Wohnungsgröße und Haus-Regel an EINER Stelle (naeherung.js wohnungQuery): mit wfl_objekt teilt die
        Route selbst durch die Wohnungszahl (ZFH ohne Angabe = 2), haus nur bei einer Wohnung. Alle Teile der Antwort
        (Mietspiegel-Werte, Näherung, Vergleichsmiete der Wohnung) rechnen mit derselben Fläche. */
-    const qn = msWohnungQuery(req.query);
+    const qn = msWohnungQuery(query);
     const r = mietspiegelFuer(qn.ags);
-    if (!r) return res.status(400).json({ error: 'ags (8-stellig) erforderlich' });
+    if (!r) return { status: 400, satz: { error: 'ags (8-stellig) erforderlich' } };
     /* v3255 · Werte (lib/mietspiegel/werte/<ags>.json): werte_verfuegbar immer; mit baujahr und/oder wfl
        zusätzlich werte = mietspiegelWerteFuer(...) für dieses Objekt (außerhalb der Tabelle null mit Hinweis). */
     const satz = mietspiegelMitWerten(r, qn);
@@ -1268,9 +1269,48 @@ router.get('/mietspiegel', async (req, res) => {
     }
     /* D6 · F-G · mit welcher Wohnungsgroesse gerechnet wurde (wfl_objekt / Wohnungszahl), damit Aufrufer sie anzeigen */
     if (qn.wfl) { satz.wfl_wohnung = Number(qn.wfl); satz.wohnungen = qn.wohnungen || 1; }
-    res.json(satz);
+    return { status: 200, satz };
+  }
+}
+router.get('/mietspiegel', async (req, res) => {
+  try { const a = await mietspiegelAntwort(req.query); res.status(a.status).json(a.satz); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* MT3 · 01.12.2026 (Marcel: „ein Knopf ‚Tabelle‘ und ein Modal öffnet bei dem Objekt mit der Liste“)
+   GET /mietspiegel/raster?ags=&objektart=&merkmale=&lage=&ausstattung=&standardstufe=&mikrolage=&zustand=
+   Vergleichsmiete der Wohnung für ein Raster Baujahr × Wohnfläche × Modernisierungspunkte. Jede Zelle ist ein Aufruf von
+   mietspiegelAntwort() - dieselbe Rechnung wie /mietspiegel, keine zweite. Bei Speicherverbot oder Rechtevorbehalt liefert
+   sie, was die Route ohnehin liefert (Näherung bzw. eigener Faktor), keine Tabellenzellen des Dokuments. */
+const RASTER_BJ = [1955, 1970, 1985, 2000, 2015], RASTER_WFL = [45, 70, 100], RASTER_PUNKTE = [0, 8, 14, 19];
+router.get('/mietspiegel/raster', async (req, res) => {
+  try {
+    const basis = Object.assign({}, req.query || {});
+    ['baujahr', 'wfl', 'wfl_objekt', 'mod_punkte', 'zieljahr', 'ist_qm', 'markt_qm'].forEach((k) => { delete basis[k]; });
+    const zeilen = [];
+    let quelle = null, etikett = null, herkunft = null, genauigkeit = null, stand = null, gemeinde = null;
+    for (const bj of RASTER_BJ) {
+      for (const mp of RASTER_PUNKTE) {
+        if (bj >= 2015 && mp > 0) continue;   /* Neubau: Modernisierungspunkte ergeben keinen Sinn */
+        const zelle = { baujahr: bj, punkte: mp, werte: [] };
+        for (const wfl of RASTER_WFL) {
+          const a = await mietspiegelAntwort(Object.assign({}, basis, { baujahr: String(bj), wfl: String(wfl), mod_punkte: String(mp) }));
+          if (a.status !== 200) return res.status(a.status).json(a.satz);
+          const v = a.satz && a.satz.vergleich_wohnung;
+          if (!gemeinde) gemeinde = a.satz.gemeinde || a.satz.name || null;
+          if (v && !quelle) { quelle = v.quelle; etikett = v.etikett; herkunft = v.herkunft; genauigkeit = v.genauigkeit || null; }
+          if (!stand && a.satz.werte && a.satz.werte.stand) stand = a.satz.werte.stand;
+          zelle.werte.push(v ? { wfl, qm: v.qm, mittel: v.mittel, unten: v.unten, oben: v.oben, ca: !!v.ca, einordnung: v.einordnung ? v.einordnung.wahl : null }
+            : { wfl, qm: null, hinweis: (a.satz.werte_ende_text || (a.satz.werte && a.satz.werte.hinweise && a.satz.werte.hinweise[0]) || null) });
+        }
+        zeilen.push(zelle);
+      }
+    }
+    res.json({ ags: String(basis.ags || ''), gemeinde, quelle, etikett, herkunft, genauigkeit, stand,
+      baujahre: RASTER_BJ, flaechen: RASTER_WFL, punkte: RASTER_PUNKTE, zeilen });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
+
 
 // landing-dealcheck-5 · GET /schnell/ort?ags=05758012 — Zusatz für den Deal-Check der Landing (Marcel 12.11.2026:
 // „es gibt nichts zu den Einwohnern … angeben, ob dort eine Mietpreisbremse und Kappungsgrenze ist?").
