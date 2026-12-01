@@ -1,4 +1,4 @@
-/* besucher-zaehlen.js · landing-zaehlen-3 (30.11.2026)
+/* besucher-zaehlen.js · landing-zaehlen-3 (30.11.2026), landing-kopf-e2-1: Menüklicks als Gruppe nav
    Marcel 30.11.2026 („ja ok weiter“ zu Variante B): die Zaehlung speichert und liest NICHTS mehr auf dem Geraet.
    Kein sessionStorage, kein localStorage, kein Cookie. Die Besuchskennung lebt nur, solange diese Seite offen ist
    (Variable im Speicher). Damit greift § 25 TDDDG nicht. Folge: jede Seite ist ein eigener Aufruf. Kommt der Aufruf
@@ -76,6 +76,10 @@
     }
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a,button'); if (!a) return;
+      /* landing-kopf-e2-1 · Klicks im Kopf (Menü E2) als eigene Gruppe „nav“ mit dem Namen des Punkts, damit man
+         sieht, welche Menüpunkte gebraucht werden. Eine eigene Ereignisart braucht es nicht, der Endpunkt kennt cta. */
+      var nv = a.getAttribute('data-nav');
+      if (nv && a.closest('.nav-e2')) { send('cta', { section: ('nav:' + nv).slice(0, 60) }); return; }
       var lbl = (a.getAttribute('data-cta') || a.textContent || '').replace(/\s+/g, ' ').trim();
       var roh = a.getAttribute('href') || '';
       var href = roh.split('?')[0] + (/register=1/.test(roh) ? '?register=1' : '');

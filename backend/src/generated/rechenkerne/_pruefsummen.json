@@ -1,5 +1,5 @@
 {
- "erzeugt_am": "2026-11-30T22:59:11.894Z",
+ "erzeugt_am": "2026-11-30T22:39:58.960Z",
  "hinweis": "Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs",
  "reihenfolge": [
   "dscr-engine.js",

@@ -5964,7 +5964,7 @@ const QcApp = (function() {
       '.qcb-lage small{font-size:11px;color:#7A7370}',
       '.qcb-pz{display:grid;grid-template-columns:12px 1fr auto;grid-template-areas:"dot t w" "dot u w";gap:0 12px;align-items:center;padding:9px 0;border-top:1px solid #F1ECE1}','.qcb-pz>.qcb-dot{grid-area:dot}.qcb-pz>.t{grid-area:t;align-self:end}.qcb-pz>.u{grid-area:u;align-self:start}.qcb-pz>.w{grid-area:w}',
       '.qcb-pz:first-child{border-top:0;padding-top:0}.qcb-pz:last-child{padding-bottom:0}',
-      '.qcb-dot{width:11px;height:11px;border-radius:50%;background:#8A8272}.qcb-dot.ok{background:#3FA56C}.qcb-dot.mid{background:var(--wl-c9a84c,#C9A84C)}.qcb-dot.bad{background:#B8625C}',
+      '.qcb-dot{width:11px;height:11px;border-radius:50%;box-sizing:border-box;background:transparent;border:2px solid #B5AEA3}.qcb-dot.ok{background:#3FA56C;border:0}.qcb-dot.mid{background:var(--wl-c9a84c,#C9A84C);border:0}.qcb-dot.bad{background:#B8625C;border:0}',
       '.qcb-pz b{display:block;font:600 14px/1.3 "Space Grotesk",sans-serif}',
       '.qcb-pz .u{font-size:12px;color:#7A7370}','.qcb-sp{display:block;position:relative;height:8px;margin:8px 6px 3px;border-radius:4px;background:#F1ECE1}','.qcb-sp-b{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,#3FA56C 35%,#fff)}','.qcb-sp-m{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#7A7370}','.qcb-sp-k{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18);background:#3FA56C}.qcb-sp-k.bad{background:#B8625C}','.qcb-sp-z{display:flex;justify-content:space-between;gap:6px;font:500 10.5px Inter,sans-serif;color:#7A7370;font-variant-numeric:tabular-nums}','details.qcb-mehr{margin-top:3px}details.qcb-mehr>summary{cursor:pointer;color:var(--wl-b8932f,#b8932f);font-weight:500;list-style:none}details.qcb-mehr>summary::-webkit-details-marker{display:none}details.qcb-mehr>summary::after{content:" ›"}details.qcb-mehr[open]>summary::after{content:" ⌄"}',
       '.qcb-pz .w{font:600 14px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}',
@@ -6109,8 +6109,9 @@ const QcApp = (function() {
         const ann = mb.annahme_satz ? mb.annahme_satz.replace(/ ?Den Zustand kannst du je Gewerk einstellen\.$/, '') : '';
         /* v4015 · kurz: woher der Grad kommt und der Weg zum Genauer-Machen; die Annahme je Gewerk klappt auf */
         p += pz('', rnd && rnd.jahre != null ? 'Restnutzungsdauer ' + String(rnd.jahre).replace('.', ',') + ' Jahre' : 'Zustand und Modernisierung',
-          esc(bez + ', ' + mb.punkte + ' Punkte nach Anlage 2 ImmoWertV. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.'),
-          mb.punkte + ' Pkt.', 'Modernisierung',
+          /* v5440q2 · Marcel 30.11.2026: „was hat es mit den Modernisierungspunkten auf sich? das ist braun dargestellt.“ Erst der Sinn in einem Satz, dann die Herkunft. Wert als x von 20, neutraler Ring statt braunem Punkt (keine Wertung). */
+          esc('Je mehr modernisiert ist, desto länger hält das Haus wirtschaftlich. Das fließt in Wert und Miete ein. ' + bez + '. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.'),
+          String(mb.punkte).replace('.', ',') + ' von 20', 'Modernisierungspunkte',
           ann ? '<details class="qcb-mehr"><summary>Annahme je Gewerk</summary>' + esc(ann) + '</details>' : '');
       }
     } catch (_) {}
@@ -8098,7 +8099,7 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
   <script src="js/whitelabel-override.js?v=v3961"></script>
   <script src="js/qc-whitelabel.js?v=v3299"></script>
   <script src="js/marktwert-abschlag.js?v=v3043"></script><!-- v2237 -->
-  <script src="js/dealpilot-mb-qc.js?v=v4810m"></script>
+  <script src="js/dealpilot-mb-qc.js?v=v4810"></script>
   <script src="js/immometrica-qc.js?v=v4810m"></script>
 <!-- qc-embedded-decouple (v683): Auto-Hoehen-Rueckkopplung kappen, wenn im iframe -->
 <style id="qc-embedded-decouple-style">
@@ -9245,7 +9246,7 @@ html.qc-app body #qc7-sources.dp-pfbar .dp-pf-rz::after { display: none !importa
   #qb-bp .cb .ck b { font-weight: 700; color: #2A2727; margin-left: 3px; }
 }
 </style>
-<script src="js/pilot-tower.js?v=v4810m"></script><!-- v2188: Bruecke F1/? zum Piloten im Elternfenster -->
+<script src="js/pilot-tower.js?v=v4810"></script><!-- v2188: Bruecke F1/? zum Piloten im Elternfenster -->
 <script src="js/gnotkg.js?v=v3088"></script><!-- v5130 · KK6 · Notar/Grundbuch fuer den Eigennutzer-Kern -->
 <!-- v5150qq6 · Eigennutzer-Umschalter im Quick-Check wieder ausgebaut (Marcel 26.11.2026, BACKLOG). -->
 </body>

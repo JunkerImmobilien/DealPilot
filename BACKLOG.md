@@ -8,6 +8,21 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Videos für Landing und Werbung (Marcel 30.11.2026: „ins Backlog, das machen wir ein anderes Mal“)
+- **Piloten-Video (Kapitänsdurchsage):** Neun Konzepte liegen vor (Artifact BSDTBwevDp5FsY8gNWaoi4, Texte in `Dateien/Social-Media/Pilot-Durchsage-2026-11-30/konzepte-profi.md` und `skripte-einfach.md`). Favoriten: „Laptop vor dem Haus“ (~15 Credits), „Die Instrumente“ (~35), „Bordansage“ (~70). Offen bei Marcel: Konzept, Stimme (selbst einsprechen oder Klon), Credit-Rahmen. Vorbedingung: Das Video verspricht eine Ampel, also die Ampel im Deal-Check-Ergebnis zuerst bauen (Grün ab Gut, Gelb Solide, Rot darunter).
+- **Laptop-Video für den ersten Bildschirm der Landing:** fertig und bereinigt (ohne Partnerlogos, 60 fps), liegt unter `Dateien/Landing/Hero-Video-2026-11-30/` (hero-16x9/9x16, -laptop, app-screen, Hausbilder, laptop-real.png). Der Einbau als 3.01 (Text links, Video rechts, Haus im Hintergrund) war auf Staging und wurde am 30.11. zurückgenommen (Revert ba76da728). Offen: ob und wie es mit Menü E2 und neuem Hero-Text wieder rein soll. Kosten bisher 7,75 Higgsfield-Credits.
+
+## → Marktbericht-PDF nur im neuen Design (D1 v5400d1, Staging, 30.11.2026)
+- Erledigt 30.11.2026 (f2de8f94a, 09af29be5, v5400d1b): alle Wege auf marktbericht-profi.js (PDF-Dienst, Rueckfall Vorschau), Stufe 2 im neuen Design, Inhalte aus dem alten PDF uebernommen, Erbbaurecht als Ergebnis.
+- Offen: Abnahme der Optik durch Marcel, dann Prod. Messe-Drehbuecher rufen noch exportPdf (messe-drehbuch.js ~Z.4637), bei der naechsten Aufnahme umstellen.
+
+## → Besucher der Website (A1 landing-zaehlen-2, Prod 1.0.272, 30.11.2026)
+- Erledigt 30.11.2026 (77a153b71, Prod 1f6226865): Zaehlung lueckenlos, Admin › Landing mit Auswertung und Empfehlungen, Wochenstand (Migration 137), Pruefer 78 Punkte.
+- Offen fuer Marcel: Datenschutzerklaerung nennt die anonyme Landing-Zaehlung (Sitzungskennung im sessionStorage, Abschnitte, Klicks) nicht ausdruecklich. Satz ergaenzen? (Datenschutz nur mit Marcel)
+- Offen fuer Marcel: Instagram-Anzeige 93,5 % Absprung im Startbild nach 3 s (Handy). Anzeige und Startbild angleichen oder Anzeige auf Deal-Check/Haus-Check zeigen lassen.
+- Optional: KI-Auswertung der Wochenzahlen (neue KI-Aufrufstelle, ki-deckel-pruefen).
+- Ab 07.12.2026 erster belastbarer Wochenvergleich mit der neuen Zaehlweise.
+
 ## → Mietspiegel (VV5, 26.11.2026)
 - **Vor Prod: anwaltliche Kurzbestätigung zu § 44b UrhG** (Text- und Data-Mining an Mietspiegeln mit Speicherverbot oder Rechtevorbehalt, Nutzungsvorbehalt?). Bis dahin TDM nur Staging, nichts davon in naeherung.json.
 - TDM mit Faktoren je Region/Marktlage erneut messen (mit einem Faktor kein Gewinn), Werkzeug `tools/mietspiegel-naeherung-tdm.mjs`.
@@ -34,6 +49,11 @@ Marcel 26.11.2026: „Das Selbst nutzen und Vermieten nimm bitte aus Staging wie
 - **30.11.2026 · F4 v5270f4 (`de7833ccb`, Staging):** die 6 Fragen umgesetzt, Haus-Score auf der Objektkarte, Sortierung „Score“/„Nutzung“ und Filter „Nutzung zeigen“, Zustand nach genauen Modernisierungspunkten. Wartet auf Marcels Abnahme, dann Prod (vorher Prod-Demokonto auf `_nutzung=eigen` messen).
 - **Offen · Videos M04 und M30 neu aufnehmen:** dort steht noch „Bericht 246.000 € (Vergleichswert)“, die App sagt seit v5270f4 „Marktpreisindikation“. Erst nach dem Prod-Rollout von v5270f4.
 - **Offen · Marcel entscheidet:** Marktbericht (Web, PDF, KI-Text, Aufteilung) nennt den Angebotswert weiter „Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)“ (v3242). Auch dort „Marktpreisindikation“?
+
+## → Vorschau bis zur Abnahme (P2, Prod 1.0.271, 30.11.2026)
+- Hinter Vorschau auf Prod (nur Admin und Freigabeliste): eigennutzer (Modus, Sortierung Score/Nutzung, Filter, Haus-Score auf der Karte), karten_loeschen (K1), bestaetigen_karte (Rückfrage-Karte), gutachten_org (Widerrufsbelehrung im Bestellschritt noch Platzhalter). Freigabe für alle erst nach Marcels Abnahme, dann Videos 21 und 40 nach Prod (Dateien auf Staging, Einträge in staging videos.json).
+- Noch nicht auf Prod und ohne Abnahme: Arbeitsbereich „Ansicht anpassen“ (pf-werkstatt.js, grafiken-portfolio.js v4870 bis v5000), Landing-Hero demo-hero-3d (H1).
+- Prod-Log: „column created_at does not exist“ an ai_credits_log (backend/src/services/statsService.js), vor dem Rollout schon einmal, prüfen.
 
 ## → Erbbaurecht und Außenanlagen (H2, 30.11.2026, Staging, wartet auf Abnahme und Bewertungsfragen)
 - Kapitalisierungszins § 50: BewG 2,5 % (heute) oder Liegenschaftszins des Berichts? Angemessener Erbbauzinssatz Herford fehlt im Register.
@@ -4936,6 +4956,8 @@ Damit es niemand für gemessen hält:
 ---
 
 ## Fertig
+
+- **30.11.2026 · W- Wunsch Portfolio-Strategie, erledigt · v5450a2 Angebotswert immer daneben (Prod 1.0.281):** Feld `angebotswert` in `cross_check`, GET /objects/history und Schnittstelle `marktbericht.verlauf[]`, auch neben amtlichem Wert, mit Abweichung zum amtlichen und zum führenden Wert. Führendes Verfahren unverändert. Commits staging `efc4c4d86`, Prod `5a705921a` + `8d174ba87`. Offen bei Marcel: Zeile zur Plausibilisierung im Profi-Bericht ja/nein.
 
 - **30.11.2026 · v5370f6 bis v5370f6e (F6, Staging):** DSCR in „Das Wichtigste“ aus dem Kern, ViVi-Euro mit 2 Stellen, fällige Staffelstufen werden Ist (§ 557a BGB, Index nicht), nächste Erhöhung auf den zulässigen Wert, vivi-pruefen unter Windows grün, Erbbaurecht-Rechenweg im PDF in ganzen Euro, Profi ohne doppeltes „je Jahr“. Commits b21e21558 bis 3751c48d9. Offen: Staffel bei Einzelobjekten ohne Einheitenliste.
 

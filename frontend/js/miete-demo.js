@@ -138,6 +138,7 @@
   }
   /* v4060 · der EINE Satz aus DpMieteMax, eingefärbt wie die Kachel */
   function stand(w) { return '<div class="stand s-' + w.st + '">' + esc(w.satz) + '</div>'; }
+  function vglTitelWohnung() { return 'Im Bestand zulässig ist die Vergleichsmiete dieser Wohnung (Größe, Baujahr, Merkmale). Den oberen Wert der Spanne trägt sie nur, wenn Ausstattung, Lage und Zustand ihn rechtfertigen. Die Kappungsgrenze (§ 558 BGB) begrenzt beides.'; }
   function vglTitel() { return 'Ortsübliche Vergleichsmiete, oberer Wert der Spanne für diese Wohnung (Größe, Baujahr, Merkmale). Bis dahin darf die Miete im Bestand steigen, begrenzt durch die Kappungsgrenze (§ 558 BGB).'; }
   function zahlen(w) {
     var z = [];
@@ -180,7 +181,11 @@
     return '<div class="card dp-md-k">' + kopf('euro', 'Miete heute und Spielraum')
       + '<div class="reihe"><div class="zahl"><small>Kaltmiete</small><b>' + (w.ist ? eur(w.ist) : 'leer') + '</b><small>' + (w.ist ? 'im Monat, ' + eur(w.ist * 12) + ' im Jahr' : '') + '</small></div>'
       + '<div class="zahl"><small>heute</small><b>' + (w.istQ ? qm(w.istQ) : '–') + '</b><small>' + Math.round(w.wfl) + ' m²</small></div>'
-      + '<div class="zahl" title="' + esc(vglTitel()) + '"><small>Vergleichsmiete</small><b>' + (w.vgl ? 'bis ' + qm(w.vgl) : '–') + '</b><small>oberer Wert der Spanne</small></div></div>'
+      /* v5420h4 · Video 07: neben „zulässig 698 € (6,98 €/m²)“ stand hier „Vergleichsmiete bis 7,80 €/m²“, das las sich wie ein
+         Widerspruch. Gibt es die Vergleichsmiete der Wohnung (M1a, zulässig im Bestand), zeigt die Kachel sie und den Oberwert daneben. */
+      + (w.bestand && w.bestand.evm_qm > 0 && w.vgl > w.bestand.evm_qm + 0.004
+        ? '<div class="zahl" title="' + esc(vglTitelWohnung()) + '"><small>Vergleichsmiete der Wohnung</small><b>' + qm(w.bestand.evm_qm) + '</b><small>zulässig, Oberwert der Spanne ' + qm(w.vgl) + '</small></div></div>'
+        : '<div class="zahl" title="' + esc(vglTitel()) + '"><small>Vergleichsmiete</small><b>' + (w.vgl ? 'bis ' + qm(w.vgl) : '–') + '</b><small>oberer Wert der Spanne</small></div></div>')
       + stand(w) + leiter(w) + zahlen(w)
       + (viviKnopf(w, false) || nkKnopf(w, false) ? '<div class="knoepfe">' + viviKnopf(w, false) + nkKnopf(w, false) + '</div>' : '')
       + wie() + regelnHtml(D)

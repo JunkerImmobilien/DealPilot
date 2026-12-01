@@ -239,6 +239,19 @@ if (Test-Path "tools\landing-zaehlen-pruefen.mjs") {
     Write-Host "   [ok] Besucherzaehlen auf allen Seiten der Landing (tools/landing-zaehlen-pruefen.mjs)"
 }
 
+# landing-kopf-e2-1 (Marcel 30.11.2026, Menue E2): ein Kopf fuer alle Landing-Seiten, geschrieben von tools/landing-kopf-schreiben.mjs.
+if (Test-Path "tools\landing-kopf-schreiben.mjs") {
+    $null = node tools/landing-kopf-schreiben.mjs --pruefen 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/landing-kopf-schreiben.mjs --pruefen
+        Write-Host ""
+        Write-Host "ABBRUCH: der Kopf einer Landing-Seite weicht vom Baustein ab. Nicht von Hand aendern: node tools/landing-kopf-schreiben.mjs" -ForegroundColor Red
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Landing-Kopf auf allen Seiten gleich (tools/landing-kopf-schreiben.mjs --pruefen)"
+}
+
 # --- 3b) v2176 - Register-Pflichtfelder gegen die Basislinie ----------
 # Marcel am 13.10.2026: "sicherstellen, dass wir immer die notwendigen
 # Felder ausfuellen und auch mit Quellen". Jeder Registersatz (Zins,

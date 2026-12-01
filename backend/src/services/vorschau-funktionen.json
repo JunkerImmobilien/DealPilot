@@ -82,7 +82,7 @@
         "admin",
         "vorschau"
       ],
-      "frontend_erkennung": "eig-schalter|eig-tabs|hauscheck-objekt|dp_sb_nutzung|sbc-haus",
+      "frontend_erkennung": "eig-schalter|eig-tabs|hauscheck-objekt|dp_sb_nutzung|sbc-haus|dpnu-nutzung|eig-bankstand",
       "frontend_ausgenommen": {
         "frontend/js/haus-check-ablauf.js": "nennt die Route nur im Kopfkommentar, ruft sie nicht auf (die Landing haus-check.html nutzt die Datei ohne Vorschau)"
       },
