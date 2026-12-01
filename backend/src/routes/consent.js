@@ -17,7 +17,8 @@ router.post('/', async (req, res) => {
     const version = b.version || b.disclaimer_version;
     if (consent.ARTEN.indexOf(art) < 0) return res.status(400).json({ error: 'unbekannte_art' });
     if (art === 'widerruf_verzicht') return res.status(400).json({ error: 'nur_im_checkout' });
-    if (art === 'avv') return res.status(400).json({ error: 'nur_ueber_consent_avv' });   /* v3620 · Version wird dort geprueft */
+    if (art === 'avv') return res.status(400).json({ error: 'nur_ueber_consent_avv' });
+    if (art === 'newsletter') return res.status(400).json({ error: 'nur_ueber_consent_newsletter' });   /* v5630 · sonst Protokoll ohne Zustand */   /* v3620 · Version wird dort geprueft */
     const z = await consent.protokollieren({
       userId: req.user.id, art, version,
       userAgent: req.headers['user-agent'],
@@ -27,6 +28,23 @@ router.post('/', async (req, res) => {
   } catch (e) {
     res.status(400).json({ error: 'consent_fehler', message: e.message });
   }
+});
+
+/* v5630 · E-Mails mit Neuigkeiten und Angeboten: Stand und Schalter in den Einstellungen.
+   GET  /api/v1/consent/newsletter  { an, seit, adresse_bestaetigt, text, version }
+   POST /api/v1/consent/newsletter  { an: true|false } -> setzt und protokolliert (consent_log) */
+const newsletter = require('../services/newsletterService');
+router.get('/newsletter', async (req, res) => {
+  try { res.json(Object.assign({ ok: true }, await newsletter.stand(req.user.id))); }
+  catch (e) { res.status(500).json({ error: 'server_error' }); }
+});
+router.post('/newsletter', async (req, res) => {
+  try {
+    const b = req.body || {};
+    if (typeof b.an !== 'boolean') return res.status(400).json({ error: 'an_fehlt' });
+    await newsletter.setzen({ userId: req.user.id, an: b.an, quelle: 'einstellungen', userAgent: req.headers['user-agent'] });
+    res.json(Object.assign({ ok: true }, await newsletter.stand(req.user.id)));
+  } catch (e) { res.status(500).json({ error: 'server_error' }); }
 });
 
 // GET /api/v1/consent - die eigenen Zustimmungen (Auskunft Art. 15)

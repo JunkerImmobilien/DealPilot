@@ -146,9 +146,12 @@
           '</label>' +
 
           // v428: Newsletter-Opt-in (freiwillig, default AUS)
-          '<label style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 6px;cursor:pointer;font-size:12px;line-height:1.5;color:rgba(250,246,232,0.70)">' +
+          /* v5630 · Wortlaut nach Marcel 01.12.2026. Bis v5629 kam das Häkchen nie an:
+             RegisterSchema (registerWithVerify.js) kannte das Feld nicht. Derselbe Satz
+             steht als TEXT in backend/src/services/newsletterService.js (Protokoll). */
+          '<label id="dp-reg-newsletter-label" style="display:flex;align-items:flex-start;gap:8px;margin:4px 0 6px;cursor:pointer;font-size:12px;line-height:1.5;color:rgba(250,246,232,0.80)">' +
             '<input type="checkbox" id="dp-reg-newsletter" style="width:17px;height:17px;margin-top:1px;accent-color:var(--wl-c9a84c, #C9A84C);flex-shrink:0">' +
-            '<span>Ich möchte gelegentlich Produkt-News, Tipps und Angebote zu DealPilot per E-Mail erhalten. <em style="opacity:.8">(Freiwillig, jederzeit abbestellbar.)</em></span>' +
+            '<span>Ja, ich möchte Neuigkeiten, Tipps und Angebote von DealPilot per E-Mail erhalten. Abmelden geht jederzeit mit einem Klick. <em style="opacity:.8">(Freiwillig)</em></span>' +
           '</label>' +
 
           '<button class="auth-btn-v39" id="dp-reg-submit" type="button" disabled style="opacity:0.45;cursor:not-allowed">' +
@@ -162,7 +165,8 @@
             '<button type="button" id="dp-reg-zum-login" style="background:none;border:0;padding:6px 4px;min-height:36px;color:var(--wl-c9a84c, #C9A84C);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer">Anmelden</button></p>' +
           '<p style="text-align:center;font-size:11px;color:#888;margin:16px 0 0;line-height:1.5">' +
             'Mit der Anmeldung stimmst du unserer Datenschutzerklärung zu.<br>' +
-            'Keine Werbung. Keine Weitergabe. DSGVO-konform.' +
+            /* v5630b · hier stand „Keine Werbung.“ – falsch, seit das Newsletter-Häkchen wirkt */
+            'Werbung nur mit deinem Häkchen. Keine Weitergabe. DSGVO-konform.' +
           '</p>' +
         '</div>' +
       '</div>';

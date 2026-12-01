@@ -137,7 +137,8 @@ async function sendMail(opts) {
     subject: opts.subject || '(kein Betreff)',
     text: opts.text || '',
     html: opts.html || undefined,
-    attachments: Array.isArray(opts.attachments) ? opts.attachments : undefined
+    attachments: Array.isArray(opts.attachments) ? opts.attachments : undefined,
+    headers: (opts.headers && typeof opts.headers === 'object') ? opts.headers : undefined   /* v5630 · List-Unsubscribe */
   });
   return { dryRun: false, messageId: info.messageId, to: to };
 }

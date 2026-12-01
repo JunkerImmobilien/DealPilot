@@ -331,6 +331,8 @@ function showSettings(initialTab) {
 
         // v810: Plan-Anzeige entfernt (eigener Plan-Reiter links). Anker fuer das API-Panel:
         '<div id="dp-apikey-host"></div>' +
+        /* v5630 · Schalter „E-Mails mit Neuigkeiten und Angeboten“ (js/newsletter-schalter.js) */
+        ((typeof Auth !== 'undefined' && Auth.isApiMode && Auth.isApiMode()) ? '<div id="dp-newsletter-host"></div>' : '') +
         // Passwort ändern Block (nur API-Mode)
         (typeof Auth !== 'undefined' && Auth.isApiMode && Auth.isApiMode() ?
           '<hr class="dvd">' +

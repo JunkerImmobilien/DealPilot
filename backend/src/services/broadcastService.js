@@ -9,10 +9,22 @@
 const { query } = require('../db/pool');
 const mailLayout = require('./mailLayout');
 const mailer = require('./mailerService');
+const newsletter = require('./newsletterService');   /* v5630 */
+
+/* v5630 · Newsletter nur mit Double-Opt-in: Einwilligung UND bestätigte Adresse.
+   Platzhalter für den persönlichen Abmeldelink; _runSend ersetzt ihn je Empfänger. */
+const ABMELDE_PLATZHALTER = '%%DP_ABMELDEN%%';
+
+/* v5630 · Werbung nur im Newsletter-Modus. Der Betriebsmodus erreicht ALLE Konten
+   ohne Einwilligung; ein Rabattcode dort wäre Werbung ohne Einwilligung (§ 7 UWG). */
+const WERBUNG_MUSTER = /(rabatt|gutschein|promo|aktionscode|black\s*(friday|week)|cyber\s*monday|\b\d{1,2}\s*%\s*(rabatt|g(ü|ue|&uuml;)nstiger|sparen|auf\b))/i;
+function istWerbung(subject, body) {
+  return WERBUNG_MUSTER.test(String(subject || '') + ' ' + String(body || '').replace(/<[^>]+>/g, ' '));
+}
 
 function _whereFor(mode) {
   if (mode === 'newsletter') {
-    return 'WHERE newsletter_consent = true AND is_active = true AND deleted_at IS NULL AND email IS NOT NULL';
+    return 'WHERE newsletter_consent = true AND email_verified_at IS NOT NULL AND is_active = true AND deleted_at IS NULL AND email IS NOT NULL';
   }
   return 'WHERE is_active = true AND deleted_at IS NULL AND email IS NOT NULL';
 }
@@ -51,7 +63,9 @@ function _buildHtml(subject, bodyText, mode, asHtml) {
     heroTitle: subject || '',
     bodyHtml: '<div style="font-size:14px;line-height:1.6;color:#3a2e08;">' + safe + '</div>',
     footerNote: (mode === 'newsletter')
-      ? 'Du erh\u00e4ltst diese E-Mail, weil du dem DealPilot-Newsletter zugestimmt hast.'
+      ? 'Du erhältst diese E-Mail, weil du E-Mails mit Neuigkeiten und Angeboten von DealPilot bestellt hast. '
+        + '<a href="' + ABMELDE_PLATZHALTER + '" style="color:#8d7430;">Hier mit einem Klick abmelden</a> '
+        + 'oder in der App unter Einstellungen.'
       : 'Diese E-Mail betrifft den Betrieb deines DealPilot-Kontos.'
   });
 }
@@ -63,19 +77,28 @@ async function sendTest(opts) {
     to: opts.toEmail,
     subject: '[TEST] ' + (opts.subject || ''),
     text: opts.bodyText || '',
+    /* v5630 · in der Testmail zeigt der Abmeldelink auf eine Hinweisseite */
     html: _buildHtml(opts.subject || '', opts.bodyText || '', opts.mode, opts.asHtml)
+      .split(ABMELDE_PLATZHALTER).join(newsletter.abmeldeUrl('test').replace(/u=test&t=[^&]*/, 'vorschau=1'))
   });
   return { ok: true };
 }
 
 function _sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-async function _runSend(broadcastId, recipients, html, subject, bodyText) {
+async function _runSend(broadcastId, recipients, html, subject, bodyText, mode) {
   let sent = 0;
   for (let i = 0; i < recipients.length; i++) {
     const u = recipients[i];
     try {
-      await mailer.sendMail({ to: u.email, subject: subject || '', text: bodyText || '', html: html });
+      /* v5630 · persönlicher Abmeldelink und List-Unsubscribe (RFC 2369/8058) je Empfänger */
+      let h = html, headers;
+      if (mode === 'newsletter') {
+        const url = newsletter.abmeldeUrl(u.id);
+        h = html.split(ABMELDE_PLATZHALTER).join(url);
+        headers = { 'List-Unsubscribe': '<' + url + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+      }
+      await mailer.sendMail({ to: u.email, subject: subject || '', text: bodyText || '', html: h, headers: headers });
       sent++;
     } catch (e) {
       console.error('[broadcast] mail to', u.email, 'failed:', e && e.message);
@@ -93,6 +116,11 @@ async function _runSend(broadcastId, recipients, html, subject, bodyText) {
 async function createAndSend(opts) {
   opts = opts || {};
   const mode = (opts.mode === 'newsletter') ? 'newsletter' : 'operational';
+  if (mode === 'operational' && istWerbung(opts.subject, opts.bodyText)) {
+    const e = new Error('Das sieht nach Werbung aus (Rabatt, Code, Aktion). Werbung geht nur im Modus Newsletter an Nutzer mit Einwilligung.');
+    e.status = 400; e.code = 'werbung_im_betriebsmodus';
+    throw e;
+  }
   const recipients = await listRecipients(mode);
   const html = _buildHtml(opts.subject || '', opts.bodyText || '', mode, opts.asHtml);
   const b = await query(
@@ -102,7 +130,7 @@ async function createAndSend(opts) {
   );
   const broadcastId = b.rows[0].id;
   // Hintergrund-Versand (NICHT awaiten -> Request antwortet sofort)
-  _runSend(broadcastId, recipients, html, opts.subject || '', opts.bodyText || '')
+  _runSend(broadcastId, recipients, html, opts.subject || '', opts.bodyText || '', mode)
     .catch(function (e) { console.error('[broadcast] run failed:', e && e.message); });
   return { broadcastId: broadcastId, recipientCount: recipients.length };
 }
@@ -115,4 +143,5 @@ async function listBroadcasts() {
   return r.rows;
 }
 
-module.exports = { countRecipients, listRecipients, sendTest, createAndSend, listBroadcasts, buildHtml: _buildHtml };
+module.exports = { countRecipients, listRecipients, sendTest, createAndSend, listBroadcasts, buildHtml: _buildHtml,
+  istWerbung, ABMELDE_PLATZHALTER, _whereFor /* v5630 · Prüfer */ };

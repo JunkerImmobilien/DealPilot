@@ -431,7 +431,8 @@
     var fr = document.getElementById('bc-preview-frame'); if (!fr) return;
     var subj = (document.getElementById('bc-subject') || {}).value || '';
     var body = (document.getElementById('bc-body') || {}).value || '';
-    try { var r = await API.broadcastPreview({ subject: subj, body: body, mode: _bcModeVal(), html: true }) /* v778f-html-flag */; fr.srcdoc = (r && r.html) || ''; }
+    try { var r = await API.broadcastPreview({ subject: subj, body: body, mode: _bcModeVal(), html: true }) /* v778f-html-flag */; fr.srcdoc = (r && r.html) || '';
+      var ww = document.getElementById('bc-werbung-warn'); if (ww) ww.style.display = (r && r.werbung) ? 'block' : 'none'; /* v5630 */ }
     catch (e) { /* Vorschau still lassen bei Fehler */ }
   }
   function _bcWirePreview() {
@@ -502,6 +503,35 @@
       setTimeout(loadBroadcast, 1500);
     } catch (e) { if (msg) { msg.style.color = '#B86250'; msg.textContent = 'Fehler: ' + (e.message || ''); } }
   }
+  /* v5630 · Vorlagen für die Massenmail (Marcel 01.12.2026: „Black Week und dem Code“).
+     Setzt Modus Newsletter, Betreff und Text, sendet NICHTS. Gesendet wird wie
+     immer erst nach Testmail und Bestätigung. Text ohne Gedankenstrich und
+     Semikolon (Kundentext-Regel), Code und Ende aus frontend/landing/blackfriday.js. */
+  var _BC_VORLAGEN = {
+    blackweek: {
+      mode: 'newsletter',
+      subject: 'Black Week an Bord: 20 % auf dein DealPilot-Abo',
+      body:
+        '<p>Hallo,</p>' +
+        '<p>falls du ein paar Tage nicht an Bord warst: Dein Cockpit steht noch genau so da, wie du es verlassen hast. Und gerade lohnt sich der Rückflug besonders.</p>' +
+        '<p><strong>Black Week bei DealPilot:</strong> Mit dem Code <strong>BLACKFRIDAY26</strong> sparst du 20 % auf die ersten zwölf Monate. Das gilt für die Pläne Investor und Pro bei neuen Abos, nur bis Sonntag, 6. Dezember 2026, 23:59 Uhr.</p>' +
+        '<p>So geht es: Investor oder Pro wählen und den Code im Checkout eingeben. Fertig, die Startbahn ist frei.</p>' +
+        '<p><a href="https://app.dealpilot.immo">Zurück ins Cockpit</a></p>' +
+        '<p>Guten Flug<br>Marcel und das DealPilot-Team</p>'
+    }
+  };
+  function _bcVorlage(key) {
+    var v = _BC_VORLAGEN[key]; if (!v) return;
+    var m = document.getElementById('bc-mode'); if (m) m.value = v.mode;
+    var s = document.getElementById('bc-subject'); if (s) s.value = v.subject;
+    var ta = document.getElementById('bc-body'); if (ta) ta.value = v.body;
+    var ed = document.getElementById('bc-editor');
+    if (ed) { var hd = ed.querySelector('#bc-img-handles'); ed.innerHTML = v.body; if (hd) ed.appendChild(hd); }
+    window._bcTested = false;
+    var sb = document.getElementById('bc-send-btn'); if (sb) sb.disabled = true;
+    _bcUpdateCount(); _bcRenderPreview();
+  }
+  window._bcVorlage = _bcVorlage;
   window._loadBroadcast = loadBroadcast; window._bcMode = _bcUpdateCount; window._bcTest = _bcTest; window._bcSend = _bcSend; window._bcRefresh = loadBroadcast; // v778-broadcast
 
   // v779-lifecycle: Kundenbindung

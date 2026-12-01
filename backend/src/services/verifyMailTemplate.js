@@ -20,7 +20,13 @@ function subject() {
 /* W21-verifytext: Die Text-Variante leckte "DealPilot" zweimal plus die Prod-URL.
    Ein Mandant, dessen Mail-Programm HTML blockt, las also im Reseller-Onboarding
    "dein DealPilot-Team". Jetzt optional gebrandet; OHNE brand byte-identisch. */
-function renderVerifyText(firstName, verifyUrl, brand) {
+/* v5630 · opts.newsletter: das Häkchen „Neuigkeiten und Angebote“ war gesetzt.
+   Dann sagt die Mail, dass derselbe Klick auch diese Anmeldung bestätigt
+   (Double-Opt-in). Ohne opts bleibt die Ausgabe byte-identisch. */
+var NL_SATZ = 'Du hast bei der Anmeldung auch E-Mails mit Neuigkeiten, Tipps und Angeboten bestellt. '
+  + 'Mit dem Klick auf den Link bestätigst du auch das. Abmelden kannst du dich jederzeit mit einem Klick in jeder dieser Mails oder in deinen Einstellungen.';
+
+function renderVerifyText(firstName, verifyUrl, brand, opts) {
   var fn = (firstName || '').toString().trim() || 'Pilot';
   var nm = (brand && brand.name) ? brand.name : 'DealPilot';
   var url = (brand && brand.website) ? brand.website : 'https://dealpilot.junker-immobilien.io';
@@ -46,6 +52,7 @@ function renderVerifyText(firstName, verifyUrl, brand) {
     'Bitte innerhalb von ' + frist + ' Stunden bestätigen — danach sperren wir den Zugang\n' +
     'vorübergehend. Der Link selbst bleibt 24 Stunden gültig: du kommst also auch\n' +
     'später wieder rein, sobald du ihn anklickst.\n\n' +
+    ((opts && opts.newsletter) ? NL_SATZ + '\n\n' : '') +
     'Falls du dich nicht angemeldet hast, ignoriere diese Mail.\n\n' +
     'Guten Flug \u2014 dein ' + nm + '-Team\n' +
     url
@@ -84,7 +91,7 @@ function _brand(o) {
   };
 }
 
-function renderVerifyMail(firstName, verifyUrl, brand) {
+function renderVerifyMail(firstName, verifyUrl, brand, opts) {
   var fn = _esc((firstName || '').toString().trim() || 'Pilot');
   var url = verifyUrl;
   var B = _brand(brand);
@@ -191,6 +198,9 @@ function renderVerifyMail(firstName, verifyUrl, brand) {
 '          Klappt der Button nicht? Kopiere diesen Link in deinen Browser:<br>\n' +
 '          <a href="' + url + '" style="color:#8d7430;word-break:break-all;">' + url + '</a>\n' +
 '        </div>\n' +
+((opts && opts.newsletter)
+  ? '        <div style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#4a4536;margin-top:14px;text-align:left;">' + _esc(NL_SATZ) + '</div>\n'
+  : '') +
 '      </td>\n' +
 '    </tr>\n' +
 '    <tr>\n' +
