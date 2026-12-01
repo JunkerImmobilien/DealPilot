@@ -1510,7 +1510,13 @@ export const CrossCheckService = {
        mit dem Anker ± pct, ohne pct bleibt die DealPilot-Setzung. Ebene 'objekt' oder 'wohnung'. */
     const _mArt = _mAns && _mAns.rohertrag_toleranz_art === 'spanne' ? 'spanne' : 'anker';
     const _mPctRoh = _mAns ? Number(_mAns.rohertrag_toleranz_pct) : NaN;
-    const _mTolPct = (_mAns && Number.isFinite(_mPctRoh) && (_mPctRoh > 0 || (_mPctRoh === 0 && _mArt === 'spanne'))) ? _mPctRoh : null;
+    /* v5622a · rohertrag_regel (Ernte BW 01.12.2026): 'nur_marktmiete' = das Modell setzt IMMER die Marktmiete an
+       (Bruchsal, Boeblingen, Bodenseekreis, Heilbronn) -> Anker ± 0, die Abweichung wird boG. 'ist_miete_unterstellt'
+       = das Modell nimmt die Ist-Miete als marktueblich (Ulm Gewerbe) -> Ist ohne Band. 'ohne_zahl' und
+       'ohne_pruefregel' -> bewusst die DealPilot-Setzung ± 20 % (vorsichtig, im Register belegt). */
+    const _mRegel = _mAns ? (_mAns.rohertrag_regel || null) : null;
+    const _mTolPct = _mRegel === 'nur_marktmiete' ? 0 : (_mRegel === 'ist_miete_unterstellt' ? 1000
+      : ((_mAns && Number.isFinite(_mPctRoh) && (_mPctRoh > 0 || (_mPctRoh === 0 && _mArt === 'spanne'))) ? _mPctRoh : null));
     const _mEbene = _mTolPct != null ? (_mAns.rohertrag_pruefebene === 'wohnung' ? 'wohnung' : 'objekt') : null;
     /* Grenzen in €/m² aus Anker und (falls vorhanden) Spanne; null = nicht bestimmbar */
     const _mGrenzen = (anker, sp) => {
@@ -1518,10 +1524,11 @@ export const CrossCheckService = {
       const t = _mTolPct / 100;
       if (_mArt === 'spanne' && sp && Number(sp.unten) > 0 && Number(sp.oben) > 0)
         return { unten: Math.round(Number(sp.unten) * (1 - t) * 100) / 100, oben: Math.round(Number(sp.oben) * (1 + t) * 100) / 100, art: 'spanne' };
-      if (!(anker > 0) || !(t > 0)) return null;
+      if (!(anker > 0) || !(t > 0 || _mRegel === 'nur_marktmiete')) return null;
       return { unten: Math.round(anker * (1 - t) * 100) / 100, oben: Math.round(anker * (1 + t) * 100) / 100, art: 'anker' };
     };
-    const _mText = () => (_mArt === 'spanne'
+    const _mText = () => _mRegel === 'nur_marktmiete' ? 'nur marktübliche Miete (Modell des Gutachterausschusses setzt die Ist-Miete nicht an)'
+      : _mRegel === 'ist_miete_unterstellt' ? 'Ist-Miete gilt nach dem Modell des Gutachterausschusses als marktüblich' : (_mArt === 'spanne'
       ? 'Spanne des Mietspiegels' + (_mTolPct > 0 ? ' ± ' + String(_mTolPct).replace('.', ',') + ' % an den Grenzen' : '')
       : '± ' + String(_mTolPct).replace('.', ',') + ' %')
       + ' (Modell des Gutachterausschusses, Prüfung ' + (_mEbene === 'wohnung' ? 'je Wohnung' : 'über das ganze Objekt') + ')';
