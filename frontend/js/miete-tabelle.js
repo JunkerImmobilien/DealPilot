@@ -123,7 +123,7 @@
     if (!h || h.querySelector('[data-mt-knopf]')) return;
     stil();
     var b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('data-mt-knopf', '1'); b.textContent = 'Tabelle';
+    b.type = 'button'; b.className = 'btn-clean'; b.setAttribute('data-mt-knopf', '1');   /* btn-clean: von der Sammelregel .sec button:not(...) ausgenommen */ b.textContent = 'Tabelle';
     b.title = 'Vergleichsmiete dieser Gemeinde nach Baujahr, Wohnfläche und Modernisierung';
     b.style.cssText = 'margin-left:8px;border:1px solid var(--wl-c9a84c, #C9A84C);background:transparent;color:var(--wl-b8932f, #b8932f);border-radius:6px;padding:2px 10px;font-size:11.5px;font-weight:600;cursor:pointer;vertical-align:baseline';
     b.addEventListener('click', function (ev) { ev.preventDefault(); oeffnen(); });
