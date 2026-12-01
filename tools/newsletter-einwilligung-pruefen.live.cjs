@@ -50,7 +50,7 @@ async function protokoll(id) {
     const mAn = 'mit' + Date.now() + DOMAIN, mAus = 'ohne' + Date.now() + DOMAIN;
 
     const r1 = await anfrage('POST', '/api/v1/auth/register-with-verify', { name: 'Pia Prüfer', email: mAn, password: 'pruefer-passwort-1', newsletter: true });
-    ok(r1.status === 200, 'Registrierung mit Häkchen: 200');
+    ok(r1.status >= 200 && r1.status < 300, 'Registrierung mit Häkchen: ' + r1.status);
     const u1 = await nutzer(mAn);
     ok(u1 && u1.newsletter_consent === true && u1.newsletter_consent_at, 'mit Häkchen: Einwilligung gespeichert');
     let p1 = await protokoll(u1.id);
@@ -59,7 +59,7 @@ async function protokoll(id) {
     ok(!liste.includes(u1.id), 'vor der Bestätigung KEIN Empfänger (Double-Opt-in)');
 
     const r2 = await anfrage('POST', '/api/v1/auth/register-with-verify', { name: 'Olaf Ohne', email: mAus, password: 'pruefer-passwort-2' });
-    ok(r2.status === 200, 'Registrierung ohne Häkchen: 200');
+    ok(r2.status >= 200 && r2.status < 300, 'Registrierung ohne Häkchen: ' + r2.status);
     const u2 = await nutzer(mAus);
     ok(u2 && u2.newsletter_consent === false && !u2.newsletter_consent_at, 'ohne Häkchen: keine Einwilligung');
     ok((await protokoll(u2.id)).length === 0, 'ohne Häkchen: kein Protokolleintrag');

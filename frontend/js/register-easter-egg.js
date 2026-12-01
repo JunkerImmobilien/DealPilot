@@ -165,7 +165,8 @@
             '<button type="button" id="dp-reg-zum-login" style="background:none;border:0;padding:6px 4px;min-height:36px;color:var(--wl-c9a84c, #C9A84C);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer">Anmelden</button></p>' +
           '<p style="text-align:center;font-size:11px;color:#888;margin:16px 0 0;line-height:1.5">' +
             'Mit der Anmeldung stimmst du unserer Datenschutzerklärung zu.<br>' +
-            'Keine Werbung. Keine Weitergabe. DSGVO-konform.' +
+            /* v5630b · hier stand „Keine Werbung.“ – falsch, seit das Newsletter-Häkchen wirkt */
+            'Werbung nur mit deinem Häkchen. Keine Weitergabe. DSGVO-konform.' +
           '</p>' +
         '</div>' +
       '</div>';
