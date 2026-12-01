@@ -40,6 +40,8 @@ const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MS = path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel');
 const ZIEL = path.join(MS, 'naeherung-regional.json');
 const SV_DATEI = path.join(MS, 'naeherung-speicherverbot.json');
+/* M7 · Raster gesperrter Mietspiegel liegen NUR lokal (Dateien/ ist für diesen Ordner in .gitignore), nie in einem Remote */
+export const KAL_ORDNER = process.env.MIETMODELL_KAL || path.join(WURZEL, 'Dateien/Mietspiegel-Kalibrierung/raster');
 const R9 = path.join(WURZEL, 'Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md');
 export const MIN_N = 4;   /* gemessen: 2 → 6,58 %, 3 → 6,50 %, 4 → 6,47 %, 5 → 6,46 % Feld-Median (Leave-one-Familie-out) */
 export const SCHRUMPF = 2;
@@ -110,8 +112,30 @@ export function staedte() {
     liste.push({ ags: w.ags, gemeinde: w.gemeinde, land: v.land || null, einwohner: v.einwohner_ca || null, gesperrt, gruppe: gr,
       familie: familie((w.quelle && w.quelle.url) || w.ags), punkte, q: med(punkte.map((p) => p.ms / p.basis)) });
   }
+  /* M7 · 01.12.2026 (Marcel: „mach das wir dürfen auch speichern“): Kalibrier-Raster gesperrter Gemeinde-Mietspiegel
+     (Dateien/Mietspiegel-Kalibrierung/raster/<ags>.json, nur lokal, nur Kalibrierung, nie Ausgabe). Sie tragen jetzt Rasterpunkte wie die übrigen Städte. */
+  const sv = svGemeinden();
+  if (fs.existsSync(KAL_ORDNER)) for (const f of fs.readdirSync(KAL_ORDNER).sort()) {
+    if (!/^\d{8}\.json$/.test(f)) continue;
+    const w = JSON.parse(fs.readFileSync(path.join(KAL_ORDNER, f), 'utf8'));
+    const g = sv[w.ags] || {};
+    const gr = w.gruppe || g.gruppe || gruppe[normName(w.gemeinde)] || null;
+    if (gr !== 'a' && gr !== 'c') continue;
+    if (liste.some((s) => s.ags === w.ags)) continue;
+    const zeilen = zeilenAus(zg[w.ags]);
+    if (!zeilen) continue;
+    const punkte = [];
+    for (const bj of BJ) for (const wfl of WFL) {
+      const ms = mittelwert(w, bj, wfl);
+      const basis = naeherungFuer({ modell: 'klassen_faktor', faktor: 1 }, zeilen, { baujahr: bj, wfl }).qm;
+      if (ms > 0 && basis > 0) punkte.push({ bj, wfl, ms, basis });
+    }
+    if (!punkte.length) continue;
+    liste.push({ ags: w.ags, gemeinde: w.gemeinde, land: g.land || null, einwohner: g.einwohner_ca || null, gesperrt: true, speicherverbot: true, raster: true,
+      gruppe: gr, familie: g.familie || familie((w.quelle && w.quelle.url) || w.ags), punkte, q: med(punkte.map((p) => p.ms / p.basis)) });
+  }
   /* M4 · Mietspiegel mit Speicherverbot: nur der Quotient, keine Rasterpunkte (Tabellen nicht im Repo) */
-  for (const [ags, g] of Object.entries(svGemeinden())) {
+  for (const [ags, g] of Object.entries(sv)) {
     if (g.gruppe !== 'a' && g.gruppe !== 'c') continue;
     if (liste.some((s) => s.ags === ags)) continue;
     liste.push({ ags, gemeinde: g.gemeinde, land: g.land || null, einwohner: g.einwohner_ca || null, gesperrt: true, speicherverbot: true,

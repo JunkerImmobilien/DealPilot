@@ -38,6 +38,7 @@ export const NAEHERUNG_DATEI = path.join(path.dirname(fileURLToPath(import.meta.
    Landesstufe (gemessen schlechter als der Bund). Die Zensusmiete bleibt die der Gemeinde. Abgeleitet von
    tools/mietmodell-regional-ableiten.mjs (Leave-one-Familie-out: Median-Fehler 4,6 % statt 5,3 % mit dem Bundesfaktor). */
 export const REGIONAL_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung-regional.json');
+export const FORM_DATEI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'naeherung-form.json');   /* M7 */
 const EBENE_TXT = { kreis: 'dem Kreis', region: 'der Region', land: 'dem Land' };
 /** regionaler Faktor für eine AGS → { f, stufe, n, text } oder null (dann Bundesfaktor). Nach außen nie Stadt- oder
     Herausgebernamen; die Herkunft steht nur intern in naeherung-regional.json (Marcel 30.11.2026). */
@@ -172,7 +173,7 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
         const kreisBasis = darunter ? kKl(darunter.k) : null;
         if (darunter && kreisX && kreisBasis) {
           const v = Math.min(1, num(kreisX.wert) / num(kreisBasis.wert));
-          return { klasse: r.auspraegung_text || r.auspraegung, wert: Math.round(num(darunter.q.wert) * v * 10000) / 10000,
+          return { klasse: r.auspraegung_text || r.auspraegung, code: r.auspraegung, wert: Math.round(num(darunter.q.wert) * v * 10000) / 10000,
             ersatz_fuer: r.auspraegung_text || r.auspraegung,
             ersatz: { niveau_klasse: darunter.q.auspraegung_text || darunter.q.auspraegung, niveau_wert: num(darunter.q.wert),
               kreis_verhaeltnis: Math.round(v * 1000) / 1000, kreis_klasse: kreisX.auspraegung_text || kreisX.auspraegung,
@@ -191,12 +192,12 @@ export function zensusBlock(zeilen, baujahr, wfl, opts) {
           .filter((x) => x.k && x.k.von >= BJ_MONOTON_AB && x.k.von < k.von)
           .sort((a, b) => num(b.q.wert) - num(a.q.wert))[0];
         if (aelter && num(aelter.q.wert) > num(r.wert)) {
-          return { klasse: r.auspraegung_text || r.auspraegung, wert: num(aelter.q.wert),
+          return { klasse: r.auspraegung_text || r.auspraegung, code: r.auspraegung, wert: num(aelter.q.wert),
             angehoben: { eigen: num(r.wert), von_klasse: aelter.q.auspraegung_text || aelter.q.auspraegung } };
         }
       }
     }
-    return r && num(r.wert) > 0 ? { klasse: r.auspraegung_text || r.auspraegung, wert: num(r.wert) } : null;
+    return r && num(r.wert) > 0 ? { klasse: r.auspraegung_text || r.auspraegung, code: r.auspraegung, wert: num(r.wert) } : null;
   };
   return {
     name: (g && g.gebiet_name) || (z[0] && z[0].gebiet_name) || null,
@@ -283,6 +284,7 @@ export function naeherungFuer(param, zeilen, objekt) {
   if (rg) ff = { f: rg.f, je: null };
   if (!(ff.f > 0)) return leer('DealPilot-Näherung ohne Faktor');
   let basis = b.gesamt;
+  let formTeil = null;   /* M7 */
   const teile = ['Zensus 2022 Bestandsmiete der Gemeinde ' + dez(b.gesamt) + ' €/m²'];
   if (p.modell === 'klassen_faktor') {
     const bj = b.baujahr ? b.baujahr.wert : b.gesamt, fl = b.flaeche ? b.flaeche.wert : b.gesamt;
@@ -292,6 +294,19 @@ export function naeherungFuer(param, zeilen, objekt) {
     if (b.flaeche) teile.push(klTxt(b.flaeche.klasse) + ': ' + dez(b.flaeche.wert));
     else hinweise.push(num(o.wfl) > 0 ? 'Zensus führt für die Größenklasse keinen Wert, Miete aller Größen' : 'Wohnfläche fehlt, Zensus-Miete aller Größen');
     basis = bj * fl / b.gesamt;
+    /* M7 · 01.12.2026 (Marcel: „mach das mit den mieten ganz genau“) · Formkorrektur des DealPilot-Mietmodells: der Größeneffekt
+       des Zensus ist gegen die Mietspiegel zu steil (Exponent beta) und je Klassenpaar bleibt ein bundesweiter Rest (c), abgeleitet
+       von tools/mietmodell-form-ableiten.mjs (Leave-one-Familie-out, dichtes Raster). Nur mit p.form (naeherungParameter); Kerne und
+       Prüfer ohne p.form rechnen wie bisher. Nie je Stadt, nie regional. */
+    const fm = p.form && num(p.form.beta) > 0 && num(p.form.k) > 0 ? p.form : null;
+    if (fm) {
+      const pw = b.flaeche ? Math.pow(b.flaeche.wert / b.gesamt, num(fm.beta) - 1) : 1;
+      const kl = (b.baujahr ? b.baujahr.code : '-') + '|' + (b.flaeche ? b.flaeche.code : '-');
+      const fk = pw * (num((fm.klassen || {})[kl]) || 1) / num(fm.k);
+      basis = basis * fk;
+      teile.push('Formkorrektur DealPilot-Mietmodell × ' + dez(fk, 3));
+      formTeil = { faktor: runden(fk, 4), beta: num(fm.beta), klasse: kl };
+    }
   } else if (p.modell !== 'gesamt_faktor') return leer('Modell ' + p.modell + ' unbekannt');
   let qm = runden(basis * ff.f, 2);
   let rechnung = teile.join(' · ') + (p.modell === 'klassen_faktor' ? ' → ' + dez(basis) + ' €/m²' : '')
@@ -302,7 +317,9 @@ export function naeherungFuer(param, zeilen, objekt) {
   if (pm && mmo && num(mmo.qm) > 0 && b.gesamt > 0) {
     const a = mmo.ebene === 'gemeinde' ? num(pm.gewicht_gemeinde) : num(pm.gewicht_kreis);
     if (a > 0 && num(pm.g) > 0) {
-      const strukt = (p.modell === 'klassen_faktor' ? basis : b.gesamt) / b.gesamt;
+      /* M7 · die Formkorrektur geht als FORM in die Struktur ein (Exponent, Klassenfaktor), ihre Niveaukonstante k nicht: das
+         Niveau kommt hier aus der amtlichen Marktmiete und deren eigenem Faktor g */
+      const strukt = (p.modell === 'klassen_faktor' ? basis * (formTeil ? num(p.form.k) : 1) : b.gesamt) / b.gesamt;
       const ausMm = strukt * mmo.qm * num(pm.g);
       const neu = runden((1 - a) * qm + a * ausMm, 2);
       rechnung += ' · amtliche Marktmiete ' + (mmo.ebene === 'gemeinde' ? 'der Gemeinde' : 'des Kreises') + ' ' + dez(mmo.qm) + ' €/m² zu '
@@ -344,7 +361,7 @@ export function naeherungFuer(param, zeilen, objekt) {
   const oben = num(sp.oben) > 1 ? runden(qm * num(sp.oben), 2) : null;
   const unten = num(sp.unten) > 0 && num(sp.unten) < 1 ? runden(qm * num(sp.unten), 2) : null;
   return {
-    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung',
+    qm, oben, unten, marktmiete: mmTeil, modernisierung: modTeil, quelle_art: 'dealpilot_naeherung', form: formTeil,
     /* M3 · Kennzeichnung der regionalen Kalibrierung im sichtbaren Text (kurz, v5080), Städte in rechnung bzw. kalibrierung */
     text: naeherungText() + (rg ? ', ' + rg.text : ''),
     kalibrierung: rg ? { stufe: rg.stufe, n: rg.n, faktor: rg.f, text: rg.text, modell: 'DealPilot-Mietmodell (Stufe N)' }
@@ -380,6 +397,8 @@ export function naeherungParameter(datei = NAEHERUNG_DATEI) {
   try { param = JSON.parse(fs.readFileSync(datei, 'utf8')); } catch (e) { param = null; }
   /* M3 · regionale Kalibrierung dazuladen (nur für die Standarddatei) */
   if (param && datei === NAEHERUNG_DATEI) { try { param.regional = JSON.parse(fs.readFileSync(REGIONAL_DATEI, 'utf8')); } catch (e) { param.regional = null; } }
+  /* M7 · Formkorrektur dazuladen (nur Standarddatei); ohne Datei oder mit form: null bleibt alles wie bisher */
+  if (param && datei === NAEHERUNG_DATEI) { try { param.form = (JSON.parse(fs.readFileSync(FORM_DATEI, 'utf8')) || {}).form || null; } catch (e) { param.form = null; } }
   _cache = { datei, param };
   return param;
 }

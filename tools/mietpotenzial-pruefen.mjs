@@ -728,7 +728,9 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
     { dimension: 'baujahr', auspraegung: 'BAU1970B1979', auspraegung_text: '1970 - 1979', wert: 9 },
     { dimension: 'baujahr', auspraegung: 'BAU2016BXXXX', auspraegung_text: '2016 und später', wert: 14 },
     { dimension: 'flaeche', auspraegung: 'WFL060B079', auspraegung_text: '60 - 79 m²', wert: 11 }];
-  const soll = Math.round(9 * 11 / 10 * P0.faktor * 100) / 100;
+  /* M7 · Formkorrektur des Mietmodells (naeherung-form.json): Exponent auf Größe/gesamt, Klassenfaktor, Niveau k */
+  const formF = (kl, zfl, g) => { const fo = P0.form; if (!fo) return 1; return Math.pow(zfl / g, fo.beta - 1) * ((fo.klassen || {})[kl] || 1) / fo.k; };
+  const soll = Math.round(9 * 11 / 10 * formF('BAU1970B1979|WFL060B079', 11, 10) * P0.faktor * 100) / 100;
   const holen = async () => ZEILEN;
   const { wohnungQuery: wqN } = await imp('naeherung.js');   /* D4 */
   const route = async (q) => { q = wqN(q); return mietspiegelMitNaeherung(mietspiegelMitWerten(mietspiegelFuer(q.ags), q), q, holen); };   /* = GET /mietspiegel */
@@ -750,8 +752,8 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   let r = naeherungFuer(P0, [], { baujahr: 1975, wfl: 70 });
   wahr('N4 ohne Zensuswert: kein Wert (nie Kreis, nie Land)', r.qm === null && /keine Zensus-Bestandsmiete/.test(r.hinweise.join(' ')));
   r = naeherungFuer(P0, ZEILEN, { baujahr: 1955, wfl: 70 });
-  gleich('N4 Baujahresklasse ohne Zensuswert: Miete aller Baujahre, mit Hinweis', [r.qm, r.hinweise.some((h) => /Baujahresklasse keinen Wert/.test(h))], [Math.round(10 * 11 / 10 * P0.faktor * 100) / 100, true]);
-  gleich('N4 Baujahr 2020 in der offenen Klasse „2016 und später“', naeherungFuer(P0, ZEILEN, { baujahr: 2020, wfl: 70 }).qm, Math.round(14 * 11 / 10 * P0.faktor * 100) / 100);
+  gleich('N4 Baujahresklasse ohne Zensuswert: Miete aller Baujahre, mit Hinweis', [r.qm, r.hinweise.some((h) => /Baujahresklasse keinen Wert/.test(h))], [Math.round(10 * 11 / 10 * formF('-|WFL060B079', 11, 10) * P0.faktor * 100) / 100, true]);
+  gleich('N4 Baujahr 2020 in der offenen Klasse „2016 und später“', naeherungFuer(P0, ZEILEN, { baujahr: 2020, wfl: 70 }).qm, Math.round(14 * 11 / 10 * formF('BAU2016BXXXX|WFL060B079', 11, 10) * P0.faktor * 100) / 100);
   gleich('N4 Text-Funktion = Route', naeherungText(P0), naeherungFuer(P0, ZEILEN, { baujahr: 1975, wfl: 70 }).text);
 
   /* Wirkung in potenzial.js (Rangfolge objektVgl) */

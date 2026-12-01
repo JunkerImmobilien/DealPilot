@@ -19,7 +19,9 @@
   "stand",
   "gueltig_bis",
   "vermerk",
-  "gelesen_am"
+  "gelesen_am",
+  "kalibrier_raster",
+  "q_vor_m7"
  ],
  "guete_eigene_stadt": {
   "hinweis": "gemessen am 01.12.2026 an den gelesenen Feldern der eigenen Stadt (keine Vorhersage, der Quotient stammt aus diesen Feldern); Tabellen danach gelöscht, deshalb nicht nachrechenbar",
@@ -128,7 +130,9 @@
    "stand": "2025",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Abteilung Statistik, Wahlen diese Veröffentlichung oder Teile daraus für gewerbliche Zwecke zu vervielfältigen oder in elektronische Systeme einzuspeichern.“ (Dokumentation zum Mietspiegel, Impressum, PDF-Seite 3)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.082,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/14511000.json"
   },
   "14522180": {
    "gemeinde": "Freiberg",
@@ -156,9 +160,9 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.072,
+   "q": 1.069,
    "n_felder": 18,
-   "q_min": 1.01,
+   "q_min": 1,
    "q_max": 1.16,
    "familie": "plauen.de/",
    "link": "https://www.plauen.de/loadDocument.phtml?FID=3317.10802.1&Ext=PDF",
@@ -166,7 +170,9 @@
    "stand": "2025-09-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 13)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.072,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/14523320.json"
   },
   "14625240": {
    "gemeinde": "Hoyerswerda",
@@ -223,7 +229,9 @@
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 46)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.058,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/15001000.json"
   },
   "15002000": {
    "gemeinde": "Halle (Saale)",
@@ -242,7 +250,9 @@
    "stand": "2025-12-18",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.089,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/15002000.json"
   },
   "01001000": {
    "gemeinde": "Flensburg",
@@ -253,15 +263,17 @@
    "speicherverbot": true,
    "q": 1.096,
    "n_felder": 18,
-   "q_min": 1.04,
-   "q_max": 1.25,
+   "q_min": 1.05,
+   "q_max": 1.2,
    "familie": "flensburg.de/",
    "link": "https://www.flensburg.de/loadDocument.phtml?ObjSvrID=2306&ObjID=18065&ObjLa=1&Ext=PDF",
    "verzeichnis_link": "https://www.flensburg.de/loadDocument.phtml?ObjSvrID=2306&ObjID=18065&ObjLa=1&Ext=PDF",
    "stand": "2025-03-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 3)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.096,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/01001000.json"
   },
   "01002000": {
    "gemeinde": "Kiel",
@@ -270,17 +282,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.072,
+   "q": 1.063,
    "n_felder": 18,
    "q_min": 0.97,
-   "q_max": 1.17,
+   "q_max": 1.12,
    "familie": "kiel.de/de/kiel_zukunft/wohnen/_dokumente_mietspiegel",
    "link": "https://www.kiel.de/de/kiel_zukunft/wohnen/_dokumente_mietspiegel/kieler_mietspiegel_2025.pdf",
    "verzeichnis_link": "https://www.kiel.de/de/kiel_zukunft/wohnen/_dokumente_mietspiegel/kieler_mietspiegel_2025.pdf",
    "stand": "2024-10",
    "gueltig_bis": null,
    "vermerk": "laut Impressum (Erntepaket 09.11.2026) — Wortlaut nicht hinterlegt, im Mietspiegel nachlesen",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.072,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/01002000.json"
   },
   "01062060": {
    "gemeinde": "Reinbek",
@@ -318,7 +332,9 @@
    "stand": "2025-05-27",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 11)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.978,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03102000.json"
   },
   "03252006": {
    "gemeinde": "Hameln",
@@ -337,7 +353,9 @@
    "stand": "2025",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 11)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.152,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03252006.json"
   },
   "03351006": {
    "gemeinde": "Celle",
@@ -356,7 +374,9 @@
    "stand": "2024-12",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 14)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.957,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03351006.json"
   },
   "03359010": {
    "gemeinde": "Buxtehude",
@@ -365,7 +385,7 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.117,
+   "q": 1.103,
    "n_felder": 18,
    "q_min": 1.01,
    "q_max": 1.23,
@@ -375,7 +395,9 @@
    "stand": "2024-12-01",
    "gueltig_bis": "2026-11-30",
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Qualifizierter Mietspiegel Hansestadt Buxtehude 2024, Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.117,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03359010.json"
   },
   "03401000": {
    "gemeinde": "Delmenhorst",
@@ -394,7 +416,9 @@
    "stand": "2026",
    "gueltig_bis": "2027-12-31",
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, Seite 14, PDF-Seite 13 von https://www.delmenhorst.de/medien/bindata/leben/planen-bauen-wohnen/Stadt-Delmenhorst-2026-Mietspiegelbroschuere.pdf)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.072,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03401000.json"
   },
   "04012000": {
    "gemeinde": "Bremerhaven",
@@ -403,17 +427,19 @@
    "gruppe": "c",
    "art": "einfach",
    "speicherverbot": true,
-   "q": 1.046,
-   "n_felder": 16,
-   "q_min": 0.97,
-   "q_max": 1.24,
+   "q": 1.056,
+   "n_felder": 18,
+   "q_min": 0.98,
+   "q_max": 1.23,
    "familie": "ivd.net/wp-content/uploads",
    "link": "https://ivd.net/wp-content/uploads/2025/04/Mietspiegel-2025-2026.pdf",
    "verzeichnis_link": "https://ivd.net/wp-content/uploads/2025/04/Mietspiegel-2025-2026.pdf",
    "stand": "2025-01-01",
    "gueltig_bis": null,
    "vermerk": "„Dieser Mietspiegel ist gesetzlich geschützt. Vervielfältigungen nur mit schriftlicher Genehmigung der Herausgeber. Als Vervielfältigung gelten z.B. Nachdruck, Fotokopie, Scannen sowie Speicherung auf Datenträger.“ (Erläuterungen, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.046,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/04012000.json"
   },
   "05112000": {
    "gemeinde": "Duisburg",
@@ -422,7 +448,7 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.126,
+   "q": 1.125,
    "n_felder": 18,
    "q_min": 1.09,
    "q_max": 1.2,
@@ -432,7 +458,9 @@
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 16)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.126,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05112000.json"
   },
   "05113000": {
    "gemeinde": "Essen",
@@ -441,7 +469,7 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.098,
+   "q": 1.097,
    "n_felder": 18,
    "q_min": 1.05,
    "q_max": 1.14,
@@ -451,7 +479,9 @@
    "stand": "2026-05",
    "gueltig_bis": "2028-07-31",
    "vermerk": "Mietspiegel 2026 PDF-Seite 2 (Impressum): „Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.098,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05113000.json"
   },
   "05316000": {
    "gemeinde": "Leverkusen",
@@ -460,17 +490,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.011,
-   "n_felder": 15,
-   "q_min": 0.89,
-   "q_max": 1.06,
+   "q": 1.033,
+   "n_felder": 18,
+   "q_min": 0.97,
+   "q_max": 1.11,
    "familie": "leverkusen.de/stadt-entwickeln/planen-bauen/dokumente-planen-und-bauen",
    "link": "https://www.leverkusen.de/stadt-entwickeln/planen-bauen/dokumente-planen-und-bauen/Mietspiegel-Leverkusen-2025-Broschuere_Fortschreibung.pdf",
    "verzeichnis_link": "https://www.leverkusen.de/stadt-entwickeln/planen-bauen/dokumente-planen-und-bauen/Mietspiegel-Leverkusen-2025-Broschuere_Fortschreibung.pdf",
    "stand": "2025",
    "gueltig_bis": "2027-11-30",
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 13)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.011,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05316000.json"
   },
   "05382020": {
    "gemeinde": "Hennef (Sieg)",
@@ -501,14 +533,16 @@
    "q": 0.981,
    "n_felder": 18,
    "q_min": 0.88,
-   "q_max": 1.12,
+   "q_max": 1.08,
    "familie": "stadt-muenster.de/fileadmin/user_upload/stadt-muenster/64_wohnungsamt/pdf/Wohnraumfoerderung/Mietspiegel",
    "link": "https://www.stadt-muenster.de/fileadmin/user_upload/stadt-muenster/64_wohnungsamt/pdf/Wohnraumfoerderung/Mietspiegel/2025/Mietspiegel_2025_WEB.pdf",
    "verzeichnis_link": "https://www.stadt-muenster.de/fileadmin/user_upload/stadt-muenster/64_wohnungsamt/pdf/Wohnraumfoerderung/Mietspiegel/2025/Mietspiegel_2025_WEB.pdf",
    "stand": "2025-04-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Der Mietspiegel einschließlich seines Titels ist urheberrechtlich geschützt. Jede Veröffentlichung und Verwertung außerhalb der Grenzen des Urhebergesetzes ist ohne Zustimmung der Stadt Münster unzulässig und strafbar. Dies gilt insbesondere für Vervielfältigungen oder Vervielfältigungen von Teilen des Mietspiegels sowie seine Verbreitung und die Einreichung in elektronische Systeme.“ (Mietspiegel_2025_WEB.pdf, Seite 4)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.981,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05515000.json"
   },
   "06631009": {
    "gemeinde": "Fulda",
@@ -527,7 +561,9 @@
    "stand": "2026",
    "gueltig_bis": "2027-12-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 15)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.252,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/06631009.json"
   },
   "07111000": {
    "gemeinde": "Koblenz",
@@ -546,7 +582,9 @@
    "stand": "2024",
    "gueltig_bis": "2026-12-31",
    "vermerk": "Mietspiegel 2025/2026 PDF-Seite 6 (Impressum): „© 2024 Stadt Koblenz. Der Mietspiegel ist urheberrechtlich geschützt. Die Stadt Koblenz behält sich daher alle Rechte hieran vor. Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Fachdienststelle für Kommunalstatistik und Stadtforschung der Stadt Koblenz, diese Veröffentlichung oder Teile daraus für gewerbliche Zwecke zu Vervielfältigen – insbesondere Fotokopien – oder in elektronische Systeme einzuspeisen und diese zu verbreiten.“",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.117,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/07111000.json"
   },
   "07314000": {
    "gemeinde": "Ludwigshafen am Rhein",
@@ -555,7 +593,7 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.128,
+   "q": 1.16,
    "n_felder": 18,
    "q_min": 1.04,
    "q_max": 1.23,
@@ -565,7 +603,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-07-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 3)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.128,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/07314000.json"
   },
   "07318000": {
    "gemeinde": "Speyer",
@@ -593,17 +633,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.251,
-   "n_felder": 12,
+   "q": 1.243,
+   "n_felder": 18,
    "q_min": 1.16,
-   "q_max": 1.31,
+   "q_max": 1.44,
    "familie": "worms.de/neu-de-wAssets/docs/buerger-unterstuetzen/mietspiegel",
    "link": "https://www.worms.de/neu-de-wAssets/docs/buerger-unterstuetzen/mietspiegel/Mietspiegel_2026.pdf",
    "verzeichnis_link": "https://www.worms.de/neu-de-wAssets/docs/buerger-unterstuetzen/mietspiegel/Mietspiegel_2026.pdf",
    "stand": "2026-06-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 18)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.251,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/07319000.json"
   },
   "07320000": {
    "gemeinde": "Zweibrücken",
@@ -631,17 +673,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 0.969,
+   "q": 1.028,
    "n_felder": 18,
-   "q_min": 0.9,
-   "q_max": 1.06,
+   "q_min": 0.96,
+   "q_max": 1.12,
    "familie": "stuttgart.de/medien/ibs",
    "link": "https://www.stuttgart.de/medien/ibs/mietspiegel_2027_2028.pdf",
    "verzeichnis_link": "https://www.stuttgart.de/service/statistik-und-wahlen/mietspiegel/",
    "stand": "2024-04",
    "gueltig_bis": "2026-12-31",
    "vermerk": "„Ansonsten ist es, ohne ausdrückliche Genehmigung der Herausgeberin nicht gestattet, diese Daten oder Teile daraus zu vervielfältigen oder in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 3)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.969,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08111000.json"
   },
   "08115003": {
    "gemeinde": "Böblingen",
@@ -660,7 +704,9 @@
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum (gemeinsamer Mietspiegel Böblingen und Sindelfingen), PDF-Seite 16)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.056,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08115003.json"
   },
   "08115045": {
    "gemeinde": "Sindelfingen",
@@ -669,17 +715,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.12,
+   "q": 1.071,
    "n_felder": 18,
-   "q_min": 1.04,
-   "q_max": 1.22,
+   "q_min": 1,
+   "q_max": 1.17,
    "familie": "sindelfingen.de/fileadmin/Website/01_Sindelfingen/Dateien/Bauen__Wirtschaft__Verkehr/Mieten",
    "link": "https://www.sindelfingen.de/fileadmin/Website/01_Sindelfingen/Dateien/Bauen__Wirtschaft__Verkehr/Mieten/Mietspiegel_2024.pdf",
    "verzeichnis_link": "https://www.sindelfingen.de/mietspiegel",
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum (gemeinsamer Mietspiegel Böblingen und Sindelfingen), PDF-Seite 16)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.12,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08115045.json"
   },
   "08116019": {
    "gemeinde": "Esslingen am Neckar",
@@ -688,9 +736,9 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 0.985,
+   "q": 0.981,
    "n_felder": 18,
-   "q_min": 0.9,
+   "q_min": 0.89,
    "q_max": 1.08,
    "familie": "esslingen.de/site/Esslingen_Layout_2022/get/params_E185347074",
    "link": "https://www.esslingen.de/site/Esslingen_Layout_2022/get/params_E185347074/20586326/Stadt%20Esslingen%20Qualifizierter%20Mietspiegel%202026.pdf",
@@ -698,7 +746,9 @@
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung der Stadt Esslingen am Neckar.“ (Impressum, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.985,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08116019.json"
   },
   "08116049": {
    "gemeinde": "Nürtingen",
@@ -745,9 +795,9 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.252,
+   "q": 1.243,
    "n_felder": 18,
-   "q_min": 1.13,
+   "q_min": 1.15,
    "q_max": 1.29,
    "familie": "ludwigsburg.de/site/Ludwigsburg-Internet-2020/get/params_E-383413171",
    "link": "https://www.ludwigsburg.de/site/Ludwigsburg-Internet-2020/get/params_E-383413171/24168309/Dokumentation_Mietspiegel_Ludwigsburg_2025.pdf",
@@ -755,7 +805,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-07-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberinnen die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Dokumentation zum Mietspiegel, PDF-Seite 1)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.252,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08118048.json"
   },
   "08119008": {
    "gemeinde": "Backnang",
@@ -812,7 +864,9 @@
    "stand": "2023-02-01",
    "gueltig_bis": "2027-07-31",
    "vermerk": "„© 2025 beim Herausgeber / Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrucklicher Genehmigung des Herausgebers.“ (Broschüre Qualifizierter Mietspiegel Aalen & Essingen 2025, PDF-Seite 12; Herausgeber Gutachterausschuss Aalen-Essingen)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.162,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08136088.json"
   },
   "08211000": {
    "gemeinde": "Baden-Baden",
@@ -859,17 +913,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.018,
+   "q": 1.016,
    "n_felder": 18,
    "q_min": 0.95,
-   "q_max": 1.09,
+   "q_max": 1.08,
    "familie": "mannheim.de/sites/default/files",
    "link": "https://mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf",
    "verzeichnis_link": "https://mannheim.de/sites/default/files/2024-12/Mannheimer_Mietspiegel_2025-2026.pdf",
    "stand": "2024-07-01",
    "gueltig_bis": null,
    "vermerk": "„Es ist nicht gestattet, ohne ausdrückliche Genehmigung des Fachbereichs Geoinformation und Stadtplanung, diese Veröffentlichung oder Teile daraus für gewerbliche Zwecke zu vervielfältigen - insbesondere Fotokopien - oder in elektronische Systeme einzuspeisen und diese zu verbreiten.“ (Impressum, PDF-Seite 26)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.018,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08222000.json"
   },
   "08311000": {
    "gemeinde": "Freiburg im Breisgau",
@@ -881,14 +937,16 @@
    "q": 1.082,
    "n_felder": 18,
    "q_min": 1.02,
-   "q_max": 1.16,
+   "q_max": 1.15,
    "familie": "freiburg.de/pb/site/Freiburg/get/params_E-1309387767",
    "link": "https://www.freiburg.de/pb/site/Freiburg/get/params_E-1309387767/2342508/Mietspiegel_25_26.pdf",
    "verzeichnis_link": "https://www.freiburg.de/pb/229416.html",
    "stand": "2024",
    "gueltig_bis": "2026-12-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 33)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.082,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08311000.json"
   },
   "08317096": {
    "gemeinde": "Offenburg",
@@ -916,17 +974,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.149,
+   "q": 1.134,
    "n_felder": 18,
    "q_min": 1.07,
-   "q_max": 1.25,
+   "q_max": 1.23,
    "familie": "villingen-schwenningen.de/fileadmin/VS/06_Bauen_Wohnen/Stadtplanung/Statistik",
    "link": "https://www.villingen-schwenningen.de/fileadmin/VS/06_Bauen_Wohnen/Stadtplanung/Statistik/Dokumentation_Mietspiegel_2024_gesamt.pdf",
    "verzeichnis_link": "https://www.villingen-schwenningen.de/bauen-wohnen/stadtplanung/wohnungswesen/",
    "stand": "2024-07",
    "gueltig_bis": "2026-11-30",
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigungen (auch auszugsweise) und Speicherung in elektronischen Systemen nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.149,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08326074.json"
   },
   "08335063": {
    "gemeinde": "Radolfzell am Bodensee",
@@ -1135,7 +1195,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-02-28",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.076,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/09261000.json"
   },
   "09263000": {
    "gemeinde": "Straubing",
@@ -1249,7 +1311,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-08-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 16)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.063,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/09663000.json"
   },
   "09761000": {
    "gemeinde": "Augsburg",
@@ -1268,7 +1332,9 @@
    "stand": "2025-07-01",
    "gueltig_bis": "2027-11-30",
    "vermerk": "„Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Stadt die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Dokumentation zum Mietspiegel, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.169,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/09761000.json"
   },
   "09775135": {
    "gemeinde": "Neu-Ulm",
@@ -1306,7 +1372,9 @@
    "stand": "2025",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung der Herausgeberin.“ (Impressum, PDF-Seite 95)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 0.957,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03101000.json"
   },
   "03159016": {
    "gemeinde": "Göttingen",
@@ -1315,17 +1383,19 @@
    "gruppe": "c",
    "art": "einfach",
    "speicherverbot": true,
-   "q": 1.018,
+   "q": 0.984,
    "n_felder": 18,
    "q_min": 0.81,
-   "q_max": 1.23,
+   "q_max": 1.2,
    "familie": "goettingen.de/downloads/datei",
    "link": "https://www.goettingen.de/downloads/datei/YjliOGUzM2I5MGIzOTBmYW8xVG0zMWJIWGI3dzRxMkxrN0FzSUFaeFRRZi90T21SeER3Mi9iNWgwMDRIN3p5dmNpTU5NLzBha3B5eCtDam1ocElBVHVHNXRld2pYcTc1dGNSdkJqYXoxdUZab0p2N2MvUUFtU0VoWjhtazdlendoOVBnb0VBRU5LcGR5Z1ZITkZNVzgxckx4aDFtSzU4aWc5T1dpVjRjc1JxY1hGY3d5Mm10ckZjdVhYS1BhdWVYa2lBclJaZ1k4VmZzSzdLNHZoSE0wdUQ1S1Z6eDFkb1I0eS9zbGc9PQ",
    "verzeichnis_link": "https://www.goettingen.de/mietspiegel",
    "stand": "2025-05-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 12)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.018,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/03159016.json"
   },
   "05120000": {
    "gemeinde": "Remscheid",
@@ -1334,9 +1404,9 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.026,
+   "q": 1.027,
    "n_felder": 18,
-   "q_min": 1.02,
+   "q_min": 1.01,
    "q_max": 1.06,
    "familie": "remscheid.de/vv/produkte/2.50/146380100000023192.php.media",
    "link": "https://www.remscheid.de/vv/produkte/2.50/146380100000023192.php.media/46313/MSP-Stadt-Remscheid-2024-Broschuere.pdf",
@@ -1344,7 +1414,9 @@
    "stand": "2025-02-01",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische ‚Systeme‘ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (MSP-Stadt-Remscheid-2024-Broschuere.pdf, Seite 14)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.026,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05120000.json"
   },
   "05158016": {
    "gemeinde": "Hilden",
@@ -1412,7 +1484,7 @@
    "speicherverbot": true,
    "q": 1.085,
    "n_felder": 18,
-   "q_min": 0.98,
+   "q_min": 0.97,
    "q_max": 1.2,
    "familie": "arnsberg.de/fileadmin/user_upload/Bilder_und_pdf-Dateien/4.1/Mietspiegel/PDFs",
    "link": "https://www.arnsberg.de/fileadmin/user_upload/Bilder_und_pdf-Dateien/4.1/Mietspiegel/PDFs/MSP_Arnsberg_Broschuere_Fortschreibung_2025.pdf",
@@ -1420,7 +1492,9 @@
    "stand": "2025",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 14)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.085,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/05958004.json"
   },
   "06414000": {
    "gemeinde": "Wiesbaden",
@@ -1429,7 +1503,7 @@
    "gruppe": "c",
    "art": "einfach",
    "speicherverbot": true,
-   "q": 1.137,
+   "q": 1.114,
    "n_felder": 18,
    "q_min": 1.08,
    "q_max": 1.24,
@@ -1439,7 +1513,9 @@
    "stand": "2025-01-01",
    "gueltig_bis": null,
    "vermerk": "„Nachdruck verboten !“ (unter der Tabelle, PDF-Seite 5)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.137,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/06414000.json"
   },
   "07138045": {
    "gemeinde": "Neuwied",
@@ -1458,7 +1534,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-04-26",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 16)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.151,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/07138045.json"
   },
   "07312000": {
    "gemeinde": "Kaiserslautern",
@@ -1467,17 +1545,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.148,
+   "q": 1.101,
    "n_felder": 18,
    "q_min": 0.94,
-   "q_max": 1.26,
+   "q_max": 1.21,
    "familie": "kaiserslautern.de/mb/themen/statistik/pdf",
    "link": "https://www.kaiserslautern.de/mb/themen/statistik/pdf/mietspiegel2026.pdf",
    "verzeichnis_link": "https://www.kaiserslautern.de/mb/themen/statistik/pdf/mietspiegel2026.pdf",
    "stand": "2026",
    "gueltig_bis": "2028-10-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 17)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.148,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/07312000.json"
   },
   "07316000": {
    "gemeinde": "Neustadt an der Weinstraße",
@@ -1553,7 +1633,9 @@
    "stand": "2025-11",
    "gueltig_bis": "2027-11-30",
    "vermerk": "„Das Urheberrecht liegt bei den Kommunen Konstanz, Allensbach und Reichenau. Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Gemeinsamer Mietspiegel 2025, Impressum, Seite 26)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.099,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08335002.json"
   },
   "08335043": {
    "gemeinde": "Konstanz",
@@ -1565,14 +1647,16 @@
    "q": 1.09,
    "n_felder": 18,
    "q_min": 0.99,
-   "q_max": 1.24,
+   "q_max": 1.2,
    "familie": "konstanz.de/site/Konstanz/get/params_E-2040053820_Dattachment",
    "link": "https://www.konstanz.de/site/Konstanz/get/params_E-2040053820_Dattachment/729933/Methodenbericht%20zum%20Gemeinsamen%20Mietspiegel%20Konstanz-Allensbach-Reichenau%202025.pdf",
    "verzeichnis_link": "https://www.konstanz.de/site/Konstanz/get/params_E-2040053820_Dattachment/729933/Methodenbericht%20zum%20Gemeinsamen%20Mietspiegel%20Konstanz-Allensbach-Reichenau%202025.pdf",
    "stand": "2025",
    "gueltig_bis": "2027-11-30",
    "vermerk": "„Alle Rechte vorbehalten. Es ist nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberinnen die Daten der Dokumentation oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Dokumentation zum Mietspiegel, PDF-Seite 2)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.09,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08335043.json"
   },
   "08335066": {
    "gemeinde": "Reichenau",
@@ -1591,7 +1675,9 @@
    "stand": "2025-11",
    "gueltig_bis": "2027-11-30",
    "vermerk": "„Das Urheberrecht liegt bei den Kommunen Konstanz, Allensbach und Reichenau. Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Gemeinsamer Mietspiegel 2025, Impressum, Seite 26)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.054,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08335066.json"
   },
   "08415061": {
    "gemeinde": "Reutlingen",
@@ -1610,7 +1696,9 @@
    "stand": "2025",
    "gueltig_bis": "2027-01-31",
    "vermerk": "„Alle Rechte vorbehalten. Es ist insbesondere nicht gestattet, ohne ausdrückliche Genehmigung der Herausgeberin, die Daten des Mietspiegels oder Teile daraus zu vervielfältigen und in elektronischen Systemen zu speichern und anzubieten.“ (Impressum, PDF-Seite 35)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.113,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/08415061.json"
   },
   "08421000": {
    "gemeinde": "Ulm",
@@ -1638,17 +1726,19 @@
    "gruppe": "a",
    "art": "qualifiziert",
    "speicherverbot": true,
-   "q": 1.059,
+   "q": 1.023,
    "n_felder": 18,
-   "q_min": 0.95,
-   "q_max": 1.18,
+   "q_min": 0.94,
+   "q_max": 1.09,
    "familie": "ingolstadt.de/",
    "link": "https://www.ingolstadt.de/loadDocument.phtml?FID=3052.9046.1&Ext=PDF",
    "verzeichnis_link": "https://www.ingolstadt.de/mietspiegel",
    "stand": "2025",
    "gueltig_bis": "2027-10-31",
    "vermerk": "„Copyright beim Herausgeber: © 2025 Stadt Ingolstadt Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische „Systeme“ nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Qualifizierter Mietspiegel November 2025, https://www.ingolstadt.de/loadDocument.phtml?FID=3052.9046.1&Ext=PDF, PDF-Seite 13)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.059,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/09161000.json"
   },
   "09363000": {
    "gemeinde": "Weiden in der Oberpfalz",
@@ -1686,7 +1776,9 @@
    "stand": "2026",
    "gueltig_bis": null,
    "vermerk": "„Alle Rechte vorbehalten. Vervielfältigung (auch auszugsweise) und Speicherung in elektronische Systeme nur mit ausdrücklicher Genehmigung des Herausgebers.“ (Impressum, PDF-Seite 26)",
-   "gelesen_am": "2026-12-01"
+   "gelesen_am": "2026-12-01",
+   "q_vor_m7": 1.13,
+   "kalibrier_raster": "lokal: Dateien/Mietspiegel-Kalibrierung/raster/09661000.json"
   }
  },
  "guete_eigene_stadt_m6": {
@@ -1740,5 +1832,6 @@
     "anteil_10_pct": 92
    }
   }
- }
+ },
+ "regel_m7": "M7 (01.12.2026, Marcel: „mach das wir dürfen auch speichern“): Für Gemeinden mit kalibrier_raster liegt das Raster NUR LOKAL in Dateien/Mietspiegel-Kalibrierung/raster/<ags>.json (nie in git, nur Kalibrierung, nie Ausgabe); q ist dann aus diesem Raster nachgerechnet (Zensus-Modell mit MT1), q_vor_m7 der frühere Wert."
 }
