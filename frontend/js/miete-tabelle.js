@@ -65,7 +65,7 @@
     if (bjM >= 2015) ptM = 0;
     var th = 'padding:6px 8px;font-family:\'JetBrains Mono\',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6b6355;text-align:right;white-space:nowrap';
     var h = '<table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>'
-      + '<th style="' + th + ';text-align:left">Baujahr</th><th style="' + th + ';text-align:left">Modernisierung</th>'
+      + '<th style="' + th + ';text-align:left">Baujahr</th><th style="' + th + ';text-align:left"><span class="dp-mt-lang">Modernisierung</span><span class="dp-mt-kurz">Mod.</span></th>'
       + d.flaechen.map(function (f) { return '<th style="' + th + (f === flM ? ';color:var(--wl-b8932f, #b8932f)' : '') + '">' + f + ' m²</th>'; }).join('') + '</tr></thead><tbody>';
     var vorher = null;
     d.zeilen.forEach(function (z) {
@@ -73,12 +73,12 @@
       var zeileObj = z.baujahr === bjM && z.punkte === ptM;
       h += '<tr style="' + (neu ? 'border-top:1px solid #EFE7D6;' : '') + (zeileObj ? 'background:#FBF6E9;' : '') + '">'
         + '<td style="padding:6px 8px;font-weight:' + (neu ? '600' : '400') + ';color:' + (neu ? '#050505' : 'transparent') + '">' + (z.baujahr >= 2015 ? 'ab ' + z.baujahr : z.baujahr) + '</td>'
-        + '<td style="padding:6px 8px;color:#6b6355;white-space:nowrap">' + (z.punkte ? z.punkte + ' Punkte' : (z.baujahr >= 2015 ? 'Neubau' : 'keine')) + '</td>'
+        + '<td style="padding:6px 8px;color:#6b6355;white-space:nowrap">' + (z.punkte ? '<span class="dp-mt-lang">' + z.punkte + ' Punkte</span><span class="dp-mt-kurz">' + z.punkte + ' P.</span>' : (z.baujahr >= 2015 ? 'Neubau' : 'keine')) + '</td>'
         + z.werte.map(function (w) {
           var hier = zeileObj && w.wfl === flM;
           var st = 'padding:6px 8px;text-align:right;white-space:nowrap' + (hier ? ';outline:2px solid var(--wl-c9a84c, #C9A84C);outline-offset:-2px;border-radius:4px;font-weight:700' : '');
           if (!(w.mittel > 0)) return '<td style="' + st + ';color:#9a917f" title="' + esc(w.hinweis || '') + '">kein Wert</td>';
-          return '<td style="' + st + '">' + (w.ca ? 'ca. ' : '') + dez(w.mittel) + ' €'
+          return '<td style="' + st + '">' + (w.ca ? '<span class="dp-mt-lang">ca. </span>' : '') + dez(w.mittel) + '<span class="dp-mt-lang"> €</span>'
             + (w.unten > 0 && w.oben > 0 ? '<div style="font-size:10.5px;color:#6b6355;font-weight:400">' + dez(w.unten) + ' bis ' + dez(w.oben) + '</div>' : '') + '</td>';
         }).join('') + '</tr>';
     });
@@ -116,7 +116,10 @@
       + '.zahl [data-mt-knopf]{display:block!important;margin:6px 0 0!important}'
       + '#dp-mt-fenster button{min-height:0!important;height:auto!important;width:auto!important;box-shadow:none!important}'
       + '#dp-mt-fenster .dp-mt-box{max-height:92vh}'
-      + '@media (max-width:480px){#dp-mt-fenster table{font-size:12px!important}#dp-mt-fenster td,#dp-mt-fenster th{padding:5px 4px!important}}';
+      + '.dp-mt-kurz{display:none}'
+      /* 390 px: gemessen 436 px Tabellenbreite bei 362 px Platz, deshalb kurze Beschriftungen und engere Zellen */
+      + '@media (max-width:520px){#dp-mt-fenster{padding:6px!important}#dp-mt-inhalt{padding:8px 8px!important}#dp-mt-fenster table{font-size:12px!important}'
+      + '#dp-mt-fenster td,#dp-mt-fenster th{padding:5px 3px!important}.dp-mt-lang{display:none!important}.dp-mt-kurz{display:inline!important}#dp-mt-fenster td div{font-size:9.5px!important}}';
     document.head.appendChild(st);
   }
   function knopf(h) {
