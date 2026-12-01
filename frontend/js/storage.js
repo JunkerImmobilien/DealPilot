@@ -921,7 +921,7 @@ function loadData(d) {
        bei jedem Lesen, ob eine Wohnung mit Haken da ist, und faellt
        sonst auf `prog`. Hier zu pruefen waere zu frueh - die Einheiten
        sind beim Laden noch nicht gesetzt. */
-    var mMode = (d.me_modus === 'detail' || d.me_modus === 'einheiten') ? d.me_modus : 'prog';
+    var mMode = (d.me_modus === 'detail' || d.me_modus === 'einheiten' || d.me_modus === 'prog_fest') ? d.me_modus : 'prog';   /* v5626 prog_fest */
     MietEntwicklung.setMode(mMode);  // ruft intern auch calc()
   }
   /* v1814 · UND IMMER SOFORT RECHNEN.
