@@ -488,6 +488,16 @@ window.MietEntwicklung = (function() {
     if (blkP && blkD) {
       blkP.style.display = mode === 'prog' ? '' : 'none';
       blkD.style.display = mode === 'detail' ? '' : 'none';
+      /* v5626 · pauschal bewusst gewaehlt, aber Soll-Mieten mit Jahr erfasst: Hinweis mit Weg zurueck */
+      try {
+        var hP = document.getElementById('me-prog-soll-hinweis');
+        if (!hP) { hP = document.createElement('div'); hP.id = 'me-prog-soll-hinweis'; hP.className = 'me-herkunft'; blkP.appendChild(hP); }
+        var _zeig = mode === 'prog' && sollJahr() && artTraegtEinheiten() && einheitenNutzbar();
+        var _sr = Math.round(Number(window._dpMfh && window._dpMfh.sollAbJahr) || 0);
+        hP.style.display = _zeig ? '' : 'none';
+        hP.innerHTML = _zeig ? ('Soll-Mieten sind ' + (_sr >= 1900 ? 'ab ' + _sr : 'mit Jahr') + ' erfasst. Die pauschale Steigerung erhöht die Miete schon vorher, auch in einer Sperrfrist. '
+          + '<a href="#" onclick="setMietModus(\'einheiten\');return false">Aus Wohnungen rechnen</a>') : '';
+      } catch (_eH) {}
     }
     /* v2481 · GEMESSEN (Drehbuch Modul 26, Studio): im Modus „Aus Wohnungen" war die Tabelle
        NIE zu sehen - #me_table_wrap steht in index.html INNERHALB von #me-block-detail, und der
@@ -635,11 +645,6 @@ window.MietEntwicklung = (function() {
           + ' Verbraucherpreisindex. Dieser Teil der Tabelle ist eine <b>Annahme</b>, keine Vereinbarung.</div>';
       }
       html = kopf + html;
-    } else if (getMode() === 'prog' && sollJahr() && artTraegtEinheiten() && einheitenNutzbar()) {
-      /* v5626 · pauschal bewusst gewaehlt, aber Soll-Mieten mit Jahr erfasst: Hinweis mit Weg zurueck */
-      var _sr = Math.round(Number(window._dpMfh && window._dpMfh.sollAbJahr) || 0);
-      html = '<div class="me-herkunft">Soll-Mieten sind ' + (_sr >= 1900 ? 'ab ' + _sr : 'mit Jahr') + ' erfasst. Die pauschale Steigerung erhöht die Miete schon vorher, auch in einer Sperrfrist. '
-        + '<a href="#" onclick="setMietModus(\'einheiten\');return false">Aus Wohnungen rechnen</a></div>' + html;
     }
     wrap.innerHTML = html;
   }
