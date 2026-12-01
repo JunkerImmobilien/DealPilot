@@ -1,7 +1,7 @@
 // beleihungswert.js  (v2630)
 //
 // INDIKATIVER BELEIHUNGSWERT-CHECK nach der Beleihungswertermittlungsverordnung
-// (BelWertV i. d. F. vom 04.10.2022, BGBl. I 2022, 1713). Kein Gutachten nach
+// (BelWertV i. d. F. vom 04.10.2022, BGBl. I 2022 S. 1614, Anlagen S. 1713). Kein Gutachten nach
 // § 5 BelWertV, keine Beleihungswertfestsetzung (§ 16 Abs. 1 PfandBG) - eine
 // Naeherung aus dem Marktbericht, damit der Kunde vor dem Bankgespraech weiss,
 // wo die Bank ungefaehr landen wird.
@@ -20,7 +20,7 @@
 // Bekanntgabe BelWertV: seit 01.01.2024 Wohnen 5,5 %, Gewerbe 6,5 %) und
 // eine Fachveroeffentlichung vom 08.12.2025 (unveraendert auch 2026).
 
-export const VERSION = 'v2630b';
+export const VERSION = 'v5621';
 
 /* ── Zahlen der Verordnung ─────────────────────────────────────────── */
 export const BELWERTV = Object.freeze({
@@ -111,7 +111,8 @@ export function eingabenAusBericht(cc, extra) {
       const leer = e.herkunft === 'leer_marktueblich' || n(e.ist_qm) == null;
       einheiten.push({ nr: e.nr || null, wfl: n(e.wfl), leer,
         vertrag_jahr: leer ? null : (e.herkunft === 'ist_im_band' && n(e.jahr) != null ? n(e.jahr) : r0(n(e.ist_qm) * n(e.wfl) * 12)),
-        ansatz_bericht_jahr: n(e.jahr) });
+        ansatz_bericht_jahr: n(e.jahr),
+        markt_jahr: (e.band && n(e.band.anker_qm) && n(e.wfl)) ? r0(n(e.band.anker_qm) * n(e.wfl) * 12) : null });   /* v5621 */
     });
   } else if (auft && n(auft.wfl_vermietet) != null) {
     const istQm = n(ew.miete_ist_qm);
@@ -176,7 +177,7 @@ const ERKLAERUNGEN = Object.freeze({
   bewirtschaftungskosten: 'Verwaltung, Instandhaltung und Mietausfallwagnis - zusammen mindestens 15 % des Rohertrags (§ 11 Abs. 2).',
   kapitalisierungszins: 'Der Zins, mit dem die Bank die Erträge in einen Wert umrechnet. Er darf eine Untergrenze nicht unterschreiten, die die BaFin aus der Rendite 30-jähriger Bundesanleihen festlegt (§ 12 Abs. 4).',
   sicherheitsabschlag: 'Abschlag von mindestens 10 % auf die Herstellungskosten, damit der Wert auch sinkende Baupreise übersteht (§ 16 Abs. 2).',
-  beleihungsauslauf: 'Darlehen geteilt durch Beleihungswert. Bis 60 % des Beleihungswerts gilt ein Darlehen als erstrangiger Realkredit (§ 14 PfandBG) - darüber verlangen Banken meist einen Zinsaufschlag.',
+  beleihungsauslauf: 'Darlehen geteilt durch Beleihungswert. Bis 60 % des Beleihungswerts ist ein Darlehen pfandbrieffähig (§ 14 PfandBG) - darüber verlangen Banken meist einen Zinsaufschlag.',
   kleindarlehen: 'Bis 600.000 € Darlehen (alle Vorlasten eingerechnet) darf die Bank bei Wohnobjekten statt eines Gutachtens eine vereinfachte Wertermittlung verwenden (§ 24 BelWertV).',
 });
 
@@ -224,7 +225,7 @@ function auslaufUndKlein(darlehen, wertG, anteilGew) {
     grenze_60_eur: r0(wertG * BELWERTV.beleihungsgrenze),
     ueber_60: darl > wertG * BELWERTV.beleihungsgrenze,
     text: 'Beleihungsauslauf ' + pct(darl / wertG * 100) + ' (Darlehen ' + de(darl) + ' € / Beleihungswert ' + de(wertG) + ' €). '
-      + (darl > wertG * BELWERTV.beleihungsgrenze ? 'Über der 60-%-Grenze des § 14 PfandBG (' + de(r0(wertG * 0.6)) + ' €) - der Teil darüber gilt bei der Bank nicht als erstrangiger Realkredit.' : 'Innerhalb der 60-%-Grenze des § 14 PfandBG.'),
+      + (darl > wertG * BELWERTV.beleihungsgrenze ? 'Über der 60-%-Grenze des § 14 PfandBG (' + de(r0(wertG * 0.6)) + ' €) - der Teil darüber ist nicht pfandbrieffähig, gilt bei der Bank also nicht als erstrangiger Realkredit.' : 'Innerhalb der 60-%-Grenze des § 14 PfandBG.'),
   } : null;
   const klein = darl != null && darl > 0 ? {
     moeglich: darl <= BELWERTV.kleindarlehen_eur && anteilGew <= BELWERTV.kleindarlehen_gewerbe_max,
@@ -295,7 +296,10 @@ export function beleihungswert(eingaben, parameter) {
   let reWohnen = 0, vertragFehlt = 0, leerN = 0, overN = 0, underN = 0;
   const einh = (W.einheiten || []).map((e) => {
     const wfl = n(e.wfl) || 0;
-    const nachhaltig = (marktQm != null && wfl > 0) ? r0(marktQm * wfl * 12) : n(e.ansatz_bericht_jahr);
+    /* v5621 · je Wohnung IHRE Vergleichsmiete (Mietspiegel-Zelle nach Groesse, v3343), nicht eine Zahl fuer alle:
+       bis hier wurden 53-m²-Wohnungen an der Zelle der 110-m²-Wohnung gedeckelt (6,56 statt 7,17 €/m²). */
+    const nachhaltig = n(e.markt_jahr) != null ? n(e.markt_jahr)
+      : ((marktQm != null && wfl > 0) ? r0(marktQm * wfl * 12) : n(e.ansatz_bericht_jahr));
     let ansatz, grund;
     if (e.leer) { ansatz = nachhaltig; grund = 'leer: nachhaltige Miete angesetzt'; leerN++; }
     else if (n(e.vertrag_jahr) == null) { ansatz = n(e.ansatz_bericht_jahr) ?? nachhaltig; grund = 'Vertragsmiete nicht erfasst: Ansatz des Berichts'; vertragFehlt++; }
@@ -336,14 +340,18 @@ export function beleihungswert(eingaben, parameter) {
   /* Nur Summe bekannt (Quote des Ausschusses, z. B. 27 %): die Quote auf den
      Rohertrag der Bank, mindestens das Mietausfallwagnis der Anlage 1. */
   const quoteM = (sumM != null && reBericht > 0) ? sumM / reBericht : null;
-  let bwkEinzeln = teileBekannt ? verw + inst + maw + sonst : Math.max(quoteM != null ? quoteM * reBel : (sumM || 0), mawMin);
+  /* v5621 · § 11 Abs. 2 Satz 3: die 15 % gelten fuer Verwaltung, Instandhaltung und Mietausfall
+     (Abs. 3 bis 5), sonstige nicht umlegbare Kosten kommen OBENDRAUF. Bis v5620 zaehlten sie mit
+     in die Mindestquote - die Huerde fiel zu leicht, der Wert zu hoch. */
+  const bwkDrei = teileBekannt ? verw + inst + maw : null;
+  let bwkEinzeln = teileBekannt ? bwkDrei + sonst : Math.max(quoteM != null ? quoteM * reBel : (sumM || 0), mawMin);
   const bwkMin15 = BELWERTV.bwk_min_quote * reBel;
   /* Einzelansaetze bekannt: sie sind die kalkulierten Kosten (§ 11 Abs. 2 Satz 4) -
      das Mietausfallwagnis faellt mit dem Rohertrag, die Summe des Modells nicht.
      Unbekannt: die Summe des Modells als Untergrenze. */
-  const bwk = r0(Math.max(bwkEinzeln, bwkMin15));
-  const bwkWeg = bwkMin15 > bwkEinzeln ? 'mindestquote_15' : 'einzelansaetze';
-  if (bwkWeg === 'mindestquote_15') hinweise.push('Bewirtschaftungskosten auf die Mindesthöhe von 15 % des Rohertrags angehoben (§ 11 Abs. 2 Satz 3): ' + de(bwk) + ' € statt ' + de(r0(bwkEinzeln)) + ' €.');
+  const bwk = r0(teileBekannt ? Math.max(bwkDrei, bwkMin15) + sonst : Math.max(bwkEinzeln, bwkMin15));
+  const bwkWeg = bwkMin15 > (teileBekannt ? bwkDrei : bwkEinzeln) ? 'mindestquote_15' : 'einzelansaetze';
+  if (bwkWeg === 'mindestquote_15') hinweise.push('Verwaltung, Instandhaltung und Mietausfallwagnis auf die Mindesthöhe von 15 % des Rohertrags angehoben (§ 11 Abs. 2 Satz 3): ' + de(r0(bwkMin15)) + ' € statt ' + de(r0(teileBekannt ? bwkDrei : bwkEinzeln)) + ' €' + (sonst > 0 ? ', dazu sonstige Kosten ' + de(r0(sonst)) + ' €' : '') + '.');
   if (teileBekannt && instMin > (instM || 0)) hinweise.push('Instandhaltung auf den Mindestsatz 0,5 % der Herstellungskosten angehoben (Anlage 1 BelWertV).');
   if (!teileBekannt) hinweise.push('Der Bericht führt die Bewirtschaftungskosten als Quote (' + (quoteM != null ? pct(quoteM * 100) : 'Summe') + '), nicht einzeln - geprüft wurden die Mindestquote von 15 % und das Mietausfallwagnis.');
   if (n(E.sonstige_ertraege)) hinweise.push('Sonstige Erträge des Berichts sind nicht angesetzt - die Bank rechnet nur mit der nachhaltigen Miete.');
@@ -363,7 +371,8 @@ export function beleihungswert(eingaben, parameter) {
     const ndMax = name === 'gewerbe' ? BELWERTV.nd_max_gewerbe : BELWERTV.nd_max_wohnen;
     const nT = Math.min(rnd, ndMax);
     const V = vervielfaeltiger(zins, nT);
-    const geb = (reinT - verz) * V;
+    /* v5621 · § 13 Abs. 1: traegt das Gebaeude keinen eigenen Ertrag, gilt nur der Bodenwert - nie ein negativer Gebaeudewert */
+    const geb = Math.max(0, (reinT - verz) * V);
     teile.push({ nutzung: name, anteil: r2(anteil * 100), zins_pct: zins, rnd_jahre: nT, reinertrag: r0(reinT),
       bodenwertverzinsung: r0(verz), gebaeudereinertrag: r0(reinT - verz), vervielfaeltiger: r2(V), gebaeudeertragswert: r0(geb) });
     return geb;
@@ -371,13 +380,32 @@ export function beleihungswert(eingaben, parameter) {
   let gebEW = teil('wohnen', 1 - anteilGew, zW);
   if (G && anteilGew > 0) gebEW += teil('gewerbe', anteilGew, zG);
   if (teile.some((t) => t.gebaeudereinertrag <= 0)) hinweise.push('Der Reinertrag deckt die Verzinsung des Bodenwerts nicht: das Gebäude trägt beim Mindestzins keinen eigenen Ertrag. Banken prüfen dann besonders, ob das Objekt überhaupt ertragsfähig ist.');
-  const ewBel = r0(gebEW + (bw || 0));
+  /* v5621 · § 13 Abs. 2 BelWertV: bei einer Restnutzungsdauer unter 30 Jahren ist ENTWEDER der
+     Bodenwertanteil am Reinertrag nur ueber die Restnutzungsdauer zu kapitalisieren ODER es sind die
+     abgezinsten Abbruchkosten abzuziehen. Abbruchkosten kennt der Bericht nicht - also der erste Weg:
+     die Bodenwertverzinsung ueber die Restnutzungsdauer statt des Bodenwerts auf Dauer. Bis v5620
+     fehlte die Regel ganz, der Wert lag zu hoch. Der Wert ohne die Regel steht daneben. */
+  const ewOhne13 = r0(gebEW + (bw || 0));
+  let ewBel = ewOhne13, p13 = null;
+  if (bw && rnd != null && rnd < 30) {
+    const bodenRnd = teile.reduce((a, t) => a + t.bodenwertverzinsung * t.vervielfaeltiger, 0);
+    ewBel = r0(gebEW + bodenRnd);
+    p13 = { angewandt: true, rnd_jahre: rnd, bodenwert: bw, bodenanteil_ueber_rnd: r0(bodenRnd), ertragswert_ohne_regel: ewOhne13,
+            text: 'Restnutzungsdauer unter 30 Jahren (§ 13 Abs. 2 BelWertV): der Bodenwertanteil am Reinertrag ist nur über die Restnutzungsdauer kapitalisiert ('
+              + de(r0(bodenRnd)) + ' € statt Bodenwert ' + de(bw) + ' €). Die Verordnung erlaubt stattdessen, die abgezinsten Abbruchkosten abzuziehen. Die kennen wir nicht, die Bank wählt den Weg selbst.' };
+    hinweise.push(p13.text);
+  }
+  if (teile.some((t) => t.gebaeudereinertrag <= 0)) hinweise.push('Das Gebäude trägt beim Mindestzins keinen eigenen Ertrag: angesetzt ist nur der Bodenwert (§ 13 Abs. 1). Abbruchkosten sind nicht abgezogen.');
+  if (bw && ewBel > 0 && bw > ewBel / 2) hinweise.push('Der Bodenwert macht mehr als die Hälfte des Ertragswerts aus. Die Verordnung verlangt dafür eine besondere Begründung (§ 13 Abs. 3).');
+  hinweise.push('Instandhaltungsrückstände, Baumängel und Bauschäden sind nicht abgezogen. Die Bank zieht sie nach der Besichtigung ab (§ 4 Abs. 3 BelWertV).');
 
   /* ── § 16 Sachwert mit Sicherheitsabschlag ── */
   const swWeg = sachwertBel(sw, bw);
   const swBel = swWeg ? swWeg.wert : null;
   /* ── § 19 Vergleichswert (nur amtlich) ── */
-  const vgBel = E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
+  /* v5621 · § 4 Abs. 1: Vergleichswert als Kontrolle nur bei Ein-/Zweifamilienhaus und Wohnungseigentum */
+  const vglZulaessig = !/mfh|mehrfam|wgh|gewerb|geschaeft|geschäft|buero|büro/i.test(String(E.objektart || ''));
+  const vgBel = vglZulaessig && E.vergleichswert && n(E.vergleichswert.wert) ? r0(n(E.vergleichswert.wert) * (1 - BELWERTV.sicherheitsabschlag_vergleich)) : null;
 
   /* ── § 4 Abs. 1: Ertragswert maßgeblich, Kontrollwert ── */
   const kontroll = swBel != null ? { art: 'sachwert', wert: swBel } : (vgBel != null ? { art: 'vergleichswert', wert: vgBel } : null);
@@ -406,7 +434,7 @@ export function beleihungswert(eingaben, parameter) {
              modell_summe: sumM, mindestquote_eur: r0(bwkMin15) },
       reinertrag: r0(rein), bodenwert: bw, lzs_bericht_pct: lzs, lzs_stufe: E.lzs_stufe || null,
       zins_wohnen_pct: zW, zins_gewerbe_pct: zG, zins_angehoben: lzs == null || zW > lzs,
-      mindestzins_wohnen: mzW, mindestzins_gewerbe: mzG, rnd_jahre: rnd, teile, ertragswert_bericht: n(E.ertragswert_bericht) },
+      mindestzins_wohnen: mzW, mindestzins_gewerbe: mzG, rnd_jahre: rnd, teile, ertragswert_bericht: n(E.ertragswert_bericht), paragraf_13_2: p13, ertragswert_ohne_13_2: ewOhne13 },
     sachwert: swWeg, vergleichswert: vgBel != null ? { wert: vgBel, ausgang: n(E.vergleichswert.wert) } : null,
     kontrolle: kontroll ? { art: kontroll.art, wert: kontroll.wert, abweichung_pct: abw, besondere_pruefung: pruefung } : null,
     auslauf, kleindarlehen: klein,

@@ -180,7 +180,9 @@ ok('V', 'Vervielfaeltiger 5 % / 20 J (Tabellenwert 12,4622)', Math.round(K.vervi
   const r = K.beleihungswert(ein, P);
   ok('12', 'Quote-Bericht: Rohertrag aus dem Bericht', r.ertragswert.rohertrag, 20000);
   ok('12', 'Quote-Bericht: BWK 24 %', r.ertragswert.bwk.summe, 4800);
-  ok('12', 'Quote-Bericht: Ertragswert (9.700 x V(5,5 %/18) + 100.000)', r.ertragswert.wert, 209087, 1);
+  /* v5621 · RND 18 < 30: § 13 Abs. 2 BelWertV - Bodenwertverzinsung (5.500) nur ueber die RND statt Bodenwert auf Dauer */
+  ok('12', 'Quote-Bericht: Ertragswert § 13 Abs. 2 ((9.700 + 5.500) x V(5,5 %/18))', r.ertragswert.wert, 170962, 2);
+  ok('12b', 'Quote-Bericht: ohne § 13 Abs. 2 (9.700 x V + 100.000)', r.ertragswert.ertragswert_ohne_13_2, 209087, 1);
   ok('12', 'Quote-Bericht: basis ertragswert (nicht § 4 Abs. 2)', r.basis, 'ertragswert');
   // 13 Vergleichswert aus Angebotspreisen ist kein Verkehrswert (Baeckerstr. 7)
   const cc2 = Object.assign({}, cc, { comparison: { vergleichswert_eur: 150000 }, verfahrenswahl: { verfahren: 'vergleichswert' }, amtlicher_vergleichsfaktor: { verfuegbar: false } });
@@ -202,6 +204,16 @@ ok('V', 'Vervielfaeltiger 5 % / 20 J (Tabellenwert 12,4622)', Math.round(K.vervi
   const e4 = K.eingabenAusBericht(cc4, { objektart: 'etw' });
   ok('15', 'Angebotswert neben Vergleichsfaktor außerhalb des Bereichs: nicht als Verkehrswert', e4.verkehrswert, 300000);
   ok('15', 'kein Vergleichswert im Check', e4.vergleichswert, null);
+}
+{ // 13 v5621 · je Wohnung ihre nachhaltige Miete, 15 % nur auf Verwaltung+Instandhaltung+Mietausfall, Vergleichswert-Kontrolle nicht beim MFH
+  const E = { objektart: 'mfh', rnd_jahre: 40, bodenwert: 50000, lzs_pct: 3, vergleichswert: { wert: 300000 },
+    wohnen: { markt_qm: 6, einheiten: [{ nr: '1', wfl: 50, vertrag_jahr: 4800, markt_jahr: 4200 }, { nr: '2', wfl: 50, vertrag_jahr: 3600, markt_jahr: 4200 }] },
+    bwk: { verwaltung: 700, instandhaltung: 300, mietausfall: 168, summe: 2168, rohertrag: 8400 } };
+  const r = K.beleihungswert(E, P);
+  ok('13', 'je Wohnung eigene nachhaltige Miete (4.200 gedeckelt + 3.600 Vertrag)', r.ertragswert.rohertrag, 7800);
+  ok('13', '15 % nur auf V+I+M (1.170), sonstige 1.000 obendrauf', r.ertragswert.bwk.summe, 2170);
+  ok('13', 'kein Vergleichswert als Kontrolle beim MFH (§ 4 Abs. 1)', r.vergleichswert == null ? 1 : 0, 1);
+  ok('13', 'RND 40: § 13 Abs. 2 greift nicht', r.ertragswert.paragraf_13_2 == null ? 1 : 0, 1);
 }
 
 /* ── Teil 2 · Kette ueber den echten CrossCheckService ─────────────── */
