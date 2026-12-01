@@ -42,6 +42,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -221,6 +223,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -400,6 +404,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -579,6 +585,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -758,6 +766,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -937,6 +947,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -1116,6 +1128,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -1295,6 +1309,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall nach den Grundsätzen des Ertragswertverfahrens (§§ 27–34 ImmoWertV), Formel S. 32; Zusammenfassung als gewogenes Mittel je Klasse „Anzahl WE“.",
    "rohertrag": "„Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“ (Nettokaltmiete)",
@@ -1458,6 +1474,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -1569,6 +1587,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -1680,6 +1700,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -1791,6 +1813,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -1902,6 +1926,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -2013,6 +2039,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -2124,6 +2152,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",
@@ -2235,6 +2265,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Grundstücksmarktbericht 2025 Gutachterausschuss Östlicher Bodenseekreis, Kap. 7 Liegenschaftszinssätze, Seite 32, Wortlaut „Als Rohertrag werden die Mieten nach Mietpreisspiegel in Ansatz gebracht.“ (Diagramme Kap. 7.1 ff.: „Auswertung mit der durchschnittlichen, ortsüblichen Miete nach Mietpreisspiegel“). Das Modell setzt die Mietspiegelmiete an, nicht die tatsächliche Miete; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Modell Kap. 7, S. 32, und „Grundlage“ je Diagrammseite.",
    "verfahren": "Iterative Ableitung je Kauffall (Formel S. 32), logarithmische Trendlinie über die Anzahl der Wohneinheiten.",
    "rohertrag": "„Miete nach Mietpreisspiegel“ (S. 37)",

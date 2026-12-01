@@ -122,6 +122,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Heilbronn 2025, Kap. 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren“, Druck-S. 44 (PDF-S. 46), Wortlaut „Mieten: Wohnungs- und Gewerbemieten (siehe Anlage 4)“; Anlage 4 sind der Mietspiegel 2024 und die Mietpreisrichtwertübersicht des Ausschusses. Das Modell setzt diese Mieten an, nicht die tatsächliche Miete des Kauffalls; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren\" (Bericht S. 44) und, fuer die Restnutzungsdauer, Kapitel 6.2.1 (S. 35), auf das 6.4.1 ausdruecklich verweist.",
    "verfahren": "Umkehrung des Rechengangs des Ertragswertverfahrens (ImmoWertV 2021)",
    "bodenwert": "Bodenrichtwerte vom 01.01.2023; durch Zu- oder Abschlaege entsprechend der tatsaechlichen baulichen Ausnutzung (Geschossflaechenzahl nach BauNVO 1977), der Lage, der Groesse und des Zuschnitts individuelle, auf das einzelne Grundstueck bezogene Bodenwerte. Umrechnungskoeffizienten fuer GFZ und Grundstuecksgroesse siehe Kapitel 6.1 des Berichts.",
@@ -270,6 +272,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Heilbronn 2025, Kap. 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren“, Druck-S. 44 (PDF-S. 46), Wortlaut „Mieten: Wohnungs- und Gewerbemieten (siehe Anlage 4)“; Anlage 4 sind der Mietspiegel 2024 und die Mietpreisrichtwertübersicht des Ausschusses. Das Modell setzt diese Mieten an, nicht die tatsächliche Miete des Kauffalls; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren\" (Bericht S. 44) und, fuer die Restnutzungsdauer, Kapitel 6.2.1 (S. 35), auf das 6.4.1 ausdruecklich verweist.",
    "verfahren": "Umkehrung des Rechengangs des Ertragswertverfahrens (ImmoWertV 2021)",
    "bodenwert": "Bodenrichtwerte vom 01.01.2023; durch Zu- oder Abschlaege entsprechend der tatsaechlichen baulichen Ausnutzung (Geschossflaechenzahl nach BauNVO 1977), der Lage, der Groesse und des Zuschnitts individuelle, auf das einzelne Grundstueck bezogene Bodenwerte. Umrechnungskoeffizienten fuer GFZ und Grundstuecksgroesse siehe Kapitel 6.1 des Berichts.",
@@ -385,6 +389,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Heilbronn 2025, Kap. 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren“, Druck-S. 44 (PDF-S. 46), Wortlaut „Mieten: Wohnungs- und Gewerbemieten (siehe Anlage 4)“; Anlage 4 sind der Mietspiegel 2024 und die Mietpreisrichtwertübersicht des Ausschusses. Das Modell setzt diese Mieten an, nicht die tatsächliche Miete des Kauffalls; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren\" (Bericht S. 44) und, fuer die Restnutzungsdauer, Kapitel 6.2.1 (S. 35), auf das 6.4.1 ausdruecklich verweist.",
    "verfahren": "Umkehrung des Rechengangs des Ertragswertverfahrens (ImmoWertV 2021)",
    "bodenwert": "Bodenrichtwerte vom 01.01.2023; durch Zu- oder Abschlaege entsprechend der tatsaechlichen baulichen Ausnutzung (Geschossflaechenzahl nach BauNVO 1977), der Lage, der Groesse und des Zuschnitts individuelle, auf das einzelne Grundstueck bezogene Bodenwerte. Umrechnungskoeffizienten fuer GFZ und Grundstuecksgroesse siehe Kapitel 6.1 des Berichts.",
@@ -503,6 +509,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "nur_marktmiete",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Heilbronn 2025, Kap. 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren“, Druck-S. 44 (PDF-S. 46), Wortlaut „Mieten: Wohnungs- und Gewerbemieten (siehe Anlage 4)“; Anlage 4 sind der Mietspiegel 2024 und die Mietpreisrichtwertübersicht des Ausschusses. Das Modell setzt diese Mieten an, nicht die tatsächliche Miete des Kauffalls; eine Toleranz für die Ist-Miete nennt es nicht. Gelesen 01.12.2026.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 6.4.1 „Angesetzte Ausgangsdaten bei der Auswertung nach dem Ertragswertverfahren\" (Bericht S. 44) und, fuer die Restnutzungsdauer, Kapitel 6.2.1 (S. 35), auf das 6.4.1 ausdruecklich verweist.",
    "verfahren": "Umkehrung des Rechengangs des Ertragswertverfahrens (ImmoWertV 2021)",
    "bodenwert": "Bodenrichtwerte vom 01.01.2023; durch Zu- oder Abschlaege entsprechend der tatsaechlichen baulichen Ausnutzung (Geschossflaechenzahl nach BauNVO 1977), der Lage, der Groesse und des Zuschnitts individuelle, auf das einzelne Grundstueck bezogene Bodenwerte. Umrechnungskoeffizienten fuer GFZ und Grundstuecksgroesse siehe Kapitel 6.1 des Berichts.",
@@ -584,6 +592,10 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_toleranz_pct": 0,
+   "rohertrag_toleranz_art": "spanne",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1 „Daten für Wohngebäude“, Druck-S. 28 (PDF-S. 30), Wortlaut „tatsächlich bezahlte Nettokaltmieten. Liegen sie nicht innerhalb der Spannen des aktuellen Mietspiegels der Stadt Ulm/Neu-Ulm, wird eine nachhaltig erzielbare Miete in Anlehnung an den Mietspiegel angesetzt.“ Spanne ausdrücklich, ohne Zuschlag an den Spannengrenzen (pct 0). Prüfebene abgeleitet, nicht ausdrücklich: das Dokument nennt keine Prüfung je Mietverhältnis. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -667,6 +679,10 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_toleranz_pct": 0,
+   "rohertrag_toleranz_art": "spanne",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1 „Daten für Wohngebäude“, Druck-S. 28 (PDF-S. 30), Wortlaut „tatsächlich bezahlte Nettokaltmieten. Liegen sie nicht innerhalb der Spannen des aktuellen Mietspiegels der Stadt Ulm/Neu-Ulm, wird eine nachhaltig erzielbare Miete in Anlehnung an den Mietspiegel angesetzt.“ Spanne ausdrücklich, ohne Zuschlag an den Spannengrenzen (pct 0). Prüfebene abgeleitet, nicht ausdrücklich: das Dokument nennt keine Prüfung je Mietverhältnis. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -750,6 +766,10 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_toleranz_pct": 0,
+   "rohertrag_toleranz_art": "spanne",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1 „Daten für Wohngebäude“, Druck-S. 28 (PDF-S. 30), Wortlaut „tatsächlich bezahlte Nettokaltmieten. Liegen sie nicht innerhalb der Spannen des aktuellen Mietspiegels der Stadt Ulm/Neu-Ulm, wird eine nachhaltig erzielbare Miete in Anlehnung an den Mietspiegel angesetzt.“ Spanne ausdrücklich, ohne Zuschlag an den Spannengrenzen (pct 0). Prüfebene abgeleitet, nicht ausdrücklich: das Dokument nennt keine Prüfung je Mietverhältnis. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -833,6 +853,10 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_toleranz_pct": 0,
+   "rohertrag_toleranz_art": "spanne",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1 „Daten für Wohngebäude“, Druck-S. 28 (PDF-S. 30), Wortlaut „tatsächlich bezahlte Nettokaltmieten. Liegen sie nicht innerhalb der Spannen des aktuellen Mietspiegels der Stadt Ulm/Neu-Ulm, wird eine nachhaltig erzielbare Miete in Anlehnung an den Mietspiegel angesetzt.“ Spanne ausdrücklich, ohne Zuschlag an den Spannengrenzen (pct 0). Prüfebene abgeleitet, nicht ausdrücklich: das Dokument nennt keine Prüfung je Mietverhältnis. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -916,6 +940,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ist_miete_unterstellt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1, Druck-S. 28 (PDF-S. 30), Wortlaut „Bei gewerblichen Objekten wird davon ausgegangen, dass die tatsächlich bezahlte Miete im marktüblichen Mietrahmen liegt.“ Keine Prüfung, keine Zahl, keine Spanne: die Ist-Miete gilt als marktüblich. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -999,6 +1025,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ist_miete_unterstellt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1, Druck-S. 28 (PDF-S. 30), Wortlaut „Bei gewerblichen Objekten wird davon ausgegangen, dass die tatsächlich bezahlte Miete im marktüblichen Mietrahmen liegt.“ Keine Prüfung, keine Zahl, keine Spanne: die Ist-Miete gilt als marktüblich. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -1082,6 +1110,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ist_miete_unterstellt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1, Druck-S. 28 (PDF-S. 30), Wortlaut „Bei gewerblichen Objekten wird davon ausgegangen, dass die tatsächlich bezahlte Miete im marktüblichen Mietrahmen liegt.“ Keine Prüfung, keine Zahl, keine Spanne: die Ist-Miete gilt als marktüblich. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -1165,6 +1195,10 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_toleranz_pct": 0,
+   "rohertrag_toleranz_art": "spanne",
+   "rohertrag_pruefebene": "objekt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1 „Daten für Wohngebäude“, Druck-S. 28 (PDF-S. 30), Wortlaut „tatsächlich bezahlte Nettokaltmieten. Liegen sie nicht innerhalb der Spannen des aktuellen Mietspiegels der Stadt Ulm/Neu-Ulm, wird eine nachhaltig erzielbare Miete in Anlehnung an den Mietspiegel angesetzt.“ Spanne ausdrücklich, ohne Zuschlag an den Spannengrenzen (pct 0). Prüfebene abgeleitet, nicht ausdrücklich: das Dokument nennt keine Prüfung je Mietverhältnis. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
@@ -1252,6 +1286,8 @@
   },
   "korrekturen": [],
   "modellansaetze": {
+   "rohertrag_regel": "ist_miete_unterstellt",
+   "rohertrag_pruefebene_beleg": "Immobilienmarktbericht Ulm 2025, Kap. 4.3.1, Druck-S. 28 (PDF-S. 30), Wortlaut „Bei gewerblichen Objekten wird davon ausgegangen, dass die tatsächlich bezahlte Miete im marktüblichen Mietrahmen liegt.“ Keine Prüfung, keine Zahl, keine Spanne: die Ist-Miete gilt als marktüblich. Wortlaut wie im Satz bei der Ernte gelesen; ulm.de beantwortete den erneuten Abruf am 01.12.2026 mit einer Bot-Sperre.",
    "hinweis": "PFLICHTANGABE nach § 10 ImmoWertV. Quelle: Kapitel 4.3 „Liegenschaftszinssaetze und Ertragsfaktoren\", Bericht S. 27.",
    "verfahren": "Iterative Umkehrung des Ertragswertverfahrens (§§ 27 bis 34 ImmoWertV 2021). Der Bericht druckt die Gleichung ab: p = [RE − pv / ((1 + pv)^RND − 1) × (KP − BW)] / KP, wobei pv das Ergebnis des vorangegangenen Iterationsschritts ist.",
    "kaufpreis": "tatsaechlicher Kaufpreis (bei Gewerbeobjekten ohne Mehrwertsteuer), ohne besondere objektspezifische Grundstuecksmerkmale wie Inventar, besondere Rechte und Lasten oder selbststaendig nutzbare Grundstuecksflaechen",
