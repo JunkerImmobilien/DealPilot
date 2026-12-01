@@ -199,11 +199,16 @@ window.MietEntwicklung = (function() {
        sonst einen gespeicherten Modus behalten, dessen Knopf gar nicht
        mehr da ist: rechnend, aber unerreichbar. */
     if (w === 'einheiten') return (artTraegtEinheiten() && einheitenNutzbar()) ? 'einheiten' : 'prog';
-    return w === 'detail' ? 'detail' : 'prog';
+    if (w === 'detail') return 'detail';
+    /* v5626 · Marcel 01.12.2026: Sind Soll-Mieten MIT Jahr erfasst, rechnet „pauschal" sonst eine
+       Erhoehung in die Sperrfrist hinein (Kundenfall: +1,5 % schon 2027/2028, Soll erst 2029).
+       Ohne bewusste Wahl gilt dann „aus Wohnungen". 'prog_fest' = vom Nutzer gewaehlt, bleibt pauschal. */
+    if (w !== 'prog_fest' && sollJahr() && artTraegtEinheiten() && einheitenNutzbar()) return 'einheiten';
+    return 'prog';
   }
 
   function setMode(m) {
-    if (m !== 'detail' && m !== 'prog' && m !== 'einheiten') m = 'prog';   /* v2024 */
+    if (m !== 'detail' && m !== 'prog' && m !== 'einheiten' && m !== 'prog_fest') m = 'prog';   /* v2024, v5626 prog_fest */
     var el = document.getElementById('me_modus');
     if (el) el.value = m;
     /* v2852 · kein geraeteweiter Merker mehr (siehe getMode) */
@@ -630,6 +635,11 @@ window.MietEntwicklung = (function() {
           + ' Verbraucherpreisindex. Dieser Teil der Tabelle ist eine <b>Annahme</b>, keine Vereinbarung.</div>';
       }
       html = kopf + html;
+    } else if (getMode() === 'prog' && sollJahr() && artTraegtEinheiten() && einheitenNutzbar()) {
+      /* v5626 · pauschal bewusst gewaehlt, aber Soll-Mieten mit Jahr erfasst: Hinweis mit Weg zurueck */
+      var _sr = Math.round(Number(window._dpMfh && window._dpMfh.sollAbJahr) || 0);
+      html = '<div class="me-herkunft">Soll-Mieten sind ' + (_sr >= 1900 ? 'ab ' + _sr : 'mit Jahr') + ' erfasst. Die pauschale Steigerung erhöht die Miete schon vorher, auch in einer Sperrfrist. '
+        + '<a href="#" onclick="setMietModus(\'einheiten\');return false">Aus Wohnungen rechnen</a></div>' + html;
     }
     wrap.innerHTML = html;
   }
@@ -794,7 +804,8 @@ window.MietEntwicklung = (function() {
 
 // HTML-onclick-Handler
 window.setMietModus = function(mode) {
-  window.MietEntwicklung.setMode(mode);
+  /* v5626 · Knopf „pauschal" ist eine bewusste Wahl: sie bleibt, auch wenn Soll-Mieten mit Jahr erfasst sind */
+  window.MietEntwicklung.setMode(mode === 'prog' ? 'prog_fest' : mode);
 };
 window.setMietInclZE = function(checked) {
   window.MietEntwicklung.setAppliesToZE(checked);
