@@ -1,0 +1,1165 @@
+{
+ "ags": "09563000",
+ "freigabe": "gesperrt",
+ "freigabe_grund": "Stadt Fürth, „Nachdruck - auch auszugsweise - und Kopien nicht gestattet.“ (S. 52) — Rechtevorbehalt ohne Speicherverbot, auf Prod gesperrt bis zur Klärung",
+ "gemeinde": "Fürth",
+ "rechte_gruppe": "a",
+ "haus": {
+  "regel": "gilt",
+  "beleg": "S. 5: „Dieser Mietspiegel gilt nur für Mietwohnungen und vermietete Häuser im Wohnflächenbereich zwischen 25 m² und 180 m².“ Kein eigener Hauszuschlag; Zuschlag „Garten zur alleinigen Nutzung“ wählbar (S. 13).",
+  "gilt_fuer_herkunft": "wortlaut"
+ },
+ "art": "qualifiziert",
+ "stand": "2025-08-01",
+ "erhebungsstichtag": "2024-10-01",
+ "gueltig_ab": "2025-08-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.fuerth.de/fileadmin/redaktion/02-Bauen-Mobilitaet/02-Dokumente-Allgemein/Mietspiegel-Stadt-Fuerth-2025.pdf",
+  "dokument": "Qualifizierter Mietspiegel für die Stadt Fürth 2025 (Broschüre, Stadt Fürth, ALP Institut)",
+  "seite": "10–17",
+  "lizenz": "Stadt Fürth, „Nachdruck - auch auszugsweise - und Kopien nicht gestattet.“ (S. 52); kein Speicherverbot im Dokument",
+  "abgerufen": "2026-12-01"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "regression",
+ "rundung": 2,
+ "hinweis": "Seiten = PDF-Seiten (Druckseite + 2). Basis-Nettokaltmiete je vollem m² 25–180 m² (Tabelle 1, S. 10, kaufmännisch runden; mit pdftotext -table gelesen und am Seitenbild gegengeprüft) + Summe der Zu-/Abschläge in €/m² (Tabelle 2, S. 12–14, am Bild abgelesen) = durchschnittliche ortsübliche Vergleichsmiete (Tabelle 3, S. 15); Spanne −15 % / +14 % (S. 16). Anerkannt 30.07.2025, gültig ab 01.08.2025, Erhebungsstichtag 01.10.2024 (S. 3, 5). Geltung nur 25–180 m²; nicht anwendbar ohne WC, Bad oder vom Vermieter gestellte Heizung (S. 5). Baujahr-Zuschlag endet mit 2024. Wohnlage 1/2/3 und Nachtlärm je Adresse laut Adressverzeichnis (S. 23–50); ohne Angabe Wohnlage 2 (± 0,00 €). Sanitärausstattung als Punktsaldo (+1 je positives, −1 je negatives Merkmal, S. 12) → Auswahl. Energetische Sanierung nur bei Baujahr vor 2010.",
+ "regression": {
+  "wfl_runden": 0,
+  "geltung": {
+   "wfl_von": 25,
+   "wfl_bis": 180
+  },
+  "basis": {
+   "typ": "wfl_tabelle",
+   "werte": [
+    {
+     "von": 25,
+     "bis": 25,
+     "eur_qm": 9.77
+    },
+    {
+     "von": 26,
+     "bis": 26,
+     "eur_qm": 9.69
+    },
+    {
+     "von": 27,
+     "bis": 27,
+     "eur_qm": 9.62
+    },
+    {
+     "von": 28,
+     "bis": 28,
+     "eur_qm": 9.54
+    },
+    {
+     "von": 29,
+     "bis": 29,
+     "eur_qm": 9.47
+    },
+    {
+     "von": 30,
+     "bis": 30,
+     "eur_qm": 9.4
+    },
+    {
+     "von": 31,
+     "bis": 31,
+     "eur_qm": 9.33
+    },
+    {
+     "von": 32,
+     "bis": 32,
+     "eur_qm": 9.26
+    },
+    {
+     "von": 33,
+     "bis": 33,
+     "eur_qm": 9.2
+    },
+    {
+     "von": 34,
+     "bis": 34,
+     "eur_qm": 9.13
+    },
+    {
+     "von": 35,
+     "bis": 35,
+     "eur_qm": 9.07
+    },
+    {
+     "von": 36,
+     "bis": 36,
+     "eur_qm": 9.01
+    },
+    {
+     "von": 37,
+     "bis": 37,
+     "eur_qm": 8.95
+    },
+    {
+     "von": 38,
+     "bis": 38,
+     "eur_qm": 8.89
+    },
+    {
+     "von": 39,
+     "bis": 39,
+     "eur_qm": 8.83
+    },
+    {
+     "von": 40,
+     "bis": 40,
+     "eur_qm": 8.78
+    },
+    {
+     "von": 41,
+     "bis": 41,
+     "eur_qm": 8.72
+    },
+    {
+     "von": 42,
+     "bis": 42,
+     "eur_qm": 8.67
+    },
+    {
+     "von": 43,
+     "bis": 43,
+     "eur_qm": 8.62
+    },
+    {
+     "von": 44,
+     "bis": 44,
+     "eur_qm": 8.57
+    },
+    {
+     "von": 45,
+     "bis": 45,
+     "eur_qm": 8.52
+    },
+    {
+     "von": 46,
+     "bis": 46,
+     "eur_qm": 8.48
+    },
+    {
+     "von": 47,
+     "bis": 47,
+     "eur_qm": 8.43
+    },
+    {
+     "von": 48,
+     "bis": 48,
+     "eur_qm": 8.39
+    },
+    {
+     "von": 49,
+     "bis": 49,
+     "eur_qm": 8.35
+    },
+    {
+     "von": 50,
+     "bis": 50,
+     "eur_qm": 8.3
+    },
+    {
+     "von": 51,
+     "bis": 51,
+     "eur_qm": 8.26
+    },
+    {
+     "von": 52,
+     "bis": 52,
+     "eur_qm": 8.23
+    },
+    {
+     "von": 53,
+     "bis": 53,
+     "eur_qm": 8.19
+    },
+    {
+     "von": 54,
+     "bis": 54,
+     "eur_qm": 8.15
+    },
+    {
+     "von": 55,
+     "bis": 55,
+     "eur_qm": 8.12
+    },
+    {
+     "von": 56,
+     "bis": 56,
+     "eur_qm": 8.08
+    },
+    {
+     "von": 57,
+     "bis": 57,
+     "eur_qm": 8.05
+    },
+    {
+     "von": 58,
+     "bis": 58,
+     "eur_qm": 8.02
+    },
+    {
+     "von": 59,
+     "bis": 59,
+     "eur_qm": 7.99
+    },
+    {
+     "von": 60,
+     "bis": 60,
+     "eur_qm": 7.96
+    },
+    {
+     "von": 61,
+     "bis": 61,
+     "eur_qm": 7.93
+    },
+    {
+     "von": 62,
+     "bis": 62,
+     "eur_qm": 7.9
+    },
+    {
+     "von": 63,
+     "bis": 63,
+     "eur_qm": 7.88
+    },
+    {
+     "von": 64,
+     "bis": 64,
+     "eur_qm": 7.85
+    },
+    {
+     "von": 65,
+     "bis": 65,
+     "eur_qm": 7.83
+    },
+    {
+     "von": 66,
+     "bis": 66,
+     "eur_qm": 7.81
+    },
+    {
+     "von": 67,
+     "bis": 67,
+     "eur_qm": 7.78
+    },
+    {
+     "von": 68,
+     "bis": 68,
+     "eur_qm": 7.76
+    },
+    {
+     "von": 69,
+     "bis": 69,
+     "eur_qm": 7.74
+    },
+    {
+     "von": 70,
+     "bis": 70,
+     "eur_qm": 7.72
+    },
+    {
+     "von": 71,
+     "bis": 71,
+     "eur_qm": 7.7
+    },
+    {
+     "von": 72,
+     "bis": 72,
+     "eur_qm": 7.69
+    },
+    {
+     "von": 73,
+     "bis": 73,
+     "eur_qm": 7.67
+    },
+    {
+     "von": 74,
+     "bis": 74,
+     "eur_qm": 7.65
+    },
+    {
+     "von": 75,
+     "bis": 75,
+     "eur_qm": 7.64
+    },
+    {
+     "von": 76,
+     "bis": 76,
+     "eur_qm": 7.62
+    },
+    {
+     "von": 77,
+     "bis": 77,
+     "eur_qm": 7.61
+    },
+    {
+     "von": 78,
+     "bis": 78,
+     "eur_qm": 7.6
+    },
+    {
+     "von": 79,
+     "bis": 79,
+     "eur_qm": 7.59
+    },
+    {
+     "von": 80,
+     "bis": 80,
+     "eur_qm": 7.57
+    },
+    {
+     "von": 81,
+     "bis": 81,
+     "eur_qm": 7.56
+    },
+    {
+     "von": 82,
+     "bis": 82,
+     "eur_qm": 7.55
+    },
+    {
+     "von": 83,
+     "bis": 83,
+     "eur_qm": 7.54
+    },
+    {
+     "von": 84,
+     "bis": 84,
+     "eur_qm": 7.54
+    },
+    {
+     "von": 85,
+     "bis": 85,
+     "eur_qm": 7.53
+    },
+    {
+     "von": 86,
+     "bis": 86,
+     "eur_qm": 7.52
+    },
+    {
+     "von": 87,
+     "bis": 87,
+     "eur_qm": 7.51
+    },
+    {
+     "von": 88,
+     "bis": 88,
+     "eur_qm": 7.51
+    },
+    {
+     "von": 89,
+     "bis": 89,
+     "eur_qm": 7.5
+    },
+    {
+     "von": 90,
+     "bis": 90,
+     "eur_qm": 7.49
+    },
+    {
+     "von": 91,
+     "bis": 91,
+     "eur_qm": 7.49
+    },
+    {
+     "von": 92,
+     "bis": 92,
+     "eur_qm": 7.48
+    },
+    {
+     "von": 93,
+     "bis": 93,
+     "eur_qm": 7.48
+    },
+    {
+     "von": 94,
+     "bis": 94,
+     "eur_qm": 7.48
+    },
+    {
+     "von": 95,
+     "bis": 95,
+     "eur_qm": 7.47
+    },
+    {
+     "von": 96,
+     "bis": 96,
+     "eur_qm": 7.47
+    },
+    {
+     "von": 97,
+     "bis": 97,
+     "eur_qm": 7.47
+    },
+    {
+     "von": 98,
+     "bis": 98,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 99,
+     "bis": 99,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 100,
+     "bis": 100,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 101,
+     "bis": 101,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 102,
+     "bis": 102,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 103,
+     "bis": 103,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 104,
+     "bis": 104,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 105,
+     "bis": 105,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 106,
+     "bis": 106,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 107,
+     "bis": 107,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 108,
+     "bis": 108,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 109,
+     "bis": 109,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 110,
+     "bis": 110,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 111,
+     "bis": 111,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 112,
+     "bis": 112,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 113,
+     "bis": 113,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 114,
+     "bis": 114,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 115,
+     "bis": 115,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 116,
+     "bis": 116,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 117,
+     "bis": 117,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 118,
+     "bis": 118,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 119,
+     "bis": 119,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 120,
+     "bis": 120,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 121,
+     "bis": 121,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 122,
+     "bis": 122,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 123,
+     "bis": 123,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 124,
+     "bis": 124,
+     "eur_qm": 7.46
+    },
+    {
+     "von": 125,
+     "bis": 125,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 126,
+     "bis": 126,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 127,
+     "bis": 127,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 128,
+     "bis": 128,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 129,
+     "bis": 129,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 130,
+     "bis": 130,
+     "eur_qm": 7.45
+    },
+    {
+     "von": 131,
+     "bis": 131,
+     "eur_qm": 7.44
+    },
+    {
+     "von": 132,
+     "bis": 132,
+     "eur_qm": 7.44
+    },
+    {
+     "von": 133,
+     "bis": 133,
+     "eur_qm": 7.44
+    },
+    {
+     "von": 134,
+     "bis": 134,
+     "eur_qm": 7.43
+    },
+    {
+     "von": 135,
+     "bis": 135,
+     "eur_qm": 7.43
+    },
+    {
+     "von": 136,
+     "bis": 136,
+     "eur_qm": 7.43
+    },
+    {
+     "von": 137,
+     "bis": 137,
+     "eur_qm": 7.42
+    },
+    {
+     "von": 138,
+     "bis": 138,
+     "eur_qm": 7.42
+    },
+    {
+     "von": 139,
+     "bis": 139,
+     "eur_qm": 7.41
+    },
+    {
+     "von": 140,
+     "bis": 140,
+     "eur_qm": 7.4
+    },
+    {
+     "von": 141,
+     "bis": 141,
+     "eur_qm": 7.4
+    },
+    {
+     "von": 142,
+     "bis": 142,
+     "eur_qm": 7.39
+    },
+    {
+     "von": 143,
+     "bis": 143,
+     "eur_qm": 7.38
+    },
+    {
+     "von": 144,
+     "bis": 144,
+     "eur_qm": 7.37
+    },
+    {
+     "von": 145,
+     "bis": 145,
+     "eur_qm": 7.36
+    },
+    {
+     "von": 146,
+     "bis": 146,
+     "eur_qm": 7.35
+    },
+    {
+     "von": 147,
+     "bis": 147,
+     "eur_qm": 7.34
+    },
+    {
+     "von": 148,
+     "bis": 148,
+     "eur_qm": 7.33
+    },
+    {
+     "von": 149,
+     "bis": 149,
+     "eur_qm": 7.32
+    },
+    {
+     "von": 150,
+     "bis": 150,
+     "eur_qm": 7.31
+    },
+    {
+     "von": 151,
+     "bis": 151,
+     "eur_qm": 7.29
+    },
+    {
+     "von": 152,
+     "bis": 152,
+     "eur_qm": 7.28
+    },
+    {
+     "von": 153,
+     "bis": 153,
+     "eur_qm": 7.26
+    },
+    {
+     "von": 154,
+     "bis": 154,
+     "eur_qm": 7.25
+    },
+    {
+     "von": 155,
+     "bis": 155,
+     "eur_qm": 7.23
+    },
+    {
+     "von": 156,
+     "bis": 156,
+     "eur_qm": 7.22
+    },
+    {
+     "von": 157,
+     "bis": 157,
+     "eur_qm": 7.2
+    },
+    {
+     "von": 158,
+     "bis": 158,
+     "eur_qm": 7.18
+    },
+    {
+     "von": 159,
+     "bis": 159,
+     "eur_qm": 7.16
+    },
+    {
+     "von": 160,
+     "bis": 160,
+     "eur_qm": 7.14
+    },
+    {
+     "von": 161,
+     "bis": 161,
+     "eur_qm": 7.12
+    },
+    {
+     "von": 162,
+     "bis": 162,
+     "eur_qm": 7.09
+    },
+    {
+     "von": 163,
+     "bis": 163,
+     "eur_qm": 7.07
+    },
+    {
+     "von": 164,
+     "bis": 164,
+     "eur_qm": 7.04
+    },
+    {
+     "von": 165,
+     "bis": 165,
+     "eur_qm": 7.02
+    },
+    {
+     "von": 166,
+     "bis": 166,
+     "eur_qm": 6.99
+    },
+    {
+     "von": 167,
+     "bis": 167,
+     "eur_qm": 6.96
+    },
+    {
+     "von": 168,
+     "bis": 168,
+     "eur_qm": 6.94
+    },
+    {
+     "von": 169,
+     "bis": 169,
+     "eur_qm": 6.91
+    },
+    {
+     "von": 170,
+     "bis": 170,
+     "eur_qm": 6.87
+    },
+    {
+     "von": 171,
+     "bis": 171,
+     "eur_qm": 6.84
+    },
+    {
+     "von": 172,
+     "bis": 172,
+     "eur_qm": 6.81
+    },
+    {
+     "von": 173,
+     "bis": 173,
+     "eur_qm": 6.77
+    },
+    {
+     "von": 174,
+     "bis": 174,
+     "eur_qm": 6.74
+    },
+    {
+     "von": 175,
+     "bis": 175,
+     "eur_qm": 6.7
+    },
+    {
+     "von": 176,
+     "bis": 176,
+     "eur_qm": 6.66
+    },
+    {
+     "von": 177,
+     "bis": 177,
+     "eur_qm": 6.62
+    },
+    {
+     "von": 178,
+     "bis": 178,
+     "eur_qm": 6.58
+    },
+    {
+     "von": 179,
+     "bis": 179,
+     "eur_qm": 6.54
+    },
+    {
+     "von": 180,
+     "bis": 180,
+     "eur_qm": 6.5
+    }
+   ],
+   "beleg": "S. 10 Tabelle 1 (Druckseite 8)"
+  },
+  "verknuepfung": "summe",
+  "faktoren": [
+   {
+    "merkmal": "baujahr",
+    "typ": "baujahr_klasse",
+    "art": "eur_qm",
+    "label": "Baujahr",
+    "werte": [
+     {
+      "von": null,
+      "bis": 1918,
+      "wert": 0.32
+     },
+     {
+      "von": 1919,
+      "bis": 1965,
+      "wert": 0
+     },
+     {
+      "von": 1966,
+      "bis": 1977,
+      "wert": 0.22
+     },
+     {
+      "von": 1978,
+      "bis": 1994,
+      "wert": 0.62
+     },
+     {
+      "von": 1995,
+      "bis": 2009,
+      "wert": 0.89
+     },
+     {
+      "von": 2010,
+      "bis": 2015,
+      "wert": 1.17
+     },
+     {
+      "von": 2016,
+      "bis": 2019,
+      "wert": 2.17
+     },
+     {
+      "von": 2020,
+      "bis": 2024,
+      "wert": 3.02
+     }
+    ],
+    "beleg": "S. 12 Tabelle 2 Baujahr (Jahr der Bezugsfertigkeit)"
+   },
+   {
+    "merkmal": "sanitaer_punkte",
+    "typ": "auswahl",
+    "art": "eur_qm",
+    "label": "Sanitärausstattung (Punktsaldo)",
+    "werte": {
+     "unter_minus_1": -0.33,
+     "minus_1_bis_0": 0,
+     "1_bis_2": 0.33,
+     "ueber_2": 0.67
+    },
+    "aliase": {
+     "unter_minus_1": [
+      "-2",
+      "-3"
+     ],
+     "minus_1_bis_0": [
+      "-1",
+      "0"
+     ],
+     "1_bis_2": [
+      "1",
+      "2"
+     ],
+     "ueber_2": [
+      "3",
+      "4",
+      "5"
+     ]
+    },
+    "beleg": "S. 12 Tabelle 2 Sanitärausstattung: weniger als −1 Punkte −0,33 €; −1 bis 0 ± 0,00 €; 1 bis 2 +0,33 €; mehr als 2 +0,67 €"
+   },
+   {
+    "merkmal": "zweites_bad",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.46,
+    "label": "Zweites Bad (mit Badewanne oder Dusche)",
+    "beleg": "S. 12 Tabelle 2"
+   },
+   {
+    "merkmal": "einbaukueche",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.23,
+    "label": "Komplette Einbauküche (ohne zusätzliche Mietzahlung)",
+    "beleg": "S. 12 Tabelle 2"
+   },
+   {
+    "merkmal": "kueche",
+    "typ": "auswahl",
+    "art": "eur_qm",
+    "label": "Küche",
+    "werte": {
+     "offen": 0.41,
+     "geschlossen": 0,
+     "kochnische": -0.43
+    },
+    "aliase": {
+     "offen": [
+      "offene_kueche",
+      "offene küche"
+     ],
+     "geschlossen": [
+      "eigener raum"
+     ]
+    },
+    "beleg": "S. 13 Tabelle 2: offene Küche +0,41 €, geschlossene Küche ± 0,00 €, Kochnische −0,43 €"
+   },
+   {
+    "merkmal": "stufenfrei",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.38,
+    "label": "Wohnung stufenfrei erreichbar",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "stuck_fassade",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.54,
+    "label": "Stuckverzierungen an der Außenfassade",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "durchgangszimmer",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": -0.34,
+    "label": "Durchgangszimmer",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "kein_balkon",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": -0.4,
+    "label": "Kein Balkon/(Dach-)Terrasse/Loggia",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "alleinige_gartennutzung",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.31,
+    "label": "Garten zur alleinigen Nutzung",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "stellplatz_e_ladesaeule",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.77,
+    "label": "Stellplatz mit E-Ladesäule (ohne zusätzliche Mietzahlung)",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "bodenbelag",
+    "typ": "auswahl",
+    "art": "eur_qm",
+    "label": "Bodenbelag (überwiegend, vom Vermieter gestellt)",
+    "werte": {
+     "kein_belag": -0.69,
+     "linoleum": -0.65,
+     "pvc": -0.33,
+     "standard": 0,
+     "parkett_dielen": 0.33
+    },
+    "aliase": {
+     "kein_belag": [
+      "rohboden"
+     ],
+     "parkett_dielen": [
+      "parkett",
+      "dielen",
+      "dielenboden"
+     ],
+     "standard": [
+      "fliesen",
+      "vinyl",
+      "laminat",
+      "teppich",
+      "sonstiges"
+     ]
+    },
+    "beleg": "S. 13 Tabelle 2 Bodenbelag: kein Belag −0,69 €, Linoleum −0,65 €, PVC −0,33 €, Fliesen/Vinyl/Laminat/Teppich/Stein/sonstiges ± 0,00 €, Parkett/Dielen (Massivholz) +0,33 €"
+   },
+   {
+    "merkmal": "einzeloefen",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": -0.6,
+    "label": "Überwiegende Heizart Einzelöfen (Kachelöfen, Nachtspeicher)",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "dreifachverglasung",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.23,
+    "label": "Überwiegend 3-Scheiben-Wärmeschutzfenster",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "waermepumpe",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.52,
+    "label": "Energieträger zum Heizen: Wärmepumpe",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "sanitaer_erneuert_seit_2016",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.36,
+    "label": "Sanitäreinrichtungen seit 2016 erneuert",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "elektro_erneuert_seit_2010",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": 0.48,
+    "label": "Elektroinstallation seit 2010 erneuert",
+    "beleg": "S. 13 Tabelle 2"
+   },
+   {
+    "merkmal": "energetische_massnahmen",
+    "typ": "auswahl",
+    "art": "eur_qm",
+    "label": "Energetische Sanierung seit 2016 (Anzahl Maßnahmen)",
+    "bedingung": {
+     "baujahr_bis": 2009
+    },
+    "werte": {
+     "1": 0.12,
+     "2": 0.25,
+     "3": 0.37,
+     "4": 0.49,
+     "5": 0.61
+    },
+    "beleg": "S. 14 Tabelle 2 Energetische Sanierung (nur Baujahr vor 2010)"
+   },
+   {
+    "merkmal": "lage",
+    "typ": "lage",
+    "art": "eur_qm",
+    "label": "Wohnlage",
+    "werte": {
+     "1": 0.28,
+     "2": 0,
+     "3": -0.31
+    },
+    "standard": "2",
+    "standard_label": "Wohnlage 2 (± 0,00 €)",
+    "aliase": {
+     "1": [
+      "wohnlage 1",
+      "gut"
+     ],
+     "2": [
+      "wohnlage 2",
+      "mittel",
+      "normal"
+     ],
+     "3": [
+      "wohnlage 3",
+      "einfach"
+     ]
+    },
+    "beleg": "S. 14 Tabelle 2 Wohnlage, Zuordnung je Adresse S. 23–50"
+   },
+   {
+    "merkmal": "nachtlaerm",
+    "typ": "flag",
+    "art": "eur_qm",
+    "werte": -0.31,
+    "label": "Nachtlärm an Hauptverkehrsstraßen ≥ 49,5 dB(A) (laut Adressverzeichnis)",
+    "beleg": "S. 14 Tabelle 2"
+   }
+  ],
+  "spanne": {
+   "unten_pct": -15,
+   "oben_pct": 14
+  },
+  "beleg": "S. 15 Tabelle 3 (A + B = C), S. 16 Spannbreite"
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 75,
+    "lage": "2",
+    "merkmale": {
+     "sanitaer_punkte": "1_bis_2",
+     "einbaukueche": true,
+     "kueche": "geschlossen",
+     "durchgangszimmer": true,
+     "bodenbelag": "parkett_dielen",
+     "energetische_massnahmen": "3"
+    }
+   },
+   "erwartet": {
+    "unten": 7.46,
+    "mittel": 8.78,
+    "oben": 10.01
+   },
+   "seite": "17",
+   "art": "anwendungsbeispiel",
+   "anmerkung": "S. 17: 7,64 + 1,14 = 8,78 €/m², 658,50 €/Monat, Spanne 559,73 € bis 750,69 € (= 7,46 / 10,01 €/m²)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 181
+   },
+   "erwartet": null,
+   "seite": "10",
+   "art": "tabellenzelle",
+   "anmerkung": "über 180 m² endet die Basistabelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2025,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "12",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahr-Zuschlag endet mit 2024"
+  }
+ ]
+}

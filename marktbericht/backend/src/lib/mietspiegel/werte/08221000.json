@@ -1,6 +1,7 @@
 {
   "ags": "08221000",
   "gemeinde": "Heidelberg",
+  "rechte_gruppe": "a",
   "freigabe": "gesperrt",
   "freigabe_grund": "„© Copyright 2025 Stadt Heidelberg. Alle Rechte vorbehalten. Abdruck (auch auszugsweise) nur mit ausdrücklicher Genehmigung der Stadt Heidelberg.“ (Impressum) — Rechtevorbehalt ohne ausdrückliches Speicherverbot; auf Prod gesperrt, fließt nur als Kalibrierfaktor ein (Marcel 30.11.2026)",
   "haus": {

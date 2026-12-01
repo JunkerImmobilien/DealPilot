@@ -1,6 +1,8 @@
 {
  "ags": "09573134",
  "gemeinde": "Zirndorf",
+ "kalibrierung_region": false,
+ "kalibrierung_grund": "M8 01.12.2026 (Marcel: Ausreißer raus): einfacher Mietspiegel für Altbauwohnungen rund ein Drittel unter der Zensus-Bestandsmiete der Stadt, am PDF geprüft (kein Lesefehler). Zieht die Nachbarorte nicht mehr, gilt für Zirndorf selbst weiter.",
  "art": "einfach",
  "stand": "2024-07-01",
  "erhebungsstichtag": null,

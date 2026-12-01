@@ -1,0 +1,297 @@
+{
+ "ags": "15089015",
+ "freigabe": "gesperrt",
+ "freigabe_grund": "Rechtevorbehalt ohne Speicherverbot: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025, PDF-Seite 1, über der Mietwerttabelle)",
+ "gemeinde": "Aschersleben",
+ "rechte_gruppe": "c",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_beleg": "PDF-S. 2: „Der Mietspiegel gilt im Stadtgebiet der Stadt Aschersleben für Wohnungen in Zwei- und Mehrfamilienhäusern.“ Das Zweifamilienhaus ist damit erfasst, ausgeschlossen sind nur Einfamilienhäuser (auch Doppelhaushälfte, Reihenhaus).",
+  "gilt_fuer_begruendung": "Der Wortlaut beschränkt auf Wohnungen in Zwei- und Mehrfamilienhäusern, das Zweifamilienhaus steckt damit in den Daten. Doppelhaushälfte und Reihenhaus sind Einfamilienhäuser in anderer Bauweise (§ 181 Abs. 2 BewG).",
+  "beleg": "PDF-S. 2 (Innenseite): „Der Mietspiegel gilt im Stadtgebiet der Stadt Aschersleben für Wohnungen in Zwei- und Mehrfamilienhäusern.“"
+ },
+ "art": "einfach",
+ "stand": "2023-12-31",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2024-01-01",
+ "gueltig_bis": "2025-12-31",
+ "quelle": {
+  "url": "https://www.aschersleben.de/output/download.php?fid=3666.1137.1.PDF",
+  "dokument": "Mietspiegel 2024/2025 für nicht preisgebundene Wohnungen in der Stadt Aschersleben (Stand 31. Dezember 2023)",
+  "seite": "1–2",
+  "lizenz": "Rechtevorbehalt: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (PDF-S. 1); kein ausdrückliches Speicherverbot (geprüft 01.12.2026)",
+  "abgerufen": "2026-12-01"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Einfacher Mietspiegel nach § 558c BGB „für den Zeitraum ab 01.01.2024“, erarbeitet von der Arbeitsgruppe des Oberbürgermeisters (Stadt, DMB Mieterverein, Vermieterverein, Wohnungsunternehmen). Das Dokument sagt: „Dieser Mietspiegel wird von den Beteiligten bis zum 30.09.2025 überprüft und fortgeschrieben. Werden sich die Beteiligten über die Fortschreibung nicht einig, tritt die Mietwerttabelle spätestens am 31.12.2025 außer Kraft.“ (PDF-S. 1). Am 01.12.2026 steht auf aschersleben.de/Mietspiegel weiter nur die Ausgabe 2024/2025, gueltig_bis = spätestes Außerkrafttreten laut Dokument, also überholt. Mietwerttabelle (PDF-S. 1, gedreht, am Druckbild gegengeprüft): Tendenzwert und Spanne je Feld, Baualtersklassen bis 1949, 1950 bis 1969, 1970 bis 1990, 1991 bis 2012, ab 2013 (Erläuterung PDF-S. 2; Spaltenkopf nur „1949“), Wohnfläche bis 40, 40 bis 60, 60 bis 90, über 90 m² (40, 60, 90 m² genau zählen zur unteren Klasse). Tendenzwert ab 1950 = Standardausstattung (abgeschlossene Wohnung, IWC, Bad oder Dusche, Sammelheizung); schlechter ausgestattet unten, besser bzw. nach EnEV saniert oben in der Spanne. Baualter nach Baujahr des Gebäudes, auch bei Komplettsanierung. Keine Wohnlage (mittlere Lage), keine Zu- und Abschläge beziffert. Feld ab 2013 bis 40 m²: Tendenzwert = unterer Spannenwert 8,30 (so im Dokument).",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1949,
+     "label": "bis 1949"
+    },
+    {
+     "von": 1950,
+     "bis": 1969,
+     "label": "1950 bis 1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1990,
+     "label": "1970 bis 1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2012,
+     "label": "1991 bis 2012"
+    },
+    {
+     "von": 2013,
+     "bis": null,
+     "label": "ab 2013"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 40,
+     "label": "bis 40 m²"
+    },
+    {
+     "von": 40,
+     "von_inkl": false,
+     "bis": 60,
+     "label": "über 40 bis 60 m²"
+    },
+    {
+     "von": 60,
+     "von_inkl": false,
+     "bis": 90,
+     "label": "über 60 bis 90 m²"
+    },
+    {
+     "von": 90,
+     "von_inkl": false,
+     "bis": null,
+     "label": "über 90 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 4.55,
+    "mittel": 5.7,
+    "oben": 8.6,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "unten": 4.4,
+    "mittel": 4.9,
+    "oben": 6.1,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "unten": 4.1,
+    "mittel": 5,
+    "oben": 6.1,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "unten": 4.7,
+    "mittel": 6.2,
+    "oben": 8.2,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 8.3,
+    "mittel": 8.3,
+    "oben": 8.5,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 4,
+    "mittel": 5.3,
+    "oben": 7.3,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "unten": 4,
+    "mittel": 4.7,
+    "oben": 6.5,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "unten": 4,
+    "mittel": 4.6,
+    "oben": 7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "unten": 4.4,
+    "mittel": 5.5,
+    "oben": 8.2,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 7,
+    "mittel": 8.2,
+    "oben": 9.9,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 4.1,
+    "mittel": 5.4,
+    "oben": 7.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "unten": 4.1,
+    "mittel": 4.9,
+    "oben": 7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "unten": 4.4,
+    "mittel": 4.9,
+    "oben": 6.2,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "unten": 4.4,
+    "mittel": 5.9,
+    "oben": 8.2,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 6.9,
+    "mittel": 7.5,
+    "oben": 10.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "unten": 4.1,
+    "mittel": 5.9,
+    "oben": 7.4,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "unten": 4.2,
+    "mittel": 4.9,
+    "oben": 6,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "unten": 4.6,
+    "mittel": 4.8,
+    "oben": 5.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "unten": 4.5,
+    "mittel": 5.5,
+    "oben": 6.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "unten": 6.5,
+    "mittel": 8.4,
+    "oben": 10,
+    "seite": "2"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 55
+   },
+   "erwartet": {
+    "unten": 4,
+    "mittel": 4.7,
+    "oben": 6.5
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "1950 bis 1969, 40 bis 60 m²: 4,70 (4,00–6,50); das Dokument enthält kein Rechenbeispiel"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 75
+   },
+   "erwartet": {
+    "unten": 6.9,
+    "mittel": 7.5,
+    "oben": 10.7
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2013, 60 bis 90 m²: 7,50 (6,90–10,70)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 40
+   },
+   "erwartet": {
+    "unten": 4.55,
+    "mittel": 5.7,
+    "oben": 8.6
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "bis 1949, bis 40 m² (40 m² genau = untere Klasse): 5,70 (4,55–8,60)"
+  }
+ ]
+}

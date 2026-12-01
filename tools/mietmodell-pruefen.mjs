@@ -18,6 +18,9 @@
       nur Kalibrierung, nie Ausgabe, kein Laufzeit-Code
       liest sie) und Formkorrektur (naeherung-form.json: nur übernommen, wenn dichtes UND Standardraster besser; Gegenprobe
       neutrale Form = ohne Form; Wirkung wie abgeleitet)
+   M  M8 · 01.12.2026 · Ausreißer aus der Kalibrierung (Zirndorf, Leipzig ziehen keine Nachbarn, Cuxhaven/Otterndorf/Bremen
+      mit typischer Ausstattung) und Mietspiegelwert der eigenen Stadt bei gesperrten Gemeinde-Mietspiegeln (a, c): Wert =
+      Rasterwert, ohne Raster Näherung, nie Gruppe b, nie mehr als ein Wert (Raster-Route, Zuschlagsliste), Wertkern gleich
    RC 0 = sauber. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -57,12 +60,12 @@ const gruppe = R.rechteGruppen();
 const werte = Object.fromEntries(fs.readdirSync(path.join(MS, 'werte')).filter((f) => /^\d{8}\.json$/.test(f)).map((f) => { const w = JSON.parse(fs.readFileSync(path.join(MS, 'werte', f), 'utf8')); return [w.ags, w]; }));
 const istGesperrt = (a) => !!werte[a] && JSON.stringify(werte[a].freigabe || '').includes('gesperrt');
 const herkunft = stufen.flatMap((s) => s.z.herkunft || []);
-const verband = (a) => istGesperrt(a) && !/^[ac]$/.test(gruppe[R.normName(werte[a].gemeinde)] || '');
+const verband = (a) => istGesperrt(a) && !/^[ac]$/.test(werte[a].rechte_gruppe || gruppe[R.normName(werte[a].gemeinde)] || '');
 wahr('D kein Verbands-Mietspiegel in den Gruppen', herkunft.every((h) => !verband(h.ags)), herkunft.filter((h) => verband(h.ags)).map((h) => h.ags).join(','));
 wahr('D kein Verbands-Mietspiegel als eigener Faktor', Object.keys(reg.gemeinde || {}).every((a) => !verband(a)));
 wahr('D gesperrte in den Gruppen nur bei mit_gesperrten', reg.mit_gesperrten || herkunft.every((h) => !istGesperrt(h.ags)));
 const svG = R.svGemeinden();
-wahr('D eigene Faktoren nur für gesperrte Gemeinde-Mietspiegel (a, c), auch mit Speicherverbot', Object.entries(reg.gemeinde || {}).every(([a, z]) => (z.speicherverbot ? !!svG[a] : istGesperrt(a)) && /^[ac]$/.test(z.gruppe)));
+wahr('D eigene Faktoren nur für gesperrte Gemeinde-Mietspiegel (a, c), auch mit Speicherverbot', Object.entries(reg.gemeinde || {}).every(([a, z]) => (z.speicherverbot ? (!!svG[a] || fs.existsSync(path.join(R.KAL_ORDNER, a + '.json'))) : istGesperrt(a)) && /^[ac]$/.test(z.gruppe)));
 wahr('D Gegenprobe: Verbands-Mietspiegel stehen im Register, fallen aber heraus', Object.keys(werte).some((a) => verband(a)) && !alle.some((s) => verband(s.ags)));
 /* E */
 const p = N.naeherungParameter();
@@ -139,9 +142,11 @@ wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('ma
   const KD = R.KAL_ORDNER;   /* nur lokal, nie im Remote */
   const kal = fs.existsSync(KD) ? fs.readdirSync(KD).filter((f) => /^\d{8}\.json$/.test(f)).map((f) => JSON.parse(fs.readFileSync(path.join(KD, f), 'utf8'))) : [];
   wahr('K Kalibrier-Raster vorhanden (' + kal.length + ', nur lokal unter Dateien/Mietspiegel-Kalibrierung, sonst laufen A und K nur dort)', kal.length > 0);
-  const getrackt = (() => { try { return require('node:child_process').execFileSync('git', ['ls-files', '--', 'Dateien/Mietspiegel-Kalibrierung', 'marktbericht/backend/src/lib/mietspiegel/kalibrierung'], { cwd: WURZEL, encoding: 'utf8' }).trim(); } catch (e) { return 'git-fehler'; } })();
-  wahr('K kein Raster in git (nie in ein Remote, Speicherverbot der Herausgeber)', getrackt === '' && /Dateien\/Mietspiegel-Kalibrierung\//.test(fs.readFileSync(path.join(WURZEL, '.gitignore'), 'utf8')), getrackt);
-  wahr('K jedes Raster trägt den Vermerk „nur Kalibrierung, nie Ausgabe“', kal.every((w) => /NUR KALIBRIERUNG/.test(w.nutzung || '') && /nie Ausgabe/.test(w.nutzung || '')));
+  const getrackt = (() => { try { return require('node:child_process').execFileSync('git', ['ls-files', '--', 'Dateien/Mietspiegel-Kalibrierung', 'marktbericht/backend/src/lib/mietspiegel/kalibrierung', 'marktbericht/backend/daten-lokal'], { cwd: WURZEL, encoding: 'utf8' }).trim(); } catch (e) { return 'git-fehler'; } })();
+  wahr('K kein Raster in git (nie in ein Remote, Speicherverbot der Herausgeber)', getrackt === '' && /Dateien\/Mietspiegel-Kalibrierung\//.test(fs.readFileSync(path.join(WURZEL, '.gitignore'), 'utf8'))
+    && /marktbericht\/backend\/daten-lokal\//.test(fs.readFileSync(path.join(WURZEL, '.gitignore'), 'utf8')), getrackt);
+  /* M8 · 01.12.2026: Kalibrierung UND der eine Wert der eigenen Stadt (hier stand „nur Kalibrierung, nie Ausgabe“) */
+  wahr('K jedes Raster trägt den Vermerk „Kalibrierung und Einzelwert, nie eine Tabelle“', kal.every((w) => /EINZELWERT der eigenen Stadt/.test(w.nutzung || '') && /nie eine Tabelle/.test(w.nutzung || '')));
   wahr('K nur Gemeinde-Gruppen a und c, nie Verband', kal.every((w) => /^[ac]$/.test(w.gruppe || '')));
   wahr('K kein Raster zugleich in werte/ (sonst läge es in der Route)', kal.every((w) => !fs.existsSync(path.join(MS, 'werte', w.ags + '.json'))));
   const quellen = ['routes', 'services', 'lib'].flatMap((d) => { const out = []; const lauf = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) lauf(q); else if (/\.(m?js)$/.test(e.name)) out.push(q); } }; lauf(path.join(WURZEL, 'marktbericht/backend/src', d)); return out; });
@@ -195,6 +200,52 @@ wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('ma
   const rAb = W.mietspiegelWerteFuer(wh, { baujahr: 1970, wfl: 70, mod_punkte: 19, merkmale: { energetische_vollmodernisierung: false } });
   wahr('MT2 Mietspiegel Herford 1970/70 m²: ab 18 Punkten Zuschlag Vollmodernisierung (+1,10 €/m²)', r19.mod_aus_punkten && Math.abs(r19.mittel - r14.mittel - 1.1) < 0.011, r14.mittel + ' / ' + r19.mittel);
   wahr('MT2 Gegenprobe: abgewähltes Merkmal bleibt abgewählt', rAb.mittel === r14.mittel && !rAb.mod_aus_punkten, String(rAb.mittel));
+}
+
+/* ── M · M8 01.12.2026 (Marcel: „1. und 2. ja und können wir noch genauer werden?“) ── */
+{
+  const M8 = await import(pathToFileURL(path.join(WURZEL, 'marktbericht/backend/src/lib/mietanker.js')).href);
+  const V = await import(pathToFileURL(path.join(MS, 'verzeichnis.js')).href);
+  const KD = R.KAL_ORDNER;
+  /* Ausreißer */
+  const aus = ['09573134', '14713000'];
+  const inGruppe = (a) => ['kreis', 'region'].some((eb) => Object.values(reg[eb] || {}).some((z) => (z.herkunft || []).some((h) => h.ags === a)));
+  wahr('M Ausreißer Zirndorf und Leipzig in keiner Kreis- oder Regionsgruppe', aus.every((a) => !inGruppe(a)), aus.filter(inGruppe).join(','));
+  wahr('M Ausreißer in der Ableitung markiert (kalibrierung_region false)', aus.every((a) => alle.some((s) => s.ags === a && s.ausreisser)));
+  wahr('M Leipzig behält den eigenen Faktor (gesperrter Gemeinde-Mietspiegel)', !!(reg.gemeinde && reg.gemeinde['14713000'] && reg.gemeinde['14713000'].f > 0));
+  const cux = werte['03352011'];
+  wahr('M Cuxhaven als Kalibrierpunkt mit typischer Ausstattung (Zentralheizung, Warmwasser)', !!(cux && cux.kalibrierung_merkmale && cux.kalibrierung_merkmale.zentralheizung)
+    && R.mittelwert(cux, 1975, 70) > W.mietspiegelWerteFuer(cux, { baujahr: 1975, wfl: 70 }).mittel);
+  /* Einzelwert gesperrter Gemeinde-Mietspiegel */
+  const flen = path.join(KD, '01001000.json');
+  if (fs.existsSync(flen)) {
+    const roh = JSON.parse(fs.readFileSync(flen, 'utf8'));
+    const soll = W.mietspiegelWerteFuer(roh, { baujahr: 1975, wfl: 70 }).mittel;
+    const s1 = W.mietspiegelMitWerten(V.mietspiegelFuer('01001000'), { baujahr: '1975', wfl: '70', nur_frei: '1' }, undefined, { gesperrtOrdner: KD });
+    wahr('M Flensburg (Speicherverbot, a) 1975/70: Ausgabe = Rasterwert', s1.werte_verfuegbar && s1.werte && s1.werte.mittel === soll && soll > 0, (s1.werte && s1.werte.mittel) + ' / ' + soll);
+    wahr('M Kennzeichnung wie ein freier Mietspiegel (Dokument, Stand), App-Hinweis „nicht speichern“ entfällt', s1.werte && /Mietspiegel/.test(s1.werte.dokument || '') && !!s1.werte.stand && s1.werte_nutzung === 'einzelwert' && s1.werte_einzelwert === true);
+    wahr('M kein Arbeitsvermerk der Ernte in der Antwort', s1.werte && s1.werte.hinweis_quelle == null && !/KALIBRIERUNG/.test(JSON.stringify(s1)));
+    const s2 = W.mietspiegelMitWerten(V.mietspiegelFuer('01001000'), { baujahr: '1975', wfl: '70' }, undefined, { gesperrtOrdner: path.join(WURZEL, 'gibt-es-nicht') });
+    wahr('M ohne Raster-Ordner: keine Werte, die Näherung rechnet (kein Fehler)', !s2.werte_verfuegbar && !s2.werte && !s2.werte_einzelwert);
+    const sT = W.mietspiegelMitWerten(V.mietspiegelFuer('01001000'), { baujahr: '1975', wfl: '70' }, undefined, { gesperrtOrdner: KD, tabelle: true });
+    wahr('M Raster-Route (tabelle): aus gesperrtem Mietspiegel nie ein Wert', !sT.werte_verfuegbar && !sT.werte);
+    /* Gruppe b nie, auch nicht im Raster-Ordner (Gegenprobe mit einer Kopie als Gruppe b) */
+    const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'm8-'));
+    fs.writeFileSync(path.join(tmp, '01001000.json'), JSON.stringify(Object.assign({}, roh, { gruppe: 'b' })));
+    const sB = W.mietspiegelMitWerten(V.mietspiegelFuer('01001000'), { baujahr: '1975', wfl: '70' }, undefined, { gesperrtOrdner: tmp });
+    wahr('M Gegenprobe: Raster der Gruppe b wird nie ausgegeben', !sB.werte_verfuegbar && !sB.werte);
+    fs.rmSync(tmp, { recursive: true, force: true });
+    wahr('M Wertkern nimmt den Einzelwert (kontextWerte, nurFrei)', M8.kontextWerte(W.gesperrtLaden(KD).jeAgs.get('01001000'), 'etw', true).werte != null);
+  } else wahr('M Raster Flensburg vorhanden (nur lokal)', false);
+  const neuss = W.mietspiegelMitWerten(V.mietspiegelFuer('05162024'), { baujahr: '1975', wfl: '70', nur_frei: '1' });
+  wahr('M Verbands-Mietspiegel (b, Neuss) auf Prod nie', !neuss.werte && neuss.werte_gesperrt === true);
+  wahr('M Wertkern: Verbands-Mietspiegel (b) nie', M8.kontextWerte(werte['05162024'], 'etw', true).werte === null);
+  const lz = W.mietspiegelMitWerten(V.mietspiegelFuer('14713000'), { baujahr: '1975', wfl: '70', nur_frei: '1' });
+  wahr('M Leipzig (Rechtevorbehalt, a) auf Prod: der eine Wert, Zuschlagsliste ohne Zahlen', lz.werte && lz.werte.mittel > 0 && lz.werte_einzelwert
+    && (!lz.auswahl || (lz.auswahl.merkmale || []).every((m) => m.wert == null)));
+  const api = fs.readFileSync(path.join(WURZEL, 'marktbericht/backend/src/routes/api.js'), 'utf8');
+  wahr('M Raster-Route ruft mietspiegelAntwort mit tabelle: true', /mietspiegelAntwort\([^;]*\{ tabelle: true \}\)/.test(api));
+  wahr('M jede gesperrte Wertedatei trägt rechte_gruppe', Object.values(werte).filter((w) => w.freigabe === 'gesperrt').every((w) => /^[abc]$/.test(w.rechte_gruppe || '')));
 }
 
 console.log(rot ? '\nROT · ' + rot + ' Befund(e)' : '\nSAUBER · DealPilot-Mietmodell regional');

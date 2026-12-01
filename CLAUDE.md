@@ -609,8 +609,14 @@ eine selbst ausgerechnete Zahl.
   `tools/mietmodell-pruefen.mjs`. Nach jeder Neukalibrierung der Näherung (`mietspiegel-naeherung-ableiten.mjs`)
   und jeder Mietspiegel-Ernte die regionale Ableitung neu laufen lassen.
   **M7 (Marcel 01.12.2026: „mach das wir dürfen auch speichern“):** Raster gesperrter Gemeinde-Mietspiegel (a, c) liegen als
-  reine Kalibrierdaten NUR LOKAL in `Dateien/Mietspiegel-Kalibrierung/raster/<ags>.json` (in `.gitignore`, nie in ein Remote,
-  nie Ausgabe, nie in `werte/`, kein Laufzeit-Code liest sie; auf den Server gehen nur Faktoren und Formkorrektur).
+  Kalibrierdaten in `Dateien/Mietspiegel-Kalibrierung/raster/<ags>.json` (in `.gitignore`, nie in ein Remote, nie in `werte/`).
+  **M8 (Marcel 01.12.2026: „1. und 2. ja“, Rechtsrisiko bewusst):** In Städten mit gesperrtem Gemeinde-Mietspiegel (a, c) gibt
+  DealPilot den Mietspiegelwert selbst aus, nur den EINEN Wert der Anfrage, nie Tabelle, Zellen oder Liste (`/mietspiegel/raster`
+  rechnet dort die Näherung), Verbands-Mietspiegel (b) nie. Eine Stelle `werte.js ausgabeWerteFuer()`. Die Raster gehen per
+  **scp** (nie git) nach `marktbericht/backend/daten-lokal/mietspiegel-gesperrt/` auf Staging und Prod (gitignored, ins
+  mb-backend-Image gebacken, nach jedem neuen Raster scp + `up -d --build mb-backend`); fehlt der Ordner, rechnet die Näherung.
+  Ausreißer der Kalibrierung: `kalibrierung_region: false` (ziehen keine Nachbarn) bzw. `kalibrierung_merkmale` (Basismiete
+  auf typische Ausstattung) in der Wertedatei, Prüfer `mietmodell-pruefen` M.
   Dazu eine bundesweite **Formkorrektur** (`naeherung-form.json`, `tools/mietmodell-form-ableiten.mjs`: Größeneffekt des Zensus
   flacher, Faktor je Zensus-Klassenpaar), gemessen auf einem dichten Raster Leave-one-Familie-out. Nach jeder Mietspiegel-Ernte
   erst die regionale, dann die Form-Ableitung neu laufen lassen.

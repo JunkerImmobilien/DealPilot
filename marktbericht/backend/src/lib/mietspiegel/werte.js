@@ -649,19 +649,81 @@ export function werteFuer(ags, ordner) {
   return werteLaden(ordner).jeAgs.get(a.length === 7 ? '0' + a : a) || null;
 }
 
+/* ── M8 · 01.12.2026 · Mietspiegelwert der eigenen Stadt bei gesperrten Gemeinde-Mietspiegeln ──────────────────────────
+   Marcel 01.12.2026 („1. und 2. ja“): In Städten mit gesperrtem Gemeinde-Mietspiegel (Herausgeber Gemeinde bzw.
+   Gutachterausschuss, Gruppen a und c in Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md) wird der Mietspiegelwert
+   selbst ausgegeben statt der Näherung, für genau die eine Anfrage (Baujahr, Fläche, Merkmale soweit der Mietspiegel sie
+   führt). Nie eine Tabelle, nie mehrere Zellen, keine Liste (die Route /mietspiegel/raster rechnet dort die Näherung).
+   Verbands-Mietspiegel (Gruppe b) nie. Marcel trägt das Rechtsrisiko bewusst.
+   Zwei Herkünfte:
+   - Wertedateien im Repo mit freigabe 'gesperrt' (Rechtevorbehalt) und rechte_gruppe 'a' | 'c'
+   - Raster mit Speicherverbot: NIE in git. Sie liegen auf dem Server außerhalb von git in GESPERRT_ORDNER (gitignored, per scp
+     aus Dateien/Mietspiegel-Kalibrierung/raster, ins Image gebacken, weil der Build-Kontext backend/ kopiert). Fehlt der Ordner
+     oder eine Datei, rechnet die Näherung wie bisher, ohne Fehler. */
+export const GESPERRT_ORDNER = process.env.MIETSPIEGEL_GESPERRT_ORDNER
+  || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'daten-lokal', 'mietspiegel-gesperrt');
+/** Gruppe eines gesperrten Mietspiegels: 'a' | 'b' | 'c' | null */
+export function rechteGruppe(w) { const g = w && (w.rechte_gruppe || w.gruppe); return /^[abc]$/.test(String(g || '')) ? String(g) : null; }
+/** darf aus diesem Mietspiegel der eine Wert der Anfrage ausgegeben werden? (Gemeinde-Herausgeber a, c) */
+export function einzelwertErlaubt(w) { const g = rechteGruppe(w); return g === 'a' || g === 'c'; }
+let _gCache = null;
+export function gesperrtLaden(ordner = GESPERRT_ORDNER) {
+  if (_gCache && _gCache.ordner === ordner) return _gCache;
+  const jeAgs = new Map();
+  let dateien = [];
+  try { dateien = fs.readdirSync(ordner).filter(f => /^\d{8}\.json$/.test(f)); } catch (e) { dateien = []; }
+  for (const f of dateien) {
+    try {
+      const w = JSON.parse(fs.readFileSync(path.join(ordner, f), 'utf8'));
+      if (!einzelwertErlaubt(w)) continue;   /* nie Gruppe b, nie ohne Gruppe */
+      /* Ausgabe wie ein freier Mietspiegel: Kopf ohne Arbeitsnotizen, Seite ohne doppeltes „S.“ */
+      const q = Object.assign({}, w.quelle || {});
+      if (q.seite) q.seite = String(q.seite).replace(/^S\.\s*/, '');
+      jeAgs.set(f.slice(0, 8), Object.assign({}, w, { quelle: q, hinweis: null, nutzung: undefined, freigabe: 'gesperrt', rechte_gruppe: rechteGruppe(w), speicherverbot: true }));
+    } catch (e) { /* defekte Datei: Näherung */ }
+  }
+  _gCache = { ordner, jeAgs };
+  return _gCache;
+}
+/**
+ * Welche Mietspiegel-Werte gelten für die Ausgabe? EINE Stelle für Route und Wertkern.
+ * opts: { nurFrei (Prod-Proxy), tabelle (Raster-Route: nie ein gesperrter Wert), ordner, gesperrtOrdner }
+ * → { werte | null, einzelwert (gesperrter Gemeinde-Mietspiegel, nur der eine Wert), gesperrt (Wert zurückgehalten) }
+ */
+export function ausgabeWerteFuer(ags, opts = {}) {
+  const w = werteFuer(ags, opts.ordner);
+  const a = String(ags == null ? '' : ags).replace(/\D/g, '');
+  if (w) {
+    if (w.freigabe !== 'gesperrt') return { werte: w, einzelwert: false, gesperrt: false };
+    if (einzelwertErlaubt(w)) return opts.tabelle ? { werte: null, einzelwert: false, gesperrt: true } : { werte: w, einzelwert: true, gesperrt: false };
+    return opts.nurFrei || opts.tabelle ? { werte: null, einzelwert: false, gesperrt: true } : { werte: w, einzelwert: false, gesperrt: false };
+  }
+  const g = gesperrtLaden(opts.gesperrtOrdner).jeAgs.get(a.length === 7 ? '0' + a : a) || null;
+  if (g) return opts.tabelle ? { werte: null, einzelwert: false, gesperrt: true } : { werte: g, einzelwert: true, gesperrt: false };
+  return { werte: null, einzelwert: false, gesperrt: false };
+}
+
 /**
  * Antwort der Route GET /mietspiegel (routes/api.js) um die Werte ergänzen - hier, damit Route und Prüfer
  * (tools/mietpotenzial-pruefen.mjs, Abschnitt M) DIESELBE Stelle rufen.
  * satz: Ergebnis von mietspiegelFuer(ags) (verzeichnis.js); q: Query { baujahr, wfl, lage, ausstattung, merkmale: 'a,b' }.
  * Setzt satz.werte_verfuegbar immer; mit baujahr oder wfl zusätzlich satz.werte.
  */
-export function mietspiegelMitWerten(satz, q, ordner) {
+export function mietspiegelMitWerten(satz, q, ordner, opts) {
   if (!satz) return satz;
-  let w = werteFuer(satz.ags, ordner);
   /* v3260 · Marcel 09.11.2026: Mietspiegel mit Rechtevorbehalt (Datei-Feld freigabe: 'gesperrt') nicht auf Prod,
      bis geklaert ist, ob die Werte genutzt werden duerfen. Der Proxy der Haupt-App setzt nur_frei=1 ausserhalb
-     von Staging (backend/src/routes/marktbericht.js). */
-  if (w && w.freigabe === 'gesperrt' && q && String(q.nur_frei) === '1') { w = null; satz.werte_gesperrt = true; }
+     von Staging (backend/src/routes/marktbericht.js).
+     M8 · 01.12.2026 · ausser Gemeinde-Mietspiegeln (Gruppen a, c): dort der eine Wert der Anfrage, auch mit Speicherverbot
+     (ausgabeWerteFuer). opts.tabelle (Raster-Route): nie ein gesperrter Wert. */
+  const aw = ausgabeWerteFuer(satz.ags, { nurFrei: !!(q && String(q.nur_frei) === '1'), tabelle: !!(opts && opts.tabelle), ordner, gesperrtOrdner: opts && opts.gesperrtOrdner });
+  let w = aw.werte;
+  if (aw.gesperrt) satz.werte_gesperrt = true;
+  if (aw.einzelwert) {
+    /* die App zeigt sonst „Seine Werte darf DealPilot nicht speichern“ (mietpotenzial-kern.js mietspiegelRegister) */
+    satz.werte_einzelwert = true;
+    if (satz.werte_nutzung === 'verboten' || satz.werte_nutzung === 'vorbehalt') satz.werte_nutzung = 'einzelwert';
+  }
   /* v5080 · Häuser: schließt der Mietspiegel Häuser aus, gilt er für dieses Objekt nicht. Dann keine Werte, die Route
      rechnet mit der DealPilot-Näherung (mietspiegelMitNaeherung sieht werte_verfuegbar false). */
   satz.haus_regel = w && w.haus && w.haus.regel ? w.haus.regel : null;   /* v5080 · die App braucht sie ohne Objektart in der Anfrage */
@@ -681,7 +743,7 @@ export function mietspiegelMitWerten(satz, q, ordner) {
     const gesehen = {};
     const merk = Z.filter(z => z.merkmal && !/^lage:/.test(z.merkmal) && !Array.isArray(z.wfl_klassen) && !/^(baujahr|wohnflaeche|wohnungsgroesse)$/.test(z.merkmal))
       .filter(z => (gesehen[z.merkmal] ? false : (gesehen[z.merkmal] = true)))
-      .map(z => ({ merkmal: z.merkmal, label: z.label || z.merkmal, art: z.art === 'pct' ? 'pct' : 'eur', wert: num(z.wert) }));
+      .map(z => ({ merkmal: z.merkmal, label: z.label || z.merkmal, art: z.art === 'pct' ? 'pct' : 'eur', wert: aw.einzelwert ? null : num(z.wert) }));   /* M8 · keine Liste aus gesperrten Mietspiegeln */
     satz.auswahl = { lage: opt(A.lage), lage_gebiet: lageZ, ausstattung: opt(A.ausstattung), merkmale: merk };
   }
   q = q || {};

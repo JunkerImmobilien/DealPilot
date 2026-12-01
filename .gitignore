@@ -101,3 +101,5 @@ frontend/messe-schleife/clips/
 
 # M7 (01.12.2026): Raster gesperrter Mietspiegel nur lokal, nie in ein Remote (Speicherverbot der Herausgeber)
 Dateien/Mietspiegel-Kalibrierung/
+# M8 (01.12.2026): dieselben Raster auf den Servern (per scp, ins mb-backend-Image gebacken), nie in git
+marktbericht/backend/daten-lokal/

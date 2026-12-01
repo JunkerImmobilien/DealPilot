@@ -1,0 +1,784 @@
+{
+ "ags": "12069616",
+ "gemeinde": "Teltow",
+ "haus": {
+  "regel": "ausgeschlossen",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "beleg": "S. 4 Nr. 2 Geltungsbereich: „Der Mietspiegel gilt für nicht preisgebundene Mietwohnungen in Mehrfamilienhäusern (Gebäude mit drei und mehr Wohnungen) in der Stadt Teltow. Er gilt nicht für: Wohnungen in Ein- und Zweifamilienhäusern (inklusive Reihenhäuser)“; S. 3: Mietwerte „beziehen sich ausschließlich auf Wohnungen im Geschosswohnungsbau … und nicht auf Wohnungen in Ein- und Zweifamilienhäusern.“"
+ },
+ "art": "qualifiziert",
+ "stand": "2022-06-08",
+ "erhebungsstichtag": "2021-10-31",
+ "gueltig_ab": "2022-06-08",
+ "gueltig_bis": null,
+ "naechste_ausgabe": "2026 (Neuerstellung angekündigt, Stand 01.12.2026 nicht veröffentlicht)",
+ "quelle": {
+  "url": "https://daten2.verwaltungsportal.de/dateien/seitengenerator/81095171b51384832e2face2346097f018268/Qualifizierter_Mietspiegel_Stadt_Teltow_2022.pdf",
+  "dokument": "Qualifizierter Mietspiegel für die Stadt Teltow 2022 (Stadt Teltow, IfS)",
+  "seite": "8",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (geprüft 01.12.2026, alle 9 Seiten)",
+  "abgerufen": "2026-12-01"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Qualifizierter Mietspiegel 2022 (Beschluss SVV 18.05.2022, S. 3), in Kraft 08.06.2022 (S. 9), Stichtag 31.10.2021. Eine Anpassung nach zwei Jahren ist nicht veröffentlicht, die Vermutung des § 558d Abs. 3 BGB trägt wohl nicht mehr; Neuerstellung 2026 angekündigt, am 01.12.2026 auf teltow.de noch der Stand 2022. Tabelle S. 8 am Druckbild gegengeprüft: Spanne (2/3) und arithmetischer Mittelwert je Feld A1 bis I1 („feld“ = Feldnummer). Nur vollausgestattete Wohnungen (Sammelheizung, Bad, WC) im Geschosswohnungsbau; vor 1990 nur „vollsaniert“ (mind. 5 von 6 Maßnahmen seit 1990, S. 6), un-/teil- und überwiegend sanierte Wohnungen hat die Tabelle nicht. Größenklassen je Baualter verschieden (S. 7: ab 1990 unter 45, 45 bis unter 80, ab 80 m²; sonst unter 45, 45 bis unter 65, ab 65 m²), hier auf vier Klassen verfeinert und Felder über mehrere Klassen doppelt eingetragen. Ausstattungsachse = Sondermerkmale der Tabelle: „standard“ = ohne Einhaltung EnEV 2002 bzw. ohne Aufzug (angenommen, wenn nichts angegeben), „mit_enev“ = Gesamtobjekt erfüllt EnEV 2002 (nur bis Baujahr 1989 unterschieden), „mit_aufzug“ (nur 1990 bis 2001 unterschieden). In Klammern gesetzte Werte (A2, B2, C3, D3, E6, G1: geringe Fallzahl, nicht „qualifiziert“) sind übernommen. Leere Kombinationen (z. B. B unter 45 m², C unter 45 m² ohne EnEV, G ab 80 m², I unter 45 und ab 80 m²) ergeben keinen Wert. Baujahr nach 31.10.2021 führt die Tabelle nicht.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1960,
+     "label": "1949 bis 1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1969,
+     "label": "1961 bis 1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1979,
+     "label": "1970 bis 1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1989,
+     "label": "1980 bis 1989"
+    },
+    {
+     "von": 1990,
+     "bis": 2001,
+     "label": "1990 bis 2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2015,
+     "label": "2002 bis 2015"
+    },
+    {
+     "von": 2016,
+     "bis": 2019,
+     "label": "2016 bis 2019"
+    },
+    {
+     "von": 2020,
+     "bis": 2021,
+     "label": "2020 bis 31.10.2021"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 45,
+     "bis_inkl": false,
+     "label": "unter 45 m²"
+    },
+    {
+     "von": 45,
+     "bis": 65,
+     "bis_inkl": false,
+     "label": "45 bis unter 65 m²"
+    },
+    {
+     "von": 65,
+     "bis": 80,
+     "bis_inkl": false,
+     "label": "65 bis unter 80 m²"
+    },
+    {
+     "von": 80,
+     "bis": null,
+     "label": "80 m² und mehr"
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "standard",
+     "label": "ohne Einhaltung EnEV 2002 bzw. ohne Aufzug",
+     "standard": true
+    },
+    {
+     "schluessel": "mit_enev",
+     "label": "Gesamtobjekt erfüllt EnEV 2002 (unterschieden bis Baujahr 1989)",
+     "aliase": [
+      "enev",
+      "enev 2002"
+     ]
+    },
+    {
+     "schluessel": "mit_aufzug",
+     "label": "mit Aufzug (unterschieden 1990 bis 2001)",
+     "aliase": [
+      "aufzug"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "unten": 6.41,
+    "mittel": 7.14,
+    "oben": 8,
+    "seite": "8"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 0,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.41,
+    "mittel": 7.14,
+    "oben": 8,
+    "seite": "8"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 6.41,
+    "mittel": 7.14,
+    "oben": 8,
+    "seite": "8"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.41,
+    "mittel": 7.14,
+    "oben": 8,
+    "seite": "8"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 6,
+    "mittel": 7.11,
+    "oben": 7.9,
+    "seite": "8"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 6,
+    "mittel": 7.11,
+    "oben": 7.9,
+    "seite": "8"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 6,
+    "mittel": 7.11,
+    "oben": 7.9,
+    "seite": "8"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 6,
+    "mittel": 7.11,
+    "oben": 7.9,
+    "seite": "8"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 6,
+    "mittel": 6.2,
+    "oben": 6.66,
+    "seite": "8"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 6,
+    "mittel": 6.2,
+    "oben": 6.66,
+    "seite": "8"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 6,
+    "mittel": 6.26,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 6,
+    "mittel": 6.26,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 6,
+    "mittel": 6.26,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 6,
+    "mittel": 6.26,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "C1",
+    "baujahr": 2,
+    "wfl": 0,
+    "ausstattung": "mit_enev",
+    "unten": 7.5,
+    "mittel": 7.5,
+    "oben": 7.5,
+    "seite": "8"
+   },
+   {
+    "feld": "C2",
+    "baujahr": 2,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 5.87,
+    "mittel": 6.14,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "C2",
+    "baujahr": 2,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.87,
+    "mittel": 6.14,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 5.75,
+    "mittel": 6.3,
+    "oben": 6.35,
+    "seite": "8"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.75,
+    "mittel": 6.3,
+    "oben": 6.35,
+    "seite": "8"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 5.75,
+    "mittel": 6.3,
+    "oben": 6.35,
+    "seite": "8"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.75,
+    "mittel": 6.3,
+    "oben": 6.35,
+    "seite": "8"
+   },
+   {
+    "feld": "D1",
+    "baujahr": 3,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "unten": 6.16,
+    "mittel": 6.42,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "D1",
+    "baujahr": 3,
+    "wfl": 0,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.16,
+    "mittel": 6.42,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 5.91,
+    "mittel": 6.2,
+    "oben": 6.66,
+    "seite": "8"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.91,
+    "mittel": 6.2,
+    "oben": 6.66,
+    "seite": "8"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 6.12,
+    "mittel": 6.74,
+    "oben": 7.54,
+    "seite": "8"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.12,
+    "mittel": 6.74,
+    "oben": 7.54,
+    "seite": "8"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 6.12,
+    "mittel": 6.74,
+    "oben": 7.54,
+    "seite": "8"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.12,
+    "mittel": 6.74,
+    "oben": 7.54,
+    "seite": "8"
+   },
+   {
+    "feld": "E1",
+    "baujahr": 4,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "unten": 6.07,
+    "mittel": 6.45,
+    "oben": 6.83,
+    "seite": "8"
+   },
+   {
+    "feld": "E1",
+    "baujahr": 4,
+    "wfl": 0,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.07,
+    "mittel": 6.45,
+    "oben": 6.83,
+    "seite": "8"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 0,
+    "ausstattung": "mit_enev",
+    "unten": 6.7,
+    "mittel": 6.94,
+    "oben": 7.2,
+    "seite": "8"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 5.6,
+    "mittel": 5.81,
+    "oben": 6,
+    "seite": "8"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.6,
+    "mittel": 5.81,
+    "oben": 6,
+    "seite": "8"
+   },
+   {
+    "feld": "E4",
+    "baujahr": 4,
+    "wfl": 1,
+    "ausstattung": "mit_enev",
+    "unten": 6.2,
+    "mittel": 6.49,
+    "oben": 6.8,
+    "seite": "8"
+   },
+   {
+    "feld": "E5",
+    "baujahr": 4,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 5.43,
+    "mittel": 5.62,
+    "oben": 5.84,
+    "seite": "8"
+   },
+   {
+    "feld": "E5",
+    "baujahr": 4,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.43,
+    "mittel": 5.62,
+    "oben": 5.84,
+    "seite": "8"
+   },
+   {
+    "feld": "E5",
+    "baujahr": 4,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 5.43,
+    "mittel": 5.62,
+    "oben": 5.84,
+    "seite": "8"
+   },
+   {
+    "feld": "E5",
+    "baujahr": 4,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 5.43,
+    "mittel": 5.62,
+    "oben": 5.84,
+    "seite": "8"
+   },
+   {
+    "feld": "E6",
+    "baujahr": 4,
+    "wfl": 2,
+    "ausstattung": "mit_enev",
+    "unten": 5.79,
+    "mittel": 6.12,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "E6",
+    "baujahr": 4,
+    "wfl": 3,
+    "ausstattung": "mit_enev",
+    "unten": 5.79,
+    "mittel": 6.12,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "feld": "F1",
+    "baujahr": 5,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "unten": 6.08,
+    "mittel": 6.69,
+    "oben": 7.08,
+    "seite": "8"
+   },
+   {
+    "feld": "F1",
+    "baujahr": 5,
+    "wfl": 1,
+    "ausstattung": "mit_enev",
+    "unten": 6.08,
+    "mittel": 6.69,
+    "oben": 7.08,
+    "seite": "8"
+   },
+   {
+    "feld": "F1",
+    "baujahr": 5,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "unten": 6.08,
+    "mittel": 6.69,
+    "oben": 7.08,
+    "seite": "8"
+   },
+   {
+    "feld": "F1",
+    "baujahr": 5,
+    "wfl": 2,
+    "ausstattung": "mit_enev",
+    "unten": 6.08,
+    "mittel": 6.69,
+    "oben": 7.08,
+    "seite": "8"
+   },
+   {
+    "feld": "F2",
+    "baujahr": 5,
+    "wfl": 1,
+    "ausstattung": "mit_aufzug",
+    "unten": 7.19,
+    "mittel": 7.91,
+    "oben": 8.71,
+    "seite": "8"
+   },
+   {
+    "feld": "F2",
+    "baujahr": 5,
+    "wfl": 2,
+    "ausstattung": "mit_aufzug",
+    "unten": 7.19,
+    "mittel": 7.91,
+    "oben": 8.71,
+    "seite": "8"
+   },
+   {
+    "feld": "F3",
+    "baujahr": 5,
+    "wfl": 3,
+    "ausstattung": "standard",
+    "unten": 5.8,
+    "mittel": 6.65,
+    "oben": 7,
+    "seite": "8"
+   },
+   {
+    "feld": "F3",
+    "baujahr": 5,
+    "wfl": 3,
+    "ausstattung": "mit_enev",
+    "unten": 5.8,
+    "mittel": 6.65,
+    "oben": 7,
+    "seite": "8"
+   },
+   {
+    "feld": "F4",
+    "baujahr": 5,
+    "wfl": 3,
+    "ausstattung": "mit_aufzug",
+    "unten": 6.91,
+    "mittel": 7.99,
+    "oben": 9.23,
+    "seite": "8"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 0,
+    "unten": 8,
+    "mittel": 8.36,
+    "oben": 9.25,
+    "seite": "8"
+   },
+   {
+    "feld": "G2",
+    "baujahr": 6,
+    "wfl": 1,
+    "unten": 8.85,
+    "mittel": 9.21,
+    "oben": 10,
+    "seite": "8"
+   },
+   {
+    "feld": "G2",
+    "baujahr": 6,
+    "wfl": 2,
+    "unten": 8.85,
+    "mittel": 9.21,
+    "oben": 10,
+    "seite": "8"
+   },
+   {
+    "feld": "H1",
+    "baujahr": 7,
+    "wfl": 1,
+    "unten": 8.85,
+    "mittel": 10.3,
+    "oben": 11.67,
+    "seite": "8"
+   },
+   {
+    "feld": "H1",
+    "baujahr": 7,
+    "wfl": 2,
+    "unten": 8.85,
+    "mittel": 10.3,
+    "oben": 11.67,
+    "seite": "8"
+   },
+   {
+    "feld": "H2",
+    "baujahr": 7,
+    "wfl": 3,
+    "unten": 9.1,
+    "mittel": 10.49,
+    "oben": 11.52,
+    "seite": "8"
+   },
+   {
+    "feld": "I1",
+    "baujahr": 8,
+    "wfl": 1,
+    "unten": 12.43,
+    "mittel": 12.83,
+    "oben": 13.11,
+    "seite": "8"
+   },
+   {
+    "feld": "I1",
+    "baujahr": 8,
+    "wfl": 2,
+    "unten": 12.43,
+    "mittel": 12.83,
+    "oben": 13.11,
+    "seite": "8"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1985,
+    "wfl": 55
+   },
+   "erwartet": {
+    "unten": 5.6,
+    "mittel": 5.81,
+    "oben": 6
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld E3: 1980 bis 1989, vollsaniert ohne EnEV 2002, 45 bis unter 65 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1985,
+    "wfl": 55,
+    "ausstattung": "mit_enev"
+   },
+   "erwartet": {
+    "unten": 6.2,
+    "mittel": 6.49,
+    "oben": 6.8
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld E4: wie E3, mit Einhaltung EnEV 2002"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 90,
+    "ausstattung": "mit_aufzug"
+   },
+   "erwartet": {
+    "unten": 6.91,
+    "mittel": 7.99,
+    "oben": 9.23
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld F4: 1990 bis 2001, 80 m² und mehr, mit Aufzug"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2018,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 8.85,
+    "mittel": 10.3,
+    "oben": 11.67
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld H1: 2016 bis 2019, 45 bis unter 80 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 40
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "1949 bis 1960 unter 45 m² führt die Tabelle nicht"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2023,
+    "wfl": 60
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahr nach 31.10.2021 führt die Tabelle nicht"
+  }
+ ]
+}

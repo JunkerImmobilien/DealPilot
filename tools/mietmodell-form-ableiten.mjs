@@ -24,7 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { staedte, messen, med, KAL_ORDNER } from './mietmodell-regional-ableiten.mjs';
+import { staedte, messen, med, KAL_ORDNER, mittelwert, AUSREISSER_LISTE } from './mietmodell-regional-ableiten.mjs';   /* M8 · mittelwert mit kalibrierung_merkmale */
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MS = path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel');
@@ -44,11 +44,6 @@ function werteDatei(ags) {
   for (const d of [path.join(MS, 'werte'), KAL_ORDNER]) { const f = path.join(d, ags + '.json'); if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8')); }
   return null;
 }
-function mittelwert(w, bj, wfl) {
-  let r = mietspiegelWerteFuer(w, { baujahr: bj, wfl }); if (r.mittel > 0) return r.mittel;
-  for (const l of ['normal', 'mittel']) { r = mietspiegelWerteFuer(w, { baujahr: bj, wfl, lage: l }); if (r.mittel > 0) return r.mittel; }
-  return null;
-}
 const STD_BJ = [1955, 1965, 1975, 1985, 1995, 2005], STD_WFL = [50, 70, 90];
 /** Punkte je Stadt: dichtes Raster plus Standardraster (std: true) */
 export function punkteAlle(erg) {
@@ -60,7 +55,7 @@ export function punkteAlle(erg) {
       const ms = mittelwert(w, bj, wfl); if (!(ms > 0)) return;
       const b = zensusBlock(z, bj, wfl, {}); if (!(b.gesamt > 0)) return;
       const zb = b.baujahr ? b.baujahr.wert : b.gesamt, zfl = b.flaeche ? b.flaeche.wert : b.gesamt;
-      P.push({ fam: s.familie, ags: s.ags, std, bj, wfl, ms, g: b.gesamt, zfl, basis: zb * zfl / b.gesamt,
+      P.push({ fam: s.familie, ags: s.ags, std, aus: !!s.ausreisser,   /* M8 */ bj, wfl, ms, g: b.gesamt, zfl, basis: zb * zfl / b.gesamt,
         kl: (b.baujahr ? b.baujahr.code : '-') + '|' + (b.flaeche ? b.flaeche.code : '-'), f: je.s.f, q: s.q });
     };
     for (let bj = 1950; bj <= 2018; bj += 2) for (let wfl = 35; wfl <= 120; wfl += 5) add(bj, wfl, false);
@@ -70,7 +65,7 @@ export function punkteAlle(erg) {
 }
 /** Formparameter aus Trainingspunkten (alle außer einer Familie) */
 function lernen(P, beta, mitKlasse, ohne) {
-  const tr = ohne == null ? P : P.filter((p) => p.fam !== ohne);
+  const tr = (ohne == null ? P : P.filter((p) => p.fam !== ohne)).filter((p) => !p.aus);   /* M8 · Ausreißer lernen nicht mit */
   const pw = (p) => Math.pow(p.zfl / p.g, beta - 1);
   const c = {};
   if (mitKlasse) {
@@ -84,7 +79,9 @@ function lernen(P, beta, mitKlasse, ohne) {
 const anwenden = (m, p) => p.basis * p.f * Math.pow(p.zfl / p.g, m.beta - 1) * (m.c[p.kl] || 1) / m.k;
 function guete(P, pred) {
   const kz = (flt) => { const e = P.filter(flt).map((p) => Math.abs(pred(p) / p.ms - 1) * 100); return { n: e.length, median_pct: r2(med(e)), mittel_pct: r2(e.reduce((a, b) => a + b, 0) / e.length), anteil_5_pct: Math.round(e.filter((x) => x < 5).length / e.length * 100) }; };
-  return { dicht: kz((p) => !p.std), standard: kz((p) => p.std), normwohnung: kz((p) => p.std && p.bj === 1975 && p.wfl === 70) };
+  const oa = (p) => !AUSREISSER_LISTE.includes(p.ags);   /* M8 · dieselbe Menge vorher/nachher */
+  return { dicht: kz((p) => !p.std), standard: kz((p) => p.std), normwohnung: kz((p) => p.std && p.bj === 1975 && p.wfl === 70),
+    ohne_ausreisser: { dicht: kz((p) => !p.std && oa(p)), standard: kz((p) => p.std && oa(p)), normwohnung: kz((p) => p.std && p.bj === 1975 && p.wfl === 70 && oa(p)) } };
 }
 export function ableiten(alle, fb) {
   const erg = messen(alle, fb);
