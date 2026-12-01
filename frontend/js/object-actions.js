@@ -60,6 +60,8 @@
     ze_stp_monat:'qc_nkm_stp', ze_kueche_monat:'qc_nkm_kueche', ze_sonst_monat:'qc_nkm_sonst',
     /* v5600g · Käuferprovision aus dem Exposé: im Quick-Check fehlte die Zuordnung, er rechnete immer mit dem Profilsatz */
     makler_p:'qc_makler_import',
+    /* v5600i · Wohneinheiten: ohne Zuordnung rechnete der Quick-Check die Verwaltung mit 1 Einheit (MFH Wolfenbüttel: 367 € statt 5 × 367 €) */
+    einheiten:'qc_einheiten',
     /* v3339 · Stellplaetze/Garagen der Mieterliste (_merged.ze, v3029-import) gingen nur ans spaetere Objekt,
        der Quick-Check rechnete ohne sie: Am Quittengarten 12 zeigte dort 4.240 statt 4.480 EUR/Monat,
        DSCR 1,16 statt 1,21. Als Mieten-Einzelposten kommen sie in die Summe qc_nkm (mieteAddUp) und
@@ -2307,6 +2309,10 @@
            dort vorgehakt. Bei ETW/Einzelwohnung bleibt es beim aktiven Anstoßen (v3088a). */
         var _ganzesHaus = /^(MFH|WGH|ZFH)$/.test(ktx.objart || '');
         var _vorher = _merged[z.feld];
+        /* v5600h · Marcel 01.12.2026: der Energieausweis nennt „Anzahl der Wohnungen 5“, gelesen wurden 8 - und die 8
+           ersetzten vorgehakt die 5 des Exposés. Eine abweichende Einheitenzahl wird angeboten, nie still übernommen. */
+        var _einhStreit = z.feld === 'einheiten' && _vorher && _vorher.raw != null && numDe(_vorher.raw) > 0 && numDe(_vorher.raw) !== numDe(z.neu);
+        if (_einhStreit) { _importHinweise.push((t.label || 'Eine Unterlage') + ' nennt ' + z.anzeige + ' Wohneinheiten, ' + (_vorher.source || 'das Exposé') + ' ' + _vorher.value + '. Übernommen bleibt ' + _vorher.value + ', bitte prüfen.'); return; }
         _merged[z.feld] = { nurAktiv: t.typ === 'hausgeld' && !_ganzesHaus, label: z.wort, value: z.anzeige, raw: z.neu, source: t.label || 'Dokument', kind: z.feld === 'ds2_energie' ? 'select' : 'input', herleitung: z.herleitung, einheit: z.einheit, ort: z.ort, typ: t.typ };
         _abweichungMerken(z.feld, _vorher, t.label || 'Unterlage');
         /* v3951 · Paket V5: Feld mit ViVi verknuepft. Weicht die Unterlage ab, nie vorgehakt, dritte Spalte „laut ViVi“ */
@@ -2387,7 +2393,7 @@
          Zimmer“, die Lesung erfand daraus 8 Einheiten zu 530/500 € (Summe 4.120 statt 4.240 €). Beide
          Listen hatten 14 Zeilen mit Miete - Gleichstand, und das Exposé lag vorn. */
       var punkte = (t.typ === 'mietaufstellung' && !t.ausExpose ? 1e6 : 0) + miete * 1000 + l.length;
-      if (punkte > bestPunkte) { best = l; bestPunkte = punkte; best._summeListe = numDe((t.extracted || {}).summe_kaltmiete_monat_eur); best._eigeneListe = t.typ === 'mietaufstellung' && !t.ausExpose; best._quelle = t.label || 'Mieterliste'; }
+      if (punkte > bestPunkte) { best = l; bestPunkte = punkte; best._summeListe = numDe((t.extracted || {}).summe_kaltmiete_monat_eur); best._summeWfl = numDe((t.extracted || {}).summe_wfl_m2) /* v5600h */; best._eigeneListe = t.typ === 'mietaufstellung' && !t.ausExpose; best._quelle = t.label || 'Mieterliste'; }
     });
     return best;
   }
@@ -2470,7 +2476,14 @@
       }
       var _wflL = we.reduce(function (s, e) { return s + (numDe(e.wfl) || 0); }, 0);
       var _wflAlle = we.filter(function (e) { return !/stellpl|garage/i.test(String(e.nutzung || e.art || '')); }).every(function (e) { return numDe(e.wfl) > 0; });
-      if (we._eigeneListe && _wflL > 0 && _wflAlle && _merged.wfl && !_merged.wfl.typ && !_rohGleich(_merged.wfl.raw, _wflL)) {
+      /* v5600h · Marcel 01.12.2026 (MFH Wolfenbüttel): die KI las in der Mieterliste die Spalte €/m² als Fläche
+         (5,28 € → 52,8 m² statt 110 m², 7,92 € → 79,2 m²). Die Summe 290,8 m² ersetzte die richtigen 322 m² des Exposés.
+         Nennt die Liste ihre eigene Flächensumme und passen die Einheiten nicht dazu (mehr als 1 %), wird nichts
+         überschrieben, sondern gewarnt. */
+      var _wflSL = numDe(we._summeWfl) || 0;
+      var _wflPasst = !(_wflSL > 0 && _wflL > 0 && Math.abs(_wflL - _wflSL) > _wflSL * 0.01);
+      if (!_wflPasst) _importHinweise.push('Die gelesenen Flächen der Einheiten (' + fmt0(_wflL) + ' m²) passen nicht zur Summe der Mieterliste (' + fmt0(_wflSL) + ' m²). Die Wohnfläche wurde nicht übernommen. Bitte die Flächen im Fenster „Einheiten erfassen“ prüfen.');
+      if (we._eigeneListe && _wflPasst && _wflL > 0 && _wflAlle && _merged.wfl && !_merged.wfl.typ && !_rohGleich(_merged.wfl.raw, _wflL)) {
         var _wflVor = { source: _merged.wfl.source, value: _merged.wfl.value, raw: _merged.wfl.raw };
         var _wR = Math.round(_wflL * 100) / 100;
         _merged.wfl = { label: _merged.wfl.label || 'Wohnfläche', value: _anzeigeMitEinheit('wfl', _wR.toLocaleString('de-DE', { maximumFractionDigits: 2 })), raw: String(_wR), source: we._quelle, kind: 'input', typ: 'mietaufstellung',
