@@ -2411,6 +2411,12 @@
       _merged.risiken = { label: 'Bekannte Risiken', value: a.risiken_text, raw: a.risiken_text, source: 'Unterlagen', kind: 'anhaengen', ersetzt: altR,
         herleitung: (altR && istVoll.indexOf(altR) >= 0 ? 'ersetzt die Risiken des letzten Einlesens' + (ist ? ', dein eigener Text bleibt' : '') : ist ? 'wird unter deinen eigenen Text gesetzt, nichts wird ersetzt' : (a.risiken || []).length + ' Risiken aus ' + _unterlagenListe().length + ' Unterlagen') };
     }
+    /* v5610f · findet der neue Import keine belegten Risiken mehr, muss der alte Import-Block trotzdem weg */
+    if (a && !a.risiken_text) {
+      var _istV = String(($('risiken') || {}).value || '').trim(), _altR2 = String(_altA.risiken_text || '').trim();
+      if (_altR2 && _istV.indexOf(_altR2) >= 0) _merged.risiken = { label: 'Bekannte Risiken', value: 'keine belegten Risiken in den Unterlagen', raw: '', source: 'Unterlagen', kind: 'anhaengen', ersetzt: _altR2,
+        herleitung: 'entfernt die Risiken des letzten Einlesens' + (_ohneAlt(_istV, _altR2) ? ', dein eigener Text bleibt' : '') };
+    }
     if (a && a.investitionsthese) _merged.thesis = { label: 'Investitionsthese', value: a.investitionsthese, raw: a.investitionsthese, source: 'Unterlagen', kind: 'anhaengen', ersetzt: String(_altA.investitionsthese || '').trim() };
     if (a) _merged._dok_auswertung = { label: 'Auswertung der Unterlagen', value: 'in der Pilot-Analyse, Reiter „Unterlagen & WEG“', raw: 1, source: 'Unterlagen', kind: 'merken' };
     var we = _einheitenListe();
@@ -3510,7 +3516,7 @@
       var alt = String(ta.value || '').trim(), neu = String(it.raw || '').trim();
       /* v5610f · Block des letzten Imports ersetzen statt stapeln */
       if (it.ersetzt && alt.indexOf(it.ersetzt) >= 0) alt = alt.split(it.ersetzt).join('').replace(/(^|\n)Aus den Unterlagen:\s*(\n|$)/g, '$1').trim();
-      if (!neu || alt.indexOf(neu) >= 0) { if (alt !== String(ta.value || '').trim()) { ta.value = alt ? alt + '\n\n' + neu : neu; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} return 'text'; } return null; }
+      if (!neu || alt.indexOf(neu) >= 0) { if (alt !== String(ta.value || '').trim()) { ta.value = neu && alt.indexOf(neu) < 0 ? (alt ? alt + '\n\n' + neu : neu) : alt; try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} return 'text'; } return null; }
       ta.value = alt ? alt + '\n\n' + (id === 'risiken' ? 'Aus den Unterlagen:\n' : '') + neu : neu;
       try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       return 'text';
