@@ -374,6 +374,8 @@ function buildPrompt(payload, opts) {
 
   // Kennzahlen sicher formatieren
   const fmtPct = (v, dec) => v == null ? '–' : (v * (Math.abs(v) > 1 ? 1 : 100)).toFixed(dec || 1) + ' %';
+  /* v5610e · Werte, die sicher schon in Prozent kommen (Rendite, Steigerung p. a.): ohne Raten der Einheit. fmtPct machte aus 1,0 % Mietsteigerung 100 % */
+  const fmtProz = (v, dec) => (v == null || !isFinite(Number(v))) ? '–' : Number(v).toFixed(dec || 1) + ' %';
   const fmtNum = (v, dec) => v == null ? '–' : Number(v).toFixed(dec || 2);
   const fmtEur = (v) => v == null ? '–' : Math.round(Number(v)).toLocaleString('de-DE') + ' €';
 
@@ -384,8 +386,8 @@ function buildPrompt(payload, opts) {
   const dscrScore = ds.dscr_score != null ? ds.dscr_score : '–';
   const potScore  = ds.potenzial_score != null ? ds.potenzial_score : '–';
   const potDesc   = ds.potenzial_desc || (
-    'Wertsteigerung ' + fmtPct(o.wertstg_pct, 1) +
-    ', Mietsteigerung ' + fmtPct(o.mietstg_pct, 1)
+    'Wertsteigerung ' + fmtProz(o.wertstg_pct, 1) +
+    ', Mietsteigerung ' + fmtProz(o.mietstg_pct, 1)
   );
 
   const ortLine = [o.str, o.hnr, o.plz, o.ort].filter(Boolean).join(' ');
@@ -1185,7 +1187,7 @@ function buildPrompt(payload, opts) {
     '- Score: ' + cfScore + ' / 100',
     '',
     'Rendite (NMR):',
-    '- Prozent: ' + fmtPct(k.nmy, 2),
+    '- Prozent: ' + fmtProz(k.nmy, 2),
     '- Score: ' + rdScore + ' / 100',
     '',
     'LTV (Loan to Value):',
@@ -1205,7 +1207,7 @@ function buildPrompt(payload, opts) {
     '- Beschreibung: ' + potDesc,
     '- Score: ' + potScore + ' / 100',
     '',
-    'Bruttomietrendite: ' + fmtPct(k.bmy, 2),
+    'Bruttomietrendite: ' + fmtProz(k.bmy, 2),
     'Kaufpreis: ' + fmtEur(k.kp),
     /* v4300 · Marcel 24.11.2026: der Wert, von dem die App Wertentwicklung, Vermoegen und Exit rechnet (calc.js wert_basis,
        Einstellung des Nutzers). Er gehoert in die Einordnung des Kaufpreises, die Gesamtbewertung und „Was jetzt zu tun ist“. */
@@ -1233,7 +1235,9 @@ function buildPrompt(payload, opts) {
        k.em, das Equity Multiple (Vermoegenszuwachs / Eigenkapital, ein Vielfaches).
        Gemessen (Rechenwege-Pruefer 22.10.2026, Fund 12) an 2026-1054. Die
        EK-Rendite (k.ekr, p. a. vor Steuern) reist seit v2832 eigens mit. */
-    k.ekr != null && isFinite(Number(k.ekr)) ? 'Eigenkapitalrendite (EK-Rendite, p. a. vor Steuern): ' + fmtPct(Number(k.ekr), 1) : '',
+    /* v5610e · k.ekr kommt IMMER in Prozent (calc.js ekr = cf_op / ekv * 100). fmtPct rät die Einheit (|v| <= 1 gilt als Anteil)
+       und machte aus −0,115 % „−11,5 %“ (Investment-PDF Wolfenbüttel 01.12.2026, Gesamtbewertung). Hier ohne Raten. */
+    k.ekr != null && isFinite(Number(k.ekr)) ? 'Eigenkapitalrendite (EK-Rendite, p. a. vor Steuern): ' + Number(k.ekr).toFixed(1) + ' %' : '',
     'Equity Multiple (Vermögenszuwachs über die Haltedauer / Eigenkapital): ' + (k.em == null ? '–' : (!isFinite(k.em) ? 'unendlich — no-money-down (Kaufpreis & Kaufnebenkosten voll fremdfinanziert)' : Number(k.em).toFixed(1).replace('.', ',') + '-fach')),
     f.d1z_pct != null ? 'Sollzins D1: ' + Number(f.d1z_pct).toFixed(2) + ' %' : '',
     f.d1t_pct != null ? 'Tilgung D1: ' + Number(f.d1t_pct).toFixed(2) + ' %' : '',
