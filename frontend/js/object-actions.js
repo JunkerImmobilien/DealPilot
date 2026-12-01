@@ -2495,14 +2495,19 @@
          Objekt gibt es nur ein Feld Zusatzeinnahmen (ze), dort die Summe. */
       var _de2 = function (n) { return n.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €'; }, _r2 = function (n) { return String(Math.round(n * 100) / 100); };
       var _stpText = (we.stellplatzAnzahl || 0) + ' Stellplätze' + (we.garagenAnzahl ? ' (davon ' + we.garagenAnzahl + ' Garagen)' : '') + ' aus der Mieterliste';
+      /* v5600j · Marcel 01.12.2026: „Die Küche kann er erstmal drin stehen lassen … unter Anmerkung, dass man sagt, bitte nochmal
+         prüfen“. Geht die Summe der Liste OHNE Küche auf, ist offen, ob die Küchenmiete in der Kaltmiete steckt. */
+      var _kueHinweis = (kue > 0 && numDe(we._summeListe) > 0 && Math.abs(miete + stp + son - numDe(we._summeListe)) < 1)
+        ? '. Bitte prüfen: Die Summe der Liste geht ohne Küche auf, die Küchenmiete kann in der Kaltmiete enthalten sein. Beim Makler nachfragen.' : '';
+      if (kue > 0 && _kueHinweis) _importHinweise.push('Küchenmiete ' + _de2(kue) + ' aus der Mieterliste: Die Summe der Liste geht ohne Küche auf. Bitte prüfen, ob sie in der Kaltmiete enthalten ist (beim Makler nachfragen).');
       if (_qcMode) {
         if (stp > 0) _merged.ze_stp = { label: 'Miete Stellplätze / Monat', value: _de2(stp), raw: _r2(stp), source: 'Mieterliste', kind: 'input', herleitung: _stpText };
-        if (kue > 0) _merged.ze_kueche = { label: 'Miete Küchen / Monat', value: _de2(kue), raw: _r2(kue), source: 'Mieterliste', kind: 'input', herleitung: (we.kuecheAnzahl || 0) + ' Einheiten mit Küchenmiete aus der Mieterliste' };
+        if (kue > 0) _merged.ze_kueche = { label: 'Miete Küchen / Monat', value: _de2(kue), raw: _r2(kue), source: 'Mieterliste', kind: 'input', herleitung: (we.kuecheAnzahl || 0) + ' Einheiten mit Küchenmiete aus der Mieterliste' + _kueHinweis };
         if (son > 0) _merged.ze_sonst = { label: 'Sonstige Einnahmen / Monat', value: _de2(son), raw: _r2(son), source: 'Mieterliste', kind: 'input', herleitung: (we.sonstAnzahl || 0) + ' Keller u. a. aus der Mieterliste' };   /* v3671 */
       } else if (stp + kue + son > 0) {
         /* v3670 · im Objekt mit Aufteilung (ze_teile): Stellplatz und Kueche getrennt, ze = Summe · v3671: Keller unter Sonstiges */
         _merged.ze = { label: 'Zusätzliche Einnahmen / Monat (' + [stp > 0 ? 'Stellplätze' : '', kue > 0 ? 'Küchen' : '', son > 0 ? 'Sonstiges' : ''].filter(Boolean).join(', ') + ')', value: _de2(stp + kue + son), raw: _r2(stp + kue + son), source: 'Mieterliste', kind: 'ze_teile', teile: { stp: stp, kueche: kue, sonst: son },
-          herleitung: [stp > 0 ? _stpText + ' ' + _de2(stp) : '', kue > 0 ? (we.kuecheAnzahl || 0) + ' Küchen ' + _de2(kue) : '', son > 0 ? (we.sonstAnzahl || 0) + ' Keller u. a. ' + _de2(son) : ''].filter(Boolean).join(' · ') };
+          herleitung: [stp > 0 ? _stpText + ' ' + _de2(stp) : '', kue > 0 ? (we.kuecheAnzahl || 0) + ' Küchen ' + _de2(kue) + _kueHinweis : '', son > 0 ? (we.sonstAnzahl || 0) + ' Keller u. a. ' + _de2(son) : ''].filter(Boolean).join(' · ') };
       }
       /* v3671 · Marcel 17.11.2026 („ja los“): die ANZAHL der vermieteten Garagen und Stellplätze der Liste geht ins Objekt,
          damit der Marktbericht ihre Bewirtschaftungskosten je Stück ansetzt (Anlage 3 ImmoWertV). Gezählt sind nur vermietete

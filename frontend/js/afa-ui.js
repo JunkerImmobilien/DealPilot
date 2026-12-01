@@ -79,6 +79,35 @@
   }
   window.afaCheck1925 = afaCheck1925;
 
+  /* v5600j · Marcel 01.12.2026: „da wo wir 2,5 Prozent AfA haben, soll er das auch automatisch setzen“.
+     Wird das Baujahr EINGETRAGEN oder GEÄNDERT (Eingabe, Import, Quick-Check-Übernahme) und liegt es vor 1925,
+     springt die Auswahl von 2,0 % auf 2,5 %. Nie beim blossen Laden eines Objekts: gespeicherte Objekte
+     (z. B. Demo Bismarckstr. 27, bewusst 2,0 %) bleiben, wie sie sind; dort bleibt die Warnung oben.
+     Nur der Fall 2,0 → 2,5; ein eigener Satz (data-eigen) oder ein anderer gewählter Satz bleibt stehen. */
+  function afaAutoFertigstellung() {
+    var sel = $('afa_satz'), bjEl = $('baujahr');
+    if (!sel || !bjEl || !window.Afa || typeof window.Afa.linearNachFertigstellung !== 'function') return false;
+    var soll = window.Afa.linearNachFertigstellung(bjEl.value);
+    if (!soll || soll.buchst !== 'c') return false;
+    var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    if (opt && opt.hasAttribute && opt.hasAttribute('data-eigen')) return false;
+    if (Math.abs(parseFloat(String(sel.value).replace(',', '.')) - 2.0) > 1e-9) return false;
+    if (![].some.call(sel.options || [], function (o) { return o.value === '2.5'; })) return false;
+    sel.value = '2.5';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+  window.afaAutoFertigstellung = afaAutoFertigstellung;
+  function afaAutoBinden() {
+    var bjEl = $('baujahr');
+    if (!bjEl || bjEl._afaAuto) return;
+    bjEl._afaAuto = 1;
+    var lauf = function () { if (/^\d{4}$/.test(String(bjEl.value || '').trim())) afaAutoFertigstellung(); };
+    bjEl.addEventListener('change', lauf);
+    bjEl.addEventListener('input', lauf);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', afaAutoBinden); else afaAutoBinden();
+
   window.afaCheckNeubauHint = function () {
     try { afaCheck1925(); } catch (e) {}   /* v3480 · vor dem Ausblende-Ausstieg darunter */
     var hint = $('afa-neubau-hint');
