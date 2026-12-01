@@ -1509,7 +1509,7 @@ export const CrossCheckService = {
       _band.unten_qm = Math.round(_band.anker_qm * (1 - _mTolPct / 100) * 100) / 100;
       _band.oben_qm = Math.round(_band.anker_qm * (1 + _mTolPct / 100) * 100) / 100;
       _band.faktor_oben = 1 + _mTolPct / 100; _band.band_pct = _mTolPct;
-      _band.modell_toleranz = { pct: _mTolPct, ebene: _mEbene, wortlaut: _mAns.rohertrag || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
+      _band.modell_toleranz = { pct: _mTolPct, ebene: _mEbene, wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
       _band.regel = _band.anker_etikett + ' ± ' + String(_mTolPct).replace('.', ',') + ' % (Modell des Gutachterausschusses, Prüfung über das ganze Objekt)';
     }
     const _mnb = mieteNachBand(_istQm, _band, _refQm);   /* v2488 · eine Regel, auch je Wohnung */
@@ -1601,7 +1601,7 @@ export const CrossCheckService = {
       const innerhalb = abw != null && Math.abs(abw) < _mTolPct;
       _modellRoh = { toleranz_pct: _mTolPct, ebene: 'objekt', ist_jahr: istS, markt_jahr: mktS,
                      abw_pct: abw != null ? Math.round(abw * 10) / 10 : null, innerhalb,
-                     wortlaut: _mAns.rohertrag || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
+                     wortlaut: _mAns.rohertrag || _mAns.miete || _mAns.mietdefinition || null, beleg: _mAns.rohertrag_pruefebene_beleg || null };
       v.forEach((z) => {
         z.herkunft_je_wohnung = z.herkunft;
         if (innerhalb) { z.jahr = z.ist_jahr; z.qm = z.ist_qm; z.differenz_jahr = 0; z.herkunft = 'ist_im_band'; }
