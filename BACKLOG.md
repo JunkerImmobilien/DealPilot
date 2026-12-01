@@ -4957,6 +4957,8 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **01.12.2026 · v5630 Newsletter-Einwilligung (Prod e5e087c11):** Häkchen bei der Registrierung kommt an (vorher still verworfen), Double-Opt-in, Abmeldelink mit List-Unsubscribe, Schalter in Einstellungen, Werbesperre im Betriebsmodus, Admin-Vorlage Black Week. Prüfer newsletter-einwilligung-pruefen 51/51. Offen: 0 Empfänger, Versand nur durch Marcel.
+
 - **30.11.2026 · W- Wunsch Portfolio-Strategie, erledigt · v5450a2 Angebotswert immer daneben (Prod 1.0.281):** Feld `angebotswert` in `cross_check`, GET /objects/history und Schnittstelle `marktbericht.verlauf[]`, auch neben amtlichem Wert, mit Abweichung zum amtlichen und zum führenden Wert. Führendes Verfahren unverändert. Commits staging `efc4c4d86`, Prod `5a705921a` + `8d174ba87`. Offen bei Marcel: Zeile zur Plausibilisierung im Profi-Bericht ja/nein.
 
 - **30.11.2026 · v5370f6 bis v5370f6e (F6, Staging):** DSCR in „Das Wichtigste“ aus dem Kern, ViVi-Euro mit 2 Stellen, fällige Staffelstufen werden Ist (§ 557a BGB, Index nicht), nächste Erhöhung auf den zulässigen Wert, vivi-pruefen unter Windows grün, Erbbaurecht-Rechenweg im PDF in ganzen Euro, Profi ohne doppeltes „je Jahr“. Commits b21e21558 bis 3751c48d9. Offen: Staffel bei Einzelobjekten ohne Einheitenliste.

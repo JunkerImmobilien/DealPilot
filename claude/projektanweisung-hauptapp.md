@@ -46392,3 +46392,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging a0c310e2d, main d99e04aa0 (commit-tree, 18 Dateien), Rückmerge c5a2769e8.
 - **Nachweis:** Leave-one-Familie-out dicht 7,38 → 6,85 %, Standard 6,24 → 6,15 %. mietmodell-, dhh-, hauscheck-, mietanker-, mietpotenzial-, mietspiegel-werte-, wertermittlung-, einzelcheck-pruefen RC 0. Route auf Staging und Prod: Rechenweg zeigt „Formkorrektur DealPilot-Mietmodell × …“ (Biberbach 7,79, Hildesheim 7,21, Stuttgart 10,00 €/m²).
 - **Rest:** 40 Speicherverbot-Mietspiegel ungelesen, Ausreißer Zirndorf/Cuxhaven/Bremen weiter in der Kalibrierung (Entscheidung offen).
+
+
+## Rollout-Journal · 01.12.2026 spätabends — v5630 Newsletter-Einwilligung, Vorlage Black Week
+
+- **Was:** Häkchen bei der Registrierung wird gespeichert und mit Wortlaut protokolliert (vorher von zod verworfen), Double-Opt-in über den Bestätigungslink, Newsletter nur an Einwilligung plus bestätigte Adresse, signierter Abmeldelink mit List-Unsubscribe, Schalter in Einstellungen › Account, Werbesperre im Betriebsmodus, Admin-Vorlage Black Week (nicht gesendet), Datenschutz 1.11.
+- **Commit:** staging 1df6f8118, 2758ba88e, cccdf185e · Prod e5e087c11 (nur eigene Dateien, ohne Frontend-Konstanten), Rückmerge 140766258.
+- **Nachweis:** newsletter-einwilligung-pruefen 51/51 mit --live auf Staging, buster-ebenen sauber, Staging im Browser: Häkchen nicht vorausgewählt, Schalter ein/aus mit Server-Stand. Prod: Backup haupt-20261201-1939-vor-v5630 (7,4 MB), Abmelderoute 200 (Vorschau) / 400 (falsche Signatur), Buster v5630/v5630b ausgeliefert.
+- **Rest:** 0 Empfänger auf Prod. Admin-Vorlage nur ohne Admin-Anmeldung geprüft.
