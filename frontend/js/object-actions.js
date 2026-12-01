@@ -58,6 +58,8 @@
     d1z:'qc_zins', d1t:'qc_tilg', ze_stp:'qc_nkm_stp', ze_kueche:'qc_nkm_kueche', ze_sonst:'qc_nkm_sonst',
     /* v3670 · die Teile der Zusatzeinnahmen im Objekt (js/ze-aufteilung.js) */
     ze_stp_monat:'qc_nkm_stp', ze_kueche_monat:'qc_nkm_kueche', ze_sonst_monat:'qc_nkm_sonst',
+    /* v5600g · Käuferprovision aus dem Exposé: im Quick-Check fehlte die Zuordnung, er rechnete immer mit dem Profilsatz */
+    makler_p:'qc_makler_import',
     /* v3339 · Stellplaetze/Garagen der Mieterliste (_merged.ze, v3029-import) gingen nur ans spaetere Objekt,
        der Quick-Check rechnete ohne sie: Am Quittengarten 12 zeigte dort 4.240 statt 4.480 EUR/Monat,
        DSCR 1,16 statt 1,21. Als Mieten-Einzelposten kommen sie in die Summe qc_nkm (mieteAddUp) und
@@ -279,11 +281,14 @@
       '.oabi-drop{border:2px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);border-radius:12px;padding:26px;text-align:center;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 4%, transparent);cursor:pointer;color:var(--ch,#2A2727)}',
       '.oabi-drop.drag{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 12%, transparent);border-color:var(--gold,#C9A84C)}',
       '.oabi-files{margin:12px 0;display:grid;gap:6px}',
+      /* v5600f · Marcel 01.12.2026 (Laptop): 90vh liess unten nur wenige Pixel, die Taskleiste verdeckte den Fuss mit „Übernehmen“ */
+      '#oabi-ov .oabi-modal{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}',
       '.oabi-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;padding:6px 10px;background:#fff;border:1px solid var(--border,#E7E2DC);border-radius:8px}',
-      '.oabi-file .nm{flex:1 1 160px;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      /* v5600f · feste Spalten (Art 170 px, Status 200 px), damit Auswahl und Status in jeder Zeile untereinander stehen (Marcel, Bild 2.png) */
+      '.oabi-file .nm{flex:1 1 0;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       /* v5600e · style.css setzt select{width:100%}: das Feld nahm die ganze Zeile, der Dateiname schrumpfte auf 0 px, Status und Ansehen liefen rechts aus dem Fenster (Marcel 01.12.2026, Bild einlesen.png) */
-      ".oabi-file select{width:auto;flex:0 0 auto;max-width:200px;font:inherit;font-size:11.5px;padding:3px 6px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff}",
-      '.oabi-st{font-size:11px;color:var(--muted,#7A7370);min-width:64px;text-align:right;flex:0 1 auto}',
+      ".oabi-file select{width:170px;flex:0 0 170px;max-width:170px;font:inherit;font-size:11.5px;padding:3px 6px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff}",
+      '.oabi-st{font-size:11px;color:var(--muted,#7A7370);flex:0 0 200px;width:200px;text-align:left;line-height:1.3}',
       '.oabi-einzeln{font:inherit;font-size:11px;padding:3px 8px;border:1px solid var(--border,#E7E2DC);border-radius:6px;background:#fff;color:var(--text,#2A2727);cursor:pointer;white-space:nowrap}',   /* v3093a */
       '.oabi-tbl{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}',
       '.oabi-tbl td{padding:7px 8px;border-bottom:1px solid rgba(42,39,39,0.07)}',
@@ -2613,7 +2618,9 @@
       if (!f.photos || !f.photos.length) return;
       var a = _fileAddr(f), key = a ? _norm(a.str) + '|' + _norm(a.plz) + '|' + _norm(a.ort) : '';
       var wo = f.name + (a && a.str ? ' (' + a.str + (a.hnr ? ' ' + a.hnr : '') + ')' : '');
-      g.push({ fotos: f.photos, wo: wo, an: !konflikt || !key || key === _addrChoice });
+      /* v5600f · Marcel 01.12.2026 (Bild 1.png): der ganze Dateiname stand in der Zeile. Kurz die Art, der Name als Tooltip */
+      g.push({ fotos: f.photos, wo: wo, an: !konflikt || !key || key === _addrChoice,
+        kurz: f.type === 'expose' ? 'dem Exposé' : f.type === 'market' ? 'dem Marktbericht' : 'der Unterlage', adr: a && a.str ? a.str + (a.hnr ? ' ' + a.hnr : '') : '' });
     });
     if (!g.length && !_gesp && _importPhotos && _importPhotos.length) g.push({ fotos: _importPhotos.slice(0, 6), wo: 'PDF', an: true });
     return g;
@@ -2730,7 +2737,7 @@
       var gruppen = _fotoGruppen(addrOpts.length > 1);
       photoRow = gruppen.map(function (g, gi) {
         var thumbs = g.fotos.map(function (src) { return '<img src="' + src + '" alt="" style="width:30px;height:30px;object-fit:cover;border-radius:4px;margin-right:3px;vertical-align:middle">'; }).join('');
-        return '<tr' + (g.an ? '' : ' class="oabi-abw"') + '><td style="width:34px"><input type="checkbox" data-photos="1" data-fotogruppe="' + gi + '"' + (g.an ? ' checked' : '') + '></td><td>\uD83D\uDDBC Bilder</td><td><b>' + g.fotos.length + '</b> aus ' + escH(g.wo) + ' \u2014 in Objektfotos \u00fcbernehmen' + (g.an ? '' : ' <i>(andere Adresse)</i>') + ' ' + thumbs + '</td><td class="src">Expos\u00e9</td>';
+        return '<tr' + (g.an ? '' : ' class="oabi-abw"') + '><td style="width:34px"><input type="checkbox" data-photos="1" data-fotogruppe="' + gi + '"' + (g.an ? ' checked' : '') + '></td><td>\uD83D\uDDBC Bilder</td><td title="' + escH(g.wo) + '"><b>' + g.fotos.length + ' Fotos</b> aus ' + escH(g.kurz || g.wo) + ', in Objektfotos \u00fcbernehmen' + (g.an ? '' : ' <i>(andere Adresse' + (g.adr ? ': ' + escH(g.adr) : '') + ')</i>') + ' ' + thumbs + '</td><td class="src">Expos\u00e9</td>';
       }).join('</tr>') + '</tr>';
     }
     /* v2217 · Marcel 14.10.2026: „Werden Abweichungen bei PDFs gemeldet?"
