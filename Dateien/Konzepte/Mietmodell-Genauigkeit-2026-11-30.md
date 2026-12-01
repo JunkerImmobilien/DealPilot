@@ -180,3 +180,17 @@ Zum Vergleich der frühere Stand auf 223 Städten (Standardraster): 6,33 % (MT1)
 **Ausreißer (Ursache):** Zirndorf, Tabelle stimmt mit dem PDF, der einfache Mietspiegel liegt rund ein Drittel unter der Zensus-Bestandsmiete der Stadt. Cuxhaven/Otterndorf und Bremen: Basismiete ohne die Ausstattung einer typischen Wohnung (Heizung bzw. Bodenbelag, Dusche, Verglasung). Leipzig: echter Niveauunterschied. Noch nicht aus der Kalibrierung genommen (Entscheidung offen, siehe Bericht).
 
 **Offen:** 40 Mietspiegel mit Speicherverbot noch nicht neu gelesen (Liste in naeherung-speicherverbot.json ohne kalibrier_raster). Gemessen ist nur bis 120 m² und 1950–2018, der Exponent wirkt auch darüber.
+
+## M7 Runde 2 · alle 85 Speicherverbot-Mietspiegel und Nürnberg (01.12.2026 nachts, v5627b)
+
+Gelesen und lokal gespeichert: alle 85 Gemeinde-Mietspiegel mit Speicherverbot und Nürnberg (Broschüre 2026). Nicht lesbar, mit Grund: Magdeburg, Zwickau, Brandenburg a. d. H. (keine Normausprägung), Puchheim (Formel ohne Basistabelle), Nordhorn (nur Stadtteile), Hildesheim (kein Tabellenwerk), Passau (Bild-PDF), Friedrichshafen und Greifswald (Browser-Prüfung, nicht umgangen), Schwäbisch Gmünd (kein Dokument). Gegenprobe Runde 2: 39 von 40 auf ±1 % am alten Quotienten, Neustadt a. d. W. −6,0 % (Dokument hinter dem Link ist von 2023, am Bild bestätigt).
+
+| Messung (Leave-one-Familie-out, 309 Städte, 197 Familien) | Median | Mittel | unter 5 % | Normwohnung |
+|---|---|---|---|---|
+| dichtes Raster, ohne Formkorrektur | 7,32 % | 9,69 % | 36 % | |
+| dichtes Raster, mit Formkorrektur (beta 0,5, 48 Klassenpaare, k 0,993) | 6,81 % | 8,67 % | 38 % | |
+| Standardraster, ohne | 6,20 % | 7,83 % | 41 % | 5,31 % |
+| Standardraster, mit | 6,17 % | 7,81 % | 42 % | 5,19 % |
+| eigene Stadt mit eigenem Faktor (nicht vorhergesagt, ohne Form) | 3,45 % | 4,72 % | 64 % | 2,31 % |
+
+Exponent 0,4 bis 0,9 jeweils schlechter oder gleich (0,6: 6,82 %, 0,4: 6,83 %), übernommen bleibt 0,5. Die Ausreißer (Zirndorf, Cuxhaven/Otterndorf, Bremen, Leipzig) sind weiter in der Kalibrierung, Marcel entscheidet.

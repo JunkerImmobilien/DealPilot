@@ -14,146 +14,146 @@
  "guete_leave_one_out": {
   "a": {
    "name": "Bundesfaktor (heute)",
-   "staedte": 268,
+   "staedte": 309,
    "felder": {
-    "n": 4807,
-    "median_pct": 6.59,
-    "mittel_pct": 8.21,
-    "anteil_5_pct": 39,
+    "n": 5538,
+    "median_pct": 6.49,
+    "mittel_pct": 8.12,
+    "anteil_5_pct": 40,
     "anteil_10_pct": 70
    },
    "normwohnung": {
-    "n": 268,
-    "median_pct": 5.58,
-    "mittel_pct": 6.62,
-    "anteil_5_pct": 46,
+    "n": 309,
+    "median_pct": 5.29,
+    "mittel_pct": 6.48,
+    "anteil_5_pct": 47,
     "anteil_10_pct": 78
    }
   },
   "b": {
    "name": "regional, nur freie Mietspiegel",
-   "staedte": 268,
+   "staedte": 309,
    "felder": {
-    "n": 4807,
-    "median_pct": 6.35,
-    "mittel_pct": 8.05,
+    "n": 5538,
+    "median_pct": 6.29,
+    "mittel_pct": 7.97,
     "anteil_5_pct": 41,
-    "anteil_10_pct": 70
+    "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 268,
-    "median_pct": 5.14,
-    "mittel_pct": 6.5,
-    "anteil_5_pct": 47,
+    "n": 309,
+    "median_pct": 5.12,
+    "mittel_pct": 6.41,
+    "anteil_5_pct": 48,
     "anteil_10_pct": 80
    }
   },
   "c": {
    "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
-   "staedte": 268,
+   "staedte": 309,
    "felder": {
-    "n": 4807,
-    "median_pct": 6.35,
-    "mittel_pct": 8.09,
-    "anteil_5_pct": 40,
+    "n": 5538,
+    "median_pct": 6.3,
+    "mittel_pct": 8.01,
+    "anteil_5_pct": 41,
     "anteil_10_pct": 70
    },
    "normwohnung": {
-    "n": 268,
-    "median_pct": 5.16,
-    "mittel_pct": 6.51,
-    "anteil_5_pct": 46,
+    "n": 309,
+    "median_pct": 5.12,
+    "mittel_pct": 6.42,
+    "anteil_5_pct": 47,
     "anteil_10_pct": 79
    }
   },
   "d": {
    "name": "wie b, mit Landesstufe",
-   "staedte": 268,
+   "staedte": 309,
    "felder": {
-    "n": 4807,
-    "median_pct": 6.61,
-    "mittel_pct": 8.19,
+    "n": 5538,
+    "median_pct": 6.53,
+    "mittel_pct": 8.09,
     "anteil_5_pct": 40,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 268,
-    "median_pct": 5.2,
-    "mittel_pct": 6.75,
-    "anteil_5_pct": 45,
+    "n": 309,
+    "median_pct": 5.17,
+    "mittel_pct": 6.62,
+    "anteil_5_pct": 46,
     "anteil_10_pct": 78
    }
   },
   "s": {
    "name": "regional, frei und Quotienten aus Mietspiegeln mit Speicherverbot",
-   "staedte": 268,
+   "staedte": 309,
    "felder": {
-    "n": 4807,
-    "median_pct": 6.23,
-    "mittel_pct": 7.87,
+    "n": 5538,
+    "median_pct": 6.22,
+    "mittel_pct": 7.83,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 268,
-    "median_pct": 5.35,
-    "mittel_pct": 6.6,
-    "anteil_5_pct": 46,
-    "anteil_10_pct": 79
+    "n": 309,
+    "median_pct": 5.29,
+    "mittel_pct": 6.47,
+    "anteil_5_pct": 47,
+    "anteil_10_pct": 80
    }
   },
   "e": {
    "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
-   "staedte": 66,
+   "staedte": 107,
    "felder": {
-    "n": 1188,
-    "median_pct": 3.44,
-    "mittel_pct": 4.68,
+    "n": 1919,
+    "median_pct": 3.45,
+    "mittel_pct": 4.72,
     "anteil_5_pct": 64,
     "anteil_10_pct": 89
    },
    "normwohnung": {
-    "n": 66,
-    "median_pct": 1.92,
+    "n": 107,
+    "median_pct": 2.31,
     "mittel_pct": 3.55,
-    "anteil_5_pct": 82,
+    "anteil_5_pct": 79,
     "anteil_10_pct": 94
    }
   },
   "b_gesperrte": {
    "name": "regional nur frei, an den gesperrten Gemeinden",
-   "staedte": 66,
+   "staedte": 107,
    "felder": {
-    "n": 1188,
-    "median_pct": 6.53,
-    "mittel_pct": 7.94,
-    "anteil_5_pct": 41,
+    "n": 1919,
+    "median_pct": 6.32,
+    "mittel_pct": 7.75,
+    "anteil_5_pct": 42,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 66,
-    "median_pct": 5.3,
-    "mittel_pct": 7.31,
-    "anteil_5_pct": 47,
-    "anteil_10_pct": 76
+    "n": 107,
+    "median_pct": 5.11,
+    "mittel_pct": 6.72,
+    "anteil_5_pct": 49,
+    "anteil_10_pct": 79
    }
   },
   "a_gesperrte": {
    "name": "Bundesfaktor, an den gesperrten Gemeinden",
-   "staedte": 66,
+   "staedte": 107,
    "felder": {
-    "n": 1188,
-    "median_pct": 6.48,
-    "mittel_pct": 7.84,
-    "anteil_5_pct": 40,
+    "n": 1919,
+    "median_pct": 6.17,
+    "mittel_pct": 7.72,
+    "anteil_5_pct": 42,
     "anteil_10_pct": 72
    },
    "normwohnung": {
-    "n": 66,
-    "median_pct": 5.65,
-    "mittel_pct": 7.18,
-    "anteil_5_pct": 45,
-    "anteil_10_pct": 76
+    "n": 107,
+    "median_pct": 5.11,
+    "mittel_pct": 6.57,
+    "anteil_5_pct": 50,
+    "anteil_10_pct": 79
    }
   },
   "sv_eigene_stadt": {
@@ -347,7 +347,7 @@
     {
      "ags": "14625240",
      "gemeinde": "Hoyerswerda",
-     "q": 0.97,
+     "q": 0.969,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -1296,8 +1296,8 @@
    ]
   },
   "073": {
-   "f": 1.144,
-   "f_roh": 1.148,
+   "f": 1.123,
+   "f_roh": 1.122,
    "n": 10,
    "n_staedte": 10,
    "herkunft": [
@@ -1330,7 +1330,7 @@
     {
      "ags": "07316000",
      "gemeinde": "Neustadt an der Weinstraße",
-     "q": 1.146,
+     "q": 1.077,
      "gesperrt": true,
      "gruppe": "c",
      "speicherverbot": true
@@ -1354,7 +1354,7 @@
     {
      "ags": "07320000",
      "gemeinde": "Zweibrücken",
-     "q": 1.151,
+     "q": 1.144,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -1420,7 +1420,7 @@
     {
      "ags": "08117026",
      "gemeinde": "Göppingen",
-     "q": 1.097,
+     "q": 1.091,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -1469,7 +1469,7 @@
   },
   "082": {
    "f": 1.051,
-   "f_roh": 1.014,
+   "f_roh": 1.015,
    "n": 4,
    "n_staedte": 4,
    "herkunft": [
@@ -1492,7 +1492,7 @@
     {
      "ags": "08215108",
      "gemeinde": "Rheinstetten",
-     "q": 0.997,
+     "q": 0.992,
      "gesperrt": true,
      "gruppe": "c",
      "speicherverbot": true
@@ -1572,8 +1572,8 @@
    ]
   },
   "084": {
-   "f": 1.155,
-   "f_roh": 1.164,
+   "f": 1.152,
+   "f_roh": 1.161,
    "n": 7,
    "n_staedte": 7,
    "herkunft": [
@@ -1596,7 +1596,7 @@
     {
      "ags": "08426070",
      "gemeinde": "Laupheim",
-     "q": 1.165,
+     "q": 1.161,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -1673,7 +1673,7 @@
     {
      "ags": "09178124",
      "gemeinde": "Freising",
-     "q": 1.057,
+     "q": 1.056,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -1699,11 +1699,19 @@
    ]
   },
   "095": {
-   "f": 1.097,
-   "f_roh": 1.084,
-   "n": 4,
-   "n_staedte": 4,
+   "f": 1.114,
+   "f_roh": 1.111,
+   "n": 5,
+   "n_staedte": 5,
    "herkunft": [
+    {
+     "ags": "09564000",
+     "gemeinde": "Nürnberg",
+     "q": 1.252,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
     {
      "ags": "09565000",
      "gemeinde": "Schwabach",
@@ -1783,7 +1791,7 @@
    "text_n": 1
   },
   "14625240": {
-   "f": 0.97,
+   "f": 0.969,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -1827,7 +1835,7 @@
    "text_n": 1
   },
   "01001000": {
-   "f": 1.096,
+   "f": 1.098,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -2134,7 +2142,7 @@
    "text_n": 10
   },
   "07316000": {
-   "f": 1.146,
+   "f": 1.077,
    "gesperrt": true,
    "gruppe": "c",
    "speicherverbot": true,
@@ -2161,7 +2169,7 @@
    "text_n": 10
   },
   "07320000": {
-   "f": 1.151,
+   "f": 1.144,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -2215,7 +2223,7 @@
    "text_n": 11
   },
   "08117026": {
-   "f": 1.097,
+   "f": 1.091,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -2303,7 +2311,7 @@
    "text_n": 4
   },
   "08215108": {
-   "f": 0.997,
+   "f": 0.992,
    "gesperrt": true,
    "gruppe": "c",
    "speicherverbot": true,
@@ -2466,7 +2474,7 @@
    "text_n": 7
   },
   "08426070": {
-   "f": 1.165,
+   "f": 1.161,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -2538,7 +2546,7 @@
    "text_n": 8
   },
   "09178124": {
-   "f": 1.057,
+   "f": 1.056,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
@@ -2591,13 +2599,22 @@
    "text_n": 1
   },
   "09373147": {
-   "f": 1.129,
+   "f": 1.13,
    "gesperrt": true,
    "gruppe": "a",
    "speicherverbot": true,
    "gemeinde": "Neumarkt in der Oberpfalz",
    "text_ebene": "region",
    "text_n": 1
+  },
+  "09564000": {
+   "f": 1.252,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Nürnberg",
+   "text_ebene": "region",
+   "text_n": 5
   },
   "09565000": {
    "f": 1.134,
@@ -2606,7 +2623,7 @@
    "speicherverbot": true,
    "gemeinde": "Schwabach",
    "text_ebene": "region",
-   "text_n": 4
+   "text_n": 5
   },
   "09572132": {
    "f": 1.133,
@@ -2614,7 +2631,7 @@
    "gruppe": "a",
    "gemeinde": "Herzogenaurach",
    "text_ebene": "region",
-   "text_n": 4
+   "text_n": 5
   },
   "09574123": {
    "f": 1.111,
@@ -2623,7 +2640,7 @@
    "speicherverbot": true,
    "gemeinde": "Feucht",
    "text_ebene": "region",
-   "text_n": 4
+   "text_n": 5
   },
   "09574138": {
    "f": 1.056,
@@ -2632,7 +2649,7 @@
    "speicherverbot": true,
    "gemeinde": "Lauf a.d.Pegnitz",
    "text_ebene": "region",
-   "text_n": 4
+   "text_n": 5
   },
   "09661000": {
    "f": 1.13,

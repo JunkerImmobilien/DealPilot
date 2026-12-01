@@ -29,11 +29,14 @@ export function matrixZeilen(ags, seiten, k, opts = {}) {
   const rows = new Map();
   const zahl = opts.zahl || String.raw`\d{1,2},\d{2}`;
   const leer = String.raw`-|–|\x96`;
-  const re = new RegExp(String.raw`^\s*(?:(?:bis|unter|ab|über)\s*)?(\d{2,3})(?:,\d{1,2})?(?:\s*m\S*)?(?:\s*(?:-|–|\x96|bis)\s*(?:unter\s*|<=?\s*)?(\d{2,3})(?:,\d{1,2})?)?(?:\s*m\S*)?\**\s+((?:(?:${zahl}|${leer})\s+){${k - 1}}(?:${zahl}|${leer}))\s*$`);
+  const re = new RegExp(String.raw`^\s*(?:[A-ZÄÖÜ]{4,}\s+)?(?:(?:bis|unter|ab|über)\s*)?(\d{2,3})(?:,\d{1,2})?(?:\s*m\S*)?(?:\s*(?:-|–|\x96|bis)\s*(?:unter\s*|<=?\s*)?(\d{2,3})(?:,\d{1,2})?)?(?:\s*m\S*)?\**\s+((?:(?:${zahl}|${leer})\s+){${k - 1}}(?:${zahl}|${leer}))\s*$`);
   for (const s of seiten) { let an = !opts.ab; for (const l of (txt[s - 1] || '').split(/\r?\n/)) {
     if (!an) { if (l.includes(opts.ab)) an = true; continue; }
     if (opts.bis_text && l.includes(opts.bis_text)) break;
     const m = re.exec(l); if (!m) continue;
+    const vorn = /^\s*(bis|unter)\b/.test(l);   /* „bis 40“ = Klasse unter 40, Schlüssel 0 */
+    if (vorn && !m[2] && rows.size) { const hoch = Math.max(...[...rows.values()].map((x) => x.bis)); if (!rows.has(hoch)) rows.set(hoch, { ex: false, bis: +m[1], v: m[3].trim().split(/\s+/).map((v) => /\d/.test(v) ? +v.replace(',', '.') : null) }); continue; }   /* „bis 160“ als letzte Zeile = von der letzten Obergrenze bis 160 */
+    if (vorn && !m[2]) { if (!rows.has(0)) rows.set(0, { ex: true, bis: +m[1], v: m[3].trim().split(/\s+/).map((v) => /\d/.test(v) ? +v.replace(',', '.') : null) }); continue; }
     const n = +m[1]; if (rows.has(n)) continue;
     rows.set(n, { ex: /<|unter/.test(l.slice(0, l.indexOf(m[3]))) && !/<=/.test(l.slice(0, l.indexOf(m[3]))), bis: m[2] ? +m[2] : n, v: m[3].trim().split(/\s+/).map((v) => /\d/.test(v) ? +v.replace(',', '.') : null) });
   } }

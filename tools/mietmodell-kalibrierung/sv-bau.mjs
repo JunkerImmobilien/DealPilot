@@ -31,7 +31,7 @@ export function baue(sp) {
       r = { ...t[0], m: t[0].m.map((row, i) => [].concat(...t.map((x) => x.m[i]))) };
     } else r = matrixZeilen(sp.ags, sp.matrix.seiten, sp.bj.length, sp.matrix);
     const d = sp.matrix.runden ? 0.5 : 0;
-    sp.wfl = r.wfl.map((n, i) => [n - d, r.ex[i] ? r.bis[i] : r.bis[i] + 1 - d, false]);
+    sp.wfl = r.wfl.map((n, i) => [n - d, (r.ex[i] || r.wfl[i + 1] === r.bis[i]) ? r.bis[i] : r.bis[i] + 1 - d, false]);   /* „30-35, 35-40“: Obergrenze = nächste Untergrenze */
     if (sp.matrix.erste_offen) sp.wfl[0][0] = null;
     if (sp.matrix.letzte_offen) sp.wfl[sp.wfl.length - 1][1] = null;
     sp.m = r.m; sp.zeilen = 'wfl';
@@ -39,7 +39,7 @@ export function baue(sp) {
     sp.matrix_gelesen = r.wfl.length + ' Zeilen';
   }
   const bj = (sp.bj || []).map(kl), wfl = (sp.wfl || []).map(kl);
-  if (sp.regression && sp.regression.basis && sp.regression.basis.lesen) sp.regression.basis = { typ: 'wfl_tabelle', werte: basisLesen(sp.ags, sp.regression.basis.lesen, sp.regression.basis.bis_exklusiv) };
+  if (sp.regression && sp.regression.basis && sp.regression.basis.lesen) sp.regression.basis = { typ: 'wfl_tabelle', werte: basisLesen(sp.ags, sp.regression.basis.lesen, sp.regression.basis.bis_exklusiv, { layout: false }) };   /* Tabellenmodus: -layout verschiebt Zeilen (Flensburg, Schwabach) */
   if (sp.regression && sp.regression.basis && sp.regression.basis.einzeln) { const e = sp.regression.basis.einzeln; sp.regression.basis = { typ: 'wfl_tabelle', werte: [].concat(...[].concat(e.seite).map((s, j) => basisEinzeln(sp.ags, s, [].concat(e.von)[j], [].concat(e.bis)[j], { layout: false }))).map((x) => e.runden ? { ...x, von: x.von - 0.5, bis: x.bis - 0.5 } : x) }; }
   if (sp.regression && sp.regression.basis && sp.regression.basis.gemischt) { const e = sp.regression.basis.gemischt; sp.regression.basis = { typ: 'wfl_tabelle', werte: basisGemischt(sp.ags, e.seite, e.von, e.bis).map((x) => e.runden ? { ...x, von: x.von - 0.5, bis: x.bis - 0.5 } : x) }; }
   if (sp.regression && sp.regression.basis && sp.regression.basis.kompakt) { const k = sp.regression.basis.kompakt; sp.regression.basis = { typ: 'wfl_tabelle', werte: k.werte.map((v, i) => ({ von: k.ab + i * k.schritt, bis: k.ab + (i + 1) * k.schritt, bis_inkl: false, eur_qm: v })) }; if (k.letzte_offen) delete sp.regression.basis.werte[sp.regression.basis.werte.length - 1].bis; }

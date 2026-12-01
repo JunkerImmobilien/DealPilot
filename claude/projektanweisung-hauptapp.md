@@ -46400,3 +46400,8 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 1df6f8118, 2758ba88e, cccdf185e · Prod e5e087c11 (nur eigene Dateien, ohne Frontend-Konstanten), Rückmerge 140766258.
 - **Nachweis:** newsletter-einwilligung-pruefen 51/51 mit --live auf Staging, buster-ebenen sauber, Staging im Browser: Häkchen nicht vorausgewählt, Schalter ein/aus mit Server-Stand. Prod: Backup haupt-20261201-1939-vor-v5630 (7,4 MB), Abmelderoute 200 (Vorschau) / 400 (falsche Signatur), Buster v5630/v5630b ausgeliefert.
 - **Rest:** 0 Empfänger auf Prod. Admin-Vorlage nur ohne Admin-Anmeldung geprüft.
+
+## Rollout-Journal · 01.12.2026 nachts — v5627b M7 Runde 2: alle 85 Speicherverbot-Raster und Nürnberg
+- **Was:** 40 weitere Raster (plus Nürnberg) nur lokal gelesen, Basistabellen im Tabellenmodus nachgelesen, regionale und Form-Ableitung neu (beta 0,5, k 0,993).
+- **Nachweis:** dicht 7,32 → 6,81 %, Standard 6,20 → 6,17 % (309 Städte). Prüfer wie v5627 RC 0.
+- **Rest:** M6-Rest (Magdeburg, Zwickau, Brandenburg, Puchheim, Nordhorn, Hildesheim, Passau, Friedrichshafen, Greifswald, Schwäbisch Gmünd) nicht lesbar, Gründe in wissen/2026-12-01.md.

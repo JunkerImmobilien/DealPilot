@@ -16,3 +16,9 @@ Ablauf, wie er am 01.12.2026 lief:
 
 Fallen: `-layout` verschiebt Zeilen und Spalten (Münster, Stuttgart). Punkte-Tabellen (EMA) haben Zuschlag und Abschlag in
 getrennten Spalten ohne Vorzeichen, das Vorzeichen nur am Seitenbild ablesen.
+
+Ergänzt in der zweiten Runde (01.12.2026 nachts): `zensus-ergaenzen.mjs` (Zensuszeilen der Raster-Gemeinden in
+`naeherung-zensus-gesperrt.json`), `sv-aktualisieren.mjs` (q, n, Min/Max aus dem Raster in `naeherung-speicherverbot.json`),
+`zeig.sh`/`kopf.sh` (Tabellenseiten und Kopfzeilen finden). **Basistabellen immer im Tabellenmodus lesen**: `-layout` hat bei
+Flensburg, Delmenhorst, Wismar, Hoyerswerda und Schwabach Zeilen verschoben bzw. Werte der falschen Spalte zugeordnet.
+Eine Zeile „bis 160“ am Tabellenende heißt „von der letzten Obergrenze bis 160“ (Überlingen), am Anfang „unter X“ (Backnang).

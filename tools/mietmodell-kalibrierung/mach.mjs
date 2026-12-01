@@ -6,4 +6,4 @@ const sp = { ags, stand, seite: 'S. ' + seite + ' Tabelle 1 und Baujahr-Zu-/Absc
   regression: { geltung: { wfl_von: 0, wfl_bis: Number(bisW || 999) }, verknuepfung: 'summe',
     basis: modus === 'lesen' ? { lesen: Number(seite), bis_exklusiv: true } : JSON.parse(modus),
     faktoren: [{ merkmal: 'baujahr', typ: 'baujahr_klasse', art, kompakt: JSON.parse(bj) }] } };
-fs.writeFileSync('specs/' + ags + '.json', JSON.stringify(sp));
+fs.writeFileSync('E:/DealPilot/repo/Dateien/Mietspiegel-Kalibrierung/specs/' + ags + '.json', JSON.stringify(sp));
