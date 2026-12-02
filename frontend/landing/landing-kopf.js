@@ -78,3 +78,27 @@
     if (h && h !== '/' && pfad.slice(-h.length) === h) a.classList.add('hier');
   });
 })();
+
+/* landing-fuss-6 · Kopieren-Knopf neben den E-Mail-Adressen im Fuß (Marcel 02.12.2026). Erst Zwischenablage-API,
+   sonst Markieren + execCommand('copy'). Hinweis „kopiert“ im Knopf selbst (feste Mindestbreite, kein Layoutsprung). */
+(function () {
+  function hinweis(b, ok) {
+    var t = b.querySelector('.fm-kop-t'); if (!t) return;
+    t.textContent = ok ? 'Kopiert' : 'Markiert'; b.classList.add('ok');
+    clearTimeout(b._dpT); b._dpT = setTimeout(function () { t.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1800);
+  }
+  function markieren(b) {
+    var adr = b.previousElementSibling; if (!adr) return false;
+    var r = document.createRange(); r.selectNodeContents(adr);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    return ok;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.fm-kop'); if (!b) return;
+    var m = b.getAttribute('data-mail') || '';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(m).then(function () { hinweis(b, true); }, function () { hinweis(b, markieren(b)); });
+    } else hinweis(b, markieren(b));
+  });
+})();

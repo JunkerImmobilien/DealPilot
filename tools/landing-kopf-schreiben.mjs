@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LANDING = path.join(ROOT, 'frontend', 'landing');
-const BUSTER = 'landing-kopf-e2-2';
+const BUSTER = 'landing-kopf-e2-3';
 const PRUEFEN = process.argv.includes('--pruefen');
 
 /* ── Inhalt des Menüs (Klickdummy L7, Variante E2) ─────────────────────────────── */
@@ -50,7 +50,8 @@ const FUSS_MARKE = ['<div class="mark mark-gross" style="color:#fff"><span class
   '      <p class="footer-tag">Immobilien-Investmentanalyse für strukturierte Entscheidungen.',
   '        DealPilot ist eine Marke von Junker Solution.</p>',
   /* landing-fuss-5 · Marcel 02.12.2026: E-Mail-Adressen sichtbar im Fuß, nicht nur als Absprung */
-  '      <p class="footer-mail">Allgemein: <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a><br>Support: <a href="mailto:support@dealpilot.immo">support@dealpilot.immo</a></p>'].join(String.fromCharCode(10));
+  /* landing-fuss-6 · Marcel: „das geht aber bei nicht jedem mit dem email programm“ → reiner Text zum Markieren plus Kopieren-Knopf (landing-kopf.js) */
+  '      <p class="footer-mail"><span class="fm-z"><span class="fm-l">Allgemein:</span> <span class="fm-adr">info@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="info@dealpilot.immo" aria-label="E-Mail-Adresse info@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span><span class="fm-z"><span class="fm-l">Support:</span> <span class="fm-adr">support@dealpilot.immo</span><button type="button" class="fm-kop" data-mail="support@dealpilot.immo" aria-label="E-Mail-Adresse support@dealpilot.immo kopieren"><span class="fm-kop-t">Kopieren</span></button></span></p>'].join(String.fromCharCode(10));
 const FUSS = [
   ['Produkt', [['/leistungsumfang.html', 'Alle Funktionen'], ['/preise.html', 'Preise'], ['/videothek.html', 'Videothek'],
     ['/geschichten.html', 'Typische Situationen'], ['/forschung.html', 'Forschung und Entwicklung']]],
