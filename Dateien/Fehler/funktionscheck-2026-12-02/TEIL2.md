@@ -39,6 +39,33 @@ Testbelege erfunden: `Dateien/Demos/Testobjekt-MFH16-2026-12-02/erzeugen-belege-
 ## Vorschlag zu 13 und 14 (Entscheidung Marcel)
 Sobald für ein Jahr Belege zu Verwaltung oder Erhaltung übernommen sind, die Pauschale „Nicht umlagefähige Nebenkosten“ dieses Jahres nicht mehr zusätzlich ansetzen (oder mit Hinweis zum Abwählen). Umlagefähige Belege nur abziehen, wenn die Umlage als Einnahme steht, sonst mit Hinweis.
 
+## Co-Pilot, 10 Fragen am Objekt 2026-1291 (Bestand)
+
+| Frage | Antwort | Ergebnis |
+|---|---|---|
+| Kaufpreis, Übergang | 1.290.000 €, 01.03.2026 | richtig |
+| Wohnungen, Leerstand | 16, leer WE 3 und WE 11 | richtig |
+| Staffel / Index | WE 6 Staffel, WE 9 Index § 557b | richtig |
+| Schuldzinsen 2026 laut Zinsbescheinigung | „kann ich nicht abrufen“, nennt 36.141 € aus dem Tilgungsplan | **Lücke**: angesetzte Belegzinsen 34.979,17 € kennt er nicht |
+| Darlehen | 250.000 € 3,95 % … (Liste) | richtig im Anfang |
+| AfA 2026 | 19.051 € | richtig |
+| Erhaltung 2026 aus Belegen | „liegt nicht vor“ | **Lücke**: 17.121,72 € aus 3 Rechnungen stehen in „Belege je Jahr“ |
+| Nettokaltmiete | 6.390 € | richtig |
+| 15-%-Grenze | Sanierung 199.682 € über der Grenze | passt zur BMF-Sicht aus Teil 1, widerspricht der Pauschale 80 % im Reiter Investition (Teil 1, offen) |
+| Sonderumlage laut Protokoll | keine Angabe | richtig, Protokoll war nicht übernommen |
+
+Befund: Die Steuerwerte je Jahr (Belege, angesetzte Zinsen, Overrides) reisen nicht im Co-Pilot-Kontext mit.
+
+## Prüfer und Ausrollen
+- `steuerjahr-pruefen` 43 grün, `sonderumlage-pruefen` 30/30, `flow-berechnen-pruefen` RC 0, `vorschau-pruefen` sauber, `score-ketten-pruefen` 216 gleich, `buster-ebenen-pruefen` sauber.
+- Staging a45389a17 + 29b11bc77, Prod per Cherry-pick 27d6ee985 (nur Frontend, `unterlagen.js` mit DARLEHENSKONTO ausgeliefert gemessen).
+
 ## Offen
-- 20 Wirtschaftsplan-Summe gegen Positionen prüfen.
-- Co-Pilot 10 Fragen, CSV/Exporte, Schnittstelle `flow-berechnen-pruefen`, Prüfer `steuerjahr-pruefen`, `sonderumlage-pruefen`: siehe Nachtrag unten, falls erledigt.
+- 13/14 Pauschale gegen Belege, umlagefähige Belege: Entscheidung Marcel.
+- 17 ViVi Küchenzuschlag geht ohne Hinweis nicht mit.
+- 18 ViVi Anlegen nicht ausgeführt (Abo-Limit des Testkontos).
+- 20 Wirtschaftsplan: Summe umlagefähig gegen die Positionen prüfen.
+- 21 „Seite verlassen?“ nach dem Speichern.
+- Co-Pilot ohne Steuerwerte je Jahr.
+- CSV, Excel-Export, .dpkt-Sicherung nicht mehr geprüft (Zeit). Schnittstelle nur über `flow-berechnen-pruefen`.
+- Testobjekte: 2026-1217 unverändert bis auf neu gerechnetes `_potenzial`; Kopie 2026-1291 (gewonnen, Belege 2026) bleibt als Bestandsobjekt stehen. Steuerzeitraum ab 01.08.2027 (Zusammenveranlagung, 140.000 €) im Demo-Konto angelegt, gilt kontoweit.
