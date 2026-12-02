@@ -1967,7 +1967,7 @@ label.dp-required.qc-required::after {
           <button class="btn btn-gold btn-sm" id="ki-miete-btn" onclick="runKiMiete()" type="button" title="Ordnet deine Miete ein: gegen den Marktdurchschnitt, das marktübliche Band, die amtliche Vergleichsmiete und eine eigene Recherche. Ergebnis: welche Miete du ansetzen kannst. Braucht Adresse und Wohnfläche.">
             <span data-ico="sparkles" data-ico-size="14"></span> Mietpreis recherchieren
           </button>
-          <span class="dp-rnd-info kmu-info" title="Ordnet deine Miete ein: gegen den Marktdurchschnitt, das marktübliche Band, die amtliche Vergleichsmiete und eine eigene Recherche. Ergebnis: welche Miete du ansetzen kannst. Braucht Adresse und Wohnfläche." aria-label="Was die Recherche tut">i</span><!-- v4060 · Marcel 23.11.2026: i nur mit eingeschalteten Tooltips (body.dp-tt-off blendet es aus), Erklärung nur beim Überfahren, kein Satz darunter -->
+          <!-- v5650 · Marcel 02.12.2026: das kleine „i“ entfällt, dieselbe Erklärung erscheint beim Klick auf den Knopf (ki-miete.js KM_ERKL) -->
         </div>
       </div>
       <div class="ki-lage-body" id="ki-miete-body">
@@ -4180,7 +4180,7 @@ label.dp-required.qc-required::after {
 <script src="js/dealscore2-ui.js?v=v5625"></script>
 <script src="js/ds2-ai.js?v=v3003a"></script>
 <script src="js/ki-lage.js?v=v4810"></script>
-<script src="js/ki-miete.js?v=v5190m1a"></script>
+<script src="js/ki-miete.js?v=v5650"></script>
 <script src="js/star-rating.js?v=v4810"></script>
 <script src="js/pdf-import.js?v=v4810"></script>
 <script src="js/adress-pruefung.js?v=v4930"></script><!-- v4930 · Adressprüfung eingelesener Unterlagen (fremde Anschrift wird abgelehnt) --><script src="js/dokument-import.js?v=v5610dk"></script>
@@ -4322,7 +4322,7 @@ label.dp-required.qc-required::after {
   <script src="js/session-expired-banner.js?v=v4810"></script><!-- v500-session-banner -->
   <script src="js/object-actions.js?v=v5610h"></script>
   <script src="js/unterlagen-eingang.js?v=v5260f3"></script><!-- v3120 · ein Eingang fuer Belege, Unterlagen, Rechnungen -->
-  <script src="js/dateiablage.js?v=v4910"></script><!-- v4860 · Meine Dokumente (Dokumentenablage je Objekt) -->
+  <script src="js/dateiablage.js?v=v5650"></script><!-- v4860 · Meine Dokumente (Dokumentenablage je Objekt) -->
   <script src="js/belege-anlage-v.js?v=v5250f2"></script><script src="js/beleg-lupe.js?v=v4470"></script><!-- v4470 · Beleg groß ansehen (beleg-lupe.js) · v4340 · Belege je Jahr nach Anlage V, Vorschlag und Umbuchen -->
   <script src="js/ze-aufteilung.js?v=v3961"></script><!-- v3670 · Zusatzeinnahmen aufteilen (Reiter Miete) -->
   <script src="js/dpsh-score-hero.js?v=v4830c"></script><!-- dpsh-score-hero · v4320 Investor Deal Score erst ab Schwelle -->
@@ -4786,7 +4786,7 @@ document.addEventListener('DOMContentLoaded', function(){
          bei gleicher Spezifitaet ueberstimmt; Skript NACH settings.js,
          weil es _dpDispSkin fuer den hellen Grund benutzt. -->
     <link rel="stylesheet" href="css/datenaufnahme.css?v=v3952"><!-- v1639 · aus der Bordkarte wird eine Zeile -->
-    <link rel="stylesheet" href="css/layout-varianten.css?v=v5070"><link rel="stylesheet" href="css/kartenaktionen.css?v=v5380p2"><!-- v5200k1 · Duplizieren/Löschen an der Objektkarte -->
+    <link rel="stylesheet" href="css/layout-varianten.css?v=v5650"><link rel="stylesheet" href="css/kartenaktionen.css?v=v5380p2"><!-- v5200k1 · Duplizieren/Löschen an der Objektkarte -->
     <link rel="stylesheet" href="css/einheitlich.css?v=v4006"><link rel="stylesheet" href="css/dp-kachel.css?v=v4660a"><link rel="stylesheet" href="css/pf-module.css?v=v5000a"><link rel="stylesheet" href="css/app-pruefung.css?v=v4770"><!-- v4660 · ein Kachel-Baustein, eine Schriftstufe --><!-- v3239 · Marcel 09.11.2026: Felder, Karten, Schrift in allen Reitern und Fenstern wie im Reiter Objekt; Handy-Felder nie unter 16 px (iOS-Zoom). Letztes Stylesheet. -->
     <script src="js/marktbericht-profi.js?v=v5620"></script><!-- v3176 · Marktbericht Profi (HTML/A4) -->
     <script src="js/dp-dokument.js?v=v5590g"></script><!-- v3179 · einheitliches Dokument-Design -->

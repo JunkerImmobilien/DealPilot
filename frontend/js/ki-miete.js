@@ -4,6 +4,9 @@
 
 function _kmEsc(s) { return ('' + (s == null ? '' : s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+/* v5650 · Marcel 02.12.2026: statt des kleinen „i“ neben dem Knopf steht die Erklärung beim Klick oben in der Box. */
+var KM_ERKL = 'Ordnet deine Miete ein: gegen den Marktdurchschnitt, das marktübliche Band, die amtliche Vergleichsmiete und eine eigene Recherche. Ergebnis: welche Miete du ansetzen kannst.';
+function _kmErkl() { return '<div class="kmu-erkl" style="font-size:12px;line-height:1.45;color:var(--muted,#7a7368);margin:0 0 10px">' + KM_ERKL + '</div>'; }
 async function runKiMiete() {
   var btn = document.getElementById('ki-miete-btn');
   var body = document.getElementById('ki-miete-body');
@@ -20,7 +23,7 @@ async function runKiMiete() {
   var plz = (document.getElementById('plz') || {}).value || '';
   var ort = (document.getElementById('ort') || {}).value || '';
   if (!str || !ort) {
-    body.innerHTML = '<div class="ki-miete-err">⚠ Bitte zuerst Adresse (Straße + Ort) im Tab Objekt eintragen.</div>';
+    body.innerHTML = _kmErkl() + '<div class="ki-miete-err">⚠ Bitte zuerst Adresse (Straße + Ort) im Tab Objekt eintragen.</div>';
     return;
   }
 
@@ -31,13 +34,13 @@ async function runKiMiete() {
   }
   var wfl = _vN('wfl');
   if (wfl <= 0) {
-    body.innerHTML = '<div class="ki-miete-err">⚠ Bitte zuerst die Wohnfläche im Tab Objekt eintragen.</div>';
+    body.innerHTML = _kmErkl() + '<div class="ki-miete-err">⚠ Bitte zuerst die Wohnfläche im Tab Objekt eintragen.</div>';
     return;
   }
   var nkm = _vN('nkm');
 
   if (btn) { btn.disabled = true; btn.innerHTML = '<span style="font-size:13px">⏳</span> Analysiere…'; }
-  body.innerHTML = '<div class="ki-miete-loading">' +
+  body.innerHTML = _kmErkl() + '<div class="ki-miete-loading">' +
     '<div class="ki-miete-spinner"></div>' +
     'KI recherchiert Marktmiete und Mietausfall-Risiko…' +
   '</div>';
@@ -174,7 +177,7 @@ async function runKiMiete() {
       : '<div class="ki-miete-err">Keine Empfehlungen erhalten.</div>';
     void ausfallMap; void _esc;
 
-    body.innerHTML = html;
+    body.innerHTML = _kmErkl() + html;
 
   } catch (err) {
     body.innerHTML = '<div class="ki-miete-err">⚠ Fehler bei der Analyse: ' + (err.message || err) + '</div>';
