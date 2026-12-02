@@ -378,7 +378,7 @@ router.get('/users', requireAdmin, async (req, res) => {
     const result = await db.query(`
       SELECT
         u.id, u.email, u.name, u.role, u.is_active, u.is_test_user,
-        u.last_login_at, u.created_at, u.email_verified_at,
+        u.last_login_at, u.created_at, u.email_verified_at, u.herkunft,
         COALESCE(p.id, 'free') AS plan_id,
         COALESCE(p.name, 'Free') AS plan_name,
         (SELECT COUNT(*) FROM objects WHERE user_id = u.id) AS object_count,

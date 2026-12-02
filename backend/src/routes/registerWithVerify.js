@@ -62,7 +62,9 @@ const RegisterSchema = z.object({
   hp: z.string().optional(),  // Honeypot
   /* v5630 · Häkchen „Neuigkeiten und Angebote per E-Mail“. Stand seit v428 im
      Fenster und wurde mitgeschickt, zod warf das unbekannte Feld still weg. */
-  newsletter: z.boolean().optional()
+  newsletter: z.boolean().optional(),
+  /* landing-link-2 · Herkunft (Weißliste in einzelcheck.quelleSauber), z. B. "junker" */
+  quelle: z.string().max(20).optional()
 });
 
 router.post('/register-with-verify', registerLimiter, async (req, res) => {
@@ -136,6 +138,12 @@ router.post('/register-with-verify', registerLimiter, async (req, res) => {
       [email, hash, name, role]
     );
     const user = r.rows[0];
+
+    /* landing-link-2 · Herkunft der Registrierung, nur Weißliste; Fehler bricht die Registrierung nie ab */
+    try {
+      const herkunft = require('../services/einzelcheck').quelleSauber(parsed.quelle);
+      if (herkunft) await query('UPDATE users SET herkunft = $1 WHERE id = $2 AND herkunft IS NULL', [herkunft, user.id]);
+    } catch (e) { console.warn('[register-verify] Herkunft nicht gespeichert:', e.message); }
 
     /* v5630 · Einwilligung speichern und mit Wortlaut protokollieren.
        Wirksam für den Versand erst mit bestätigter Adresse (Double-Opt-in). */
