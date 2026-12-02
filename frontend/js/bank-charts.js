@@ -689,7 +689,7 @@ if (!window._wlc) {
               '<div class="bc-kpi-track-bar bc-kpi-track-bar-ltv"></div>' +
               '<div class="bc-kpi-track-marker" data-val="' + _fmtPct(ltvToday, 1) + '" style="left: ' + ltvTrackPct.toFixed(1) + '%;"></div>' +
               /* pdfpruef-1 · LTV-Skala linear wie der Marker (61,7 % stand optisch hinter 90 %) */
-              '<div class="bc-kpi-track-scale">' + '<span style="position:absolute;left:0%;transform:translateX(-0%)">0%</span>' + '<span style="position:absolute;left:60%;transform:translateX(-60%)">60%</span>' + '<span style="position:absolute;left:' + Math.min(100, Math.max(0, +_s.ltvGruen || 90)) + '%;transform:translateX(-50%)">' + _lG + '%</span>' + '<span style="position:absolute;left:100%;transform:translateX(-100%)">100%+</span>' + '</div>' +
+              '<div class="bc-kpi-track-scale">' + '<span style="position:absolute;left:0%;transform:translateX(-0%)">0%</span>' + '<span style="position:absolute;left:60%;transform:translateX(-60%)">60%</span>' + '<span style="position:absolute;left:' + Math.min(100, Math.max(0, +_s.ltvGruen || 90)) + '%;transform:translateX(-50%)">' + _lG + '%</span>' + ((+_s.ltvGruen || 90) <= 80 ? '<span style="position:absolute;left:100%;transform:translateX(-100%)">100%+</span>' : '') + '</div>' +
             '</div>' +
             '<div class="bc-kpi-trend">' +
               '<div class="bc-kpi-trend-head">' +
