@@ -28,49 +28,49 @@
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://dealpilot.immo/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://dealpilot.immo/leistungsumfang.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/preise.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/methodik.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/loesungen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/fragen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/geschichten.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/videothek.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/forschung.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/leistungsumfang.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/preise.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/methodik.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/loesungen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/fragen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/geschichten.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/videothek.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/forschung.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://dealpilot.immo/prozesskarte.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://dealpilot.immo/prozesskarte-detail.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/api.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/sicherheit.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/api.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/sicherheit.html</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://dealpilot.immo/agb.html</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://dealpilot.immo/impressum.html</loc><lastmod>2026-11-22</lastmod></url>
   <url><loc>https://dealpilot.immo/datenschutz.html</loc><lastmod>2026-12-01</lastmod></url>
   <!-- landing-seo-2:rechner · landing-seo-6 (22.11.2026): die drei Rechner liegen auf Prod (gemessen: eigene Groesse, nicht die Startseite),
        die zwei Ratgeber kommen mit demselben Rollout. Erst ausrollen, wenn beide Dateien mit auf Prod gehen. -->
-  <url><loc>https://dealpilot.immo/immobilien-rendite-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/cashflow-immobilie-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/kaufpreisfaktor-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/immobilien-investment-rechner.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/renditeobjekt-pruefen.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilien-rendite-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/cashflow-immobilie-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/kaufpreisfaktor-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilien-investment-rechner.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/renditeobjekt-pruefen.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- zz5 (26.11.2026) · zwei neue Ratgeber, erst mit dem Prod-Rollout der Seiten scharf -->
-  <url><loc>https://dealpilot.immo/immobilienbewertung-immowertv.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/immobilien-ankauf-checkliste.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilienbewertung-immowertv.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilien-ankauf-checkliste.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- aa6 · partner.html nach Marcels Okay (26.11.2026) -->
-  <url><loc>https://dealpilot.immo/partner.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/ratgeber.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/partner.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/ratgeber.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- aa6 · Ratgeber-Lücken (26.11.2026) -->
-  <url><loc>https://dealpilot.immo/mietpotenzial-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/ertragswert-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/restnutzungsdauer-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/dscr-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/bankunterlagen-kapitalanlage.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/kaufpreisaufteilung-grund-gebaeude.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/mietpotenzial-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/ertragswert-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/restnutzungsdauer-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/dscr-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/bankunterlagen-kapitalanlage.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/kaufpreisaufteilung-grund-gebaeude.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- v5130 KK6 · Haus-Check für Selbstnutzer (26.11.2026) -->
   <url><loc>https://dealpilot.immo/haus-check.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- landing-seo-7 · Ratgeber und Glossar (01.12.2026), lastmod setzt tools/sitemap-lastmod.mjs -->
-  <url><loc>https://dealpilot.immo/mietrendite-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/afa-rechner-immobilie.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/immobilienfinanzierung-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/excel-oder-software-immobilienkalkulation.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/immobilie-als-kapitalanlage.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/immobilien-portfolio-software.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://dealpilot.immo/glossar.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/mietrendite-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/afa-rechner-immobilie.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilienfinanzierung-berechnen.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/excel-oder-software-immobilienkalkulation.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilie-als-kapitalanlage.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/immobilien-portfolio-software.html</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://dealpilot.immo/glossar.html</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

@@ -33,7 +33,8 @@ const UEBERBLICK = [
     ['/haus-check.html', 'Haus-Check', 'Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten'],
     ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'],
     ['/leistungsumfang.html#lu-portfolio', 'Bestand und Steuer', 'Alle Objekte, Mieten und Abschreibung an einem Ort'],
-    ['/leistungsumfang.html#lu-ki-analyse', 'Co-Pilot', 'Fragen stellen, Antworten mit deinen eigenen Zahlen'] ] },
+    ['/leistungsumfang.html#lu-ki-analyse', 'Co-Pilot', 'Fragen stellen, Antworten mit deinen eigenen Zahlen'],
+    ['/leistungsumfang.html', 'Alle Funktionen', 'Vom Fund bis zur Bank, alles auf einer Seite'] ] },   /* landing-menue-3 · Marcel 02.12.2026: Leistungsumfang war nur über den Fuß erreichbar */
   { titel: 'Weitere Produkte', eintr: [
     ['/forschung.html', 'Portfolio-Strategie', 'Welches Objekt halten, entwickeln oder verkaufen. Noch nicht buchbar', 'in Forschung und Entwicklung'],
     ['/loesungen.html#makler-hub', 'Makler-Hub', 'Akte, Aufgaben, Fristen und Unterschrift bis zum Notar'],
