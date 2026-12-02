@@ -81,7 +81,7 @@ async function preis(force) {
 function _fehler(text, status, code, extra) { const e = new Error(text); e.status = status; e.code = code; if (extra) Object.assign(e, extra); return e; }
 
 /* ── Kauf anlegen, Checkout ── */
-async function kaufAnlegen({ grund, rueckweg }) {
+async function kaufAnlegen({ grund, rueckweg, quelle }) {
   const d = deps();
   const z = grundSauber(grund);
   if (z.art === 'MFH') throw _fehler(MFH_HINWEIS, 400, 'mfh');
@@ -101,6 +101,7 @@ async function kaufAnlegen({ grund, rueckweg }) {
   const pfad = (typeof rueckweg === 'string' && /^\/[A-Za-z0-9._\/-]{1,80}$/.test(rueckweg) && rueckweg.indexOf('..') < 0) ? rueckweg : '/haus-check.html';
   const basis = ec.landingBasis();
   const meta = { type: PRODUKT, kauf_id: String(kaufId), lookup_key: LOOKUP_KEY };
+  if (ec.quelleSauber(quelle)) meta.quelle = ec.quelleSauber(quelle);   /* landing-link-1 · Herkunft, Weißliste in einzelcheck.js */
   const session = await d.stripe().checkout.sessions.create({
     mode: 'payment',
     payment_method_types: ['card'],

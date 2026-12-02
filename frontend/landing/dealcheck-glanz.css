@@ -71,7 +71,11 @@
 #dealcheck .gl-stempel.an{animation:glStempel .42s cubic-bezier(.2,1.4,.4,1) .75s forwards}
 @keyframes glStempel{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
 #dealcheck .dk-hinten .gl-stempel{right:2px;top:4px}
-#dealcheck .eg-dial .gl-stempel{right:-26px;bottom:-8px;font-size:9.5px;padding:5px 7px 4px}
+/* Haus-Check: Stempel unter dem Urteil, im Fluss (absolut lag er über der Zeile „Rate im Monat“, gemessen 02.12.2026) */
+#dealcheck .eg-urteil .gl-stempel{position:relative;display:inline-block;margin:8px 0 2px 2px;font-size:10px;padding:5px 8px 4px;transform:rotate(-6deg) scale(2)}
+#dealcheck .eg-urteil .gl-stempel.an{animation-name:glStempelK}
+@keyframes glStempelK{to{opacity:.95;transform:rotate(-6deg) scale(1)}}
+#dealcheck .eg-oben .gl-perfo{grid-column:1 / -1}
 
 /* Perforation wie bei einer Bordkarte, zwischen Score und Kennzahlen */
 #dealcheck .gl-perfo{position:relative;height:16px;margin:2px -22px 0;overflow:hidden;pointer-events:none}
@@ -84,12 +88,13 @@
 @media (max-width:640px){
   #dealcheck .gl-perfo{margin-left:-22px;margin-right:-22px}
   #dealcheck .eg-hinten .gl-perfo{margin:10px -14px 0}
-  #dealcheck .dk-hinten .gl-stempel{font-size:9.5px;padding:5px 7px 4px;top:0;right:0}
-  #dealcheck .eg-dial .gl-stempel{right:-18px;bottom:-10px;font-size:8.5px}
+  #dealcheck .dk-hinten .gl-stempel{font-size:9px;padding:4px 6px 3px;top:-8px;right:-6px}
+  #dealcheck .eg-urteil .gl-stempel{font-size:9px}
 }
 
 /* Ruhige Darstellung: keine Bewegung, Stempel und Glanz stehen still da */
 @media (prefers-reduced-motion:reduce){
   #dealcheck .gl-licht::after,#dealcheck .gl-ring-glanz,#dealcheck .gl-funke{display:none}
   #dealcheck .gl-stempel.an{animation:none;opacity:.95;transform:rotate(-12deg)}
+  #dealcheck .eg-urteil .gl-stempel.an{transform:rotate(-6deg)}
 }   /* die 3D-Neigung setzt dealcheck-glanz.js bei ruhiger Darstellung gar nicht erst */

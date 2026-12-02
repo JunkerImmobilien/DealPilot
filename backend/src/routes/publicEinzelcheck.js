@@ -114,7 +114,7 @@ router.post('/kaufen', bremseKaufen, express.json({ limit: '32kb' }), async func
     const cs = require('../services/consentService');
     if (!(await require('../services/verkaufSchalter').verkauft('einzelcheck'))) return res.status(409).json({ error: 'Der Bericht ist bald wieder kaufbar. Der Deal-Check bleibt kostenlos.', code: 'verkauf_aus' });   /* v5130 KK6 */
     if (b.widerruf_verzicht !== true) return res.status(400).json({ error: 'Bitte bestätige vor dem Kauf, dass der Bericht sofort entstehen soll (Widerrufsrecht).', code: 'widerruf_verzicht_fehlt' });
-    const k = await ec.kaufAnlegen({ zahlen: b.zahlen, siegelWert: b.siegel, grund: b.grund });
+    const k = await ec.kaufAnlegen({ zahlen: b.zahlen, siegelWert: b.siegel, grund: b.grund, quelle: b.quelle });   /* landing-link-1 · Herkunft, Weißliste */
     try { await cs.widerrufVerzichtPruefen(req, { kauf: 'einzelcheck', kauf_id: String(k.kauf_id) }); } catch (e) { console.warn('[einzelcheck] Widerrufsverzicht nicht protokolliert:', e.message); }
     res.json({ url: k.url, token: k.token, gueltig_bis: k.gueltig_bis, amount_cents: k.amount_cents, currency: k.currency });
   } catch (e) { fehler(res, e, 'kaufen'); }

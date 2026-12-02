@@ -528,7 +528,12 @@ function landingBasis() {
   const app = String(process.env.APP_URL || process.env.FRONTEND_URL || 'https://app.dealpilot.immo').replace(/\/+$/, '');
   return app.replace(/^(https?:\/\/)app\./i, '$1');
 }
-async function kaufAnlegen({ zahlen, siegelWert, grund }) {
+/* landing-link-1 (02.12.2026) · Herkunft eines Kaufs, z. B. per Link von junker-immobilien.io vorbelegt.
+   Nur eine Weißliste kurzer Kennungen, keine personenbezogene Angabe, landet nur in der Stripe-metadata (quelle). */
+const QUELLEN = ['junker'];
+function quelleSauber(q) { const s = String(q == null ? '' : q).trim().toLowerCase(); return QUELLEN.indexOf(s) >= 0 ? s : null; }
+
+async function kaufAnlegen({ zahlen, siegelWert, grund, quelle }) {
   const d = deps();
   const gelesen = zahlenSauber(zahlen);
   /* Ohne Zahlen (kostenloses Auslesen ging schief) gibt es nichts zu besiegeln - der Bericht liest dann alles neu */
@@ -553,6 +558,7 @@ async function kaufAnlegen({ zahlen, siegelWert, grund }) {
   const kaufId = ins.rows[0].id;
   const basis = landingBasis();
   const meta = { type: 'einzelcheck', kauf_id: String(kaufId), lookup_key: LOOKUP_KEY };
+  if (quelleSauber(quelle)) meta.quelle = quelleSauber(quelle);   /* landing-link-1 */
   const session = await d.stripe().checkout.sessions.create({
     mode: 'payment',
     payment_method_types: ['card'],
@@ -1175,7 +1181,7 @@ module.exports = {
   aktiv, istStaging, modellFrei, modellVoll, tagesdeckelEur,
   hash, neuesToken, tokenForm, siegel, siegelPruefen, gueltigBis, istGueltig, berichtErlaubt,
   dateiPruefen, dateiname, zahlenSauber, zahlenAus, anzeigeAus, leseEine, auslesen,
-  freiMoeglich, tagesverbrauchEur, preis, landingBasis, kaufAnlegen, kaufLesen, statusAus, berichtGezaehlt,
+  freiMoeglich, tagesverbrauchEur, preis, landingBasis, kaufAnlegen, kaufLesen, statusAus, berichtGezaehlt, QUELLEN, quelleSauber,
   handleEinzelcheckPaid, marktAus, vglAus, mbEingabe, strasseAus, markt, textAus, kostenErfassen, adresseAus, aufraeumen, starteTakt, MB_STUFE, OCR_SEITEN, OCR_ZEIT_MS,
   /* v3946 */ grundSauber, grundFehlt, GRUND_FELDER, GRUND_PFLICHT, wertAus, ueberschrift, KAPITEL,
   istExpose, istWertbericht, zahlenUndHerkunft, _setzeDeps, _pdfText,
