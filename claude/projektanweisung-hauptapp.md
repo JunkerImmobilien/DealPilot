@@ -46594,3 +46594,29 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
     - In Ordnung, keine Änderung.
   - Westerfeldstr. 146 und Musterhof 8 aus den TSV-Sicherungen `/root/backups/obj-*-vor-score-plan-20261202.tsv` zurückgesetzt. Abgleich danach: Inhalt gleich, nur `version` und `updated_at` höher.
 - **Rest:** keiner. Die Lasche `?scoreplan=2` auf Staging blieb offen (beforeunload), Schreibaufrufe darin gesperrt.
+
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5770 bis v5770c: Restpunkte Funktionscheck Teil 2
+
+- **Was:**
+  - Summe umlagefähig aus den Positionen des Wirtschaftsplans (`dokument-import.js`).
+  - „Seite verlassen?“ behoben: `saveObj` → `dpMarkClean`, der Dirty-Tracker zählt nur echte Eingaben (`storage.js`).
+  - Küchenzuschlag als Hinweis in der ViVi-Vorschau (`viviMapping.js`).
+  - Co-Pilot mit `steuer_je_jahr` (`routes/ai.js`).
+  - Excel mit Darlehen II, Darlehensart und Bausparvertrag (`storage.js`).
+  - Portfolio-CSV mit Baujahr (`portfolio-export.js`).
+- **Commit:**
+  - Staging: `26ffcd38a`, `ba80d89c0`, `10e30811a`, `15b57b38a`
+  - Prod: Cherry-pick `271dce981` bis `a38610685`, Buster `dc6bb7b7b`. Backend neu gebaut, Sicherung `/root/backups/haupt-20261202-1400-vor-v5770.sql.gz` (7,4 MB, angesehen).
+- **Nachweis:**
+  - Staging im Browser: leere App nicht ungesichert, Eingabe → ungesichert → `saveObj` → gesichert, Neuladen ohne Dialog.
+  - Co-Pilot: drei Fragen richtig beantwortet.
+  - Excel und CSV abgefangen und geprüft.
+  - .dpkt-Import 2026-1292 mit 404 gleichen Feldern, danach verloren.
+  - `nachVivi` mit echten Daten.
+  - Prüfer grün: buster-ebenen, score-ketten, steuerjahr, flow-berechnen, prompt-lecks, ki-deckel, vivi.
+  - Prod: Buster ausgeliefert, Funktionen im Image, Backend healthy.
+- **Rest:**
+  - ViVi-Übertragung des Küchenzuschlags als `other` (braucht den Rückweg).
+  - Ablage-Dateien in der .dpkt (Entscheidung Marcel).
+  - Kein Browserlauf auf Prod.

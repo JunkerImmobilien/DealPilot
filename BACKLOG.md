@@ -14,11 +14,13 @@ Bericht `Dateien/Fehler/funktionscheck-2026-12-02/TEIL2.md`. Behoben und auf Pro
 
 - [ ] **Entscheidung Marcel:** Pauschale „Nicht umlagefähige Nebenkosten“ und Belege (Verwaltung, Erhaltung) im selben Jahr doppelt. Vorschlag: Pauschale entfällt bzw. wird abwählbar, sobald Belege des Jahres da sind.
 - [ ] **Entscheidung Marcel:** umlagefähige Belege (Grundsteuer, Versicherung) als Werbungskosten ohne Umlage als Einnahme.
-- [ ] Wirtschaftsplan: Gesamtsumme umlagefähig gegen die gelesenen Positionen prüfen (9.240 statt 11.240 €).
-- [ ] ViVi: Küchenzuschlag geht ohne Hinweis nicht mit.
-- [ ] Co-Pilot: Steuerwerte je Jahr (Belegzinsen, Erhaltung aus Belegen) in den Kontext.
-- [ ] „Seite verlassen?“ trotz „Gespeichert“.
-- [ ] Nicht geprüft: CSV, Excel-Export, .dpkt-Sicherung, ViVi anlegen (Abo-Limit Testkonto).
+- [x] Wirtschaftsplan: Gesamtsumme umlagefähig gegen die gelesenen Positionen prüfen (9.240 statt 11.240 €). **Fertig 02.12.2026 v5770 (`26ffcd38a`, Prod `dc6bb7b7b`).**
+- [x] ViVi: Küchenzuschlag geht ohne Hinweis nicht mit. **Fertig 02.12.2026 v5770: Vorschau und Hinweis.** Übertragen als amenity `other` erst mit Rückweg (stellplatzMiete, mieteImMonat, Einheitenfelder, vivi-felder.js) und Messung gegen ViVi.
+- [x] Co-Pilot: Steuerwerte je Jahr (Belegzinsen, Erhaltung aus Belegen) in den Kontext. **Fertig 02.12.2026 v5770 (`steuer_je_jahr`).**
+- [x] „Seite verlassen?“ trotz „Gespeichert“. **Fertig 02.12.2026 v5770/v5770b (`10e30811a`).**
+- [x] CSV, Excel-Export, .dpkt-Sicherung geprüft 02.12.2026, v5770c (`15b57b38a`): Excel ohne Darlehen II, CSV ohne Baujahr behoben; .dpkt vollständig, Import 404 Felder gleich.
+- [ ] ViVi anlegen nicht ausgeführt (Abo-Limit Testkonto).
+- [ ] **Entscheidung Marcel:** Die .dpkt trägt die Ablage nur als Liste, nicht die Dateien. Nach einem Import fehlen Belege und Unterlagen in der Ablage. Dateien mitnehmen (Größe) oder so lassen?
 
 ## → Funktionscheck Teil 1 (MFH 16 WE, 02.12.2026): Rest und Entscheidungen
 Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging **2026-1217**. Behoben auf Staging und Prod: v5710 bis v5710f.
