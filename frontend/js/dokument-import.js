@@ -559,6 +559,13 @@
       if (tEl) zeilen.push({ feld: 'd2_type', wort: 'Darlehen II: Art', neu: _typD2, anzeige: { kfw: 'KfW-Darlehen', tilgungsaussetzung: 'Tilgungsaussetzungsdarlehen', annuitaet: 'Annuitätendarlehen' }[_typD2], ist: String(tEl.value || ''), status: String(tEl.value || '') === _typD2 ? 'gleich' : 'neu' });
       return zeilen;
     }
+    /* v5710d · Funktionscheck 02.12.2026: „Davon entfallen auf mitverkauftes Inventar (Einbauküchen) 6.000 €" im Kaufvertrag
+       kam nirgends an - die Inventar-Box blieb 0, Gebäude-AfA und Grunderwerbsteuer rechneten auf den vollen Kaufpreis.
+       Inventar ist Teil des Kaufpreises (calc.js v2261), es wird nicht zusätzlich gezählt. */
+    if (typ === 'kaufvertrag' && _zahl(f.inventar_eur) > 0) {
+      var _invZ = f.inventar_nur_kueche === true ? ['inv_kueche', 'Inventar: Einbauküche (im Kaufpreis)', 'eur'] : ['moebl', 'Inventar (im Kaufpreis)', 'eur'];
+      var _invZl = _zahlZeile(_invZ, f.inventar_eur); if (_invZl) zeilen.push(_invZl);
+    }
     if (_tad) {
       /* Darlehen I als Tilgungsaussetzung: Art, Tilgung 0 und der Bausparvertrag als Tilgungsträger */
       var BSP = { bauspar_kasse: ['bspar_inst', 'Bausparvertrag: Bausparkasse', 'text'], bauspar_vertragsnummer: ['bspar_vertrag', 'Bausparvertrag: Vertragsnummer', 'text'],

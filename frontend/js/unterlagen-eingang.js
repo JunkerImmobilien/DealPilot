@@ -191,7 +191,7 @@
       var _M = window.DpMfhEinheiten;
       if (_M && typeof _M.vertragAblegen === 'function') _M.vertragAblegen(e, 'neuer Vertrag aus ' + (quelle || 'Mietvertrag'));
       ['mv_art', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_naechste_anpassung', 'mv_befristet_bis', 'mv_kuendigungsverzicht_bis',
-        'mv_kaution', 'nk_vorauszahlung', 'stellplatz_miete', 'mv_mieter', 'mv_abw_jahre',
+        'mv_kaution', 'nk_vorauszahlung', 'stellplatz_miete', 'kueche_miete', 'mv_mieter', 'mv_abw_jahre',
         'mv_erhoehung_art', 'mv_erhoehung_wert', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_in_mietentwicklung'].forEach(function (k) { if (k in e) e[k] = ''; });   /* v5260f3: Staffelwerte und Haken des alten Vertrags */
     }
     setz('ist', zahl(ext.kaltmiete_eur));
@@ -201,6 +201,11 @@
     setz('mv_kaution', zahl(ext.kaution_eur));
     setz('nk_vorauszahlung', zahl(ext.nebenkosten_vorauszahlung_eur));
     setz('stellplatz_miete', zahl(ext.stellplatz_miete_eur));
+    /* v5710d · Funktionscheck 02.12.2026: der Küchenzuschlag aus dem Mietvertrag (WE 2, 25 €) ging beim Haus verloren -
+       das Feld des Objekts nimmt ihn beim Haus nicht (object-actions.js _wegMv). Er gehört an die Wohnung und von dort in die
+       Zusätzlichen Einnahmen, Teil Küche (mfh-einheiten.js kuecheNachziehen). Die Ausstattung bekommt „Einbauküche". */
+    setz('kueche_miete', zahl(ext.kueche_miete_eur));
+    if (zahl(ext.kueche_miete_eur) > 0 && !String(e.aus_kueche || '').trim()) e.aus_kueche = 'ebk_einfach';
     setz('mv_befristet_bis', isoAus(ext.befristet_bis));
     setz('mv_kuendigungsverzicht_bis', isoAus(ext.kuendigungsverzicht_bis));
     /* v3349d · gemessen an Lindenallee 14, WE 3 (Staffel): „letzte Erhöhung 01.08.2028“ - die Lesung nahm eine
