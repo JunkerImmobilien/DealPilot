@@ -89,7 +89,11 @@
   function melden() {
     plan = null;
     var b = document.body; if (!b) return;
-    var hoehe = Math.ceil(Math.max(b.scrollHeight, b.getBoundingClientRect().height));
+    /* landing-einbettung-dc-1b · die Rückseite der Karte (3D-Drehung) vergrößert den body nicht: tiefstes sichtbares Element im Abschnitt messen */
+    var d = document.documentElement, h = Math.max(d.scrollHeight, b.scrollHeight, b.getBoundingClientRect().height), y = window.scrollY || 0;
+    var s = document.getElementById('dealcheck');
+    if (s) { var el = s.querySelectorAll('*'); for (var i = 0; i < el.length; i++) { var r = el[i].getBoundingClientRect(); if (r.height > 0 && r.width > 0 && r.bottom + y > h) h = r.bottom + y; } }
+    var hoehe = Math.ceil(h + 8);
     if (hoehe && Math.abs(hoehe - letzte) > 2) {
       letzte = hoehe;
       try { window.parent.postMessage({ type: 'dp:hoehe', hoehe: hoehe }, eltern); } catch (e) {}
@@ -100,6 +104,9 @@
     melden();
     if (window.ResizeObserver) new ResizeObserver(bald).observe(document.body);
     window.addEventListener('load', bald);
+    /* nach Drehen, „Mehr anzeigen“ und Reiterwechsel zweimal nachmessen, vor und nach der Animation */
+    document.addEventListener('click', function () { setTimeout(bald, 60); setTimeout(bald, 750); }, true);
+    document.addEventListener('transitionend', bald, true);
     setInterval(bald, 1500);   /* Rückfall, falls ein Umbau ohne Größenänderung des body die Höhe verschiebt */
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
