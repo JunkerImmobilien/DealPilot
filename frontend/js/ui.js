@@ -1547,7 +1547,7 @@ function _formatAIError(err) {
   var data = (err && err.data) || {};
   if (data.needs_user_key) {
     return '⚠ ' + (data.message || data.error || 'Kein KI-Key verfügbar.') +
-      ' <a href="#" onclick="event.preventDefault();if(typeof openSettings===\'function\')openSettings(\'api\');">Jetzt in Einstellungen hinterlegen →</a>';
+      ' <a href="#" onclick="event.preventDefault();if(typeof showSettings===\'function\')showSettings(\'api\');">Jetzt in Einstellungen hinterlegen →</a>';
   }
   if (err && err.status === 401) {
     return '⚠ KI-Key wurde abgelehnt. Bitte in den Einstellungen prüfen.';
