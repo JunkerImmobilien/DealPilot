@@ -43,14 +43,21 @@ const UEBERBLICK = [   /* landing-menue-4 · Marcel 02.12.2026: Überblick schla
 ];
 const START = null;   /* landing-menue-4 · „Direkt starten“ entfällt: Starten steht als Knopf im Kopf, Deal-/Haus-Check in der ersten Spalte */
 const DIREKT = [['/preise.html', 'Preise'], ['/partner.html', 'Für Partner']];
+/* landing-fuss-3 · Marcel 02.12.2026 („der footer ist auch ziemlich lang“): EIN Fuß statt Handfuß + fuss-e2,
+   fünf Spalten ohne Doppelungen. Ratgeberseiten stehen im Ratgeber und in der Sitemap, nicht mehr einzeln im Fuß. */
+const FUSS_MARKE = ['<div class="mark mark-gross" style="color:#fff"><span class="wort">Deal<b>Pilot</b></span></div>',
+  '      <p class="footer-tag">Immobilien-Investmentanalyse für strukturierte Entscheidungen.',
+  '        DealPilot ist eine Marke von Junker Solution.</p>'].join(String.fromCharCode(10));
 const FUSS = [
-  ['Preise', [['/preise.html#feature-matrix', 'Pakete im Vergleich'], ['/preise.html#partner-plan', 'Eigene Marke'],
-    ['/preise.html#nachkauf', 'Bewertungen nachkaufen'], ['/#pricing', 'Preise auf einen Blick']]],
-  ['Mehr zu DealPilot', [['/#features', 'Alle Funktionen'], ['/leistungsumfang.html', 'Leistungsumfang'],
-    ['/geschichten.html', 'Beispiele aus der Praxis'], ['/#partner', 'Unsere Partner'],
-    ['/forschung.html', 'Portfolio-Strategie (in Entwicklung)'], ['/sicherheit.html', 'Datenschutz und Sicherheit']]],
-  ['Für Partner', [['/loesungen.html', 'Individuelle Lösungen'], ['/preise.html#module', 'Module und Schnittstellen'],
-    ['/api.html', 'API'], ['/loesungen.html#makler-hub', 'Makler-Hub']]],
+  ['Produkt', [['/leistungsumfang.html', 'Alle Funktionen'], ['/preise.html', 'Preise'], ['/videothek.html', 'Videothek'],
+    ['/geschichten.html', 'Beispiele aus der Praxis'], ['/forschung.html', 'Forschung und Entwicklung']]],
+  ['Für Partner', [['/partner.html', 'Partnerprogramm'], ['/preise.html#partner-plan', 'Eigene Marke'], ['/loesungen.html#makler-hub', 'Makler-Hub'],
+    ['/loesungen.html', 'Individuelle Lösungen'], ['/api.html', 'API']]],
+  ['Wissen', [['/ratgeber.html', 'Ratgeber'], ['/glossar.html', 'Glossar'], ['/fragen.html', 'Häufige Fragen'],
+    ['/methodik.html', 'Woher die Zahlen kommen'], ['/sicherheit.html', 'Sicherheit und Server']]],
+  ['Kontakt', [['mailto:support@dealpilot.immo', 'support@dealpilot.immo'], ['mailto:info@dealpilot.immo', 'info@dealpilot.immo'],
+    ['/impressum.html', 'Impressum'], ['/datenschutz.html', 'Datenschutz'], ['/agb.html', 'AGB'],
+    ['https://junker-immobilien.io', 'Sachverständigenbüro Junker Immobilien']]],
 ];
 /* Ziele des alten Kopfs, die bewusst nicht mehr im Kopf bzw. Fuß stehen, mit Grund */
 const ERLAUBT_WEG = {
@@ -95,10 +102,12 @@ function kopfHtml() {
   ].join('\n');
 }
 function fussHtml() {
-  return '<!-- landing-fuss-e2:start · erzeugt von tools/landing-kopf-schreiben.mjs: Seiten, die mit Menü E2 aus dem Kopf in den Fuß gewandert sind -->\n' +
-    '  <div class="fuss-e2">\n' + FUSS.map(([t, l]) => `    <div><h4>${esc(t)}</h4>` +
-      l.map(([h, n]) => `<a href="${h}">${esc(n)}</a>`).join('') + '</div>').join('\n') +
-    '\n  </div>\n  <!-- landing-fuss-e2:ende -->';
+  const a = (h, n) => /^https?:/.test(h) ? `<a href="${h}" target="_blank" rel="noopener">${esc(n)}</a>` : `<a href="${h}">${esc(n)}</a>`;
+  const NL = String.fromCharCode(10);
+  return ['<!-- landing-fuss-e2:start · erzeugt von tools/landing-kopf-schreiben.mjs (landing-fuss-3, Marcel 02.12.2026: ein schlanker Fuß). Nicht von Hand ändern. -->',
+    '  <div class="footer-grid">', '    <div>', '      ' + FUSS_MARKE, '    </div>',
+    ...FUSS.map(([t, l]) => '    <div><h4>' + esc(t) + '</h4>' + NL + '      ' + l.map(([h, n]) => a(h, n)).join('') + '</div>'),
+    '  </div>', '  <!-- landing-fuss-e2:ende -->'].join(NL);
 }
 
 /* ── Links lesen und vergleichbar machen ──────────────────────────────────── */
@@ -151,6 +160,9 @@ for (const f of seiten) {
     neu = neu.slice(0, s) + KOPF_D + neu.slice(e + 6);
   }
 
+  /* landing-fuss-3: handgeschriebenes footer-grid vor der Marke fällt weg, der Baustein bringt sein eigenes */
+  { const g = neu.indexOf('<div class="footer-grid">'), m = neu.indexOf('<!-- landing-fuss-e2:start');
+    if (g >= 0 && m > g && !RE_FUSS_MARK.test(neu.slice(g, m))) { if (PRUEFEN) fehl(`${f}: alter Handfuß vor dem Baustein`); neu = neu.slice(0, g) + neu.slice(m); } }
   if (RE_FUSS_MARK.test(neu)) {
     if (lf(neu.match(RE_FUSS_MARK)[0]) !== FUSSB) { if (PRUEFEN) fehl(`${f}: Fußzeile weicht ab`); neu = neu.replace(RE_FUSS_MARK, () => FUSS_D); }
   } else {
