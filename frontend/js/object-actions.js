@@ -3078,6 +3078,9 @@
     /* v4470 · Marcel 24.11.2026: „das Einlesen und das Belege je Jahr alles kombinieren … ein breites Modal, ungefähr so
        breit wie die Hilfe“. Statt zweier Reiter EIN Fenster (1180 px wie #help-modal, gemessen): links Einlesen, rechts die
        Jahre mit Aufstellung nach Anlage V und der Liste der Belege. Am Handy untereinander. */
+    /* v5760 · Funktionscheck 02.12.2026: ein zweites Öffnen legte ein zweites #oabi-ov mit derselben ID darüber,
+       „Schließen“ traf dann nur eines (gemessen: drei gestapelte Fenster). Ein offenes Fenster wird vorher entfernt. */
+    try { document.querySelectorAll('#oabi-ov').forEach(function (x) { x.remove(); }); } catch (e) {}
     var ov = document.createElement('div'); ov.className = 'oabi-ov' + (_jr ? ' oabi-kombi' : ''); ov.id = 'oabi-ov';
     ov.innerHTML =
       '<div class="oabi-modal">' +

@@ -510,6 +510,8 @@
     var setT = function (s) { var e = document.getElementById('bi-scan-t'); if (e) e.textContent = s; };
 
     _rows = []; _bilder = {}; _leer = []; _betrag = {}; _ohneBezug = {}; _sicher = {}; _zweit = {}; _geprueft = {}; _roh = {}; var docCount = 0; var leer = []; var skipped = [];
+    /* v5760 · Originale je Name merken, damit sie mit dem Häkchen „Original aufbewahren“ in die Ablage gehen (_belegeAblegen) */
+    try { (aiFiles || []).concat(tableFiles || []).forEach(function (f) { if (f && f.name) _roh[f.name] = f; }); } catch (eR) {}
 
     // 1) CSV/Excel lokal parsen — KEINE KI, KEIN Kerosin
     for (var i = 0; i < tableFiles.length; i++) {
@@ -799,7 +801,11 @@
       if (_leer.length) nicht.push('nicht gelesen: ' + _leer.map(function (x) { return x.name; }).join(', '));
       if (p.offen.length) nicht.unshift('noch nicht bestätigt: ' + p.offen.join(', '));   /* v3156 */
       if (nicht.length) h += '<div class="bi-nicht"><b>Wird nicht übernommen:</b> ' + nicht.map(_esc).join(' · ') + '</div>';
-      h += '<div class="bi-nicht">Die Belege selbst werden nicht gespeichert, nur die übernommenen Werte.</div>';   /* v3163 */
+      /* v5760 · der Satz richtet sich nach dem Häkchen „Original aufbewahren“ im Eingangsfenster */
+      var _hk = document.getElementById('oabi-orig'), _hkw = document.getElementById('oabi-orig-w');
+      h += '<div class="bi-nicht">' + (_hk && _hkw && _hkw.style.display !== 'none' && _hk.checked
+        ? 'Die übernommenen Belege werden zusätzlich verschlüsselt in der Ablage dieses Objekts aufbewahrt (Ordner Belege, je Steuerjahr).'
+        : 'Die Belege selbst werden nicht gespeichert, nur die übernommenen Werte.') + '</div>';   /* v3163 */
       if (p.fremd.length) h += '<div class="bi-nicht">Für ' + p.fremd.join(', ') + ' führt der Reiter Steuer noch kein Jahr, der Wert wird hinterlegt und erscheint, sobald der Zeitraum so weit reicht.</div>';
     } else {
       var a = _aggregate(), f = Object.keys(a.byField); n = f.length;
@@ -1241,8 +1247,27 @@
     } catch (eZb) {}
     var _zinsB = p.zeilen.some(function (z) { return z.zins; }) && _zbAngesetzt.length === 0;   /* v4340b */
     try { if (window.toast) window.toast('✓ ' + n + (n === 1 ? ' Wert' : ' Werte') + ' in den Reiter Steuer übernommen.' + (_zinsB ? ' Zinsbelege sind gemerkt und werden in „Belege je Jahr“ gegen den Tilgungsplan geprüft.' : '') + (_zbAngesetzt.length ? ' Schuldzinsen ' + _zbAngesetzt.join(', ') + ' aus der Zinsbescheinigung angesetzt.' : '')); } catch (e) {}
-    /* v3163 · keine Ablage der Originale (Marcel: nur auslesen, nichts speichern) */
+    /* v3163 · keine Ablage der Originale (Marcel: nur auslesen, nichts speichern).
+       v5760 · Seit der Dokumentenablage (v4860, Marcel 25.11.2026) steht im selben Fenster das Häkchen „Original
+       aufbewahren“ (Vorgabe an). Funktionscheck 02.12.2026: für Belege galt es nicht, 6 übernommene Rechnungen lagen
+       danach nicht in der Ablage, „Steuerjahr herunterladen“ fand nichts. Jetzt: Häkchen an → die übernommenen
+       Belege gehen in den Ordner Belege, mit dem Steuerjahr, und hängen am Eintrag im Verlauf. Häkchen aus → wie bisher. */
+    try { _belegeAblegen(typeof _gen !== 'undefined' ? _gen : {}); } catch (eAb) {}
     close();
+  }
+  function _belegeAblegen(gen) {
+    var c = document.getElementById('oabi-orig'), w = document.getElementById('oabi-orig-w');
+    if (!c || !w || w.style.display === 'none' || !c.checked || !window.DpAblage || !window._currentObjKey) return;
+    var jahrVon = {}; _rows.forEach(function (r) { if (r.keep && r.jahr && !jahrVon[r.name]) jahrVon[r.name] = Number(r.jahr); });
+    var liste = Object.keys(gen || {}).filter(function (nm) { return _roh[nm]; }).map(function (nm) {
+      return { file: _roh[nm], name: nm, ordner: 'Belege', meta: { art: 'Beleg', jahr: jahrVon[nm] || undefined } };
+    });
+    if (!liste.length) return;
+    window.DpAblage.ablegenAlle(liste, { quelle: 'beleg', objekt: window._currentObjKey }).then(function (e) {
+      try { if (window.DpEingang && window.DpEingang.dateienVerknuepfen) window.DpEingang.dateienVerknuepfen(e.ids); } catch (x) {}
+      try { if (e.fehler.length && window.toast) window.toast('Nicht abgelegt: ' + e.fehler.join(', ')); } catch (x) {}
+      try { window.DpAblage.fuellen(); } catch (x) {}
+    });
   }
 
   function apply() {
