@@ -90,7 +90,13 @@
     licht(vorn); var lh = licht(hinten);
     neigung(karte, hinten, function () { return karte.classList.contains('gedreht'); });
     /* zurück zur Vorderseite: Neigung sofort lösen, sonst dreht die Karte mit falschem Winkel */
-    new MutationObserver(function () { if (!karte.classList.contains('gedreht')) { karte.classList.remove('gl-neig'); hinten.classList.remove('gl-ergebnis'); } })
+    /* Achtung: classList.remove schreibt das Attribut auch dann, wenn die Klasse fehlt, und löst den Beobachter
+       erneut aus (Endlosschleife, am 02.12.2026 auf Staging gemessen: Seite eingefroren). Deshalb nur bei Bedarf. */
+    new MutationObserver(function () {
+      if (karte.classList.contains('gedreht')) return;
+      if (karte.classList.contains('gl-neig')) karte.classList.remove('gl-neig');
+      if (hinten.classList.contains('gl-ergebnis')) hinten.classList.remove('gl-ergebnis');
+    })
       .observe(karte, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('dp:dealcheck-ergebnis', function (ev) {
       var r = ev.detail || {}, score = typeof r.score === 'number' ? r.score : null;
