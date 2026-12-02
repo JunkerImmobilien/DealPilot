@@ -129,7 +129,7 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
     const kz = oa === 'etw' ? 'vergleichsfaktor' : 'sachwertfaktor';
     const pr = await mbJson('/register/probe?ags=' + encodeURIComponent(gem) + '&kennzahl=' + kz + '&objektart=' + (oa === 'etw' ? 'etw' : 'efh') + (bj ? '&baujahr=' + bj : '') + (wfl ? '&wfl=' + wfl : ''), 4000);
     const e = pr && pr.ergebnis;
-    if (e) wertgrundlage = (e.wert != null && e.verfuegbar !== false) || (e.herkunft === 'register' && /(_fehlt|^achse)/.test(String(e.grund || '')) && !/^(kein_|datensatz_)/.test(String(e.grund || ''))) ? 'amtlich' : 'vorlaeufig';
+    if (e) wertgrundlage = (e.wert != null && e.verfuegbar !== false) || (/(_fehlt$|^achse)/.test(String(e.grund || '')) && !/^(kein_|datensatz_)/.test(String(e.grund || '')))   /* nur eine Eingabe fehlt (Sachwert, Bodenrichtwert): der amtliche Satz ist da */ ? 'amtlich' : 'vorlaeufig';
   }
   const gemListe = !gem ? await mbJson('/plz/gemeinden?plz=' + plz, 3000) : null;
   const fe = (lage && lage.felder) || {};
