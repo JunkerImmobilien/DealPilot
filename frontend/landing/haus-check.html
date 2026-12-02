@@ -460,7 +460,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <!-- landing-kern-2 · Deal-Check: die ECHTEN Kerne aus der App, gleiche Buster wie frontend/index.html
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
-<script src="dealcheck-laden.js?v=v5640a"></script><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
+<script src="dealcheck-laden.js?v=landing-checks-ideen-1"></script><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
 <script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=landing-checks-ux-1"><script src="dealcheck-reiter.js?v=landing-reiter-2b"></script><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
 <script src="dp2-live.js?v=landing-videothek-26"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
 <script src="landing-faecher.js?v=landing-perf-1"></script>
@@ -490,4 +490,5 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
    'js/dp-dokument.js?v=v5590g', 'js/besichtigung.js?v=v5150pp6', 'js/haus-check-pdf.js?v=landing-checks-ux-3', 'js/haus-check-ablauf.js?v=v5540d10'].forEach(function (s) { var e = document.createElement('script'); e.src = app + s; e.async = false; document.body.appendChild(e); });
   ['haus-check-landing.js?v=landing-checks-ux-3', 'haus-check-kauf.js?v=landing-checks-ux-3'].forEach(function (s) { var e = document.createElement('script'); e.src = s; e.async = false; document.body.appendChild(e); });
 })();</script>
+<script src="checks-ideen.js?v=landing-checks-ideen-1"></script><!-- landing-checks-ideen-1 · NUR Staging: schaltbare Ideen-Demo, das Skript läuft nur auf staging/localhost -->
 </body></html>

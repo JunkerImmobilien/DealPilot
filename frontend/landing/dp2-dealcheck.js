@@ -360,7 +360,9 @@
       /* landing-dealcheck-14 · ze = zusätzliche Einnahmen. Die 17 % nicht umlagefähige Kosten stehen wie in der App
          (calc.js bwk_nul_pct x nkm, ohne ze) auf der Kaltmiete der Wohnung. */
       kp: kp, nk: nk, nkm: nkm, ze: ze, uf: 0,
-      bwk_ul: 0, bwk_nul: nkm * 12 * VORGABE.nul_pct / 100,
+      /* landing-checks-ideen (Staging-Demo, Idee 2) · eingetragenes nicht umlagefähiges Hausgeld ersetzt die 17-%-Pauschale.
+         Das Feld #dcHg baut nur checks-ideen.js auf Staging, ohne Feld bleibt alles wie bisher. */
+      bwk_ul: 0, bwk_nul: (function () { var h = document.getElementById('dcHg'), v = h ? zahl(h) : 0; return v > 0 ? v * 12 : nkm * 12 * VORGABE.nul_pct / 100; })(),
       d1: darlehen, d1z: zins, d1t: tilg, ek: ek   /* landing-faecher-1 · Tilgung aus dem Feld */
     });
     var ds = DealScore.computeFromKpis({
