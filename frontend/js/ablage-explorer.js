@@ -185,7 +185,13 @@
       /* gemessen 02.12.2026: eine spätere Gestaltung (bdg-brand/bdg-hero) legt Kopf und Reiter in einen eigenen Rahmen */
       if ((kopf && c.contains(kopf)) || (rb && c.contains(rb))) return;
       if (c.classList.contains('oabi-foot')) {   /* im Explorer nur „Schließen“ */
-        Array.prototype.forEach.call(c.children, function (k) { if (k.id !== 'oabi-cancel') k.style.visibility = w === 'ein' ? '' : 'hidden'; });
+        /* gemessen 390 px: mit visibility:hidden schob die Fußleiste „Schließen“ aus dem Bild (left −79 px). Deshalb display,
+           der eigene Inline-Wert (oabi-orig-w wird vom Import selbst gesetzt) wird gemerkt und zurückgegeben. */
+        Array.prototype.forEach.call(c.children, function (k) {
+          if (k.id === 'oabi-cancel') return;
+          if (w === 'ein') { if (k.hasAttribute('data-dpx-d')) { k.style.display = k.getAttribute('data-dpx-d'); k.removeAttribute('data-dpx-d'); } }
+          else if (!k.hasAttribute('data-dpx-d')) { k.setAttribute('data-dpx-d', k.style.display || ''); k.style.display = 'none'; }
+        });
         return;
       }
       c.style.display = w === 'ein' ? '' : 'none';
