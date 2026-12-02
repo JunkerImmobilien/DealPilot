@@ -107,8 +107,9 @@
   }
   function start() {
     leiste(); lauf();
-    var k = $('dkKarte') || document.body;
-    new MutationObserver(function () { lauf(); }).observe(k, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    /* der Haus-Check rendert außerhalb von #dkKarte (#egErg), deshalb die ganze Seite, gedrosselt */
+    var t = null;
+    new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; lauf(); }, 250); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 600); }); else setTimeout(start, 600);
 })();
