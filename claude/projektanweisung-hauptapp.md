@@ -46570,3 +46570,27 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Entscheidungen bei Marcel: 15-%-Grenze an der Pauschale, Kopfkarte gegen Stufe 3.
   - Altbestand umlagef 0 aus dem Quick Boarding bleibt, bis jemand die Bewirtschaftung anfasst.
   - 2026-1216 und 2026-1290 auf „Verloren“ setzen.
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5730 + v5750 — Score-Band je Plan und zuklappbar
+
+- **Was:**
+  - v5730: sechs Teilscores des Investor Deal Score in der linken Schiene. Marcel hat abgenommen.
+  - v5750, Plan-Wahl: Im Starter (`deal_score_v2: false`) war das Score-Band LEER. Jetzt steht dort der DealPilot Score aus `DealScore.compute()` mit Cashflow, Rendite (NMR), LTV, Risiko (DSCR) und Potenzial.
+  - v5750, Neuzeichnen: Nach `dp:plan-ready` wird das Band neu gezeichnet.
+  - v5750, Zuklappen: Klick, Enter oder Leertaste auf den Score-Kopf klappt die Bestandteile zu bzw. auf. Dazu `aria-expanded`, Chevron und der Merker `dp_score_zu` in localStorage (eine Ansichtsvorliebe des Geräts, wie `dp_chrome_hell`).
+- **Commit:** Staging `23f522206`, `4999ce93d`. Prod (Cherry-pick, Frontend) `7562fca3f`, `6411f0c14`. Konflikt nur am Buster von calc.js, aufgelöst auf v5750.
+- **Nachweis:**
+  - Je Plan in einer eigenen Lasche simuliert, mit gestubbtem `pricing.hasFeature`, an der Westerfeldstr. 146 auf Staging:
+    - Free: Demo mit fünf Bereichen.
+    - Starter: DealPilot Score 84 mit fünf Bestandteilen.
+    - Investor, Pro und Partner: 6 Teilscores plus Investor-Abzeichen.
+  - Zuklappen bei 855 px Höhe: 313 → 67 px. Der Zustand überlebt das Neuzeichnen. Es ist kein Name abgeschnitten, die Schiene scrollt nicht.
+  - Prod bei 962 px Höhe: 314 → 67 → 314 px, 6 Teilscores. Schreibaufrufe waren in der Lasche gesperrt.
+  - Prüfer grün: buster-ebenen, score-ketten (216), vorschau.
+  - BMF-Übernahme an Musterhof 8 geprüft, Ablauf nach Marcel:
+    - Gewählt „Optimiert“, also 20 % Abschlag auf den Boden.
+    - #geb_ant 82 → 85,36. AfA/Jahr 8.897 €, gleich wie die Tabelle.
+    - Die 15-%-Grenze wurde neu gerechnet: 64.098 → 66.725 €.
+    - In Ordnung, keine Änderung.
+  - Westerfeldstr. 146 und Musterhof 8 aus den TSV-Sicherungen `/root/backups/obj-*-vor-score-plan-20261202.tsv` zurückgesetzt. Abgleich danach: Inhalt gleich, nur `version` und `updated_at` höher.
+- **Rest:** keiner. Die Lasche `?scoreplan=2` auf Staging blieb offen (beforeunload), Schreibaufrufe darin gesperrt.

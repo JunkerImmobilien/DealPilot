@@ -20,9 +20,9 @@ Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging
   - Altbestand: Objekte aus dem Quick Boarding vor v5740a tragen umlagef 0 bei hg_ul > 0 (nur Warmmiete/Anlage-V-Zeilen). Ein Eintippen in der Bewirtschaftung gleicht es an, eine Reparatur beim Laden gibt es nicht
   - Nicht geprüft: Stufe 2, RND im Detail, Zielbild und Sanierung je Wohnung
 
-## → Investor Deal Score in der Seitenleiste mit allen Teilscores (v5730, Staging 02.12.2026) · Abnahme Marcel
-- Unter Investment und Finanzierung stehen in der linken Schiene jetzt die sechs Teilscores aus dem Reiter Bewertung, mit Zahl und Balken (wissen/2026-12-02.md, v5730).
-- Offen: Marcels Blick auf Staging, dann Prod per Cherry-pick. Dazu die Messung bei 390 px.
+## ✓ Investor Deal Score in der Seitenleiste mit allen Teilscores, je Plan, zuklappbar (v5730 + v5750) · FERTIG 02.12.2026, Staging 4999ce93d, Prod 7562fca3f + 6411f0c14
+- Marcel hat v5730 abgenommen („der Score wird jetzt wieder richtig angezeigt“). v5750: Starter zeigt den DealPilot Score mit seinen fünf Bestandteilen (vorher leer), Investor/Pro/Partner den Investor Deal Score mit sechs Teilscores, Free die Demo. Klick oder Enter auf den Score-Kopf klappt zu (313 → 67 px), Merker `dp_score_zu`.
+- 390 px nicht gemessen: unter 900 px trägt die Schiene den Score nicht (v3335).
 
 ## → MARCELS AUFTRAGSPAKET 02.12.2026 abends (Sprachnachricht, „lass dir Zeit, mach das in Ruhe“) — ZUERST
 Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abends“). Reihenfolge = Vorschlag.
