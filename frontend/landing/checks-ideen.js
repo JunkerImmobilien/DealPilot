@@ -70,10 +70,12 @@
     var ob = erg.querySelector('.eg-oben') || erg; ob.insertBefore(el('div', 'ci-sum', 'Gerechnet mit: ' + t), ob.firstChild);
   }
   function summeDeal() {
-    var erg = $('dcErg'); if (!erg || erg.querySelector('.ci-sum') || !erg.offsetParent) return;
-    var t = [($('dcKp') || {}).value && $('dcKp').value + ' €', ($('dcNkm') || {}).value && 'Miete ' + $('dcNkm').value + ' €', ($('dcWfl') || {}).value && $('dcWfl').value + ' m²',
+    var erg = $('dcErg'); if (!erg || !erg.offsetParent) return;
+    var t = 'Gerechnet mit: ' + [($('dcKp') || {}).value && $('dcKp').value + ' €', ($('dcNkm') || {}).value && 'Miete ' + $('dcNkm').value + ' €', ($('dcWfl') || {}).value && $('dcWfl').value + ' m²',
       ($('dcBj') || {}).value && 'Bj ' + $('dcBj').value, ($('dcPlz') || {}).value && 'PLZ ' + $('dcPlz').value, ($('dcHg') || {}).value && 'Hausgeld ' + $('dcHg').value + ' €'].filter(Boolean).join(' · ');
-    erg.insertBefore(el('div', 'ci-sum', 'Gerechnet mit: ' + t), erg.firstChild);
+    var alt = erg.querySelector('.ci-sum');   /* nach „Eingaben ändern“ neu schreiben, nicht stehen lassen */
+    if (alt) { if (alt.textContent !== t) alt.textContent = t; return; }
+    erg.insertBefore(el('div', 'ci-sum', t), erg.firstChild);
   }
   /* ── Idee 9 ── */
   var rechnet9 = false;
