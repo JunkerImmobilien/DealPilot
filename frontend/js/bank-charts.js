@@ -512,7 +512,8 @@ if (!window._wlc) {
        Gemessen 30.11.2026 an Habighorst 17 (Kauf 2009, 225.000 € auf 420.000 €): „Beleihung heute 53,6 %“ war der LTV
        bei Auszahlung, heute stehen 83.792 € auf 417.656 € = 20,1 %. Beim Ankauf (Zeile 0 = laufendes Jahr) bleibt kpis.ltv. */
     var _ltvHeuteJahr = null;
-    try { var _hjL = new Date().getFullYear(); for (var _iL = 1; _iL < cfRows.length; _iL++) { if (cfRows[_iL].cal === _hjL) { if (isFinite(ltvArr[_iL])) { ltvToday = ltvArr[_iL]; _ltvHeuteJahr = _hjL; } break; } } } catch (eL) {}
+    /* v5690b · in der Ankauf-Ansicht gibt es kein heute: Start-LTV auf den Kaufpreis */ var _ankL = false; try { _ankL = !!(window.DealPilotAnkaufAnsicht && DealPilotAnkaufAnsicht.aktiv && DealPilotAnkaufAnsicht.aktiv()); } catch (eA) {}
+    if (!_ankL) try { var _hjL = new Date().getFullYear(); for (var _iL = 1; _iL < cfRows.length; _iL++) { if (cfRows[_iL].cal === _hjL) { if (isFinite(ltvArr[_iL])) { ltvToday = ltvArr[_iL]; _ltvHeuteJahr = _hjL; } break; } } } catch (eL) {}
     /* v5690 · pdfpruef-2 (Marcel 02.12.2026): zwei LTV im selben PDF ohne Basis (86,7 % „erhöht“ in den Kennzahlen, 61,7 %
        „Solide“ im Cockpit). Die Kennzahl ist Darlehen auf ltv_basis_label, das Cockpit im Bestand die Restschuld des laufenden
        Jahres auf den fortgeschriebenen Wert. Jetzt steht die Basis an der Zahl. */
