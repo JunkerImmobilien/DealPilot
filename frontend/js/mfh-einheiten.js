@@ -2424,7 +2424,7 @@
     oeffnen: oeffnen, knopf: knopf,
     /* v3027 · eine Einheit gezielt öffnen (Absprung aus der Vertragsübersicht im Reiter Miete) */
     jahreOeffnen: jahreOeffnen,   /* v3860 */
-    artErlaubt: artErlaubt /* D4 */, einheitOeffnen: function (i) { oeffnen(1); setTimeout(function () { wohnungOeffnen(i); }, 0); }, istSoll: istSoll, berichtDaten: berichtDaten, artMitEinheiten: artMitEinheiten, hausPunkte: hausPunkte /* v2483 */, modQuelle: modQuelle, hatEinheiten: hatEinheiten /* v2540 */, _summe: summe, stellplatzNachziehen: stellplatzNachziehen /* v3670 */, _punkte: punkteEinheit, _ergebnis: ergebnisDaten,
+    artErlaubt: artErlaubt /* D4 */, einheitOeffnen: function (i) { oeffnen(1); setTimeout(function () { wohnungOeffnen(i); }, 0); }, istSoll: istSoll, berichtDaten: berichtDaten, artMitEinheiten: artMitEinheiten, hausPunkte: hausPunkte /* v2483 */, modQuelle: modQuelle, hatEinheiten: hatEinheiten /* v2540 */, _summe: summe, stellplatzNachziehen: stellplatzNachziehen /* v3670 */, kuecheNachziehen: kuecheNachziehen /* v5740 */, _punkte: punkteEinheit, _ergebnis: ergebnisDaten,
     /* v2087: die elf Vertragsformen mitexportiert. Der Reiter Miete
        braucht dieselbe Liste fuer die Objektebene (Backlog N60.8-alt) -
        eine zweite Liste dort waere der Anfang der Abweichung. */

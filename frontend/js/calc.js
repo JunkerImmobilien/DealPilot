@@ -1657,6 +1657,10 @@ function _calcImmediate(){
     try {
       if (window.DealPilotAnteilig) {
         var _v268_rd = DealPilotAnteilig.getRelevantDate();
+        /* v5740 · Funktionscheck 02.12. Punkt 30: Faktor und Datum blieben vom vorigen Lauf (oder vorigen Objekt) stehen,
+           wenn das neue Erstjahr voll ist oder kein Datum hat. Jetzt erst zurücksetzen, unten ggf. neu setzen. */
+        State._afa_year1_factor = 1;
+        State._afa_year1_relDate = _v268_rd || null;
         if (_v268_rd) {
           var _v268_y1 = parseInt(_v268_rd.split('-')[0], 10);
           var _v268_mf = DealPilotAnteilig.startFactorMonths(_v268_rd, _v268_y1);

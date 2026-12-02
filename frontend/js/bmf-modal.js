@@ -11,6 +11,22 @@ function parseDe(s){
   var n = parseFloat(s);
   return isFinite(n) ? n : 0;
 }
+/* v5740 · Funktionscheck 02.12. Punkt 22: Die BMF-Arbeitshilfe fragt in Feld 22 (KPA G40) den „monatlichen
+   Gesamtrohertrag (sog. Nettokaltmiete) incl. Stellplätze" (Vorlage März 2026). Übernommen wurde nur nkm, ohne
+   die Stellplatzmiete der Zusätzlichen Einnahmen. Ungeteilt gilt der Betrag dort als Stellplatz (Regelfall wie
+   im Marktbericht und in mfh-einheiten.js stellplatzNachziehen), aufgeteilt nur der Teil Stellplatz. Küche,
+   Werbefläche und Sonstiges bleiben draußen: die Arbeitshilfe nennt nur die Stellplätze. */
+function _bmfRohertragMonat(){
+  var nkm = parseDe((document.getElementById('nkm') || {}).value);
+  var Z = window.DpZeAufteilung, stp = 0;
+  try {
+    if (Z && Z.aufgeteilt && Z.aufgeteilt()) stp = (Z.teile && Z.teile().stp) || 0;
+    else stp = parseDe((document.getElementById('ze') || {}).value);
+  } catch (e) { stp = 0; }
+  if (!(nkm > 0)) return { nkm: 0, stp: stp, summe: 0 };   /* ohne Wohnungsmiete bleibt das Feld Pflicht (Leerstand) */
+  return { nkm: nkm, stp: stp, summe: Math.round((nkm + stp) * 100) / 100 };
+}
+window._bmfRohertragMonat = _bmfRohertragMonat;
 function fmtEur(v, dec){
   if(v==null||!isFinite(v)) return '—';
   dec = dec==null ? 2 : dec;
@@ -204,11 +220,12 @@ function syncFromTabInvest(){
      dieselbe Sorte Zahl im selben Fenster - das liest sich wie ein Fehler,
      auch wenn richtig gerechnet wird. Die Miete geht jetzt durch denselben
      Formatierer. */
-  var _nkm = parseDe(_val('nkm'));
+  var _roh = _bmfRohertragMonat(), _nkm = _roh.summe;   /* v5740: inkl. Stellplätze (KPA G40) */
   var _mEl = $('bmf_miete');
   if (_mEl) {
     if (_nkm > 0) {
       _mEl.value = _formatEur(_nkm);   /* v1492: gleiches Format wie jedes andere Euro-Feld */
+      _mEl.title = _roh.stp > 0 ? ('Nettokaltmiete ' + _formatEur(_roh.nkm) + ' € + Stellplätze ' + _formatEur(_roh.stp) + ' €') : '';
       _mEl.setAttribute('readonly', '');
       _mEl.setAttribute('data-auto', '');
       _mEl.classList.remove('dp-required-bmf');
@@ -1029,8 +1046,7 @@ function downloadXlsx(){
         /* V292.6.5: liest Pane 2 bmf_miete (Single Source of Truth) */
         var bmfMiete = _v292_5_parseDe(_v292_5_pane2('bmf_miete'));
         if (bmfMiete > 0) return Math.round(bmfMiete);
-        var nkmDom = _v292_5_parseDe((document.getElementById('nkm') || {}).value);
-        return Math.round(nkmDom);
+        return Math.round(_bmfRohertragMonat().summe);   /* v5740: inkl. Stellplätze */
       })(),
       miete_bekannt: (function(){
         var bmfMiete = _v292_5_parseDe(_v292_5_pane2('bmf_miete'));
@@ -2208,7 +2224,7 @@ function _ensureModalLoaded(callback){
      offen ist — davon der Abruf der Vorlage mit `no-store` bei JEDEM
      ersten Öffnen. Der Buster in der URL macht den Cache sicher; der
      Browser darf die Vorlage behalten. */
-  fetch('/js/bmf-modal-html.html?v=v3400')
+  fetch('/js/bmf-modal-html.html?v=v5740')
     .then(function(r){
       if(!r.ok){ throw new Error('HTTP ' + r.status); }
       return r.text();
@@ -2953,7 +2969,7 @@ function bmfMieteToggle(){
   if(!cb || !el) return;
   if(cb.checked){
     // Auto: Wert aus nkm, readonly, Warnung aus
-    var nkm = (typeof parseDe === 'function') ? parseDe((document.getElementById('nkm')||{}).value) : 0;
+    var nkm = _bmfRohertragMonat().summe;   /* v5740: inkl. Stellplätze */
     el.value = nkm > 0 ? nkm.toString().replace('.', ',') : '';
     el.setAttribute('readonly','');
     el.setAttribute('data-auto','');

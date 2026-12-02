@@ -2221,13 +2221,37 @@
       herleitung: 'trägt die Erhöhung in die Liste der Mieterhöhungen ein (Reiter Miete' + (x.einheit ? ', Wohnung ' + x.einheit : '') + ')' + (r.text ? ' · ' + r.text : '') };
     if (r.ueber) _importHinweise.push('Mieterhöhung' + (x.einheit ? ' ' + x.einheit : '') + ': ' + r.text);
   }
-  function _betriebskostenHinweis(t) {
+  function _betriebskostenHinweis(t, ktx) {
     var x = t.extracted || {}, teile = [];
     if (numDe(x.umlagefaehig_eur) > 0) teile.push('umlagefähig ' + fmt0(numDe(x.umlagefaehig_eur)) + ' €');
     if (numDe(x.nicht_umlagefaehig_eur) > 0) teile.push('nicht umlagefähig ' + fmt0(numDe(x.nicht_umlagefaehig_eur)) + ' €');
     if (numDe(x.vorauszahlungen_eur) > 0) teile.push('Vorauszahlungen ' + fmt0(numDe(x.vorauszahlungen_eur)) + ' €');
     if (x.ergebnis_eur != null && numDe(x.ergebnis_eur) != null) teile.push((numDe(x.ergebnis_eur) >= 0 ? 'Nachzahlung ' : 'Guthaben ') + fmt0(Math.abs(numDe(x.ergebnis_eur))) + ' €');
-    _importHinweise.push('Betriebskostenabrechnung' + (x.jahr ? ' ' + x.jahr : '') + (x.einheit ? ' (' + x.einheit + ')' : '') + ' gelesen' + (teile.length ? ': ' + teile.join(', ') : '') + '. Sie ändert keine Felder; die Kosten des Jahres stehen im Reiter Steuer bzw. Bewirtschaftung.');
+    /* v5740 · Funktionscheck 02.12. Punkt 28: beim ganzen Haus (MFH, ZFH, WGH, Haus ohne Hausgeld) ist die Summe der
+       umlagefähigen Kosten der Abrechnung genau das, was in der Bewirtschaftung „umlagefähig“ fehlt (hg_ul, von dort
+       nach „Umlagefähige Kosten / Monat“ im Reiter Miete). Angeboten, nie vorgehakt (v3088a). Ein Wirtschaftsplan
+       derselben Einfuhr hat Vorrang. Eine einzeln ausgewiesene Grundsteuer geht in ihr eigenes Feld, nicht doppelt. */
+    var ul = numDe(x.umlagefaehig_eur), angeboten = false;
+    var hausweit = x.umfang === 'haus' || (!x.umfang && !x.einheit);
+    var art = (ktx && ktx.objart) || '';
+    if (ul > 0 && hausweit && !/^ETW$/.test(art) && !_merged.hg_ul && document.getElementById('hg_ul')) {
+      var gs = (Array.isArray(x.positionen) ? x.positionen : []).reduce(function (a, p) {
+        return a + (p && /grundsteuer/i.test(String(p.bezeichnung || '')) && p.umlagefaehig !== false ? (numDe(p.betrag_eur) || 0) : 0);
+      }, 0);
+      gs = Math.round(gs);
+      var gsFeld = numDe(($('grundsteuer') || {}).value) || 0;
+      var gsTrennen = gs > 0 && gs < ul;
+      var ohneGs = Math.round(gsTrennen ? ul - gs : ul);
+      _merged.hg_ul = { nurAktiv: true, label: 'Umlagefähige Kosten / Jahr', value: fmt0(ohneGs) + ' € / Jahr', raw: String(ohneGs), source: t.label || 'Betriebskostenabrechnung',
+        kind: 'input', einheit: '€ / Jahr', ort: 'Bewirtschaftung', typ: 'betriebskosten',
+        herleitung: 'Betriebskostenabrechnung' + (x.jahr ? ' ' + x.jahr : '') + ', Summe umlagefähig ' + fmt0(ul) + ' €' + (gsTrennen ? ' ohne Grundsteuer ' + fmt0(gs) + ' € (eigenes Feld)' : (gsFeld > 0 ? '. Steht die Grundsteuer darin, bitte das Feld Grundsteuer prüfen, sonst zählt sie doppelt' : '')) };
+      if (gsTrennen && !_merged.grundsteuer && $('grundsteuer'))
+        _merged.grundsteuer = { nurAktiv: true, label: 'Grundsteuer / Jahr', value: fmt0(gs) + ' € / Jahr', raw: String(gs), source: t.label || 'Betriebskostenabrechnung',
+          kind: 'input', einheit: '€ / Jahr', ort: 'Bewirtschaftung', typ: 'betriebskosten', herleitung: 'Betriebskostenabrechnung' + (x.jahr ? ' ' + x.jahr : '') + ', Position Grundsteuer' };
+      angeboten = true;
+    }
+    _importHinweise.push('Betriebskostenabrechnung' + (x.jahr ? ' ' + x.jahr : '') + (x.einheit ? ' (' + x.einheit + ')' : '') + ' gelesen' + (teile.length ? ': ' + teile.join(', ') : '') + '.'
+      + (angeboten ? ' Die umlagefähigen Kosten stehen zur Übernahme in die Bewirtschaftung bereit.' : ' Sie ändert keine Felder. Die Kosten des Jahres stehen im Reiter Steuer bzw. Bewirtschaftung.'));
   }
   function _hausgeldAbweichung() {
     var u = _merged.hg_ul, n = _merged.hg_nul, a = (u && u.hgAbw) || (n && n.hgAbw); if (!a) return;
@@ -2304,7 +2328,7 @@
         }
       }
       if (t.typ === 'mieterhoehung') { _mieterhoehungZeile(t); return; }   /* v3982 · F11 */
-      if (t.typ === 'betriebskosten') { _betriebskostenHinweis(t); return; }
+      if (t.typ === 'betriebskosten') { _betriebskostenHinweis(t, ktx); return; }
       var _hgNicht = t.typ === 'hausgeld' && _hgWahl && _hgWahl.gewaehlt && _hgWahl.gewaehlt !== t;   /* v3993 · F22: nicht die maßgebliche Unterlage */
       (D.abgleich(t.extracted || {}, t.typ, ktx) || []).forEach(function (z) {
         if (z.hinweis) { if (!_hgNicht) _importHinweise.push(z.hinweis); return; }

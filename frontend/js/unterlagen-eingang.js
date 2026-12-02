@@ -255,6 +255,9 @@
       if (s && s.ist > 0 && nk) { nk.value = String(Math.round(s.ist * 100) / 100).replace('.', ','); nk.dispatchEvent(new Event('input', { bubbles: true })); }
       /* v3670 · Stellplatzmiete aus dem Vertrag in die Zusatzeinnahmen (Teil Stellplatz), angehoben, nie doppelt */
       if (M && typeof M.stellplatzNachziehen === 'function') M.stellplatzNachziehen(E);
+      /* v5740 · Funktionscheck 02.12. Punkt 8: die Küchenmiete aus dem Vertrag kam beim Nachreichen nur an die Wohnung,
+         nicht in die Zusätzlichen Einnahmen (Teil Küche). Dieselbe Anhebung wie beim „Einheiten übernehmen“, nie doppelt. */
+      if (M && typeof M.kuecheNachziehen === 'function') M.kuecheNachziehen(E);
     } catch (x) {}
     txMerk({ t: 'einheit', i: i, label: 'Mietvertrag → ' + einheitName(e, i), vor: alt, nach: JSON.parse(JSON.stringify(e)) });
     var nkE = el('nkm');
