@@ -125,10 +125,10 @@
     "  <label class=\"dk-f dk-plz\"><span>PLZ <em>optional · Lage &amp; Markt</em></span><input id=\"dcPlz\" inputmode=\"numeric\" maxlength=\"5\" value=\"@@PLZ@@\" placeholder=\"z. B. 12345\" aria-label=\"Postleitzahl, optional\"></label>",
     "  <label class=\"dk-f dk-ort\" id=\"dcOrtF\" hidden><span>Ort</span><select id=\"dcOrt\" aria-label=\"Ort zur Postleitzahl\"></select></label>",
     "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
-    "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label></div>",
+    "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label>",
+    "    <label class=\"dk-f dk-zst\" style=\"grid-column:1 / -1\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label></div>",
     /* v5640 · landing-dealcheck-zustand-1 (Marcel 02.12.2026): Zustand wie im Haus-Check, Stufen und Punkte aus
        DpEigennutzerKern.ZSTUFE (js/eigennutzer-kern.js), die Optionen setzt zstOptionen(). Leer = wie bisher. */
-    "  <label class=\"dk-f dk-zst\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label>",
     "  <button type=\"submit\" class=\"btn-p dk-los\" id=\"dkDreh\">Deal prüfen <span aria-hidden=\"true\">↻</span></button>",
     /* landing-faecher-2 · zweiter Weg, sichtbar nur mit Einzel-Check (siehe Kopf) */
     "  <p class=\"dk-los-h\" id=\"dkLosH\">Kostenlos und ohne Anmeldung. Das Ergebnis steht sofort auf der Rückseite.</p>",
