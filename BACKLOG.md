@@ -32,6 +32,12 @@ Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abe
    **ERLEDIGT 02.12.2026, Prod 78ce35c4d + mb-backend neu gebaut (Sicherung mb-20261202-0834.sql.gz, 32 MB):** Prod nachgemessen: Nürnberg nur Näherung (M8), Herford freier Mietspiegel, 9 × 7.
 10. ~~**Danach:** kompletter Quercheck und Durchgang in der **Messkabine** (Handy).~~ **ERLEDIGT 02.12.2026:** Bericht unter Dateien/Fehler/quercheck-2026-12-02/BERICHT.md (5cee313b5).
 
+## → PDF-Durchsicht Westerfeld (02.12.2026, pdfpruef-2 / pdfauswahl-1)
+- **ERLEDIGT 02.12.2026, Prod main 6e1ee05eb:** Anhänge der Deal-Aktion im neuen Design (DpDokWeiche.alsBlob), LTV mit Basis, Datum der Pilot-Analyse, kein KI-Anschluss im Bestand, kein Zensus im Text, dazu v5680p–t. Nachweis Dateien/Berichte/westerfeld-pdf-2026-12-02/nach-fix/.
+- **STAGING v5690a/c/d, wartet auf Abnahme Marcel:** Bausteine im PDF in drei Gruppen (Gerechnet, Vertiefung, Pilot-Analyse), Voreinstellungen „Für mich“, „Für die Bank“, „Kurz“. Bildschirmfotos nach-fix/seiten/auswahl-*.jpg.
+- **Offen, wartet auf OK:** Demo-Daten Westerfeld 146 (2dc33474…): Ankauf-Stand mit Hausnummer 140 und Analyse von DEMO-LE1, deshalb im Ankauf keine Pilot-Analyse. Vorschlag: Ankauf-Stand aus dem eigenen Objekt neu setzen und die Analyse neu abrufen.
+- **Offen:** messe-drehbuch.js 3942/4465/6022 auf DpDokWeiche umstellen (nur Videos).
+
 ## → Cloud-Anbindung der Ablage (Marcel 02.12.2026: „setz bitte ins Backlog, dass wir das später mal abrufen können“)
 - Speicherort wahlweise Cloud statt DealPilot-Server: **Google Drive, OneDrive, Dropbox** (OAuth je Anbieter).
 - **Abgleich in beide Richtungen:** Belege und Rechnungen automatisch in die Cloud, Bankunterlagen aus der Cloud in die Ablage. Heute steht im Reiter „Speicherort“ nur der Platzhalter „Bald“ (`js/ablage-explorer.js`). Der „Datenraum“ der Deal-Aktion besteht nur aus Links und einer Checkliste.

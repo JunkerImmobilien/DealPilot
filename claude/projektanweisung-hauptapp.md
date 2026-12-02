@@ -46492,3 +46492,26 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Nachweis:** Sicherung `haupt-20261202-0912.sql.gz` (7,4 MB, Kopf geprüft), Backend Prod neu gebaut (healthy, `quelleSauber('junker')` = junker, `'x<y'` = null). Prod gemessen: Haus-Check-Link ergibt Ergebnis, EK und Netto leer, Annahme-Satz sichtbar, keine 5.200, `dp_quelle=junker`, Adresszeile `#dealcheck`. Deal-Check-Link ergibt Ergebnis, 10 Registrieren-Links mit `quelle=junker`. Stempel ohne Überdeckung mit dem Ring bei 390 px, kein Überlauf, keine Konsolenfehler, keine Ideen-Leiste auf Prod. gold-audit Prod RC 0, landing-schema Prod 39/248, buster-ebenen, landing-kopf, eigennutzer 101/0, hauscheck 63/0, einzelcheck GRÜN (Prüfer P liess `quelle` nicht zu, angepasst), sitemap-lastmod 0.
 - **v5690 (nur Staging):** Migration 138 `users.herkunft`, `register-with-verify` nimmt `quelle` (Weißliste). Die App merkt `?quelle=` vor dem Entfernen der Parameter (`auth.js`), die Admin-Nutzerliste zeigt „über junker“. Gemessen mit zwei Testkonten `@herkunft-pruefer.dealpilot.test`: junker gespeichert, `<boese>` = NULL. Die Testkonten sind danach auf is_test_user und inaktiv gesetzt.
 - **Rest:** v5690 auf Prod nach Marcels OK. Dafür braucht die Datenschutzerklärung noch einen Halbsatz, dass die Herkunft auch beim Konto gespeichert wird. CORS für junker-immobilien.io weiter aus.
+
+## Rollout-Journal · 02.12.2026 · v5680p–t + v5690/v5690b PDF-Durchsicht auf Prod · v5690a/c/d Auswahl nur Staging
+
+- **Was (Prod):**
+  - Westerfeld-PDF-Fixes v5680p–t.
+  - Anhänge der Deal-Aktion über `DpDokWeiche.alsBlob` im neuen Design.
+  - LTV mit Basis an der Zahl, im Ankauf der Start-LTV.
+  - Datum der Pilot-Analyse mit Änderungshinweis.
+  - Kein KI-Anschluss-Block im Bestand.
+  - „Zensus“ in KI-Texten wird zu „amtliche Statistik“ (Prompt, Backend-Filter, Anzeige- und PDF-Filter).
+- **Was (Staging, Abnahme Marcel):** Bausteine im PDF in drei Gruppen mit den Voreinstellungen „Für mich“, „Für die Bank“ und „Kurz“.
+- **Commit:**
+  - main 6e1ee05eb, Cherry-pick über einen eigenen Worktree aus staging 0ad007c4a, bcb31853e, 7f6e94394, fc239ddaa, f24dd73dd, 3a0619955 und 322477c67, ohne Konflikt.
+  - Nur Staging: 316494cb9, 3b753a771 und f2d820f24.
+- **Nachweis:**
+  - Sicherung `haupt-20261202-0935-v5690.sql.gz` (7,4 MB, Kopf geprüft), Backend auf Staging und Prod neu gebaut.
+  - Prod gemessen: Buster v5690/v5690b geladen, `DpDokWeiche.alsBlob` vorhanden, `_ohnePortal('Laut Zensus …')` ergibt „Laut amtlicher Statistik …“.
+  - Staging-PDFs unter `Dateien/Berichte/westerfeld-pdf-2026-12-02/nach-fix/`: 0 × Zensus, „Pilot-Analyse vom 25.11.2026“, LTV-Basis an beiden Stellen, Anhänge gehen an `html-pdf`.
+  - Prüfer grün: buster-ebenen, score-ketten (216), vorschau (16/16), prompt-lecks, ki-text-zahlen (60/60), gold-audit RC 0.
+- **Rest:**
+  - Demo-Daten Westerfeld 146: Der Ankauf-Stand trägt Hausnummer 140 und eine fremde Analyse (DEMO-LE1). Wartet auf OK.
+  - `messe-drehbuch.js` nutzt für die Videos noch den alten Bankweg.
+  - v5690 ist doppelt vergeben (landing-link-2). Kein Buster-Konflikt.
