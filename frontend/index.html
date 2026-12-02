@@ -40,7 +40,7 @@
      Seite unsichtbar; layout-varianten.js nimmt die Marke nach setze() ab, spätestens nach 3 s fällt sie von selbst. -->
 <style>html[data-dpl-vorab] body{visibility:hidden}</style>
 <script>(function(){try{if(/[?&]layout=aus(&|$)/.test(location.search))return;var h=document.documentElement;h.setAttribute('data-dpl-vorab','1');setTimeout(function(){h.removeAttribute('data-dpl-vorab');},3000);}catch(e){}})();</script>
-<link rel="stylesheet" href="css/style.css?v=v5690a">
+<link rel="stylesheet" href="css/style.css?v=v5690c">
 <link rel="stylesheet" href="css/avsec-streifen.css?v=v4770"><!-- v1148-spalt-1025px -->
 <link rel="stylesheet" href="css/avsec-karte-neu.css?v=v2780a"><!-- v2760/v2780a · Kartenfassung unter 940 px Kartenbreite -->
 <script src="js/einbettung.js?v=v2998a"></script><!-- v2998 · Anmeldekarte eingebettet in die Landingpage (nur im iframe mit ?einbettung=1) -->
@@ -3534,9 +3534,9 @@ label.dp-required.qc-required::after {
              gemerkt wird wie bisher über _dpPdfBausteineAus (ai-pdf-sec-*), keine zweite Quelle. -->
         <div class="ai-pdf-vorein" role="group" aria-label="Voreinstellung">
           <span class="ai-pdf-vorein-l">Voreinstellung</span>
-          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="ich">Für mich</button>
-          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="bank">Für die Bank</button>
-          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="kurz">Kurz</button>
+          <button type="button" class="ai-pdf-vorein-b btn-clean" data-pdf-vorein="ich">Für mich</button>
+          <button type="button" class="ai-pdf-vorein-b btn-clean" data-pdf-vorein="bank">Für die Bank</button>
+          <button type="button" class="ai-pdf-vorein-b btn-clean" data-pdf-vorein="kurz">Kurz</button>
         </div>
         <div class="ai-pdf-gruppe ai-pdf-fest" data-gruppe="fest">
           <div class="ai-pdf-gruppe-h">Gerechnet <span class="ai-pdf-gruppe-st">· immer im PDF</span></div>
