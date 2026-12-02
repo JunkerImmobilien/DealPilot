@@ -470,7 +470,15 @@ function collectData() {
     }
   } catch(e) {}
   try {
-    if (window.DealScore2 && typeof window._buildDeal2FromState === 'function' && d._ds2_computed) {
+    /* v5670 · Marktbericht des Objekts noch nicht geladen: den Investor Deal Score NICHT neu stempeln, sondern den
+       gespeicherten behalten (wert-zielbild.js bereit()). Sobald der Bericht da ist, speichert _dpScoreNachBericht nach. */
+    var _wzB = window.DpWertZielbild && typeof DpWertZielbild.bereit === 'function' ? DpWertZielbild.bereit() : true;
+    if (!_wzB) {
+      var _alt = window._currentObjData || {};
+      if (_alt._ds2_score != null) d._ds2_score = _alt._ds2_score;
+      if (_alt._ds2_categories) d._ds2_categories = _alt._ds2_categories;
+      try { _dpScoreNachBericht(); } catch (e) {}
+    } else if (window.DealScore2 && typeof window._buildDeal2FromState === 'function' && d._ds2_computed) {
       var _ds2Deal = window._buildDeal2FromState();
       var _ds2Res = window.DealScore2.compute(_ds2Deal);
       if (_ds2Res && _ds2Res.score) d._ds2_score = Math.round(_ds2Res.score);
@@ -984,7 +992,10 @@ function loadData(d) {
         if (_dp351 && _dp351.categories) _o351._dp_categories = _dp351.categories;
       }
       _o351._ds2_computed = (typeof window._dpDs2Available === 'function') ? window._dpDs2Available() : _o351._ds2_computed;  /* v403-ds2-gate */
-      if (window.DealScore2 && typeof window._buildDeal2FromState === 'function' && _o351._ds2_computed) {
+      /* v5670 · wie beim Speichern: ohne geladenen Marktbericht keinen Zwischenstand in den Karten-Cache stempeln */
+      var _wz351 = window.DpWertZielbild && typeof DpWertZielbild.bereit === 'function' ? DpWertZielbild.bereit() : true;
+      if (!_wz351) { try { _dpScoreNachBericht(); } catch (e) {} }
+      else if (window.DealScore2 && typeof window._buildDeal2FromState === 'function' && _o351._ds2_computed) {
         var _ds351 = window.DealScore2.compute(window._buildDeal2FromState());
         if (_ds351 && _ds351.score) _o351._ds2_score = Math.round(_ds351.score);
         if (_ds351 && _ds351.categories) _o351._ds2_categories = _ds351.categories;
@@ -1137,6 +1148,32 @@ function _dpIstKundenstand() {
   try { var d = window._currentObjData; return !!(window._dppkKundenstand || (d && d._kundenstand)); } catch (e) { return false; }
 }
 window._dpIstKundenstand = _dpIstKundenstand;
+
+/* v5670 · Score erst nach dem Marktbericht festschreiben (Ursache des Springens 67/69, Westerfeldstr. 146).
+   Einmal je Objekt: wartet auf DpWertZielbild.laden(), rechnet den Investor Deal Score mit Bericht und
+   speichert still nach, wenn er vom gespeicherten Wert abweicht. Kein Speichern, wenn das Objekt inzwischen
+   gewechselt wurde. */
+var _dpScoreNachKey = null;
+function _dpScoreNachBericht() {
+  var k = window._currentObjKey;
+  if (!k || _dpScoreNachKey === k || !window.DpWertZielbild || typeof DpWertZielbild.laden !== 'function') return;
+  _dpScoreNachKey = k;
+  DpWertZielbild.laden().then(function () {
+    setTimeout(function () {
+      try {
+        if (window._currentObjKey !== k) { _dpScoreNachKey = null; return; }
+        if (typeof window.calc === 'function') window.calc();
+        var alt = window._currentObjData || {};
+        if (!(window.DealScore2 && typeof window._buildDeal2FromState === 'function')) return;
+        var r = window.DealScore2.compute(window._buildDeal2FromState());
+        var neu = r && r.score ? Math.round(r.score) : null;
+        if (neu != null && neu !== alt._ds2_score && typeof saveObj === 'function') saveObj({ silent: true });
+      } catch (e) {}
+      _dpScoreNachKey = null;
+    }, 300);
+  }, function () { _dpScoreNachKey = null; });
+}
+try { window._dpScoreNachBericht = _dpScoreNachBericht; } catch (e) {}
 
 async function saveObj(opts) {
   opts = opts || {};
