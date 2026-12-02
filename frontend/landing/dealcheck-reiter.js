@@ -219,6 +219,8 @@
     var IR = null, ST = null, standT = '';
     function stufe() {
       var kp = zahlFeld('egKp'), ek = zahlFeld('egEk') || 0;
+      /* landing-checks-ux-4 · Eigenkapital leer = Annahme Darlehen 80 % (haus-check-landing.js), also Stufe standard wie der Deal-Check */
+      if (!String(($('egEk') || {}).value || '').trim()) return 'standard';
       if (!(kp > 0) || !ST) return 'standard';
       var ltv = Math.max(0, kp * 1.1 - ek) / kp * 100;
       return ltv <= ST.premium ? 'premium' : ltv <= ST.standard ? 'standard' : ltv <= ST.schwach ? 'schwach' : 'voll';
