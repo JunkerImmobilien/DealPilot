@@ -4301,6 +4301,7 @@ function _dpPdfGruppenStand() {
   };
   setze('ankauf', !best, '· greift bei diesem Objekt nicht (Bestand)');
   setze('bestand', best, '· greift erst im Bestand');
+  try { if (typeof _dpPdfVoreinMarkieren === 'function') _dpPdfVoreinMarkieren(); } catch (e) {}   /* v5690c · Voreinstellung nach dem Laden des Objekts richtig markiert */
 }
 try {
   document.addEventListener('toggle', function (ev) {
