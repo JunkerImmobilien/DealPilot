@@ -74,7 +74,18 @@
       setze('egKp', w.kp != null ? tausend(w.kp) : null); setze('egWfl', w.wfl); setze('egBj', w.bj); setze('egPlz', w.plz);
       if (sec) sec.scrollIntoView({ block: 'start' });
       /* Ergebnis sofort nur, wenn Kaufpreis, Wohnfläche, Baujahr und PLZ aus dem Link kommen (sonst rechneten Beispielwerte mit) */
-      if (w.kp != null && w.wfl != null && w.bj != null && w.plz) setTimeout(function () { var b = document.getElementById('egStart'); if (b) b.click(); }, 700);
+      /* Ergebnis sofort: so lange erneut starten, bis die Rückseite steht (höchstens 15 Mal alle 0,8 s). Ein einzelner
+         Klick nach 0,7 s griff bei kaltem Laden nicht (Befund Junker-Sitzung 02.12.2026: Felder voll, Ergebnis blieb aus):
+         Kern, Reiter oder Zinsabruf waren noch nicht so weit. Geklickt wird nur, wenn der Knopf sichtbar und frei ist. */
+      if (w.kp != null && w.wfl != null && w.bj != null && w.plz) {
+        var v = 0;
+        (function starte() {
+          var b = document.getElementById('egStart'), hi = document.getElementById('egHinten');
+          if (!b || !hi || !hi.hidden || v++ > 15) return;
+          if (!b.disabled && b.offsetParent && (window.DpEigennutzerKern || window.DemoEigennutzer)) b.click();
+          setTimeout(starte, 800);
+        })();
+      }
       else { var f = [['egKp', w.kp], ['egWfl', w.wfl], ['egBj', w.bj], ['egPlz', w.plz]].filter(function (x) { return x[1] == null; })[0]; if (f && document.getElementById(f[0])) document.getElementById(f[0]).focus({ preventScroll: true }); }
       return true;
     }

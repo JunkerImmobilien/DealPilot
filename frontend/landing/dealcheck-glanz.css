@@ -88,7 +88,8 @@
 @media (max-width:640px){
   #dealcheck .gl-perfo{margin-left:-22px;margin-right:-22px}
   #dealcheck .eg-hinten .gl-perfo{margin:10px -14px 0}
-  #dealcheck .dk-hinten .gl-stempel{font-size:9px;padding:4px 6px 3px;top:-8px;right:-6px}
+  /* am Handy überdeckte er oben rechts die Ringecke (Befund 02.12.2026): kleiner, auf Höhe des Stufenworts rechts */
+  #dealcheck .dk-hinten .gl-stempel{font-size:8px;padding:3px 5px 2px;top:auto;bottom:var(--gl-stempel-unten,40px);right:-4px}
   #dealcheck .eg-urteil .gl-stempel{font-size:9px}
 }
 
