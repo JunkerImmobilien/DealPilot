@@ -3057,6 +3057,7 @@ function bsheetAction(action) {
       case 'vermoegen':     if (typeof window.openVermoegen === 'function') window.openVermoegen(); break; /* v3217 · W-11 */
       case 'partner-cockpit': if (window.DpPartnerKunden) window.DpPartnerKunden.cockpitOeffnen(); break;   /* v3357 */
       case 'mein-partner':    if (window.DpPartnerKunden) window.DpPartnerKunden.meinPartnerOeffnen(); break;   /* v3357 */
+      case 'start':         if (window.DpStartbereich) window.DpStartbereich.oeffnen(); break;   /* v5660 · startbereich.js */
       case 'view-single':   if (typeof setMainView === 'function') setMainView('single'); break;
       case 'view-all':      if (typeof setMainView === 'function') setMainView('all'); break;
       case 'quickcheck':    if (typeof enterQuickCheckMode === 'function') enterQuickCheckMode(); break;
@@ -3081,7 +3082,7 @@ function bsheetAction(action) {
 function _bsheetRenderIcons() {
   if (!window.Icons) return;
   var map = {
-    single: 'house', all: 'folder', quickcheck: 'sparkles', new: 'plus', market: 'fileText',
+    single: 'house', all: 'folder', quickcheck: 'sparkles', new: 'plus', market: 'fileText', start: 'compass', /* v5660 */
     trackrec: 'trophy', bankexport: 'bank', pdf: 'fileText', csv: 'fileText',
     settings: 'settings', help: 'help', feedback: 'feedback'
   };
@@ -3226,7 +3227,7 @@ function _sbActionsSyncActive() {
 function _sbActionsRenderIcons() {
   if (!window.Icons) return;
   var map = {
-    single: 'house', all: 'folder', quickcheck: 'sparkles', new: 'plus', market: 'fileText',
+    single: 'house', all: 'folder', quickcheck: 'sparkles', new: 'plus', market: 'fileText', start: 'compass', /* v5660 */
     trackrec: 'trophy', bankexport: 'bank', cockpit: 'barChart', /* v844-cockpit-icon */
     vermoegen: 'coins', /* v3217 · W-11 */
     partner: 'handshake', meinpartner: 'user', /* v3357 */
@@ -3277,6 +3278,7 @@ function sbActionsAction(action) {
       case 'vermoegen':     if (typeof window.openVermoegen === 'function') window.openVermoegen(); break; /* v3217 · W-11 */
       case 'partner-cockpit': if (window.DpPartnerKunden) window.DpPartnerKunden.cockpitOeffnen(); break;   /* v3357 */
       case 'mein-partner':    if (window.DpPartnerKunden) window.DpPartnerKunden.meinPartnerOeffnen(); break;   /* v3357 */
+      case 'start':         if (window.DpStartbereich) window.DpStartbereich.oeffnen(); break;   /* v5660 · startbereich.js */
       case 'view-single':   if (typeof setMainView === 'function') setMainView('single'); break;
       case 'view-all':      if (typeof setMainView === 'function') setMainView('all'); break;
       case 'quickcheck':    if (typeof enterQuickCheckMode === 'function') enterQuickCheckMode(); break;

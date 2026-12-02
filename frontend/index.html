@@ -750,6 +750,9 @@ label.dp-required.qc-required::after {
            aus, statt Eintraege am Text zu erkennen. -->
 
       <div class="sb-act-section-title">Ansichten</div>
+      <button class="sb-act-item" type="button" data-act="start" onclick="sbActionsAction('start')"><!-- v5660 · startbereich.js -->
+        <span class="sb-act-ico" data-icon="start"></span><span class="sb-act-l">Start</span>
+      </button>
       <button class="sb-act-item" type="button" data-act="view-single" onclick="sbActionsAction('view-single')">
         <span class="sb-act-ico" data-icon="single"></span><span class="sb-act-l">Einzelobjekt</span>
       </button>
@@ -1089,6 +1092,7 @@ label.dp-required.qc-required::after {
   <input type="hidden" id="_mb_state" value="">  <!-- v540: DealPilot-Marktbewertung Snapshot -->
   <input type="hidden" id="_vivi" value="">  <!-- v3950: ViVi-Verknuepfung im Objekt (js/vivi-felder.js), JSON: verknuepft, stand, felder (Anzeige-Spiegel), eigen (lokal ueberschriebene Werte). Massgeblich bleibt vivi_werte im Backend -->
   <input type="hidden" id="_besichtigung" value="">  <input type="hidden" id="_nutzung" value="">  <input type="hidden" id="_haus_score" value="">  <!-- v5270f4: Haus-Score selbst genutzter Objekte, schreibt eigennutzer-app.js -->  <!-- v5120ii6: Demo Eigennutzer, '' = vermieten, 'eigen' = selbst nutzen -->  <!-- v5020: Checkliste der Besichtigung (js/besichtigung.js), JSON: Haken und Notizen je Punkt -->
+  <input type="hidden" id="_ablage_ordner" value="">  <!-- v5660: eigene leere Ordner der Ablage (ablage-explorer.js), JSON-Liste -->
   <input type="hidden" id="_dok_eingang" value="">  <!-- v3120: Herkunft der Steuerposten und Verlauf des Eingangs (unterlagen-eingang.js), JSON -->
   <input type="hidden" id="_dok_auswertung" value="">  <!-- v3016: Auswertung der Unterlagen (WEG, Grundbuch, Teilung), JSON - unterlagen.js -->
   <input type="hidden" id="_lage_herkunft" value="">  <!-- v2515: Herkunft je Lage-Feld (gemessen | ki | eigen), JSON -->
@@ -1968,6 +1972,10 @@ label.dp-required.qc-required::after {
             <span data-ico="sparkles" data-ico-size="14"></span> Mietpreis recherchieren
           </button>
           <!-- v5650 · Marcel 02.12.2026: das kleine „i“ entfällt, dieselbe Erklärung erscheint beim Klick auf den Knopf (ki-miete.js KM_ERKL) -->
+          <!-- v5660 · Marcel 02.12.2026: die Mietenliste (miete-tabelle.js) als eigener Knopf neben der Recherche, vorher nur klein „Tabelle“ in der Mietspiegel-Zeile -->
+          <button class="btn btn-outline btn-sm" id="dp-mt-haupt" type="button" onclick="window.DpMieteTabelle && DpMieteTabelle.oeffnen()" title="Vergleichsmiete dieser Gemeinde als Tabelle: Baujahr, Wohnfläche und Modernisierung">
+            <span data-ico="barChart" data-ico-size="14"></span> Mieten nach Baujahr und Größe
+          </button>
         </div>
       </div>
       <div class="ki-lage-body" id="ki-miete-body">
@@ -4146,10 +4154,10 @@ label.dp-required.qc-required::after {
 <script src="js/collapsible-cards.js?v=v3032"></script>
 <script src="js/v10.js?v=v2254"></script>
 <script src="js/marktdaten-modal.js?v=v2247c"></script>
-<script src="js/ui.js?v=v5610f"></script>
+<script src="js/ui.js?v=v5660"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v5670b"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v5680p"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4222,7 +4230,7 @@ label.dp-required.qc-required::after {
 <script src="js/indexmiete.js?v=v4810"></script><!-- v3026 · Indexmiete § 557b BGB -->
 <script src="js/mietpotenzial-kern.js?v=v5260f3"></script><!-- v3075 · Kappung, Bremse, Termine, Soll-Miete: der reine Kern, vor potenzial.js -->
 <script src="js/miete-regel.js?v=v5170m1"></script><!-- v3845 · Neuvermietung ohne Mietpreisbremse 110/115/120 % (Einstellung, Vorgabe 120 %) -->
-<script src="js/potenzial.js?v=mt3b"></script><script src="js/miete-tabelle.js?v=mt3f"></script><script src="js/miete-max.js?v=v5190m1b"></script><script src="js/miete-demo.js?v=mt3c"></script><!-- v4060 · miete-max.js: die maximale Miete an EINER Stelle (DpMieteMax), alle Anzeigen lesen nur daraus --><!-- v3870 · Demo Reiter Miete neu, nur Staging -->
+<script src="js/potenzial.js?v=mt3b"></script><script src="js/miete-tabelle.js?v=v5660"></script><script src="js/miete-max.js?v=v5190m1b"></script><script src="js/miete-demo.js?v=mt3c"></script><!-- v4060 · miete-max.js: die maximale Miete an EINER Stelle (DpMieteMax), alle Anzeigen lesen nur daraus --><!-- v3870 · Demo Reiter Miete neu, nur Staging -->
 <script src="js/mietvertrag-objekt.js?v=v4810"></script>
 <script src="js/mieterhoehungen.js?v=v5370f6"></script><!-- v3362 · Mieterhöhungen als Liste (_erhoehungen, je Wohnung e.erhoehungen) -->
 <script src="js/hell-varianten.js?v=v1653e"></script>
@@ -4322,7 +4330,7 @@ label.dp-required.qc-required::after {
   <script src="js/session-expired-banner.js?v=v4810"></script><!-- v500-session-banner -->
   <script src="js/object-actions.js?v=v5610h"></script>
   <script src="js/unterlagen-eingang.js?v=v5260f3"></script><!-- v3120 · ein Eingang fuer Belege, Unterlagen, Rechnungen -->
-  <script src="js/dateiablage.js?v=v5650"></script><!-- v4860 · Meine Dokumente (Dokumentenablage je Objekt) -->
+  <script src="js/dateiablage.js?v=v5650"></script><script src="js/ablage-explorer.js?v=v5660"></script><!-- v5660 · Reiter Ablage und Speicherort im Fenster Belege, Unterlagen und Rechnungen --><!-- v4860 · Meine Dokumente (Dokumentenablage je Objekt) -->
   <script src="js/belege-anlage-v.js?v=v5250f2"></script><script src="js/beleg-lupe.js?v=v4470"></script><!-- v4470 · Beleg groß ansehen (beleg-lupe.js) · v4340 · Belege je Jahr nach Anlage V, Vorschlag und Umbuchen -->
   <script src="js/ze-aufteilung.js?v=v3961"></script><!-- v3670 · Zusatzeinnahmen aufteilen (Reiter Miete) -->
   <script src="js/dpsh-score-hero.js?v=v4830c"></script><!-- dpsh-score-hero · v4320 Investor Deal Score erst ab Schwelle -->
@@ -4822,7 +4830,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <script src="js/neues-objekt-quellen.js?v=v5420e5"></script>
     -->
 <script src="js/kontrast-text.js?v=v4850m"></script>
-<script src="js/nutzung-anlegen.js?v=v5650b"></script><!-- v5420e5 · beim Anlegen: Vermieten oder Selbst nutzen (nur Vorschau eigennutzer) -->
+<script src="js/nutzung-anlegen.js?v=v5650b"></script><script src="js/startbereich.js?v=v5660"></script><!-- v5660 · Start „Womit willst du starten?“ --><!-- v5420e5 · beim Anlegen: Vermieten oder Selbst nutzen (nur Vorschau eigennutzer) -->
 <!-- v5150qq6 · Eigennutzer-Modus der App wieder ausgebaut (Marcel 26.11.2026 „hat mir noch nicht zugesagt“, BACKLOG). Kern und Haus-Check-PDF laedt nur noch die Landing haus-check.html direkt von der App-Domain. -->
 </body>
 </html>
