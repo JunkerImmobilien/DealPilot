@@ -190,6 +190,8 @@
       }
       c.style.display = w === 'ein' ? '' : 'none';
     });
+    /* der Hinweissatz zum Einlesen gehört nur zum Reiter Einlesen */
+    Array.prototype.forEach.call(m.querySelectorAll('.oabi-sub'), function (x) { if (!(p && p.contains(x))) x.style.display = w === 'ein' ? '' : 'none'; });
     if (!p) return;
     try { m.scrollTop = 0; } catch (e) {}
     if (w === 'ein') { p.style.display = 'none'; return; }
