@@ -179,8 +179,11 @@
     var m = ov.querySelector('.oabi-modal'); if (!m) return;
     Array.prototype.forEach.call(ov.querySelectorAll('.dpx-reiter button'), function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-dpx-r') === w)); });
     var p = panel();
+    var rb = ov.querySelector('.dpx-reiter'), kopf = ov.querySelector('.oabi-head');
     Array.prototype.forEach.call(m.children, function (c) {
       if (c.classList.contains('oabi-head') || c.classList.contains('dpx-reiter') || c.id === 'dpx-panel') return;
+      /* gemessen 02.12.2026: eine spätere Gestaltung (bdg-brand/bdg-hero) legt Kopf und Reiter in einen eigenen Rahmen */
+      if ((kopf && c.contains(kopf)) || (rb && c.contains(rb))) return;
       if (c.classList.contains('oabi-foot')) {   /* im Explorer nur „Schließen“ */
         Array.prototype.forEach.call(c.children, function (k) { if (k.id !== 'oabi-cancel') k.style.visibility = w === 'ein' ? '' : 'hidden'; });
         return;
@@ -188,6 +191,7 @@
       c.style.display = w === 'ein' ? '' : 'none';
     });
     if (!p) return;
+    try { m.scrollTop = 0; } catch (e) {}
     if (w === 'ein') { p.style.display = 'none'; return; }
     p.style.display = ''; p.setAttribute('data-reiter', w);
     if (w === 'ablage') { _meldung = ''; zeichnen(); laden().then(zeichnen); } else zeichnen();
