@@ -46471,3 +46471,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Abnahme durch Marcel, danach Prod: Cherry-pick, mb-backend neu bauen.
   - Datenschutz-Absatz zur Ablage entscheiden (`Dateien/Recht/Datenschutz-Ablage-Vorschlag-2026-12-02.md`).
   - Cloud-Verbindung offen.
+
+
+## Rollout-Journal · 02.12.2026 nachts · v5670/v5670a/v5670b — Score-Springen, Cockpit-Leiste, Prozesskarte, Kontraste
+
+- **Was:** DS2 erst nach geladenem Marktbericht speichern bzw. anzeigen (`DpWertZielbild.bereit()`, `_dpScoreNachBericht`), Kontraste `ki-lage-tag`/`oe-genau-k`, Label mit `.dp-rnd-info` darf umbrechen, Prozesskarte mit Kopf und Fuß (landing-pk-1). Nur Staging: Cockpit-Leerzustand als eine Leiste (v5670a).
+- **Commit:** staging 90d88d196, 9cb45a05f, 8c20b3095 · main 94756708d, a5f05fe43.
+- **Nachweis:** Westerfeldstr. 146 und Zickerickstr. 2 bei Wechseln nach 6, 7,5 und 9 s stabil 67 (vorher 67/69), DB 67. buster-ebenen SAUBER, gold-audit RC 0 (Staging und Prod), vorschau-pruefen SAUBER, score-ketten 216, landing-schema Prod 39/248. Prozesskarte auf Prod mit Kopfleiste und Fuß, 390 px ohne Überlauf.
+- **Rest:** v5670a wartet auf Marcels Blick. `sb-user-plan-pill` (1,99 laut Quercheck) am Computer nicht nachgestellt. Fachfrage Modernisierung in M8-Städten offen (Vorschlag im Bericht).
