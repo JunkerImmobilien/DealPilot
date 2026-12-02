@@ -103,6 +103,16 @@ zwei Sekunden als Text im Bild, nichts Wichtiges in den unteren 20 %.
 
 ## Plattformen
 
+**Jeder Beitrag geht auf ALLE Plattformen** (Marcel 02.12.2026: „dass wir dann immer
+auf allen plattformen posten“). Jedes Paket enthält deshalb immer die Fassung für
+Instagram (@dealpilot.immo), TikTok (@dealpilot.immo, auf info@dealpilot.immo),
+YouTube Shorts, die LinkedIn-Unternehmensseite DealPilot (company/146881500, teilt
+Marcels Beitrag oder postet selbst) und Marcels LinkedIn-Profil. In der FREIGABE.md
+steht je Plattform eine eigene Zeile. Fällt eine Plattform weg, steht dort der Grund.
+Ausnahme ist nur ein Format, das eine Plattform technisch nicht nimmt; dann gibt es
+eine angepasste Fassung (Hochformat-Video als Karussell, Bild als Kurzvideo …).
+Profiltexte: `Dateien/Social-Media/Profile-2026-12-02.md`.
+
 - **Instagram:** erste Zeile höchstens 125 Zeichen, 5 bis 8 Hashtags, Alt-Text.
   Testreels (nur an Nicht-Abonnenten) für Hook B vorschlagen.
 - **TikTok und Shorts:** Titel höchstens 100 Zeichen, 3 bis 5 Hashtags.
