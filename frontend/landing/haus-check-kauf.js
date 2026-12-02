@@ -76,16 +76,32 @@
     var box = document.createElement('div'); box.className = 'hc-kauf'; box.id = 'hcKauf';
     box.innerHTML = '<h4>Der ganze Haus-Check als PDF</h4>'
       + '<p>Für dich und für das Gespräch mit der Bank. Einmalig, ohne Abo.</p>'
-      + '<ul><li>Wert nach ImmoWertV mit Rechenweg aus den Daten des Gutachterausschusses</li><li>Indikativer Beleihungswert und Haushaltsrechnung</li>'
-      + '<li>Zustand, Umfeld und Unterlagenliste für die Bank</li></ul>'
+      /* landing-checks-ux-3 · Marcel 02.12.2026: „wir können nicht immer Daten des Gutachterausschusses liefern … vorher abfragen“.
+         Erst die vorsichtige Fassung, dann je Ort (schnellcheck &wertstufe=1) die passende. Nur, was das PDF wirklich enthält. */
+      + '<ul><li id="hcLeistWert">' + WERT_TEXT.offen + '</li><li>Haushaltsrechnung und, wo ein Wert vorliegt, ein indikativer Beleihungswert</li>'
+      + '<li>Zustand, Lage, Umfeld, Kaufen oder Mieten und Checklisten für Besichtigung und Bank</li></ul>'
       + (e.str && (e.objektart === 'etw' || e.gsfl > 0) ? '' : '<p>Für den Wert braucht es die Straße mit Hausnummer' + (e.objektart === 'etw' ? '' : ' und die Grundstücksfläche') + '. <a href="#" id="hcMehr">Jetzt eintragen</a></p>')
       + '<label><input type="checkbox" id="hcWv"> Ich möchte, dass der Bericht sofort entsteht. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.</label>'
       + (verkauf ? '<button type="button" id="hcKaufen">Haus-Check kaufen · ' + preisText + '</button>' : '<button type="button" id="hcKaufen" disabled>Bald verfügbar</button>') + '<div class="hc-msg" id="hcMsg"></div>';
     erg.appendChild(box);
     $('hcKaufen').addEventListener('click', kaufen);
+    wertStufe(e);
     /* pp6 · die Karte ist umgedreht, Straße und Grundstück liegen vorne unter „Weitere Angaben“ */
     var mehr = $('hcMehr');
     if (mehr) mehr.addEventListener('click', function (ev) { ev.preventDefault(); mehrOeffnen(); });
+  }
+  var WERT_TEXT = {
+    offen: 'Wertindikation mit Rechenweg nach ImmoWertV, so genau, wie es die Daten für deinen Ort erlauben',
+    amtlich: 'Wertindikation nach ImmoWertV mit Rechenweg, auf Basis amtlicher Kennzahlen für deinen Ort',
+    vorlaeufig: 'Vorläufiger Wert mit Rechenweg nach ImmoWertV. Für deinen Ort sind keine amtlichen Kennzahlen frei verfügbar, deshalb kein Verkehrswert'
+  };
+  function wertStufe(e) {
+    if (!/^\d{5}$/.test(e.plz)) return;
+    var base = API.replace(/\/public\/hauscheck$/, '');
+    fetch(base + '/market-stats/schnellcheck?plz=' + e.plz + (e.ort ? '&ort=' + encodeURIComponent(e.ort) : '') + '&objektart=' + encodeURIComponent(e.objektart || 'efh') + (e.bj ? '&baujahr=' + e.bj : '') + (e.wfl ? '&wfl=' + Math.round(e.wfl) : '') + '&wertstufe=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { var li = $('hcLeistWert'); if (li && d && WERT_TEXT[d.wertgrundlage]) li.textContent = WERT_TEXT[d.wertgrundlage]; })
+      .catch(function () {});
   }
   function mehrOeffnen() {
     if (window.DemoEgDrehe) window.DemoEgDrehe(false);

@@ -169,7 +169,7 @@
       + '<p class="unter">Alle Merkmale stammen aus deiner Angabe beim Kauf. Dazu die Daten, die DealPilot für diese Anschrift geholt hat.</p>'
       + '<table class="eng"><tr><th>Merkmal</th><th class="z">Wert</th></tr>' + ga.replace(/<small>deine Angabe<\/small>/g, '') + '</table>'
       + '<h3>Was DealPilot dazu geholt hat</h3><table class="eng">'
-      + zeile('Bodenrichtwert und Sachwertfaktor', 'des zuständigen Gutachterausschusses', W ? 'ja' : 'nicht vollständig')
+      + zeile('Bodenrichtwert und Sachwertfaktor', W && W.vollstaendig ? 'amtliche Kennzahlen für den Ort' : 'nur soweit für den Ort frei verfügbar', W && W.vollstaendig ? 'ja' : 'nicht vollständig')   /* landing-checks-ux-3 · Marcel 02.12.2026: kein pauschales Versprechen amtlicher Daten */
       /* D10 · 30.11.2026 · Prüfbericht D9 Befund 3: nach Art beschriftet, ohne Wert „keine“ mit dem Grund (bis hier stand
          ohne Wert „DealPilot-Näherung · ja“ und eine amtliche Miete hieß ebenfalls Näherung) */
       + zeile('Ortsübliche Vergleichsmiete', VM_ART[e.vmiete && e.vmiete.art] || (vmWert ? 'Vergleichsmiete' : 'keine'),
@@ -199,7 +199,7 @@
       + (H.miete.faktor ? zeile('Kaufpreis in Jahresmieten', eur(O.kaufpreis) + ' geteilt durch ' + eur(H.miete.monat * 12) + ' ersparte Jahresmiete', zahl(H.miete.faktor, 1)) : '') + '</table>';
     if (W && ab != null) pw += '<div class="box">Der Kaufpreis liegt ' + (ab > 0 ? pct(ab, 1) + ' über' : pct(-ab, 1) + ' unter') + ' dem ' + esc(wertName(W)) + (M && M.wert ? ' und ' + (O.kaufpreis >= M.wert ? pct((O.kaufpreis / M.wert - 1) * 100, 0) + ' über' : pct((1 - O.kaufpreis / M.wert) * 100, 0) + ' unter') + ' der Marktpreisindikation' : '') + '. '
       + (ab > 10 ? 'Hier lohnt es sich, nachzuverhandeln.' : ab > 3 ? 'Ein Gespräch über den Preis lohnt sich.' : 'Das ist ein fairer Preis.') + (!W.vollstaendig ? ' Einen Verkehrswert weist dieser Bericht nicht aus, solange eine amtliche Angabe fehlt.' : '') + '</div>';
-    pw += '<p class="quelle">Indikative Wertermittlung nach ImmoWertV mit den Daten des zuständigen Gutachterausschusses, ohne Ortsbesichtigung, kein Gutachten. Lizenzvermerke im Kapitel Quellen.</p>';
+    pw += '<p class="quelle">Indikative Wertermittlung nach ImmoWertV' + (W && W.vollstaendig ? ' mit amtlichen Kennzahlen für den Ort' : ', soweit für den Ort amtliche Kennzahlen frei verfügbar sind, sonst als vorläufiger Wert gekennzeichnet') + ', ohne Ortsbesichtigung, kein Gutachten. Lizenzvermerke im Kapitel Quellen.</p>';
     seite('Wert', pw, 'Preis gegen Wert, mit Rechenweg');
 
     /* v5340e4 · Erbbaurecht (Erbpacht): eigener Abschnitt mit dem Rechenweg des Marktberichts (lib/erbbaurecht.js
@@ -485,7 +485,7 @@
 
     /* 14 · Quellen */
     var q = zeile('Objektdaten', 'deine Angaben, Kapitel Grundangaben', null)
-      + zeile('Wert', 'Verfahren nach ImmoWertV mit Bodenrichtwert, Normalherstellungskosten und Sachwertfaktor des zuständigen Gutachterausschusses', null)
+      + zeile('Wert', 'Verfahren nach ImmoWertV mit Bodenrichtwert und Normalherstellungskosten' + (W && W.vollstaendig ? ', Sachwertfaktor aus amtlichen Kennzahlen für den Ort' : ', ohne frei verfügbaren amtlichen Sachwertfaktor, daher vorläufig'), null)
       + zeile('Marktpreisindikation und Markt am Ort', 'Angebotspreise und Angebotsmieten vergleichbarer Objekte im Umkreis, mit Abschlag auf übliche Kaufpreise', null)
       + zeile('Ersparte Miete', 'Mietspiegel der Gemeinde, sonst DealPilot-Näherung aus amtlichen Marktmieten, mit Hauszuschlag', null)
       + zeile('Zins', 'Bauzins von heute je Beleihung und Zinsbindung', null) + zeile('Nebenkosten', 'Grundsteuer und Trinkwasserentgelt je Gemeinde, übrige Posten als Durchschnitt', null)
