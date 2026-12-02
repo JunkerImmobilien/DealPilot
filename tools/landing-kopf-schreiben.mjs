@@ -27,39 +27,35 @@ const BUSTER = 'landing-kopf-e2-1b';
 const PRUEFEN = process.argv.includes('--pruefen');
 
 /* ── Inhalt des Menüs (Klickdummy L7, Variante E2) ─────────────────────────────── */
-const UEBERBLICK = [
+const UEBERBLICK = [   /* landing-menue-4 · Marcel 02.12.2026: Überblick schlank, ohne Doppelungen (vorher 20 Einträge) */
   { titel: 'DealPilot-App', eintr: [
     ['/#dealcheck', 'Deal-Check', 'Lohnt sich die Wohnung? Antwort in 30 Sekunden'],
     ['/haus-check.html', 'Haus-Check', 'Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten'],
-    ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'],
-    ['/leistungsumfang.html#lu-portfolio', 'Bestand und Steuer', 'Alle Objekte, Mieten und Abschreibung an einem Ort'],
-    ['/leistungsumfang.html#lu-ki-analyse', 'Co-Pilot', 'Fragen stellen, Antworten mit deinen eigenen Zahlen'],
-    ['/leistungsumfang.html', 'Alle Funktionen', 'Vom Fund bis zur Bank, alles auf einer Seite'] ] },   /* landing-menue-3 · Marcel 02.12.2026: Leistungsumfang war nur über den Fuß erreichbar */
-  { titel: 'Weitere Produkte', eintr: [
-    ['/forschung.html', 'Portfolio-Strategie', 'Welches Objekt halten, entwickeln oder verkaufen. Noch nicht buchbar', 'in Forschung und Entwicklung'],
-    ['/loesungen.html#makler-hub', 'Makler-Hub', 'Akte, Aufgaben, Fristen und Unterschrift bis zum Notar'],
-    ['/partner.html', 'DealPilot für Partner', 'Eigene Marke, Kundenplätze, Partner-Programm'] ] },
+    ['/leistungsumfang.html', 'Alle Funktionen', 'Vom Fund bis zur Bank, alles auf einer Seite'],
+    ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'] ] },
   { titel: 'Für wen', eintr: [
     ['/#workflow', 'Für Investoren', 'Vom Exposé bis in den Bestand'],
     ['/haus-check.html', 'Fürs eigene Haus', 'Fairer Preis, kaufen oder mieten'],
     ['/partner.html', 'Für Partner und Makler', 'Deine Kunden in deinem Cockpit'] ] },
   { titel: 'Wissen', ohneUnterzeile: true, eintr: [
     ['/ratgeber.html', 'Ratgeber'], ['/videothek.html', 'Videothek'], ['/fragen.html', 'Häufige Fragen'],
-    ['/methodik.html', 'Woher die Zahlen kommen'], ['/sicherheit.html', 'Datenschutz und Sicherheit'] ] },
+    ['/methodik.html', 'Woher die Zahlen kommen'] ] },
 ];
-const START = { karte: ['/#dealcheck', 'Deal-Check starten', 'Lohnt sich die Immobilie? Antwort in 30 Sekunden, ohne Anmeldung.'],
-  links: [['/haus-check.html', 'Haus-Check starten', 'Für dein eigenes Haus'], ['/preise.html', 'Preise', 'Von kostenlos bis Pro']] };
+const START = null;   /* landing-menue-4 · „Direkt starten“ entfällt: Starten steht als Knopf im Kopf, Deal-/Haus-Check in der ersten Spalte */
 const DIREKT = [['/preise.html', 'Preise'], ['/partner.html', 'Für Partner']];
 const FUSS = [
   ['Preise', [['/preise.html#feature-matrix', 'Pakete im Vergleich'], ['/preise.html#partner-plan', 'Eigene Marke'],
     ['/preise.html#nachkauf', 'Bewertungen nachkaufen'], ['/#pricing', 'Preise auf einen Blick']]],
   ['Mehr zu DealPilot', [['/#features', 'Alle Funktionen'], ['/leistungsumfang.html', 'Leistungsumfang'],
-    ['/geschichten.html', 'Beispiele aus der Praxis'], ['/#partner', 'Unsere Partner']]],
+    ['/geschichten.html', 'Beispiele aus der Praxis'], ['/#partner', 'Unsere Partner'],
+    ['/forschung.html', 'Portfolio-Strategie (in Entwicklung)'], ['/sicherheit.html', 'Datenschutz und Sicherheit']]],
   ['Für Partner', [['/loesungen.html', 'Individuelle Lösungen'], ['/preise.html#module', 'Module und Schnittstellen'],
-    ['/api.html', 'API']]],
+    ['/api.html', 'API'], ['/loesungen.html#makler-hub', 'Makler-Hub']]],
 ];
 /* Ziele des alten Kopfs, die bewusst nicht mehr im Kopf bzw. Fuß stehen, mit Grund */
 const ERLAUBT_WEG = {
+  '/leistungsumfang.html#lu-portfolio': 'landing-menue-4: Abschnitt der Seite Alle Funktionen (/leistungsumfang.html), kein eigener Menüpunkt mehr',
+  '/leistungsumfang.html#lu-ki-analyse': 'landing-menue-4: Abschnitt der Seite Alle Funktionen (/leistungsumfang.html), kein eigener Menüpunkt mehr',
   '/preise.html#pricing': 'Preise-Seite: eigener Abschnitt oben auf derselben Seite, der Menüpunkt Preise führt dorthin (/preise.html)',
   '/haus-check.html#features': 'Haus-Check-Seite: eigener Abschnitt, Menü zeigt jetzt die Funktionen der Startseite (/#features im Fuß)',
   '/haus-check.html#pricing': 'Haus-Check-Seite: eigener Abschnitt, Menü zeigt jetzt Preise (/preise.html) und /#pricing im Fuß',
@@ -76,7 +72,7 @@ function eintrag([href, titel, unter, kenn], ohne) {
 function kopfHtml() {
   const spalten = UEBERBLICK.map((s) => `        <div class="kopf-spalte"><h4>${esc(s.titel)}</h4><ul class="kopf-eintr">\n` +
     s.eintr.map((e) => '          ' + eintrag(e, s.ohneUnterzeile)).join('\n') + '\n        </ul></div>').join('\n');
-  const start = `        <div class="kopf-spalte kopf-start"><h4>Direkt starten</h4>\n` +
+  const start = !START ? '' : `        <div class="kopf-spalte kopf-start"><h4>Direkt starten</h4>\n` +
     `          <a class="kopf-karte" href="${START.karte[0]}" data-nav="${esc(START.karte[1])}"><b>${esc(START.karte[1])}</b><span>${esc(START.karte[2])}</span></a>\n` +
     `          <ul class="kopf-eintr">\n` + START.links.map((e) => '            ' + eintrag(e)).join('\n') + '\n          </ul></div>';
   return [
@@ -86,7 +82,7 @@ function kopfHtml() {
     '  <ul class="kopf-menue" id="kopf-menue">',
     '    <li class="kopf-mega"><button type="button" class="kopf-pkt" aria-expanded="false" aria-controls="kopf-ueberblick" data-nav="Überblick">Überblick<i class="kar"></i></button>',
     '      <div class="kopf-flaeche" id="kopf-ueberblick"><div class="kopf-innen">',
-    spalten, start,
+    spalten, ...(start ? [start] : []),
     '      </div></div></li>',
     ...DIREKT.map(([h, t]) => `    <li><a class="kopf-pkt" href="${h}" data-nav="${esc(t)}">${esc(t)}</a></li>`),
     '    <li class="kopf-mob"><a class="kopf-pkt" href="https://app.dealpilot.immo/" data-nav="Anmelden">Anmelden</a></li>',
