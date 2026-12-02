@@ -5163,6 +5163,7 @@ window._checkObjIdConflict = _checkObjIdConflict;
       if (t.closest('.global-view-overlay, .pricing-overlay, .qc-overlay, .ds2-bulk-overlay, .pdfi-overlay, .ds2-kpi-overlay')) return;
       // Container prüfen
       if (!t.closest('.sec, .card')) return;
+      try { window._dpDirtyQuelle = { id: t.id, echt: !!e.isTrusted, zeit: Date.now() }; } catch (x) {}   /* v5770 · Diagnose: welche Eingabe zuletzt */
       markDirty();
     }, true);
 
