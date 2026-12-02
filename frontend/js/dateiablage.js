@@ -173,6 +173,42 @@
       return true;
     });
   }
+  /* v5760 · Funktionscheck 02.12.2026, Marcel: „Kann man ein ganzes Steuerjahr vom Server runterladen?“ Bis hier ging
+     nur Datei für Datei. Jetzt: alle Dateien eines Jahres (oder „ohne Jahr“) als ZIP, entschlüsselt über denselben
+     Abruf wie „Ansehen“, je Ordner ein Unterordner. JSZip liegt in index.html, sonst wird es nachgeladen. */
+  function _jszip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    return new Promise(function (ok, nein) { var s = document.createElement('script'); s.src = '/vendor/cdn/jszip/3.10.1/jszip.min.js'; s.onload = function () { ok(window.JSZip); }; s.onerror = nein; document.head.appendChild(s); });
+  }
+  function jahrLaden(j) {
+    return zipLaden(_liste.filter(function (d) { return String(d.jahr || 'ohne Jahr') === String(j); }), String(j), meldung);
+  }
+  /** liste = Einträge aus GET /dateien; zusatz = Teil des Dateinamens; melde(text, rot) für Rückmeldungen. Auch für ablage-explorer.js. */
+  function zipLaden(l, j, melde) {
+    melde = typeof melde === 'function' ? melde : function () {};
+    if (!l || !l.length) return Promise.resolve(false);
+    melde('Packe ' + l.length + (l.length === 1 ? ' Datei' : ' Dateien') + ' …');
+    return _jszip().then(function (Z) {
+      var zip = new Z(), namen = {}, fehlt = [];
+      return l.reduce(function (p, d) {
+        return p.then(function () {
+          return fetch(basis() + '/dateien/' + d.id, { headers: { Authorization: 'Bearer ' + token() } }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) {
+            if (!b) { fehlt.push(d.name); return; }
+            var pfad = anzeige(d.ordner || 'Sonstiges').replace(/[\\/:*?"<>|]/g, '-') + '/' + String(d.name || 'Datei').replace(/[\\/:*?"<>|]/g, '-');
+            if (namen[pfad]) { namen[pfad]++; pfad = pfad.replace(/(\.[^.]*)?$/, ' (' + namen[pfad] + ')$1'); } else namen[pfad] = 1;
+            zip.file(pfad, b);
+          });
+        });
+      }, Promise.resolve()).then(function () { return zip.generateAsync({ type: 'blob' }); }).then(function (blob) {
+        var url = URL.createObjectURL(blob), a = document.createElement('a');
+        var titel = String((document.getElementById('str') || {}).value || 'Objekt') + ' ' + String((document.getElementById('hnr') || {}).value || '');
+        a.href = url; a.download = ('Ablage ' + titel.trim() + ' ' + j).replace(/[\\/:*?"<>|]/g, '-') + '.zip';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        melde((l.length - fehlt.length) + ' Dateien als ZIP geladen' + (fehlt.length ? '. Nicht gefunden: ' + fehlt.join(', ') : '.'), !!fehlt.length);
+        return true;
+      });
+    }).catch(function () { melde('Herunterladen hat nicht geklappt.', true); return false; });
+  }
   function loeschenDatei(id) {
     if (!window.Auth) return Promise.resolve(false);
     return Auth.apiCall('/dateien/' + id, { method: 'DELETE' }).then(function () { _standP = null; return true; }, function () { return false; });
@@ -236,6 +272,7 @@
         h += '<details data-ab-jahr="' + esc(j) + '"' + (auf ? ' open' : '') + ' style="border:1px solid rgba(42,39,39,.12);border-radius:10px;padding:6px 10px;margin-bottom:8px">'
           + '<summary style="cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;padding:4px 0">'
           + '<span style="flex:1">' + esc(j) + ' <span style="font-weight:400;opacity:.65">· ' + l.length + (l.length === 1 ? ' Datei' : ' Dateien') + ' · ' + mb(g) + '</span></span>'
+          + knopf('Alle herunterladen', 'data-ab-jahr-laden="' + esc(j) + '"')   /* v5760 */
           + (j !== 'ohne Jahr' ? knopf('Jahr löschen', 'data-ab-jahr-loeschen="' + esc(j) + '" data-ab-anzahl="' + l.length + '"', 'rot') : '')
           + '</summary>' + l.map(zeileHtml).join('') + '</details>';
       });
@@ -289,6 +326,7 @@
         .then(function (ja) { if (ja) loeschenDatei(id4).then(function (ok) { if (!ok) meldung('Löschen hat nicht geklappt.', true); fuellen(); }); });
       return;
     }
+    if (t.hasAttribute('data-ab-jahr-laden')) { ev.preventDefault(); ev.stopPropagation(); jahrLaden(t.getAttribute('data-ab-jahr-laden')); return; }
     if (t.hasAttribute('data-ab-jahr-loeschen')) {
       ev.preventDefault(); ev.stopPropagation();
       var j = t.getAttribute('data-ab-jahr-loeschen'), n = t.getAttribute('data-ab-anzahl');
@@ -396,6 +434,6 @@
     }
   }, true);
 
-  window.DpAblage = { VERSION: 'v4910', html: html, verwaltung: verwaltung, belegungHtml: belegungHtml, jahrAus: jahrAus, fuellen: fuellen, ablegen: ablegen, ablegenAlle: ablegenAlle, ordnerFuer: ordnerFuer, stand: stand,
+  window.DpAblage = { VERSION: 'v5760', jahrLaden: jahrLaden, zipLaden: zipLaden, html: html, verwaltung: verwaltung, belegungHtml: belegungHtml, jahrAus: jahrAus, fuellen: fuellen, ablegen: ablegen, ablegenAlle: ablegenAlle, ordnerFuer: ordnerFuer, stand: stand,
     oeffnen: oeffnen, loeschenDatei: loeschenDatei, bestaetigen: bestaetigen, STANDARD: STANDARD, anzeige: anzeige };
 })();

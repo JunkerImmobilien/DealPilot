@@ -29,6 +29,17 @@
 
   var MAX_SEITEN = 40, JE_AUFRUF = 3, PARALLEL = 2;
   var PERSOENLICH = /Mietzahlungsbest(ä|ae)tigung|Mietschuldenfreiheit|Selbstauskunft|Rentenbescheid|Gehaltsabrechnung|Lohnabrechnung|Verdienstabrechnung|SCHUFA|Bonit(ä|ae)tsauskunft|Entsch(ä|ae)digungsrente|Personalausweis|Kontoauszug/i;
+  /* v5760 · Funktionscheck 02.12.2026: ein Darlehenskonto-Auszug (Jahreskontoauszug, Zinsbescheinigung der Bank) wurde
+     wegen des Wortes „Kontoauszug“ als persönliche Mieterunterlage gesperrt, obwohl die App selbst die Restschuld
+     „laut Kontoauszug“ erwartet. Ein Treffer NUR auf „Kontoauszug“ sperrt nicht mehr, wenn das Dokument ein Darlehen
+     führt (Zinsen, Tilgung, Restschuld, Bausparvertrag). Alle anderen Muster sperren wie bisher. */
+  var DARLEHENSKONTO = /Darlehen|Zinsbescheinigung|Restschuld|Tilgung|Bausparvertrag|Kreditkonto/i;
+  function _persoenlich(t) {
+    t = String(t || '');
+    if (!PERSOENLICH.test(t)) return false;
+    if (PERSOENLICH.test(t.replace(/Kontoauszug\w*/gi, ' '))) return true;   /* ein anderes Muster trifft */
+    return !DARLEHENSKONTO.test(t);
+  }
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
 
   function el(id) { return document.getElementById(id); }
@@ -76,7 +87,7 @@
     var say = function (t) { try { if (status) status(t); } catch (e) {} };
     say('Scan · Seite 1–' + Math.min(2, n) + ' von ' + n);
     var erste = await bilderLesen(pdf, n >= 2 ? [1, 2] : [1]);
-    if (PERSOENLICH.test(erste)) return { text: '', seiten: pdf.numPages, gelesen: Math.min(2, n), persoenlich: true };
+    if (_persoenlich(erste)) return { text: '', seiten: pdf.numPages, gelesen: Math.min(2, n), persoenlich: true };
     var pakete = [];
     for (var s = 3; s <= n; s += JE_AUFRUF) { var p = []; for (var k = s; k < s + JE_AUFRUF && k <= n; k++) p.push(k); pakete.push(p); }
     var teile = new Array(pakete.length), naechstes = 0, fertig = 0;
@@ -92,7 +103,7 @@
     return { text: [erste].concat(teile).join('\n\n'), seiten: pdf.numPages, gelesen: n, persoenlich: false, gekuerzt: pdf.numPages > MAX_SEITEN };
   }
   /** Erkennt persönliche Unterlagen auch in einem PDF MIT Textschicht. */
-  function istPersoenlich(text) { return PERSOENLICH.test(String(text || '').slice(0, 4000)); }
+  function istPersoenlich(text) { return _persoenlich(String(text || '').slice(0, 4000)); }   /* v5760 */
 
   /* ── 2 · Felder aus den gelesenen Daten ─────────────────────────────────── */
   /** "125,5/1.000" | "125.5/1000" → 12.55 (Prozent), sonst null */

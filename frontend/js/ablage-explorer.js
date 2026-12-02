@@ -129,6 +129,16 @@
       + '<button type="button" class="dpx-k klein" data-dpx-an="schieben">Verschieben</button>'
       + '<button type="button" class="dpx-k klein rot" data-dpx-an="loeschen">Löschen</button></div>';
   }
+  /* v5760 · Funktionscheck 02.12.2026, Marcel: „Kann man ein ganzes Steuerjahr vom Server runterladen?“ Der Ordner
+     (mit Unterordnern) als ZIP, wahlweise nur ein Jahr. Die Arbeit macht DpAblage.zipLaden (dateiablage.js). */
+  function zipHtml() {
+    var l = unterhalb(_ordner); if (!l.length || !A() || !A().zipLaden) return '';
+    var jahre = []; l.forEach(function (d) { if (d.jahr && jahre.indexOf(String(d.jahr)) < 0) jahre.push(String(d.jahr)); });
+    jahre.sort().reverse();
+    return '<button type="button" class="dpx-k" data-dpx-zip>Herunterladen (ZIP)</button>'
+      + (jahre.length ? '<select id="dpx-zip-jahr" aria-label="Jahr für den Download" style="border:1px solid rgba(42,39,39,.25);border-radius:8px;padding:5px 6px;font:12.5px Inter,system-ui,sans-serif;background:#fff"><option value="">alle Jahre</option>'
+        + jahre.map(function (j) { return '<option value="' + esc(j) + '">' + esc(j) + '</option>'; }).join('') + '</select>' : '');
+  }
   function ablageHtml() {
     var s = _stand, darf = !!(s && s.darf_ablegen && s.bereit !== false);
     var h = '';
@@ -143,6 +153,7 @@
       + (darf ? '<button type="button" class="dpx-k g" data-dpx-hoch>Hochladen</button><input type="file" multiple id="dpx-input" style="display:none">' : '')
       + (darf ? '<button type="button" class="dpx-k" data-dpx-neu>＋ Neuer Ordner</button>' : '')
       + (eigeneLesen().indexOf(_ordner) >= 0 && !unterhalb(_ordner).length ? '<button type="button" class="dpx-k rot" data-dpx-ordner-weg>Leeren Ordner entfernen</button>' : '')
+      + zipHtml()
       + '</div>'
       + '<div class="dpx-neu" id="dpx-neu" style="display:none"><input id="dpx-neu-name" placeholder="Name des Ordners" maxlength="80"><label style="font-size:12.5px"><input type="checkbox" id="dpx-neu-unter" checked> in „' + esc(N(_ordner.split('/').pop())) + '“</label><button type="button" class="dpx-k g" data-dpx-neu-ok>Anlegen</button><button type="button" class="dpx-k" data-dpx-neu-ab>Abbrechen</button></div>'
       + '<div class="dpx-pfad">Ablage › ' + esc(N(_ordner)) + '</div>'
@@ -257,6 +268,10 @@
     var t = e.target;
     var o = t.closest ? t.closest('[data-dpx-o]') : null;
     if (o) { _ordner = o.getAttribute('data-dpx-o'); _meldung = ''; zeichnen(); return; }
+    if (t.closest('[data-dpx-zip]')) {   /* v5760 */
+      var zj = (el('dpx-zip-jahr') || {}).value || '', zl = unterhalb(_ordner).filter(function (d) { return !zj || String(d.jahr) === zj; });
+      A().zipLaden(zl, N(_ordner.split('/').pop()) + (zj ? ' ' + zj : ''), meldung); return;
+    }
     if (t.closest('[data-dpx-hoch]')) { var i = el('dpx-input'); if (i) i.click(); return; }
     if (t.closest('[data-dpx-neu]')) { var n = el('dpx-neu'); if (n) { n.style.display = 'flex'; var f = el('dpx-neu-name'); if (f) f.focus(); } return; }
     if (t.closest('[data-dpx-neu-ab]')) { var n2 = el('dpx-neu'); if (n2) n2.style.display = 'none'; return; }
