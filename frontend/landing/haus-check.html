@@ -160,68 +160,37 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <div class="hero-veil"></div>
   <span class="ec ec-lo"></span><span class="ec ec-ro"></span>
   <span class="ec ec-lu"></span><span class="ec ec-ru"></span>
-  <div class="wrap"><div class="hero-grid">
-    <div>
-      <div class="eye">Immobilien-Investmentanalyse</div>
-      <!-- landing-hero-haus-1 · Marcel 01.12.2026 („ja soll er“): Überschrift wie auf der Startseite -->
-      <h1><span class="zl"><i>Rechnet sich deine</i></span>
-          <span class="zl"><i><em>Immobilie?</em></i></span></h1>
-      <p class="lead hero-unter">Prüfe es in 30 Sekunden. Als Investor oder selbst genutzt.</p>
-      <!-- landing-satz-1 · Marcel 28.10.2026: im Hero in einem Satz, was DealPilot ist (Storybook, Fassung A) -->
-      <!-- landing-hero-absatz-1 · Marcel 01.12.2026 („ok los“): Vorschlag vom 30.11., spricht Investor und Selbstnutzer an -->
-      <p class="lead">Kaufpreis und Miete oder Wohnfläche eintragen. Du siehst sofort, ob sich der Kauf rechnet, als Anlage oder fürs eigene Zuhause.
-        Danach begleitet DealPilot deine Immobilie bis in den Bestand. Ab dann fliegst du nach Flugdaten.</p>
+  <!-- landing-haus-hero-1 · Marcel 02.12.2026 („ja top“): eigener Kopf für Selbstnutzer statt des Startseiten-Heros.
+       Kein Investor Deal Score, keine Investor-Zahlen. Der Haus-Check-Rechner folgt direkt darunter (#dealcheck). -->
+  <div class="wrap"><div class="hero-grid" style="grid-template-columns:minmax(0,1fr);min-height:0;padding:44px 0 34px">
+    <div style="max-width:760px">
+      <div class="eye">Haus-Check für Selbstnutzer</div>
+      <h1><span class="zl"><i>Ist das Haus</i></span>
+          <span class="zl"><i><em>sein Geld wert?</em></i></span></h1>
+      <p class="lead hero-unter">Fairer Preis, Wert, Rate und kaufen oder mieten in 30 Sekunden.</p>
+      <p class="lead">Kaufpreis, Wohnfläche, Baujahr und PLZ eintragen. Du siehst, ob der Preis zum Haus passt, was die Rate im Monat kostet,
+        ob sie zu deinem Einkommen passt und ab wann Kaufen günstiger ist als Mieten.</p>
       <div class="hero-btn">
-        <!-- landing-deal-sprung-1 · Marcel 26.11.2026: Hauptknopf springt direkt zum Deal-Check -->
-        <a class="btn-p d2-hauptknopf" href="#dealcheck"><span>Deal jetzt prüfen<small>kostenlos und ohne Anmeldung</small></span><svg class="ico" style="width:15px;height:15px"><use href="#i-pfeil"/></svg></a>
-        <a class="btn-l" href="https://app.dealpilot.immo/?register=1">Vier Wochen als Pro, kostenlos</a>
+        <a class="btn-p d2-hauptknopf" href="#dealcheck" data-eg-selbst><span>Haus jetzt prüfen<small>kostenlos und ohne Anmeldung</small></span><svg class="ico" style="width:15px;height:15px"><use href="#i-pfeil"/></svg></a>
       </div>
-      <div class="eg-hero2">Du suchst ein Haus für dich selbst? <a href="#dealcheck" data-eg-selbst>Haus für mich prüfen</a></div>
-      <!-- landing-kern-1 · was am Knopf zugesagt wird, steht im Code: config.js PAYMENT.trial_days 28, plan_trials läuft
-           automatisch aus (subscriptionService TR7-trial), danach Free ohne Kündigung -->
-      <p class="cta-haken"><span>Deal-Check ohne Anmeldung</span><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span></p>
-      <div class="hbeleg">
-        <div><b><span data-zaehl>30</span> s</b><span>VOM EXPOSÉ ZUR BEWERTUNG</span></div>
-        <div><b data-zaehl>24</b><span>KPIs HINTER JEDEM SCORE</span></div>
-        <div><b><span data-zaehl data-modulzahl>19</span></b><span>MODULE AN BORD</span></div>
-        <div><b><i class="gr">&gt;</i><span data-zaehl data-nutzer data-umfang="nutzer_rund">880</span></b><span>REGISTRIERTE NUTZER</span></div>
-        <!-- landing-zahlen-1 · Registerstand, zieht sich aus register-stand.js nach (tools/messe-schleife-daten.mjs) -->
-        <div><b><span data-zaehl data-reg="werte_gesamt">6.135</span></b><span>AMTLICHE WERTE IM REGISTER</span></div>
-        <div><b><span data-zaehl data-reg="ausschuesse">203</span></b><span>GUTACHTERAUSSCHÜSSE MIT WERTEN</span></div>
-      </div>
-    </div>
-
-    <!-- Die animierte Boarding-Pass-Score-Karte -->
-    <div class="idscard">
-      <div class="ids-band"><span class="l"><i class="dot"></i>Pre-Flight · Investor Deal Score</span><span class="cleared">Cleared</span></div>
-      <div class="ids-head"><span class="ids-title">Investor <b>Deal Score</b></span><span class="ids-allkpi">☰ Alle KPIs</span></div>
-      <div class="ids-body">
-        <div class="ids-left">
-          <div class="ids-dial">
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="tr" cx="60" cy="60" r="53"></circle>
-              <circle class="pg" cx="60" cy="60" r="53" data-score="87"></circle>
-            </svg>
-            <div class="ids-dv"><b>87</b><small>/&thinsp;100</small></div>
-          </div>
-          <div class="ids-badge">◆ Sehr gut</div>
-          <div class="ids-stats">
-            <div><b>180.000&nbsp;€</b><span>Kaufpreis</span></div>
-            <div><b>23/24</b><span>KPIs</span></div>
-            <div><b>96&thinsp;%</b><span>Tiefe</span></div>
-          </div>
-        </div>
-        <div class="ids-right"><div class="ids-h">So setzt sich der Score zusammen</div><div id="idsBars"></div></div>
-      </div>
-      <div class="ids-tear"><span class="nl"></span><span class="nr"></span></div>
-      <div class="ids-foot">
-        <div class="lab">PASSENGER<b>DealPilot Co-Pilot</b></div>
-        <div class="lab" style="text-align:center">FLIGHT<b>DP · BOARDING</b></div>
-        <div class="ids-qr" id="idsQr"></div>
-      </div>
+      <div class="eg-hero2">Du willst vermieten? <a href="/#dealcheck">Zum Deal-Check für Kapitalanleger</a></div>
+      <p class="cta-haken"><span>Ohne Anmeldung</span><span>Keine Zahlungsdaten</span><span>Zins von heute</span></p>
     </div>
   </div></div>
 </section>
+
+<!-- landing-haus-hero-1 · der Rechner steht direkt unter dem Kopf, Texte für Selbstnutzer -->
+<!-- landing-deal-sprung-2 · Marcel 26.11.2026: erst Hero, dann Slider-Videos und Laufband, dann der Deal-Check -->
+<!-- landing-dealcheck-d3-1 · Marcel 26.11.2026: Deal-Check im Cockpit-Look, Gestaltung in dp2-dealcheck-d3.css/.js, Rechnung unverändert in dp2-dealcheck.js -->
+<section class="sec sec-dark dealcheck dk dk-d3" id="dealcheck"><div class="wrap dk-g">
+  <div class="dk-text rv"><div class="eye">Haus-Check · 30 Sekunden</div>
+    <h2>Passt der Preis? <span class="ac">Dreh die Karte um.</span></h2>
+    <p>Kaufpreis, Wohnfläche, Baujahr und PLZ genügen. Eigenkapital und Einkommen trägst du dazu ein, wenn du willst. DealPilot rechnet mit demselben Kern wie in der App.</p>
+    <ul class="dk-pkt"><li>Haus-Score aus Preis, Zustand und Lage</li><li>Rate mit dem Zins von heute</li><li>Kaufen oder mieten im Vergleich</li></ul>
+    <div class="d3-leiste" aria-hidden="true"><div><b>4 Angaben</b><span>genügen zum Start</span></div><div><b>Tageszins</b><span>je Zinsbindung</span></div><div><b>20 s</b><span>bis zum Urteil</span></div></div></div>
+  <div class="dk-szene rv"><div class="dk-karte" id="dkKarte"><!-- landing-seo-3 · Inhalt baut dp2-dealcheck.js (eine Komponente für Startseite und Rechner-Seiten) --></div></div>
+</div></section>
+
 
 
 <!-- landing-einstieg-aus · Marcel 28.10.2026: „lass es uns wieder so darstellen wie vorher, mit dem Absprung auf die Seite.“
@@ -246,16 +215,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 </div></div>
 
 
-<!-- landing-deal-sprung-2 · Marcel 26.11.2026: erst Hero, dann Slider-Videos und Laufband, dann der Deal-Check -->
-<!-- landing-dealcheck-d3-1 · Marcel 26.11.2026: Deal-Check im Cockpit-Look, Gestaltung in dp2-dealcheck-d3.css/.js, Rechnung unverändert in dp2-dealcheck.js -->
-<section class="sec sec-dark dealcheck dk dk-d3" id="dealcheck"><div class="wrap dk-g">
-  <div class="dk-text rv"><div class="eye">Deal-Check · 20 Sekunden</div>
-    <h2>Rechnet sich das? <span class="ac">Dreh die Karte um.</span></h2>
-    <p>Kaufpreis, Wohnfläche, Baujahr und PLZ genügen, Zinsbindung und Tilgung wählst du dazu. DealPilot rechnet mit denselben Kernen wie in der App und sagt dir sofort, wo der Deal steht.</p>
-    <ul class="dk-pkt"><li>Echter Deal Score, keine Schätzformel</li><li>Zins tagesaktuell je Zinsbindung</li><li>Mit PLZ: Lage &amp; Markt aus amtlichen Daten</li></ul>
-    <div class="d3-leiste" aria-hidden="true"><div><b>4 Angaben</b><span>genügen zum Start</span></div><div><b>Tageszins</b><span>je Zinsbindung</span></div><div><b>20 s</b><span>bis zum Urteil</span></div></div></div>
-  <div class="dk-szene rv"><div class="dk-karte" id="dkKarte"><!-- landing-seo-3 · Inhalt baut dp2-dealcheck.js (eine Komponente für Startseite und Rechner-Seiten) --></div></div>
-</div></section>
+
 
 <!-- ══ PREISE (kompakt) ═══════════════════════════════════════════════
      landing-kern-1 · Marcel 11.11.2026: „Die Preisstufen müssen auf die Startseite und schnell zu finden sein."
