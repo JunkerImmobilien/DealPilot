@@ -94,7 +94,7 @@
        bzw. das Ende des Abschnitts, nachgemessen nach jedem Klick und jeder Transition. */
     var s = document.getElementById('dealcheck'), y = window.scrollY || 0;
     var h = Math.max(b.scrollHeight, s ? s.getBoundingClientRect().bottom + y : 0);
-    var hoehe = Math.ceil(h);
+    var hoehe = Math.ceil(h) + 4;   /* kleiner Puffer gegen 1 bis 2 px Rundung, sonst Scrollleiste im Rahmen */
     if (hoehe && Math.abs(hoehe - letzte) > 2) {
       letzte = hoehe;
       try { window.parent.postMessage({ type: 'dp:hoehe', hoehe: hoehe }, eltern); } catch (e) {}
