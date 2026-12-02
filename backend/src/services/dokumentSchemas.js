@@ -685,10 +685,13 @@ const SCHEMATA = {
       '  "rate_monat_eur": number|null (Monatsrate nach der Anlaufzeit),',
       '  "sondertilgung_pct": number|null (jaehrliches Sondertilgungsrecht in % des Darlehensbetrags),',
       '  "bereitstellungszins_pct_monat": number|null, "bereitstellungsfrei_monate": number|null,',
-      '  "restschuld_ende_bindung_eur": number|null (laut Tilgungsplan, ohne Sondertilgungen)',
+      '  "restschuld_ende_bindung_eur": number|null (laut Tilgungsplan, ohne Sondertilgungen),',
+      '  "bauspar_kasse": string|null (nur bei Tilgungsaussetzung mit Bausparvertrag als Tilgungstraeger: Bausparkasse bzw. Tarif),',
+      '  "bauspar_vertragsnummer": string|null, "bauspar_summe_eur": number|null (Bausparsumme), "bauspar_sparrate_monat_eur": number|null,',
+      '  "bauspar_guthabenzins_pct": number|null, "bauspar_darlehenszins_pct": number|null (Zins des spaeteren Bauspardarlehens)',
       '}'
     ],
-    zahlen: { darlehensbetrag_eur: [1000, 1e9], sollzins_pct: [0, 20], tilgung_pct: [0, 20], zinsbindung_jahre: [1, 40], tilgungsfrei_monate: [0, 120], auszahlungskurs_pct: [50, 110], sondertilgung_pct: [0, 100], tilgungszuschuss_pct: [0, 60] }
+    zahlen: { bauspar_summe_eur: [1000, 1e8], bauspar_sparrate_monat_eur: [1, 1e5], bauspar_guthabenzins_pct: [0, 10], bauspar_darlehenszins_pct: [0, 15], darlehensbetrag_eur: [1000, 1e9], sollzins_pct: [0, 20], tilgung_pct: [0, 20], zinsbindung_jahre: [1, 40], tilgungsfrei_monate: [0, 120], auszahlungskurs_pct: [50, 110], sondertilgung_pct: [0, 100], tilgungszuschuss_pct: [0, 60] }
   },
   /* v5610dk · die vier neuen Arten. Werte gehen nur dorthin, wo es ein Feld gibt (Grundsteuer / Jahr,
      Wohnflaeche nur ohne anderen Wert), der Rest ist Hinweis bzw. Vorschlag (dokument-import.js). */

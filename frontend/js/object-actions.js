@@ -2128,6 +2128,11 @@
        Formular - bei einem neuen Objekt war die Objektart leer, und der Gesamtplan der ganzen
        Gemeinschaft (z. B. 38.000 € umlagefähig) ging vorgehakt in EINE Wohnung. */
     var _dokFiles = _files.filter(function (f) { return f.type === 'dokument' && f.cache.dokument && f.cache.dokument.success && !_gesperrt(f); });
+    /* v5710 · Funktionscheck 02.12.2026: mehrere Darlehensverträge. Die Tilgungsaussetzung (mit Bausparvertrag) geht in
+       Darlehen I, jedes weitere Darlehen in Darlehen II (KfW dort schon seit v5250f2). Bis hier überschrieb das zweite
+       Darlehen das erste in Darlehen I halb. */
+    _darlehenPlan = { tad: false, d1: false };
+    _dokFiles.forEach(function (f) { var a = f.cache.dokument; [a].concat(a.weitere || []).forEach(function (t) { var x = (t && t.extracted) || {}; if (t && t.typ === 'darlehensvertrag' && /tilgungsaussetz|endf/i.test(String(x.darlehensart || '')) && !/kfw/i.test(String(x.darlehensart || '') + ' ' + String(x.bank || ''))) _darlehenPlan.tad = true; }); });
     _dokFiles.forEach(function (f) { mergeDokument(f.cache.dokument, false); });
     /* v3993 · F22 Marcel 23.11.2026: mehrere Hausgeld-Unterlagen. Maßgeblich ist die jüngste Abrechnung, der
        Wirtschaftsplan nur zur Plausibilität (DokumentImport.hausgeldWahl). Bis hier gewann die zuletzt gelesene Datei. */
@@ -2232,6 +2237,7 @@
   }
   /* v3198 · Mietverträge, die in die Einheiten DIESES Imports gehören (neues Objekt oder Quick-Check) */
   var _mvImport = [];
+  var _darlehenPlan = { tad: false, d1: false };   /* v5710 */
   /* v3029-import · Objektart und MEA für die Auslese: erst was gerade eingelesen wird, dann das Formular */
   function _artCode(s) {
     var t = String(s == null ? '' : s).trim(); if (!t) return '';
@@ -2289,6 +2295,14 @@
         return;
       }
       var ktx = _kontext();
+      if (t.typ === 'darlehensvertrag') {   /* v5710 · Ziel des Darlehens: Tilgungsaussetzung → I, weiteres Darlehen → II */
+        var _dx = t.extracted || {}, _dTad = /tilgungsaussetz|endf/i.test(String(_dx.darlehensart || '')), _dKfw = /kfw/i.test(String(_dx.darlehensart || '') + ' ' + String(_dx.bank || '') + ' ' + String(_dx.foerderprogramm || '')) || Number(_dx.tilgungszuschuss_pct) > 0;
+        if (!_dKfw) {
+          if (_dTad && !_darlehenPlan.d1) { ktx.darlehenZiel = 'd1'; _darlehenPlan.d1 = true; }
+          else if (_darlehenPlan.d1 || (_darlehenPlan.tad && !_dTad)) ktx.darlehenZiel = 'd2';
+          else { ktx.darlehenZiel = 'd1'; _darlehenPlan.d1 = true; }
+        }
+      }
       if (t.typ === 'mieterhoehung') { _mieterhoehungZeile(t); return; }   /* v3982 · F11 */
       if (t.typ === 'betriebskosten') { _betriebskostenHinweis(t); return; }
       var _hgNicht = t.typ === 'hausgeld' && _hgWahl && _hgWahl.gewaehlt && _hgWahl.gewaehlt !== t;   /* v3993 · F22: nicht die maßgebliche Unterlage */
@@ -3639,7 +3653,12 @@
     }
     var _ziel = document.getElementById(id);
     if (!_ziel) return null;   /* v3029-import · ohne Feld nichts geschrieben - also auch nicht zählen */
+    /* v5710 · Felder von Darlehen II (KfW-Zusage, zweiter Darlehensvertrag): Darlehen II einschalten, sonst rechnet
+       calc() sie nicht - gemessen im Funktionscheck 02.12.2026, die Werte standen im ausgeblendeten Block */
+    if (/^d2/.test(id) && id !== 'd2_enable') { var _d2cb = document.getElementById('d2_enable'); if (_d2cb && !_d2cb.checked) { _d2cb.checked = true; try { if (typeof window.toggleD2 === 'function') window.toggleD2(); } catch (e) {} } }
     setInput(id, (_ziel && _ziel.type === 'number') ? it.raw : _deZahl(it.raw));   /* v2256 */
+    /* v5710 · Auswahlfelder (Art des Darlehens) hängen an onchange (Bausparkarte, Tilgung 0) */
+    if (_ziel.tagName === 'SELECT') { try { _ziel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
     return 'text';
   }
 
