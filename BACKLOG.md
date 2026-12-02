@@ -8,6 +8,19 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → MARCELS AUFTRAGSPAKET 02.12.2026 abends (Sprachnachricht, „lass dir Zeit, mach das in Ruhe“) — ZUERST
+Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abends“). Reihenfolge = Vorschlag.
+1. **Checks-Demos als HTML-Dateien** (nicht nur Staging-Schalter): Ideen 1, 2, 3, 9 (und gern die übrigen) als eigenständige HTML-Ansicht zum Durchklicken, dazu **optisch andere Kartenideen** (mehrere Varianten der Deal-/Haus-Check-Karte). Felder je Check bewerten: was Sinn macht, was nicht. **Haus-Check-Bericht noch einmal prüfen** (Inhalt gegen Versprechen, Stufen, Texte). Marcel hat die Ideen NICHT für Prod freigegeben.
+2. **App, Reiter Objekt:** Auswahl „Nutzung: Vermieten / Selbst nutzen“ im Reiter wirkt doppelt, weil das schon beim Anlegen eines neuen Objekts gefragt wird → klären, ob raus oder anders. Das **Modal beim Anlegen** (Vermieten/Selbst nutzen) ins DealPilot-Design bringen.
+3. **Start-Arbeitsbereich in der App:** Beim Start statt leerem Objekt ein „Womit willst du starten?“ mit Schnellabsprüngen (neues Objekt, QuickBoarding, Datenaufnahme, Partner-Cockpit …). **10 Ideen als Mockups, so wie sie in der App im Tab aussähen.**
+4. **Bestand › Objekt-Cockpit (Musterweg 7, Herford):** Oben „noch kein Marktbericht zu diesem Objekt“ und „noch keine Pilot-Analyse für dieses Objekt“ sehen schlecht aus → neu darstellen.
+5. **Westerfeldstraße 146, Haus und Unterlagen › Originale aufbewahren › Speicher › Verwalten:** Das Modal öffnet sich HINTER dem Modal „Belege, Unterlagen und Rechnungen“ (Stapelfehler). Neu: Dokumentenverwaltung nicht in den Einstellungen, sondern als eigener Reiter „Ablage“ im Modal Belege/Unterlagen/Rechnungen. Ordnerbaum wie im Windows-Explorer, neue Ordner anlegen, Dateien zuordnen. Oder Belege einlesen zusätzlich aus den Einstellungen erreichbar.
+6. **Ablage: zwei Wege.** Eigene DealPilot-Ablage auf dem Server ODER Cloud anbinden („Datenraum verknüpfen“, heute nur unter Deal-Aktion „Unterlagen fürs Bankgespräch“, dazu etwas in den Einstellungen). Belege und Rechnungen automatisch in die Cloud, und umgekehrt. Unterlagen für die Bank in die Ablage laden. Vorher wissen/ und Code zu Datenraum lesen.
+7. **Westerfeldstraße 146, Deal-Score links im Menü:** wird nicht ganz angezeigt, nur bis „Finanzierung gut 84/100“ → Darstellungsfehler finden.
+8. **Reiter Miete:** Das kleine „i“ neben „Mietpreis recherchieren“ weg. Die Info erscheint beim Klick auf den Knopf.
+9. **Mietenliste** (Vergleichswerte nach Wohnungsgröße und Baujahr, aus Vergleich/Näherung): War das als Modal geplant oder gebaut? Wo liegt es? Finden oder bauen (DealPilot-Modal, aus dem Reiter Miete).
+10. **Danach:** kompletter Quercheck und Durchgang in der **Messkabine** (Handy).
+
 ## → Deal-Check und Haus-Check: Durchsicht 02.12.2026 (landing-checks-ux)
 - **Demo auf Staging zur Abnahme:** landing-checks-ux-2, weniger Text, „Ergebnis sofort.“
 - **Haus-Check:** Vorbelegung Netto 5.200 €, EK 100.000 €, Grundstück 600 m² sind echte Werte, keine Platzhalter. Die Leistbarkeit rechnet ungefragt mit Beispiel-Einkommen. Vorschlag: leer lassen bzw. Leistbarkeit nur bei eigener Angabe, sonst „Einkommen eintragen“.
