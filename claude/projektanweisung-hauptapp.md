@@ -46556,3 +46556,17 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 9f9a52f27, main 1658a228e (Cherry-pick im eigenen Worktree-Zweig von origin/main).
 - **Nachweis:** zehn Wechsel zwischen drei Demo-Objekten. Jeder Auftrag mit dem richtigen Prüfwert, die DB nur mit Zeitstempeln geändert. Prüfer grün: mietpotenzial 320/320, score-ketten, buster-ebenen, flow-berechnen. Prod liefert `potenzial.js?v=v5700` mit dem neuen Block aus.
 - **Rest:** Ein Prod-Kundenobjekt (MFH acbf9f94) ist Verdachtsfall ohne Mieterhöhungsstufe. Nicht angefasst, es heilt sich beim nächsten Öffnen selbst.
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5740 / v5740a — Restfehler Funktionscheck Teil 1
+
+- **Was:** Küche aus dem Mietvertrag beim Nachreichen in die Zusatzeinnahmen. BMF-Arbeitshilfe Feld 22 mit Stellplatzmiete (Wortlaut „Gesamtrohertrag … incl. Stellplätze“). Hauskacheln „ohne Vergleich“ / „laut Vertrag“ statt „ausgereizt“. Quick Boarding setzt umlagef nicht mehr auf 0. Die BK-Abrechnung des ganzen Hauses bietet die umlagefähigen Kosten an. Der AfA-Erstjahr-State wird zurückgesetzt.
+- **Commit:** Staging `a1fa0b235`, `d5c482e6f`. Prod (Cherry-pick, Frontend) `4683c3d75`, `393110f3c`.
+- **Nachweis:**
+  - Gemessen an einer Kopie des Testobjekts (Staging 2026-1290): Hauskacheln, `_bmfRohertragMonat` 6.615 €, AfA-Faktor 1 ↔ 0,833, eingespielte BK-Abrechnung 45.950 € + Grundsteuer 3.920 €, Mietvertrag WE 2 → Teil Küche 85 €.
+  - Das Objekt ist danach aus der TSV-Sicherung wiederhergestellt (md5 gleich).
+  - Prüfer grün: buster-ebenen, score-ketten, mietpotenzial 320/320, flow-berechnen.
+  - Prod liefert die Dateien mit v5740 aus.
+- **Rest:**
+  - Entscheidungen bei Marcel: 15-%-Grenze an der Pauschale, Kopfkarte gegen Stufe 3.
+  - Altbestand umlagef 0 aus dem Quick Boarding bleibt, bis jemand die Bewirtschaftung anfasst.
+  - 2026-1216 und 2026-1290 auf „Verloren“ setzen.

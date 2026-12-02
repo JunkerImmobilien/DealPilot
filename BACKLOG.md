@@ -13,14 +13,11 @@ Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging
 - **Entscheidung Marcel:**
   - **15-%-Grenze an der Pauschale 80/20.** Nach dem Reiter Investition liegt die Sanierung unter der Grenze (sofort abziehbar). Nach BMF (60 % Boden bei 490 €/m²) liegt sie darüber (anschaffungsnah). Vorschlag: Warnhinweis.
   - **Kopfkarte „Deutlich unter Markt“ (Angebotsindikation 1,555 Mio. €) gegen Stufe 3.** Der Ertragswert liegt bei 1,105 Mio. €, der Kaufpreis also 16,7 % darüber.
+- **Behoben 02.12.2026 (v5740, v5740a, Staging und Prod):** Küche beim Nachreichen, BMF-Rohertrag inkl. Stellplätze, Hauskacheln „ohne Vergleich“/„laut Vertrag“ statt „ausgereizt“, Quick Boarding setzte umlagef auf 0, BK-Abrechnung bietet umlagefähige Kosten an, AfA-Erstjahr-State. Stufe-1-Zähler ist kein Fehler (Stufe 3 schon bezahlt).
 - **Offen:**
-  - Küchenzuschlag beim Nachreichen in die Zusatzeinnahmen
-  - BMF-Ertragswert ohne Stellplatzmiete
-  - Miete-Reiter: „Potenzial ausgereizt“ bei Ist unter Vergleichsmiete, und „Vergleichsmiete bis fehlt“
-  - Umlagefähige Kosten aus der BK-Abrechnung
-  - Veralteter AfA-Erstjahr-State
-  - Stufe-1-Zähler
   - 2026-1216 auf „Verloren“ setzen
+  - Testkopie 2026-1290 (`55c87cf2`, „Fixtest Kopie Musterallee 16“) auf „Verloren“ setzen
+  - Altbestand: Objekte aus dem Quick Boarding vor v5740a tragen umlagef 0 bei hg_ul > 0 (nur Warmmiete/Anlage-V-Zeilen). Ein Eintippen in der Bewirtschaftung gleicht es an, eine Reparatur beim Laden gibt es nicht
   - Nicht geprüft: Stufe 2, RND im Detail, Zielbild und Sanierung je Wohnung
 
 ## → Investor Deal Score in der Seitenleiste mit allen Teilscores (v5730, Staging 02.12.2026) · Abnahme Marcel
