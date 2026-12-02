@@ -9955,3 +9955,33 @@ html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil-bar > i{ 
 html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-green .sc-teil-bar > i{ background:#3FA56C !important; }
 html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-gold .sc-teil-bar > i{ background:var(--wl-c9a84c, #C9A84C) !important; }
 html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-red .sc-teil-bar > i{ background:#B8625C !important; }
+
+/* v5750 · Marcel 02.12.2026: Klick auf den Score-Kopf klappt die Bestandteile zu bzw. auf (mehr Platz fürs
+   Aktionsmenü). Zugeklappt bleibt nur die Zeile Ring · Stufe · Name, das Chevron zeigt die Richtung.
+   Dazu der DealPilot Score im Starter (sc-basis) mit denselben Zeilen. */
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-main[role="button"]{
+  cursor:pointer !important; border-radius:8px !important; transition:background .15s ease !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-main[role="button"]:hover{
+  background:rgba(255,255,255,0.04) !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-main[role="button"]:focus-visible{
+  outline:1px solid var(--wl-c9a84c, #C9A84C) !important; outline-offset:2px !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-main .sc-zuklapp{
+  display:inline-flex !important; margin-left:auto !important; align-self:center !important;
+  color:#8C8578 !important; transition:transform .2s ease, color .15s ease !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-main[role="button"]:hover .sc-zuklapp{
+  color:var(--wl-e8cc7a, #E8CC7A) !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .scores.sc-zu .sc-main .sc-zuklapp{
+  transform:rotate(-90deg) !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .scores.sc-zu .sc-pill{
+  display:none !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .scores.sc-zu .sc-main{
+  margin-bottom:2px !important;
+}
+.sc-zuklapp{ display:none; }
