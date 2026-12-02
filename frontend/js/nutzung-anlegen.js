@@ -36,7 +36,7 @@
   /* v5650 · Marcel 02.12.2026: „dieses Modal … im DealPilot Design“. Obsidian-Karte, Gold nur als Akzent (Whitelabel-Token),
      Schliessen nur per × oder Esc (Memory modal-nie-per-klick-daneben). */
   var CSS = '.dpnu-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.66)}'
-    + '.dpnu-k{width:min(480px,100%);background:#0E0D0B;border:1px solid rgba(201,168,76,.28);border-radius:14px;padding:20px 22px 22px;color:#F2EDE3;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden}'
+    + '.dpnu-k{width:min(480px,100%);background:#0E0D0B;border:1px solid color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 28%,transparent);border-radius:14px;padding:20px 22px 22px;color:#F2EDE3;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden}'
     + '.dpnu-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
     + '.dpnu-eye{font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin:2px 0 6px}'
     + '.dpnu-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px}'
@@ -48,7 +48,7 @@
     + '.dpnu-wahl button{font:600 15px Inter,sans-serif;padding:15px 14px;border-radius:10px;cursor:pointer;text-align:left;border:1px solid rgba(242,237,227,.14);background:rgba(242,237,227,.03);color:#FDFCFA;line-height:1.25}'
     + '.dpnu-wahl button small{display:block;font-weight:400;font-size:11.5px;color:#A39C8F;margin-top:5px}'
     + '.dpnu-wahl button i{display:block;font-style:normal;font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin-bottom:6px}'
-    + '.dpnu-wahl button:hover,.dpnu-wahl button:focus-visible,.dpnu-wahl button.ist{border-color:var(--wl-c9a84c,#C9A84C);background:rgba(201,168,76,.08);outline:none}'
+    + '.dpnu-wahl button:hover,.dpnu-wahl button:focus-visible,.dpnu-wahl button.ist{border-color:var(--wl-c9a84c,#C9A84C);background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 8%,transparent);outline:none}'
     + '.dpnu-wahl button.ist::after{content:"aktuell";display:block;margin-top:6px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C)}'
     + '@media (max-width:480px){.dpnu-wahl{grid-template-columns:1fr}}';
 
