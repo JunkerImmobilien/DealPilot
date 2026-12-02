@@ -88,8 +88,11 @@
 @media (max-width:640px){
   #dealcheck .gl-perfo{margin-left:-22px;margin-right:-22px}
   #dealcheck .eg-hinten .gl-perfo{margin:10px -14px 0}
-  /* am Handy überdeckte er oben rechts die Ringecke (Befund 02.12.2026): kleiner, auf Höhe des Stufenworts rechts */
-  #dealcheck .dk-hinten .gl-stempel{font-size:8px;padding:3px 5px 2px;top:auto;bottom:var(--gl-stempel-unten,40px);right:-4px}
+  /* am Handy überdeckte er oben rechts die Ringecke, neben dem Stufenwort das Wort selbst (gemessen 02.12.2026,
+     390 px: neben dem Ring bleiben nur ~45 px). Deshalb im Fluss, mittig unter der Skala. */
+  #dealcheck .dk-hinten .gl-stempel{position:relative;display:block;width:max-content;margin:10px auto 0;top:auto;right:auto;
+    font-size:9px;padding:4px 7px 3px;transform:rotate(-6deg) scale(2)}
+  #dealcheck .dk-hinten .gl-stempel.an{animation-name:glStempelK}
   #dealcheck .eg-urteil .gl-stempel{font-size:9px}
 }
 
