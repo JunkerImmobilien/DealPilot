@@ -5152,6 +5152,12 @@ window._checkObjIdConflict = _checkObjIdConflict;
       // Container prüfen
       if (!t.closest('.sec, .card')) return;
       try { window._dpDirtyQuelle = { id: t.id, echt: !!e.isTrusted, zeit: Date.now() }; } catch (x) {}   /* v5770 · Diagnose: welche Eingabe zuletzt */
+      /* v5770b · gemessen 02.12.2026: auf der LEEREN App stand das Kennzeichen nach dem Laden schon auf ungesichert.
+         objekt-bloecke.js stichtag() fuellt wertermittlungsstichtag aus dem Uebergang und feuert ein input-Ereignis,
+         beforeunload fragte dann „Seite verlassen?“ ohne jede Eingabe. Abgeleitete Werte und Importe feuern
+         untrusted Ereignisse (dispatchEvent); sie sichern selbst bzw. beim Reiterwechsel (v782-always-save).
+         Nur echte Eingaben des Nutzers markieren. */
+      if (e.isTrusted === false) return;
       markDirty();
     }, true);
 
