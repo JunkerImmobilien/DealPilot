@@ -38,7 +38,7 @@
     ['Ankauf-Stand', 'ankauf_stand', 'Datum'],
     ['Kaufpreis', 'daten.kp', 'EUR'],
     ['Wohnflaeche', 'daten.wfl', 'm2'],
-    ['Baujahr', 'daten.bj', 'Jahr'],
+    ['Baujahr', 'daten.baujahr', 'Jahr'],   /* v5770 · stand auf daten.bj, das Feld heisst baujahr: die Spalte war bei jedem Objekt leer */
     ['Nettokaltmiete', 'daten.nkm', 'EUR/Monat'],
     ['Jahresmiete', 'daten._kpis_miete_j', 'EUR/Jahr'],
     ['Bruttomietrendite', 'daten._kpis_bmy', '%'],

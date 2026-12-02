@@ -3094,6 +3094,18 @@ function _buildXlsxRowForObject(o) {
     Tilgung_pct: d.d1t || '',
     Bindung_J: d.d1_bindj || '',
     Bank: d.bank_inst || '',
+    /* v5770 · Funktionscheck 02.12.2026: bei zwei Darlehen (Tilgungsaussetzung 250.000 € + Annuität 900.000 €) stand nur
+       Darlehen I in der Tabelle, 900.000 € Fremdkapital fehlten. Darlehen II nur, wenn es eingeschaltet ist (_d2_enabled),
+       dazu die Art beider Darlehen und der Bausparvertrag, der die Tilgungsaussetzung trägt. */
+    Darlehen_Art: d.d1_type || '',
+    Darlehen_2: _d2An(d) ? (d.d2 || '') : '',
+    Darlehen_2_Art: _d2An(d) ? (d.d2_type || '') : '',
+    Zins_2_pct: _d2An(d) ? (d.d2z || '') : '',
+    Tilgung_2_pct: _d2An(d) ? (d.d2t || '') : '',
+    Bindung_2_J: _d2An(d) ? (d.d2_bindj || '') : '',
+    Bank_2: _d2An(d) ? (d.d2_inst || '') : '',
+    Bausparvertrag_Summe: d.d1_type === 'tilgungsaussetzung' ? (d.bspar_sum || '') : '',
+    Bausparvertrag_Rate_Monat: d.d1_type === 'tilgungsaussetzung' ? (d.bspar_rate || '') : '',
     BMR_pct: bmr,
     DSCR: dscr,
     LTV_pct: ltv,
@@ -3160,6 +3172,12 @@ function _buildXlsxRowForObject(o) {
       || o.ankauf_stichtag || o.ankaufStichtag || '',
     Anlage: o.created_at ? o.created_at.slice(0, 10) : ''
   };
+}
+
+/* v5770 · ist Darlehen II eingeschaltet? (_d2_enabled aus collectData, d2_enable als Formularfeld älterer Stände) */
+function _d2An(d) {
+  var v = d && (d._d2_enabled != null ? d._d2_enabled : d.d2_enable);
+  return v === true || v === 'true' || v === 1 || v === '1' || v === 'on';
 }
 
 /* ── v2086 · Die Vertragsart eines Objekts, soweit es eine gibt ────────
