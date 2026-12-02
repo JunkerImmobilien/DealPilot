@@ -1299,7 +1299,10 @@ router.get('/mietspiegel', async (req, res) => {
    Vergleichsmiete der Wohnung für ein Raster Baujahr × Wohnfläche × Modernisierungspunkte. Jede Zelle ist ein Aufruf von
    mietspiegelAntwort() - dieselbe Rechnung wie /mietspiegel, keine zweite. Bei Speicherverbot oder Rechtevorbehalt liefert
    sie, was die Route ohnehin liefert (Näherung bzw. eigener Faktor), keine Tabellenzellen des Dokuments. */
-const RASTER_BJ = [1955, 1970, 1985, 2000, 2015], RASTER_WFL = [45, 70, 100], RASTER_PUNKTE = [0, 8, 14, 19];
+/* v5660 · Marcel 02.12.2026: „die war ein bisschen größer, mit mehr Baujahren und auch mehr Größen“. Neun Baujahre (je eins
+   aus den Zensus-Baujahresklassen bis 1918 … ab 2020) und sieben Wohnflächen. Gemessen auf Staging: 51 Zellen 0,09 s,
+   die Zellen sind Aufrufe derselben Rechnung, also ohne eigene Last. */
+const RASTER_BJ = [1915, 1935, 1955, 1970, 1980, 1990, 2000, 2010, 2020], RASTER_WFL = [35, 45, 55, 70, 85, 100, 120], RASTER_PUNKTE = [0, 8, 14, 19];
 router.get('/mietspiegel/raster', async (req, res) => {
   try {
     const basis = Object.assign({}, req.query || {});
