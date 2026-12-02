@@ -2174,6 +2174,18 @@
     Z.setzen({ stp: sum });
     return 'Stellplatzmiete der Wohnungen ' + eur(sum) + ' in die Zusätzlichen Einnahmen';
   }
+  /* v5710d · wie stellplatzNachziehen: die Küchenmiete der Wohnungen (Mietvertrag) hebt den Teil Küche der Zusätzlichen
+     Einnahmen auf ihre Summe an, nie dazu (steht derselbe Zuschlag schon dort, bleibt es bei einer Zahl). */
+  function kuecheNachziehen(list) {
+    var sum = (list || []).reduce(function (a, e) { return a + (e && e.status !== 'leer' ? (zahl(e.kueche_miete) || 0) : 0); }, 0);
+    sum = Math.round(sum * 100) / 100;
+    var Z = window.DpZeAufteilung;
+    if (!(sum > 0) || !Z || !el('ze_kueche_monat')) return '';
+    var bisher = zahl(el('ze_kueche_monat').value) || 0;
+    if (bisher >= sum - 0.005) return '';
+    Z.setzen({ kueche: sum });
+    return 'Küchenmiete der Wohnungen ' + eur(sum) + ' in die Zusätzlichen Einnahmen';
+  }
   function uebernehmen() {
     if (window.DpPotenzial) _arbeit.forEach(function (e) { if (Array.isArray(e.massnahmen) || e.massnahme || e.kosten) window.DpPotenzial.massnahmenSpiegeln(e); });   /* v2430 */
     var list = _arbeit.filter(function (e) { return zahl(e.wfl) > 0 || zahl(e.ist) > 0 || String(e.lage || '').trim(); });
@@ -2192,6 +2204,7 @@
       setzen('einheiten', s.wohnen);
       if (s.ist > 0) setzen('nkm', s.ist);
       try { var _stpT = stellplatzNachziehen(list); if (_stpT) meldung += ' · ' + _stpT; } catch (x) {}   /* v3670 */
+      try { var _kueT = kuecheNachziehen(list); if (_kueT) meldung += ' · ' + _kueT; } catch (x) {}   /* v5710d */
       /* v3029-import · wie nach einer Eingabe von Hand: Mietausfall-Vorgabe in ein leeres Feld */
       try { if (s.ist > 0 && window.dpImportFolgen) window.dpImportFolgen(['nkm']); } catch (x) {}
       /* v3001b · Marcel 27.10.2026: „wenn man Einheiten anlegt, muss sich der Vermietungsstand

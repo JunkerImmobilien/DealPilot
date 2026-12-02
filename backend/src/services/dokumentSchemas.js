@@ -325,10 +325,13 @@ const SCHEMATA = {
       '  "verkaeufer_anzahl": number,',
       '  "kaeufer_anzahl": number,',
       '  "objekt": {"adresse": string, "flurstueck": string, "miteigentumsanteil": string, "raeume": string},',
-      '  "reparaturbedarf_eur": number (nur falls kaufpreismindernd)',
+      '  "reparaturbedarf_eur": number (nur falls kaufpreismindernd),',
+      '  "inventar_eur": number|null (im Kaufpreis enthaltener Betrag fuer mitverkauftes Inventar, z. B. Einbaukuechen, nur wenn ausdruecklich genannt),',
+      '  "inventar_nur_kueche": boolean|null (true, wenn das Inventar nur aus Einbaukuechen besteht)',
       '}'
     ],
     zahlen: {
+      inventar_eur: [0, 1e7],
       kaufpreis_eur: [0, 1e9],
       nebenkosten_eur: [0, 1e8],
       grunderwerbsteuer_pct: [0, 15],
