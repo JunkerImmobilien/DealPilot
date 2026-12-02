@@ -20,6 +20,10 @@
 #   nur die Nutzung fuer das Modelltraining. Die Google-Suche (Googlebot)
 #   bleibt davon unberuehrt. Laut Google wirkt Google-Extended aber auch auf
 #   das Grounding in der Gemini-App und in Vertex AI.
+# - landing-perf-1 · 02.12.2026 · Entscheidung Marcel ("ja setz das um"):
+#   Google-Extended ist FREIGEGEBEN (Gruppe 2), damit Gemini die Seiten als
+#   Grundlage fuer Antworten nutzen kann. Das erlaubt Google damit auch das
+#   Training. Alle anderen reinen Trainings-Crawler bleiben gesperrt (Gruppe 3).
 # - ChatGPT-User, Claude-User und Perplexity-User sind Abrufe auf eine
 #   Nutzerfrage hin. Die Anbieter sagen selbst, dass diese robots.txt nicht
 #   immer beachten. Sie stehen hier trotzdem, damit die Absicht klar ist.
@@ -51,6 +55,7 @@ User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
+User-agent: Google-Extended
 Allow: /
 Disallow: /app/
 Disallow: /admin/
@@ -61,7 +66,6 @@ Disallow: /alt-original.html
 
 # 3) Reine Trainings-Crawler: gesperrt
 User-agent: GPTBot
-User-agent: Google-Extended
 User-agent: ClaudeBot
 User-agent: anthropic-ai
 User-agent: CCBot

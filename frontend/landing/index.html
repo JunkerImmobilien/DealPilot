@@ -28,7 +28,14 @@
 <link rel="preload" href="/fonts/SpaceGrotesk-300_700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Inter-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/JetBrainsMono-400_700-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/bild/hero.jpg" as="image" fetchpriority="high">
+<!-- landing-perf-1 (02.12.2026) · Marcel „ja setz das um“: am Handy lud das Vorladen das große hero.jpg (76 KB, gar nicht
+     sichtbar), das Handy-Poster kam erst mit dp2-kern.js am Seitenende (Lighthouse mobil LCP 5,9 s). Jetzt je Breite das
+     richtige Bild, als WebP (gleiches Motiv, SSIM 0,98/0,99), Grenze wie dp2-kern.js (innerWidth < 760). Die JPGs bleiben liegen.
+     Vorverbindung zur App-Domain: Kerne des Deal-Checks und die öffentlichen Zahlen kommen von dort. -->
+<link rel="preload" href="assets/bild/hero.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 760px)">
+<link rel="preload" href="assets/bild/hero-handy.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 759.98px)">
+<link rel="preconnect" href="https://app.dealpilot.immo">
+<link rel="preconnect" href="https://app.dealpilot.immo" crossorigin>
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
 <script>/* landing-makler-hub-2 · der Makler-Hub steht unter „Für Partner" (loesungen.html); die QR-Codes der Messe-Tafeln zeigen auf /#makler-hub */
 if (location.hash === '#makler-hub') location.replace('loesungen.html#makler-hub');
@@ -151,7 +158,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
   <!-- landing-kern-1 · 3,6 MB nicht mehr bei jedem Aufruf: erst Poster, das Video lädt dp2-kern.js nach dem
        Laden der Seite - nur ab 900 px, ohne Datensparmodus und ohne „weniger Bewegung" -->
   <video class="hero-bg" muted loop playsinline preload="none"
-         poster="assets/bild/hero.jpg" data-src="assets/video/dp-hero-flug.mp4"></video>
+         poster="assets/bild/hero.webp" data-src="assets/video/dp-hero-flug.mp4"></video>
+  <script>/* landing-perf-1 · Handy-Poster sofort setzen, nicht erst mit dp2-kern.js am Seitenende (dieselbe Regel) */
+  (function () { var v = document.currentScript.previousElementSibling; if (v && window.innerWidth < 760) { v.setAttribute('poster', 'assets/bild/hero-handy.webp'); v.setAttribute('data-src', 'assets/video/dp-hero-flug-handy.mp4'); } })();</script>
   <div class="hero-grid-bg"></div>
   <div class="hero-orb a"></div><div class="hero-orb b"></div>
   <div class="hero-veil"></div>
@@ -755,7 +764,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <script src="dp2.js?v=landing-seo-7"></script>
 <script src="landing-kopf.js?v=landing-kopf-e2-1b"></script>
 <script src="landing-zahlen.js?v=landing-zahlen-live-1"></script><!-- landing-zahlen-live-1 · Zahlen live aus GET /api/v1/public/datenumfang, das HTML bleibt Rückfall -->
-<script src="dp2-kern.js?v=landing-hero-handy-1"></script>
+<script src="dp2-kern.js?v=landing-perf-1"></script>
 <!-- landing-kern-2 · Deal-Check: die ECHTEN Kerne aus der App, gleiche Buster wie frontend/index.html
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
