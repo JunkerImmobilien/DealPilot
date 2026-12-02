@@ -662,7 +662,7 @@
     dscr = gbKarte('_verlaufHtml', Dgb, 'dscr') || dscr; ltv = gbKarte('_verlaufHtml', Dgb, 'ltv') || ltv;
     if (kurz) return '<div class="zwei"><div class="block"><h3>DSCR im Verlauf</h3>' + dscr + '</div><div class="block"><h3>LTV im Verlauf</h3>' + ltv + '</div></div>';
     return '<div class="block"><h3>Schuldendienstdeckung (DSCR) im Verlauf</h3>' + B.kacheln([{ l: 'DSCR Jahr 1', v: B.zahl(CD.dscrToday, 2), s: 'erstes volles Jahr' }, { l: 'DSCR Ende Zinsbindung', v: B.zahl(CD.dscrEzb, 2), s: CD.bindj ? 'Jahr ' + CD.bindj : '' }, { l: 'DSCR Ende', v: B.zahl(CD.dscrEnd, 2), s: 'Betrachtungsende' }], true) + dscr + '</div>'
-      + '<div class="block"><h3>Beleihungsauslauf (LTV) im Verlauf</h3>' + B.kacheln([{ l: 'LTV heute', v: B.pct(CD.ltvToday, 1) }, { l: 'LTV Ende Zinsbindung', v: B.pct(CD.ltvEzb, 1), s: CD.bindj ? 'Jahr ' + CD.bindj : '' }, { l: 'LTV Ende', v: B.pct(CD.ltvEnd, 1), s: 'Betrachtungsende' }], true) + ltv + '</div>';
+      + '<div class="block"><h3>Beleihungsauslauf (LTV) im Verlauf</h3>' + B.kacheln([{ l: 'LTV heute', v: B.pct(CD.ltvToday, 1), s: CD.ltvBasisText || '' }, { l: 'LTV Ende Zinsbindung', v: B.pct(CD.ltvEzb, 1), s: CD.bindj ? 'Jahr ' + CD.bindj : '' }, { l: 'LTV Ende', v: B.pct(CD.ltvEnd, 1), s: 'Betrachtungsende' }], true) + ltv + '</div>';
   }
   /* Belastungsprobe: die Matrix rechnet BankCharts (HTML), hier werden ihre 25 Zellen ausgelesen - wie pdf-investment-bank.js */
   /* v4790m · DSCR und LTV wie im Bank-Cockpit der App (bank-charts.js renderBankCockpit), Marcel 25.11.2026: „Vor einer Woche
@@ -724,6 +724,16 @@
     var qa = function (v) { if (!Array.isArray(v)) return v; return v.map(function (e) { return e && typeof e === 'object' ? (e.frage ? e.frage + '\n' : '') + (e.antwort || '') : String(e || ''); }).filter(Boolean).join('\n\n'); };
     if (!ai) return '<p>' + B.esc(klar(String(txt).replace(/\s+/g, ' ').slice(0, kurz ? 900 : 2400))) + '</p>';
     var h = '', urteil = ai.empfehlung || ai.recommendation || '', off = ai.kaufpreis_offerte || ai.offerte || ai.kaufpreisempfehlung, offBeg = null;
+    /* v5690 · pdfpruef-2 (Marcel 02.12.2026): die Analyse war älter als die Rechnung (4.936 € gegen 4.886 €) und nirgends stand ihr
+       Datum. Jetzt: „Pilot-Analyse vom …“, und wenn sich seither Eingaben geändert haben, steht das mit dem Datum der Zahlen dabei. */
+    try {
+      var _fu = ai._fuer || {}, _sd = _fu.stand ? new Date(_fu.stand) : null, _df = { day: '2-digit', month: '2-digit', year: 'numeric' };
+      if (_sd && !isNaN(_sd.getTime())) {
+        var _abw = typeof window._analyseAbweichung === 'function' ? window._analyseAbweichung(_fu.abdruck) : null;
+        h += '<p class="det">Pilot-Analyse vom ' + B.esc(_sd.toLocaleDateString('de-DE', _df))
+          + (_abw && _abw.length ? '. Zahlen vom ' + B.esc(new Date().toLocaleDateString('de-DE', _df)) + ', seit der Analyse geändert: ' + B.esc(_abw.slice(0, 4).join(', ')) + (_abw.length > 4 ? ' und weitere' : '') + '. Die gerechneten Seiten zeigen den aktuellen Stand' : '') + '.</p>';
+      }
+    } catch (eSt) {}
     if (off && typeof off === 'object') { offBeg = off.begruendung || null; off = off.empfohlen || off.betrag || off.wert || null; }
     var kz = [];
     /* v3181 · Marcel 04.11.2026: „im bank pdf steht ein urteil halten das muss raus. das bewerten wir nicht ob wir
@@ -751,8 +761,11 @@
         ra.annahmen_abhaengigkeit ? 'Abhängigkeit von Annahmen: ' + ra.annahmen_abhaengigkeit : null, 'Gerechnete Schuldendeckung je Zins- und Mietszenario: siehe Belastungsprobe.'].filter(Boolean));
     }
     var best = false; try { best = !!(window.DpBestand && DpBestand.istBestand()); } catch (e) {}
-    if (!best || kurz || bank) h += liste('Bankargumente', ai.bankargumente, 'Was für die Finanzierung spricht');
-    var gedeckt = !best && typeof window._dpPdfGedeckt === 'function' && window._dpPdfGedeckt('Anschlussfinanzierung (Ankauf)', { phasen: true });
+    h += liste('Bankargumente', ai.bankargumente, 'Was für die Finanzierung spricht');
+    /* v5690 · pdfpruef-2 (Marcel 02.12.2026): im Bestand stand der KI-Block „Anschlussfinanzierung“ mit eigenen Zahlen (DSCR 1,12 bis 1,68)
+       neben der gerechneten Seite „Finanzierung und Anschluss“ (DSCR 1,75). Es gilt die gerechnete Seite, der KI-Block fällt im Bestand weg.
+       „Was für die Finanzierung spricht“ steht dafür oben als eigene Liste (vorher im Bestand nur im Anschluss-Block). */
+    var gedeckt = best || (typeof window._dpPdfGedeckt === 'function' && window._dpPdfGedeckt('Anschlussfinanzierung (Ankauf)', { phasen: true }));
     /* v3180c · Bank: die Anschlussfinanzierung steht GERECHNET unter „Finanzierung in drei Phasen“ und „Zinsänderungsrisiko“ */
     if (!kurz && !bank && !gedeckt) h += block('Anschlussfinanzierung', [qa(ai.anschlussfinanzierung), best && ai.bankargumente && ai.bankargumente.length ? 'Was für die Finanzierung spricht:\n' + ai.bankargumente.map(function (x) { return '– ' + x; }).join('\n') : ''].filter(Boolean).join('\n'));
     if (!kurz) {

@@ -1911,6 +1911,14 @@ function _ohnePortal(s) {
     .replace(/\b(ImmobilienScout\s?24|Immobilien\s?Scout\s?24|ImmoScout\s?24|ImmoScout|Scout\s?24|Immowelt|Immonet|immoportal|Wohnungsb(oe|ö)rse(\.net)?|Homeday|meinestadt(\.de)?|miete-aktuell(\.de)?|mietspiegel\.(com|net|org)|wohnpreis(\.de)?|Kleinanzeigen)(\.de)?(\s*(\/|,|und|&)\s*(ImmobilienScout\s?24|ImmoScout\s?24|ImmoScout|Scout\s?24|Immowelt|Immonet|Wohnungsb(oe|ö)rse|Kleinanzeigen)(\.de)?)*(?![\wäöü])/gi, 'aktueller Marktdurchschnitt')
     .replace(/\b(laut|gemäß|nach|von|aus|bei) aktueller Marktdurchschnitt/g, '$1 aktuellem Marktdurchschnitt')
     .replace(/\b(Sprengnetter|PriceHubble)\b/gi, 'unabhängiger Bewertungspartner')
+    /* v5690 · pdfpruef-2 (Marcel 02.12.2026): „Zensus“ stand im KI-Text (Lage & Markt). Keine Datenquelle nach außen (CLAUDE.md, 14.10.2026). */
+    .replace(/\b(der|den|dem|des)\s+Zensus(?:[-\s]?20\d\d)?-?(Bestandsmiete|Miete|Mieten|Daten|Werte|Wertes|Werts|Wert)\b/g, '$1 amtlichen $2')
+    .replace(/\bZensus(?:[-\s]?20\d\d)?-?(Bestandsmiete|Miete|Mieten|Daten|Werte|Wertes|Werts|Wert)\b/g, 'amtliche $1')
+    .replace(/\bZensus(daten|werte|miete|mieten)\b/gi, function (m, w) { return 'amtliche ' + w.charAt(0).toUpperCase() + w.slice(1); })
+    .replace(/\bZensus(?:[-\s]?20\d\d)?(?![\wäöü])/g, 'amtliche Statistik')
+    .replace(/\b([Ll]aut|[Gg]emäß|[Nn]ach) amtliche Statistik/g, '$1 amtlicher Statistik')
+    .replace(/\bim amtliche Statistik/g, 'in der amtlichen Statistik').replace(/\bvom amtliche Statistik/g, 'von der amtlichen Statistik')
+    .replace(/\b(aus|in|bei) dem amtliche Statistik/g, '$1 der amtlichen Statistik').replace(/\b(dem|des) amtliche Statistik/g, 'der amtlichen Statistik')
     /* v5280p1 · Kundentext ohne Gedankenstrich und Semikolon (Marcel 12.11.2026). Der Prompt verbietet beides, gespeicherte
        Analysen davor tragen sie noch: gemessen 30.11.2026 an Lindenallee 14 (2026-1198) und Hermannstraße 9 (2026-001) in
        Übersicht, Steuer, Finanzierung & Bank. Zahl – Zahl wird „bis“, sonst Komma. Ein Strich allein (leere Tabellenzelle) bleibt. */
