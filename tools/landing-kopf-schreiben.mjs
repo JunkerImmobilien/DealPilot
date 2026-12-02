@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LANDING = path.join(ROOT, 'frontend', 'landing');
-const BUSTER = 'landing-kopf-e2-1b';
+const BUSTER = 'landing-kopf-e2-2';
 const PRUEFEN = process.argv.includes('--pruefen');
 
 /* ── Inhalt des Menüs (Klickdummy L7, Variante E2) ─────────────────────────────── */
@@ -48,7 +48,9 @@ const DIREKT = [['/preise.html', 'Preise'], ['/partner.html', 'Für Partner']];
    fünf Spalten ohne Doppelungen. Ratgeberseiten stehen im Ratgeber und in der Sitemap, nicht mehr einzeln im Fuß. */
 const FUSS_MARKE = ['<div class="mark mark-gross" style="color:#fff"><span class="wort">Deal<b>Pilot</b></span></div>',
   '      <p class="footer-tag">Immobilien-Investmentanalyse für strukturierte Entscheidungen.',
-  '        DealPilot ist eine Marke von Junker Solution.</p>'].join(String.fromCharCode(10));
+  '        DealPilot ist eine Marke von Junker Solution.</p>',
+  /* landing-fuss-5 · Marcel 02.12.2026: E-Mail-Adressen sichtbar im Fuß, nicht nur als Absprung */
+  '      <p class="footer-mail">Allgemein: <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a><br>Support: <a href="mailto:support@dealpilot.immo">support@dealpilot.immo</a></p>'].join(String.fromCharCode(10));
 const FUSS = [
   ['Produkt', [['/leistungsumfang.html', 'Alle Funktionen'], ['/preise.html', 'Preise'], ['/videothek.html', 'Videothek'],
     ['/geschichten.html', 'Typische Situationen'], ['/forschung.html', 'Forschung und Entwicklung']]],
@@ -57,7 +59,7 @@ const FUSS = [
   ['Wissen', [['/ratgeber.html', 'Ratgeber'], ['/glossar.html', 'Glossar'], ['/fragen.html', 'Häufige Fragen'],
     ['/methodik.html', 'Woher die Zahlen kommen'], ['/sicherheit.html', 'Sicherheit und Server']]],
   ['Rechtliches', [['/impressum.html', 'Impressum'], ['/datenschutz.html', 'Datenschutz'], ['/agb.html', 'AGB'],   /* landing-fuss-4 · Marcel: Kontakt war zu voll, E-Mails stehen im Impressum und oben unter SUPPORT */
-    ['mailto:support@dealpilot.immo', 'Kontakt'], ['https://junker-immobilien.io', 'Junker Immobilien']]],
+    ['https://junker-immobilien.io', 'Junker Immobilien']]],
 ];
 /* Ziele des alten Kopfs, die bewusst nicht mehr im Kopf bzw. Fuß stehen, mit Grund */
 const ERLAUBT_WEG = {
