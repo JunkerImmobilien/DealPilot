@@ -1,0 +1,53 @@
+<!DOCTYPE html><!-- landing-einbettung-dc-1 (02.12.2026) · Deal-Check-Karte (Reiter „Zum Vermieten / Selbst nutzen") zum Einbetten
+     per iframe auf junker-immobilien.io. Auftrag der Junker-Immobilien-Sitzung, Marcel dort: „genau so übernehmen, mit dem
+     gleichen UI, den gleichen Texten und allem". KEIN Nachbau: dieselben Dateien wie haus-check.html (Investor-Karte
+     dp2-dealcheck.js, Selbstnutzer-Karte haus-check-landing.js, Reiter, Glanz, Vorbelegung per Link), nur ohne Kopf, Fuß,
+     Besucherzählung (dp2.js lädt besucher-zaehlen.js, deshalb hier NICHT), Ideen-Demo, Black-Week-Leiste und Pop-ups.
+     Steuerung: dealcheck-einbettung.js (Höhe an die Elternseite, Absprünge in neuem Fenster, Herkunft quelle=junker).
+     Einbetten erlaubt der Webserver nur für diese Seite und nur für junker-immobilien.io (Caddy, frame-ancestors).
+     Nicht in der Sitemap, nicht im Menü-Werkzeug (tools/landing-kopf-schreiben.mjs), noindex. -->
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deal-Check · DealPilot</title>
+<link rel="preload" href="/fonts/SpaceGrotesk-300_700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/JetBrainsMono-400_700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://app.dealpilot.immo" crossorigin>
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<script src="dealcheck-einbettung.js?v=einbettung-dc-1"></script>
+<link rel="stylesheet" href="dp2.css?v=aa6-nav-b">
+<link rel="stylesheet" href="dp2-teile.css?v=gold-hell-1">
+<link rel="stylesheet" href="dp2-kern.css?v=landing-strecke-3">
+<link rel="stylesheet" href="dp2-dealcheck.css?v=einzelcheck-2">
+<link rel="stylesheet" href="dp2-dealcheck-d3.css?v=landing-dealcheck-d3-1">
+<link rel="stylesheet" href="landing-deal-sprung.css?v=landing-deal-sprung-1">
+<link rel="stylesheet" href="haus-check-landing.css?v=pp6-4">
+<link rel="stylesheet" href="dealcheck-reiter.css?v=landing-checks-ux-1">
+<link rel="stylesheet" href="dealcheck-glanz.css?v=glanz-1e">
+<style>
+/* landing-einbettung-dc-1 · nur die Karte: eine Spalte, dunkler Grund wie die Landing, kein Abstand der Abschnitte */
+html,body{background:#050505;margin:0;min-height:0}
+body{overflow-x:hidden}
+.dk-einbettung{padding:12px 10px 16px!important;min-height:0!important}
+.dk-einbettung .dk-g{display:block!important;max-width:560px;margin:0 auto;padding:0!important}
+.dk-einbettung .dk-szene{margin:0 auto;width:100%;opacity:1!important;transform:none!important}
+/* Kauf des Haus-Check-Berichts geht im Rahmen nicht (Stripe), der Knopf öffnet die Seite auf dealpilot.immo */
+html.dp-dc-einbettung #hcKauf label,html.dp-dc-einbettung #hcKauf .hc-msg{display:none!important}
+html.dp-dc-einbettung #hcKaufen::after{content:" \2197"}
+</style>
+</head><body data-eg-var="a">
+<section class="sec sec-dark dealcheck dk dk-d3 dk-einbettung" id="dealcheck"><div class="wrap dk-g">
+  <div class="dk-szene"><div class="dk-karte" id="dkKarte"><!-- Inhalt baut dp2-dealcheck.js --></div></div>
+</div></section>
+<!-- Kerne und Deal-Check wie auf haus-check.html (Buster dort, tools/buster-ebenen-pruefen.mjs liest dealcheck-laden.js) -->
+<script src="dealcheck-laden.js?v=link-1"></script>
+<script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><script src="dealcheck-reiter.js?v=landing-checks-ux-4"></script><script src="dealcheck-glanz.js?v=glanz-1c"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script>
+<script>/* Haus-Check (Selbst nutzen): dieselben Kerne und Bausteine wie haus-check.html, Buster wie frontend/index.html */
+(function () { var app = /staging/.test(location.hostname) ? 'https://app.staging.dealpilot.immo/' : 'https://app.dealpilot.immo/';
+  ['js/score-tiers.js?v=v3254', 'js/gnotkg.js?v=v3088', 'js/eigennutzer-kern.js?v=v5640', 'js/data/foerderregister.js?v=v5120b', 'js/foerderung.js?v=v5120',
+   'js/dp-dokument.js?v=v5590g', 'js/besichtigung.js?v=v5150pp6', 'js/haus-check-pdf.js?v=landing-checks-ux-3', 'js/haus-check-ablauf.js?v=v5540d10'].forEach(function (s) { var e = document.createElement('script'); e.src = app + s; e.async = false; document.body.appendChild(e); });
+  ['haus-check-landing.js?v=landing-checks-ux-4', 'haus-check-kauf.js?v=landing-checks-ux-4'].forEach(function (s) { var e = document.createElement('script'); e.src = s; e.async = false; document.body.appendChild(e); });
+})();</script>
+</body></html>
