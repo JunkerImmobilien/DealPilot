@@ -33,17 +33,23 @@
   try { if (window.DpVorschau) DpVorschau.frei('eigennutzer'); } catch (e) {}
   function eigFrei() { try { return !!(window.DpVorschau && DpVorschau.istFrei && DpVorschau.istFrei('eigennutzer') === true); } catch (e) { return false; } }
 
-  var CSS = '.dpnu-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.55)}'
-    + '.dpnu-k{width:min(460px,100%);background:#FDFCFA;border:1px solid #CEC6B6;border-radius:4px;padding:18px 20px 20px;color:#1A1A18;box-shadow:0 18px 50px rgba(0,0,0,.35)}'
-    + '.dpnu-kopf{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}'
-    + '.dpnu-kopf b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:17px}'
-    + '.dpnu-x{border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:#6B645A;padding:2px 6px}'
-    + '.dpnu-x:hover{color:#1A1A18}'
-    + '.dpnu-frage{margin:2px 0 14px;font-size:13px;color:#6B645A}'
-    + '.dpnu-wahl{display:grid;grid-template-columns:1fr 1fr;gap:9px}'
-    + '.dpnu-wahl button{font:600 14px Inter,sans-serif;padding:14px 13px;border-radius:3px;cursor:pointer;text-align:left;border:1px solid #CEC6B6;background:transparent;color:#1A1A18;line-height:1.25}'
-    + '.dpnu-wahl button small{display:block;font-weight:400;font-size:11.5px;color:#6B645A;margin-top:4px}'
-    + '.dpnu-wahl button:hover,.dpnu-wahl button:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);background:var(--wl-fbf6e9,#FBF6E9);outline:none;box-shadow:inset 0 0 0 1px var(--wl-c9a84c,#C9A84C)}'
+  /* v5650 · Marcel 02.12.2026: „dieses Modal … im DealPilot Design“. Obsidian-Karte, Gold nur als Akzent (Whitelabel-Token),
+     Schliessen nur per × oder Esc (Memory modal-nie-per-klick-daneben). */
+  var CSS = '.dpnu-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.66)}'
+    + '.dpnu-k{width:min(480px,100%);background:#0E0D0B;border:1px solid rgba(201,168,76,.28);border-radius:14px;padding:20px 22px 22px;color:#F2EDE3;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden}'
+    + '.dpnu-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
+    + '.dpnu-eye{font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin:2px 0 6px}'
+    + '.dpnu-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px}'
+    + '.dpnu-kopf b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:600;color:#FDFCFA;line-height:1.2}'
+    + '.dpnu-x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#8C8578;padding:0 4px}'
+    + '.dpnu-x:hover{color:#FDFCFA}'
+    + '.dpnu-frage{margin:2px 0 16px;font-size:13px;color:#A39C8F}'
+    + '.dpnu-wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
+    + '.dpnu-wahl button{font:600 15px Inter,sans-serif;padding:15px 14px;border-radius:10px;cursor:pointer;text-align:left;border:1px solid rgba(242,237,227,.14);background:rgba(242,237,227,.03);color:#FDFCFA;line-height:1.25}'
+    + '.dpnu-wahl button small{display:block;font-weight:400;font-size:11.5px;color:#A39C8F;margin-top:5px}'
+    + '.dpnu-wahl button i{display:block;font-style:normal;font:600 10px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin-bottom:6px}'
+    + '.dpnu-wahl button:hover,.dpnu-wahl button:focus-visible,.dpnu-wahl button.ist{border-color:var(--wl-c9a84c,#C9A84C);background:rgba(201,168,76,.08);outline:none}'
+    + '.dpnu-wahl button.ist::after{content:"aktuell";display:block;margin-top:6px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C)}'
     + '@media (max-width:480px){.dpnu-wahl{grid-template-columns:1fr}}';
 
   function css() {
@@ -52,17 +58,20 @@
   }
 
   /** Fenster zeigen. weiter(n) mit n = 'vermieten' | 'eigen', bei × oder Esc gar nicht. */
-  function frage(weiter) {
+  function frage(weiter, opt) {
+    opt = opt || {};
     var alt = document.getElementById('dpnu'); if (alt) alt.remove();
     css();
     var ov = document.createElement('div');
     ov.id = 'dpnu'; ov.className = 'dpnu-ov';
-    ov.innerHTML = '<div class="dpnu-k dpnu-nutzung" role="dialog" aria-modal="true" aria-label="Neues Objekt">'
-      + '<div class="dpnu-kopf"><b>Neues Objekt</b><button type="button" class="dpnu-x" aria-label="Schließen">×</button></div>'
-      + '<p class="dpnu-frage">Wofür ist das Objekt?</p>'
+    var titel = opt.titel || 'Neues Objekt', ist = opt.aktuell === 'eigen' ? 'eigen' : (opt.aktuell ? 'vermieten' : '');
+    ov.innerHTML = '<div class="dpnu-k dpnu-nutzung" role="dialog" aria-modal="true" aria-label="' + titel + '">'
+      + '<div class="dpnu-eye">' + (opt.eye || 'Pre-Flight · Nutzung') + '</div>'
+      + '<div class="dpnu-kopf"><b>' + titel + '</b><button type="button" class="dpnu-x" aria-label="Schließen">×</button></div>'
+      + '<p class="dpnu-frage">' + (opt.frage || 'Wofür ist das Objekt?') + '</p>'
       + '<div class="dpnu-wahl">'
-      + '<button type="button" data-n="vermieten">Vermieten<small>Rendite, Cashflow, Investor-Score</small></button>'
-      + '<button type="button" data-n="eigen">Selbst nutzen<small>Haus-Score, Leistbarkeit, Kaufen oder mieten</small></button>'
+      + '<button type="button" data-n="vermieten"' + (ist === 'vermieten' ? ' class="ist"' : '') + '><i>Kapitalanlage</i>Vermieten<small>Rendite, Cashflow, Investor-Score</small></button>'
+      + '<button type="button" data-n="eigen"' + (ist === 'eigen' ? ' class="ist"' : '') + '><i>Eigenes Zuhause</i>Selbst nutzen<small>Haus-Score, Leistbarkeit, Kaufen oder mieten</small></button>'
       + '</div></div>';
     document.body.appendChild(ov);
     function esc(e) { if (e.key === 'Escape' && document.getElementById('dpnu')) { e.stopPropagation(); zu(); } }
@@ -122,5 +131,5 @@
   })();
   window.addEventListener('load', function () { setTimeout(function () { if (!window.newObj || !window.newObj.__nu) umhuellen(); }, 400); });
 
-  window.DpNutzungAnlegen = { frage: frage, version: 'v5420e5' };
+  window.DpNutzungAnlegen = { frage: frage, version: 'v5650' };
 })();
