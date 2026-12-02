@@ -180,7 +180,7 @@ async function runKiMiete() {
     body.innerHTML = _kmErkl() + html;
 
   } catch (err) {
-    body.innerHTML = '<div class="ki-miete-err">⚠ Fehler bei der Analyse: ' + (err.message || err) + '</div>';
+    body.innerHTML = _kmErkl() + '<div class="ki-miete-err">⚠ Fehler bei der Analyse: ' + (err.message || err) + '</div>';
   } finally {
     if (btn) { btn.disabled = false; btn.innerHTML = '<span data-ico="sparkles" data-ico-size="14"></span> Mietpreis recherchieren'; }
     if (typeof refreshDataIcos === 'function') setTimeout(refreshDataIcos, 10);
