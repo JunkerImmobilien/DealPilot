@@ -2386,6 +2386,9 @@
     _auswertungLaeuft = true; _auswertungFehler = ''; renderMergedTable();
     /* v3029-import · Kaufumfang aus dem, was gerade eingelesen wird (Objektart, MEA) - nicht nur aus dem
        Formular, das bei einem neuen Objekt noch leer ist (sonst „ganzes Gebäude" für eine Wohnung) */
+    /* v5710e · weniger Unterlagen als gespeichert (Einzelnes nachgereicht über „Unterlagen einlesen“): ergänzen statt ersetzen -
+       bis hier ersetzten 2 PDF die Liste von 11 Unterlagen samt Auswertung (Funktionscheck 02.12.2026) */
+    if (!_ergaenzen && !_qcMode) { try { var _gesp = ((U.laden && U.laden()) || {}).dokumente || []; if (_gesp.length > liste.length) _ergaenzen = true; } catch (e) {} }
     try { _auswertung = await U.auswerten(liste, { ergaenzen: _ergaenzen, kontext: _kontext() }); }   /* v3017 */
     catch (e) { _auswertung = null; _auswertungFehler = e.message || 'Auswertung fehlgeschlagen'; }
     _auswertungLaeuft = false;
@@ -2418,6 +2421,13 @@
        oben im Feld stehen (MFH Wolfenbüttel: „Kein Effizienzlabel“ trotz Klasse C) und die neuen kamen nur darunter. Der Block
        des letzten Imports (gespeicherte Auswertung) wird jetzt ersetzt, eigener Text bleibt. */
     var _altA = {}; try { _altA = ((U.laden && U.laden()) || {}).auswertung || {}; } catch (e) {}
+    /* v5710e · Funktionscheck 02.12.2026: zwei PDF nachgereicht (Kaufvertrag, ein Mietvertrag) - die neue Auswertung kannte nur
+       diese zwei, fand keine Risiken und ENTFERNTE die 7 Risiken der Erstauswertung aus 12 Unterlagen; die These wurde aus den zwei
+       neu geschrieben („vollvermietet“ bei 2 Leerwohnungen). Ersetzt wird nur, wenn das neue Einlesen mindestens so viele
+       Unterlagen kennt wie das gespeicherte; sonst kommen neue Risiken dazu und die These bleibt. */
+    var _altN = 0; try { _altN = (((U.laden && U.laden()) || {}).dokumente || []).length; } catch (e) {}
+    var _teil = _altN > 0 && _unterlagenListe().length < _altN;
+    if (_teil) _altA = {};
     var _ohneAlt = function (txt, altBlock) { var t = String(txt || ''); if (altBlock && t.indexOf(altBlock) >= 0) t = t.split(altBlock).join(''); return t.replace(/(^|\n)Aus den Unterlagen:\s*(\n|$)/g, '$1').trim(); };
     if (a && a.risiken_text) {
       var istVoll = String(($('risiken') || {}).value || '').trim();
@@ -2431,7 +2441,7 @@
       if (_altR2 && _istV.indexOf(_altR2) >= 0) _merged.risiken = { label: 'Bekannte Risiken', value: 'keine belegten Risiken in den Unterlagen', raw: '', source: 'Unterlagen', kind: 'anhaengen', ersetzt: _altR2,
         herleitung: 'entfernt die Risiken des letzten Einlesens' + (_ohneAlt(_istV, _altR2) ? ', dein eigener Text bleibt' : '') };
     }
-    if (a && a.investitionsthese) _merged.thesis = { label: 'Investitionsthese', value: a.investitionsthese, raw: a.investitionsthese, source: 'Unterlagen', kind: 'anhaengen', ersetzt: String(_altA.investitionsthese || '').trim() };
+    if (a && a.investitionsthese && !(_teil && String(($('thesis') || {}).value || '').trim())) _merged.thesis = { label: 'Investitionsthese', value: a.investitionsthese, raw: a.investitionsthese, source: 'Unterlagen', kind: 'anhaengen', ersetzt: String(_altA.investitionsthese || '').trim() };
     if (a) _merged._dok_auswertung = { label: 'Auswertung der Unterlagen', value: 'in der Pilot-Analyse, Reiter „Unterlagen & WEG“', raw: 1, source: 'Unterlagen', kind: 'merken' };
     var we = _einheitenListe();
     /* v3029-import · „Einheiten erfassen" nur beim Haus mit mehreren Einheiten. Bei einer Eigentums-
