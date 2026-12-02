@@ -138,6 +138,7 @@
       spielraum: r2(Math.max(0, max - ist)),
       markt_qm: markt > 0 ? markt : null,
       satz: s,
+      vertrag: !!so.vertrag,   /* v5740 · Staffel/Index: die Kachel sagt „laut Vertrag“ statt „ausgereizt“ */
       ueber_hoechst: ueber   /* v4290 */
     };
   }

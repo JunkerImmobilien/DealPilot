@@ -48,6 +48,8 @@
       '#dp-md .stand{font-size:12.5px;color:#2A2727;line-height:1.5;border-left:3px solid var(--wl-c9a84c,#C9A84C);background:#FDFCFA;padding:7px 10px;margin:10px 0 4px;border-radius:2px}',
       '#dp-md .stand.s-pot{border-left-color:#3FA56C}#dp-md .stand.s-ueb{border-left-color:#B8625C}#dp-md .stand.s-leer{border-left-color:#C9C2B4}',
       '#dp-md .s-leer{border-color:#C9C2B4}#dp-md .s-leer .st{background:#C9C2B4;color:#2A2727}',
+      /* v5740 · laut Vertrag (Staffel/Index) und ohne Vergleichsmiete: neutral, keine Aussage über den Spielraum */
+      '#dp-md .s-vtr,#dp-md .s-off{border-color:#C9C2B4}#dp-md .s-vtr .st,#dp-md .s-off .st{background:#EDE7DA;color:#2A2727}#dp-md .stand.s-vtr,#dp-md .stand.s-off{border-left-color:#C9C2B4}',
       '#dp-md .gilt-kurz{font:400 11.5px Inter,sans-serif;color:#7A7370;margin-left:10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto}',
       '@media (max-width:640px){#dp-md .gilt-kurz{display:none}}',
       '#dp-md details.dp-mmax-wie,.dp-mmax-wie{margin:8px 0 0;font-size:11.5px;color:#625C59}#dp-md details.dp-mmax-wie>summary,.dp-mmax-wie>summary{cursor:pointer;color:#7A7370;font-size:11.5px}.dp-mmax-wie p{margin:4px 0 0;line-height:1.5}',
@@ -97,7 +99,9 @@
     var A = window.DpMieteMax && DpMieteMax.alle(); if (!A) return null;
     var W = A.W.map(function (x) {
       var w = A.m.wohnungen[x.j] || {};
-      var st = x.leer ? 'leer' : (x.bestand.mehr ? 'pot' : (x.vgl.qm && x.heute_qm > x.vgl.qm + 0.005 ? 'ueb' : 'aus'));
+      /* v5740 · Funktionscheck 02.12. Punkt 27: ohne Vergleichsmiete (Mietspiegel noch nicht da oder keiner) und bei
+         Staffel/Index stand jede Wohnung auf „AUSGEREIZT“. Das behauptet etwas, das nicht gerechnet ist. */
+      var st = x.leer ? 'leer' : (x.bestand.mehr ? 'pot' : (x.vgl.qm && x.heute_qm > x.vgl.qm + 0.005 ? 'ueb' : (x.vertrag ? 'vtr' : (x.vgl.qm ? 'aus' : 'off'))));
       return Object.assign({}, x, { ist: x.heute, istQ: x.heute_qm, vgl: x.vgl.qm || 0, soll: x.bestand.monat, neuQ: x.neu ? x.neu.qm : 0, neuM: x.neu ? x.neu.monat : 0,
         neuMehr: !!(x.neu && x.neu.mehr), st: st, ziel: Number(w.ziel) || 0, kosten: Number(w.kosten) || 0, status: w.status });
     });
@@ -175,7 +179,7 @@
         + '<div class="leg"><span><i style="background:#2A2727"></i>heute</span>' + (mehrB ? '<span><i style="background:#3FA56C"></i>Mieterhöhung im Bestand</span>' : '') + (mehrN ? '<span><i style="background:var(--wl-c9a84c,#C9A84C)"></i>mehr bei Neuvermietung</span>' : '') + '</div>' : '')
       + wie() + '</div>';
   }
-  var WORT = { pot: 'POTENZIAL', aus: 'AUSGEREIZT', ueb: 'ÜBER MIETSPIEGEL', leer: 'LEER' };
+  var WORT = { pot: 'POTENZIAL', aus: 'AUSGEREIZT', ueb: 'ÜBER MIETSPIEGEL', leer: 'LEER', vtr: 'LAUT VERTRAG', off: 'OHNE VERGLEICH' };   /* v5740: vtr, off */
   function karteWohnung(D) {   /* Eigentumswohnung, Haus ohne Wohnungsliste: Heute, Spielraum und Regeln in EINER Karte */
     var w = D.W[0];
     return '<div class="card dp-md-k">' + kopf('euro', 'Miete heute und Spielraum')
@@ -236,7 +240,9 @@
           return '<button type="button" class="whg s-' + x.st + (j === _sel ? ' sel' : '') + '" data-md-sel="' + j + '"><span class="st">' + WORT[x.st] + '</span><div class="n">Wohnung ' + esc(x.nr) + '</div><div class="m">' + (x.ist ? eur(x.ist) : 'leer') + '</div><div class="q">' + (x.istQ ? qm(x.istQ) + ', ' : '') + Math.round(x.wfl) + ' m²</div></button>';
         }).join('') + '</div></div>';
       }).join('') + '<div class="boden"></div></div>'
-      + '<div class="leg" style="margin-top:8px"><span><i style="background:#3FA56C"></i>Potenzial</span><span><i style="background:var(--wl-c9a84c,#C9A84C)"></i>ausgereizt</span><span><i style="background:#B8625C"></i>über dem Mietspiegel</span><span><i style="background:#C9C2B4"></i>leer</span></div>'
+      + '<div class="leg" style="margin-top:8px"><span><i style="background:#3FA56C"></i>Potenzial</span><span><i style="background:var(--wl-c9a84c,#C9A84C)"></i>ausgereizt</span><span><i style="background:#B8625C"></i>über dem Mietspiegel</span><span><i style="background:#C9C2B4"></i>leer</span>'
+      + (D.W.some(function (x) { return x.st === 'vtr'; }) ? '<span><i style="background:#EDE7DA"></i>laut Vertrag</span>' : '')
+      + (D.W.some(function (x) { return x.st === 'off'; }) ? '<span><i style="background:#EDE7DA"></i>ohne Vergleichsmiete</span>' : '') + '</div>'
       + '<div style="border-top:1px solid #F1ECE1;margin-top:12px;padding-top:10px"><div class="lbl">Gewählte Wohnung</div><h3 style="margin-top:2px">Wohnung ' + esc(w.nr) + (w.lage ? ', ' + esc(w.lage) : '') + '</h3>'
       + '<div class="satz" style="margin:0 0 6px">' + Math.round(w.wfl) + ' m², heute ' + (w.ist ? eur(w.ist) + ' im Monat, ' + qm(w.istQ) : 'leer') + (w.vgl ? ', Vergleichsmiete bis ' + qm(w.vgl) : '') + '.</div>'
       + stand(w) + leiter(w) + zahlen(w)

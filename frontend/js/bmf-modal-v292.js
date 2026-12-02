@@ -188,7 +188,7 @@
     var miete = {
       /* V293-C-miete-pane2: bmf_miete (Pane-2-Feld) bevorzugt, Fallback nkm (Tab).
        * Vorher nur nkm -> Aenderung im bmf_miete-Feld wirkte nicht auf die Berechnung. */
-      nkm:           _parseDe(_v('bmf_miete')) || _parseDe(_v('nkm')),
+      nkm:           _parseDe(_v('bmf_miete')) || (typeof window._bmfRohertragMonat === 'function' ? window._bmfRohertragMonat().summe : 0) || _parseDe(_v('nkm')),   /* v5740: inkl. Stellplätze */
       marktmiete_qm: _parseDe(_v('ds2_marktmiete')),
       leerstand:     (document.getElementById('leerstand') || {}).checked === true
     };
