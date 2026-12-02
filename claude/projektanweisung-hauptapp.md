@@ -46417,3 +46417,15 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 67a61737a, 990a126ce · main (Cherry-Pick) eb8b2e115, 083314fdd. Prod per git pull.
 - **Nachweis:** Lighthouse mobil Prod vorher 75/6,2 s und 76/5,9 s, nachher 87/3,9 s, 88/3,8 s, 78/5,4 s, Gewicht 1.461 → 1.366 KiB. curl: dealpilot.immo ohne X-Robots-Tag, staging.dealpilot.immo mit `noindex, nofollow`. market-rates liefert `Content-Encoding: zstd/gzip`. Die robots.txt auf Prod führt Google-Extended in Gruppe 2. Screenshots 390/1440 px gleich wie vorher. buster-ebenen, sitemap-lastmod, landing-schema sauber. Das google-site-verification-Tag ist auf beiden Servern noch da.
 - **Rest:** LCP noch über 2,5 s (13 Stylesheets, videos.json doppelt, Handy-Video), Staging misst wegen umgebung.js schlechter als Prod.
+
+## Rollout-Journal · 02.12.2026 — v5640 landing-dealcheck-zustand-1 (+ Demo landing-haus-hero-1 nur Staging)
+
+- **Was:**
+  - Deal-Check mit optionalem Zustand. Die Stufen kommen aus `DpEigennutzerKern.ZSTUFE`, an `/market-stats/schnellcheck` geht `&mod_punkte`.
+  - Der Haus-Check-Zins rechnet stufenlos (`dpBauzinsRechnen` mit der Formel aus `/market-rates/bauzins`).
+  - Den Faktor 1,14 gibt es nur noch in `lib/mietanker.js`: `vglAus` liefert `oben_wohnung`.
+  - Der schnellcheck-Speicher hängt am Kalibrierstand (mb `/mietspiegel/stand`), Browser-Cache 300 s.
+  - Menü: Haus-Check und Fürs eigene Haus führen auf `/haus-check.html#dealcheck`.
+- **Commit:** staging 0e560618c + 0857df455, main 8f0c4747a + 3c0389f1f. Backend und mb-backend auf Prod neu gebaut, vorher Sicherung `haupt-/mb-20261202-0542.sql.gz`.
+- **Nachweis:** Miete Landing gleich App an 4 Orten mit und ohne Zustand, z. B. Hüllhorst 5,83/6,59, 6,15/6,95 und 6,65/7,51 (ohne, teilweise, kernsaniert). Zins Haus-Check 70 % 4,05, 85 % 4,26. Prüfer grün: eigennutzer 101, hauscheck 60, dhh, buster-ebenen, landing-schema 39/248, Kopf 34.
+- **Rest:** Demo `landing-haus-hero-1` (eigener Selbstnutzer-Kopf auf `haus-check.html`) liegt nur auf Staging (200c5132c, 9c2443ca5) und wartet auf Marcel.
