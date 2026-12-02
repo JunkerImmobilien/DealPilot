@@ -33,8 +33,8 @@
      sichtbar), das Handy-Poster kam erst mit dp2-kern.js am Seitenende (Lighthouse mobil LCP 5,9 s). Jetzt je Breite das
      richtige Bild, als WebP (gleiches Motiv, SSIM 0,98/0,99), Grenze wie dp2-kern.js (innerWidth < 760). Die JPGs bleiben liegen.
      Vorverbindung zur App-Domain: Kerne des Deal-Checks und die öffentlichen Zahlen kommen von dort. -->
-<link rel="preload" href="assets/bild/hero.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 760px)">
-<link rel="preload" href="assets/bild/hero-handy.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 759.98px)">
+<link rel="preload" href="assets/bild/haus-hero.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 760px)">
+<link rel="preload" href="assets/bild/haus-hero-handy.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 759.98px)">
 <link rel="preconnect" href="https://app.dealpilot.immo">
 <link rel="preconnect" href="https://app.dealpilot.immo" crossorigin>
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
@@ -150,13 +150,9 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <section class="hero">
   <!-- landing-kern-1 · 3,6 MB nicht mehr bei jedem Aufruf: erst Poster, das Video lädt dp2-kern.js nach dem
        Laden der Seite - nur ab 900 px, ohne Datensparmodus und ohne „weniger Bewegung" -->
-  <video class="hero-bg" muted loop playsinline preload="none"
-         data-src="assets/video/dp-hero-flug.mp4"></video>
-  <script>/* landing-perf-1 · Poster je Breite sofort setzen, nicht erst mit dp2-kern.js am Seitenende (dieselbe Regel).
-     Kein poster-Attribut im HTML: das lud der Parser sofort, am Handy also umsonst das große Bild. */
-  (function () { var v = document.currentScript.previousElementSibling; if (!v) return; var h = window.innerWidth < 760;
-    v.setAttribute('poster', h ? 'assets/bild/hero-handy.webp' : 'assets/bild/hero.webp');
-    if (h) v.setAttribute('data-src', 'assets/video/dp-hero-flug-handy.mp4'); })();</script>
+  <!-- landing-haus-hero-2 · Marcel 02.12.2026: Hausbild statt Flugvideo im Kopf der Haus-Check-Seite (kein Video, nur Bild je Breite) -->
+  <picture><source media="(max-width: 759.98px)" srcset="assets/bild/haus-hero-handy.webp" type="image/webp">
+    <img class="hero-bg hero-haus" src="assets/bild/haus-hero.webp" alt="" fetchpriority="high" decoding="async"></picture>
   <div class="hero-grid-bg"></div>
   <div class="hero-orb a"></div><div class="hero-orb b"></div>
   <div class="hero-veil"></div>
@@ -223,93 +219,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      landing-kern-1 · Marcel 11.11.2026: „Die Preisstufen müssen auf die Startseite und schnell zu finden sein."
      Gleiches Markup wie auf preise.html (.tkg/.tk-price[data-m]), damit Jahrespreis-Umschalter und
      promo-erstflug.js (Rabatt aus Stripe) hier genauso greifen. Partner, Kontingent, Matrix: preise.html. -->
-<section class="sec sec-dark tarif-kompakt" id="pricing"><div class="wrap">
-  <div class="head ctr rv"><div class="eye ctr">Preise</div>
-    <h2>Vier Pakete. <span class="ac">Ab 0 €.</span></h2></div>
-  <div class="pseg rv">
-    <div class="seg" id="segZeit">
-      <button class="on" data-zeit="m">Monatlich</button>
-      <button data-zeit="j">Jährlich<span class="spar">−17 %</span></button>
-    </div>
-  </div>
-
-  <div class="ebox" id="boxEinzel"><div class="tkg">
-      <div class="tk rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★</div>
-          <div class="tk-tag">Einstieg · Testflug</div>
-          <div class="tk-name">Free</div>
-          <div class="tk-class">Economy</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price"><b>0</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note">4 Wochen Pro · keine Kreditkarte</div>
-          <div class="tk-ker"><span>◗</span>4 Wochen Pro&nbsp;·&nbsp;dann 1&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>1 Objekt</li><li>4 Wochen voller Pro-Umfang</li><li>Co-Pilot: 10 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=free">Kostenlos starten</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-01</b></div>
-      </div>
-      <div class="tk rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★★</div>
-          <div class="tk-tag">Privat-Investor</div>
-          <div class="tk-name">Starter</div>
-          <div class="tk-class">Premium Economy</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price" data-m="19.99" data-y="219"><b>19,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="21">oder 219 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>5 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>5 Objekte</li><li>Investment-PDF ohne Wasserzeichen</li><li>Co-Pilot: 20 Fragen am Tag</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=starter">Starter wählen</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-02</b></div>
-      </div>
-      <div class="tk best rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★★★</div>
-          <span class="tk-bs">★ Bestseller</span>
-          <div class="tk-tag">Aktiver Investor</div>
-          <div class="tk-name">Investor</div>
-          <div class="tk-class">Business</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price" data-m="34.99" data-y="384"><b>34,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="36">oder 384 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>10 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>25 Objekte</li><li>Investor Deal Score (24 KPIs)</li><li>Track-Record-PDF · Bankexport</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=investor">Investor wählen</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-03</b></div>
-      </div>
-      <div class="tk rv">
-        <div class="tk-stub">
-          <div class="tk-stars">★★★★</div>
-          <div class="tk-tag">Profi</div>
-          <div class="tk-name">Pro</div>
-          <div class="tk-class">First</div>
-        </div>
-        <div class="tkperf"></div>
-        <div class="tk-body">
-          <div class="tk-price" data-m="49.99" data-y="549"><b>49,99</b><span class="cur">€</span><span class="per">/ Monat</span></div>
-          <div class="tk-note" data-save="51">oder 549 €/Jahr</div>
-          <div class="tk-ker"><span>◗</span>15 Bewertungen&nbsp;/&nbsp;Monat</div>
-          <ul class="tk-feat"><li>Unbegrenzte Objekte</li><li>Alle Investor-Funktionen</li><li>API-Zugang</li></ul>
-          <a class="tk-cta" href="https://app.dealpilot.immo/?register=1&plan=pro">Pro wählen</a>
-        </div>
-        <div class="tk-rip"><span>✈ BOARDING PASS</span><b>DP-04</b></div>
-      </div>
-  </div></div>
-  <div class="tarif-mehr">
-    <p class="cta-haken ctr"><span>Keine Zahlungsdaten</span><span>4 Wochen voller Pro-Umfang</span><span>Danach automatisch Free, ohne Kündigung</span></p>
-    <p class="tarif-links"><a href="preise.html">Alle Leistungen der Pakete</a><a href="preise.html#feature-matrix">Cockpit-Matrix</a>
-      <a href="preise.html#partner-plan">Partner &amp; Whitelabel</a><a href="preise.html#nachkauf">Kontingent nachlegen</a></p>
-  </div>
-</div></section>
+<!-- landing-haus-hero-2 · Marcel 02.12.2026 („ja“): Abschnitt „Investor-Tarife“ fällt auf der Haus-Check-Seite weg, er richtet sich an Kapitalanleger -->
 
 <!-- landing-videos-1 · Marcel 27.10.2026: "wo sind eigentlich auf der Landingpage meine videos geblieben? Das muss direkt auf der Hauptseite nach dem Hero-Bereich richtig cool in Szene gesetzt werden." Seit v2968 war der Abschnitt unsichtbar: dp2-live.js warf (bild is not a function, lokale Variable ueberdeckte die Funktion) und der catch blendete die Section aus. Jetzt direkt hinter Hero, Laufband und Vertrauensband. -->
 <!-- ══ VERTRAUEN — direkt unter dem Laufband, wie in der Fassung davor ══ -->
@@ -339,155 +249,14 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      Demo-Objekte), assets/dp-strecke/, 1600×900. Anschrift in den Dateinamen der Unterlagen ersetzt. Jede Aussage steht in Video,
      Leistungsumfang oder der bisherigen Startseite. Technik: partner.css/partner.js (derselbe Aufzug
      wie partner.html#strecke). Kundentext ohne Gedankenstrich und Semikolon. -->
-<section class="sec sec-dark pt-strecke dp-strecke" id="workflow"><div class="wrap">
-  <div class="head ctr rv"><div class="eye ctr">So fliegt ein Deal</div>
-    <h2>Vom Exposé bis in den Bestand. <span class="ac">In neun Etappen.</span></h2>
-    <p>DealPilot liest Exposé und Unterlagen ein, rechnet Finanzierung, Cashflow und Steuer durch und begründet
-      den Wert mit den Daten der Gutachterausschüsse. Scroll weiter, bei jeder Etappe siehst du die passende Ansicht aus DealPilot.</p></div>
-  <div class="pt-aufzug">
-    <div class="pt-schacht" aria-hidden="true">
-      <div class="pt-rahmen pt-schirm">
-        <!-- landing-strecke-5 · Marcel 19.11.2026: bei Etappe 1 ein GUTES Beispiel mit den vier Prüfpunkten des Quick-Checks
-             (quickcheck-app.html v3081 „Bewertung in einer Karte“: Preis gegen Marktspanne, Zustand und Modernisierung,
-             Rendite gegen das Lage-Ziel, Finanzierung). Statt des Bildes 00-quick-check.webp („Nicht kaufen“) eine HTML-Karte
-             im Aufbau der App, Texte wie dort, ohne Gedankenstrich. Zahlen mit den echten Kernen in Node nachgerechnet
-             (DealKpis.compute + DealScore.computeFromKpis, Abbildung wie der Deal-Check, 17 % Kosten auf die Kaltmiete):
-             ETW 74 m², Kaufpreis 179.000 €, Kaltmiete 1.000 €, 10 % Nebenkosten, 80 % finanziert (143.200 €), 4,22 % Zins
-             (Stufe standard 10 J, Bauzins 18.11.2026), 1,5 % Tilgung: Cashflow +147 €, DSCR 1,22, Bruttorendite 6,70 %,
-             Faktor 14,9, Score 81 Gut, Urteil KAUFEN (qc-heuristik SCHWELLE.kaufen 70, Preis nicht über Markt).
-             Zustand „gut“ = 14 Punkte (modernisierung-herkunft.js). Marktspanne ist ein Beispielwert. -->
-        <div data-bild="qc" class="an pt-qc" role="img" aria-label="Quick-Check, Beispiel: Score 81, Starker Kauf">
-          <div class="pt-qc-kopf"><span class="pt-qc-ico"></span><b>Bewertung</b><small>Quick-Check · Beispieldaten</small></div>
-          <div class="pt-qc-urteil">
-            <div class="pt-qc-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="v" cx="20" cy="20" r="17" style="stroke-dashoffset:20.3"/></svg><b>81</b></div>
-            <div class="pt-qc-u"><span class="pt-qc-l">Ersteinschätzung · Gut</span><h4>Starker Kauf · empfehlenswert</h4>
-              <p>Die Kennzahlen passen. Kauf bei <b>179.000 €</b> ist gerechtfertigt, der Preis liegt auch nicht über dem Marktwert.
-                Vor dem Kaufvertrag noch Finanzierungszusage einholen und Hausgeldabrechnung, Wirtschaftsplan und Protokolle prüfen.</p></div>
-            <div class="pt-qc-lage"><span class="pt-qc-l">Lageklasse</span><span class="pt-qc-seg"><i>A</i><i class="on">B</i><i>C</i></span><small>Ziel 5 % brutto</small></div>
-          </div>
-          <div class="pt-qc-liste">
-            <div class="pt-qc-pz"><i class="ok"></i><span><b>Preis unter der Marktspanne</b><em>2.419 €/m² · DealPilot-Marktbewertung 185.000 € bis 236.000 € (Mitte 208.000 €)</em></span><span class="w">179.000 €<small>−14 % zur Mitte</small></span></div>
-            <div class="pt-qc-pz"><i></i><span><b>Zustand und Modernisierung</b><em>Abgeschätzt aus Zustand „gut“: überwiegend modernisiert (Anlage 2 ImmoWertV, 14 Punkte)</em></span><span class="w">14 Pkt.<small>Modernisierung</small></span></div>
-            <div class="pt-qc-pz"><i class="ok"></i><span><b>Rendite erfüllt das Ziel der B-Lage</b><em>Bruttorendite · Ziel 5 % · Kaufpreisfaktor 14,9</em></span><span class="w">6,7 %<small>Ziel 5 %</small></span></div>
-            <div class="pt-qc-pz"><i class="ok"></i><span><b>Finanzierung trägt sich</b><em>80 % finanziert · 4,22 % Zins · 1,5 % Tilgung · DSCR 1,22</em></span><span class="w">+147 €<small>pro Monat</small></span></div>
-          </div>
-        </div>
-        <img data-bild="1" src="assets/dp-strecke/01-objekt-erfassen.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="2" src="assets/dp-strecke/02-score.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="3" src="assets/dp-strecke/03-unterlagen.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="4" src="assets/dp-strecke/04-finanzierung.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="5" src="assets/dp-strecke/05-steuer.webp?v=landing-steuerbild-1" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="6" src="assets/dp-strecke/06-wertermittlung.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="7" src="assets/dp-strecke/07-zielbild.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-        <img data-bild="8" src="assets/dp-strecke/08-bestand.webp?v=landing-strecke-2" width="1600" height="900" alt="" loading="lazy">
-      </div>
-      <div class="pt-anzeige">Etappe <b id="ptZahl">1</b> von 9<span class="pt-wer" id="ptWer">Quick-Check</span></div>
-      <p class="pt-bu">Ansichten aus DealPilot. Beispieldaten.</p><!-- landing-strecke-5 · Etappe 1 ist eine HTML-Karte, keine Aufnahme -->
-    </div>
-    <div class="pt-schritte"><span class="pt-schiene" aria-hidden="true"></span><span class="pt-kabine" aria-hidden="true"></span>
-    <ol class="pt-liste">
-      <!-- landing-strecke-4 · Marcel 19.11.2026: Quick-Check als erste Etappe (alle Exposés und Dateien hinein,
-           Auswertung gegen das eigene Ziel, dann als Objekt übernehmen). Bild aus dem Video Überblick 1 (v3730). -->
-      <li class="pt-s an" data-bild="qc" data-wer="Quick-Check">
-        <span class="pt-nr">Etappe 01 · Quick-Check</span>
-        <h3>Erst prüfen, dann erfassen</h3>
-        <p>Alle Exposés und Dateien auf einmal hineinziehen. DealPilot liest sie aus, holt Marktwert und Miete dazu und
-          zeigt in etwa einer halben Minute die Auswertung: Score, Rendite, Cashflow und ein klares Urteil gegen dein eigenes Ziel,
-          mit dem Kaufpreis, ab dem es passt. Gefällt dir das Objekt, übernimmst du es mit einem Klick.</p>
-        <div class="pt-chips"><span>Alle Dateien auf einmal</span><span>Urteil gegen dein Ziel</span><span>Zielkaufpreis</span><span>Mit einem Klick übernehmen</span><a class="dp-video" href="videothek.html?v=ueberblick-1-quick-boarding">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="1" data-wer="Erfassen">
-        <span class="pt-nr">Etappe 02 · Erfassen</span>
-        <h3>Objekt erfassen</h3>
-        <p>Exposé hineinziehen, frei erzählen, ein Inserat aus ImmoMetrica übernehmen oder Frage für Frage eingeben.
-          Mehrere Wege lassen sich anhaken und laufen nacheinander. Aus dem Quick-Check übernommen, ist alles schon da,
-          und du ergänzt nur, was fehlt. Wie tief du gehst, wählst du selbst: Einsteiger, Fortgeschritten oder Experte.</p>
-        <div class="pt-chips"><span>Exposé und Dokumente</span><span>Sprache</span><span>ImmoMetrica</span><span>Geführte Eingabe</span><a class="dp-video" href="videothek.html?v=modul-03-datenaufnahme-vier-wege">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="2" data-wer="Prüfen">
-        <span class="pt-nr">Etappe 03 · Prüfen</span>
-        <h3>Rendite und Investor Deal Score</h3>
-        <p>Bruttomietrendite, Nettomietrendite, Eigenkapitalrendite und Kaufpreisfaktor stehen nach wenigen Angaben fest.
-          Der Score fasst 24 Kennzahlen in fünf Bereichen zusammen: Rendite, Finanzierung, Risiko, Lage und Potenzial.
-          Getrennt nach Investment und Finanzierung steht am Ende eine Zahl von 0 bis 100 mit Stufe und Empfehlung, und du siehst, welche Kennzahl ihn trägt und welche ihn drückt.</p>
-        <div class="pt-chips"><span>Rendite</span><span>Investment-Score</span><span>Finanzierungs-Score</span><span>Empfehlung</span><a class="dp-video" href="videothek.html?v=modul-12-bewertung-und-kpis">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="3" data-wer="Prüfen">
-        <span class="pt-nr">Etappe 04 · Prüfen</span>
-        <h3>Unterlagen lesen</h3>
-        <p>Mietaufstellung, Grundbuch, WEG-Protokolle und Energieausweis auf einmal hineinziehen. DealPilot erkennt die
-          Art jedes Dokuments, schwärzt Personendaten, wertet alles gemeinsam aus und zeigt mit Fundstelle, was absehbar
-          Geld kostet. Bevor du ein Angebot machst.</p>
-        <div class="pt-chips"><span>Mehrere PDFs auf einmal</span><span>Personendaten geschwärzt</span><span>Risiken mit Fundstelle</span><a class="dp-video" href="videothek.html?v=modul-28-unterlagen-einlesen">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="4" data-wer="Rechnen">
-        <span class="pt-nr">Etappe 05 · Rechnen</span>
-        <h3>Finanzierung und Cashflow</h3>
-        <p>Den indikativen Zins gibt es täglich aktuell je Zinsbindung und Beleihung. DealPilot zieht von der Miete
-          die Bewirtschaftung, die Zinsen und die Tilgung ab und zeigt den Cashflow im Monat. Ob die Finanzierung
-          trägt, prüft der DSCR, die Beleihung der LTV.</p>
-        <div class="pt-chips"><span>Zins je Zinsbindung</span><span>Cashflow</span><span>DSCR</span><span>LTV</span><a class="dp-video" href="videothek.html?v=modul-08-finanzierung">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="5" data-wer="Rechnen">
-        <span class="pt-nr">Etappe 06 · Rechnen</span>
-        <h3>Steuer, AfA und Restnutzungsdauer</h3>
-        <p>Den Gebäudeanteil teilt DealPilot nach der Arbeitshilfe des Bundesfinanzministeriums auf, die
-          Restnutzungsdauer folgt Anlage 2 ImmoWertV. Mit deinem Grenzsteuersatz folgt der Cashflow nach Steuer,
-          und der Steuerverlauf zeigt, wie lange das Objekt Steuern erstattet und ab welchem Jahr es Steuern kostet.</p>
-        <div class="pt-chips"><span>Kaufpreisaufteilung</span><span>AfA</span><span>Cashflow nach Steuer</span><span>Wendepunkt</span><a class="dp-video" href="videothek.html?v=modul-27-steuerverlauf-mit-wendepunkt">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="6" data-wer="Bewerten">
-        <span class="pt-nr">Etappe 07 · Bewerten</span>
-        <h3>Wertermittlung nach ImmoWertV</h3>
-        <p>Der Marktbericht zeigt Lage, Bodenrichtwert, amtliche Strukturdaten und Vergleichspreise und begründet den Wert mit
-          Liegenschaftszinssätzen und Sachwertfaktoren der Gutachterausschüsse. Jede Zahl nennt ihre Herkunft.
-          Fehlt eine amtliche Zahl, wird keine erfunden.</p>
-        <div class="pt-chips"><span>Lage</span><span>Bodenrichtwert</span><span>Ertrags- und Sachwert</span><span>Quellennachweis</span><a class="dp-video" href="videothek.html?v=modul-30-marktbewertung-im-reiter-objekt">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="7" data-wer="Planen">
-        <span class="pt-nr">Etappe 08 · Planen</span>
-        <h3>Mieterhöhung und Zielbild</h3>
-        <p>Wohnung für Wohnung: was der laufende Vertrag hergibt, was nach Mietspiegel und Kappungsgrenze verlangbar
-          ist und was erst nach Umbau oder Mieterwechsel geht. Ankauf, heute, nach Mieterhöhung und Zielbild stehen in einer Tabelle nebeneinander, bis zum Wertzuwachs nach Kosten.</p>
-        <div class="pt-chips"><span>Ankauf</span><span>Heute</span><span>Nach Mieterhöhung</span><span>Zielbild</span><a class="dp-video" href="videothek.html?v=modul-26-mieterhoehung-und-zielbild">Video ansehen →</a></div>
-      </li>
-      <li class="pt-s" data-bild="8" data-wer="Halten">
-        <span class="pt-nr">Etappe 09 · Halten</span>
-        <!-- landing-kurs-1 · Marcel 22.11.2026: „im Ankauf erst die Finanzierungsdokumente für die Bank, dann der Abgleich … immer sehen, ob wir noch auf Kurs sind“ -->
-        <h3>Vom Ankauf in den Bestand. Und jedes Jahr auf Kurs.</h3>
-        <p>Beim Kauf bekommt die Bank, was sie sehen will: den Investment-Case als PDF, den Track-Record über deinen
-          Bestand und den Bankexport mit 25 Spalten je Objekt. Stellst du das Objekt auf gewonnen, friert DealPilot den Ankauf als
-          Flugplan ein. Ab dann fliegst du mit Soll-Ist-Abgleich. Neue WEG-Protokolle, Wirtschaftspläne und Mieterhöhungen lädst du
-          einfach nach, deine Steuerdaten fließen jedes Jahr mit ein, und dein Partner oder deine Kanzlei sieht auf Wunsch denselben
-          Stand. Kennzahl für Kennzahl, Plan gegen heute. So siehst du bei jedem Objekt, ob es noch auf Kurs ist.</p>
-        <div class="pt-chips"><span>Bank-PDF</span><span>Bankexport</span><span>Ankauf eingefroren</span><span>Soll gegen Ist</span><span>Unterlagen nachladen</span><span>Steuer</span><span>Partner</span><a class="dp-video" href="videothek.html?v=modul-14-ankauf-in-den-bestand">Video ansehen →</a></div>
-      </li>
-    </ol></div>
-  </div>
-  <!-- die Verweise aus #software und #features, jetzt unter der Strecke; id="features" hält die Navigation -->
-  <div class="dp-strecke-fuss" id="features">
-    <!-- landing-handy-1 · Marcel 22.11.2026 (IMG_2054): die sechs Verweise standen hier als lange Liste. Sie bleiben fuer die Suche erreichbar, jetzt im Fuss unter „Ratgeber“. -->
-    <div class="dp-strecke-cta"><a class="btn-p" href="https://app.dealpilot.immo/?register=1">Kostenlos einchecken →</a>
-      <span>Keine Zahlungsdaten · 4 Wochen voller Pro-Umfang · danach automatisch Free, ohne Kündigung</span></div>
-  </div>
-</div></section>
+<!-- landing-haus-hero-2 · Marcel 02.12.2026 („ja“): Abschnitt „Investor-Strecke“ fällt auf der Haus-Check-Seite weg, er richtet sich an Kapitalanleger -->
 
 <!-- ══ STARTBAHN „FÄCHER“ · landing-faecher-1 ═════════════════════════
      Marcel 20.11.2026: acht belegte Unterlagen liegen als Fächer, jede hebt sich heraus, wird gelesen und dreht sich
      zurück. Bei jeder Unterlage rechnet der echte Kern (DealKpis + DealScore2, geladen von dealcheck-laden.js) neu,
      der Score startet erst ab der Schwelle der App (70 % KPI-Vollständigkeit, dealscore2-ui.js _dpDs2Schwelle).
      Daten, Reihenfolge und Messung im Kopf von landing-faecher.js. -->
-<section class="sec n6-sb n6-hell" id="einlesen"><div class="wrap">
-  <div class="head ctr rv"><div class="eye ctr">Der Schreibtisch · alles, was du hast</div>
-    <h2>Leg alles hin. <span class="ac">DealPilot liest jede Seite.</span></h2>
-    <p>Exposé, Darlehensvertrag, Marktbericht, Energieausweis, Grundbuch, WEG-Protokoll, Mieterliste und Objektfotos.
-      DealPilot liest alles aus, setzt jeden Wert an seine Stelle und rechnet den Score, sobald genug Kennzahlen da sind.</p></div>
-  <div class="n6-zaehler" aria-hidden="true"></div>
-  <div class="n6-sb-buehne"><div class="n6-ablage"></div><div class="n6-karte"></div></div>
-  <p class="n6-sb-stand" aria-live="polite"></p>
-  <div class="n6-sb-fuss"><span class="n6-bu">Beispieldaten. Nach jeder Unterlage rechnet der Rechenkern von DealPilot neu, der Score startet ab 70 % der 24 Kennzahlen.</span>
-    <button class="n6-knopf n6-nochmal" type="button">↻ Nochmal einlesen</button></div>
-</div></section>
+<!-- landing-haus-hero-2 · Marcel 02.12.2026 („ja“): Abschnitt „Unterlagen-Fächer mit Investor Deal Score“ fällt auf der Haus-Check-Seite weg, er richtet sich an Kapitalanleger -->
 
 <!-- ══ DEAL-CHECK ════════════════════════════════════════════════════
      landing-kern-2 · Marcel 11.11.2026: öffentlicher Mini-Deal-Check ohne Anmeldung.
@@ -593,24 +362,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      landing-partner-1 · Marcel 16.11.2026: „den Partnerteil komplett überarbeiten … was Partner machen
      können, wie die Strecke ist“. Kurzfassung hier, die ganze Strecke mit Bildern auf partner.html.
      #partner darunter bleibt das Laufband der Wegbegleiter (Sprungziel aus Navigation und Fuß). -->
-<section class="sec sec-dark" id="fuer-partner"><div class="wrap"><div class="pt-start">
-  <div class="rv">
-    <div class="eye">Für Partner · Berater und Kanzleien</div>
-    <h2>Deine Kunden rechnen. <span class="ac">Du behältst den Überblick.</span></h2>
-    <p>Mit dem Partner-Cockpit begleitest du Kapitalanleger unter deiner eigenen Marke. So läuft es:</p>
-    <ol class="pt-mini">
-      <li><span><b>Einladen.</b> Per E-Mail oder Verbindungscode, mit Partnerplatz oder eigenem Abo.</span></li>
-      <li><span><b>Freigeben lassen.</b> Dein Kunde schickt dir Objekte oder seinen Bestand als Kopie.</span></li>
-      <li><span><b>Anmerken.</b> Feld markieren, Hinweis schreiben, Wert vorschlagen.</span></li>
-      <li><span><b>Zurückgeben.</b> Eine Rückmeldung mit Begleittext, auf Wunsch per E-Mail in deiner Marke.</span></li>
-    </ol>
-    <div class="lz-btns" style="display:flex;gap:14px;flex-wrap:wrap"><a class="btn-p" href="partner.html">Die ganze Strecke ansehen →</a><a class="btn-l" href="preise.html#partner-plan">Preise für Partner</a></div>
-  </div>
-  <figure class="rv" style="margin:0">
-    <div class="pt-rahmen"><img src="assets/partner-strecke/05-feld-markieren.webp?v=landing-ohne-figur-1" width="1920" height="1200" loading="lazy" decoding="async" alt="Partner-Cockpit: Anmerkung direkt am Feld Wohnfläche mit Vorschlagswert"></div>
-    <figcaption class="pt-bu">Anmerkung direkt am Feld. Echte Aufnahme, Beispieldaten.</figcaption>
-  </figure>
-</div></div></section>
+<!-- landing-haus-hero-2 · Marcel 02.12.2026 („ja“): Abschnitt „Für Partner“ fällt auf der Haus-Check-Seite weg, er richtet sich an Kapitalanleger -->
 
 <!-- ══ PARTNER & DATENQUELLEN ════════════════════════════════════════ -->
 <section class="sec sec-paper" id="partner"><div class="wrap">
