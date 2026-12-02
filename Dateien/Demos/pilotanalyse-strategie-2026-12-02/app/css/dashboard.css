@@ -1,0 +1,1766 @@
+/* ================================================================
+   v750 - Portfolio-Cockpit: VOLLPORT cockpit-qb-final (Quick-Boarding)
+   Komplettes Demo-CSS, scoped unter #dashboard-main (Auto-Prefix).
+   Ersetzt das alte dashboard.css. Rollback via git checkout.
+   ================================================================ */
+
+  #dashboard-main *{box-sizing:border-box}
+
+  #dashboard-main body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#111}
+
+  
+  
+  
+  
+  
+  
+
+  #dashboard-main .stage{
+    --c-page:#fff;--c-ink:#1b1815;--c-mut:#6b6660;--c-panel:#0c0b09;--c-ptext:#ece7dd;--c-pmut:#9a948a;
+    --c-acc:var(--wl-c9a84c, #C9A84C);--c-acc2:var(--wl-e8cc7a, #E8CC7A);--c-accd:var(--wl-b8932f, #b8932f);
+    /* v2101b: Textvarianten der beiden Gold-Akzente. Dieselbe Trennung
+       wie bei --dp-*-txt: `--c-acc2` und `--c-accd` faerben im Cockpit
+       ueberwiegend TEXT (`color:`, acht Regeln), aber `--c-acc2` zieht
+       auch einen SVG-Strich (`stroke:`, Z. 260). Der bleibt auf dem
+       Akzent - ein Strich ist eine Flaeche, kein Text.
+         #E8CC7A hell  1,71 -> #776940  4,93  (18 Traeger)
+         #b8932f dunkel 3,20 -> #7d682f  5,39  (49 Traeger)
+       Gerechnet von tools/kontrast-css-bauen.mjs, gleiche Quelle wie
+       die Demo. NICHT ueber --wl-* geaendert: das sind die Tokens des
+       Mandanten und gehoeren den Flaechen. */
+    --c-acc2-txt:#776940;--c-accd-txt:#7d682f;--c-line:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 22%, transparent);
+    /* v2101: `--c-greenl` und `--c-redl` werden AUSSCHLIESSLICH als
+       `color:` benutzt (`:226`, `:296`, `:297`, `dashboard.js:400`) -
+       nachgezaehlt, deshalb hier direkt abgedunkelt statt ueber eine
+       zweite Variable. Sie trugen 81 der gemessenen Stellen:
+         #5cc187  2,23 -> #387652  5,41   (td.pos, 27x)
+         #d98579  2,77 -> #965c53  5,31   (td.neg und .v, 54x)
+       `--c-green`, `--c-red`, `--c-greenm` bleiben: die fuellen auch. */
+    --c-green:#3FA56C;--c-greenl:#387652;--c-greenm:#2FBE6E;--c-red:#B86250;--c-redl:#965c53;
+    --c1:var(--wl-c9a84c, #C9A84C);--c2:#3FA56C;--c3:var(--wl-e8cc7a, #E8CC7A);--c4:#6f93b8;
+    --c-front:#fff;--c-front-tx:#191713;--c-front-mut:#6b6660;--c-front-line:#cdbf9a;--c-front-acc:var(--wl-b8932f, #b8932f);
+    --c-ring:#2FBE6E;--ring-w:13;--head-font:'Space Grotesk';
+    --c-hatch:repeating-linear-gradient(102deg,color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 8%, transparent) 0 1px,transparent 1px 8px); /* v887-hatch: fein wie Deal-Aktion */
+    --page-bg:radial-gradient(110% 50% at 88% -8%,color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 16%, transparent),transparent 55%),#fff;
+    background:var(--page-bg);background-attachment:fixed;color:var(--c-ink);min-height:100vh;padding:0 0 70px}
+
+  /* ══ v1736b · DIE ANDEREN BEREICHE BEKOMMEN DIE BREITE DES PILOTEN ══
+     Marcel am 01.10.2026: „Der Portfolio-Pilot ist über den gesamten
+     Arbeitsbereich. Können wir das auch für die anderen Bereiche machen,
+     und auch so, dass es auf Handy und Tablet geht?"
+
+     Gemessen, warum der Pilot anders ist: `portfolio-pilot.js` haengt
+     seine Sektion an `#dp-stage` — also an die BUEHNE, nicht in `.app`.
+     Damit lief er an dieser Begrenzung vorbei, als Einziger.
+
+       Fensterbreite   2133 px
+       .app            1140 px      ← alle Sektionen
+       Pilot           volle Buehne
+
+     Rund 900 px blieben rechts leer, waehrend die Diagramme sich zu
+     zweit 515 px teilten.
+
+     > Eine Breitenbegrenzung schuetzt Fliesstext vor zu langen Zeilen.
+     > Ein Raster aus Diagrammen und Kacheln schuetzt sie vor nichts —
+     > dort kostet sie nur Flaeche.
+
+     Deshalb `min()`: auf grossen Schirmen bis 1680 px, darunter 94 vw,
+     und unterhalb ohnehin die volle Breite minus Innenabstand. Handy und
+     Tablet aendern sich dadurch nicht — dort war 1140 nie die Grenze. */
+  #dashboard-main .app{max-width:min(1680px, 94vw);margin:0 auto;padding:0 16px}
+
+  #dashboard-main .hdr{display:flex;align-items:center;gap:13px;padding:18px 4px 6px}
+
+  #dashboard-main .hdr .wm{font-family:'Space Grotesk';font-weight:700;font-size:18px;color:var(--c-ink)}
+#dashboard-main .hdr .wm span{color:var(--c-accd-txt)}
+
+  #dashboard-main .hdr .pf{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--c-panel);color:var(--c-ptext);border-radius:30px;padding:7px 15px;border:1px solid var(--c-line)}
+
+  #dashboard-main .hdr .pf .led{width:8px;height:8px;border-radius:50%;background:var(--c-green);box-shadow:0 0 8px 1px rgba(63,165,108,.7);animation:pulse 2.2s infinite}
+
+  #dashboard-main .hdr .pf .t{font-family:'JetBrains Mono';font-size:10px;letter-spacing:1.3px;color:var(--c-acc2-txt)}
+
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  #dashboard-main .sl{display:flex;align-items:center;gap:11px;margin:26px 4px 12px}
+
+  #dashboard-main .sl .e{font-family:'JetBrains Mono';font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--c-accd-txt)}
+
+  #dashboard-main .sl h2{font-family:var(--head-font);font-weight:600;font-size:17px;margin:0;color:var(--c-ink)}
+
+  #dashboard-main .sl .tag{font-family:'JetBrains Mono';font-size:9px;color:var(--c-mut);border:1px solid rgba(0,0,0,.12);border-radius:20px;padding:2px 9px}
+
+  #dashboard-main .sl .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--c-line),transparent)}
+
+  #dashboard-main .cnum{font-family:'Space Grotesk';font-weight:700;font-variant-numeric:tabular-nums}
+
+
+  /* QC-STYLE HERO */
+  #dashboard-main .hero{background:var(--c-panel);border-radius:20px;overflow:hidden;border:1px solid var(--c-line);box-shadow:0 24px 56px -34px rgba(0,0,0,.5);position:relative}
+
+  #dashboard-main .hpre{display:flex;align-items:center;gap:9px;padding:12px 18px;background:var(--c-hatch);border-bottom:1px dashed var(--c-line)}
+
+  #dashboard-main .hpre .led{width:9px;height:9px;border-radius:50%;background:var(--c-green);box-shadow:0 0 8px 1px rgba(63,165,108,.7);animation:pulse 2.2s infinite}
+
+  #dashboard-main .hpre .t{font-family:'JetBrains Mono';font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--c-acc2-txt)}
+
+  #dashboard-main .hpre .cls{margin-left:auto;font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:#2c2410;background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 60%,var(--wl-b8932f, #b8932f));border-radius:20px;padding:3px 11px;font-weight:700}
+
+  #dashboard-main .hbody{display:flex;gap:20px;padding:22px}
+
+  #dashboard-main .hgate{flex:0 0 150px;text-align:center;border-right:2px dashed var(--c-line);padding-right:18px;position:relative}
+
+  #dashboard-main .hgate .gl{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1.5px;color:var(--c-pmut);text-transform:uppercase}
+
+  #dashboard-main .hgate .gn{font-family:'Space Grotesk';font-weight:700;font-size:64px;line-height:.95;color:var(--c-greenm)}
+
+  #dashboard-main .hgate .gd{font-family:'JetBrains Mono';font-size:11px;color:var(--c-pmut)}
+
+  #dashboard-main .hgate .gt{display:inline-block;margin-top:9px;font-family:'JetBrains Mono';font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;padding:3px 11px;border-radius:20px;background:rgba(47,190,110,.16);color:var(--c-greenm)}
+
+  #dashboard-main .hgate .tot{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+
+  #dashboard-main .hgate .tot div{text-align:center}
+#dashboard-main .hgate .tot .k{font-family:'JetBrains Mono';font-size:8.5px;color:var(--c-pmut)}
+#dashboard-main .hgate .tot .v{font-family:'JetBrains Mono';font-weight:700;font-size:12px;color:var(--c-ptext);margin-top:2px}
+
+  #dashboard-main .hbars{flex:1;display:flex;flex-direction:column;gap:11px;justify-content:center}
+
+  #dashboard-main .hbars .ttl{font-family:var(--head-font);font-weight:600;font-size:13px;color:var(--c-ptext);margin-bottom:1px}
+
+  #dashboard-main .bar .bt{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:11px;margin-bottom:4px}
+
+  #dashboard-main .bar .bt .n{color:var(--c-ptext)}
+#dashboard-main .bar .bt .n em{font-style:normal;color:var(--c-pmut);font-size:9px;margin-left:5px}
+
+  #dashboard-main .bar .bt .v{font-weight:700;color:var(--c-ptext)}
+  /* v1735 · das „/100" hinter dem Wert, wie im Tab Bewertung */
+  #dashboard-main .bar .bt .v i{font-style:normal;font-weight:400;font-size:max(8.5px,.72em);color:var(--c-pmut);margin-left:3px}
+
+  #dashboard-main .track{height:7px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+
+  #dashboard-main .fill{height:100%;border-radius:6px;width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1);background:var(--c-greenm)}
+
+
+  /* KPI */
+  #dashboard-main .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+  #dashboard-main .kpi{background:var(--c-panel);color:var(--c-ptext);border-radius:14px;padding:13px 15px;border:1px solid var(--c-line)}
+
+  #dashboard-main .kpi .k{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1px;color:var(--c-pmut);text-transform:uppercase}
+
+  #dashboard-main .kpi .v{font-family:'JetBrains Mono';font-weight:700;font-size:21px;margin-top:5px;color:var(--c-ptext)}
+
+  #dashboard-main .kpi .b{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
+
+  #dashboard-main .kpi .b i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s ease}
+
+  #dashboard-main .kpi .h{font-family:'JetBrains Mono';font-size:8.5px;color:var(--c-pmut);margin-top:7px}
+
+
+  /* KANBAN flat-expand cards */
+  #dashboard-main .gates{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+  #dashboard-main .gh{display:flex;align-items:center;gap:7px;margin:0 2px 9px;font-family:'JetBrains Mono';font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--c-mut)}
+
+  #dashboard-main .gh .c{margin-left:auto;font-weight:700;background:rgba(0,0,0,.07);border-radius:20px;padding:1px 9px;font-size:11px}
+
+  #dashboard-main .gh.won{color:var(--c-green)}
+#dashboard-main .gh.lost{color:var(--c-red)}
+
+  #dashboard-main .gcol{display:flex;flex-direction:column;gap:11px;min-height:50px}
+
+  #dashboard-main .gempty{font-size:12px;color:#6f695c;font-style:italic;padding:13px 4px;border:1px dashed var(--c-line);border-radius:11px;text-align:center}
+
+  #dashboard-main .kc{background:var(--c-front);color:var(--c-front-tx);border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent);border-left:4px solid var(--tier,var(--c-green));border-radius:12px;
+    box-shadow:0 9px 22px -12px rgba(110,82,18,.45);overflow:hidden;cursor:pointer}
+
+  #dashboard-main .kc.tg{--tier:var(--c-green)}
+#dashboard-main .kc.ty{--tier:var(--c-acc)}
+#dashboard-main .kc.tr{--tier:var(--c-red)}
+
+  #dashboard-main .kc-flat{display:flex;align-items:center;gap:11px;padding:11px 14px}
+
+  #dashboard-main .kc-flat .nm{flex:1;min-width:0;font-family:'Space Grotesk';font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-front-tx)}
+
+  #dashboard-main .kc-flat .nm small{display:block;font-family:'JetBrains Mono';font-weight:400;font-size:9.5px;color:var(--c-front-mut)}
+
+  #dashboard-main .kc-flat .sc{font-family:'Space Grotesk';font-weight:700;font-size:23px;line-height:1}
+
+  #dashboard-main .kc-flat .scl{font-family:'JetBrains Mono';font-size:8.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;text-align:center;margin-top:1px}
+
+  #dashboard-main .kc.tg .sc, #dashboard-main .kc.tg .scl{color:var(--dp-green-txt,#2e784f)}
+#dashboard-main .kc.ty .sc, #dashboard-main .kc.ty .scl{color:var(--c-accd-txt)}
+#dashboard-main .kc.tr .sc, #dashboard-main .kc.tr .scl{color:var(--dp-red-txt,#a25646)}
+
+  #dashboard-main .kc-flat .chev{width:15px;height:15px;flex:0 0 15px;color:var(--c-front-mut);transition:transform .35s}
+
+  #dashboard-main .kc.open .chev{transform:rotate(180deg)}
+
+  #dashboard-main .kc-body{max-height:0;overflow:hidden;transition:max-height .42s cubic-bezier(.3,.7,.3,1)}
+
+  #dashboard-main .kc.open .kc-body{max-height:260px}
+
+  #dashboard-main .kc-in{padding:2px 14px 13px;border-top:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 18%, transparent)}
+
+  #dashboard-main .kc-kp{display:flex;gap:15px;margin:10px 0}
+
+  #dashboard-main .kc-kp .kk{font-family:'JetBrains Mono';font-size:8.5px;color:var(--c-front-mut);text-transform:uppercase}
+
+  #dashboard-main .kc-kp .kv{font-family:'JetBrains Mono';font-weight:700;font-size:13px;margin-top:2px;color:var(--c-front-tx)}
+
+  #dashboard-main .kc-share{display:flex;align-items:center;gap:10px;background:var(--c-hatch);border-radius:9px;padding:8px 10px;margin-bottom:9px}
+
+  #dashboard-main .kc-share .qb{background:#fff;border-radius:6px;padding:4px}
+
+  #dashboard-main .kc-share .si{font-family:'JetBrains Mono';font-size:9px;color:var(--c-front-mut);line-height:1.6}
+
+  #dashboard-main .kc-share .si b{color:var(--c-front-acc);font-size:11px;letter-spacing:1px}
+
+  /* v1737 · `nowrap` liess die Knoepfe bei 390 px um 25 px aus der Karte
+     laufen — gemessen gegen den klippenden Vorfahren, nicht gegen den
+     Viewport: die Seite scrollte nicht, abgeschnitten wurde trotzdem. */
+  #dashboard-main .pdfs{display:flex;gap:6px;flex-wrap:wrap}
+
+  #dashboard-main .pdfs button{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-family:'JetBrains Mono';font-size:9px;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 8%, transparent);color:var(--c-front-acc);border-radius:7px;padding:7px 3px;cursor:pointer}
+
+  #dashboard-main .pdfs button svg{width:10px;height:10px}
+
+  #dashboard-main .cta{display:flex;align-items:center;justify-content:center;gap:6px;font-family:'JetBrains Mono';font-size:9.5px;border-radius:8px;padding:8px;border:1px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);color:var(--c-front-acc);margin-bottom:9px}
+
+
+  /* SHARED */
+  #dashboard-main .shared{background:var(--c-panel);color:var(--c-ptext);border-radius:16px;overflow:hidden;border:1px solid var(--c-line);display:grid;grid-template-columns:1fr 210px}
+
+  #dashboard-main .shr{display:grid;grid-template-columns:1.5fr 1fr .8fr auto;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.05)}
+
+  #dashboard-main .shr:first-child{border-top:none}
+
+  #dashboard-main .shr .o{font-family:'Space Grotesk';font-weight:600;font-size:13px;color:var(--c-ptext)}
+#dashboard-main .shr .o small{display:block;font-family:Inter;font-weight:400;font-size:10px;color:var(--c-pmut);margin-top:1px}
+
+  #dashboard-main .shr .cd{font-family:'JetBrains Mono';font-size:11.5px;color:var(--c-acc2-txt);letter-spacing:1px}
+
+  #dashboard-main .shr .rt{font-family:'JetBrains Mono';font-size:11px;color:var(--c-pmut)}
+#dashboard-main .shr .rt.w{color:var(--c-redl)}
+
+  #dashboard-main .shr .ac{display:flex;gap:6px;justify-self:end}
+#dashboard-main .shr .ac button{font-family:'JetBrains Mono';font-size:10px;cursor:pointer;border-radius:7px;padding:5px 10px}
+
+  #dashboard-main .shr .ac .e{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 13%, transparent);border:1px solid var(--c-line);color:var(--c-acc2-txt)}
+#dashboard-main .shr .ac .r{background:rgba(184,98,80,.13);border:1px solid rgba(184,98,80,.4);color:var(--c-redl)}
+
+  #dashboard-main .shq{background:var(--c-hatch);border-left:1px dashed var(--c-line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:15px}
+
+  #dashboard-main .shq .qb{background:#fff;border-radius:8px;padding:7px;position:relative;overflow:hidden}
+
+  #dashboard-main .shq .qb::after{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent),transparent);animation:scan 2.6s ease-in-out infinite}
+
+  @keyframes scan{0%{top:-30%}60%{top:100%}100%{top:100%}}
+  #dashboard-main .shq .cap{font-family:'JetBrains Mono';font-size:9px;color:var(--c-pmut);text-align:center}
+
+
+  /* CHARTS */
+  #dashboard-main .charts{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+
+  #dashboard-main .chart{background:var(--c-panel);color:var(--c-ptext);border-radius:15px;border:1px solid var(--c-line);padding:13px 15px}
+
+  #dashboard-main .chart .ch{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+
+  #dashboard-main .chart .ico{width:25px;height:25px;border-radius:7px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 14%, transparent);display:flex;align-items:center;justify-content:center}
+
+  #dashboard-main .chart .ico svg{width:14px;height:14px;stroke:var(--c-acc2);fill:none;stroke-width:2}
+
+  #dashboard-main .chart .ct{font-family:'Space Grotesk';font-weight:600;font-size:13px;color:var(--c-ptext)}
+
+  #dashboard-main .chart .cs{font-family:'JetBrains Mono';font-size:9px;color:var(--c-pmut)}
+
+  #dashboard-main .chart .badge{margin-left:auto;font-family:'JetBrains Mono';font-size:8.5px;color:var(--c-acc2-txt);border:1px solid var(--c-line);border-radius:20px;padding:2px 8px}
+
+  #dashboard-main .draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 1.9s ease-out forwards}
+
+  @keyframes draw{to{stroke-dashoffset:0}}
+  #dashboard-main .leg{display:flex;gap:13px;margin-top:6px;font-family:'JetBrains Mono';font-size:9px;color:var(--c-pmut)}
+
+  #dashboard-main .leg i{display:inline-block;width:10px;height:3px;border-radius:3px;vertical-align:middle;margin-right:5px}
+
+
+  /* PROJ */
+  #dashboard-main .proj{background:var(--c-panel);color:var(--c-ptext);border-radius:16px;overflow:hidden;border:1px solid var(--c-line)}
+
+  #dashboard-main .ph{display:flex;align-items:center;gap:10px;padding:13px 18px;background:var(--c-hatch);border-bottom:1px dashed var(--c-line)}
+
+  #dashboard-main .ph .t{font-family:'Space Grotesk';font-weight:600;font-size:13.5px;color:var(--c-ptext)}
+
+  #dashboard-main .ph .tag{font-family:'JetBrains Mono';font-size:9px;color:var(--c-acc2-txt);border:1px solid var(--c-line);border-radius:20px;padding:2px 8px}
+
+  #dashboard-main .ph .yrs{margin-left:auto;display:flex;gap:5px}
+
+  #dashboard-main .ph .yrs button{font-family:'JetBrains Mono';font-size:10px;border:1px solid var(--c-line);background:transparent;color:var(--c-pmut);border-radius:7px;padding:4px 9px;cursor:pointer}
+
+  #dashboard-main .ph .yrs button.on{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 60%,var(--wl-b8932f, #b8932f));color:#2c2410;border-color:transparent;font-weight:700}
+
+  #dashboard-main .pw{overflow-x:auto}
+
+  #dashboard-main table.pt{width:100%;border-collapse:collapse;font-family:'JetBrains Mono';font-size:10.5px;min-width:660px}
+
+  #dashboard-main table.pt th{text-align:right;padding:8px 11px;font-size:8.5px;letter-spacing:.4px;color:var(--c-pmut);text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.08)}
+
+  #dashboard-main table.pt th:first-child, #dashboard-main table.pt td:first-child{text-align:left}
+
+  #dashboard-main table.pt td{text-align:right;padding:7px 11px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--c-ptext)}
+
+  #dashboard-main table.pt tr:hover td{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 5%, transparent)}
+
+  #dashboard-main table.pt td.pos{color:var(--c-greenl)}
+#dashboard-main table.pt td.neg{color:var(--c-redl)}
+
+  #dashboard-main .pcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+
+
+  /* ════ FINAL: Weiß + Gold-Band + runde Scores ════ */
+  #dashboard-main .stage.fc{--c-ink:#1b1815;--c-mut:#6b6660;--page-bg:#FDFCFA;
+    --c-panel:#fff;--c-ptext:#1b1815;--c-pmut:#6b6660;--c-front:#fff;--c-front-tx:#191713;--c-front-mut:#6b6660;--c-front-acc:var(--wl-b8932f, #b8932f);
+    --gb-hatch:repeating-linear-gradient(102deg,rgba(255,255,255,.06) 0 1px,transparent 1px 8px); /* v887-hatch: fein wie Deal-Aktion */
+    --gb-gold:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-bd9a3e, #bd9a3e));--gb-band:var(--gb-hatch),var(--gb-gold)}
+
+  /* Panels weiß mit Goldrand */
+  #dashboard-main .stage.fc .hero, #dashboard-main .stage.fc .kpi, #dashboard-main .stage.fc .chart, #dashboard-main .stage.fc .shared, #dashboard-main .stage.fc .proj, #dashboard-main .stage.fc .kc{border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent);box-shadow:0 9px 26px -17px rgba(120,90,20,.25)}
+
+  #dashboard-main .stage.fc .track, #dashboard-main .stage.fc .kpi .b{background:#ece8dd}
+
+  #dashboard-main .stage.fc table.pt th{border-bottom-color:#ece4d2}
+#dashboard-main .stage.fc table.pt td{border-bottom-color:#f4f1e8}
+
+  #dashboard-main .stage.fc .shr{border-top-color:#f0ece1}
+#dashboard-main .stage.fc .hgate .tot{border-top-color:#eee6d6}
+
+  #dashboard-main .stage.fc .hgate{border-right-color:#e8e3d6}
+#dashboard-main .stage.fc .hgate .gl, #dashboard-main .stage.fc .hgate .gd, #dashboard-main .stage.fc .hgate .tot .k{color:#9a948a}
+#dashboard-main .stage.fc .hgate .tot .v{color:#1b1815}
+
+  /* Gold-Band Pre-Flight + Sektionen */
+  #dashboard-main .stage.fc .hpre{background:var(--gb-band);border-bottom:1px dashed rgba(58,47,18,.3)}
+
+  #dashboard-main .stage.fc .hpre .t{color:#2c2410}
+#dashboard-main .stage.fc .hpre .cls{background:#2c2410;color:var(--wl-e8cc7a, #E8CC7A)}
+#dashboard-main .stage.fc .hpre .led{background:#1f6b43;box-shadow:0 0 8px 1px rgba(31,107,67,.6)}
+
+  #dashboard-main .stage.fc .sl{background:var(--gb-band);border-radius:9px;padding:8px 13px}
+
+  #dashboard-main .stage.fc .sl .e{background:rgba(44,36,16,.85);color:var(--wl-e8cc7a, #E8CC7A);padding:3px 8px;border-radius:6px}
+
+  #dashboard-main .stage.fc .sl h2{color:#2c2410}
+#dashboard-main .stage.fc .sl .tag{color:#2c2410;border-color:rgba(58,47,18,.35)}
+#dashboard-main .stage.fc .sl .rule{display:none}
+
+  #dashboard-main .stage.fc .ph{background:var(--gb-band)}
+#dashboard-main .stage.fc .ph .t, #dashboard-main .stage.fc .ph .tag{color:#2c2410}
+#dashboard-main .stage.fc .ph .tag{border-color:rgba(58,47,18,.35)}
+#dashboard-main .stage.fc .ph .yrs button{color:var(--wl-7a6a3a, #7a6a3a);border-color:rgba(58,47,18,.3)}
+#dashboard-main .stage.fc .ph .yrs button.on{color:#2c2410}
+
+  #dashboard-main .stage.fc .shq{background:var(--gb-band);border-left:1px dashed rgba(58,47,18,.3)}
+#dashboard-main .stage.fc .shq .cap{color:#3a2f12}
+
+  /* RUNDE PROGRESS-RING-SCORES im Kanban */
+  #dashboard-main .stage.fc .kc-flat .sc{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;background:conic-gradient(var(--tier,var(--c-green)) calc(var(--p,0)*1%),rgba(0,0,0,.08) 0)}
+
+  #dashboard-main .stage.fc .kc-flat .sc::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--c-front)}
+
+  #dashboard-main .stage.fc .kc-flat .sc span{position:relative;z-index:1;font-family:'Space Grotesk';font-weight:700;font-size:15px;color:var(--tier,var(--c-green))}
+
+  #dashboard-main .stage.fc .kc.tg{--tier:var(--c-green)}
+#dashboard-main .stage.fc .kc.ty{--tier:var(--c-accd)}
+#dashboard-main .stage.fc .kc.tr{--tier:var(--c-red)}
+
+  #dashboard-main .stage.fc .kc-flat .scl{margin-top:3px}
+
+
+  /* fc1 · Basis (Gold-Band + Progress-Ring) */
+  /* fc2 · Gold-Unterstrich statt Band */
+  
+  
+  
+  /* fc3 · Gold-Tick Sektionen */
+  
+  
+  /* fc4 · Ring mit Hatch-Kern */
+  
+  /* fc5 · Dicker Doppel-Ring */
+  
+  /* fc6 · Gold-Oberkante an Karten */
+  
+  /* fc7 · Perforierte Karten-Ränder */
+  
+  /* fc8 · Serif-Headlines */
+  
+  /* ══ fc9 · v1735 — HELLER HERO, WIE DIE SCORE-KARTE IM TAB BEWERTUNG ══
+     Marcel am 01.10.2026: „im Portfolio Cockpit die Karte oben mit dem
+     Score auch in weiss umbauen, dass es aussieht wie der Investor Deal
+     Score."
+
+     Hier stand „fc9 · Dunkler Hero zum Kontrast": sechs Regeln, die die
+     Hero-Karte GEZIELT wieder auf Obsidian zurueckdrehten, waehrend das
+     uebrige Cockpit ueber `.stage.fc` laengst hell ist (`--c-panel:#fff`,
+     Z. 276). Gemessen mit dem Kaskaden-Walker ueber 10.939 Regeln aus 42
+     Blaettern: genau EIN Treffer setzte den Grund der Karte, und das war
+     `var(--c-panel)` — der Wert kam aus dieser fc9-Zeile.
+
+     Die Vorlage ist `dpsh-score-hero.js` im Tab Bewertung: weisse Karte,
+     goldener Kopfbalken, Ring links, Balken rechts. Dieselbe Sprache,
+     zweimal dieselbe Aussage — nur sah das Cockpit bisher aus wie etwas
+     anderes.
+
+     Die hellen Werte fuer `.hgate` stehen schon in `.stage.fc` (Z. 289 ff.)
+     und sind durchdacht; hier wird nur das zurueckgenommen, was fc9
+     dagegengesetzt hatte. Eine Abweichung bleibt bewusst: die Labels
+     bekommen #6b6660 statt #9a948a. Auf Weiss hat #9a948a einen Kontrast
+     von 2,8 — zu wenig fuer Kleintext; #6b6660 liegt bei 5,1.          */
+  #dashboard-main .stage.fc9 .hero{--c-panel:#fff;--c-ptext:#1b1815;--c-pmut:#6b6660;border-color:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent)}
+
+  #dashboard-main .stage.fc9 .hgate{border-right-color:#e8e3d6}
+#dashboard-main .stage.fc9 .hgate .gl, #dashboard-main .stage.fc9 .hgate .gd, #dashboard-main .stage.fc9 .hgate .tot .k{color:#6b6660}
+#dashboard-main .stage.fc9 .hgate .tot{border-top-color:#eee6d6}
+#dashboard-main .stage.fc9 .hgate .tot .v{color:#1b1815}
+
+  #dashboard-main .stage.fc9 .track{background:#ece8dd}
+
+  /* ══ DER PORTFOLIO-PASS SITZT UNTEN, NICHT MEHR SEITLICH ══
+     Marcel: „und unten den schwarzen Streifen mit dem QR Code, so wie er
+     jetzt seitlich sitzt."
+
+     Er war ein 158 px breiter WEISSER Block an der rechten Flanke — auf
+     einer dunklen Karte ein Kontrastpunkt, auf einer weissen Karte faellt
+     er in sich zusammen: weiss auf weiss, getrennt nur durch eine Linie.
+
+     > Ein Element, das seine Wirkung aus dem Gegensatz zum Grund zieht,
+     > verliert sie, wenn der Grund seine Farbe wechselt. Es muss dann
+     > die Seiten tauschen, nicht die Position behalten.
+
+     Als Obsidian-Streifen unter der Karte traegt er denselben Inhalt und
+     schliesst sie nach unten ab — und nimmt die Markenfarbe auf, die die
+     Karte oben im Goldband fuehrt.                                      */
+  #dashboard-main .stage.fc9 .hero{flex-direction:column}
+  #dashboard-main .stage.fc9 .hpass{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;padding:11px 18px;background:#0c0b09;color:#ece7dd;border-top:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 34%, transparent)}
+  /* der Code zuerst — er ist der Grund, warum der Streifen da ist */
+  #dashboard-main .stage.fc9 .hpass .qb{order:-1;background:#fff;padding:5px;border-radius:7px;border:none;line-height:0}
+  #dashboard-main .stage.fc9 .hpass .hp-lab{color:var(--wl-e8cc7a, #E8CC7A)}
+  #dashboard-main .stage.fc9 .hpass .hp-code{color:#ece7dd}
+  #dashboard-main .stage.fc9 .hpass .hp-sub{color:#9a948a;text-align:left;line-height:1.45;margin-left:auto}
+  /* v1735b · gemessen: der Streifen war 144 px hoch - ein Block, kein
+     Streifen. Der QR brachte rund 100 px mit (Modulgroesse 3 aus
+     _qrSvg), waehrend die Beschriftung bei 8 px blieb: viel dunkle
+     Flaeche, auf der fast nichts steht. Der Code wird kleiner gezeichnet
+     statt neu erzeugt - scannbar bleibt er, die Module aendern sich
+     nicht. Die Schrift waechst dafuer auf ein Mass, das zur Flaeche passt. */
+  #dashboard-main .stage.fc9 .hpass .qb svg{width:58px;height:58px;display:block}
+  #dashboard-main .stage.fc9 .hpass .hp-lab{font-size:9px;letter-spacing:1.6px}
+  #dashboard-main .stage.fc9 .hpass .hp-code{font-size:13px;letter-spacing:1.4px;font-weight:700}
+  #dashboard-main .stage.fc9 .hpass .hp-sub{font-size:9.5px}
+  @media(max-width:620px){
+    #dashboard-main .stage.fc9 .hpass{flex-wrap:wrap;gap:10px;padding:10px 14px}
+    #dashboard-main .stage.fc9 .hpass .hp-sub{margin-left:0;width:100%}
+  }
+
+
+  
+  /* ── v2: kompaktere Karten + Schwarz/Gold-Aufklappbereich ── */
+  #dashboard-main .stage.fc .kc-flat{padding:8px 12px;gap:9px}
+
+  #dashboard-main .stage.fc .kc-flat .nm{font-size:12.5px}
+
+  #dashboard-main .stage.fc .kc-flat .nm small{font-size:9px}
+
+  #dashboard-main .stage.fc .kc-flat .sc{width:40px;height:40px}
+
+  #dashboard-main .stage.fc .kc-flat .sc::before{inset:3.5px}
+
+  #dashboard-main .stage.fc .kc-flat .sc span{font-size:13px}
+
+  #dashboard-main .stage.fc .kc-flat .scl{font-size:8.5px;margin-top:2px}
+
+  #dashboard-main .stage.fc .kc.open .kc-body{max-height:300px}
+
+  /* Aufklappen: Obsidian-Panel mit Gold */
+  #dashboard-main .stage.fc .kc-in{background:#0c0b09;color:#ece7dd;border-top:1px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 40%, transparent);padding:12px 13px}
+
+  #dashboard-main .stage.fc .kc-kp{margin:2px 0 11px}
+
+  #dashboard-main .stage.fc .kc-kp .kk{color:#9a948a}
+
+  #dashboard-main .stage.fc .kc-kp .kv{color:#fff}
+
+  #dashboard-main .stage.fc .kc-share{background:repeating-linear-gradient(102deg,transparent 0,transparent 9px,color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 16%, transparent) 9px,color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 16%, transparent) 10px);border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent)}
+
+  #dashboard-main .stage.fc .kc-share .si{color:#cfc9bd}
+
+  #dashboard-main .stage.fc .kc-share .si b{color:var(--wl-e8cc7a, #E8CC7A)}
+
+  /* PDF-Buttons: Gold */
+  #dashboard-main .stage.fc .pdfs button{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 60%,var(--wl-b8932f, #b8932f));color:#2c2410;border:none;font-weight:700}
+
+
+
+  /* Endfassung-Hero: dunkel + runder Score + weißer Abriss-QR */
+  #dashboard-main .hero{display:flex}
+
+  #dashboard-main .hmain{flex:1;display:flex;flex-direction:column;min-width:0}
+
+  #dashboard-main .hgate{display:flex;flex-direction:column;align-items:center}
+
+  #dashboard-main #hero-ring{margin:2px 0 0}
+
+  #dashboard-main .vperf{position:relative;width:0;border-left:2px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent);align-self:stretch}
+
+  #dashboard-main .vperf::before, #dashboard-main .vperf::after{content:"";position:absolute;left:-8px;width:15px;height:15px;border-radius:50%;background:#FDFCFA;z-index:2}
+
+  #dashboard-main .vperf::before{top:-7.5px}
+#dashboard-main .vperf::after{bottom:-7.5px}
+
+  #dashboard-main .hpass{flex:0 0 158px;background:#fff;color:#1b1815;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 14px}
+
+  #dashboard-main .hpass .hp-lab{font-family:'JetBrains Mono';font-size:8.5px;letter-spacing:1.4px;color:var(--wl-b8932f, #b8932f)}
+
+  #dashboard-main .hpass .qb{background:#fff;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent);border-radius:9px;padding:6px}
+
+  #dashboard-main .hpass .hp-code{font-family:'JetBrains Mono';font-size:11px;letter-spacing:1px;color:#1b1815}
+
+  #dashboard-main .hpass .hp-sub{font-family:'JetBrains Mono';font-size:8.5px;color:#6b6660;text-align:center}
+
+  @media(max-width:760px){#dashboard-main .hero{flex-direction:column}
+#dashboard-main .vperf{display:none}
+#dashboard-main .hpass{flex-basis:auto}
+}
+
+  /* v651-FIX: Diese Regel war kaputt und damit KOMPLETT WIRKUNGSLOS. Sie stand als
+       #dashboard-main .pick, #dashboard-main @media(max-width:880px){ ... }
+     - eine @media-Regel mitten in einer Selektorliste. Der Parser verwirft den
+     ganzen Block: gemessen im Browser fehlte genau dieser (max-width:880px)-Block
+     in sheet.cssRules, waehrend die drei anderen 880er-Bloecke da waren.
+     Entstanden ist es beim nachtraeglichen Voranstellen von #dashboard-main.
+     Folge: auf dem Handy blieb .gates dreispaltig (344+103+99 = 545px in einer
+     353px breiten Spalte) und .kpis vierspaltig mit 79px-Kacheln.
+     .pick kommt weder im Markup noch sonst im Stylesheet vor - da geht nichts
+     verloren. */
+  @media(max-width:880px){
+    #dashboard-main .kpis{grid-template-columns:repeat(2,1fr)}
+    #dashboard-main .gates{grid-template-columns:1fr}
+    #dashboard-main .hbody{flex-direction:column}
+    #dashboard-main .hgate{border-right:none;border-bottom:2px dashed var(--c-line);padding-right:0;padding-bottom:14px}
+    #dashboard-main .shared{grid-template-columns:1fr}
+    #dashboard-main .shq{border-left:none;border-top:1px dashed var(--c-line);flex-direction:row}
+    #dashboard-main .charts{grid-template-columns:1fr}
+    #dashboard-main .shr{grid-template-columns:1fr auto}
+    #dashboard-main .shr .cd,#dashboard-main .shr .rt{display:none}
+  }
+
+  @media(prefers-reduced-motion:reduce){#dashboard-main *{animation:none!important}
+#dashboard-main .draw{stroke-dashoffset:0!important}
+#dashboard-main .kc-body{transition:none}
+}
+
+/* -- Charts: Canvas-Box-Hoehe (buildCharts nutzt <canvas> statt SVG) -- */
+#dashboard-main .chart .chart-box{position:relative;height:132px;margin-top:8px}
+#dashboard-main .chart .chart-box.tall{height:172px}
+#dashboard-main .chart .dp-chart-loading{display:flex;align-items:center;justify-content:center;height:100%;color:var(--c-pmut);font-size:12px;gap:9px}
+#dashboard-main .chart .dp-chart-loading .dp-spin{width:15px;height:15px;border:2px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 25%, transparent);border-top-color:var(--wl-c9a84c, #C9A84C);border-radius:50%;animation:dpSpin .8s linear infinite}
+@keyframes dpSpin{to{transform:rotate(360deg)}}
+/* -- Charts einklappbar -- */
+#dashboard-main details#dp-charts-sec{margin:0}
+#dashboard-main summary.dp-charts-summary{cursor:pointer;list-style:none}
+#dashboard-main summary.dp-charts-summary::-webkit-details-marker{display:none}
+#dashboard-main .dp-charts-hint{margin-left:8px;font-family:'JetBrains Mono';font-size:9px;color:#2c2410;opacity:.85}
+#dashboard-main details#dp-charts-sec:not([open]) .charts{display:none}
+/* -- Header (Titel + Objekt-Auswahl) im neuen Look -- */
+#dashboard-main .dp-cp-head{display:flex;align-items:center;gap:14px;padding:18px 4px 4px}
+#dashboard-main .dp-cp-head .ti{font-family:'Space Grotesk';font-weight:700;font-size:22px;color:#1b1815}
+#dashboard-main .dp-cp-head .su{font-family:'JetBrains Mono';font-size:10px;color:#6b6660;margin-top:2px}
+#dashboard-main .dp-cp-head .objsel-wrap{margin-left:auto;display:flex;align-items:center;gap:9px}
+#dashboard-main .dp-cp-head .objsel-lab{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--wl-b8932f, #b8932f)}
+#dashboard-main .dp-cp-head select{background:#fff;color:#1b1815;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);border-radius:8px;padding:8px 12px;font-family:Inter,sans-serif;font-size:13px;font-weight:600;max-width:260px;cursor:pointer}
+/* -- Details-&-KPIs-Button im Hero -- */
+#dashboard-main .hero .hkpi-btn{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-family:'JetBrains Mono';font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2c2410;background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-bd9a3e, #bd9a3e));border:none;border-radius:8px;padding:8px 13px;cursor:pointer}
+#dashboard-main .hero .hkpi-btn svg{width:13px;height:13px;stroke:#2c2410;fill:none;stroke-width:2}
+/* -- Shared-Passes-Host (F3-Loader) bekommt Panel-Optik -- */
+#dashboard-main #dp-shared-passes:empty{display:none}
+
+/* -- proj-years: setProjYears toggelt .active (Demo nutzt .on) -- */
+#dashboard-main .ph .yrs button.active{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-bd9a3e, #bd9a3e));color:#2c2410;border-color:transparent;font-weight:700}
+/* -- view-switch (Kanban/Karten) entfaellt im Vollport, ScoreTier-Farben sicherstellen -- */
+#dashboard-main .kc.tg{--tier:var(--c-green)}#dashboard-main .kc.ty{--tier:var(--c-accd)}#dashboard-main .kc.tr{--tier:var(--c-red)}
+
+
+/* ================================================================
+   v750b - Farb-Aliase: --dp-* auf die Vollport-Palette (--c-*) mappen,
+   damit tierOf()/catBarColor()/renderHealth() (var(--dp-...)) Farben zeigen.
+   ================================================================ */
+#dashboard-main{
+  --dp-green:#3FA56C; --dp-gold:var(--wl-c9a84c, #C9A84C); --dp-red:#B86250; --dp-muted:#9a948a;
+  --dp-card-ch:#ece7dd; --dp-green-bg:rgba(63,165,108,.14); --dp-red-bg:rgba(184,98,80,.14);
+
+  /* ══ v2101 · EIGENE TÖNE FÜR TEXT, GETRENNT VON DEN FÜLLUNGEN ══════
+     Marcel am 11.10.2026: „und bitte kontrast vorschlag so umsetzen."
+     Der Vorschlag aus `frontend/kontrast-cockpit.html`, Weg (a).
+
+     WARUM NICHT EINFACH `--dp-green` ABDUNKELN: dieselben drei Variablen
+     tragen im Cockpit BEIDES — Text und Flächen. `catBarColor()`
+     (`dashboard.js:103`) füllt damit die Balken (`background:`,
+     `:387`), `tierOf()` und `colByVal()` färben damit Zahlen
+     (`color:`). Ein Wechsel an der Variablen hätte die Balken
+     mitgezogen.
+
+     > Beim ersten Anlauf wollte ich stattdessen die gemessenen
+     > SELEKTOREN färben. Das wäre schlimmer gewesen: `.ov-v` trägt je
+     > nach Lage Grün ODER Rot, und mein Generator hätte vier
+     > `!important`-Regeln auf denselben Selektor gelegt — die letzte
+     > gewinnt. **Grün und Rot wären zu einer Farbe verschmolzen.**
+     > Gefunden, weil ich die erzeugten Regeln gegengelesen habe, bevor
+     > sie rausgingen.
+
+     Gerechnet von `tools/kontrast-css-bauen.mjs` aus derselben Quelle
+     wie die Demo: die kleinste Abdunklung, die auf allen acht hellen
+     Flächen 4,5 hält (die dunkelste entscheidet, nicht die häufigste).
+
+       Grün  #3FA56C  3,08 -> #2e784f  5,36   (-27 %)
+       Rot   #B86250  4,28 -> #a25646  5,31   (-12 %)
+       Gold  #C9A84C  2,23 -> #7d682f  5,26   (-38 %)
+       Grau  #9A948A  2,94 -> #6f6b63  5,17   (-28 %)
+
+     Gold geht NICHT über `--wl-c9a84c`: der Token ist der Akzent des
+     Mandanten und gehört den Flächen. Hier steht die Textfarbe. */
+  --dp-green-txt:#2e784f;
+  --dp-red-txt:#a25646;
+  --dp-gold-txt:#7d682f;
+  --dp-muted-txt:#6f6b63;
+}
+
+
+/* ================================================================
+   v750c - 4er-Block + Modal + Kanban-Fix
+   ================================================================ */
+/* (A) Kennzahlen 4er-Block (renderOverview -> #dp-overview-strip) */
+#dashboard-main #dp-overview-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:13px}
+#dashboard-main .ov-card{background:var(--c-panel);border:1px solid var(--c-line);border-radius:14px;padding:14px 16px;position:relative;box-shadow:0 9px 26px -17px rgba(120,90,20,.25)}
+#dashboard-main .ov-card-title{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:11px}
+#dashboard-main .ov-toggle-hint{color:var(--c-accd-txt);font-size:11px;margin-left:5px;opacity:.85}
+#dashboard-main .ov-pair{display:flex;gap:14px}
+#dashboard-main .ov-pair .ov-half{flex:1 1 0;min-width:0}
+#dashboard-main .ov-pair .ov-half + .ov-half{border-left:1px solid var(--c-line);padding-left:14px}
+#dashboard-main .ov-l{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.05em;text-transform:uppercase;color:var(--c-mut);margin-bottom:5px;line-height:1.25}
+#dashboard-main .ov-v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#dashboard-main .ov-sub{display:block;font-family:'JetBrains Mono',monospace;font-size:8.5px;color:var(--c-mut);margin-top:5px}
+#dashboard-main .ov-card.ov-clickable{cursor:pointer}
+#dashboard-main .ov-card.ov-clickable:hover{border-color:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent)}
+@media(max-width:880px){#dashboard-main #dp-overview-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* (D) Kanban: Score-Spalte feste Breite (Tier-Label-Laenge verschob Ausrichtung) */
+#dashboard-main .kc-flat{align-items:center}
+#dashboard-main .kc-flat .kc-scwrap{flex:0 0 54px}
+#dashboard-main .kc-flat .nm{text-align:left}
+#dashboard-main .kc-flat .scl{white-space:nowrap}
+
+/* (B) Score-/WK-Modal GLOBAL (haengt an document.body, NICHT unter #dashboard-main) */
+.dp-wk-modal-ov{position:fixed;inset:0;z-index:99999;background:rgba(8,6,4,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center}
+.dp-wk-modal{background:#0B0906;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent);border-radius:16px;padding:24px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dp-wk-modal-t{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;color:#F2ECDC;margin-bottom:6px}
+.dp-wk-modal-s{font-size:12.5px;color:rgba(232,226,212,.6);margin-bottom:18px}
+.dp-wk-modal-btns{display:flex;flex-direction:column;gap:9px}
+.dp-wk-modal-btns button{padding:13px 16px;border-radius:10px;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 8%, transparent);color:var(--wl-e8cc7a, #E8CC7A);font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+.dp-wk-modal-btns button:hover{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 18%, transparent);border-color:var(--wl-c9a84c, #C9A84C)}
+.dp-wk-modal-x{margin-top:14px;width:100%;padding:9px;border-radius:9px;border:1px solid rgba(232,226,212,.15);background:transparent;color:rgba(232,226,212,.55);font-size:12px;cursor:pointer}
+.dp-wk-modal-x:hover{color:#F2ECDC;border-color:rgba(232,226,212,.3)}
+.dp-sd-modal .dp-sd-total{font-size:12.5px;color:rgba(232,226,212,.8);margin:2px 0 16px;line-height:1.5}
+.dp-sd-cat{border-top:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 14%, transparent);padding:11px 0 9px}
+.dp-sd-cat:first-of-type{border-top:none}
+.dp-sd-cat-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#F2ECDC;margin-bottom:6px}
+.dp-sd-cat-head span:first-child{font-family:'Space Grotesk',sans-serif}
+.dp-sd-cat-score{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:800}
+.dp-sd-weight{font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;color:var(--wl-f0d98a, #F0D98A);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 12%, transparent);border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 22%, transparent);border-radius:6px;padding:1px 6px;margin-left:4px}
+.dp-sd-bar{height:5px;border-radius:3px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 10%, transparent);overflow:hidden;margin:7px 0 9px}
+.dp-sd-bar-fill{height:100%;border-radius:3px;box-shadow:0 0 6px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 35%, transparent)}
+.dp-sd-klist{display:flex;flex-direction:column;gap:1px;margin-top:3px}
+.dp-sd-krow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 7%, transparent)}
+.dp-sd-krow:first-child{border-top:none}
+.dp-sd-krow.dim{color:rgba(232,226,212,.5);font-size:11px}
+.dp-sd-kn{font-size:12px;color:rgba(232,226,212,.82)}
+.dp-sd-kw{font-family:'Space Grotesk',sans-serif;font-size:11.5px;font-weight:700;color:var(--wl-f0d98a, #F0D98A);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 20%, transparent);border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);border-radius:6px;padding:1px 7px;flex-shrink:0;font-variant-numeric:tabular-nums}
+
+
+/* ================================================================
+   v750d - Hero-Tot lesbar + klickbarer QR
+   ================================================================ */
+#dashboard-main .hgate{flex-basis:174px}
+/* v2966f · Messkabine 26.10.2026: flex 1 1 0 gab jeder Spalte 47 px - „5,52 Mio“ (60 px) lief auf JEDER Breite in „CF/MON“.
+   Spalten nach Inhalt, 4 px Abstand; wird es doch zu eng, bricht die letzte um statt zu ueberlappen. */
+#dashboard-main .hgate .tot{gap:6px 4px;flex-wrap:wrap}
+#dashboard-main .hgate .tot div{flex:0 1 auto;min-width:0}
+#dashboard-main .hgate .tot .k{font-size:8.5px;letter-spacing:.2px;white-space:nowrap}
+#dashboard-main .hgate .tot .v{font-size:12.5px;white-space:nowrap;margin-top:4px}
+#dashboard-main .kc-share a.qb{display:block;text-decoration:none;cursor:pointer}
+#dashboard-main .kc-share a.qb:hover{box-shadow:0 0 0 2px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent)}
+
+
+/* ================================================================
+   v750e - Header + card-ch
+   ================================================================ */
+/* (B) neutrale Kartenwerte (Gesamtinvestition/Restschuld) auf weissen Karten lesbar */
+#dashboard-main{--dp-card-ch:#1b1815}
+/* (A) Sektion-01 groesser + Objekt-Auswahl im Gold-Band rechts */
+#dashboard-main .sl-head{padding-top:11px;padding-bottom:11px}
+#dashboard-main .sl-head h2{font-size:21px}
+#dashboard-main .sl .cp-objsel{margin-left:auto;display:inline-flex;align-items:center;gap:8px}
+#dashboard-main .sl .cp-objsel-lab{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#2c2410}
+#dashboard-main .sl .cp-objsel select{background:#2c2410;color:var(--wl-e8cc7a, #E8CC7A);border:1px solid rgba(44,36,16,.5);border-radius:7px;padding:6px 11px;font-family:Inter,sans-serif;font-size:12.5px;font-weight:600;max-width:220px;cursor:pointer}
+
+
+/* ================================================================
+   v750f - Geteilte Objekte: Zeilen mit Abrisskante + QR-Stub
+   ================================================================ */
+#dashboard-main .shared2{background:var(--c-panel);border:1px solid var(--c-line);border-radius:16px;overflow:hidden;box-shadow:0 9px 26px -17px rgba(120,90,20,.25)}
+#dashboard-main .shr2{display:grid;grid-template-columns:1.5fr .9fr .7fr auto 74px;align-items:center;gap:12px;padding:11px 0 11px 18px;border-top:1px solid var(--c-line);position:relative}
+#dashboard-main .shr2:first-child{border-top:none}
+#dashboard-main .shr2 .o{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13px;color:var(--c-ink)}
+#dashboard-main .shr2 .o small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:10px;color:var(--c-mut);margin-top:1px}
+#dashboard-main .shr2 .cd{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--c-accd-txt);letter-spacing:1px}
+#dashboard-main .shr2 .rt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--c-mut)}
+#dashboard-main .shr2 .ac{display:flex;gap:6px;justify-self:end}
+#dashboard-main .shr2 .ac button{font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;border-radius:7px;padding:5px 10px}
+#dashboard-main .shr2 .ac .e{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 13%, transparent);border:1px solid var(--c-line);color:var(--c-accd-txt)}
+#dashboard-main .shr2 .ac .r{background:rgba(184,98,80,.13);border:1px solid rgba(184,98,80,.4);color:var(--c-red)}
+#dashboard-main .shr-stub{position:relative;display:flex;align-items:center;justify-content:center;align-self:stretch;padding:0 14px;border-left:2px dashed var(--c-line);text-decoration:none}
+#dashboard-main .shr-stub::before,#dashboard-main .shr-stub::after{content:'';position:absolute;left:-7px;width:12px;height:12px;border-radius:50%;background:var(--c-page)}
+#dashboard-main .shr-stub::before{top:-6px}
+#dashboard-main .shr-stub::after{bottom:-6px}
+#dashboard-main .shr-stub .shr-qr{background:#fff;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent);border-radius:6px;padding:3px;display:block;transition:box-shadow .15s}
+#dashboard-main .shr-stub .shr-qr svg{display:block;width:46px;height:46px}
+#dashboard-main .shr-stub:hover .shr-qr{box-shadow:0 0 0 2px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 55%, transparent)}
+@media(max-width:880px){#dashboard-main .shr2{grid-template-columns:1fr auto 74px}#dashboard-main .shr2 .cd,#dashboard-main .shr2 .rt{display:none}}
+
+
+/* ================================================================
+   v750g - Kennzahlen-Toggle + Shared-Toolbar + dunkler Stub
+   ================================================================ */
+/* klickbare Kennzahl-Kachel (EK-Rendite vor/nach Steuer) */
+#dashboard-main .kpi.kpi-click{cursor:pointer;transition:box-shadow .15s,transform .12s}
+#dashboard-main .kpi.kpi-click:hover{box-shadow:0 0 0 2px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent);transform:translateY(-1px)}
+#dashboard-main .kpi.kpi-click::after{content:'\21C4';position:absolute;top:9px;right:11px;font-size:11px;color:var(--c-acc);opacity:.6}
+#dashboard-main .kpi{position:relative}
+
+/* Geteilte Objekte: Toolbar (Minimieren / Alle anzeigen) */
+#dashboard-main .sh-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 16px;border-bottom:1px solid var(--c-line);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 5%, transparent)}
+#dashboard-main .sh-cnt{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-mut)}
+#dashboard-main .sh-ctrl{display:flex;gap:7px}
+#dashboard-main .shb{font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;border-radius:7px;padding:5px 11px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 14%, transparent);border:1px solid var(--c-line);color:var(--c-accd-txt)}
+#dashboard-main .shb.shb-m{background:transparent;color:var(--c-mut)}
+#dashboard-main .shb:hover{filter:brightness(1.06)}
+
+/* dunkler QR-Stub mit Abrisskante + Kerben (Pre-Flight-Karte) */
+#dashboard-main .shr2{grid-template-columns:1.5fr .9fr .7fr auto 116px;padding-right:8px}
+#dashboard-main .shr-stub{position:relative;display:flex;align-items:center;justify-content:center;align-self:center;background:#0c0b09;border-radius:12px;margin:7px 6px 7px 6px;padding:11px 16px 11px 19px;border-left:2px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent);text-decoration:none;transition:box-shadow .15s}
+#dashboard-main .shr-stub::before,#dashboard-main .shr-stub::after{content:'';position:absolute;left:-7px;width:13px;height:13px;border-radius:50%;background:var(--c-panel);z-index:2}
+#dashboard-main .shr-stub::before{top:-3px}
+#dashboard-main .shr-stub::after{bottom:-3px}
+#dashboard-main .shr-stub .shr-qr{background:#fff;border:none;border-radius:7px;padding:4px;display:block}
+#dashboard-main .shr-stub .shr-qr svg{display:block;width:52px;height:52px}
+#dashboard-main .shr-stub:hover{box-shadow:0 0 0 2px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 55%, transparent)}
+@media(max-width:880px){#dashboard-main .shr2{grid-template-columns:1fr auto 110px}#dashboard-main .shr2 .cd,#dashboard-main .shr2 .rt{display:none}}
+
+
+/* ================================================================
+   v750h - Kanban Objekt-oeffnen-Button
+   ================================================================ */
+#dashboard-main .kc-openbtn{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;cursor:pointer;border-radius:7px;padding:6px 12px;margin-right:7px;background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-bd9a3e, #bd9a3e));border:1px solid var(--wl-b8932f, #b8932f);color:#1b1815}
+#dashboard-main .kc-openbtn:hover{filter:brightness(1.05)}
+
+
+/* ================================================================
+   v750i - Bestand-Flucht + Toggle-Clean + Boarding-Pass-Karten
+   ================================================================ */
+/* (1) Kennzahlen-Uebersicht: alle Werte in horizontale Flucht (Label-Hoehe gleich),
+       Bestand-Trenner etwas nach rechts (linke Haelfte schmaler). */
+#dashboard-main .ov-l{min-height:24px}
+#dashboard-main #dp-overview-strip .ov-card:first-child .ov-pair .ov-half:first-child{flex:0 0 34%}
+
+/* (2) Toggle-Kachel (EK-Rendite / Zins): stoerende Linie + Ring entfernen */
+#dashboard-main .kpi.kpi-click::after{content:none}
+#dashboard-main .kpi.kpi-click:hover{box-shadow:none;transform:none;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 5%, transparent)}
+
+/* (7) Geteilte Objekte: schmalere Boarding-Pass-Karten mit Abrisskante */
+#dashboard-main .shared2{background:none;border:none;box-shadow:none;overflow:visible;border-radius:0}
+#dashboard-main .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:12px}
+#dashboard-main .shr2{display:grid;grid-template-columns:1fr 102px;align-items:stretch;background:var(--c-panel);border:1px solid var(--c-line);border-radius:14px;box-shadow:0 8px 22px -16px rgba(120,90,20,.32);overflow:hidden;padding:0;border-top:1px solid var(--c-line);position:relative}
+#dashboard-main .shr-body{padding:13px 16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+#dashboard-main .shr2 .o{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:13.5px;color:var(--c-ink);line-height:1.2}
+#dashboard-main .shr2 .o small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:10px;color:var(--c-mut);margin-top:2px}
+#dashboard-main .shr-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#dashboard-main .shr2 .cd{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--c-accd-txt);letter-spacing:1px}
+#dashboard-main .shr2 .rt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--c-mut);padding:2px 8px;border:1px solid var(--c-line);border-radius:20px}
+#dashboard-main .shr2 .ac{display:flex;gap:6px;margin-top:1px}
+#dashboard-main .shr2 .ac button{font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;border-radius:7px;padding:5px 11px}
+#dashboard-main .shr2 .ac .e{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 13%, transparent);border:1px solid var(--c-line);color:var(--c-accd-txt)}
+#dashboard-main .shr2 .ac .r{background:rgba(184,98,80,.12);border:1px solid rgba(184,98,80,.4);color:var(--c-red)}
+#dashboard-main .shr-stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0c0b09;text-decoration:none;border-left:2px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent);transition:box-shadow .15s}
+#dashboard-main .shr-stub::before,#dashboard-main .shr-stub::after{content:'';position:absolute;left:-7px;width:13px;height:13px;border-radius:50%;background:var(--c-page);z-index:2}
+#dashboard-main .shr-stub::before{top:-7px}
+#dashboard-main .shr-stub::after{bottom:-7px}
+#dashboard-main .shr-stub .shr-qr{background:#fff;border-radius:7px;padding:4px;display:block}
+#dashboard-main .shr-stub .shr-qr svg{display:block;width:52px;height:52px}
+#dashboard-main .shr-stub .shr-qr-ph{display:block;width:52px;height:52px;border-radius:4px;background:repeating-linear-gradient(45deg,#0c0b09 0 2px,#fff 2px 4px)}
+#dashboard-main .shr-stub-lab{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--wl-e8cc7a, #E8CC7A);opacity:.85}
+#dashboard-main .shr-stub:hover{box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent)}
+@media(max-width:760px){#dashboard-main .sh-grid{grid-template-columns:1fr}}
+
+
+/* ================================================================
+   v750j - Jahres-Band + Toggle-Pfeil
+   ================================================================ */
+/* 10/20/30-J.-Auswahl im goldenen "Projektion & Verlauf"-Band */
+#dashboard-main .dp-charts-summary .yrs.sl-yrs{display:inline-flex;gap:6px;margin-left:auto;margin-right:14px}
+#dashboard-main .dp-charts-summary .yrs.sl-yrs button{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;cursor:pointer;border-radius:7px;padding:4px 11px;background:rgba(12,11,9,.12);border:1px solid rgba(44,36,16,.45);color:#2c2410;transition:background .12s,color .12s}
+#dashboard-main .dp-charts-summary .yrs.sl-yrs button:hover{background:rgba(12,11,9,.2)}
+#dashboard-main .dp-charts-summary .yrs.sl-yrs button.active{background:#2c2410;color:var(--wl-e8cc7a, #E8CC7A);border-color:#2c2410}
+
+/* Wechselzeichen hinter dem Label der Toggle-Kacheln (wie Cashflow-vor-Steuer) */
+#dashboard-main .kpi .kpi-hint{color:var(--c-acc);font-size:11px;margin-left:5px;opacity:.8;font-weight:400}
+
+
+/* ================================================================
+   v750k - Modellprojektion-Hinweis (hoverbar)
+   ================================================================ */
+#dashboard-main .tag.mp-info{cursor:help;border-bottom:1px dotted currentColor;padding-bottom:1px}
+
+/* v880-cockpit-struktur: dezente weiße Struktur auf den Gold-Sektionsbannern */
+#dashboard-main .stage.fc .sl{position:relative;overflow:hidden}
+#dashboard-main .stage.fc .sl::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,rgba(255,255,255,.12) 0 1px,transparent 1px 11px);pointer-events:none;border-radius:9px}
+#dashboard-main .stage.fc .sl>*{position:relative;z-index:1}
+
+/* ═══════════════════════════════════════════════════════════════════
+   v651-cockpit-mobile — Backlog Punkt 1 (Portfolio-Cockpit)
+   Gemessen bei 390 x 844 im Cockpit. Reste nach der Reparatur des
+   kaputten 880er-Blocks weiter oben.
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  /* Diagramme skalieren mit, keine feste Pixelbreite.
+     .chart-box stand auf 284px in einer 316px-Spalte, das Canvas darin
+     behielt seine gerenderte Breite und lief bis 560px hinaus. */
+  #dashboard-main .charts,
+  #dashboard-main .chart,
+  #dashboard-main .chart-box { min-width: 0 !important; max-width: 100% !important; }
+  #dashboard-main .chart-box { width: 100% !important; }
+  /* ACHTUNG (v1900a): diese Sammelregel trifft JEDES canvas im Cockpit, auch
+     solche, die es 2025 noch nicht gab. Der Partikel-Canvas `#dp-particles`
+     (seit v1896, angelegt in `js/dashboard.js` in `initParticles`) wurde von
+     `height:auto` auf seine Attributhoehe zurueckgeworfen und fror bei 192 px
+     ein, waehrend der Mount 9026 px hoch war. Er setzt seine Geometrie deshalb
+     INLINE mit !important — wer hier etwas aendert, sucht die Gegenstelle dort. */
+  #dashboard-main canvas,
+  #dashboard-main .chart svg { max-width: 100% !important; height: auto !important; }
+
+  /* Kopfzeilen der Abschnitte duerfen umbrechen — #dp-proj-years (137px)
+     lief in der 345px-Zeile bis 393px hinaus. */
+  #dashboard-main .sl,
+  #dashboard-main .sl-head,
+  #dashboard-main .dp-charts-summary { flex-wrap: wrap !important; row-gap: 6px !important; }
+  #dashboard-main .yrs,
+  #dashboard-main .sl-yrs,
+  #dashboard-main .dp-charts-hint { min-width: 0 !important; max-width: 100% !important; }
+
+  /* Kacheln untereinander statt nebeneinander: vier 79px-Kacheln sind auf
+     390px nicht lesbar. Zwei pro Zeile. */
+  #dashboard-main .kpis { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  #dashboard-main #dp-overview-strip { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  #dashboard-main .gates { grid-template-columns: minmax(0,1fr) !important; }
+  #dashboard-main .gcol,
+  #dashboard-main .gcol > * { min-width: 0 !important; }
+
+  /* Tabellenzeilen: waagerecht scrollbar MIT sichtbarem Hinweis, statt
+     stumm abzuschneiden. */
+  #dashboard-main .sh-table-wrap,
+  #dashboard-main .shared {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  /* Filter und Sortierung bleiben erreichbar */
+  #dashboard-main .dp-filterbar,
+  #dashboard-main .filters { flex-wrap: wrap !important; row-gap: 8px !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PORTFOLIO-PILOT · v1704
+   ═══════════════════════════════════════════════════════════════════════
+   Optik bewusst wie der Co-Pilot im Tab Objekt (`.dp-cp-*` in
+   style.css) - es ist dieselbe Sache an einem anderen Ort, und zwei
+   Gestaltungen dafuer waeren zwei Versprechen.
+
+   Farben ueber `--gold` und die `--wl-`-Tokens, damit die Marke des
+   Mandanten greift. Gruen und Rot kommen hier nicht vor: Statusfarben
+   werden nie tokenisiert, aber hier gibt es auch keinen Status.
+   ═══════════════════════════════════════════════════════════════════════ */
+#dashboard-main .dp-pp{
+  /* v1736b · derselbe Rahmen wie `.app`. Der Pilot haengt an der Buehne und
+     war dadurch 69 px breiter als jede andere Sektion - nach dem Angleichen
+     der uebrigen Bereiche faellt genau dieser Rest als Versatz auf, weil die
+     Kanten jetzt fast fluchten. Fast fluchtende Kanten sehen schlechter aus
+     als deutlich verschiedene. */
+  max-width:min(1680px, 94vw);margin:22px auto 6px;padding:0;
+  border:1px solid #E7E4DC;border-radius:14px;background:#fff;
+  box-shadow:0 1px 2px rgba(40,35,20,.04);overflow:hidden;font-family:'Inter',sans-serif;
+}
+#dashboard-main .dp-pp-head{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  border-bottom:1px solid #EFECE4;background:#FBFAF6;flex-wrap:wrap;
+}
+#dashboard-main .dp-pp-ic{
+  width:26px;height:26px;border:1px solid var(--wl-ece0be, #ECE0BE);border-radius:7px;
+  display:flex;align-items:center;justify-content:center;color:var(--wl-a6842d, #A6842D);flex:none;
+}
+#dashboard-main .dp-pp-ic svg{width:15px;height:15px}
+#dashboard-main .dp-pp-tt{display:flex;flex-direction:column;line-height:1.15;margin-right:auto;min-width:0}
+#dashboard-main .dp-pp-t{font-weight:700;font-size:13.5px;color:#2A2826}
+#dashboard-main .dp-pp-s{font-size:11px;color:#706a61}
+#dashboard-main .dp-pp-web{
+  display:flex;align-items:center;gap:5px;font-size:11.5px;color:#5C554E;cursor:pointer;user-select:none;
+}
+#dashboard-main .dp-pp-web input{accent-color:var(--gold);margin:0}
+#dashboard-main .dp-pp-go{
+  border:1px solid var(--wl-ece0be, #ECE0BE);background:var(--wl-fbf6e9, #FBF6E9);
+  color:var(--wl-8a6d22, #8a6d22);font:600 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.2px;
+  padding:7px 12px;border-radius:99px;cursor:pointer;white-space:nowrap;flex:none;
+}
+#dashboard-main .dp-pp-go:hover{background:var(--gold-bg);border-color:var(--gold)}
+#dashboard-main .dp-pp-go:disabled{opacity:.5;cursor:default}
+#dashboard-main .dp-pp-log{
+  max-height:420px;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+}
+#dashboard-main .dp-pp-hint{font-size:12.5px;color:#706a61;line-height:1.55}
+#dashboard-main .dp-pp-msg{font-size:13px;line-height:1.6;padding:10px 13px;border-radius:11px;max-width:88%}
+#dashboard-main .dp-pp-u{
+  align-self:flex-end;background:var(--gold);color:#1a1407;border-bottom-right-radius:3px;
+}
+#dashboard-main .dp-pp-a{
+  align-self:flex-start;background:#F6F4EE;color:#2A2826;border:1px solid #EFECE4;border-bottom-left-radius:3px;
+}
+#dashboard-main .dp-pp-think{opacity:.6;font-style:italic}
+#dashboard-main .dp-pp-bar{
+  display:flex;gap:8px;padding:10px 12px;border-top:1px solid #EFECE4;background:#fff;
+}
+#dashboard-main .dp-pp-in{
+  flex:1;resize:none;border:1px solid #E7E4DC;border-radius:9px;padding:9px 11px;
+  font:400 13px/1.4 'Inter',sans-serif;color:#2A2826;outline:none;max-height:140px;
+}
+#dashboard-main .dp-pp-in:focus{border-color:var(--gold)}
+#dashboard-main .dp-pp-send{
+  border:none;background:var(--gold);color:#1a1407;font:600 13px/1 'Inter',sans-serif;
+  padding:0 16px;border-radius:9px;cursor:pointer;
+}
+#dashboard-main .dp-pp-send:hover{filter:brightness(1.04)}
+#dashboard-main .dp-pp-send:disabled{opacity:.5;cursor:default}
+
+/* Die dunkle Fassung haengt im Cockpit an `.dp-theme-dark` am body -
+   nicht an --surface. Einzeln benannt, wie es CLAUDE.md verlangt. */
+body.dp-theme-dark #dashboard-main .dp-pp{background:#15140F;border-color:#2A2720}
+body.dp-theme-dark #dashboard-main .dp-pp-head{background:#1B1913;border-bottom-color:#2A2720}
+body.dp-theme-dark #dashboard-main .dp-pp-t{color:#EDE7DA}
+body.dp-theme-dark #dashboard-main .dp-pp-s{color:#8C8578}
+body.dp-theme-dark #dashboard-main .dp-pp-web{color:#B5AE9F}
+body.dp-theme-dark #dashboard-main .dp-pp-go{background:#211E17;border-color:#3A3529;color:var(--gold-hi)}
+body.dp-theme-dark #dashboard-main .dp-pp-hint{color:#8C8578}
+body.dp-theme-dark #dashboard-main .dp-pp-a{background:#1E1C15;border-color:#2F2B22;color:#E3DCCD}
+body.dp-theme-dark #dashboard-main .dp-pp-bar{background:#15140F;border-top-color:#2A2720}
+body.dp-theme-dark #dashboard-main .dp-pp-in{background:#1B1913;border-color:#3A3529;color:#EDE7DA}
+
+@media (max-width:900px){
+  #dashboard-main .dp-pp-head{gap:8px}
+  #dashboard-main .dp-pp-go{width:100%;order:9}
+  #dashboard-main .dp-pp-msg{max-width:96%}
+}
+
+/* v1705d - Schnellfragen unter dem Verlauf. Ein leeres Eingabefeld ist
+   eine Huerde: wer nicht weiss, was das Werkzeug kann, fragt es nicht. */
+#dashboard-main .dp-pp-chips{
+  display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;
+}
+#dashboard-main .dp-pp-chip{
+  border:1px solid #E7E4DC;background:#FBFAF6;color:#5C554E;
+  font:500 11.5px/1 'Inter',sans-serif;padding:7px 11px;border-radius:99px;
+  cursor:pointer;white-space:nowrap;
+}
+#dashboard-main .dp-pp-chip:hover{
+  border-color:var(--gold);color:#2A2826;background:var(--gold-bg);
+}
+body.dp-theme-dark #dashboard-main .dp-pp-chip{
+  border-color:#2F2B22;background:#1B1913;color:#B5AE9F;
+}
+body.dp-theme-dark #dashboard-main .dp-pp-chip:hover{
+  border-color:var(--gold);color:#EDE7DA;background:#221F17;
+}
+
+/* PP v2101b � WEG (c) FUER DIE ABZEICHEN PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+   Marcels Vorschlag trennt: Weg (a) fuer Zahlen und Tabellen, Weg (c)
+   fuer Abzeichen. Ein Abzeichen ist eine Pille, keine Zahl in einer
+   Spalte - dort traegt der dunkle Grund die Marke weiter, statt den Ton
+   zu verlieren. Genau wie `.ds2-tag` in v2089: Gold auf Tinte = 7,81.
+
+   Diese Regel steht NACH der Umhaengung auf --c-acc2-txt und gewinnt
+   deshalb: das Abzeichen bekommt seinen hellen Ton zurueck, aber auf
+   dunklem Grund. 10 Traeger gemessen (span.badge 7x, shr-stub-lab 3x). */
+#dashboard-main .badge,
+#dashboard-main .shr-stub-lab {
+  background: #1A1714 !important;
+  color: var(--wl-e8cc7a, #E8CC7A) !important;
+  border-color: color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 38%, transparent) !important;
+}
+
+/* ════ v2950 · PORTFOLIO-COCKPIT: SEIT DEM KAUF · BESTAND & ZIELBILD · VERMOEGENSBERICHT ════
+   Marcel 25.10.2026: „das bau doch mal richtig toll um". Alle Farben aus den
+   Cockpit-Tokens (--c-*), Gold nur als var(--wl-…); Statusfarben bleiben fest. */
+
+/* (1) Karte „Seit dem Kauf": drei Werte, ganze Zeile breit, Satz darunter */
+#dashboard-main #dp-overview-strip .ov-card.ov-seit{grid-column:span 2}
+#dashboard-main .ov-seit .ov-pair .ov-half{flex:1 1 0}
+#dashboard-main .ov-fuss{font:400 11px/1.45 Inter,system-ui,sans-serif;color:var(--c-mut);margin-top:10px;padding-top:8px;border-top:1px dashed var(--c-line)}
+#dashboard-main .sa-liste{background:var(--c-panel);border:1px solid var(--c-line);border-radius:14px;padding:6px 14px 8px}
+#dashboard-main .sa-kopf,#dashboard-main .sa-row{display:grid;grid-template-columns:minmax(0,1fr) auto 92px;gap:12px;align-items:center}
+#dashboard-main .sa-kopf{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mut);padding:8px 0;border-bottom:1px solid var(--c-line)}
+#dashboard-main .sa-kopf span:nth-child(n+2),#dashboard-main .sa-row span:nth-child(n+2){text-align:right}
+#dashboard-main .sa-row{padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent)}
+#dashboard-main .sa-row:last-child{border-bottom:0}
+#dashboard-main .sa-n{font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dashboard-main .sa-n small{display:block;font:400 10px 'JetBrains Mono',monospace;color:var(--c-mut);margin-top:2px}
+#dashboard-main .sa-s{font:600 13px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-ink);white-space:nowrap}
+#dashboard-main .sa-s i{font-style:normal;color:var(--c-mut);margin:0 3px}
+#dashboard-main .sa-d{font:700 11.5px 'JetBrains Mono',monospace;white-space:nowrap}
+#dashboard-main .sa-pos .sa-d,#dashboard-main .sa-pos .sa-s i{color:var(--c-greenl)}
+#dashboard-main .sa-neg .sa-d,#dashboard-main .sa-neg .sa-s i{color:var(--c-redl)}
+#dashboard-main .sa-neu .sa-d{color:var(--c-mut)}
+
+/* (2) Abschnitt 03 · Bestand & Zielbild */
+#dashboard-main .zb-wrap{margin:0 0 6px}
+#dashboard-main .zb-card{background:var(--c-panel);color:var(--c-ptext);border:1px solid var(--c-line);border-radius:16px;padding:16px 18px 14px}
+#dashboard-main .zb-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#dashboard-main .zb-zahl{font:400 13px/1.4 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .zb-zahl b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px}
+#dashboard-main .zb-kz{margin-left:auto;font:600 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accd-txt);border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 55%,transparent);border-radius:999px;padding:4px 10px;white-space:nowrap;cursor:help}
+#dashboard-main .zb-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#dashboard-main .zb-tile{border:1px solid var(--c-line);border-radius:12px;padding:11px 13px;background:linear-gradient(180deg,color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 6%,transparent),transparent 70%);min-width:0}
+#dashboard-main .zb-l{display:block;font:600 9px/1.2 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-pmut);margin-bottom:6px}
+#dashboard-main .zb-v{display:block;font:700 17px/1.15 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--c-ptext)}
+#dashboard-main .zb-v i{font-style:normal;color:var(--c-accd-txt);font-weight:500}
+#dashboard-main .zb-s{display:block;font:400 10px/1.35 'JetBrains Mono',monospace;color:var(--c-pmut);margin-top:5px}
+#dashboard-main .zb-pos{color:var(--c-greenl)}
+#dashboard-main .zb-neg{color:var(--c-redl)}
+#dashboard-main .zb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+#dashboard-main .zb-col{min-width:0}
+#dashboard-main .zb-br{margin-bottom:16px}
+#dashboard-main .zb-br-t{font:600 10px/1.3 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:8px}
+#dashboard-main .zb-br-row{display:grid;grid-template-columns:150px minmax(0,1fr) 112px;gap:10px;align-items:center;padding:5px 0}
+#dashboard-main .zb-br-l{font:500 12px/1.2 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .zb-br-track{position:relative;height:18px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 5%,transparent);border-radius:4px}
+#dashboard-main .zb-br-bar{position:absolute;top:0;bottom:0;border-radius:4px}
+#dashboard-main .zb-br-sum .zb-br-bar{background:#2A2727}
+#dashboard-main .zb-br-plus .zb-br-bar{background:var(--wl-e8cc7a, #E8CC7A);box-shadow:inset 0 0 0 1px var(--wl-b8932f, #b8932f)}
+#dashboard-main .zb-br-minus .zb-br-bar{background:repeating-linear-gradient(135deg,rgba(184,98,80,.55) 0 3px,rgba(184,98,80,.25) 3px 6px)}
+#dashboard-main .zb-br-ziel .zb-br-bar{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f))}
+#dashboard-main .zb-br-sum .zb-br-l,#dashboard-main .zb-br-ziel .zb-br-l{font-weight:700}
+#dashboard-main .zb-br-v{font:600 12px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--c-ptext)}
+#dashboard-main .zb-br-plus .zb-br-v{color:var(--c-greenl)}
+#dashboard-main .zb-br-minus .zb-br-v{color:var(--c-redl)}
+#dashboard-main .zb-o-b-leg,#dashboard-main .zb-o-z-leg{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:-1px;margin:0 2px}
+#dashboard-main .zb-o-b-leg{background:#2A2727}
+#dashboard-main .zb-o-z-leg{background:var(--wl-c9a84c, #C9A84C)}
+#dashboard-main .zb-objs{display:flex;flex-direction:column}
+#dashboard-main .zb-o{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 128px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 12%,transparent)}
+#dashboard-main .zb-o:last-child{border-bottom:0}
+#dashboard-main .zb-o-n{font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#dashboard-main .zb-o-n small{display:block;font:400 9.5px 'JetBrains Mono',monospace;color:var(--c-pmut);margin-top:2px;white-space:normal}   /* v2966e: 390 px schnitt „gerechnet am 25.10.2026“ nach „25“ ab */
+#dashboard-main .zb-o-g{min-width:0}
+#dashboard-main .zb-o-track{position:relative;display:block;height:12px;margin:0 5px}
+#dashboard-main .zb-o-track::before{content:"";position:absolute;left:0;right:0;top:5.5px;height:1px;background:var(--c-line)}
+#dashboard-main .zb-o-line{position:absolute;top:4.5px;height:3px;background:var(--wl-e8cc7a, #E8CC7A);border-radius:2px}
+#dashboard-main .zb-o-dot{position:absolute;top:1px;width:10px;height:10px;margin-left:-5px;border-radius:50%}
+#dashboard-main .zb-o-b{background:#2A2727}
+#dashboard-main .zb-o-z{background:var(--wl-c9a84c, #C9A84C);box-shadow:0 0 0 2px var(--c-panel)}
+#dashboard-main .zb-o-m{display:block;font:500 10.5px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-pmut);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dashboard-main .zb-o-m b{color:var(--c-greenl);font-weight:700}
+#dashboard-main .zb-o-w{text-align:right;font:700 12.5px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-ptext)}
+#dashboard-main .zb-o-wl{display:block;font:600 8.5px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--c-pmut);margin-bottom:2px}
+#dashboard-main .zb-o-w small{display:block;font:400 9.5px 'JetBrains Mono',monospace;color:var(--c-pmut);margin-top:2px}
+#dashboard-main .zb-ausw{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 7%,transparent);border-left:3px solid var(--wl-c9a84c, #C9A84C)}
+#dashboard-main .zb-ausw-t{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:6px}
+#dashboard-main .zb-ausw p{font:400 13px/1.55 Inter,system-ui,sans-serif;color:var(--c-ptext);margin:0 0 5px}
+#dashboard-main .zb-ausw p:last-child{margin-bottom:0}
+#dashboard-main .zb-fuss{font:400 10.5px/1.5 Inter,system-ui,sans-serif;color:var(--c-pmut);margin-top:10px}
+#dashboard-main .zb-text{font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--c-ptext);margin:8px 0 0}
+
+/* (3) Abschnitt 06 · Vermoegensbericht */
+#dashboard-main .vb-charts .vb-strip{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:var(--c-panel);border:1px solid var(--c-line);border-radius:15px;overflow:hidden}
+#dashboard-main .vb-k{padding:13px 16px;border-left:1px solid var(--c-line);min-width:0}
+#dashboard-main .vb-k:first-child{border-left:0}
+#dashboard-main .vb-kl{display:block;font:600 9px/1.2 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-pmut);margin-bottom:6px}
+#dashboard-main .vb-kv{display:block;font:700 19px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--c-ptext);white-space:nowrap}
+#dashboard-main .vb-kv.vb-gold{color:var(--c-accd-txt)}
+#dashboard-main .vb-kv.vb-pos,#dashboard-main .vb-pos{color:var(--c-greenl)}
+#dashboard-main .vb-kv.vb-neg,#dashboard-main .vb-neg{color:var(--c-redl)}
+#dashboard-main .vb-ks{display:block;font:400 9.5px/1.35 'JetBrains Mono',monospace;color:var(--c-pmut);margin-top:5px}
+#dashboard-main .vb-card .vb-body{margin-top:8px;min-width:0}
+#dashboard-main .vb-t{display:grid;grid-template-columns:1fr 1fr;gap:0}
+#dashboard-main .vb-side{min-width:0;padding:0 12px}
+#dashboard-main .vb-side:first-child{border-right:2px solid var(--c-ptext);padding-left:0}
+#dashboard-main .vb-side:last-child{padding-right:0}
+#dashboard-main .vb-sh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--c-ptext);padding-bottom:5px;margin-bottom:8px}
+#dashboard-main .vb-sh span{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c-ptext)}
+#dashboard-main .vb-sh b{font:700 14px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--c-ptext)}
+#dashboard-main .vb-col{height:150px;display:flex;flex-direction:column-reverse;border-radius:6px;overflow:hidden;gap:1px;background:var(--c-panel)}
+#dashboard-main .vb-seg{position:relative;min-height:1px;flex:0 0 auto}
+#dashboard-main .vb-seg span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:700 10px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#fff;white-space:nowrap}
+#dashboard-main .vb-seg-ek span{color:#2c2410}
+#dashboard-main .vb-list{list-style:none;margin:10px 0 0;padding:0;max-height:168px;overflow:auto}
+#dashboard-main .vb-list li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;padding:3px 0;font:400 11.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .vb-list li i{width:10px;height:10px;border-radius:2px}
+#dashboard-main .vb-ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dashboard-main .vb-lv{font:600 11px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dashboard-main .vb-list li.vb-sum{grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--c-line);margin-top:4px;padding-top:6px;font-weight:600}
+#dashboard-main .vb-hin{font:400 11px/1.45 Inter,system-ui,sans-serif;color:var(--c-pmut);margin-top:9px}
+#dashboard-main .vb-objs{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
+#dashboard-main .vb-o{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 104px;gap:10px;align-items:center;padding:4px 0}
+#dashboard-main .vb-on{font:500 11.5px/1.25 Inter,system-ui,sans-serif;color:var(--c-ptext);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#dashboard-main .vb-on small{display:block;font:400 9px 'JetBrains Mono',monospace;color:var(--c-pmut);overflow:hidden;text-overflow:ellipsis}
+#dashboard-main .vb-ob{display:flex;height:14px;border-radius:3px;overflow:hidden;min-width:0}
+#dashboard-main .vb-ob span{display:block;height:100%;flex:0 0 auto}
+#dashboard-main .vb-ob .vb-ueb{background:repeating-linear-gradient(135deg,rgba(184,98,80,.6) 0 3px,rgba(184,98,80,.2) 3px 6px)}
+#dashboard-main .vb-ov{text-align:right;font:600 11.5px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-ptext);white-space:nowrap}
+#dashboard-main .vb-ov small{display:block;font-size:9.5px;font-weight:500}
+#dashboard-main .vb-ort{margin-top:12px;padding-top:10px;border-top:1px dashed var(--c-line)}
+#dashboard-main .vb-ort-t{font:600 9.5px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-pmut);margin-bottom:6px}
+#dashboard-main .vb-ort-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:1px}
+#dashboard-main .vb-ort-bar span{display:block;height:100%}
+#dashboard-main .vb-ort-leg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font:400 11px Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .vb-ort-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#dashboard-main .vb-ort-leg b{font:600 10.5px 'JetBrains Mono',monospace;margin-left:3px}
+#dashboard-main .vb-charts .vb-fuss{grid-column:1/-1;font:400 10.5px/1.5 Inter,system-ui,sans-serif;color:var(--c-mut);padding:0 4px}
+#dashboard-main .vb-charts .chart .chart-box.tall{height:230px}
+
+@media (max-width:1100px){
+  #dashboard-main .vb-charts .vb-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #dashboard-main .vb-k:nth-child(4){border-left:0}
+  #dashboard-main .vb-k:nth-child(n+4){border-top:1px solid var(--c-line)}
+  #dashboard-main .zb-grid{grid-template-columns:1fr}
+  #dashboard-main .zb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  #dashboard-main #dp-overview-strip .ov-card.ov-seit{grid-column:1/-1}
+  #dashboard-main .sa-kopf,#dashboard-main .sa-row{grid-template-columns:minmax(0,1fr) auto 64px;gap:8px}
+  #dashboard-main .zb-card{padding:13px 12px}
+  #dashboard-main .zb-kz{margin-left:0}
+  #dashboard-main .zb-v{font-size:15px}
+  #dashboard-main .zb-br-row{grid-template-columns:96px minmax(0,1fr) 82px;gap:6px}
+  #dashboard-main .zb-br-l{font-size:11px}
+  #dashboard-main .zb-br-v{font-size:10.5px}
+  #dashboard-main .zb-o{grid-template-columns:minmax(0,1fr) 104px;gap:4px 10px}
+  #dashboard-main .zb-o-g{grid-column:1/-1;grid-row:2}
+  #dashboard-main .vb-charts .vb-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard-main .vb-k{border-left:0;border-top:1px solid var(--c-line);padding:10px 12px}
+  #dashboard-main .vb-k:nth-child(-n+2){border-top:0}
+  #dashboard-main .vb-k:nth-child(even){border-left:1px solid var(--c-line)}
+  #dashboard-main .vb-kv{font-size:16px}
+  #dashboard-main .vb-t{grid-template-columns:1fr}
+  #dashboard-main .vb-side{padding:0}
+  #dashboard-main .vb-side:first-child{border-right:0;margin-bottom:14px}
+  #dashboard-main .vb-col{height:110px}
+  #dashboard-main .vb-o{grid-template-columns:minmax(0,1fr) 96px;gap:3px 8px}
+  #dashboard-main .vb-ob{grid-column:1/-1;grid-row:2}
+  #dashboard-main .vb-charts .chart .chart-box.tall{height:210px}
+}
+
+/* ════ v2951 · COCKPIT NEU: EINFACH | GENAU · ERKLAERUNGEN · EINKLAPPEN · GESAMTBEWERTUNG ════ */
+
+/* Erklaertexte unter Karten und Charts */
+#dashboard-main .cp-erkl{font:400 12px/1.55 Inter,system-ui,sans-serif;color:var(--c-pmut);margin:10px 2px 0}
+#dashboard-main .cp-erkl b{color:var(--c-ptext);font-weight:600}
+#dashboard-main .cp-erkl-top{margin:0 0 14px;color:var(--c-ptext)}
+#dashboard-main .vb-charts .vb-strip-erkl{grid-column:1/-1;margin:-4px 4px 2px}
+
+/* Umschalter Einfach | Genau */
+#dashboard-main .cp-ansicht{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:18px 4px 14px;padding:12px 16px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-panel)}
+#dashboard-main .cp-ans-t{flex:1 1 300px;min-width:0;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .cp-ans-t>b{display:block;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:3px}
+#dashboard-main .cp-ans-t span b{color:var(--c-ptext)}
+#dashboard-main .cp-ans-sw{display:inline-flex;padding:3px;border-radius:999px;background:#1A1714;gap:2px}
+#dashboard-main .cp-ans-sw button{border:0;background:transparent;color:#cfc6b3;font:600 12.5px Inter,system-ui,sans-serif;padding:8px 20px;border-radius:999px;cursor:pointer;min-height:36px}
+#dashboard-main .cp-ans-sw button.on{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));color:#2c2410}
+#dashboard-main .stage.cp-einfach .cp-sek[data-cp="genau"]{display:none}
+#dashboard-main .stage.cp-genau .cp-nur-einfach{display:none}
+
+/* Kernaussagen (Einfach) */
+#dashboard-main .ke-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 6px}
+#dashboard-main .ke-k{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;background:var(--c-panel);border:1px solid var(--c-line);border-radius:16px;padding:16px 18px;cursor:pointer;font:inherit;color:var(--c-ptext);min-width:0;transition:border-color .15s,box-shadow .15s}
+#dashboard-main .ke-k:hover{border-color:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 60%,transparent);box-shadow:0 6px 22px -14px rgba(0,0,0,.35)}
+#dashboard-main .ke-t{font:700 9.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c-accd-txt)}
+#dashboard-main .ke-v{font:700 26px/1.1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--c-ptext)}
+#dashboard-main .ke-v.ke-pos{color:var(--c-greenl)}#dashboard-main .ke-v.ke-neg{color:var(--c-redl)}#dashboard-main .ke-v.ke-gold{color:var(--c-accd-txt)}
+#dashboard-main .ke-c{font:500 11px/1.35 'JetBrains Mono',monospace;color:var(--c-pmut)}
+#dashboard-main .ke-s{font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--c-ptext);margin-top:4px}
+#dashboard-main .ke-mehr{margin-top:auto;padding-top:6px;font:600 11px Inter,system-ui,sans-serif;color:var(--c-accd-txt)}
+#dashboard-main .ke-fuss{margin:8px 4px 0}
+
+/* Abschnitte einklappen */
+#dashboard-main .cp-sek>.sl{cursor:pointer;user-select:none}
+#dashboard-main .cp-sek>.sl:focus-visible{outline:2px solid var(--wl-b8932f, #b8932f);outline-offset:2px}
+#dashboard-main .cp-chev{margin-left:auto;width:22px;height:22px;flex:0 0 22px;border-radius:6px;background:rgba(44,36,16,.85);position:relative}
+#dashboard-main .cp-chev::before{content:"";position:absolute;left:7px;top:6px;width:6px;height:6px;border-right:2px solid var(--wl-e8cc7a, #E8CC7A);border-bottom:2px solid var(--wl-e8cc7a, #E8CC7A);transform:rotate(45deg);transition:transform .15s}
+#dashboard-main .cp-sek.cp-zu .cp-chev::before{transform:rotate(-45deg);left:6px;top:7px}
+#dashboard-main .cp-sek.cp-zu>:not(:first-child){display:none!important}
+
+/* Gesamtbewertung */
+#dashboard-main #dp-gesamtbew{margin-top:13px}
+#dashboard-main .gb-wrap{background:var(--c-panel);border:1px solid var(--c-line);border-radius:16px;padding:14px 16px}
+#dashboard-main .gb-kopf{font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:var(--c-pmut);margin-bottom:12px}
+#dashboard-main .gb-kopf>b{font:700 14px 'Space Grotesk',sans-serif;color:var(--c-ptext)}
+#dashboard-main .gb-hin{display:inline-block;margin-left:6px;font:600 9.5px 'JetBrains Mono',monospace;color:var(--c-accd-txt);border:1px solid var(--c-line);border-radius:999px;padding:2px 8px}
+#dashboard-main .gb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#dashboard-main .gb-k{border:1px solid var(--c-line);border-radius:12px;padding:12px 14px;min-width:0;background:linear-gradient(180deg,color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 5%,transparent),transparent 60%)}
+#dashboard-main .gb-t{display:flex;align-items:center;gap:8px;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:8px}
+#dashboard-main .gb-t span{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:#2c2410;color:var(--wl-e8cc7a, #E8CC7A);font-size:10px;letter-spacing:0}
+#dashboard-main .gb-z{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent)}
+#dashboard-main .gb-l{font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext);min-width:0}
+#dashboard-main .gb-l small{display:block;font:400 9.5px 'JetBrains Mono',monospace;color:var(--c-pmut);margin-top:1px}
+#dashboard-main .gb-v{font:600 13px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-ptext);white-space:nowrap}
+#dashboard-main .gb-z.gb-sum{border-top:1.5px solid var(--c-ptext);border-bottom:0;margin-top:2px}
+#dashboard-main .gb-z.gb-sum .gb-l,#dashboard-main .gb-z.gb-sum .gb-v{font-weight:700}
+#dashboard-main .gb-z.gb-sub .gb-l{padding-left:12px;color:var(--c-pmut);font-size:11.5px}
+#dashboard-main .gb-z.gb-sub .gb-v{color:var(--c-pmut);font-size:12px}
+/* v2953 · fehlende Objekte sichtbar, Bewertung je Objekt */
+#dashboard-main .gb-fehlt-box{margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,#D8564C 45%,transparent);background:color-mix(in srgb,#D8564C 9%,transparent);font:400 12px/1.5 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .gb-fehlt-box b{color:#D8564C}
+#dashboard-main .gb-tab{margin-top:14px;border:1px solid var(--c-line);border-radius:12px;padding:10px 14px}
+#dashboard-main .gb-tab summary{cursor:pointer;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--c-accd-txt)}
+#dashboard-main .gb-tab-scroll{overflow-x:auto;margin-top:8px}
+#dashboard-main .gb-tab table{width:100%;border-collapse:collapse;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .gb-tab th{text-align:right;font:600 10px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--c-pmut);padding:6px 8px;border-bottom:1px solid var(--c-line);white-space:nowrap}
+#dashboard-main .gb-tab td{text-align:right;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent);white-space:nowrap;vertical-align:top}
+#dashboard-main .gb-tab th:first-child,#dashboard-main .gb-tab td:first-child{text-align:left;white-space:normal;min-width:150px}
+#dashboard-main .gb-tab td small{display:block;font-size:11px;color:var(--c-pmut)}
+#dashboard-main .gb-tab td small.gb-pos,#dashboard-main .gb-tab b.gb-pos{color:#3FA56C}
+#dashboard-main .gb-tab td small.gb-neg,#dashboard-main .gb-tab b.gb-neg{color:#D8564C}
+#dashboard-main .gb-tab tr.gb-fehlt td:first-child{border-left:3px solid #D8564C;padding-left:8px}
+
+/* Bestand & Zielbild: Zusaetze */
+#dashboard-main .zb-te{display:block;font:400 10.5px/1.4 Inter,system-ui,sans-serif;color:var(--c-pmut);margin-top:6px}
+#dashboard-main .zb-br-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dashboard-main .zb-br-ab{font:600 8.5px 'JetBrains Mono',monospace;letter-spacing:.04em;text-transform:none;color:var(--c-pmut);border:1px dashed var(--c-line);border-radius:999px;padding:2px 7px;cursor:help}
+#dashboard-main .zb-br-gek{border-top-left-radius:0!important;border-bottom-left-radius:0!important}
+#dashboard-main .zb-br-gek::before{content:"";position:absolute;left:-1px;top:-2px;bottom:-2px;width:7px;background:linear-gradient(135deg,var(--c-panel) 25%,transparent 25%) 0 0/7px 7px,linear-gradient(45deg,var(--c-panel) 25%,transparent 25%) 0 0/7px 7px}
+#dashboard-main .zb-o-bar{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent);overflow:hidden}
+#dashboard-main .zb-o-bar span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C))}
+#dashboard-main .zb-btn{border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 55%,transparent);background:transparent;color:var(--c-accd-txt);font:600 11.5px Inter,system-ui,sans-serif;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap;min-height:32px}
+#dashboard-main .zb-btn:hover{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent)}
+#dashboard-main .zb-btn-gold{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));color:#2c2410;border-color:transparent}
+#dashboard-main .zb-gr,#dashboard-main .zb-abgl{margin-top:14px;padding-top:12px;border-top:1px dashed var(--c-line)}
+#dashboard-main .zb-gr-t{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:6px}
+#dashboard-main .zb-abgl p{font:400 12.5px/1.55 Inter,system-ui,sans-serif;color:var(--c-ptext);margin:0}
+#dashboard-main .zb-gr-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent)}
+#dashboard-main .zb-gr-row:last-child{border-bottom:0}
+#dashboard-main .zb-gr-n{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dashboard-main .zb-gr-g{font:400 12px/1.4 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .zb-neu{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--c-line);font:400 12px/1.5 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .zb-neu b{color:var(--c-ptext)}
+#dashboard-main .zb-ausw-pp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+#dashboard-main .zb-ausw-pp span{font:400 10.5px 'JetBrains Mono',monospace;color:var(--c-pmut)}
+
+/* Portfolio-Pilot im Slot */
+#dashboard-main #dp-pp-slot{margin:14px 0 0}
+#dashboard-main #dp-pp-slot .dp-pp{margin:0}
+#dashboard-main .dp-pp-kosten{font:400 11px/1.45 Inter,system-ui,sans-serif;color:#7A7370;padding:8px 16px 0}
+#dashboard-main .dp-pp-pruef{margin:6px 0 2px;padding:8px 11px;border-radius:9px;font:400 11.5px/1.45 Inter,system-ui,sans-serif;background:rgba(63,165,108,.08);border:1px solid rgba(63,165,108,.35);color:#2f5f45}
+#dashboard-main .dp-pp-pruef.dp-pp-pruef-warn{background:rgba(184,98,80,.08);border-color:rgba(184,98,80,.4);color:#7d4038}
+
+/* Gesamt-Projektion Tabelle | Chart */
+#dashboard-main .pj-sw{margin-left:auto;display:inline-flex;padding:2px;border-radius:999px;border:1px solid var(--c-line);gap:2px}
+#dashboard-main .pj-sw button{border:0;background:transparent;color:var(--c-pmut);font:600 11px 'JetBrains Mono',monospace;padding:5px 12px;border-radius:999px;cursor:pointer;min-height:30px}
+#dashboard-main .pj-sw button.on{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 60%,var(--wl-b8932f, #b8932f));color:#2c2410}
+#dashboard-main .proj .pj-chart{display:none;padding:12px 16px 14px}
+#dashboard-main .proj.pj-chart-an .pj-chart{display:block}
+#dashboard-main .proj.pj-chart-an .pw{display:none}
+#dashboard-main .pj-box{position:relative;height:340px}
+
+@media (max-width:1100px){
+  #dashboard-main .ke-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard-main .gb-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  #dashboard-main .cp-ansicht{padding:11px 12px;gap:10px}
+  #dashboard-main .cp-ans-sw{width:100%}
+  #dashboard-main .cp-ans-sw button{flex:1 1 0}
+  #dashboard-main .ke-grid{grid-template-columns:1fr}
+  #dashboard-main .ke-v{font-size:22px}
+  #dashboard-main .zb-gr-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  #dashboard-main .zb-gr-g{grid-column:1/-1;grid-row:2}
+  #dashboard-main .pj-box{height:280px}
+  #dashboard-main .proj .ph{flex-wrap:wrap}
+}
+#dashboard-main .zb-neu-btn{margin-top:4px;border:0;background:none;color:var(--c-accd-txt);font:600 10.5px Inter,system-ui,sans-serif;cursor:pointer;padding:2px 0;text-decoration:underline;min-height:24px}
+#dashboard-main .zb-o-hin{display:block;font:400 10px/1.35 Inter,system-ui,sans-serif;color:var(--c-pmut);margin-top:3px;white-space:normal}
+#dashboard-main .proj.pj-chart-an .dptk-schalter{display:none!important}   /* v2951c: Spalten-Schalter der Tabellen-Karten gehoert zur Tabelle */
+
+/* v3216 · W-3 Entwicklungspartner: Score-Balken kuerzer, rechts eine
+   Kennzahl-Spalte (#dp-hero-kz). Farben nur ueber die Hero-Variablen
+   (--c-ptext/--c-pmut/--c-line, Statusfarben --c-greenl/--c-redl). */
+#dashboard-main .hbars{flex:1 1 0;min-width:0}
+#dashboard-main .hkz{flex:0 0 clamp(250px,36%,340px);min-width:0;border-left:2px dashed var(--c-line);padding-left:18px;display:flex;flex-direction:column;gap:5px;justify-content:center}
+#dashboard-main .hkz .ttl{font-family:var(--head-font);font-weight:600;font-size:13px;color:var(--c-ptext);margin-bottom:3px}
+#dashboard-main .hkz .ttl em{font-style:normal;font-family:'JetBrains Mono';font-size:9px;color:var(--c-pmut);margin-left:6px;text-transform:uppercase;letter-spacing:.06em}
+#dashboard-main .hkz .kz-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:'JetBrains Mono';font-size:11px;cursor:help;min-width:0}
+#dashboard-main .hkz .kz-l{color:var(--c-ptext);min-width:0;overflow-wrap:anywhere}
+#dashboard-main .hkz .kz-l small{font-size:9px;color:var(--c-pmut);margin-left:5px}
+#dashboard-main .hkz .kz-r.kz-2 .kz-l small{display:block;margin:1px 0 0}
+#dashboard-main .hkz .kz-v{font-weight:700;color:var(--c-ptext);white-space:nowrap;text-align:right}
+#dashboard-main .hkz .pos{color:var(--c-greenl)}
+#dashboard-main .hkz .neg{color:var(--c-redl)}
+#dashboard-main .hkz .kz-sep{font-family:'JetBrains Mono';font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--c-pmut);border-top:1px solid var(--c-line);padding-top:6px;margin-top:3px}
+#dashboard-main .hkz .kz-det{margin-top:4px;font-family:Inter,system-ui,sans-serif;font-size:11px;color:var(--c-pmut)}
+#dashboard-main .hkz .kz-det summary{cursor:pointer;font-family:'JetBrains Mono';font-size:9.5px;color:var(--c-accd-txt);overflow-wrap:anywhere}
+#dashboard-main .hkz .kz-det ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+#dashboard-main .hkz .kz-det li{display:flex;justify-content:space-between;gap:8px;min-width:0}
+#dashboard-main .hkz .kz-on{color:var(--c-ptext);min-width:0;overflow-wrap:anywhere}
+#dashboard-main .hkz .kz-on small,#dashboard-main .hkz .kz-ow small{display:block;font-size:9.5px;color:var(--c-pmut)}
+#dashboard-main .hkz .kz-ow small.pos{color:var(--c-greenl)}
+#dashboard-main .hkz .kz-ow small.neg{color:var(--c-redl)}
+#dashboard-main .hkz .kz-ow{text-align:right;white-space:nowrap;color:var(--c-ptext);font-family:'JetBrains Mono';font-size:10.5px}
+#dashboard-main .hkz .kz-det p{margin:7px 0 0;font-size:10.5px;line-height:1.45}
+#dashboard-main .bar .bt .n.hinfo{cursor:help}
+#dashboard-main .bar .bt .n.hinfo::after{content:'i';display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;margin-left:6px;border-radius:50%;border:1px solid var(--c-pmut);color:var(--c-pmut);font:700 8.5px/1 'JetBrains Mono';vertical-align:1px}
+@media(max-width:880px){
+  #dashboard-main .hkz{flex:1 1 auto;border-left:none;padding-left:0;border-top:2px dashed var(--c-line);padding-top:14px}
+}
+@media(max-width:420px){
+  #dashboard-main .hkz .kz-r{font-size:10.5px;gap:8px}
+  #dashboard-main .hkz .kz-ow{white-space:normal}
+}
+
+/* ════ v3227 · Portfolio-Cockpit wie der Reiter Objekt ════
+   Marcel 08.11.2026: „Kennzahlen und auch die Gesamtbewertung einfacher
+   darstellen … Bestand und Zielbild … alles im Design und Stil wie im Tab
+   Objekt". Karten wie .card/.ct-pro im Reiter Objekt (weiss, feiner Rahmen,
+   Kopf in kleinen Versalien mit Gold-Linie), Gold nur als Akzent und nur
+   ueber var(--wl-*). Gruen/Rot bleiben Statusfarben (--c-greenl/--c-redl).
+   Zwei IDs im Selektor beim Score, weil die Altregeln der Bordkarte
+   (.stage.fc9 .hero, .hgate, .hbody) ein ID + drei Klassen tragen. */
+#dashboard-main .cpk{background:var(--c-panel);color:var(--c-ptext);border:1px solid var(--border,#E0DBD3);border-radius:12px;padding:18px 20px;box-shadow:0 2px 12px rgba(42,39,39,.08);margin-bottom:14px;min-width:0}
+#dashboard-main .cpk-h{display:flex;align-items:center;gap:10px;font:700 11.5px/1.3 'Inter',system-ui,sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 60%,#120e05);margin:0 0 14px;padding:0 0 10px;min-width:0}
+#dashboard-main .cpk-h::after{content:"";order:1;flex:1 1 24px;height:1px;background:linear-gradient(90deg,var(--wl-f5ecd0, #f5ecd0),transparent);margin-left:4px}
+#dashboard-main .cpk-h em{order:2;font:500 10px/1.3 'JetBrains Mono',monospace;font-style:normal;text-transform:none;letter-spacing:.02em;color:var(--c-pmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
+#dashboard-main .cpk-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 22px;width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#fff,var(--wl-f5ecd0, #f5ecd0));border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 40%,transparent);color:var(--wl-c9a84c, #C9A84C)}
+#dashboard-main .cpk-ico svg{display:block}
+#dashboard-main .cpk-g{font:600 9.5px/1.3 'JetBrains Mono',monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--c-pmut);margin:14px 0 6px}
+#dashboard-main .cpk-h + .cpk-g{margin-top:0}
+#dashboard-main .cpk-det{margin-top:12px;border-top:1px solid var(--border,#E0DBD3);padding-top:10px}
+#dashboard-main .cpk-det > summary{cursor:pointer;font:600 10px/1.4 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accd-txt);overflow-wrap:anywhere}
+#dashboard-main .cpk-det > p{margin:8px 0 0;font:400 12px/1.5 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+
+/* 01 · Portfolio Score: v3234 zurueck zur Bordkarte von vor v3227 (Regeln oben,
+   .hero/.hgate/.hbars/.hpass). Hier stand die schlichte Karte .cp-hero/.cps-*. */
+
+/* 02 · Kennzahlen */
+#dashboard-main #dp-overview-strip.cp-kz-wrap{display:block !important;margin-bottom:0}
+#dashboard-main .cpt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:8px}/* v3230: auto-fit, sonst blieb rechts ein Drittel leer */
+#dashboard-main .cpt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid var(--border,#E0DBD3);border-radius:10px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 3%,var(--c-panel))}
+#dashboard-main .cpt-l{font:600 10px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c-pmut)}
+#dashboard-main .cpt-v{font:700 17px/1.2 'Space Grotesk',sans-serif;color:var(--c-ptext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dashboard-main .cpt-v.pos{color:var(--c-greenl)}
+#dashboard-main .cpt-v.neg{color:var(--c-redl)}
+#dashboard-main .cpt-v.mid{color:var(--c-accd-txt)}
+#dashboard-main .cpt-s{font:400 10.5px/1.35 Inter,system-ui,sans-serif;color:var(--c-pmut);overflow-wrap:anywhere}
+#dashboard-main .cpt-click{cursor:pointer}
+#dashboard-main .cpt-click:hover,#dashboard-main .cpt-click:focus-visible{border-color:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 55%,transparent);outline:none}
+#dashboard-main .cpt-lock{grid-column:span 2;justify-content:center}
+#dashboard-main .kz-liste{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+#dashboard-main .kz-liste li{display:flex;justify-content:space-between;gap:8px;min-width:0;font:400 12px/1.35 Inter,system-ui,sans-serif}
+#dashboard-main .kz-liste .kz-on{color:var(--c-ptext);min-width:0;overflow-wrap:anywhere}
+#dashboard-main .kz-liste small{display:block;font-size:10px;color:var(--c-pmut)}
+#dashboard-main .kz-liste .kz-ow{text-align:right;white-space:nowrap;color:var(--c-ptext);font:500 11.5px 'JetBrains Mono',monospace}
+#dashboard-main .kz-liste small.pos{color:var(--c-greenl)}
+#dashboard-main .kz-liste small.neg{color:var(--c-redl)}
+#dashboard-main .cp-seit .cp-seit-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:400 13px Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .cp-seit .cp-seit-z b{font:700 18px 'Space Grotesk',sans-serif;margin-right:3px}
+#dashboard-main .cp-seit .cp-seit-z .pos b{color:var(--c-greenl)}
+#dashboard-main .cp-seit .cp-seit-z .neg b{color:var(--c-redl)}
+#dashboard-main .cp-seit .cp-seit-z small{flex:0 0 100%;font-size:11px;color:var(--c-pmut)}
+#dashboard-main .cp-seit .sa-liste{margin-top:10px}
+
+/* 02 · Gesamtbewertung (Investiert · Bilanz · Bewertung) */
+#dashboard-main .cpk.gb-wrap{border:1px solid var(--border,#E0DBD3);border-radius:12px;padding:18px 20px}
+#dashboard-main .cpk .gb-k{background:transparent;border:1px solid var(--border,#E0DBD3);border-radius:10px;padding:12px 14px}
+#dashboard-main .cpk .gb-hin{display:block;margin:-6px 0 10px;border:0;padding:0}
+#dashboard-main .cpk .gb-pos{color:var(--c-greenl)}
+#dashboard-main .cpk .gb-neg{color:var(--c-redl)}
+
+/* 03 · Bestand & Zielbild */
+#dashboard-main .cpk.zb-card{border:1px solid var(--border,#E0DBD3);border-radius:12px;padding:18px 20px}
+#dashboard-main .zb-card > .zb-zahl{margin:-4px 0 12px}
+#dashboard-main .zb-vgl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#dashboard-main .zb-vgl{width:100%;border-collapse:collapse;font:400 12.5px/1.35 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .zb-vgl th,#dashboard-main .zb-vgl td{padding:8px 10px;border-bottom:1px solid var(--border,#E0DBD3);text-align:right;vertical-align:top}
+#dashboard-main .zb-vgl thead th{font:600 9.5px/1.3 'JetBrains Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--c-pmut);border-bottom-color:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 35%,transparent)}
+#dashboard-main .zb-vgl th[scope="row"]{text-align:left;font-weight:600}
+#dashboard-main .zb-vgl th[scope="row"] small{display:block;font-weight:400;font-size:10.5px;color:var(--c-pmut)}
+#dashboard-main .zb-vgl td{font:500 12px 'JetBrains Mono',monospace;white-space:nowrap}
+#dashboard-main .zb-vgl tbody tr:last-child th,#dashboard-main .zb-vgl tbody tr:last-child td{border-bottom:0}
+#dashboard-main .zb-det-satz{margin:8px 0 0;font:400 12px/1.5 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .zb-liste{display:flex;flex-direction:column;margin-top:6px}
+#dashboard-main .zb-zl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 10%,transparent)}
+#dashboard-main .zb-zl:last-child{border-bottom:0}
+#dashboard-main .zb-det[data-zb="unv"] .zb-zl{grid-template-columns:minmax(0,1fr) auto auto}
+#dashboard-main .zb-zl-kopf{font:600 9px/1.3 'JetBrains Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--c-pmut)}
+#dashboard-main .zb-zl-n{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#dashboard-main .zb-zl-n small{display:block;font-weight:400;font-size:10px;color:var(--c-pmut)}
+#dashboard-main .zb-zl-w,#dashboard-main .zb-zl-z{font:500 11.5px 'JetBrains Mono',monospace;color:var(--c-ptext);min-width:0;overflow-wrap:anywhere}
+#dashboard-main .zb-zl-z{text-align:right}
+#dashboard-main .zb-zl-z.zb-pos{color:var(--c-greenl)}
+#dashboard-main .zb-zl-z.zb-neg{color:var(--c-redl)}
+
+@media(max-width:640px){
+  #dashboard-main .cpk,#dashboard-main .cpk.gb-wrap,#dashboard-main .cpk.zb-card{padding:14px 12px}
+  #dashboard-main .cpk-h em{display:none}
+  #dashboard-main .cpt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard-main .cpt{padding:9px 10px}
+  #dashboard-main .cpt-v{font-size:15px}
+  #dashboard-main .cpt-lock{grid-column:1/-1}
+  #dashboard-main .zb-vgl th,#dashboard-main .zb-vgl td{padding:7px 5px}
+  #dashboard-main .zb-vgl td{font-size:11px}
+  #dashboard-main .zb-zl,#dashboard-main .zb-det[data-zb="unv"] .zb-zl{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "w z";row-gap:3px}
+  #dashboard-main .zb-zl > :nth-child(1){grid-area:n}
+  #dashboard-main .zb-zl > :nth-child(2){grid-area:w}
+  #dashboard-main .zb-zl > :nth-child(3){grid-area:z}
+  #dashboard-main .zb-zl > :nth-child(4){grid-area:b}
+  #dashboard-main .zb-det[data-zb="unv"] .zb-zl > :nth-child(3){grid-area:b}
+  #dashboard-main .zb-zl-kopf{display:none}
+}
+
+/* ════ v3234 · Portfolio-Cockpit (Marcel 09.11.2026) ════
+   Bordkarte des Scores wie vor v3227 (Regeln oben); hier nur, was neu ist:
+   01 zwei Scores unter dem Gesamtscore, 02 Tabelle je Objekt in „Wie wird
+   gerechnet?", 03 Zielbild-Tabelle je Objekt. Gold nur ueber var(--wl-*),
+   Gruen/Rot sind Statusfarben (--c-greenl/--c-redl). */
+
+/* 01 · Zwei Scores (Einstellung „Zwei Scores: Investment + Finanzierung")
+   v3254: Hier standen die Regeln .hzwei/.hz-* (v3234 Kleinringe, v3248 Bereichsbalken). Die
+   Zwei-Score-Ansicht kommt jetzt aus dpsh-score-hero.js (DealPilotScoreHero.zweiAnsicht, CSS .dpz-*
+   dort) - dieselbe wie im Reiter Bewertung. Der Kartenrahmen der Bordkarte entfaellt dann. */
+#dashboard-main #dp-pscore-hero.hz-dpz{display:block;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+
+/* 02 · Gesamtbewertung: Tabelle je Objekt jetzt im eingeklappten Block */
+#dashboard-main .gb-wie > summary{font-weight:500;color:var(--c-pmut)}
+#dashboard-main .gb-wie[open] > summary{color:var(--c-accd-txt)}
+#dashboard-main .gb-wie .gb-tab{margin-top:10px}
+#dashboard-main .gb-tab-t{font:700 10px 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--c-accd-txt)}
+
+/* 03 · Zielbild je Objekt (Vorbild: Tafel der Pilot-Analyse, Reiter-Objekt-Optik) */
+#dashboard-main .zb-ot{margin-top:16px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 35%,transparent)}
+#dashboard-main .zb-ot-t{font:600 10px/1.3 'JetBrains Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--c-ptext);margin-bottom:8px}
+#dashboard-main .zb-ot-t em{font-style:normal;font-weight:400;text-transform:none;letter-spacing:.02em;color:var(--c-pmut);margin-left:8px}
+#dashboard-main .zb-ot-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+#dashboard-main .zb-ot-tab{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0;font:500 12px/1.35 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--c-ptext)}
+#dashboard-main .zb-ot-tab th,#dashboard-main .zb-ot-tab td{padding:7px 9px;text-align:right;white-space:nowrap;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 12%,transparent)}
+#dashboard-main .zb-ot-tab thead th{font:600 10px/1.3 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c-pmut);vertical-align:bottom;border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 45%,transparent)}
+#dashboard-main .zb-ot-tab thead tr.zb-ot-g th[colspan]{text-align:center;color:var(--c-ptext);border-bottom:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 60%,transparent)}
+#dashboard-main .zb-ot-tab thead th small{display:block;font-weight:400;letter-spacing:.02em;text-transform:none;font-size:10px}
+#dashboard-main .zb-ot-tab tr.zb-ot-g > th:first-child,#dashboard-main .zb-ot-tab tbody th,#dashboard-main .zb-ot-tab tfoot th{position:sticky;left:0;z-index:1;background:var(--c-panel);text-align:left;white-space:normal;min-width:150px;max-width:220px;box-shadow:1px 0 0 color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 20%,transparent)}
+#dashboard-main .zb-ot-tab tbody th,#dashboard-main .zb-ot-tab tfoot th{font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .zb-ot-tab tbody th small,#dashboard-main .zb-ot-tab tfoot th small{display:block;font-weight:400;font-size:10.5px;color:var(--c-pmut)}
+#dashboard-main .zb-ot-tab td small{display:block;font:400 10px/1.35 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .zb-ot-tab td.zb-ot-gl{color:var(--c-pmut)}
+#dashboard-main .zb-ot-tab .zb-ot-abw{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 5%,transparent)}
+#dashboard-main .zb-ot-tab td.zb-pos{color:var(--c-greenl)}
+#dashboard-main .zb-ot-tab td.zb-neg{color:var(--c-redl)}
+#dashboard-main .zb-ot-tab td.zb-pos small,#dashboard-main .zb-ot-tab td.zb-neg small{color:inherit;opacity:.85}
+#dashboard-main .zb-ot-tab tr.zb-ot-unv th,#dashboard-main .zb-ot-tab tr.zb-ot-unv td{color:var(--c-pmut);font-style:italic}
+#dashboard-main .zb-ot-tab tfoot th,#dashboard-main .zb-ot-tab tfoot td{font-weight:700;border-top:1.5px solid var(--c-ptext);border-bottom:0}
+#dashboard-main .zb-ot-tab tfoot td small{font-weight:400}
+#dashboard-main .zb-ot-tab td.zb-ot-akt{padding-top:2px}
+#dashboard-main .zb-ot-tab td.zb-ot-akt .zb-neu-btn{white-space:nowrap}
+#dashboard-main .zb-ot-tab tbody tr:hover th,#dashboard-main .zb-ot-tab tbody tr:hover td{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 7%,var(--c-panel))}
+
+@media(max-width:640px){
+  #dashboard-main .zb-ot-t em{display:block;margin:2px 0 0}
+  #dashboard-main .zb-ot-tab{font-size:11px}
+  #dashboard-main .zb-ot-tab th,#dashboard-main .zb-ot-tab td{padding:6px 7px}
+  #dashboard-main .zb-ot-tab tr.zb-ot-g > th:first-child,#dashboard-main .zb-ot-tab tbody th,#dashboard-main .zb-ot-tab tfoot th{min-width:118px;max-width:140px}
+}
+
+/* v3248 · Portfolio-Cockpit: zwei Scores mit Bereichen wie im Reiter Bewertung, Zusammenfassung
+   Bestand | Soll | Zielbild, Liste „Pilot fragen“. Gold nur über var(--wl-*). */
+#dashboard-main .zb-vgl thead th small{display:block;font-size:8.5px;letter-spacing:.04em;text-transform:none;font-weight:400}
+#dashboard-main .dp-pp-fragen{padding:0 16px 12px}
+#dashboard-main .dp-pp-fragen-t{font:700 10px/1.2 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c-pmut);margin:2px 0 6px}
+#dashboard-main .dp-pp-fragen ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#dashboard-main .dp-pp-frage{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--c-line, #E7E4DC);background:none;color:var(--c-ptext, #2A2826);font:500 12.5px/1.35 Inter,system-ui,sans-serif;padding:7px 2px;cursor:pointer}
+#dashboard-main .dp-pp-frage span{color:var(--wl-c9a84c, #C9A84C);font-weight:700}
+#dashboard-main .dp-pp-frage:hover{color:var(--wl-b8932f, #b8932f)}
+#dashboard-main .dp-pp-frage:disabled{opacity:.5;cursor:default}
+@media (max-width:640px){#dashboard-main .dp-pp-fragen ul{grid-template-columns:1fr}}
+
+/* ════ v3321 · Portfolio-Cockpit einfacher (Marcel 12.11.2026) ════════════════
+   1) Goldene Kopfflächen nur noch beim Abschnitt 01 (Portfolio Score). Die übrigen
+      Abschnittsköpfe sind ruhig: weiße Fläche, feine Linie, goldener Strich links.
+   2) „Seit dem Kauf" als schmale Zeile (.cp-sz) statt eigener Karte.
+   3) Einfach: vier nummerierte Karten mit rotem Faden (.ke2).
+   4) Bestand & Zielbild: Balken „Woher das Plus kommt" (.zb-wh), Schritte in den Zellen.
+   5) Steuer-Mappe im Abschnitt 04 (.dp-mappe-k), Pilot-Fragen als Auswahlfeld. */
+#dashboard-main .stage.fc .cp-sek .sl{background:var(--c-panel);border:1px solid var(--border,#E0DBD3);box-shadow:inset 3px 0 0 var(--wl-c9a84c, #C9A84C);padding:7px 12px 7px 14px}
+#dashboard-main .stage.fc .cp-sek .sl::after{display:none}
+#dashboard-main .stage.fc .cp-sek .sl h2{color:var(--c-ink);font-size:16px}
+#dashboard-main .stage.fc .cp-sek .sl .tag{color:var(--c-mut);border-color:var(--border,#E0DBD3)}
+#dashboard-main .stage.fc .cp-sek .sl .e{background:#2A2727;color:var(--wl-e8cc7a, #E8CC7A)}
+#dashboard-main .stage.fc .cp-sek .sl .yrs button{color:var(--c-mut);border-color:var(--border,#E0DBD3);background:transparent}
+#dashboard-main .stage.fc .cp-sek .sl .yrs button.active{background:#2A2727;color:var(--wl-e8cc7a, #E8CC7A);border-color:#2A2727}
+#dashboard-main .stage.fc .cp-sek .sl .dp-charts-hint{color:var(--c-mut)}
+#dashboard-main .stage.fc .cp-sek .cp-chev{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 14%,transparent)}
+#dashboard-main .stage.fc .cp-sek .cp-chev::before{border-color:var(--wl-b8932f, #b8932f)}
+
+/* Seit dem Kauf - Zeile */
+#dashboard-main .cp-sz{margin-top:12px;border-top:1px solid var(--border,#E0DBD3);padding-top:10px}
+#dashboard-main .cp-sz-z{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:2px 0;cursor:pointer;font:inherit;color:var(--c-ptext);text-align:left;flex-wrap:wrap}
+#dashboard-main .cp-sz-t{font:600 10px/1.3 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accd-txt);display:flex;flex-direction:column;min-width:150px}
+#dashboard-main .cp-sz-t small{font:400 10.5px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--c-pmut)}
+#dashboard-main .cp-sz-bar{display:flex;gap:2px;flex:1 1 140px;max-width:260px;height:8px;border-radius:999px;overflow:hidden;background:var(--border,#E0DBD3)}
+#dashboard-main .cp-sz-bar i{display:block;height:100%}
+#dashboard-main .cp-sz-bar .sz-b{background:#3FA56C}
+#dashboard-main .cp-sz-bar .sz-g{background:#A9A39A}
+#dashboard-main .cp-sz-bar .sz-s{background:#B8625C}
+#dashboard-main .cp-sz-bar .sz-o{background:#DDD8CF}
+#dashboard-main .cp-sz-w{font:500 12.5px/1.3 Inter,system-ui,sans-serif;white-space:nowrap}
+#dashboard-main .cp-sz-w b{font:700 14px 'Space Grotesk',sans-serif}
+#dashboard-main .cp-sz-w b.pos{color:var(--c-greenl)}
+#dashboard-main .cp-sz-w b.neg{color:var(--c-redl)}
+#dashboard-main .cp-sz-m{margin-left:auto;font:600 11px Inter,system-ui,sans-serif;color:var(--c-accd-txt)}
+#dashboard-main .cp-sz .sa-liste{margin-top:8px}
+
+/* Einfach - vier Karten */
+#dashboard-main .ke2{display:flex;flex-direction:column;gap:12px;margin:0 0 6px}
+#dashboard-main .ke2-paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#dashboard-main .ke2-k{background:var(--c-panel);color:var(--c-ptext);border:1px solid var(--border,#E0DBD3);border-radius:12px;padding:14px 18px 14px;box-shadow:0 2px 12px rgba(42,39,39,.06);min-width:0;display:flex;flex-direction:column}
+#dashboard-main .ke2-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+#dashboard-main .ke2-nr{flex:0 0 22px;width:22px;height:22px;border-radius:6px;background:#2A2727;color:var(--wl-e8cc7a, #E8CC7A);font:700 11px/22px 'JetBrains Mono',monospace;text-align:center}
+#dashboard-main .ke2-t{font:600 15px/1.2 'Space Grotesk',sans-serif;color:var(--c-ink)}
+#dashboard-main .ke2-mehr{margin-left:auto;border:1px solid var(--border,#E0DBD3);background:none;border-radius:8px;/* v3410: Knopf wie in den Reitern */padding:4px 11px;font:600 11px Inter,system-ui,sans-serif;color:var(--c-accd-txt);cursor:pointer}
+#dashboard-main .ke2-mehr:hover{border-color:var(--wl-c9a84c, #C9A84C)}
+#dashboard-main .ke2-row{display:grid;gap:10px}
+#dashboard-main .ke2-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard-main .ke2-2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+#dashboard-main .ke2-fluss{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+#dashboard-main .ke2-fluss:has(> .ke2-w:nth-child(3):last-child){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#dashboard-main .ke2-w{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 5%,var(--c-panel));border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 14%,transparent)}
+#dashboard-main .ke2-l{font:600 9.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--c-pmut)}
+#dashboard-main .ke2-v{font:700 21px/1.15 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--c-ptext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dashboard-main .ke2-v.ke-pos{color:var(--c-greenl)}
+#dashboard-main .ke2-v.ke-neg{color:var(--c-redl)}
+#dashboard-main .ke2-v.ke-gold{color:var(--c-accd-txt)}
+#dashboard-main .ke2-s{font:400 11px/1.35 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main .ke2-pf{align-self:center;color:var(--wl-c9a84c, #C9A84C);font:700 16px Inter,system-ui,sans-serif}
+#dashboard-main .ke2-satz{margin:10px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:var(--c-ptext);text-align:justify;hyphens:auto}
+#dashboard-main .ke2-leer{font:500 13px Inter,system-ui,sans-serif;color:var(--c-pmut);padding:6px 0}
+#dashboard-main .ke2-link{align-self:flex-start;margin-top:10px;border:0;background:none;padding:0;font:600 12px Inter,system-ui,sans-serif;color:var(--c-accd-txt);cursor:pointer}
+#dashboard-main .ke2-link:hover{text-decoration:underline}
+#dashboard-main .ke2-k .cp-sz{margin-top:12px}
+
+/* Bestand & Zielbild - Woher das Plus kommt, Schritte in den Zellen */
+#dashboard-main .zb-wh{margin:0 0 14px;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 5%,var(--c-panel));border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 14%,transparent)}
+#dashboard-main .zb-wh-t{font:600 10px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--c-accd-txt);margin-bottom:8px}
+#dashboard-main .zb-wh-bar{display:flex;gap:3px;height:12px;border-radius:999px;overflow:hidden}
+#dashboard-main .zb-wh-bar i{display:block;height:100%}
+#dashboard-main i.zb-wh-m{background:var(--wl-c9a84c, #C9A84C)}
+#dashboard-main i.zb-wh-z{background:#2A2727}
+#dashboard-main .zb-wh-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font:400 12px/1.35 Inter,system-ui,sans-serif;color:var(--c-ptext)}
+#dashboard-main .zb-wh-l span{display:inline-flex;align-items:center;gap:6px}
+#dashboard-main .zb-wh-l i{display:inline-block;width:10px;height:10px;border-radius:3px}
+#dashboard-main .zb-wh-l b{font:600 12px 'JetBrains Mono',monospace;color:var(--c-greenl)}
+#dashboard-main .zb-vgl td small{display:block;font:500 10px 'JetBrains Mono',monospace;color:var(--c-greenl);margin-top:2px}
+#dashboard-main .zb-vgl tr.zb-vgl-sum th,#dashboard-main .zb-vgl tr.zb-vgl-sum td{border-top:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 35%,transparent);background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 4%,transparent)}
+#dashboard-main ul.zb-wie{margin:8px 0 0;padding:0 0 0 16px;font:400 12px/1.55 Inter,system-ui,sans-serif;color:var(--c-pmut)}
+#dashboard-main ul.zb-wie li{margin:0 0 5px;text-align:justify;hyphens:auto}
+#dashboard-main ul.zb-wie b{color:var(--c-ptext)}
+
+/* Steuer-Mappe im Abschnitt 04 */
+#dashboard-main .dp-mappe{background:var(--c-panel)}
+#dashboard-main .dp-mappe-k{font:600 14px/1.3 'Space Grotesk',sans-serif;color:var(--c-ink);margin:0 0 6px}
+#dashboard-main .dp-mappe-k span{font:500 10px 'JetBrains Mono',monospace;color:var(--c-mut);margin-left:8px;letter-spacing:.03em}
+
+/* Portfolio-Pilot: Fragen als Auswahlfeld */
+#dashboard-main .dp-pp-wahl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#dashboard-main .dp-pp-wahl .dp-pp-fragen-t{margin:0}
+#dashboard-main select.dp-pp-sel{flex:1 1 260px;max-width:460px;width:auto;display:block;border:1px solid var(--border,#E0DBD3);border-radius:8px;padding:8px 10px;background:var(--c-panel);font:500 13px Inter,system-ui,sans-serif;color:var(--c-ptext);cursor:pointer}
+#dashboard-main select.dp-pp-sel:focus{outline:2px solid var(--wl-c9a84c, #C9A84C);outline-offset:1px}
+
+@media(max-width:900px){
+  #dashboard-main .ke2-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard-main .ke2-paar{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  #dashboard-main .ke2-k{padding:12px 12px}
+  #dashboard-main .ke2-fluss{grid-template-columns:1fr!important}
+  #dashboard-main .ke2-pf{transform:rotate(90deg);justify-self:center;line-height:1}
+  #dashboard-main .ke2-v{font-size:18px}
+  #dashboard-main .ke2-2{grid-template-columns:1fr 1fr}
+  #dashboard-main .cp-sz-z{gap:8px}
+  #dashboard-main .cp-sz-m{margin-left:0}
+  #dashboard-main select.dp-pp-sel{max-width:none;flex-basis:100%}
+}
+/* v3321c · Kartenmodus (tabellen-karten.js, td als flex): der Schritt je Stufe steht hinter dem Wert, nicht als dritte Spalte */
+@media(max-width:600px){
+  #dashboard-main table.dptk.zb-vgl tbody td small{display:inline;margin:0 0 0 6px;order:3}
+  #dashboard-main table.dptk.zb-vgl tbody td{flex-wrap:wrap;justify-content:space-between}
+}
+/* v3325 · Marcel 12.11.2026: „die Überlappungen müssen raus, auf dem Handy muss das funktionieren."
+   Gemessen in der Messkabine bei 390 und 360 px (Textrechtecke paarweise, Überlauf, Querscrollen). */
+@media(max-width:600px){
+  /* Kartenmodus (tabellen-karten.js): die Beschriftung (::before, max. 52 %) erbte white-space:nowrap
+     aus „.zb-vgl td" und lief in den Wert („Zielbild Umbau, Neuvermietung", „Vergleichswert (…)",
+     „Veränderung Zielbild − Bestand"). Jetzt bricht sie in ihrer Spalte um. */
+  #dashboard-main table.dptk tbody td::before{white-space:normal;overflow-wrap:anywhere;min-width:0}
+  /* Steuer in der Gesellschaft: vier Spalten, kein Kartenmodus - die Tabelle schob 212 px quer */
+  #dashboard-main .sk-tab:not(.dptk){min-width:0}
+  #dashboard-main .sk-tab:not(.dptk) th,#dashboard-main .sk-tab:not(.dptk) td{padding-left:5px;padding-right:5px}
+  #dashboard-main .sk-tab:not(.dptk) th{white-space:normal}
+  #dashboard-main .sk-tab:not(.dptk) .sk-name{white-space:normal;max-width:none;overflow-wrap:anywhere}
+  /* Objektnamen ganz zeigen (zweite Zeile) statt mit … abzuschneiden */
+  #dashboard-main .sa-n,#dashboard-main .zb-zl-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  #dashboard-main .sa-kopf{letter-spacing:.02em}
+  #dashboard-main .cpt-l{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  /* Portfolio-Pilot: das Auswahlfeld war so breit wie die längste Frage (443 px) */
+  #dashboard-main select.dp-pp-sel{min-width:0;width:100%}
+  #dashboard-main .ke2-pf{line-height:1.25}
+}
+/* v3325a · 360 px: Steuer-Tabelle der Gesellschaft schob noch 25 px quer („STEUERWIRKUNG" am Stück),
+   Objektnamen der Vermögensbilanz mit … abgeschnitten */
+@media(max-width:600px){
+  #dashboard-main .sk-tab:not(.dptk){font-size:11.5px}
+  #dashboard-main .sk-tab:not(.dptk) th{letter-spacing:.02em;font-size:9px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+  #dashboard-main .vb-on,#dashboard-main .vb-on small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+}
+
+/* ════ v3331 · Portfolio-Cockpit im Stil der übrigen App ════
+   Marcel 12.11.2026: „die einzelnen Abschnittsköpfe mit dem Gold — das müssen wir nicht mehr
+   so machen … Passe das zum gesamten anderen App-Design an … Icons, Eingabefelder, Texte,
+   Schriftfarben." Maßstab ist der Reiter Objekt, wie ihn einheitlich.css (v3239) festhält,
+   gemessen mit getComputedStyle bei 1280 px:
+     Abschnittskopf  h2.sec-title  Space Grotesk 24/700, #2A2727, -0,3 px, goldener Strich links (3 px)
+     Unterzeile      .sec-desc     Inter 12/400, #625C59
+     Karte           .card         #FFF, 1 px Gold 22 %, Radius 2 px, kein Schatten, 20 px
+     Kartenkopf      .ct.ct-pro    JetBrains Mono 10/700, Versalien, Sperrung 1,2 px, #6B645A
+     Kartensymbol    .ct-ico       22 px, Radius 6, Rand Gold 40 %, Symbol Gold
+     Feld            .f select     Inter 13/400, #2A2727, #FFF, 1 px #E6E1D6, Radius 2 px, 38 px
+     Knopf           .oe-btn       Inter 13/500, #2A2727, #FFF, 1 px Gold 30 %, Radius 8 px
+     Hauptknopf      .oab-act      #0A0A0A, Schrift #E8CC7A, Radius 8 px
+   Gold bleibt Akzent (Strich, Linie, Symbol, aktiver Knopf), nie Fläche oder Kopfschrift. */
+#dashboard-main #dp-stage.stage.fc .sl{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 0 0 14px;margin:30px 0 14px;position:relative;overflow:visible}
+#dashboard-main #dp-stage.stage.fc .sl::after{display:none}
+#dashboard-main #dp-stage.stage.fc .sl::before{content:"";position:absolute;left:0;top:4px;width:3px;height:20px;border-radius:2px;background:linear-gradient(180deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-9a7f33, #9a7f33));box-shadow:0 0 8px color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 40%,transparent)}
+#dashboard-main #dp-stage.stage.fc .sl.sl-head::before{top:5px;height:24px}
+#dashboard-main #dp-stage.stage.fc .sl h2{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;letter-spacing:-.3px;color:#2A2727}
+#dashboard-main #dp-stage.stage.fc .sl.sl-head h2{font-size:24px}
+#dashboard-main #dp-stage.stage.fc .sl .e{background:none;color:#625C59;padding:0;border-radius:0;font:600 11px 'JetBrains Mono',monospace;letter-spacing:1px}
+#dashboard-main #dp-stage.stage.fc .sl .tag{border:0;border-radius:0;padding:0;font:400 12px Inter,system-ui,sans-serif;color:#625C59;letter-spacing:0}
+#dashboard-main #dp-stage.stage.fc .sl .cp-objsel-lab{color:#625C59;font:500 11px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+#dashboard-main #dp-stage.stage.fc .sl .cp-objsel select{background:#fff;color:#2A2727;border:1px solid var(--dpl-linie, #E6E1D6);border-radius:2px;height:38px;padding:0 11px;font:400 13px Inter,system-ui,sans-serif;max-width:240px}
+#dashboard-main #dp-stage.stage.fc .sl .cp-objsel select:focus{outline:none;border-color:var(--wl-c9a84c, #C9A84C);box-shadow:0 0 0 2px color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 16%,transparent)}
+#dashboard-main #dp-stage.stage.fc .cp-sek .cp-chev{background:#fff;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 30%,transparent);border-radius:8px}
+#dashboard-main #dp-stage.stage.fc .cp-sek .cp-chev::before{border-color:#625C59}
+/* Jahre-Umschalter im Kopf und Ansicht Einfach | Genau: Knopf wie .oe-btn, aktiv wie der Hauptknopf */
+#dashboard-main #dp-stage.stage.fc .sl .yrs button{background:#fff;color:#2A2727;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 30%,transparent);border-radius:8px;font:500 12px Inter,system-ui,sans-serif}
+#dashboard-main #dp-stage.stage.fc .sl .yrs button.active{background:#0A0A0A;color:var(--wl-e8cc7a, #E8CC7A);border-color:#0A0A0A}
+#dashboard-main #dp-stage .cp-ans-sw{background:transparent;padding:0;gap:6px;border-radius:0}
+#dashboard-main #dp-stage .cp-ans-sw button{background:#fff;color:#2A2727;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 30%,transparent);border-radius:8px;font:500 13px Inter,system-ui,sans-serif}
+#dashboard-main #dp-stage .cp-ans-sw button.on{background:#0A0A0A;color:var(--wl-e8cc7a, #E8CC7A);border-color:#0A0A0A}
+/* Karten und Kartenköpfe wie .card / .ct.ct-pro */
+#dashboard-main #dp-stage .cpk,#dashboard-main #dp-stage .chart{background:#fff;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 22%,transparent);border-radius:2px;box-shadow:none}
+#dashboard-main #dp-stage .cpk-h,#dashboard-main #dp-stage .chart .ct{font:700 10px/1.3 'JetBrains Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;color:#6B645A}
+#dashboard-main #dp-stage .chart .cs{font:400 11px Inter,system-ui,sans-serif;color:#625C59;margin-top:2px}
+#dashboard-main #dp-stage .chart .badge{color:#625C59}
+#dashboard-main #dp-stage .chart .ico{width:22px;height:22px;flex:0 0 22px;border-radius:6px;background:linear-gradient(135deg,#fdf9ef,var(--wl-f5ecd0, #f5ecd0));border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 40%,transparent)}
+#dashboard-main #dp-stage .chart .ico svg,#dashboard-main #dp-stage .cpk-ico svg{width:14px;height:14px;stroke:var(--wl-c9a84c, #C9A84C);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* Felder wie .f select / Knopf wie .oe-btn */
+#dashboard-main #dp-stage select.dp-pp-sel,#dashboard-main #dp-stage select.dp-mappe-sel{background:#fff;color:#2A2727;border:1px solid var(--dpl-linie, #E6E1D6);border-radius:2px;height:38px;padding:0 11px;font:400 13px Inter,system-ui,sans-serif}
+#dashboard-main #dp-stage select.dp-pp-sel:focus,#dashboard-main #dp-stage select.dp-mappe-sel:focus{outline:none;border-color:var(--wl-c9a84c, #C9A84C);box-shadow:0 0 0 2px color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 16%,transparent)}
+@media(max-width:768px){
+  #dashboard-main #dp-stage.stage.fc .sl h2{font-size:18px !important}   /* style.css:17731 setzt am Handy h2 {17px !important}; der Reiter Objekt hat 18 px */
+  #dashboard-main #dp-stage.stage.fc .sl.sl-head h2{font-size:21px !important}
+  #dashboard-main #dp-stage.stage.fc .sl::before{top:3px;height:18px}
+  #dashboard-main #dp-stage.stage.fc .sl .cp-objsel select{height:44px}
+  #dashboard-main #dp-stage select.dp-pp-sel,#dashboard-main #dp-stage select.dp-mappe-sel{height:44px}
+}
+@media(max-width:600px){
+  #dashboard-main .sk-tab:not(.dptk) td.r{white-space:nowrap}
+}
+/* v3331 · weitere Goldflächen, gemessen (Hintergrund mit Gold, ≥ 30×14 px, Deckkraft ≥ 0,3):
+   Kopf der Projektion (.ph, Goldband), Umschalter Tabelle | Chart (.pj-sw .on, Runway), Objektwahl
+   im Kopf 01 (style.css:32936 setzt sie mit ID und !important dunkel). Die Score-Karten bleiben:
+   sie sind dieselbe Ansicht wie im Reiter Bewertung (dpsh-score-hero.js). */
+#dashboard-main #dp-stage.stage.fc .ph,#dashboard-main #dp-stage.stage.fc .hpre,#dashboard-main #dp-stage.stage.fc .shq{background:#fff;border-bottom:1px solid var(--dpl-linie, #E6E1D6)}
+#dashboard-main #dp-stage.stage.fc .ph .t{font:700 10px/1.3 'JetBrains Mono',monospace;letter-spacing:1.2px;text-transform:uppercase;color:#6B645A}
+#dashboard-main #dp-stage.stage.fc .ph .tag{color:#625C59;border-color:var(--dpl-linie, #E6E1D6)}
+#dashboard-main #dp-stage .pj-sw{border:0;padding:0;gap:6px;border-radius:0}
+#dashboard-main #dp-stage .pj-sw button{background:#fff;color:#2A2727;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 30%,transparent);border-radius:8px;font:500 12px Inter,system-ui,sans-serif}
+#dashboard-main #dp-stage .pj-sw button.on{background:#0A0A0A;color:var(--wl-e8cc7a, #E8CC7A);border-color:#0A0A0A}
+html body #dashboard-main #dp-stage #dp-dash-objsel{background:#fff !important;color:#2A2727 !important;border:1px solid var(--dpl-linie, #E6E1D6) !important;border-radius:2px !important;font:400 13px Inter,system-ui,sans-serif !important}
+html body #dashboard-main #dp-stage #dp-dash-objsel option{background:#fff !important;color:#2A2727 !important}
+/* v3331b · Kopf- und Feldbeschriftungen in Dunkelgold (#7D682F, gemessen 27 Stellen) wie .ct-pro
+   in Grau #6B645A; Verweise „Zielbild anlegen ›“ in Schriftfarbe. Werte in Dunkelgold
+   (.sk-k-v, .vb-kv) bleiben - die App führt sie genauso (.kv-v.c-gold). */
+#dashboard-main #dp-stage :is(.gb-t,.gb-tab-t,.cp-sz-t,.cp-sz-m,.cpk-det > summary,.cp-ans-t > b){color:#6B645A}
+#dashboard-main #dp-stage :is(.zb-btn,.zb-neu-btn){color:#2A2727}
+/* v3331c · Umschalter Wirkung je Objekt | Progressionskurve wie die übrigen Umschalter */
+#dashboard-main #dp-stage .sk-u-btn{background:#fff;color:#2A2727;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 30%,transparent);border-radius:8px;font-family:Inter,system-ui,sans-serif;font-weight:500}
+#dashboard-main #dp-stage .sk-u-btn.sk-u-an{background:#0A0A0A;color:var(--wl-e8cc7a, #E8CC7A);border-color:#0A0A0A}
+
+/* ════ v3333 · Tabelle „Je Objekt · Bestand → Soll → Zielbild“ ohne Querscrollen ════
+   Marcel 12.11.2026: „ja zieh die Tabelle nach“ (Inhalt bleibt, er findet sie „überragend gut“).
+   Gemessen in der Messkabine: die Tabelle hatte min-width 1080 px und schob bei 1280 px 320 px quer
+   (1273 auf 953), bei 1440 px 160; bei 1024 px setzte tabellen-karten.js (601–1200) table-layout:fixed,
+   13 Spalten à 54 px, die Zahlen liefen über die Zellen (722 auf 697).
+   Kleinste mögliche Breite ohne Zahlumbruch (min-content, 11 px, Köpfe 9 px): 945 px — der Kasten ist
+   Fensterbreite − 327 px. Darum: ab 1280 px Tabelle in voller Breite, darunter (601–1279 px) dieselben
+   Zellen als Karten, zwei je Reihe; unter 601 px bleibt der Kartenmodus von tabellen-karten.js.
+   Die Beschriftungen der Karten kommen aus tabellen-karten.js (v3333: Kopf als Raster gelesen). */
+@media(min-width:601px){
+  #dashboard-main #dp-stage table.zb-ot-tab{min-width:0 !important;width:100% !important;table-layout:auto !important;font-size:11px}
+  #dashboard-main #dp-stage table.zb-ot-tab th,#dashboard-main #dp-stage table.zb-ot-tab td{font-size:11px;padding:6px 5px !important;white-space:normal;overflow-wrap:normal !important}
+  #dashboard-main #dp-stage table.zb-ot-tab thead th{font-size:9px;letter-spacing:.02em}
+  #dashboard-main #dp-stage table.zb-ot-tab tbody th,#dashboard-main #dp-stage table.zb-ot-tab tfoot th{font-size:12px}
+  #dashboard-main #dp-stage table.zb-ot-tab tr.zb-ot-g > th:first-child,#dashboard-main #dp-stage table.zb-ot-tab tbody th,#dashboard-main #dp-stage table.zb-ot-tab tfoot th{min-width:96px;max-width:150px}
+  #dashboard-main #dp-stage table.zb-ot-tab td.zb-ot-akt .zb-neu-btn{white-space:normal}
+}
+@media(min-width:601px) and (max-width:1279px){
+  #dashboard-main #dp-stage table.zb-ot-tab{display:block}
+  #dashboard-main #dp-stage table.zb-ot-tab thead{display:none}
+  #dashboard-main #dp-stage table.zb-ot-tab tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #dashboard-main #dp-stage table.zb-ot-tab tfoot{display:block;margin-top:10px}
+  #dashboard-main #dp-stage table.zb-ot-tab tr{display:block;padding:8px 10px;border:1px solid color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 22%,transparent);border-radius:2px;background:#fff}
+  #dashboard-main #dp-stage table.zb-ot-tab th,#dashboard-main #dp-stage table.zb-ot-tab td{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px;padding:3px 0 !important;border:0 !important;position:static;min-width:0;max-width:none;background:none;text-align:right}
+  #dashboard-main #dp-stage table.zb-ot-tab tbody th,#dashboard-main #dp-stage table.zb-ot-tab tfoot th{display:block;text-align:left;padding-bottom:6px !important;margin-bottom:4px;border-bottom:1px solid var(--dpl-linie, #E6E1D6) !important}
+  #dashboard-main #dp-stage table.zb-ot-tab td::before{content:attr(data-dptk-spalte);flex:0 1 auto;max-width:58%;text-align:left;color:#6B645A;font:600 10px/1.45 'JetBrains Mono',monospace;white-space:normal;letter-spacing:0;text-transform:none}
+  #dashboard-main #dp-stage table.zb-ot-tab td small{flex-basis:100%;text-align:right}
+  #dashboard-main #dp-stage table.zb-ot-tab td[data-dptk-spalte=""]{justify-content:flex-end}
+}
+/* v3333a · Komplettmessung 1024 / 1280 px (Messkabine, alle Zustände) nach v3333:
+   - Einfach: Werte „7,93 Mio €“ in den Kacheln mit … abgeschnitten (bis 47 px) → Schrift folgt der
+     Kachelbreite (Container-Einheit), höchstens 21 px wie bisher; Beschriftung/Unterzeile brechen um.
+   - Vermögensbilanz: Objektnamen mit … → zweizeilig (am Handy schon seit v3325a).
+   - „Wert heute je Objekt“ bei 601–1200 px: tabellen-karten.js setzt table-layout:fixed, die Köpfe
+     „Marktpreisindikation“/„Vergleichswert (…)“ liefen 22–30 px übereinander → Köpfe brechen um,
+     Spaltenbreite nach Inhalt.
+   - Handy: „ohne Score“ (neue Objekte ohne Score) ragte 5 px aus der Spalte „Seit dem Kauf“. */
+#dashboard-main #dp-stage .ke2-w{container-type:inline-size}
+#dashboard-main #dp-stage .ke2-v{font-size:min(21px,15cqi);overflow:visible;text-overflow:clip}
+#dashboard-main #dp-stage .ke2-l,#dashboard-main #dp-stage .ke2-s{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+#dashboard-main #dp-stage .vb-ln{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+#dashboard-main #dp-stage .sa-d{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:601px) and (max-width:1200px){
+  #dashboard-main #dp-stage table.dptk:not(.zb-ot-tab){table-layout:auto !important}
+  #dashboard-main #dp-stage table.dptk:not(.zb-ot-tab) thead th{white-space:normal !important;hyphens:auto;-webkit-hyphens:auto}
+}
+/* v3333b · Vermögensbilanz-Objektliste auch am Schreibtisch zweizeilig statt „Ravensberger W…“ (23 px abgeschnitten, gemessen 1024/1280/1440) */
+#dashboard-main #dp-stage .vb-on,#dashboard-main #dp-stage .vb-on small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* v3333c · Kartenkopf (Objektname) über die volle Kartenbreite - die Namensspalte trug noch max-width 150 px und den Rahmen der klebenden Spalte */
+@media(min-width:601px) and (max-width:1279px){
+  #dashboard-main #dp-stage table.zb-ot-tab tbody th,#dashboard-main #dp-stage table.zb-ot-tab tfoot th{max-width:none;min-width:0;width:auto;box-shadow:none;border-right:0 !important;border-top:0 !important;border-left:0 !important}
+}
