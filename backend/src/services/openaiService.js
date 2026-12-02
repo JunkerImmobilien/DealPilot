@@ -1881,6 +1881,7 @@ function buildPrompt(payload, opts) {
     '  Seiten). Schreibe „aktuelle Angebotsdaten“ bzw. „Marktdaten“. Erlaubt sind amtliche',
     '  und öffentliche Stellen (Gutachterausschuss, Statistisches Bundesamt/Landesamt,',
     '  Deutsche Bundesbank, Kommune) und ImmoMetrica.',
+    '- Den Zensus nicht beim Namen nennen: schreibe „amtliche Statistik“ bzw. „amtliche Bestandsmiete“ (Marcel 02.12.2026, keine Datenquelle nach außen).',
     '',
     /* v2982 · BESTANDSMODUS. Marcel 27.10.2026 (Hüllhorst, Ankauf-Stand 9.10.): „erst prüfen und
        jetzt kaufen? warum? ist doch schon im Bestand." Der Prompt verlangte auch für ein
@@ -2661,7 +2662,8 @@ const _LAGE_PORTALE = /(ohne-makler|immobilien\.net|immoportal|immowelt|immobili
 function _lageNeutral(t) {
   return String(t || '')
     .replace(/\b(ImmobilienScout\s?24|Immobilien\s?Scout\s?24|ImmoScout\s?24|ImmoScout|Scout\s?24|Immowelt|Immonet|immoportal|Wohnungsb(oe|ö)rse|Homeday|meinestadt(\.de)?|miete-aktuell(\.de)?|mietspiegel\.(com|net|org)|wohnpreis(\.de)?|Kleinanzeigen)(\.de)?(?![\wäöü])/gi, 'aktueller Marktdurchschnitt')
-    .replace(/\b(Sprengnetter|PriceHubble|GeoMap|on-geo)\b/gi, 'unabhängiger Bewertungspartner');
+    .replace(/\b(Sprengnetter|PriceHubble|GeoMap|on-geo)\b/gi, 'unabhängiger Bewertungspartner')
+    .replace(/\bZensus(?:[-\s]?20\d\d)?(?![\wäöü-])/g, 'amtliche Statistik');   /* v5690 · keine Datenquelle nach außen */
 }
 function lageQuellenNormieren(d) {
   const roh = d && Array.isArray(d.sources) ? d.sources.slice() : [];

@@ -2016,6 +2016,13 @@
      nie, das Bank-PDF fehlte deshalb IMMER still im Anhang. Dasselbe Muster wie exportPDFBlob (pdf.js): über window.exportPDFBank,
      damit Rechte-Hülle und Fassungs-Rückfrage greifen, mit { ohneRueckfrage }, sonst öffnet der Aufruf den Dialog. */
   window.exportBankPdfBlob = async function (opt) {
+    /* v5690 · Marcel 02.12.2026: Bank-Anhang im Design der Weiche (neu), klassisch nur ohne aktive Weiche */
+    try {
+      if (window.DpDokWeiche && typeof DpDokWeiche.alsBlob === 'function' && DpDokWeiche.aktiv()) {
+        var nb = await DpDokWeiche.alsBlob((opt && opt.kurz) ? 'kurz' : 'bank', {});
+        if (nb && nb.blob) return nb;
+      }
+    } catch (eW) {}
     window._exportBankReturnMode = {};
     try {
       var o = Object.assign({ ohneRueckfrage: true }, opt || {});

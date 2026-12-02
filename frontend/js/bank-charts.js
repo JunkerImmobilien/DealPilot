@@ -511,7 +511,15 @@ if (!window._wlc) {
     /* v5290f5 · Im Bestand (Kauf in einem früheren Jahr) ist „heute“ die Zeile des laufenden Jahres, nicht der Kauf.
        Gemessen 30.11.2026 an Habighorst 17 (Kauf 2009, 225.000 € auf 420.000 €): „Beleihung heute 53,6 %“ war der LTV
        bei Auszahlung, heute stehen 83.792 € auf 417.656 € = 20,1 %. Beim Ankauf (Zeile 0 = laufendes Jahr) bleibt kpis.ltv. */
-    try { var _hjL = new Date().getFullYear(); for (var _iL = 1; _iL < cfRows.length; _iL++) { if (cfRows[_iL].cal === _hjL) { if (isFinite(ltvArr[_iL])) ltvToday = ltvArr[_iL]; break; } } } catch (eL) {}
+    var _ltvHeuteJahr = null;
+    try { var _hjL = new Date().getFullYear(); for (var _iL = 1; _iL < cfRows.length; _iL++) { if (cfRows[_iL].cal === _hjL) { if (isFinite(ltvArr[_iL])) { ltvToday = ltvArr[_iL]; _ltvHeuteJahr = _hjL; } break; } } } catch (eL) {}
+    /* v5690 · pdfpruef-2 (Marcel 02.12.2026): zwei LTV im selben PDF ohne Basis (86,7 % „erhöht“ in den Kennzahlen, 61,7 %
+       „Solide“ im Cockpit). Die Kennzahl ist Darlehen auf ltv_basis_label, das Cockpit im Bestand die Restschuld des laufenden
+       Jahres auf den fortgeschriebenen Wert. Jetzt steht die Basis an der Zahl. */
+    var ltvBasisText = _ltvHeuteJahr
+      ? 'Restschuld ' + _ltvHeuteJahr + ' auf den fortgeschriebenen Objektwert'
+      : 'Darlehen auf ' + (state.ltv_basis_label || 'Kaufpreis');
+    var ltvWort = _ltvHeuteJahr ? 'LTV heute' : 'Start-LTV';
     var ltvEzb = ltvArr[_ezbIdx(state, bindj, ltvArr.length)] || ltvArr[ltvArr.length - 1];   /* v2833 */
     var ltvEnd = ltvArr[ltvArr.length - 1];
 
@@ -521,7 +529,7 @@ if (!window._wlc) {
         dscrArr: dscrArr,
         ltvArr: ltvArr,
         dscrToday: dscrToday, dscrEzb: dscrEzb, dscrEnd: dscrEnd,
-        ltvToday: ltvToday, ltvEzb: ltvEzb, ltvEnd: ltvEnd,
+        ltvToday: ltvToday, ltvEzb: ltvEzb, ltvEnd: ltvEnd, ltvBasisText: ltvBasisText,
         bindj: bindj,
         ezbIdx: _ei,   /* v2833: Zeile Ende Zinsbindung, fuer pdf.js */
         years: cfRows.map(function(r) { return r.cal; })
@@ -621,9 +629,9 @@ if (!window._wlc) {
     if (ltvToday > _s.ltvRot) {
       ltvQuoteText = '<strong>Übersichert (' + _fmtPct(ltvToday, 1) + '):</strong> Restschuld höher als Wert, kritisch. Sinkt durch Tilgung &amp; Wertsteigerung in ' + bindj + ' Jahren auf ' + _fmtPct(ltvEzb, 1) + '.';
     } else if (ltvToday > _s.ltvGruen) {
-      ltvQuoteText = '<strong>Erhöhter Start-LTV (' + _fmtPct(ltvToday, 1) + '):</strong> Über ' + _lG + '% Beleihung, Zinsaufschläge wahrscheinlich. Sinkt in ' + bindj + ' Jahren auf ' + _fmtPct(ltvEzb, 1) + '.';
+      ltvQuoteText = '<strong>Erhöhter ' + ltvWort + ' (' + _fmtPct(ltvToday, 1) + '):</strong> Über ' + _lG + '% Beleihung, Zinsaufschläge wahrscheinlich. Sinkt in ' + bindj + ' Jahren auf ' + _fmtPct(ltvEzb, 1) + '.';
     } else if (ltvToday > Math.min(60, _s.ltvGruen)) {
-      ltvQuoteText = '<strong>Solider Start-LTV (' + _fmtPct(ltvToday, 1) + '):</strong> Klassische Bank-Finanzierung, verhandelbare Konditionen.';
+      ltvQuoteText = '<strong>Solider ' + ltvWort + ' (' + _fmtPct(ltvToday, 1) + '):</strong> Klassische Bank-Finanzierung, verhandelbare Konditionen.';
     } else {
       ltvQuoteText = '<strong>Sehr sicher (' + _fmtPct(ltvToday, 1) + '):</strong> Hoher EK-Anteil, beste Konditionen, niedriges Risiko.';
     }
@@ -680,7 +688,7 @@ if (!window._wlc) {
 
           // LTV-SIDE
           '<div class="bc-side">' +
-            '<div class="bc-kpi-label">LTV · Beleihungsauslauf</div>' +
+            '<div class="bc-kpi-label">LTV · Beleihungsauslauf<span style="display:block;font-size:10.5px;letter-spacing:0;text-transform:none;opacity:.78;margin-top:2px">' + ltvBasisText + '</span></div>' +   /* v5690 · Basis an der Zahl */
             '<div class="bc-kpi-headline">' +
               '<span class="bc-kpi-headline-num ' + (ltvCls === 'good' ? 'green' : ltvCls === 'ok' ? 'green' : ltvCls === 'warn' ? 'gold' : 'red') + '">' + _fmtPct(ltvToday, 1) + '</span>' +
               '<span class="bc-kpi-status bc-kpi-status-' + (ltvCls === 'ok' ? 'good' : ltvCls === 'warn' ? 'warn' : ltvCls === 'bad' ? 'bad' : 'good') + '">' + ltvLab + '</span>' +

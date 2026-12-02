@@ -4252,6 +4252,14 @@ async function _exportPDFInner() {
 // V183: null-safe — wenn _exportPdfReturnMode zwischendurch genullt wird (z.B.
 // durch andere async-Pfade), wirft das Lesen sonst eine Exception.
 async function exportPDFBlob() {
+  /* v5690 · Marcel 02.12.2026 („wieder der alte bericht“): Anhaenge im Design der Weiche (neu), nicht im alten jsPDF.
+     Klassisch nur, wenn die Weiche nicht aktiv ist (Einstellung „Klassisch“ oder Wasserzeichen-Plan). */
+  try {
+    if (window.DpDokWeiche && typeof DpDokWeiche.alsBlob === 'function' && DpDokWeiche.aktiv()) {
+      var nb = await DpDokWeiche.alsBlob('investment', {});
+      if (nb && nb.blob) return nb;
+    }
+  } catch (eW) {}
   window._exportPdfReturnMode = { returnBlob: true };
   try {
     /* v5280p1 · seit pdf-wahl.js ist window.exportPDF die Fassungs-Rückfrage: ohne { ohneRueckfrage } öffnete der Aufruf

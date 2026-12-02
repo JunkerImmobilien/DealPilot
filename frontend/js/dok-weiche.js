@@ -64,6 +64,31 @@
     return 'DealPilot-' + art + '.pdf';
   }
 
+  /* v5690 · Blob statt Download, fuer Anhaenge (Deal-Aktion, Mail, Datenraum). Marcel 02.12.2026: „wieder der alte
+     bericht“ - exportPDFBlob/exportBankPdfBlob liefen mit { ohneRueckfrage } an der Weiche vorbei ins alte jsPDF-Design.
+     Gleicher Weg wie der Knopf: zuerst html-pdf (App baut das Dokument), sonst dok-pdf (gespeichertes Objekt). null = kein PDF. */
+  async function alsBlob(art, opt) {
+    var t = ''; try { t = localStorage.getItem('ji_token') || ''; } catch (e) {}
+    var kopf = Object.assign({ 'Content-Type': 'application/json' }, t ? { Authorization: 'Bearer ' + t } : {});
+    try {
+      var html = await window.DpDokumente.dokument(art, opt || {});
+      var d = new DOMParser().parseFromString(html, 'text/html'), f = d.querySelector('.fuss');
+      var fuss = f ? [].map.call(f.children, function (x) { return x.textContent; }) : [];
+      var r = await fetch(basis() + '/rechenkerne/html-pdf', { method: 'POST', headers: kopf,
+        body: JSON.stringify({ html: html.replace('</style>', '.fuss{display:none}</style>'), titel: d.title || NAMEN[art], fuss: fuss }) });
+      if (r.ok && /pdf/.test(r.headers.get('content-type') || '')) return { blob: await r.blob(), filename: dateiname(r, art) };
+    } catch (e) {}
+    var key = window._currentObjKey;
+    if (!istUuid(key)) return null;
+    try { if (typeof window.saveObj === 'function') await window.saveObj({ silent: true }); } catch (e) {}
+    try {
+      var r2 = await fetch(basis() + '/rechenkerne/dok-pdf', { method: 'POST', headers: kopf,
+        body: JSON.stringify({ art: art, objekt_id: key, optionen: opt || {} }) });
+      if (r2.ok && /pdf/.test(r2.headers.get('content-type') || '')) return { blob: await r2.blob(), filename: dateiname(r2, art) };
+    } catch (e) {}
+    return null;
+  }
+
   /* v3183 · der schnelle Weg: die App baut das Dokument selbst (rund 0,5 s, Objekt ist schon gerechnet) und der
      PDF-Dienst druckt es nur (ohne Skript, ohne Netz). Vorher startete er fuer jedes PDF die ganze App neu (12-30 s). */
   async function schnell(art, opt) {
@@ -180,7 +205,7 @@
   (function warten() { if (umhuellen() < 7 && versuche++ < 40) setTimeout(warten, 250); })();   /* v3480: 7 Funktionen */
 
   window.DpDokWeiche = {
-    aktiv: aktiv, design: design, erzeugen: erzeugen,
+    aktiv: aktiv, design: design, erzeugen: erzeugen, alsBlob: alsBlob,
     selbstauskunft: function () { return erzeugen('selbstauskunft', {}, false); },   /* v3184 · Demo */
     /** für pdf-wahl.js: Investment-Familie (art 'voll'|'bank'|'kurz') */
     investment: function (art) {
