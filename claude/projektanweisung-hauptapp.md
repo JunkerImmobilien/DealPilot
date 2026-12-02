@@ -46515,3 +46515,23 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Demo-Daten Westerfeld 146: Der Ankauf-Stand trägt Hausnummer 140 und eine fremde Analyse (DEMO-LE1). Wartet auf OK.
   - `messe-drehbuch.js` nutzt für die Videos noch den alten Bankweg.
   - v5690 ist doppelt vergeben (landing-link-2). Kein Buster-Konflikt.
+
+## Rollout-Journal · 02.12.2026 · PDF-Auswahl (v5690a/c/d) und Herkunft am Konto (v5690) auf Prod, Datenschutz 1.14
+
+- **Was:** Marcel hat in dieser Sitzung freigegeben („ja mach das alles“). Auf Prod gingen:
+  - die PDF-Auswahl in der Pilot-Analyse (Für mich, Für die Bank, Kurz), ohne Abnahme-Hinweis
+  - die Herkunft der Registrierung (`quelle=junker`) in `users.herkunft`, Migration 138
+  - die Datenschutzerklärung 1.14: Absatz „Herkunft des Aufrufs“, jetzt auch beim Konto, Zweck Auswertung der Partnerkanäle, Löschung mit dem Konto
+- **Commits:**
+  - main: 2bb96d067, 39d4fb02a, 0870a4ab6, 1b3fa8f7c, dae040e03
+  - staging: 7ba3e6383 (Datenschutz)
+  - Buster `css/style.css` auf main: v5690q. Staging bleibt bei v5690c. Der Inhalt ist verschieden, weil das Cockpit v5670a nur auf Staging liegt.
+- **Nachweis:**
+  - Sicherung `/root/backups/haupt-20261202-0954-v5690herkunft.sql.gz` (7,4 MB, 114 Tabellen), vor dem Neubau angesehen.
+  - Spalte `users.herkunft` vorhanden, `schema_migrations` steht auf 138.
+  - Zwei Testkonten `@herkunft-pruefer.dealpilot.test` über `/auth/register-with-verify`: `junker` wird gespeichert, `<boese>` ergibt NULL. Danach `is_test_user=true` und `is_active=false`.
+  - Prod liefert „Für die Bank“ und die Buster pdf.js v5690c bzw. dp-dokumente.js v5690a.
+  - Datenschutz 1.14 auf dealpilot.immo abgerufen.
+  - Prüfer: buster-ebenen SAUBER, vorschau SAUBER, gold-audit Prod RC 0.
+  - Das PDF selbst ist auf Prod NICHT gemessen, weil es dort keine Anmeldung im Browser gab. Auf Staging gemessen (pdfauswahl-1), der Code ist derselbe.
+- **Nebenbefund:** Ein Konto aus `register-with-verify` steht gleich nach dem Anlegen auf `is_active=true`, obwohl der Kopf der Route „is_active=false bis zum Klick“ sagt. Nicht untersucht.
