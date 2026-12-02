@@ -100,3 +100,9 @@
 @media(prefers-reduced-motion:reduce){
   .nav.nav-e2 .kopf-flaeche,.nav.nav-e2 .kopf-pkt::after,.nav.nav-e2 .kopf-karte,.nav.nav-e2 .kopf-burger span{transition:none}
 }
+
+/* landing-fuss-5 · Marcel 02.12.2026: E-Mail-Adressen sichtbar unter der Kurzbeschreibung im Fuß.
+   .footer a ist display:block (dp2.css), hier im Satz bleiben die Adressen inline. */
+.footer .footer-mail{margin:16px 0 0;max-width:330px;line-height:1.75}
+.footer .footer-mail a{display:inline;padding:0;color:var(--ddk);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25);overflow-wrap:anywhere}
+.footer .footer-mail a:hover{color:var(--gdh);transform:none}
