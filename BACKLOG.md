@@ -8,6 +8,10 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Investor Deal Score in der Seitenleiste mit allen Teilscores (v5730, Staging 02.12.2026) · Abnahme Marcel
+- Unter Investment und Finanzierung stehen in der linken Schiene jetzt die sechs Teilscores aus dem Reiter Bewertung, mit Zahl und Balken (wissen/2026-12-02.md, v5730).
+- Offen: Marcels Blick auf Staging, dann Prod per Cherry-pick. Dazu die Messung bei 390 px.
+
 ## → MARCELS AUFTRAGSPAKET 02.12.2026 abends (Sprachnachricht, „lass dir Zeit, mach das in Ruhe“) — ZUERST
 Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abends“). Reihenfolge = Vorschlag.
 1. **Checks-Demos als HTML-Dateien** (nicht nur Staging-Schalter): Ideen 1, 2, 3, 9 (und gern die übrigen) als eigenständige HTML-Ansicht zum Durchklicken, dazu **optisch andere Kartenideen** (mehrere Varianten der Deal-/Haus-Check-Karte). Felder je Check bewerten: was Sinn macht, was nicht. **Haus-Check-Bericht noch einmal prüfen** (Inhalt gegen Versprechen, Stufen, Texte). Marcel hat die Ideen NICHT für Prod freigegeben.
