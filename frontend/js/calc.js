@@ -414,6 +414,17 @@ function updHeaderBadges() {
       '<div class="sc-pill-v">' + pct + '<span class="sc-pill-v-max">/100</span></div>' +
       '<div class="sc-pill-sub">' + (d.t.stufe ? String(d.t.stufe) : '') + '</div>' +
       '<div class="sc-bar"><i style="width:' + pct + '%"></i></div>' +
+      /* v5730 · Marcel 02.12.2026: „im DealPiloten links im Menü wird nicht der volle Investor Deal Score
+         angezeigt mit allen Teilscores“. Die Teilscores je Score (Objektrendite, Risiko & Zustand, Lage & Markt,
+         Potenzial & Preis bzw. Kapitaldienst & Beleihung, Cashflow & EK-Rendite) kommen unverändert aus
+         DealScore2.compute (gruppen), dieselben Zahlen wie im Reiter Bewertung. */
+      (Array.isArray(d.t.gruppen) && d.t.gruppen.length ? '<div class="sc-pill-teile">' + d.t.gruppen.map(function (g) {
+        var gs = Math.round(Number(g.score) || 0);
+        var gt = gs >= 70 ? 'green' : gs >= 50 ? 'gold' : 'red';
+        return '<div class="sc-teil tier-' + gt + '" title="' + String(g.name).replace(/"/g, '&quot;') + ' ' + gs + '/100' + (g.anteil != null ? ' · ' + String(g.anteil).replace('.', ',') + ' % des Scores' : '') + '">' +
+          '<span class="sc-teil-n">' + g.name + '</span><span class="sc-teil-v">' + gs + '</span>' +
+          '<span class="sc-teil-bar"><i style="width:' + Math.max(0, Math.min(100, gs)) + '%"></i></span></div>';
+      }).join('') + '</div>' : '') +
     '</div>';
   });
   kpiDefs.forEach(function(d) {

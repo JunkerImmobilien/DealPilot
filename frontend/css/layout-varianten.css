@@ -9921,3 +9921,37 @@ html[data-dk-drei][data-dk-stil="reiter"] .dk-schalter.dk-drei .dk-seg b{ font:6
 html[data-dp-layout] .dpl-schiene .dpl-teil-score{
   padding-bottom:10px !important;
 }
+
+/* v5730 · Marcel 02.12.2026: „im DealPiloten links im Menü wird nicht der volle Investor Deal Score angezeigt mit
+   allen Teilscores“. Gemessen: die Schiene zeigte nur Gesamt, Investment und Finanzierung, die sechs Teilscores
+   (gruppen aus DealScore2.compute) wurden gar nicht gebaut. Jetzt je Score eine Zeile pro Teilscore: Name, Zahl,
+   schmaler Balken in der Stufenfarbe. Dieselben Zahlen wie im Reiter Bewertung. */
+.sc-pill-teile{ display:none; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-pill .sc-pill-teile{
+  display:flex !important; flex-direction:column !important; gap:4px !important;
+  grid-column:1 / -1; grid-row:3;
+  margin:7px 0 0 !important; padding:6px 0 0 8px !important;
+  border-left:1px solid color-mix(in srgb, var(--dpl-linie) 70%, transparent) !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil{
+  display:grid !important; grid-template-columns:1fr auto !important;
+  column-gap:8px !important; row-gap:2px !important; align-items:baseline !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil-n{
+  font-size:10px !important; line-height:1.25 !important; color:#B8B0A2 !important;
+  white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil-v{
+  font-size:11px !important; font-weight:700 !important; font-variant-numeric:tabular-nums !important; color:#F2EDE3 !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-green .sc-teil-v{ color:#5ed992 !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-gold .sc-teil-v{ color:var(--wl-e8cc7a, #E8CC7A) !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-red .sc-teil-v{ color:#e8a09a !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil-bar{
+  grid-column:1 / -1; display:block !important; height:2px !important; border-radius:2px !important;
+  background:rgba(255,255,255,0.08) !important; overflow:hidden !important;
+}
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil-bar > i{ display:block !important; height:100% !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-green .sc-teil-bar > i{ background:#3FA56C !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-gold .sc-teil-bar > i{ background:var(--wl-c9a84c, #C9A84C) !important; }
+html[data-dp-layout] .dpl-schiene .dpl-teil-score #hdr-badges .sc-teil.tier-red .sc-teil-bar > i{ background:#B8625C !important; }
