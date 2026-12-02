@@ -46548,3 +46548,11 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - alle übrigen Pfade: frame-ancestors 'self' und X-Frame-Options SAMEORIGIN
 - **Nachweis:** curl und Browser auf Prod, Staging ebenso.
 - **Rest:** Den echten Rahmentest von junker-immobilien.io aus macht die Junker-Sitzung.
+
+## Rollout-Journal · 02.12.2026 mittags · v5700 — Potenzial erst mit vollständigen Eingaben
+
+- **Was:** `potenzial.js` `rechnen()` wartet auf das Mietspiegel-Verzeichnis, die Mietspiegel-Werte je Wohnung und `DpWertZielbild.bereit()`, höchstens 8 Runden. Ein Ergebnis zu überholten Eingaben wird nicht mehr in `_dpPotenzial` abgelegt. Buster `potenzial.js` v5700.
+- **Ursache:** Der Auftrag ging 5 s nach dem Öffnen ohne Vergleichsmiete raus. `saveObj` speicherte Zielbild 845.000 statt 880.000 € (Westerfeld 146).
+- **Commit:** staging 9f9a52f27, main 1658a228e (Cherry-pick im eigenen Worktree-Zweig von origin/main).
+- **Nachweis:** zehn Wechsel zwischen drei Demo-Objekten. Jeder Auftrag mit dem richtigen Prüfwert, die DB nur mit Zeitstempeln geändert. Prüfer grün: mietpotenzial 320/320, score-ketten, buster-ebenen, flow-berechnen. Prod liefert `potenzial.js?v=v5700` mit dem neuen Block aus.
+- **Rest:** Ein Prod-Kundenobjekt (MFH acbf9f94) ist Verdachtsfall ohne Mieterhöhungsstufe. Nicht angefasst, es heilt sich beim nächsten Öffnen selbst.
