@@ -32,6 +32,8 @@
   function datum(d) { try { return new Date(d).toLocaleDateString('de-DE'); } catch (e) { return ''; } }
   function obj() { return window._currentObjKey || null; }
   function A() { return window.DpAblage || null; }
+  /* v5680 · angezeigter Name (DpAblage.anzeige übersetzt alte Schlüssel wie „Belege“), Pfad mit › */
+  function N(p) { var a = A(); return a && a.anzeige ? a.anzeige(p) : String(p == null ? '' : p).split('/').join(' › '); }
   function sauber(o) {   /* wie ordnerSauber im Server */
     return String(o || '').replace(/\\/g, '/').split('/').map(function (t) { return t.trim().replace(/[\u0000-\u001f<>:"|?*]/g, '').slice(0, 80); })
       .filter(function (t) { return t && t !== '.' && t !== '..'; }).slice(0, 8).join('/');
@@ -110,7 +112,7 @@
       var tiefe = o.split('/').length - 1, name = o.split('/').pop(), n = unterhalb(o).length;
       return '<button type="button" data-dpx-o="' + esc(o) + '" class="' + (o === _ordner ? 'an' : '') + '" style="padding-left:' + (8 + tiefe * 16) + 'px!important">'
         + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="flex:0 0 auto;color:var(--wl-b8932f,#b8932f)"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
-        + '<span>' + esc(name) + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</button>';
+        + '<span>' + esc(N(name)) + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</button>';
     }).join('');
   }
   function objekteAuswahl() {
@@ -136,14 +138,14 @@
     if (!_ordner || alle.indexOf(_ordner) < 0) _ordner = alle[0] || 'Sonstiges';
     var dateien = inOrdner(_ordner);
     h += '<div class="dpx-ex"><div class="dpx-baum" id="dpx-baum">' + baumHtml() + '</div><div>'
-      + '<select class="dpx-sel" id="dpx-sel" aria-label="Ordner">' + alle.map(function (o) { return '<option value="' + esc(o) + '"' + (o === _ordner ? ' selected' : '') + '>' + esc(o.replace(/\//g, ' › ')) + ' (' + unterhalb(o).length + ')</option>'; }).join('') + '</select>'
+      + '<select class="dpx-sel" id="dpx-sel" aria-label="Ordner">' + alle.map(function (o) { return '<option value="' + esc(o) + '"' + (o === _ordner ? ' selected' : '') + '>' + esc(N(o)) + ' (' + unterhalb(o).length + ')</option>'; }).join('') + '</select>'
       + '<div class="dpx-leiste">'
       + (darf ? '<button type="button" class="dpx-k g" data-dpx-hoch>Hochladen</button><input type="file" multiple id="dpx-input" style="display:none">' : '')
       + (darf ? '<button type="button" class="dpx-k" data-dpx-neu>＋ Neuer Ordner</button>' : '')
       + (eigeneLesen().indexOf(_ordner) >= 0 && !unterhalb(_ordner).length ? '<button type="button" class="dpx-k rot" data-dpx-ordner-weg>Leeren Ordner entfernen</button>' : '')
       + '</div>'
-      + '<div class="dpx-neu" id="dpx-neu" style="display:none"><input id="dpx-neu-name" placeholder="Name des Ordners" maxlength="80"><label style="font-size:12.5px"><input type="checkbox" id="dpx-neu-unter" checked> in „' + esc(_ordner.split('/').pop()) + '“</label><button type="button" class="dpx-k g" data-dpx-neu-ok>Anlegen</button><button type="button" class="dpx-k" data-dpx-neu-ab>Abbrechen</button></div>'
-      + '<div class="dpx-pfad">Ablage › ' + esc(_ordner.replace(/\//g, ' › ')) + '</div>'
+      + '<div class="dpx-neu" id="dpx-neu" style="display:none"><input id="dpx-neu-name" placeholder="Name des Ordners" maxlength="80"><label style="font-size:12.5px"><input type="checkbox" id="dpx-neu-unter" checked> in „' + esc(N(_ordner.split('/').pop())) + '“</label><button type="button" class="dpx-k g" data-dpx-neu-ok>Anlegen</button><button type="button" class="dpx-k" data-dpx-neu-ab>Abbrechen</button></div>'
+      + '<div class="dpx-pfad">Ablage › ' + esc(N(_ordner)) + '</div>'
       + '<div class="dpx-meld" id="dpx-meld" aria-live="polite">' + esc(_meldung) + '</div>'
       + '<div class="dpx-dat" id="dpx-dat">' + (dateien.length ? dateien.map(zeileHtml).join('') : '<div class="dpx-leer">' + (_laden ? 'Ablage wird geladen …' : 'In diesem Ordner liegt noch nichts.' + (darf ? ' Dateien hochladen oder aus einem anderen Ordner hierher ziehen.' : '')) + '</div>') + '</div>'
       + (s && s.grenze_bytes && A() && A().belegungHtml ? '<div style="margin-top:12px">' + A().belegungHtml(s, { ohneLink: true }) + '</div><div style="font-size:11.5px;color:#7A7266">Verschlüsselt auf unserem Server in Deutschland. Je Datei höchstens ' + mb(s.max_datei_bytes || 20971520) + '.</div>' : '')
@@ -264,7 +266,7 @@
       var unter = el('dpx-neu-unter') && el('dpx-neu-unter').checked;
       var pfad = sauber(unter ? _ordner + '/' + name : name);
       var l = eigeneLesen(); if (l.indexOf(pfad) < 0 && alleOrdner().indexOf(pfad) < 0) l.push(pfad);
-      eigeneSchreiben(l); _ordner = pfad; meldung('Ordner „' + pfad.replace(/\//g, ' › ') + '“ angelegt.'); zeichnen(); return;
+      eigeneSchreiben(l); _ordner = pfad; meldung('Ordner „' + N(pfad) + '“ angelegt.'); zeichnen(); return;
     }
     if (t.closest('[data-dpx-ordner-weg]')) {
       eigeneSchreiben(eigeneLesen().filter(function (x) { return x !== _ordner; }));
@@ -293,7 +295,7 @@
       });
     } else {
       var obs = objekteAuswahl();
-      form.innerHTML = '<label style="font-size:12.5px">Ordner <select data-f="o">' + alleOrdner().map(function (x) { return '<option value="' + esc(x) + '"' + (x === _ordner ? ' selected' : '') + '>' + esc(x.replace(/\//g, ' › ')) + '</option>'; }).join('') + '</select></label>'
+      form.innerHTML = '<label style="font-size:12.5px">Ordner <select data-f="o">' + alleOrdner().map(function (x) { return '<option value="' + esc(x) + '"' + (x === _ordner ? ' selected' : '') + '>' + esc(N(x)) + '</option>'; }).join('') + '</select></label>'
         + (obs.length > 1 ? '<label style="font-size:12.5px">Objekt <select data-f="b">' + obs.map(function (x) { return '<option value="' + esc(x.key) + '"' + (x.key === obj() ? ' selected' : '') + '>' + esc(x.text) + '</option>'; }).join('') + '</select></label>' : '')
         + '<button type="button" class="dpx-k g klein">Verschieben</button>';
       form.querySelector('button').addEventListener('click', function () {
