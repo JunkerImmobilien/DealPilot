@@ -386,7 +386,8 @@
       return { jahr: p + ausfall, quelle: 'pauschale', monat: p / 12,
         text: 'Pauschale ' + ART_NAME[art] + ' ' + mtl(p) + ' im Monat nicht umlagefähig (' + (art === 'ETW' ? 'Hausgeld-Anteil und eigene Rücklage' : 'Verwaltung und Instandhaltung') + ') und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
     }
-    return { jahr: nkm * 12 * VORGABE.nul_pct / 100, quelle: 'quote', text: VORGABE.nul_pct + ' % der Kaltmiete nicht umlagefähig (ohne Objektart und Wohnfläche)' };
+    var fehlt = !ART_NAME[art] ? 'ohne Objektart' : !(zahl(F.wfl) >= 15) ? 'ohne Wohnfläche' : art === 'MFH' ? 'ohne Zahl der Wohnungen' : 'ohne Pauschale';
+    return { jahr: nkm * 12 * VORGABE.nul_pct / 100, quelle: 'quote', text: VORGABE.nul_pct + ' % der Kaltmiete nicht umlagefähig (' + fehlt + ')' };
   }
   /* Feld passend beschriften, Wohnungen nur beim MFH, Platzhalter zeigt die Pauschale */
   function hgZeigen() {
