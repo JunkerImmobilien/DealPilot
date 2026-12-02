@@ -110,6 +110,77 @@ function updHeader(){
 // V40: Header zeigt jetzt den DealScore 2.0 + die 5 Kategorie-Bars
 // V48: nutzt _dpLastDS2Result wenn da, sonst self-compute (Backwards-compat)
 // V61: Komplett neues Layout mit Score-Donut (links) + 5 KPI-Pills mit Trend-Indikatoren
+/* v5750 · DealPilot Score (Starter) im Score-Band der Schiene. Die Zahlen kommen unverändert aus
+   DealScore.compute() (score, breakdown) — derselbe Kern wie Objektkarte und Reiter Kennzahlen. */
+function _dpBasisScoreBand(box) {
+  if (!window.DealScore || typeof DealScore.compute !== 'function') return false;
+  function v(id) { var e = document.getElementById(id); if (!e) return 0; return (typeof parseDe === 'function') ? parseDe(e.value) : (parseFloat(String(e.value || '').replace(',', '.')) || 0); }
+  if (!v('kp') || !v('nkm')) return false;
+  var r; try { r = DealScore.compute(); } catch (e) { return false; }
+  var score = Math.round((r && r.score) || 0);
+  if (!score || isNaN(score)) return false;
+  var st = (window.ScoreTier && ScoreTier.stufe) ? ScoreTier.stufe(score) : null;
+  var wort = st ? st.wort : (r.label || '');
+  var tier = score >= 70 ? 'green' : score >= 50 ? 'gold' : 'red';
+  var fill = tier === 'green' ? '#5ed992' : tier === 'gold' ? '#E8C964' : '#B8625C';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var teile = (r.breakdown || []).map(function (c) {
+    if (c.score == null) return '<div class="sc-teil" title="' + esc(c.label + ': ' + (c.entfaellt || 'entfällt')) + '"><span class="sc-teil-n">' + esc(c.label) + '</span><span class="sc-teil-v">–</span></div>';
+    var gs = Math.round(Number(c.score) || 0), gt = gs >= 70 ? 'green' : gs >= 50 ? 'gold' : 'red';
+    return '<div class="sc-teil tier-' + gt + '" title="' + esc(c.label + ' ' + gs + '/100 · ' + (c.input || '')) + '"><span class="sc-teil-n">' + esc(c.label) + '</span><span class="sc-teil-v">' + gs + '</span>' +
+      '<span class="sc-teil-bar"><i style="width:' + Math.max(0, Math.min(100, gs)) + '%"></i></span></div>';
+  }).join('');
+  box.innerHTML =
+    '<div class="scores tier-' + tier + ' sc-basis" title="DealPilot Score">' +
+      '<div class="sc-main sc-tier-' + tier + '"><div class="si">' +
+        '<div class="sc-donut-wrap"><div class="sc-donut" style="background:conic-gradient(' + fill + ' 0% ' + score + '%,rgba(255,255,255,0.10) ' + score + '% 100%)"><span>' + score + '</span></div>' +
+        '<span class="sc-grade">' + esc(wort) + '</span></div>' +
+        '<div class="sc-info"><div class="sc-l"><span>DealPilot Score</span></div><div class="sc-v">' + esc(wort) + '</div></div>' +
+      '</div></div>' +
+      '<div class="sc-pill sc-pill-zwei tier-' + tier + '" title="DealPilot Score ' + score + '/100">' +
+        '<div class="sc-pill-l"><span>BESTANDTEILE</span></div>' +
+        '<div class="sc-pill-v">' + score + '<span class="sc-pill-v-max">/100</span></div>' +
+        '<div class="sc-pill-sub">' + esc(wort) + '</div>' +
+        (teile ? '<div class="sc-pill-teile">' + teile + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  return true;
+}
+window._dpBasisScoreBand = _dpBasisScoreBand;
+
+/* v5750 · Marcel 02.12.2026: „wenn man draufklickt, dass man dann den minimiert? Dann sieht man mehr von dem
+   Aktionsmenü … und wieder groß machen, wenn man wieder draufklickt“. Klick (oder Enter/Leertaste) auf den
+   Score-Kopf in der Schiene klappt die Bestandteile zu bzw. auf. Der Zustand ist eine Ansichtsvorliebe des
+   Geräts (wie dp_chrome_hell) und steht in localStorage `dp_score_zu`. Im Kopf (header.hdr) nie. */
+function _dpScoreZuklappen(box) {
+  if (!box || box.closest('header.hdr')) return;
+  var sc = box.querySelector('.scores'), kopf = box.querySelector('.sc-main');
+  if (!sc || !kopf) return;
+  var zu = false; try { zu = localStorage.getItem('dp_score_zu') === '1'; } catch (e) {}
+  sc.classList.toggle('sc-zu', zu);
+  kopf.setAttribute('role', 'button');
+  kopf.setAttribute('tabindex', '0');
+  kopf.setAttribute('aria-expanded', zu ? 'false' : 'true');
+  kopf.setAttribute('aria-label', zu ? 'Score-Bestandteile aufklappen' : 'Score-Bestandteile zuklappen');
+  if (!kopf.querySelector('.sc-zuklapp')) {
+    var ch = document.createElement('span'); ch.className = 'sc-zuklapp'; ch.setAttribute('aria-hidden', 'true');
+    ch.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    kopf.appendChild(ch);
+  }
+  function umschalten(ev) {
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    var jetzt = !sc.classList.contains('sc-zu');
+    try { localStorage.setItem('dp_score_zu', jetzt ? '1' : '0'); } catch (e) {}
+    sc.classList.toggle('sc-zu', jetzt);
+    kopf.setAttribute('aria-expanded', jetzt ? 'false' : 'true');
+    kopf.setAttribute('aria-label', jetzt ? 'Score-Bestandteile aufklappen' : 'Score-Bestandteile zuklappen');
+  }
+  kopf.onclick = umschalten;
+  kopf.onkeydown = umschalten;
+}
+window._dpScoreZuklappen = _dpScoreZuklappen;
+
 function updHeaderBadges() {
   var box = document.getElementById('hdr-badges');
   if (!box) return;
@@ -153,6 +224,17 @@ function updHeaderBadges() {
     }
   }
   if (!canShowDs2) {
+    /* v5750 · Marcel 02.12.2026: „wenn ich im Starterplan bin, dass ich dann auch den normalen Deal-Score sehe“.
+       Gemessen: im Starter (deal_score_v2: false) blieb der Block in der Schiene LEER. Jetzt steht dort der
+       DealPilot Score aus DealScore.compute() mit seinen fünf Bestandteilen. Nie im Kopf (v3335). */
+    if (!box.closest('header.hdr') && _dpBasisScoreBand(box)) {
+      _setHdrEmpty(false);
+      document.body.classList.remove('hdr-banner-only');
+      var gEl0b = document.getElementById('hdr-completeness');
+      if (gEl0b) gEl0b.style.display = 'none';
+      _dpScoreZuklappen(box);
+      return;
+    }
     box.innerHTML = '';
     _setHdrEmpty(true);
     document.body.classList.remove('hdr-banner-only');
@@ -475,6 +557,7 @@ function updHeaderBadges() {
   window._prevDS2Result = JSON.parse(JSON.stringify(result));
 
   box.innerHTML = html;
+  _dpScoreZuklappen(box);
   _setHdrEmpty(false);
   /* v1190: Kurzfassung fuer die eingeklappte Kopfleiste. Sie steht in
      row1, die auch eingeklappt sichtbar bleibt — GEMESSEN am 01.09.2026:
@@ -578,7 +661,7 @@ window._updateHdrHeight = _updateHdrHeight;
 
   /* Anlaesse, die keine Groessenaenderung ausloesen muessen, es aber koennen */
   window.addEventListener('orientationchange', function () { setTimeout(_updateHdrHeight, 120); });
-  window.addEventListener('dp:plan-ready', function () { setTimeout(_updateHdrHeight, 120); });
+  window.addEventListener('dp:plan-ready', function () { setTimeout(_updateHdrHeight, 120); try { if (typeof updHeaderBadges === 'function') updHeaderBadges(); } catch (e) {} });   /* v5750: Plan kommt nach dem ersten Zeichnen, Score-Art je Plan neu wählen */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) setTimeout(_updateHdrHeight, 120);
   });
