@@ -198,7 +198,7 @@ html body .oe-auto .oe-kachel-a .oe-btn:hover { color: #FDFCFA !important; }
 .oe-genau-k {
   font: 600 10px/1.3 "JetBrains Mono", monospace;
   letter-spacing: .1em; text-transform: uppercase;
-  color: var(--wl-b8932f, #b8932f);
+  color: var(--wl-7a5d18, #7a5d18);   /* v5670 · Quercheck: #b8932f auf Weiß 2,9 → 6,2 */
 }
 .oe-genau-h { font-size: 11px; color: var(--muted, #7A7370); }
 .oe-auto .oe-genau .oe-row.oe-kachel-blitz { background: color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 12%, transparent); transition: background .3s; }

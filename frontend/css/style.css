@@ -12619,7 +12619,7 @@ select option {
   padding: 2px 6px;
   border-radius: 3px;
   background: var(--gold);
-  color: #fff;
+  color: #1A1818;   /* v5670 · Quercheck 02.12.2026: Weiß auf Gold 2,29 → dunkle Schrift wie plan-pro */
   text-transform: uppercase;
 }
 .ki-lage-box-bottom .ki-lage-body {
@@ -42051,3 +42051,8 @@ html body #sb-actions-accordion .sb-act-item.sb-act-pilot { display: none !impor
 :is(#dpkt#dpkt#dpkt, html) .dp-kt-gruen-d.dp-kt-gruen-d { color: #6FCF97 !important; }
 :is(#dpkt#dpkt#dpkt, html) .dp-kt-rot-d.dp-kt-rot-d   { color: #EE9A93 !important; }
 :is(#dpkt#dpkt#dpkt, html) .dp-kt-grau-d.dp-kt-grau-d  { color: #B3ACA2 !important; }
+
+/* v5670 · Quercheck 02.12.2026 (Messkabine 390 px): das Info-Symbol zur Restnutzungsdauer (#ds2_zustand_rnd_info,
+   modernisierung-ui.js) sitzt im Label „Zustand des Gebäudes“, das mit nowrap + overflow:hidden kürzt - bei 390 px
+   war das Symbol abgeschnitten und nicht antippbar. Dieses Label darf umbrechen. */
+.f > label:has(> .dp-rnd-info){white-space:normal !important;overflow:visible !important;text-overflow:clip !important}

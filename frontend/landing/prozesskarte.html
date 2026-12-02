@@ -203,6 +203,32 @@
 </style>
 </head>
 <body>
+<!-- landing-pk-1 · Marcel 02.12.2026 (Quercheck): Prozesskarte war eine Sackgasse ohne Menü und Fuß. Eigene schmale Leiste,
+     weil die Seite ohne dp2.css gebaut ist und der E2-Kopf ihr Layout zerlegen würde. -->
+<style>
+.pk-nav{position:sticky;top:0;z-index:50;background:#050505;border-bottom:1px solid rgba(201,168,76,.35);font:500 13px/1 Inter,system-ui,sans-serif}
+.pk-nav .pk-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.pk-nav a{color:#FDFCFA;text-decoration:none}
+.pk-nav a:hover,.pk-nav a:focus-visible{color:var(--wl-e8cc7a,#E8CC7A)}
+.pk-nav .pk-marke{font:700 17px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em;margin-right:auto}
+.pk-nav .pk-marke b{color:var(--wl-c9a84c,#C9A84C);font-weight:700}
+.pk-nav .pk-akt{color:var(--wl-e8cc7a,#E8CC7A)}
+.pk-nav .pk-cta{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f));color:#050505;padding:8px 12px;border-radius:8px;font-weight:600}
+.pk-fuss{background:#050505;color:#cfc9bd;font:13px/1.6 Inter,system-ui,sans-serif;margin-top:40px}
+.pk-fuss .pk-in{max-width:1180px;margin:0 auto;padding:22px 18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.pk-fuss a{color:#FDFCFA;text-decoration:none}
+.pk-fuss a:hover,.pk-fuss a:focus-visible{color:var(--wl-e8cc7a,#E8CC7A)}
+.pk-fuss .pk-copy{margin-left:auto;color:#a39d91}
+@media print{.pk-nav,.pk-fuss{display:none}}
+</style>
+<nav class="pk-nav" aria-label="DealPilot"><div class="pk-in">
+  <a class="pk-marke" href="/">Deal<b>Pilot</b></a>
+  <a href="/prozesskarte.html" class="pk-akt" aria-current="page">Prozesskarte</a>
+  <a href="/prozesskarte-detail.html">Im Detail</a>
+  <a href="/ratgeber.html">Ratgeber</a>
+  <a href="/leistungsumfang.html">Alle Funktionen</a>
+  <a class="pk-cta" href="https://app.dealpilot.immo/?register=1">Kostenlos starten</a>
+</div></nav>
 <div class="blatt">
 
   <header>
@@ -411,5 +437,9 @@
 
 </div>
 <script src="besucher-zaehlen.js?v=landing-seo-7" defer></script><!-- landing-zaehlen-1 -->
+<footer class="pk-fuss"><div class="pk-in">
+  <a href="/">Startseite</a><a href="/ratgeber.html">Ratgeber</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/agb.html">AGB</a>
+  <span class="pk-copy">© 2026 Junker Solution · DealPilot</span>
+</div></footer>
 </body>
 </html>

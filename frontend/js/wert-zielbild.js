@@ -930,7 +930,17 @@
   /* v2900 · der geladene Bericht selbst - das PDF nimmt seine Erklaertexte daraus
      statt aus einem zweiten Abruf (pdf-wert-zielbild.js daten()) */
   function bericht() { return (_hist.key && _hist.key === key()) ? _hist.eintrag : null; }
-  global.DpWertZielbild = { VERSION: VERSION, daten: daten, laden: laden, bericht: bericht, karte: karte, potenzialHost: potenzialHost,
+  /* v5670 · ist die Marktbericht-Historie des AKTUELLEN Objekts schon da (auch „keiner vorhanden“)?
+     Der Investor Deal Score liest die Marktmiete aus bericht() (dealscore2-ui.js). Gemessen 02.12.2026,
+     Westerfeldstr. 146: nach dem Öffnen 7 s Score 69 ohne Marktmiete, nach 12 s 67 mit - gespeichert wurde,
+     was beim Speichern gerade galt, die Karte sprang zwischen 67 und 69. storage.js speichert den Score erst,
+     wenn bereit() true ist. */
+  function bereit() {
+    var k = key();
+    if (!k || !global.Auth || typeof global.Auth.apiCall !== 'function') return true;   /* ohne Objekt oder Anmeldung lädt laden() nichts - nichts zu warten */
+    return _hist.key === k && !_hist.laedt;
+  }
+  global.DpWertZielbild = { VERSION: VERSION, daten: daten, laden: laden, bericht: bericht, bereit: bereit, karte: karte, potenzialHost: potenzialHost,
     einfachHtml: einfachHtml, reiterHtml: reiterHtml, _wertDaten: wertDaten, zielbildFuer: zielbildFuer, zielbildGrund: zielbildGrund,
     _mitAufteilung: mitAufteilung };   /* v3322 · Prüfer aufteilung-pruefen.mjs */
 })(window);
