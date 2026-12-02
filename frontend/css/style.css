@@ -33435,6 +33435,10 @@ body.hdr-banner-only .hdr-v61-row2 {
 #s5 .ai-box > .ai-btn{order:1}
 #s5 .ai-box > .ai-pdf-toggle{order:2;margin-top:10px}
 #s5 .ai-box > #ai-content{order:3;margin-top:16px}
+/* v5670 · Leerzustand (storage.js _dpPaLeerHtml): Kopf-Knopf und PDF-Schalter aus - die Leiste trägt den Knopf, ohne Analyse gibt es nichts fürs PDF */
+#s5 .ai-box:has(#ai-content > .dp-pa-leer) > #ai-btn,
+#s5 .ai-box:has(#ai-content > .dp-pa-leer) > .ai-pdf-toggle{display:none !important}
+#s5 .ai-box:has(#ai-content > .dp-pa-leer) > #ai-content{margin-top:0}
 .ai-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .ai-btn .ai-btn-ic{width:17px;height:17px;flex:none}
 /* v586-pa-layout END */

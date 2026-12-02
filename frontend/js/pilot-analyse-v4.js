@@ -1917,6 +1917,10 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-dp-pa-mbfehlt]'), function (h) {
       if (b || !window._currentObjKey) { h.innerHTML = ''; h.style.display = 'none'; return; }
       h.style.display = '';
+      /* v5670 · kompakte Leiste im Leerzustand (storage.js _dpPaLeerHtml): Text und Knopf getrennt, keine eigene Karte */
+      var kp = h.getAttribute('data-kompakt');
+      if (kp === 'text') { h.innerHTML = ' · kein Marktbericht<br><span style="opacity:.75;font-size:12px">Mit Bericht rechnet die Analyse mit dem ermittelten Objektwert statt mit dem Kaufpreis. Der Abruf verbraucht eine Bewertung aus deinem Kontingent.</span>'; return; }
+      if (kp === 'knopf') { h.innerHTML = '<button type="button" class="btn btn-outline btn-sm" onclick="try{if(window.DpJahresabgleich)DpJahresabgleich.mbAbrufen()}catch(e){}">Marktbericht abrufen</button>'; return; }
       h.innerHTML = '<div class="dp-pa-mbfehlt" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;'
         + 'margin:0 0 12px;padding:10px 14px;border:1px solid var(--gx-linie,#E6DFCF);border-left:3px solid var(--wl-c9a84c,#C9A84C);border-radius:10px;background:var(--gx-flaeche,#F8F6F1);color:var(--gx-text,#2A2727);font-size:13px;line-height:1.45">'
         + '<span><b>Noch kein Marktbericht zu diesem Objekt.</b><br><span style="opacity:.75">Mit Bericht rechnet die Analyse mit dem ermittelten Objektwert statt mit dem Kaufpreis und ordnet Wert und Lage genauer ein. Der Abruf verbraucht eine Bewertung aus deinem Kontingent.</span></span>'
