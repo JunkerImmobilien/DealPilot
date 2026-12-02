@@ -46447,3 +46447,12 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Kopieren-Knopf am Computer per echtem Klick: „Kopiert“, Breite gleich (80 px).
   - 390 px: kein Überlauf, keine Konsolenfehler.
 - **Rest:** Demo-Text abnehmen. Beispiel-Einkommen 5.200 € im Haus-Check fließt ungefragt in die Leistbarkeit (siehe Backlog).
+
+
+## Rollout-Journal · 02.12.2026 abends — v5650 App-Runde (Score-Schiene, Miete-i, Stapel „verwalten“; Staging: Cockpit leer, Nutzung)
+- **Was:**
+  - Prod: Deal-Score-Block in der Schiene mit Luft unten, Reiter Miete ohne „i“ (Erklärung beim Klick), „verwalten“ hebt die Einstellungen über das Beleg-Fenster.
+  - Staging zur Abnahme: Leer-Karte im Objekt-Cockpit, Nutzung im Reiter Objekt nur Anzeige + „ändern“, Nutzungs-Fenster im DealPilot-Design.
+- **Commit:** Prod 80306d21f, a3f8adde7 · Staging 31e44ac0f, baa9b0382, f80e3c8c1, 4f517e63b
+- **Nachweis:** buster-ebenen SAUBER, gold-audit RC 0 (Staging und Prod), Prod-Dateien 200 mit v5650/v5650c, Stapel gemessen (Einstellungen z 10011 über oabi-ov 10001), 390 px ohne Überlauf.
+- **Rest:** Punkt 7 echtes Abschneiden nicht reproduziert. Punkte 2 und 4 warten auf Marcels Blick.
