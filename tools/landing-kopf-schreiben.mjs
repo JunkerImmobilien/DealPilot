@@ -50,14 +50,13 @@ const FUSS_MARKE = ['<div class="mark mark-gross" style="color:#fff"><span class
   '        DealPilot ist eine Marke von Junker Solution.</p>'].join(String.fromCharCode(10));
 const FUSS = [
   ['Produkt', [['/leistungsumfang.html', 'Alle Funktionen'], ['/preise.html', 'Preise'], ['/videothek.html', 'Videothek'],
-    ['/geschichten.html', 'Beispiele aus der Praxis'], ['/forschung.html', 'Forschung und Entwicklung']]],
+    ['/geschichten.html', 'Typische Situationen'], ['/forschung.html', 'Forschung und Entwicklung']]],
   ['Für Partner', [['/partner.html', 'Partnerprogramm'], ['/preise.html#partner-plan', 'Eigene Marke'], ['/loesungen.html#makler-hub', 'Makler-Hub'],
     ['/loesungen.html', 'Individuelle Lösungen'], ['/api.html', 'API']]],
   ['Wissen', [['/ratgeber.html', 'Ratgeber'], ['/glossar.html', 'Glossar'], ['/fragen.html', 'Häufige Fragen'],
     ['/methodik.html', 'Woher die Zahlen kommen'], ['/sicherheit.html', 'Sicherheit und Server']]],
-  ['Kontakt', [['mailto:support@dealpilot.immo', 'support@dealpilot.immo'], ['mailto:info@dealpilot.immo', 'info@dealpilot.immo'],
-    ['/impressum.html', 'Impressum'], ['/datenschutz.html', 'Datenschutz'], ['/agb.html', 'AGB'],
-    ['https://junker-immobilien.io', 'Sachverständigenbüro Junker Immobilien']]],
+  ['Rechtliches', [['/impressum.html', 'Impressum'], ['/datenschutz.html', 'Datenschutz'], ['/agb.html', 'AGB'],   /* landing-fuss-4 · Marcel: Kontakt war zu voll, E-Mails stehen im Impressum und oben unter SUPPORT */
+    ['mailto:support@dealpilot.immo', 'Kontakt'], ['https://junker-immobilien.io', 'Junker Immobilien']]],
 ];
 /* Ziele des alten Kopfs, die bewusst nicht mehr im Kopf bzw. Fuß stehen, mit Grund */
 const ERLAUBT_WEG = {
