@@ -3958,6 +3958,22 @@
       _qcPendingMerged[id] = kopie;
       pendingList.push({ key: id, label: it.label, value: it.value, target: id, source: it.source, aus: true });
     });
+    /* v5710 · Funktionscheck 02.12.2026: zwei Darlehen (Tilgungsaussetzung 250.000 € zu 3,95 % plus Annuität 900.000 € zu
+       3,75 %/2 %). Der Quick-Check kennt EINEN Zins und EINE Tilgung und bekam die der Aussetzung (Tilgung 0). Jetzt das
+       nach Summen gewogene Mittel; bei der Tilgungsaussetzung zählt die Bausparrate als Tilgung (Sparrate × 12 / Summe),
+       sonst fehlte sie im Cashflow ganz. Das Objekt behält beide Darlehen einzeln. */
+    try {
+      var _s1 = _merged.d1 ? numDe(_merged.d1.raw) : null, _s2 = _merged.d2 ? numDe(_merged.d2.raw) : null;
+      var _z1 = _merged.d1z ? numDe(_merged.d1z.raw) : null, _z2 = _merged.d2z ? numDe(_merged.d2z.raw) : null;
+      if (_s1 > 0 && _s2 > 0 && _z1 != null && _z2 != null) {
+        var _t1 = _merged.d1t ? (numDe(_merged.d1t.raw) || 0) : 0, _t2 = _merged.d2t ? (numDe(_merged.d2t.raw) || 0) : 0;
+        var _sr = _merged.bspar_rate ? numDe(_merged.bspar_rate.raw) : null;
+        if (_merged.d1_type && _merged.d1_type.raw === 'tilgungsaussetzung' && _sr > 0) _t1 = _sr * 12 / _s1 * 100;
+        var _k2 = function (x) { return String(Math.round(x * 100) / 100).replace('.', ','); };
+        qcData.qc_zins = _k2((_s1 * _z1 + _s2 * _z2) / (_s1 + _s2));
+        qcData.qc_tilg = _k2((_s1 * _t1 + _s2 * _t2) / (_s1 + _s2));
+      }
+    } catch (_dE) {}
     /* v506-qc-derive: QC-spezifische Umrechnungen */
     try {
       // Hausgeld: qc_hg verlangt GESAMT (Label 'Hausgeld / Monat inkl. ...'),
