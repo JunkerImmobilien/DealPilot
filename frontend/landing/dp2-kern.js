@@ -14,7 +14,7 @@
   if (!v) return;
   /* landing-hero-handy-1 · Marcel 23.11.2026: am Handy auch das Video, aber die kleine Fassung (0,34 MB statt 3,7 MB) */
   var handy = window.innerWidth < 760;
-  if (handy) { v.setAttribute('poster', 'assets/bild/hero-handy.jpg'); v.setAttribute('data-src', 'assets/video/dp-hero-flug-handy.mp4'); }
+  if (handy) { v.setAttribute('poster', 'assets/bild/hero-handy.webp');   /* landing-perf-1 · WebP, setzt das Inline-Skript am Video schon vorher */ v.setAttribute('data-src', 'assets/video/dp-hero-flug-handy.mp4'); }
   function lohnt() {
     if (!handy && window.innerWidth < 900) return false;
     try { if (navigator.connection && navigator.connection.saveData) return false; } catch (e) {}

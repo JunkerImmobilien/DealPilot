@@ -27,7 +27,7 @@
   Google nicht aus - sie stehen hier nicht mehr.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://dealpilot.immo/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/</loc><lastmod>2026-12-02</lastmod></url>
   <url><loc>https://dealpilot.immo/leistungsumfang.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://dealpilot.immo/preise.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://dealpilot.immo/methodik.html</loc><lastmod>2026-12-01</lastmod></url>
@@ -64,7 +64,7 @@
   <url><loc>https://dealpilot.immo/bankunterlagen-kapitalanlage.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://dealpilot.immo/kaufpreisaufteilung-grund-gebaeude.html</loc><lastmod>2026-12-01</lastmod></url>
   <!-- v5130 KK6 · Haus-Check für Selbstnutzer (26.11.2026) -->
-  <url><loc>https://dealpilot.immo/haus-check.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://dealpilot.immo/haus-check.html</loc><lastmod>2026-12-02</lastmod></url>
   <!-- landing-seo-7 · Ratgeber und Glossar (01.12.2026), lastmod setzt tools/sitemap-lastmod.mjs -->
   <url><loc>https://dealpilot.immo/mietrendite-berechnen.html</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://dealpilot.immo/afa-rechner-immobilie.html</loc><lastmod>2026-12-01</lastmod></url>
