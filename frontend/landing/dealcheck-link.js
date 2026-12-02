@@ -65,14 +65,16 @@
     e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
   }
-  var haus = /haus-check/.test(location.pathname);
+  /* landing-einbettung-dc-1 · in der Einbettung (dealcheck-einbettung.html) wählt dealcheck-einbettung.js den Reiter */
+  var haus = /haus-check/.test(location.pathname) || window._dpEinbettungHaus === true;
+  var rahmen = window._dpDcEinbettung === true;   /* im iframe nicht scrollen: scrollIntoView zöge die Elternseite mit */
 
   function los() {
     var sec = document.getElementById('dealcheck');
     if (haus) {
       if (!document.getElementById('egKp') || !document.getElementById('egStart')) return false;
       setze('egKp', w.kp != null ? tausend(w.kp) : null); setze('egWfl', w.wfl); setze('egBj', w.bj); setze('egPlz', w.plz);
-      if (sec) sec.scrollIntoView({ block: 'start' });
+      if (sec && !rahmen) sec.scrollIntoView({ block: 'start' });
       /* Ergebnis sofort nur, wenn Kaufpreis, Wohnfläche, Baujahr und PLZ aus dem Link kommen (sonst rechneten Beispielwerte mit) */
       /* Ergebnis sofort: so lange erneut starten, bis die Rückseite steht (höchstens 15 Mal alle 0,8 s). Ein einzelner
          Klick nach 0,7 s griff bei kaltem Laden nicht (Befund Junker-Sitzung 02.12.2026: Felder voll, Ergebnis blieb aus):
@@ -92,7 +94,7 @@
     if (!document.getElementById('dcKp') || !document.getElementById('dkDreh')) return false;
     setze('dcKp', w.kp != null ? tausend(w.kp) : null); setze('dcNkm', w.nkm != null ? tausend(w.nkm) : null);
     setze('dcPlz', w.plz); setze('dcWfl', w.wfl); setze('dcBj', w.bj);
-    if (sec) sec.scrollIntoView({ block: 'start' });
+    if (sec && !rahmen) sec.scrollIntoView({ block: 'start' });
     /* Ergebnis erst, wenn der Zins da ist: solange die Karte nicht gedreht ist, alle 0,7 s erneut (höchstens 8 Mal) */
     if (w.kp != null && w.nkm != null && w.plz) {
       var v = 0;
