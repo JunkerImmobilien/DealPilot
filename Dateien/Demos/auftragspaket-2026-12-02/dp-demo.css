@@ -1,0 +1,29 @@
+/* Gemeinsame Optik der Demos · Auftragspaket 02.12.2026 · nachgebaut aus frontend/css/style.css und den Landing-Farben */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+:root{--ob:#050505;--ob2:#0f0f10;--ob3:#17171a;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#D8564C;--gelb:#E0B03C;--creme:#FDFCFA;--karte:#FBF6E9;--tx:#ECEAE4;--mut:#9a978f;--linie:#2a2a2e;--rand:#e6dfcc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ob);color:var(--tx);font:15px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--gold-hi)}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;letter-spacing:-.01em;margin:0 0 .4em}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 24px}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--linie);background:#0a0a0b;position:sticky;top:0;z-index:50}
+.marke{font:700 20px 'Space Grotesk';color:#fff}.marke b{color:var(--gold)}
+.knopf{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 16px;font:600 14px Inter;cursor:pointer;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#111;text-decoration:none}
+.knopf.leer{background:transparent;color:var(--tx);border:1px solid var(--linie)}
+.knopf.klein{padding:6px 10px;font-size:12px}
+.schalter{display:flex;flex-wrap:wrap;gap:6px}
+.schalter button{background:var(--ob3);color:var(--tx);border:1px solid var(--linie);border-radius:999px;padding:6px 12px;font:500 13px Inter;cursor:pointer}
+.schalter button.an{background:var(--gold);color:#111;border-color:var(--gold)}
+.hinweis{font-size:12px;color:var(--mut)}
+.box{border:1px solid var(--linie);border-radius:14px;background:var(--ob2);padding:18px}
+.gruen{color:var(--gruen)}.rot{color:var(--rot)}.gelb{color:var(--gelb)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--linie);vertical-align:top;font-size:14px}
+th{font:600 12px 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.pille{display:inline-block;padding:2px 9px;border-radius:999px;font:600 11px 'JetBrains Mono';letter-spacing:.06em}
+.p-behalten{background:#1d3326;color:#8fd8ad}.p-optional{background:#2e2a1a;color:#e8cc7a}.p-weg{background:#3a1c1a;color:#f19a92}.p-neu{background:#1a2a3a;color:#8cc4f0}
+/* Rahmen für die Handy-Ansicht */
+.geraet{transition:width .25s}
+.geraet.handy{width:390px;margin:0 auto;border:10px solid #222;border-radius:34px;overflow:hidden}
+.beispiel{font:500 11px 'JetBrains Mono';color:var(--gelb);letter-spacing:.06em}

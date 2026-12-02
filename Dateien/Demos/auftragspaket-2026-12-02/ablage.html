@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ablage im Fenster Belege, Unterlagen und Rechnungen · Konzept und Mockup</title><link rel="stylesheet" href="dp-demo.css">
+<style>
+.hinter{background:#2a2622 url() center/cover;border-radius:14px;padding:30px;min-height:640px;position:relative;border:1px solid var(--linie)}
+.modal{background:var(--creme);color:#1d1b17;border-radius:16px;max-width:980px;margin:0 auto;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.m-kopf{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #ece4cf}
+.m-kopf h3{margin:0;font:700 19px 'Space Grotesk'}
+.m-kopf .x{width:30px;height:30px;border-radius:50%;border:1px solid #ddd2b8;display:grid;place-items:center;cursor:pointer}
+.m-reiter{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid #ece4cf;background:#fbf8f0}
+.m-reiter b{padding:11px 14px;font:600 13px Inter;color:#8a826f;cursor:pointer;border-bottom:2px solid transparent}
+.m-reiter b.an{color:#1d1b17;border-bottom-color:var(--gold)}
+.m-inhalt{padding:18px 20px;min-height:430px}
+.ex{display:grid;grid-template-columns:230px 1fr;gap:16px}
+.baum{background:#fff;border:1px solid #ece4cf;border-radius:12px;padding:10px;font-size:14px}
+.baum div{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between}
+.baum div:hover{background:#f6f0e0}.baum div.an{background:#f2e7c6;font-weight:600}
+.baum .tief{padding-left:24px}
+.baum small{color:#9a917b}
+.leiste{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.lk{border:1px solid #ddd2b8;background:#fff;border-radius:9px;padding:7px 11px;font:500 13px Inter;cursor:pointer;color:#1d1b17}
+.lk.g{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);border:0}
+.pfad{font:500 12px 'JetBrains Mono';color:#8a826f;letter-spacing:.04em;margin-bottom:8px}
+.dat{background:#fff;border:1px solid #ece4cf;border-radius:12px;overflow:hidden}
+.dat table td,.dat table th{border-bottom:1px solid #f0e9d8;color:#1d1b17}
+.dat th{color:#9a7a2a}
+.dat tr:hover td{background:#fbf6e9}
+.belegung{margin-top:12px;font-size:12px;color:#6d6656}
+.belegung .b{height:6px;border-radius:6px;background:#eee4cc;margin-top:4px}.belegung .b i{display:block;height:6px;width:23%;border-radius:6px;background:var(--gold)}
+.wahl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wk{border:2px solid #ece4cf;border-radius:14px;padding:16px;background:#fff;cursor:pointer}
+.wk.an{border-color:var(--gold);background:#fffaf0}
+.wk h4{margin:4px 0 6px;font:700 16px 'Space Grotesk'}
+.wk ul{margin:8px 0 0 18px;padding:0;font-size:13px;color:#4a4537}
+.sync{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:#f6f0e0;font-size:13px}
+.ein{border:2px dashed #d9c58a;border-radius:14px;padding:30px;text-align:center;background:#fffaf0}
+.konz h2{margin-top:28px}
+.konz li{margin:5px 0}
+.neu{color:#8cc4f0}.da{color:#8fd8ad}
+</style></head>
+<body>
+<div class="kopf"><div class="marke">Deal<b>Pilot</b> <span class="mono" style="margin-left:10px">Ablage · Konzept und Mockup</span></div><a class="knopf leer klein" href="index.html">Zur Übersicht</a></div>
+<div class="wrap">
+<h1>Ablage im Fenster „Belege, Unterlagen und Rechnungen“</h1>
+<p class="hinweis">Mockup mit Beispieldateien. Reiter anklicken. Der Reiter „Ablage“ ersetzt den Absprung „Verwalten“ in die Einstellungen, der sich heute hinter dem Fenster öffnet.</p>
+<div class="hinter">
+ <div class="modal">
+  <div class="m-kopf"><h3>Belege, Unterlagen und Rechnungen</h3><div class="x">×</div></div>
+  <div class="m-reiter" id="reiter"><b data-r="ein">Einlesen</b><b data-r="abl" class="an">Ablage</b><b data-r="ort">Speicherort</b></div>
+  <div class="m-inhalt" id="inhalt"></div>
+ </div>
+</div>
+
+<div class="box konz">
+<h2>Was es heute gibt (gemessen am Code)</h2>
+<ul>
+<li class="da"><b>Eigene Ablage auf dem DealPilot-Server:</b> <code>frontend/js/dateiablage.js</code> (v4860, v4910) und <code>backend/src/routes/dateien.js</code>. Verschlüsselt mit AES-256-GCM. Grenzen je Plan: Free ohne Ablage, Starter 500 MB, Investor 1 GB, Pro 3 GB, Business 25 GB, Partner 5 GB, je Datei 20 MB. Feste Ordner: Belege, Mietverträge, Protokolle, Energieausweis, Exposé, Kauf &amp; Objekt, Bewertung, Finanzierung, Steuer, Sonstiges. Die Schnittstelle kann schon umbenennen, verschieben (<code>ordner</code>) und einem Objekt zuordnen (PATCH <code>/dateien/:id</code>).</li>
+<li class="da"><b>Häkchen „Original aufbewahren“</b> beim Einlesen legt die Datei in den passenden Ordner (<code>ordnerFuer()</code>).</li>
+<li class="da"><b>Verwaltung</b> unter Einstellungen › Dokumente. Der Link „Verwalten“ an der Belegung öffnet sie. Dabei der Fehler, den Marcel gemeldet hat: Das Einlese-Fenster liegt über den Einstellungen (z-index 100060 in <code>unterlagen-eingang.js:780</code>), deshalb öffnete sich die Verwaltung dahinter. Das wird parallel als Fehler behoben (Kommentar v5650 in <code>dateiablage.js:74</code>).</li>
+<li class="da"><b>Datenraum:</b> <code>frontend/js/datenraum.js</code> speichert nur <b>Links</b> auf Cloud-Ordner (Google Drive, OneDrive, Dropbox, iCloud, MEGA, Nextcloud erkannt) und eine Checkliste der Bankunterlagen, im Browser (<code>localStorage</code>). Es gibt keine echte Verbindung und keinen Abgleich.</li>
+</ul>
+<h2>Vorschlag</h2>
+<ol>
+<li><b>Reiter „Ablage“ im Fenster</b> (siehe oben): Ordnerbaum links, Dateien rechts, „Neuer Ordner“, Verschieben per Ziehen oder Menü, Zuordnen zu einem Objekt, Belegung unten. Eigene Ordner statt nur der festen zehn. Die Einstellungen behalten einen Absprung, der dasselbe Fenster auf dem Reiter Ablage öffnet. Damit gibt es eine Ablage an einer Stelle und kein zweites Fenster dahinter.</li>
+<li><b>Reiter „Speicherort“:</b> DealPilot-Server (Standard, vorhanden) oder Cloud. Stufe 1 der Cloud ist der heutige Datenraum-Link, nur sichtbar an der Ablage. Stufe 2 ist eine echte Verbindung mit Anmeldung beim Anbieter: Belege und Rechnungen werden beim Einlesen zusätzlich in den Cloud-Ordner geschrieben, und Dateien aus dem Cloud-Ordner erscheinen in der Ablage zum Einlesen.</li>
+<li><b>Bankunterlagen:</b> Die Checkliste des Datenraums wird zu Ordnern in der Ablage („Bank · persönlich“, „Bank · Objekt“). Abgehakt ist, was dort liegt. Das PDF „Unterlagen fürs Bankgespräch“ verweist auf die Ablage.</li>
+</ol>
+<h2>Aufwand grob</h2>
+<table>
+<tr><th>Baustein</th><th>Stand</th><th>Aufwand</th></tr>
+<tr><td>Reiter Ablage mit Baum, Verschieben, Zuordnen</td><td>Schnittstelle da, Oberfläche neu</td><td>mittel (1 bis 2 Tage)</td></tr>
+<tr><td>Eigene Ordner anlegen und umbenennen</td><td>Ordner ist ein freies Feld, Liste fest im Browser</td><td>klein</td></tr>
+<tr><td>Fehler „Verwalten öffnet dahinter“</td><td>sofort behebbar (Reiter statt Absprung)</td><td>klein</td></tr>
+<tr><td>Speicherort Cloud, Stufe 1 (Link wie heute)</td><td>vorhanden</td><td>klein</td></tr>
+<tr><td class="neu">Cloud, Stufe 2: echte Verbindung (Google Drive, OneDrive, Dropbox)</td><td>neu: Anmeldung beim Anbieter je Kunde, Token verschlüsselt speichern, Hochladen und Abgleich im Hintergrund</td><td>groß, je Anbieter 2 bis 4 Tage, plus Zulassung der Apps bei Google und Microsoft</td></tr>
+</table>
+<h2>Datenschutz (Hinweise, keine Rechtsberatung)</h2>
+<ul>
+<li>Server-Ablage: bleibt wie heute. Verschlüsselt, in Deutschland, in der Datenschutzerklärung beschrieben.</li>
+<li>Cloud-Verbindung: Der Kunde verbindet <b>sein</b> Konto. DealPilot überträgt in seinem Auftrag. Die Datenschutzerklärung braucht einen Abschnitt je Anbieter. Mit Partnern, die Kundendaten verwalten, ist die AVV zu prüfen. Laut Memory erst bei echtem Partner eine neue Fassung.</li>
+<li>Google verlangt für den Zugriff auf Drive-Dateien eine Prüfung der App. Weniger aufwendig ist der Zugriff nur auf selbst angelegte Dateien (<code>drive.file</code>).</li>
+</ul>
+</div>
+</div>
+<script>
+(function(){
+var ORD=[['Belege',8],['Mietverträge',3],['Protokolle',4],['Energieausweis',1],['Exposé',1],['Kauf & Objekt',5],['Bewertung',2],['Finanzierung',3],['Steuer',2],['Bank · persönlich',6],['Sonstiges',0]];
+var akt='Belege';
+var DAT={'Belege':[['Rechnung Heizungswartung.pdf','2025','Beispielobjekt Musterstraße 1','312 KB'],['Handwerkerrechnung Bad.pdf','2025','Beispielobjekt Musterstraße 1','1,1 MB'],['Grundsteuerbescheid.pdf','2026','Beispielobjekt Musterstraße 1','204 KB']]};
+function ab(){var d=DAT[akt]||[['Beispieldatei.pdf','2026','Beispielobjekt','100 KB']];
+ return '<div class="ex"><div class="baum">'+ORD.map(function(o){return '<div class="'+(o[0]===akt?'an':'')+'" data-o="'+o[0]+'">📁 '+o[0]+' <small>'+o[1]+'</small></div>'+(o[0]==='Belege'?'<div class="tief" data-o="Belege">📁 2025</div><div class="tief" data-o="Belege">📁 2026</div>':'');}).join('')+'<div style="color:#9a7a2a">＋ Neuer Ordner</div></div>'
+ +'<div><div class="leiste"><span class="lk g">Hochladen</span><span class="lk">＋ Neuer Ordner</span><span class="lk">Verschieben nach …</span><span class="lk">Objekt zuordnen</span><span class="lk">Original öffnen</span></div><div class="pfad">ABLAGE › '+akt.toUpperCase()+'</div>'
+ +'<div class="dat"><table><tr><th>Datei</th><th>Jahr</th><th>Objekt</th><th>Größe</th></tr>'+d.map(function(r){return '<tr><td>📄 '+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>';}).join('')+'</table></div>'
+ +'<div class="belegung">Belegt 230 MB von 1 GB · Investor (Beispiel)<div class="b"><i></i></div></div><p class="hinweis" style="color:#8a826f">Dateien per Ziehen in einen Ordner links verschieben.</p></div></div>';}
+function ein(){return '<div class="ein"><div style="font-size:34px">⇪</div><h3>Beleg, Rechnung oder Unterlage hineinziehen</h3><p style="color:#6d6656">DealPilot erkennt die Art, schlägt die Werte vor und legt das Original in den passenden Ordner.</p><label style="font-size:13px"><input type="checkbox" checked> Original aufbewahren (Ablage)</label></div>';}
+function ort(){return '<div class="wahl"><div class="wk an"><div class="mono" style="color:#9a7a2a">Standard</div><h4>DealPilot-Ablage</h4><ul><li>verschlüsselt auf unserem Server in Deutschland</li><li>Speicher je Paket</li><li>sofort startklar</li></ul></div><div class="wk"><div class="mono" style="color:#9a7a2a">Cloud verbinden</div><h4>Eigener Cloud-Speicher</h4><ul><li>Google Drive, OneDrive oder Dropbox</li><li>Belege und Rechnungen landen automatisch in deinem Ordner</li><li>Dateien aus dem Ordner direkt einlesen</li></ul><p style="font-size:12px;color:#8a826f;margin:10px 0 0">Heute: Link auf deinen Ordner (Datenraum). Echte Verbindung: in Planung.</p></div></div><div class="sync">⇄ <span>Abgleich: <b>Belege und Rechnungen</b> zusätzlich in die Cloud schreiben · <b>Neue Dateien</b> aus dem Cloud-Ordner zum Einlesen anbieten</span></div>';}
+var R={abl:ab,ein:ein,ort:ort};var r='abl';
+function z(){document.getElementById('inhalt').innerHTML=R[r]();}
+document.getElementById('reiter').addEventListener('click',function(e){var b=e.target.closest('b');if(!b)return;r=b.dataset.r;[].forEach.call(this.children,function(x){x.classList.toggle('an',x===b);});z();});
+document.getElementById('inhalt').addEventListener('click',function(e){var o=e.target.closest('[data-o]');if(o){akt=o.dataset.o;z();}});
+z();
+})();
+</script>
+</body></html>

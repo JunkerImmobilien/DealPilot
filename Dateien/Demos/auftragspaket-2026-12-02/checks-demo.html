@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo · Deal-Check und Haus-Check · Kartenideen und Ideen 1 bis 10</title>
+<link rel="stylesheet" href="dp-demo.css">
+<style>
+.stell{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
+.stell .zeile{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stell .zeile > span{min-width:110px;font:600 12px 'JetBrains Mono';letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.buehne{background:radial-gradient(ellipse at top,#1b1710 0%,#050505 60%);border:1px solid var(--linie);border-radius:18px;padding:26px}
+.karte{background:linear-gradient(180deg,#111113,#0b0b0c);border:1px solid #2c2a24;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,204,122,.12);padding:20px;max-width:520px;margin:0 auto}
+.reiter{display:flex;background:#0b0b0c;border:1px solid var(--linie);border-radius:12px;padding:4px;margin-bottom:14px}
+.reiter b{flex:1;text-align:center;padding:8px;border-radius:9px;font:600 12px 'JetBrains Mono';letter-spacing:.1em;color:var(--mut)}
+.reiter b.an{background:var(--gold);color:#111}
+.feld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.feld label{font:500 12px Inter;color:var(--mut)}
+.feld input,.feld select{background:#0b0b0c;border:1px solid #33312b;border-radius:10px;color:#fff;padding:10px 12px;font:500 15px Inter;width:100%}
+.feld input:focus,.feld select:focus{outline:none;border-color:var(--gold)}
+.feld input::placeholder{color:#6d6a62}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mehr{font-size:13px;color:var(--gold-hi);cursor:pointer;margin:4px 0 12px;display:inline-block}
+.erg{border-top:1px dashed #3a3628;margin-top:14px;padding-top:14px}
+.ring{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;position:relative;margin:0 auto}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .z{font:700 36px 'Space Grotesk';color:#fff}
+.stufe{text-align:center;font:600 12px 'JetBrains Mono';letter-spacing:.12em;margin-top:6px}
+.kz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kz div{background:#0b0b0c;border:1px solid var(--linie);border-radius:10px;padding:8px;text-align:center}
+.kz small{display:block;font:500 10px 'JetBrains Mono';letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.kz b{font:600 16px 'Space Grotesk'}
+.zus{font-size:12px;color:var(--mut);background:#0b0b0c;border:1px solid var(--linie);border-radius:8px;padding:6px 10px;margin-bottom:10px}
+.idee{position:relative}
+.idee::after{content:attr(data-idee);position:absolute;top:-8px;right:-8px;background:#1a2a3a;color:#8cc4f0;font:700 10px 'JetBrains Mono';border-radius:999px;padding:2px 7px}
+.befund{font-size:13px;margin:4px 0}
+.leist{margin-top:10px;padding:10px;border-radius:10px;background:#122219;border:1px solid #24503a;font-size:13px}
+/* Varianten */
+.v-B .schritte{display:flex;gap:6px;margin-bottom:12px}.v-B .schritte i{flex:1;height:4px;border-radius:4px;background:#2a2a2e}.v-B .schritte i.an{background:var(--gold)}
+.v-C .karte{max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:22px}.v-C .erg{border-top:0;margin-top:0;padding-top:0;border-left:1px dashed #3a3628;padding-left:22px}
+.geraet.handy .v-C .karte{display:block}.geraet.handy .v-C .erg{border-left:0;padding-left:0;border-top:1px dashed #3a3628;padding-top:14px;margin-top:14px}
+.v-D .karte{max-width:560px;background:linear-gradient(180deg,#141414,#0d0d0d);border-radius:14px;padding:0;overflow:hidden}
+.v-D .bp-kopf{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#111;padding:12px 18px;display:flex;justify-content:space-between;font:700 13px 'JetBrains Mono';letter-spacing:.14em}
+.v-D .bp-innen{padding:18px}
+.v-D .erg{border-top:2px dashed #3a3628;position:relative;margin:16px -18px 0;padding:16px 18px 0}
+.v-D .erg::before,.v-D .erg::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#050505}
+.v-D .erg::before{left:-11px}.v-D .erg::after{right:-11px}
+.v-D .bp-zeile{display:flex;justify-content:space-between;font:500 12px 'JetBrains Mono';color:var(--mut);letter-spacing:.06em;margin-bottom:8px}
+.v-D .bp-zeile b{color:#fff;font-size:14px}
+.flip-hinweis{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.erkl{margin-top:22px}
+.erkl li{margin:4px 0}
+</style></head>
+<body>
+<div class="kopf"><div class="marke">Deal<b>Pilot</b> <span class="mono" style="margin-left:10px">Demo · nur zum Ansehen</span></div><a class="knopf leer klein" href="index.html">Zur Übersicht</a></div>
+<div class="wrap">
+  <h1>Deal-Check und Haus-Check: Kartenideen und Ideen 1 bis 10</h1>
+  <p class="hinweis">Alle Zahlen sind <b>Beispielwerte</b> und mit einer vereinfachten Demo-Formel gerechnet, nicht mit den Rechenkernen der App. Es geht um Aufbau, Felder und Optik. Die Kennzeichen <span class="pille p-neu">I1</span> usw. markieren, wo eine Idee sitzt.</p>
+
+  <div class="box stell">
+    <div class="zeile"><span>Check</span><div class="schalter" id="sCheck"><button data-v="deal" class="an">Deal-Check · Vermieten</button><button data-v="haus">Haus-Check · Selbst nutzen</button></div></div>
+    <div class="zeile"><span>Kartenidee</span><div class="schalter" id="sVar"><button data-v="A" class="an">A · Ergebnis direkt darunter</button><button data-v="B">B · Schritte mit Fortschritt</button><button data-v="C">C · Zweispaltig, Ergebnis daneben</button><button data-v="D">D · Boarding-Pass</button><button data-v="E">E · Heute: Karte drehen</button></div></div>
+    <div class="zeile"><span>Ansicht</span><div class="schalter" id="sGer"><button data-v="pc" class="an">Computer</button><button data-v="handy">Handy 390 px</button></div></div>
+    <div class="zeile"><span>Ideen</span><div class="schalter" id="sIdeen"></div></div>
+  </div>
+
+  <div class="geraet" id="geraet"><div class="buehne" id="buehne"></div></div>
+
+  <div class="box erkl">
+    <h2>Die Ideen im Überblick</h2>
+    <ol>
+      <li><b>Keine Beispielwerte im Haus-Check.</b> Netto und Grundstück bleiben leer („z. B.“). Ohne Netto keine Quote, sondern „Netto eintragen, dann rechnen wir die Belastung“.</li>
+      <li><b>Hausgeld im Deal-Check.</b> Optionales Feld „Hausgeld nicht umlagefähig“ ersetzt die pauschalen 17 %, nur wenn etwas eingetragen ist.</li>
+      <li><b>Kurzzeile über dem Ergebnis.</b> „Gerechnet mit: 150.000 € · 950 € · PLZ …“</li>
+      <li><b>Score-Ring zählt hoch</b> und leuchtet in der Farbe der Stufe.</li>
+      <li><b>Ergebnis neben den Eingaben</b> am Computer, am Handy darunter (Kartenidee C).</li>
+      <li><b>Ergebnis teilen.</b> Link mit den Eingaben im Fragment (nichts auf dem Server), zum Weiterschicken an Partner oder Bank.</li>
+      <li><b>Ortsvorschläge beim Tippen</b> der PLZ, nicht erst nach fünf Ziffern.</li>
+      <li><b>Zwei Szenarien</b> mit einem Klick: Preis −5 % und Miete +5 %.</li>
+      <li><b>Leistbar bis Kaufpreis X €</b> im Haus-Check, nur mit eigenem Netto.</li>
+      <li><b>Video-Symbol je Bereich</b> mit Sprung in die passende Stelle der Videothek.</li>
+    </ol>
+    <p class="hinweis">Empfehlung: Kartenidee <b>A</b> am Handy, <b>C</b> am Computer (das ist Idee 5). Dazu Ideen 1, 2, 3 und 9 sofort, 4, 6 und 7 danach. 8 und 10 erst, wenn die Grundlage steht.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+var S={check:'deal',var:'A',ger:'pc',ideen:{1:1,2:1,3:1,9:1},schritt:1,offen:false};
+var IDEEN=[1,2,3,4,5,6,7,8,9,10];
+var sI=document.getElementById('sIdeen');
+IDEEN.forEach(function(i){var b=document.createElement('button');b.textContent='Idee '+i;b.dataset.v=i;if(S.ideen[i])b.className='an';sI.appendChild(b);});
+function knopfleiste(id,cb){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;cb(b);zeichne();});}
+knopfleiste('sCheck',function(b){S.check=b.dataset.v;mark('sCheck',b);});
+knopfleiste('sVar',function(b){S.var=b.dataset.v;S.schritt=1;S.offen=false;mark('sVar',b);});
+knopfleiste('sGer',function(b){S.ger=b.dataset.v;mark('sGer',b);});
+knopfleiste('sIdeen',function(b){var i=+b.dataset.v;S.ideen[i]=!S.ideen[i];b.classList.toggle('an',!!S.ideen[i]);});
+function mark(id,b){[].forEach.call(document.getElementById(id).children,function(x){x.classList.toggle('an',x===b);});}
+var W={kp:'150.000',miete:'950',plz:'32609',hausgeld:'',bj:'1975',wfl:'70',zst:'',hkp:'310.000',hwfl:'130',hbj:'1998',netto:'',ek:'60.000',gsfl:'',hplz:'32609',hzst:'teilweise'};
+function n(v){v=String(v||'').replace(/\./g,'').replace(',','.');var x=parseFloat(v);return isFinite(x)?x:0;}
+function eur(x){return Math.round(x).toLocaleString('de-DE')+' €';}
+function I(i){return !!S.ideen[i];}
+function tag(i){return I(i)?' idee" data-idee="I'+i:'';}
+function feld(k,lab,ph,typ){return '<div class="feld"><label>'+lab+'</label><input data-k="'+k+'" value="'+(W[k]||'')+'" placeholder="'+(ph||'')+'"'+(typ?' inputmode="'+typ+'"':'')+'></div>';}
+function zstSel(k){var o=['','unsaniert','teilweise','überwiegend','kernsaniert'];return '<div class="feld"><label>Zustand <span class="hinweis">optional</span></label><select data-k="'+k+'">'+o.map(function(x){return '<option'+(W[k]===x?' selected':'')+' value="'+x+'">'+(x||'keine Angabe')+'</option>';}).join('')+'</select></div>';}
+/* Demo-Formeln, ausdrücklich vereinfacht */
+var ZINS=4.1,TILG=1.5;
+function deal(){var kp=n(W.kp),m=n(W.miete),hg=n(W.hausgeld);var darl=kp*0.8,rate=darl*(ZINS+TILG)/100/12;
+ var kosten=(I(2)&&hg>0)?hg:m*0.17;var cf=m-kosten-rate;var rendite=kp?m*12/kp*100:0;
+ var score=Math.max(5,Math.min(97,Math.round(50+cf/8+(rendite-5)*6)));return {cf:cf,rate:rate,rendite:rendite,score:score,kosten:kosten,pauschal:!(I(2)&&hg>0)};}
+function haus(){var kp=n(W.hkp),ek=n(W.ek),wfl=n(W.hwfl),net=n(W.netto);var darl=Math.max(0,kp*1.1-ek),rate=darl*(4.05+2)/100/12;var nk=wfl*2.2;var wohn=rate+nk;
+ var quote=net>0?wohn/net*100:null;var bis=null;if(net>0){var maxW=net*0.4-nk;bis=(maxW*12/((4.05+2)/100)+ek)/1.1;}
+ var score=Math.max(5,Math.min(97,Math.round(72-(kp/wfl-2400)/60)));return {rate:rate,wohn:wohn,quote:quote,bis:bis,score:score};}
+function stufe(s){return s>=85?['SEHR GUT','#3FA56C']:s>=70?['GUT','#3FA56C']:s>=50?['SOLIDE','#C9A84C']:s>=35?['SCHWACH','#D8564C']:['KRITISCH','#D8564C'];}
+function ring(s){var st=stufe(s),u=2*Math.PI*48,glow=I(4)?'filter:drop-shadow(0 0 10px '+st[1]+')':'';
+ return '<div class="ring'+tag(4)+'"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" stroke="#222" stroke-width="9" fill="none"/><circle cx="55" cy="55" r="48" stroke="'+st[1]+'" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="'+u+'" stroke-dashoffset="'+(u*(1-s/100))+'" style="'+glow+'"/></svg><span class="z" data-ziel="'+s+'">'+(I(4)?0:s)+'</span></div><div class="stufe" style="color:'+st[1]+'">'+st[0]+'</div>';}
+function zusammen(){if(!I(3))return '';var t=S.check==='deal'?'Gerechnet mit: '+eur(n(W.kp))+' · Miete '+eur(n(W.miete))+(W.plz?' · PLZ '+W.plz:'')+(I(2)&&n(W.hausgeld)?' · Hausgeld '+eur(n(W.hausgeld)):''):'Gerechnet mit: '+eur(n(W.hkp))+' · '+W.hwfl+' m² · Bj '+W.hbj+(W.hplz?' · PLZ '+W.hplz:'');return '<div class="zus'+tag(3)+'">'+t+'</div>';}
+function eingabeDeal(){var h=feld('kp','Kaufpreis','z. B. 150.000','decimal')+feld('miete','Kaltmiete im Monat','z. B. 950','decimal');
+ if(I(2))h+='<div class="'+tag(2).replace(/^ /,'')+'">'+feld('hausgeld','Hausgeld nicht umlagefähig € im Monat <span class=hinweis>optional</span>','sonst 17 % pauschal','decimal')+'</div>';
+ h+='<span class="mehr">+ Weitere Angaben (Ort, Baujahr, Fläche, Zustand, Eigenkapital, Zins)</span><div class="zwei">'+feld('plz','PLZ'+(I(7)?' <span class=hinweis>Vorschläge beim Tippen</span>':''),'z. B. 32609','numeric')+feld('bj','Baujahr','z. B. 1975','numeric')+'</div><div class="zwei">'+feld('wfl','Wohnfläche m²','z. B. 70','decimal')+zstSel('zst')+'</div>';
+ if(I(7))h+='<div class="hinweis idee" data-idee="I7" style="margin:-4px 0 8px">326… → Hüllhorst, Bünde, Kirchlengern …</div>';return h;}
+function eingabeHaus(){var h=feld('hkp','Kaufpreis','z. B. 310.000','decimal')+'<div class="zwei">'+feld('hwfl','Wohnfläche m²','z. B. 130','decimal')+feld('hbj','Baujahr','z. B. 1998','numeric')+'</div><div class="zwei">'+feld('hplz','PLZ','z. B. 32609','numeric')+zstSel('hzst')+'</div>';
+ h+='<div class="zwei">'+feld('ek','Eigenkapital','z. B. 60.000','decimal')+'<div class="'+(I(1)?'idee" data-idee="I1':'')+'">'+feld('netto','Netto im Monat <span class=hinweis>optional</span>',I(1)?'z. B. 4.500':'','decimal')+'</div></div>';
+ if(!I(1)){W.netto=W.netto||'5.200';}
+ h+=feld('gsfl','Grundstück m² <span class=hinweis>optional</span>',I(1)?'z. B. 600':'','decimal');return h;}
+function ergebnisDeal(){var r=deal();var h=zusammen()+ring(r.score)+'<div class="kz"><div><small>Cashflow</small><b class="'+(r.cf>=0?'gruen':'rot')+'">'+(r.cf>=0?'+':'')+eur(r.cf)+'</b></div><div><small>Rendite brutto</small><b>'+r.rendite.toFixed(1).replace('.',',')+' %</b></div><div><small>Rate</small><b>'+eur(r.rate)+'</b></div></div>';
+ h+='<p class="befund">'+(r.pauschal?'Kosten pauschal 17 % der Miete':'Kosten aus deinem Hausgeld')+'. Zins '+String(ZINS).replace('.',',')+' % als Beispiel.</p>';
+ if(I(8))h+='<div class="schalter idee" data-idee="I8" style="margin-top:8px"><button>Preis −5 %</button><button>Miete +5 %</button></div>';
+ return h+fussErg();}
+function ergebnisHaus(){var r=haus();var h=zusammen()+ring(r.score)+'<div class="kz"><div><small>Rate</small><b>'+eur(r.rate)+'</b></div><div><small>Wohnkosten</small><b>'+eur(r.wohn)+'</b></div><div><small>Vom Netto</small><b>'+(r.quote!=null?r.quote.toFixed(0)+' %':'–')+'</b></div></div>';
+ if(r.quote==null)h+='<p class="befund idee" data-idee="I1">Netto-Einkommen eintragen, dann rechnen wir die Belastung.</p>';
+ if(I(9)&&r.bis)h+='<div class="leist idee" data-idee="I9">Leistbar bis zu einem Kaufpreis von etwa <b>'+eur(Math.round(r.bis/5000)*5000)+'</b> im grünen Bereich (40 % vom Netto).</div>';
+ return h+fussErg();}
+function fussErg(){var h='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><a class="knopf klein" href="#">Kostenlos ausführlich rechnen</a>';if(I(6))h+='<a class="knopf leer klein idee" data-idee="I6" href="#">Ergebnis teilen</a>';if(I(10))h+='<a class="knopf leer klein idee" data-idee="I10" href="#">▶ Video: so geht der Check</a>';return h+'</div>';}
+function zeichne(){
+ var g=document.getElementById('geraet');g.className='geraet'+(S.ger==='handy'?' handy':'');
+ var deal_=S.check==='deal';var ein=deal_?eingabeDeal():eingabeHaus(),erg=deal_?ergebnisDeal():ergebnisHaus();
+ var reiter='<div class="reiter"><b class="'+(deal_?'an':'')+'">ZUM VERMIETEN</b><b class="'+(deal_?'':'an')+'">SELBST NUTZEN</b></div>';
+ var titel='<div class="mono">'+(deal_?'Deal-Check · 30 Sekunden':'Haus-Check · Selbst nutzen')+'</div><h2 style="margin:4px 0 12px">'+(deal_?'Rechnet sich das?':'Passt der Preis?')+'</h2>';
+ var v=S.var,h='';
+ if(v==='A'){h='<div class="karte">'+reiter+titel+ein+'<div class="erg">'+erg+'</div></div>';}
+ else if(v==='B'){var schritte=deal_?['Preis und Miete','Ort und Haus','Ergebnis']:['Haus','Geld','Ergebnis'];
+   var teil=S.schritt===3?erg:(S.schritt===1?ein.split('<span class="mehr">')[0]:ein);
+   h='<div class="karte">'+reiter+'<div class="schritte">'+schritte.map(function(x,i){return '<i class="'+(i<S.schritt?'an':'')+'"></i>';}).join('')+'</div><div class="mono">Schritt '+S.schritt+' von 3 · '+schritte[S.schritt-1]+'</div><div style="margin-top:10px">'+teil+'</div><div style="display:flex;justify-content:space-between;margin-top:12px">'+(S.schritt>1?'<button class="knopf leer klein" data-schritt="-1">Zurück</button>':'<span></span>')+(S.schritt<3?'<button class="knopf klein" data-schritt="1">Weiter</button>':'')+'</div></div>';}
+ else if(v==='C'){h='<div class="karte"><div>'+reiter+titel+ein+'</div><div class="erg'+(I(5)?' idee" data-idee="I5':'')+'"><div class="mono" style="margin-bottom:10px">Ergebnis · rechnet beim Tippen</div>'+erg+'</div></div>';}
+ else if(v==='D'){var r=deal_?deal():haus();h='<div class="karte"><div class="bp-kopf"><span>DEALPILOT · '+(deal_?'BOARDING PASS':'HAUS-CHECK')+'</span><span>'+(W.plz||W.hplz||'')+'</span></div><div class="bp-innen">'+reiter+ein+'<div class="erg"><div class="bp-zeile"><span>GATE</span><b>'+stufe(r.score)[0]+'</b></div>'+erg+'</div></div></div>';}
+ else {h='<div class="karte">'+reiter+(S.offen?'<div class="mono" style="cursor:pointer" data-dreh>‹ Eingaben ändern</div>'+erg:titel+ein+'<button class="knopf" style="width:100%" data-dreh>Ergebnis zeigen</button><p class="flip-hinweis">Heute: Die Karte dreht sich um, die Eingaben verschwinden.</p>')+'</div>';}
+ var b=document.getElementById('buehne');b.className='buehne v-'+v;b.innerHTML=h;
+ if(I(4))[].forEach.call(b.querySelectorAll('.z[data-ziel]'),function(z){var ziel=+z.dataset.ziel,t0=performance.now();(function lauf(t){var p=Math.min(1,(t-t0)/700);z.textContent=Math.round(ziel*p);if(p<1)requestAnimationFrame(lauf);})(t0);});
+}
+document.getElementById('buehne').addEventListener('input',function(e){var k=e.target.dataset.k;if(!k)return;W[k]=e.target.value;var pos=e.target.selectionStart;zeichne();var neu=document.querySelector('[data-k="'+k+'"]');if(neu){neu.focus();try{neu.setSelectionRange(pos,pos);}catch(x){}}});
+document.getElementById('buehne').addEventListener('click',function(e){var s=e.target.closest('[data-schritt]');if(s){S.schritt=Math.max(1,Math.min(3,S.schritt+ +s.dataset.schritt));zeichne();}if(e.target.closest('[data-dreh]')){S.offen=!S.offen;zeichne();}});
+zeichne();
+})();
+</script>
+</body></html>
