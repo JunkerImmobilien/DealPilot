@@ -1280,6 +1280,15 @@ async function mietspiegelAntwort(query, opts) {
     return { status: 200, satz };
   }
 }
+/* v5640 · landing-dealcheck-zustand-1 · Kalibrierstand fuer Zwischenspeicher der Aufrufer (backend /market-stats/schnellcheck).
+   Jede Neukalibrierung (naeherung*.json, Wertedateien, Raster unter daten-lokal) kommt nur mit einem neuen mb-backend-Image
+   an, also wechselt mit ihr der Startzeitpunkt. Dazu der Stand der Naeherungsdatei. */
+const MS_START = new Date().toISOString();
+router.get('/mietspiegel/stand', (req, res) => {
+  let p = null; try { p = msNaeherungParameter(); } catch (e) { p = null; }
+  res.set('Cache-Control', 'no-store').json({ stand: MS_START + '|' + ((p && p.stand) || '') });
+});
+
 router.get('/mietspiegel', async (req, res) => {
   try { const a = await mietspiegelAntwort(req.query); res.status(a.status).json(a.satz); }
   catch (e) { res.status(500).json({ error: e.message }); }

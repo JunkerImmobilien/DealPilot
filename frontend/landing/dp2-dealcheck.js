@@ -126,6 +126,9 @@
     "  <label class=\"dk-f dk-ort\" id=\"dcOrtF\" hidden><span>Ort</span><select id=\"dcOrt\" aria-label=\"Ort zur Postleitzahl\"></select></label>",
     "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
     "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label></div>",
+    /* v5640 · landing-dealcheck-zustand-1 (Marcel 02.12.2026): Zustand wie im Haus-Check, Stufen und Punkte aus
+       DpEigennutzerKern.ZSTUFE (js/eigennutzer-kern.js), die Optionen setzt zstOptionen(). Leer = wie bisher. */
+    "  <label class=\"dk-f dk-zst\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label>",
     "  <button type=\"submit\" class=\"btn-p dk-los\" id=\"dkDreh\">Deal prüfen <span aria-hidden=\"true\">↻</span></button>",
     /* landing-faecher-2 · zweiter Weg, sichtbar nur mit Einzel-Check (siehe Kopf) */
     "  <p class=\"dk-los-h\" id=\"dkLosH\">Kostenlos und ohne Anmeldung. Das Ergebnis steht sofort auf der Rückseite.</p>",
@@ -187,7 +190,16 @@
   var karte = $('dkKarte'), vorn = $('dkVorn'), hinten = $('dcErg');
   var F = { kp: $('dcKp'), nkm: $('dcNkm'), zins: $('dcZins'), plz: $('dcPlz'), bj: $('dcBj'), wfl: $('dcWfl'),
             zeStp: $('dcZeStp'), zeKue: $('dcZeKue'), zeSon: $('dcZeSon'), tilg: $('dcTilg'),
-            ek: $('dcEk'), str: $('dcStr'), ort: $('dcOrt') };   /* landing-reiter-2 */
+            ek: $('dcEk'), str: $('dcStr'), ort: $('dcOrt'), zst: $('dcZst') };   /* landing-reiter-2; v5640 zst */
+  /* v5640 · Zustand: EINE Tabelle (DpEigennutzerKern.ZSTUFE), nie eine Kopie. Ohne Kern bleibt das Feld bei „nicht angegeben“. */
+  function zstStufen() { var K = window.DpEigennutzerKern; return K && K.ZSTUFE ? K.ZSTUFE : null; }
+  function zstOptionen() {
+    var s = F.zst, Z = zstStufen(); if (!s || !Z || s.getAttribute('data-gefuellt')) return;
+    Object.keys(Z).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = Z[k].text; s.appendChild(o); });
+    s.setAttribute('data-gefuellt', '1');
+  }
+  function zstPunkte() { var Z = zstStufen(), v = F.zst && F.zst.value; return Z && v && Z[v] ? Z[v].punkte : null; }
+  zstOptionen();
   /* landing-reiter-2 · PLZ ist auf der Startseite und der Haus-Check-Seite Pflicht (Karte mit .dk-d3), wie im Haus-Check.
      Die Rechner-Seiten (ohne .dk-d3) rechnen weiter ohne PLZ. */
   var PLZ_PFLICHT = box.classList.contains('dk-d3');
@@ -452,7 +464,8 @@
     var bj = parseInt(String(F.bj.value || '').replace(/\D/g, ''), 10), wfl = zahl(F.wfl);
     bj = bj >= 1800 && bj <= 2030 ? bj : null; wfl = wfl >= 15 && wfl <= 400 ? wfl : null;
     var ortW = F.ort && F.ort.value ? F.ort.value : '';   /* landing-reiter-2 · gewählter Ort bei mehrdeutiger PLZ */
-    fetch(appApi() + '/market-stats/schnellcheck?plz=' + plz + (bj ? '&baujahr=' + bj : '') + (wfl ? '&wfl=' + Math.round(wfl) : '') + (ortW ? '&ort=' + encodeURIComponent(ortW) : ''))
+    zstOptionen(); var mp = zstPunkte();   /* v5640 · Modernisierungspunkte nach Anlage 2 wie im Haus-Check */
+    fetch(appApi() + '/market-stats/schnellcheck?plz=' + plz + (bj ? '&baujahr=' + bj : '') + (wfl ? '&wfl=' + Math.round(wfl) : '') + (mp != null ? '&mod_punkte=' + mp : '') + (ortW ? '&ort=' + encodeURIComponent(ortW) : ''))
       .then(function (r) { return r.ok ? r.json() : (r.status === 429 ? { _bremse: true } : null); })
       .then(function (d) {
         if (n !== lauf) return;
@@ -480,7 +493,7 @@
           /* landing-dealcheck-13 · Marcel 19.11.2026: „als Investor denken … Bestandsmieten maximal möglich, in der Karte
              angeben, was da ist, und den Schnitt darunter". Gross steht der obere Rand der Vergleichsmiete (bis dorthin
              darf im Bestand nach § 558 erhoeht werden), darunter der Durchschnitt aller laufenden Vertraege (Zensus). */
-          var vgB = d.vergleichsmiete, obB = vgB && vgB.qm > 0 ? (vgB.quelle === 'mietspiegel' && vgB.oben > 0 ? vgB.oben : vgB.qm * OBEN_TYPISCH) : null;
+          var vgB = d.vergleichsmiete, obB = vgB && vgB.qm > 0 ? obenAus(vgB).wert : null;
           /* landing-dealcheck-13b · Marcel 19.11.2026 („ja nimm 1"): mit eigener Miete zeigt die Kachel, was im Bestand
              in 3 Jahren erreichbar ist (Rand oder Kappung, was zuerst greift) bzw. „ausgereizt"; sonst den Rand. */
           var nkmB = zahl(F.nkm), istB = wfl && nkmB > 0 ? nkmB / wfl : null, kpB = d.kappung && d.kappung.pct ? d.kappung.pct : 20;
@@ -497,7 +510,7 @@
         var vg = d.vergleichsmiete;
         /* landing-dealcheck-13 · Marcel 19.11.2026: „bei Vergleichsmieten nicht den Mittelwert, sondern den obersten Wert,
            darunter die Spanne". */
-        if (vg && vg.qm > 0) k.push(kachel('Vergleichsmiete bis', (vg.quelle === 'mietspiegel' && vg.oben > 0 ? dez(vg.oben, 2) : 'ca. ' + dez(vg.qm * OBEN_TYPISCH, 2)) + ' €/m²',
+        if (vg && vg.qm > 0 && obenAus(vg).wert) k.push(kachel('Vergleichsmiete bis', (obenAus(vg).ca ? 'ca. ' : '') + dez(obenAus(vg).wert, 2) + ' €/m²',
           (vg.quelle === 'mietspiegel' ? (vg.unten && vg.oben ? 'Spanne ' + dez(vg.unten, 2) + ' bis ' + dez(vg.oben, 2) + ' · Mittel ' + dez(vg.qm, 2) : 'Mittel ' + dez(vg.qm, 2)) : 'Mittel ' + dez(vg.qm, 2) + ' · Näherung ±' + dez(vg.abweichung_pct || 7.5, 1).replace(',0', '') + ' %' + (vg.kalibrierung_text ? ', ' + String(vg.kalibrierung_text).replace(/[<>&]/g, '') : ''))
           + (vg.objekt && vg.objekt.norm ? ' · Bj. ' + vg.objekt.baujahr + ', ' + vg.objekt.wfl + ' m²' : '')
           /* D6 · F-D · 30.11.2026 · der Schnellcheck kennt keine Objektart: ab 150 m² sagen, dass als EINE Wohnung gerechnet wurde */
@@ -532,7 +545,13 @@
      70 freien Mietspiegeln (gemessen 12.11.2026), mit „ca.". */
   /* landing-dealcheck-10 · Marcel 13.11.2026: EIN Faktor mit der App (lib/mietanker.js NAEHERUNG_OBEN 1,14,
      477 Rasterpunkte). Die 1,186 oben stammt aus einer anderen Zählung (3.051 Felder) und lag höher. */
-  var OBEN_TYPISCH = 1.14;
+  /* v5640 · landing-dealcheck-zustand-1: der Faktor 1,14 hat EINE Quelle (lib/mietanker.js NAEHERUNG_OBEN). Die Route liefert
+     den fertigen Oberwert der Wohnung (vergleichsmiete.oben_wohnung, bei der Näherung mit „ca.“). Ohne ihn kein „bis“. */
+  function obenAus(vg) {
+    if (vg && vg.quelle === 'mietspiegel' && vg.oben > 0) return { wert: vg.oben, ca: false };
+    if (vg && vg.oben_wohnung > 0) return { wert: vg.oben_wohnung, ca: vg.oben_ca !== false };
+    return { wert: null, ca: true };
+  }
   var OHNE_BREMSE = 1.20;   /* landing-dealcheck-13d · Marcel 19.11.2026: doch 120 % */
   /* landing-dealcheck-8b · Marcel 12.11.2026: „bitte ohne ; oder – nur mit Punkt und Komma … Mietwucher anders
      ausdrücken". Kurze Sätze, kein Gedankenstrich, kein Semikolon, das Wort Mietwucher fällt weg. */
@@ -543,7 +562,8 @@
   function mieteSatz(vg, kp, mb, wfl) {
     if (!vg || !(vg.qm > 0)) return null;
     var nkm = zahl(F.nkm), mitW = wfl && nkm > 0, kpct = kp && kp.pct ? kp.pct : 20;
-    var spanne = vg.quelle === 'mietspiegel' && vg.oben > 0, oben = spanne ? vg.oben : vg.qm * OBEN_TYPISCH, ca = spanne ? '' : 'ca. ';
+    var ob = obenAus(vg); if (!ob.wert) return null;   /* v5640 · Oberwert aus der Route */
+    var oben = ob.wert, ca = ob.ca ? 'ca. ' : '';
     var t = '<span class="dk-miete-k">Was an Miete möglich ist, je m² netto kalt</span>'
       + '<b class="dk-miete-z">' + ca + dez(vg.qm, 2) + ' bis ' + dez(oben, 2) + ' €</b>';
     var satz;

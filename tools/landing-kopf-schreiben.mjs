@@ -30,12 +30,12 @@ const PRUEFEN = process.argv.includes('--pruefen');
 const UEBERBLICK = [   /* landing-menue-4 · Marcel 02.12.2026: Überblick schlank, ohne Doppelungen (vorher 20 Einträge) */
   { titel: 'DealPilot-App', eintr: [
     ['/#dealcheck', 'Deal-Check', 'Lohnt sich die Wohnung? Antwort in 30 Sekunden'],
-    ['/haus-check.html', 'Haus-Check', 'Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten'],
+    ['/haus-check.html#dealcheck', 'Haus-Check', 'Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten'],
     ['/leistungsumfang.html', 'Alle Funktionen', 'Vom Fund bis zur Bank, alles auf einer Seite'],
     ['/leistungsumfang.html#lu-marktdaten', 'Marktbericht und Wertermittlung', 'Was das Objekt wert ist, mit amtlichen Daten und Rechenweg'] ] },
   { titel: 'Für wen', eintr: [
     ['/#workflow', 'Für Investoren', 'Vom Exposé bis in den Bestand'],
-    ['/haus-check.html', 'Fürs eigene Haus', 'Fairer Preis, kaufen oder mieten'],
+    ['/haus-check.html#dealcheck', 'Fürs eigene Haus', 'Fairer Preis, kaufen oder mieten'],
     ['/partner.html', 'Für Partner und Makler', 'Deine Kunden in deinem Cockpit'],
     ['/api.html', 'Für Entwickler', 'API und Schnittstellen'] ] },   /* landing-menue-5 · Marcel 02.12.2026: API fehlte im Menü */
   { titel: 'Wissen', ohneUnterzeile: true, eintr: [
