@@ -904,7 +904,7 @@ TEILE.P = async function (svc, q) {
   const route = ohneKommentar(q.route);
   /* einzelcheck-3 · /auslesen darf OHNE Grundangaben laufen (erst auslesen, dann die Grundangaben) */
   if (/ec\.grundFehlt\(/.test(route.split("router.post('/auslesen'")[1].split('router.post(')[0])) f.push('/auslesen verlangt wieder die Grundangaben vor den Unterlagen');
-  if (!/kaufAnlegen\(\{ zahlen: b\.zahlen, siegelWert: b\.siegel, grund: b\.grund \}\)/.test(route)) f.push('/kaufen gibt die Grundangaben nicht weiter');
+  if (!/kaufAnlegen\(\{ zahlen: b\.zahlen, siegelWert: b\.siegel, grund: b\.grund(, quelle: b\.quelle)? \}\)/.test(route))   /* landing-link-1 · quelle darf mit */ f.push('/kaufen gibt die Grundangaben nicht weiter');
   const bb = route.split("router.post('/bericht'")[1] || '';
   if (!/Object\.assign\(\{\}, ec\.zahlenSauber\(z\.zahlen\), r \? r\.zahlen : \{\}, grund\)/.test(bb)) f.push('/bericht: Grundangaben schlagen die gelesenen Werte nicht');
   if (/berichtGezaehlt\([^)]*adr/.test(bb)) f.push('/bericht speichert die Anschrift');
