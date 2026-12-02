@@ -567,7 +567,7 @@
     var ob = obenAus(vg); if (!ob.wert) return null;   /* v5640 · Oberwert aus der Route */
     var oben = ob.wert, ca = ob.ca ? 'ca. ' : '';
     var t = '<span class="dk-miete-k">Was an Miete möglich ist, je m² netto kalt</span>'
-      + '<b class="dk-miete-z">' + ca + dez(vg.qm, 2) + ' bis ' + dez(oben, 2) + ' €</b>';
+      + '<b class="dk-miete-z">' + (Math.abs(oben - vg.qm) < 0.005 ? dez(vg.qm, 2) + ' €' : ca + dez(vg.qm, 2) + ' bis ' + dez(oben, 2) + ' €') + '</b>';   /* quercheck-1 · Mietspiegel mit Einzelwert (M8): oben = Mittel, nicht „9,29 bis 9,29 €“ */
     var satz;
     if (mitW) {
       var ist = nkm / wfl, ziel = Math.min(oben, ist * (1 + kpct / 100));
