@@ -40,7 +40,7 @@
      Seite unsichtbar; layout-varianten.js nimmt die Marke nach setze() ab, spätestens nach 3 s fällt sie von selbst. -->
 <style>html[data-dpl-vorab] body{visibility:hidden}</style>
 <script>(function(){try{if(/[?&]layout=aus(&|$)/.test(location.search))return;var h=document.documentElement;h.setAttribute('data-dpl-vorab','1');setTimeout(function(){h.removeAttribute('data-dpl-vorab');},3000);}catch(e){}})();</script>
-<link rel="stylesheet" href="css/style.css?v=v5670a">
+<link rel="stylesheet" href="css/style.css?v=v5690a">
 <link rel="stylesheet" href="css/avsec-streifen.css?v=v4770"><!-- v1148-spalt-1025px -->
 <link rel="stylesheet" href="css/avsec-karte-neu.css?v=v2780a"><!-- v2760/v2780a · Kartenfassung unter 940 px Kartenbreite -->
 <script src="js/einbettung.js?v=v2998a"></script><!-- v2998 · Anmeldekarte eingebettet in die Landingpage (nur im iframe mit ?einbettung=1) -->
@@ -3529,12 +3529,34 @@ label.dp-required.qc-required::after {
       <details class="ai-pdf-details">
         <summary class="ai-pdf-sections-h">Bausteine im PDF</summary>
         <div class="ai-pdf-sections" id="ai-pdf-sections">
+        <!-- v5690 · pdfauswahl-1 (Marcel 02.12.2026: „die Auswahl … ausbauen … bei der Pilotanalyse, wenn das Objekt noch im Ankauf ist … nichts Doppeltes“).
+             Drei Gruppen: gerechnete Kapitel (immer), Vertiefung (je Kapitel), Pilot-Analyse (je Block). Drei Voreinstellungen setzen nur die Haken,
+             gemerkt wird wie bisher über _dpPdfBausteineAus (ai-pdf-sec-*), keine zweite Quelle. -->
+        <div class="ai-pdf-vorein" role="group" aria-label="Voreinstellung">
+          <span class="ai-pdf-vorein-l">Voreinstellung</span>
+          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="ich">Für mich</button>
+          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="bank">Für die Bank</button>
+          <button type="button" class="ai-pdf-vorein-b" data-pdf-vorein="kurz">Kurz</button>
+        </div>
+        <div class="ai-pdf-gruppe ai-pdf-fest" data-gruppe="fest">
+          <div class="ai-pdf-gruppe-h">Gerechnet <span class="ai-pdf-gruppe-st">· immer im PDF</span></div>
+          <div class="ai-pdf-fest-t">Auf einen Blick, Investor Deal Score, Objekt und Lage, Miete, Finanzierung und Anschluss, Wert und Rechenweg, Fazit, Quellen</div>
+        </div>
+        <div class="ai-pdf-gruppe" data-gruppe="vertiefung">
+          <div class="ai-pdf-gruppe-h">Vertiefung <span class="ai-pdf-gruppe-st">· gerechnete Kapitel zum Abwählen</span></div>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-ekrendite" checked> EK-Rendite und Hebel</label>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-steuer" checked> Steuer im Überblick</label>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-finanzierung" checked> Investition, Finanzierung, Belastungsprobe</label>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-cashflow" checked> Ertrag und Cashflow je Jahr</label>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-projektion" checked> Projektion und Vermögen</label>
+          <label><input type="checkbox" id="ai-pdf-sec-kap-wertdetail" checked> Wert und Zielbild im Detail</label>
+        </div>
         <!-- v3018 · Marcel 28.10.2026: nach Ankauf und Bestand sortiert, Dopplungen raus.
              Die IDs bleiben (pdf.js _dpPdfSecKey) - kein gespeicherter Stand haengt daran,
              die Haken leben nur in der Sitzung. Gruppe „ist-aus": greift bei diesem Objekt
              nicht (pdf.js entscheidet per DpBestand.istBestand()), bleibt aber bedienbar. -->
         <div class="ai-pdf-gruppe" data-gruppe="beide">
-          <div class="ai-pdf-gruppe-h">Ankauf und Bestand</div>
+          <div class="ai-pdf-gruppe-h">Pilot-Analyse · Ankauf und Bestand</div>
           <label><input type="checkbox" id="ai-pdf-sec-gesamt" checked> Gesamtbewertung mit Urteil</label>
           <label><input type="checkbox" id="ai-pdf-sec-staerken" checked> St&auml;rken</label>
           <label><input type="checkbox" id="ai-pdf-sec-risiken" checked> Risiken</label>
@@ -3546,24 +3568,23 @@ label.dp-required.qc-required::after {
           <label><input type="checkbox" id="ai-pdf-sec-steuer" checked> Steuerliche Zusammenfassung</label>
           <label><input type="checkbox" id="ai-pdf-sec-steuerverlauf" checked> Steuerverlauf</label>
           <label><input type="checkbox" id="ai-pdf-sec-insight" checked> DealPilot-Insight</label>
+          <label><input type="checkbox" id="ai-pdf-sec-bank" checked> Was für die Finanzierung spricht</label>
         </div>
         <div class="ai-pdf-gruppe" data-gruppe="ankauf">
           <div class="ai-pdf-gruppe-h">Ankauf <span class="ai-pdf-gruppe-st"></span></div>
           <label><input type="checkbox" id="ai-pdf-sec-verhandlung" checked> Verhandlungsempfehlung</label>
           <label><input type="checkbox" id="ai-pdf-sec-offerte" checked> Kaufpreis-Offerte</label>
-          <label><input type="checkbox" id="ai-pdf-sec-bank" checked> Was für die Finanzierung spricht</label>
         </div>
         <div class="ai-pdf-gruppe" data-gruppe="bestand">
           <div class="ai-pdf-gruppe-h">Bestand <span class="ai-pdf-gruppe-st"></span></div>
           <label><input type="checkbox" id="ai-pdf-sec-bestandsstrategie" checked> Bestandsstrategie</label>
-          <label><input type="checkbox" id="ai-pdf-sec-anschluss" checked> Anschlussfinanzierung (mit Argumenten für die Bank)</label>
           <label><input type="checkbox" id="ai-pdf-sec-exit" checked> Exit-Strategien</label>
           <label><input type="checkbox" id="ai-pdf-sec-ankaufheute" checked> Ankauf gegen heute</label>
         </div>
         <div class="ai-pdf-doppelt">
           <b>Nicht doppelt im PDF.</b> Diese Teile der Analyse stehen schon gerechnet im PDF und kommen deshalb nicht noch einmal als Text:
           Szenario-Analyse (&rarr; Stress-Test), Abgleich mit dem Marktbericht (&rarr; Wert &amp; Zielbild),
-          Ankauf &middot; Bestand &middot; Zielbild (&rarr; Wertpotenzial), Anschlussfinanzierung im Ankauf (&rarr; Cashflow in drei Phasen).
+          Ankauf &middot; Bestand &middot; Zielbild (&rarr; Wertpotenzial), Anschlussfinanzierung (&rarr; Finanzierung und Anschluss, gerechnet).
           Fehlt die Seite im PDF, kommt der Text wie bisher.
           Das Urteil steht einmal, in der Gesamtbewertung; die Investmentbewertung wiederholt es und kommt deshalb nicht ins PDF.
         </div>
@@ -4163,7 +4184,7 @@ label.dp-required.qc-required::after {
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
 <script src="js/all-objects.js?v=v3370"></script>
 <script src="js/track-record.js?v=v3299"></script>
-<script src="js/pdf.js?v=v5690"></script>
+<script src="js/pdf.js?v=v5690a"></script>
 <script src="js/pdf-pruefung.js?v=v3029"></script><!-- v3018d · EIN Tor vor jedem PDF -->
 <script src="js/auth.js?v=v4810"></script>
 <script src="js/vorschau.js?v=v3600"></script><!-- v3600 · Vorschau-Funktionen: nur fuer Admin und Freigabeliste (GET /vorschau) -->
@@ -4798,7 +4819,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <link rel="stylesheet" href="css/einheitlich.css?v=v4006"><link rel="stylesheet" href="css/dp-kachel.css?v=v4660a"><link rel="stylesheet" href="css/pf-module.css?v=v5000a"><link rel="stylesheet" href="css/app-pruefung.css?v=v4770"><!-- v4660 · ein Kachel-Baustein, eine Schriftstufe --><!-- v3239 · Marcel 09.11.2026: Felder, Karten, Schrift in allen Reitern und Fenstern wie im Reiter Objekt; Handy-Felder nie unter 16 px (iOS-Zoom). Letztes Stylesheet. -->
     <script src="js/marktbericht-profi.js?v=v5620"></script><!-- v3176 · Marktbericht Profi (HTML/A4) -->
     <script src="js/dp-dokument.js?v=v5590g"></script><!-- v3179 · einheitliches Dokument-Design -->
-    <script src="js/dp-dokumente.js?v=v5690"></script><!-- v3179 · Dokumente im einheitlichen Design (Demo) -->
+    <script src="js/dp-dokumente.js?v=v5690a"></script><!-- v3179 · Dokumente im einheitlichen Design (Demo) -->
     <script src="js/pdf-wahl.js?v=v5060"></script><!-- v1636 · Rueckfrage vor dem Export -->
     <script src="js/hub-anmelden.js?v=v3190a"></script><!-- v3190 · Makler-Hub: Verbinden-Ebene (/hub/anmelden) -->
     <script src="js/dok-weiche.js?v=v5690"></script><!-- v3181 · einheitliche Dokumente an allen Knoepfen, klassisch in den Einstellungen -->

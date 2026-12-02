@@ -4313,3 +4313,39 @@ try {
   }, { passive: true });
   window._dpPdfGruppenStand = _dpPdfGruppenStand;
 } catch (e) {}
+
+/* v5690 · pdfauswahl-1 · Marcel 02.12.2026: drei Voreinstellungen fuer die Bausteine im PDF. Sie setzen nur die Haken (ai-pdf-sec-*),
+   gemerkt wird wie bisher ueber _dpPdfBausteineAus beim Speichern. Das Urteil und die Kaufpreis-Offerte nimmt die Bankfassung ohnehin
+   heraus (dp-dokumente.js pilotAnalyse), die Voreinstellung „Für die Bank“ waehlt dazu die Anlegerthemen ab. */
+var _DP_PDF_VOREIN = {
+  ich: null,   /* alles an */
+  bank: { an: ['gesamt', 'staerken', 'risiken', 'risikoanalyse', 'lage', 'bank', 'kap-finanzierung', 'kap-cashflow', 'kap-projektion', 'kap-wertdetail'] },
+  kurz: { an: ['gesamt', 'staerken', 'risiken', 'lage'] }
+};
+function _dpPdfVoreinPasst(name) {
+  var v = _DP_PDF_VOREIN[name], haken = typeof _dpPdfBausteineHaken === 'function' ? _dpPdfBausteineHaken() : [];
+  if (!haken.length) return false;
+  return haken.every(function (cb) { var k = cb.id.slice(11); return cb.checked === (!v || v.an.indexOf(k) >= 0); });
+}
+function _dpPdfVoreinMarkieren() {
+  [].forEach.call(document.querySelectorAll('[data-pdf-vorein]'), function (b) {
+    var an = _dpPdfVoreinPasst(b.getAttribute('data-pdf-vorein'));
+    b.classList.toggle('ist-an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false');
+  });
+}
+try {
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-pdf-vorein]') : null;
+    if (!b) return;
+    var v = _DP_PDF_VOREIN[b.getAttribute('data-pdf-vorein')];
+    var haken = typeof _dpPdfBausteineHaken === 'function' ? _dpPdfBausteineHaken() : [];
+    haken.forEach(function (cb) {
+      var soll = !v || v.an.indexOf(cb.id.slice(11)) >= 0;
+      if (cb.checked !== soll) { cb.checked = soll; try { cb.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    });
+    _dpPdfVoreinMarkieren();
+  });
+  document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.id && t.id.indexOf('ai-pdf-sec-') === 0) _dpPdfVoreinMarkieren(); }, true);
+  document.addEventListener('toggle', function (ev) { var t = ev.target; if (t && t.classList && t.classList.contains('ai-pdf-details') && t.open) _dpPdfVoreinMarkieren(); }, true);
+  window._dpPdfVoreinMarkieren = _dpPdfVoreinMarkieren;
+} catch (e) {}
