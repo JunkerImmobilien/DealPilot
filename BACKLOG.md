@@ -8,6 +8,21 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Funktionscheck Teil 1 (MFH 16 WE, 02.12.2026): Rest und Entscheidungen
+Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging **2026-1217**. Behoben auf Staging und Prod: v5710 bis v5710f.
+- **Entscheidung Marcel:**
+  - **15-%-Grenze an der Pauschale 80/20.** Nach dem Reiter Investition liegt die Sanierung unter der Grenze (sofort abziehbar). Nach BMF (60 % Boden bei 490 €/m²) liegt sie darüber (anschaffungsnah). Vorschlag: Warnhinweis.
+  - **Kopfkarte „Deutlich unter Markt“ (Angebotsindikation 1,555 Mio. €) gegen Stufe 3.** Der Ertragswert liegt bei 1,105 Mio. €, der Kaufpreis also 16,7 % darüber.
+- **Offen:**
+  - Küchenzuschlag beim Nachreichen in die Zusatzeinnahmen
+  - BMF-Ertragswert ohne Stellplatzmiete
+  - Miete-Reiter: „Potenzial ausgereizt“ bei Ist unter Vergleichsmiete, und „Vergleichsmiete bis fehlt“
+  - Umlagefähige Kosten aus der BK-Abrechnung
+  - Veralteter AfA-Erstjahr-State
+  - Stufe-1-Zähler
+  - 2026-1216 auf „Verloren“ setzen
+  - Nicht geprüft: Stufe 2, RND im Detail, Zielbild und Sanierung je Wohnung
+
 ## → Investor Deal Score in der Seitenleiste mit allen Teilscores (v5730, Staging 02.12.2026) · Abnahme Marcel
 - Unter Investment und Finanzierung stehen in der linken Schiene jetzt die sechs Teilscores aus dem Reiter Bewertung, mit Zahl und Balken (wissen/2026-12-02.md, v5730).
 - Offen: Marcels Blick auf Staging, dann Prod per Cherry-pick. Dazu die Messung bei 390 px.

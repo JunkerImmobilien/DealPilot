@@ -44,6 +44,37 @@ Das lag an meinem Vorgehen, nicht daran, dass die App beim Import ausgefallen w�
 | 14 | Staffel WE 6 | heutige Stufe | Ist 505 € (erste Stufe) | Testdaten | Meine Mieterliste nannte 505 € statt 565 €, die App folgt richtig der Liste |
 | 15 | PDF-Testunterlagen im Repo | binär | git meldet „LF will be replaced by CRLF“ für die PDF | Hinweis | `.gitattributes` behandelt `Dateien/**/*.pdf` nicht als binär |
 
-## Noch zu prüfen bzw. offen
+| 10b | Nachreichen nach v5710e, gemessen | Liste 11, Risiken und These bleiben | Liste 11, Risiken 843 Zeichen unverändert, These unverändert, Inventar 6.000 € gesetzt | **ok** | |
+| 16 | Wirtschaftlicher Übergang aus dem Kaufvertrag | 01.03.2027 | stand auf dem Kaufdatum 15.01.2027 (AfA 2027 voll) | **Fehler, behoben v5710f** (Schema) | Von Hand gesetzt und gemessen: AfA 2027 = 22.862 × 10/12 = 19.051 € ✓ |
+| 17 | Kaufnebenkosten | GrESt 6,5 % ohne Inventar, Makler 3,57 %, Notar und Grundbuch nach GNotKG | GrESt 83.460 € (= 6,5 % × 1.284.000), Makler 46.053 €, Notar 10.329 €, Grundbuch 5.298 €, zusammen 145.140 € | ok | BMF-Fenster Schritt 1 |
+| 18 | Gebäude-AHK und AfA (Reiter, 80/20) | (1.284.000 + NK ohne Inventaranteil) × 80 % | 1.143.082 €, AfA 2 % = 22.862 €/Jahr | ok rechnerisch | Baujahr 1965 → 2 % richtig |
+| 19 | **15-%-Grenze** | Sanierung netto gegen 15 % der Gebäude-AHK | Reiter (80 % Gebäude): Grenze 171.462 €, Sanierung netto 167.800 € → **unter der Grenze, sofort abziehbar**. Nach BMF (39,86 % Gebäude) Grenze 85.431 €, mit 20 % Bodenabschlag 111.215 € → **überschritten, anschaffungsnahe HK** | **Befund, Entscheidung Marcel** | Die Pauschale 80/20 im Reiter entscheidet hier die steuerliche Einordnung. Der Bodenrichtwert von 490 €/m² (1.450 m²) gibt amtlich 60 % Boden. Vorschlag: Warnhinweis, sobald BRW × Fläche über 20 % des Kaufpreises liegt |
+| 20 | BMF-Arbeitshilfe | Ertragswert maßgebend bei MFH | Ertragswert, 39,86 % Gebäude. Varianten: Boden −15 % 48,88 %, Boden −20 % 51,89 %, Jacoby 55,74 %. Gebäude im Vertrag 511.802 / 627.619 / 666.268 / 715.702 € | ok (nachgerechnet) | Inventar-AfA 629 €/Jahr ((6.000 + 287) / 10) ✓ |
+| 21 | BMF-Fenster Schritt 2 „AK aus Schritt 1“ | 1.428.853 € | 1.634.822 € (mit Sanierung und Inventar) | **Anzeige-Fehler, behoben v5710f** | Rechnung `_bmfAhk` war richtig |
+| 22 | BMF: Miete für den Ertragswert | Wohnungen und Stellplätze | 6.390 € (ohne Stellplätze 225 €) | Hinweis, offen | „Aus Tab Miete übernehmen“ nimmt nur die Nettokaltmiete |
+| 23 | Finanzierung | D1 Aussetzung 250.000 € mit Bausparrate 1.250 €, D2 Annuität 900.000 € | D2-Rate 4.312,50 € = 900.000 × 5,75 % / 12 ✓, Bausparrate 1.250 € im Stand ✓, D2 eingeschaltet ✓ | ok | Eigenkapital laut Profil 146.028 €, die Sanierung ist nicht finanziert (Testdaten) |
+| 24 | Marktbericht Stufe 3 (Nr. 643) | Ertragswert für MFH | Vorläufiger Ertragswert 1.105.000 €, LZS 2,5 % (Stufe A, MFH, 2025), Mietspiegel-Vergleichsmiete 7,27 €/m², Ist 7,01 €/m² | ok | Profi-PDF 13 Seiten, 1,28 MB, kein Überstand in der Vorschau gemessen (keine Blattzelle mit scrollWidth > clientWidth, keine Zeile unter der Seitenkante) |
+| 25 | Marktbericht Stufe 1 (Nr. 644) | | Profi-PDF 9 Seiten | ok | Der Zähler in der Kopfzeile blieb bei 14 frei, prüfen |
+| 26 | **Kopfkarte gegen Stufe 3** | eine Aussage zum Preis | Kopfkarte: Marktwert 1.555.000 € (Angebotsindikation), „Deutlich unter Markt +20,5 %“, Marktmiete 9.883 €/Monat (9,43 €/m²). Stufe-3-Bericht: Ertragswert 1.105.000 €, Kaufpreis **16,7 % über** dem Wert, Vergleichsmiete 7,27 €/m² | **Widerspruch, Entscheidung Marcel** | Beim MFH führt laut Bericht das Ertragswertverfahren. Die Kopfkarte sollte dann nicht „deutlich unter Markt“ sagen |
+| 27 | Miete-Reiter | Kappung, Mietpreisbremse, Potenzial | „Kappung 15 % in 3 Jahren · Vergleichsmiete bis fehlt“. Potenzial „ausgereizt · über dem Mietspiegel“, obwohl die Ist-Miete 7,01 €/m² unter der Vergleichsmiete 7,27 €/m² liegt | **offen, nicht tief geprüft** | Screenshot Reiter Miete |
+| 28 | Umlagefähige Kosten | aus der BK-Abrechnung 49.870 €/Jahr | Reiter Miete „Umlagefähige Kosten / Monat 0“ | Hinweis | Die BK-Abrechnung „ändert keine Felder“ (bewusst?) |
+| 29 | Quick-Boarding-Score gegen Objekt-Score | nachvollziehbar | QB 29 KRITISCH, Objekt: Investor Deal Score 49 SCHWACH (Investment 69 bis 72, Finanzierung 45) | ok, begründet | Das Objekt kennt beide Darlehen, das Eigenkapital und die Marktdaten |
+| 30 | AfA-Erstjahr im State | aktuell | `State._afa_year1_factor`/`_relDate` bleiben stehen, wenn der neue Faktor 1 ist (calc.js ~1662) | Kleinigkeit, offen | Nur Anzeige bzw. Folgeleser |
 
-Steht unten, sobald gemessen.
+## Ausgerollt
+
+- **Staging:** v5710 bis v5710f, Zweig `staging` bis `5f44ff2cf`. Backend mit Leseschema neu gebaut, Sicherung `haupt-20261202-1224-vor-v5710.sql.gz`.
+- **Prod:** dieselben 7 Commits per Cherry-pick auf `main` (`d6d1b25a4` … `f459b40dc`). Backend neu gebaut, Sicherung `haupt-20261202-1300-vor-v5710.sql.gz`. Gemessen: Schema im Container, `object-actions.js` mit v5710e ausgeliefert. Keine Daten auf Prod geändert.
+
+## Offen
+
+- 2026-1216 (fehlerhafter Lauf 3) auf „Verloren“ setzen. Mein Klick auf die Karte öffnete das Objekt nicht, Marcel bitte von Hand.
+- Punkte 19 und 26 brauchen Marcels Entscheidung.
+- Punkte 8 (Küche beim Nachreichen), 22, 27, 28 und 30 sind offen.
+- Nicht geprüft:
+  - Marktbericht Stufe 2 (Kontingent geschont)
+  - RND-Kern im Detail (keine Modernisierung eingetragen, `afa_rnd_jahre` leer)
+  - Zielbild und Sanierungsplan je Wohnung
+  - Bewirtschaftung im Einzelnen
+- Profi-PDF nicht als Datei abgelegt. Ein Download in Marcels Download-Ordner hätte eine Rückfrage gebraucht. Gemessen per Abruf: Status 200, `application/pdf`.
+
