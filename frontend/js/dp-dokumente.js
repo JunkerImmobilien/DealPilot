@@ -1205,6 +1205,8 @@
       hinweisRechts: bankF ? 'Finanzierungsunterlage' : 'Investment Case' })];
     var T = [], P = [];
     var add = function (titel, unter, html, teil) { if (!html) return; T.push([titel, unter, teil]); P.push([titel, html, teil]); };
+    /* v5690 · pdfauswahl-1 (Marcel 02.12.2026): Vertiefung je Kapitel abwählbar (index.html #ai-pdf-sections, Haken ai-pdf-sec-kap-*). Fehlt der Haken, bleibt das Kapitel. */
+    var kapAn = function (k) { try { var cb = document.getElementById('ai-pdf-sec-kap-' + k); return !cb || cb.checked; } catch (e) { return true; } };
     var punkte = function (titel, arr) { return arr.length ? '<h3>' + titel + '</h3><ul>' + arr.map(function (x) { return '<li>' + B.esc(x) + '</li>'; }).join('') + '</ul>' : ''; };
     /* Punkte aus den gerechneten Zahlen, nicht aus dem KI-Text (der kann älter sein als die Zahlen) */
     var pk = [], rk = [];
@@ -1273,20 +1275,20 @@
     try { var rw = rechenweg(B, P3, !kombi); add(rw ? 'Wert, Verfahren und Rechenweg' : 'Wert und Verfahren', rw ? 'Werte je Verfahren, Wert je Stufe, Ertrags- und Sachwert Zeile für Zeile' : 'Werte je Verfahren und Wert je Stufe', wertZielbild(K, B, WZo, PD, true, bankF) + (rw ? '<h3 style="break-before:page;page-break-before:always">Rechenweg</h3>' + rw : ''), 1); } finally { _knapp = false; }
 
     /* 6 · Rendite und Steuer (nicht in der Bankfassung) */
-    if (!bankF) add('EK-Rendite und Hebel', 'Vier Stufen, Hebel in beide Richtungen', ekRenditeSeite(B, K), 1);
-    if (!bankF) add('Steuer im Überblick', 'Cashflow vor und nach Steuern, Steuerwirkung', '<div class="block"><h3>Cashflow vor und nach Steuern</h3>' + cfDiagramm(B) + '</div>' + steuerVerlauf(B) + steuerWirkung(K, B), 1);
+    if (!bankF && kapAn('ekrendite')) add('EK-Rendite und Hebel', 'Vier Stufen, Hebel in beide Richtungen', ekRenditeSeite(B, K), 1);
+    if (!bankF && kapAn('steuer')) add('Steuer im Überblick', 'Cashflow vor und nach Steuern, Steuerwirkung', '<div class="block"><h3>Cashflow vor und nach Steuern</h3>' + cfDiagramm(B) + '</div>' + steuerVerlauf(B) + steuerWirkung(K, B), 1);
 
     /* 7 · Vertiefung der Kombi */
     if (kombi) {
       _knapp = true;
       try {
         var smK = stressMatrix(B);
-        add('Investition, Finanzierung und Belastungsprobe', 'Investition, Darlehen, Phasen im Einzelnen, DSCR je Zins- und Mietszenario', finanzierungVoll(K, B, false) + '<h3>Phasen im Einzelnen</h3>' + phasenVoll(K, B) + (smK || ''), 2);
+        if (kapAn('finanzierung')) add('Investition, Finanzierung und Belastungsprobe', 'Investition, Darlehen, Phasen im Einzelnen, DSCR je Zins- und Mietszenario', finanzierungVoll(K, B, false) + '<h3>Phasen im Einzelnen</h3>' + phasenVoll(K, B) + (smK || ''), 2);
         var kz12 = kennzahlen12(K, B, SC).replace(/<div class="hi"><div class="l">Deal Score<\/div><div class="v">[^<]*<\/div>(<div class="s">[^<]*<\/div>)?<\/div>/, '');
-        add(mlB ? 'Einheiten, Ertrag und Cashflow je Jahr' : 'Ertrag, Kennzahlen und Cashflow je Jahr', (mlB ? 'Mieterliste, ' : '') + 'von der Warmmiete zum Cashflow, Bewirtschaftung, alle Kennzahlen, ' + (St().cfRows || []).length + ' Jahre als Tabelle', mlB + ertragKette(K, B) + bewirtschaftungDetail(K, B) + '<h3>Alle Kennzahlen</h3>' + kz12 + '<h3>Cashflow je Jahr</h3>' + cfJahre(B), 2);
-        add('Projektion und Vermögen', 'Wert, Restschuld, Eigenkapital, Zuwachs, Exit', vermoegenVoll(K, B), 2);
+        if (kapAn('cashflow')) add(mlB ? 'Einheiten, Ertrag und Cashflow je Jahr' : 'Ertrag, Kennzahlen und Cashflow je Jahr', (mlB ? 'Mieterliste, ' : '') + 'von der Warmmiete zum Cashflow, Bewirtschaftung, alle Kennzahlen, ' + (St().cfRows || []).length + ' Jahre als Tabelle', mlB + ertragKette(K, B) + bewirtschaftungDetail(K, B) + '<h3>Alle Kennzahlen</h3>' + kz12 + '<h3>Cashflow je Jahr</h3>' + cfJahre(B), 2);
+        if (kapAn('projektion')) add('Projektion und Vermögen', 'Wert, Restschuld, Eigenkapital, Zuwachs, Exit', vermoegenVoll(K, B), 2);
         /* Wertüberleitung ohne erzwungenen Seitenumbruch, damit „Wert je Wohnung“ nicht allein auf einer Seite steht */
-        add('Wert und Zielbild im Detail', 'Wert je Wohnung, Wertüberleitung, Kennzahlen je Stufe', wertZielbild(K, B, WZo, PD, false, false).replace('<h3 style="break-before:page;page-break-before:always">Wertüberleitung', '<h3 style="break-inside:avoid;margin-top:6mm">Wertüberleitung'), 2);
+        if (kapAn('wertdetail')) add('Wert und Zielbild im Detail', 'Wert je Wohnung, Wertüberleitung, Kennzahlen je Stufe', wertZielbild(K, B, WZo, PD, false, false).replace('<h3 style="break-before:page;page-break-before:always">Wertüberleitung', '<h3 style="break-inside:avoid;margin-top:6mm">Wertüberleitung'), 2);
       } finally { _knapp = false; }
     }
 
