@@ -46620,3 +46620,49 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - ViVi-Übertragung des Küchenzuschlags als `other` (braucht den Rückweg).
   - Ablage-Dateien in der .dpkt (Entscheidung Marcel).
   - Kein Browserlauf auf Prod.
+
+## Rollout-Journal · 02.12.2026 abends · Sitzungsabschluss (Nachträge)
+- **Einbettung junker-immobilien.io (landing-einbettung-dc-1b bis dc-2a, Staging und Prod):**
+  - Die Höhe kommt aus dem body bzw. dem Ende des Abschnitts, nachgemessen nach jedem Klick und jeder Transition, plus 4 px.
+  - Der Hintergrund ist durchsichtig.
+  - `dp:bereit` wird einmal gesendet.
+  - `dp:fokus` kommt nur von der erlaubten Elternseite und setzt den Fokus ins erste leere Pflichtfeld.
+  - Nachweis: Die Junker-Sitzung hat auf Prod getestet (Fokus PLZ, Score 87, 758 px, keine innere Scrollleiste).
+  - Fehler: 133ff978e trug nur den Buster, ab9960422 holt den Code nach.
+- **v5710 bis v5710f, Funktionscheck Teil 1 (MFH mit 16 Wohnungen, Staging 2026-1217):**
+  - Annuitätendarlehen und Tilgungsaussetzung kommen in getrennte Darlehen.
+  - Das Quick Boarding rechnet mit gewogenem Zins und gewogener Tilgung.
+  - Wohnungen gleicher Lage verschmelzen nicht mehr.
+  - Mietverträge werden über die Wohnfläche zugeordnet.
+  - Nachgereichte Unterlagen ergänzen statt zu ersetzen.
+  - Küche, Inventar und Besitzübergang kommen aus dem Kaufvertrag.
+  - Die AK-Anzeige im BMF-Fenster stimmt.
+  - Prod d6d1b25a4 bis f459b40dc.
+  - Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`.
+- **v5760 / v5760a, Funktionscheck Teil 2 (Staging 2026-1291, Kopie mit Kauf 01/2026):**
+  - Zinsbescheinigungen werden gelesen.
+  - „Original aufbewahren“ gilt auch für Belege.
+  - Ein Steuerjahr oder ein Ordner lässt sich als ZIP herunterladen.
+  - Das Eingangsfenster stapelt sich nicht mehr.
+  - Prod 27d6ee985.
+  - Bericht: `TEIL2.md`.
+- **Kanzlei-Konto Schmidt & Partner (Prod, kein Code):**
+  - Login `kanzlei@schmidt-partner.dealpilot.test`, Marcel hat das Passwort gesetzt.
+  - 20 Mandantenplätze und 8 Teamplätze als freier Rahmen.
+  - 5 Berater als Einladung vorgemerkt (über `einladen()` ohne Absender, keine Mail).
+  - Anleitungen liegen in `Dateien/Kanzlei-Schmidt-Partner/`.
+  - Sicherungen `haupt-20261202-1215-kanzlei-sp`, `haupt-20261202-1252-team-sp`.
+- **Entscheidungen Marcel:**
+  - 15-%-Grenze bzw. BMF: Ablauf 80/20 → Arbeitshilfe → optimiert −20 % → Übernehmen, ohne Warnhinweis (Übernahme nachgeprüft, die 15-%-Grenze rechnet neu).
+  - Kopfkarte (Angebotspreise) gegen Ertragswert ist kein Widerspruch.
+  - Der Score-Block ist abgenommen.
+- **Rest bzw. offen bei Marcel:**
+  - Pauschale „nicht umlagefähig“ und Belege desselben Jahres doppelt (Vorschlag: Pauschale entfällt bzw. ist abwählbar).
+  - Umlagefähige Belege ohne Umlage-Einnahme.
+  - Die .dpkt nimmt die Ablage-Dateien nur als Liste mit.
+  - Der Küchenzuschlag geht nicht nach ViVi (nur Hinweis).
+  - Knopf „Einladung senden“ für vorgemerkte Berater fehlt.
+  - Protokoll, wer an einem Kundenstand was geändert hat, fehlt.
+  - Pilot-Analyse-Reiter (Demo `Dateien/Demos/pilotanalyse-strategie-2026-12-02/`) noch nicht angesehen.
+  - Die Geheimhaltungsvereinbarung der Kanzlei ist nicht gefunden, Marcel legt sie ab.
+  - Staging-Objekte 2026-1216, 1290 und 1292 auf „Verloren“ setzen (1292 ist erledigt).
