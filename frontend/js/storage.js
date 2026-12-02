@@ -2421,7 +2421,11 @@ async function renderSaved(opts) {
         if (o.id === _currentObjKey) {
           try {
             var _useDs2 = showInvestor;
-            if (_useDs2 && window.DealScore2 && typeof window._buildDeal2FromState === 'function') {
+            /* v5670b · solange der Marktbericht des Objekts lädt, zeigt die aktive Karte den gespeicherten Score statt eines
+               Zwischenstands ohne Marktmiete (gemessen Westerfeldstr. 146: 69 für einige Sekunden, gespeichert 67) */
+            var _wzK = !window.DpWertZielbild || typeof DpWertZielbild.bereit !== 'function' || DpWertZielbild.bereit();
+            if (_useDs2 && !_wzK) { /* gespeicherter Wert bleibt (ds2Score oben) */ }
+            else if (_useDs2 && window.DealScore2 && typeof window._buildDeal2FromState === 'function') {
               var liveDeal = window._buildDeal2FromState();
               var liveResult = window.DealScore2.compute(liveDeal);
               if (liveResult && liveResult.score) ds2Score = Math.round(liveResult.score);
