@@ -44,7 +44,7 @@
   /* 5 · Reiter aus dem Fragment (dealcheck-link.js liest window._dpEinbettungHaus) */
   var h = location.hash || '', p = null;
   try { p = /^#dealcheck&/.test(h) ? new URLSearchParams(h.slice('#dealcheck&'.length)) : null; } catch (e) { p = null; }
-  var selbst = !!p && (p.get('modus') === 'selbst' || (!p.get('nkm') && (p.get('wfl') || p.get('bj'))));
+  var selbst = !!(p && (p.get('modus') === 'selbst' || (!p.get('nkm') && (p.get('wfl') || p.get('bj')))));   /* Boolean: dealcheck-link.js prüft === true */
   window._dpEinbettungHaus = selbst;
   if (selbst) {
     var n = 0;
