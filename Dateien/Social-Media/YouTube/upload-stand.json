@@ -1,0 +1,109 @@
+{
+  "videos": {
+    "spot-das-haus-hab-ich": {
+      "youtube_id": "yMlVlYh2IVU",
+      "titel": "DealPilot · Das Haus hab ich. (Werbespot, 90 Sekunden)",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:57:22.826Z",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "spot-das-haus-hab-ich-bestand": {
+      "youtube_id": "nmNafk89FGw",
+      "titel": "DealPilot · Das Haus hab ich. Im Bestand",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:57:55.304Z",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "ueberblick-1-quick-boarding": {
+      "youtube_id": "bhYXfua-7x0",
+      "titel": "DealPilot Überblick 1 · Quick-Check: vom Exposé zum ersten Urteil",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:58:02.725Z",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "ueberblick-2-objekt-bis-investment-pdf": {
+      "youtube_id": "SrFY0WBaNEo",
+      "titel": "DealPilot Überblick 2 · Vom neuen Objekt zum DealScore und Investment-PDF",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:58:10.811Z",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "ueberblick-3-komplettbeispiel-mehrfamilienhaus": {
+      "youtube_id": "547e1ZW8EHM",
+      "titel": "DealPilot Komplettbeispiel · Mehrfamilienhaus von A bis Z",
+      "kategorie": "ueberblick",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:58:32.350Z",
+      "playlist": "PLEjvf_tx1sT4",
+      "vorschaubild": true
+    },
+    "modul-02-quick-boarding-zum-objekt": {
+      "youtube_id": "HQMdkhL6goo",
+      "titel": "DealPilot Modul 02 · Vom Quick Boarding zum Objekt",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:58:42.106Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-03-datenaufnahme-vier-wege": {
+      "youtube_id": "sQrKOGa6cn4",
+      "titel": "DealPilot Modul 03 · Datenaufnahme: vier Wege",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:58:50.255Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-30-marktbewertung-im-reiter-objekt": {
+      "youtube_id": "VfnYpegj8X8",
+      "titel": "DealPilot Modul 30 · Marktbewertung im Reiter Objekt",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:59:02.118Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-05-sprache-und-stufe-2": {
+      "youtube_id": "IqLK7C6mreQ",
+      "titel": "DealPilot Modul 05 · Komplettbeispiel: Sprache und Stufe 2",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:59:10.115Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-06-investition": {
+      "youtube_id": "fvJqPYpGZ3I",
+      "titel": "DealPilot Modul 06 · Investition",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-02T04:59:18.134Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    }
+  },
+  "playlists": {
+    "ueberblick": "PLEjvf_tx1sT4",
+    "basis": "PLbg3wPVhzTi8"
+  },
+  "kanal": "UCGC0gLxO_NOBT2BC9cVf8qw"
+}

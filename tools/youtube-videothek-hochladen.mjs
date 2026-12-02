@@ -69,6 +69,7 @@ function metadaten(v) {
     v.unterzeile, v.nutzen,
     kapitelText(ton && v.kapitel_ton ? v.kapitel_ton : v.kapitel, ton && v.dauer_ton ? v.dauer_ton : v.dauer),
     'DealPilot kostenlos testen: ' + SITE + '/?utm_source=youtube&utm_campaign=videothek&utm_content=' + v.id,
+    'Dieses Video in der DealPilot-Videothek: ' + SITE + '/videothek.html?v=' + encodeURIComponent(v.id),
     'Alle Videos mit Kapiteln: ' + SITE + '/videothek.html',
     'DealPilot ist eine Software von Junker Solution. Impressum: ' + SITE + '/impressum.html',
   ].filter(Boolean);
@@ -114,7 +115,7 @@ for (const p of plan) {
   console.log(`- [${katName[p.v.kategorie] || p.v.kategorie}] ${p.m.titel} · ${wann}${p.m.beschreibung.includes('Kapitel\n') ? ' · Kapitel' : ''}`);
 }
 if (TROCKEN) { console.log('\n--trocken: nichts hochgeladen.'); process.exit(0); }
-if (!plan.length) process.exit(0);
+if (!plan.length && !arg.beschreibung) process.exit(0);
 
 // ---------- Anmeldung ----------
 function clientLaden() {
@@ -184,6 +185,20 @@ const kn = kanal.items?.[0];
 console.log('\nAngemeldet auf Kanal: ' + (kn ? kn.snippet.title + ' (' + (kn.snippet.customUrl || kn.id) + ')' : '—'));
 if (!kn || !/dealpilot/i.test(kn.snippet.title)) { console.error('Das ist nicht der Kanal DealPilot. Abbruch, nichts hochgeladen. Token löschen: ' + TOKEN); process.exit(3); }
 stand.kanal = kn.id;
+
+// --beschreibung: Titel, Beschreibung und Tags der schon hochgeladenen Videos aus videos.json neu setzen
+// (z. B. nach einer Textänderung oder einem neuen Link). Kostet 50 Einheiten je Video, kein Upload.
+if (arg.beschreibung) {
+  let n = 0;
+  for (const v of alle) {
+    const s = stand.videos[v.id]; if (!s?.youtube_id) continue;
+    const m = metadaten(v);
+    await api('https://www.googleapis.com/youtube/v3/videos?part=snippet', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: s.youtube_id, snippet: { title: m.titel, description: m.beschreibung, tags: m.tags, categoryId: '27', defaultLanguage: 'de', defaultAudioLanguage: 'de' } }) });
+    n++; console.log('  aktualisiert: ' + m.titel);
+  }
+  console.log(`\n${n} Beschreibungen aktualisiert.`);
+  process.exit(0);
+}
 
 async function playlist(kat) {
   if (stand.playlists[kat]) return stand.playlists[kat];
