@@ -41,7 +41,7 @@
   var css = '.ci-leiste{position:fixed;left:12px;bottom:12px;z-index:9999;background:rgba(5,5,5,.94);color:#FDFCFA;border:1px solid rgba(255,255,255,.2);'
     + 'border-radius:10px;padding:10px 12px;font:12px/1.5 Inter,system-ui,sans-serif;max-width:280px}.ci-leiste b{display:block;margin:0 0 4px;font:600 11px/1.4 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.75}'
     + '.ci-leiste label{display:block;cursor:pointer}.ci-sum{margin:0 0 10px;padding:8px 10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;font:500 12px/1.5 "JetBrains Mono",monospace;color:rgba(255,255,255,.78);letter-spacing:.02em}'
-    + '.ci-leistbar{margin:8px 0 0;padding:10px 12px;border-radius:8px;border:1px solid rgba(63,165,108,.45);background:rgba(63,165,108,.08);font-size:13px;line-height:1.45}.ci-leistbar b{color:#FDFCFA}'
+    + '.eg-oben:has(.ci-sum){flex-wrap:wrap}.eg-oben .ci-sum{flex:0 0 100%}.ci-leistbar{display:block;margin:8px 0 0;padding:10px 12px;border-radius:8px;border:1px solid rgba(63,165,108,.45);background:rgba(63,165,108,.08);font-size:13px;line-height:1.45}.ci-leistbar b{color:#FDFCFA}'
     + '@media(max-width:760px){.ci-leiste{left:8px;right:8px;max-width:none;bottom:70px}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -63,10 +63,11 @@
   }
   /* ── Idee 3 ── */
   function summeHaus() {
-    var erg = $('egErg'); if (!erg || !erg.classList.contains('da') || erg.querySelector('.ci-sum')) return;
+    var erg = $('egErg'); if (!erg || !erg.classList.contains('da') || erg.querySelector('.ci-sum') || !erg.querySelector('.eg-oben')) return;
     var t = [($('egKp') || {}).value && $('egKp').value + ' €', ($('egWfl') || {}).value && $('egWfl').value + ' m²', ($('egBj') || {}).value && 'Bj ' + $('egBj').value,
       ($('egPlz') || {}).value && 'PLZ ' + $('egPlz').value, ($('egArt') || {}).selectedOptions && $('egArt').selectedOptions[0] && $('egArt').selectedOptions[0].text].filter(Boolean).join(' · ');
-    erg.insertBefore(el('div', 'ci-sum', 'Gerechnet mit: ' + t), erg.firstChild);
+    /* dealcheck-reiter.js schiebt alles außer eg-oben, rt-kern, rt-gruende, hc-kauf unter „Mehr anzeigen“: deshalb IN eg-oben */
+    var ob = erg.querySelector('.eg-oben') || erg; ob.insertBefore(el('div', 'ci-sum', 'Gerechnet mit: ' + t), ob.firstChild);
   }
   function summeDeal() {
     var erg = $('dcErg'); if (!erg || erg.querySelector('.ci-sum') || !erg.offsetParent) return;
@@ -91,10 +92,10 @@
       if (quote(lo) == null || quote(lo) > gr.gruen) return;
       for (var i = 0; i < 40 && hi - lo > 1000; i++) { var m = (lo + hi) / 2; if (quote(m) <= gr.gruen) lo = m; else hi = m; }
       var grenze = Math.floor(lo / 5000) * 5000;
-      var box = el('div', 'ci-leistbar');
+      var box = el('span', 'ci-leistbar');
       box.innerHTML = 'Bei deinem Netto von <b>' + eur(e.netto) + '</b> bleibt die Belastung bis zu einem Kaufpreis von etwa <b>' + eur(grenze) + '</b> im grünen Bereich (bis '
         + gr.gruen + ' % vom Netto), mit deinem Eigenkapital und dem Zins von heute.';
-      var vor = erg.querySelector('.rt-mehr') || null; erg.insertBefore(box, vor);
+      var kern = erg.querySelector('.rt-kern'); if (kern) kern.appendChild(box); else erg.appendChild(box);
     }).catch(function () { rechnet9 = false; });
   }
 
