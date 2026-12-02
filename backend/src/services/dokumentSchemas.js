@@ -327,7 +327,8 @@ const SCHEMATA = {
       '  "objekt": {"adresse": string, "flurstueck": string, "miteigentumsanteil": string, "raeume": string},',
       '  "reparaturbedarf_eur": number (nur falls kaufpreismindernd),',
       '  "inventar_eur": number|null (im Kaufpreis enthaltener Betrag fuer mitverkauftes Inventar, z. B. Einbaukuechen, nur wenn ausdruecklich genannt),',
-      '  "inventar_nur_kueche": boolean|null (true, wenn das Inventar nur aus Einbaukuechen besteht)',
+      '  "inventar_nur_kueche": boolean|null (true, wenn das Inventar nur aus Einbaukuechen besteht),',
+      '  "besitzuebergang": string|null DD.MM.JJJJ (Uebergang von Besitz, Nutzen und Lasten, nur wenn als Datum genannt)',
       '}'
     ],
     zahlen: {

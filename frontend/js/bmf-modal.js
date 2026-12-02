@@ -510,7 +510,8 @@ function calcAk(){
     if(_l) _l.textContent = (_h > 0) ? 'Anschaffungs- & Herstellungskosten insgesamt' : 'Anschaffungskosten insgesamt';
   })();
   setText('r_ak_show', fmtEur(total,2));
-  setText('bmf_ak_ctx', fmtEur(total,2));  /* v985 */
+  /* v5710f · Funktionscheck 02.12.2026: die Karte „Anschaffungskosten (aus Schritt 1)“ zeigte 1.634.822 € (mit Sanierung und Inventar), Schritt 1 selbst 1.428.853 €. Sie zeigt jetzt dieselbe Zahl wie Schritt 1 (Immobilie ohne Inventar plus Nebenkosten). */
+  try { setText('bmf_ak_ctx', fmtEur(_bmfAhk(100).gebAhk, 2)); } catch (e) { setText('bmf_ak_ctx', fmtEur(total,2)); }
   // AfA-Vorschau aktualisieren
   updateAfaPreview(total);
 }
@@ -834,7 +835,7 @@ function _mockupRenderBmfResult(r, demoLabel){
   setText('r_kp_grund', fmtEur(kpGrund,2));
   setText('r_kp_geb', fmtEur(kpGeb,2));
   setText('r_ak_show', fmtEur(akTotal,2));
-  setText('bmf_ak_ctx', fmtEur(akTotal,2));  /* v985 */
+  try { setText('bmf_ak_ctx', fmtEur(_bmfAhk(100).gebAhk, 2)); } catch (e) { setText('bmf_ak_ctx', fmtEur(akTotal,2)); }   /* v5710f */
 
   setText('r_bw', fmtEurInt(r.bodenwert));
   setText('r_sw', fmtEurInt(r.sachwert));
