@@ -553,6 +553,8 @@ function initAuth() {
     // V270.5b-initauth: ?register=1 aus URL → Register-Modal direkt
     var params = new URLSearchParams(window.location.search);
     if (params.get('register') === '1') {
+      /* landing-link-2 · Herkunft (?quelle=junker) vor dem Entfernen der Parameter merken, register-easter-egg.js schickt sie mit */
+      try { var q0 = params.get('quelle'); if (q0 && /^[a-z0-9-]{1,20}$/.test(q0)) sessionStorage.setItem('dp_quelle', q0); } catch(e) {}
       try { history.replaceState({}, '', window.location.pathname); } catch(e) {}
       // RegisterModal direkt oder mit kleiner Verzögerung (Script-Load-Reihenfolge)
       var openReg = function() {

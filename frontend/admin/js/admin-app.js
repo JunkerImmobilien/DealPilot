@@ -796,7 +796,7 @@
       }
       tbody.innerHTML = r.users.map(u => `
         <tr>
-          <td>${u.is_test_user ? '<span title="Test-User" style="margin-right:4px;">🧪</span>' : ''}<a href="#" class="row-link" data-user-id="${u.id}">${escapeHtml(u.email)}</a></td>
+          <td>${u.is_test_user ? '<span title="Test-User" style="margin-right:4px;">🧪</span>' : ''}<a href="#" class="row-link" data-user-id="${u.id}">${escapeHtml(u.email)}</a>${u.herkunft ? ' <span class="pill pill-plan" title="Herkunft der Registrierung (landing-link-2)">über ' + escapeHtml(u.herkunft) + '</span>' : ''}</td>
           <td>${escapeHtml(u.name || '–')}</td>
           <td><span class="pill ${u.plan_id === 'free' ? 'pill-plan' : 'pill-plan-paid'}">${escapeHtml(u.plan_name)}</span></td>
           <td><span class="pill ${u.is_active ? 'pill-active' : 'pill-inactive'}">${u.is_active ? 'Aktiv' : 'Gesperrt'}</span></td>
