@@ -36,7 +36,8 @@ const UEBERBLICK = [   /* landing-menue-4 · Marcel 02.12.2026: Überblick schla
   { titel: 'Für wen', eintr: [
     ['/#workflow', 'Für Investoren', 'Vom Exposé bis in den Bestand'],
     ['/haus-check.html', 'Fürs eigene Haus', 'Fairer Preis, kaufen oder mieten'],
-    ['/partner.html', 'Für Partner und Makler', 'Deine Kunden in deinem Cockpit'] ] },
+    ['/partner.html', 'Für Partner und Makler', 'Deine Kunden in deinem Cockpit'],
+    ['/api.html', 'Für Entwickler', 'API und Schnittstellen'] ] },   /* landing-menue-5 · Marcel 02.12.2026: API fehlte im Menü */
   { titel: 'Wissen', ohneUnterzeile: true, eintr: [
     ['/ratgeber.html', 'Ratgeber'], ['/videothek.html', 'Videothek'], ['/fragen.html', 'Häufige Fragen'],
     ['/methodik.html', 'Woher die Zahlen kommen'] ] },
