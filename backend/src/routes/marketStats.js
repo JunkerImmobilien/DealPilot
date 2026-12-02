@@ -41,6 +41,18 @@ const schnellLimit = rateLimit({ windowMs: 10 * 60 * 1000, max: 30, standardHead
   message: { error: 'zu_viele_abrufe', hinweis: 'Bitte in ein paar Minuten noch einmal.' } });
 const SCHNELL_TTL = 24 * 3600 * 1000;
 const schnellSpeicher = new Map();
+/* v5640 · landing-dealcheck-zustand-1: Kalibrierstand des Mietmodells (mb /mietspiegel/stand), eine Minute gemerkt.
+   Wechselt er (neues mb-backend-Image = neue Kalibrierung), faellt der Speicher leer. Vorher zeigte die Landing nach einer
+   Neukalibrierung bis zu 24 h den alten Wert, die App sofort den neuen. */
+let _kStand = { t: 0, v: '' };
+async function kalibrierStand() {
+  if (Date.now() - _kStand.t < 60 * 1000) return _kStand.v;
+  const j = await mbJson('/mietspiegel/stand', 2000);
+  const v = j && j.stand ? String(j.stand) : _kStand.v;
+  if (v !== _kStand.v) schnellSpeicher.clear();
+  _kStand = { t: Date.now(), v };
+  return v;
+}
 async function mbJson(pfad, ms) {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
   try { const r = await fetch(MB_BASE + pfad, { signal: ctrl.signal }); return r.ok ? await r.json() : null; }
@@ -97,9 +109,9 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
   const istHaus = !!oa && oa !== 'etw' && oa !== 'mfh';
   const flQ = oa && wfl ? '&wfl_objekt=' + wfl + '&objektart=' + oa + (einh ? '&einheiten=' + einh : '') : '&wfl=' + (wfl || 70) + (oa ? '&objektart=' + oa : '');
   const msQ = '&baujahr=' + (bj || 1975) + flQ + (modP != null ? '&mod_punkte=' + modP : '') + (_staging ? '' : '&nur_frei=1');
-  const key = plz + '|' + ort.toLowerCase() + '|' + (bj || '') + '|' + (wfl || '') + '|' + (modP == null ? '' : modP) + '|' + (oa || '') + '|' + (einh || '');
+  const key = (await kalibrierStand()) + '|' + plz + '|' + ort.toLowerCase() + '|' + (bj || '') + '|' + (wfl || '') + '|' + (modP == null ? '' : modP) + '|' + (oa || '') + '|' + (einh || '');
   const alt = schnellSpeicher.get(key);
-  if (alt && Date.now() - alt.t < SCHNELL_TTL) return res.set('Cache-Control', 'public, max-age=3600').json(alt.d);
+  if (alt && Date.now() - alt.t < SCHNELL_TTL) return res.set('Cache-Control', 'public, max-age=300').json(alt.d);   /* v5640 · Browser nur 5 Minuten */
   const q = '?plz=' + plz + (ort ? '&ort=' + encodeURIComponent(ort) : '');
   const [lage, miete] = await Promise.all([mbJson('/lage/gemessen' + q, 8000), mbJson('/zensus/fortgeschrieben' + q, 6000)]);
   const gem = lage && lage.gebiet && lage.gebiet.gemeinde_ags;
@@ -132,7 +144,7 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
     if (schnellSpeicher.size > 3000) schnellSpeicher.clear();
     schnellSpeicher.set(key, { t: Date.now(), d });
   }
-  res.set('Cache-Control', leer ? 'no-store' : 'public, max-age=3600').json(d);
+  res.set('Cache-Control', leer ? 'no-store' : 'public, max-age=300').json(d);
 });
 
 module.exports = router;

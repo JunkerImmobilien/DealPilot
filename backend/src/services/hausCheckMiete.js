@@ -21,19 +21,22 @@ function vglAus(ms, bj, wfl, modP, haus) {
      gemessenen Hausansatz (werte.js hausAnsatzAufNaeherung), hier nur angezeigt. Hier stand „deren Zensusmieten vermietete
      Häuser enthalten“, das ist widerlegt (Prüfbericht D7 Befund 1). */
   const hausRegel = !!haus;
+  /* v5640 · landing-dealcheck-zustand-1: Oberwert der Wohnung aus der Antwort (lib/mietanker.js vergleichsmieteWohnung: Spanne bzw.
+     Mittel × NAEHERUNG_OBEN). EINE Quelle; der Deal-Check fuehrt keine eigene Kopie des Faktors 1,14 mehr. */
+  const obenW = vw && Number(vw.oben) > 0 ? { oben_wohnung: Number(vw.oben), oben_ca: !!vw.ca } : {};
   const hausPct = w && Number(w.haus_zuschlag_pct) > 0 ? Number(w.haus_zuschlag_pct) : null;
   if (modP != null && w && Number(w.mittel) > 0 && vw && Number(vw.qm) > 0) return { qm: Number(vw.qm), unten: Number(w.unten) || null, oben: Number(w.oben) || null, einordnung: vw.einordnung || null,
     quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt, mod_punkte: modP,
-    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct };
+    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct, ...obenW };
   if (w && Number(w.mittel) > 0) return { qm: Number(w.mittel), unten: Number(w.unten) || null, oben: Number(w.oben) || null,
     quelle: 'mietspiegel', art: ms.art || w.art || null, gemeinde: w.gemeinde || ms.gemeinde || null, stand: w.stand || ms.stand || null, zelle: w.zelle || null, objekt,
-    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct };
+    haus_regel: w.haus || null, haus_regel_enthalten: hausRegel, haus_zuschlag_pct: hausPct, ...obenW };
   const n = ms.naeherung;
   if (n && Number(n.qm) > 0) return { qm: Number(n.qm), unten: null, oben: null, quelle: 'naeherung', abweichung_pct: n.mape_pct || null, objekt,
     haus_regel: ms.haus_ausgeschlossen ? 'ausgeschlossen' : null, haus_regel_enthalten: hausRegel,
     haus_zuschlag_pct: Number(n.haus_zuschlag_pct) > 0 ? Number(n.haus_zuschlag_pct) : null,   /* D8 · Hausansatz der Näherung */
     /* M3 · DealPilot-Mietmodell: regionale Kalibrierung sichtbar machen (nur wenn nicht bundesweit) */
-    kalibrierung_text: n.kalibrierung && n.kalibrierung.stufe && n.kalibrierung.stufe !== 'bund' ? String(n.kalibrierung.text || '') || null : null };
+    kalibrierung_text: n.kalibrierung && n.kalibrierung.stufe && n.kalibrierung.stufe !== 'bund' ? String(n.kalibrierung.text || '') || null : null, ...obenW };
   /* D9 · Option B: endet der Mietspiegel vor dem Objekt, kein Wert, aber der Weg dorthin (qm null, quelle 'keine') */
   if (ms.werte_ende_text) return { qm: null, quelle: 'keine', ende: ms.werte_ende_text, objekt };
   return null;

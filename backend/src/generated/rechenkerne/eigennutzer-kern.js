@@ -387,7 +387,16 @@
       /* pp6 · Zins zur gewählten Zinsbindung (5, 10, 15, 20 Jahre), Beleihungsstufe aus dem Auslauf */
       /* v5440h5b · Stand und angebotene Zinsbindungen für den Satz zum Anschluss im Haus-Bericht */
       if (IR['10']) { d.zinsStand = j.abgerufen || null; d.zinsBindungen = Object.keys(IR).map(Number).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
-        d.zinsLive = j.quelle === 'live'; d.zinsFn = function (ltv, bindung) { var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
+        d.zinsLive = j.quelle === 'live';
+        /* v5640 · landing-dealcheck-zustand-1 (Marcel 02.12.2026): stufenlos wie die App. Dieselbe Rechnung wie
+           js/indicative-zins.js dpBauzinsRechnen (Bund + Aufschlag + K + Zuschlag linear aus den Stützstellen) mit der Formel
+           derselben Antwort. Vorher Stufen 60/80/90 %: bei 70 % 4,15 statt 4,05, bei 85 % 4,37 statt 4,26.
+           Ohne indicative-zins.js (Kern im Backend, Prüfer) oder ohne Formel: die Stufe wie bisher. */
+        var FORMEL = j.formel || null;
+        d.zinsFn = function (ltv, bindung) {
+          var R = root.dpBauzinsRechnen;
+          if (FORMEL && typeof R === 'function' && num(ltv) > 0) { var w = R(FORMEL, bindung || 10, num(ltv)); if (w != null && isFinite(w)) return w; }
+          var ir = IR[String(bindung || 10)] || IR['10']; var k = ltv <= st.premium ? 'premium' : ltv <= st.standard ? 'standard' : ltv <= st.schwach ? 'schwach' : 'voll'; return ir[k]; }; }
     }).catch(function () {});
     var m = fetch(API + '/market-stats/schnellcheck?plz=' + encodeURIComponent(plz) + '&baujahr=' + bj + '&wfl=' + wfl + (num(opt.mod_punkte) != null ? '&mod_punkte=' + num(opt.mod_punkte) : '')
       /* D5 · R2 · Objektart (und Wohnungen) an die Route: Haus ab 180 m² mit Ersatzklasse, Haus-Regel des Mietspiegels */
@@ -437,7 +446,7 @@
 
   var api = { rechne: function (e, d) { return arguments.length >= 2 || (e && e.kp != null) ? rechneDemo(e, d) : rechne(e); },
     kern: rechne, rechneDemo: rechneDemo, daten: daten, ZSTUFE: ZSTUFE, umfeld: umfeld, nebenkosten: nebenkosten, eur: eur, stufe: stufe, kaufEk: kaufEk,
-    GEWICHT: GEWICHT, STANDARD: STANDARD, ARTEN: ARTEN, MFH_HINWEIS: MFH_HINWEIS, version: 'v5140nn6' };
+    GEWICHT: GEWICHT, STANDARD: STANDARD, ARTEN: ARTEN, MFH_HINWEIS: MFH_HINWEIS, version: 'v5640' };
   root.DpEigennutzerKern = api;
   root.DpEigennutzer = api;
 

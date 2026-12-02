@@ -114,13 +114,13 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <div class="kopf-flaeche" id="kopf-ueberblick"><div class="kopf-innen">
         <div class="kopf-spalte"><h4>DealPilot-App</h4><ul class="kopf-eintr">
           <li><a href="/#dealcheck" data-nav="Deal-Check"><b>Deal-Check</b><span>Lohnt sich die Wohnung? Antwort in 30 Sekunden</span></a></li>
-          <li><a href="/haus-check.html" data-nav="Haus-Check"><b>Haus-Check</b><span>Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten</span></a></li>
+          <li><a href="/haus-check.html#dealcheck" data-nav="Haus-Check"><b>Haus-Check</b><span>Fürs eigene Haus: fairer Preis, Rate, kaufen oder mieten</span></a></li>
           <li><a href="/leistungsumfang.html" data-nav="Alle Funktionen"><b>Alle Funktionen</b><span>Vom Fund bis zur Bank, alles auf einer Seite</span></a></li>
           <li><a href="/leistungsumfang.html#lu-marktdaten" data-nav="Marktbericht und Wertermittlung"><b>Marktbericht und Wertermittlung</b><span>Was das Objekt wert ist, mit amtlichen Daten und Rechenweg</span></a></li>
         </ul></div>
         <div class="kopf-spalte"><h4>Für wen</h4><ul class="kopf-eintr">
           <li><a href="/#workflow" data-nav="Für Investoren"><b>Für Investoren</b><span>Vom Exposé bis in den Bestand</span></a></li>
-          <li><a href="/haus-check.html" data-nav="Fürs eigene Haus"><b>Fürs eigene Haus</b><span>Fairer Preis, kaufen oder mieten</span></a></li>
+          <li><a href="/haus-check.html#dealcheck" data-nav="Fürs eigene Haus"><b>Fürs eigene Haus</b><span>Fairer Preis, kaufen oder mieten</span></a></li>
           <li><a href="/partner.html" data-nav="Für Partner und Makler"><b>Für Partner und Makler</b><span>Deine Kunden in deinem Cockpit</span></a></li>
           <li><a href="/api.html" data-nav="Für Entwickler"><b>Für Entwickler</b><span>API und Schnittstellen</span></a></li>
         </ul></div>
@@ -736,7 +736,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <!-- landing-kern-2 · Deal-Check: die ECHTEN Kerne aus der App, gleiche Buster wie frontend/index.html
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
-<script src="dealcheck-laden.js?v=gleich-1201"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
+<script src="dealcheck-laden.js?v=v5640"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
 <script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=landing-reiter-2b"><script src="dealcheck-reiter.js?v=landing-reiter-2b"></script><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
 <script src="dp2-live.js?v=landing-videothek-26"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
 <script src="landing-faecher.js?v=landing-perf-1"></script>
