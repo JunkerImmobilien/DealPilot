@@ -123,7 +123,10 @@
     }
     var nr = (lage.match(/(?:whg|wohnung|we|einheit|nr)\.?\s*(\d+)/i) || [])[1];
     if (nr) {
-      var t = E.map(function (e, i) { return String(e.nr || (i + 1)) === nr ? i : -1; }).filter(function (i) { return i >= 0; });
+      /* v5710 · Funktionscheck 02.12.2026: die Einheiten der Mieterliste heißen „WE 6", der Vertrag nennt „WE 6" - verglichen
+         wurde „WE 6" mit „6", und 2 von 3 Verträgen blieben ohne Einheit. Jetzt ohne Vorsilbe (WE, Whg., Wohnung, Nr.) */
+      var _nrN = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/^\s*(we|whg|wohnung|einheit|nr)\.?\s*/, '').replace(/[^a-z0-9]/g, ''); };
+      var t = E.map(function (e, i) { return _nrN(e.nr || (i + 1)) === nr ? i : -1; }).filter(function (i) { return i >= 0; });
       if (t.length === 1) return { i: t[0], sicher: true, grund: 'Nummer „' + lage + '" im Vertrag' };
     }
     if (lage) {

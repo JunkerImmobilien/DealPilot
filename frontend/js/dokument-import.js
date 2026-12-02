@@ -534,18 +534,40 @@
   }
   function _abgleichAllg(ext, typ, ktx) {
     var f = _flach(ext), zeilen = [], gesehen = {};
-    if (typ === 'darlehensvertrag' && _istKfw(f)) {
+    /* v5710 · Funktionscheck 02.12.2026 (MFH 16 WE): Annuitätendarlehen UND Tilgungsaussetzungsdarlehen in einem Import.
+       Beide landeten in Darlehen I, das zweite überschrieb das erste halb (Summe 250.000 und Zins 3,95 % der Aussetzung,
+       Tilgung 2 % der Annuität). Jetzt: KfW und ein zweites Darlehen (ktx.darlehenZiel 'd2', object-actions.js) gehen
+       nach Darlehen II. Die Tilgungsaussetzung geht nach Darlehen I, weil nur dort der Bausparvertrag (Sparrate,
+       Zuteilung, Bauspardarlehen) mitrechnet - in Darlehen II zahlte die Rechnung nur Zinsen ohne Sparrate. */
+    var _dArt = String(f.darlehensart || '').toLowerCase(), _tad = typ === 'darlehensvertrag' && /tilgungsaussetz|endf/.test(_dArt);
+    var _zahlZeile = function (z, wert, roh) {
+      var el = document.getElementById(z[0]); if (!el) return null;
+      var neu = _schreibwert(wert, z[2]); if (neu === null || neu === '') return null;
+      var ist = String(el.value || '').trim();
+      var anz = (_zahl(wert) != null && { eur: ' €', pct: ' %' }[z[2]]) ? _fmt(wert) + { eur: ' €', pct: ' %' }[z[2]] : typeof wert === 'number' ? _fmt(wert) : String(roh != null ? roh : wert);
+      return { feld: z[0], wort: z[1], neu: neu, anzeige: anz, ist: ist, status: ist === '' ? 'neu' : (_gleich(ist, neu, z[2]) ? 'gleich' : 'abweichung') };
+    };
+    if (typ === 'darlehensvertrag' && (_istKfw(f) || (ktx && ktx.darlehenZiel === 'd2'))) {
+      var _kfw = _istKfw(f), _typD2 = _kfw ? 'kfw' : _tad ? 'tilgungsaussetzung' : 'annuitaet';
       Object.keys(ZIEL_D2).forEach(function (k) {
+        if (k === 'tilgung_pct' && _tad) return;
         if (f[k] === undefined || f[k] === null || f[k] === '') return;
-        var z = ZIEL_D2[k], el = document.getElementById(z[0]); if (!el) return;
-        var neu = _schreibwert(f[k], z[2]); if (neu === null || neu === '') return;
-        var ist = String(el.value || '').trim();
-        var anz = (_zahl(f[k]) != null && { eur: ' €', pct: ' %' }[z[2]]) ? _fmt(f[k]) + { eur: ' €', pct: ' %' }[z[2]] : typeof f[k] === 'number' ? _fmt(f[k]) : String(f[k]);
-        zeilen.push({ feld: z[0], wort: z[1], neu: neu, anzeige: anz, ist: ist, status: ist === '' ? 'neu' : (_gleich(ist, neu, z[2]) ? 'gleich' : 'abweichung') });
+        var zl = _zahlZeile(ZIEL_D2[k], f[k]); if (zl) zeilen.push(zl);
       });
+      if (_tad) { var _t0 = _zahlZeile(ZIEL_D2.tilgung_pct, 0); if (_t0) zeilen.push(_t0); var _bn = f.bauspar_vertragsnummer; if (_bn) { var _bz = _zahlZeile(['d2_bspar', 'Darlehen II: Bausparvertrag', 'text'], String(_bn)); if (_bz) zeilen.push(_bz); } }
       var tEl = document.getElementById('d2_type');
-      if (tEl) zeilen.push({ feld: 'd2_type', wort: 'Darlehen II: Art', neu: 'kfw', anzeige: 'KfW-Darlehen', ist: String(tEl.value || ''), status: String(tEl.value || '') === 'kfw' ? 'gleich' : 'neu' });
+      if (tEl) zeilen.push({ feld: 'd2_type', wort: 'Darlehen II: Art', neu: _typD2, anzeige: { kfw: 'KfW-Darlehen', tilgungsaussetzung: 'Tilgungsaussetzungsdarlehen', annuitaet: 'Annuitätendarlehen' }[_typD2], ist: String(tEl.value || ''), status: String(tEl.value || '') === _typD2 ? 'gleich' : 'neu' });
       return zeilen;
+    }
+    if (_tad) {
+      /* Darlehen I als Tilgungsaussetzung: Art, Tilgung 0 und der Bausparvertrag als Tilgungsträger */
+      var BSP = { bauspar_kasse: ['bspar_inst', 'Bausparvertrag: Bausparkasse', 'text'], bauspar_vertragsnummer: ['bspar_vertrag', 'Bausparvertrag: Vertragsnummer', 'text'],
+        bauspar_summe_eur: ['bspar_sum', 'Bausparvertrag: Bausparsumme', 'eur'], bauspar_sparrate_monat_eur: ['bspar_rate', 'Bausparvertrag: Sparrate / Monat', 'eur'],
+        bauspar_guthabenzins_pct: ['bspar_zins', 'Bausparvertrag: Guthabenzins', 'pct'], bauspar_darlehenszins_pct: ['bspar_dar_z', 'Bausparvertrag: Zins Bauspardarlehen', 'pct'] };
+      var d1tEl = document.getElementById('d1_type');
+      if (d1tEl) zeilen.push({ feld: 'd1_type', wort: 'Darlehen I: Art', neu: 'tilgungsaussetzung', anzeige: 'Tilgungsaussetzungsdarlehen', ist: String(d1tEl.value || ''), status: String(d1tEl.value || '') === 'tilgungsaussetzung' ? 'gleich' : 'neu' });
+      var _t1 = _zahlZeile(ZIEL.tilgung_pct, 0); if (_t1) { zeilen.push(_t1); gesehen.d1t = 1; }
+      Object.keys(BSP).forEach(function (k) { if (f[k] === undefined || f[k] === null || f[k] === '') return; var zl = _zahlZeile(BSP[k], f[k]); if (zl) zeilen.push(zl); });
     }
     Object.keys(ZIEL).forEach(function (k) {
       if (f[k] === undefined || f[k] === null || f[k] === '') return;
