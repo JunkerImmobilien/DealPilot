@@ -970,7 +970,9 @@ function _dpPdfSecKey(title){
        der jetzt in der Gruppe „Ankauf" steht). */
     'Bestandsstrategie':'bestandsstrategie','Exit-Strategien':'exit',
     /* v3018a · die Empfehlung heisst im PDF „Begründung des Urteils" - derselbe Haken */
-    'Begründung des Urteils':'empfehlung'};
+    'Begründung des Urteils':'empfehlung',
+    /* pdfpruef-1 · im Bestand heisst sie „Einordnung“ (auch in dp-dokumente.js) - derselbe Haken */
+    'Einordnung':'empfehlung'};
   return m[title]||null;
 }
 
