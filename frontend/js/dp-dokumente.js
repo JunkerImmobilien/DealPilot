@@ -762,7 +762,7 @@
       /* v3180c · Bank: die Begruendung wiederholt die Gesamtbewertung (gemessen Westerfeld: beide beginnen mit Rendite und Cashflow) */
       /* pdfpruef-1 · im Bestand kein Urteil (v3181): Überschrift „Einordnung“ wie pdf.js:1207, Handlungssätze („… gehalten werden sollte“) fallen wie in der Gesamtbewertung */
       if (ai.empfehlung_begruendung && !(bank && (ai.gesamtbewertung || ai.fazit_kurz))) { var _eb = typeof window._dpOhneUrteil === 'function' ? window._dpOhneUrteil(ai.empfehlung_begruendung, urteil) : ai.empfehlung_begruendung;
-        if (ohneUrteil) _eb = String(_eb).split(/(?<=[.!?])s+/).filter(function (x) { return !(/(halten|gehalten|verkauf|kaufen|gekauft|buy-&-hold|einstieg)/i.test(x) && /(sollte|empfehl|geeignet|lohnt|ratsam)/i.test(x)); }).join(' ');
+        if (ohneUrteil) _eb = String(_eb).split(/(?<=[.!?])\s+/).filter(function (x) { return !(/(halten|gehalten|verkauf|kaufen|gekauft|buy-&-hold|einstieg)/i.test(x) && /(sollte|empfehl|geeignet|lohnt|ratsam)/i.test(x)); }).join(' ');
         h += block(bestand ? 'Einordnung' : 'Begründung des Urteils', _eb); }
     }
     if (ai.fazit || ai.summary) { var fz = klar(ai.fazit || ai.summary); if (kurz && fz.length > 600) { var e2 = fz.slice(0, 600).lastIndexOf('. '); fz = e2 > 200 ? fz.slice(0, e2 + 1) : fz.slice(0, 600) + ' …'; } h += '<div class="hinweis">' + B.esc(fz) + '</div>'; }
