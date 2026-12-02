@@ -157,7 +157,7 @@
         quelle: 'dokumentSchemas.js (Typ mietaufstellung)',
         felder: [['Einheiten', '1', null], ['Kaltmiete', '1.300 € / Monat', 'rendite'], ['Leerstandsquote', '2,5 %', 'risiko'], ['Mietausfallrisiko', 'mittel', 'risiko']],
         daten: { leerstandPct: 2.5, mietausfallRisiko: 'mittel' } },
-      { id: 'fotos', art: 'Objektfotos', titel: 'Zustand je Gewerk', unter: 'aus bis zu acht Fotos', fotos: ['assets/bild/haus-640.webp', 'assets/bild/mfh-gerberstrasse-240.webp', 'assets/bild/mfh-gerberstrasse-alt-240.webp', 'assets/bild/hero.jpg'],
+      { id: 'fotos', art: 'Objektfotos', titel: 'Zustand je Gewerk', unter: 'aus bis zu acht Fotos', fotos: ['assets/bild/haus-640.webp', 'assets/bild/mfh-gerberstrasse-240.webp', 'assets/bild/mfh-gerberstrasse-alt-240.webp', 'assets/bild/hero-400.webp'],   /* landing-perf-1 · 54-px-Kachel: 400er WebP statt hero.jpg (76 KB) */
         quelle: 'backend/src/routes/ai.js POST /ai/extract-zustand-bilder',
         felder: [['Dach und Fenster', '', null], ['Bäder und Innenausbau', '', null], ['Zustand', 'gut', 'risiko'], ['Ausstattung', '5 von 5', 'risiko']],
         daten: { zustand: 'gut', qualitaetSterne: 5 } }
