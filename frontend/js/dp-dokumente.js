@@ -760,7 +760,10 @@
       h += block('Lage & Markt', [ai.makrolage_recherche ? 'Makrolage: ' + ai.makrolage_recherche : '', ai.mikrolage_recherche ? 'Mikrolage: ' + ai.mikrolage_recherche : '', ai.kaufpreisniveau ? 'Kaufpreisniveau: ' + ai.kaufpreisniveau : ''].filter(Boolean).join('\n'));
       if (!bank && !bestand) h += block('Kaufpreis-Offerte', offBeg);
       /* v3180c · Bank: die Begruendung wiederholt die Gesamtbewertung (gemessen Westerfeld: beide beginnen mit Rendite und Cashflow) */
-      if (ai.empfehlung_begruendung && !(bank && (ai.gesamtbewertung || ai.fazit_kurz))) h += block('Begründung des Urteils', typeof window._dpOhneUrteil === 'function' ? window._dpOhneUrteil(ai.empfehlung_begruendung, urteil) : ai.empfehlung_begruendung);
+      /* pdfpruef-1 · im Bestand kein Urteil (v3181): Überschrift „Einordnung“ wie pdf.js:1207, Handlungssätze („… gehalten werden sollte“) fallen wie in der Gesamtbewertung */
+      if (ai.empfehlung_begruendung && !(bank && (ai.gesamtbewertung || ai.fazit_kurz))) { var _eb = typeof window._dpOhneUrteil === 'function' ? window._dpOhneUrteil(ai.empfehlung_begruendung, urteil) : ai.empfehlung_begruendung;
+        if (ohneUrteil) _eb = String(_eb).split(/(?<=[.!?])s+/).filter(function (x) { return !(/(halten|gehalten|verkauf|kaufen|gekauft|buy-&-hold|einstieg)/i.test(x) && /(sollte|empfehl|geeignet|lohnt|ratsam)/i.test(x)); }).join(' ');
+        h += block(bestand ? 'Einordnung' : 'Begründung des Urteils', _eb); }
     }
     if (ai.fazit || ai.summary) { var fz = klar(ai.fazit || ai.summary); if (kurz && fz.length > 600) { var e2 = fz.slice(0, 600).lastIndexOf('. '); fz = e2 > 200 ? fz.slice(0, e2 + 1) : fz.slice(0, 600) + ' …'; } h += '<div class="hinweis">' + B.esc(fz) + '</div>'; }
     return h + '<p class="det">Erzeugt von einem Sprachmodell aus den erfassten Angaben – eine Einschätzung, keine Beratung.</p>';
@@ -1121,6 +1124,9 @@
     while ((m = re.exec(s))) { if (m.index < n && !ABK.test(s.slice(0, m.index))) e = m.index; }
     return e > n / 4 ? t.slice(0, e + 1) : t.slice(0, n).replace(/\s+\S*$/, '') + ' …'; }
   function gesamtKompakt(B, bank) {
+    /* pdfpruef-1 · der Schalter „Pilot-Analyse ins PDF“ galt hier nicht: Bank- und Kurzfassung druckten Gesamtbewertung und Lage aus der Analyse auch bei aus (gemessen Westerfeldstr. 146, 02.12.2026) */
+    var _an = true; try { if (window.DealPilotPdfWahl && typeof DealPilotPdfWahl.pilotAn === 'function') _an = DealPilotPdfWahl.pilotAn(); } catch (e) {}
+    if (!_an) return '';
     var ai = window._aiAnalysis || null; if (!ai) return pilotAnalyse(B, true, bank);
     var gb = ai.gesamtbewertung || ai.fazit_kurz || '';
     gb = String(gb).split(/(?<=[.!?])\s+/).filter(function (x) { return !(/(halten|gehalten|verkauf|kaufen|gekauft|einstieg)/i.test(x) && /(sollte|empfehl|geeignet|lohnt|ratsam)/i.test(x)); }).join(' ');

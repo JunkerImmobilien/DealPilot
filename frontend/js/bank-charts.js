@@ -650,7 +650,8 @@ if (!window._wlc) {
             '<div class="bc-kpi-track">' +
               '<div class="bc-kpi-track-bar bc-kpi-track-bar-dscr"></div>' +
               '<div class="bc-kpi-track-marker" data-val="' + _fmtNum(dscrToday, 2) + '" style="left: ' + dscrTrackPct.toFixed(1) + '%;"></div>' +
-              '<div class="bc-kpi-track-scale"><span>0</span><span>1,0</span><span>1,5</span><span>2,0+</span></div>' +
+              /* pdfpruef-1 · Marcel 02.12.2026 (Westerfeld-PDF): Skala an derselben linearen Stelle wie der Marker (vorher gleichmaessig verteilt, 1,18 stand optisch bei 1,5) */
+              '<div class="bc-kpi-track-scale">' + '<span style="position:absolute;left:0%;transform:translateX(-0%)">0</span>' + '<span style="position:absolute;left:50%;transform:translateX(-50%)">1,0</span>' + '<span style="position:absolute;left:75%;transform:translateX(-75%)">1,5</span>' + '<span style="position:absolute;left:100%;transform:translateX(-100%)">2,0+</span>' + '</div>' +
             '</div>' +
             '<div class="bc-kpi-trend">' +
               '<div class="bc-kpi-trend-head">' +
@@ -687,7 +688,8 @@ if (!window._wlc) {
             '<div class="bc-kpi-track">' +
               '<div class="bc-kpi-track-bar bc-kpi-track-bar-ltv"></div>' +
               '<div class="bc-kpi-track-marker" data-val="' + _fmtPct(ltvToday, 1) + '" style="left: ' + ltvTrackPct.toFixed(1) + '%;"></div>' +
-              '<div class="bc-kpi-track-scale"><span>0%</span><span>60%</span><span>' + _lG + '%</span><span>100%+</span></div>' +
+              /* pdfpruef-1 · LTV-Skala linear wie der Marker (61,7 % stand optisch hinter 90 %) */
+              '<div class="bc-kpi-track-scale">' + '<span style="position:absolute;left:0%;transform:translateX(-0%)">0%</span>' + '<span style="position:absolute;left:60%;transform:translateX(-60%)">60%</span>' + '<span style="position:absolute;left:' + Math.min(100, Math.max(0, +_s.ltvGruen || 90)) + '%;transform:translateX(-50%)">' + _lG + '%</span>' + '<span style="position:absolute;left:100%;transform:translateX(-100%)">100%+</span>' + '</div>' +
             '</div>' +
             '<div class="bc-kpi-trend">' +
               '<div class="bc-kpi-trend-head">' +
