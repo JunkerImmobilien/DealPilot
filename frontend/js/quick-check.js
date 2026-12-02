@@ -2159,8 +2159,10 @@
     set('kp2',         '0');
     set('kp3',         '0');
     set('kp4',         '0');
-    // V63.31: Umlagen — gibt's im QC nicht, also auf 0 (sonst verfälscht das wm_j → NMR)
-    set('umlagef',     '0');
+    /* v5740 · Funktionscheck 02.12. Punkt 28: hier stand set('umlagef', '0') (V63.31) und löschte die Zeile oben (V187),
+       die umlagef aus den umlagefähigen Kosten gesetzt hatte. Ergebnis: hg_ul 31.442 €/Jahr, „Umlagefähige Kosten / Monat 0“.
+       umlagef ist seit v2484 nur die Warmmiete (nkm_j und der Cashflow lesen es nicht), also gilt dieselbe Zahl wie hg_ul. */
+    set('umlagef', ulY > 0 ? (ulY / 12).toFixed(2).replace('.', ',') : '0');
     // V63.32 KRITISCHER FIX: san und moebl explizit auf 0 setzen.
     // calc.js Z.433: gi = kp + nk + san + moebl. Wenn san/moebl vom Demo-Datensatz
     // oder vorherigen Objekt befüllt sind, wird GI größer als im QC angezeigt → NMR/LTV stimmen nicht.
