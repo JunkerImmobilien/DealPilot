@@ -71,7 +71,23 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-ab-verwalten]') : null; if (!a) return;
     ev.preventDefault();
+    /* v5650 · Marcel 02.12.2026: „verwalten“ im Fenster „Belege, Unterlagen und Rechnungen“ öffnete die Einstellungen
+       HINTER diesem Fenster (Einstellungen z-index 9990, Beleg-Fenster 100000). Gemessen am Westerfeldstr. 146.
+       Jetzt liegen die Einstellungen über dem Fenster, aus dem geklickt wurde; schließt man sie, ist das Fenster wieder da. */
+    var zMax = 0;
+    for (var el = a; el && el !== document.body; el = el.parentElement) {
+      var cs = window.getComputedStyle(el), zi = parseInt(cs.zIndex, 10);
+      if (cs.position === 'fixed' && zi > zMax) zMax = zi;
+    }
     try { if (typeof window.showSettings === 'function') window.showSettings('dokumente'); } catch (e) {}
+    if (zMax > 0) {
+      var tries = 0;
+      (function heben() {
+        var m = document.getElementById('settings-modal');
+        if (m) { m.style.zIndex = String(zMax + 10); return; }
+        if (++tries < 20) setTimeout(heben, 50);
+      })();
+    }
   });
 
   /** Speicherstand, einmal je Sitzung geholt (neu = true holt frisch) */

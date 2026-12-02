@@ -9913,3 +9913,11 @@ html[data-dk-drei][data-dk-stil="reiter"] .dk-schalter.dk-drei .dk-seg b{ font:6
   }
   html[data-dp-layout][data-dp-layout] body aside.sidebar#sidebar #sb-list .sb-card.sb-card:has(.sbc-mini-score) .sbc-address.sbc-address{ padding-right:66px !important; }
 }
+
+/* v5650 · Marcel 02.12.2026: „Deal-Score links im Menü wird nicht ganz angezeigt, nur bis Finanzierung gut 84/100“.
+   Gemessen (Westerfeldstr. 146, Staging, Schiene 420 bis 917 px hoch): Score-Block vollständig (Kopf + Investment + Finanzierung),
+   er wird nicht abgeschnitten. Die letzte Zeile endete aber ohne Abstand direkt auf der Trennlinie des Nutzerkastens
+   (score.bottom == nutzer.top) und sah dadurch abgeschnitten aus. Unten Luft und eine eigene Abschlusslinie. */
+html[data-dp-layout] .dpl-schiene .dpl-teil-score{
+  padding-bottom:10px !important;
+}
