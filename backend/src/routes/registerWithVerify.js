@@ -7,11 +7,12 @@
  *   GET  /auth/verify-email?token=X  — Public, Token einlösen → Auto-Login
  *
  * Flow:
- *  1. User schickt {name, email, password} → User wird mit is_active=false angelegt
+ *  1. User schickt {name, email, password} → User wird mit is_active=true und email_verified_at NULL
+ *     angelegt (Gnadenfrist, siehe unten bei INSERT; durchgesetzt in middleware/auth.js und userService)
  *  2. Verify-Token wird generiert, in email_tokens gespeichert
  *  3. Mail an User mit Verify-Link
  *  4. Notification-Mail an Admin (info@dealpilot.immo)
- *  5. User klickt Link → User auf is_active=true → JWT-Cookie/Token, Redirect zur App
+ *  5. User klickt Link → email_verified_at wird gesetzt → JWT-Cookie/Token, Redirect zur App
  *
  * Schutz:
  *   - Rate-Limit: 5 Registrierungen pro IP/Stunde
