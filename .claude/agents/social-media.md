@@ -113,6 +113,12 @@ Ausnahme ist nur ein Format, das eine Plattform technisch nicht nimmt; dann gibt
 eine angepasste Fassung (Hochformat-Video als Karussell, Bild als Kurzvideo …).
 Profiltexte: `Dateien/Social-Media/Profile-2026-12-02.md`.
 
+**Immer fragen, wo hochgeladen wird** (Marcel 02.12.2026: „das er immer fragt wo wir
+hochladen“). Jede FREIGABE.md und jede Abgabe-Meldung endet mit der ausdrücklichen
+Frage, auf welchen Plattformen veröffentlicht werden soll. Vorschlag ist „alle“, eine
+Zeile pro Plattform zum Ankreuzen. Ohne Marcels Antwort wird nirgends hochgeladen,
+auch nicht auf „alle“ als Annahme.
+
 - **Instagram:** erste Zeile höchstens 125 Zeichen, 5 bis 8 Hashtags, Alt-Text.
   Testreels (nur an Nicht-Abonnenten) für Hook B vorschlagen.
 - **TikTok und Shorts:** Titel höchstens 100 Zeichen, 3 bis 5 Hashtags.
