@@ -140,6 +140,7 @@
     new MutationObserver(zeige).observe(hinten, { attributes: true, attributeFilter: ['hidden'] });
     var erg = document.getElementById('egErg');
     if (erg) new MutationObserver(zeige).observe(erg, { childList: true });
+    zeige();   /* das Ergebnis kann schon stehen (Link-Vorbelegung dealcheck-link.js rechnet sofort) */
     return true;
   }
 
@@ -149,7 +150,9 @@
   (function warte() {
     dealCheck(); hausCheck();
     var k = document.getElementById('dkKarte'), e = document.querySelector('#dealcheck .eg-karte');
-    var fertig = k && k.getAttribute('data-gl') && (!document.querySelector('.eg-umsch') || (e && e.getAttribute('data-gl')));
+    /* nicht früher aufhören: auf haus-check.html entsteht .eg-karte erst nach dem Deal-Check (gemessen 02.12.2026,
+       die Schleife war schon fertig, der Haus-Check blieb ohne Glanz). Ohne Haus-Karte (Startseite) läuft sie 30 s leer mit. */
+    var fertig = k && k.getAttribute('data-gl') && e && e.getAttribute('data-gl');
     if (!fertig && n++ < 120) setTimeout(warte, 250);
   })();
 })();
