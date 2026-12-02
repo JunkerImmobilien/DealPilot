@@ -1025,8 +1025,12 @@ function loadData(d) {
     window._aiAnalysis = null;
     var aiContentEmpty = document.getElementById('ai-content');
     if (aiContentEmpty) {
-      aiContentEmpty.innerHTML = '<div style="color:var(--muted);padding:30px 20px;text-align:center">' +
-        'Noch keine Pilot-Analyse für dieses Objekt. Klicke auf <strong>„Pilot-Analyse starten“</strong>, um sie zu erzeugen.' +
+      /* v5650 · Marcel 02.12.2026 (Musterweg 7, Herford): „noch kein Marktbericht / noch keine Pilot-Analyse … passt so gar nicht“.
+         Vorher: grauer Satz mittig und darunter ein Kasten, dessen Knopf ohne Stil blieb (dp-pa5-knopf kommt erst mit der Analyse).
+         Jetzt eine Karte im App-Stil: kurze Zeile, ein Knopf. Der Marktbericht-Hinweis hängt als zweite Karte darunter. */
+      aiContentEmpty.innerHTML = '<div class="dp-pa-leer" style="max-width:760px;margin:18px auto 12px;padding:14px 16px;border:1px solid var(--gx-linie,#E6DFCF);border-left:3px solid var(--wl-c9a84c,#C9A84C);border-radius:10px;background:var(--gx-flaeche,#F8F6F1);color:var(--gx-text,#2A2727);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.45">' +
+        '<span><b>Noch keine Pilot-Analyse.</b><br><span style="opacity:.75">DealPilot bewertet deine Zahlen und nennt Stärken, Schwächen und nächste Schritte.</span></span>' +
+        '<button type="button" class="btn btn-gold btn-sm" onclick="try{runAI()}catch(e){}">Pilot-Analyse starten</button>' +
         '</div>' +
         /* v4300 · ohne Marktbericht vor dem ersten Lauf anbieten (pilot-analyse-v4.js mbHinweis, Vorschau grafiken_neu) */
         '<div data-dp-pa-mbfehlt="1" data-vorschau="grafiken_neu" style="display:none;max-width:760px;margin:0 auto 14px;text-align:left"></div>';
@@ -1743,7 +1747,8 @@ function _newObjLeeren() {
   }
   var aiContent = document.getElementById('ai-content');
   if (aiContent) {
-    aiContent.innerHTML = 'Noch keine Pilot-Analyse für dieses Objekt. Klicke auf <strong>„Pilot-Analyse starten“</strong>, um sie zu erzeugen.';   /* v3987 · F15: kein eigener Schlüssel nötig */
+    /* v5650 · dieselbe Leer-Karte wie beim Laden eines Objekts ohne Analyse */
+    aiContent.innerHTML = '<div class="dp-pa-leer" style="max-width:760px;margin:18px auto 12px;padding:14px 16px;border:1px solid var(--gx-linie,#E6DFCF);border-left:3px solid var(--wl-c9a84c,#C9A84C);border-radius:10px;background:var(--gx-flaeche,#F8F6F1);color:var(--gx-text,#2A2727);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.45"><span><b>Noch keine Pilot-Analyse.</b><br><span style="opacity:.75">DealPilot bewertet deine Zahlen und nennt Stärken, Schwächen und nächste Schritte.</span></span><button type="button" class="btn btn-gold btn-sm" onclick="try{runAI()}catch(e){}">Pilot-Analyse starten</button></div>';   /* v3987 · F15: kein eigener Schlüssel nötig */
   }
   // V25: Mini-AI-Block in Tab Kennzahlen zurücksetzen
   var miniBody = document.getElementById('ai-mini-body');

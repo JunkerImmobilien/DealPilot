@@ -1920,7 +1920,8 @@
       h.innerHTML = '<div class="dp-pa-mbfehlt" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;'
         + 'margin:0 0 12px;padding:10px 14px;border:1px solid var(--gx-linie,#E6DFCF);border-left:3px solid var(--wl-c9a84c,#C9A84C);border-radius:10px;background:var(--gx-flaeche,#F8F6F1);color:var(--gx-text,#2A2727);font-size:13px;line-height:1.45">'
         + '<span><b>Noch kein Marktbericht zu diesem Objekt.</b><br><span style="opacity:.75">Mit Bericht rechnet die Analyse mit dem ermittelten Objektwert statt mit dem Kaufpreis und ordnet Wert und Lage genauer ein. Der Abruf verbraucht eine Bewertung aus deinem Kontingent.</span></span>'
-        + knopf('Marktbericht abrufen', 'try{if(window.DpJahresabgleich)DpJahresabgleich.mbAbrufen()}catch(e){}', false) + '</div>';
+        /* v5650 · App-Knopf statt dp-pa5-knopf: dessen Stil lädt erst mit der Analyse (stil()), auf der leeren Seite stand er als nackter Browser-Knopf */
+        + '<button type="button" class="btn btn-outline btn-sm" onclick="try{if(window.DpJahresabgleich)DpJahresabgleich.mbAbrufen()}catch(e){}">Marktbericht abrufen</button></div>';
       });
       try { if (window.DpVorschau && DpVorschau.markieren) DpVorschau.markieren(); } catch (e) {}
     } catch (e) {}

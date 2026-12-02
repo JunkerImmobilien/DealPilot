@@ -78,6 +78,10 @@
     + '.eig-schalter button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:600 12px Inter,sans-serif;color:var(--text,#2a2727);cursor:pointer}nav.tabs .eig-schalter button:not(.an){color:#d9d2c3}'
     + '.eig-schalter button.an{background:var(--wl-c9a84c,#C9A84C);color:#1a1408}'
     + '.eig-schalter-zeile{display:flex;justify-content:flex-end;margin:0 0 10px}'
+    + '.eig-nutz-anz{display:inline-flex;align-items:center;gap:8px;font-size:12.5px}'
+    + '.eig-nutz-anz span{font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a8478)}'
+    + '.eig-nutz-anz b{font-weight:600;color:var(--text,#2a2727)}'
+    + '.eig-nutz-aendern{border:0;background:transparent;padding:0;cursor:pointer;color:var(--wl-b8932f,#b8932f);text-decoration:underline;font:500 12px Inter,sans-serif}'
     + 'nav.eig-tabs .eig-schalter{margin-left:auto}'
     + '.eig-kopf{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:0 0 14px}'
     + '.eig-kopf h2{margin:0;font:700 22px/1.2 "Space Grotesk",sans-serif}.eig-kopf p{margin:4px 0 0;color:var(--muted,#8a826f);font:400 13px Inter,sans-serif}'
@@ -528,7 +532,9 @@
 
   /* ── Umschalter und Leiste ─────────────────────────────────────────── */
   function schalterHtml() { return '<div class="eig-schalter" role="group" aria-label="Nutzung"><span>Nutzung</span><button type="button" data-n="vermieten">Vermieten</button><button type="button" data-n="eigen">Selbst nutzen</button></div>'; }
+  function anzeigeHtml() { return '<div class="eig-nutz-anz"><span>Nutzung</span><b data-eig-nutz-wert>Vermieten</b><button type="button" class="eig-nutz-aendern">ändern</button></div>'; }
   function schalterZeigen() {
+    var wz = document.querySelectorAll('[data-eig-nutz-wert]'); for (var j = 0; j < wz.length; j++) wz[j].textContent = val('_nutzung') === 'eigen' ? 'Selbst nutzen' : 'Vermieten';
     var eig = val('_nutzung') === 'eigen', bs = document.querySelectorAll('.eig-schalter button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('an', (bs[i].getAttribute('data-n') === 'eigen') === eig);
   }
@@ -578,7 +584,8 @@
     en.innerHTML = REITER.map(function (r) { return '<button class="tab" type="button" data-eig="' + r[0] + '"><span class="tab-ico" data-ico="' + r[2] + '"></span><span class="tab-lbl">' + r[1] + '</span></button>'; }).join('') + schalterHtml();
     nav.parentNode.insertBefore(en, nav.nextSibling);
     /* Umschalter im Reiter Objekt, über dem Formular */
-    var z = document.createElement('div'); z.className = 'eig-schalter-zeile'; z.id = 'eig-schalter-objekt'; z.innerHTML = schalterHtml();
+    /* v5650 · Marcel 02.12.2026: im Reiter Objekt keine zweite grosse Auswahl (gefragt wird beim Anlegen), nur Anzeige + „ändern“ */
+    var z = document.createElement('div'); z.className = 'eig-schalter-zeile'; z.id = 'eig-schalter-objekt'; z.innerHTML = anzeigeHtml();
     var t = s0.querySelector('.sec-title'); if (t && t.parentNode) t.parentNode.insertBefore(z, t); else s0.insertBefore(z, s0.firstChild);
     var panel = document.createElement('div'); panel.id = 'eig-panel'; s0.parentNode.insertBefore(panel, s0);
     vermieterTeileMarkieren();
@@ -586,6 +593,12 @@
     document.addEventListener('click', function (ev) {
       var tb = ev.target.closest && ev.target.closest('nav.eig-tabs .tab'); if (tb) { aktiv = tb.getAttribute('data-eig'); zeichnen(); return; }
       var b = ev.target.closest && ev.target.closest('.eig-schalter button'); if (b) { nutzung(b.getAttribute('data-n')); return; }
+      if (ev.target.closest && ev.target.closest('.eig-nutz-aendern')) {
+        var jetzt = val('_nutzung') === 'eigen' ? 'eigen' : 'vermieten';
+        if (window.DpNutzungAnlegen && DpNutzungAnlegen.frage) DpNutzungAnlegen.frage(function (n) { if (n !== jetzt) nutzung(n); }, { titel: 'Nutzung ändern', frage: 'Wofür nutzt du das Objekt? Danach rechnet DealPilot mit der passenden Sicht.', eye: 'Objekt · Nutzung', aktuell: jetzt });
+        else nutzung(jetzt === 'eigen' ? 'vermieten' : 'eigen');
+        return;
+      }
       if (ev.target && ev.target.id === 'eig_pdf') pdf();
     });
     document.addEventListener('change', function (ev) {
