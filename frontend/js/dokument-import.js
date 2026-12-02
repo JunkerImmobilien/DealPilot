@@ -126,6 +126,9 @@
     brw_eur_m2: ['brw', 'Bodenrichtwert', 'eurm2'], bodenrichtwert_eur_m2: ['brw', 'Bodenrichtwert', 'eurm2'], bodenrichtwert: ['brw', 'Bodenrichtwert', 'eurm2'],
     grunderwerbsteuer_pct: ['gest_p', 'Grunderwerbsteuer', 'pct'],
     kaufdatum: ['kaufdat', 'Kaufdatum', 'datum'],
+    /* v5710f · Funktionscheck 02.12.2026: „Besitz, Nutzen und Lasten gehen am 01.03.2027 über“ - gelesen wurde nur das Kaufdatum,
+       der wirtschaftliche Übergang (AfA-Beginn, Mieten ab Übergang) stand danach auf dem Kaufdatum */
+    besitzuebergang: ['wirtschaftlicher_uebergang', 'Wirtschaftlicher Übergang', 'datum'],
     gemarkung: ['gemarkung', 'Gemarkung', 'text'], flur: ['flur', 'Flur', 'text'], flurstueck: ['flurstueck', 'Flurstück', 'text'],
     /* v3016 · Unterlagen: Grundbuch/Teilung (MEA), Energieausweis, Mietvertrag (ETW) */
     mea_pct: ['mea', 'Miteigentumsanteil', 'pct'],
@@ -163,7 +166,7 @@
     tilgungsfrei_monate: { darlehensvertrag: 1 }, auszahlung: { darlehensvertrag: 1 }, auszahlungskurs_pct: { darlehensvertrag: 1 }, bereitstellungsfrei_monate: { darlehensvertrag: 1 },
     bereitstellungszins_pct_monat: { darlehensvertrag: 1 }, sondertilgung_pct: { darlehensvertrag: 1 },   /* v3992 */ bank: { darlehensvertrag: 1 }, vertragsnummer: { darlehensvertrag: 1 }, brutto_eur: { sanierungsangebot: 1 },   /* v3982 */
     kaltmiete_eur: { mietvertrag: 1 }, wohnflaeche_m2: { mietvertrag: 1, vwg_vorgutachten: 1 }, zimmer: { mietvertrag: 1 }, stellplatz_miete_eur: { mietvertrag: 1 }, kueche_miete_eur: { mietvertrag: 1 },
-    grundsteuer_jahr_eur: { grundsteuerbescheid: 1 } /* v5610dk */ };
+    grundsteuer_jahr_eur: { grundsteuerbescheid: 1 } /* v5610dk */, besitzuebergang: { kaufvertrag: 1 } /* v5710f */ };
   /* Klartext statt Schluessel fuer die uebrigen Angaben */
   var NAMEN = {
     notar: 'Notar', ur_nr: 'Urkundennummer', nebenkosten_eur: 'Nebenkosten', verkaeufer_anzahl: 'Verkäufer (Anzahl)', kaeufer_anzahl: 'Käufer (Anzahl)',
