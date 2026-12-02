@@ -101,8 +101,14 @@
   .nav.nav-e2 .kopf-flaeche,.nav.nav-e2 .kopf-pkt::after,.nav.nav-e2 .kopf-karte,.nav.nav-e2 .kopf-burger span{transition:none}
 }
 
-/* landing-fuss-5 · Marcel 02.12.2026: E-Mail-Adressen sichtbar unter der Kurzbeschreibung im Fuß.
-   .footer a ist display:block (dp2.css), hier im Satz bleiben die Adressen inline. */
-.footer .footer-mail{margin:16px 0 0;max-width:330px;line-height:1.75}
-.footer .footer-mail a{display:inline;padding:0;color:var(--ddk);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25);overflow-wrap:anywhere}
-.footer .footer-mail a:hover{color:var(--gdh);transform:none}
+/* landing-fuss-5/6 · Marcel 02.12.2026: E-Mail-Adressen sichtbar im Fuß, als reiner Text zum Markieren
+   (kein mailto, „das geht aber bei nicht jedem mit dem email programm“) plus Knopf „Kopieren“ (landing-kopf.js). */
+.footer .footer-mail{margin:16px 0 0;max-width:340px;line-height:1.6}
+.footer .footer-mail .fm-z{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0 0 6px}
+.footer .footer-mail .fm-l{color:var(--ddk)}
+.footer .footer-mail .fm-adr{color:var(--txtd);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.footer .footer-mail .fm-kop{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:76px;min-height:30px;
+  padding:3px 10px;border:1px solid rgba(255,255,255,.22);border-radius:6px;background:transparent;color:var(--ddk);
+  font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.footer .footer-mail .fm-kop:hover,.footer .footer-mail .fm-kop:focus-visible{color:var(--gdh);border-color:currentColor;outline:none}
+.footer .footer-mail .fm-kop.ok{color:var(--gdh);border-color:currentColor}
