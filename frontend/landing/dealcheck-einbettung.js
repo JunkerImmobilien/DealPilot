@@ -89,11 +89,12 @@
   function melden() {
     plan = null;
     var b = document.body; if (!b) return;
-    /* landing-einbettung-dc-1b · die Rückseite der Karte (3D-Drehung) vergrößert den body nicht: tiefstes sichtbares Element im Abschnitt messen */
-    var d = document.documentElement, h = Math.max(d.scrollHeight, b.scrollHeight, b.getBoundingClientRect().height), y = window.scrollY || 0;
-    var s = document.getElementById('dealcheck');
-    if (s) { var el = s.querySelectorAll('*'); for (var i = 0; i < el.length; i++) { var r = el[i].getBoundingClientRect(); if (r.height > 0 && r.width > 0 && r.bottom + y > h) h = r.bottom + y; } }
-    var hoehe = Math.ceil(h + 8);
+    /* landing-einbettung-dc-1c · gemessen: documentElement.scrollHeight ist mindestens die Rahmenhöhe (wuchs dadurch mit jeder
+       Meldung), und zugeklappte Inhalte („Mehr anzeigen“) haben eine Höhe, sind aber abgeschnitten. Maßgeblich ist der body
+       bzw. das Ende des Abschnitts, nachgemessen nach jedem Klick und jeder Transition. */
+    var s = document.getElementById('dealcheck'), y = window.scrollY || 0;
+    var h = Math.max(b.scrollHeight, s ? s.getBoundingClientRect().bottom + y : 0);
+    var hoehe = Math.ceil(h);
     if (hoehe && Math.abs(hoehe - letzte) > 2) {
       letzte = hoehe;
       try { window.parent.postMessage({ type: 'dp:hoehe', hoehe: hoehe }, eltern); } catch (e) {}
