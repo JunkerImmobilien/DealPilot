@@ -2081,6 +2081,51 @@ function _mietArgs(msg, obj) {
   if (obj && !a.plz && !a.ort) { a.plz = obj.plz || undefined; a.ort = obj.ort || undefined; if (!a.objektart) a.objektart = obj.objart; if (!a.wohnflaeche && obj.wfl) a.wohnflaeche = obj.wfl; if (!a.baujahr && obj.baujahr) a.baujahr = obj.baujahr; }
   return (a.plz || a.ort) ? a : null;
 }
+/* v5770 · Steuerwerte je Jahr für den Co-Piloten: gerechnete Jahreswerte (tax_records, nur Vorjahr bis nächstes Jahr, damit der
+   Prompt klein bleibt) und die Werte, die aus Belegen, Bescheinigungen oder von Hand je Jahr angesetzt sind (_tax_overrides,
+   Schlüssel y<Jahr>). Feldnamen werden in die Wörter der Anlage V übersetzt (anlage-v-kern.js), Beträge unverändert. */
+const _STEUER_FELD_WORT = {
+  einnahmen_km: 'Mieteinnahmen (Kaltmiete)', einnahmen_nk: 'Umlagen', afa: 'Gebäude-AfA', sonst_bewegl_wg: 'AfA bewegliche Wirtschaftsgüter',
+  schuldzinsen: 'Schuldzinsen', bereitstellung: 'Bereitstellungszinsen', erhaltungsaufwand: 'Erhaltungsaufwand',
+  nk_umlf: 'umgelegte Kosten', nk_n_umlf: 'nicht umlagefähige Nebenkosten', hausverwaltung: 'Hausverwaltung', kontofuehrung: 'Kontoführung',
+  betr_sonst: 'sonstige Betriebskosten (z. B. Grundsteuer, Versicherung)', verw_sonst: 'sonstige Verwaltungskosten', steuerber: 'Steuerberatung',
+  fahrtkosten: 'Fahrtkosten', sonst_kosten: 'sonstige Werbungskosten', notar_grundschuld: 'Notar und Grundbuch Grundschuld',
+  vermittlung: 'Vermittlungsprovision Darlehen', finanz_sonst: 'sonstige Geldbeschaffungskosten'
+};
+async function _copilotSteuerJahre(query, oid, uid, daten) {
+  const heute = new Date().getFullYear();
+  const r = await query('SELECT t.year, t.einnahmen_vv, t.schuldzinsen, t.afa, t.bewirtschaftung, t.sanierung_erhaltungsaufwand, t.sonstige_werbungskosten, t.immo_result '
+    + 'FROM tax_records t JOIN objects o ON o.id = t.object_id WHERE t.object_id = $1 AND o.user_id = $2 AND t.year BETWEEN $3 AND $4 ORDER BY t.year', [oid, uid, heute - 1, heute + 1]);
+  const n = (x) => (x == null ? null : Math.round(Number(x) * 100) / 100);
+  const jahre = r.rows.map((z) => ({ jahr: z.year, einnahmen: n(z.einnahmen_vv), schuldzinsen: n(z.schuldzinsen), afa: n(z.afa),
+    bewirtschaftung: n(z.bewirtschaftung), erhaltung: n(z.sanierung_erhaltungsaufwand), sonstige_werbungskosten: n(z.sonstige_werbungskosten), ergebnis_vv: n(z.immo_result) }));
+  const ov = daten && daten._tax_overrides && typeof daten._tax_overrides === 'object' ? daten._tax_overrides : {};
+  const angesetzt = [];
+  Object.keys(ov).forEach((k) => {
+    const m = /^y(\d{4})$/.exec(k); const o = ov[k];
+    if (!m || !o || typeof o !== 'object') return;
+    const werte = {};
+    Object.keys(o).forEach((f) => { const v = Number(o[f]); if (Number.isFinite(v) && v !== 0) werte[_STEUER_FELD_WORT[f] || f] = Math.round(v * 100) / 100; });
+    if (Object.keys(werte).length) angesetzt.push({ jahr: +m[1], werte });
+  });
+  angesetzt.sort((a, b) => a.jahr - b.jahr);
+  let belege = [];
+  try {
+    const b = await query("SELECT (meta->>'jahr') AS jahr, count(*)::int AS anzahl, string_agg(name, ', ' ORDER BY name) AS namen FROM dateien "
+      + "WHERE object_id = $1 AND user_id = $2 AND deleted_at IS NULL AND ordner = 'Belege' GROUP BY 1 ORDER BY 1", [oid, uid]);
+    belege = b.rows.map((z) => ({ jahr: z.jahr ? +z.jahr : null, anzahl: z.anzahl, dateien: String(z.namen || '').slice(0, 300) }));
+  } catch (e) { belege = []; }
+  if (!jahre.length && !angesetzt.length && !belege.length) return null;
+  return {
+    gerechnet: jahre,
+    aus_belegen_angesetzt: angesetzt,
+    belege_in_der_ablage: belege,
+    hinweis: 'gerechnet = Steuerrechnung je Jahr in DealPilot (Euro). aus_belegen_angesetzt = Werte, die für das Jahr aus Belegen, '
+      + 'Bescheinigungen (z. B. Zinsbescheinigung der Bank) oder von Hand angesetzt sind, sie gehen der Rechnung vor. '
+      + 'Bei Fragen nach Zinsen, Erhaltung oder Kosten eines Jahres zuerst aus_belegen_angesetzt nennen, dann die Rechnung. Keine Steuerberatung.'
+  };
+}
+
 async function _copilotObjektwissen(uid, payload) {
   const { query } = require('../db/pool');
   const ctx0 = payload.context && typeof payload.context === 'object' ? payload.context : null;
@@ -2103,6 +2148,11 @@ async function _copilotObjektwissen(uid, payload) {
         if (p && p.anzahl) wissen.mietpotenzial_dieses_jahr = { jahr: p.jahr, objekt: p.objekte[0], hinweis: p.hinweis };
         const t = await fn('portfolio_todos')(wctx, { id: oid });
         if (t && t.anzahl) wissen.todos = { liste: t.objekte[0].todos, hinweis: t.hinweis };
+        /* v5770 · Funktionscheck 02.12.2026 (TEIL2, Co-Pilot): „Schuldzinsen 2026 laut Zinsbescheinigung“ und „Erhaltung 2026
+           aus Belegen“ beantwortete er mit „kann ich nicht abrufen“ bzw. „liegt nicht vor“, obwohl 34.979,17 € und 17.121,72 €
+           angesetzt waren. Die Steuerwerte je Jahr (tax_records) und die aus Belegen bzw. Bescheinigungen angesetzten Werte
+           (data._tax_overrides) reisten nicht mit. */
+        try { const sj = await _copilotSteuerJahre(query, oid, uid, objDaten); if (sj) wissen.steuer_je_jahr = sj; } catch (e) { /* ohne Steuerwerte weiter */ }
       }
       /* v4190 · Marcel 23.11.2026: EIN Co-Pilot. Bei einer Frage nach Verwaltungsdaten (Mieter, Erhoehung, Belege, Darlehen …)
          und verknuepftem Objekt legt der Server das ViVi-Wissen dazu (services/vivi/viviAuskunft.js copilotWissen:
@@ -2144,7 +2194,7 @@ async function _copilotObjektwissen(uid, payload) {
   } catch (e) { wissen.fehler = 'Objektwissen nicht vollständig lesbar: ' + e.message; }
   if (Object.keys(wissen).length) {
     wissen.hinweis = 'Objektwissen aus DealPilot (serverseitig gelesen, Stand je Teil): Unterlagen-Auswertung, Mietpotenzial '
-      + 'dieses Jahres, offene Punkte (To-dos), ggf. Marktmiete mit allen Quellen. Beträge unverändert übernehmen, Quelle und Stand '
+      + 'dieses Jahres, offene Punkte (To-dos), Steuerwerte je Jahr (steuer_je_jahr), ggf. Marktmiete mit allen Quellen. Beträge unverändert übernehmen, Quelle und Stand '
       + 'nennen; bei der Marktmiete jede Quelle einzeln, kein Mittelwert, keine Anbieternamen.'
       + (wissen.vivi ? ' Unter vivi stehen Daten aus der Hausverwaltung ViVi (Mietverhältnisse, Mietverlauf, Belege, Vorgänge, Handwerker, Darlehen): Quelle „laut ViVi“ nennen, Mieter nur so abgekürzt wie geliefert (z. B. Hr. M.), nie nach vollen Namen oder Kontaktdaten fragen.' : '');
     payload.context.objektwissen = wissen;

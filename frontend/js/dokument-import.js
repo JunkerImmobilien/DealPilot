@@ -229,11 +229,33 @@
     if (!(mea > 0) && ext.mea && window.DpUnterlagen && window.DpUnterlagen.meaProzent) { var mp = window.DpUnterlagen.meaProzent(ext.mea); if (mp > 0) { mea = mp; meaWie = ' (laut Plan ' + ext.mea + ')'; } }
     var g = ext.gesamt || null, e = ext.einzel || null;
     var hatE = e && (_zahl(e.umlagefaehig_jahr_eur) != null || _zahl(e.nicht_umlagefaehig_jahr_eur) != null);
-    if (!art) return hatE ? { w: e, faktor: 1, wie: 'Einzelplan der Wohnung' + (ext.einheit ? ' (' + ext.einheit + ')' : '') + ' - Objektart noch offen, bitte prüfen' } : null;
-    if (etw && hatE) return { w: e, faktor: 1, wie: 'Einzelplan der Wohnung' + (ext.einheit ? ' (' + ext.einheit + ')' : '') };
-    if (etw && g && mea > 0) return { w: g, faktor: mea / 100, wie: 'Gesamtplan × Miteigentumsanteil ' + String(mea).replace('.', ',') + ' %' + meaWie };
-    if (!etw && g) return { w: g, faktor: 1, wie: 'Gesamtplan der Gemeinschaft (ganzes Haus)' };
+    if (!art) return _ulAusPositionen(ext, hatE ? { w: e, faktor: 1, wie: 'Einzelplan der Wohnung' + (ext.einheit ? ' (' + ext.einheit + ')' : '') + ' - Objektart noch offen, bitte prüfen' } : null);
+    if (etw && hatE) return _ulAusPositionen(ext, { w: e, faktor: 1, wie: 'Einzelplan der Wohnung' + (ext.einheit ? ' (' + ext.einheit + ')' : '') });
+    if (etw && g && mea > 0) return _ulAusPositionen(ext, { w: g, faktor: mea / 100, wie: 'Gesamtplan × Miteigentumsanteil ' + String(mea).replace('.', ',') + ' %' + meaWie });
+    if (!etw && g) return _ulAusPositionen(ext, { w: g, faktor: 1, wie: 'Gesamtplan der Gemeinschaft (ganzes Haus)' });
     return null;
+  }
+  /* v5770 · Funktionscheck 02.12.2026 (TEIL2 Nr. 20): die KI-Summe umlagefaehig_jahr_eur stand bei 9.240 €, die Positionen
+     (3.440 + 6.000 + 1.800, alle umlagefähig) ergeben 11.240 €. Die Summe wurde nie gegen die Positionen geprüft.
+     Sind ALLE Positionen eingestuft (umlagefähig ja/nein) und tragen sie einen Betrag auf derselben Ebene (Einzelplan:
+     betrag_einheit_eur, Gesamtplan: betrag_gesamt_eur), zählt die Summe der umlagefähigen Positionen. Weicht die KI-Summe
+     um mehr als 1 € ab, wird sie ersetzt und die Herleitung nennt beide Zahlen. Unvollständige Positionen ändern nichts. */
+  function _ulAusPositionen(ext, b) {
+    if (!b || !ext || !Array.isArray(ext.positionen) || !ext.positionen.length) return b;
+    var einzel = b.w === ext.einzel, summe = 0, ok = true;
+    ext.positionen.forEach(function (p) {
+      if (!ok) return;
+      if (!p || (p.umlagefaehig !== true && p.umlagefaehig !== false)) { ok = false; return; }
+      var v = _zahl(einzel ? p.betrag_einheit_eur : p.betrag_gesamt_eur);
+      if (v == null) { ok = false; return; }
+      if (p.umlagefaehig === true) summe += v;
+    });
+    if (!ok || !(summe > 0)) return b;
+    var ki = _zahl(b.w.umlagefaehig_jahr_eur);
+    if (ki != null && Math.abs(ki - summe) <= 1) return b;
+    var w2 = {}; for (var k in b.w) if (Object.prototype.hasOwnProperty.call(b.w, k)) w2[k] = b.w[k];
+    w2.umlagefaehig_jahr_eur = Math.round(summe * 100) / 100;
+    return { w: w2, faktor: b.faktor, wie: b.wie + ' · Summe umlagefähig aus den Positionen ' + _fmt(Math.round(summe)) + ' €' + (ki != null ? ' (Summenzeile des Plans ' + _fmt(Math.round(ki)) + ' €)' : ''), ausPositionen: true, original: b.w };
   }
   /* v3029-import · warum aus einem gelesenen Plan nichts übernommen wird - statt still nichts */
   function _hausgeldHinweis(ext, ktx) {
@@ -278,7 +300,7 @@
     var pos = Array.isArray(ext.positionen) ? ext.positionen.map(function (p) {
       var bz = String((p && p.bezeichnung) || '').trim(); if (!bz) return null;
       var be = _zahl(p.betrag_einheit_eur), bg = _zahl(p.betrag_gesamt_eur);
-      var betr = (b.w === ext.einzel && be != null) ? be : (bg != null ? bg * f : (be != null ? be : null));
+      var betr = ((b.original || b.w) === ext.einzel && be != null) ? be : (bg != null ? bg * f : (be != null ? be : null));
       return betr == null ? null : { b: bz.slice(0, 80), e: Math.round(betr), u: p.umlagefaehig === true ? 1 : (p.umlagefaehig === false ? 0 : null) };
     }).filter(Boolean) : [];
     if (pos.length && document.getElementById('hg_pos')) {

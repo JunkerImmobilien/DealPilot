@@ -1173,6 +1173,7 @@ try { window._dpScoreNachBericht = _dpScoreNachBericht; } catch (e) {}
 async function saveObj(opts) {
   opts = opts || {};
   if (_dpIstKundenstand()) return null;   /* v3491 · Kundenstand: still nichts speichern */
+  var _dpSaveStart = Date.now();   /* v5770 · für dpMarkClean: Eingaben nach diesem Zeitpunkt bleiben ungesichert */
   /* v1268-kontext: Mit welchem Objekt hat dieser Save angefangen? Zwischen
      hier und collectData() liegt mindestens ein await (_checkObjIdConflict
      holt die Objektliste vom Server). In dieser Luecke kann newObj den
@@ -1527,6 +1528,11 @@ async function saveObj(opts) {
       if (!silent) toast('✓ Gespeichert: ' + (saved.name || 'Objekt'));
       // V62.2: Auto-saved Indikator im Header zeigen
       _showAutoSavedIndicator();
+      /* v5770 · Funktionscheck 02.12.2026 (TEIL2 Nr. 21): saveObj zeigte „Gespeichert · gerade eben“, aber das
+         Dirty-Kennzeichen des V47-Trackers setzte nur performSave() zurück. Jeder andere Weg (Reiterwechsel über
+         dpTabSwitchSave ausgenommen: Statuswechsel, Ablage, Dokumentweiche, Pilot-Analyse) liess es stehen, und
+         beforeunload fragte „Seite verlassen?“. Jetzt meldet jeder erfolgreiche Save den Startzeitpunkt. */
+      try { if (typeof window.dpMarkClean === 'function') window.dpMarkClean(_dpSaveStart); } catch (e) {}
       // V98: Cache invalidieren damit nächster renderSaved() frische Daten holt
       invalidateRenderCache();
       await renderSaved({forceFresh: true, _immediate: true}); if(typeof updateSidebarPortfolio==='function') updateSidebarPortfolio();
@@ -5105,8 +5111,10 @@ window._checkObjIdConflict = _checkObjIdConflict;
    * V47: Bei jeder Eingabe als "dirty" markieren — nicht speichern.
    * Speichern passiert NUR via Save-Button-Klick oder Tab-Wechsel.
    */
+  var _dirtySeit = 0;   /* v5770 · Zeitpunkt der letzten Eingabe */
   function markDirty() {
     _isDirty = true;
+    _dirtySeit = Date.now();
     setSaveStatus('pending', 'Änderungen erkannt…');
   }
 
@@ -5189,6 +5197,13 @@ window._checkObjIdConflict = _checkObjIdConflict;
     if (_isDirty) return performSave({ silent: true });
   };
   window.dpIsDirty = function() { return _isDirty; };
+  /* v5770 · ein Save, der NACH der letzten Eingabe begonnen hat, hat sie mitgenommen */
+  window.dpMarkClean = function(start) {
+    if (!_isDirty || _isSaving) return;
+    if (typeof start === 'number' && _dirtySeit > start) return;
+    _isDirty = false;
+    setSaveStatus('idle', 'Bereit');
+  };
   window.setSaveStatus = setSaveStatus;
   // Backwards-compat (Code ruft das evtl noch auf — wird zu no-op)
   window.autoSaveTrigger = function() {};

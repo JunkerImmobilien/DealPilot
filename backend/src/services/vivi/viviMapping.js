@@ -252,6 +252,13 @@ function nachVivi(daten, opt) {
   const faellig = Math.min(31, Math.max(1, Math.round(zahl(opt.faelligTag) || FAELLIG_TAG)));
   const leerMeldung = [];
   const nkNiedrig = [];
+  /* v5770 · Funktionscheck 02.12.2026 (TEIL2 Nr. 17): der Küchenzuschlag je Wohnung (kueche_miete, WE 2/7/12) ging ohne
+     Hinweis nicht mit. ViVi führt Zusatzmieten am Mietverhältnis als amenities (garage, parking_space, storage, cellar,
+     other; vivi-openapi-v1). Eine Küche ginge nur als „other“, und der Rückweg (stellplatzMiete, mieteImMonat, Import der
+     Einheitenfelder, vivi-felder.js) liest bisher nur Stellplätze. Ohne den Rückweg stünde der Zuschlag in ViVi, käme aber
+     beim Abgleich nicht zurück. Bis der Rückweg gebaut und gegen ViVi gemessen ist: Vorschau und Hinweis nennen den
+     Zuschlag je Mietverhältnis, eingetragen wird er in ViVi von Hand. */
+  const kueListe = [];
   function miete(e, name, qm, etage, ist, nkEigen, nkIndex, stp, zielQm, erhListe) {
     const n = mieterName(e.mv_mieter, name, !!opt.platzhalterNamen);
     const nkWert = zahl(nkEigen);
@@ -309,6 +316,8 @@ function nachVivi(daten, opt) {
     if (!(qm > 0)) fehlt.push({ feld: 'wfl', text: 'Wohnfläche fehlt bei ' + name });
     /* v4034 · Demo-Durchlauf 23.11.2026: der Stellplatz ging als amenity mit, die Vorschau nannte ihn nicht */
     const stpText = (stp != null && stp > 0) ? ', Stellplatz ' + eur(rund(stp)) : '';
+    const kue = zahl(e.kueche_miete);   /* v5770 */
+    if (kue != null && kue > 0) { notizen.push('Küchenzuschlag ' + eur(rund(kue)) + ' geht nicht mit'); kueListe.push(name + ' ' + eur(rund(kue))); }
     if (m.aenderungen) notizen.push('Anfangsmiete ' + eur(m.rent) + ', dann ' + m.aenderungen.length + (m.aenderungen.length === 1 ? ' Mieterhöhung' : ' Mieterhöhungen'));
     zeige('Mietverhältnis', name, eur(ist) + ' kalt' + stpText + ', ' + eur(m.monthly_utility_costs) + ' Nebenkosten, ab ' + deDatum(beginn), notizen.join('. '));
     return m;
@@ -393,6 +402,10 @@ function nachVivi(daten, opt) {
   if (mitListe.length && stpObjekt != null && stpObjekt > 0 && !mitListe.some(function (x) { return zahl(x.e.stellplatz_miete) > 0; })) {
     hinweise.push('Die Stellplatzmiete von ' + eur(stpObjekt) + ' im Monat ist keinem Mieter zugeordnet und geht nicht mit. Trag sie in der Einheitentabelle bei der Wohnung ein, zu der der Stellplatz gehört.');
   }
+  /* v5770 · Küchenzuschlag: je Wohnung genannt, sonst der Wert am Objekt (ze_kueche_monat) */
+  const kueObjekt = zahl(daten.ze_kueche_monat);
+  if (kueListe.length) hinweise.push('Der Küchenzuschlag geht nicht mit (' + kueListe.join(', ') + '). Trag ihn in ViVi beim Mietverhältnis als Ausstattung „Sonstiges“ nach, sonst fehlt er in den Mieteinnahmen.');
+  else if (kueObjekt != null && kueObjekt > 0) hinweise.push('Der Küchenzuschlag von ' + eur(kueObjekt) + ' im Monat ist keinem Mieter zugeordnet und geht nicht mit. Trag ihn in ViVi beim Mietverhältnis als Ausstattung „Sonstiges“ nach.');
   if (nkNiedrig.length) hinweise.push('Die abgeleitete Nebenkosten-Vorauszahlung ist auffällig niedrig bei ' + nkNiedrig.join(', ') + '. Bitte vor dem Anlegen die Vorauszahlung je Einheit eintragen.');
   /* v3953 · ViVi legt mit dem Objekt immer eine Einheit an (units, Minimum 1). Ihren Namen und ihre Flaeche setzt nur ein
      Mietverhaeltnis. v3965: ist keine Einheit vermietet, benennt viviDienst.anlegen() sie einmal per PATCH. */
