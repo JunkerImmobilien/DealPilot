@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Pilot-Analyse Strategie und Bankargumente · DealPilot</title>
+<style>
+:root{--ob:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--creme:#FDFCFA;--karte:#FBF6E9;--gruen:#3FA56C;--rot:#B8625C;--ink:#1d1b17;--mut:#6b655a;--line:#e7e0cf}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--creme);display:flex;min-height:100vh}
+.side{width:220px;background:var(--ob);color:#d8d2c4;padding:18px 14px;flex:none}
+.side .logo{font:700 26px "Space Grotesk",Inter,sans-serif;color:#fff}.side .logo b{color:var(--gold)}
+.side .h{font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--gold);margin:22px 0 6px}
+.side a{display:block;color:#d8d2c4;text-decoration:none;padding:5px 0}
+.main{flex:1;min-width:0}
+.top{background:var(--ob);color:#fff;padding:12px 22px;display:flex;gap:16px;align-items:center}
+.top .nr{border:1px solid #444;border-radius:8px;padding:3px 9px;font:600 12px "JetBrains Mono",monospace}
+.tabs{background:var(--ob);display:flex;gap:2px;padding:0 18px;border-top:1px solid #1c1c1c;overflow-x:auto}
+.tabs span{color:#bdb6a6;padding:10px 12px;font:600 13px "Space Grotesk",sans-serif;white-space:nowrap}.tabs span.on{color:#fff;border-bottom:3px solid var(--gold)}
+.wrap{padding:20px 22px 60px;max-width:1180px}
+.hinweis{background:#fff7e0;border:1px solid #ecd9a0;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.hinweis b{color:#7a5d18}
+.patabs{display:flex;gap:0;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.patabs span{padding:10px 12px;font:600 13.5px "Space Grotesk",sans-serif;color:#5e584c;white-space:nowrap;border-bottom:3px solid transparent}
+.patabs span.on{color:var(--ob);border-bottom-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.sec{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.sec h2{margin:0 0 4px;font:700 17px "Space Grotesk",sans-serif;display:flex;gap:10px;align-items:baseline}
+.sec h2 .n{font:600 11px "JetBrains Mono",monospace;color:var(--gold-lo)}
+.sec .unter{color:var(--mut);font-size:12.5px;margin-bottom:10px}
+.bsp{display:inline-block;font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;color:#7a5d18;background:#fff3d1;border:1px solid #ecd9a0;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--karte);border-radius:10px;padding:10px 12px}.kpi .l{font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}.kpi .w{font:700 20px "Space Grotesk",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font:600 11px "JetBrains Mono",monospace;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.stufe{display:inline-block;border-radius:999px;padding:2px 10px;font:700 11px Inter,sans-serif;white-space:nowrap}
+.s1{background:#e3f4ea;color:#1f6b40}.s2{background:#eef7e3;color:#3d6b1f}.s3{background:#fff3d1;color:#7a5d18}.s4{background:#f8e3e1;color:#8a3a33}.s5{background:#eee;color:#555}
+.formel{font:12.5px "JetBrains Mono",monospace;background:#faf8f2;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.pflicht{border-left:4px solid var(--rot);background:#fbf0ef;padding:8px 12px;border-radius:6px;margin:8px 0;font-size:13px}
+.arg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:8px}
+.arg h3{margin:0;font:700 14px "Space Grotesk",sans-serif}.arg .meta{font-size:12px;color:var(--mut)}
+.arg .knoepfe{display:flex;gap:6px;flex-wrap:wrap;align-items:start}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:600 12px Inter,sans-serif;cursor:pointer}
+.btn.gold{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));border-color:var(--gold-lo)}
+.status{font:600 10px "JetBrains Mono",monospace;border-radius:5px;padding:1px 6px}.st-frei{background:#e3f4ea;color:#1f6b40}.st-vor{background:#eee;color:#555}.st-aus{background:#f8e3e1;color:#8a3a33}
+.zeitachse{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.phase{background:var(--karte);border-radius:10px;padding:10px 12px}.phase h4{margin:0 0 6px;font:700 13px "Space Grotesk",sans-serif}
+details summary{cursor:pointer;font-weight:600}
+.foot{color:var(--mut);font-size:12px;margin-top:20px}
+@media(max-width:760px){.side{display:none}.zeitachse{grid-template-columns:1fr}.arg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="logo">Deal<b>Pilot</b></div>
+  <div class="h">ANSICHTEN</div><a>Start</a><a>Einzelobjekt</a><a>Portfolio-Cockpit</a>
+  <div class="h">INVESTOR DEAL SCORE</div><div style="font:700 28px 'Space Grotesk';color:#fff">67 <small style="font-size:12px;color:var(--gold)">SOLIDE</small></div>
+</aside>
+<div class="main">
+  <div class="top"><span class="nr">2026-1046</span><b>Westerfeldstraße 146 · Beispielobjekt</b><span class="bsp">MOCKUP</span></div>
+  <div class="tabs"><span>Objekt</span><span>Investition</span><span>Miete</span><span>Finanzierung</span><span>Bewirtschaftung</span><span>Steuer</span><span class="on">Pilot-Analyse</span><span>Bewertung</span><span>Deal-Aktion</span></div>
+  <div class="wrap">
+    <div class="hinweis"><b>Mockup vom 02.12.2026.</b> Es zeigt den Aufbau der erweiterten Pilot-Analyse in 12 Bereichen. Alle Zahlen sind <b>Beispielwerte</b>, gekennzeichnet mit <span class="bsp">BEISPIEL</span>, und kein Rechenergebnis. Gerechnet wird später ausschließlich in den Kernen (Plan, Abschnitt 3). Die KI schreibt nur Text zu gerechneten Werten.</div>
+    <div class="patabs"><span class="on">Strategie</span><span>Übersicht</span><span>Ankauf · Soll · Zielbild</span><span>Wert &amp; Lage</span><span>Steuer</span><span>Finanzierung &amp; Bank</span><span>Bankmappe</span></div>
+
+    <div class="sec"><h2><span class="n">01</span>Strategische Investmentzusammenfassung</h2>
+      <div class="unter">Antworten auf die Abschlussfragen (Abschnitt 13), je ein Satz mit der tragenden Zahl.</div>
+      <div class="kpis">
+        <div class="kpi"><div class="l">Tragfähig beim Ankauf</div><div class="w">ja <span class="bsp">BEISPIEL</span></div></div>
+        <div class="kpi"><div class="l">Hauptstrategie</div><div class="w" style="font-size:16px">Halten + Mietanpassung</div></div>
+        <div class="kpi"><div class="l">Kapitalfreisetzung modellhaft</div><div class="w">38 % des EK <span class="bsp">BEISPIEL</span></div></div>
+        <div class="kpi"><div class="l">Größtes Risiko</div><div class="w" style="font-size:16px">Anschlusszins 2031</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--mut);margin:10px 0 0">Keine Anlage-, Finanzierungs- oder Rechtsberatung. Modellrechnung auf Basis deiner Angaben und indikativer Werte.</p>
+    </div>
+
+    <div class="sec"><h2><span class="n">02</span>Entwicklung Ankauf · Bestand · Zielbild</h2>
+      <div class="zeitachse">
+        <div class="phase"><h4>Ankauf (eingefroren)</h4>Kaltmiete 1.840 €/Monat · DSCR 1,08 · Start-LTV 86,7 % <span class="bsp">BEISPIEL</span></div>
+        <div class="phase"><h4>Bestand heute</h4>Kaltmiete 2.010 €/Monat · DSCR 1,18 · LTV heute 61,7 % <span class="bsp">BEISPIEL</span></div>
+        <div class="phase"><h4>Zielbild</h4>Kaltmiete 2.390 €/Monat · DSCR 1,41 · Wert +18 % <span class="bsp">BEISPIEL</span><br><small>prognostiziert, nicht realisiert, nicht bankseitig anerkannt</small></div>
+      </div>
+    </div>
+
+    <div class="sec"><h2><span class="n">03</span>Automatisch erkannte Strategien</h2>
+      <div class="unter">Regelbasiert erkannt (vor der KI). Die Stufe vergibt eine Punktregel, die KI begründet sie nur.</div>
+      <table><tr><th>Strategie</th><th>Einstufung</th><th>Grund</th></tr>
+        <tr><td>A · Buy &amp; Hold</td><td><span class="stufe s1">Sehr empfehlenswert</span></td><td>Cashflow positiv, Tilgung baut Vermögen auf <span class="bsp">BEISPIEL</span></td></tr>
+        <tr><td>D · Nachbeleihung</td><td><span class="stufe s2">Empfehlenswert</span></td><td>Kapitaldienst begrenzt auf 61.000 € <span class="bsp">BEISPIEL</span></td></tr>
+        <tr><td>C · Rollierendes Eigenkapital</td><td><span class="stufe s3">Bedingt empfehlenswert</span></td><td>erst nach Zielbild, Freisetzung 38 % <span class="bsp">BEISPIEL</span></td></tr>
+        <tr><td>G · Sanierung / energetisch</td><td><span class="stufe s3">Bedingt empfehlenswert</span></td><td>Förderung möglich, nicht bestätigt</td></tr>
+        <tr><td>E · WEG-Aufteilung</td><td><span class="stufe s5">Nicht ausreichend bewertbar</span></td><td>Genehmigungslage (§ 172 / § 250 BauGB) am Ort offen</td></tr>
+      </table>
+      <details style="margin-top:8px"><summary>Nicht relevant (5)</summary><p style="font-size:13px">B Ankauf unter Marktwert: Kaufpreis über dem Ertragswert · F Teilverkauf: Einfamilienhaus-Anteil fehlt · H …, I keine weiteren Objekte mit Sicherheiten · J keine Angaben zu Ausbau</p></details>
+    </div>
+
+    <div class="sec"><h2><span class="n">04</span>Strategievergleich</h2>
+      <table><tr><th></th><th>Halten</th><th>Nachbeleihen</th><th>Rollierend (nach Zielbild)</th></tr>
+        <tr><td>Cashflow / Monat</td><td>+338 €</td><td>+92 €</td><td>+260 €</td></tr>
+        <tr><td>DSCR</td><td>1,18</td><td>1,20</td><td>1,22</td></tr>
+        <tr><td>Freie Liquidität</td><td>0 €</td><td>54.000 €</td><td>71.000 €</td></tr>
+        <tr><td>Risiko</td><td>niedrig</td><td>mittel</td><td>mittel bis hoch</td></tr>
+      </table><div class="unter" style="margin-top:6px">Alle Werte <span class="bsp">BEISPIEL</span></div>
+    </div>
+
+    <div class="sec"><h2><span class="n">05</span>Finanzierungs- und Beleihungsanalyse</h2>
+      <div class="formel">Rahmen = Beleihungswert 410.000 € × Auslauf 70 % = 287.000 €</div>
+      <div class="formel">Potenzial Sicherheit = max(0, 287.000 − Restschuld 226.000 − Vorlasten 0) = 61.000 €</div>
+      <div class="formel">Potenzial Kapitaldienst (DSCR ≥ 1,20) = 74.000 €</div>
+      <div class="formel">Nutzbar = min(61.000; 74.000) = <b>61.000 €</b> · Netto nach Kosten 1.800 € und Reserve 5.000 € = <b>54.200 €</b></div>
+      <div class="unter">Werte <span class="bsp">BEISPIEL</span>. Der Beleihungswert ist <b>indikativ nach BelWertV</b>, keine Bankbewertung. Auslauf als Modell 60 / 70 / 80 %, solange die Bank keinen nennt.</div>
+      <div class="pflicht">Liquidität aus Nachbeleihung ist <b>Fremdkapital</b>. Eine weitere Bank erkennt sie nicht automatisch als Eigenkapital an.</div>
+    </div>
+
+    <div class="sec"><h2><span class="n">06</span>Rollierendes Eigenkapital und Kapitalfreisetzung</h2>
+      <table><tr><th>Schritt</th><th>Wert</th></tr>
+        <tr><td>Eigenkapital eingesetzt (liquide)</td><td>142.000 €</td></tr>
+        <tr><td>Netto freisetzbar nach Zielbild</td><td>54.200 €</td></tr>
+        <tr><td>EK-Rückführungsquote</td><td>38 %</td></tr>
+        <tr><td>Herkunft</td><td>Wertsteigerung 31.000 € · Tilgung 23.200 €</td></tr>
+        <tr><td>Für 100 % Rückführung nötig</td><td>Beleihungswert 535.000 € bzw. Jahresreinertrag 29.400 €</td></tr>
+      </table><div class="unter" style="margin-top:6px">Alle Werte <span class="bsp">BEISPIEL</span></div>
+    </div>
+
+    <div class="sec"><h2><span class="n">07</span>WEG-Aufteilung und Teilverkauf</h2>
+      <div class="unter">Nur bei Mehrfamilienhäusern ab 3 Wohnungen. Varianten: ohne Verkauf · Teilverkauf · voller Verkauf · Einzelbeleihung.</div>
+      <div class="pflicht">Voraussetzungen am Ort offen: Milieuschutz (§ 172 BauGB), Umwandlungsverbot (§ 250 BauGB, je Landesverordnung), Vorkaufsrecht der Mieter (§ 577 BGB), Kündigungssperrfrist (§ 577a BGB). Ohne diese Prüfung gibt es keine Empfehlung.</div>
+    </div>
+
+    <div class="sec"><h2><span class="n">08</span>Sensitivität und Risiko</h2>
+      <table><tr><th>Szenario</th><th>Annahmen (änderbar)</th><th>Cashflow / Monat</th><th>DSCR</th></tr>
+        <tr><td>Konservativ</td><td>Zins +1,5 pp · Miete −5 % · Leerstand +3 pp · Kosten +10 %</td><td>−84 €</td><td>0,97</td></tr>
+        <tr><td>Realistisch</td><td>Werte aus deinem Investmentprofil</td><td>+338 €</td><td>1,18</td></tr>
+        <tr><td>Optimistisch</td><td>Zins −0,5 pp · Miete +3 %</td><td>+462 €</td><td>1,29</td></tr>
+      </table><div class="unter" style="margin-top:6px">Break-even-Miete 1.770 €/Monat · maximal tragbares Darlehen 288.000 € <span class="bsp">BEISPIEL</span></div>
+    </div>
+
+    <div class="sec"><h2><span class="n">09</span>Empfohlener Maßnahmenplan</h2>
+      <ol style="margin:4px 0 0 18px"><li>2027: Mieten Whg. 2 und 3 nach § 558 BGB anpassen (Kappung beachten)</li><li>2028: Dach und Dämmung, Förderung vorher beantragen</li><li>2029: Neubewertung beantragen, Meilenstein DSCR ≥ 1,30</li><li>2031: Anschlussfinanzierung mit Nachbeleihung</li></ol>
+      <div class="unter" style="margin-top:6px"><span class="bsp">BEISPIEL</span></div>
+    </div>
+
+    <div class="sec"><h2><span class="n">10</span>Mögliche Bankeinwände</h2>
+      <div class="arg"><div><h3>Hoher Start-Auslauf (86,7 %)</h3><div class="meta">Relevanz hoch · Gegenargument: LTV heute 61,7 %, Tilgung 2,5 % · Nachweis: Darlehensstand, Marktbericht · <b>offen:</b> Bewertung der Bank</div></div><div class="knoepfe"><span class="status st-vor">VORSCHLAG</span></div></div>
+    </div>
+
+    <div class="sec"><h2><span class="n">11</span>Freigabefähige Bankargumentation <small style="font-weight:500;color:var(--mut)">(nur Freigegebenes geht ins Bank-PDF)</small></h2>
+      <div class="arg"><div><h3>Kapitaldienst schon beim Ankauf gedeckt</h3><div class="meta">Kernaussage · DSCR 1,18 (Kern) · Bedeutung für die Bank · Risikoreduktion · Voraussetzungen · Datengrundlage: Miete Ist, Darlehen 1</div></div><div class="knoepfe"><span class="status st-frei">FREIGEGEBEN</span><button class="btn">bearbeiten</button><button class="btn">neu</button><button class="btn">ausblenden</button></div></div>
+      <div class="arg"><div><h3>Stille Reserve durch Mietpotenzial</h3><div class="meta">Soll-Miete +9 % nach § 558 BGB · keine Sicherheit bis zur Umsetzung</div></div><div class="knoepfe"><span class="status st-vor">VORSCHLAG</span><button class="btn gold">freigeben</button><button class="btn">bearbeiten</button></div></div>
+      <div class="pflicht"><b>Pflichthinweis, nicht abwählbar:</b> Der Beleihungswert ist modellhaft und indikativ. Zukünftige Wertsteigerungen sind keine vorhandene Sicherheit.</div>
+    </div>
+
+    <div class="sec"><h2><span class="n">12</span>Offene Daten und erforderliche Nachweise</h2>
+      <ul style="margin:4px 0 0 18px"><li>Beleihungswert und Auslauf der Bank (sonst Modell)</li><li>Weitere Grundschulden bzw. Belastungen</li><li>Liquiditätsreserve</li><li>Einzelverkaufspreise je Wohnung (für Aufteilung)</li><li>Energieausweis bzw. Sanierungsangebote</li></ul>
+    </div>
+    <div class="foot">Stand der Analyse: 02.12.2026 · bei Änderung der Eingaben werden die Zahlen sofort neu gerechnet, Texte und Argumente als „aktualisierungsbedürftig“ markiert. Nichts wird automatisch in die Objektdaten übernommen.</div>
+  </div>
+</div>
+</body>
+</html>
