@@ -136,7 +136,7 @@
     var jahre = []; l.forEach(function (d) { if (d.jahr && jahre.indexOf(String(d.jahr)) < 0) jahre.push(String(d.jahr)); });
     jahre.sort().reverse();
     return '<button type="button" class="dpx-k" data-dpx-zip>Herunterladen (ZIP)</button>'
-      + (jahre.length ? '<select id="dpx-zip-jahr" aria-label="Jahr für den Download" style="border:1px solid rgba(42,39,39,.25);border-radius:8px;padding:5px 6px;font:12.5px Inter,system-ui,sans-serif;background:#fff"><option value="">alle Jahre</option>'
+      + (jahre.length ? '<select id="dpx-zip-jahr" aria-label="Jahr für den Download" style="width:auto!important;flex:0 0 auto;min-width:0;border:1px solid rgba(42,39,39,.25);border-radius:8px;padding:5px 6px;font:12.5px Inter,system-ui,sans-serif;background:#fff"><option value="">alle Jahre</option>'
         + jahre.map(function (j) { return '<option value="' + esc(j) + '">' + esc(j) + '</option>'; }).join('') + '</select>' : '');
   }
   function ablageHtml() {
