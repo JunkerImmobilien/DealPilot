@@ -124,9 +124,15 @@
     "  <label class=\"dk-f dk-str\"><span>Straße und Hausnummer <em>optional · genauer mit Adresse</em></span><input id=\"dcStr\" maxlength=\"80\" autocomplete=\"off\" placeholder=\"z. B. Musterstraße 1\" aria-label=\"Straße und Hausnummer, optional\"></label>",
     "  <label class=\"dk-f dk-plz\"><span>PLZ <em>optional · Lage &amp; Markt</em></span><input id=\"dcPlz\" inputmode=\"numeric\" maxlength=\"5\" value=\"@@PLZ@@\" placeholder=\"z. B. 12345\" aria-label=\"Postleitzahl, optional\"></label>",
     "  <label class=\"dk-f dk-ort\" id=\"dcOrtF\" hidden><span>Ort</span><select id=\"dcOrt\" aria-label=\"Ort zur Postleitzahl\"></select></label>",
-    "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
+    /* landing-dealcheck-hausgeld-1 · Marcel 02.12.2026: Objektart (für die Pauschale) und Wohnungen beim MFH */
+    "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f dk-art\" style=\"grid-column:1 / -1\"><span>Objektart <em>optional</em></span><select id=\"dcArt\" aria-label=\"Objektart, optional\"><option value=\"\">nicht angegeben</option><option value=\"ETW\">Eigentumswohnung</option><option value=\"MFH\">Mehrfamilienhaus</option><option value=\"EFH\">Ein- oder Zweifamilienhaus</option></select></label>",
+    "    <label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
     "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label>",
-    "    <label class=\"dk-f dk-zst\" style=\"grid-column:1 / -1\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label></div>",
+    "    <label class=\"dk-f dk-we\" id=\"dcWeF\" style=\"grid-column:1 / -1\" hidden><span>Wohnungen im Haus <em>für die Pauschale</em></span><input id=\"dcWe\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"z. B. 6\" aria-label=\"Anzahl Wohnungen im Haus\"></label>",
+    "    <label class=\"dk-f dk-zst\" style=\"grid-column:1 / -1\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label>",
+    /* landing-dealcheck-hausgeld-1 · Marcel 02.12.2026: „das Hausgeld, nicht umlagefähig … aber auch … mit einer Pauschale“.
+       Leer = Pauschale je Objektart aus bwk-profil.js (dieselbe Vorgabe wie „Standardwerte einsetzen“ im Objekt). */
+    "    <label class=\"dk-f dk-hg\" style=\"grid-column:1 / -1\"><span id=\"dcHgL\">Hausgeld nicht umlagefähig <em>optional · im Monat</em></span><input id=\"dcHg\" inputmode=\"decimal\" placeholder=\"leer = Pauschale\" aria-label=\"Hausgeld nicht umlagefähig im Monat, optional\"><i>€</i></label></div>",
     /* v5640 · landing-dealcheck-zustand-1 (Marcel 02.12.2026): Zustand wie im Haus-Check, Stufen und Punkte aus
        DpEigennutzerKern.ZSTUFE (js/eigennutzer-kern.js), die Optionen setzt zstOptionen(). Leer = wie bisher. */
     "  <button type=\"submit\" class=\"btn-p dk-los\" id=\"dkDreh\">Deal prüfen <span aria-hidden=\"true\">↻</span></button>",
@@ -182,7 +188,8 @@
      Eigenkapital, Darlehen = Kaufpreis (100 %), Zins der Stufe „voll“. Jetzt: Darlehen = 80 % des Kaufpreises, den Rest
      und die Nebenkosten traegt das Eigenkapital (bankueblich, wie die Beleihungsknoepfe im Quick-Check), Zins der Stufe
      „standard“ (80 % Beleihung) aus derselben Quelle wie die App, Zinsbindung 10 Jahre. */
-  var VORGABE = { ltv_pct: 80, tilg: 1.5, nul_pct: 17, nk_pct: 10, bindung: '10' };
+  /* landing-dealcheck-hausgeld-1 · mietausfall_pct 1 = config.js investmentProfileDefaults.mietausfall_pct (steckt auch in den 17 %) */
+  var VORGABE = { ltv_pct: 80, tilg: 1.5, nul_pct: 17, mietausfall_pct: 1, nk_pct: 10, bindung: '10' };
   var STUFE = 'standard';   /* v5440q2d · Beleihungsstufe aus /market-rates/bauzins (standard = 80 %), bis hier 'voll' */
   var zinsStand = null;     /* v5440q2d · Datum des Zinsstands fuer die Annahme im Ergebnis und im Bericht */
   var RING_U = 2 * Math.PI * 52;
@@ -190,7 +197,8 @@
   var karte = $('dkKarte'), vorn = $('dkVorn'), hinten = $('dcErg');
   var F = { kp: $('dcKp'), nkm: $('dcNkm'), zins: $('dcZins'), plz: $('dcPlz'), bj: $('dcBj'), wfl: $('dcWfl'),
             zeStp: $('dcZeStp'), zeKue: $('dcZeKue'), zeSon: $('dcZeSon'), tilg: $('dcTilg'),
-            ek: $('dcEk'), str: $('dcStr'), ort: $('dcOrt'), zst: $('dcZst') };   /* landing-reiter-2; v5640 zst */
+            ek: $('dcEk'), str: $('dcStr'), ort: $('dcOrt'), zst: $('dcZst'),   /* landing-reiter-2; v5640 zst */
+            art: $('dcArt'), we: $('dcWe'), hg: $('dcHg') };   /* landing-dealcheck-hausgeld-1 */
   /* v5640 · Zustand: EINE Tabelle (DpEigennutzerKern.ZSTUFE), nie eine Kopie. Ohne Kern bleibt das Feld bei „nicht angegeben“. */
   function zstStufen() { var K = window.DpEigennutzerKern; return K && K.ZSTUFE ? K.ZSTUFE : null; }
   function zstOptionen() {
@@ -348,6 +356,51 @@
   }
   [F.zeStp, F.zeKue, F.zeSon].forEach(function (el) { if (el) el.addEventListener('input', zeZeigen); });
 
+  /* ── Nicht umlagefähige Kosten (landing-dealcheck-hausgeld-1, Marcel 02.12.2026) ──────────────────────
+     Wie im Objekt der App (calc.js: nul = hg_nul + eigen_r, Mietausfall getrennt mit 1 %):
+       eigene Angabe   Hausgeld (Haus: Kosten) nicht umlagefähig × 12, bei der ETW plus eigene Rücklage
+                       fürs Sondereigentum, plus 1 % Mietausfall
+       Pauschale       mit Objektart und Wohnfläche (MFH auch Wohnungen): DealPilotBwkProfil.vorschlag()
+                       (js/bwk-profil.js, dieselbe Vorgabe wie „Standardwerte einsetzen“ im Reiter
+                       Bewirtschaftung), hg_nul + eigen_r, plus 1 % Mietausfall
+       sonst           17 % der Kaltmiete wie bisher (16 % Bewirtschaftung + 1 % Mietausfall)
+     Kein eigener Satz hier, nur die Tabelle aus bwk-profil.js. */
+  var ART_NAME = { ETW: 'Eigentumswohnung', MFH: 'Mehrfamilienhaus', EFH: 'Ein- oder Zweifamilienhaus' };
+  function bwkVorschlag() {
+    var BP = window.DealPilotBwkProfil, art = F.art && F.art.value || '', wfl = zahl(F.wfl), we = Math.round(zahl(F.we));
+    if (!BP || !BP.vorschlag || !ART_NAME[art] || !(wfl >= 15 && wfl <= 5000)) return null;
+    if (art === 'MFH' && !(we >= 2 && we <= 500)) return null;
+    try { return BP.vorschlag({ objart: art, wfl: wfl, einheiten: art === 'MFH' ? we : 1 }); } catch (e) { return null; }
+  }
+  function nulJahr(nkm) {
+    var art = F.art && F.art.value || '', hg = zahl(F.hg), vs = bwkVorschlag();
+    var ausfall = nkm * 12 * VORGABE.mietausfall_pct / 100, mtl = function (j) { return eur(j / 12); };
+    var wort = art && art !== 'ETW' ? 'Kosten' : 'Hausgeld';
+    if (hg > 0 && hg < 100000) {
+      var eig = vs && art === 'ETW' ? vs.eigen_r : 0;
+      return { jahr: hg * 12 + eig + ausfall, quelle: 'eigen',
+        text: eur(hg) + ' ' + wort + ' nicht umlagefähig im Monat (deine Angabe)' + (eig ? ', ' + mtl(eig) + ' eigene Rücklage' : '') + ' und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
+    }
+    if (vs) {
+      var p = vs.hg_nul + vs.eigen_r;
+      return { jahr: p + ausfall, quelle: 'pauschale', monat: p / 12,
+        text: 'Pauschale ' + ART_NAME[art] + ' ' + mtl(p) + ' im Monat nicht umlagefähig (' + (art === 'ETW' ? 'Hausgeld-Anteil und eigene Rücklage' : 'Verwaltung und Instandhaltung') + ') und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
+    }
+    var fehlt = !ART_NAME[art] ? 'ohne Objektart' : !(zahl(F.wfl) >= 15) ? 'ohne Wohnfläche' : art === 'MFH' ? 'ohne Zahl der Wohnungen' : 'ohne Pauschale';
+    return { jahr: nkm * 12 * VORGABE.nul_pct / 100, quelle: 'quote', text: VORGABE.nul_pct + ' % der Kaltmiete nicht umlagefähig (' + fehlt + ')' };
+  }
+  /* Feld passend beschriften, Wohnungen nur beim MFH, Platzhalter zeigt die Pauschale */
+  function hgZeigen() {
+    var art = F.art && F.art.value || '', mfh = art === 'MFH', wf = $('dcWeF');
+    if (wf) wf.hidden = !mfh;
+    var l = $('dcHgL');
+    if (l) l.innerHTML = (art && art !== 'ETW' ? 'Verwaltung und Instandhaltung' : 'Hausgeld nicht umlagefähig') + ' <em>optional · im Monat</em>';
+    var vs = bwkVorschlag();
+    if (F.hg) F.hg.placeholder = vs ? 'leer = Pauschale ' + eur((vs.hg_nul + vs.eigen_r) / 12) : 'leer = Pauschale';
+  }
+  [F.art, F.we, F.wfl].forEach(function (el) { if (el) { el.addEventListener('input', hgZeigen); el.addEventListener('change', hgZeigen); } });
+  setTimeout(hgZeigen, 0);
+
   /* ── Rechnen (nur Kerne der App) ────────────────────────────────────── */
   function rechnen() {
     var kp = zahl(F.kp), nkm = zahl(F.nkm), zins = zinsJetzt(), ze = zeMonat(), tilg = tilgJetzt();
@@ -356,11 +409,13 @@
     var ek = ekJetzt(kp);   /* v5440q2d · Rest und Nebenkosten; landing-reiter-2 · oder das eingetragene Eigenkapital */
     var darlehen = Math.max(0, kp + nk - ek);
     var eigenEk = !!String(F.ek && F.ek.value || '').trim(), eigenZins = !!String(F.zins && F.zins.value || '').trim();
+    var nul = nulJahr(nkm);   /* landing-dealcheck-hausgeld-1 */
     var k = DealKpis.compute({
       /* landing-dealcheck-14 · ze = zusätzliche Einnahmen. Die 17 % nicht umlagefähige Kosten stehen wie in der App
          (calc.js bwk_nul_pct x nkm, ohne ze) auf der Kaltmiete der Wohnung. */
       kp: kp, nk: nk, nkm: nkm, ze: ze, uf: 0,
-      bwk_ul: 0, bwk_nul: nkm * 12 * VORGABE.nul_pct / 100,
+      /* landing-dealcheck-hausgeld-1 · eigene Angabe, Pauschale je Objektart oder 17 % (nulJahr) */
+      bwk_ul: 0, bwk_nul: nul.jahr,
       d1: darlehen, d1z: zins, d1t: tilg, ek: ek   /* landing-faecher-1 · Tilgung aus dem Feld */
     });
     var ds = DealScore.computeFromKpis({
@@ -371,7 +426,7 @@
     return { kp: kp, nkm: nkm, ze: ze, zins: zins, tilg: tilg, bindung: zinsen ? +bindung : null, ek: ek, nk: nk, nkPct: nkPct, darlehen: darlehen,
       ltvPct: eigenEk ? Math.round(darlehen / kp * 100) : VORGABE.ltv_pct, eigenEk: eigenEk, eigenZins: eigenZins,
       plz: /^\d{5}$/.test(String(F.plz.value || '')) ? String(F.plz.value) : null, ort: F.ort && F.ort.value ? F.ort.value : null,
-      zinsStand: zinsen && !eigenZins ? zinsStand : null, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds };
+      zinsStand: zinsen && !eigenZins ? zinsStand : null, k: k, score: ds.score, st: ScoreTier.stufe(ds.score), ds: ds, nul: nul };
   }
 
   function zeichne(r, anteil) {
@@ -409,7 +464,7 @@
     }
     setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Annahme: ' + r.ltvPct + ' % Finanzierung' + (r.bindung ? ', ' + r.bindung + ' Jahre Zinsbindung' : '') + ', ' + pct(r.zins) + ' Zins'
       + (r.bindung && !r.eigenZins ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '
-      + eur(r.ek) + (r.eigenEk ? ' Eigenkapital (deine Angabe), Nebenkosten ' : ' Eigenkapital für den Rest des Kaufpreises und die Nebenkosten von ') + eur(r.nk) + ' (10 %), ' + pct(r.tilg) + ' Tilgung, ' + VORGABE.nul_pct + ' % nicht umlagefähige Kosten. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
+      + eur(r.ek) + (r.eigenEk ? ' Eigenkapital (deine Angabe), Nebenkosten ' : ' Eigenkapital für den Rest des Kaufpreises und die Nebenkosten von ') + eur(r.nk) + ' (10 %), ' + pct(r.tilg) + ' Tilgung, ' + r.nul.text + '. Alles anpassbar in der App. Keine Finanzierungs- oder Steuerberatung.');
     letztes = r;
     try { document.dispatchEvent(new CustomEvent('dp:dealcheck-ergebnis', { detail: r })); } catch (e) {}
     if (ruhig) { zeichne(r, 1); return; }
@@ -565,7 +620,7 @@
     var ob = obenAus(vg); if (!ob.wert) return null;   /* v5640 · Oberwert aus der Route */
     var oben = ob.wert, ca = ob.ca ? 'ca. ' : '';
     var t = '<span class="dk-miete-k">Was an Miete möglich ist, je m² netto kalt</span>'
-      + '<b class="dk-miete-z">' + ca + dez(vg.qm, 2) + ' bis ' + dez(oben, 2) + ' €</b>';
+      + '<b class="dk-miete-z">' + (Math.abs(oben - vg.qm) < 0.005 ? dez(vg.qm, 2) + ' €' : ca + dez(vg.qm, 2) + ' bis ' + dez(oben, 2) + ' €') + '</b>';   /* quercheck-1 · Mietspiegel mit Einzelwert (M8): oben = Mittel, nicht „9,29 bis 9,29 €“ */
     var satz;
     if (mitW) {
       var ist = nkm / wfl, ziel = Math.min(oben, ist * (1 + kpct / 100));
