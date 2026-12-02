@@ -4957,6 +4957,8 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **02.12.2026 · v5640 landing-dealcheck-zustand-1 (Prod 8f0c4747a, 3c0389f1f):** Deal-Check mit Zustand (mod_punkte), Haus-Check-Zins stufenlos wie die App, Oberwert nur aus mietanker (oben_wohnung), schnellcheck-Speicher am Kalibrierstand, Menü Haus-Check auf #dealcheck. **Offen:** Demo landing-haus-hero-1 (eigener Selbstnutzer-Kopf auf haus-check.html) nur Staging (200c5132c, 9c2443ca5), wartet auf Marcel.
+
 - **02.12.2026 · landing-perf-1 Startseite mobil (Prod, main eb8b2e115, 083314fdd):** Hero-Poster WebP, je Breite vorgeladen, Handy-Poster ohne Umweg über das Seitenende, Kachel hero-400.webp, preconnect App-Domain; Lighthouse mobil 76/5,9 s → 87–88/3,8–3,9 s (Streuung bis 78/5,4 s); Google-Extended in robots.txt erlaubt; Caddy-encode market-rates; Staging-Landing X-Robots-Tag noindex. Offen: LCP unter 2,5 s (13 Stylesheets, videos.json doppelt).
 
 - **01.12.2026 · landing-seo-7 SEO/GEO (Prod, main 5d293542c, 95a915279):** robots.txt mit erlaubten KI-Suchcrawlern und gesperrten Trainings-Crawlern, sechs Ratgeberseiten (Mietrendite, AfA, Finanzierung, Excel oder Software, Kapitalanlage, Portfolio) und Glossar (24 Begriffe), eine Entität im JSON-LD (#organisation Junker Solution, #software DealPilot), WebPage und Breadcrumb auf elf Seiten, llms.txt, Sitemap-lastmod aus git (tools/sitemap-lastmod.mjs), Prüfer tools/landing-schema-pruefen.mjs, GEO-Monitoring (Dateien/Konzepte/GEO-Monitoring.md). Offen: erster eigener GEO-Lauf, LCP Startseite 6,2 s (Rückfrage), externe Schritte Marcel (Bing, Adressänderung, Bewertungsportale, Social-Profile), Entscheidung Google-Extended.
