@@ -46535,3 +46535,16 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Prüfer: buster-ebenen SAUBER, vorschau SAUBER, gold-audit Prod RC 0.
   - Das PDF selbst ist auf Prod NICHT gemessen, weil es dort keine Anmeldung im Browser gab. Auf Staging gemessen (pdfauswahl-1), der Code ist derselbe.
 - **Nebenbefund:** Ein Konto aus `register-with-verify` steht gleich nach dem Anlegen auf `is_active=true`, obwohl der Kopf der Route „is_active=false bis zum Klick“ sagt. Nicht untersucht.
+
+## Rollout-Journal · 02.12.2026 · landing-einbettung-dc-1 auf Prod, landing-clickjack-1 (Staging und Prod)
+
+- **Was:**
+  - Die Deal-Check-Karte zum Einbetten ist auf Prod.
+  - Clickjacking-Schutz für alle übrigen Landing-Seiten.
+  - Freigegeben von Marcel („1 ja 2. ja“).
+- **Commits:** main adcbb38aa, 0f4b4bb6b
+- **Caddy** (nicht im Repo, Sicherung `Caddyfile.pre-landing-clickjack-1`, Inode unverändert):
+  - `/dealcheck-einbettung.html`: frame-ancestors 'self' plus die drei Junker-Origins
+  - alle übrigen Pfade: frame-ancestors 'self' und X-Frame-Options SAMEORIGIN
+- **Nachweis:** curl und Browser auf Prod, Staging ebenso.
+- **Rest:** Den echten Rahmentest von junker-immobilien.io aus macht die Junker-Sitzung.
