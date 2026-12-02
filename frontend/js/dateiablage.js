@@ -18,6 +18,10 @@
 
   /* v4910 · Ordner wie in der Verwaltung (Einstellungen › Dokumente); das Jahr steht in meta.jahr, nicht im Ordnernamen */
   var STANDARD = ['Belege', 'Mietverträge', 'Protokolle', 'Energieausweis', 'Exposé', 'Kauf & Objekt', 'Bewertung', 'Finanzierung', 'Steuer', 'Sonstiges'];
+  /* v5680 · Marcel 02.12.2026: angezeigte Ordnernamen sprechender. Gespeichert bleibt der alte Schlüssel (Datei.ordner),
+     damit vorhandene Dateien richtig einsortiert bleiben; nur die Anzeige wird übersetzt. */
+  var ANZEIGE = { 'Belege': 'Belege und Rechnungen', 'Kauf & Objekt': 'Kaufvertrag und Objekt' };
+  function anzeige(p) { return String(p == null ? '' : p).split('/').map(function (t) { return ANZEIGE[t] || t; }).join(' › '); }
   var _offen = {}, _ziel = '', _standP = null;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -217,7 +221,7 @@
     if (darf) {
       h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">'
         + '<label style="font-size:12.5px">Ordner <input list="dp-ablage-ordner" data-ab-zielfeld value="' + esc(_ziel) + '" placeholder="z. B. Mietverträge" style="min-width:180px;padding:5px 7px;border:1px solid #ddd;border-radius:6px"></label>'
-        + '<datalist id="dp-ablage-ordner">' + STANDARD.map(function (o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>'
+        + '<datalist id="dp-ablage-ordner">' + STANDARD.map(function (o) { return '<option value="' + esc(o) + '" label="' + esc(anzeige(o)) + '">'; }).join('') + '</datalist>'
         + knopf('Dateien hochladen', 'data-ab-dateien', 'gold')
         + '<input type="file" multiple data-ab-input-dateien style="display:none"></div>';
     }
@@ -340,7 +344,7 @@
         var inOrd = []; Object.keys(jm).forEach(function (j) { inOrd = inOrd.concat(jm[j]); });
         var sk = schl + '|' + b;
         h += '<details data-v-key="' + esc(sk) + '"' + (_vOffen[sk] ? ' open' : '') + ' style="margin:4px 0 4px 8px">'
-          + '<summary style="cursor:pointer;padding:3px 0">' + esc(b) + ' <span style="opacity:.65">· ' + inOrd.length + ' · ' + mb(summe(inOrd)) + '</span>'
+          + '<summary style="cursor:pointer;padding:3px 0">' + esc(anzeige(b)) + ' <span style="opacity:.65">· ' + inOrd.length + ' · ' + mb(summe(inOrd)) + '</span>'
           + (o.id ? knopf('Ordner löschen', 'data-v-gruppe="1" data-v-objekt="' + esc(o.id) + '" data-v-ordner="' + esc(b) + '" data-v-anzahl="' + inOrd.length + '"', 'rot') : '') + '</summary>';
         Object.keys(jm).sort(function (x, y) { return String(y).localeCompare(String(x), 'de', { numeric: true }); }).forEach(function (j) {
           var l = jm[j];
@@ -352,7 +356,7 @@
       });
       h += '</details>';
     });
-    _vHost.innerHTML = h + '<datalist id="dp-ablage-ordner-v">' + STANDARD.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div>';
+    _vHost.innerHTML = h + '<datalist id="dp-ablage-ordner-v">' + STANDARD.map(function (x) { return '<option value="' + esc(x) + '" label="' + esc(anzeige(x)) + '">'; }).join('') + '</datalist></div>';
   }
   document.addEventListener('toggle', function (ev) {
     var d = ev.target; if (!d || !d.matches || !d.matches('#dp-ablage-verw details[data-v-key]')) return;
@@ -393,5 +397,5 @@
   }, true);
 
   window.DpAblage = { VERSION: 'v4910', html: html, verwaltung: verwaltung, belegungHtml: belegungHtml, jahrAus: jahrAus, fuellen: fuellen, ablegen: ablegen, ablegenAlle: ablegenAlle, ordnerFuer: ordnerFuer, stand: stand,
-    oeffnen: oeffnen, loeschenDatei: loeschenDatei, bestaetigen: bestaetigen, STANDARD: STANDARD };
+    oeffnen: oeffnen, loeschenDatei: loeschenDatei, bestaetigen: bestaetigen, STANDARD: STANDARD, anzeige: anzeige };
 })();
