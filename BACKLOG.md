@@ -36,6 +36,11 @@ Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abe
 - **Eigener Datenschutz-Absatz** nötig: Empfänger, Drittland-Übermittlung, Anmeldung beim Anbieter (siehe Dateien/Recht/Datenschutz-Ablage-Vorschlag-2026-12-02.md, letzter Absatz).
 - **Konzept und Mockup:** Dateien/Demos/auftragspaket-2026-12-02/ablage.html und BERICHT.md (Aufwand, was es schon gibt).
 
+## → Deal-Check-Optik und Link-Vorbelegung (02.12.2026) · Staging, Abnahme Marcel
+- **landing-checks-glanz-1c** (NUR Staging): Hochglanz und Licht plus Boarding-Freigabe auf beiden Karten. Abnahme: https://staging.dealpilot.immo/#dealcheck und /haus-check.html#dealcheck. Danach Prod per Cherry-pick.
+- **App-Demo** `Dateien/Demos/checks-optik-2026-12-02/app-score.html`: Score-Glanz für Objektkarte, Seitenleiste und Cockpit. Erst nach Marcels Wahl einbauen.
+- **landing-link-1** (NUR Staging): Vorbelegung per Link plus Herkunft `quelle=junker` (Stripe metadata). Offen: Registrierung in der App liest `quelle` nicht; CORS für junker-immobilien.io nur mit Marcels OK.
+
 ## → Deal-Check und Haus-Check: Durchsicht 02.12.2026 (landing-checks-ux)
 - **Demo auf Staging zur Abnahme:** landing-checks-ux-2, weniger Text, „Ergebnis sofort.“
 - **Haus-Check:** Vorbelegung Netto 5.200 €, EK 100.000 €, Grundstück 600 m² sind echte Werte, keine Platzhalter. Die Leistbarkeit rechnet ungefragt mit Beispiel-Einkommen. Vorschlag: leer lassen bzw. Leistbarkeit nur bei eigener Angabe, sonst „Einkommen eintragen“.
