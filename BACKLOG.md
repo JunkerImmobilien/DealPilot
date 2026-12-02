@@ -8,6 +8,18 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Funktionscheck Teil 2 (02.12.2026): Rest und Entscheidungen
+
+Bericht `Dateien/Fehler/funktionscheck-2026-12-02/TEIL2.md`. Behoben und auf Prod: v5760, v5760a (Zinsbescheinigung gesperrt, Belege nicht in der Ablage, ZIP je Jahr, doppeltes Eingangsfenster).
+
+- [ ] **Entscheidung Marcel:** Pauschale „Nicht umlagefähige Nebenkosten“ und Belege (Verwaltung, Erhaltung) im selben Jahr doppelt. Vorschlag: Pauschale entfällt bzw. wird abwählbar, sobald Belege des Jahres da sind.
+- [ ] **Entscheidung Marcel:** umlagefähige Belege (Grundsteuer, Versicherung) als Werbungskosten ohne Umlage als Einnahme.
+- [ ] Wirtschaftsplan: Gesamtsumme umlagefähig gegen die gelesenen Positionen prüfen (9.240 statt 11.240 €).
+- [ ] ViVi: Küchenzuschlag geht ohne Hinweis nicht mit.
+- [ ] Co-Pilot: Steuerwerte je Jahr (Belegzinsen, Erhaltung aus Belegen) in den Kontext.
+- [ ] „Seite verlassen?“ trotz „Gespeichert“.
+- [ ] Nicht geprüft: CSV, Excel-Export, .dpkt-Sicherung, ViVi anlegen (Abo-Limit Testkonto).
+
 ## → Funktionscheck Teil 1 (MFH 16 WE, 02.12.2026): Rest und Entscheidungen
 Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging **2026-1217**. Behoben auf Staging und Prod: v5710 bis v5710f.
 - **Entscheidung Marcel:**
