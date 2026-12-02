@@ -1,0 +1,95 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   dealcheck-glanz.css · landing-checks-glanz-1 (02.12.2026)
+   Marcel 02.12.2026: „dieses Hochglanz und Licht zusammen mit … der Optik aus
+   Boarding-Freigabe … passt … Vielleicht da auch nochmal den Dealscore auch
+   glänzend darstellen“. Idee 2 (Hochglanz und Licht) plus Idee 4 (Boarding-
+   Freigabe) aus Dateien/Demos/checks-optik-2026-12-02, auf der ECHTEN Karte.
+
+   NUR DARSTELLUNG, für beide Karten: Deal-Check (#dkKarte, dp2-dealcheck.js)
+   und Haus-Check (.eg-karte, haus-check-landing.js). Gerechnet wird nichts.
+   Die Elemente setzt dealcheck-glanz.js (gl-*). Greift nur in #dealcheck.dk-d3.
+   Gold nur über Whitelabel-Tokens. Statusfarben (Grün, Rot) bleiben fest.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Licht: Streif und Schein, als eigene Schicht über der Seite ─────── */
+#dealcheck .gl-licht{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:5}
+#dealcheck .gl-licht::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(380px circle at var(--gl-mx,50%) var(--gl-my,-20%),color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 15%,transparent),transparent 55%);
+  opacity:var(--gl-schein,0);transition:opacity .4s ease}
+#dealcheck .gl-licht::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-60%;width:45%;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,248,225,.05) 35%,rgba(255,255,255,.16) 50%,rgba(255,248,225,.05) 65%,transparent 100%);
+  transform:translateX(0) skewX(-12deg);opacity:0}
+#dealcheck .gl-licht.gl-streif::after{animation:glStreif 1.25s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes glStreif{0%{opacity:0;transform:translateX(0) skewX(-12deg)}12%{opacity:1}100%{opacity:0;transform:translateX(420%) skewX(-12deg)}}
+
+/* Rand fängt das Licht: goldener Rahmen, der kurz aufleuchtet, wenn das Ergebnis da ist */
+#dealcheck .gl-licht .gl-rand{position:absolute;inset:0;border-radius:inherit;border:1px solid transparent;
+  background:linear-gradient(130deg,color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 70%,transparent),transparent 35%,transparent 65%,color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 45%,transparent)) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .6s ease}
+#dealcheck .gl-ergebnis .gl-licht .gl-rand,#dealcheck .gl-licht.gl-rand-an .gl-rand{opacity:.75}
+
+/* ── 3D-Neigung, nur mit Maus (nicht am Handy), nur am Ergebnis ──────── */
+@media (hover:hover) and (pointer:fine){
+  #dealcheck .dk-karte.gedreht.gl-neig{transform:rotateY(calc(180deg + var(--gl-ry,0deg))) rotateX(var(--gl-rx,0deg));
+    transition:transform .18s ease-out,height .5s ease}
+  #dealcheck .eg-karte.gl-neig{transform:rotateY(var(--gl-ry,0deg)) rotateX(var(--gl-rx,0deg));transition:transform .18s ease-out}
+}
+#dealcheck .eg-karte.gl-ergebnis{position:relative;transform-style:flat}
+
+/* ── Score glänzend ─────────────────────────────────────────────────── */
+#dealcheck .dk-hinten .dk-ring-z b,#dealcheck .eg-dial b{
+  background:linear-gradient(175deg,#fff 0%,#fff 42%,var(--wl-e8cc7a,#E8CC7A) 105%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
+#dealcheck .dk-hinten .dk-ring{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--dk-f) 45%,transparent))}
+#dealcheck .eg-dial{--gl-f:var(--wl-c9a84c,#C9A84C)}
+#dealcheck .eg-dial[data-gl="gruen"]{--gl-f:#5BD98E}
+#dealcheck .eg-dial[data-gl="rot"]{--gl-f:#E08A7E}
+#dealcheck .eg-dial .fg{stroke:var(--gl-f)}
+#dealcheck .gl-ergebnis .eg-dial{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--gl-f) 40%,transparent))}
+/* Glanzpunkt, der einmal über den Ring läuft */
+#dealcheck .gl-ring-glanz{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from var(--gl-w,0deg),transparent 0deg,rgba(255,255,255,.0) 300deg,rgba(255,255,255,.55) 340deg,transparent 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 72%,transparent 74%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 72%,transparent 74%);
+  opacity:0}
+#dealcheck .gl-ring-glanz.an{animation:glRing 1.6s ease-out .35s forwards}
+@property --gl-w{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes glRing{0%{opacity:0;--gl-w:-40deg}15%{opacity:1}100%{opacity:0;--gl-w:320deg}}
+/* Funken ab „Gut“ */
+#dealcheck .gl-funke{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;pointer-events:none;
+  background:var(--wl-e8cc7a,#E8CC7A);box-shadow:0 0 10px var(--wl-e8cc7a,#E8CC7A);animation:glFunke .9s ease-out forwards}
+@keyframes glFunke{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--gl-dx),var(--gl-dy)) scale(.2);opacity:0}}
+
+/* ── Boarding-Freigabe: Stempel und Perforation ───────────────────── */
+#dealcheck .dk-hinten .dk-score{position:relative}
+#dealcheck .gl-stempel{position:absolute;z-index:4;pointer-events:none;padding:6px 9px 5px;border:2px solid currentColor;border-radius:6px;
+  font:800 11px/1 var(--mono,'JetBrains Mono',monospace);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;
+  background:color-mix(in srgb,currentColor 7%,transparent);opacity:0;transform:rotate(-12deg) scale(2.1)}
+#dealcheck .gl-stempel.gut{color:#5BD98E}
+#dealcheck .gl-stempel.pruef{color:#E08A7E}
+#dealcheck .gl-stempel.an{animation:glStempel .42s cubic-bezier(.2,1.4,.4,1) .75s forwards}
+@keyframes glStempel{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
+#dealcheck .dk-hinten .gl-stempel{right:2px;top:4px}
+#dealcheck .eg-dial .gl-stempel{right:-26px;bottom:-8px;font-size:9.5px;padding:5px 7px 4px}
+
+/* Perforation wie bei einer Bordkarte, zwischen Score und Kennzahlen */
+#dealcheck .gl-perfo{position:relative;height:16px;margin:2px -22px 0;overflow:hidden;pointer-events:none}
+#dealcheck .gl-perfo::before{content:"";position:absolute;left:16px;right:16px;top:50%;border-top:2px dashed rgba(236,230,214,.17)}
+#dealcheck .gl-perfo i{position:absolute;top:0;width:16px;height:16px;border-radius:50%;background:#070707;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 28%,transparent)}
+#dealcheck .gl-perfo i:first-child{left:-8px}
+#dealcheck .gl-perfo i:last-child{right:-8px}
+#dealcheck .eg-hinten .gl-perfo{margin:10px -20px 0}
+
+@media (max-width:640px){
+  #dealcheck .gl-perfo{margin-left:-22px;margin-right:-22px}
+  #dealcheck .eg-hinten .gl-perfo{margin:10px -14px 0}
+  #dealcheck .dk-hinten .gl-stempel{font-size:9.5px;padding:5px 7px 4px;top:0;right:0}
+  #dealcheck .eg-dial .gl-stempel{right:-18px;bottom:-10px;font-size:8.5px}
+}
+
+/* Ruhige Darstellung: keine Bewegung, Stempel und Glanz stehen still da */
+@media (prefers-reduced-motion:reduce){
+  #dealcheck .gl-licht::after,#dealcheck .gl-ring-glanz,#dealcheck .gl-funke{display:none}
+  #dealcheck .gl-stempel.an{animation:none;opacity:.95;transform:rotate(-12deg)}
+}   /* die 3D-Neigung setzt dealcheck-glanz.js bei ruhiger Darstellung gar nicht erst */
