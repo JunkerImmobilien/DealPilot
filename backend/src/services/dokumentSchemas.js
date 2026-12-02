@@ -554,7 +554,7 @@ const SCHEMATA = {
       '  "stellplatz_miete_eur": number (Stellplatz-/Garagenmiete je Monat, nur falls im Vertrag genannt),',
       '  "kueche_miete_eur": number (gesondert vereinbarter Kuechen- oder Moeblierungszuschlag je Monat, nur falls genannt),',
       '  "wohnflaeche_m2": number, "zimmer": number,',
-      '  "lage_einheit": string (z. B. "EG links", "Whg. 3"),',
+      '  "lage_einheit": string (Nummer UND Lage der Wohnung, so wie im Vertrag genannt, z. B. "WE 6, 1. OG Mitte links", "Whg. 3, EG links"),',
       '  "adresse": string (Anschrift des MIETOBJEKTS),',
       '  "staffeln": [{"ab": string DD.MM.JJJJ, "kaltmiete_eur": number}],',
       '  "letzte_erhoehung": string DD.MM.JJJJ,',

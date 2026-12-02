@@ -123,8 +123,8 @@
     }
     var nr = (lage.match(/(?:whg|wohnung|we|einheit|nr)\.?\s*(\d+)/i) || [])[1];
     if (nr) {
-      /* v5710 · Funktionscheck 02.12.2026: die Einheiten der Mieterliste heißen „WE 6", der Vertrag nennt „WE 6" - verglichen
-         wurde „WE 6" mit „6", und 2 von 3 Verträgen blieben ohne Einheit. Jetzt ohne Vorsilbe (WE, Whg., Wohnung, Nr.) */
+      /* v5710 · Vorsilbe (WE, Whg., Wohnung, Nr.) auch an der Einheit abstreifen. Die Einheiten aus der Mieterliste tragen sie
+         schon nicht mehr (unterlagen.js einheitenAus) - die Ursache im Funktionscheck lag in der Lage, siehe v5710a unten. */
       var _nrN = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/^\s*(we|whg|wohnung|einheit|nr)\.?\s*/, '').replace(/[^a-z0-9]/g, ''); };
       var t = E.map(function (e, i) { return _nrN(e.nr || (i + 1)) === nr ? i : -1; }).filter(function (i) { return i >= 0; });
       if (t.length === 1) return { i: t[0], sicher: true, grund: 'Nummer „' + lage + '" im Vertrag' };
@@ -133,6 +133,12 @@
       var l = lage.toLowerCase();
       var t2 = E.map(function (e, i) { return e.lage && (String(e.lage).toLowerCase() === l || l.indexOf(String(e.lage).toLowerCase()) >= 0) ? i : -1; }).filter(function (i) { return i >= 0; });
       if (t2.length === 1) return { i: t2[0], sicher: true, grund: 'Lage „' + lage + '" im Vertrag' };
+      /* v5710a · Funktionscheck 02.12.2026 (MFH 16 WE): „1. OG Mitte" passte auf zwei Wohnungen, der Vertrag blieb ohne
+         Einheit, obwohl die Wohnfläche (64 gegen 68 m²) eindeutig war. Lage UND Fläche zusammen sind sicher. */
+      if (t2.length > 1 && wfl) {
+        var t2w = t2.filter(function (i) { var w = zahl(E[i].wfl); return w && Math.abs(w - wfl) / w <= 0.03; });
+        if (t2w.length === 1) return { i: t2w[0], sicher: true, grund: 'Lage „' + lage + '" und Wohnfläche ' + String(wfl).replace('.', ',') + ' m² im Vertrag' };
+      }
     }
     if (wfl) {
       var t3 = E.map(function (e, i) { var w = zahl(e.wfl); return w && Math.abs(w - wfl) / w <= 0.03 ? i : -1; }).filter(function (i) { return i >= 0; });
