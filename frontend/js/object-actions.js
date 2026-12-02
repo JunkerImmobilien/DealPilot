@@ -3972,6 +3972,9 @@
         var _k2 = function (x) { return String(Math.round(x * 100) / 100).replace('.', ','); };
         qcData.qc_zins = _k2((_s1 * _z1 + _s2 * _z2) / (_s1 + _s2));
         qcData.qc_tilg = _k2((_s1 * _t1 + _s2 * _t2) / (_s1 + _s2));
+        /* v5710c · gemessen: beim Speichern schrieb der Quick-Check sein Mittel (3,79 %) zurück nach Darlehen I (Zins 3,95 %).
+           Zins und Tilgung von Darlehen I gehen deshalb als eigene Zeilen mit; sie kommen nach dem Quick-Check-Stand. */
+        ['d1z', 'd1t'].forEach(function (k) { var it = _merged[k]; if (!it) return; _qcPendingMerged[k] = it; pendingList.push({ key: k, label: 'Darlehen I: ' + it.label, value: it.value, target: k, source: it.source }); });
       }
     } catch (_dE) {}
     /* v506-qc-derive: QC-spezifische Umrechnungen */

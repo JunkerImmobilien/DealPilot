@@ -2109,7 +2109,10 @@
     (liste || []).forEach(function (w) {
       if (!w) return;
       var nr = String(w.nr || '').trim(), lage = String(w.lage || '').trim();
-      var e = _arbeit.filter(function (x) { return (nr && String(x.nr || '') === nr) || (lage && String(x.lage || '').toLowerCase() === lage.toLowerCase()); })[0];
+      /* v5710c · Funktionscheck 02.12.2026 (MFH 16 WE): gelesen 16 Wohnungen, gespeichert 14. WE 7 („1. OG Mitte") fiel in
+         WE 6 mit derselben Lage, WE 11 (leer) in WE 10 - die Miete von WE 10 zählte danach als Leerstand. Trägt die Zeile
+         eine Nummer, entscheidet NUR die Nummer; die Lage nur, wenn keine Nummer gelesen wurde. */
+      var e = _arbeit.filter(function (x) { return nr ? String(x.nr || '') === nr : (lage && String(x.lage || '').toLowerCase() === lage.toLowerCase()); })[0];
       var neu = !e;
       if (!e) { e = { nr: nr || String(_arbeit.length + 1), art: standardArt(), status: 'vermietet' }; _arbeit.push(e); }
       var felder = [];
