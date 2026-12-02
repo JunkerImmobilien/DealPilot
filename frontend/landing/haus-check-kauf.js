@@ -118,6 +118,7 @@
     $('hcKaufen').disabled = true; meldung('Weiter zur Zahlung …');
     ss(MERK, JSON.stringify(e));
     post('/kaufen', { widerruf_verzicht: true, rueckweg: location.pathname,
+      quelle: (function () { try { return sessionStorage.getItem('dp_quelle') || undefined; } catch (x) { return undefined; } })(),   /* landing-link-1 · Herkunft (Weißliste im Backend) */
       grund: { kp: e.kp, wfl: e.wfl, gsfl: e.gsfl || undefined, bj: e.bj, art: String(e.objektart).toUpperCase(), ek_eur: e.ek || 0, plz: e.plz } })
       .then(function (j) {
         if (j && j.url) { location.href = j.url; return; }

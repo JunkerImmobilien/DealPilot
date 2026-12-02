@@ -460,7 +460,9 @@
         /* landing-faecher-1 · Tilgung und Zinsbindung (js/dealcheck-uebernahme.js liest &tilg und &bind seit v3932) */
         + '&tilg=' + (Math.round(r.tilg * 100) / 100) + (r.bindung ? '&bind=' + r.bindung : '')
         /* landing-reiter-2 · PLZ und Ort (js/dealcheck-uebernahme.js liest &plz und &ort). Die Straße geht nicht mit. */
-        + (r.plz ? '&plz=' + r.plz : '') + (r.ort ? '&ort=' + encodeURIComponent(r.ort) : ''));
+        + (r.plz ? '&plz=' + r.plz : '') + (r.ort ? '&ort=' + encodeURIComponent(r.ort) : '')
+        /* landing-link-1 · Herkunft (z. B. junker), nur aus der Weißliste in dealcheck-link.js; die App ignoriert unbekannte Felder */
+        + (function () { try { var q = sessionStorage.getItem('dp_quelle'); return /^[a-z]{2,20}$/.test(q || '') ? '&quelle=' + q : ''; } catch (e) { return ''; } })());
     }
     setze('dcAnnahme', (r.ze > 0 ? 'Mit ' + eur(r.ze) + ' zusätzlichen Einnahmen im Monat. ' : '') + 'Annahme: ' + r.ltvPct + ' % Finanzierung' + (r.bindung ? ', ' + r.bindung + ' Jahre Zinsbindung' : '') + ', ' + pct(r.zins) + ' Zins'
       + (r.bindung && !r.eigenZins ? ' (' + (r.zinsStand ? 'Stand ' + r.zinsStand : 'indikativ') + ')' : ' (deine Angabe)') + '. Darlehen ' + eur(r.darlehen) + ', '

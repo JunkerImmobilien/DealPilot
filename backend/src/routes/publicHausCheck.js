@@ -60,7 +60,7 @@ router.post('/kaufen', bremseKaufen, express.json({ limit: '16kb' }), async func
     /* Verkauf aus (Admin › Betrieb): kein neuer Kauf, bezahlte Käufe laufen weiter */
     if (!(await require('../services/verkaufSchalter').verkauft('hauscheck'))) return res.status(409).json({ error: 'Der Haus-Check ist bald wieder kaufbar. Die Schnellrechnung bleibt kostenlos.', code: 'verkauf_aus' });
     if (b.widerruf_verzicht !== true) return res.status(400).json({ error: 'Bitte bestätige vor dem Kauf, dass der Bericht sofort entstehen soll (Widerrufsrecht).', code: 'widerruf_verzicht_fehlt' });
-    const k = await hc.kaufAnlegen({ grund: b.grund, rueckweg: b.rueckweg });
+    const k = await hc.kaufAnlegen({ grund: b.grund, rueckweg: b.rueckweg, quelle: b.quelle });   /* landing-link-1 · Herkunft, Weißliste */
     try { await require('../services/consentService').widerrufVerzichtPruefen(req, { kauf: 'hauscheck', kauf_id: String(k.kauf_id) }); }
     catch (e) { console.warn('[hauscheck] Widerrufsverzicht nicht protokolliert:', e.message); }
     res.json({ url: k.url, token: k.token, gueltig_bis: k.gueltig_bis, amount_cents: k.amount_cents, currency: k.currency });

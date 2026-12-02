@@ -74,12 +74,14 @@
       }
     }, 1100);
   }
-  function perfo(nach) {
-    if (!nach || !nach.parentNode) return;
-    var n = nach.nextElementSibling;
+  /* innen=true: als letztes Kind IN den Block (Haus-Check: dealcheck-reiter.js schiebt alles außer .eg-oben unter
+     „Mehr anzeigen“, ein Geschwister von .eg-oben landete dort, gemessen 02.12.2026) */
+  function perfo(block, innen) {
+    if (!block || !block.parentNode) return;
+    var n = innen ? block.lastElementChild : block.nextElementSibling;
     if (n && n.classList.contains('gl-perfo')) return;
     var p = el('div', 'gl-perfo', '<i></i><i></i>'); p.setAttribute('aria-hidden', 'true');
-    nach.parentNode.insertBefore(p, nach.nextSibling);
+    if (innen) block.appendChild(p); else block.parentNode.insertBefore(p, block.nextSibling);
   }
 
   /* ── 1 · Deal-Check (Vermieten) ─────────────────────────────────── */
@@ -132,7 +134,7 @@
       setTimeout(function () {
         var z = parseInt((document.getElementById('egZahl') || {}).textContent, 10), score = isFinite(z) ? z : null;
         dial.setAttribute('data-gl', score == null ? '' : score >= 70 ? 'gruen' : score >= 50 ? 'gold' : 'rot');
-        perfo(oben); streif(l); stempel(dial, score); ringGlanz(dial, score);
+        perfo(oben, true); streif(l); stempel(hinten.querySelector('.eg-urteil') || dial, score); ringGlanz(dial, score);
       }, ruhig ? 50 : 900);
     }
     new MutationObserver(zeige).observe(hinten, { attributes: true, attributeFilter: ['hidden'] });

@@ -72,6 +72,11 @@ ok(!('netto' in db[0].zahlen), 'B  kein Netto-Einkommen in der Zeile');
 ok(sitzung && sitzung.metadata.type === 'hauscheck' && sitzung.payment_intent_data.metadata.type === 'hauscheck', 'B  Checkout metadata.type hauscheck');
 ok(sitzung && /\/haus-check\.html\?hauscheck=bezahlt#hc=/.test(sitzung.success_url) && sitzung.success_url.endsWith(k.token), 'B  Token nur im Fragment, Rückweg haus-check.html');
 ok(sitzung.automatic_tax.enabled === false && sitzung.mode === 'payment', 'B  Einmalzahlung ohne automatische Steuer (§ 19 UStG)');
+ok(sitzung && !('quelle' in sitzung.metadata), 'B  ohne Herkunft keine metadata.quelle');
+await hc.kaufAnlegen({ grund: gut, rueckweg: '/haus-check.html', quelle: 'junker' });
+ok(sitzung && sitzung.metadata.quelle === 'junker' && sitzung.payment_intent_data.metadata.quelle === 'junker', 'B  Herkunft junker in metadata.quelle (landing-link-1)');
+await hc.kaufAnlegen({ grund: gut, rueckweg: '/haus-check.html', quelle: '<script>x' });
+ok(sitzung && !('quelle' in sitzung.metadata), 'B  unbekannte Herkunft wird verworfen (Weißliste)');
 await hc.kaufAnlegen({ grund: gut, rueckweg: 'https://boese.example/x' });
 ok(/\/haus-check\.html\?/.test(sitzung.success_url) && !/boese/.test(sitzung.success_url), 'B  fremder Rückweg wird verworfen');
 

@@ -767,7 +767,8 @@
     var b = $('.ec-kaufen', inhalt); if (b) { b.disabled = true; b.textContent = 'Kasse wird vorbereitet …'; }
     var j = S.frei || {};
     holeJson(api('/kaufen'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ zahlen: j.zahlen || {}, siegel: j.siegel || '', grund: S.grund || {}, widerruf_verzicht: true }) })
+      body: JSON.stringify({ zahlen: j.zahlen || {}, siegel: j.siegel || '', grund: S.grund || {}, widerruf_verzicht: true,
+        quelle: (function () { try { return sessionStorage.getItem('dp_quelle') || undefined; } catch (x) { return undefined; } })() }) })   /* landing-link-1 · Herkunft (Weißliste im Backend) */
       .then(function (r) {
         if (!r._ok || !r.url || !r.token) { zeigeErgebnis(r.error || 'Die Kasse ist gerade nicht erreichbar.'); return; }
         tokenMerken(r.token);
