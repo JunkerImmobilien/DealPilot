@@ -46456,3 +46456,18 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** Prod 80306d21f, a3f8adde7 · Staging 31e44ac0f, baa9b0382, f80e3c8c1, 4f517e63b
 - **Nachweis:** buster-ebenen SAUBER, gold-audit RC 0 (Staging und Prod), Prod-Dateien 200 mit v5650/v5650c, Stapel gemessen (Einstellungen z 10011 über oabi-ov 10001), 390 px ohne Überlauf.
 - **Rest:** Punkt 7 echtes Abschneiden nicht reproduziert. Punkte 2 und 4 warten auf Marcels Blick.
+
+## Rollout-Journal · 02.12.2026 nachts · v5660 Start, Ablage-Explorer, Mietenliste (nur Staging)
+
+- **Was:**
+  - Start „Womit willst du starten?“ (`js/startbereich.js`)
+  - Reiter Ablage und Speicherort im Fenster Belege, Unterlagen und Rechnungen (`js/ablage-explorer.js`, Feld `_ablage_ordner`)
+  - Mietenliste 9 × 7 mit Modernisierung in Worten (`miete-tabelle.js`, `marktbericht/backend/src/routes/api.js` RASTER_*)
+- **Commits:** da415b79a, c0ca2cda0, 715a39b01, f1c9ba5f4 (Staging). mb-backend auf Staging neu gebaut.
+- **Nachweis:**
+  - buster-ebenen, objekt-mapper, vorschau und mietmodell sauber, gold-audit RC 0.
+  - Im Browser am Computer und bei 390 px gemessen (Bilder in `Dateien/Fehler/app-runde-2026-12-02/teil2/`).
+- **Rest:**
+  - Abnahme durch Marcel, danach Prod: Cherry-pick, mb-backend neu bauen.
+  - Datenschutz-Absatz zur Ablage entscheiden (`Dateien/Recht/Datenschutz-Ablage-Vorschlag-2026-12-02.md`).
+  - Cloud-Verbindung offen.
