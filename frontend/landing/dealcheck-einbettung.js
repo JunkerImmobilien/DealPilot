@@ -111,4 +111,36 @@
     setInterval(bald, 1500);   /* Rückfall, falls ein Umbau ohne Größenänderung des body die Höhe verschiebt */
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+
+  /* landing-einbettung-dc-2 · Junker-Sitzung: Vorschaubild auf der Elternseite, beim ersten Klick die echte Karte.
+     dp:bereit genau einmal, sobald die Felder des aktiven Reiters da sind und der Kern geladen ist,
+     dp:fokus (nur von der erlaubten Elternseite) setzt den Fokus ins erste leere Pflichtfeld des aktiven Reiters. */
+  function selbstAktiv() { var b = document.querySelector('#dealcheck .eg-umsch button[data-m="selbst"]'); return !!(b && b.getAttribute('aria-selected') === 'true'); }
+  function felder() { return selbstAktiv() ? ['egKp', 'egWfl', 'egBj', 'egPlz'] : ['dcKp', 'dcNkm', 'dcPlz']; }
+  function sichtbar(e) { return !!(e && e.offsetParent !== null && !e.disabled); }
+  function fokus() {
+    var ids = felder(), erstes = null, leer = null;
+    for (var i = 0; i < ids.length; i++) {
+      var e = document.getElementById(ids[i]); if (!sichtbar(e)) continue;
+      if (!erstes) erstes = e;
+      if (!leer && !String(e.value || '').trim()) leer = e;
+    }
+    var z = leer || erstes; if (!z) return;
+    try { z.focus({ preventScroll: true }); } catch (x) { z.focus(); }
+  }
+  window.addEventListener('message', function (ev) {
+    if (ev.origin !== eltern || !ev.data || ev.data.type !== 'dp:fokus') return;
+    var n = 0; (function versuch() { var e = document.getElementById(felder()[0]); if (sichtbar(e)) fokus(); else if (n++ < 40) setTimeout(versuch, 150); })();
+  });
+  var bereitGemeldet = false, bn = 0;
+  (function bereit() {
+    if (bereitGemeldet) return;
+    var e = document.getElementById(felder()[0]);
+    if (document.readyState === 'complete' && sichtbar(e) && window.ScoreTier) {
+      bereitGemeldet = true;
+      try { window.parent.postMessage({ type: 'dp:bereit' }, eltern); } catch (x) {}
+      return;
+    }
+    if (bn++ < 200) setTimeout(bereit, 150);
+  })();
 })();
