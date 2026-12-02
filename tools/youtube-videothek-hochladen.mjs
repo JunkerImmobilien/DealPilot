@@ -149,10 +149,11 @@ async function tokenHolen(c) {
       if (u.pathname !== '/') { res.end(); return; }
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end('<p style="font-family:sans-serif">DealPilot: Anmeldung erhalten. Du kannst dieses Fenster schließen.</p>');
+      const port = srv.address().port;   // vor close() lesen, danach ist address() null
       srv.close();
       if (u.searchParams.get('state') !== state) return reject(new Error('state passt nicht'));
       if (u.searchParams.get('error')) return reject(new Error(u.searchParams.get('error')));
-      resolve({ code: u.searchParams.get('code'), redirect: 'http://127.0.0.1:' + srv.address().port });
+      resolve({ code: u.searchParams.get('code'), redirect: 'http://127.0.0.1:' + port });
     });
     srv.listen(0, '127.0.0.1', () => {
       const redirect = 'http://127.0.0.1:' + srv.address().port;
