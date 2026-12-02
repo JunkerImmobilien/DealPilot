@@ -1730,11 +1730,41 @@
     return body;
   }
   var _lauf = null;
+  /* v5700 · ERST DIE EINGABEN, DANN DIE RECHNUNG. Gemessen 02.12.2026, Westerfeldstr. 146 (Staging, Demo-Konto):
+     5 s nach dem Öffnen ging der Auftrag an /marktbericht/potenzial, bevor die Mietspiegel-Werte der Wohnungen da
+     waren (vgl_jahr null, Zielbild-Variante ohne Mieterhöhungsstufe). Das Ergebnis (Zielbild 845.000 statt 880.000 €,
+     ohne Neuvermietung zur Vergleichsmiete) passte zum Prüfwert DIESER Eingaben, wurde in _dpPotenzial abgelegt und
+     beim nächsten Speichern (storage.js saveObj) ans Objekt geschrieben; 6 s später kam der richtige Auftrag nach.
+     Wie v5670 beim Score: gerechnet wird erst, wenn Mietspiegel-Verzeichnis und -Werte der Gemeinde und die
+     Marktbericht-Historie (DpWertZielbild.bereit) da sind. Höchstens 8 Runden à 3 s, dann rechnet es mit dem Stand. */
+  function _offen(o) { var p = []; for (var k in o) { if (o[k] && typeof o[k].then === 'function') p.push(o[k]); } return p; }
+  function eingabenBereit(opts) {
+    try { msRegisterHolen(); } catch (e) {}
+    try { modell(opts); } catch (e) {}   /* stößt die Mietspiegel-Abfragen je Wohnung an (msWerteFuer) */
+    var p = _offen(_msReg).concat(_offen(_msWerte));
+    var zb = !!(window.DpWertZielbild && typeof DpWertZielbild.bereit === 'function' && !DpWertZielbild.bereit());
+    return { fertig: !p.length && !zb, offen: p };
+  }
+  function eingabenAbwarten(opts, key, runde) {
+    runde = runde || 0;
+    var b = eingabenBereit(opts);
+    if (b.fertig || runde >= 8) return Promise.resolve(true);
+    var warte = new Promise(function (r) { setTimeout(r, b.offen.length ? 3000 : 500); });
+    var alle = b.offen.length ? Promise.all(b.offen.map(function (x) { return x.then(null, function () {}); })) : warte;
+    return Promise.race([alle, warte]).then(function () {
+      if ((window._currentObjKey || null) !== key) return false;   /* Objekt gewechselt: nichts rechnen */
+      return eingabenAbwarten(opts, key, runde + 1);
+    });
+  }
   /** Ertragswerte holen. Gibt das Ergebnis zurück; legt es mit seinem
       Prüfwert in `window._dpPotenzial` ab (reist mit dem Objekt). */
   function rechnen(opts) {
     opts = opts || {};
+    var key0 = window._currentObjKey || null;
     return kappungLaden().then(function () { return agsHolen(); }).then(function () {
+      return eingabenAbwarten(opts, key0);
+    }).then(function (weiter) {
+      if (weiter === false) return null;
       var m = modell(opts);
       if (!m.aktiv) return null;
       var body = auftrag(m, opts);
@@ -1753,6 +1783,9 @@
         if (!r) return null;
         /* Gehört das Ergebnis noch zum offenen Objekt? Sonst verwerfen. */
         if ((window._currentObjKey || null) !== key) return r;
+        /* v5700 · haben sich die Eingaben unterwegs geändert (Mietspiegel nachgeladen, Feld geändert), gehört das
+           Ergebnis zu einem überholten Stand: zurückgeben, aber nicht ans Objekt legen - sonst speichert saveObj es. */
+        try { var hJetzt = hash(JSON.stringify(auftrag(modell(opts), opts))); if (hJetzt && hJetzt !== h) return r; } catch (e) {}
         window._dpPotenzial = { hash: h, stand: new Date().toISOString(), ags: r.ags || agsJetzt(), plz: wert('plz'),
           ergebnis: r, zusammenfassung: zusammenfassung(m, r) };
         try { window.dispatchEvent(new CustomEvent('dp:potenzial', { detail: { ergebnis: r } })); } catch (e) {}
