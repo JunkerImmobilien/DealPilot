@@ -115,6 +115,8 @@
     if (!$('hcWv').checked) return meldung('Bitte bestätige zuerst das Häkchen zum Widerrufsrecht.', true);
     if (!(e.kp > 0 && e.wfl > 0 && e.bj > 0 && /^\d{5}$/.test(e.plz))) return meldung('Bitte Kaufpreis, Wohnfläche, Baujahr und Postleitzahl eintragen.', true);
     if (e.objektart !== 'etw' && !(e.gsfl > 0)) return meldung('Bitte die Grundstücksfläche eintragen. Ohne sie fehlt der Bodenwert und damit der Wert des Hauses.', true);
+    /* landing-checks-ux-4 · Eigenkapital ist nicht mehr vorbelegt. Der Bericht führt es als deine Angabe, also muss es eingetragen sein (auch 0 geht). */
+    if (!String((($('egEk') || {}).value) || '').trim()) { var me = $('egMehr'); if (me) me.open = true; try { $('egEk').focus(); } catch (x) {} return meldung('Bitte dein Eigenkapital eintragen (auch 0 ist möglich). Der Bericht rechnet die Finanzierung damit.', true); }
     $('hcKaufen').disabled = true; meldung('Weiter zur Zahlung …');
     ss(MERK, JSON.stringify(e));
     post('/kaufen', { widerruf_verzicht: true, rueckweg: location.pathname,

@@ -30,13 +30,13 @@
     '</div>' +
     '<details class="eg-mehr" id="egMehr"><summary>Weitere Angaben <small>Eigenkapital, Einkommen, Adresse und Haus</small></summary>' +
     '<div class="eg-felder">' +
-      '<label class="eg-f klein"><span>Eigenkapital</span><input id="egEk" inputmode="numeric" value="100.000"></label>' +
+      '<label class="eg-f klein"><span>Eigenkapital</span><input id="egEk" inputmode="numeric" placeholder="z. B. 100.000"></label>' +
       '<div class="eg-f klein eg-mit-tip"><label for="egNetto"><span>Netto im Monat</span></label>' +
         '<button type="button" class="eg-i" id="egNettoI" aria-label="Was heißt Netto im Monat?" aria-describedby="egNettoTip" aria-expanded="false">ⓘ</button>' +
         '<span class="eg-tip" id="egNettoTip" role="tooltip">' + TIP + '</span>' +
-        '<input id="egNetto" inputmode="numeric" value="5.200"></div>' +
+        '<input id="egNetto" inputmode="numeric" placeholder="z. B. 5.200"></div>' +
       '<label class="eg-f eg-breit"><span>Straße und Nr.</span><input id="egStr" placeholder="Musterstraße 1"></label>' +
-      '<label class="eg-f klein" id="egGsflF"><span>Grundstück m²</span><input id="egGsfl" inputmode="numeric" value="600"></label>' +
+      '<label class="eg-f klein" id="egGsflF"><span>Grundstück m²</span><input id="egGsfl" inputmode="numeric" placeholder="z. B. 600"></label>' +
       /* v5340e4 · Erbbaurecht (Erbpacht), optional, nur für den Bericht: Wert nach § 50 ImmoWertV mit Rechenweg */
       '<div class="eg-f klein eg-breit eg-mit-tip" id="egErbF"><label for="egErb"><span>Grundstück im Erbbaurecht</span></label>' +
         '<button type="button" class="eg-i" id="egErbI" aria-label="Was heißt Erbbaurecht?" aria-describedby="egErbTip" aria-expanded="false">ⓘ</button>' +
@@ -69,6 +69,7 @@
   szene.appendChild(k);
 
   function komma(id) { var v = String(document.getElementById(id).value || '').trim().replace(',', '.'); var n = parseFloat(v); return v && isFinite(n) ? n : null; }
+  function leer(id) { var f = document.getElementById(id); return !f || !String(f.value || '').trim(); }
   function zahl(id) { return Number(String(document.getElementById(id).value).replace(/\./g, '').replace(',', '.')) || 0; }
   function farbe(s) { return s == null ? 'rgba(255,255,255,.2)' : s >= 70 ? '#5BD98E' : s >= 50 ? 'var(--wl-c9a84c,#C9A84C)' : '#E08A7E'; }
 
@@ -111,6 +112,8 @@
     var a = r.ampel ? AMPEL[r.ampel] : null;
     var h = '<div class="eg-amp"><i style="background:' + (a ? a[0] : 'rgba(255,255,255,.2)') + '"></i><b>Passt es zu mir?</b> '
       + (a ? 'Wohnkosten ' + Math.round(r.quote) + ' % vom Netto, ' + a[1] + '.' : 'Netto-Einkommen eintragen, dann zeigen wir die Belastung.') + '</div>';
+    /* landing-checks-ux-4 · Annahme sichtbar, nie als Angabe des Kunden */
+    if (e && e.ek_annahme) h += '<div class="eg-nk eg-annahme">Eigenkapital nicht angegeben. Gerechnet mit ' + E.eur(e.ek) + ' als Annahme: Darlehen 80 % des Kaufpreises, das Eigenkapital trägt den Rest und die Kaufnebenkosten. Trag dein Eigenkapital ein, dann rechnen wir damit.</div>';
     /* pp6 · Monatsrechnung: Rate, Eigentümerkosten, Heizung, Nebenkosten als Summe, die Posten einzeln eingeklappt.
        Lage, Umfeld und Wert stehen nur im Bericht (Marcel 26.11.2026), nicht auf der Karte. */
     var AU = r.kern && r.kern.leistbarkeit && r.kern.leistbarkeit.aufstellung;
@@ -146,6 +149,14 @@
       fertig();
       /* D10 · Befund 4: mehrdeutige PLZ ohne gewählten Ort, erst den Ort fragen */
       if (d.ortUnklar && !e.ort && d.gemeinden && d.gemeinden.length > 1) { ortFragen(d.gemeinden); return; }
+      /* landing-checks-ux-4 · Marcel 02.12.2026 (Idee 1): Eigenkapital, Netto und Grundstück sind nicht mehr vorbelegt. Ohne
+         eigenes Eigenkapital rechnet die Karte mit derselben Annahme wie der Deal-Check (Darlehen 80 % des Kaufpreises, das
+         Eigenkapital trägt den Rest und die Kaufnebenkosten) und sagt das sichtbar, nie als Angabe des Kunden. */
+      e.ek_annahme = false;
+      if (leer('egEk') && e.kp > 0) {
+        var r0 = E.rechne(Object.assign({}, e, { ek: 0 }), d), nk = r0 && r0.ok && r0.nebenkosten ? Number(r0.nebenkosten.summe) || 0 : 0;
+        e.ek = Math.round(e.kp * 0.2 + nk); e.ek_annahme = true;
+      }
       var r = E.rechne(e, d); if (!r.ok) return; zeige(r); zusatz(r, d, e); drehe(true);
     }, fertig);
   }
