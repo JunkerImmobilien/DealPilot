@@ -46429,3 +46429,21 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** staging 0e560618c + 0857df455, main 8f0c4747a + 3c0389f1f. Backend und mb-backend auf Prod neu gebaut, vorher Sicherung `haupt-/mb-20261202-0542.sql.gz`.
 - **Nachweis:** Miete Landing gleich App an 4 Orten mit und ohne Zustand, z. B. Hüllhorst 5,83/6,59, 6,15/6,95 und 6,65/7,51 (ohne, teilweise, kernsaniert). Zins Haus-Check 70 % 4,05, 85 % 4,26. Prüfer grün: eigennutzer 101, hauscheck 60, dhh, buster-ebenen, landing-schema 39/248, Kopf 34.
 - **Rest:** Demo `landing-haus-hero-1` (eigener Selbstnutzer-Kopf auf `haus-check.html`) liegt nur auf Staging (200c5132c, 9c2443ca5) und wartet auf Marcel.
+
+## Rollout-Journal · 02.12.2026 — landing-haus-hero-2 (Haus-Check-Seite), landing-fuss-5/6, landing-checks-ux-1/2
+
+- **Was (Prod):**
+  - haus-check.html mit eigenem Kopf für Selbstnutzer (1/1a) und Hausbild (WebP 1600/600) statt Flugvideo.
+  - Am Handy Haus über der Überschrift, kein zweiter Absatz.
+  - Ohne Investor-Abschnitte: #pricing, #workflow, #einlesen, #fuer-partner und das Band „Ansichten aus DealPilot“.
+  - Fuß mit sichtbaren E-Mail-Adressen als Text plus Knopf „Kopieren“ (landing-kopf.js, Buster landing-kopf-e2-3). Der Absprung „Kontakt“ entfällt.
+  - Grau durch Chrome-Autofill in den Feldern von Deal-Check und Haus-Check behoben (dealcheck-reiter.css landing-checks-ux-1, Schatten innen statt UA-Hintergrund).
+- **Commits:**
+  - main 1425e2c70, 3cef69b67, 9d052aa6f, 67a1c4839, 3f81f1d6c, 14f5f512d, b3cd60b57, 9d4ebfcb4, 3aaa1290f
+  - staging 200c5132c … bc40e3715
+- **Nur Staging (Demo):** landing-checks-ux-2 3cc076649. Weniger Text links neben den Karten, „Ergebnis sofort.“ statt „Dreh die Karte um.“, ohne Kennzahlen-Leiste.
+- **Nachweis:**
+  - Prüfer: buster-ebenen SAUBER, eigennutzer 101/0, hauscheck 60/0, landing-kopf `--pruefen` 34 SAUBER, landing-schema Prod 39/248, sitemap-lastmod 0, gold-audit RC 0.
+  - Kopieren-Knopf am Computer per echtem Klick: „Kopiert“, Breite gleich (80 px).
+  - 390 px: kein Überlauf, keine Konsolenfehler.
+- **Rest:** Demo-Text abnehmen. Beispiel-Einkommen 5.200 € im Haus-Check fließt ungefragt in die Leistbarkeit (siehe Backlog).
