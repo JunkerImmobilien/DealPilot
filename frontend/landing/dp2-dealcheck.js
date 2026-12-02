@@ -125,10 +125,10 @@
     "  <label class=\"dk-f dk-plz\"><span>PLZ <em>optional · Lage &amp; Markt</em></span><input id=\"dcPlz\" inputmode=\"numeric\" maxlength=\"5\" value=\"@@PLZ@@\" placeholder=\"z. B. 12345\" aria-label=\"Postleitzahl, optional\"></label>",
     "  <label class=\"dk-f dk-ort\" id=\"dcOrtF\" hidden><span>Ort</span><select id=\"dcOrt\" aria-label=\"Ort zur Postleitzahl\"></select></label>",
     /* landing-dealcheck-hausgeld-1 · Marcel 02.12.2026: Objektart (für die Pauschale) und Wohnungen beim MFH */
-    "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f dk-art\"><span>Objektart <em>optional</em></span><select id=\"dcArt\" aria-label=\"Objektart, optional\"><option value=\"\">nicht angegeben</option><option value=\"ETW\">Eigentumswohnung</option><option value=\"MFH\">Mehrfamilienhaus</option><option value=\"EFH\">Ein- oder Zweifamilienhaus</option></select></label>",
-    "    <label class=\"dk-f dk-we\" id=\"dcWeF\" hidden><span>Wohnungen</span><input id=\"dcWe\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"z. B. 6\" aria-label=\"Anzahl Wohnungen im Haus\"></label>",
+    "  <div class=\"dk-zwei\" id=\"dkObj\"><label class=\"dk-f dk-art\" style=\"grid-column:1 / -1\"><span>Objektart <em>optional</em></span><select id=\"dcArt\" aria-label=\"Objektart, optional\"><option value=\"\">nicht angegeben</option><option value=\"ETW\">Eigentumswohnung</option><option value=\"MFH\">Mehrfamilienhaus</option><option value=\"EFH\">Ein- oder Zweifamilienhaus</option></select></label>",
     "    <label class=\"dk-f\"><span>Baujahr <em>optional</em></span><input id=\"dcBj\" inputmode=\"numeric\" maxlength=\"4\" placeholder=\"z. B. 1975\" aria-label=\"Baujahr, optional\"></label>",
     "    <label class=\"dk-f\"><span>Wohnfläche <em>optional</em></span><input id=\"dcWfl\" inputmode=\"decimal\" maxlength=\"5\" placeholder=\"z. B. 70\" aria-label=\"Wohnfläche in Quadratmetern, optional\"><i>m²</i></label>",
+    "    <label class=\"dk-f dk-we\" id=\"dcWeF\" style=\"grid-column:1 / -1\" hidden><span>Wohnungen im Haus <em>für die Pauschale</em></span><input id=\"dcWe\" inputmode=\"numeric\" maxlength=\"3\" placeholder=\"z. B. 6\" aria-label=\"Anzahl Wohnungen im Haus\"></label>",
     "    <label class=\"dk-f dk-zst\" style=\"grid-column:1 / -1\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label>",
     /* landing-dealcheck-hausgeld-1 · Marcel 02.12.2026: „das Hausgeld, nicht umlagefähig … aber auch … mit einer Pauschale“.
        Leer = Pauschale je Objektart aus bwk-profil.js (dieselbe Vorgabe wie „Standardwerte einsetzen“ im Objekt). */
@@ -391,9 +391,8 @@
   }
   /* Feld passend beschriften, Wohnungen nur beim MFH, Platzhalter zeigt die Pauschale */
   function hgZeigen() {
-    var art = F.art && F.art.value || '', mfh = art === 'MFH', wf = $('dcWeF'), lf = F.art && F.art.closest ? F.art.closest('label') : null;
+    var art = F.art && F.art.value || '', mfh = art === 'MFH', wf = $('dcWeF');
     if (wf) wf.hidden = !mfh;
-    if (lf) lf.style.gridColumn = mfh ? '' : '1 / -1';
     var l = $('dcHgL');
     if (l) l.innerHTML = (art && art !== 'ETW' ? 'Verwaltung und Instandhaltung' : 'Hausgeld nicht umlagefähig') + ' <em>optional · im Monat</em>';
     var vs = bwkVorschlag();
