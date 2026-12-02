@@ -68,7 +68,8 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 /* landing-haus-hero-2 · Hausbild: Überschrift am Handy lag auf hellem Dach (gemessen 390 px), Schleier früher dunkel, Bild kürzer */
 @media(max-width:759.98px){.hero .hero-haus{height:330px;object-position:50% 62%}
   .hero:has(.hero-haus) .hero-veil{background:linear-gradient(180deg,rgba(7,7,7,0) 0,rgba(7,7,7,.10) 150px,rgba(7,7,7,.85) 235px,rgba(7,7,7,.97) 300px,rgba(7,7,7,.97) 100%)!important}
-  body[data-hc-seite="1"] .hero:has(.hero-haus) .hero-grid{padding-top:205px!important}}
+  body[data-hc-seite="1"] .hero:has(.hero-haus) .hero-grid{padding-top:205px!important}
+  .hero .hc-lang{display:none}}   /* Marcel: weniger Text, am Handy reicht die Unterzeile */
 .hero:has(.hero-haus) h1{text-shadow:0 2px 18px rgba(0,0,0,.55)}</style>
 <!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
 <script type="application/ld+json">
@@ -171,7 +172,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
       <h1><span class="zl"><i>Ist das Haus</i></span>
           <span class="zl"><i><em>sein Geld wert?</em></i></span></h1>
       <p class="lead hero-unter">Fairer Preis, Wert, Rate und kaufen oder mieten in 30 Sekunden.</p>
-      <p class="lead">Kaufpreis, Wohnfläche, Baujahr und PLZ eintragen. Du siehst, ob der Preis zum Haus passt, was die Rate im Monat kostet,
+      <p class="lead hc-lang">Kaufpreis, Wohnfläche, Baujahr und PLZ eintragen. Du siehst, ob der Preis zum Haus passt, was die Rate im Monat kostet,
         ob sie zu deinem Einkommen passt und ab wann Kaufen günstiger ist als Mieten.</p>
       <div class="hero-btn">
         <a class="btn-p d2-hauptknopf" href="#dealcheck" data-eg-selbst><span>Haus jetzt prüfen<small>kostenlos und ohne Anmeldung</small></span><svg class="ico" style="width:15px;height:15px"><use href="#i-pfeil"/></svg></a>
