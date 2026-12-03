@@ -46726,3 +46726,25 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Prod liefert `marktbericht-profi.js?v=v5820` mit `appScore` aus.
   - Neun Prüfer RC=0.
 - **Rest:** Die Abnahme am erzeugten PDF im Browser ist offen, weil die Staging-Tabs abgemeldet waren.
+
+## Rollout-Journal · 03.12.2026 · v5830: Berliner Liegenschaftszins je Gebietsgruppe, Darlehensart aus ViVi zurück
+- **Was:**
+  - Berlin, nur mb-Backend:
+    - Zuordnung Ortsteil → Gebietsgruppe, Altbezirk und Stadtlage aus Tabelle 1 des Gutachterausschusses (`lib/data/be-gebietsgruppen.json`, Jahrgang 2025 = 2026).
+    - Der Ortsteil kommt aus dem ALKIS-Ortsteildienst (`lib/be_ortsteil.js`), die Modelleingaben baut `lib/gebietsgruppe.js`.
+    - Die Zweigwahl löst Sätze mit `geltungsbereich.gebietsgruppe` auf. Ohne Gruppe gibt es eine Rückfrage statt des gesperrten Altsatzes.
+  - ViVi, Backend:
+    - `ausVivi` liest die Darlehensart zurück, wo sie eindeutig ist (Tilgungsersatz, „(KfW)“ im Namen, D I ohne Tilgungsersatz).
+    - `nachVivi` schreibt „(KfW)“ in den Namen.
+    - Stellplätze auf Hausebene bleiben ein Hinweis (F19).
+- **Commit:** Staging f2a69ff92, Prod c6eac27b4. backend und mb-backend sind auf beiden Servern neu gebaut.
+- **Sicherung vorher:** Staging `mb-`/`haupt-20261203-0718-vor-v5830.sql.gz` (49/66 MB), Prod `mb-`/`haupt-20261203-0723-vor-v5830.sql.gz` (32/7,4 MB).
+- **Nachweis:**
+  - Echter WertParameterService auf Staging und Prod: Sonnenallee City, Rudow Südost, Marzahn Ost und Charlottenburg City mit Stufe A, 3,2 bis 3,6 % (vorher Stufe D).
+  - Stufe-3-Lauf am mb-Backend Staging: Herkunft Stufe A, 3,2 %.
+  - ViVi live auf Staging mit dem Demo-Zugang: D II tilgungsaussetzung bzw. kfw kommt zurück, Testprojekte und Testobjekte danach gelöscht.
+  - Prüfer grün: `be-gebietsgruppen-pruefen` (neu, 68 bzw. 71 mit `--live`), `vivi-pruefen` (405), `wertermittlung-pruefen`, `saat-pruefen --basislinie`.
+- **Rest:**
+  - Berliner Haus mit Gewerbe: Der Gewerbeanteil an der Miete fehlt dem Bericht.
+  - Der Bausparvertrag geht nicht nach ViVi.
+  - Register-Dokumentstand 19.10. gegen PDF 30.10.2026, die Tabellen sind gleich.

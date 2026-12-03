@@ -9,10 +9,17 @@ Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
 ## → Testreihe A: Rest (03.12.2026, Bericht `Dateien/Fehler/testreihe-2026-12-03/REIHE-A.md`)
-- **Berlin Liegenschaftszins MFH:** Die Zuordnung Ortsteil → Gebietsgruppe (City, Nord, Ost, Südost, Südwest, West) fehlt.
-  - Die sechs Sätze der Stufe A (`nachernte-2026-10-be.json`, `lzs-be-2025.json`) rechnen deshalb nie.
-  - Gewählt wird `berlin.json` mit `vollstaendig:false`, also Stufe D für jedes Berliner MFH.
-- **ViVi:** Stellplätze auf Hausebene gehen nicht mit, es gibt nur einen Hinweis. Der Rückweg liest Darlehensart und Tilgung von Darlehen II nicht.
+- ~~**Berlin Liegenschaftszins MFH:** Die Zuordnung Ortsteil → Gebietsgruppe fehlt, jedes Berliner MFH Stufe D.~~ **ERLEDIGT 03.12.2026 v5830** (Staging f2a69ff92, Prod c6eac27b4):
+  - Tabelle 1 des Ausschusses (98 Ortsteile, Jahrgang 2025 und 2026 gleich) liegt in `lib/data/be-gebietsgruppen.json`.
+  - Der Ortsteil kommt aus dem ALKIS-Ortsteildienst. BORIS-Berlin führt nur den Bezirk.
+  - Gemessen an Sonnenallee, Rudow, Marzahn und Charlottenburg: Stufe A, 3,2 bis 3,6 %, auf Staging und Prod.
+  - Prüfer `tools/be-gebietsgruppen-pruefen.mjs` (68 Punkte, mit `--live` 71).
+  - Offen: Ein Haus mit Gewerbe rechnet weiter ohne Berliner Zins. Der Gewerbeanteil an der Miete liegt dem Bericht nicht vor.
+- ~~**ViVi:** Der Rückweg liest Darlehensart und Tilgung von Darlehen II nicht.~~ **ERLEDIGT 03.12.2026 v5830:**
+  - Darlehensart zurück, wo ViVi sie eindeutig sagt: Tilgungsersatz wird Tilgungsaussetzung, „(KfW)“ im Namen wird KfW.
+  - Live gegen ViVi getestet (Staging, Demo-Zugang), danach wieder gelöscht.
+  - **Stellplätze auf Hausebene bleiben ein Hinweis.** Das ist Marcels Entscheidung F19 vom 23.11.2026: nie eine eigene Nebeneinheit in ViVi.
+  - Offen: Der Bausparvertrag geht weder hin noch zurück. ViVi führt ihn als eigene Finanzierung (`is_savings_plan`).
 - ~~**Profi-PDF:** Der Bericht zeigt einen eigenen Deal-Score (76), die App am selben Objekt 30 bzw. 49.~~ **ERLEDIGT 03.12.2026 v5820** (Staging 5aa4e1688, Prod 86a14d5ab): Der Bericht las p.deal_score (eigener ScoringService des Marktberichts). Jetzt der gespeicherte App-Score, im Investor-Plan der Investor Deal Score. Browser-Abnahme am PDF offen (Staging abgemeldet).
 - „Zensus 2022“ nach außen: Entscheidung bei Marcel, steht schon bei Testreihe B.
 
