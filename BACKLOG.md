@@ -8,6 +8,15 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → DealPilot für Claude (MCP): Rest (03.12.2026)
+1. Marcels Prod-Konto in Admin › Vorschau auf die Freigabeliste, dann in claude.ai verbinden (`Dateien/MCP/ANLEITUNG.md`).
+2. Datenschutzerklärung um den Abschnitt aus `Dateien/MCP/DATENSCHUTZ-ENTWURF.md` ergänzen (Marcel prüft, neue Fassung).
+3. Plan für die Freigabe festlegen (Vorschau-Funktion 'mcp' ist heute Admin und Freigabeliste).
+4. Optional: Test mit dem offiziellen MCP-Inspector gegen Staging.
+
+## ✓ DealPilot für Claude: Remote-MCP-Server mit OAuth, 43 Werkzeugen und PDF (v5860, v5860a) · FERTIG 03.12.2026, Staging 6136882ab + f7d02b868, Prod b2133efdf + 161e71e7e
+- **Befund:** Bot und Flow hatten die Werkzeuge schon (`agentWerkzeuge.js`), es fehlten Anmeldung, Transport und die Kanal-Regeln. `tools/mcp-pruefen.mjs` 43 + `--live` 93 Punkte grün.
+
 ## ✓ Messkabine: Darstellung und Kundentexte (v5850, messkabine-1) · FERTIG 03.12.2026, Staging 0c32e3e8d + af891141e, Prod 2a0e453fc
 - Bericht `Dateien/Fehler/messkabine-2026-12-03/BERICHT.md`. Behoben:
   - Eingangsfenster „Schließen“ bei 390 px außerhalb

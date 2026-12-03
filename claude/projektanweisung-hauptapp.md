@@ -46779,3 +46779,23 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Demo-Objekte unverändert (Prüfsummen vor und nach).
   - `buster-ebenen` sauber.
 - **Rest:** siehe Backlog „Messkabine: Rest“ (ji_e in `bmf-modal-v292.js`, Pille über Inhalt, Score-Block bei niedriger Höhe, Raster einspaltig unter 420 px, DSCR-Spanne im Kern).
+
+## Rollout-Journal · 03.12.2026 · v5860 / v5860a: DealPilot für Claude (MCP-Connector)
+- **Was:** Remote-MCP-Server für claude.ai und die Claude-App. Marcel 03.12.2026: „setz das um, wenn es geht, mit allem, was geht: auch PDF“.
+  - Adresse `https://app.dealpilot.immo/mcp`, Staging `https://app.staging.dealpilot.immo/mcp`. Eingerichtet in claude.ai › Einstellungen › Connectors › „Eigenen Connector hinzufügen“, Zustimmung in der App (`frontend/mcp-verbinden.html`).
+  - OAuth 2.1 wie der Makler-Hub: Discovery (RFC 8414/9728), Dynamic Client Registration, PKCE S256 Pflicht, Zugangs-Token 1 h, Erneuerung 60 Tage rotierend, Widerruf. Jedes Geheimnis nur als SHA-256 (`services/mcpZugang.js`, Migration 139).
+  - JSON-RPC 2.0 über Streamable HTTP ohne Sitzung (`services/mcpRpc.js`, `routes/mcpServer.js`), montiert VOR cors() und dem allgemeinen Limiter, eigenes Limit 120/min je Zugang.
+  - Werkzeuge = die Werkzeuge des Telegram-Bots und der Flow-Schnittstelle (`agentWerkzeuge.js`, keine zweite Rechnung) plus schnellcheck, was_waere_wenn, steuer_je_jahr, ablage_liste, ablage_datei_link, pdf_erstellen, dealpilot_copilot (`services/mcpWerkzeuge.js`). 43 Werkzeuge, kein Löschen.
+  - Kosten nur mit `bestaetigt:true` UND vorheriger Preisansage (30 min, Zustand je Zugang in `mcp_zugaenge.zustand`), Objekt und Stufe aus der Preisansage, Freigaberegeln des Nutzers gelten (`_kostenToken` mit Kanal 'mcp').
+  - PDF serverseitig über den PDF-Dienst, NUR einheitliche Dokumente und Profi-Bericht (nie jsPDF, auch nicht bei „klassisch“), Link 15 Minuten im Speicher.
+  - Objektgrenze des Plans beim Anlegen, Protokoll `mcp_protokoll` ohne Inhalte, Einstellungen › Konto › „Mit Claude verbunden“ (`js/mcp-apps.js`) mit Trennen.
+  - Vorschau-Funktion 'mcp' (Admin und Freigabeliste). Caddy: `@mcp`-Block vor „# API → Backend“ auf beiden Servern (Inode gleich, `Caddyfile.pre-v5860`).
+- **Commit:** Staging `6136882ab` + `f7d02b868`, Prod `b2133efdf` + `161e71e7e`. Backend auf beiden Servern neu gebaut, Migration 139.
+- **Nachweis:** `tools/mcp-pruefen.mjs` 43 Punkte (A, mit Gegenprobe), `--live` 93 Punkte auf Staging über die öffentliche Adresse: OAuth-Fehlerfälle, Code einmal, PKCE, rotierende Erneuerung, Trennen, Vorschau-Sperre 403, fremdes Objekt unsichtbar, Kosten ohne Bestätigung nicht ausgeführt, Schnellcheck Score 84 „Gut“, Was-wäre-wenn speichert nichts, PDF-Link liefert 838 KB in 11 s, Protokoll ohne Inhalte, Testkonten abgeräumt. Zustimmungsseite mit Marcels Staging-Sitzung angesehen (nicht bestätigt): `Dateien/MCP/zustimmung-staging.jpg`. Prod: Discovery und 401 auf app.dealpilot.immo und app.dealpilot.junker-immobilien.io, Zustimmungsseite 200. vorschau, buster-ebenen, ki-deckel, takt-sperre, flow-berechnen grün.
+  - Erster Live-Lauf rot (3): pdf_erstellen „unbekannt“ (finde prüfte AUSGELASSEN vor EIGENE) und Schnellcheck ohne Score (ohne Bewirtschaftung rechnet der Kern keinen Score). Beides in v5860a.
+- **Rest:**
+  - Marcels Prod-Konto (`info@junker-immobilien.io`, Rolle user) steht noch nicht auf der Vorschau-Freigabeliste: Admin › Vorschau. Ohne das scheitert „Verbinden“ auf Prod mit „noch nicht freigeschaltet“.
+  - Den Connector in claude.ai verbindet Marcel selbst (`Dateien/MCP/ANLEITUNG.md`).
+  - Datenschutzerklärung: Entwurf `Dateien/MCP/DATENSCHUTZ-ENTWURF.md`, nicht live.
+  - Kein Test mit dem offiziellen MCP-SDK-Client bzw. Inspector (Paket nicht installiert); geprüft ist das Protokoll Aufruf für Aufruf über HTTP.
+  - Plan für die spätere Freigabe entscheidet Marcel.
