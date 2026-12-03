@@ -449,6 +449,9 @@ function nachVivi(daten, opt) {
     if (tz != null && tz > 0 && tz <= 100) notiz.push('Tilgungszuschuss ' + String(rund(tz, 2)).replace('.', ',') + ' % (' + eur(rund(betrag * tz / 100)) + '), senkt die Restschuld');
     if (b.repayment_free_months) notiz.push(b.repayment_free_months + ' Monate tilgungsfrei');
     if (notiz.length) b.notes = ('Aus DealPilot: ' + notiz.join(', ') + '.').slice(0, 2000);
+    /* v5830 · KfW in der Bezeichnung: die Notiz gibt ViVi nicht zurück (v5390t5), der Name schon. Daran erkennt ausVivi
+       die Darlehensart KfW beim Abgleich wieder. */
+    if (mehr.kfw && !/(^|[^a-z])kfw([^a-z]|$)/i.test(b.name)) b.name = (b.name + ' (KfW)').slice(0, 255);
     /* v5390t5 · gemessen 30.11.2026 (T4/T5): ViVi nimmt notes beim Anlegen an, gibt sie aber in FinancingResource nicht
        zurueck, man sieht sie ueber die Schnittstelle nie wieder. Der Tilgungszuschuss steht deshalb zusaetzlich in der
        Bezeichnung, dem einzigen Textfeld, das ViVi auch zeigt und zurueckliefert. */
@@ -813,6 +816,15 @@ function ausVivi(paket, kontext) {
     const rate = zahl(f.fixed_monthly_rate);
     if ((tilg == null || tilg === 0) && rate != null && rate > 0 && betrag > 0 && zins != null) tilg = rund(rate * 12 / betrag * 100 - zins, 3);
     if (tilg != null && !f.is_repayment_substitute) setze(k + 't', rund(tilg, 3), q);
+    /* v5830 · Testreihe A 03.12.2026 (Hannover, D II Tilgungsaussetzung): die Darlehensart kam nicht zurück. DealPilot
+       behielt „Annuität“ mit 2 % Tilgung, ViVi führte Tilgungsersatz. Zurückgelesen wird die Art nur, wo ViVi sie
+       eindeutig sagt: Tilgungsersatz -> Tilgungsaussetzung (die Tilgung setzt calc.js dann selbst auf 0), „KfW“ in der
+       Bezeichnung -> KfW (nachVivi schreibt es seit v5830 hinein, die Notiz gibt ViVi nicht zurück), Darlehen I ohne
+       Tilgungsersatz -> Annuität (Darlehen I kennt nur diese zwei). Bei Darlehen II ohne KfW-Kennung bleibt die Art
+       stehen: Annuität und KfW sind in ViVi nicht zu unterscheiden, ein falsches Feld wäre gesperrt überschrieben. */
+    if (f.is_repayment_substitute === true) setze(k + '_type', 'tilgungsaussetzung', q);
+    else if (k === 'd2' && /(^|[^a-z])kfw([^a-z]|$)/i.test(String(f.name || ''))) setze('d2_type', 'kfw', q);
+    else if (k === 'd1' && f.is_repayment_substitute === false) setze('d1_type', 'annuitaet', q);
     let bind = zahl(f.fixed_interest_period);
     if (bind == null && isoDatum(f.fixed_interest_end_date) && isoDatum(f.financing_start_date)) {
       bind = Math.round((new Date(isoDatum(f.fixed_interest_end_date)) - new Date(isoDatum(f.financing_start_date))) / (365.25 * 24 * 3600 * 1000));

@@ -625,8 +625,49 @@ export function zinssatzFuerObjekt(deps, ags, obj = {}) {
       return ts.length && ts.every((t) => t && t > _st);
     }));
   }
-  const w = waehle(zweige, obj, { nachStichtag: _nach });
+  /* ══ v5830 · GEBIETSGRUPPEN (Berlin) ═══════════════════════════════════
+     Berlin fuehrt den MFH-Zins in sechs Saetzen je Gebietsgruppe (mfh_city,
+     mfh_nord, ...). Die Saetze tragen `geltungsbereich.gebietsgruppe`; die
+     Zweigwahl kennt die Gruppe nicht und nahm den gesperrten Altsatz `mfh`
+     (Testreihe A 03.12.2026: Stufe D fuer jedes Berliner MFH). Hier wird die
+     Gruppe zur Art zusammengefasst, gewaehlt wird wie immer, und der Sieger
+     wird ueber die Gebietsgruppe des Objekts (lib/gebietsgruppe.js, Ortsteil
+     -> Tabelle 1 des Ausschusses) wieder aufgeloest. Ohne Gruppe: Rueckfrage,
+     nie eine geratene Gruppe. */
+  const _gg = new Map();   /* zweig -> { gruppe, basis } */
+  for (const s of saetze) {
+    const g = s && s.geltungsbereich && s.geltungsbereich.gebietsgruppe;
+    if (!g || !s.zweig || _gg.has(s.zweig)) continue;
+    const z = String(s.zweig);
+    const basis = z.endsWith('_' + g) ? z.slice(0, -(g.length + 1)) : z;
+    _gg.set(s.zweig, { gruppe: String(g).toLowerCase(), basis });
+  }
+  let zweigeW = zweige;
+  if (_gg.size) {
+    const basen = new Set([..._gg.values()].map((x) => x.basis));
+    zweigeW = [...new Set(zweige.map((z) => (_gg.has(z) ? _gg.get(z).basis : z)))];
+    if (_nach) for (const b of basen) {
+      const alle = [..._gg.entries()].filter(([, v]) => v.basis === b).map(([k]) => k);
+      if (alle.length && alle.every((k) => _nach.has(k))) _nach.add(b); else _nach.delete(b);
+    }
+  }
+  const w = waehle(zweigeW, obj, { nachStichtag: _nach });
   if (!w.zweig) return { verfuegbar: false, ...w };
+  if (_gg.size && [..._gg.values()].some((v) => v.basis === w.zweig)) {
+    const gruppen = [...new Set([..._gg.values()].filter((v) => v.basis === w.zweig).map((v) => v.gruppe))];
+    const og = obj.gebietsgruppe ? String(obj.gebietsgruppe).toLowerCase().trim() : null;
+    const treffer = og ? [..._gg.entries()].find(([, v]) => v.basis === w.zweig && v.gruppe === og) : null;
+    if (!treffer) {
+      return { verfuegbar: false, rueckfrage: 'gebietsgruppe', fehlt: obj.gebietsgruppe_fehlt || 'gebietsgruppe',
+        zweig: w.zweig, auswahl: gruppen,
+        hinweis: obj.gebietsgruppe_hinweis
+          || ('Der Gutachterausschuss führt den Liegenschaftszinssatz für diese Objektart je Gebietsgruppe ('
+            + gruppen.length + ' Gruppen, zugeordnet nach Ortsteil). Der Ortsteil des Objekts ließ sich nicht '
+            + 'bestimmen, deshalb wird keine Gruppe angenommen.') };
+    }
+    w.zweig = treffer[0];
+    w.begruendung = (w.begruendung ? w.begruendung + ' · ' : '') + 'Gebietsgruppe ' + treffer[1].gruppe;
+  }
 
   /* Lage: führt der Ausschuss mehrere Sätze zu DIESEM Zweig, entscheidet
      sie — und ohne sie wird gefragt, nicht geraten. */

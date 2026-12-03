@@ -409,7 +409,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 22,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 22; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 22; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "suedost",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {
@@ -885,7 +887,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 11,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 11; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 11; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "suedwest",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {
@@ -1433,7 +1437,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 26,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 26; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 26; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "nord",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {
@@ -1934,7 +1940,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 14,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 14; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 14; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "city",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {
@@ -2426,7 +2434,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 15,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 15; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 15; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "ost",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {
@@ -2898,7 +2908,9 @@
    ],
    "ortsteile_schluessel": "[Ortsteilname nach Tabelle 1 des Dokuments, Stadtlage Ost/West]. Die Stadtlage wird für die Baujahreskorrektur 1973–1990 gebraucht.",
    "ortsteile_anzahl": 10,
-   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 10; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert."
+   "ortsteile_hinweis": "Tabelle 1 (S. 4-7) ordnet jeden Ortsteil genau einer Gebietsgruppe zu. Insgesamt 98 Zeilen gelesen, davon diese 10; die Quersumme über alle sechs Gebietsgruppen (City 14 · Nord 26 · Südost 22 · Ost 15 · Südwest 11 · West 10 = 98) stimmt mit der Zeilenzahl. Eine Zeile trägt im Dokument ein Sternchen — „(West-Staaken)*\" in der Gebietsgruppe West — und ist ein historischer Ortsteil; die Fußnote dazu wurde nicht mitgelesen. Die Schreibweise „Tiergarten-Süd\" weicht vom amtlichen Ortsteilnamen „Tiergarten\" ab; sie steht so im Dokument und wurde NICHT stillschweigend korrigiert.",
+   "gebietsgruppe": "west",
+   "gebietsgruppe_zuordnung": "lib/data/be-gebietsgruppen.json (Tabelle 1 des Dokuments, Ortsteil -> Gebietsgruppe)"
   },
   "belege": [
    {

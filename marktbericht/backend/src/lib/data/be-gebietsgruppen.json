@@ -1,0 +1,730 @@
+{
+  "_zweck": "Zuordnung Ortsteil → Gebietsgruppe, Altbezirk und Stadtlage für die Liegenschaftszinssätze des Gutachterausschusses Berlin (Zweige mfh_city, mfh_nord, mfh_ost, mfh_suedost, mfh_suedwest, mfh_west). Gelesen von lib/gebietsgruppe.js.",
+  "ags": "11000000",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
+  "quellen": [
+    {
+      "jahrgang": 2026,
+      "stichtag": "2025-12-31",
+      "fundstelle": "Abschnitt 2.4.1 „Regionale Einteilung der Ortsteile“, Tabelle 1, S. 5–8",
+      "quelle_url": "https://www.berlin.de/gutachterausschuss/_assets/amarktinformationen/adaten-zur-wertermittlung/05-02-010-2600.pdf",
+      "dokumentstand": "Stand: 30.10.2026 (Fußzeile)"
+    },
+    {
+      "jahrgang": 2025,
+      "stichtag": "2024-12-31",
+      "fundstelle": "Abschnitt 2.4.1, Tabelle 1",
+      "quelle_url": "https://www.berlin.de/gutachterausschuss/_assets/amarktinformationen/adaten-zur-wertermittlung/05-02-010-2500.pdf",
+      "dokumentstand": "Stand 09.09.2025 (Fußzeile)"
+    }
+  ],
+  "gleich_in_beiden_jahrgaengen": "Am 03.12.2026 beide Tabellen Zeile für Zeile verglichen (98 Zeilen, 0 Abweichungen in Bezirk, Altbezirk, Gebietsgruppe, Stadtlage).",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_hinweis": "Nutzungsbestimmungen des Ausschusses (berlin.de/gutachterausschuss/marktinformationen/artikel.163608.php): Datenlizenz Deutschland Zero 2.0 seit 01.03.2025. Keine Namensnennung verlangt.",
+  "gelesen": "2026-12-03 (pdftotext -raw, Zeilen gegen das Seitenbild der Tabelle gelesen)",
+  "ortsteil_dienst": {
+    "zweck": "Der Ortsteil zur Koordinate kommt aus dem amtlichen ALKIS-Ortsteildienst des Landes Berlin, nicht aus der Geokodierung (die liefert in Berlin oft den Bezirk).",
+    "url": "https://gdi.berlin.de/services/wms/alkis_ortsteile",
+    "layer": "ortsteile",
+    "lizenz": "dl-de/zero-2-0 (Capabilities, <Fees>)",
+    "gemessen": "03.12.2026: 97 Ortsteile im Dienst. Abgeglichen mit Tabelle 1: „Tiergarten“ (ALKIS) heißt im Dokument „Tiergarten-Süd“, „West-Staaken“ führt ALKIS nicht."
+  },
+  "namensgleich": {
+    "Tiergarten": {
+      "wie": "Tiergarten-Süd",
+      "grund": "ALKIS-Name des Ortsteils, den Tabelle 1 als „Tiergarten-Süd“ führt. Alle Ortsteile des Altbezirks Tiergarten stehen in der Gebietsgruppe City, Stadtlage West."
+    }
+  },
+  "stadtlage_mehrdeutig": {
+    "Staaken": "Tabelle 1 teilt Staaken: Staaken mit Stadtlage West, „(West-Staaken)*“ mit Stadtlage Ost. Der Ortsteildienst unterscheidet beide nicht. Die Gebietsgruppe (West) steht fest, die Stadtlage nur dort, wo sie nicht zählt (Baujahre außerhalb 1973 bis 1990)."
+  },
+  "ortsteile": [
+    {
+      "ortsteil": "Mitte",
+      "bezirk": "Mitte",
+      "altbezirk": "Mitte",
+      "gebietsgruppe": "city",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Moabit",
+      "bezirk": "Mitte",
+      "altbezirk": "Tiergarten",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Hansaviertel",
+      "bezirk": "Mitte",
+      "altbezirk": "Tiergarten",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Tiergarten-Süd",
+      "bezirk": "Mitte",
+      "altbezirk": "Tiergarten",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Wedding",
+      "bezirk": "Mitte",
+      "altbezirk": "Wedding",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Gesundbrunnen",
+      "bezirk": "Mitte",
+      "altbezirk": "Wedding",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Friedrichshain",
+      "bezirk": "Friedrichshain-Kreuzberg",
+      "altbezirk": "Friedrichshain",
+      "gebietsgruppe": "city",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Kreuzberg",
+      "bezirk": "Friedrichshain-Kreuzberg",
+      "altbezirk": "Kreuzberg",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Prenzlauer Berg",
+      "bezirk": "Pankow",
+      "altbezirk": "Prenzlauer Berg",
+      "gebietsgruppe": "city",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Weißensee",
+      "bezirk": "Pankow",
+      "altbezirk": "Weißensee",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Blankenburg",
+      "bezirk": "Pankow",
+      "altbezirk": "Weißensee",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Heinersdorf",
+      "bezirk": "Pankow",
+      "altbezirk": "Weißensee",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Karow",
+      "bezirk": "Pankow",
+      "altbezirk": "Weißensee",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Stadtrandsiedlung Malchow",
+      "bezirk": "Pankow",
+      "altbezirk": "Weißensee",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Pankow",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Blankenfelde",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Buch",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Französisch Buchholz",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Niederschönhausen",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Rosenthal",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Wilhelmsruh",
+      "bezirk": "Pankow",
+      "altbezirk": "Pankow",
+      "gebietsgruppe": "nord",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Charlottenburg",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Charlottenburg",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Westend",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Charlottenburg",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Charlottenburg-Nord",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Charlottenburg",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Wilmersdorf",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Wilmersdorf",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Schmargendorf",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Wilmersdorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Grunewald",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Wilmersdorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Halensee",
+      "bezirk": "Charlottenburg-Wilmersdorf",
+      "altbezirk": "Wilmersdorf",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Spandau",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Haselhorst",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Siemensstadt",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Staaken",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Gatow",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Kladow",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Hakenfelde",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Falkenhagener Feld",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Wilhelmstadt",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "West-Staaken",
+      "bezirk": "Spandau",
+      "altbezirk": "Spandau",
+      "gebietsgruppe": "west",
+      "stadtlage": "ost",
+      "hinweis": "Im Dokument als „(West-Staaken)*“ geführt: Teil des Ortsteils Staaken mit Stadtlage Ost. ALKIS kennt West-Staaken nicht als eigenen Ortsteil."
+    },
+    {
+      "ortsteil": "Steglitz",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Steglitz",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Lichterfelde",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Steglitz",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Lankwitz",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Steglitz",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Zehlendorf",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Zehlendorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Dahlem",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Zehlendorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Nikolassee",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Zehlendorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Wannsee",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Zehlendorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Schlachtensee",
+      "bezirk": "Steglitz-Zehlendorf",
+      "altbezirk": "Zehlendorf",
+      "gebietsgruppe": "suedwest",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Schöneberg",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Schöneberg",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Friedenau",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Schöneberg",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Tempelhof",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Tempelhof",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Mariendorf",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Tempelhof",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Marienfelde",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Tempelhof",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Lichtenrade",
+      "bezirk": "Tempelhof-Schöneberg",
+      "altbezirk": "Tempelhof",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Neukölln",
+      "bezirk": "Neukölln",
+      "altbezirk": "Neukölln",
+      "gebietsgruppe": "city",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Britz",
+      "bezirk": "Neukölln",
+      "altbezirk": "Neukölln",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Buckow",
+      "bezirk": "Neukölln",
+      "altbezirk": "Neukölln",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Rudow",
+      "bezirk": "Neukölln",
+      "altbezirk": "Neukölln",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Gropiusstadt",
+      "bezirk": "Neukölln",
+      "altbezirk": "Neukölln",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Alt-Treptow",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Plänterwald",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Baumschulenweg",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Johannisthal",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Niederschöneweide",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Altglienicke",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Adlershof",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Bohnsdorf",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Treptow",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Oberschöneweide",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Köpenick",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Friedrichshagen",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Rahnsdorf",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Grünau",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Müggelheim",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Schmöckwitz",
+      "bezirk": "Treptow-Köpenick",
+      "altbezirk": "Köpenick",
+      "gebietsgruppe": "suedost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Marzahn",
+      "bezirk": "Marzahn-Hellersdorf",
+      "altbezirk": "Marzahn",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Biesdorf",
+      "bezirk": "Marzahn-Hellersdorf",
+      "altbezirk": "Marzahn",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Kaulsdorf",
+      "bezirk": "Marzahn-Hellersdorf",
+      "altbezirk": "Hellersdorf",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Mahlsdorf",
+      "bezirk": "Marzahn-Hellersdorf",
+      "altbezirk": "Hellersdorf",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Hellersdorf",
+      "bezirk": "Marzahn-Hellersdorf",
+      "altbezirk": "Hellersdorf",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Friedrichsfelde",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Lichtenberg",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Karlshorst",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Lichtenberg",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Lichtenberg",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Lichtenberg",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Fennpfuhl",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Lichtenberg",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Rummelsburg",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Lichtenberg",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Falkenberg",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Hohenschönhausen",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Malchow",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Hohenschönhausen",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Wartenberg",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Hohenschönhausen",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Neu-Hohenschönhausen",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Hohenschönhausen",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Alt-Hohenschönhausen",
+      "bezirk": "Lichtenberg",
+      "altbezirk": "Hohenschönhausen",
+      "gebietsgruppe": "ost",
+      "stadtlage": "ost"
+    },
+    {
+      "ortsteil": "Reinickendorf",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Tegel",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Konradshöhe",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Heiligensee",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Frohnau",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Hermsdorf",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Waidmannslust",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Lübars",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Wittenau",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Märkisches Viertel",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    },
+    {
+      "ortsteil": "Borsigwalde",
+      "bezirk": "Reinickendorf",
+      "altbezirk": "Reinickendorf",
+      "gebietsgruppe": "nord",
+      "stadtlage": "west"
+    }
+  ]
+}

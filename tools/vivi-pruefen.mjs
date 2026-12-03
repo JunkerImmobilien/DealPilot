@@ -1861,5 +1861,31 @@ kopf('T3 v5350t3 Darlehen II tilgungsfrei mit Zuschuss als Notiz, künftige Staf
   ok(ids1.einheiten.e0 && ids1.einheiten.e0.index === null, 'VH8 Gegenprobe Import EFH mit 1 Einheit: Haus ohne Index wie bisher');
 }
 
+kopf('DA  v5830 Darlehensart zurück (Testreihe A, Hannover: D II Tilgungsaussetzung blieb „Annuität“)');
+{
+  const fin = (id, name, f) => Object.assign({ id, name, financing_type: id === 'f1' ? 'primary' : 'parallel', financing_start_date: '2026-04-01',
+    financing_amount: 400000, interest_rate: 3.8, is_savings_plan: false, is_repayment_substitute: false, initial_repayment: 2 }, f);
+  const aus = (d) => mapping.ausVivi({ projekt: { id: 'p' }, einheiten: [], mietverhaeltnisse: [], darlehen: d }, { vivi_ids: { darlehen: { d1: 'f1', d2: 'f2' } } }).felder;
+  const F1 = aus([fin('f1', 'Darlehen I Sparkasse'), fin('f2', 'Darlehen II Bank', { is_repayment_substitute: true, initial_repayment: null })]);
+  ok(F1.d2_type && F1.d2_type.wert === 'tilgungsaussetzung' && !F1.d2t, 'DA1 D II Tilgungsersatz -> d2_type tilgungsaussetzung, keine Tilgung zurück (' + JSON.stringify(F1.d2_type) + ')');
+  ok(F1.d1_type && F1.d1_type.wert === 'annuitaet' && F1.d1t && F1.d1t.wert === 2, 'DA2 D I ohne Tilgungsersatz -> annuitaet, Tilgung 2 %');
+  const F2 = aus([fin('f1', 'Darlehen I Bank', { is_repayment_substitute: true, initial_repayment: null }), fin('f2', 'Darlehen II Sparkasse (KfW)')]);
+  ok(F2.d1_type && F2.d1_type.wert === 'tilgungsaussetzung', 'DA3 D I Tilgungsersatz -> tilgungsaussetzung');
+  ok(F2.d2_type && F2.d2_type.wert === 'kfw' && F2.d2t && F2.d2t.wert === 2, 'DA4 D II „(KfW)“ in der Bezeichnung -> kfw, Tilgung 2 %');
+  const F3 = aus([fin('f1', 'Darlehen I'), fin('f2', 'Darlehen II Volksbank')]);
+  ok(!F3.d2_type && F3.d2t && F3.d2t.wert === 2, 'DA5 D II ohne Tilgungsersatz und ohne KfW: Art bleibt stehen (Annuität/KfW in ViVi nicht unterscheidbar), Tilgung zurück');
+  ok(!aus([fin('f1', 'Darlehen I'), fin('f2', 'Darlehen II Bankfwx')]).d2_type, 'DA6 „kfw“ nur als eigenes Wort (Bankfwx ist keine KfW)');
+  const basisK = { objart: 'ETW', str: 'A', hnr: '1', plz: '33607', ort: 'B', kp: 300000, wirtschaftlicher_uebergang: '2025-04-01', nkm: 950, wfl: 70,
+    d1: 200000, d1z: 3.5, d1t: 2, d1_type: 'annuitaet', d2_enabled: true, d2: 50000, d2z: 2.1, d2t: 3, d2_type: 'kfw', d2_inst: 'Sparkasse' };
+  const pDK = mapping.nachVivi(basisK, {});
+  const d2b = (pDK.darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(/\(KfW\)$/.test(d2b.name || ''), 'DA7 Hinweg: KfW-Darlehen trägt „(KfW)“ in der Bezeichnung (' + d2b.name + ')');
+  const d2bK = (mapping.nachVivi(Object.assign({}, basisK, { d2_inst: 'KfW' }), {}).darlehen.find((x) => x.schluessel === 'd2') || {}).body || {};
+  ok(!/\(KfW\)/.test(d2bK.name || '') && /KfW/.test(d2bK.name || ''), 'DA8 Bank heißt schon KfW: kein doppeltes „(KfW)“ (' + d2bK.name + ')');
+  const rund2 = aus([fin('f1', 'Darlehen I'), Object.assign(fin('f2', d2b.name), { is_repayment_substitute: !!d2b.is_repayment_substitute })]);
+  ok(rund2.d2_type && rund2.d2_type.wert === 'kfw', 'DA9 Rundweg KfW: hin mit „(KfW)“, zurück als kfw');
+  ok(!mapping.nachVivi(basisK, {}).darlehen.some((x) => x.schluessel === 'd1' && /KfW/.test(x.body.name)), 'DA10 Gegenprobe: Darlehen I (Annuität) bekommt kein „(KfW)“');
+}
+
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
 process.exit(rot ? 1 : 0);
