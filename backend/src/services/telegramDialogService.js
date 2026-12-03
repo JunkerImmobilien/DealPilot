@@ -88,7 +88,7 @@ function standSatz(erfasstAm, alterMin, geaendertSeitdem) {
  */
 /* ══ v5950 · Steckbrief je Objekt (Objektnummer, Status mit den Worten der App, Datum, Art, Flaeche).
    Marcel 03.12.2026: eine Rueckfrage „Objekt 23 oder Objekt 2“ ist nicht zu beantworten. */
-const STATUS_TEXT = { bestand: 'Gewonnen, im Bestand', verloren: 'Verloren', in_pruefung: 'In Prüfung (Ankauf)' };
+const STATUS_TEXT = { bestand: 'Gewonnen · im Bestand', verloren: 'Verloren', in_pruefung: 'In Prüfung (Ankauf)' };
 const _wahr = (v) => v === true || v === 'true';
 function _statusVon(d) {
   if (_wahr(d && d._deal_lost)) return 'verloren';
