@@ -132,10 +132,23 @@
       var sm = zusatz.querySelector('summary');
       if (sm) { sm.tabIndex = -1; sm.addEventListener('click', function (e) { e.preventDefault(); }); }
     }
+    /* einbettung-dc-3 · Marcel 03.12.2026 „die kompakte Karte … ein bisschen kompakter“: NUR in der Einbettung
+       (html.dp-dc-kompakt, gesetzt von dealcheck-einbettung.js). Objekt trägt nur die Grundfelder (PLZ neben Objektart,
+       Kaufpreis und Kaltmiete, Baujahr und Wohnfläche), Straße, Zustand und Hausgeld wandern in den Reiter Optional.
+       Elemente werden verschoben, nicht neu gebaut, alle IDs bleiben. Startseite und Haus-Check-Seite unverändert. */
+    var extra = null;
+    if (document.documentElement.classList.contains('dp-dc-kompakt')) {
+      var art = obj && obj.querySelector('.dk-art'), zst = obj && obj.querySelector('.dk-zst'), hg = obj && obj.querySelector('.dk-hg');
+      if (str && str.parentNode === adr) adr.removeChild(str);
+      if (art) { art.style.gridColumn = 'auto'; if (ort && ort.parentNode === adr) adr.insertBefore(art, ort); else adr.appendChild(art); }
+      extra = el('div', 'rt-adr rt-kompakt-opt');
+      [str, zst, hg].forEach(function (x) { if (x) { x.style.gridColumn = 'auto'; extra.appendChild(x); } });
+      if (str) str.style.gridColumn = '1 / -1';
+    }
     reiter(vorn, los, [
-      { titel: 'Objekt', pflicht: true, hinweis: 'Pflicht sind PLZ, Kaufpreis und Kaltmiete. Genauer mit Adresse, Baujahr und Fläche.', knoten: [adr, haupt, obj] },
+      { titel: 'Objekt', pflicht: true, hinweis: extra ? 'Pflicht sind PLZ, Kaufpreis und Kaltmiete.' : 'Pflicht sind PLZ, Kaufpreis und Kaltmiete. Genauer mit Adresse, Baujahr und Fläche.', knoten: [adr, haupt, obj] },
       { titel: 'Finanzierung', knoten: [bind] },
-      { titel: 'Optional', optional: true, knoten: [zusatz] }
+      { titel: 'Optional', optional: true, knoten: [extra, zusatz] }
     ], 'Eingaben Deal-Check');
     if (mehr && !mehr.querySelector('input')) mehr.parentNode.removeChild(mehr);
     return true;

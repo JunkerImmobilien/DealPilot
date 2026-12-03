@@ -20,6 +20,9 @@
       mit nkm Vermieten, mit wfl/bj ohne nkm Selbst nutzen, oder
       #dealcheck&modus=selbst. Sonst Vermieten.
    Keine Besucherzählung, keine Pop-ups (die Seite lädt dp2.js nicht).
+   6. einbettung-dc-3 (03.12.2026): kompakte Reiter (html.dp-dc-kompakt,
+      dealcheck-reiter.js), Musterwerte als echte Werte, Hinweis mit
+      „Deal prüfen“ oben, dp:fokus markiert den Musterwert.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -35,6 +38,8 @@
   if (!imRahmen || !erlaubt(eltern)) eltern = null;
 
   document.documentElement.classList.add('dp-dc-einbettung');
+  /* einbettung-dc-3 · kompakte Reiter (dealcheck-reiter.js liest die Klasse, deshalb hier im Kopf vor allen Karten-Skripten) */
+  document.documentElement.classList.add('dp-dc-kompakt');
   window._dpDcEinbettung = true;
 
   /* 3 · Herkunft */
@@ -53,6 +58,47 @@
       if (b) { if (b.getAttribute('aria-selected') !== 'true') b.click(); return; }
       if (n++ < 80) setTimeout(reiter, 150);
     })();
+  }
+
+  /* 6 · einbettung-dc-3 · Marcel 03.12.2026: „die Karte dann auch mit den Grundfeldern einfach grob vorbelegen. Dann kann
+     man einfach auf Deal prüfen klicken. Und dass das irgendwie oben drinne steht.“
+     Vorbelegung mit MUSTERWERTEN (Memory platzhalter-nur-muster: PLZ 12345, keine echte Anschrift), als echte Werte, damit
+     „Deal prüfen“ sofort rechnet. Nur ohne Vorbelegung per Link (#dealcheck&…) und nur in leere Felder, Kaufpreis und
+     Kaltmiete stehen schon als Startwerte der Karte (dp2-dealcheck.js 150.000 / 950). Gerechnet wird mit den Kernen der
+     Karte, hier wird nur eingetragen. Oben steht ein Hinweis mit Knopf, der denselben Startknopf (#dkDreh) drückt. */
+  var MUSTER_I = [['dcPlz', '12345'], ['dcArt', 'ETW'], ['dcBj', '1975'], ['dcWfl', '75']];
+  var MUSTER_S = [['egPlz', '12345']];   /* Selbst nutzen: Kaufpreis, Wohnfläche und Baujahr hat die Karte schon */
+  function eintragen(liste) {
+    var alle = true;
+    liste.forEach(function (x) {
+      var e = document.getElementById(x[0]); if (!e) { alle = false; return; }
+      if (e._dpMuster || String(e.value || '').trim()) { e._dpMuster = true; return; }
+      if (e.tagName === 'SELECT' && !e.querySelector('option[value="' + x[1] + '"]')) { alle = false; return; }
+      e.value = x[1]; e._dpMuster = true;
+      e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    return alle;
+  }
+  function hinweisOben(text) {
+    var vorn = document.getElementById('dkVorn'), box = vorn && vorn.querySelector('.rt-box'), los = document.getElementById('dkDreh');
+    if (!box || !los) return false;
+    if (document.getElementById('dpEbOben')) return true;
+    var d = document.createElement('div'); d.className = 'eb-oben'; d.id = 'dpEbOben';
+    d.innerHTML = '<p>' + text + '</p>'
+      + '<button type="button" class="eb-los">Deal prüfen <span aria-hidden="true">→</span></button>';
+    d.querySelector('button').addEventListener('click', function () { los.click(); });
+    box.parentNode.insertBefore(d, box);
+    return true;
+  }
+  if (!p) {
+    var mn = 0;
+    (function muster() {
+      var a = eintragen(MUSTER_I), b = eintragen(MUSTER_S), c = hinweisOben('<b>Beispiel ist eingetragen.</b> Direkt prüfen oder eigene Zahlen eintragen.');
+      if ((a && b && c) || mn++ > 80) return;
+      setTimeout(muster, 150);
+    })();
+  } else {
+    var hn = 0; (function oben() { if (!hinweisOben('<b>Deine Werte sind eingetragen.</b> Direkt prüfen oder Zahlen ändern.') && hn++ < 80) setTimeout(oben, 150); })();
   }
 
   /* 4 · Absprünge: alles außerhalb der Karte in neuem Fenster */
@@ -108,6 +154,9 @@
     /* nach Drehen, „Mehr anzeigen“ und Reiterwechsel zweimal nachmessen, vor und nach der Animation */
     document.addEventListener('click', function () { setTimeout(bald, 60); setTimeout(bald, 750); }, true);
     document.addEventListener('transitionend', bald, true);
+    /* einbettung-dc-3 · Reiterwechsel per Pfeiltaste (ohne Klick) und „Mehr anzeigen“ melden ebenfalls neu */
+    document.addEventListener('keydown', function () { setTimeout(bald, 60); }, true);
+    document.addEventListener('toggle', bald, true);
     setInterval(bald, 1500);   /* Rückfall, falls ein Umbau ohne Größenänderung des body die Höhe verschiebt */
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
@@ -127,6 +176,8 @@
     }
     var z = leer || erstes; if (!z) return;
     try { z.focus({ preventScroll: true }); } catch (x) { z.focus(); }
+    /* einbettung-dc-3 · steht ein Musterwert drin, ist er markiert: Tippen ersetzt ihn, Enter prüft sofort */
+    try { if (z.value && z.select) z.select(); } catch (x) {}
   }
   window.addEventListener('message', function (ev) {
     if (ev.origin !== eltern || !ev.data || ev.data.type !== 'dp:fokus') return;
