@@ -8418,6 +8418,7 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
     if(ht){ if(s==null){ht.textContent='';} else { ht.textContent=tl(s); ht.style.color=th(s); } }
     var hs=document.getElementById('qb-hstat'); var stEl=document.getElementById('sb-status');
     if(hs && stEl){ var raw=(stEl.textContent||'').split('\u00b7').pop().trim(); hs.textContent=raw||'PRE-FLIGHT'; }
+    try{ if(window._qcFlachMalen) window._qcFlachMalen(); }catch(e){}   /* qc-score-1: flache Karte wie im Reiter Bewertung */
     maybeAutopass(s);
     if(_sbObs){ try{ _sbObs.observe(sb,{subtree:true,childList:true,characterData:true}); }catch(e){} } /* v893m-paintloop */
   }
@@ -8455,6 +8456,106 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
 })();
 </script>
 
+<!-- qc-score-1 · Marcel 03.12.2026: „Überarbeite bitte auch die Quick-Check-Karte oben, den Deal-Score, und lass ihn
+     anzeigen wie im Tab Bewertung, also flacher und schmal.“
+     GEMESSEN vorher: #qb-bp (Kopfband, Ring 128 px, fünf Balken, Kennzahlenreihe, Pass-Abriss mit QR) war bei
+     1280 px 409 px hoch, bei 390 px 547 px. Der QR füllt sich seit v3231 nie mehr (Teilen raus), der Abriss zeigte
+     nur noch „QR nach Score“.
+     JETZT: dieselbe Bauart wie die Score-Karten im Reiter Bewertung (js/dpsh-score-hero.js, .dpz-karte/.dpz-band/
+     .dpz-ring/.dpz-pill/.dpz-kz/.dpz-bar). Das iframe erbt nichts, deshalb stehen die Regeln hier noch einmal,
+     auf #qb-flach begrenzt (Quelle: dpsh-score-hero.js Z. 737-757). Ring, Stufe und fünf Teilscores in EINER Zeile,
+     je Teilscore die zugehörige Kennzahl darunter. Gerechnet wird nichts Neues: die Werte kommen aus #sb-num,
+     #sub-*-v und #kpi-* (DealScore.computeFromKpis, unverändert), das Wort aus ScoreTier.stufe().
+     #qb-bp bleibt im DOM (paint() schreibt weiter hinein, messe-drehbuch.js zeigt #score-block), nur unsichtbar.
+     Die Werte gehen zusätzlich per postMessage an die Haupt-App (qc-live-score), die sie in der Seitenleiste
+     bzw. am Handy in einer festen Leiste zeigt (qc-bridge.js) - ein sticky im iframe kann nicht kleben, das
+     iframe ist so hoch wie sein Inhalt und rollt nie selbst. -->
+<style id="qb-flach-stil">
+#score-block #qb-bp{ display:none !important; }
+#qb-flach{background:#fff;border:1px solid #e6dfcf;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);min-width:0;font-family:"Inter",system-ui,sans-serif;color:#1d1c1a;margin:0}
+#qb-flach .dpz-band{height:4px;background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f))}
+#qb-flach .qbf-pad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 22px;align-items:center;padding:12px 18px 14px}
+#qb-flach .dpz-score{display:flex;gap:12px;align-items:center;min-width:0}
+#qb-flach .dpz-ring{width:64px;height:64px;flex:0 0 auto;position:relative}
+#qb-flach .dpz-ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+#qb-flach .dpz-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 22px/1 "Space Grotesk",sans-serif;color:#1d1c1a}
+#qb-flach .qbf-lbl{font:600 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8a8272;margin:0 0 5px;white-space:nowrap}
+#qb-flach .dpz-h3{font:600 16px/1.2 "Space Grotesk",sans-serif;margin:0;color:#1d1c1a;white-space:nowrap}
+#qb-flach .qbf-wert{font:600 12px/1 "JetBrains Mono",monospace;color:#6b6356;margin-left:4px}
+#qb-flach .dpz-pill{display:inline-block;font:700 10px/1 "JetBrains Mono",monospace;letter-spacing:.08em;padding:4px 8px;border-radius:999px;margin-top:5px}
+#qb-flach .dpz-g{background:rgba(63,165,108,.12);color:#2d7d52}
+#qb-flach .dpz-o{background:#FBF6E9;color:var(--wl-b8932f, #b8932f);border:1px solid #eee6d3}
+#qb-flach .dpz-r{background:rgba(184,98,92,.12);color:#B8625C}
+#qb-flach .dpz-x{background:#F3EFE6;color:#8a8378;border:1px solid #E6E0D3}
+#qb-flach .dpz-kat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 18px;min-width:0}
+#qb-flach .dpz-kz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:baseline;margin:0;min-width:0}
+#qb-flach .dpz-t{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qb-flach .dpz-p{font:600 12px/1 "JetBrains Mono",monospace;white-space:nowrap}
+#qb-flach .dpz-bar{grid-column:1/-1;height:6px;border-radius:5px;background:#f0ece3;overflow:hidden}
+#qb-flach .dpz-bar i{display:block;height:100%;border-radius:5px;transition:width .4s ease}
+#qb-flach .dpz-m{grid-column:1/-1;font-size:11.5px;color:#6b6356;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qb-flach .dpz-m b{color:#1d1c1a;font-weight:600}
+@media(max-width:900px){ #qb-flach .qbf-pad{grid-template-columns:1fr} #qb-flach .dpz-kat{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(max-width:560px){
+  #qb-flach .qbf-pad{padding:10px 12px 12px;gap:8px}
+  #qb-flach .dpz-ring{width:52px;height:52px} #qb-flach .dpz-n{font-size:19px}
+  #qb-flach .dpz-kat{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+  #qb-flach .dpz-t{font-size:12px}
+}
+</style>
+<script id="qb-flach-js">
+(function(){
+  'use strict';
+  var TEILE=[['rendite','Rendite','kpi-nmr','Nettomietrendite'],['cashflow','Cashflow','kpi-cf','Cashflow/Mo'],['ltv','LTV','kpi-ltv','LTV'],
+             ['risiko','Risiko','kpi-dscr','DSCR'],['potenzial','Potenzial','kpi-wp','Wertpuffer']];
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function num(el){ if(!el)return null; var t=(el.textContent||'').replace(/\s/g,''); if(t===''||t==='-'||t==='\u2013'||t==='\u2014')return null; var m=t.match(/-?\d+/); if(!m)return null; var n=parseInt(m[0],10); return isNaN(n)?null:n; }
+  function kpiText(id){ var e=document.getElementById(id), v=e?e.querySelector('.v'):null, t=v?(v.textContent||'').trim():''; return (t&&t!=='-'&&t!=='\u2013')?t:'\u2014'; }
+  function farbe(s){ return s>=70?'#3FA56C':s>=50?((window._qcGold&&window._qcGold('--gold','#C9A84C'))||'var(--wl-c9a84c, #C9A84C)'):'#B8625C'; }
+  function kl(s){ return s==null?'x':s>=70?'g':s>=50?'o':'r'; }
+  function stufe(s){
+    if(s==null) return {wort:'Offen',versal:'OFFEN'};
+    if(window.ScoreTier&&ScoreTier.stufe){ var st=ScoreTier.stufe(s); return {wort:st.wort,versal:st.versal}; }
+    var v=s>=85?'SEHR GUT':s>=70?'GUT':s>=50?'SOLIDE':s>=35?'SCHWACH':'KRITISCH'; return {wort:v.charAt(0)+v.slice(1).toLowerCase(),versal:v};
+  }
+  function ring(s){
+    var r=44,u=2*Math.PI*r,dd=s==null?0:u*Math.max(0,Math.min(100,s))/100;
+    return '<div class="dpz-ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="'+r+'" fill="none" stroke="#f0ece3" stroke-width="9"/>'+
+      (s==null?'':'<circle cx="52" cy="52" r="'+r+'" fill="none" stroke="'+farbe(s)+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dd.toFixed(1)+' '+u.toFixed(1)+'"/>')+
+      '</svg><div class="dpz-n">'+(s==null?'\u2013':s)+'</div></div>';
+  }
+  var _letzt='';
+  function malen(){
+    var sb=document.getElementById('score-block'); if(!sb) return;
+    var box=document.getElementById('qb-flach');
+    if(!box){ box=document.createElement('div'); box.id='qb-flach'; box.className='dpz-karte'; sb.insertBefore(box, sb.firstChild); }
+    var s=num(document.getElementById('sb-num')), st=stufe(s);
+    var teile=TEILE.map(function(t){ var v=num(document.getElementById('sub-'+t[0]+'-v')); return {k:t[0],name:t[1],score:v,kpiName:t[3],kpi:kpiText(t[2])}; });
+    var sig=JSON.stringify([s,teile]); if(sig===_letzt && box.firstChild) return; _letzt=sig;
+    box.innerHTML='<div class="dpz-band"></div><div class="qbf-pad">'+
+      '<div class="dpz-score">'+ring(s)+'<div><div class="qbf-lbl">Quick Boarding \u00b7 DealPilot Score</div>'+
+        '<h3 class="dpz-h3">'+esc(st.wort)+(s==null?'':' <span class="qbf-wert">'+s+' / 100</span>')+'</h3>'+
+        '<span class="dpz-pill dpz-'+kl(s)+'">'+esc(st.versal)+'</span></div></div>'+
+      '<div class="dpz-kat">'+teile.map(function(t){
+        return '<div class="dpz-kz" data-teil="'+t.k+'"><span class="dpz-t">'+esc(t.name)+'</span><span class="dpz-p">'+(t.score==null?'\u2013':t.score+' / 100')+'</span>'+
+          '<span class="dpz-bar"><i style="width:'+(t.score==null?0:Math.max(0,Math.min(100,t.score)))+'%;background:'+(t.score==null?'transparent':farbe(t.score))+'"></i></span>'+
+          '<span class="dpz-m">'+esc(t.kpiName)+' <b>'+esc(t.kpi)+'</b></span></div>';
+      }).join('')+'</div></div>';
+    /* An die Haupt-App: nur an dieselbe Herkunft, nur wenn eingebettet. */
+    try{
+      if(window.parent && window.parent!==window){
+        window.parent.postMessage({source:'dp-qc',type:'qc-live-score',score:s,wort:st.wort,versal:st.versal,
+          teile:teile.map(function(t){return {k:t.k,name:t.name,score:t.score,kpiName:t.kpiName,kpi:t.kpi};})}, location.origin);
+      }
+    }catch(e){}
+  }
+  window._qcFlachMalen=malen;
+  /* Die Haupt-App fragt nach dem Stand (z. B. nach dem Neuladen der Seitenleiste). */
+  window.addEventListener('message',function(ev){ var d=ev.data; if(!d||d.source!=='dp-app'||d.type!=='qc-live-score-frage') return; if(ev.origin!==location.origin) return; _letzt=''; malen(); });
+  function boot(){ if(!document.getElementById('score-block')) return setTimeout(boot,150); malen(); }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
 <style id="qb-pfbar-fix">/* v705: weisser Kasten wieder rechtsbuendig (QR war frueher der Schieber) */
 #qc7-sources .dp-pf-rz{margin-left:auto !important}</style>
 <style id="qb-sticky-fix">/* v708: Quickboarding-Karte scrollt normal mit (kein Kleben) */

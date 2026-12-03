@@ -32,7 +32,7 @@
      quickcheck-app.html am Browser-Cache vorbeikommt. Das qcpm-Overlay
      (ab Zeile ~348), auf das sich der Nicht-anfassen-Vermerk in
      CLAUDE.md bezieht, ist unberuehrt. */
-  var IFRAME_SRC = 'quickcheck-app.html?v=qc-v5600g'; /* v5600g: Käuferprovision aus dem Exposé; v5540d10: Mietspiegel endet, Ersatz aus Angebotsmieten als Ersatz benannt (D10); v5470d4: Objektfläche und Wohnungen an die Mietkette (eine Regel im Backend), Ersatz-Hinweis ab 180 m², Wohnungen bei der Übernahme (D4); v5460q4: Modernisierungspunkte (eigene, Zustand, Ableitung) wirken auf die Miete der Naeherung (Q4); v5450d3: ZFH, Wohnungen bei ZFH/DHH/EFH, Miete je Wohnung (D3); v5440q2c: Cashflow-null-Preis mit Nebenkosten je Kandidat (GNotKG); v5440q2b: Modernisierungspunkte x von 20 mit Satz, neutraler Ring; v5440q2: Cashflow-null-Preis aus der echten Rechnung (EK fest, Zins nach Beleihung); v5190m1a: Neuvermietung ohne Bremse Markt nach Abschlag bzw. Vergleichsmiete der Wohnung x 1,2; v5160v1l: Urteil ohne Gedankenstrich; v5150qq6: Eigennutzer-Umschalter ausgebaut; v5140a: Mietpotenzial-Balken mit Vergleichsmiete und Neuvermietung der Kette; v5140: Mietkette wie App (Mietspiegel bzw. Naeherung oberer Wert, Neuvermietung x1,10/x1,20), Karte Miete; v5130: Eigennutzer-Kern und gnotkg.js im Quick-Check (Vorschau eigennutzer); v4720: Deal Score ueber js/qc-score-weg.js (gemeinsam mit dem Deal-Check der Landing); v4015b: Lageklasse-Ziel bricht in der Zelle um; v4015a: Bewertung ohne Gedankenstrich, Lageklasse eine Zeile; v4000: Optik wie Reiter Objekt, Partikel weg, Abrufen ohne Pille, Kennzahlen unter den Balken (Handy), PLZ/Ort wie im Objekt; v4015: Bewertung am Handy kompakt (Urteil, Pruefsteine, Spannenbalken); v3985: Platzhalter Musterstadt, Komma in der Uebernahmeliste (F16, F26); v3978: MFH ohne Hausgeld, Bewirtschaftung nach Anlage 3 (F2);  v3660f: Zustand aus den QC-Fotos, Annahme im Pruefstein; v3670: Angesetzte Miete getrennt nach Wohnung und Zusatzeinnahmen; v3660: Zustand stuetzt die Restnutzungsdauer, Bezug im Ergebnis; v3641: keine echte Strasse/PLZ als Platzhalter */ /* v3410: Schluesselfeld Radius 2 px; v3370: Schluesselfeld 16 px auf dem Handy; v3358: Messkabine - Schliessen-Knopf, Schluesselfeld, 16 px auf dem Handy, Inter; v3356a: Satz ueber der 120-%-Grenze; v3356: Mietpruefung - Vergleichsmiete mit Abschlag, Maximum-Balken, Neubau, neutrale Anbieter; v3354a: Gold der Rueckfrage als Whitelabel-Token; v3354: Miete ueber Markt ohne Risiko-Behauptung, obere Spanne und 120-%-Grenze; v3353: Quellen nachholen ohne neuen Vorgang, Barcode raus; v3352: Stellplatz/Kueche einzeln, Marktmiete nur auf Rueckfrage, Hausgeld-Anteil in Euro; v3349c: Zins folgt der Beleihung des Quick-Checks; v3349b: Mieten-Einzelposten beim Speichern; v3349: Import-Reste ins Speichern-Fenster (nicht angehakt); v3339: Leerstand aus den Einstellungen wie im Objekt, Garagen der Mieterliste als Einzelposten; v3299a: Logo-Groesse Schiene, eigene Flaeche ohne Kontrastzahl; v3299: logo-kontrast.js + Partnername statt DealPilot; v3266: mietpotenzial-kern.js (Hinweis Speicherverbot, DealPilot-Naeherung); v3223: pilot-tower (W-4 Einstellung); v3222: zusammengefuehrt (W-4 pilot-tower, W-17 deal-kpis); v3215: deal-kpis.js-Buster (W-17, weitere Darlehen; im Quick-Check ohne Wirkung); v3201c: nachgemessen; v3201: Optik wie Reiter Objekt/Miete; v3199: N128 Zusatzdaten (QcApp const), Flugzeug aus; v3177: Passwortfeld raus (Browser schrieb die E-Mail in Sanierung); v3098: Marktbewertung meldet Kontingent sichtbar; v3096: zweite Stufe Zielkaufpreis zurueck in der Karte; v3088: Notar/Grundbuch nach GNotKG; v3087: Kaufnebenkosten Notar 1,0, Sonstige nur selbst gesetzt */   /* v3081: Bewertung in einer Karte; v3075: Zustand, Sanierung, Mietpotenzial (P1); v3043: Abschlag-Deckelung */
+  var IFRAME_SRC = 'quickcheck-app.html?v=qc-score-1'; /* qc-score-1: flache Score-Karte wie im Reiter Bewertung, Live-Werte an die Seitenleiste; v5600g: Käuferprovision aus dem Exposé; v5540d10: Mietspiegel endet, Ersatz aus Angebotsmieten als Ersatz benannt (D10); v5470d4: Objektfläche und Wohnungen an die Mietkette (eine Regel im Backend), Ersatz-Hinweis ab 180 m², Wohnungen bei der Übernahme (D4); v5460q4: Modernisierungspunkte (eigene, Zustand, Ableitung) wirken auf die Miete der Naeherung (Q4); v5450d3: ZFH, Wohnungen bei ZFH/DHH/EFH, Miete je Wohnung (D3); v5440q2c: Cashflow-null-Preis mit Nebenkosten je Kandidat (GNotKG); v5440q2b: Modernisierungspunkte x von 20 mit Satz, neutraler Ring; v5440q2: Cashflow-null-Preis aus der echten Rechnung (EK fest, Zins nach Beleihung); v5190m1a: Neuvermietung ohne Bremse Markt nach Abschlag bzw. Vergleichsmiete der Wohnung x 1,2; v5160v1l: Urteil ohne Gedankenstrich; v5150qq6: Eigennutzer-Umschalter ausgebaut; v5140a: Mietpotenzial-Balken mit Vergleichsmiete und Neuvermietung der Kette; v5140: Mietkette wie App (Mietspiegel bzw. Naeherung oberer Wert, Neuvermietung x1,10/x1,20), Karte Miete; v5130: Eigennutzer-Kern und gnotkg.js im Quick-Check (Vorschau eigennutzer); v4720: Deal Score ueber js/qc-score-weg.js (gemeinsam mit dem Deal-Check der Landing); v4015b: Lageklasse-Ziel bricht in der Zelle um; v4015a: Bewertung ohne Gedankenstrich, Lageklasse eine Zeile; v4000: Optik wie Reiter Objekt, Partikel weg, Abrufen ohne Pille, Kennzahlen unter den Balken (Handy), PLZ/Ort wie im Objekt; v4015: Bewertung am Handy kompakt (Urteil, Pruefsteine, Spannenbalken); v3985: Platzhalter Musterstadt, Komma in der Uebernahmeliste (F16, F26); v3978: MFH ohne Hausgeld, Bewirtschaftung nach Anlage 3 (F2);  v3660f: Zustand aus den QC-Fotos, Annahme im Pruefstein; v3670: Angesetzte Miete getrennt nach Wohnung und Zusatzeinnahmen; v3660: Zustand stuetzt die Restnutzungsdauer, Bezug im Ergebnis; v3641: keine echte Strasse/PLZ als Platzhalter */ /* v3410: Schluesselfeld Radius 2 px; v3370: Schluesselfeld 16 px auf dem Handy; v3358: Messkabine - Schliessen-Knopf, Schluesselfeld, 16 px auf dem Handy, Inter; v3356a: Satz ueber der 120-%-Grenze; v3356: Mietpruefung - Vergleichsmiete mit Abschlag, Maximum-Balken, Neubau, neutrale Anbieter; v3354a: Gold der Rueckfrage als Whitelabel-Token; v3354: Miete ueber Markt ohne Risiko-Behauptung, obere Spanne und 120-%-Grenze; v3353: Quellen nachholen ohne neuen Vorgang, Barcode raus; v3352: Stellplatz/Kueche einzeln, Marktmiete nur auf Rueckfrage, Hausgeld-Anteil in Euro; v3349c: Zins folgt der Beleihung des Quick-Checks; v3349b: Mieten-Einzelposten beim Speichern; v3349: Import-Reste ins Speichern-Fenster (nicht angehakt); v3339: Leerstand aus den Einstellungen wie im Objekt, Garagen der Mieterliste als Einzelposten; v3299a: Logo-Groesse Schiene, eigene Flaeche ohne Kontrastzahl; v3299: logo-kontrast.js + Partnername statt DealPilot; v3266: mietpotenzial-kern.js (Hinweis Speicherverbot, DealPilot-Naeherung); v3223: pilot-tower (W-4 Einstellung); v3222: zusammengefuehrt (W-4 pilot-tower, W-17 deal-kpis); v3215: deal-kpis.js-Buster (W-17, weitere Darlehen; im Quick-Check ohne Wirkung); v3201c: nachgemessen; v3201: Optik wie Reiter Objekt/Miete; v3199: N128 Zusatzdaten (QcApp const), Flugzeug aus; v3177: Passwortfeld raus (Browser schrieb die E-Mail in Sanierung); v3098: Marktbewertung meldet Kontingent sichtbar; v3096: zweite Stufe Zielkaufpreis zurueck in der Karte; v3088: Notar/Grundbuch nach GNotKG; v3087: Kaufnebenkosten Notar 1,0, Sonstige nur selbst gesetzt */   /* v3081: Bewertung in einer Karte; v3075: Zustand, Sanierung, Mietpotenzial (P1); v3043: Abschlag-Deckelung */
   // qb-buffer: Zwischenspeicher-Pass. Score erreichbar -> Snapshot -> EIN Pass (debounced),
   //   ohne echtes Objekt (object_id NULL). 'Als Objekt speichern' legt erst dann ein Portfolio-Objekt an.
   var _bufState = { code:null, timer:0, lastSig:'', busy:false };
@@ -566,6 +566,152 @@
       _closeSaveOverlay();
     };
   }
+
+  /* ═══ qc-score-1 · DIE KENNZAHLEN BLEIBEN SICHTBAR ═══════════════════════
+     Marcel 03.12.2026: „Vielleicht kann man die Werte dann auch links in der Menüleiste anzeigen, weil wenn man
+     Werte ändert, muss man immer wieder hoch scrollen.“
+     Das iframe meldet bei jedem Neuzeichnen seiner Score-Karte (quickcheck-app.html #qb-flach) den Stand:
+     {source:'dp-qc', type:'qc-live-score', score, wort, versal, teile:[{k,name,score,kpiName,kpi}]}.
+     Angenommen wird die Nachricht nur von DIESEM iframe und derselben Herkunft.
+     - Mit sichtbarer Seitenleiste (.dpl-schiene ab 1025 px) zeigt der Score-Block dort (#hdr-badges) die
+       Quick-Check-Werte, in derselben Bauart wie der DealPilot Score (v5750, .scores.sc-basis) und ebenso
+       zuklappbar. updHeaderBadges() (calc.js) lässt den Block in Ruhe, solange body.qc-live-score steht.
+     - Ohne Seitenleiste (Handy, klassische Ansicht) erscheint eine feste, flache Leiste unter dem Kopf, sobald
+       die Karte aus dem Bild gerollt ist. Ein sticky im iframe klebt nicht: das iframe ist so hoch wie sein
+       Inhalt, gerollt wird .main-col.
+     - Beim Verlassen des Quick-Checks (ui.js exitQuickCheckMode → _dpQcLiveEnde) zeigt die Seitenleiste wieder
+       den Objekt-Score. Der Hintergrund-Score des Objekts wird im Quick Boarding nie gezeigt (v3061). */
+  var _live = null;
+  function _liveEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function _liveTier(s) { return s >= 70 ? 'green' : s >= 50 ? 'gold' : 'red'; }
+  function _liveSchieneSichtbar() {
+    var box = document.getElementById('hdr-badges');
+    var sch = box && box.closest('.dpl-schiene');
+    if (!sch) return false;
+    var r = sch.getBoundingClientRect();
+    if (r.width < 120 || r.height < 120) return false;
+    if (sch.hasAttribute('data-dpl-oben-im-fluss')) return false;   /* schmale Breiten: Score-Teil dort ausgeblendet */
+    return true;
+  }
+  function _liveSchiene(d) {
+    var box = document.getElementById('hdr-badges');
+    if (!box) return false;
+    var s = d.score, tier = _liveTier(s);
+    var fill = tier === 'green' ? '#5ed992' : tier === 'gold' ? 'var(--wl-e8cc7a, #E8CC7A)' : '#B8625C';
+    var teile = (d.teile || []).map(function (t) {
+      var n = _liveEsc(t.name) + ' \u00b7 ' + _liveEsc(t.kpi);
+      if (t.score == null) return '<div class="sc-teil" title="' + _liveEsc(t.name + ': offen') + '"><span class="sc-teil-n">' + n + '</span><span class="sc-teil-v">\u2013</span></div>';
+      var gs = Math.round(Number(t.score) || 0);
+      return '<div class="sc-teil tier-' + _liveTier(gs) + '" title="' + _liveEsc(t.name + ' ' + gs + '/100 \u00b7 ' + t.kpiName + ' ' + t.kpi) + '"><span class="sc-teil-n">' + n + '</span><span class="sc-teil-v">' + gs + '</span>' +
+        '<span class="sc-teil-bar"><i style="width:' + Math.max(0, Math.min(100, gs)) + '%"></i></span></div>';
+    }).join('');
+    box.innerHTML =
+      '<div class="scores tier-' + tier + ' sc-basis sc-qc-live" title="Quick-Check Score (live)">' +
+        '<div class="sc-main sc-tier-' + tier + '"><div class="si">' +
+          '<div class="sc-donut-wrap"><div class="sc-donut" style="background:conic-gradient(' + fill + ' 0% ' + s + '%,rgba(255,255,255,0.10) ' + s + '% 100%)"><span>' + s + '</span></div>' +
+          '<span class="sc-grade">' + _liveEsc(d.wort) + '</span></div>' +
+          '<div class="sc-info"><div class="sc-l"><span>Quick-Check Score</span></div><div class="sc-v">' + _liveEsc(d.wort) + '</div></div>' +
+        '</div></div>' +
+        '<div class="sc-pill sc-pill-zwei tier-' + tier + '" title="Quick-Check Score ' + s + '/100">' +
+          '<div class="sc-pill-l"><span>LIVE \u00b7 BESTANDTEILE</span></div>' +
+          '<div class="sc-pill-v">' + s + '<span class="sc-pill-v-max">/100</span></div>' +
+          '<div class="sc-pill-sub">' + _liveEsc(d.wort) + '</div>' +
+          (teile ? '<div class="sc-pill-teile">' + teile + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    try { if (typeof window._dpScoreZuklappen === 'function') window._dpScoreZuklappen(box); } catch (e) {}
+    return true;
+  }
+  function _liveLeisteEl() {
+    var el = document.getElementById('qc-live-leiste');
+    if (el) return el;
+    if (!document.getElementById('qc-live-leiste-stil')) {
+      var st = document.createElement('style'); st.id = 'qc-live-leiste-stil';
+      st.textContent =
+        '#qc-live-leiste{position:fixed;z-index:60;display:none;align-items:center;gap:10px;padding:7px 12px;' +
+          'background:#050505;color:#f6f2e8;border-radius:0 0 12px 12px;box-shadow:0 6px 18px rgba(0,0,0,.22);' +
+          'font:500 12px/1.2 "Inter",system-ui,sans-serif;cursor:pointer;overflow:hidden;white-space:nowrap}' +
+        '#qc-live-leiste.an{display:flex}' +
+        /* Seitenleiste: der Score-Teil, den v3061 im Quick Boarding ausblendet, kommt mit den Live-Werten zurück */
+        'body.qc-standalone-active.qc-live-score .dpl-teil-score{display:block !important}' +
+        '#qc-live-leiste .ql-n{font:700 18px/1 "Space Grotesk",sans-serif}' +
+        '#qc-live-leiste .ql-w{font:700 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;padding:4px 7px;border-radius:999px}' +
+        '#qc-live-leiste .ql-green{background:rgba(63,165,108,.2);color:#7fd9a5}' +
+        '#qc-live-leiste .ql-gold{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 22%, transparent);color:var(--wl-e8cc7a, #E8CC7A)}' +
+        '#qc-live-leiste .ql-red{background:rgba(216,86,76,.2);color:#f0a59d}' +
+        '#qc-live-leiste .ql-k{display:flex;gap:12px;overflow:hidden;min-width:0}' +
+        '#qc-live-leiste .ql-k span{color:rgba(255,255,255,.55);font:600 9.5px/1 "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase}' +
+        '#qc-live-leiste .ql-k b{display:block;margin-top:3px;color:#f6f2e8;font:700 12.5px/1 "Space Grotesk",sans-serif;text-transform:none;letter-spacing:0}';
+      document.head.appendChild(st);
+    }
+    el = document.createElement('div'); el.id = 'qc-live-leiste';
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', 'Quick-Check Score, zur Karte springen');
+    el.onclick = function () { try { var c = _frame && _frame.contentDocument && _frame.contentDocument.getElementById('qb-flach'); if (c) _frame.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} };
+    document.body.appendChild(el);
+    return el;
+  }
+  function _liveLeisteMalen(d) {
+    var el = _liveLeisteEl(), tier = _liveTier(d.score);
+    var kz = { cashflow: 'CF', rendite: 'NMR', ltv: 'LTV', risiko: 'DSCR', potenzial: 'Puffer' };
+    el.innerHTML = '<span class="ql-n">' + d.score + '</span><span class="ql-w ql-' + tier + '">' + _liveEsc(d.versal) + '</span>' +
+      '<span class="ql-k">' + ['cashflow', 'rendite', 'ltv', 'risiko', 'potenzial'].map(function (k) {
+        var t = (d.teile || []).filter(function (x) { return x.k === k; })[0]; if (!t) return '';
+        return '<span>' + kz[k] + '<b>' + _liveEsc(t.kpi) + '</b></span>';
+      }).join('') + '</span>';
+  }
+  /* Feste Leiste: nur ohne Seitenleiste und nur, wenn die Karte im iframe aus dem Bild ist. */
+  function _liveLeisteLage() {
+    var el = document.getElementById('qc-live-leiste');
+    if (!el) return;
+    var an = false;
+    try {
+      if (_live && _live.score != null && document.body.classList.contains('qc-standalone-active') && !_liveSchieneSichtbar() && _frame) {
+        var fr = _frame.getBoundingClientRect();
+        var c = _frame.contentDocument && _frame.contentDocument.getElementById('qb-flach');
+        var unten = c ? fr.top + c.getBoundingClientRect().bottom : fr.top;
+        var hdr = document.querySelector('header.hdr'), oben = 0;
+        if (hdr) { var hr = hdr.getBoundingClientRect(); if (hr.height > 0 && hr.bottom > 0) oben = Math.round(hr.bottom); }
+        var host = document.getElementById('qc-tab-host') || _frame;
+        var hb = host.getBoundingClientRect();
+        if (unten < oben + 4 && fr.bottom > oben + 60) {
+          an = true;
+          el.style.top = oben + 'px';
+          el.style.left = Math.max(0, Math.round(hb.left)) + 'px';
+          el.style.width = Math.round(Math.min(hb.width, window.innerWidth)) + 'px';
+        }
+      }
+    } catch (e) {}
+    el.classList.toggle('an', an);
+  }
+  function _liveAnwenden() {
+    var d = _live;
+    var aktiv = !!(d && d.score != null && document.body.classList.contains('qc-standalone-active'));
+    document.body.classList.toggle('qc-live-score', aktiv);
+    if (!aktiv) { _liveLeisteLage(); return; }
+    _liveSchiene(d);
+    _liveLeisteMalen(d);
+    _liveLeisteLage();
+  }
+  function _liveNachricht(ev) {
+    var d = ev.data;
+    if (!d || d.source !== 'dp-qc' || d.type !== 'qc-live-score') return;
+    if (ev.origin !== window.location.origin) return;
+    if (!_frame || ev.source !== _frame.contentWindow) return;
+    var s = (typeof d.score === 'number' && isFinite(d.score)) ? Math.round(d.score) : null;
+    _live = { score: s, wort: String(d.wort || ''), versal: String(d.versal || ''), teile: Array.isArray(d.teile) ? d.teile.slice(0, 5) : [] };
+    _liveAnwenden();
+  }
+  window.addEventListener('message', _liveNachricht);
+  window.addEventListener('scroll', function () { if (_live) _liveLeisteLage(); }, { capture: true, passive: true });
+  window.addEventListener('resize', function () { if (_live) _liveAnwenden(); });
+  window._dpQcLiveAktiv = function () { return document.body.classList.contains('qc-live-score') && document.body.classList.contains('qc-standalone-active'); };
+  window._dpQcLiveEnde = function () {
+    _live = null;
+    document.body.classList.remove('qc-live-score');
+    var el = document.getElementById('qc-live-leiste'); if (el) el.classList.remove('an');
+    try { if (typeof window.updHeaderBadges === 'function') window.updHeaderBadges(); else if (typeof updHeaderBadges === 'function') updHeaderBadges(); } catch (e) {}
+  };
 
   window.addEventListener('message', function (ev) {
     var d = ev.data;
