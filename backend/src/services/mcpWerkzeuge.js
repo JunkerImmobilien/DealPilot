@@ -20,7 +20,7 @@
  *       schnellcheck         Deal-Check aus Eckdaten ohne Speichern (flowBerechnung.ergebnisBauen)
  *       was_waere_wenn       ein gespeichertes Objekt mit geändertem Preis, Miete, Zins … ohne Speichern
  *       steuer_je_jahr       Steuerwerte je Jahr (dieselbe Abfrage wie der Co-Pilot, routes/ai.js)
- *       ablage_liste / ablage_datei_link   Unterlagen-Ablage lesen, Datei als kurzlebiger Link
+ *       ablage_liste / ablage_datei_link   Unterlagen-Ablage lesen; Dateien selbst nur in DealPilot (v5900, Datenschutz)
  *       pdf_erstellen        die PDFs der App über den PDF-Dienst (einheitliche Dokumente und Profi-Bericht,
  *                            NIE das alte jsPDF-Design), Rückgabe als Link, 15 Minuten gültig
  *       dealpilot_copilot    Frage an den Co-Piloten der App (Tageslimit und KI-Deckel wie dort)
@@ -172,15 +172,23 @@ async function ablage_liste(ctx, a) {
     hinweis: zeilen.length > 300 ? 'Nur die ersten 300 Dateien.' : undefined };
 }
 
+/* v5900 · Marcel 03.12.2026: „dass die Dokumente erst personenbezogene Daten geschwärzt werden“. Bis v5890 legte dieses
+   Werkzeug die Datei als Link ab (GET /mcp/datei/:token, 15 Minuten, ohne Anmeldung). Gemessen: der Link ist ein
+   Inhaber-Link ohne Sitzung - wer ihn hat, lädt die Datei, auch Claude selbst mit einem Abruf-Werkzeug. Damit ginge
+   ein Mietvertrag oder Kontoauszug ungeschwärzt an Anthropic, und einen PDF- oder Bild-Inhalt kann der Server nicht
+   zuverlässig schwärzen. Deshalb liefert das Werkzeug nur noch Name, Ordner, Art, Jahr und Datum; geöffnet wird die
+   Datei in DealPilot mit der Sitzung des Nutzers. (pdf_erstellen bleibt: das sind die eigenen Auswertungen des Nutzers.) */
 async function ablage_datei_link(ctx, a) {
   const id = String((a || {}).datei_id || '');
   if (!UUID.test(id)) return { ok: false, hinweis: 'datei_id fehlt (aus ablage_liste).' };
   const ablage = require('./dateiAblage');
-  const x = await ablage.holen(ctx.userId, id);
-  if (!x) return { ok: false, gefunden: false, hinweis: 'Datei nicht gefunden.' };
-  const dl = downloadAblegen(ctx.userId, x.puffer, x.zeile.name, x.zeile.mime);
-  return { ok: true, name: x.zeile.name, link: ctx.basis + '/mcp/datei/' + dl.token, gueltig_bis: dl.gueltig_bis,
-    hinweis: 'Gib dem Nutzer den Link. Er gilt 15 Minuten und nur einmal pro Sitzung des Servers.' };
+  const z = (await ablage.liste(ctx.userId)).find((x) => String(x.id) === id);
+  if (!z) return { ok: false, gefunden: false, hinweis: 'Datei nicht gefunden.' };
+  return { ok: true, name: z.name, ordner: z.ordner, art: z.mime || null, jahr: z.jahr || null, objekt: z.objekt_name || null,
+    groesse_kb: z.groesse ? Math.round(z.groesse / 1024) : null, abgelegt: z.created_at, link: null,
+    hinweis: 'Aus Datenschutzgründen gibt DealPilot Dateien der Ablage nicht über Claude heraus (sie können personenbezogene '
+      + 'Daten enthalten). Sag dem Nutzer, dass er die Datei in DealPilot öffnet: im Fenster zum Einlesen von Unterlagen, Reiter Ablage, '
+      + 'Ordner und Name wie oben. Inhalte der Unterlagen liefert objekt_unterlagen (Personendaten als Platzhalter).' };
 }
 
 /* PDF: NUR die einheitlichen Dokumente (DpDokumente) und der Profi-Bericht - nie das alte jsPDF-Design,
@@ -271,10 +279,10 @@ const EIGENE = [
       + 'Erhaltung, Ergebnis V+V, dazu die aus Belegen oder Bescheinigungen angesetzten Werte und die Belege der Ablage. Keine Steuerberatung.',
     parameter: { type: 'object', properties: { id: OBJEKT_ID }, required: ['id'], additionalProperties: false } },
   { name: 'ablage_liste', stufe: 'lesen', fn: ablage_liste, titel: 'Unterlagen-Ablage',
-    beschreibung: 'Die Dateien der Unterlagen-Ablage (Ordner, Name, Steuerjahr, Größe), für ein Objekt (id) oder alle. Inhalte liefert ablage_datei_link.',
+    beschreibung: 'Die Dateien der Unterlagen-Ablage (Ordner, Name, Steuerjahr, Größe), für ein Objekt (id) oder alle. Geöffnet werden Dateien in DealPilot (ablage_datei_link sagt wo).',
     parameter: { type: 'object', properties: { id: OBJEKT_ID }, additionalProperties: false } },
   { name: 'ablage_datei_link', stufe: 'lesen', fn: ablage_datei_link, titel: 'Datei aus der Ablage',
-    beschreibung: 'Ein Download-Link (15 Minuten) für eine Datei der Ablage.',
+    beschreibung: 'Angaben zu einer Datei der Ablage (Name, Ordner, Art, Jahr) und wo der Nutzer sie in DealPilot öffnet. Die Datei selbst gibt DealPilot aus Datenschutzgründen nicht an Claude heraus.',
     parameter: { type: 'object', properties: { datei_id: { type: 'string', description: 'id aus ablage_liste' } },
       required: ['datei_id'], additionalProperties: false } },
   { name: 'pdf_erstellen', stufe: 'lesen', fn: pdf_erstellen, titel: 'PDF erstellen',

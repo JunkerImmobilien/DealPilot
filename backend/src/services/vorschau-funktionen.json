@@ -136,7 +136,7 @@
       "schluessel": "mcp",
       "bezeichnung": "DealPilot für Claude (MCP-Connector)",
       "seit": "v5860",
-      "beschreibung": "Remote-MCP-Server unter /mcp mit Anmeldung über OAuth (routes/mcpServer.js, services/mcpZugang.js, services/mcpWerkzeuge.js): Claude liest Objekte, Kennzahlen, Portfolio, Steuer und Ablage, rechnet Schnellchecks, legt Objekte an, ändert Felder, erzeugt PDFs und ruft nach Bestätigung Marktberichte ab. Zustimmung in der App (mcp-verbinden.html, /api/v1/mcp-zugaenge), Einstellungen › Konto › „Mit Claude verbunden“ (js/mcp-apps.js). Marcel 03.12.2026: „setz das um … mit allem, was geht“; auf Prod zuerst nur Admin und Freigabeliste.",
+      "beschreibung": "Remote-MCP-Server unter /mcp mit Anmeldung über OAuth (routes/mcpServer.js, services/mcpZugang.js, services/mcpWerkzeuge.js): Claude liest Objekte, Kennzahlen, Portfolio, Steuer und Ablage, rechnet Schnellchecks, legt Objekte an, ändert Felder, erzeugt PDFs und ruft nach Bestätigung Marktberichte ab. Zustimmung in der App (mcp-verbinden.html, /api/v1/mcp-zugaenge), Einstellungen › Konto › „Mit Claude verbunden“ (js/mcp-apps.js). Marcel 03.12.2026: „setz das um … mit allem, was geht“; auf Prod zuerst nur Admin und Freigabeliste. v5900: Rechte je Plan-Merkmal mcp_lesen/mcp_schreiben/mcp_pdf (Migration 140, services/mcpRechte.js, Hilfe und Pakete immer), Hub-Werkzeuge hub_… im selben Connector nach der Liste des Hubs (services/mcpHub.js, HUB_MCP_SECRET, MAKLERHUB_MCP_URL, Schalter MCP_HUB_MIN_PLAN aus), Pseudonymisierung mit Rücktausch aller Ausgaben (services/mcpSchwaerzen.js, MCP_SCHWAERZEN alles|dokumente), Ablage-Dateien nicht mehr über Claude, Logo und Kontakt info@dealpilot.immo in initialize.",
       "frei_fuer": [
         "admin",
         "vorschau"

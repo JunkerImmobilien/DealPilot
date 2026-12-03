@@ -16,7 +16,10 @@
  *   POST /oauth2/token      authorization_code (PKCE S256) | refresh_token (rotierend)
  *   POST /oauth2/revoke
  *   POST /mcp               JSON-RPC 2.0, Streamable HTTP ohne Sitzung (Antwort als JSON)
- *   GET  /mcp/datei/:token  kurzlebige Downloads (PDF, Ablage), 15 Minuten
+ *   GET  /mcp/datei/:token  kurzlebige Downloads (nur PDFs aus pdf_erstellen; Ablage-Dateien seit v5900 nicht), 15 Minuten
+ *
+ * v5900 · Hub-Werkzeuge (hub_…, services/mcpHub.js), Rechte je Plan-Merkmal (services/mcpRechte.js), Pseudonymisierung
+ * mit Rücktausch (services/mcpSchwaerzen.js), Logo und Kontakt in initialize (services/mcpRpc.js).
  *
  * Vorschau-Funktion 'mcp' (services/vorschau-funktionen.json): jeder Aufruf von /mcp fragt vorschau.darf(…, 'mcp').
  * ═══════════════════════════════════════════════════════════════════════════ */
@@ -49,10 +52,15 @@ function basis(req) {
 function ipSchluessel(req) { const ip = String(req.ip || ''); return ip.indexOf(':') >= 0 ? ip.split(':').slice(0, 4).join(':') : ip; }
 
 /* ── Entdeckung ───────────────────────────────────────────────────────── */
+/* v5900 · Rechtstexte und Doku der Landing (öffentlich, eine Adresse für Prod und Staging). Bis v5890 zeigte
+   resource_documentation auf /fuer-entwickler.html - die Seite gibt es nicht. */
+const LANDING = 'https://dealpilot.immo';
+const DOKU = LANDING + '/api.html', DATENSCHUTZ = LANDING + '/datenschutz.html', AGB = LANDING + '/agb.html';
 function ressource(req, res) {
   const b = basis(req);
   res.json({ resource: b + '/mcp', authorization_servers: [b], scopes_supported: [zugang.SCOPE],
-    bearer_methods_supported: ['header'], resource_name: 'DealPilot', resource_documentation: b.replace('app.', '') + '/fuer-entwickler.html' });
+    bearer_methods_supported: ['header'], resource_name: 'DealPilot', resource_documentation: DOKU,
+    resource_policy_uri: DATENSCHUTZ, resource_tos_uri: AGB });
 }
 function autorisierungsServer(req, res) {
   const b = basis(req);
@@ -60,7 +68,8 @@ function autorisierungsServer(req, res) {
     registration_endpoint: b + '/oauth2/register', revocation_endpoint: b + '/oauth2/revoke',
     response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
-    revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: [zugang.SCOPE] });
+    revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: [zugang.SCOPE],
+    service_documentation: DOKU, op_policy_uri: DATENSCHUTZ, op_tos_uri: AGB });
 }
 router.get('/.well-known/oauth-protected-resource', ressource);
 router.get('/.well-known/oauth-protected-resource/mcp', ressource);
@@ -81,8 +90,9 @@ router.post('/oauth2/register', registrierBremse, async function (req, res) {
 
 function seiteFehler(res, text) {
   res.status(400).type('html').send('<!doctype html><meta charset="utf-8"><title>DealPilot</title>'
-    + '<body style="font-family:Inter,Arial,sans-serif;background:#050505;color:#FDFCFA;padding:40px"><h2 style="color:#C9A84C">DealPilot</h2><p>'
-    + String(text).replace(/[<>&]/g, '') + '</p></body>');
+    + '<body style="font-family:Inter,Arial,sans-serif;background:#050505;color:#FDFCFA;padding:40px">'
+    + '<h2 style="color:#C9A84C;display:flex;align-items:center;gap:10px"><img src="/assets/dp-pwa-192.png" alt="" width="36" height="36" style="border-radius:8px">DealPilot</h2><p>'
+    + String(text).replace(/[<>&]/g, '') + '</p><p style="color:#a7a195;font-size:13px">Fragen: info@dealpilot.immo</p></body>');
 }
 router.get('/oauth2/authorize', async function (req, res) {
   try {
