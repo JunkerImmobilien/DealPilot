@@ -51,6 +51,20 @@ export function klasseFinden(liste, x) {
   for (let i = 0; i < liste.length; i++) if (inKlasse(liste[i], x)) return i;
   return -1;
 }
+/* v5790 · Testreihe B (03.12.2026): Frankfurt und Bonn führen die Basistabelle je VOLLEM m² (von = bis = 63).
+   Eine Fläche mit Nachkomma (63,3 m², Mittel der Wohnungen eines MFH) fiel durch alle Klassen, der Bericht schrieb
+   „Mietspiegel endet bei 234 m²" und nahm die Angebotsmiete (Frankfurt 16,61 statt rund 9,30 €/m² Basis, der
+   Ertragswert fast verdoppelt). Beide Mietspiegel schreiben für Nachkommastellen die lineare Interpolation zwischen
+   den Nachbarzeilen vor (Frankfurt S. 10: 20,4 m² ergibt 15,07 €, Bonn Broschüre 2024 S. 10: „Interpolation").
+   Nur zwischen ZWEI vorhandenen Zeilen im Abstand 1, nie über ein Tabellenende hinaus. → { eur_qm, unten, oben } | null */
+export function basisInterpoliert(liste, x) {
+  if (!Array.isArray(liste) || x === null || !Number.isFinite(x) || x % 1 === 0) return null;
+  const a = Math.floor(x), b = Math.ceil(x);
+  const ka = liste.find((k) => num(k.von) === a && num(k.bis) === a), kb = liste.find((k) => num(k.von) === b && num(k.bis) === b);
+  const ea = ka ? num(ka.eur_qm) : null, eb = kb ? num(kb.eur_qm) : null;
+  if (ea === null || eb === null) return null;
+  return { eur_qm: ea + (eb - ea) * (x - a), unten: a, oben: b };
+}
 function klasseText(k) {
   if (!k) return '';
   if (k.label) return k.label;
@@ -452,8 +466,10 @@ function regressionRechnen(w, objekt, bj, wfl, n, hinweise) {
   else if (B && Array.isArray(B.werte)) {
     if (wflR === null) return leer(hinweise.concat('Wohnfläche fehlt, die Basismiete hängt von der Wohnfläche ab'));
     const i = klasseFinden(B.werte, wflR);
-    if (i < 0) return leer(hinweise.concat('Wohnfläche ' + zahlText(wfl, wfl % 1 ? 1 : 0) + ' m² liegt außerhalb der Basistabelle, dort endet die Rechnung'), { ende: endeKlassen(B.werte, 'wfl') });   /* D8 */
-    basis = num(B.werte[i].eur_qm); basisText = 'Basis ' + eur(basis) + ' €/m² (' + zahlText(wflR, wflR % 1 ? 1 : 0) + ' m²)';
+    const ip = i < 0 ? basisInterpoliert(B.werte, wflR) : null;   /* v5790 */
+    if (ip) { basis = runden(ip.eur_qm, 2); basisText = 'Basis ' + eur(basis) + ' €/m² (' + zahlText(wflR, 1) + ' m², linear zwischen ' + ip.unten + ' und ' + ip.oben + ' m²)'; }
+    else if (i < 0) return leer(hinweise.concat('Wohnfläche ' + zahlText(wfl, wfl % 1 ? 1 : 0) + ' m² liegt außerhalb der Basistabelle, dort endet die Rechnung'), { ende: endeKlassen(B.werte, 'wfl') });   /* D8 */
+    if (!ip) { basis = num(B.werte[i].eur_qm); basisText = 'Basis ' + eur(basis) + ' €/m² (' + zahlText(wflR, wflR % 1 ? 1 : 0) + ' m²)'; }
   }
   if (basis === null) return leer(hinweise.concat('Mietspiegel ohne Basismiete, nicht rechenbar'));
 

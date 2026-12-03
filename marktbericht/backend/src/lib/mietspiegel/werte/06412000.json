@@ -1562,10 +1562,10 @@
     "wfl": 20.4,
     "lage": "1"
    },
-   "erwartet": null,
+   "erwartet": 15.07,
    "seite": "10",
    "art": "tabellenzelle",
-   "anmerkung": "Interpolation nach S. 10 (Ergebnis dort 15,07 €) rechnet der Kern nicht, null statt Nachbarwert"
+   "anmerkung": "lineare Interpolation zwischen 20 und 21 m² wie im Anwendungsbeispiel S. 10 (Ergebnis dort 15,07 €), seit v5790"
   },
   {
    "eingabe": {
