@@ -480,13 +480,13 @@ console.log('A  v5950 Objektauswahl: Objektnummer, Status, Datum, Unterschiede �
     return { rowCount: 0, rows: [] };
   };
   const D = require(B('services/telegramDialogService.js'));
-  ok(D.objektSteckbrief(ZEILEN[0]).status_text === 'Verloren' && D.objektSteckbrief(ZEILEN[1]).status_text === 'Gewonnen, im Bestand'
+  ok(D.objektSteckbrief(ZEILEN[0]).status_text === 'Verloren' && D.objektSteckbrief(ZEILEN[1]).status_text === 'Gewonnen · im Bestand'
     && D.objektSteckbrief(ZEILEN[2]).status_text === 'In Prüfung (Ankauf)', 'Status mit den Worten der App: Verloren, Gewonnen im Bestand, In Prüfung (Ankauf)');
   ok(D.objektSteckbrief(ZEILEN[0]).objektnummer === '2026-1001' && D.objektSteckbrief(ZEILEN[0]).angelegt_am === '07.07.2026' && D.objektSteckbrief(ZEILEN[0]).baujahr === '1998',
     'Objektnummer aus seq_no, angelegt am deutsch, Baujahr ohne Tausenderpunkt');
   const kand = await BOT.kandidatenListe({ userId: 'u1' }, [ID1, ID2]);
   ok(kand.length === 2 && kand[0].nummer === 1 && kand[0].id === ID1 && kand[0].objektnummer === '2026-1001' && kand[1].objektnummer === '2026-1007', 'Kandidaten mit laufender Nummer, id und Objektnummer');
-  ok(/Status Verloren/.test(kand[0].unterscheidet_sich_in) && /Status Gewonnen, im Bestand/.test(kand[1].unterscheidet_sich_in)
+  ok(/Status Verloren/.test(kand[0].unterscheidet_sich_in) && /Status Gewonnen · im Bestand/.test(kand[1].unterscheidet_sich_in)
     && /Anzahl Marktberichte 2/.test(kand[0].unterscheidet_sich_in) && /angelegt am 07\.07\.2026/.test(kand[0].unterscheidet_sich_in)
     && !/Kaufpreis|Wohnfläche|Baujahr/.test(kand[0].unterscheidet_sich_in), 'unterscheidet_sich_in nennt nur die verschiedenen Felder (Status, Marktberichte, Datum), nicht Kaufpreis/Fläche/Baujahr');
   const gleich = D.unterschiedeSetzen([{ a: 1 }, { a: 1 }]);

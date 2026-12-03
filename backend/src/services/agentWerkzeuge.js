@@ -4243,7 +4243,7 @@ function _istPlatzhalter(s) {
 const WERKZEUGE = [
   { name: 'objekte_liste', stufe: 'lesen', fn: objekte_liste,
     beschreibung: 'Alle Objekte des Nutzers mit Nummer, Objektnummer der App (z. B. 2026-1056), Adresse, Status '
-      + '(In Prüfung (Ankauf), Gewonnen, im Bestand, Verloren), angelegt und geaendert am, Objektart, Kaufpreis, '
+      + '(In Prüfung (Ankauf), Gewonnen · im Bestand, Verloren), angelegt und geaendert am, Objektart, Kaufpreis, '
       + 'Wohnflaeche, Baujahr und Scores. Gegenueber dem Nutzer Objekte mit Objektnummer und Adresse benennen, '
       + 'bei gleicher Adresse mit Status, Datum und unterscheidet_sich_in, nie nur mit der laufenden Nummer.',
     parameter: { type: 'object', properties: {}, additionalProperties: false } },

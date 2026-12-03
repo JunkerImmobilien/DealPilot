@@ -12,13 +12,13 @@ Zwei Befunde von Marcel am Claude-Connector, beide zu „Am Markt 9, Kabelsketal
 
 - Die Mehrdeutigkeit entsteht in `agentWerkzeuge.js` `_findeObjekt` (drei Stellen, Adresse trifft mehrere Objekte gleich gut, `telegramDialogService.objektRaten` meldet `mehrdeutig`). Die Kandidaten trugen nur `{ nummer, adresse }`. Bei gleicher Adresse ist die Adresse genau das, was nicht unterscheidet, und die laufende Nummer gibt es in der App nicht.
 - `objekte_liste` lieferte je Objekt Nummer, id, Adresse, Kaufpreis und Scores, aber keine Objektnummer, keinen Status, kein Datum. `telegramDialogService.objekteListe` las die Objektnummer aus `data.seq`, die Objektnummer der App steht aber in der Spalte `objects.seq_no`, also kam dort immer `null` an.
-- Auf Prod (nur gelesen) gibt es „Am Markt 9“ zweimal: Objektnummer 2026-1002 (Verloren, angelegt 07.07.2026) und 2026-1007 (Gewonnen, im Bestand, angelegt 04.09.2026), Kaufpreis, Wohnfläche und Baujahr gleich. Der Bericht vom 03.12. (Bericht 90) lief für **2026-1002, das verlorene Objekt**.
+- Auf Prod (nur gelesen) gibt es „Am Markt 9“ zweimal: Objektnummer 2026-1002 (Verloren, angelegt 07.07.2026) und 2026-1007 (Gewonnen · im Bestand, angelegt 04.09.2026), Kaufpreis, Wohnfläche und Baujahr gleich. Der Bericht vom 03.12. (Bericht 90) lief für **2026-1002, das verlorene Objekt**.
 
 ### Änderung
 
 | Teil | Stelle |
 |---|---|
-| Steckbrief je Objekt: Objektnummer (`seq_no`), Adresse, Status mit den Worten der App (In Prüfung (Ankauf), Gewonnen, im Bestand, Verloren), angelegt am, geändert am, Objektart, Kaufpreis, Wohnfläche, Baujahr | `backend/src/services/telegramDialogService.js` `objektSteckbrief` Z. 110 (eine Stelle für Claude, Telegram-Agent und Telegram-Unterlagen) |
+| Steckbrief je Objekt: Objektnummer (`seq_no`), Adresse, Status mit den Worten der App (In Prüfung (Ankauf), Gewonnen · im Bestand, Verloren), angelegt am, geändert am, Objektart, Kaufpreis, Wohnfläche, Baujahr | `backend/src/services/telegramDialogService.js` `objektSteckbrief` Z. 110 (eine Stelle für Claude, Telegram-Agent und Telegram-Unterlagen) |
 | `unterscheidet_sich_in`: nur die Felder, die zwischen den Kandidaten verschieden sind (Status, Kaufpreis, Wohnfläche, Baujahr, Objektart, Anzahl Marktberichte, angelegt, geändert), sonst „in keinem gespeicherten Feld (vermutlich doppelt angelegt)“ | `telegramDialogService.js` `unterschiedeSetzen` Z. 135 |
 | `objekteListe` liest `seq_no`, Status und Datum | `telegramDialogService.js` Z. 165 |
 | Kandidatenliste mit Steckbrief und Zahl der Marktberichte (Historie des Objekts, 5 s Frist) an allen drei Rückfragestellen | `agentWerkzeuge.js` `kandidatenListe` Z. 4217, Aufrufe Z. 4034, 4051, 4121 |
@@ -37,13 +37,13 @@ Zwei Befunde von Marcel am Claude-Connector, beide zu „Am Markt 9, Kabelsketal
       "objektart": "ETW", "kaufpreis_eur": 132000, "wohnflaeche_m2": 118, "baujahr": "1998", "marktberichte": 2,
       "unterscheidet_sich_in": "Status Verloren, Anzahl Marktberichte 2, angelegt am 07.07.2026, zuletzt geändert 27.10.2026" },
     { "nummer": 2, "id": "aaaaaaaa-…-0002", "objektnummer": "2026-1007", "adresse": "Musterweg 3, 12345 Beispielstadt",
-      "status": "bestand", "status_text": "Gewonnen, im Bestand", "angelegt_am": "04.09.2026", "geaendert_am": "03.12.2026",
+      "status": "bestand", "status_text": "Gewonnen · im Bestand", "angelegt_am": "04.09.2026", "geaendert_am": "03.12.2026",
       "objektart": "ETW", "kaufpreis_eur": 132000, "wohnflaeche_m2": 118, "baujahr": "1998", "marktberichte": 0,
-      "unterscheidet_sich_in": "Status Gewonnen, im Bestand, Anzahl Marktberichte 0, angelegt am 04.09.2026, zuletzt geändert 03.12.2026" } ],
+      "unterscheidet_sich_in": "Status Gewonnen · im Bestand, Anzahl Marktberichte 0, angelegt am 04.09.2026, zuletzt geändert 03.12.2026" } ],
   "hinweis": "Mehrere Objekte passen. Frag zurück und nenne je Objekt die OBJEKTNUMMER (z. B. 2026-1056), den Status (status_text), angelegt am und, was es von den anderen unterscheidet (unterscheidet_sich_in). Nie nur eine laufende Nummer wie „Objekt 2“. …" }
 ```
 
-Claude fragt damit etwa: „Musterweg 3 gibt es zweimal: 2026-1001 (Verloren, angelegt 07.07.2026, 2 Marktberichte) und 2026-1007 (Gewonnen, im Bestand, angelegt 04.09.2026). Welches meinst du?“
+Claude fragt damit etwa: „Musterweg 3 gibt es zweimal: 2026-1001 (Verloren, angelegt 07.07.2026, 2 Marktberichte) und 2026-1007 (Gewonnen · im Bestand, angelegt 04.09.2026). Welches meinst du?“
 
 ## B · Falsche Zahl im Bericht: Kaufpreis je m² als „Mietniveau“
 
@@ -99,4 +99,17 @@ Nebenbefund: der Bericht lief für das verlorene Objekt 2026-1002, nicht für de
 
 ## Nachweis Staging
 
-Siehe Abschnitt „Rollout“ unten (nach dem Ausrollen ergänzt).
+Ausgerollt: `git pull --ff-only` auf Staging, `docker compose -f docker-compose.prod.yml up -d --build backend mb-backend` (Commit 213f29f81, danach v5950a für das Status-Wort, nur Backend). Beide Container tragen den neuen Stand (grep im Container).
+
+| Messung | Ergebnis |
+|---|---|
+| `tools/mcp-pruefen.mjs --live` (Staging, echte DB, öffentliche Adresse) | sauber, 217 Punkte |
+| echte Kandidatenliste auf Staging (nur lesend, Konto des Telegram-Prüfers, Adresse „Musterstr“) | 7 Kandidaten mit Objektnummer, Status, angelegt am, Zahl der Marktberichte und Unterschied, z. B. „Musterallee 16“ zweimal: 2026-1291 (Gewonnen · im Bestand, 0 Marktberichte) und 2026-1217 (In Prüfung (Ankauf), 2 Marktberichte) |
+| gespeicherte Berichte über `GET /reports/one` im mb-backend | Bericht 263 und 666: in der Datenbank steht „Mieten von 2.132 €/m²“ bzw. „Mieten um 2.370 Euro je Quadratmeter“, ausgeliefert wird der Text ohne diesen Satz. Datenbank unverändert |
+| `pruef-telegram-unterlagen.js` im Container | 57 Prüfungen, 0 fehlgeschlagen |
+| `pruef-adresssuche.js` im Container | 23 von 23 grün, „Am Markt“ bleibt mehrdeutig |
+| `pruef-aktionen.js` im Container | bricht bei „Musterstr“ mit `mehrdeutig` ab. **Nicht durch v5950:** auf dem Staging-Konto des Prüfers gibt es seit dem 22.11. sieben Muster-Adressen (Musterhof, Musterallee zweimal, Musterweg …), „Musterstr“ ist dort wirklich mehrdeutig. Der Abbruch zeigt jetzt die Kandidaten mit Objektnummer. Die Probe gehört auf eine eindeutige Adresse umgestellt, hier nicht geändert |
+
+**Staging-Abnahmepunkt, nicht gemessen:** ein neu erzeugter Bericht Stufe 2 mit Marktkontext (kostet beim Bewertungspartner rund 0,65 €). Die Nachprüfung ist am echten Satz aus Bericht 90 und an den gespeicherten Texten belegt, der Neuschreib-Lauf des Modells nicht.
+
+Prod nicht ausgerollt (Auftrag). In Prod-Datenbanken nur gelesen.
