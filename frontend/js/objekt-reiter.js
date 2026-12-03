@@ -715,6 +715,14 @@
      Quelle ist das Register (/marktbericht/quellen?plz=): je Kennzahl der
      Ausschuss, der Jahrgang und der Link — oder „fehlt" mit dem Weg. */
   var _leiste = null, _quellenLauf = 0;
+  /* v5810a · amtlicher Zins des letzten Marktberichts (Stufe A bis C), sonst null */
+  function _zinsAusBericht() {
+    try {
+      var d = window.DpWertZielbild && typeof DpWertZielbild.daten === 'function' ? DpWertZielbild.daten() : null;
+      var e = d && d.wert && d.wert.ertragswert;
+      return (e && /^[ABC]$/.test(String(e.lzs_stufe || '')) && Number(e.lzs_pct) > 0) ? e : null;
+    } catch (x) { return null; }
+  }
   async function quellen() {
     var box = $('oe-quellen'), hint = $('oe-anfragen-hint'); if (!box) return;
     var plz = _v('plz');
@@ -767,6 +775,12 @@
       var istZins = /liegenschaft|lzs/i.test(String(e.kennzahl) + e.name);
       if (istZins && zinsEigen) {
         text += ' · deine eigene Angabe' + (eigenLzs != null ? ' ' + _de(eigenLzs, 2) + ' %' : '') + ' gilt (Stufe E)';
+      } else if (istZins && _leiste && !_leiste.zins && _leiste.zinsStufe && _zinsAusBericht()) {
+        /* v5810a · Testreihe A 03.12.2026, Hamburg MFH: die Vorschau (/wertparameter/zinssatz) kennt weder Lage noch
+           Stadtteil und fiel auf Stufe D, der Stufe-3-Bericht rechnete amtlich (2,46 %, Stufe A). Die Zeile sagte trotzdem
+           „nicht für die Objektart MFH, Auffangwert“. Liegt ein Bericht mit amtlichem Zins vor, gilt er. */
+        var _zb = _zinsAusBericht();
+        text += ' · im Marktbericht amtlich gerechnet: ' + _de(_zb.lzs_pct, 2) + ' % (Stufe ' + esc(_zb.lzs_stufe) + ')';
       } else if (istZins && _leiste && !_leiste.zins && _leiste.zinsStufe) {
         text += ' · <span title="' + esc(_leiste.zinsGrund || '') + '">nicht für die Objektart ' + esc(_v('objart').toUpperCase() || '?')
               + ' — der Bericht nimmt ' + (_leiste.zinsStufe === 'N' ? 'die DealPilot-Formel (Stufe N)' : 'den gesetzlichen Auffangwert (Stufe ' + esc(_leiste.zinsStufe) + ')') + '</span>';
