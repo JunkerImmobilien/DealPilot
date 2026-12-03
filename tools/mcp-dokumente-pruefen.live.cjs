@@ -165,8 +165,8 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     ok(v2.erg.nicht_ueberschrieben && v2.erg.nicht_ueberschrieben.some((k) => k.feld === 'kp'), 'Konfliktliste im Ergebnis');
     const dat2 = await query('SELECT object_id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL', [u1]);
     ok(dat2.rows.length === 2 && dat2.rows.every((r) => r.object_id === o1), 'Originale liegen jetzt in der Ablage des Objekts');
-    ok(v2.erg.kennzahlen_neu && (v2.erg.kennzahlen_neu.score != null || v2.erg.kennzahlen_neu.cashflow_vor_steuer_monat != null || v2.erg.kennzahlen_neu.nicht_gerechnet),
-      'Kennzahlen neu gerechnet: ' + JSON.stringify(v2.erg.kennzahlen_neu).slice(0, 160));
+    ok(v2.erg.kennzahlen_neu && (v2.erg.kennzahlen_neu.score != null || (v2.erg.kennzahlen_neu.kennzahlen && v2.erg.kennzahlen_neu.kennzahlen.kaufpreis === 300000)),
+      'Kennzahlen neu gerechnet: ' + 'Kaufpreis ' + (v2.erg.kennzahlen_neu.kennzahlen || {}).kaufpreis + ', Score ' + v2.erg.kennzahlen_neu.score + (v2.erg.kennzahlen_neu.fehlt ? ' (fehlt: ' + [].concat(v2.erg.kennzahlen_neu.fehlt).join(', ') + ')' : ''));
     const v3 = await werkzeug(z1, 'einlesen_uebernehmen', { vorgang: h.erg.vorgang, ziel: o1, bestaetigt: true });
     ok(v3.erg && v3.erg.ok === false && /schon übernommen/.test(v3.erg.hinweis), 'zweite Übernahme desselben Vorgangs abgewiesen');
 

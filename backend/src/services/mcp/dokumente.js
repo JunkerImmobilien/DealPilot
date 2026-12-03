@@ -550,7 +550,7 @@ function _kennzahlen(b) {
   const pick = {};
   ['kaufpreis', 'cashflow_vor_steuer_monat', 'cashflow_nach_steuer_monat', 'bruttomietrendite_pct', 'nettomietrendite_pct', 'dscr', 'score', 'stufe', 'fehlt']
     .forEach((k) => { if (e[k] !== undefined) pick[k] = e[k]; });
-  if (e.quickcheck && typeof e.quickcheck === 'object') ['score', 'stufe'].forEach((k) => { if (pick[k] === undefined && e.quickcheck[k] !== undefined) pick[k] = e.quickcheck[k]; });
+  if (e.quickcheck && typeof e.quickcheck === 'object') ['score', 'stufe', 'fehlt'].forEach((k) => { if ((pick[k] === undefined || pick[k] === null) && e.quickcheck[k] !== undefined) pick[k] = e.quickcheck[k]; });
   if (e.kennzahlen && typeof e.kennzahlen === 'object') pick.kennzahlen = e.kennzahlen;
   return Object.keys(pick).length ? pick : e;
 }
