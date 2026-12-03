@@ -703,6 +703,11 @@ function loadData(d) {
     'darlehen_weitere',                           // v3215 W-17: weitere Darlehen (sonst erbt Objekt B die Darlehen von A)
     'd1_bank_rs', 'd1_bank_am', 'd1_bank_rate', 'd1_bind_bis', 'd2_bank_rs', 'd2_bank_am', 'd2_bank_rate', 'd2_bind_bis',   // v5440h5: Stand laut Bank (sonst erbt Objekt B den Stand von A)
     'd1_tf_mon', 'd1_kurs', 'd1_bz_frei', 'd1_bz_satz', 'd1_st_pct', 'd2_kurs', 'd2_bz_frei', 'd2_bz_satz', 'd2_st_pct', 'd2_tf_mon', 'd2_tz_pct', 'nk_gn_modus',   // v5250f2: tilgungsfrei und KfW-Zuschuss Darlehen II, Modus Notar/Grundbuch · v3992 · F6: tilgungsfrei (v3980 fehlte hier), Disagio, Bereitstellungszinsen, Sondertilgungsrecht
+    /* v5840 · Testreihe B in der App 03.12.2026: ein per API angelegtes MFH in Leipzig ohne Bodenrichtwert erbte beim
+       Laden die 1.200 €/m² des zuvor geöffneten Frankfurter Objekts und speicherte sie. Grundstück, Bodenrichtwert, MEA,
+       Grundsteuerwert und Inventar haben im HTML keinen Vorgabewert (nur placeholder), ein Leeren ist also sicher. */
+    'brw', 'gsfl', 'mea', 'grundsteuerwert',
+    'inv_kueche', 'inv_moebel', 'inv_geraete', 'inv_pv', 'inv_stellplatz', 'inv_sonst',
     'kp1', 'kp2', 'kp3', 'kp4',                   // Sonderkosten (calc.js Z.545)
     'kp1l', 'kp2l', 'kp3l', 'kp4l',               // Sonderkosten Labels
     /* ── v1237 · Die Ueberfuehrungsfelder, dieselbe Falle zum dritten Mal ──
