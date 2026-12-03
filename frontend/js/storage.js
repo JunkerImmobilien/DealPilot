@@ -2914,7 +2914,72 @@ async function _dpSicherungsPaket(objektId) {
         + 'Portfolio-Analyse, Lageprofil, Datenraum) sind bewusst nicht enthalten.';
     }
   }
+  try { await _dpAblageEinbetten(paket); } catch (e) { console.warn('[v5800] Ablage:', e.message); }
   return paket;
+}
+
+/* ═══ v5800 · DIE ABLAGE GEHT MIT (Marcel 03.12.2026: „Sicherungsdatei … da musst du auch nochmal gucken") ═══
+   Gemessen im Funktionscheck 02.12.: die .dpkt trug die Ablage nur als Liste (Name, Ordner, Download-Verweis).
+   Nach einem Import hatte das neue Objekt keine Belege, und auf einem anderen Konto zeigte der Verweis ins Leere.
+   Jetzt traegt jedes Objekt `ablage`: Ordner, Name, Art, Meta (Steuerjahr, Herkunft) und den INHALT als base64,
+   vom Server entschluesselt geholt (GET /dateien/:id). Die Sicherung bleibt JSON - alte .dpkt lesen sich weiter,
+   und mit „Mit Passwort verschluesseln" liegen auch die Dateien verschluesselt in der Datei. Grenze 50 MB je
+   Sicherung: was darueber liegt, steht als Eintrag mit `nicht_enthalten` drin und wird beim Export gemeldet. */
+var DP_SICHERUNG_ABLAGE_MAX = 50 * 1024 * 1024;
+function _dpB64Gross(buf) {
+  var u = new Uint8Array(buf), s = '', STUECK = 0x8000;
+  for (var i = 0; i < u.length; i += STUECK) s += String.fromCharCode.apply(null, u.subarray(i, i + STUECK));
+  return btoa(s);
+}
+async function _dpAblageEinbetten(paket) {
+  var erg = { dateien: 0, bytes: 0, fehlen: 0, stand: 'v5800' };
+  if (!paket || !Array.isArray(paket.objekte) || !window.Auth || typeof Auth.apiCall !== 'function') return erg;
+  var basis = (typeof window.getApiBase === 'function') ? window.getApiBase() : '/api/v1';
+  var tok = ''; try { tok = localStorage.getItem('ji_token') || ''; } catch (e) {}
+  for (var i = 0; i < paket.objekte.length; i++) {
+    var o = paket.objekte[i]; if (!o || !o.id) continue;
+    var l = null; try { l = await Auth.apiCall('/dateien?objekt=' + encodeURIComponent(o.id)); } catch (e) { l = null; }
+    var liste = (l && Array.isArray(l.dateien)) ? l.dateien : [];
+    if (!liste.length) continue;
+    o.ablage = [];
+    for (var k = 0; k < liste.length; k++) {
+      var d = liste[k];
+      var e = { ordner: d.ordner || '', name: d.name || 'Datei', mime: d.mime || 'application/octet-stream', groesse: Number(d.groesse) || 0,
+        quelle: d.quelle || '', meta: d.meta || {}, sha256: d.sha256 || null };
+      if (erg.bytes + e.groesse > DP_SICHERUNG_ABLAGE_MAX) { e.nicht_enthalten = 'Sicherung über 50 MB, Datei nur als Eintrag'; erg.fehlen++; o.ablage.push(e); continue; }
+      try {
+        var r = await fetch(basis + '/dateien/' + d.id, { headers: { Authorization: 'Bearer ' + tok } });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var buf = await r.arrayBuffer();
+        e.inhalt_b64 = _dpB64Gross(buf); e.groesse = buf.byteLength;
+        erg.bytes += buf.byteLength; erg.dateien++;
+      } catch (x) { e.nicht_enthalten = 'nicht lesbar (' + x.message + ')'; erg.fehlen++; }
+      o.ablage.push(e);
+    }
+  }
+  paket.ablage_mit = erg;
+  return erg;
+}
+function _dpAblageMeldung(paket) {
+  var a = paket && paket.ablage_mit; if (!a || !(a.dateien || a.fehlen)) return '';
+  return ', Ablage: ' + a.dateien + (a.dateien === 1 ? ' Datei' : ' Dateien') + ' (' + (Math.round(a.bytes / 104857.6) / 10).toLocaleString('de-DE') + ' MB)'
+    + (a.fehlen ? ', ' + a.fehlen + ' nur als Eintrag (über 50 MB oder nicht lesbar)' : '');
+}
+/* beim Import: die mitgesicherten Dateien in die Ablage des NEUEN Objekts legen */
+async function _dpAblageZurueck(objektId, ablage) {
+  var erg = { ok: 0, doppelt: 0, fehler: 0, ohneInhalt: 0 };
+  if (!objektId || !Array.isArray(ablage) || !ablage.length || !window.DpAblage || typeof DpAblage.ablegen !== 'function') return erg;
+  for (var i = 0; i < ablage.length; i++) {
+    var e = ablage[i];
+    if (!e || !e.inhalt_b64) { erg.ohneInhalt++; continue; }
+    try {
+      var bytes = Uint8Array.from(atob(e.inhalt_b64), function (c) { return c.charCodeAt(0); });
+      var file = new File([bytes], e.name || 'Datei', { type: e.mime || 'application/octet-stream' });
+      var r = await DpAblage.ablegen(file, { objekt: objektId, ordner: e.ordner || 'Sonstiges', quelle: 'sicherung', meta: e.meta || {}, name: e.name });
+      if (r && r.fehler) erg.fehler++; else if (r && r.doppelt) erg.doppelt++; else erg.ok++;
+    } catch (x) { erg.fehler++; }
+  }
+  return erg;
 }
 
 /* v2045 - die Tabelle faellt zusaetzlich ab, aber NUR
@@ -2979,7 +3044,7 @@ async function exportAllJSON() {
   a.href = URL.createObjectURL(blob);
   a.download = 'DealPilot_Objekte_' + new Date().toISOString().replace(/[:T.]/g, '-').slice(0, 17) + '.dpkt';  // V251-05
   a.click();
-  toast('✓ ' + _anzahl + ' Objekte gesichert - mit Feld-Lexikon und Wissen');
+  toast('✓ ' + _anzahl + ' Objekte gesichert - mit Feld-Lexikon und Wissen' + _dpAblageMeldung(paket));   /* v5800 */
   _dpSicherungCsv(paket);
 }
 
@@ -3029,7 +3094,7 @@ async function exportSingleObjectJson(objId) {
   a.href = URL.createObjectURL(blob);
   a.download = 'DealPilot_Objekte_' + nameSlug + '_' + new Date().toISOString().replace(/[:T.]/g, '-').slice(0, 17) + '.dpkt';  // V251-05
   a.click();
-  toast('✓ Objekt "' + (single.name || nameSlug) + '" als .dpkt-Datei gesichert'); /* v893u-term */
+  toast('✓ Objekt "' + (single.name || nameSlug) + '" als .dpkt-Datei gesichert' + _dpAblageMeldung(paket)); /* v893u-term, v5800 */
 }
 window.exportSingleObjectJson = exportSingleObjectJson;
 
@@ -3389,15 +3454,17 @@ async function importJSON(inp) {
           return { data: o.daten || o.data || {},
                    ai_analysis: o.analyse ? JSON.stringify(o.analyse) : null,
                    photos: o.fotos || [],
-                   name: o.name || null };
+                   name: o.name || null,
+                   ablage: Array.isArray(o.ablage) ? o.ablage : null };   /* v5800 */
         });
       } else {
         arr = Array.isArray(data) ? data : [data];
       }
+      var _abl = { ok: 0, doppelt: 0, fehler: 0, ohneInhalt: 0 };   /* v5800 */
       if (Auth.isApiMode()) {
         for (var i = 0; i < arr.length; i++) {
           var item = arr[i];
-          await Auth.apiCall('/objects', {
+          var _neu = await Auth.apiCall('/objects', {
             method: 'POST',
             body: {
               data: item.data || item,
@@ -3405,6 +3472,11 @@ async function importJSON(inp) {
               photos: item.photos || item._photos || []
             }
           });
+          /* v5800 · die mitgesicherten Dateien in die Ablage des neuen Objekts */
+          if (item.ablage && _neu && _neu.id) {
+            var _r = await _dpAblageZurueck(_neu.id, item.ablage);
+            Object.keys(_abl).forEach(function (k) { _abl[k] += _r[k] || 0; });
+          }
         }
       } else {
         arr.forEach(function(d) {
@@ -3415,7 +3487,9 @@ async function importJSON(inp) {
       if (typeof invalidateRenderCache === 'function') invalidateRenderCache();
       await renderSaved({forceFresh: true, _immediate: true});
       if (typeof updateSidebarPortfolio === 'function') updateSidebarPortfolio();
-      toast('✓ ' + arr.length + ' Objekte importiert');
+      toast('✓ ' + arr.length + ' Objekte importiert'
+        + ((_abl.ok || _abl.doppelt || _abl.fehler || _abl.ohneInhalt) ? ', Ablage: ' + (_abl.ok + _abl.doppelt) + ' Dateien abgelegt'
+          + (_abl.fehler ? ', ' + _abl.fehler + ' nicht (Speicher oder Plan)' : '') + (_abl.ohneInhalt ? ', ' + _abl.ohneInhalt + ' waren nur als Eintrag gesichert' : '') : ''));   /* v5800 */
     } catch(err) {
       toast('⚠ Importfehler: ' + err.message);
     }

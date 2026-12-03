@@ -257,7 +257,10 @@ function nachVivi(daten, opt) {
      other; vivi-openapi-v1). Eine Küche ginge nur als „other“, und der Rückweg (stellplatzMiete, mieteImMonat, Import der
      Einheitenfelder, vivi-felder.js) liest bisher nur Stellplätze. Ohne den Rückweg stünde der Zuschlag in ViVi, käme aber
      beim Abgleich nicht zurück. Bis der Rückweg gebaut und gegen ViVi gemessen ist: Vorschau und Hinweis nennen den
-     Zuschlag je Mietverhältnis, eingetragen wird er in ViVi von Hand. */
+     Zuschlag je Mietverhältnis, eingetragen wird er in ViVi von Hand.
+     v5800 · Marcel 03.12.2026 („Küchenzuschlag … da musst du auch nochmal gucken"): Hin- und Rückweg sind gebaut. Der
+     Zuschlag geht als amenity { type: 'other', description: 'Küche' } mit, kuecheMiete() liest ihn zurück (Einheit:
+     kueche_miete, Einzelobjekt: ze_kueche_monat), mieteImMonat zählt ihn wie den Stellplatz zur Jahresmiete. */
   const kueListe = [];
   function miete(e, name, qm, etage, ist, nkEigen, nkIndex, stp, zielQm, erhListe) {
     const n = mieterName(e.mv_mieter, name, !!opt.platzhalterNamen);
@@ -306,6 +309,9 @@ function nachVivi(daten, opt) {
     /* v4050 · Zielmiete (Zielbild €/m² × Fläche) als target_rent, in ViVi rein informativ */
     const zq = zahl(zielQm); if (zq != null && zq > 0 && qm > 0 && zq * qm > ist) m.target_rent = rund(zq * qm);
     if (stp != null && stp > 0) m.amenities = [{ type: 'parking_space', description: 'Stellplatz', monthly_rent: rund(stp) }];
+    /* v5800 · Küchenzuschlag als Ausstattung „Sonstiges" (Einheit: kueche_miete, Einzelobjekt: ze_kueche_monat) */
+    const kue = mitListe.length ? zahl(e.kueche_miete) : zahl(daten.ze_kueche_monat);
+    if (kue != null && kue > 0) (m.amenities = m.amenities || []).push({ type: 'other', description: KUECHE_WORT, monthly_rent: rund(kue) });
     const notizen = [];
     if (n.platzhalter) notizen.push('Mietername als Platzhalter');
     if (nkWert == null) notizen.push(nkV != null ? 'Nebenkosten aus den umlagefähigen Kosten abgeleitet, bitte prüfen' : 'Nebenkosten unbekannt, mit 0 € angesetzt');
@@ -316,10 +322,10 @@ function nachVivi(daten, opt) {
     if (!(qm > 0)) fehlt.push({ feld: 'wfl', text: 'Wohnfläche fehlt bei ' + name });
     /* v4034 · Demo-Durchlauf 23.11.2026: der Stellplatz ging als amenity mit, die Vorschau nannte ihn nicht */
     const stpText = (stp != null && stp > 0) ? ', Stellplatz ' + eur(rund(stp)) : '';
-    const kue = zahl(e.kueche_miete);   /* v5770 */
-    if (kue != null && kue > 0) { notizen.push('Küchenzuschlag ' + eur(rund(kue)) + ' geht nicht mit'); kueListe.push(name + ' ' + eur(rund(kue))); }
+    if (kue != null && kue > 0) kueListe.push(name + ' ' + eur(rund(kue)));   /* v5770, v5800: geht mit */
     if (m.aenderungen) notizen.push('Anfangsmiete ' + eur(m.rent) + ', dann ' + m.aenderungen.length + (m.aenderungen.length === 1 ? ' Mieterhöhung' : ' Mieterhöhungen'));
-    zeige('Mietverhältnis', name, eur(ist) + ' kalt' + stpText + ', ' + eur(m.monthly_utility_costs) + ' Nebenkosten, ab ' + deDatum(beginn), notizen.join('. '));
+    const kueText = (kue != null && kue > 0) ? ', Küche ' + eur(rund(kue)) : '';   /* v5800 */
+    zeige('Mietverhältnis', name, eur(ist) + ' kalt' + stpText + kueText + ', ' + eur(m.monthly_utility_costs) + ' Nebenkosten, ab ' + deDatum(beginn), notizen.join('. '));
     return m;
   }
 
@@ -404,8 +410,8 @@ function nachVivi(daten, opt) {
   }
   /* v5770 · Küchenzuschlag: je Wohnung genannt, sonst der Wert am Objekt (ze_kueche_monat) */
   const kueObjekt = zahl(daten.ze_kueche_monat);
-  if (kueListe.length) hinweise.push('Der Küchenzuschlag geht nicht mit (' + kueListe.join(', ') + '). Trag ihn in ViVi beim Mietverhältnis als Ausstattung „Sonstiges“ nach, sonst fehlt er in den Mieteinnahmen.');
-  else if (kueObjekt != null && kueObjekt > 0) hinweise.push('Der Küchenzuschlag von ' + eur(kueObjekt) + ' im Monat ist keinem Mieter zugeordnet und geht nicht mit. Trag ihn in ViVi beim Mietverhältnis als Ausstattung „Sonstiges“ nach.');
+  /* v5800 · je Wohnung geht er mit (Ausstattung „Sonstiges", Beschreibung Küche); nur ein Wert am Objekt ohne Zuordnung nicht */
+  if (mitListe.length && !kueListe.length && kueObjekt != null && kueObjekt > 0) hinweise.push('Der Küchenzuschlag von ' + eur(kueObjekt) + ' im Monat ist keinem Mieter zugeordnet und geht nicht mit. Trag ihn in ViVi beim Mietverhältnis als Ausstattung „Sonstiges“ nach.');
   if (nkNiedrig.length) hinweise.push('Die abgeleitete Nebenkosten-Vorauszahlung ist auffällig niedrig bei ' + nkNiedrig.join(', ') + '. Bitte vor dem Anlegen die Vorauszahlung je Einheit eintragen.');
   /* v3953 · ViVi legt mit dem Objekt immer eine Einheit an (units, Minimum 1). Ihren Namen und ihre Flaeche setzt nur ein
      Mietverhaeltnis. v3965: ist keine Einheit vermietet, benennt viviDienst.anlegen() sie einmal per PATCH. */
@@ -483,6 +489,14 @@ function laufend(r, heute) {
   if (ende && ende < heute) return false;
   if (beginn && beginn > heute) return false;
   return true;
+}
+/* v5800 · Küchenzuschlag aus ViVi: Ausstattung „Sonstiges" mit Beschreibung Küche (so legt DealPilot ihn an) */
+const KUECHE_WORT = 'Küche';
+function kuecheMiete(r) {
+  const L = Array.isArray(r && r.amenities) ? r.amenities : [];
+  let s = 0, hat = false;
+  L.forEach(function (x) { if (x && x.type === 'other' && /k(ü|ue)che/i.test(text(x.description))) { const n = zahl(x.monthly_rent); if (n != null) { s += n; hat = true; } } });
+  return hat ? rund(s) : null;
 }
 function stellplatzMiete(r) {
   const L = Array.isArray(r && r.amenities) ? r.amenities : [];
@@ -577,8 +591,8 @@ function mieteImMonat(r, verlauf, iso, ohneStellplatz) {
   } else m = zahl(r.rent);
   if (m == null) return null;
   if (ohneStellplatz) return m;
-  const stp = stellplatzMiete(r);
-  return m + (stp || 0);
+  const stp = stellplatzMiete(r), kue = kuecheMiete(r);   /* v5800 · Küche wie der Stellplatz in der Jahresmiete */
+  return m + (stp || 0) + (kue || 0);
 }
 function istJahreAus(rentals, mietverlauf, ab, heute) {
   const out = {};
@@ -776,6 +790,7 @@ function ausVivi(paket, kontext) {
     if (gepl.length) geplantInfo[P ? String(z.index) : 'objekt'] = gepl;
     const va = VERTRAG_AUS_VIVI[text(r.contract_type)]; if (va) setze(P + 'mv_art', va, rq);
     const stp = stellplatzMiete(r); if (stp != null) setze(P ? P + 'stellplatz_miete' : 'ze_stp_monat', stp, rq);
+    const kueR = kuecheMiete(r); if (kueR != null) setze(P ? P + 'kueche_miete' : 'ze_kueche_monat', kueR, rq);   /* v5800 */
   });
 
   /* Darlehen: gemerkte IDs d1/d2, sonst nach Beginn sortiert (Anschlussfinanzierungen nicht als eigenes Darlehen) */
@@ -945,7 +960,7 @@ function importDaten(paket, kontext) {
       if (idm) { e.nr = idm[1]; e.lage = idm[2].slice(0, 80); } else if (text(u.identifier)) e.lage = text(u.identifier).slice(0, 80);
       const et = etageText(u.floor); if (et) e.etage = et;
       const zi = zahl(u.rooms); if (zi != null && zi > 0) e.zimmer = zs(zi);
-      ['wfl', 'nk_vorauszahlung', 'mv_beginn', 'mv_befristet_bis', 'mv_kaution', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_art', 'stellplatz_miete'].forEach(function (k) {
+      ['wfl', 'nk_vorauszahlung', 'mv_beginn', 'mv_befristet_bis', 'mv_kaution', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_art', 'stellplatz_miete', 'kueche_miete'].forEach(function (k) {   /* v5800 kueche_miete */
         const w = g(k); if (w != null) e[k] = typeof w === 'number' ? zs(w) : w;
       });
       /* ohne Mietverlauf in ViVi kennt ausVivi nur last_rent_increase, auch wenn es NACH dem Kauf liegt: nicht in den Ankauf */
@@ -1017,6 +1032,6 @@ function importFehlt(d, objart) {
 }
 
 module.exports = { dpMietzeiten, mietLuecken, istStamm, stammAenderungen, STAMM_FELD, importDaten, importIds, importArt, importFehlt, BEWERTUNG_FELDER, erhoehungenAus, geplanteAus, istJahreAus, istJahreSumme, mieteImMonat,
-  nachVivi, ausVivi, letzteErhoehung, erhoehungBetrag, nkVorschlag, ulJahr, einheitenListe, zahl, isoDatum, monatDatum, etageText, etageZahl, mieterName,
+  nachVivi, ausVivi, kuecheMiete, stellplatzMiete, letzteErhoehung, erhoehungBetrag, nkVorschlag, ulJahr, einheitenListe, zahl, isoDatum, monatDatum, etageText, etageZahl, mieterName,
   NK_MIN_QM, OBJEKTTYP, VERTRAG_NACH_VIVI, VERTRAG_AUS_VIVI, UL_FELDER, ARTEN_MIT_EINHEITEN, ARTEN_EINHEITEN_OPTIONAL, artMitEinheiten, MUSTER_ANSCHRIFT
 };

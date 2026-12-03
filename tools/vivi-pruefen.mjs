@@ -1051,7 +1051,10 @@ kopf('R  Echte ViVi-Antworten (Testkonto, 22.11.2026, tools/vivi-antworten/)');
       soll(P + 'nk_vorauszahlung', m.monthly_utility_costs); soll(P + 'mv_beginn', m.rental_start); soll(P + 'mv_befristet_bis', m.rental_end);
       soll(P + 'mv_letzte_erhoehung', m.last_rent_increase);
       if (!m.last_rent_increase && F[P + 'mv_letzte_erhoehung']) befunde.push(nr + ' ' + P + 'mv_letzte_erhoehung: ViVi-Vorgabe (= Mietbeginn) als Erhöhung gelesen');
-      if (m.amenities) soll(mitE ? P + 'stellplatz_miete' : 'ze_stp_monat', m.amenities.reduce((s, x) => s + x.monthly_rent, 0));
+      /* v5800 · Stellplatz (parking_space/garage) und Küche (other, Küche) getrennt */
+      const amS = (m.amenities || []).filter((x) => x.type !== 'other'), amK = (m.amenities || []).filter((x) => x.type === 'other' && /Küche/.test(x.description || ''));
+      if (amS.length) soll(mitE ? P + 'stellplatz_miete' : 'ze_stp_monat', amS.reduce((s, x) => s + x.monthly_rent, 0));
+      if (amK.length) soll(mitE ? P + 'kueche_miete' : 'ze_kueche_monat', amK.reduce((s, x) => s + x.monthly_rent, 0));
     });
     g.darlehen.forEach((d) => { const k = d.schluessel; soll(k, d.body.financing_amount); soll(k + 'z', d.body.interest_rate); if (d.body.initial_repayment != null) soll(k + 't', d.body.initial_repayment); });
   }
@@ -1270,6 +1273,27 @@ kopf('T  Steuerjahre aus ViVi: Kategorien, Sperre, keine Doppelung, automatisch 
   ok(zN.unvollstaendig && !rS.auto.includes(zN), 'S17 v4033 einzelner Beleg 57 € gegen Schätzung 2.815 €: Hinweis unvollständig, nie automatisch');
 }
 /* ═══ U · v4037 Ist je Jahr aus ViVi, geplante Erhöhungen ═══════════════ */
+/* ═══ K · v5800 Küchenzuschlag nach ViVi und zurück (Marcel 03.12.2026) ═══════ */
+kopf('K  v5800 Küchenzuschlag geht als Ausstattung „Sonstiges" mit und kommt zurück');
+{
+  const dK = { objart: 'MFH', str: 'A', hnr: '1', plz: '33607', ort: 'B', kp: 400000, wirtschaftlicher_uebergang: '2024-07-01',
+    _mfh: { einheiten: [{ nr: '1', wfl: 60, ist: 500, status: 'vermietet', kueche_miete: 25, stellplatz_miete: 35 }, { nr: '2', wfl: 60, ist: 500, status: 'vermietet' }] } };
+  const pK = mapping.nachVivi(dK, {});
+  const am = pK.einheiten[0].miete.amenities || [];
+  ok(am.some((x) => x.type === 'other' && x.description === 'Küche' && x.monthly_rent === 25) && am.some((x) => x.type === 'parking_space' && x.monthly_rent === 35),
+    'K1 Küche 25 € als amenity other „Küche“ neben dem Stellplatz 35 € (' + JSON.stringify(am) + ')');
+  ok(!pK.hinweise.some((h) => /Küchenzuschlag/.test(h)) && pK.vorschau.some((v) => /Küche 25/.test(JSON.stringify(v))), 'K2 kein Hinweis „geht nicht mit“ mehr, die Vorschau nennt die Küche');
+  const rK = { id: 'r1', unit_id: 'u1', occupancy_type: 'rented', rental_start: '2024-07-01', rent: 500, amenities: [{ type: 'parking_space', monthly_rent: 35 }, { type: 'other', description: 'Küche', monthly_rent: 25 }, { type: 'other', description: 'Keller', monthly_rent: 10 }] };
+  ok(mapping.kuecheMiete(rK) === 25 && mapping.stellplatzMiete(rK) === 35, 'K4 Rückweg: Küche 25 (nur „Küche“, nicht der Keller), Stellplatz 35 getrennt');
+  ok(mapping.mieteImMonat(rK, null, '2025-01-01') === 560 && mapping.mieteImMonat(rK, null, '2025-01-01', true) === 500, 'K5 Jahresmiete mit Küche und Stellplatz 560, kalt 500');
+  dK._mfh.einheiten[0].kueche_miete = 0; dK.ze_kueche_monat = 40;
+  ok(mapping.nachVivi(dK, {}).hinweise.some((h) => /Küchenzuschlag von 40/.test(h)), 'K6 Küche nur am Objekt ohne Wohnung: Hinweis bleibt');
+  const dE = { objart: 'ETW', str: 'A', hnr: '1', plz: '33607', ort: 'B', kp: 300000, wirtschaftlicher_uebergang: '2025-04-01', nkm: 950, wfl: 70, ze_kueche_monat: '30' };
+  const amE = mapping.nachVivi(dE, {}).einheiten[0].miete.amenities || [];
+  ok(amE.some((x) => x.type === 'other' && x.monthly_rent === 30), 'K7 Einzelobjekt: ze_kueche_monat 30 € geht als Küche mit');
+  const VM = lies('backend/src/services/vivi/viviMapping.js');
+  ok(/setze\(P \? P \+ 'kueche_miete' : 'ze_kueche_monat', kueR, rq\)/.test(VM) && /'stellplatz_miete', 'kueche_miete'\]\.forEach/.test(VM), 'K8 Import setzt kueche_miete je Einheit bzw. ze_kueche_monat am Objekt');
+}
 kopf('U  v4037 Ist je Jahr aus dem Mietverlauf, geplante Erhöhungen');
 {
   const r1 = { id: 'r1', unit_id: 'u1', occupancy_type: 'rented', rental_start: '2021-05-01', rent: 620, amenities: [{ type: 'parking_space', monthly_rent: 40 }] };
