@@ -6445,6 +6445,7 @@ html[data-dp-layout] :is(#sb-list) .sb-card:hover{
    ===================================================================== */
 
 /* ── 01 BORDKARTE · Abriss links, Jahr hochkant ────────────────────── */
+/* messkabine-1 (03.12.2026) · Nummer und Investor-Band standen mit 7,5 px unter dem Schriftboden 8,5 px (v1890), auf 8,5 px angehoben */
 html[data-dp-objkarte="bordkarte"] .dpl-schiene :is(#sb-list) .sb-card{
   padding:0 !important;
 }
@@ -6458,7 +6459,7 @@ html[data-dp-objkarte="bordkarte"] .dpl-schiene :is(#sb-list) .sb-card .sbc-seq{
   border:0 !important;
   border-right:1px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent) !important;
   background:transparent !important;
-  font-size:7.5px !important; letter-spacing:.14em !important;
+  font-size:8.5px !important; letter-spacing:.14em !important;
   padding:0 !important;
 }
 html[data-dp-objkarte="bordkarte"] .dpl-schiene :is(#sb-list) .sb-card .sbc-top{
@@ -6467,7 +6468,7 @@ html[data-dp-objkarte="bordkarte"] .dpl-schiene :is(#sb-list) .sb-card .sbc-top{
 }
 html[data-dp-objkarte="bordkarte"] .dpl-schiene :is(#sb-list) .sb-card .sbc-investor-ribbon{
   top:auto !important; bottom:4px !important; right:4px !important;
-  border-radius:3px !important; font-size:7.5px !important;
+  border-radius:3px !important; font-size:8.5px !important;
   border-bottom:1px solid !important;
 }
 
@@ -7218,7 +7219,7 @@ html[data-dp-layout] .dpl-schiene .sb-card .sbc-seq{
   html[data-dp-objkarte="bordkarte"] aside#sidebar :is(#sb-list) .sb-card { padding:0 !important; }
   html[data-dp-objkarte="bordkarte"] aside#sidebar :is(#sb-list) .sb-card .sbc-seq { position:absolute !important; top:0 !important; bottom:0 !important; left:0 !important; right:auto !important; width:16px !important; max-width:16px !important; display:flex !important; align-items:center !important; justify-content:center !important; writing-mode:vertical-rl !important; border-radius:5px 0 0 5px !important; border:0 !important; border-right:1px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent) !important; background:transparent !important; font-size:8.5px !important; /* v2571: Hausgrenze 8,5 px, war 7,5 */ letter-spacing:.12em !important; padding:0 !important; }
   html[data-dp-objkarte="bordkarte"] aside#sidebar :is(#sb-list) .sb-card .sbc-top { border-radius:0 5px 5px 0 !important; margin-left:16px !important; }
-  html[data-dp-objkarte="bordkarte"] aside#sidebar :is(#sb-list) .sb-card .sbc-investor-ribbon { top:auto !important; bottom:4px !important; right:4px !important; border-radius:3px !important; font-size:7.5px !important; border-bottom:1px solid !important; }
+  html[data-dp-objkarte="bordkarte"] aside#sidebar :is(#sb-list) .sb-card .sbc-investor-ribbon { top:auto !important; bottom:4px !important; right:4px !important; border-radius:3px !important; font-size:8.5px !important; border-bottom:1px solid !important; }
   html[data-dp-objkarte="kante"] aside#sidebar :is(#sb-list) .sb-card .sbc-top { border:0 !important; border-left:3px solid var(--wl-c9a84c, #C9A84C) !important; border-radius:0 4px 4px 0 !important; background-color:#17160F !important; }
   html[data-dp-objkarte="kante"] aside#sidebar :is(#sb-list) .sb-card.deal-won .sbc-top { border-left-color:#3FA56C !important; }
   html[data-dp-objkarte="kante"] aside#sidebar :is(#sb-list) .sb-card.deal-lost .sbc-top { border-left-color:#B8625C !important; }
@@ -8892,7 +8893,7 @@ html:not([data-dp-layout])[data-dp-objkarte="bordkarte"] :is(#sb-list) .sb-card 
   bottom:4px !important;
   right:4px !important;
   border-radius:3px !important;
-  font-size:7.5px !important;
+  font-size:8.5px !important;
   border-bottom:1px solid !important;
 }
 

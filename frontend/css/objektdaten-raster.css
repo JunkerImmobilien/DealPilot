@@ -123,6 +123,11 @@ body.dp-dg-2 #s0 .od-gruppen > .od-raster:not(:has(> .f:not([data-dp-dg="3"]))) 
 .od-raster > .f .cf-hint { margin-top: 2px; font-size: 11px; line-height: 1.3; }
 .od-raster > .f > label { display: flex; align-items: center; gap: 5px; height: 20px; margin: 0 0 4px; line-height: 20px; }
 .od-raster > .f > label > * { flex: 0 0 auto; }
+/* messkabine-1 (03.12.2026) · gemessen 390 px, Musterhof 8: Pflicht-Beschriftungen duerfen umbrechen (app-pruefung.css),
+   die feste Hoehe 20 px liess das DS2-Schild dann ueber das Auswahlfeld laufen (Zustand des Gebaeudes) bzw. schnitt es ab
+   (Energieklasse). Mit Schild oder Pflichtmarke waechst die Beschriftung mit. */
+.od-raster > .f > label:has(> .dp-oa-pflicht),
+.od-raster > .f > label:has(> .ds2-tag) { height: auto; min-height: 20px; flex-wrap: wrap; row-gap: 2px; line-height: 1.25; white-space: normal; overflow: visible; }
 .od-raster > .f .iw,
 .od-raster > .f > input,
 .od-raster > .f > select { width: 100%; max-width: none; box-sizing: border-box; }

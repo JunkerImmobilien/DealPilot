@@ -11,7 +11,7 @@
   function renderPane() {
     return '' +
       '<h3 class="set-section-h">API-Keys externer Anbieter</h3>' +
-      '<p class="hint" style="margin-bottom:14px">Hinterlege deine eigenen Zugänge. Gespeicherte Keys werden maskiert; Anzeigen nur nach Passwort. Ohne Zugang sind die Buttons in der PRE-FLIGHT-Karte ausgegraut.</p>' +
+      '<p class="hint" style="margin-bottom:14px">Hinterlege deine eigenen Zugänge. Gespeicherte Keys werden maskiert, Anzeigen nur nach Passwort. Ohne Zugang sind die Buttons in der PRE-FLIGHT-Karte ausgegraut.</p>' +
       '<div id="pk-imo" style="border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:14px 15px;background:#FAF9F4">' +
         '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">' +
           '<span style="font-weight:700;font-size:15px"><span style="color:#C9A84C">Immo</span>Metrica</span>' +

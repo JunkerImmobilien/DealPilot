@@ -352,7 +352,7 @@
     else if (top.ertragswert != null && B.ertragswert != null) K.push({ schluessel: 'ertragswert', titel: 'Ertragswert · ' + stufeWort, wert: top.ertragswert, wert_text: eur(top.ertragswert),
       vergleich_text: 'heute ' + eur(B.ertragswert) + ' · ' + delta(top.ertragswert, B.ertragswert), ton: alt ? null : (top.ertragswert >= B.ertragswert ? 'pos' : 'neg'), veraltet: !!alt,
       text: alt ? alt + '.' : 'Ausblick' + (Z.lzs && Z.lzs.pct != null ? ' mit Liegenschaftszins ' + dez(Z.lzs.pct, 2) + ' %' : '')
-        + (stau && stau.behoben > 0 ? '; ' + eur(stau.behoben) + ' Sanierungsstau durch die Maßnahmen behoben, Rest ' + eur(stau.rest || 0) : '') + '.' });
+        + (stau && stau.behoben > 0 ? '. ' + eur(stau.behoben) + ' Sanierungsstau werden durch die Maßnahmen behoben, Rest ' + eur(stau.rest || 0) : '') + '.' });
     else K.push({ schluessel: 'ertragswert', titel: 'Ertragswert · ' + stufeWort, wert: null, wert_text: 'noch nicht gerechnet', vergleich_text: '',
       text: 'Unter „Genau" mit „Ertragswerte rechnen" (ohne Kontingent).' });
     var kost = top.kosten || 0;
@@ -360,7 +360,7 @@
       vergleich_text: M && T && M.kosten ? 'davon ' + eur(M.kosten) + ' für die Mieterhöhung' : (kost ? 'bis ' + (T ? 'zum Zielbild' : 'zur Mieterhöhung') : 'keine eingetragen'),
       text: kost ? 'Kosten der Maßnahmen im Zielbild, ohne Finanzierung' + (function () {   /* v2988 · Herkunft, nicht die Sanierungskosten der Investition */
           try { var H = global.DpPotenzial && global.DpPotenzial.herkunft ? global.DpPotenzial.herkunft() : null;
-            return H && H.text ? ' — ' + H.text.replace(/^Zielbild aus /, 'aus ').replace(/\.$/, '') + (H.san > 0 ? '; Sanierungskosten der Investition ' + eur(H.san) + ' sind eine eigene Angabe' : '') : ''; } catch (e) { return ''; }
+            return H && H.text ? ', ' + H.text.replace(/^Zielbild aus /, 'aus ').replace(/\.$/, '') + (H.san > 0 ? '. Die Sanierungskosten der Investition (' + eur(H.san) + ') sind eine eigene Angabe' : '') : '';   /* messkabine-1 · Kundentext ohne Gedankenstrich und Semikolon */ } catch (e) { return ''; }
         })() + '.' : 'Ohne Maßnahmen steigt nur die Miete.' });
     var zw = Z.wertzuwachs_nach_kosten[topK];
     if (!Z.ertragswert_gesperrt && zw != null) K.push({ schluessel: 'wert', titel: 'Wertzuwachs nach Kosten', wert: zw, wert_text: eurVz(zw), ton: alt ? null : (zw >= 0 ? 'pos' : 'neg'), veraltet: !!alt,
@@ -577,7 +577,7 @@
     if (top && !Z.ertragswert_gesperrt && Z.ertragswert_quelle === 'lauf' && top.ertragswert != null && B.ertragswert != null) {   /* v2843: nie mit veraltetem Abruf */
       var zw = Z.wertzuwachs_nach_kosten[topK];
       s.push('Der Ertragswert steigt von ' + esc(eur(B.ertragswert)) + ' auf <b>' + esc(eur(top.ertragswert)) + '</b>'
-        + (zw != null ? '; nach Abzug der Kosten bleiben <b class="' + (zw >= 0 ? 'dp-wz-pos' : 'dp-wz-neg') + '">' + esc(eurVz(zw)) + '</b> Wertzuwachs' : '') + '.');
+        + (zw != null ? '. Nach Abzug der Kosten bleiben <b class="' + (zw >= 0 ? 'dp-wz-pos' : 'dp-wz-neg') + '">' + esc(eurVz(zw)) + '</b> Wertzuwachs' : '') + '.');
       if (Z.ertragswert_quelle === 'abruf') s.push('<span class="dp-si-hin">(Werte aus dem Abruf „Marktpreise" vom ' + esc(Z.ertragswert_abruf_datum || '') + '.)</span>');
     }
     return s.join(' ');
@@ -729,7 +729,7 @@
     }
     if (Z) {
       h += '<div class="dp-wz-h">Ist · Mieterhöhung · Zielbild</div>' + (Z.ertragswert_hinweis ? '<div class="dp-wz-alt" data-dp-wz-alt="1">' + esc(Z.ertragswert_hinweis) + ' <button type="button" class="dp-pot-knopf btn-clean dp-wz-mehr" data-dp-pot-rechnen="1">Jetzt rechnen</button></div>' : '') + kachelnHtml(D.kernaussagen) + zielTafel(Z)
-        + (Z.ertragswert_quelle === 'abruf' ? '<p class="dp-wz-quelle">Ertragswerte je Stufe aus dem Abruf „Marktpreise" vom ' + esc(Z.ertragswert_abruf_datum || '') + (Z.ertragswert_veraltet ? '; die Angaben haben sich seitdem geändert' : '') + '.</p>' : '')
+        + (Z.ertragswert_quelle === 'abruf' ? '<p class="dp-wz-quelle">Ertragswerte je Stufe aus dem Abruf „Marktpreise" vom ' + esc(Z.ertragswert_abruf_datum || '') + (Z.ertragswert_veraltet ? '. Die Angaben haben sich seitdem geändert' : '') + '.</p>' : '')
         + '<p class="dp-wz-quelle">' + esc(Z.kurz_ausblick) + ' Der Score rechnet ebenfalls mit dem Bestand.</p>';
     }
     return h + brueckeHtml(D);

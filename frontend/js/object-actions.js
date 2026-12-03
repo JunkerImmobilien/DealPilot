@@ -304,6 +304,8 @@
       ".oabi-addr-opt{display:block;font-size:12.5px;color:var(--ch,#2A2727);padding:3px 0;cursor:pointer;font-family:'Inter',system-ui,sans-serif}",
       '.oabi-addr-opt .src{font-size:10.5px;color:var(--wl-9a7f33, #9a7f33)}',
       '.oabi-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid rgba(42,39,39,0.08)}',
+      /* messkabine-1 · bei 390 px schob „Original aufbewahren“ den Knopf „Schließen“ 80 px links aus dem Fenster (flex-end, nowrap): unter 640 px eigene Zeile */
+      '@media (max-width:640px){.oabi-foot{flex-wrap:wrap}#oabi-orig-w{flex:1 1 100%;order:-1;margin-left:0!important;margin-right:0!important}}',
       '.oabi-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--border,#E7E2DC);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ch,#2A2727)}',
       '.oabi-btn.primary{background:linear-gradient(135deg,var(--gold,#C9A84C),var(--gold-d,#9a7f33));color:#fff;border-color:transparent}',
       '.oabi-btn[disabled]{opacity:.5;cursor:not-allowed}',

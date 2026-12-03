@@ -843,7 +843,7 @@ function _ds2FillSettingsForm() {
   var _HAUPT = { balanced: 1, conservative: 1, optimistic: 1 };
   var _profilName = function (k) { return (window.DpStandardKarten && DpStandardKarten.profilVonScore && DpStandardKarten.profilVonScore(k)) || null; };
   html += '<h4>Bewertungsprofil · aus deinem Anlegerprofil</h4>';
-  html += '<p class="ds2-set-hint" style="margin-bottom:12px">Ausgewogen, Vorsichtig und Renditeorientiert sind dein <strong>Anlegerprofil</strong> — sie setzen auch die Standardwerte (Tilgung, Eigenkapital, Mietausfall, Mindest-DSCR, Angebotsabschlag). Darunter kannst du den Score fein justieren; beim Anpassen der Gewichte unten steht das Profil auf <strong>Benutzerdefiniert</strong>.</p>';
+  html += '<p class="ds2-set-hint" style="margin-bottom:12px">Ausgewogen, Vorsichtig und Renditeorientiert sind dein <strong>Anlegerprofil</strong>. Sie setzen auch die Standardwerte (Tilgung, Eigenkapital, Mietausfall, Mindest-DSCR, Angebotsabschlag). Darunter kannst du den Score fein justieren. Beim Anpassen der Gewichte unten steht das Profil auf <strong>Benutzerdefiniert</strong>.</p>';
   var _karte = function(p) {
     var isActive = (activePreset === p.key);
     html += '<button type="button" class="ds2-preset-card' + (isActive ? ' ds2-preset-active' : '') + '" ' +
