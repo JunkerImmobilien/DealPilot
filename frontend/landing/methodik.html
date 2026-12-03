@@ -116,6 +116,14 @@ section[id]{scroll-margin-top:70px}
 .reg-karten .rk.gross span{color:#E9E4D8;font-size:13.5px}
 .rk-stand{font:500 11px/1.6 var(--mono);letter-spacing:.03em;color:var(--inkm);margin:4px 0 18px}
 @media(max-width:760px){.reg-karten{grid-template-columns:1fr 1fr}.reg-karten .rk.gross{grid-row:auto}.reg-karten .rk b{font-size:26px}.reg-karten .rk.gross b{font-size:36px}}
+/* landing-einheit-1 · Marcel 03.12.2026 („nicht ganz so einheitlich“). GEMESSEN 1440 px: #zinsen trug als einziger
+   Abschnitt dieser Seite den Startseiten-Kopf (50 px, Abstand 104 px), alle anderen .kz (34 px, 64 px). Jetzt wie .kz,
+   linke Kante des Kopfs auf der Textspalte der übrigen Abschnitte. */
+section#zinsen{padding:64px 0}
+#zinsen .head{max-width:868px;margin:0 auto 26px;text-align:left}
+#zinsen .head h2{font-size:clamp(23px,3vw,34px);margin:13px 0 12px}
+#zinsen .head p{font-size:16px}
+@media(max-width:640px){section#zinsen{padding:44px 0}}
 </style>
 <!-- landing-seo-7:schema-anfang · eine Entität (#organisation, #software, #website), erzeugt von scratchpad seo7/schema.cjs -->
 <script type="application/ld+json">

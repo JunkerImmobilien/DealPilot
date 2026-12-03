@@ -228,3 +228,13 @@
 .ppk-enthalten .tag{font:700 10.5px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gdh);margin-bottom:10px}
 #preis .pseg{margin:22px 0 4px}
 @media (max-width:640px){.ppk-enthalten{padding:16px}}
+/* landing-einheit-1 · Marcel 03.12.2026: am Handy (390 px gemessen) stand „Für Partner“ als einziger Kopf neben der
+   Videothek links, alle übrigen Abschnittsköpfe der Startseite mittig. Kopf, Unterzeile und Knöpfe mittig, die
+   nummerierte Liste bleibt links. Ab 701 px unverändert (Bild rechts, Text links). */
+@media(max-width:700px){
+  #fuer-partner .pt-start > .rv{text-align:center}
+  #fuer-partner .pt-start > .rv > .eye{justify-content:center}
+  #fuer-partner .pt-start > .rv > p{margin-left:auto;margin-right:auto}
+  #fuer-partner .pt-mini{text-align:left}
+  #fuer-partner .lz-btns{justify-content:center}
+}
