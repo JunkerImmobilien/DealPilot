@@ -280,11 +280,11 @@ async function _kostenToken(ctx, stufe, objektRef) {
   if (ctx.kostenToken) return { token: ctx.kostenToken };
   if (ctx.kanal === 'api') return { fehlt: true };
   try {
-    const a = await kosten.anfrage(ctx.userId, { stufe: stufe, objekt_id: objektRef, kanal: 'telegram' });
+    const a = await kosten.anfrage(ctx.userId, { stufe: stufe, objekt_id: objektRef, kanal: ctx.kanal === 'mcp' ? 'mcp' : 'telegram' });   /* v5860 · Claude (MCP) */
     if (!a.ok) return { fehler: a.fehler };
     if (a.status === 'gesperrt') return { gesperrt: a.grund };
     if (a.status === 'kontingent_leer') return { leer: true };
-    if (a.token && a.freigabe_noetig) await kosten.freigeben(ctx.userId, a.token, 'telegram');
+    if (a.token && a.freigabe_noetig) await kosten.freigeben(ctx.userId, a.token, ctx.kanal === 'mcp' ? 'mcp' : 'telegram');
     return { token: a.token };
   } catch (e) { return { fehler: String(e && e.message || e) }; }
 }
