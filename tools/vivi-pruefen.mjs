@@ -984,7 +984,10 @@ function zeileDetails(nr, jahr, zeile) {
     '1157 2026 an echten Antworten: Erhaltung 1.850 € (ein Beleg vom 06.11.2026), Betriebskosten 57,12 €, Sonstige 297,50 €, Zinsen 10.865,18 € als Summe, Zeilen mit 0 € kein Wert');
   ok(Object.keys(st.ausJahr(STB.objekte['2026-1157'].steuer[2024], {})).length === 0 && Object.keys(st.ausJahr('Text', {})).length === 0, 'Jahr ohne Buchung (1157 2024, alles 0) und Textantwort: kein Wert');
   /* Abruf an einer Attrappe mit den echten Antworten */
-  const lauf = async (modus, bremseAb) => {
+  /* v5920 · „Belege führt ViVi“ ist je Objekt Vorgabe an und liest dann je Jahr zusätzlich GET /receipts. Die Läufe hier
+     prüfen den Steuerweg ohne Belegliste (Objekt ausgeschaltet), belegeAn = true den Weg mit Liste. */
+  const OB = '00000000-0000-4000-8000-0000000000b1';
+  const lauf = async (modus, bremseAb, belegeAn) => {
     const log = [], geschrieben = [];
     let n = 0;
     const cl = { zaehler: { anfragen: 0, bremse429: 0 }, get: async (pfad, q) => {
@@ -993,14 +996,19 @@ function zeileDetails(nr, jahr, zeile) {
       const o = STB.objekte['2026-1157'], ue = o.steuer[q.year];
       return { data: q.line ? Object.assign({}, ue, { line_details: zeileDetails('2026-1157', +q.year, q.line) }) : ue };
     } };
-    dienst._setzeDeps({ speicher: { einstellungLesen: async () => ({ modus }), steuerSchreiben: async (o, j, f) => { geschrieben.push([j, f]); } }, jetzt: () => jt, testbetrieb: async () => false });
-    const r = await dienst.steuerLesen(USER, 'o1', { wirtschaftlicher_uebergang: '2025-03-01' }, {}, cl, {}, 'prj_0XQ3hs2htSc7');
+    dienst._setzeDeps({ speicher: { einstellungLesen: async () => ({ modus, belege_vivi: belegeAn ? {} : { [OB]: false } }), steuerSchreiben: async (o, j, f) => { geschrieben.push([j, f]); } }, jetzt: () => jt, testbetrieb: async () => false });
+    const r = await dienst.steuerLesen(USER, OB, { wirtschaftlicher_uebergang: '2025-03-01' }, {}, cl, {}, 'prj_0XQ3hs2htSc7');
     return { r, log, geschrieben, cl };
   };
   let L = await lauf('vorschlag');
   const f = L.geschrieben[0] && L.geschrieben[0][1];
   ok(L.log.length === 5 && L.log.every((x) => x.startsWith('/tax-overview?')) && JSON.stringify(L.geschrieben[0][0]) === '[2025,2026]' && f['steuer.2026.erhaltungsaufwand'].posten[0].betrag === 1850 && f['steuer.2025.einnahmen_km'].summe === 8550,
     'Abruf 1157 (Kauf 2025): 2 Jahresübersichten plus 3 Belegzeilen, nur GET, steuer.2026.erhaltungsaufwand und steuer.2025.einnahmen_km in vivi_werte');
+  L = await lauf('vorschlag', 0, true);
+  const fb = L.geschrieben[0] && L.geschrieben[0][1];
+  ok(L.log.filter((x) => x.startsWith('/tax-overview?')).length === 5 && L.log.filter((x) => x.startsWith('/receipts?')).length === 2 && L.log.every((x) => /^\/(tax-overview|receipts)\?/.test(x))
+    && L.log.some((x) => /^\/receipts\?.*date_from=2025-01-01.*date_to=2025-12-31/.test(x)) && fb && fb['steuer.2025.belege_liste'] && fb['steuer.2025.belege_liste'].art === 'liste' && fb['steuer.2026.erhaltungsaufwand'].posten[0].betrag === 1850,
+    'v5920 Belege führt ViVi (Vorgabe an): je Jahr eine Anfrage GET /receipts mit Jahresgrenzen, Liste als steuer.<jahr>.belege_liste, Steuerzeilen unverändert');
   L = await lauf('aus');
   ok(L.log.length === 0 && L.geschrieben.length === 0 && L.r.modus === 'aus', 'Einstellung „aus“: keine Anfrage an ViVi, nichts geschrieben');
   L = await lauf('automatisch', 2);
@@ -1249,7 +1257,7 @@ kopf('T  Steuerjahre aus ViVi: Kategorien, Sperre, keine Doppelung, automatisch 
   /* Gegenproben am echten Quelltext */
   const lade = (t) => { const m = { exports: {} }; vm.runInNewContext(t, { module: m, globalThis: {}, window: undefined }); return m.exports; };
   const g1 = lade(QS.replace('!ctx.einsteiger && !sperre && ', '!ctx.einsteiger && '));
-  const g2 = lade(QS.replace('return !!(p && b && p.datum', 'return false && !!(p && b && p.datum'));
+  const g2 = lade(QS.replace('if (!(p && b && p.datum', 'if (true || !(p && b && p.datum'));   /* v5920 · gleicherPosten mit Toleranz: neuer Anker */
   ok(g1.jahrAbgleich(V25, ctx(2025, { status: 'erklaert', einstellung: { modus: 'automatisch', kategorien: {} } })).auto.length > 0
     && zl(g2.jahrAbgleich(V26, ctx(2026, { buchungen: [{ betrag: 1850, datum: '2026-11-06' }] })), 'erhaltungsaufwand').aktion === 'uebernehmen' && QS.indexOf('!ctx.einsteiger && !sperre && ') > 0,
     'Gegenproben rot: ohne Sperre schriebe „automatisch“ ins erklärte Jahr, ohne Belegvergleich käme der erfasste Beleg doppelt');

@@ -193,7 +193,8 @@
       : a.offen ? a.offen + ' Wert' + (a.offen === 1 ? '' : 'e') + ' aus ViVi noch nicht in DealPilot.' : 'Alles passt zu ViVi.';
     return '<p class="vr-satz">' + esc(satz) + '</p>'
       + (rows ? '<div class="vr-tab-w"><table class="vr-tab"><thead><tr><th>Posten</th><th>DealPilot</th><th>ViVi</th><th>Abgleich</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="vr-klein">Für ' + jahr + ' liegen aus ViVi noch keine Werte vor. „Jetzt abgleichen“ holt sie.</p>') + fuss;
+        : '<p class="vr-klein">Für ' + jahr + ' liegen aus ViVi noch keine Werte vor. „Jetzt abgleichen“ holt sie.</p>') + fuss
+      + (global.DpViviSteuer && global.DpViviSteuer.belegeHtml ? global.DpViviSteuer.belegeHtml(jahr) : '');   /* v5920 · Belege führt ViVi: Abgleich in drei Gruppen */
   }
 
   /* ── Wohnungen als Häuschen ─────────────────────────────────────── */
@@ -449,6 +450,7 @@
     }
   });
   global.addEventListener('dp:vivi-stand', function () { setTimeout(mountAll, 700); });
+  global.addEventListener('dp:vivi-belege', function () { setTimeout(mountAll, 120); });   /* v5920 */
   doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var o = $('vr-fenster'); if (o) o.remove(); } });   /* v4430 · Esc schliesst */
   global.addEventListener('dp:object-ready', function () { _jahr = null; _offen = {}; _letzte = {}; var o = $('vr-fenster'); if (o) o.remove(); });
 
