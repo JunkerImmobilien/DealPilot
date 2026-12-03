@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Unterlagen hochladen · DealPilot</title>
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<!-- v5980 · DealPilot für Claude: Unterlagen hochladen. Claude ruft unterlagen_hochladen und gibt dem Nutzer diesen Link
+     (#t=<Token>, 30 Minuten, einmal nutzbar, an Konto und Verbindung gebunden). Angehängte Dateien im Chat erreichen DealPilot
+     nicht, deshalb wählt der Nutzer sie hier. Gelesen wird auf dem Server mit der vorhandenen Kette (services/mcp/dokumente.js):
+     Text, Texterkennung, Schwärzen, Art erkennen, Auslese je Art, Originale in die Ablage. Übernommen wird erst in Claude nach
+     Rückfrage (einlesen_uebernehmen). Anmeldung wie mcp-verbinden.html: Sitzung der App (ji_token), sonst neuer Tab. -->
+<style>
+  :root { --gold: var(--wl-c9a84c, #C9A84C); --gold-hi: var(--wl-e8cc7a, #E8CC7A); --gold-lo: var(--wl-b8932f, #b8932f); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #050505; color: #FDFCFA; font: 15px/1.5 Inter, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .karte { width: 100%; max-width: 520px; background: #0f0e0c; border: 1px solid rgba(201,168,76,.35); border-radius: 18px;
+    padding: 24px 24px 20px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .kopf img { width: 40px; height: 40px; border-radius: 10px; flex: 0 0 auto; }
+  .kopf small { display: block; font: 500 11px/1.4 'JetBrains Mono', monospace; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+  .kopf b { font: 600 19px/1.2 'Space Grotesk', Inter, sans-serif; }
+  h1 { font: 600 19px/1.3 'Space Grotesk', Inter, sans-serif; margin: 0 0 10px; }
+  p { margin: 0 0 10px; color: #d8d4ca; }
+  a { color: var(--gold-hi); }
+  .ziel { background: rgba(201,168,76,.08); border: 1px solid rgba(201,168,76,.25); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; font-size: 13.5px; }
+  .ziel span { color: var(--gold-hi); }
+  .feld { display: block; border: 1.5px dashed rgba(201,168,76,.55); border-radius: 14px; padding: 22px 14px; text-align: center; cursor: pointer;
+    background: rgba(201,168,76,.04); color: #FDFCFA; }
+  .feld:hover, .feld.ueber { background: rgba(201,168,76,.10); }
+  .feld b { display: block; font: 600 15px/1.3 'Space Grotesk', Inter, sans-serif; margin-bottom: 4px; }
+  .feld small { color: #a7a195; font-size: 12.5px; }
+  .feld input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  ul.dateien { list-style: none; margin: 12px 0 0; padding: 0; }
+  ul.dateien li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid rgba(253,252,250,.08); font-size: 13.5px; }
+  ul.dateien li:last-child { border-bottom: 0; }
+  ul.dateien .n { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  ul.dateien .s { flex: 0 0 auto; color: #a7a195; font: 500 12px/1.4 'JetBrains Mono', monospace; text-align: right; }
+  .gut { color: #3FA56C !important; } .warn { color: #E8CC7A !important; } .fehler { color: #D8564C !important; }
+  .knoepfe { display: flex; gap: 10px; margin-top: 14px; }
+  .knoepfe button, .knopf { flex: 1 1 0; border: 0; border-radius: 12px; padding: 13px 12px; font: 600 15px/1 Inter, Arial, sans-serif; cursor: pointer; text-align: center; text-decoration: none; }
+  .gold { background: linear-gradient(110deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color: #050505; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .balken { height: 6px; background: rgba(253,252,250,.1); border-radius: 3px; overflow: hidden; margin: 10px 0 4px; }
+  .balken i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+  .klein { font-size: 12px; color: #a7a195; margin: 12px 0 0; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) {
+    body { padding: 12px; align-items: flex-start; }
+    .karte { padding: 16px 16px 14px; border-radius: 14px; }
+    .kopf img { width: 34px; height: 34px; }
+    h1 { font-size: 17px; }
+    .feld { padding: 18px 12px; }
+  }
+</style>
+</head>
+<body>
+<main class="karte" aria-live="polite">
+  <div class="kopf"><img src="assets/dp-pwa-192.png" alt="DealPilot"><div><small>DealPilot für Claude</small><b>Unterlagen hochladen</b></div></div>
+
+  <section id="s-laden"><p>Einen Moment bitte …</p></section>
+
+  <section id="s-anmelden" hidden>
+    <h1>Bitte zuerst anmelden</h1>
+    <p>Melde dich in DealPilot an. Die Anmeldung öffnet sich in einem neuen Tab, danach geht es hier automatisch weiter.</p>
+    <div class="knoepfe"><a class="gold knopf" href="/" target="_blank" rel="opener">Bei DealPilot anmelden</a></div>
+  </section>
+
+  <section id="s-waehlen" hidden>
+    <h1>Welche Unterlagen soll DealPilot lesen?</h1>
+    <div class="ziel">Für: <span id="t-ziel"></span></div>
+    <label class="feld" id="k-feld">
+      <input type="file" id="t-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp">
+      <b>Dateien wählen</b>
+      <small>Exposé, Mietverträge, Wirtschaftsplan, Protokolle, Grundbuch, Energieausweis, Rechnungen …<br>
+        bis <span id="t-max"></span> Dateien, PDF oder Foto, je höchstens <span id="t-mb"></span> MB</small>
+    </label>
+    <ul class="dateien" id="t-liste"></ul>
+    <div class="knoepfe"><button type="button" class="gold" id="k-senden" disabled>Hochladen und lesen</button></div>
+    <p class="klein">Die Originale liegen danach in deiner Ablage. Namen, Kontodaten und Anschriften Dritter werden vor der Auslese geschwärzt.
+      Übernommen wird erst, wenn du es in Claude bestätigst. Der Link gilt bis <span id="t-bis"></span> Uhr und nur einmal.</p>
+  </section>
+
+  <section id="s-lesen" hidden>
+    <h1 id="t-lesen-kopf">DealPilot liest deine Unterlagen</h1>
+    <div class="balken"><i id="t-balken"></i></div>
+    <p class="klein" id="t-lesen-text"></p>
+    <ul class="dateien" id="t-ergebnis"></ul>
+    <p id="t-fertig" hidden class="gut">Fertig. Geh zurück zu Claude und schreib zum Beispiel „fertig, zeig mir die Übersicht“.</p>
+  </section>
+
+  <section id="s-meldung" hidden><h1 id="t-meldung-kopf"></h1><p id="t-meldung"></p></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var link = null;
+  try { link = new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('t'); } catch (e) { link = null; }
+  var MAX = 10, MB = 20, gewaehlt = [];
+  var ERLAUBT = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
+  function $(id) { return document.getElementById(id); }
+  function zeig(id) { ['s-laden', 's-anmelden', 's-waehlen', 's-lesen', 's-meldung'].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function meldung(kopf, text, art) { $('t-meldung-kopf').textContent = kopf; var p = $('t-meldung'); p.textContent = text; p.className = art || ''; zeig('s-meldung'); }
+  function token() { try { return localStorage.getItem('ji_token'); } catch (e) { return null; } }
+  function api(pfad) {
+    return fetch('/api/v1/mcp-einlesen/' + encodeURIComponent(link) + pfad, { headers: { 'Authorization': 'Bearer ' + token() } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || ('Fehler ' + r.status)); e.status = r.status; throw e; } return j; }); });
+  }
+  var wartet = null;
+  function aufAnmeldungWarten() {
+    zeig('s-anmelden');
+    if (wartet) return;
+    var weiter = function () { if (token()) { clearInterval(wartet); wartet = null; laden(); } };
+    wartet = setInterval(weiter, 1500);
+    window.addEventListener('storage', function (e) { if (e.key === 'ji_token' && e.newValue) weiter(); });
+  }
+  function groesse(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function zeile(ul, name, status, klasse) {
+    var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+    a.className = 'n'; a.textContent = name; b.className = 's' + (klasse ? ' ' + klasse : ''); b.textContent = status;
+    li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+  }
+  function pruefe(f) {
+    if (!ERLAUBT[f.type]) return 'nur PDF oder Foto';
+    if (f.size > MB * 1048576) return 'größer als ' + MB + ' MB';
+    if (!f.size) return 'leer';
+    return null;
+  }
+  function liste() {
+    var ul = $('t-liste'); ul.textContent = '';
+    var ok = 0;
+    gewaehlt.forEach(function (f, i) {
+      var fe = pruefe(f); if (!fe && i < MAX) ok++;
+      zeile(ul, f.name, i >= MAX ? 'zu viele' : (fe || groesse(f.size)), (fe || i >= MAX) ? 'fehler' : '');
+    });
+    $('k-senden').disabled = !ok;
+  }
+  function waehlen(files) { gewaehlt = Array.prototype.slice.call(files || []); liste(); }
+  $('t-datei').addEventListener('change', function () { waehlen(this.files); });
+  var feld = $('k-feld');
+  ['dragenter', 'dragover'].forEach(function (t) { feld.addEventListener(t, function (e) { e.preventDefault(); feld.classList.add('ueber'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { feld.addEventListener(t, function (e) { e.preventDefault(); feld.classList.remove('ueber'); }); });
+  feld.addEventListener('drop', function (e) { if (e.dataTransfer) waehlen(e.dataTransfer.files); });
+
+  function stand(j) {
+    var f = j.fortschritt || { gesamt: 0, fertig: 0 };
+    var pct = f.gesamt ? Math.round(f.fertig / f.gesamt * 100) : 0;
+    $('t-balken').style.width = (j.status === 'fertig' ? 100 : pct) + '%';
+    $('t-lesen-text').textContent = j.status === 'fertig' ? f.gesamt + ' von ' + f.gesamt + ' gelesen' : f.fertig + ' von ' + f.gesamt + ' gelesen, das dauert je Datei etwa eine halbe Minute';
+    var ul = $('t-ergebnis'); ul.textContent = '';
+    (j.dateien || []).forEach(function (d) {
+      var s, k;
+      if (d.dublette) { s = 'schon vorhanden'; k = 'warn'; }
+      else if (d.gelesen) { s = d.art + (d.felder ? ' · ' + d.felder + ' Werte' : ''); k = 'gut'; }
+      else { s = d.art || 'nicht gelesen'; k = d.ablage === 'abgelegt' ? 'warn' : 'fehler'; }
+      zeile(ul, d.name, s, k);
+    });
+    if (j.status === 'fertig' || j.status === 'uebernommen') { $('t-lesen-kopf').textContent = 'Gelesen'; $('t-fertig').hidden = false; return true; }
+    if (j.status === 'fehler') { meldung('Das hat nicht geklappt', 'Die Verarbeitung wurde abgebrochen. Bitte in Claude einen neuen Link anfordern.', 'fehler'); return true; }
+    return false;
+  }
+  function verfolgen() {
+    api('').then(function (j) { if (!stand(j)) setTimeout(verfolgen, 2000); })
+      .catch(function () { setTimeout(verfolgen, 4000); });
+  }
+  function senden() {
+    var fd = new FormData(), n = 0;
+    gewaehlt.forEach(function (f, i) { if (i < MAX && !pruefe(f)) { fd.append('dateien', f, f.name); n++; } });
+    if (!n) return;
+    $('k-senden').disabled = true;
+    zeig('s-lesen'); $('t-lesen-kopf').textContent = 'Wird hochgeladen'; $('t-lesen-text').textContent = '';
+    var x = new XMLHttpRequest();
+    x.open('POST', '/api/v1/mcp-einlesen/' + encodeURIComponent(link) + '/dateien');
+    x.setRequestHeader('Authorization', 'Bearer ' + token());
+    x.upload.onprogress = function (e) { if (e.lengthComputable) { $('t-balken').style.width = Math.round(e.loaded / e.total * 100) + '%'; $('t-lesen-text').textContent = 'Hochgeladen ' + groesse(e.loaded) + ' von ' + groesse(e.total); } };
+    x.onload = function () {
+      var j = {}; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 202) { $('t-lesen-kopf').textContent = 'DealPilot liest deine Unterlagen'; $('t-balken').style.width = '0%'; verfolgen(); return; }
+      meldung('Das hat nicht geklappt', j.error || ('Fehler ' + x.status), 'fehler');
+    };
+    x.onerror = function () { meldung('Keine Verbindung', 'Das Hochladen ist abgebrochen. Prüf deine Verbindung und lade die Seite neu, solange der Link gilt.', 'fehler'); };
+    x.send(fd);
+  }
+  $('k-senden').addEventListener('click', senden);
+
+  function laden() {
+    if (!link) return meldung('Kein Hochlade-Link', 'Diese Seite öffnest du über den Link, den Claude dir gibt, wenn du Unterlagen einlesen willst.', 'fehler');
+    if (!token()) return aufAnmeldungWarten();
+    zeig('s-laden');
+    api('').then(function (j) {
+      if (j.benutzt) { zeig('s-lesen'); verfolgen(); return; }
+      if (j.abgelaufen) return meldung('Link abgelaufen', 'Der Link galt 30 Minuten. Bitte in Claude einen neuen anfordern.', 'fehler');
+      MAX = j.max_dateien || MAX; MB = j.max_mb || MB;
+      $('t-max').textContent = MAX; $('t-mb').textContent = MB;
+      $('t-ziel').textContent = typeof j.ziel === 'string' ? j.ziel : (j.ziel && j.ziel.name) || 'Objekt';
+      try { $('t-bis').textContent = new Date(j.gueltig_bis).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      zeig('s-waehlen');
+    }).catch(function (e) {
+      if (e.status === 401) return aufAnmeldungWarten();
+      if (e.status === 404) return meldung('Link nicht gefunden', 'Dieser Link gehört zu einem anderen DealPilot-Konto oder die Verbindung zu Claude wurde getrennt. Melde dich mit dem richtigen Konto an oder fordere in Claude einen neuen Link an.', 'fehler');
+      if (e.status === 403) return meldung('Noch nicht freigeschaltet', 'DealPilot für Claude ist für dein Konto noch nicht freigeschaltet.', 'fehler');
+      meldung('Das hat nicht geklappt', e.message, 'fehler');
+    });
+  }
+  laden();
+})();
+</script>
+</body>
+</html>
