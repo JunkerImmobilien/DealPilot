@@ -516,6 +516,43 @@
     }
   ];
 
+  /* v5870 · Marcel 03.12.2026: „… und auch in dem Atlas und allem mit drin?“ DealPilot für Claude ist eine
+     Vorschau-Funktion (Schluessel mcp, backend/src/services/vorschau-funktionen.json). Der Ablauf steht deshalb
+     NICHT in PROZESSE, sondern kommt erst dazu, wenn DpVorschau.frei('mcp') fuer dieses Konto true meldet
+     (vorschauAblaeufe unten). Belege wie oben: Datei und Fundstelle im Code. */
+  var VORSCHAU_PROZESSE = [
+    {
+      id: 'claude', vorschau: 'mcp', name: 'DealPilot für Claude', sub: 'Claude arbeitet mit deinem Konto, fragen, rechnen, anlegen, PDFs',
+      spalten: ['Verbinden', 'Fragen', 'Handeln'],
+      knoten: [
+        { id: 'c1', s: 0, z: 0, t: 'Adresse kopieren', k: 'Einstellungen › Account & Sicherheit', d: 'Im Block „Mit Claude verbunden“ steht die Adresse des Connectors. Kopieren, das Einrichten geht einmal am Rechner.', aus: ['Adresse des Connectors'], ziel: { aktion: 'settings' }, beleg: 'frontend/js/mcp-apps.js:Mit Claude verbunden' },
+        { id: 'c2', s: 0, z: 1, t: 'In Claude hinzufügen', k: 'Eigenen Connector hinzufügen', d: 'In Claude unter Einstellungen › Connectors „Eigenen Connector hinzufügen“, Name DealPilot, Adresse einfügen, speichern und „Verbinden“ klicken.', ein: ['Adresse des Connectors'], aus: ['Anfrage an DealPilot'], beleg: 'frontend/js/mcp-apps.js:Eigenen Connector hinzufügen' },
+        { id: 'c3', s: 0, z: 2, t: 'Zugriff erlauben', k: 'Zustimmung in DealPilot', d: 'DealPilot fragt „Claude möchte sich mit deinem DealPilot verbinden“. Mit „Zugriff erlauben“ steht die Verbindung, auch in der Claude-App auf dem Handy. „Trennen“ in den Einstellungen beendet sie sofort.', ein: ['Anmeldung'], aus: ['verbundenes Konto'], beleg: 'frontend/mcp-verbinden.html:Zugriff erlauben' },
+        { id: 'c4', s: 1, z: 0, t: 'Objekte und Kennzahlen', k: 'Score mit Teilscores', d: 'Claude liest deine Objekte, Kennzahlen, Score mit Teilscores, Portfolio, Unterlagen, Steuerwerte je Jahr und die Ablage, aus denselben Rechenkernen wie die App. Fehlt eine Angabe, fragt Claude nach, statt zu schätzen.', ein: ['Frage'], aus: ['DSCR', 'Cashflow', 'DealScore'], beleg: 'backend/src/services/agentWerkzeuge.js:objekt_kennzahlen' },
+        { id: 'c5', s: 1, z: 1, t: 'Rechnen ohne Speichern', k: 'Schnellcheck · Was wäre, wenn', d: 'Ein Schnellcheck aus Eckdaten oder ein gespeichertes Objekt mit anderem Preis, anderer Miete oder anderem Zins. Gespeichert wird dabei nichts.', ein: ['Kaufpreis', 'Nettokaltmiete', 'Zins', 'Tilgung'], aus: ['Kennzahlen', 'Score'], beleg: 'backend/src/services/mcpWerkzeuge.js:was_waere_wenn' },
+        { id: 'c6', s: 2, z: 0, t: 'Anlegen und ändern', k: 'nur nach deinem Ja', d: 'Claude legt ein Objekt an oder ändert Felder und fragt vorher. Die Objektgrenze deines Plans gilt. Löschen kann Claude nicht.', ein: ['Feld', 'neuer Wert'], aus: ['Objekt · In Prüfung'], beleg: 'backend/src/services/agentWerkzeuge.js:felder_aendern' },
+        { id: 'c7', s: 2, z: 1, t: 'PDF erstellen', k: 'Link für 15 Minuten', d: 'Investment Case, Bankfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Profi-Bericht und mehr, im neuen Design. Claude gibt dir einen Link, er gilt 15 Minuten.', aus: ['PDF'], beleg: 'backend/src/services/mcpWerkzeuge.js:pdf_erstellen' },
+        { id: 'c8', s: 2, z: 2, t: 'Marktbericht abrufen', k: 'kostet · erst Preis, dann Ja', opt: true, d: 'Erst nennt Claude, was der Abruf aus deinem Kontingent kostet, abgerufen wird nur nach deinem Ja.', ein: ['Objekt', 'Stufe'], aus: ['Marktbericht'], beleg: 'backend/src/services/agentWerkzeuge.js:marktbericht_abrufen' }
+      ],
+      kanten: [['c1', 'c2'], ['c2', 'c3'], ['c3', 'c4'], ['c3', 'c5'], ['c4', 'c6'], ['c4', 'c7'], ['c4', 'c8', 'opt']]
+    }
+  ];
+  /* Fuegt freigeschaltete Vorschau-Ablaeufe in PROZESSE ein (dasselbe Array, das prozess-atlas-gesamt.js als PZ
+     haelt). Nie wieder heraus: ein Konto verliert eine Freigabe nicht waehrend der Sitzung. */
+  function vorschauAblaeufe() {
+    try {
+      if (!window.DpVorschau) return;
+      VORSCHAU_PROZESSE.forEach(function (P) {
+        DpVorschau.frei('mcp').then(function (ok) {
+          if (!ok || P.vorschau !== 'mcp') return;
+          for (var i = 0; i < PROZESSE.length; i++) if (PROZESSE[i].id === P.id) return;
+          PROZESSE.push(P);
+          try { if (window.DealPilotPilot && DealPilotPilot.neuIndex) DealPilotPilot.neuIndex(); } catch (e) {}
+        });
+      });
+    } catch (e) {}
+  }
+
   /* ── Hilfsmittel ──────────────────────────────────────────────────── */
 
   /* v2965a · Marcel 26.10.2026: „Hat die Hilfe und der Prozess-Atlas auch die genaue Beschreibung,
@@ -885,6 +922,7 @@
   }
 
   function oeffne(pid, station) {
+    vorschauAblaeufe();   /* v5870 */
     bauen();
     try { if (window.hideHelp) hideHelp(); } catch (e) {}
     if (!pid) { try { pid = localStorage.getItem('dp_atlas_letzt'); } catch (e) {} }
@@ -899,6 +937,10 @@
     PROZESSE.forEach(function (P) { P.knoten.forEach(function (k) { L.push(Object.assign({ pid: P.id, prozess: P.name }, k)); }); });
     return L;
   }
+
+  /* v5870 · Vorschau-Ablaeufe nach Freigabe (Laden, Anmeldung/Planwechsel, Oeffnen) */
+  vorschauAblaeufe();
+  try { window.addEventListener('dp:vorschau', vorschauAblaeufe); } catch (e) {}
 
   window.DealPilotAtlas = { PROZESSE: PROZESSE, HANDBUCH: HANDBUCH, oeffne: oeffne, schliessen: schliessen, stationen: stationen, hierIn: hierIn };
 })();

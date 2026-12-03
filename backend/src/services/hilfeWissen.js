@@ -63,12 +63,21 @@ function woerter(s) {
   return norm(s).split(' ').filter((w) => w && w.length >= 3 && !FUELL.has(w)).map(stamm);
 }
 
-/** Die passendsten Abschnitte zur Frage. Leere Liste, wenn nichts passt. */
-function suchen(frage, anzahl) {
+/** v5870 · Schluessel der Vorschau-Funktionen, an denen ein Hilfethema haengt (z. B. 'mcp'). */
+function vorschauSchluessel() {
+  return [...new Set(themen().map((t) => t.vorschau).filter(Boolean))];
+}
+
+/** Die passendsten Abschnitte zur Frage. Leere Liste, wenn nichts passt.
+ *  v5870 · frei: Set (oder Array) der freigegebenen Vorschau-Schluessel dieses Kontos. Ein Thema mit
+ *  vorschau erscheint nur, wenn sein Schluessel darin steht; ohne Angabe nie (im Zweifel gesperrt). */
+function suchen(frage, anzahl, frei) {
   const q = [...new Set(woerter(frage))];
   if (!q.length) return [];
+  const erlaubt = frei instanceof Set ? frei : new Set(Array.isArray(frei) ? frei : []);
   const treffer = [];
   for (const t of themen()) {
+    if (t.vorschau && !erlaubt.has(t.vorschau)) continue;
     const tw = new Set(woerter(t.titel + ' ' + t.beschreibung));
     for (const a of t.abschnitte || []) {
       const hw = new Set(woerter(a.h));
@@ -98,4 +107,4 @@ function anzahlAbschnitte() {
   return themen().reduce((s, t) => s + (t.abschnitte || []).length, 0);
 }
 
-module.exports = { suchen, themen, anzahlAbschnitte, _woerter: woerter };
+module.exports = { suchen, themen, anzahlAbschnitte, vorschauSchluessel, _woerter: woerter };

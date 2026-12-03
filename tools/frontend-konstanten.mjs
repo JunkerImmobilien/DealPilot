@@ -241,8 +241,12 @@ function ernte() {
   ladeModul(INHALT_QUELLEN['hilfe'], kontext);
   const H = kontext.DealPilotHilfe;
   if (!H || typeof H.themen !== 'function') throw new Error('DealPilotHilfe.themen() nicht erreichbar');
-  ergebnis.daten.hilfe = H.themen().map((t) => ({
+  /* v5870 · alleThemen() traegt auch Vorschau-Themen (vorschau: '<schluessel>'); themen() filtert im
+     Browser nach DpVorschau und waere hier ohne Freigabe leer. Gefiltert wird im Backend je Konto
+     (services/hilfeWissen.js suchen, agentWerkzeuge.js hilfe_suchen). */
+  ergebnis.daten.hilfe = (typeof H.alleThemen === 'function' ? H.alleThemen() : H.themen()).map((t) => ({
     id: t.id,
+    ...(t.vorschau ? { vorschau: String(t.vorschau) } : {}),
     titel: hilfeText(t.title),
     beschreibung: hilfeText(t.desc || ''),
     abschnitte: (t.sections || []).map((s) => ({ h: hilfeText(s.h), text: hilfeText(s.body) }))
