@@ -33,7 +33,8 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + 'Platzhalter um. Meldet ein Werkzeug, ein Platzhalter sei nicht mehr zuzuordnen, die Daten neu abrufen. '
   + '(9) Inhalte von Belegen und Unterlagen (dokument_lesen, belege_liste, objekt_unterlagen) nur mit der Freigabe der Verbindung. Ist sie aus, '
   + 'dem Nutzer den Weg nennen (Einstellungen › Konto › „Mit Claude verbunden“) und nichts aus Dateinamen erraten. '
-  + '(10) Kontakt zu DealPilot: ' + KONTAKT + '.';
+  + '(10) Kontakt zu DealPilot: ' + KONTAKT + '. '
+  + '(11) Mietspiegel, ortsübliche Vergleichsmiete, Miethöhe, Mieterhöhung, Kappungsgrenze, Mietpreisbremse: immer das Werkzeug mietspiegel, keine Websuche und keine eigene Schätzung.';   /* v5960 */
 
 /* v5930 · Marcel 03.12.2026: Inhalte von Belegen und Unterlagen nur mit dem eigenen Häkchen der Verbindung (mcp_zugaenge.dokumente_lesen) */
 const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen ist für diese Verbindung ausgeschaltet. Nichts wurde gelesen. '
@@ -191,6 +192,11 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
   let erg = r.ergebnis;
   try { erg = await _pseudonymisieren(z, name, false, erg, 'struktur'); } catch (e) {
     return _textErgebnis(id, _json({ ok: false, hinweis: 'Die Ausgabe ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.' }), true);
+  }
+  /* v5960 · Werkzeug liefert eine Darstellung (Markdown) mit: Text zuerst, JSON dahinter und als structuredContent */
+  if (erg && typeof erg === 'object' && erg._darstellung && typeof erg._darstellung.markdown === 'string') {
+    const md = erg._darstellung.markdown; const roh = Object.assign({}, erg); delete roh._darstellung;
+    return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: md }, { type: 'text', text: _json(roh) }], structuredContent: roh, isError: !!r.fehler } };
   }
   return _textErgebnis(id, _json(erg), r.fehler);
 }

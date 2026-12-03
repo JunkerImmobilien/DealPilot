@@ -1,0 +1,395 @@
+'use strict';
+/* ═══════════════════════════════════════════════════════════════════════════
+ * services/mcp/mietspiegel.js — v5960 · Claude-Connector: Mietspiegel und ortsübliche Vergleichsmiete
+ *
+ * Marcel 03.12.2026: „Ich habe über den MCP-Connector in Claude versucht, den Mietspiegel für Bielefeld abzurufen.
+ * Dabei wurde mir kein amtlicher Mietspiegel ausgegeben … Das darf nicht passieren, wenn die Informationen im
+ * DealPiloten bereits vorhanden sind.“
+ *
+ * Ursache (gemessen, Bericht Dateien/MCP/BERICHT-v5960-mietspiegel.md): kein Werkzeug des Connectors rief die
+ * Mietspiegel-Route. `marktmiete` (agentWerkzeuge.js → objektWissen.marktmiete) liest nur Register (Miete der
+ * Kauffälle), Zensus, Angebote aus Berichten und eigene Objekte. Die Wertedatei werte/05711000.json (Bielefeld,
+ * qualifiziert, frei) lag die ganze Zeit im mb-Backend.
+ *
+ * KEINE ZWEITE RECHNUNG. Gerechnet wird ausschließlich in der Route GET /mietspiegel des mb-Backends
+ * (routes/api.js mietspiegelAntwort: Verzeichnis, Wertedatei, M8-Auswahl, Haus-Regel, Lage-Verzeichnis v5910,
+ * Näherung Stufe N, Vergleichsmiete der Wohnung, Zielbild-Maximum). Aufgerufen über DIESELBE Funktion wie der
+ * Reiter Miete der App (routes/marktbericht.js mietspiegelHolen), mit denselben Parametern, die
+ * frontend/js/potenzial.js msWerteFuer/msMerkmalQuery aus dem Objekt bildet. Hier wird nur ausgewählt, benannt
+ * und als Text gesetzt. Einzige Zusatzzahl: Miete je Monat = Vergleichsmiete je m² × Wohnfläche der Wohnung.
+ *
+ * Rechte (CLAUDE.md M7/M8): immer nur_frei=1 (auch auf Staging), denn die Ausgabe an Claude verlässt DealPilot.
+ * Damit: freie Mietspiegel mit Tabelle und Rechenweg; gesperrte Gemeinde-Mietspiegel (Gruppen a, c) nur der EINE
+ * Wert der Anfrage, keine Zu-/Abschlagsbeträge, keine Tabelle; Verbands-Mietspiegel (Gruppe b) nie, dort rechnet
+ * die Route die DealPilot-Näherung. Keine Portal- oder Datenquellennamen.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+function query(sql, p) { return require('../../db/pool').query(sql, p); }   /* spät geladen: tools/mcp-mietspiegel-pruefen.mjs prüft ohne DB */
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function mb() { return require('../../routes/marktbericht'); }
+
+function _zahl(v) {
+  if (v == null || v === '') return null;
+  const n = typeof v === 'number' ? v : Number(String(v).replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+function _r2(x) { return Math.round(x * 100) / 100; }
+function _eur(x) { return x == null ? '' : Number(x).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function _datum(s) {
+  const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(String(s || ''));
+  if (!m) return s || null;
+  return m[3] ? m[3] + '.' + m[2] + '.' + m[1] : (m[2] ? m[2] + '/' + m[1] : m[1]);
+}
+function _json(v) { if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return null; } } return v || null; }
+
+/* ── Parameter wie die App (potenzial.js msMerkmalQuery, Z. 1218): gleiche Namen, gleiche Reihenfolge, gleiche
+      Aufbereitung (trim, erstes Komma zu Punkt). Leere Werte gehen nicht mit. ── */
+const MERKMAL_FELDER = [['standardstufe', 'standardstufe'], ['mikrolage', 'mikrolage'], ['mod_punkte', 'mod_punkte'],
+  ['zustand', 'ds2_zustand'], ['zieljahr', 'zb_fertig_jahr'], ['mietstg', 'mietstg'],
+  ['lage', 'ms_lage'], ['ausstattung', 'ms_ausst'], ['merkmale', 'ms_merk'],
+  ['strasse', 'str'], ['hnr', 'hnr'], ['objektart', 'objart']];
+function _merkmalPaare(werte) {
+  return MERKMAL_FELDER.map(([q, f]) => [q, werte[f]])
+    .filter((x) => x[1] != null && String(x[1]).trim() !== '')
+    .map((x) => [x[0], String(x[1]).trim().replace(',', '.')]);
+}
+
+/** Neuvermietung ohne Bremse: Einstellung des Kontos (miete-regel.js, browser_vorgaben keys.dp_miete_neu_faktor). Bei 120 % nichts. */
+async function _faktorOhne(userId) {
+  try {
+    const r = await query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'browser_vorgaben'", [userId]);
+    const w = r.rowCount ? _json(r.rows[0].wert) : null;
+    const v = parseFloat(w && w.keys ? w.keys.dp_miete_neu_faktor : NaN);
+    const t = [1.1, 1.15, 1.2].find((o) => Math.abs(o - v) < 0.001);
+    return t && Math.abs(t - 1.2) >= 0.001 ? t : null;
+  } catch (e) { return null; }
+}
+
+async function _objekt(userId, id) {
+  if (!UUID.test(String(id || ''))) return null;
+  const r = await query('SELECT id, data FROM objects WHERE id = $1 AND user_id = $2', [id, userId]);
+  if (!r.rowCount) return null;
+  let d = r.rows[0].data;
+  if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+  return { id: r.rows[0].id, d: d || {} };
+}
+
+/* Wohnungen eines Objekts mit erfassten Einheiten (_mfh.einheiten, ohne Gewerbe, mit Fläche) */
+function _einheiten(d) {
+  const m = d && d._mfh;
+  const l = m && Array.isArray(m.einheiten) ? m.einheiten : [];
+  return l.filter((e) => e && e.art !== 'gewerbe' && _zahl(e.wfl) > 0);
+}
+
+/* ── Gemeinde finden: AGS direkt, PLZ (AgsResolver im mb-Backend), Ort (öffentliches PLZ-Verzeichnis wie marktmiete) ── */
+async function _ags(a, d) {
+  const roh = String(a.ags || '').replace(/\D/g, '');
+  if (roh.length === 8) return { ags: roh, weg: 'Gemeindeschlüssel' };
+  if (d && d._potenzial && d._potenzial.ags && String(d._potenzial.plz) === String(d.plz || '')) return { ags: String(d._potenzial.ags), weg: 'Objekt' };
+  const plz = /^\d{5}$/.test(String(a.plz || '').trim()) ? String(a.plz).trim() : null;
+  if (plz) {
+    try { const r = await mb().mbHolen('/ags', { plz }); const g = r && r.data && r.data.gemeinde_ags; if (g) return { ags: String(g), weg: 'PLZ ' + plz }; } catch (e) { /* weiter */ }
+  }
+  const ort = a.ort ? String(a.ort).trim().slice(0, 80) : '';
+  if (ort) {
+    const flach = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 5000);
+    try {
+      const r = await fetch('https://openplzapi.org/de/Localities?name=' + encodeURIComponent(ort), { signal: ac.signal });
+      const l = r.ok ? await r.json() : null;
+      const z = Array.isArray(l) ? (l.find((x) => flach(x.name) === flach(ort) && x.municipality && x.municipality.key) || l.find((x) => x.municipality && x.municipality.key)) : null;
+      if (z) return { ags: String(z.municipality.key), weg: 'Ort ' + ort };
+    } catch (e) { /* weiter */ } finally { clearTimeout(t); }
+  }
+  return null;
+}
+
+/* ── Aufbereitung einer Routen-Antwort (eine Wohnung) ── */
+function _stufe(s) {
+  const v = s.vergleich_wohnung;
+  if (v && v.quelle === 'mietspiegel') {
+    if (s.werte_einzelwert) return { kennung: 'mietspiegel_einzelwert', text: 'Mietspiegelwert der Stadt (' + (s.art === 'qualifiziert' ? 'qualifizierter' : 'einfacher') + ' Mietspiegel), nur der Wert dieser Anfrage' };
+    return { kennung: s.art === 'qualifiziert' ? 'mietspiegel_qualifiziert' : 'mietspiegel_einfach',
+      text: s.art === 'qualifiziert' ? 'qualifizierter Mietspiegel (§ 558d BGB)' : 'einfacher Mietspiegel (§ 558c BGB)' };
+  }
+  if (v && v.quelle === 'naeherung') return { kennung: 'naeherung_n', text: 'DealPilot-Näherung (Stufe N), kein Mietspiegel, nicht amtlich' };
+  if (v && v.quelle) return { kennung: String(v.quelle), text: v.etikett || String(v.quelle) };
+  return { kennung: 'kein_wert', text: 'kein Wert' };
+}
+
+function _wohnung(s, wfl) {
+  const v = s.vergleich_wohnung || null, w = s.werte || null, n = s.naeherung || null, z = s.ziel_maximum || null;
+  const stufe = _stufe(s);
+  const out = { wohnflaeche_m2: s.wfl_wohnung || wfl || null, stufe: stufe.kennung, stufe_text: stufe.text };
+  if (v) {
+    out.ortsuebliche_vergleichsmiete = {
+      eur_qm: v.qm, unten_eur_qm: v.unten, mittel_eur_qm: v.mittel, oben_eur_qm: v.oben, ungefaehr: !!v.ca,
+      eur_monat: out.wohnflaeche_m2 ? _r2(v.qm * out.wohnflaeche_m2) : null,
+      eur_monat_spanne: out.wohnflaeche_m2 ? [_r2(v.unten * out.wohnflaeche_m2), _r2(v.oben * out.wohnflaeche_m2)] : null,
+      einordnung: v.einordnung ? v.einordnung.text : null, einordnung_wahl: v.einordnung ? v.einordnung.wahl : null,
+      etikett: v.etikett || null, herkunft: v.herkunft || null, genauigkeit: v.genauigkeit || null,
+      haus: v.haus || null, haus_zuschlag_pct: v.haus_zuschlag_pct || null };
+  }
+  if (w && w.mittel > 0) {
+    out.mietspiegel_feld = { unten_eur_qm: w.unten, mittel_eur_qm: w.mittel, oben_eur_qm: w.oben,
+      feld: s.werte_einzelwert ? null : (w.zelle || null),
+      rechenweg: s.werte_einzelwert ? 'nicht ausgegeben (Rechtevorbehalt des Mietspiegels, nur der Wert dieser Anfrage)' : (w.rechnung || null), seite: s.werte_einzelwert ? null : (w.seite || null),
+      hinweise: w.hinweise || [] };
+  }
+  if (n && n.qm > 0) {
+    out.naeherung = { eur_qm: n.qm, unten_eur_qm: n.unten, oben_eur_qm: n.oben, text: n.text || null, genauigkeit: n.genauigkeit_text || null,
+      rechenweg: n.rechnung || null, erlaeuterung: n.text_detail || null, stand: n.stand || null,
+      zensus_bestandsmiete: n.zensus ? { eur_qm: n.zensus.gesamt, baujahrklasse: n.zensus.baujahr || null, flaechenklasse: n.zensus.flaeche || null, stichtag: n.zensus.stichtag || null,
+        bedeutung: 'Bestandsmiete aller Mietverhältnisse 2022 (Zensus 2022), keine Vergleichsmiete' } : null,
+      lizenz: n.lizenz || null, hinweise: n.hinweise || [] };
+  }
+  if (z) {
+    out.potenzielle_miete = { bestand_zulaessig_eur_qm: z.bestand_zulaessig_qm, bestand_max_eur_qm: z.bestand_max_qm,
+      neuvermietung_max_eur_qm: z.neu_max_qm, neuvermietung_ohne_oberwert_eur_qm: z.neu_zulaessig_qm, faktor_neuvermietung: z.faktor,
+      mietpreisbremse_gilt: z.bremse_gilt, neubau: !!z.neubau, bedingung: z.bedingung || null, warnung: z.warnung || null,
+      texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null };
+  }
+  if (s.werte_ende_text) out.tabellenende = s.werte_ende_text;
+  if (s.haus_ausgeschlossen) out.haus_ausgeschlossen = s.haus_hinweis || 'Der Mietspiegel gilt nicht für Häuser dieser Art.';
+  if (s.vergleich_fehler) out.fehler = s.vergleich_fehler;
+  return out;
+}
+
+function _mietspiegelKopf(s) {
+  const gesperrtWerte = !!s.werte_gesperrt;
+  const einzel = !!s.werte_einzelwert;
+  const k = { vorhanden: s.gefunden === true && (s.art === 'qualifiziert' || s.art === 'einfach'),
+    gemeinde: s.gemeinde || null, land: s.land || null, ags: s.ags || null,
+    art: s.art || null, art_text: s.art === 'qualifiziert' ? 'qualifizierter Mietspiegel (§ 558d BGB)' : s.art === 'einfach' ? 'einfacher Mietspiegel (§ 558c BGB)'
+      : s.art === 'keiner' ? 'die Gemeinde hat keinen Mietspiegel' : s.art === 'unklar' ? 'nicht belegt, ob es einen Mietspiegel gibt' : 'kein Mietspiegel bekannt',
+    stand: _datum(s.stand), erhebungsstichtag: _datum(s.erhebungsstichtag), gueltig_ab: _datum(s.gueltig_ab), gueltig_bis: _datum(s.gueltig_bis),
+    vermutung_558d_bis: s.art === 'qualifiziert' ? _datum(s.vermutung_bis) : null,
+    form: s.form || null, zugang: s.zugang || null, preis: s.preis || null,
+    werte_in_dealpilot: einzel ? 'nur_einzelwert' : (s.werte_verfuegbar ? 'frei' : (gesperrtWerte ? 'nicht_ausgebbar' : 'keine')),
+    geltungsbereich: null, hinweis: s.hinweis && !gesperrtWerte ? s.hinweis : null };
+  /* Herausgeber: Stadt, Gemeinde oder Gutachterausschuss mit Namen; ein Verbands-Mietspiegel ohne Namen (Gruppe b) */
+  if (gesperrtWerte) k.herausgeber = 'Mieter- und Vermieterverbände (Werte mit Rechtevorbehalt, DealPilot gibt sie nicht aus)';
+  else k.herausgeber = s.ersteller || null;
+  /* Link zum Original: wo frei bzw. der Weg dorthin (CLAUDE.md: wo kein Wert vorliegt, bekommt der Kunde den Weg) */
+  k.link = s.url || null;
+  if (s.werte && s.werte.dokument && !einzel) k.dokument = s.werte.dokument;
+  if (s.werte && s.werte.url && !einzel) k.link_dokument = s.werte.url;
+  if (s.haus_regel) k.haeuser = s.haus_regel === 'ausgeschlossen' ? 'gilt nicht für Ein-/Zweifamilienhäuser' : s.haus_regel === 'orientierung' ? 'für Häuser nur als Orientierung' : s.haus_regel === 'zuschlag' ? 'für Häuser mit Zuschlag laut Mietspiegel' : s.haus_regel;
+  if (!s.gefunden && s.hinweis) k.weg = s.hinweis;
+  return k;
+}
+
+function _auswahl(s, angaben) {
+  const a = s.auswahl || null;
+  if (!a) return null;
+  const einzel = !!s.werte_einzelwert;
+  return {
+    lage: (a.lage || []).map((x) => ({ schluessel: x.schluessel, label: x.label, standard: !!x.standard })),
+    lage_gebiete: (a.lage_gebiet || []).map((x) => ({ schluessel: x.schluessel, label: x.label })),
+    ausstattung: (a.ausstattung || []).map((x) => ({ schluessel: x.schluessel, label: x.label, standard: !!x.standard })),
+    /* Zu-/Abschläge: Beträge nur bei frei nutzbaren Mietspiegeln (M8: aus gesperrten keine Liste mit Werten) */
+    zu_abschlaege: (a.merkmale || []).map((x) => ({ merkmal: x.merkmal, label: x.label, art: x.art === 'pct' ? '%' : '€/m²', wert: einzel ? null : x.wert })),
+    lage_noetig: !!a.lage_noetig,
+    gewaehlt: { lage: angaben.lage || null, ausstattung: angaben.ausstattung || null, merkmale: angaben.merkmale || null } };
+}
+
+function _fehlend(s, q, angaben) {
+  const f = [];
+  if (!q.baujahr) f.push({ feld: 'baujahr', warum: 'Der Mietspiegel ordnet nach Baualter, ohne Baujahr gibt es keine Vergleichsmiete.' });
+  if (!q.wfl && !q.wfl_objekt) f.push({ feld: 'wohnflaeche', warum: 'Der Mietspiegel ordnet nach Wohnungsgröße, ohne Wohnfläche gibt es keine Vergleichsmiete.' });
+  if (s.lage_fehlt) f.push({ feld: 'lage oder strasse + hnr', warum: s.lage_fehlt });
+  else if (s.auswahl && (s.auswahl.lage || []).length > 1 && !angaben.lage && !s.lage_wahl) f.push({ feld: 'lage', warum: 'Wohnlage laut Mietspiegel nicht angegeben, gerechnet mit dem Standard des Dokuments (' + ((s.auswahl.lage.find((x) => x.standard) || {}).label || 'Standard') + ').' });
+  if (s.auswahl && (s.auswahl.ausstattung || []).length > 1 && !angaben.ausstattung) f.push({ feld: 'ausstattung', warum: 'Ausstattung laut Mietspiegel nicht angegeben, gerechnet mit dem Standard des Dokuments.' });
+  if (s.auswahl && (s.auswahl.merkmale || []).length && !angaben.merkmale) f.push({ feld: 'merkmale', warum: 'Keine Zu- oder Abschlagsmerkmale angegeben, die Liste steht unter auswahl.zu_abschlaege.' });
+  if (!angaben.objektart) f.push({ feld: 'objektart', warum: 'Für Häuser gelten eigene Regeln des Mietspiegels (Zuschlag, Orientierung oder ausgeschlossen).' });
+  return f;
+}
+
+/* ── Markdown ── */
+function _md(e) {
+  const L = [];
+  const k = e.mietspiegel;
+  L.push('## Mietspiegel und ortsübliche Vergleichsmiete: ' + (k.gemeinde || e.anfrage.ags || '?'));
+  L.push('');
+  L.push('| | |');
+  L.push('|---|---|');
+  L.push('| Mietspiegel | ' + (k.vorhanden ? k.art_text : k.art_text) + ' |');
+  if (k.herausgeber) L.push('| Herausgeber | ' + k.herausgeber + ' |');
+  if (k.stand) L.push('| Stand | ' + k.stand + ' |');
+  if (k.gueltig_ab || k.gueltig_bis) L.push('| Gültig | ' + (k.gueltig_ab || '?') + ' bis ' + (k.gueltig_bis || '?') + ' |');
+  if (k.vermutung_558d_bis) L.push('| Vermutung § 558d Abs. 3 BGB bis | ' + k.vermutung_558d_bis + ' |');
+  if (k.haeuser) L.push('| Häuser | ' + k.haeuser + ' |');
+  if (k.link) L.push('| Original | ' + k.link + ' |');
+  L.push('| Werte in DealPilot | ' + ({ frei: 'frei nutzbar', nur_einzelwert: 'nur der Wert dieser Anfrage', nicht_ausgebbar: 'nicht ausgebbar (Rechtevorbehalt)', keine: 'keine' })[k.werte_in_dealpilot] + ' |');
+  L.push('');
+  const W = e.wohnungen || [];
+  if (W.length) {
+    L.push('| Wohnung | Stufe | Vergleichsmiete €/m² | Spanne €/m² | je Monat | Einordnung |');
+    L.push('|---|---|---:|---:|---:|---|');
+    W.forEach((w) => {
+      const v = w.ortsuebliche_vergleichsmiete;
+      L.push('| ' + (w.wohnflaeche_m2 ? _eur(w.wohnflaeche_m2).replace(',00', '') + ' m²' : '?') + ' | ' + w.stufe_text + ' | '
+        + (v ? (v.ungefaehr ? 'ca. ' : '') + _eur(v.eur_qm) : 'kein Wert') + ' | ' + (v ? _eur(v.unten_eur_qm) + ' bis ' + _eur(v.oben_eur_qm) : '') + ' | '
+        + (v && v.eur_monat != null ? _eur(v.eur_monat) + ' €' : '') + ' | ' + (v && v.einordnung_wahl ? v.einordnung_wahl : '') + ' |');
+    });
+    L.push('');
+    const w0 = W[0];
+    const rw = (w0.mietspiegel_feld && w0.mietspiegel_feld.rechenweg) || (w0.naeherung && w0.naeherung.rechenweg);
+    if (rw) { L.push('**Berechnungsweg:** ' + rw); L.push(''); }
+    if (w0.ortsuebliche_vergleichsmiete && w0.ortsuebliche_vergleichsmiete.herkunft) { L.push('**Herkunft:** ' + w0.ortsuebliche_vergleichsmiete.herkunft); L.push(''); }
+    if (w0.potenzielle_miete && (w0.potenzielle_miete.texte || []).length) { L.push('**Mögliche Miete (Orientierung, keine Rechtsberatung):**'); w0.potenzielle_miete.texte.forEach((t) => L.push('- ' + t)); L.push(''); }
+    if (w0.tabellenende) { L.push('**Ende der Tabelle:** ' + w0.tabellenende); L.push(''); }
+  }
+  if (e.ist_miete) { L.push('**Ist-Miete (Bestand):** ' + _eur(e.ist_miete.eur_qm) + ' €/m² (' + e.ist_miete.herkunft + ')'); L.push(''); }
+  if (e.ort && e.ort.mietpreisbremse) L.push('**Mietpreisbremse:** ' + (e.ort.mietpreisbremse.text || (e.ort.mietpreisbremse.gilt ? 'gilt' : 'gilt nicht')));
+  if (e.ort && e.ort.kappungsgrenze) L.push('**Kappungsgrenze:** ' + (e.ort.kappungsgrenze.text || (e.ort.kappungsgrenze.pct + ' %')));
+  if (e.ort) L.push('');
+  if ((e.fehlende_angaben || []).length) { L.push('**Fehlende Angaben:**'); e.fehlende_angaben.forEach((f) => L.push('- ' + f.feld + ': ' + f.warum)); L.push(''); }
+  if ((e.einschraenkungen || []).length) { L.push('**Einschränkungen:**'); e.einschraenkungen.forEach((t) => L.push('- ' + t)); }
+  return L.join('\n');
+}
+
+const BEGRIFFE = {
+  ortsuebliche_vergleichsmiete: 'Miete nach § 558 Abs. 2 BGB für vergleichbare Wohnungen der Gemeinde (Neuvertrags- und geänderte Bestandsmieten der letzten sechs Jahre). Maßstab für Mieterhöhungen im Bestand.',
+  mietspiegel: 'Übersicht der ortsüblichen Vergleichsmiete der Gemeinde. Qualifiziert (§ 558d BGB): wissenschaftlich erstellt, Vermutungswirkung. Einfach (§ 558c BGB): ohne Vermutungswirkung.',
+  angebotsmiete_marktmiete: 'Geforderte Mieten in aktuellen Inseraten. Keine Vergleichsmiete. In diesem Werkzeug nicht enthalten, dafür marktmiete.',
+  ist_bestandsmiete: 'Die tatsächlich vereinbarte Miete eines Mietverhältnisses.',
+  geschaetzte_potenzielle_miete: 'Was nach Mietrecht höchstens erreichbar wäre (Bestand bis zur Vergleichsmiete in Schritten der Kappungsgrenze, Neuvermietung mit oder ohne Mietpreisbremse). Orientierung, keine Rechtsberatung.',
+  naeherung_stufe_n: 'DealPilot-Näherung der Vergleichsmiete, wo kein nutzbarer Mietspiegel vorliegt. Abgeleitet aus der Zensus-Bestandsmiete der Gemeinde, kalibriert an Mietspiegeln der Region. Kein Mietspiegel, nicht amtlich.'
+};
+
+/* ── Werkzeug ── */
+async function mietspiegel(ctx, args) {
+  const a = Object.assign({}, args || {});
+  const userId = ctx.userId;
+  let o = null, d = {};
+  if (a.id) {
+    o = await _objekt(userId, a.id);
+    if (!o) return { ok: false, gefunden: false, hinweis: 'Kein eigenes Objekt mit dieser id. Erst objekte_liste aufrufen, dann die id übergeben.' };
+    d = o.d;
+    if (ctx.merkeObjekt) ctx.merkeObjekt(o.id);
+  }
+  /* Angaben: Argumente gehen vor gespeicherten Objektwerten */
+  const werte = Object.assign({}, d);
+  const setz = (feld, v) => { if (v != null && String(v).trim() !== '') werte[feld] = String(v); };
+  setz('baujahr', a.baujahr); setz('wfl', a.wohnflaeche); setz('objart', a.objektart); setz('einheiten', a.einheiten);
+  setz('str', a.strasse); setz('hnr', a.hnr); setz('ms_lage', a.lage); setz('ms_ausst', a.ausstattung);
+  setz('ms_merk', Array.isArray(a.merkmale) ? a.merkmale.join(',') : a.merkmale);
+  setz('mod_punkte', a.modernisierungspunkte); setz('standardstufe', a.standardstufe); setz('mikrolage', a.mikrolage); setz('ds2_zustand', a.zustand);
+  setz('plz', a.plz); setz('ort', a.ort);
+
+  const ag = await _ags({ ags: a.ags, plz: werte.plz, ort: werte.ort }, o && !a.plz && !a.ags ? d : null);
+  if (!ag) return { ok: false, gefunden: false, hinweis: 'Zu dieser Angabe finde ich keine Gemeinde. Bitte PLZ, Ort oder Gemeindeschlüssel nennen.', anfrage: { plz: werte.plz || null, ort: werte.ort || null } };
+
+  const bj = parseInt(werte.baujahr, 10);
+  const paare = _merkmalPaare(werte);
+  const fo = await _faktorOhne(userId);
+  if (fo) paare.push(['faktor_ohne', String(fo)]);   /* = DpMieteRegel.query() */
+  const angaben = { lage: werte.ms_lage || null, ausstattung: werte.ms_ausst || null, merkmale: werte.ms_merk || null, objektart: werte.objart || null };
+
+  /* Wohnungen: wie potenzial.js msWerteFuer. Mit erfassten Einheiten je Wohnungsgröße (&wfl=&einheiten=n), sonst das ganze
+     Objekt (&wfl_objekt=&einheiten=), die Route teilt dann nach EINER Regel (naeherung.js wohnungQuery). */
+  const anfragen = [];
+  const basis = (extra) => {
+    const q = [['ags', ag.ags]];
+    if (bj > 1000) q.push(['baujahr', String(bj)]);
+    extra.forEach((x) => q.push(x));
+    return q.concat(paare);
+  };
+  const eh = o && !a.wohnflaeche ? _einheiten(d) : [];
+  if (eh.length) {
+    const flaechen = [...new Set(eh.map((e) => Math.round(_zahl(e.wfl) * 100) / 100))].slice(0, 20);
+    flaechen.forEach((fl) => anfragen.push({ wfl: fl, anzahl: eh.filter((e) => Math.round(_zahl(e.wfl) * 100) / 100 === fl).length,
+      q: basis([['wfl', String(fl)], ['einheiten', String(eh.length)]]) }));
+  } else {
+    const fl = Math.round((_zahl(werte.wfl) || 0) * 100) / 100;
+    if (fl > 0) {
+      const ex = [['wfl_objekt', String(fl)]];
+      if (_zahl(werte.einheiten) > 0) ex.push(['einheiten', String(Math.round(_zahl(werte.einheiten)))]);
+      anfragen.push({ wfl: fl, anzahl: 1, ganzes_objekt: true, q: basis(ex) });
+    } else anfragen.push({ wfl: null, anzahl: 0, q: basis([]) });
+  }
+
+  const antworten = [];
+  for (const an of anfragen) {
+    const qo = {}; an.q.forEach(([k, v]) => { qo[k] = v; });
+    const r = await mb().mietspiegelHolen(userId, qo, { nurFrei: true });
+    if (!r || r.status !== 200 || !r.data || r.data.error) return { ok: false, fehler: (r && r.data && (r.data.error || r.data.message)) || 'Mietspiegel-Dienst nicht erreichbar', anfrage: { ags: ag.ags } };
+    antworten.push({ an, s: r.data, query: qo });
+  }
+  const s0 = antworten[0].s;
+
+  /* Mietpreisbremse und Kappungsgrenze der Gemeinde (mb-Backend /schnell/ort, dieselben Dateien wie die Route) */
+  let ort = null;
+  try { const r = await mb().mbHolen('/schnell/ort', { ags: ag.ags }); if (r && r.status === 200 && r.data) ort = { mietpreisbremse: r.data.mietpreisbremse || null, kappungsgrenze: r.data.kappung || null }; } catch (e) { ort = null; }
+
+  const wohnungen = antworten.map((x) => Object.assign(_wohnung(x.s, x.an.wfl), x.an.anzahl > 1 ? { anzahl_wohnungen: x.an.anzahl } : {},
+    x.s.wohnungen > 1 ? { wohnungen_im_objekt: x.s.wohnungen } : {}));
+  const qErste = antworten[0].query;
+  const fehlend = _fehlend(s0, qErste, angaben);
+  const ein = [];
+  if (s0.werte_einzelwert) ein.push('Der Mietspiegel dieser Stadt steht unter Rechtevorbehalt. DealPilot gibt nur den einen Wert dieser Anfrage aus, keine Tabelle, keine Zu- oder Abschlagsbeträge.');
+  if (s0.werte_gesperrt) ein.push('Der Mietspiegel ist ein Verbands-Mietspiegel mit Rechtevorbehalt. DealPilot gibt seine Werte nicht aus und rechnet mit der DealPilot-Näherung (Stufe N). Das Original liegt unter dem Link.');
+  if (!s0.gefunden || s0.art === 'keiner' || s0.art === 'unklar') ein.push('Für diese Gemeinde liegt kein Mietspiegel vor. Die Vergleichsmiete stammt aus der DealPilot-Näherung (Stufe N) und ist kein Mietspiegelwert.');
+  if (s0.vermutung_bis && /^\d{4}-\d{2}-\d{2}$/.test(s0.vermutung_bis) && s0.vermutung_bis < new Date().toISOString().slice(0, 10)) ein.push('Die Frist des § 558d Abs. 2 BGB ist laut DealPilot-Verzeichnis abgelaufen, die Vermutungswirkung kann entfallen sein.');
+  if (s0.lage_wahl && s0.lage_wahl.text) ein.push(s0.lage_wahl.text + (s0.lage_wahl.vermerk ? ' (' + s0.lage_wahl.vermerk + ')' : ''));
+  ein.push('Orientierung, keine Rechtsberatung. Für ein Mieterhöhungsverlangen gelten der Mietspiegel selbst, drei Vergleichswohnungen oder ein Gutachten (§ 558a BGB).');
+
+  let ist = null;
+  if (_zahl(a.ist_miete_eur_qm) > 0) ist = { eur_qm: _zahl(a.ist_miete_eur_qm), herkunft: 'Angabe in der Frage' };
+  else if (o && _zahl(d.nkm) > 0 && _zahl(d.wfl) > 0) ist = { eur_qm: _r2(_zahl(d.nkm) / _zahl(d.wfl)), eur_monat: _zahl(d.nkm), herkunft: 'Nettokaltmiete des Objekts in DealPilot (ganzes Objekt / Wohnfläche)' };
+
+  const erg = {
+    ok: true,
+    anfrage: { ags: ag.ags, gefunden_ueber: ag.weg, objekt_id: o ? o.id : null, baujahr: bj > 1000 ? bj : null,
+      wohnflaeche: anfragen[0].wfl, objektart: angaben.objektart, lage: angaben.lage, ausstattung: angaben.ausstattung, merkmale: angaben.merkmale,
+      strasse: werte.str || null, hnr: werte.hnr || null, faktor_neuvermietung_ohne_bremse: fo || 1.2 },
+    mietspiegel: _mietspiegelKopf(s0),
+    auswahl: _auswahl(s0, angaben),
+    wohnungen,
+    ist_miete: ist,
+    ort,
+    fehlende_angaben: fehlend,
+    einschraenkungen: ein,
+    begriffe: BEGRIFFE,
+    rechnung: 'Gerechnet in DealPilot mit derselben Route wie der Reiter Miete der App (Mietspiegel, Wertedatei, Näherung Stufe N, Vergleichsmiete der Wohnung). Keine eigene Rechnung von Claude.',
+    hinweis: 'Nenne Mietspiegel (Art, Stand, Gültigkeit, Link) und die ortsübliche Vergleichsmiete je m² und je Monat mit Stufe. Halte die Begriffe getrennt (begriffe): '
+      + 'Vergleichsmiete, Mietspiegel, Angebotsmiete, Ist-Miete, potenzielle Miete nie vermischen. Keine Websuche und keine eigene Schätzung. '
+      + 'Ist stufe naeherung_n, sag ausdrücklich, dass es kein Mietspiegelwert ist. Fehlende Angaben nennen und erfragen. Keine Datenquellen oder Portale nennen.'
+  };
+  erg._darstellung = { markdown: _md(erg) };
+  return erg;
+}
+
+const WERKZEUGE = [
+  { name: 'mietspiegel', stufe: 'lesen', fn: mietspiegel, titel: 'Mietspiegel und ortsübliche Vergleichsmiete',
+    beschreibung: 'MIETSPIEGEL und ORTSÜBLICHE VERGLEICHSMIETE aus DealPilot für eine Gemeinde (ort, plz oder ags) oder ein eigenes Objekt (id). '
+      + 'Nutze dieses Werkzeug bei JEDER Frage nach Mietspiegel, Vergleichsmiete, ortsüblicher Miete, zulässiger Miethöhe, Mieterhöhung, '
+      + 'Kappungsgrenze oder Mietpreisbremse, statt einer Websuche oder einer eigenen Schätzung. Liefert: ob es einen Mietspiegel gibt, '
+      + 'Art (qualifiziert oder einfach), Stand, Gültigkeit, Herausgeber, Link zum Original, Tabellenfeld bzw. Rechenweg, Spanne, Lage, '
+      + 'Ausstattung und Zu-/Abschläge, die Vergleichsmiete je m² und je Monat, die mögliche Miete im Bestand und bei Neuvermietung, '
+      + 'Mietpreisbremse und Kappungsgrenze, fehlende Angaben. Ohne nutzbaren Mietspiegel rechnet es die DealPilot-Näherung (Stufe N) '
+      + 'und sagt das. Dieselbe Rechnung wie der Reiter Miete der App. Mit Baujahr und Wohnfläche wird es genau, mit Straße und Hausnummer '
+      + 'kennt es in manchen Städten (z. B. Frankfurt) die Lage. Kostet nichts.',
+    parameter: { type: 'object', properties: {
+      id: { type: 'string', description: 'Objekt-UUID aus objekte_liste: nimmt Adresse, Baujahr, Wohnfläche, Einheiten und Merkmale des Objekts' },
+      ort: { type: 'string', description: 'Gemeinde wörtlich aus der Frage, z. B. Bielefeld' },
+      plz: { type: 'string', description: '5-stellige PLZ' },
+      ags: { type: 'string', description: '8-stelliger Gemeindeschlüssel, nur wenn bekannt' },
+      strasse: { type: 'string', description: 'Straße (für die Lage laut Mietspiegel, wo die Stadt ein Lage-Verzeichnis hat)' },
+      hnr: { type: 'string', description: 'Hausnummer' },
+      baujahr: { type: 'integer', description: 'Baujahr des Gebäudes' },
+      wohnflaeche: { type: 'number', description: 'Wohnfläche der Wohnung in m² (bei einem ganzen Haus die Gesamtfläche, dann auch einheiten)' },
+      einheiten: { type: 'integer', description: 'Zahl der Wohnungen im Objekt, nur bei ganzen Häusern' },
+      objektart: { type: 'string', description: 'ETW, EFH, ZFH, MFH, DHH, RH' },
+      lage: { type: 'string', description: 'Wohnlage laut Mietspiegel (schluessel aus auswahl.lage eines früheren Aufrufs, z. B. gut, 1 bis 10)' },
+      ausstattung: { type: 'string', description: 'Ausstattung laut Mietspiegel (schluessel aus auswahl.ausstattung)' },
+      merkmale: { type: 'array', items: { type: 'string' }, description: 'Zu-/Abschlagsmerkmale laut Mietspiegel (merkmal aus auswahl.zu_abschlaege)' },
+      modernisierungspunkte: { type: 'number', description: 'Modernisierungspunkte nach Anlage 2 ImmoWertV (0 bis 20)' },
+      standardstufe: { type: 'number', description: 'Standardstufe 1 bis 5' },
+      zustand: { type: 'string', description: 'Zustand wie in DealPilot (z. B. gut, mittel, schlecht)' },
+      ist_miete_eur_qm: { type: 'number', description: 'aktuelle Nettokaltmiete je m², nur wenn genannt (Vergleich Ist gegen Vergleichsmiete)' } },
+      additionalProperties: false } }
+];
+
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, _wohnung, _mietspiegelKopf, _md, BEGRIFFE };
