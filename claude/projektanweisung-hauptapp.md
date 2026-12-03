@@ -46748,3 +46748,18 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Berliner Haus mit Gewerbe: Der Gewerbeanteil an der Miete fehlt dem Bericht.
   - Der Bausparvertrag geht nicht nach ViVi.
   - Register-Dokumentstand 19.10. gegen PDF 30.10.2026, die Tabellen sind gleich.
+
+## Rollout-Journal · 03.12.2026 · v5810 bis v5810b: Testreihe A (Hamburg, Berlin, Köln, Düsseldorf, Hannover)
+- **Was:**
+  - Hamburg: Der Liegenschaftszins nimmt den Stadtteil aus der BRW-Zone statt des Bezirks. Damit Stufe A mit 2,46 %, Ertragswert 1,215 statt 1,025 Mio. €.
+  - Düsseldorf: Ein Grünflächen-BRW (10 €/m²) wird für Gebäude verworfen, mit Hinweis.
+  - Die LZS-Zeile im Reiter Objekt nennt den amtlichen Zins aus dem Bericht.
+  - Der Hinweis nach Stufe 3 ohne Verfahren nennt die fehlende Angabe.
+- **Commit:** Staging `97b283cf2`, `8a5f9df5d`, `1c86d44b5`, Doku `cfc3533e5`. Prod `4ce0b8f0c`, `f0f5353d4`, `f9e8be366`, mb-Backend neu gebaut.
+- **Nachweis:** `Dateien/Fehler/testreihe-2026-12-03/REIHE-A.md`. Alle 5 Profi-Berichte ohne Überstand. Die eigene LZS wirkt (Stufe E). ViVi an Düsseldorf und Hannover vollständig hin und zurück. Gelöscht-Anzeige ok.
+- **Rest:**
+  - Berlin, erledigt in v5830.
+  - Score Profi gegen App, erledigt in v5820.
+  - „Zensus“ nach außen: Entscheidung Marcel.
+  - Der Agent erzeugte für den Browser-Teil einen kurzlebigen Server-Zugang für das Demo-Konto (danach entfernt). Ab sofort verboten, Marcel meldet sich selbst an.
+  - Alle Testobjekte in DealPilot und ViVi sind gelöscht.
