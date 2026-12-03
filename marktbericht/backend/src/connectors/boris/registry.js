@@ -888,6 +888,15 @@ export const BorisRegistry = {
         if (c.catchAll && fremd) chain.push(c);
       }
     }
+    /* v5790 · Testreihe B (03.12.2026): Stuttgart liegt im Bayern-Rechteck, Leipzig im Brandenburg-Rechteck.
+       Gefragt wurde zuerst der FREMDE Landesdienst, und der Bericht schrieb „Landesdienst BORIS-Bayern lieferte
+       keinen Wert, Rückfall auf BORIS-Baden-Württemberg" - für ein Haus in Stuttgart. Sagt der Aufrufer das Land
+       (amtlicher Gemeindeschlüssel, ReportOrchestrator), steht dessen eigener Dienst vorn. */
+    if (land) {
+      const _lu = String(land).toUpperCase();
+      const _ei = chain.findIndex((c) => LAND_VON_CODE[c.code] === _lu);
+      if (_ei > 0) chain.unshift(chain.splice(_ei, 1)[0]);
+    }
 
     /* ═══ v1389-WAUSFALL · EIN TOTER DIENST IST KEIN BEFUND ══════════════
      *
@@ -1081,9 +1090,15 @@ export const BorisRegistry = {
        * zustaendigen (unverifizierten) Landesdienst — das gehoert in den
        * Bericht, jede Zahl traegt ihre Herkunft. */
       out.fallback_von = chain[0].name;
-      out.note = dienstAusfall
-        ? 'Landesdienst ' + chain[0].name + ' derzeit nicht erreichbar — Wert über ' + hit.a.name + '.'
-        : 'Landesdienst ' + chain[0].name + ' lieferte keinen Wert — Rueckfall auf ' + hit.a.name + '.';
+      /* v5790 · gehoert der erste Dienst nachweislich zu einem ANDEREN Land (Rechteck-Ueberlapp, kein eigener
+         Landesdienst wie Sachsen), wird er nicht als zustaendig genannt. */
+      const _c0Land = LAND_VON_CODE[chain[0].code] || null;
+      const _c0Fremd = !!(land && _c0Land && String(land).toUpperCase() !== _c0Land);
+      out.note = _c0Fremd
+        ? 'Bodenrichtwert über ' + hit.a.name + '.'
+        : dienstAusfall
+          ? 'Landesdienst ' + chain[0].name + ' derzeit nicht erreichbar, Wert über ' + hit.a.name + '.'
+          : 'Landesdienst ' + chain[0].name + ' lieferte keinen Wert, Rückfall auf ' + hit.a.name + '.';
     }
     return out;
   },

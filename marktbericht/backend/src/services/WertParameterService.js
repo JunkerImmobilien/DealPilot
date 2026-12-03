@@ -808,11 +808,12 @@ export const WertParameterService = {
           wert: null, stufe: null, quelle: null, parameter_id: null,
           grund: 'objektart_nicht_abgeleitet',
           eigener_wert_verworfen: eigen,
-          hinweis: 'Für diese Objektart werden keine Sachwertfaktoren abgeleitet '
-            + '(nur Ein- und Zweifamilien-, Doppel- und Reihenhäuser, Abschnitt 5.1.4). '
-            + 'Der eingetragene Wert ' + String(eigen).replace('.', ',')
-            + ' bleibt deshalb unberücksichtigt; der Sachwert wird als vorläufiger '
-            + 'Sachwert ohne Marktanpassung ausgewiesen.',
+          /* v5790 · Kundentext ohne Semikolon, und der Sachwert erscheint beim MFH bzw. bei der Wohnung
+             gar nicht (CrossCheckService v3043) - „wird ausgewiesen" stimmte nicht. */
+          hinweis: 'Dein eingetragener Sachwertfaktor ' + String(eigen).replace('.', ',')
+            + ' wird nicht angesetzt. Sachwertfaktoren werden nur für Ein- und Zweifamilien-, Doppel- '
+            + 'und Reihenhäuser abgeleitet (§ 10 ImmoWertV, Modellkonformität). Für diese Objektart '
+            + 'rechnet der Bericht ohne ihn.',
         };
       }
       return { wert: eigen, stufe: 'E', quelle: 'eigene Angabe', parameter_id: null, hinweis: '' };
