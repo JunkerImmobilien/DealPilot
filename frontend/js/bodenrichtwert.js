@@ -677,6 +677,11 @@
   function _nutzungPruefen(nutzung, objart) {
     var n = String(nutzung || '').trim().toUpperCase();
     if (!n) return null;
+    /* v5840 · Testreihe B (Leipzig, 03.12.2026): der bundesweite Dienst BORIS-D liefert die Nutzung als ZAHL („1100“), nicht als
+       Kürzel. Die Zahl stand roh im Hinweis („Diese Zone gilt für 1100, das Objekt ist als Wohnen erfasst“), und weil keine
+       Zahl in NUTZUNG_WOHNEN steht, warnte jede BORIS-D-Zone bei einem Wohnobjekt. Eine Schlüsseltabelle liegt hier nicht
+       belegt vor, deshalb keine Deutung und keine Warnung, nur der Schlüssel. */
+    if (/^\d+$/.test(n)) return { text: 'Nutzungsschlüssel ' + n, warnung: null };
     var text = NUTZUNG_TEXT[n] || n;
     var art = String(objart || '').trim().toLowerCase();
     /* Eine Zone für unbebaute Flächen passt zu keinem bebauten Objekt. */
