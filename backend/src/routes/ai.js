@@ -2344,6 +2344,7 @@ module.exports.copilotKontingent = {
 
 /* v3025 · fuer tools/agent-pruefung/pruef-objektwissen.js: derselbe Weg wie die Route */
 module.exports.copilotObjektwissen = _copilotObjektwissen;
+module.exports.copilotSteuerJahre = _copilotSteuerJahre;   /* v5860 · Claude (MCP) Werkzeug steuer_je_jahr */
 
 /* v3295 · Flow Investor Punkt 2 (services/flowOfferte.js): derselbe Marktbericht-Verlauf wie /analyze */
 module.exports.mbHistoryFor = _mbHistoryFor;

@@ -131,6 +131,28 @@
       "backend_stellen": [],
       "nur_frontend": "reine Darstellung der Rückfrage, kein Datenweg",
       "backend_erkennung": ""
+    },
+    {
+      "schluessel": "mcp",
+      "bezeichnung": "DealPilot für Claude (MCP-Connector)",
+      "seit": "v5860",
+      "beschreibung": "Remote-MCP-Server unter /mcp mit Anmeldung über OAuth (routes/mcpServer.js, services/mcpZugang.js, services/mcpWerkzeuge.js): Claude liest Objekte, Kennzahlen, Portfolio, Steuer und Ablage, rechnet Schnellchecks, legt Objekte an, ändert Felder, erzeugt PDFs und ruft nach Bestätigung Marktberichte ab. Zustimmung in der App (mcp-verbinden.html, /api/v1/mcp-zugaenge), Einstellungen › Konto › „Mit Claude verbunden“ (js/mcp-apps.js). Marcel 03.12.2026: „setz das um … mit allem, was geht“; auf Prod zuerst nur Admin und Freigabeliste.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "/mcp-zugaenge|DpMcpApps",
+      "frontend_ausgenommen": {},
+      "routen": [
+        "/api/v1/mcp-zugaenge"
+      ],
+      "backend_stellen": [
+        {
+          "datei": "backend/src/routes/mcpServer.js",
+          "grund": "jeder Aufruf von POST /mcp (eigener Zugang mit OAuth-Token, nicht authenticate)"
+        }
+      ],
+      "backend_erkennung": "mcpZugang|mcp_zugaenge"
     }
   ]
 }

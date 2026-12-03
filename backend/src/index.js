@@ -43,6 +43,11 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
 
+/* v5860 · DealPilot fuer Claude (MCP-Connector): /mcp, /oauth2/*, /.well-known/oauth-* - VOR cors() (eigene CORS-Kopfzeilen,
+   claude.ai und der MCP-Inspector rufen ohne bzw. mit fremdem Origin) und VOR dem allgemeinen Limiter (claude.ai ruft fuer
+   viele Nutzer von denselben IPs; hier zaehlt der Zugang, routes/mcpServer.js). */
+app.use(require('./routes/mcpServer'));
+
 // ── CORS ───────────────────────────────────────────
 app.use(cors({
   origin: function (origin, callback) {
@@ -408,7 +413,8 @@ app.use('/api/v1/credits', creditsRoutes);  // V197
 app.use('/api/v1/consent', require('./routes/consent'));  // v2933 - Zustimmungen mit Nachweis
 app.use('/api/v1/aktivitaet', rateLimit({ windowMs: 60000, max: 10 }), require('./routes/aktivitaet'));  // v3095 - Online-Dauer je Tag
 app.use('/api/v1/wuensche', rateLimit({ windowMs: 60000, max: 60 }), require('./routes/wuensche'));  // v3097 - Umsetzungswuensche der Entwicklungspartner
-app.use('/api/v1/api-keys', require('./routes/apiKeys'));  // mand v807-api-keys
+app.use('/api/v1/api-keys', require('./routes/apiKeys'));
+app.use('/api/v1/mcp-zugaenge', rateLimit({ windowMs: 60000, max: 60 }), require('./routes/mcpZugaenge'));  // v5860 · DealPilot fuer Claude: Zustimmung, Verbundene Apps  // mand v807-api-keys
 app.use('/api/v1/hub', require('./routes/maklerHub'));
 app.use('/api/v1/flow', require('./routes/flow'));
 app.use('/api/v1/lagekarte', rateLimit({ windowMs: 60000, max: 240 }), require('./routes/lagekarte'));  // v3336 · OSM-Kacheln fuer die PDF-Lagekarte (Ablage, Ratenbremse)

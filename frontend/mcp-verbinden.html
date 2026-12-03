@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mit Claude verbinden · DealPilot</title>
+<link rel="stylesheet" href="/fonts/dp-fonts.css">
+<!-- v5860 · DealPilot für Claude (MCP-Connector): Zustimmung zur Verbindung. Kommt von /oauth2/authorize (routes/mcpServer.js)
+     mit #a=<Anfrage>. Liest die Sitzung der App (ji_token, gleicher Ursprung), fragt /api/v1/mcp-zugaenge und leitet nach der
+     Entscheidung zu Claude zurück. Ohne Sitzung: Anmeldung in einem zweiten Tab, diese Seite wartet darauf. -->
+<style>
+  :root { --gold: var(--wl-c9a84c, #C9A84C); --gold-hi: var(--wl-e8cc7a, #E8CC7A); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #050505; color: #FDFCFA; font: 15px/1.55 Inter, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .karte { width: 100%; max-width: 480px; background: #0f0e0c; border: 1px solid rgba(201,168,76,.35); border-radius: 18px;
+    padding: 28px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
+  .kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .kopf img { width: 44px; height: 44px; border-radius: 10px; }
+  .kopf b { font: 600 20px/1.2 'Space Grotesk', Inter, sans-serif; letter-spacing: .01em; }
+  .kopf small { display: block; font: 500 11px/1.4 'JetBrains Mono', monospace; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+  h1 { font: 600 22px/1.3 'Space Grotesk', Inter, sans-serif; margin: 6px 0 10px; }
+  p { margin: 0 0 12px; color: #d8d4ca; }
+  .konto { background: rgba(201,168,76,.08); border: 1px solid rgba(201,168,76,.25); border-radius: 12px; padding: 10px 14px; margin: 14px 0; font-size: 14px; }
+  .konto span { color: var(--gold-hi); }
+  ul { margin: 6px 0 18px; padding-left: 20px; color: #d8d4ca; }
+  li { margin: 4px 0; }
+  .knoepfe { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  button, .knopf { flex: 1 1 160px; border: 0; border-radius: 12px; padding: 13px 16px; font: 600 15px/1 Inter, Arial, sans-serif; cursor: pointer; text-align: center; text-decoration: none; }
+  .gold { background: linear-gradient(110deg, var(--gold-hi), var(--gold) 55%, var(--wl-b8932f, #b8932f)); color: #050505; }
+  .leer { background: transparent; color: #FDFCFA; border: 1px solid rgba(253,252,250,.25); }
+  button:disabled { opacity: .55; cursor: default; }
+  .klein { font-size: 12.5px; color: #a7a195; margin-top: 16px; }
+  .fehler { color: #D8564C; }
+  .ok { color: #3FA56C; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="karte" aria-live="polite">
+  <div class="kopf"><img src="assets/dealpilot-logo-rahmen.png" alt=""><div><small>DealPilot für Claude</small><b>DealPilot</b></div></div>
+
+  <section id="s-laden"><p>Einen Moment bitte …</p></section>
+
+  <section id="s-anmelden" hidden>
+    <h1>Bitte zuerst anmelden</h1>
+    <p>Um Claude mit DealPilot zu verbinden, melde dich in DealPilot an. Die Anmeldung öffnet sich in einem neuen Tab. Danach geht es hier automatisch weiter.</p>
+    <div class="knoepfe"><a class="knopf gold" id="k-anmelden" href="/" target="_blank" rel="opener">Bei DealPilot anmelden</a></div>
+    <p class="klein">Schon angemeldet? Dann lade diese Seite einfach neu.</p>
+  </section>
+
+  <section id="s-frage" hidden>
+    <h1><span id="t-client">Claude</span> möchte sich mit deinem DealPilot verbinden</h1>
+    <div class="konto">Konto: <span id="t-konto"></span></div>
+    <p>Claude darf dann:</p>
+    <ul id="t-darf"></ul>
+    <div class="knoepfe">
+      <button type="button" class="gold" id="k-erlauben">Zugriff erlauben</button>
+      <button type="button" class="leer" id="k-ablehnen">Ablehnen</button>
+    </div>
+    <p class="klein">Rückleitung an <span id="t-ziel"></span>. Die Verbindung kannst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ trennen. Was Claude abfragt, geht an Anthropic und wird dort unter deinem Claude-Konto verarbeitet.</p>
+  </section>
+
+  <section id="s-meldung" hidden><h1 id="t-meldung-kopf"></h1><p id="t-meldung"></p></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var anfrage = null;
+  try { anfrage = new URLSearchParams(String(location.hash || '').replace(/^#/, '')).get('a'); } catch (e) { anfrage = null; }
+  function zeig(id) { ['s-laden', 's-anmelden', 's-frage', 's-meldung'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); }
+  function meldung(kopf, text, art) {
+    document.getElementById('t-meldung-kopf').textContent = kopf;
+    var p = document.getElementById('t-meldung'); p.textContent = text; p.className = art || '';
+    zeig('s-meldung');
+  }
+  function token() { try { return localStorage.getItem('ji_token'); } catch (e) { return null; } }
+  function api(pfad, methode) {
+    return fetch('/api/v1/mcp-zugaenge' + pfad, { method: methode || 'GET', headers: { 'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json' } })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.error || j.message || ('Fehler ' + r.status)); e.status = r.status; e.code = j.code; throw e; }
+        return j;
+      }); });
+  }
+  var wartet = null;
+  function aufAnmeldungWarten() {
+    zeig('s-anmelden');
+    if (wartet) return;
+    var weiter = function () { if (token()) { clearInterval(wartet); wartet = null; laden(); } };
+    wartet = setInterval(weiter, 1500);
+    window.addEventListener('storage', function (e) { if (e.key === 'ji_token' && e.newValue) weiter(); });
+  }
+  function laden() {
+    if (!anfrage) return meldung('Kein Anmeldevorgang', 'Diese Seite wird von Claude geöffnet, wenn du DealPilot dort verbindest. Bitte starte in Claude unter Einstellungen › Connectors erneut.', 'fehler');
+    if (!token()) return aufAnmeldungWarten();
+    zeig('s-laden');
+    api('/anfrage/' + encodeURIComponent(anfrage)).then(function (j) {
+      document.getElementById('t-client').textContent = j.client_name || 'Claude';
+      document.getElementById('t-konto').textContent = (j.konto && (j.konto.email || j.konto.name)) || '';
+      document.getElementById('t-ziel').textContent = j.rueckleitung || '';
+      var ul = document.getElementById('t-darf'); ul.textContent = '';
+      (j.darf || []).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      zeig('s-frage');
+    }).catch(function (e) {
+      if (e.status === 401) return aufAnmeldungWarten();
+      if (e.status === 403 && e.code === 'vorschau') return meldung('Noch nicht freigeschaltet', 'DealPilot für Claude ist für dein Konto noch nicht freigeschaltet. Bitte wende dich an DealPilot.', 'fehler');
+      meldung('Das hat nicht geklappt', e.message, 'fehler');
+    });
+  }
+  function entscheiden(weg) {
+    var k1 = document.getElementById('k-erlauben'), k2 = document.getElementById('k-ablehnen');
+    k1.disabled = true; k2.disabled = true;
+    api('/anfrage/' + encodeURIComponent(anfrage) + '/' + weg, 'POST').then(function (j) {
+      meldung(weg === 'erlauben' ? 'Verbunden' : 'Abgelehnt', weg === 'erlauben' ? 'Du wirst zu Claude zurückgeleitet.' : 'Claude bekommt keinen Zugriff. Du wirst zurückgeleitet.', weg === 'erlauben' ? 'ok' : '');
+      if (j.weiter) setTimeout(function () { location.href = j.weiter; }, 600);
+    }).catch(function (e) {
+      k1.disabled = false; k2.disabled = false;
+      meldung('Das hat nicht geklappt', e.message, 'fehler');
+    });
+  }
+  document.getElementById('k-erlauben').addEventListener('click', function () { entscheiden('erlauben'); });
+  document.getElementById('k-ablehnen').addEventListener('click', function () { entscheiden('ablehnen'); });
+  laden();
+})();
+</script>
+</body>
+</html>
