@@ -8,6 +8,21 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Testreihe B: fünf MFH Süd/Ost, Stufe 3 mit eigenen Werten (v5790, v5790a) · FERTIG 03.12.2026, Staging 1e1975bcf + d2d871eee, Prod c7be858b8 + c74a3a5fd
+
+- Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B.md`
+- **Behoben:**
+  - Eigener Sachwertfaktor beim MFH: wird nicht mehr still verworfen, der Bericht sagt es jetzt.
+  - Mietspiegel-Interpolation in Frankfurt und Bonn.
+  - BORIS fragt zuerst den Landesdienst des eigenen Landes.
+- **Offen:**
+  - App-Teil mit Login: Objekte anlegen, Profi-PDF, Anlage V in der App.
+  - Lage-Feld für LZS und Mietspiegel in Frankfurt (`ref.lage` kommt nie an).
+  - Zensus im KI-Text und in der Profi-Miettabelle.
+  - Gedankenstrich im KI-Text.
+  - Lageeinschätzung „Entwicklung rückläufig" in München, Stuttgart und Frankfurt.
+  - Tarif 2027.
+
 ## ✓ ESt-Tarif je Jahr 2020 bis 2024 nachgetragen, Anlage V je Jahr geprüft (v5780) · FERTIG 03.12.2026
 - Vorher rechneten alle Jahre vor 2025 mit dem Tarif 2025. Bericht: `Dateien/Fehler/steuer-jahre-2026-12-03.md`.
 - **Offen:**

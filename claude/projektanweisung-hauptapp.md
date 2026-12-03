@@ -46692,3 +46692,26 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** Staging 9e2650457, 4ae780322 · Prod 7f2cc1000, 2d502a969 (Cherry-pick auf origin/main, Buster tax.js v5800a wie Staging). Backend auf Staging und Prod neu gebaut, Prod vorher `haupt-20261203-0644-vor-v5800.sql.gz` (7,4 MB, angesehen).
 - **Nachweis:** pauschale-belege-pruefen 18/18 (mit Gegenprobe), sicherung-ablage-pruefen 18/18, vivi-pruefen 395, steuerjahr 43, buster-ebenen sauber; ViVi live auf Staging (Küche 30 € hin und zurück, Testprojekt gelöscht). Prod liefert tax.js?v=v5800a mit dem Block und storage.js?v=v5800, Backend healthy.
 - **Rest:** Browser-Abnahme Steuerformular und .dpkt (Staging-Tabs abgemeldet). Bestandsbuchungen vor v5800 (Grundsteuer/Versicherung in betr_sonst) bleiben. Umlage-Einnahme berücksichtigt Leerstand nicht (wie vorher in calc.js).
+
+## Rollout-Journal · 03.12.2026 · v5790 / v5790a — Testreihe B (fünf MFH Süd/Ost, Stufe 3, eigene Werte)
+- **Was:**
+  - **Eigener Sachwertfaktor beim MFH bzw. bei der ETW:** Er wird weiter verworfen (§ 10 ImmoWertV), aber jetzt im Bericht genannt. Neu sind die Hinweise in `CrossCheckService` und der Text in `WertParameterService`, ohne Semikolon.
+  - **BORIS:** Mit dem Land aus dem AGS steht dessen Dienst vorn. Ein fremder Rechteck-Dienst wird nicht als zuständig genannt (`connectors/boris/registry.js`).
+  - **Liegenschaftszins-Rückfrage:** Die Lagen stehen lesbar da.
+  - **v5790a:** Mietspiegel-Basistabelle je vollem m² (Frankfurt, Bonn), Nachkommaflächen linear interpoliert (`lib/mietspiegel/werte.js` `basisInterpoliert`). Die Prüfbeispiele Frankfurt (S. 10: 15,07) und Bonn tragen den Wert.
+- **Commit:**
+  - Staging: `1e1975bcf`, `d2d871eee`
+  - Prod (Cherry-pick): `c7be858b8`, `c74a3a5fd`
+  - mb-backend auf beiden Servern neu gebaut
+- **Nachweis:**
+  - Gegenprobe auf Staging: Stuttgart kommt ohne fremden Landesdienst aus, Leipzig sagt „über BORIS-D".
+  - Der Sachwertfaktor-Hinweis steht bei den Hinweisen.
+  - Frankfurt B: Anker Bestandsmiete 10,76 statt Angebot 16,61, Ertragswert 2,345 statt 3,14 Mio. €.
+  - Auf Prod liegen die neuen Dateien im Container.
+  - Prüfer grün: wertermittlung, mietspiegel-werte, mietmodell (lokale Raster), mietanker, dhh, miete-reiter, mietpotenzial.
+- **Rest:**
+  - App-Teil braucht Login, die Staging-App war abgemeldet und Token-Erzeugung abgelehnt.
+  - Lage-Feld (`ref.lage` nie gesetzt).
+  - Zensus im KI-Text des Marktberichts.
+  - 13 Berichtsdatensätze `reiheb-*` ohne Nutzer im mb (Staging).
+  - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B.md`.
