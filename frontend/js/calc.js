@@ -2850,7 +2850,7 @@ function _calcImmediate(){
     var _ltvGt = String(_ltvG).replace('.', ','), _ltvRt = String(_ltvR).replace('.', ',');
     var ltv_ok=ltv<=_ltvG,ltv_warn=ltv<=_ltvR;
     bi_ltv.className='bank-item '+(ltv_ok?'ok':ltv_warn?'warn':'bad');
-    st('bank-ltv-t','LTV: '+fP(ltv,1)+': '+(ltv_ok?'✓ Solide (bis '+_ltvGt+' %)':ltv_warn?'⚠ Erhöht ('+_ltvGt+'–'+_ltvRt+' %)':'✗ Kritisch (über '+_ltvRt+' %)'));
+    st('bank-ltv-t','LTV: '+fP(ltv,1)+' '+(ltv_ok?'✓ Solide (bis '+_ltvGt+' %)':ltv_warn?'⚠ Erhöht ('+_ltvGt+' bis '+_ltvRt+' %)':'✗ Kritisch (über '+_ltvRt+' %)'));
     // V63.37: Detail-Text richtet sich nach LTV-Bezugsgröße
     st('bank-ltv-d','Darlehen '+fE(d_total)+' / '+ltv_basis_label+' '+fE(ltv_basis)+' · Eigenkapital '+fE(_ekValEarly));
   }

@@ -88,8 +88,9 @@
       '#dp-mba .b1{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));color:#1a1407}',
       /* v2174b: gemessen lag sie unten links ueber dem Nutzerbereich (sb-user-icons). Unten mittig liegt nur scrollbarer Inhalt; 76 px halten sie ueber dem Toast (bottom 20 px). */
       '#dp-mba-pille{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:9990;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 32px)}',
-      '#dp-mba-pille button{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent);background:#141210;color:#F2ECDC;border-radius:999px;padding:8px 14px;cursor:pointer;font:500 12.5px/1.3 Inter,system-ui,sans-serif;box-shadow:0 10px 28px -10px rgba(0,0,0,.6);max-width:100%;text-align:left}',
-      '#dp-mba-pille button b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#dp-mba-pille button{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 50%, transparent);background:#141210;color:#F2ECDC;border-radius:999px;padding:8px 14px;cursor:pointer;font:500 12.5px/1.3 Inter,system-ui,sans-serif;box-shadow:0 10px 28px -10px rgba(0,0,0,.6);max-width:100%;text-align:left;white-space:nowrap}',   /* messkabine-1 · bei 390 px brach die Pille in drei Zeilen, nur die Adresse kuerzt */
+      '#dp-mba-pille button b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}',
+      'body:has(.app-wrap.sb-mobile-open) #dp-mba-pille{display:none}',   /* messkabine-1 · lag bei 390 px ueber dem offenen Handy-Menue (z 9990 gegen 1060) */
       '#dp-mba-pille button.fertig{border-color:#3FA56C}',
       '#dp-mba-pille button.fehler{border-color:#B8625C}',
       '#dp-mba-pille .dreh{width:12px;height:12px;flex:0 0 12px;border:2px solid color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 30%, transparent);border-top-color:var(--wl-c9a84c, #C9A84C);border-radius:50%;animation:dpmbadreh .8s linear infinite}',

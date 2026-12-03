@@ -2521,7 +2521,7 @@ function _updateFooterNav(paneId){
   var hint = document.getElementById('bmfmoFooterHint');
   if(hint){
     var hints = {
-      'p-ak':    '<b>Schritt 1 / 5:</b> Anschaffungskosten, Brutto-KP, Inventar, Nebenkosten ergeben die Prognose-AK (V292-Pipeline).',
+      'p-ak':    '<b>Schritt 1 / 5:</b> Anschaffungskosten, Brutto-KP, Inventar, Nebenkosten ergeben die Anschaffungskosten für die Aufteilung.',   /* messkabine-1 · interne Bezeichnung raus */
       'p-bmf':   '<b>Schritt 2 / 5:</b> BMF-Eckdaten + KI-GAA. Änderungen lösen automatisch eine neue Berechnung aus (500ms debounced).',
       'p-afa':   '<b>Schritt 3 / 5:</b> Vergleich: Amtlich, Konservativ, Optimiert und die umgekehrte Ertragswertmethode nach Jacoby, gewählt wird in Schritt 4.',
       'p-hebel': '<b>Schritt 4 / 5:</b> Welche Aufteilung soll gelten? Eine Zeile wählen, übernommen wird in Schritt 5 (Übersicht und Ausgabe).',   /* v3184 */

@@ -194,7 +194,7 @@
     var p = panel();
     var rb = ov.querySelector('.dpx-reiter'), kopf = ov.querySelector('.oabi-head');
     Array.prototype.forEach.call(m.children, function (c) {
-      if (c.classList.contains('oabi-head') || c.classList.contains('dpx-reiter') || c.id === 'dpx-panel') return;
+      if (c.classList.contains('oabi-head') || c.classList.contains('dpx-reiter') || c.id === 'dpx-panel' || c.classList.contains('bdg-brand')) return;   /* messkabine-1 · die Markenleiste traegt das Schliessen-Kreuz, sie blieb in Ablage und Speicherort weg */
       /* gemessen 02.12.2026: eine spätere Gestaltung (bdg-brand/bdg-hero) legt Kopf und Reiter in einen eigenen Rahmen */
       if ((kopf && c.contains(kopf)) || (rb && c.contains(rb))) return;
       if (c.classList.contains('oabi-foot')) {   /* im Explorer nur „Schließen“ */
