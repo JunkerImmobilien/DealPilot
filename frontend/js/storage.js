@@ -748,6 +748,11 @@ function loadData(d) {
     var e = document.getElementById(id);
     if (e) e.value = '';
   });
+  /* v5890 · Testreihe B Rest 03.12.2026: die Statuszeile unter dem Bodenrichtwert (#brw-ai-status) ist kein
+     Feld und blieb beim Objektwechsel stehen. Gemessen: Dresden abgerufen („600 €/m², Zone 61213170"), dann
+     ein Leipziger MFH ohne Bodenrichtwert geladen, die Zeile und die Kachel im Reiter Objekt (objekt-reiter.js
+     brwZeile liest sie als Herkunft) nannten weiter die Dresdner Zone. Die Herkunft gehoert dem Abruf. */
+  (function () { var s = document.getElementById('brw-ai-status'); if (s) { s.textContent = ''; s.className = 'brw-ai-status'; } })();
   FIELDS.forEach(function(id) {
     var e = document.getElementById(id);
     if (!e || d[id] === undefined) return;

@@ -468,7 +468,10 @@ export const CrossCheckService = {
           ? 'einem Wert ' + nEtikett(params, 'aus der DealPilot-Formel abgeleitet', 'als DealPilot-Landesmittel') + ' (Stufe N, nicht amtlich)'
           : 'einem Rückfallwert' + ((params && params.lzs_quelle) ? ' (' + String(params.lzs_quelle).split(',')[0] + ')' : '')
             + ' — nicht dem objektgenau zugeordneten amtlichen Satz';
-        out.notes.push(_rf.grund === 'ausserhalb_geltung'
+        /* v5890 · Testreihe B Rest 03.12.2026: liegt die RND außerhalb aller Bänder (zweigwahl.js rnd_ausserhalb), FEHLT
+           keine Angabe. Der Satz sagte „konnte aber nicht zugeordnet werden: eine Angabe fehlt" und gleich danach „Die
+           Restnutzungsdauer von 12 Jahren liegt außerhalb der Bänder" (Leipzig, MFH Bj 1905, Bericht 688). */
+        out.notes.push((_rf.grund === 'ausserhalb_geltung' || _rf.grund === 'rnd_ausserhalb')
           ? ('Kein amtlicher Liegenschaftszinssatz für dieses Objekt: ' + _rf.hinweis
             + ' Gerechnet wurde deshalb mit ' + _rfArt + '.')
           : ('Für diesen Ort liegt ein amtlicher Liegenschaftszinssatz '
@@ -3024,6 +3027,16 @@ export const CrossCheckService = {
         out.sachwert = { available: false, nicht_massgeblich: true, verfahren: 'Sachwertverfahren',
           grund: 'Für dieses Objekt ist ' + _vName + ' maßgeblich (§ 6 Abs. 1 ImmoWertV). Ein Sachwert ohne '
             + 'Sachwertfaktor bildet hier keinen Marktwert ab und wird nicht ausgewiesen.' };
+        /* v5890 · Testreihe B Rest (03.12.2026): die Warnung des Rechenkerns („Kein Sachwertfaktor verfügbar.
+           Ausgewiesen ist der vorläufige Sachwert ohne Marktanpassung …", nhk2010.js) stand weiter in den
+           Hinweisen und im Profi-PDF, obwohl der Sachwert hier gerade NICHT ausgewiesen wird. Gemessen an einem
+           MFH in Dresden (Bericht 687): beide Sätze nebeneinander. Der Satz gehört zum ausgewiesenen Sachwert. */
+        if (Array.isArray(out.notes)) {
+          for (let _i = out.notes.length - 1; _i >= 0; _i--) {
+            const _n = out.notes[_i];
+            if (typeof _n === 'string' && /^Kein Sachwertfaktor verfügbar\. Ausgewiesen ist der vorläufige Sachwert/.test(_n)) out.notes.splice(_i, 1);
+          }
+        }
       }
     }
 

@@ -682,7 +682,14 @@
        Zahl in NUTZUNG_WOHNEN steht, warnte jede BORIS-D-Zone bei einem Wohnobjekt. Eine Schlüsseltabelle liegt hier nicht
        belegt vor, deshalb keine Deutung und keine Warnung, nur der Schlüssel. */
     if (/^\d+$/.test(n)) return { text: 'Nutzungsschlüssel ' + n, warnung: null };
-    var text = NUTZUNG_TEXT[n] || n;
+    /* v5890 · Testreihe B Rest (Berlin-Rudow, 03.12.2026): BORIS-Berlin liefert Kürzel UND Klartext in einem Feld,
+       „W - WOHNGEBIET“. Das ganze Feld stand in keiner Liste, also warnte ein Wohnobjekt in einer Wohnzone:
+       „Diese Zone gilt für W - WOHNGEBIET, das Objekt ist als Wohnen erfasst, bitte prüfen“. Geprüft wird das Kürzel vor
+       dem Bindestrich, gezeigt der Text des Dienstes. */
+    var _kt = n.match(/^([A-Z]{1,3})\s*[-–]\s*(.+)$/);
+    var textDienst = null;
+    if (_kt) { textDienst = String(nutzung).trim().replace(/^[A-Za-z]{1,3}\s*[-–]\s*/, ''); n = _kt[1]; }
+    var text = textDienst ? textDienst.charAt(0) + textDienst.slice(1).toLowerCase() : (NUTZUNG_TEXT[n] || n);
     var art = String(objart || '').trim().toLowerCase();
     /* Eine Zone für unbebaute Flächen passt zu keinem bebauten Objekt. */
     if (NUTZUNG_UNBEBAUT.indexOf(n) >= 0) {
