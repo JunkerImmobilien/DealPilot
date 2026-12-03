@@ -1,8 +1,8 @@
 # Funktionsmatrix DealPilot gegen Claude-Connector (MCP)
 
-Stand 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags). Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
+Stand 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags), nach dem Abschluss aller Stränge nachgetragen. Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
 
-Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname im Connector. **L/S** = lesend oder schreibend. **Visuell** = Ansicht als MCP App (`_meta.ui`, Strang v5970). **Interaktiv** = Rückfrage oder Bestätigung im Gespräch. **Status**: vorhanden (vor v5960) · neu v6000 · Strang v59x0 (anderer Agent, Stand am Ende nachgetragen) · fehlt (mit Grund).
+Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname im Connector. **L/S** = lesend oder schreibend. **Visuell** = Ansicht als MCP App (`_meta.ui`, Strang v5970). **Interaktiv** = Rückfrage oder Bestätigung im Gespräch. **Status**: vorhanden (vor v5960) · neu v6000 · umgesetzt v59x0 (anderer Strang, nach `git pull` am Ende nachgemessen) · fehlt (mit Grund).
 
 ## Objekte und Reiter
 
@@ -15,11 +15,11 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Objekte | Objekt löschen | DELETE /objects/:id | nein | | | | | fehlt bewusst: Löschen ist im Connector ausgeschlossen |
 | Reiter Objekt | alle Felder lesen | GET /objects/:id | objekt_lesen, objekt_felder_liste, objekte_felder, feld_katalog | L | nein | | | vorhanden |
 | Reiter Objekt | Felder ändern | PUT /objects/:id | felder_aendern | S | nein | ja, alt und neu vor dem Überschreiben (v6000) | mcp_schreiben | vorhanden, Schutz neu v6000 |
-| Reiter Objekt | Steckbrief | GET /objects/:id | objekt_steckbrief | L | ja | | | Strang v5970 |
+| Reiter Objekt | Steckbrief | GET /objects/:id | objekt_steckbrief | L | ja | | | umgesetzt v5970, Prüfer grün |
 | Reiter Investition | Kaufnebenkosten, Sanierung beim Kauf, spätere Maßnahmen | PUT /objects/:id (san, san_plan) | sanierung_lesen | L | nein | | | neu v6000 (ändern über felder_aendern) |
 | Reiter Miete | Mieterliste, Einheiten, leer/vermietet | PUT /objects/:id (_mfh) | einheiten_lesen | L | nein | | Mieter als Platzhalter | neu v6000 |
 | Reiter Miete | Mietpotenzial, Mieterhöhung, Zielbild | GET /objects/:id/wissen | potenzial_lesen, portfolio_potenzial | L | nein | | | vorhanden |
-| Reiter Miete | Mietspiegel, Vergleichsmiete | /marktbericht (Mietspiegel) | mietspiegel, marktmiete | L | nein | | | Strang v5960 |
+| Reiter Miete | Mietspiegel, Vergleichsmiete | /marktbericht (Mietspiegel) | mietspiegel, marktmiete | L | nein | | | umgesetzt v5960, Prüfer grün |
 | Reiter Finanzierung | Darlehen I und II lesen | GET /objects/:id | finanzierung_lesen | L | nein | | | neu v6000 |
 | Reiter Finanzierung | Darlehen ändern | PUT /objects/:id | finanzierung_aendern | S | nein | ja, zweistufig mit Versionsprüfung | mcp_schreiben | neu v6000 |
 | Reiter Finanzierung | weitere Darlehen (Liste) | PUT /objects/:id | finanzierung_lesen (weitere_darlehen, nur lesen) | L | | | | teilweise: ändern nur in der App |
@@ -32,7 +32,7 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Reiter Pilot-Analyse | Analyse lesen | objects.data | pilot_analyse_lesen | L | nein | | | vorhanden |
 | Reiter Pilot-Analyse | Analyse neu erzeugen | POST /ai/analyze | nein | | | | KI-Kontingent | fehlt: läuft im Browser mit Kontingent, als Werkzeug wäre es ein Kostenabruf ohne Preisansage |
 | Reiter Bewertung | Kennzahlen, Score, Empfehlung | objects (Kerne) | objekt_kennzahlen, objekt_schnellblick | L | nein | | | vorhanden |
-| Reiter Bewertung | Score im Detail mit Ansicht | objects | score_detail | L | ja | | | Strang v5970 |
+| Reiter Bewertung | Score im Detail mit Ansicht | objects | score_detail | L | ja | | | umgesetzt v5970, Prüfer grün |
 | Reiter Deal-Aktion | Status Ankauf / Bestand / Verloren | PUT /objects/:id | objekt_status_aendern | S | nein | ja, zweistufig, Ankauf-Stand ruht | mcp_schreiben | neu v6000 |
 | Reiter Deal-Aktion | Bank- oder Finanzierungsanfrage senden | POST /deal-action/submit | nein | | | | | fehlt bewusst: sendet an Dritte |
 | Soll/Ist | Plan gegen heute | objects (_ankauf) | soll_ist_lesen | L | nein | | | vorhanden |
@@ -44,9 +44,9 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Bereich | Funktion der App | API | MCP | L/S | Visuell | Interaktiv | Abhängigkeiten | Status |
 |---|---|---|---|---|---|---|---|---|
 | Quick-Check | Eckdaten rechnen | Kerne | schnellcheck | L | nein | | | vorhanden |
-| Quick-Check | Auswertung mit Ansicht, übernehmen, zuordnen | objects | quickcheck_auswertung, quickcheck_uebernehmen, quickcheck_zuordnen | L/S | ja | ja | | Strang v5970 |
-| Objekte | Vergleich mehrerer Objekte | objects | objekte_vergleich | L | ja | | | Strang v5970 |
-| Import | Unterlagen hochladen und einlesen | /ai/extract-*, /dateien | unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen | S | nein | ja | KI-Kontingent | Strang v5980 |
+| Quick-Check | Auswertung mit Ansicht, übernehmen, zuordnen | objects | quickcheck_auswertung, quickcheck_uebernehmen, quickcheck_zuordnen | L/S | ja | ja | | umgesetzt v5970, Prüfer grün |
+| Objekte | Vergleich mehrerer Objekte | objects | objekte_vergleich | L | ja | | | umgesetzt v5970, Prüfer grün |
+| Import | Unterlagen hochladen und einlesen | /ai/extract-*, /dateien | unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen | S | nein | ja | KI-Kontingent | umgesetzt v5980, Prüfer grün |
 | Import | ImmoMetrica, ViVi-Import | /immometrica, /vivi | nein (ViVi nur lesen: vivi_*) | | | | Zugangsdaten | teilweise: Import selbst in der App |
 | Ablage | Dateien auflisten | /dateien | ablage_liste, ablage_datei_link | L | nein | | | vorhanden (Datei selbst nie an Claude) |
 | Vorgaben | Standardwerte für neue Objekte | /flow/profil | vorgaben_setzen | S | nein | Client fragt | mcp_schreiben | vorhanden |
@@ -85,12 +85,12 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Bereich | Funktion der App | API | MCP | L/S | Visuell | Interaktiv | Abhängigkeiten | Status |
 |---|---|---|---|---|---|---|---|---|
 | Pakete | Pakete und Preise | /plans | pakete_und_preise | L | nein | | | vorhanden |
-| Hilfe | Hilfe-Fenster, FAQ | help.js | hilfe_suchen, Ressourcen dealpilot://hilfe/… | L | nein | | | vorhanden, Ressourcen Strang v5990 |
+| Hilfe | Hilfe-Fenster, FAQ | help.js | hilfe_suchen, Ressourcen dealpilot://hilfe/… | L | nein | | | vorhanden, Ressourcen umgesetzt v5990 |
 | Co-Pilot | Frage an den Co-Piloten | /ai/copilot | dealpilot_copilot | L | nein | | Tageslimit | vorhanden |
-| Abläufe | geführte Abläufe | | Prompts | | | ja | | Strang v5990 |
-| Integrationen | Hub, ViVi, Telegram, API-Schlüssel verbinden | /hub, /vivi, /telegram, /api-keys | integrationen_status, integration_einrichten, integration_trennen | L/S | nein | ja, Zugangsdaten nur in der App | | Strang v5990 |
+| Abläufe | geführte Abläufe | | Prompts | | | ja | | umgesetzt v5990, Prüfer grün |
+| Integrationen | Hub, ViVi, Telegram, API-Schlüssel verbinden | /hub, /vivi, /telegram, /api-keys | integrationen_status, integration_einrichten, integration_trennen | L/S | nein | ja, Zugangsdaten nur in der App | | umgesetzt v5990, Prüfer grün |
 | ViVi | Einheiten, Belege, Vorgänge, Handwerker, Darlehen | /vivi | vivi_* | L | nein | | Plan-Merkmal vivi, Verknüpfung | vorhanden |
-| Hub | Werkzeuge des Makler-Hubs | Hub | hub_… | je Hub | | je Hub | HUB_MCP_SECRET | vorhanden (Prod), Vertrag Strang v6010 |
+| Hub | Werkzeuge des Makler-Hubs | Hub | hub_… | je Hub | | je Hub | HUB_MCP_SECRET | vorhanden (Prod), Vertrag v6010 |
 | Partner (Kundensicht) | Aufgaben, Anfragen, Erinnerung Mieterhöhung | /mein-partner, /erinnerungen | aufgaben_lesen | L | nein | | | neu v6000 (Bearbeiten nur in der App) |
 | Partner (Partnersicht) | Kunden, Aufgaben stellen, Meldungen | /partner | nein | | | | Rolle Partner | fehlt: eigener Ausbau, Mandantendaten Dritter |
 | Einstellungen | Profil, Investmentprofil, Darstellung | /user-settings, /flow | vorgaben_setzen (teilweise) | | | | | teilweise |
@@ -101,7 +101,7 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 
 | | Anzahl |
 |---|---|
-| Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | siehe Gesamtbericht, gemessen nach dem letzten `git pull` |
+| Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | 71 (59 lesend, 12 schreibend bzw. kostend), gemessen an HEAD 39dfd266e |
 | neu in v6000 | 11 (10 Werkzeuge plus felder_aendern mit Schutz) |
 | bewusst ohne Werkzeug | Löschen, Abo und Zahlung, Bankanfrage an Dritte, CSV-Export, Vermögen-PDF, gutachten.org, AVM direkt |
 | offen als Kandidat | Marktzinsen lesen, Support-Ticket, Darlehen II weitere Liste ändern, Partnersicht |
