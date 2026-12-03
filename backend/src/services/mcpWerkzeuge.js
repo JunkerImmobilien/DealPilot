@@ -748,6 +748,7 @@ const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unte
 const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, Link statt Telegram-Datei)' };
 /* Schreibende Werkzeuge, die vorhandene Werte überschreiben */
 const UEBERSCHREIBT = { felder_aendern: true, vorgaben_setzen: true };
+require('./mcp/weitere').registrieren(EIGENE, AUSGELASSEN);   /* v6000 · Lücken der Funktionsmatrix, felder_aendern mit Schutz vor Überschreiben (services/mcp/weitere.js) */
 
 function _schema(w) {
   const p = JSON.parse(JSON.stringify(w.parameter || { type: 'object', properties: {} }));
@@ -775,8 +776,8 @@ function liste() {
         idempotentHint: nurLesen, openWorldHint: w.stufe === 'kostet' } });
   });
   EIGENE.forEach((w) => out.push({ name: w.name, title: w.titel, description: w.beschreibung, inputSchema: _schema(w),
-    annotations: { title: w.titel, readOnlyHint: true, destructiveHint: false, idempotentHint: w.name !== 'pdf_erstellen', openWorldHint: false } }));
-  return out;
+    annotations: Object.assign({ title: w.titel, readOnlyHint: true, destructiveHint: false, idempotentHint: w.name !== 'pdf_erstellen', openWorldHint: false }, w.annotations || {}) }));
+  return require('./mcp/pflege').anwenden(out);   /* v6000 · Werkzeugpflege: Wann nehmen / Wann nicht, Parametertexte (services/mcp/pflege.js) */
 }
 
 function finde(name) {

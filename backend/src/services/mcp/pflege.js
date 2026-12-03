@@ -1,0 +1,133 @@
+'use strict';
+/* ═══════════════════════════════════════════════════════════════════════════
+ * services/mcp/pflege.js — v6000 · DealPilot für Claude: Werkzeugpflege (Abschnitt 15)
+ *
+ * Ziel: Claude nimmt die spezialisierten DealPilot-Werkzeuge statt Websuche oder eigener Rechnung. Dafür braucht jedes
+ * Werkzeug in tools/list (1) eine Beschreibung mit „Wann nehmen“ und „Wann nicht“, (2) eine Beschreibung je Parameter,
+ * (3) passende annotations. Die Bot-Werkzeuge (services/agentWerkzeuge.js) teilt Claude mit dem Telegram-Bot und der
+ * Flow-Schnittstelle. Deren Texte bleiben dort unverändert (sie sind für ein anderes Modell geschrieben und von
+ * prompt-lecks-pruefen erfasst). Die Ergänzung gilt NUR im Kanal Claude und wird hier beim Erzeugen der Liste
+ * angehängt (mcpWerkzeuge.liste() ruft anwenden()).
+ *
+ * Ausgenommen (andere Stränge bzw. Auftrag): marktmiete (Mietspiegel-Strang v5960) und die Werkzeuge aus
+ * services/mcp/mietspiegel.js, visuell.js, dokumente.js, integrationen.js. Ein Werkzeug, das schon „Wann nehmen“ und
+ * „Wann nicht“ trägt, bleibt unverändert. Geprüft von tools/mcp-werkzeuge-pruefen.mjs.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Name → [Wann nehmen, Wann nicht] */
+const WANN = {
+  objekte_liste: ['immer zuerst, um ein Objekt zu finden und seine id zu bekommen, und bei „welche Objekte habe ich?“',
+    'für Kennzahlen aller Objekte (portfolio_lesen) oder eine Rangliste (objekte_rangliste)'],
+  bank_uebersicht: ['bei Bankexport, Darlehen aller Objekte, Zinsbindungen, Vertragsnummern',
+    'für die Darlehen eines einzelnen Objekts im Detail (finanzierung_lesen) oder Darlehen laut ViVi (vivi_darlehen)'],
+  pilot_analyse_lesen: ['bei Einschätzung, Empfehlung, Stärken, Risiken, Verhandlung eines Objekts',
+    'für reine Zahlen (objekt_kennzahlen) oder die Analyse des ganzen Bestands (portfolio_analyse_lesen). Keine eigene Analyse erfinden'],
+  potenzial_lesen: ['bei Soll-Miete, Zielbild, Wertzuwachs durch Maßnahmen, Aufteilung',
+    'für die Mieterhöhungen im laufenden Jahr über alle Objekte (portfolio_potenzial)'],
+  soll_ist_lesen: ['bei „wie steht das Objekt gegen den Plan?“ für Bestandsobjekte',
+    'für Objekte im Ankauf (dort gibt es keinen Plan) oder für die heutigen Kennzahlen allein (objekt_kennzahlen)'],
+  objekt_lesen: ['wenn alle gespeicherten Daten eines Objekts gebraucht werden',
+    'für gerechnete Kennzahlen (objekt_kennzahlen), Darlehen (finanzierung_lesen), Mieterliste (einheiten_lesen) oder Unterlagen (objekt_unterlagen)'],
+  vivi_einheiten: ['bei Mietverlauf, letzter Erhöhung, Kaution, Leerstand laut ViVi, nur wenn das Objekt mit ViVi verknüpft ist',
+    'ohne ViVi-Verknüpfung (dann einheiten_lesen)'],
+  vivi_belege: ['bei Buchungen und Belegen eines Jahres laut ViVi',
+    'ohne ViVi-Verknüpfung (dann belege_liste mit Freigabe der Verbindung)'],
+  vivi_vorgaenge: ['bei Schadensmeldungen und Anfragen aus dem Mieterportal laut ViVi', 'ohne ViVi-Verknüpfung'],
+  vivi_handwerker: ['bei Handwerkeraufträgen laut ViVi', 'ohne ViVi-Verknüpfung'],
+  vivi_darlehen: ['bei Darlehen und Tilgungsplan laut ViVi', 'ohne ViVi-Verknüpfung (dann finanzierung_lesen)'],
+  objekt_unterlagen: ['bei Risiken, WEG, Grundbuch, Baulasten, Rücklage aus ausgewerteten Unterlagen (Freigabe der Verbindung nötig)',
+    'für den Inhalt eines einzelnen Dokuments (dokument_lesen) oder Belege je Jahr (belege_liste)'],
+  portfolio_potenzial: ['bei Mieterhöhungen und Mietpotenzial im Jahr über alle Objekte',
+    'für das Zielbild eines Objekts (potenzial_lesen). Keine eigene Mietrechnung'],
+  portfolio_todos: ['bei „was steht an?“, „welche To-dos gibt es?“ je Objekt',
+    'für Aufgaben eines Partners (aufgaben_lesen) oder die Steuer eines Jahres (steuer_checkliste)'],
+  portfolio_analyse_lesen: ['bei der Gesamtbeurteilung des Bestands und Klumpenrisiken', 'für reine Zahlen (portfolio_lesen)'],
+  portfolio_lesen: ['bei Summen, Restschulden, Cashflow und Vergleichen über alle Objekte',
+    'für ein einzelnes Objekt (objekt_kennzahlen). Nie Summen selbst schätzen'],
+  objekte_felder: ['um eingetragene Felder (Baujahr, Heizung, Zustand …) über alle Objekte zu vergleichen',
+    'für gerechnete Werte wie Cashflow, Rendite, DSCR (portfolio_lesen)'],
+  objekt_kennzahlen: ['bei Cashflow, Rendite, DSCR, Score und Empfehlung eines Objekts', 'für alle Objekte (portfolio_lesen). Nicht selbst rechnen'],
+  objekte_rangliste: ['bei „welches Objekt ist am besten / hat den höchsten Cashflow?“', 'für ein einzelnes Objekt (objekt_kennzahlen)'],
+  objekt_felder_liste: ['bei „zeig mir alle Felder von Objekt X“', 'für gerechnete Kennzahlen (objekt_kennzahlen)'],
+  cashflow_hebel_portfolio: ['bei „wie steigere ich meinen Cashflow?“ ohne genanntes Objekt', 'für ein bestimmtes Objekt (cashflow_hebel)'],
+  cashflow_hebel: ['bei „wie steigere ich den Cashflow von Objekt X?“', 'ohne genanntes Objekt (cashflow_hebel_portfolio)'],
+  objekt_schnellblick: ['direkt nach dem Anlegen eines Objekts und bei „ist das ein guter Deal?“ für ein gespeichertes Objekt',
+    'für Eckdaten ohne gespeichertes Objekt (schnellcheck) oder zusammen mit objekt_kennzahlen'],
+  vorgaben_setzen: ['wenn der Nutzer Standardwerte für künftige Objekte nennt (Zins, Tilgung, Eigenkapital, Nebenkosten)',
+    'für ein bestehendes Objekt (felder_aendern bzw. finanzierung_aendern)'],
+  pakete_und_preise: ['bei jeder Frage nach Preisen, Paketen, Grenzen und dem eigenen Paket', 'nie einen Preis aus dem Gedächtnis nennen'],
+  feld_katalog: ['vor felder_aendern oder objekte_felder, wenn die Feld-Id oder erlaubte Auswahlwerte unbekannt sind', 'für Werte eines Objekts (objekt_felder_liste)'],
+  anlage_luecken: ['beim Anlegen eines Objekts, um die nächsten fehlenden Angaben zu erfragen', 'für ein bereits gespeichertes Objekt'],
+  objekt_anlegen: ['wenn der Nutzer ein Objekt ausdrücklich speichern will', 'nur zum Durchrechnen (schnellcheck) oder wenn es schon existiert (duplikate_finden, felder_aendern)'],
+  hilfe_suchen: ['bei Fragen zur Bedienung von DealPilot („wie mache ich“, „wo finde ich“, „was bedeutet“)', 'für Zahlen eines Objekts. Keine Bedienung erfinden'],
+  marktbericht_preis: ['IMMER vor marktbericht_abrufen und bei „was kostet eine Bewertung?“', 'für eine Adresse ohne Objekt (marktpreis_ohne_objekt)'],
+  marktbericht_preis_alle: ['bei Bewertungen für alle Objekte zusammen', 'für ein einzelnes Objekt (marktbericht_preis)'],
+  marktbericht_abrufen: ['nur nach marktbericht_preis und dem ausdrücklichen Ja des Nutzers zu Stufe und Preis', 'ohne Preisansage oder ohne Ja. Kostet Kontingent'],
+  marktpreis_ohne_objekt: ['bei einem Marktwert für eine Adresse, ohne ein Objekt anzulegen', 'für gespeicherte Objekte (marktbericht_preis)'],
+  marktpreis_ohne_objekt_abrufen: ['nur nach marktpreis_ohne_objekt und dem ausdrücklichen Ja des Nutzers', 'ohne Preisansage oder ohne Ja. Kostet Kontingent'],
+  /* eigene Werkzeuge in mcpWerkzeuge.js */
+  schnellcheck: ['bei Eckdaten eines Angebots ohne gespeichertes Objekt („rechne mir … durch“)', 'für ein gespeichertes Objekt (objekt_kennzahlen, was_waere_wenn). Nie selbst rechnen'],
+  was_waere_wenn: ['bei „was passiert, wenn Zins, Preis, Miete oder Tilgung anders sind?“ an einem gespeicherten Objekt', 'zum Speichern der Änderung (felder_aendern, finanzierung_aendern)'],
+  steuer_je_jahr: ['bei Steuerwerten eines Objekts je Jahr (Einnahmen, Zinsen, AfA, Ergebnis V+V)', 'für fehlende Unterlagen (steuer_checkliste) oder das Einkommen (steuerzeitraeume_lesen)'],
+  ablage_liste: ['bei „welche Dateien liegen in der Ablage?“', 'für Inhalte von Belegen (dokument_lesen, belege_liste)'],
+  ablage_datei_link: ['wenn der Nutzer eine Datei der Ablage öffnen will (sagt, wo in DealPilot)', 'für den Inhalt (dokument_lesen)'],
+  pdf_erstellen: ['wenn der Nutzer ein PDF aus DealPilot will (Investment Case, Bankfassung, Marktbericht, Track Record …)', 'für Zahlen im Chat (die Lese-Werkzeuge)'],
+  dealpilot_copilot: ['nur, wenn der Nutzer ausdrücklich den Co-Piloten der App fragen will', 'sonst die Lese-Werkzeuge selbst nutzen (zählt auf das Tageslimit)'],
+  dokument_lesen: ['beim Inhalt eines eingelesenen Belegs, Vertrags oder einer Unterlage (Freigabe der Verbindung nötig)', 'für alle Belege eines Jahres (belege_liste)'],
+  belege_liste: ['bei Belegen und Summen eines Steuerjahres (Freigabe der Verbindung nötig)', 'für ViVi-Buchungen (vivi_belege)'],
+  steuer_checkliste: ['bei „was fehlt mir für die Steuer 2026?“', 'für die Steuerwerte selbst (steuer_je_jahr). Keine Steuerberatung']
+};
+
+/* Parameter ohne Beschreibung: Text nach Name */
+const PARAM = {
+  id: 'Objekt-UUID aus objekte_liste. Nie erfinden.', nummer: 'Nummer aus der zuletzt gezeigten Liste, nur wenn der Nutzer sie nennt',
+  adresse: 'Adresse oder Teil davon, wörtlich vom Nutzer', plz: 'Fünfstellige Postleitzahl', ort: 'Ort, wörtlich vom Nutzer',
+  baujahr: 'Baujahr (vierstellig)', wohnflaeche: 'Wohnfläche in m²', objektart: 'ETW, EFH, ZFH, MFH, DHH, RH oder WGH',
+  frage: 'Die Frage des Nutzers, wörtlich', art: 'Art des PDFs', jahr: 'Jahr, vierstellig', stufe: '1, 2 oder 3',
+  kaufpreis: 'Kaufpreis in Euro', nettokaltmiete_monat: 'Nettokaltmiete im Monat in Euro', zins: 'Sollzins in Prozent p.a.',
+  tilgung: 'Anfangstilgung in Prozent p.a.', eigenkapital: 'Eigenkapital in Euro', darlehen: 'Darlehenssumme in Euro',
+  aenderungen: 'Nur die Werte, die der Nutzer ändern will', felder: 'Feld-Id zu Wert (Feld-Ids aus feld_katalog)',
+  beschreibung: 'Der Satz des Nutzers, wörtlich', bestaetigt: 'true erst nach dem ausdrücklichen Ja des Nutzers', strasse: 'Straße mit Hausnummer',
+  suche: 'Suchwort', bereich: 'Suchwort, um die Liste einzugrenzen', einheit: 'Einheit, z. B. „2“ oder „Wohnung 2“'
+};
+
+/* annotations, wo die allgemeine Regel nicht trifft */
+const ANNOT = {
+  vivi_einheiten: { openWorldHint: true }, vivi_belege: { openWorldHint: true }, vivi_vorgaenge: { openWorldHint: true },
+  vivi_handwerker: { openWorldHint: true }, vivi_darlehen: { openWorldHint: true },
+  dealpilot_copilot: { idempotentHint: false }, pdf_erstellen: { idempotentHint: false },
+  objekt_anlegen: { destructiveHint: false, idempotentHint: false },
+  marktbericht_abrufen: { idempotentHint: false, openWorldHint: true }, marktpreis_ohne_objekt_abrufen: { idempotentHint: false, openWorldHint: true }
+};
+
+/* nicht anfassen (andere Stränge) */
+const AUSGENOMMEN = { marktmiete: true };
+
+const HAT_WANN = /Wann nehmen/i, HAT_NICHT = /Wann nicht/i;
+
+function _parameter(schema) {
+  if (!schema || typeof schema !== 'object' || !schema.properties) return;
+  Object.keys(schema.properties).forEach((k) => {
+    const p = schema.properties[k];
+    if (!p || typeof p !== 'object') return;
+    if (!p.description && PARAM[k]) p.description = PARAM[k];
+    if (p.type === 'object' && p.properties) _parameter(p);
+  });
+}
+
+/** Wendet die Pflege auf die fertige Liste an (Kopien, die Quellen bleiben unverändert). */
+function anwenden(liste) {
+  return liste.map((w0) => {
+    if (AUSGENOMMEN[w0.name]) return w0;
+    const w = JSON.parse(JSON.stringify(w0));
+    const wann = WANN[w.name];
+    if (wann && !(HAT_WANN.test(w.description) && HAT_NICHT.test(w.description))) {
+      w.description = String(w.description || '').trim() + ' Wann nehmen: ' + wann[0] + '. Wann nicht: ' + wann[1] + '.';
+    }
+    _parameter(w.inputSchema);
+    if (ANNOT[w.name]) w.annotations = Object.assign({}, w.annotations || {}, ANNOT[w.name]);
+    return w;
+  });
+}
+
+module.exports = { anwenden, WANN, PARAM, ANNOT, AUSGENOMMEN };

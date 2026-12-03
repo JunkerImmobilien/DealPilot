@@ -72,7 +72,7 @@ function listePruefen(tools, bot, still) {
   t(W.EIGENE.every((e) => namen.has(e.name)), 'eigene Werkzeuge dabei: ' + W.EIGENE.map((e) => e.name).join(', '));
   const loesch = tools.filter((x) => /loesch|lösch|delete|entfern|remove/i.test(x.name));
   t(!loesch.length, 'kein Lösch-Werkzeug' + (loesch.length ? ' (' + loesch.map((x) => x.name).join(', ') + ')' : ''));
-  const stufe = {}; bot.forEach((w) => { stufe[w.name] = w.stufe; });
+  const stufe = {}; bot.forEach((w) => { stufe[w.name] = w.stufe; }); W.EIGENE.forEach((w) => { stufe[w.name] = w.stufe; });   /* v6000 · eigene Schreib-Werkzeuge (mcp/weitere.js) */
   const falsch = tools.filter((x) => {
     const s = stufe[x.name] || 'lesen';
     const ro = x.annotations && x.annotations.readOnlyHint;
