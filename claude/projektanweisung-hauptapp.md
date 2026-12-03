@@ -46799,3 +46799,20 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Datenschutzerklärung: Entwurf `Dateien/MCP/DATENSCHUTZ-ENTWURF.md`, nicht live.
   - Kein Test mit dem offiziellen MCP-SDK-Client bzw. Inspector (Paket nicht installiert); geprüft ist das Protokoll Aufruf für Aufruf über HTTP.
   - Plan für die spätere Freigabe entscheidet Marcel.
+
+## Rollout-Journal · 03.12.2026 · v5840 / v5840a: Testreihe B in der App
+- **Was:**
+  - Das Profi-PDF nimmt den neuesten Stufe-3-Bericht (`marktbericht-profi.js` `berichtFuer` sortiert jetzt).
+  - Bodenrichtwert, Grundstück, MEA, Grundsteuerwert und Inventar erben nicht mehr vom vorigen Objekt (`storage.js` `resetFields`).
+  - Der BORIS-D-Nutzungsschlüssel wird ohne Fehlwarnung angezeigt (`bodenrichtwert.js`).
+- **Commit:** Staging `87481e940`, `0f9e5ea95`. Prod `843345f31`, `217508df3`, nur Frontend.
+- **Nachweis:**
+  - MUC mit Berichten 679 und 680: das PDF zeigte vorher 679, jetzt 680.
+  - FFM laden, dann DRS laden: BRW und Grundstück leer.
+  - Dresden zeigt „✓ … Nutzungsschlüssel 1100“.
+  - Prod liefert die drei Dateien mit v5840 aus. `buster-ebenen` ist sauber.
+  - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B-APP.md`.
+- **Rest:**
+  - Stufe-3-Kontingent Demo-Konto 5/5, deshalb Berlin und Dresden in der App offen.
+  - Anlage V mit Belegen im Browser offen.
+  - `.dpkt` nutzt ein natives `confirm`.

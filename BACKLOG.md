@@ -8,6 +8,13 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Testreihe B in der App: Profi-PDF neuester Bericht, Felder erben nicht, BORIS-D-Schlüssel (v5840, v5840a) · FERTIG 03.12.2026, Staging 87481e940 + 0f9e5ea95, Prod 843345f31 + 217508df3
+
+## → Testreihe B in der App: Rest (03.12.2026, Bericht Dateien/Fehler/testreihe-2026-12-03/REIHE-B-APP.md)
+- Stufe-3-Kontingent Demo-Konto aufgebraucht: Berlin (Neukölln/Rudow) und Dresden in der App nachholen, sobald Marcel das Kontingent setzt
+- Anlage V mit Belegen (v5800) im Browser abnehmen
+- Einzelsicherung .dpkt: natives confirm (portfolio-export.js nachfragen) ins DealPilot-Modal
+
 ## → DealPilot für Claude (MCP): Rest (03.12.2026)
 1. Marcels Prod-Konto in Admin › Vorschau auf die Freigabeliste, dann in claude.ai verbinden (`Dateien/MCP/ANLEITUNG.md`).
 2. Datenschutzerklärung um den Abschnitt aus `Dateien/MCP/DATENSCHUTZ-ENTWURF.md` ergänzen (Marcel prüft, neue Fassung).
