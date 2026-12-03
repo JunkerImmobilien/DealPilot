@@ -414,7 +414,7 @@
     var t = '';
     if (eigen) t = 'Deine Angabe. Feld leeren, dann gilt wieder die Vorgabe.';
     else if (vs && art === 'ETW') t = 'Vorgabe für eine Eigentumswohnung mit ' + vs_qm() + ' m²: üblicher nicht umlagefähiger Teil des Hausgelds und eigene Rücklage, je m² gerechnet. Mit deinem Hausgeld wird es genauer.';
-    else if (vs) t = 'Vorgabe nach Bewirtschaftungskosten-Richtwerten: Verwaltung je Wohnung und Instandhaltung je m², für ' + (art === 'MFH' ? 'ein Mehrfamilienhaus' : 'ein Ein- oder Zweifamilienhaus') + ' mit ' + vs_qm() + ' m²'
+    else if (vs) t = 'Vorgabe nach Bewirtschaftungskosten-Richtwerten: Verwaltung ' + (art === 'MFH' ? 'je Wohnung' : 'je Haus') + ' und Instandhaltung je m², für ' + (art === 'MFH' ? 'ein Mehrfamilienhaus' : 'ein Ein- oder Zweifamilienhaus') + ' mit ' + vs_qm() + ' m²'
       + (vs.einheiten ? ' und ' + vs.einheiten + ' Wohnungen' + (vs.einheiten_abgeleitet ? ' (angenommen aus der Fläche, rund ' + vs.we_qm + ' m² je Wohnung, genauer mit der Zahl der Wohnungen)' : '') : '') + '.';
     else if (art) t = 'Mit der Wohnfläche setzt DealPilot eine Vorgabe je Objektart ein.';
     h.textContent = t; h.hidden = !t;
