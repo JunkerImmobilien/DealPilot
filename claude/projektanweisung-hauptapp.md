@@ -46666,3 +46666,23 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Pilot-Analyse-Reiter (Demo `Dateien/Demos/pilotanalyse-strategie-2026-12-02/`) noch nicht angesehen.
   - Die Geheimhaltungsvereinbarung der Kanzlei ist nicht gefunden, Marcel legt sie ab.
   - Staging-Objekte 2026-1216, 1290 und 1292 auf „Verloren“ setzen (1292 ist erledigt).
+
+## Rollout-Journal · 03.12.2026 · v5780 — ESt-Tarif je Jahr 2020 bis 2024, Anlage V je Jahr geprüft
+- **Was:**
+  - `tax.js` `TARIFE` um 2020 bis 2024 ergänzt, dazu die Soli-Freigrenzen je Jahr. 2020 mit Milderungszone 20 % (`soliMilderung`).
+  - Vorher nahm `tarifFuer()` für jedes Jahr vor 2025 den Tarif 2025. Projektionszeilen, Steuer-Reiter und Steuer-Mappe rechneten Bestandsjahre 2020 bis 2024 zu niedrig.
+  - Jahreswerte-Register: `est_tarif_32a` fällig 22.12.2026 (2027 noch nicht verkündet), `anlage_v` fällig 31.01.2027 (Vordruck 2026 im Formularcenter noch nicht erschienen, gemessen: est19 bis est25).
+- **Commit:** Staging 5ae7ef0fb (Buster `tax.js?v=v5800a`, zusammen mit v5800), Prod 789bddcee (Buster v5780, nur Frontend).
+- **Nachweis:**
+  - Echter Kern auf Staging und Prod (ausgelieferte Datei): ESt 50 T€ 2020 12.141 / 2023 11.343 / 2024 10.872 €, vorher je 10.691 €.
+  - 2023 von Hand an der Gesetzesformel nachgerechnet.
+  - Stetigkeit über 7 Jahrgänge.
+  - Grün: steuerjahr 43/0, anlage-v 5.280, jahreswerte, flow-berechnen, buster-ebenen.
+  - Stichprobe der Anlage-V-Zeilen 2020 bis 2025 gegen die amtlichen PDFs.
+- **Rest:**
+  - Tarif 2027 nach Verkündung.
+  - Anlage V 2026 abschreiben, sobald erschienen.
+  - V-Sonstige und V-FeWo nur 2025.
+  - Admin-Anzeige der Jahreswerte erst nach Neubau des mb-backend.
+  - `steuer-audit-pruefen` G (Werbungskosten-PDF Betriebskosten) und `jahresabgleich-pruefen` V waren schon vorher rot.
+  - Bericht: `Dateien/Fehler/steuer-jahre-2026-12-03.md`.
