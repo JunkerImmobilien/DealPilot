@@ -18,9 +18,18 @@
    Gespeichert wird im versteckten Feld (storage.js WM_FIELDS), das
    Auswahlfeld wird aus den Klassen gebaut - so geht ein gespeicherter Wert
    nicht verloren, wenn die Klassen erst nach dem Laden kommen.
+   v5880 · Das Feld Wohnlage hat eine ZWEITE Quelle: die Zins-Auskunft
+   (/marktbericht/wertparameter/zinssatz, gelesen von objekt-reiter.js und
+   als dp:zins-abruf gemeldet). Staffelt der Ausschuss den Liegenschaftszins
+   nach Lage (Frankfurt), liefert sie `wohnlage.stufen` ({wert, text}) und
+   `wohnlage.noetig`. Der Wert reist als vgf_wohnlage und kommt im
+   Marktbericht als ref.lage an (DealPilotObjectMapper). Fehlt die Lage, wird
+   das Feld markiert, sonst bleibt es unaufdringlich.
    ============================================================================ */
 (function (global) {
   var FELDER = ['vgf_wohnlage', 'vgf_ausstattung'];
+  var _vgf = {};      /* feld -> Merkmal aus der Vergleichsfaktor-Probe */
+  var _zins = null;   /* wohnlage aus der Zins-Auskunft (v5880) */
   var _agsLauf = {};
   var _letzt = '';
   var _timer = null;
@@ -57,18 +66,40 @@
     FELDER.forEach(function (f) { var w = $(f + '_feld'); if (w) w.style.display = 'none'; });
   }
 
+  /* v5880 · beide Quellen zusammen: Klassen der Vergleichsfaktor-Probe und Lagestufen des Zinses */
+  function darstellen() {
+    verstecken();
+    if (_vgf.vgf_ausstattung) zeigen(_vgf.vgf_ausstattung);
+    var v = _vgf.vgf_wohnlage, z = _zins;
+    if (!v && !z) return;
+    var klassen = [];
+    if (v && Array.isArray(v.klassen)) v.klassen.forEach(function (k) { klassen.push({ wert: String(k), text: String(k) }); });
+    if (z) z.stufen.forEach(function (s) { if (!klassen.some(function (k) { return k.wert === s.wert; })) klassen.push(s); });
+    var hilfe = [];
+    if (z) hilfe.push(z.noetig
+      ? 'Der amtliche Liegenschaftszins ist hier nach Wohnlage gestaffelt. Ohne Angabe rechnet der Bericht mit dem gesetzlichen Auffangwert.'
+      : 'Der amtliche Liegenschaftszins ist hier nach Wohnlage gestaffelt, gerechnet wird mit der gewählten Stufe.');
+    if (v && v.hilfe) hilfe.push(v.hilfe);
+    zeigen({ feld: 'vgf_wohnlage', klassen: klassen, hilfe: hilfe.join(' '), url: v ? v.url : null, fehlt: !!(z && z.noetig) });
+  }
+
   function zeigen(m) {
     var w = $(m.feld + '_feld'), sel = $(m.feld + '_wahl'), ver = $(m.feld), hl = $(m.feld + '_hilfe');
     if (!w || !sel || !ver) return;
-    var klassen = Array.isArray(m.klassen) ? m.klassen : [];
-    var html = '<option value="">' + (m.feld === 'vgf_wohnlage'
-      ? '– leer = aus der Bodenrichtwertkarte, sonst kein Wert –' : '– keine Angabe, dann kein Vergleichsfaktor –') + '</option>';
-    klassen.forEach(function (k) { html += '<option value="' + esc(k) + '">' + esc(k) + '</option>'; });
+    /* v5880 · Klassen als Text oder als {wert, text}; Platzhalter ohne Gedankenstrich (Kundentext) */
+    var klassen = (Array.isArray(m.klassen) ? m.klassen : []).map(function (k) {
+      return (k && typeof k === 'object') ? { wert: String(k.wert), text: String(k.text || k.wert) } : { wert: String(k), text: String(k) }; });
+    var html = '<option value="">' + (m.feld === 'vgf_wohnlage' ? 'keine Angabe' : 'keine Angabe, dann kein Vergleichsfaktor') + '</option>';
+    klassen.forEach(function (k) { html += '<option value="' + esc(k.wert) + '">' + esc(k.text) + '</option>'; });
     sel.innerHTML = html;
-    sel.value = klassen.indexOf(ver.value) >= 0 ? ver.value : '';
+    sel.value = klassen.some(function (k) { return k.wert === ver.value; }) ? ver.value : '';
     if (hl) {
-      hl.innerHTML = esc(m.hilfe || '') + (m.url ? ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">Merkmale des Gutachterausschusses</a>' : '');
+      hl.innerHTML = esc(m.hilfe || '') + (m.url ? ' <a href="' + esc(m.url) + '" target="_blank" rel="noopener">Merkmale nachlesen</a>' : '');
     }
+    /* v5880 · nur wo die Angabe fehlt und gebraucht wird, faellt das Feld auf (Statusfarbe, nicht tokenisiert) */
+    var fehlt = !!m.fehlt && !sel.value;
+    sel.style.borderColor = fehlt ? '#B8625C' : '';
+    sel.style.boxShadow = fehlt ? '0 0 0 2px rgba(184,98,92,.18)' : '';
     w.style.display = '';
   }
 
@@ -77,19 +108,20 @@
     var art = objektartCode();
     var bj = wert('baujahr');
     var schl = [plz, art, bj].join('|');
-    if (!plz || !art) { verstecken(); _letzt = ''; return; }
+    if (!plz || !art) { _vgf = {}; darstellen(); _letzt = ''; return; }
     if (schl === _letzt) return;
     _letzt = schl;
     agsHolen(plz).then(function (ags) {
-      if (!ags || _letzt !== schl) { if (!ags) verstecken(); return null; }
+      if (!ags || _letzt !== schl) { if (!ags) { _vgf = {}; darstellen(); } return null; }
       return api('/marktbericht/register/probe?kennzahl=vergleichsfaktor&ags=' + encodeURIComponent(ags)
         + '&objektart=' + encodeURIComponent(art) + (bj ? '&baujahr=' + encodeURIComponent(bj) : ''));
     }).then(function (r) {
       if (_letzt !== schl) return;
       var e = r && r.ergebnis;
       var fm = (e && Array.isArray(e.fehlende_merkmale)) ? e.fehlende_merkmale : [];
-      verstecken();
-      fm.forEach(function (m) { if (FELDER.indexOf(m.feld) >= 0) zeigen(m); });
+      _vgf = {};
+      fm.forEach(function (m) { if (FELDER.indexOf(m.feld) >= 0) _vgf[m.feld] = m; });
+      darstellen();
     });
   }
 
@@ -113,7 +145,13 @@
     });
   }
 
-  global.addEventListener('dp:object-ready', function () { _letzt = ''; verdrahten(); planen(); });
+  global.addEventListener('dp:object-ready', function () { _letzt = ''; _zins = null; verdrahten(); planen(); });
+  /* v5880 · Lagestufen des Zinses aus derselben Auskunft wie die Automatik-Leiste (kein zweiter Abruf) */
+  global.addEventListener('dp:zins-abruf', function () {
+    var a = global._dpZinsAbruf, wl = a && a.r && a.r.wohnlage;
+    _zins = (wl && Array.isArray(wl.stufen) && wl.stufen.length) ? { noetig: !!wl.noetig, stufen: wl.stufen } : null;
+    darstellen();
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { verdrahten(); planen(); });
   else { verdrahten(); planen(); }
   global.DpVgfMerkmale = { pruefen: function () { _letzt = ''; pruefen(); } };

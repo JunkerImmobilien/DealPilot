@@ -1904,6 +1904,32 @@ fallB('B72', () => {
   }
 });
 
+/* B73 · v5880 · FRANKFURT: LIEGENSCHAFTSZINS NACH WOHNLAGE (Befund 4 Testreihe B, 03.12.2026).
+   IMB 2026 Stadt Frankfurt am Main, Kap. 3.8.3: MFH reine Wohnnutzung je Lage sehr gut 2,8 / gehoben 3,0 /
+   mittel 2,9 / einfach bis sehr einfach 4,3 %. Die Kette: Feld Wohnlage (vgf_wohnlage) -> Mapper lage ->
+   ref.lage -> Zweigwahl. Ohne Lage Rueckfrage, nie eine geratene Stufe. */
+fallB('B73', () => {
+  if (!ZW || !B71_REG || !B71_GAA) return pruefe('B', 'B73', 'zweigwahl/Register geladen', false, 'fehlt');
+  const deps = { finde: B71_REG.finde, lagenFuer: B71_REG.lagenFuer, abruf: (o) => B71_GAA.liegenschaftszinssatz(o) };
+  const ff = (o) => ZW.zinssatzFuerObjekt(deps, '06412000', { objart: 'mfh', nutzung: 'vermietet', baujahr: 1965, einheiten: 8, restnutzungsdauer: 30, ...o }) || {};
+  const r0 = ff({});
+  pruefe('B', 'B73', 'ohne Wohnlage: Rueckfrage lage mit vier Stufen', !r0.zweig && r0.rueckfrage === 'lage'
+    && ['sehr_gut', 'gehoben', 'mittel', 'einfach'].every((x) => (r0.auswahl || []).includes(x)), r0.rueckfrage + ' ' + JSON.stringify(r0.auswahl));
+  const soll = { sehr_gut: 2.8, gehoben: 3.0, mittel: 2.9, einfach: 4.3 };
+  for (const k of Object.keys(soll)) {
+    const r = ff({ lage: k });
+    pruefe('B', 'B73', 'Wohnlage ' + k + ' -> mfh_lage_' + k + ' ' + soll[k] + ' %', r.zweig === 'mfh_lage_' + k && r.wert_pct === soll[k], r.zweig + ' ' + r.wert_pct);
+  }
+  const rL = ff({ lage: 'sehr gut' });
+  pruefe('B', 'B73', 'lesbare Schreibweise „sehr gut“ trifft sehr_gut', rL.zweig === 'mfh_lage_sehr_gut', rL.zweig);
+  const rQ = ff({ lage: 'Seesicht' });
+  pruefe('B', 'B73', 'Gegenprobe: unbekannte Lage -> Rueckfrage, keine geratene Stufe', !rQ.zweig && rQ.rueckfrage === 'lage', rQ.rueckfrage);
+  const mp = DPM.reportInput({ data: { objart: 'MFH', plz: '60316', ort: 'Frankfurt am Main', wfl: 600, vgf_wohnlage: 'mittel' } });
+  pruefe('B', 'B73', 'Mapper: Feld Wohnlage (vgf_wohnlage) kommt als lage an', mp.lage === 'mittel' && mp.vgf_wohnlage === 'mittel', mp.lage);
+  const mp0 = DPM.reportInput({ data: { objart: 'MFH', plz: '60316', wfl: 600 } });
+  pruefe('B', 'B73', 'Mapper: ohne Feld keine Lage (null, kein Leerstring)', mp0.lage === null, String(mp0.lage));
+});
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit

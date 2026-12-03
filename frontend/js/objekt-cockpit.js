@@ -57,6 +57,12 @@
       + sel(' .tab-ico') + '{color:' + G + '!important}'
       + sel('.active') + '{background:linear-gradient(110deg,var(--gold-hi,var(--wl-e8cc7a,#E8CC7A)),' + G + ' 55%,var(--gold-lo,var(--wl-b8932f,#b8932f)))!important;color:#1a1712!important;box-shadow:none!important}'
       + sel('.active *') + '{color:#1a1712!important;background:transparent!important}'
+      /* v5880 · Marcel 03.12.2026 (Handy, 390 px): „oben wird das Gold dargestellt, aber man hat kein Icon". Gemessen:
+         layout-varianten.css setzt html[data-dp-layout][data-dp-layout] body:has(#sb-user) nav.tabs .tab svg (und svg *)
+         stroke: var(--wl-c9a84c) !important. Der Kompass hat stroke=currentColor, die Farbe war dunkel, der Strich
+         aber Gold auf der Goldflaeche. Unter 641 px steht nur das Symbol da (tab-lbl display:none), also ein leeres
+         Goldfeld. Hier die Strichfarbe der aktiven Kachel auf die Schrift (#1a1712), dieselbe Kette plus Klasse. */
+      + sel('.active svg') + ',' + sel('.active svg *') + '{stroke:currentColor!important}'
       + sel('.active::after') + '{display:none!important}';
     (document.head || document.documentElement).appendChild(s);
   }

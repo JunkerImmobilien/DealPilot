@@ -47,6 +47,7 @@
              /* v3294: Grundstueck, BGF, Gebaeudeart und eigene WGFZ gehen mit - ohne sie konnte
                 der Endpunkt die WGFZ nie ableiten (v3293), der Reiter meldete „fehlt die Grundstuecksflaeche“. */
              gsfl: _v('gsfl'), bgf: _v('bgf'), wgfz_objekt: _v('wgfz_objekt'),
+             vgf_wohnlage: _v('vgf_wohnlage'),   /* v5880 · Wohnlage, staffelt den Zins (Frankfurt) */
              nhk_haus: _v('nhk_haus'), nhk_geschosse: _v('nhk_geschosse'), nhk_dach: _v('nhk_dach') };
   }
 
@@ -529,6 +530,10 @@
         q += ' · <span title="' + esc(r.hinweis || '') + '">abgeleitet, nicht amtlich</span>, genauer: den Satz des Gutachterausschusses eintragen'
           + (_zw && _zw.url ? ' (<a href="' + esc(_zw.url) + '" target="_blank" rel="noopener">' + esc(String(_zw.ausschuss || 'Ausschuss').split(',')[0]) + '</a>)' : '');
       }
+      /* v5880 · Befund 4 Testreihe B: der Zins staffelt nach Wohnlage. Fehlt sie, sagt die Zeile es und springt zum Feld. */
+      var _wl = r.wohnlage;
+      if (_wl && _wl.noetig) q += ' · ' + st('x', 'Wohnlage fehlt') + 'der amtliche Zins ist hier nach Wohnlage gestaffelt (' + esc((_wl.stufen || []).map(function (s) { return s.text; }).join(', ')) + ') ' + knopf('Wohnlage angeben', 'vgf_wohnlage_wahl');
+      else if (_wl && _wl.gewaehlt) { var _wlS = (_wl.stufen || []).filter(function (s) { return s.wert === _wl.gewaehlt; })[0]; q += ' · Wohnlage ' + esc(_wlS ? _wlS.text : _wl.gewaehlt); }
       var eigen = _v('lzs_pct');
       if (eigen) q = st('b', 'abweichend') + 'eigener Ansatz ' + deEin(eigen, 2, 2) + ' %, amtlich ' + q;
       html += zeile('Liegenschaftszins', r.wert_pct == null || !isFinite(Number(r.wert_pct)) ? '—' : deNum(r.wert_pct, 2) + ' %', q,   /* v3247 · kein „NaN %" */ knopf(eigen ? 'ändern' : 'eintragen', 'lzs_pct'));
@@ -1527,7 +1532,7 @@
       el.addEventListener('input', function () { spaeter(function () { zielAnwenden(); stufen(); fehlendeNachziehen(); }, 400); });
       el.addEventListener('change', function () { spaeter(function () { zielAnwenden(); stufen(); fehlendeNachziehen(); }, 150); });
     });
-    ['plz', 'ort', 'objart', 'baujahr', 'einheiten', 'nutzungsart', 'brw', 'brw_stichtag', 'lzs_pct', 'sachwertfaktor', 'brw_manuell', 'uk_flaeche', 'wgfz_objekt', 'gsfl', 'mod_ableitung', 'ds2_zustand', 'ds2_energie' /* v3660e: Kachel Modernisierungspunkte */].forEach(function (id) {
+    ['plz', 'ort', 'objart', 'baujahr', 'einheiten', 'nutzungsart', 'brw', 'brw_stichtag', 'lzs_pct', 'sachwertfaktor', 'brw_manuell', 'uk_flaeche', 'wgfz_objekt', 'vgf_wohnlage' /* v5880 */, 'gsfl', 'mod_ableitung', 'ds2_zustand', 'ds2_energie' /* v3660e: Kachel Modernisierungspunkte */].forEach(function (id) {
       var el = $(id); if (!el) return;
       el.addEventListener('change', function () { spaeter(automatik); });
       el.addEventListener('input', function () { spaeter(automatik, 700); });
