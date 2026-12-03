@@ -119,7 +119,9 @@
     return '<table' + (cls ? ' class="' + cls + '"' : '') + '><thead><tr>' + kopf.map(function (h, i) { return '<th' + (i ? ' class="r"' : '') + '>' + B.esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>'
       + zeilen.filter(Boolean).map(function (z) {
         var w = z.w || z;
-        return '<tr class="' + (z.art || '') + '">' + w.map(function (x, i) { return i ? '<td class="r num">' + B.esc(x == null ? '–' : x) + '</td>' : '<td>' + B.esc(x) + '</td>'; }).join('') + '</tr>';
+        /* v5940 · Text über 40 Zeichen bricht um (wie DpDokument.liste): gemessen Parkstr. 9, Wert und Zielbild, „Mieterhöhung“ mit 95 Zeichen,
+           die Tabelle wurde 968 px breit und Chrome verkleinerte das ganze Dokument auf 77 %. */
+        return '<tr class="' + (z.art || '') + '">' + w.map(function (x, i) { return i ? '<td class="r num' + (String(x == null ? '' : x).length > 40 ? ' umbruch' : '') + '">' + B.esc(x == null ? '–' : x) + '</td>' : '<td>' + B.esc(x) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table>';
   }
   /* v4860 · Ohne gewählte Herkunft nannte das Dokument die Wertangabe „Marktwert (eigene Schätzung)“. Bei Hauptstr. 51 (Staging)

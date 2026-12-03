@@ -152,22 +152,30 @@ async function druckeHtml(page, d, spur, schritt) {
     new Promise((ok) => setTimeout(ok, 8000))
   ]).then(() => Array.from(document.fonts).map((f) => f.family.replace(/"/g, '') + ':' + f.status).filter((x, i, a) => a.indexOf(x) === i).join(','))).catch((e) => 'fehler ' + (e && e.message));
   schritt('html gesetzt (' + String(schriften).slice(0, 160) + ')');
-  /* v5940 · Messung: was ist breiter als die Seite? Chrome verkleinert sonst die ganze Seite (Massstab im PDF < 1). */
+  /* v5940 · Was ist breiter als die Seite? Chrome verkleinert sonst das GANZE Dokument (Massstab im PDF unter 1, gemessen
+     67 % beim Investment Case Parkstr. 9: eine Tabellenzelle mit white-space:nowrap und 130 Zeichen). Gemessen wird in der
+     Druckansicht gegen die Breite der eigenen Seite (A4 hoch 794 px, quer 1123 px). Ist eine Tabelle zu breit, darf jede
+     Zelle mit langem Inhalt umbrechen (Netz fuer alle Dokumente, die Ursache gehoert ins Dokument) und das Protokoll nennt sie. */
   try {
     await page.emulateMediaType('print');
     const breit = await page.evaluate(() => {
-      const w = document.documentElement.clientWidth, out = [];
-      document.querySelectorAll('body *').forEach((e) => {
-        const r = e.getBoundingClientRect();
-        if (e.tagName !== 'TABLE' || r.right <= w + 1 || out.length >= 3) return;
-        /* die Zelle mit dem laengsten Inhalt nennen: sie ist die Ursache (white-space:nowrap) */
+      const out = [];
+      document.querySelectorAll('table').forEach((t) => {
+        const sec = t.closest('section');
+        const grenze = sec && sec.classList.contains('quer') ? 1123 : 794;
+        const r = t.getBoundingClientRect(), links = sec ? sec.getBoundingClientRect().left : 0;
+        if (r.right - links <= grenze + 1) return;
         let b = null;
-        e.querySelectorAll('td,th').forEach((c) => { const rg = document.createRange(); rg.selectNodeContents(c); c.__w = rg.getBoundingClientRect().width; if (!b || c.__w > b.__w) b = c; });
-        const sec = e.closest('section');
+        t.querySelectorAll('td,th').forEach((c) => {
+          const rg = document.createRange(); rg.selectNodeContents(c); c.__w = rg.getBoundingClientRect().width;
+          if (!b || c.__w > b.__w) b = c;
+          if (c.__w > grenze * 0.3) c.style.whiteSpace = 'normal';
+        });
         out.push('tabelle ' + Math.round(r.width) + 'px in ' + String((sec && sec.getAttribute('data-dp-abschnitt')) || '?')
-          + (b ? ', Zelle ' + Math.round(b.__w) + 'px: ' + b.textContent.replace(/\s+/g, ' ').slice(0, 100) : ''));
+          + (b ? ', Zelle ' + Math.round(b.__w) + 'px: ' + b.textContent.replace(/\s+/g, ' ').slice(0, 100) : '')
+          + ' -> umbrochen ' + Math.round(t.getBoundingClientRect().width) + 'px');
       });
-      return 'seite ' + w + 'px, dokument ' + document.documentElement.scrollWidth + 'px' + (out.length ? ', breiter: ' + out.join('; ') : '');
+      return out.length ? out.join('; ') : 'passt';
     });
     await page.emulateMediaType(null);
     schritt('breite ' + breit);
