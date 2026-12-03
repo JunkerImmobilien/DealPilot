@@ -1535,10 +1535,10 @@
     "wfl": 85.5,
     "lage": "3,0"
    },
-   "erwartet": null,
+   "erwartet": 8.2,
    "seite": "Broschüre 2024 S. 10",
    "art": "tabellenzelle",
-   "anmerkung": "Nachkommastellen: Interpolation/Rechner, der Kern gibt null"
+   "anmerkung": "Nachkommastellen: lineare Interpolation wie im Rechner der Stadt (Broschüre S. 10 nennt das Verfahren, keine Zahl), Basis aus den Zeilen 85 und 86 m², seit v5790"
   },
   {
    "eingabe": {
