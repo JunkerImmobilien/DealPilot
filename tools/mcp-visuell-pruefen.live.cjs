@@ -42,7 +42,7 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     const KATS = { rendite: { score: 62.5, totalKpis: 4, availableKpis: 4, breakdown: [{ key: 'bruttorendite', name: 'Bruttorendite', unit: '%', value: 7.88, points: 80, weight: 25, applied: true }] },
       lage: { score: 77.82, totalKpis: 5, availableKpis: 5, breakdown: [{ key: 'mikrolage', name: 'Mikrolage', unit: '', value: 'sehr_gut', points: 100, weight: 15, applied: true }] } };
     const D = { str: 'Prüferweg', hnr: '7', plz: '32052', ort: 'Herford', objart: 'MFH', wfl: '420', kp: '480000', nkm: '3150', baujahr: '1972', einheiten: '6',
-      d1: '384000', d1z: '3,8', d1t: '2', _deal_won: true, _dealpilot_score: 71, _ds2_score: 66, _ds2_computed: true, _ds2_categories: KATS,
+      d1: '384000', d1z: '3,8', d1t: '2', _bwk_mode: 'percent', _bwk_pct_mode: 'nkm', bwk_nul_pct: 16, _deal_won: true, _dealpilot_score: 71, _ds2_score: 66, _ds2_computed: true, _ds2_categories: KATS,
       _kpis_bmy: 7.875, _kpis_nmy: 6.1, _kpis_cf_vs: 7020.5, _kpis_cf_ns: 5400.25, _kpis_dscr: 1.31, _kpis_ltv: 80, ds2_marktmiete: '8,10' };
     const o1 = (await objectService.create(u, { data: D, aiAnalysis: null, photos: [] })).id;
     const o2 = (await objectService.create(u, { data: Object.assign({}, D, { str: 'Zweitweg', _dealpilot_score: 48, _ds2_computed: false }), aiAnalysis: null, photos: [] })).id;
