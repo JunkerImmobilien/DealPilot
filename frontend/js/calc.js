@@ -1599,7 +1599,12 @@ function _calcImmediate(){
     if (ohneVerfahren) t.push(_mbAnker ? 'Kein Verkehrswert gerechnet, maßgebend ist die Marktpreisindikation aus Angebotspreisen.' : 'Kein Verkehrswert gerechnet.');
     if (!t.length) { if (h) h.remove(); return; }
     if (!h) { h = document.createElement('div'); h.id = 'wa-anker-hinweis'; h.className = 'cf-hint'; h.style.marginTop = '4px'; f.appendChild(h); }
-    h.textContent = t.join(' ') + (ohneVerfahren ? ' Für Ertrags- oder Sachwert den Marktbericht auf Stufe 3 abrufen, bei gemischter Nutzung als Objektart Mehrfamilienhaus bzw. Wohn- und Geschäftshaus wählen. ' : ' ');
+    /* v5810b · Testreihe A 03.12.2026 (Düsseldorf, Bodenrichtwert verworfen): nach einem Stufe-3-Abruf ohne Verfahren riet der
+       Hinweis, Stufe 3 abzurufen. Liegt Stufe 3 schon vor, fehlt eine Angabe, meist der Bodenrichtwert; der Bericht nennt den Grund. */
+    var _s3da = !!(_wzB && String(_wzB.wert_stufe || '') === '3');
+    h.textContent = t.join(' ') + (ohneVerfahren ? (_s3da
+      ? ' Der Marktbericht Stufe 3 konnte keinen Ertrags- oder Sachwert rechnen, meist fehlt der Bodenrichtwert oder die Grundstücksfläche. Den Grund nennt der Bericht. Fehlende Angabe unten eintragen und Stufe 3 neu abrufen. '
+      : ' Für Ertrags- oder Sachwert den Marktbericht auf Stufe 3 abrufen, bei gemischter Nutzung als Objektart Mehrfamilienhaus bzw. Wohn- und Geschäftshaus wählen. ') : ' ');
     /* v5610j · Marcel 01.12.2026: „den Marktbericht-Tab gibt es nicht mehr, abgerufen wird ausschließlich über Reiter Objekt, Stufe 3“ */
     if (ohneVerfahren && typeof window.dpMbAbrufZeigen === 'function') { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-outline'; b.style.cssText = 'margin-left:6px;padding:2px 8px;font-size:11.5px'; b.textContent = 'Stufe 3 abrufen'; b.onclick = function () { try { localStorage.setItem('dp_mb_stufe', '3'); } catch (e) {} window.dpMbAbrufZeigen(); }; h.appendChild(b); }
   })(); } catch (_eWh) {}
