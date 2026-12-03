@@ -738,7 +738,8 @@ const EIGENE = [
       + 'erklärt, Bescheid), bei ViVi der Stand des Abgleichs. Dazu je Lücke der nächste Schritt in DealPilot und eine Ampel je Objekt. '
       + 'Nutze es bei „ich muss meine Steuer 2026 machen, was fehlt noch?“. Keine Steuerberatung.',
     parameter: { type: 'object', properties: { jahr: { type: 'integer', description: 'Steuerjahr, ohne Angabe das laufende' }, id: OBJEKT_ID },
-      additionalProperties: false } }
+      additionalProperties: false } },
+  ...require('./mcp/mietspiegel').WERKZEUGE   /* v5960 · Mietspiegel und ortsübliche Vergleichsmiete */
 ];
 /* v5930 · Werkzeuge mit INHALTEN von Belegen und Unterlagen: nur mit dem Häkchen der Verbindung */
 const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unterlagen: true };

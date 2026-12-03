@@ -4379,7 +4379,9 @@ const WERKZEUGE = [
     beschreibung: 'MARKTMIETE an einem Ort (auch ohne eigenes Objekt dort): alle Mietquellen '
       + 'von DealPilot nebeneinander, je mit Stand und Herkunft - amtlich (Gutachterausschuss), '
       + 'Bestand (Zensus 2022, fortgeschrieben mit dem Nettokaltmieten-Index), aktueller Marktdurchschnitt aus Angeboten (aus vorhandenen '
-      + 'Marktberichten), Ist-Mieten der eigenen Objekte am Ort - und was fehlt. Nutze es bei '
+      + 'Marktberichten), Ist-Mieten der eigenen Objekte am Ort - und was fehlt. NICHT fuer Mietspiegel, ortsuebliche '
+      + 'Vergleichsmiete, Mieterhoehung, Kappungsgrenze oder Mietpreisbremse: dafuer das Werkzeug mietspiegel, wo vorhanden (dort der amtliche '
+      + 'Mietspiegel bzw. die DealPilot-Naeherung, dieselbe Rechnung wie die App). Nutze es bei '
       + '"wie ist aktuell die Miete für ETWs in Herford mit 80 m²?", "was kostet ein Haus zur '
       + 'Miete in 32052?", "welche Miete ist in Bielefeld marktüblich?". Kostet nichts.',
     parameter: { type: 'object', properties: {
