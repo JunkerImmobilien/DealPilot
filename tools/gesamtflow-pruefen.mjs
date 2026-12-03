@@ -241,7 +241,18 @@ function funk(src, name) {
   const iK = ih.indexOf('js/finanzierungskosten.js?v='), iC = ih.indexOf('js/calc.js?v=');
   ok(iK > 0 && iC > iK, 'F6b Kern wird vor calc.js geladen');
   /* Sondertilgung: nur Angabe */
-  ok(!/[gv]\('d[12]_st_pct'\)/.test(cj) && !/st_pct/.test(lies('frontend/js/darlehen-weitere.js')) && ih.includes('id="d1_st_pct"') && ih.includes('id="d2_st_pct"'), 'F6c Sondertilgungsrecht nur Angabe: calc.js und der Kern der weiteren Darlehen lesen es nicht');
+  /* v5820 · bis hier: „st_pct kommt in darlehen-weitere.js gar nicht vor“. Seit v5420h4 reicht der Kern die Angabe für den
+     Haus-Bericht durch (st_pct: zahl(e.st_pct) im Ergebnis), gerechnet wird damit nicht - rot ohne Fehler. Jetzt: am echten
+     Kern rechnet verlauf() mit und ohne Sondertilgungsrecht dieselben Restschulden, und st_pct steht nur in der Ausgabe. */
+  const dwq = lies('frontend/js/darlehen-weitere.js');
+  const dwNutz = (dwq.match(/st_pct/g) || []).length, dwDurch = (dwq.match(/st_pct: zahl\(e\.st_pct\)/g) || []).length;
+  const dwc = { console, Math, JSON, Number, String, Object, Array, isFinite, parseFloat, Date }; dwc.window = dwc; vm.createContext(dwc);
+  vm.runInContext(dwq, dwc);
+  const dwE = (st) => ({ betrag: 200000, zins: 3.5, tilg: 2, art: 'annuitaet', bindj: 10, start: { y: 2026, m: 1 }, st_pct: st });
+  const dw0 = dwc.DpDarlehenWeitere.verlauf(dwE(0), { marktzins: 4 }), dw5 = dwc.DpDarlehenWeitere.verlauf(dwE(5), { marktzins: 4 });
+  ok(!/[gv]\('d[12]_st_pct'\)/.test(cj) && dwNutz === dwDurch * 2 + 1 /* je Durchreichung zweimal st_pct, dazu der Kopfkommentar */ && dw0 && dw5 && dw0.rs_bindung === dw5.rs_bindung && dw5.st_pct === 5
+    && ih.includes('id="d1_st_pct"') && ih.includes('id="d2_st_pct"'),
+    'F6c Sondertilgungsrecht nur Angabe: calc.js liest es nicht, der Kern der weiteren Darlehen reicht es nur durch (Restschuld mit 0 und 5 % gleich: ' + (dw0 && dw0.rs_bindung) + ')');
 }
 
 /* ── F7b · v3992 Darlehensvertrag: Auszahlungskurs, Bereitstellungszins, Sondertilgungsrecht (financing-pdf.js) ── */
