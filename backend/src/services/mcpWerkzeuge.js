@@ -109,11 +109,19 @@ async function schnellcheck(ctx, a) {
   const z = _zahl(a.zins), t = _zahl(a.tilgung);
   if (z != null) d.d1z = z; if (t != null) d.d1t = t;
   if (a.lageklasse) d.lageklasse = String(a.lageklasse).toUpperCase().charAt(0);
+  /* Bewirtschaftung: ohne Angabe KEIN Score (objektRechnung: „Hausgeld bzw. Bewirtschaftungskosten“) - nichts wird angenommen.
+     Entweder Euro im Jahr (nicht umlagefähig) oder Prozent der Jahreskaltmiete wie im Quick-Check der App (bwk_nul_pct). */
+  const bwkJ = _zahl(a.bewirtschaftung_nicht_umlagefaehig_jahr), bwkP = _zahl(a.bewirtschaftung_prozent_der_miete);
+  if (bwkJ != null && bwkJ >= 0) d.nul_sonst = _de(bwkJ);
+  else if (bwkP != null && bwkP >= 0 && bwkP <= 60) { d._bwk_mode = 'percent'; d._bwk_pct_mode = 'nkm'; d.bwk_nul_pct = bwkP; }
   const ek = _zahl(a.eigenkapital_quote);
   const r = await _rechnen(ctx.userId, d, { ekQuote: ek != null && ek >= 0 && ek <= 100 ? ek : null });
+  const ohneScore = r.ok && r.quickcheck && r.quickcheck.score == null;
   return Object.assign(r, { gespeichert: false,
     hinweis: 'Schnellcheck aus Eckdaten mit denselben Rechenkernen wie der Quick-Check in DealPilot. Nichts wurde gespeichert. '
-      + 'Annahmen stehen in "annahmen" - nenne sie. Score-Stufe wörtlich übernehmen.' });
+      + 'Annahmen stehen in "annahmen" - nenne sie. Score-Stufe wörtlich übernehmen.'
+      + (ohneScore ? ' Für den Deal-Score fehlt: ' + ((r.quickcheck.fehlt || []).join(', ') || 'Angaben')
+        + '. Frag danach (Zins und Tilgung, nicht umlagefähige Kosten in Euro im Jahr oder in Prozent der Kaltmiete).' : '') });
 }
 
 async function was_waere_wenn(ctx, a) {
@@ -247,6 +255,8 @@ const EIGENE = [
       zins: { type: 'number', description: 'Sollzins in % p.a. (sonst Vorgabe des Nutzers)' },
       tilgung: { type: 'number', description: 'Anfangstilgung in % p.a.' },
       eigenkapital_quote: { type: 'number', description: 'Eigenkapital in % vom Kaufpreis' },
+      bewirtschaftung_nicht_umlagefaehig_jahr: { type: 'number', description: 'nicht umlagefähige Kosten in Euro im Jahr (Verwaltung, Instandhaltung, nicht umlagefähiges Hausgeld). Ohne diese oder die Prozentangabe gibt es keinen Deal-Score.' },
+      bewirtschaftung_prozent_der_miete: { type: 'number', description: 'alternativ: nicht umlagefähige Kosten in % der Jahreskaltmiete (wie im Quick-Check der App)' },
       lageklasse: { type: 'string', description: 'A, B oder C' } },
       required: ['kaufpreis', 'nettokaltmiete_monat'], additionalProperties: false } },
   { name: 'was_waere_wenn', stufe: 'lesen', fn: was_waere_wenn, titel: 'Was wäre wenn',
@@ -316,8 +326,10 @@ function liste() {
 }
 
 function finde(name) {
+  const eigen = EIGENE.find((w) => w.name === name);
+  if (eigen) return eigen;
   if (AUSGELASSEN[name]) return null;
-  return EIGENE.find((w) => w.name === name) || bot().finde(name) || null;
+  return bot().finde(name) || null;
 }
 
 /* ── Zustand zwischen zwei Aufrufen ───────────────────────────────────── */

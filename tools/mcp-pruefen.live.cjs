@@ -130,7 +130,9 @@ async function anmelden(clientId) {
     ok(li.erg && liText.indexOf('Prüferweg') >= 0 && liText.indexOf('Fremdstraße') < 0, 'objekte_liste: eigenes Objekt ja, fremdes nein');
     const fr = await werkzeug(tok, 'objekt_lesen', { id: o2 });
     ok(fr.erg && JSON.stringify(fr.erg).indexOf('Fremdstraße') < 0 && (fr.erg.gefunden === false || fr.erg.ok === false || fr.erg.fehler || fr.erg.rueckfrage), 'objekt_lesen mit fremder id: nichts vom fremden Objekt');
-    const sc = await werkzeug(tok, 'schnellcheck', { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20 });
+    const scOhne = await werkzeug(tok, 'schnellcheck', { kaufpreis: 480000, nettokaltmiete_monat: 3150, plz: '32052', zins: 3.8, tilgung: 2 });
+    ok(scOhne.erg && scOhne.erg.ok === true && scOhne.erg.quickcheck.score == null && /Bewirtschaftung/.test(scOhne.erg.hinweis), 'schnellcheck ohne Bewirtschaftung: Kennzahlen, aber kein Score und die Rückfrage (nichts angenommen)');
+    const sc = await werkzeug(tok, 'schnellcheck', { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20, bewirtschaftung_prozent_der_miete: 16 });
     ok(sc.erg && sc.erg.ok === true && sc.erg.kennzahlen && sc.erg.kennzahlen.bruttorendite > 0 && sc.erg.quickcheck && sc.erg.quickcheck.score != null, 'schnellcheck: Kennzahlen und Score (' + (sc.erg && sc.erg.quickcheck && sc.erg.quickcheck.score) + ' ' + (sc.erg && sc.erg.quickcheck && sc.erg.quickcheck.stufe) + ')');
     const sc0 = await werkzeug(tok, 'schnellcheck', { kaufpreis: 480000 });
     ok(sc0.erg && sc0.erg.ok === false, 'schnellcheck ohne Miete: nichts gerechnet');
