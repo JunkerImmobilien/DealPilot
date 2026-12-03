@@ -3951,13 +3951,13 @@
         var _mk = _c && _c.marktkontext;
         if (_mk) {
           if (_mk.vermietung) {
-            k['Markt: vermietet vs. frei (€/m²)'] =
+            k['Markt: Kaufpreisniveau vermietet vs. frei (€/m² Kaufangebote, keine Miete)'] =
               Math.round(_mk.vermietung.vermietet_median_sqm) + ' gegen ' +
               Math.round(_mk.vermietung.frei_median_sqm) + ' — ' +
               _mk.vermietung.abschlag_pct.toFixed(1).replace('.', ',') + ' %  [echte Angebote im Umkreis]';
           }
           if (_mk.energie) {
-            k['Markt: Energieklassen-Spreizung'] =
+            k['Markt: Kaufpreis-Spreizung nach Energieklassen'] =
               'A–C ' + Math.round(_mk.energie.gut_median_sqm) + ' €/m², F–H ' +
               Math.round(_mk.energie.schlecht_median_sqm) + ' €/m² — ' +
               _mk.energie.spreizung_pct.toFixed(1).replace('.', ',') + ' %  [echte Angebote im Umkreis]';

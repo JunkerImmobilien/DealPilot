@@ -74,9 +74,16 @@ async function objekte_liste(ctx) {
     [ctx.userId]);
   const extra = {};
   r.rows.forEach((z) => { extra[z.id] = z; });
+  /* v5950 · Objektnummer, Status, Datum, Art, Flaeche je Objekt (siehe kandidatenListe). */
+  const rs = await query('SELECT id, seq_no, created_at, updated_at, data FROM objects WHERE user_id = $1 AND kunden_freigabe_id IS NULL', [ctx.userId]);
+  const steck = {};
+  rs.rows.forEach((z) => { steck[z.id] = objektSteckbrief(z); });
 
-  return {
+  const ergebnis = {
     anzahl: liste.length,
+    hinweis: 'Bezeichne Objekte gegenüber dem Nutzer mit Objektnummer (objektnummer, z. B. 2026-1056) und Adresse, '
+      + 'bei gleicher Adresse zusätzlich mit Status (status_text), angelegt am und dem, was sie unterscheidet. '
+      + 'Nie nur „Objekt 2“. Für Folgeaufrufe die id nehmen.',
     /* Die Nummer ist die Grundlage fuer "Objekt 17" — sie MUSS stabil
        sein und mit dem uebereinstimmen, was der Nutzer im Chat sieht. */
     objekte: liste.map((o, i) => {
@@ -100,6 +107,11 @@ async function objekte_liste(ctx) {
        * Die Kette (85/70/50/35) ist die der Objektkarte. */
       return {
         nummer: i + 1, id: o.id, adresse: o.adresse, kaufpreis_eur: o.kp,
+        objektnummer: (steck[o.id] || {}).objektnummer || o.seq || null,
+        status: (steck[o.id] || {}).status || null, status_text: (steck[o.id] || {}).status_text || null,
+        angelegt_am: (steck[o.id] || {}).angelegt_am || null, geaendert_am: (steck[o.id] || {}).geaendert_am || null,
+        objektart: (steck[o.id] || {}).objektart || null, wohnflaeche_m2: (steck[o.id] || {}).wohnflaeche_m2 || null,
+        baujahr: (steck[o.id] || {}).baujahr || null,
         dealscore: e.score != null ? e.score : null,
         dealscore_stufe: dialog.stufeZu(e.score != null ? e.score : null),
         investor_deal_score: e.ids_ok ? e.ids_score : null,
@@ -107,6 +119,19 @@ async function objekte_liste(ctx) {
       };
     })
   };
+  /* v5950 · Gleiche Adresse mehrfach: die Unterschiede gleich mitliefern. */
+  const gruppen = {};
+  ergebnis.objekte.forEach((o) => {
+    const k = String(o.adresse || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (k) (gruppen[k] = gruppen[k] || []).push(o);
+  });
+  Object.keys(gruppen).forEach((k) => {
+    if (gruppen[k].length > 1) {
+      unterschiedeSetzen(gruppen[k]);
+      gruppen[k].forEach((o) => { o.gleiche_adresse_wie = gruppen[k].filter((x) => x !== o).map((x) => x.objektnummer || x.id); });
+    }
+  });
+  return ergebnis;
 }
 
 async function objekt_lesen(ctx, args) {
@@ -2784,6 +2809,7 @@ async function objekt_schnellblick(ctx, args) {
 
   return {
     gefunden: true, id: id, adresse: _adrVon(o),
+    ...(await _objektKopf(ctx, id)),   /* v5950 · Objektnummer und Status */
     objektart: d.objart || d.objektart || null,
     baujahr: d.baujahr || null,
     wohnflaeche: wfl ? wfl + ' m²' : null,
@@ -3687,6 +3713,8 @@ async function marktbericht_abrufen(ctx, args) {
              + '(ausser bei der Wertermittlung nach ImmoWertV). '
              + 'Nenne Anbieter nie beim Namen — "unabhaengiger Bewertungspartner". '
              + 'Steht in "zahlen" ein sachwert_nicht_ausgewiesen, nenne den Grund. '
+             + 'Werte in "zahlen.kaufpreisniveau_eur_qm" sind KAUFpreise je m², nie eine Miete. '
+             + 'Nennt der Berichtstext eine Zahl über 100 €/m² „Miete" oder „Mietniveau", gilt die Bezeichnung aus "zahlen". '
              + 'Den PDF-Link schickt DealPilot selbst hinterher — nenne ihn nicht.'
     };
   } catch (e) {
@@ -3757,6 +3785,22 @@ function _berichtZahlen(r) {
     if (cc.verfahrenswahl) {
       z.fuehrendes_verfahren = cc.verfahrenswahl.verfahren;
       z.verfahrenswahl_grund = String(cc.verfahrenswahl.grund || '').slice(0, 300) || undefined;
+    }
+    /* v5950 · Kaufpreisniveau aus Kaufangeboten im Umkreis, ausdruecklich KEINE Miete. Gemessen an
+       Bericht 90 (Am Markt 9): der KI-Text nannte 1.411,84 €/m² (vermietete Wohnungen, Kauf) „Mietniveau",
+       und Claude las es so weiter. Mit fertigem Namen steht die richtige Bezeichnung im Ergebnis. */
+    const mk = p.marktkontext;
+    if (mk && mk.segment !== 'gewerbe') {
+      const kq = {};
+      if (mk.basis_median_sqm != null) kq.alle_wohnungen = eur(mk.basis_median_sqm);
+      if (mk.vermietung) { kq.vermietete_wohnungen = eur(mk.vermietung.vermietet_median_sqm); kq.freie_wohnungen = eur(mk.vermietung.frei_median_sqm);
+        kq.anzahl_angebote_vermietet = mk.vermietung.vermietet_n; kq.anzahl_angebote_frei = mk.vermietung.frei_n; }
+      Object.keys(kq).forEach((k) => { if (kq[k] === undefined) delete kq[k]; });
+      if (Object.keys(kq).length) {
+        kq.bedeutung = 'Kauf-Angebotspreise je m² Wohnfläche im Umkreis (Median, 12 Monate). Das ist ein Kaufpreisniveau, keine Miete. '
+          + 'Nenne es „Kaufpreisniveau vermieteter Wohnungen“ bzw. „freier Wohnungen“. Die Miete steht in marktmiete_median_eur_qm.';
+        z.kaufpreisniveau_eur_qm = kq;
+      }
     }
     if (Array.isArray(cc.quellen_nachweis)) {
       z.quellen = cc.quellen_nachweis.slice(0, 8).map((q) => (typeof q === 'string' ? q
@@ -3987,7 +4031,7 @@ async function _findeObjekt(ctx, args) {
         }
         if (ctx.merkeListe) ctx.merkeListe(ids);
         const e = new Error('mehrdeutig');
-        e.mehrdeutig = t.kandidaten.map((o, i) => ({ nummer: i + 1, adresse: o.adresse }));
+        e.mehrdeutig = await kandidatenListe(ctx, ids);   /* v5950 */
         e.grund = 'Auf die genannte Adresse passen mehrere Objekte.';
         throw e;
       }
@@ -4004,10 +4048,7 @@ async function _findeObjekt(ctx, args) {
         if (!nrAdr.replace(/[\s,]/g, '')) return perAdr;
         if (ctx.merkeListe) ctx.merkeListe([perAdr, perNr]);
         const e = new Error('mehrdeutig');
-        e.mehrdeutig = [
-          { nummer: 1, adresse: t.objekt.adresse },
-          { nummer: 2, adresse: nrAdr }
-        ];
+        e.mehrdeutig = await kandidatenListe(ctx, [perAdr, perNr]);   /* v5950 */
         e.grund = 'Die genannte Adresse und die genannte Nummer zeigen auf '
                 + 'verschiedene Objekte.';
         throw e;
@@ -4077,7 +4118,7 @@ async function _findeObjekt(ctx, args) {
 
       if (ctx.merkeListe) ctx.merkeListe(ids);
       const e = new Error('mehrdeutig');
-      e.mehrdeutig = t.kandidaten.map((o, i) => ({ nummer: i + 1, adresse: o.adresse }));
+      e.mehrdeutig = await kandidatenListe(ctx, ids);   /* v5950 */
       throw e;
     }
   }
@@ -4139,6 +4180,59 @@ const OBJEKT_ARGS = {
 };
 
 /* Erfundene Platzhalter abweisen, bevor sie ein Objekt treffen. */
+/* ══ v5950 · EINE RUECKFRAGE MUSS UNTERSCHEIDBAR SEIN ═══════════════════════
+ *
+ * Marcel 03.12.2026 (Claude-Connector, „Am Markt 9, Kabelsketal" zweimal):
+ * Claude bot „Objekt 23" und „Objekt 2" zur Auswahl an. „damit kann man gar
+ * nichts anfangen. Vielleicht sollten wir die ID mit angeben. Und ob die im
+ * Ankauf sind oder im Bestand. Und worin die sich unterscheiden oder wann die
+ * angelegt wurden."
+ *
+ * GEMESSEN: die Kandidaten trugen nur { nummer, adresse }. Bei gleicher
+ * Adresse ist die Adresse genau das, was NICHT unterscheidet, und die laufende
+ * Nummer steht nirgends in der App. Jetzt traegt jeder Kandidat die
+ * Objektnummer der App (seq_no, z. B. 2026-1056), den Status mit den Worten
+ * der App, angelegt und zuletzt geaendert, Objektart, Kaufpreis, Wohnflaeche,
+ * Baujahr, die Zahl der Marktberichte und `unterscheidet_sich_in`: die Felder,
+ * die zwischen den Kandidaten verschieden sind. Die UUID bleibt fuer den
+ * Folgeaufruf. */
+/* Steckbrief, Status und Unterschiede stehen in telegramDialogService (eine Stelle fuer Bot, Claude und
+   die Telegram-Unterlagenliste). */
+const { objektSteckbrief, unterschiedeSetzen } = dialog;
+async function _berichteZahl(ctx, id) {
+  try {
+    const b = await Promise.race([markt.berichte(ctx.userId, id),
+      new Promise((res) => setTimeout(() => res(null), 5000))]);
+    return (b && b.ok && Array.isArray(b.berichte)) ? b.berichte.length : null;
+  } catch (e) { return null; }
+}
+async function _objektKopf(ctx, id) {
+  try {
+    const r = await query('SELECT id, seq_no, created_at, updated_at, data FROM objects WHERE user_id = $1 AND id = $2', [ctx.userId, id]);
+    if (!r.rows.length) return {};
+    const k = objektSteckbrief(r.rows[0]);
+    return { objektnummer: k.objektnummer, status: k.status, status_text: k.status_text, angelegt_am: k.angelegt_am };
+  } catch (e) { return {}; }
+}
+async function kandidatenListe(ctx, ids) {
+  const r = await query(`SELECT id, seq_no, created_at, updated_at, data FROM objects
+     WHERE user_id = $1 AND id = ANY($2::uuid[]) AND kunden_freigabe_id IS NULL`, [ctx.userId, ids.map(String)]);
+  const nachId = {};
+  r.rows.forEach((z) => { nachId[String(z.id)] = z; });
+  const liste = ids.map((id, i) => {
+    const z = nachId[String(id)];
+    const s = z ? objektSteckbrief(z) : { id: id, objektnummer: null };
+    return Object.assign({ nummer: i + 1 }, s);
+  });
+  const zahlen = await Promise.all(liste.map((o) => _berichteZahl(ctx, o.id)));
+  liste.forEach((o, i) => { o.marktberichte = zahlen[i]; });
+  return unterschiedeSetzen(liste);
+}
+const HINWEIS_RUECKFRAGE = 'Mehrere Objekte passen. Frag zurück und nenne je Objekt die OBJEKTNUMMER (z. B. 2026-1056), '
+  + 'den Status (status_text), angelegt am und, was es von den anderen unterscheidet (unterscheidet_sich_in). '
+  + 'Nie nur eine laufende Nummer wie „Objekt 2“. Der Nutzer darf mit Objektnummer, Status oder Nummer antworten. '
+  + 'Für den Folgeaufruf die id nehmen. Nichts ausgeführt.';
+
 function _istPlatzhalter(s) {
   const t = String(s || '').trim();
   if (t.length < 3) return true;
@@ -4148,8 +4242,10 @@ function _istPlatzhalter(s) {
 
 const WERKZEUGE = [
   { name: 'objekte_liste', stufe: 'lesen', fn: objekte_liste,
-    beschreibung: 'Alle Objekte des Nutzers mit Nummer, Adresse, Kaufpreis und Scores. '
-      + 'Die Nummer ist die, auf die sich der Nutzer spaeter bezieht.',
+    beschreibung: 'Alle Objekte des Nutzers mit Nummer, Objektnummer der App (z. B. 2026-1056), Adresse, Status '
+      + '(In Prüfung (Ankauf), Gewonnen, im Bestand, Verloren), angelegt und geaendert am, Objektart, Kaufpreis, '
+      + 'Wohnflaeche, Baujahr und Scores. Gegenueber dem Nutzer Objekte mit Objektnummer und Adresse benennen, '
+      + 'bei gleicher Adresse mit Status, Datum und unterscheidet_sich_in, nie nur mit der laufenden Nummer.',
     parameter: { type: 'object', properties: {}, additionalProperties: false } },
 
   /* v1853 · N8 · Der Bankexport als Uebersicht — eine Zeile je Darlehen. */
@@ -4679,4 +4775,5 @@ function fuerModell() {
 function finde(name) { return WERKZEUGE.find((w) => w.name === name) || null; }
 
 module.exports = { WERKZEUGE, fuerModell, finde,
-  _marktpreisIndikation };   /* v3289 · Flow Investor (flowBerechnung.js) liest dieselbe Indikation wie der Bot */
+  _marktpreisIndikation,
+  objektSteckbrief, unterschiedeSetzen, kandidatenListe, HINWEIS_RUECKFRAGE, _berichtZahlen };   /* v5950 */   /* v3289 · Flow Investor (flowBerechnung.js) liest dieselbe Indikation wie der Bot */

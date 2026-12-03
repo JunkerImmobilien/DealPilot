@@ -86,9 +86,71 @@ function standSatz(erfasstAm, alterMin, geaendertSeitdem) {
  * Die Liste ist bewusst schmal: Kennung, Adresse, Stand. Alles Weitere holt
  * `objektKontext` erst, wenn ein Objekt wirklich gemeint ist.
  */
+/* ══ v5950 · Steckbrief je Objekt (Objektnummer, Status mit den Worten der App, Datum, Art, Flaeche).
+   Marcel 03.12.2026: eine Rueckfrage „Objekt 23 oder Objekt 2“ ist nicht zu beantworten. */
+const STATUS_TEXT = { bestand: 'Gewonnen, im Bestand', verloren: 'Verloren', in_pruefung: 'In Prüfung (Ankauf)' };
+const _wahr = (v) => v === true || v === 'true';
+function _statusVon(d) {
+  if (_wahr(d && d._deal_lost)) return 'verloren';
+  if (_wahr(d && d._deal_won)) return 'bestand';
+  return 'in_pruefung';
+}
+function _datumDe(t) {
+  if (!t) return null;
+  const d = new Date(t);
+  if (isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });
+}
+function _zahlDe(v) {
+  if (v == null || v === '') return null;
+  const n = Number(String(v).replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+/* Steckbrief je Objekt aus einer Zeile { id, seq_no, created_at, updated_at, data }. */
+function objektSteckbrief(z) {
+  const d = (z && z.data) || {};
+  const st = _statusVon(d);
+  const kp = _zahlDe(d.kp), wfl = _zahlDe(d.wfl);
+  return {
+    id: z.id,
+    objektnummer: z.seq_no || d.seq || d.objektnummer || null,
+    adresse: [d.str, d.hnr].filter(Boolean).join(' ')
+      + (d.plz || d.ort ? ', ' + [d.plz, d.ort].filter(Boolean).join(' ') : ''),
+    status: st,
+    status_text: STATUS_TEXT[st],
+    angelegt_am: _datumDe(z.created_at),
+    geaendert_am: _datumDe(z.updated_at),
+    objektart: d.objart || d.objektart || null,
+    kaufpreis_eur: kp,
+    wohnflaeche_m2: wfl,
+    baujahr: d.baujahr ? String(d.baujahr) : null      /* nie durch Intl.NumberFormat */
+  };
+}
+const _UNTERSCHIED_FELDER = [
+  ['status_text', 'Status'], ['kaufpreis_eur', 'Kaufpreis'], ['wohnflaeche_m2', 'Wohnfläche'],
+  ['baujahr', 'Baujahr'], ['objektart', 'Objektart'], ['marktberichte', 'Anzahl Marktberichte'],
+  ['angelegt_am', 'angelegt am'], ['geaendert_am', 'zuletzt geändert']
+];
+/* Die Felder, in denen sich die Kandidaten unterscheiden — je Kandidat als Satzteil. */
+function unterschiedeSetzen(liste) {
+  const verschieden = _UNTERSCHIED_FELDER.filter(([k]) =>
+    new Set(liste.map((o) => JSON.stringify(o[k] == null ? null : o[k]))).size > 1);
+  const fmt = (k, v) => {
+    if (v == null) return 'fehlt';
+    if (k === 'kaufpreis_eur') return Number(v).toLocaleString('de-DE') + ' €';
+    if (k === 'wohnflaeche_m2') return Number(v).toLocaleString('de-DE') + ' m²';
+    return String(v);
+  };
+  liste.forEach((o) => {
+    o.unterscheidet_sich_in = verschieden.length
+      ? verschieden.map(([k, name]) => name + ' ' + fmt(k, o[k])).join(', ')
+      : 'in keinem gespeicherten Feld (vermutlich doppelt angelegt)';
+  });
+  return liste;
+}
 async function objekteListe(userId, limit) {
   const r = await query(
-    `SELECT id, data, updated_at FROM objects
+    `SELECT id, seq_no, created_at, data, updated_at FROM objects
       WHERE user_id = $1 AND kunden_freigabe_id IS NULL
       ORDER BY updated_at DESC NULLS LAST
       LIMIT $2`,
@@ -100,7 +162,9 @@ async function objekteListe(userId, limit) {
       id: z.id,
       adresse: [d.str, d.hnr].filter(Boolean).join(' ')
              + (d.plz || d.ort ? ', ' + [d.plz, d.ort].filter(Boolean).join(' ') : ''),
-      seq: d.seq || d.objektnummer || null,
+      seq: z.seq_no || d.seq || d.objektnummer || null,   /* v5950: die Spalte seq_no ist die Objektnummer der App */
+      status_text: objektSteckbrief(z).status_text,
+      angelegt_am: objektSteckbrief(z).angelegt_am,
       kp: d.kp || null,
       geaendert: z.updated_at
     };
@@ -424,6 +488,7 @@ async function antwort(opts) {
 }
 
 module.exports = {
+  objektSteckbrief, unterschiedeSetzen, STATUS_TEXT,   /* v5950 */
   portfolioKontext, standSatz, objekteListe, objektKontext, objektRaten, antwort,
   scoreLesen, kerndaten, stufeZu
 };

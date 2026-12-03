@@ -374,7 +374,9 @@ async function start(ctx, text, bezugObjektId, wunsch) {
     return;
   }
   await ctx.merkeListe(liste.map((x) => x.id));
-  const zeilen = liste.map((x, i) => (i + 1) + '. ' + h(x.adresse || 'ohne Adresse'));
+  /* v5950 · Objektnummer und Status dazu, sonst sind zwei gleiche Adressen nicht zu unterscheiden */
+  const zeilen = liste.map((x, i) => (i + 1) + '. ' + h(x.adresse || 'ohne Adresse')
+    + (x.seq ? ' · Nr. ' + h(x.seq) : '') + (x.status_text ? ' · ' + h(x.status_text) : ''));
   for (const n of zuNachrichten(['<b>Für welches Objekt?</b>'].concat(zeilen.join('\n'),
     ['Schreib die Nummer oder die Adresse.']))) {
     await ctx.sag(n, { html: true });
@@ -407,7 +409,14 @@ async function weiter(ctx, text) {
       const g = dialog.objektRaten(t, liste);
       if (g.art === 'eindeutig') id = g.objekt.id;
       else if (g.art === 'mehrdeutig') {
-        await ctx.sag('Das passt zu mehreren: ' + g.kandidaten.map((k) => k.adresse).join(' · ') + '. Welche Nummer?', {});
+        /* v5950 · Marcel 03.12.2026: nur die Adresse zu nennen hilft nicht, wenn sie zweimal vorkommt.
+           Die Kandidaten werden die neue Liste, damit „1“ oder „2“ danach trifft. */
+        const kand = dialog.unterschiedeSetzen(g.kandidaten.map((k) => ({ id: k.id, adresse: k.adresse, objektnummer: k.seq,
+          status_text: k.status_text, angelegt_am: k.angelegt_am, kaufpreis_eur: k.kp || null })));
+        await merke(ctx, null, Object.assign({}, e, { liste: kand.map((k) => k.id) }));
+        await ctx.sag('Das passt zu mehreren:\n' + kand.map((k, i) => (i + 1) + '. ' + k.adresse
+          + (k.objektnummer ? ', Objektnummer ' + k.objektnummer : '') + ', ' + k.unterscheidet_sich_in).join('\n')
+          + '\nWelche Nummer?', {});
         return true;
       }
     }

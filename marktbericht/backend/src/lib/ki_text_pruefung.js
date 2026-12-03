@@ -100,8 +100,49 @@ export function textFakten(p) {
     : (fuehrend === 'ertragswert' && ew && ew.vorlaeufig_vor_bog) ? 'vorläufiger Ertragswert'
     : 'Wertindikation aus dem ' + NAME[fuehrend];
   return { werte, verhaeltnis, zaehl, ertragswert_im_umfang: !!ew, sachwert_im_umfang: !!sw, bodenwert_nicht_angepasst, fuehrend, kopfwert,
-    verkehrswert, kopfbegriff };
+    verkehrswert, kopfbegriff, kauf_qm: kaufQmWerte(p.marktkontext) };
 }
+
+/* ══ v5950 · KAUFPREIS JE M² IST KEINE MIETE ═════════════════════════════════
+   Gemessen an Bericht 90 (Prod, Am Markt 9, Kabelsketal, Stufe 2, 03.12.2026):
+   „Das Mietniveau für vergleichbare Bestandswohnungen wird mit 1.411,84 Euro je
+   Quadratmeter bei 25 vermieteten Wohnungen dokumentiert". 1.411,84 ist
+   payload.marktkontext.vermietung.vermietet_median_sqm, der Median der KAUF-
+   Angebotspreise je m² vermieteter Wohnungen (MarktkontextService: offerType
+   'Kauf', analyzedField 'PREISPROQM'). Der Prompt nannte die Zahl nur
+   „vermietete Wohnungen liegen bei … EUR/m2", das Modell machte eine Miete daraus.
+   Alle Werte des Wohn-Marktkontexts (Basis, vermietet, frei, Energieklassen,
+   Erbbaurecht) und im Gewerbe die Kauf-Klasse sind Kaufpreise. Die Gewerbe-
+   MIETE (mk.miete) gehoert ausdruecklich nicht dazu. */
+export function kaufQmWerte(mk) {
+  if (!mk || typeof mk !== 'object') return [];
+  const out = [];
+  const dazu = (wert, name) => { const n = num(wert); if (n && n >= 100) out.push({ wert: n, name }); };
+  if (mk.segment === 'gewerbe') {
+    if (mk.kauf) { dazu(mk.kauf.klasse_median_sqm, 'Kaufpreisniveau der eigenen Gewerbeklasse'); dazu(mk.kauf.markt_median_sqm, 'Kaufpreisniveau des Gewerbemarkts'); }
+    return out;
+  }
+  dazu(mk.basis_median_sqm, 'Kaufpreisniveau aller Wohnungen');
+  if (mk.vermietung) { dazu(mk.vermietung.vermietet_median_sqm, 'Kaufpreisniveau vermieteter Wohnungen'); dazu(mk.vermietung.frei_median_sqm, 'Kaufpreisniveau freier Wohnungen'); }
+  if (mk.energie) {
+    dazu(mk.energie.gut_median_sqm, 'Kaufpreisniveau Energieklassen A bis C');
+    dazu(mk.energie.mittel_median_sqm, 'Kaufpreisniveau Energieklassen D bis E');
+    dazu(mk.energie.schlecht_median_sqm, 'Kaufpreisniveau Energieklassen F bis H');
+  }
+  if (mk.erbbau_markt) dazu(mk.erbbau_markt.median_sqm, 'Kaufpreisniveau von Erbbaurechts-Angeboten');
+  return out;
+}
+
+/* Zahlen in deutscher Schreibweise aus einem Satz: „1.411,84", „1.412", „1411,84". */
+function zahlenImSatz(t) {
+  const out = [];
+  const re = /(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?![\d])/g;
+  let m;
+  while ((m = re.exec(t))) out.push(Number(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2] : '')));
+  return out;
+}
+const MIET_WORT = /(?<![A-Za-zäöüß])(Mietniveau|Mietpreis\w*|Miete|Mieten|Mietwert\w*|Kaltmiete\w*|Marktmiete\w*|Vergleichsmiete\w*|Mieth[öo]he\w*)(?![A-Za-zäöüß])/i;
+const KAUF_WORT = /Kauf|Angebotspreis|Quadratmeterpreis|Verkaufspreis|(?<![A-Za-zäöüß])angeboten(?![A-Za-zäöüß])/i;
 
 /* Benannte Pruefzahlen fuer den Prompt: kaufpreis_ueber_mpi_pct = 58.6 usw. */
 export function pruefzahlen(F) {
@@ -147,6 +188,10 @@ export function faktenAnweisung(F) {
   /* bb6 · Verkehrswert nur, wenn nach ImmoWertV ermittelt (textFakten.verkehrswert) */
   if (!F.verkehrswert && (F.fuehrend || (F.werte && F.werte.mpi))) s.push('Dieser Bericht ermittelt KEINEN Verkehrswert nach ImmoWertV. Nenne keinen Wert „Verkehrswert", sondern '
     + (F.fuehrend ? '„' + (F.kopfbegriff || 'Wertindikation') + '"' : '„Marktpreisindikation aus Angeboten"') + '.');
+  /* v5950 · Kaufpreise je m² aus dem Marktkontext nie als Miete benennen (Bericht 90) */
+  if (F.kauf_qm && F.kauf_qm.length) s.push('Diese Werte in €/m² sind KAUF-Angebotspreise je Quadratmeter Wohnfläche, KEINE Mieten: '
+    + F.kauf_qm.map((k) => k.name + ' ' + k.wert.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €/m²').join(', ')
+    + '. Nenne sie „Kaufpreisniveau", nie „Mietniveau", „Miete" oder „Mietpreis".');
   if (!s.length) return '';
   return '\n\nPRÜFZAHLEN (fertig gerechnet, verbindlich): ' + s.join(' ')
     + ' Als Feldnamen: ' + JSON.stringify(pruefzahlen(F)) + '. '
@@ -265,6 +310,16 @@ export function pruefeText(md, F) {
         }
       }
     }
+    /* 10) v5950 · Kaufpreis je m² aus dem Marktkontext als Miete beschriftet (Bericht 90, Am Markt 9).
+           Befund nur, wenn der Satz eine dieser Zahlen (auf 1 € genau) nennt, ein Mietwort traegt und
+           kein Wort, das ihn als Kaufpreis ausweist. */
+    if (F.kauf_qm && F.kauf_qm.length && MIET_WORT.test(t) && !KAUF_WORT.test(t)) {
+      const zahlen = zahlenImSatz(t);
+      const k = F.kauf_qm.find((x) => zahlen.some((z) => Math.abs(z - x.wert) <= 1));
+      if (k) befunde.push({ art: 'kaufpreis_als_miete', satz: t.trim(), zeile: s.zeile,
+        ist: k.wert.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €/m² als Miete bezeichnet',
+        soll: k.name + ' (Kauf-Angebotspreis je m², keine Miete)' });
+    }
     /* 4) Verfahren im Umfang als „nicht enthalten" bezeichnet */
     if (F.ertragswert_im_umfang && /Ertrags/i.test(t) && /(nicht enthalten|nicht Teil|liegen? nicht vor|wurden? nicht ermittelt|nicht ausgewiesen)/i.test(t)) {
       befunde.push({ art: 'umfang', satz: t.trim(), zeile: s.zeile, ist: 'Ertragswert „nicht enthalten"', soll: 'Ertragswert ist enthalten' });
@@ -339,4 +394,18 @@ export function ohneScore(md) {
     out.push(neu[i]);
   }
   return { text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(), entfernt: raus };
+}
+
+/* ══ v5950 · GESPEICHERTE BERICHTE: KAUFPREIS ALS MIETE BEIM LESEN ENTFERNEN ════════
+   Neue Berichte laufen durch pruefeUndRepariere (Befund 10). Bereits gespeicherte
+   Texte (gemessen 03.12.2026: Staging 10 von 396, Prod 1 von 57 Berichten mit
+   Marktkontext) tragen den Satz noch. Die Datenbank bleibt unberuehrt, die
+   Ausgabe (App-Ansicht, Profi-PDF, Claude) laesst den falschen Satz weg.
+   Gerufen in routes/api.js GET /reports/one. */
+export function ohneKaufpreisAlsMiete(md, mk) {
+  const F = { werte: {}, verhaeltnis: {}, zaehl: {}, kauf_qm: kaufQmWerte(mk) };
+  if (!md || !F.kauf_qm.length) return { text: md, entfernt: [] };
+  const bef = pruefeText(md, F).filter((b) => b.art === 'kaufpreis_als_miete');
+  if (!bef.length) return { text: md, entfernt: [] };
+  return { text: entferneSaetze(md, bef), entfernt: bef.map((b) => b.satz) };
 }
