@@ -1221,6 +1221,7 @@
     var q = [['standardstufe', wert('standardstufe')], ['mikrolage', wert('mikrolage')], ['mod_punkte', wert('mod_punkte')],
       ['zustand', wert('ds2_zustand')], ['zieljahr', wert('zb_fertig_jahr')], ['mietstg', wert('mietstg')],
       ['lage', wert('ms_lage')], ['ausstattung', wert('ms_ausst')], ['merkmale', wert('ms_merk')],   /* v3880 · Merkmale laut Mietspiegel */
+      ['strasse', wert('str')], ['hnr', wert('hnr')],   /* v5910 · Lage laut Mietspiegel je Adresse (Frankfurt: Lage-Verzeichnis der Stadt im mb-Backend) */
       ['objektart', (el('objart') && el('objart').value) || '']]   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
       .filter(function (x) { return x[1] != null && String(x[1]).trim() !== ''; })
       .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(String(x[1]).trim().replace(',', '.')); });
@@ -1296,6 +1297,7 @@
       _msWerte[k] = a && a.werte ? a.werte : null;
       _msNz[k] = a && a.naeherung ? a.naeherung : null;   /* v3266 */
       _msVz[k] = a && a.vergleich_wohnung ? { vergleich: a.vergleich_wohnung, ziel: a.ziel_maximum || null, prognose: a.ziel_prognose || null } : null;   /* v3343 */
+      if (a && a.auswahl && a.auswahl.lage_noetig) _msLageWahl[g] = { wahl: a.lage_wahl || null, fehlt: a.lage_fehlt || null };   /* v5910 */
       if (agsJetzt() === g) msWerteNachladen();
     }).catch(function () { _msWerte[k] = null; });
     return null;
@@ -3545,6 +3547,7 @@
      „normale Wohnlage“. Die Auswahl kommt jetzt mit dem Mietspiegel (satz.auswahl) und wird hier angeboten. Felder:
      ms_lage, ms_ausst (Schlüssel), ms_merk (Liste, Komma). Sie gehen in msMerkmalQuery und damit in jede Abfrage. */
   var _msAusw = {};
+  var _msLageWahl = {};   /* v5910 · ags -> { wahl (eigene Angabe | Lage-Verzeichnis), fehlt (Text) } aus der letzten Werte-Antwort */
   function msSetz(id, v) { var e = el(id); if (!e) return; e.value = v; try { e.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} }
   function msAuswahl() {
     var g = agsJetzt(), s = msRegister(); if (!g) return null;
@@ -3568,17 +3571,25 @@
       return '<select id="' + id + '-w" data-ms-feld="' + id + '"><option value="">' + esc(leer) + '</option>' + L.map(function (o) { return '<option value="' + esc(o.schluessel) + '"' + (o.schluessel === v ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
     };
     var stdL = lagen.filter(function (o) { return o.standard; })[0], stdA = aus.filter(function (o) { return o.standard; })[0];
+    /* v5910 · Lage je Adresse (Frankfurt 2026: Lage 1 bis 10). Ohne Angabe kein Mittelwert, sondern der Hinweis; aus der Adresse
+       liest das mb-Backend die Lage im Lage-Verzeichnis der Stadt. Eine eigene Angabe geht vor. */
+    var lNoetig = !!(A && A.lage_noetig), lw0 = lNoetig ? (_msLageWahl[agsJetzt()] || null) : null;
+    var lAuto = lw0 && lw0.wahl && lw0.wahl.herkunft === 'lage_verzeichnis' ? lw0.wahl : null;
+    var lageInfo = !lNoetig ? '' : (lw ? '' : (lAuto
+      ? '<div style="font-size:11.5px;color:#2A2727;margin-top:8px">Aus der Adresse: ' + esc(lAuto.text) + '. Eine eigene Angabe geht vor.</div>'
+      : '<div style="font-size:11.5px;color:#8a6d1f;margin-top:8px">Lage fehlt. Der Mietspiegel unterscheidet die Lage je Adresse und rechnet ohne sie keinen Wert. Die Lage steht im Lage-Verzeichnis der Stadt.</div>'));
     box.innerHTML = '<div style="font:600 12.5px Inter,sans-serif;color:#2A2727;margin-bottom:2px">Merkmale laut Mietspiegel</div>'
       + '<div style="font-size:11.5px;color:#7A7370;margin-bottom:8px;line-height:1.45">Der Mietspiegel dieser Gemeinde unterscheidet diese Merkmale. Sie verschieben die Spanne für jede Wohnung. Die Wohnlage steht im Mietspiegel oder in seiner Wohnlagenkarte.</div>'
       + '<div class="g3" style="margin:0">'
-      + (lagen.length ? '<div class="f"><label>Wohnlage</label><div class="iw">' + sel('ms_lage', lagen, lw, stdL ? 'nicht angegeben, ' + stdL.label : 'nicht angegeben') + '</div></div>' : '')
+      + (lagen.length ? '<div class="f"><label>' + (lNoetig ? 'Lage laut Mietspiegel' : 'Wohnlage') + '</label><div class="iw">' + sel('ms_lage', lagen, lw, lAuto ? 'aus der Adresse, ' + lAuto.lage.replace(/^(\d+)$/, 'Lage $1') : (stdL ? 'nicht angegeben, ' + stdL.label : 'nicht angegeben')) + '</div></div>' : '')
       + (aus.length ? '<div class="f"><label>Ausstattung</label><div class="iw">' + sel('ms_ausst', aus, aw, stdA ? 'nicht angegeben, ' + stdA.label : 'nicht angegeben') + '</div></div>' : '')
       + '</div>'
       + (mm.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px">' + mm.map(function (m) {
           var z = (m.wert > 0 ? '+' : '') + String(m.wert).replace('.', ',') + (m.art === 'pct' ? ' %' : ' €/m²');
           return '<label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-ms-merk="' + esc(m.merkmal) + '"' + (mw.indexOf(m.merkmal) >= 0 ? ' checked' : '') + '>' + esc(m.label) + ' <span style="color:#7A7370">' + esc(z) + '</span></label>';
         }).join('') + '</div>' : '')
-      + ((lagen.length && !lw) ? '<div style="font-size:11.5px;color:#8a6d1f;margin-top:8px">Ohne Angabe rechnet DealPilot mit ' + esc(stdL ? stdL.label : 'der Lage ohne Zu- oder Abschlag') + '.</div>' : '');
+      + ((lagen.length && !lw && !lNoetig) ? '<div style="font-size:11.5px;color:#8a6d1f;margin-top:8px">Ohne Angabe rechnet DealPilot mit ' + esc(stdL ? stdL.label : 'der Lage ohne Zu- oder Abschlag') + '.</div>' : '')
+      + lageInfo;   /* v5910 */
     if (!box._bind) {
       box._bind = true;
       box.addEventListener('change', function (ev) {

@@ -160,7 +160,9 @@ export function vergleichsmieteWohnung(k, wfl) {
     const art = r.art === 'qualifiziert' ? 'qualifizierter Mietspiegel' : 'Mietspiegel';
     return { quelle: 'mietspiegel', unten, mittel: r.mittel, oben, ca: false, einordnung: e, qm,
       etikett: 'Vergleichsmiete der Wohnung (' + art + (r.gemeinde ? ' ' + r.gemeinde : '') + (r.haus_zuschlag_pct ? ', mit Hauszuschlag' : '') + ')',
-      herkunft: (r.dokument || ('Mietspiegel ' + (r.gemeinde || ''))) + (r.seite ? ', S. ' + r.seite : '') + (r.zelle ? ', ' + r.zelle : ''),
+      herkunft: (r.dokument || ('Mietspiegel ' + (r.gemeinde || ''))) + (r.seite ? ', S. ' + r.seite : '') + (r.zelle ? ', ' + r.zelle : '')
+        + (k.lage_wahl && k.lage_wahl.text ? '. ' + k.lage_wahl.text + (k.lage_wahl.vermerk ? ', ' + k.lage_wahl.vermerk : '') : ''),   /* v5910 */
+      lage: k.lage_wahl || null,
       rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null, haus: r.haus || null, haus_zuschlag_pct: r.haus_zuschlag_pct || null };
   }
   if (k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length) {
@@ -185,6 +187,11 @@ export function vergleichsmieteWohnung(k, wfl) {
       haus_zuschlag_pct: n.haus_zuschlag_pct || null, werte_ende: k.werte_ende_text || null };   /* D8 */
   }
   return null;
+}
+
+/** v5910 · Fehlt die Lage, die der Mietspiegel je Adresse verlangt, der Text mit dem Weg dorthin (sonst null). Für den Bericht. */
+export function mietspiegelLageHinweis(k) {
+  return k && k.werte && k.lage_fehlt && !k.lage ? k.lage_fehlt : null;
 }
 
 /** D9 · Endet der Mietspiegel vor DIESER Wohnung, der Text mit dem Weg dorthin (sonst null). Für den Bericht. */

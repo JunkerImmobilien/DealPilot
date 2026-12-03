@@ -6,6 +6,7 @@ import { ausgabeWerteFuer } from './mietspiegel/werte.js';   /* M8 */
 import { naeherungParameter, hausAlsEineWohnung, wohnungszahl } from './mietspiegel/naeherung.js';
 import { mietpreisbremseFuer } from './kappung.js';
 import { signaleAus, kontextWerte } from './mietanker.js';
+import { lageKontext } from './mietspiegel/lage.js';   /* v5910 */
 
 export const ZENSUS_SQL = "SELECT ebene, dimension, auspraegung, auspraegung_text, wert, gebiet_name FROM mb.zensus_werte WHERE kennzahl = 'nettokaltmiete_qm' AND ((ebene = 'gemeinde' AND ags = $1) OR (ebene = 'kreis' AND dimension = 'flaeche' AND ags = substr($1, 1, 5)))";
 
@@ -27,11 +28,16 @@ export async function vergleichsmieteKontext(ref, opts = {}) {
      Baujahr), rechnet der Kern die Näherung (mietanker.js vergleichsmieteWohnung, Prüfbericht D7 Befund 2) */
   let zeilen = null;
   try { zeilen = await q(ZENSUS_SQL, [ags]); } catch (e) { zeilen = null; }
+  /* v5910 · Lage laut Mietspiegel (Frankfurt 2026: Lage 1 bis 10 je Adresse). Eigene Angabe am Objekt (mietspiegel_lage) vor dem
+     Lage-Verzeichnis der Stadt (lib/mietspiegel/lage.js). Die Wohnlage des Gutachterausschusses (ref.lage) ist eine andere Skala
+     und geht hier bewusst NICHT ein: die Stadt schließt die Gleichsetzung aus (Mietspiegel 2026 S. 9). Kein Treffer = keine Lage. */
+  const lk = lageKontext(werte, ags, ref);
   const st = ref.wertermittlungsstichtag ? new Date(ref.wertermittlungsstichtag) : new Date();
   const jahr = Number.isFinite(st.getTime()) ? st.getUTCFullYear() : new Date().getUTCFullYear();
   return {
     ags, werte: werte || null, naeherung_param: naeherungParameter(), zensus_zeilen: zeilen,
     objektart, haus_ausgeschlossen: hausAus,   /* D7 */
+    lage: lk.lage, lage_wahl: lk.lage_wahl, lage_fehlt: lk.lage_fehlt,   /* v5910 */
     baujahr: ref.build_year || null,
     /* D3 · Haus als eine Wohnung: Ersatzklasse ab 180 m² (naeherung.js). Mit mehreren Wohnungen rechnet der Kern je Wohnung. */
     /* D4 · dieselbe Regel wie die Route (naeherung.js wohnungszahl): ZFH ohne Angabe = 2 Wohnungen */

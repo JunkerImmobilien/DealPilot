@@ -608,6 +608,9 @@ export const DealPilotObjectMapper = {
          traegt sie jetzt: die Lageeinstufung des Ausschusses fuer Zins, Sachwertfaktor und Vergleichsfaktor.
          Kein Gebiet im Register staffelt Zins und Vergleichsfaktor zugleich nach Lage (gemessen 03.12.2026). */
       lage: String(pick(d, ['lage', 'vgf_wohnlage']) || '').trim() || null,
+      /* v5910 · Lage laut Mietspiegel (eigene Skala der Stadt, Frankfurt: Lage 1 bis 10), Feld ms_lage im Reiter Miete.
+         Getrennt von der Wohnlage des Ausschusses oben. Ohne Angabe sucht mietanker_kontext.js im Lage-Verzeichnis. */
+      mietspiegel_lage: String(pick(d, ['ms_lage', 'mietspiegel_lage']) || '').trim() || null,
       vermietungsstand: String(pick(d, ['vermstand', 'vermietungsstand']) || '').trim() || null,   /* v3008 */
       vgf_ausstattung: String(pick(d, ['vgf_ausstattung']) || '').trim() || null,
       abschlag_deckel_pct: dez(pick(d, ['abschlag_deckel_pct'])),   /* v3043 */

@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lageWaehlen, lageStufen, lageNoetig, lageFehltText } from './lage.js';   /* v5910 · Lage laut Mietspiegel aus der Adresse */
 
 export const WERTE_ORDNER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'werte');
 
@@ -761,8 +762,16 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
       .filter(z => (gesehen[z.merkmal] ? false : (gesehen[z.merkmal] = true)))
       .map(z => ({ merkmal: z.merkmal, label: z.label || z.merkmal, art: z.art === 'pct' ? 'pct' : 'eur', wert: aw.einzelwert ? null : num(z.wert) }));   /* M8 · keine Liste aus gesperrten Mietspiegeln */
     satz.auswahl = { lage: opt(A.lage), lage_gebiet: lageZ, ausstattung: opt(A.ausstattung), merkmale: merk };
+  } else if (w && lageStufen(w).length) {
+    /* v5910 · Regressions-Mietspiegel mit Lage-Faktor (Frankfurt 2026: Lage 1 bis 10 je Adresse). Die App bot die Lage bisher
+       nicht an (auswahl nur für Tabellen), der Mietspiegel rechnete ohne sie nie. Nur die Stufen, keine Beträge (M8). */
+    satz.auswahl = { lage: lageStufen(w), lage_gebiet: [], ausstattung: [], merkmale: [], lage_noetig: lageNoetig(w) };
   }
   q = q || {};
+  /* v5910 · welche Lage gilt: eigene Angabe vor dem Lage-Verzeichnis der Stadt (lib/mietspiegel/lage.js), kein Treffer = keine Lage */
+  const lageWahl = w ? lageWaehlen(w, satz.ags, q.lage, q.adresse || (q.strasse && q.hnr ? { strasse: q.strasse, hnr: q.hnr } : null)) : null;
+  if (lageWahl && lageWahl.herkunft) satz.lage_wahl = lageWahl;
+  else if (w && lageNoetig(w)) satz.lage_fehlt = lageFehltText(lageWahl, w.gemeinde || null);
   if (w && (q.baujahr || q.wfl)) {
     const merkmale = {};
     /* 'a,b' setzt Schalter; 'name:wert' (v3261) übergibt eine Auswahl oder einen Betrag (Komma als Dezimalzeichen geht nicht, Punkt nehmen) */
@@ -771,7 +780,7 @@ export function mietspiegelMitWerten(satz, q, ordner, opts) {
       if (i > 0) merkmale[x.slice(0, i).trim()] = x.slice(i + 1).trim(); else merkmale[x] = true;
     });
     const haus = hausAnwenden(w, q.objektart, merkmale);
-    satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: q.lage || null, ausstattung: q.ausstattung || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
+    satz.werte = mietspiegelWerteFuer(w, { baujahr: q.baujahr, wfl: q.wfl, lage: (lageWahl && lageWahl.lage) || q.lage || null /* v5910 */, ausstattung: q.ausstattung || null, merkmale, mod_punkte: q.mod_punkte != null ? q.mod_punkte : null /* MT2 */ });
     hausWerteAnwenden(satz.werte, haus, q.objektart, num(w.rundung), num(q.einheiten));   /* D7 · eine Stelle, D10 · Wohnungszahl */
     /* D9 · endet der Mietspiegel vor dem Objekt (Wohnfläche oder Baujahr), bleibt es OHNE Wert; die Antwort trägt den Weg
        dorthin (werte_ende_text). Keine Näherung (Option B, Prüfbericht D8 Befund 1). */

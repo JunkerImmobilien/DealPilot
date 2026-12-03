@@ -1246,7 +1246,8 @@ async function mietspiegelAntwort(query, opts) {
         const k = { ags, werte: w, naeherung_param: w ? null : msNaeherungParameter(), zensus_zeilen: zeilen, baujahr: qn.baujahr,
           haus: qn.haus,   /* D3, D4 */
           objektart: qn.objektart || null,   /* D7 · Haus-Regel des Mietspiegels wie in satz.werte (werte.js hausWerteAnwenden) */
-          lage: qn.lage || null, ausstattung: qn.ausstattung || null, merkmale: merk,
+          lage: (satz.lage_wahl && satz.lage_wahl.lage) || qn.lage || null, lage_wahl: satz.lage_wahl || null,   /* v5910 · eigene Angabe vor Lage-Verzeichnis */
+          ausstattung: qn.ausstattung || null, merkmale: merk,
           signale: signaleAus({ standardstufe: qn.standardstufe, mikrolage: qn.mikrolage, mod_punkte: qn.mod_punkte,
             baujahr: qn.baujahr, zustand: qn.zustand }, jahr) };
         const v = vergleichsmieteWohnung(k, qn.wfl);
