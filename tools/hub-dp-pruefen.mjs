@@ -66,7 +66,7 @@ let PLAN = {};
 KANAL._setzePlanLeser(async () => ({ plan_id: 'x', plan_features: PLAN }));
 const AUFRUFE = [];
 let ANTWORT = () => ({ fehler: false, ergebnis: { ok: true } });
-KANAL._setzeAufrufer(async (z, name, args) => { AUFRUFE.push({ name, args }); return ANTWORT(name, args); });
+KANAL._setzeAufrufer(async (z, name, args, basis, ctx) => { AUFRUFE.push({ name, args }); return ANTWORT(name, args, ctx); });
 const ALLES = { mcp_lesen: true, mcp_schreiben: true, mcp_pdf: true };
 
 console.log('A · Signatur');
@@ -173,9 +173,13 @@ console.log('D · Bestätigung');
   const s1 = a1.structuredContent;
   ok(s1.bestaetigung_noetig === true && s1.nicht_ausgefuehrt === true && AUFRUFE.length === 0, 'objekt_anlegen ohne bestaetigt: nicht ausgeführt, bestaetigung_noetig');
   ok(typeof s1.frage === 'string' && s1.frage.indexOf('?') > 0 && !/[–;]/.test(s1.frage), 'frage vorhanden, ohne – und ; (' + s1.frage + ')');
-  ok(s1.vorschau && s1.vorschau.werkzeug === 'objekt_anlegen' && s1.naechster_aufruf && s1.naechster_aufruf.arguments.bestaetigt === true, 'vorschau und naechster_aufruf mit bestaetigt:true');
+  ok(s1.vorschau && s1.vorschau.werkzeug === 'objekt_anlegen' && s1.naechster_aufruf && s1.naechster_aufruf.arguments.bestaetigt === true && /^dpb[a-z]{40}$/.test(s1.naechster_aufruf.arguments.bestaetigung || ''), 'vorschau und naechster_aufruf mit bestaetigt:true und Einmal-Token (v6020)');
   const a2 = await KANAL.fuehreAus(K(), 'tools/call', s1.naechster_aufruf);
-  ok(!a2.isError && AUFRUFE.length === 1 && AUFRUFE[0].args.bestaetigt === true, 'zweiter Aufruf mit bestaetigt:true ausgeführt');
+  ok(!a2.isError && AUFRUFE.length === 1 && AUFRUFE[0].args.bestaetigt === true, 'zweiter Aufruf mit naechster_aufruf unverändert ausgeführt');
+  const a3 = await KANAL.fuehreAus(K(), 'tools/call', s1.naechster_aufruf);
+  ok(a3.structuredContent.bestaetigung_noetig === true && AUFRUFE.length === 1, 'derselbe naechster_aufruf ein zweites Mal: nicht ausgeführt, neue Rückfrage');
+  const a4 = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekt_anlegen', arguments: { beschreibung: 'x', bestaetigt: true } });
+  ok(a4.structuredContent.bestaetigung_noetig === true && AUFRUFE.length === 1, 'bestaetigt:true ohne Token (wie ein Modell es setzen könnte): nicht ausgeführt');
   for (const name of ['felder_aendern', 'vorgaben_setzen']) {
     AUFRUFE.length = 0;
     const r = await KANAL.fuehreAus(K(), 'tools/call', { name: name, arguments: { felder: { d1z: 3.5 } } });
@@ -187,14 +191,19 @@ console.log('D · Bestätigung');
   ok(k1.structuredContent.nicht_ausgefuehrt && k1.structuredContent.bestaetigung_noetig, 'marktbericht_abrufen ohne bestaetigt: nicht ausgeführt, bestaetigung_noetig');
   const k2 = await KANAL.fuehreAus(K({ userId: '99999999-2222-4333-8444-555555555555' }), 'tools/call', { name: 'marktbericht_abrufen', arguments: { bestaetigt: true } });
   ok(k2.structuredContent.nicht_ausgefuehrt && /Preisansage/.test(k2.structuredContent.hinweis || ''), 'mit bestaetigt aber ohne Preisansage: nicht ausgeführt, nichts verbraucht');
-  KANAL._setzeAufrufer(async (z, name, args) => { AUFRUFE.push({ name, args }); return ANTWORT(name, args); });
-  ANTWORT = (name) => name === 'marktbericht_preis'
+  KANAL._setzeAufrufer(async (z, name, args, basis, ctx) => { AUFRUFE.push({ name, args }); return ANTWORT(name, args, ctx); });
+  ANTWORT = (name, args, ctx) => name === 'marktbericht_preis' && (ctx.merkeAngebot(UID, 'Musterweg 1', 1), ctx.bestaetigung = 'Bestätigung: *Marktpreisindikation* für *Musterweg 1*. Das verbraucht 1 Marktpreisindikation aus deinem Kontingent. Soll ich sie abrufen? Antworte *Ja* oder *Nein*.')
     ? { fehler: false, ergebnis: { ok: true, abrufbar: true, stufe: 1, name: 'Marktpreisindikation', bestaetigungsfrage: 'Bestätigung: *Marktpreisindikation* für *Musterweg 1*. Das verbraucht 1 Marktpreisindikation aus deinem Kontingent.\nSoll ich sie abrufen? Antworte *Ja* oder *Nein*.', hinweis_claude: 'x' } }
     : { fehler: false, ergebnis: { ok: true } };
   const p = (await KANAL.fuehreAus(K(), 'tools/call', { name: 'marktbericht_preis', arguments: { id: UID, stufe: 1 } })).structuredContent;
   ok(p.bestaetigung_noetig && p.naechster_aufruf && p.naechster_aufruf.name === 'marktbericht_abrufen' && p.naechster_aufruf.arguments.bestaetigt === true,
     'Preisansage: bestaetigung_noetig, naechster_aufruf marktbericht_abrufen {bestaetigt:true}');
   ok(/Kontingent/.test(p.frage) && !/\*|Antworte/.test(p.frage) && !p.hinweis_claude, 'frage mit Kontingent, ohne Sternchen und Claude-Hinweis');
+  AUFRUFE.length = 0;
+  const ab = await KANAL.fuehreAus(K(), 'tools/call', p.naechster_aufruf);
+  ok(!ab.isError && AUFRUFE.length === 1 && AUFRUFE[0].name === 'marktbericht_abrufen', 'naechster_aufruf der Preisansage unverändert: Abruf ausgeführt');
+  const ab2 = await KANAL.fuehreAus(K(), 'tools/call', p.naechster_aufruf);
+  ok(ab2.structuredContent.nicht_ausgefuehrt === true && AUFRUFE.length === 1, 'derselbe Abruf-Token zweimal: nicht ausgeführt');
   ANTWORT = () => ({ fehler: false, ergebnis: { ok: true } });
 }
 
@@ -208,7 +217,7 @@ console.log('E · Unterlagen und Klartext');
   }
   ok(AUFRUFE.length === 0, 'kein Inhaltswerkzeug ausgeführt');
   ANTWORT = () => ({ fehler: false, ergebnis: { ok: true, text: 'Mietvertrag mit Max Mustermann, max.mustermann@beispiel.de, Telefon 0171 1234567' } });
-  const d = await KANAL.fuehreAus(K({ dokumenteLesen: true }), 'tools/call', { name: 'dokument_lesen', arguments: {} });
+  const d = await KANAL.fuehreAus(K({ dokumenteLesen: true }), 'tools/call', { name: 'dokument_lesen', arguments: { id: UID } });
   const t = JSON.stringify(d.structuredContent);
   ok(AUFRUFE.length === 1 && t.indexOf('max.mustermann@beispiel.de') < 0 && /\[E-Mail \d+\]/.test(t), 'mit Schalter ausgeführt und geschwärzt (' + t.slice(0, 120) + ')');
   ANTWORT = () => ({ fehler: false, ergebnis: { ok: true, objekte: [{ adresse: 'Musterweg 1', verwalter: 'max.mustermann@beispiel.de' }] } });

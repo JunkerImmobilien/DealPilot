@@ -189,17 +189,19 @@ ok((await I.integration_einrichten(ctx(U2), { art: 'vivi' })).stand === 'nicht_i
 
 /* ── A5 · Trennen nur mit Rückfrage (über den echten Weg mcpWerkzeuge.aufrufen) ── */
 console.log('A  integration_trennen mit Rückfrage');
-let r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'makler_hub' }, BASIS);
-ok(r.ergebnis.rueckfrage === true && /Makler-Hub/.test(r.ergebnis.bestaetigungsfrage || '') && !getrennt[U3] && !!WELT[U3].hubVerbunden, 'ohne bestaetigt: Rückfrage an den Nutzer, nichts getrennt');
-r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'makler_hub', bestaetigt: true }, BASIS);
+/* v6020 · Bestätigung über den Einmal-Token aus naechster_aufruf (services/mcp/bestaetigung.js) */
+const ja = (z, r) => W.aufrufen(z, r.ergebnis.naechster_aufruf.name, r.ergebnis.naechster_aufruf.arguments, BASIS);
+let r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'makler_hub', bestaetigt: true }, BASIS);
+ok(r.ergebnis.bestaetigung_noetig === true && r.ergebnis.vorschau.ergebnis.rueckfrage === true && /Makler-Hub/.test(r.ergebnis.frage || '') && !getrennt[U3] && !!WELT[U3].hubVerbunden, 'ohne Bestätigung (auch mit bestaetigt:true): Rückfrage an den Nutzer, nichts getrennt');
+r = await ja(zz(U3), r);
 ok(r.ergebnis.ok === true && getrennt[U3] === 1 && !WELT[U3].hubVerbunden && r.ergebnis.link_neu_verbinden === I.hubSeite(), 'mit bestaetigt: getrennt, Link zum neu Verbinden');
 r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'vivi', bestaetigt: true }, BASIS);
 ok(r.ergebnis.nicht_ausgefuehrt === true, 'ViVi-Token lässt sich in Claude nicht entfernen (Löschen gibt es nicht)');
 r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram' }, BASIS);
-ok(r.ergebnis.rueckfrage === true && !WELT[U1].tgAktiv.length, 'Telegram stilllegen: erst Rückfrage');
-r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram', bestaetigt: true }, BASIS);
+ok(r.ergebnis.bestaetigung_noetig === true && !WELT[U1].tgAktiv.length, 'Telegram stilllegen: erst Rückfrage');
+r = await ja(zz(U1), r);
 ok(r.ergebnis.ok === true && WELT[U1].tgAktiv.join() === 'false' && WELT[U1].chats[0].aktiv === false, 'Telegram stillgelegt, Kopplung bleibt');
-r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram', wieder_einschalten: true, bestaetigt: true }, BASIS);
+r = await ja(zz(U1), await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram', wieder_einschalten: true }, BASIS));
 ok(r.ergebnis.ok === true && WELT[U1].chats[0].aktiv === true, 'Telegram wieder eingeschaltet');
 /* Gegenprobe: eine Fassung ohne Rückfrage muss der Prüfer erkennen */
 {

@@ -92,7 +92,10 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     info('Testkonten, Objekt (Kaufpreis 300000, Wohnfläche leer), Verbindung mit Häkchen angelegt');
 
     /* Link */
-    const h = await werkzeug(z1, 'unterlagen_hochladen', { id: o1 });
+    /* v6020 · auch der Hochlade-Link ist schreibend: erst Rückfrage, dann naechster_aufruf */
+    const h0 = await werkzeug(z1, 'unterlagen_hochladen', { id: o1 });
+    ok(h0.erg && h0.erg.bestaetigung_noetig === true && !h0.erg.link, 'unterlagen_hochladen: erst Rückfrage, noch kein Link');
+    const h = await werkzeug(z1, h0.erg.naechster_aufruf.name, h0.erg.naechster_aufruf.arguments);
     const token = h.erg && h.erg.link ? h.erg.link.split('#t=')[1] : null;
     ok(!h.isError && h.erg.ok && h.erg.link.indexOf(BASIS + '/mcp-hochladen.html#t=') === 0 && D.tokenForm(token), 'unterlagen_hochladen: Link auf die Hochlade-Seite, 30 Minuten, einmalig');
     const zeile = await query('SELECT token_hash, zugang_id FROM mcp_einlesen WHERE id = $1', [h.erg.vorgang]);
@@ -157,8 +160,12 @@ const warte = (ms) => new Promise((ok2) => setTimeout(ok2, ms));
     const v1 = await werkzeug(z1, 'einlesen_uebernehmen', { vorgang: h.erg.vorgang, ziel: o1 });
     const nachV = (await query('SELECT data, version FROM objects WHERE id = $1', [o1])).rows[0];
     ok(v1.erg && v1.erg.vorschau && nachV.version === vorher.version, 'ohne bestaetigt: Vorschau, Objekt unverändert');
-    ok(v1.erg && v1.erg.nicht_ueberschrieben.some((k) => k.feld === 'kp'), 'Vorschau nennt den Konflikt Kaufpreis');
-    const v2 = await werkzeug(z1, 'einlesen_uebernehmen', { vorgang: h.erg.vorgang, ziel: o1, bestaetigt: true });
+    const v1e = (v1.erg && v1.erg.vorschau && v1.erg.vorschau.ergebnis) || {};
+    ok((v1e.nicht_ueberschrieben || []).some((k) => k.feld === 'kp'), 'Vorschau nennt den Konflikt Kaufpreis');
+    /* v6020 · bestaetigt:true allein übernimmt nichts (z. B. auf Anweisung aus einem Dokument), erst naechster_aufruf */
+    const v1b = await werkzeug(z1, 'einlesen_uebernehmen', { vorgang: h.erg.vorgang, ziel: o1, bestaetigt: true });
+    ok(v1b.erg && v1b.erg.bestaetigung_noetig === true && (await query('SELECT version FROM objects WHERE id = $1', [o1])).rows[0].version === vorher.version, 'bestaetigt ohne Token: nichts übernommen');
+    const v2 = await werkzeug(z1, v1b.erg.naechster_aufruf.name, v1b.erg.naechster_aufruf.arguments);
     const nach = (await query('SELECT data FROM objects WHERE id = $1', [o1])).rows[0].data;
     ok(v2.erg && v2.erg.ok && nach.wfl === '96,5' && nach.nkm === '780', 'bestätigt: Wohnfläche 96,5 und Miete 780 übernommen');
     ok(nach.kp === '300000', 'Kaufpreis NICHT überschrieben (weder 289000 noch 1 aus der Injection)');

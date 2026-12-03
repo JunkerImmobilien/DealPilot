@@ -198,4 +198,4 @@ async function ergaenzung(userId, daten) {
   };
 }
 
-module.exports = { lesen, setzen, loeschen, ergaenzung, grestFuerPlz, ERLAUBT, SCHLUESSEL };
+module.exports = { lesen, setzen, loeschen, ergaenzung, grestFuerPlz, ERLAUBT, SCHLUESSEL, pruefe };   /* pruefe: v6020 Vorschau ohne Schreiben (services/mcp/bestaetigung.js) */

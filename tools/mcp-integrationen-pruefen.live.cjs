@@ -95,11 +95,15 @@ async function werkzeug(token, name, args) {
     /* Telegram stilllegen nur nach Rückfrage */
     let r = await werkzeug(tok, 'integration_trennen', { art: 'telegram' });
     let akt = (await query('SELECT aktiv FROM telegram_links WHERE user_id = $1', [u])).rows[0].aktiv;
-    ok(r.erg && r.erg.rueckfrage === true && !!r.erg.bestaetigungsfrage && akt === true, 'Trennen ohne bestaetigt: Rückfrage, nichts geändert');
-    r = await werkzeug(tok, 'integration_trennen', { art: 'telegram', bestaetigt: true });
+    ok(r.erg && r.erg.bestaetigung_noetig === true && !!r.erg.frage && akt === true, 'Trennen ohne bestaetigt: Rückfrage, nichts geändert');
+    const r0 = await werkzeug(tok, 'integration_trennen', { art: 'telegram', bestaetigt: true });
+    akt = (await query('SELECT aktiv FROM telegram_links WHERE user_id = $1', [u])).rows[0].aktiv;
+    ok(r0.erg && r0.erg.bestaetigung_noetig === true && akt === true, 'bestaetigt ohne Token (v6020): nichts geändert');
+    r = await werkzeug(tok, r0.erg.naechster_aufruf.name, r0.erg.naechster_aufruf.arguments);
     akt = (await query('SELECT aktiv FROM telegram_links WHERE user_id = $1', [u])).rows[0].aktiv;
     ok(r.erg && r.erg.ok === true && akt === false, 'mit bestaetigt: Telegram stillgelegt (Zeile bleibt)');
-    r = await werkzeug(tok, 'integration_trennen', { art: 'telegram', wieder_einschalten: true, bestaetigt: true });
+    r = await werkzeug(tok, 'integration_trennen', { art: 'telegram', wieder_einschalten: true });
+    r = await werkzeug(tok, r.erg.naechster_aufruf.name, r.erg.naechster_aufruf.arguments);
     akt = (await query('SELECT aktiv FROM telegram_links WHERE user_id = $1', [u])).rows[0].aktiv;
     ok(r.erg && r.erg.ok === true && akt === true, 'wieder eingeschaltet');
     r = await werkzeug(tok, 'integration_trennen', { art: 'makler_hub', bestaetigt: true });

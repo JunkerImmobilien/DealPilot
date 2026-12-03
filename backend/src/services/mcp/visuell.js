@@ -311,7 +311,7 @@ async function quickcheck_uebernehmen(ctx, a) {
         + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
   }
   const W = mcpW();
-  const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'objekt_anlegen', { felder: felder, beschreibung: '', bestaetigt: true }, ctx.basis);
+  const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'objekt_anlegen', { felder: felder, beschreibung: '', bestaetigt: true }, ctx.basis, { intern: true });   /* v6020 · eigener Aufruf ist schon bestätigt */
   const e = r.ergebnis || {};
   if (r.ctx && r.ctx.letztesObjekt) ctx.merkeObjekt(r.ctx.letztesObjekt);
   return Object.assign({ art: 'aktion', aktion: 'angelegt' }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
@@ -324,7 +324,7 @@ async function quickcheck_zuordnen(ctx, a) {
   if (!Object.keys(felder).length) return { ok: false, art: 'aktion', hinweis: 'Keine Angaben zum Übernehmen.' };
   const W = mcpW();
   const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'felder_aendern',
-    { id: a.id, felder: felder, beschreibung: 'Werte aus dem Quick-Check übernehmen', bestaetigt: a.bestaetigt === true }, ctx.basis);
+    { id: a.id, felder: felder, beschreibung: 'Werte aus dem Quick-Check übernehmen', bestaetigt: a.bestaetigt === true }, ctx.basis, { intern: true });   /* v6020 · Vorschau bzw. bestätigter eigener Aufruf */
   return Object.assign({ art: 'aktion', aktion: 'zugeordnet', felder: felder }, r.ergebnis || {}, { link: deepLink(ctx.basis, a.id, 'objekt') });
 }
 

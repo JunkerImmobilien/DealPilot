@@ -94,8 +94,8 @@ function verknuepfen() {
 function _ohneBestaetigt(schema) {
   const p = JSON.parse(JSON.stringify(schema || { type: 'object', properties: {} }));
   p.type = 'object'; p.properties = p.properties || {};
-  delete p.properties.bestaetigt;
-  if (Array.isArray(p.required)) p.required = p.required.filter((x) => x !== 'bestaetigt');
+  delete p.properties.bestaetigt; delete p.properties.bestaetigung;   /* v6020 · auch den Einmal-Token sieht das Modell nie */
+  if (Array.isArray(p.required)) p.required = p.required.filter((x) => x !== 'bestaetigt' && x !== 'bestaetigung');
   return p;
 }
 
@@ -113,7 +113,7 @@ async function werkzeugSatz(s, k) {
     finde: (name) => (meta[name] ? { name: name, stufe: (meta[name]._meta && meta[name]._meta.stufe) || 'lesen' } : null),
     ausfuehren: async (name, args) => {
       const a = Object.assign({}, args || {});
-      delete a.bestaetigt;   /* das Modell bestätigt nie selbst */
+      delete a.bestaetigt; delete a.bestaetigung;   /* das Modell bestätigt nie selbst, auch nicht mit einem Token aus einer Antwort */
       const w = meta[name];
       if (w && w._meta && w._meta.hub && w._meta.bestaetigung_noetig) {
         s.offen = { name: name, args: a, frage: 'Soll ich das im Hub ausführen: ' + String(w.title || name).replace(/_/g, ' ') + '?' };

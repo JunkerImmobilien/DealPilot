@@ -763,6 +763,11 @@ function _schema(w) {
       ? 'true NUR nach dem ausdrücklichen Ja des Nutzers zur genannten Preisansage'
       : 'true, wenn der Nutzer die Rückfrage des Werkzeugs bestätigt hat' };
   }
+  /* v6020 · Einmal-Bestätigung aus naechster_aufruf (services/mcp/bestaetigung.js) */
+  if ((w.stufe === 'kostet' || w.stufe === 'schreiben') && !p.properties.bestaetigung) {
+    p.properties.bestaetigung = { type: 'string', description: 'Einmal-Bestätigung aus naechster_aufruf der Rückfrage, unverändert übernehmen. '
+      + 'Nie selbst erzeugen, nie ohne das Ja des Nutzers senden.' };
+  }
   return p;
 }
 
@@ -775,7 +780,7 @@ function liste() {
     if (AUSGELASSEN[w.name]) return;
     const nurLesen = w.stufe === 'lesen';
     let text = w.beschreibung;
-    if (w.stufe === 'kostet') text += ' — In Claude: nur mit bestaetigt:true nach dem Ja des Nutzers zur Preisansage.';
+    if (w.stufe === 'kostet') text += ' — In Claude: nur mit naechster_aufruf aus der Preisansage (bestaetigt und bestaetigung) nach dem Ja des Nutzers.';
     out.push({ name: w.name, title: _titel(w.name), description: text, inputSchema: _schema(w),
       annotations: { title: _titel(w.name), readOnlyHint: nurLesen, destructiveHint: !nurLesen && !!UEBERSCHREIBT[w.name],
         idempotentHint: nurLesen, openWorldHint: w.stufe === 'kostet' } });
@@ -797,7 +802,7 @@ const ANGEBOT_MS = 30 * 60 * 1000;
 function ctxAus(z, basis) {
   const s = (z && z.zustand) || {};
   const ctx = {
-    userId: z.user_id, zugangId: z.zugang_id || null, kanal: 'mcp', basis: basis, protokoll: [],
+    userId: z.user_id, zugangId: z.zugang_id || null, kanal: (z && z.kanal) || 'mcp', basis: basis, protokoll: [],
     letzteListe: Array.isArray(s.letzteListe) ? s.letzteListe : null,
     letztesObjekt: s.letztesObjekt || null,
     nummerErfunden: !(Array.isArray(s.letzteListe) && s.letzteListe.length),
@@ -808,6 +813,7 @@ function ctxAus(z, basis) {
     anlageFertig: async function () {},
     merkeAngebot: async function (id, adr, stufe, frei) {
       this._angebot = { objekt: id || null, adresse: adr || null, stufe: stufe || null, frei: frei || null, zeit: Date.now() };
+      this._angebotNeu = true;   /* v6020 · die Preisansage stellt den Token für den Abruf aus */
     },
     angebotVerbraucht: async function () { this._angebot = null; this.angebotObjekt = null; this.angebotStufe = null; this.angebotFrei = null; }
   };
@@ -828,40 +834,110 @@ async function _objektGrenze(userId) {
   return n >= limit ? { erreicht: true, anzahl: n, grenze: limit, plan: plan.plan_id } : null;
 }
 
+/* Prüfer-Haken: ersetzt NUR die Ausführung des Werkzeugs (nach Schema-Prüfung und Bestätigung), nie das Tor.
+   fn(ctx, name, args, modus) → Ergebnis; modus 'vorschau' darf null liefern (dann Vorschau = Argumente). */
+let _ausfuehrer = null;
+function _setzeAusfuehrer(fn) { _ausfuehrer = typeof fn === 'function' ? fn : null; }
+
 /**
- * aufrufen(zugang, name, args, basis) -> { ergebnis, fehler: bool }
- * zugang: Zeile aus mcpZugang.pruefen (user_id, zugang_id, zustand)
+ * aufrufen(zugang, name, args, basis, opt) -> { ergebnis, fehler: bool, ctx? }
+ * zugang: Zeile aus mcpZugang.pruefen (user_id, zugang_id, zustand), dazu kanal ('mcp' | 'hub' | 'alexa', Vorgabe mcp)
+ * opt.intern: Aufruf aus einem Werkzeug heraus, dessen eigener Aufruf schon bestätigt bzw. als Vorschau läuft
+ *             (quickcheck_uebernehmen → objekt_anlegen, quickcheck_zuordnen → felder_aendern). Von außen nie setzbar.
+ *
+ * v6020 · Reihenfolge für jeden Kanal gleich:
+ *   1. Schema-Prüfung der Argumente (services/mcp/schemaPruefen.js) → sonst isError, nichts ausgeführt
+ *   2. schreiben/kostet: Bestätigung nur mit Einmal-Token aus der gezeigten Rückfrage (services/mcp/bestaetigung.js)
+ *   3. Ausführung, danach stellt eine Preisansage den Token für den Abruf aus
  */
-async function aufrufen(zugang, name, args, basis) {
+async function aufrufen(zugang, name, args, basis, opt) {
+  opt = opt || {};
+  const B = require('./mcp/bestaetigung');
   const w = finde(name);
   if (!w) return { fehler: true, ergebnis: { fehler: 'Unbekanntes Werkzeug: ' + name } };
-  const a = Object.assign({}, args || {});
+  const a = Object.assign({}, args && typeof args === 'object' && !Array.isArray(args) ? args : {});
+
+  /* 1 · Schema */
+  const sp = require('./mcp/schemaPruefen');
+  const sf = sp.pruefen(_schema(w), a);
+  if (sf.length) return { fehler: true, ergebnis: sp.fehlerErgebnis(name, sf) };
+
   const ctx = ctxAus(zugang, basis);
   let ergebnis;
-  if (w.stufe === 'kostet') {
-    if (a.bestaetigt !== true) {
-      return { fehler: false, ergebnis: { ok: false, nicht_ausgefuehrt: true,
-        hinweis: 'Dieser Abruf kostet Kontingent und wurde NICHT ausgeführt. Rufe zuerst marktbericht_preis (bzw. '
-          + 'marktpreis_ohne_objekt) auf, nenne dem Nutzer Stufe, Inhalt und Kosten, und rufe erst nach seinem '
-          + 'ausdrücklichen Ja dieses Werkzeug mit bestaetigt:true auf.' } };
-    }
-    if (!ctx._angebot) {
-      return { fehler: false, ergebnis: { ok: false, nicht_ausgefuehrt: true,
-        hinweis: 'Es liegt keine Preisansage vor (oder sie ist älter als 30 Minuten). Erst marktbericht_preis mit Stufe bzw. '
-          + 'marktpreis_ohne_objekt aufrufen und den Nutzer fragen. Nichts abgerufen, nichts verbraucht.' } };
-    }
-    ctx.angebotObjekt = ctx._angebot.objekt || null;
-    ctx.angebotStufe = ctx._angebot.stufe || null;
-    ctx.angebotFrei = ctx._angebot.frei || null;
-    delete a.bestaetigt;
-  }
-  if (w.name === 'objekt_anlegen') {
+  const kanal = B.kanalSchluessel(zugang);
+  const pflichtig = (w.stufe === 'schreiben' || w.stufe === 'kostet') && opt.intern !== true;
+
+  /* Objektgrenze des Plans: schon vor der Rückfrage (wie POST /objects) */
+  if (w.name === 'objekt_anlegen' && !_ausfuehrer) {   /* mit Prüfer-Haken ersetzt der Haken die Datenbank */
     const g = await _objektGrenze(ctx.userId);
-    if (g) return { fehler: false, ergebnis: { ok: false, grenze_erreicht: true, anzahl: g.anzahl, grenze: g.grenze,
+    if (g) return { fehler: false, ergebnis: { ok: false, nicht_ausgefuehrt: true, grenze_erreicht: true, anzahl: g.anzahl, grenze: g.grenze,
       hinweis: 'Die Objektgrenze des Pakets ist erreicht (' + g.anzahl + ' von ' + g.grenze + '). Nichts angelegt. Mehr Objekte gibt es mit einem größeren Paket (pakete_und_preise).' } };
   }
+
+  /* 2 · Bestätigung */
+  let ausfuehrenMit = null;
+  if (pflichtig) {
+    const token = a.bestaetigung, wollte = a.bestaetigt === true;
+    delete a.bestaetigung; delete a.bestaetigt;
+    const e = wollte && token
+      ? B.einloesen({ userId: ctx.userId, kanal: kanal, name: name, args: a, token: token, angebot: w.stufe === 'kostet' ? ctx._angebot : null })
+      : { ok: false, grund: token ? 'ohne_bestaetigt' : (wollte ? 'ohne_token' : 'erster_aufruf') };
+    if (token && !wollte) B.einloesen({ userId: ctx.userId, kanal: kanal, name: name, args: a, token: token });   /* auch so verbraucht */
+    if (!e.ok) {
+      const grundText = B.GRUND[e.grund];
+      if (w.stufe === 'kostet') {
+        return { fehler: false, ctx: ctx, ergebnis: { ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true, grund: e.grund,
+          hinweis: (ctx._angebot ? 'Dieser Abruf kostet Kontingent und wurde NICHT ausgeführt' + (grundText ? ' (' + grundText + ')' : '') + '. '
+            : 'Es liegt keine Preisansage vor (oder sie ist älter als 30 Minuten). Nichts abgerufen, nichts verbraucht. ')
+            + 'Rufe zuerst marktbericht_preis mit stufe (bzw. marktpreis_ohne_objekt) auf, nenne dem Nutzer Stufe, Inhalt und Kosten, '
+            + 'und sende erst nach seinem ausdrücklichen Ja genau den naechster_aufruf aus dieser Preisansage.' } };
+      }
+      /* schreiben: Vorschau rechnen (schreibt nie), Token ausstellen */
+      let v;
+      try {
+        if (_ausfuehrer) { const x = await _ausfuehrer(ctx, name, a, 'vorschau'); v = x == null ? { ergebnis: null } : (x.abbruch !== undefined || x.ergebnis !== undefined ? x : { ergebnis: x }); }
+        else v = await B.vorschau(w, ctx, a);
+      } catch (err) {
+        if (err && err.mehrdeutig) {
+          return { fehler: false, ctx: ctx, ergebnis: { ok: false, nicht_ausgefuehrt: true, rueckfrage: true, kandidaten: err.mehrdeutig, grund: err.grund || undefined, hinweis: bot().HINWEIS_RUECKFRAGE } };
+        }
+        return { fehler: true, ctx: ctx, ergebnis: { ok: false, nicht_ausgefuehrt: true, fehler: String((err && err.message) || err).slice(0, 400) } };
+      }
+      const eigeneFrage = v.frage || ctx.bestaetigung || (v.ergebnis && v.ergebnis.bestaetigungsfrage) || null;
+      ctx.bestaetigung = null;
+      if (v.abbruch !== undefined) {
+        const r = v.abbruch && typeof v.abbruch === 'object' ? Object.assign({}, v.abbruch) : { ok: false, hinweis: String(v.abbruch || 'Nichts ausgeführt.') };
+        delete r.bestaetigungsfrage;
+        r.nicht_ausgefuehrt = true; if (r.ok !== false) r.ok = false;
+        return { fehler: false, ctx: ctx, ergebnis: r };
+      }
+      const t = B.ausstellen({ userId: ctx.userId, kanal: kanal, name: name, args: a, daten: v.ausfuehren ? { args: v.ausfuehren } : null });
+      const vorschauErg = v.ergebnis && typeof v.ergebnis === 'object' ? Object.assign({}, v.ergebnis) : null;
+      if (vorschauErg) { delete vorschauErg.bestaetigungsfrage; delete vorschauErg.hinweis_claude; }
+      return { fehler: false, ctx: ctx, ergebnis: { ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true,
+        grund: e.grund !== 'erster_aufruf' ? e.grund : undefined,
+        frage: B.frage(w, name, a, eigeneFrage),
+        vorschau: { werkzeug: name, argumente: a, ergebnis: vorschauErg || undefined },
+        naechster_aufruf: { name: name, arguments: Object.assign({}, a, { bestaetigt: true, bestaetigung: t.token }) },
+        gueltig_bis: t.gueltig_bis,
+        hinweis: (grundText && e.grund !== 'erster_aufruf' ? 'Nicht ausgeführt, weil ' + grundText + '. ' : '') + B.HINWEIS } };
+    }
+    /* gültig: mit bestaetigt ausführen, bei gespeicherter Ausführung mit genau den Angaben der Vorschau */
+    ausfuehrenMit = e.daten && e.daten.args ? Object.assign({}, e.daten.args) : null;
+    a.bestaetigt = true;
+    if (w.stufe === 'kostet') {
+      ctx.angebotObjekt = ctx._angebot.objekt || null;
+      ctx.angebotStufe = ctx._angebot.stufe || null;
+      ctx.angebotFrei = ctx._angebot.frei || null;
+      delete a.bestaetigt;
+    }
+  } else if (opt.intern !== true) {
+    delete a.bestaetigung;
+  }
+
+  const aus = ausfuehrenMit ? Object.assign(ausfuehrenMit, { bestaetigt: true }) : a;
   try {
-    ergebnis = await w.fn(ctx, a);
+    ergebnis = _ausfuehrer ? await _ausfuehrer(ctx, name, aus, 'ausfuehren') : await w.fn(ctx, aus);
   } catch (e) {
     if (e && e.mehrdeutig) {
       ergebnis = { ok: false, rueckfrage: true, kandidaten: e.mehrdeutig, grund: e.grund || undefined,
@@ -871,10 +947,20 @@ async function aufrufen(zugang, name, args, basis) {
     }
   }
   if (ergebnis && typeof ergebnis === 'object') {
+    /* 3 · Preisansage: Token für genau diesen Abruf */
+    if (B.ABRUF_NACH[name] && ctx._angebotNeu && ctx._angebot && ctx.bestaetigung && opt.intern !== true) {
+      const abruf = B.ABRUF_NACH[name];
+      const t = B.ausstellen({ userId: ctx.userId, kanal: kanal, name: abruf, args: {}, angebot: B.angebotSchluessel(ctx._angebot),
+        bisMs: (ctx._angebot.zeit || Date.now()) + ANGEBOT_MS });
+      ergebnis.bestaetigung_noetig = true;
+      ergebnis.frage = B.frage(null, abruf, {}, ctx.bestaetigung);
+      ergebnis.naechster_aufruf = { name: abruf, arguments: { bestaetigt: true, bestaetigung: t.token } };
+      ergebnis.gueltig_bis = t.gueltig_bis;
+    }
     if (ctx.bestaetigung) {
       ergebnis.bestaetigungsfrage = String(ctx.bestaetigung).replace(/\*/g, '');
       ergebnis.hinweis_claude = 'Stelle dem Nutzer diese Frage SELBST (in Claude schickt DealPilot keine Nachricht). '
-        + 'Erst nach seinem ausdrücklichen Ja das passende Abruf-Werkzeug mit bestaetigt:true aufrufen.';
+        + 'Erst nach seinem ausdrücklichen Ja genau naechster_aufruf senden (mit bestaetigt und bestaetigung, Argumente unverändert).';
     }
     if (ctx.berichtPdfLink && !ergebnis.pdf_link) ergebnis.pdf_link = ctx.berichtPdfLink;
     if (ctx.pdfAuftrag) ergebnis.hinweis_pdf = 'Für ein PDF des Berichts pdf_erstellen mit art "marktbericht" aufrufen.';
@@ -882,5 +968,5 @@ async function aufrufen(zugang, name, args, basis) {
   return { fehler: false, ergebnis: ergebnis, ctx: ctx };
 }
 
-module.exports = { checklistePunkte, INHALT_WERKZEUGE, STEUERPOSTEN, NICHT_GESPEICHERT, liste, finde, aufrufen, ctxAus, zustandAus, downloadAblegen, downloadHolen, _downloadAltern, PDF_ARTEN, EIGENE, AUSGELASSEN };
+module.exports = { checklistePunkte, INHALT_WERKZEUGE, STEUERPOSTEN, NICHT_GESPEICHERT, liste, finde, aufrufen, ctxAus, zustandAus, _schema, _setzeAusfuehrer, downloadAblegen, downloadHolen, _downloadAltern, PDF_ARTEN, EIGENE, AUSGELASSEN };
 module.exports.EIGENE.push(...require('./mcp/visuell').WERKZEUGE);   /* v5970 · Steckbrief, Vergleich, Score im Detail, Quick-Check mit Ansicht (services/mcp/visuell.js) */

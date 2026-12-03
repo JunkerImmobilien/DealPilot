@@ -21,6 +21,8 @@ async function nutzer(kurz) {
 async function objekt(uid, data) { return (await objectService.create(uid, { data: data, aiAnalysis: null, photos: [] })).id; }
 const z = (uid) => ({ user_id: uid, zugang_id: null, zustand: {} });
 async function rufe(uid, name, args) { const r = await W.aufrufen(z(uid), name, args || {}, 'https://app.staging.dealpilot.immo'); return r.ergebnis || {}; }
+/* v6020 · nach dem Ja: genau naechster_aufruf der Rückfrage (Einmal-Token) */
+async function ja(uid, r) { return r && r.naechster_aufruf ? rufe(uid, r.naechster_aufruf.name, r.naechster_aufruf.arguments) : { ok: false, kein_naechster_aufruf: true }; }
 async function daten(id) { const r = await query('SELECT data, version FROM objects WHERE id = $1', [id]); const d = r.rows[0].data; return { d: typeof d === 'string' ? JSON.parse(d) : d, v: r.rows[0].version }; }
 
 (async () => {
@@ -61,20 +63,20 @@ async function daten(id) { const r = await query('SELECT data, version FROM obje
     const v0 = await daten(o1);
     r = await rufe(u1, 'finanzierung_aendern', { id: o1, aenderungen: { zins_pct: 4.1 }, bestaetigt: true });
     let v1 = await daten(o1);
-    ok(r.rueckfrage === true && v1.v === v0.v && v1.d.d1z === '3,8', 'finanzierung_aendern: bestaetigt ohne Rückfrage speichert nicht (Version und Wert unverändert)');
-    r = await rufe(u1, 'finanzierung_aendern', { id: o1, aenderungen: { zins_pct: 4.1 }, bestaetigt: true });
+    ok(r.bestaetigung_noetig === true && v1.v === v0.v && v1.d.d1z === '3,8', 'finanzierung_aendern: bestaetigt ohne Rückfrage speichert nicht (Version und Wert unverändert)');
+    r = await ja(u1, r);
     v1 = await daten(o1);
     ok(r.ok === true && v1.d.d1z === '4,1' && v1.v === v0.v + 1, 'finanzierung_aendern: nach Rückfrage gespeichert, Version +1');
     r = await rufe(u2, 'finanzierung_aendern', { id: o1, aenderungen: { zins_pct: 9 }, bestaetigt: true });
-    ok(r.gefunden === false && (await daten(o1)).d.d1z === '4,1', 'finanzierung_aendern: Konto 2 ändert Objekt von Konto 1 nicht');
+    ok((r.gefunden === false || r.bestaetigung_noetig !== true) && (await daten(o1)).d.d1z === '4,1', 'finanzierung_aendern: Konto 2 ändert Objekt von Konto 1 nicht');
     r = await rufe(u1, 'objekt_status_aendern', { id: o1b, status: 'verloren', bestaetigt: true });
-    ok(r.rueckfrage === true && !(await daten(o1b)).d._deal_lost, 'objekt_status_aendern: erst Rückfrage');
-    r = await rufe(u1, 'objekt_status_aendern', { id: o1b, status: 'verloren', bestaetigt: true });
+    ok(r.bestaetigung_noetig === true && !(await daten(o1b)).d._deal_lost, 'objekt_status_aendern: erst Rückfrage');
+    r = await ja(u1, r);
     ok(r.ok === true && (await daten(o1b)).d._deal_lost === true, 'objekt_status_aendern: nach Rückfrage Verloren');
     const vf = await daten(o1);
     r = await rufe(u1, 'felder_aendern', { id: o1, felder: { wfl: '430' }, bestaetigt: true });
-    ok(r.rueckfrage === true && (await daten(o1)).d.wfl === '420' && (await daten(o1)).v === vf.v, 'felder_aendern: belegtes Feld nicht beim ersten Aufruf überschrieben');
-    r = await rufe(u1, 'felder_aendern', { id: o1, felder: { wfl: '430' }, bestaetigt: true });
+    ok(r.bestaetigung_noetig === true && (await daten(o1)).d.wfl === '420' && (await daten(o1)).v === vf.v, 'felder_aendern: belegtes Feld nicht beim ersten Aufruf überschrieben');
+    r = await ja(u1, r);
     ok(r.ok === true && String((await daten(o1)).d.wfl) === '430', 'felder_aendern: nach gezeigter Rückfrage überschrieben');
     const prot = await query('SELECT count(*)::int AS n FROM mcp_protokoll WHERE user_id = ANY($1::uuid[])', [ids]);
     info('Protokollzeilen der Testkonten: ' + prot.rows[0].n + ' (Werkzeug direkt gerufen, ohne mcpRpc)');

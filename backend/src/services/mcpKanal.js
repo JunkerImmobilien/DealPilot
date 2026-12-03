@@ -13,8 +13,10 @@
  *   · Ausgabe im Klartext (Marcel 03.12.2026: die Daten gehen an OpenAI als Auftragsverarbeiter, wie beim Telegram-Bot).
  *     Nur die Inhalte von Belegen und Unterlagen (INHALT_WERKZEUGE) laufen geschwärzt, und nur mit dem Schalter des
  *     Kanals (Hub: Einstellung hub_assistent.unterlagen_lesen, Alexa: Häkchen der Verbindung).
- *   · Schreibende Werkzeuge laufen erst mit bestaetigt:true. Der erste Aufruf liefert bestaetigung_noetig, frage,
- *     vorschau und naechster_aufruf. Kostenpflichtige wie im Connector: Preisansage, dann Abruf mit bestaetigt:true.
+ *   · Schreibende Werkzeuge laufen erst nach der Rückfrage: der erste Aufruf liefert bestaetigung_noetig, frage, vorschau
+ *     und naechster_aufruf mit Einmal-Token (bestaetigung). v6020: das Tor sitzt zentral in mcpWerkzeuge.aufrufen
+ *     (services/mcp/bestaetigung.js), für Claude, Hub und Alexa dasselbe. Kostenpflichtige: Preisansage stellt den Token
+ *     für den Abruf aus.
  *   · Hub-Werkzeuge (hub_…) nur, wenn der Kanal sie mitbringt (Alexa ja, Hub nein: keine Schleife Hub → DP → Hub).
  *   · Protokoll (mcp_protokoll ohne Inhalte): Werkzeug mit Vorsilbe des Kanals, „hub/objekte_liste“, „alexa/…“.
  *     mcp_protokoll.zugang_id ist eine Zahl, für den Hub deshalb leer.
@@ -26,8 +28,8 @@ const schwaerzen = require('./mcpSchwaerzen');
 const zugang = require('./mcpZugang');
 
 const KANAELE = { hub: 'Hub-Assistent', alexa: 'Alexa' };
-/* Preisansage → Abruf (der zweite Aufruf nach dem Ja) */
-const ABRUF_NACH = { marktbericht_preis: 'marktbericht_abrufen', marktpreis_ohne_objekt: 'marktpreis_ohne_objekt_abrufen' };
+/* Preisansage → Abruf (der zweite Aufruf nach dem Ja), v6020 aus services/mcp/bestaetigung.js */
+const ABRUF_NACH = require('./mcp/bestaetigung').ABRUF_NACH;
 
 const TEXT_DOKUMENTE_AUS = {
   hub: 'Das Lesen von Inhalten deiner Belege und Unterlagen ist für den Hub-Assistenten ausgeschaltet. Nichts wurde gelesen. '
@@ -40,8 +42,16 @@ const TEXT_DOKUMENTE_AUS = {
 /* Planleser und Hub-Leser: im Betrieb die echten, im Prüfer ersetzbar */
 let _planLeser = (uid) => require('./subscriptionService').getEffectivePlan(uid);
 function _setzePlanLeser(fn) { _planLeser = fn; }
-let _aufrufer = (z, name, args, basis) => werkzeuge.aufrufen(z, name, args, basis);
-function _setzeAufrufer(fn) { _aufrufer = fn || ((z, name, args, basis) => werkzeuge.aufrufen(z, name, args, basis)); }
+/* v6020 · Prüfer-Haken: ersetzt nur die AUSFÜHRUNG des Werkzeugs (mcpWerkzeuge._setzeAusfuehrer), Schema und Bestätigung
+   laufen immer echt. fn(z, name, args, basis, ctx) → { fehler, ergebnis }; die Vorschau ist dann die Argumente. */
+function _setzeAufrufer(fn) {
+  werkzeuge._setzeAusfuehrer(typeof fn === 'function' ? async (ctx, name, args, modus) => {
+    if (modus === 'vorschau') return null;
+    const r = await fn({ user_id: ctx.userId, zugang_id: ctx.zugangId, kanal: ctx.kanal }, name, args, ctx.basis, ctx);
+    if (r && r.fehler) throw new Error((r.ergebnis && (r.ergebnis.fehler || r.ergebnis.hinweis)) || 'Fehler');
+    return r ? r.ergebnis : null;
+  } : null);
+}
 
 /* Zustand zwischen zwei Aufrufen (letzte Liste, letztes Objekt, Preisansage), wenn der Kanal keinen Zugang hat (Hub):
    im Speicher je Kanal und Konto, zwei Stunden. Ein Neustart verliert ihn - die Preisansage ist dann neu zu holen. */
@@ -101,17 +111,6 @@ function _antwort(erg, isError) {
   return { content: content, isError: !!isError, structuredContent: roh && typeof roh === 'object' && !Array.isArray(roh) ? roh : { wert: roh } };
 }
 
-function _kurz(name, args) {
-  try { return require('./flowAgent').kurz(name, args); } catch (e) { return name; }
-}
-
-function _frage(w, name, args) {
-  const titel = (w && (w.titel || w.name)) || name;
-  const k = _kurz(name, args);
-  const teil = k && k !== name ? k.slice(name.length + 2) : '';
-  const t = String(titel).replace(/_/g, ' ');
-  return 'Soll ich das so in DealPilot ausführen: ' + t.charAt(0).toUpperCase() + t.slice(1) + (teil ? ' (' + teil + ')' : '') + '?';
-}
 
 const _eigene = new Map();
 async function _eigeneAnschriften(userId) {
@@ -168,19 +167,12 @@ async function aufruf(k, name, argumente) {
     prot(false);
     return _antwort({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'dokumente', hinweis: TEXT_DOKUMENTE_AUS[k.quelle] || TEXT_DOKUMENTE_AUS.hub }, true);
   }
-  /* Schreibend: erst Vorschau und Frage, ausgeführt wird nur mit bestaetigt:true */
-  if (w.stufe === 'schreiben' && args.bestaetigt !== true) {
-    prot(false);
-    const ohne = Object.assign({}, args); delete ohne.bestaetigt;
-    return _antwort({ ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true, frage: _frage(w, name, ohne),
-      vorschau: { werkzeug: name, argumente: ohne }, naechster_aufruf: { name: name, arguments: Object.assign({}, ohne, { bestaetigt: true }) },
-      hinweis: 'Nichts wurde geändert. Erst nach dem ausdrücklichen Ja des Nutzers denselben Aufruf mit bestaetigt:true senden.' }, false);
-  }
-  const z = { user_id: k.userId, zugang_id: k.zugangId || null, zustand: _zustandLesen(k) };
+  /* Schreibend und kostenpflichtig: Schema und Bestätigung prüft mcpWerkzeuge.aufrufen (v6020, für alle Kanäle gleich) */
+  const z = { user_id: k.userId, zugang_id: k.zugangId || null, kanal: k.quelle, zustand: _zustandLesen(k) };
   const ki = require('./kiVerbrauch');
   let r;
   try {
-    r = await ki.mitKontext({ userId: k.userId, endpunkt: k.quelle }, () => _aufrufer(z, name, args, k.basis));
+    r = await ki.mitKontext({ userId: k.userId, endpunkt: k.quelle }, () => werkzeuge.aufrufen(z, name, args, k.basis));
   } catch (e) {
     r = { fehler: true, ergebnis: { fehler: String((e && e.message) || e).slice(0, 300) } };
   }
@@ -191,12 +183,8 @@ async function aufruf(k, name, argumente) {
     erg = Object.assign({}, erg);
     delete erg.hinweis_claude;
     if (w.stufe === 'kostet' && erg.nicht_ausgefuehrt) erg.bestaetigung_noetig = true;
-    if (erg.bestaetigungsfrage) {
-      erg.bestaetigung_noetig = true;
-      erg.frage = String(erg.bestaetigungsfrage).replace(/\*/g, '').replace(/\s*Antworte\s+Ja\s+oder\s+Nein\.?\s*$/i, '').trim();
-      if (ABRUF_NACH[name]) erg.naechster_aufruf = { name: ABRUF_NACH[name], arguments: { bestaetigt: true } };
-      else if (w.stufe === 'schreiben') erg.naechster_aufruf = { name: name, arguments: Object.assign({}, args, { bestaetigt: true }) };
-      erg.hinweis_kanal = 'Frage den Nutzer. Erst nach seinem ausdrücklichen Ja naechster_aufruf senden.';
+    if (erg.bestaetigung_noetig && erg.naechster_aufruf) {
+      erg.hinweis_kanal = 'Frage den Nutzer. Erst nach seinem ausdrücklichen Ja naechster_aufruf UNVERÄNDERT senden (mit bestaetigung, gilt einmal und 30 Minuten).';
     }
   }
   /* Nur Inhalte von Belegen und Unterlagen werden geschwärzt (Rücktausch über _sk) */
