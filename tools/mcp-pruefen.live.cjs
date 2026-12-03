@@ -92,17 +92,17 @@ async function anmelden(clientId) {
     ok(seite.status === 200 && /mcp-zugaenge/.test(await seite.text()), 'Zustimmungsseite wird ausgeliefert');
 
     /* Zustimmung (Dienst) + Token mit falschem Verifier: Code ist danach verbraucht */
-    const e1 = await Z.erlauben(u1, an.anfrage);
+    const e1 = await Z.erlauben(u1, an.anfrage, { bestimmungen: true });
     const code1 = new URL(e1.weiter).searchParams.get('code');
     ok(e1.ok && /^dpcode_/.test(code1 || '') && new URL(e1.weiter).searchParams.get('state'), 'Zustimmung: Rückleitung mit Code und state');
-    ok((await Z.erlauben(u1, an.anfrage)).ok === false, 'dieselbe Anfrage lässt sich nicht zweimal erlauben');
+    ok((await Z.erlauben(u1, an.anfrage, { bestimmungen: true })).ok === false, 'dieselbe Anfrage lässt sich nicht zweimal erlauben');
     const t1 = await json('/oauth2/token', form({ grant_type: 'authorization_code', code: code1, redirect_uri: RUECK, client_id: clientId, code_verifier: 'falsch' + an.p.v }));
     ok(t1.status === 400 && t1.j.error === 'invalid_grant', 'Token mit falschem code_verifier: invalid_grant');
     const t1b = await json('/oauth2/token', form({ grant_type: 'authorization_code', code: code1, redirect_uri: RUECK, client_id: clientId, code_verifier: an.p.v }));
     ok(t1b.status === 400, 'Code nach Fehlversuch verbraucht (einmal)');
 
     const an2 = await anmelden(clientId);
-    const e2 = await Z.erlauben(u1, an2.anfrage);
+    const e2 = await Z.erlauben(u1, an2.anfrage, { bestimmungen: true });
     const code2 = new URL(e2.weiter).searchParams.get('code');
     const t2 = await json('/oauth2/token', form({ grant_type: 'authorization_code', code: code2, redirect_uri: RUECK, client_id: clientId, code_verifier: an2.p.v }));
     ok(t2.status === 200 && /^dpm_/.test(t2.j.access_token) && /^dpmr_/.test(t2.j.refresh_token) && t2.j.expires_in === 3600, 'Token: Zugang 1 h und Erneuerung');
@@ -159,6 +159,39 @@ async function anmelden(clientId) {
     ok(st.erg && st.erg.ok === true, 'steuer_je_jahr: Antwort (' + (st.erg && st.erg.leer ? 'noch leer' : 'mit Werten') + ')');
     const ab = await werkzeug(tok, 'ablage_liste', {});
     ok(ab.erg && ab.erg.ok === true && ab.erg.anzahl === 0, 'ablage_liste: Testkonto ohne Dateien');
+
+    /* v5930 · Belege und Unterlagen nur mit dem Häkchen, Steuer-Checkliste (erfundene Daten am Testobjekt) */
+    const zg = (await Z.liste(u1))[0];
+    const zr = await query('SELECT dokumente_lesen, bestimmungen_am FROM mcp_zugaenge WHERE id = $1', [zg.id]);
+    ok(zr.rows[0].dokumente_lesen === false && !!zr.rows[0].bestimmungen_am, 'Zugang: Unterlagen-Häkchen Vorgabe aus, Zeitpunkt der Bestätigung gespeichert');
+    const ohneB = await Z.erlauben(u1, 'gibt-es-nicht', {});
+    ok(ohneB.ok === false && ohneB.status === 400, 'Zustimmung ohne Pflicht-Häkchen: 400');
+    await query("UPDATE objects SET data = data || $2::jsonb WHERE id = $1", [o1, JSON.stringify({ _deal_won: true, kaufdat: '2023-06-01', geb_ant: '78,5', afa_satz: '2',
+      _jahre: { 2025: { nkm_j: 36000, steuer_status: 'erklaert' } },
+      _dok_eingang: { herkunft: {}, verlauf: [], buchungen: [
+        { jahr: 2025, feld: 'erhaltungsaufwand', betrag: 950.5, datei: 'Rechnung-Heizung.pdf', position: 'Austausch Umwälzpumpe, Herr Erik Beispiel vor Ort', aussteller: 'Erik Beispiel', datum: '12.01.2025', kategorie: 'Erhaltungsaufwand / Reparatur' },
+        { jahr: 2025, feld: 'erhaltungsaufwand', betrag: 239.5, datei: 'Rechnung-Heizung.pdf', position: 'Anfahrt und Material', aussteller: 'Erik Beispiel', datum: '12.01.2025', kategorie: 'Erhaltungsaufwand / Reparatur' }] } })]);
+    const d0 = await werkzeug(tok, 'belege_liste', { id: o1 });
+    ok(d0.isError === true && /Einstellungen › Konto/.test(JSON.stringify(d0.erg || {})), 'belege_liste mit Häkchen aus: abgewiesen mit Weg zum Einschalten');
+    const u0 = await werkzeug(tok, 'objekt_unterlagen', { id: o1 });
+    ok(u0.isError === true, 'objekt_unterlagen mit Häkchen aus: abgewiesen');
+    ok((await Z.dokumenteSetzen(u2, zg.id, true)).ok === false, 'fremdes Konto kann das Häkchen nicht setzen');
+    ok((await Z.dokumenteSetzen(u1, zg.id, true)).dokumente_lesen === true, 'Häkchen nachträglich eingeschaltet');
+    const d1 = await werkzeug(tok, 'belege_liste', { id: o1, jahr: 2025 });
+    const j1 = d1.erg && d1.erg.jahre && d1.erg.jahre[0];
+    const t1t = JSON.stringify(d1.erg || {});
+    ok(!d1.isError && j1 && j1.gesamtsumme_brutto_eur === 1190 && j1.belege[0].posten.length === 2, 'belege_liste mit Häkchen: Posten und Summe 1.190 €');
+    ok(t1t.indexOf('Erik Beispiel') < 0 && /\[Name \d+\]/.test(t1t), 'belege_liste: Aussteller und Name im Posten als Platzhalter');
+    const dl1 = await werkzeug(tok, 'dokument_lesen', { id: o1, dokument: 'Rechnung-Heizung.pdf' });
+    ok(!dl1.isError && dl1.erg.rechnung && dl1.erg.rechnung.summe_brutto_eur === 1190 && dl1.erg.volltext === null, 'dokument_lesen: Rechnung mit Summe, ehrlich ohne Volltext');
+    const fremdD = await werkzeug(tok, 'dokument_lesen', { id: o2 });
+    ok(fremdD.erg && fremdD.erg.gefunden === false, 'dokument_lesen mit fremdem Objekt: nicht gefunden');
+    const sc = await werkzeug(tok, 'steuer_checkliste', { jahr: 2025 });
+    const so = sc.erg && sc.erg.objekte && sc.erg.objekte[0];
+    ok(!sc.isError && sc.erg.anzahl === 1 && so && so.id === o1 && ['rot', 'gelb', 'gruen'].indexOf(so.ampel) >= 0 && so.punkte.some((p) => p.punkt === 'Mieteinnahmen' && p.stand === 'erledigt'),
+      'steuer_checkliste 2025: ein Bestandsobjekt, Ampel ' + (so && so.ampel) + ', Miete erledigt');
+    info('Checkliste: ' + (so ? so.punkte.map((p) => p.punkt + '=' + p.stand).join(', ') : '-'));
+    await Z.dokumenteSetzen(u1, zg.id, false);
     const k0 = await werkzeug(tok, 'marktbericht_abrufen', { id: o1, stufe: 1 });
     ok(k0.erg && k0.erg.nicht_ausgefuehrt === true, 'marktbericht_abrufen ohne bestaetigt: nicht ausgeführt');
     const k1 = await werkzeug(tok, 'marktbericht_abrufen', { id: o1, stufe: 1, bestaetigt: true });
