@@ -142,9 +142,9 @@ Ein Remote-MCP-Server kann keinen Browser beim Nutzer steuern. Das geht nur clie
 | Punkt | Befund | Stand |
 |---|---|---|
 | Mandantentrennung | Jede Abfrage in `mcpWerkzeuge.js` (4), `mcp/weitere.js` (6), `mcp/mietspiegel.js` (2), `mcp/visuell.js` (1) filtert auf `user_id`. In `agentWerkzeuge.js` ohne Nutzerfilter nur die öffentliche Planliste. In `mcp/dokumente.js` drei Abfragen nur mit Server-ID (`mcp_einlesen` nach eigener Anlage, Aufräumen nach Alter), in `mcp/integrationen.js` eine auf `users.id` des Aufrufers. Live mit zweitem Testkonto: fremdes Objekt weder lesbar noch änderbar (`mcp-werkzeuge-pruefen --live`, `mcp-pruefen --live`). | umgesetzt und getestet |
-| Rückfrage bei schreibenden und kostenpflichtigen Werkzeugen | Kosten: nur mit Preisansage (30 min) und `bestaetigt`. Schreiben: `bestaetigt` im Schema, Client fragt wegen `readOnlyHint false`. **Neu v6000:** bei `finanzierung_aendern`, `objekt_status_aendern` und `felder_aendern` wirkt `bestaetigt` nur nach einer gezeigten Rückfrage mit denselben Werten (30 min, Version geprüft). | umgesetzt und getestet für v6000, **teilweise** für `einlesen_uebernehmen`, `quickcheck_uebernehmen`, `integration_trennen`: dort wirkt `bestaetigt:true` auch beim ersten Aufruf (Empfehlung unten) |
+| Rückfrage bei schreibenden und kostenpflichtigen Werkzeugen | Kosten: nur mit Preisansage (30 min) und `bestaetigt`. Schreiben: `bestaetigt` im Schema, Client fragt wegen `readOnlyHint false`. **Neu v6000:** bei `finanzierung_aendern`, `objekt_status_aendern` und `felder_aendern` wirkt `bestaetigt` nur nach einer gezeigten Rückfrage mit denselben Werten (30 min, Version geprüft). | ~~umgesetzt und getestet für v6000, **teilweise** für `einlesen_uebernehmen`, `quickcheck_uebernehmen`, `integration_trennen`: dort wirkt `bestaetigt:true` auch beim ersten Aufruf (Empfehlung unten)~~ **behoben in v6020** (`7d66b3c1c`): Bestätigung zentral in `mcpWerkzeuge.aufrufen` an einen Einmal-Token aus der gezeigten Rückfrage gebunden, für alle 10 schreibenden und 2 kostenpflichtigen Werkzeuge in allen Kanälen (Claude, Hub, Alexa). Siehe Nachtrag v6020 und `BERICHT-v6020-haertung.md` |
 | Protokoll ohne Inhalte | `mcp_protokoll` (Konto, Zugang, Werkzeug, ok, Dauer), Prüfer misst die fünf Parameter. | umgesetzt und getestet |
-| Eingabevalidierung | Schemas mit `additionalProperties: false`, die Werkzeuge prüfen selbst (Bereiche, UUID, Datum). Eine allgemeine Schema-Prüfung am Server gibt es nicht. | teilweise |
+| Eingabevalidierung | Schemas mit `additionalProperties: false`, die Werkzeuge prüfen selbst (Bereiche, UUID, Datum). Eine allgemeine Schema-Prüfung am Server gibt es nicht. | ~~teilweise~~ **umgesetzt und getestet in v6020**: allgemeine Schema-Prüfung am Server vor jeder Ausführung (`services/mcp/schemaPruefen.js`), `isError` mit `ungueltige_argumente` |
 | Schutz vor Überschreiben | `felder_aendern` zeigt alt → neu und überschreibt erst nach Bestätigung genau dieser Rückfrage (Gegenprobe im Prüfer). Schreiben in v6000 nur bei unveränderter Version und nie in Kundenständen. | umgesetzt und getestet |
 | Prompt Injection | Regel 13 in `initialize`, Dokumente-Strang mit eigenem Filter für Befehlsmuster in gelesenen Texten (`mcp/dokumente.js` Z. 183), Hub-Antworten nur als Text und pseudonymisiert. | umgesetzt (Regel), Wirkung im Modell nicht messbar |
 | Ratenbegrenzung je Zugang | 120 Aufrufe je Minute je Zugang (`routes/mcpServer.js rateOk`), Registrierung 30 je Stunde, Token 60 je Minute je IP. | vorhanden, unverändert |
@@ -190,9 +190,9 @@ Ausgeliefert nachgemessen: `https://app.staging.dealpilot.immo/` lädt `help.js?
 ## 20 · Offene Punkte, Einschränkungen, nötige Freigaben, Empfehlungen
 
 **Offene Punkte**
-1. Bestätigung allgemein an die gezeigte Rückfrage binden (wie v6000) für alle schreibenden Werkzeuge in `mcpWerkzeuge.aufrufen`, nicht je Modul. Betroffen heute: `einlesen_uebernehmen`, `quickcheck_uebernehmen`, `integration_trennen`, `objekt_anlegen`, `vorgaben_setzen`.
-2. Allgemeine Schema-Prüfung der Argumente am Server (unbekannte Felder, Typen) vor dem Werkzeug.
-3. Werkzeuge der anderen Stränge in die Pflege aufnehmen (Wann nehmen, Wann nicht), dann GELB im Prüfer zu ROT machen.
+1. ~~Bestätigung allgemein an die gezeigte Rückfrage binden (wie v6000) für alle schreibenden Werkzeuge in `mcpWerkzeuge.aufrufen`, nicht je Modul. Betroffen heute: `einlesen_uebernehmen`, `quickcheck_uebernehmen`, `integration_trennen`, `objekt_anlegen`, `vorgaben_setzen`.~~ **Erledigt in v6020.**
+2. ~~Allgemeine Schema-Prüfung der Argumente am Server (unbekannte Felder, Typen) vor dem Werkzeug.~~ **Erledigt in v6020.**
+3. ~~Werkzeuge der anderen Stränge in die Pflege aufnehmen (Wann nehmen, Wann nicht), dann GELB im Prüfer zu ROT machen.~~ **Erledigt in v6020** (Prüfer ROT statt GELB).
 4. Kandidaten aus der Matrix: Marktzinsen lesen, Support-Ticket aus Claude, weitere Darlehen ändern, Partnersicht.
 5. Rückfragen der v6000-Werkzeuge liegen im Speicher des Backends: nach einem Neustart fragt das Werkzeug noch einmal (sichere Richtung).
 6. Strangeigene offene Punkte: siehe Einzelberichte.
@@ -210,4 +210,16 @@ Ausgeliefert nachgemessen: `https://app.staging.dealpilot.immo/` lädt `help.js?
 
 **Empfehlungen**
 - Nach dem Prod-Rollout in Claude einmal je Bereich echt nachfragen (Mietspiegel Bielefeld, Steckbrief, Hochladen, ViVi einrichten, Darlehen ändern mit Rückfrage).
-- Punkt 1 der offenen Punkte vor dem ersten Kunden umsetzen.
+- ~~Punkt 1 der offenen Punkte vor dem ersten Kunden umsetzen.~~ Umgesetzt in v6020.
+
+## Nachtrag v6020 · Sicherheit: Befund Bestätigung behoben (03.12.2026)
+
+Commit `7d66b3c1c`, auf Staging gebaut (`SERVER_VERSION 6020`), Prod nicht angefasst. Einzelbericht: `BERICHT-v6020-haertung.md`.
+
+- **Befund behoben:** `bestaetigt:true` wirkt bei keinem schreibenden oder kostenpflichtigen Werkzeug mehr beim ersten Aufruf. Zentral in `mcpWerkzeuge.aufrufen` (`services/mcp/bestaetigung.js`): erster Aufruf liefert `bestaetigung_noetig`, `frage`, `vorschau` und `naechster_aufruf` mit Einmal-Token `bestaetigung`; der Token ist je Nutzer und Kanal/Zugang an Werkzeug und Argument-Hash gebunden, 30 Minuten gültig, einmal verwendbar. Kosten: Token nur aus der Preisansage, an genau diese gebunden. Gilt für Claude, Hub und Alexa gleich (das eigene Tor in `mcpKanal` ist entfallen).
+- **Zusätzlich gefunden und behoben:** `felder_aendern` schrieb leere Felder ohne Rückfrage. Jetzt nur geprüft (`ctx.nurPruefen`), geschrieben wird nach dem Ja genau das Geprüfte; `objekt_anlegen` ebenso (`wuerde_anlegen`).
+- **Schema-Prüfung am Server** für alle Werkzeuge vor der Ausführung (`services/mcp/schemaPruefen.js`).
+- **Werkzeugpflege** für `marktmiete` und die 15 Werkzeuge v5960 bis v5990, `mcp-werkzeuge-pruefen` GELB → ROT.
+- **Prüfer:** neu `tools/mcp-bestaetigung-pruefen.mjs` (61 Punkte ohne Datenbank, 83 mit `--live`); alle MCP-Prüfer, `hub-dp`, `alexa`, `vorschau`, `buster-ebenen`, `ki-deckel` grün, ohne Datenbank und live gegen Staging (Tabelle im Einzelbericht).
+- **Grenze:** In Claude sieht das Modell den Token; er beweist die gezeigte Rückfrage und unveränderte Argumente, die menschliche Zustimmung bleibt beim Client (Freigabe je Werkzeugaufruf). Im Hub und bei Alexa erreicht der Token das Modell nicht.
+- **Hub:** Vertrag `Dateien/Makler-Hub/Hub-nach-DealPilot.md` Abschnitt 5 um `bestaetigung` ergänzt; `naechster_aufruf` unverändert zurückschicken genügt weiter.
