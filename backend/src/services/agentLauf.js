@@ -392,8 +392,7 @@ async function laufen(frage, ctx, opts) {
           if (e && e.mehrdeutig) {
             ergebnis = { ok: false, rueckfrage: true, kandidaten: e.mehrdeutig,
               grund: e.grund || undefined,
-              hinweis: 'Mehrere Objekte passen. Zeige dem Nutzer die nummerierte '
-                     + 'Liste und frage, welches er meint. NICHTS ausfuehren.' };
+              hinweis: require('./agentWerkzeuge').HINWEIS_RUECKFRAGE };   /* v5950 */
           } else {
             ergebnis = { fehler: String(e.message || e) };
           }

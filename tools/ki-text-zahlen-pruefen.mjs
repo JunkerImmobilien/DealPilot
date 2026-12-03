@@ -174,5 +174,34 @@ console.log('9) v3326 · kein Score in Wert & Verlauf (Marcel 12.11.2026)');
   ok(/delete h\.deal_score/.test(ui), 'ui.js _dpLoadVerlauf streicht deal_score aus dem Verlauf');
 }
 
+console.log('10) v5950 · Kaufpreis je m² aus dem Marktkontext nicht als Miete (Bericht 90, Am Markt 9, 03.12.2026)');
+{
+  const pk = { ref: { purchase_price: 132000, wert_stufe: 2 }, valuation: { market_value: { estimated: 150000 } },
+    marktkontext: { radiusKm: 5, basis_median_sqm: 1500.1, basis_n: 91,
+      vermietung: { vermietet_median_sqm: 1411.84, vermietet_n: 25, frei_median_sqm: 1560.05, frei_n: 66, abschlag_pct: -9.5 } } };
+  const Fk = K.textFakten(pk);
+  ok(Fk.kauf_qm.length === 3 && Fk.kauf_qm.some((k) => k.wert === 1411.84 && /Kaufpreisniveau vermieteter Wohnungen/.test(k.name)), 'Fakten: drei Kaufpreisniveaus, 1.411,84 = vermietete Wohnungen');
+  ok(/KAUF-Angebotspreise je Quadratmeter Wohnfläche, KEINE Mieten/.test(K.faktenAnweisung(Fk)) && /1\.411,84 €\/m²/.test(K.faktenAnweisung(Fk)), 'Prompt-Anweisung nennt die Zahl als Kaufpreis');
+  const echt = 'Das Mietniveau für vergleichbare Bestandswohnungen wird mit 1.411,84 Euro je Quadratmeter bei 25 vermieteten Wohnungen dokumentiert.';
+  ok(K.pruefeText(echt, Fk).some((x) => x.art === 'kaufpreis_als_miete'), 'echter Satz aus Bericht 90 -> Befund');
+  ok(K.pruefeText('Die Miete vermieteter Wohnungen liegt bei 1.412 € je m².', Fk).some((x) => x.art === 'kaufpreis_als_miete'), 'gerundet (1.412) -> Befund');
+  ok(!K.pruefeText('Das Kaufpreisniveau vermieteter Wohnungen liegt bei 1.411,84 €/m², freie Wohnungen bei 1.560,05 €/m².', Fk).length, 'richtig benannt -> kein Befund');
+  ok(!K.pruefeText('Die Marktmiete liegt bei 6,20 €/m², vermietete Wohnungen werden für 1.411,84 €/m² angeboten.', Fk).some((x) => x.art === 'kaufpreis_als_miete'), 'Miete und angebotener Kaufpreis in einem Satz -> kein Befund');
+  ok(!K.pruefeText('Die Marktmiete liegt bei 6,20 €/m².', Fk).length, 'echte Miete -> kein Befund');
+  ok(!K.pruefeText('Die vermieteten Wohnungen kosten 1.411,84 €/m².', Fk).some((x) => x.art === 'kaufpreis_als_miete'), '„vermieteten“ ist kein Mietwort -> kein Befund');
+  ok(K.textFakten({ marktkontext: { segment: 'gewerbe', kauf: { klasse_median_sqm: 2100 }, miete: { klasse_median_sqm: 9.5 } } }).kauf_qm.length === 1, 'Gewerbe: Kauf-Klasse zählt, Gewerbemiete nicht');
+  ok(!K.pruefeText(fx.report_md, Object.assign({}, K.textFakten(fx.payload), { kauf_qm: [{ wert: 1500, name: 'x' }] })).some((x) => x.art === 'kaufpreis_als_miete'), 'Bericht 330 (echter Text, mit Kaufpreisniveau 1.500): kein Fehlalarm');
+  const src = fs.readFileSync(RGS, 'utf8');
+  ok(/Kaufpreisniveau \(Kauf-Angebotspreise je m2 Wohnflaeche, KEINE Miete\): vermietete Wohnungen/.test(src) && !/vermietete Wohnungen liegen bei/.test(src), 'Faktenzeile im KI-Auftrag benennt Kaufpreise (keine nackte Zahl mehr)');
+  const oai = fs.readFileSync(path.join(W, 'backend', 'src', 'services', 'openaiService.js'), 'utf8');
+  const alt = '## Lage\nDie Lage ist gut. ' + echt + ' Die Marktmiete liegt bei 6,20 €/m².';
+  const g = K.ohneKaufpreisAlsMiete(alt, pk.marktkontext);
+  ok(g.entfernt.length === 1 && g.text.indexOf('1.411,84') < 0 && /Die Lage ist gut\./.test(g.text) && /6,20/.test(g.text), 'gespeicherter Bericht: falscher Satz beim Lesen entfernt, Rest bleibt');
+  ok(K.ohneKaufpreisAlsMiete(alt, null).text === alt, 'ohne Marktkontext bleibt der Text unverändert');
+  const api = fs.readFileSync(path.join(W, 'marktbericht', 'backend', 'src', 'routes', 'api.js'), 'utf8');
+  ok(api.indexOf('ohneKaufpreisAlsMiete(r.report_md, data && data.marktkontext)') >= 0, 'GET /reports/one gibt den bereinigten Text aus (App-Ansicht, Profi-PDF, Claude)');
+  ok(/KAUFPREISNIVEAU VERMIETET GEGEN FREI/.test(oai) && !/'- VERMIETET GEGEN FREI: vermietet '/.test(oai), 'Pilot-Analyse-Auftrag ebenso');
+}
+
 console.log((fehler ? 'ROT' : 'GRUEN') + ': ' + (n - fehler) + '/' + n);
 process.exit(fehler ? 1 : 0);

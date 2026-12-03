@@ -15,7 +15,8 @@ import { bwkAnsaetze } from '../lib/immowertv.js';   /* v2186 */
 import * as Jahreswerte from '../services/JahreswerteService.js';   /* v3021 */
 import { oeffentlich as abschlagOeffentlich, RECHERCHE as ABSCHLAG_RECHERCHE, aktive as abschlagAktive } from '../lib/angebot_abschlag.js';   /* v3021 */
 import { jahreswerteRegister, jahreswerteStatus } from '../lib/jahreswerte.js';   /* v3021 */
-import { angebotswertAusVerlauf } from '../lib/angebotswert_ausgabe.js';   /* v5450a2 */
+import { angebotswertAusVerlauf } from '../lib/angebotswert_ausgabe.js';
+import { ohneKaufpreisAlsMiete } from '../lib/ki_text_pruefung.js';   /* v5950 */   /* v5450a2 */
 import { indexreihen } from '../lib/indexreihen.js';                             /* v3026 */
 import { mietspiegelFuer } from '../lib/mietspiegel/verzeichnis.js';              /* v3250 */
 import { mietspiegelMitWerten } from '../lib/mietspiegel/werte.js';               /* v3255 */
@@ -1607,7 +1608,10 @@ router.get('/reports/one', async (req, res) => {
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
     /* v5340e4 · gespeicherte Berichte zeigen den Erbbaurecht-Rechenweg aus ihren teile/annahmen (kein neuer Abruf) */
     try { rechenwegAnhaengen(data); } catch (e) { /* Bericht bleibt wie gespeichert */ }
-    res.json({ data: data, report_md: r.report_md, ai_mode: r.ai_mode, report_id: r.id, _replay: true });
+    /* v5950 · ein gespeicherter Text, der einen Kaufpreis je m² „Miete“ nennt (Bericht 90), wird ohne diesen Satz ausgegeben */
+    let md = r.report_md;
+    try { md = ohneKaufpreisAlsMiete(r.report_md, data && data.marktkontext).text; } catch (e) { md = r.report_md; }
+    res.json({ data: data, report_md: md, ai_mode: r.ai_mode, report_id: r.id, _replay: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 

@@ -459,6 +459,62 @@ console.log('A  Belege und Unterlagen: Häkchen, Posten, Summen, Platzhalter (er
   POOL._q = async () => { throw new Error('keine Datenbank in Teil A'); };
 }
 
+/* ── A · v5950 Rückfrage bei doppelter Adresse und Kaufpreisniveau (erfundene Daten, Datenbank nachgebaut) ── */
+console.log('A  v5950 Objektauswahl: Objektnummer, Status, Datum, Unterschiede · Kaufpreisniveau nicht als Miete');
+{
+  const MARKT = require(B('services/telegramMarktService.js'));
+  const altBerichte = MARKT.berichte;
+  const ID1 = 'aaaaaaaa-1111-4111-8111-000000000001', ID2 = 'aaaaaaaa-1111-4111-8111-000000000002', ID3 = 'aaaaaaaa-1111-4111-8111-000000000003';
+  const ZEILEN = [
+    { id: ID1, seq_no: '2026-1001', created_at: '2026-07-07T09:00:00Z', updated_at: '2026-10-27T21:00:00Z',
+      data: { str: 'Musterweg', hnr: '3', plz: '12345', ort: 'Beispielstadt', objart: 'ETW', kp: '132000', wfl: '118', baujahr: '1998', _deal_lost: true } },
+    { id: ID2, seq_no: '2026-1007', created_at: '2026-09-04T19:00:00Z', updated_at: '2026-12-03T12:00:00Z',
+      data: { str: 'Musterweg', hnr: '3', plz: '12345', ort: 'Beispielstadt', objart: 'ETW', kp: '132000', wfl: '118', baujahr: '1998', _deal_won: true } },
+    { id: ID3, seq_no: '2026-1010', created_at: '2026-10-01T08:00:00Z', updated_at: '2026-10-02T08:00:00Z',
+      data: { str: 'Andere Gasse', hnr: '1', plz: '12345', ort: 'Beispielstadt', objart: 'MFH', kp: '450000', wfl: '320' } }];
+  MARKT.berichte = async (uid, oid) => ({ ok: true, berichte: oid === ID1 ? [{ report_id: 1 }, { report_id: 2 }] : [] });
+  POOL._q = async (sql, args) => {
+    if (/id = ANY\(\$2::uuid\[\]\)/.test(sql)) return { rows: ZEILEN.filter((z) => args[1].indexOf(z.id) >= 0) };
+    if (/FROM objects WHERE user_id = \$1 AND id = \$2/.test(sql)) return { rows: ZEILEN.filter((z) => z.id === args[1]) };
+    if (/FROM objects/.test(sql) && /user_id = \$1/.test(sql)) return { rows: ZEILEN };
+    return { rowCount: 0, rows: [] };
+  };
+  const D = require(B('services/telegramDialogService.js'));
+  ok(D.objektSteckbrief(ZEILEN[0]).status_text === 'Verloren' && D.objektSteckbrief(ZEILEN[1]).status_text === 'Gewonnen, im Bestand'
+    && D.objektSteckbrief(ZEILEN[2]).status_text === 'In Prüfung (Ankauf)', 'Status mit den Worten der App: Verloren, Gewonnen im Bestand, In Prüfung (Ankauf)');
+  ok(D.objektSteckbrief(ZEILEN[0]).objektnummer === '2026-1001' && D.objektSteckbrief(ZEILEN[0]).angelegt_am === '07.07.2026' && D.objektSteckbrief(ZEILEN[0]).baujahr === '1998',
+    'Objektnummer aus seq_no, angelegt am deutsch, Baujahr ohne Tausenderpunkt');
+  const kand = await BOT.kandidatenListe({ userId: 'u1' }, [ID1, ID2]);
+  ok(kand.length === 2 && kand[0].nummer === 1 && kand[0].id === ID1 && kand[0].objektnummer === '2026-1001' && kand[1].objektnummer === '2026-1007', 'Kandidaten mit laufender Nummer, id und Objektnummer');
+  ok(/Status Verloren/.test(kand[0].unterscheidet_sich_in) && /Status Gewonnen, im Bestand/.test(kand[1].unterscheidet_sich_in)
+    && /Anzahl Marktberichte 2/.test(kand[0].unterscheidet_sich_in) && /angelegt am 07\.07\.2026/.test(kand[0].unterscheidet_sich_in)
+    && !/Kaufpreis|Wohnfläche|Baujahr/.test(kand[0].unterscheidet_sich_in), 'unterscheidet_sich_in nennt nur die verschiedenen Felder (Status, Marktberichte, Datum), nicht Kaufpreis/Fläche/Baujahr');
+  const gleich = D.unterschiedeSetzen([{ a: 1 }, { a: 1 }]);
+  ok(/vermutlich doppelt angelegt/.test(gleich[0].unterscheidet_sich_in), 'völlig gleiche Kandidaten: „vermutlich doppelt angelegt“');
+  const ctxM = { user_id: 'u1', zugang_id: 33, role: 'user', zustand: {}, dokumente_lesen: false };
+  const r = (await S._bearbeiten({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'objekt_schnellblick', arguments: { adresse: 'Musterweg 3, Beispielstadt' } } }, ctxM, 'https://x')).result;
+  let j = null; try { j = JSON.parse(r.content[0].text); } catch (e) { j = null; }
+  ok(j && j.rueckfrage === true && j.kandidaten && j.kandidaten.length === 2 && j.kandidaten.every((k) => k.objektnummer && k.status_text && k.angelegt_am && k.id && k.unterscheidet_sich_in),
+    'Claude: doppelte Adresse -> Rückfrage, jeder Kandidat mit Objektnummer, Status, angelegt am, id, Unterschied');
+  ok(j && /OBJEKTNUMMER/.test(j.hinweis) && /Nie nur eine laufende Nummer/.test(j.hinweis), 'Hinweis an Claude: Objektnummer und Unterschiede nennen, nie nur „Objekt 2“');
+  ok(BOT.HINWEIS_RUECKFRAGE && !/[–;]/.test(BOT.HINWEIS_RUECKFRAGE) && /HINWEIS_RUECKFRAGE/.test(fs.readFileSync(B('services/agentLauf.js'), 'utf8')), 'Telegram-Agent nutzt denselben Hinweis, Text ohne Gedankenstrich und Semikolon');
+  const ol = await BOT.WERKZEUGE.find((w) => w.name === 'objekte_liste').fn({ userId: 'u1' }, {});
+  const o1 = ol.objekte.find((o) => o.id === ID1), o3 = ol.objekte.find((o) => o.id === ID3);
+  ok(o1 && o1.objektnummer === '2026-1001' && o1.status_text === 'Verloren' && o1.angelegt_am && o1.objektart === 'ETW' && o1.wohnflaeche_m2 === 118, 'objekte_liste: Objektnummer, Status, Datum, Objektart, Wohnfläche je Objekt');
+  ok(o1 && o1.unterscheidet_sich_in && o1.gleiche_adresse_wie && o1.gleiche_adresse_wie[0] === '2026-1007' && o3 && !o3.unterscheidet_sich_in, 'objekte_liste: gleiche Adresse mit Unterschieden und Verweis, Einzelobjekt ohne');
+  ok(/Objektnummer/.test(BOT.WERKZEUGE.find((w) => w.name === 'objekte_liste').beschreibung) && /Objektnummer/.test(ol.hinweis), 'Werkzeugbeschreibung und Hinweis verlangen die Objektnummer');
+  const tu = fs.readFileSync(B('services/telegramUnterlagenService.js'), 'utf8');
+  ok(/unterschiedeSetzen\(g\.kandidaten/.test(tu) && /' · Nr\. ' \+ h\(x\.seq\)/.test(tu), 'Telegram-Unterlagen: Rückfrage mit Objektnummer und Unterschied, Liste mit Nr. und Status');
+  /* Kaufpreisniveau: die Zahlen des Berichts tragen ihren Namen */
+  const z = BOT._berichtZahlen({ data: { valuation: { market_value: { estimated: 150000 } }, rent: { median_per_sqm: 6.2 },
+    marktkontext: { basis_median_sqm: 1500.1, basis_n: 91, vermietung: { vermietet_median_sqm: 1411.84, vermietet_n: 25, frei_median_sqm: 1560.05, frei_n: 66, abschlag_pct: -9.5 } } } });
+  ok(z && z.kaufpreisniveau_eur_qm && z.kaufpreisniveau_eur_qm.vermietete_wohnungen === (1411.84).toLocaleString('de-DE') && /keine Miete/.test(z.kaufpreisniveau_eur_qm.bedeutung)
+    && z.marktmiete_median_eur_qm === (6.2).toLocaleString('de-DE'), 'Bericht an Claude: 1.411,84 €/m² heißt Kaufpreisniveau vermieteter Wohnungen, Miete getrennt');
+  ok(!/[–;]/.test(z.kaufpreisniveau_eur_qm.bedeutung), 'Bedeutungstext ohne Gedankenstrich und Semikolon');
+  MARKT.berichte = altBerichte;
+  POOL._q = async () => { throw new Error('keine Datenbank in Teil A'); };
+}
+
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {
   const server = (process.argv.find((a) => a.startsWith('--server=')) || '--server=root@116.203.214.11').slice(9);

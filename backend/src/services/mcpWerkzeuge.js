@@ -855,7 +855,7 @@ async function aufrufen(zugang, name, args, basis) {
   } catch (e) {
     if (e && e.mehrdeutig) {
       ergebnis = { ok: false, rueckfrage: true, kandidaten: e.mehrdeutig, grund: e.grund || undefined,
-        hinweis: 'Mehrere Objekte passen. Zeige die nummerierte Liste und frag, welches gemeint ist. Nichts ausgeführt.' };
+        hinweis: bot().HINWEIS_RUECKFRAGE };   /* v5950 */
     } else {
       return { fehler: true, ergebnis: { fehler: String((e && e.message) || e).slice(0, 400) }, ctx: ctx };
     }
