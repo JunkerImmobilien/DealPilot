@@ -838,6 +838,16 @@
 
     /* v5400d1 · was das bisherige PDF auf der Ergebnisseite zeigte und hier fehlte (gestaltung-nimmt-funktion-mit):
        Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
+    function appScore() {
+      var hat = false;
+      try {   /* wie die Kopfzeile (calc.js): Investor-Score nur bei vollem Merkmal, Free hat 'demo' */
+        var pr = window.DealPilotConfig && DealPilotConfig.pricing;
+        hat = !!(pr && (typeof pr.hasFullFeature === 'function' ? pr.hasFullFeature('deal_score_v2') : pr.hasFeature('deal_score_v2')));
+      } catch (e) {}
+      if (hat && istZahl(od._ds2_score)) return { score: Math.round(Number(od._ds2_score)), name: 'Investor Deal Score' };
+      if (istZahl(od._dealpilot_score)) return { score: Math.round(Number(od._dealpilot_score)), name: 'DealPilot Score' };
+      return null;   /* kein gespeicherter App-Score (z. B. unter 70 % der Kennzahlen) = keine Zeile, nie der Marktbericht-Score */
+    }
     function ergZusatz() {
       var mvE = (p.valuation && p.valuation.market_value) || {}, out = [];
       var kv2 = [];
@@ -846,10 +856,13 @@
         + (istZahl(mvE.input_filled) && istZahl(mvE.input_total) ? ' · ' + mvE.input_filled + ' von ' + mvE.input_total + ' Objektangaben' : '')]);
       var em = p.erbbaurecht_mpi;
       if (em && em.ok && istZahl(em.erbbaurechtswert) && istZahl(mvE.estimated)) kv2.push(['Marktpreisindikation', 'für Volleigentum ' + eur(mvE.estimated) + ', im Erbbaurecht ' + eur(em.erbbaurechtswert) + (em.vorlaeufig ? ' (vorläufig)' : '')]);
-      var ds = p.deal_score || {};
-      if (istZahl(ds.score)) {
-        var wort = ''; try { wort = window.ScoreTier ? ScoreTier.stufe(Number(ds.score)).wort : ''; } catch (e) {}
-        kv2.push(['Deal-Score', zahl(ds.score, 0) + ' von 100' + (wort ? ', ' + wort : '')]);
+      /* v5820 · der Bericht zeigt den Score der APP, nicht p.deal_score (eigener ScoringService des Marktberichts, seit v3326
+         sonst nirgends mehr gezeigt). Gemessen Testreihe A 03.12.: Bericht 76, App 30 (DealPilot Score) bzw. 49 (Investor).
+         Gespeichert am Objekt beim Speichern (storage.js: _ds2_score / _dealpilot_score), Plan wie die Objektkarte. */
+      var sc = appScore();
+      if (sc) {
+        var wort = ''; try { wort = window.ScoreTier ? ScoreTier.stufe(sc.score).wort : ''; } catch (e) {}
+        kv2.push([sc.name, zahl(sc.score, 0) + ' von 100' + (wort ? ', ' + wort : '')]);
       }
       if (kv2.length) out.push('<div class="kv" style="margin-top:4mm">' + kv2.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span></div>'; }).join('') + '</div>');
       var pl = Array.isArray(p.plausibilitaet) ? p.plausibilitaet.filter(Boolean) : [];
