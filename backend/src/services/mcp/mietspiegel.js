@@ -149,6 +149,7 @@ function _wohnung(s, wfl) {
       mietpreisbremse_gilt: z.bremse_gilt, neubau: !!z.neubau, bedingung: z.bedingung || null, warnung: z.warnung || null,
       texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null };
   }
+  if (w && !(w.mittel > 0) && (w.hinweise || []).length) out.kein_wert_grund = w.hinweise;
   if (s.werte_ende_text) out.tabellenende = s.werte_ende_text;
   if (s.haus_ausgeschlossen) out.haus_ausgeschlossen = s.haus_hinweis || 'Der Mietspiegel gilt nicht für Häuser dieser Art.';
   if (s.vergleich_fehler) out.fehler = s.vergleich_fehler;
@@ -198,7 +199,11 @@ function _fehlend(s, q, angaben) {
   if (!q.baujahr) f.push({ feld: 'baujahr', warum: 'Der Mietspiegel ordnet nach Baualter, ohne Baujahr gibt es keine Vergleichsmiete.' });
   if (!q.wfl && !q.wfl_objekt) f.push({ feld: 'wohnflaeche', warum: 'Der Mietspiegel ordnet nach Wohnungsgröße, ohne Wohnfläche gibt es keine Vergleichsmiete.' });
   if (s.lage_fehlt) f.push({ feld: 'lage oder strasse + hnr', warum: s.lage_fehlt });
-  else if (s.auswahl && (s.auswahl.lage || []).length > 1 && !angaben.lage && !s.lage_wahl) f.push({ feld: 'lage', warum: 'Wohnlage laut Mietspiegel nicht angegeben, gerechnet mit dem Standard des Dokuments (' + ((s.auswahl.lage.find((x) => x.standard) || {}).label || 'Standard') + ').' });
+  else if (s.auswahl && (s.auswahl.lage || []).length > 1 && !angaben.lage && !s.lage_wahl) {
+    const std = s.auswahl.lage.find((x) => x.standard);
+    f.push({ feld: 'lage', warum: std ? 'Wohnlage laut Mietspiegel nicht angegeben, gerechnet mit dem Standard des Dokuments (' + std.label + ').'
+      : 'Wohnlage laut Mietspiegel nicht angegeben. Der Mietspiegel unterscheidet sie und hat keinen Standard, ohne Angabe gibt es keinen Wert (Auswahl unter auswahl.lage).' });
+  }
   if (s.auswahl && (s.auswahl.ausstattung || []).length > 1 && !angaben.ausstattung) f.push({ feld: 'ausstattung', warum: 'Ausstattung laut Mietspiegel nicht angegeben, gerechnet mit dem Standard des Dokuments.' });
   if (s.auswahl && (s.auswahl.merkmale || []).length && !angaben.merkmale) f.push({ feld: 'merkmale', warum: 'Keine Zu- oder Abschlagsmerkmale angegeben, die Liste steht unter auswahl.zu_abschlaege.' });
   if (!angaben.objektart) f.push({ feld: 'objektart', warum: 'Für Häuser gelten eigene Regeln des Mietspiegels (Zuschlag, Orientierung oder ausgeschlossen).' });
@@ -239,6 +244,7 @@ function _md(e) {
     if (w0.ortsuebliche_vergleichsmiete && w0.ortsuebliche_vergleichsmiete.herkunft) { L.push('**Herkunft:** ' + w0.ortsuebliche_vergleichsmiete.herkunft); L.push(''); }
     if (w0.potenzielle_miete && (w0.potenzielle_miete.texte || []).length) { L.push('**Mögliche Miete (Orientierung, keine Rechtsberatung):**'); w0.potenzielle_miete.texte.forEach((t) => L.push('- ' + t)); L.push(''); }
     if (w0.tabellenende) { L.push('**Ende der Tabelle:** ' + w0.tabellenende); L.push(''); }
+    if (w0.kein_wert_grund) { L.push('**Kein Wert, weil:** ' + w0.kein_wert_grund.join(' ')); L.push(''); }
   }
   if (e.ist_miete) { L.push('**Ist-Miete (Bestand):** ' + _eur(e.ist_miete.eur_qm) + ' €/m² (' + e.ist_miete.herkunft + ')'); L.push(''); }
   if (e.ort && e.ort.mietpreisbremse) L.push('**Mietpreisbremse:** ' + (e.ort.mietpreisbremse.text || (e.ort.mietpreisbremse.gilt ? 'gilt' : 'gilt nicht')));
