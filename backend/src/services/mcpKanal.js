@@ -109,7 +109,8 @@ function _frage(w, name, args) {
   const titel = (w && (w.titel || w.name)) || name;
   const k = _kurz(name, args);
   const teil = k && k !== name ? k.slice(name.length + 2) : '';
-  return 'Soll ich das so in DealPilot ausführen: ' + String(titel).replace(/_/g, ' ') + (teil ? ' (' + teil + ')' : '') + '?';
+  const t = String(titel).replace(/_/g, ' ');
+  return 'Soll ich das so in DealPilot ausführen: ' + t.charAt(0).toUpperCase() + t.slice(1) + (teil ? ' (' + teil + ')' : '') + '?';
 }
 
 const _eigene = new Map();
