@@ -54,7 +54,7 @@ Testseite: iframe auf staging.dealpilot.immo (die auf Staging erlaubte Test-Elte
 
 | | Prod vorher (520 px) | Staging dc-3, 520 px | Staging dc-3, 358 px |
 |---|---:|---:|---:|
-| Rahmenhöhe Vorderseite | 891 px | 581 px | 639 px |
+| Rahmenhöhe Vorderseite | 891 px | 581 px, nach Nachtrag 3a 555 px | 639 px, nach 3a 604 px |
 | Reiter da | ja | ja | ja |
 | Vorbelegung | 150.000 / 950, PLZ leer | 12345, ETW, 150.000, 950, 1975, 75 m² | dieselbe |
 | Ein Klick „Deal prüfen“ (oben) | springt ins PLZ-Feld | Score 87 „Sehr gut“, +226 € Cashflow | Score 87 „Sehr gut“ |
