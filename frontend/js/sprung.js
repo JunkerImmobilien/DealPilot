@@ -121,7 +121,14 @@
         }
         /* v5990 · &feld=<Element-ID> in den Einstellungen (z. B. pk-vivi-host, dp-telegram-host): die Karten hängen
            sich nach showSettings selbst ein, deshalb kurz warten und dann hinscrollen */
-        if (s.feld) { await warte(1200); feldZeigen(s.feld); }
+        if (s.feld) {
+          await warte(1200);
+          if (feldZeigen(s.feld)) {
+            /* v5990a · gemessen 03.12.: die ViVi-Karte ist 2.341 px hoch, mittig gescrollt lag ihr Kopf 617 px über dem Rand */
+            await warte(700);
+            try { document.getElementById(s.feld).scrollIntoView({ block: 'start' }); } catch (eS) {}
+          }
+        }
         return;
       }
       if (s.obj) {
