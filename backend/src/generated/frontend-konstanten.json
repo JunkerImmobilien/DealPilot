@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-03T12:06:50.969Z",
+ "erzeugt_am": "2026-12-03T12:25:59.732Z",
  "quellen": {
   "voice-import": "b034c89b8920e501",
   "objektart-felder": "46e254960c4dab16",
   "storage": "41b734c7a635b735",
-  "index-html": "22243b28f057e2d5",
+  "index-html": "2ae9bc0d0cd4781f",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -4652,7 +4652,7 @@
      },
      {
       "h": "Was Claude mit DealPilot kann",
-      "text": "• Lesen: deine Objekte mit allen Daten, Kennzahlen und Score mit Teilscores, Portfolio und Rangliste, die Auswertung deiner Unterlagen, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, die Ablage, die Marktmiete an einem Ort, ViVi-Daten (wenn verknüpft) und die Hilfe der App.\n• Rechnen ohne Speichern: ein Schnellcheck aus Eckdaten, „Was wäre, wenn“ an einem Objekt (anderer Preis, andere Miete, anderer Zins) und die Hebel für mehr Cashflow.\n• Schreiben, nur nach deinem Ja: ein Objekt anlegen (die Objektgrenze deines Plans gilt), Felder ändern, Vorgaben setzen.\n• PDF: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Marktbericht als Profi-Bericht, Track Record und Bankexport. Claude gibt dir einen Link, er gilt 15 Minuten.\n• Nicht dabei: Löschen jeder Art.\n\nBeispiele: „Zeig mir meine Objekte mit Score.“, „Was bringt eine Tilgung von 1 statt 2 Prozent bei Objekt 3?“, „Mach mir die Bankfassung als PDF.“, „Welche Belege liegen für 2026 in der Ablage?“\n\nFehlt für eine Rechnung eine Angabe, etwa die nicht umlagefähigen Kosten beim Schnellcheck, nennt Claude keinen Score, sondern fragt nach. Angenommen wird nichts."
+      "text": "• Lesen: deine Objekte mit allen Daten, Kennzahlen und Score mit Teilscores, Portfolio und Rangliste, die Auswertung deiner Unterlagen, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, die Ablage, die Marktmiete an einem Ort, ViVi-Daten (wenn verknüpft) und die Hilfe der App.\n• Rechnen ohne Speichern: ein Schnellcheck aus Eckdaten, „Was wäre, wenn“ an einem Objekt (anderer Preis, andere Miete, anderer Zins) und die Hebel für mehr Cashflow.\n• Schreiben, nur nach deinem Ja: ein Objekt anlegen (die Objektgrenze deines Plans gilt), Felder ändern, Vorgaben setzen.\n• PDF: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Marktbericht als Profi-Bericht, Track Record und Bankexport. Claude gibt dir einen Link, er gilt 15 Minuten.\n• Hub: Hast du zusätzlich einen Hub gebucht (zum Beispiel den Makler-Hub) und mit deinem DealPilot-Konto verknüpft, kommen dessen Werkzeuge (Termine, Aufgaben, Mails, Ablage) im selben Connector dazu. Was du dort nutzen kannst, richtet sich nach deinem Paket im Hub. Die Hub-Werkzeuge bekommt nur das Konto, das die Verknüpfung gemacht hat, Mitarbeiter im Hub nicht.\n• Nicht dabei: Löschen jeder Art. Dateien deiner Ablage gibt DealPilot nicht an Claude heraus, du öffnest sie in DealPilot.\n\nBeispiele: „Zeig mir meine Objekte mit Score.“, „Was bringt eine Tilgung von 1 statt 2 Prozent bei Objekt 3?“, „Mach mir die Bankfassung als PDF.“, „Welche Belege liegen für 2026 in der Ablage?“\n\nFehlt für eine Rechnung eine Angabe, etwa die nicht umlagefähigen Kosten beim Schnellcheck, nennt Claude keinen Score, sondern fragt nach. Angenommen wird nichts."
      },
      {
       "h": "Was Kontingent kostet",
@@ -4664,7 +4664,7 @@
      },
      {
       "h": "Datenschutz",
-      "text": "Claude sieht nur dein Konto, nie fremde Objekte. Jeder Aufruf wird protokolliert (wer, welches Werkzeug, wann), ohne Inhalte.\n\nWas Claude über den Connector abfragt, verarbeitet Anthropic, der Anbieter von Claude, unter deinem Claude-Konto und nach dessen Bedingungen. Verbinde den Connector deshalb nur, wenn du damit einverstanden bist, dass deine Objektdaten dorthin gehen. Mit „Trennen“ beendest du das jederzeit."
+      "text": "Claude sieht nur dein Konto, nie fremde Objekte. Jeder Aufruf wird protokolliert (wer, welches Werkzeug, wann), ohne Inhalte.\n\nPersonenbezogene Daten wie Namen, Mailadressen, Telefonnummern, Bankdaten, Anschriften Dritter und Geburtsdaten werden vor der Übergabe an Claude durch Platzhalter wie [Name 1] ersetzt und erst beim Ausführen in DealPilot bzw. im Hub wieder eingesetzt. Claude sieht also „Hallo [Name 1]“, die Mail geht mit dem richtigen Namen hinaus. Fragen dazu an info@dealpilot.immo.\n\nWas Claude über den Connector abfragt, verarbeitet Anthropic, der Anbieter von Claude, unter deinem Claude-Konto und nach dessen Bedingungen. Verbinde den Connector deshalb nur, wenn du damit einverstanden bist, dass deine Objektdaten dorthin gehen. Mit „Trennen“ beendest du das jederzeit."
      }
     ]
    },
@@ -5872,7 +5872,7 @@
   }
  },
  "inhalt": {
-  "hilfe": "73fc336827de10e8",
+  "hilfe": "95ce014de74b6077",
   "bewertung": "4119201154a9f321"
  }
 }
