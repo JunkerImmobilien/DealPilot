@@ -316,3 +316,10 @@ html.dt-offen{overflow:hidden}
 .n6-flow .it img{height:auto}
 .n6-vt-schirm{scroll-margin-top:84px}
 @media(max-width:620px){.n6-flow{height:250px}.n6-vt-kapitel{max-height:200px;overscroll-behavior:contain}}
+/* landing-einheit-1 · Marcel 03.12.2026: am Handy stand der Videothek-Kopf links, die Köpfe davor und danach mittig.
+   Unter 701 px Kopf und Reiter mittig, ab 701 px unverändert (Kopf links, Reiter rechts). */
+@media(max-width:700px){
+  .n6-vt-kopf{justify-content:center;text-align:center}
+  .n6-vt-kopf .eye{justify-content:center}
+  .n6-vt-reiter{justify-content:center}
+}

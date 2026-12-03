@@ -200,3 +200,9 @@
 /* landing-loesungen-1c · nur noch zwei Wege */
 .lz-wege.zwei{grid-template-columns:repeat(2,1fr);max-width:860px;margin:0 auto}
 @media(max-width:980px){.lz-wege.zwei{grid-template-columns:1fr}}
+/* landing-einheit-1 · Marcel 03.12.2026 („manchmal Mitte, manchmal links … nicht ganz so einheitlich“). GEMESSEN 1440 px:
+   der zentrierte Abschnittskopf .lz-kopf (Partner, Lösungen) trug 44 px / 600, derselbe Abschnittstyp .head.ctr auf
+   Startseite und Preise 50 px / 700, Abstand darunter 52 statt 46 px, Unterzeile 16,5 statt 17 px. Jetzt wie .head.ctr. */
+.lz-kopf{max-width:800px;margin-bottom:46px}
+.lz-kopf h2{font-size:clamp(26px,4.4vw,50px);font-weight:700;margin:14px 0}
+.lz-kopf p{font-size:17px;max-width:62ch;margin-left:auto;margin-right:auto}
