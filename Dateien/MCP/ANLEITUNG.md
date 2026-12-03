@@ -68,6 +68,24 @@ Personenbezogene Daten werden vor der Übergabe an Claude durch Platzhalter erse
 - Schalter `MCP_SCHWAERZEN`: `alles` (Vorgabe) oder `dokumente` (nur Datei-, Ablage-, Beleg- und Unterlagen-Inhalte, Mails, Termine und Mieternamen im Klartext). Rücktausch und Sperre gelten in beiden Stufen.
 - Grenze: Regeln finden Muster, keine Menschen. Ein Name ohne jedes Signal bleibt stehen, auch in einem Dateinamen.
 
+## Zustimmung: Pflicht-Häkchen und Details (v5930)
+
+Die Zustimmungsseite ist kurz: Kopf, angemeldetes Konto (mit „anderes Konto“), höchstens vier Zeilen, was Claude darf. Der ganze Text (Rechte, Hub, Platzhalter und Rücktausch, Kontingent, Trennen, Datenschutz, Kontakt, Links auf Datenschutz und AGB) steht im Fenster „Details und Bestimmungen“, das nur über Schließen, × oder Esc zugeht. „Zugriff erlauben“ geht erst mit dem Pflicht-Häkchen „Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.“ Das Backend prüft es ebenfalls und speichert den Zeitpunkt am Zugang (`mcp_zugaenge.bestimmungen_am`).
+
+## Belege, Rechnungen und Verträge (v5930)
+
+Ein zweites, freiwilliges Häkchen (Vorgabe aus): „Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.“ Gespeichert je Verbindung (`mcp_zugaenge.dokumente_lesen`), nachträglich änderbar unter Einstellungen › Konto › „Mit Claude verbunden“. Bestehende Verbindungen stehen auf aus.
+
+- `dokument_lesen` (id, dokument): ohne dokument die Liste aller Dokumente des Objekts (Ablage, Auswertung, eingelesene Belege, ViVi-Abgleich), mit dokument der gespeicherte Inhalt: bei Rechnungen jeder Posten mit Bruttobetrag, Kategorie, Steuerposten, Steuerjahr, umlagefähig, Summe je Jahr und Kategorie, Rechnungsnummer aus dem ViVi-Abgleich, bei Verträgen die gelesenen Vertragsdaten je Wohnung (Beginn, Art, Befristung, Kündigungsverzicht, Kaution, Staffel, frühere Verträge), bei Unterlagen die Auswertung (Fakten, Werte, Protokoll, Risiken dieses Dokuments).
+- `belege_liste` (id, jahr): je Steuerjahr die Belege mit Posten, Summe je Kategorie und je Steuerposten, Gesamtsumme, Belege der Ablage ohne Posten, ViVi-Abgleich.
+- `objekt_unterlagen` liefert seine Inhalte ebenfalls nur mit dem Häkchen.
+- Nicht gespeichert und deshalb nicht lieferbar: Volltext, Netto und Umsatzsteuer je Posten, Rechnungsnummer außerhalb des ViVi-Abgleichs, Kündigungsfrist, Klauseln wie Schönheitsreparaturen. Dateien gehen nie an Claude und werden nicht nachträglich an eine KI geschickt.
+- Aussteller: eine Firma oder Behörde (Rechtsform, Stadtwerke, Finanzamt, Bank …) bleibt lesbar, ein Mensch (auch ein Handwerker als Einzelunternehmer) wird `[Name n]`.
+
+## Steuer-Checkliste (v5930)
+
+`steuer_checkliste` (jahr, id optional): je Bestandsobjekt (gewonnen, bis Jahresende gekauft) erledigt, teilweise oder fehlt mit Quelle für Mieteinnahmen, Umlagen, Schuldzinsen, AfA-Grundlage, Belege je Kategorie, Hausgeld- bzw. Nebenkostenabrechnung, Grundsteuer, Versicherung, nicht übernommene Werte aus Unterlagen, Steuerstand, bei „Belege führt ViVi“ den Abgleich. Je Lücke der nächste Schritt in DealPilot, je Objekt eine Ampel. Dieselben Schritte wie der Jahresabgleich der Pilot-Analyse, nur an den gespeicherten Daten gelesen. Keine Steuerberatung.
+
 ## Beispielsätze
 
 - „Zeig mir meine Objekte mit Score.“
@@ -77,6 +95,9 @@ Personenbezogene Daten werden vor der Übergabe an Claude durch Platzhalter erse
 - „Was kostet eine Wertermittlung nach ImmoWertV für Objekt 3?“ und danach „Ja, abrufen.“
 - „Mach mir die Bankfassung als PDF.“
 - „Welche Belege liegen für 2026 in der Ablage?“
+- „Geh die Rechnungen 2025 vom Prüferweg durch und sag mir die Summe je Kategorie.“ (Häkchen Belege und Unterlagen an)
+- „Was steht im Mietvertrag der Wohnung 2?“ (Häkchen an)
+- „Ich muss meine Steuer 2026 machen. Was fehlt mir bei meinen Objekten dieses Jahr noch?“
 
 ## Gut zu wissen
 

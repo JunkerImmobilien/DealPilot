@@ -80,7 +80,10 @@ function _weiter(uri, werte) {
 }
 
 /** Zustimmung: Zugang (je Nutzer und Client einer), Code, Rückleitung. */
-async function erlauben(userId, anfrageId) {
+async function erlauben(userId, anfrageId, opt) {
+  opt = opt || {};
+  /* v5930 · Marcel 03.12.2026: Pflicht-Häkchen „Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.“ - auch hier geprüft */
+  if (opt.bestimmungen !== true) return { ok: false, status: 400, fehler: 'Bitte bestätige zuerst, dass du die Details und Bestimmungen gelesen hast.' };
   const a = await anfrageLesen(anfrageId);
   if (!a) return { ok: false, status: 404, fehler: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude erneut „Verbinden“ wählen.' };
   const u = await query("UPDATE mcp_anfragen SET status = 'erlaubt' WHERE id = $1 AND status = 'offen' RETURNING id", [a.id]);
@@ -92,6 +95,8 @@ async function erlauben(userId, anfrageId) {
     z = await query('INSERT INTO mcp_zugaenge (user_id, client_id, client_name) VALUES ($1,$2,$3) RETURNING id', [userId, a.client_id, a.client_name]);
     zugangId = z.rows[0].id;
   }
+  /* v5930 · eigenes Häkchen „Inhalte meiner Belege und Unterlagen“, Vorgabe aus, gilt je Zugang und wird bei jeder Zustimmung neu gesetzt */
+  await query('UPDATE mcp_zugaenge SET dokumente_lesen = $2, bestimmungen_am = NOW() WHERE id = $1', [zugangId, opt.dokumenteLesen === true]);
   const code = 'dpcode_' + zufall(32);
   await query(
     "INSERT INTO mcp_codes (code_hash, zugang_id, client_id, redirect_uri, code_challenge, expires_at) "
@@ -153,7 +158,7 @@ async function pruefen(token) {
   const t = String(token || '');
   if (!/^dpm_[A-Za-z0-9_-]{20,}$/.test(t)) return null;
   const r = await query(
-    "SELECT z.id AS zugang_id, z.client_id, z.client_name, z.zustand, u.id AS user_id, u.email, u.name, u.role, u.is_active, "
+    "SELECT z.id AS zugang_id, z.client_id, z.client_name, z.zustand, z.dokumente_lesen, u.id AS user_id, u.email, u.name, u.role, u.is_active, "
     + "u.email_verified_at FROM mcp_tokens t JOIN mcp_zugaenge z ON z.id = t.zugang_id JOIN users u ON u.id = z.user_id "
     + "WHERE t.token_hash = $1 AND t.art = 'access' AND t.revoked_at IS NULL AND t.expires_at > NOW() AND z.revoked_at IS NULL",
     [sha256(t)]);
@@ -170,10 +175,17 @@ async function zustandSpeichern(zugangId, zustand) {
 /* ── Einstellungen › Verbundene Apps ───────────────────────────────────── */
 async function liste(userId) {
   const r = await query(
-    "SELECT z.id, z.client_name, z.created_at, z.zuletzt_at, "
+    "SELECT z.id, z.client_name, z.created_at, z.zuletzt_at, z.dokumente_lesen, "
     + "(SELECT count(*)::int FROM mcp_protokoll p WHERE p.zugang_id = z.id) AS aufrufe "
     + "FROM mcp_zugaenge z WHERE z.user_id = $1 AND z.revoked_at IS NULL ORDER BY z.created_at DESC", [userId]);
   return r.rows;
+}
+
+/** v5930 · Häkchen „Inhalte meiner Belege und Unterlagen“ nachträglich ändern (nur eigener, nicht getrennter Zugang). */
+async function dokumenteSetzen(userId, zugangId, wert) {
+  const r = await query('UPDATE mcp_zugaenge SET dokumente_lesen = $3 WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL RETURNING id, dokumente_lesen',
+    [zugangId, userId, wert === true]);
+  return { ok: r.rowCount > 0, dokumente_lesen: r.rowCount ? r.rows[0].dokumente_lesen : null };
 }
 
 async function trennen(userId, zugangId) {
@@ -188,5 +200,5 @@ function protokoll(userId, zugangId, werkzeug, ok, ms) {
     [userId, zugangId || null, String(werkzeug || '?').slice(0, 80), ok !== false, ms == null ? null : Math.round(ms)]).catch(() => {});
 }
 
-module.exports = { SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
+module.exports = { dokumenteSetzen, SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
   anfrageLesen, erlauben, ablehnen, codeEinloesen, erneuern, widerrufenToken, pruefen, zustandSpeichern, liste, trennen, protokoll };

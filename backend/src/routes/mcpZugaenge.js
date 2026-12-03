@@ -5,6 +5,7 @@
  *   POST   /api/v1/mcp-zugaenge/anfrage/:id/ablehnen   -> { weiter } (error=access_denied)
  *   GET    /api/v1/mcp-zugaenge                         verbundene Apps
  *   DELETE /api/v1/mcp-zugaenge/:id                     trennen (alle Token sofort ungültig)
+ *   PATCH  /api/v1/mcp-zugaenge/:id                     { dokumente_lesen } Häkchen Belege und Unterlagen (v5930)
  * Mit der Sitzung der App (JWT). Vorschau-Funktion 'mcp': solange gesperrt, gibt es keine Zustimmung und damit
  * keinen Token. Trennen ist ein Widerruf, kein Löschen von Daten. */
 const express = require('express');
@@ -35,6 +36,27 @@ function darfListe(dp, hubStand) {
   l.push('nichts löschen, keine Dateien deiner Ablage herausgeben');
   return l;
 }
+/* v5930 · Zusatz Marcel 03.12.2026 („zu lang … mit einer Checkbox bestätigen … ein Modal … auf dem Handy passend“): oben höchstens
+   vier kurze Zeilen, alles andere im Fenster „Details und Bestimmungen“ (darf, Hub, Platzhalter, Kontingent, Trennen, Datenschutz). */
+function kurzListe(dp, hubStand) {
+  const l = [];
+  if (dp.lesen) l.push('Objekte, Kennzahlen, Steuer und Ablage lesen und rechnen');
+  if (dp.schreiben || dp.pdf) l.push('auf deinen Wunsch ' + [dp.schreiben ? 'Objekte anlegen und ändern' : '', dp.pdf ? 'PDFs erstellen' : ''].filter(Boolean).join(' und '));
+  if (!dp.lesen) l.push('Hilfe und Pakete von DealPilot lesen');
+  if (hubStand && hubStand.stand === 'ok' && hubStand.tools.length) l.push(hubStand.produkt.name + ': Termine, Aufgaben, Mails und Ablage deiner Firma');
+  l.push('Namen und Kontaktdaten nur als Platzhalter, nichts löschen');
+  return l.slice(0, 4);
+}
+const KONTINGENT = 'Marktberichte und Marktpreisindikationen kosten Kontingent wie in der App. Claude nennt vorher den Preis und ruft erst nach deinem Ja ab. Lesen, Rechnen und PDFs kosten nichts.';
+const TRENNEN = 'Die Verbindung trennst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“. Alle Zugänge von Claude gelten danach sofort nicht mehr.';
+const DATENSCHUTZ = 'Was Claude abfragt, geht an Anthropic und wird dort unter deinem Claude-Konto verarbeitet. DealPilot protokolliert je Aufruf nur, wer welches Werkzeug wann genutzt hat, ohne Inhalte. Claude sieht nur dein Konto, nie fremde Objekte.';
+const RUECKTAUSCH = 'Schreibt Claude in deinem Auftrag etwa einen Entwurf mit [Name 1], setzt DealPilot den Namen erst beim Ausführen wieder ein. Die Zuordnung liegt nur im Speicher von DealPilot und verfällt zwei Stunden nach dem letzten Abruf.';
+const PFLICHT = 'Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.';
+/* v5930 · Marcel 03.12.2026: eigenes Häkchen für die Inhalte von Belegen und Unterlagen, Vorgabe aus */
+const DOKUMENTE = 'Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.';
+const DOKUMENTE_ERKL = 'Gemeint ist, was DealPilot beim Einlesen gespeichert hat: Posten und Summen deiner Rechnungen, die gelesenen Daten deiner '
+  + 'Verträge und die Auswertung deiner Unterlagen. Die Dateien selbst gibt DealPilot nicht an Claude heraus. Ändern kannst du das jederzeit '
+  + 'unter Einstellungen › Konto › „Mit Claude verbunden“.';
 
 router.get('/anfrage/:id', async function (req, res, next) {
   try {
@@ -47,14 +69,17 @@ router.get('/anfrage/:id', async function (req, res, next) {
     const dp = k ? k.dp : { lesen: false, schreiben: false, pdf: false };
     const h = k ? k.hub : null;
     res.json({ client_name: a.client_name, rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
-      darf: darfListe(dp, h), hub: h && h.stand === 'ok' && h.tools.length ? { name: h.produkt.name } : null,
-      schwaerzen: SCHWAERZEN, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
+      darf: darfListe(dp, h), kurz: kurzListe(dp, h), pflicht: PFLICHT,
+      details: { kontingent: dp.lesen ? KONTINGENT : null, trennen: TRENNEN, datenschutz: DATENSCHUTZ, ruecktausch: RUECKTAUSCH },
+      links: { datenschutz: 'https://dealpilot.immo/datenschutz.html', agb: 'https://dealpilot.immo/agb.html' }, hub: h && h.stand === 'ok' && h.tools.length ? { name: h.produkt.name } : null,
+      schwaerzen: SCHWAERZEN, dokumente: dp.lesen ? { text: DOKUMENTE, erklaerung: DOKUMENTE_ERKL, vorgabe: false } : null, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
   } catch (e) { next(e); }
 });
 
 router.post('/anfrage/:id/erlauben', async function (req, res, next) {
   try {
-    const r = await zugang.erlauben(req.user.id, req.params.id);
+    const b = req.body || {};
+    const r = await zugang.erlauben(req.user.id, req.params.id, { bestimmungen: b.bestimmungen === true, dokumenteLesen: b.dokumente_lesen === true });
     if (!r.ok) return res.status(r.status || 400).json({ error: r.fehler });
     res.json({ weiter: r.weiter });
   } catch (e) { next(e); }
@@ -72,6 +97,17 @@ router.get('/', async function (req, res, next) {
   try { res.set('Cache-Control', 'no-store'); res.json({ zugaenge: await zugang.liste(req.user.id) }); } catch (e) { next(e); }
 });
 
+router.patch('/:id', async function (req, res, next) {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!(id > 0)) return res.status(400).json({ error: 'id fehlt' });
+    if (!req.body || typeof req.body.dokumente_lesen !== 'boolean') return res.status(400).json({ error: 'dokumente_lesen (true oder false) fehlt' });
+    const r = await zugang.dokumenteSetzen(req.user.id, id, req.body.dokumente_lesen);
+    if (!r.ok) return res.status(404).json({ error: 'Verbindung nicht gefunden' });
+    res.json({ ok: true, dokumente_lesen: r.dokumente_lesen });
+  } catch (e) { next(e); }
+});
+
 router.delete('/:id', async function (req, res, next) {
   try {
     const id = parseInt(req.params.id, 10);
@@ -83,3 +119,6 @@ router.delete('/:id', async function (req, res, next) {
 });
 
 module.exports = router;
+module.exports.DOKUMENTE = DOKUMENTE;
+module.exports.PFLICHT = PFLICHT;
+module.exports.kurzListe = kurzListe;

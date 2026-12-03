@@ -15,7 +15,7 @@ const hub = require('./mcpHub');
 const schwaerzen = require('./mcpSchwaerzen');
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '5900';
+const SERVER_VERSION = '5930';
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -31,7 +31,14 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + 'Ergebnissen als Platzhalter wie [Name 1] oder [E-Mail 2]. Verwende sie unverändert weiter, auch in Entwürfen und Argumenten '
   + '(„Hallo [Name 1]“): DealPilot setzt den Klartext erst beim Ausführen wieder ein. Erfinde nie Klarnamen und schreibe keine '
   + 'Platzhalter um. Meldet ein Werkzeug, ein Platzhalter sei nicht mehr zuzuordnen, die Daten neu abrufen. '
-  + '(9) Kontakt zu DealPilot: ' + KONTAKT + '.';
+  + '(9) Inhalte von Belegen und Unterlagen (dokument_lesen, belege_liste, objekt_unterlagen) nur mit der Freigabe der Verbindung. Ist sie aus, '
+  + 'dem Nutzer den Weg nennen (Einstellungen › Konto › „Mit Claude verbunden“) und nichts aus Dateinamen erraten. '
+  + '(10) Kontakt zu DealPilot: ' + KONTAKT + '.';
+
+/* v5930 · Marcel 03.12.2026: Inhalte von Belegen und Unterlagen nur mit dem eigenen Häkchen der Verbindung (mcp_zugaenge.dokumente_lesen) */
+const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen ist für diese Verbindung ausgeschaltet. Nichts wurde gelesen. '
+  + 'Einschalten kannst du es in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ mit dem Häkchen „Claude darf Inhalte meiner '
+  + 'Belege und Unterlagen lesen“. Personenbezogene Daten werden dabei durch Platzhalter ersetzt. Danach die Frage hier wiederholen.';
 
 function fehler(id, code, text) { return { jsonrpc: '2.0', id: id == null ? null : id, error: { code: code, message: text } }; }
 
@@ -69,7 +76,7 @@ async function konto(z, opt) {
   return { plan: plan, dp: dp, hub: h };
 }
 
-function _anleitung(k) {
+function _anleitung(k, z) {
   const s = [];
   const dpTeile = [];
   if (k.dp.lesen) dpTeile.push('Objekte, Kennzahlen, Portfolio, Steuer, Ablage, Rechnen');
@@ -87,6 +94,8 @@ function _anleitung(k) {
   if (k.hub.stand === 'nicht_verknuepft') t += ' Ein Hub ist nicht verknüpft. Wer einen Hub gebucht hat, verbindet ihn dort mit „Mit DealPilot anmelden“ (nur das Inhaberkonto). Danach in Claude neu laden.';
   else if (k.hub.stand === 'plan') t += ' Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.';
   else if (k.hub.stand === 'fehler') t += ' Der Hub antwortet gerade nicht, seine Werkzeuge fehlen deshalb vorübergehend.';
+  if (k.dp.lesen) t += z && z.dokumente_lesen === true ? ' Inhalte von Belegen und Unterlagen sind für diese Verbindung freigegeben.'
+    : ' Inhalte von Belegen und Unterlagen sind für diese Verbindung ausgeschaltet (Weg siehe Regel 9).';
   return ANLEITUNG + t;
 }
 
@@ -120,7 +129,7 @@ async function bearbeiten(msg, z, b) {
       try { k = await konto(z); } catch (e) { k = { dp: rechte.bereiche(z.role, {}), hub: { stand: 'fehler', tools: [] } }; }
       return { jsonrpc: '2.0', id: id, result: { protocolVersion: v, capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'DealPilot', title: 'DealPilot', version: SERVER_VERSION, websiteUrl: WEBSEITE, icons: _icons(b) },
-        instructions: _anleitung(k) } };
+        instructions: _anleitung(k, z) } };
     }
     case 'ping': return istHinweis ? null : { jsonrpc: '2.0', id: id, result: {} };
     case 'tools/list': {
@@ -164,6 +173,10 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
     if (!rechte.darf(name, w.stufe, k.dp)) {
       zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
       return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'paket', hinweis: rechte.TEXT_GESPERRT }), true);
+    }
+    if (werkzeuge.INHALT_WERKZEUGE[name] && z.dokumente_lesen !== true) {
+      zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+      return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'dokumente', hinweis: TEXT_DOKUMENTE_AUS }), true);
     }
   }
   const ki = require('./kiVerbrauch');
@@ -210,4 +223,4 @@ async function hubAufruf(id, z, name, args, t0) {
   return { jsonrpc: '2.0', id: id, result: { content: content, isError: !!r.isError } };
 }
 
-module.exports = { bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };
+module.exports = { TEXT_DOKUMENTE_AUS, bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };

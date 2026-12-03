@@ -26,11 +26,14 @@ const require = createRequire(import.meta.url);
 let n = 0, fehler = 0;
 function ok(b, t) { n++; if (!b) fehler++; console.log((b ? '  ok  ' : '  ROT ') + t); return b; }
 
-/* Module umlenken: keine Datenbank, fehlende Pakete als Attrappe (wie ki-deckel-pruefen) */
+/* Module umlenken: keine Datenbank, fehlende Pakete als Attrappe (wie ki-deckel-pruefen).
+   v5930 · EIN Pool-Ersatz für alle Module, dessen Antwort ein Prüfabschnitt setzen kann (POOL._q); sonst wirft er. */
+const POOL = { _q: async () => { throw new Error('keine Datenbank in Teil A'); } };
+POOL.query = (...a) => POOL._q(...a);
 const origLoad = Module._load;
 Module._load = function (req) {
   if (/[\\/]db[\\/]pool(\.js)?$/.test(req) || req === '../db/pool' || req === './pool') {
-    return { query: async () => { throw new Error('keine Datenbank in Teil A'); } };
+    return POOL;
   }
   if (!req.startsWith('.') && !req.startsWith('node:') && !Module.isBuiltin(req) && !path.isAbsolute(req)) {
     try { return origLoad.apply(this, arguments); } catch (e) {
@@ -321,6 +324,140 @@ console.log('A  Ablage-Datei nicht über Claude');
 const abl = fs.readFileSync(B('services/mcpWerkzeuge.js'), 'utf8');
 const ablFn = abl.slice(abl.indexOf('async function ablage_datei_link'), abl.indexOf('const PDF_ARTEN'));
 ok(ablFn.length > 100 && !/downloadAblegen|ablage\.holen/.test(ablFn) && /link: null/.test(ablFn), 'ablage_datei_link legt keine Datei als Link ab (nur Angaben, öffnen in DealPilot)');
+
+/* ── A · v5930 Belege und Unterlagen (dokument_lesen, belege_liste), Häkchen je Verbindung ── */
+console.log('A  Belege und Unterlagen: Häkchen, Posten, Summen, Platzhalter (erfundene Daten, Datenbank nachgebaut)');
+{
+  const OID = '11111111-2222-4333-8444-555555555555', DID = '99999999-8888-4777-8666-555555555555', DID2 = '99999999-8888-4777-8666-444444444444';
+  const PAULA = 'Paula Muster', ERIK = 'Erik Beispiel';
+  const DATEN = {
+    str: 'Prüferweg', hnr: '7', plz: '32052', ort: 'Herford', objart: 'MFH',
+    _dok_eingang: JSON.stringify({
+      herkunft: { y2025: { erhaltungsaufwand: { quelle: 'Beleg', dok: 'Belege & Abrechnungen', am: '2026-02-01', betrag: 1190 } } },
+      verlauf: [
+        { id: 'v1', am: '2026-02-01T10:00:00Z', quelle: 'Belege', dokumente: [{ name: 'Rechnung-Heizung.pdf', typ: 'Beleg' }, { name: 'Wasser-2025.pdf', typ: 'Beleg' }],
+          uebernommen: ['Steuer 2025 · Erhaltungsaufwand: +1.190,00 €'], nicht_gelesen: [] },
+        { id: 'v2', am: '2026-02-03T10:00:00Z', quelle: 'Unterlagen', dokumente: [{ name: 'Mietvertrag-WE2.pdf', typ: 'Mietvertrag' }],
+          uebernommen: ['Whg. 2 · Mieter ' + PAULA + ' · Mietvertrag ab 01.03.2024, Kaltmiete 640 €'], nicht_gelesen: [] }],
+      buchungen: [
+        { eid: 'v1', am: '2026-02-01', jahr: 2025, feld: 'erhaltungsaufwand', betrag: 950.5, datei: 'Rechnung-Heizung.pdf', position: 'Austausch Umwälzpumpe, Herr ' + ERIK + ' vor Ort', aussteller: ERIK, datum: '12.01.2025', kategorie: 'Erhaltungsaufwand / Reparatur', hand: false },
+        { eid: 'v1', am: '2026-02-01', jahr: 2025, feld: 'erhaltungsaufwand', betrag: 239.5, datei: 'Rechnung-Heizung.pdf', position: 'Anfahrt und Material', aussteller: ERIK, datum: '12.01.2025', kategorie: 'Erhaltungsaufwand / Reparatur', hand: false },
+        { eid: 'v1', am: '2026-02-01', jahr: 2025, feld: 'nk_umlf', betrag: 412.8, datei: 'Wasser-2025.pdf', position: 'Wasser und Abwasser 2025', aussteller: 'Stadtwerke Musterstadt GmbH', datum: '15.01.2026', kategorie: 'Nebenkosten umlagefähig', hand: false }],
+      vivi_belege: [{ id: 'vb1', am: '2026-02-01', jahr: 2025, datum: '2025-01-12', betrag: 1190, absender: ERIK, rechnungsnr: 'R-2025-0042', text: 'Heizung', posten: [], datei: 'Rechnung-Heizung.pdf' }]
+    }),
+    _dok_auswertung: JSON.stringify({ stand: '2026-02-03T10:00:00Z',
+      dokumente: [{ typ: 'mietvertrag', label: 'Mietvertrag', datei: 'Mietvertrag-WE2.pdf', datum: '01.03.2024' }],
+      auswertung: { risiken: [{ titel: 'Kündigungsverzicht', beschreibung: 'Verzicht bis 2027.', schwere: 'niedrig', quelle: 'Mietvertrag WE 2' }] } }),
+    _mfh: { einheiten: [{ nr: '1', wfl: '60', ist: '540' }, { nr: '2', lage: '1. OG links', wfl: '72,5', ist: '640', status: 'vermietet', mv_art: 'Staffelmiete', mv_beginn: '2024-03-01',
+      mv_mieter: PAULA, mv_kaution: '1920', mv_kuendigungsverzicht_bis: '2027-02-28', mv_naechste_anpassung: '2026-03-01', mv_erhoehung_wert: '20' }] }
+  };
+  POOL._q = async (sql, args) => {
+    if (/FROM objects WHERE id = \$1 AND user_id = \$2/.test(sql)) return args[0] === OID && args[1] === 'u1' ? { rowCount: 1, rows: [{ id: OID, data: DATEN, version: 3 }] } : { rowCount: 0, rows: [] };
+    if (/FROM dateien d/.test(sql)) return { rowCount: 2, rows: [
+      { id: DID, object_id: OID, ordner: 'Belege', name: 'Rechnung-Heizung.pdf', mime: 'application/pdf', groesse: 80000, quelle: 'beleg', meta: { art: 'Beleg', jahr: 2025 }, created_at: '2026-02-01T10:00:00Z', objekt_name: 'Prüferweg 7' },
+      { id: DID2, object_id: OID, ordner: 'Belege', name: 'Grundsteuer-2025.pdf', mime: 'application/pdf', groesse: 40000, quelle: 'beleg', meta: { art: 'Beleg', jahr: 2025 }, created_at: '2026-02-01T10:00:00Z', objekt_name: 'Prüferweg 7' }] };
+    if (/SELECT data->>'str'/.test(sql)) return { rowCount: 1, rows: [{ str: 'Prüferweg', hnr: '7' }] };
+    if (/FROM objects WHERE user_id = \$1 AND kunden_freigabe_id IS NULL/.test(sql)) return { rowCount: 2, rows: [{ id: OID, data: DATEN }, { id: '22222222-2222-4333-8444-555555555555', data: { str: 'Angebotsweg', _deal_won: false } }] };
+    if (/FROM tax_records/.test(sql)) return { rowCount: 1, rows: [{ object_id: OID, einnahmen_vv: 13800, schuldzinsen: 6120.5, afa: 4200 }] };
+    return { rowCount: 0, rows: [] };
+  };
+  const zd = (an) => ({ user_id: 'u1', zugang_id: an ? 31 : 32, role: 'user', zustand: {}, dokumente_lesen: an });
+  const rufD = async (an, name, args) => {
+    const r = (await S._bearbeiten({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: name, arguments: args || {} } }, zd(an), 'https://x')).result;
+    let j = null; try { j = JSON.parse(r.content[0].text); } catch (e) { j = null; }
+    return { isError: r.isError, text: r.content[0].text, j: j };
+  };
+  const namen = W.liste().map((t) => t.name);
+  ok(namen.indexOf('dokument_lesen') >= 0 && namen.indexOf('belege_liste') >= 0, 'tools/list: dokument_lesen und belege_liste dabei');
+  ok(['dokument_lesen', 'belege_liste'].every((x) => SW.DOKUMENT_WERKZEUGE[x]) && W.INHALT_WERKZEUGE.objekt_unterlagen, 'beide in DOKUMENT_WERKZEUGE (Platzhalter auch in Stufe dokumente), objekt_unterlagen hinter dem Häkchen');
+  for (const w of ['dokument_lesen', 'belege_liste', 'objekt_unterlagen']) {
+    const r = await rufD(false, w, { id: OID });
+    ok(r.isError === true && r.j && r.j.gesperrt === 'dokumente' && /Einstellungen › Konto › „Mit Claude verbunden“/.test(r.j.hinweis) && r.text.indexOf('950') < 0 && r.text.indexOf(PAULA) < 0,
+      'Häkchen aus: ' + w + ' abgewiesen mit Weg zum Einschalten, kein Inhalt');
+  }
+  ok(!/[–;]/.test(RPC.TEXT_DOKUMENTE_AUS), 'Hinweistext ohne Gedankenstrich und Semikolon');
+  const bl = await rufD(true, 'belege_liste', { id: OID });
+  const j25 = bl.j && bl.j.jahre && bl.j.jahre.find((x) => x.jahr === 2025);
+  ok(!bl.isError && !!j25 && j25.belege.length === 2 && j25.gesamtsumme_brutto_eur === 1602.8, 'belege_liste 2025: 2 Belege, Gesamtsumme 1.602,80 € (950,50 + 239,50 + 412,80)');
+  ok(j25 && j25.je_kategorie['Erhaltungsaufwand / Reparatur'] === 1190 && j25.je_kategorie['Nebenkosten umlagefähig'] === 412.8 && j25.je_steuerposten['Erhaltungsaufwand'] === 1190, 'Summe je Kategorie und je Steuerposten der Anlage V');
+  const heiz = j25 && j25.belege.find((b) => /Heizung/.test(b.datei));
+  ok(heiz && heiz.summe_brutto_eur === 1190 && heiz.posten.length === 2 && heiz.posten[0].betrag_brutto_eur === 950.5 && heiz.datum === '12.01.2025', 'Posten mit Einzelbeträgen und Datum unverändert');
+  ok(bl.text.indexOf(ERIK) < 0 && /\[Name \d+\]/.test(heiz && heiz.aussteller || '') && /Herr \[Name \d+\] vor Ort/.test(bl.text), 'Aussteller als Person und Name im Posten: Platzhalter');
+  ok(bl.text.indexOf('Stadtwerke Musterstadt GmbH') >= 0, 'Firma als Aussteller bleibt lesbar (Stadtwerke … GmbH)');
+  ok(bl.j.belege_ohne_posten && bl.j.belege_ohne_posten.length === 1 && bl.j.belege_ohne_posten[0].dokument === DID2, 'Beleg der Ablage ohne gespeicherte Posten wird genannt');
+  ok(bl.j.abgleich_vivi && bl.j.abgleich_vivi[0].rechnungsnummer === 'R-2025-0042', 'Abgleich mit ViVi mit Rechnungsnummer');
+  ok((await rufD(true, 'belege_liste', { id: OID, jahr: 2024 })).j.leer === true, 'belege_liste für ein Jahr ohne Belege: leer mit Weg');
+  const kat = await rufD(true, 'dokument_lesen', { id: OID });
+  ok(!kat.isError && kat.j.anzahl === 4 && kat.j.dokumente.some((d) => d.dokument === DID && d.posten === 2), 'dokument_lesen ohne dokument: Liste aller 4 Dokumente, Ablage-id als Kennung');
+  const rg = await rufD(true, 'dokument_lesen', { id: OID, dokument: DID });
+  ok(!rg.isError && rg.j.rechnung && rg.j.rechnung.summe_brutto_eur === 1190 && rg.j.rechnung.anzahl_posten === 2 && rg.j.rechnung.je_steuerjahr['2025'] === 1190 && rg.j.rechnung.rechnungsnummer === 'R-2025-0042', 'dokument_lesen Rechnung: Posten, Summe, je Steuerjahr, Rechnungsnummer aus dem ViVi-Abgleich');
+  ok(rg.j.volltext === null && rg.j.rechnung.netto_eur === null && rg.j.nicht_gespeichert.length >= 3, 'ehrlich: kein Volltext, Netto/USt null, Liste nicht_gespeichert');
+  ok(rg.text.indexOf(ERIK) < 0 && rg.j.rechnung.posten.every((p) => p.umlagefaehig === null && p.steuerposten_name === 'Erhaltungsaufwand'), 'Rechnung ohne Klarnamen, Steuerposten benannt');
+  const mv = await rufD(true, 'dokument_lesen', { id: OID, dokument: 'Mietvertrag-WE2.pdf' });
+  const v2 = mv.j && mv.j.vertragsdaten && mv.j.vertragsdaten.find((v) => v.einheit === 'Whg. 2');
+  ok(!mv.isError && v2 && v2.mv_beginn === '2024-03-01' && v2.mv_kaution === '1920' && v2.mv_kuendigungsverzicht_bis === '2027-02-28' && v2.wohnflaeche_m2 === 72.5, 'dokument_lesen Mietvertrag: Beginn, Kaution, Kündigungsverzicht, Fläche unverändert');
+  ok(v2 && /^\[(?:Mieter|Name) \d+\]$/.test(v2.mv_mieter) && mv.text.indexOf(PAULA) < 0, 'Mieter als Platzhalter, auch im Verlauf („Mieter ' + (v2 && v2.mv_mieter) + '“)');
+  ok(mv.j.risiken_aus_diesem_dokument && mv.j.risiken_aus_diesem_dokument[0].titel === 'Kündigungsverzicht' && mv.j.auswertung.typ === 'mietvertrag', 'Risiko mit Quelle aus diesem Dokument und Auswertung');
+  const fremd = await rufD(true, 'dokument_lesen', { id: '00000000-0000-4000-8000-000000000000' });
+  ok(fremd.j && fremd.j.gefunden === false, 'fremdes oder unbekanntes Objekt: nicht gefunden');
+  if (process.env.MCP_BEISPIEL) console.log(rg.text + '\n' + JSON.stringify(v2, null, 1));   /* Beispielausgabe für den Bericht */
+  const pid = v2 ? v2.mv_mieter : '[Mieter 0]';
+  const rt = SW.zuruecktauschen('u1', 31, { dokument: 'Mietvertrag ' + pid });
+  ok(rt.ok && rt.args.dokument === 'Mietvertrag ' + PAULA, 'Rücktausch der Platzhalter dieses Zugangs (' + pid + ')');
+  const rpcSrc = fs.readFileSync(B('services/mcpRpc.js'), 'utf8');
+  ok(rpcSrc.indexOf('INHALT_WERKZEUGE[name] && z.dokumente_lesen !== true') > 0 && rpcSrc.indexOf('INHALT_WERKZEUGE[name]') < rpcSrc.indexOf('werkzeuge.aufrufen(z, name'), 'Häkchen wird VOR dem Werkzeugaufruf geprüft (nichts wird gelesen)');
+  const zsrc2 = fs.readFileSync(B('services/mcpZugang.js'), 'utf8');
+  ok(/dokumente_lesen = \$2, bestimmungen_am = NOW\(\) WHERE id = \$1', \[zugangId, opt\.dokumenteLesen === true\]/.test(zsrc2) && /z\.dokumente_lesen, u\.id/.test(zsrc2), 'Zustimmung setzt das Häkchen je Zugang (nur bei true an) und den Zeitpunkt der Bestätigung, pruefen liest es');
+  const ohneB = await Z.erlauben('u1', 'anfrage-egal', { dokumenteLesen: true });
+  ok(ohneB.ok === false && ohneB.status === 400 && /Details und Bestimmungen/.test(ohneB.fehler), 'Backend: ohne Pflicht-Häkchen keine Zustimmung (400, vor jeder Datenbankarbeit)');
+  const mig141 = fs.readFileSync(path.join(WURZEL, 'backend/migrations/141_mcp_dokumente.sql'), 'utf8');
+  ok(/ADD COLUMN IF NOT EXISTS dokumente_lesen BOOLEAN NOT NULL DEFAULT false/.test(mig141) && /ADD COLUMN IF NOT EXISTS bestimmungen_am TIMESTAMPTZ/.test(mig141), 'Migration 141: Unterlagen-Häkchen Vorgabe aus (auch bestehende Verbindungen), Zeitpunkt der Bestätigung');
+  const html = fs.readFileSync(path.join(WURZEL, 'frontend/mcp-verbinden.html'), 'utf8');
+  const skript = html.slice(html.indexOf('<script>'));
+  ok(/id="t-dok"/.test(html) && /\$\('t-dok'\)\.checked = false/.test(html) && /dokumente_lesen: !!\(\$\('t-dok'\)\.checked/.test(html), 'Zustimmungsseite: Unterlagen-Häkchen freiwillig, Vorgabe aus, geht mit der Zustimmung mit');
+  ok(/id="k-erlauben" disabled/.test(html) && /k-erlauben'\)\.disabled = !this\.checked/.test(html) && /bestimmungen: true/.test(html), 'Pflicht-Häkchen: „Zugriff erlauben“ gesperrt, bis es gesetzt ist, und geht ans Backend');
+  ok(/id="m-details"/.test(html) && /key === 'Escape'/.test(html) && !/m-details'\)\.addEventListener\('click'/.test(skript) && !/\.modal['"]?\)?\.addEventListener/.test(skript), 'Fenster Details: Schließen, × und Esc, kein Schließen per Klick daneben');
+  const sichtbar = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<style>[\s\S]*?<\/style>/, '').replace(/<script>[\s\S]*?<\/script>/, '');
+  ok(!/[–;]/.test(sichtbar.replace(/&[a-z]+;/g, '')), 'Seitentext ohne Gedankenstrich und Semikolon');
+  const route = fs.readFileSync(B('routes/mcpZugaenge.js'), 'utf8');
+  ok(/router\.patch\('\/:id'/.test(route) && route.indexOf('Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.') > 0, 'Route: Häkchentext wörtlich und PATCH zum nachträglichen Ändern');
+  /* die Route braucht express (im Prüfer eine Attrappe) - die zwei Bausteine werden aus der echten Datei gelesen */
+  const r0 = route.replace(/\r\n/g, '\n');
+  const fnSrc = r0.slice(r0.indexOf('function kurzListe'), r0.indexOf('\n}\n', r0.indexOf('function kurzListe')) + 3);
+  const pfl = /const PFLICHT = '([^']+)'/.exec(route);
+  const RZ = { kurzListe: new Function(fnSrc + '\nreturn kurzListe;')(), PFLICHT: pfl && pfl[1] };
+  const kz = [RZ.kurzListe({ lesen: true, schreiben: true, pdf: true }, { stand: 'ok', tools: [1], produkt: { name: 'Makler-Hub' } }), RZ.kurzListe({}, null)];
+  ok(kz.every((l) => l.length >= 2 && l.length <= 4) && kz[0].some((x) => /^Makler-Hub/.test(x)) && RZ.PFLICHT === 'Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.', 'Kurzliste höchstens vier Zeilen (mit Hub-Zeile), Pflichttext wörtlich');
+  const texte = route.match(/'[^'\n]{20,}'/g).filter((x) => !/[{(]/.test(x)).join(' ');
+  ok(!/[–;]/.test(texte), 'Kundentexte der Route ohne Gedankenstrich und Semikolon');
+  /* v5930 · Steuer-Checkliste (Zusatz Marcel: „Was fehlt mir bei meinen Objekten dieses Jahr noch?“) */
+  console.log('A  Steuer-Checkliste je Jahr');
+  ok(namen.indexOf('steuer_checkliste') >= 0 && SW.DOKUMENT_WERKZEUGE.steuer_checkliste && !W.INHALT_WERKZEUGE.steuer_checkliste, 'steuer_checkliste in der Liste, durch die Platzhalter, ohne Unterlagen-Häkchen (wie steuer_je_jahr)');
+  Object.assign(DATEN, { _deal_won: true, kaufdat: '2023-06-01', geb_ant: '78,5', afa_satz: '2', d1: '320000', umlagef: '1800',
+    _jahre: { 2025: { nkm_j: 13650, steuer_status: 'erklaert' } },
+    _tax_overrides: { y2025: { erhaltungsaufwand: 1190 } } });
+  const leer = W.checklistePunkte({ _deal_won: true, d1: '200000', objart: 'ETW' }, 2025, { heuteJahr: 2026 });
+  const pv = (c, name) => c.punkte.find((p) => p.punkt.indexOf(name) === 0) || {};
+  ok(leer.ampel === 'rot' && pv(leer, 'Mieteinnahmen').stand === 'fehlt' && pv(leer, 'AfA-Grundlage').stand === 'fehlt' && pv(leer, 'Hausgeldabrechnung').stand === 'fehlt'
+    && pv(leer, 'Schuldzinsen').stand === 'teilweise' && leer.punkte.filter((p) => p.stand === 'fehlt').every((p) => p.naechster_schritt), 'leeres ETW 2025: rot, Miete, AfA, Hausgeldabrechnung fehlen, Zinsen nur Tilgungsplan, je Lücke ein nächster Schritt');
+  const voll = W.checklistePunkte(DATEN, 2025, { heuteJahr: 2026, steuer: { einnahmen_vv: 13800, schuldzinsen: 6120.5, afa: 4200 } });
+  ok(pv(voll, 'Mieteinnahmen').stand === 'erledigt' && pv(voll, 'Mieteinnahmen').wert_eur === 13650 && /Jahresbuch/.test(pv(voll, 'Mieteinnahmen').quelle), 'Miete erledigt aus dem Jahresbuch (13.650 €)');
+  ok(pv(voll, 'AfA-Grundlage').stand === 'erledigt' && /78,5 %/.test(pv(voll, 'AfA-Grundlage').quelle), 'AfA-Grundlage erledigt mit Gebäudeanteil und Satz');
+  ok(pv(voll, 'Erhaltungsaufwand').stand === 'erledigt' && pv(voll, 'Erhaltungsaufwand').summe_eur === 1602.8 && pv(voll, 'Erhaltungsaufwand').je_kategorie_eur['Erhaltungsaufwand / Reparatur'] === 1190, 'Belege 2025 je Kategorie mit Summe 1.602,80 €');
+  ok(pv(voll, 'Schuldzinsen').stand === 'teilweise' && pv(voll, 'Schuldzinsen').wert_eur === 6120.5 && /Zinsbescheinigung/.test(pv(voll, 'Schuldzinsen').naechster_schritt), 'Zinsen nur aus dem Tilgungsplan: teilweise, Zinsbescheinigung als nächster Schritt');
+  ok(pv(voll, 'Steuerstand').stand === 'teilweise' && /erklärt/.test(pv(voll, 'Steuerstand').quelle) && pv(voll, 'Versicherung').stand === 'fehlt' && voll.ampel === 'rot', 'Steuerstand erklärt, Versicherung fehlt, Ampel rot');
+  const gruen = W.checklistePunkte({ _deal_won: true, geb_ant: '80', afa_satz: '2', kaufdat: '2020-01-01', _jahre: { 2024: { nkm_j: 9000, steuer_status: 'bescheid' } },
+    _dok_eingang: { buchungen: [{ jahr: 2024, kategorie: 'Grundsteuer', betrag: 320, datei: 'a.pdf' }, { jahr: 2024, kategorie: 'Versicherung', betrag: 410, datei: 'b.pdf' }, { jahr: 2024, kategorie: 'Nebenkosten umlagefähig', betrag: 900, datei: 'c.pdf' }] } }, 2024, { heuteJahr: 2026 });
+  ok(gruen.ampel === 'gruen' && gruen.fehlt === 0, 'Haus ohne Darlehen, alles belegt, Bescheid: grün');
+  const lauf = W.checklistePunkte({ _deal_won: true }, 2026, { heuteJahr: 2026 });
+  ok(pv(lauf, 'Mieteinnahmen').stand === 'laufend' && lauf.ampel !== 'gruen', 'laufendes Jahr: Miete „laufend“, nicht grün');
+  const sc = await rufD(true, 'steuer_checkliste', { jahr: 2025 });
+  ok(!sc.isError && sc.j.anzahl === 1 && sc.j.objekte[0].id === OID && sc.j.objekte[0].ampel === 'rot' && /Keine Steuerberatung/.test(sc.j.hinweis), 'steuer_checkliste über JSON-RPC: nur das gewonnene Objekt, Ampel, Hinweis keine Steuerberatung');
+  ok(sc.text.indexOf(PAULA) < 0 && sc.text.indexOf(ERIK) < 0, 'Checkliste ohne Klarnamen');
+  ok((await rufD(false, 'steuer_checkliste', { jahr: 2022 })).j.anzahl === 0, 'Jahr vor dem Kauf: kein Bestandsobjekt, mit Hinweis');
+  ok(!/[–;]/.test(JSON.stringify(voll.punkte.map((p) => [p.quelle, p.naechster_schritt]))) && !/[–;]/.test(sc.j.hinweis), 'Kundentexte der Checkliste ohne Gedankenstrich und Semikolon');
+  POOL._q = async () => { throw new Error('keine Datenbank in Teil A'); };
+}
 
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {

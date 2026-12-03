@@ -126,6 +126,33 @@ ok(!S._zuordnungen.size || [...S._zuordnungen.values()].every((v) => typeof v.zu
 const src = (await import('node:fs')).readFileSync(path.join(WURZEL, 'backend/src/services/mcpSchwaerzen.js'), 'utf8');
 ok(!/require\(['"]\.\.\/db\/pool|query\(/.test(src), 'mcpSchwaerzen.js spricht keine Datenbank an');
 
+console.log('F  v5930 Belege und Verträge (dokument_lesen, belege_liste)');
+{
+  const z = S.zuordnung('beleg', 1);
+  const RECHNUNG = { rechnung: { aussteller: ERIK, rechnungsdatum: '12.01.2025', rechnungsnummer: 'R-2025-0042',
+    posten: [{ position: 'Austausch Umwälzpumpe, Herr ' + ERIK + ' vor Ort', kategorie: 'Erhaltungsaufwand / Reparatur', steuerjahr: 2025, betrag_brutto_eur: 950.5 },
+      { position: 'Anfahrt und Material', steuerjahr: 2025, betrag_brutto_eur: 239.5 }], summe_brutto_eur: 1190, je_steuerjahr: { 2025: 1190 } },
+    weitere: [{ aussteller: 'Stadtwerke Musterstadt GmbH', betrag_brutto_eur: 412.8 }, { aussteller: 'Finanzamt Musterstadt' }, { aussteller: 'Malerbetrieb ' + PAULA }],
+    vertragsdaten: [{ einheit: 'Whg. 2', mv_mieter: PAULA, mv_beginn: '2024-03-01', mv_kaution: '1920', wohnflaeche_m2: 72.5,
+      fruehere_vertraege: [{ mv_mieter: 'Erika Testfrau', kaltmiete: '590', abgelegt_am: '2024-02-28' }] }] };
+  const aus = S.struktur(z, RECHNUNG, { mieter: true });
+  const t = JSON.stringify(aus);
+  ok(t.indexOf(ERIK) < 0 && t.indexOf(PAULA) < 0 && t.indexOf('Erika Testfrau') < 0, 'Rechnung und Vertrag: Aussteller als Person, Name im Posten, Mieter und Vormieter ersetzt');
+  ok(/^\[Name \d+\]$/.test(aus.rechnung.aussteller) && /Herr \[Name \d+\] vor Ort/.test(aus.rechnung.posten[0].position) && aus.rechnung.aussteller === /\[Name \d+\]/.exec(aus.rechnung.posten[0].position)[0], 'gleicher Aussteller = gleicher Platzhalter im Kopf und im Posten');
+  ok(aus.weitere[0].aussteller === 'Stadtwerke Musterstadt GmbH' && aus.weitere[1].aussteller === 'Finanzamt Musterstadt', 'Firma und Behörde als Aussteller bleiben lesbar');
+  ok(/^\[Name \d+\]$/.test(aus.weitere[2].aussteller), 'Gewerk mit Personennamen (Einzelunternehmer) wird Platzhalter');
+  ok(aus.rechnung.summe_brutto_eur === 1190 && aus.rechnung.posten[0].betrag_brutto_eur === 950.5 && aus.rechnung.rechnungsdatum === '12.01.2025'
+    && aus.rechnung.rechnungsnummer === 'R-2025-0042' && aus.rechnung.je_steuerjahr['2025'] === 1190, 'Beträge, Summen, Datum, Rechnungsnummer und Steuerjahr unverändert');
+  const v = aus.vertragsdaten[0];
+  ok(/^\[Mieter \d+\]$/.test(v.mv_mieter) && v.mv_beginn === '2024-03-01' && v.mv_kaution === '1920' && v.wohnflaeche_m2 === 72.5 && /^\[Mieter \d+\]$/.test(v.fruehere_vertraege[0].mv_mieter), 'Vertrag: Mieter als Platzhalter, Beginn, Kaution, Fläche unverändert')
+  const rt = S.zuruecktauschen('beleg', 1, { frage: 'Was hat ' + aus.rechnung.aussteller + ' berechnet?' });
+  ok(rt.ok && rt.args.frage === 'Was hat ' + ERIK + ' berechnet?', 'Rücktausch des Aussteller-Platzhalters');
+  const alt2 = process.env.MCP_SCHWAERZEN;
+  process.env.MCP_SCHWAERZEN = 'dokumente';
+  ok(S.betroffen('dokument_lesen', false) && S.betroffen('belege_liste', false), 'Stufe dokumente: dokument_lesen und belege_liste werden pseudonymisiert');
+  if (alt2 == null) delete process.env.MCP_SCHWAERZEN; else process.env.MCP_SCHWAERZEN = alt2;
+}
+
 console.log('E  Gegenprobe am Prüfer (abgeschwächte Kopien des Moduls müssen ROT werden)');
 {
   const fsm = await import('node:fs');

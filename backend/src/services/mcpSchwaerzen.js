@@ -238,6 +238,12 @@ const MAIL_FELD = /^(?:e-?mail|mail|email_?adresse|absender_?mail|empf(?:ae|ä)n
 const TEL_FELD = /^(?:telefon(?:nummer)?|tel|mobil(?:nummer)?|handy|fax|phone)$/i;
 const IBAN_FELD = /^iban$/i;
 const GEB_FELD = /^(?:geburtsdatum|geb_?datum|geboren)$/i;
+/* v5930 · Aussteller einer Rechnung: eine Firma oder Behörde bleibt lesbar („Stadtwerke Musterstadt GmbH“), ein Mensch
+   (Handwerker als Einzelperson, privater Vermieter) wird [Name n]. Firma heißt: Rechtsform oder ein Wort einer Einrichtung. */
+const AUSSTELLER_FELD = /^(?:aussteller(?:_?name)?|rechnungssteller|lieferant|leistungserbringer)$/i;
+/* Rechtsform (juristische Person) oder Einrichtung. Gewerke (Maler, Dachdecker …) zählen NICHT: das sind oft Einzelunternehmer mit
+   ihrem eigenen Namen, die werden [Name n]. */
+const FIRMA = /(?<![A-Za-zÄÖÜäöüß])(?:GmbH|gGmbH|mbH|AG|KG|KGaA|OHG|GbR|PartG|UG|eG|SE|Ltd|Inc|e\.\s?V\.?)(?![A-Za-zÄÖÜäöüß])|(?<![A-Za-zÄÖÜäöüß])(?:Stadtwerke|Stadt|Gemeinde|Landkreis|Kreis|Amt|Finanzamt|Kasse|Sparkasse|Bank|Volksbank|Versicherung|Versorgung|Energie|Wasserverband|Abwasser|Entsorgung|Verband|Kammer|Wohnungseigentümergemeinschaft|WEG|Telekom|Vodafone|Deutsche Post|Bahn)(?![a-zäöüß])/;
 const AUSLASSEN = /^(?:id|ids|.*_id|link|url|token|werkzeug|art|typ|status|ordner|mime|stufe|plan|produkt)$/i;
 
 function _personAehnlich(v) {
@@ -282,6 +288,10 @@ function struktur(z, x, opt, kontext) {
     else if (TEL_FELD.test(k)) typ = 'Telefon';
     else if (IBAN_FELD.test(k)) typ = 'IBAN';
     else if (GEB_FELD.test(k)) typ = 'Geburtsdatum';
+    else if (AUSSTELLER_FELD.test(k)) {
+      if (typeof v === 'string' && v.trim() && !FIRMA.test(v)) { aus[k] = _feldWert(z, 'Name', v); continue; }
+      aus[k] = typeof v === 'string' ? text(z, v) : struktur(z, v, opt, kontext); continue;
+    }
     else if (feldName && /^(?:wert|value|neu|alt)$/i.test(k) && MIETER_FELD.test(feldName)) typ = opt.mieter === false ? null : 'Mieter';
     else if (k === 'name' && (opt.namenFelder || kontext === 'person') && _personAehnlich(v)) typ = 'Name';
     if (MIETER_FELD.test(k) && opt.mieter === false) { aus[k] = v; continue; }
@@ -340,7 +350,8 @@ function zuruecktauschen(userId, zugangId, args) {
 /* ── Was wird pseudonymisiert ─────────────────────────────────────────── */
 /* DealPilot-Werkzeuge mit Datei-, Beleg- oder Unterlageninhalt (gelten auch in Stufe „dokumente“) */
 const DOKUMENT_WERKZEUGE = { objekt_unterlagen: true, ablage_liste: true, ablage_datei_link: true, steuer_je_jahr: true,
-  vivi_belege: true, vivi_vorgaenge: true, anlage_luecken: true, dealpilot_copilot: true };
+  vivi_belege: true, vivi_vorgaenge: true, anlage_luecken: true, dealpilot_copilot: true,
+  dokument_lesen: true, belege_liste: true, steuer_checkliste: true /* v5930 */ };
 const HUB_DOKUMENT = /datei|ablage|dokument|beleg|anhang|unterlage|akte/i;
 
 /** Soll die Ausgabe dieses Werkzeugs pseudonymisiert werden? hub = Werkzeug des Hubs (ohne Vorsilbe). */
@@ -349,5 +360,5 @@ function betroffen(name, hub) {
   return hub ? HUB_DOKUMENT.test(name) : !!DOKUMENT_WERKZEUGE[name];
 }
 
-module.exports = { TYPEN, PLATZHALTER_ALLE, PLATZHALTER_NR, RUHE_MS, stufe, zuordnung, text, struktur, textOderJson,
+module.exports = { FIRMA, TYPEN, PLATZHALTER_ALLE, PLATZHALTER_NR, RUHE_MS, stufe, zuordnung, text, struktur, textOderJson,
   zuruecktauschen, betroffen, eigeneAnschriftenSetzen, _altern, _zuordnungen, DOKUMENT_WERKZEUGE };

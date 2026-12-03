@@ -1,4 +1,6 @@
 /* mcp-apps.js — v5860 · DealPilot für Claude: Einstellungen › Konto › „Mit Claude verbunden“
+ * v5930 · je Verbindung das Häkchen „Claude darf Inhalte meiner Belege und Unterlagen lesen“ (PATCH /mcp-zugaenge/:id),
+ *         Vorgabe aus, Marcel 03.12.2026.
  * Zeigt die Connector-Adresse (https://<app>/mcp) mit den drei Schritten für claude.ai und die verbundenen Apps
  * (/api/v1/mcp-zugaenge) mit „Trennen“. Vorschau-Funktion 'mcp': ohne Freigabe erscheint nichts
  * (DpVorschau.frei('mcp'), Backend sperrt zusätzlich mit 403). Hängt sich wie apikeys.js an showSettings. */
@@ -55,13 +57,31 @@
       box.innerHTML = z.map(function (x) {
         return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(127,127,127,.18)">'
           + '<div style="flex:1"><b style="color:var(--text)">' + esc(x.client_name || 'Claude') + '</b><br>'
-          + 'verbunden seit ' + esc(datum(x.created_at)) + ', zuletzt ' + esc(datum(x.zuletzt_at)) + ', ' + esc(x.aufrufe || 0) + ' Aufrufe</div>'
+          + 'verbunden seit ' + esc(datum(x.created_at)) + ', zuletzt ' + esc(datum(x.zuletzt_at)) + ', ' + esc(x.aufrufe || 0) + ' Aufrufe'
+          + '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;cursor:pointer;color:var(--text)">'
+          + '<input type="checkbox" data-mcp-dok="' + esc(x.id) + '"' + (x.dokumente_lesen ? ' checked' : '') + ' style="margin-top:3px">'
+          + '<span>Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.</span></label></div>'
           + '<button type="button" class="btn btn-ghost" data-mcp-trennen="' + esc(x.id) + '">Trennen</button></div>';
       }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-mcp-dok]'), function (c) {
+        c.addEventListener('change', function () { dokumente(c); });
+      });
       Array.prototype.forEach.call(box.querySelectorAll('[data-mcp-trennen]'), function (b) {
         b.addEventListener('click', function () { trennen(b, host); });
       });
     }).catch(function (e) { box.textContent = 'Nicht lesbar: ' + (e && e.message || e); });
+  }
+
+  function dokumente(c) {
+    var an = !!c.checked;
+    c.disabled = true;
+    api('/' + encodeURIComponent(c.getAttribute('data-mcp-dok')), { method: 'PATCH', body: { dokumente_lesen: an } }).then(function (r) {
+      c.disabled = false; c.checked = !!(r && r.dokumente_lesen);
+      if (window.toast) window.toast(c.checked ? '✓ Claude darf Inhalte deiner Belege und Unterlagen lesen' : '✓ Inhalte deiner Belege und Unterlagen bleiben bei DealPilot');
+    }).catch(function (e) {
+      c.disabled = false; c.checked = !an;
+      if (window.toast) window.toast('⚠ ' + (e && e.message || e));
+    });
   }
 
   /* zwei Klicks statt Bestätigungsfenster (wie apikeys.js) */
