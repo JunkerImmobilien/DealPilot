@@ -188,7 +188,9 @@
         var werte = z.slice(1, z.length - (typeof z[z.length - 1] === 'object' && z[z.length - 1] !== null && !Array.isArray(z[z.length - 1]) ? 1 : 0));
         var o = (typeof z[z.length - 1] === 'object' && z[z.length - 1] !== null) ? z[z.length - 1] : {};
         return '<tr class="' + (o.art || '') + '"><td>' + esc(z[0]) + (o.det ? '<div class="det">' + esc(o.det) + '</div>' : '') + '</td>'
-          + werte.map(function (w) { var s = String(w == null ? '–' : w); var cls = o.farbe ? (/^[+]/.test(s) ? ' pos' : /^[−-]/.test(s) ? ' neg' : '') : ''; return '<td class="r num' + cls + (o.umbruch ? ' umbruch' : '') + '">' + esc(s) + '</td>'; }).join('') + '</tr>';   /* v3223: {umbruch:1} = langer Text darf umbrechen */
+          + werte.map(function (w) { var s = String(w == null ? '–' : w); var cls = o.farbe ? (/^[+]/.test(s) ? ' pos' : /^[−-]/.test(s) ? ' neg' : '') : ''; return '<td class="r num' + cls + (o.umbruch || s.length > 40 ? ' umbruch' : '') + '">' + esc(s) + '</td>'; }).join('') + '</tr>';   /* v3223: {umbruch:1} = langer Text darf umbrechen */
+        /* v5940 · Text über 40 Zeichen bricht immer um. Gemessen 03.12.2026 (Parkstr. 9, Annahmen, „Wert-Anker der Wertsteigerung“,
+           130 Zeichen): eine Zelle ohne Umbruch machte die Tabelle 1.118 px breit, Chrome verkleinerte dafür das GANZE Dokument auf 67 %. */
       }).join('') + '</tbody></table>';
   }
   /** Rechenstaffel aus dem Kern ({pos, detail, wert, faktor, summe}) mit Fundstellen */
