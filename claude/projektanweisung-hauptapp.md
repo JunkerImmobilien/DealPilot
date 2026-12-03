@@ -46686,3 +46686,9 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Admin-Anzeige der Jahreswerte erst nach Neubau des mb-backend.
   - `steuer-audit-pruefen` G (Werbungskosten-PDF Betriebskosten) und `jahresabgleich-pruefen` V waren schon vorher rot.
   - Bericht: `Dateien/Fehler/steuer-jahre-2026-12-03.md`.
+
+## Rollout-Journal · 03.12.2026 · v5800 / v5800a — Pauschale gegen Belege, Umlage, Sicherung mit Ablage, Küche nach ViVi
+- **Was:** vier Entscheidungen aus Funktionscheck Teil 2 umgesetzt (Marcel 03.12.2026). tax.js: Belege ersetzen je Kostenart ihren Teil der Pauschale nk_n_umlf, einnahmen_nk folgt nk_umlf, nk_umlf-Beleg ersetzt die Umlage-Pauschale bis zu ihrer Höhe, Herkunft je Zeile im Formular. beleg-import.js: Grundsteuer/Versicherung nach nk_umlf bei Umlage. storage.js: .dpkt mit Ablage-Dateien (50 MB), Import legt sie ab. viviMapping.js / vivi-felder.js: Küchenzuschlag hin und zurück.
+- **Commit:** Staging 9e2650457, 4ae780322 · Prod 7f2cc1000, 2d502a969 (Cherry-pick auf origin/main, Buster tax.js v5800a wie Staging). Backend auf Staging und Prod neu gebaut, Prod vorher `haupt-20261203-0644-vor-v5800.sql.gz` (7,4 MB, angesehen).
+- **Nachweis:** pauschale-belege-pruefen 18/18 (mit Gegenprobe), sicherung-ablage-pruefen 18/18, vivi-pruefen 395, steuerjahr 43, buster-ebenen sauber; ViVi live auf Staging (Küche 30 € hin und zurück, Testprojekt gelöscht). Prod liefert tax.js?v=v5800a mit dem Block und storage.js?v=v5800, Backend healthy.
+- **Rest:** Browser-Abnahme Steuerformular und .dpkt (Staging-Tabs abgemeldet). Bestandsbuchungen vor v5800 (Grundsteuer/Versicherung in betr_sonst) bleiben. Umlage-Einnahme berücksichtigt Leerstand nicht (wie vorher in calc.js).

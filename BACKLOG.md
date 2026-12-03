@@ -19,15 +19,16 @@ direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
 Bericht `Dateien/Fehler/funktionscheck-2026-12-02/TEIL2.md`. Behoben und auf Prod: v5760, v5760a (Zinsbescheinigung gesperrt, Belege nicht in der Ablage, ZIP je Jahr, doppeltes Eingangsfenster).
 
-- [ ] **Entscheidung Marcel:** Pauschale „Nicht umlagefähige Nebenkosten“ und Belege (Verwaltung, Erhaltung) im selben Jahr doppelt. Vorschlag: Pauschale entfällt bzw. wird abwählbar, sobald Belege des Jahres da sind.
+- [x] Pauschale „Nicht umlagefähige Nebenkosten“ und Belege im selben Jahr doppelt. **Fertig 03.12.2026, v5800 (9e2650457) und v5800a (4ae780322), Prod 7f2cc1000 / 2d502a969** (Marcel 03.12.: „Lösung finden, dass es passt“): Belege ersetzen je Kostenart ihren Teil der Pauschale (Verwaltung Anlage-3-Teil bzw. ETW das ganze Hausgeld, Erhaltung über dem Plan gegen den Rest), Leerstand und Erbbauzins bleiben. 2026-1291: Gruppe 41.642 → 24.116 €. Prüfer `pauschale-belege-pruefen.mjs`.
+- [x] Umlagefähige Belege ohne Umlage als Einnahme. **Fertig 03.12.2026, v5800 (9e2650457) und v5800a (4ae780322), Prod 7f2cc1000 / 2d502a969:** Grundsteuer/Versicherung gehen nach nk_umlf (Zeile 75), wenn das Objekt umlegt; die Umlagen (einnahmen_nk, Zeile 20) folgen nk_umlf; ein Beleg ersetzt die Umlage-Pauschale nur bis zu ihrer Höhe. **Offen:** Bestandsbuchungen vor v5800 (2026-1291: 6.162,50 € in betr_sonst) bleiben, wie sie sind.
 - [ ] **Entscheidung Marcel:** umlagefähige Belege (Grundsteuer, Versicherung) als Werbungskosten ohne Umlage als Einnahme.
 - [x] Wirtschaftsplan: Gesamtsumme umlagefähig gegen die gelesenen Positionen prüfen (9.240 statt 11.240 €). **Fertig 02.12.2026 v5770 (`26ffcd38a`, Prod `dc6bb7b7b`).**
-- [x] ViVi: Küchenzuschlag geht ohne Hinweis nicht mit. **Fertig 02.12.2026 v5770: Vorschau und Hinweis.** Übertragen als amenity `other` erst mit Rückweg (stellplatzMiete, mieteImMonat, Einheitenfelder, vivi-felder.js) und Messung gegen ViVi.
+- [x] ViVi: Küchenzuschlag geht ohne Hinweis nicht mit. **Fertig 02.12.2026 v5770: Vorschau und Hinweis.** **03.12.2026 v5800a: geht mit und kommt zurück** (amenity other „Küche“, kuecheMiete, kueche_miete / ze_kueche_monat). Live gegen ViVi gemessen (Staging, Testobjekt ETW, 30 € hin und zurück), Testprojekt in ViVi und Testobjekt danach gelöscht.
 - [x] Co-Pilot: Steuerwerte je Jahr (Belegzinsen, Erhaltung aus Belegen) in den Kontext. **Fertig 02.12.2026 v5770 (`steuer_je_jahr`).**
 - [x] „Seite verlassen?“ trotz „Gespeichert“. **Fertig 02.12.2026 v5770/v5770b (`10e30811a`).**
 - [x] CSV, Excel-Export, .dpkt-Sicherung geprüft 02.12.2026, v5770c (`15b57b38a`): Excel ohne Darlehen II, CSV ohne Baujahr behoben; .dpkt vollständig, Import 404 Felder gleich.
 - [ ] ViVi anlegen nicht ausgeführt (Abo-Limit Testkonto).
-- [ ] **Entscheidung Marcel:** Die .dpkt trägt die Ablage nur als Liste, nicht die Dateien. Nach einem Import fehlen Belege und Unterlagen in der Ablage. Dateien mitnehmen (Größe) oder so lassen?
+- [x] Die .dpkt trägt jetzt die Dateien der Ablage mit (Inhalt base64, Ordner, Steuerjahr), Grenze 50 MB, Import legt sie ins neue Objekt. **Fertig 03.12.2026, v5800 (9e2650457) und v5800a (4ae780322), Prod 7f2cc1000 / 2d502a969.** Prüfer `sicherung-ablage-pruefen.mjs` (an den echten Funktionen). **Staging-Abnahme im Browser offen** (kein angemeldeter Tab, Passwort gebe ich nicht ein).
 
 ## → Funktionscheck Teil 1 (MFH 16 WE, 02.12.2026): Rest und Entscheidungen
 Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`. Testobjekt Staging **2026-1217**. Behoben auf Staging und Prod: v5710 bis v5710f.

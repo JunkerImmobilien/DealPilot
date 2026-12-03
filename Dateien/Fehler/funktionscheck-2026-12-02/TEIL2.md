@@ -93,3 +93,14 @@ Staging `26ffcd38a`, `ba80d89c0`, `10e30811a`, `15b57b38a` · Prod `dc6bb7b7b` (
 - Prod nur über die ausgelieferten Dateien und den Container nachgemessen (Buster, Funktionen im Image, Backend gesund), kein Browserlauf auf Prod.
 
 Testobjekte: 2026-1217 unverändert (Version 16), 2026-1291 nur `_jahresstaende`/`_at` mit neuem Zeitstempel (Sicherungen `/root/backups/obj-*-vor-fc3-20261202.tsv`), Kopie 2026-1292 verloren.
+
+## Nachtrag 03.12.2026: umgesetzt (Marcel 03.12.: „da musst du eine Lösung finden, dass es passt“)
+
+| Nr. | Was | Lösung | Nachweis |
+|---|---|---|---|
+| 13 | Pauschale und Belege doppelt | **umgesetzt v5800.** Belege ersetzen je Kostenart ihren Teil der Pauschale nk_n_umlf: Verwaltung (hausverwaltung, nk_n_umlf) bis zum Anlage-3-Anteil, bei der ETW das ganze Hausgeld; Erhaltung über dem Sanierungsplan gegen den Rest (nur Haus). Leerstand und Erbbauzins bleiben pauschal. Steuerformular zeigt „Pauschale …, davon … durch Belege ersetzt“ bzw. „aus Belegen“. | `pauschale-belege-pruefen.mjs` 18 grün, mit den Zahlen von 2026-1291: Gruppe Verwaltung/Erhaltung/Pauschale 41.642 → 24.116 € (Rest 1.282 € = Leerstandsanteil) |
+| 14 | Umlagefähige Belege ohne Umlage | **umgesetzt v5800.** Grundsteuer/Versicherung nach nk_umlf (Zeile 75), wenn das Objekt umlegt (umlagef, hg_ul oder ul_sonst > 0), sonst wie bisher betr_sonst. einnahmen_nk folgt nk_umlf, solange nicht selbst eingetragen. Ein Beleg ersetzt die Umlage-Pauschale nur bis zu ihrer Höhe (dpWkBelegNeu). | Prüfer Teil E: 6.162,50 € Belege, Umlage 6.162,50 €, Ergebnis neutral |
+| .dpkt | Ablage nur als Liste | **umgesetzt v5800a.** Je Objekt `ablage` mit Inhalt (base64, vom Server entschlüsselt), Grenze 50 MB, Import legt die Dateien ins neue Objekt (Quelle „sicherung“). Format bleibt JSON, Verschlüsselung mit Passwort deckt die Dateien mit ab. | `sicherung-ablage-pruefen.mjs` 18 grün; **Browser-Abnahme offen** |
+| 17 | Küchenzuschlag nach ViVi | **umgesetzt v5800a.** amenity other „Küche“, Rückweg kuecheMiete() in kueche_miete / ze_kueche_monat, Jahresmiete zählt ihn. | vivi-pruefen K1–K8 (395 grün); live Staging: Testobjekt ETW 30 € → ViVi → zurück 30 €, Projekt prj_0PWXM53b98oT danach gelöscht (204, GET 404) |
+
+Testobjekte 2026-1216 (mit 12 Ablage-Dateien), 2026-1290 und 2026-1292 auf Staging gelöscht (Marcel 03.12.), Sicherung `/root/backups/obj-testobjekte-1216-1290-1292-vor-loeschen-20261203.tsv` und `dateien-2026-1216-vor-loeschen-20261203.tsv`. 2026-1217 und 2026-1291 bleiben als Prüfobjekte.
