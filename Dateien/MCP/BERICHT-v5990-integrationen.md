@@ -93,7 +93,12 @@ Werkzeuge anderer Stränge werden beim Abruf nachgesehen (`mcpWerkzeuge.finde`):
 
 ## 7 · Nachweis
 
-Siehe Abschnitt 8 (wird nach dem Ausrollen nachgetragen).
+Staging ausgerollt: `8ae3e22b1` (Backend neu gebaut, keine Migration), `81aebf9e5` (v5990a, nur Frontend).
+
+- `node tools/mcp-integrationen-pruefen.mjs` RC=0, 74 Punkte, dazu `--live` gegen Staging RC=0, **97 Punkte** (23 live): Testkonto über die echte OAuth-Anmeldung, Free sieht Status und Einrichten, nicht Trennen (beim Aufruf gesperrt), 7 Integrationen, ein erfundener ViVi-Token steht nur als „gesetzt“ da und wird echt bei ViVi getestet (abgelehnt → fehlerhaft, ohne Token in der Antwort), keine Chat-Kennung, keine Nutzer-ID, 7 Links mit Kontokennung, Telegram erst Rückfrage, dann stillgelegt, wieder eingeschaltet, 35 Hilfe-Ressourcen, `resources/read` dscr mit Link, 6 Prompts, `sprung.js` ausgeliefert. Abgeräumt: kein Testkonto, keine Zugangsdaten.
+- Stand HEAD plus nur diese Änderungen in einem eigenen Arbeitsbaum geprüft (andere Stränge hatten im gemeinsamen Arbeitsbaum offene Änderungen an `mcpRpc.js` und `mcpWerkzeuge.js`, die nicht mitcommittet wurden): `mcp-pruefen` 149, `mcp-schwaerzen-pruefen` 69, `mcp-mietspiegel-pruefen` 21, `mcp-werkzeuge-pruefen` 58, `vorschau-pruefen` sauber, `buster-ebenen-pruefen` sauber.
+- `node tools/mcp-pruefen.mjs --live` gegen Staging RC=0, 217 Punkte.
+- Browser (Staging, angemeldetes Konto): Link mit fremder Kontokennung öffnet nichts. Mit passender Kennung öffnet `?zu=einstellungen&tab=account&feld=pk-vivi-host` den Reiter Konto, erst mittig gescrollt lag der Kopf der 2.341 px hohen ViVi-Karte 617 px über dem Rand (behoben in v5990a, jetzt 152 px unter dem Fensterrand). `?zu=hilfe&thema=kennzahlen&abschnitt=DSCR, …` öffnet das Hilfe-Fenster, DSCR-Abschnitt bei 198 px, markiert.
 
 ## 8 · Offen
 
