@@ -258,16 +258,23 @@ console.log('E · Bestätigung per Sprache');
   MODELL = [[sag('Zins geändert.')]];
   await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'ja mach das'), { sid: 's-frei' }));
   ok(AUFRUFE.length === 1 && AUFRUFE[0].name === 'felder_aendern', '„ja mach das“ als freie Frage bestätigt ebenfalls');
-  /* kostenpflichtig: Preisansage → Frage → Ja → Abruf */
+  /* kostenpflichtig: Preisansage → Frage → Ja → Abruf. Die Preisansage liegt am Zugang (mcp_zugaenge.zustand), hier im Speicher */
+  require(B('services/mcpZugang.js')).zustandSpeichern = async (id, zs) => { if (id === Z.zugang_id) Z.zustand = zs; };
   AUFRUFE.length = 0;
-  KANAL._setzeAufrufer(async (z, name, args) => { AUFRUFE.push({ name, args });
+  KANAL._setzeAufrufer(async (z, name, args, basis, ctx) => { AUFRUFE.push({ name, args });
+    if (name === 'marktbericht_preis') { ctx.merkeAngebot(UID, 'Musterweg 1', 1); ctx.bestaetigung = 'Bestätigung: *Marktpreisindikation* für *Musterweg 1*. Das verbraucht 1 Abruf aus deinem Kontingent (noch 4 frei). Soll ich sie abrufen? Antworte *Ja* oder *Nein*.'; }
     return { fehler: false, ergebnis: name === 'marktbericht_preis' ? { ok: true, abrufbar: true, bestaetigungsfrage: 'Bestätigung: *Marktpreisindikation* für *Musterweg 1*. Das verbraucht 1 Abruf aus deinem Kontingent (noch 4 frei).\nSoll ich sie abrufen? Antworte *Ja* oder *Nein*.' } : { ok: true, wert_eur: 250000 } }; });
   MODELL = [[ruf('marktbericht_preis', { id: UID, stufe: 1 })], [sag('Die Marktpreisindikation für den Musterweg kostet einen Abruf.')]];
   r = await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'mach eine marktpreisindikation für den musterweg'), { sid: 's-kost' }));
   ok(/Kontingent/.test(sprich(r)) && /Sag ja oder nein/.test(sprich(r)) && AUFRUFE.length === 1 && SKILL._sitzung('s-kost').offen.name === 'marktbericht_abrufen', 'Preisansage gesprochen, Abruf vorgemerkt: ' + sprich(r).slice(0, 140));
   MODELL = [[sag('Der Marktwert liegt bei 250.000 Euro.')]];
   r = await SKILL.bearbeiten(alexaAnfrage(intent('AMAZON.YesIntent'), { sid: 's-kost' }));
-  ok(AUFRUFE.length === 2 && AUFRUFE[1].name === 'marktbericht_abrufen' && AUFRUFE[1].args.bestaetigt === true, 'nach dem Ja marktbericht_abrufen mit bestaetigt');
+  ok(AUFRUFE.length === 2 && AUFRUFE[1].name === 'marktbericht_abrufen' && AUFRUFE[1].args.bestaetigung === undefined, 'nach dem Ja marktbericht_abrufen (mit dem Token der Preisansage, v6020)');
+  /* v6020 · ein Token, den das Modell aus einer Antwort abschreibt, wird entfernt: es bestätigt nie selbst */
+  AUFRUFE.length = 0; SKILL._sitzungenLeeren();
+  MODELL = [[ruf('marktbericht_abrufen', { bestaetigt: true, bestaetigung: 'dpbabcdefghijabcdefghijabcdefghijabcdefghij' })], [sag('Ich rufe ab.')]];
+  r = await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'ruf den bericht ab'), { sid: 's-tok' }));
+  ok(AUFRUFE.length === 0, 'Modell schickt bestaetigt und einen Token: nichts abgerufen');
   /* Hub-Werkzeuge über den vorhandenen Proxy */
   process.env.HUB_MCP_SECRET = 'pruefer-' + crypto.randomBytes(20).toString('hex');
   process.env.MAKLERHUB_MCP_URL = 'https://pruefer-hub.invalid/api/v1/dealpilot/mcp';

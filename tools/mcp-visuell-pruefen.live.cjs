@@ -99,14 +99,17 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     const vorher = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
     const u0 = (await ruf(tok, 'quickcheck_uebernehmen', QA)).structuredContent || {};
     const nach0 = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
-    ok(u0.rueckfrage === true && nach0 === vorher, 'quickcheck_uebernehmen ohne Bestätigung: nichts angelegt');
-    const u1 = (await ruf(tok, 'quickcheck_uebernehmen', Object.assign({ strasse: 'Neuweg', hausnummer: '1', ort: 'Herford', bestaetigt: true }, QA))).structuredContent || {};
+    ok(u0.bestaetigung_noetig === true && nach0 === vorher, 'quickcheck_uebernehmen ohne Bestätigung: nichts angelegt');
+    /* v6020 · bestaetigt:true allein legt nichts an, erst naechster_aufruf mit dem Einmal-Token */
+    const u1a = (await ruf(tok, 'quickcheck_uebernehmen', Object.assign({ strasse: 'Neuweg', hausnummer: '1', ort: 'Herford', bestaetigt: true }, QA))).structuredContent || {};
+    ok(u1a.bestaetigung_noetig === true && (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n === vorher, 'quickcheck_uebernehmen mit bestaetigt, ohne Token: nichts angelegt');
+    const u1 = (await ruf(tok, u1a.naechster_aufruf.name, u1a.naechster_aufruf.arguments)).structuredContent || {};
     const nach1 = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
     const neu = u1.id ? (await query('SELECT data FROM objects WHERE id = $1 AND user_id = $2', [u1.id, u])).rows[0] : null;
     ok(u1.ok && nach1 === vorher + 1 && neu && String(neu.data.kp) === '480000' && String(neu.data.nkm) === '3150' && /reiter=objekt/.test(u1.link), 'quickcheck_uebernehmen mit Bestätigung: Objekt angelegt mit Kaufpreis und Miete, Link');
     const zu = (await ruf(tok, 'quickcheck_zuordnen', { id: o2, kaufpreis: 470000, nettokaltmiete_monat: 3150 })).structuredContent || {};
     const o2d = (await query('SELECT data FROM objects WHERE id = $1', [o2])).rows[0].data;
-    ok(zu.art === 'aktion' && String(o2d.kp) === '480000', 'quickcheck_zuordnen ohne Bestätigung: belegter Kaufpreis nicht überschrieben');
+    ok((zu.art === 'aktion' || zu.bestaetigung_noetig === true) && String(o2d.kp) === '480000', 'quickcheck_zuordnen ohne Bestätigung: belegter Kaufpreis nicht überschrieben');
   } catch (e) {
     console.log('ROT Ausnahme: ' + String((e && e.stack) || e).slice(0, 400));
   } finally {

@@ -563,7 +563,7 @@ async function einlesen_uebernehmen(ctx, a) {
   if (v.status === 'uebernommen') return { ok: false, hinweis: 'Dieser Vorgang ist schon übernommen (Objekt ' + v.uebernommen_objekt + '). Für weitere Dateien unterlagen_hochladen.' };
   if (v.status !== 'fertig') return { ok: false, hinweis: 'Der Vorgang ist noch nicht fertig gelesen (Status ' + v.status + '). Erst einlesen_stand.' };
   let zielId = a.ziel === 'neu' ? null : (a.ziel || v.ziel_objekt || null);
-  if (!zielId && a.ziel !== 'neu' && !v.neu) return { ok: false, rueckfrage: true, hinweis: 'Ziel fehlt: ziel "neu" oder die id eines Objekts.' };
+  if (!zielId && a.ziel !== 'neu' && !v.neu) return { ok: false, rueckfrage: true, bestaetigbar: false, hinweis: 'Ziel fehlt: ziel "neu" oder die id eines Objekts.' };
   if (!zielId && a.ziel !== 'neu' && v.neu) zielId = null;
   let ziel = null;
   if (zielId) { ziel = await _objekt(userId, zielId); if (!ziel) return { ok: false, hinweis: 'Objekt nicht gefunden (nur eigene Objekte).' }; }

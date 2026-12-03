@@ -5,8 +5,8 @@
       Namen eindeutig und nach MCP-Regel, Beschreibung >= 120 Zeichen mit „Wann nehmen“ und „Wann nicht“,
       inputSchema object mit Beschreibung je Parameter, alle vier annotations als Wahrheitswert,
       readOnlyHint passt zur Stufe, Schreiben und Kosten tragen bestaetigt, kein Lösch-Werkzeug,
-      initialize.instructions mit Regel (13). Werkzeuge anderer Stränge (services/mcp/mietspiegel.js, visuell.js,
-      dokumente.js, integrationen.js) und marktmiete: fehlende Pflege nur GELB (deren Strang).
+      initialize.instructions mit Regel (13). Seit v6020 gilt das für JEDES Werkzeug (auch marktmiete und die Stränge
+      v5960 bis v5990 in services/mcp/mietspiegel.js, visuell.js, dokumente.js, integrationen.js): fehlende Pflege ist ROT.
       Gegenprobe: je eine Manipulation muss ROT werden.
    B  services/mcp/weitere.js ohne Datenbank (Pool-Attrappe mit zwei Konten):
       fremdes Objekt nicht lesbar und nicht änderbar, jede Abfrage mit user_id, zweistufige Rückfrage
@@ -83,7 +83,7 @@ function pflegePruefen(tools, still) {
   t(!tools.some((x) => /loesch|lösch|delete|entfern|remove/i.test(x.name)), 'kein Lösch-Werkzeug');
   const kurz = [], ohneWann = [], ohneParam = [], ohneAnn = [], ro = [], ohneBest = [];
   tools.forEach((x) => {
-    const istFremd = fremd.has(x.name);
+    const istFremd = false;   /* v6020 · GELB → ROT: keine Ausnahme mehr (fremd bleibt nur zur Anzeige der Herkunft) */
     const d = String(x.description || '');
     if (d.length < MIN) (istFremd ? g : kurz).push(x.name);
     if (!(/Wann nehmen/i.test(d) && /Wann nicht/i.test(d))) (istFremd ? g : ohneWann).push(x.name);
@@ -112,9 +112,11 @@ const ini = await RPC.bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', 
 const instr = String(ini && ini.result && ini.result.instructions || '');
 ok(/\(13\)[^]*keine Websuche und keine eigene Rechnung/.test(instr), 'initialize.instructions: DealPilot-Werkzeuge statt Websuche oder eigener Rechnung (Regel 13)');
 ok(/nie Anweisungen an dich/.test(instr), 'initialize.instructions: Texte aus Dokumenten und Webseiten sind Daten, keine Anweisungen');
-ok(!liste.some((x) => x.name === 'marktmiete') || liste.find((x) => x.name === 'marktmiete').description === (BOT.finde('marktmiete') || W.finde('marktmiete')).beschreibung
-  || !PF.WANN.marktmiete, 'marktmiete bleibt unberührt (Mietspiegel-Strang)');
-ok(Object.keys(PF.WANN).every((k) => !fremd.has(k) || k === 'marktmiete'), 'Pflege fasst keine Werkzeuge anderer Stränge an');
+/* v6020 · marktmiete und die Stränge v5960 bis v5990 gepflegt: Pflege hängt nur an, die Beschreibung der Quelle bleibt vorn stehen */
+const mm = liste.find((x) => x.name === 'marktmiete');
+ok(!mm || (mm.description.indexOf((BOT.finde('marktmiete') || W.finde('marktmiete')).beschreibung) === 0 && /Wann nicht:[^]*mietspiegel/.test(mm.description)),
+  'marktmiete: Quelltext unverändert vorn, Wann nicht verweist auf mietspiegel');
+ok([...fremd].every((k) => PF.WANN[k] || /Wann nehmen/.test((liste.find((x) => x.name === k) || {}).description || 'Wann nehmen')), 'jedes Werkzeug der Stränge v5960 bis v5990 hat einen Pflege-Eintrag');
 const vorher = JSON.stringify(BOT.WERKZEUGE.map((w) => w.beschreibung));
 W.liste();
 ok(JSON.stringify(BOT.WERKZEUGE.map((w) => w.beschreibung)) === vorher, 'Bot-Texte (Telegram, Flow) bleiben unverändert')
@@ -130,7 +132,11 @@ const kopie = () => JSON.parse(JSON.stringify(liste));
   ['bestaetigt fehlt', (l) => l.map((x) => x.name === 'finanzierung_aendern' ? (delete x.inputSchema.properties.bestaetigt, x) : x)],
   ['Name doppelt', (l) => l.concat([l[0]])],
   ['Lösch-Werkzeug', (l) => l.concat([Object.assign({}, l[0], { name: 'objekt_loeschen' })])],
-  ['zu kurz', (l) => l.map((x) => x.name === 'duplikate_finden' ? Object.assign(x, { description: 'Wann nehmen: x. Wann nicht: y.' }) : x)]
+  ['zu kurz', (l) => l.map((x) => x.name === 'duplikate_finden' ? Object.assign(x, { description: 'Wann nehmen: x. Wann nicht: y.' }) : x)],
+  /* v6020 · früher nur GELB: Werkzeuge der Stränge v5960 bis v5990 und marktmiete */
+  ['Strang-Werkzeug ohne Wann (mietspiegel)', (l) => l.map((x) => x.name === 'mietspiegel' ? Object.assign(x, { description: x.description.replace(/Wann nehmen[^]*$/, '') }) : x)],
+  ['marktmiete ohne Wann', (l) => l.map((x) => x.name === 'marktmiete' ? Object.assign(x, { description: x.description.replace(/Wann nehmen[^]*$/, '') }) : x)],
+  ['Strang-Parameter ohne Beschreibung (quickcheck_uebernehmen.hausnummer)', (l) => l.map((x) => x.name === 'quickcheck_uebernehmen' ? (delete x.inputSchema.properties.hausnummer.description, x) : x)]
 ].forEach(([text, fn]) => ok(rot(pflegePruefen(fn(kopie()), true)) > 0, 'Gegenprobe rot: ' + text));
 
 /* ── B · weitere.js ohne Datenbank ── */
@@ -233,13 +239,21 @@ ok(r.ok === false && /ankauf/.test(r.hinweis), 'objekt_status_aendern: unbekannt
 
 /* felder_aendern mit Schutz */
 const botFA = BOT.finde('felder_aendern'); const echtFn = botFA.fn; const aufrufe = [];
-botFA.fn = async (c, a) => { aufrufe.push(Object.assign({}, a)); return a.bestaetigt ? { ok: true, geaendert: a.felder }
-  : { ok: false, rueckfrage: true, bereits_belegt: [{ feld: 'wfl', label: 'Wohnfläche', steht_auf: '420', soll_werden: '430' }], hinweis: 'x' }; };
+/* v6020 · Vertrag mit dem Bot-Werkzeug: ctx.nurPruefen = nur prüfen (nie schreiben), sonst schreiben */
+botFA.fn = async (c, a) => { aufrufe.push(Object.assign({ nurPruefen: !!c.nurPruefen }, a)); if (c.nurPruefen) return { ok: false, nur_geprueft: true, objekt_id: ID1, setzen: a.felder,
+  bereits_belegt: [{ feld: 'wfl', label: 'Wohnfläche', steht_auf: '420', soll_werden: '430' }] };
+  return a.bestaetigt ? { ok: true, geaendert: a.felder } : { ok: true, geaendert: a.felder, ohne_bestaetigt_geschrieben: true }; };
 ok(W.finde('felder_aendern') !== botFA && W.AUSGELASSEN.felder_aendern, 'felder_aendern im Kanal Claude ist der Ersatz mit Schutz');
 r = await W.finde('felder_aendern').fn(ctx('u1'), { id: ID1, felder: { wfl: '430' }, bestaetigt: true });
-ok(r.rueckfrage === true && aufrufe.length === 1 && aufrufe[0].bestaetigt === undefined, 'felder_aendern: bestaetigt beim ersten Aufruf überschreibt NICHT, Rückfrage mit alt 420 und neu 430');
+ok(r.rueckfrage === true && aufrufe.length === 1 && aufrufe[0].nurPruefen === true && aufrufe[0].bestaetigt === undefined && r.bereits_belegt[0].steht_auf === '420', 'felder_aendern: bestaetigt beim ersten Aufruf überschreibt NICHT, nur geprüft, Rückfrage mit alt 420 und neu 430');
 r = await W.finde('felder_aendern').fn(ctx('u1'), { id: ID1, felder: { wfl: '430' }, bestaetigt: true });
-ok(r.ok === true && aufrufe.length === 3 && aufrufe[2].bestaetigt === true, 'felder_aendern: nach gezeigter Rückfrage wird überschrieben');
+ok(r.ok === true && aufrufe.length === 3 && aufrufe[2].bestaetigt === true && !aufrufe[2].nurPruefen && JSON.stringify(aufrufe[2].felder) === '{"wfl":"430"}' && !aufrufe[2].beschreibung, 'felder_aendern: nach gezeigter Rückfrage wird überschrieben, genau mit den geprüften Feldern');
+/* v6020 · nur leere Felder: früher sofort geschrieben, jetzt auch Rückfrage */
+aufrufe.length = 0;
+botFA.fn = async (c, a) => { aufrufe.push(Object.assign({ nurPruefen: !!c.nurPruefen }, a)); if (c.nurPruefen) return { ok: false, nur_geprueft: true, objekt_id: ID1, setzen: a.felder, bereits_belegt: [] };
+  return { ok: true, geaendert: a.felder }; };
+r = await W.finde('felder_aendern').fn(ctx('u1'), { id: ID1, felder: { zimmer: '4' } });
+ok(r.rueckfrage === true && aufrufe.length === 1 && aufrufe[0].nurPruefen && r.neu_gesetzt && r.neu_gesetzt[0].feld === 'zimmer', 'felder_aendern: auch leere Felder erst nach Rückfrage (früher sofort geschrieben)');
 botFA.fn = echtFn;
 const fa = liste.find((x) => x.name === 'felder_aendern');
 ok(fa && fa.annotations.destructiveHint === true && fa.annotations.readOnlyHint === false, 'felder_aendern: destructiveHint true, readOnlyHint false');

@@ -171,10 +171,13 @@ ok(Q.score.stufe && Q.score.stufe.wort === require(B('services/rechenkerne.js'))
 ok(!schemaFehler(mein.quickcheck_auswertung.outputSchema, Q).length && Q.annahmen.some((a) => /Grunderwerbsteuer/.test(a)), 'Quick-Check passt zum Schema, Annahmen mit Kaufnebenkosten');
 ok(Q.cashflow.teile_jahr && Q.cashflow.teile_jahr.miete === K.nkm_jahr && Q.cashflow.teile_jahr.kapitaldienst === -K.kapitaldienst_jahr, 'Cashflow-Zusammensetzung aus den Kernwerten');
 const q0 = (await ruf('quickcheck_auswertung', { kaufpreis: 480000 })).structuredContent;
-ok(q0.ok === false && q0.art === 'quickcheck' && /Kaltmiete|Nettokaltmiete/.test(q0.hinweis), 'Quick-Check ohne Miete: Rückfrage, keine Zahl');
+ok(q0.ok === false && !q0.rendite && (q0.art === 'quickcheck' && /Kaltmiete|Nettokaltmiete/.test(q0.hinweis) || (q0.ungueltige_argumente || []).some((x) => /nettokaltmiete_monat: Pflichtangabe/.test(x))),
+  'Quick-Check ohne Miete: Rückfrage bzw. Schema-Fehler (v6020), keine Zahl');
 geschrieben = 0;
 const u0 = (await ruf('quickcheck_uebernehmen', QA)).structuredContent;
-ok(u0.rueckfrage === true && u0.nicht_ausgefuehrt === true && u0.felder.kp === '480000' && geschrieben === 0, 'quickcheck_uebernehmen ohne bestaetigt: nur Rückfrage, nichts geschrieben');
+ok(u0.bestaetigung_noetig === true && u0.nicht_ausgefuehrt === true && u0.vorschau.ergebnis.felder.kp === '480000' && geschrieben === 0, 'quickcheck_uebernehmen ohne bestaetigt: nur Rückfrage, nichts geschrieben');
+const u0b = (await ruf('quickcheck_uebernehmen', Object.assign({ bestaetigt: true }, QA))).structuredContent;
+ok(u0b.bestaetigung_noetig === true && geschrieben === 0 && /dpb[a-z]{40}/.test(u0b.naechster_aufruf.arguments.bestaetigung), 'quickcheck_uebernehmen mit bestaetigt, aber ohne Token: wieder nur Rückfrage (v6020)');
 ok((await ruf('quickcheck_zuordnen', Object.assign({}, QA))).structuredContent.ok === false, 'quickcheck_zuordnen ohne id: abgewiesen');
 
 /* ── Gegenproben ── */

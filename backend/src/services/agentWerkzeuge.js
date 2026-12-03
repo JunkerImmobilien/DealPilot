@@ -3056,6 +3056,14 @@ async function felder_aendern(ctx, args) {
   const belegt = Object.keys(geprueft).filter((fid) =>
     fuehrung.gefuellt(o.daten, fid) && String(o.daten[fid]) !== String(geprueft[fid]));
 
+  /* v6020 · Nur pruefen (Kanal Claude/Hub/Alexa, services/mcp/weitere.js): nichts schreiben, Ergebnis der Pruefung zurueck */
+  if (ctx.nurPruefen) {
+    return { ok: false, nur_geprueft: true, objekt_id: id, setzen: geprueft,
+      bereits_belegt: belegt.map((fid) => ({ feld: fid, label: (fuehrung.feld(fid) || {}).label || fid,
+        steht_auf: o.daten[fid], soll_werden: geprueft[fid] })),
+      unbekannte_felder: unbekannt.length ? unbekannt : undefined };
+  }
+
   /* Ein belegtes Feld wird nie still ueberschrieben — und die Rueckfrage
      nennt BEIDE Werte, sonst kann der Nutzer sie nicht beantworten. */
   if (belegt.length && !(args && args.bestaetigt)) {
@@ -3224,6 +3232,7 @@ async function objekt_anlegen(ctx, args) {
       ctx.merkeObjekt(vorhanden[0].id);
       return { ok: false, rueckfrage: true, bereits_vorhanden: vorhanden.map((o) => ({
           id: o.id, adresse: o.adresse })),
+        wuerde_anlegen: ctx.nurPruefen ? sauber : undefined,   /* v6020 · Vorschau im Kanal Claude/Hub/Alexa */
         hinweis: 'Unter dieser Anschrift gibt es bereits ein Objekt. NICHTS wurde '
                + 'angelegt. Wollte der Nutzer nur ETWAS ERGAENZEN (Miete, Baujahr, '
                + 'Finanzierung), dann nimm felder_aendern mit der genannten id — '
@@ -3248,6 +3257,12 @@ async function objekt_anlegen(ctx, args) {
    *   > Wer an einer Tabelle vorbei einfuegt, an der ein Dienst haengt,
    *   > uebernimmt dessen ganze Arbeit — und merkt erst an der ersten
    *   > Spalte, dass es welche gab. */
+  /* v6020 · Nur pruefen (services/mcp/bestaetigung.js): die Vorschau zeigt genau diese Felder, angelegt wird erst nach dem Ja */
+  if (ctx.nurPruefen) {
+    return { ok: false, nur_geprueft: true, wuerde_anlegen: sauber,
+      unbekannte_felder: unbekannt.length ? unbekannt : undefined };
+  }
+
   const erstellt = await objectService.create(ctx.userId, {
     data: sauber, aiAnalysis: null, photos: []
   });

@@ -88,10 +88,30 @@ Jedes Werkzeug trägt:
 Kein schreibendes oder kostenpflichtiges Werkzeug läuft beim ersten Aufruf. Der Ablauf passt auf den „Entwurf und
 Ja"-Ablauf des Hubs.
 
-### 5a. Schreibend (`_meta.stufe: "schreiben"`, z. B. `objekt_anlegen`, `felder_aendern`, `vorgaben_setzen`,
-`finanzierung_aendern`, `objekt_status_aendern`, `quickcheck_uebernehmen`, `integration_trennen`)
+**Seit v6020 (03.12.2026) trägt `naechster_aufruf.arguments` zusätzlich das Feld `bestaetigung`, einen Einmal-Token.**
+Für den Hub ändert sich nichts, solange er `naechster_aufruf` UNVERÄNDERT zurückschickt. Der Token
+- wird von DealPilot im Speicher gehalten, je Konto und Weg (Hub, Claude-Verbindung, Alexa-Verbindung getrennt),
+- ist gebunden an den Werkzeugnamen und an die übrigen Argumente (Schlüsselreihenfolge egal, `bestaetigt` und
+  `bestaetigung` ausgenommen),
+- gilt 30 Minuten und genau einmal (jedes Vorzeigen verbraucht ihn, auch ein abgewiesenes),
+- geht bei einem Neustart von DealPilot verloren (dann kommt einfach eine neue Rückfrage).
 
-1. Erster Aufruf **ohne** `bestaetigt`:
+`bestaetigt: true` ohne gültigen Token wirkt wie ein erster Aufruf: nichts wird ausgeführt, es kommt eine neue
+Rückfrage mit neuem Token, bei einem abgewiesenen Token mit `grund` (`argumente_geaendert`, `anderer_nutzer`,
+`anderer_kanal`, `abgelaufen`, `unbekannt_oder_abgelaufen`, `andere_preisansage`, `ohne_token`).
+**Der Token darf nicht an das Sprachmodell des Hubs gehen** und nur nach dem Ja des Nutzers gesendet werden: er beweist
+DealPilot, dass genau diese Rückfrage gezeigt wurde. Ändert der Nutzer etwas, das Werkzeug mit den neuen Angaben ohne
+`bestaetigt` aufrufen.
+
+Vor jeder Ausführung prüft DealPilot die Argumente gegen das `inputSchema` (Typen, Pflichtangaben, erlaubte Werte,
+unbekannte Parameter; Zahlen dürfen als Text ohne Tausenderpunkt kommen). Passt etwas nicht: `isError: true`,
+`structuredContent.ungueltige_argumente` (Liste) und `hinweis`, nichts ausgeführt.
+
+### 5a. Schreibend (`_meta.stufe: "schreiben"`: `objekt_anlegen`, `felder_aendern`, `vorgaben_setzen`,
+`finanzierung_aendern`, `objekt_status_aendern`, `quickcheck_uebernehmen`, `quickcheck_zuordnen`, `integration_trennen`,
+`unterlagen_hochladen`, `einlesen_uebernehmen`)
+
+1. Erster Aufruf (mit oder ohne `bestaetigt`):
    ```json
    { "method": "tools/call", "params": { "name": "objekt_anlegen", "arguments": { "beschreibung": "ETW in Bielefeld, 68 m², 189.000 €" } } }
    ```
@@ -100,16 +120,18 @@ Ja"-Ablauf des Hubs.
    { "isError": false, "content": [ … ],
      "structuredContent": { "ok": false, "nicht_ausgefuehrt": true, "bestaetigung_noetig": true,
        "frage": "Soll ich das so in DealPilot ausführen: Objekt anlegen (ETW in Bielefeld …)?",
-       "vorschau": { "werkzeug": "objekt_anlegen", "argumente": { … } },
-       "naechster_aufruf": { "name": "objekt_anlegen", "arguments": { …dieselben…, "bestaetigt": true } } } }
+       "vorschau": { "werkzeug": "objekt_anlegen", "argumente": { … }, "ergebnis": { "wuerde_anlegen": { … } } },
+       "naechster_aufruf": { "name": "objekt_anlegen", "arguments": { …dieselben…, "bestaetigt": true, "bestaetigung": "dpb…" } },
+       "gueltig_bis": "2026-12-03T18:30:00.000Z" } }
    ```
+   `vorschau.ergebnis` enthält, wo das Werkzeug eine Vorschau rechnet, was geschrieben würde (z. B. `wuerde_anlegen`,
+   bei `felder_aendern` je Feld alter und neuer Wert, bei `vorgaben_setzen` `wuerde_setzen` mit alt und neu).
 2. Der Hub zeigt bzw. spricht `frage` und wartet auf das Ja des Nutzers.
-3. Zweiter Aufruf mit **denselben Argumenten plus `"bestaetigt": true`** (am einfachsten `naechster_aufruf` unverändert
-   senden). Erst jetzt wird geschrieben. Ohne Ja: nichts senden.
+3. Nach dem Ja `naechster_aufruf` **unverändert** senden. Erst jetzt wird geschrieben, und zwar genau das, was die
+   Vorschau gezeigt hat. Ohne Ja: nichts senden.
 
-Meldet das Werkzeug beim zweiten Aufruf selbst noch eine Rückfrage (`structuredContent.bestaetigungsfrage`, etwa
-„Feld ist schon belegt, überschreiben?"), gilt dasselbe noch einmal: Frage stellen, nach dem Ja erneut mit
-`bestaetigt: true`.
+Die frühere zweite Rückfrage beim zweiten Aufruf (`bestaetigungsfrage`, etwa „Feld ist schon belegt, überschreiben?")
+gibt es nicht mehr: alter und neuer Wert stehen schon in `vorschau.ergebnis` der ersten Rückfrage.
 
 ### 5b. Kostenpflichtig (`_meta.kostet_kontingent: true`)
 
@@ -119,16 +141,18 @@ Meldet das Werkzeug beim zweiten Aufruf selbst noch eine Rückfrage (`structured
    { "structuredContent": { "ok": true, "abrufbar": true, "stufe": 1, "name": "Marktpreisindikation", …,
        "bestaetigung_noetig": true,
        "frage": "Bestätigung: Marktpreisindikation für Musterstraße 1, 33602 Bielefeld. Das verbraucht 1 … (noch 4 frei). Soll ich sie abrufen?",
-       "naechster_aufruf": { "name": "marktbericht_abrufen", "arguments": { "bestaetigt": true } } } }
+       "naechster_aufruf": { "name": "marktbericht_abrufen", "arguments": { "bestaetigt": true, "bestaetigung": "dpb…" } },
+       "gueltig_bis": "…" } }
    ```
    Ohne `stufe` liefert `marktbericht_preis` alle drei Stufen mit Preis, dann den Nutzer wählen lassen und noch
-   einmal mit `stufe` aufrufen.
+   einmal mit `stufe` aufrufen (erst diese Antwort trägt `naechster_aufruf`).
 2. Der Hub nennt `frage` (Preis bzw. Kontingent) und wartet auf das Ja.
-3. Abruf: `marktbericht_abrufen` bzw. `marktpreis_ohne_objekt_abrufen` mit `{ "bestaetigt": true }`.
-   **Objekt und Stufe kommen aus der Preisansage**, nicht aus den Argumenten. Die Preisansage gilt 30 Minuten und
-   nur für dieses Konto über diesen Weg. Fehlt sie oder ist sie abgelaufen (auch nach einem Neustart von DealPilot),
-   kommt `nicht_ausgefuehrt: true` mit `hinweis`, dann Schritt 1 wiederholen. Nichts wird verbraucht.
-4. Ein Abruf ohne `bestaetigt: true` wird nie ausgeführt (`bestaetigung_noetig: true`, `nicht_ausgefuehrt: true`).
+3. Abruf: `naechster_aufruf` unverändert senden. **Objekt und Stufe kommen aus der Preisansage**, nicht aus den
+   Argumenten, und der Token gilt nur für genau diese Preisansage (eine neuere Preisansage macht ihn ungültig). Die
+   Preisansage gilt 30 Minuten und nur für dieses Konto über diesen Weg. Fehlt sie oder ist sie abgelaufen (auch nach
+   einem Neustart von DealPilot), kommt `nicht_ausgefuehrt: true` mit `hinweis`, dann Schritt 1 wiederholen. Nichts
+   wird verbraucht.
+4. Ein Abruf ohne gültigen Token wird nie ausgeführt (`bestaetigung_noetig: true`, `nicht_ausgefuehrt: true`).
 
 ## 6. Unterlagen und Datenschutz
 

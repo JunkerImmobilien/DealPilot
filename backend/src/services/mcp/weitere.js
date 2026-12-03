@@ -448,22 +448,34 @@ async function objekt_status_aendern(ctx, a) {
    kann das Modell bestaetigt:true sofort setzen, ohne dass der Nutzer alt und neu gesehen hat. Hier gilt: bestaetigt
    wirkt nur, wenn vorher genau diese Rückfrage (dieselben Felder, alten und neuen Werte, dasselbe Objekt) gezeigt wurde. */
 async function felder_aendern(ctx, a) {
+  /* v6020 · Die Bot-Fassung schrieb LEERE Felder schon beim ersten Aufruf (ohne Rückfrage). Jetzt: ohne bestaetigt wird nur
+     geprüft (ctx.nurPruefen, agentWerkzeuge.felder_aendern), nie geschrieben, und die Rückfrage nennt ALLE Felder: die neu
+     gesetzten und die belegten mit altem und neuem Wert. Geschrieben wird nur, wenn genau diese Rückfrage (dieselben Felder,
+     Werte und alten Werte, 30 Minuten) gezeigt wurde, und dann mit genau den geprüften Feldern (keine zweite Freitext-Auslese).
+     Das Tor davor (services/mcp/bestaetigung.js, Einmal-Token) ruft dieses Werkzeug für die Vorschau ohne bestaetigt. */
   const bot = require('../agentWerkzeuge').finde('felder_aendern');
   a = Object.assign({}, a || {});
   const wollte = a.bestaetigt === true;
-  delete a.bestaetigt;
-  const probe = await bot.fn(ctx, a);
-  if (!(probe && probe.rueckfrage && Array.isArray(probe.bereits_belegt))) return probe;   /* gespeichert (nur leere Felder), Auswahl unklar oder Fehler */
-  const schl = String(a.id || a.adresse || a.nummer || ctx.letztesObjekt || '');
-  const inhalt = probe.bereits_belegt.map((b) => [b.feld, String(b.steht_auf), String(b.soll_werden)]);
+  delete a.bestaetigt; delete a.bestaetigung;
+  ctx.nurPruefen = true;
+  let probe;
+  try { probe = await bot.fn(ctx, a); } finally { delete ctx.nurPruefen; }
+  if (!(probe && probe.nur_geprueft)) return probe;   /* Objekt fehlt, Auswahl unklar, keine bekannten Felder */
+  const schl = String(probe.objekt_id);
+  const inhalt = { setzen: Object.keys(probe.setzen).sort().map((k) => [k, String(probe.setzen[k])]),
+    belegt: probe.bereits_belegt.map((x) => [x.feld, String(x.steht_auf), String(x.soll_werden)]) };
   if (wollte && rueckfragePasst(ctx.userId, 'felder_aendern', schl, inhalt)) {
     rueckfrageVerbrauchen(ctx.userId, 'felder_aendern', schl);
-    return bot.fn(ctx, Object.assign({}, a, { bestaetigt: true }));
+    return bot.fn(ctx, { id: probe.objekt_id, felder: probe.setzen, bestaetigt: true });
   }
   rueckfrageMerken(ctx.userId, 'felder_aendern', schl, inhalt);
-  probe.hinweis = 'NICHTS gespeichert. Diese Felder sind belegt. Nenne dem Nutzer je Feld den ALTEN (steht_auf) und den NEUEN Wert (soll_werden) '
-    + 'und frage, ob überschrieben werden soll. Erst nach seinem ausdrücklichen Ja dasselbe Werkzeug mit denselben Angaben und bestaetigt:true aufrufen (gilt 30 Minuten).';
-  return probe;
+  const belegtSet = new Set(probe.bereits_belegt.map((x) => x.feld));
+  return { ok: false, rueckfrage: true, nicht_ausgefuehrt: true, objekt_id: probe.objekt_id, setzen: probe.setzen,
+    neu_gesetzt: Object.keys(probe.setzen).filter((k) => !belegtSet.has(k)).map((k) => ({ feld: k, soll_werden: probe.setzen[k] })),
+    bereits_belegt: probe.bereits_belegt.length ? probe.bereits_belegt : undefined,
+    unbekannte_felder: probe.unbekannte_felder,
+    hinweis: 'NICHTS gespeichert. Nenne dem Nutzer die Felder, die gesetzt werden (neu_gesetzt), und bei belegten je Feld den ALTEN (steht_auf) '
+      + 'und den NEUEN Wert (soll_werden), und frage, ob gespeichert werden soll. Erst nach seinem ausdrücklichen Ja speichern (gilt 30 Minuten).' };
 }
 
 /* ── Katalog ─────────────────────────────────────────────────────────── */
