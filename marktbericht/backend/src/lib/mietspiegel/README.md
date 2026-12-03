@@ -372,3 +372,12 @@ Quellseite (ETag, Last-Modified, Länge, Hash des Anfangs) gegen die Basis in `m
 `GET /mietspiegel/waechter` liefert geänderte Quellen und abgelaufene Wertedateien (`gueltig_bis`, sonst Verzeichnis,
 sonst Vermutungsfrist, sonst `naechste_ausgabe`). Admin › Betrieb zeigt das gelb, die Wochenmail nimmt es mit.
 **Übernommen wird nichts:** eine neue Ausgabe erntet ein Agent und legt sie vor, danach `quittieren(ags)`.
+
+## Lage je Adresse (`lage/<ags>.json`, `lage.js`, v5910)
+
+Mietspiegel mit Lage-Faktor ohne Standard (Frankfurt 2026: Lage 1 bis 10, S. 9 und 22) rechnen ohne Lage keinen Wert.
+`lage.js lageWaehlen()` ist die EINE Stelle für Route und Wertkern: eigene Angabe (`lage` der Route, `ms_lage` am Objekt)
+vor dem Lage-Verzeichnis der Stadt, Treffer nur an gleicher Straße und Hausnummer, kein Treffer = keine Lage.
+Frankfurt: WFS Wohnlagen 2026 unter dl-de/by-2-0 (Vermerk „© Amt für Wohnungswesen Frankfurt am Main“), geholt mit
+`tools/ffm-wohnlagen-holen.mjs`, deshalb im Repo (die Mietspiegel-Tabelle selbst bleibt gesperrt, M8). Die Wohnlage des
+Gutachterausschusses (Zins) ist eine andere Skala und wird nie umgerechnet.

@@ -266,6 +266,7 @@ export const ReportOrchestrator = {
       /* v5880 · Lage des Objekts nach der Lageeinstufung des Ausschusses (Zins, Sachwertfaktor, Vergleichsfaktor
          lesen ref.lage). Bis v5870 setzte sie hier niemand, die Rueckfrage nach der Lagestufe lief ins Leere. */
       lage: String(input.lage || input.vgf_wohnlage || '').trim() || null,
+      mietspiegel_lage: String(input.mietspiegel_lage || input.ms_lage || '').trim() || null,   /* v5910 · Lage laut Mietspiegel, eigene Skala */
       /* v3008 · Vermietungsstand im Wortlaut des Formulars (Vollvermietet / Teilweise leer / Leer) -
          fuer die Korrektur "Vermietung" der Vergleichsfaktoren; vacancy allein unterscheidet nicht. */
       vermietungsstand: input.vermietungsstand ? String(input.vermietungsstand).trim() : null,

@@ -1930,6 +1930,46 @@ fallB('B73', () => {
   pruefe('B', 'B73', 'Mapper: ohne Feld keine Lage (null, kein Leerstring)', mp0.lage === null, String(mp0.lage));
 });
 
+/* B74 · v5910 · FRANKFURTER MIETSPIEGEL 2026, LAGE 1 BIS 10 JE ADRESSE (lib/mietspiegel/lage.js, Marcel 03.12.2026)
+   Maßstab: Mietspiegel 2026 S. 11 (Tabelle 1), S. 13 und 22 (Zuschläge), Lage-Verzeichnis der Stadt (WFS Wohnlagen 2026,
+   dl-de/by-2-0, Stand 15.06.2026, Abgleich mit dem PDF-Verzeichnis 92.887 von 92.887 Zeilen gleich).
+   Am echten Kern: Kontext (lageKontext) → vergleichsmieteWohnung. Ohne Lage kein Mittelwert, sondern der Hinweis. */
+let B74_L = null;
+let B74_MA = null, B74_MW = null;
+try { B74_L = await lade('lib/mietspiegel/lage.js'); B74_MA = await lade('lib/mietanker.js'); B74_MW = await lade('lib/mietspiegel/werte.js'); } catch (e) { B74_L = null; }
+fallB('B74', () => {
+  if (!B74_L) return pruefe('B', 'B74', 'lib/mietspiegel/lage.js geladen', false, 'fehlt');
+  const MA = B74_MA, MW = B74_MW;
+  const w = MW.werteFuer('06412000');
+  if (!w) return pruefe('B', 'B74', 'Wertedatei Frankfurt 06412000 vorhanden', false, 'fehlt');
+  const k = (ref) => Object.assign({ ags: '06412000', werte: w, baujahr: 1960, objektart: 'mfh' }, B74_L.lageKontext(w, '06412000', ref));
+  /* 1 · Verzeichnis: Treffer nur an der Adresse, Zusatz zählt */
+  const a = (x) => B74_L.lageAusAdresse('06412000', x).lage;
+  pruefe('B', 'B74', 'Verzeichnis: Ackermannstraße 2 = Lage 3, 2a = Lage 2 (Zusatz zählt)', a('Ackermannstraße 2') === '3' && a('Ackermannstraße 2a') === '2', a('Ackermannstraße 2') + '/' + a('Ackermannstraße 2a'));
+  pruefe('B', 'B74', 'Verzeichnis: „Berger Str. 100“ = „Berger Straße 100, 60316 Frankfurt am Main“ = Lage 5', a('Berger Str. 100') === '5' && a('Berger Straße 100, 60316 Frankfurt am Main') === '5', a('Berger Str. 100'));
+  pruefe('B', 'B74', 'Gegenprobe: unbekannter Zusatz 2b und erfundene Straße → keine Lage, kein Raten', a('Ackermannstraße 2 b') === null && a('Erfundene Straße 1') === null, a('Ackermannstraße 2 b') + '/' + a('Erfundene Straße 1'));
+  /* 2 · mit Lage aus der Adresse: 70 m² Bj 1960 = 9,02 + 1,49 (Lage 5) = 10,51 €/m² */
+  const v5 = MA.vergleichsmieteWohnung(k({ address: 'Berger Straße 100, 60316 Frankfurt am Main' }), 70);
+  pruefe('B', 'B74', 'Adresse → Lage 5: 9,02 + 1,49 = 10,51 €/m², Herkunft nennt Verzeichnis und Lizenzvermerk', v5 && v5.mittel === 10.51 && /Lage 5 laut Lage-Verzeichnis/.test(v5.herkunft) && /dl|Namensnennung/.test(v5.herkunft), v5 && (v5.mittel + ' ' + v5.herkunft.slice(-140)));
+  /* 3 · eigene Angabe geht vor: Lage 9 = 9,02 + 4,68 = 13,70 */
+  const v9 = MA.vergleichsmieteWohnung(k({ address: 'Berger Straße 100', mietspiegel_lage: '9' }), 70);
+  pruefe('B', 'B74', 'eigene Angabe Lage 9 schlägt das Verzeichnis: 13,70 €/m², „eigene Angabe“', v9 && v9.mittel === 13.7 && /eigene Angabe/.test(v9.herkunft), v9 && v9.mittel);
+  /* 4 · ohne Lage: kein Wert, Hinweis ohne Gedankenstrich und Semikolon */
+  const k0 = k({ address: null });
+  const v0 = MA.vergleichsmieteWohnung(k0, 70), h0 = MA.mietspiegelLageHinweis(k0);
+  pruefe('B', 'B74', 'ohne Adresse und Angabe: kein Mittelwert, Hinweis „Lage fehlt“', v0 === null && /^Lage fehlt\./.test(h0 || '') && !/[–;]/.test(h0 || ''), String(h0).slice(0, 80));
+  /* 5 · Wohnlage des Ausschusses (ref.lage, Zins) geht NICHT in den Mietspiegel (Stadt S. 9: Kategorien nicht wertend) */
+  const kG = k({ address: null, lage: 'sehr_gut' });
+  pruefe('B', 'B74', 'Gegenprobe: Wohnlage des Ausschusses wird nicht zur Lage-Kategorie', kG.lage === null && MA.vergleichsmieteWohnung(kG, 70) === null, String(kG.lage));
+  /* 6 · Mapper: Feld ms_lage → mietspiegel_lage, getrennt von vgf_wohnlage */
+  const mp = DPM.reportInput({ data: { objart: 'MFH', plz: '60316', ort: 'Frankfurt am Main', str: 'Berger Straße', hnr: '100', wfl: 600, ms_lage: '7', vgf_wohnlage: 'mittel' } });
+  pruefe('B', 'B74', 'Mapper: ms_lage kommt als mietspiegel_lage an, Wohnlage bleibt lage', mp.mietspiegel_lage === '7' && mp.lage === 'mittel', mp.mietspiegel_lage + '/' + mp.lage);
+  /* 7 · Route: Auswahl bietet Lage 1 bis 10 ohne Beträge an, lage_noetig */
+  const s = MW.mietspiegelMitWerten({ ags: '06412000' }, {});
+  pruefe('B', 'B74', 'Route: Auswahl Lage 1 bis 10, lage_noetig, keine Beträge', s.auswahl && s.auswahl.lage_noetig === true && s.auswahl.lage.length === 10
+    && s.auswahl.lage[9].label === 'Lage 10' && !JSON.stringify(s.auswahl).includes('5.32'), s.auswahl && s.auswahl.lage.length);
+});
+
 /* ══ v3343 · C2 · ANKER = VERGLEICHSMIETE DER WOHNUNG — ALT → NEU (Entscheidung offen, bis Marcel neu einfriert) ══
    Die eingefrorenen Argumente der Ebene C tragen keinen vergleichsmiete_kontext (der kommt im Orchestrator aus
    Dateien und mb.zensus_werte). Hier wird er offline gebaut (Mietspiegel-Werte, Naeherung mit

@@ -49,7 +49,7 @@ import { schaetzung as rndSchaetzung } from '../lib/rnd-einheitlich.js';
 import { STUFE_ANGEBOT, NAME_ANGEBOT, abschlagKurz, wegVergleichsfaktor } from '../lib/verfahrenswahl.js';
 import { ladeKontakte, schluesselVon } from '../lib/sperren_anfragen.js';
 import { LC as LAND_KURZ } from '../lib/register_deckung.js';
-import { vergleichsmieteWohnung, bandWohnung, mietspiegelEndeHinweis } from '../lib/mietanker.js';
+import { vergleichsmieteWohnung, bandWohnung, mietspiegelEndeHinweis, mietspiegelLageHinweis } from '../lib/mietanker.js';
 import { wohnungszahl as msWohnungszahl, istHausArt as msIstHausArt } from '../lib/mietspiegel/naeherung.js';   /* D4 */   /* v3343 · Vergleichsmiete der Wohnung */
 /* R7 · 30.11.2026 · Zweifamilienhaus = Wohngrundstueck mit bis zu zwei Wohnungen, kein Wohnungseigentum (§ 181 Abs. 2 BewG), also auch
    ein Haus (EFH, DHH, „mit Einliegerwohnung“) mit genau zwei Wohnungen. Fuer den NHK-Faktor 1,05 zaehlt zusaetzlich die Bauweise
@@ -1894,6 +1894,10 @@ export const CrossCheckService = {
         grund: 'Leerstand ohne Vergleichsmiete — die leere Fläche ist nicht bewertbar, der Ertragswert entfällt (§ 31 Abs. 2 ImmoWertV).' };
     }
 
+    /* v5910 · Lage laut Mietspiegel fehlt (Frankfurt: Lage 1 bis 10 je Adresse, kein Eintrag im Lage-Verzeichnis und keine eigene
+       Angabe): kein Mittelwert, der Bericht sagt es und nennt den Weg. Die Miete kommt dann aus der nächsten Stufe der Rangfolge. */
+    { const _lf = (_vglK && !_vglHaus && p.lzs_stufe !== 'D') ? mietspiegelLageHinweis(_vglK) : null;
+      if (_lf) { out.mietspiegel_lage_fehlt = _lf; out.notes.push(_lf); } }
     /* D10 · Befund 1 · Mietspiegel endet und keine erlaubte Quelle (amtlich, Angebot, Ist-Miete): kein halber Ertragswert */
     if (_msEnde) out.mietspiegel_ende = _msEnde;
     if (_msEnde && !mieteQm && !_gewObjekt && !(out.ertragswert && (out.ertragswert.available || out.ertragswert.grund_code))) {
