@@ -2032,6 +2032,17 @@ function _computeAutoForYear(yearIdx, year, teiljahr) {
       }
     }
   } catch (_be) {}
+  /* v5890 · Testreihe B Rest (03.12.2026, im Browser gemessen an einem MFH in Dresden): ein Beleg „Nebenkosten nicht
+     umlagefähig“ (640 € Kontoführung des Mietkontos) wurde zum eigenen Jahreswert von nk_n_umlf (dpWkUebernehmen SETZT
+     ohne Override) und schlug damit die ganze Pauschale von 21.497 €: Anlage V 2026 Zeile 78 zeigte 3.520 € statt rund
+     22.800 €, Verlust 10.854 € statt rund 29.000 €. Solche Belege zählen jetzt wie oben gedacht: sie ersetzen mit der
+     Hausverwaltung den Verwaltungsteil der Pauschale (in _bV) und stehen selbst mit ihrem Betrag in der Zeile. Der
+     Ersatz zieht sie ab, hier kommen sie dazu, also zählt jeder Euro einmal. dpWkUebernehmen setzt dafür keinen
+     Override mehr (siehe dort). */
+  try {
+    var _bNU = _dpBelegSumme(year, 'nk_n_umlf');
+    if (_bNU > 0) { _autoOut._nulBelegeEigen = _bNU; _autoOut.nk_n_umlf = (Number(_autoOut.nk_n_umlf) || 0) + _bNU; }
+  } catch (_bn) {}
   return _autoOut;
 }
 
@@ -2043,7 +2054,9 @@ function _ytfQuelle(year, f, auto) {
     var ov = _getYearOverride(year, f), bel = (f && f.charAt(0) !== '_') ? _dpBelegSumme(year, f) : 0;
     if (f === 'nk_n_umlf') {
       if (ov !== undefined) return bel > 0 ? note('aus Belegen') : '';
-      if (auto && auto._nulBelegErsatz > 0) return note('Pauschale ' + eur(auto._nulPauschale) + ', davon ' + eur(auto._nulBelegErsatz) + ' durch Belege ersetzt (Verwaltung, Erhaltung), Rest pauschal');
+      var _dazu = (auto && auto._nulBelegeEigen > 0) ? ', dazu Belege ' + eur(auto._nulBelegeEigen) : '';   /* v5890 */
+      if (auto && auto._nulBelegErsatz > 0) return note('Pauschale ' + eur(auto._nulPauschale) + ', davon ' + eur(auto._nulBelegErsatz) + ' durch Belege ersetzt (Verwaltung, Erhaltung), Rest pauschal' + _dazu);
+      if (_dazu) return note('Pauschale aus der Bewirtschaftung' + _dazu);
       return (auto && auto.nk_n_umlf > 0) ? note('Pauschale aus der Bewirtschaftung') : '';
     }
     if (f === 'einnahmen_nk' && ov === undefined && _getYearOverride(year, 'nk_umlf') !== undefined) return note('folgt den umgelegten Kosten (durchlaufender Posten)');
@@ -3288,6 +3301,11 @@ function _dpBelegSumme(j, feld) {
 function dpWkBelegNeu(jahr, feld, betrag) {
   var j = parseInt(jahr, 10), alt = _getYearOverride(j, feld), b = Number(betrag) || 0;
   var hatAlt = !(alt === undefined || alt === null || !isFinite(Number(alt)));
+  /* v5890 · nicht umlagefähig: der Beleg kommt zur Pauschale dazu (dpWkUebernehmen setzt keinen Jahreswert), Vorschau = Stand + Beleg */
+  if (feld === 'nk_n_umlf' && !hatAlt) {
+    var planN = 0; try { planN = Number(dpWkStand(j, feld).auto) || 0; } catch (e) { planN = 0; }
+    return { neu: planN + b, plan: planN, belege: _dpBelegSumme(j, feld) + b, ersetzt: false, zurPauschale: true };
+  }
   /* v5800 · nk_umlf wie die Erhaltung: die Umlage der Bewirtschaftung (Vorauszahlungen) ist die Pauschale, ein Beleg ersetzt
      sie bis zu ihrer Hoehe (vorher setzte ein einzelner Grundsteuerbescheid die ganzen umgelegten Kosten auf seinen Betrag) */
   if (feld === 'erhaltungsaufwand' || feld === 'nk_umlf') {
@@ -3311,6 +3329,14 @@ function dpWkUebernehmen(jahr, posten, modus) {
     if (!isFinite(betrag) || betrag === 0) return;
     var alt = _getYearOverride(j, feld);
     var neu;
+    /* v5890 · nicht umlagefähige Nebenkosten aus einem Beleg: kein eigener Jahreswert, solange keiner von Hand steht. Der
+       Beleg steht in den Buchungen (_dok_eingang) und geht über _computeAutoForYear in die Zeile, neben dem Rest der
+       Pauschale. Vorher ersetzte ein einzelner Beleg die ganze Pauschale (gemessen 640 € statt 21.497 €). */
+    if (!ersetzen && feld === 'nk_n_umlf' && (alt === undefined || alt === null || alt === '' || !isFinite(Number(alt)))) {
+      felder.push(feld);
+      n++;
+      return;
+    }
     if (!ersetzen && (feld === 'erhaltungsaufwand' || feld === 'nk_umlf') && dpWkBelegNeu(j, feld, betrag).ersetzt) {
       neu = dpWkBelegNeu(j, feld, betrag).neu;   /* v5250f2 · Beleg ersetzt den Plan bis zu seiner Höhe */
     } else if (ersetzen || alt === undefined || alt === null || !isFinite(Number(alt))) {

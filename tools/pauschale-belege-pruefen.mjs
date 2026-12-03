@@ -15,6 +15,8 @@
  *      Pauschale nur bis zu ihrer Hoehe (dpWkBelegNeu).
  *   F  beleg-import.js: Grundsteuer/Versicherung nach nk_umlf, wenn das Objekt umlegt, sonst betr_sonst.
  *   G  Gegenprobe: ohne den v5800-Block in tax.js wird A rot.
+ *   H  v5890: ein Beleg „nicht umlagefähig“ wird kein eigener Jahreswert, er steht neben dem Rest der Pauschale
+ *      (vorher schlug ein Beleg von 640 € die ganze Pauschale), mit Gegenprobe.
  * RC=0 sauber.
  * ═══════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 import fs from 'fs';
@@ -97,7 +99,27 @@ const eingang = (b) => JSON.stringify({ buchungen: b });
   const c = lade(objekt({ objart: 'ETW', wfl: '70', einheiten: '1', _dok_eingang: eingang([{ feld: 'hausverwaltung', jahr: 2026, betrag: 400 }, { feld: 'nk_n_umlf', jahr: 2026, betrag: 2200 }, { feld: 'erhaltungsaufwand', jahr: 2026, betrag: 5000 }]) }), st);
   const a = c._cay(0, 2026, true);
   ok(nah(a._nulBelegTeile.verwaltung, 2600) && a._nulBelegTeile.erhaltung === 0, 'C ETW: Hausgeldbelege ersetzen 2.600, Erhaltung im Sondereigentum ersetzt nichts (ist ' + JSON.stringify(a._nulBelegTeile) + ')');
-  ok(nah(a.nk_n_umlf, 400), 'C ETW: Rest des Hausgelds 400 bleibt pauschal (ist ' + a.nk_n_umlf + ')');
+  /* v5890 · der Hausgeldbeleg 2.200 steht selbst in der Zeile (vorher nur über einen Override, der den Rest von 400 verlor) */
+  ok(nah(a.nk_n_umlf, 400 + 2200), 'C ETW: Rest des Hausgelds 400 pauschal plus Hausgeldbeleg 2.200 (ist ' + a.nk_n_umlf + ')');
+  ok(nah(a.nk_n_umlf + 400, 3000), 'C ETW: Zeile plus Hausverwaltung 400 = ganzes Hausgeld 3.000');
+}
+/* ── H · v5890: ein kleiner Beleg „nicht umlagefähig“ schlägt die Pauschale nicht (Testreihe B Rest, Dresden) ── */
+{
+  const c = lade(objekt({ _dok_eingang: eingang([{ feld: 'nk_n_umlf', jahr: 2026, betrag: 640 }]) }), stand());
+  const a = c._cay(0, 2026, true);
+  const ersetzbar = 18808 * (1 - 1533.6 / 22495.6), tV = 367 * 16 * (ersetzbar / (22495.6 * (1 - 1533.6 / 22495.6)));
+  ok(nah(a.nk_n_umlf, 18808 - Math.min(tV, 640) + 640), 'H Beleg 640 € ersetzt seinen Teil und steht selbst drin: Zeile ' + Math.round(a.nk_n_umlf) + ' (Pauschale 18.808)');
+  const r = c.dpWkUebernehmen(2026, { nk_n_umlf: 640 }, 'add');
+  ok(r && r.ok && c._ev(2026, 'nk_n_umlf', 'auto') === 'auto', 'H dpWkUebernehmen setzt fuer nk_n_umlf keinen Jahreswert (Pauschale bleibt wirksam)');
+  c._ov(2026, 'nk_n_umlf', 1000);
+  c.dpWkUebernehmen(2026, { nk_n_umlf: 640 }, 'add');
+  ok(c._ev(2026, 'nk_n_umlf', 'auto') === 1640, 'H steht ein eigener Wert, wird der Beleg addiert (ist ' + c._ev(2026, 'nk_n_umlf', 'auto') + ')');
+  const t = js('tax.js');
+  const ohne = t.replace(/if \(!ersetzen && feld === 'nk_n_umlf'[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n\s*\}/, '');
+  ok(ohne !== t, 'H Gegenprobe: Block in dpWkUebernehmen gefunden');
+  const c2 = lade(objekt({ _dok_eingang: eingang([]) }), stand(), ohne);
+  c2.dpWkUebernehmen(2026, { nk_n_umlf: 640 }, 'add');
+  ok(c2._ev(2026, 'nk_n_umlf', 'auto') === 640, 'H ohne den v5890-Block setzt der Beleg die Zeile auf 640 (Pruefer erkennt den Rueckbau)');
 }
 /* ── D · Override ── */
 {

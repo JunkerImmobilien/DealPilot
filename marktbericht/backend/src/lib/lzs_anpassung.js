@@ -108,6 +108,15 @@ function eineKorrektur(k, e) {
  * @param {object} o.eingabe   { restnutzungsdauer, bodenrichtwert, miete_qm, gewerbeanteil_pct, gemeinde }
  * @param {object} [o.roh]     Rueckgabe des Abrufs (rechenweg, modellform) fuer Funktionsformen
  */
+/* v5890 · lesbare Namen der Formeln (Register `formel.form`) für den Kundentext */
+const FORM_NAME = {
+  matrix_interp: 'Tabelle, zwischen den Tabellenwerten linear interpoliert', matrix_kategorial: 'Tabelle', matrix_band: 'Tabelle nach Bändern',
+  stufen_1d: 'Stufentabelle', stufen_kategorial: 'Stufentabelle', baender_1d: 'Tabelle nach Bändern', baender_kategorial: 'Tabelle nach Bändern',
+  werte_je_lage: 'Werte je Lage', werte_je_klasse: 'Werte je Klasse', werte_je_teilmarkt: 'Werte je Teilmarkt', merkmalsmatrix: 'Merkmalstabelle',
+  log_1d: 'logarithmische Funktion', regression_additiv: 'Regressionsfunktion', potenz: 'Potenzfunktion', linear_sachwert: 'lineare Funktion',
+  verzweigt: 'Tabelle mit Verzweigung', spanne: 'Spanne', formelwerk: 'Formelwerk',
+};
+
 export function lzsAnpassung({ satz, wert_pct, eingabe = {}, roh = null } = {}) {
   const basis = zahl(wert_pct);
   if (!satz || basis === null) return null;
@@ -123,7 +132,10 @@ export function lzsAnpassung({ satz, wert_pct, eingabe = {}, roh = null } = {}) 
       : (typeof rw === 'string' ? rw : null);
     return { angepasst: true, art: 'funktion', etikett: 'A, angepasst', basis_pct: null, zins_pct: basis, form,
       schritte: [], offen: [], fundstelle: fund,
-      text: 'Liegenschaftszinssatz nach der Funktion des Gutachterausschusses (' + (f.bezeichnung || form) + ') für dieses Objekt: '
+      /* v5890 · Testreihe B Rest (Berlin, 03.12.2026): ohne `bezeichnung` stand der Schlüssel der Form im Kundentext,
+         „(matrix_interp)“, auch im Profi-PDF. Jetzt der Name der Form, ein unbekannter Schlüssel erscheint gar nicht. */
+      text: 'Liegenschaftszinssatz nach der Funktion des Gutachterausschusses'
+        + ((f.bezeichnung || FORM_NAME[form]) ? ' (' + (f.bezeichnung || FORM_NAME[form]) + ')' : '') + ' für dieses Objekt: '
         + de(basis) + ' %' + (rwText ? ' — ' + rwText : '') + (fund ? ' (' + fund + ')' : '') + '.',
       eingabe };
   }

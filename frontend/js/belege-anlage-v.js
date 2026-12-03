@@ -245,7 +245,10 @@
       return { ok: false, grund: 'Das Jahr ' + j + ' ist festgeschrieben. Erst wieder freigeben, dann umbuchen.' };
     }
     var stand = function (f) { try { return window.dpWkStand(j, f); } catch (e) { return { override: null, auto: null }; } };
-    if (von) {
+    /* v5890 · nicht umlagefähige Belege stehen ohne eigenen Jahreswert in der Zeile (tax.js _computeAutoForYear): die Position
+       wandert allein über ihre Buchung, es gibt keinen Betrag abzuziehen */
+    var vonOhneWert = von === 'nk_n_umlf' && stand(von).override == null;
+    if (von && !vonOhneWert) {
       var sv = stand(von);
       if (sv.override == null || sv.override + 0.5 < betrag) {
         return { ok: false, grund: 'Der Posten „' + (LABEL[von] || von) + '“ enthält die Position nicht mehr (' + (sv.override == null ? 'zeigt den Wert der App' : 'steht bei ' + eur(sv.override)) + '). Bitte im Reiter Steuer prüfen.' };
@@ -254,7 +257,7 @@
     if (typeof window.dpWkUebernehmen !== 'function' || typeof window._setYearOverride !== 'function') return { ok: false, grund: 'Steuer-Modul nicht geladen.' };
     var E = window.DpEingang && window.DpEingang.txStart ? window.DpEingang : null;
     if (E) E.txStart();
-    if (von) {
+    if (von && !vonOhneWert) {
       var rest = r2(stand(von).override - betrag);
       /* Bleibt nichts übrig, fällt der eigene Wert weg und der Vorschlag der App erscheint wieder,
          wie vor dem Einlesen. Sonst bleibt der Rest stehen, mit Herkunft Beleg. */
