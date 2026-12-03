@@ -117,12 +117,24 @@ async function anmelden(clientId) {
     ok(v0.status === 403 && v0.j.error && v0.j.error.code === -32002, 'ohne Vorschau-Freigabe: 403 (Kunde gesperrt)');
     await query("INSERT INTO user_zusaetze (user_id, zusatz, aktiv, geaendert_von) VALUES ($1, 'vorschau', true, 'mcp-pruefer')", [u1]);
     const ini = await rpc(tok, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer', version: '1' } });
-    ok(ini.status === 200 && ini.j.result && ini.j.result.serverInfo.name === 'dealpilot', 'mit Freigabe: initialize');
+    ok(ini.status === 200 && ini.j.result && ini.j.result.serverInfo.name === 'DealPilot' && ini.j.result.serverInfo.title === 'DealPilot', 'mit Freigabe: initialize, Name und Titel DealPilot');
+    { const si = (ini.j.result || {}).serverInfo || {}; const ic = si.icons || [];
+      ok(si.websiteUrl === 'https://dealpilot.immo' && ic.length >= 2 && ic.every((i) => i.src.indexOf(BASIS + '/assets/dp-pwa-') === 0 && i.mimeType === 'image/png'), 'initialize: websiteUrl und Logo ' + ic.map((i) => i.src.replace(BASIS, '')).join(', '));
+      for (const i of ic) { const r = await fetch(i.src); const b = Buffer.from(await r.arrayBuffer()); ok(r.status === 200 && b.slice(1, 4).toString() === 'PNG', 'Logo erreichbar und PNG: ' + i.src.replace(BASIS, '') + ' (' + b.length + ' Byte)'); }
+      ok(/info@dealpilot\.immo/.test(ini.j.result.instructions) && /DealPilot-Paket/.test(ini.j.result.instructions), 'Instruktionen: Kontakt und (Free) Weg zum DealPilot-Paket'); }
+    const tlFrei = await rpc(tok, 'tools/list');
+    const namenFrei = (tlFrei.j.result && tlFrei.j.result.tools || []).map((t) => t.name).sort();
+    ok(namenFrei.join(',') === 'hilfe_suchen,pakete_und_preise', 'Free (mcp_lesen false): nur hilfe_suchen und pakete_und_preise, kein hub_ (' + namenFrei.join(', ') + ')');
+    const gesp2 = await werkzeug(tok, 'objekte_liste');
+    ok(gesp2.isError === true || (gesp2.erg && gesp2.erg.gesperrt === 'paket'), 'Free: objekte_liste beim Aufruf gesperrt');
+    await query("INSERT INTO plan_trials (user_id, granted_plan, expires_at) VALUES ($1, 'pro', NOW() + interval '1 day')", [u1]);
+    info('Prüfkonto bekommt für den Rest des Laufs eine Pro-Testphase (plan_trials, wird mit dem Konto gelöscht)');
     const no = await fetch(BASIS + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) });
     ok(no.status === 202, 'Hinweis notifications/initialized: 202 ohne Inhalt');
     const tl = await rpc(tok, 'tools/list');
     const namen = (tl.j.result && tl.j.result.tools || []).map((t) => t.name);
-    ok(namen.length > 30 && namen.indexOf('schnellcheck') >= 0 && namen.indexOf('pdf_erstellen') >= 0 && !namen.some((x) => /loesch|delete/i.test(x)), 'tools/list: ' + namen.length + ' Werkzeuge, kein Löschen');
+    ok(namen.length > 30 && namen.indexOf('schnellcheck') >= 0 && namen.indexOf('pdf_erstellen') >= 0 && !namen.some((x) => /loesch|delete/i.test(x)), 'tools/list (Pro): ' + namen.length + ' Werkzeuge, kein Löschen');
+    ok(!namen.some((x) => /^hub_/.test(x)), 'tools/list ohne HUB_MCP_SECRET: kein hub_-Werkzeug');
 
     /* Werkzeuge am echten Kern */
     const li = await werkzeug(tok, 'objekte_liste');
