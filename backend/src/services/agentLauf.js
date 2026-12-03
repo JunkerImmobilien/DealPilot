@@ -294,6 +294,8 @@ async function laufen(frage, ctx, opts) {
 
   const eingabe = [];
   eingabe.push({ role: 'system', content: SYSTEM });
+  /* v6010 · ein Kanal mit eigenem Format (Alexa: Sprache statt Telegram-Markdown) haengt seine Regeln an */
+  if (o.systemZusatz) eingabe.push({ role: 'system', content: String(o.systemZusatz) });
 
   /* v1817 · Das Projektwissen als eigener Block NACH den Regeln und VOR
      der Lage. Beide sind über alle Anfragen gleich, das ist für den
@@ -327,7 +329,10 @@ async function laufen(frage, ctx, opts) {
   });
   eingabe.push({ role: 'user', content: String(frage || '') });
 
-  const tools = werkzeuge.fuerModell();
+  /* v6010 · ein Kanal kann einen eigenen Werkzeugsatz mitbringen (Alexa: services/mcpKanal.js, dieselbe Liste,
+     dieselben Rechte und Bestaetigungen wie der Claude-Connector, dazu die Hub-Werkzeuge). Ohne ihn wie bisher. */
+  const satz = o.werkzeugSatz || null;
+  const tools = satz ? satz.tools : werkzeuge.fuerModell();
   let letzterText = '';
 
   for (let runde = 0; runde < RUNDEN_MAX; runde++) {
@@ -350,7 +355,7 @@ async function laufen(frage, ctx, opts) {
     for (const a of aufrufe) eingabe.push(a.roh);
 
     for (const a of aufrufe) {
-      const w = werkzeuge.finde(a.name);
+      const w = satz ? satz.finde(a.name) : werkzeuge.finde(a.name);
       let ergebnis;
       const bisher = (ctx.protokoll || []).length;
       if (bisher >= AUFRUFE_MAX) {
@@ -365,6 +370,11 @@ async function laufen(frage, ctx, opts) {
       }
       if (!w) {
         ergebnis = { fehler: 'Unbekanntes Werkzeug: ' + a.name };
+      } else if (satz) {
+        /* v6010 · Sperren und Bestaetigungen sitzen im Werkzeugsatz (mcpKanal), nicht im Prompt */
+        let args = {};
+        try { args = a.args ? JSON.parse(a.args) : {}; } catch (e) { args = {}; }
+        try { ergebnis = await satz.ausfuehren(a.name, args); } catch (e) { ergebnis = { fehler: String((e && e.message) || e).slice(0, 300) }; }
       } else if (w.stufe === 'kostet' && !o.darfKosten) {
         /* DIE SPERRE SITZT HIER, NICHT IM PROMPT. Ein Modell, das man
            bittet vorher zu fragen, fragt meistens — und einmal nicht. */

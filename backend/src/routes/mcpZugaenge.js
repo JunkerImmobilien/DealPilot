@@ -51,6 +51,12 @@ const KONTINGENT = 'Marktberichte und Marktpreisindikationen kosten Kontingent w
 const TRENNEN = 'Die Verbindung trennst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“. Alle Zugänge von Claude gelten danach sofort nicht mehr.';
 const DATENSCHUTZ = 'Was Claude abfragt, geht an Anthropic und wird dort unter deinem Claude-Konto verarbeitet. DealPilot protokolliert je Aufruf nur, wer welches Werkzeug wann genutzt hat, ohne Inhalte. Claude sieht nur dein Konto, nie fremde Objekte.';
 const RUECKTAUSCH = 'Schreibt Claude in deinem Auftrag etwa einen Entwurf mit [Name 1], setzt DealPilot den Namen erst beim Ausführen wieder ein. Die Zuordnung liegt nur im Speicher von DealPilot und verfällt zwei Stunden nach dem letzten Abruf.';
+/* v6010 · Amazon Alexa (Account Linking über denselben OAuth-Server): eigene Texte, die Antwort rechnet DealPilot mit OpenAI */
+const ALEXA_DATENSCHUTZ = 'Deine gesprochene Frage wandelt Amazon in Text um und schickt ihn an DealPilot. DealPilot beantwortet sie mit seinem KI-Assistenten '
+  + '(OpenAI als Auftragsverarbeiter, wie beim Telegram-Bot) und schickt die Antwort zum Vorlesen an Amazon zurück. Antworten stehen zusätzlich als '
+  + 'Karte in deiner Alexa-App. DealPilot protokolliert je Aufruf nur, wer welches Werkzeug wann genutzt hat, ohne Inhalte.';
+const ALEXA_TRENNEN = 'Die Verbindung trennst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ (Eintrag Amazon Alexa) oder in der Alexa-App beim Skill. Alle Zugänge gelten danach sofort nicht mehr.';
+const ALEXA_KONTINGENT = 'Marktberichte und Marktpreisindikationen kosten Kontingent wie in der App. Alexa nennt vorher den Preis und ruft erst nach deinem gesprochenen Ja ab. Jede Frage zählt zum Tageslimit des Co-Piloten.';
 const PFLICHT = 'Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.';
 /* v5930 · Marcel 03.12.2026: eigenes Häkchen für die Inhalte von Belegen und Unterlagen, Vorgabe aus */
 const DOKUMENTE = 'Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.';
@@ -68,11 +74,15 @@ router.get('/anfrage/:id', async function (req, res, next) {
     try { k = await require('../services/mcpRpc').konto({ user_id: req.user.id, role: req.user.role }); } catch (e) { k = null; }
     const dp = k ? k.dp : { lesen: false, schreiben: false, pdf: false };
     const h = k ? k.hub : null;
-    res.json({ client_name: a.client_name, rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
-      darf: darfListe(dp, h), kurz: kurzListe(dp, h), pflicht: PFLICHT,
-      details: { kontingent: dp.lesen ? KONTINGENT : null, trennen: TRENNEN, datenschutz: DATENSCHUTZ, ruecktausch: RUECKTAUSCH },
+    const alexa = zugang.istAlexa(a.client_id);
+    res.json({ client_name: alexa ? 'Amazon Alexa' : a.client_name, anbieter: alexa ? 'Alexa' : 'Claude', kanal: alexa ? 'alexa' : 'claude', rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
+      darf: darfListe(dp, h).map((t) => (alexa ? t.replace(/Claude/g, 'Alexa') : t)),
+      kurz: kurzListe(dp, h).map((t) => (alexa && /Platzhalter/.test(t) ? 'Änderungen und Abrufe nur nach deinem gesprochenen Ja, nichts löschen' : t)), pflicht: PFLICHT,
+      details: { kontingent: dp.lesen ? (alexa ? ALEXA_KONTINGENT : KONTINGENT) : null, trennen: alexa ? ALEXA_TRENNEN : TRENNEN,
+        datenschutz: alexa ? ALEXA_DATENSCHUTZ : DATENSCHUTZ, ruecktausch: alexa ? null : RUECKTAUSCH },
       links: { datenschutz: 'https://dealpilot.immo/datenschutz.html', agb: 'https://dealpilot.immo/agb.html' }, hub: h && h.stand === 'ok' && h.tools.length ? { name: h.produkt.name } : null,
-      schwaerzen: SCHWAERZEN, dokumente: dp.lesen ? { text: DOKUMENTE, erklaerung: DOKUMENTE_ERKL, vorgabe: false } : null, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
+      schwaerzen: alexa ? 'Antworten sind im Klartext. Nur Inhalte deiner Belege und Unterlagen (wenn du es unten erlaubst) laufen mit Platzhaltern für personenbezogene Daten.' : SCHWAERZEN,
+      dokumente: dp.lesen ? { text: alexa ? DOKUMENTE.replace('Claude', 'Alexa') : DOKUMENTE, erklaerung: DOKUMENTE_ERKL, vorgabe: false } : null, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
   } catch (e) { next(e); }
 });
 

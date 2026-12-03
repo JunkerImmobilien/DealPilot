@@ -67,7 +67,7 @@ function autorisierungsServer(req, res) {
   res.json({ issuer: b, authorization_endpoint: b + '/oauth2/authorize', token_endpoint: b + '/oauth2/token',
     registration_endpoint: b + '/oauth2/register', revocation_endpoint: b + '/oauth2/revoke',
     response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
-    code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
+    code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none', 'client_secret_basic', 'client_secret_post'],
     revocation_endpoint_auth_methods_supported: ['none'], scopes_supported: [zugang.SCOPE],
     service_documentation: DOKU, op_policy_uri: DATENSCHUTZ, op_tos_uri: AGB });
 }
@@ -107,12 +107,14 @@ router.get('/oauth2/authorize', async function (req, res) {
       if (q.state) u.searchParams.set('state', String(q.state)); return res.redirect(302, u.toString());
     };
     if (q.response_type !== 'code') return zurueck('unsupported_response_type');
-    if (!q.code_challenge || q.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(String(q.code_challenge))) {
+    /* v6010 · der vertrauliche Alexa-Client (mcpZugang.alexaEinstellungen) darf ohne PKCE kommen; schickt er es, gilt es */
+    const pkcePflicht = !c.vertraulich || !!q.code_challenge;
+    if (pkcePflicht && (!q.code_challenge || q.code_challenge_method !== 'S256' || !/^[A-Za-z0-9_-]{43,128}$/.test(String(q.code_challenge)))) {
       return zurueck('invalid_request', 'PKCE mit S256 ist Pflicht.');
     }
     const b = basis(req);
     if (q.resource && String(q.resource).indexOf(b) !== 0) return zurueck('invalid_target', 'resource gehört nicht zu diesem Server.');
-    const id = await zugang.anfrageAnlegen({ client_id: c.client_id, redirect_uri: ziel, code_challenge: String(q.code_challenge),
+    const id = await zugang.anfrageAnlegen({ client_id: c.client_id, redirect_uri: ziel, code_challenge: String(q.code_challenge || ''),
       state: q.state ? String(q.state).slice(0, 500) : null, scope: q.scope ? String(q.scope).slice(0, 200) : null,
       resource: q.resource ? String(q.resource).slice(0, 300) : null });
     res.redirect(302, b + '/mcp-verbinden.html#a=' + encodeURIComponent(id));
@@ -123,12 +125,17 @@ const tokenBremse = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: t
   keyGenerator: (req) => 'mcptok:' + ipSchluessel(req), validate: { ip: false } });
 router.post('/oauth2/token', tokenBremse, async function (req, res) {
   try {
-    const b = req.body || {};
+    const b = Object.assign({}, req.body || {});
+    /* v6010 · Client-Anmeldung (nur der Alexa-Client hat ein Geheimnis): falsch = 401, sonst merkt sich der Aufruf, ob sie stimmte */
+    const anm = zugang.alexaAnmeldung(req.headers.authorization, b);
+    if (anm === 'falsch') { res.set('WWW-Authenticate', 'Basic realm="dealpilot"'); return res.status(401).json({ error: 'invalid_client' }); }
+    b._vertraulich = anm === 'ok';
+    delete b.client_secret;
     let r;
     if (b.grant_type === 'authorization_code') r = await zugang.codeEinloesen(b);
     else if (b.grant_type === 'refresh_token') r = await zugang.erneuern(b);
     else return res.status(400).json({ error: 'unsupported_grant_type' });
-    if (!r.ok) return res.status(400).json({ error: r.fehler, error_description: r.text });
+    if (!r.ok) return res.status(r.fehler === 'invalid_client' ? 401 : 400).json({ error: r.fehler, error_description: r.text });
     delete r.ok;
     res.set('Pragma', 'no-cache');
     res.json(r);

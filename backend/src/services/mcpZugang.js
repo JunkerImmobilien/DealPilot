@@ -51,7 +51,52 @@ async function clientRegistrieren(b) {
     token_endpoint_auth_method: 'none', scope: SCOPE } };
 }
 
+/* ── v6010 · Amazon Alexa: fester, vorab registrierter Client MIT Geheimnis ──────────────────────
+   Account Linking des Alexa-Skills (Authorization Code Grant). Werte nur aus der Umgebung, von Marcel selbst gesetzt:
+   ALEXA_CLIENT_ID, ALEXA_CLIENT_SECRET (mind. 32 Zeichen), ALEXA_REDIRECT_URIS (kommagetrennt, die „Alexa Redirect URLs“
+   aus der Konsole). PKCE nimmt DealPilot, wenn Alexa es schickt, verlangt es aber nicht (vertraulicher Client).
+   Amazon verlangt: Zugangs-Token mind. 1 h, Erneuerungs-Token mind. 180 Tage, alte Token nicht vorzeitig widerrufen
+   (developer.amazon.com/en-US/docs/alexa/account-linking/requirements-account-linking.html). Deshalb für Alexa:
+   Erneuerungs-Token 365 Tage, beim Erneuern bleibt er gültig und wird zurückgegeben, nur ein neuer Zugangs-Token. */
+const ALEXA_REFRESH_TAGE = 365;
+function alexaEinstellungen() {
+  const id = String(process.env.ALEXA_CLIENT_ID || '').trim(), secret = String(process.env.ALEXA_CLIENT_SECRET || '');
+  const uris = String(process.env.ALEXA_REDIRECT_URIS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!id || secret.length < 32 || !uris.length) return null;
+  return { id: id, secret: secret, uris: uris };
+}
+function istAlexa(clientId) { const e = alexaEinstellungen(); return !!(e && clientId && String(clientId) === e.id); }
+function _gleich(a, b) {
+  const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(x, y) && String(a).length === String(b).length;
+}
+/** Client-Anmeldung am Token-Endpunkt (HTTP Basic oder client_id/client_secret im Rumpf). → 'ok' | 'falsch' | 'keine' */
+function alexaAnmeldung(authKopf, body) {
+  const e = alexaEinstellungen();
+  let id = null, sec = null;
+  const m = /^Basic\s+(.+)$/i.exec(String(authKopf || ''));
+  if (m) {
+    let roh = ''; try { roh = Buffer.from(m[1], 'base64').toString('utf8'); } catch (x) { roh = ''; }
+    const i = roh.indexOf(':');
+    if (i < 0) return 'falsch';
+    try { id = decodeURIComponent(roh.slice(0, i).replace(/\+/g, ' ')); sec = decodeURIComponent(roh.slice(i + 1).replace(/\+/g, ' ')); }
+    catch (x) { id = roh.slice(0, i); sec = roh.slice(i + 1); }
+  } else if (body && body.client_secret != null) { id = String(body.client_id || ''); sec = String(body.client_secret); }
+  /* nur eine Anmeldung MIT der Alexa-Client-ID zählt; öffentliche Clients (Claude) bleiben unberührt */
+  if (id == null || !e || !_gleich(id, e.id)) return 'keine';
+  return _gleich(sec, e.secret) ? 'ok' : 'falsch';
+}
+async function _alexaClientSichern(e) {
+  await query("INSERT INTO mcp_clients (client_id, name, redirect_uris) VALUES ($1, 'Amazon Alexa', $2::jsonb) "
+    + "ON CONFLICT (client_id) DO UPDATE SET name = EXCLUDED.name, redirect_uris = EXCLUDED.redirect_uris", [e.id, JSON.stringify(e.uris)]);
+}
+
 async function client(id) {
+  if (istAlexa(id)) {
+    const e = alexaEinstellungen();
+    await _alexaClientSichern(e);
+    return { client_id: e.id, name: 'Amazon Alexa', redirect_uris: e.uris, vertraulich: true, kanal: 'alexa' };
+  }
   const r = await query('SELECT client_id, name, redirect_uris FROM mcp_clients WHERE client_id = $1', [String(id || '')]);
   return r.rowCount ? r.rows[0] : null;
 }
@@ -112,12 +157,12 @@ async function ablehnen(anfrageId) {
   return { ok: true, weiter: _weiter(a.redirect_uri, { error: 'access_denied', state: a.state }) };
 }
 
-async function _tokenPaar(zugangId) {
+async function _tokenPaar(zugangId, refreshTage) {
   const access = 'dpm_' + zufall(32), refresh = 'dpmr_' + zufall(32);
   await query("INSERT INTO mcp_tokens (token_hash, zugang_id, art, expires_at) VALUES ($1,$2,'access', NOW() + ($3 || ' seconds')::interval)",
     [sha256(access), zugangId, String(ACCESS_S)]);
   await query("INSERT INTO mcp_tokens (token_hash, zugang_id, art, expires_at) VALUES ($1,$2,'refresh', NOW() + ($3 || ' days')::interval)",
-    [sha256(refresh), zugangId, String(REFRESH_TAGE)]);
+    [sha256(refresh), zugangId, String(refreshTage || REFRESH_TAGE)]);
   return { access_token: access, token_type: 'Bearer', expires_in: ACCESS_S, refresh_token: refresh, scope: SCOPE };
 }
 
@@ -130,15 +175,31 @@ async function codeEinloesen(p) {
   const c = r.rows[0];
   if (p.client_id && String(p.client_id) !== c.client_id) return { ok: false, fehler: 'invalid_grant', text: 'Code gehört zu einem anderen Client.' };
   if (p.redirect_uri && String(p.redirect_uri) !== c.redirect_uri) return { ok: false, fehler: 'invalid_grant', text: 'redirect_uri stimmt nicht.' };
-  if (!p.code_verifier || s256(p.code_verifier) !== c.code_challenge) return { ok: false, fehler: 'invalid_grant', text: 'PKCE: code_verifier passt nicht.' };
+  /* v6010 · Alexa: vertraulicher Client, Anmeldung mit Geheimnis Pflicht (Route setzt _vertraulich), PKCE nur wenn geschickt */
+  const alexa = istAlexa(c.client_id);
+  if (alexa && p._vertraulich !== true) return { ok: false, fehler: 'invalid_client', text: 'Client-Anmeldung fehlt.' };
+  if (!alexa || c.code_challenge) {
+    if (!p.code_verifier || s256(p.code_verifier) !== c.code_challenge) return { ok: false, fehler: 'invalid_grant', text: 'PKCE: code_verifier passt nicht.' };
+  }
   const z = await query('SELECT id FROM mcp_zugaenge WHERE id = $1 AND revoked_at IS NULL', [c.zugang_id]);
   if (!z.rowCount) return { ok: false, fehler: 'invalid_grant', text: 'Die Verbindung wurde getrennt.' };
   await query('UPDATE mcp_clients SET zuletzt_at = NOW() WHERE client_id = $1', [c.client_id]);
-  return Object.assign({ ok: true }, await _tokenPaar(c.zugang_id));
+  return Object.assign({ ok: true }, await _tokenPaar(c.zugang_id, alexa ? ALEXA_REFRESH_TAGE : null));
 }
 
 /** /oauth2/token, grant_type=refresh_token - rotierend: das alte Paar gilt danach nicht mehr. */
 async function erneuern(p) {
+  /* v6010 · Alexa: Erneuerungs-Token bleibt gültig (Amazon: alte Token nicht vorzeitig widerrufen), nur ein neuer Zugangs-Token */
+  const ax = await query(
+    "SELECT t.zugang_id, z.client_id FROM mcp_tokens t JOIN mcp_zugaenge z ON z.id = t.zugang_id "
+    + "WHERE t.token_hash = $1 AND t.art = 'refresh' AND t.revoked_at IS NULL AND t.expires_at > NOW() AND z.revoked_at IS NULL", [sha256(p.refresh_token || '')]);
+  if (ax.rowCount && istAlexa(ax.rows[0].client_id)) {
+    if (p._vertraulich !== true) return { ok: false, fehler: 'invalid_client', text: 'Client-Anmeldung fehlt.' };
+    const access = 'dpm_' + zufall(32);
+    await query("INSERT INTO mcp_tokens (token_hash, zugang_id, art, expires_at) VALUES ($1,$2,'access', NOW() + ($3 || ' seconds')::interval)",
+      [sha256(access), ax.rows[0].zugang_id, String(ACCESS_S)]);
+    return { ok: true, access_token: access, token_type: 'Bearer', expires_in: ACCESS_S, refresh_token: String(p.refresh_token), scope: SCOPE };
+  }
   const r = await query(
     "UPDATE mcp_tokens t SET revoked_at = NOW() FROM mcp_zugaenge z "
     + "WHERE t.token_hash = $1 AND t.art = 'refresh' AND t.revoked_at IS NULL AND t.expires_at > NOW() "
@@ -200,5 +261,5 @@ function protokoll(userId, zugangId, werkzeug, ok, ms) {
     [userId, zugangId || null, String(werkzeug || '?').slice(0, 80), ok !== false, ms == null ? null : Math.round(ms)]).catch(() => {});
 }
 
-module.exports = { dokumenteSetzen, SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
+module.exports = { alexaEinstellungen, istAlexa, alexaAnmeldung, ALEXA_REFRESH_TAGE, dokumenteSetzen, SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
   anfrageLesen, erlauben, ablehnen, codeEinloesen, erneuern, widerrufenToken, pruefen, zustandSpeichern, liste, trennen, protokoll };

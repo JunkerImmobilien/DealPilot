@@ -47,6 +47,10 @@ app.use(helmet({
    claude.ai und der MCP-Inspector rufen ohne bzw. mit fremdem Origin) und VOR dem allgemeinen Limiter (claude.ai ruft fuer
    viele Nutzer von denselben IPs; hier zaehlt der Zugang, routes/mcpServer.js). */
 app.use(require('./routes/mcpServer'));
+/* v6010 · Hub-Assistent ruft DealPilot-Werkzeuge (POST /api/v1/hub/mcp, HMAC mit DP_HUB_SECRET) und Alexa-Skill
+   (POST /api/v1/alexa, Amazon-Signatur). Beide VOR express.json(): signiert ist der rohe Rumpf. Server zu Server, ohne CORS. */
+app.use(require('./routes/hubMcp'));
+app.use(require('./routes/alexa'));
 
 // ── CORS ───────────────────────────────────────────
 app.use(cors({
