@@ -8,6 +8,24 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Messkabine: Darstellung und Kundentexte (v5850, messkabine-1) · FERTIG 03.12.2026, Staging 0c32e3e8d + af891141e, Prod 2a0e453fc
+- Bericht `Dateien/Fehler/messkabine-2026-12-03/BERICHT.md`. Behoben:
+  - Eingangsfenster „Schließen“ bei 390 px außerhalb
+  - Markenleiste mit Kreuz in Ablage/Speicherort weg
+  - Marktbericht-Pille dreizeilig und über dem Handy-Menü
+  - DS2-Schild über dem Auswahlfeld
+  - Bordkarte 7,5 px
+  - „–“ und „;“ in 5 Kundentexten, „LTV: … %:“, „(V292-Pipeline)“
+
+## → Messkabine: Rest (03.12.2026)
+- [ ] „Sonstiges (ji_e)“ im BMF-Fenster: steht in `bmf-modal-v292.js` (Nicht anfassen), Marcel fragen
+- [ ] Marktbericht-Pille liegt mittig über dem Inhalt, bis sie geöffnet wird. Vorschlag: Ecke, Kreuz oder Zusammenfalten nach 20 s (Optik, Demo zuerst)
+- [ ] Score-Block unter 900 px Fensterhöhe zugeklappt starten (Menü sonst rund 90 px)
+- [ ] Raster Objekt unter 420 px einspaltig (Auswahlfelder gekürzt, Höhen versetzt)
+- [ ] DSCR-Spanne „1,0–1,2“ im Kern `dscr-engine.js`, nur mit `rechenkerne-spiegeln`
+- [ ] Grenze je Datei: Einlesen „100 MB“ gegen Ablage „20,0 MB“ einheitlich benennen
+- [ ] Kleinigkeiten: doppelter Knopf „Ändern“ / „E-Mail ändern“, Plan-Pille „Partner“ Kontrast 1,99
+
 ## → Testreihe A: Rest (03.12.2026, Bericht `Dateien/Fehler/testreihe-2026-12-03/REIHE-A.md`)
 - ~~**Berlin Liegenschaftszins MFH:** Die Zuordnung Ortsteil → Gebietsgruppe fehlt, jedes Berliner MFH Stufe D.~~ **ERLEDIGT 03.12.2026 v5830** (Staging f2a69ff92, Prod c6eac27b4):
   - Tabelle 1 des Ausschusses (98 Ortsteile, Jahrgang 2025 und 2026 gleich) liegt in `lib/data/be-gebietsgruppen.json`.

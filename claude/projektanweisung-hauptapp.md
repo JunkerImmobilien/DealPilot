@@ -46763,3 +46763,19 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - „Zensus“ nach außen: Entscheidung Marcel.
   - Der Agent erzeugte für den Browser-Teil einen kurzlebigen Server-Zugang für das Demo-Konto (danach entfernt). Ab sofort verboten, Marcel meldet sich selbst an.
   - Alle Testobjekte in DealPilot und ViVi sind gelöscht.
+
+## Rollout-Journal · 03.12.2026 · v5850 (messkabine-1): Darstellung und Kundentexte aus der Messkabine
+- **Was:**
+  - Eingangsfenster: „Schließen“ war bei 390 px 80 px außerhalb, die Fußleiste bricht unter 640 px um.
+  - Markenleiste mit Kreuz bleibt in Ablage und Speicherort.
+  - Marktbericht-Pille: einzeilig, bei offenem Handy-Menü weg.
+  - Objekt-Raster: Label mit DS2 oder Pflichtmarke wächst.
+  - Bordkarte 8,5 px.
+  - Kundentexte ohne „–“ und „;“ (Wert & Zielbild, Anlegerprofil, Detailgrad, Zugänge), LTV-Zeile, „(V292-Pipeline)“ raus.
+- **Commit:** Staging 0c32e3e8d, af891141e. Prod 2a0e453fc (Cherry-pick, nur Frontend).
+- **Nachweis:**
+  - In der Messkabine auf Staging nachgemessen: Pille 1 Zeile, Fuß Schließen bei left 43, Markenleiste sichtbar, Pille bei Menü unsichtbar, DS2 im Label, `.sbc-seq` 8,5 px, LTV-Text, kein „;“ und kein „ — “ in Bewertung.
+  - Prod liefert v5850 aus.
+  - Demo-Objekte unverändert (Prüfsummen vor und nach).
+  - `buster-ebenen` sauber.
+- **Rest:** siehe Backlog „Messkabine: Rest“ (ji_e in `bmf-modal-v292.js`, Pille über Inhalt, Score-Block bei niedriger Höhe, Raster einspaltig unter 420 px, DSCR-Spanne im Kern).
