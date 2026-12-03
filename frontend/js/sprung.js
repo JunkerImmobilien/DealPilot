@@ -13,7 +13,10 @@
            Unbekannt → nur der Reiter, mit Hinweis (nie still).
    stufe   1|2|3 setzt vorher den Detailgrad dieses Browsers (v3689).
    zu=einstellungen&tab=<data-tab> öffnet die Einstellungen auf dem Reiter
-           (z. B. mandanten = Gesellschaften).
+           (z. B. mandanten = Gesellschaften), mit &feld=<Element-ID> scrollt sie dorthin (v5990).
+   zu=hilfe&thema=<id>&abschnitt=<Überschrift>   öffnet das Hilfe-Fenster an der Stelle (v5990).
+   konto   12 Zeichen SHA-256 der Nutzer-ID (Links aus Claude): passt das angemeldete Konto nicht,
+           wird nicht gesprungen, sondern ein Hinweis gezeigt (v5990).
 
    Ablauf: die Parameter werden beim Laden in sessionStorage gemerkt und aus der
    Adresse genommen (überleben so auch die Anmeldung). Ausgeführt wird nach
@@ -37,7 +40,7 @@
     var q = new URLSearchParams(location.search);
     if (q.has('zu')) {
       var s = {};
-      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
+      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
       sessionStorage.setItem(KEY, JSON.stringify(s));
       var rest = q.toString();
       history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -84,6 +87,27 @@
     if (!s) return;
     sessionStorage.removeItem(KEY);
     try {
+      /* v5990 · Links aus Claude (services/mcp/integrationen.js) tragen &konto=<12 Zeichen SHA-256 der Nutzer-ID>.
+         Passt das angemeldete Konto nicht, nicht springen: sonst richtet jemand eine Integration im falschen Konto ein. */
+      if (s.konto) {
+        var se = window.Auth && Auth.getSession && Auth.getSession();
+        var uid = se && se.userId ? String(se.userId) : '';
+        var kurz = '';
+        try {
+          var dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(uid));
+          kurz = Array.prototype.map.call(new Uint8Array(dig), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 12);
+        } catch (eK) { kurz = ''; }
+        if (!uid || kurz !== String(s.konto).toLowerCase()) {
+          hinweis('Dieser Link gehört zu einem anderen DealPilot-Konto. Bitte mit dem Konto anmelden, das mit Claude verbunden ist, und den Link erneut öffnen.');
+          return;
+        }
+      }
+      /* v5990 · &zu=hilfe&thema=<id>&abschnitt=<Überschrift>: das Hilfe-Fenster an dieser Stelle (Ressourcen aus Claude) */
+      if (s.zu === 'hilfe') {
+        if (window.DealPilotHilfe && typeof DealPilotHilfe.oeffne === 'function') DealPilotHilfe.oeffne(s.thema || 'ablaeufe', s.abschnitt || undefined);
+        else if (typeof window.showHelp === 'function') window.showHelp();
+        return;
+      }
       /* v3689 · &stufe=1|2|3 setzt den Detailgrad dieses Browsers vor dem Sprung (Fahrplan Kanzlei:
          Experte, sonst blendet die App Karten aus). Der Detailgrad liegt nur im Browser (dp_detailgrad_zuletzt). */
       if (/^[123]$/.test(String(s.stufe || '')) && window.DpDetailgrad && typeof DpDetailgrad.setzen === 'function') {
@@ -95,6 +119,9 @@
         if (s.fenster === 'jahresabschluss' && s.mandant && window.DealPilotMandanten && typeof DealPilotMandanten.openJahresabschluss === 'function') {
           setTimeout(function () { try { DealPilotMandanten.openJahresabschluss(s.mandant); } catch (eJ) {} }, 800);
         }
+        /* v5990 · &feld=<Element-ID> in den Einstellungen (z. B. pk-vivi-host, dp-telegram-host): die Karten hängen
+           sich nach showSettings selbst ein, deshalb kurz warten und dann hinscrollen */
+        if (s.feld) { await warte(1200); feldZeigen(s.feld); }
         return;
       }
       if (s.obj) {

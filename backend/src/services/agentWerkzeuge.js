@@ -4584,7 +4584,11 @@ const WERKZEUGE = [
     beschreibung: 'Sucht in der Hilfe der DealPilot-App (dieselben Texte wie im Hilfe-Fenster: '
       + 'Bedienung, Reiter, Kennzahlen, Quick-Check, Marktbericht, PDF-Export, Import, '
       + 'Einstellungen, FAQ, Glossar). IMMER bei Fragen zur Bedienung ("wie mache ich", '
-      + '"wo finde ich", "was bedeutet", "wie funktioniert"). Kostet nichts.',
+      + '"wo finde ich", "was bedeutet", "wie funktioniert", "wo stelle ich ... ein", '
+      + '"warum zeigt DealPilot ..."), BEVOR du antwortest: nie Menüs, Knöpfe oder Abläufe '
+      + 'aus dem Gedächtnis beschreiben, die App ändert sich laufend. Die Antwort nennt '
+      + 'die Stelle in der App. Für Zahlen eines Objekts die Objekt-Werkzeuge, für Preise '
+      + 'pakete_und_preise, für das Verbinden von Diensten integration_einrichten. Kostet nichts.',
     parameter: { type: 'object',
       properties: { frage: { type: 'string', description: 'Die Frage des Nutzers, woertlich' } },
       required: ['frage'], additionalProperties: false } },

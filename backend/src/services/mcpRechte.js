@@ -18,7 +18,9 @@
  * gelesen (subscriptionService.getEffectivePlan, ohne eigenen Zwischenspeicher).
  * ═══════════════════════════════════════════════════════════════════════════ */
 const MERKMALE = { lesen: 'mcp_lesen', schreiben: 'mcp_schreiben', pdf: 'mcp_pdf', kostet: 'mcp_lesen' };
-const IMMER = { hilfe_suchen: true, pakete_und_preise: true };
+/* v5990 · Integrationen lesen und einrichten (nur Stand und Links, keine Objektdaten) auch ohne mcp_lesen: ein Konto nur mit
+   Hub soll „Richte mir den Makler-Hub ein“ fragen können. integration_trennen (schreiben) bleibt bei mcp_schreiben. */
+const IMMER = { hilfe_suchen: true, pakete_und_preise: true, integrationen_status: true, integration_einrichten: true };
 
 /** Gruppe eines DealPilot-Werkzeugs: immer | lesen | schreiben | pdf | kostet */
 function gruppe(name, stufe) {

@@ -124,7 +124,8 @@ async function anmelden(clientId) {
       ok(/info@dealpilot\.immo/.test(ini.j.result.instructions) && /DealPilot-Paket/.test(ini.j.result.instructions), 'Instruktionen: Kontakt und (Free) Weg zum DealPilot-Paket'); }
     const tlFrei = await rpc(tok, 'tools/list');
     const namenFrei = (tlFrei.j.result && tlFrei.j.result.tools || []).map((t) => t.name).sort();
-    ok(namenFrei.join(',') === 'hilfe_suchen,pakete_und_preise', 'Free (mcp_lesen false): nur hilfe_suchen und pakete_und_preise, kein hub_ (' + namenFrei.join(', ') + ')');
+    const IMMER = Object.keys(require('/app/src/services/mcpRechte').IMMER).sort().join(',');   /* v5990 · dazu integrationen_status, integration_einrichten */
+    ok(namenFrei.join(',') === IMMER, 'Free (mcp_lesen false): nur die Werkzeuge aus IMMER, kein hub_ (' + namenFrei.join(', ') + ')');
     const gesp2 = await werkzeug(tok, 'objekte_liste');
     ok(gesp2.isError === true || (gesp2.erg && gesp2.erg.gesperrt === 'paket'), 'Free: objekte_liste beim Aufruf gesperrt');
     await query("INSERT INTO plan_trials (user_id, granted_plan, expires_at) VALUES ($1, 'pro', NOW() + interval '1 day')", [u1]);

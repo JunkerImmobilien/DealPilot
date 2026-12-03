@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-03T13:39:05.151Z",
+ "erzeugt_am": "2026-12-04T06:25:41.834Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "41b734c7a635b735",
-  "index-html": "749c8e7a43a8af36",
+  "index-html": "7d4e32ce17603a05",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -4919,6 +4919,116 @@
     ]
    }
   ],
+  "landing_fragen": [
+   {
+    "frage": "Was kostet der Einstieg?",
+    "antwort": "Nichts. Das Free-Paket ist dauerhaft kostenlos, und die ersten vier Wochen läuft jedes neue Konto mit dem vollen Pro-Umfang, ohne Zahlungsdaten, ohne Kündigung.\nIn diesen vier Wochen hast du 5 Marktpreisindikationen, 3 erweiterte und 1 Wertermittlung nach ImmoWertV. Danach wird daraus automatisch Free: ein Objekt, eine Marktpreisindikation im Monat, PDFs mit Wasserzeichen. Nicht genutzte Bewertungen aus der Testphase verfallen.\nWer mehr braucht, wechselt monatlich kündbar. Wer nicht, bleibt auf Free."
+   },
+   {
+    "frage": "Wie lange dauert es, bis ich eine belastbare Zahl sehe?",
+    "antwort": "Das hängt davon ab, wie tief du gehen willst, und genau das bestimmst du:\n- Eine Minute: Quick-Check mit sechs Angaben. Reicht für die Frage „lohnt das Weiterrechnen überhaupt?\"\n- Zehn bis zwanzig Minuten: ein vollständig gerechnetes Objekt mit Finanzierung, Steuerwirkung und Deal Score.\n- Wenige Minuten mehr: der Investment-Case als PDF für die Bank.\nLiegt ein Exposé vor, geht es schneller: Das PDF wird eingelesen und füllt die Felder."
+   },
+   {
+    "frage": "Muss ich alles eintippen?",
+    "antwort": "Nein. Es gibt vier Wege, und sie lassen sich mischen:\n- Exposé-PDF hochladen: die KI liest Eckdaten und Bilder heraus.\n- Sprechlauf: das Objekt diktieren, in sechs Etappen. Die Spracherkennung schreibt mit, die KI ordnet jede Zahl dem richtigen Feld zu.\n- Belege scannen: Rechnungen einlesen, Werte übernehmen.\n- ImmoMetrica: wer einen Zugang hat, übernimmt Inserate mit einem Klick.\nAlles Übernommene lässt sich von Hand nachbessern. Nichts wird ungefragt festgeschrieben."
+   },
+   {
+    "frage": "Kann ich monatlich kündigen?",
+    "antwort": "Ja, alle Pakete sind monatlich kündbar. Beim Jahrestarif zahlst du zwölf Monate im Voraus und sparst rund 17 Prozent.\nDas Monatskontingent gilt für den laufenden Monat. Was du bis zum Monatsende nicht nutzen, verfällt. Zugekaufte Bewertungen verfallen nie und werden erst verbraucht, wenn das Monatskontingent leer ist. Ist es aufgebraucht, lässt es sich nachkaufen: dieselbe Menge für ein Viertel des Monatsbeitrags."
+   },
+   {
+    "frage": "Was genau muss ich für den Quick-Check eingeben?",
+    "antwort": "Sechs Angaben, mehr nicht:\n- Kaufpreis: der geforderte Preis aus dem Inserat\n- Wohnfläche in Quadratmetern\n- Nettokaltmiete im Monat (bei Leerstand: die erwartete)\n- Eigenkapital, das du einsetzen willst\n- Zinssatz, oder du übernimmst den Live-Marktzins\n- Tilgung in Prozent\nDaraus fallen sofort sechs Kennzahlen: Bruttomietrendite, Faktor, monatliche Rate, Cashflow vor Steuern, Beleihungsauslauf und Kaufpreis je Quadratmeter."
+   },
+   {
+    "frage": "Muss ich Zins und Tilgung jedes Mal neu eintragen?",
+    "antwort": "Nein. Deine Standardannahmen hinterlegst du einmal in den Einstellungen, und jeder neue Quick-Check startet damit. Das betrifft vor allem die Angaben, die sich von Objekt zu Objekt kaum ändern:\n- Zinssatz und Tilgung, mit denen du üblicherweise rechnest\n- Dein typischer Eigenkapitaleinsatz\n- Das Bundesland, davon hängen Grunderwerbsteuer und Notarkosten ab\n- Dein persönlicher Steuersatz für die Steuerwirkung\n- Die Bewirtschaftungsquote, mit der du kalkulierst\nBeim Zinssatz kannst du stattdessen auch den Live-Marktzins ziehen, dann rechnet jeder Check mit dem tagesaktuellen Satz aus der Pfandbrief-Zinsstruktur.\nWo einzustellen In der App unter Einstellungen → Standardannahmen. Was dort steht, füllt jedes neue Objekt vor. Überschreiben kannst du es pro Objekt jederzeit."
+   },
+   {
+    "frage": "Was bedeutet die Ampel am Ende?",
+    "antwort": "Sie fasst die sechs Kennzahlen zu einer Richtung zusammen:\n- Rot: passt nicht. Die Zahlen tragen nicht, Weiterrechnen lohnt selten.\n- Gold: lohnt einen zweiten Blick. Vieles hängt an Annahmen, die du prüfen solltest.\n- Grün: Vollanalyse machen. Hier steckt etwas drin.\nDie Ampel ist bewusst grob. Sie ersetzt keine Analyse, sondern entscheidet nur, ob sich eine lohnt."
+   },
+   {
+    "frage": "Kann ich aus dem Quick-Check ein richtiges Objekt machen?",
+    "antwort": "Ja, mit einem Klick. Die sechs Angaben wandern in ein neues Objekt, und du rechnest dort weiter. Nichts muss noch einmal eingegeben werden.\nUmgekehrt geht es auch: Ein bestehendes Objekt lässt sich als Quick-Check öffnen, wenn du nur schnell an einer Stellschraube drehen willst."
+   },
+   {
+    "frage": "Sind die Werte amtlich oder geschätzt?",
+    "antwort": "Jede Zahl trägt ihre Herkunft: Quelle, Jahrgang, Stichtag. Konkret:\n- Kaufpreisaufteilung: BMF-Arbeitshilfe mit Stand März 2026\n- Restnutzungsdauer: Anlage 2 ImmoWertV, sechs Verfahren\n- Bodenrichtwerte: die amtlichen Portale aller 16 Länder\n- Liegenschaftszinssatz und Sachwertfaktor: die Gutachterausschüsse, mit Link, Jahrgang und Stichtag\n- Marktzinsen: amtliche Pfandbrief-Zinsstruktur\nWo keine amtliche Angabe vorliegt, erscheint kein Wert, sondern der zuständige Ausschuss und der Link auf seine Quelle. Wir erfinden keine Zahl, und wir nehmen auch nicht den Nachbarkreis oder ein Landesmittel."
+   },
+   {
+    "frage": "Sind die Marktzinsen wirklich live?",
+    "antwort": "Ja. Sie kommen aus der amtlichen Zinsstruktur und werden arbeitstäglich nachgezogen. Angezeigt wird die Pfandbrief-Rendite je Zinsbindung plus eine Bank-Marge, konservativ gerechnet für Beleihungsausläufe über 90 Prozent.\nJede Kachel nennt beides getrennt: die Rendite und die Marge. So siehst du, woraus der Satz entsteht. Das ist eine indikative Schätzung, kein Bankangebot und keine Finanzierungsberatung im Sinne des § 34c GewO."
+   },
+   {
+    "frage": "Warum zeigt ein Verfahren manchmal gar nichts an?",
+    "antwort": "Weil eine Pflichtangabe fehlt. Kein Verfahren rechnet halb. Ein Ertragswert ohne Liegenschaftszinssatz wäre keine vorsichtige Schätzung, sondern eine Behauptung mit Nachkommastellen.\nStattdessen steht dort, was fehlt und wo es zu bekommen ist: der zuständige Gutachterausschuss mit Link, bei kostenpflichtigen Berichten mit dem Hinweis darauf."
+   },
+   {
+    "frage": "Wie entsteht der Investor Deal Score?",
+    "antwort": "Aus 24 Kennzahlen in fünf Bereichen, jeder mit eigenem Gewicht:\n- Rendite (35 %): Bruttomietrendite, Faktor, Cashflow, Eigenkapitalrendite\n- Finanzierung (25 %): Beleihungsauslauf, Kapitaldienstdeckung, Tilgung, Zinsbindung\n- Risiko (20 %): Zustand, Mietausfall, Anschlussfinanzierung, Klumpenrisiko\n- Lage & Markt (10 %): Makro- und Mikrolage, Demografie, Mietniveau\n- Potenzial (10 %): Mietsteigerung, Sanierung, Aufteilung\nJeder Bereich zeigt mit, auf wie vielen Angaben er beruht. Ein Wert aus einer einzigen Kennzahl ist etwas anderes als einer aus sechs. Die Gewichte kannst du verschieben, wenn dein Blick auf Immobilien ein anderer ist.\nDie Gesamtnote erscheint erst ab 70 Prozent Vollständigkeit. Darunter siehst du die fünf Bereiche, aber keine Note. Eine Gesamtbewertung aus einem Drittel der Angaben wäre irreführend."
+   },
+   {
+    "frage": "Ersetzt das ein Gutachten?",
+    "antwort": "Nein, und das ist keine Floskel. DealPilot rechnet nach den Verfahren der ImmoWertV, aber ein Verkehrswertgutachten ist eine persönliche Leistung eines Sachverständigen mit Ortsbesichtigung, Beweiskraft und Haftung.\nWas DealPilot liefert, ist eine belegbare Entscheidungshilfe, gut genug für die Vorauswahl, den Banktermin und das Gespräch mit dem Steuerberater. Wenn es ein Gutachten sein muss, sagt dir das Programm das auch und nennt den Weg dorthin."
+   },
+   {
+    "frage": "Welche Finanzierungsformen kann ich abbilden?",
+    "antwort": "- Annuitätendarlehen mit Tilgungsplan über die volle Laufzeit\n- Zweitdarlehen parallel zum Hauptdarlehen\n- KfW-Mittel mit eigenen Konditionen und tilgungsfreien Anlaufjahren\n- Tilgungsaussetzung gegen Bausparvertrag, mit dem vollen Lebenszyklus und der Prüfung, ob die Bausparsumme am Ende wirklich reicht\n- Anschlussfinanzierung mit Stresstest: Was passiert, wenn der Zins bei Ablauf der Bindung deutlich höher liegt?"
+   },
+   {
+    "frage": "Welche AfA-Methoden sind hinterlegt?",
+    "antwort": "Linear (50 Jahre ab Baujahr 1925, 40 Jahre davor, 33 Jahre ab Baujahr 2023), degressiv nach § 7 Abs. 5a EStG und die Sonder-AfA nach § 7b mit der Flächenobergrenze.\nDazu die Kaufpreisaufteilung nach der BMF-Arbeitshilfe mit drei Verfahren. Sie bestimmt, welcher Anteil überhaupt abgeschrieben werden darf. Die Steuerwirkung wird mit dem Tarif 2026 und deinem Grenzsteuersatz gerechnet.\nDas ist eine Modellrechnung auf Basis deiner Eingaben, keine Steuerberatung. Ob die Ansätze in deinem Fall tragen, entscheidet dein Steuerberater."
+   },
+   {
+    "frage": "Was hat es mit der 15-Prozent-Regel auf sich?",
+    "antwort": "Übersteigen die Instandsetzungskosten in den ersten drei Jahren nach dem Kauf 15 Prozent der Gebäude-Anschaffungskosten, gelten sie als anschaffungsnahe Herstellungskosten. Dann sind sie nicht sofort als Werbungskosten absetzbar, sondern nur über die Abschreibung.\nDealPilot zeigt beim Eintragen der Sanierungskosten einen Live-Balken, der genau diese Grenze mitführt. Du siehst also beim Tippen, wann es kippt, nicht erst beim Steuerbescheid."
+   },
+   {
+    "frage": "Wie weit rechnet die Projektion?",
+    "antwort": "15 Jahre. Für jedes Jahr: Mieteinnahmen mit deiner Entwicklungsannahme, Bewirtschaftungskosten, Zins und Tilgung, Abschreibung, Steuerwirkung und der Cashflow nach Steuern.\nDie Mietentwicklung kannst du als gleichmäßige Prognose ansetzen oder als Treppe mit konkreten Erhöhungsschritten. Letzteres ist ehrlicher, wenn du schon weißt, wann du anpassen kannst."
+   },
+   {
+    "frage": "Was unterscheidet das Partner-Paket von mehreren Einzelplätzen?",
+    "antwort": "Drei Dinge, die es einzeln nicht gibt:\n- Deine Marke: Logo, Hausfarbe und Name erscheinen in der App deines Mandanten und auf jedem PDF, das er erzeugt. E-Mails an ihn tragen deinen Namen als Absender. DealPilot steht nur noch als Plattform im Fuß der E-Mails.\n- Partner-Cockpit: Kunden einladen, Plätze vergeben, Freigaben ansehen, Anmerkungen direkt am Feld zurückgeben und Aufgaben an viele Kunden senden.\n- Verwaltung mit Plätzen, Marke und einer Sammelrechnung für Basis und Plätze zusammen.\nDein eigener Zugang hat dabei den vollen Pro-Umfang. Das Partner-Paket ist kein günstigerer Weg zu mehreren Einzelplätzen, sondern ein anderes Produkt.\nWie das im Alltag läuft, zeigt die Seite für Partner Schritt für Schritt."
+   },
+   {
+    "frage": "Was ist ein Mandanten-Platz genau?",
+    "antwort": "Ein Zugang für einen deiner Mandanten. Er sieht nur seine eigenen Objekte, unter deiner Marke, und schickt dir nur, was er freigeben will, als Kopie mit Stand und Datum. Er kann jederzeit zurückziehen oder die Verbindung trennen. Wie tief er rechnet und welche Teile er nutzt, legst du je Platz fest.\nPlätze buchst du zum Partner-Paket dazu, im Grundpreis ist keiner enthalten. Sie kosten gestaffelt 19, 15 oder 12 €. Je mehr Mandanten, desto günstiger jeder einzelne. Wird ein Mandat beendet, wird der Platz frei und ist sofort neu vergebbar."
+   },
+   {
+    "frage": "Können mehrere Berater im Büro gleichzeitig arbeiten?",
+    "antwort": "Heute nicht mit getrennten Zugängen. Das Partner-Paket enthält einen Vollzugang plus die Mandanten-Verwaltung. Ein Team-Konto, in dem mehrere Berater mit eigenem Login auf denselben Objektbestand zugreifen, ist noch nicht gebaut.\nWir sagen das lieber vorher, als es zu versprechen. Wenn du es brauchst, schreib uns. Es steht auf der Liste, und dein Bedarf entscheidet über die Reihenfolge."
+   },
+   {
+    "frage": "Gibt es Whitelabel mit eigener Domain?",
+    "antwort": "Eine eigene Domain bieten wir nicht an. Mit deiner Marke sieht dein Kunde dein Logo und deine Farben in der App und auf seinen PDFs. Die E-Mails an ihn tragen deinen Namen als Absender, Antworten gehen an deine Adresse.\nDie Adresse der App bleibt dealpilot.immo, technischer Absender der E-Mails ist info@dealpilot.immo, und im Fuß der E-Mails steht „Plattform: DealPilot“. Den Partner-Plan buchst du direkt in der App, deine Marke richtest du im Partner-Cockpit unter Verwaltung ein."
+   },
+   {
+    "frage": "Wo werden meine Daten gespeichert?",
+    "antwort": "Auf Servern in Deutschland, bei der Hetzner Online GmbH. Kein Server außerhalb der EU, keine Weitergabe zu Werbezwecken, keine Profilbildung. Jede Verbindung läuft über TLS, Passwörter werden nur als Streuwert gespeichert.\nDie Einzelheiten (auch was nicht gespeichert wird) stehen auf der Seite Sicherheit & Datenschutz."
+   },
+   {
+    "frage": "Was passiert bei einem Bewertungsabruf mit meinen Daten?",
+    "antwort": "Für eine Marktpreisindikation werden Adresse und Objektbeschreibung an einen unabhängigen Bewertungspartner übertragen, anders ließe sich kein Marktwert ermitteln. Das geschieht nur, wenn du einen Abruf ausdrücklich auslöst, und es wird dir vorher angezeigt.\nSpracheingabe, Beleg-Import, Bodenrichtwert und Feldvorschläge laufen ohne solche Übertragung und zählen gegen kein Kontingent."
+   },
+   {
+    "frage": "Brauche ich einen Vertrag zur Auftragsverarbeitung?",
+    "antwort": "Wenn du DealPilot beruflich für Mandanten nutzt, ja, nach Art. 28 DSGVO. Als Partner schließt du ihn beim Buchen des Partner-Plans mit einem Häkchen ab. Lesen kannst du ihn vorher unter Auftragsverarbeitungsvertrag."
+   },
+   {
+    "frage": "Läuft das auf dem Handy?",
+    "antwort": "Ja. Die Anwendung läuft im Browser und passt sich der Bildschirmbreite an. Für den Vor-Ort-Termin sind besonders zwei Dinge gedacht: der Quick-Check mit sechs Zahlen und der Sprechlauf: diktieren statt tippen, während du durch die Wohnung gehen."
+   },
+   {
+    "frage": "Kann ich meine Daten wieder herausbekommen?",
+    "antwort": "Ja. Investment-PDF, Bankexport als Excel mit 25 Spalten, JSON-Objektsicherung im Pro-Plan und auf Anforderung eine vollständige Herausgabe aller zu dir gespeicherten Daten.\nObjekte und Dokumente löschst du selbst in der Anwendung. Das ganze Konto löschen wir auf Anforderung, mit allem, was daran hängt."
+   },
+   {
+    "frage": "Gibt es eine Schnittstelle?",
+    "antwort": "Ja, im Pro-Plan: eine vollständige REST-Schnittstelle über HTTPS, JSON rein und raus, voller Zugriff auf den Objektbestand: anlegen, lesen, ändern, löschen. 120 Anfragen pro Minute, bis zu fünf aktive Schlüssel.\nDie vollständige Dokumentation mit Datenmodell und Beispielen steht unter API."
+   }
+  ],
   "bewertung": {
    "pflicht": {
     "": {
@@ -5881,6 +5991,7 @@
  },
  "inhalt": {
   "hilfe": "35dd7cc823aa8591",
-  "bewertung": "4119201154a9f321"
+  "bewertung": "4119201154a9f321",
+  "landing_fragen": "c95130eb227eb91e"
  }
 }

@@ -101,7 +101,8 @@ const QUELLEN = {
 const INHALT_QUELLEN = {
   'hilfe': path.join(FE, 'js', 'help.js'),
   'objekt-reiter': path.join(FE, 'js', 'objekt-reiter.js'),
-  'dealpilot-mb': path.join(FE, 'js', 'dealpilot-mb.js')
+  'dealpilot-mb': path.join(FE, 'js', 'dealpilot-mb.js'),
+  'landing-fragen': path.join(FE, 'landing', 'fragen.html')   /* v5990 · FAQ der Landing für den Claude-Connector */
 };
 
 function inhaltSumme(wert) {
@@ -252,6 +253,19 @@ function ernte() {
     abschnitte: (t.sections || []).map((s) => ({ h: hilfeText(s.h), text: hilfeText(s.body) }))
   }));
 
+  /* ── 6b · v5990 · Die sichtbaren Fragen der Landing (fragen.html), für services/mcp/ressourcen.js
+     (Ressource dealpilot://fragen/website). Dasselbe Muster wie tools/faq-schema.mjs: nur
+     <details class="fq"><summary>…</summary><div class="ant">…</div></details>. */
+  {
+    const html = fs.readFileSync(INHALT_QUELLEN['landing-fragen'], 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const re = /<details class="fq"[^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div class="ant">([\s\S]*?)<\/div>\s*<\/details>/g;
+    const fragen = [];
+    let m;
+    const flach = (h) => hilfeText(String(h).replace(/\s+/g, ' ')).split('\n').map((z) => z.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    while ((m = re.exec(html))) fragen.push({ frage: flach(m[1]), antwort: flach(m[2]) });
+    ergebnis.daten.landing_fragen = fragen;
+  }
+
   /* ── 7 · v2960 · Was jede Bewertungsstufe braucht, und was mitreist ── */
   ladeModul(INHALT_QUELLEN['objekt-reiter'], kontext);
   const OR = kontext.DealPilotObjektReiter;
@@ -286,7 +300,8 @@ function ernte() {
 
   ergebnis.inhalt = {
     hilfe: inhaltSumme(ergebnis.daten.hilfe),
-    bewertung: inhaltSumme(ergebnis.daten.bewertung)
+    bewertung: inhaltSumme(ergebnis.daten.bewertung),
+    landing_fragen: inhaltSumme(ergebnis.daten.landing_fragen)
   };
 
   return ergebnis;
@@ -446,7 +461,7 @@ if (nurPruefen) {
    einer, der abbricht. Die Zahlen stammen aus der Messung vom 02.10.2026. */
 const mindest = { etappen: 6, fragen: 12, feld_ids: 150, felder: 120, hilfe: 12 };
 /* v2960 · gemessen 26.10.2026: 161 Abschnitte, 88 Zusatzfelder, 16 Einheitenfelder */
-if (d.hilfe.reduce((a, t) => a + t.abschnitte.length, 0) < 100
+if (d.hilfe.reduce((a, t) => a + t.abschnitte.length, 0) < 100 || (d.landing_fragen || []).length < 10
     || d.bewertung.zusatz.length < 60 || d.bewertung.mfh_einheit_felder.length < 10
     || d.bewertung.zusatz.indexOf('ds2_zustand') < 0 || d.bewertung.zusatz.indexOf('baustatus') < 0) {
   console.error('ABBRUCH — Hilfe oder Bewertungsfelder zu duenn geerntet, das ist ein Ausfall.');
