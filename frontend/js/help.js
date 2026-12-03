@@ -1093,16 +1093,29 @@
     if (!t || !t.vorschau) return true;
     try { return !!(window.DpVorschau && window.DpVorschau.istFrei(t.vorschau) === true); } catch (e) { return false; }
   }
+  /* v5870 · GEMESSEN auf Staging: die Grundregel [data-vorschau]:not(.dpv-frei){display:none!important}
+     verliert hier gegen „html body .set-modal-cream .modal-side .help-sidebar-item{display:flex!important}“
+     (style.css). Deshalb setzt die Hilfe die Sperre selbst inline mit !important, das schlägt jede Regel. */
+  function _seitenleisteAbgleichen() {
+    try {
+      document.querySelectorAll('#help-sidebar .help-sidebar-item[data-vorschau]').forEach(function (b) {
+        if (_sichtbar({ vorschau: b.getAttribute('data-vorschau') })) b.style.removeProperty('display');
+        else b.style.setProperty('display', 'none', 'important');
+      });
+    } catch (e) {}
+  }
   function _vorschauMarkieren() {
+    _seitenleisteAbgleichen();
     try {
       if (!window.DpVorschau) return;
-      /* DpVorschau.frei('mcp') lädt den Stand (GET /vorschau) und markiert danach selbst */
-      DpVorschau.frei('mcp').then(function () { try { DpVorschau.markieren(); } catch (e) {} });
+      /* DpVorschau.frei('mcp') lädt den Stand (GET /vorschau), danach Seitenleiste abgleichen */
+      DpVorschau.frei('mcp').then(function () { try { DpVorschau.markieren(); } catch (e) {} _seitenleisteAbgleichen(); });
     } catch (e) {}
   }
   /* Kommt der Stand später (Anmeldung, Planwechsel), Seitenleiste und Pilot-Index nachziehen */
   try {
     window.addEventListener('dp:vorschau', function () {
+      _seitenleisteAbgleichen();
       try { if (window.DealPilotPilot && DealPilotPilot.neuIndex) DealPilotPilot.neuIndex(); } catch (e) {}
     });
   } catch (e) {}
