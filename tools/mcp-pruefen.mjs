@@ -80,7 +80,8 @@ const pdf = Object.values(W.PDF_ARTEN).map((a) => a.art);
 ok(pdf.every((a) => /^dok_/.test(a) || a === 'marktbericht_profi'), 'PDF nur einheitliche Dokumente und Profi-Bericht: ' + pdf.join(', '));
 ok(!pdf.some((a) => ['investment', 'investment_dunkel', 'bank', 'bank_kurz', 'bankexport', 'marktbericht', 'dok_vermoegen'].indexOf(a) >= 0),
   'kein altes jsPDF-Design (investment, bank, marktbericht …) und kein Vermögen & Haushalt');
-ok(!W.finde('pdf_erstellen') || W.finde('pdf_erstellen').fn !== BOT.finde('pdf_erstellen').fn, 'pdf_erstellen ist das eigene (Link statt Telegram-Datei)');
+ok(!!W.finde('pdf_erstellen') && W.finde('pdf_erstellen') === W.EIGENE.find((e) => e.name === 'pdf_erstellen') && W.finde('pdf_erstellen').fn !== BOT.finde('pdf_erstellen').fn, 'pdf_erstellen wird gefunden und ist das eigene (Link statt Telegram-Datei)');
+ok(W.EIGENE.every((e) => W.finde(e.name) === e), 'jedes eigene Werkzeug wird von finde() gefunden');
 ok(W.finde('objekt_loeschen') === null && W.finde('gibtsnicht') === null, 'unbekanntes Werkzeug wird nicht gefunden');
 
 console.log('A  Gegenprobe Werkzeugliste (je eine Manipulation muss ROT werden)');
