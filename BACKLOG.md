@@ -8,6 +8,21 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## → Testreihe A: Rest (03.12.2026, Bericht `Dateien/Fehler/testreihe-2026-12-03/REIHE-A.md`)
+- **Berlin Liegenschaftszins MFH:** Die Zuordnung Ortsteil → Gebietsgruppe (City, Nord, Ost, Südost, Südwest, West) fehlt.
+  - Die sechs Sätze der Stufe A (`nachernte-2026-10-be.json`, `lzs-be-2025.json`) rechnen deshalb nie.
+  - Gewählt wird `berlin.json` mit `vollstaendig:false`, also Stufe D für jedes Berliner MFH.
+- **ViVi:** Stellplätze auf Hausebene gehen nicht mit, es gibt nur einen Hinweis. Der Rückweg liest Darlehensart und Tilgung von Darlehen II nicht.
+- **Profi-PDF:** Der Bericht zeigt einen eigenen Deal-Score (76), die App am selben Objekt 30 bzw. 49. Das ist zu klären.
+- „Zensus 2022“ nach außen: Entscheidung bei Marcel, steht schon bei Testreihe B.
+
+## ✓ Testreihe A: fünf MFH Nord/West, Stufe 3, eigene Angabe, ViVi (v5810, v5810a, v5810b) · FERTIG 03.12.2026, Staging 97b283cf2 + 8a5f9df5d + 1c86d44b5, Prod 4ce0b8f0c + f0f5353d4 + f9e8be366
+- Hamburg: Der Zins nimmt den Stadtteil aus der LGV-Zone, Stufe A statt D.
+- Düsseldorf: Kein Bodenrichtwert mehr aus Land- und Grünflächenzonen für Gebäude.
+- Die Quellenzeile nennt den amtlichen Zins des Berichts.
+- Hinweis nach Stufe 3 ohne Verfahren.
+- ViVi Anlegen, Abgleich und Löschen geprüft, Testobjekte gelöscht.
+
 ## ✓ Testreihe B: fünf MFH Süd/Ost, Stufe 3 mit eigenen Werten (v5790, v5790a) · FERTIG 03.12.2026, Staging 1e1975bcf + d2d871eee, Prod c7be858b8 + c74a3a5fd
 
 - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B.md`
