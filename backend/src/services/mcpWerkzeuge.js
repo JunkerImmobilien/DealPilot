@@ -747,6 +747,7 @@ const EIGENE = [
 EIGENE.push.apply(EIGENE, require('./mcp/integrationen').WERKZEUGE);   /* v5990 · Integrationen einrichten (services/mcp/integrationen.js) */
 /* v5930 · Werkzeuge mit INHALTEN von Belegen und Unterlagen: nur mit dem Häkchen der Verbindung */
 const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unterlagen: true };
+require('./mcp/dokumente').registrieren(EIGENE, INHALT_WERKZEUGE);   /* v5980 · Unterlagen hochladen, auslesen, übernehmen (services/mcp/dokumente.js) */
 
 /* Bot-Werkzeuge, die hier ein eigenes ersetzen oder nicht passen */
 const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, Link statt Telegram-Datei)' };
