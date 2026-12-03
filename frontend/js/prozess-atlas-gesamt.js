@@ -46,7 +46,8 @@
     deal: 'Der Plan beim Kauf bleibt stehen. Später siehst du schwarz auf weiß, was daraus geworden ist.',
     steuer: 'Anlage V und Werbungskosten aus denselben Zahlen, die schon im Objekt stehen.',
     zielbild: 'Was im Haus steckt: Soll-Miete und Umbau mit Ertragswert je Stufe, kostenlos gerechnet, im Cockpit über alle Objekte.',   /* v2965b */
-    telegram: 'DealPilot in der Hosentasche: Kennzahlen, Soll/Ist und Anlegen per Sprachnachricht, mit denselben Rechenkernen wie die App.'
+    telegram: 'DealPilot in der Hosentasche: Kennzahlen, Soll/Ist und Anlegen per Sprachnachricht, mit denselben Rechenkernen wie die App.',
+    claude: 'DealPilot im Gespräch mit Claude: fragen, durchrechnen und PDFs holen, mit denselben Rechenkernen wie die App.'   /* v5870 · nur sichtbar, wenn der Vorschau-Ablauf geladen ist */
   };
   /* Unterkarten: welche Station spielt welche Seite ab (frontend/atlas/) */
   var UNTER = {

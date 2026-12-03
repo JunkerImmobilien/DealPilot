@@ -218,6 +218,11 @@
         {
           h: 'Zwei Scores: Investment und Finanzierung',
           body: 'Der Investor Deal Score steht immer als <strong>zwei Scores</strong> da, Investment und Finanzierung, darüber das Gesamturteil aus beiden. Der Quick-Check und der DealPilot Score bleiben bei einem Score.\n\n• <strong>Investment-Score</strong>, das Objekt: Objektrendite (Brutto- und Nettomietrendite), Risiko & Zustand, Lage & Markt, Potenzial & Preis.\n• <strong>Finanzierungs-Score</strong>, die Finanzierung: Kapitaldienst & Beleihung, Cashflow & EK-Rendite.\n• <strong>Gesamtscore</strong>, das gewichtete Mittel beider Teile, also der Investor Deal Score selbst: dieselbe Zahl wie in Seitenleiste, Objektkarte und PDF.\n\nDie Kennzahlen behalten ihr Gewicht aus deinem Bewertungsprofil, die zwei Scores teilen sie nur auf. Die DSCR-Staffel begrenzt Finanzierungs-Score und Gesamtscore.\n\n<strong>Die Empfehlung</strong> hängt an zwei Schwellen:\n• <strong>Kaufen</strong>, Investment ab 70 und Finanzierung ab 50, und die Miete trägt den Kapitaldienst (DSCR ab 1,0). Beim Barkauf gilt die Finanzierung als erfüllt.\n• <strong>Objekt passt, Finanzierung umbauen</strong>, nur das Objekt erfüllt seine Schwelle.\n• <strong>Verhandeln</strong>, nur die Finanzierung erfüllt ihre.\n• <strong>Verhandeln, Finanzierung umbauen</strong>, keiner von beiden.\n• <strong>Nicht kaufen</strong>, Investment unter 50.'
+        },
+        /* v5870 · Score-Band je Plan (v5730, v5750), zuklappbar, Merker dp_score_zu */
+        {
+          h: 'Der Score in der Seitenleiste',
+          body: 'Links in der Seitenleiste steht der Score des geöffneten Objekts mit Ring, Stufe und seinen Bestandteilen. Welcher Score dort steht, hängt an deinem Plan:\n• <strong>Starter</strong>: der DealPilot Score mit Cashflow, Rendite, Beleihungsauslauf, Risiko und Potenzial.\n• <strong>ab Investor</strong>: der Investor Deal Score mit den zwei Scores Investment und Finanzierung und darunter ihren sechs Teilscores, Objektrendite, Risiko & Zustand, Lage & Markt, Potenzial & Preis, Kapitaldienst & Beleihung sowie Cashflow & EK-Rendite, je mit Zahl und Balken. Es sind dieselben Zahlen wie im Reiter Bewertung.\n\n<strong>Zuklappen:</strong> Ein Klick auf den Kopf des Scores klappt die Bestandteile zu, Ring, Stufe und Name bleiben stehen. Noch ein Klick klappt sie wieder auf. DealPilot merkt sich das für dieses Gerät.'
         }
       ]
     },
@@ -249,7 +254,7 @@
       sections: [
         {
           h: 'Grenzsteuersatz und Steuerwirkung',
-          body: 'Im Reiter <strong>Steuer</strong>, Karte „Persönliche Steuer“, trägst du dein <strong>Zu versteuerndes Einkommen (zvE) vor Immobilie</strong> ein. Daraus rechnet DealPilot den Grenzsteuersatz nach § 32a EStG selbst. Nur ohne zvE trägst du ihn von Hand ein. Das zvE wird zentral in deinem Profil gespeichert.\n\n<strong>Wie die Wirkung entsteht:</strong> Das steuerliche Ergebnis des Objekts, Miete minus Kosten und AfA, wird auf dein zvE gerechnet. Die Steuerwirkung ist die Differenz zweier Tarifberechnungen, mit und ohne das Objekt. Daraus entsteht der Cashflow nach Steuer.\n\nGespeicherte Bestandsobjekte rechnen mit, in der Reihenfolge ihres Kaufzeitpunkts: ein Verlust aus einem älteren Objekt senkt die Basis, auf der dieses spart. Verlustverrechnungsgrenzen (§ 15a, § 15b, § 10d EStG) bleiben außen vor.'
+          body: 'Im Reiter <strong>Steuer</strong>, Karte „Persönliche Steuer“, trägst du dein <strong>Zu versteuerndes Einkommen (zvE) vor Immobilie</strong> ein. Daraus rechnet DealPilot den Grenzsteuersatz nach § 32a EStG selbst. Nur ohne zvE trägst du ihn von Hand ein. Das zvE wird zentral in deinem Profil gespeichert.\n\n<strong>Wie die Wirkung entsteht:</strong> Das steuerliche Ergebnis des Objekts, Miete minus Kosten und AfA, wird auf dein zvE gerechnet. Die Steuerwirkung ist die Differenz zweier Tarifberechnungen, mit und ohne das Objekt. Daraus entsteht der Cashflow nach Steuer.\n\nGespeicherte Bestandsobjekte rechnen mit, in der Reihenfolge ihres Kaufzeitpunkts: ein Verlust aus einem älteren Objekt senkt die Basis, auf der dieses spart. Verlustverrechnungsgrenzen (§ 15a, § 15b, § 10d EStG) bleiben außen vor.\n\n<strong>Tarif je Jahr:</strong> Jedes Steuerjahr rechnet mit dem Einkommensteuertarif und dem Solidaritätszuschlag seines Jahres, hinterlegt sind 2020 bis 2026. So stimmen auch die vergangenen Jahre bei Objekten, die schon länger im Bestand sind. Für ein Jahr vor 2020 nimmt DealPilot den Tarif 2020, für ein Jahr nach dem letzten verkündeten Tarif diesen, bis der neue feststeht.'  /* v5870 · Tarif je Jahr seit v5780 */
         },
         {
           h: 'Steuerzeiträume: zvE im Zeitverlauf',
@@ -275,9 +280,19 @@
           h: 'Werbungskosten je Jahr und Sanierung verteilen',
           body: 'Karte <strong>Steuerformular pro Jahr · individuelle Werte</strong>: DealPilot schlägt je Jahr Werte aus deinen Eingaben vor, du überschreibst sie, etwa mit den Zahlen aus dem Steuerbescheid.\n• <strong>Quick-Modus</strong>, eine Zeile je Jahr: Einnahmen V+V, Schuldzinsen, AfA, Bewirtschaftung, Sonstige WK, Verlust/Überschuss, Steuer-Effekt. Feld anklicken zum Ändern, ↺ setzt es zurück.\n• <strong>Detail-Modus</strong>, ein Veranlagungsjahr, gegliedert in Finanzierungs-, Betriebs-, Verwaltungs- und sonstige Kosten, AfA Gebäude und bewegliche Wirtschaftsgüter.\n<strong>↺ Vorschläge wiederherstellen</strong> setzt alles zurück. Änderungen fließen in Cashflow und Steuerverlauf.\n\n<strong>Sanierung:</strong> Im Reiter Investition, Karte Sanierung, hakst du „In Steuer-Werbungskosten übernehmen“ an und wählst die Verteilung: Automatisch (15%-Regel), 1 bis 5 Jahre (5 Jahre nach § 82b EStDV) oder über die AfA-Nutzungsdauer. Die 15-%-Grenze rechnet netto, brutto eingetragene Kosten werden um 19 % USt bereinigt.'
         },
+        /* v5870 · Pauschale gegen Belege (v5800) */
+        {
+          h: 'Pauschale oder Belege: nie doppelt',
+          body: 'Solange keine Belege vorliegen, setzt das Steuerformular die <strong>nicht umlagefähigen Kosten</strong> aus dem Reiter Bewirtschaftung als Pauschale an. Liest du Belege ein, ersetzen sie die Pauschale Kostenart für Kostenart, gezählt wird nie beides:\n• <strong>Verwaltung</strong>: Belege der Hausverwaltung ersetzen den Verwaltungsteil der Pauschale. Bei einer Eigentumswohnung ersetzen sie das ganze nicht umlagefähige Hausgeld.\n• <strong>Erhaltung</strong>, nur beim Haus: Belege, soweit sie über deinen Sanierungsplan hinausgehen, ersetzen den Rest der Pauschale. Bei einer Wohnung betrifft ein Erhaltungsbeleg dein Sondereigentum und ersetzt nichts.\n• <strong>Mietausfall</strong> und <strong>Erbbauzins</strong> bleiben pauschal, dafür gibt es keinen Beleg.\n\nTrägst du einen Wert im Steuerformular selbst ein, gilt deine Zahl. Neben jeder Zeile steht, woher sie kommt, etwa „Pauschale aus der Bewirtschaftung“, „davon … durch Belege ersetzt“ oder „aus Belegen“.'
+        },
+        /* v5870 · Umlage als Einnahme (v5800) */
+        {
+          h: 'Umlagefähige Belege und Umlagen als Einnahme',
+          body: 'Grundsteuer und Versicherung legst du meist auf die Mieter um. Dann stehen deine Belege dazu bei den <strong>umgelegten Kosten</strong>, und die <strong>Umlagen</strong> erscheinen in gleicher Höhe als Einnahme, solange du sie nicht selbst einträgst. Neben der Zeile steht dann „folgt den umgelegten Kosten“. Legt das Objekt nichts um, bleiben sie deine Werbungskosten.\n\nEin Beleg zu den umgelegten Kosten ersetzt die Umlage aus den Vorauszahlungen (Monatsbetrag mal 12) nur bis zu ihrer Höhe.'
+        },
         {
           h: 'Finanzamt-PDF und Anlage V',
-          body: 'Das <strong>Finanzamt-PDF</strong> schlüsselt die Werbungskosten für die Anlage V auf.\n\nSo geht\'s:\n1. Reiter Steuer, Karte „Steuerformular pro Jahr“: unter <strong>Steuerjahr</strong> ein Jahr oder <strong>Alle Jahre</strong> wählen.\n2. Optional <strong>Anlage V</strong> anhaken, dann folgt jedem Jahresblatt eine zweite Seite mit denselben Zahlen, sortiert nach den Zeilen der amtlichen Anlage V.\n3. <strong>Finanzamt-PDF</strong> klicken.\n\nBei „Alle Jahre“ kommt eine Seite je Jahr plus eine Zusammenfassung. Dasselbe PDF erreichst du im Reiter Deal-Aktion.\n\nDie Zeilennummern sind aus dem amtlichen Formular 2025 übernommen. Für spätere Jahre nimmt DealPilot das jüngste vorhandene Formular und sagt das in Rot auf der Seite. Gehört das Objekt einer GmbH oder UG, gibt es keine Anlage V, die Einkünfte sind dann gewerblich.\n\nFür alle Objekte auf einmal: im Cockpit <strong>Steuer-Mappe erstellen</strong>, wahlweise mit „Anlage-V-Zuordnung anhängen“.'
+          body: 'Das <strong>Finanzamt-PDF</strong> schlüsselt die Werbungskosten für die Anlage V auf.\n\nSo geht\'s:\n1. Reiter Steuer, Karte „Steuerformular pro Jahr“: unter <strong>Steuerjahr</strong> ein Jahr oder <strong>Alle Jahre</strong> wählen.\n2. Optional <strong>Anlage V</strong> anhaken, dann folgt jedem Jahresblatt eine zweite Seite mit denselben Zahlen, sortiert nach den Zeilen der amtlichen Anlage V.\n3. <strong>Finanzamt-PDF</strong> klicken.\n\nBei „Alle Jahre“ kommt eine Seite je Jahr plus eine Zusammenfassung. Dasselbe PDF erreichst du im Reiter Deal-Aktion.\n\nDie Zeilennummern stammen aus dem amtlichen Vordruck des jeweiligen Jahres, hinterlegt sind 2020 bis 2025. Für ein Jahr, dessen Vordruck noch nicht erschienen ist (derzeit 2026), zeigt DealPilot keine Zeilennummern und keine Anlage-V-Seite, statt die Nummern eines anderen Jahres zu nehmen. Gehört das Objekt einer GmbH oder UG, gibt es keine Anlage V, die Einkünfte sind dann gewerblich.\n\nFür alle Objekte auf einmal: im Cockpit <strong>Steuer-Mappe erstellen</strong>, wahlweise mit „Anlage-V-Zuordnung anhängen“.'
         },
         {
           h: 'Disclaimer',
@@ -354,6 +369,16 @@
         {
           h: 'Herkunft, Quellennachweis und fehlende Werte',
           body: 'Der Liegenschaftszins trägt immer eine Stufe: <strong>A</strong> amtlich für Gebiet und Objektart · <strong>B</strong> amtlich, übergeordnet oder Modellansatz · <strong>C</strong> amtlich aus einer Nachbargemeinde desselben Ausschusses · <strong>D</strong> gesetzlicher Auffangwert (§ 256 BewG, ausdrücklich nicht marktabgeleitet) · <strong>E</strong> eigene Angabe.\n\nUnter Zins und Sachwertfaktor steht, welcher Ausschuss die Werte für das Gebiet führt, ob sein Bericht kostenfrei oder kostenpflichtig ist, und der Link <strong>zur Quelle</strong>: wo eine Zahl steht, belegt er sie, wo keine steht, holst du sie dort. Ohne amtlichen Sachwertfaktor bleibt der Sachwert <em>vorläufig</em> (Faktor 1,0, ohne Marktanpassung), eine Herstellungskostenrechnung, kein Marktwert. Einen Faktor aus dem Nachbarkreis oder ein Landesmittel setzt der Bericht nie ein.\n\nDer Block <strong>Quellennachweis</strong> nennt nur Ausschüsse, deren Zahlen wirklich im Bericht stecken, mit Kennzahl, Berichtsjahr und Lizenz.\n\nTipp: Die Leiste „Parameter der Verkehrswertermittlung“ im Reiter Objekt zeigt schon vor dem Abruf, was vorliegt.'
+        },
+        /* v5870 · eigene Werte in Stufe 3 (v5790, v5840) */
+        {
+          h: 'Eigener Liegenschaftszins und Sachwertfaktor',
+          body: 'Kennst du den Zinssatz oder den Sachwertfaktor für dein Objekt genauer, trägst du ihn selbst ein: im Reiter <strong>Objekt</strong> bei den Parametern der Verkehrswertermittlung mit <strong>eintragen</strong> bzw. <strong>ändern</strong>. Stufe 3 rechnet dann mit deinem Wert und weist ihn als <strong>E · eigene Angabe</strong> aus.\n\n• Weicht dein Zins um mindestens 0,25 Prozentpunkte vom Satz des Ausschusses ab, weist DealPilot darauf hin, denn der Ertragswert verschiebt sich dadurch spürbar.\n• Einen <strong>Sachwertfaktor</strong> gibt es nach ImmoWertV nur für Ein- und Zweifamilienhäuser, Doppel- und Reihenhäuser. Beim Mehrfamilienhaus und bei der Eigentumswohnung setzt DealPilot einen eigenen Faktor deshalb nicht an und sagt das im Bericht unter „Hinweise zur Rechnung“.'
+        },
+        /* v5870 · Berlin je Gebietsgruppe (v5830) */
+        {
+          h: 'Berlin: Liegenschaftszins je Gebietsgruppe',
+          body: 'In Berlin leitet der Gutachterausschuss den Liegenschaftszins für Mietwohnhäuser und Wohn- und Geschäftshäuser ab vier Einheiten je <strong>Gebietsgruppe</strong> ab: City, Nord, Ost, Südost, Südwest und West. DealPilot bestimmt den Ortsteil deines Objekts amtlich und daraus die Gruppe, so wie es die Tabelle des Ausschusses Ortsteil für Ortsteil vorgibt. Ein Bezirk kann dabei in zwei Gruppen liegen, in Neukölln etwa der Ortsteil Neukölln in City, Britz und Rudow in Südost. Der Zins trägt dann die Stufe A.\n\nKeinen Wert, sondern eine Rückfrage mit Grund gibt es, wenn der Ortsteil nicht bestimmbar ist, bei Baujahr nach 2002 (dafür gibt es keine Kaufpreise), bei einem Haus mit Gewerbe, solange der Gewerbeanteil an der Miete fehlt, und in Staaken bei Baujahr 1973 bis 1990.'
         }
       ]
     },
@@ -591,7 +616,7 @@
         },
         {
           h: 'Daten importieren: die drei Karten',
-          body: 'Aktionen → <strong>Import</strong> zeigt drei Karten:\n\n• <strong>Dokument einlesen</strong>, ein PDF wie Grundbuch, Kataster, Kaufvertrag, WEG-Protokoll, Bodenrichtwert, Verkehrswert- oder Restnutzungsdauergutachten, Kaufpreisaufteilung oder Marktbericht. Die Art wird erkannt.\n• <strong>Excel-Kalkulation importieren</strong>, übernimmt alle Eingaben einer Excel-Datei in das <em>gerade geöffnete</em> Objekt. Erkannt werden <strong>ImmoKalk</strong>, <strong>immocation Roter Faden</strong> und <strong>immocation Pro</strong>. Achtung: bestehende Eingaben werden überschrieben.\n• <strong>JSON-Backup importieren</strong>, stellt eine DealPilot-Sicherung wieder her. Objekte mit gleichem Namen werden überschrieben. Ist die Sicherung verschlüsselt, fragt DealPilot nach dem Passwort. Plan- und Zahlungsdaten sind nicht enthalten, nur Objekte.'
+          body: 'Aktionen → <strong>Import</strong> zeigt drei Karten:\n\n• <strong>Dokument einlesen</strong>, ein PDF wie Grundbuch, Kataster, Kaufvertrag, WEG-Protokoll, Bodenrichtwert, Verkehrswert- oder Restnutzungsdauergutachten, Kaufpreisaufteilung oder Marktbericht. Die Art wird erkannt.\n• <strong>Excel-Kalkulation importieren</strong>, übernimmt alle Eingaben einer Excel-Datei in das <em>gerade geöffnete</em> Objekt. Erkannt werden <strong>ImmoKalk</strong>, <strong>immocation Roter Faden</strong> und <strong>immocation Pro</strong>. Achtung: bestehende Eingaben werden überschrieben.\n• <strong>JSON-Backup importieren</strong>, stellt eine DealPilot-Sicherung wieder her. Objekte mit gleichem Namen werden überschrieben. Enthält die Sicherung Dateien der Ablage, legt der Import sie im Objekt wieder ab. Ist die Sicherung verschlüsselt, fragt DealPilot nach dem Passwort. Plan- und Zahlungsdaten sind nicht enthalten, nur Objekte.'
         },
         {
           h: 'Exposé oder Marktbericht einlesen',
@@ -609,9 +634,14 @@
           h: 'Belege einlesen (KI)',
           body: 'Zwei Wege, ein Fenster:\n• <strong>Anschaffungskosten</strong>, Deal-Aktion → Kaufpreisaufteilung → <strong>Belege</strong>. Notar, Makler, Grunderwerbsteuer, Gutachten, Fahrten usw. landen in den Feldern der Anschaffungskosten.\n• <strong>Laufende Werbungskosten</strong>, Reiter Steuer → <strong>Belege, Unterlagen & Rechnungen einlesen (KI)</strong>. Eine Hausgeldabrechnung wird in umlagefähig, nicht umlagefähig und Verwaltung aufgeteilt. Die Zuführung zur Erhaltungsrücklage wird erkannt, aber bewusst nicht übernommen.\n\nSo geht\'s:\n1. <strong>Ordner auswählen</strong> oder <strong>Einzelne Dateien</strong>, PDFs, Fotos, CSV oder Excel, bis zu 40 Belege je Lauf.\n2. Die KI liest Datum, Betrag, USt, Aussteller und Kategorie. Du bestätigst jede Zeile.\n3. Übernehmen. Bei den Werbungskosten zählt das Jahr: Zeilen ohne Jahr werden übersprungen, bis du es nachträgst.\n\n<strong>CSV-Auswertung</strong> lädt die Liste herunter.'
         },
+        /* v5870 · Ablage (v5660, v5680, v5760) */
+        {
+          h: 'Ablage: deine Unterlagen je Objekt',
+          body: 'Im Fenster zum Einlesen von Unterlagen gibt es drei Reiter: <strong>Einlesen</strong>, <strong>Ablage</strong> und <strong>Speicherort</strong>. In der Ablage liegen die Originale deiner Unterlagen nach Ordnern, etwa „Belege und Rechnungen“ je Steuerjahr oder „Kaufvertrag und Objekt“.\n• <strong>＋ Neuer Ordner</strong> legt eigene Ordner an, Dateien ziehst du von Ordner zu Ordner.\n• <strong>Umbenennen</strong> gibt einer Datei einen neuen Namen.\n• <strong>Herunterladen (ZIP)</strong> lädt einen ganzen Ordner oder ein Steuerjahr auf einmal.\n\nUnterlagen und Belege, die du mit dem Häkchen <strong>Original aufbewahren</strong> einliest, landen hier, Belege mit ihrem Steuerjahr. Ohne Häkchen übernimmt DealPilot nur die Werte. Die Dateien liegen verschlüsselt auf unserem Server in Deutschland. Die Ablage gibt es ab dem Plan Starter.'
+        },
         {
           h: 'Daten exportieren: PDF, Sicherung, Tabellen',
-          body: 'Aktionen → <strong>Export</strong> zeigt vier Karten:\n• <strong>PDF-Report für Objekt</strong>, der mehrseitige Investment-Case für ein Objekt.\n• <strong>DealPilot-Sicherung</strong>, ein Objekt oder alle als Datei (.dpkt), mit Eingaben, Berechnungen, Pilot-Analysen und Fotos. Empfohlen vor jedem App-Update. Optional <strong>Mit Passwort verschlüsseln</strong> (AES-256), sonst ist die Datei Klartext.\n• <strong>Excel-Export</strong>, ein Objekt oder alle, eine Zeile je Objekt mit allen Kennzahlen.\n• <strong>Portfolio-CSV</strong>, alle Objekte plus Summenzeile, Semikolon-getrennt für Excel.\n\nBeim <strong>Investment-PDF</strong> fragt DealPilot nach der Fassung: <strong>Bankfassung</strong> (weißes Papier, Kennzahlen als Tabelle), <strong>hell</strong> oder <strong>Obsidian</strong>. Hast du „Diese Wahl merken“ angehakt, kommst du über den Knopf <strong>Fassung</strong> neben „PDF“ wieder an die Auswahl.'
+          body: 'Aktionen → <strong>Export</strong> zeigt vier Karten:\n• <strong>PDF-Report für Objekt</strong>, der mehrseitige Investment-Case für ein Objekt.\n• <strong>DealPilot-Sicherung</strong>, ein Objekt oder alle als Datei (.dpkt), mit Eingaben, Berechnungen, Pilot-Analysen, Fotos und den Dateien der Ablage. Je Sicherung gehen bis zu 50 MB an Dateien mit, was darüber liegt, steht nur als Eintrag drin, und DealPilot sagt dir das. Empfohlen vor jedem App-Update. Optional <strong>Mit Passwort verschlüsseln</strong> (AES-256), sonst ist die Datei Klartext.\n• <strong>Excel-Export</strong>, ein Objekt oder alle, eine Zeile je Objekt mit allen Kennzahlen.\n• <strong>Portfolio-CSV</strong>, alle Objekte plus Summenzeile, Semikolon-getrennt für Excel.\n\nBeim <strong>Investment-PDF</strong> fragt DealPilot nach der Fassung: <strong>Bankfassung</strong> (weißes Papier, Kennzahlen als Tabelle), <strong>hell</strong> oder <strong>Obsidian</strong>. Hast du „Diese Wahl merken“ angehakt, kommst du über den Knopf <strong>Fassung</strong> neben „PDF“ wieder an die Auswahl.'
         },
         {
           h: 'Track Record und Bankexport',
@@ -663,9 +693,52 @@
           h: 'Telegram-Bot verbinden',
           body: 'Der Telegram-Bot steht im Reiter <strong>Account & Sicherheit</strong>. Damit fragst du Objekte ab, änderst Felder, legst neue Objekte per Sprachnachricht an und rufst Portfolio-Zahlen ab, über deinen eigenen Bot. Auch Unterlagen beim Amt bereitet er vor: „Unterlagen für Objekt 3 anfordern“ (oder /unterlagen) zeigt je Unterlage Amt, Kanal, Gebühr und Ansprechpartner und schreibt das Anschreiben als Entwurf, verschicken tust du selbst.\n\n<strong>Was der Bot (wie Co-Pilot und Portfolio-Pilot) noch weiß:</strong> die ausgewerteten Unterlagen je Objekt (Risiken, WEG, Maßnahmen mit deinem Anteil, Baulasten, Grundbuch, offene Fragen), das Mietpotenzial eines Jahres („Wie viel Potenzial steckt dieses Jahr in meinen Immobilien?“, je Wohnung mit Grund und ab wann), deine offenen Punkte („Welche To-dos gibt es?“, aus Unterlagen, Mieterhöhungen, Zinsbindung, 15-%-Frist, Anfragen beim Amt, fehlenden PDF-Angaben) und die Marktmiete an einem Ort („Wie ist aktuell die Miete für ETWs in Herford mit 80 m²?“, jede Quelle einzeln: Gutachterausschuss, Zensus 2022, aktueller Marktdurchschnitt aus deinen Marktberichten, deine eigenen Objekte). Das kostet kein Kontingent.\n\n<strong>Marktpreisindikation ohne Objekt:</strong> Für eine Adresse, die du (noch) nicht anlegen willst, reicht ein Satz mit Straße, PLZ, Ort, Objektart, Wohnfläche und Baujahr („Was ist die Wohnung Hauptstr. 5, 32545 Bad Oeynhausen wert? ETW, 80 m², Baujahr 1990“). Der Bot nennt vorher, was es aus deinem Kontingent verbraucht, und ruft erst nach deinem Ja ab, der Bericht steht danach in DealPilot im Verlauf.\n\nSo geht\'s:\n1. In Telegram <strong>@BotFather</strong> öffnen und <strong>/newbot</strong> schicken.\n2. Einen Namen vergeben und einen Benutzernamen, der auf „bot“ endet.\n3. Die Einwilligung lesen und anhaken. Deine Objektdaten gelangen dabei in die Vereinigten Arabischen Emirate, und Bot-Chats sind nicht Ende-zu-Ende-verschlüsselt.\n4. Den Token von BotFather einfügen und auf <strong>Bot verbinden</strong> klicken.\n5. <strong>Verbindungscode erzeugen</strong>, den Bot öffnen, <strong>/start</strong> schicken und den Code eintippen.\n\nDanach kannst du den Chat „Stilllegen“, „Trennen“ (löscht auch den Chatverlauf im Bot) oder den Bot ganz entfernen.'
         },
+        /* v5870 · ViVi in der Hilfe (v3950 bis v5830) */
+        {
+          h: 'ViVi verbinden (ab Investor)',
+          body: 'Verwaltest du deine Objekte in <strong>ViVi</strong>, verbindest du beide unter <strong>Einstellungen › Account & Sicherheit</strong>, Karte ViVi: den API-Token aus ViVi eintragen und <strong>ViVi verbinden</strong>. Das gibt es ab dem Plan Investor.\n\n• <strong>In ViVi anlegen</strong>: ein Objekt legst du einmal in ViVi an, aus der Deal-Aktion oder den Einstellungen, mit Vorschau vorher.\n• <strong>Jetzt abgleichen</strong> holt danach den Stand aus ViVi, Felder aus ViVi sind in DealPilot ausgegraut.\n• In den Einstellungen übernimmst du auch Objekte, die es bisher nur in ViVi gibt, alle oder einzeln.\n• In der Pilot-Analyse stellt der Reiter <strong>ViVi</strong> Steuerjahr, Miete und Belege gegenüber. Mieterhöhungen und Nebenkosten-Vorauszahlungen legst du von dort aus in ViVi an.\n\n<strong>Was hin und zurück geht:</strong> Ein Küchenzuschlag geht als Ausstattung „Sonstiges“ mit der Beschreibung „Küche“ nach ViVi und kommt so zurück. Die Darlehensart liest DealPilot zurück, wo ViVi sie eindeutig sagt: Tilgungsersatz wird Tilgungsaussetzung, „KfW“ in der Bezeichnung wird KfW-Darlehen, Darlehen I sonst Annuität. Stellplätze, die nur am Haus und nicht an einer Wohnung hängen, gehen nicht mit, dazu gibt es einen Hinweis. Ein Bausparvertrag geht weder hin noch zurück.'
+        },
         {
           h: 'Plan und Kontingent',
           body: 'Im Reiter <strong>Plan</strong> siehst du oben <strong>Dein Kontingent</strong>, je Art getrennt: <strong>MPI</strong> (Marktpreisindikation), <strong>MPI+</strong> (erweiterte Marktpreisindikation) und <strong>WEV</strong> (Wertermittlung nach ImmoWertV). Dazu kommen zugekaufte Marktwert-Abrufe. Unter jeder Zahl steht, wie viel im Monat enthalten ist und wie viel dauerhaft dazugekauft wurde.\n\nWichtig:\n• Dein Monatskontingent gilt für den laufenden Monat. Was du nicht nutzt, verfällt. Zurückgesetzt wird am 1. des Monats.\n• Zugekaufte Bewertungen verfallen nie. Sie werden erst verbraucht, wenn das Monatskontingent leer ist.\n\nIn bezahlten Plänen legst du unter <strong>Bewertungspakete</strong> nach oder kaufst einzelne Bewertungen („Oder einzeln, genau die eine, die gerade fehlt“). Einzelne Bewertungen kosten mehr als im Kontingent. „Bewertungen nachkaufen“ öffnet die Preisübersicht.'
+        }
+      ]
+    },
+    /* v5870 · Marcel 03.12.2026: „Haben wir das auch schon in der Pilothilfe, wie man den verbindet?“
+       Vorschau-Funktion 'mcp' (backend/src/services/vorschau-funktionen.json): das Thema steht nur für
+       freigeschaltete Konten im Hilfe-Fenster, in der Suche, im Piloten und in der Bot-Hilfe (_sichtbar,
+       hilfeWissen.suchen). Quelle: Dateien/MCP/ANLEITUNG.md (v5860), Texte an mcp-apps.js und
+       mcp-verbinden.html gemessen. */
+    {
+      id: 'claude',
+      vorschau: 'mcp',
+      title: 'DealPilot für Claude',
+      icon: 'i-spark',
+      desc: 'Claude mit deinem DealPilot-Konto verbinden',
+      sections: [
+        {
+          h: 'Was ist DealPilot für Claude?',
+          body: 'Mit dem <strong>Connector</strong> arbeitet Claude (claude.ai und die Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto. Du fragst in ganz normalen Sätzen, Claude liest deine Objekte, rechnet mit denselben Rechenkernen wie die App und legt auf Wunsch Objekte an oder erstellt PDFs.\n\nDie Funktion ist noch eine <strong>Vorschau</strong> und nur für freigeschaltete Konten sichtbar.'
+        },
+        {
+          h: 'Claude verbinden',
+          body: 'Das Einrichten machst du einmal am Rechner.\n\nSo geht\'s:\n1. In DealPilot unter <strong>Einstellungen › Account & Sicherheit</strong> steht der Block <strong>Mit Claude verbunden</strong> mit der Adresse des Connectors. Klick auf <strong>Kopieren</strong>.\n2. In Claude <strong>Einstellungen › Connectors</strong> öffnen und <strong>Eigenen Connector hinzufügen</strong> wählen.\n3. Als Name <strong>DealPilot</strong> eintragen, die kopierte Adresse einfügen und speichern.\n4. Auf <strong>Verbinden</strong> klicken. DealPilot öffnet sich mit der Frage „Claude möchte sich mit deinem DealPilot verbinden“. Bist du nicht angemeldet, meldest du dich im neuen Tab an, die Seite geht danach von allein weiter.\n5. <strong>Zugriff erlauben</strong>. Danach bist du zurück in Claude.\n\nDer Connector gilt dann auch in der Claude-App auf dem Handy. Die Verbindung erscheint in DealPilot unter „Mit Claude verbunden“.'
+        },
+        {
+          h: 'Was Claude mit DealPilot kann',
+          body: '• <strong>Lesen</strong>: deine Objekte mit allen Daten, Kennzahlen und Score mit Teilscores, Portfolio und Rangliste, die Auswertung deiner Unterlagen, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, die Ablage, die Marktmiete an einem Ort, ViVi-Daten (wenn verknüpft) und die Hilfe der App.\n• <strong>Rechnen ohne Speichern</strong>: ein Schnellcheck aus Eckdaten, „Was wäre, wenn“ an einem Objekt (anderer Preis, andere Miete, anderer Zins) und die Hebel für mehr Cashflow.\n• <strong>Schreiben</strong>, nur nach deinem Ja: ein Objekt anlegen (die Objektgrenze deines Plans gilt), Felder ändern, Vorgaben setzen.\n• <strong>PDF</strong>: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Marktbericht als Profi-Bericht, Track Record und Bankexport. Claude gibt dir einen Link, er gilt 15 Minuten.\n• <strong>Nicht dabei</strong>: Löschen jeder Art.\n\nBeispiele: „Zeig mir meine Objekte mit Score.“, „Was bringt eine Tilgung von 1 statt 2 Prozent bei Objekt 3?“, „Mach mir die Bankfassung als PDF.“, „Welche Belege liegen für 2026 in der Ablage?“\n\nFehlt für eine Rechnung eine Angabe, etwa die nicht umlagefähigen Kosten beim Schnellcheck, nennt Claude keinen Score, sondern fragt nach. Angenommen wird nichts.'
+        },
+        {
+          h: 'Was Kontingent kostet',
+          body: 'Ein <strong>Marktbericht</strong> (Stufe 1 bis 3) und die <strong>Marktpreisindikation</strong> für eine Adresse ohne Objekt verbrauchen Kontingent, genau wie in der App. Claude nennt dir immer zuerst, was der Abruf kostet, und ruft erst nach deinem Ja ab. Deine Freigaberegeln für Kosten aus den Einstellungen gelten auch hier.\n\nAlles andere, Lesen, Rechnen und PDFs, kostet kein Kontingent.'
+        },
+        {
+          h: 'Verbindung trennen',
+          body: 'Unter <strong>Einstellungen › Account & Sicherheit › Mit Claude verbunden</strong> stehen alle verbundenen Apps. Ein Klick auf <strong>Trennen</strong> beendet die Verbindung. Alle Zugänge von Claude gelten danach sofort nicht mehr. Willst du wieder verbinden, klickst du in Claude erneut auf „Verbinden“.'
+        },
+        {
+          h: 'Datenschutz',
+          body: 'Claude sieht nur dein Konto, nie fremde Objekte. Jeder Aufruf wird protokolliert (wer, welches Werkzeug, wann), ohne Inhalte.\n\nWas Claude über den Connector abfragt, verarbeitet Anthropic, der Anbieter von Claude, unter deinem Claude-Konto und nach dessen Bedingungen. Verbinde den Connector deshalb nur, wenn du damit einverstanden bist, dass deine Objektdaten dorthin gehen. Mit „Trennen“ beendest du das jederzeit.'
         }
       ]
     },
@@ -693,7 +766,7 @@
         },
         {
           h: 'Wie sichere oder exportiere ich meine Daten?',
-          body: 'In der Seitenleiste unter <strong>Aktionen → Export</strong> öffnet sich „Daten exportieren“:\n\n• <strong>PDF-Report für Objekt</strong>, der Investment-Case für Bank und Investoren.\n• <strong>DealPilot-Sicherung</strong>, ein Objekt oder alle als .dpkt-Datei, mit Eingaben, Pilot-Analysen, Bemerkungen und Fotos. Hak „Mit Passwort verschlüsseln“ an, sonst ist die Datei Klartext.\n• <strong>Excel-Export</strong>, eine Zeile je Objekt mit allen Kennzahlen.\n• <strong>Portfolio-CSV</strong>, alle Objekte plus Summenzeile.\n\nZurückspielen kannst du eine Sicherung über <strong>Aktionen → Import</strong>. Plan- und Zahlungsdaten sind nicht enthalten. Die Objekt-Sicherung gehört zum Pro-Plan.'
+          body: 'In der Seitenleiste unter <strong>Aktionen → Export</strong> öffnet sich „Daten exportieren“:\n\n• <strong>PDF-Report für Objekt</strong>, der Investment-Case für Bank und Investoren.\n• <strong>DealPilot-Sicherung</strong>, ein Objekt oder alle als .dpkt-Datei, mit Eingaben, Pilot-Analysen, Bemerkungen, Fotos und den Dateien der Ablage (bis 50 MB je Sicherung). Hak „Mit Passwort verschlüsseln“ an, sonst ist die Datei Klartext.\n• <strong>Excel-Export</strong>, eine Zeile je Objekt mit allen Kennzahlen.\n• <strong>Portfolio-CSV</strong>, alle Objekte plus Summenzeile.\n\nZurückspielen kannst du eine Sicherung über <strong>Aktionen → Import</strong>. Plan- und Zahlungsdaten sind nicht enthalten. Die Objekt-Sicherung gehört zum Pro-Plan.'
         },
         {
           h: 'Warum sind die Quellen in der Datenaufnahme ausgegraut?',
@@ -974,6 +1047,9 @@
     HELP_TOPICS.forEach(function(t, i) {
       var item = document.createElement('button');
       item.type = 'button';
+      /* v5870 · Vorschau-Thema: data-vorschau blendet es per Grundregel aus (index.html #dp-vorschau-grund),
+         bis DpVorschau.markieren() .dpv-frei setzt */
+      if (t.vorschau) item.setAttribute('data-vorschau', t.vorschau);
       // help-sidebar-item bleibt für die JS-Bindings, ms-tab+st-tab für Settings-Look
       item.className = 'help-sidebar-item st-tab ms-tab' + (i === 0 ? ' help-sidebar-item-active active' : '');
       item.setAttribute('data-topic', t.id);
@@ -993,6 +1069,7 @@
       item.onclick = function() { _selectTopic(t.id); };
       sidebar.appendChild(item);
     });
+    _vorschauMarkieren();
 
     _renderTopic(HELP_TOPICS[0]);
 
@@ -1009,6 +1086,26 @@
       if (e.key === 'Escape' && modal.classList.contains('help-modal-open')) hideHelp();
     });
   }
+
+  /* v5870 · Vorschau-Themen (z. B. 'claude' mit vorschau:'mcp') nur für freigeschaltete Konten.
+     Ohne geladenen Stand (DpVorschau.istFrei = null) oder ohne vorschau.js: gesperrt. */
+  function _sichtbar(t) {
+    if (!t || !t.vorschau) return true;
+    try { return !!(window.DpVorschau && window.DpVorschau.istFrei(t.vorschau) === true); } catch (e) { return false; }
+  }
+  function _vorschauMarkieren() {
+    try {
+      if (!window.DpVorschau) return;
+      /* DpVorschau.frei('mcp') lädt den Stand (GET /vorschau) und markiert danach selbst */
+      DpVorschau.frei('mcp').then(function () { try { DpVorschau.markieren(); } catch (e) {} });
+    } catch (e) {}
+  }
+  /* Kommt der Stand später (Anmeldung, Planwechsel), Seitenleiste und Pilot-Index nachziehen */
+  try {
+    window.addEventListener('dp:vorschau', function () {
+      try { if (window.DealPilotPilot && DealPilotPilot.neuIndex) DealPilotPilot.neuIndex(); } catch (e) {}
+    });
+  } catch (e) {}
 
   function _escHtml(s) {
     return String(s == null ? '' : s)
@@ -1037,7 +1134,7 @@
   function _selectTopic(id) {
     if (_ALIAS[id]) id = _ALIAS[id];
     var topic = HELP_TOPICS.find(function(t) { return t.id === id; });
-    if (!topic) return;
+    if (!topic || !_sichtbar(topic)) return;   /* v5870 */
     document.querySelectorAll('.help-sidebar-item').forEach(function(b) {
       var isActive = b.getAttribute('data-topic') === id;
       b.classList.toggle('help-sidebar-item-active', isActive);
@@ -1305,6 +1402,7 @@
     var w = _woerter(q); if (!w.length) w = [[_norm(q)]];
     var hits = [];
     HELP_TOPICS.forEach(function(t) {
+      if (!_sichtbar(t)) return;   /* v5870 */
       t.sections.forEach(function(s) {
         var kopf = _norm(s.h), blob = kopf + ' ' + _norm(s.body), p = 0, n = 0;
         w.forEach(function (x) { if (_trifft(kopf, x)) { p += 3; n++; } else if (_trifft(blob, x)) { p += 1; n++; } });
@@ -1450,6 +1548,7 @@
     var best = null;
     var bestScore = 0;
     HELP_TOPICS.forEach(function(t) {
+      if (!_sichtbar(t)) return;   /* v5870 */
       t.sections.forEach(function(s) {
         var blob = (s.h + ' ' + s.body).toLowerCase();
         var score = 0;
@@ -1494,7 +1593,10 @@
   window.showHelp = showHelp;
   /* v2188: der Pilot (pilot-tower.js) liest die Themen und springt hinein */
   window.DealPilotHilfe = {
-    themen: function () { return HELP_TOPICS; },
+    /* v5870 · themen() nur, was dieses Konto sehen darf (Pilot, Suche). alleThemen() mit Vorschau-Themen
+       und Feld vorschau fuer den Backend-Spiegel (tools/frontend-konstanten.mjs), dort filtert hilfeWissen.suchen. */
+    themen: function () { return HELP_TOPICS.filter(_sichtbar); },
+    alleThemen: function () { return HELP_TOPICS; },
     formen: function (q) { return _woerter(q); },
     oeffne: function (id, h) {
       showHelp(); _selectTopic(id);

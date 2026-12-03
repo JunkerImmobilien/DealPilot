@@ -3276,7 +3276,13 @@ async function anlage_luecken(ctx, args) {
  * nicht in der Hilfe". */
 async function hilfe_suchen(ctx, args) {
   const hilfe = require('./hilfeWissen');
-  const t = hilfe.suchen((args && args.frage) || '', 4);
+  /* v5870 · Vorschau-Themen der Hilfe (z. B. „DealPilot für Claude“, Schluessel mcp) nur fuer Konten,
+     die die Funktion freigeschaltet haben, wie im Hilfe-Fenster. */
+  const frei = new Set();
+  for (const k of hilfe.vorschauSchluessel()) {
+    try { if (await require('./vorschau').darf({ id: ctx.userId }, k)) frei.add(k); } catch (e) { /* gesperrt */ }
+  }
+  const t = hilfe.suchen((args && args.frage) || '', 4, frei);
   if (!t.length) {
     return { treffer: 0,
       hinweis: 'Dazu steht nichts in der Hilfe der App. Sag das ehrlich; erfinde keine '
