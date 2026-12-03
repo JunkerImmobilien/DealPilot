@@ -46715,3 +46715,14 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Zensus im KI-Text des Marktberichts.
   - 13 Berichtsdatensätze `reiheb-*` ohne Nutzer im mb (Staging).
   - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B.md`.
+
+## Rollout-Journal · 03.12.2026 · v5820: Profi-Bericht mit App-Score, fünf Prüfer bereinigt
+- **Was:**
+  - Der Profi-Bericht zeigt den gespeicherten App-Score statt `p.deal_score` des Marktbericht-Backends. Im Investor-Plan ist das der Investor Deal Score, sonst der DealPilot Score, ohne Wert keine Zeile.
+  - Fünf rote Prüfpunkte (steuer-audit, sanierung, jahresabgleich, gesamtflow, wertvergleich) waren veraltete Quelltextsuchen. Sie prüfen jetzt am echten Kern bzw. per Muster mit Gegenprobe.
+- **Commit:** Staging 5aa4e1688 und 8e3f20cfb, Prod 86a14d5ab und 6241800f5. Nur Frontend und Prüfer, kein Neubau.
+- **Nachweis:**
+  - Am echten `DpProfi._html` mit dem Staging-Payload der Westerfeldstr. 146: alt 84, neu Investor 67 bzw. Starter 84.
+  - Prod liefert `marktbericht-profi.js?v=v5820` mit `appScore` aus.
+  - Neun Prüfer RC=0.
+- **Rest:** Die Abnahme am erzeugten PDF im Browser ist offen, weil die Staging-Tabs abgemeldet waren.

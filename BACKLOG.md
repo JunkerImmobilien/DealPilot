@@ -13,7 +13,7 @@ direkt unter den Punkt — nicht kommentarlos liegenlassen.
   - Die sechs Sätze der Stufe A (`nachernte-2026-10-be.json`, `lzs-be-2025.json`) rechnen deshalb nie.
   - Gewählt wird `berlin.json` mit `vollstaendig:false`, also Stufe D für jedes Berliner MFH.
 - **ViVi:** Stellplätze auf Hausebene gehen nicht mit, es gibt nur einen Hinweis. Der Rückweg liest Darlehensart und Tilgung von Darlehen II nicht.
-- **Profi-PDF:** Der Bericht zeigt einen eigenen Deal-Score (76), die App am selben Objekt 30 bzw. 49. Das ist zu klären.
+- ~~**Profi-PDF:** Der Bericht zeigt einen eigenen Deal-Score (76), die App am selben Objekt 30 bzw. 49.~~ **ERLEDIGT 03.12.2026 v5820** (Staging 5aa4e1688, Prod 86a14d5ab): Der Bericht las p.deal_score (eigener ScoringService des Marktberichts). Jetzt der gespeicherte App-Score, im Investor-Plan der Investor Deal Score. Browser-Abnahme am PDF offen (Staging abgemeldet).
 - „Zensus 2022“ nach außen: Entscheidung bei Marcel, steht schon bei Testreihe B.
 
 ## ✓ Testreihe A: fünf MFH Nord/West, Stufe 3, eigene Angabe, ViVi (v5810, v5810a, v5810b) · FERTIG 03.12.2026, Staging 97b283cf2 + 8a5f9df5d + 1c86d44b5, Prod 4ce0b8f0c + f0f5353d4 + f9e8be366
