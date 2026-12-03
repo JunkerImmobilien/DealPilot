@@ -49,7 +49,7 @@ const kopf = (t) => { if (LAUT) console.log('\n' + t); };
 /* ── A · Abgleich ─────────────────────────────────────────────────── */
 kopf('A · Abgleich');
 const K = require(P('frontend/js/vivi-steuer-abgleich.js'));
-melde(K && typeof K.belegeAbgleich === 'function' && K.VERSION === 'v5920', 'A0 Kern v5920 mit belegeAbgleich geladen', K && K.VERSION);
+melde(K && typeof K.belegeAbgleich === 'function' && K.VERSION === 'v5920a', 'A0 Kern v5920a mit belegeAbgleich geladen', K && K.VERSION);
 const dpA = [
   { id: 'd1', betrag: 385.00, datum: '2025-06-12', absender: 'Heizung Muster' },          /* gleich, gleiches Datum */
   { id: 'd2', betrag: 119.00, datum: '2025-03-01' },                                          /* gleich, 3 Tage */
@@ -253,6 +253,54 @@ standMelden(true, 'aus');
 melde(VS.belegeFuehrt() === false, 'F14 Steuer aus ViVi „aus“: auch mit Schalter an führt DealPilot', null);
 (hoerer['dp:vivi-stand'] || []).forEach((f) => f({ detail: { key: 'anderes', stand: { verknuepft: true, steuer: {}, steuer_einstellung: { modus: 'vorschlag', kategorien: {} }, belege_fuehrung: true } } }));
 melde(VS.belegeFuehrt() === false, 'F16 Stand gehört zu einem anderen Objekt als dem offenen: DealPilot führt', null);
+
+/* ── H · v5920a Hausgeld nur aus ViVi (Marcel 03.12.2026) ─────────────────────────────────────────────────
+   Wirtschaftsplan/Abrechnung über den Unterlagen-Weg: bei „ViVi führt“ keine Steuerzahlen in die Steuerjahre
+   (Übernahme über steuerVorschlaegeWirksam, Jahresabschluss über unterlagenOffen), ohne ViVi wie bisher.
+   Jahresabgleich (Objekt-Cockpit): Ist laut ViVi auch neben einer Abrechnung, Plan gegen ViVi ab 5 % und 50 €. */
+kopf('H · Hausgeld nur aus ViVi');
+const anlageV = {};
+sandbox.dpSteuerWert = (j, f) => ({ wert: (anlageV[j] && anlageV[j][f]) || 0, eigen: false });
+sandbox.dpSteuerSetzen = (j, f, w) => { anlageV[j] = anlageV[j] || {}; anlageV[j][f] = Number(w); return true; };
+felder.objart = { id: 'objart', value: 'ETW', dispatchEvent() {} };
+for (const datei of ['frontend/js/dokument-import.js', 'frontend/js/jahresabgleich.js', 'frontend/js/jahresabschluss.js']) {
+  try { vm.runInContext(fs.readFileSync(P(datei), 'utf8'), sandbox, { filename: datei }); }
+  catch (e) { console.log('FEHL  ' + datei + ' laedt nicht: ' + e.message); process.exit(1); }
+}
+const DI = sandbox.DokumentImport, JA = sandbox.DpJahresabgleich, JAB = sandbox.DpJahresabschluss;
+/* erfundene Einzelabrechnung einer Wohnung 2025: Verwaltung 420 €, nicht umlagefähig 900 €, umlagefähig 1.800 € */
+const abr = { art: 'Einzelabrechnung', jahr: 2025, umfang: 'einzel', einzel: { umlagefaehig_jahr_eur: 1800, nicht_umlagefaehig_jahr_eur: 900, verwaltung_jahr_eur: 420, ruecklage_zufuehrung_jahr_eur: 600 } };
+const ktx = { objart: 'ETW', mea: 10 };
+const roh = DI.steuerVorschlaege(abr, 'hausgeld', ktx);
+melde(roh.length >= 2 && roh.some((s) => s.feld === 'hausverwaltung' && s.betrag === 420), 'H0 Abrechnung liefert Steuer-Vorschläge (Verwaltung 420 €, nicht umlagefähig)', roh);
+standMelden(true);
+melde(DI.hausgeldNurViVi() === true && DI.steuerVorschlaegeWirksam(abr, 'hausgeld', ktx).length === 0, 'H1 ViVi führt: Abrechnung bucht keine Steuerzahlen (Übernahme)', DI.steuerVorschlaegeWirksam(abr, 'hausgeld', ktx));
+melde(DI.steuerVorschlaege(abr, 'hausgeld', ktx).length === roh.length, 'H2 die gelesenen Zahlen bleiben (steuerVorschlaege rein, am Dokument gemerkt)', null);
+melde(!/[–;]/.test(DI.hgViviHinweis) && /ViVi/.test(DI.hgViviHinweis), 'H3 Hinweis bei der Übernahme ohne Gedankenstrich und Semikolon', DI.hgViviHinweis);
+sandbox.DpUnterlagen = { laden: () => ({ dokumente: [{ typ: 'hausgeld', label: 'Abrechnung 2025', steuer: roh.map((s) => ({ jahr: s.jahr, feld: s.feld, wort: s.wort, betrag: s.betrag })) }] }) };
+let uo = JAB.unterlagenOffen(2025);
+melde(uo.steuer.length === 0, 'H4 ViVi führt: Jahresabschluss bietet die Beträge der Abrechnung nicht an', uo.steuer);
+standMelden(false);
+melde(DI.hausgeldNurViVi() === false && DI.steuerVorschlaegeWirksam(abr, 'hausgeld', ktx).length === roh.length, 'H5 nicht ViVi-geführt: Abrechnung bucht wie bisher', null);
+uo = JAB.unterlagenOffen(2025);
+melde(uo.steuer.length === roh.filter((s) => s.betrag > 0).length && uo.steuer.some((s) => s.feld === 'hausverwaltung'), 'H6 nicht ViVi-geführt: Jahresabschluss bietet die Beträge wie bisher an', uo.steuer);
+/* Jahresabgleich: Plan 250 €/Monat = 3.000 €, Abrechnung 3.300 €, ViVi 3.240 € */
+const hJ = () => ({ hg_plan_m: 250, hg_ist_j: 3300, abrechnung: true });
+let hv = JA.hausMitViviRein(hJ(), 3240, false, true);
+melde(hv.hg_quelle === 'vivi' && hv.hg_ist_j === 3240 && hv.hg_abr_j === 3300, 'H7 ViVi führt: Ist laut ViVi auch neben der Abrechnung, Abrechnung bleibt daneben', hv);
+let vg = JA.hgPlanVergleichRein(hv);
+melde(vg && vg.quelle === 'vivi' && vg.diff === 240 && /Hausgeld laut Wirtschaftsplan 3\.000 €, laut ViVi 3\.240 €, Abweichung \+240 €/.test(vg.text) && !/[–;]/.test(vg.text), 'H8 Zeile „Hausgeld laut Wirtschaftsplan X €, laut ViVi Y €, Abweichung Z €“', vg);
+melde(JA.hgPlanVergleichRein({ hg_plan_m: 250, hg_ist_j: 3120, hg_quelle: 'vivi' }) === null, 'H9 unter 5 % (4 %, 120 €): keine Zeile', null);
+melde(JA.hgPlanVergleichRein({ hg_plan_m: 50, hg_ist_j: 640, hg_quelle: 'vivi' }) === null, 'H10 unter 50 € (40 €, 6,7 %): keine Zeile', null);
+melde(JA.hgPlanVergleichRein({ hg_plan_m: 250, hg_ist_j: null, hg_quelle: 'vivi' }) === null && JA.hgPlanVergleichRein({ hg_plan_m: null, hg_ist_j: 3240, hg_quelle: 'vivi' }) === null, 'H11 nur ein Wert da: keine Zeile', null);
+hv = JA.hausMitViviRein(hJ(), 3240, false, false);
+melde(hv.hg_quelle === 'eigen' && hv.hg_ist_j === 3300 && JA.hgPlanVergleichRein(hv) === null, 'H12 nicht ViVi-geführt: Abrechnung zählt, 10 % Plausibilität wie bisher (hier 10 %, keine Zeile)', hv);
+melde(/maßgeblich ist die Abrechnung/.test((JA.hgPlanVergleichRein({ hg_plan_m: 250, hg_ist_j: 3600 }) || {}).text || ''), 'H13 nicht ViVi-geführt: über 10 % der bisherige Satz zur Abrechnung', null);
+hv = JA.hausMitViviRein(hJ(), 3240, true, true);
+melde(hv.hg_ist_j === 3300 && hv.hg_quelle !== 'vivi', 'H14 festgeschriebener Haus-Schritt bleibt, wie er ist', hv);
+/* Gegenprobe: ohne Weiche bucht die Abrechnung auch bei „ViVi führt“ */
+standMelden(true);
+melde(DI.steuerVorschlaege(abr, 'hausgeld', ktx).length > 0 && DI.steuerVorschlaegeWirksam(abr, 'hausgeld', ktx).length === 0, 'H15 Gegenprobe: die Weiche macht den Unterschied (sonst prüft H1 nichts)', null);
 
 /* ── Gegenprobe: ohne Toleranz würde der Abgleich die frühere Buchung doppelt zählen (D4/D5), ohne Schalter bucht der Import (F3/F12) ── */
 melde(mit.erfasst.length !== ohne.erfasst.length, 'G1 Gegenprobe: Toleranz macht den Unterschied (sonst prüft D4 nichts)', [mit.erfasst.length, ohne.erfasst.length]);

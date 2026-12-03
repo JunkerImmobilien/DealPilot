@@ -2361,8 +2361,11 @@
       });
       /* v3017 · Wirtschaftsplan/Abrechnung → Steuer-Reiter. Weicht der Vorschlag vom heutigen Wert ab,
          ist die Zeile nicht vorgehakt und zeigt den bisherigen Wert („erstmal drauf hinweisen") */
+      /* v5920a · Belege führt ViVi: Hausgeld-Unterlagen buchen keine Steuerzahlen, einmal ein Hinweis */
+      if (t.typ === 'hausgeld' && typeof D.hausgeldNurViVi === 'function' && D.hausgeldNurViVi() && D.hgViviHinweis && _importHinweise.indexOf(D.hgViviHinweis) < 0
+        && typeof D.steuerVorschlaege === 'function' && D.steuerVorschlaege(t.extracted || {}, t.typ, ktx).length) _importHinweise.push(D.hgViviHinweis);
       if (typeof D.steuerVorschlaege === 'function' && typeof window.dpSteuerWert === 'function' && !(_hgWahl && _hgWahl.ohneSteuer.indexOf(t) >= 0)) {   /* v3993 · F22: zum Jahr liegt die Abrechnung vor */
-        D.steuerVorschlaege(t.extracted || {}, t.typ, ktx).forEach(function (s) {
+        (typeof D.steuerVorschlaegeWirksam === 'function' ? D.steuerVorschlaegeWirksam : D.steuerVorschlaege)(t.extracted || {}, t.typ, ktx).forEach(function (s) {   /* v5920a */
           var w = window.dpSteuerWert(s.jahr, s.feld); if (w === null) return;
           _merged['steuer:' + s.jahr + ':' + s.feld] = { nurAktiv: true, label: 'Steuer ' + s.jahr + ' · ' + s.wort, value: fmt0(s.betrag) + ' € im Jahr ' + s.jahr, raw: String(s.betrag),
             ist: (w.eigen || w.wert) ? String(Math.round(w.wert)) : '', istEigen: !!w.eigen, source: t.label || 'Dokument', kind: 'steuer', jahr: s.jahr, feld: s.feld, herleitung: s.hinweis };

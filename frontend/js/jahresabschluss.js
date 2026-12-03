@@ -146,6 +146,7 @@
       h += '<p class="dp-jab-satz">Protokoll und Abrechnung der Eigentümerversammlung hochladen. DealPilot liest Hausgeld, Rücklage und Beschlüsse daraus.</p>';
       h += '<ul class="dp-jab-liste">'
         + '<li><span>Hausgeld ' + J + '</span><b>' + (istZahl(h0.hg_ist_j) ? eur(h0.hg_ist_j) + (h0.hg_quelle === 'vivi' ? ' laut ViVi' : ' laut Abrechnung') : '<span class="dp-jab-offen">fehlt</span>') + '</b></li>'
+        + (function () { try { var v = a && a.hgPlanVergleichRein ? a.hgPlanVergleichRein(h0) : null; return v && v.quelle === 'vivi' ? '<li data-jab-hg-abw><span>' + esc(v.text) + '</span></li>' : ''; } catch (e) { return ''; } })()   /* v5920a */
         + '<li><span>Protokoll der Versammlung</span>' + (h0.protokoll ? '<span class="dp-jab-ok">da</span>' : '<span class="dp-jab-offen">fehlt</span>') + '</li>'
         + '<li><span>Abrechnung oder Wirtschaftsplan</span>' + (h0.abrechnung || h0.wirtschaftsplan ? '<span class="dp-jab-ok">da</span>' : '<span class="dp-jab-offen">fehlt</span>') + '</li></ul>';
       h += '<div class="dp-jab-reihe">' + knopf('hochladen', 'Protokoll und Abrechnung hochladen', !(h0.protokoll && (h0.abrechnung || h0.wirtschaftsplan))) + '</div>';
@@ -161,7 +162,10 @@
     var aus = { steuer: [], su: [] }, U = global.DpUnterlagen, docs = [];
     try { docs = (U && U.laden ? (U.laden() || {}).dokumente : []) || []; } catch (e) { docs = []; }
     var je = {};
-    docs.forEach(function (d) { (d && Array.isArray(d.steuer) ? d.steuer : []).forEach(function (s) {
+    /* v5920a · Belege führt ViVi: Steuer-Vorschläge aus Wirtschaftsplan/Abrechnung bleiben am Dokument gemerkt, werden aber
+       nicht angeboten (das Hausgeld der Anlage V kommt aus ViVi). Sonderumlagen bleiben (Liste im Reiter Bewirtschaftung). */
+    var nurViVi = false; try { nurViVi = !!(global.DokumentImport && global.DokumentImport.hausgeldNurViVi && global.DokumentImport.hausgeldNurViVi()); } catch (e) { nurViVi = false; }
+    if (!nurViVi) docs.forEach(function (d) { (d && Array.isArray(d.steuer) ? d.steuer : []).forEach(function (s) {
       if (!s || Number(s.jahr) !== J || !(s.betrag > 0)) return;
       var k = s.feld; if (!je[k] || s.betrag > je[k].betrag) je[k] = { feld: s.feld, wort: s.wort || s.feld, betrag: s.betrag, quelle: d.label || d.datei || 'Unterlage' };
     }); });
