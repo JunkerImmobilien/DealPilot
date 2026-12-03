@@ -63,7 +63,7 @@ import { LocationFinderService } from '../services/LocationFinderService.js';
 /* v1096-WPRB · Der Aufloeser und der Registerstand fuer die Abnahme. */
 import * as GAA from '../lib/gutachterausschuss.js';
 import { tiefeVorab } from '../lib/tiefe_vorab.js';   /* v4630 */
-import { registerStand } from '../lib/ausschuss_register.js';
+import { registerStand, finde as regFindeLage, lagenFuer as regLagenFuer } from '../lib/ausschuss_register.js';   /* v5880 · Wohnlage */
 import { mbDatenumfang } from '../lib/datenumfang.js';   /* v3930 · landing-zahlen-live-1 */
 import { beleihungswert as belwCheck, eingabenAusBericht as belwEingaben } from '../lib/beleihungswert.js';   /* v2630 */
 import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 · Wohnnebenkosten je Gemeinde */
@@ -1948,7 +1948,7 @@ router.post('/wertparameter/zinssatz', async (req, res) => {
        § 256 hier auf den MFH-Satz 4,0 % (gemessen Erfurt EFH), der Bericht rechnete 2,5 %. */
     const _zObjekt = { objart: d.objart, baujahr: m.build_year, einheiten: m.units,
                 wohnungen_im_gebaeude: m.wohnungen_im_gebaeude || null,   /* v3945 */
-                haustyp: d.haustyp, nutzung: d.nutzungsart, lage: d.lage };
+                haustyp: d.haustyp, nutzung: d.nutzungsart, lage: m.lage || d.lage || null };   /* v5880 · Feld Wohnlage (vgf_wohnlage) */
     let p = await WertParameterService.hole({
       typ: 'lzs', ags: String(agsFein), objektart: m.property_subtype || m.property_type, anzahlWe: m.units || null,
       objekt: _zObjekt
@@ -2100,11 +2100,47 @@ router.post('/wertparameter/zinssatz', async (req, res) => {
       } catch (e) { /* nur Auskunft */ }
     } catch (e) { ukQuelle = null; }
     const { baupreisindexHeute } = await import('../services/CrossCheckService.js');   /* v2996 */
+    /* v5880 · Befund 4 Testreihe B: staffelt der Ausschuss den Zins nach Lage (Frankfurt: MFH sehr gut, gehoben,
+       mittel, einfach), nennt die Auskunft die Stufen, auch wenn eine gewaehlt ist. Der Reiter Objekt blendet damit
+       das Feld Wohnlage ein. Wert = Schluessel der Zweigwahl (lib/zweigwahl.js), Text lesbar aus dem Register. */
+    const wohnlage = (() => {
+      try {
+        const saetze = regFindeLage('liegenschaftszinssatz', String(agsFein)) || [];
+        const rf = p.rueckfrage && (p.rueckfrage.fehlt === 'lage' || p.rueckfrage.grund === 'lage') ? p.rueckfrage : null;
+        let werte = rf ? (rf.auswahl || []).map(String) : [];
+        let gewaehlt = null;
+        const mm = !rf && p.zweig ? /^(.*)_lage_([a-z_]+)$/.exec(String(p.zweig)) : null;
+        if (mm) {
+          gewaehlt = mm[2];
+          werte = saetze.map((s) => String(s.zweig || '')).filter((z) => z.indexOf(mm[1] + '_lage_') === 0).map((z) => z.slice(mm[1].length + 6));
+        } else if (!rf && p.lage && p.zweig) {
+          gewaehlt = String(p.lage);
+          werte = (regLagenFuer('liegenschaftszinssatz', String(agsFein), p.zweig) || []).map(String);
+        }
+        werte = [...new Set(werte)].filter(Boolean);
+        if (!werte.length) return null;
+        const W = ['sehr_gut', 'sehr_einfach', 'gehoben', 'zentral', 'mittel', 'einfach', 'gut', 'bevorzugt', 'normal', 'maessig', 'schlecht'];
+        const lesbar = (c) => {
+          const s = saetze.find((x) => String(x.zweig || '').slice(-(c.length + 6)) === '_lage_' + c);
+          const g = s && s.geltungsbereich && s.geltungsbereich.lage;
+          if (g && !/_/.test(g)) return String(g);
+          let rest = c; const teile = [];
+          while (rest) {
+            const w = W.find((x) => rest === x || rest.indexOf(x + '_') === 0);
+            if (!w) { teile.push(rest.replace(/_/g, ' ')); break; }
+            teile.push(w.replace(/_/g, ' ')); rest = rest.slice(w.length + 1);
+          }
+          return teile.join(' / ');
+        };
+        return { noetig: !!rf, gewaehlt, stufen: werte.map((c) => ({ wert: c, text: lesbar(c) })) };
+      } catch (e) { return null; }
+    })();
 
     res.json({
       verfuegbar: true,
       wert_pct: Number(p.wert), stufe: p.stufe || null, quelle: p.quelle || null,
       quelle_url: p.quelle_url || null, zweig: p.zweig || null, lage: p.lage || null,
+      wohnlage,   /* v5880 */
       berichtsjahr: p.berichtsjahr || null, stichtag: p.stichtag || null,
       ausschuss: p.quelle || null,
       /* v2401 · Herkunft im Klartext (Ebene, Etikett, Weg zum Ausschuss) - auch fuer N */

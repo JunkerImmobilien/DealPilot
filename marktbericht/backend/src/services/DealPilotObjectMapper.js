@@ -603,6 +603,11 @@ export const DealPilotObjectMapper = {
       wgfz_objekt: dez(pick(d, ['wgfz_objekt'])),   /* v2361 · WGFZ des Objekts (§ 16 Abs. 4 ImmoWertV) */
       /* v3008 · Klassen des Gutachterausschusses fuer Vergleichsfaktoren (eigene Angabe, Wortlaut des Ausschusses) */
       vgf_wohnlage: String(pick(d, ['vgf_wohnlage']) || '').trim() || null,
+      /* v5880 · Befund 4 Testreihe B (03.12.2026): Frankfurt staffelt den Liegenschaftszins nach Lage, der Bericht
+         fragte nach der Lagestufe, aber kein Feld kam als ref.lage an. Das Feld Wohnlage (Reiter Objekt, vgf_wohnlage)
+         traegt sie jetzt: die Lageeinstufung des Ausschusses fuer Zins, Sachwertfaktor und Vergleichsfaktor.
+         Kein Gebiet im Register staffelt Zins und Vergleichsfaktor zugleich nach Lage (gemessen 03.12.2026). */
+      lage: String(pick(d, ['lage', 'vgf_wohnlage']) || '').trim() || null,
       vermietungsstand: String(pick(d, ['vermstand', 'vermietungsstand']) || '').trim() || null,   /* v3008 */
       vgf_ausstattung: String(pick(d, ['vgf_ausstattung']) || '').trim() || null,
       abschlag_deckel_pct: dez(pick(d, ['abschlag_deckel_pct'])),   /* v3043 */

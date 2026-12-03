@@ -263,6 +263,9 @@ export const ReportOrchestrator = {
          Wohnlage nach der Lagekarte, Ausstattungsklasse nach dem Merkmalskatalog. Wortlaut wie im Dokument;
          geprueft wird gegen die Klassen des Satzes in der Leseroutine, nicht hier. */
       vgf_wohnlage: String(input.vgf_wohnlage || '').trim() || null,
+      /* v5880 · Lage des Objekts nach der Lageeinstufung des Ausschusses (Zins, Sachwertfaktor, Vergleichsfaktor
+         lesen ref.lage). Bis v5870 setzte sie hier niemand, die Rueckfrage nach der Lagestufe lief ins Leere. */
+      lage: String(input.lage || input.vgf_wohnlage || '').trim() || null,
       /* v3008 · Vermietungsstand im Wortlaut des Formulars (Vollvermietet / Teilweise leer / Leer) -
          fuer die Korrektur "Vermietung" der Vergleichsfaktoren; vacancy allein unterscheidet nicht. */
       vermietungsstand: input.vermietungsstand ? String(input.vermietungsstand).trim() : null,
