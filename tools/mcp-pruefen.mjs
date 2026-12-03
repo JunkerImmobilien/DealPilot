@@ -238,7 +238,7 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
 
   /* nur Hub */
   const lHub = await liste('u-hub');
-  ok(namen(lHub).filter((x) => !/^hub_/.test(x)).sort().join(',') === 'hilfe_suchen,pakete_und_preise', 'nur Hub (Free): von DealPilot nur hilfe_suchen und pakete_und_preise');
+  ok(namen(lHub).filter((x) => !/^hub_/.test(x)).sort().join(',') === Object.keys(RECHTE.IMMER).sort().join(','), 'nur Hub (Free): von DealPilot nur die Werkzeuge aus IMMER (' + Object.keys(RECHTE.IMMER).sort().join(', ') + ')');
   ok(lHub.filter((t) => /^hub_/.test(t.name)).length === 5 && lHub.every((t) => !/^hub_/.test(t.name) || /^Makler-Hub: /.test(t.description)), 'nur Hub: 5 hub_-Werkzeuge, Beschreibung mit Produktname aus dem Hub-Feld produkt');
   const emRo = lHub.find((t) => t.name === 'hub_mail_entwerfen'), suRo = lHub.find((t) => t.name === 'hub_mails_suchen');
   ok(emRo.annotations.readOnlyHint === false && suRo.annotations.readOnlyHint === true, 'Annotations des Hubs übernommen (readOnlyHint)');
@@ -253,7 +253,7 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
   const lKlein = await liste('u-klein');
   ok(namen(lKlein).filter((x) => /^hub_/.test(x)).join(',') === 'hub_termine' && /^Privat-Hub: /.test(lKlein.find((t) => t.name === 'hub_termine').description), 'Hub-Linie Privat mit kleinerer Liste: nur hub_termine, Name „Privat-Hub“');
   ok(!(await liste('u-leer')).some((t) => /^hub_/.test(t.name)), 'gesperrte Firma (leere Liste): keine hub_-Werkzeuge');
-  ok(!(await liste('u-keins')).length || (await liste('u-keins')).every((t) => ['hilfe_suchen', 'pakete_und_preise'].indexOf(t.name) >= 0), 'keins (Free, Hub 404): nur Hilfe und Pakete');
+  ok(!(await liste('u-keins')).length || (await liste('u-keins')).every((t) => RECHTE.IMMER[t.name] === true), 'keins (Free, Hub 404): nur Hilfe, Pakete und Integrationen (IMMER)');
 
   /* Pseudonymisierung der Hub-Antwort und Rücktausch */
   const r1 = await ruf('u-hub', 'hub_mails_suchen', { text: 'Besichtigung' });

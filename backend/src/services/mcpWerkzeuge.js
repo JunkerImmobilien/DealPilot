@@ -712,8 +712,11 @@ const EIGENE = [
     parameter: { type: 'object', properties: { art: { type: 'string', enum: Object.keys(PDF_ARTEN) }, id: OBJEKT_ID },
       required: ['art'], additionalProperties: false } },
   { name: 'dealpilot_copilot', stufe: 'lesen', fn: dealpilot_copilot, titel: 'DealPilot-Co-Pilot fragen',
-    beschreibung: 'Stellt eine Frage an den Co-Piloten in DealPilot (eigene KI der App mit Objektwissen). Nur, wenn der Nutzer '
-      + 'ausdrücklich den DealPilot-Co-Piloten fragen will; sonst die anderen Werkzeuge selbst nutzen. Zählt auf das Co-Pilot-Tageslimit.',
+    beschreibung: 'Stellt eine Frage an den Co-Piloten in DealPilot (eigene KI der App mit Objektwissen) und gibt seine Antwort zurück. '
+      + 'NUR, wenn der Nutzer ausdrücklich den DealPilot-Co-Piloten bzw. die Einschätzung der App-KI will („frag den Co-Piloten“). '
+      + 'NICHT für Zahlen, Kennzahlen, Score, Steuer, Unterlagen, Hilfe oder Einrichtung: dafür gibt es direkte Werkzeuge '
+      + '(objekte_liste, objekt_kennzahlen, schnellcheck, was_waere_wenn, steuer_checkliste, hilfe_suchen, integration_einrichten), '
+      + 'sie sind genauer, schneller und kosten kein Tageslimit. Zählt auf das Co-Pilot-Tageslimit.',
     parameter: { type: 'object', properties: { frage: { type: 'string' }, id: OBJEKT_ID }, required: ['frage'], additionalProperties: false } },
   /* v5930 · nur mit dem Häkchen der Verbindung (mcp_zugaenge.dokumente_lesen), sonst weist mcpRpc.js ab */
   { name: 'dokument_lesen', stufe: 'lesen', fn: dokument_lesen, titel: 'Dokument lesen',
@@ -741,6 +744,7 @@ const EIGENE = [
       additionalProperties: false } },
   ...require('./mcp/mietspiegel').WERKZEUGE   /* v5960 · Mietspiegel und ortsübliche Vergleichsmiete */
 ];
+EIGENE.push.apply(EIGENE, require('./mcp/integrationen').WERKZEUGE);   /* v5990 · Integrationen einrichten (services/mcp/integrationen.js) */
 /* v5930 · Werkzeuge mit INHALTEN von Belegen und Unterlagen: nur mit dem Häkchen der Verbindung */
 const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unterlagen: true };
 
@@ -776,7 +780,7 @@ function liste() {
         idempotentHint: nurLesen, openWorldHint: w.stufe === 'kostet' } });
   });
   EIGENE.forEach((w) => out.push({ name: w.name, title: w.titel, description: w.beschreibung, inputSchema: _schema(w),
-    annotations: Object.assign({ title: w.titel, readOnlyHint: true, destructiveHint: false, idempotentHint: w.name !== 'pdf_erstellen', openWorldHint: false }, w.annotations || {}) }));
+    annotations: Object.assign({ title: w.titel, readOnlyHint: w.stufe !== 'schreiben' && w.stufe !== 'kostet', destructiveHint: false, idempotentHint: w.name !== 'pdf_erstellen', openWorldHint: false }, w.annotations || {}) }));
   return require('./mcp/pflege').anwenden(out);   /* v6000 · Werkzeugpflege: Wann nehmen / Wann nicht, Parametertexte (services/mcp/pflege.js) */
 }
 
@@ -792,7 +796,7 @@ const ANGEBOT_MS = 30 * 60 * 1000;
 function ctxAus(z, basis) {
   const s = (z && z.zustand) || {};
   const ctx = {
-    userId: z.user_id, kanal: 'mcp', basis: basis, protokoll: [],
+    userId: z.user_id, zugangId: z.zugang_id || null, kanal: 'mcp', basis: basis, protokoll: [],
     letzteListe: Array.isArray(s.letzteListe) ? s.letzteListe : null,
     letztesObjekt: s.letztesObjekt || null,
     nummerErfunden: !(Array.isArray(s.letzteListe) && s.letzteListe.length),

@@ -1,0 +1,299 @@
+#!/usr/bin/env node
+/* ═══════════════════════════════════════════════════════════════════════
+   tools/mcp-integrationen-pruefen.mjs — v5990 · Claude-Connector: Integrationen, Hilfe-Ressourcen, Prompts
+   A  ohne Datenbank, an den ECHTEN Dateien (services/mcp/integrationen.js, ressourcen.js, prompts.js,
+      mcpWerkzeuge.js, mcpRpc.js, mcpRechte.js), Datenbank und Dienste nachgebaut, nur erfundene Daten:
+      · Status aller Integrationen OHNE Geheimnis (Token, Hinweis „letzte vier Zeichen“, Schlüsselpräfix, Chat-Kennung)
+      · kein Werkzeug nimmt Zugangsdaten als Argument
+      · Links an das Konto gebunden (konto = 12 Zeichen SHA-256), nie die Nutzer-ID im Klartext
+      · Ablauf „Richte mir den Makler-Hub ein“: nicht im Paket → nicht verknüpft (Link zum Hub) → verknüpft und getestet
+      · integration_trennen nur mit Rückfrage (stufe schreiben, readOnlyHint false, bestaetigt), Rechte (IMMER)
+      · Resources und Prompts über JSON-RPC listen und lesen, Vorschau-Sperre der Hilfe je Konto
+      · Kundentexte ohne „–“ und „;“, Gegenproben (Geheimnis im Ergebnis, Rückfrage übersprungen → ROT)
+   B  --live  NUR Staging, im Container dealpilot-backend (tools/mcp-integrationen-pruefen.live.cjs per stdin):
+      eigenes Testkonto @mcp-integration-pruefer.dealpilot.test über die echte OAuth-Anmeldung, Werkzeuge,
+      Resources und Prompts über /mcp, ein ViVi-Token zum Prüfen, Telegram stilllegen und wieder einschalten.
+      Räumt im finally alles ab.
+   Aufruf:  node tools/mcp-integrationen-pruefen.mjs [--live]     RC=0 sauber
+   ═══════════════════════════════════════════════════════════════════════ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import Module, { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+let n = 0, fehler = 0;
+function ok(b, t) { n++; if (!b) fehler++; console.log((b ? '  ok  ' : '  ROT ') + t); return b; }
+
+/* Module umlenken: keine Datenbank, die Zugangsdaten-Ablage nachgebaut (mit Geheimnis und Hinweis, die NIE herausdürfen) */
+const GEHEIM = 'GEHEIM-pruefer-7f3a9c';
+const CREDS = {};   /* `${uid}:${anbieter}` -> { exists, hint, updatedAt } */
+const POOL = { _q: async () => { throw new Error('keine Datenbank in Teil A'); } };
+POOL.query = (...a) => POOL._q(...a);
+const origLoad = Module._load;
+Module._load = function (req) {
+  if (/[\\/]db[\\/]pool(\.js)?$/.test(req) || req === '../db/pool' || req === '../../db/pool' || req === './pool') return POOL;
+  if (/providerCredentialsService(\.js)?$/.test(req)) {
+    return { getMeta: async (uid, a) => CREDS[uid + ':' + a] || { exists: false }, getSecret: async () => GEHEIM, setCredential: async () => ({}), remove: async () => ({}) };
+  }
+  if (!req.startsWith('.') && !req.startsWith('node:') && !Module.isBuiltin(req) && !path.isAbsolute(req)) {
+    try { return origLoad.apply(this, arguments); } catch (e) {
+      if (req === 'dotenv') return { config: () => ({ parsed: {} }) };
+      const leer = new Proxy(function () {}, { get: (t, k) => (k === 'then' ? undefined : leer), apply: () => leer, construct: () => leer });
+      return leer;
+    }
+  }
+  return origLoad.apply(this, arguments);
+};
+
+const B = (p) => path.join(WURZEL, 'backend', 'src', p);
+const I = require(B('services/mcp/integrationen.js'));
+const R = require(B('services/mcp/ressourcen.js'));
+const P = require(B('services/mcp/prompts.js'));
+const W = require(B('services/mcpWerkzeuge.js'));
+const RPC = require(B('services/mcpRpc.js'));
+const RECHTE = require(B('services/mcpRechte.js'));
+const BOT = require(B('services/agentWerkzeuge.js'));
+
+const KUNDE = (s) => !/[–;]/.test(String(s));
+const kurz = (u) => crypto.createHash('sha256').update(u).digest('hex').slice(0, 12);
+
+/* ── nachgebaute Welt je Prüfkonto ── */
+const WELT = {};
+function welt(uid, w) { WELT[uid] = Object.assign({ plan: { plan_id: 'pro', plan_name: 'Pro', status: 'active', plan_features: { vivi: true, api_access: true } },
+  hubBereit: true, hubVerbunden: null, hubMcp: { stand: 'nicht_verknuepft', tools: [] }, hubMcpBereit: true, viviDarf: true, viviProbe: { ok: true, accounts: [{ id: 1 }] },
+  keys: [], flow: { linien: [] }, zugaenge: [], bot: null, chats: [], role: 'user', getrennt: 0, tgAktiv: [] }, w || {}); }
+const getrennt = {};
+
+const BASIS = 'https://staging.beispiel.test';
+function ctx(uid, zid) { return { userId: uid, zugangId: zid || null, basis: BASIS, merkeObjekt() {} }; }
+const zz = (uid) => ({ user_id: uid, zugang_id: 'z-' + uid, role: 'user', zustand: {}, dokumente_lesen: false });
+
+/* ── A1 · Werkzeuge, Schemas, Rechte ── */
+console.log('A  Werkzeuge, Schemas, Rechte');
+const liste = W.liste();
+const nm = (x) => liste.find((t) => t.name === x);
+ok(['integrationen_status', 'integration_einrichten', 'integration_trennen'].every((x) => !!nm(x) && !!W.finde(x)), 'drei Werkzeuge in tools/list und über finde() erreichbar');
+ok(nm('integrationen_status').annotations.readOnlyHint === true && nm('integration_einrichten').annotations.readOnlyHint === true, 'Status und Einrichten: readOnlyHint true');
+ok(nm('integration_trennen').annotations.readOnlyHint === false && nm('integration_trennen').annotations.destructiveHint === true
+  && !!nm('integration_trennen').inputSchema.properties.bestaetigt, 'Trennen: readOnlyHint false, destructiveHint true, Feld bestaetigt');
+const GEHEIMFELD = /token|passw|secret|geheim|schluessel|key|kennwort|pin|zugangsdaten/i;
+ok(I.WERKZEUGE.every((w) => w.parameter.additionalProperties === false && Object.keys(w.parameter.properties).every((k) => !GEHEIMFELD.test(k))),
+  'kein Werkzeug nimmt Zugangsdaten an (keine Felder token, passwort, secret, key …, additionalProperties false)');
+ok(RECHTE.IMMER.integrationen_status === true && RECHTE.IMMER.integration_einrichten === true && !RECHTE.IMMER.integration_trennen, 'IMMER: Status und Einrichten auch ohne mcp_lesen, Trennen nicht');
+ok(RECHTE.darf('integration_trennen', 'schreiben', { lesen: true, schreiben: false, pdf: true }) === false
+  && RECHTE.darf('integration_trennen', 'schreiben', { lesen: true, schreiben: true }) === true, 'Trennen nur mit mcp_schreiben');
+ok(RECHTE.darf('integration_einrichten', 'lesen', { lesen: false, schreiben: false }) === true, 'Einrichten auch für ein Konto nur mit Hub (Free)');
+ok(I.WERKZEUGE.every((w) => KUNDE(w.beschreibung)), 'Beschreibungen ohne „–“ und „;“');
+const hs = BOT.finde('hilfe_suchen').beschreibung, cp = W.finde('dealpilot_copilot').beschreibung;
+ok(/BEVOR/.test(hs) && /nie Menüs/.test(hs) && /integration_einrichten/.test(hs), 'hilfe_suchen: bei Bedienfragen zuerst, nie aus dem Gedächtnis');
+ok(/NICHT für Zahlen/.test(cp) && /hilfe_suchen/.test(cp) && /integration_einrichten/.test(cp), 'dealpilot_copilot: Abgrenzung zu den direkten Werkzeugen');
+
+/* ── A2 · Status ohne Geheimnisse ── */
+console.log('A  integrationen_status ohne Geheimnisse');
+const U1 = '11111111-1111-4111-8111-111111111111', U2 = '22222222-2222-4222-8222-222222222222';
+welt(U1, { keys: [{ id: 'k1', name: 'Makler-Hub', key_prefix: 'dpk_' + GEHEIM.slice(0, 8), scopes: ['crud'], created_at: '2026-11-01', last_used_at: null, expires_at: null, revoked_at: null }],
+  bot: { bot_username: 'pruefer_geheim_bot', webhook_gesetzt: true, letzter_fehler: null, aktiv: true, einwilligung_am: '2026-10-01' },
+  chats: [{ aktiv: true, chat_id: '987654321' }], zugaenge: [{ id: 'z-' + U1, created_at: '2026-12-01', dokumente_lesen: true }],
+  hubVerbunden: { created_at: '2026-11-20', last_used_at: '2026-12-02' }, plan: { plan_id: 'partner_makler', plan_name: 'Partner Makler', status: 'active', plan_features: { vivi: true, api_access: true, makler_hub: true } },
+  hubMcp: { stand: 'ok', tools: [{ name: 'termine' }], produkt: { name: 'Makler-Hub' } } });
+CREDS[U1 + ':vivi'] = { exists: true, hint: GEHEIM.slice(-4), updatedAt: '2026-11-11' };
+CREDS[U1 + ':telegram'] = { exists: true, hint: '9c4Z', updatedAt: '2026-10-01' };
+CREDS[U1 + ':immometrica'] = { exists: true, hint: 'XQ7v', updatedAt: '2026-09-01' };
+I._setzeDeps(Object.assign({}, {
+  query: async (sql, p) => {
+    const w = WELT[p[0]] || {};
+    if (/FROM users/.test(sql)) return { rows: [{ role: w.role }] };
+    if (/FROM telegram_bots/.test(sql)) return { rows: w.bot ? [w.bot] : [] };
+    if (/SELECT aktiv FROM telegram_links/.test(sql)) return { rows: w.chats };
+    if (/UPDATE telegram_links SET aktiv/.test(sql)) { w.chats.forEach((c) => { c.aktiv = p[1]; }); w.tgAktiv.push(p[1]); return { rows: w.chats.map(() => ({})) }; }
+    throw new Error('unbekannte Abfrage: ' + sql.slice(0, 60));
+  },
+  plan: async (uid) => WELT[uid].plan,
+  hubBereit: () => !(WELT._hubAus),
+  hubVerbunden: async (uid) => WELT[uid].hubVerbunden,
+  hubTrennen: async (uid) => { getrennt[uid] = (getrennt[uid] || 0) + 1; WELT[uid].hubVerbunden = null; return 1; },
+  hubMcp: async (uid) => WELT[uid].hubMcp,
+  hubMcpBereit: () => true,
+  viviDarf: async (uid) => WELT[uid].viviDarf,
+  viviProbe: async (uid) => { const p = WELT[uid].viviProbe; if (p instanceof Error) throw p; return p; },
+  apiSchluessel: async (uid) => WELT[uid].keys,
+  flowLinien: async (uid) => WELT[uid].flow,
+  mcpZugaenge: async (uid) => WELT[uid].zugaenge
+}));   /* geheimnis bleibt der ECHTE Standard-Weg (providerCredentialsService.getMeta, nachgebaut mit hint) */
+
+function leckt(x) {
+  const t = JSON.stringify(x);
+  return [GEHEIM, GEHEIM.slice(-4), GEHEIM.slice(0, 8), '9c4Z', 'XQ7v', 'pruefer_geheim_bot', '987654321', U1].filter((s) => t.indexOf(s) >= 0);
+}
+const st = await I.integrationen_status(ctx(U1, 'z-' + U1));
+ok(st.ok && st.integrationen.length === 7 && Object.keys(I.ARTEN).every((a) => st.integrationen.some((x) => x.art === a)), '7 Integrationen: ' + st.integrationen.map((x) => x.art + '=' + x.stand).join(', '));
+ok(!leckt(st).length, 'keine Geheimnisse und keine Kennungen in der Ausgabe' + (leckt(st).length ? ' (gefunden: ' + leckt(st).join(', ') + ')' : ''));
+ok(st.integrationen.find((x) => x.art === 'vivi').details.zugangsdaten === 'gesetzt' && st.integrationen.find((x) => x.art === 'immometrica').details.zugangsdaten === 'gesetzt', 'Zugangsdaten nur als „gesetzt“');
+ok(st.integrationen.every((x) => ['verbunden', 'nicht_verbunden', 'fehlerhaft', 'nicht_im_paket', 'nicht_eingerichtet'].indexOf(x.stand) >= 0 && typeof x.naechster_schritt === 'string'), 'jeder Stand aus der festen Liste, mit nächstem Schritt');
+ok(st.integrationen.find((x) => x.art === 'claude').details.inhalte_von_belegen === 'freigegeben', 'Claude-Connector: diese Verbindung erkannt (Freigabe Inhalte)');
+ok(st.integrationen.every((x) => KUNDE(x.naechster_schritt)) && KUNDE(st.hinweis), 'Kundentexte ohne „–“ und „;“');
+/* Gegenprobe: ein Ergebnis mit Hinweis muss ROT werden */
+ok(leckt({ x: { hint: GEHEIM.slice(-4) } }).length > 0, 'Gegenprobe: ein durchgereichter Hinweis würde erkannt');
+
+/* ── A3 · Links an das Konto gebunden ── */
+console.log('A  Links an das Konto gebunden');
+const links = st.integrationen.map((x) => x.link).filter((l) => l && l.indexOf(BASIS) === 0);
+ok(links.length >= 4 && links.every((l) => new URL(l).searchParams.get('konto') === kurz(U1) && l.indexOf(U1) < 0), links.length + ' App-Links tragen konto=' + kurz(U1) + ', nie die Nutzer-ID');
+ok(I.appLink(ctx(U2), { zu: 'einstellungen' }).indexOf('konto=' + kurz(U2)) > 0 && kurz(U1) !== kurz(U2), 'anderes Konto, andere Kennung');
+ok(new URL(st.integrationen.find((x) => x.art === 'vivi').link).searchParams.get('feld') === 'pk-vivi-host', 'ViVi-Link zeigt auf die vorhandene Maske (pk-vivi-host)');
+const spr = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'sprung.js'), 'utf8');
+ok(/'konto'/.test(spr) && /crypto\.subtle\.digest\('SHA-256'/.test(spr) && /anderen DealPilot-Konto/.test(spr) && /zu === 'hilfe'/.test(spr), 'sprung.js: prüft konto (SHA-256) und öffnet zu=hilfe');
+ok(/sprung\.js\?v=v5990/.test(fs.readFileSync(path.join(WURZEL, 'frontend', 'index.html'), 'utf8')), 'Buster sprung.js v5990 in index.html');
+for (const id of ['pk-vivi-host', 'dp-telegram-host', 'dp-apikey-host', 'dp-mcp-host', 'anbieter-host']) {
+  const da = ['vivi.js', 'provider-keys.js', 'telegram-panel.js', 'apikeys.js', 'mcp-apps.js', 'settings.js'].some((f) => fs.readFileSync(path.join(WURZEL, 'frontend', 'js', f), 'utf8').indexOf(id) >= 0);
+  ok(da, 'Ziel ' + id + ' gibt es im Frontend');
+}
+
+/* ── A4 · Ablauf „Richte mir den Makler-Hub ein“ ── */
+console.log('A  Ablauf „Richte mir den Makler-Hub ein“');
+const U3 = '33333333-3333-4333-8333-333333333333';
+welt(U3, { plan: { plan_id: 'pro', plan_name: 'Pro', status: 'active', plan_features: {} } });
+let e = await I.integration_einrichten(ctx(U3), { art: 'Makler-Hub' });
+ok(e.art === 'makler_hub' && e.stand === 'nicht_im_paket' && /tab=plan/.test(e.link) && e.fertig === false, '1 ohne Paket: nicht_im_paket, Link Einstellungen › Paket');
+WELT[U3].plan = { plan_id: 'partner_makler', status: 'active', plan_features: { makler_hub: true } };
+e = await I.integration_einrichten(ctx(U3), { art: 'makler_hub' });
+ok(e.stand === 'nicht_verbunden' && e.link === I.hubSeite() && e.schritte[0].erledigt === true && e.schritte[1].erledigt === false && /Mit DealPilot anmelden/.test(e.naechster_schritt),
+  '2 Paket da, nicht verknüpft: Link zum Hub ' + e.link + ', Schritt „Mit DealPilot anmelden“ offen');
+WELT[U3].hubVerbunden = { created_at: '2026-12-03', last_used_at: null };
+WELT[U3].hubMcp = { stand: 'ok', tools: [{ name: 'termine' }, { name: 'aufgaben' }], produkt: { name: 'Makler-Hub' } };
+e = await I.integration_einrichten(ctx(U3), { art: 'makler_hub' });
+ok(e.stand === 'verbunden' && e.fertig === true && e.test === 'ok' && e.details.hub_werkzeuge_in_claude === 2 && e.schritte.every((s) => s.erledigt), '3 nach der Rückkehr: verbunden, getestet, 2 Hub-Werkzeuge');
+const st3 = await I.integrationen_status(ctx(U3));
+ok(st3.integrationen.find((x) => x.art === 'makler_hub').stand === 'verbunden', '4 integrationen_status zeigt den Makler-Hub verbunden');
+WELT[U3].hubMcp = { stand: 'fehler', tools: [] };
+ok((await I.integration_einrichten(ctx(U3), { art: 'makler_hub' })).stand === 'fehlerhaft', 'Hub antwortet nicht: fehlerhaft');
+WELT._hubAus = true;
+ok((await I.integration_einrichten(ctx(U3), { art: 'makler_hub' })).stand === 'nicht_eingerichtet', 'Server ohne Hub-Anbindung: nicht_eingerichtet');
+WELT._hubAus = false;
+ok((await I.integration_einrichten(ctx(U3), { art: 'fax' })).ok === false, 'unbekannte Integration: Liste der Arten');
+
+/* ViVi: Test fehlgeschlagen, ohne Token in der Ausgabe */
+welt(U2, { viviProbe: Object.assign(new Error('401 ' + GEHEIM), { status: 502, code: 'nicht_berechtigt' }) });
+CREDS[U2 + ':vivi'] = { exists: true, hint: GEHEIM.slice(-4), updatedAt: '2026-12-01' };
+const v = await I.integration_einrichten(ctx(U2), { art: 'vivi' });
+ok(v.stand === 'fehlerhaft' && v.test === 'fehlgeschlagen' && !leckt(v).length && /pk-vivi-host/.test(v.link), 'ViVi: Test schlägt fehl → fehlerhaft, Fehlermeldung ohne Token');
+WELT[U2].viviProbe = { ok: true, accounts: [{ id: 1 }, { id: 2 }] };
+const v2 = await I.integration_einrichten(ctx(U2), { art: 'vivi' });
+ok(v2.stand === 'verbunden' && v2.test === 'ok' && v2.details.konten_in_vivi === 2, 'ViVi: Test ok → verbunden');
+WELT[U2].viviDarf = false;
+ok((await I.integration_einrichten(ctx(U2), { art: 'vivi' })).stand === 'nicht_im_paket', 'ViVi ohne Paket: nicht_im_paket');
+
+/* ── A5 · Trennen nur mit Rückfrage (über den echten Weg mcpWerkzeuge.aufrufen) ── */
+console.log('A  integration_trennen mit Rückfrage');
+let r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'makler_hub' }, BASIS);
+ok(r.ergebnis.rueckfrage === true && /Makler-Hub/.test(r.ergebnis.bestaetigungsfrage || '') && !getrennt[U3] && !!WELT[U3].hubVerbunden, 'ohne bestaetigt: Rückfrage an den Nutzer, nichts getrennt');
+r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'makler_hub', bestaetigt: true }, BASIS);
+ok(r.ergebnis.ok === true && getrennt[U3] === 1 && !WELT[U3].hubVerbunden && r.ergebnis.link_neu_verbinden === I.hubSeite(), 'mit bestaetigt: getrennt, Link zum neu Verbinden');
+r = await W.aufrufen(zz(U3), 'integration_trennen', { art: 'vivi', bestaetigt: true }, BASIS);
+ok(r.ergebnis.nicht_ausgefuehrt === true, 'ViVi-Token lässt sich in Claude nicht entfernen (Löschen gibt es nicht)');
+r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram' }, BASIS);
+ok(r.ergebnis.rueckfrage === true && !WELT[U1].tgAktiv.length, 'Telegram stilllegen: erst Rückfrage');
+r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram', bestaetigt: true }, BASIS);
+ok(r.ergebnis.ok === true && WELT[U1].tgAktiv.join() === 'false' && WELT[U1].chats[0].aktiv === false, 'Telegram stillgelegt, Kopplung bleibt');
+r = await W.aufrufen(zz(U1), 'integration_trennen', { art: 'telegram', wieder_einschalten: true, bestaetigt: true }, BASIS);
+ok(r.ergebnis.ok === true && WELT[U1].chats[0].aktiv === true, 'Telegram wieder eingeschaltet');
+/* Gegenprobe: eine Fassung ohne Rückfrage muss der Prüfer erkennen */
+{
+  const quelle = fs.readFileSync(B('services/mcp/integrationen.js'), 'utf8');
+  ok(/if \(a\.bestaetigt !== true\) \{\s*ctx\.bestaetigung = frage;/.test(quelle), 'Quelle: Rückfrage steht VOR dem Trennen');
+  const ohne = quelle.replace(/if \(a\.bestaetigt !== true\) \{\s*ctx\.bestaetigung = frage;/, 'if (false) {');
+  ok(!/if \(a\.bestaetigt !== true\) \{\s*ctx\.bestaetigung = frage;/.test(ohne), 'Gegenprobe: ohne Rückfrage würde die Prüfung ROT');
+}
+
+/* ── A6 · Resources und Prompts über JSON-RPC ── */
+console.log('A  Resources und Prompts (services/mcpRpc.js)');
+const MCP_FREI = new Set();
+R._setzeDeps({ frei: async (uid, schl) => new Set(schl.filter((k) => MCP_FREI.has(uid + ':' + k))) });
+RPC._setzePlanLeser(async () => ({ plan_id: 'free', plan_features: {} }));
+const rpc = (z, method, params) => RPC.bearbeiten({ jsonrpc: '2.0', id: 1, method: method, params: params || {} }, z, BASIS);
+const ini = await rpc(zz(U1), 'initialize', { protocolVersion: '2025-06-18' });
+ok(!!(ini.result.capabilities.resources && ini.result.capabilities.prompts && ini.result.capabilities.tools), 'initialize: capabilities tools, resources, prompts');
+ok(/integration_einrichten/.test(ini.result.instructions) && /hilfe_suchen/.test(ini.result.instructions) && !/Makler-Hub/.test(ini.result.instructions.split('Bereiche dieses Kontos')[0]), 'Instruktionen: Bedienfragen mit hilfe_suchen, Einrichten mit integration_einrichten');
+const rl = await rpc(zz(U1), 'resources/list');
+const uris = rl.result.resources.map((x) => x.uri);
+const K = require(B('generated/frontend-konstanten.json'));
+const themenOhne = K.daten.hilfe.filter((t) => !t.vorschau);
+ok(themenOhne.every((t) => uris.indexOf('dealpilot://hilfe/' + t.id) >= 0), 'jedes freie Hilfe-Thema als Ressource (' + themenOhne.length + ')');
+ok(uris.indexOf('dealpilot://hilfe/claude') < 0, 'Vorschau-Thema „DealPilot für Claude“ ohne Freigabe nicht gelistet');
+const gesperrt = await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://hilfe/claude' });
+ok(gesperrt.error && gesperrt.error.code === -32002, 'und auch nicht lesbar (Resource not found)');
+MCP_FREI.add(U1 + ':mcp');
+const rl2 = await rpc(zz(U1), 'resources/list');
+ok(rl2.result.resources.some((x) => x.uri === 'dealpilot://hilfe/claude'), 'mit Freigabe mcp: gelistet');
+ok((await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://hilfe/claude' })).result.contents[0].text.indexOf('# DealPilot für Claude') === 0, 'mit Freigabe: lesbar');
+ok(!(await rpc(zz(U2), 'resources/list')).result.resources.some((x) => x.uri === 'dealpilot://hilfe/claude'), 'Freigabe gilt je Konto (anderes Konto ohne)');
+const kz = uris.filter((u) => /^dealpilot:\/\/kennzahlen\//.test(u));
+const kzThema = K.daten.hilfe.find((t) => t.id === 'kennzahlen');
+ok(kz.length === kzThema.abschnitte.length + 1 && new Set(kz).size === kz.length, 'Kennzahlen einzeln: ' + kz.length + ' (je Abschnitt plus Score-Stufen), eindeutige URIs');
+const dscr = await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://kennzahlen/dscr' });
+ok(dscr.result && /DSCR/.test(dscr.result.contents[0].text) && /zu=hilfe&thema=kennzahlen&abschnitt=/.test(dscr.result.contents[0].text), 'DSCR-Erklärung mit Link auf die Stelle in der Hilfe');
+const sco = (await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://kennzahlen/score-stufen' })).result.contents[0].text;
+ok(/\| 85 bis 100 \| Sehr gut \|/.test(sco) && /\| 0 bis 34 \| Kritisch \|/.test(sco) && /\| 70 bis 84 \| Gut \|/.test(sco), 'Score-Stufen aus dem Rechenkern (85/70/50/35, Sehr gut … Kritisch)');
+const faq = await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://fragen/website' });
+ok(faq.result && K.daten.landing_fragen.length >= 20 && faq.result.contents[0].text.split('\n## ').length - 1 === K.daten.landing_fragen.length && /fragen\.html/.test(faq.result.contents[0].text),
+  'FAQ der Landing: ' + K.daten.landing_fragen.length + ' Fragen mit Link auf fragen.html');
+const html = fs.readFileSync(path.join(WURZEL, 'frontend', 'landing', 'fragen.html'), 'utf8');
+ok((html.match(/<details class="fq"/g) || []).length === K.daten.landing_fragen.length, 'so viele Fragen wie sichtbare <details class="fq"> in fragen.html');
+{
+  const ohneL = rl.result.resources.filter((x) => /^dealpilot:/.test(x.uri) && !(x.mimeType === 'text/markdown' && x._meta && /^https:\/\//.test(x._meta['dealpilot/link'])));
+  ok(!ohneL.length, 'jede Ressource mit Link (_meta dealpilot/link), ' + rl.result.resources.length + ' Ressourcen' + (ohneL.length ? ' (ohne: ' + ohneL.map((x) => x.uri + '=' + JSON.stringify(x._meta)).join(', ') + ')' : ''));
+}
+ok(rl.result.resources.filter((x) => /^dealpilot:\/\/hilfe\//.test(x.uri)).every((x) => new URL(x._meta['dealpilot/link']).searchParams.get('konto') === kurz(U1)), 'Hilfe-Links an das Konto gebunden');
+ok((await rpc(zz(U1), 'resources/read', { uri: 'dealpilot://hilfe/gibtsnicht' })).error.code === -32002, 'unbekannte Ressource: -32002');
+
+const pl = await rpc(zz(U1), 'prompts/list');
+const pn = pl.result.prompts.map((x) => x.name);
+ok(['objekt_pruefen_und_anlegen', 'steuerjahr_vorbereiten', 'unterlagen_einlesen', 'mietspiegel_und_mietpotenzial', 'integration_einrichten', 'portfolio_ueberblick'].every((x) => pn.indexOf(x) >= 0), 'prompts/list: ' + pn.join(', '));
+let alleTexte = '';
+for (const p of pl.result.prompts) {
+  const g = await rpc(zz(U1), 'prompts/get', { name: p.name, arguments: { jahr: '2026', art: 'makler_hub', objekt: 'Musterweg 1', angebot: 'ETW 200.000 €, 800 € Miete' } });
+  ok(g.result && g.result.messages.length === 1 && g.result.messages[0].role === 'user' && g.result.messages[0].content.type === 'text', 'prompts/get ' + p.name);
+  alleTexte += g.result.messages[0].content.text + '\n' + p.description + '\n';
+}
+ok(KUNDE(alleTexte), 'Prompt-Texte ohne „–“ und „;“');
+const erwaehnt = [...new Set((alleTexte.match(/\b[a-z]+(?:_[a-z]+)+\b/g) || []))].filter((x) => !/^(makler_hub|api_flow|wieder_einschalten)$/.test(x));
+const fehlen = erwaehnt.filter((x) => !W.finde(x));
+ok(!fehlen.length, 'jedes erwähnte Werkzeug gibt es: ' + erwaehnt.length + (fehlen.length ? ' (fehlt: ' + fehlen.join(', ') + ')' : ''));
+ok((await rpc(zz(U1), 'prompts/get', { name: 'gibtsnicht' })).error.code === -32602, 'unbekannter Prompt: -32602');
+ok(/steuer_checkliste mit jahr 2026/.test((await rpc(zz(U1), 'prompts/get', { name: 'steuerjahr_vorbereiten', arguments: { jahr: '2026' } })).result.messages[0].content.text), 'Argument kommt im Prompt an (jahr 2026)');
+/* Werkzeuge der anderen Stränge: vorhanden → beim Namen, fehlend → neutral */
+for (const opt of P.OPTIONAL) {
+  const da = !!W.finde(opt);
+  const prompt = opt === 'mietspiegel' ? 'mietspiegel_und_mietpotenzial' : 'unterlagen_einlesen';
+  P._setzeFinde(() => null);
+  const ohne = P.holen(prompt, {}).messages[0].content.text;
+  P._setzeFinde(null);
+  const mit = P.holen(prompt, {}).messages[0].content.text;
+  ok(ohne.indexOf(opt === 'mietspiegel' ? 'mit mietspiegel' : 'unterlagen_hochladen') < 0 && (da ? mit.indexOf(opt === 'mietspiegel' ? 'mit mietspiegel' : 'unterlagen_hochladen') >= 0 : mit === ohne),
+    opt + ': ' + (da ? 'vorhanden, der Prompt nennt es' : 'noch nicht vorhanden, der Prompt bleibt neutral'));
+}
+
+/* ── B · --live ── */
+if (process.argv.includes('--live')) {
+  const server = (process.argv.find((a) => a.startsWith('--server=')) || '--server=root@116.203.214.11').slice(9);
+  if (server !== 'root@116.203.214.11') { ok(false, '--live nur gegen Staging (116.203.214.11)'); }
+  else {
+    console.log('B  Staging, echte Datenbank und öffentliche Adresse (Testkonto wird abgeräumt)');
+    const code = fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-integrationen-pruefen.live.cjs'), 'utf8');
+    const r2 = spawnSync('ssh', [server, 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 300000 });
+    const zeilen = String(r2.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+    if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(r2.stderr || r2.stdout).trim().slice(0, 400));
+    for (const l of zeilen) {
+      if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; }
+      ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1));
+    }
+    if (!/^ENDE/m.test(String(r2.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende: ' + String(r2.stderr || '').trim().slice(0, 400));
+  }
+}
+
+console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
+process.exit(fehler ? 1 : 0);
