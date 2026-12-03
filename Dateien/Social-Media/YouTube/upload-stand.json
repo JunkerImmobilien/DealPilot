@@ -99,11 +99,112 @@
       "am": "2026-12-02T04:59:18.134Z",
       "playlist": "PLbg3wPVhzTi8",
       "vorschaubild": true
+    },
+    "modul-07-miete-und-mietvertrag": {
+      "youtube_id": "Bw__B2eunKA",
+      "titel": "DealPilot Modul 07 · Miete und Mietvertrag",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:22:56.767Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-08-finanzierung": {
+      "youtube_id": "noa0ZHFy-6k",
+      "titel": "DealPilot Modul 08 · Finanzierung",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:24:11.047Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-09-bewirtschaftung": {
+      "youtube_id": "faOtnQgE3-g",
+      "titel": "DealPilot Modul 09 · Bewirtschaftung",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:24:51.417Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-10a-steuer-afa-restnutzungsdauer": {
+      "youtube_id": "KAF4l-LqKM0",
+      "titel": "DealPilot Modul 10a · Steuer: AfA, Zeiträume, Restnutzungsdauer",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:25:15.645Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-10b-bmf-kaufpreisaufteilung": {
+      "youtube_id": "kST6fizkRIU",
+      "titel": "DealPilot Modul 10b · BMF-Kaufpreisaufteilung",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:25:55.795Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-10c-restnutzungsdauer-rechner": {
+      "youtube_id": "CnIIHlb5iyg",
+      "titel": "DealPilot Modul 10c · Der Restnutzungsdauer-Rechner: AfA nach Anlage 2",
+      "kategorie": "basis",
+      "status": "public",
+      "publishAt": null,
+      "am": "2026-12-03T06:26:16.769Z",
+      "playlist": "PLbg3wPVhzTi8",
+      "vorschaubild": true
+    },
+    "modul-11-pilot-analyse": {
+      "youtube_id": "Ej3-QDkgTXo",
+      "titel": "DealPilot Modul 11 · Pilot-Analyse im Detail",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-04T16:00:00.000Z",
+      "am": "2026-12-03T06:26:56.501Z",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-12-bewertung-und-kpis": {
+      "youtube_id": "jNDNwWbzkmA",
+      "titel": "DealPilot Modul 12 · Bewertung und KPIs",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-07T16:00:00.000Z",
+      "am": "2026-12-03T06:27:17.292Z",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-13-deal-aktion": {
+      "youtube_id": "K3LsRpGpLAc",
+      "titel": "DealPilot Modul 13 · Deal-Aktion",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-09T16:00:00.000Z",
+      "am": "2026-12-03T06:27:35.176Z",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-14-ankauf-in-den-bestand": {
+      "youtube_id": "IBe5wRzT1hA",
+      "titel": "DealPilot Modul 14 · Vom Ankauf in den Bestand",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-11T16:00:00.000Z",
+      "am": "2026-12-03T06:27:55.098Z",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
     }
   },
   "playlists": {
     "ueberblick": "PLEjvf_tx1sT4",
-    "basis": "PLbg3wPVhzTi8"
+    "basis": "PLbg3wPVhzTi8",
+    "spezial": "PLfNYJbBqHAJQ"
   },
   "kanal": "UCGC0gLxO_NOBT2BC9cVf8qw"
 }
