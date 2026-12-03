@@ -132,7 +132,7 @@
     "    <label class=\"dk-f dk-zst\" style=\"grid-column:1 / -1\"><span>Zustand <em>optional · Modernisierung</em></span><select id=\"dcZst\" aria-label=\"Zustand der Wohnung, optional\"><option value=\"\">nicht angegeben</option></select></label>",
     /* landing-dealcheck-hausgeld-1 · Marcel 02.12.2026: „das Hausgeld, nicht umlagefähig … aber auch … mit einer Pauschale“.
        Leer = Pauschale je Objektart aus bwk-profil.js (dieselbe Vorgabe wie „Standardwerte einsetzen“ im Objekt). */
-    "    <label class=\"dk-f dk-hg\" style=\"grid-column:1 / -1\"><span id=\"dcHgL\">Hausgeld nicht umlagefähig <em>optional · im Monat</em></span><input id=\"dcHg\" inputmode=\"decimal\" placeholder=\"leer = Pauschale\" aria-label=\"Hausgeld nicht umlagefähig im Monat, optional\"><i>€</i></label></div>",
+    "    <label class=\"dk-f dk-hg\" style=\"grid-column:1 / -1\"><span id=\"dcHgL\">Hausgeld nicht umlagefähig <em>optional · im Monat</em></span><input id=\"dcHg\" inputmode=\"decimal\" placeholder=\"leer = Pauschale\" aria-label=\"Hausgeld nicht umlagefähig im Monat, optional\"><i>€</i><small id=\"dcHgH\" class=\"dk-hg-h\" style=\"grid-column:1 / -1;font:500 11px/1.35 Inter,system-ui,sans-serif;color:rgba(236,230,214,.5);text-transform:none;letter-spacing:0\" hidden></small></label></div>",
     /* v5640 · landing-dealcheck-zustand-1 (Marcel 02.12.2026): Zustand wie im Haus-Check, Stufen und Punkte aus
        DpEigennutzerKern.ZSTUFE (js/eigennutzer-kern.js), die Optionen setzt zstOptionen(). Leer = wie bisher. */
     "  <button type=\"submit\" class=\"btn-p dk-los\" id=\"dkDreh\">Deal prüfen <span aria-hidden=\"true\">↻</span></button>",
@@ -360,46 +360,73 @@
      Wie im Objekt der App (calc.js: nul = hg_nul + eigen_r, Mietausfall getrennt mit 1 %):
        eigene Angabe   Hausgeld (Haus: Kosten) nicht umlagefähig × 12, bei der ETW plus eigene Rücklage
                        fürs Sondereigentum, plus 1 % Mietausfall
-       Pauschale       mit Objektart und Wohnfläche (MFH auch Wohnungen): DealPilotBwkProfil.vorschlag()
+       Pauschale       mit Objektart und Wohnfläche (MFH Wohnungen, sonst aus der Fläche angenommen): DealPilotBwkProfil.nulVorgabe() → vorschlag()
                        (js/bwk-profil.js, dieselbe Vorgabe wie „Standardwerte einsetzen“ im Reiter
                        Bewirtschaftung), hg_nul + eigen_r, plus 1 % Mietausfall
        sonst           17 % der Kaltmiete wie bisher (16 % Bewirtschaftung + 1 % Mietausfall)
      Kein eigener Satz hier, nur die Tabelle aus bwk-profil.js. */
   var ART_NAME = { ETW: 'Eigentumswohnung', MFH: 'Mehrfamilienhaus', EFH: 'Ein- oder Zweifamilienhaus' };
+  /* dealcheck-pauschale-1 · Marcel 03.12.2026: die Vorgabe richtet sich nach Objektart, Wohnfläche und Zahl der Wohnungen
+     (fehlt sie beim MFH, aus der Fläche angenommen) und steht als WERT im Feld, nicht mehr nur als Platzhalter. Sie wird bei
+     jedem Wechsel von Objektart, Fläche, Wohnungen oder Baujahr neu gesetzt, solange das Feld die Vorgabe trägt
+     (data-dc-auto). Wer selbst tippt, nimmt die Markierung, danach gilt nur seine Zahl. Feld leeren = wieder Vorgabe.
+     Gerechnet wird nur in DealPilotBwkProfil.nulVorgabe() (js/bwk-profil.js, Tabelle wie „Standardwerte einsetzen“). */
   function bwkVorschlag() {
-    var BP = window.DealPilotBwkProfil, art = F.art && F.art.value || '', wfl = zahl(F.wfl), we = Math.round(zahl(F.we));
-    if (!BP || !BP.vorschlag || !ART_NAME[art] || !(wfl >= 15 && wfl <= 5000)) return null;
-    if (art === 'MFH' && !(we >= 2 && we <= 500)) return null;
-    try { return BP.vorschlag({ objart: art, wfl: wfl, einheiten: art === 'MFH' ? we : 1 }); } catch (e) { return null; }
+    var BP = window.DealPilotBwkProfil, art = F.art && F.art.value || '';
+    if (!BP || !BP.nulVorgabe || !ART_NAME[art]) return null;
+    try { return BP.nulVorgabe({ objart: art, wfl: zahl(F.wfl), einheiten: zahl(F.we), baujahr: zahl(F.bj) }); } catch (e) { return null; }
   }
+  function hgAuto() { return !!(F.hg && F.hg.getAttribute('data-dc-auto') === '1'); }
+  function weText(vs) { return vs && vs.einheiten ? vs.einheiten + (vs.einheiten_abgeleitet ? ' Wohnungen aus der Fläche angenommen' : ' Wohnungen') : ''; }
   function nulJahr(nkm) {
     var art = F.art && F.art.value || '', hg = zahl(F.hg), vs = bwkVorschlag();
     var ausfall = nkm * 12 * VORGABE.mietausfall_pct / 100, mtl = function (j) { return eur(j / 12); };
     var wort = art && art !== 'ETW' ? 'Kosten' : 'Hausgeld';
-    if (hg > 0 && hg < 100000) {
+    if (!hgAuto() && hg > 0 && hg < 100000) {
       var eig = vs && art === 'ETW' ? vs.eigen_r : 0;
       return { jahr: hg * 12 + eig + ausfall, quelle: 'eigen',
         text: eur(hg) + ' ' + wort + ' nicht umlagefähig im Monat (deine Angabe)' + (eig ? ', ' + mtl(eig) + ' eigene Rücklage' : '') + ' und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
     }
     if (vs) {
-      var p = vs.hg_nul + vs.eigen_r;
-      return { jahr: p + ausfall, quelle: 'pauschale', monat: p / 12,
-        text: 'Pauschale ' + ART_NAME[art] + ' ' + mtl(p) + ' im Monat nicht umlagefähig (' + (art === 'ETW' ? 'Hausgeld-Anteil und eigene Rücklage' : 'Verwaltung und Instandhaltung') + ') und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
+      var p = vs.jahr;
+      return { jahr: p + ausfall, quelle: 'pauschale', monat: p / 12, einheiten: vs.einheiten, einheiten_abgeleitet: vs.einheiten_abgeleitet,
+        text: 'Pauschale ' + ART_NAME[art] + ' ' + mtl(p) + ' im Monat nicht umlagefähig (' + (art === 'ETW' ? 'Hausgeld-Anteil und eigene Rücklage' : 'Verwaltung und Instandhaltung' + (vs.einheiten ? ', ' + weText(vs) : '')) + ') und ' + VORGABE.mietausfall_pct + ' % Mietausfall' };
     }
-    var fehlt = !ART_NAME[art] ? 'ohne Objektart' : !(zahl(F.wfl) >= 15) ? 'ohne Wohnfläche' : art === 'MFH' ? 'ohne Zahl der Wohnungen' : 'ohne Pauschale';
+    var fehlt = !ART_NAME[art] ? 'ohne Objektart' : !(zahl(F.wfl) >= 15) ? 'ohne Wohnfläche' : 'ohne Pauschale';
     return { jahr: nkm * 12 * VORGABE.nul_pct / 100, quelle: 'quote', text: VORGABE.nul_pct + ' % der Kaltmiete nicht umlagefähig (' + fehlt + ')' };
   }
-  /* Feld passend beschriften, Wohnungen nur beim MFH, Platzhalter zeigt die Pauschale */
+  /* Feld passend beschriften, Wohnungen nur beim MFH, Vorgabe ins Feld (nur wenn leer oder selbst gesetzt), Hinweis darunter */
   function hgZeigen() {
-    var art = F.art && F.art.value || '', mfh = art === 'MFH', wf = $('dcWeF');
+    var art = F.art && F.art.value || '', mfh = art === 'MFH', wf = $('dcWeF'), h = $('dcHgH');
     if (wf) wf.hidden = !mfh;
     var l = $('dcHgL');
     if (l) l.innerHTML = (art && art !== 'ETW' ? 'Verwaltung und Instandhaltung' : 'Hausgeld nicht umlagefähig') + ' <em>optional · im Monat</em>';
     var vs = bwkVorschlag();
-    if (F.hg) F.hg.placeholder = vs ? 'leer = Pauschale ' + eur((vs.hg_nul + vs.eigen_r) / 12) : 'leer = Pauschale';
+    if (F.we) F.we.placeholder = vs && vs.einheiten_abgeleitet ? 'angenommen ' + vs.einheiten : 'z. B. 6';
+    if (!F.hg) return;
+    var eigen = !hgAuto() && String(F.hg.value || '').trim() !== '';
+    if (!eigen) {
+      if (vs) { F.hg.value = Math.round(vs.monat).toLocaleString('de-DE'); F.hg.setAttribute('data-dc-auto', '1'); }
+      else { if (hgAuto()) F.hg.value = ''; F.hg.removeAttribute('data-dc-auto'); }
+    }
+    F.hg.placeholder = vs ? 'Vorgabe ' + eur(vs.monat) : 'leer = ' + VORGABE.nul_pct + ' % der Kaltmiete';
+    if (!h) return;
+    var t = '';
+    if (eigen) t = 'Deine Angabe. Feld leeren, dann gilt wieder die Vorgabe.';
+    else if (vs && art === 'ETW') t = 'Vorgabe für eine Eigentumswohnung mit ' + vs_qm() + ' m²: üblicher nicht umlagefähiger Teil des Hausgelds und eigene Rücklage, je m² gerechnet. Mit deinem Hausgeld wird es genauer.';
+    else if (vs) t = 'Vorgabe nach Bewirtschaftungskosten-Richtwerten: Verwaltung je Wohnung und Instandhaltung je m², für ' + (art === 'MFH' ? 'ein Mehrfamilienhaus' : 'ein Ein- oder Zweifamilienhaus') + ' mit ' + vs_qm() + ' m²'
+      + (vs.einheiten ? ' und ' + vs.einheiten + ' Wohnungen' + (vs.einheiten_abgeleitet ? ' (angenommen aus der Fläche, rund ' + vs.we_qm + ' m² je Wohnung, genauer mit der Zahl der Wohnungen)' : '') : '') + '.';
+    else if (art) t = 'Mit der Wohnfläche setzt DealPilot eine Vorgabe je Objektart ein.';
+    h.textContent = t; h.hidden = !t;
   }
-  [F.art, F.we, F.wfl].forEach(function (el) { if (el) { el.addEventListener('input', hgZeigen); el.addEventListener('change', hgZeigen); } });
+  function vs_qm() { return Math.round(zahl(F.wfl)).toLocaleString('de-DE'); }
+  /* Eigene Eingabe nimmt die Markierung (nur echte Tastatur/Maus, nicht die Vorbelegung der Einbettung) */
+  if (F.hg) F.hg.addEventListener('input', function (ev) { if (ev.isTrusted) { F.hg.removeAttribute('data-dc-auto'); if (!String(F.hg.value || '').trim()) hgZeigen(); else { var h = $('dcHgH'); if (h) { h.textContent = 'Deine Angabe. Feld leeren, dann gilt wieder die Vorgabe.'; h.hidden = false; } } } });
+  if (F.hg) F.hg.addEventListener('blur', function () { if (!String(F.hg.value || '').trim()) hgZeigen(); });
+  [F.art, F.we, F.wfl, F.bj].forEach(function (el) { if (el) { el.addEventListener('input', hgZeigen); el.addEventListener('change', hgZeigen); } });
   setTimeout(hgZeigen, 0);
+  /* bwk-profil.js kommt vom App-Server und kann nach der Karte fertig werden */
+  (function warte(n) { if (window.DealPilotBwkProfil && window.DealPilotBwkProfil.nulVorgabe) { hgZeigen(); return; } if (n < 40) setTimeout(function () { warte(n + 1); }, 150); })(0);
 
   /* ── Rechnen (nur Kerne der App) ────────────────────────────────────── */
   function rechnen() {

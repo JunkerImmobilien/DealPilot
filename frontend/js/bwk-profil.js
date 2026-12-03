@@ -198,6 +198,35 @@
       text: 'Betriebskosten ' + de(h.bk_qm, 2) + ' €/m² · Verwaltung ' + de(h.verw) + ' € × ' + de(einheiten) + (a === 'mfh' && stp ? ' + ' + de(h.stp_verw) + ' € × ' + de(stp) + ' Stellpl.' : '')
         + ' · Instandhaltung ' + de(h.inst_qm, 2) + ' €/m²' + (stp ? ' + ' + de(h.stp_inst) + ' € × ' + de(stp) + ' Stellpl.' : '') + ' (ImmoWertV Anlage 3' + (STANDARD.jahr ? ', ' + STANDARD.jahr : '') + ')' };
   }
+  /* dealcheck-pauschale-1 · Marcel 03.12.2026: „wenn wir die Objektart ändern, dann steht für Eigentumswohnung eine Pauschale
+     drin, für Mehrfamilienhäuser nicht … unterschiedliche Pauschalen … Größe, Wohnfläche und Baujahr … da haben wir doch Tabellen“.
+     Gemessen: der Deal-Check der Landing rechnete beim MFH ohne Zahl der Wohnungen keine Pauschale (17 % der Kaltmiete),
+     weil Anlage 3 die Verwaltung JE WOHNUNG ansetzt. Fehlt die Zahl, wird sie aus der Wohnfläche angenommen
+     (rund WE_QM_ANNAHME m² je Wohnung, mindestens 3, sonst wäre es ein Zweifamilienhaus) und als angenommen ausgewiesen.
+     Gerechnet wird ausschließlich mit vorschlag() oben (dieselbe Tabelle wie „Standardwerte einsetzen“ im Objekt).
+     BAUJAHR: keine der Tabellen hier hängt am Baujahr. Anlage 3 ImmoWertV setzt Verwaltung je Einheit und Instandhaltung
+     je m² ohne Altersstaffel an. Der Parameter wird angenommen und durchgereicht, verändert aber nichts, bis eine
+     belegte Tabelle mit Baujahrbezug entschieden ist (Bericht Dateien/Fehler/dealcheck-pauschale-2026-12-03.md).
+     o = { objart, wfl, einheiten, baujahr } → { art, jahr, monat, hg_nul, eigen_r, einheiten, einheiten_abgeleitet, we_qm } | null */
+  var WE_QM_ANNAHME = 70;
+  function wohnungenAusFlaeche(wfl) {
+    var w = zahl(wfl); if (!(w > 0)) return null;
+    return Math.max(3, Math.round(w / WE_QM_ANNAHME));
+  }
+  function nulVorgabe(o) {
+    var a = artVon(o && o.objart), wfl = zahl(o && o.wfl);
+    if (!a || !(wfl >= 15 && wfl <= 5000)) return null;
+    var we = 1, abgeleitet = false;
+    if (a === 'mfh') {
+      we = Math.round(zahl(o.einheiten) || 0);
+      if (!(we >= 2 && we <= 500)) { we = wohnungenAusFlaeche(wfl); abgeleitet = true; }
+    }
+    var v = vorschlag({ objart: o.objart, wfl: wfl, einheiten: we });
+    if (!v) return null;
+    var jahr = v.hg_nul + v.eigen_r;
+    return { art: a, jahr: jahr, monat: jahr / 12, hg_nul: v.hg_nul, eigen_r: v.eigen_r, einheiten: a === 'mfh' ? we : null,
+      einheiten_abgeleitet: abgeleitet, we_qm: abgeleitet ? WE_QM_ANNAHME : null, text: v.text };
+  }
   function de(n, d) { return Number(n).toLocaleString('de-DE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function ausFormular() {
     var v = function (id) { var x = el(id); return x ? x.value : ''; };
@@ -323,6 +352,6 @@
   function verwaltungAusFormular() {
     try { var o = ausFormular(), a = artVon(o.objart); if (!a) return null; if (a === 'etw') return { art: a, verw: null }; var w = vorschlag(o); return w ? { art: a, verw: w.hg_nul } : null; } catch (e) { return null; }
   }
-  window.DealPilotBwkProfil = { verwEinheiten: verwEinheiten, verwaltungAusFormular: verwaltungAusFormular, nulAnteil: nulAnteil, lesen: lesen, vorschlag: vorschlag, einsetzen: einsetzen, leisteZeichnen: leisteZeichnen,
+  window.DealPilotBwkProfil = { verwEinheiten: verwEinheiten, verwaltungAusFormular: verwaltungAusFormular, nulAnteil: nulAnteil, nulVorgabe: nulVorgabe, wohnungenAusFlaeche: wohnungenAusFlaeche, WE_QM_ANNAHME: WE_QM_ANNAHME, lesen: lesen, vorschlag: vorschlag, einsetzen: einsetzen, leisteZeichnen: leisteZeichnen,
     einstellungenHtml: einstellungenHtml, verdrahten: verdrahten, STANDARD: STANDARD };
 })();
