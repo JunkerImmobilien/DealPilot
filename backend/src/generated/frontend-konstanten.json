@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-04T07:47:59.371Z",
+ "erzeugt_am": "2026-12-03T14:38:15.835Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "41b734c7a635b735",
-  "index-html": "e30432da02cb692d",
+  "storage": "5daac8c2868c782c",
+  "index-html": "9741109e1864fab5",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -4663,6 +4663,14 @@
       "text": "Frag Claude zum Beispiel: „Ich muss meine Steuer 2026 machen. Was fehlt mir bei meinen Objekten dieses Jahr noch?“\n\nClaude geht dann je Objekt im Bestand durch, was für das Jahr in DealPilot schon steht und was fehlt: Mieteinnahmen, Umlagen, Schuldzinsen (Zinsbescheinigung oder nur aus dem Tilgungsplan), die Grundlage der AfA, Belege je Kategorie mit Summe, Hausgeld- bzw. Nebenkostenabrechnung, Grundsteuer, Versicherung, Werte aus Unterlagen, die noch nicht übernommen sind, und den Stand deiner Erklärung. Bei ViVi-Objekten kommt der Stand des Abgleichs dazu. Zu jeder Lücke nennt Claude, wo du sie in DealPilot schließt, und jedes Objekt bekommt eine Ampel.\n\nDas ist dieselbe Prüfung wie im Jahresabgleich der Pilot-Analyse. Es ist keine Steuerberatung."
      },
      {
+      "h": "Belege, Rechnungen und Verträge in Claude",
+      "text": "Claude kann deine eingelesenen Belege und Unterlagen durchgehen: jede Rechnung mit ihren Posten, Beträgen und Summen je Jahr und Kategorie, die gelesenen Daten deiner Mietverträge (Beginn, Art, Befristung, Kündigungsverzicht, Kaution, Staffel, Erhöhungen) und die Auswertung deiner Unterlagen.\n\nDas gibt es nur, wenn du es erlaubst. Bei der Verbindung steht dafür ein eigenes Häkchen „Claude darf Inhalte meiner Belege und Unterlagen lesen“, es ist zunächst aus. Ändern kannst du es jederzeit unter Einstellungen › Konto › Mit Claude verbunden bei der jeweiligen Verbindung.\n\nClaude bekommt dabei nur, was DealPilot beim Einlesen gespeichert hat, nie die Datei selbst. Namen, Mailadressen, Telefonnummern, Bankdaten und Anschriften Dritter stehen als Platzhalter wie [Name 1]. Beträge, Daten und Flächen bleiben, wie sie sind. Den vollständigen Text eines Dokuments speichert DealPilot nicht, deshalb kann Claude ihn auch nicht lesen."
+     },
+     {
+      "h": "Steuer eines Jahres mit Claude durchgehen",
+      "text": "Frag Claude zum Beispiel: „Ich muss meine Steuer 2026 machen. Was fehlt mir bei meinen Objekten dieses Jahr noch?“\n\nClaude geht dann je Objekt im Bestand durch, was für das Jahr in DealPilot schon steht und was fehlt: Mieteinnahmen, Umlagen, Schuldzinsen (Zinsbescheinigung oder nur aus dem Tilgungsplan), die Grundlage der AfA, Belege je Kategorie mit Summe, Hausgeld- bzw. Nebenkostenabrechnung, Grundsteuer, Versicherung, Werte aus Unterlagen, die noch nicht übernommen sind, und den Stand deiner Erklärung. Bei ViVi-Objekten kommt der Stand des Abgleichs dazu. Zu jeder Lücke nennt Claude, wo du sie in DealPilot schließt, und jedes Objekt bekommt eine Ampel.\n\nDas ist dieselbe Prüfung wie im Jahresabgleich der Pilot-Analyse. Es ist keine Steuerberatung."
+     },
+     {
       "h": "Was Kontingent kostet",
       "text": "Ein Marktbericht (Stufe 1 bis 3) und die Marktpreisindikation für eine Adresse ohne Objekt verbrauchen Kontingent, genau wie in der App. Claude nennt dir immer zuerst, was der Abruf kostet, und ruft erst nach deinem Ja ab. Deine Freigaberegeln für Kosten aus den Einstellungen gelten auch hier.\n\nAlles andere, Lesen, Rechnen und PDFs, kostet kein Kontingent."
      },
@@ -5990,8 +5998,7 @@
   }
  },
  "inhalt": {
-  "hilfe": "b2a5609b450cd8ff",
-  "bewertung": "4119201154a9f321",
-  "landing_fragen": "c95130eb227eb91e"
+  "hilfe": "35dd7cc823aa8591",
+  "bewertung": "4119201154a9f321"
  }
 }
