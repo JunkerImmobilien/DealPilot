@@ -551,7 +551,11 @@
   /** Neuester Stufe-3-Bericht zu einem Objekt, oder null. */
   function berichtFuer(objKey) {
     return api('/marktbericht/objects/history?ref=' + encodeURIComponent(objKey)).then(function (h) {
-      var l = (h && h.history) || [];
+      /* v5840 · Testreihe B in der App 03.12.2026: /objects/history liefert ÄLTESTE zuerst (api.js ORDER BY created_at ASC).
+         Ohne Sortierung nahm [0] den ältesten Stufe-3-Bericht. Ein neu gerechneter Bericht (eigener Zins) kam so nie ins
+         PDF der PDF-Wahl. Gemessen an 2026-1292: Berichte 679 (Register) und 680 (eigener Zins), das PDF zeigte 679.
+         Gleiche Sortierung wie mb-abgleich.js und dp-dokumente.js. */
+      var l = ((h && h.history) || []).slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
       var drei = l.filter(function (x) { return String(x.wert_stufe || '') === '3'; });
       /* v5400d1 · Marcel 30.11.2026: es gibt nur noch dieses Design. Ohne Stufe 3 der neueste Bericht ab Stufe 2 */
       var zwei = l.filter(function (x) { return Number(x.wert_stufe || 0) >= 2; });
