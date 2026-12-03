@@ -1,0 +1,498 @@
+'use strict';
+/* ═══════════════════════════════════════════════════════════════════════════
+ * services/mcp/visuell.js — v5970 · DealPilot für Claude: Objektsteckbrief, Vergleich, Score im Detail,
+ * Quick-Check mit Gesamtauswertung, jeweils dreifach ausgegeben:
+ *   (a) Text mit Markdown-Tabellen (jeder Client, auch ohne Darstellung)
+ *   (b) structuredContent passend zum outputSchema des Werkzeugs (MCP 2025-06-18 ff.)
+ *   (c) MCP-App-Ansicht ui://dealpilot/auswertung-v5970.html (Erweiterung io.modelcontextprotocol/ui, Stand 2026-01-26):
+ *       Claude (Web, Desktop) und ChatGPT zeigen sie als eingebettete Ansicht, andere Clients nehmen (a) und (b).
+ *
+ * KEINE EIGENE RECHNUNG UND KEINE EIGENE SCORE-LOGIK. Gelesen wird, was die App am Objekt gespeichert hat
+ * (_dealpilot_score, _ds2_score mit _ds2_categories, _kpis_*, _potenzial, Pilot-Analyse), gerechnet wird nur über
+ * denselben Weg wie schnellcheck und POST /objects/:id/berechnen (flowBerechnung.ergebnisBauen auf den
+ * gespiegelten Kernen DealKpis, DealScore, QcHeuristik, ScoreTier). Der Quick-Check ruft schnellcheck selbst.
+ *
+ * Personenbezogenes: das Ergebnis läuft in services/mcpRpc.js wie jedes Werkzeug durch mcpSchwaerzen.struktur,
+ * Text und structuredContent entstehen erst DANACH aus dem pseudonymisierten Ergebnis (antwort()). Das Titelbild
+ * (ctx.uiMeta.foto, das verkleinerte Vorschaubild data._thumb der Objektliste) geht nur in _meta des Ergebnisses:
+ * die Ansicht bekommt es, das Modell nach der Erweiterung nicht.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const fs = require('fs');
+const path = require('path');
+const { query } = require('../../db/pool');
+
+const UI_URI = 'ui://dealpilot/auswertung-v5970.html';
+const UI_MIME = 'text/html;profile=mcp-app';
+const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const THUMB_MAX = 200 * 1024;
+
+let _bot = null, _mcp = null;
+const bot = () => _bot || (_bot = require('../agentWerkzeuge'));
+const mcpW = () => _mcp || (_mcp = require('../mcpWerkzeuge'));
+const dialog = () => require('../telegramDialogService');
+const kerne = () => require('../rechenkerne');
+
+/* ── Zahlen ───────────────────────────────────────────────────────────── */
+function zahl(v) {   /* Beträge der App: Punkt = Tausender, Komma = Dezimal */
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const n = Number(String(v).replace(/\s/g, '').replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+function dez(v) {   /* Sätze: der Punkt ist nie ein Tausender */
+  if (v == null || v === '') return null;
+  const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+const r2 = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Math.round(Number(x) * 100) / 100);
+function eur(x, stellen) {
+  if (x == null || !Number.isFinite(Number(x))) return 'nicht hinterlegt';
+  return Number(x).toLocaleString('de-DE', { minimumFractionDigits: stellen || 0, maximumFractionDigits: stellen || 0 }) + ' €';
+}
+function pct(x, st) { return x == null || !Number.isFinite(Number(x)) ? 'nicht hinterlegt' : Number(x).toFixed(st == null ? 2 : st).replace('.', ',') + ' %'; }
+function z2(x) { return x == null || !Number.isFinite(Number(x)) ? 'nicht hinterlegt' : Number(x).toFixed(2).replace('.', ','); }
+const zelle = (s) => String(s == null ? '' : s).replace(/\|/g, '/').replace(/\n+/g, ' ');
+
+function stufeZu(score) {
+  if (score == null) return null;
+  try { const s = kerne().stufe(score); return { wort: s.wort, versal: s.versal, farbe: s.farbe }; } catch (e) { return null; }
+}
+
+/* ── Gemeinsame Bausteine ─────────────────────────────────────────────── */
+async function _zeile(userId, id) {
+  if (!UUID.test(String(id || ''))) return null;
+  const r = await query('SELECT id, name, seq_no, created_at, updated_at, data, ai_analysis FROM objects WHERE id = $1 AND user_id = $2', [id, userId]);
+  if (!r.rowCount) return null;
+  const z = r.rows[0];
+  if (typeof z.data === 'string') { try { z.data = JSON.parse(z.data); } catch (e) { z.data = {}; } }
+  z.data = z.data || {};
+  return z;
+}
+function _adresse(d) {
+  return [d.str, d.hnr].filter(Boolean).join(' ') + (d.plz || d.ort ? ', ' + [d.plz, d.ort].filter(Boolean).join(' ') : '');
+}
+function deepLink(basis, id, reiter) {
+  return String(basis || '').replace(/\/+$/, '') + '/?zu=1&obj=' + encodeURIComponent(id) + '&reiter=' + (reiter || 'objekt');
+}
+
+/** Dieselbe Rechnung wie mcpWerkzeuge._rechnen (schnellcheck, was_waere_wenn), hier mit dem Kern-Objekt R dazu. */
+async function _kern(userId, d, markt) {
+  const flow = require('../flowBerechnung');
+  const vorgaben = require('../botVorgabenService');
+  const profil = await flow.profilLesen(userId);
+  const erg = flow.ergMitProfil(await vorgaben.ergaenzung(userId, d), profil, d);
+  const b = flow.ergebnisBauen(d, erg, profil, { markt: markt || null });
+  if (!b.ok) return { ok: false, fehlt: b.fehlt };
+  return Object.assign({ ok: true, R: b.R }, b.ergebnis);
+}
+async function _markt(userId, id, d) {
+  try {
+    const kp = zahl(d.kp);
+    if (!kp) return null;
+    const mpi = await bot()._marktpreisIndikation(userId, id, d, kp);
+    return mpi && mpi.vergleich && mpi.vergleich._basis ? { basis: mpi.vergleich._basis, grund: mpi.vergleich._abschlag_grund || null } : null;
+  } catch (e) { return null; }
+}
+
+/** Investor-Deal-Score: GESPEICHERTE Kategorien (DealScore2.compute beim Speichern in der App), nichts nachgerechnet. */
+const DS2_NAMEN = { rendite: 'Rendite', finanzierung: 'Finanzierung', risiko: 'Risiko', lage: 'Lage & Markt', upside: 'Upside-Potenzial' };   /* wie dealscore2-ui.js catNames */
+function ds2Kategorien(d) {
+  let c = d._ds2_categories;
+  if (typeof c === 'string') { try { c = JSON.parse(c); } catch (e) { c = null; } }
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+  const aus = [];
+  ['rendite', 'finanzierung', 'risiko', 'lage', 'upside'].concat(Object.keys(c).filter((k) => !DS2_NAMEN[k])).forEach((k) => {
+    const x = c[k];
+    if (!x || typeof x !== 'object') return;
+    aus.push({ key: k, name: DS2_NAMEN[k] || k, punkte: r2(x.score), stufe: stufeZu(x.score),
+      kennzahlen_genutzt: x.availableKpis != null ? x.availableKpis : null, kennzahlen_gesamt: x.totalKpis != null ? x.totalKpis : null,
+      kennzahlen: (Array.isArray(x.breakdown) ? x.breakdown : []).map((b) => ({ key: b.key, name: b.name, wert: b.value == null ? null : (typeof b.value === 'number' ? r2(b.value) : String(b.value).replace(/_/g, ' ')),
+        einheit: b.unit || '', punkte: r2(b.points), gewicht: b.weight != null ? Number(b.weight) : null, angewandt: b.applied !== false })) });
+  });
+  return aus.length ? aus : null;
+}
+
+/** Score-Block wie Tab Bewertung: gespeicherte Scores der App, Zerlegung aus dem Kern, Heuristik der App. */
+function scoreBlock(d, k, profil) {
+  const s = dialog().scoreLesen(d);
+  const qc = (k && k.quickcheck) || {};
+  const gerechnet = qc.score != null ? qc.score : null;
+  const teil = (qc.teilnoten || []).map((t) => ({ key: t.key, name: t.was, punkte: t.punkte, gewicht: t.gewicht, grundlage: t.grundlage }));
+  const opt = (qc.teilnoten || []).filter((t) => t.punkte != null && t.gewicht > 0 && t.punkte < 100)
+    .map((t) => ({ name: t.was, luecke_punkte: r2(100 - t.punkte), wirkung_auf_score: r2((100 - t.punkte) * t.gewicht / 100) }))
+    .sort((a, b) => b.wirkung_auf_score - a.wirkung_auf_score).slice(0, 3);
+  return {
+    dealscore: { punkte: s.dealscore, stufe: stufeZu(s.dealscore), quelle: s.dealscore != null ? 'in DealPilot gerechnet und am Objekt gespeichert' : null,
+      kern_punkte: gerechnet, kern_passt: s.dealscore == null || gerechnet == null ? null : Math.round(gerechnet) === Math.round(s.dealscore),
+      teilscores: teil.length ? teil : null, profil: profil || null, deckel: qc.grenze || null },
+    investor_deal_score: { punkte: s.investor, stufe: stufeZu(s.investor), gerechnet: s.investor_gerechnet === true,
+      vollstaendigkeit_pct: d._kpi_vollstaendig != null ? r2(d._kpi_vollstaendig) : null,
+      kategorien: s.investor_gerechnet ? ds2Kategorien(d) : null,
+      hinweis: s.investor_gerechnet ? null : 'Der Investor Deal Score ist für dieses Objekt nicht gerechnet (zu wenige Kennzahlen). Keine Zahl nennen.' },
+    empfehlung: qc.empfehlung || null, empfehlung_text: qc.empfehlung_text || null,
+    begruendungen: (qc.gruende || []).slice(0, 12),
+    ampel: qc.kennzahlen_ampel || null,
+    optimierung: opt.length ? opt : null,
+    zielpreis: qc.zielpreis != null ? qc.zielpreis : null, zielpreis_grund: qc.zielpreis_grund || null,
+    noetige_preissenkung_pct: qc.noetige_preissenkung_pct != null ? qc.noetige_preissenkung_pct : null
+  };
+}
+
+/* ── objekt_steckbrief ────────────────────────────────────────────────── */
+async function objekt_steckbrief(ctx, a) {
+  const z = await _zeile(ctx.userId, (a || {}).id);
+  if (!z) return { ok: false, art: 'steckbrief', gefunden: false, hinweis: 'Objekt nicht gefunden. Nimm die id aus objekte_liste.' };
+  ctx.merkeObjekt(z.id);
+  const d = z.data;
+  const kopf = dialog().objektSteckbrief(z);
+  const markt = await _markt(ctx.userId, z.id, d);
+  let k = null;
+  try { k = await _kern(ctx.userId, d, markt); } catch (e) { k = null; }
+  const K = k && k.ok ? k.kennzahlen : {};
+  const kp = zahl(d.kp), wfl = dez(String(d.wfl || '').replace(/\./g, '').replace(',', '.')), nkm = zahl(d.nkm), ze = zahl(d.ze) || 0;
+  const einheiten = zahl(d.einheiten) || (d._mfh && Array.isArray(d._mfh.einheiten) && d._mfh.einheiten.length) || null;
+  /* gespeichert (App beim letzten Speichern) vor gerechnet (gleicher Kern, gespeicherte Eingaben) */
+  const gesp = (f) => { const v = d[f]; return v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v); };
+  const wahl = (g, kern) => (g != null ? { wert: r2(g), quelle: 'App' } : (kern != null ? { wert: r2(kern), quelle: 'Kern' } : { wert: null, quelle: null }));
+  const dscrG = gesp('_kpis_dscr');   /* wie objekt_lesen und objekt_kennzahlen (telegramDialogService.scoreLesen) */
+  const pz = d._potenzial && d._potenzial.zusammenfassung && d._potenzial.zusammenfassung.stufen ? d._potenzial.zusammenfassung.stufen : null;
+  let pilot = null;
+  try { pilot = await bot().finde('pilot_analyse_lesen').fn(ctx, { id: z.id }); } catch (e) { pilot = null; }
+  const pilotOk = pilot && pilot.analyse_vorhanden && !pilot.fremd_sicher;
+  const sb = scoreBlock(d, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null);
+  let doks = [];
+  try { doks = await require('../dateiAblage').liste(ctx.userId, z.id); } catch (e) { doks = []; }
+  const ordner = {};
+  doks.forEach((x) => { ordner[x.ordner || 'Ohne Ordner'] = (ordner[x.ordner || 'Ohne Ordner'] || 0) + 1; });
+  let ausw = null;
+  try { ausw = typeof d._dok_auswertung === 'string' ? JSON.parse(d._dok_auswertung) : d._dok_auswertung; } catch (e) { ausw = null; }
+  const foto = typeof d._thumb === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d._thumb) && d._thumb.length <= THUMB_MAX ? d._thumb : null;
+  if (foto) ctx.uiMeta = { foto: foto };
+  return {
+    ok: true, art: 'steckbrief', id: z.id,
+    objekt: { bezeichnung: z.name || _adresse(d), adresse: _adresse(d), objektnummer: kopf.objektnummer, objektart: d.objart || d.objektart || null,
+      status: kopf.status, status_text: kopf.status_text, angelegt_am: kopf.angelegt_am, geaendert_am: kopf.geaendert_am,
+      baujahr: d.baujahr ? String(d.baujahr) : null, wohnflaeche_m2: wfl || null, einheiten: einheiten, titelbild: !!foto },
+    kauf: { kaufpreis: kp, kaufpreis_je_m2: kp && wfl ? r2(kp / wfl) : null, nebenkosten: K.nebenkosten != null ? K.nebenkosten : null,
+      gesamtinvestition: K.gesamtinvest != null ? K.gesamtinvest : null },
+    miete: { ist_monat: nkm, zusatz_monat: ze || null, ist_je_m2: nkm && wfl ? r2((nkm + ze) / wfl) : null,
+      vergleichsmiete_je_m2: dez(d.ds2_marktmiete), vergleichsmiete_quelle: dez(d.ds2_marktmiete) != null ? 'Marktmiete am Objekt (Investor Deal Score)' : null,
+      soll_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
+      zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null,
+      potenzial_stand: d._potenzial && d._potenzial.zusammenfassung ? d._potenzial.zusammenfassung.stand || null : null },
+    kennzahlen: {
+      bruttorendite_pct: wahl(gesp('_kpis_bmy'), K.bruttorendite), nettorendite_pct: wahl(gesp('_kpis_nmy'), K.nettorendite),
+      cashflow_vor_steuer_jahr: wahl(gesp('_kpis_cf_vs'), K.cashflow_vor_steuer_monat != null ? K.cashflow_vor_steuer_monat * 12 : null),
+      cashflow_nach_steuer_jahr: wahl(gesp('_kpis_cf_ns'), null),
+      dscr: wahl(dscrG, K.dscr), ltv_pct: wahl(gesp('_kpis_ltv'), K.ltv),
+      faktor: wahl(null, K.faktor)
+    },
+    finanzierung: { darlehen: K.darlehen != null ? K.darlehen : null, eigenkapital: K.eigenkapital != null ? K.eigenkapital : null,
+      kapitaldienst_jahr: K.kapitaldienst_jahr != null ? K.kapitaldienst_jahr : null,
+      zins_pct: dez(d.d1z), tilgung_pct: dez(d.d1t), restschuld_bindungsende: gesp('_kpis_rs_bindung'), bindung_ende: d._kpis_bindung_ende || null },
+    verlauf: pz ? ['bestand', 'mieterhoehung', 'zielbild'].filter((s) => pz[s]).map((s) => ({ stufe: s === 'bestand' ? 'Bestand' : s === 'mieterhoehung' ? 'Mieterhöhung' : 'Zielbild',
+      kaltmiete_jahr: pz[s].kaltmiete_jahr != null ? pz[s].kaltmiete_jahr : null, bruttorendite_pct: pz[s].bmy != null ? pz[s].bmy : null, dscr: pz[s].dscr != null ? pz[s].dscr : null })) : null,
+    scores: sb,
+    chancen: pilotOk ? (pilot.staerken || []).slice(0, 6) : [],
+    risiken: pilotOk ? (pilot.risiken || []).slice(0, 6) : [],
+    chancen_risiken_quelle: pilotOk ? 'Pilot-Analyse (KI-Einschätzung, Stand ' + String(pilot.stand || '').slice(0, 10) + ')' : 'keine Pilot-Analyse am Objekt',
+    dokumente: { anzahl: doks.length, ordner: Object.keys(ordner).map((o) => ({ ordner: o, anzahl: ordner[o] })),
+      ausgewertet: ausw && Array.isArray(ausw.dokumente) ? ausw.dokumente.length : 0 },
+    link: deepLink(ctx.basis, z.id, 'objekt'), link_bewertung: deepLink(ctx.basis, z.id, 'bewertung'),
+    hinweis: 'Steckbrief aus den in DealPilot gespeicherten Werten (quelle App) bzw. denselben Rechenkernen (quelle Kern). '
+      + 'Score-Stufen wörtlich. Nichts nachrechnen, nichts schätzen. Den Link zum Objekt nennen.'
+  };
+}
+
+/* ── objekte_vergleich ────────────────────────────────────────────────── */
+async function objekte_vergleich(ctx, a) {
+  const ids = Array.from(new Set(((a || {}).ids || []).map(String))).slice(0, 6);
+  if (ids.length < 2) return { ok: false, art: 'vergleich', hinweis: 'Für einen Vergleich mindestens zwei ids aus objekte_liste angeben (höchstens sechs).' };
+  const objekte = [], fehlt = [];
+  for (const id of ids) {
+    const s = await objekt_steckbrief(Object.assign({}, ctx, { merkeObjekt: () => {}, uiMeta: null }), { id: id });
+    if (!s.ok) { fehlt.push(id); continue; }
+    objekte.push({ id: s.id, bezeichnung: s.objekt.bezeichnung, adresse: s.objekt.adresse, objektnummer: s.objekt.objektnummer, objektart: s.objekt.objektart,
+      status_text: s.objekt.status_text, baujahr: s.objekt.baujahr, wohnflaeche_m2: s.objekt.wohnflaeche_m2, kaufpreis: s.kauf.kaufpreis,
+      kaufpreis_je_m2: s.kauf.kaufpreis_je_m2, ist_miete_monat: s.miete.ist_monat, bruttorendite_pct: s.kennzahlen.bruttorendite_pct.wert,
+      nettorendite_pct: s.kennzahlen.nettorendite_pct.wert, cashflow_vor_steuer_jahr: s.kennzahlen.cashflow_vor_steuer_jahr.wert,
+      cashflow_nach_steuer_jahr: s.kennzahlen.cashflow_nach_steuer_jahr.wert, dscr: s.kennzahlen.dscr.wert, ltv_pct: s.kennzahlen.ltv_pct.wert,
+      dealscore: s.scores.dealscore.punkte, dealscore_stufe: s.scores.dealscore.stufe,
+      investor_deal_score: s.scores.investor_deal_score.punkte, investor_stufe: s.scores.investor_deal_score.stufe, link: s.link });
+  }
+  if (objekte.length < 2) return { ok: false, art: 'vergleich', nicht_gefunden: fehlt, hinweis: 'Zu wenige Objekte gefunden. Nimm die ids aus objekte_liste.' };
+  return { ok: true, art: 'vergleich', anzahl: objekte.length, objekte: objekte, nicht_gefunden: fehlt.length ? fehlt : undefined,
+    hinweis: 'Vergleich aus den gespeicherten Werten der App. Die Messgröße nennen, wenn du ein Objekt als besser bezeichnest.' };
+}
+
+/* ── score_detail ─────────────────────────────────────────────────────── */
+async function score_detail(ctx, a) {
+  const z = await _zeile(ctx.userId, (a || {}).id);
+  if (!z) return { ok: false, art: 'score', gefunden: false, hinweis: 'Objekt nicht gefunden. Nimm die id aus objekte_liste.' };
+  ctx.merkeObjekt(z.id);
+  const markt = await _markt(ctx.userId, z.id, z.data);
+  let k = null;
+  try { k = await _kern(ctx.userId, z.data, markt); } catch (e) { k = null; }
+  const kopf = dialog().objektSteckbrief(z);
+  return Object.assign({ ok: true, art: 'score', id: z.id, adresse: _adresse(z.data), objektnummer: kopf.objektnummer, status_text: kopf.status_text },
+    scoreBlock(z.data, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null),
+    { fehlt: k && !k.ok ? k.fehlt : undefined, link: deepLink(ctx.basis, z.id, 'bewertung'),
+      hinweis: 'Wie Tab Bewertung: gespeicherter DealPilot-Score und Investor Deal Score mit Kategorien, Gewichten und Punkten. '
+        + 'teilscores sind die Zerlegung desselben Kerns aus den gespeicherten Eingaben (kern_passt sagt, ob sie die gespeicherte Zahl trifft). '
+        + 'optimierung nennt die Teilscores mit dem größten Hebel. Stufen wörtlich, nichts nachrechnen.' });
+}
+
+/* ── Quick-Check ──────────────────────────────────────────────────────── */
+const QC_EINGABE = ['kaufpreis', 'nettokaltmiete_monat', 'wohnflaeche', 'plz', 'ort', 'objektart', 'baujahr', 'zins', 'tilgung', 'eigenkapital_quote',
+  'bewirtschaftung_nicht_umlagefaehig_jahr', 'bewirtschaftung_prozent_der_miete', 'lageklasse'];
+function _qcArgs(a) { const o = {}; QC_EINGABE.forEach((k) => { if (a && a[k] != null && a[k] !== '') o[k] = a[k]; }); return o; }
+
+async function quickcheck_auswertung(ctx, a) {
+  const ein = _qcArgs(a);
+  const sc = await mcpW().finde('schnellcheck').fn(ctx, ein);   /* derselbe Aufruf wie das Werkzeug schnellcheck */
+  if (!sc || !sc.ok) return Object.assign({ art: 'quickcheck', eingaben: ein }, sc || { ok: false });
+  const K = sc.kennzahlen || {}, Q = sc.quickcheck || {};
+  const bwk = K.bewirtschaftung_nicht_umlagefaehig_jahr;
+  return {
+    ok: true, art: 'quickcheck', gespeichert: false, eingaben: ein,
+    annahmen: sc.annahmen || [], profil: sc.profil ? sc.profil.name : null,
+    wirtschaftlichkeit: { kaufpreis: K.kaufpreis, nebenkosten: K.nebenkosten, nebenkosten_vollstaendig: K.nebenkosten_vollstaendig,
+      gesamtinvestition: K.gesamtinvest, jahreskaltmiete: K.nkm_jahr, faktor: K.faktor },
+    rendite: { bruttorendite_pct: K.bruttorendite, nettorendite_pct: K.nettorendite },
+    cashflow: { vor_steuer_monat: K.cashflow_vor_steuer_monat, nach_steuer_monat: K.cashflow_nach_steuer_monat,
+      teile_jahr: K.kapitaldienst_jahr != null ? { miete: K.nkm_jahr, bewirtschaftung_nicht_umlagefaehig: bwk != null ? -bwk : null,
+        kapitaldienst: -K.kapitaldienst_jahr, cashflow_vor_steuer: K.cashflow_vor_steuer_monat != null ? r2(K.cashflow_vor_steuer_monat * 12) : null } : null },
+    finanzierung: { darlehen: K.darlehen, eigenkapital: K.eigenkapital, ek_bedarf: K.ek_bedarf, kapitaldienst_jahr: K.kapitaldienst_jahr, dscr: K.dscr, ltv_pct: K.ltv },
+    laufende_kosten: { bewirtschaftung_jahr: K.bewirtschaftung_jahr, nicht_umlagefaehig_jahr: bwk },
+    mietpotenzial: (Q.teilnoten || []).filter((t) => /miet/i.test(t.key + ' ' + t.was)).map((t) => ({ name: t.was, punkte: t.punkte, grundlage: t.grundlage })),
+    score: { punkte: Q.score, stufe: stufeZu(Q.score), teilscores: (Q.teilnoten || []).map((t) => ({ name: t.was, punkte: t.punkte, gewicht: t.gewicht, grundlage: t.grundlage })),
+      fehlt: Q.fehlt || null, deckel: Q.grenze || null },
+    ampel: Q.kennzahlen_ampel || null,
+    chancen_risiken: Q.gruende || [],
+    empfehlung: { urteil: Q.empfehlung || null, text: Q.empfehlung_text || null, zielpreis: Q.zielpreis != null ? Q.zielpreis : null,
+      zielpreis_grund: Q.zielpreis_grund || null, noetige_preissenkung_pct: Q.noetige_preissenkung_pct != null ? Q.noetige_preissenkung_pct : null },
+    folgeaktionen: [
+      { werkzeug: 'quickcheck_uebernehmen', text: 'Als neues Objekt anlegen (schreibend, mit Bestätigung)' },
+      { werkzeug: 'quickcheck_zuordnen', text: 'Einem bestehenden Objekt zuordnen (schreibend, mit Rückfrage)' },
+      { werkzeug: 'quickcheck_auswertung', text: 'Annahmen ändern und neu rechnen' }],
+    hinweis: sc.hinweis
+  };
+}
+
+/* Felder der App aus den Quick-Check-Eingaben. Nur, was angegeben ist. */
+function _qcFelder(a) {
+  const f = {};
+  const n = (v) => (v == null || v === '' ? null : Number(String(v).replace(',', '.')));
+  if (n(a.kaufpreis) > 0) f.kp = String(Math.round(n(a.kaufpreis)));
+  if (n(a.nettokaltmiete_monat) > 0) f.nkm = String(n(a.nettokaltmiete_monat)).replace('.', ',');
+  if (n(a.wohnflaeche) > 0) f.wfl = String(n(a.wohnflaeche)).replace('.', ',');
+  if (a.plz) f.plz = String(a.plz).replace(/\D/g, '').slice(0, 5);
+  if (a.ort) f.ort = String(a.ort).slice(0, 80);
+  if (a.strasse) f.str = String(a.strasse).slice(0, 120);
+  if (a.hausnummer) f.hnr = String(a.hausnummer).slice(0, 12);
+  if (a.objektart) f.objart = String(a.objektart).toUpperCase().slice(0, 8);
+  if (n(a.baujahr) > 1700) f.baujahr = String(Math.round(n(a.baujahr)));
+  if (n(a.zins) != null) f.d1z = String(n(a.zins)).replace('.', ',');
+  if (n(a.tilgung) != null) f.d1t = String(n(a.tilgung)).replace('.', ',');
+  if (n(a.bewirtschaftung_nicht_umlagefaehig_jahr) != null) f.nul_sonst = String(n(a.bewirtschaftung_nicht_umlagefaehig_jahr)).replace('.', ',');
+  if (a.lageklasse) f.lageklasse = String(a.lageklasse).toUpperCase().charAt(0);
+  return f;
+}
+const QC_SCHREIB_PARAM = { strasse: { type: 'string' }, hausnummer: { type: 'string' } };
+
+async function quickcheck_uebernehmen(ctx, a) {
+  a = a || {};
+  const felder = _qcFelder(a);
+  if (!felder.kp || !felder.nkm) return { ok: false, art: 'aktion', hinweis: 'Kaufpreis und Nettokaltmiete fehlen. Nimm die Eingaben aus quickcheck_auswertung.' };
+  if (a.bestaetigt !== true) {
+    return { ok: false, art: 'aktion', rueckfrage: true, nicht_ausgefuehrt: true, felder: felder,
+      hinweis: 'Noch NICHTS angelegt. Frag den Nutzer, ob DealPilot mit diesen Feldern ein neues Objekt anlegen soll, und rufe erst nach seinem Ja '
+        + 'quickcheck_uebernehmen mit denselben Angaben und bestaetigt:true auf. Prozentangaben zur Bewirtschaftung werden nicht übernommen.' };
+  }
+  const W = mcpW();
+  const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'objekt_anlegen', { felder: felder, beschreibung: '', bestaetigt: true }, ctx.basis);
+  const e = r.ergebnis || {};
+  if (r.ctx && r.ctx.letztesObjekt) ctx.merkeObjekt(r.ctx.letztesObjekt);
+  return Object.assign({ art: 'aktion', aktion: 'angelegt' }, e, e.ok && e.id ? { link: deepLink(ctx.basis, e.id, 'objekt') } : {});
+}
+
+async function quickcheck_zuordnen(ctx, a) {
+  a = a || {};
+  const felder = _qcFelder(a);
+  if (!UUID.test(String(a.id || ''))) return { ok: false, art: 'aktion', hinweis: 'id des Objekts fehlt (objekte_liste).' };
+  if (!Object.keys(felder).length) return { ok: false, art: 'aktion', hinweis: 'Keine Angaben zum Übernehmen.' };
+  const W = mcpW();
+  const r = await W.aufrufen({ user_id: ctx.userId, zustand: {} }, 'felder_aendern',
+    { id: a.id, felder: felder, beschreibung: 'Werte aus dem Quick-Check übernehmen', bestaetigt: a.bestaetigt === true }, ctx.basis);
+  return Object.assign({ art: 'aktion', aktion: 'zugeordnet', felder: felder }, r.ergebnis || {}, { link: deepLink(ctx.basis, a.id, 'objekt') });
+}
+
+/* ── Schemas ──────────────────────────────────────────────────────────── */
+const OBJEKT_ID = { type: 'string', description: 'Objekt-UUID aus objekte_liste' };
+const N = { type: ['number', 'null'] }, S = { type: ['string', 'null'] };
+const STUFE = { type: ['object', 'null'], properties: { wort: { type: 'string' }, versal: { type: 'string' }, farbe: { type: 'string' } } };
+const WQ = { type: 'object', properties: { wert: N, quelle: S } };
+const SCORE_TEIL = {
+  dealscore: { type: 'object', properties: { punkte: N, stufe: STUFE, teilscores: { type: ['array', 'null'] } } },
+  investor_deal_score: { type: 'object', properties: { punkte: N, stufe: STUFE, gerechnet: { type: 'boolean' }, kategorien: { type: ['array', 'null'] } } },
+  empfehlung: S, begruendungen: { type: 'array', items: { type: 'string' } }
+};
+function schema(props, req) {
+  return { type: 'object', properties: Object.assign({ ok: { type: 'boolean' }, art: { type: 'string' }, hinweis: S }, props || {}), required: ['ok', 'art'].concat(req || []) };
+}
+const QC_PARAMETER = JSON.parse(JSON.stringify(require('../mcpWerkzeuge').EIGENE.find((w) => w.name === 'schnellcheck').parameter));
+
+const WERKZEUGE = [
+  { name: 'objekt_steckbrief', stufe: 'lesen', fn: objekt_steckbrief, titel: 'Objektsteckbrief',
+    beschreibung: 'Steckbrief eines Objekts auf einen Blick, mit Ansicht im DealPilot-Design: Titelbild, Adresse, Objektart, Kaufpreis, Fläche, '
+      + 'Einheiten, Baujahr, €/m², Ist-, Soll- und Vergleichsmiete, Brutto- und Nettorendite, Cashflow, DSCR, LTV, Deal Score und Investor Deal Score '
+      + 'mit Teilscores, Chancen und Risiken, Status, Dokumente und Link zum Objekt in DealPilot. Werte wie in der App gespeichert.',
+    parameter: { type: 'object', properties: { id: OBJEKT_ID }, required: ['id'], additionalProperties: false },
+    ausgabe: schema({ id: S, objekt: { type: 'object' }, kauf: { type: 'object' }, miete: { type: 'object' },
+      kennzahlen: { type: 'object', properties: { bruttorendite_pct: WQ, nettorendite_pct: WQ, cashflow_vor_steuer_jahr: WQ, cashflow_nach_steuer_jahr: WQ, dscr: WQ, ltv_pct: WQ } },
+      finanzierung: { type: 'object' }, scores: { type: 'object', properties: SCORE_TEIL }, chancen: { type: 'array' }, risiken: { type: 'array' },
+      dokumente: { type: 'object' }, link: S }) },
+  { name: 'objekte_vergleich', stufe: 'lesen', fn: objekte_vergleich, titel: 'Objekte vergleichen',
+    beschreibung: 'Vergleicht zwei bis sechs Objekte nebeneinander (Kaufpreis, €/m², Miete, Renditen, Cashflow, DSCR, LTV, beide Scores mit Stufe), '
+      + 'als Tabelle und Karten. Werte wie in der App gespeichert.',
+    parameter: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, minItems: 2, maxItems: 6, description: 'Objekt-UUIDs aus objekte_liste' } },
+      required: ['ids'], additionalProperties: false },
+    ausgabe: schema({ anzahl: N, objekte: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, adresse: S, dealscore: N, investor_deal_score: N } } } }) },
+  { name: 'score_detail', stufe: 'lesen', fn: score_detail, titel: 'Score im Detail',
+    beschreibung: 'Deal Score und Investor Deal Score eines Objekts wie im Tab Bewertung: alle Kategorien und Kennzahlen mit Gewicht, Punkten und Wert, '
+      + 'Begründungen, Kennzahlen-Ampel, Empfehlung, Zielpreis und die Teilscores mit dem größten Optimierungspotenzial.',
+    parameter: { type: 'object', properties: { id: OBJEKT_ID }, required: ['id'], additionalProperties: false },
+    ausgabe: schema(Object.assign({ id: S, adresse: S, optimierung: { type: ['array', 'null'] }, link: S }, SCORE_TEIL)) },
+  { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung',
+    beschreibung: 'Quick-Check aus Eckdaten mit vollständiger Gesamtauswertung und Ansicht: Eingaben, Annahmen (auch Kaufnebenkosten), Wirtschaftlichkeit, '
+      + 'Rendite, Cashflow mit Zusammensetzung, Finanzierung, laufende Kosten, Score mit Teilscores, Ampel, Chancen und Risiken, Empfehlung und Zielpreis. '
+      + 'Dieselben Zahlen wie schnellcheck (dieselben Kerne wie der Quick-Check der App). Nichts wird gespeichert. Mit geänderten Annahmen erneut aufrufen.',
+    parameter: QC_PARAMETER,
+    ausgabe: schema({ eingaben: { type: 'object' }, annahmen: { type: 'array' }, wirtschaftlichkeit: { type: 'object' }, rendite: { type: 'object' },
+      cashflow: { type: 'object' }, finanzierung: { type: 'object' }, score: { type: 'object', properties: { punkte: N, stufe: STUFE } }, empfehlung: { type: 'object' } }) },
+  { name: 'quickcheck_uebernehmen', stufe: 'schreiben', fn: quickcheck_uebernehmen, titel: 'Quick-Check als Objekt anlegen',
+    beschreibung: 'Legt aus den Eingaben eines Quick-Checks ein neues Objekt in DealPilot an (Kaufpreis, Miete, Fläche, Ort, Art, Baujahr, Zins, Tilgung, '
+      + 'nicht umlagefähige Kosten). Ohne bestaetigt:true nur die Rückfrage mit den Feldern. Objektgrenze des Pakets gilt.',
+    parameter: { type: 'object', properties: Object.assign({}, QC_PARAMETER.properties, QC_SCHREIB_PARAM), required: ['kaufpreis', 'nettokaltmiete_monat'], additionalProperties: false },
+    ausgabe: schema({ id: S, felder: { type: 'object' }, link: S }) },
+  { name: 'quickcheck_zuordnen', stufe: 'schreiben', fn: quickcheck_zuordnen, titel: 'Quick-Check einem Objekt zuordnen',
+    beschreibung: 'Überträgt die Eingaben eines Quick-Checks auf ein bestehendes Objekt (über felder_aendern: belegte Felder werden zurückgemeldet statt überschrieben, '
+      + 'mit Rückfrage).',
+    parameter: { type: 'object', properties: Object.assign({ id: OBJEKT_ID }, QC_PARAMETER.properties, QC_SCHREIB_PARAM), required: ['id'], additionalProperties: false },
+    ausgabe: schema({ felder: { type: 'object' }, link: S }) }
+];
+const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_detail: true, quickcheck_auswertung: true };
+
+/* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
+function istVisuell(name) { return !!WERKZEUGE.find((w) => w.name === name); }
+
+/** tools/list: outputSchema und _meta.ui an die eigenen Einträge (die Liste baut mcpWerkzeuge.liste()). */
+function listeErgaenzen(tools) {
+  return (tools || []).map((t) => {
+    const w = WERKZEUGE.find((x) => x.name === t.name);
+    if (!w) return t;
+    const aus = Object.assign({}, t, { outputSchema: w.ausgabe });
+    if (MIT_ANSICHT[w.name]) aus._meta = { ui: { resourceUri: UI_URI, visibility: ['model', 'app'] }, 'openai/outputTemplate': UI_URI };
+    else aus._meta = { ui: { visibility: ['model', 'app'] } };
+    if (w.stufe === 'schreiben') aus.annotations = Object.assign({}, t.annotations, { readOnlyHint: false, destructiveHint: w.name === 'quickcheck_zuordnen', idempotentHint: false });
+    return aus;
+  });
+}
+
+const RESSOURCEN = [{ uri: UI_URI, name: 'dealpilot-auswertung', title: 'DealPilot Auswertung', mimeType: UI_MIME,
+  description: 'Ansicht für Steckbrief, Vergleich, Score und Quick-Check im DealPilot-Design (MCP App).' }];
+let _html = null;
+function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function ressourceLesen(uri) {
+  if (uri !== UI_URI) return null;
+  return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(),
+    _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };
+}
+
+/* ── Text (Markdown) aus dem pseudonymisierten Ergebnis ───────────────── */
+function _tab(kopf, zeilen) {
+  return '| ' + kopf.map(zelle).join(' | ') + ' |\n|' + kopf.map(() => '---').join('|') + '|\n' + zeilen.map((z) => '| ' + z.map(zelle).join(' | ') + ' |').join('\n');
+}
+const _st = (p, s) => (p == null ? 'nicht gerechnet' : Math.round(p) + (s ? ' ' + s.wort : ''));
+function _scoreMd(sc) {
+  const t = [];
+  t.push(_tab(['Score', 'Punkte', 'Stufe'], [['DealPilot-Score', sc.dealscore.punkte == null ? 'nicht gespeichert' : Math.round(sc.dealscore.punkte), sc.dealscore.stufe ? sc.dealscore.stufe.wort : ''],
+    ['Investor Deal Score', sc.investor_deal_score.gerechnet && sc.investor_deal_score.punkte != null ? Math.round(sc.investor_deal_score.punkte) : 'nicht gerechnet',
+      sc.investor_deal_score.stufe && sc.investor_deal_score.gerechnet ? sc.investor_deal_score.stufe.wort : '']]));
+  if (sc.dealscore.teilscores) t.push('**Teilscores DealPilot-Score**' + (sc.dealscore.profil ? ' (Profil ' + sc.dealscore.profil + ')' : '') + '\n\n'
+    + _tab(['Teilscore', 'Punkte', 'Gewicht', 'Grundlage'], sc.dealscore.teilscores.map((x) => [x.name, x.punkte == null ? 'entfällt' : String(x.punkte).replace('.', ','), x.gewicht + ' %', x.grundlage || ''])));
+  if (sc.investor_deal_score.kategorien) {
+    t.push('**Investor Deal Score je Kategorie**\n\n' + _tab(['Kategorie', 'Punkte', 'Stufe'], sc.investor_deal_score.kategorien.map((c) => [c.name, c.punkte == null ? '' : Math.round(c.punkte), c.stufe ? c.stufe.wort : ''])));
+    t.push(_tab(['Kategorie', 'Kennzahl', 'Wert', 'Punkte', 'Gewicht'], [].concat.apply([], sc.investor_deal_score.kategorien.map((c) => c.kennzahlen.map((k) =>
+      [c.name, k.name, k.wert == null ? '' : String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : ''), k.punkte == null ? '' : Math.round(k.punkte), k.gewicht == null ? '' : k.gewicht + ' %'])))));
+  }
+  if (sc.empfehlung) t.push('**Empfehlung:** ' + sc.empfehlung + (sc.empfehlung_text ? '. ' + sc.empfehlung_text : ''));
+  if (sc.begruendungen && sc.begruendungen.length) t.push('**Begründungen**\n' + sc.begruendungen.map((b) => '- ' + b).join('\n'));
+  if (sc.optimierung) t.push('**Größter Hebel**\n' + sc.optimierung.map((o) => '- ' + o.name + ': bis zu ' + String(o.wirkung_auf_score).replace('.', ',') + ' Punkte').join('\n'));
+  return t.join('\n\n');
+}
+function markdown(e) {
+  if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
+  if (e.art === 'steckbrief') {
+    const o = e.objekt, kz = e.kennzahlen;
+    const w = (x, f) => (x && x.wert != null ? f(x.wert) + (x.quelle === 'Kern' ? ' (Kern)' : '') : 'nicht hinterlegt');
+    return '## ' + o.bezeichnung + '\n' + o.adresse + ' · ' + (o.objektart || 'Objektart offen') + ' · ' + (o.status_text || '') + (o.objektnummer ? ' · Nr. ' + o.objektnummer : '') + '\n\n'
+      + _tab(['Eckdaten', 'Wert'], [['Kaufpreis', eur(e.kauf.kaufpreis)], ['Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'nicht hinterlegt'],
+        ['Einheiten', o.einheiten || 'nicht hinterlegt'], ['Baujahr', o.baujahr || 'nicht hinterlegt'], ['Kaufpreis je m²', eur(e.kauf.kaufpreis_je_m2)],
+        ['Ist-Miete (kalt)', eur(e.miete.ist_monat) + ' im Monat' + (e.miete.ist_je_m2 ? ', ' + z2(e.miete.ist_je_m2) + ' €/m²' : '')],
+        ['Soll-Miete', e.miete.soll_monat != null ? eur(e.miete.soll_monat) + ' im Monat' + (e.miete.soll_ab ? ' ab ' + e.miete.soll_ab : '') : 'nicht hinterlegt'],
+        ['Zielbild-Miete', e.miete.zielbild_monat != null ? eur(e.miete.zielbild_monat) + ' im Monat' : 'nicht hinterlegt'],
+        ['Vergleichsmiete', e.miete.vergleichsmiete_je_m2 != null ? z2(e.miete.vergleichsmiete_je_m2) + ' €/m² (' + e.miete.vergleichsmiete_quelle + ')' : 'nicht hinterlegt']]) + '\n\n'
+      + _tab(['Kennzahl', 'Wert'], [['Bruttorendite', w(kz.bruttorendite_pct, pct)], ['Nettorendite', w(kz.nettorendite_pct, pct)],
+        ['Cashflow vor Steuer', w(kz.cashflow_vor_steuer_jahr, eur) + ' im Jahr'], ['Cashflow nach Steuer', w(kz.cashflow_nach_steuer_jahr, eur) + ' im Jahr'],
+        ['DSCR', w(kz.dscr, z2)], ['LTV', w(kz.ltv_pct, pct)], ['Darlehen', eur(e.finanzierung.darlehen)],
+        ['Restschuld Ende Zinsbindung', e.finanzierung.restschuld_bindungsende != null ? eur(e.finanzierung.restschuld_bindungsende) + (e.finanzierung.bindung_ende ? ' (' + e.finanzierung.bindung_ende + ')' : '') : 'nicht hinterlegt']]) + '\n\n'
+      + _scoreMd(e.scores) + '\n\n'
+      + (e.chancen.length ? '**Chancen**\n' + e.chancen.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
+      + (e.risiken.length ? '**Risiken**\n' + e.risiken.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
+      + '**Dokumente:** ' + e.dokumente.anzahl + ' in der Ablage' + (e.dokumente.ordner.length ? ' (' + e.dokumente.ordner.map((x) => x.ordner + ' ' + x.anzahl).join(', ') + ')' : '')
+      + ', ' + e.dokumente.ausgewertet + ' ausgewertet\n\n[In DealPilot öffnen](' + e.link + ')';
+  }
+  if (e.art === 'vergleich') {
+    const kopf = ['Kennzahl'].concat(e.objekte.map((o) => o.objektnummer || o.adresse));
+    const zeile = (name, f) => [name].concat(e.objekte.map(f));
+    return '## Objektvergleich\n\n' + _tab(kopf, [zeile('Adresse', (o) => o.adresse), zeile('Objektart', (o) => o.objektart || ''), zeile('Status', (o) => o.status_text || ''),
+      zeile('Kaufpreis', (o) => eur(o.kaufpreis)), zeile('€/m²', (o) => eur(o.kaufpreis_je_m2)), zeile('Ist-Miete im Monat', (o) => eur(o.ist_miete_monat)),
+      zeile('Bruttorendite', (o) => pct(o.bruttorendite_pct)), zeile('Nettorendite', (o) => pct(o.nettorendite_pct)),
+      zeile('Cashflow vor Steuer im Jahr', (o) => eur(o.cashflow_vor_steuer_jahr)), zeile('DSCR', (o) => z2(o.dscr)), zeile('LTV', (o) => pct(o.ltv_pct)),
+      zeile('DealPilot-Score', (o) => _st(o.dealscore, o.dealscore_stufe)), zeile('Investor Deal Score', (o) => _st(o.investor_deal_score, o.investor_stufe))]);
+  }
+  if (e.art === 'score') return '## Bewertung ' + e.adresse + '\n\n' + _scoreMd(e) + '\n\n[Tab Bewertung öffnen](' + e.link + ')';
+  if (e.art === 'quickcheck') {
+    const w = e.wirtschaftlichkeit, f = e.finanzierung, c = e.cashflow;
+    return '## Quick-Check\n\n' + _tab(['Wirtschaftlichkeit', 'Wert'], [['Kaufpreis', eur(w.kaufpreis)], ['Kaufnebenkosten', eur(w.nebenkosten) + (w.nebenkosten_vollstaendig ? '' : ' (unvollständig)')],
+      ['Gesamtinvestition', eur(w.gesamtinvestition)], ['Jahreskaltmiete', eur(w.jahreskaltmiete)], ['Faktor', z2(w.faktor)],
+      ['Bruttorendite', pct(e.rendite.bruttorendite_pct)], ['Nettorendite', pct(e.rendite.nettorendite_pct)],
+      ['Cashflow vor Steuer', eur(c.vor_steuer_monat) + ' im Monat'], ['Darlehen', eur(f.darlehen)], ['Eigenkapital', eur(f.eigenkapital)],
+      ['Kapitaldienst', eur(f.kapitaldienst_jahr) + ' im Jahr'], ['DSCR', z2(f.dscr)], ['LTV', pct(f.ltv_pct)],
+      ['Nicht umlagefähige Kosten', eur(e.laufende_kosten.nicht_umlagefaehig_jahr) + ' im Jahr']]) + '\n\n'
+      + '**Score:** ' + (e.score.punkte == null ? 'nicht gerechnet, es fehlt ' + (e.score.fehlt || []).join(', ') : Math.round(e.score.punkte) + ' ' + (e.score.stufe ? e.score.stufe.wort : '')) + '\n\n'
+      + (e.score.teilscores.length ? _tab(['Teilscore', 'Punkte', 'Gewicht'], e.score.teilscores.map((x) => [x.name, x.punkte == null ? 'entfällt' : String(x.punkte).replace('.', ','), x.gewicht + ' %'])) + '\n\n' : '')
+      + (e.empfehlung.urteil ? '**Empfehlung:** ' + e.empfehlung.urteil + '. ' + (e.empfehlung.text || '') + (e.empfehlung.zielpreis ? ' Zielpreis ' + eur(e.empfehlung.zielpreis) + '.' : '') + '\n\n' : '')
+      + (e.chancen_risiken.length ? '**Einschätzung**\n' + e.chancen_risiken.map((x) => '- ' + x).join('\n') + '\n\n' : '')
+      + (e.annahmen.length ? '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') : '');
+  }
+  return e.hinweis || '';
+}
+
+/** Antwort für tools/call: Markdown + JSON als Text, structuredContent, Foto nur in _meta (für die Ansicht). */
+function antwort(name, erg, ctx) {
+  const e = erg && typeof erg === 'object' ? erg : { ok: false, art: 'aktion', hinweis: String(erg) };
+  if (!e.art) e.art = 'aktion';
+  if (typeof e.ok !== 'boolean') e.ok = e.ok !== false && !e.fehler;
+  let json;
+  try { json = JSON.stringify(e); } catch (x) { json = '{}'; }
+  if (json.length > 60000) json = json.slice(0, 60000) + ' … (gekürzt)';
+  const res = { content: [{ type: 'text', text: markdown(e) }, { type: 'text', text: json }], structuredContent: e, isError: false };
+  const foto = ctx && ctx.uiMeta && ctx.uiMeta.foto;
+  if (foto && MIT_ANSICHT[name]) res._meta = { 'dealpilot/foto': foto };
+  return res;
+}
+
+module.exports = { WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };

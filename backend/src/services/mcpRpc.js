@@ -13,6 +13,7 @@ const werkzeuge = require('./mcpWerkzeuge');
 const rechte = require('./mcpRechte');
 const hub = require('./mcpHub');
 const schwaerzen = require('./mcpSchwaerzen');
+const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_VERSION = '5990';
@@ -132,7 +133,7 @@ async function bearbeiten(msg, z, b) {
       const v = VERSIONEN.indexOf(p.protocolVersion) >= 0 ? p.protocolVersion : VERSIONEN[0];
       let k;
       try { k = await konto(z); } catch (e) { k = { dp: rechte.bereiche(z.role, {}), hub: { stand: 'fehler', tools: [] } }; }
-      return { jsonrpc: '2.0', id: id, result: { protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } },
+      return { jsonrpc: '2.0', id: id, result: { protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, extensions: { 'io.modelcontextprotocol/ui': {} }, prompts: { listChanged: false } },
         serverInfo: { name: 'DealPilot', title: 'DealPilot', version: SERVER_VERSION, websiteUrl: WEBSEITE, icons: _icons(b) },
         instructions: _anleitung(k, z) } };
     }
@@ -140,11 +141,13 @@ async function bearbeiten(msg, z, b) {
     case 'tools/list': {
       const k = await konto(z);
       const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
-      return { jsonrpc: '2.0', id: id, result: { tools: eigene.concat(hub.fuerListe(k.hub)) } };
+      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(hub.fuerListe(k.hub)) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b }) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat(await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
+      const vr = visuell.ressourceLesen(p.uri);   /* v5970 · Ansicht ui://dealpilot/… */
+      if (vr) return { jsonrpc: '2.0', id: id, result: vr };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
@@ -211,6 +214,7 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
     const md = erg._darstellung.markdown; const roh = Object.assign({}, erg); delete roh._darstellung;
     return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: md }, { type: 'text', text: _json(roh) }], structuredContent: roh, isError: !!r.fehler } };
   }
+  if (visuell.istVisuell(name)) return { jsonrpc: '2.0', id: id, result: Object.assign(visuell.antwort(name, erg, r.ctx), { isError: !!r.fehler }) };   /* v5970 */
   return _textErgebnis(id, _json(erg), r.fehler);
 }
 
