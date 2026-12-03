@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Mit Claude verbinden · DealPilot</title>
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
-<!-- v5860 · DealPilot für Claude (MCP-Connector): Zustimmung zur Verbindung. Kommt von /oauth2/authorize (routes/mcpServer.js)
+<!-- v5900 · Logo (dp-pwa-192, vorher das breite Rahmenlogo in 44x44 gestaucht), Hub-Hinweis, Pseudonymisierung, Kontakt.
+     v5860 · DealPilot für Claude (MCP-Connector): Zustimmung zur Verbindung. Kommt von /oauth2/authorize (routes/mcpServer.js)
      mit #a=<Anfrage>. Liest die Sitzung der App (ji_token, gleicher Ursprung), fragt /api/v1/mcp-zugaenge und leitet nach der
      Entscheidung zu Claude zurück. Ohne Sitzung: Anmeldung in einem zweiten Tab, diese Seite wartet darauf. -->
 <style>
@@ -17,7 +18,11 @@
   .karte { width: 100%; max-width: 480px; background: #0f0e0c; border: 1px solid rgba(201,168,76,.35); border-radius: 18px;
     padding: 28px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
   .kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .kopf img { width: 44px; height: 44px; border-radius: 10px; }
+  .kopf img { width: 44px; height: 44px; border-radius: 10px; flex: 0 0 auto; }
+  .schutz { background: rgba(63,165,108,.08); border: 1px solid rgba(63,165,108,.35); border-radius: 12px; padding: 10px 14px; margin: 0 0 16px; font-size: 13.5px; color: #d8d4ca; }
+  .hub { background: var(--wl-gold-bg, rgba(201,168,76,.08)); border: 1px solid rgba(201,168,76,.25); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: 13.5px; color: #d8d4ca; }
+  .hub b { color: var(--gold-hi); }
+  a { color: var(--gold-hi); }
   .kopf b { font: 600 20px/1.2 'Space Grotesk', Inter, sans-serif; letter-spacing: .01em; }
   .kopf small { display: block; font: 500 11px/1.4 'JetBrains Mono', monospace; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
   h1 { font: 600 22px/1.3 'Space Grotesk', Inter, sans-serif; margin: 6px 0 10px; }
@@ -39,7 +44,7 @@
 </head>
 <body>
 <main class="karte" aria-live="polite">
-  <div class="kopf"><img src="assets/dealpilot-logo-rahmen.png" alt=""><div><small>DealPilot für Claude</small><b>DealPilot</b></div></div>
+  <div class="kopf"><img src="assets/dp-pwa-192.png" alt="DealPilot"><div><small>DealPilot für Claude</small><b>DealPilot</b></div></div>
 
   <section id="s-laden"><p>Einen Moment bitte …</p></section>
 
@@ -55,11 +60,13 @@
     <div class="konto">Konto: <span id="t-konto"></span></div>
     <p>Claude darf dann:</p>
     <ul id="t-darf"></ul>
+    <p class="hub" id="t-hub" hidden><b>Zusätzlich: <span id="t-hub-name"></span>-Daten deiner Firma</b> (Termine, Aufgaben, Mails, Ablage). Personenbezogene Daten in Dokumenten und Mails werden vor der Übergabe an Claude durch Platzhalter ersetzt.</p>
+    <p class="schutz" id="t-schutz">Personenbezogene Daten werden vor der Übergabe an Claude durch Platzhalter ersetzt und erst beim Ausführen in DealPilot bzw. im Hub wieder eingesetzt.</p>
     <div class="knoepfe">
       <button type="button" class="gold" id="k-erlauben">Zugriff erlauben</button>
       <button type="button" class="leer" id="k-ablehnen">Ablehnen</button>
     </div>
-    <p class="klein">Rückleitung an <span id="t-ziel"></span>. Die Verbindung kannst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ trennen. Was Claude abfragt, geht an Anthropic und wird dort unter deinem Claude-Konto verarbeitet.</p>
+    <p class="klein">Rückleitung an <span id="t-ziel"></span>. Die Verbindung kannst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ trennen. Was Claude abfragt, geht an Anthropic und wird dort unter deinem Claude-Konto verarbeitet. Fragen: <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a></p>
   </section>
 
   <section id="s-meldung" hidden><h1 id="t-meldung-kopf"></h1><p id="t-meldung"></p></section>
@@ -101,10 +108,13 @@
       document.getElementById('t-ziel').textContent = j.rueckleitung || '';
       var ul = document.getElementById('t-darf'); ul.textContent = '';
       (j.darf || []).forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      var hub = document.getElementById('t-hub');
+      if (j.hub && j.hub.name) { document.getElementById('t-hub-name').textContent = j.hub.name; hub.hidden = false; } else { hub.hidden = true; }
+      if (j.schwaerzen) document.getElementById('t-schutz').textContent = j.schwaerzen;
       zeig('s-frage');
     }).catch(function (e) {
       if (e.status === 401) return aufAnmeldungWarten();
-      if (e.status === 403 && e.code === 'vorschau') return meldung('Noch nicht freigeschaltet', 'DealPilot für Claude ist für dein Konto noch nicht freigeschaltet. Bitte wende dich an DealPilot.', 'fehler');
+      if (e.status === 403 && e.code === 'vorschau') return meldung('Noch nicht freigeschaltet', 'DealPilot für Claude ist für dein Konto noch nicht freigeschaltet. Bitte wende dich an info@dealpilot.immo.', 'fehler');
       meldung('Das hat nicht geklappt', e.message, 'fehler');
     });
   }

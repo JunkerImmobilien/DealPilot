@@ -46,7 +46,16 @@ const B = (p) => path.join(WURZEL, 'backend', 'src', p);
 const W = require(B('services/mcpWerkzeuge.js'));
 const Z = require(B('services/mcpZugang.js'));
 const BOT = require(B('services/agentWerkzeuge.js'));
-const S = { _bearbeiten: require(B('services/mcpRpc.js')).bearbeiten };
+const RPC = require(B('services/mcpRpc.js'));
+const S = { _bearbeiten: RPC.bearbeiten };
+const HUB = require(B('services/mcpHub.js'));
+const RECHTE = require(B('services/mcpRechte.js'));
+const SW = require(B('services/mcpSchwaerzen.js'));
+/* v5900 · Plan je Prüfkonto (statt Datenbank): Merkmale wie Migration 140 */
+const ALLE = { mcp_lesen: true, mcp_schreiben: true, mcp_pdf: true };
+const PLAENE = { u1: { plan_id: 'pro', plan_features: ALLE } };
+RPC._setzePlanLeser(async (uid) => PLAENE[uid] || { plan_id: 'free', plan_features: { mcp_lesen: false, mcp_schreiben: false, mcp_pdf: false } });
+delete process.env.HUB_MCP_SECRET; delete process.env.MCP_HUB_MIN_PLAN;
 
 console.log('A  Werkzeugliste (services/mcpWerkzeuge.js gegen agentWerkzeuge.js)');
 function listePruefen(tools, bot, still) {
@@ -125,9 +134,11 @@ ok(W.downloadHolen('erfunden') === null, 'erfundener Link liefert nichts');
 console.log('A  JSON-RPC (services/mcpRpc.js)');
 const z0 = { user_id: 'u1', zugang_id: 1, zustand: {} };
 const ini = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer' } } }, z0, 'https://x');
-ok(ini && ini.result && ini.result.protocolVersion === '2025-06-18' && ini.result.capabilities.tools && ini.result.serverInfo.name === 'dealpilot', 'initialize: Version, Werkzeuge, Servername');
+ok(ini && ini.result && ini.result.protocolVersion === '2025-06-18' && ini.result.capabilities.tools && ini.result.serverInfo.name === 'DealPilot' && ini.result.serverInfo.title === 'DealPilot', 'initialize: Version, Werkzeuge, Servername DealPilot');
+{ const si = ini.result.serverInfo; ok(si.websiteUrl === 'https://dealpilot.immo' && Array.isArray(si.icons) && si.icons.length >= 2 && si.icons.every((i) => /^https:\/\/x\/assets\/dp-pwa-\d+\.png$/.test(i.src) && i.mimeType === 'image/png' && Array.isArray(i.sizes)), 'initialize: websiteUrl und Logo (icons 192/512, PNG, MCP 2025-11-25)'); }
+ok(/info@dealpilot\.immo/.test(ini.result.instructions) && /\[Name 1\]/.test(ini.result.instructions), 'initialize: Kontakt info@dealpilot.immo und Platzhalter-Regel in den Instruktionen');
 const ini2 = await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, z0, 'https://x');
-ok(ini2.result.protocolVersion === '2025-06-18', 'unbekannte Protokollversion: Server nennt seine');
+ok(ini2.result.protocolVersion === RPC.VERSIONEN[0], 'unbekannte Protokollversion: Server nennt seine (' + RPC.VERSIONEN[0] + ')');
 const tl = await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, z0, 'https://x');
 ok(tl.result && Array.isArray(tl.result.tools) && tl.result.tools.length === echt.length, 'tools/list liefert ' + echt.length + ' Werkzeuge');
 const um = await S._bearbeiten({ jsonrpc: '2.0', id: 4, method: 'gibt/es/nicht' }, z0, 'https://x');
@@ -151,6 +162,165 @@ ok(idx.indexOf("app.use(require('./routes/mcpServer'))") < idx.indexOf('app.use(
 const srv = fs.readFileSync(B('routes/mcpServer.js'), 'utf8');
 ok(/vorschau\.darf\([^)]*'mcp'\)/.test(srv) && srv.indexOf("vorschau.darf") < srv.indexOf('rateOk(z.zugang_id)'), '/mcp fragt die Vorschau vor jeder Arbeit');
 ok(/WWW-Authenticate/.test(srv) && /resource_metadata=/.test(srv), '401 mit WWW-Authenticate und resource_metadata');
+
+
+/* ── A · v5900 Rechte und Hub (nachgebauter Hub auf 127.0.0.1, nie der echte) ── */
+console.log('A  Rechte je Plan-Merkmal (services/mcpRechte.js)');
+ok(RECHTE.darf('objekte_liste', 'lesen', { lesen: true }) && !RECHTE.darf('objekte_liste', 'lesen', { lesen: false }), 'Lesen nur mit mcp_lesen');
+ok(!RECHTE.darf('felder_aendern', 'schreiben', { lesen: true, schreiben: false }) && RECHTE.darf('felder_aendern', 'schreiben', { schreiben: true }), 'Schreiben nur mit mcp_schreiben');
+ok(!RECHTE.darf('pdf_erstellen', 'lesen', { lesen: true, pdf: false }) && RECHTE.darf('pdf_erstellen', 'lesen', { pdf: true }), 'PDF nur mit mcp_pdf');
+ok(RECHTE.darf('hilfe_suchen', 'lesen', {}) && RECHTE.darf('pakete_und_preise', 'lesen', {}), 'Hilfe und Pakete immer');
+ok(RECHTE.bereiche('admin', {}).lesen && !RECHTE.bereiche('user', { vivi: true }).lesen, 'Admin alles, unbekanntes Merkmal = false');
+const mig = fs.readFileSync(path.join(WURZEL, 'backend/migrations/140_mcp_rechte.sql'), 'utf8');
+ok(/mcp_lesen": true, "mcp_schreiben": true, "mcp_pdf": true[^;]*'starter', 'investor', 'pro', 'partner'/.test(mig) && /mcp_lesen": false[^;]*'free'/.test(mig), 'Migration 140: bezahlte Pakete alle drei Merkmale, Free keins');
+ok(!/'investor'|'pro'|'starter'|'partner'/.test(fs.readFileSync(B('services/mcpRechte.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'mcpRechte.js führt keine Plannamen');
+const hubSrc = fs.readFileSync(B('services/mcpHub.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+ok(!/Makler-Hub/.test(hubSrc) && !/Makler-Hub/.test(fs.readFileSync(B('services/mcpRpc.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'kein Produktname „Makler-Hub“ fest im Code (Name kommt vom Hub, Rückfall „Hub“)');
+ok(!/console\.(log|error)\([^)]*secret/i.test(hubSrc), 'Secret wird nie ausgegeben');
+
+console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
+{
+  const http = await import('node:http');
+  const crypto = await import('node:crypto');
+  const GEHEIM = 'pruefer-nur-lokal-' + crypto.randomBytes(8).toString('hex');
+  const PAULA = 'Paula Muster', MAIL = 'paula.muster@example.test';
+  const roh = (name, ro, extra) => Object.assign({ name: name, description: 'Werkzeug ' + name, inputSchema: { type: 'object', properties: { text: { type: 'string' } } },
+    annotations: { readOnlyHint: ro, destructiveHint: false, openWorldHint: !ro } }, extra || {});
+  const PRODUKT = { schluessel: 'makler-hub', name: 'Makler-Hub', linien: [{ id: 'makler', name: 'Makler' }] };
+  const HUB_LISTE = { 'u-hub': [roh('mails_suchen', true), roh('mail_entwerfen', false), roh('entwurf_senden', false), roh('ablage_suchen', true), roh('nur_pro', false)],
+    'u-beide': [roh('mails_suchen', true), roh('termine', true), roh('aufgabe_anlegen', false)],
+    'u-klein': [roh('termine', true)], 'u-leer': [] };
+  const LINIEN = { 'u-klein': { schluessel: 'privat-hub', name: 'Privat-Hub', linien: [{ id: 'privat', name: 'Privat' }] } };
+  const log = []; let langsam = false;
+  const srv = http.createServer((req, res) => {
+    let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => {
+      const zeit = req.headers['x-dp-zeit'], sig = req.headers['x-dp-signatur'];
+      const soll = crypto.createHmac('sha256', GEHEIM).update(zeit + '.' + b).digest('hex');
+      const sigOk = typeof sig === 'string' && sig.length === soll.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(soll)) && Math.abs(Date.now() / 1000 - Number(zeit)) <= 300;
+      let j = {}; try { j = JSON.parse(b); } catch (e) { res.writeHead(400); return res.end('{}'); }
+      log.push({ sigOk, j });
+      const send = (st, x) => { res.writeHead(st, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(x)); };
+      if (!sigOk) return send(401, { error: 'signatur' });
+      const u = j.dealpilotUserId;
+      if (u === 'u-503') return send(503, { error: 'secret fehlt' });
+      if (u === 'u-langsam' || langsam) return setTimeout(() => send(200, { tools: [roh('spaet', true)] }), 1500);
+      if (!HUB_LISTE[u]) return send(404, { error: 'nicht verknüpft' });
+      if (j.method === 'tools/list') return send(200, { tools: HUB_LISTE[u], produkt: LINIEN[u] || PRODUKT });
+      const p = j.params || {};
+      if (p.name === 'nur_pro') return send(200, { content: [{ type: 'text', text: 'Dieses Werkzeug ist in deinem Abo nicht enthalten.' }], isError: true });
+      if (p.name === 'mails_suchen') return send(200, { content: [{ type: 'text', text: JSON.stringify({ mails: [{ id: 'm_1', von: { name: PAULA, email: MAIL }, betreff: 'Besichtigung', text: 'Hallo Herr Erik Beispiel, Tel. 0521 1234567, Ahornweg 12, 12345 Musterstadt. Kaufpreis 480.000 €.' }] }) }], isError: false });
+      if (p.name === 'mail_entwerfen') return send(200, { content: [{ type: 'text', text: 'Entwurf an ' + ((p.arguments || {}).an || '') + ':\n' + ((p.arguments || {}).text || '') + '\nEntwurf-ID für entwurf_senden: n_0521123456Xy' }], isError: false });
+      return send(200, { content: [{ type: 'text', text: 'ok ' + p.name }], isError: false });
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  process.env.MAKLERHUB_MCP_URL = 'http://127.0.0.1:' + srv.address().port + '/api/v1/dealpilot/mcp';
+  process.env.HUB_MCP_SECRET = GEHEIM;
+  HUB._setzeZeit(800);
+  PLAENE['u-dp'] = { plan_id: 'investor', plan_features: ALLE };
+  PLAENE['u-beide'] = { plan_id: 'pro', plan_features: ALLE };
+  PLAENE['u-hub'] = { plan_id: 'free', plan_features: { mcp_lesen: false } };
+  const zz = (uid, zid) => ({ user_id: uid, zugang_id: zid || 9, role: 'user', zustand: {} });
+  const liste = async (uid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zz(uid), 'https://x')).result.tools;
+  const ruf = async (uid, name, args, zid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: name, arguments: args || {} } }, zz(uid, zid), 'https://x')).result;
+  const namen = (l) => l.map((t) => t.name);
+  const dpZahl = W.liste().length;
+
+  /* nur DealPilot: 404 vom Hub */
+  const lDp = await liste('u-dp');
+  ok(lDp.length === dpZahl && !lDp.some((t) => /^hub_/.test(t.name)), 'nur DealPilot (Hub 404): alle ' + dpZahl + ' DealPilot-Werkzeuge, kein hub_');
+  ok(log.length && log[log.length - 1].sigOk && log[log.length - 1].j.dealpilotUserId === 'u-dp' && log[log.length - 1].j.method === 'tools/list', 'Signatur HMAC-SHA256 über Zeit.Rohrumpf vom Hub angenommen, dealpilotUserId als String');
+  const iniDp = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, zz('u-dp'), 'https://x');
+  ok(/nicht verknüpft/.test(iniDp.result.instructions) && /DealPilot \(/.test(iniDp.result.instructions), 'Instruktionen nur DealPilot: Bereich DealPilot, Hub nicht verknüpft mit Weg');
+
+  /* nur Hub */
+  const lHub = await liste('u-hub');
+  ok(namen(lHub).filter((x) => !/^hub_/.test(x)).sort().join(',') === 'hilfe_suchen,pakete_und_preise', 'nur Hub (Free): von DealPilot nur hilfe_suchen und pakete_und_preise');
+  ok(lHub.filter((t) => /^hub_/.test(t.name)).length === 5 && lHub.every((t) => !/^hub_/.test(t.name) || /^Makler-Hub: /.test(t.description)), 'nur Hub: 5 hub_-Werkzeuge, Beschreibung mit Produktname aus dem Hub-Feld produkt');
+  const emRo = lHub.find((t) => t.name === 'hub_mail_entwerfen'), suRo = lHub.find((t) => t.name === 'hub_mails_suchen');
+  ok(emRo.annotations.readOnlyHint === false && suRo.annotations.readOnlyHint === true, 'Annotations des Hubs übernommen (readOnlyHint)');
+  const iniHub = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, zz('u-hub'), 'https://x');
+  ok(/Makler-Hub \(Makler\)/.test(iniHub.result.instructions) && /DealPilot-Paket/.test(iniHub.result.instructions) && !/\d+\s*€/.test(iniHub.result.instructions), 'Instruktionen nur Hub: Hub mit Linie, Weg zum DealPilot-Paket, kein Preis');
+  const gesperrt = await ruf('u-hub', 'objekte_liste', {});
+  ok(gesperrt.isError && /DealPilot-Paket/.test(gesperrt.content[0].text), 'nur Hub: objekte_liste beim Aufruf gesperrt (Prüfung je Aufruf)');
+
+  /* beides, und Hub-Linie mit kleinerer Liste, und leere Liste */
+  const lBeide = await liste('u-beide');
+  ok(lBeide.length === dpZahl + 3, 'beides: DealPilot-Werkzeuge plus 3 hub_-Werkzeuge');
+  const lKlein = await liste('u-klein');
+  ok(namen(lKlein).filter((x) => /^hub_/.test(x)).join(',') === 'hub_termine' && /^Privat-Hub: /.test(lKlein.find((t) => t.name === 'hub_termine').description), 'Hub-Linie Privat mit kleinerer Liste: nur hub_termine, Name „Privat-Hub“');
+  ok(!(await liste('u-leer')).some((t) => /^hub_/.test(t.name)), 'gesperrte Firma (leere Liste): keine hub_-Werkzeuge');
+  ok(!(await liste('u-keins')).length || (await liste('u-keins')).every((t) => ['hilfe_suchen', 'pakete_und_preise'].indexOf(t.name) >= 0), 'keins (Free, Hub 404): nur Hilfe und Pakete');
+
+  /* Pseudonymisierung der Hub-Antwort und Rücktausch */
+  const r1 = await ruf('u-hub', 'hub_mails_suchen', { text: 'Besichtigung' });
+  const t1 = r1.content[0].text;
+  ok(!r1.isError && t1.indexOf(PAULA) < 0 && t1.indexOf(MAIL) < 0 && t1.indexOf('Erik Beispiel') < 0 && t1.indexOf('0521 1234567') < 0 && t1.indexOf('Ahornweg 12') < 0, 'hub_mails_suchen: Name, Mail, Telefon, Anschrift ersetzt');
+  ok(t1.indexOf('480.000 €') >= 0 && t1.indexOf('m_1') >= 0 && t1.indexOf('Besichtigung') >= 0, 'hub_mails_suchen: Betrag, Mail-id und Betreff bleiben');
+  const pPaula = JSON.parse(t1).mails[0].von.name, pMail = JSON.parse(t1).mails[0].von.email;
+  const vorher = log.length;
+  const r2 = await ruf('u-hub', 'hub_mail_entwerfen', { an: pMail, text: 'Hallo ' + pPaula + ', der Termin passt.' });
+  const gesendet = log.slice(vorher).find((x) => x.j.method === 'tools/call');
+  ok(!!gesendet && gesendet.j.params.arguments.text === 'Hallo ' + PAULA + ', der Termin passt.' && gesendet.j.params.arguments.an === MAIL && gesendet.j.params.name === 'mail_entwerfen',
+    'Rücktausch: „Hallo ' + pPaula + '“ kommt beim Hub als „Hallo Paula Muster“ an, Name ohne Vorsilbe');
+  ok(!r2.isError && r2.content[0].text.indexOf(PAULA) < 0 && r2.content[0].text.indexOf(pPaula) >= 0, 'Entwurf in der Antwort wieder pseudonymisiert, mit derselben Zuordnung');
+  ok(/Entwurf-ID für entwurf_senden: n_0521123456Xy$/.test(r2.content[0].text), 'Entwurf-ID-Zeile unverändert (n_0521123456Xy nicht als Telefon gelesen)');
+  const v3 = log.length;
+  const r3 = await ruf('u-hub', 'hub_entwurf_senden', { entwurf_id: 'n_0521123456Xy', text: 'Hallo [Name 77]' });
+  ok(r3.isError && /\[Name 77\] ist nicht mehr zuzuordnen/.test(r3.content[0].text) && log.length === v3, 'unbekannter Platzhalter: abgewiesen, Hub nicht gerufen');
+  SW._altern('u-hub', 9, SW.RUHE_MS + 1000);
+  const v4 = log.length;
+  const r4 = await ruf('u-hub', 'hub_mail_entwerfen', { text: 'Hallo ' + pPaula });
+  ok(r4.isError && /nicht mehr zuzuordnen/.test(r4.content[0].text) && log.length === v4, 'abgelaufene Zuordnung (2 h): abgewiesen, Hub nicht gerufen');
+  const r5 = await ruf('u-hub', 'hub_nur_pro', {});
+  ok(r5.isError && /nicht enthalten/.test(r5.content[0].text), 'nicht erlaubtes Werkzeug: isError des Hubs kommt durch');
+  const v6 = log.length;
+  const r6 = await ruf('u-hub', 'hub_gibt_es_nicht', {});
+  ok(r6.isError && log.slice(v6).every((x) => x.j.method === 'tools/list'), 'Werkzeug nicht in der Liste des Kontos: abgewiesen ohne tools/call');
+
+  /* Abo-Wechsel nach Ablauf des Zwischenspeichers */
+  HUB_LISTE['u-beide'] = [roh('termine', true)];
+  ok((await liste('u-beide')).filter((t) => /^hub_/.test(t.name)).length === 3, 'Abo-Wechsel im Hub: innerhalb von 5 Minuten noch die alte Liste (Zwischenspeicher)');
+  HUB._altern('u-beide', HUB.LISTE_MS + 1000);
+  ok((await liste('u-beide')).filter((t) => /^hub_/.test(t.name)).length === 1, 'Abo-Wechsel im Hub: nach Ablauf des Zwischenspeichers die neue Liste');
+  PLAENE['u-beide'] = { plan_id: 'free', plan_features: {} };
+  ok(!(await liste('u-beide')).some((t) => t.name === 'objekte_liste'), 'Abo-Wechsel in DealPilot: wirkt sofort (Plan je Aufruf frisch)');
+  PLAENE['u-beide'] = { plan_id: 'pro', plan_features: ALLE };
+
+  /* Schalter MCP_HUB_MIN_PLAN (Vorgabe aus) */
+  process.env.MCP_HUB_MIN_PLAN = 'investor';
+  ok(!(await liste('u-hub')).some((t) => /^hub_/.test(t.name)) && (await liste('u-beide')).some((t) => /^hub_/.test(t.name)), 'MCP_HUB_MIN_PLAN=investor: Free ohne, Pro mit hub_');
+  const r7 = await ruf('u-hub', 'hub_mails_suchen', {});
+  ok(r7.isError, 'MCP_HUB_MIN_PLAN gilt auch beim Aufruf');
+  delete process.env.MCP_HUB_MIN_PLAN;
+  ok((await liste('u-hub')).some((t) => /^hub_/.test(t.name)), 'ohne MCP_HUB_MIN_PLAN wieder mit hub_');
+
+  /* 401, 503, Ausfall, ohne Secret */
+  HUB._leeren(); process.env.HUB_MCP_SECRET = 'falsches-geheimnis';
+  const l401 = await liste('u-hub');
+  ok(log[log.length - 1].sigOk === false && !l401.some((t) => /^hub_/.test(t.name)) && l401.some((t) => t.name === 'hilfe_suchen'), '401 (falsche Signatur): keine hub_-Werkzeuge, DealPilot bleibt');
+  process.env.HUB_MCP_SECRET = GEHEIM; HUB._leeren();
+  ok(!(await liste('u-503')).some((t) => /^hub_/.test(t.name)), '503 (Secret fehlt beim Hub): keine hub_-Werkzeuge');
+  const lLang = await liste('u-langsam');
+  ok(!lLang.some((t) => /^hub_/.test(t.name)), 'Zeitüberschreitung: keine hub_-Werkzeuge');
+  PLAENE['u-ausfall'] = { plan_id: 'pro', plan_features: ALLE };
+  srv.closeAllConnections(); await new Promise((r) => srv.close(r));
+  HUB._leeren();
+  const lAus = await liste('u-ausfall');
+  ok(lAus.length === dpZahl && !lAus.some((t) => /^hub_/.test(t.name)), 'Hub nicht erreichbar: DealPilot-Werkzeuge unverändert (' + dpZahl + ')');
+  delete process.env.HUB_MCP_SECRET; HUB._leeren();
+  const lOhne = await liste('u-beide');
+  ok(!lOhne.some((t) => /^hub_/.test(t.name)) && HUB.bereit() === false, 'ohne HUB_MCP_SECRET: keine hub_-Werkzeuge, kein Fehler');
+  const r8 = await ruf('u-hub', 'hub_mails_suchen', {});
+  ok(r8.isError && /nicht eingerichtet/.test(r8.content[0].text), 'ohne Secret: hub_-Aufruf sauber abgewiesen');
+  HUB._setzeZeit(0);
+  delete process.env.MAKLERHUB_MCP_URL;
+}
+
+console.log('A  Ablage-Datei nicht über Claude');
+const abl = fs.readFileSync(B('services/mcpWerkzeuge.js'), 'utf8');
+const ablFn = abl.slice(abl.indexOf('async function ablage_datei_link'), abl.indexOf('const PDF_ARTEN'));
+ok(ablFn.length > 100 && !/downloadAblegen|ablage\.holen/.test(ablFn) && /link: null/.test(ablFn), 'ablage_datei_link legt keine Datei als Link ab (nur Angaben, öffnen in DealPilot)');
 
 /* ── B · --live ── */
 if (process.argv.includes('--live')) {

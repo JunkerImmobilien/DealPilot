@@ -16,14 +16,25 @@ const router = express.Router();
 router.use(authenticate);
 router.use(vorschau.sperre('mcp'));
 
-const DARF = [
-  'deine Objekte, Kennzahlen, Scores, Portfolio, Steuerwerte und die Unterlagen-Ablage lesen',
-  'Schnellchecks und Was-wäre-wenn rechnen (ohne zu speichern)',
-  'PDFs erzeugen (Investment Case, Bankfassung, Marktbericht …)',
-  'Objekte anlegen und Felder ändern, wenn du es in Claude bestätigst',
-  'Marktberichte abrufen, die Kontingent kosten, nur nach deinem ausdrücklichen Ja',
-  'nichts löschen'
-];
+/* v5900 · was Claude darf, nach den Bereichen des Kontos (Plan-Merkmale mcp_lesen/_schreiben/_pdf, Hub nach dem Hub) */
+const SCHWAERZEN = 'Personenbezogene Daten (Namen, Mailadressen, Telefon, Bankdaten, Anschriften Dritter, Geburtsdaten) werden vor '
+  + 'der Übergabe an Claude durch Platzhalter ersetzt und erst beim Ausführen in DealPilot bzw. im Hub wieder eingesetzt.';
+function darfListe(dp, hubStand) {
+  const l = [];
+  if (dp.lesen) {
+    l.push('deine Objekte, Kennzahlen, Scores, Portfolio, Steuerwerte und die Liste deiner Unterlagen-Ablage lesen');
+    l.push('Schnellchecks und Was-wäre-wenn rechnen (ohne zu speichern)');
+    l.push('Marktberichte abrufen, die Kontingent kosten, nur nach deinem ausdrücklichen Ja');
+  }
+  if (dp.pdf) l.push('PDFs erzeugen (Investment Case, Bankfassung, Marktbericht …)');
+  if (dp.schreiben) l.push('Objekte anlegen und Felder ändern, wenn du es in Claude bestätigst');
+  if (!dp.lesen) l.push('die Hilfe von DealPilot und die Pakete lesen (für Objekte braucht es ein DealPilot-Paket)');
+  if (hubStand && hubStand.stand === 'ok' && hubStand.tools.length) {
+    l.push('Zusätzlich: ' + hubStand.produkt.name + '-Daten deiner Firma (Termine, Aufgaben, Mails, Ablage), soweit dein Paket dort sie umfasst');
+  }
+  l.push('nichts löschen, keine Dateien deiner Ablage herausgeben');
+  return l;
+}
 
 router.get('/anfrage/:id', async function (req, res, next) {
   try {
@@ -31,8 +42,13 @@ router.get('/anfrage/:id', async function (req, res, next) {
     if (!a) return res.status(404).json({ error: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude erneut „Verbinden“ wählen.' });
     let host = ''; try { host = new URL(a.redirect_uri).host; } catch (e) { host = ''; }
     res.set('Cache-Control', 'no-store');
+    let k = null;
+    try { k = await require('../services/mcpRpc').konto({ user_id: req.user.id, role: req.user.role }); } catch (e) { k = null; }
+    const dp = k ? k.dp : { lesen: false, schreiben: false, pdf: false };
+    const h = k ? k.hub : null;
     res.json({ client_name: a.client_name, rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
-      darf: DARF, gueltig_bis: a.expires_at });
+      darf: darfListe(dp, h), hub: h && h.stand === 'ok' && h.tools.length ? { name: h.produkt.name } : null,
+      schwaerzen: SCHWAERZEN, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
   } catch (e) { next(e); }
 });
 

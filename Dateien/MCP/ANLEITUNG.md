@@ -1,6 +1,6 @@
 # DealPilot für Claude: Anleitung
 
-Stand 03.12.2026, v5860. Mit dem Connector arbeitet Claude (claude.ai, Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto.
+Stand 03.12.2026, v5900 (v5860 Grundlage, v5900 Hub-Werkzeuge, Rechte je Paket, Pseudonymisierung). Kontakt: info@dealpilot.immo. Mit dem Connector arbeitet Claude (claude.ai, Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto.
 
 ## Adresse
 
@@ -28,7 +28,45 @@ Trennen: DealPilot › Einstellungen › Konto › „Mit Claude verbunden“ �
 | Schreiben (Claude fragt vorher) | Objekt anlegen (Objektgrenze des Pakets gilt), Felder ändern, Vorgaben setzen |
 | PDF | Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten (mit Anlage V), Marktbericht als Profi-Bericht, Track Record, Bankexport. Link gilt 15 Minuten. Nur das neue Design |
 | Kostet Kontingent | Marktbericht Stufe 1 bis 3, Marktpreisindikation ohne Objekt. Immer zuerst der Preis, dann dein Ja |
-| Nicht dabei | Löschen jeder Art |
+| Nicht dabei | Löschen jeder Art. Dateien der Ablage gibt DealPilot nicht an Claude heraus (seit v5900), geöffnet werden sie in DealPilot |
+
+## Wer welche Werkzeuge bekommt (v5900)
+
+Zwei getrennte Berechtigungen, jede aus ihrer eigenen Quelle, bei jedem Aufruf neu geprüft:
+
+| Bereich | entscheidet | Stand |
+|---|---|---|
+| DealPilot lesen, rechnen, Kosten-Abrufe | Plan-Merkmal `mcp_lesen` | Starter, Investor, Pro, Partner ja, Free nein (Migration 140) |
+| DealPilot anlegen und ändern | Plan-Merkmal `mcp_schreiben` | wie oben |
+| DealPilot PDF | Plan-Merkmal `mcp_pdf` | wie oben |
+| Hilfe und Pakete | immer | auch für ein Konto nur mit Hub |
+| Hub-Werkzeuge `hub_…` | allein der Hub (Firma, Linie, Abo) | Liste je Nutzer 5 Minuten zwischengespeichert |
+
+Ändern: die Merkmale je Plan in `plans.features` umstellen. Der Schalter `MCP_HUB_MIN_PLAN` (z. B. `investor`) in `/opt/dealpilot/.env` verlangt zusätzlich einen Mindestplan für die Hub-Werkzeuge. Vorgabe leer, also aus.
+
+## Hub im selben Connector (v5900)
+
+Hat das Konto einen Hub (heute der Makler-Hub) gebucht und mit DealPilot verknüpft („Mit DealPilot anmelden“ im Hub, nur das Inhaberkonto), hängt DealPilot die Werkzeuge des Hubs mit der Vorsilbe `hub_` an. Den Anzeigenamen und die Linien liefert der Hub (`produkt`). Mitarbeiter im Hub bekommen keine Hub-Werkzeuge.
+
+Einrichtung (einmal je Server, Marcel):
+
+1. Im Hub den Wert für `HUB_MCP_SECRET` festlegen (dieselbe Zeichenkette auf beiden Seiten).
+2. Auf dem DealPilot-Server in `/opt/dealpilot/.env` eintragen: `HUB_MCP_SECRET=<Wert>`. Optional `MAKLERHUB_MCP_URL` (Vorgabe `https://makler-hub.junker-immobilien.io/api/v1/dealpilot/mcp`).
+3. Backend neu erzeugen: `docker compose -f docker-compose.prod.yml up -d --force-recreate backend`. Prüfen: `docker exec dealpilot-backend printenv HUB_MCP_SECRET | wc -c` (nur die Länge ansehen, den Wert nie ausgeben).
+4. In Claude den Connector DealPilot einmal trennen und neu verbinden (oder in einem neuen Chat neu laden), damit die neue Werkzeugliste ankommt.
+
+Staging bekommt KEIN `HUB_MCP_SECRET` (der Hub verknüpft mit Prod-Konten, auf Staging sollen keine echten Mails landen). Ohne Secret gibt es keine `hub_`-Werkzeuge und keinen Fehler. Geprüft wird die Weiterleitung lokal mit einem nachgebauten Hub (`node tools/mcp-pruefen.mjs`).
+
+## Personenbezogene Daten: Platzhalter mit Rücktausch (v5900)
+
+Personenbezogene Daten werden vor der Übergabe an Claude durch Platzhalter ersetzt und erst beim Ausführen in DealPilot bzw. im Hub wieder eingesetzt.
+
+- Ersetzt: Namen (nach Anrede, Rolle, „Hallo“, Grußzeile, vor einer Mailadresse, aus Feldern wie Absender, Empfänger, Teilnehmer, Eigentümer), Mieternamen aus den Objektdaten (`[Mieter 1]`), Mailadressen, Telefon, IBAN, BIC, Kontonummer, Steuer-ID, Steuernummer, Geburtsdaten, Straßenanschriften Dritter.
+- Bleibt: Beträge, Flächen, Baujahre, Vertragsdaten, PLZ und Ort allein, die Anschriften deiner eigenen Objekte, Kennungen (Entwurf-ID, Links).
+- Claude schreibt „Hallo [Name 1]“, beim Hub kommt „Hallo Paula Muster“ an (Beispiel erfunden). Ein Platzhalter, der nicht mehr zuzuordnen ist, wird abgewiesen, nichts geht hinaus.
+- Die Zuordnung liegt nur im Speicher des Backends, je Nutzer und Connector-Zugang, und verfällt zwei Stunden nach dem letzten Abruf (und bei jedem Neustart des Backends). Nie in der Datenbank, nie im Protokoll, nie bei Claude.
+- Schalter `MCP_SCHWAERZEN`: `alles` (Vorgabe) oder `dokumente` (nur Datei-, Ablage-, Beleg- und Unterlagen-Inhalte, Mails, Termine und Mieternamen im Klartext). Rücktausch und Sperre gelten in beiden Stufen.
+- Grenze: Regeln finden Muster, keine Menschen. Ein Name ohne jedes Signal bleibt stehen, auch in einem Dateinamen.
 
 ## Beispielsätze
 
@@ -42,6 +80,7 @@ Trennen: DealPilot › Einstellungen › Konto › „Mit Claude verbunden“ �
 
 ## Gut zu wissen
 
+- Fragen und Datenschutz: info@dealpilot.immo.
 - Claude sieht nur dein Konto, nie fremde Objekte. Jeder Aufruf steht im Protokoll (wer, welches Werkzeug, wann), ohne Inhalte.
 - Zahlen kommen aus denselben Rechenkernen wie die App. Fehlt eine Angabe (zum Beispiel die nicht umlagefähigen Kosten), nennt Claude keinen Score, sondern fragt nach.
 - Was Claude abfragt, verarbeitet Anthropic unter deinem Claude-Konto. Entwurf für die Datenschutzerklärung: `DATENSCHUTZ-ENTWURF.md`.

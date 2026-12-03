@@ -1,11 +1,23 @@
 'use strict';
 /* services/mcpRpc.js — v5860 · DealPilot für Claude: JSON-RPC 2.0 des MCP-Servers (ohne Express, damit
-   tools/mcp-pruefen.mjs es ohne Server prüfen kann). Gerufen von routes/mcpServer.js POST /mcp. */
+   tools/mcp-pruefen.mjs es ohne Server prüfen kann). Gerufen von routes/mcpServer.js POST /mcp.
+
+   v5900 · Marcel 03.12.2026: „einen MCP Hub für beides“ und „dass die Dokumente erst personenbezogene Daten geschwärzt
+   werden“. Hier laufen zusammen:
+     · Rechte je Aufruf: DealPilot-Werkzeuge nach Plan-Merkmal (services/mcpRechte.js), Hub-Werkzeuge nach dem Hub
+       (services/mcpHub.js) - bei tools/list UND bei jedem tools/call neu.
+     · Rücktausch der Platzhalter in den Argumenten und Pseudonymisierung der Ausgabe (services/mcpSchwaerzen.js).
+     · Logo, Name, Kontakt und die Bereiche des Kontos in initialize. */
 const zugang = require('./mcpZugang');
 const werkzeuge = require('./mcpWerkzeuge');
+const rechte = require('./mcpRechte');
+const hub = require('./mcpHub');
+const schwaerzen = require('./mcpSchwaerzen');
 
-const VERSIONEN = ['2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '5860';
+const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const SERVER_VERSION = '5900';
+const KONTAKT = 'info@dealpilot.immo';
+const WEBSEITE = 'https://dealpilot.immo';
 
 const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzahlen, Deal-Score, Steuer, Marktbericht). '
   + 'Regeln: (1) Zahlen nur aus den Werkzeugen, nie schätzen. Score-Stufen wörtlich (Sehr gut, Gut, Solide, Schwach, Kritisch). '
@@ -14,9 +26,86 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + '(4) Marktbericht und Marktpreisindikation kosten Kontingent: erst marktbericht_preis bzw. marktpreis_ohne_objekt, '
   + 'Preis nennen, Ja des Nutzers abwarten, dann das Abruf-Werkzeug mit bestaetigt:true. '
   + '(5) PDFs mit pdf_erstellen, der Link gilt 15 Minuten. (6) Keine Steuer- oder Rechtsberatung. Annahmen nennen. '
-  + '(7) Keine Datenquellen oder Anbieter nach außen nennen, die ein Werkzeug nicht ausdrücklich zum Nennen liefert.';
+  + '(7) Keine Datenquellen oder Anbieter nach außen nennen, die ein Werkzeug nicht ausdrücklich zum Nennen liefert. '
+  + '(8) Personenbezogene Daten (Namen, Mailadressen, Telefon, Bankdaten, Anschriften Dritter, Geburtsdaten) stehen in den '
+  + 'Ergebnissen als Platzhalter wie [Name 1] oder [E-Mail 2]. Verwende sie unverändert weiter, auch in Entwürfen und Argumenten '
+  + '(„Hallo [Name 1]“): DealPilot setzt den Klartext erst beim Ausführen wieder ein. Erfinde nie Klarnamen und schreibe keine '
+  + 'Platzhalter um. Meldet ein Werkzeug, ein Platzhalter sei nicht mehr zuzuordnen, die Daten neu abrufen. '
+  + '(9) Kontakt zu DealPilot: ' + KONTAKT + '.';
 
 function fehler(id, code, text) { return { jsonrpc: '2.0', id: id == null ? null : id, error: { code: code, message: text } }; }
+
+/* Planleser: im Betrieb subscriptionService, im Prüfer ersetzbar */
+let _planLeser = (uid) => require('./subscriptionService').getEffectivePlan(uid);
+function _setzePlanLeser(fn) { _planLeser = fn; }
+
+/* Eigene Objektanschriften (bleiben bei der Pseudonymisierung stehen), je Nutzer 5 Minuten */
+const _eigene = new Map();
+async function _eigeneAnschriften(userId) {
+  const c = _eigene.get(userId);
+  if (c && Date.now() - c.t < 5 * 60 * 1000) return c.liste;
+  let liste = [];
+  try {
+    const { query } = require('../db/pool');
+    const r = await query("SELECT data->>'str' AS str, data->>'hnr' AS hnr FROM objects WHERE user_id = $1", [userId]);
+    liste = r.rows.filter((x) => x.str).map((x) => x.str + ' ' + (x.hnr || ''));
+  } catch (e) { liste = (c && c.liste) || []; }
+  _eigene.set(userId, { t: Date.now(), liste: liste });
+  if (_eigene.size > 5000) _eigene.clear();
+  return liste;
+}
+
+/** Was das Konto gerade darf: DealPilot-Bereiche (Plan-Merkmale) und Hub-Stand. Frisch je Aufruf (Hub 5 min). */
+async function konto(z, opt) {
+  opt = opt || {};
+  let plan = null;
+  try { plan = await _planLeser(z.user_id); } catch (e) { plan = null; }
+  const dp = rechte.bereiche(z.role, plan && plan.plan_features);
+  let h = { stand: 'aus', tools: [], produkt: null };
+  if (opt.hub !== false && hub.bereit()) {
+    if (await hub.planErlaubt(z.user_id, z.role, async () => plan)) h = await hub.stand(z.user_id);
+    else h = { stand: 'plan', tools: [], produkt: null };
+  }
+  return { plan: plan, dp: dp, hub: h };
+}
+
+function _anleitung(k) {
+  const s = [];
+  const dpTeile = [];
+  if (k.dp.lesen) dpTeile.push('Objekte, Kennzahlen, Portfolio, Steuer, Ablage, Rechnen');
+  if (k.dp.schreiben) dpTeile.push('Anlegen und Ändern');
+  if (k.dp.pdf) dpTeile.push('PDF');
+  if (dpTeile.length) s.push('DealPilot (' + dpTeile.join(', ') + ')');
+  const hubName = k.hub.produkt && k.hub.produkt.name;
+  if (k.hub.stand === 'ok' && k.hub.tools.length) {
+    const lin = (k.hub.produkt.linien || []).map((l) => l.name).join(', ');
+    s.push(hubName + (lin ? ' (' + lin + ')' : '') + ' über die Werkzeuge mit der Vorsilbe hub_');
+  }
+  let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
+  if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen mit einem DealPilot-Paket dazu (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
+  else if (!k.dp.schreiben || !k.dp.pdf) t += ' Weitere DealPilot-Funktionen nennt pakete_und_preise.';
+  if (k.hub.stand === 'nicht_verknuepft') t += ' Ein Hub ist nicht verknüpft. Wer einen Hub gebucht hat, verbindet ihn dort mit „Mit DealPilot anmelden“ (nur das Inhaberkonto). Danach in Claude neu laden.';
+  else if (k.hub.stand === 'plan') t += ' Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.';
+  else if (k.hub.stand === 'fehler') t += ' Der Hub antwortet gerade nicht, seine Werkzeuge fehlen deshalb vorübergehend.';
+  return ANLEITUNG + t;
+}
+
+function _icons(b) {
+  return [
+    { src: b + '/assets/dp-pwa-192.png', mimeType: 'image/png', sizes: ['192x192'] },
+    { src: b + '/assets/dp-pwa-512.png', mimeType: 'image/png', sizes: ['512x512'] }
+  ];
+}
+
+function _textErgebnis(id, text, isError) {
+  return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: text }], isError: !!isError } };
+}
+function _json(x) {
+  let t;
+  try { t = JSON.stringify(x == null ? {} : x, null, 1); } catch (e) { t = String(x); }
+  if (t.length > 90000) t = t.slice(0, 90000) + '\n… (gekürzt)';
+  return t;
+}
 
 /** Eine Nachricht bearbeiten. z = Zugang (mcpZugang.pruefen), b = öffentliche Basisadresse. null = keine Antwort (Hinweis). */
 async function bearbeiten(msg, z, b) {
@@ -27,30 +116,32 @@ async function bearbeiten(msg, z, b) {
   switch (msg.method) {
     case 'initialize': {
       const v = VERSIONEN.indexOf(p.protocolVersion) >= 0 ? p.protocolVersion : VERSIONEN[0];
+      let k;
+      try { k = await konto(z); } catch (e) { k = { dp: rechte.bereiche(z.role, {}), hub: { stand: 'fehler', tools: [] } }; }
       return { jsonrpc: '2.0', id: id, result: { protocolVersion: v, capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'dealpilot', title: 'DealPilot', version: SERVER_VERSION }, instructions: ANLEITUNG } };
+        serverInfo: { name: 'DealPilot', title: 'DealPilot', version: SERVER_VERSION, websiteUrl: WEBSEITE, icons: _icons(b) },
+        instructions: _anleitung(k) } };
     }
     case 'ping': return istHinweis ? null : { jsonrpc: '2.0', id: id, result: {} };
-    case 'tools/list': return { jsonrpc: '2.0', id: id, result: { tools: werkzeuge.liste() } };
+    case 'tools/list': {
+      const k = await konto(z);
+      const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
+      return { jsonrpc: '2.0', id: id, result: { tools: eigene.concat(hub.fuerListe(k.hub)) } };
+    }
     case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: [] } };
     case 'resources/templates/list': return { jsonrpc: '2.0', id: id, result: { resourceTemplates: [] } };
     case 'prompts/list': return { jsonrpc: '2.0', id: id, result: { prompts: [] } };
     case 'tools/call': {
       const name = String(p.name || '');
       const t0 = Date.now();
-      const ki = require('./kiVerbrauch');
-      let r;
-      try {
-        r = await ki.mitKontext({ userId: z.user_id, endpunkt: 'mcp' }, () => werkzeuge.aufrufen(z, name, p.arguments || {}, b));
-      } catch (e) {
-        r = { fehler: true, ergebnis: { fehler: String((e && e.message) || e).slice(0, 300) } };
+      const istHub = hub.istHub(name);
+      /* 1. Rücktausch der Platzhalter; was nicht zuzuordnen ist, geht nicht hinaus */
+      const rt = schwaerzen.zuruecktauschen(z.user_id, z.zugang_id, p.arguments || {});
+      if (!rt.ok) {
+        zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+        return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, hinweis: rt.text }), true);
       }
-      zugang.protokoll(z.user_id, z.zugang_id, name, !r.fehler && !(r.ergebnis && r.ergebnis.ok === false), Date.now() - t0);
-      if (r.ctx) { try { await zugang.zustandSpeichern(z.zugang_id, werkzeuge.zustandAus(r.ctx)); } catch (e) { /* Zustand ist Komfort */ } }
-      let text;
-      try { text = JSON.stringify(r.ergebnis == null ? {} : r.ergebnis, null, 1); } catch (e) { text = String(r.ergebnis); }
-      if (text.length > 90000) text = text.slice(0, 90000) + '\n… (gekürzt)';
-      return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: text }], isError: !!r.fehler } };
+      return istHub ? hubAufruf(id, z, name, rt.args, t0) : eigenerAufruf(id, z, name, rt.args, b, t0);
     }
     default:
       if (istHinweis || msg.method.indexOf('notifications/') === 0) return null;
@@ -58,4 +149,65 @@ async function bearbeiten(msg, z, b) {
   }
 }
 
-module.exports = { bearbeiten, fehler, VERSIONEN, SERVER_VERSION, ANLEITUNG };
+async function _pseudonymisieren(z, name, hubWerkzeug, x, art) {
+  if (!schwaerzen.betroffen(name, hubWerkzeug)) return x;
+  const zo = schwaerzen.zuordnung(z.user_id, z.zugang_id);
+  schwaerzen.eigeneAnschriftenSetzen(zo, await _eigeneAnschriften(z.user_id));
+  const opt = { mieter: schwaerzen.stufe() === 'alles', namenFelder: !!hubWerkzeug };
+  return art === 'text' ? schwaerzen.textOderJson(zo, x, opt) : schwaerzen.struktur(zo, x, opt);
+}
+
+async function eigenerAufruf(id, z, name, args, b, t0) {
+  const w = werkzeuge.finde(name);
+  if (w) {
+    const k = await konto(z, { hub: false });
+    if (!rechte.darf(name, w.stufe, k.dp)) {
+      zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+      return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'paket', hinweis: rechte.TEXT_GESPERRT }), true);
+    }
+  }
+  const ki = require('./kiVerbrauch');
+  let r;
+  try {
+    r = await ki.mitKontext({ userId: z.user_id, endpunkt: 'mcp' }, () => werkzeuge.aufrufen(z, name, args, b));
+  } catch (e) {
+    r = { fehler: true, ergebnis: { fehler: String((e && e.message) || e).slice(0, 300) } };
+  }
+  zugang.protokoll(z.user_id, z.zugang_id, name, !r.fehler && !(r.ergebnis && r.ergebnis.ok === false), Date.now() - t0);
+  if (r.ctx) { try { await zugang.zustandSpeichern(z.zugang_id, werkzeuge.zustandAus(r.ctx)); } catch (e) { /* Zustand ist Komfort */ } }
+  let erg = r.ergebnis;
+  try { erg = await _pseudonymisieren(z, name, false, erg, 'struktur'); } catch (e) {
+    return _textErgebnis(id, _json({ ok: false, hinweis: 'Die Ausgabe ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.' }), true);
+  }
+  return _textErgebnis(id, _json(erg), r.fehler);
+}
+
+async function hubAufruf(id, z, name, args, t0) {
+  const nameOhne = hub.ohneVorsilbe(name);
+  const ende = (ok, text, isError) => { zugang.protokoll(z.user_id, z.zugang_id, name, ok, Date.now() - t0); return _textErgebnis(id, text, isError); };
+  if (!hub.bereit()) return ende(false, 'Die Hub-Werkzeuge sind auf diesem Server nicht eingerichtet.', true);
+  /* Rechte bei jedem Aufruf neu: Schalter MCP_HUB_MIN_PLAN, Verknüpfung und Werkzeugliste des Hubs */
+  let plan = null;
+  if (hub.einstellungen().minPlan) { try { plan = await _planLeser(z.user_id); } catch (e) { plan = null; } }
+  if (!(await hub.planErlaubt(z.user_id, z.role, async () => plan))) return ende(false, 'Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.', true);
+  const x = await hub.werkzeug(z.user_id, nameOhne);
+  if (x.stand.stand === 'nicht_verknuepft') return ende(false, 'Dein DealPilot-Konto ist mit keinem Hub verknüpft. Verbinde ihn dort mit „Mit DealPilot anmelden“ (Inhaberkonto).', true);
+  if (x.stand.stand !== 'ok') return ende(false, 'Der Hub antwortet gerade nicht. Die DealPilot-Werkzeuge gehen weiter.', true);
+  if (!x.werkzeug) return ende(false, 'Dieses Hub-Werkzeug gibt es für dein Konto nicht (mehr). Nichts wurde ausgeführt.', true);
+  const r = await hub.aufrufen(z.user_id, nameOhne, args);
+  if (r.fehler) return ende(false, r.fehler, true);
+  const content = [];
+  for (const c of r.content) {
+    if (c && c.type === 'text' && typeof c.text === 'string') {
+      let t;
+      try { t = await _pseudonymisieren(z, nameOhne, true, c.text, 'text'); } catch (e) { t = 'Die Antwort des Hubs ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.'; }
+      content.push({ type: 'text', text: t.length > 90000 ? t.slice(0, 90000) + '\n… (gekürzt)' : t });
+    }
+    /* andere Inhaltsarten (Bilder, Dateien) gehen nicht an Claude: sie lassen sich nicht schwärzen */
+  }
+  if (!content.length) content.push({ type: 'text', text: '(keine Textantwort)' });
+  zugang.protokoll(z.user_id, z.zugang_id, name, !r.isError, Date.now() - t0);
+  return { jsonrpc: '2.0', id: id, result: { content: content, isError: !!r.isError } };
+}
+
+module.exports = { bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };
