@@ -22,7 +22,7 @@
   var h = location.hostname, app = /(^|\.)staging\.dealpilot\.immo$/.test(h) ? 'https://app.staging.dealpilot.immo/' : 'https://app.dealpilot.immo/';
   var liste = ['js/dscr-engine.js?v=v4440', 'js/deal-kpis.js?v=v3215', 'js/score-tiers.js?v=v3254', 'js/dealscore.js?v=v3289', 'js/qc-score-weg.js?v=v4720', 'js/indicative-zins.js?v=v3256',
                'js/eigennutzer-kern.js?v=v5640',   /* v5640 · Zustand-Stufen des Deal-Checks aus DpEigennutzerKern.ZSTUFE */
-               'js/bwk-profil.js?v=v5500r7'];   /* landing-dealcheck-hausgeld-1 · Pauschale nicht umlagefähig je Objektart (DealPilotBwkProfil.vorschlag), Buster wie frontend/index.html */
+               'js/bwk-profil.js?v=v5800'];   /* landing-dealcheck-hausgeld-1 · Pauschale nicht umlagefähig je Objektart (DealPilotBwkProfil.vorschlag), Buster wie frontend/index.html */
   /* v4760 · Investor Deal Score rechnet mit EK-Rendite Stufe 2 (DpEkRendite), deshalb ek-rendite.js vorher */
   if (document.getElementById('einlesen')) { liste.push('js/ek-rendite.js?v=v4620a'); liste.push('js/dealscore2.js?v=v4760'); }
   liste.push('dp2-dealcheck.js?v=link-1');   /* landing-faecher-2 · zwei Wege, Miete kurz, Pakete */

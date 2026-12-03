@@ -1994,11 +1994,73 @@ function _computeAutoForYear(yearIdx, year, teiljahr) {
       if (_autoOut._erhV) Object.keys(_autoOut._erhV).forEach(function (k) { _autoOut._erhV[k] *= _cut.factor; });   /* v3800 */
     }
   } catch (_ce) {}
+  /* ═══ v5800 · PAUSCHALE UND BELEGE NICHT DOPPELT (Marcel 03.12.2026: „wenn pauschal und Belege doppelt drin
+     sind, da musst du eine Lösung finden, dass es passt") ═══════════════════════════════════════════════════
+     nk_n_umlf ist die Pauschale der App: die nicht umlagefaehige Bewirtschaftung des Jahres (Reiter
+     Bewirtschaftung, ohne Ruecklagen). Gemessen am Funktionscheck 02.12. (2026-1291): 18.808 EUR Pauschale
+     blieben stehen, Belege fuer Verwaltung 5.712 und Erhaltung 17.122 kamen dazu - dieselben Kosten zweimal.
+     Regel je Kostenart: Belege ersetzen nur IHREN Teil der Pauschale, bis zu dessen Hoehe; Kostenarten ohne
+     Beleg bleiben pauschal.
+       Verwaltung   Belege hausverwaltung + nk_n_umlf. Haus: Teil = Verwaltung nach Anlage 3 (bwk-profil.js);
+                    ETW: das ganze Hausgeld nicht umlagefaehig (Verwalter und Instandhaltung der Gemeinschaft,
+                    die Hausgeldabrechnung bucht genau diese beiden Felder, dokument-import.js).
+       Erhaltung    nur Haus, nur der Teil der Belege UEBER der geplanten Sanierung (der Plan ist eine eigene
+                    Zeile, v5250f2), gegen den Rest der Pauschale (Instandhaltung in hg_nul). Bei der ETW
+                    betrifft ein Erhaltungsbeleg das Sondereigentum - der steckt nicht im Hausgeld.
+     Nicht ersetzbar: Leerstand (entgangene Miete) und Erbbauzins - sie stehen in nul, sind aber keine
+     Kostenart, fuer die es einen Beleg gibt. Von Hand eingetragenes nk_n_umlf schlaegt alles (Override). */
+  try {
+    var _bV = _dpBelegSumme(year, 'hausverwaltung') + _dpBelegSumme(year, 'nk_n_umlf');
+    var _bE = Math.max(0, _dpBelegSumme(year, 'erhaltungsaufwand') - (Number(_autoOut.erhaltungsaufwand) || 0));
+    if ((_bV > 0 || _bE > 0) && _autoOut.nk_n_umlf > 0) {
+      var _nS = window.State && State.nulSteuer;
+      var _fremd = ((window.State && State.leerstandJ) || 0) + ((window.State && State.erbZinsJ) || 0);
+      var _q = (_nS > 0) ? Math.max(0, Math.min(1, 1 - _fremd / _nS)) : 1;
+      var _ersetzbar = _autoOut.nk_n_umlf * _q;
+      var _vw = (window.DealPilotBwkProfil && DealPilotBwkProfil.verwaltungAusFormular) ? DealPilotBwkProfil.verwaltungAusFormular() : null;
+      var _etw = !!(_vw && _vw.art === 'etw');
+      /* Verwaltungsteil im Jahr: Anlage-3-Betrag im selben Verhaeltnis wie die Pauschale (Teiljahr, Fortschreibung) */
+      var _tV = _etw ? _ersetzbar : ((_vw && _vw.verw > 0 && _nS > 0) ? Math.min(_ersetzbar, _vw.verw * (_ersetzbar / (_nS * _q || 1))) : _ersetzbar);
+      var _tE = _etw ? 0 : Math.max(0, _ersetzbar - _tV);
+      var _ersV = Math.min(_tV, _bV), _ersE = Math.min(_tE, _bE);
+      var _ers = Math.min(_ersetzbar, _ersV + _ersE);
+      if (_ers > 0) {
+        _autoOut._nulPauschale = _autoOut.nk_n_umlf;
+        _autoOut._nulBelegErsatz = _ers;
+        _autoOut._nulBelegTeile = { verwaltung: _ersV, erhaltung: _ersE };
+        _autoOut.nk_n_umlf = _autoOut.nk_n_umlf - _ers;
+      }
+    }
+  } catch (_be) {}
   return _autoOut;
 }
 
+/* v5800 · Herkunft je Zeile im Steuerformular: „aus Belegen" oder „Pauschale" (Marcel 03.12.2026) */
+function _ytfQuelle(year, f, auto) {
+  try {
+    var eur = function (x) { return Math.round(Number(x) || 0).toLocaleString('de-DE') + ' €'; };
+    var note = function (t) { return ' <span class="ytf-dg-note">' + t + '</span>'; };
+    var ov = _getYearOverride(year, f), bel = (f && f.charAt(0) !== '_') ? _dpBelegSumme(year, f) : 0;
+    if (f === 'nk_n_umlf') {
+      if (ov !== undefined) return bel > 0 ? note('aus Belegen') : '';
+      if (auto && auto._nulBelegErsatz > 0) return note('Pauschale ' + eur(auto._nulPauschale) + ', davon ' + eur(auto._nulBelegErsatz) + ' durch Belege ersetzt (Verwaltung, Erhaltung), Rest pauschal');
+      return (auto && auto.nk_n_umlf > 0) ? note('Pauschale aus der Bewirtschaftung') : '';
+    }
+    if (f === 'einnahmen_nk' && ov === undefined && _getYearOverride(year, 'nk_umlf') !== undefined) return note('folgt den umgelegten Kosten (durchlaufender Posten)');
+    if (f === 'nk_umlf' && ov === undefined) return (auto && auto.nk_umlf > 0) ? note('Pauschale: Umlage aus dem Reiter Miete') : '';
+    if (bel > 0) return note('aus Belegen ' + eur(bel));
+    return '';
+  } catch (e) { return ''; }
+}
 function _getEffectiveValue(year, field, autoVal) {
   var ov = _getYearOverride(year, field);
+  /* v5800 · Marcel 03.12.2026: umlagefaehige Belege nur mit der Umlage als Einnahme. Die Umlagen (einnahmen_nk)
+     folgen den umgelegten Kosten (nk_umlf), solange sie selbst nicht eingetragen sind: durchlaufender Posten,
+     Anlage V Zeile 20 gegen Zeile 75. Vorher stand ein Beleg in nk_umlf, die Umlage blieb bei der Vorauszahlung. */
+  if (ov === undefined && field === 'einnahmen_nk') {
+    var ovK = _getYearOverride(year, 'nk_umlf');
+    if (ovK !== undefined && ovK !== null && isFinite(Number(ovK))) return Number(ovK);
+  }
   return ov !== undefined ? ov : autoVal;
 }
 
@@ -3069,7 +3131,7 @@ function _renderDetailForm(years) {
       } else {
         var auto = totals.auto[r.f] || 0;
         var val = v[r.f] != null ? v[r.f] : auto;
-        label = r.l + _pille(r) + _hilfe(r.f);
+        label = r.l + _pille(r) + _hilfe(r.f) + _ytfQuelle(y.year, r.f, totals.auto);
         zelle = (r.ro && _getYearOverride(y.year, r.f) === undefined) ? _anz(val, r.f) : _ytfDetailInput(y.year, r.f, val, auto);
       }
       if (r.sichtbarWeil && !r.sum) label += ' <span class="ytf-dg-note">sonst ab Detailgrad ' + _dgNamen[r.st] + ', hier sichtbar, weil der Betrag in die Rechnung eingeht</span>';
@@ -3226,7 +3288,9 @@ function _dpBelegSumme(j, feld) {
 function dpWkBelegNeu(jahr, feld, betrag) {
   var j = parseInt(jahr, 10), alt = _getYearOverride(j, feld), b = Number(betrag) || 0;
   var hatAlt = !(alt === undefined || alt === null || !isFinite(Number(alt)));
-  if (feld === 'erhaltungsaufwand') {
+  /* v5800 · nk_umlf wie die Erhaltung: die Umlage der Bewirtschaftung (Vorauszahlungen) ist die Pauschale, ein Beleg ersetzt
+     sie bis zu ihrer Hoehe (vorher setzte ein einzelner Grundsteuerbescheid die ganzen umgelegten Kosten auf seinen Betrag) */
+  if (feld === 'erhaltungsaufwand' || feld === 'nk_umlf') {
     var plan = 0; try { plan = Number(dpWkStand(j, feld).auto) || 0; } catch (e) { plan = 0; }
     if (plan > 0) {
       var vor = _dpBelegSumme(j, feld);
@@ -3247,7 +3311,7 @@ function dpWkUebernehmen(jahr, posten, modus) {
     if (!isFinite(betrag) || betrag === 0) return;
     var alt = _getYearOverride(j, feld);
     var neu;
-    if (!ersetzen && feld === 'erhaltungsaufwand' && dpWkBelegNeu(j, feld, betrag).ersetzt) {
+    if (!ersetzen && (feld === 'erhaltungsaufwand' || feld === 'nk_umlf') && dpWkBelegNeu(j, feld, betrag).ersetzt) {
       neu = dpWkBelegNeu(j, feld, betrag).neu;   /* v5250f2 · Beleg ersetzt den Plan bis zu seiner Höhe */
     } else if (ersetzen || alt === undefined || alt === null || !isFinite(Number(alt))) {
       /* Kein Override vorhanden: der Beleg SETZT den Wert. Der Auto-Vorschlag

@@ -318,6 +318,11 @@
   function start() { css(); vomServer(); jahresFaktor(); setTimeout(leisteZeichnen, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.DealPilotBwkProfil = { verwEinheiten: verwEinheiten, nulAnteil: nulAnteil, lesen: lesen, vorschlag: vorschlag, einsetzen: einsetzen, leisteZeichnen: leisteZeichnen,
+  /* v5800 · Verwaltungsanteil der Pauschale „nicht umlagefaehig“ nach Anlage 3 (fuer tax.js: Belege je Kostenart
+     ersetzen nur ihren Teil der Pauschale). Haus: Verwaltung je Wohnung + Stellplatz, ETW: art 'etw' (das Hausgeld ist ein Posten). */
+  function verwaltungAusFormular() {
+    try { var o = ausFormular(), a = artVon(o.objart); if (!a) return null; if (a === 'etw') return { art: a, verw: null }; var w = vorschlag(o); return w ? { art: a, verw: w.hg_nul } : null; } catch (e) { return null; }
+  }
+  window.DealPilotBwkProfil = { verwEinheiten: verwEinheiten, verwaltungAusFormular: verwaltungAusFormular, nulAnteil: nulAnteil, lesen: lesen, vorschlag: vorschlag, einsetzen: einsetzen, leisteZeichnen: leisteZeichnen,
     einstellungenHtml: einstellungenHtml, verdrahten: verdrahten, STANDARD: STANDARD };
 })();
