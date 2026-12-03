@@ -26,6 +26,7 @@ import fs from 'fs';
 import vm from 'vm';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { anlageVZeilen, pdfNutztKern } from './lib/anlage-v-zeilen.mjs';
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lies = (d) => fs.readFileSync(path.join(WURZEL, d), 'utf8');
@@ -231,7 +232,11 @@ for (const [san, txt] of [['', 'ohne Sanierung'], ['20000', 'Sanierung 20.000 un
   melde(g3.behandlung[0].gwg === false && nahe(g3.jahre[2027].wg, 100), 'G 1.000 brutto (840 netto): kein GWG, 100 im Jahr', g3.jahre[2027]);
   /* Werbungskosten-PDF / Anlage V: das Feld sonst_bewegl_wg traegt den Betrag, die Ausgabe nennt es */
   const wk = lies('frontend/js/werbungskosten-pdf.js'), av = lies('frontend/js/anlage-v-2025.js');
-  melde(/\['AfA bewegliche Wirtschaftsgüter', v\.sonst_bewegl_wg/.test(wk), 'G Werbungskosten-PDF druckt sonst_bewegl_wg als AfA bewegliche Wirtschaftsgueter', null);
+  /* v5820 · bis hier eine Quelltextsuche nach der Liste vor v3920; seit v3920 druckt das PDF aus AnlageVKern (rot ohne Fehler) */
+  const wgZ = anlageVZeilen(WURZEL, 2025, { sonst_bewegl_wg: 1200 }).find((r) => r.f === 'sonst_bewegl_wg');
+  const wgLeer = anlageVZeilen(WURZEL, 2025, {}).find((r) => r.f === 'sonst_bewegl_wg');
+  melde(pdfNutztKern(WURZEL) && wgZ && wgZ.betrag === 1200 && /AfA bewegliche Wirtschaftsg/.test(wgZ.text) && !wgLeer,
+    'G Werbungskosten-PDF druckt sonst_bewegl_wg als AfA bewegliche Wirtschaftsgueter (Kern AnlageVKern, Gegenprobe ohne Wert keine Zeile)', wgZ);
   melde(/sonst_bewegl_wg:\s*\{ zeile: \d+, art: 'wk'/.test(av), 'G Anlage V fuehrt sonst_bewegl_wg als Werbungskosten-Zeile', null);
   /* Vorschlag aus der Bezeichnung */
   melde(K.vorschlagArt({ bez: 'Küche', art: 'erhaltung' }) === 'wirtschaftsgut' && K.vorschlagArt({ bez: 'Möbel', art: 'erhaltung' }) === 'wirtschaftsgut' && K.vorschlagArt({ bez: 'Einbauküche', art: '' }) === 'wirtschaftsgut', 'G Vorschlag: Kueche/Moebel/Einbaukueche -> Wirtschaftsgut', null);

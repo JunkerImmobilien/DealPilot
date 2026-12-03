@@ -29,6 +29,7 @@ import vm from 'node:vm';
 import path from 'node:path';
 import Module, { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { anlageVZeilen, pdfNutztKern } from './lib/anlage-v-zeilen.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const js = (f) => fs.readFileSync(path.join(ROOT, 'frontend/js', f), 'utf8');
@@ -224,7 +225,14 @@ function lade(felder, state) {
     'G Tooltip zvE: Grenzsatz-Beispiele = Tarif 2026 (' + (m ? m[1] + '/' + m[2] : 'nicht gefunden') + ')');
   ok(!/42% \(Höchstsatz\)/.test(tip), 'G Tooltip: 42 % ist der Spitzensteuersatz, nicht der Hoechstsatz');
   const pdf = fs.readFileSync(path.join(ROOT, 'frontend/js/werbungskosten-pdf.js'), 'utf8');
-  ok(/var btr = \(v\.nk_umlf \|\| 0\) \+ v\.nk_n_umlf \+ v\.betr_sonst;/.test(pdf), 'G Werbungskosten-PDF: Spalte Betriebskosten enthaelt die umlagefaehigen Kosten (Summe nachrechenbar)');
+  /* v5820 · bis hier stand eine Quelltextsuche nach der Spaltenrechnung vor v3920 (var btr = nk_umlf + …). Seit v3920 druckt
+     das PDF die Zeilen aus AnlageVKern; die Suche war seitdem rot, obwohl die Zeile gedruckt wird. Jetzt am echten Kern. */
+  {
+    const z = anlageVZeilen(ROOT, 2025, { nk_umlf: 5000, nk_n_umlf: 3000 });
+    const u = z.find((r) => r.f === 'nk_umlf'), leer = anlageVZeilen(ROOT, 2025, { nk_n_umlf: 3000 }).find((r) => r.f === 'nk_umlf');
+    ok(pdfNutztKern(ROOT) && u && u.block === 'E' && u.betrag === 5000 && !leer,
+      'G Werbungskosten-PDF: umgelegte Kosten als eigene Zeile in Block E (Kern AnlageVKern, Gegenprobe ohne Wert keine Zeile)');
+  }
   ok(!/Erhaltungsaufwand \(nach 3 Jahren\)/.test(pdf), 'G Werbungskosten-PDF: Erhaltungsaufwand nicht auf „nach 3 Jahren" beschraenkt');
   /* Landesgesetze (§ 11 Abs. 1 GrEStG i. V. m. Art. 105 Abs. 2a GG), Stand 11/2026 */
   const soll = { BW: 5.0, BY: 3.5, BE: 6.0, BB: 6.5, HB: 5.5, HH: 5.5, HE: 6.0, MV: 6.0, NI: 5.0, NW: 6.5, RP: 5.0, SL: 6.5, SN: 5.5, ST: 5.0, SH: 6.5, TH: 5.0 };

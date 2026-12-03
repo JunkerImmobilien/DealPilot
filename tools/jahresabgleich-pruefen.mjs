@@ -191,7 +191,11 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
   const gelesen = (f) => new RegExp("['.\"]" + f + "['\" ]|x\\." + f + '\\b|\\+ \'_eur\'').test(hv) || hv.indexOf("'" + f.replace(/_eur$/, '') + "'") >= 0;
   const fehlt = felder.filter((f) => !gelesen(f));
   ok(!fehlt.length, 'V jedes Feld im Schema wird gelesen (kein Feld ohne Ausgabe): ' + (fehlt.join(', ') || 'alle'));
-  ok(/maxTokens: 8000/.test(svc.slice(svc.indexOf('async function dokumenteAuswerten'), svc.indexOf('async function dokumenteAuswerten') + 9000)), 'V Antwortlänge 8000 (die Jahre kommen dazu, keine abgeschnittene JSON-Antwort)');
+  /* v5820 · bis hier ein festes Fenster von 9.000 Zeichen ab Funktionsbeginn. Der Prompt ist gewachsen, der Aufruf steht
+     heute weiter hinten (gemessen rund 64 Zeilen) - rot ohne Fehler. Jetzt: die ganze Funktion bis zur naechsten. */
+  const _da = svc.indexOf('async function dokumenteAuswerten'), _dn = svc.indexOf('\nasync function ', _da + 10), _df = svc.indexOf('\nfunction ', _da + 10);
+  const _de = [_dn, _df].filter((x) => x > 0).reduce((a, b) => Math.min(a, b), svc.length);
+  ok(_da > 0 && /maxTokens: 8000/.test(svc.slice(_da, _de)), 'V Antwortlänge 8000 (die Jahre kommen dazu, keine abgeschnittene JSON-Antwort)');
 }
 
 /* ── G · Grafik ─────────────────────────────────────────────── */

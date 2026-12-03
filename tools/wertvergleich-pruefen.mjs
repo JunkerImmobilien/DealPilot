@@ -54,7 +54,8 @@ ok(nb.vor_bog === false && nb.vorlaeufig === false, 'Westerfeldstr. 146: Ertrags
 const swv = WZ._wertDaten({ fuehrend: 'sachwert', sachwert_eur: 300000, sachwert_vorlaeufig: true, market_value: 280000 }).sachwert;
 ok(swv.vorlaeufig === true, 'vorläufiger Sachwert ohne Sachwertfaktor bleibt vorläufig (nie Anker)');
 const cS = fs.readFileSync(new URL('../frontend/js/calc.js', import.meta.url), 'utf8');
-ok(cS.includes('if (_fv && _fv.wert > 0 && !_fv.vorlaeufig) _mbAnker = { wert: Math.max(0, _fv.wert - _erbAbzug), art: _wzW.fuehrend, vor_bog: !!_fv.vor_bog,'),'calc.js nimmt nicht vorläufige Verfahren als Anker und trägt vor_bog');
+/* v5820 · bis hier wörtlich ‚_fv.wert - _erbAbzug‘. Seit dem Erbbau-Abzug je Verfahren steht dort _erbAbzugFuer(...), die Regel (nur nicht vorläufige Verfahren, vor_bog mit) ist dieselbe - rot ohne Fehler. Jetzt Muster statt Wortlaut. */
+ok(/if \(_fv && _fv\.wert > 0 && !_fv\.vorlaeufig\) _mbAnker = \{ wert: Math\.max\(0, _fv\.wert - _erbAbzug(?:Fuer\(_wzW\.fuehrend, _fv\.wert\))?\), art: _wzW\.fuehrend, vor_bog: !!_fv\.vor_bog,/.test(cS),'calc.js nimmt nicht vorläufige Verfahren als Anker und trägt vor_bog');
 /* Gegenprobe: alte Regel (jedes „vorläufig“ im Namen) macht den Hauptstr.-51-Wert wieder vorläufig */
 const NEU = "vorlaeufig: /vorläufig/.test(String(h.ertragswert_bezeichnung || '')) && !/vor besonderen/.test(String(h.ertragswert_bezeichnung || ''))";
 ok(wzSrc.includes(NEU), 'wert-zielbild.js trägt die neue Regel');
