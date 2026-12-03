@@ -25,6 +25,6 @@
                'js/bwk-profil.js?v=dealcheck-pauschale-1'];   /* landing-dealcheck-hausgeld-1 · Pauschale nicht umlagefähig je Objektart (DealPilotBwkProfil.vorschlag), Buster wie frontend/index.html */
   /* v4760 · Investor Deal Score rechnet mit EK-Rendite Stufe 2 (DpEkRendite), deshalb ek-rendite.js vorher */
   if (document.getElementById('einlesen')) { liste.push('js/ek-rendite.js?v=v4620a'); liste.push('js/dealscore2.js?v=v4760'); }
-  liste.push('dp2-dealcheck.js?v=dealcheck-pauschale-1');   /* landing-faecher-2 · zwei Wege, Miete kurz, Pakete */
+  liste.push('dp2-dealcheck.js?v=dealcheck-pauschale-1a');   /* landing-faecher-2 · zwei Wege, Miete kurz, Pakete */
   liste.forEach(function (s) { var e = document.createElement('script'); e.src = (s.indexOf('js/') === 0 ? app : '') + s; e.async = false; document.body.appendChild(e); });
 })();
