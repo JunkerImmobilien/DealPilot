@@ -341,7 +341,9 @@ const SCORE_TEIL = {
 function schema(props, req) {
   return { type: 'object', properties: Object.assign({ ok: { type: 'boolean' }, art: { type: 'string' }, hinweis: S }, props || {}), required: ['ok', 'art'].concat(req || []) };
 }
-const QC_PARAMETER = JSON.parse(JSON.stringify(require('../mcpWerkzeuge').EIGENE.find((w) => w.name === 'schnellcheck').parameter));
+/* Parameter von schnellcheck erst beim Gebrauch lesen: mcpWerkzeuge lädt dieses Modul selbst (kein Kreis beim Laden) */
+let _qcp = null;
+function qcParameter() { return _qcp || (_qcp = JSON.parse(JSON.stringify(mcpW().EIGENE.find((w) => w.name === 'schnellcheck').parameter))); }
 
 const WERKZEUGE = [
   { name: 'objekt_steckbrief', stufe: 'lesen', fn: objekt_steckbrief, titel: 'Objektsteckbrief',
@@ -368,18 +370,18 @@ const WERKZEUGE = [
     beschreibung: 'Quick-Check aus Eckdaten mit vollständiger Gesamtauswertung und Ansicht: Eingaben, Annahmen (auch Kaufnebenkosten), Wirtschaftlichkeit, '
       + 'Rendite, Cashflow mit Zusammensetzung, Finanzierung, laufende Kosten, Score mit Teilscores, Ampel, Chancen und Risiken, Empfehlung und Zielpreis. '
       + 'Dieselben Zahlen wie schnellcheck (dieselben Kerne wie der Quick-Check der App). Nichts wird gespeichert. Mit geänderten Annahmen erneut aufrufen.',
-    parameter: QC_PARAMETER,
+    get parameter() { return qcParameter(); },
     ausgabe: schema({ eingaben: { type: 'object' }, annahmen: { type: 'array' }, wirtschaftlichkeit: { type: 'object' }, rendite: { type: 'object' },
       cashflow: { type: 'object' }, finanzierung: { type: 'object' }, score: { type: 'object', properties: { punkte: N, stufe: STUFE } }, empfehlung: { type: 'object' } }) },
   { name: 'quickcheck_uebernehmen', stufe: 'schreiben', fn: quickcheck_uebernehmen, titel: 'Quick-Check als Objekt anlegen',
     beschreibung: 'Legt aus den Eingaben eines Quick-Checks ein neues Objekt in DealPilot an (Kaufpreis, Miete, Fläche, Ort, Art, Baujahr, Zins, Tilgung, '
       + 'nicht umlagefähige Kosten). Ohne bestaetigt:true nur die Rückfrage mit den Feldern. Objektgrenze des Pakets gilt.',
-    parameter: { type: 'object', properties: Object.assign({}, QC_PARAMETER.properties, QC_SCHREIB_PARAM), required: ['kaufpreis', 'nettokaltmiete_monat'], additionalProperties: false },
+    get parameter() { return { type: 'object', properties: Object.assign({}, qcParameter().properties, QC_SCHREIB_PARAM), required: ['kaufpreis', 'nettokaltmiete_monat'], additionalProperties: false }; },
     ausgabe: schema({ id: S, felder: { type: 'object' }, link: S }) },
   { name: 'quickcheck_zuordnen', stufe: 'schreiben', fn: quickcheck_zuordnen, titel: 'Quick-Check einem Objekt zuordnen',
     beschreibung: 'Überträgt die Eingaben eines Quick-Checks auf ein bestehendes Objekt (über felder_aendern: belegte Felder werden zurückgemeldet statt überschrieben, '
       + 'mit Rückfrage).',
-    parameter: { type: 'object', properties: Object.assign({ id: OBJEKT_ID }, QC_PARAMETER.properties, QC_SCHREIB_PARAM), required: ['id'], additionalProperties: false },
+    get parameter() { return { type: 'object', properties: Object.assign({ id: OBJEKT_ID }, qcParameter().properties, QC_SCHREIB_PARAM), required: ['id'], additionalProperties: false }; },
     ausgabe: schema({ felder: { type: 'object' }, link: S }) }
 ];
 const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_detail: true, quickcheck_auswertung: true };
