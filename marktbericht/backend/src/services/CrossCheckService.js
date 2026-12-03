@@ -458,7 +458,8 @@ export const CrossCheckService = {
           einheiten: 'die Zahl der Wohneinheiten im Gebäude', wohnungen_geb: 'die Zahl der Wohnungen im Gebäude (Reiter Objekt)',
         }[_rf.fehlt || _rf.grund] || 'eine Angabe';
         const _auswahl = (Array.isArray(_rf.auswahl) && _rf.auswahl.length)
-          ? ' Der Ausschuss führt: ' + _rf.auswahl.slice(0, 12).join(', ') + '.' : '';
+          /* v5790 · Kundentext: „sehr_gut" stand als Schlüssel im Bericht (Frankfurt, Testreihe B 03.12.2026) */
+          ? ' Der Ausschuss führt: ' + _rf.auswahl.slice(0, 12).map((x) => String(x).replace(/_/g, ' ')).join(', ') + '.' : '';
         /* v2381 · Der Rueckfall heisst so und traegt seine Herkunft - nie „Stufe A" ohne Zusatz. */
         const _rfArt = (params && params.lzs_stufe === 'D')
           ? 'dem gesetzlichen Auffangwert nach § 256 BewG (Stufe D, kein Wert des Gutachterausschusses)'
@@ -3023,6 +3024,19 @@ export const CrossCheckService = {
         out.sachwert = { available: false, nicht_massgeblich: true, verfahren: 'Sachwertverfahren',
           grund: 'Für dieses Objekt ist ' + _vName + ' maßgeblich (§ 6 Abs. 1 ImmoWertV). Ein Sachwert ohne '
             + 'Sachwertfaktor bildet hier keinen Marktwert ab und wird nicht ausgewiesen.' };
+      }
+    }
+
+    /* v5790 · Testreihe B (03.12.2026): ein EIGENER Sachwertfaktor beim MFH bzw. bei der Wohnung wird
+       verworfen (WertParameterService.sachwertfaktor, objektart_nicht_abgeleitet). Der Hinweis dazu ging
+       verloren: der Tabellenweg schrieb danach seinen eigenen Grund darüber, und beim MFH verschwindet
+       der Sachwert ganz (v3043). Gemessen an fünf MFH: 1,30 / 1,45 / 1,05 eingetragen, nirgends erwähnt.
+       Eine Eingabe, die nicht wirkt, wird gesagt, nicht still geschluckt. */
+    {
+      const _swp = p && p.sachwertfaktor_param;
+      if (_swp && _swp.eigener_wert_verworfen != null && _swp.hinweis) {
+        out.notes.push(_swp.hinweis);
+        if (out.sachwert) out.sachwert.eigener_wert_verworfen = _swp.eigener_wert_verworfen;
       }
     }
 
