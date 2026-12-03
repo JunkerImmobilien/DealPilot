@@ -72,3 +72,59 @@ Auftrag Marcel 03.12.2026 („die ViVi-Punkte so umsetzen“). Ausgangslage geme
 - Hausgeldabrechnungen über den Unterlagen-Weg buchen weiter Gesamtzahlen in die Anlage V, auch wenn ViVi dieselben
   Hausgeldzahlungen als Belege führt. Das war schon vor v5920 so und ist hier nicht geändert.
 - `/receipts` liest nur die erste Seite (100 Belege je Jahr), mehr wird als „gekürzt“ gemerkt.
+
+# Nachtrag v5920a · Hausgeld nur aus ViVi · 03.12.2026
+
+Marcel: „Hausgeld dann nur aus ViVi, aber im Objekt-Cockpit, falls wir einen Wirtschaftsplan hochgeladen haben und es
+Abweichungen gibt, angeben. Ich meine, das machen wir eh schon.“ Commit `7786739bc`.
+
+## Befund Cockpit (gab es das schon?)
+
+Teilweise. Der Jahresabgleich (erster Unterreiter der Pilot-Analyse bzw. des Objekt-Cockpits, `jahresabgleich.js`,
+Schritt Haus) verglich seit v3993 (F22) den Wirtschaftsplan mit dem Ist und meldete ab 10 % „Abrechnung x % über dem
+Wirtschaftsplan“. Ist war die Abrechnung, ViVi nur, wenn keine Abrechnung vorlag (v4100, `hausMitViviRein`). Damit
+1. verglich ein ViVi-geführtes Objekt mit Abrechnung nie gegen ViVi, und 2. hieß der Satz auch bei Ist laut ViVi
+„Abrechnung …“. Der Hausverlauf („Haus ansehen“) zeigt Plan und Abrechnung je Jahr ohne ViVi, unverändert.
+
+## Änderungen
+
+- `frontend/js/dokument-import.js:365` `hausgeldNurViVi()` (= `DpViviSteuer.belegeFuehrt()`), `:370`
+  `steuerVorschlaegeWirksam()`: bei „ViVi führt“ keine Steuerzahlen aus Wirtschaftsplan/Abrechnung (Hausverwaltung,
+  nicht umlagefähige Kosten, Erhaltung aus Rücklagen-Entnahmen). `steuerVorschlaege` bleibt rein, die Vorschläge
+  bleiben am gemerkten Dokument (schaltet man auf DealPilot zurück, bietet der Jahresabschluss sie wieder an).
+  Felder hg_ul, hg_nul, weg_r, hg_pos (Bewirtschaftung), Hausverlauf und WEG-Teil bekommen die Zahlen wie bisher.
+- `frontend/js/object-actions.js:2364` Übernahme nimmt `steuerVorschlaegeWirksam`, einmal der Hinweis
+  (`DokumentImport.hgViviHinweis`) in der Übernahmeliste.
+- `frontend/js/jahresabschluss.js:165` `unterlagenOffen` bietet bei „ViVi führt“ keine Steuerbeträge aus Unterlagen an
+  (Sonderumlagen bleiben). `:149` Zeile Plan gegen ViVi im Schritt „Haus & Belege“.
+- `frontend/js/jahresabgleich.js:128` `hausMitViviRein(h, hgVivi, fest, viviFuehrt)`: bei „ViVi führt“ zählt das
+  Hausgeld laut ViVi auch neben einer Abrechnung, die Abrechnung bleibt als `hg_abr_j` daneben („nur zur
+  Information“). Festgeschriebener Haus-Schritt bleibt. `:137` `hgPlanVergleichRein`: Ist laut ViVi → „Hausgeld laut
+  Wirtschaftsplan X €, laut ViVi Y €, Abweichung Z € (p %)“, **nur wenn beide Werte da sind und die Abweichung über
+  5 % UND über 50 € im Jahr liegt**. Ist laut Abrechnung: wie bisher ab 10 %. `:839` im Schritt Haus.
+- `frontend/js/vivi-steuer-abgleich.js:475` Hinweis im Einlese-Fenster (ohne Gedankenstrich und Semikolon), VERSION v5920a.
+- Buster `index.html` auf v5920a: dokument-import, vivi-steuer-abgleich, jahresabgleich, jahresabschluss, object-actions.
+
+## Nachweis
+
+- `tools/vivi-belege-fuehrung-pruefen.mjs` Abschnitt H (16 Punkte, echte Dateien dokument-import, jahresabgleich,
+  jahresabschluss): 69 von 69 grün. H1 ViVi führt keine Steuerbuchung, H5/H6 nicht ViVi-geführt wie bisher, H7 bis
+  H14 Cockpit-Zeile, Schwellen, nur ein Wert, festgeschrieben. Gegenproben: Weiche in `steuerVorschlaegeWirksam`
+  entfernt → H1/H15 rot, ViVi-Vorrang in `hausMitViviRein` entfernt → 2 rot.
+- `pauschale-belege-pruefen` 24, `steuerjahr-pruefen` 43, `unterlagen-steuer-pruefen` 53, `sonderumlage-pruefen` 30,
+  `vivi-pruefen` 406, `jahresabgleich-pruefen` 179, `hausverlauf-pruefen` 25 grün. `buster-ebenen-pruefen` sauber.
+- Staging: `git pull --ff-only` auf 7786739bc (nur Frontend, kein Rebuild). Im Browser (eigener Tab, geschlossen):
+  alle fünf Dateien mit `?v=v5920a`, `DpViviSteuer.VERSION = v5920a`. Mit nachgebautem ViVi-Stand an einem erfundenen
+  Objektschlüssel (nichts geöffnet, nichts gespeichert, Schlüssel danach zurück): ViVi führt → Abrechnung 2 Vorschläge
+  roh, 0 wirksam, Hinweis im Fenster. Schalter aus → 2 wirksam, kein Hinweis. Cockpit-Zeile „Hausgeld laut
+  Wirtschaftsplan 3.000 €, laut ViVi 3.240 €, Abweichung +240 € (8 %)“. In ViVi nichts angelegt oder gelöscht.
+
+## Offen
+
+- Kein echter Lauf an einem verknüpften Objekt mit ViVi-Hausgeldbelegen und hochgeladenem Wirtschaftsplan (gleicher
+  Grund wie oben). Abnahmepunkt: Objekt mit „Belege führt ViVi“, Abrechnung einlesen (keine Steuerzeilen, Hinweis),
+  Jahresabgleich Schritt Haus zeigt Plan gegen ViVi.
+- Sonderumlagen aus Unterlagen laufen weiter in die Liste im Reiter Bewirtschaftung, steuerlich nur auf Klick
+  („Jahr der Verwendung“). Nicht geändert, weil ViVi die Verwendung durch die Gemeinschaft nicht kennt.
+- Das Hausgeld je Jahr aus ViVi erkennt `hgViviRein` am Text der Posten (wie v4100). Heißt ein Posten in ViVi anders,
+  fehlt ViVi als Ist, dann gilt wieder die Abrechnung.
