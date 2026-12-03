@@ -1,0 +1,100 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "deal pilot",
+      "intents": [
+        {
+          "name": "FrageIntent",
+          "slots": [
+            {
+              "name": "frage",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "frage {frage}",
+            "ich habe eine frage {frage}",
+            "sag mir {frage}",
+            "zeig mir {frage}",
+            "erzähl mir {frage}",
+            "ich möchte wissen {frage}",
+            "ich will wissen {frage}",
+            "wie {frage}",
+            "was {frage}",
+            "welche {frage}",
+            "welches {frage}",
+            "welcher {frage}",
+            "wo {frage}",
+            "wann {frage}",
+            "wieviel {frage}",
+            "wie viel {frage}",
+            "wie viele {frage}",
+            "warum {frage}",
+            "ist {frage}",
+            "hat {frage}",
+            "gibt es {frage}",
+            "lohnt sich {frage}",
+            "lege {frage}",
+            "leg {frage}",
+            "erstelle {frage}",
+            "ändere {frage}",
+            "setze {frage}",
+            "rechne {frage}",
+            "prüfe {frage}",
+            "such {frage}",
+            "suche {frage}",
+            "mach {frage}",
+            "mache {frage}",
+            "bitte {frage}",
+            "kannst du {frage}",
+            "gib mir {frage}",
+            "nenne mir {frage}",
+            "frag {frage}"
+          ]
+        },
+        {
+          "name": "WeiterIntent",
+          "slots": [],
+          "samples": [
+            "weiter",
+            "und weiter",
+            "bist du fertig",
+            "was ist das ergebnis",
+            "die antwort",
+            "sag die antwort",
+            "ergebnis"
+          ]
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        }
+      ],
+      "types": []
+    }
+  }
+}

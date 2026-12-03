@@ -85,8 +85,8 @@
 
   <section id="s-anmelden" hidden>
     <h1>Bitte zuerst anmelden</h1>
-    <p>Um Claude mit DealPilot zu verbinden, melde dich in DealPilot an. Die Anmeldung öffnet sich in einem neuen Tab. Danach geht es hier automatisch weiter.</p>
-    <div class="knoepfe"><a class="gold knopf" id="k-anmelden" href="/" target="_blank" rel="opener">Bei DealPilot anmelden</a></div>
+    <p>Um die Verbindung zu erlauben, melde dich in DealPilot an. Danach kommst du automatisch hierher zurück.</p>
+    <div class="knoepfe"><a class="gold knopf" id="k-anmelden" href="/">Bei DealPilot anmelden</a></div>
     <p class="klein">Schon angemeldet? Dann lade diese Seite einfach neu.</p>
   </section>
 
@@ -109,7 +109,7 @@
   <div class="modal-box">
     <div class="modal-kopf"><b id="m-titel">Details und Bestimmungen</b><button type="button" id="m-x" aria-label="Schließen">×</button></div>
     <div class="modal-inhalt" id="m-inhalt">
-      <h2>Was Claude darf</h2><ul id="m-darf"></ul>
+      <h2>Was <span class="t-anbieter">Claude</span> darf</h2><ul id="m-darf"></ul>
       <div id="m-hub" hidden><h2 id="m-hub-kopf"></h2><p id="m-hub-text"></p></div>
       <h2>Personenbezogene Daten</h2><p id="m-schutz"></p><p id="m-ruecktausch"></p>
       <div id="m-dok" hidden><h2>Inhalte von Belegen und Unterlagen</h2><p id="m-dok-text"></p></div>
@@ -148,6 +148,11 @@
       }); });
   }
   var wartet = null;
+  /* v6010 · Anmeldung im SELBEN Tab mit Rücksprung (Amazon verbietet Pop-ups im Account Linking, die Alexa-App öffnet
+     keinen zweiten Tab). js/mcp-apps.js in der App liest den Merker nach der Anmeldung und springt hierher zurück. */
+  $('k-anmelden').addEventListener('click', function () {
+    try { sessionStorage.setItem('dp_mcp_zurueck', JSON.stringify({ u: location.pathname + location.hash, t: Date.now() })); } catch (e) {}
+  });
   function aufAnmeldungWarten() {
     zeig('s-anmelden');
     if (wartet) return;
@@ -172,18 +177,23 @@
 
   $('t-pflicht').addEventListener('change', function () { $('k-erlauben').disabled = !this.checked; });
 
+  var anbieter = 'Claude';   /* v6010 */
   function laden() {
     if (!anfrage) return meldung('Kein Anmeldevorgang', 'Diese Seite wird von Claude geöffnet, wenn du DealPilot dort verbindest. Bitte starte in Claude unter Einstellungen › Connectors erneut.', 'fehler');
     if (!token()) return aufAnmeldungWarten();
     zeig('s-laden');
     api('/anfrage/' + encodeURIComponent(anfrage)).then(function (j) {
       $('t-client').textContent = j.client_name || 'Claude';
+      /* v6010 · auch Amazon Alexa meldet sich hier an (Account Linking): Name des Anbieters aus der Antwort */
+      anbieter = j.anbieter || 'Claude';
+      Array.prototype.forEach.call(document.querySelectorAll('.t-anbieter'), function (x) { x.textContent = anbieter; });
+      if (anbieter !== 'Claude') { var kl = document.querySelector('.kopf small'); if (kl) kl.textContent = 'DealPilot für ' + anbieter; document.title = 'Mit ' + anbieter + ' verbinden · DealPilot'; }
       $('t-konto').textContent = (j.konto && (j.konto.email || j.konto.name)) || '';
       liste($('t-kurz'), j.kurz || []);
       liste($('m-darf'), j.darf || []);
       if (j.hub && j.hub.name) {
         $('m-hub-kopf').textContent = j.hub.name;
-        $('m-hub-text').textContent = 'Zusätzlich die ' + j.hub.name + '-Daten deiner Firma (Termine, Aufgaben, Mails, Ablage), soweit dein Paket dort sie umfasst. Was Claude dort darf, entscheidet ' + j.hub.name + '.';
+        $('m-hub-text').textContent = 'Zusätzlich die ' + j.hub.name + '-Daten deiner Firma (Termine, Aufgaben, Mails, Ablage), soweit dein Paket dort sie umfasst. Was ' + anbieter + ' dort darf, entscheidet ' + j.hub.name + '.';
         $('m-hub').hidden = false;
       } else { $('m-hub').hidden = true; }
       $('m-schutz').textContent = j.schwaerzen || '';
@@ -203,8 +213,8 @@
       $('t-pflicht').checked = false; $('k-erlauben').disabled = true;
       zeig('s-frage');
     }).catch(function (e) {
-      if (e.status === 401) return aufAnmeldungWarten();
-      if (e.status === 403 && e.code === 'vorschau') return meldung('Noch nicht freigeschaltet', 'DealPilot für Claude ist für dein Konto noch nicht freigeschaltet. Bitte wende dich an info@dealpilot.immo.', 'fehler');
+      if (e.status === 401) { try { localStorage.removeItem('ji_token'); } catch (x) {} return aufAnmeldungWarten(); }   /* v6010 · abgelaufene Sitzung, sonst springt der Rücksprung sofort zurück */
+      if (e.status === 403 && e.code === 'vorschau') return meldung('Noch nicht freigeschaltet', 'DealPilot für ' + anbieter + ' ist für dein Konto noch nicht freigeschaltet. Bitte wende dich an info@dealpilot.immo.', 'fehler');
       meldung('Das hat nicht geklappt', e.message, 'fehler');
     });
   }
@@ -214,7 +224,7 @@
     k1.disabled = true; k2.disabled = true;
     var body = weg === 'erlauben' ? { bestimmungen: true, dokumente_lesen: !!($('t-dok').checked && !$('t-dok-box').hidden) } : null;
     api('/anfrage/' + encodeURIComponent(anfrage) + '/' + weg, 'POST', body).then(function (j) {
-      meldung(weg === 'erlauben' ? 'Verbunden' : 'Abgelehnt', weg === 'erlauben' ? 'Du wirst zu Claude zurückgeleitet.' : 'Claude bekommt keinen Zugriff. Du wirst zurückgeleitet.', weg === 'erlauben' ? 'ok' : '');
+      meldung(weg === 'erlauben' ? 'Verbunden' : 'Abgelehnt', weg === 'erlauben' ? 'Du wirst zu ' + anbieter + ' zurückgeleitet.' : anbieter + ' bekommt keinen Zugriff. Du wirst zurückgeleitet.', weg === 'erlauben' ? 'ok' : '');
       if (j.weiter) setTimeout(function () { location.href = j.weiter; }, 600);
     }).catch(function (e) {
       k1.disabled = !$('t-pflicht').checked; k2.disabled = false;
