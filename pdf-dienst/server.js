@@ -152,6 +152,26 @@ async function druckeHtml(page, d, spur, schritt) {
     new Promise((ok) => setTimeout(ok, 8000))
   ]).then(() => Array.from(document.fonts).map((f) => f.family.replace(/"/g, '') + ':' + f.status).filter((x, i, a) => a.indexOf(x) === i).join(','))).catch((e) => 'fehler ' + (e && e.message));
   schritt('html gesetzt (' + String(schriften).slice(0, 160) + ')');
+  /* v5940 · Messung: was ist breiter als die Seite? Chrome verkleinert sonst die ganze Seite (Massstab im PDF < 1). */
+  try {
+    await page.emulateMediaType('print');
+    const breit = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth, out = [];
+      document.querySelectorAll('body *').forEach((e) => {
+        const r = e.getBoundingClientRect();
+        if (e.tagName !== 'TABLE' || r.right <= w + 1 || out.length >= 3) return;
+        /* die Zelle mit dem laengsten Inhalt nennen: sie ist die Ursache (white-space:nowrap) */
+        let b = null;
+        e.querySelectorAll('td,th').forEach((c) => { const rg = document.createRange(); rg.selectNodeContents(c); c.__w = rg.getBoundingClientRect().width; if (!b || c.__w > b.__w) b = c; });
+        const sec = e.closest('section');
+        out.push('tabelle ' + Math.round(r.width) + 'px in ' + String((sec && sec.getAttribute('data-dp-abschnitt')) || '?')
+          + (b ? ', Zelle ' + Math.round(b.__w) + 'px: ' + b.textContent.replace(/\s+/g, ' ').slice(0, 100) : ''));
+      });
+      return 'seite ' + w + 'px, dokument ' + document.documentElement.scrollWidth + 'px' + (out.length ? ', breiter: ' + out.join('; ') : '');
+    });
+    await page.emulateMediaType(null);
+    schritt('breite ' + breit);
+  } catch (e) {}
   const esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const f = Array.isArray(d.fuss) ? d.fuss : [];
   /* v4580g · Seitenzahlen im Inhaltsverzeichnis (Marcel 24.11.2026). Jeder Abschnitt ist eine eigene section.seite mit Seitenumbruch
