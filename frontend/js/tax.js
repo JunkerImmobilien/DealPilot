@@ -140,6 +140,70 @@ var Tax = (function() {
      Jahrgaenge braucht nur, wer eine alte Veranlagung nachrechnet.
      ══════════════════════════════════════════════════════════════════════ */
   var TARIFE = {
+    /* v5780 · JAHRGAENGE 2020 BIS 2024 NACHGETRAGEN (Marcel 03.12.2026: „Wird die
+       Steuerprogression fuer die juengeren Jahre richtig gezogen, auch fuer Haeuser,
+       die schon laenger im Bestand sind?"). Gemessen: es war NICHT so. Die Tabelle
+       kannte nur 2025 und 2026, und tarifFuer() nahm fuer jedes Jahr VOR 2025 den
+       aeltesten vorhandenen Jahrgang, also 2025 - einen NEUEREN Tarif, entgegen
+       dem eigenen Kommentar („den naechstaelteren"). Ein Objekt im Bestand seit
+       2020 rechnete die Jahre 2020 bis 2024 mit Grundfreibetrag 12.096 statt
+       9.408 bis 11.784 EUR, die Steuerwirkung dieser Jahre war zu niedrig.
+       Quelle aller fuenf Jahrgaenge: BMF, Datensammlung zur Steuerpolitik,
+       Ausgabe 2026, Tabellen „Einkommensteuertarif 2020" bis „... 2024"
+       (gelesen 03.12.2026); gegengelesen: 2024 am Wortlaut BGBl. 2024 I Nr. 386
+       (Gesetz zur steuerlichen Freistellung des Existenzminimums 2024, Art. 1,
+       rueckwirkend ab VZ 2024), 2022/2023 an § 32a a.F./n.F. (Inflations-
+       ausgleichsgesetz, BGBl. 2022 I S. 2230). Soli-Freigrenzen § 3 Abs. 3
+       SolZG: 2020 972 EUR (alte Fassung, Milderungszone 20 %), 2021/2022
+       16.956, 2023 17.543, 2024 18.130 EUR. Probe: Stetigkeit an allen
+       Zonengrenzen (tools/jahreswerte-pruefen.mjs). */
+    2020: {
+      quelle: '§ 32a Abs. 1 EStG, VZ 2020 · BMF Datensammlung zur Steuerpolitik 2026, Einkommensteuertarif 2020, gelesen 03.12.2026',
+      grundfreibetrag: 9408,
+      z2bis: 14532, z2a: 972.87, z2b: 1400,
+      z3basis: 14532, z3bis: 57051, z3a: 212.02, z3b: 2397, z3c: 972.79,
+      z4bis: 270500, z4satz: 0.42, z4c: 8963.74,
+      z5satz: 0.45, z5c: 17078.74,
+      /* SolZG in der Fassung vor dem Gesetz zur Rueckfuehrung des Soli: Freigrenze
+         972 EUR, Milderungszone hoechstens 20 % des Unterschiedsbetrags (§ 4 Satz 2 a.F.) */
+      soliFreigrenze: 972, soliMilderung: 0.20
+    },
+    2021: {
+      quelle: '§ 32a Abs. 1 EStG, VZ 2021 (2. FamEntlastG, BGBl. 2020 I S. 2616) · BMF Datensammlung zur Steuerpolitik 2026, gelesen 03.12.2026',
+      grundfreibetrag: 9744,
+      z2bis: 14753, z2a: 995.21, z2b: 1400,
+      z3basis: 14753, z3bis: 57918, z3a: 208.85, z3b: 2397, z3c: 950.96,
+      z4bis: 274612, z4satz: 0.42, z4c: 9136.63,
+      z5satz: 0.45, z5c: 17374.99,
+      soliFreigrenze: 16956
+    },
+    2022: {
+      quelle: '§ 32a Abs. 1 EStG, VZ 2022 (Steuerentlastungsgesetz 2022) · BMF Datensammlung zur Steuerpolitik 2026, gelesen 03.12.2026',
+      grundfreibetrag: 10347,
+      z2bis: 14926, z2a: 1088.67, z2b: 1400,
+      z3basis: 14926, z3bis: 58596, z3a: 206.43, z3b: 2397, z3c: 869.32,
+      z4bis: 277825, z4satz: 0.42, z4c: 9336.45,
+      z5satz: 0.45, z5c: 17671.20,
+      soliFreigrenze: 16956
+    },
+    2023: {
+      quelle: '§ 32a Abs. 1 EStG, VZ 2023 (Inflationsausgleichsgesetz, BGBl. 2022 I S. 2230, Art. 2) · BMF Datensammlung zur Steuerpolitik 2026, gelesen 03.12.2026',
+      grundfreibetrag: 10908,
+      z2bis: 15999, z2a: 979.18, z2b: 1400,
+      z3basis: 15999, z3bis: 62809, z3a: 192.59, z3b: 2397, z3c: 966.53,
+      z4bis: 277825, z4satz: 0.42, z4c: 9972.98,
+      z5satz: 0.45, z5c: 18307.73,
+      soliFreigrenze: 17543
+    },
+    2024: {
+      quelle: '§ 32a Abs. 1 EStG, VZ 2024, BGBl. 2024 I Nr. 386 vom 05.12.2024, Art. 1 (rueckwirkend), gelesen 03.12.2026',
+      grundfreibetrag: 11784,
+      z2bis: 17005, z2a: 954.80, z2b: 1400,
+      z3basis: 17005, z3bis: 66760, z3a: 181.19, z3b: 2397, z3c: 991.21,
+      z4bis: 277825, z4satz: 0.42, z4c: 10636.31,
+      z5satz: 0.45, z5c: 18971.06,
+      soliFreigrenze: 18130
+    },
     /* v3021 · Tarif 2025 nachgetragen - jetzt aus der Primaerquelle belegt
        (oben stand: Zonen 4 und 5 fuer 2025 nicht belegbar). Wortlaut
        BGBl. 2024 I Nr. 449 vom 30.12.2024 (Steuerfortentwicklungsgesetz),
@@ -350,7 +414,8 @@ var Tax = (function() {
   function soli(est, jahr, splitting) {
     var fg = (tarifFuer(jahr).tarif.soliFreigrenze || 20350) * (splitting ? 2 : 1);
     if (!(est > fg)) return 0;
-    return Math.floor(Math.min(0.055 * est, 0.119 * (est - fg)) * 100) / 100;
+    var mz = tarifFuer(jahr).tarif.soliMilderung || 0.119;   /* v5780: 2020 noch 20 % (SolZG a.F.) */
+    return Math.floor(Math.min(0.055 * est, mz * (est - fg)) * 100) / 100;
   }
 
   /* Die ganze Last auf ein zvE: ESt + Soli + Kirchensteuer.
@@ -393,7 +458,8 @@ var Tax = (function() {
     var g = o.splitting ? calcGrenzsteuersatz(basis / 2, jahr) : calcGrenzsteuersatz(basis, jahr);
     var fg = (tarifFuer(jahr).tarif.soliFreigrenze || 20350) * (o.splitting ? 2 : 1);
     var s = 0;
-    if (L.est > fg) s = (0.119 * (L.est - fg) < 0.055 * L.est) ? 0.119 : 0.055;
+    var mz = tarifFuer(jahr).tarif.soliMilderung || 0.119;
+    if (L.est > fg) s = (mz * (L.est - fg) < 0.055 * L.est) ? mz : 0.055;
     return g * (1 + s + o.kist) / (1 + o.kist * g);
   }
 

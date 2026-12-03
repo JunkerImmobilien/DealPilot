@@ -8,6 +8,13 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ ESt-Tarif je Jahr 2020 bis 2024 nachgetragen, Anlage V je Jahr geprüft (v5780) · FERTIG 03.12.2026
+- Vorher rechneten alle Jahre vor 2025 mit dem Tarif 2025. Bericht: `Dateien/Fehler/steuer-jahre-2026-12-03.md`.
+- **Offen:**
+  - Tarif 2027 nach Verkündung nachtragen (Register fällig 22.12.2026).
+  - Anlage V 2026 abschreiben, sobald der Vordruck erscheint (fällig 31.01.2027).
+  - Anlage V-Sonstige und V-FeWo nur für 2025 vorhanden, von der App nicht abgebildet.
+
 ## → Funktionscheck Teil 2 (02.12.2026): Rest und Entscheidungen
 
 Bericht `Dateien/Fehler/funktionscheck-2026-12-02/TEIL2.md`. Behoben und auf Prod: v5760, v5760a (Zinsbescheinigung gesperrt, Belege nicht in der Ablage, ZIP je Jahr, doppeltes Eingangsfenster).

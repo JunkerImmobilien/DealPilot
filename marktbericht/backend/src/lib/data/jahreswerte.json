@@ -12,12 +12,12 @@
       "id": "est_tarif_32a",
       "name": "Einkommensteuertarif § 32a EStG",
       "gruppe": "steuer",
-      "stand": "VZ 2025 und 2026 (BGBl. 2024 I Nr. 449); 2027 nur Regierungsentwurf",
+      "stand": "VZ 2020 bis 2026 (2020-2024 seit v5780 aus BMF Datensammlung zur Steuerpolitik 2026, 2024 am BGBl. 2024 I Nr. 386 gegengelesen; 2025/2026 BGBl. 2024 I Nr. 449); 2027 noch nicht verkuendet",
       "wert_text": "2026: Grundfreibetrag 12.348, Zonen bis 17.799 / 69.878 / 277.825",
       "erwartet": "12348,17799,69878,277825",
       "quelle": "BGBl. 2024 I Nr. 449 (Steuerfortentwicklungsgesetz), Art. 1 Nr. 2 (VZ 2025) und Art. 2 Nr. 2 (VZ 2026); gesetze-im-internet.de/estg/__32a.html",
       "turnus": "jaehrlich zum 01.01. (wenn ein Gesetz den Tarif aendert)",
-      "faellig_am": "2026-12-15",
+      "faellig_am": "2026-12-22",
       "verfahren": "agent",
       "orte": [
         { "datei": "frontend/js/tax.js", "bezeichner": "TARIFE[2026]", "block": "    2026: {", "muster": "grundfreibetrag: (\\d+),[\\s\\S]*?z2bis: (\\d+)[\\s\\S]*?z3bis: (\\d+)[\\s\\S]*?z4bis: (\\d+)" },
@@ -26,7 +26,7 @@
         { "datei": "frontend/js/help.js", "bezeichner": "Text \"Tarif 2026\"" },
         { "datei": "frontend/js/tooltip-content.js", "bezeichner": "Grenzsteuer-Beispiele (Z. ~303)" }
       ],
-      "hinweis": "Tarif 2027: Regierungsentwurf Einkommensteuerreformgesetz 2027 (Kabinett 02.09.2026, BT-Drs. 21/8235, 1. Lesung 08.10.2026; Grundfreibetrag 12.564) - Stand 07.11.2026 weder vom Bundestag beschlossen noch im BGBl. verkuendet; erst nach Verkuendung eintragen. Neuer Jahrgang = neuer Eintrag in TARIFE, Rueckfall in dashboard.js auf den neuesten Jahrgang ziehen, 'erwartet' hier anpassen."
+      "hinweis": "Tarif 2027: Regierungsentwurf Einkommensteuerreformgesetz 2027 (Kabinett 02.09.2026, BT-Drs. 21/8235, 1. Lesung 08.10.2026; Grundfreibetrag 12.564) - Stand 07.11.2026 weder vom Bundestag beschlossen noch im BGBl. verkuendet; erst nach Verkuendung eintragen. Nachgesehen 03.12.2026: laut Presse im November vom Bundestag beschlossen, Bundesrat voraussichtlich 18.12.2026, noch nicht im BGBl., deshalb faellig_am 22.12.2026. Neuer Jahrgang = neuer Eintrag in TARIFE, Rueckfall in dashboard.js auf den neuesten Jahrgang ziehen, 'erwartet' hier anpassen."
     },
     {
       "id": "soli_freigrenze",
@@ -224,10 +224,10 @@
       "id": "anlage_v",
       "name": "Anlage V (Formular-Zuordnung je Veranlagungsjahr)",
       "gruppe": "steuer",
-      "stand": "VZ 2025 (2025AnlV103NET)",
+      "stand": "VZ 2020 bis 2025 abgeschrieben (anlage-v-2020.js bis -2025.js, Ablage design/mockups/Anlage_V_<Jahr>.pdf); Formular 2026 am 03.12.2026 im FMS noch nicht veroeffentlicht (Ordner est19 bis est25 vorhanden, est26 fehlt)",
       "quelle": "BMF / ELSTER-Formulare",
       "turnus": "jaehrlich, wenn das Formular des Vorjahres erscheint",
-      "faellig_am": "2027-03-01",
+      "faellig_am": "2027-01-31",
       "verfahren": "agent",
       "orte": [ { "datei": "frontend/js/anlage-v-2025.js", "bezeichner": "window.AnlageV2025" }, { "datei": "frontend/index.html", "bezeichner": "<script src=js/anlage-v-2025.js>" } ]
     },
