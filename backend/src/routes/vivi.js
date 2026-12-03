@@ -19,6 +19,7 @@
  *   DELETE /objekt/:id/verknuepfung     Verknuepfung in DealPilot loesen, ViVi bleibt unberuehrt
  *   GET    /steuer-einstellung          v4020 · Steuerjahre aus ViVi: { einstellung: {modus, kategorien}, kategorien: [...] }
  *   PUT    /steuer-einstellung          v4020 · { modus: aus|vorschlag|automatisch, kategorien: {id: bool} } (user_settings 'vivi_steuer')
+ *   PUT    /objekt/:id/belege-fuehrung  v5920 · { an: bool } „Belege führt ViVi“ je Objekt (user_settings 'vivi_steuer'.belege_vivi)
  *
  * Die Methoden hier sind die von DealPilot. An ViVi geht nur, was services/vivi/viviClient.js erlaubt:
  * GET und POST an die Anlege-Pfade. tools/vivi-pruefen.mjs prueft das.
@@ -134,6 +135,11 @@ router.get('/steuer-einstellung', function (req, res, next) {
 });
 router.put('/steuer-einstellung', function (req, res, next) {
   dienst.steuerEinstellungSpeichern(uid(req), req.body || null).then(function (e) { res.json({ einstellung: e }); }).catch(antwort(res, next));
+});
+/* v5920 · „Belege führt ViVi“ je verknüpftem Objekt (Marcel 03.12.2026), Vorgabe an. { an: true|false } */
+router.put('/objekt/:id/belege-fuehrung', function (req, res, next) {
+  const id = oid(req, res); if (!id) return;
+  dienst.belegeFuehrungSetzen(uid(req), id, (req.body || {}).an).then(function (r) { res.json(r); }).catch(antwort(res, next));
 });
 /* v4190 · Route /objekt/:id/frage (v4130) entfernt: der ViVi-Teil steckt jetzt im normalen Co-Piloten
    (routes/ai.js _copilotObjektwissen -> services/vivi/viviAuskunft.js copilotWissen). Telegram und Flow nutzen die

@@ -39,6 +39,26 @@
      _geprueft[name] = der Nutzer hat bestätigt, die Positionen mit dem Bild verglichen zu haben. */
   var _sicher = {}, _zweit = {}, _geprueft = {};
   var _roh = {};   /* v3162 · Originaldateien je Name (fuer die Ablage nach der Uebernahme) */
+  var _rnr = {};   /* v5920 · Rechnungsnummer je Datei (KI), fuer den Abgleich mit ViVi */
+  /* v5920 · Marcel 03.12.2026: führt ViVi die Belege des Objekts (vivi-steuer-abgleich.js belegeFuehrt), gehen gelesene
+     Rechnungen nicht in die Steuerjahre (kein dpWkUebernehmen), sondern in die Abgleichsliste. Die Datei bleibt in der Ablage. */
+  function _viviFuehrt() { try { return _modus === 'wk' && !!(window.DpViviSteuer && window.DpViviSteuer.belegeFuehrt && window.DpViviSteuer.belegeFuehrt()); } catch (e) { return false; } }
+  function _viviListe() {
+    var je = {}, reihe = [];
+    _rows.forEach(function (r) {
+      if (!r.keep || !r.brutto || !isFinite(r.brutto) || !r.jahr || !_zaehlt(r)) return;
+      var f = FIELD_MAP_WK[r.kategorie]; if (!f) return;
+      var k = r.name + '|' + r.jahr, x = je[k];
+      if (!x) {
+        x = je[k] = { jahr: Number(r.jahr), datum: r.datum, datum2: r.zahlungsdatum || null, betrag: 0, absender: r.aussteller && r.aussteller !== '—' ? r.aussteller : null,
+          rechnungsnr: _rnr[r.name] || null, text: r.beschreibung || '', posten: [], datei: r.name };
+        reihe.push(x);
+      }
+      x.betrag = Math.round((x.betrag + r.brutto) * 100) / 100;
+      x.posten.push({ text: r.beschreibung || '', betrag: Math.round(r.brutto * 100) / 100, kategorie: r.kategorie, feld: f });
+    });
+    return reihe;
+  }
 
   var KAT = ['Notar & Grundbuch', 'Maklergebühr', 'Grunderwerbsteuer', 'Fahrtkosten',
              'Verpflegung', 'Unterkunft', 'Gutachten', 'Anwalt',
@@ -405,7 +425,8 @@
         '<div class="bi-bar"><span class="bi-t">📎 ' + (_modus === 'wk' ? 'Belege prüfen und übernehmen' : 'Belege importieren') + '</span>' +
           '<span class="bi-obj" title="Für dieses Objekt wird übernommen">Objekt: ' + _esc(_objektName()) + '</span>' +   /* v3155 */
           '<button class="bi-x" type="button" onclick="DealPilotBelegImport.close()" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + /* v1116-x */
-        '<div class="bi-hero">KI liest Datum · Betrag · USt · Aussteller · Kategorie, du bestätigst jede Zeile, bevor sie in die ' + (_modus === 'wk' ? 'Werbungskosten' : 'Anschaffungskosten') + ' fließt.</div>' +   /* v2273: im WK-Modus stand hier „Anschaffungskosten“ */
+        (_viviFuehrt() ? '<div class="bi-hero">KI liest Datum · Betrag · Aussteller · Rechnungsnummer, du bestätigst jede Zeile, bevor sie in die Abgleichsliste mit ViVi geht.' + window.DpViviSteuer.belegeHinweis() + '</div>'   /* v5920 */
+          : '<div class="bi-hero">KI liest Datum · Betrag · USt · Aussteller · Kategorie, du bestätigst jede Zeile, bevor sie in die ' + (_modus === 'wk' ? 'Werbungskosten' : 'Anschaffungskosten') + ' fließt.</div>') +   /* v2273: im WK-Modus stand hier „Anschaffungskosten“ */
         '<div class="bi-body">' +
           '<div class="bi-drop" id="bi-drop">' +
             '<div class="bi-big">Ordner mit Belegen wählen</div>' +
@@ -426,7 +447,7 @@
         '<div class="bi-note" id="bi-note"></div>' +
         '<div class="bi-ft"><button class="bi-ghost" type="button" onclick="DealPilotBelegImport.close()">Abbrechen</button>' +
           '<button class="bi-ghost" id="bi-csv" type="button" disabled onclick="DealPilotBelegImport.csv()">📥 CSV-Auswertung</button>' +
-          '<button class="bi-btn" id="bi-take" type="button" disabled onclick="DealPilotBelegImport.apply()">' + (_modus === 'wk' ? 'In die Werbungskosten übernehmen' : 'In die Anschaffungskosten übernehmen') + '</button></div>' +
+          '<button class="bi-btn" id="bi-take" type="button" disabled onclick="DealPilotBelegImport.apply()">' + (_modus === 'wk' ? (_viviFuehrt() ? 'Zum Abgleich mit ViVi merken' : 'In die Werbungskosten übernehmen') : 'In die Anschaffungskosten übernehmen') + '</button></div>' +
       '</div>';
     document.body.appendChild(ov);
     /* v4470 · Marcel 24.11.2026: kein Schließen per Klick daneben, nur × oder Abbrechen */
@@ -520,7 +541,7 @@
     if (scan) scan.classList.add('on');
     var setT = function (s) { var e = document.getElementById('bi-scan-t'); if (e) e.textContent = s; };
 
-    _rows = []; _bilder = {}; _leer = []; _betrag = {}; _ohneBezug = {}; _sicher = {}; _zweit = {}; _geprueft = {}; _roh = {}; var docCount = 0; var leer = []; var skipped = [];
+    _rows = []; _bilder = {}; _leer = []; _betrag = {}; _ohneBezug = {}; _sicher = {}; _zweit = {}; _geprueft = {}; _roh = {}; _rnr = {}; var docCount = 0; var leer = []; var skipped = [];
     /* v5760 · Originale je Name merken, damit sie mit dem Häkchen „Original aufbewahren“ in die Ablage gehen (_belegeAblegen) */
     try { (aiFiles || []).concat(tableFiles || []).forEach(function (f) { if (f && f.name) _roh[f.name] = f; }); } catch (eR) {}
 
@@ -565,6 +586,7 @@
               var poss = Array.isArray(r.positionen) ? r.positionen : (r.data ? [r.data] : []);
               var _fr = _belegAdrPruefen(r); if (_fr) { leer.push(r.name + ' (' + _fr + ')'); return; }   /* v4930 */
               if (r.rechnungsbetrag > 0) _betrag[r.name] = r.rechnungsbetrag;   /* v3154e */
+              if (r.rechnungsnummer) _rnr[r.name] = String(r.rechnungsnummer);   /* v5920 */
               if (r.sicherheit) _sicher[r.name] = r.sicherheit;   /* v3156 */
               if (r.zweitlesung) _zweit[r.name] = r.zweitlesung;
               if (poss.length) { docCount++; _pushPositions(r.name, poss); }
@@ -584,6 +606,7 @@
                     if (x2) poss2 = Array.isArray(x2.positionen) ? x2.positionen : (x2.data ? [x2.data] : []);
                     var _fr2 = x2 ? _belegAdrPruefen(x2) : null; if (_fr2) { poss2 = []; r0 = { name: r0.name, error: _fr2 }; }   /* v4930 */
                     if (x2 && x2.rechnungsbetrag > 0) _betrag[r0.name] = x2.rechnungsbetrag;   /* v3154e */
+                    if (x2 && x2.rechnungsnummer) _rnr[r0.name] = String(x2.rechnungsnummer);   /* v5920 */
                     if (x2 && x2.sicherheit) { _sicher[r0.name] = x2.sicherheit; _zweit[r0.name] = x2.zweitlesung || null; }   /* v3156 */
                     if (!poss2.length && x2) r0 = x2;
                   }
@@ -794,6 +817,23 @@
   }
   function _zielHtml() {
     var eur = function (v) { return _fmtEur(v) + ' €'; }, h, n;
+    if (_viviFuehrt()) {
+      /* v5920 · Belege führt ViVi: je Beleg eine Zeile der Abgleichsliste, nichts geht in die Steuerjahre */
+      var VL = _viviListe(), _off = []; n = VL.length;
+      _rows.forEach(function (r) { if (r.keep && r.brutto && !_zaehlt(r) && _off.indexOf(r.name) < 0) _off.push(r.name); });
+      h = '<table><thead><tr><th>Für den Abgleich mit ViVi</th><th>Datum</th><th class="num">Betrag</th></tr></thead><tbody>'
+        + (VL.map(function (x) { return '<tr><td><b>' + x.jahr + '</b> · ' + _esc(x.absender || x.datei) + (x.rechnungsnr ? '<div class="bi-k">Rechnung ' + _esc(x.rechnungsnr) + '</div>' : '') + '<div class="bi-k">' + _esc(x.posten.map(function (p) { return p.kategorie; }).filter(function (k, i, a) { return a.indexOf(k) === i; }).join(', ')) + '</div></td><td>' + _esc(x.datum || '') + '</td><td class="num"><b>' + eur(x.betrag) + '</b></td></tr>'; }).join('')
+          || '<tr><td colspan="3" class="bi-k">Noch nichts ausgewählt.</td></tr>') + '</tbody></table>';
+      var _nv = [];
+      if (_off.length) _nv.push('noch nicht bestätigt: ' + _off.join(', '));
+      if (_leer.length) _nv.push('nicht gelesen: ' + _leer.map(function (x) { return x.name; }).join(', '));
+      if (_nv.length) h += '<div class="bi-nicht"><b>Wird nicht gemerkt:</b> ' + _nv.map(_esc).join(' · ') + '</div>';
+      var _hk0 = document.getElementById('oabi-orig'), _hkw0 = document.getElementById('oabi-orig-w');
+      h += '<div class="bi-nicht">' + (_hk0 && _hkw0 && _hkw0.style.display !== 'none' && _hk0.checked
+        ? 'Die Belege werden verschlüsselt in der Ablage dieses Objekts aufbewahrt (Ordner Belege, je Steuerjahr). Von der Abgleichsliste aus öffnest du sie, um sie in ViVi zu erfassen.'
+        : 'Die Belege selbst werden nicht gespeichert, nur die gelesenen Werte. Mit dem Häkchen „Original aufbewahren“ bleibt die Datei für ViVi greifbar.') + '</div>';
+      return { html: h, anzahl: n };
+    }
     if (_modus === 'wk') {
       var p = _planWk(); n = p.zeilen.length;
       h = '<table><thead><tr><th>Wohin</th><th class="num">bisher</th><th class="num">aus den Belegen</th><th class="num">neu</th></tr></thead><tbody>'
@@ -1206,7 +1246,24 @@
      — der Nutzer kann das Jahr in der Liste nachtragen. Ein falsch
      gebuchtes Jahr fällt später niemandem auf, und dann steht die
      Abrechnung im falschen Veranlagungszeitraum.                        */
+  /* v5920 · Belege führt ViVi: gelesene Belege in die Abgleichsliste, kein dpWkUebernehmen. Verlauf und Ablage wie sonst. */
+  function _applyViVi() {
+    var L = _viviListe();
+    if (!L.length) { try { if (window.toast) window.toast('Nichts zu merken.'); } catch (e) {} return; }
+    var n = window.DpViviSteuer.belegeMerken(L);
+    var gen = {}; L.forEach(function (x) { gen[x.datei] = true; });
+    try {
+      if (window.DpEingang && window.DpEingang.protokoll) window.DpEingang.protokoll({ quelle: 'Belege, ViVi führt', aenderungen: [], buchungen: [],
+        dokumente: Object.keys(gen).map(function (nm) { return { name: nm, typ: 'Beleg' }; }),
+        uebernommen: L.map(function (x) { return 'Abgleich mit ViVi ' + x.jahr + ' · ' + (x.absender || x.datei) + ': ' + _fmtEur(x.betrag) + ' €'; }),
+        nicht_gelesen: _leer.map(function (x) { return x.name; }) });
+    } catch (e) {}
+    try { if (window.toast) window.toast('✓ ' + n + (n === 1 ? ' Beleg' : ' Belege') + ' zum Abgleich mit ViVi gemerkt.' + (L.length > n ? ' ' + (L.length - n) + ' stand' + (L.length - n === 1 ? '' : 'en') + ' schon in der Liste.' : '') + ' Die Steuerjahre kommen aus ViVi.'); } catch (e) {}
+    try { _belegeAblegen(gen); } catch (eAb) {}
+    close();
+  }
   function _applyWk() {
+    if (_viviFuehrt()) { _applyViVi(); return; }   /* v5920 */
     var p = _planWk();
     if (!p.zeilen.length) { try { if (window.toast) window.toast('Nichts zu übernehmen.'); } catch (e) {} return; }
     if (typeof window.dpWkUebernehmen !== 'function') {
@@ -1276,6 +1333,7 @@
     if (!liste.length) return;
     window.DpAblage.ablegenAlle(liste, { quelle: 'beleg', objekt: window._currentObjKey }).then(function (e) {
       try { if (window.DpEingang && window.DpEingang.dateienVerknuepfen) window.DpEingang.dateienVerknuepfen(e.ids); } catch (x) {}
+      try { if (window.DpViviSteuer && window.DpViviSteuer.belegeDateien) window.DpViviSteuer.belegeDateien(e.ids); } catch (x) {}   /* v5920 · Link zur Datei in der Abgleichsliste */
       try { if (e.fehler.length && window.toast) window.toast('Nicht abgelegt: ' + e.fehler.join(', ')); } catch (x) {}
       try { window.DpAblage.fuellen(); } catch (x) {}
     });
@@ -1312,6 +1370,9 @@
     _keep: _keep, _kat: _kat,
     /* v4340b · nur Prüfstand (tools/unterlagen-steuer-pruefen.mjs): Positionen setzen, als von Hand bestätigt */
     _pruefstand: function (rows) { _modus = 'wk'; _rows = rows; _geprueft = {}; rows.forEach(function (r) { _geprueft[r.name] = true; }); return _planWk(); },
+    /* v5920 · nur Prüfstand (tools/vivi-belege-fuehrung-pruefen.mjs): Positionen setzen, Weg der Übernahme wählen lassen */
+    _pruefstandViVi: function (rows, rnr) { _modus = 'wk'; _rows = rows; _rnr = rnr || {}; _geprueft = {}; rows.forEach(function (r) { _geprueft[r.name] = true; }); return { fuehrt: _viviFuehrt(), liste: _viviListe(), plan: _planWk() }; },
+    _pruefstandApply: function () { _applyWk(); },
     /* v3154 */ bilder: _fileToImages, _ansehen: _ansehen, _ansehenLeer: _ansehenLeer, /* v3155 */ _waehle: _waehle, /* v3156 */ _pruefung: _pruefung, _betragSetzen: _betragSetzen, _jahrSetzen: _jahrSetzen, /* v3166 */ _bildLesen: _bildLesen
   };
 })();

@@ -930,7 +930,8 @@
     if (J.indexOf(jahr) >= 0 && VS.html) {
       inhalt = VS.html(jahr);
       if (!inhalt) inhalt = '<p class="oabi-sub" style="padding:0">Der Abgleich der Steuer mit ViVi ist in den Einstellungen ausgeschaltet.</p>';
-    } else if (!J.length && jahr <= new Date().getFullYear()) inhalt = '<p class="oabi-sub" style="padding:0">Noch keine Buchungen aus ViVi geholt.</p>';
+    } else if (!J.length && jahr <= new Date().getFullYear()) inhalt = '<p class="oabi-sub" style="padding:0">Noch keine Buchungen aus ViVi geholt.</p>' + (VS && VS.belegeHtml ? VS.belegeHtml(jahr) : '');
+    else if (VS && VS.belegeFuehrt && VS.belegeFuehrt() && jahr <= new Date().getFullYear()) inhalt = VS.belegeHtml(jahr);   /* v5920 · Belege führt ViVi: Abgleich auch ohne Buchung in ViVi */
     else return '';
     return '<div class="ue-bj-vivi' + (opt && opt.festesJahr ? ' fest' : '') + '"><div class="ue-bj-gruppe"><span>Laut ViVi</span><button type="button" class="oabi-btn" data-bj-vivi>Mit ViVi abgleichen</button></div>' + inhalt + '</div>';
   }
@@ -1010,6 +1011,10 @@
     }
     var an = box.querySelector('.ue-bj-jahre .an'); if (an && an.scrollIntoView) try { an.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
   }
+  /* v5920 · Belege führt ViVi: Schalter, Übernahme oder gemerkter Beleg zeichnen offene „Belege je Jahr“ neu */
+  window.addEventListener('dp:vivi-belege', function () {
+    setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.ue-bj'), function (x) { if (x.parentNode && x.parentNode._bjOpt) try { jahresInRahmen(x.parentNode, _jbJahr); } catch (e) {} }); }, 120);
+  });
   function jahresAnsicht(jahr) {
     if (!_jahre().jahre.length) { try { if (window.toast) window.toast('Noch keine Steuerjahre. Bitte erst Kaufdatum und Werte eingeben.'); } catch (e) {} return; }
     oeffnen({ reiter: 'jahre', jahr: jahr });

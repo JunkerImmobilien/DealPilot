@@ -81,13 +81,48 @@ function isoDatum(d) {
   return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
 }
 
-/** Einstellung des Nutzers auf bekannte Werte bringen. Unbekannte Kategorien fallen weg, fehlende sind an. */
+/** Einstellung des Nutzers auf bekannte Werte bringen. Unbekannte Kategorien fallen weg, fehlende sind an.
+ *  v5920 · belege_vivi: { <object-uuid>: false } je Objekt „Belege führt ViVi“ AUS. Vorgabe ist AN (Marcel 03.12.2026),
+ *  deshalb stehen nur die ausgeschalteten Objekte in der Liste. */
+const OBJ_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_BELEGE_OBJEKTE = 2000;
 function einstellungNormal(roh) {
   const r = roh && typeof roh === 'object' ? roh : {};
   const modus = MODI.indexOf(r.modus) >= 0 ? r.modus : STANDARD_MODUS;
   const kategorien = {};
   KATEGORIEN.forEach(function (k) { kategorien[k.id] = !(r.kategorien && r.kategorien[k.id] === false); });
-  return { modus: modus, kategorien: kategorien };
+  const belege_vivi = {};
+  if (r.belege_vivi && typeof r.belege_vivi === 'object') {
+    Object.keys(r.belege_vivi).slice(0, MAX_BELEGE_OBJEKTE).forEach(function (id) { if (OBJ_ID.test(id) && r.belege_vivi[id] === false) belege_vivi[id.toLowerCase()] = false; });
+  }
+  return { modus: modus, kategorien: kategorien, belege_vivi: belege_vivi };
+}
+/** v5920 · Führt ViVi die Belege dieses Objekts? Vorgabe an. Nur wirksam bei verknüpftem Objekt und Steuer-Einstellung nicht „aus“. */
+function belegeFuehrtViVi(einstellung, objectId) {
+  const e = einstellung && typeof einstellung === 'object' ? einstellung : {};
+  if (e.modus === 'aus') return false;
+  return !(e.belege_vivi && e.belege_vivi[String(objectId || '').toLowerCase()] === false);
+}
+/** v5920 · Lesepfad der Belegliste eines Jahres (nur GET). Liefert Rechnungsnummer und Absender, die /tax-overview nicht kennt. */
+function lesePfadBelege(projektId, jahr) {
+  return { pfad: '/receipts', abfrage: { project_id: String(projektId), date_from: jahr + '-01-01', date_to: jahr + '-12-31', per_page: 100 } };
+}
+const MAX_BELEGLISTE = 200;
+/** v5920 · Antwort von GET /receipts zur Abgleichsliste. Nur Ausgaben (direction expense), Betrag immer positiv.
+ *  Rueckgabe { art: 'liste', liste: [{ id, datum, betrag, absender, rechnungsnr, text, status }], gekuerzt } */
+function belegListeAus(antwort) {
+  const a = antwort && typeof antwort === 'object' ? antwort : {};
+  const roh = Array.isArray(a.data) ? a.data : [];
+  const liste = roh.filter(function (b) { return b && typeof b === 'object' && String(b.direction || 'expense') !== 'income'; }).slice(0, MAX_BELEGLISTE).map(function (b) {
+    const n = zahl(b.amount);
+    if (n == null || n === 0) return null;
+    const zw = Array.isArray(b.payments) && b.payments[0] ? b.payments[0] : null;
+    return { id: b.id != null ? String(b.id).slice(0, 40) : null, datum: isoDatum(b.date) || (zw ? isoDatum(zw.booking_date || zw.value_date) : null), betrag: rund(Math.abs(n)),
+      absender: b.sender ? String(b.sender).slice(0, 120) : null, rechnungsnr: b.invoice_number ? String(b.invoice_number).slice(0, 60) : null,
+      text: String(b.description || (zw && zw.purpose) || '').slice(0, 160), status: b.status ? String(b.status).slice(0, 20) : null };
+  }).filter(Boolean);
+  const gekuerzt = (a.meta && +a.meta.last_page > 1) ? Math.max(1, (+a.meta.total || 0) - liste.length) : 0;
+  return { art: 'liste', liste: liste, gekuerzt: gekuerzt };
 }
 
 /** Jahre vom Kaufjahr bis zum laufenden Jahr, hoechstens MAX_JAHRE (die juengsten). */
@@ -213,4 +248,5 @@ function ausSteueruebersicht(text) {
 }
 
 module.exports = { ZEILEN, KATEGORIEN, MODI, STANDARD_MODUS, MAX_JAHRE, ZEILE_ZU_SPALTE, einstellungNormal, jahre, kaufdatumAus, ausJahr, zeilenMitPosten,
-  lesePfade, feldId, isoDatum, ausSteueruebersicht, bewirtschaftungAus, bewirtschaftungsJahr };
+  lesePfade, feldId, isoDatum, ausSteueruebersicht, bewirtschaftungAus, bewirtschaftungsJahr,
+  /* v5920 · Belege führt ViVi */ belegeFuehrtViVi, lesePfadBelege, belegListeAus, BELEGLISTE_SPALTE: 'belege_liste' };

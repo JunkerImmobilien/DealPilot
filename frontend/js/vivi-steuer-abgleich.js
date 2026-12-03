@@ -29,7 +29,7 @@
  * ═════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var VERSION = 'v4100';
+  var VERSION = 'v5920';
 
   /* ══ KERN (ohne DOM, auch fuer Node) ══════════════════════════════════════════════════════════════════ */
   var REIHE = ['einnahmen_km', 'einnahmen_nk', 'schuldzinsen', 'erhaltungsaufwand', 'nk_umlf', 'nk_n_umlf', 'sonst_kosten', 'sonst_bewegl_wg', 'afa'];
@@ -37,8 +37,20 @@
     nk_umlf: 'Umgelegte Betriebskosten', nk_n_umlf: 'Nicht umgelegte Kosten', sonst_kosten: 'Sonstige Werbungskosten', sonst_bewegl_wg: 'Bewegliche Wirtschaftsgüter', afa: 'AfA Gebäude' };
   function istZahl(v) { return typeof v === 'number' && isFinite(v); }
   function r2(n) { return Math.round(n * 100) / 100; }
-  function gleicherPosten(p, b) {
-    return !!(p && b && p.datum && b.datum && String(b.datum).slice(0, 10) === p.datum && istZahl(Number(b.betrag)) && Math.abs(Math.abs(Number(b.betrag)) - p.betrag) < 0.005);
+  function gleicherPosten(p, b, tage) {
+    if (!(p && b && p.datum && b.datum && istZahl(Number(b.betrag)) && Math.abs(Math.abs(Number(b.betrag)) - p.betrag) < 0.005)) return false;
+    if (!tage) return String(b.datum).slice(0, 10) === p.datum;
+    var d = tageZwischen(p.datum, b.datum); return d != null && d <= tage;   /* v5920 · Belege führt ViVi: ±3 Tage */
+  }
+  /* v5920 · 'JJJJ-MM-TT' oder 'TT.MM.JJJJ' -> 'JJJJ-MM-TT', sonst null */
+  function iso(d) {
+    var s = String(d == null ? '' : d).trim(), m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s);
+    if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+  }
+  function tageZwischen(a, b) {
+    var x = iso(a), y = iso(b); if (!x || !y) return null;
+    return Math.round(Math.abs(Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) - Date.UTC(+y.slice(0, 4), +y.slice(5, 7) - 1, +y.slice(8, 10))) / 86400000);
   }
   function gesperrt(status, fest) { return status === 'erklaert' || status === 'bescheid' || !!fest; }
 
@@ -89,7 +101,7 @@
         } else {
           v.posten.forEach(function (p) {
             var i = -1;
-            frei.some(function (b, k) { if (gleicherPosten(p, b)) { i = k; return true; } return false; });
+            frei.some(function (b, k) { if (gleicherPosten(p, b, ctx.toleranzTage)) { i = k; return true; } return false; });
             if (i >= 0) { z.erfasst.push(p); frei.splice(i, 1); } else z.neu.push(p);
           });
           z.abw = r2(z.neu.reduce(function (s, p) { return s + p.betrag; }, 0));
@@ -113,7 +125,130 @@
 
   function eurK(x) { return (Math.round((+x || 0) * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €'; }
 
-  var KERN = { VERSION: VERSION, NAMEN: NAMEN, REIHE: REIHE, jahrAbgleich: jahrAbgleich, gleicherPosten: gleicherPosten, gesperrt: gesperrt };
+  /* ══ v5920 · BELEGE FÜHRT VIVI (Marcel 03.12.2026, „die ViVi-Punkte so umsetzen“) ═══════════════════════════════════
+   * Gemessen: die ViVi-API liest Belege nur (GET /receipts, GET /tax-overview mit line_details), ein Anlegen oder Hochladen
+   * gibt es nicht. Führt ViVi die Belege eines verknüpften Objekts (Vorgabe an), bucht der Beleg-Import nicht mehr in die
+   * Steuerjahre, sondern merkt den gelesenen Beleg in einer Abgleichsliste (_dok_eingang.vivi_belege). Die Steuerjahre kommen
+   * aus ViVi (jahrAbgleich oben), so zählt nichts doppelt. belegeAbgleich stellt beide Seiten in drei Gruppen gegenüber.
+   *   Zuordnung: 1. Rechnungsnummer auf beiden Seiten gleich und Betrag gleich (Datum egal)
+   *              2. Betrag gleich und Datum höchstens TAGE auseinander (der nächste gewinnt). Tragen beide Seiten eine
+   *                 Rechnungsnummer und sie unterscheidet sich, ist es nie dasselbe Stück.
+   * ═════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+  var TAGE = 3;
+  function rnNorm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^(rechnung|rechnr|rgnr|re|nr|no|invoice)+/, ''); }
+  function gleicherBetrag(a, b) { return istZahl(a) && istZahl(b) && Math.abs(a - b) < 0.01; }
+  function datumAbstand(d, v) {
+    var t = [d.datum, d.datum2].map(function (x) { return tageZwischen(x, v.datum); }).filter(function (x) { return x != null; });
+    return t.length ? Math.min.apply(null, t) : null;
+  }
+  /**
+   * dp: [{ betrag, datum, datum2?, rechnungsnr? , ... }]   vivi: [{ betrag, datum, rechnungsnr?, ... }]
+   * Rueckgabe { gleich: [{ dp, vivi, stufe: 'rechnungsnr'|'datum', tage }], nurDp: [...], nurVivi: [...] }
+   */
+  function belegeAbgleich(dp, vivi, opt) {
+    var tage = opt && istZahl(opt.tage) ? opt.tage : TAGE;
+    var D = (dp || []).filter(function (x) { return x && istZahl(x.betrag); }), V = (vivi || []).filter(function (x) { return x && istZahl(x.betrag); });
+    var dBel = {}, vBel = {}, gleich = [];
+    D.forEach(function (d, i) {
+      var r = rnNorm(d.rechnungsnr); if (!r) return;
+      for (var k = 0; k < V.length; k++) {
+        if (vBel[k] || rnNorm(V[k].rechnungsnr) !== r || !gleicherBetrag(d.betrag, V[k].betrag)) continue;
+        dBel[i] = vBel[k] = true; gleich.push({ dp: d, vivi: V[k], stufe: 'rechnungsnr', tage: datumAbstand(d, V[k]) }); return;
+      }
+    });
+    D.forEach(function (d, i) {
+      if (dBel[i]) return;
+      var best = -1, bt = 99;
+      V.forEach(function (v, k) {
+        if (vBel[k] || !gleicherBetrag(d.betrag, v.betrag)) return;
+        var a = rnNorm(d.rechnungsnr), b = rnNorm(v.rechnungsnr); if (a && b && a !== b) return;
+        var t = datumAbstand(d, v); if (t == null || t > tage || t >= bt) return;
+        best = k; bt = t;
+      });
+      if (best >= 0) { dBel[i] = vBel[best] = true; gleich.push({ dp: d, vivi: V[best], stufe: 'datum', tage: bt }); }
+    });
+    return { gleich: gleich, nurDp: D.filter(function (x, i) { return !dBel[i]; }), nurVivi: V.filter(function (x, k) { return !vBel[k]; }) };
+  }
+  /**
+   * ViVi-Seite eines Jahres aus stand.steuer[jahr]: jeder Posten der Belegzeilen der Anlage V (mit Spalte, uebernehmbar),
+   * angereichert um Rechnungsnummer und Absender aus der Belegliste (belege_liste, gleicher Betrag, ±TAGE). Ein Beleg der
+   * Liste, der keinem Posten entspricht, steht selbst da: mit den Posten, die zusammen genau seinen Betrag ergeben
+   * (aufgeteilter Beleg), sonst ohne Zeile der Anlage V.
+   */
+  function viviBelege(sj) {
+    var out = [];
+    if (!sj || typeof sj !== 'object') return out;
+    Object.keys(sj).sort(function (a, b) { var x = REIHE.indexOf(a), y = REIHE.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function (sp) {
+      var z = sj[sp]; if (!z || z.art !== 'belege' || !Array.isArray(z.posten)) return;
+      z.posten.forEach(function (p) {
+        if (!p || !istZahl(p.betrag)) return;
+        var t = { spalte: sp, kat: z.kat || null, label: NAMEN[sp] || z.label || sp, datum: p.datum || null, betrag: p.betrag, text: p.text || '' };
+        out.push({ quelle: 'vivi', datum: t.datum, betrag: t.betrag, text: t.text, absender: null, rechnungsnr: null, beleg_id: null, teile: [t] });
+      });
+    });
+    var L = sj.belege_liste && Array.isArray(sj.belege_liste.liste) ? sj.belege_liste.liste : [];
+    var frei = out.slice(), extra = [];
+    L.forEach(function (b) {
+      if (!b || !istZahl(b.betrag)) return;
+      var k = -1, bt = 99;
+      frei.forEach(function (x, i) { var t = tageZwischen(x.datum, b.datum); if (gleicherBetrag(x.betrag, b.betrag) && t != null && t <= TAGE && t < bt) { k = i; bt = t; } });
+      if (k >= 0) { var x = frei.splice(k, 1)[0]; x.rechnungsnr = b.rechnungsnr || null; x.absender = b.absender || null; x.beleg_id = b.id || null; if (!x.text && b.text) x.text = b.text; return; }
+      extra.push(b);
+    });
+    extra.forEach(function (b) {
+      var nah = frei.filter(function (x) { var t = tageZwischen(x.datum, b.datum); return t != null && t <= TAGE; });
+      var s = nah.reduce(function (a, x) { return a + x.betrag; }, 0), teile = [];
+      if (nah.length > 1 && gleicherBetrag(r2(s), b.betrag)) {
+        nah.forEach(function (x) { teile = teile.concat(x.teile); out.splice(out.indexOf(x), 1); frei.splice(frei.indexOf(x), 1); });
+      }
+      out.push({ quelle: 'vivi', datum: b.datum || null, betrag: b.betrag, text: b.text || '', absender: b.absender || null, rechnungsnr: b.rechnungsnr || null, beleg_id: b.id || null, teile: teile, ohneZeile: !teile.length });
+    });
+    return out;
+  }
+  /**
+   * DealPilot-Seite eines Jahres: die zum Abgleich gemerkten Belege (vivi_belege) und die schon gebuchten Belege, die nicht
+   * aus ViVi kamen (buchungen, je Datei zusammengefasst). Buchungen mit Quelle ViVi sind die Spiegelung von ViVi selbst.
+   */
+  function dpBelege(eingangObj, jahr) {
+    var o = eingangObj || {}, out = [];
+    (Array.isArray(o.vivi_belege) ? o.vivi_belege : []).forEach(function (b) {
+      if (b && Number(b.jahr) === Number(jahr) && istZahl(b.betrag)) out.push(Object.assign({ quelle: 'liste' }, b));
+    });
+    var je = {};
+    (Array.isArray(o.buchungen) ? o.buchungen : []).forEach(function (b) {
+      if (!b || Number(b.jahr) !== Number(jahr) || b.quelle === 'ViVi' || b.datei === 'ViVi' || !istZahl(Number(b.betrag))) return;
+      var k = (b.datei || '') + '|' + (b.datum || '') + '|' + (b.eid || '');
+      var x = je[k] || (je[k] = { quelle: 'gebucht', datei: b.datei || '', datum: iso(b.datum), betrag: 0, absender: b.aussteller || null, rechnungsnr: b.rechnungsnr || null, text: b.position || '', felder: [] });
+      x.betrag = r2(x.betrag + Number(b.betrag)); if (x.felder.indexOf(b.feld) < 0) x.felder.push(b.feld);
+    });
+    Object.keys(je).forEach(function (k) { out.push(je[k]); });
+    return out;
+  }
+  /** Welche Teile eines ViVi-Belegs stehen noch nicht im Steuerjahr? Jedes Teil gegen die Buchungen des Jahres (Spalte,
+   *  Betrag, ±TAGE). frei: die noch nicht verbrauchten Buchungen (wird verbraucht, damit zwei gleiche Belege zwei Buchungen brauchen). */
+  function offeneTeile(v, frei) {
+    if (!v || !v.teile) return [];
+    return v.teile.filter(function (t) {
+      var i = -1;
+      frei.some(function (b, k) { if (b.feld === t.spalte && gleicherPosten(t, b, TAGE)) { i = k; return true; } return false; });
+      if (i < 0) return true; frei.splice(i, 1); return false;
+    });
+  }
+  function imSteuerjahr(v, buchungen, jahr) {
+    if (!v || !v.teile || !v.teile.length) return false;
+    return offeneTeile(v, (buchungen || []).filter(function (b) { return b && Number(b.jahr) === Number(jahr); })).length === 0;
+  }
+  /** Ganzer Abgleich eines Jahres: drei Gruppen, je ViVi-Beleg ob er schon im Steuerjahr steht. */
+  function belegeJahr(sj, eingangObj, jahr, opt) {
+    var a = belegeAbgleich(dpBelege(eingangObj, jahr), viviBelege(sj), opt);
+    var frei = ((eingangObj && eingangObj.buchungen) || []).filter(function (b) { return b && Number(b.jahr) === Number(jahr); });
+    a.gleich.map(function (g) { return g.vivi; }).concat(a.nurVivi).forEach(function (v) { v.offen = offeneTeile(v, frei); v.imJahr = !!v.teile.length && !v.offen.length; });
+    a.jahr = jahr;
+    return a;
+  }
+
+  var KERN = { VERSION: VERSION, NAMEN: NAMEN, REIHE: REIHE, jahrAbgleich: jahrAbgleich, gleicherPosten: gleicherPosten, gesperrt: gesperrt,
+    /* v5920 */ TAGE: TAGE, iso: iso, tageZwischen: tageZwischen, rnNorm: rnNorm, belegeAbgleich: belegeAbgleich, viviBelege: viviBelege, dpBelege: dpBelege, imSteuerjahr: imSteuerjahr, offeneTeile: offeneTeile, belegeJahr: belegeJahr };
   if (typeof module !== 'undefined' && module.exports) module.exports = KERN;
   if (typeof document === 'undefined' || !global.document) { global.DpViviSteuerKern = KERN; return; }
 
@@ -157,6 +292,7 @@
   function ctxFuer(jahr) {
     var JB = global.DpJahresbuch, E = eingang();
     return { jahr: jahr, heuteJahr: heuteJahr(), einstellung: aktuelleEinstellung(), einsteiger: einsteiger(), dp: dpStand(jahr),
+      toleranzTage: belegeFuehrt() ? TAGE : 0,   /* v5920 · Belege führt ViVi: frühere Buchungen ±3 Tage zählen als erfasst */
       buchungen: (E && E.buchungen) || [], status: JB && JB.status ? JB.status(jahr) : 'geplant', fest: !!(JB && JB.fest && JB.fest(jahr).steuer) };
   }
   function abgleich(jahr) { return jahrAbgleich(_stand && _stand.steuer ? _stand.steuer[jahr] : null, ctxFuer(jahr)); }
@@ -188,7 +324,7 @@
         var p = {}; p[z.spalte] = z.wert;
         var r = global.dpWkUebernehmen(jahr, p);
         ok = !!(r && r.ok);
-        if (ok) z.neu.forEach(function (x) { buch.push({ jahr: jahr, feld: z.spalte, betrag: x.betrag, datum: x.datum || '', position: x.text || '', aussteller: '', datei: 'ViVi', kategorie: z.label, quelle: 'ViVi' }); });
+        if (ok) z.neu.forEach(function (x) { buch.push({ jahr: jahr, feld: z.spalte, betrag: x.betrag, datum: x.datum || '', position: x.text || '', aussteller: x.absender || '', rechnungsnr: x.rechnungsnr || undefined, datei: 'ViVi', kategorie: z.label, quelle: 'ViVi' }); });
       } else if (z.modus === 'setzen' && typeof global.dpSteuerSetzen === 'function') {
         ok = !!global.dpSteuerSetzen(jahr, z.spalte, z.wert);
       }
@@ -241,6 +377,17 @@
       '.vst-jahre button{border:1px solid rgba(42,39,39,.18);background:transparent;border-radius:14px;padding:3px 10px;font:500 11.5px Inter,sans-serif;cursor:pointer;color:inherit}',
       '.vst-jahre button i{font-style:normal;color:#B8625C;margin-left:4px}',
       '.vivi-st-marke{display:inline-block;margin-left:4px;font:600 8.5px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;padding:0 4px;border-radius:4px;border:1px solid var(--wl-c9a84c, #C9A84C);color:var(--wl-b8932f, #b8932f);vertical-align:middle;cursor:help}',
+      /* v5920 · Belege führt ViVi */
+      '.vbf{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(42,39,39,.1)}',
+      '.vbf .vst-kopf button{margin-left:auto}',
+      '.vbf-g{margin:10px 0 0}.vbf-g>b{display:block;font:600 10px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#7A7370;margin-bottom:4px}',
+      '.vbf-g details>summary{cursor:pointer;font:600 10px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#7A7370;margin-bottom:4px}',
+      '.vbf-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-bottom:1px solid rgba(42,39,39,.07)}',
+      '.vbf-z>span:first-child{flex:1 1 220px;min-width:0}.vbf-z small{display:block;color:#7A7370;font-size:11px}',
+      '.vbf-b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}',
+      '.vbf-k{display:flex;gap:6px;flex-wrap:wrap}',
+      '.vbf-leer{color:#7A7370;font-size:11.5px;margin:2px 0}',
+      '.vbf-hin{border-left:3px solid var(--wl-c9a84c, #C9A84C);padding:6px 10px;margin:8px 0;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 7%, transparent);font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:inherit}',
       '@media (max-width:640px){.vst{padding:10px}.vst th:nth-child(2),.vst td:nth-child(2){display:none}.vst td,.vst th{padding:5px 3px}}'
     ].join('');
     doc.head.appendChild(s);
@@ -282,7 +429,8 @@
     if (!a.zeilen.length) out += '<p class="vst-satz">Für ' + jahr + ' hat ViVi keine Buchungen.</p>';
     else out += '<table><thead><tr><th>Posten</th><th>DealPilot</th><th>ViVi</th><th>Abweichung</th><th></th></tr></thead><tbody>' + a.zeilen.map(function (z, i) { return zeileHtml(jahr, z, i, a.gesperrt); }).join('') + '</tbody></table>';
     out += '<div class="vst-fuss"><span>' + (a.abgewaehlt ? a.abgewaehlt + ' Kategorie' + (a.abgewaehlt === 1 ? '' : 'n') + ' in den Einstellungen abgewählt. ' : '') + 'Übernommene Werte tragen im Reiter Steuer die Marke ViVi.</span>'
-      + (a.offen > 1 ? '<button type="button" class="vst-k gold" data-vst="alle" data-vst-jahr="' + jahr + '">alle übernehmen</button>' : '') + '</div></div>';
+      + (a.offen > 1 ? '<button type="button" class="vst-k gold" data-vst="alle" data-vst-jahr="' + jahr + '">alle übernehmen</button>' : '') + '</div>'
+      + belegeHtml(jahr) + '</div>';   /* v5920 · Belege führt ViVi */
     return out;
   }
   function gewaehltIn(host) { var b = host.querySelector('[data-ja-jahr][aria-pressed="true"]'); return b ? Number(b.getAttribute('data-ja-jahr')) : heuteJahr() - 1; }
@@ -312,6 +460,145 @@
     Array.prototype.forEach.call(doc.querySelectorAll('[data-vivi-steuer]'), function (k) { k._vstStand = null; });
     einhaengen(); marken();
   }
+
+  /* ══ v5920 · BELEGE FÜHRT VIVI: Schalter, Abgleichsliste, drei Gruppen ═══════════════════════════════════════ */
+  /** Führt ViVi die Belege des offenen Objekts? Nur verknüpft, Steuer-Einstellung nicht „aus“, nicht Einsteiger, Schalter an. */
+  function belegeFuehrt() {
+    return !!(aktiv() && _stand.belege_fuehrung === true && _key && _key === global._currentObjKey);
+  }
+  /** Kundentext für die Einlese-Fenster (ohne Gedankenstrich und Semikolon). Leer, wenn DealPilot die Belege führt. */
+  function belegeHinweis() {
+    if (!belegeFuehrt()) return '';
+    stil();
+    return '<div class="vbf-hin" data-vbf-hinweis><b>Für dieses Objekt führt ViVi die Belege.</b> Rechnungen gehen deshalb nicht in die Steuerjahre, sondern in eine Abgleichsliste. '
+      + 'Die Werte der Anlage V kommen aus ViVi, so zählt nichts doppelt. Was nur hier oder nur in ViVi steht, siehst du unter Belege je Jahr. '
+      + 'Abrechnungen, Protokolle, Wirtschaftspläne und Mietverträge werden wie gewohnt eingelesen.</div>';
+  }
+  function speichernSpaeter() { try { if (global.DpSpeichernFolge) global.DpSpeichernFolge(); else if (typeof global.saveObj === 'function') global.saveObj({ silent: true }); } catch (e) {} }
+  function eingangSchreiben(o) {
+    var f = $('_dok_eingang'); if (!f) return false;
+    f.value = JSON.stringify(o);
+    try { f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+    return true;
+  }
+  function geaendert() { try { global.dispatchEvent(new CustomEvent('dp:vivi-belege')); } catch (e) {} setTimeout(neuZeichnen, 50); }
+  /** Gelesene Belege zum Abgleich merken (Beleg-Import). liste: [{ jahr, datum, datum2, betrag, absender, rechnungsnr, text, posten, datei }].
+   *  Derselbe Beleg (Datei, Jahr, Betrag) kommt nicht zweimal. Rueckgabe Anzahl neu. */
+  function belegeMerken(liste) {
+    var o = eingang() || { herkunft: {}, verlauf: [] }, L = Array.isArray(o.vivi_belege) ? o.vivi_belege : [], n = 0, am = new Date().toISOString().slice(0, 10);
+    (liste || []).forEach(function (b) {
+      if (!b || !istZahl(b.betrag) || !b.jahr) return;
+      if (L.some(function (x) { return x.datei === b.datei && Number(x.jahr) === Number(b.jahr) && Math.abs(x.betrag - b.betrag) < 0.01; })) return;
+      L.push(Object.assign({ id: 'vb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), am: am }, b, { datum: iso(b.datum), datum2: iso(b.datum2) }));
+      n++;
+    });
+    if (!n) return 0;
+    o.vivi_belege = L.slice(-1000);
+    if (!eingangSchreiben(o)) return 0;
+    speichernSpaeter(); geaendert();
+    return n;
+  }
+  /** Nach dem Ablegen: Datei-Kennungen (Name -> Kennung) an die gemerkten Belege hängen. */
+  function belegeDateien(ids) {
+    if (!ids || !Object.keys(ids).length) return 0;
+    var o = eingang(); if (!o || !Array.isArray(o.vivi_belege)) return 0;
+    var n = 0;
+    o.vivi_belege.forEach(function (b) { if (b && !b.datei_id && ids[b.datei]) { b.datei_id = ids[b.datei]; n++; } });
+    if (n && eingangSchreiben(o)) { speichernSpaeter(); geaendert(); }
+    return n;
+  }
+  function belegEntfernen(id) {
+    var o = eingang(); if (!o || !Array.isArray(o.vivi_belege)) return false;
+    var vor = o.vivi_belege.length;
+    o.vivi_belege = o.vivi_belege.filter(function (b) { return b && b.id !== id; });
+    if (o.vivi_belege.length === vor) return false;
+    eingangSchreiben(o); speichernSpaeter(); geaendert();
+    return true;
+  }
+  function fuehrungSetzen(an) {
+    var key = _key; if (!key || key !== global._currentObjKey) return Promise.resolve(false);
+    return api('/vivi/objekt/' + encodeURIComponent(key) + '/belege-fuehrung', { method: 'PUT', body: { an: !!an } }).then(function (r) {
+      if (_stand && _key === key) { _stand.belege_fuehrung = !!(r && r.belege_fuehrung); if (r && r.einstellung) { _stand.steuer_einstellung = r.einstellung; _einst = r.einstellung; _einstP = Promise.resolve(_einst); } }
+      meldung(an ? 'Belege führt jetzt ViVi. Rechnungsnummern aus ViVi kommen mit dem nächsten Abgleich.' : 'Belege führt jetzt DealPilot. Eingelesene Rechnungen gehen wieder in die Steuerjahre.');
+      geaendert();
+      return true;
+    }).catch(function (x) { alert((x && x.message) || 'Speichern fehlgeschlagen.'); return false; });
+  }
+  var _letzteBelege = {};
+  /** Teile mehrerer ViVi-Belege in Zeilen für uebernehmen() (addieren je Spalte). Abgewählte Kategorien fallen weg. */
+  function zeilenAusBelegen(vlist) {
+    var kat = (aktuelleEinstellung().kategorien) || {}, je = {}, reihe = [];
+    (vlist || []).forEach(function (v) {
+      (v.offen || v.teile || []).forEach(function (t) {
+        if (t.kat && kat[t.kat] === false) return;
+        var z = je[t.spalte];
+        if (!z) { z = je[t.spalte] = { aktion: 'uebernehmen', modus: 'addieren', spalte: t.spalte, label: t.label || NAMEN[t.spalte] || t.spalte, wert: 0, neu: [] }; reihe.push(z); }
+        z.wert = r2(z.wert + t.betrag);
+        z.neu.push({ datum: t.datum, betrag: t.betrag, text: t.text || v.text || '', absender: v.absender || '', rechnungsnr: v.rechnungsnr || '' });
+      });
+    });
+    return reihe;
+  }
+  function belegZeile(x, zusatz, knoepfe) {
+    var t = [x.absender, x.text].filter(Boolean).join(' · ') || x.datei || 'Beleg';
+    return '<div class="vbf-z"><span>' + esc(datumText(x.datum) || 'ohne Datum') + ' · ' + esc(t)
+      + (x.rechnungsnr ? '<small>Rechnung ' + esc(x.rechnungsnr) + '</small>' : '') + (zusatz || '') + '</span>'
+      + '<span class="vbf-b">' + eur(x.betrag) + '</span>' + (knoepfe ? '<span class="vbf-k">' + knoepfe + '</span>' : '') + '</div>';
+  }
+  function dateiKnopf(x) {
+    return x.datei_id && global.DpAblage ? '<button type="button" class="vst-k" data-vbf="datei" data-vbf-datei="' + esc(x.datei_id) + '" data-vbf-name="' + esc(x.datei || 'Beleg') + '">Datei öffnen</button>' : '';
+  }
+  /** Abschnitt „Belege JJJJ im Abgleich mit ViVi“ (Reiter ViVi, Steuern › Belege je Jahr). */
+  function belegeHtml(jahr) {
+    if (!_stand || !_stand.verknuepft || einsteiger() || aktuelleEinstellung().modus === 'aus' || _key !== global._currentObjKey) return '';
+    stil();
+    var an = belegeFuehrt();
+    var out = '<div class="vbf" data-vbf-jahr="' + jahr + '"><div class="vst-kopf"><span class="vst-marke">ViVi</span><b>Belege ' + jahr + ' im Abgleich</b>'
+      + '<button type="button" class="vst-k" data-vbf="schalter" data-vbf-an="' + (an ? '0' : '1') + '">' + (an ? 'Belege in DealPilot führen' : 'Belege von ViVi führen lassen') + '</button></div>';
+    if (!an) return out + '<p class="vst-satz">Belege führt DealPilot. Eingelesene Rechnungen gehen direkt in die Steuerjahre.</p></div>';
+    var a = belegeJahr(_stand.steuer && (_stand.steuer[jahr] || _stand.steuer[String(jahr)]), eingang(), jahr);
+    _letzteBelege[jahr] = a;
+    var nehmbar = a.nurVivi.filter(function (v) { return v.offen && v.offen.length; });
+    out += '<p class="vst-satz">Belege führt ViVi. Eingelesene Rechnungen stehen hier zum Abgleich und gehen nicht in die Steuerjahre, die Werte der Anlage V kommen aus ViVi. So zählt nichts doppelt. Zugeordnet wird über Betrag und Datum (bis 3 Tage Abstand) und, wenn vorhanden, die Rechnungsnummer.</p>';
+    /* 1 · in DealPilot, fehlt in ViVi */
+    out += '<div class="vbf-g"><b>In DealPilot, fehlt in ViVi (' + a.nurDp.length + ')</b>' + (a.nurDp.length ? a.nurDp.map(function (x) {
+      var z = x.quelle === 'gebucht' ? '<small>Schon im Steuerjahr gebucht, aus ' + esc(x.datei || 'Beleg') + '. In ViVi erfassen.</small>' : '<small>In ViVi erfassen.</small>';
+      var k = dateiKnopf(x) + (x.quelle === 'liste' ? '<button type="button" class="vst-k" data-vbf="weg" data-vbf-id="' + esc(x.id) + '" title="Den Beleg aus der Abgleichsliste nehmen. Die Datei bleibt in der Ablage.">aus der Liste nehmen</button>' : '');
+      return belegZeile(x, z, k);
+    }).join('') : '<p class="vbf-leer">Nichts. Alles, was in DealPilot eingelesen ist, steht auch in ViVi.</p>') + '</div>';
+    /* 2 · in ViVi, fehlt in DealPilot */
+    out += '<div class="vbf-g"><b>In ViVi, fehlt in DealPilot (' + a.nurVivi.length + ')</b>' + (a.nurVivi.length ? a.nurVivi.map(function (v, i) {
+      var z = v.ohneZeile ? '<small>In ViVi noch keiner Zeile der Anlage V zugeordnet.</small>'
+        : v.imJahr ? '<small>Steht schon im Steuerjahr ' + jahr + ' (' + esc(v.teile.map(function (t) { return t.label; }).join(', ')) + ').</small>'
+        : '<small>' + esc(v.teile.map(function (t) { return t.label; }).join(', ')) + '</small>';
+      var k = v.offen && v.offen.length ? '<button type="button" class="vst-k" data-vbf="nehmen" data-vbf-jahr="' + jahr + '" data-vbf-i="' + i + '">übernehmen</button>' : '';
+      return belegZeile(v, z, k);
+    }).join('') + (nehmbar.length > 1 ? '<div class="vst-fuss"><span></span><button type="button" class="vst-k gold" data-vbf="alle" data-vbf-jahr="' + jahr + '">alle übernehmen (' + nehmbar.length + ')</button></div>' : '')
+      : '<p class="vbf-leer">Nichts. ViVi führt keinen Beleg, der hier fehlt.</p>') + '</div>';
+    /* 3 · gleich */
+    out += '<div class="vbf-g"><details' + (a.gleich.some(function (g) { return g.vivi.offen && g.vivi.offen.length; }) ? ' open' : '') + '><summary>Gleich (' + a.gleich.length + ')</summary>' + (a.gleich.length ? a.gleich.map(function (g, i) {
+      var wie = g.stufe === 'rechnungsnr' ? 'über die Rechnungsnummer' : (g.tage ? 'Datum ' + g.tage + (g.tage === 1 ? ' Tag' : ' Tage') + ' auseinander' : 'gleiches Datum');
+      var z = '<small>Zugeordnet ' + wie + '.' + (g.vivi.offen && g.vivi.offen.length ? ' Noch nicht im Steuerjahr ' + jahr + '.' : '') + '</small>';
+      var k = dateiKnopf(g.dp) + (g.vivi.offen && g.vivi.offen.length ? '<button type="button" class="vst-k" data-vbf="nehmen-g" data-vbf-jahr="' + jahr + '" data-vbf-i="' + i + '">übernehmen</button>' : '');
+      return belegZeile(Object.assign({}, g.dp, { absender: g.dp.absender || g.vivi.absender, rechnungsnr: g.dp.rechnungsnr || g.vivi.rechnungsnr }), z, k);
+    }).join('') : '<p class="vbf-leer">Noch kein Beleg auf beiden Seiten.</p>') + '</details></div>';
+    if (_stand.steuer && _stand.steuer[jahr] && !_stand.steuer[jahr].belege_liste) out += '<p class="vbf-leer">Rechnungsnummern aus ViVi kommen mit dem nächsten Abgleich.</p>';
+    return out + '</div>';
+  }
+  doc.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-vbf]') : null;
+    if (!b || b.hasAttribute('data-vbf-hinweis')) return;
+    ev.preventDefault();
+    var was = b.getAttribute('data-vbf'), j = Number(b.getAttribute('data-vbf-jahr'));
+    if (was === 'schalter') { b.disabled = true; fuehrungSetzen(b.getAttribute('data-vbf-an') === '1'); return; }
+    if (was === 'datei') { try { global.DpAblage.oeffnen(b.getAttribute('data-vbf-datei'), b.getAttribute('data-vbf-name')); } catch (e) {} return; }
+    if (was === 'weg') { if (belegEntfernen(b.getAttribute('data-vbf-id'))) meldung('Aus der Abgleichsliste genommen'); return; }
+    var a = _letzteBelege[j]; if (!a) return;
+    var liste = was === 'alle' ? a.nurVivi : was === 'nehmen' ? [a.nurVivi[Number(b.getAttribute('data-vbf-i'))]] : was === 'nehmen-g' ? [(a.gleich[Number(b.getAttribute('data-vbf-i'))] || {}).vivi] : [];
+    var n = uebernehmen(j, zeilenAusBelegen(liste.filter(Boolean)), false);
+    if (n) meldung(n + ' Wert' + (n === 1 ? '' : 'e') + ' aus ViVi in das Steuerjahr ' + j + ' übernommen');
+    geaendert();
+  });
 
   /* v4040 · welche ViVi-Felder die grauen Werte im Reiter Steuer tragen (Feld der Anlage V -> Eingabefelder der Reiter) */
   var GRUNDLAGE = { einnahmen_km: ['nkm', 'ze_stp_monat', 'ist'], einnahmen_nk: ['nk_vorauszahlung'], schuldzinsen: ['d1', 'd1z', 'd1t', 'd2', 'd2z', 'd2t'],
@@ -426,5 +713,6 @@
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', beobachten); else beobachten();
 
   global.DpViviSteuer = { VERSION: VERSION, kern: KERN, html: html, einhaengen: einhaengen, abgleich: abgleich, uebernehmen: uebernehmen, automatisch: automatisch,
-    einstellungKarte: einstellungKarte, stand: function () { return _stand; }, jahre: jahreViVi };
+    einstellungKarte: einstellungKarte, stand: function () { return _stand; }, jahre: jahreViVi,
+    /* v5920 · Belege führt ViVi */ belegeFuehrt: belegeFuehrt, belegeHinweis: belegeHinweis, belegeMerken: belegeMerken, belegeDateien: belegeDateien, belegeHtml: belegeHtml, fuehrungSetzen: fuehrungSetzen };
 })(typeof window !== 'undefined' ? window : globalThis);

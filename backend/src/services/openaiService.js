@@ -4547,8 +4547,9 @@ const _WK_PROMPT =
   '{"positionen":[{"datum":"TT.MM.JJJJ oder null","jahr":JJJJ oder null,"zahlungsdatum":"TT.MM.JJJJ oder null","faellig":"TT.MM.JJJJ oder null","aussteller":"string oder null",' +
   '"betrag_netto":Zahl oder null,"ust_betrag":Zahl oder null,"ust_satz":19 oder 7 oder 0 oder null,' +
   '"betrag_brutto":Zahl oder null,"kategorie":"eine aus der Liste",' +
-  '"konfidenz":"hoch oder mittel oder niedrig","beschreibung":"kurzer Hinweis"}],"rechnungsbetrag":Zahl oder null,"objekt_anschrift":"string oder null"}\n' +
+  '"konfidenz":"hoch oder mittel oder niedrig","beschreibung":"kurzer Hinweis"}],"rechnungsbetrag":Zahl oder null,"objekt_anschrift":"string oder null","rechnungsnummer":"string oder null"}\n' +
   'Regeln:\n' +
+  '- "rechnungsnummer": die Rechnungs- bzw. Belegnummer genau wie gedruckt (z. B. nach "Rechnungsnummer", "Rechnung Nr.", "Beleg-Nr.", "Invoice No."). Keine Kunden-, Auftrags- oder Steuernummer. Nicht erkennbar: null.\n' +
   '- "objekt_anschrift": Anschrift des OBJEKTS bzw. LEISTUNGSORTS, auf das sich der Beleg bezieht (z. B. "Leistungsort", "Objekt", "Bauvorhaben", "Liegenschaft", "Mietobjekt"), als "Strasse Hausnummer, PLZ Ort". NIE die Anschrift des Ausstellers oder der Firma, NIE die Rechnungs- oder Empfaengeranschrift, wenn sie nicht ausdruecklich das Objekt ist. Nicht erkennbar: null.\n' +
   /* v3154e · Gegenprobe im Browser: Summe der Positionen gegen den ausgewiesenen Rechnungsbetrag */
   '- "rechnungsbetrag" ist der auf der Seite ausgewiesene Gesamt-/End-/Rechnungsbetrag BRUTTO des Belegs ' +
@@ -4642,6 +4643,8 @@ async function _extractBelegPage(image, opts, textEbene) {
   pos.rechnungsbetrag = Number.isFinite(rb) && rb > 0 ? rb : null;
   /* v4930 · Objekt- bzw. Leistungsort fuer die Adresspruefung im Browser */
   pos.objekt_anschrift = parsed && !Array.isArray(parsed) && typeof parsed.objekt_anschrift === 'string' && parsed.objekt_anschrift.trim().length > 3 ? parsed.objekt_anschrift.trim().slice(0, 160) : null;
+  /* v5920 · Rechnungsnummer fuer den Abgleich mit ViVi (Belege führt ViVi) */
+  pos.rechnungsnummer = parsed && !Array.isArray(parsed) && typeof parsed.rechnungsnummer === 'string' && parsed.rechnungsnummer.trim().length >= 2 ? parsed.rechnungsnummer.trim().slice(0, 60) : null;
   return pos;
 }
 
@@ -4684,14 +4687,15 @@ async function _belegLesung(imgs, opts) {
   const runners = [];
   for (let w = 0; w < Math.min(4, imgs.length); w++) runners.push(worker());
   await Promise.all(runners);
-  let pos = [], errN = 0, firstErr = '', rb = null, oa = null;
+  let pos = [], errN = 0, firstErr = '', rb = null, oa = null, rn = null;
   out.forEach(function (r, i) {
     if (r && !oa && r.objekt_anschrift) oa = r.objekt_anschrift;   /* v4930 */
+    if (r && !rn && r.rechnungsnummer) rn = r.rechnungsnummer;   /* v5920 */
     if (Array.isArray(r) && r.length) pos = pos.concat(r);
     else if (err[i]) { errN++; if (!firstErr) firstErr = err[i]; }
     if (r && r.rechnungsbetrag > 0 && (rb == null || r.rechnungsbetrag > rb)) rb = r.rechnungsbetrag;   /* v3154e */
   });
-  return { pos: pos, rb: rb, oa: oa, errN: errN, firstErr: firstErr };
+  return { pos: pos, rb: rb, oa: oa, rn: rn, errN: errN, firstErr: firstErr };
 }
 async function extractBeleg(images, opts) {
   opts = opts || {};
@@ -4710,6 +4714,7 @@ async function extractBeleg(images, opts) {
   const andere = wahl === A ? B : A;
   return { positionen: wahl.pos, pages: imgs.length, diag: diag, rechnungsbetrag: wahl.rb,
     objekt_anschrift: wahl.oa || andere.oa || null,   /* v4930 */
+    rechnungsnummer: wahl.rn || andere.rn || null,   /* v5920 */
     sicherheit: sicherheit,
     zweitlesung: { summe: _belegSumme(andere.pos, andere.rb), rechnungsbetrag: andere.rb, anzahl: andere.pos.length },
     summe: _belegSumme(wahl.pos, wahl.rb) };

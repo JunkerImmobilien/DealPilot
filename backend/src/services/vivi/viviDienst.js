@@ -526,9 +526,25 @@ async function steuerEinstellung(userId) {
 async function steuerEinstellungSpeichern(userId, roh) {
   if (!roh || typeof roh !== 'object') throw fehler(400, 'einstellung_ungueltig', 'Einstellung fehlt.');
   if (roh.modus != null && steuer.MODI.indexOf(roh.modus) < 0) throw fehler(400, 'einstellung_ungueltig', 'Unbekannte Einstellung.');
+  /* v5920 · die Karte in den Einstellungen schickt nur modus und kategorien: die Liste „Belege führt ViVi“ je Objekt bleibt */
+  if (roh.belege_vivi === undefined) { const alt = await steuerEinstellung(userId); roh = Object.assign({}, roh, { belege_vivi: alt.belege_vivi }); }
   const n = steuer.einstellungNormal(roh);
   await deps().speicher.einstellungSchreiben(userId, n);
   return n;
+}
+/** v5920 · „Belege führt ViVi“ je Objekt (Marcel 03.12.2026). Nur für verknüpfte Objekte, Vorgabe an. Schreibt nur
+ *  user_settings, nie objects.data (Regel 3). */
+async function belegeFuehrungSetzen(userId, objectId, an) {
+  if (typeof an !== 'boolean') throw fehler(400, 'einstellung_ungueltig', 'Bitte an oder aus wählen.');
+  const v = await deps().speicher.verknuepfung(userId, objectId);
+  if (!v || v.anlage_status !== 'fertig') throw fehler(404, 'nicht_verknuepft', 'Dieses Objekt ist nicht mit ViVi verknüpft.');
+  const e = await steuerEinstellung(userId);
+  const liste = Object.assign({}, e.belege_vivi || {});
+  const k = String(objectId).toLowerCase();
+  if (an) delete liste[k]; else liste[k] = false;
+  const n = steuer.einstellungNormal(Object.assign({}, e, { belege_vivi: liste }));
+  await deps().speicher.einstellungSchreiben(userId, n);
+  return { belege_fuehrung: steuer.belegeFuehrtViVi(n, objectId), einstellung: n };
 }
 /** Liest die Steuerjahre eines verknuepften Objekts (nur GET) und schreibt sie nach vivi_werte (jahr > 0). */
 async function steuerLesen(userId, objectId, daten, projekt, cl, q, projektId) {
@@ -546,6 +562,13 @@ async function steuerLesen(userId, objectId, daten, projekt, cl, q, projektId) {
       }
       const w = steuer.ausJahr(basis, details);
       Object.keys(w).forEach(function (sp) { felder[steuer.feldId(j, sp)] = w[sp]; });
+      /* v5920 · Belege führt ViVi: die Belegliste des Jahres (Rechnungsnummer, Absender) für den Abgleich im Browser.
+         Nur GET, eine Anfrage je Jahr. Die Bremse bricht wie sonst ab, jeder andere Fehler kostet nur die Liste. */
+      if (steuer.belegeFuehrtViVi(e, objectId)) {
+        const pb = steuer.lesePfadBelege(projektId, j);
+        try { felder[steuer.feldId(j, steuer.BELEGLISTE_SPALTE)] = steuer.belegListeAus(await cl.get(pb.pfad, Object.assign({}, q, pb.abfrage))); }
+        catch (xb) { if (xb && (xb.code === 'bremse_429' || xb.code === 'bremse_lokal')) throw xb; }
+      }
       gelesen.push(j);
     }
   } catch (x) {
@@ -564,6 +587,7 @@ async function werte(userId, objectId) {
   const zeilen = v.anlage_status === 'fertig' ? await deps().speicher.werteLesen(objectId) : [];
   const felder = {}, info = {}, steuerJahre = {};
   let steuerStand = null;
+  const einst = v.anlage_status === 'fertig' ? await steuerEinstellung(userId) : null;
   zeilen.forEach(function (z) {
     /* v4020 · Steuerjahre (Paket V4): steuer[jahr][spalte] = { summe, zeile, label, kat, art, posten, gelesen_am } */
     if (z.jahr) {
@@ -581,7 +605,8 @@ async function werte(userId, objectId) {
     muster_anschrift: !!(v.vivi_ids && v.vivi_ids.muster_anschrift), import: (v.vivi_ids && v.vivi_ids.import) || null,   /* v4050 · Kaufdatum des Imports, js/vivi-import.js */
     vivi_objekt_id: v.vivi_objekt_id, letzter_abruf: v.letzter_abruf, letzter_fehler: v.letzter_fehler,
     felder: felder, info: info,
-    steuer: steuerJahre, steuer_stand: steuerStand, steuer_einstellung: v.anlage_status === 'fertig' ? await steuerEinstellung(userId) : null
+    steuer: steuerJahre, steuer_stand: steuerStand, steuer_einstellung: einst,
+    belege_fuehrung: einst ? steuer.belegeFuehrtViVi(einst, objectId) : false   /* v5920 · Belege führt ViVi (je Objekt, Vorgabe an) */
   };
 }
 
@@ -810,7 +835,7 @@ async function importieren(userId, viviId, accountId) {
 module.exports = {
   ANBIETER, verbindungMeta, verbindungSpeichern, verbindungLoeschen, probe, vorschau, anlegen, zuordnen, projekte,
   abrufen, werte, loesen, taktLauf, starteTakt, _setzeDeps, alsAntwort, planOptionen,
-  steuerEinstellung, steuerEinstellungSpeichern, steuerLesen, mieterhoehung, MIET_ART, importierbar, importieren, bewirtschaftungZumKauf, IMPORT_VORSCHAU_MAX,
+  steuerEinstellung, steuerEinstellungSpeichern, belegeFuehrungSetzen, steuerLesen, mieterhoehung, MIET_ART, importierbar, importieren, bewirtschaftungZumKauf, IMPORT_VORSCHAU_MAX,
   _mietverhaeltnisAnlegen: mietverhaeltnisAnlegen,   /* v5350t3 · nur für tools/vivi-pruefen.mjs */
   _deps: deps, _token: token   /* v4130 · viviAuskunft.js (Co-Pilot, nur lesen) nutzt dieselben Abhaengigkeiten */
 };
