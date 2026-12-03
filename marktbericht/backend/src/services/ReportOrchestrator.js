@@ -44,6 +44,8 @@ import { GeoMapConnector } from '../connectors/GeoMapConnector.js';
 import { IrwConnector, ebeneFuer, IRW_EBENEN } from '../connectors/IrwConnector.js';   /* v2660: ebeneFuer, IRW_EBENEN */
 import { marktmiete as amtlicheMiete, klasseAusPunkten } from '../lib/mietmodell_nrw.js';   /* v1059-WMIET-1; v2988 */
 import { hhNormBrw, hhNormBrwMfh } from '../lib/hh_normbrw.js';   /* v3008 · normierte BRW Hamburg (Lagefaktor VGF) */
+import { beOrtsteil } from '../lib/be_ortsteil.js';   /* v5830 · Berlin: amtlicher Ortsteil (ALKIS) */
+import { hatGebietsgruppen, gebietsgruppeFuer, berlinZinsEingaben } from '../lib/gebietsgruppe.js';   /* v5830 */
 import { vergleichsfaktor as amtlicherVf } from '../lib/vergleichsfaktoren_nrw.js';   /* v1060-WVF-1 */   /* v1053-WIRW-1 */
 import { AgsResolver } from '../connectors/AgsResolver.js';
 import { ZensusConnector } from '../connectors/ZensusConnector.js';
@@ -1009,6 +1011,22 @@ export const ReportOrchestrator = {
         if (_stZone && !ref.stadtteil) { ref.stadtteil = _stZone; step('hh-stadtteil aus der Zone: ' + _stZone); }
       }
     } catch (e) { _hhNorm19 = null; }
+    /* v5830 · Berlin: der MFH-Zins steht je Gebietsgruppe (sechs Saetze), und die Gruppe haengt am ORTSTEIL
+       (Tabelle 1 des Ausschusses, lib/data/be-gebietsgruppen.json). Der Ortsteil kommt aus dem amtlichen
+       ALKIS-Ortsteildienst - BORIS-Berlin fuehrt nur den Bezirk, die Geokodierung oft auch. Gemessen in
+       Testreihe A (Sonnenallee 187): ohne Gruppe nahm die Zweigwahl den gesperrten Altsatz, Stufe D. */
+    let _beZins = null;
+    try {
+      if (/^11/.test(String(_agsWert || '')) && hatGebietsgruppen('11000000')) {
+        const _ot = await beOrtsteil(lat, lon);
+        const _ort = _ot ? gebietsgruppeFuer('11000000', _ot.name) : null;
+        _beZins = berlinZinsEingaben(_ort, ref);
+        if (_ot && !ref.be_ortsteil) ref.be_ortsteil = _ot.name;
+        step('be-ortsteil: ' + (_ot ? _ot.name : 'kein Treffer')
+          + (_ort ? ' · Gebietsgruppe ' + _ort.gebietsgruppe + ', Altbezirk ' + _ort.altbezirk + ', Stadtlage ' + _ort.stadtlage : '')
+          + (_beZins && _beZins.fehlt ? ' · fehlt ' + _beZins.fehlt : ''));
+      }
+    } catch (e) { _beZins = null; }
     try {
       const _lzs = await WertParameterService.liegenschaftszins({
         /* v2381 · die genaue Hausart (zfh, dhh, rh, efh) - mit „haus" griff kein Zweig */
@@ -1049,6 +1067,10 @@ export const ReportOrchestrator = {
           /* v2790 · Punkt 5: Wohnungen UND Gewerbeeinheiten -> zuerst der Satz fuer Wohn- und
              Geschaeftshaeuser (lib/zweigwahl.js waehle), nie ein gewogener Zins */
           mischnutzung: !!(ref.gewerbe && Number(ref.gewerbe.wfl_gewerbe) > 0 && Number(ref.gewerbe.n_wohnen) > 0),
+          /* v5830 · Berlin: Gebietsgruppe, Altbezirk, Baujahresgruppe, Objektkaltmiete, Wohnflaeche - oder,
+             wenn eine Angabe fehlt, der Grund (dann rechnet der Satz nicht, lib/zweigwahl.js) */
+          ...((_beZins && _beZins.eingaben) || {}),
+          ...((_beZins && !_beZins.eingaben) ? { gebietsgruppe_fehlt: _beZins.fehlt, gebietsgruppe_hinweis: _beZins.hinweis } : {}),
         },
       });
       /* v1049-WBWK-1 · Die Bewirtschaftungskostenquote, die der
