@@ -1893,6 +1893,7 @@ function _calcImmediate(){
     if (window.DealPilotErbbau && DealPilotErbbau.istAn()) erbZins = DealPilotErbbau.zinsJahr() || 0;
   } catch (_e) {}
   if (erbZins > 0) { nul += erbZins; bwk += erbZins; }
+  State.erbZinsJ = erbZins;   /* v5800 · tax.js: Erbbauzins ist kein Teil der Pauschale, die Belege ersetzen */
   /* v3030 · LEERSTAND RECHNET MIT (Marcel 28.10.2026: „zwei Prozent nehmen wir einfach
      mal an, dass leer steht, und dann wird's abgezogen"). Entgangene Miete auf NKM +
      Zusatzeinnahmen: mindert Cashflow und Steuer-Einnahmen (steht deshalb in nul und

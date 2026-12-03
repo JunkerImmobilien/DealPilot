@@ -125,6 +125,17 @@
     'Übernachtung / Hotel':                  'hotel',
     'Verpflegung (nur Pauschale)':           null
   };
+  /* v5800 · Marcel 03.12.2026: umlagefaehige Belege nur mit der Umlage als Einnahme. Legt das Objekt Kosten um (Umlage
+     im Reiter Miete oder umlagefaehige Bewirtschaftung), gehoeren Grundsteuer und Versicherung zu den umgelegten Kosten
+     (Anlage V Zeile 75, nk_umlf) - die Umlagen (Zeile 20) folgen ihnen in tax.js. Ohne Umlage bleiben sie Werbungskosten
+     des Vermieters (betr_sonst, Zeile 78). Getter, damit jede Stelle, die FIELD_MAP_WK liest, denselben Stand sieht. */
+  function _legtUm() {
+    var z = function (id) { var e = document.getElementById(id); return e ? _parseDe(e.value) || 0 : 0; };
+    try { return z('umlagef') > 0 || z('hg_ul') > 0 || z('ul_sonst') > 0; } catch (e) { return false; }
+  }
+  ['Grundsteuer', 'Versicherung'].forEach(function (k) {
+    Object.defineProperty(FIELD_MAP_WK, k, { enumerable: true, configurable: true, get: function () { return _legtUm() ? 'nk_umlf' : 'betr_sonst'; } });
+  });
 
   var LABELS_WK = {
     nk_umlf: 'Umlagefähige Nebenkosten', nk_n_umlf: 'Nicht umlagefähige Nebenkosten',
@@ -790,7 +801,7 @@
             if (z.zins && z.zinsBesch) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.override != null ? z.override : (z.auto || 0)) + '<div class="bi-k">' + (z.override != null ? 'eingetragen' : 'aus dem Tilgungsplan') + '</div></td><td class="num">' + eur(z.betrag) + '<div class="bi-k">Zinsbescheinigung</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">wird angesetzt</div></td></tr>';   /* v5250f2 */
             if (z.zins) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.neu) + '<div class="bi-k">' + (z.override != null ? 'eingetragen' : 'aus dem Tilgungsplan') + '</div></td><td class="num">' + eur(z.betrag) + '<div class="bi-k">wird geprüft, nicht addiert</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">bleibt angesetzt</div></td></tr>';   /* v4340b */
             /* v5250f2 · geplante Sanierung: der Beleg ersetzt den Plan bis zu seiner Höhe, der Rest bleibt */
-            if (z.planErsetzt) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.override != null ? z.override : z.plan) + '<div class="bi-k">mit geplanter Sanierung ' + eur(z.plan) + '</div></td><td class="num">' + (z.betrag < 0 ? '− ' : '+ ') + eur(Math.abs(z.betrag)) + '<div class="bi-k">ersetzt den Plan bis zu dieser Höhe</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">' + (z.neu > z.plan + 0.5 ? 'Belege über dem Plan' : 'Rest des Plans bleibt') + '</div></td></tr>';
+            if (z.planErsetzt) return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + eur(z.override != null ? z.override : z.plan) + '<div class="bi-k">' + (z.feld === 'nk_umlf' ? 'Umlage laut Bewirtschaftung ' : 'mit geplanter Sanierung ') + eur(z.plan) + '</div></td><td class="num">' + (z.betrag < 0 ? '− ' : '+ ') + eur(Math.abs(z.betrag)) + '<div class="bi-k">' + (z.feld === 'nk_umlf' ? 'ersetzt die Pauschale bis zu dieser Höhe, die Umlage als Einnahme folgt' : 'ersetzt den Plan bis zu dieser Höhe') + '</div></td><td class="num"><b>' + eur(z.neu) + '</b><div class="bi-k">' + (z.feld === 'nk_umlf' ? (z.neu > z.plan + 0.5 ? 'Belege über der Pauschale' : 'Rest der Pauschale bleibt') : (z.neu > z.plan + 0.5 ? 'Belege über dem Plan' : 'Rest des Plans bleibt')) + '</div></td></tr>';
             var bisher = z.override != null ? eur(z.override) + '<div class="bi-k">eingetragen, wird addiert</div>'
               : (z.auto > 0 ? eur(z.auto) + '<div class="bi-k">Schätzung der App, der Beleg ersetzt sie</div>' : '–');
             return '<tr><td><b>Steuer ' + z.jahr + '</b> · ' + _esc(z.label) + '</td><td class="num">' + bisher + '</td><td class="num">' + (z.betrag < 0 ? '− ' : '+ ') + eur(Math.abs(z.betrag)) + '</td><td class="num"><b>' + eur(z.neu) + '</b></td></tr>';
