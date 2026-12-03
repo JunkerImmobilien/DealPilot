@@ -357,6 +357,20 @@
     });
     return aus;
   }
+  /* v5920a · Marcel 03.12.2026: „Hausgeld dann nur aus ViVi“. Führt ViVi die Belege des offenen Objekts
+     (DpViviSteuer.belegeFuehrt, vivi-steuer-abgleich.js), buchen Wirtschaftsplan und Abrechnung keine Steuerzahlen
+     mehr in die Steuerjahre: ViVi führt die Hausgeldzahlungen schon als Belege, sonst stünde das Hausgeld doppelt in
+     der Anlage V. Die gelesenen Zahlen bleiben Unterlagen-Werte (Bewirtschaftung, Hausverlauf, Jahresabgleich).
+     steuerVorschlaege() bleibt rein, die Weiche sitzt bei den Aufrufern (Übernahme und Jahresabschluss). */
+  function hausgeldNurViVi() {
+    try { var V = window.DpViviSteuer; return !!(V && typeof V.belegeFuehrt === 'function' && V.belegeFuehrt()); } catch (e) { return false; }
+  }
+  var HG_VIVI_HINWEIS = 'Für dieses Objekt führt ViVi die Belege. Verwaltung und Kosten aus Wirtschaftsplan oder Abrechnung gehen deshalb nicht in die Steuerjahre, das Hausgeld der Anlage V kommt aus ViVi. Die Zahlen bleiben im Objekt gespeichert, Abweichungen zum Wirtschaftsplan zeigt der Jahresabgleich im Objekt-Cockpit.';
+  /** Vorschläge, die in die Steuerjahre dürfen: bei „Belege führt ViVi“ keine aus Hausgeld-Unterlagen */
+  function steuerVorschlaegeWirksam(ext, typ, ktx) {
+    if (typ === 'hausgeld' && hausgeldNurViVi()) return [];
+    return steuerVorschlaege(ext, typ, ktx);
+  }
   /* Vorschläge für den Steuer-Reiter: Verwaltung, übrige nicht umlagefähige Kosten (OHNE Rücklage -
      die Zuführung ist erst absetzbar, wenn die Gemeinschaft sie ausgibt), Erhaltungsaufwand aus
      Rücklagen-Entnahmen und Sonderumlagen im Jahr ihrer Verwendung. */
@@ -925,6 +939,7 @@
     lesenText: lesenText,
     abgleich: _abgleich,
     steuerVorschlaege: steuerVorschlaege,   /* v3017 */
+    steuerVorschlaegeWirksam: steuerVorschlaegeWirksam, hausgeldNurViVi: hausgeldNurViVi, hgViviHinweis: HG_VIVI_HINWEIS,   /* v5920a */
     sonderumlagenAus: sonderumlagenAus,
     ergebnisAusText: ergebnisAusText,   /* v4200 · B7 */     /* v3092 · N100 */
     hausgeldWahl: hausgeldWahl,             /* v3993 · F22 */

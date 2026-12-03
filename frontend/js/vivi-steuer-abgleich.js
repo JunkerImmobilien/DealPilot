@@ -29,7 +29,7 @@
  * ═════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 (function (global) {
   'use strict';
-  var VERSION = 'v5920';
+  var VERSION = 'v5920a';
 
   /* ══ KERN (ohne DOM, auch fuer Node) ══════════════════════════════════════════════════════════════════ */
   var REIHE = ['einnahmen_km', 'einnahmen_nk', 'schuldzinsen', 'erhaltungsaufwand', 'nk_umlf', 'nk_n_umlf', 'sonst_kosten', 'sonst_bewegl_wg', 'afa'];
@@ -472,7 +472,7 @@
     stil();
     return '<div class="vbf-hin" data-vbf-hinweis><b>Für dieses Objekt führt ViVi die Belege.</b> Rechnungen gehen deshalb nicht in die Steuerjahre, sondern in eine Abgleichsliste. '
       + 'Die Werte der Anlage V kommen aus ViVi, so zählt nichts doppelt. Was nur hier oder nur in ViVi steht, siehst du unter Belege je Jahr. '
-      + 'Abrechnungen, Protokolle, Wirtschaftspläne und Mietverträge werden wie gewohnt eingelesen.</div>';
+      + 'Wirtschaftspläne und Abrechnungen werden eingelesen und im Objekt gespeichert, ihre Kosten gehen aber nicht in die Steuerjahre. Das Hausgeld der Anlage V kommt aus ViVi, Abweichungen zum Wirtschaftsplan zeigt der Jahresabgleich im Objekt-Cockpit. Protokolle und Mietverträge laufen wie gewohnt.</div>';   /* v5920a */
   }
   function speichernSpaeter() { try { if (global.DpSpeichernFolge) global.DpSpeichernFolge(); else if (typeof global.saveObj === 'function') global.saveObj({ silent: true }); } catch (e) {} }
   function eingangSchreiben(o) {

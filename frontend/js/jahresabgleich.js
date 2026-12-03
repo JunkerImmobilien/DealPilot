@@ -125,16 +125,38 @@
   function viviVerknuepft() { var v = viviStand(); return !!(v && v.verknuepft); }
   function viviHgJahr(jahr) { var v = viviStand(); return v && v.steuer ? hgViviRein(v.steuer[jahr] || v.steuer[String(jahr)]) : null; }
   /** Rein: Haus des Jahres mit dem Hausgeld aus ViVi ergänzen (nur wo kein eigener Wert steht und der Schritt nicht fest ist) */
-  function hausMitViviRein(h, hgVivi, fest) {
+  /* v5920a · Marcel 03.12.2026: „Hausgeld dann nur aus ViVi“. Führt ViVi die Belege (viviFuehrt), zählt das Hausgeld laut
+     ViVi auch dann, wenn eine Abrechnung vorliegt. Der Wert der Abrechnung bleibt als hg_abr_j daneben stehen. */
+  function hausMitViviRein(h, hgVivi, fest, viviFuehrt) {
     if (!h) return h;
+    if (viviFuehrt && !fest && istZahl(hgVivi)) { if (istZahl(h.hg_ist_j)) h.hg_abr_j = h.hg_ist_j; h.hg_ist_j = hgVivi; h.hg_quelle = 'vivi'; return h; }
     if (istZahl(h.hg_ist_j)) { h.hg_quelle = h.hg_quelle || 'eigen'; return h; }
     if (!fest && istZahl(hgVivi)) { h.hg_ist_j = hgVivi; h.hg_quelle = 'vivi'; }
     return h;
   }
+  /* v5920a · Wirtschaftsplan gegen Ist. Ist laut ViVi: Zeile „Hausgeld laut Wirtschaftsplan X €, laut ViVi Y €, Abweichung Z €“,
+     nur wenn beide Werte da sind und die Abweichung über 5 % UND über 50 € im Jahr liegt. Ist laut Abrechnung: wie bisher ab
+     10 % (v3993, F22). Rückgabe { plan, ist, diff, pct, quelle, text } oder null. */
+  var HG_VIVI_PCT = 0.05, HG_VIVI_EUR = 50, HG_ABR_PCT = 0.10;
+  function hgPlanVergleichRein(h) {
+    if (!h || !istZahl(h.hg_plan_m) || !istZahl(h.hg_ist_j) || !(h.hg_plan_m > 0)) return null;
+    var plan = Math.round(h.hg_plan_m * 12 * 100) / 100, ist = h.hg_ist_j, diff = Math.round((ist - plan) * 100) / 100, q = diff / plan;
+    var e = function (v) { return Math.round(v).toLocaleString('de-DE') + ' €'; };
+    var pctT = String(Math.round(Math.abs(q) * 1000) / 10).replace('.', ',') + ' %';
+    if (h.hg_quelle === 'vivi') {
+      if (!(Math.abs(q) > HG_VIVI_PCT && Math.abs(diff) > HG_VIVI_EUR)) return null;
+      return { plan: plan, ist: ist, diff: diff, pct: Math.round(q * 1000) / 10, quelle: 'vivi',
+        text: 'Hausgeld laut Wirtschaftsplan ' + e(plan) + ', laut ViVi ' + e(ist) + ', Abweichung ' + (diff > 0 ? '+' : '−') + e(Math.abs(diff)) + ' (' + pctT + ')' };
+    }
+    if (!(Math.abs(q) > HG_ABR_PCT)) return null;
+    return { plan: plan, ist: ist, diff: diff, pct: Math.round(q * 1000) / 10, quelle: h.hg_quelle || 'abrechnung',
+      text: 'Abrechnung ' + pctT + ' ' + (q > 0 ? 'über' : 'unter') + ' dem Wirtschaftsplan, maßgeblich ist die Abrechnung' };
+  }
+  function viviFuehrtBelege() { try { var V = global.DpViviSteuer; return !!(V && V.belegeFuehrt && V.belegeFuehrt()); } catch (e) { return false; } }
   /** Stand je Schritt für ein Jahr (z = Zeile aus DpJahresbuch.zeilen()) */
   function stand(z, weg, L) {
     if (!z) return null;
-    var lauf = z.jahr >= heuteJahr(), h = hausMitViviRein(hausJahr(z.jahr, L), lauf ? null : viviHgJahr(z.jahr), !!festJahr(z.jahr).haus), s = {};
+    var lauf = z.jahr >= heuteJahr(), h = hausMitViviRein(hausJahr(z.jahr, L), lauf ? null : viviHgJahr(z.jahr), !!festJahr(z.jahr).haus, viviFuehrtBelege()), s = {};   /* v5920a */
     /* v4037 · Marcel 23.11.2026: „für jedes Jahr tatsächlich die Werte reinschreiben … sicherstellen“. Ein vergangenes
        Jahr ist bei der Miete erst erledigt, wenn die Ist-Miete da ist (eingetragen oder aus ViVi) oder der Schritt
        festgeschrieben ist. Bis v4036 galt jedes vergangene Jahr als erledigt, auch nur mit gerechneter Miete. */
@@ -814,10 +836,9 @@
       hausT.push(h.wirtschaftsplan ? 'Wirtschaftsplan da' : 'Wirtschaftsplan fehlt');
       hausT.push(h.abrechnung ? 'Abrechnung da' + (istZahl(h.ergebnis) ? ' (' + (h.ergebnis > 0 ? 'Nachzahlung ' : 'Guthaben ') + eur(Math.abs(h.ergebnis)) + ')' : '') : 'Abrechnung fehlt');
       /* v3993 · F22 Marcel 23.11.2026: maßgeblich ist die Abrechnung, der Wirtschaftsplan nur zur Plausibilität (mehr als 10 % Abstand = Hinweis) */
-      if (istZahl(h.hg_plan_m) && istZahl(h.hg_ist_j) && h.hg_plan_m > 0) {
-        var _hgQ = (h.hg_ist_j - h.hg_plan_m * 12) / (h.hg_plan_m * 12);
-        if (Math.abs(_hgQ) > 0.10) hausT.push('Abrechnung ' + String(Math.round(Math.abs(_hgQ) * 1000) / 10).replace('.', ',') + ' % ' + (_hgQ > 0 ? 'über' : 'unter') + ' dem Wirtschaftsplan, maßgeblich ist die Abrechnung');
-      }
+      /* v5920a · bei Ist laut ViVi: Plan gegen ViVi (5 % und 50 €), sonst wie bisher gegen die Abrechnung (10 %) */
+      var _hgV = hgPlanVergleichRein(h); if (_hgV) hausT.push(_hgV.text);
+      if (h.hg_quelle === 'vivi' && istZahl(h.hg_abr_j)) hausT.push('Abrechnung ' + eur(h.hg_abr_j) + ' nur zur Information, das Hausgeld kommt aus ViVi');
       var suP = pl && istZahl(pl.su_y) ? pl.su_y : 0;
       var suT = h.suDa && h.su > 0 ? ' Sonderumlage ' + eur(h.su) + (suP ? ' (Plan ' + eur(suP) + ')' : ' (nicht geplant)') + '.' : '';
       var bT = h.beschluesse.length ? ' ' + esc(h.beschluesse.slice(0, 2).join(' · ')) + '.' : '';
@@ -1256,7 +1277,7 @@
     mpRein: mpRein, mpQuellen: mpQuellen, mpJahr: mpJahr, mpUrteil: mpUrteil, html: html, mountAll: mountAll, verfuegbar: verfuegbar, grafikOpt: grafikOpt,
     standText: standText, viviMieteRein: viviMieteRein, viviJahr: viviJahr, viviLuecke: viviLuecke, lueckenText: lueckenText,   /* v4220 */   /* v4016, v4017 */
     SCHRITTE: SCHRITTE, aktiverSchritt: aktiverSchritt, aufgabe: aufgabe, fuehrungHtml: fuehrungHtml, todo: todo,   /* v4090 · für den Prüfer */
-    hgViviRein: hgViviRein, hausMitViviRein: hausMitViviRein, offenListe: offenListe, fertigErgebnis: fertigErgebnis,   /* v4100 */
+    hgViviRein: hgViviRein, hausMitViviRein: hausMitViviRein, hgPlanVergleichRein: hgPlanVergleichRein,   /* v5920a */ offenListe: offenListe, fertigErgebnis: fertigErgebnis,   /* v4100 */
     standFuer: function (j) { var z = zeileJahr(j), w = mitWeg(); return z ? { z: z, s: stand(z, w, hausLesen()), weg: w } : null; },
     viviVerknuepft: viviVerknuepft, viviAbgleichen: viviAbgleichen, viviHgJahr: viviHgJahr, zuMiete: zuMiete, zuReiter: zuReiter, hervorheben: hervorheben,
     anlageVErlaubt: anlageVErlaubt, zuAnlageV: zuAnlageV, wechselJahr: wechselJahr,   /* v4110 */
