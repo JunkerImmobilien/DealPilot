@@ -479,6 +479,8 @@ function enterQuickCheckMode() {
 
 function exitQuickCheckMode() {
   document.body.classList.remove('qc-standalone-active');
+  /* qc-score-1: Live-Werte des Quick-Checks aus der Seitenleiste nehmen, Objekt-Score neu zeichnen */
+  try { if (typeof window._dpQcLiveEnde === 'function') window._dpQcLiveEnde(); } catch (e) {}
 
   var qc = document.getElementById('s-quick');
   if (qc) {

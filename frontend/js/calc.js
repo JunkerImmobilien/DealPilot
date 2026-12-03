@@ -184,6 +184,9 @@ window._dpScoreZuklappen = _dpScoreZuklappen;
 function updHeaderBadges() {
   var box = document.getElementById('hdr-badges');
   if (!box) return;
+  /* qc-score-1 · Während der Quick-Check offen ist und Werte meldet, zeigt dieser Block dessen Live-Score
+     (qc-bridge.js _liveSchiene). Der Score des Objekts im Hintergrund kommt erst nach dem Schließen zurück. */
+  if (typeof window._dpQcLiveAktiv === 'function' && window._dpQcLiveAktiv()) return;
 
   // V62.3: body-Klasse für Sticky-Top-Anpassung (Tabs müssen sich anpassen)
   function _setHdrEmpty(empty) {
