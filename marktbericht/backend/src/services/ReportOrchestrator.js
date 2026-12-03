@@ -533,7 +533,21 @@ export const ReportOrchestrator = {
     const borisP = (async () => {
       let land = null;
       try { land = (await agsP)?.land_code || null; } catch (e) { land = null; }
-      const lv = await BorisConnector.landValue({ lat, lon, land, manualBrw: ref.land_value_manual });
+      let lv = await BorisConnector.landValue({ lat, lon, land, manualBrw: ref.land_value_manual });
+      /* v5810 · Testreihe A 03.12.2026, Kölner Landstraße 318 Düsseldorf (MFH): der geokodierte Punkt lag im
+         Begleitgrün der Straße, BORIS-NRW lieferte nur die Zone brw_landwirtschaft (Nutzung GR, 10 €/m²), und der
+         Bericht rechnete das Mehrfamilienhaus mit einem Bodenwert von 6.400 €. Ein Richtwert für Land-, Forst- oder
+         Grünflächen ist für ein bebautes Wohn- oder Geschäftsgrundstück kein Wert, sondern ein Fehltreffer: kein
+         Wert, mit Hinweis, und der Nutzer trägt den Bodenrichtwert selbst ein (land_value_manual). */
+      if (lv && lv.available && lv.source !== 'dealpilot-eingabe'
+          && !/^(grundstueck|land|acker|wald|forst)/i.test(String(ref.property_type || ''))
+          && (/landwirtschaft|forstwirtschaft/i.test(String(lv.used_layer || ''))
+              || /^(LW|A|GR|F|FW|EGA)$/i.test(String(lv.nutzung || '').trim()))) {
+        step('Bodenrichtwert verworfen: Zone ' + (lv.used_layer || '') + ' Nutzung ' + (lv.nutzung || '') + ' passt nicht zu ' + (ref.property_type || 'Objekt'));
+        lv = Object.assign({}, lv, { available: false, value_sqm: null, reason: 'zone_passt_nicht', verworfen_wert: lv.value_sqm,
+          note: 'Die Adresse liegt laut Bodenrichtwertkarte in einer Zone für land- oder forstwirtschaftliche Flächen oder Grünflächen ('
+            + (lv.value_sqm != null ? lv.value_sqm + ' €/m²' : 'ohne Wert') + '). Für ein bebautes Grundstück ist das kein passender Wert. Bitte den Bodenrichtwert der Bauzone selbst eintragen oder die Hausnummer prüfen.' });
+      }
       step(`Bodenrichtwert: ${lv && lv.available ? lv.value_sqm + ' EUR/m²' : 'keine Daten'}`
            + (land ? ` (${land})` : ''));
       return lv;
@@ -963,6 +977,9 @@ export const ReportOrchestrator = {
           try {
             _hhNorm = await hhNormBrw(lat, lon);
             if (_hhNorm) { ref._normbrw20 = _hhNorm.normbrw20; ref._normbrw18 = _hhNorm.normbrw18; }
+            /* v5810 · amtlicher Stadtteil aus der LGV-Zone statt Bezirk der Geokodierung (siehe Zins-Block unten) */
+            const _stZ = _hhNorm && ((_hhNorm.zone18 && _hhNorm.zone18.stadtteil) || (_hhNorm.zone20 && _hhNorm.zone20.stadtteil));
+            if (_stZ && !ref.stadtteil) ref.stadtteil = _stZ;
             step('hh-normbrw: EFH 2020 ' + (_hhNorm && _hhNorm.normbrw20) + ' / MFH 2018 ' + (_hhNorm && _hhNorm.normbrw18));
           } catch (e) { step('hh-normbrw: fehler ' + e.message); }
         }
@@ -983,6 +1000,13 @@ export const ReportOrchestrator = {
       if (/^02/.test(String(_agsWert || '')) && Number.isFinite(Number(lat)) && Number.isFinite(Number(lon))) {
         _hhNorm19 = await hhNormBrwMfh(lat, lon, 2019);
         step('hh-normbrw19 (MFH, Zins): ' + (_hhNorm19 ? _hhNorm19.wert : 'kein Treffer'));
+        /* v5810 · Testreihe A 03.12.2026: der Stadtteilfaktor des Hamburger Zins-Formelwerks las ref.ortsteil, und das
+           ist bei Geoapify der BEZIRK („Hamburg-Nord“), nicht der Stadtteil („Hoheluft-Ost“). Gemessen an Eppendorfer
+           Weg 231: stadtteilfaktor name_unbekannt, Zins fiel auf § 256 BewG (Stufe D), Ertragswert 1,03 statt rund
+           2 Mio. Die Zone des LGV traegt den amtlichen Stadtteilnamen derselben Behoerde - der gilt vor der Geokodierung.
+           In Harburg fiel es nicht auf, dort heissen Bezirk und Stadtteil gleich. */
+        const _stZone = _hhNorm19 && _hhNorm19.zone && _hhNorm19.zone.stadtteil;
+        if (_stZone && !ref.stadtteil) { ref.stadtteil = _stZone; step('hh-stadtteil aus der Zone: ' + _stZone); }
       }
     } catch (e) { _hhNorm19 = null; }
     try {

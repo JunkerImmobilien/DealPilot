@@ -133,7 +133,7 @@ ${p.land_value && p.land_value.available
         + `${p.land_value.zone ? `, Zone ${p.land_value.zone}` : ''}.`
         + ` Quelle: Gutachterausschüsse${p.land_value.license ? ', ' + p.land_value.license : ''}. `)
     + `Der Bodenrichtwert bezieht sich auf unbebaute Grundstücke und ist kein Verkehrswert.`
-  : `Kein Bodenrichtwert verfügbar${p.land_value && p.land_value.dienst_ausfall ? ' (' + String(p.land_value.note || 'der Bodenrichtwert-Dienst des Landes ist derzeit nicht erreichbar').replace(/\.\s*$/, '') + ')' : p.land_value && p.land_value.claimed_land ? ' (Land ' + p.land_value.claimed_land + ' noch nicht automatisch angebunden – manuelle Eingabe möglich)' : p.land_value && p.land_value.reason === 'land_nicht_unterstuetzt' ? ' (Bundesland noch nicht angebunden – manuelle Eingabe möglich)' : ''}.`}
+  : `Kein Bodenrichtwert verfügbar${p.land_value && p.land_value.reason === 'zone_passt_nicht' ? ' (' + String(p.land_value.note || '').replace(/\.\s*$/, '') + ')' : p.land_value && p.land_value.dienst_ausfall ? ' (' + String(p.land_value.note || 'der Bodenrichtwert-Dienst des Landes ist derzeit nicht erreichbar').replace(/\.\s*$/, '') + ')' : p.land_value && p.land_value.claimed_land ? ' (Land ' + p.land_value.claimed_land + ' noch nicht automatisch angebunden – manuelle Eingabe möglich)' : p.land_value && p.land_value.reason === 'land_nicht_unterstuetzt' ? ' (Bundesland noch nicht angebunden – manuelle Eingabe möglich)' : ''}.`}
 
 
 ## J) Vergleichsobjekte
