@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-04T06:25:59.891Z",
+ "erzeugt_am": "2026-12-04T06:26:04.378Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "41b734c7a635b735",
-  "index-html": "86a09cf160b53aba",
+  "index-html": "95f0c39032c0fb02",
   "grest": "81f3fb0a4de3a6cf"
  },
  "daten": {
@@ -4652,7 +4652,7 @@
      },
      {
       "h": "Was Claude mit DealPilot kann",
-      "text": "• Lesen: deine Objekte mit allen Daten, Kennzahlen und Score mit Teilscores, Portfolio und Rangliste, die Auswertung deiner Unterlagen, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, die Ablage, die Marktmiete an einem Ort, ViVi-Daten (wenn verknüpft) und die Hilfe der App.\n• Rechnen ohne Speichern: ein Schnellcheck aus Eckdaten, „Was wäre, wenn“ an einem Objekt (anderer Preis, andere Miete, anderer Zins) und die Hebel für mehr Cashflow.\n• Schreiben, nur nach deinem Ja: ein Objekt anlegen (die Objektgrenze deines Plans gilt), Felder ändern, Vorgaben setzen.\n• PDF: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Marktbericht als Profi-Bericht, Track Record und Bankexport. Claude gibt dir einen Link, er gilt 15 Minuten.\n• Hub: Hast du zusätzlich einen Hub gebucht (zum Beispiel den Makler-Hub) und mit deinem DealPilot-Konto verknüpft, kommen dessen Werkzeuge (Termine, Aufgaben, Mails, Ablage) im selben Connector dazu. Was du dort nutzen kannst, richtet sich nach deinem Paket im Hub. Die Hub-Werkzeuge bekommt nur das Konto, das die Verknüpfung gemacht hat, Mitarbeiter im Hub nicht.\n• Nicht dabei: Löschen jeder Art. Dateien deiner Ablage gibt DealPilot nicht an Claude heraus, du öffnest sie in DealPilot.\n\nBeispiele: „Zeig mir meine Objekte mit Score.“, „Was bringt eine Tilgung von 1 statt 2 Prozent bei Objekt 3?“, „Mach mir die Bankfassung als PDF.“, „Welche Belege liegen für 2026 in der Ablage?“\n\nFehlt für eine Rechnung eine Angabe, etwa die nicht umlagefähigen Kosten beim Schnellcheck, nennt Claude keinen Score, sondern fragt nach. Angenommen wird nichts."
+      "text": "• Lesen: deine Objekte mit allen Daten, Kennzahlen und Score mit Teilscores, Portfolio und Rangliste, die Auswertung deiner Unterlagen, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, die Ablage, die Marktmiete an einem Ort, ViVi-Daten (wenn verknüpft) und die Hilfe der App. Dazu der Mietspiegel deiner Gemeinde mit der ortsüblichen Vergleichsmiete, die Finanzierung, die Bewirtschaftung, die Mieterliste je Wohnung, die Sanierung, deine Steuerzeiträume, der Track Record, Aufgaben deines Partners und doppelt angelegte Objekte.\n• Ansichten: Steckbrief, Vergleich mehrerer Objekte, Score im Detail und Quick-Check als Karte im DealPilot-Design, wo Claude das anzeigt, sonst als Tabellen.\n• Rechnen ohne Speichern: ein Schnellcheck aus Eckdaten, „Was wäre, wenn“ an einem Objekt (anderer Preis, andere Miete, anderer Zins) und die Hebel für mehr Cashflow.\n• Schreiben, nur nach deinem Ja: ein Objekt anlegen (die Objektgrenze deines Plans gilt), Felder ändern, Darlehen ändern, den Status setzen (In Prüfung, Gewonnen · im Bestand, Verloren), Vorgaben setzen. Belegte Felder ändert Claude nie still: du siehst vorher den alten und den neuen Wert, erst nach deinem Ja wird gespeichert.\n• Unterlagen hochladen: Claude gibt dir einen Link (30 Minuten, einmal nutzbar). Dort wählst du Exposé, Energieausweis und andere Unterlagen. DealPilot liest sie, Claude zeigt dir die Werte mit Datei und Seite und übernimmt sie erst nach deinem Ja. Die Originale landen in der Ablage.\n• Verbinden: Claude erklärt dir, wie du Makler-Hub, ViVi, Telegram oder API-Schlüssel einrichtest, und prüft danach, ob es klappt. Zugangsdaten gibst du nur in DealPilot ein, nie im Chat.\n• PDF: Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten mit Anlage V, Marktbericht als Profi-Bericht, Track Record und Bankexport. Claude gibt dir einen Link, er gilt 15 Minuten.\n• Hub: Hast du zusätzlich einen Hub gebucht (zum Beispiel den Makler-Hub) und mit deinem DealPilot-Konto verknüpft, kommen dessen Werkzeuge (Termine, Aufgaben, Mails, Ablage) im selben Connector dazu. Was du dort nutzen kannst, richtet sich nach deinem Paket im Hub. Die Hub-Werkzeuge bekommt nur das Konto, das die Verknüpfung gemacht hat, Mitarbeiter im Hub nicht.\n• Nicht dabei: Löschen jeder Art. Dateien deiner Ablage gibt DealPilot nicht an Claude heraus, du öffnest sie in DealPilot.\n\nBeispiele: „Zeig mir meine Objekte mit Score.“, „Was bringt eine Tilgung von 1 statt 2 Prozent bei Objekt 3?“, „Mach mir die Bankfassung als PDF.“, „Welche Belege liegen für 2026 in der Ablage?“\n\nFehlt für eine Rechnung eine Angabe, etwa die nicht umlagefähigen Kosten beim Schnellcheck, nennt Claude keinen Score, sondern fragt nach. Angenommen wird nichts."
      },
      {
       "h": "Belege, Rechnungen und Verträge in Claude",
@@ -5990,7 +5990,7 @@
   }
  },
  "inhalt": {
-  "hilfe": "35dd7cc823aa8591",
+  "hilfe": "b2a5609b450cd8ff",
   "bewertung": "4119201154a9f321",
   "landing_fragen": "c95130eb227eb91e"
  }

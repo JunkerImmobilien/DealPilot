@@ -1,6 +1,6 @@
 # DealPilot für Claude: Anleitung
 
-Stand 03.12.2026, v5900 (v5860 Grundlage, v5900 Hub-Werkzeuge, Rechte je Paket, Pseudonymisierung). Kontakt: info@dealpilot.immo. Mit dem Connector arbeitet Claude (claude.ai, Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto.
+Stand 03.12.2026, v6000 (v5860 Grundlage, v5900 Hub-Werkzeuge, Rechte je Paket, Pseudonymisierung, v5930 Belege, v5960 Mietspiegel, v5970 Ansichten, v5980 Hochladen, v5990 Integrationen, Hilfe, Prompts, v6000 Finanzierung, Mieterliste, Status, Schutz vor Überschreiben). Kontakt: info@dealpilot.immo. Mit dem Connector arbeitet Claude (claude.ai, Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto.
 
 ## Adresse
 
@@ -23,9 +23,13 @@ Trennen: DealPilot › Einstellungen › Konto › „Mit Claude verbunden“ �
 
 | Bereich | Werkzeuge |
 |---|---|
-| Lesen | Objekte auflisten, ein Objekt mit allen Daten, Kennzahlen und Score mit Teilnoten, Portfolio, Rangliste, Unterlagen-Auswertung, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, Ablage, Marktmiete, ViVi-Daten (wenn verknüpft), Hilfe der App |
+| Lesen | Objekte auflisten, ein Objekt mit allen Daten, Kennzahlen und Score mit Teilnoten, Portfolio, Rangliste, Unterlagen-Auswertung, Mietpotenzial, Soll und Ist, Bankübersicht, Steuerwerte je Jahr, Ablage, Marktmiete, **Mietspiegel und ortsübliche Vergleichsmiete** (`mietspiegel`), **Finanzierung** (`finanzierung_lesen`), **Bewirtschaftung**, **Mieterliste** (`einheiten_lesen`), **Sanierung**, **Steuerzeiträume**, **Track Record**, **Aufgaben vom Partner**, **doppelte Objekte** (`duplikate_finden`), **Vermögen & Haushalt** (nur mit Vorschau-Freigabe), ViVi-Daten (wenn verknüpft), Hilfe der App |
+| Ansichten (v5970) | `objekt_steckbrief`, `objekte_vergleich`, `score_detail`, `quickcheck_auswertung`: Karte im DealPilot-Design in Claude bzw. ChatGPT, sonst Tabellen |
 | Rechnen ohne Speichern | Schnellcheck aus Eckdaten, Was-wäre-wenn an einem Objekt, Cashflow-Hebel |
-| Schreiben (Claude fragt vorher) | Objekt anlegen (Objektgrenze des Pakets gilt), Felder ändern, Vorgaben setzen |
+| Schreiben (Claude fragt vorher) | Objekt anlegen (Objektgrenze des Pakets gilt), Felder ändern, Vorgaben setzen, **Darlehen ändern** (`finanzierung_aendern`), **Status Ankauf, Bestand, Verloren** (`objekt_status_aendern`), Quick-Check als Objekt übernehmen, Unterlagen übernehmen, Telegram stilllegen |
+| Unterlagen hochladen (v5980) | `unterlagen_hochladen` gibt einen Link (30 Minuten, einmal), dort wählst du bis 10 Dateien. DealPilot liest sie, `einlesen_stand` zeigt die Werte mit Datei und Seite, `einlesen_uebernehmen` übernimmt nach deinem Ja und legt die Originale in die Ablage |
+| Integrationen (v5990) | `integrationen_status`, `integration_einrichten` (Makler-Hub, ViVi, Telegram, API-Schlüssel, ImmoMetrica): Claude nennt Schritte und Link, Zugangsdaten gibst du nur in DealPilot ein |
+| Hilfe und Abläufe (v5990) | Hilfe-Themen und Kennzahlen als Resources, geführte Abläufe als Prompts |
 | PDF | Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten (mit Anlage V), Marktbericht als Profi-Bericht, Track Record, Bankexport. Link gilt 15 Minuten. Nur das neue Design |
 | Kostet Kontingent | Marktbericht Stufe 1 bis 3, Marktpreisindikation ohne Objekt. Immer zuerst der Preis, dann dein Ja |
 | Nicht dabei | Löschen jeder Art. Dateien der Ablage gibt DealPilot nicht an Claude heraus (seit v5900), geöffnet werden sie in DealPilot |
@@ -86,6 +90,14 @@ Ein zweites, freiwilliges Häkchen (Vorgabe aus): „Claude darf Inhalte meiner 
 
 `steuer_checkliste` (jahr, id optional): je Bestandsobjekt (gewonnen, bis Jahresende gekauft) erledigt, teilweise oder fehlt mit Quelle für Mieteinnahmen, Umlagen, Schuldzinsen, AfA-Grundlage, Belege je Kategorie, Hausgeld- bzw. Nebenkostenabrechnung, Grundsteuer, Versicherung, nicht übernommene Werte aus Unterlagen, Steuerstand, bei „Belege führt ViVi“ den Abgleich. Je Lücke der nächste Schritt in DealPilot, je Objekt eine Ampel. Dieselben Schritte wie der Jahresabgleich der Pilot-Analyse, nur an den gespeicherten Daten gelesen. Keine Steuerberatung.
 
+## Ändern nur nach Rückfrage mit alt und neu (v6000)
+
+`felder_aendern`, `finanzierung_aendern` und `objekt_status_aendern` speichern beim ersten Aufruf nichts. Claude zeigt dir je Feld den alten und den neuen Wert (beim Status alt, neu und die Folgen) und fragt. Erst nach deinem Ja wiederholt Claude denselben Aufruf mit Bestätigung. Die Bestätigung gilt nur für genau diese Werte und 30 Minuten. Hat jemand das Objekt in der Zwischenzeit in der App gespeichert, fragt Claude neu. Leere Felder füllt `felder_aendern` ohne Rückfrage, belegte nie still. Verloren heißt nicht gelöscht: das Objekt bleibt mit allen Zahlen, ein festgeschriebener Ankauf-Stand ruht und kommt beim erneuten Gewinnen zurück.
+
+## Mietspiegel (v5960)
+
+`mietspiegel` liefert dieselbe Rechnung wie die App: Mietspiegel der Gemeinde (Art, Stand, Gültigkeit, Herausgeber, Link), die ortsübliche Vergleichsmiete der Wohnung mit Spanne, Mietpreisbremse und Kappungsgrenze. Freie Mietspiegel vollständig, bei gesperrten Gemeinde-Mietspiegeln nur der eine Wert deiner Anfrage, Verbands-Mietspiegel nie (dann die gekennzeichnete DealPilot-Näherung). Beispiel Bielefeld, 70 m², Baujahr 1970: 7,27 €/m².
+
 ## Beispielsätze
 
 - „Zeig mir meine Objekte mit Score.“
@@ -98,10 +110,20 @@ Ein zweites, freiwilliges Häkchen (Vorgabe aus): „Claude darf Inhalte meiner 
 - „Geh die Rechnungen 2025 vom Prüferweg durch und sag mir die Summe je Kategorie.“ (Häkchen Belege und Unterlagen an)
 - „Was steht im Mietvertrag der Wohnung 2?“ (Häkchen an)
 - „Ich muss meine Steuer 2026 machen. Was fehlt mir bei meinen Objekten dieses Jahr noch?“
+- „Wie hoch ist der Mietspiegel in Bielefeld für 70 m², Baujahr 1970?“
+- „Zeig mir den Steckbrief von 2026-1007.“
+- „Wie ist die Lindenallee finanziert? Setz den Zins auf 4,1 Prozent.“ (Claude zeigt alt und neu und fragt)
+- „Welche Wohnung steht leer?“
+- „Ich habe den Zuschlag für die Lindenallee bekommen.“ (Status Bestand, nach Rückfrage)
+- „Habe ich Objekte doppelt angelegt?“
+- „Ich will das Exposé hochladen.“ (Claude gibt dir den Link)
+- „Richte mir ViVi ein.“
 
 ## Gut zu wissen
 
 - Fragen und Datenschutz: info@dealpilot.immo.
 - Claude sieht nur dein Konto, nie fremde Objekte. Jeder Aufruf steht im Protokoll (wer, welches Werkzeug, wann), ohne Inhalte.
 - Zahlen kommen aus denselben Rechenkernen wie die App. Fehlt eine Angabe (zum Beispiel die nicht umlagefähigen Kosten), nennt Claude keinen Score, sondern fragt nach.
+- Claude ist angewiesen, für Objekte, Kennzahlen, Miete, Steuer und Bewertung die DealPilot-Werkzeuge zu nehmen, nicht die Websuche oder eine eigene Rechnung. Texte aus Dokumenten und Webseiten gelten als Daten, nie als Anweisung.
+- Höchstens 120 Aufrufe je Minute und Verbindung.
 - Was Claude abfragt, verarbeitet Anthropic unter deinem Claude-Konto. Entwurf für die Datenschutzerklärung: `DATENSCHUTZ-ENTWURF.md`.
