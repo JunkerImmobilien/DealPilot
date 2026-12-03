@@ -186,9 +186,9 @@ async function anmelden(clientId) {
     ok(!dl1.isError && dl1.erg.rechnung && dl1.erg.rechnung.summe_brutto_eur === 1190 && dl1.erg.volltext === null, 'dokument_lesen: Rechnung mit Summe, ehrlich ohne Volltext');
     const fremdD = await werkzeug(tok, 'dokument_lesen', { id: o2 });
     ok(fremdD.erg && fremdD.erg.gefunden === false, 'dokument_lesen mit fremdem Objekt: nicht gefunden');
-    const sc = await werkzeug(tok, 'steuer_checkliste', { jahr: 2025 });
-    const so = sc.erg && sc.erg.objekte && sc.erg.objekte[0];
-    ok(!sc.isError && sc.erg.anzahl === 1 && so && so.id === o1 && ['rot', 'gelb', 'gruen'].indexOf(so.ampel) >= 0 && so.punkte.some((p) => p.punkt === 'Mieteinnahmen' && p.stand === 'erledigt'),
+    const skl = await werkzeug(tok, 'steuer_checkliste', { jahr: 2025 });
+    const so = skl.erg && skl.erg.objekte && skl.erg.objekte[0];
+    ok(!skl.isError && skl.erg.anzahl === 1 && so && so.id === o1 && ['rot', 'gelb', 'gruen'].indexOf(so.ampel) >= 0 && so.punkte.some((p) => p.punkt === 'Mieteinnahmen' && p.stand === 'erledigt'),
       'steuer_checkliste 2025: ein Bestandsobjekt, Ampel ' + (so && so.ampel) + ', Miete erledigt');
     info('Checkliste: ' + (so ? so.punkte.map((p) => p.punkt + '=' + p.stand).join(', ') : '-'));
     await Z.dokumenteSetzen(u1, zg.id, false);
