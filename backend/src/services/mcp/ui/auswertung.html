@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Auswertung</title>
+<!-- v5970 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für objekt_steckbrief, objekte_vergleich, score_detail,
+     quickcheck_auswertung. Keine externen Skripte, Schriften oder Bilder: alles steht in dieser Datei, Daten kommen nur über
+     postMessage vom Host (ui/notifications/tool-result). Texte werden nie als HTML eingesetzt (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;max-width:1100px;margin:0 auto}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:20px;line-height:1.2}h2{font-size:15px;margin:0 0 8px}
+.mono,.lab{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+.lab{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);margin-bottom:12px}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten)}
+.kopf{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.foto{width:112px;height:84px;border-radius:10px;object-fit:cover;background:var(--fl2);border:1px solid var(--rand)}
+.adr{color:var(--tx2);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:500 11px "JetBrains Mono",ui-monospace,monospace;padding:3px 8px;border-radius:999px;background:var(--fl2);border:1px solid var(--rand);color:var(--tx2)}
+.chip.g{color:var(--gruen);border-color:rgba(63,165,108,.35)}.chip.r{color:var(--rot);border-color:rgba(184,98,92,.35)}
+.ringe{display:flex;gap:14px}
+.ring{text-align:center;min-width:92px}.ring svg{display:block;margin:0 auto}
+.ring .st{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;margin-top:2px}
+.ring .nm{font-size:11px;color:var(--tx2)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.kpi .v{font:600 17px "Space Grotesk",Inter,sans-serif;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .q{font-size:10.5px;color:var(--tx2)}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+td.z,th.z{text-align:right;white-space:nowrap}
+.balken{height:7px;border-radius:4px;background:var(--fl2);overflow:hidden;min-width:60px}
+.balken b{display:block;height:100%;border-radius:4px}
+ul.l{margin:0;padding-left:18px}ul.l li{margin:3px 0}
+.knopfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button,.btn{font:600 13px Inter,system-ui,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--rand);background:var(--fl);color:var(--tx)}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.form label{font-size:11px;color:var(--tx2);display:flex;flex-direction:column;gap:3px}
+.form input{font:14px Inter,system-ui,sans-serif;padding:7px 9px;border-radius:8px;border:1px solid var(--rand);background:var(--bg);color:var(--tx);width:100%}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:10px}
+.meldung{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--fl2);border:1px solid var(--rand);font-size:13px}
+.leer{padding:28px;text-align:center;color:var(--tx2)}
+.karte,.kpi,.raster>*,.kopf>*,.vgl>*{min-width:0}
+.tabwrap{overflow-x:auto;max-width:100%}
+.vgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (max-width:640px){
+  .kopf{grid-template-columns:1fr}.foto{width:100%;height:150px}
+  .ringe{justify-content:flex-start}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .raster{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr 1fr}
+  .ringe{flex-wrap:wrap}
+  td,th{padding:5px 5px}
+}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot</div><div class="leer" id="inhalt">Auswertung wird geladen.</div></div>
+<script>
+(function () {
+  'use strict';
+  var FARBE = { top: '#3FA56C', green: '#3FA56C', gold: '#C9A84C', red: '#B8625C', na: '#9a927f' };
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, meta: null, foto: null };
+  var inhalt = document.getElementById('inhalt');
+
+  /* ── Hilfen ── */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x) { return x == null || x === '' || !isFinite(Number(x)) ? null : Number(x); }
+  function eur(x) { x = zahl(x); return x == null ? 'offen' : x.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
+  function pct(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ',') + ' %'; }
+  function z2(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ','); }
+  function wq(o, f) { return o && o.wert != null ? f(o.wert) : 'offen'; }
+  function stufeWort(s) { return s && s.versal ? s.versal : ''; }
+
+  /* ── Score-Ring wie in der App: Kreis mit Fortschritt, Zahl mittig, Stufe als Versalien darunter ── */
+  function ring(punkte, stufe, name, gross) {
+    var r = gross ? 34 : 28, sw = gross ? 7 : 6, d = (r + sw) * 2, u = 2 * Math.PI * r;
+    var p = zahl(punkte), f = FARBE[(stufe && stufe.farbe) || 'na'] || FARBE.na;
+    var an = p == null ? 0 : Math.max(0, Math.min(100, p)) / 100 * u;
+    return '<div class="ring"><svg width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '" role="img" aria-label="' + esc(name + ' ' + (p == null ? 'nicht gerechnet' : Math.round(p))) + '">'
+      + '<circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="' + sw + '"/>'
+      + '<circle cx="' + d / 2 + '" cy="' + d / 2 + '" r="' + r + '" fill="none" stroke="' + f + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + an.toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 ' + d / 2 + ' ' + d / 2 + ')"/>'
+      + '<text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" font-size="' + (gross ? 22 : 18) + '" font-weight="700" fill="currentColor" style="font-family:Space Grotesk,Inter,sans-serif">' + (p == null ? '–' : Math.round(p)) + '</text></svg>'
+      + '<div class="st" style="color:' + f + '">' + esc(p == null ? 'NICHT GERECHNET' : stufeWort(stufe)) + '</div><div class="nm">' + esc(name) + '</div></div>';
+  }
+  function kpi(lab, wert, q) { return '<div class="kpi"><div class="lab">' + esc(lab) + '</div><div class="v" title="' + esc(wert) + '">' + esc(wert) + '</div>' + (q ? '<div class="q">' + esc(q) + '</div>' : '') + '</div>'; }
+  function balken(p) { p = zahl(p); var f = p == null ? FARBE.na : p >= 70 ? FARBE.green : p >= 50 ? FARBE.gold : FARBE.red;
+    return '<div class="balken"><b style="width:' + (p == null ? 0 : Math.max(2, Math.min(100, p))) + '%;background:' + f + '"></b></div>'; }
+
+  /* Säulendiagramm (SVG), Werte aus der Auswertung, nichts gerechnet außer der Skalierung */
+  function saeulen(titel, reihen, einheit) {
+    reihen = reihen.filter(function (x) { return zahl(x.wert) != null; });
+    if (!reihen.length) return '';
+    var B = 520, H = 190, pl = 8, pb = 34, pt = 22, max = 0, min = 0;
+    reihen.forEach(function (x) { max = Math.max(max, x.wert); min = Math.min(min, x.wert); });
+    var spanne = (max - min) || 1, bw = (B - pl * 2) / reihen.length, y0 = pt + (H - pt - pb) * (max / spanne);
+    var s = '<svg viewBox="0 0 ' + B + ' ' + H + '" width="100%" role="img" aria-label="' + esc(titel) + '"><line x1="0" x2="' + B + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="currentColor" stroke-opacity=".2"/>';
+    reihen.forEach(function (x, i) {
+      var h = Math.abs(x.wert) / spanne * (H - pt - pb), y = x.wert >= 0 ? y0 - h : y0, xx = pl + i * bw + bw * 0.18, w = bw * 0.64;
+      var f = x.farbe || (x.wert < 0 ? FARBE.red : '#C9A84C');
+      s += '<rect x="' + xx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="4" fill="' + f + '"/>'
+        + '<text x="' + (xx + w / 2).toFixed(1) + '" y="' + (x.wert >= 0 ? y - 6 : y + h + 13).toFixed(1) + '" text-anchor="middle" font-size="11" fill="currentColor">' + esc(einheit === '%' ? z2(x.wert) + ' %' : eur(x.wert)) + '</text>'
+        + '<text x="' + (xx + w / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".7">' + esc(x.name) + '</text>';
+    });
+    return '<div class="karte"><h2>' + esc(titel) + '</h2>' + s + '</svg></div>';
+  }
+
+  /* ── Bereiche ── */
+  function scoreTeil(sc) {
+    var h = '';
+    var ds = sc.dealscore || {}, ids = sc.investor_deal_score || {};
+    if (ds.teilscores && ds.teilscores.length) {
+      h += '<div class="karte"><h2>DealPilot-Score je Teilscore</h2><div class="tabwrap"><table><tr><th>Teilscore</th><th class="z">Gewicht</th><th class="z">Punkte</th><th></th></tr>';
+      ds.teilscores.forEach(function (t) { h += '<tr><td>' + esc(t.name) + '<div class="q" style="color:var(--tx2);font-size:11px">' + esc(t.grundlage || '') + '</div></td><td class="z mono">' + esc(t.gewicht) + ' %</td><td class="z mono">' + (t.punkte == null ? 'entfällt' : Math.round(t.punkte)) + '</td><td style="width:28%">' + balken(t.punkte) + '</td></tr>'; });
+      h += '</table></div>' + (ds.kern_passt === false ? '<div class="hinweis">Die Zerlegung aus den gespeicherten Eingaben ergibt ' + Math.round(ds.kern_punkte) + ' Punkte. Gespeichert ist ' + Math.round(ds.punkte) + '. Beim nächsten Speichern in DealPilot gleicht sich das an.</div>' : '') + '</div>';
+    }
+    if (ids.kategorien && ids.kategorien.length) {
+      h += '<div class="karte"><h2>Investor Deal Score je Kategorie</h2><div class="tabwrap"><table><tr><th>Kategorie und Kennzahl</th><th class="z">Wert</th><th class="z">Gewicht</th><th class="z">Punkte</th><th></th></tr>';
+      ids.kategorien.forEach(function (c) {
+        h += '<tr><td><b>' + esc(c.name) + '</b></td><td></td><td></td><td class="z mono"><b>' + (c.punkte == null ? '' : Math.round(c.punkte)) + '</b></td><td style="width:24%">' + balken(c.punkte) + '</td></tr>';
+        (c.kennzahlen || []).forEach(function (k) { h += '<tr><td style="padding-left:18px">' + esc(k.name) + '</td><td class="z mono">' + esc(k.wert == null ? '' : String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : '')) + '</td><td class="z mono">' + esc(k.gewicht == null ? '' : k.gewicht + ' %') + '</td><td class="z mono">' + (k.punkte == null ? '' : Math.round(k.punkte)) + '</td><td>' + balken(k.punkte) + '</td></tr>'; });
+      });
+      h += '</table></div></div>';
+    } else if (ids.hinweis) h += '<div class="karte"><h2>Investor Deal Score</h2><div class="hinweis">' + esc(ids.hinweis) + '</div></div>';
+    return h;
+  }
+  function liste(titel, a) { return a && a.length ? '<div class="karte"><h2>' + esc(titel) + '</h2><ul class="l">' + a.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : (x.titel || x.text || JSON.stringify(x))) + '</li>'; }).join('') + '</ul></div>' : ''; }
+
+  function steckbrief(e) {
+    var o = e.objekt || {}, kz = e.kennzahlen || {}, sc = e.scores || {}, m = e.miete || {}, f = e.finanzierung || {};
+    var chips = [o.objektart, o.status_text, o.objektnummer ? 'Nr. ' + o.objektnummer : null, o.baujahr ? 'Baujahr ' + o.baujahr : null].filter(Boolean)
+      .map(function (c) { return '<span class="chip' + (/Bestand/.test(c) ? ' g' : /Verloren/.test(c) ? ' r' : '') + '">' + esc(c) + '</span>'; }).join('');
+    var h = '<div class="karte kopf">' + (stand.foto ? '<img class="foto" alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div></div>')
+      + '<div><h1>' + esc(o.bezeichnung || o.adresse) + '</h1><div class="adr">' + esc(o.adresse) + '</div><div class="chips">' + chips + '</div></div>'
+      + '<div class="ringe">' + ring(sc.dealscore && sc.dealscore.punkte, sc.dealscore && sc.dealscore.stufe, 'DealPilot-Score', true)
+      + ring(sc.investor_deal_score && sc.investor_deal_score.gerechnet ? sc.investor_deal_score.punkte : null, sc.investor_deal_score && sc.investor_deal_score.stufe, 'Investor Deal Score', true) + '</div></div>';
+    h += '<div class="kpis">' + kpi('Kaufpreis', eur(e.kauf && e.kauf.kaufpreis), e.kauf && e.kauf.kaufpreis_je_m2 ? eur(e.kauf.kaufpreis_je_m2) + ' je m²' : '')
+      + kpi('Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'offen', o.einheiten ? o.einheiten + ' Einheiten' : '')
+      + kpi('Ist-Miete kalt', eur(m.ist_monat), m.ist_je_m2 ? z2(m.ist_je_m2) + ' € je m² im Monat' : '')
+      + kpi('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', m.vergleichsmiete_je_m2 != null ? 'Vergleich ' + z2(m.vergleichsmiete_je_m2) + ' € je m²' : '')
+      + kpi('Bruttorendite', wq(kz.bruttorendite_pct, pct), '') + kpi('Nettorendite', wq(kz.nettorendite_pct, pct), '')
+      + kpi('Cashflow vor Steuer', wq(kz.cashflow_vor_steuer_jahr, eur), 'im Jahr') + kpi('Cashflow nach Steuer', wq(kz.cashflow_nach_steuer_jahr, eur), 'im Jahr')
+      + kpi('DSCR', wq(kz.dscr, z2), '') + kpi('LTV', wq(kz.ltv_pct, pct), '') + kpi('Darlehen', eur(f.darlehen), f.zins_pct != null ? 'Zins ' + z2(f.zins_pct) + ' %' : '')
+      + kpi('Dokumente', String((e.dokumente && e.dokumente.anzahl) || 0), (e.dokumente && e.dokumente.ausgewertet || 0) + ' ausgewertet') + '</div>';
+    var ch = '';
+    if (e.verlauf && e.verlauf.length) ch += saeulen('Kaltmiete im Jahr: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
+    if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: '#b8932f' }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: '#C9A84C' }]);
+    if (ch) h += '<div class="raster">' + ch + '</div>';
+    h += '<div class="raster">' + scoreTeil(sc) + '</div>';
+    var cr = liste('Chancen', e.chancen) + liste('Risiken', e.risiken);
+    if (cr) h += '<div class="raster">' + cr + '</div>';
+    h += '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>'
+      + '<button data-tool="score_detail" data-id="' + esc(e.id) + '">Score im Detail</button></div>'
+      + '<div class="hinweis">' + esc(e.chancen_risiken_quelle || '') + '. Werte wie in DealPilot gespeichert.</div>';
+    return h;
+  }
+  function vergleich(e) {
+    var h = '<h1 style="margin-bottom:10px">Objektvergleich</h1><div class="vgl">';
+    (e.objekte || []).forEach(function (o) {
+      h += '<div class="karte"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="lab">' + esc(o.objektnummer || o.objektart || '') + '</div><h2 style="margin:2px 0 6px">' + esc(o.adresse) + '</h2><span class="chip">' + esc(o.status_text || '') + '</span></div>'
+        + ring(o.dealscore, o.dealscore_stufe, 'DealPilot-Score', false) + '</div><div class="tabwrap"><table>'
+        + [['Kaufpreis', eur(o.kaufpreis)], ['€ je m²', eur(o.kaufpreis_je_m2)], ['Ist-Miete im Monat', eur(o.ist_miete_monat)], ['Bruttorendite', pct(o.bruttorendite_pct)],
+          ['Cashflow vor Steuer', eur(o.cashflow_vor_steuer_jahr)], ['DSCR', z2(o.dscr)], ['LTV', pct(o.ltv_pct)],
+          ['Investor Deal Score', o.investor_deal_score == null ? 'nicht gerechnet' : Math.round(o.investor_deal_score) + ' ' + stufeWort(o.investor_stufe)]]
+          .map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="z mono">' + esc(r[1]) + '</td></tr>'; }).join('')
+        + '</table></div><div class="knopfe"><button data-tool="objekt_steckbrief" data-id="' + esc(o.id) + '">Steckbrief</button><button data-link="' + esc(o.link) + '">Öffnen</button></div></div>';
+    });
+    return h + '</div>';
+  }
+  function score(e) {
+    var h = '<div class="karte kopf"><div></div><div><div class="lab">Bewertung</div><h1>' + esc(e.adresse) + '</h1><div class="chips">' + [e.objektnummer ? 'Nr. ' + e.objektnummer : null, e.status_text].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div></div>'
+      + '<div class="ringe">' + ring(e.dealscore && e.dealscore.punkte, e.dealscore && e.dealscore.stufe, 'DealPilot-Score', true)
+      + ring(e.investor_deal_score && e.investor_deal_score.gerechnet ? e.investor_deal_score.punkte : null, e.investor_deal_score && e.investor_deal_score.stufe, 'Investor Deal Score', true) + '</div></div>';
+    if (e.empfehlung) h += '<div class="meldung"><b>' + esc(e.empfehlung) + '</b>' + (e.empfehlung_text ? ' · ' + esc(e.empfehlung_text) : '') + (e.zielpreis ? ' · Zielpreis ' + esc(eur(e.zielpreis)) : '') + '</div>';
+    h += '<div class="raster">' + scoreTeil(e) + '</div>';
+    var opt = e.optimierung && e.optimierung.length ? '<div class="karte"><h2>Größter Hebel</h2><div class="tabwrap"><table>' + e.optimierung.map(function (o) { return '<tr><td>' + esc(o.name) + '</td><td class="z mono">bis zu ' + esc(z2(o.wirkung_auf_score)) + ' Punkte</td></tr>'; }).join('') + '</table></div>' : '';
+    h += '<div class="raster">' + opt + liste('Begründungen', e.begruendungen) + '</div>';
+    return h + '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">Tab Bewertung öffnen</button></div>';
+  }
+  function quickcheck(e) {
+    var w = e.wirtschaftlichkeit || {}, f = e.finanzierung || {}, c = e.cashflow || {}, s = e.score || {}, em = e.empfehlung || {}, ein = e.eingaben || {};
+    var h = '<div class="karte kopf"><div></div><div><div class="lab">Quick-Check · nicht gespeichert</div><h1>' + esc([ein.objektart, ein.ort || ein.plz].filter(Boolean).join(' in ') || 'Quick-Check') + '</h1>'
+      + (em.urteil ? '<div class="chips"><span class="chip">' + esc(em.urteil) + '</span>' + (em.zielpreis ? '<span class="chip">Zielpreis ' + esc(eur(em.zielpreis)) + '</span>' : '') + '</div>' : '') + '</div>'
+      + '<div class="ringe">' + ring(s.punkte, s.stufe, 'Deal-Score', true) + '</div></div>';
+    h += '<div class="kpis">' + kpi('Kaufpreis', eur(w.kaufpreis), 'Nebenkosten ' + eur(w.nebenkosten)) + kpi('Gesamtinvestition', eur(w.gesamtinvestition), '')
+      + kpi('Bruttorendite', pct(e.rendite && e.rendite.bruttorendite_pct), 'Faktor ' + z2(w.faktor)) + kpi('Nettorendite', pct(e.rendite && e.rendite.nettorendite_pct), '')
+      + kpi('Cashflow vor Steuer', eur(c.vor_steuer_monat), 'im Monat') + kpi('DSCR', z2(f.dscr), '') + kpi('LTV', pct(f.ltv_pct), '') + kpi('Eigenkapital', eur(f.eigenkapital), 'Darlehen ' + eur(f.darlehen)) + '</div>';
+    var t = c.teile_jahr, ch = '';
+    if (t) ch += saeulen('Cashflow im Jahr', [{ name: 'Miete', wert: t.miete, farbe: '#3FA56C' }, { name: 'Bewirtschaftung', wert: t.bewirtschaftung_nicht_umlagefaehig }, { name: 'Kapitaldienst', wert: t.kapitaldienst }, { name: 'Cashflow', wert: t.cashflow_vor_steuer, farbe: zahl(t.cashflow_vor_steuer) < 0 ? '#B8625C' : '#C9A84C' }]);
+    if (s.teilscores && s.teilscores.length) ch += '<div class="karte"><h2>Teilscores</h2><div class="tabwrap"><table>' + s.teilscores.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td class="z mono">' + esc(x.gewicht) + ' %</td><td class="z mono">' + (x.punkte == null ? 'entfällt' : Math.round(x.punkte)) + '</td><td style="width:30%">' + balken(x.punkte) + '</td></tr>'; }).join('') + '</table></div>';
+    else if (s.fehlt) ch += '<div class="karte"><h2>Score</h2><div class="hinweis">Für den Score fehlt: ' + esc(s.fehlt.join(', ')) + '</div></div>';
+    if (ch) h += '<div class="raster">' + ch + '</div>';
+    h += '<div class="raster">' + liste('Einschätzung', e.chancen_risiken) + liste('Annahmen', e.annahmen) + '</div>';
+    if (em.text) h += '<div class="meldung">' + esc(em.text) + '</div>';
+    h += '<div class="karte" style="margin-top:12px"><h2>Annahmen ändern</h2><div class="form">'
+      + feld('kaufpreis', 'Kaufpreis €', ein.kaufpreis) + feld('nettokaltmiete_monat', 'Kaltmiete im Monat €', ein.nettokaltmiete_monat)
+      + feld('zins', 'Zins %', ein.zins) + feld('tilgung', 'Tilgung %', ein.tilgung) + feld('eigenkapital_quote', 'Eigenkapital %', ein.eigenkapital_quote)
+      + feld('bewirtschaftung_prozent_der_miete', 'Nicht umlagefähig % der Miete', ein.bewirtschaftung_prozent_der_miete) + '</div>'
+      + '<div class="knopfe"><button class="p" data-neu="1">Neu rechnen</button><button data-anlegen="1">Als Objekt anlegen</button></div><div id="aktion"></div></div>';
+    return h;
+  }
+  function feld(k, lab, v) { return '<label>' + esc(lab) + '<input inputmode="decimal" data-f="' + k + '" value="' + esc(v == null ? '' : String(v).replace('.', ',')) + '"></label>'; }
+
+  function zeigen(e, meta) {
+    if (meta && typeof meta['dealpilot/foto'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/foto'])) stand.foto = meta['dealpilot/foto'];
+    if (!e || typeof e !== 'object') return;
+    if (e.art === 'aktion') return aktionZeigen(e);
+    stand.e = e;
+    if (e.ok === false) { inhalt.className = 'leer'; inhalt.textContent = e.hinweis || 'Keine Auswertung.'; return melden(); }
+    inhalt.className = '';
+    inhalt.innerHTML = e.art === 'steckbrief' ? steckbrief(e) : e.art === 'vergleich' ? vergleich(e) : e.art === 'score' ? score(e) : e.art === 'quickcheck' ? quickcheck(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>';
+    melden();
+  }
+  function aktionZeigen(e) {
+    var ziel = document.getElementById('aktion'); if (!ziel) return;
+    var h = '<div class="meldung">';
+    if (e.ok && e.id) h += 'Angelegt. <button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>';
+    else if (e.rueckfrage && e.felder) h += 'DealPilot legt ein neues Objekt mit ' + Object.keys(e.felder).length + ' Feldern an. <button class="p" data-anlegen="2">Ja, anlegen</button>';
+    else h += esc(e.hinweis || 'Nicht ausgeführt.');
+    ziel.innerHTML = h + '</div>'; melden();
+  }
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent, m.params._meta);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '5970' }, clientInfo: { name: 'DealPilot Auswertung', version: '5970' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput, window.openai.toolResponseMetadata || null);
+
+  /* ── Knöpfe ── */
+  function eingaben() {
+    var a = {}; var alt = (stand.e && stand.e.eingaben) || {};
+    Object.keys(alt).forEach(function (k) { a[k] = alt[k]; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (i) { var v = String(i.value || '').trim().replace(/\./g, '').replace(',', '.'); if (v === '') delete a[i.getAttribute('data-f')]; else if (isFinite(Number(v))) a[i.getAttribute('data-f')] = Number(v); });
+    return a;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+    var link = b.getAttribute('data-link'), tool = b.getAttribute('data-tool');
+    if (link) { anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (e) {} }); return; }
+    var lauf = function (p, ersatz) {
+      b.disabled = true;
+      return Promise.resolve(p).then(function (r) { b.disabled = false; if (r && r.structuredContent) zeigen(r.structuredContent, r._meta); else if (r && r.art) zeigen(r); },
+        function () { b.disabled = false; if (ersatz) nachricht(ersatz).catch(function () {}); });
+    };
+    if (tool) return lauf(werkzeug(tool, { id: b.getAttribute('data-id') }), 'Zeig mir ' + (tool === 'score_detail' ? 'den Score im Detail' : 'den Steckbrief') + ' zu Objekt ' + b.getAttribute('data-id'));
+    if (b.getAttribute('data-neu')) return lauf(werkzeug('quickcheck_auswertung', eingaben()), 'Rechne den Quick-Check neu mit ' + JSON.stringify(eingaben()));
+    var an = b.getAttribute('data-anlegen');
+    if (an) { var a = eingaben(); if (an === '2') a.bestaetigt = true; return lauf(werkzeug('quickcheck_uebernehmen', a), 'Lege diesen Quick-Check als neues Objekt in DealPilot an: ' + JSON.stringify(eingaben())); }
+  });
+})();
+</script>
+</body>
+</html>

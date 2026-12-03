@@ -882,3 +882,4 @@ async function aufrufen(zugang, name, args, basis) {
 }
 
 module.exports = { checklistePunkte, INHALT_WERKZEUGE, STEUERPOSTEN, NICHT_GESPEICHERT, liste, finde, aufrufen, ctxAus, zustandAus, downloadAblegen, downloadHolen, _downloadAltern, PDF_ARTEN, EIGENE, AUSGELASSEN };
+module.exports.EIGENE.push(...require('./mcp/visuell').WERKZEUGE);   /* v5970 · Steckbrief, Vergleich, Score im Detail, Quick-Check mit Ansicht (services/mcp/visuell.js) */
