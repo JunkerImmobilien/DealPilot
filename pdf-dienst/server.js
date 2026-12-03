@@ -121,6 +121,71 @@ function weiter() {
   }
 }
 
+/* ── Ein fertiges Dokument drucken (v3183, seit v5940 fuer ALLE einheitlichen Dokumente) ──────────────
+   v5940 · Marcel 03.12.2026 zum Investment Case ueber den Claude-Connector: „da passt mal gar nichts von der
+   Formatierung“. GEMESSEN: die Arten dok_* druckten das Dokument im Fenster der App (setContent in die App-Seite,
+   Viewport 1440 px). Chrome verkleinerte jede Seite auf 67 % (PDF-Transformation 2,098 statt 3,125, Inhalt nur
+   zwei Drittel breit, Deckblatt endet mitten auf der Seite) und das Inhaltsverzeichnis blieb ohne Seitenzahlen,
+   weil nur der Weg 'html' die Seiten je Abschnitt zaehlte. Der Knopf in der App geht ueber 'html'
+   (dok-weiche.js schnell -> /rechenkerne/html-pdf) und war richtig. Jetzt druckt JEDER Weg hier: frisches
+   Fenster, Standard-Viewport, kein Skript, Netz nur data: und die Schriften der App, Seitenzahlen im Verzeichnis.
+   d = { html, fuss: [links, rechts], titel, art } */
+async function druckeHtml(page, d, spur, schritt) {
+  const herkunft = new URL(APP_URL).origin;
+  await page.setRequestInterception(true);
+  page.on('request', (r) => {
+    const u = r.url();
+    if (u.startsWith('data:') || (u.startsWith(herkunft + '/fonts/') && r.method() === 'GET')) return r.continue();
+    spur.blockiert.push(u.slice(0, 120)); r.abort('blockedbyclient');
+  });
+  /* Webschriften laden nur gleicher Herkunft (CORS): erst eine Datei der App oeffnen, dann das Dokument setzen */
+  await page.goto(herkunft + '/fonts/dp-fonts.css', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
+  /* v3183b · setContent braucht JavaScript (mit abgeschaltetem druckte Chrome die CSS-Datei). Stattdessen verbietet
+     eine Content-Security-Policy im Dokument jedes Skript und jede Verbindung ausser Schriften/Bildern der App. */
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' ${herkunft}; font-src ${herkunft} data:; img-src data: ${herkunft}; connect-src 'none'">`;
+  const html = String(d.html || '').replace(/<head>/i, '<head>' + csp);
+  await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 });
+  /* Schriften ausdruecklich laden: fonts.ready kam frueher, als sie angefragt waren (font-display: swap) */
+  const schriften = await page.evaluate(() => Promise.race([
+    Promise.all(['400 12px Inter', '600 12px Inter', '600 12px "Space Grotesk"', '400 12px "JetBrains Mono"', '500 12px "JetBrains Mono"']
+      .map((f) => document.fonts.load(f).catch(() => null))).then(() => document.fonts.ready),
+    new Promise((ok) => setTimeout(ok, 8000))
+  ]).then(() => Array.from(document.fonts).map((f) => f.family.replace(/"/g, '') + ':' + f.status).filter((x, i, a) => a.indexOf(x) === i).join(','))).catch((e) => 'fehler ' + (e && e.message));
+  schritt('html gesetzt (' + String(schriften).slice(0, 160) + ')');
+  const esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const f = Array.isArray(d.fuss) ? d.fuss : [];
+  /* v4580g · Seitenzahlen im Inhaltsverzeichnis (Marcel 24.11.2026). Jeder Abschnitt ist eine eigene section.seite mit Seitenumbruch
+     davor, also zählt hier jeder Abschnitt für sich: Deckblatt plus Abschnitt drucken, Seiten zählen, Deckblatt abziehen. Die erste
+     Seite (Deckblatt, @page:first ohne Rand) bleibt dabei immer stehen, sonst bekäme der Abschnitt deren Rand. Danach die Startseiten
+     in [data-dp-toc] eintragen und das Dokument einmal richtig drucken. Nur wenn das Dokument ein Verzeichnis trägt. */
+  if (/data-dp-toc=/.test(html)) {
+    const zaehle = (b) => (Buffer.from(b).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    const n = await page.evaluate(() => document.querySelectorAll('body > section.seite').length);
+    const zeige = (i) => page.evaluate((k) => { Array.from(document.querySelectorAll('body > section.seite')).forEach((s, j) => { s.style.display = (j === 0 || j === k || k < 0) ? '' : 'none'; }); }, i);
+    const probe = { format: 'A4', printBackground: true, preferCSSPageSize: true };
+    await zeige(0); const deck = zaehle(await page.pdf(probe));
+    const start = {}; let seite = 1 + deck;
+    for (let i = 1; i < n; i++) {
+      await zeige(i); const k = zaehle(await page.pdf(probe)) - deck;
+      const key = await page.evaluate((j) => document.querySelectorAll('body > section.seite')[j].getAttribute('data-dp-abschnitt'), i);
+      if (key) start[key] = seite;
+      seite += Math.max(1, k);
+    }
+    await zeige(-1);
+    await page.evaluate((st) => { document.querySelectorAll('[data-dp-toc]').forEach((e) => { const s = st[e.getAttribute('data-dp-toc')]; e.textContent = s ? 'S. ' + s : ''; }); }, start);
+    schritt('verzeichnis ' + JSON.stringify(start));
+  }
+  const pdf = Buffer.from(await page.pdf({
+    format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true,
+    headerTemplate: '<span></span>',
+    footerTemplate: '<div style="width:100%;margin:0 17mm;padding-top:2mm;border-top:0.2mm solid #E3E1DA;display:flex;justify-content:space-between;font-family:Inter,Arial,sans-serif;font-size:7pt;color:#5F5E66">'
+      + '<span>' + esc(f[0]) + '</span><span>' + esc(f[1]) + ' · Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>'
+  }));
+  schritt('pdf da');
+  log('schritte ' + (d.art || 'html') + ': ' + spur.schritte.join(' | ') + (spur.blockiert.length ? ' · blockiert ' + spur.blockiert.join(', ').slice(0, 200) : ''));
+  return { pdf, dateiname: String(d.titel || 'Dokument').replace(/[^\wäöüÄÖÜß .,-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf' };
+}
+
 /* ── Ein Lauf ─────────────────────────────────────────────────────────── */
 async function erzeugen(auftrag) {
   const art = ARTEN[auftrag.art];
@@ -151,59 +216,7 @@ async function erzeugen(auftrag) {
        gedruckt: KEIN Login, KEIN Skript (setJavaScriptEnabled false), Netz nur fuer data: und die Schriften der
        App. Das HTML kommt von einem angemeldeten Nutzer; ohne Skript und ohne Netz kann es nichts erreichen. */
     if (auftrag.art === 'html') {
-      const herkunft = new URL(APP_URL).origin;
-      await page.setRequestInterception(true);
-      page.on('request', (r) => {
-        const u = r.url();
-        if (u.startsWith('data:') || (u.startsWith(herkunft + '/fonts/') && r.method() === 'GET')) return r.continue();
-        spur.blockiert.push(u.slice(0, 120)); r.abort('blockedbyclient');
-      });
-      /* Webschriften laden nur gleicher Herkunft (CORS): erst eine Datei der App oeffnen, dann das Dokument setzen */
-      await page.goto(herkunft + '/fonts/dp-fonts.css', { waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
-      /* v3183b · setContent braucht JavaScript (mit abgeschaltetem druckte Chrome die CSS-Datei). Stattdessen verbietet
-         eine Content-Security-Policy im Dokument jedes Skript und jede Verbindung ausser Schriften/Bildern der App. */
-      const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline' ${herkunft}; font-src ${herkunft} data:; img-src data: ${herkunft}; connect-src 'none'">`;
-      const html = String(auftrag.html || '').replace(/<head>/i, '<head>' + csp);
-      await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 });
-      /* Schriften ausdruecklich laden: fonts.ready kam frueher, als sie angefragt waren (font-display: swap) */
-      const schriften = await page.evaluate(() => Promise.race([
-        Promise.all(['400 12px Inter', '600 12px Inter', '600 12px "Space Grotesk"', '400 12px "JetBrains Mono"', '500 12px "JetBrains Mono"']
-          .map((f) => document.fonts.load(f).catch(() => null))).then(() => document.fonts.ready),
-        new Promise((ok) => setTimeout(ok, 8000))
-      ]).then(() => Array.from(document.fonts).map((f) => f.family.replace(/"/g, '') + ':' + f.status).filter((x, i, a) => a.indexOf(x) === i).join(','))).catch((e) => 'fehler ' + (e && e.message));
-      schritt('html gesetzt (' + String(schriften).slice(0, 160) + ')');
-      const esc = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-      const f = Array.isArray(auftrag.fuss) ? auftrag.fuss : [];
-      /* v4580g · Seitenzahlen im Inhaltsverzeichnis (Marcel 24.11.2026). Jeder Abschnitt ist eine eigene section.seite mit Seitenumbruch
-         davor, also zählt hier jeder Abschnitt für sich: Deckblatt plus Abschnitt drucken, Seiten zählen, Deckblatt abziehen. Die erste
-         Seite (Deckblatt, @page:first ohne Rand) bleibt dabei immer stehen, sonst bekäme der Abschnitt deren Rand. Danach die Startseiten
-         in [data-dp-toc] eintragen und das Dokument einmal richtig drucken. Nur wenn das Dokument ein Verzeichnis trägt. */
-      if (/data-dp-toc=/.test(html)) {
-        const zaehle = (b) => (Buffer.from(b).toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-        const n = await page.evaluate(() => document.querySelectorAll('body > section.seite').length);
-        const zeige = (i) => page.evaluate((k) => { Array.from(document.querySelectorAll('body > section.seite')).forEach((s, j) => { s.style.display = (j === 0 || j === k || k < 0) ? '' : 'none'; }); }, i);
-        const probe = { format: 'A4', printBackground: true, preferCSSPageSize: true };
-        await zeige(0); const deck = zaehle(await page.pdf(probe));
-        const start = {}; let seite = 1 + deck;
-        for (let i = 1; i < n; i++) {
-          await zeige(i); const k = zaehle(await page.pdf(probe)) - deck;
-          const key = await page.evaluate((j) => document.querySelectorAll('body > section.seite')[j].getAttribute('data-dp-abschnitt'), i);
-          if (key) start[key] = seite;
-          seite += Math.max(1, k);
-        }
-        await zeige(-1);
-        await page.evaluate((st) => { document.querySelectorAll('[data-dp-toc]').forEach((e) => { const s = st[e.getAttribute('data-dp-toc')]; e.textContent = s ? 'S. ' + s : ''; }); }, start);
-        schritt('verzeichnis ' + JSON.stringify(start));
-      }
-      const pdf = Buffer.from(await page.pdf({
-        format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true,
-        headerTemplate: '<span></span>',
-        footerTemplate: '<div style="width:100%;margin:0 17mm;padding-top:2mm;border-top:0.2mm solid #E3E1DA;display:flex;justify-content:space-between;font-family:Inter,Arial,sans-serif;font-size:7pt;color:#5F5E66">'
-          + '<span>' + esc(f[0]) + '</span><span>' + esc(f[1]) + ' · Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>'
-      }));
-      schritt('pdf da');
-      log('schritte html: ' + spur.schritte.join(' | ') + (spur.blockiert.length ? ' · blockiert ' + spur.blockiert.join(', ').slice(0, 200) : ''));
-      return { pdf, dateiname: String(auftrag.titel || 'Dokument').replace(/[^\wäöüÄÖÜß .,-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf' };
+      return druckeHtml(page, { html: auftrag.html, fuss: auftrag.fuss, titel: auftrag.titel, art: 'html' }, spur, schritt);
     }
     await page.setViewport({ width: 1440, height: 1000 });
     page.on('console', (m) => {
@@ -336,6 +349,13 @@ async function erzeugen(auftrag) {
     schritt('app bereit');
 
     if (auftrag.art === 'marktbericht_profi' || /^dok_/.test(auftrag.art)) {
+      /* v5940 · Absender und Logo kommen aus Einstellungen › Profil (user_settings stammdaten, konto-stammdaten.js) und
+         gelten erst mit dem Plan (Branding ab custom_logo). Im frischen Browser ist localStorage leer; beides kommt per
+         Abruf. Vorher wurde nach 2,5 s Netzruhe gebaut, ohne zu wissen, ob Plan und Stammdaten da sind. Jetzt: warten,
+         bis dp:plan-ready gefeuert hat und der Stammdaten-Abgleich durch ist (hoechstens 10 s, wie die App: 5 s). */
+      const bereit = await page.waitForFunction(() => !!window.DealPilotPlanReady
+        && (!window.DpKontoStammdaten || window.DpKontoStammdaten.fertig()), { timeout: 10000, polling: 200 }).then(() => true).catch(() => false);
+      schritt('plan und stammdaten ' + (bereit ? 'da' : 'nach 10 s nicht da'));
       let dok;
       if (auftrag.art === 'marktbericht_profi') {
         await page.waitForFunction(() => window.DpProfi && typeof window.DpProfi.dokument === 'function', { timeout: 20000, polling: 250 });
@@ -361,6 +381,18 @@ async function erzeugen(auftrag) {
       }
       if (!dok || !dok.html) { const e = new Error((dok && dok.fehler) || 'Kein Dokument.'); e.status = 422; e.code = 'kein_bericht'; throw e; }
       schritt('profi html ' + dok.html.length);
+      /* v5940 · die einheitlichen Dokumente druckt derselbe Weg wie der Knopf der App (art html, dok-weiche.js schnell):
+         Fusszeile aus .fuss, im Fliesstext ausgeblendet, Titel aus <title>, frisches Fenster. Die Profi-Fassung bleibt
+         im Fenster der App: sie braucht ihr Skript (EINPASSEN, window.__dpFertig), gemessen 1:1. */
+      if (/^dok_/.test(auftrag.art)) {
+        const teil = await page.evaluate((h) => {
+          const d = new DOMParser().parseFromString(h, 'text/html'), f = d.querySelector('.fuss');
+          return { titel: d.title || '', fuss: f ? [].map.call(f.children, (x) => x.textContent) : [] };
+        }, dok.html).catch(() => ({ titel: '', fuss: [] }));
+        const druck = await browser.newPage();
+        return druckeHtml(druck, { html: dok.html.replace('</style>', '.fuss{display:none}</style>'), fuss: teil.fuss,
+          titel: teil.titel || art.name, art: auftrag.art }, spur, schritt);
+      }
       /* networkidle0 kam nie (gemessen: 5 x Navigation timeout) - die App laesst Verbindungen offen.
          Also: DOM setzen, dann AUSDRUECKLICH auf Bilder und Schriften warten, mit eigener Frist. */
       /* v3181b · gemessen (Westerfeld, Bankfassung): vier Seiten BMF-Dialog hinter den Annahmen. setContent tauscht
