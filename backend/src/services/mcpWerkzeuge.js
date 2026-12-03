@@ -220,9 +220,12 @@ async function pdf_erstellen(ctx, a) {
     const markt = require('./telegramMarktService');
     const b = await markt.berichte(ctx.userId, oid);
     if (!b.ok) return { ok: false, hinweis: 'Die Berichte ließen sich nicht lesen: ' + b.grund };
-    const letzter = b.berichte[b.berichte.length - 1];
-    if (!letzter) return { ok: false, kein_bericht: true, hinweis: 'Für dieses Objekt gibt es noch keinen Marktbericht. Biete marktbericht_preis an.' };
-    reportId = letzter.report_id;
+    /* v5940 · /objects/history liefert aufsteigend (ältester zuerst), [length-1] war also der neueste - aber der neueste
+       JEDER Stufe, auch eine Stufe-1-Indikation nach der Wertermittlung. Die Wahl trifft jetzt dieselbe Stelle wie in der
+       App (marktbericht-profi.js berichtFuer, v5840): neuester Stufe-3-Bericht, sonst neuester ab Stufe 2. Hier wird nur
+       geprüft, ob es überhaupt einen gibt. */
+    if (!b.berichte.length) return { ok: false, kein_bericht: true, hinweis: 'Für dieses Objekt gibt es noch keinen Marktbericht. Biete marktbericht_preis an.' };
+    reportId = null;
   }
   const t0 = Date.now();
   try {
