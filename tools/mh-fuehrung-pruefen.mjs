@@ -164,6 +164,8 @@ for (const art of ['ETW', 'EFH']) for (const [stufe, name] of [[3, 'Experte'], [
   fall({ liste: [{ datum: '2026-01-01', art: '559', von: 650, auf: 700 }], beginn: '2019-05-01' }, '2026-12-04', '2027-03-01', 'beginn', '§ 559 setzt keine Sperre, Mietbeginn 2019 → 01.03.2027');
   fall({ beginn: '2026-06-01' }, '2026-12-04', '2027-09-01', 'beginn', 'ohne Erhöhung zählt der Mietbeginn 01.06.2026 → 01.09.2027');
   const r = fall({}, '2026-12-04', '2027-03-01', null, 'ohne letzte Erhöhung und Mietbeginn: ab Zugang heute');
+  const rk = JA.entwurfRein(Object.assign({}, q0, { liste: [{ datum: '2027-02-01', art: '558', von: 655, auf: 680 }], beginn: '2017-11-01' }), '2026-12-04', c, K, E);
+  ok(rk.kommt && rk.kommt.datum === '2027-02-01' && !rk.luft && rk.auf == null && /schon eingetragen/.test(JA.entwurfText(rk)), 'D eingetragene künftige Erhöhung: kein zweiter Vorschlag, Text nennt sie');
   ok(/nicht geprüft/.test(JA.entwurfText(r)), 'D ohne Angaben sagt der Text, dass die Sperrfrist nicht geprüft ist');
   ok(K.wirksamNachZugang('2026-12-20', '558') === '2027-03-01', 'D Kern: Zugang 20.12.2026 → 01.03.2027 (§ 558b Abs. 1)');
 }

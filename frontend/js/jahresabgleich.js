@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'mh-fuehrung-1b';
+  var VERSION = 'mh-fuehrung-1c';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -962,16 +962,20 @@
     if (!letzte && /^\d{4}-\d{2}/.test(String(q.beginn || ''))) { letzte = String(q.beginn).slice(0, 10); basis = 'beginn'; }
     if (!letzte) basis = null;
     var t = K.mhTermine({ art: '558', letzte: letzte || '', heute: heute.slice(0, 7) });
-    var luft = zul > ist + 0.5;
+    /* mh-fuehrung-1c · eine schon eingetragene Erhöhung mit Datum nach heute (§ 558, Staffel, Index) ist der nächste Schritt,
+       kein zweiter Entwurf daneben (gemessen Musterpark 21 Whg. 6: 01.02.2027 eingetragen, Entwurf bot trotzdem 679,32 €) */
+    var kommt = L.filter(function (x) { return x.datum > heute && (!x.art || x.art === '558' || x.art === 'staffel' || x.art === 'index'); })[0] || null;
+    var luft = zul > ist + 0.5 && !kommt;
     return { nr: q.nr || '', art: '558', von: Math.round(ist * 100) / 100, auf: luft ? Math.round(zul * 100) / 100 : null, luft: luft,
       datum: t.wirksam_ab ? t.wirksam_ab + '-01' : null, verlangbar_ab: t.verlangbar_ab, sofort: !!t.verlangbar_sofort, wirksam_ab: t.wirksam_ab,
-      basis: basis, basis_datum: letzte || null, grenze: s.grenze || null, grund: s.grund || null, norm: t.norm };
+      basis: basis, basis_datum: letzte || null, grenze: s.grenze || null, grund: s.grund || null, norm: t.norm, kommt: kommt ? { datum: kommt.datum, auf: zahl(kommt.auf) } : null };
   }
   function monatText(ym) { var m = /^(\d{4})-(\d{2})/.exec(String(ym || '')); return m ? ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][+m[2] - 1] + ' ' + m[1] : ''; }
   function euroT(x) { return istZahl(x) ? x.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €' : ''; }
   /** Der Satz über dem Entwurf (ohne „–“ und „;“). */
   function entwurfText(en) {
     if (!en) return '';
+    if (en.kommt) return 'Eine Erhöhung ab ' + datumText(en.kommt.datum) + (istZahl(en.kommt.auf) ? ' auf ' + euroT(en.kommt.auf) : '') + ' ist schon eingetragen. Die nächste lässt sich erst danach vorbereiten.';
     var t = en.luft ? 'Vorschlag aus deinen Angaben: von ' + euroT(en.von) + ' auf ' + euroT(en.auf) + ' im Monat' + (en.grenze ? ' (Grenze: ' + en.grenze + ')' : '') + '. '
       : 'Heute ist keine Erhöhung nach § 558 BGB offen' + (en.grund ? ' (' + en.grund.charAt(0).toLowerCase() + en.grund.slice(1).replace(/\.$/, '') + ')' : '') + '. ';
     if (en.datum) t += 'Frühestens wirksam ab ' + datumText(en.datum) + ': ' + (en.sofort ? 'verlangbar ab sofort' : 'verlangbar ab ' + monatText(en.verlangbar_ab))
@@ -1166,6 +1170,8 @@
         var mp = null; try { mp = mpJahr(J); } catch (e) { mp = null; }
         var luft = !!(mp && mp.n && mp.zul > mp.ist + 0.5);
         var kommt = null; try { var hI = heuteIsoJ(); kommt = (global.DpErhoehungen.alle() || []).filter(function (x) { return x.datum > hI && (!x.art || x.art === '558'); })[0] || null; } catch (e) { kommt = null; }
+        var heuteLuft = false; try { mpJahr(heuteJahr()); var Qh = _mp.q; heuteLuft = !!(Qh && Qh.quellen && Qh.quellen.some(function (x) { var rr = entwurfRein(x, heuteIsoJ(), Qh.ctx, global.DpMietpotenzial, global.DpErhoehungen); return rr && rr.luft; })); } catch (e) { heuteLuft = false; }
+        if (kommt && heuteLuft) kommt = null;   /* MFH: eine andere Wohnung hat noch Luft */
         if (kommt) luft = false;   /* mh-fuehrung-1 · eine eingetragene Erhöhung in der Zukunft ist der neue Stand */
         r.t = kommt ? 'Erhöhung ab ' + datumText(kommt.datum) + ' eingetragen' + (kommt.nr ? ' (Wohnung ' + kommt.nr + ')' : '') + '.' : luft ? 'Luft bis zur zulässigen Miete. Erhöhung vorbereiten.' : 'Erhöhungen eintragen, sobald sie gelten.';
         r.kn = luft ? knopf('mieterhoehung', 'Mieterhöhung vorbereiten', true) + (global.DpViviMieterhoehung && global.DpViviMieterhoehung.verfuegbar() ? ' ' + knopf('vivi-mh', 'In ViVi anlegen', false) : '') : knopf('miete', 'Erhöhung eintragen', false);
