@@ -632,7 +632,7 @@ txt:r(h.querySelector('.txt')),h1:r(h.querySelector('h1')),h1zeile:parseFloat(ge
    Mit Objekt (Titelbild über _meta), ohne Objekt, Liste. Je Fall: keine CSP-Sperre, kein Skriptfehler, kein waagrechter Überlauf (auch mit
    aufgeklappten Rechenwegen), Zahlen im DOM == PDF-HTML (Ergebnis, Stützend-Kachel, Spanne, führend, stützend). --bilder=<ordner> legt
    Bildschirmfotos ab (nicht committen). Gegenproben: Fremdquelle wird gesperrt, eine zu breite Tabelle wird als Überlauf erkannt. */
-async function marktberichtImBrowser(faelle, hilfen, MBv) {
+async function marktberichtImBrowser(faelle, hilfen, MBv, praefix) {
   console.log('K2 · v6200 Marktbericht-Ansicht im Sandbox-Rahmen (Chrome, CSP wie _meta.ui.csp)');
   const http = await import('node:http'), os = await import('node:os'), { spawn } = await import('node:child_process');
   const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
@@ -714,7 +714,7 @@ h:Math.ceil(d.documentElement.scrollHeight)}})()`;
   }
   try {
     for (const fall of ['mit', 'ohne', 'liste']) for (const thema of ['light', 'dark']) for (const b of [1280, 800, 700, 600, 390]) {
-      const bild = (fall === 'liste' && b !== 1280 && b !== 390) ? null : 'marktbericht-' + fall + '-' + b + (thema === 'dark' ? '-dunkel' : '');
+      const bild = (fall === 'liste' && b !== 1280 && b !== 390) ? null : (praefix || 'marktbericht-') + fall + '-' + b + (thema === 'dark' ? '-dunkel' : '');
       const m = await messen(fall, thema, b, bild), f = maengel(m, fall === 'mit' ? pdfMit : fall === 'ohne' ? pdfOhne : null);
       if (fall === 'mit' && !m.foto) f.push('Titelbild fehlt');
       if (fall === 'liste' && m.liste !== faelle.liste.berichte.length) f.push('Liste zeigt ' + m.liste + ' Zeilen');
@@ -743,7 +743,9 @@ if (process.argv.includes('--staging-berichte')) {
     + "when lower(payload->'ref'->>'property_type') in ('haus','efh','zfh','dhh','rh') then 'EFH' when lower(payload->'ref'->>'property_type') = 'mfh' then 'MFH' end k, id, user_id "
     + "from mb.market_reports r where payload->'ref'->>'wert_stufe' = '3' and user_id is not null and (payload->'cross_check'->>'available')::boolean) x where k is not null order by k, id desc) a "
     + "union all select * from (select 'OHNE', id, user_id from mb.market_reports r where payload->'ref'->>'wert_stufe' = '1' and user_id is not null "
-    + "and not exists (select 1 from mb.object_snapshots s where s.report_id = r.id and s.external_ref is not null) order by id desc limit 1) b";
+    + "and not exists (select 1 from mb.object_snapshots s where s.report_id = r.id and s.external_ref is not null) "
+    /* nur Konten, die auch einen Stufe-3-Bericht haben (ein gelöschtes Konto liefert sonst „User no longer exists“) */
+    + "and user_id in (select user_id from mb.market_reports where payload->'ref'->>'wert_stufe' = '3') order by id desc limit 1) b";
   const q = spawnSync('ssh', [server, 'docker exec -i dealpilot-mb-db psql -U mb marktbericht -At -F "|"'], { input: SQL + ';', encoding: 'utf8', timeout: 60000 });
   const auswahl = String(q.stdout || '').trim().split('\n').filter(Boolean).map((z) => { const t = z.split('|'); return { k: t[0], rid: Number(t[1]), uid: t[2] }; });
   ok(auswahl.length >= 3 && ['ETW', 'EFH', 'MFH'].every((k) => auswahl.some((a) => a.k === k)), 'Staging: Berichte gewählt (' + auswahl.map((a) => a.k + ' ' + a.rid).join(', ') + ')');
@@ -757,7 +759,7 @@ const L = require('/app/src/services/telegramMarktService');
     let e = null, roh = null;
     try { e = await MB.marktbericht_anzeigen(ctx, { report_id: a.rid }); } catch (x) { e = { ok: false, hinweis: String(x && x.message) }; }
     try { roh = await L.bericht(a.uid, a.rid); } catch (x) { roh = null; }
-    aus[a.rid] = { k: a.k, ok: !!(e && e.ok), hinweis: e && e.hinweis, ohne: e && e.ohne_objekt, profi: e && e.profi, data: roh && roh.data, md: roh && roh.report_md };
+    aus[a.rid] = { k: a.k, ok: !!(e && e.ok), hinweis: e && e.hinweis, ohne: e && e.ohne_objekt, profi: e && e.profi, e: e, data: roh && roh.data, md: roh && roh.report_md };
   }
   process.stdout.write(JSON.stringify(aus), () => process.exit(0));
 })().catch((x) => { console.error(x); process.exit(1); });
@@ -769,8 +771,15 @@ const L = require('/app/src/services/telegramMarktService');
     if (!x || !x.ok || !x.profi || !x.data) { ok(false, a.k + ' ' + a.rid + ': Ansicht nicht geliefert (' + (x && x.hinweis) + ')'); continue; }
     const h = globalThis.__mbHilfen, pdf = h.ausPdf(h.pdfHtml(x.data, x.md, a.rid)), an = h.ausAnsicht(x.profi);
     const d = h.vergleiche(an, pdf);
+    (globalThis.__mbEcht = globalThis.__mbEcht || {})[a.k] = { e: x.e, pdf: h.pdfHtml(x.data, x.md, a.rid) };
     ok(!d.length, a.k + ' Bericht ' + a.rid + (x.ohne ? ' (ohne Objekt)' : '') + ': Ansicht == PDF-HTML: ' + (d.length ? d.join('; ') : an.h2 + (an.stuetzend ? ', ' + an.stuetzend : ', kein stützendes') + (an.spanne ? ', ' + an.spanne : '')));
   }
+}
+
+/* echte Berichte als Bilder (nicht committen): EFH mit Objekt, Marktpreisindikation ohne Objekt */
+if (process.argv.includes('--staging-berichte') && process.argv.some((x) => x.indexOf('--bilder=') === 0) && !process.argv.includes('--ohne-browser') && globalThis.__mbEcht && globalThis.__mbEcht.EFH && globalThis.__mbEcht.OHNE) {
+  const E = globalThis.__mbEcht;
+  await marktberichtImBrowser({ mit: E.EFH.e, ohne: E.OHNE.e, liste: globalThis.__mbFaelle.liste, pdfMit: E.EFH.pdf, pdfOhne: E.OHNE.pdf }, globalThis.__mbHilfen, require(B('services/mcp/marktbericht.js')), 'echt-');
 }
 
 /* ── B · live ── */
