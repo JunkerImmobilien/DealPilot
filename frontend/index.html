@@ -39,6 +39,20 @@
      Aktenmappe“. Das Layout (layout-varianten.js) verschiebt Knoten erst nach DOMContentLoaded. Bis dahin bleibt die
      Seite unsichtbar; layout-varianten.js nimmt die Marke nach setze() ab, spätestens nach 3 s fällt sie von selbst. -->
 <style>html[data-dpl-vorab] body{visibility:hidden}</style>
+<!-- laden-1 · Marcel 04.12.2026: „beim Neuladen zeigt er bei langer Ladezeit das DealPilot-Design darunter, als wäre
+     die Kanzlei-Optik nur drübergelegt“. Gemessen: die Marke aus dem Merker dp_wl_cache wird erst in mandant-branding.js
+     (Ende des body) angewandt, die Vorab-Sperre oben fällt aber nach 3 s. Bei DOMContentLoaded nach 4,9 s (ungecacht)
+     stand dazwischen das Standard-Design mit DealPilot-Logo. Jetzt: mit Mandanten-Merker bleibt die Seite bis zur
+     Marke verborgen (höchstens 3 s), die Grundfarben stehen sofort, und die Logo-Flächen bleiben verborgen, bis die
+     Marke da ist (höchstens 12 s). mandant-branding.js ruft __dpWlFertig(). Ohne Merker (kein Mandant) passiert nichts. -->
+<style>html[data-wl-wartet] body{visibility:hidden!important}
+html[data-wl-logo-wartet] img.app-logo-simple-sidebar,html[data-wl-logo-wartet] img[src*="dealpilot-logo"],html[data-wl-logo-wartet] img[src*="dealpilot_logo"],html[data-wl-logo-wartet] .dp-wordmark,html[data-wl-logo-wartet] .dp-wordmark-auth,html[data-wl-logo-wartet] .dpl-wm,html[data-wl-logo-wartet] .dpl-marke,html[data-wl-logo-wartet] .sb-logo,html[data-wl-logo-wartet] .hdr-brand,html[data-wl-logo-wartet] .hdr-logo,html[data-wl-logo-wartet] .sidebar-logo,html[data-wl-logo-wartet] .brand-logo{visibility:hidden!important}</style>
+<script>(function(){try{if(!localStorage.getItem('ji_token'))return;var c=JSON.parse(localStorage.getItem('dp_wl_cache')||'null');if(!c||!c.whitelabel_enabled)return;
+var h=document.documentElement,s=h.style,f=/^#[0-9a-f]{6}$/i;h.setAttribute('data-wl-wartet','1');h.setAttribute('data-wl-logo-wartet','1');
+if(f.test(c.brand_accent||'')){s.setProperty('--gold',c.brand_accent);if(f.test(c.brand_accent_hi||''))s.setProperty('--gold-hi',c.brand_accent_hi);if(f.test(c.brand_accent_lo||''))s.setProperty('--gold-lo',c.brand_accent_lo);}
+if(f.test(c.brand_obsidian||''))s.setProperty('--obsidian',c.brand_obsidian);
+window.__dpWlFertig=function(){h.removeAttribute('data-wl-wartet');h.removeAttribute('data-wl-logo-wartet');try{performance.mark('dp-wl-fertig');}catch(e){}};
+setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);setTimeout(function(){h.removeAttribute('data-wl-logo-wartet');},12000);}catch(e){}})();</script>
 <script>(function(){try{if(/[?&]layout=aus(&|$)/.test(location.search))return;var h=document.documentElement;h.setAttribute('data-dpl-vorab','1');setTimeout(function(){h.removeAttribute('data-dpl-vorab');},3000);}catch(e){}})();</script>
 <link rel="stylesheet" href="css/style.css?v=v5690q">
 <link rel="stylesheet" href="css/avsec-streifen.css?v=v4770"><!-- v1148-spalt-1025px -->
@@ -4226,7 +4240,7 @@ label.dp-required.qc-required::after {
 <script src="js/immokalk-import.js?v=v5170w1"></script>
 <script src="js/import-export-modal.js?v=v4810m"></script>
 <script src="js/quick-check.js?v=v6100"></script>
-<script src="js/qc-bridge.js?v=v6090"></script>
+<script src="js/qc-bridge.js?v=laden-1"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
@@ -4802,7 +4816,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <script src="js/branding-darstellung.js?v=v4810"></script>
     <script src="js/textfarben-karten.js?v=v4810"></script><!-- v1123-kartentext, nach settings.js: umhuellt _dpLogoBlock -->
     <script src="js/darstellung-reseller.js?v=v4810"></script>
-    <script src="js/mandant-branding.js?v=v3630i"></script><!--W3-cb-->
+    <script src="js/mandant-branding.js?v=laden-1"></script><!--W3-cb-->
     <script src="js/mandant-freigaben.js?v=v4810"></script>
     <!-- v1118-ma-ausbau: js/mobile-redirect.js (v970 "MB1-hardblock") entfernt.
          Die Handy-Sperre der Haupt-App ist aufgehoben; die normale Ansicht ist

@@ -4655,7 +4655,7 @@ const QcApp = (function() {
     scheduleUpdate();
   }
 
-  function scheduleUpdate() { clearTimeout(_updateTimer); _updateTimer = setTimeout(updateAll, 50); }
+  function scheduleUpdate() { clearTimeout(_updateTimer); _updateTimer = setTimeout(updateAll, 50); try { _mpiAutoPruefen(); } catch (_e) {} }   /* laden-1 */
 
   function updateAll() {
     try { _ekNachziehen(); } catch (_e) {}
@@ -6849,6 +6849,8 @@ function renderTransferList() {
   function _updateCreditHint() {
     var el = document.getElementById('qc-credit-hint'); if (!el) return;
     var sel = _selectedSources();
+    /* laden-1 \u00b7 solange die Automatik abruft oder abgerufen hat, sagt der Hinweis genau das */
+    if (_mpiAuto && _mpiAuto.hinweis && sel.indexOf('dpmb') !== -1) { el.innerHTML = '<span class="qc-credit-dot"></span><span class="qc-credit-txt">' + _mpiAuto.hinweis + '</span>'; el.style.display = ''; return; }
     var inputs = QcEngine.getInputs();
     var hasKp = !!QcEngine.num(inputs.kp);
     var parts = [];
@@ -6916,7 +6918,63 @@ function renderTransferList() {
       }
       _mpiVorwahl = { aktiv: !cb.checked || _mpiVorwahl.aktiv, rest: rest, grund: '' };
       if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); } else _updateCreditHint();   /* change: onchange ruft toggleSource, der Zähler „aktiv“ hört mit */
+      try { _mpiAutoPruefen(); } catch (e) {}   /* laden-1 · Werte können schon vor dem Kontingent da sein (Import vom Start) */
     }, function () { _mpiVorwahl = { aktiv: false, rest: null, grund: 'unbekannt' }; });
+  }
+
+  /* laden-1 · Marcel 04.12.2026: „Wenn ich übernehme und die Marktpreisindikation automatisch ausgewählt ist, soll er die
+     gleich mit übernehmen und gleich mit abrufen.“ Bis hier wurde nur vorausgewählt (start-wahl-2), abgerufen erst mit
+     „Abrufen“. Der Weg Start › Vermieten › Nur Quick-Check schickt die ausgelesenen Werte aber direkt (qc-import-result),
+     ohne „Abrufen“: die Kachel stand angehakt, die Indikation kam nie.
+     Jetzt: steht die Einstellung an (dp_qc_mpi_auto, sie IST die Zustimmung), ist die Kachel vorausgewählt (Rest ≥ 1 aus
+     /ai/credits) und sind die Pflichtangaben da (PLZ fünfstellig oder Ort, Objektart, Wohnfläche, Kaufpreis), ruft der
+     Quick-Check nach dem Rechnen selbst ab, 2,5 s nach der letzten Änderung. Höchstens EINMAL je Vorgang: ist dpmb
+     abgerufen (_qbAbgerufen, auch per „Abrufen“), läuft nichts mehr, bis „Neuer Vorgang“. Läuft gerade „Abrufen“ oder ein
+     Import aus dessen Ablauf (_qcImportResolve), wartet die Automatik, denn dort ist dpmb schon Teil des Ablaufs. Der
+     Bericht landet wie beim Knopf in #_mb_state und geht beim Speichern als Objekt mit. */
+  var _mpiAuto = { timer: 0, laeuft: false, hinweis: '', versucht: '' };
+  var _qbLaeuft = false;
+  function _mpiFeld(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
+  function _mpiZahl(id) { var n = parseFloat(_mpiFeld(id).replace(/\./g, '').replace(',', '.')); return isFinite(n) ? n : 0; }
+  function _mpiStand() {
+    return [_mpiFeld('qc_plz'), _mpiFeld('qc_ort').toLowerCase(), _mpiFeld('qc_str').toLowerCase(), _mpiFeld('qc_hnr'), _mpiFeld('qc_objektart'), _mpiZahl('qc_wfl')].join('|');
+  }
+  function _mpiAutoPruefen() {
+    if (!_mpiAutoAn() || !_mpiVorwahl.aktiv || _qbAbgerufen.dpmb) return;
+    clearTimeout(_mpiAuto.timer);
+    _mpiAuto.timer = setTimeout(_mpiAutoLos, 2500);
+  }
+  async function _mpiAutoLos() {
+    try {
+      if (!_mpiAutoAn() || !_mpiVorwahl.aktiv || !(_mpiVorwahl.rest >= 1) || _qbAbgerufen.dpmb || _mpiAuto.laeuft) return;
+      if (!window.DealPilotMBQc || !DealPilotMBQc.run) return;
+      if (_qbLaeuft || window._qcImportResolve) { _mpiAutoPruefen(); return; }   /* „Abrufen“ läuft, dpmb gehört dorthin */
+      try { if (/[?&](drehbuch|messe|tour)\b/i.test(window.parent.location.search || '')) return; } catch (e) {}   /* Aufnahmen verbrauchen kein Kontingent */
+      var cb = document.querySelector('#qc7-sources input[value="dpmb"]');
+      if (!cb || !cb.checked || cb.disabled) return;
+      var plz = _mpiFeld('qc_plz'), ort = _mpiFeld('qc_ort');
+      if (!(/^\d{5}$/.test(plz) || (!plz && ort.length >= 2))) return;
+      if (!_mpiFeld('qc_objektart') || !(_mpiZahl('qc_wfl') > 0) || !(_mpiZahl('qc_kp') > 0)) return;
+      var stand = _mpiStand();
+      if (stand === _mpiAuto.versucht) return;   /* derselbe Stand schlug schon fehl: nicht nochmal abbuchen lassen */
+      _mpiAuto.versucht = stand; _mpiAuto.laeuft = true;
+      _mpiAuto.hinweis = 'Marktpreisindikation wird abgerufen (1 aus deinem Kontingent, noch ' + _mpiVorwahl.rest + ').';
+      _updateCreditHint();
+      var r = null;
+      try { r = await DealPilotMBQc.run(); } catch (e) { r = { ok: false }; }
+      _mpiAuto.laeuft = false;
+      if (r && r.ok) {
+        _qbAbgerufen.dpmb = true;
+        _mpiVorwahl.rest = Math.max(0, _mpiVorwahl.rest - 1);
+        _mpiAuto.hinweis = 'Marktpreisindikation abgerufen, laut Einstellungen automatisch (noch ' + _mpiVorwahl.rest + ' im Kontingent). Das Ergebnis steht in der Marktspanne.';
+        try { if (typeof _applyConsensusToQc === 'function') _applyConsensusToQc(); } catch (e) {}
+        try { if (!_offeneQuellen().length) _qbSetRunBtn('reset'); } catch (e) {}
+      } else {
+        _mpiAuto.hinweis = 'Marktpreisindikation nicht automatisch abgerufen' + (r && r.text ? ': ' + r.text : '') + '. Mit „Abrufen“ erneut versuchen.';
+        if (r && r.kontingent) { _mpiVorwahl.rest = 0; }
+      }
+      _updateCreditHint();
+    } catch (e) { _mpiAuto.laeuft = false; }
   }
 
   function _creditParts(sources) {
@@ -7024,6 +7082,10 @@ function renderTransferList() {
   /* ─── Sequenzieller Orchestrator (Exposé → AVM → KI) ─── */
   async function _runSelected(sources) {
     if (!sources || !sources.length) return;
+    _qbLaeuft = true; _mpiAuto.hinweis = '';   /* laden-1 · die Automatik wartet, der Hinweis gehört wieder dem Knopf */
+    try { return await _runSelectedKern(sources); } finally { _qbLaeuft = false; }
+  }
+  async function _runSelectedKern(sources) {
     // Reihenfolge erzwingen: expose, ph, spr, ki
     var order = ['voice','expose','immometrica','ph','spr','dpmb', 'ki'];  /* v505-voice-first; v667 immometrica */
     var ordered = order.filter(function(s){ return sources.indexOf(s) !== -1; });
@@ -7117,6 +7179,7 @@ function renderTransferList() {
     try { window.parent.postMessage({source:'dp-qc',type:'qc-reset-buffer'},'*'); } catch(e){}
     try { if (window.__qcLageVorgabe) window.__qcLageVorgabe.vorbelegen(); } catch(e){} /* v2159 */
     _qbAbgerufen = {};   /* v3353 */
+    try { clearTimeout(_mpiAuto.timer); } catch (e) {} _mpiAuto = { timer: 0, laeuft: false, hinweis: '', versucht: '' };   /* laden-1 */
     _qbSetRunBtn('abrufen');
     try { _mpiVorwaehlen(); } catch (e) {}   /* start-wahl-2 */
     try { if (typeof scheduleUpdate==='function') scheduleUpdate(); } catch(e){}

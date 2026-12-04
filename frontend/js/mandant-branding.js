@@ -283,6 +283,20 @@
      Der gemerkte Stand vom letzten Mal wird angewandt; der Fetch korrigiert
      danach, falls der Reseller etwas geaendert hat. Beim Logout raeumt boot()
      den Cache weg (kein fremdes Branding fuer den naechsten Nutzer). */
+  /* laden-1 · Die Vorab-Sperre aus dem <head> (index.html, data-wl-wartet / data-wl-logo-wartet) erst lösen, wenn die
+     Marke steht UND die Layout-Schiene gebaut ist. layout-varianten.js baut .dpl-marke erst bei DOMContentLoaded; der
+     MutationObserver der Marke tauscht das Logo dort erst nach 220 ms. Deshalb nach DOMContentLoaded einmal selbst
+     nachziehen (resweep), dann im nächsten Frame freigeben. */
+  function _wlFertigNachLayout() {
+    var los = function () {
+      setTimeout(function () {
+        try { if (window.DealPilotWhitelabel && DealPilotWhitelabel.resweep) DealPilotWhitelabel.resweep(); } catch (e) {}
+        var frei = function () { try { if (typeof window.__dpWlFertig === 'function') window.__dpWlFertig(); } catch (e) {} };
+        try { requestAnimationFrame(frei); } catch (e) { frei(); }
+      }, 0);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+  }
   (function _fromCache() {
     try {
       if (!localStorage.getItem('ji_token')) { localStorage.removeItem('dp_wl_cache'); return; }
@@ -300,6 +314,7 @@
             logoAusrichtung: c.brand_logo_ausrichtung || 'links'   /* v3630e */
           });
         } catch (e) {}
+        _wlFertigNachLayout();
       };
       go();
     } catch (e) {}
