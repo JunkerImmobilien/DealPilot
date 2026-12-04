@@ -20,7 +20,9 @@
 const MERKMALE = { lesen: 'mcp_lesen', schreiben: 'mcp_schreiben', pdf: 'mcp_pdf', kostet: 'mcp_lesen' };
 /* v5990 · Integrationen lesen und einrichten (nur Stand und Links, keine Objektdaten) auch ohne mcp_lesen: ein Konto nur mit
    Hub soll „Richte mir den Makler-Hub ein“ fragen können. integration_trennen (schreiben) bleibt bei mcp_schreiben. */
-const IMMER = { hilfe_suchen: true, pakete_und_preise: true, integrationen_status: true, integration_einrichten: true };
+/* v6180 · hub_linien und hub_linien_setzen ebenso: sie betreffen das Hub-Paket des Kontos, keine Objektdaten, und ein Konto nur mit Hub
+   (Free ohne mcp_schreiben) muss eine Linie abwählen können. Der Schreibweg bleibt hinter dem Einmal-Token (stufe schreiben). */
+const IMMER = { hilfe_suchen: true, pakete_und_preise: true, integrationen_status: true, integration_einrichten: true, hub_linien: true, hub_linien_setzen: true };
 
 /** Gruppe eines DealPilot-Werkzeugs: immer | lesen | schreiben | pdf | kostet */
 function gruppe(name, stufe) {

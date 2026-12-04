@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 108,
- "eintraege": 69,
+ "werkzeuge": 110,
+ "eintraege": 70,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1285,6 +1285,27 @@ window.DpClaudePilotWissen = {
     "integration_trennen"
    ],
    "worte": "integration integrationen vivi makler hub telegram bot api schluessel immometrica verbinden einrichten"
+  },
+  {
+   "id": "hub_linien",
+   "rubriken": [
+    "verbinden",
+    "akquise"
+   ],
+   "frage": "Kann Claude die Linien meines Hubs umstellen?",
+   "antwort": "Ja, mit verknüpftem Makler-Hub und innerhalb deines Pakets. Claude zeigt dir, welche Linien aktiv sind, also Makler, Privat und Investor, und was jede bedeutet. Du kannst Linien abwählen und abgewählte wieder dazunehmen. Vorher nennt Claude dir die Folgen, etwa dass ohne Investor die Akquise im Hub stoppt und keine ImmoMetrica-Meldungen mehr ankommen. Gespeichert wird erst nach deinem Ja. Eine Linie, die dein Paket nicht enthält, schaltet nur DealPilot frei.",
+   "sagen": "Welche Linien hat mein Hub, und schalte bitte nur Privat und Investor ein.",
+   "kosten": "",
+   "hub": true,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "hub_linien",
+    "hub_linien_setzen"
+   ],
+   "worte": "linie linien hub makler privat investor akquise gesperrt umstellen abwaehlen paket flow"
   },
   {
    "id": "hub",

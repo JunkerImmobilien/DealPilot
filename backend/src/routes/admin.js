@@ -2022,10 +2022,17 @@ router.post('/users/:id/zusaetze/flow', requireAdmin, requireRole('owner', 'supp
     const b = req.body || {};
     const z = await _zusatzService.setzen(req.params.id, _zusatzService.FLOW,
       { aktiv: b.aktiv !== false, linien: b.linien, notiz: b.notiz }, req.adminUser.email);
+    /* v6180 · ausdrücklich freigeschaltete Linien heben eine Abwahl des Kunden (hub_linien_setzen) für genau diese Linien auf */
+    let abwahl = null;
+    if (z.aktiv) { try { abwahl = await _zusatzService.abwahlAufheben(req.params.id, z.linien); } catch (e) { abwahl = null; } }
     await audit(db, req.adminUser.id, req.adminUser.email,
       z.aktiv ? 'user.zusatz_flow_an' : 'user.zusatz_flow_aus', 'user', req.params.id,
-      { linien: z.linien }, req.ip, req.headers['user-agent']);
-    res.json({ success: true, flow: z, flow_linien: await _zusatzService.flowLinienHerkunft(req.params.id) });
+      { linien: z.linien, abwahl_aufgehoben: abwahl && abwahl.geaendert ? abwahl.aufgehoben : undefined }, req.ip, req.headers['user-agent']);
+    const herkunft = await _zusatzService.flowLinienHerkunft(req.params.id);
+    /* v6180 · Abgleich mit dem Hub anstoßen (Bereich des Schlüssels, Webhook paket.geaendert); ohne Verbindung nichts */
+    let hubAbgleich = null;
+    try { hubAbgleich = await require('../services/maklerHubService').linienGeaendert(req.params.id, herkunft.linien, req.ip); } catch (e) { hubAbgleich = null; }
+    res.json({ success: true, flow: z, flow_linien: herkunft, hub_abgleich: hubAbgleich });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
 

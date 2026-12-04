@@ -52,6 +52,8 @@ const BOT = require(B('services/agentWerkzeuge.js'));
 const RPC = require(B('services/mcpRpc.js'));
 const S = { _bearbeiten: RPC.bearbeiten };
 const HUB = require(B('services/mcpHub.js'));
+/* v6180 · hub_linien und hub_linien_setzen sind EIGENE Werkzeuge mit der Vorsilbe hub_ (services/mcp/linien.js); „vom Hub“ heißt deshalb mcpHub.istHub, nicht /^hub_/ */
+const vomHub = (n) => HUB.istHub(n);
 const RECHTE = require(B('services/mcpRechte.js'));
 const SW = require(B('services/mcpSchwaerzen.js'));
 /* v5900 · Plan je Prüfkonto (statt Datenbank): Merkmale wie Migration 140 */
@@ -267,15 +269,15 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
 
   /* nur DealPilot: 404 vom Hub */
   const lDp = await liste('u-dp');
-  ok(lDp.length === dpZahl && !lDp.some((t) => /^hub_/.test(t.name)), 'nur DealPilot (Hub 404): alle ' + dpZahl + ' DealPilot-Werkzeuge, kein hub_');
+  ok(lDp.length === dpZahl && !lDp.some((t) => vomHub(t.name)), 'nur DealPilot (Hub 404): alle ' + dpZahl + ' DealPilot-Werkzeuge, kein hub_');
   ok(log.length && log[log.length - 1].sigOk && log[log.length - 1].j.dealpilotUserId === 'u-dp' && log[log.length - 1].j.method === 'tools/list', 'Signatur HMAC-SHA256 über Zeit.Rohrumpf vom Hub angenommen, dealpilotUserId als String');
   const iniDp = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, zz('u-dp'), 'https://x');
   ok(/nicht verknüpft/.test(iniDp.result.instructions) && /DealPilot \(/.test(iniDp.result.instructions), 'Instruktionen nur DealPilot: Bereich DealPilot, Hub nicht verknüpft mit Weg');
 
   /* nur Hub */
   const lHub = await liste('u-hub');
-  ok(namen(lHub).filter((x) => !/^hub_/.test(x)).sort().join(',') === Object.keys(RECHTE.IMMER).sort().join(','), 'nur Hub (Free): von DealPilot nur die Werkzeuge aus IMMER (' + Object.keys(RECHTE.IMMER).sort().join(', ') + ')');
-  ok(lHub.filter((t) => /^hub_/.test(t.name)).length === 5 && lHub.every((t) => !/^hub_/.test(t.name) || /^Makler-Hub: /.test(t.description)), 'nur Hub: 5 hub_-Werkzeuge, Beschreibung mit Produktname aus dem Hub-Feld produkt');
+  ok(namen(lHub).filter((x) => !vomHub(x)).sort().join(',') === Object.keys(RECHTE.IMMER).sort().join(','), 'nur Hub (Free): von DealPilot nur die Werkzeuge aus IMMER (' + Object.keys(RECHTE.IMMER).sort().join(', ') + ')');
+  ok(lHub.filter((t) => vomHub(t.name)).length === 5 && lHub.every((t) => !vomHub(t.name) || /^Makler-Hub: /.test(t.description)), 'nur Hub: 5 hub_-Werkzeuge, Beschreibung mit Produktname aus dem Hub-Feld produkt');
   const emRo = lHub.find((t) => t.name === 'hub_mail_entwerfen'), suRo = lHub.find((t) => t.name === 'hub_mails_suchen');
   ok(emRo.annotations.readOnlyHint === false && suRo.annotations.readOnlyHint === true, 'Annotations des Hubs übernommen (readOnlyHint)');
   const iniHub = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, zz('u-hub'), 'https://x');
@@ -287,8 +289,8 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
   const lBeide = await liste('u-beide');
   ok(lBeide.length === dpZahl + 3, 'beides: DealPilot-Werkzeuge plus 3 hub_-Werkzeuge');
   const lKlein = await liste('u-klein');
-  ok(namen(lKlein).filter((x) => /^hub_/.test(x)).join(',') === 'hub_termine' && /^Privat-Hub: /.test(lKlein.find((t) => t.name === 'hub_termine').description), 'Hub-Linie Privat mit kleinerer Liste: nur hub_termine, Name „Privat-Hub“');
-  ok(!(await liste('u-leer')).some((t) => /^hub_/.test(t.name)), 'gesperrte Firma (leere Liste): keine hub_-Werkzeuge');
+  ok(namen(lKlein).filter((x) => vomHub(x)).join(',') === 'hub_termine' && /^Privat-Hub: /.test(lKlein.find((t) => t.name === 'hub_termine').description), 'Hub-Linie Privat mit kleinerer Liste: nur hub_termine, Name „Privat-Hub“');
+  ok(!(await liste('u-leer')).some((t) => vomHub(t.name)), 'gesperrte Firma (leere Liste): keine hub_-Werkzeuge');
   ok(!(await liste('u-keins')).length || (await liste('u-keins')).every((t) => RECHTE.IMMER[t.name] === true), 'keins (Free, Hub 404): nur Hilfe, Pakete und Integrationen (IMMER)');
 
   /* Pseudonymisierung der Hub-Antwort und Rücktausch */
@@ -319,37 +321,37 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
 
   /* Abo-Wechsel nach Ablauf des Zwischenspeichers */
   HUB_LISTE['u-beide'] = [roh('termine', true)];
-  ok((await liste('u-beide')).filter((t) => /^hub_/.test(t.name)).length === 3, 'Abo-Wechsel im Hub: innerhalb von 5 Minuten noch die alte Liste (Zwischenspeicher)');
+  ok((await liste('u-beide')).filter((t) => vomHub(t.name)).length === 3, 'Abo-Wechsel im Hub: innerhalb von 5 Minuten noch die alte Liste (Zwischenspeicher)');
   HUB._altern('u-beide', HUB.LISTE_MS + 1000);
-  ok((await liste('u-beide')).filter((t) => /^hub_/.test(t.name)).length === 1, 'Abo-Wechsel im Hub: nach Ablauf des Zwischenspeichers die neue Liste');
+  ok((await liste('u-beide')).filter((t) => vomHub(t.name)).length === 1, 'Abo-Wechsel im Hub: nach Ablauf des Zwischenspeichers die neue Liste');
   PLAENE['u-beide'] = { plan_id: 'free', plan_features: {} };
   ok(!(await liste('u-beide')).some((t) => t.name === 'objekte_liste'), 'Abo-Wechsel in DealPilot: wirkt sofort (Plan je Aufruf frisch)');
   PLAENE['u-beide'] = { plan_id: 'pro', plan_features: ALLE };
 
   /* Schalter MCP_HUB_MIN_PLAN (Vorgabe aus) */
   process.env.MCP_HUB_MIN_PLAN = 'investor';
-  ok(!(await liste('u-hub')).some((t) => /^hub_/.test(t.name)) && (await liste('u-beide')).some((t) => /^hub_/.test(t.name)), 'MCP_HUB_MIN_PLAN=investor: Free ohne, Pro mit hub_');
+  ok(!(await liste('u-hub')).some((t) => vomHub(t.name)) && (await liste('u-beide')).some((t) => vomHub(t.name)), 'MCP_HUB_MIN_PLAN=investor: Free ohne, Pro mit hub_');
   const r7 = await ruf('u-hub', 'hub_mails_suchen', {});
   ok(r7.isError, 'MCP_HUB_MIN_PLAN gilt auch beim Aufruf');
   delete process.env.MCP_HUB_MIN_PLAN;
-  ok((await liste('u-hub')).some((t) => /^hub_/.test(t.name)), 'ohne MCP_HUB_MIN_PLAN wieder mit hub_');
+  ok((await liste('u-hub')).some((t) => vomHub(t.name)), 'ohne MCP_HUB_MIN_PLAN wieder mit hub_');
 
   /* 401, 503, Ausfall, ohne Secret */
   HUB._leeren(); process.env.HUB_MCP_SECRET = 'falsches-geheimnis';
   const l401 = await liste('u-hub');
-  ok(log[log.length - 1].sigOk === false && !l401.some((t) => /^hub_/.test(t.name)) && l401.some((t) => t.name === 'hilfe_suchen'), '401 (falsche Signatur): keine hub_-Werkzeuge, DealPilot bleibt');
+  ok(log[log.length - 1].sigOk === false && !l401.some((t) => vomHub(t.name)) && l401.some((t) => t.name === 'hilfe_suchen'), '401 (falsche Signatur): keine hub_-Werkzeuge, DealPilot bleibt');
   process.env.HUB_MCP_SECRET = GEHEIM; HUB._leeren();
-  ok(!(await liste('u-503')).some((t) => /^hub_/.test(t.name)), '503 (Secret fehlt beim Hub): keine hub_-Werkzeuge');
+  ok(!(await liste('u-503')).some((t) => vomHub(t.name)), '503 (Secret fehlt beim Hub): keine hub_-Werkzeuge');
   const lLang = await liste('u-langsam');
-  ok(!lLang.some((t) => /^hub_/.test(t.name)), 'Zeitüberschreitung: keine hub_-Werkzeuge');
+  ok(!lLang.some((t) => vomHub(t.name)), 'Zeitüberschreitung: keine hub_-Werkzeuge');
   PLAENE['u-ausfall'] = { plan_id: 'pro', plan_features: ALLE };
   srv.closeAllConnections(); await new Promise((r) => srv.close(r));
   HUB._leeren();
   const lAus = await liste('u-ausfall');
-  ok(lAus.length === dpZahl && !lAus.some((t) => /^hub_/.test(t.name)), 'Hub nicht erreichbar: DealPilot-Werkzeuge unverändert (' + dpZahl + ')');
+  ok(lAus.length === dpZahl && !lAus.some((t) => vomHub(t.name)), 'Hub nicht erreichbar: DealPilot-Werkzeuge unverändert (' + dpZahl + ')');
   delete process.env.HUB_MCP_SECRET; HUB._leeren();
   const lOhne = await liste('u-beide');
-  ok(!lOhne.some((t) => /^hub_/.test(t.name)) && HUB.bereit() === false, 'ohne HUB_MCP_SECRET: keine hub_-Werkzeuge, kein Fehler');
+  ok(!lOhne.some((t) => vomHub(t.name)) && HUB.bereit() === false, 'ohne HUB_MCP_SECRET: keine hub_-Werkzeuge, kein Fehler');
   const r8 = await ruf('u-hub', 'hub_mails_suchen', {});
   ok(r8.isError && /nicht eingerichtet/.test(r8.content[0].text), 'ohne Secret: hub_-Aufruf sauber abgewiesen');
   HUB._setzeZeit(0);

@@ -82,6 +82,7 @@ const ARGS = {
   akquise_fall_anlegen: [{ titel: 'Inserat A' }, { titel: 'Inserat B' }],   /* v6150 */
   immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
   einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
+  hub_linien_setzen: [{ linien: ['privat', 'investor'] }, { linien: ['privat'] }],   /* v6180 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */
@@ -168,9 +169,16 @@ for (const name of schreibend) {
   const ok8c = r.bestaetigung_noetig === true && AUS.length === 1;   /* mit bestaetigt:false vorgezeigt = verbraucht */
   /* Hub: naechster_aufruf unverändert zurück */
   const K = { userId: U1, role: 'user', quelle: 'hub', dokumenteLesen: true, basis: BASIS, mitHub: false };
-  const h1 = (await KANAL.fuehreAus(K, 'tools/call', { name: name, arguments: a1 })).structuredContent;
-  const h2 = await KANAL.fuehreAus(K, 'tools/call', JSON.parse(JSON.stringify(h1.naechster_aufruf)));
-  const ok9 = h1.bestaetigung_noetig === true && !h2.isError && AUS.length === 2 && AUS[1].kanal === 'hub';
+  /* v6180 · hub_linien_setzen gibt es im Hub-Kanal nicht (der Hub wählt sich seine Linien nicht selbst ab): dort abgewiesen, nichts ausgeführt */
+  let ok9;
+  if (require(B('services/mcpHub.js')).EIGENE_MIT_VORSILBE[name]) {
+    const hx = await KANAL.fuehreAus(K, 'tools/call', { name: name, arguments: a1 });
+    ok9 = hx.isError === true && /Unbekanntes Werkzeug/.test(JSON.stringify(hx.structuredContent || {})) && AUS.length === 1;
+  } else {
+    const h1 = (await KANAL.fuehreAus(K, 'tools/call', { name: name, arguments: a1 })).structuredContent;
+    const h2 = await KANAL.fuehreAus(K, 'tools/call', JSON.parse(JSON.stringify(h1.naechster_aufruf)));
+    ok9 = h1.bestaetigung_noetig === true && !h2.isError && AUS.length === 2 && AUS[1].kanal === 'hub';
+  }
   ok(ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8 && ok8b && ok8c && ok9, name + ': ' + [['erster Aufruf nicht', ok1], ['bestaetigt ohne Token nicht', ok2],
     ['mit Token ausgeführt', ok3], ['Token zweimal nicht', ok4], ['geänderte Argumente nicht', ok5], ['abgelaufen nicht', ok6], ['anderer Nutzer nicht', ok7],
     ['anderer Zugang nicht', ok8], ['Token ohne bestaetigt verbraucht', ok8b && ok8c], ['Hub unverändert ausgeführt', ok9]].map((x) => (x[1] ? '' : 'ROT ') + x[0]).join(' · '));

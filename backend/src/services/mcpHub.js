@@ -111,7 +111,7 @@ async function stand(userId, opt) {
 function fuerListe(s) {
   if (!s || s.stand !== 'ok') return [];
   const name = (s.produkt && s.produkt.name) || 'Hub';
-  return s.tools.map((w) => {
+  return s.tools.filter((w) => !EIGENE_MIT_VORSILBE[VORSILBE + w.name]).map((w) => {
     const a = w.annotations || {};
     const ro = a.readOnlyHint === true;
     return { name: VORSILBE + w.name, title: name + ': ' + (w.title || w.name.replace(/_/g, ' ')),
@@ -130,7 +130,9 @@ function _schemaMitToken(schema, destruktiv) {
   return p;
 }
 
-function istHub(name) { return String(name || '').indexOf(VORSILBE) === 0; }
+/* v6180 · eigene DealPilot-Werkzeuge mit der Vorsilbe hub_ (services/mcp/linien.js): nie an den Hub, gleichnamige Hub-Werkzeuge fallen aus der Liste */
+const EIGENE_MIT_VORSILBE = { hub_linien: true, hub_linien_setzen: true };
+function istHub(name) { const n = String(name || ''); return n.indexOf(VORSILBE) === 0 && !EIGENE_MIT_VORSILBE[n]; }
 function ohneVorsilbe(name) { return String(name).slice(VORSILBE.length); }
 
 /** Rohes Werkzeug des Hubs (aus dem Zwischenspeicher bzw. frisch). → {werkzeug, stand} */
@@ -152,9 +154,11 @@ async function aufrufen(userId, nameOhne, args) {
   return { fehler: 'Der Hub hat den Aufruf abgelehnt (Status ' + r.status + ').' };
 }
 
+/** v6180 · Werkzeugliste eines Kontos vergessen (nach einer Änderung der Linien), beim nächsten Aufruf frisch vom Hub */
+function vergessen(userId) { _cache.delete(String(userId)); }
 function _leeren() { _cache.clear(); }
 function _setzeZeit(ms) { _zeitMs = ms || ZEIT_MS; }
 function _altern(userId, ms) { const c = _cache.get(String(userId)); if (c) c.t -= ms; }
 
 module.exports = { VORGABE_URL, LISTE_MS, ZEIT_MS, VORSILBE, PLAN_RANG, einstellungen, bereit, signatur, planErlaubt, stand,
-  fuerListe, istHub, ohneVorsilbe, werkzeug, aufrufen, torPflicht, TOR_IMMER, ZEIT_JE_WERKZEUG, _leeren, _altern, _setzeZeit };
+  fuerListe, istHub, ohneVorsilbe, werkzeug, aufrufen, torPflicht, TOR_IMMER, ZEIT_JE_WERKZEUG, EIGENE_MIT_VORSILBE, vergessen, _leeren, _altern, _setzeZeit };

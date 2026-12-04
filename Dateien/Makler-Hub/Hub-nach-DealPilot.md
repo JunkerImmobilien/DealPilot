@@ -1,6 +1,6 @@
 # Hub → DealPilot: der Hub-Assistent nutzt die DealPilot-Werkzeuge
 
-Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung), v6080 (Akquise, ImmoMetrica, geführte Eingabe, Token nicht im Text), v6150 (Akquise-Pipeline, Wächter, Einstellung, Abschnitt 10) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
+Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung), v6080 (Akquise, ImmoMetrica, geführte Eingabe, Token nicht im Text), v6150 (Akquise-Pipeline, Wächter, Einstellung, Abschnitt 10), v6180 (Linien, Abschnitt 11) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
 (der Hub-Assistent für Siri, Telegram und WhatsApp). Die Gegenrichtung (DealPilot ruft den Hub, Werkzeuge `hub_…` im
 Claude-Connector) steht in `Dateien/MCP/BERICHT-v5900.md` und bleibt unverändert. Ändert eine Seite etwas an diesem
 Vertrag, erst hier ändern.
@@ -435,3 +435,22 @@ gibt es keinen Fall, bleibt `pipeline_id` `null` (kein Akquise-Fall mehr). Für 
 | Nachholen `GET /api/v1/immometrica/ereignisse?seit=<ISO-Zeit oder Ereignis-Id>` | `ereignisse [{ id, art, suche_id, offer_id, objekt_id, titel, link, preis_alt, preis_neu, senkung_pct, zielpreis, at, pipeline_id }]` (`pipeline_id` = Fall desselben Angebots im Konto, sonst `null`) |
 
 Der Hub verwirft doppelte `ereignis_id`. Eine weitere Preissenkung derselben `offer_id` aktualisiert seine offene Aufgabe (Titel, Fälligkeit, `ref = pipeline_id`).
+
+## 11. Linien aus dem Paket, Abwahl durch den Kunden (seit v6180, 04.12.2026)
+
+Der Hub (ab 0.44.0) übernimmt die Linien aus `GET /hub/konto` → `paket.flow_linien` (`makler`, `privat`, `investor`). Ohne
+`investor` sperrt der Hub die Akquise und nimmt keine ImmoMetrica-Ereignisse an.
+
+- **Paket** = Plan-Merkmal `flow_linien` bzw. `makler_hub` (→ `makler`) ∪ Zusatz `flow` je Konto (Admin › Nutzer › Zusatz DealPilot Flow,
+  `POST /api/v1/admin/users/:id/zusaetze/flow`, `admin_audit_log`). Freischalten kann nur DealPilot.
+- **Abwahl**: der Kunde kann Linien seines Pakets im Claude-Connector abwählen und wieder dazunehmen (`hub_linien`, `hub_linien_setzen`
+  mit Einmal-Token, Rückfrage mit den Folgen). Gespeichert in `user_settings` Schlüssel `flow_linien_abwahl`. Eine Linie außerhalb des
+  Pakets wird abgewiesen. Schaltet der Admin eine Linie frei, hebt das die Abwahl genau dieser Linie auf.
+- **`paket.flow_linien` = Paket ohne Abwahl.** Dieselbe Rechnung gilt in DealPilot für den Hub-Schlüssel (`auth.js`) und
+  `requireFlowLinie` (`/immometrica/ereignisse`, `/objects/:id/berechnen`, `/offerte`, Agent, Kosten, Flow-Profil): eine abgewählte Linie
+  wirkt in DealPilot sofort.
+- **Abgleich**: nach jeder Änderung (Admin oder Kunde) zieht DealPilot den Bereich eines vorhandenen Hub-Schlüssels nach (nie ein neuer
+  Schlüssel) und sendet den Webhook `paket.geaendert` mit `{ anlass: "flow_linien", flow_linien }`. Der Hub liest daraufhin
+  `GET /hub/konto`. Ohne Webhook greift die Änderung beim nächsten Abruf (täglich und bei jeder Anmeldung).
+- Im Hub-Kanal (`/api/v1/hub/mcp`) gibt es `hub_linien` und `hub_linien_setzen` nicht. Die Namen tragen die Vorsilbe `hub_`, sind aber
+  DealPilot-Werkzeuge (`mcpHub.EIGENE_MIT_VORSILBE`); ein gleichnamiges Hub-Werkzeug `linien` fällt aus der Liste im Connector.

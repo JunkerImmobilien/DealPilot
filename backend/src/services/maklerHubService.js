@@ -254,8 +254,34 @@ function ereignis(userId, art, daten) {
   })().catch(() => {});
 }
 
+/** v6180 · Linien eines Kontos haben sich geändert (Admin-Zusatz oder Abwahl im Connector): den Abgleich mit dem Hub anstoßen.
+ *    1. Bereich eines VORHANDENEN aktiven Hub-Schlüssels sofort nachziehen (wie GET /hub/konto, aber nie ein neuer Schlüssel:
+ *       dessen Klartext könnte hier niemand übergeben, er entsteht beim nächsten Abruf von /hub/konto).
+ *    2. Webhook 'paket.geaendert' an den Hub (wie bei einem Planwechsel): der Hub liest daraufhin GET /hub/konto neu.
+ *  Ohne aktive Verbindung: nichts (der Hub liest die Linien bei der nächsten Anmeldung). → { verbunden, bereich, gemeldet } */
+async function linienGeaendert(userId, linien, ip) {
+  const r = await query('SELECT id, user_id, api_key_id FROM hub_verbindungen WHERE user_id=$1 AND revoked_at IS NULL', [userId]);
+  if (!r || !r.rowCount) return { verbunden: false, bereich: null, gemeldet: false };
+  const soll = apiKeyScope(linien);
+  let bereich = null;
+  for (const v of r.rows) {
+    if (!v.api_key_id || !soll) continue;
+    const k = await query('SELECT scopes FROM api_keys WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > NOW())', [v.api_key_id, userId]);
+    if (!k.rowCount) continue;
+    const ist = String(k.rows[0].scopes || '');
+    if (ist !== soll) {
+      await query('UPDATE api_keys SET scopes=$1 WHERE id=$2 AND user_id=$3', [soll, v.api_key_id, userId]);
+      await protokoll(userId, 'bereich', ip, { alt: ist, neu: soll, flow_linien: linien, anlass: 'linien_geaendert' });
+    }
+    bereich = soll;
+  }
+  const gemeldet = !!(einstellungen().webhook && bereit());
+  ereignis(userId, 'paket.geaendert', { anlass: 'flow_linien', flow_linien: linien });
+  return { verbunden: true, bereich: bereich, gemeldet: gemeldet };
+}
+
 /* abgelaufene Codes aufräumen (beim Ausstellen gelegentlich) */
 async function aufraeumen() { try { await query("DELETE FROM hub_codes WHERE expires_at < NOW() - interval '1 day'"); } catch (e) {} }
 
 module.exports = { bereit, clientPruefen, clientAuth, konto, codeAusstellen, tokenTauschen, verbindungZumToken, trennen, trennenFuerNutzer, verbunden, ereignis, aufraeumen, API_KEY_NAME,
-  apiKeyScope, bereichNachziehen };   /* v3289, v3290 */
+  apiKeyScope, bereichNachziehen, linienGeaendert };   /* v3289, v3290, v6180 */
