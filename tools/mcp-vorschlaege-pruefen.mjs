@@ -118,6 +118,26 @@ ok(r.ok && r.vorschlag === 322 && r.naechster_aufruf.arguments.felder.nhk_haus =
 r = await vor(id, 'bgf', { laenge_m: 10, breite_m: 9, keller: 'ja', vollgeschosse: 2, dach: 'flach', hausform: 'freistehend' });
 ok(r.ok && r.vorschlag === 270 && /10 m × 9 m × 3 Ebenen/.test(r.rechenweg) && /DIN 277/.test(r.quelle), 'Außenmaße 10 × 9 m, Keller + 2 Vollgeschosse + Flachdach = 3 Ebenen (wie wgfzAbleitung) = 270 m²');
 
+/* v6070a · Herkunft am Feld: vollständig (endet mit „über Claude übernommen“) und höchstens 160 Zeichen, für jeden Typ */
+{
+  const hk = [];
+  for (const haus of ['1', '2', '3']) for (const gs of ['0', '1', '2', '3']) for (const dach of ['1', '2', '3']) {
+    const x = await vor(objekt({ objart: 'EFH', wfl: '233,5', nhk_haus: haus, nhk_geschosse: gs, nhk_dach: dach }), 'bgf');
+    hk.push(x.naechster_aufruf.arguments.herkunft.bgf);
+  }
+  for (const st of [3, 4, 5]) { const x = await vor(objekt({ objart: 'MFH', wfl: '1.420,5', einheiten: '30', standardstufe: String(st) }), 'bgf'); hk.push(x.naechster_aufruf.arguments.herkunft.bgf); }
+  let x = await vor(objekt({ objart: 'EFH', nhk_haus: '1', nhk_geschosse: '1', nhk_dach: '1' }), 'bgf', { laenge_m: '12,75', breite_m: '10,25' }); hk.push(x.naechster_aufruf.arguments.herkunft.bgf);
+  x = await vor(objekt({ objart: 'EFH' }), 'garagen_bgf_qm', { garagen: 12, laenge_m: '6,25', breite_m: '3,15' }); hk.push(x.naechster_aufruf.arguments.herkunft.garagen_bgf_qm);
+  x = await vor(objekt({ objart: 'EFH' }), 'garagen_bgf_qm', { garagen_masse: Array.from({ length: 20 }, () => ({ laenge_m: '6,25', breite_m: '3,15' })).map((g, i) => i % 2 ? g : { laenge_m: '5,5', breite_m: '2,9' }) });
+  hk.push(x.naechster_aufruf.arguments.herkunft.garagen_bgf_qm);
+  const schlecht = hk.filter((t) => !(typeof t === 'string' && t.length <= 160 && /über Claude übernommen$/.test(t) && /m² BGF/.test(t)));
+  ok(hk.length === 42 && !schlecht.length, 'Herkunft vollständig und höchstens 160 Zeichen (' + hk.length + ' Fälle, längste ' + Math.max(...hk.map((t) => String(t).length)) + ')'
+    + (schlecht.length ? ': ' + schlecht[0] : ''));
+  const k = (await vor(objekt({ objart: 'EFH', wfl: '140', nhk_haus: '1', nhk_geschosse: '0', nhk_dach: '1' }), 'bgf'));
+  ok(k.naechster_aufruf.arguments.herkunft.bgf === 'Vorschlag DealPilot-Ableitung: 140 m² Wohnfläche × 2,3 (Typ 1.01) = 322 m² BGF, SW-RL Anl. 1, über Claude übernommen'
+    && /freistehend/.test(k.rechenweg), 'Kurzform der Herkunft wie bgf-1, der volle Rechenweg bleibt in der Antwort');
+}
+
 /* ── C · Garagen ── */
 console.log('C  Garagen: nur aus Maßen');
 const satz = /Ohne Bruttogrundflaeche der Garage wird NICHT geschaetzt/.test(lf(QUELLE));

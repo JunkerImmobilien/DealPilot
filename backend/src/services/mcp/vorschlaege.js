@@ -303,7 +303,9 @@ async function _bgfVorschlag(o, ang) {
     quelle: 'SW-RL-Entwurf 25.10.2011, Anlage 1 (Merkmale der NHK-Objekte)' + (gruppe === 'haus' && g.haus !== '1' ? ', Faktor vom freistehenden Typ übertragen' : ''),
     kennzeichnung: KENNUNG, spanne: spanne, spanne_hinweis: spanneText || 'Der Faktor ist ein Mittelwert der Stichprobe, eine belegte Spanne gibt es dazu nicht.',
     hinweis_genauer: 'Aufmaß oder Flächenberechnung aus der Bauakte (DIN 277) sind genauer. Mit Außenmaßen rechnet feld_vorschlag genauer (laenge_m, breite_m).',
-    naechster_aufruf: _uebernahme(o, felder, { bgf: _herkunftText('Vorschlag DealPilot-Ableitung: ' + rechenweg + ', SW-RL Anl. 1, über Claude übernommen') }) });
+    /* v6070a · Herkunft in Kurzform (der volle Rechenweg sprengte die 160 Zeichen, „= 322 m² B“), voller Rechenweg bleibt in der Antwort */
+    naechster_aufruf: _uebernahme(o, felder, { bgf: _herkunftText('Vorschlag DealPilot-Ableitung: ' + _de(wfl) + ' m² Wohnfläche × ' + _de(r.faktor)
+      + ' (Typ ' + typ + (gruppe === 'mfh' ? ', Stufe ' + st : '') + ') = ' + _de(r.wert, 0) + ' m² BGF, SW-RL Anl. 1, über Claude übernommen') }) });
 }
 
 function _garagenVorschlag(o, ang) {
@@ -360,7 +362,8 @@ function _garagenVorschlag(o, ang) {
     kennzeichnung: 'Rechnung aus deinen Maßen (DealPilot-Ableitung), Aufmaß genauer',
     hinweis_genauer: 'Mit Standardstufe der Garage (garagen_stufe: 3 Fertiggarage, 4 massiv, 5 massiv mit besonderer Ausführung) rechnet der Sachwert genauer. '
       + 'Ohne Angabe nimmt der Marktbericht Stufe 3.',
-    naechster_aufruf: _uebernahme(o, felder, { garagen_bgf_qm: _herkunftText('Vorschlag DealPilot-Ableitung: ' + rechenweg + ' (Außenmaße), über Claude übernommen') }) });
+    naechster_aufruf: _uebernahme(o, felder, { garagen_bgf_qm: _herkunftText('Vorschlag DealPilot-Ableitung: '
+      + (gleich ? rechenweg : anzahl + ' Garagen nach Maßen = ' + _de(wert) + ' m² BGF') + ' (Außenmaße), über Claude übernommen') }) });
 }
 
 function _wgfzHinweis(o) {

@@ -81,3 +81,12 @@ Weiter grün: `mcp-werkzeuge-pruefen` (83, `--live` 107), `mcp-bestaetigung-prue
 - Prod: nicht ausgerollt (Hauptchat).
 - Entscheidung „BGF schätzen“-Knopf (1,35 gegen SW-RL-Faktor), siehe Abschnitt 2.
 - Die Lagestufe des Ausschusses meldet weiter nur der Marktbericht selbst (nur wo er nach Lage staffelt), `felder_fehlend` nennt das als Hinweis.
+
+## 6 · Nachtrag v6070a (Befund aus bgf-1)
+
+`_herkunftText` kappt bei 160 Zeichen, und der volle Rechenweg füllte die Herkunft fast allein: am Feld stand
+„… = 322 m² B“, „SW-RL Anl. 1, über Claude übernommen“ fehlte. Jetzt geht in die Herkunft eine Kurzform wie im Reiter-Knopf:
+„Vorschlag DealPilot-Ableitung: 140 m² Wohnfläche × 2,3 (Typ 1.01) = 322 m² BGF, SW-RL Anl. 1, über Claude übernommen“
+(MFH mit „Typ 4.x, Stufe n“, verschieden große Garagen als „n Garagen nach Maßen = … m² BGF“). Der volle Rechenweg bleibt in
+der Werkzeugantwort. Prüfer: neuer Fall über 42 Herkünfte (alle 36 Haustypen, MFH, Außenmaße, 12 und 20 Garagen), jede endet
+vollständig auf „über Claude übernommen“ und ist höchstens 160 Zeichen lang (längste 130). `mcp-vorschlaege-pruefen` 45 Punkte grün.
