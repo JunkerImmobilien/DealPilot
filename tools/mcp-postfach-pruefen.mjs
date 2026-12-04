@@ -52,7 +52,7 @@ const PF = require(B('services/mcp/postfach.js'));
 RPC._setzePlanLeser(async () => ({ plan_id: 'pro', plan_features: { mcp_lesen: true, mcp_schreiben: true, mcp_pdf: true } }));
 
 /* ── Nachgebauter Hub ─────────────────────────────────────────────────── */
-const vorStd = (h) => new Date(Date.now() - h * 3600000).toISOString().slice(0, 16);
+const vorStd = (h) => new Date(Date.now() - h * 3600000).toISOString();   /* Hub 0.42.0: immer UTC mit Z */
 const KLAR = ['Paula Muster', 'paula.muster@example.test', 'Erik Beispiel', 'erik@beispiel.example', 'info@makler-muster.test', '0521 1234567'];
 function neuerBestand() {
   return [
@@ -80,7 +80,7 @@ const VOLL = [ro('mails', { stunden: { type: 'integer' }, nur_unbeantwortet: { t
   wr('mail_lesen', { nr: { type: 'integer' } }), wr('antwort_entwerfen', { nr: { type: 'integer' }, text: { type: 'string' } }),
   wr('mail_entwerfen', { an: { type: 'string' }, betreff: { type: 'string' }, text: { type: 'string' } }),
   wr('entwurf_aendern', { entwurf_id: { type: 'string' }, text: { type: 'string' } }),
-  wr('entwurf_senden', { entwurf_id: { type: 'string' }, bestaetigt: { type: 'boolean' } }),
+  wr('entwurf_senden', { entwurf_id: { type: 'string' }, bestaetigt: { type: 'boolean' } }, { destructiveHint: true }),   /* Hub 0.42.0 */
   wr('expose_an_dealpilot', { nr: { type: 'integer' } })];
 const HUB_LISTE = { 'u-pf': VOLL, 'u-alt': VOLL.filter((w) => w.name !== 'expose_an_dealpilot'), 'u-ohne': [ro('tagesliste')] };
 function hubAntwort(sc, isError) { return { content: [{ type: 'text', text: JSON.stringify(sc) }], structuredContent: sc, isError: !!isError }; }
@@ -89,7 +89,7 @@ function hubFuehren(u, name, a) {
   a = a || {};
   if (name === 'mails') {
     const st = Math.min(336, a.stunden || 24), grenze = Date.now() - st * 3600000;
-    const liste = MAILS.filter((m) => Date.parse(m.datum + 'Z') >= grenze && (!a.nur_unbeantwortet || m.unbeantwortet) && (!a.postfach || m.an === a.postfach) && (!a.ordner || m.ordner === a.ordner))
+    const liste = MAILS.filter((m) => Date.parse(m.datum) >= grenze && (!a.nur_unbeantwortet || m.unbeantwortet) && (!a.postfach || m.an === a.postfach) && (!a.ordner || m.ordner === a.ordner))
       .sort((x, y) => y.datum.localeCompare(x.datum)).slice(0, 10);
     const map = new Map();
     const mails = liste.map((m, i) => { map.set(String(i + 1), m.id); return Object.assign({ nr: i + 1 }, ohneText(m)); });
@@ -106,9 +106,12 @@ function hubFuehren(u, name, a) {
   if (name === 'antwort_entwerfen') {
     if (!m || !a.text) return hubAntwort({ fehler: 'nr unbekannt oder Text fehlt' }, true);
     const eid = 'e-' + crypto.randomBytes(3).toString('hex');
-    ENTW[eid] = { id: eid, mail: m.id, an: m.von, betreff: 'Re: ' + m.betreff, text: a.text };
+    /* Hub 0.42.0: ein neuer Antwortentwurf ersetzt den alten zur selben Mail */
+    Object.keys(ENTW).forEach((k) => { if (ENTW[k].mail === m.id) delete ENTW[k]; });
+    ENTW[eid] = { id: eid, mail: m.id, an: m.von.email, an_name: m.von.name, betreff: 'Re: ' + m.betreff, text: a.text + '\n\nViele Grüße\nMakler Muster', antwort_auf: m.id, postfach: m.an };
     HUBLOG.push({ werkzeug: name, args: a, ids: [m.id] });
-    return hubAntwort({ entwurf: ENTW[eid] });
+    const { mail, ...ent } = ENTW[eid];
+    return hubAntwort({ entwurf: ent });
   }
   if (name === 'entwurf_senden') {
     const e = ENTW[a.entwurf_id];
@@ -123,7 +126,9 @@ function hubFuehren(u, name, a) {
     HUBLOG.push({ werkzeug: name, args: a, ids: [m.id] });
     if (!m.anhaenge.length && !m.text) return hubAntwort({ fehler: 'Die Mail hat weder Anhang noch Text.' }, true);
     return hubAntwort({ expose: { nr: a.nr, pipeline_id: 'pl-4711', ergebnis: { so_sagen: 'Exposé gelesen: Eigentumswohnung in Musterstadt, 72 m², 289.000 Euro, Deal-Score 64 (Solide).',
-      text: 'Akquise-Vorgang angelegt. Quick-Check mit Zielkaufpreis 262.000 Euro.' } } });
+      text: 'Akquise-Vorgang angelegt. Quick-Check mit Zielkaufpreis 262.000 Euro.' },
+      naechste_aufrufe: [{ zweck: 'als Objekt anlegen', name: 'akquise_anlegen', arguments: { vorgang: 'pl-4711' } },
+        { zweck: 'volle Quick-Check-Ansicht in Claude', name: 'quickcheck_auswertung', arguments: { kaufpreis: 289000, wohnflaeche: 72, kaltmiete_monat: 900, ort: 'Musterstadt' } }] } });
   }
   return hubAntwort({ fehler: 'unbekannt ' + name }, true);
 }
@@ -164,7 +169,8 @@ ok(pw && /Wann nehmen/.test(pw.description) && /Wann nicht/.test(pw.description)
 ok(!(await rpc('u-ohne', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub ohne mails: kein postfach');
 ok(!(await rpc('u-nv', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub nicht verknüpft: kein postfach');
 const es = lPf.find((t) => t.name === 'hub_entwurf_senden');
-ok(es && es.inputSchema.properties.bestaetigung && es.annotations.destructiveHint === false, 'hub_entwurf_senden: Token-Feld im Schema, obwohl der Hub kein destructiveHint setzt (TOR_IMMER)');
+ok(es && es.inputSchema.properties.bestaetigung && es.annotations.destructiveHint === true, 'hub_entwurf_senden (Hub 0.42.0 destructiveHint): Token-Feld im Schema');
+ok(HUB.torPflicht({ name: 'entwurf_senden', annotations: { destructiveHint: false } }), 'entwurf_senden auch ohne destructiveHint durch das Tor (TOR_IMMER)');
 ok(!lPf.find((t) => t.name === 'hub_antwort_entwerfen').inputSchema.properties.bestaetigung, 'hub_antwort_entwerfen (sendet nicht) ohne Token-Feld');
 ok((await rpc('u-pf', 'resources/list')).resources.some((r) => r.uri === PF.UI_URI && /mcp-app/.test(r.mimeType)), 'resources/list führt die Ansicht');
 /* v6140c · wie tagesplan: Meta gleich der funktionierenden Ansicht, hub_mails nicht daneben, Mail-Datum in Berliner Zeit */
@@ -239,6 +245,7 @@ const p3 = sc(rL).mail.von.name;
 const rE = await ruf('u-pf', 'hub_antwort_entwerfen', { nr: 2, text: 'Hallo ' + p3 + ',\nDonnerstag passt.' });
 ok(!rE.isError && letzter().werkzeug === 'antwort_entwerfen' && letzter().args.text === 'Hallo Erik Beispiel,\nDonnerstag passt.' && letzter().ids[0] === 'm-3', 'Antwort mit Platzhalter: der Hub bekommt den Klarnamen (Rücktausch), richtige Mail');
 ok(klar(rE).length === 0 && /\[Name \d+\]/.test(sc(rE).entwurf.text), 'Entwurf zurück wieder pseudonymisiert');
+ok(/^\[Name \d+\]$/.test(sc(rE).entwurf.an_name) && /^\[E-Mail \d+\]$/.test(sc(rE).entwurf.an), 'v6140c: Hub 0.42.0 an_name und an (E-Mail) als Platzhalter');
 const rX = await ruf('u-pf', 'hub_antwort_entwerfen', { nr: 2, text: 'Hallo [Name 99]' });
 const vorX = HUBLOG.length;
 ok(rX.isError && HUBLOG.length === vorX, 'unbekannter Platzhalter: abgewiesen, Hub nicht gerufen');
@@ -266,7 +273,7 @@ const s2 = sc(await ruf('u-pf', 'hub_entwurf_senden', Object.assign({}, s1.naech
 ok(s2.bestaetigung_noetig && s2.grund === 'argumente_geaendert' && !GESENDET.length, 'geänderte Argumente: nicht gesendet');
 const s3a = sc(await ruf('u-pf', 'hub_entwurf_senden', { entwurf_id: eid }));
 const s3 = await ruf('u-pf', s3a.naechster_aufruf.name, s3a.naechster_aufruf.arguments);
-ok(!s3.isError && GESENDET.length === 1 && GESENDET[0].text === 'Hallo Erik Beispiel,\nDonnerstag passt.' && letzter().args.bestaetigt === true, 'mit Token: genau einmal gesendet, Klartext, bestaetigt true beim Hub');
+ok(!s3.isError && GESENDET.length === 1 && GESENDET[0].text.indexOf('Hallo Erik Beispiel,\nDonnerstag passt.') === 0 && letzter().args.bestaetigt === true, 'mit Token: genau einmal gesendet, Klartext, bestaetigt true beim Hub');
 const s4 = sc(await ruf('u-pf', s3a.naechster_aufruf.name, s3a.naechster_aufruf.arguments));
 ok(s4 && s4.bestaetigung_noetig && GESENDET.length === 1, 'denselben naechster_aufruf zweimal: nicht noch einmal gesendet');
 ok(!/[–;]/.test(s1.frage), 'Rückfrage ohne – und ;');
@@ -419,9 +426,16 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     ok(/Exposé gelesen/.test(await js(`${V}.getElementById('expose').textContent`)) && /pl-4711/.test(await js(`${V}.getElementById('expose').textContent`)), 'so_sagen und Akquise-Vorgang sichtbar');
     await bild(path.join(ordner, 'postfach-1280-expose.png'), 1280);
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await klick('[data-qc]'); await klick('[data-pipeline]');
+    s = (await aufrufe()).length;
+    await klick('[data-qc]');
+    await bis(async () => (await aufrufe()).length > s);
+    const qcA = (await aufrufe()).slice(s);
+    ok(qcA.length === 1 && qcA[0].name === 'quickcheck_auswertung' && qcA[0].arguments.kaufpreis === 289000, 'v6140c: Quick-Check ansehen ruft quickcheck_auswertung aus naechste_aufrufe direkt (' + qcA.map((x) => x.name).join(',') + ')');
+    ok(await bis(() => js(`!!${V}.getElementById('qc')`)) || /Quick-Check|nicht/.test(await js(`${V}.getElementById('meldung').textContent`)), 'v6140c: Ergebnis bzw. Meldung zum Quick-Check in der Ansicht');
+    ok(JSON.parse(await js('JSON.stringify(window.__chat)')).length === 0, 'v6140c: Quick-Check nicht über den Chat');
+    await klick('[data-pipeline]');
     const chat = JSON.parse(await js('JSON.stringify(window.__chat)'));
-    ok(chat.length === 2 && /Quick-Check-Auswertung/.test(chat[0].content.text) && /pl-4711/.test(chat[1].content.text), 'Absprung Quick-Check und Pipeline als Nachricht in den Chat');
+    ok(chat.length === 1 && /pl-4711/.test(chat[0].content.text), 'Absprung Pipeline als Nachricht in den Chat');
     await laden(390); await klick('.mail[data-id="m-1"]'); await bis(() => js(`!!${V}.querySelector('[data-expose]')`));
     ok((await bild(path.join(ordner, 'postfach-390-mail.png'), 390)) > 15000, 'Bild 390 px mit geöffneter Mail');
 

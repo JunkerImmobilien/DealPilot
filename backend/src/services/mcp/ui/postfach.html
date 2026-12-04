@@ -190,13 +190,44 @@ button.klein:hover{color:var(--tx)}
       + '<button class="klein" data-verwerfen="1">Ausblenden</button></div>') + '</div>';
   }
 
+  /* v6140c · der Quick-Check-Aufruf aus naechste_aufrufe (bzw. ergebnis.links.ansicht) */
+  function qcAufruf(x) {
+    var n = (x.naechste || []).filter(function (a) { return a && a.name === 'quickcheck_auswertung'; })[0];
+    if (n) return { name: n.name, arguments: n.arguments || {} };
+    var e = x.ergebnis, an = e && typeof e === 'object' && e.links && e.links.ansicht;
+    return an && an.werkzeug ? { name: an.werkzeug, arguments: an.arguments || {} } : null;
+  }
+  function qcZusammenfassung(d) {
+    var e = (d && (d.ersteinschaetzung || (d.quickcheck && d.quickcheck.ersteinschaetzung))) || {}, k = (d && (d.kennzahlen || (d.quickcheck && d.quickcheck.kennzahlen))) || {};
+    var z = [];
+    if (e.score != null) z.push(['Deal-Score', String(e.score) + (e.stufe ? ' (' + (e.stufe.wort || e.stufe) + ')' : '')]);
+    if (e.ueberschrift) z.push(['Einschätzung', e.ueberschrift]);
+    if (k.bruttorendite_pct != null) z.push(['Bruttorendite', String(k.bruttorendite_pct).replace('.', ',') + ' %']);
+    if (d && d.zielkaufpreis && d.zielkaufpreis.betrag != null) z.push(['Zielkaufpreis', Math.round(d.zielkaufpreis.betrag).toLocaleString('de-DE') + ' €']);
+    return { so: (d && (d.so_sagen || d.hinweis)) || '', zeilen: z };
+  }
+  function quickCheckAnsehen() {
+    var o = stand.offen, m = o.mail || {}, x = o.expose || {}, q = qcAufruf(x);
+    var chatText = 'Zeig mir die Quick-Check-Auswertung zum Exposé aus der Mail „' + (m.betreff || '') + '“' + (x.pipeline_id ? ' (Akquise-Vorgang ' + x.pipeline_id + ')' : '') + '.';
+    if (!q) return nachricht(chatText).catch(function () {});
+    meldung('Quick-Check wird gerechnet …');
+    return werkzeug(q.name, q.arguments).then(function (r) {
+      var fe = fehlerText(r); if (fe) return meldung(fe, true);
+      x.qc = qcZusammenfassung(daten(r) || {}); if (!x.qc.so && !x.qc.zeilen.length) x.qc.so = textVon(r).slice(0, 600);
+      meldung(''); zeigen(stand.e);
+      try { var b = document.getElementById('qc'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+    }, function (e) { return chatFall(e, chatText); });
+  }
+
   function exposeHtml(x) {
     var erg = x.ergebnis, so = erg && typeof erg === 'object' ? erg.so_sagen : null;
     var txt = erg && typeof erg === 'object' ? (erg.text || erg.hinweis || '') : String(erg || '');
     return '<div class="block erg" id="expose"><h3>Exposé in DealPilot</h3>' + (so ? '<div style="font-weight:600;margin-bottom:6px">' + esc(so) + '</div>' : '')
       + (txt && txt !== so ? '<div class="text">' + esc(txt) + '</div>' : '')
       + (x.pipeline_id ? '<div class="meta" style="margin-top:6px">Akquise-Vorgang ' + esc(x.pipeline_id) + '</div>' : '')
-      + '<div class="knoepfe"><button data-qc="1">Quick-Check ansehen</button>' + (x.pipeline_id ? '<button data-pipeline="1">In der Pipeline ansehen</button>' : '') + '</div></div>';
+      + (x.qc ? '<div class="block" id="qc"><h3>Quick-Check</h3>' + (x.qc.so ? '<div style="font-weight:600;margin-bottom:6px">' + esc(x.qc.so) + '</div>' : '')
+        + (x.qc.zeilen && x.qc.zeilen.length ? '<dl class="kopfz">' + x.qc.zeilen.map(function (z) { return '<dt>' + esc(z[0]) + '</dt><dd>' + esc(z[1]) + '</dd>'; }).join('') + '</dl>' : '') + '</div>' : '')
+      + '<div class="knoepfe"><button data-qc="1">' + (x.qc ? 'Quick-Check neu rechnen' : 'Quick-Check ansehen') + '</button>' + (x.pipeline_id ? '<button data-pipeline="1">In der Pipeline ansehen</button>' : '') + '</div></div>';
   }
 
   function meldung(text, fehler) {
@@ -297,7 +328,7 @@ button.klein:hover{color:var(--tx)}
         var d = daten(r) || {}, en = d.entwurf && typeof d.entwurf === 'object' ? d.entwurf : d;
         var eid = en.id || en.entwurf_id || d.entwurf_id || (typeof d.entwurf === 'string' ? d.entwurf : null);
         if (!eid) { var mm = /Entwurf-ID[^:\n]*:\s*([A-Za-z0-9_\-:.]+)/.exec(textVon(r)); if (mm) eid = mm[1]; }
-        if (stand.offen && stand.offen.id === id) stand.offen.entwurf = { id: eid ? String(eid) : null, an: en.an || m.von, betreff: en.betreff || ('Re: ' + (m.betreff || '')), text: en.text || w.text };
+        if (stand.offen && stand.offen.id === id) stand.offen.entwurf = { id: eid ? String(eid) : null, an: en.an_name && en.an ? { name: en.an_name, email: en.an } : (en.an || m.von), betreff: en.betreff || ('Re: ' + (m.betreff || '')), text: en.text || w.text };
         meldung('Entwurf liegt im Hub.'); zeigen(stand.e);
       }, function (e) { return chatFall(e, 'Entwirf eine Antwort auf die Mail „' + (m.betreff || '') + '“: ' + w.text); });
     });
@@ -330,7 +361,10 @@ button.klein:hover{color:var(--tx)}
     return frisch(id).then(function (f) { return werkzeug(stand.e.aktionen.expose_an_dealpilot, { nr: f.nr }, 150000); }).then(function (r) {
       var fe = fehlerText(r); if (fe) return meldung(fe, true);
       var d = daten(r) || {}, x = d.expose || d;
-      if (stand.offen && stand.offen.id === id) stand.offen.expose = { pipeline_id: x.pipeline_id || null, ergebnis: x.ergebnis != null ? x.ergebnis : textVon(r) };
+      var erg0 = x.ergebnis != null ? x.ergebnis : textVon(r);
+      /* v6140c · Hub 0.42.0: expose {nr, pipeline_id, ergebnis, naechste_aufrufe[]} */
+      var naechste = Array.isArray(x.naechste_aufrufe) ? x.naechste_aufrufe : (erg0 && typeof erg0 === 'object' && Array.isArray(erg0.naechste_aufrufe) ? erg0.naechste_aufrufe : []);
+      if (stand.offen && stand.offen.id === id) stand.offen.expose = { pipeline_id: x.pipeline_id || null, ergebnis: erg0, naechste: naechste, qc: null };
       meldung('Exposé in DealPilot übernommen.'); zeigen(stand.e);
       try { var b = document.getElementById('expose'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
     }, function (e) { return chatFall(e, 'Übergib das Exposé aus der Mail „' + (m.betreff || '') + '“ an DealPilot.'); });
@@ -352,7 +386,7 @@ button.klein:hover{color:var(--tx)}
     if (b.getAttribute('data-verwerfen')) { stand.offen.entwurf = null; return zeigen(stand.e); }
     if (b.getAttribute('data-expose')) return exposeUebergeben();
     var m = stand.offen.mail || {}, x = stand.offen.expose || {};
-    if (b.getAttribute('data-qc')) return nachricht('Zeig mir die Quick-Check-Auswertung zum Exposé aus der Mail „' + (m.betreff || '') + '“' + (x.pipeline_id ? ' (Akquise-Vorgang ' + x.pipeline_id + ')' : '') + '.').catch(function () {});
+    if (b.getAttribute('data-qc')) return quickCheckAnsehen();   /* v6140c · direkt als Werkzeugaufruf aus naechste_aufrufe */
     if (b.getAttribute('data-pipeline')) return nachricht('Zeig mir den Akquise-Vorgang ' + x.pipeline_id + ' in der DealPilot-Pipeline.').catch(function () {});
   });
   document.addEventListener('keydown', function (ev) {
