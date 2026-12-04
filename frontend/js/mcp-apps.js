@@ -42,6 +42,7 @@
       + '<div style="display:flex;gap:8px;align-items:center;margin:8px 0 10px"><code id="dp-mcp-adr" style="flex:1;padding:8px 10px;border-radius:8px;'
       + 'background:rgba(127,127,127,.12);font-size:12.5px;word-break:break-all">' + esc(adresse()) + '</code>'
       + '<button type="button" class="btn btn-ghost" id="dp-mcp-kopie" style="white-space:nowrap">Kopieren</button></div>'
+      + '<div style="margin:0 0 10px"><button type="button" class="btn btn-ghost" id="dp-mcp-anleitung">Anleitung Schritt für Schritt</button></div>'
       + '<div id="dp-mcp-liste" style="font-size:13px;color:var(--muted)">Lade …</div></div>'
       /* v6010 · Hub-Assistent (Siri, Telegram, WhatsApp im Makler-Hub) nutzt DealPilot-Werkzeuge: eigener Schalter für Unterlagen-Inhalte, Vorgabe aus */
       + '<div class="f" id="dp-hubassist" style="margin-top:14px"><label>Hub-Assistent</label>'
@@ -53,6 +54,7 @@
     host.querySelector('#dp-mcp-kopie').addEventListener('click', function () {
       try { navigator.clipboard.writeText(adresse()); if (window.toast) window.toast('✓ Adresse kopiert'); } catch (e) {}
     });
+    host.querySelector('#dp-mcp-anleitung').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung(); });   /* start-verbinden-1 */
     liste(host);
     hubAssistent(host);
   }
@@ -131,7 +133,143 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(wire, 400); });
   else setTimeout(wire, 400);
 
-  window.DpMcpApps = { mount: mount };
+  /* start-verbinden-1 · Marcel 04.12.2026: „Wir müssen unseren Kunden die MCP-Verbindung zur Verfügung stellen, dass sie
+     sich selbst mit dem MCP-Server verbinden können.“ Fenster „DealPilot mit Claude verbinden“ (Absprung von der
+     Startseite, startbereich.js): Stand der Verbindung aus /mcp-zugaenge, die fünf Schritte aus Dateien/MCP/ANLEITUNG.md
+     mit Adresse und Kopierknopf, was Claude kann (Liste aus dem Hilfe-Thema 'claude', keine zweite Fassung), Datenschutz
+     kurz mit Link, Trennen als Sprung nach Einstellungen › Konto › „Mit Claude verbunden“ (dort mit zwei Klicks).
+     Dazu Alexa als Abschnitt „bald“, nur Text. Nur mit Vorschau 'mcp' (DpVorschau.frei), sonst öffnet sich nichts.
+     Gestaltung wie das Fenster „Was hast du vor?“ (start-wahl-2): Obsidian-Leiste, Goldkopf, helle Fläche, Gold nur
+     über Whitelabel-Tokens. Schließen nur per ×, Esc oder „Fertig“, nie per Klick daneben. */
+  var AL_CSS = '.dpcv-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}'
+    + '.dpcv-k{width:min(680px,100%);max-height:calc(100vh - 32px);background:#FDFCFA;border-radius:16px;color:#2A2727;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column}'
+    + '.dpcv-brand{display:flex;align-items:center;gap:12px;background:#070707;padding:13px 18px 13px 22px;flex:0 0 auto}'
+    + '.dpcv-brand .logo{font:700 17px "Space Grotesk",Inter,system-ui,sans-serif;color:#fff;letter-spacing:.3px}'
+    + '.dpcv-brand .logo b{color:var(--wl-e8cc7a,#E8CC7A);font-weight:700}'
+    + '.dpcv-brand .tag{margin-left:auto;font:700 10px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--wl-c9a84c,#C9A84C)}'
+    + '.dpcv-x{position:relative;width:32px;height:32px;border-radius:9px;background:#17130d;border:1.5px solid var(--wl-e8cc7a,#E8CC7A);color:var(--wl-e8cc7a,#E8CC7A);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important;min-height:0!important;flex:0 0 auto;font:600 18px/1 Inter,sans-serif}'
+    + '.dpcv-x:hover{background:var(--wl-c9a84c,#C9A84C);color:#1a1508}'
+    + '.dpcv-hero{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 60%,var(--wl-b8932f,#b8932f));padding:16px 22px 14px;flex:0 0 auto}'
+    + '.dpcv-kick{font:700 11px "JetBrains Mono",monospace;letter-spacing:3px;color:#5a4a14;margin-bottom:5px;text-transform:uppercase}'
+    + '.dpcv-hero h3{margin:0;font:700 22px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;color:#1a1407}'
+    + '.dpcv-hero p{margin:5px 0 0;font-size:13px;line-height:1.45;color:#3a2e08}'
+    + '.dpcv-body{padding:14px 22px 8px;overflow:auto;flex:1 1 auto;min-height:0}'
+    + '.dpcv-stand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 14px;font-size:13px;color:#2A2727}'
+    + '.dpcv-stand .pkt{width:10px;height:10px;border-radius:50%;background:#CFC7B6;flex:0 0 auto}'
+    + '.dpcv-stand.an .pkt{background:#3FA56C;box-shadow:0 0 0 3px rgba(63,165,108,.18)}'
+    + '.dpcv-stand b{font-weight:600}'
+    + '.dpcv-stand .rechts{margin-left:auto}'
+    + '.dpcv-link{border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
+    + '.dpcv-h{margin:18px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#7A7266}'
+    + '.dpcv-schritte{list-style:none;margin:0;padding:0;counter-reset:s}'
+    + '.dpcv-schritte li{position:relative;padding:0 0 12px 38px;font-size:13.5px;line-height:1.5;color:#2A2727;counter-increment:s}'
+    + '.dpcv-schritte li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);font:700 12px "JetBrains Mono",monospace;display:flex;align-items:center;justify-content:center}'
+    + '.dpcv-schritte li::after{content:"";position:absolute;left:12.5px;top:28px;bottom:2px;width:1.5px;background:#E5DECF}'
+    + '.dpcv-schritte li:last-child::after{display:none}'
+    + '.dpcv-adr{display:flex;gap:8px;align-items:center;margin:7px 0 2px}'
+    + '.dpcv-adr code{flex:1;min-width:0;padding:9px 11px;border-radius:9px;background:#F4EFE4;border:1px solid #E5DECF;font:500 12.5px "JetBrains Mono",monospace;color:#1d1b1b;word-break:break-all}'
+    + '.dpcv-kopie{border:0;border-radius:9px;padding:9px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);white-space:nowrap;min-height:0;flex:0 0 auto}'
+    + '.dpcv-kopie:hover{background:#1a1a1a}'
+    + '.dpcv-kann{list-style:none;margin:0;padding:0;display:grid;gap:7px}'
+    + '.dpcv-kann li{border:1px solid #EFE9DC;border-left:3px solid var(--wl-c9a84c,#C9A84C);border-radius:10px;background:#fff;padding:8px 11px;font-size:12.5px;line-height:1.5;color:#4A443B}'
+    + '.dpcv-kann li strong{color:#1d1b1b;font-weight:600}'
+    + '.dpcv-box{border:1px solid #EFE9DC;border-radius:12px;background:#FBF6E9;padding:11px 14px;font-size:12.5px;line-height:1.55;color:#4A443B}'
+    + '.dpcv-box a{color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px}'
+    + '.dpcv-bald{display:inline-block;margin-left:8px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#5a4a14;background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,#fff);border-radius:999px;padding:2px 8px;vertical-align:middle}'
+    + '.dpcv-fuss{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px 18px;border-top:1px solid #EFE9DC;background:#FDFCFA;flex:0 0 auto}'
+    + '.dpcv-fuss span{font-size:12px;color:#6B6356}'
+    + '.dpcv-los{border:0;border-radius:10px;padding:11px 22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;flex:0 0 auto}'
+    + '@media (max-width:560px){.dpcv-ov{padding:8px;place-items:start center}.dpcv-k{max-height:calc(100vh - 16px)}.dpcv-brand{padding:11px 12px 11px 16px}.dpcv-brand .tag{display:none}.dpcv-x{margin-left:auto}'
+    + '.dpcv-hero{padding:14px 16px 12px}.dpcv-hero h3{font-size:19px}.dpcv-body{padding:12px 16px 6px}.dpcv-adr{flex-direction:column;align-items:stretch}.dpcv-fuss{padding:12px 16px 14px}.dpcv-fuss span{display:none}.dpcv-los{width:100%}}';
+
+  /* „Was Claude kann“ aus dem Hilfe-Thema 'claude' (help.js), Abschnitt 'Was Claude mit DealPilot kann': nur die
+     Aufzählungspunkte. Der Text gehört der App (kein Fremdinhalt), <strong> bleibt. Fehlt die Hilfe, ein Verweis. */
+  function kannListe() {
+    try {
+      var T = window.DealPilotHilfe && DealPilotHilfe.alleThemen ? DealPilotHilfe.alleThemen() : [];
+      var t = T.filter(function (x) { return x.id === 'claude'; })[0];
+      var s = t && t.sections.filter(function (x) { return /kann/i.test(x.h); })[0];
+      if (!s) return '';
+      return s.body.split('\n').filter(function (z) { return /^•/.test(z); }).map(function (z) {
+        return '<li>' + z.replace(/^•\s*/, '') + '</li>';
+      }).join('');
+    } catch (e) { return ''; }
+  }
+
+  function zuEinstellung() {
+    try {
+      sessionStorage.setItem('dp_sprung', JSON.stringify({ zu: 'einstellungen', tab: 'account', feld: HOST_ID }));
+      if (window.DpSprung && DpSprung.ausfuehren) { DpSprung.ausfuehren(); return; }
+    } catch (e) {}
+    if (typeof window.showSettings === 'function') window.showSettings('account');
+  }
+
+  function anleitung() {
+    var frei = window.DpVorschau && window.DpVorschau.frei ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
+    return frei.then(function (ok) {
+      if (!ok) return false;
+      if (!document.getElementById('dpcv-css')) { var st = document.createElement('style'); st.id = 'dpcv-css'; st.textContent = AL_CSS; document.head.appendChild(st); }
+      var alt = document.getElementById('dpcv'); if (alt) alt.remove();
+      var kann = kannListe();
+      var ov = document.createElement('div'); ov.id = 'dpcv'; ov.className = 'dpcv-ov';
+      ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
+        + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN · VORSCHAU</span>'
+        + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
+        + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit Claude verbinden</h3>'
+        + '<p>Danach fragst du Claude in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. Claude rechnet mit denselben Rechenkernen wie die App.</p></div>'
+        + '<div class="dpcv-body">'
+        + '<div class="dpcv-stand" id="dpcv-stand"><span class="pkt"></span><span>Stand der Verbindung wird geladen …</span></div>'
+        + '<div class="dpcv-h">So verbindest du Claude</div>'
+        + '<ol class="dpcv-schritte">'
+        + '<li>Öffne Claude am Rechner (claude.ai oder die Claude-App) und dort <b>Einstellungen › Connectors</b>.</li>'
+        + '<li>Wähle <b>Eigenen Connector hinzufügen</b>.</li>'
+        + '<li>Trag als Name <b>DealPilot</b> ein und als Adresse:'
+        + '<div class="dpcv-adr"><code id="dpcv-adr">' + esc(adresse()) + '</code><button type="button" class="dpcv-kopie" data-kopie>Adresse kopieren</button></div></li>'
+        + '<li>Klick auf <b>Verbinden</b>. DealPilot öffnet sich mit der Frage, ob Claude sich verbinden darf. Bist du nicht angemeldet, meldest du dich dort an, danach geht es von allein weiter.</li>'
+        + '<li>Lies die Details, setz das Häkchen und klick auf <b>Zugriff erlauben</b>. Du bist zurück in Claude, der Connector gilt dann auch in der Claude-App auf dem Handy.</li>'
+        + '</ol>'
+        + (kann ? '<div class="dpcv-h">Was Claude mit DealPilot kann</div><ul class="dpcv-kann">' + kann + '</ul>' : '')
+        + '<div class="dpcv-h">Datenschutz kurz</div>'
+        + '<div class="dpcv-box">Claude sieht nur dein Konto. Namen, Mailadressen, Telefonnummern und Bankdaten Dritter gehen nur als Platzhalter wie [Name 1] hinaus. '
+        + 'Was Claude abfragt, verarbeitet Anthropic, der Anbieter von Claude, nach den Bedingungen deines Claude-Kontos. Löschen kann Claude nichts, Ändern nur nach deinem Ja. '
+        + '<a href="https://dealpilot.immo/datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> · '
+        + '<button type="button" class="dpcv-link" data-hilfe>Mehr in der Hilfe</button></div>'
+        + '<div class="dpcv-h">Amazon Alexa<span class="dpcv-bald">bald</span></div>'
+        + '<div class="dpcv-box">Ein Alexa-Skill für DealPilot ist in Entwicklung. Du fragst dann per Sprache nach deinen Objekten, Änderungen führt Alexa erst nach deinem gesprochenen Ja aus. Sobald er freigegeben ist, steht die Anleitung hier.</div>'
+        + '</div>'
+        + '<div class="dpcv-fuss"><span>Trennen geht jederzeit unter Einstellungen › Konto.</span><button type="button" class="dpcv-los" data-zu>Fertig</button></div>'
+        + '</div>';
+      document.body.appendChild(ov);
+      function escTaste(e) { if (e.key === 'Escape' && document.getElementById('dpcv') === ov) { e.stopPropagation(); zu(); } }
+      function zu() { ov.remove(); document.removeEventListener('keydown', escTaste, true); }
+      document.addEventListener('keydown', escTaste, true);
+      ov.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.closest('[data-zu]')) { zu(); return; }
+        if (t.closest('[data-kopie]')) {
+          try { navigator.clipboard.writeText(adresse()); t.closest('[data-kopie]').textContent = 'Kopiert ✓'; if (window.toast) window.toast('✓ Adresse kopiert'); } catch (x) {}
+          return;
+        }
+        if (t.closest('[data-hilfe]')) { zu(); if (window.DealPilotHilfe && DealPilotHilfe.oeffne) DealPilotHilfe.oeffne('claude'); return; }
+        if (t.closest('[data-trennen]') || t.closest('[data-einst]')) { zu(); zuEinstellung(); }
+      });
+      api('').then(function (r) {
+        var z = (r && r.zugaenge) || [], box = ov.querySelector('#dpcv-stand');
+        if (!box) return;
+        if (!z.length) { box.innerHTML = '<span class="pkt"></span><span><b>Noch nicht verbunden.</b> Folge den Schritten unten.</span>'; return; }
+        var neu = z.slice().sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); })[0];
+        box.classList.add('an');
+        box.innerHTML = '<span class="pkt"></span><span><b>Verbunden</b>' + (z.length > 1 ? ' (' + z.length + ' Verbindungen)' : '') + ', seit ' + esc(datum(neu.created_at)) + ', zuletzt genutzt ' + esc(datum(neu.zuletzt_at)) + '</span>'
+          + '<span class="rechts"><button type="button" class="dpcv-link" data-trennen>Verwalten oder trennen</button></span>';
+      }).catch(function () {
+        var box = ov.querySelector('#dpcv-stand');
+        if (box) box.innerHTML = '<span class="pkt"></span><span>Stand gerade nicht lesbar. </span><span class="rechts"><button type="button" class="dpcv-link" data-einst>In den Einstellungen ansehen</button></span>';
+      });
+      return true;
+    });
+  }
+
+  window.DpMcpApps = { mount: mount, anleitung: anleitung };
 
   /* v6010 · Rücksprung zur Zustimmungsseite nach der Anmeldung im selben Tab (frontend/mcp-verbinden.html, Merker
      dp_mcp_zurueck, 15 Minuten). Nur auf /mcp-verbinden.html dieser Herkunft, keine fremde Adresse. */

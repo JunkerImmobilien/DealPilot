@@ -683,11 +683,97 @@
     document.head.appendChild(st);
   }
 
+  /* ── atlas-stil-1 · DealPilot-Stil (start-verbinden-1) ─────────────────
+     Marcel 04.12.2026: „diesen Prozess-Atlas … Können wir den im DealPilot-Stil darstellen?“ Gestaltung wie die
+     übrigen Fenster der App (Fenster „Was hast du vor?“, start-wahl-2): Obsidian-Leiste oben, darunter helle Fläche
+     (#FDFCFA), weiße Karten mit hellem Rand, Gold nur als Akzent und nur über Whitelabel-Tokens. Inhalt, Aufbau und
+     Animationen bleiben unverändert, nur die Farben. Eigener Stilblock mit „html #dp-atlas“ davor: schlägt die Regeln
+     aus css() hier und aus prozess-atlas-gesamt.js (beide „#dp-atlas …“), gleich in welcher Reihenfolge sie geladen
+     werden. Die Unterkarten (frontend/atlas/*.html im iframe) bleiben dunkel, sie sind eigene Dokumente. */
+  var A_ = 'html #dp-atlas ', GD = 'var(--wl-b8932f, #b8932f)';
+  function stilCss() {
+    if (document.getElementById('dp-atlas-stil')) return;
+    var st = document.createElement('style'); st.id = 'dp-atlas-stil';
+    st.textContent = [
+      'html #dp-atlas{background:#FDFCFA;color:#2A2727}',
+      'html #dp-atlas::before{content:none}',   /* kein Goldschein auf heller Fläche */
+      'html #dp-atlas::after{opacity:.55}',
+      A_ + '.atl-kopf{background:#070707;padding:14px 20px 12px;margin:0 0 12px;border-bottom:3px solid ' + G + '}',
+      A_ + '.atl-kopf h2{color:#fff}',
+      A_ + '.atl-kopf .s{color:#B9AE96}',
+      A_ + '.atl-btn{background:#17130d;border-color:' + GH + ';color:' + GH + '}',
+      A_ + '.atl-btn:hover{background:' + G + ';color:#1a1508}',
+      A_ + '.atl-wahl button{background:#fff;border-color:#E5DECF;color:#2A2727;box-shadow:0 1px 2px rgba(0,0,0,.04)}',
+      A_ + '.atl-wahl button:hover{border-color:color-mix(in srgb, ' + G + ' 70%, transparent)}',
+      A_ + '.atl-wahl button.an{color:#1a1407;border-color:transparent}',
+      A_ + '.atl-netz{background:#fff;border-color:#E9E1D0;box-shadow:0 1px 3px rgba(5,5,5,.04)}',
+      A_ + '.atl-sp{color:' + GD + ';border-bottom-color:#E5DECF}',
+      A_ + '.atl-k{background:#fff;border-color:#E5DECF;box-shadow:0 1px 2px rgba(0,0,0,.05)}',
+      A_ + '.atl-k:hover{border-color:color-mix(in srgb, ' + G + ' 70%, transparent);box-shadow:0 8px 20px rgba(5,5,5,.08)}',
+      A_ + '.atl-k.an{border-color:' + G + ';background:color-mix(in srgb, ' + G + ' 9%, #fff);box-shadow:0 0 0 1px ' + G + ' inset,0 8px 20px rgba(5,5,5,.08)}',
+      A_ + '.atl-k.hier{border-color:#3FA56C}',
+      A_ + '.atl-k .kk{color:#8A8276}',
+      A_ + '.atl-k .tt{color:#1d1b1b}',
+      A_ + '.atl-k .zz span{color:#5a4a14;background:color-mix(in srgb, ' + G + ' 16%, #fff)}',
+      A_ + '.kt path.l{stroke:color-mix(in srgb, ' + G + ' 55%, #E5DECF)}',
+      A_ + '.kt path.f{stroke:' + GD + '}',
+      A_ + '.kt .flieger path{fill:' + GD + '}',
+      A_ + '.kt .flieger{filter:none}',
+      A_ + '.atl-panel{background:#fff;border-color:#E9E1D0;box-shadow:0 1px 3px rgba(5,5,5,.04)}',
+      A_ + '.atl-panel .u{color:' + GD + '}',
+      A_ + '.atl-panel h3{color:#1d1b1b}',
+      A_ + '.atl-panel .d{color:#4A443B}',
+      A_ + '.atl-panel .bl{color:#7A7266}',
+      A_ + '.atl-chip{background:#F4EFE4;border-color:#E5DECF;color:#2A2727}',
+      A_ + '.atl-chip.aus{background:rgba(63,165,108,.10);border-color:rgba(63,165,108,.40);color:#24653F}',
+      'html .atl-chip.flug{background:#F4EFE4;border-color:#E5DECF;color:#2A2727;box-shadow:0 6px 18px rgba(5,5,5,.18)}',
+      'html .atl-chip.flug.aus{background:#E8F4EC;color:#24653F}',
+      A_ + '.atl-schritte li::before{background:#fff}',
+      A_ + '.atl-schritte b{color:#1d1b1b}',
+      A_ + '.atl-schritte span{color:#6B6356}',
+      A_ + '.atl-gew .b{background:#EFE9DC}',
+      A_ + '.atl-gew .v{color:' + GD + '}',
+      A_ + '.atl-weiter button{color:#2A2727;background:#fff}',
+      A_ + '.atl-weiter button:hover{border-style:solid}',
+      A_ + '.atl-hb{color:#2A2727}',
+      A_ + '.atl-beleg{color:#8A8276}',
+      /* Gesamtnetz (prozess-atlas-gesamt.js) */
+      A_ + '.ag-bahn.an{background:color-mix(in srgb, ' + G + ' 8%, #fff)}',
+      A_ + '.ag-kopf:hover{background:#fff;border-color:' + G + '}',
+      A_ + '.ag-kopf b{color:#1d1b1b}',
+      A_ + '.ag-kopf span{color:#8A8276}',
+      A_ + '.ag-kopf i{color:' + GD + '}',
+      A_ + '.ag-k{background:#fff;border-color:#E5DECF;box-shadow:0 1px 2px rgba(0,0,0,.05)}',
+      A_ + '.ag-k:hover{border-color:' + G + ';box-shadow:0 8px 20px rgba(5,5,5,.08)}',
+      A_ + '.ag-k .kk{color:#8A8276}',
+      A_ + '.ag-k .tt{color:#1d1b1b}',
+      A_ + '.ag-k.treffer{border-color:' + G + ';background:color-mix(in srgb, ' + G + ' 14%, #fff);box-shadow:0 0 0 2px color-mix(in srgb, ' + G + ' 45%, transparent)}',
+      A_ + '.ag-zahl div{border-color:#E5DECF;background:#FDFCFA}',
+      A_ + '.ag-zahl b{color:' + GD + '}',
+      A_ + '.ag-zahl span{color:#8A8276}',
+      A_ + '.ag-such{background:#fff;color:#1d1b1b;border-color:#D9D2C4}',
+      A_ + '.ag-such:focus{outline:none;border-color:' + G + ';box-shadow:0 0 0 3px color-mix(in srgb, ' + G + ' 25%, transparent)}',
+      A_ + '.ag-vor button{color:#2A2727;background:#fff}',
+      A_ + '.atl-panel .atl-chip:hover{border-color:' + G + '}',
+      A_ + '.ag-nutzen{background:rgba(63,165,108,.08);border-color:rgba(63,165,108,.35);color:#24653F}',
+      A_ + '.ag-nutzen b{color:#2E7D52}',
+      A_ + '.ag-unter{background:color-mix(in srgb, ' + G + ' 8%, #fff);border-color:' + G + ';color:#1d1b1b}',
+      A_ + '.ag-unter small{color:#6B6356}',
+      A_ + '.ag-spur{background:#FBF6E9;border-color:#E9E1D0}',
+      A_ + '.ag-spur .kp b{color:#1d1b1b}',
+      A_ + '.ag-spur .kp span,' + A_ + '.ag-spur h5,' + A_ + '.ag-spur .leer,' + A_ + '.ag-spur button small{color:#8A8276}',
+      A_ + '.ag-spur button{background:#fff;border-color:#E5DECF;color:#2A2727}',
+      A_ + '.ag-spur button:hover{border-color:' + G + '}',
+      A_ + '.atl-panel [style*="color:#a99d84"]{color:#8A8276!important}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
   /* ── Aufbau ───────────────────────────────────────────────────────── */
   var root, aktuell = 'reise', auswahl = null, _abspiel = null, _lay = null;
   function bauen() {
     if (root) return;
-    css();
+    css(); stilCss();   /* atlas-stil-1 */
     root = document.createElement('div'); root.id = 'dp-atlas'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Prozess-Atlas');
     root.innerHTML = '<div class="atl-kopf"><div><div class="u">DealPilot · Prozess-Atlas</div><h2 class="nm"></h2><div class="s"></div></div>'
       + '<div class="rechts"><button type="button" class="atl-btn sp">▶ Ablauf abspielen</button><button type="button" class="atl-btn zu" aria-label="Schließen">×</button></div></div>'
