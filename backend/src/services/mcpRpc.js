@@ -16,7 +16,7 @@ const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6070';   /* v6070 · felder_fehlend, feld_vorschlag */
+const SERVER_VERSION = '6080';   /* v6080 · Prod: v6060, v6070, v6080, bgf-1, v6110 per Cherry-Pick, ohne v6090/v6100 */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
