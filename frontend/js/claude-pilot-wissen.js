@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 100,
- "eintraege": 66,
+ "werkzeuge": 108,
+ "eintraege": 69,
  "rubriken": [
   {
    "id": "ansichten",
@@ -451,7 +451,7 @@ window.DpClaudePilotWissen = {
     "unterlagen"
    ],
    "frage": "Sieht Claude meine Ablage?",
-   "antwort": "Claude sieht die Liste deiner Dateien mit Ordner, Name, Steuerjahr und Größe und sagt dir, wo du eine Datei in DealPilot öffnest. Die Dateien selbst gibt DealPilot nicht an Claude heraus.",
+   "antwort": "Claude sieht die Liste deiner Dateien mit Ordner, Name, Steuerjahr und Größe und gibt dir einen Link, der die Datei in DealPilot öffnet, zum Ansehen, Herunterladen oder Verschieben. Den Inhalt der Dateien gibt DealPilot nicht an Claude heraus.",
    "sagen": "Welche Belege liegen für 2026 in der Ablage?",
    "kosten": "",
    "hub": false,
@@ -461,7 +461,8 @@ window.DpClaudePilotWissen = {
    "pdf": false,
    "werkzeuge": [
     "ablage_liste",
-    "ablage_datei_link"
+    "ablage_datei_link",
+    "ablage_datei_oeffnen"
    ],
    "worte": "ablage dateien ordner datei dokumente gespeichert wo"
   },
@@ -944,6 +945,69 @@ window.DpClaudePilotWissen = {
     "akquise_anlegen"
    ],
    "worte": "akquise expose pruefen angebot bieten kaufpreisangebot offerte verhandeln zielkaufpreis makler"
+  },
+  {
+   "id": "pipeline",
+   "rubriken": [
+    "akquise",
+    "ansichten"
+   ],
+   "frage": "Zeigt Claude meine Akquise als Übersicht?",
+   "antwort": "Ja. Claude zeigt deine Akquise-Fälle als Board nach Stand: Treffer, Angeschrieben, Exposé erhalten, Geprüft und Entschieden, je Fall mit Preis, Rendite, Score und dem nächsten Schritt. Claude legt neue Fälle an, setzt den Stand weiter oder verwirft einen Fall, jeweils nach deinem Ja. Gelöscht wird dabei nichts.",
+   "sagen": "Zeig mir meine Akquise-Pipeline.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "akquise_pipeline",
+    "akquise_status_setzen",
+    "akquise_verwerfen",
+    "akquise_fall_anlegen"
+   ],
+   "worte": "akquise pipeline board uebersicht faelle fall angeschrieben verwerfen inserat merken"
+  },
+  {
+   "id": "waechter",
+   "rubriken": [
+    "akquise"
+   ],
+   "frage": "Kann Claude mir Bescheid geben, wenn ein passendes Angebot kommt?",
+   "antwort": "Ja, mit dem Wächter für deine ImmoMetrica-Suchaufträge. Du legst ein Ziel fest, etwa einen höchsten Kaufpreis, eine Mindestrendite oder eine Preissenkung in Prozent. Trifft ein Angebot das Ziel, entsteht ein Akquise-Fall mit der Aufgabe, den Anbieter anzuschreiben. Claude zeigt dir vorher alt und neu.",
+   "sagen": "Melde dich, wenn eine Wohnung unter 200.000 Euro mit 5 Prozent Rendite kommt.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "immometrica_regeln",
+    "immometrica_regel_setzen"
+   ],
+   "worte": "waechter benachrichtigen bescheid melden alarm ziel preissenkung mindestrendite ueberwachen"
+  },
+  {
+   "id": "mpi_automatik",
+   "rubriken": [
+    "berichte",
+    "akquise"
+   ],
+   "frage": "Kann DealPilot die Marktpreisindikation automatisch holen?",
+   "antwort": "Ja, wenn du es einschaltest, für den Quick-Check in Claude oder für Exposés aus der Akquise. Claude nennt dir vorher die Kosten und deinen Rest und speichert die Einstellung erst nach deinem Ja. Je Anschrift wird höchstens einmal abgerufen.",
+   "sagen": "Hol bei Exposés aus der Akquise die Marktpreisindikation automatisch.",
+   "kosten": "Jeder automatische Abruf kostet eine Marktpreisindikation aus deinem Kontingent.",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "einstellung_mpi_automatik"
+   ],
+   "worte": "automatisch marktpreisindikation einstellung einschalten ausschalten abruf"
   },
   {
    "id": "immometrica",
