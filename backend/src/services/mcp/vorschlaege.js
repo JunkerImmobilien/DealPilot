@@ -543,4 +543,31 @@ function registrieren(EIGENE) {
   WERKZEUGE.forEach((w) => { if (!EIGENE.some((e) => e.name === w.name)) EIGENE.push(w); });
 }
 
-module.exports = { WERKZEUGE, registrieren, felder_fehlend, feld_vorschlag, gebaeudeart, ebenenVon, mfhTyp, zahl, nhk, NHK_PFAD, ABLEITBAR, KENNUNG };
+/* ══ bgf-1 · Knopf „aus Wohnfläche schätzen“ im Reiter Objekt ══════════════════════════════════════════════
+   Marcel 04.12.2026: „Ja, stell den Knopf auf die amtlichen Werte um.“ Bis bgf-1 rechnete der Knopf Wohnfläche × 1,35,
+   dieser Connector und der Sachwert-Kern die SW-RL-Faktoren je NHK-Gebäudeart. Jetzt EINE Rechnung: der Knopf ruft
+   POST /objects/bgf-vorschlag, und das ist genau _bgfVorschlag (also nhk2010.bgf() aus dem Spiegel), nur mit den
+   UNGESPEICHERTEN Formularwerten statt der DB-Zeile und ohne Nutzerangaben (Hausform, Geschosse, Dach, Einheiten und
+   Standardstufe stehen im Reiter als Felder). Fehlt etwas, nennt die Antwort die Angaben, nie ein Pauschalfaktor.
+   Prüfer: tools/bgf-knopf-pruefen.mjs */
+const REITER_FELDER = ['objart', 'wfl', 'nhk_haus', 'nhk_geschosse', 'nhk_dach', 'einheiten', 'standardstufe'];
+async function bgfVorschlagReiter(daten) {
+  daten = daten || {};
+  const d = {};
+  REITER_FELDER.forEach((k) => { const v = daten[k]; if (v != null && v !== '') d[k] = String(v).slice(0, 40); });
+  const v = await _bgfVorschlag({ id: null, d }, {});
+  if (v && v.ok) {
+    return { ok: true, vorschlag: v.vorschlag, einheit: 'm²', rechenweg: v.rechenweg, quelle: v.quelle,
+      kennzeichnung: KENNUNG, spanne: v.spanne || null, spanne_hinweis: v.spanne ? v.spanne_hinweis : null,
+      /* kurzer Rechenweg für die Herkunft (der lange sprengt die 160 Zeichen von _herkunftText) */
+      herkunft: _herkunftText('Vorschlag DealPilot-Ableitung: ' + String(v.rechenweg).replace(/\(BGF je m² Wohnfläche, (Typ [\d.]+(?:, Standardstufe \d)?)[^=]*\) = /, '($1) = ')
+        + ', SW-RL Anl. 1, im Reiter Objekt übernommen') };
+  }
+  const art = artVon(d);
+  return { ok: false, vorschlag: null,
+    grund: (v && v.grund) || (v && v.fehlende_angaben && v.fehlende_angaben.length ? 'fehlende_angaben' : 'kein_faktor'),
+    objektart: art.art, fehlende_angaben: (v && v.fehlende_angaben) || [] };
+}
+
+module.exports = { WERKZEUGE, registrieren, felder_fehlend, feld_vorschlag, gebaeudeart, ebenenVon, mfhTyp, zahl, nhk, NHK_PFAD, ABLEITBAR, KENNUNG,
+  bgfVorschlagReiter, REITER_FELDER };

@@ -100,6 +100,21 @@ const berechnenSchema = z.object({
   expectedVersion: z.number().int().positive().optional(),
   speichern: z.boolean().optional()
 });
+/* bgf-1 · Knopf „aus Wohnfläche schätzen“ im Reiter Objekt: Vorschlag der Bruttogrundfläche über nhk2010.bgf()
+   (SW-RL Anl. 1 je NHK-Gebäudeart), dieselbe Rechnung wie feld_vorschlag des Claude-Connectors
+   (services/mcp/vorschlaege.js bgfVorschlagReiter). Rechnet nur, schreibt nichts. Body: { daten: { objart, wfl,
+   nhk_haus, nhk_geschosse, nhk_dach, einheiten, standardstufe } } aus dem ungespeicherten Formular. */
+const bgfVorschlagSchema = z.object({
+  daten: z.record(z.string(), z.union([z.string().max(40), z.number(), z.null()])).optional().default({})
+});
+router.post('/bgf-vorschlag', validate({ body: bgfVorschlagSchema }), async (req, res, next) => {
+  try {
+    const erg = await require('../services/mcp/vorschlaege').bgfVorschlagReiter(req.body.daten || {});
+    res.set('Cache-Control', 'no-store');
+    res.json(erg);
+  } catch (err) { next(err); }
+});
+
 router.post('/:id/berechnen', validate({ params: idParamSchema, body: berechnenSchema }), requireFlowLinie('investor'),
   async (req, res, next) => {
     try {
