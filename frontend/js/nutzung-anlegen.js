@@ -131,5 +131,5 @@
   })();
   window.addEventListener('load', function () { setTimeout(function () { if (!window.newObj || !window.newObj.__nu) umhuellen(); }, 400); });
 
-  window.DpNutzungAnlegen = { frage: frage, version: 'v5650' };
+  window.DpNutzungAnlegen = { frage: frage, setzen: setzen, version: 'start-wahl-1' };   /* start-wahl-1 · setzen für den Start (startbereich.js) */
 })();
