@@ -32,8 +32,10 @@
      sichtbar), das Handy-Poster kam erst mit dp2-kern.js am Seitenende (Lighthouse mobil LCP 5,9 s). Jetzt je Breite das
      richtige Bild, als WebP (gleiches Motiv, SSIM 0,98/0,99), Grenze wie dp2-kern.js (innerWidth < 760). Die JPGs bleiben liegen.
      Vorverbindung zur App-Domain: Kerne des Deal-Checks und die öffentlichen Zahlen kommen von dort. -->
-<link rel="preload" href="assets/bild/hero.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 760px)">
-<link rel="preload" href="assets/bild/hero-handy.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 759.98px)">
+<!-- landing-bilder-1 (05.12.2026) · das Hero-Bild ist jetzt das erste Kapitalanlage-Motiv (Bildwechsel, dealcheck-bilder.js),
+     dieselbe Breitengrenze wie die <picture> im Hero, damit nur EINE Fassung lädt. -->
+<link rel="preload" href="assets/img/anlage-bg/anlage-01.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 760px)">
+<link rel="preload" href="assets/img/anlage-bg/anlage-01-800.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 759.98px)">
 <link rel="preconnect" href="https://app.dealpilot.immo">
 <link rel="preconnect" href="https://app.dealpilot.immo" crossorigin>
 <link rel="stylesheet" href="/fonts/dp-fonts.css">
@@ -142,16 +144,12 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
 <!-- landing-kopf-e2:ende -->
 
 <!-- ══ HERO ══════════════════════════════════════════════════════════ -->
-<section class="hero">
-  <!-- landing-kern-1 · 3,6 MB nicht mehr bei jedem Aufruf: erst Poster, das Video lädt dp2-kern.js nach dem
-       Laden der Seite - nur ab 900 px, ohne Datensparmodus und ohne „weniger Bewegung" -->
-  <video class="hero-bg" muted loop playsinline preload="none"
-         data-src="assets/video/dp-hero-flug.mp4"></video>
-  <script>/* landing-perf-1 · Poster je Breite sofort setzen, nicht erst mit dp2-kern.js am Seitenende (dieselbe Regel).
-     Kein poster-Attribut im HTML: das lud der Parser sofort, am Handy also umsonst das große Bild. */
-  (function () { var v = document.currentScript.previousElementSibling; if (!v) return; var h = window.innerWidth < 760;
-    v.setAttribute('poster', h ? 'assets/bild/hero-handy.webp' : 'assets/bild/hero.webp');
-    if (h) v.setAttribute('data-src', 'assets/video/dp-hero-flug-handy.mp4'); })();</script>
+<section class="hero hero-abw">
+  <!-- landing-bilder-1 · Marcel 05.12.2026: „oben im Hero-Bereich … die Kapitalanlageimmobilien-Bilder … im Wechsel“.
+       Statt des Flug-Videos (dp-hero-flug.mp4, lud dp2-kern.js nach dem Laden ab 900 px, 3,6 MB) ein Bildwechsel aus
+       assets/img/anlage-bg/ (13 Motive). Das erste Bild steht hier, sofort und vorgeladen, die übrigen lädt dealcheck-bilder.js
+       erst nach dem Laden der Seite. Ohne data-src am .hero-bg lädt dp2-kern.js kein Video mehr. -->
+  <div class="hero-bg abw-hero" aria-hidden="true"><picture><source media="(max-width: 759.98px)" srcset="assets/img/anlage-bg/anlage-01-800.webp" type="image/webp"><img class="abw-b an" data-n="anlage-01" src="assets/img/anlage-bg/anlage-01.webp" alt="" width="1600" height="900" fetchpriority="high" decoding="async"></picture></div>
   <div class="hero-grid-bg"></div>
   <div class="hero-orb a"></div><div class="hero-orb b"></div>
   <div class="hero-veil"></div>
@@ -373,7 +371,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      Demo-Objekte), assets/dp-strecke/, 1600×900. Anschrift in den Dateinamen der Unterlagen ersetzt. Jede Aussage steht in Video,
      Leistungsumfang oder der bisherigen Startseite. Technik: partner.css/partner.js (derselbe Aufzug
      wie partner.html#strecke). Kundentext ohne Gedankenstrich und Semikolon. -->
-<section class="sec sec-dark pt-strecke dp-strecke" id="workflow"><div class="wrap">
+<section class="sec sec-dark pt-strecke dp-strecke" id="workflow"><div class="abw abw-strecke" aria-hidden="true"><div class="abw-klebe"></div></div><!-- landing-bilder-1 · Bildwechsel rückwärts, gedämpft --><div class="wrap">
   <div class="head ctr rv"><div class="eye ctr">So fliegt ein Deal</div>
     <h2>Vom Exposé bis in den Bestand. <span class="ac">In neun Etappen.</span></h2>
     <p>DealPilot liest Exposé und Unterlagen ein, rechnet Finanzierung, Cashflow und Steuer durch und begründet
@@ -738,7 +736,7 @@ if (location.hash === '#forschung') location.replace('forschung.html');</script>
      (tools/buster-ebenen-pruefen.mjs liest die Zeilen unten). Die App-Domain folgt umgebung.js:
      staging.dealpilot.immo -> app.staging.dealpilot.immo, sonst app.dealpilot.immo. -->
 <script src="dealcheck-laden.js?v=dealcheck-pauschale-1a"></script><link rel="stylesheet" href="haus-check-landing.css?v=pp6-4"><script src="haus-check-einstieg.js?v=kk6-2"></script><!-- v5130 KK6 · Reiter „Vermieten · Selbst nutzen“, erscheint nur bei HAUSCHECK_AKTIV --><!-- landing-seo-3 · Kerne + Deal-Check, Buster dort (buster-ebenen-pruefen liest die Datei) -->
-<script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=dc-kompakt-1"><script src="dealcheck-reiter.js?v=dc-kompakt-1a"></script><link rel="stylesheet" href="dealcheck-glanz.css?v=dcprod-1"><script src="dealcheck-glanz.js?v=dc-kompakt-1b"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script><link rel="stylesheet" href="dealcheck-bilder.css?v=dc-bilder-1b"><script src="dealcheck-bilder.js?v=dc-bilder-1"></script><!-- dc-bilder-1 · Bildwechsel hinter der Karte (Marcel 04.12.2026) --><!-- landing-checks-glanz-1 · Hochglanz und Boarding-Freigabe (Marcel 02.12.2026) --><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
+<script src="dp2-dealcheck-d3.js?v=landing-dealcheck-d3-1"></script><link rel="stylesheet" href="dealcheck-reiter.css?v=dc-kompakt-1"><script src="dealcheck-reiter.js?v=dc-kompakt-1a"></script><link rel="stylesheet" href="dealcheck-glanz.css?v=dcprod-1"><script src="dealcheck-glanz.js?v=dc-kompakt-1b"></script><script src="dealcheck-link.js?v=einbettung-dc-1"></script><link rel="stylesheet" href="dealcheck-bilder.css?v=landing-bilder-1"><script src="dealcheck-bilder.js?v=landing-bilder-1"></script><!-- dc-bilder-1 · Bildwechsel hinter der Karte (Marcel 04.12.2026) --><!-- landing-checks-glanz-1 · Hochglanz und Boarding-Freigabe (Marcel 02.12.2026) --><!-- landing-reiter-1 · Reiter auf der Vorderseite, kurze Auswertung, nur Darstellung --><!-- landing-dealcheck-d3-1 · ordnet die Karte nur um, rechnet nichts -->
 <script src="dp2-live.js?v=landing-videothek-26"></script><!-- landing-faecher-1 · gibt window.DpVideoQuelle für den Slider heraus -->
 <script src="landing-faecher.js?v=link-1"></script>
 <script src="partner.js?v=landing-strecke-5"></script><!-- landing-strecke-1 · Aufzug der Strecke --><!-- landing-videothek-1, landing-partner-1 -->

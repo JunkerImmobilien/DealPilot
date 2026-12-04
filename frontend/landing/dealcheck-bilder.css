@@ -1,3 +1,4 @@
+/* landing-bilder-1 (05.12.2026): unten die Ebenen für Hero und „So fliegt ein Deal“ ergänzt. */
 /* dealcheck-bilder.css · dc-bilder-1 (04.12.2026) · Marcel: „wenn ich auf ‚Selbst nutzen‘ gehe, im Bereich hinter der Karte ein cooles
    Haus im Hintergrund, leicht transparent … wenn ich auf ‚Vermieten‘ gehe, ein Mehrfamilienhaus … zwei, drei Bilder, die je fünf
    Sekunden bleiben und dann langsam wechseln, leicht unauffällig.“
@@ -36,4 +37,42 @@ html.dp-dc-einbettung.dkb-an #dealcheck.dk-d3{--d3-dim:rgba(236,230,214,.50)}
 @media (prefers-reduced-motion:reduce){
   #dealcheck .dkb-b{transition:none}
   #dealcheck .dkb-b.an,#dealcheck .dkb-b.aus{animation:none}
+}
+
+/* ── landing-bilder-1 (05.12.2026) · Hero und „So fliegt ein Deal“ mit Kapitalanlage-Motiven (assets/img/anlage-bg/) ──
+   Marcel 05.12.2026: „oben im Hero-Bereich … die Kapitalanlageimmobilien-Bilder … im Wechsel. Im Bereich ‚So fliegt ein Deal‘
+   auch im Hintergrund die Bilder, aber starte mit dem letzten“. Ebenen setzt dealcheck-bilder.js, gleiche Technik wie oben. */
+.abw-hero .abw-b,.abw-klebe .abw-b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;
+  background:center 55%/cover no-repeat;opacity:0;transition:opacity 1.8s ease-in-out;will-change:opacity}
+.abw-hero .abw-b.an,.abw-klebe .abw-b.an{opacity:1}
+@keyframes abwZoom{from{transform:scale(1)}to{transform:scale(1.04)}}
+.abw-hero .abw-b.an,.abw-hero .abw-b.aus,.abw-klebe .abw-b.an,.abw-klebe .abw-b.aus{animation:abwZoom 9s linear both}
+/* Hero: der Behälter ist .hero-bg (Deckkraft .55, Handy-Band 330 px mit Maske aus dp2-hero.css). Sein langsamer Zug
+   (heroZug 38 s) war für das Video, hier zoomt jedes Bild selbst. */
+.hero .hero-bg.abw-hero{animation:none;transform:none;overflow:hidden}
+/* Schleier: die Häuser sind heller als das Flugbild, die Textspalte links bleibt dunkel genug (Kontrast gemessen, BERICHT.md) */
+.hero.hero-abw .hero-veil{background:linear-gradient(90deg,rgba(7,7,7,.94) 0,rgba(7,7,7,.90) 30%,rgba(7,7,7,.66) 55%,rgba(7,7,7,.30) 100%),
+  radial-gradient(120% 90% at 8% 4%,rgba(201,168,76,.15),transparent 55%)}
+@media(max-width:760px){
+  .hero.hero-abw .hero-bg.abw-hero{opacity:.9}
+  .hero.hero-abw .hero-veil{background:linear-gradient(180deg,rgba(7,7,7,.30) 0,rgba(7,7,7,.58) 110px,rgba(7,7,7,.84) 210px,rgba(7,7,7,.95) 330px,rgba(7,7,7,.97) 100%)!important}
+}
+/* „So fliegt ein Deal“ (#workflow): Bild steht im Fenster (sticky), während die Etappen durchlaufen, gedämpft.
+   clip-path statt overflow:hidden, damit .pt-schacht (sticky) und die Ebene selbst kleben können. */
+#workflow{position:relative;isolation:isolate}
+#workflow>.wrap{position:relative;z-index:1}
+#workflow .abw-strecke{position:absolute;inset:0;z-index:0;pointer-events:none;clip-path:inset(0)}
+#workflow .abw-klebe{position:sticky;top:0;height:100vh;overflow:hidden}
+#workflow .abw-klebe .abw-b.an{opacity:.34}
+#workflow .abw-klebe::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(7,7,7,.55) 0,rgba(7,7,7,.35) 50%,rgba(7,7,7,.62) 100%)}
+/* Ränder laufen in den Abschnittsgrund aus (oben und unten im Abschnitt) */
+#workflow .abw-strecke::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,#070707 0,rgba(7,7,7,0) 260px,rgba(7,7,7,0) calc(100% - 260px),#070707 100%)}
+@media(max-width:760px){
+  #workflow .abw-klebe .abw-b.an{opacity:.26}
+}
+@media (prefers-reduced-motion:reduce){
+  .abw-hero .abw-b,.abw-klebe .abw-b{transition:none}
+  .abw-hero .abw-b.an,.abw-hero .abw-b.aus,.abw-klebe .abw-b.an,.abw-klebe .abw-b.aus{animation:none}
 }
