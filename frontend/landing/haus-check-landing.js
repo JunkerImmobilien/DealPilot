@@ -80,7 +80,7 @@
     }).join('');
     var satz = r.jahr ? 'Kaufen ist nach ' + r.jahr + ' Jahren günstiger als mieten.' : 'In 20 Jahren wird Kaufen hier nicht günstiger als mieten.';
     document.getElementById('egErg').innerHTML =
-      '<div class="eg-oben"><div class="eg-dial"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="' + U + '" stroke-dashoffset="' + U + '"/></svg><b id="egZahl">0</b><small>von 100</small></div>' +
+      '<div class="eg-oben"><div class="eg-dial"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" cx="60" cy="60" r="54" stroke-dasharray="' + U + '" stroke-dashoffset="' + U + '"/></svg><b id="egZahl" data-score="' + (isFinite(r.gesamt) ? Math.round(r.gesamt) : '') + '">0</b><small>von 100</small></div>' +
       '<div class="eg-urteil"><h3>Ist das Haus gut? ' + r.stufe.wort + '.</h3><p>' + (r.gebiet ? r.gebiet + '. ' : '') + (r.quelle === 'keine' ? 'Gerechnet mit dem Zins von heute, ohne Vergleichsmiete.' : 'Gerechnet mit dem Zins von heute und der ortsüblichen Miete.') + '</p></div></div>' +
       '<div class="eg-gr">' + g + '</div>' +
       '<div class="eg-zahlen"><div><b>' + E.eur(r.miete) + '</b><span>Ersparte Miete im Monat</span></div><div><b>' + E.eur(r.rate) + '</b><span>Rate im Monat</span></div><div><b>' + r.zins.toFixed(2).replace('.', ',') + ' %</b><span>Zins ' + (r.kern && r.kern.finanzierung ? r.kern.finanzierung.bindung_jahre : 10) + ' Jahre</span></div></div>' +
