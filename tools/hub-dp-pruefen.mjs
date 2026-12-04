@@ -287,8 +287,19 @@ console.log('G · v6040 so_sagen und knappe Fassung im Hub-Kanal (erfundene Date
   ANTWORT = () => ({ fehler: false, ergebnis: { ok: true, id: uid(99) } });
   const an = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekt_anlegen', arguments: { beschreibung: 'ETW in Beispielstadt, 68 m², 189.000 €' } });
   const sc = an.structuredContent;
-  ok(sc.bestaetigung_noetig && sc.so_sagen && sc.so_sagen.indexOf('Soll ich') >= 0 && an.content[0].text.indexOf(sc.naechster_aufruf.arguments.bestaetigung) > 0,
-    'objekt_anlegen Rückfrage: so_sagen = Frage, Token im knappen Text unverändert (' + sc.so_sagen.slice(0, 90) + ')');
+  ok(sc.bestaetigung_noetig && sc.so_sagen && sc.so_sagen.indexOf('Soll ich') >= 0, 'objekt_anlegen Rückfrage: so_sagen = Frage (' + sc.so_sagen.slice(0, 90) + ')');
+  /* v6080 · Wunsch Makler-Hub: Token steht NICHT im content-Text, aber in structuredContent */
+  const tok = sc.naechster_aufruf && sc.naechster_aufruf.arguments && sc.naechster_aufruf.arguments.bestaetigung;
+  ok(/^dpb[a-z]{40}$/.test(tok || '') && an.content[0].text.indexOf(tok) < 0 && an.content[0].text.indexOf('"objekt_anlegen"') > 0
+    && /Bestätigung|bestaetigung_noetig/.test(an.content[0].text),
+    'v6080: Token nicht im content-Text, Werkzeugname plus Bestätigung nötig im Text, Token in structuredContent.naechster_aufruf');
+  /* Gegenprobe: mit dem Text-naechster_aufruf allein (ohne Token) wird nichts ausgeführt */
+  const nTxt = (() => { try { return JSON.parse(an.content[0].text.slice(an.content[0].text.indexOf('{'))).naechster_aufruf; } catch (e) { return null; } })();
+  const vorAuf = AUFRUFE.length;
+  const g2 = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekt_anlegen', arguments: Object.assign({ beschreibung: 'ETW in Beispielstadt, 68 m², 189.000 €' }, nTxt && nTxt.arguments ? nTxt.arguments : {}, { bestaetigt: true }) });
+  ok(nTxt && !nTxt.arguments && g2.structuredContent.bestaetigung_noetig === true && AUFRUFE.length === vorAuf, 'Gegenprobe: was im Text steht, reicht nicht zum Ausführen');
+  const g3 = await KANAL.fuehreAus(K(), 'tools/call', sc.naechster_aufruf);
+  ok(!g3.isError && !g3.structuredContent.bestaetigung_noetig && AUFRUFE.length === vorAuf + 1, 'naechster_aufruf aus structuredContent unverändert: ausgeführt');
   KANAL._zustandLeeren();
 }
 

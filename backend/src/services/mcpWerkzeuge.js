@@ -763,6 +763,9 @@ const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, L
 const UEBERSCHREIBT = { felder_aendern: true, vorgaben_setzen: true };
 require('./mcp/weitere').registrieren(EIGENE, AUSGELASSEN);   /* v6000 · Lücken der Funktionsmatrix, felder_aendern mit Schutz vor Überschreiben (services/mcp/weitere.js) */
 require('./mcp/vorschlaege').registrieren(EIGENE);   /* v6070 · felder_fehlend und feld_vorschlag, nur belegte Ableitungen (services/mcp/vorschlaege.js) */
+require('./mcp/akquise').registrieren(EIGENE);   /* v6080 · Akquise: Exposé einlesen, ablegen, Quick-Check, anlegen (services/mcp/akquise.js) */
+require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Suchaufträge, Treffer, Übernahme (services/mcp/immometrica.js) */
+require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
 
 function _schema(w) {
   const p = JSON.parse(JSON.stringify(w.parameter || { type: 'object', properties: {} }));

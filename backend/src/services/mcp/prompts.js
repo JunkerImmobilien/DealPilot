@@ -80,7 +80,28 @@ const PROMPTS = [
       + '1. Ruf portfolio_lesen auf, für die Rangliste objekte_rangliste.\n'
       + '2. Zeig Summe Kaufpreise, Mieten, Cashflow und DSCR des Bestands, dazu je Objekt Score mit Stufe.\n'
       + '3. Nenne die zwei schwächsten Objekte und je den größten Hebel (cashflow_hebel_portfolio, portfolio_potenzial).\n'
-      + '4. Wenn ich ein Diagramm will und es ein Werkzeug dafür gibt, nutze es.\n' + REGELN }
+      + '4. Wenn ich ein Diagramm will und es ein Werkzeug dafür gibt, nutze es.\n' + REGELN },
+  /* v6080 · geführte Eingabe der App über den Connector (services/mcp/gefuehrt.js) */
+  { name: 'objekt_gefuehrt_erfassen', title: 'Objekt geführt erfassen',
+    description: 'Ein Objekt Frage für Frage erfassen wie mit der geführten Eingabe der App, bis Deal-Score und Kennzahlen stehen.',
+    arguments: [{ name: 'objekt', description: 'vorhandenes Objekt (Anschrift oder Objektnummer), ohne Angabe ein neues', required: false }],
+    text: (a) => (a.objekt ? 'Lass uns die Lücken von ' + a.objekt + ' schließen.' : 'Lass uns ein neues Objekt Schritt für Schritt erfassen.') + '\n\nAblauf:\n'
+      + (a.objekt ? '1. Finde das Objekt mit objekte_liste und nimm seine id.\n' : '1. Ohne id beginnen.\n')
+      + '2. Ruf objekt_gefuehrt auf und stell mir die Fragen des Schritts mit Einheit und erlaubten Werten. Rate nichts, nimm nichts an.\n'
+      + '3. Meine Antworten gibst du mit antworten zurück' + (a.objekt ? '' : ' (immer ALLE bisherigen, solange es noch kein Objekt gibt)') + '. Weiß ich etwas nicht, nimm den Schritt in ueberspringen auf.\n'
+      + '4. Kommt eine Rückfrage zum Speichern, zeig mir alt und neu und sende den nächsten Aufruf erst nach meinem Ja.\n'
+      + (gibt('feld_vorschlag') ? '5. Will ich einen Vorschlag für ein Feld, nimm feld_vorschlag (nur belegte Ableitungen).\n' : '')
+      + '6. Sind die Pflichtschritte erfasst, zeig die Kennzahlen mit Deal-Score und Stufe und frag, ob wir weitermachen.\n' + REGELN },
+  /* v6080 · Akquise: Exposé prüfen (services/mcp/akquise.js) */
+  { name: 'akquise_expose_pruefen', title: 'Akquise-Exposé prüfen',
+    description: 'Ein Exposé einlesen, im Ordner Akquise ablegen, kostenlos per Quick-Check rechnen und auf Wunsch als Objekt anlegen.',
+    arguments: [{ name: 'expose', description: 'Text des Exposés (wenn keine Datei vorliegt)', required: false }],
+    text: (a) => 'Prüfe dieses Exposé für meine Akquise' + (a.expose ? ':\n\n' + a.expose + '\n\n' : '.\n\n') + 'Ablauf:\n'
+      + '1. Ruf akquise_expose auf' + (a.expose ? ' mit text (wörtlich)' : ' mit der Datei (Adresse oder Base64) bzw. dem Text') + '.\n'
+      + '2. Zeig Eckdaten, Quick-Check mit Deal-Score und Stufe und die fehlenden Angaben. Nichts schätzen.\n'
+      + '3. Gibt es die Anschrift schon als Objekt, sag es mit der Objektnummer und leg kein neues an.\n'
+      + '4. Frag, ob ich es als Objekt anlegen will (akquise_anlegen, Rückfrage, erst nach meinem Ja) und ob ich eine Marktpreisindikation will '
+      + '(marktpreis_ohne_objekt nennt den Preis, abgerufen erst nach meinem Ja).\n' + REGELN }
 ];
 
 function liste() {
@@ -102,7 +123,8 @@ function holen(name, args) {
 /** Werkzeugnamen, die in den Prompt-Texten vorkommen (für den Prüfer) */
 const ERWAEHNT = ['schnellcheck', 'objekt_anlegen', 'was_waere_wenn', 'steuer_checkliste', 'steuer_je_jahr', 'belege_liste', 'objekte_liste',
   'objekt_unterlagen', 'dokument_lesen', 'integration_einrichten', 'integrationen_status', 'marktmiete', 'potenzial_lesen', 'portfolio_lesen',
-  'objekte_rangliste', 'cashflow_hebel_portfolio', 'portfolio_potenzial', 'einlesen_stand', 'jahresabschluss_festschreiben'];
+  'objekte_rangliste', 'cashflow_hebel_portfolio', 'portfolio_potenzial', 'einlesen_stand', 'jahresabschluss_festschreiben',
+  'objekt_gefuehrt', 'akquise_expose', 'akquise_anlegen', 'marktpreis_ohne_objekt'];
 const OPTIONAL = ['unterlagen_hochladen', 'mietspiegel', 'jahresabschluss', 'steuer_verlauf'];
 
 module.exports = { liste, holen, PROMPTS, ERWAEHNT, OPTIONAL, _setzeFinde };

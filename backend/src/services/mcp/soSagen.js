@@ -213,6 +213,50 @@ const BILDEN = {
     return null;   /* mit Stufe: die Rückfrage (frage) */
   },
 
+  /* v6080 · Akquise, ImmoMetrica, geführte Eingabe */
+  akquise_expose(e) {
+    if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 2) : null;
+    const k = e.eckdaten || {}, q = e.quickcheck || {};
+    const s1 = 'Das Exposé ' + (k.adresse ? 'für ' + k.adresse + ' ' : '') + 'ist eingelesen' + (e.datei && e.datei.ablage === 'abgelegt' ? ' und im Ordner Akquise abgelegt' : '');
+    const s2 = q.gerechnet
+      ? (q.score != null ? 'Der Quick-Check ergibt einen Deal-Score von ' + q.score + (q.stufe ? ', Stufe ' + _stufe(q.stufe) : '') : 'Der Quick-Check ist gerechnet, für den Deal-Score fehlen noch Angaben')
+        + (_zahl(q.bruttomietrendite_pct) != null ? ', Bruttomietrendite ' + _komma(q.bruttomietrendite_pct, 2) + ' Prozent' : '')
+      : (e.fehlende_angaben && e.fehlende_angaben.length ? 'Für den Quick-Check fehlt ' + e.fehlende_angaben.slice(0, 2).map((f) => f.wort).join(' und ') : null);
+    const s3 = e.dublette && e.dublette.objekte && e.dublette.objekte.length
+      ? 'Die Anschrift gibt es schon als Objekt' + (e.dublette.objekte[0].objektnummer ? ' ' + e.dublette.objekte[0].objektnummer : '')
+      : (e.bestaetigung_noetig && e.frage ? _frage(e.frage) : 'Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?');
+    return _saetze([s1, s2, s3]);
+  },
+  akquise_anlegen(e) {
+    if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 2) : null;
+    return _saetze(['Ich habe das Objekt ' + (e.neu_angelegt ? 'im Status In Prüfung angelegt' : 'ergänzt') + ' und das Exposé dort abgelegt']);
+  },
+  immometrica_treffer(e) {
+    if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 1) : null;
+    if (Array.isArray(e.suchauftraege)) {
+      const ev = (e.ereignisse || []).length;
+      return _saetze(['Du hast ' + e.suchauftraege.length + (e.suchauftraege.length === 1 ? ' Suchauftrag' : ' Suchaufträge') + ' bei ImmoMetrica',
+        ev ? 'In den letzten 14 Tagen gab es ' + ev + (ev === 1 ? ' Meldung' : ' Meldungen') + ' wie neue Angebote oder gesenkte Preise' : null]);
+    }
+    const L = Array.isArray(e.treffer) ? e.treffer : [];
+    if (!L.length) return 'In dieser Suche gibt es gerade keine Angebote.';
+    const b = L.filter((t) => _zahl(t.bruttorendite_pct) != null).sort((x, y) => y.bruttorendite_pct - x.bruttorendite_pct)[0];
+    return _saetze(['Die Suche hat ' + (e.insgesamt != null ? e.insgesamt : L.length) + ' Angebote',
+      b ? 'Die höchste Bruttorendite hat ' + (b.adresse || b.titel || 'ein Angebot') + ' mit ' + _komma(b.bruttorendite_pct, 2) + ' Prozent bei ' + _euro(b.kaufpreis_eur) : null]);
+  },
+  immometrica_uebernehmen(e) {
+    if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 1) : null;
+    return _saetze(['Ich habe das Angebot ' + ((e.angebot && (e.angebot.adresse || e.angebot.titel)) || '') + ' als Objekt im Status In Prüfung angelegt']);
+  },
+  objekt_gefuehrt(e) {
+    if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 1) : null;
+    const k = e.kennzahlen || {};
+    const s1 = e.pflicht_erfasst && k.gerechnet && k.score != null ? 'Die Pflichtangaben sind erfasst, der Deal-Score liegt bei ' + k.score + (k.stufe ? ', Stufe ' + _stufe(k.stufe) : '') : null;
+    const s2 = e.schritt ? sprechbar(e.schritt.frage) : 'Alle Schritte sind beantwortet';
+    const s3 = e.bestaetigung_noetig && e.frage ? _frage(e.frage) : null;
+    return _saetze([s1, s3, s2]);
+  },
+
   marktbericht_abrufen(e) {
     if (e.ok !== true) return null;
     const z = e.zahlen || {};
@@ -230,12 +274,15 @@ const BILDEN = {
  * so_sagen und Zählung ins Ergebnis. Gibt eine flache Kopie zurück, das Original bleibt unberührt.
  * Ein vorhandenes so_sagen der Bot-Werkzeuge (Anweisungen ans Modell) wird für diese Werkzeuge ersetzt.
  */
+const KOMBI = { akquise_expose: true, objekt_gefuehrt: true };
 function ergaenzen(name, erg) {
   if (!erg || typeof erg !== 'object' || Array.isArray(erg)) return erg;
   const e = Object.assign({}, erg);
   let s = null;
   try {
-    if (e.bestaetigung_noetig && e.frage) s = _frage(e.frage);
+    /* v6080 · bei Akquise und geführter Eingabe gehört die Rückfrage in den Satz, ersetzt ihn aber nicht */
+    if (KOMBI[name] && BILDEN[name]) s = BILDEN[name](e);
+    else if (e.bestaetigung_noetig && e.frage) s = _frage(e.frage);
     else if (BILDEN[name]) s = BILDEN[name](e);
   } catch (x) { s = null; }
   if (s) e.so_sagen = s;
@@ -274,6 +321,13 @@ const LISTEN = {
         offen: (o.punkte || []).filter((p) => p.stand === 'fehlt').map((p) => p.punkt).slice(0, 6) })) };
   }
 };
+/* v6080 · Wunsch Makler-Hub 04.12.2026: der Einmal-Token gehört nicht in den Text, den ein Sprachmodell liest. Im knappen Text
+   steht naechster_aufruf nur als Werkzeugname plus „Bestätigung nötig“. Hub und Alexa lesen den vollständigen naechster_aufruf
+   (mit bestaetigung) aus structuredContent (alexaSkill.js merkt ihn sich dort), der Claude-Kanal /mcp nutzt kurz() nicht. */
+function _ohneToken(n) {
+  if (!n || typeof n !== 'object') return n;
+  return { name: n.name, bestaetigung_noetig: true, vollstaendig_in: 'structuredContent' };
+}
 function _ohneLeer(o) { Object.keys(o).forEach((k) => { if (o[k] == null || o[k] === '') delete o[k]; }); return o; }
 
 function _schlank(x, tiefe, lim) {
@@ -289,7 +343,7 @@ function _schlank(x, tiefe, lim) {
   Object.keys(x).forEach((k) => {
     if (tiefe === 0 && WEG[k]) return;
     if (tiefe === 0 && k === 'hinweis' && !fehlerFall) return;
-    if (k === 'naechster_aufruf') { o[k] = x[k]; return; }   /* unverändert, sonst geht die Bestätigung nicht */
+    if (k === 'naechster_aufruf') { o[k] = _ohneToken(x[k]); return; }   /* v6080 · nur Name, nie der Token (der steht in structuredContent) */
     const v = _schlank(x[k], tiefe + 1, lim);
     if (v !== undefined && v !== null) o[k] = v;
   });
@@ -331,7 +385,7 @@ function kurz(name, erg, max) {
   const kopf = erg.so_sagen ? 'so_sagen: ' + erg.so_sagen + '\n\n' : '';
   let obj = LISTEN[name] ? LISTEN[name](erg) : null;
   if (obj) {
-    ['bestaetigung_noetig', 'frage', 'naechster_aufruf', 'gueltig_bis', 'hinweis_kanal'].forEach((k) => { if (erg[k] !== undefined) obj[k] = erg[k]; });
+    ['bestaetigung_noetig', 'frage', 'naechster_aufruf', 'gueltig_bis', 'hinweis_kanal'].forEach((k) => { if (erg[k] !== undefined) obj[k] = k === 'naechster_aufruf' ? _ohneToken(erg[k]) : erg[k]; });
     obj = _ohneLeer(obj);
   } else {
     obj = _schlank(erg, 0, { s: 400, a: 12 });

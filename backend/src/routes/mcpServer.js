@@ -42,7 +42,12 @@ router.use(['/mcp', '/oauth2', '/.well-known'], function (req, res, next) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   next();
 });
-router.use(['/mcp', '/oauth2'], express.json({ limit: '1mb' }), express.urlencoded({ extended: false, limit: '64kb' }));
+/* v6080 · akquise_expose nimmt eine Datei als Base64 bis 20 MB: /mcp mit Bearer-Kopf bis 30 MB, ohne Anmeldung bleibt es bei 1 MB
+   (geprüft wird der Zugang danach wie bisher). */
+const JSON_KLEIN = express.json({ limit: '1mb' }), JSON_GROSS = express.json({ limit: '30mb' });
+router.use('/mcp', function (req, res, next) { return (/^Bearer\s+\S{20,}/i.test(String(req.get('authorization') || '')) ? JSON_GROSS : JSON_KLEIN)(req, res, next); });
+router.use('/oauth2', JSON_KLEIN);
+router.use(['/mcp', '/oauth2'], express.urlencoded({ extended: false, limit: '64kb' }));
 
 function basis(req) {
   const host = String(req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();

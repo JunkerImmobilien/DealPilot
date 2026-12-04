@@ -1,6 +1,6 @@
 # Hub → DealPilot: der Hub-Assistent nutzt die DealPilot-Werkzeuge
 
-Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
+Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung), v6080 (Akquise, ImmoMetrica, geführte Eingabe, Token nicht im Text) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
 (der Hub-Assistent für Siri, Telegram und WhatsApp). Die Gegenrichtung (DealPilot ruft den Hub, Werkzeuge `hub_…` im
 Claude-Connector) steht in `Dateien/MCP/BERICHT-v5900.md` und bleibt unverändert. Ändert eine Seite etwas an diesem
 Vertrag, erst hier ändern.
@@ -38,7 +38,7 @@ nimmt sonst nichts an, kein zweiter Pfad, keine Abfrageparameter.
 | `method` | `tools/list` oder `tools/call` (sonst 400) |
 | `params` | bei `tools/call`: `{ "name": "<werkzeug>", "arguments": { … } }`, bei `tools/list`: `{}` |
 
-Höchstens 1 MB Rumpf. Bedingung: das Konto hat eine **aktive Hub-Verknüpfung** (`hub_verbindungen`, nicht getrennt),
+Höchstens 1 MB Rumpf, seit v6080 bis **30 MB**, wenn `X-DP-Zeit` im Zeitfenster und `X-DP-Signatur` als 64 Hex-Zeichen mitkommen (für `akquise_expose` mit `datei_base64`, Abschnitt 9). Bedingung: das Konto hat eine **aktive Hub-Verknüpfung** (`hub_verbindungen`, nicht getrennt),
 ist aktiv und hat die E-Mail bestätigt.
 
 ## 3. Antworten
@@ -104,7 +104,10 @@ so_sagen: Du hast 40 Objekte, 27 im Bestand, 10 in Prüfung und 3 verloren. …
   `<liste>_weitere` (Zahl) mit `vollstaendig_in: "structuredContent"`. Die Zählung steht immer drin.
 - Übrige Werkzeuge: ohne Hinweise an das Modell und ohne große Blöcke (`daten`, `rumpf`, `bericht_text`, `begriffe`),
   lange Texte und Listen gekürzt. Bei `ok: false`, `nicht_ausgefuehrt` oder `gesperrt` bleibt `hinweis` drin.
-- `bestaetigung_noetig`, `frage`, `naechster_aufruf` (unverändert, mit Token) und `gueltig_bis` bleiben drin.
+- `bestaetigung_noetig`, `frage` und `gueltig_bis` bleiben drin. **Seit v6080 (Wunsch Hub 04.12.2026) steht `naechster_aufruf` im Text nur noch als
+  `{"name": "<werkzeug>", "bestaetigung_noetig": true, "vollstaendig_in": "structuredContent"}`, ohne Argumente und ohne Token**, auch in
+  verschachtelten Feldern (`anlegen`, `speichern`). Den vollständigen `naechster_aufruf` mit `bestaetigung` liest der Hub aus
+  `structuredContent` (Alexa ebenso, `alexaSkill.js` merkt ihn sich dort). Geprüft: `hub-dp-pruefen` („Token nicht im content-Text, aber in structuredContent“).
 - Die Markdown-Fassung (bei `mietspiegel` und den Ansichten) geht über diesen Weg nicht mehr mit.
 - **Das volle Ergebnis steht unverändert in `structuredContent`.** Im Claude-Connector (`/mcp`) bleibt der Text wie
   bisher, dort kommen nur `so_sagen` und die Zählung dazu.
@@ -240,3 +243,97 @@ gibt es nicht mehr: alter und neuer Wert stehen schon in `vorschau.ergebnis` der
    (`docker compose -f docker-compose.prod.yml up -d --force-recreate backend`).
 2. Im Hub `DEALPILOT_HUB_MCP_URL` nur setzen, wenn nicht Produktion (Staging-Adresse oben).
 3. Ohne `DP_HUB_SECRET` antwortet DealPilot mit 503, nichts sonst ändert sich.
+
+## 9. Akquise, ImmoMetrica und geführte Eingabe (seit v6080, 04.12.2026)
+
+Anlass: Marcel 04.12.2026, Akquise-Ablauf. Der Hub liest Postfach, Kalender und Drive und gibt Exposés an DealPilot. DealPilot
+liest aus, legt ab, rechnet kostenlos und legt erst nach dem Ja an. Alle Werkzeuge laufen über denselben Weg wie in Abschnitt 2
+bis 5 (Rechte, Schema-Prüfung, Bestätigung mit Einmal-Token, `so_sagen`, knappe Fassung).
+
+### 9a. `akquise_expose` (`_meta.stufe: "lesen"`, Plan-Merkmal `mcp_lesen`)
+
+Genau **einer** der drei Datei-Wege:
+
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `datei_url` | string, bis 2.000 Zeichen | kurzlebige Adresse des Hubs, z. B. `https://makler-hub.junker-immobilien.io/api/v1/dateiabholung/<einmal-token>` (15 min, einmal abrufbar, ohne Anmeldung) |
+| `datei_base64` | string, bis 28.000.000 Zeichen | die Datei als Base64 (auch `data:…;base64,` und base64url), höchstens 20 MB nach dem Dekodieren |
+| `text` | string, bis 60.000 Zeichen | Text des Exposés (z. B. Mail-Text ohne Anhang) |
+| `dateiname` | string, bis 200 | Dateiname mit Endung (Endung bestimmt den Typ, wenn `mime` fehlt) |
+| `groesse` | integer ≥ 1 | Größe in Byte, wird **vor** dem Abruf geprüft (über 20 MB: nicht abgerufen) |
+| `mime` | string | `application/pdf`, `image/jpeg`, `image/png` oder `image/webp` |
+| `quelle` | string, bis 80 | z. B. `Akquise-Postfach`, `Drive` |
+| `vorgang_ref` | string, bis 120 | Kennung im Hub (Mail-Id o. ä.), wird am Vorgang gemerkt |
+| `objekt_anlegen` | boolean | `true`: die Rückfrage zum Anlegen kommt gleich mit (siehe unten), angelegt wird trotzdem erst nach dem Ja |
+
+`download_url` wird als älterer Name von `datei_url` ebenfalls angenommen.
+
+**Abruf von `datei_url` (SSRF-Schutz):** nur `https`, nur Port 443, keine Zugangsdaten in der Adresse, keine IP-Adressen. Host muss
+auf der Liste stehen: der Host aus `MAKLERHUB_MCP_URL` (falls gesetzt) plus `AKQUISE_URL_HOSTS` (Komma-Liste, Vorgabe
+`makler-hub.junker-immobilien.io`). Jede aufgelöste IP-Adresse muss öffentlich sein (geprüft beim Verbinden, keine internen Netze,
+auch nicht über DNS). **Keine Weiterleitung** (3xx = Fehler). Größe: `groesse` vorab, `Content-Length` und beim Lesen hart 20 MB.
+Zeitlimit 30 Sekunden. **Genau ein Versuch**: schlägt der Abruf fehl, kommt `ok: false`, `abruf_fehlgeschlagen: true`, `code`
+(`STATUS`, `WEITERLEITUNG`, `GROESSE`, `ZEIT`, `SSRF`, `ABRUF`) und `hinweis`. Der Hub erzeugt dann eine neue Adresse.
+
+Dateien: PDF (Kopf `%PDF-`), JPG, PNG, WEBP wie die Ablage. Gescannte PDFs und Fotos liest DealPilot per Texterkennung.
+
+**Antwort (`structuredContent`):**
+
+| Feld | Inhalt |
+|---|---|
+| `ok` | true, wenn gelesen |
+| `vorgang` | UUID des Einlese-Vorgangs (für `akquise_anlegen`) |
+| `quelle`, `vorgang_ref` | wie übergeben |
+| `datei` | `{ name, groesse, mime, ablage: "abgelegt" \| "dublette" \| "nicht_abgelegt" \| "keine_datei", ordner: "Akquise", datei_id, gleiche_datei_schon_abgelegt? }` |
+| `art`, `gelesen`, `grund?`, `texterkennung?` | erkannte Dokumentart, ob ausgelesen |
+| `anweisungsverdacht`, `anweisungsverdacht_hinweis` | `true`, wenn im Dokument Sätze an eine KI stehen. Sie wurden nicht befolgt |
+| `eckdaten` | `{ adresse, objektart, kaufpreis_eur, nettokaltmiete_monat_eur, wohnflaeche_m2, baujahr, grundstueck_m2, einheiten, energieklasse, maklerprovision_pct, hausgeld_monat_laut_expose? }`, `null`, wo nichts im Dokument stand |
+| `felder` | je Feld Wert, Datei und Seite (wie `einlesen_stand`) |
+| `quickcheck` | `{ gerechnet, kostenlos, gespeichert: false, bruttomietrendite_pct, cashflow_vor_steuer_monat, …, score, stufe, fehlt_fuer_score?, annahmen }` aus dem Werkzeug `schnellcheck` (dieselben Kerne wie die App), oder `{ gerechnet: false, grund }` |
+| `fehlende_angaben` | `[{ feld, wort, wofuer }]`, z. B. Nettokaltmiete, nicht umlagefähige Kosten (Deal-Score), PLZ. Nie angenommen |
+| `dublette?` | `{ objekte: [{ id, objektnummer, adresse, status }], hinweis }`: die Anschrift gibt es schon als Objekt, dann wird kein neues vorgeschlagen |
+| `link` | Link in DealPilot (an das Konto gebunden) |
+| `naechste_aufrufe` | Liste `{ zweck, name, arguments, hinweis }`: 1. `akquise_anlegen` `{ vorgang }` (bei Dublette `{ vorgang, ziel: <id> }`), 2. `marktpreis_ohne_objekt` mit Anschrift, Art, Fläche, Baujahr (Preisansage kostenlos, Abruf nur mit Token), 3. bei fehlenden Angaben `schnellcheck` mit den Eckdaten |
+| `anlegen?` | nur mit `objekt_anlegen: true`: `{ bestaetigung_noetig, frage, vorschau, naechster_aufruf, gueltig_bis }` bzw. `{ moeglich: false, hinweis }` ohne `mcp_schreiben` |
+| `bestaetigung_noetig`, `frage`, `naechster_aufruf`, `gueltig_bis` | mit `objekt_anlegen: true` auch oben, damit der „Entwurf und Ja“-Ablauf greift |
+| `so_sagen` | z. B. „Das Exposé für Musterweg 7, 12345 Beispielstadt ist eingelesen und im Ordner Akquise abgelegt. Der Quick-Check ist gerechnet, für den Deal-Score fehlen noch Angaben, Bruttomietrendite 4,02 Prozent. Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?“ |
+
+Fehler ohne Ausführung: `ok: false`, `nicht_ausgefuehrt: true`, `abgewiesen` (`datei_url`, `groesse`, `datei_base64`, `datei`) und `hinweis`.
+
+### 9b. `akquise_anlegen` (`_meta.stufe: "schreiben"`, `mcp_schreiben`)
+
+`{ vorgang, ziel?: "neu" | <Objekt-UUID>, gleiche_anschrift_ok?: boolean }`. Erster Aufruf: Rückfrage wie Abschnitt 5a, `vorschau.ergebnis`
+mit `wuerde_schreiben` (Feld, Wert, `ueberschreibt`), `nicht_ueberschrieben`, `ablage`. Nach dem Ja: Objekt im Status **In Prüfung**
+(nicht gewonnen, nicht verloren) bzw. Werte im vorhandenen Objekt (belegte Felder nie still), das Exposé wandert aus dem Ordner
+Akquise an das Objekt, Kennzahlen neu gerechnet. Antwort `{ ok, objekt_id, neu_angelegt, status, uebernommen, abgelegt, kennzahlen_neu, link }`.
+Gibt es die Anschrift schon, kommt **kein** Token, sondern `dublette` mit Objektnummer.
+
+### 9c. ImmoMetrica
+
+| Werkzeug | Stufe | Eingabe | liefert |
+|---|---|---|---|
+| `immometrica_treffer` | lesen | ohne `suche_id` | `suchauftraege [{ suche_id, name, treffer }]`, `ereignisse` der letzten 14 Tage (neu, preis_gesenkt, unter_zielpreis, offline, wieder_online) aus der Datenbank, ohne Abruf |
+| | | `{ suche_id, seite?, neuer_als_id?, sortieren?: "rendite"\|"eingang", max? }` | `treffer [{ angebot_id, titel, adresse, objektart, kaufpreis_eur, wohnflaeche_m2, zimmer, baujahr, kaltmiete_monat_eur, kaufpreis_je_m2_eur, bruttorendite_pct, vermietet, online_seit, online, link_angebot, link_anfrage, in_dealpilot? { id, objektnummer } }]`, `insgesamt`, `weitere_seite`, `kontingent { limit, genutzt }` |
+| `immometrica_uebernehmen` | schreiben | `{ suche_id, angebot_id, gleiche_anschrift_ok? }` | Rückfrage mit `vorschau.ergebnis { angebot, wuerde_anlegen, status_neu: "In Prüfung", quickcheck }`, nach dem Ja `{ ok, objekt_id, objektnummer, status, uebernommen, link }` |
+
+- **Anfrage-Link:** ImmoMetrica liefert keine Kontaktdaten und keinen eigenen Anfrage-Link. `link_anfrage` ist deshalb der Link zum
+  Inserat (`link_angebot`), dort stellt der Nutzer die Anfrage. Portalnamen gehen nicht nach außen.
+- Kontingent: ImmoMetrica zählt jedes neu gesehene Angebot je Monat (Tarif 600). Die Suchliste und die Ereignisse kosten nichts.
+- Ohne hinterlegten ImmoMetrica-Schlüssel: `ok: false`, `kein_zugang: true`, `naechster_aufruf_vorschlag { name: "integration_einrichten", arguments: { art: "immometrica" } }`.
+- Übernommene Angebote tragen die Verknüpfung (`_immometrica_id`), der Abgleich meldet dann Preisänderungen am Objekt. Ein schon
+  übernommenes Angebot oder eine vorhandene Anschrift wird nicht doppelt angelegt (`schon_in_dealpilot` bzw. `dublette`).
+
+### 9d. `objekt_gefuehrt` (lesen)
+
+Die geführte Eingabe der App Schritt für Schritt: `{ id?, antworten?: { feld: wert }, ueberspringen?: [schritt], schritt?, jetzt_anlegen? }`.
+Antwort: `schritt { schritt, etappe, etappe_name, pflicht, frage, fragen [{ feld, bezeichnung, einheit, erlaubte_werte?, hilfe?, steht_auf?, vorgabe_aus_profil?, vorschlag? }] }`,
+`fortschritt`, `pflicht_erfasst`, `abgewiesen`, `angenommen`, bei neuem Objekt `gesammelt` (beim nächsten Aufruf ALLE wieder mitschicken),
+`speichern` mit der Rückfrage (`felder_aendern` je Block bzw. `objekt_anlegen` am Ende), `kennzahlen` mit Deal-Score. Schreibt selbst nie.
+
+### 9e. Für den Hub-Assistenten
+
+1. Exposé im Postfach erkannt → `akquise_expose` mit `datei_url`, `dateiname`, `groesse`, `mime`, `quelle`, `vorgang_ref` (oder `text`).
+2. `so_sagen` als Aufgabe bzw. Nachricht nennen („eingelesen, Quick-Check …, anlegen oder Marktpreisindikation?“).
+3. „Anlegen“ → `akquise_anlegen` `{ vorgang }` → Rückfrage zeigen → nach dem Ja `naechster_aufruf` aus `structuredContent`.
+4. „Marktwert“ → `marktpreis_ohne_objekt` mit den `arguments` aus `naechste_aufrufe` → Preis nennen → nach dem Ja `naechster_aufruf`.
+5. Die Dateien des Hubs (Drive-Ordner Akquise) bleiben beim Hub. In DealPilot liegt das Original im Ordner Akquise der Ablage.
