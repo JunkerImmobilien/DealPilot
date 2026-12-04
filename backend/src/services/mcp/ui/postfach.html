@@ -106,7 +106,17 @@ button.klein:hover{color:var(--tx)}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function hat(k) { return !!(stand.e && stand.e.aktionen && stand.e.aktionen[k]); }
   function mailVon(id) { return ((stand.e && stand.e.mails) || []).filter(function (m) { return m.id === id; })[0] || null; }
-  function datumText(x) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(x || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(x || ''); }
+  /* v6140c · Zeitpunkte mit Zone (UTC des Hubs) in Berliner Zeit */
+  function datumText(x) {
+    var s = String(x || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}(:?\d{2})?)$/i.test(s)) {
+      var d = new Date(s.replace(' ', 'T'));
+      if (isFinite(d.getTime())) { try { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (q) { p[q.type] = q.value; }); return p.day + '.' + p.month + '.' + p.year + ' ' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute; } catch (e) {} }
+    }
+    return datumTextRoh(x);
+  }
+  function datumTextRoh(x) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(x || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(x || ''); }
   function vonText(v) { return !v ? '' : typeof v === 'string' ? v : (v.name && v.email ? v.name + ' <' + v.email + '>' : (v.name || v.email || '')); }
   function anhangListe(a) { return (Array.isArray(a) ? a : []).map(function (x) { return typeof x === 'string' ? { name: x } : x; }); }
   function exposeTauglich(m) { return !!m && (m.art === 'expose' || m.ist_expose || anhangListe(m.anhaenge).length > 0); }

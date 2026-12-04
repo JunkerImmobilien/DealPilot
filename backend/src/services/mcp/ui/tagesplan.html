@@ -77,8 +77,13 @@ button.weg:hover{border-color:var(--rot);color:var(--rot)}
 .aufgabe.erledigt .tt{text-decoration:line-through;color:var(--tx2)}
 .aufgabe.ueberfaellig{box-shadow:inset 3px 0 0 var(--rot);padding-left:6px}
 .bereich{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--fb,#8a6fb5)}
-details.erledigt>summary{cursor:pointer;list-style:none}
-details.erledigt>summary::-webkit-details-marker{display:none}
+details.erledigt>summary,details.preis>summary{cursor:pointer;list-style:none}
+details.erledigt>summary::-webkit-details-marker,details.preis>summary::-webkit-details-marker{display:none}
+/* v6140c · Preissenkungen aus ImmoMetrica als eine zuklappbare Gruppe */
+details.preis{border:1px solid var(--rand);border-radius:10px;padding:4px 10px 6px;margin-top:12px;background:var(--fl2)}
+details.preis>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:4px 0}
+details.preis .preis-kopf{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0 6px}
+details.preis .aufgabe{border-top-color:var(--rand)}
 /* Meldung und Fenster */
 #meldung{position:sticky;top:0;z-index:5}
 .meldung{border:1px solid var(--rand);background:var(--fl2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
@@ -107,7 +112,7 @@ details.erledigt>summary::-webkit-details-marker{display:none}
 (function () {
   'use strict';
   var host = { id: 0, offen: {}, bereit: false };
-  var stand = { e: null, tag: null, fenster: null, ziehen: null };
+  var stand = { e: null, tag: null, fenster: null, ziehen: null, preisAuf: false };
   var FARBEN = ['#3d6fa8', '#8a6fb5', '#2f8f8a', '#b07a3c', '#6b8f3a', '#a0566e', '#4f7fa0', '#8b7350'];
   var GRUPPEN = [['ueberfaellig', 'Überfällig'], ['heute', 'Heute'], ['morgen', 'Morgen'], ['spaeter', 'Später']];
   var STATUS = { erledigt: ['erledigt', 'ok'], nicht: ['nicht stattgefunden', 'aus'], verschoben: ['verschoben', 'aus'], abgesagt: ['abgesagt', 'aus'] };
@@ -134,7 +139,8 @@ details.erledigt>summary::-webkit-details-marker{display:none}
       + '<div class="nav"><button data-tag="-1" aria-label="Vortag">‹</button>' + (e.ist_heute ? '' : '<button data-tag="0">Heute</button>')
       + '<button data-tag="1" aria-label="Folgetag">›</button><button data-neu="1">Neu laden</button></div></div>'
       + '<div class="sagen">' + esc(e.so_sagen || '') + '</div>'
-      + '<div class="chips"><span class="chip"><b>' + (A.termine_aktiv || 0) + '</b> Termine</span><span class="chip"><b>' + (A.aufgaben_offen || 0) + '</b> offene Aufgaben</span>'
+      + '<div class="chips"><span class="chip"><b>' + (A.termine_aktiv || 0) + '</b> Termine</span><span class="chip"><b>' + (A.aufgaben_sonst_offen != null ? A.aufgaben_sonst_offen : (A.aufgaben_offen || 0)) + '</b> offene Aufgaben</span>'
+      + (A.preissenkungen ? '<span class="chip"><b>' + A.preissenkungen + '</b> Preissenkungen</span>' : '')
       + (A.ueberfaellig ? '<span class="chip warn"><b>' + A.ueberfaellig + '</b> überfällig</span>' : '')
       + (A.ueberschneidungen ? '<span class="chip warn"><b>' + A.ueberschneidungen + '</b> Termine überschneiden sich</span>' : '') + '</div>'
       + '<div class="spalten">' + termineHtml(e) + aufgabenHtml(e) + '</div>';
@@ -188,14 +194,22 @@ details.erledigt>summary::-webkit-details-marker{display:none}
   }
 
   function aufgabenHtml(e) {
-    var a = e.aufgaben || [], g = e.gruppen || {};
-    var h = '<section class="karte" aria-label="Aufgaben"><h2>Aufgaben <span class="n">' + (a.length - (g.erledigt || 0)) + ' offen</span></h2>';
+    var a = e.aufgaben || [], A = e.anzahl || {};
+    var preis = a.filter(function (x) { return x.preissenkung && x.gruppe !== 'erledigt'; });
+    var offen = a.filter(function (x) { return x.gruppe !== 'erledigt' && !x.preissenkung; }).length;
+    var h = '<section class="karte" aria-label="Aufgaben"><h2>Aufgaben <span class="n">' + offen + ' offen</span></h2>';
     GRUPPEN.forEach(function (gr) {
-      var liste = a.filter(function (x) { return x.gruppe === gr[0]; });
+      var liste = a.filter(function (x) { return x.gruppe === gr[0] && !x.preissenkung; });
       if (gr[0] === 'ueberfaellig' && !liste.length) return;
       h += '<div class="gruppe ' + gr[0] + '"><div class="ziel"' + (gr[0] !== 'ueberfaellig' ? ' data-zone="' + gr[0] + '"' : '') + '><span class="lab">' + gr[1] + ' <b>' + liste.length + '</b></span></div>'
         + (liste.length ? liste.map(aufgabeHtml).join('') : '<div class="leer">' + (gr[0] === 'spaeter' ? 'Nichts für später.' : 'Keine Aufgaben.') + '</div>') + '</div>';
     });
+    /* v6140c · Preissenkungen aus ImmoMetrica: eine Gruppe, zugeklappt, mit „alle erledigt“ nach Rückfrage */
+    if (preis.length) h += '<details class="preis gruppe"' + (stand.preisAuf ? ' open' : '') + '><summary class="ziel"><span class="lab">Preissenkungen <b>' + preis.length + '</b> ▾</span>'
+      + '<span class="meta">aus ImmoMetrica</span></summary>'
+      + '<div class="preis-kopf"><span class="meta">Preisänderungen beobachteter Angebote</span>'
+      + (hat('aufgabe_erledigt') ? knopf('data-alle="preis"', 'alle erledigt') : '') + '</div>'
+      + preis.map(aufgabeHtml).join('') + '</details>';
     var erl = a.filter(function (x) { return x.gruppe === 'erledigt'; });
     if (erl.length) h += '<details class="erledigt gruppe"><summary class="ziel"><span class="lab">Erledigt <b>' + erl.length + '</b> ▾</span></summary>' + erl.map(aufgabeHtml).join('') + '</details>';
     return h + '</section>';
@@ -301,10 +315,22 @@ details.erledigt>summary::-webkit-details-marker{display:none}
 
   /* v6160 · Termin des Hubs auf neue Zeit: frisch → hub_termin_verschieben {nr, start, ende?, grund?} → bei konflikte Rückfrage
      in der Ansicht → erst nach „Trotzdem verschieben“ noch einmal frisch und mit trotzdem:true → neu laden */
-  function uhr(x) { var m = /[T ](\d{2}):(\d{2})/.exec(String(x || '')); return m ? m[1] + ':' + m[2] : ''; }
+  /* v6140c · Zeitpunkte mit Zone (UTC des Hubs) in Berliner Zeit, ohne Zone wie geschrieben */
+  function berlinTeile(x) {
+    var s = String(x || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}(:?\d{2})?)$/i.test(s)) return null;
+    var d = new Date(s.replace(' ', 'T')); if (!isFinite(d.getTime())) return null;
+    try {
+      var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(d).forEach(function (q) { p[q.type] = q.value; });
+      return { tag: p.year + '-' + p.month + '-' + p.day, zeit: (p.hour === '24' ? '00' : p.hour) + ':' + p.minute };
+    } catch (e) { return null; }
+  }
+  function uhr(x) { var b = berlinTeile(x); if (b) return b.zeit; var m = /[T ](\d{2}):(\d{2})/.exec(String(x || '')); return m ? m[1] + ':' + m[2] : ''; }
+  function tagVon(x) { var b = berlinTeile(x); if (b) return b.tag; return /^\d{4}-\d{2}-\d{2}/.test(String(x || '')) ? String(x).slice(0, 10) : null; }
   function terminZeitFenster(id) {
     var x = eintrag('termin', id);
-    var datum = /^\d{4}-\d{2}-\d{2}/.test(String(x.start || '')) ? String(x.start).slice(0, 10) : stand.tag;
+    var datum = tagVon(x.start) || stand.tag;
     fenster('Termin verschieben', '<div class="meta">' + esc(x.titel) + (x.zeit_text ? ' · bisher ' + esc(x.zeit_text) : '') + '</div>'
       + feld('datum', 'Neues Datum', 'date', datum, ' required') + feld('von', 'Beginn', 'time', uhr(x.start) || '09:00', ' required')
       + feld('bis', 'Ende (freiwillig)', 'time', uhr(x.ende)) + feld('grund', 'Grund (freiwillig)', 'textarea', ''), 'Verschieben', function (w) {
@@ -369,10 +395,51 @@ details.erledigt>summary::-webkit-details-marker{display:none}
     }, function (e) { meldung((e && e.message) || 'Nicht ausgeführt.', true); });
   }
 
+  /* v6140c · alle Preissenkungen erledigt: Rückfrage hier, dann EINMAL die Liste neu (nr gilt für die letzte Liste, abhaken holt keine
+     neue Liste), je Aufgabe hub_aufgabe_erledigt {nr, erledigt:true} mit der nr aus dieser Liste, zum Schluss neu laden */
+  function alleErledigtFenster() {
+    var liste = (stand.e.aufgaben || []).filter(function (x) { return x.preissenkung && x.gruppe !== 'erledigt'; });
+    if (!liste.length) return meldung('Keine offenen Preissenkungen.');
+    fenster(liste.length === 1 ? 'Preissenkung erledigt?' : 'Alle ' + liste.length + ' Preissenkungen erledigt?',
+      '<div>Diese Meldungen aus ImmoMetrica werden im Hub abgehakt:</div><ul>'
+      + liste.slice(0, 8).map(function (x) { return '<li>' + esc(x.titel) + '</li>'; }).join('')
+      + (liste.length > 8 ? '<li>und ' + (liste.length - 8) + ' weitere</li>' : '') + '</ul>', 'Ja, alle erledigt', function () {
+      zu(); return alleErledigt(liste.map(function (x) { return x.id; }));
+    });
+  }
+  function alleErledigt(ids) {
+    var gut = 0, schlecht = 0, gesamt = ids.length;
+    meldung('Wird abgehakt … 0 von ' + gesamt);
+    return laden(stand.tag).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.hinweis) || 'Der Tagesplan ließ sich nicht laden.');
+      var nr = {}; (j.aufgaben || []).forEach(function (x) { if (x.id != null && x.gruppe !== 'erledigt') nr[x.id] = x.nr; });
+      var kette = Promise.resolve();
+      ids.forEach(function (id) {
+        kette = kette.then(function () {
+          if (!nr[id]) { schlecht++; return; }
+          return werkzeug(stand.e.aktionen.aufgabe_erledigt, { nr: nr[id], erledigt: true }).then(function (r) {
+            if (fehlerText(r)) schlecht++; else gut++;
+            meldung('Wird abgehakt … ' + (gut + schlecht) + ' von ' + gesamt);
+          });
+        });
+      });
+      return kette;
+    }).then(function () {
+      meldung(schlecht ? gut + ' von ' + gesamt + ' abgehakt, ' + schlecht + ' nicht (nicht mehr in der Liste oder abgelehnt).' : (gesamt === 1 ? 'Preissenkung abgehakt.' : 'Alle ' + gesamt + ' Preissenkungen abgehakt.'), !!schlecht);
+      return laden(stand.tag);
+    }, function (e) {
+      if (e && e.message && !/Zeitüberschreitung/.test(e.message) && !e.code) { meldung(e.message, true); return; }
+      meldung('Die Ansicht darf hier keine Werkzeuge aufrufen. Die Anfrage ging in den Chat.');
+      return nachricht('Hake im Hub alle ' + gesamt + ' Preissenkungen aus ImmoMetrica ab.').catch(function () {});
+    });
+  }
+
   /* ── Knöpfe ── */
+  document.addEventListener('toggle', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('preis')) { stand.preisAuf = ev.target.open; melden(); } }, true);
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
     if (b.getAttribute('data-zu')) { ev.preventDefault(); return zu(); }
+    if (b.getAttribute('data-alle') && stand.e) return alleErledigtFenster();
     if (b.getAttribute('data-datum')) { var inp = document.getElementById('f-faellig'); if (inp) inp.value = b.getAttribute('data-datum'); return; }
     if (b.getAttribute('data-chat')) return nachricht(b.getAttribute('data-chat')).catch(function () {});
     if (b.getAttribute('data-neu')) { meldung(''); return laden(stand.tag).catch(function () { meldung('Neu laden geht hier nicht.', true); }); }
@@ -388,8 +455,8 @@ details.erledigt>summary::-webkit-details-marker{display:none}
     if (akt === 'a-notiz') return fenster('Notiz zur Aufgabe', '<div class="meta">' + esc(x.titel) + '</div>' + feld('notiz', 'Notiz', 'textarea', x.notiz), 'Speichern', function (w) {
       zu(); return ausfuehren('aufgabe', id, 'aufgabe_aendern', function () { return { notiz: w.notiz }; }, 'Notiz gespeichert.', 'Setze die Notiz der Aufgabe „' + x.titel + '“: ' + w.notiz);
     });
-    if (akt === 'a-aendern') return fenster('Aufgabe ändern', feld('titel', 'Titel', 'text', x.titel) + feld('faellig', 'Fällig am', 'date', (x.faellig || '').slice(0, 10)), 'Speichern', function (w) {
-      var a = {}; if (w.titel && w.titel !== x.titel) a.titel = w.titel; if (w.faellig && w.faellig !== (x.faellig || '').slice(0, 10)) a.faellig = w.faellig;
+    if (akt === 'a-aendern') return fenster('Aufgabe ändern', feld('titel', 'Titel', 'text', x.titel) + feld('faellig', 'Fällig am', 'date', x.faellig_tag || (x.faellig || '').slice(0, 10)), 'Speichern', function (w) {
+      var a = {}; if (w.titel && w.titel !== x.titel) a.titel = w.titel; if (w.faellig && w.faellig !== (x.faellig_tag || (x.faellig || '').slice(0, 10))) a.faellig = w.faellig;
       if (!Object.keys(a).length) { zu(); return meldung('Nichts geändert.'); }
       zu(); return ausfuehren('aufgabe', id, 'aufgabe_aendern', function () { return JSON.parse(JSON.stringify(a)); }, 'Aufgabe geändert.', 'Ändere die Aufgabe „' + x.titel + '“: ' + JSON.stringify(a));
     });
@@ -437,7 +504,7 @@ details.erledigt>summary::-webkit-details-marker{display:none}
     if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); }
   }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Tagesplan', version: '6160' }, clientInfo: { name: 'DealPilot Tagesplan', version: '6160' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Tagesplan', version: '6140c' }, clientInfo: { name: 'DealPilot Tagesplan', version: '6140c' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });

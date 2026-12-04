@@ -159,7 +159,7 @@ const lPf = (await rpc('u-pf', 'tools/list')).tools;
 const pw = lPf.find((t) => t.name === 'postfach');
 ok(!!pw, 'verknüpfter Hub mit mails: postfach steht in tools/list');
 ok(pw && pw.annotations.readOnlyHint === true && pw.annotations.destructiveHint === false, 'postfach ist lesend');
-ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v6160.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
+ok(pw && pw._meta.ui.resourceUri === PF.UI_URI && PF.UI_URI === 'ui://dealpilot/postfach-v6140c.html', 'postfach trägt die Ansicht ' + PF.UI_URI);
 ok(pw && /Wann nehmen/.test(pw.description) && /Wann nicht/.test(pw.description) && pw.inputSchema.properties.stunden.maximum === 336, 'Beschreibung Wann nehmen/nicht, stunden bis 336');
 ok(!(await rpc('u-ohne', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub ohne mails: kein postfach');
 ok(!(await rpc('u-nv', 'tools/list')).tools.some((t) => t.name === 'postfach'), 'Hub nicht verknüpft: kein postfach');
@@ -167,6 +167,21 @@ const es = lPf.find((t) => t.name === 'hub_entwurf_senden');
 ok(es && es.inputSchema.properties.bestaetigung && es.annotations.destructiveHint === false, 'hub_entwurf_senden: Token-Feld im Schema, obwohl der Hub kein destructiveHint setzt (TOR_IMMER)');
 ok(!lPf.find((t) => t.name === 'hub_antwort_entwerfen').inputSchema.properties.bestaetigung, 'hub_antwort_entwerfen (sendet nicht) ohne Token-Feld');
 ok((await rpc('u-pf', 'resources/list')).resources.some((r) => r.uri === PF.UI_URI && /mcp-app/.test(r.mimeType)), 'resources/list führt die Ansicht');
+/* v6140c · wie tagesplan: Meta gleich der funktionierenden Ansicht, hub_mails nicht daneben, Mail-Datum in Berliner Zeit */
+{
+  const stb = lPf.find((t) => t.name === 'objekt_steckbrief');
+  const schl = (t) => JSON.stringify([Object.keys(t).sort(), Object.keys(t._meta || {}).sort(), Object.keys((t._meta && t._meta.ui) || {}).sort(), (t._meta && t._meta.ui && t._meta.ui.visibility) || null]);
+  ok(stb && pw && schl(stb) === schl(pw) && pw._meta['openai/outputTemplate'] === PF.UI_URI, 'v6140c: postfach im tools/list gleich gebaut wie objekt_steckbrief');
+  ok(!lPf.some((t) => t.name === 'hub_mails') && lPf.some((t) => t.name === 'hub_mail_lesen'), 'v6140c: hub_mails nicht neben postfach gelistet (hub_mail_lesen bleibt)');
+  const rM = await ruf('u-pf', 'hub_mails', { stunden: 72 });
+  ok(sc(rM) && sc(rM).art === 'postfach', 'v6140c: Aufruf hub_mails (ältere Liste) geht über postfach');
+  const rd = (await rpc('u-pf', 'resources/read', { uri: PF.UI_URI })).contents[0];
+  ok(rd && rd.mimeType === 'text/html;profile=mcp-app' && rd._meta.ui.csp && /<html/.test(rd.text), 'v6140c: resources/read liefert die Ansicht');
+  ok(PF.datumText('2026-12-04T08:05:00Z') === '04.12.2026 09:05' && PF.datumText('2026-07-04T08:05:00.000Z') === '04.07.2026 10:05' && PF.datumText('2026-12-04T09:05') === '04.12.2026 09:05',
+    'v6140c: Mail-Datum UTC in Berliner Zeit (Winter 09:05, Sommer 10:05), ohne Zone unverändert');
+  const vh = PF.uiHtml().match(/<script>([\s\S]*)<\/script>/)[1];
+  ok(/timeZone: 'Europe\/Berlin'/.test(vh), 'v6140c: Ansicht rechnet das Datum in Europe/Berlin um');
+}
 ok(HUB.ZEIT_JE_WERKZEUG.expose_an_dealpilot >= 60000, 'expose_an_dealpilot mit längerer Wartezeit (' + HUB.ZEIT_JE_WERKZEUG.expose_an_dealpilot / 1000 + ' s)');
 
 /* ── B · Ansicht ── */

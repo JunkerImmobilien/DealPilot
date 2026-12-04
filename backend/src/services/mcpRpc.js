@@ -100,6 +100,9 @@ function _anleitung(k, z) {
   if (k.hub.stand === 'ok' && k.hub.tools.length) {
     const lin = (k.hub.produkt.linien || []).map((l) => l.name).join(', ');
     s.push(hubName + (lin ? ' (' + lin + ')' : '') + ' über die Werkzeuge mit der Vorsilbe hub_');
+    /* v6140c · Tagesübersicht immer über tagesplan (mit Ansicht) */
+    if (tagesplan.eintrag(k.hub)) s.push('den Tagesplan (Termine und Aufgaben eines Tages, mit Ansicht) über das Werkzeug tagesplan, nicht über hub_termine oder hub_aufgaben');
+    if (postfach.eintrag(k.hub)) s.push('das Postfach (neueste Mails, mit Ansicht) über das Werkzeug postfach');
   }
   let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
   if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen mit einem DealPilot-Paket dazu (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
@@ -150,7 +153,10 @@ async function bearbeiten(msg, z, b) {
       const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
       const tp = tagesplan.eintrag(k.hub);   /* v6140 · nur mit verknüpftem Hub, der tagesliste anbietet */
       const pf = postfach.eintrag(k.hub);   /* v6160 · nur mit verknüpftem Hub, der mails anbietet */
-      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], pf ? [pf] : [], hub.fuerListe(k.hub)) } };
+      /* v6140c · hub_tagesliste nicht zusätzlich listen, wenn tagesplan da ist: Claude nahm am 04.12.2026 (Prod, mcp_protokoll 11:07:05)
+         hub_tagesliste, das keine Ansicht hat, und zeigte nur Text. tagesplan ruft tagesliste selbst. Ebenso hub_mails neben postfach. */
+      const hubListe = hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE));
+      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], pf ? [pf] : [], hubListe) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
     case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
@@ -182,6 +188,10 @@ async function bearbeiten(msg, z, b) {
       }
       if (name === tagesplan.NAME) return tagesplanAufruf(id, z, rt.args, t0);   /* v6140 */
       if (name === postfach.NAME) return postfachAufruf(id, z, rt.args, t0);   /* v6160 */
+      /* v6140c · ein Chat mit älterer Werkzeugliste ruft evtl. noch hub_tagesliste: dann dieselbe Aufbereitung wie tagesplan */
+      if (name === hub.VORSILBE + tagesplan.HUB_LISTE) return tagesplanAufruf(id, z, rt.args, t0);
+      /* v6140c · hub_mails mit Argumenten, die postfach versteht, über postfach (sonst unverändert an den Hub) */
+      if (name === hub.VORSILBE + postfach.HUB_LISTE && Object.keys(rt.args || {}).every((k) => Object.prototype.hasOwnProperty.call(postfach.PARAMETER.properties, k))) return postfachAufruf(id, z, rt.args, t0);
       return istHub ? hubAufruf(id, z, name, rt.args, t0) : eigenerAufruf(id, z, name, rt.args, b, t0);
     }
     default:
