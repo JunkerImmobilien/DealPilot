@@ -142,3 +142,49 @@ Vertrag: `Dateien/Makler-Hub/Hub-nach-DealPilot.md` Abschnitt 10 (Schema aller W
 - Datei öffnen (`zu=datei`) und die Pipeline-Ansicht in Claude selbst sind nicht im echten Client abgenommen.
 - Aus Unterlagen in der Quick-Check-Ansicht nicht gezeichnet (siehe E).
 - Prod: nicht ausgerollt.
+
+## v6150b · Abgleich mit Makler-Hub 0.43.0 (04.12.2026)
+
+Commit `6430b4fe3`. Staging: `git pull --ff-only`, Backend neu gebaut (healthy), keine Migration. **Prod nicht angefasst.** Der echte Hub wurde nicht angesprochen.
+
+**Regel gegen Doppelungen.** Die Hub-Aufgaben „Preis gesenkt um x % auf y €“ legt der Hub aus unseren Ereignissen an. Der Wächter legt für `preis_gesenkt` und
+`unter_zielpreis` deshalb keine eigene Aufgabe mehr an (`waechter.js:123`, `:142`). Stattdessen findet bzw. legt `fallFuerEreignis` (`waechter.js:158`) den
+Akquise-Fall an, **bevor** das Ereignis gespeichert und gesendet wird (`immometricaFlow.js:87–90`). Der Webhook-Body trägt `pipeline_id` (`immometricaFlow.js:98`),
+`GET /immometrica/ereignisse` liefert sie über den Fall desselben Angebots (`immometricaFlow.js:183–195`, LEFT JOIN über den eindeutigen Index
+`akquise_pipeline_angebot`, keine Migration). Ist das Angebot schon ein DealPilot-Objekt ohne Fall, bleibt `pipeline_id` `null`.
+
+**Status beim Abhaken** (`pipeline.js:181` `BEI_ERLEDIGT`, `:186` `_beiErledigt`, `:199` an `aufgabe_anlegen`):
+
+| Aufgabe | `status_bei_erledigt` | Begründung |
+|---|---|---|
+| „Anbieter anschreiben: …“ (Wächter `waechter.js:145`, `akquise_fall_anlegen` `pipeline.js:325`) | `angeschrieben` | Abhaken heißt: Anfrage ist raus |
+| „Exposé prüfen: Angaben ergänzen für …“ | weggelassen | der Fall rückt erst mit den Angaben vor |
+| „Wie weiter mit …?“ | weggelassen (`pipeline.js:422`) | anlegen braucht ein Objekt mit eigener Rückfrage (`akquise_anlegen`), verwerfen beim bloßen Abhaken würde einen guten Fall still schließen. Der Hub-Assistent fragt und ruft `akquise_anlegen` bzw. `akquise_verwerfen` |
+| „Preis gesenkt …“ | legt der Hub an | DealPilot liefert nur `pipeline_id` |
+
+`entschieden` geht nie ohne `entscheidung_bei_erledigt: "verwerfen"` raus, ungültige Status werden weggelassen.
+
+**Mail-Entwürfe.** `mail_entwerfen` mit `ref = pipeline_id` (`pipeline.js:230`). Offerte in `naechste_aufrufe` mit `ref` und `an` (Absender in Kleinschrift, nur wenn
+eine Mail-Adresse kam), `werkzeug_im_hub: "mail_entwerfen"` (`steuerung.js:300–305`).
+
+**Mietannahme im Hub-Kanal.** `miete_annahme` knapp `{ angenommen, quelle, eur_qm, eur_monat, stand, hinweis }`, als JSON höchstens 300 Zeichen, zu langer
+`hinweis` an der Satzgrenze gekürzt (`mietannahme.js:107` `kompakt`, angewandt in `steuerung.js:338`). Gemessen am Beispiel Mietmodell: 209 Zeichen. Claude
+bekommt weiter das volle Objekt.
+
+**Doku.** `Dateien/Makler-Hub/Hub-nach-DealPilot.md` 9a (Zeile `miete_annahme`, Offerte mit `ref`), 9e Punkt 6, 10 (Tabelle Stand Hub 0.43.0), 10a, 10b
+(Abhaken mit `status_bei_erledigt`, Ergebnis `{ aufgabe, dealpilot: { gemeldet, status } }`), 10c (`aufgabe_vorschlag` ohne Status, Offerte, `einstellung_mpi` als
+„Frage von DealPilot“), 10d (Ereignisse mit `pipeline_id`, Webhook-Body und Ereignisliste).
+
+**Roter Punkt in mcp-integrationen behoben.** Ursache: `sprung.js` wurde in v6150 geändert und der Buster in `index.html` auf v6150 gezogen, der Prüfer verlangte
+aber genau `v5990`. Der Buster war richtig, der Prüfer veraltet. Er prüft jetzt „vorhanden, mindestens v5990“, den Gleichstand mit der Datei prüft
+`buster-ebenen-pruefen` gegen git (sauber).
+
+| Prüfer | Ergebnis |
+|---|---|
+| `mcp-immometrica-regeln-pruefen` | 50 Punkte RC=0, neu F (keine Doppel-Aufgabe im ganzen Takt, Fall vor dem Senden, `pipeline_id` im Webhook und in der Liste, `status_bei_erledigt`). Gegenprobe ohne `fallFuerEreignis` und ohne Sperre: 7 rot |
+| `mcp-pipeline-pruefen` | 94 Punkte RC=0 (neu: `status_bei_erledigt`, Felder weggelassen, `ref` an `mail_entwerfen`, Offerte mit `ref`/`an`, `miete_annahme` ≤ 300) |
+| `mcp-pipeline-pruefen --live` (Staging) | 116 Punkte RC=0 |
+| `mcp-akquise` 124 · `mcp-bestaetigung` 72 · `hub-dp` 68 · `mcp-werkzeuge` 83 · `mcp-pruefen` 152 · `mcp-integrationen` 79 · `buster-ebenen` · `immometrica-flow` · `mcp-immometrica` 30 · `mcp-visuell` 106 · `mcp-quickcheck` 62 · `takt-sperre` · `prompt-lecks` | alle sauber |
+
+Offen: Der Abgleich (`FLOW_IMMOMETRICA_JOB`) bleibt auf Staging aus, Ereignisse entstehen dort erst nach Marcels Freigabe. Gemessen: die neue Ereignisabfrage läuft
+auf der Staging-Datenbank (0 Ereignisse vorhanden).
