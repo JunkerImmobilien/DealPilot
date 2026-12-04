@@ -72,6 +72,13 @@
 #dealcheck .gl-stempel.an{animation:glStempel .42s cubic-bezier(.2,1.4,.4,1) .75s forwards}
 @keyframes glStempel{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
 #dealcheck .dk-hinten .gl-stempel{right:2px;top:4px}
+/* dcprod-1 · am Desktop ragten die längeren Stempel („Prüfen und verhandeln“, „Nur mit Nachbesserung“) über die Ringkante
+   (gemessen 04.12.2026, 1280 px: Stempel ab x 970, Ring bis 1032). Jetzt zweizeilig, schmal (118 px), rechts neben dem Ring:
+   gemessen bei 700, 900, 1024 und 1280 px frei von Ring und Stufenwort, innerhalb der Karte. Am Handy gilt die Regel unten. */
+@media (min-width:641px){
+  #dealcheck .dk-hinten .gl-stempel{box-sizing:border-box;max-width:118px;white-space:normal;text-align:center;font-size:10px;
+    line-height:1.15;letter-spacing:.1em;padding:5px 8px 4px;top:6px;right:2px}
+}
 /* Haus-Check: Stempel unter dem Urteil, im Fluss (absolut lag er über der Zeile „Rate im Monat“, gemessen 02.12.2026) */
 #dealcheck .eg-urteil .gl-stempel{position:relative;display:inline-block;margin:8px 0 2px 2px;font-size:10px;padding:5px 8px 4px;transform:rotate(-6deg) scale(2)}
 #dealcheck .eg-urteil .gl-stempel.an{animation-name:glStempelK}
