@@ -111,10 +111,18 @@ function fuerListe(s) {
     const ro = a.readOnlyHint === true;
     return { name: VORSILBE + w.name, title: name + ': ' + (w.title || w.name.replace(/_/g, ' ')),
       description: name + ': ' + String(w.description || '').slice(0, 2000),
-      inputSchema: w.inputSchema && w.inputSchema.type === 'object' ? w.inputSchema : { type: 'object', properties: {} },
+      inputSchema: _schemaMitToken(w.inputSchema && w.inputSchema.type === 'object' ? w.inputSchema : { type: 'object', properties: {} }, a.destructiveHint === true),
       annotations: { title: name + ': ' + (w.title || w.name), readOnlyHint: ro, destructiveHint: a.destructiveHint === true,
         openWorldHint: a.openWorldHint === true } };
   });
+}
+
+/* v6140 · destruktive Hub-Werkzeuge laufen zusätzlich durch das Einmal-Token-Tor (mcpRpc.hubAufruf): das Feld bestaetigung muss im Schema stehen */
+function _schemaMitToken(schema, destruktiv) {
+  if (!destruktiv) return schema;
+  const p = JSON.parse(JSON.stringify(schema)); p.properties = p.properties || {};
+  if (!p.properties.bestaetigung) p.properties.bestaetigung = { type: 'string', description: 'Einmal-Bestätigung aus naechster_aufruf der Rückfrage von DealPilot, unverändert übernehmen. Nie selbst erzeugen, nie ohne das Ja des Nutzers senden.' };
+  return p;
 }
 
 function istHub(name) { return String(name || '').indexOf(VORSILBE) === 0; }
@@ -131,7 +139,9 @@ async function werkzeug(userId, nameOhne) {
 /** Werkzeug im Hub ausführen. → { content, isError } (Hub-Antwort) oder { fehler: 'text' } */
 async function aufrufen(userId, nameOhne, args) {
   const r = await _rufen(userId, 'tools/call', { name: nameOhne, arguments: args || {} });
-  if (r.status === 200 && r.json && Array.isArray(r.json.content)) return { content: r.json.content, isError: !!r.json.isError };
+  /* v6140 · structuredContent des Hubs (0.38.0) mitnehmen, mcpRpc pseudonymisiert ihn wie den Text */
+  if (r.status === 200 && r.json && Array.isArray(r.json.content)) return { content: r.json.content, isError: !!r.json.isError,
+    structuredContent: r.json.structuredContent && typeof r.json.structuredContent === 'object' && !Array.isArray(r.json.structuredContent) ? r.json.structuredContent : undefined };
   if (r.status === 404) { _cache.delete(String(userId)); return { fehler: 'Dein Konto ist mit keinem Hub mehr verknüpft.' }; }
   if (r.status === 0) return { fehler: 'Der Hub antwortet gerade nicht (8 Sekunden). Bitte gleich noch einmal versuchen.' };
   return { fehler: 'Der Hub hat den Aufruf abgelehnt (Status ' + r.status + ').' };
