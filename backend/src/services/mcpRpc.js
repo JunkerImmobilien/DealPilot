@@ -17,7 +17,7 @@ const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, S
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6080';   /* v6080 · Prod: v6060, v6070, v6080, bgf-1, v6110 per Cherry-Pick, ohne v6090/v6100 */
+const SERVER_VERSION = '6140';   /* v6140 · Prod: v6060, v6070, v6080, bgf-1, v6110, v6140 per Cherry-Pick, ohne v6090/v6100/v6120/v6130 */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
