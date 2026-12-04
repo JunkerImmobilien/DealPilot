@@ -19,9 +19,12 @@
   var STEHT = 5000, BLENDE = 1800;      /* so lange steht ein Bild, dazu das Überblenden (CSS transition 1,8 s) */
   var ruhig = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var schmal = !!(window.matchMedia && matchMedia('(max-width: 759.98px)').matches);   /* Grenze wie das Vorladen in index.html */
-  /* Kapitalanlage-Motive (assets/img/anlage-bg/, Herkunft je Bild in Dateien/Fehler/landing-bilder-2026-12-05/BERICHT.md) */
-  var ANLAGE = ['anlage-01', 'anlage-02', 'anlage-03', 'anlage-04', 'anlage-05', 'anlage-06', 'anlage-07',
-    'anlage-08', 'anlage-09', 'anlage-10', 'anlage-11', 'anlage-12', 'anlage-13'];
+  /* Kapitalanlage-Motive (assets/img/anlage-bg/, Herkunft je Bild in Dateien/Fehler/landing-bilder-2026-12-05/BERICHT.md,
+     14 bis 20 in Dateien/Fehler/landing-bilder-2026-12-06/BERICHT.md). landing-bilder-2: echte, nur leicht bearbeitete Fotos
+     (14 bis 20) gemischt zwischen die KI-Bilder. anlage-01 bleibt vorn (steht im HTML und ist vorgeladen). */
+  var ANLAGE = ['anlage-01', 'anlage-15', 'anlage-02', 'anlage-03', 'anlage-17', 'anlage-04', 'anlage-05',
+    'anlage-18', 'anlage-06', 'anlage-07', 'anlage-14', 'anlage-08', 'anlage-09', 'anlage-16', 'anlage-10',
+    'anlage-11', 'anlage-19', 'anlage-12', 'anlage-13', 'anlage-20'];   /* 14/03 und 16/05 zeigen dasselbe Haus: weit auseinander */
   var gruppen = {};                     /* gruppe → { ebenen-id: gezeigtes Bild } */
   var geladenSeite = document.readyState === 'complete';
   if (!geladenSeite) window.addEventListener('load', function () { geladenSeite = true; });
