@@ -173,7 +173,7 @@ ok(/window\.addEventListener\('keydown'[\s\S]{0,400}F1[\s\S]{0,300}aktiv\(\)/.te
 ok(/DpPilot\.mount\(ov\.querySelector\('#dpcv-pilot'\), \{ nurRubrik: 'claude', kompakt: true/.test(lies('frontend/js/mcp-apps.js')) && !/DpClaudePilot\.mount/.test(lies('frontend/js/mcp-apps.js')),
   'Fenster „Mit Claude verbinden“: derselbe Pilot, Rubrik Claude vorgewählt, kompakt')
 ok(!/\.dpp[^{]*\{[^}]*(overflow:auto|overflow-y:auto|max-height)/.test(lies('frontend/js/pilot-eins.js').replace(/\.dpp-schnell\{[^}]*\}/g, '')), 'der Pilot hat keinen eigenen Scrollbereich (im Fenster scrollt nur dessen Rumpf, in der Blase nur .dpb-wissen)');
-ok(/\.dpb-wissen\{flex:1 1 auto;min-height:0;overflow:auto/.test(blase) && /height:min\(640px,calc\(100vh - 120px\)\)/.test(blase) && /height:min\(86vh,calc\(100dvh - 48px\)\);border-radius:16px 16px 0 0/.test(blase),
+ok(/\.dpb-wissen\{flex:1 1 auto;min-height:0;overflow:auto/.test(blase) && /height:min\(640px,calc\(100vh - 120px\)\)/.test(blase) && /html body #dp-blase,html body #dp-blase\.ohne-fab\{left:0 !important;right:0 !important;bottom:0 !important;width:auto !important;height:min\(86vh,calc\(100dvh - 48px\)\);border-radius:16px 16px 0 0/.test(blase),
   'Blase: EIN Scrollbereich, nie höher als der Bildschirm, am Handy ein Blatt von unten');
 ok(!/window\.showHelp\(\)/.test(blase.replace(/if \(!angemeldet\(\)\) \{ try \{ if \(typeof window\.showHelp === 'function'\) window\.showHelp\(\); \} catch \(e\) \{\} return; \}/g, '')), 'Blase ruft das alte Hilfe-Fenster nur noch ohne Anmeldung');
 const idx = lies('frontend/index.html');

@@ -117,7 +117,7 @@
       '#dp-cp-verweis button{border:0;border-radius:9px;background:' + G + ';color:#1a1407;font:600 12.5px Inter,sans-serif;padding:7px 12px;cursor:pointer}',
       '@media (max-width:640px){#dp-blase-fab{right:10px;bottom:10px;width:46px;height:73px}'
         /* pilot-eins-1 · am Handy ein Blatt von unten, volle Breite, nie höher als der Bildschirm */
-        + '#dp-blase{left:0;right:0 !important;bottom:0 !important;width:auto;height:min(86vh,calc(100dvh - 48px));border-radius:16px 16px 0 0;border-bottom:0;z-index:10056}'
+        + 'html body #dp-blase,html body #dp-blase.ohne-fab{left:0 !important;right:0 !important;bottom:0 !important;width:auto !important;height:min(86vh,calc(100dvh - 48px));border-radius:16px 16px 0 0;border-bottom:0;z-index:10056}'
         + '#dp-blase .dpb-reiter button{padding:5px 8px}#dp-blase .dpb-s{display:none}'
         + '#dp-blase .dp-cp-in{font-size:16px !important}#dp-blase .dpb-f1{display:none}body.dp-blase-an #dp-bb-fab{right:64px !important}}',
       '@media (prefers-reduced-motion:reduce){#dp-blase.an{animation:none}#dp-blase-fab{transition:none}}'
