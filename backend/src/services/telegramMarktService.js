@@ -302,7 +302,19 @@ async function berichte(userId, objektId) {
   if (r.status !== 200) return { ok: false, grund: (r.body && (r.body.message || r.body.error)) || ('HTTP ' + r.status) };
   const h = (r.body && r.body.history) || [];
   return { ok: true, berichte: h.filter((x) => x && x.report_id).map((x) => ({
-    report_id: x.report_id, erstellt: x.created_at, adresse: x.address || null })) };
+    report_id: x.report_id, erstellt: x.created_at, adresse: x.address || null,
+    stufe: x.wert_stufe != null && x.wert_stufe !== '' && Number.isFinite(Number(x.wert_stufe)) ? Number(x.wert_stufe) : null })) };   /* v6050 · Stufe für den Steckbrief */
+}
+
+/* v6050 · EINEN gespeicherten Bericht lesen (kostet nichts): derselbe Weg wie Profi-Bericht und App (/marktbericht/reports/one),
+   der Proxy bindet den Nutzer (fremder Bericht = 404). Liefert { ok, report_id, data, report_md } oder { ok:false, grund }. */
+async function bericht(userId, reportId) {
+  const id = parseInt(reportId, 10);
+  if (!id) return { ok: false, grund: 'report_id fehlt' };
+  const r = await ruf(userId, '/marktbericht/reports/one?id=' + encodeURIComponent(id), { timeoutMs: 30000 });
+  if (r.status !== 200) return { ok: false, grund: (r.body && (r.body.message || r.body.error)) || ('HTTP ' + r.status) };
+  const b = r.body || {};
+  return { ok: true, report_id: b.report_id || id, data: b.data || b.payload || null, report_md: b.report_md || '' };
 }
 
 /* `?report=ID&autopdf=1` oeffnet den Bericht in der Marktbericht-App und
@@ -341,4 +353,4 @@ async function abrufenFrei(userId, frei, opts) {
 }
 
 module.exports = { voranschlag, abrufen, abrufenFrei, STUFEN, fehlendeAngaben, objektNutzlast, feldName,
-  berichte, berichtPdfLink };
+  berichte, bericht, berichtPdfLink };

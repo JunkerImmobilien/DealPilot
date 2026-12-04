@@ -226,6 +226,12 @@ async function pdf_erstellen(ctx, a) {
        geprüft, ob es überhaupt einen gibt. */
     if (!b.berichte.length) return { ok: false, kein_bericht: true, hinweis: 'Für dieses Objekt gibt es noch keinen Marktbericht. Biete marktbericht_preis an.' };
     reportId = null;
+    /* v6050 · ein bestimmter Bericht (Knopf „Als PDF“ im Steckbrief und in marktbericht_anzeigen): nur ein Bericht DIESES Objekts */
+    if (a.report_id != null && a.report_id !== '') {
+      const x = b.berichte.find((y) => String(y.report_id) === String(a.report_id));
+      if (!x) return { ok: false, nicht_gefunden: true, hinweis: 'Diesen Marktbericht gibt es zu diesem Objekt nicht. Die Nummern nennt objekt_steckbrief (marktberichte).' };
+      reportId = x.report_id;
+    }
   }
   const t0 = Date.now();
   try {
@@ -707,9 +713,10 @@ const EIGENE = [
   { name: 'pdf_erstellen', stufe: 'lesen', fn: pdf_erstellen, titel: 'PDF erstellen',
     beschreibung: 'Erstellt ein PDF aus DealPilot, dasselbe wie der Export der App, und gibt einen Download-Link (15 Minuten). '
       + 'Arten: investment (Investment Case), bank (Bankfassung), kurz (Kurzfassung), kaufpreisaufteilung, werbungskosten, '
-      + 'werbungskosten_anlage_v, marktbericht (letzter Marktbericht des Objekts als Profi-Bericht), trackrecord und bankexport '
-      + '(ohne Objekt). Dauert 10 bis 60 Sekunden. Kostet kein Kontingent.',
-    parameter: { type: 'object', properties: { art: { type: 'string', enum: Object.keys(PDF_ARTEN) }, id: OBJEKT_ID },
+      + 'werbungskosten_anlage_v, marktbericht (Marktbericht des Objekts als Profi-Bericht, mit report_id ein bestimmter, sonst der neueste der '
+      + 'Stufe 3), trackrecord und bankexport (ohne Objekt). Dauert 10 bis 60 Sekunden. Kostet kein Kontingent.',
+    parameter: { type: 'object', properties: { art: { type: 'string', enum: Object.keys(PDF_ARTEN) }, id: OBJEKT_ID,
+      report_id: { type: ['integer', 'string'], description: 'nur bei art marktbericht: Nummer des Berichts aus objekt_steckbrief (marktberichte)' } },
       required: ['art'], additionalProperties: false } },
   { name: 'dealpilot_copilot', stufe: 'lesen', fn: dealpilot_copilot, titel: 'DealPilot-Co-Pilot fragen',
     beschreibung: 'Stellt eine Frage an den Co-Piloten in DealPilot (eigene KI der App mit Objektwissen) und gibt seine Antwort zurück. '

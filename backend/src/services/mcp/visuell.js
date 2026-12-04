@@ -21,9 +21,10 @@ const fs = require('fs');
 const path = require('path');
 const { query } = require('../../db/pool');
 
-/* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen */
-const UI_URI = 'ui://dealpilot/auswertung-v6030.html';
-const HOCH_URI = 'ui://dealpilot/hochladen-v6030.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
+/* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen
+   v6050 · Steckbrief im Stil des Investment-Case-PDFs mit Gesamtbewertung und Marktberichten, Ansicht marktbericht_anzeigen */
+const UI_URI = 'ui://dealpilot/auswertung-v6050.html';
+const HOCH_URI = 'ui://dealpilot/hochladen-v6050.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -147,18 +148,26 @@ function zweiTeile(d, keys) {
   if (!z || !z.investment || !z.finanzierung || z.investment.score == null || z.finanzierung.score == null) return null;
   const bd = {};
   Object.keys(cats).forEach((k) => (cats[k].breakdown || []).forEach((x) => { bd[x.name] = x; }));
+  /* v6050 · Marcel 04.12.2026 „weiter alle Werte anzeigen“: JEDE Kennzahl der Gruppe mit Wert, Punkten und Gewicht. Ein gespeicherter
+     Wert steht auch dann da, wenn die Kennzahl nicht in den Score eingeht (gewertet false, dann ohne Punkte, wie Tab Bewertung). */
   const kz = (n) => {
-    const x = bd[n], ok = x && x.applied !== false && x.value != null && typeof x.value !== 'object';
-    return { name: n, wert: ok ? (typeof x.value === 'number' ? r2(x.value) : String(x.value).replace(/_/g, ' ')) : null, einheit: ok ? String(x.unit || '').trim() : '',
-      punkte: ok ? Math.max(0, Math.min(100, Math.round(x.points))) : null, gewicht: x && x.weight != null ? Number(x.weight) : null };
+    const x = bd[n], hatWert = x && x.value != null && x.value !== '' && typeof x.value !== 'object', gew = x && x.applied !== false && hatWert;
+    return { name: n, wert: hatWert ? (typeof x.value === 'number' ? r2(x.value) : String(x.value).replace(/_/g, ' ')) : null, einheit: hatWert ? String(x.unit || '').trim() : '',
+      punkte: gew && Number.isFinite(Number(x.points)) ? Math.max(0, Math.min(100, Math.round(x.points))) : null, gewicht: x && x.weight != null ? Number(x.weight) : null,
+      gewertet: !!gew };
   };
+  /* v6050 · Stärken und Schwächen des Kerns (positives/negatives von _zweiTeil: Kennzahlen ab 75 bzw. bis 50 Punkte), für die Gesamtbewertung */
+  const pn = (l) => (l || []).map((x) => ({ name: x.name, wert: x.value == null || typeof x.value === 'object' ? null : (typeof x.value === 'number' ? r2(x.value) : String(x.value).replace(/_/g, ' ')),
+    einheit: String(x.unit || '').trim(), punkte: Math.round(Number(x.points)) }));
+  const staerken = pn([].concat(z.investment.positives || [], z.finanzierung.positives || []).sort((a, b) => b.points - a.points)).slice(0, 5);
+  const schwaechen = pn([].concat(z.investment.negatives || [], z.finanzierung.negatives || []).sort((a, b) => a.points - b.points)).slice(0, 5);
   const teil = (t) => ({ punkte: t.score, stufe: stufeZu(t.score), anteil_pct: t.anteil != null ? t.anteil : null, schwelle: t.schwelle != null ? t.schwelle : null,
     gedeckelt: t.gedeckelt || undefined, deckel: t.deckel || undefined, barkauf: t.barkauf || undefined,
     gruppen: (t.gruppen || []).map((g) => ({ key: g.key, name: g.name, punkte: g.score, stufe: stufeZu(g.score), anteil_pct: g.anteil, kennzahlen: (g.kpis || []).map(kz) })) });
   const ges = Math.round(Number(d._ds2_score));
   return { gesamt: { punkte: ges, stufe: stufeZu(ges), empfehlung: z.gesamt && z.gesamt.empfehlung ? z.gesamt.empfehlung.text : null,
     deckel: z.gesamt && z.gesamt.deckel ? z.gesamt.deckel.grund : null },
-    investment: teil(z.investment), finanzierung: teil(z.finanzierung) };
+    investment: teil(z.investment), finanzierung: teil(z.finanzierung), staerken: staerken, schwaechen: schwaechen };
 }
 
 /** Score-Block wie Tab Bewertung: gespeicherte Scores der App, Zerlegung aus dem Kern, Heuristik der App.
@@ -173,8 +182,12 @@ function scoreBlock(d, k, profil, sopt) {
   const opt = (qc.teilnoten || []).filter((t) => t.punkte != null && t.gewicht > 0 && t.punkte < 100)
     .map((t) => ({ name: t.was, luecke_punkte: r2(100 - t.punkte), wirkung_auf_score: r2((100 - t.punkte) * t.gewicht / 100) }))
     .sort((a, b) => b.wirkung_auf_score - a.wirkung_auf_score).slice(0, 3);
-  const zwei = sopt.investor && s.investor_gerechnet ? zweiTeile(d, sopt.keys) : null;
-  const anzeige = sopt.investor && s.investor_gerechnet ? 'investor' : 'dealpilot';
+  /* v6050 · Marcel 04.12.2026 auf Prod: „Beim Steckbrief steht oben ‚Deal Score nicht gerechnet‘. Den müssen wir nicht mehr anzeigen,
+     wenn wir einen Investor-Deal-Score haben.“ Ist der Investor Deal Score gerechnet und ein DealPilot-Score NICHT gespeichert, zeigt
+     DealPilot den Investor Deal Score auch ohne Plan-Merkmal (sonst stünde oben „nicht gerechnet“ neben einem vorhandenen Score). */
+  const investorZeigen = !!s.investor_gerechnet && (!!sopt.investor || s.dealscore == null);
+  const zwei = investorZeigen ? zweiTeile(d, sopt.keys) : null;
+  const anzeige = investorZeigen ? 'investor' : 'dealpilot';
   const block = {
     anzeige: anzeige,
     dealscore: { punkte: s.dealscore, stufe: stufeZu(s.dealscore), quelle: s.dealscore != null ? 'in DealPilot gerechnet und am Objekt gespeichert' : null,
@@ -186,7 +199,10 @@ function scoreBlock(d, k, profil, sopt) {
       hinweis: s.investor_gerechnet ? null : 'Der Investor Deal Score ist für dieses Objekt nicht gerechnet (zu wenige Kennzahlen). Keine Zahl nennen.' },
     empfehlung: qc.empfehlung || null, empfehlung_text: qc.empfehlung_text || null,
     begruendungen: (qc.gruende || []).slice(0, 12),
-    ampel: qc.kennzahlen_ampel || null,
+    /* v6050 · am_ziel heißt in qc-heuristik.js „an der Zielrendite der Lageklasse GEMESSEN“, nicht „Ziel erreicht“ (Claude las es so,
+       Am Markt 9: 6,73 % bei Ziel 7,0 % gelb mit am_ziel true). Nach außen deshalb gemessen_an, das Feld am_ziel entfällt. */
+    ampel: Array.isArray(qc.kennzahlen_ampel) ? qc.kennzahlen_ampel.map((x) => { const o = Object.assign({}, x); if (o.am_ziel) o.gemessen_an = 'Zielrendite der Lageklasse';
+      if (o.am_schwelle) o.gemessen_an = 'eigene Schwellen des Kontos'; delete o.am_ziel; delete o.am_schwelle; return o; }) : (qc.kennzahlen_ampel || null),
     optimierung: opt.length ? opt : null,
     zielpreis: qc.zielpreis != null ? qc.zielpreis : null, zielpreis_grund: qc.zielpreis_grund || null,
     noetige_preissenkung_pct: qc.noetige_preissenkung_pct != null ? qc.noetige_preissenkung_pct : null
@@ -205,6 +221,44 @@ async function _scoreOpt(userId) {
   let keys = {};
   if (investor) { try { const p = await _profilLeser(userId); keys = (p && p.ds && p.ds.ds2) || {}; } catch (e) { keys = {}; } }
   return { investor: investor, keys: keys };
+}
+
+/* ── v6050 · Gesamtbewertung: NUR aus vorhandenen, gespeicherten Auswertungen ─────────────────
+ * Marcel 04.12.2026: „wenn der Steckbrief noch professioneller aussehen würde … auch mit einer Gesamtbewertung“.
+ * Score und Stufe: der angezeigte Score (Investor Deal Score bzw. DealPilot-Score), Stufe aus score-tiers.js.
+ * Empfehlung: die des Investor-Kerns (_zweiScores, wie Seitenleiste und PDF) bzw. die der App-Heuristik zum DealPilot-Score.
+ * Stärken und Risiken: die Pilot-Analyse (KI-Einschätzung, gespeichert), sonst die Kennzahlen des Investor Deal Scores ab 75 bzw.
+ * bis 50 Punkte. Nächste Schritte: portfolio_todos (gespeicherte Daten). Nichts wird formuliert, was nicht schon dasteht.
+ * Fehlt alles, gibt es den Abschnitt nicht (null). */
+function gesamtbewertung(sb, pilot, todos) {
+  const inv = sb.anzeige === 'investor', zw = inv ? sb.investor_deal_score.zwei : null;
+  let score = null;
+  if (inv && zw) score = { name: 'Investor Deal Score', punkte: zw.gesamt.punkte, stufe: zw.gesamt.stufe };
+  else if (inv && sb.investor_deal_score.punkte != null) score = { name: 'Investor Deal Score', punkte: Math.round(sb.investor_deal_score.punkte), stufe: sb.investor_deal_score.stufe };
+  else if (!inv && sb.dealscore.punkte != null) score = { name: 'DealPilot-Score', punkte: Math.round(sb.dealscore.punkte), stufe: sb.dealscore.stufe };
+  let empfehlung = null;
+  if (inv && zw && zw.gesamt.empfehlung) empfehlung = { text: zw.gesamt.empfehlung, zusatz: zw.gesamt.deckel ? 'Begrenzt: ' + zw.gesamt.deckel : null, quelle: 'Investor Deal Score' };
+  const br = pilot && pilot.briefing ? pilot.briefing : {};
+  /* ohne Investor-Kern: die gespeicherte Empfehlung der Pilot-Analyse (keine live gerechnete Heuristik in der Gesamtbewertung) */
+  if (!empfehlung && typeof br.empfehlung === 'string' && br.empfehlung.trim()) empfehlung = { text: br.empfehlung.trim().slice(0, 200), zusatz: null, quelle: 'Pilot-Analyse' };
+  const kurzT = (x) => (typeof x === 'string' ? x : (x && (x.titel || x.text || x.punkt || x.beschreibung)) || null);
+  const kzT = (k) => k.name + (k.wert != null ? ' ' + String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : '') : '') + ' (' + k.punkte + ' Punkte)';
+  let staerken = [], risiken = [], q1 = null, q2 = null;
+  if (pilot) {
+    staerken = (pilot.staerken || []).map(kurzT).filter(Boolean).slice(0, 5);
+    risiken = (pilot.risiken || []).map(kurzT).filter(Boolean).slice(0, 5);
+    if (staerken.length) q1 = 'Pilot-Analyse';
+    if (risiken.length) q2 = 'Pilot-Analyse';
+  }
+  if (!staerken.length && zw && zw.staerken && zw.staerken.length) { staerken = zw.staerken.map(kzT); q1 = 'Kennzahlen des Investor Deal Scores ab 75 Punkte'; }
+  if (!risiken.length && zw && zw.schwaechen && zw.schwaechen.length) { risiken = zw.schwaechen.map(kzT); q2 = 'Kennzahlen des Investor Deal Scores bis 50 Punkte'; }
+  const schritte = Array.isArray(todos) ? todos.slice(0, 5).map((t) => ({ text: (t.art ? t.art + ': ' : '') + t.was, faellig: t.faellig || null, quelle: t.quelle || null })) : [];
+  const fazit = typeof br.fazit_kurz === 'string' ? br.fazit_kurz.slice(0, 600) : null;
+  const pilotEmpf = typeof br.empfehlung === 'string' ? br.empfehlung.slice(0, 200) : null;
+  if (!score && !empfehlung && !staerken.length && !risiken.length && !schritte.length && !fazit) return null;
+  return { score: score, empfehlung: empfehlung, pilot_empfehlung: pilotEmpf, fazit: fazit, staerken: staerken, staerken_quelle: q1, risiken: risiken, risiken_quelle: q2,
+    naechste_schritte: schritte, naechste_schritte_quelle: schritte.length ? 'Offene Punkte aus den gespeicherten Daten (portfolio_todos)' : null,
+    pilot_stand: pilot && pilot.stand ? String(pilot.stand).slice(0, 10) : null };
 }
 
 /* ── objekt_steckbrief ────────────────────────────────────────────────── */
@@ -237,15 +291,62 @@ async function objekt_steckbrief(ctx, a) {
   try { ausw = typeof d._dok_auswertung === 'string' ? JSON.parse(d._dok_auswertung) : d._dok_auswertung; } catch (e) { ausw = null; }
   const foto = typeof d._thumb === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d._thumb) && d._thumb.length <= THUMB_MAX ? d._thumb : null;
   if (foto) ctx.uiMeta = { foto: foto };
+  /* v6050 · Offene Punkte (portfolio_todos, gespeicherte Daten) für „Nächste Schritte“, Marktberichte des Objekts (gespeichert, kostet nichts) */
+  let todos = null;
+  if (!ctx._ohneZusatz) { try { const t = await bot().finde('portfolio_todos').fn(ctx, { id: z.id }); todos = t && t.objekte && t.objekte[0] ? t.objekte[0].todos : []; } catch (e) { todos = null; } }
+  let mb = null;
+  if (!ctx._ohneZusatz) {
+    try {
+      const f = await require('./marktbericht').fuerObjekt(ctx.userId, z.id, 6);
+      mb = f.ok ? { ok: true, anzahl: f.anzahl, berichte: f.berichte, weitere: f.weitere, standard_pdf: f.standard_pdf,
+        hinweis: f.anzahl ? 'Gespeicherte Berichte, Zahlen wörtlich. Anzeigen mit marktbericht_anzeigen, PDF mit pdf_erstellen (art marktbericht, report_id).'
+          : 'Für dieses Objekt gibt es noch keinen Marktbericht. Preis und Inhalt nennt marktbericht_preis.' }
+        : { ok: false, hinweis: 'Die Marktberichte ließen sich gerade nicht lesen.' };
+    } catch (e) { mb = { ok: false, hinweis: 'Die Marktberichte ließen sich gerade nicht lesen.' }; }
+  }
+  /* v6050 · Stand der Pilot-Analyse: der Stempel der Analyse (_fuer.stand, v2015), nicht das Änderungsdatum des Objekts */
+  let pilotStand = null;
+  try { const ai = typeof z.ai_analysis === 'string' ? JSON.parse(z.ai_analysis) : z.ai_analysis; pilotStand = ai && ai._fuer && ai._fuer.stand ? String(ai._fuer.stand).slice(0, 10) : null; } catch (e) { pilotStand = null; }
+  if (!pilotStand && pilotOk && pilot.stand) pilotStand = String(pilot.stand).slice(0, 10);
+  if (pilotOk) pilot.stand = pilotStand;
+  /* v6050 · ortsübliche Vergleichsmiete: dieselbe Rechnung wie das Werkzeug mietspiegel (Reiter Miete der App), erste Wohnung */
+  let vgl = null;
+  if (!ctx._ohneZusatz) {
+    try {
+      const ms = await require('./mietspiegel').WERKZEUGE.find((w) => w.name === 'mietspiegel').fn(Object.assign({}, ctx, { merkeObjekt: () => {} }), { id: z.id });
+      const w0 = ms && ms.ok && ms.wohnungen && ms.wohnungen[0];
+      if (w0 && w0.ortsuebliche_vergleichsmiete) vgl = Object.assign({ stufe_text: w0.stufe_text }, w0.ortsuebliche_vergleichsmiete);
+    } catch (e) { vgl = null; }
+  }
+  /* v6050 · Bestand (Koordinator nach Marcels Test 04.12.2026): keine Kaufempfehlung und kein Zielpreis, stattdessen Ist, Soll, Potenzial und offene Punkte */
+  const imBestand = kopf.status === 'bestand';
+  let sollIst = null;
+  if (imBestand) {
+    sb.empfehlung = null; sb.empfehlung_text = null; sb.zielpreis = null; sb.zielpreis_grund = null; sb.noetige_preissenkung_pct = null; sb.optimierung = null;
+    if (sb.investor_deal_score) { delete sb.investor_deal_score.empfehlung; if (sb.investor_deal_score.zwei) sb.investor_deal_score.zwei.gesamt.empfehlung = null; }
+    sb.bestand = true;
+    if (!ctx._ohneZusatz) { try { const si = await bot().finde('soll_ist_lesen').fn(Object.assign({}, ctx, { merkeObjekt: () => {} }), { id: z.id }); sollIst = si && si.ankauf_stand ? { stichtag: si.stichtag || null, besser: si.besser, schlechter: si.schlechter, zeilen: (si.zeilen || []).slice(0, 8) } : null; } catch (e) { sollIst = null; } }
+  }
+  const gb = gesamtbewertung(sb, pilotOk ? pilot : null, todos);
+  if (gb && imBestand) gb.pilot_empfehlung = null;
+  if (gb && imBestand) gb.bestand = { ist_miete_monat: nkm, soll_miete_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
+    zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null, soll_ist: sollIst };
   return {
     ok: true, art: 'steckbrief', id: z.id,
+    gesamtbewertung: gb,
+    marktberichte: mb,
     objekt: { bezeichnung: z.name || _adresse(d), adresse: _adresse(d), objektnummer: kopf.objektnummer, objektart: d.objart || d.objektart || null,
       status: kopf.status, status_text: kopf.status_text, angelegt_am: kopf.angelegt_am, geaendert_am: kopf.geaendert_am,
       baujahr: d.baujahr ? String(d.baujahr) : null, wohnflaeche_m2: wfl || null, einheiten: einheiten, titelbild: !!foto },
     kauf: { kaufpreis: kp, kaufpreis_je_m2: kp && wfl ? r2(kp / wfl) : null, nebenkosten: K.nebenkosten != null ? K.nebenkosten : null,
       gesamtinvestition: K.gesamtinvest != null ? K.gesamtinvest : null },
-    miete: { ist_monat: nkm, zusatz_monat: ze || null, ist_je_m2: nkm && wfl ? r2((nkm + ze) / wfl) : null,
-      vergleichsmiete_je_m2: dez(d.ds2_marktmiete), vergleichsmiete_quelle: dez(d.ds2_marktmiete) != null ? 'Marktmiete am Objekt (Investor Deal Score)' : null,
+    /* v6050 · Ist-Miete je m² nur aus der WOHNUNGSmiete (nkm / wfl), wie mietspiegel und Reiter Miete; Zusatzmiete (Stellplatz,
+       Garage, Küche) steht getrennt. Vorher (nkm + ze) / wfl: Am Markt 9 zeigte 6,27 statt 5,93 €/m². */
+    miete: { ist_monat: nkm, zusatz_monat: ze || null, ist_je_m2: nkm && wfl ? r2(nkm / wfl) : null, ist_je_m2_grundlage: 'Nettokaltmiete der Wohnung je m² Wohnfläche, ohne Zusatzmiete',
+      /* v6050 · ds2_marktmiete ist eine ANGEBOTSmiete (Marktmiete des Investor Deal Scores), keine ortsübliche Vergleichsmiete */
+      angebotsmiete_je_m2: dez(d.ds2_marktmiete), angebotsmiete_quelle: dez(d.ds2_marktmiete) != null ? 'Angebotsmiete (Markt), Marktmiete am Objekt für den Investor Deal Score' : null,
+      vergleichsmiete_je_m2: vgl && vgl.eur_qm != null ? vgl.eur_qm : null, vergleichsmiete_spanne: vgl && vgl.unten_eur_qm != null ? [vgl.unten_eur_qm, vgl.oben_eur_qm] : null,
+      vergleichsmiete_quelle: vgl && vgl.eur_qm != null ? 'Ortsübliche Vergleichsmiete (§ 558 BGB), ' + (vgl.stufe_text || 'Werkzeug mietspiegel') : null,
       soll_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
       zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null,
       potenzial_stand: d._potenzial && d._potenzial.zusammenfassung ? d._potenzial.zusammenfassung.stand || null : null },
@@ -264,7 +365,8 @@ async function objekt_steckbrief(ctx, a) {
     scores: sb,
     chancen: pilotOk ? (pilot.staerken || []).slice(0, 6) : [],
     risiken: pilotOk ? (pilot.risiken || []).slice(0, 6) : [],
-    chancen_risiken_quelle: pilotOk ? 'Pilot-Analyse (KI-Einschätzung, Stand ' + String(pilot.stand || '').slice(0, 10) + ')' : 'keine Pilot-Analyse am Objekt',
+    chancen_risiken_quelle: pilotOk ? 'Pilot-Analyse (KI-Einschätzung' + (pilotStand ? ', Stand ' + pilotStand + '. Zahlen im Text gelten zu diesem Stand, die Kennzahlen oben sind die heutigen' : '') + ')' : 'keine Pilot-Analyse am Objekt',
+    pilot_stand: pilotOk ? pilotStand : null,
     dokumente: { anzahl: doks.length, ordner: Object.keys(ordner).map((o) => ({ ordner: o, anzahl: ordner[o] })),
       ausgewertet: ausw && Array.isArray(ausw.dokumente) ? ausw.dokumente.length : 0 },
     link: deepLink(ctx.basis, z.id, 'objekt'), link_bewertung: deepLink(ctx.basis, z.id, 'bewertung'),
@@ -280,7 +382,7 @@ async function objekte_vergleich(ctx, a) {
   const objekte = [], fehlt = [];
   const sopt = await _scoreOpt(ctx.userId);
   for (const id of ids) {
-    const s = await objekt_steckbrief(Object.assign({}, ctx, { merkeObjekt: () => {}, uiMeta: null, _scoreOpt: sopt }), { id: id });
+    const s = await objekt_steckbrief(Object.assign({}, ctx, { merkeObjekt: () => {}, uiMeta: null, _scoreOpt: sopt, _ohneZusatz: true }), { id: id });
     if (!s.ok) { fehlt.push(id); continue; }
     objekte.push({ id: s.id, bezeichnung: s.objekt.bezeichnung, adresse: s.objekt.adresse, objektnummer: s.objekt.objektnummer, objektart: s.objekt.objektart,
       status_text: s.objekt.status_text, baujahr: s.objekt.baujahr, wohnflaeche_m2: s.objekt.wohnflaeche_m2, kaufpreis: s.kauf.kaufpreis,
@@ -295,7 +397,9 @@ async function objekte_vergleich(ctx, a) {
       link: s.link });
   }
   if (objekte.length < 2) return { ok: false, art: 'vergleich', nicht_gefunden: fehlt, hinweis: 'Zu wenige Objekte gefunden. Nimm die ids aus objekte_liste.' };
-  return { ok: true, art: 'vergleich', anzahl: objekte.length, score_anzeige: sopt.investor ? 'investor' : 'dealpilot', objekte: objekte, nicht_gefunden: fehlt.length ? fehlt : undefined,
+  /* v6050 · je Objekt entscheidet scoreBlock (Investor Deal Score auch ohne Plan-Merkmal, wenn kein DealPilot-Score gespeichert ist) */
+  const anz = objekte.every((o) => o.score_anzeige === 'investor') ? 'investor' : objekte.some((o) => o.score_anzeige === 'investor') ? 'gemischt' : 'dealpilot';
+  return { ok: true, art: 'vergleich', anzahl: objekte.length, score_anzeige: sopt.investor ? 'investor' : anz, objekte: objekte, nicht_gefunden: fehlt.length ? fehlt : undefined,
     hinweis: 'Vergleich aus den gespeicherten Werten der App. Die Messgröße nennen, wenn du ein Objekt als besser bezeichnest.' };
 }
 
@@ -421,10 +525,12 @@ function qcParameter() { return _qcp || (_qcp = JSON.parse(JSON.stringify(mcpW()
 const WERKZEUGE = [
   { name: 'objekt_steckbrief', stufe: 'lesen', fn: objekt_steckbrief, titel: 'Objektsteckbrief',
     beschreibung: 'Steckbrief eines Objekts auf einen Blick, mit Ansicht im DealPilot-Design: Titelbild, Adresse, Objektart, Kaufpreis, Fläche, '
-      + 'Einheiten, Baujahr, €/m², Ist-, Soll- und Vergleichsmiete, Brutto- und Nettorendite, Cashflow, DSCR, LTV, Deal Score und Investor Deal Score '
-      + 'mit Teilscores, Chancen und Risiken, Status, Dokumente und Link zum Objekt in DealPilot. Werte wie in der App gespeichert.',
+      + 'Einheiten, Baujahr, €/m², Gesamtbewertung (Score mit Stufe, Empfehlung, Stärken, Risiken, nächste Schritte, nur aus gespeicherten Auswertungen), '
+      + 'Ist-, Soll- und Vergleichsmiete, Brutto- und Nettorendite, Cashflow, DSCR, LTV, Score (im Investor-Paket der Investor Deal Score in Investment '
+      + 'und Finanzierung mit allen Kennzahlen), Marktberichte des Objekts mit Ergebnis und Spanne, Status, Dokumente und Link zum Objekt in DealPilot. '
+      + 'Werte wie in der App gespeichert.',
     parameter: { type: 'object', properties: { id: OBJEKT_ID }, required: ['id'], additionalProperties: false },
-    ausgabe: schema({ id: S, objekt: { type: 'object' }, kauf: { type: 'object' }, miete: { type: 'object' },
+    ausgabe: schema({ id: S, gesamtbewertung: { type: ['object', 'null'] }, marktberichte: { type: ['object', 'null'] }, objekt: { type: 'object' }, kauf: { type: 'object' }, miete: { type: 'object' },
       kennzahlen: { type: 'object', properties: { bruttorendite_pct: WQ, nettorendite_pct: WQ, cashflow_vor_steuer_jahr: WQ, cashflow_nach_steuer_jahr: WQ, dscr: WQ, ltv_pct: WQ } },
       finanzierung: { type: 'object' }, scores: { type: 'object', properties: SCORE_TEIL }, chancen: { type: 'array' }, risiken: { type: 'array' },
       dokumente: { type: 'object' }, link: S }) },
@@ -460,6 +566,8 @@ const WERKZEUGE = [
 const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_detail: true, quickcheck_auswertung: true };
 /* v6030 · Steuerverlauf, Objekt-Cockpit, Jahresabschluss (services/mcp/jahr.js) mit derselben Ansicht */
 require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) MIT_ANSICHT[w.name] = true; });
+/* v6050 · vorhandenen Marktbericht anzeigen (services/mcp/marktbericht.js), dieselbe Ansicht */
+WERKZEUGE.push(require('./marktbericht').WERKZEUG); MIT_ANSICHT.marktbericht_anzeigen = true;
 /* v6030 · Werkzeuge anderer Module mit eigener Ansicht (ohne outputSchema-Übernahme): Hochladen im Chat-Fenster */
 const ANSICHT_FUER = { unterlagen_hochladen: HOCH_URI };
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
@@ -482,7 +590,7 @@ function listeErgaenzen(tools) {
 }
 
 const RESSOURCEN = [{ uri: UI_URI, name: 'dealpilot-auswertung', title: 'DealPilot Auswertung', mimeType: UI_MIME,
-  description: 'Ansicht für Steckbrief, Vergleich, Score, Quick-Check, Steuerverlauf, Objekt-Cockpit und Jahresabschluss im DealPilot-Design (MCP App).' },
+  description: 'Ansicht für Steckbrief, Vergleich, Score, Quick-Check, Steuerverlauf, Objekt-Cockpit, Jahresabschluss und Marktbericht im DealPilot-Design (MCP App).' },
 { uri: HOCH_URI, name: 'dealpilot-hochladen', title: 'DealPilot Unterlagen hochladen', mimeType: UI_MIME,
   description: 'Unterlagen direkt im Chat an DealPilot hochladen (MCP App). Rückfall ist der Link auf die Hochlade-Seite.' }];
 let _html = null;
@@ -539,25 +647,44 @@ function _scoreMd(sc) {
   if (sc.optimierung) t.push('**Größter Hebel**\n' + sc.optimierung.map((o) => '- ' + o.name + ': bis zu ' + String(o.wirkung_auf_score).replace('.', ',') + ' Punkte').join('\n'));
   return t.join('\n\n');
 }
+/* v6050 · Gesamtbewertung als Text */
+const _pilotInGesamt = (e) => !!(e.gesamtbewertung && (e.gesamtbewertung.staerken_quelle === 'Pilot-Analyse' || e.gesamtbewertung.risiken_quelle === 'Pilot-Analyse'));
+function _gesamtMd(g) {
+  if (!g) return '';
+  const t = ['### Gesamtbewertung'];
+  if (g.score) t.push('**' + g.score.name + ': ' + g.score.punkte + (g.score.stufe ? ' ' + g.score.stufe.wort : '') + '**' + (g.empfehlung ? ' · Empfehlung: ' + g.empfehlung.text + (g.empfehlung.zusatz ? ' (' + g.empfehlung.zusatz + ')' : '') : ''));
+  else if (g.empfehlung) t.push('**Empfehlung:** ' + g.empfehlung.text);
+  if (g.bestand) t.push('Objekt im Bestand: keine Kaufempfehlung, Blick auf Ist, Soll und offene Punkte.');
+  if (g.fazit) t.push(g.fazit + (g.pilot_stand ? ' (Pilot-Analyse, Stand ' + g.pilot_stand + ')' : ''));
+  const st = (q) => q + (q === 'Pilot-Analyse' && g.pilot_stand ? ', Stand ' + g.pilot_stand : '');
+  if (g.staerken.length) t.push('**Stärken** (' + st(g.staerken_quelle) + ')\n' + g.staerken.map((x) => '- ' + x).join('\n'));
+  if (g.risiken.length) t.push('**Risiken** (' + st(g.risiken_quelle) + ')\n' + g.risiken.map((x) => '- ' + x).join('\n'));
+  if (g.naechste_schritte.length) t.push('**Nächste Schritte**\n' + g.naechste_schritte.map((x) => '- ' + x.text + (x.faellig ? ' (' + x.faellig + ')' : '')).join('\n'));
+  return t.join('\n\n') + '\n\n';
+}
 function markdown(e) {
   if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
+  if (e.art === 'marktbericht') return require('./marktbericht').markdown(e);
   if (e.art === 'steckbrief') {
     const o = e.objekt, kz = e.kennzahlen;
     const w = (x, f) => (x && x.wert != null ? f(x.wert) + (x.quelle === 'Kern' ? ' (Kern)' : '') : 'nicht hinterlegt');
     return '## ' + o.bezeichnung + '\n' + o.adresse + ' · ' + (o.objektart || 'Objektart offen') + ' · ' + (o.status_text || '') + (o.objektnummer ? ' · Nr. ' + o.objektnummer : '') + '\n\n'
       + _tab(['Eckdaten', 'Wert'], [['Kaufpreis', eur(e.kauf.kaufpreis)], ['Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'nicht hinterlegt'],
         ['Einheiten', o.einheiten || 'nicht hinterlegt'], ['Baujahr', o.baujahr || 'nicht hinterlegt'], ['Kaufpreis je m²', eur(e.kauf.kaufpreis_je_m2)],
-        ['Ist-Miete (kalt)', eur(e.miete.ist_monat) + ' im Monat' + (e.miete.ist_je_m2 ? ', ' + z2(e.miete.ist_je_m2) + ' €/m²' : '')],
+        ['Ist-Miete (kalt, Wohnung)', eur(e.miete.ist_monat) + ' im Monat' + (e.miete.ist_je_m2 ? ', ' + z2(e.miete.ist_je_m2) + ' €/m²' : '') + (e.miete.zusatz_monat ? ', dazu ' + eur(e.miete.zusatz_monat) + ' Zusatzmiete' : '')],
         ['Soll-Miete', e.miete.soll_monat != null ? eur(e.miete.soll_monat) + ' im Monat' + (e.miete.soll_ab ? ' ab ' + e.miete.soll_ab : '') : 'nicht hinterlegt'],
         ['Zielbild-Miete', e.miete.zielbild_monat != null ? eur(e.miete.zielbild_monat) + ' im Monat' : 'nicht hinterlegt'],
-        ['Vergleichsmiete', e.miete.vergleichsmiete_je_m2 != null ? z2(e.miete.vergleichsmiete_je_m2) + ' €/m² (' + e.miete.vergleichsmiete_quelle + ')' : 'nicht hinterlegt']]) + '\n\n'
+        ['Ortsübliche Vergleichsmiete', e.miete.vergleichsmiete_je_m2 != null ? z2(e.miete.vergleichsmiete_je_m2) + ' €/m² (' + e.miete.vergleichsmiete_quelle + ')' : 'nicht ermittelt'],
+        ['Angebotsmiete (Markt)', e.miete.angebotsmiete_je_m2 != null ? z2(e.miete.angebotsmiete_je_m2) + ' €/m²' : 'nicht hinterlegt']]) + '\n\n'
       + _tab(['Kennzahl', 'Wert'], [['Bruttorendite', w(kz.bruttorendite_pct, pct)], ['Nettorendite', w(kz.nettorendite_pct, pct)],
         ['Cashflow vor Steuer', w(kz.cashflow_vor_steuer_jahr, eur) + ' im Jahr'], ['Cashflow nach Steuer', w(kz.cashflow_nach_steuer_jahr, eur) + ' im Jahr'],
         ['DSCR', w(kz.dscr, z2)], ['LTV', w(kz.ltv_pct, pct)], ['Darlehen', eur(e.finanzierung.darlehen)],
         ['Restschuld Ende Zinsbindung', e.finanzierung.restschuld_bindungsende != null ? eur(e.finanzierung.restschuld_bindungsende) + (e.finanzierung.bindung_ende ? ' (' + e.finanzierung.bindung_ende + ')' : '') : 'nicht hinterlegt']]) + '\n\n'
+      + _gesamtMd(e.gesamtbewertung)
       + _scoreMd(e.scores) + '\n\n'
-      + (e.chancen.length ? '**Chancen**\n' + e.chancen.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
-      + (e.risiken.length ? '**Risiken**\n' + e.risiken.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
+      + (e.marktberichte ? require('./marktbericht').listeMd(e.marktberichte) + '\n\n' : '')
+      + (e.chancen.length && !_pilotInGesamt(e) ? '**Chancen**' + (e.chancen_risiken_quelle ? ' (' + e.chancen_risiken_quelle + ')' : '') + '\n' + e.chancen.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
+      + (e.risiken.length && !_pilotInGesamt(e) ? '**Risiken**\n' + e.risiken.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
       + '**Dokumente:** ' + e.dokumente.anzahl + ' in der Ablage' + (e.dokumente.ordner.length ? ' (' + e.dokumente.ordner.map((x) => x.ordner + ' ' + x.anzahl).join(', ') + ')' : '')
       + ', ' + e.dokumente.ausgewertet + ' ausgewertet\n\n[In DealPilot öffnen](' + e.link + ')';
   }
@@ -571,6 +698,7 @@ function markdown(e) {
       ].concat(e.score_anzeige === 'investor'
         ? [zeile('Investor Deal Score', (o) => _st(o.investor_deal_score, o.investor_stufe)), zeile('Investment-Score', (o) => (o.investment_score == null ? '' : o.investment_score)),
           zeile('Finanzierungs-Score', (o) => (o.finanzierungs_score == null ? '' : o.finanzierungs_score))]
+        : e.score_anzeige === 'gemischt' ? [zeile('Score', (o) => (o.score_anzeige === 'investor' ? 'Investor Deal Score ' + _st(o.investor_deal_score, o.investor_stufe) : 'DealPilot-Score ' + _st(o.dealscore, o.dealscore_stufe)))]
         : [zeile('DealPilot-Score', (o) => _st(o.dealscore, o.dealscore_stufe))]));
   }
   if (e.art === 'score') return '## Bewertung ' + e.adresse + '\n\n' + _scoreMd(e) + '\n\n[Tab Bewertung öffnen](' + e.link + ')';
@@ -611,4 +739,4 @@ function antwort(name, erg, ctx) {
   return res;
 }
 
-module.exports = { HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
+module.exports = { _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
