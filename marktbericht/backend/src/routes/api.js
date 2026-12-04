@@ -70,6 +70,7 @@ import { beleihungswert as belwCheck, eingabenAusBericht as belwEingaben } from 
 import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 · Wohnnebenkosten je Gemeinde */
 import { rechenwegAnhaengen } from '../lib/erbbaurecht.js';   /* v5340e4 */
 import { umfangDerStufe } from '../lib/stufe_umfang.js';   /* v6110 · Stufe 1 und 2 ohne Sachwert, auch beim Lesen */
+import { zweiVerfahren, waehle as verfahrenWaehlen } from '../lib/zwei_verfahren.js';   /* v6120 · nur fuehrend und stuetzend */
 
 export const router = express.Router();
 
@@ -728,7 +729,9 @@ router.post('/beleihungswert', async (req, res) => {
       + " data->'cross_check' AS cc"
       + ' FROM mb.object_snapshots'
       + ' WHERE user_id = $1 AND external_ref = ANY($2)'
-      + " AND ((data->'cross_check'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'sachwert'->>'value_eur') IS NOT NULL)"
+      + " AND ((data->'cross_check'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'sachwert'->>'value_eur') IS NOT NULL"
+      /* v6120 · das nicht ausgewiesene dritte Verfahren liegt intern (lib/zwei_verfahren.js) */
+      + " OR (data->'cross_check'->'intern_verfahren'->'ertragswert'->>'value_eur') IS NOT NULL OR (data->'cross_check'->'intern_verfahren'->'sachwert'->>'value_eur') IS NOT NULL)"
       + ' ORDER BY external_ref, created_at DESC', [uid, refs]);
     const je = {};
     for (const r of rows) {
@@ -766,6 +769,7 @@ router.post('/hauscheck-objekt', async (req, res) => {
       const ein = belwEingaben(d.cross_check, { objektart: art, darlehen: Number(b.darlehen) > 0 ? Number(b.darlehen) : null, eigennutzung: true });
       belw = ein ? belwCheck(ein, (b.parameter && typeof b.parameter === 'object') ? b.parameter : {}) : null;
     } catch (e) { belw = null; }
+    try { if (d.cross_check) zweiVerfahren(d.cross_check); } catch (e) { /* v6120 · aeltere Staende: nur fuehrend und stuetzend */ }
     const a = d.address || {};
     let umfeld = null;
     try { if (Number.isFinite(Number(a.lat)) && Number.isFinite(Number(a.lon))) umfeld = await UmfeldService.analyze(Number(a.lat), Number(a.lon)); } catch (e) { umfeld = null; }
@@ -1048,6 +1052,10 @@ router.get('/objects/history', async (req, res) => {
               (data->'cross_check'->'comparison'->'amtlicher_vergleich'->>'wert_eur')::numeric AS amtlicher_vergleich_eur,
               (data->'cross_check'->'comparison'->'amtlicher_vergleich'->>'art') AS amtlicher_vergleich_art,
               (data->'cross_check'->'verfahrenswahl'->>'basis')             AS fuehrend_basis,
+              /* v6120 . fuer die Wahl des stuetzenden Verfahrens je Stand (lib/zwei_verfahren.js waehle). Keine Backticks hier. */
+              (data->'cross_check'->'verfahrenswahl'->'weitere')            AS fuehrend_weitere,
+              (data->'cross_check'->'verfahrenswahl'->>'waere')             AS fuehrend_waere,
+              (data->'cross_check'->'verfahrenswahl'->>'fehlt')             AS fuehrend_fehlt,
               (data ? 'cross_check')                                        AS hat_crosscheck
          FROM mb.object_snapshots
         WHERE user_id = $1${cond}
@@ -1056,6 +1064,24 @@ router.get('/objects/history', async (req, res) => {
     );
     /* v5450a2 · ein Feld, beschriftet, auch fuer Berichte vor v5450a2 (aus den Spalten) */
     for (const x of r) { try { x.angebotswert = angebotswertAusVerlauf(x); } catch (e) { x.angebotswert = null; } }
+    /* v6120 · welche Verfahren dieser Stand ausweist (fuehrend und stuetzend). Der Wertanker im Reiter Objekt
+       bietet nur diese an. Dieselbe Regel wie im Bericht, aus den Spalten oben, nichts neu gerechnet. */
+    for (const x of r) {
+      try {
+        const _amtl = x.vergleichsfaktor_amtlich === true || x.vergleichsfaktor_amtlich === 't';
+        const _vw = { verfahren: x.fuehrend || null, waere: x.fuehrend_waere || null, fehlt: x.fuehrend_fehlt || null,
+          basis: x.fuehrend_basis || null, weitere: Array.isArray(x.fuehrend_weitere) ? x.fuehrend_weitere : [] };
+        const _cc = { verfahrenswahl: _vw,
+          ertragswert: { available: x.ertragswert_eur != null, value_eur: x.ertragswert_eur },
+          sachwert: { available: x.sachwert_eur != null, value_eur: x.sachwert_eur },
+          vergleichswert_irw: { verfuegbar: x.irw_vergleichswert_eur != null, vergleichswert_eur: x.irw_vergleichswert_eur },
+          comparison: { basis: _amtl ? 'kaufpreise' : 'angebote', vergleichswert_eur: x.vergleichswert_eur } };
+        const _w = verfahrenWaehlen(_cc);
+        x.stuetzend = _w.stuetzend;
+        x.stuetzend_abweichung_pct = _w.abweichung_pct;
+        x.verfahren_ausgewiesen = [_w.fuehrend, _w.stuetzend].filter(Boolean);
+      } catch (e) { x.verfahren_ausgewiesen = null; }
+    }
     res.json({ key: key || null, ref: ref || null, count: r.length, history: r });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -1609,6 +1635,9 @@ router.get('/reports/one', async (req, res) => {
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
     /* v5340e4 · gespeicherte Berichte zeigen den Erbbaurecht-Rechenweg aus ihren teile/annahmen (kein neuer Abruf) */
     try { umfangDerStufe(data); } catch (e) { /* v6110 · Stufe 1 und 2: Quercheck (Sachwert) nicht im Umfang, auch bei alten Berichten */ }
+    /* v6120 · Marcel 04.12.2026: auch gespeicherte Berichte zeigen nur das fuehrende und das stuetzende Verfahren
+       (dieselbe Regel wie beim Erzeugen, lib/zwei_verfahren.js). Die Datenbank bleibt unveraendert. */
+    try { if (data && data.cross_check) zweiVerfahren(data.cross_check); } catch (e) { /* Bericht bleibt wie gespeichert */ }
     try { rechenwegAnhaengen(data); } catch (e) { /* Bericht bleibt wie gespeichert */ }
     /* v5950 · ein gespeicherter Text, der einen Kaufpreis je m² „Miete“ nennt (Bericht 90), wird ohne diesen Satz ausgegeben */
     let md = r.report_md;

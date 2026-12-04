@@ -137,7 +137,8 @@ const OBJ = fs.readFileSync(path.join(WURZEL, 'backend', 'src', 'routes', 'objec
 ok(/router\.post\('\/bgf-vorschlag'[\s\S]{0,200}bgfVorschlagReiter/.test(OBJ), 'Route POST /objects/bgf-vorschlag ruft bgfVorschlagReiter');
 ok(/closest\('#oe-bgf-schaetzen'\)\) \{ bgfVorschlagHolen\(\)/.test(REITER) && /closest\('#oe-bgf-uebernehmen'\)\) \{ bgfVorschlagUebernehmen\(\)/.test(REITER), 'Klick-Zweige im Reiter');
 const IDX = fs.readFileSync(path.join(WURZEL, 'frontend', 'index.html'), 'utf8');
-ok(/js\/objekt-reiter\.js\?v=bgf-1/.test(IDX) && !/× 1,35 — der Faustwert/.test(IDX), 'index.html: Buster bgf-1, Knopf-Titel ohne 1,35');
+/* v6120 · ein spaeterer Buster (v6xxx) traegt bgf-1 mit */
+ok(/js\/objekt-reiter\.js\?v=(bgf-1|v6\d{3}[a-z0-9]*)"/.test(IDX) && !/× 1,35 — der Faustwert/.test(IDX), 'index.html: Buster bgf-1, Knopf-Titel ohne 1,35');
 
 console.log((fehler ? 'ROT' : 'sauber') + ': ' + (n - fehler) + ' von ' + n + ' Punkten');
 process.exit(fehler ? 1 : 0);

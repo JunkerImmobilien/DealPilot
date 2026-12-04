@@ -14,6 +14,7 @@ import { AsyncLocalStorage } from 'async_hooks';
    Hier steht bewusst KEIN Preis - eine zweite Preisliste liefe auseinander. */
 const _kiSammler = new AsyncLocalStorage();
 import { textFakten, faktenAnweisung, pruefeUndRepariere, ohneScore } from '../lib/ki_text_pruefung.js';
+import { ohneIntern } from '../lib/zwei_verfahren.js';   /* v6120 */
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, 'report_prompt.txt'), 'utf8');
@@ -271,7 +272,8 @@ async function callOpenAI(payload, opts = {}) {
   const onStep = (typeof opts.onStep === 'function') ? opts.onStep : () => {};
   /* v5320e3 · Das Feld der App heisst „Balkon / Terrasse (m²)", im Bericht kam es als balcony_area an, und die KI
      schrieb bei Habighorst 17 aus 40 m² Terrasse einen „Balkon" (H2, 30.11.2026). Neutral benannt. */
-  const userJson = ('STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, null, 2))
+  /* v6120 · das nicht ausgewiesene dritte Verfahren (cross_check.intern_verfahren) geht nicht in den Prompt */
+  const userJson = ('STRUKTURIERTE DATEN (JSON):\n\n' + JSON.stringify(payload, ohneIntern, 2))
     .replace(/"balcony_area":/g, '"balkon_oder_terrasse_qm":');
   console.log(`[openai] split-call model=${cfg.ai.model} groups=${CHAPTER_GROUPS.length}`);
   onStep(`report: ${CHAPTER_GROUPS.length} Kapitelgruppen werden parallel geschrieben…`);
@@ -647,7 +649,7 @@ function vergleichswertFakten(cc) {
   if (!v) return [];
   if (v.verfuegbar) {
     const rolle = wahl.verfahren === 'vergleichswert' ? 'Er ist das führende Verfahren.'
-      : ((wahl.weitere || []).includes('vergleichswert') ? 'Er steht als zweites Verfahren neben dem führenden.' : '');
+      : (wahl.stuetzend === 'vergleichswert' ? 'Er ist das stützende Verfahren zur Plausibilisierung des führenden.' : '');   /* v6120 */
     return ['Vergleichswert nach § 24 ImmoWertV aus dem Immobilienrichtwert des Gutachterausschusses ('
       + ((v.quelle && v.quelle.ausschuss) || 'Gutachterausschuss') + '): ' + Math.round(v.vergleichswert_eur).toLocaleString('de-DE')
       + ' € (' + Math.round(v.wert_qm).toLocaleString('de-DE') + ' €/m²), mit den Umrechnungskoeffizienten des Ausschusses auf das Objekt angepasst, amtlich (Stufe A). '
@@ -672,10 +674,33 @@ export function bodenwertFakten(cc) {
     + '). Das ist eine offene Prüfung, kein vorsichtiger Ansatz: ob eine Anpassung den Bodenwert senken oder heben würde, ist offen. '
     + 'Nenne den Bodenwert deshalb NIE „konservativ", „vorsichtig", „zurückhaltend" oder „auf der sicheren Seite", sondern „nicht an die Grundstücksgröße angepasst, insoweit vorläufig".'];
 }
+/* v6120 · Marcel 04.12.2026: der Bericht nennt nur das fuehrende und das stuetzende Verfahren. Der Satz sagt
+   der KI, welche zwei es sind, wie weit sie auseinanderliegen und dass ein drittes nicht vorkommt. */
+const _VN = { ertragswert: 'Ertragswertverfahren', sachwert: 'Sachwertverfahren', vergleichswert: 'Vergleichswertverfahren' };
+export function verfahrenFakten(cc) {
+  const z = cc && cc.zwei_verfahren;
+  if (!z) return [];
+  const ab = z.abweichung_pct;
+  const abT = ab == null ? '' : ' Der Wert des stützenden Verfahrens liegt ' + (Math.abs(ab) < 0.05 ? 'gleichauf mit dem führenden'
+    : String(Math.abs(ab)).replace('.', ',') + ' % ' + (ab > 0 ? 'über' : 'unter') + ' dem führenden') + '.';
+  if (z.fuehrend && z.stuetzend) {
+    return ['Der Bericht weist genau zwei Verfahren aus: führend das ' + _VN[z.fuehrend] + ', stützend zur Plausibilisierung das '
+      + _VN[z.stuetzend] + '.' + abT + ' Nenne kein weiteres Wertermittlungsverfahren und keinen weiteren Verfahrenswert.'];
+  }
+  if (z.fuehrend) {
+    return ['Der Bericht weist nur das führende ' + _VN[z.fuehrend] + ' aus, ein stützendes Verfahren gibt es nicht'
+      + (z.grund_ohne_stuetzend ? ' (' + String(z.grund_ohne_stuetzend).replace(/\.$/, '') + ')' : '') + '. Nenne kein weiteres Wertermittlungsverfahren.'];
+  }
+  if (z.stuetzend) {
+    return ['Ein führendes Verfahren ist nicht ausgewiesen. Zur Plausibilisierung steht nur das ' + _VN[z.stuetzend]
+      + ' da. Nenne kein weiteres Wertermittlungsverfahren.'];
+  }
+  return [];
+}
 export function wertermittlungFakten(cc) {
   const e = cc && cc.ertragswert && cc.ertragswert.available ? cc.ertragswert : null;
-  if (!e) return vergleichswertFakten(cc).concat(bodenwertFakten(cc));
-  const f = vergleichswertFakten(cc).concat(bodenwertFakten(cc));
+  if (!e) return verfahrenFakten(cc).concat(vergleichswertFakten(cc), bodenwertFakten(cc));
+  const f = verfahrenFakten(cc).concat(vergleichswertFakten(cc), bodenwertFakten(cc));
   const ms = e.miete_stufe, mh = e.miete_herkunft || {};
   if (ms && ms.qm) {
     const nAus = (mh.n_oben || 0) + (mh.n_unten || 0);

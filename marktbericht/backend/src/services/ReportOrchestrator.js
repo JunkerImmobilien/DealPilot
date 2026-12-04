@@ -16,6 +16,7 @@ import { HarvestService } from './HarvestService.js';
 import { KiGegenrechnungService } from './KiGegenrechnungService.js';
 import { ErtragswertService } from './ErtragswertService.js';
 import { CrossCheckService } from './CrossCheckService.js';
+import { zweiVerfahren } from '../lib/zwei_verfahren.js';   /* v6120 */
 /* v1816 · dieselbe Restnutzungsdauer wie Sachwert und Erbbaurecht */
 import { restnutzungsdauerEinheitlich as rndEinheitlich } from '../lib/rnd-einheitlich.js';
 /* v1070-WUK-4 · Umrechnungskoeffizienten und Hinterland-Abgrenzung. */
@@ -2064,6 +2065,10 @@ export const ReportOrchestrator = {
       : { value: deal.score, source: 'Marktbericht-Score (vereinfacht)', simplified: true,
           note: 'Vereinfachter Score ohne Finanzierungsdaten (Zins, Tilgung, EK, DSCR). Für den vollen DealScore 2 ein DealPilot-Objekt (.dpkt) laden.',
           market_score: deal.score };
+
+    /* v6120 · Marcel 04.12.2026: nur das fuehrende und das stuetzende Verfahren. Das dritte bleibt intern
+       (intern_verfahren: Beleihungswert, Gegenrechnung), es geht nicht in Ausgabe und KI-Text. */
+    try { if (crossCheck && !crossCheck.nicht_im_umfang) zweiVerfahren(crossCheck); } catch (e) { step('zwei-verfahren: fehler ' + e.message); }
 
     // 8) Payload für KI / JSON-Ausgabe
     const payload = {

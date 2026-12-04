@@ -3822,13 +3822,18 @@ function _berichtZahlen(r) {
     }
     if (cc.sachwert) {
       if (cc.sachwert.available) z.sachwert_eur = eur(cc.sachwert.value_eur);
-      else if (cc.sachwert.grund) z.sachwert_nicht_ausgewiesen = String(cc.sachwert.grund).slice(0, 300);
+      /* v6120 · das dritte Verfahren (nicht fuehrend, nicht stuetzend) wird gar nicht genannt */
+      else if (cc.sachwert.grund && !cc.sachwert.nicht_ausgewiesen && !cc.zwei_verfahren) z.sachwert_nicht_ausgewiesen = String(cc.sachwert.grund).slice(0, 300);
     }
     if (cc.bodenwert) z.bodenwert_eur = eur(cc.bodenwert.wert);
     if (cc.comparison) z.vergleichswert_eur = eur(cc.comparison.vergleichswert_eur);
     if (cc.verfahrenswahl) {
       z.fuehrendes_verfahren = cc.verfahrenswahl.verfahren;
       z.verfahrenswahl_grund = String(cc.verfahrenswahl.grund || '').slice(0, 300) || undefined;
+      /* v6120 · Marcel 04.12.2026: nur das fuehrende und das stuetzende Verfahren, mit Abweichung in Prozent */
+      z.stuetzendes_verfahren = cc.verfahrenswahl.stuetzend || undefined;
+      z.stuetzend_abweichung_pct = cc.verfahrenswahl.stuetzend_abweichung_pct != null ? cc.verfahrenswahl.stuetzend_abweichung_pct : undefined;
+      if (!cc.verfahrenswahl.stuetzend && cc.verfahrenswahl.stuetzend_grund) z.kein_stuetzendes_verfahren = String(cc.verfahrenswahl.stuetzend_grund).slice(0, 300);
     }
     /* v5950 · Kaufpreisniveau aus Kaufangeboten im Umkreis, ausdruecklich KEINE Miete. Gemessen an
        Bericht 90 (Am Markt 9): der KI-Text nannte 1.411,84 €/m² (vermietete Wohnungen, Kauf) „Mietniveau",
