@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_URI = 'ui://dealpilot/quickcheck-v6090.html';
+const UI_URI = 'ui://dealpilot/quickcheck-v6170.html';   /* v6170 · Ansicht kennzeichnet die angenommene Miete */
 const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
 
 const rk = () => require('../rechenkerne');
@@ -47,6 +47,13 @@ const STANDARD = {
     const r = await require('../../db/pool').query("SELECT ergebnis->'akquise'->'mpi'->'karte' AS karte FROM mcp_einlesen WHERE id = $1 AND user_id = $2", [id, uid]);
     let k = r.rowCount ? r.rows[0].karte : null; if (typeof k === 'string') k = JSON.parse(k);
     return k && k.mw ? k : null;
+  },
+  /* v6170 · Mietannahme, die akquise_expose am Vorgang gespeichert hat (nur eigener Vorgang) */
+  akquiseMiete: async (uid, id) => {
+    if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
+    const r = await require('../../db/pool').query("SELECT ergebnis->'akquise'->'miete_annahme' AS m FROM mcp_einlesen WHERE id = $1 AND user_id = $2", [id, uid]);
+    let m = r.rowCount ? r.rows[0].m : null; if (typeof m === 'string') m = JSON.parse(m);
+    return m && m.angenommen ? m : null;
   },
   faktorOhne: async (uid) => {
     try {
@@ -175,7 +182,7 @@ function karteAusBericht(d, wflEingabe) {
   const rsqm = rent.median_per_sqm != null ? rent.median_per_sqm : (vin.market_rent_sqm != null ? vin.market_rent_sqm : null);
   if (rsqm != null && area) {
     const lo = rent.q25_per_sqm != null ? rent.q25_per_sqm : rsqm * 0.9, hi = rent.q75_per_sqm != null ? rent.q75_per_sqm : rsqm * 1.1;
-    out.mm = { low: Math.round(lo * area), med: Math.round(rsqm * area), high: Math.round(hi * area) };
+    out.mm = { low: Math.round(lo * area), med: Math.round(rsqm * area), high: Math.round(hi * area), qm: Math.round(rsqm * 100) / 100 };   /* v6170 · qm für die Mietannahme */
   }
   const ab = mv && mv.angebot_abschlag;
   if (ab && ab.pct != null) out.abschlag = { pct: ab.pct, roh: { low: ab.roh && ab.roh.low, med: ab.roh && ab.roh.estimated, high: ab.roh && ab.roh.high },
@@ -227,7 +234,14 @@ async function vergleichsmiete(ctx, a) {
   const v = QA.vglAusMs(msRoh);
   if (!v || !(v.qm > 0)) return null;
   const qm = v.mittel > 0 ? Math.round(v.mittel * 100) / 100 : v.qm;
-  return { qm: qm, monat: Math.round(qm * wfl), herkunft: v.herkunft.replace(/, oberer (Spannenwert|Wert)/, ''), quelle_art: v.quelle_art, wert_art: v.mittel > 0 ? 'Mitte der Spanne' : 'Wert der Rechnung' };
+  /* v6170 · Stand und Fortschreibung des Mietspiegels (Verzeichnis und Wertekopf), für die Kennzeichnung der Mietannahme */
+  const w = (msRoh && msRoh.werte) || {};
+  const stand = v.quelle_art === 'mietspiegel' ? (w.stand || w.gueltig_ab || (msRoh && (msRoh.stand || msRoh.gueltig_ab)) || null) : null;
+  const fortTxt = v.quelle_art === 'mietspiegel' ? [w.art, w.stand, w.dokument, msRoh && msRoh.art, msRoh && msRoh.hinweis, msRoh && msRoh.titel, msRoh && msRoh.beleg]
+    .concat(Array.isArray(w.hinweise) ? w.hinweise : []).filter(Boolean).map(String).join(' . ').replace(/\b(wird|werden|soll)\b[^.]*fortgeschrieben[^.]*/gi, '') : '';   /* künftige Fortschreibung zählt nicht */
+  const fortgeschrieben = /fortgeschriebene[rnms]?\b|Fortschreibung (19|20)\d\d|(wurde|ist|per (VPI|Verbraucherpreisindex))\b[^.]{0,80}fortgeschrieben|(19|20)\d\d[^.]{0,40}fortgeschrieben/i.test(fortTxt);
+  return { qm: qm, monat: Math.round(qm * wfl), herkunft: v.herkunft.replace(/, oberer (Spannenwert|Wert)/, ''), quelle_art: v.quelle_art, wert_art: v.mittel > 0 ? 'Mitte der Spanne' : 'Wert der Rechnung',
+    stand: stand ? String(stand) : null, fortgeschrieben: fortgeschrieben };
 }
 
 /** Die Auswertung, wie sie der Quick-Check zeigt. opt.markt (nur intern, v6130): Schnappschuss karteAusBericht() einer
@@ -236,6 +250,11 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const a = Object.assign({}, args || {});
   let card = opt && opt.markt && opt.markt.mw ? opt.markt : null;
   if (!card && a.akquise_vorgang) { try { card = await _deps.akquiseKarte(ctx.userId, a.akquise_vorgang); } catch (e) { card = null; } }
+  /* v6170 · Mietannahme des Akquise-Vorgangs: in der Ansicht gekennzeichnet, solange die Miete die angenommene ist */
+  let mieteVorgang = null;
+  if (!(opt && opt.mieteAngenommen) && a.akquise_vorgang && _deps.akquiseMiete) {
+    try { const g = await _deps.akquiseMiete(ctx.userId, a.akquise_vorgang); if (require('./mietannahme').gilt(g, a.nettokaltmiete_monat)) mieteVorgang = g; } catch (e) { mieteVorgang = null; }
+  }
   delete a.akquise_vorgang;
   const fehlt = pflichtPruefen(a);
   if (fehlt.length) {
@@ -352,7 +371,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const u = QA.urteil(D, pc.cons);
   const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: card ? card.mw : null, modernisierung: modern, rnd: card ? card.rnd || null : null, zielBmr: zielBmr, S: S, mp: mp });
 
-  const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : null;   /* v6130 · nur akquise.js, Schalter akquise_miete_annehmen */
+  const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : mieteVorgang;   /* v6130/v6170 · akquise.js bzw. gespeichert am Akquise-Vorgang */
   if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
     bestand: !!(opt && opt.bestand), mieteAngenommen });
@@ -419,6 +438,15 @@ function ergebnisBauen(x) {
   /* v6130 · Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne, Urteil und Offerte aus genau dieser Auswertung (mcp/offerte.js) */
   erg.verhandlung = require('./offerte').verhandlung({ kp: kp, u: x.u, B: B, kpi: k, i: i, zielBmr: zielBmr, lk: lk, zustand: zustand,
     sanierung: zahl(a.sanierung) || 0, bestand: x.bestand, mieteAngenommen: x.mieteAngenommen || null, mpi: x.card ? { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high } : null });
+  /* v6170 · angenommene Miete bei der Miete kennzeichnen („angenommen, Quelle …“) */
+  if (x.mieteAngenommen) {
+    const mA = x.mieteAngenommen;
+    const kz = { quelle: mA.quelle || null, eur_qm: mA.eur_qm != null ? mA.eur_qm : null, eur_monat: mA.eur_monat != null ? mA.eur_monat : null, stand: mA.stand || null,
+      hinweis: mA.kennzeichen || 'angenommen, im Exposé stand keine Kaltmiete' };
+    if (erg.miete) erg.miete.angenommen = kz;
+    else erg.miete = { titel: 'Angesetzte Miete', text: mA.hinweis || '', monat: mA.eur_monat, wert: mA.eur_monat != null ? Math.round(mA.eur_monat).toLocaleString('de-DE') + ' €' : '', zeilen: [], recht: [], angenommen: kz };
+    erg.miete_annahme = mA;
+  }
   if (x.card) erg.marktpreisindikation = { spanne: { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high },
     angebotsabschlag_pct: x.card.abschlag ? x.card.abschlag.pct : null, marktwert_im_urteil: x.mwK ? x.mwK.mw : null, abschlag_grund: x.mwK ? x.mwK.mwGrund : null,
     marktmiete_monat: x.card.mm ? x.card.mm.med : null };
@@ -454,7 +482,7 @@ function markdown(e) {
   t += _tab(['Prüfstein', 'Ampel', 'Wert', 'Erläuterung'], e.pruefsteine.map((p) => [p.titel, p.ampel, p.wert + (p.unter ? ' (' + p.unter + ')' : ''), p.text])) + '\n\n';
   if (e.zielkaufpreis) t += '**' + e.zielkaufpreis.titel + '**\n\n' + _tab(['Grenze', 'Preis', ''], e.zielkaufpreis.karten.map((c) => [c.titel + (c.greift ? ' (greift)' : ''), c.wert, c.unter])
     .concat(e.zielkaufpreis.zweite_stufe ? [[e.zielkaufpreis.zweite_stufe.titel, e.zielkaufpreis.zweite_stufe.wert, e.zielkaufpreis.zweite_stufe.unter]] : [])) + '\n\n' + e.zielkaufpreis.hinweis + '\n\n';
-  if (e.miete) t += '**Angesetzte Miete:** ' + e.miete.wert + (e.miete.zeilen.length ? ' (' + e.miete.zeilen.join(', ') + ')' : '') + '. ' + e.miete.text + (e.miete.potenzial_text ? ' ' + e.miete.potenzial_text : '')
+  if (e.miete) t += '**Angesetzte Miete:** ' + e.miete.wert + (e.miete.angenommen ? ' (' + e.miete.angenommen.hinweis + ')' : '') + (e.miete.zeilen.length ? ' (' + e.miete.zeilen.join(', ') + ')' : '') + '. ' + e.miete.text + (e.miete.potenzial_text ? ' ' + e.miete.potenzial_text : '')
     + (e.miete.recht.length ? '\n\n' + e.miete.recht.join(' · ') + '.' : '') + '\n\n';
   if (e.mietpotenzial) t += '**Mietpotenzial:** ' + e.mietpotenzial.balken.map((b) => b.titel + ' ' + b.wert + (b.plus ? ' (' + b.plus + ')' : '')).join(' · ') + '. ' + e.mietpotenzial.text + '\n\n';
   t += '**Dafür**\n' + (e.dafuer.length ? e.dafuer.map((x) => '- ' + x).join('\n') : '- keine') + '\n\n**Dagegen**\n' + (e.dagegen.length ? e.dagegen.map((x) => '- ' + x).join('\n') : '- Keine kritischen Punkte') + '\n\n';
@@ -482,7 +510,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   dafuer: { type: 'array', items: { type: 'string' } }, dagegen: { type: 'array', items: { type: 'string' } },
   kennzahlen: { type: 'object' }, teilscores: { type: 'array' }, eingaben: { type: 'object' }, annahmen: { type: 'array', items: { type: 'string' } },
   entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S,
-  verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] }   /* v6130 */
+  verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] },   /* v6130 */
+  miete_annahme: { type: ['object', 'null'] }   /* v6170 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,

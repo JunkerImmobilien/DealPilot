@@ -114,15 +114,17 @@ function schreiben(o) {
   const gruende = [];
   const bmr = Number(k.bmr), ziel = o.zielBmr != null && o.zielBmr !== '' ? Number(o.zielBmr) : 6;
   const nkmJ = Number(String(i.nkm || '').replace(/\./g, '').replace(',', '.')) * 12;
-  if (Number.isFinite(bmr) && bmr > 0 && bmr < ziel) {
-    gruende.push('Bei ' + (nkmJ > 0 ? (o.mieteAngenommen ? 'einer ortsüblichen Jahresnettokaltmiete von rund ' : 'einer Jahresnettokaltmiete von ') + eur(nkmJ) : 'der angegebenen Miete') + ' ergibt der aufgerufene Preis eine Bruttomietrendite von '
+  /* v6170 · Marcel 04.12.2026: eine angenommene Miete (Exposé ohne Kaltmiete) ist nur intern. Das Schreiben an den Makler
+     argumentiert dann nicht mit der Miete (weder Rendite noch Cashflow), die Annahme steht nur in der Begründung für den Nutzer. */
+  if (!o.mieteAngenommen && Number.isFinite(bmr) && bmr > 0 && bmr < ziel) {
+    gruende.push('Bei ' + (nkmJ > 0 ? 'einer Jahresnettokaltmiete von ' + eur(nkmJ) : 'der angegebenen Miete') + ' ergibt der aufgerufene Preis eine Bruttomietrendite von '
       + pct2(bmr) + ' Prozent. Für eine Kapitalanlage an diesem Standort lege ich mindestens ' + pct2(ziel) + ' Prozent zugrunde.');
   }
-  if (o.greift === 'cashflow' || Number(k.cfMon) < 0) gruende.push('Zum aufgerufenen Preis decken die Mieteinnahmen die laufenden Kosten und die Finanzierung nicht.');
+  if (!o.mieteAngenommen && (o.greift === 'cashflow' || Number(k.cfMon) < 0)) gruende.push('Zum aufgerufenen Preis decken die Mieteinnahmen die laufenden Kosten und die Finanzierung nicht.');
   if (o.greift === 'markt' || (o.mpi && o.mpi.mitte > 0 && o.kp > o.mpi.mitte)) gruende.push('Der aufgerufene Preis liegt über dem aktuellen Marktniveau vergleichbarer Objekte.');
   if (o.zustand === 'stark_sanierungsbeduerftig') gruende.push('Hinzu kommt der Instandsetzungsbedarf des Gebäudes.');
   if (Number(o.sanierung) > 0) gruende.push('Für die anstehenden Arbeiten rechne ich mit rund ' + eur(o.sanierung) + '.');
-  if (!gruende.length) gruende.push('Mein Angebot ergibt sich aus der Ertragsrechnung mit den Angaben des Exposés.');
+  if (!gruende.length) gruende.push(o.mieteAngenommen ? 'Mein Angebot ergibt sich aus meiner Kalkulation für das Objekt.' : 'Mein Angebot ergibt sich aus der Ertragsrechnung mit den Angaben des Exposés.');
   const text = [
     'Sehr geehrte Damen und Herren,',
     'vielen Dank für die Zusendung des Exposés ' + artD + (adr ? ' ' + adr : '') + '. Ich habe das Angebot geprüft und bin am Erwerb interessiert.',

@@ -72,6 +72,7 @@ details.mehr summary{cursor:pointer;color:var(--gold-lo);font-size:12px}
 .miete .v{font:600 18px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
 .miete .v small{display:block;font:500 12px Inter,sans-serif;color:var(--tx2)}
 .miete .fuss{grid-column:1/-1}
+.miete .v small.angen{color:var(--gold-lo);font-weight:600;white-space:normal;max-width:260px;margin-left:auto}
 /* Diagramme */
 .dia{width:100%;height:auto;display:block}
 .dia text{font:13px Inter,"Segoe UI",system-ui,sans-serif;fill:var(--tx2)}
@@ -178,7 +179,9 @@ button:disabled{opacity:.55;cursor:default}
   }
   function miete(m) {
     if (!m) return '';
-    return '<div class="miete"><span>' + esc(m.text) + '</span><span class="v">' + esc(m.wert) + m.zeilen.map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') + '</span>'
+    /* v6170 · angenommene Kaltmiete (Exposé ohne Miete) bei der Miete kennzeichnen */
+    var ang = m.angenommen ? '<small class="angen">' + esc(m.angenommen.hinweis) + '</small>' : '';
+    return '<div class="miete"><span>' + esc(m.text) + '</span><span class="v">' + esc(m.wert) + ang + m.zeilen.map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') + '</span>'
       + (m.potenzial_text ? '<p class="fuss" style="color:var(--tx)">' + esc(m.potenzial_text) + '</p>' : '')
       + (m.recht.length ? '<p class="fuss">' + esc(m.recht.join(' · ')) + '.</p>' : '') + '</div>';
   }
