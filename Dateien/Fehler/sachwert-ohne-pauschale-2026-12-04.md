@@ -78,3 +78,16 @@ unverändert. **Berichte ohne Stufenangabe** (21, vor August) bleiben wie gespei
   `mietanker-pruefen` sauber.
 - Schon vorher rot, mit dem alten Kern genauso (nicht von v6110): `dhh-pruefen` (3, Quick-Check), `einzelcheck-pruefen`
   (Anker fehlt), `miete-zusatz-pruefen` (16).
+
+## Nachgemessen auf Staging
+
+`git pull --ff-only` auf `/opt/dealpilot` (08a7108d3), `mb-backend` neu gebaut (Backend unverändert, keine Datei dort
+geändert). Kern direkt im Container, kein kostenpflichtiger Abruf:
+
+- EFH 140 m², Bj 1990, 500 m², ohne Gebäudeart, Stufe 3: `available false`, `grund_code nhk_angaben_fehlen`,
+  „Sachwert nicht ausgewiesen: es fehlt die Gebäudeart nach NHK 2010 (Hausform, Geschosse und Unterkellerung,
+  Dachausbildung) und die Standardstufe. …“
+- mit Typ 1.01 ohne Stufe: `fehlt ["die Standardstufe"]`
+- mit Typ 1.01 und Stufe 3: Sachwert 426.005 € aus dem NHK-Kern, BGF 322 m²
+- `GET /api/v1/marktbericht/reports/one?id=81` (gespeicherter Stufe-2-Bericht mit Sachwert 242.274 €, nur lesend):
+  `cross_check` = „nicht im Umfang“, Stufe 2, kein Sachwert.
