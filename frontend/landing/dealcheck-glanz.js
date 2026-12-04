@@ -150,9 +150,12 @@
       zuletzt = kennung;
       karte.classList.add('gl-ergebnis');
       var l = licht(karte);
-      /* Score aus dem Ring: Endwert steht nach dem Hochzählen (bis ~0,8 s) in #egZahl */
+      /* Score aus dem Ring: Endwert steht nach dem Hochzählen (bis ~0,8 s) in #egZahl.
+         dc-kompakt-1: zuerst data-score (Endwert, gesetzt von haus-check-landing.js). Der Text kann noch mitten im
+         Hochzählen stehen, wenn der Browser Bilder drosselt (gemessen 04.12.2026: Stempel „Nur mit Nachbesserung“ bei 78). */
       setTimeout(function () {
-        var z = parseInt((document.getElementById('egZahl') || {}).textContent, 10), score = isFinite(z) ? z : null;
+        var ze = document.getElementById('egZahl') || {}, ds = ze.getAttribute ? ze.getAttribute('data-score') : null;
+        var z = parseInt(ds != null && ds !== '' ? ds : ze.textContent, 10), score = isFinite(z) ? z : null;
         dial.setAttribute('data-gl', score == null ? '' : score >= 70 ? 'gruen' : score >= 50 ? 'gold' : 'rot');
         perfo(oben, true); streif(l); stempel(hinten.querySelector('.eg-urteil') || dial, score); ringGlanz(dial, score);
       }, ruhig ? 50 : 900);
