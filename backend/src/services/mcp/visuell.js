@@ -23,8 +23,8 @@ const { query } = require('../../db/pool');
 
 /* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen
    v6050 · Steckbrief im Stil des Investment-Case-PDFs mit Gesamtbewertung und Marktberichten, Ansicht marktbericht_anzeigen */
-const UI_URI = 'ui://dealpilot/auswertung-v6050.html';
-const HOCH_URI = 'ui://dealpilot/hochladen-v6050.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
+const UI_URI = 'ui://dealpilot/auswertung-v6050c.html';
+const HOCH_URI = 'ui://dealpilot/hochladen-v6050c.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -261,6 +261,66 @@ function gesamtbewertung(sb, pilot, todos) {
     pilot_stand: pilot && pilot.stand ? String(pilot.stand).slice(0, 10) : null };
 }
 
+/* ── v6050c · Kennzahlen je Stufe (Ankauf, heute, Mieterhöhung, Zielbild) aus GESPEICHERTEN Daten ───────────────
+ * Ankauf: _ankauf.kurz (beim Ankauf eingefroren, mit Datum _ankauf.am). Stufen: _potenzial.zusammenfassung.stufen (Reiter Miete,
+ * Mieterhöhung und Zielbild, mit Stand). Heute zusätzlich die gespeicherten _kpis_* und der Investor Deal Score. Kein Wert wird gerechnet.
+ * Die Prozentzahl der Zielerreichung rechnet nur die App (jahresstaende.js im Browser), sie steht hier nicht. */
+function stufenTabelle(d, imBestand, investor) {
+  const z0 = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+  const pzz = d._potenzial && d._potenzial.zusammenfassung ? d._potenzial.zusammenfassung : null;
+  const st = (pzz && pzz.stufen) || {};
+  const ak = d._ankauf && d._ankauf.kurz && typeof d._ankauf.kurz === 'object' ? d._ankauf : null, akK = ak ? ak.kurz : {};
+  const sp = [];
+  if (ak) sp.push({ key: 'ankauf', titel: 'Ankauf', stand: ak.am ? String(ak.am).slice(0, 10) : null });
+  sp.push({ key: 'heute', titel: imBestand ? 'Heute' : 'Bestand', stand: (pzz && pzz.stand) || null });
+  if (st.mieterhoehung) sp.push({ key: 'mieterhoehung', titel: 'Mieterhöhung' + (st.mieterhoehung.jahr ? ' ' + st.mieterhoehung.jahr : ''), stand: (pzz && pzz.stand) || null });
+  if (st.zielbild) sp.push({ key: 'zielbild', titel: 'Zielbild' + (st.zielbild.jahr ? ' ' + st.zielbild.jahr : ''), stand: (pzz && pzz.stand) || null });
+  if (sp.length < 2 && !st.bestand) return null;
+  const b = st.bestand || {}, m = st.mieterhoehung || {}, zb = st.zielbild || {};
+  const ds2 = investor && d._ds2_computed === true ? z0(d._ds2_score) : null;
+  const zeilen = [
+    ['Kaltmiete im Monat', 'eur', { ankauf: z0(akK.nkm) != null ? zahl(akK.nkm) : null, heute: z0(b.kaltmiete_monat) != null ? b.kaltmiete_monat : zahl(d.nkm), mieterhoehung: z0(m.kaltmiete_monat), zielbild: z0(zb.kaltmiete_monat) }],
+    ['Kaltmiete im Jahr', 'eur', { heute: z0(b.kaltmiete_jahr), mieterhoehung: z0(m.kaltmiete_jahr), zielbild: z0(zb.kaltmiete_jahr) }],
+    ['Bruttorendite', 'pct', { ankauf: z0(akK._kpis_bmy) != null ? r2(akK._kpis_bmy) : null, heute: z0(b.bmy) != null ? b.bmy : (z0(d._kpis_bmy) != null ? r2(d._kpis_bmy) : null), mieterhoehung: z0(m.bmy), zielbild: z0(zb.bmy) }],
+    ['DSCR', 'z2', { ankauf: z0(akK._kpis_dscr) != null ? r2(akK._kpis_dscr) : null, heute: z0(b.dscr) != null ? b.dscr : (z0(d._kpis_dscr) != null ? r2(d._kpis_dscr) : null), mieterhoehung: z0(m.dscr), zielbild: z0(zb.dscr) }],
+    ['Cashflow nach Steuer im Jahr', 'eur', { ankauf: z0(akK._kpis_cf_ns), heute: z0(d._kpis_cf_ns) }],
+    ['LTV', 'pct', { ankauf: z0(akK._kpis_ltv) != null ? r2(akK._kpis_ltv) : null, heute: z0(d._kpis_ltv) != null ? r2(d._kpis_ltv) : null }],
+    ['Ertragswert', 'eur', { heute: z0(b.ertragswert), mieterhoehung: z0(m.ertragswert), zielbild: z0(zb.ertragswert) }],
+    ['Marktpreisindikation', 'eur', { heute: z0(b.marktpreisindikation_angebote), mieterhoehung: z0(m.marktpreisindikation_angebote), zielbild: z0(zb.marktpreisindikation_angebote) }],
+    ['Maßnahmen', 'eur', { mieterhoehung: z0(m.kosten), zielbild: z0(zb.kosten) }],
+    ['Investor Deal Score', 'zahl', { ankauf: investor ? z0(akK._ds2_score) : null, heute: ds2 != null ? Math.round(ds2) : null }]
+  ].map((x) => ({ kennzahl: x[0], einheit: x[1], werte: x[2] })).filter((x) => sp.some((s) => x.werte[s.key] != null));
+  if (!zeilen.length) return null;
+  const nv = pzz && pzz.neuvermietung && Number.isFinite(Number(pzz.neuvermietung.wert)) ? pzz.neuvermietung : null;
+  return { spalten: sp, zeilen: zeilen, stand: (pzz && pzz.stand) || null, ankauf_am: ak && ak.am ? String(ak.am).slice(0, 10) : null,
+    potenzial: nv ? { neuvermietung_wert: Number(nv.wert), barwert_mehrmiete: Number.isFinite(Number(nv.barwert_eur)) ? Number(nv.barwert_eur) : null,
+      annahmen: nv.annahmen ? String(nv.annahmen).replace(/[–—]/g, ',').slice(0, 400) : null } : null,
+    kennzeichnung: pzz && pzz.kennzeichnung ? String(pzz.kennzeichnung).slice(0, 500) : null,
+    zielerreichung_hinweis: 'Die Prozentzahl der Zielerreichung (Ankauf, heute, Ziel) rechnet DealPilot in der Pilot-Analyse, sie ist nicht am Objekt gespeichert.' };
+}
+/** v6050c · Exit und Potenzial aus der GESPEICHERTEN Pilot-Analyse (exit_strategien, potenzial_text), mit Stand */
+function exitAus(ai, stand) {
+  let a = ai; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } }
+  if (!a || typeof a !== 'object') return null;
+  const ex = (Array.isArray(a.exit_strategien) ? a.exit_strategien : []).filter((x) => x && (x.frage || x.antwort)).slice(0, 3)
+    .map((x) => ({ frage: String(x.frage || '').slice(0, 160), antwort: String(x.antwort || '').replace(/[–—]/g, ',').slice(0, 600) }));
+  const pt = typeof a.potenzial_text === 'string' ? a.potenzial_text.replace(/[–—]/g, ',').slice(0, 700) : null;
+  if (!ex.length && !pt) return null;
+  return { exit: ex, potenzial_text: pt, quelle: 'Pilot-Analyse' + (stand ? ', Stand ' + stand : '') };
+}
+/** v6050c · Auswertungen als Knöpfe: Werkzeug mit Ansicht, sonst eine Nachricht in den Chat */
+function auswertungenFuer(id, imBestand, mb) {
+  const l = [{ titel: 'Haus & Unterlagen', text: 'Unterlagen-Auswertung und Hausverlauf', nachricht: 'Zeig mir die Auswertung der Unterlagen und den Hausverlauf zu Objekt ' + id + ' (objekt_unterlagen).' }];
+  if (mb && mb.ok && mb.anzahl) l.push({ titel: 'Wert & Lage', text: 'Marktbericht mit Lage, Markt und Verläufen', werkzeug: 'marktbericht_anzeigen', argumente: { id: id } });
+  else l.push({ titel: 'Wert & Lage', text: 'Noch kein Marktbericht, Preis anzeigen', werkzeug: 'marktbericht_preis', argumente: { id: id } });
+  l.push({ titel: 'Steuern', text: 'Steuerverlauf über die Jahre', werkzeug: 'steuer_verlauf', argumente: { id: id } });
+  if (imBestand) {
+    l.push({ titel: 'Jahresabgleich', text: 'Schritt für Schritt durch das Vorjahr', werkzeug: 'jahresabgleich_gefuehrt', argumente: { id: id, jahr: new Date().getFullYear() - 1 } });
+    l.push({ titel: 'Objekt-Cockpit', text: 'Plan gegen Ist je Jahr', werkzeug: 'objekt_cockpit', argumente: { id: id } });
+  }
+  return l;
+}
+
 /* ── objekt_steckbrief ────────────────────────────────────────────────── */
 async function objekt_steckbrief(ctx, a) {
   const z = await _zeile(ctx.userId, (a || {}).id);
@@ -310,12 +370,13 @@ async function objekt_steckbrief(ctx, a) {
   if (!pilotStand && pilotOk && pilot.stand) pilotStand = String(pilot.stand).slice(0, 10);
   if (pilotOk) pilot.stand = pilotStand;
   /* v6050 · ortsübliche Vergleichsmiete: dieselbe Rechnung wie das Werkzeug mietspiegel (Reiter Miete der App), erste Wohnung */
-  let vgl = null;
+  let vgl = null, zul = null;
   if (!ctx._ohneZusatz) {
     try {
       const ms = await require('./mietspiegel').WERKZEUGE.find((w) => w.name === 'mietspiegel').fn(Object.assign({}, ctx, { merkeObjekt: () => {} }), { id: z.id });
       const w0 = ms && ms.ok && ms.wohnungen && ms.wohnungen[0];
       if (w0 && w0.ortsuebliche_vergleichsmiete) vgl = Object.assign({ stufe_text: w0.stufe_text }, w0.ortsuebliche_vergleichsmiete);
+      if (w0 && w0.potenzielle_miete) zul = w0.potenzielle_miete;   /* v6050c · E4: heute zulässige Bestandsmiete (Kappung, Vergleichsmiete) */
     } catch (e) { vgl = null; }
   }
   /* v6050 · Bestand (Koordinator nach Marcels Test 04.12.2026): keine Kaufempfehlung und kein Zielpreis, stattdessen Ist, Soll, Potenzial und offene Punkte */
@@ -361,7 +422,17 @@ async function objekt_steckbrief(ctx, a) {
     },
     finanzierung: { darlehen: K.darlehen != null ? K.darlehen : null, eigenkapital: K.eigenkapital != null ? K.eigenkapital : null,
       kapitaldienst_jahr: K.kapitaldienst_jahr != null ? K.kapitaldienst_jahr : null,
-      zins_pct: dez(d.d1z), tilgung_pct: dez(d.d1t), restschuld_bindungsende: gesp('_kpis_rs_bindung'), bindung_ende: d._kpis_bindung_ende || null },
+      zins_pct: dez(d.d1z), tilgung_pct: dez(d.d1t), restschuld_bindungsende: gesp('_kpis_rs_bindung'), bindung_ende: d._kpis_bindung_ende || null,
+      zinsbindung_jahre: dez(d.d1_bindj), dscr: dscrG != null ? r2(dscrG) : (K.dscr != null ? K.dscr : null), ltv_pct: gesp('_kpis_ltv') != null ? r2(gesp('_kpis_ltv')) : (K.ltv != null ? K.ltv : null) },
+    /* v6050c · Marcel: Finanzierung und Objekt-Cockpit-Teile im Steckbrief. Dieselben Hebel wie objekt_cockpit (jahr.js planGegenIst, hausgeld) */
+    jahre: (() => { try { return require('./jahr').planGegenIst(d).filter((x) => x.miete_plan != null || x.miete_ist != null || x.restschuld_plan != null || x.restschuld_ist != null); } catch (e) { return []; } })(),
+    hausgeld: imBestand ? (() => { try { return require('./jahr').hausgeld(d); } catch (e) { return null; } })() : null,
+    stufen: stufenTabelle(d, imBestand, sb.anzeige === 'investor'),
+    exit: pilotOk ? exitAus(z.ai_analysis, pilotStand) : null,
+    zulaessige_miete: zul && zul.bestand_zulaessig_eur_qm != null ? { eur_qm: zul.bestand_zulaessig_eur_qm, max_eur_qm: zul.bestand_max_eur_qm != null ? zul.bestand_max_eur_qm : null,
+      eur_monat: wfl && zul.bestand_zulaessig_eur_qm ? r2(zul.bestand_zulaessig_eur_qm * wfl) : null, rechtsstand: zul.rechtsstand || null, stand: new Date().toISOString().slice(0, 10),
+      quelle: 'Werkzeug mietspiegel (Reiter Miete): Kappung und ortsübliche Vergleichsmiete, heute' } : null,
+    auswertungen: auswertungenFuer(z.id, imBestand, mb),
     verlauf: pz ? ['bestand', 'mieterhoehung', 'zielbild'].filter((s) => pz[s]).map((s) => ({ stufe: s === 'bestand' ? 'Bestand' : s === 'mieterhoehung' ? 'Mieterhöhung' : 'Zielbild',
       kaltmiete_jahr: pz[s].kaltmiete_jahr != null ? pz[s].kaltmiete_jahr : null, bruttorendite_pct: pz[s].bmy != null ? pz[s].bmy : null, dscr: pz[s].dscr != null ? pz[s].dscr : null })) : null,
     scores: sb,
@@ -570,6 +641,8 @@ const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_de
 require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) MIT_ANSICHT[w.name] = true; });
 /* v6050 · vorhandenen Marktbericht anzeigen (services/mcp/marktbericht.js), dieselbe Ansicht */
 WERKZEUGE.push(require('./marktbericht').WERKZEUG); MIT_ANSICHT.marktbericht_anzeigen = true;
+/* v6050c · geführter Jahresabgleich (services/mcp/jahresabgleich.js), dieselbe Ansicht */
+WERKZEUGE.push(require('./jahresabgleich').WERKZEUG); MIT_ANSICHT.jahresabgleich_gefuehrt = true;
 /* v6030 · Werkzeuge anderer Module mit eigener Ansicht (ohne outputSchema-Übernahme): Hochladen im Chat-Fenster */
 const ANSICHT_FUER = { unterlagen_hochladen: HOCH_URI };
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
@@ -705,6 +778,7 @@ function markdown(e) {
   }
   if (e.art === 'score') return '## Bewertung ' + e.adresse + '\n\n' + _scoreMd(e) + '\n\n[Tab Bewertung öffnen](' + e.link + ')';
   if (e.art === 'steuerverlauf' || e.art === 'cockpit' || e.art === 'jahresabschluss') return require('./jahr').markdown(e);
+  if (e.art === 'jahresabgleich') return require('./jahresabgleich').markdown(e);
   if (e.art === 'hochladen') return '## Unterlagen hochladen\n\n' + (e.im_fenster ? 'Die Dateien lassen sich direkt in der DealPilot-Ansicht im Chat wählen. Ohne Ansicht: ' : '')
     + '[Hochlade-Seite öffnen](' + e.link + ') (gilt bis ' + String(e.gueltig_bis || '').slice(11, 16) + ' Uhr UTC, einmal nutzbar).\n\n' + (e.erlaubt || '') + '\n\n' + (e.ablage || '');
   if (e.art === 'quickcheck') {

@@ -413,4 +413,4 @@ function markdown(e) {
   return e.hinweis || '';
 }
 
-module.exports = { WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };
+module.exports = { hausgeld, WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };

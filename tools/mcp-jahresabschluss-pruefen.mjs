@@ -141,6 +141,33 @@ ok(o1.hochladen.werkzeug === 'unterlagen_hochladen' && o1.hochladen.argumente.id
 ok(o1.steuer && o1.steuer.ergebnis_vv === 300 && o1.jahresbuch.miete_plan === 8568 && ja.summe.ergebnis_vv === 300, 'Jahreszahlen == Steuerverlauf und Jahresbuch');
 ok((await ruf('jahresabschluss', { jahr: HEUTE + 1 })).structuredContent.ok === false, 'Zukunftsjahr: abgewiesen');
 
+/* ── v6050c · jahresabgleich_gefuehrt: Schritt für Schritt, Schreiben nur nach Rückfrage, dieselben Felder wie das Jahresbuch ── */
+const SC = (r) => r.structuredContent || JSON.parse(r.content[r.content.length - 1].text);
+const jahreVorher = JSON.parse(JSON.stringify(zeile.data._jahre));
+geschrieben = [];
+const tl6 = (await rpc('tools/list')).result.tools.find((t) => t.name === 'jahresabgleich_gefuehrt');
+ok(tl6 && tl6._meta.ui.resourceUri === V.UI_URI && tl6.annotations.readOnlyHint === false && tl6.inputSchema.properties.bestaetigung && /Wann nehmen/.test(tl6.description), 'jahresabgleich_gefuehrt: in tools/list, schreibend, mit Einmal-Bestätigung und Ansicht');
+const g1 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ }));
+ok(g1.ok && g1.art === 'jahresabgleich' && g1.schritte.length === 5 && g1.schritt && geschrieben.length === 0 && !g1.bestaetigung_noetig, 'ohne antworten: liest den ersten offenen Schritt (' + g1.schritt + '), keine Rückfrage, nichts geschrieben' + (g1.ok ? ' ' + JSON.stringify({ n: g1.schritte && g1.schritte.length, gs: geschrieben.length, b: g1.bestaetigung_noetig }) : ''));
+const g2 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'miete' }));
+ok(g2.felder.find((f) => f.antwort === 'miete_ist_jahr').aktuell === '8.400' && g2.zahlen.miete_plan === 8568 && g2.naechster_schritt.schritt === 'wert', 'Schritt Miete: gespeicherte Kaltmiete 8.400, Plan 8.568 aus dem Ankauf, nächster Schritt Wert');
+const g3 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'miete', antworten: { miete_ist_jahr: 9000, leer_monate: 1 } }));
+ok(g3.bestaetigung_noetig === true && geschrieben.length === 0 && g3.vorschau.ergebnis.aenderungen.length === 2 && g3.vorschau.ergebnis.aenderungen[0].alt === '8.400' && g3.vorschau.ergebnis.aenderungen[0].neu === '9000',
+  'mit antworten: Rückfrage mit alt 8.400 und neu 9000, nichts geschrieben');
+const g4 = SC(await ruf(g3.naechster_aufruf.name, g3.naechster_aufruf.arguments));
+const j4 = zeile.data._jahre[String(VJ)];
+ok(g4.ok && g4.gespeichert && geschrieben.length === 1 && j4.nkm_j === '9000' && j4.leer_monate === '1' && j4.steuer_status === 'erklaert' && j4.rs_ist === 147500 && j4.geaendert_am, 'nach dem Ja: _jahre.nkm_j und leer_monate geschrieben (wie jahresbuch.js setzen), übrige Felder unverändert');
+const g5 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'miete', antworten: { leer_monate: 15 } }));
+ok(g5.ok === false && /keine gültige Zahl/.test(g5.hinweis) && geschrieben.length === 1, 'ungültige Antwort (15 Monate): abgewiesen, nichts geschrieben');
+const g6 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: HEUTE }));
+ok(g6.ok === false && /abgeschlossene Jahre/.test(g6.hinweis), 'laufendes Jahr: abgewiesen');
+const g7 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer' }));
+ok(g7.felder[0].antwort === 'steuerstand' && g7.felder[0].aktuell === 'erklärt' && g7.zahlen && g7.zahlen.ergebnis_vv === 300, 'Schritt Steuer: Stand erklärt und Ergebnis V+V aus tax_records');
+const g8 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'fest' }));
+ok(g8.aktion && g8.aktion.werkzeug === 'jahresabschluss_festschreiben', 'Schritt Festschreiben: bietet jahresabschluss_festschreiben an (eigene Rückfrage)');
+if (process.env.MCP_DUMP) fs.writeFileSync(path.join(process.env.MCP_DUMP, 'jahresabgleich-v6050.json'), JSON.stringify({ e: g2, meta: null }));
+zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _jahre: jahreVorher }) });   /* für die Festschreiben-Prüfung unten wieder der Ausgangsstand */
+
 /* ── jahresabschluss_festschreiben ── */
 geschrieben = [];
 const f0 = (await ruf('jahresabschluss_festschreiben', { id: OID, jahr: VJ })).structuredContent || JSON.parse((await ruf('jahresabschluss_festschreiben', { id: OID, jahr: VJ })).content[1].text);
@@ -159,6 +186,8 @@ const fh = await ruf('jahresabschluss_festschreiben', { id: OID, jahr: HEUTE });
 ok(/vergangene Jahre/.test(JSON.stringify(fh)) && geschrieben.length === 1, 'laufendes Jahr: abgewiesen');
 const fs1 = await ruf('jahresabschluss_festschreiben', { id: OID, jahr: VJ, steuerstand: 'bescheid' });
 ok(/festgeschrieben/.test(JSON.stringify(fs1)) && geschrieben.length === 1, 'Steuerstand ändern bei festgeschriebener Steuer: abgewiesen');
+const g9 = (await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'miete', antworten: { miete_ist_jahr: 9100, restschuld_ist: 140000 } })).structuredContent;
+ok(g9 && g9.ok === false && /festgeschrieben/.test(g9.hinweis) && geschrieben.length === 1, 'v6050c · festgeschriebenes Jahr: Miete und Restschuld im geführten Abgleich gesperrt (wie feldGesperrt der App)');
 
 /* ── unterlagen_hochladen mit jahr: Fenster-Schlüssel nur in _meta ── */
 const h0 = await ruf('unterlagen_hochladen', { id: OID, jahr: VJ });

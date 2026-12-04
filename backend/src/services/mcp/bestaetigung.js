@@ -168,7 +168,8 @@ const VORSCHAU = {
   quickcheck_uebernehmen: 'fn',
   quickcheck_zuordnen: 'fn',
   unterlagen_hochladen: 'statisch',
-  jahresabschluss_festschreiben: 'fn'   /* v6030 · ohne bestaetigt nur die Rückfrage mit Objekt, Jahr und Schritten */
+  jahresabschluss_festschreiben: 'fn',   /* v6030 · ohne bestaetigt nur die Rückfrage mit Objekt, Jahr und Schritten */
+  jahresabgleich_gefuehrt: 'fn'   /* v6050c · ohne antworten nur lesen (geht unverändert zurück), mit antworten Rückfrage alt/neu */
 };
 
 /** Rechnet die Vorschau (schreibt nie). → { ergebnis?, ausfuehren?, frage?, abbruch? } */

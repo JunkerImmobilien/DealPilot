@@ -16,7 +16,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-.w{padding:16px;max-width:1100px;margin:0 auto}
+.w{padding:16px;max-width:none;margin:0}   /* v6050c · volle Breite des Hosts (Marcel: „sehr schmal“) */
 h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
 h1{font-size:20px;line-height:1.2}h2{font-size:15px;margin:0 0 8px}
 .mono,.lab{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
@@ -34,12 +34,12 @@ h1{font-size:20px;line-height:1.2}h2{font-size:15px;margin:0 0 8px}
 .ring{text-align:center;min-width:92px}.ring svg{display:block;margin:0 auto}
 .ring .st{font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;margin-top:2px}
 .ring .nm{font-size:11px;color:var(--tx2)}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-top:12px}
 .kpi{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden}
 .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
 .kpi .v{font:600 17px "Space Grotesk",Inter,sans-serif;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .q{font-size:10.5px;color:var(--tx2)}
-.raster{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rand);vertical-align:top}
 th{font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
@@ -113,7 +113,18 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
 .fuehrt{border:1px solid var(--rand);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--fl2)}
 .bew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bew div{border:1px solid var(--rand);border-radius:10px;padding:7px 9px}.bew span{display:block;font-size:11px;color:var(--tx2)}.bew b{font:600 13px "Space Grotesk",Inter,sans-serif}
 ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen li{margin:4px 0}
-.ausz p{margin:0 0 8px;text-align:left}.ausz h3{font-size:14px;margin:10px 0 4px}
+.ausz p{margin:0 0 8px;text-align:left}
+/* v6050c · ohne waagrechtes Scrollen: schmale Karte blendet die Balkenspalte aus, Tabellen brechen um */
+.karte{container-type:inline-size}
+.karte > svg,.karte > .tabwrap > svg{max-height:250px}
+@container (max-width:470px){td:has(> .balken),tr th:empty:last-child{display:none}th,td{padding:5px 4px}td.z,th.z{white-space:normal}table{font-size:12px}th{font-size:9.5px;letter-spacing:.02em}}
+.zs{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:12.5px}
+.zs .bahn{height:12px;border-radius:6px;background:var(--fl2);overflow:hidden;position:relative}.zs .bahn b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.anteil{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 10px}.anteil span{display:block;height:100%}
+.aw{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.aw button{text-align:left;padding:10px 12px}.aw button small{display:block;font-weight:400;color:var(--tx2);font-size:11.5px;margin-top:2px}
+.stab td.z,.stab th.z{min-width:64px}
+.jf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}.jf label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:4px}
+.jf input,.jf select{font:14px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--rand);background:var(--bg);color:var(--tx)}.ausz h3{font-size:14px;margin:10px 0 4px}
 @media (max-width:640px){
   .hero{grid-template-columns:minmax(0,1fr)}.hero .bild{min-height:170px}.hero .preis{font-size:19px}.hero h1{font-size:20px}.hero .ringzone{border-left:0;border-top:1px solid #2c2924;justify-content:flex-start;flex-wrap:wrap}
   .gesamt{grid-template-columns:1fr}.bew{grid-template-columns:1fr 1fr}.vb{grid-template-columns:1fr auto}.vb .vt{grid-column:1 / -1;order:3}
@@ -121,7 +132,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   .schritt{min-width:44%}
   .kopf{grid-template-columns:1fr}.foto{width:100%;height:150px}
   .ringe{justify-content:flex-start}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.zs{grid-template-columns:minmax(0,1fr) auto}.zs .bahn{grid-column:1 / -1;order:3}
   .raster{grid-template-columns:1fr}
   .form{grid-template-columns:1fr 1fr}
   .ringe{flex-wrap:wrap}
@@ -312,6 +323,96 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     return h;
   }
 
+  /* ── v6050c · Zusammensetzung der Bewertung (wie die Charts im Reiter Bewertung): Anteil je Teil und Gruppe, Punkte als Balken ── */
+  function farbeP(p) { p = zahl(p); return p == null ? FARBE.na : p >= 70 ? FARBE.green : p >= 50 ? FARBE.gold : FARBE.red; }
+  function zsZeile(name, anteil, punkte, unter) {
+    return '<div class="zs"><div>' + esc(name) + (unter ? '<div class="quelle" style="margin:0">' + esc(unter) + '</div>' : '') + '</div><div class="bahn"><b style="width:' + Math.max(2, Math.min(100, zahl(punkte) || 0)) + '%;background:' + farbeP(punkte) + '"></b></div>'
+      + '<div class="mono" style="text-align:right;white-space:nowrap"><b>' + esc(punkte == null ? 'offen' : Math.round(punkte)) + '</b>' + (anteil != null ? ' <span class="quelle">' + esc(String(anteil).replace('.', ',')) + ' %</span>' : '') + '</div></div>';
+  }
+  var ANTEIL_F = ['#b8932f', '#C9A84C', '#E8CC7A', '#8a7a55', '#6f6a5e', '#d8d2c2'];
+  function zusammensetzung(sc) {
+    if (istInvestor(sc)) {
+      var z = zwei(sc); if (!z) return '';
+      var leiste = function (t) { return '<div class="anteil">' + (t.gruppen || []).map(function (g, i) { return '<span title="' + esc(g.name + ' ' + g.anteil_pct + ' %') + '" style="width:' + (zahl(g.anteil_pct) || 0) + '%;background:' + ANTEIL_F[i % ANTEIL_F.length] + '"></span>'; }).join('') + '</div>'
+        + '<div class="leg">' + (t.gruppen || []).map(function (g, i) { return '<span><i style="background:' + ANTEIL_F[i % ANTEIL_F.length] + '"></i>' + esc(g.name + ' ' + String(g.anteil_pct).replace('.', ',') + ' %') + '</span>'; }).join('') + '</div>'; };
+      var teil = function (titel, t) { return '<div class="karte"><div style="display:flex;justify-content:space-between;gap:8px"><h2>' + esc(titel) + '</h2><span class="mono"><b>' + esc(t.punkte) + '</b> · ' + esc(String(t.anteil_pct).replace('.', ',')) + ' % der Gesamtwertung</span></div>'
+        + '<div class="lab" style="margin-top:4px">Gewicht der Gruppen</div>' + leiste(t) + '<div class="lab">Punkte je Gruppe</div>' + (t.gruppen || []).map(function (g) { return zsZeile(g.name, g.anteil_pct, g.punkte); }).join('') + '</div>'; };
+      return '<div class="karte" style="grid-column:1 / -1"><div class="lab">Gesamtwertung aus zwei Teilen</div><div class="anteil" style="height:18px"><span style="width:' + (zahl(z.investment.anteil_pct) || 0) + '%;background:#C9A84C"></span><span style="width:' + (zahl(z.finanzierung.anteil_pct) || 0) + '%;background:#6f6a5e"></span></div>'
+        + '<div class="leg"><span><i style="background:#C9A84C"></i>Investment ' + esc(String(z.investment.anteil_pct).replace('.', ',')) + ' %, ' + esc(z.investment.punkte) + ' Punkte</span><span><i style="background:#6f6a5e"></i>Finanzierung ' + esc(String(z.finanzierung.anteil_pct).replace('.', ',')) + ' %, ' + esc(z.finanzierung.punkte) + ' Punkte</span></div></div>'
+        + teil('Investment-Score', z.investment) + teil('Finanzierungs-Score', z.finanzierung);
+    }
+    var ds = (sc && sc.dealscore) || {};
+    if (!ds.teilscores || !ds.teilscores.length) return '';
+    return '<div class="karte"><h2>DealPilot-Score: Gewicht und Punkte je Teilscore</h2><div class="anteil">' + ds.teilscores.map(function (t, i) { return '<span style="width:' + (zahl(t.gewicht) || 0) + '%;background:' + ANTEIL_F[i % ANTEIL_F.length] + '"></span>'; }).join('') + '</div>'
+      + ds.teilscores.map(function (t) { return zsZeile(t.name, t.gewicht, t.punkte, t.grundlage); }).join('') + '</div>';
+  }
+  /* ── v6050c · Finanzierung (wie Objekt-Cockpit): Kennzahlen und Restschuld Plan gegen Ist je Jahr ── */
+  function finanzHtml(e) {
+    var f = e.finanzierung || {}, J = e.jahre || [];
+    var k = kpi2('Darlehen', eur(f.darlehen), f.eigenkapital != null ? 'Eigenkapital ' + eur(f.eigenkapital) : '') + kpi2('Zins', f.zins_pct != null ? z2(f.zins_pct) + ' %' : 'offen', 'Darlehen I')
+      + kpi2('Tilgung', f.tilgung_pct != null ? z2(f.tilgung_pct) + ' %' : 'offen', 'anfänglich') + kpi2('Kapitaldienst', eur(f.kapitaldienst_jahr), 'im Jahr')
+      + kpi2('Zinsbindung bis', f.bindung_ende ? String(f.bindung_ende) : 'offen', f.zinsbindung_jahre ? f.zinsbindung_jahre + ' Jahre' : '') + kpi2('Restschuld Ende Bindung', eur(f.restschuld_bindungsende), '')
+      + kpi2('DSCR', f.dscr != null ? z2(f.dscr) : 'offen', '') + kpi2('LTV', f.ltv_pct != null ? pct(f.ltv_pct) : 'offen', '');
+    var ch = '', jahre = J.map(function (x) { return x.jahr; });
+    if (J.some(function (x) { return x.restschuld_plan != null || x.restschuld_ist != null; }))
+      ch += jahresBalken('Restschuld am Jahresende: Plan gegen Ist', jahre, [{ name: 'Plan (beim Ankauf)', farbe: GOLD_LO, werte: J.map(function (x) { return x.restschuld_plan; }) }, { name: 'Ist laut Kontoauszug', farbe: GOLD, werte: J.map(function (x) { return x.restschuld_ist; }) }], null, '');
+    if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: '#b8932f' }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: '#C9A84C' }]);
+    return '<div class="kpis" style="margin-top:0">' + k + '</div>' + (ch ? '<div class="raster">' + ch + '</div>' : '');
+  }
+  /* ── v6050c · Kennzahlen je Stufe (Ankauf, heute, Mieterhöhung, Zielbild) mit Stand, Potenzial und Exit ── */
+  function wertF(v, art) { return v == null ? '' : art === 'eur' ? eur(v) : art === 'pct' ? pct(v) : art === 'z2' ? z2(v) : String(Math.round(v)); }
+  function stufenHtml(st, ex) {
+    var h = '';
+    if (st && st.zeilen && st.zeilen.length) {
+      h += '<div class="karte" style="grid-column:1 / -1"><h2>Kennzahlen je Stufe</h2><div class="tabwrap"><table class="stab"><tr><th>Kennzahl</th>' + st.spalten.map(function (s) { return '<th class="z">' + esc(s.titel) + (s.stand ? '<div style="font-weight:400;text-transform:none;letter-spacing:0">' + esc(datumDe(s.stand)) + '</div>' : '') + '</th>'; }).join('') + '</tr>'
+        + st.zeilen.map(function (r) { return '<tr><td>' + esc(r.kennzahl) + '</td>' + st.spalten.map(function (s) { return '<td class="z mono">' + esc(wertF(r.werte[s.key], r.einheit)) + '</td>'; }).join('') + '</tr>'; }).join('')
+        + '</table></div><div class="quelle">' + esc([st.ankauf_am ? 'Ankauf eingefroren am ' + datumDe(st.ankauf_am) : null, st.stand ? 'Mieterhöhung und Zielbild Stand ' + datumDe(st.stand) : null].filter(Boolean).join('. ') + '. ' + (st.zielerreichung_hinweis || '')) + '</div></div>';
+      if (st.potenzial) h += '<div class="karte"><h2>Potenzial</h2><div class="kpis" style="margin-top:0">' + kpi2('Wert mit Neuvermietung', eur(st.potenzial.neuvermietung_wert), 'Stufe Mieterhöhung plus Mehrmiete') + (st.potenzial.barwert_mehrmiete != null ? kpi2('Barwert der Mehrmiete', eur(st.potenzial.barwert_mehrmiete), 'bei Mieterwechsel') : '') + '</div>'
+        + (st.potenzial.annahmen ? '<div class="quelle">' + esc(st.potenzial.annahmen) + '</div>' : '') + (ex && ex.potenzial_text ? '<p style="margin:8px 0 0;font-size:12.5px">' + esc(ex.potenzial_text) + '</p>' : '') + '</div>';
+    }
+    if (ex && ex.exit && ex.exit.length) h += '<div class="karte"><h2>Exit</h2>' + ex.exit.map(function (x) { return '<div style="margin:6px 0"><b style="font-size:13px">' + esc(x.frage) + '</b><div style="font-size:12.5px;margin-top:2px">' + esc(x.antwort) + '</div></div>'; }).join('') + '<div class="quelle">' + esc(ex.quelle) + '</div></div>';
+    else if (ex && ex.potenzial_text && !(st && st.potenzial)) h += '<div class="karte"><h2>Potenzial</h2><p style="margin:0;font-size:12.5px">' + esc(ex.potenzial_text) + '</p><div class="quelle">' + esc(ex.quelle) + '</div></div>';
+    return h ? '<div class="raster" style="margin-top:0">' + h + '</div>' : '';
+  }
+  /* ── v6050c · Bestand: Teile des Objekt-Cockpits (Miete Plan gegen Ist, Hausgeld, offene Punkte stehen in der Gesamtbewertung) ── */
+  function bestandHtml(e) {
+    var J = e.jahre || [], h = '';
+    if (J.some(function (x) { return x.miete_plan != null || x.miete_ist != null; }))
+      h += jahresBalken('Kaltmiete im Jahr: Plan gegen Ist', J.map(function (x) { return x.jahr; }), [{ name: 'Plan (beim Ankauf)', farbe: GOLD_LO, werte: J.map(function (x) { return x.miete_plan; }) }, { name: 'Ist', farbe: GRUEN, werte: J.map(function (x) { return x.miete_ist; }) }], null, '');
+    if (e.hausgeld) h += '<div class="karte"><h2>Hausgeld</h2><table><tr><td>Plan im Monat</td><td class="z mono">' + esc(eur(e.hausgeld.plan_monat.gesamt)) + '</td></tr><tr><td>davon nicht umlagefähig</td><td class="z mono">' + esc(eur(e.hausgeld.plan_monat.nicht_umlagefaehig)) + '</td></tr>'
+      + (e.hausgeld.unterlagen || []).map(function (u) { return '<tr><td>' + esc(u.art) + '</td><td class="z mono">' + esc(u.jahr || '') + '</td></tr>'; }).join('') + '</table><div class="quelle">' + esc(e.hausgeld.hinweis || '') + '</div></div>';
+    return h ? '<div class="raster" style="margin-top:0">' + h + '</div>' : '';
+  }
+  function auswertungenHtml(e) {
+    var l = e.auswertungen || [];
+    if (!l.length) return '';
+    return '<div class="aw">' + l.map(function (a) {
+      return '<button ' + (a.werkzeug ? 'data-aw="' + esc(JSON.stringify({ name: a.werkzeug, arguments: a.argumente || {} })) + '"' : 'data-aw-n="' + esc(a.nachricht || '') + '"') + '><b>' + esc(a.titel) + '</b><small>' + esc(a.text || '') + '</small></button>';
+    }).join('') + '</div>';
+  }
+  /* ── v6050c · geführter Jahresabgleich (jahresabgleich_gefuehrt) ── */
+  function jahresabgleich(e) {
+    var o = e.objekt || {};
+    var h = '<div class="karte kopf"><div></div><div><div class="eyebrow">Jahresabgleich ' + esc(e.jahr) + ' · Schritt ' + esc(e.schritt_name) + '</div><h1>' + esc(o.adresse) + '</h1><div class="chips">'
+      + [o.objektnummer ? 'Nr. ' + o.objektnummer : null, o.status_text].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div></div><div></div></div>';
+    h += '<div class="schritte">' + (e.schritte || []).map(function (s, i) { return '<div class="schritt' + (s.stand === 'erledigt' || s.stand === 'festgeschrieben' ? ' ok' : s.stand === 'teilweise' ? ' teil' : '') + '"' + (s.schritt === e.schritt ? ' style="border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)"' : '') + '><b>' + (i + 1) + ' · ' + esc(s.name) + '</b><span>' + esc(SCHRITT_W[s.stand] || s.stand) + '</span></div>'; }).join('') + '</div>';
+    if (e.gespeichert) h += '<div class="meldung gut">Gespeichert: ' + esc(e.gespeichert.map(function (x) { return x.feld + ' ' + x.alt + ' auf ' + x.neu; }).join(', ')) + '</div>';
+    h += '<div class="karte" style="margin-top:12px"><h2>' + esc(e.frage) + '</h2>';
+    if (e.zahlen) h += '<div class="tabwrap"><table>' + Object.keys(e.zahlen).filter(function (k) { return e.zahlen[k] != null; }).map(function (k) { return '<tr><td>' + esc(k.replace(/_/g, ' ')) + '</td><td class="z mono">' + esc(typeof e.zahlen[k] === 'number' ? eur(e.zahlen[k]) : e.zahlen[k]) + '</td></tr>'; }).join('') + '</table></div>';
+    if (e.felder && e.felder.length) h += '<div class="jf">' + e.felder.map(function (f) {
+      if (f.art === 'auswahl') return '<label>' + esc(f.label) + '<select data-ja="' + esc(f.antwort) + '"' + (f.gesperrt ? ' disabled' : '') + '>' + (f.auswahl || []).map(function (x) { return '<option value="' + esc(x) + '"' + ((f.aktuell || '').toLowerCase().replace('ä', 'ae') === x ? ' selected' : '') + '>' + esc(x === 'erklaert' ? 'erklärt' : x) + '</option>'; }).join('') + '</select></label>';
+      return '<label>' + esc(f.label) + (f.gesperrt ? ' (festgeschrieben)' : '') + '<input inputmode="decimal" data-ja="' + esc(f.antwort) + '" value="' + esc(f.aktuell == null ? '' : f.aktuell) + '"' + (f.gesperrt ? ' disabled' : '') + '></label>';
+    }).join('') + '</div><div class="knopfe"><button class="p" data-ja-speichern="' + esc(e.id) + '" data-jahr="' + esc(e.jahr) + '" data-schritt="' + esc(e.schritt) + '">Speichern</button></div>';
+    if (e.unterlagen_fehlen && e.unterlagen_fehlen.length) h += '<div style="margin-top:8px"><b>Fehlt noch</b><ul class="pl">' + e.unterlagen_fehlen.map(function (u) { return '<li>' + esc(u.unterlage) + '</li>'; }).join('') + '</ul></div>';
+    if (e.checkliste && e.checkliste.length) h += '<div class="tabwrap" style="margin-top:8px"><table>' + e.checkliste.map(function (p) { return '<tr><td>' + esc(p.punkt) + '</td><td>' + esc(String(p.stand).replace(/_/g, ' ')) + '</td></tr>'; }).join('') + '</table></div>';
+    if (e.marktbericht) h += '<div class="meldung">' + esc((e.marktbericht.stufe_name || 'Marktbericht') + ', ' + (e.marktbericht.ergebnis ? e.marktbericht.ergebnis.name + ' ' + eur(e.marktbericht.ergebnis.wert) : '') + (e.marktbericht.stichtag ? ', Stichtag ' + datumDe(e.marktbericht.stichtag) : '')) + '</div>';
+    if (e.aktion) h += '<div class="knopfe"><button class="p" data-aw="' + esc(JSON.stringify({ name: e.aktion.werkzeug, arguments: e.aktion.argumente || {} })) + '">' + esc(e.aktion.text) + '</button></div>';
+    h += '</div><div class="knopfe">' + (e.voriger_schritt ? '<button data-ja-schritt="' + esc(e.voriger_schritt.schritt) + '" data-id="' + esc(e.id) + '" data-jahr="' + esc(e.jahr) + '">Zurück: ' + esc(e.voriger_schritt.name) + '</button>' : '')
+      + (e.naechster_schritt ? '<button class="p" data-ja-schritt="' + esc(e.naechster_schritt.schritt) + '" data-id="' + esc(e.id) + '" data-jahr="' + esc(e.jahr) + '">Weiter: ' + esc(e.naechster_schritt.name) + '</button>' : '')
+      + '<button data-link="' + esc(e.link) + '">In DealPilot öffnen</button></div><div class="hinweis">Gespeichert wird erst nach deinem Ja, nur in vergangene Jahre, festgeschriebene Schritte bleiben gesperrt. Keine Steuerberatung.</div>';
+    return h;
+  }
+
   function steckbrief(e) {
     abschnittNr = 0;
     var o = e.objekt || {}, kz = e.kennzahlen || {}, sc = e.scores || {}, m = e.miete || {}, f = e.finanzierung || {}, k = e.kauf || {};
@@ -325,18 +426,23 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
       + kpi2('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', m.soll_ab ? 'ab ' + m.soll_ab : '')
       + kpi2('Vergleichsmiete', m.vergleichsmiete_je_m2 != null ? z2(m.vergleichsmiete_je_m2) + ' €/m²' : 'offen', m.vergleichsmiete_je_m2 != null ? 'ortsüblich (§ 558 BGB)' : '')
       + kpi2('Angebotsmiete (Markt)', m.angebotsmiete_je_m2 != null ? z2(m.angebotsmiete_je_m2) + ' €/m²' : 'offen', m.angebotsmiete_je_m2 != null ? 'Marktmiete am Objekt' : '')
+      + (e.zulaessige_miete ? kpi2('Zulässig heute', z2(e.zulaessige_miete.eur_qm) + ' €/m²', (e.zulaessige_miete.eur_monat != null ? eur(e.zulaessige_miete.eur_monat) + ' im Monat, ' : '') + 'Stand ' + datumDe(e.zulaessige_miete.stand)) : '')
       + kpi2('Bruttorendite', wq(kz.bruttorendite_pct, pct), '') + kpi2('Nettorendite', wq(kz.nettorendite_pct, pct), '')
       + kpi2('Cashflow vor Steuer', wq(kz.cashflow_vor_steuer_jahr, eur), 'im Jahr') + kpi2('Cashflow nach Steuer', wq(kz.cashflow_nach_steuer_jahr, eur), 'im Jahr')
       + kpi2('DSCR', wq(kz.dscr, z2), '') + kpi2('LTV', wq(kz.ltv_pct, pct), '') + kpi2('Darlehen', eur(f.darlehen), f.zins_pct != null ? 'Zins ' + z2(f.zins_pct) + ' %' : '') + '</div>');
+    var zs = zusammensetzung(sc);
+    h += abschnitt('Zusammensetzung der Bewertung', zs ? '<div class="raster" style="margin-top:0">' + zs + '</div>' : '', istInvestor(sc) ? 'Gewichte und Punkte je Gruppe' : 'Gewichte und Punkte je Teilscore');
+    var stxt = scoreTeil(sc, true);
+    h += abschnitt(istInvestor(sc) ? 'Investor Deal Score im Detail' : 'DealPilot-Score im Detail', stxt ? '<div class="raster" style="margin-top:0">' + stxt + '</div>' : '', istInvestor(sc) ? 'alle Kennzahlen mit Wert, Gewicht und Punkten' : '');
+    h += abschnitt('Finanzierung', finanzHtml(e));
     var ch = '';
     if (e.verlauf && e.verlauf.length) ch += saeulen('Kaltmiete im Jahr: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
-    if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: '#b8932f' }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: '#C9A84C' }]);
-    h += abschnitt('Miete und Finanzierung', ch ? '<div class="raster" style="margin-top:0">' + ch + '</div>' : '');
-    var stxt = scoreTeil(sc, true);
-    h += abschnitt(istInvestor(sc) ? 'Investor Deal Score' : 'DealPilot-Score', stxt ? '<div class="raster" style="margin-top:0">' + stxt + '</div>' : '', istInvestor(sc) ? 'Investment und Finanzierung, alle Kennzahlen' : '');
+    h += abschnitt('Miete, Zielbild und Exit', (ch ? '<div class="raster" style="margin-top:0">' + ch + '</div>' : '') + stufenHtml(e.stufen, e.exit), e.miete && e.miete.potenzial_stand ? 'Stand ' + datumDe(e.miete.potenzial_stand) : '');
+    if (e.gesamtbewertung && e.gesamtbewertung.bestand) h += abschnitt('Bestand: Plan gegen Ist', bestandHtml(e));
     h += abschnitt('Marktberichte', mbKarten(e.marktberichte, e.id), e.marktberichte && e.marktberichte.anzahl ? e.marktberichte.anzahl + (e.marktberichte.anzahl === 1 ? ' Bericht' : ' Berichte') : '');
     var cr = (e.gesamtbewertung && (e.gesamtbewertung.staerken_quelle === 'Pilot-Analyse' || e.gesamtbewertung.risiken_quelle === 'Pilot-Analyse')) ? '' : liste('Chancen', e.chancen) + liste('Risiken', e.risiken);
     if (cr) h += abschnitt('Chancen und Risiken', '<div class="raster" style="margin-top:0">' + cr + '</div>', e.chancen_risiken_quelle || '');
+    h += abschnitt('Auswertungen', auswertungenHtml(e), 'öffnen im Chat');
     var dk = e.dokumente || {};
     h += abschnitt('Dokumente', '<div class="karte">' + esc((dk.anzahl || 0) + ' in der Ablage, ' + (dk.ausgewertet || 0) + ' ausgewertet') + ((dk.ordner || []).length ? '<div class="chips">' + dk.ordner.map(function (x) { return '<span class="chip">' + esc(x.ordner + ' ' + x.anzahl) + '</span>'; }).join('') + '</div>' : '') + '</div>');
     h += '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>'
@@ -622,6 +728,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   /* ── Rückfrage (Einmal-Bestätigung, v6020): der Klick des Nutzers in der Ansicht sendet genau naechster_aufruf ── */
   function bestaetigenHtml(e) {
     var v = e.vorschau && e.vorschau.ergebnis, t = '';
+    if (v && v.aenderungen) t = '<ul class="l">' + v.aenderungen.map(function (x) { return '<li>' + esc(x.feld) + ': ' + esc(x.alt) + ' auf ' + esc(x.neu) + '</li>'; }).join('') + '</ul>';
     if (v && v.festschreiben) t = '<ul class="l">' + v.festschreiben.map(function (x) { return '<li>' + esc(x.name) + ' ' + esc(v.jahr) + ' festschreiben</li>'; }).join('')
       + (v.steuerstand ? '<li>Steuerstand ' + esc(v.steuerstand.alt) + ' auf ' + esc(v.steuerstand.neu) + '</li>' : '') + '</ul>' + (v.folge ? '<div class="hinweis">' + esc(v.folge) + '</div>' : '');
     return '<div class="meldung"><b>' + esc(e.frage || 'Bestätigen?') + '</b>' + t + '<div class="knopfe"><button class="p" data-nachher="' + esc(JSON.stringify(e.naechster_aufruf || {})) + '"'
@@ -694,7 +801,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     if (e.ok === false) { inhalt.className = 'leer'; inhalt.textContent = e.hinweis || 'Keine Auswertung.'; return melden(); }
     inhalt.className = '';
     setzen(inhalt, e.art === 'steckbrief' ? steckbrief(e) : e.art === 'vergleich' ? vergleich(e) : e.art === 'score' ? score(e) : e.art === 'quickcheck' ? quickcheck(e)
-      : e.art === 'steuerverlauf' ? steuerverlauf(e) : e.art === 'cockpit' ? cockpit(e) : e.art === 'jahresabschluss' ? jahresabschluss(e) : e.art === 'marktbericht' ? marktbericht(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>');
+      : e.art === 'steuerverlauf' ? steuerverlauf(e) : e.art === 'cockpit' ? cockpit(e) : e.art === 'jahresabschluss' ? jahresabschluss(e) : e.art === 'marktbericht' ? marktbericht(e) : e.art === 'jahresabgleich' ? jahresabgleich(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>');
     melden();
   }
   function aktionZeigen(e) {
@@ -736,7 +843,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
 
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6050' }, clientInfo: { name: 'DealPilot Auswertung', version: '6050' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6050c' }, clientInfo: { name: 'DealPilot Auswertung', version: '6050c' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });
@@ -766,6 +873,14 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
       return lauf(werkzeug('unterlagen_hochladen', hj ? { id: b.getAttribute('data-hoch'), jahr: Number(hj) } : { id: b.getAttribute('data-hoch') }), 'Ich will Unterlagen für Objekt ' + b.getAttribute('data-hoch') + (hj ? ' und das Jahr ' + hj : '') + ' hochladen.'); }
     if (b.getAttribute('data-fest')) { stand.ziel = b.getAttribute('data-fest');
       return lauf(werkzeug('jahresabschluss_festschreiben', { id: b.getAttribute('data-fest'), jahr: Number(b.getAttribute('data-jahr')) }), 'Schreib das Jahr ' + b.getAttribute('data-jahr') + ' für Objekt ' + b.getAttribute('data-fest') + ' fest.'); }
+    /* v6050c · Auswertungen (Werkzeug mit Ansicht oder Nachricht), Jahresabgleich speichern und blättern */
+    if (b.getAttribute('data-aw')) { stand.ziel = null; var aw = null; try { aw = JSON.parse(b.getAttribute('data-aw')); } catch (x) { aw = null; }
+      if (aw && aw.name) return lauf(werkzeug(aw.name, aw.arguments || {}), 'Bitte ' + aw.name + ' mit ' + JSON.stringify(aw.arguments || {}) + ' aufrufen.'); return; }
+    if (b.getAttribute('data-aw-n')) return nachricht(b.getAttribute('data-aw-n')).catch(function () {});
+    if (b.getAttribute('data-ja-schritt')) { stand.ziel = null; return lauf(werkzeug('jahresabgleich_gefuehrt', { id: b.getAttribute('data-id'), jahr: Number(b.getAttribute('data-jahr')), schritt: b.getAttribute('data-ja-schritt') }), 'Weiter im Jahresabgleich mit Schritt ' + b.getAttribute('data-ja-schritt') + '.'); }
+    if (b.getAttribute('data-ja-speichern')) { stand.ziel = null; var ant = {};
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ja]'), function (i) { if (i.disabled) return; var v = String(i.value || '').trim(); if (v !== '') ant[i.getAttribute('data-ja')] = v; });
+      return lauf(werkzeug('jahresabgleich_gefuehrt', { id: b.getAttribute('data-ja-speichern'), jahr: Number(b.getAttribute('data-jahr')), schritt: b.getAttribute('data-schritt'), antworten: ant }), 'Speichere im Jahresabgleich: ' + JSON.stringify(ant)); }
     /* v6050 · Marktberichte: anzeigen (ganze Ansicht), als PDF und Preis (Ergebnis in der Karte) */
     if (b.getAttribute('data-mb-zeigen')) { stand.ziel = null; var mrid = b.getAttribute('data-mb-zeigen'), mid = b.getAttribute('data-id');
       return lauf(werkzeug('marktbericht_anzeigen', { id: mid, report_id: /^[0-9]+$/.test(mrid) ? Number(mrid) : mrid }), 'Zeig mir den Marktbericht ' + mrid + ' zu Objekt ' + mid + '.'); }
