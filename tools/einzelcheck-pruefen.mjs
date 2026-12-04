@@ -68,6 +68,7 @@ const P = {
   front: path.join(WURZEL, 'frontend/landing/einzelcheck.js'),
   qcApp: path.join(WURZEL, 'frontend/quickcheck-app.html'),   /* einzelcheck-6 · Deal Score wie im Quick-Check */
   qcWeg: path.join(WURZEL, 'frontend/js/qc-score-weg.js'),
+  qcAusw: path.join(WURZEL, 'frontend/js/qc-auswertung.js'),   /* prodpaket-0412 · seit v6090 steht der Score-Weg des Quick-Checks dort */
   laden: path.join(WURZEL, 'frontend/landing/dealcheck-laden.js'),
   faecher: path.join(WURZEL, 'frontend/landing/landing-faecher.js'),
   dealcheck: path.join(WURZEL, 'frontend/landing/dp2-dealcheck.js'),
@@ -1018,8 +1019,11 @@ TEILE.U = async function (svc, q) {
   const qc = (q.qcApp || '').split(String.fromCharCode(13)).join('');
   const pil = qc.slice(qc.indexOf('window._dpPilotScore = function(inputs, avm){'), qc.indexOf('  };', qc.indexOf('window._dpPilotScore = function(inputs, avm){')));
   if (!pil) f.push('_dpPilotScore im Quick-Check nicht gefunden');
-  if (!/window\.DpQcScore\.rechne\(/.test(pil)) f.push('Quick-Check rechnet nicht über DpQcScore.rechne');
-  if (/DealScore\.computeFromKpis\(|DealKpis\.compute\(/.test(pil)) f.push('Quick-Check rechnet den Score wieder selbst');
+  /* prodpaket-0412 · seit v6090 ruft _dpPilotScore QcAuswertung.score(), und erst dort steht DpQcScore.rechne */
+  const sc = fnAus((q.qcAusw || '').split(String.fromCharCode(13)).join(''), 'function score(i, o)') || '';
+  const weg = /window\.DpQcScore\.rechne\(/.test(pil) ? pil : (/QcAuswertung\.score\(/.test(pil) ? sc : '');
+  if (!/DpQcScore\.rechne\(/.test(weg)) f.push('Quick-Check rechnet nicht über DpQcScore.rechne');
+  if (/DealScore\.computeFromKpis\(|DealKpis\.compute\(/.test(pil + weg)) f.push('Quick-Check rechnet den Score wieder selbst');
   if (!/src="js\/qc-score-weg\.js\?v=/.test(qc)) f.push('Quick-Check lädt qc-score-weg.js nicht');
   if (!/qc-score-weg\.js\?v=/.test(q.laden || '')) f.push('Landing lädt qc-score-weg.js nicht');
   const fr = ohneKommentar(q.front);
@@ -1227,7 +1231,7 @@ const GEGEN = [
   ['T', 'PLZ, Fläche, Baujahr der Karte ohne Lauf', { front: ersetze(q0.front, '    if (!dc) return g;   /* einzelcheck-5', '    /* einzelcheck-5') }],
   /* einzelcheck-6 */
   ['U', 'Deal-Check wieder mit pauschalem Wertpuffer', { front: ersetze(q0.front, 'marktwert: opt.marktwert || 0, miet_potenzial_pct: opt.mietPotPct != null ? opt.mietPotPct : null, zustand: null });\n    if (!W) return null;', 'marktwert: e.kp * 1.05, miet_potenzial_pct: opt.mietPotPct != null ? opt.mietPotPct : null, zustand: null });\n    if (!W) return null;') }],
-  ['U', 'Quick-Check rechnet wieder selbst', { qcApp: ersetze(q0.qcApp, '    var k = W.k, r = W.r;', '    var k = W.k, r = window.DealScore.computeFromKpis(W.K);') }],
+  ['U', 'Quick-Check rechnet wieder selbst', { qcAusw: ersetze(q0.qcAusw, '    var k = W.k, r = W.r;', '    var k = W.k, r = root.DealScore.computeFromKpis(W.K);') }],
   ['U', 'Bericht ohne Marktwert im Score', { front: ersetze(q0.front, '      var r2 = rechne(z, opt); if (r2 && r2.k) { d.r = r = r2; d.opt = opt; }', '      d.opt = opt;') }],
   ['M', 'mitCode lässt den Flyer-Code stehen', { front: ersetze(q0.front, "    ['code', 'promo', 'rabatt'].forEach(function (k) { u.searchParams.delete(k); });\n", '') }]
 ];
