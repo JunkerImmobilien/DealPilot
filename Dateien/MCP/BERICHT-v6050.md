@@ -120,3 +120,8 @@ Unterlagen, zu Wert und Lage, mit den Steuern, und einen geführten Jahresabglei
 
 Prüfer: `mcp-visuell-pruefen` 95 (neu A4: Stufen == `_potenzial`, keine erfundene Zielerreichung, Finanzierung, Auswertungen, Breite), `mcp-jahresabschluss-pruefen` 59 (neu: geführter Abgleich liest ohne Rückfrage, Rückfrage alt/neu, nach dem Ja genau `nkm_j` und `leer_monate`, ungültige Antwort, laufendes Jahr, festgeschriebenes Jahr gesperrt), `mcp-bestaetigung-pruefen` 65, `mcp-werkzeuge-pruefen` 83, `mcp-pruefen` 152, übrige grün.
 Bildschirmfotos neu: `Dateien/MCP/v6050/*-1200.png`, `-800.png`, `-600.png`, `-390.png`, `-dunkel-1200.png` (Steckbrief Investor, Bestand, ohne Bericht, Marktbericht, Jahresabgleich).
+
+## 10 · Rollout v6050c
+
+- **Staging:** `d246c3e2d`, Backend neu gebaut, Live-Prüfer `mcp-visuell` 122 grün, `mcp-jahresabschluss` 83 grün. Am Markt 9 lesend nachgemessen: Kennzahlen je Stufe Ankauf (10.10.2026), Heute und Mieterhöhung 2027 (Stand 03.11.2026), DSCR Ankauf 1,35 gegen heute 1,16 (erklärt Befund 3: der Text der Pilot-Analyse nennt den Ankaufsstand), heute zulässig 6,06 €/m² (715,08 € im Monat). Auffällig, nicht geändert: die Soll-Miete 840 € (Stand 03.11.2026) liegt über der heute zulässigen Miete, genau dafür steht jetzt das Datum daneben.
+- **Prod:** Cherry-Pick als `4c980c35c` auf main (über `6a5a54062`), nur Backend, Prüfer grün. Sicherungen vorher angesehen: `/root/backups/haupt-20261204-0735-v6050c.sql.gz` (7,4 MB), `/root/backups/mb-20261204-0735-v6050c.sql.gz` (32 MB). Container healthy, /health 200, /mcp ohne Token 401, Ansicht auswertung-v6050c und jahresabgleich.js im Container. Keine Migration.
