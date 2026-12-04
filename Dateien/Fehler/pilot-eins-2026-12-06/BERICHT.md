@@ -169,7 +169,7 @@ Eintrag, „Mit Claude verbinden“ mit Sicherheit offen hat einen Scrollbalken 
 | `pilot-tower.js` (Tower, Figur, Ruheort) | 717 | 141 |
 | `claude-pilot.js` | 237 | gelöscht |
 | `style.css` `.help-modal*` (146 Regeln ganz, 85 Selektoren aus Listen, 3 leere @media) | 42.072 | 41.398 |
-| `modal-handy.js` Eintrag help-modal, Suche, showHelp-Hülle | 112 | 97 |
+| `modal-handy.js` Eintrag help-modal, Suche, showHelp-Hülle | 109 | 102 |
 | `pilot-eins.js` Schalter `dp_alte_hilfe` / `?altehilfe` | | entfernt |
 
 Bleiben: HELP_TOPICS, `showHelp`, `DealPilotHilfe.oeffne/themen/alleThemen`, `helpStartTour`; in pilot-tower.js die Brücke im iframe,
