@@ -51,6 +51,9 @@ app.use(require('./routes/mcpServer'));
    (POST /api/v1/alexa, Amazon-Signatur). Beide VOR express.json(): signiert ist der rohe Rumpf. Server zu Server, ohne CORS. */
 app.use(require('./routes/hubMcp'));
 app.use(require('./routes/alexa'));
+/* v6030 · Hochladen aus der DealPilot-Ansicht im Chat (MCP App): ohne Anmeldung, nur mit Fenster-Schlüssel, eigene CORS-Kopfzeilen
+   nur für die Ursprünge der Hosts. VOR cors(), das fremde Ursprünge sonst mit Fehler abweist (services/mcp/dokumente.js fensterRouter). */
+app.use('/api/v1/mcp-einlesen/fenster', rateLimit({ windowMs: 60000, max: 30 }), require('./services/mcp/dokumente').fensterRouter());
 
 // ── CORS ───────────────────────────────────────────
 app.use(cors({

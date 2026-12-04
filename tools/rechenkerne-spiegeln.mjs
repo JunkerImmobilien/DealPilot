@@ -84,6 +84,11 @@ const KERNE = [
   { datei: 'score-tiers.js', global: 'ScoreTier' },
   { datei: 'dealscore.js', global: 'DealScore' },
   { datei: 'qc-heuristik.js', global: 'QcHeuristik' },
+  /* v6030 · Investor Deal Score in zwei Teilen (Investment, Finanzierung) fuer den Claude-Connector:
+     DealScore2._zweiScores() teilt die am Objekt gespeicherten Kategorien (_ds2_categories) auf, wie
+     Seitenleiste, Portfolio-Cockpit (dashboard.js _zweiJeObjekt) und Investment-Case-PDF. Nach score-tiers.js
+     (dscrDeckel, stufe). Die Konfiguration bekommt der Kern als Parameter (services/rechenkerne.js ds2Konfig). */
+  { datei: 'dealscore2.js', global: 'DealScore2' },
   /* ═══ v2071 · DER RND-KERN GEHT MIT INS IMAGE ═══════════════════════
      Marcel, 10.10.2026: „wir haben ja den Rechenkern fuer
      Restnutzungsdauergutachten … dass wir dort Sachen reingeben koennen

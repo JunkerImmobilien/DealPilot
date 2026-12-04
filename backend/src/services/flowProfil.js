@@ -93,7 +93,9 @@ function profilAus(browserVorgaben, lageProfil, staende) {
   const ds = {
     preset: keys.dp_dealscore2_preset || null,
     eigen: keys.dp_dealscore_eigen || null,
-    weights: keys.dp_dealscore_weights || null
+    weights: keys.dp_dealscore_weights || null,
+    /* v6030 · die Schluessel des Investor Deal Score (dealscore2.js loadConfig), fuer rechenkerne.ds2Konfig */
+    ds2: { dp_dealscore2_preset: keys.dp_dealscore2_preset || null, dp_dealscore2_config: keys.dp_dealscore2_config || null }
   };
   const t = (staende || []).map((x) => new Date(x).getTime()).filter((x) => Number.isFinite(x));
   const presetGilt = ds.preset && PROFIL_NAME[ds.preset] ? ds.preset : 'balanced';

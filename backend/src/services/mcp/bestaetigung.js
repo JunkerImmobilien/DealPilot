@@ -167,7 +167,8 @@ const VORSCHAU = {
   einlesen_uebernehmen: 'fn',
   quickcheck_uebernehmen: 'fn',
   quickcheck_zuordnen: 'fn',
-  unterlagen_hochladen: 'statisch'
+  unterlagen_hochladen: 'statisch',
+  jahresabschluss_festschreiben: 'fn'   /* v6030 · ohne bestaetigt nur die Rückfrage mit Objekt, Jahr und Schritten */
 };
 
 /** Rechnet die Vorschau (schreibt nie). → { ergebnis?, ausfuehren?, frage?, abbruch? } */

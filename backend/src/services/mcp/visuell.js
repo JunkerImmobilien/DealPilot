@@ -21,7 +21,9 @@ const fs = require('fs');
 const path = require('path');
 const { query } = require('../../db/pool');
 
-const UI_URI = 'ui://dealpilot/auswertung-v5970.html';
+/* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen */
+const UI_URI = 'ui://dealpilot/auswertung-v6030.html';
+const HOCH_URI = 'ui://dealpilot/hochladen-v6030.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,6 +34,14 @@ const bot = () => _bot || (_bot = require('../agentWerkzeuge'));
 const mcpW = () => _mcp || (_mcp = require('../mcpWerkzeuge'));
 const dialog = () => require('../telegramDialogService');
 const kerne = () => require('../rechenkerne');
+/* v6030 · Plan des Kontos (Merkmal deal_score_v2 wie calc.js canShowDs2, v5730/v5750), im Prüfer ersetzbar */
+let _planLeser = (uid) => require('../subscriptionService').getEffectivePlan(uid);
+function _setzePlanLeser(fn) { _planLeser = fn || ((uid) => require('../subscriptionService').getEffectivePlan(uid)); }
+async function _investorPlan(userId) {
+  try { const p = await _planLeser(userId); const f = p && p.plan_features; return !!(f && f.deal_score_v2); } catch (e) { return false; }
+}
+let _profilLeser = (uid) => require('../flowProfil').lesen(uid);
+function _setzeProfilLeser(fn) { _profilLeser = fn || ((uid) => require('../flowProfil').lesen(uid)); }
 
 /* ── Zahlen ───────────────────────────────────────────────────────────── */
 function zahl(v) {   /* Beträge der App: Punkt = Tausender, Komma = Dezimal */
@@ -113,8 +123,49 @@ function ds2Kategorien(d) {
   return aus.length ? aus : null;
 }
 
-/** Score-Block wie Tab Bewertung: gespeicherte Scores der App, Zerlegung aus dem Kern, Heuristik der App. */
-function scoreBlock(d, k, profil) {
+/** v6030 · Investor Deal Score in zwei Teilen, wie Seitenleiste (calc.js v5730), Portfolio-Cockpit (dashboard.js _zweiJeObjekt)
+ *  und Investment-Case-PDF Seite „Auf einen Blick“ (dp-dokumente.js idsGruppen): Gesamtwertung = gespeicherter _ds2_score (der EINE
+ *  Investor Deal Score), Investment- und Finanzierungs-Score aus DealScore2._zweiScores() (gespiegelter Kern) auf den GESPEICHERTEN
+ *  Kategorien mit der Bewertungsvorlage des Kontos. Kennzahlen je Gruppe mit Wert und Punkten aus categories[].breakdown. */
+function zweiTeile(d, keys) {
+  if (d._ds2_score == null || d._ds2_score === '') return null;
+  let cats = d._ds2_categories;
+  if (typeof cats === 'string') { try { cats = JSON.parse(cats); } catch (e) { cats = null; } }
+  if (!cats || typeof cats !== 'object' || Array.isArray(cats)) return null;
+  if (!Object.keys(cats).some((k) => cats[k] && Array.isArray(cats[k].breakdown))) return null;
+  const rk = kerne();
+  let z;
+  try {
+    const cfg = rk.ds2Konfig(keys || {});
+    const ro = require('../objektRechnung');
+    const a = ro.z(d.d1), b = ro.z(d.d2);
+    let w = 0; try { w = Number((rk.weitereDarlehen(d) || {}).betrag) || 0; } catch (e) { w = 0; }
+    const darlehen = a == null && b == null && !(w > 0) ? null : (a || 0) + (b || 0) + w;
+    let dscr = null; try { dscr = rk.dscrAusGespeichert(d); } catch (e) { dscr = null; }
+    z = rk.zweiScores(cats, cfg, { dscr: dscr, darlehen: darlehen });
+  } catch (e) { return null; }
+  if (!z || !z.investment || !z.finanzierung || z.investment.score == null || z.finanzierung.score == null) return null;
+  const bd = {};
+  Object.keys(cats).forEach((k) => (cats[k].breakdown || []).forEach((x) => { bd[x.name] = x; }));
+  const kz = (n) => {
+    const x = bd[n], ok = x && x.applied !== false && x.value != null && typeof x.value !== 'object';
+    return { name: n, wert: ok ? (typeof x.value === 'number' ? r2(x.value) : String(x.value).replace(/_/g, ' ')) : null, einheit: ok ? String(x.unit || '').trim() : '',
+      punkte: ok ? Math.max(0, Math.min(100, Math.round(x.points))) : null, gewicht: x && x.weight != null ? Number(x.weight) : null };
+  };
+  const teil = (t) => ({ punkte: t.score, stufe: stufeZu(t.score), anteil_pct: t.anteil != null ? t.anteil : null, schwelle: t.schwelle != null ? t.schwelle : null,
+    gedeckelt: t.gedeckelt || undefined, deckel: t.deckel || undefined, barkauf: t.barkauf || undefined,
+    gruppen: (t.gruppen || []).map((g) => ({ key: g.key, name: g.name, punkte: g.score, stufe: stufeZu(g.score), anteil_pct: g.anteil, kennzahlen: (g.kpis || []).map(kz) })) });
+  const ges = Math.round(Number(d._ds2_score));
+  return { gesamt: { punkte: ges, stufe: stufeZu(ges), empfehlung: z.gesamt && z.gesamt.empfehlung ? z.gesamt.empfehlung.text : null,
+    deckel: z.gesamt && z.gesamt.deckel ? z.gesamt.deckel.grund : null },
+    investment: teil(z.investment), finanzierung: teil(z.finanzierung) };
+}
+
+/** Score-Block wie Tab Bewertung: gespeicherte Scores der App, Zerlegung aus dem Kern, Heuristik der App.
+ *  v6030 · opt.investor (Plan mit deal_score_v2) und gerechneter Investor Deal Score: NUR er wird gezeigt (anzeige 'investor'),
+ *  in zwei Teilen. Der DealPilot-Score steht dann nicht im Ergebnis (Marcel 04.12.2026). Sonst (Starter) der DealPilot-Score. */
+function scoreBlock(d, k, profil, sopt) {
+  sopt = sopt || {};
   const s = dialog().scoreLesen(d);
   const qc = (k && k.quickcheck) || {};
   const gerechnet = qc.score != null ? qc.score : null;
@@ -122,7 +173,10 @@ function scoreBlock(d, k, profil) {
   const opt = (qc.teilnoten || []).filter((t) => t.punkte != null && t.gewicht > 0 && t.punkte < 100)
     .map((t) => ({ name: t.was, luecke_punkte: r2(100 - t.punkte), wirkung_auf_score: r2((100 - t.punkte) * t.gewicht / 100) }))
     .sort((a, b) => b.wirkung_auf_score - a.wirkung_auf_score).slice(0, 3);
-  return {
+  const zwei = sopt.investor && s.investor_gerechnet ? zweiTeile(d, sopt.keys) : null;
+  const anzeige = sopt.investor && s.investor_gerechnet ? 'investor' : 'dealpilot';
+  const block = {
+    anzeige: anzeige,
     dealscore: { punkte: s.dealscore, stufe: stufeZu(s.dealscore), quelle: s.dealscore != null ? 'in DealPilot gerechnet und am Objekt gespeichert' : null,
       kern_punkte: gerechnet, kern_passt: s.dealscore == null || gerechnet == null ? null : Math.round(gerechnet) === Math.round(s.dealscore),
       teilscores: teil.length ? teil : null, profil: profil || null, deckel: qc.grenze || null },
@@ -137,6 +191,20 @@ function scoreBlock(d, k, profil) {
     zielpreis: qc.zielpreis != null ? qc.zielpreis : null, zielpreis_grund: qc.zielpreis_grund || null,
     noetige_preissenkung_pct: qc.noetige_preissenkung_pct != null ? qc.noetige_preissenkung_pct : null
   };
+  if (anzeige === 'investor') {
+    block.investor_deal_score.zwei = zwei;
+    if (zwei && zwei.gesamt.empfehlung) block.investor_deal_score.empfehlung = zwei.gesamt.empfehlung;
+    block.dealscore = { ausgeblendet: true, punkte: null, stufe: null, teilscores: null,
+      hinweis: 'Im Paket mit Investor Deal Score zeigt DealPilot nur diesen. Den DealPilot-Score nicht nennen.' };
+    block.optimierung = null; block.empfehlung = null; block.empfehlung_text = null;
+  }
+  return block;
+}
+async function _scoreOpt(userId) {
+  const investor = await _investorPlan(userId);
+  let keys = {};
+  if (investor) { try { const p = await _profilLeser(userId); keys = (p && p.ds && p.ds.ds2) || {}; } catch (e) { keys = {}; } }
+  return { investor: investor, keys: keys };
 }
 
 /* ── objekt_steckbrief ────────────────────────────────────────────────── */
@@ -160,7 +228,7 @@ async function objekt_steckbrief(ctx, a) {
   let pilot = null;
   try { pilot = await bot().finde('pilot_analyse_lesen').fn(ctx, { id: z.id }); } catch (e) { pilot = null; }
   const pilotOk = pilot && pilot.analyse_vorhanden && !pilot.fremd_sicher;
-  const sb = scoreBlock(d, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null);
+  const sb = scoreBlock(d, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null, ctx._scoreOpt || await _scoreOpt(ctx.userId));
   let doks = [];
   try { doks = await require('../dateiAblage').liste(ctx.userId, z.id); } catch (e) { doks = []; }
   const ordner = {};
@@ -210,8 +278,9 @@ async function objekte_vergleich(ctx, a) {
   const ids = Array.from(new Set(((a || {}).ids || []).map(String))).slice(0, 6);
   if (ids.length < 2) return { ok: false, art: 'vergleich', hinweis: 'Für einen Vergleich mindestens zwei ids aus objekte_liste angeben (höchstens sechs).' };
   const objekte = [], fehlt = [];
+  const sopt = await _scoreOpt(ctx.userId);
   for (const id of ids) {
-    const s = await objekt_steckbrief(Object.assign({}, ctx, { merkeObjekt: () => {}, uiMeta: null }), { id: id });
+    const s = await objekt_steckbrief(Object.assign({}, ctx, { merkeObjekt: () => {}, uiMeta: null, _scoreOpt: sopt }), { id: id });
     if (!s.ok) { fehlt.push(id); continue; }
     objekte.push({ id: s.id, bezeichnung: s.objekt.bezeichnung, adresse: s.objekt.adresse, objektnummer: s.objekt.objektnummer, objektart: s.objekt.objektart,
       status_text: s.objekt.status_text, baujahr: s.objekt.baujahr, wohnflaeche_m2: s.objekt.wohnflaeche_m2, kaufpreis: s.kauf.kaufpreis,
@@ -219,10 +288,14 @@ async function objekte_vergleich(ctx, a) {
       nettorendite_pct: s.kennzahlen.nettorendite_pct.wert, cashflow_vor_steuer_jahr: s.kennzahlen.cashflow_vor_steuer_jahr.wert,
       cashflow_nach_steuer_jahr: s.kennzahlen.cashflow_nach_steuer_jahr.wert, dscr: s.kennzahlen.dscr.wert, ltv_pct: s.kennzahlen.ltv_pct.wert,
       dealscore: s.scores.dealscore.punkte, dealscore_stufe: s.scores.dealscore.stufe,
-      investor_deal_score: s.scores.investor_deal_score.punkte, investor_stufe: s.scores.investor_deal_score.stufe, link: s.link });
+      investor_deal_score: s.scores.investor_deal_score.punkte, investor_stufe: s.scores.investor_deal_score.stufe,
+      score_anzeige: s.scores.anzeige,   /* v6030 */
+      investment_score: s.scores.investor_deal_score.zwei ? s.scores.investor_deal_score.zwei.investment.punkte : null,
+      finanzierungs_score: s.scores.investor_deal_score.zwei ? s.scores.investor_deal_score.zwei.finanzierung.punkte : null,
+      link: s.link });
   }
   if (objekte.length < 2) return { ok: false, art: 'vergleich', nicht_gefunden: fehlt, hinweis: 'Zu wenige Objekte gefunden. Nimm die ids aus objekte_liste.' };
-  return { ok: true, art: 'vergleich', anzahl: objekte.length, objekte: objekte, nicht_gefunden: fehlt.length ? fehlt : undefined,
+  return { ok: true, art: 'vergleich', anzahl: objekte.length, score_anzeige: sopt.investor ? 'investor' : 'dealpilot', objekte: objekte, nicht_gefunden: fehlt.length ? fehlt : undefined,
     hinweis: 'Vergleich aus den gespeicherten Werten der App. Die Messgröße nennen, wenn du ein Objekt als besser bezeichnest.' };
 }
 
@@ -236,7 +309,7 @@ async function score_detail(ctx, a) {
   try { k = await _kern(ctx.userId, z.data, markt); } catch (e) { k = null; }
   const kopf = dialog().objektSteckbrief(z);
   return Object.assign({ ok: true, art: 'score', id: z.id, adresse: _adresse(z.data), objektnummer: kopf.objektnummer, status_text: kopf.status_text },
-    scoreBlock(z.data, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null),
+    scoreBlock(z.data, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null, await _scoreOpt(ctx.userId)),
     { fehlt: k && !k.ok ? k.fehlt : undefined, link: deepLink(ctx.basis, z.id, 'bewertung'),
       hinweis: 'Wie Tab Bewertung: gespeicherter DealPilot-Score und Investor Deal Score mit Kategorien, Gewichten und Punkten. '
         + 'teilscores sind die Zerlegung desselben Kerns aus den gespeicherten Eingaben (kern_passt sagt, ob sie die gespeicherte Zahl trifft). '
@@ -385,6 +458,11 @@ const WERKZEUGE = [
     ausgabe: schema({ felder: { type: 'object' }, link: S }) }
 ];
 const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_detail: true, quickcheck_auswertung: true };
+/* v6030 · Steuerverlauf, Objekt-Cockpit, Jahresabschluss (services/mcp/jahr.js) mit derselben Ansicht */
+require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) MIT_ANSICHT[w.name] = true; });
+/* v6030 · Werkzeuge anderer Module mit eigener Ansicht (ohne outputSchema-Übernahme): Hochladen im Chat-Fenster */
+const ANSICHT_FUER = { unterlagen_hochladen: HOCH_URI };
+function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
 
 /* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
 function istVisuell(name) { return !!WERKZEUGE.find((w) => w.name === name); }
@@ -392,6 +470,7 @@ function istVisuell(name) { return !!WERKZEUGE.find((w) => w.name === name); }
 /** tools/list: outputSchema und _meta.ui an die eigenen Einträge (die Liste baut mcpWerkzeuge.liste()). */
 function listeErgaenzen(tools) {
   return (tools || []).map((t) => {
+    if (ANSICHT_FUER[t.name]) return Object.assign({}, t, { _meta: { ui: { resourceUri: ANSICHT_FUER[t.name], visibility: ['model', 'app'] }, 'openai/outputTemplate': ANSICHT_FUER[t.name] } });
     const w = WERKZEUGE.find((x) => x.name === t.name);
     if (!w) return t;
     const aus = Object.assign({}, t, { outputSchema: w.ausgabe });
@@ -403,13 +482,18 @@ function listeErgaenzen(tools) {
 }
 
 const RESSOURCEN = [{ uri: UI_URI, name: 'dealpilot-auswertung', title: 'DealPilot Auswertung', mimeType: UI_MIME,
-  description: 'Ansicht für Steckbrief, Vergleich, Score und Quick-Check im DealPilot-Design (MCP App).' }];
+  description: 'Ansicht für Steckbrief, Vergleich, Score, Quick-Check, Steuerverlauf, Objekt-Cockpit und Jahresabschluss im DealPilot-Design (MCP App).' },
+{ uri: HOCH_URI, name: 'dealpilot-hochladen', title: 'DealPilot Unterlagen hochladen', mimeType: UI_MIME,
+  description: 'Unterlagen direkt im Chat an DealPilot hochladen (MCP App). Rückfall ist der Link auf die Hochlade-Seite.' }];
 let _html = null;
 function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
-function ressourceLesen(uri) {
-  if (uri !== UI_URI) return null;
-  return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(),
-    _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };
+/** connectDomains: nur der eigene DealPilot-Ursprung (für das Hochladen aus der Ansicht, v6030), sonst nichts. */
+function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
+function ressourceLesen(uri, basis) {
+  if (uri !== UI_URI && uri !== HOCH_URI) return null;
+  const o = herkunft(basis);
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uiHtml(),
+    _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
 /* ── Text (Markdown) aus dem pseudonymisierten Ergebnis ───────────────── */
@@ -417,7 +501,28 @@ function _tab(kopf, zeilen) {
   return '| ' + kopf.map(zelle).join(' | ') + ' |\n|' + kopf.map(() => '---').join('|') + '|\n' + zeilen.map((z) => '| ' + z.map(zelle).join(' | ') + ' |').join('\n');
 }
 const _st = (p, s) => (p == null ? 'nicht gerechnet' : Math.round(p) + (s ? ' ' + s.wort : ''));
+/* v6030 · Investor Deal Score in zwei Teilen (Gesamtwertung, Investment, Finanzierung, Gruppen mit Kennzahlen) */
+function _investorMd(sc) {
+  const i = sc.investor_deal_score, z = i.zwei, t = [];
+  if (!z) {
+    t.push(_tab(['Score', 'Punkte', 'Stufe'], [['Investor Deal Score', i.punkte == null ? 'nicht gerechnet' : Math.round(i.punkte), i.stufe ? i.stufe.wort : '']]));
+  } else {
+    t.push(_tab(['Investor Deal Score', 'Punkte', 'Stufe', 'Anteil'], [['Gesamtwertung', z.gesamt.punkte, z.gesamt.stufe ? z.gesamt.stufe.wort : '', ''],
+      ['Investment-Score', z.investment.punkte, z.investment.stufe ? z.investment.stufe.wort : '', z.investment.anteil_pct != null ? String(z.investment.anteil_pct).replace('.', ',') + ' %' : ''],
+      ['Finanzierungs-Score', z.finanzierung.punkte, z.finanzierung.stufe ? z.finanzierung.stufe.wort : '', z.finanzierung.anteil_pct != null ? String(z.finanzierung.anteil_pct).replace('.', ',') + ' %' : '']]));
+    if (z.gesamt.empfehlung) t.push('**Empfehlung:** ' + z.gesamt.empfehlung + (z.gesamt.deckel ? '. Begrenzt: ' + z.gesamt.deckel : ''));
+    const zeilen = [];
+    [['Investment', z.investment], ['Finanzierung', z.finanzierung]].forEach(([w, teil]) => teil.gruppen.forEach((g) => {
+      zeilen.push([w, '**' + g.name + '**', '', g.punkte]);
+      g.kennzahlen.forEach((k) => zeilen.push([w, k.name, k.wert == null ? 'keine Angabe' : String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : ''), k.punkte == null ? '' : k.punkte]));
+    }));
+    if (zeilen.length) t.push('**Gruppen und Kennzahlen**\n\n' + _tab(['Teil', 'Gruppe bzw. Kennzahl', 'Wert', 'Punkte'], zeilen));
+  }
+  if (sc.begruendungen && sc.begruendungen.length) t.push('**Begründungen**\n' + sc.begruendungen.map((b) => '- ' + b).join('\n'));
+  return t.join('\n\n');
+}
 function _scoreMd(sc) {
+  if (sc.anzeige === 'investor') return _investorMd(sc);
   const t = [];
   t.push(_tab(['Score', 'Punkte', 'Stufe'], [['DealPilot-Score', sc.dealscore.punkte == null ? 'nicht gespeichert' : Math.round(sc.dealscore.punkte), sc.dealscore.stufe ? sc.dealscore.stufe.wort : ''],
     ['Investor Deal Score', sc.investor_deal_score.gerechnet && sc.investor_deal_score.punkte != null ? Math.round(sc.investor_deal_score.punkte) : 'nicht gerechnet',
@@ -463,9 +568,15 @@ function markdown(e) {
       zeile('Kaufpreis', (o) => eur(o.kaufpreis)), zeile('€/m²', (o) => eur(o.kaufpreis_je_m2)), zeile('Ist-Miete im Monat', (o) => eur(o.ist_miete_monat)),
       zeile('Bruttorendite', (o) => pct(o.bruttorendite_pct)), zeile('Nettorendite', (o) => pct(o.nettorendite_pct)),
       zeile('Cashflow vor Steuer im Jahr', (o) => eur(o.cashflow_vor_steuer_jahr)), zeile('DSCR', (o) => z2(o.dscr)), zeile('LTV', (o) => pct(o.ltv_pct)),
-      zeile('DealPilot-Score', (o) => _st(o.dealscore, o.dealscore_stufe)), zeile('Investor Deal Score', (o) => _st(o.investor_deal_score, o.investor_stufe))]);
+      ].concat(e.score_anzeige === 'investor'
+        ? [zeile('Investor Deal Score', (o) => _st(o.investor_deal_score, o.investor_stufe)), zeile('Investment-Score', (o) => (o.investment_score == null ? '' : o.investment_score)),
+          zeile('Finanzierungs-Score', (o) => (o.finanzierungs_score == null ? '' : o.finanzierungs_score))]
+        : [zeile('DealPilot-Score', (o) => _st(o.dealscore, o.dealscore_stufe))]));
   }
   if (e.art === 'score') return '## Bewertung ' + e.adresse + '\n\n' + _scoreMd(e) + '\n\n[Tab Bewertung öffnen](' + e.link + ')';
+  if (e.art === 'steuerverlauf' || e.art === 'cockpit' || e.art === 'jahresabschluss') return require('./jahr').markdown(e);
+  if (e.art === 'hochladen') return '## Unterlagen hochladen\n\n' + (e.im_fenster ? 'Die Dateien lassen sich direkt in der DealPilot-Ansicht im Chat wählen. Ohne Ansicht: ' : '')
+    + '[Hochlade-Seite öffnen](' + e.link + ') (gilt bis ' + String(e.gueltig_bis || '').slice(11, 16) + ' Uhr UTC, einmal nutzbar).\n\n' + (e.erlaubt || '') + '\n\n' + (e.ablage || '');
   if (e.art === 'quickcheck') {
     const w = e.wirtschaftlichkeit, f = e.finanzierung, c = e.cashflow;
     return '## Quick-Check\n\n' + _tab(['Wirtschaftlichkeit', 'Wert'], [['Kaufpreis', eur(w.kaufpreis)], ['Kaufnebenkosten', eur(w.nebenkosten) + (w.nebenkosten_vollstaendig ? '' : ' (unvollständig)')],
@@ -494,7 +605,10 @@ function antwort(name, erg, ctx) {
   const res = { content: [{ type: 'text', text: markdown(e) }, { type: 'text', text: json }], structuredContent: e, isError: false };
   const foto = ctx && ctx.uiMeta && ctx.uiMeta.foto;
   if (foto && MIT_ANSICHT[name]) res._meta = { 'dealpilot/foto': foto };
+  /* v6030 · Hochladen im Chat-Fenster: Adresse und Schlüssel NUR in _meta (Ansicht), nie im Text oder structuredContent */
+  const hoch = ctx && ctx.uiMeta && ctx.uiMeta.hochladen;
+  if (hoch && (ANSICHT_FUER[name] || MIT_ANSICHT[name])) res._meta = Object.assign({}, res._meta || {}, { 'dealpilot/hochladen': hoch });
   return res;
 }
 
-module.exports = { WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
+module.exports = { HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
