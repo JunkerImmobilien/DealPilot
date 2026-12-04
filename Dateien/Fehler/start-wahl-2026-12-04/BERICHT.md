@@ -103,3 +103,33 @@ Das Browserfenster ließ sich nicht verkleinern (maximiert, 2.133 CSS-px breit).
 
 - Die Hinweise „Marktbericht fertig“ liegen am Handy über dem Fenster (eigene Ebene der Hinweise, vorher schon so).
 - Kein Prod-Rollout (Auftrag). Prod hat den Start v5660 bereits, also auch das QuickBoarding darunter.
+
+## Nachtrag start-wahl-1a · Gegenrichtung: Quick Boarding unter dem offenen Start
+
+**Befund (eines anderen Agenten, nachgemessen):** Start offen, dann Quick Boarding über das Menü
+(`sbActionsAction('quickcheck')`) oder direkt `enterQuickCheckMode()`. Der Start blieb offen (986 px hoch),
+`#s-quick` stand ab 1.045 px darunter. Über die Karte „Quick Boarding“ im Start und über den Weg
+„Vermieten + Nur Quick-Check“ trat es nicht auf, weil beide den Start vorher selbst schließen.
+
+**Ursache:** `enterQuickCheckMode()` (ui.js) geht nicht durch das Register `DealPilotAnsichten`, also
+ruft niemand den Schließer des Starts. Es setzt nur `body.qc-standalone-active`.
+
+**Behebung:** `frontend/js/startbereich.js:360-371`: der Start beobachtet die Klasse am body
+(MutationObserver) und schließt sich, sobald der Quick-Check-Modus angeht. Beobachtet wird die Klasse, nicht
+die Funktion, weil `sidebar-collapse.js` `enterQuickCheckMode` umhüllt. Buster `start-wahl-1a`
+(`frontend/index.html:4855`). Commit `55c70f555`, nach Rebase auf qc-fix-1 (`cba837169`), nur der eigene
+Abschnitt von `index.html` gestaged (dort lag eine fremde, ungesicherte Änderung an `potenzial.js`).
+
+**Nachweis (Staging, breit 2.133 px und 390 px im iframe derselben App), alle fünf Wechsel je Breite:**
+
+| Wechsel | Start | Quick-Check-Modus | #s-quick |
+|---|---|---|---|
+| Start → Menü Quick Boarding | zu | an | oben (59 bzw. 71 px) |
+| Quick Boarding → Start | offen | aus | display none |
+| Start → enterQuickCheckMode() | zu | an | oben |
+| Quick Boarding → Start öffnen | offen | aus | display none |
+| Start → Karte Quick Boarding | zu | an | oben |
+| 390 px: Datei → Vermieten + Nur Quick-Check | zu | an | oben, Import offen |
+
+Bilder: `08-start-dann-quickboarding-breit-start-weg.jpg`, `09-start-dann-quickboarding-390-start-weg.png`.
+Kein neues Testobjekt entstanden (Objektkennung blieb leer). buster-ebenen und vorschau-pruefen SAUBER.
