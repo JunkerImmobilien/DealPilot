@@ -291,6 +291,42 @@ console.log('E · Bestätigung per Sprache');
   delete process.env.HUB_MCP_SECRET; delete process.env.MAKLERHUB_MCP_URL;
 }
 
+console.log('E2 · v6040 so_sagen in der Sprachantwort');
+{
+  SKILL._sitzungenLeeren(); AUFRUFE.length = 0; OPENAI_RUFE.length = 0;
+  const OL = { anzahl: 40, hinweis: 'Bezeichne Objekte mit Objektnummer und Adresse. '.repeat(4), objekte: Array.from({ length: 40 }, (_, i) => ({ nummer: i + 1,
+    id: 'aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), adresse: 'Musterweg ' + (i + 1) + ', 12345 Beispielstadt', objektnummer: '2026-' + (1000 + i),
+    status: i < 27 ? 'bestand' : 'in_pruefung', status_text: i < 27 ? 'Gewonnen · im Bestand' : 'In Prüfung (Ankauf)', angelegt_am: '01.07.2026', geaendert_am: '02.12.2026',
+    objektart: 'ETW', wohnflaeche_m2: 60, baujahr: '1990', dealscore: 40 + i, dealscore_stufe: 'SOLIDE', investor_deal_score: 50, investor_stufe: 'SOLIDE' })) };
+  KANAL._setzeAufrufer(async (z, name, args) => { AUFRUFE.push({ name, args });
+    if (name === 'objekte_liste') return { fehler: false, ergebnis: JSON.parse(JSON.stringify(OL)) };
+    if (name === 'objekt_anlegen') return args && args.bestaetigt ? { fehler: false, ergebnis: { ok: true, id: 'neu-1', uebernommen: { str: 'Musterweg', hnr: '7', ort: 'Beispielstadt' }, fortschritt: '2 von 7 Bloecken' } } : null;
+    return { fehler: false, ergebnis: { ok: true } }; });
+  MODELL = [[ruf('objekte_liste', {})], [sag('Du hast 40 Objekte, 27 im Bestand und 13 in Prüfung.')]];
+  let r = await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'wie viele objekte habe ich im bestand'), { sid: 's-so' }));
+  const aus = ((OPENAI_RUFE[1] && OPENAI_RUFE[1].input) || []).find((m) => m && m.type === 'function_call_output');
+  const ausText = aus ? String(aus.output) : '';
+  ok(aus && ausText.length < 3500 && /^\{"so_sagen":"Du hast 40 Objekte, 27 im Bestand und 13 in Prüfung\./.test(ausText),
+    'die KI bekommt die knappe Fassung mit so_sagen vorn (' + ausText.length + ' Zeichen statt rund ' + JSON.stringify(OL).length + ')');
+  ok(AUFRUFE.length === 1 && /27 im Bestand/.test(sprich(r)), 'eine Frage, ein Aufruf, Antwort mit der Zählung: ' + sprich(r));
+  ok(/so_sagen/.test(SKILL.SYSTEM_SPRACHE) && !/[–;]/.test(SKILL.SYSTEM_SPRACHE.split('so_sagen')[1] || ''), 'Sprachregel: so_sagen als Antwort übernehmen');
+  /* ohne Text der KI: so_sagen statt „keine Antwort“ */
+  SKILL._sitzungenLeeren(); AUFRUFE.length = 0;
+  MODELL = [[ruf('objekte_liste', {})], [sag('')]];
+  r = await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'wie viele objekte habe ich'), { sid: 's-leer' }));
+  ok(/^Du hast 40 Objekte, 27 im Bestand und 13 in Prüfung\./.test(sprich(r)), 'KI ohne Text: so_sagen wird gesprochen (' + sprich(r).slice(0, 80) + ')');
+  /* nach dem Ja: so_sagen des Werkzeugs ist die Antwort, kein zweiter KI-Lauf */
+  SKILL._sitzungenLeeren(); AUFRUFE.length = 0;
+  MODELL = [[ruf('objekt_anlegen', { beschreibung: 'ETW Musterweg 7 in Beispielstadt' })], [sag('Ich würde die Wohnung anlegen.')]];
+  await SKILL.bearbeiten(alexaAnfrage(intent('FrageIntent', 'lege eine wohnung am musterweg an'), { sid: 's-ja2' }));
+  const vorJa = OPENAI_RUFE.length;
+  r = await SKILL.bearbeiten(alexaAnfrage(intent('AMAZON.YesIntent'), { sid: 's-ja2' }));
+  ok(AUFRUFE.filter((x) => x.args && x.args.bestaetigt).length === 1 && OPENAI_RUFE.length === vorJa
+    && /^Ich habe das Objekt Musterweg 7 in Beispielstadt in DealPilot angelegt\. 2 von 7 Blöcken sind ausgefüllt\./.test(sprich(r)),
+    'nach dem Ja spricht Alexa so_sagen, ohne zweiten KI-Lauf: ' + sprich(r));
+  KANAL._setzeAufrufer(async (z, name, args) => { AUFRUFE.push({ name, args }); return { fehler: false, ergebnis: name === 'objekte_liste' ? { ok: true, objekte: [{ adresse: 'Musterweg 1', cashflow_eur: 1234 }] } : { ok: true, angelegt: true } }; });
+}
+
 console.log('F · Tageslimit, KI-Deckel, Frist');
 {
   SKILL._sitzungenLeeren();

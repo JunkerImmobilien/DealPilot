@@ -308,6 +308,29 @@ const klar = Object.assign({}, na3.arguments, { beschreibung: 'ETW, Verwalter ma
 await RPC.bearbeiten({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'objekt_anlegen', arguments: klar } }, ze, BASIS);
 ok(AUS.length === 2, 'Klartext statt Platzhalter zurückgeschickt: derselbe Hash, ausgeführt');
 
+/* ── E2 · v6040 so_sagen an jeder Rückfrage (alle Kanäle), Token nie im Satz ── */
+console.log('E2 v6040 so_sagen an jeder Rückfrage');
+{
+  const fehl = [];
+  for (const name of schreibend) {
+    const [a1] = ARGS[name] || [{}];
+    const r = await ruf(zug(U1, 91), name, a1);
+    const tok = NA(r) && NA(r).arguments.bestaetigung;
+    if (!(r.bestaetigung_noetig && typeof r.so_sagen === 'string' && r.so_sagen.length > 5 && !/[–;*]/.test(r.so_sagen) && tok && r.so_sagen.indexOf(tok) < 0)) fehl.push(name);
+  }
+  ok(!fehl.length, 'jede schreibende Rückfrage trägt so_sagen (sprechbar, ohne Token) (' + schreibend.length + ' Werkzeuge' + (fehl.length ? ', ROT: ' + fehl.join(', ') : '') + ')');
+  W._setzeAusfuehrer(async (ctx, name, a, modus) => {
+    if (modus === 'vorschau') return null;
+    if (name !== 'marktbericht_preis') { AUS.push({ name, a }); return { ok: true }; }
+    await ctx.merkeAngebot(a.id, 'Musterweg 3, 12345 Beispielstadt', 1, null);
+    ctx.bestaetigung = 'Bestätigung: *Marktpreisindikation* für *Musterweg 3, 12345 Beispielstadt*. Das verbraucht 1 Abruf aus deinem Kontingent (noch 4 frei).\nSoll ich sie abrufen? Antworte *Ja* oder *Nein*.';
+    return { ok: true, abrufbar: true, stufe: 1, name: 'Marktpreisindikation', gilt_fuer: 'Musterweg 3, 12345 Beispielstadt' };
+  });
+  const p = await ruf(zug(U1, 92), 'marktbericht_preis', { id: ID1, stufe: 1 });
+  W._setzeAusfuehrer(async (ctx, name, a, modus) => { if (modus === 'vorschau') return null; AUS.push({ name, a }); return { ok: true }; });
+  ok(p.bestaetigung_noetig && /Kontingent/.test(p.so_sagen || '') && !/Antworte|\*/.test(p.so_sagen || ''), 'Preisansage: so_sagen nennt das Kontingent, ohne „Antworte Ja oder Nein“ (' + (p.so_sagen || '') + ')');
+}
+
 /* ── F · Gegenproben ── */
 console.log('F  Gegenproben');
 {

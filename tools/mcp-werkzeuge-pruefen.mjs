@@ -271,6 +271,71 @@ const frei = await RPC.bearbeiten({ jsonrpc: '2.0', id: 6, method: 'tools/call',
   { user_id: 'u1', zugang_id: 77, role: 'user', zustand: {} }, 'https://x');
 ok(/gesperrt/.test(frei.result.content[0].text), 'objekt_status_aendern ohne Plan-Merkmal mcp_schreiben gesperrt');
 
+/* ── B2 · v6040 so_sagen je Werkzeug der Sprach-Kurzliste (services/mcp/soSagen.js, erfundene Daten im Format der Werkzeuge) ── */
+console.log('B2 v6040 so_sagen je Werkzeug (Sprach-Kurzliste des Hubs)');
+{
+  const SS = require(B('services/mcp/soSagen.js'));
+  const F = {
+    objekte_liste: [{ anzahl: 12, objekte: Array.from({ length: 12 }, (_, i) => ({ id: 'x' + i, adresse: 'Musterweg ' + (i + 1) + ', 12345 Beispielstadt',
+      status: i < 9 ? 'bestand' : 'in_pruefung', status_text: '', dealscore: 50 + i })) }, /Du hast 12 Objekte, 9 im Bestand und 3 in Prüfung\./],
+    portfolio_lesen: [{ vorhanden: true, objekte_angelegt: 12, objekte_im_bestand: 9, daten: { vermoegensbilanz: { cashflow_nach_steuer_eur_jahr: 14250, restschuld_heute_eur: 1840000, miete_kalt_eur_jahr: 98400 } } },
+      /Du hast 12 Objekte angelegt, davon 9 im Bestand\. Der Cashflow nach Steuer im Bestand liegt bei 14\.250 Euro im Jahr\./],
+    objekte_rangliste: [{ vorhanden: true, anzahl: 3, von_insgesamt: 9, sortiert_nach: 'Investor Deal Score', rangliste: [
+      { platz: 1, name: 'Musterweg 3', ort: 'Beispielstadt', 'Investor Deal Score': '82' }, { platz: 2, name: 'Andere Gasse 1', ort: 'Beispielstadt', 'Investor Deal Score': '74' },
+      { platz: 3, name: 'Testallee 5', ort: 'Musterdorf', 'Investor Deal Score': '(nicht gerechnet)' }], so_sagen: 'Sortiert nach: Investor Deal Score (hoeher ist besser).' },
+      /Nach Investor Deal Score liegt Musterweg 3 in Beispielstadt vorn mit 82\./],
+    objekt_kennzahlen: [{ gefunden: true, adresse: 'Musterweg 3, 12345 Beispielstadt', dealpilot_score: 68, dealpilot_stufe: 'SOLIDE', investor_deal_score: 71,
+      kennzahlen: { 'Cashflow nach Steuer': '1.464 EUR/Jahr', 'Cashflow nach Steuer je Monat': '122 EUR/Monat' } },
+      /DealPilot-Score von 68, Stufe Solide\. Der Investor Deal Score ist 71\. Der Cashflow nach Steuer liegt bei 122 Euro im Monat\./],
+    objekt_schnellblick: [{ gefunden: true, adresse: 'Musterweg 3, 12345 Beispielstadt', rechnung: { bruttomietrendite: '6,27 %  = 11.280 € / 180.000 €', kaufpreisfaktor: '16,0-fach  = 180.000 € / 11.280 €' },
+      bewertung: { dealpilot_score: 64, stufe: 'SOLIDE', kennzahlen: { cashflow_monat: '-85 EUR vor Steuer' } } },
+      /Deal-Score von 64, Stufe Solide\. Die Bruttomietrendite ist 6,27 Prozent, der Kaufpreisfaktor 16,0-fach\. Der Cashflow liegt bei minus 85 Euro im Monat vor Steuer\./],
+    cashflow_hebel_portfolio: [{ vorhanden: true, cashflow_nach_steuer: '14.250 EUR/Jahr', kapitaldienst: '96.000 EUR/Jahr',
+      schwaechste_objekte: [{ name: 'Andere Gasse 1', cashflow: '-2.400 EUR/Jahr' }], hebel_der_schwaechsten: [{ hebel: [{ hebel: 'Tilgung von 3 auf 2 Prozent', wirkung: '1.800 EUR/Jahr' }] }] },
+      /Dein Bestand bringt nach Steuer 14\.250 Euro im Jahr, der Kapitaldienst liegt bei 96\.000 Euro im Jahr\. Am meisten kostet Andere Gasse 1 mit minus 2\.400 Euro im Jahr\./],
+    steuer_checkliste: [{ ok: true, jahr: 2026, anzahl: 9, ampeln: { rot: 2, gelb: 3, gruen: 4 }, objekte: [{ adresse: 'Musterweg 3, 12345 Beispielstadt', ampel: 'rot', fehlt: 3 }] },
+      /Für die Steuer 2026 hast du 9 Objekte im Bestand, 2 mit Lücken, 3 teilweise fertig, 4 vollständig\. Am meisten fehlt bei Musterweg 3, 12345 Beispielstadt, 3 Punkte\./],
+    mietspiegel: [{ ok: true, mietspiegel: { gemeinde: 'Beispielstadt', art: 'qualifiziert' }, wohnungen: [{ stufe: 'mietspiegel_qualifiziert', ortsuebliche_vergleichsmiete: { eur_qm: 8.2, eur_monat: 557.6 } }] },
+      /Beispielstadt: es gibt einen qualifizierten Mietspiegel\. Die ortsübliche Vergleichsmiete liegt bei 8,20 Euro je Quadratmeter, rund 558 Euro im Monat\./],
+    hilfe_suchen: [{ treffer: 1, abschnitte: [{ thema: 'Objekte', ueberschrift: 'Objekt anlegen', text: 'Ein neues Objekt legst du über das Plus in der Seitenleiste an. Danach führt dich die Datenaufnahme Schritt für Schritt. Weitere Hinweise folgen.' }] },
+      /Laut Hilfe unter Objekte: Ein neues Objekt legst du über das Plus in der Seitenleiste an\. Danach führt dich die Datenaufnahme Schritt für Schritt\./],
+    objekt_anlegen: [{ ok: true, id: 'neu', uebernommen: { str: 'Musterweg', hnr: '3', ort: 'Beispielstadt' }, fortschritt: '2 von 7 Bloecken' },
+      /Ich habe das Objekt Musterweg 3 in Beispielstadt in DealPilot angelegt\. 2 von 7 Blöcken sind ausgefüllt\./],
+    marktbericht_preis: [{ ok: true, abrufbar: true, gilt_fuer: 'Musterweg 3, 12345 Beispielstadt', stufe: 1, name: 'Marktpreisindikation', bestaetigung_noetig: true,
+      frage: 'Bestätigung: *Marktpreisindikation* für *Musterweg 3, 12345 Beispielstadt*. Das verbraucht 1 Abruf aus deinem Kontingent (noch 4 frei).\nSoll ich sie abrufen? Antworte *Ja* oder *Nein*.' },
+      /^Marktpreisindikation für Musterweg 3, 12345 Beispielstadt\. Das verbraucht 1 Abruf aus deinem Kontingent \(noch 4 frei\)\. Soll ich sie abrufen\?$/],
+    marktbericht_abrufen: [{ ok: true, stufe: 1, name: 'Marktpreisindikation', abgerufen_fuer: 'Musterweg 3, 12345 Beispielstadt', zahlen: { marktwert_eur: '186.000', spanne_von_eur: '171.000', spanne_bis_eur: '199.000' } },
+      /Marktpreisindikation für Musterweg 3, 12345 Beispielstadt ist fertig\. Der Marktwert liegt bei etwa 186\.000 Euro, Spanne 171\.000 Euro bis 199\.000 Euro\. Das ist eine Indikation, kein Gutachten\./]
+  };
+  ok(SS.WERKZEUGE.length === 12 && SS.WERKZEUGE.every((w) => F[w] && SS._BILDEN[w]), 'alle 12 Werkzeuge der Sprach-Kurzliste haben eine Regel und einen Prüffall');
+  for (const w of SS.WERKZEUGE) {
+    const roh = JSON.parse(JSON.stringify(F[w][0]));
+    const e = SS.ergaenzen(w, roh);
+    const s = e.so_sagen || '';
+    const saetze = (s.match(/[.!?](\s|$)/g) || []).length;
+    ok(F[w][1].test(s) && saetze >= 1 && saetze <= 3 && !/[–—;€%*|#]|m²|EUR|\n/.test(s) && JSON.stringify(roh) === JSON.stringify(F[w][0]),
+      w + ': ' + s);
+  }
+  const ol = SS.ergaenzen('objekte_liste', F.objekte_liste[0]);
+  ok(ol.anzahl === 12 && ol.anzahl_je_status.bestand === 9 && ol.anzahl_je_status.in_pruefung === 3 && ol.anzahl_je_status.verloren === 0, 'objekte_liste: anzahl und anzahl_je_status aus der Liste selbst');
+  const st = SS.ergaenzen('steuer_checkliste', F.steuer_checkliste[0]);
+  ok(st.anzahl_je_status && st.anzahl_je_status.rot === 2 && st.anzahl_je_status.gruen === 4, 'steuer_checkliste: Zählung je Ampel');
+  ok(SS.ergaenzen('objekte_liste', { anzahl: 0, objekte: [] }).so_sagen === 'Du hast noch keine Objekte in DealPilot.', 'objekte_liste leer: eigener Satz');
+  ok(SS.ergaenzen('objekte_liste', { anzahl: 1, objekte: [{ status: 'bestand' }] }).so_sagen.indexOf('Du hast ein Objekt, 1 im Bestand') === 0, 'objekte_liste: Einzahl „ein Objekt“');
+  ok(!SS.ergaenzen('schnellcheck', { ok: true, x: 1 }).so_sagen, 'Werkzeug außerhalb der Liste ohne Rückfrage: kein so_sagen');
+  ok(/^Soll ich/.test(SS.ergaenzen('felder_aendern', { bestaetigung_noetig: true, frage: 'Soll ich das so in DealPilot ausführen: Felder ändern?' }).so_sagen), 'jede Rückfrage (frage) wird zu so_sagen');
+  /* Gegenprobe: eine kaputte Regel muss rot werden */
+  const alt = SS._BILDEN.objekte_liste;
+  SS._BILDEN.objekte_liste = () => 'Du hast Objekte – viele; genau 12 %';
+  const g = SS.ergaenzen('objekte_liste', F.objekte_liste[0]).so_sagen;
+  SS._BILDEN.objekte_liste = alt;
+  ok(!(F.objekte_liste[1].test(g) && !/[–;%]/.test(g)), 'Gegenprobe rot: so_sagen mit Gedankenstrich, Semikolon und % fällt durch');
+  /* knappe Fassung: höchstens 3.000 Zeichen, so_sagen vorn */
+  const gross = { anzahl: 300, objekte: Array.from({ length: 300 }, (_, i) => ({ id: 'id-' + i, adresse: 'Musterweg ' + i, status: 'bestand', dealscore: 60 })) };
+  const k = SS.kurz('objekte_liste', SS.ergaenzen('objekte_liste', gross));
+  ok(k.text.length <= SS.MAX && /^so_sagen: Du hast 300 Objekte, 300 im Bestand/.test(k.text) && k.objekt.objekte_weitere > 0, 'kurz: 300 Objekte in ' + k.text.length + ' Zeichen, Rest als Zahl');
+}
+
 /* ── C · --live ── */
 if (process.argv.includes('--live')) {
   const server = (process.argv.find((a) => a.startsWith('--server=')) || '--server=root@116.203.214.11').slice(9);
