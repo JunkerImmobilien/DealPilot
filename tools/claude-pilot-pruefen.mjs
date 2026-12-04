@@ -99,16 +99,17 @@ ok(T.TESTFRAGEN.length >= 20, T.TESTFRAGEN.length + ' typische Fragen im Prüfsa
 
 /* ── D · Fenster und Einbindung ── */
 console.log('D  Fenster und Einbindung');
-ok(/DpClaudePilot\.mount\(/.test(fenster), 'Fenster baut den Piloten ein (DpClaudePilot.mount)');
+/* pilot-eins-1 · das Fenster nutzt seit 06.12.2026 den EINEN Piloten (pilot-eins.js, Rubrik Claude), geprüft von tools/pilot-pruefen.mjs */
+ok(/DpPilot\.mount\(/.test(fenster), 'Fenster baut den Piloten ein (DpPilot.mount, seit pilot-eins-1)');
 ok(!/alexa/i.test(fenster), 'Alexa-Abschnitt entfernt');
-ok(/DpClaudePilotWissen[\s\S]*datenschutz/.test(fenster) && /dealpilot\.immo\/datenschutz\.html/.test(fenster), 'Datenschutz kurz aus der Wissensbasis, mit Link auf die Datenschutzerklärung');
+ok(/DpPilotWissen[\s\S]*datenschutz|DpClaudePilotWissen[\s\S]*datenschutz/.test(appsQuelle) && /dealpilot\.immo\/datenschutz\.html/.test(fenster), 'Datenschutz kurz aus der Wissensbasis, mit Link auf die Datenschutzerklärung');
 ok(W.datenschutz.length >= 3 && W.datenschutz.length <= 4, 'Datenschutz kurz hat ' + W.datenschutz.length + ' Sätze (3 bis 4)');
 const dsText = W.datenschutz.join(' ');
 ok(/Platzhalter/.test(dsText) && /Ja/.test(dsText) && /Trennen/.test(dsText), 'Datenschutz nennt Platzhalter, Bestätigung und Trennen');
 ok(!/e\.target\s*===\s*ov|target === ov/.test(fenster) && /'Escape'/.test(fenster) && /data-zu[^>]*>Fertig|Fertig<\/button>/.test(fenster), 'Schließen nur per ×, Esc oder Fertig (kein Klick daneben)');
 const idx = lies('frontend/index.html');
-const mW = idx.match(/<script src="js\/claude-pilot-wissen\.js\?v=([^"]+)"/), mP = idx.match(/<script src="js\/claude-pilot\.js\?v=([^"]+)"/);
-ok(!!(mW && mP), 'index.html lädt claude-pilot-wissen.js und claude-pilot.js mit Buster' + (mW && mP ? ' (' + mW[1] + ', ' + mP[1] + ')' : ''));
+const mW = idx.match(/<script src="js\/pilot-wissen\.js\?v=([^"]+)"/), mP = idx.match(/<script src="js\/pilot-eins\.js\?v=([^"]+)"/);
+ok(!!(mW && mP), 'index.html lädt pilot-wissen.js (mit den Claude-Einträgen) und pilot-eins.js mit Buster, seit pilot-eins-1' + (mW && mP ? ' (' + mW[1] + ', ' + mP[1] + ')' : ''));
 const mA = idx.match(/<script src="js\/mcp-apps\.js\?v=([^"]+)"/);
 /* v6180 · Hier stand „Buster enthält claude-pilot“. Seit mcp-frei-1 (eine spätere Änderung an mcp-apps.js mit eigenem Buster) war der Prüfer
    rot, obwohl der Buster neuer war. Gemeint war: nicht mehr der Stand VOR claude-pilot-1. Ob ein Buster älter ist als seine Datei, prüft
