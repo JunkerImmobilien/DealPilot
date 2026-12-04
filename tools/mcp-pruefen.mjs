@@ -511,6 +511,22 @@ console.log('A  v5950 Objektauswahl: Objektnummer, Status, Datum, Unterschiede �
   ok(z && z.kaufpreisniveau_eur_qm && z.kaufpreisniveau_eur_qm.vermietete_wohnungen === (1411.84).toLocaleString('de-DE') && /keine Miete/.test(z.kaufpreisniveau_eur_qm.bedeutung)
     && z.marktmiete_median_eur_qm === (6.2).toLocaleString('de-DE'), 'Bericht an Claude: 1.411,84 €/m² heißt Kaufpreisniveau vermieteter Wohnungen, Miete getrennt');
   ok(!/[–;]/.test(z.kaufpreisniveau_eur_qm.bedeutung), 'Bedeutungstext ohne Gedankenstrich und Semikolon');
+
+  /* v6040 · so_sagen: im Claude-Kanal kommt nur so_sagen und die Zählung dazu, alles andere bleibt (echtes objekte_liste) */
+  {
+    const rc = (await S._bearbeiten({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'objekte_liste', arguments: {} } }, ctxM, 'https://x')).result;
+    let jc = null; try { jc = JSON.parse(rc.content[rc.content.length - 1].text); } catch (e) { jc = null; }
+    ok(jc && /Du hast 3 Objekte, 1 im Bestand, 1 in Prüfung und 1 verloren\./.test(jc.so_sagen) && jc.anzahl === 3
+      && jc.anzahl_je_status && jc.anzahl_je_status.bestand === 1 && jc.anzahl_je_status.in_pruefung === 1 && jc.anzahl_je_status.verloren === 1,
+      'v6040 Claude: objekte_liste mit so_sagen und Zählung je Status (' + (jc && jc.so_sagen) + ')');
+    const ohne = jc ? Object.assign({}, jc) : {}; delete ohne.so_sagen; delete ohne.anzahl_je_status;
+    const ol2 = await BOT.WERKZEUGE.find((w) => w.name === 'objekte_liste').fn({ userId: 'u1' }, {});
+    /* die Anschrift schwärzt der Claude-Kanal wie bisher (Platzhalter), deshalb ohne sie verglichen */
+    const ohneAdr = (x) => JSON.stringify(x, (k, v) => (k === 'adresse' ? undefined : v));
+    if (ohneAdr(ohne) !== ohneAdr(ol2)) console.log(ohneAdr(ohne).slice(0, 600) + '\n' + ohneAdr(ol2).slice(0, 600));
+    ok(ohneAdr(ohne) === ohneAdr(ol2) && rc.content.length === 1, 'v6040 Claude: sonst unverändert (alle Objekte, alle Felder, Hinweis), nur so_sagen und anzahl_je_status dazu');
+    ok(jc && !/[–;€%]|m²/.test(jc.so_sagen), 'v6040 so_sagen ohne Gedankenstrich, Semikolon, € , % und m²');
+  }
   MARKT.berichte = altBerichte;
   POOL._q = async () => { throw new Error('keine Datenbank in Teil A'); };
 }

@@ -222,7 +222,74 @@ console.log('E · Unterlagen und Klartext');
   ok(AUFRUFE.length === 1 && t.indexOf('max.mustermann@beispiel.de') < 0 && /\[E-Mail \d+\]/.test(t), 'mit Schalter ausgeführt und geschwärzt (' + t.slice(0, 120) + ')');
   ANTWORT = () => ({ fehler: false, ergebnis: { ok: true, objekte: [{ adresse: 'Musterweg 1', verwalter: 'max.mustermann@beispiel.de' }] } });
   const o = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekte_liste', arguments: {} });
-  ok(JSON.stringify(o.structuredContent).indexOf('max.mustermann@beispiel.de') > 0 && o.content[0].text.indexOf('max.mustermann@beispiel.de') > 0, 'übrige Ausgaben im Klartext');
+  /* v6040: der content-Text ist die knappe Fassung (Anschrift ja, Verwalter nicht), das volle Ergebnis steht in structuredContent */
+  ok(JSON.stringify(o.structuredContent).indexOf('max.mustermann@beispiel.de') > 0 && o.content[0].text.indexOf('Musterweg 1') > 0, 'übrige Ausgaben im Klartext');
+}
+
+console.log('G · v6040 so_sagen und knappe Fassung im Hub-Kanal (erfundene Daten)');
+{
+  KANAL._zustandLeeren();
+  PLAN = ALLES;
+  const HINWEIS = 'Bezeichne Objekte gegenüber dem Nutzer mit Objektnummer (objektnummer, z. B. 2026-1056) und Adresse, bei gleicher Adresse zusätzlich mit Status (status_text), angelegt am und dem, was sie unterscheidet. Nie nur „Objekt 2“. Für Folgeaufrufe die id nehmen.';
+  const ST = [['bestand', 'Gewonnen · im Bestand'], ['in_pruefung', 'In Prüfung (Ankauf)'], ['verloren', 'Verloren']];
+  const uid = (i) => 'aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0');
+  /* objekte_liste im echten Format (agentWerkzeuge.objekte_liste), 40 Objekte: 27 Bestand, 10 Prüfung, 3 verloren */
+  const OL = { anzahl: 40, hinweis: HINWEIS, objekte: Array.from({ length: 40 }, (_, i) => {
+    const st = i < 27 ? ST[0] : i < 37 ? ST[1] : ST[2];
+    return { nummer: i + 1, id: uid(i + 1), adresse: 'Musterstraße ' + (i + 1) + ', 12345 Beispielstadt', kaufpreis_eur: String(150000 + i * 1000),
+      objektnummer: '2026-' + (1000 + i), status: st[0], status_text: st[1], angelegt_am: '01.07.2026', geaendert_am: '02.12.2026', objektart: 'ETW',
+      wohnflaeche_m2: 60 + i, baujahr: '1990', dealscore: 40 + i, dealscore_stufe: 'SOLIDE', investor_deal_score: 50 + (i % 30), investor_stufe: 'SOLIDE',
+      unterscheidet_sich_in: i % 7 === 0 ? 'Status ' + st[1] + ', angelegt am 01.07.2026' : undefined };
+  }) };
+  ANTWORT = (name) => ({ fehler: false, ergebnis: JSON.parse(JSON.stringify(name === 'objekte_liste' ? OL : PORT)) });
+  /* portfolio_lesen im echten Format: vermoegensbilanz, so_schreiben, 27 Objekte mit Pilot-Analyse (der große Teil) */
+  const bil = { gesamtinvestition_eur: 5123456, kaufpreissumme_eur: 4800000, eigenkapital_eingesetzt_eur: 900000, darlehen_aufgenommen_eur: 4200000,
+    restschuld_heute_eur: 3950000, verbindlichkeiten_eur: 3950000, tilgung_eur_jahr: 84000, zins_eur_jahr: 141000, kapitaldienst_eur_jahr: 225000,
+    miete_kalt_eur_jahr: 312000, miete_kalt_eur_monat: 26000, cashflow_nach_steuer_eur_jahr: 18450, cashflow_vor_steuer_eur_jahr: 12300,
+    bruttomietrendite_prozent: 6.5, nettomietrendite_prozent: 4.9, dscr_portfolio: 1.21 };
+  const PORT = { vorhanden: true, stand: 'Stand: heute 09:12 Uhr', geaendert_seitdem: 0, objekte_angelegt: 40, objekte_im_bestand: 27,
+    so_sagen_anzahl: '40 Objekte angelegt, davon 27 im Bestand', hinweis_anzahl: 'x'.repeat(300), hinweis: 'y'.repeat(600),
+    so_schreiben: Object.fromEntries(Object.keys(bil).filter((k) => /_eur(_jahr|_monat)?$/.test(k)).map((k) => [k, bil[k].toLocaleString('de-DE') + ' EUR'])),
+    daten: { art: 'portfolio', stand: '2026-12-04', anzahl_objekte: 27, objekte_im_payload: 27, vermoegensbilanz: bil, portfolio_score: 68,
+      projektion: [{ jahr: 1, restschuld_eur: 3900000 }, { jahr: 5, restschuld_eur: 3500000 }, { jahr: 10, restschuld_eur: 2900000 }],
+      objekte: Array.from({ length: 27 }, (_, i) => ({ id: uid(i + 1), name: 'Musterstraße ' + (i + 1), ort: 'Beispielstadt', kaufpreis_eur: 150000 + i * 1000,
+        cashflow_nach_steuer_eur_jahr: 900 - i * 80, cashflow_vor_steuer_eur_jahr: 600 - i * 70, miete_kalt_eur_jahr: 9000, restschuld_eur: 120000, dscr: 1.1,
+        ltv_prozent: 80, bruttomietrendite_prozent: 6, dealpilot_score: 60 + (i % 20), investor_deal_score: 55 + (i % 25),
+        pilot_analyse: { kurz: 'Erfundene Pilot-Analyse. '.repeat(50) } })) } };
+
+  const MAX_HUB = 3500;
+  const vorher = (erg) => JSON.stringify(erg, null, 1).length;   /* so lang war der content-Text bis v6030 (JSON mit Einrückung 1) */
+  const ol = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekte_liste', arguments: {} });
+  const tOl = ol.content[0].text;
+  console.log('  ..  objekte_liste content: vorher ' + vorher(Object.assign({}, OL, { so_sagen: 'x' })) + ', jetzt ' + tOl.length + ' Zeichen');
+  ok(ol.content.length === 1 && tOl.length < MAX_HUB, 'objekte_liste im Hub-Kanal: content unter ' + MAX_HUB + ' Zeichen (' + tOl.length + ')');
+  ok(/^so_sagen: Du hast 40 Objekte, 27 im Bestand, 10 in Prüfung und 3 verloren\./.test(tOl), 'content beginnt mit so_sagen, darin die Anzahl je Status (' + tOl.slice(0, 110) + ')');
+  ok(ol.structuredContent.objekte.length === 40 && ol.structuredContent.hinweis === HINWEIS && ol.structuredContent.anzahl === 40
+    && ol.structuredContent.anzahl_je_status.bestand === 27 && ol.structuredContent.anzahl_je_status.in_pruefung === 10 && ol.structuredContent.anzahl_je_status.verloren === 3,
+    'structuredContent voll (40 Objekte, Hinweis) mit anzahl und anzahl_je_status');
+  const kj = JSON.parse(tOl.slice(tOl.indexOf('\n\n') + 2));
+  ok(kj.anzahl === 40 && kj.anzahl_je_status && kj.objekte.length > 5 && kj.objekte[0].id && kj.objekte[0].nummer && kj.objekte[0].adresse && kj.objekte[0].status && kj.objekte[0].score != null
+    && (kj.objekte.length === 40 || (kj.objekte_weitere === 40 - kj.objekte.length && kj.vollstaendig_in === 'structuredContent')),
+    'knappe Fassung: je Objekt id, Nummer, Anschrift, Status, Score, Rest als Zahl mit Verweis (' + kj.objekte.length + ' gezeigt)');
+
+  const pf = await KANAL.fuehreAus(K(), 'tools/call', { name: 'portfolio_lesen', arguments: {} });
+  const tPf = pf.content[0].text;
+  console.log('  ..  portfolio_lesen content: vorher ' + vorher(PORT) + ', jetzt ' + tPf.length + ' Zeichen');
+  ok(vorher(PORT) > 30000 && tPf.length < MAX_HUB, 'portfolio_lesen im Hub-Kanal: content unter ' + MAX_HUB + ' Zeichen (vorher ' + vorher(PORT) + ', jetzt ' + tPf.length + ')');
+  ok(/^so_sagen: Du hast 40 Objekte angelegt, davon 27 im Bestand\. Der Cashflow nach Steuer im Bestand liegt bei 18\.450 Euro im Jahr\./.test(tPf), 'portfolio_lesen: so_sagen mit beiden Zahlen und Cashflow (' + tPf.slice(0, 160) + ')');
+  ok(pf.structuredContent.daten.objekte.length === 27 && pf.structuredContent.so_schreiben && /3\.950\.000/.test(tPf), 'portfolio_lesen: Summen (so_schreiben) im Text, volles Ergebnis in structuredContent');
+  ok(!/[–;]/.test(ol.structuredContent.so_sagen + pf.structuredContent.so_sagen) && !/€|%|m²/.test(ol.structuredContent.so_sagen + pf.structuredContent.so_sagen), 'so_sagen ohne Gedankenstrich, Semikolon und Einheitenzeichen');
+
+  /* Gegenprobe: ohne die knappe Fassung wäre der Text zu lang (die Prüfung oben misst also etwas) */
+  ok(vorher(Object.assign({}, OL)) > MAX_HUB, 'Gegenprobe: das volle Ergebnis von objekte_liste wäre ' + vorher(OL) + ' Zeichen');
+
+  /* Rückfrage: naechster_aufruf mit Token bleibt im knappen Text unverändert, so_sagen ist die Frage */
+  ANTWORT = () => ({ fehler: false, ergebnis: { ok: true, id: uid(99) } });
+  const an = await KANAL.fuehreAus(K(), 'tools/call', { name: 'objekt_anlegen', arguments: { beschreibung: 'ETW in Beispielstadt, 68 m², 189.000 €' } });
+  const sc = an.structuredContent;
+  ok(sc.bestaetigung_noetig && sc.so_sagen && sc.so_sagen.indexOf('Soll ich') >= 0 && an.content[0].text.indexOf(sc.naechster_aufruf.arguments.bestaetigung) > 0,
+    'objekt_anlegen Rückfrage: so_sagen = Frage, Token im knappen Text unverändert (' + sc.so_sagen.slice(0, 90) + ')');
+  KANAL._zustandLeeren();
 }
 
 const live = (process.argv.find((a) => a.startsWith('--live=')) || '').slice(7);

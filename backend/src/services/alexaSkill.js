@@ -32,7 +32,8 @@ const SYSTEM_SPRACHE = 'KANAL ALEXA (Sprachausgabe), gilt STATT des Telegram-For
   + 'Nenne bei Objekten die Straße, keine Nummern oder IDs. '
   + 'Schreibende oder kostenpflichtige Werkzeuge rufst du normal auf, wenn der Nutzer es will. Kommt bestaetigung_noetig zurück, '
   + 'stellt DealPilot die Ja-oder-Nein-Frage selbst: sag dann nur in einem Satz, was du tun würdest, und stell selbst keine Frage. '
-  + 'Für Marktberichte zuerst marktbericht_preis mit stufe (bzw. marktpreis_ohne_objekt), nie direkt abrufen.';
+  + 'Für Marktberichte zuerst marktbericht_preis mit stufe (bzw. marktpreis_ohne_objekt), nie direkt abrufen. '
+  + 'Liefert ein Werkzeug so_sagen, nimm diese Sätze als Antwort, Zahlen und Wörter unverändert, und ruf es nicht noch einmal auf.';   /* v6040 */
 
 const HINWEIS_RUECKFRAGE = 'NICHT ausgeführt. DealPilot stellt dem Nutzer gleich selbst die Rückfrage (Ja oder Nein). Sag in einem '
   + 'kurzen Satz, was du tun würdest, und stell selbst keine Frage.';
@@ -125,7 +126,9 @@ async function werkzeugSatz(s, k) {
         s.offen = { name: sc.naechster_aufruf.name, args: sc.naechster_aufruf.arguments || {}, frage: sc.frage || 'Soll ich das ausführen?' };
         return Object.assign({}, sc, { naechster_aufruf: undefined, hinweis: HINWEIS_RUECKFRAGE });
       }
-      return sc;
+      /* v6040 · die knappe Fassung mit so_sagen vorn statt des vollen Ergebnisses (portfolio_lesen hatte 41.831 Zeichen) */
+      if (sc.so_sagen) s.soSagen = sc.so_sagen;
+      return (r && r._kurz) || sc;
     }
   };
 }
@@ -144,7 +147,9 @@ function _fehlerText(e) {
 
 /* Ergebnis eines Laufs in eine Antwort */
 function _fertig(s, frage, r) {
-  const text = String((r && r.text) || '').trim() || 'Dazu habe ich keine Antwort gefunden.';
+  /* v6040 · ohne Text der KI das so_sagen des letzten Werkzeugs, erst dann „keine Antwort“ */
+  const text = String((r && r.text) || '').trim() || s.soSagen || 'Dazu habe ich keine Antwort gefunden.';
+  s.soSagen = null;
   if (frage) { s.verlauf.push({ rolle: 'user', text: frage }); }
   s.verlauf.push({ rolle: 'assistant', text: text });
   s.verlauf = s.verlauf.slice(-10);
@@ -165,7 +170,7 @@ async function _mitFrist(s, versprechen) {
 async function _frage(s, k, text) {
   const lim = await _dep.kontingent(k.userId);
   if (!lim || !lim.ok) return antwort('Dein Tageslimit für den Co-Piloten ist erreicht' + (lim && lim.limit ? ', ' + lim.limit + ' Fragen am Tag' : '') + '. Morgen geht es weiter.', { ende: true });
-  s.offen = null;
+  s.offen = null; s.soSagen = null;
   const ctx = _ctx(k.userId);
   const lauf = (async () => {
     const satz = await werkzeugSatz(s, k);
@@ -185,7 +190,9 @@ async function _bestaetigen(s, k) {
       s.offen = { name: sc.naechster_aufruf.name, args: sc.naechster_aufruf.arguments || {}, frage: sc.frage || 'Soll ich das ausführen?' };
       return antwort(s.offen.frage + ' Sag ja oder nein.', { reprompt: 'Sag ja oder nein.' });
     }
-    let roh; try { roh = JSON.stringify(sc).slice(0, 6000); } catch (e) { roh = '{}'; }
+    /* v6040 · liefert das Werkzeug so_sagen, ist das die Antwort, ohne zweiten KI-Lauf */
+    if (sc.so_sagen && !r.isError) return _fertig(s, null, { text: sc.so_sagen });
+    let roh; try { roh = JSON.stringify((r && r._kurz) || sc).slice(0, 6000); } catch (e) { roh = '{}'; }
     const satz = await werkzeugSatz(s, k);
     const z = await _dep.mitKontext({ userId: k.userId, endpunkt: 'alexa' }, () => _dep.laufen(
       'Der Nutzer hat mit Ja bestätigt. Ausgeführt wurde ' + o.name + ', Ergebnis: ' + roh + '. Sag ihm in ein bis zwei Sätzen, was passiert ist.',

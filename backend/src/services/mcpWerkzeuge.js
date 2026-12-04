@@ -850,7 +850,7 @@ function _setzeAusfuehrer(fn) { _ausfuehrer = typeof fn === 'function' ? fn : nu
  *   2. schreiben/kostet: Bestätigung nur mit Einmal-Token aus der gezeigten Rückfrage (services/mcp/bestaetigung.js)
  *   3. Ausführung, danach stellt eine Preisansage den Token für den Abruf aus
  */
-async function aufrufen(zugang, name, args, basis, opt) {
+async function _aufrufen(zugang, name, args, basis, opt) {
   opt = opt || {};
   const B = require('./mcp/bestaetigung');
   const w = finde(name);
@@ -966,6 +966,14 @@ async function aufrufen(zugang, name, args, basis, opt) {
     if (ctx.pdfAuftrag) ergebnis.hinweis_pdf = 'Für ein PDF des Berichts pdf_erstellen mit art "marktbericht" aufrufen.';
   }
   return { fehler: false, ergebnis: ergebnis, ctx: ctx };
+}
+
+/* v6040 · so_sagen und Zählung (services/mcp/soSagen.js): aus dem Ergebnis selbst, für Claude, Hub und Alexa gleich.
+   Befund Makler-Hub 04.12.2026: auf „Wie viele Objekte im Bestand?“ fehlte nach dem Kürzen die Zählung. */
+async function aufrufen(zugang, name, args, basis, opt) {
+  const r = await _aufrufen(zugang, name, args, basis, opt);
+  if (r && r.ergebnis && typeof r.ergebnis === 'object' && !Array.isArray(r.ergebnis)) r.ergebnis = require('./mcp/soSagen').ergaenzen(name, r.ergebnis);
+  return r;
 }
 
 module.exports = { checklistePunkte, INHALT_WERKZEUGE, STEUERPOSTEN, NICHT_GESPEICHERT, liste, finde, aufrufen, ctxAus, zustandAus, _schema, _setzeAusfuehrer, downloadAblegen, downloadHolen, _downloadAltern, PDF_ARTEN, EIGENE, AUSGELASSEN };

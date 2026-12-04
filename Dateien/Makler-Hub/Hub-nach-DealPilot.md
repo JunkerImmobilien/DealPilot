@@ -1,6 +1,6 @@
 # Hub → DealPilot: der Hub-Assistent nutzt die DealPilot-Werkzeuge
 
-Stand 03.12.2026 · v6010 · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
+Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
 (der Hub-Assistent für Siri, Telegram und WhatsApp). Die Gegenrichtung (DealPilot ruft den Hub, Werkzeuge `hub_…` im
 Claude-Connector) steht in `Dateien/MCP/BERICHT-v5900.md` und bleibt unverändert. Ändert eine Seite etwas an diesem
 Vertrag, erst hier ändern.
@@ -54,10 +54,63 @@ ist aktiv und hat die E-Mail bestätigt.
 | 429 | mehr als 120 Aufrufe je Minute für dieses Konto | `{ "error": "zu_viele" }` |
 | 503 | `DP_HUB_SECRET` fehlt auf dem DealPilot-Server | `{ "error": "nicht_eingerichtet" }` |
 
-`structuredContent` ist das Ergebnis des Werkzeugs als Objekt (für den Hub zum Auswerten), `content[0].text` dasselbe
-als Text (bei manchen Werkzeugen zuerst eine lesbare Fassung in Markdown, dann das JSON als zweiter Text). Ein
+`structuredContent` ist das volle Ergebnis des Werkzeugs als Objekt (für den Hub zum Auswerten), `content[0].text`
+seit v6040 eine **knappe Fassung** für das Sprachmodell (Abschnitt 3a). Ein
 Werkzeug, das gesperrt ist oder nicht ausgeführt wurde, antwortet mit **200** und `isError: true` bzw.
 `structuredContent.nicht_ausgefuehrt: true` und einem `hinweis`, den der Assistent dem Nutzer sinngemäß weitergibt.
+
+## 3a. `so_sagen`, `anzahl` und die knappe Fassung (seit v6040, 04.12.2026)
+
+Anlass: auf Siri „Wie viele Objekte im Bestand?“ war der Text von `objekte_liste` 12.952 Zeichen lang, der von
+`portfolio_lesen` 41.831. Der Hub kürzte, die Zählung fiel weg, das Modell rief erneut auf.
+
+**`structuredContent.so_sagen`**: ein bis drei kurze deutsche Sätze mit den Kernzahlen, fertig zum Vorlesen. Keine
+Tabellen, kein Markdown, kein „–“ und kein „;“, Einheiten ausgeschrieben („Euro“, „Prozent“, „Quadratmeter“), Beträge
+mit Tausenderpunkt („18.450 Euro“). Gebildet aus denselben Daten wie das Ergebnis, keine zweite Rechnung. Der Assistent
+kann es unverändert sprechen. Es steht bei:
+
+| Werkzeug | Beispiel (erfundene Zahlen) |
+|---|---|
+| `objekte_liste` | Du hast 12 Objekte, 9 im Bestand und 3 in Prüfung. Den besten Deal-Score hat Musterweg 3, 12345 Beispielstadt mit 74. |
+| `portfolio_lesen` | Du hast 12 Objekte angelegt, davon 9 im Bestand. Der Cashflow nach Steuer im Bestand liegt bei 14.250 Euro im Jahr. Die Kaltmiete beträgt 98.400 Euro im Jahr, die Restschuld 1.840.000 Euro. |
+| `objekte_rangliste` | Nach Investor Deal Score liegt Musterweg 3 in Beispielstadt vorn mit 82. Danach folgen … |
+| `objekt_kennzahlen` | Musterweg 3, 12345 Beispielstadt hat einen DealPilot-Score von 68, Stufe Solide. Der Investor Deal Score ist 71. Der Cashflow nach Steuer liegt bei 122 Euro im Monat. |
+| `objekt_schnellblick` | … hat einen Deal-Score von 64, Stufe Solide. Die Bruttomietrendite ist 6,27 Prozent, der Kaufpreisfaktor 16,0-fach. Der Cashflow liegt bei minus 85 Euro im Monat vor Steuer. |
+| `cashflow_hebel_portfolio` | Dein Bestand bringt nach Steuer 14.250 Euro im Jahr, der Kapitaldienst liegt bei 96.000 Euro im Jahr. Am meisten kostet … |
+| `steuer_checkliste` | Für die Steuer 2026 hast du 9 Objekte im Bestand, 2 mit Lücken, 3 teilweise fertig, 4 vollständig. Am meisten fehlt bei … |
+| `mietspiegel` | Beispielstadt: es gibt einen qualifizierten Mietspiegel. Die ortsübliche Vergleichsmiete liegt bei 8,20 Euro je Quadratmeter, rund 558 Euro im Monat. |
+| `hilfe_suchen` | Laut Hilfe unter Objekte: … (die ersten zwei Sätze des besten Abschnitts) |
+| `objekt_anlegen` | Ich habe das Objekt Musterweg 3 in Beispielstadt in DealPilot angelegt. 2 von 7 Blöcken sind ausgefüllt. |
+| `marktbericht_preis` | ohne Stufe: Für … gibt es 3 Stufen: … Welche möchtest du? Mit Stufe: die Rückfrage (siehe unten) |
+| `marktbericht_abrufen` | Marktpreisindikation für … ist fertig. Der Marktwert liegt bei etwa 186.000 Euro, Spanne 171.000 Euro bis 199.000 Euro. Das ist eine Indikation, kein Gutachten. |
+
+Dazu bei **jeder Rückfrage** (`bestaetigung_noetig: true` mit `frage`, schreibend wie kostenpflichtig): `so_sagen` ist
+die Frage in sprechbarer Form, ohne „Antworte Ja oder Nein“ und ohne Token.
+
+**Zählung**: `objekte_liste` trägt `anzahl` und `anzahl_je_status` (`bestand`, `in_pruefung`, `verloren`),
+`portfolio_lesen` `objekte_angelegt`, `objekte_im_bestand` und `anzahl` (= im Bestand), `steuer_checkliste` `anzahl`,
+`ampeln` und `anzahl_je_status` (`rot`, `gelb`, `gruen`), `objekte_rangliste` `anzahl` und `von_insgesamt`.
+
+**Knappe Fassung in `content[0].text` (nur Hub und Alexa)**: genau ein Text, höchstens 3.000 Zeichen:
+
+```
+so_sagen: Du hast 40 Objekte, 27 im Bestand, 10 in Prüfung und 3 verloren. …
+
+{"anzahl":40,"anzahl_je_status":{…},"objekte":[{"id":"…","nummer":"2026-1000","adresse":"…","status":"Gewonnen · im Bestand","score":40,"investor_score":50}, …],"objekte_weitere":25,"vollstaendig_in":"structuredContent"}
+```
+
+- Listen nur mit den wichtigsten Feldern je Objekt (id, Nummer, Anschrift, Status, Score, Cashflow, soweit das
+  Werkzeug sie liefert). Passt nicht alles hinein, stehen so viele Objekte da wie passen, der Rest als
+  `<liste>_weitere` (Zahl) mit `vollstaendig_in: "structuredContent"`. Die Zählung steht immer drin.
+- Übrige Werkzeuge: ohne Hinweise an das Modell und ohne große Blöcke (`daten`, `rumpf`, `bericht_text`, `begriffe`),
+  lange Texte und Listen gekürzt. Bei `ok: false`, `nicht_ausgefuehrt` oder `gesperrt` bleibt `hinweis` drin.
+- `bestaetigung_noetig`, `frage`, `naechster_aufruf` (unverändert, mit Token) und `gueltig_bis` bleiben drin.
+- Die Markdown-Fassung (bei `mietspiegel` und den Ansichten) geht über diesen Weg nicht mehr mit.
+- **Das volle Ergebnis steht unverändert in `structuredContent`.** Im Claude-Connector (`/mcp`) bleibt der Text wie
+  bisher, dort kommen nur `so_sagen` und die Zählung dazu.
+
+Gemessen am Prüfer (erfundene Daten): `objekte_liste` mit 40 Objekten 20.988 → 2.986 Zeichen, `portfolio_lesen` mit 27
+Objekten im Bestand 49.243 → 2.978 Zeichen.
 
 ## 4. Werkzeugliste und Zwischenspeicher (Fragen 2 und 3)
 
@@ -171,7 +224,7 @@ gibt es nicht mehr: alter und neuer Wert stehen schon in `vorschau.ergebnis` der
 
 - `node tools/hub-dp-pruefen.mjs` (ohne Server und Datenbank) prüft Signatur gültig, falsch, abgelaufen, 503 ohne
   Secret, 404 ohne Verknüpfung, Rechte je Paket, Bestätigung bei schreibend und kostenpflichtig, Unterlagen gesperrt
-  ohne Schalter, keine `hub_`-Werkzeuge.
+  ohne Schalter, keine `hub_`-Werkzeuge, seit v6040 `so_sagen` und die knappe Fassung (unter 3.500 Zeichen).
 - Beispiel zum Signieren (Node):
   ```js
   const roh = JSON.stringify({ dealpilotUserId: id, method: 'tools/list', params: {} });

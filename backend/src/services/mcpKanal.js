@@ -97,18 +97,18 @@ async function liste(k) {
   return { tools: eigene.concat(hubW) };
 }
 
-function _antwort(erg, isError) {
-  let text;
+/* v6040 · Hub und Alexa bekommen einen KNAPPEN content-Text (services/mcp/soSagen.js): so_sagen vorn, dann die wichtigsten
+   Felder, höchstens 3.000 Zeichen. Das volle Ergebnis steht in structuredContent. Befund Makler-Hub 04.12.2026: objekte_liste
+   hatte 12.952 Zeichen, portfolio_lesen 41.831, der Hub kürzte und die Zählung fiel weg. Die lesbare Markdown-Fassung
+   (_darstellung) geht über diese Kanäle nicht mit. Alexa bekommt die knappe Fassung zusätzlich als Objekt (_kurz, nur intern). */
+function _antwort(erg, isError, name, quelle) {
   let roh = erg;
-  const content = [];
-  if (erg && typeof erg === 'object' && erg._darstellung && typeof erg._darstellung.markdown === 'string') {
-    content.push({ type: 'text', text: erg._darstellung.markdown });
-    roh = Object.assign({}, erg); delete roh._darstellung;
-  }
-  try { text = JSON.stringify(roh == null ? {} : roh, null, 1); } catch (e) { text = String(roh); }
-  if (text.length > 90000) text = text.slice(0, 90000) + '\n… (gekürzt)';
-  content.push({ type: 'text', text: text });
-  return { content: content, isError: !!isError, structuredContent: roh && typeof roh === 'object' && !Array.isArray(roh) ? roh : { wert: roh } };
+  if (erg && typeof erg === 'object' && erg._darstellung) { roh = Object.assign({}, erg); delete roh._darstellung; }
+  const kz = require('./mcp/soSagen').kurz(String(name || ''), roh);
+  const out = { content: [{ type: 'text', text: kz.text }], isError: !!isError,
+    structuredContent: roh && typeof roh === 'object' && !Array.isArray(roh) ? roh : { wert: roh } };
+  if (quelle === 'alexa') out._kurz = kz.objekt;
+  return out;
 }
 
 
@@ -197,7 +197,7 @@ async function aufruf(k, name, argumente) {
       return _antwort({ ok: false, hinweis: 'Die Ausgabe ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.' }, true);
     }
   }
-  return _antwort(erg, r.fehler);
+  return _antwort(erg, r.fehler, name, k.quelle);
 }
 
 /**
