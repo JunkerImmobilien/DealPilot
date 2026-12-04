@@ -41,7 +41,7 @@ const HINWEIS_RUECKFRAGE = 'NICHT ausgeführt. DealPilot stellt dem Nutzer gleic
 /* Abhängigkeiten, im Prüfer ersetzbar (tools/alexa-pruefen.mjs) */
 const _dep = {
   pruefen: (t) => require('./mcpZugang').pruefen(t),
-  vorschau: (u) => require('./vorschau').darf(u, 'mcp'),
+  vorschau: (u) => { const vorschau = require('./vorschau'); return vorschau.darf(u, 'alexa'); },   /* mcp-frei-1 · Alexa bleibt Vorschau, mcp ist fuer alle frei (Marcel 04.12.2026) */
   kontingent: (uid) => require('../routes/ai').copilotKontingent.verbrauchen(uid),
   laufen: (frage, ctx, o) => require('./agentLauf').laufen(frage, ctx, o),
   fuehreAus: (k, m, p) => require('./mcpKanal').fuehreAus(k, m, p),

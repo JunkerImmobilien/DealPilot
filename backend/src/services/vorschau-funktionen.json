@@ -136,7 +136,7 @@
       "schluessel": "mcp",
       "bezeichnung": "DealPilot für Claude (MCP-Connector)",
       "seit": "v5860",
-      "beschreibung": "Remote-MCP-Server unter /mcp mit Anmeldung über OAuth (routes/mcpServer.js, services/mcpZugang.js, services/mcpWerkzeuge.js): Claude liest Objekte, Kennzahlen, Portfolio, Steuer und Ablage, rechnet Schnellchecks, legt Objekte an, ändert Felder, erzeugt PDFs und ruft nach Bestätigung Marktberichte ab. Zustimmung in der App (mcp-verbinden.html, /api/v1/mcp-zugaenge), Einstellungen › Konto › „Mit Claude verbunden“ (js/mcp-apps.js). Marcel 03.12.2026: „setz das um … mit allem, was geht“; auf Prod zuerst nur Admin und Freigabeliste. v5900: Rechte je Plan-Merkmal mcp_lesen/mcp_schreiben/mcp_pdf (Migration 140, services/mcpRechte.js, Hilfe und Pakete immer), Hub-Werkzeuge hub_… im selben Connector nach der Liste des Hubs (services/mcpHub.js, HUB_MCP_SECRET, MAKLERHUB_MCP_URL, Schalter MCP_HUB_MIN_PLAN aus), Pseudonymisierung mit Rücktausch aller Ausgaben (services/mcpSchwaerzen.js, MCP_SCHWAERZEN alles|dokumente), Ablage-Dateien nicht mehr über Claude, Logo und Kontakt info@dealpilot.immo in initialize.",
+      "beschreibung": "Remote-MCP-Server unter /mcp mit Anmeldung über OAuth (routes/mcpServer.js, services/mcpZugang.js, services/mcpWerkzeuge.js): Claude liest Objekte, Kennzahlen, Portfolio, Steuer und Ablage, rechnet Schnellchecks, legt Objekte an, ändert Felder, erzeugt PDFs und ruft nach Bestätigung Marktberichte ab. Zustimmung in der App (mcp-verbinden.html, /api/v1/mcp-zugaenge), Einstellungen › Konto › „Mit Claude verbunden“ (js/mcp-apps.js). Marcel 03.12.2026: „setz das um … mit allem, was geht“; auf Prod zuerst nur Admin und Freigabeliste. v5900: Rechte je Plan-Merkmal mcp_lesen/mcp_schreiben/mcp_pdf (Migration 140, services/mcpRechte.js, Hilfe und Pakete immer), Hub-Werkzeuge hub_… im selben Connector nach der Liste des Hubs (services/mcpHub.js, HUB_MCP_SECRET, MAKLERHUB_MCP_URL, Schalter MCP_HUB_MIN_PLAN aus), Pseudonymisierung mit Rücktausch aller Ausgaben (services/mcpSchwaerzen.js, MCP_SCHWAERZEN alles|dokumente), Ablage-Dateien nicht mehr über Claude, Logo und Kontakt info@dealpilot.immo in initialize. mcp-frei-1 (Marcel 04.12.2026, Datenschutz abgenommen): fuer alle freigegeben ueber Migration 145 (vorschau_freigaben.fuer_alle), zuruecknehmbar im Admin › Vorschau, die Rechtegrenze bleiben die Plan-Merkmale mcp_lesen/mcp_schreiben/mcp_pdf (Free ohne). Die Sperren im Code fallen in einer spaeteren Version. Alexa haengt seit mcp-frei-1 an der eigenen Vorschau alexa.",
       "frei_fuer": [
         "admin",
         "vorschau"
@@ -153,6 +153,25 @@
         }
       ],
       "backend_erkennung": "mcpZugang|mcp_zugaenge"
+    },
+    {
+      "schluessel": "alexa",
+      "bezeichnung": "DealPilot für Alexa (Skill)",
+      "seit": "v6010",
+      "beschreibung": "Alexa-Skill „Deal Pilot“ (services/alexaSkill.js, POST /api/v1/alexa, Account Linking über den OAuth-Zugang des Connectors). Bis mcp-frei-1 hing er an der Vorschau mcp. Marcel 04.12.2026: „das mit Amazon und Alexa nehmen wir erst mal raus“, er steht nicht in der Datenschutzerklärung und bleibt deshalb Vorschau (Admin und Freigabeliste), während mcp für alle frei ist.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "/api/v1/alexa|alexaSkill",
+      "frontend_ausgenommen": {},
+      "routen": [],
+      "backend_stellen": [
+        {
+          "datei": "backend/src/services/alexaSkill.js",
+          "grund": "jede Anfrage von Amazon an POST /api/v1/alexa fragt vorschau.darf(…, 'alexa') vor jeder Antwort mit Kontodaten"
+        }
+      ]
     }
   ]
 }

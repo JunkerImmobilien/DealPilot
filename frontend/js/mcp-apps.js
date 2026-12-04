@@ -158,6 +158,8 @@
     + '.dpcv-stand .pkt{width:10px;height:10px;border-radius:50%;background:#CFC7B6;flex:0 0 auto}'
     + '.dpcv-stand.an .pkt{background:#3FA56C;box-shadow:0 0 0 3px rgba(63,165,108,.18)}'
     + '.dpcv-stand b{font-weight:600}'
+    + '.dpcv-paket{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;border:1.5px solid var(--wl-c9a84c,#C9A84C);border-radius:12px;background:#FBF6E9;padding:10px 14px;font-size:13px;line-height:1.45;color:#2A2727}'
+    + '@media(max-width:560px){.dpcv-paket{grid-template-columns:1fr}.dpcv-paket .dpcv-link{justify-self:start}}'
     + '.dpcv-stand .rechts{justify-self:end}'
     + '.dpcv-link{border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
     + '.dpcv-h{margin:18px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#7A7266}'
@@ -204,6 +206,17 @@
     if (typeof window.showSettings === 'function') window.showSettings('account');
   }
 
+  /* mcp-frei-1 (Marcel 04.12.2026) · DealPilot für Claude ist für alle frei, die Rechte hängen am Plan-Merkmal mcp_lesen
+     (Migration 140, services/mcpRechte.js: Starter, Investor, Pro, Partner). Ohne das Merkmal stehen in Claude nur Hilfe und
+     Pakete bereit, das sagt der Hinweis vor dem Einrichten. Ohne gelesenen Plan kein Hinweis (nie raten). */
+  function paketHinweis() {
+    var f = null;
+    try { f = (window.DealPilotPlanReady && window.DealPilotPlanReady.features) || (window.Sub && Sub.getCachedFeatures && Sub.getCachedFeatures()) || null; } catch (e) { f = null; }
+    if (!f || f.mcp_lesen === true) return '';
+    return '<div class="dpcv-paket"><span>Dein Paket enthält DealPilot für Claude noch nicht. Verbinden kannst du trotzdem, Claude findet dann aber nur Hilfe und Pakete. Objekte lesen, rechnen und anlegen kann Claude ab dem Paket Starter.</span>'
+      + '<button type="button" class="dpcv-link" data-pakete>Pakete ansehen</button></div>';
+  }
+
   function anleitung() {
     var frei = window.DpVorschau && window.DpVorschau.frei ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
     return frei.then(function (ok) {
@@ -213,12 +226,13 @@
       var kann = kannListe();
       var ov = document.createElement('div'); ov.id = 'dpcv'; ov.className = 'dpcv-ov';
       ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
-        + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN · VORSCHAU</span>'
+        + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN</span>'
         + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
         + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit Claude verbinden</h3>'
         + '<p>Danach fragst du Claude in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. Claude rechnet mit denselben Rechenkernen wie die App.</p></div>'
         + '<div class="dpcv-body">'
         + '<div class="dpcv-stand" id="dpcv-stand"><span class="pkt"></span><span>Stand der Verbindung wird geladen …</span></div>'
+        + paketHinweis()   /* mcp-frei-1 */
         + '<div class="dpcv-h">So verbindest du Claude</div>'
         + '<ol class="dpcv-schritte">'
         + '<li>Öffne Claude am Rechner (claude.ai oder die Claude-App) und dort <b>Einstellungen › Connectors</b>.</li>'
@@ -250,6 +264,7 @@
           try { navigator.clipboard.writeText(adresse()); t.closest('[data-kopie]').textContent = 'Kopiert ✓'; if (window.toast) window.toast('✓ Adresse kopiert'); } catch (x) {}
           return;
         }
+        if (t.closest('[data-pakete]')) { zu(); if (typeof window.openPricingModal === 'function') window.openPricingModal(); return; }   /* mcp-frei-1 */
         if (t.closest('[data-hilfe]')) { zu(); if (window.DealPilotHilfe && DealPilotHilfe.oeffne) DealPilotHilfe.oeffne('claude'); return; }
         if (t.closest('[data-trennen]') || t.closest('[data-einst]')) { zu(); zuEinstellung(); }
       });

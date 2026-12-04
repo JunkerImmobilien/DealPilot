@@ -92,7 +92,7 @@
   <main>
     <a href="/" class="back">← zurück zu DealPilot</a>
     <h1>Datenschutzerklärung</h1>
-    <p class="meta">Stand: 2. Dezember 2026 · Version 1.14</p>
+    <p class="meta">Stand: 4. Dezember 2026 · Version 1.15</p>
 
     <div class="version-banner">
       Diese Datenschutzerklärung informiert Sie gemäß <strong>Art. 13 DSGVO</strong> über die Art, den Umfang und die Zwecke der Verarbeitung Ihrer personenbezogenen Daten durch Junker Solution im Rahmen der Nutzung der Software-as-a-Service-Plattform „DealPilot".
@@ -218,6 +218,37 @@
 
     <h3>(5) Speicherdauer bei OpenAI</h3>
     <p>OpenAI speichert API-Anfragen für maximal 30 Tage zu Sicherheits- und Missbrauchsprüfungszwecken, danach erfolgt die Löschung. Das Ergebnis einer Analyse speichern wir am jeweiligen Objekt, bis Sie es oder Ihr Konto löschen.</p>
+
+    <h2 id="claude">6a. Verbindung mit Claude (Anthropic)</h2><!-- Version 1.15 · mcp-frei-1, aus Dateien/MCP/DATENSCHUTZ-ENTWURF.md (Marcel 04.12.2026 abgenommen), ohne Alexa -->
+
+    <div class="important">
+      <strong>Freiwillige Zusatzfunktion.</strong> Sie können Ihr DealPilot-Konto auf eigenen Wunsch mit Claude verbinden, dem KI-Assistenten der Anthropic, PBC (548 Market Street, San Francisco, CA 94104, USA, in der EU vertreten durch Anthropic Ireland, Limited). Die Verbindung richten Sie selbst in Ihrem Claude-Konto ein und bestätigen sie in DealPilot ausdrücklich. Ohne diesen Schritt werden keine Daten an Claude übermittelt.
+    </div>
+
+    <h3>(1) Was Claude abruft und tun kann</h3>
+    <p>Solange die Verbindung besteht, ruft Claude auf Ihre Anfrage hin Daten aus Ihrem DealPilot-Konto ab: Objekte und ihre Angaben, Kennzahlen und Bewertungen, Steuerwerte, Dateinamen der Ablage und, wenn Sie es eigens erlauben, die beim Einlesen gespeicherten Inhalte Ihrer Belege und Unterlagen (siehe Absatz 4). Claude kann in Ihrem Auftrag Objekte anlegen, Angaben ändern und kostenpflichtige Berichte abrufen, Letzteres nur nach Ihrer ausdrücklichen Bestätigung. Daten in DealPilot lassen sich über diese Verbindung nicht löschen. Welche Funktionen Claude nutzen kann, richtet sich nach Ihrem DealPilot-Paket.</p>
+
+    <h3>(2) Verarbeitung bei Anthropic</h3>
+    <p>Die abgerufenen Daten verarbeitet Anthropic als eigener Anbieter unter Ihrem Claude-Konto und nach den dort vereinbarten Bedingungen und der Datenschutzerklärung von Anthropic. Darauf haben wir keinen Einfluss. Eine Übermittlung in die USA ist möglich. Bereits an Claude übermittelte Daten löschen Sie in Ihrem Claude-Konto.</p>
+
+    <h3>(3) Platzhalter statt personenbezogener Daten</h3>
+    <p>Bevor Inhalte an Claude gehen, ersetzt DealPilot personenbezogene Daten Dritter durch Platzhalter (zum Beispiel [Name 1], [E-Mail 1], [Mieter 1]): Namen, Mailadressen, Telefonnummern, Bankverbindungen, Steuernummern, Geburtsdaten und Anschriften Dritter in Unterlagen, Objektdaten und Mails. Erst beim Ausführen in DealPilot bzw. im Hub werden die echten Angaben wieder eingesetzt. Die Zuordnung von Platzhalter und Klartext hält DealPilot nur im Arbeitsspeicher, je Nutzer und Verbindung, und löscht sie zwei Stunden nach dem letzten Abruf. Dateien Ihrer Ablage gibt DealPilot über diese Verbindung nicht heraus. Die Ersetzung arbeitet mit festen Regeln und kann nicht jeden Namen erkennen, etwa einen Namen ohne Anrede in einem Dateinamen.</p>
+
+    <h3>(4) Inhalte von Belegen und Unterlagen</h3>
+    <p>Was DealPilot beim Einlesen Ihrer Belege, Rechnungen, Verträge und Unterlagen gespeichert hat (Posten, Beträge, Summen, Vertragsdaten, Auswertung), gibt DealPilot nur an Claude, wenn Sie das bei der Verbindung mit einem eigenen Häkchen erlauben. Es ist zunächst aus und lässt sich jederzeit unter Einstellungen › Konto › „Mit Claude verbunden“ ändern. Auch diese Inhalte gehen nur mit Platzhaltern an Claude. Die Dateien selbst und ihr vollständiger Text gehen nie an Claude.</p>
+
+    <h3>(5) Hub der Junker Solution</h3>
+    <p>Haben Sie zusätzlich einen Hub der Junker Solution gebucht (etwa den Makler-Hub) und mit Ihrem DealPilot-Konto verknüpft, leitet DealPilot Anfragen von Claude an die Werkzeuge des Hubs weiter (Termine, Aufgaben, Mails, Ablage Ihrer Firma). DealPilot übermittelt dabei Ihre Kontokennung und die Anfrage, der Hub antwortet mit den Daten, die Ihr Paket dort umfasst. Auch diese Antworten gehen nur mit Platzhaltern an Claude. Was der Hub verarbeitet, regelt seine eigene Datenschutzerklärung.</p>
+    <p><strong>Assistent des Hubs.</strong> Haben Sie Ihren Makler-Hub mit DealPilot verknüpft, kann der Assistent des Hubs (etwa über Telegram oder WhatsApp) DealPilot-Werkzeuge in Ihrem Auftrag nutzen. Der Hub schickt dazu Ihre Kontokennung und die gewünschte Aktion an DealPilot, gesichert mit einer Signatur. DealPilot antwortet mit den Daten, die Sie in DealPilot haben, im Klartext. Der Hub verarbeitet die Antwort mit seinem KI-Assistenten, dabei gehen die Daten an OpenAI (OpenAI Ireland Ltd.) als Auftragsverarbeiter, wie bei unserem eigenen Telegram-Bot. Inhalte Ihrer Belege und Unterlagen gibt DealPilot auf diesem Weg nur heraus, wenn Sie unter Einstellungen › Konto das Häkchen „Hub-Assistent darf Unterlagen-Inhalte lesen“ setzen (zunächst aus), und dann nur mit Platzhaltern für personenbezogene Daten. Änderungen und Abrufe, die Kontingent kosten, führt DealPilot erst nach Ihrem ausdrücklichen Ja aus. Die Verknüpfung trennen Sie im Hub oder in DealPilot.</p>
+
+    <h3>(6) Was wir speichern</h3>
+    <p>Zur Verbindung speichern wir nur, welcher Client verbunden ist, wann er zuletzt zugegriffen hat und je Abruf das Werkzeug, die Uhrzeit und ob er gelang, ohne Inhalte. Zugangsschlüssel liegen nur als Prüfsumme vor. Für jede Verbindung speichern wir außerdem den Zeitpunkt, zu dem Sie die Details und Bestimmungen bestätigt haben, und ob Sie das Lesen von Belegen und Unterlagen erlaubt haben.</p>
+
+    <h3>(7) Rechtsgrundlage</h3>
+    <p>Art. 6 Abs. 1 lit. a DSGVO (Einwilligung) bzw. Art. 6 Abs. 1 lit. b DSGVO (Durchführung des Nutzungsvertrags auf Ihren Wunsch).</p>
+
+    <h3>(8) Trennen und Widerruf</h3>
+    <p>Sie können die Verbindung jederzeit unter Einstellungen › Konto › „Mit Claude verbunden“ trennen. Danach sind alle Zugänge sofort ungültig. Die Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt unberührt. Fragen zum Datenschutz: <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a>.</p>
 
     <h2>7. Zahlungsdienstleister Stripe</h2>
 

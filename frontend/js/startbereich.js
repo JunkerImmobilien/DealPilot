@@ -126,7 +126,7 @@
     /* start-verbinden-1 · Marcel 04.12.2026: „darunter solche Sachen wie Videothek, Verbindungen, Konnektoren mit den
        Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
     var k2 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
-      + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden', 'Vorschau')
+      + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
       + karte2('verb', 'Verbindungen', 'Makler-Hub, ViVi, Telegram, ImmoMetrica und API mit Stand.', 'data-dps="verbindungen"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
