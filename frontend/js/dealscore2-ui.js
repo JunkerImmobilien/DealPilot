@@ -77,6 +77,7 @@ function _buildDeal2FromState() {
     // Fallback: aus CF und EK selbst rechnen
     if (jahresCfV108 != null && ekV108 != null && ekV108 > 0) {
       deal.cashOnCash = (jahresCfV108 / ekV108) * 100;
+      deal._cocStufe = k.cf_ns != null ? 'coc_ns' : 'coc';   /* v6100 · E3: Cashflow (nach Steuer, sonst vor Steuer) durch EK, der Name im Score folgt */
     }
   }
   // Eigenkapital für andere Berechnungen (Eigenkapitalquote in Finanzierung)
@@ -205,6 +206,9 @@ function _buildDeal2FromState() {
   window._ds2BerichtVermerk = _verm;
   deal.wertsteigerung       = g('ds2_wertsteigerung') || null;
   deal.entwicklungsmoeglichkeiten = g('ds2_entwicklung') || null;
+  /* v6100 · E1: im Bestand (Objekt-Cockpit bzw. Ist-Ansicht eines gewonnenen Objekts) keine Kaufempfehlung.
+     Derselbe Schiedsrichter wie die Pilot-Analyse (ui.js _dpPaIstBestand). Der Score bleibt. */
+  try { deal.bestand = (typeof window._dpPaIstBestand === 'function') ? !!window._dpPaIstBestand() : false; } catch (_eB) { deal.bestand = false; }
 
   return deal;
 }

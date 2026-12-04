@@ -30,6 +30,7 @@ const rechenkerne = require('./rechenkerne');
 const vorgaben = require('./botVorgabenService');
 const dialog = require('./telegramDialogService');
 const flowProfil = require('./flowProfil');   /* v3290 */
+const einordnung = require('./objektEinordnung');   /* v6100 · E1 */
 
 let _werkzeuge = null;
 function werkzeuge() { return _werkzeuge || (_werkzeuge = require('./agentWerkzeuge')); }
@@ -110,9 +111,15 @@ function ergebnisBauen(d, erg, profil, opt) {
   const zielBmrLage = objektRechnung.zielBmrAusProfil(profil.lage, d.lageklasse);
   const zielBmr = zielBmrLage != null ? zielBmrLage : (ZI.min_bruttorendite > 0 ? ZI.min_bruttorendite : null);
   const score = R.S ? R.S.score : null;
+  /* v6100 · E1 (Marcel 04.12.2026): im Bestand keine Kaufempfehlung und kein Zielkaufpreis, sondern „Halten und optimieren“
+     mit den Hebeln aus den gespeicherten Auswertungen. Gilt für jeden Weg über ergebnisBauen (Flow-API, Connector, Steckbrief).
+     opt.bestand === false erzwingt die Ankaufsicht (was_waere_wenn zum Ankauf, Prüfer). */
+  const bestand = opt.bestand != null ? opt.bestand === true : einordnung.istBestand(d);
+  const hebel = bestand ? einordnung.bestandHebel(d, R) : null;
   const B = score != null
     ? objektRechnung.bewerten(R, score, { teilnoten: R.teilnotenRoh, zielBmr: zielBmr, schwellen: profil.schwellen,
-      marktBasis: opt.markt ? opt.markt.basis : null, marktGrund: opt.markt ? opt.markt.grund : null, kerne: opt.kerne })
+      marktBasis: opt.markt ? opt.markt.basis : null, marktGrund: opt.markt ? opt.markt.grund : null, kerne: opt.kerne,
+      bestand: bestand, hebel: hebel })
     : null;
   const K = R.K, K0 = R.K0, mitDarlehen = R.darlehenGesamt > 0;
   const E = B && B.H ? B.H.empfehlung : null;
@@ -127,6 +134,7 @@ function ergebnisBauen(d, erg, profil, opt) {
   let ziel = null, zielGrund = null;
   grenzen.forEach(([w, g]) => { if (ziel == null || w < ziel) { ziel = w; zielGrund = g; } });
   if (ziel != null && ziel >= R.kp) { ziel = R.kp; zielGrund = 'Kaufpreis erfuellt alle Grenzen'; }
+  if (bestand) { ziel = null; zielGrund = 'im Bestand kein Zielkaufpreis (Halten und optimieren)'; }   /* v6100 · E1 */
   /* v3290 · Ziele je Kennzahl: erreicht oder nicht (nur gesetzte Ziele) */
   const zielListe = [];
   const zl = (name, soll, ist, art) => { if (soll == null || ist == null || !Number.isFinite(ist)) return;
@@ -178,6 +186,8 @@ function ergebnisBauen(d, erg, profil, opt) {
     empfehlung: E ? E.verdict : null,
     empfehlung_text: E ? E.text : null,
     gruende: B && B.H ? (B.H.einschaetzung || []).slice() : [],
+    bestand: bestand,                           /* v6100 · E1 */
+    hebel: bestand ? (E && E.hebel ? E.hebel : hebel) : undefined,
     noetige_preissenkung_pct: (ziel != null && R.kp > 0 && ziel < R.kp) ? _r((1 - ziel / R.kp) * 100, 1) : (ziel != null ? 0 : null),
     zielpreis: ziel != null ? Math.round(ziel) : null,
     zielpreis_grund: zielGrund,                 /* v3290 */

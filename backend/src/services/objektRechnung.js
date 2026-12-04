@@ -319,6 +319,8 @@ function rechnen(daten, opt) {
  * opt.marktBasis / opt.marktGrund   bereinigter Marktwert (v1939)
  * opt.zielBmr    Zielrendite der Lageklasse (zielBmrAusProfil)
  * opt.schwellen  Ampel-Schwellen { dscrGruen, ltvGruen, cfMin } (v2240) - ohne: 1,2 / 90 / 0
+ * opt.bestand    v6100 · E1: Objekt im Bestand (objektEinordnung.istBestand) - dann „Halten und optimieren“ statt
+ *                Kaufurteil, kein Zielkaufpreis. opt.hebel: kurze Sätze (objektEinordnung.bestandHebel). Der Score bleibt.
  */
 function bewerten(r, score, opt) {
   opt = opt || {};
@@ -332,7 +334,8 @@ function bewerten(r, score, opt) {
     ekr: K.ekr, bewirtPctNkm: bwkQuote || 0,
     marktwert: opt.marktBasis == null ? null : opt.marktBasis,
     marktwert_grund: opt.marktGrund == null ? null : opt.marktGrund,
-    zielBmr: opt.zielBmr == null ? null : opt.zielBmr, lageklasse: r.lageklasse
+    zielBmr: opt.zielBmr == null ? null : opt.zielBmr, lageklasse: r.lageklasse,
+    bestand: opt.bestand === true, hebel: Array.isArray(opt.hebel) ? opt.hebel : undefined   /* v6100 · E1 */
   }, undefined, na) : null;
   return {
     H: H,

@@ -59,6 +59,7 @@ const ertragswertFreigabe = require('./ertragswertFreigabe');   /* v2431 */
 const config = require('../config');
 const objektWissen = require('./objektWissen');
 const objektRechnung = require('./objektRechnung');
+const einordnung6100 = require('./objektEinordnung');   /* v6100 · E1 bis E5 */
 const flowProfil = require('./flowProfil');           /* v3290: Bewertungsprofil des Kontos fuer den Score */   /* v3289: EINE Abbildung Objekt -> Rechenkerne (Bot + Flow) */      /* v3025: Unterlagen, Potenzial im Jahr, To-dos */
 
 /* ═══ LESEN ═══════════════════════════════════════════════════════════ */
@@ -616,6 +617,13 @@ async function pilot_analyse_lesen(ctx, args) {
   }
   /* Nur was es gibt — ein leeres Feld ist kein Feld. */
   const nimm = (v) => (v == null || v === '' || (Array.isArray(v) && !v.length)) ? undefined : v;
+  /* v6100 · E1 (Marcel 04.12.2026): eine Analyse aus der Ankaufzeit sagt im Bestand kein Kaufurteil („Prüfen“, „Kaufen“) mehr,
+     sondern „Halten und optimieren“ wie App, Quick-Check und Investor Deal Score. Ihr Urteil steht als urteil_beim_ankauf daneben,
+     die Kaufpreis-Offerte entfällt. Eine im Bestand erstellte Analyse (bestand_modus) bleibt, wie sie ist. */
+  const altAnkauf6100 = einordnung6100.istBestand(o.daten) && !a.bestand_modus;
+  if (altAnkauf6100) {
+    a = Object.assign({}, a, { _urteil_beim_ankauf: a.empfehlung || null, empfehlung: 'Halten und optimieren', kaufpreis_offerte: null, offerte_mail: null });
+  }
   const liste = (v) => Array.isArray(v) ? v.filter(Boolean).slice(0, 8) : nimm(v);
   const aus = {
     gefunden: true, id: o.objekt_id, adresse: adresse, analyse_vorhanden: true,
@@ -635,6 +643,8 @@ async function pilot_analyse_lesen(ctx, args) {
     verhandlung: { empfehlung: nimm(a.verhandlungsempfehlung), kaufpreis_offerte: nimm(a.kaufpreis_offerte),
                    offerte_mail: nimm(a.offerte_mail) },
     bankargumente: liste(a.bankargumente),
+    bestand: altAnkauf6100 ? { urteil_beim_ankauf: nimm(a._urteil_beim_ankauf),
+      hinweis: 'Das Objekt ist im Bestand, die Analyse stammt aus der Ankaufzeit. Kein Kaufurteil und keine Offerte nennen, sondern halten und optimieren. Die Hebel liefert objekt_kennzahlen.' } : undefined,
     hinweis: 'Die Pilot-Analyse ist eine KI-Einschätzung auf Basis der Objektdaten zum '
            + 'Zeitpunkt ihrer Erstellung — keine Wertermittlung und kein amtlicher Wert.'
   };
@@ -1064,6 +1074,20 @@ async function objekt_kennzahlen(ctx, args) {
     }
   }
   if (fehlen.length) ergebnis.nicht_gerechnet = fehlen;
+  /* ── v6100 · E1, E2, E3, E5 (Marcel 04.12.2026, Entscheidungen aus dem Claude-Test Am Markt 9) ──
+     E1  Status und im Bestand „Halten und optimieren“ mit Hebeln statt Kaufurteil (kommt aus objekt_schnellblick)
+     E2  eigene Eingabe gegen den Marktbericht je Lage-Merkmal, mit dem „≠“ der App
+     E3  jede EK-Rendite-Größe mit ihrer genauen Definition
+     E5  Halter und Steuerart, und warum der Cashflow nach Steuer gleich dem vor Steuer sein kann */
+  try {
+    ergebnis.status = einordnung6100.istBestand(d) ? 'bestand' : (d._deal_lost === true || d._deal_lost === 'true' ? 'verloren' : 'in_pruefung');
+    const la = einordnung6100.lageAbgleich(d, id);
+    if (la) ergebnis.lage_abgleich = la;
+    ergebnis.ek_rendite = einordnung6100.ekRenditeDefinitionen(d, null);
+    const ampEk = ergebnis.bewertung && Array.isArray(ergebnis.bewertung.kennzahlen_ampel) ? ergebnis.bewertung.kennzahlen_ampel.find((x) => x && x.id === 'ekr') : null;
+    if (ampEk && ampEk.wert) ergebnis.ek_rendite.ampel.wert_text = ampEk.wert;
+    ergebnis.steuer = einordnung6100.steuerEinordnung(d, await einordnung6100.mandantenLesen(ctx.userId));
+  } catch (e) { /* Zusatz fällt weg, die Kennzahlen bleiben */ }
   return ergebnis;
 }
 
@@ -2622,8 +2646,11 @@ async function objekt_schnellblick(ctx, args) {
        still auf 6 % und das Lage-Urteil weg (die Ampel bekam sie schon).
        v3289 · Heuristik, Stufensatz, Ampel und Kategorien in objektRechnung.bewerten() -
        dieselben Aufrufe wie bisher hier, dieselbe Vorgabe-Schwelle {} (v2243). */
+    /* v6100 · E1 (Marcel 04.12.2026): im Bestand kein Kaufurteil und kein Zielkaufpreis, „Halten und optimieren“ mit den Hebeln */
+    const imBestand6100 = einordnung6100.istBestand(d);
     const B = objektRechnung.bewerten(R, score, {
-      teilnoten: teilnotenRoh, marktBasis: marktBasis, marktGrund: marktGrund, zielBmr: zielBmrLage
+      teilnoten: teilnotenRoh, marktBasis: marktBasis, marktGrund: marktGrund, zielBmr: zielBmrLage,
+      bestand: imBestand6100, hebel: imBestand6100 ? einordnung6100.bestandHebel(d, R) : undefined
     });
     const H = B.H;
 
@@ -2707,6 +2734,8 @@ async function objekt_schnellblick(ctx, args) {
       kategorien: B.kategorien,
       empfehlung: H && H.empfehlung ? H.empfehlung.verdict : null,
       empfehlung_text: H && H.empfehlung ? H.empfehlung.text : null,
+      bestand: H && H.empfehlung && H.empfehlung.bestand ? true : undefined,   /* v6100 · E1 */
+      hebel: H && H.empfehlung && H.empfehlung.bestand ? H.empfehlung.hebel : undefined,
       einschaetzung: H ? H.einschaetzung : undefined,
       hinweis: 'Das ist die Bewertung, die der Quick-Check in DealPilot unten '
         + 'anzeigt — dieselben Schwellen, dieselben Saetze, VOLLSTAENDIG. '
