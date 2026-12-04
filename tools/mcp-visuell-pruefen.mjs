@@ -12,9 +12,12 @@
       Bestätigung schreibt nichts. Gegenproben: verletztes Schema, Fremdskript, Foto im structuredContent -> ROT.
    B  --live  NUR Staging, im Container dealpilot-backend (tools/mcp-visuell-pruefen.live.cjs per stdin), mit eigenen
       Testkonten @mcp-visuell-pruefer.dealpilot.test über die echte Anmeldung (OAuth + PKCE), räumt im finally ab.
+   A5 v6200 · Marktbericht wie das PDF: Ansicht marktbericht-v6200 (mit und ohne Objekt, Liste), Kernzahlen == PDF-HTML (DpProfi._html), pdf_erstellen ohne Objekt
+   K2 v6200 · Marktbericht-Ansicht im Sandbox-Rahmen (CSP), 1280/800/700/600/390 hell/dunkel, Zahlen im DOM == PDF-HTML, --bilder=<ordner>
+   S  v6200 · --staging-berichte: echte Staging-Berichte (ETW, EFH, MFH, ohne Objekt) NUR GELESEN, echtes marktbericht_anzeigen im Container gegen PDF-HTML
    K  v6190 · Kopf des Steckbriefs in echtem Chrome im Sandbox-Rahmen mit der CSP aus _meta.ui.csp (1280/800/700/600/390, hell/dunkel),
       Gegenproben ohne Container-Stufen und mit Fremdquelle. Ohne Chrome: --ohne-browser.
-   Aufruf:  node tools/mcp-visuell-pruefen.mjs [--live] [--ohne-browser]     RC=0 sauber
+   Aufruf:  node tools/mcp-visuell-pruefen.mjs [--live] [--ohne-browser] [--nur-marktbericht] [--bilder=<ordner>] [--staging-berichte]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -139,6 +142,7 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
   /* ältere Namen, die in Claude-Zwischenspeichern stehen können (gemessen: auswertung-v5970, auswertung-v6030; dazu die Umbenennungen) */
   const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI, 'ui://dealpilot/auswertung-v6050c.html': V.UI_URI, 'ui://dealpilot/hochladen-v6050c.html': V.HOCH_URI,
     'ui://dealpilot/quickcheck-v6090.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
+    'ui://dealpilot/marktbericht-v6199.html': require(B('services/mcp/marktbericht.js')).UI_URI,   /* v6200 · neuer Stamm marktbericht */
     'ui://dealpilot/tagesplan-v6140.html': TP.UI_URI, 'ui://dealpilot/tagesplan-v6160.html': TP.UI_URI, 'ui://dealpilot/postfach-v6160.html': PF.UI_URI };
   const altFehler = [];
   for (const [alt, neu] of Object.entries(ALT)) {
@@ -369,7 +373,7 @@ ok(s5.marktberichte && s5.marktberichte.anzahl === 0 && /marktbericht_preis/.tes
 const ma = await ruf('marktbericht_anzeigen', { id: OID4 }, 'u3'), M = ma.structuredContent;
 const maT = ma.content.map((c) => c.text).join('\n') + JSON.stringify(M);
 const mlist = (await rpc('tools/list', {}, 'u3')).result.tools.find((t) => t.name === 'marktbericht_anzeigen');
-ok(mlist && mlist._meta.ui.resourceUri === V.UI_URI && mlist.annotations.readOnlyHint === true && /Wann nehmen/.test(mlist.description) && /Wann nicht/.test(mlist.description), 'marktbericht_anzeigen: in tools/list, mit Ansicht, readOnly, Wann nehmen / Wann nicht');
+ok(mlist && mlist._meta.ui.resourceUri === MB.UI_URI && mlist.annotations.readOnlyHint === true && /Wann nehmen/.test(mlist.description) && /Wann nicht/.test(mlist.description), 'marktbericht_anzeigen: in tools/list, mit Ansicht, readOnly, Wann nehmen / Wann nicht');
 ok(M.ok && M.art === 'marktbericht' && !schemaFehler(mlist.outputSchema, M).length, 'marktbericht_anzeigen: Ergebnis passt zum outputSchema');
 const vw = (id) => (M.verfahren.find((v) => v.id === id) || {}).wert;
 /* v6120 · nur das fuehrende und das stuetzende Verfahren (Marcel 04.12.2026); die Marktpreisindikation steht unter marktpreisindikation, als Verfahren nur, wenn sie fuehrt */
@@ -428,6 +432,104 @@ ok((s4.auswertungen || []).every((a) => a.titel !== 'Jahresabgleich') && s4.ausw
 ok(/function zusammensetzung\(sc\)/.test(html) && /function finanzHtml\(e\)/.test(html) && /function stufenHtml\(st, ex\)/.test(html) && /function jahresabgleich\(e\)/.test(html) && /\.w\{padding:16px;max-width:none/.test(html)
   && /@container \(max-width:470px\)/.test(html), 'Ansicht: volle Breite, Zusammensetzung, Finanzierung, Kennzahlen je Stufe, Jahresabgleich, schmale Karten ohne Balkenspalte');
 if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'steckbrief-bestand-v6050.json'), JSON.stringify({ e: sbP, meta: null })); }
+
+/* ── A5 · v6200 · Marktbericht im Aufbau des Profi-PDFs (marktbericht-v6200.html), mit und ohne Objekt, Liste der Berichte ──
+   Marcel 06.12.2026: „dass er so dargestellt wird wie das PDF, nur in Claude“. Maßstab ist das PDF-HTML selbst: DpProfi._html() der App
+   (frontend/js/marktbericht-profi.js mit marktbericht-profi-daten.js, im vm-Fenster wie im Browser) gegen structuredContent.profi. */
+console.log('A5 · v6200 Marktbericht wie das PDF (Ansicht, ohne Objekt, Liste, PDF-HTML)');
+{
+const vmA5 = vmMod.default;
+const CRLF = new RegExp('\r\n', 'g');
+function pdfFenster() {
+  const w = { console, location: { origin: 'https://app.example' } }; w.window = w; w.self = w;
+  const ctx = vmA5.createContext(w);
+  for (const f of ['frontend/js/marktbericht-profi-daten.js', 'frontend/js/marktbericht-profi.js']) new vmA5.Script(fs.readFileSync(path.join(WURZEL, f), 'utf8').replace(CRLF, '\n'), { filename: f }).runInContext(ctx);
+  return ctx;
+}
+const PDFW = pdfFenster();
+/** Das PDF-HTML eines Berichts, wie der PDF-Dienst es druckt (ohne Karten, Zonen und Fotos, die holt nur der Browser) */
+function pdfHtml(p, md, id) { return PDFW.DpProfi._html({ id: id, p: JSON.parse(JSON.stringify(p)), md: md || '', erstellt: '2026-12-01T10:00:00Z', obj: {}, fotos: [], karteNah: null, karteFern: null, karteTitel: null, brwZonen: null, logo: null, marke: {} }); }
+const ent = (t) => String(t == null ? '' : t).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+/** Kernzahlen aus dem PDF-HTML: Ergebnis (Name, Wert), Stützend-Kachel, Spanne, führendes Verfahren, Satz zum stützenden */
+function ausPdf(h) {
+  const g = (re) => { const m = re.exec(h); return m ? m.slice(1).map(ent) : null; };
+  const hl = g(/<div class="kpi hl"><div class="kl">(.*?)<\/div><div class="kw">(.*?)<\/div>/);
+  const st = g(/<div class="kpi"><div class="kl">((?:Stützend|Zur Plausibilisierung) · [^<]*)<\/div><div class="kw">(.*?)<\/div><div class="ks">(.*?)<\/div>/);
+  const sp = g(/<div class="spl"><span>[^<]*<\/span><span>([^<]*)<\/span>/);
+  const fn = g(/<div class="fuehrt-n">(.*?)<\/div>/);
+  const fd = g(/<div class="fuehrt-n">[^<]*<\/div><p>[\s\S]*?<\/p>(?:<p class="det">([^<]*)<\/p>)?<\/div>/);
+  const h2 = g(/<div class="eyebrow">Abschnitt 01<\/div><h2>(.*?)<\/h2>/);
+  return { ergebnis: hl ? hl.join(' | ') : null, stuetzend: st ? st.join(' | ') : null, spanne: sp ? sp[0] : null, fuehrend: fn ? fn[0] : null, stuetzSatz: fd ? fd[0] : null, h2: h2 ? h2[0] : null };
+}
+const fmtE = (w) => (w == null ? '–' : Math.round(w).toLocaleString('de-DE') + ' €');
+/** dieselben Kernzahlen aus der Ansicht (structuredContent.profi) */
+function ausAnsicht(P) {
+  const k0 = P.kacheln[0], ks = P.kacheln.find((k) => k.art === 'stuetzend');
+  return { ergebnis: [k0.kl, k0.kw].join(' | '), stuetzend: ks ? [ks.kl, ks.kw, ks.ks].join(' | ') : null, spanne: P.spanne ? P.spanne.text : null,
+    fuehrend: P.fuehrend ? P.fuehrend.titel : null, stuetzSatz: P.fuehrend && P.fuehrend.stuetzend ? P.fuehrend.stuetzend : null, h2: P.ergebnis.name + ' ' + fmtE(P.ergebnis.wert) };
+}
+function vergleiche(a, b) { return ['ergebnis', 'stuetzend', 'spanne', 'fuehrend', 'stuetzSatz', 'h2'].filter((k) => (a[k] || null) !== (b[k] || null)).map((k) => k + ': Ansicht „' + a[k] + '“, PDF „' + b[k] + '“'); }
+
+const MBv = require(B('services/mcp/marktbericht.js'));
+const ltools = (await rpc('tools/list', {}, 'u3')).result.tools;
+const tA = ltools.find((t) => t.name === 'marktbericht_anzeigen'), tL = ltools.find((t) => t.name === 'marktberichte_liste');
+ok(tA && tL && tA._meta.ui.resourceUri === 'ui://dealpilot/marktbericht-v6200.html' && tL._meta.ui.resourceUri === tA._meta.ui.resourceUri && tA._meta['openai/outputTemplate'] === tA._meta.ui.resourceUri
+  && !(tA.inputSchema.required || []).includes('id') && tL.annotations.readOnlyHint === true && /OHNE Objekt/.test(tA.description) && /Wann nicht/.test(tL.description),
+  'marktbericht_anzeigen und marktberichte_liste: eigene Ansicht marktbericht-v6200, id nicht mehr Pflicht (ohne Objekt per report_id), readOnly');
+const rr = (await rpc('resources/read', { uri: MBv.UI_URI })).result.contents[0];
+ok(rr.mimeType === 'text/html;profile=mcp-app' && rr._meta.ui.csp && !htmlFehler(rr.text).length && !/(fill|stroke|stop-color)="var\(/.test(rr.text) && /data-a="pdf"/.test(rr.text) && /In DealPilot öffnen/.test(rr.text) && /<details class="rw/.test(rr.text),
+  'Ansicht: keine Fremdquellen, kein var() in SVG-Attributen, Knöpfe „PDF öffnen“ und „In DealPilot öffnen“, Rechenwege aufklappbar' + (htmlFehler(rr.text).length ? ' ' + htmlFehler(rr.text).join(', ') : ''));
+/* mit Objekt: derselbe erfundene Bericht wie A3 (P3, MD3) */
+const A5m = (await ruf('marktbericht_anzeigen', { id: OID4 }, 'u3')).structuredContent;
+const vgl1 = vergleiche(ausAnsicht(A5m.profi), ausPdf(pdfHtml(P3, MD3, 901)));
+ok(A5m.ok && A5m.profi && !vgl1.length, 'mit Objekt: Ergebnis, Stützend-Kachel, Spanne, führend und stützend in Ansicht und PDF-HTML gleich' + (vgl1.length ? ': ' + vgl1.join('; ') : ' (' + ausAnsicht(A5m.profi).ergebnis + ')'));
+ok(A5m.profi.ergebnis.wert === A5m.ergebnis.wert && A5m.profi.kacheln[0].kw === '497.000 €' && A5m.profi.spanne.vLo === 468000 && A5m.profi.spanne.vHi === 497000
+  && A5m.profi.balken.zeilen.length === 2 && A5m.profi.rechenwege && A5m.profi.mietband === null && Array.isArray(A5m.profi.einschaetzung),
+  'Ansicht-Daten: Ergebnis == Verfahrensliste, Spanne 468.000 bis 497.000, zwei Balken, Rechenwege und KI-Text vorhanden');
+ok(A5m.quellen.join('|') === A5m.profi.quellen.join('|') && A5m.profi.quellen.some((q) => /© by RealEstatePilot$/.test(q)) && !/sprengnetter|pricehubble|immobilienscout/i.test(JSON.stringify(A5m.profi)),
+  'Quellen wie im PDF, Pflichtnennung nur dort, keine Anbieternamen in der Ansicht');
+ok(typeof A5m.so_sagen === 'string' && /eingeblendet/.test(A5m.so_sagen) && /497\.000 Euro/.test(A5m.so_sagen) && !/[–;]/.test(A5m.so_sagen), 'so_sagen: kurze Zusammenfassung mit Ergebnis, ohne „–“ und „;“ (' + A5m.so_sagen + ')');
+/* ohne Objekt: Bericht nur per report_id aus der Liste des Kontos (Marktpreisindikation ohne Objekt) */
+const KONTO = { u3: [{ report_id: 777, erstellt: '2026-12-02T09:00:00Z', stufe: 1, adresse: 'Freiweg 3, 32052 Herford', objekt_ref: null, wert: 512000 },
+  { report_id: 901, erstellt: '2026-11-20T10:00:00Z', stufe: 3, adresse: 'Prüferweg 7, 32052 Herford', objekt_ref: OID4, wert: 512000 }] };
+NUTZLAST[777] = { data: P1, md: '# A) Einschätzung\nRuhige Lage, stabile Nachfrage.\n' };
+MB._setzeLeser({ berichte: async (uid, oid) => ({ ok: true, berichte: (oid === '' ? (KONTO[uid] || []) : (BERICHTE[oid] || [])).slice() }),
+  bericht: async (uid, rid) => (NUTZLAST[rid] && (uid === 'u3') ? { ok: true, report_id: rid, data: JSON.parse(JSON.stringify(NUTZLAST[rid].data)), report_md: NUTZLAST[rid].md } : { ok: false, grund: 'kein Bericht' }) });
+const A5o = (await ruf('marktbericht_anzeigen', { report_id: 777 }, 'u3')).structuredContent;
+const vgl2 = vergleiche(ausAnsicht(A5o.profi), ausPdf(pdfHtml(P1, NUTZLAST[777].md, 777)));
+ok(A5o.ok && A5o.ohne_objekt === true && A5o.id === null && A5o.pdf.argumente.id === undefined && A5o.pdf.argumente.report_id === 777 && !vgl2.length,
+  'ohne Objekt (Marktpreisindikation): Ansicht per report_id, PDF ohne id, Zahlen wie im PDF-HTML' + (vgl2.length ? ': ' + vgl2.join('; ') : ' (' + ausAnsicht(A5o.profi).ergebnis + ')'));
+const A5o2 = (await ruf('marktbericht_anzeigen', { report_id: 901 }, 'u3')).structuredContent;
+ok(A5o2.ok && A5o2.ohne_objekt === false && A5o2.id === OID4, 'Bericht mit Objekt nur per report_id: das Objekt des Kontos wird erkannt (Titelbild, PDF mit id)');
+const A5f = (await ruf('marktbericht_anzeigen', { report_id: 4711 }, 'u3')).structuredContent, A5f2 = (await ruf('marktbericht_anzeigen', { report_id: 777 }, 'u4')).structuredContent;
+const A5f3 = (await ruf('marktbericht_anzeigen', {}, 'u3')).structuredContent;
+ok(A5f.ok === false && A5f.nicht_gefunden && A5f2.ok === false && A5f3.ok === false && /report_id/.test(A5f3.hinweis), 'nur eigene Berichte: fremde bzw. unbekannte report_id abgewiesen, ohne id und report_id ein Hinweis');
+const A5l = await ruf('marktberichte_liste', {}, 'u3'), A5ls = A5l.structuredContent;
+ok(A5ls.ok && A5ls.anzahl === 2 && A5ls.ohne_objekt === 1 && A5ls.berichte[0].report_id === 777 && A5ls.berichte[0].mit_objekt === false && A5ls.berichte[1].objekt_id === OID4
+  && /Marktberichte \(2\)/.test(A5l.content[0].text) && /2 Marktberichte/.test(A5ls.so_sagen), 'marktberichte_liste: alle Berichte des Kontos, mit und ohne Objekt, neueste zuerst, Text und so_sagen');
+ok(/data-rid=/.test(rr.text) && /marktbericht_anzeigen/.test(rr.text), 'Liste in der Ansicht: Klick ruft marktbericht_anzeigen mit report_id (und id bei Berichten mit Objekt)');
+/* pdf_erstellen ohne Objekt */
+{
+  const PDF2 = require(B('services/telegramPdfService.js')); const alt2 = { v: PDF2.verfuegbar, e: PDF2.erzeugen }; let arg2 = null;
+  PDF2.verfuegbar = () => true; PDF2.erzeugen = async (uid, art, oid, rid) => { arg2 = { art, oid, rid }; return { pdf: Buffer.from('%PDF-1.4'), dateiname: 'Marktbericht.pdf' }; };
+  const mk = require(B('services/telegramMarktService.js')); const bA = mk.berichte; mk.berichte = async (uid, oid) => ({ ok: true, berichte: (oid === '' ? (KONTO[uid] || []) : (BERICHTE[oid] || [])).slice() });
+  const q1 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', report_id: 777 }, 'u3')).content[0].text);
+  const q2 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', report_id: 4711 }, 'u3')).content[0].text);
+  ok(q1.ok && arg2 && arg2.oid === null && arg2.rid === 777 && q2.ok === false && q2.nicht_gefunden, 'pdf_erstellen ohne Objekt: nur mit report_id eines eigenen Berichts, Profi-PDF ohne Objekt');
+  PDF2.verfuegbar = alt2.v; PDF2.erzeugen = alt2.e; mk.berichte = bA;
+}
+/* Gegenprobe: ein abweichender Wert im PDF fällt auf */
+const P3x = JSON.parse(JSON.stringify(P3)); P3x.cross_check.ertragswert.value_eur = 498000;
+ok(vergleiche(ausAnsicht(A5m.profi), ausPdf(pdfHtml(P3x, MD3, 901))).length >= 2, 'Gegenprobe: anderer Ertragswert im PDF-HTML wird als Abweichung erkannt (ROT)');
+/* Datenaufbereitung: Backend nutzt die gespiegelte Datei, Byte für Byte dieselbe wie im Frontend */
+ok(fs.readFileSync(B('generated/rechenkerne/marktbericht-profi-daten.js'), 'utf8').replace(CRLF, '\n') === fs.readFileSync(path.join(WURZEL, 'frontend/js/marktbericht-profi-daten.js'), 'utf8').replace(CRLF, '\n'),
+  'Backend liest dieselbe Datenaufbereitung wie das PDF (gespiegelte marktbericht-profi-daten.js gleich der Quelle)');
+MB._setzeLeser({ berichte: async (uid, oid) => ({ ok: true, berichte: (BERICHTE[oid] || []).slice() }),
+  bericht: async (uid, rid) => (NUTZLAST[rid] ? { ok: true, report_id: rid, data: JSON.parse(JSON.stringify(NUTZLAST[rid].data)), report_md: NUTZLAST[rid].md } : { ok: false, grund: 'kein Bericht' }) });
+if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'marktbericht-v6200.json'), JSON.stringify({ e: A5m, meta: null })); fs.writeFileSync(path.join(d, 'marktbericht-ohne-v6200.json'), JSON.stringify({ e: A5o, meta: null })); fs.writeFileSync(path.join(d, 'marktberichte-liste-v6200.json'), JSON.stringify({ e: A5ls, meta: null })); }
+globalThis.__mbFaelle = { mit: A5m, ohne: A5o, liste: A5ls, pdfMit: pdfHtml(P3, MD3, 901), pdfOhne: pdfHtml(P1, NUTZLAST[777].md, 777) };
+globalThis.__mbHilfen = { pdfHtml, ausPdf, ausAnsicht, vergleiche };
+}
 
 /* ── Gegenproben ── */
 const kaputt = Object.assign({}, S); delete kaputt.art;
@@ -526,7 +628,150 @@ txt:r(h.querySelector('.txt')),h1:r(h.querySelector('h1')),h1zeile:parseFloat(ge
     ok(g2.some((x) => /^CSP sperrt/.test(x)), 'Gegenprobe: Fremdquelle wird von der CSP gesperrt und erkannt (' + g2.join('; ').slice(0, 120) + ')');
   } finally { ansicht = res.text; ws.close(); ch.kill(); web.close(); }
 }
-if (!process.argv.includes('--ohne-browser')) await kopfImBrowser();
+/* ── K2 · v6200 · Marktbericht-Ansicht im Sandbox-Rahmen wie in Claude (CSP aus _meta.ui.csp), 1280/800/700/600/390, hell und dunkel ──
+   Mit Objekt (Titelbild über _meta), ohne Objekt, Liste. Je Fall: keine CSP-Sperre, kein Skriptfehler, kein waagrechter Überlauf (auch mit
+   aufgeklappten Rechenwegen), Zahlen im DOM == PDF-HTML (Ergebnis, Stützend-Kachel, Spanne, führend, stützend). --bilder=<ordner> legt
+   Bildschirmfotos ab (nicht committen). Gegenproben: Fremdquelle wird gesperrt, eine zu breite Tabelle wird als Überlauf erkannt. */
+async function marktberichtImBrowser(faelle, hilfen, MBv) {
+  console.log('K2 · v6200 Marktbericht-Ansicht im Sandbox-Rahmen (Chrome, CSP wie _meta.ui.csp)');
+  const http = await import('node:http'), os = await import('node:os'), { spawn } = await import('node:child_process');
+  const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+  if (!CHROME) return ok(false, 'Chrome nicht gefunden (mit --ohne-browser überspringen)');
+  const bilderArg = process.argv.find((x) => x.indexOf('--bilder=') === 0), bilder = bilderArg ? bilderArg.slice(9) : null;
+  if (bilder) fs.mkdirSync(bilder, { recursive: true });
+  const res = V.ressourceLesen(MBv.UI_URI, 'https://app.staging.dealpilot.immo').contents[0], csp = res._meta.ui.csp;
+  const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: " + csp.resourceDomains.join(' ')
+    + "; font-src 'self' " + csp.resourceDomains.join(' ') + "; connect-src 'self' " + csp.connectDomains.join(' ') + "; frame-src 'none'; object-src 'none'; base-uri 'self'";
+  const FALL = { mit: faelle.mit, ohne: faelle.ohne, liste: faelle.liste };
+  const HOST = (fx, thema, mitFoto) => `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:${thema === 'dark' ? '#0b0b0a' : '#fff'}}iframe{display:block;width:100%;border:0;height:300px}</style></head><body>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view.html"></iframe><script>
+const f=document.getElementById('f');window.__csp=[];window.__fehler=[];
+function foto(){const c=document.createElement('canvas');c.width=480;c.height=320;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,320);g.addColorStop(0,'#9cc0e4');g.addColorStop(1,'#dfe8f1');x.fillStyle=g;x.fillRect(0,0,480,320);x.fillStyle='#8a7560';x.fillRect(90,120,300,170);x.fillStyle='#5b4a3c';x.beginPath();x.moveTo(70,125);x.lineTo(240,40);x.lineTo(410,125);x.fill();x.fillStyle='#e8e2d4';for(let i=0;i<4;i++)x.fillRect(120+i*65,160,40,45);return c.toDataURL('image/jpeg',0.8);}
+f.addEventListener('load',()=>{f.contentWindow.addEventListener('securitypolicyviolation',(e)=>window.__csp.push(e.violatedDirective+' '+e.blockedURI));f.contentWindow.addEventListener('error',(e)=>window.__fehler.push(String(e.message)));});
+window.addEventListener('message',(ev)=>{const m=ev.data;if(!m||m.jsonrpc!=='2.0'||ev.source!==f.contentWindow)return;
+if(m.method==='ui/initialize')return f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2026-01-26',hostContext:{theme:'${thema}',displayMode:'inline'}}},'*');
+if(m.method==='ui/notifications/size-changed'){f.style.height=m.params.height+'px';return;}
+if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{content:[],structuredContent:${JSON.stringify(fx)},_meta:${mitFoto ? "{'dealpilot/foto':foto()}" : '{}'}}},'*');});
+</script></body></html>`;
+  let ansicht = res.text;
+  const web = http.createServer((req, rs) => {
+    if (req.url === '/view.html') { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); return rs.end(ansicht); }
+    const m = /^\/host\/(mit|ohne|liste)\/(light|dark)$/.exec(req.url);
+    if (m) { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return rs.end(HOST(FALL[m[1]], m[2], m[1] === 'mit')); }
+    rs.writeHead(404); rs.end();
+  });
+  await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const basis = 'http://127.0.0.1:' + web.address().port;
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-chrome-'));
+  const ch = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore' });
+  let port = null;
+  for (let i = 0; i < 100 && !port; i++) { await new Promise((r) => setTimeout(r, 100)); try { port = fs.readFileSync(path.join(profil, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) { /* noch nicht */ } }
+  if (!port) { ch.kill(); web.close(); return ok(false, 'Chrome startet nicht (DevToolsActivePort)'); }
+  const seiten = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+  const ws = new WebSocket(seiten.find((s) => s.type === 'page').webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+  let cid = 0; const warten = {}, ausnahmen = [], cspLog = [];
+  ws.addEventListener('message', (ev) => { const m = JSON.parse(ev.data); if (m.id && warten[m.id]) { warten[m.id](m); delete warten[m.id]; } if (m.method === 'Runtime.exceptionThrown') ausnahmen.push(m.params.exceptionDetails.text);
+    if (m.method === 'Log.entryAdded' && /Content Security Policy/i.test(m.params.entry.text)) cspLog.push(m.params.entry.text.slice(0, 90)); });
+  const cdp = (method, params) => new Promise((r) => { const id = ++cid; warten[id] = r; ws.send(JSON.stringify({ id, method, params: params || {} })); });
+  await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Page.enable');
+  const js = async (a) => { const r = await cdp('Runtime.evaluate', { expression: a, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : undefined; };
+  const D = "document.getElementById('f').contentDocument";
+  const MESS = `(()=>{const d=${D};const t=(s)=>{const e=d.querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():null};
+d.querySelectorAll('details').forEach((x)=>x.open=true);
+const vw=d.documentElement.clientWidth;let breit=[];d.querySelectorAll('body *').forEach((e)=>{const b=e.getBoundingClientRect();if(b.width>0&&(b.right>vw+1||b.left<-1)&&!e.closest('.tw'))breit.push(e.tagName+'.'+String(e.className).slice(0,20)+' '+Math.round(b.right))});
+const k0=d.querySelector('.kpi.hl'),ks=d.querySelector('[data-kachel="stuetzend"]');
+return {vw:vw,sw:d.documentElement.scrollWidth,breit:breit.slice(0,4),csp:window.__csp,fehler:window.__fehler,liste:d.querySelectorAll('.liste .zeile').length,
+ergebnis:k0?[k0.querySelector('.kl').textContent,k0.querySelector('.kw').textContent].join(' | '):null,
+stuetzend:ks?[ks.querySelector('.kl').textContent,ks.querySelector('.kw').textContent,ks.querySelector('.ks').textContent].join(' | '):null,
+spanne:t('#mb-spanne .spl span:nth-child(2)'),fuehrend:t('.fuehrt-n'),stuetzSatz:t('#mb-stuetzend'),h2:t('#mb-ergebnis'),foto:!!(d.querySelector('.rechts img')&&d.querySelector('.rechts img').naturalWidth>0),
+h:Math.ceil(d.documentElement.scrollHeight)}})()`;
+  async function messen(fall, thema, breite, bild) {
+    ausnahmen.length = 0; cspLog.length = 0;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: breite, height: 900, deviceScaleFactor: 1, mobile: false });
+    await cdp('Page.navigate', { url: basis + '/host/' + fall + '/' + thema });
+    for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (await js(`(()=>{try{return !!${D}.querySelector('.seite')}catch(e){return false}})()`)) break; }
+    await new Promise((r) => setTimeout(r, 300));
+    const m = await js(MESS) || { fehlt: true, csp: [] }; m.csp = (m.csp || []).concat(cspLog); m.ausnahmen = ausnahmen.slice();
+    if (bild && bilder) {
+      await new Promise((r) => setTimeout(r, 250));
+      const hoch = await js("document.getElementById('f').getBoundingClientRect().height");
+      const s = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: breite, height: Math.min(16000, Math.ceil(hoch || 900)), scale: 1 } });
+      if (s.result && s.result.data) fs.writeFileSync(path.join(bilder, bild + '.png'), Buffer.from(s.result.data, 'base64'));
+    }
+    return m;
+  }
+  const pdfMit = hilfen.ausPdf(faelle.pdfMit), pdfOhne = hilfen.ausPdf(faelle.pdfOhne);
+  function maengel(m, pdf) {
+    if (!m || m.fehlt) return ['Ansicht fehlt'];
+    const f = [];
+    if (m.csp.length) f.push('CSP sperrt ' + m.csp.join(', '));
+    if (m.fehler.length || m.ausnahmen.length) f.push('Skriptfehler ' + m.fehler.concat(m.ausnahmen).join(', '));
+    if (m.sw > m.vw) f.push('waagrechter Überlauf ' + m.sw + ' > ' + m.vw);
+    if (m.breit.length) f.push('ragt hinaus: ' + m.breit.join(', '));
+    if (pdf) ['ergebnis', 'stuetzend', 'spanne', 'fuehrend', 'stuetzSatz', 'h2'].forEach((k) => { if ((m[k] || null) !== (pdf[k] || null)) f.push(k + ' Ansicht „' + m[k] + '“ statt PDF „' + pdf[k] + '“'); });
+    return f;
+  }
+  try {
+    for (const fall of ['mit', 'ohne', 'liste']) for (const thema of ['light', 'dark']) for (const b of [1280, 800, 700, 600, 390]) {
+      const bild = (fall === 'liste' && b !== 1280 && b !== 390) ? null : 'marktbericht-' + fall + '-' + b + (thema === 'dark' ? '-dunkel' : '');
+      const m = await messen(fall, thema, b, bild), f = maengel(m, fall === 'mit' ? pdfMit : fall === 'ohne' ? pdfOhne : null);
+      if (fall === 'mit' && !m.foto) f.push('Titelbild fehlt');
+      if (fall === 'liste' && m.liste !== faelle.liste.berichte.length) f.push('Liste zeigt ' + m.liste + ' Zeilen');
+      ok(!f.length, 'Marktbericht ' + fall + ', ' + (thema === 'dark' ? 'dunkel' : 'hell') + ', ' + b + ' px: ' + (f.length ? f.join('; ') : (fall === 'liste' ? m.liste + ' Berichte' : 'Zahlen wie PDF (' + m.ergebnis + ')') + ', ohne Überlauf und CSP-Sperre, ' + m.h + ' px hoch'));
+    }
+    ansicht = res.text.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"></head>');
+    const g1 = maengel(await messen('mit', 'light', 1280), null);
+    ok(g1.some((x) => /^CSP sperrt/.test(x)), 'Gegenprobe: Fremdquelle wird von der CSP gesperrt und erkannt');
+    ansicht = res.text.replace('</body>', '<div style="width:2000px;height:4px"></div></body>');
+    const g2 = maengel(await messen('mit', 'light', 700), null);
+    ok(g2.some((x) => /Überlauf|ragt hinaus/.test(x)), 'Gegenprobe: ein zu breites Element bei 700 px wird als Überlauf erkannt');
+    ansicht = res.text.replace("return '<div class=\"kpi' + (k.hl", "if (k.hl) k = Object.assign({}, k, { kw: '1 €' }); return '<div class=\"kpi' + (k.hl");
+    const g3 = maengel(await messen('mit', 'light', 1280), pdfMit);
+    ok(g3.some((x) => /^ergebnis/.test(x)), 'Gegenprobe: ein anderer Wert in der Ergebnis-Kachel wird gegen das PDF-HTML erkannt');
+  } finally { ansicht = res.text; ws.close(); ch.kill(); web.close(); }
+}
+if (!process.argv.includes('--ohne-browser')) { if (!process.argv.includes('--nur-marktbericht')) await kopfImBrowser(); await marktberichtImBrowser(globalThis.__mbFaelle, globalThis.__mbHilfen, require(B('services/mcp/marktbericht.js'))); }
+
+/* ── S · v6200 · echte Staging-Berichte, NUR GELESEN: je ein ETW-, EFH- und MFH-Bericht der Stufe 3 und eine Marktpreisindikation ohne
+   Objekt. Im Container läuft das ECHTE marktbericht_anzeigen (nur report_id), hier wird aus der gelesenen Nutzlast das PDF-HTML gebaut
+   (DpProfi._html wie der PDF-Dienst). Verkehrswert bzw. Ergebnis, Stützend-Kachel, Spanne, führend und stützend müssen gleich sein. */
+if (process.argv.includes('--staging-berichte')) {
+  console.log('S · v6200 echte Staging-Berichte (nur gelesen): Ansicht gegen PDF-HTML');
+  const server = 'root@116.203.214.11';
+  const SQL = "select k, id, user_id from (select distinct on (k) k, id, user_id from (select case when lower(payload->'ref'->>'property_type') in ('wohnung','etw') then 'ETW' "
+    + "when lower(payload->'ref'->>'property_type') in ('haus','efh','zfh','dhh','rh') then 'EFH' when lower(payload->'ref'->>'property_type') = 'mfh' then 'MFH' end k, id, user_id "
+    + "from mb.market_reports r where payload->'ref'->>'wert_stufe' = '3' and user_id is not null and (payload->'cross_check'->>'available')::boolean) x where k is not null order by k, id desc) a "
+    + "union all select * from (select 'OHNE', id, user_id from mb.market_reports r where payload->'ref'->>'wert_stufe' = '1' and user_id is not null "
+    + "and not exists (select 1 from mb.object_snapshots s where s.report_id = r.id and s.external_ref is not null) order by id desc limit 1) b";
+  const q = spawnSync('ssh', [server, 'docker exec -i dealpilot-mb-db psql -U mb marktbericht -At -F "|"'], { input: SQL + ';', encoding: 'utf8', timeout: 60000 });
+  const auswahl = String(q.stdout || '').trim().split('\n').filter(Boolean).map((z) => { const t = z.split('|'); return { k: t[0], rid: Number(t[1]), uid: t[2] }; });
+  ok(auswahl.length >= 3 && ['ETW', 'EFH', 'MFH'].every((k) => auswahl.some((a) => a.k === k)), 'Staging: Berichte gewählt (' + auswahl.map((a) => a.k + ' ' + a.rid).join(', ') + ')');
+  const code = 'const AUF = ' + JSON.stringify(auswahl) + ';\n' + `
+const MB = require('/app/src/services/mcp/marktbericht');
+const L = require('/app/src/services/telegramMarktService');
+(async () => {
+  const aus = {};
+  for (const a of AUF) {
+    const ctx = { userId: a.uid, merkeObjekt() {}, basis: 'https://app.staging.dealpilot.immo' };
+    let e = null, roh = null;
+    try { e = await MB.marktbericht_anzeigen(ctx, { report_id: a.rid }); } catch (x) { e = { ok: false, hinweis: String(x && x.message) }; }
+    try { roh = await L.bericht(a.uid, a.rid); } catch (x) { roh = null; }
+    aus[a.rid] = { k: a.k, ok: !!(e && e.ok), hinweis: e && e.hinweis, ohne: e && e.ohne_objekt, profi: e && e.profi, data: roh && roh.data, md: roh && roh.report_md };
+  }
+  process.stdout.write(JSON.stringify(aus), () => process.exit(0));
+})().catch((x) => { console.error(x); process.exit(1); });
+`;
+  const r = spawnSync('ssh', [server, 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
+  let erg = null; try { erg = JSON.parse(r.stdout); } catch (e) { ok(false, 'Container-Lauf lesbar (' + String(r.stderr || r.stdout).slice(0, 200) + ')'); }
+  if (erg) for (const a of auswahl) {
+    const x = erg[a.rid];
+    if (!x || !x.ok || !x.profi || !x.data) { ok(false, a.k + ' ' + a.rid + ': Ansicht nicht geliefert (' + (x && x.hinweis) + ')'); continue; }
+    const h = globalThis.__mbHilfen, pdf = h.ausPdf(h.pdfHtml(x.data, x.md, a.rid)), an = h.ausAnsicht(x.profi);
+    const d = h.vergleiche(an, pdf);
+    ok(!d.length, a.k + ' Bericht ' + a.rid + (x.ohne ? ' (ohne Objekt)' : '') + ': Ansicht == PDF-HTML: ' + (d.length ? d.join('; ') : an.h2 + (an.stuetzend ? ', ' + an.stuetzend : ', kein stützendes') + (an.spanne ? ', ' + an.spanne : '')));
+  }
+}
 
 /* ── B · live ── */
 if (process.argv.includes('--live')) {

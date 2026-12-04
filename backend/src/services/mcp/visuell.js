@@ -659,7 +659,10 @@ WERKZEUGE.splice(WERKZEUGE.findIndex((w) => w.name === 'quickcheck_auswertung'),
 /* v6030 · Steuerverlauf, Objekt-Cockpit, Jahresabschluss (services/mcp/jahr.js) mit derselben Ansicht */
 require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) MIT_ANSICHT[w.name] = true; });
 /* v6050 · vorhandenen Marktbericht anzeigen (services/mcp/marktbericht.js), dieselbe Ansicht */
-WERKZEUGE.push(require('./marktbericht').WERKZEUG); MIT_ANSICHT.marktbericht_anzeigen = true;
+const MB = require('./marktbericht');
+WERKZEUGE.push(MB.WERKZEUG); MIT_ANSICHT.marktbericht_anzeigen = true;
+/* v6200 · eigene Ansicht ui://dealpilot/marktbericht-v6200.html im Aufbau des Profi-PDFs (w.uri), dazu die Liste aller Berichte des Kontos */
+WERKZEUGE.push(MB.WERKZEUG_LISTE); MIT_ANSICHT.marktberichte_liste = true;
 /* v6050c · geführter Jahresabgleich (services/mcp/jahresabgleich.js), dieselbe Ansicht */
 WERKZEUGE.push(require('./jahresabgleich').WERKZEUG); MIT_ANSICHT.jahresabgleich_gefuehrt = true;
 /* v6150 · Akquise-Pipeline als Board (services/mcp/pipeline.js), eigene Ansicht ui://dealpilot/pipeline-v6150.html */
@@ -696,10 +699,11 @@ function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8'));
 function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
 RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
 RESSOURCEN.push(PIPE.RESSOURCE);   /* v6150 */
+RESSOURCEN.push(MB.RESSOURCE);   /* v6200 */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : uiHtml()),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : uiHtml())),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -775,6 +779,7 @@ function _steuerMd(s) {
 function markdown(e) {
   if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
   if (e.art === 'marktbericht') return require('./marktbericht').markdown(e);
+  if (e.art === 'marktberichte') return require('./marktbericht').listeKontoMd(e);   /* v6200 */
   if (e.art === 'pipeline') return PIPE.markdown(e);   /* v6150 */
   if (e.art === 'steckbrief') {
     const o = e.objekt, kz = e.kennzahlen;
@@ -869,4 +874,4 @@ function antwort(name, erg, ctx) {
   return res;
 }
 
-module.exports = { _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };
+module.exports = { _investorPlan, _zeile, gesamtbewertung, HOCH_URI, ANSICHT_FUER, mitAnsicht, zweiTeile, _setzePlanLeser, _setzeProfilLeser, objekt_steckbrief, WERKZEUGE, RESSOURCEN, UI_URI, UI_MIME, istVisuell, listeErgaenzen, ressourceLesen, antwort, markdown, uiHtml, deepLink, ds2Kategorien, scoreBlock, _qcFelder };

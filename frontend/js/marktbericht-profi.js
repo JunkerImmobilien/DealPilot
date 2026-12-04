@@ -28,6 +28,8 @@
 (function () {
   'use strict';
   var VERSION = 'v5400d1';
+  /* v6200 · Datenaufbereitung (js/marktbericht-profi-daten.js, vor dieser Datei geladen) */
+  var PD = window.DpProfiDaten;
 
   /* ── kleine Helfer ─────────────────────────────────────────────────── */
   function esc(s) {
@@ -81,66 +83,21 @@
       + '<p class="ek-txt">' + txt + '</p></div>';
   }
 
-  /* ── Rechentabelle aus einer Staffel des Kerns ─────────────────────── */
+  /* ── Rechentabelle aus einer Staffel des Kerns (Zeilen aus DpProfiDaten.staffelZeilen) ── */
   function staffelTabelle(staffel, fundstellen) {
     if (!Array.isArray(staffel) || !staffel.length) return '';
-    var zeilen = staffel.map(function (z, i) {
-      var pos = String(z.pos || '');
-      var op = /^[×x−\-+=]/.test(pos) ? pos.charAt(0).replace('x', '×').replace('-', '−') : '';
-      var text = op ? pos.slice(1).trim() : pos;
-      var summe = z.summe || op === '=';
-      var ende = i === staffel.length - 1;
-      var q = (fundstellen && fundstellen[i]) || '';
-      return '<tr class="' + (ende ? 'ende' : summe ? 'summe' : '') + '"><td class="op">' + esc(op) + '</td>'
-        + '<td>' + esc(text) + (z.detail ? '<div class="det">' + esc(z.detail) + '</div>' : '') + '</td>'
-        + '<td class="r num">' + (istZahl(z.wert) ? eur(Math.abs(Number(z.wert))) : (istZahl(z.faktor) ? zahl(z.faktor, 3) : '')) + '</td>'
-        + (fundstellen ? '<td class="q">' + esc(q) + '</td>' : '') + '</tr>';
+    var zeilen = PD.staffelZeilen(staffel, fundstellen).map(function (z) {
+      return '<tr class="' + z.klasse + '"><td class="op">' + esc(z.op) + '</td>'
+        + '<td>' + esc(z.text) + (z.detail ? '<div class="det">' + esc(z.detail) + '</div>' : '') + '</td>'
+        + '<td class="r num">' + z.betrag + '</td>'
+        + (fundstellen ? '<td class="q">' + esc(z.fundstelle) + '</td>' : '') + '</tr>';
     }).join('');
     return '<table class="rt"><thead><tr><th></th><th>Position</th><th class="r">Betrag</th>'
       + (fundstellen ? '<th>Fundstelle</th>' : '') + '</tr></thead><tbody>' + zeilen + '</tbody></table>';
   }
 
-  /* ── welches Verfahren führt (aus dem Kern, sonst nach Objektart) ───── */
-  function verfahren(p) {
-    var c = p.cross_check || {};
-    var sw = c.sachwert || {}, ew = c.ertragswert || {}, irw = c.vergleichswert_irw || {}, rvf = c.register_vergleichsfaktor || {};
-    var mv = (p.valuation && p.valuation.market_value) || {};
-    var liste = [];
-    var swMarkt = sw.value_eur != null && sw.sachwertfaktor && sw.sachwertfaktor.wert;
-    if (istZahl(sw.value_eur)) liste.push({ id: 'sachwert', name: swMarkt ? 'Sachwert (marktangepasst)' : 'Sachwert (vorläufig, ohne Sachwertfaktor)', wert: sw.value_eur, recht: '§§ 35–39 ImmoWertV', tag: swMarkt ? 'amtlich angepasst' : 'ohne Marktanpassung', voll: !!swMarkt });
-    if (irw.verfuegbar && istZahl(irw.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Immobilienrichtwert)', wert: irw.vergleichswert_eur, recht: '§§ 24–26 ImmoWertV', tag: 'amtlich · Stufe ' + (irw.stufe || 'A'), voll: true });
-    else if (rvf.verfuegbar && istZahl(rvf.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Vergleichsfaktor)', wert: rvf.vergleichswert_eur, recht: '§ 20 ImmoWertV', tag: 'amtlich', voll: true });
-    if (istZahl(ew.value_eur)) liste.push({ id: 'ertragswert', name: 'Ertragswert', wert: ew.value_eur, recht: '§§ 27–34 ImmoWertV', tag: 'Zins Stufe ' + (ew.liegenschaftszins_stufe || '–'), voll: true });
-    if (istZahl(mv.estimated)) liste.push({ id: 'angebote', name: 'Marktpreisindikation aus Angeboten', wert: mv.estimated, recht: 'bereinigt um den Angebotsabschlag', tag: (p.sale && p.sale.sample_size ? p.sale.sample_size + ' Angebote' : 'Angebote'), voll: true, low: mv.low, high: mv.high,
-      abschlag: mv.angebot_abschlag || null });
-
-    var vw = c.verfahrenswahl || {};
-    /* v3242 · Stufe M: ETW ohne amtliche Grundlage - die Angebotszahl IST der fuehrende Vergleichswert, indikativ */
-    if (vw.verfahren === 'vergleichswert' && vw.basis === 'angebote') {
-      liste.forEach(function (x) {
-        if (x.id === 'angebote') { x.name = 'Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)'; x.recht = '§ 24 ImmoWertV, Ausnahme von § 25 Abs. 1'; x.tag = 'Stufe ' + (vw.stufe || 'M') + ' · ' + x.tag; }
-      });
-    }
-    var art = String((p.ref && p.ref.property_type) || '').toLowerCase();
-    var soll = vw.verfahren || (/etw|wohnung/.test(art) ? 'vergleichswert' : /haus|efh|zfh|dhh|reihen/.test(art) ? 'sachwert' : 'ertragswert');
-    /* v6120 · fuehrt nach dem Kern ein Verfahren, das hier gerechnet vorliegt, ist ES das fuehrende (auch vorlaeufig,
-       der Name sagt es dann: „Wertindikation aus dem Sachwert“). Sonst wie bisher. */
-    var fuehrend = (vw.verfahren && liste.filter(function (x) { return x.id === vw.verfahren; })[0])
-      || liste.filter(function (x) { return x.id === soll && x.voll; })[0]
-      || liste.filter(function (x) { return x.id === 'vergleichswert'; })[0]
-      || liste.filter(function (x) { return x.id === 'angebote'; })[0] || liste[0] || null;
-    if (fuehrend) fuehrend.fuehrend = true;
-    /* v6120 · Marcel 04.12.2026: „nur das führende und das unterstützende Verfahren“. Das stützende waehlt der Kern
-       (cross_check.verfahrenswahl.stuetzend, lib/zwei_verfahren.js), die Marktpreisindikation aus Angeboten ist kein
-       Verfahren und steht hier nur, wenn sie fuehrt. Ein drittes Verfahren erscheint nicht. */
-    var stz = vw.stuetzend ? (liste.filter(function (x) { return x.id === vw.stuetzend && x !== fuehrend; })[0] || null) : null;
-    if (stz) {
-      stz.stuetzend = true;
-      stz.abw = (fuehrend && Number(fuehrend.wert) > 0) ? Math.round((Number(stz.wert) / Number(fuehrend.wert) - 1) * 1000) / 10 : null;
-    }
-    return { liste: [fuehrend, stz].filter(Boolean), fuehrend: fuehrend, stuetzend: stz, stuetzendGrund: vw.stuetzend_grund || '',
-      plausibilisierung: !!vw.plausibilisierung, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
-  }
+  /* ── welches Verfahren führt: v6200 in js/marktbericht-profi-daten.js (eine Stelle für PDF und Connector) ── */
+  function verfahren(p) { return PD.verfahren(p); }
 
   /* ── Spanne der Verfahren als waagerechtes Band (SVG, maßstäblich) ── */
   function spanneSvg(liste, kp) {
@@ -164,114 +121,76 @@
     return s + '</svg>';
   }
 
+  /* ── v6200 · Ab hier ZEICHNEN die Funktionen nur noch: die Zahlen und Texte kommen aus DpProfiDaten.bericht()
+     (js/marktbericht-profi-daten.js), dieselbe Aufbereitung, die der Claude-Connector zeigt. Das HTML ist unverändert. ── */
+
   /* ── Markdown des KI-Textes: nur Abschnitt A, als Absätze ─────────── */
-  function zusammenfassung(md) {
-    if (!md) return '';
-    var t = String(md).split(/\n#\s/)[0].replace(/^#[^\n]*\n/, '');
-    var abs = t.split(/\n\s*\n/).map(function (a) { return a.replace(/\*\*/g, '').replace(/^[-*]\s+/gm, '').trim(); })
-      .filter(function (a) { return a && !/^#/.test(a); }).slice(0, 3);
+  function zusammenfassung(abs) {
     return abs.map(function (a) { return '<p>' + esc(a) + '</p>'; }).join('');
   }
 
   /* ── Lage: Teilnoten der Mikrolage ────────────────────────────────── */
-  var KAT = { verkehr: 'Verkehr', bildung: 'Bildung', einkaufen: 'Einkaufen', gesundheit: 'Gesundheit',
-    freizeit: 'Freizeit', gastronomie: 'Gastronomie', natur: 'Natur', kultur: 'Kultur' };
-  function mikrolage(m) {
-    if (!m || !m.categories) return '';
-    var z = Object.keys(m.categories).map(function (k) {
-      var c = m.categories[k] || {};
-      var naechst = m.groups && m.groups[k] && m.groups[k].items && m.groups[k].items[0];
-      return '<tr><td>' + esc(KAT[k] || k) + '</td><td><div class="balken"><span style="width:' + Math.max(2, Math.min(100, Number(c.subscore) || 0)) + '%"></span></div></td>'
-        + '<td class="r num">' + zahl(c.subscore, 0) + '</td><td class="q">' + (naechst ? esc(String(naechst.name).split(',')[0]) + ' · ' + zahl(naechst.distance_m, 0) + ' m' : (istZahl(c.nearest_m) ? zahl(c.nearest_m, 0) + ' m' : '–')) + '</td></tr>';
-    }).join('');
-    return '<table class="lt"><thead><tr><th>Bereich</th><th style="width:38%">Teilnote</th><th class="r">0–100</th><th>Nächster Ort</th></tr></thead><tbody>' + z + '</tbody></table>';
+  function mikrolage(z) {
+    if (!z) return '';
+    return '<table class="lt"><thead><tr><th>Bereich</th><th style="width:38%">Teilnote</th><th class="r">0–100</th><th>Nächster Ort</th></tr></thead><tbody>' + z.map(function (x) {
+      return '<tr><td>' + esc(x.bereich) + '</td><td><div class="balken"><span style="width:' + x.breite + '%"></span></div></td>'
+        + '<td class="r num">' + x.punkteText + '</td><td class="q">' + esc(x.naechst) + '</td></tr>';
+    }).join('') + '</tbody></table>';
   }
 
   /* ── v3177 · Was in der Nähe ist (wie der normale Bericht: je Bereich bis zu fünf Orte) ── */
-  var KAT_ORD = ['einkaufen', 'verkehr', 'gesundheit', 'bildung', 'freizeit', 'gastronomie'];
-  function umgebung(m) {
-    var g = m && m.groups; if (!g) return '';
-    var bloecke = KAT_ORD.filter(function (k) { return g[k] && (g[k].items || []).length; }).map(function (k) {
-      var it = g[k].items.slice(0, 4).map(function (x) {
-        return '<li><span>' + esc(String(x.name || '').split(',')[0]) + '</span><span class="num">' + (istZahl(x.distance_m) ? zahl(x.distance_m, 0) + ' m' : '–') + '</span></li>';
-      }).join('');
-      return '<div class="umg"><b>' + esc(KAT[k] || k) + (istZahl(g[k].count) ? ' <span>· ' + zahl(g[k].count, 0) + ' im Umkreis</span>' : '') + '</b><ul>' + it + '</ul></div>';
+  function umgebung(u) {
+    var bloecke = u.map(function (b) {
+      var it = b.orte.map(function (x) { return '<li><span>' + esc(x.name) + '</span><span class="num">' + x.entfernung + '</span></li>'; }).join('');
+      return '<div class="umg"><b>' + esc(b.bereich) + (b.anzahl != null ? ' <span>· ' + b.anzahl + ' im Umkreis</span>' : '') + '</b><ul>' + it + '</ul></div>';
     }).join('');
     return bloecke ? '<h3>In der Nähe</h3><div class="umg-raster">' + bloecke + '</div>' : '';
   }
 
   /* ── v3177 · Vergleichsangebote (entdoppelt wie _mbCompsEindeutig im normalen Bericht) ── */
-  var ARTWORT = { apartment: 'Wohnung', wohnung: 'Wohnung', etw: 'Wohnung', house: 'Haus', haus: 'Haus', efh: 'Haus', mfh: 'Mehrfamilienhaus', multi_family: 'Mehrfamilienhaus' };
-  function vergleichsangebote(p) {
-    var comps = (p.sale && p.sale.comparables) || [];
-    if (!comps.length) return '';
-    var mp = new Map();
-    comps.forEach(function (c) {
-      var k = [c.postcode || '', c.city || '', c.living_area, c.price, c.build_year].join('|');
-      var alt = mp.get(k);
-      if (!alt || (c.distance_m != null && (alt.distance_m == null || c.distance_m < alt.distance_m))) mp.set(k, c);
-    });
-    var e = comps.filter(function (c) { return Array.from(mp.values()).indexOf(c) >= 0; })
-      .sort(function (a, b) { return (a.distance_m == null ? 1e9 : a.distance_m) - (b.distance_m == null ? 1e9 : b.distance_m); });
-    var ges = (p.sale && p.sale.sample_size) || e.length;
-    var zeig = e.slice(0, 14);
-    var z = zeig.map(function (c) {
-      return '<tr><td>' + esc(ARTWORT[String(c.property_type || '').toLowerCase()] || c.property_type || '–') + '</td><td>' + esc([c.postcode, c.city].filter(Boolean).join(' ') || '–') + '</td>'
-        + '<td class="r num">' + (istZahl(c.living_area) ? zahl(c.living_area, 0) + ' m²' : '–') + '</td><td class="r num">' + jahr(c.build_year) + '</td>'
-        + '<td class="r num">' + eur(c.price) + '</td><td class="r num">' + (istZahl(c.price_per_sqm) ? zahl(c.price_per_sqm, 0) : '–') + '</td>'
-        + '<td class="r num">' + (istZahl(c.distance_m) ? zahl(c.distance_m, 0) + ' m' : '–') + '</td></tr>';
+  function vergleichsangebote(va) {
+    if (!va) return '';
+    var z = va.zeilen.map(function (c) {
+      return '<tr><td>' + esc(c[0]) + '</td><td>' + esc(c[1]) + '</td>'
+        + '<td class="r num">' + c[2] + '</td><td class="r num">' + c[3] + '</td>'
+        + '<td class="r num">' + c[4] + '</td><td class="r num">' + c[5] + '</td>'
+        + '<td class="r num">' + c[6] + '</td></tr>';
     }).join('');
-    return '<h3>Vergleichsangebote (' + zeig.length + (ges > zeig.length ? ' von ' + zahl(ges, 0) : '') + ')</h3>'
+    return '<h3>Vergleichsangebote (' + va.gezeigt + (va.gesamt > va.gezeigt ? ' von ' + zahl(va.gesamt, 0) : '') + ')</h3>'
       + '<table><thead><tr><th>Art</th><th>Ort</th><th class="r">Fläche</th><th class="r">Baujahr</th><th class="r">Angebotspreis</th><th class="r">€/m²</th><th class="r">Entfernung</th></tr></thead><tbody>' + z + '</tbody></table>'
-      + '<p class="det">Angebotspreise, keine Kaufpreise. ' + (ges > zeig.length ? 'Median und Quartile oben stammen aus allen ' + zahl(ges, 0) + ' Angeboten. ' : '')
-      + (comps.length > e.length ? (comps.length - e.length) + ' doppelt eingestellte Angebote sind nur einmal gezählt.' : '') + '</p>';
+      + '<p class="det">Angebotspreise, keine Kaufpreise. ' + (va.gesamt > va.gezeigt ? 'Median und Quartile oben stammen aus allen ' + zahl(va.gesamt, 0) + ' Angeboten. ' : '')
+      + (va.doppelt > 0 ? va.doppelt + ' doppelt eingestellte Angebote sind nur einmal gezählt.' : '') + '</p>';
   }
 
-  /* ── v3178c · Was der normale Bericht hat und die Profi-Fassung noch nicht ──────── */
-  /* Ausfuehrlicher Text: KI-Abschnitte B-D (A steht schon als Einschaetzung) */
+  /* ── v3178c · Ausfuehrlicher Text: KI-Abschnitte B-D (A steht schon als Einschaetzung) ── */
   function mdInline(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
-  function ausfuehrlich(md) {
-    if (!md) return '';
-    var teile = String(md).replace(/\r/g, '').split(/\n(?=#\s)/).slice(1);
-    if (!teile.length) return '';
-    return teile.map(function (blk) {
-      var zeilen = blk.split('\n'), kopf = zeilen.shift().replace(/^#+\s*/, '').replace(/^[A-Z]\)\s*/, '');
-      var html = '', liste = [];
-      var flush = function () { if (liste.length) { html += '<ul class="md">' + liste.map(function (l) { return '<li>' + mdInline(l) + '</li>'; }).join('') + '</ul>'; liste = []; } };
-      var abs = [];
-      var absFlush = function () { if (abs.length) { html += '<p>' + mdInline(abs.join(' ')) + '</p>'; abs = []; } };
-      zeilen.forEach(function (z) {
-        var t = z.trim();
-        if (!t) { absFlush(); flush(); return; }
-        if (/^#{2,}\s/.test(t)) { absFlush(); flush(); html += '<h4>' + mdInline(t.replace(/^#+\s*/, '')) + '</h4>'; return; }
-        if (/^[-*•]\s+/.test(t)) { absFlush(); liste.push(t.replace(/^[-*•]\s+/, '')); return; }
-        flush(); abs.push(t);
-      });
-      absFlush(); flush();
-      return '<div class="md-blk"><h3>' + esc(kopf) + '</h3>' + html + '</div>';
+  function ausfuehrlich(bl) {
+    if (!bl.length) return '';
+    return bl.map(function (b) {
+      var html = b.teile.map(function (t) {
+        if (t.art === 'ul') return '<ul class="md">' + t.punkte.map(function (l) { return '<li>' + mdInline(l) + '</li>'; }).join('') + '</ul>';
+        if (t.art === 'h4') return '<h4>' + mdInline(t.text) + '</h4>';
+        return '<p>' + mdInline(t.text) + '</p>';
+      }).join('');
+      return '<div class="md-blk"><h3>' + esc(b.kopf) + '</h3>' + html + '</div>';
     }).join('');
   }
   /* Bewertung & Potenzial (assessment) wie im normalen Bericht */
-  var BEW = [['mikrolage', 'Mikrolage'], ['makrolage', 'Makrolage'], ['nachfrage', 'Nachfrage'], ['entwicklung', 'Entwicklung'],
-    ['bevoelkerung', 'Bevölkerung'], ['wertsteigerung', 'Wertsteigerungspotenzial'], ['mietentwicklung', 'Mietentwicklung'], ['mietausfallrisiko', 'Mietausfallrisiko']];
-  function bewertung(a) {
-    if (!a) return '';
-    var z = BEW.filter(function (b) { return a[b[0]]; }).map(function (b) {
-      return '<div><span>' + esc(b[1]) + '</span><b>' + esc(String(a[b[0]]).charAt(0).toUpperCase() + String(a[b[0]]).slice(1)) + '</b></div>';
-    }).join('');
+  function bewertung(bw) {
+    var z = bw.map(function (b) { return '<div><span>' + esc(b.name) + '</span><b>' + esc(b.wert) + '</b></div>'; }).join('');
     return z ? '<h3>Bewertung &amp; Potenzial</h3><div class="bew">' + z + '</div>' : '';
   }
   /* Marktentwicklung: Median je Jahr, Kaufpreis und Miete je m² (SVG, massstaeblich) */
-  function verlauf(reihe, titel, nk) {
-    var r = (reihe || []).filter(function (x) { return istZahl(x.median) && istZahl(x.year); });
-    if (r.length < 2) return '';
+  function verlauf(vl) {
+    if (!vl) return '';
+    var r = vl.punkte, titel = vl.titel, nk = vl.nk;
     var W = 300, H = 120, L = 34, R = 10, T = 14, B = 22;
     var min = Math.min.apply(null, r.map(function (x) { return x.median; })), max = Math.max.apply(null, r.map(function (x) { return x.median; }));
     var pad = (max - min) * 0.15 || max * 0.05; min = Math.max(0, min - pad); max += pad;
-    var x0 = r[0].year, x1 = r[r.length - 1].year;
+    var x0 = r[0].jahr, x1 = r[r.length - 1].jahr;
     var X = function (y) { return L + (y - x0) / Math.max(1, (x1 - x0)) * (W - L - R); };
     var Y = function (v) { return T + (1 - (v - min) / (max - min)) * (H - T - B); };
-    var pfad = r.map(function (x, i) { return (i ? 'L' : 'M') + X(x.year).toFixed(1) + ' ' + Y(x.median).toFixed(1); }).join(' ');
+    var pfad = r.map(function (x, i) { return (i ? 'L' : 'M') + X(x.jahr).toFixed(1) + ' ' + Y(x.median).toFixed(1); }).join(' ');
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="vl" role="img" aria-label="' + esc(titel) + '">';
     [min, (min + max) / 2, max].forEach(function (v) {
       s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" class="g"/>'
@@ -279,63 +198,40 @@
     });
     s += '<path d="' + pfad + '" class="l"/>';
     r.forEach(function (x, i) {
-      s += '<circle cx="' + X(x.year).toFixed(1) + '" cy="' + Y(x.median).toFixed(1) + '" r="' + (i === r.length - 1 ? 3.2 : 2.2) + '" class="' + (i === r.length - 1 ? 'pe' : 'p') + '"/>'
-        + '<text x="' + X(x.year).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="a">' + x.year + '</text>';
+      s += '<circle cx="' + X(x.jahr).toFixed(1) + '" cy="' + Y(x.median).toFixed(1) + '" r="' + (i === r.length - 1 ? 3.2 : 2.2) + '" class="' + (i === r.length - 1 ? 'pe' : 'p') + '"/>'
+        + '<text x="' + X(x.jahr).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="a">' + x.jahr + '</text>';
     });
-    var e = r[r.length - 1], a0 = r[0];
-    var veraend = a0.median > 0 ? (e.median / a0.median - 1) * 100 : null;
-    return '<div class="vl-box"><div class="vl-t">' + esc(titel) + ' <span class="num">' + zahl(e.median, nk) + '</span>'
-      + (veraend != null ? ' <span class="det">(' + (veraend > 0 ? '+' : '') + zahl(veraend, 0) + ' % seit ' + a0.year + ')</span>' : '') + '</div>' + s + '</svg></div>';
+    return '<div class="vl-box"><div class="vl-t">' + esc(titel) + ' <span class="num">' + vl.letzter + '</span>'
+      + (vl.veraenderung != null ? ' <span class="det">' + vl.veraenderung + '</span>' : '') + '</div>' + s + '</svg></div>';
   }
-  function marktentwicklung(h) {
-    if (!h) return '';
-    var a = verlauf(h.price, 'Angebotspreise €/m² (Median)', 0), b = verlauf(h.rent, 'Angebotsmieten €/m² (Median)', 2);
+  function marktentwicklung(vls) {
+    var a = verlauf(vls.filter(function (x) { return x.nk === 0; })[0]), b = verlauf(vls.filter(function (x) { return x.nk === 2; })[0]);
     return (a || b) ? '<div class="block"><h3>Marktentwicklung</h3><div class="zwei">' + a + b + '</div></div>' : '';
   }
   /* Rendite-Kennzahlen (valuation.yield) */
-  function kennzahlen(p, r) {
-    var y = (p.valuation && p.valuation.yield) || {};
-    var z = [];
-    if (istZahl(r.purchase_price)) z.push(['Kaufpreis', eur(r.purchase_price) + (istZahl(r.living_area) && r.living_area > 0 ? ' · ' + zahl(r.purchase_price / r.living_area, 0) + ' €/m²' : '')]);
-    if (istZahl(y.annual_net_rent)) z.push(['Jahresnettokaltmiete', eur(y.annual_net_rent)]);
-    if (istZahl(y.gross_yield_pct)) z.push(['Bruttorendite', zahl(y.gross_yield_pct, 1) + ' %']);
-    if (istZahl(y.rent_multiplier)) z.push(['Kaufpreisfaktor', zahl(y.rent_multiplier, 1) + '-fach']);
+  function kennzahlen(z) {
     return z.length ? '<div class="block"><h3>Kennzahlen</h3><div class="kv">' + z.map(function (k) { return '<div><span>' + esc(k[0]) + '</span><span class="num">' + k[1] + '</span></div>'; }).join('') + '</div></div>' : '';
   }
   /* Sachwertfaktor: wo der Wert zu bekommen ist (wenn er fehlt oder zur Quelle) */
-  function swfWeg(sw) {
-    var l = sw && sw.sachwertfaktor_quelle_link;
-    /* v3207 · satz ist ein Objekt {text, warum_kein_wert, kosten, hinweis} wie in der
-       Marktbericht-App (quelleBlock) - hier stand esc(l.satz) und druckte „[object Object]"
-       (Bericht 552). Ohne Sachwert gehoert der Kasten nicht auf die Seite. */
-    if (!l || !l.satz || !istZahl(sw.value_eur)) return '';
-    var s = typeof l.satz === 'string' ? { text: l.satz } : l.satz;
-    var t = [s.text, s.warum_kein_wert, s.kosten].filter(Boolean).join(' ');
-    if (!t) return '';
-    return '<div class="hinweis"><b>Sachwertfaktor, Quelle:</b> ' + esc(t) + (l.url ? ' <span class="det">' + esc(l.url) + '</span>' : '')
-      + (s.hinweis ? '<br><span class="det">' + esc(s.hinweis) + '</span>' : '') + '</div>';
+  function swfWeg(w) {
+    if (!w) return '';
+    return '<div class="hinweis"><b>Sachwertfaktor, Quelle:</b> ' + esc(w.text) + (w.url ? ' <span class="det">' + esc(w.url) + '</span>' : '')
+      + (w.hinweis ? '<br><span class="det">' + esc(w.hinweis) + '</span>' : '') + '</div>';
   }
 
-  /* ── v3177 · Führendes Verfahren, deutlich und begründet ──────────── */
-  var VERF_NAME = { sachwert: 'Sachwertverfahren', vergleichswert: 'Vergleichswertverfahren', ertragswert: 'Ertragswertverfahren', angebote: 'Marktpreisindikation aus Angeboten' };
-  /* v3212 · Wertspanne als Band (Variante D): Marken je Verfahren, fuehrendes Gold, Kaufpreis schwarz;
-     Beschriftung abwechselnd oben/unten, damit nahe Werte sich nicht ueberdecken. */
-  function spanneBand(liste, kp) {
-    var m = liste.map(function (x) { return { t: x.name.replace(/ \(.*\)$/, '').replace(/^Marktpreisindikation aus Angeboten$/, 'Angebote'), w: Number(x.wert), f: !!x.fuehrend }; })
-      .filter(function (x) { return isFinite(x.w) && x.w > 0; });
-    if (istZahl(kp)) m.push({ t: 'Kaufpreis', w: Number(kp), k: true });
-    if (m.length < 2) return '';
-    var lo = Math.min.apply(null, m.map(function (x) { return x.w; })), hi = Math.max.apply(null, m.map(function (x) { return x.w; }));
-    var pad = (hi - lo) * 0.15 || hi * 0.05, a = lo - pad, z = hi + pad;
+  /* ── v3212 · Wertspanne als Band (Variante D): Marken je Verfahren, fuehrendes Gold, Kaufpreis schwarz;
+     Beschriftung abwechselnd oben/unten, damit nahe Werte sich nicht ueberdecken. ── */
+  function spanneBand(sp) {
+    if (!sp) return '';
+    var m = sp.marken, a = sp.a, z = sp.z;
     var pos = function (w) { return ((w - a) / (z - a) * 100).toFixed(2); };
-    var vw = m.filter(function (x) { return !x.k; }).map(function (x) { return x.w; });
-    var vLo = Math.min.apply(null, vw), vHi = Math.max.apply(null, vw);
-    var h = '<div class="sp"><div class="sb"></div>' + (vw.length > 1 ? '<div class="sband" style="left:' + pos(vLo) + '%;width:' + (pos(vHi) - pos(vLo)).toFixed(2) + '%"></div>' : '');
+    var vLo = sp.vLo, vHi = sp.vHi;
+    var h = '<div class="sp"><div class="sb"></div>' + (sp.anzahl > 1 ? '<div class="sband" style="left:' + pos(vLo) + '%;width:' + (pos(vHi) - pos(vLo)).toFixed(2) + '%"></div>' : '');
     /* v5400d1c · Beschriftung in Bahnen: abwechselnd oben/unten wie bisher, aber liegt die letzte Beschriftung
        derselben Bahn naeher als MIN_ABST Prozent, weicht sie auf die andere Seite bzw. eine zweite Zeile aus
        (Habighorst Bericht 630: Vergleichswert 424 T€ und Sachwert 439 T€ standen uebereinander). */
     var MIN_ABST = 13, BAHN = ['', ' u', ' o2', ' u2'], letzte = [null, null, null, null], zweite = false, teile = '';
-    m.sort(function (x, y) { return x.w - y.w; }).forEach(function (x, i) {
+    m.slice().sort(function (x, y) { return x.w - y.w; }).forEach(function (x, i) {
       var farbe = x.k ? '#050505' : x.f ? 'var(--gold)' : '#8a8478';
       var p = Number(pos(x.w)), folge = (i % 2) ? [1, 0, 3, 2] : [0, 1, 2, 3], bahn = -1;
       for (var j = 0; j < folge.length; j++) { var b = folge[j]; if (letzte[b] == null || p - letzte[b] >= MIN_ABST) { bahn = b; break; } }
@@ -345,39 +241,25 @@
     });
     if (zweite) h = h.replace('<div class="sp">', '<div class="sp sp2">');
     h += teile;
-    return h + '</div><div class="spl"><span>' + zahl(Math.round(a / 1000), 0) + ' T€</span><span>Spanne der Verfahren ' + zahl(Math.round(vLo / 1000), 0) + '–' + zahl(Math.round(vHi / 1000), 0) + ' T€'
-      + (vLo > 0 && vw.length > 1 ? ' (' + zahl((vHi / vLo - 1) * 100, 1) + ' % auseinander)' : '') + '</span><span>' + zahl(Math.round(z / 1000), 0) + ' T€</span></div>';
+    return h + '</div><div class="spl"><span>' + sp.links + '</span><span>' + sp.text + '</span><span>' + sp.rechts + '</span></div>';
   }
   /* v3212 · die Verfahren als Balken, senkrechter Strich = Marktwert-Indikation (fuehrendes Verfahren) */
-  function verfahrenBalken(v, wfl) {
-    if (!v.liste.length) return '';
-    var max = Math.max.apply(null, v.liste.map(function (x) { return Number(x.wert) || 0; })) * 1.08;
-    var mw = v.fuehrend ? Number(v.fuehrend.wert) : null;
-    var h = v.liste.map(function (x) {
-      var w = Number(x.wert) || 0, zus = '';
-      if (x.id === 'angebote') {
-        if (istZahl(x.low) && istZahl(x.high)) zus += 'Spanne ' + eur(x.low) + ' bis ' + eur(x.high) + '. ';
-        if (x.abschlag && istZahl(x.abschlag.pct)) zus += 'Angebotsabschlag ' + zahl(x.abschlag.pct, 1) + ' %' + (x.abschlag.roh && istZahl(x.abschlag.roh.estimated) ? ' auf ' + eur(x.abschlag.roh.estimated) : '') + '.';
-      }
-      return '<div class="vb"><div class="vn">' + esc(x.name) + '<i>' + (x.fuehrend ? 'führend · ' : (x.stuetzend ? 'stützend' + (x.abw != null ? ' ' + (x.abw > 0 ? '+' : (x.abw < 0 ? '−' : '')) + zahl(Math.abs(x.abw), 1) + ' %' : '') + ' · ' : '')) + esc(x.recht) + ' · ' + esc(x.tag) + '</i></div>'
-        + '<div class="vt"><div class="vf' + (x.fuehrend ? ' g' : '') + '" style="width:' + (w / max * 100).toFixed(1) + '%"></div>'
-        + (mw ? '<div class="vm" style="left:' + (mw / max * 100).toFixed(1) + '%"></div>' : '') + '</div>'
-        + '<div class="vw">' + eur(w) + (wfl ? '<small>' + zahl(w / wfl, 0) + ' €/m²</small>' : '') + '</div></div>'
-        + (zus ? '<p class="det" style="margin:-1mm 0 2mm 49mm">' + esc(zus.trim()) + '</p>' : '');
+  function verfahrenBalken(bk) {
+    if (!bk) return '';
+    var h = bk.zeilen.map(function (x) {
+      return '<div class="vb"><div class="vn">' + esc(x.name) + '<i>' + esc(x.zeile) + '</i></div>'
+        + '<div class="vt"><div class="vf' + (x.fuehrend ? ' g' : '') + '" style="width:' + x.breite + '%"></div>'
+        + (bk.strich ? '<div class="vm" style="left:' + bk.strich + '%"></div>' : '') + '</div>'
+        + '<div class="vw">' + x.betrag + (x.qm ? '<small>' + x.qm + '</small>' : '') + '</div></div>'
+        + (x.zus ? '<p class="det" style="margin:-1mm 0 2mm 49mm">' + esc(x.zus) + '</p>' : '');
     }).join('');
-    return h + (mw ? '<p class="det">Senkrechter Strich: ' + ((!v.fuehrend || v.fuehrend.id === 'angebote') ? 'Marktpreisindikation' : 'führendes Verfahren, ' + esc(v.fuehrend.name)) + ' ' + eur(mw) + '.</p>' : '');
+    return h + (bk.strichText ? '<p class="det">' + esc(bk.strichText) + '</p>' : '');
   }
-  function fuehrendBox(v) {
-    if (!v.fuehrend) return '';
-    var f = v.fuehrend;
-    /* v6120 · darunter das stuetzende Verfahren mit seiner Abweichung, oder warum es keines gibt */
-    var s = v.stuetzend;
-    var stz = s ? (v.plausibilisierung ? 'Zur Plausibilisierung: ' : 'Stützendes Verfahren zur Plausibilisierung: ') + (VERF_NAME[s.id] || s.name) + ' ' + eur(s.wert)
-        + (s.abw != null ? ', ' + (Math.abs(s.abw) < 0.05 ? 'gleichauf mit dem führenden' : zahl(Math.abs(s.abw), 1) + ' % ' + (s.abw > 0 ? 'über' : 'unter') + ' dem führenden Verfahren') : '') + '.'
-      : (v.stuetzendGrund ? 'Kein stützendes Verfahren. ' + v.stuetzendGrund : '');
-    return '<div class="fuehrt"><div class="fuehrt-k">Führendes Verfahren</div><div class="fuehrt-n">' + esc(VERF_NAME[f.id] || f.name) + ' · ' + eur(f.wert) + '</div>'
-      + '<p>' + esc(v.grund || '') + (v.grundQuelle ? ' <span class="det">(' + esc(v.grundQuelle) + ')</span>' : '') + '</p>'
-      + (stz ? '<p class="det">' + esc(stz) + '</p>' : '') + '</div>';
+  function fuehrendBox(fk) {
+    if (!fk) return '';
+    return '<div class="fuehrt"><div class="fuehrt-k">Führendes Verfahren</div><div class="fuehrt-n">' + esc(fk.titel) + '</div>'
+      + '<p>' + esc(fk.grund) + (fk.quelle ? ' <span class="det">(' + esc(fk.quelle) + ')</span>' : '') + '</p>'
+      + (fk.stuetzend ? '<p class="det">' + esc(fk.stuetzend) + '</p>' : '') + '</div>';
   }
 
   /* ── Daten sammeln ────────────────────────────────────────────────── */
@@ -733,37 +615,27 @@
   }
   function seite(d, titel, innen) { return '<section class="seite">' + kopf(d, titel) + innen + fuss(d) + '</section>'; }
 
-  var OBJART = { haus: 'Ein-/Zweifamilienhaus', efh: 'Einfamilienhaus', zfh: 'Zweifamilienhaus', etw: 'Eigentumswohnung', wohnung: 'Eigentumswohnung',
-    mfh: 'Mehrfamilienhaus', gewerbe: 'Gewerbeobjekt', dhh: 'Doppelhaushälfte', rh: 'Reihenhaus' };
+  /* v5400d1 · Score der APP wie die Kopfzeile (calc.js): Investor-Score nur bei vollem Merkmal, Free hat 'demo'. Das Wort aus ScoreTier.
+     Kein gespeicherter App-Score (z. B. unter 70 % der Kennzahlen) = keine Zeile, nie der Marktbericht-Score. */
+  function appScore(od) {
+    var hat = false, sc = null;
+    try {
+      var pr = window.DealPilotConfig && DealPilotConfig.pricing;
+      hat = !!(pr && (typeof pr.hasFullFeature === 'function' ? pr.hasFullFeature('deal_score_v2') : pr.hasFeature('deal_score_v2')));
+    } catch (e) {}
+    if (hat && istZahl(od._ds2_score)) sc = { score: Math.round(Number(od._ds2_score)), name: 'Investor Deal Score' };
+    else if (istZahl(od._dealpilot_score)) sc = { score: Math.round(Number(od._dealpilot_score)), name: 'DealPilot Score' };
+    if (sc) { sc.wort = ''; try { sc.wort = window.ScoreTier ? ScoreTier.stufe(sc.score).wort : ''; } catch (e) {} }
+    return sc;
+  }
 
   function html(d) {
-    var p = d.p, r = p.ref || {}, c = p.cross_check || {};
     var od = (d.obj && d.obj.data) || {};
-    var v = verfahren(p);
-    var stichtag = (p.wertermittlungsstichtag && typeof p.wertermittlungsstichtag === 'object' ? p.wertermittlungsstichtag.datum : p.wertermittlungsstichtag) || (p.ref && p.ref.wertermittlungsstichtag) || d.erstellt;
-    var ergebnis = v.fuehrend ? v.fuehrend.wert : null;
-    /* bb6 · Marcel 26.11.2026: Wert aus Angebotspreisen heisst Marktpreisindikation, das Ergebnis eines amtlichen Verfahrens (Stufe 3) bleibt Verkehrswert */
-    /* bb6b · „Verkehrswert" nur nach ImmoWertV: Stufe 3, Ertragswert ohne offene boG und mit Zins Stufe A, Sachwert marktangepasst,
-       Vergleichswert amtlich; sonst „Wertindikation aus dem …“ bzw. „vorläufiger Ertragswert“ (gleiche Regel wie ki_text_pruefung.textFakten) */
-    var _cc = p.cross_check || {}, _ewB = _cc.ertragswert || {}, _swB = _cc.sachwert || {};
-    /* v5400d1 · Stufe des Berichts: Stufe 3 nur mit Wertermittlung im Bericht */
-    var _wer3 = !!(c.available && !c.nicht_im_umfang);
-    var stufe = _wer3 ? 3 : 2;
-    var _st3 = Number(r.wert_stufe) >= 3 && _wer3, _lzsA = String((_cc.assumptions && _cc.assumptions.liegenschaftszins_stufe) || '').toUpperCase() === 'A';
-    var _fid = v.fuehrend ? v.fuehrend.id : null;
-    var _vorl = _fid === 'ertragswert' ? (!!(_ewB.vorlaeufig_vor_bog || _ewB.vorlaeufig) || !_lzsA) : _fid === 'sachwert' ? !!_swB.vorlaeufig : _fid !== 'vergleichswert';
-    var ergName = (!_fid || _fid === 'angebote') ? 'Marktpreisindikation'
-      : (_st3 && !_vorl) ? 'Verkehrswert'
-      : (_fid === 'ertragswert' && _ewB.vorlaeufig_vor_bog) ? 'Vorläufiger Ertragswert'
-      : 'Wertindikation aus dem ' + ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert' })[_fid];
-    /* v5400d1 · Erbbaurecht: Ergebnis ist der Wert des Rechts (§ 50 ImmoWertV), das Volleigentum steht daneben.
-       Bisher stand oben der Wert bei Volleigentum (Habighorst: 438.551 statt 421.574 €). */
-    var ergVoll = null, _ebE = c.erbbaurecht || p.erbbaurecht;
-    if (_ebE && _ebE.ok && istZahl(_ebE.erbbaurechtswert) && istZahl(ergebnis)) {
-      ergVoll = ergebnis; ergebnis = Number(_ebE.erbbaurechtswert);
-      ergName = _ebE.vorlaeufig ? 'Wert im Erbbaurecht, vorläufig' : ergName + ' im Erbbaurecht';
-    }
-    var art = OBJART[String(od.objart || r.property_type || '').toLowerCase()] || OBJART[String(r.property_type || '').toLowerCase()] || (od.objart || r.property_type || 'Immobilie');
+    /* v6200 · alle Zahlen und Texte aus der gemeinsamen Aufbereitung (dieselbe wie der Claude-Connector) */
+    var B = PD.bericht(d.p, d.md, { id: d.id, erstellt: d.erstellt, od: od, score: appScore(od), zonen: !!d.brwZonen,
+      karten: !!(d.karteNah || d.karteFern || (!d.fotos[0] && d.karteTitel)) });
+    var p = d.p, r = p.ref || {};
+    var v = B.verfahren, e = B.ergebnis, stufe = B.stufe;
     var b = d.marke || {};
     var teile = [];
     /* v3212 · Variante D (Marcel 08.11.2026): nummerierte Abschnitte, Inhalt auf dem Deckblatt */
@@ -771,138 +643,55 @@
     function ab(titel) { inhalt.push(titel); return '<div class="eyebrow">Abschnitt ' + ('0' + inhalt.length).slice(-2) + '</div>'; }
     /* Rechenwege laufen hintereinander auf EINER Strecke statt je einer eigenen Seite */
     var rw = [];
-    function rwTeil(dd, titel, innen) {
+    function rwTeil(innen) {
       rw.push('<div class="rw-blk">' + String(innen).replace(/<div class="eyebrow">[^<]*<\/div>/, '').replace('<h2>', '<h2 class="rw-h">') + '</div>');
-      return '';
     }
 
     /* 1 · Deckblatt · v3211 Variante D: Foto ganz (nicht angeschnitten), ohne Foto die Karte (Zoom 15);
        Kennzahl-Karten OHNE Angebotspreis (Marcel 08.11.: "brauchen wir im Ankauf nicht"), Inhalt */
     var titelbild = d.fotos[0] || d.karteTitel || d.karteNah || '';
     var istKarte = !d.fotos[0];
-    var werteV = v.liste.map(function (x) { return Number(x.wert); }).filter(function (x) { return isFinite(x) && x > 0; });
-    var vMin = werteV.length ? Math.min.apply(null, werteV) : null, vMax = werteV.length ? Math.max.apply(null, werteV) : null;
-    var tsd = function (x) { return zahl(Math.round(x / 1000), 0); };
-    var lvD = p.land_value || {};
-    var kpis = [];
-    kpis.push('<div class="kpi hl"><div class="kl">' + ergName + '</div><div class="kw">' + eur(ergebnis) + '</div><div class="ks">'
-      + (istZahl(ergebnis) && istZahl(r.living_area) && Number(r.living_area) > 0 ? zahl(Number(ergebnis) / Number(r.living_area), 0) + ' €/m²' : '')
-      + (v.fuehrend ? (istZahl(r.living_area) ? ' · ' : '') + esc(({ sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', ertragswert: 'Ertragswert', angebote: 'aus Angeboten' })[v.fuehrend.id] || v.fuehrend.name) : '') + '</div></div>');
-    /* v6120 · statt der Spanne aller Verfahren das stuetzende Verfahren mit seiner Abweichung zum fuehrenden */
-    void vMin; void vMax; void tsd;
-    if (v.stuetzend && istZahl(v.stuetzend.wert)) kpis.push('<div class="kpi"><div class="kl">' + (v.plausibilisierung ? 'Zur Plausibilisierung' : 'Stützend') + ' · ' + esc(({ sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', ertragswert: 'Ertragswert' })[v.stuetzend.id] || v.stuetzend.name.replace(/ \(.*\)$/, '')) + '</div><div class="kw">' + eur(v.stuetzend.wert) + '</div><div class="ks">'
-      + (v.stuetzend.abw != null ? (Math.abs(v.stuetzend.abw) < 0.05 ? 'gleichauf mit dem führenden' : zahl(Math.abs(v.stuetzend.abw), 1) + ' % ' + (v.stuetzend.abw > 0 ? 'über' : 'unter') + ' dem führenden') : 'zur Plausibilisierung') + '</div></div>');
-    if (istZahl(r.purchase_price)) {
-      var abw = istZahl(ergebnis) && Number(ergebnis) > 0 ? (Number(r.purchase_price) / Number(ergebnis) - 1) * 100 : null;
-      kpis.push('<div class="kpi"><div class="kl">Kaufpreis</div><div class="kw">' + eur(r.purchase_price) + '</div><div class="ks">'
-        + (abw == null ? '' : Math.abs(abw) < 0.5 ? 'gleich dem Marktwert' : zahl(Math.abs(abw), 1) + ' % ' + (abw < 0 ? 'unter' : 'über') + ' dem Marktwert') + '</div></div>');
-    }
-    if (istZahl(lvD.value_sqm)) kpis.push('<div class="kpi"><div class="kl">Bodenrichtwert</div><div class="kw">' + zahl(lvD.value_sqm, 0) + ' €/m²</div><div class="ks">' + esc(lvD.stichtag ? 'Stichtag ' + datum(lvD.stichtag) : 'amtlich') + '</div></div>');
-    /* v5400d1 · Erbbaurecht auf dem Deckblatt (wie im bisherigen PDF): Wert des Rechts neben dem Volleigentum */
-    var _ebD = (c && c.erbbaurecht) || p.erbbaurecht;
-    if (ergVoll != null) kpis[0] = kpis[0].slice(0, -12) + '<br>bei Volleigentum ' + eur(ergVoll) + '</div></div>';
-    if (_ebD && _ebD.ok && istZahl(_ebD.erbbaurechtswert) && kpis.length < 4 && ergVoll == null) kpis.push('<div class="kpi"><div class="kl">Im Erbbaurecht' + (_ebD.vorlaeufig ? ', vorläufig' : '') + '</div><div class="kw">' + eur(_ebD.erbbaurechtswert) + '</div><div class="ks">' + (istZahl(_ebD.abschlagPct) ? 'Abschlag ' + zahl(_ebD.abschlagPct, 1) + ' % nach § 50 ImmoWertV' : '§ 50 ImmoWertV') + '</div></div>');
+    var kpis = B.kacheln.map(function (k) {
+      return '<div class="kpi' + (k.hl ? ' hl' : '') + '"><div class="kl">' + esc(k.kl) + '</div><div class="kw">' + k.kw + '</div><div class="ks">'
+        + esc(k.ks) + (k.ks2 ? '<br>' + esc(k.ks2) : '') + '</div></div>';
+    });
     teile.push('<section class="seite deck">'
       + '<div class="bild"><div class="links">'
       + (d.logo && d.logo.b64 ? '<div class="logo"><img src="' + d.logo.b64 + '" alt=""></div>' : '<div class="logo" style="font:600 12pt Space Grotesk,sans-serif;color:#111">' + esc(b.company || '') + '</div>')
-      + '<div class="lk">Marktbericht<b>' + esc(r.gemeinde || r.city || '') + '</b></div></div>'
+      + '<div class="lk">Marktbericht<b>' + esc(B.kopf.gemeinde) + '</b></div></div>'
       + '<div class="rechts">' + (titelbild ? '<img src="' + titelbild + '" alt="' + (istKarte ? 'Karte' : 'Objektfoto') + '">' : '')
       + (titelbild && istKarte ? '<span class="osm">' + esc(OSM_VERMERK) + '</span>' : '') + '</div></div>'
-      + '<div class="inhalt"><div class="eyebrow">' + (stufe >= 3 ? 'Marktbericht · Wertermittlung mit Herleitung' : 'Marktbericht · Marktpreisindikation, Lage und Markt') + '</div>'
-      + '<h1>' + esc(r.address || '') + '</h1><div class="adr">' + esc(art) + (istZahl(r.living_area) ? ' · ' + zahl(r.living_area, 0) + ' m² Wohnfläche' : '')
-      + (istZahl(r.build_year) ? ' · Baujahr ' + jahr(r.build_year) : '') + (istZahl(r.plot_area) ? ' · Grundstück ' + zahl(r.plot_area, 0) + ' m²' : '') + '</div>'
+      + '<div class="inhalt"><div class="eyebrow">' + B.kopf.eyebrow + '</div>'
+      + '<h1>' + esc(B.kopf.adresse) + '</h1><div class="adr">' + esc(B.kopf.zeile) + '</div>'
       + '<div class="kpis" style="grid-template-columns:repeat(' + kpis.length + ',1fr)">' + kpis.join('') + '</div>'
-      + '<div class="meta"><div><b>' + (stufe >= 3 ? 'Wertermittlungsstichtag' : 'Stichtag') + '</b>' + esc(datum(stichtag)) + '</div><div><b>Grundlage</b>' + (stufe >= 3 ? 'ImmoWertV 2021' : 'Angebotsdaten und amtliche Statistik') + '</div><div><b>Bericht</b>Nr. ' + esc(d.id) + ' · Stufe ' + stufe + '</div></div>'
+      + '<div class="meta">' + B.kopf.meta.map(function (m) { return '<div><b>' + m[0] + '</b>' + esc(m[1]) + '</div>'; }).join('') + '</div>'
       + '%%INHALT%%</div>'
       + '<div class="abs"><div><strong>' + esc(b.company || '') + '</strong>' + (b.name && b.name !== b.company ? '<br>' + esc(b.name) : '')
       + '<br>' + esc([b.address, ((b.plz || '') + ' ' + (b.city || '')).trim()].filter(Boolean).join(', '))
       + '<br>' + esc([b.phone, b.email].filter(Boolean).join(' · ')) + '</div>'
-      + '<div style="text-align:right">' + (stufe >= 3 ? 'Indikative Wertermittlung,' : 'Indikative Marktpreiseinschätzung,') + '<br>kein Gutachten nach § 194 BauGB</div></div></section>');
+      + '<div style="text-align:right">' + B.kopf.hinweis.replace(', kein', ',<br>kein') + '</div></div></section>');
 
     /* 2 · Ergebnis */
-    /* v3178 · je Verfahren der Preis je m² Wohnfläche; bei der Marktpreisindikation dazu Spanne und
-       Angebotsabschlag (Marcel 04.11.2026) */
-    var wflQm = istZahl(r.living_area) && Number(r.living_area) > 0 ? Number(r.living_area) : null;
-    var kacheln = v.liste.map(function (x) {
-      var qm = wflQm ? '<div class="qm num">' + zahl(Number(x.wert) / wflQm, 0) + ' €/m²</div>' : '';
-      var zus = '';
-      if (x.id === 'angebote') {
-        if (istZahl(x.low) && istZahl(x.high)) zus += '<div class="zus">Spanne ' + eur(x.low) + ' bis ' + eur(x.high)
-          + (wflQm ? ' · ' + zahl(x.low / wflQm, 0) + '–' + zahl(x.high / wflQm, 0) + ' €/m²' : '') + '</div>';
-        var ab = x.abschlag;
-        if (ab && istZahl(ab.pct)) zus += '<div class="zus">Angebotsabschlag ' + zahl(ab.pct, 1) + ' %'
-          + (ab.roh && istZahl(ab.roh.estimated) ? ' auf ' + eur(ab.roh.estimated) + ' (Angebotsniveau)' : '')
-          + (ab.herkunft ? ' · ' + esc(ab.herkunft) : '') + '</div>';
-      }
-      return '<div class="' + (x.fuehrend ? 'f' : '') + '"><div class="t">' + esc(x.name) + ' · ' + esc(x.recht) + '</div><div class="v">' + eur(x.wert) + '</div>'
-        + qm + zus + '<span class="tag' + (x.fuehrend ? ' g' : '') + '">' + (x.fuehrend ? 'führend' : esc(x.tag)) + '</span></div>';
-    }).join('');
-    /* v3178 · Mieten je m²: Ist, im Ertragswert angesetzt, Band der Marktüblichkeit, Angebote, Zensus */
-    var ewM = c.ertragswert || {}, band = ewM.miete_band || {}, rm = p.rent || {}, zm = p.zensus || {};
-    var mieten = [
-      ['Ist-Miete laut Objekt', ewM.miete_ist_qm != null ? ewM.miete_ist_qm : band.ist_qm, 'eigene Angabe'],
-      ['Im Ertragswert angesetzt', ewM.miete_qm, ewM.miete_modellkonform_grund || (ewM.miete_herkunft && ewM.miete_herkunft.vergleich ? 'marktüblich erzielbar' : 'marktüblich erzielbar')],
-      ['Band der Marktüblichkeit', istZahl(band.unten_qm) && istZahl(band.oben_qm) ? null : undefined, istZahl(band.unten_qm) ? zahl(band.unten_qm, 2) + ' bis ' + zahl(band.oben_qm, 2) + ' €/m² (± ' + zahl(band.band_pct, 0) + ' %)' : ''],
-      ['Angebotsmieten (Median)', rm.median_per_sqm, istZahl(rm.q25_per_sqm) ? 'Quartile ' + zahl(rm.q25_per_sqm, 2) + ' bis ' + zahl(rm.q75_per_sqm, 2) + ' €/m², ' + zahl(rm.sample_size, 0) + ' Angebote' : ''],
-      ['Bestandsmiete Zensus 2022', zm.nettokaltmiete_qm, zm.available ? 'Gemeinde/Kreis, Stichtag Zensus' : ''],
-      /* D10 · Prüfbericht D9 Befund 1: endet der Mietspiegel vor der Wohnung, steht das im Bericht */
-      ['Mietspiegel', (c.mietspiegel_ende || band.mietspiegel_ende || ewM.mietspiegel_ende) ? null : undefined, c.mietspiegel_ende || band.mietspiegel_ende || ewM.mietspiegel_ende || '']
-    ].filter(function (z) { return istZahl(z[1]) || (z[1] === null && z[2]); });
-    var mietTab = mieten.length ? '<div class="block"><h3>Mieten je m² Wohnfläche</h3><table><tbody>' + mieten.map(function (z) {
-      return '<tr><td>' + esc(z[0]) + '</td><td class="r num">' + (istZahl(z[1]) ? zahl(z[1], 2) + ' €/m²' : '') + '</td><td class="q">' + esc(String(z[2] || '').slice(0, 200)) + '</td></tr>';
-    }).join('') + '</tbody></table></div>' : '';
-    void kacheln;
-    teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + ergName + ' ' + eur(ergebnis) + '</h2>'
-      + (ergVoll != null ? '<p class="sub">Bei Volleigentum ' + eur(ergVoll) + ', Abschlag nach § 50 ImmoWertV ' + eur(_ebE.abschlag) + (istZahl(_ebE.abschlagPct) ? ' (' + zahl(_ebE.abschlagPct, 1) + ' %)' : '') + '. Der Rechenweg steht im Abschnitt Rechenwege.</p>' : '')
-      + '<p class="sub">' + (istZahl(ergebnis) && wflQm ? zahl(Number(ergebnis) / wflQm, 0) + ' €/m² Wohnfläche' : '')
-      + (p.sale && istZahl(p.sale.sample_size) ? (wflQm ? ' · ' : '') + zahl(p.sale.sample_size, 0) + ' Vergleichsangebote' : '') + (v.fuehrend ? '' : ' · ' + esc(v.grund)) + '</p>'
-      + fuehrendBox(v) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(v.liste, r.purchase_price) + '<h3>Die Verfahren</h3>' + verfahrenBalken(v, wflQm)
-      + (d.md ? '<h3>Einschätzung</h3>' + zusammenfassung(d.md) : '')));
+    teile.push(seite(d, 'Ergebnis', ab('Ergebnis') + '<h2>' + e.name + ' ' + eur(e.wert) + '</h2>'
+      + (B.erbbauSub ? '<p class="sub">' + B.erbbauSub + '</p>' : '')
+      + '<p class="sub">' + esc(B.ergebnisSub) + '</p>'
+      + fuehrendBox(B.fuehrend) + ergZusatz() + '<h3>Wertspanne</h3>' + spanneBand(B.spanne) + '<h3>Die Verfahren</h3>' + verfahrenBalken(B.balken)
+      + (d.md ? '<h3>Einschätzung</h3>' + zusammenfassung(B.einschaetzung) : '')));
 
-    /* v5400d1 · was das bisherige PDF auf der Ergebnisseite zeigte und hier fehlte (gestaltung-nimmt-funktion-mit):
-       Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
-    function appScore() {
-      var hat = false;
-      try {   /* wie die Kopfzeile (calc.js): Investor-Score nur bei vollem Merkmal, Free hat 'demo' */
-        var pr = window.DealPilotConfig && DealPilotConfig.pricing;
-        hat = !!(pr && (typeof pr.hasFullFeature === 'function' ? pr.hasFullFeature('deal_score_v2') : pr.hasFeature('deal_score_v2')));
-      } catch (e) {}
-      if (hat && istZahl(od._ds2_score)) return { score: Math.round(Number(od._ds2_score)), name: 'Investor Deal Score' };
-      if (istZahl(od._dealpilot_score)) return { score: Math.round(Number(od._dealpilot_score)), name: 'DealPilot Score' };
-      return null;   /* kein gespeicherter App-Score (z. B. unter 70 % der Kennzahlen) = keine Zeile, nie der Marktbericht-Score */
-    }
+    /* v5400d1 · Aussagekraft der Indikation, Marktpreisindikation im Erbbaurecht, Deal-Score, Angaben, die geprüft gehören */
     function ergZusatz() {
-      var mvE = (p.valuation && p.valuation.market_value) || {}, out = [];
-      var kv2 = [];
-      if (istZahl(mvE.confidence_pct)) kv2.push(['Aussagekraft der Indikation', (mvE.confidence_label ? mvE.confidence_label + ', ' : '') + zahl(mvE.confidence_pct, 0) + ' %'
-        + (p.sale && istZahl(p.sale.sample_size) ? ' · ' + zahl(p.sale.sample_size, 0) + ' Vergleiche' : '')
-        + (istZahl(mvE.input_filled) && istZahl(mvE.input_total) ? ' · ' + mvE.input_filled + ' von ' + mvE.input_total + ' Objektangaben' : '')]);
-      var em = p.erbbaurecht_mpi;
-      if (em && em.ok && istZahl(em.erbbaurechtswert) && istZahl(mvE.estimated)) kv2.push(['Marktpreisindikation', 'für Volleigentum ' + eur(mvE.estimated) + ', im Erbbaurecht ' + eur(em.erbbaurechtswert) + (em.vorlaeufig ? ' (vorläufig)' : '')]);
-      /* v5820 · der Bericht zeigt den Score der APP, nicht p.deal_score (eigener ScoringService des Marktberichts, seit v3326
-         sonst nirgends mehr gezeigt). Gemessen Testreihe A 03.12.: Bericht 76, App 30 (DealPilot Score) bzw. 49 (Investor).
-         Gespeichert am Objekt beim Speichern (storage.js: _ds2_score / _dealpilot_score), Plan wie die Objektkarte. */
-      var sc = appScore();
-      if (sc) {
-        var wort = ''; try { wort = window.ScoreTier ? ScoreTier.stufe(sc.score).wort : ''; } catch (e) {}
-        kv2.push([sc.name, zahl(sc.score, 0) + ' von 100' + (wort ? ', ' + wort : '')]);
-      }
-      if (kv2.length) out.push('<div class="kv" style="margin-top:4mm">' + kv2.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span></div>'; }).join('') + '</div>');
-      var pl = Array.isArray(p.plausibilitaet) ? p.plausibilitaet.filter(Boolean) : [];
-      if (pl.length) out.push('<div class="hinweis"><b>Angaben, die geprüft gehören</b><br>' + pl.map(function (t, i) { return (i + 1) + '. ' + esc(String(t)); }).join('<br>') + '</div>');
+      var out = [], z = B.zusatz;
+      if (z.kv.length) out.push('<div class="kv" style="margin-top:4mm">' + z.kv.map(function (k) { return '<div><span>' + esc(k[0]) + '</span><span>' + esc(k[1]) + '</span></div>'; }).join('') + '</div>');
+      if (z.pruefen.length) out.push('<div class="hinweis"><b>Angaben, die geprüft gehören</b><br>' + z.pruefen.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('<br>') + '</div>');
       return out.join('');
     }
 
     /* 3 · Objekt */
-    var kv = [
-      ['Objektart', art], ['Baujahr', jahr(r.build_year)], ['Wohnfläche', istZahl(r.living_area) ? zahl(r.living_area, 0) + ' m²' : '–'],
-      ['Grundstück', istZahl(r.plot_area) ? zahl(r.plot_area, 0) + ' m²' : '–'], ['Einheiten', istZahl(r.units) ? zahl(r.units, 0) : '–'],
-      ['Zimmer', istZahl(r.rooms) ? zahl(r.rooms, 0) : (istZahl(od.zimmer) ? zahl(od.zimmer, 0) : '–')],
-      ['Zustand', r.condition || od.ds2_zustand || '–'], ['Ausstattung', r.quality || '–'],
-      ['Modernisierungspunkte', istZahl(r.mod_punkte) ? zahl(r.mod_punkte, 0) + ' (Anlage 2 ImmoWertV)' : 'keine Angabe'],
-      ['Garagen / Stellplätze', istZahl(r.garages) ? zahl(r.garages, 0) : (od.garagen || '–')]
-    ].map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span></div>'; }).join('');
+    var kv = B.objekt.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span></div>'; }).join('');
     var gal = d.fotos.slice(1, 4).map(function (f) { return '<img src="' + f + '" alt="">'; }).join('');
+    var mietTab = B.mieten.length ? '<div class="block"><h3>Mieten je m² Wohnfläche</h3><table><tbody>' + B.mieten.map(function (z) {
+      return '<tr><td>' + esc(z.art) + '</td><td class="r num">' + z.text + '</td><td class="q">' + esc(z.hinweis) + '</td></tr>';
+    }).join('') + '</tbody></table></div>' : '';
     teile.push(seite(d, 'Objekt', ab('Das Objekt') + '<h2>Das Objekt</h2><p class="sub">Angaben zum Objekt, wie sie dem Bericht zugrunde liegen.</p>'
       + '<div class="kv">' + kv + '</div>'
       + (gal ? '<h3>Objektfotos</h3><div class="fotos">' + gal + '</div>' : '')
@@ -910,205 +699,98 @@
       + mietTab));
 
     /* 4 · Lage */
-    var mk = (p.makro_kennzahlen && p.makro_kennzahlen.werte) || [];
-    var makro = mk.slice(0, 8).map(function (w) {
-      return '<tr><td>' + esc(w.label) + '</td><td>' + esc(w.gebiet || '') + '</td><td class="r num">'
-        + (istZahl(w.wert) ? (w.vorzeichen && Number(w.wert) > 0 ? '+' : '') + zahl(w.wert, istZahl(w.nachkomma) ? w.nachkomma : 1) : '–') + ' ' + esc(w.einheit || '') + '</td><td class="q">' + esc(w.jahr ? 'Stand ' + w.jahr : '') + '</td></tr>';
+    var L = B.lage;
+    var makro = L.makro.map(function (w) {
+      return '<tr><td>' + esc(w.kennzahl) + '</td><td>' + esc(w.gebiet) + '</td><td class="r num">' + esc(w.wert) + '</td><td class="q">' + esc(w.stand) + '</td></tr>';
     }).join('');
-    var z = p.zensus || {};
-    var regionTabL = (mk.length ? '<div class="block"><h3>Region</h3><table><thead><tr><th>Kennzahl</th><th>Gebiet</th><th class="r">Wert</th><th></th></tr></thead><tbody>' + makro + '</tbody></table>'
-      + ((p.zensus || {}).available ? '<p class="det" style="margin-top:2mm">Zensus 2022 (' + esc((p.zensus.gemeinde && p.zensus.gemeinde.name) || p.zensus.kreis_name || '') + '): Leerstandsquote ' + zahl(p.zensus.leerstandsquote, 1) + ' %, Eigentümerquote ' + zahl(p.zensus.eigentuemerquote, 1) + ' %.</p>' : '') + '</div>' : '');
+    var regionTabL = (L.makro.length ? '<div class="block"><h3>Region</h3><table><thead><tr><th>Kennzahl</th><th>Gebiet</th><th class="r">Wert</th><th></th></tr></thead><tbody>' + makro + '</tbody></table>'
+      + (L.zensus ? '<p class="det" style="margin-top:2mm">' + esc(L.zensus) + '</p>' : '') + '</div>' : '');
     teile.push(seite(d, 'Lage', ab('Lage') + '<h2>Lage</h2>'
-      + '<p class="sub">' + esc([r.ortsteil, r.gemeinde].filter(Boolean).join(', ')) + (p.assessment ? ' · Mikrolage ' + esc(p.assessment.mikrolage || '–') + ', Makrolage ' + esc(p.assessment.makrolage || '–') : '') + '</p>'
+      + '<p class="sub">' + esc(L.sub) + '</p>'
       + (d.karteNah ? '<img class="karte gross" src="' + d.karteNah + '" alt="Karte Umgebung">' : '') + (d.karteFern ? '<img class="karte gross" src="' + d.karteFern + '" alt="Karte Region">' : '')
       + zonenTabelle(d.brwZonen)
-      + '<h3>Mikrolage' + (p.micro && istZahl(p.micro.score) ? ' · ' + zahl(p.micro.score, 0) + ' von 100' : '') + '</h3>' + mikrolage(p.micro) + umgebung(p.micro) + regionTabL));
-    /* v3178c · Region und Bewertung gehoeren zur Seite Markt & Region (sonst lief Lage ueber) */
-    var regionHtml = bewertung(p.assessment);
-    var regionTab = (makro ? '<div class="block"><h3>Region</h3><table><thead><tr><th>Kennzahl</th><th>Gebiet</th><th class="r">Wert</th><th></th></tr></thead><tbody>' + makro + '</tbody></table>'
-      + (z.available ? '<p class="det" style="margin-top:2mm">Zensus 2022 (' + esc((z.gemeinde && z.gemeinde.name) || z.kreis_name || '') + '): Leerstandsquote ' + zahl(z.leerstandsquote, 1) + ' %, Eigentümerquote ' + zahl(z.eigentuemerquote, 1) + ' %.</p>' : '') + '</div>' : '');
+      + '<h3>Mikrolage' + (L.mikroPunkte != null ? ' · ' + L.mikroPunkte + ' von 100' : '') + '</h3>' + mikrolage(L.mikro) + umgebung(L.umgebung) + regionTabL));
 
     /* 5 · Markt */
-    var s = p.sale || {}, m = p.rent || {};
+    var M = B.markt;
     var markt = '<table><thead><tr><th></th><th class="r">Unteres Quartil</th><th class="r">Median</th><th class="r">Oberes Quartil</th><th class="r">Angebote</th></tr></thead><tbody>'
-      + (istZahl(s.median_per_sqm) ? '<tr><td>Kaufpreise €/m²</td><td class="r num">' + zahl(s.q25_per_sqm, 0) + '</td><td class="r num">' + zahl(s.median_per_sqm, 0) + '</td><td class="r num">' + zahl(s.q75_per_sqm, 0) + '</td><td class="r num">' + zahl(s.sample_size, 0) + '</td></tr>' : '')
-      + (istZahl(m.median_per_sqm) ? '<tr><td>Mieten €/m²</td><td class="r num">' + zahl(m.q25_per_sqm, 2) + '</td><td class="r num">' + zahl(m.median_per_sqm, 2) + '</td><td class="r num">' + zahl(m.q75_per_sqm, 2) + '</td><td class="r num">' + zahl(m.sample_size, 0) + '</td></tr>' : '')
+      + M.quartile.map(function (q) { return '<tr><td>' + q[0] + '</td><td class="r num">' + q[1] + '</td><td class="r num">' + q[2] + '</td><td class="r num">' + q[3] + '</td><td class="r num">' + q[4] + '</td></tr>'; }).join('')
       + '</tbody></table>';
-    var mv = (p.valuation && p.valuation.market_value) || {};
     teile.push(seite(d, 'Markt', ab('Markt') + '<h2>Markt</h2>'
-      + '<p class="sub">Aktueller Marktdurchschnitt vergleichbarer Angebote im Umkreis von ' + zahl((s.used_radius_m || 0) / 1000, 0) + ' km. Angebotspreise sind keine Kaufpreise, sie werden um den Angebotsabschlag bereinigt.</p>'
+      + '<p class="sub">' + M.sub + '</p>'
       + markt
-      + '<div class="kv" style="margin-top:4mm">'
-      + '<div><span>Preisentwicklung</span><span class="num">' + (istZahl(p.price_trend_pct) ? (p.price_trend_pct > 0 ? '+' : '') + zahl(p.price_trend_pct, 1) + ' %' : '–') + '</span></div>'
-      + '<div><span>Mietentwicklung</span><span class="num">' + (istZahl(p.rent_trend_pct) ? (p.rent_trend_pct > 0 ? '+' : '') + zahl(p.rent_trend_pct, 1) + ' %' : '–') + '</span></div>'
-      + '<div><span>Vermarktungsdauer</span><span class="num">' + (p.market_dynamics && istZahl(p.market_dynamics.days_on_market) ? zahl(p.market_dynamics.days_on_market, 0) + ' Tage' : '–') + '</span></div>'
-      + '<div><span>Marktpreisindikation</span><span class="num">' + eur(mv.estimated) + (istZahl(mv.low) ? ' (' + eur(mv.low) + ' bis ' + eur(mv.high) + ')' : '') + '</span></div></div>'
-      + ((p.valuation && p.valuation.notes || []).length ? '<p class="det" style="margin-top:3mm">' + esc(p.valuation.notes.join(' ')) + '</p>' : '')
-      + kennzahlen(p, r) + marktentwicklung(p.market_history) + regionHtml));
-    var vgl = vergleichsangebote(p);
-    void regionTab;
+      + '<div class="kv" style="margin-top:4mm">' + M.entwicklung.map(function (k) { return '<div><span>' + k[0] + '</span><span class="num">' + k[1] + '</span></div>'; }).join('') + '</div>'
+      + (M.notes ? '<p class="det" style="margin-top:3mm">' + esc(M.notes) + '</p>' : '')
+      + kennzahlen(M.kennzahlen) + marktentwicklung(M.verlaeufe) + bewertung(L.bewertung)));
+    var vgl = vergleichsangebote(M.vergleich);
     if (vgl) teile.push(seite(d, 'Vergleichsangebote', ab('Vergleichsangebote') + '<h2>Vergleichsangebote</h2><p class="sub">Vergleichbare Angebote im Umkreis, nach Entfernung.</p>' + vgl));
 
-    /* 6 · Bodenwert + Sachwert */
-    var bw = c.bodenwert || {}, sw = c.sachwert || {}, lv = p.land_value || {};
-    var bwRows = (bw.schritte || []).map(function (x) { return { pos: x.pos, detail: x.detail, wert: x.wert }; });
-    if (bwRows.length) bwRows.push({ pos: '= Bodenwert', wert: bw.wert, summe: true });
-    var bwQ = bwRows.map(function (x, i) {
-      return i === 0 ? ('Bodenrichtwert ' + zahl(lv.value_sqm, 0) + ' €/m², ' + (lv.source || '') + (lv.stichtag ? ', Stichtag ' + datum(lv.stichtag) : '') + (lv.license ? ', ' + lv.license : '')) : (i === bwRows.length - 1 ? '§ 40 ImmoWertV' : '');
-    });
-    var swQ = (sw.staffel || []).map(function (x) {
-      var t = String(x.pos || '');
-      if (/Normalherstellungskosten/.test(t)) return 'NHK 2010, Anlage 4 ImmoWertV';
-      if (/Baupreisindex/.test(t)) return (sw.baupreisindex && sw.baupreisindex.text) || 'Statistisches Bundesamt';
-      if (/Alterswertminderung/.test(t)) return '§ 38 ImmoWertV, RND ' + zahl(sw.restnutzungsdauer_jahre, 0) + '/' + zahl(sw.gesamtnutzungsdauer_jahre, 0) + ' J.';
-      if (/Sachwertfaktor/.test(t)) return sw.sachwertfaktor ? (sw.sachwertfaktor.quelle || '') + ' · Stufe ' + (sw.sachwertfaktor.stufe || '') : '';
-      if (/Garage/.test(t)) return 'NHK 2010, Garagen';
-      if (/marktangepasst/.test(t)) return '§ 39 ImmoWertV';
-      return '';
-    });
-    if (bwRows.length || istZahl(sw.value_eur)) {
-      /* v3207 · ohne Sachwert (z. B. Eigentumswohnung) heisst die Seite nur „Bodenwert" */
-      var swTitel = istZahl(sw.value_eur) ? (bwRows.length ? 'Bodenwert und Sachwert' : 'Sachwert') : 'Bodenwert';
-      teile.push(rwTeil(d, swTitel, '<div class="eyebrow">Abschnitt 4</div><h2>' + swTitel + '</h2><p class="sub">Zeile für Zeile, mit der Fundstelle jeder Zahl.</p>'
-        + (bwRows.length ? '<h3>Bodenwert</h3>' + staffelTabelle(bwRows, bwQ) : '')
-        + (istZahl(sw.value_eur) ? '<h3>Sachwert</h3>' + staffelTabelle(sw.staffel, swQ)
-          + (sw.restnutzungsdauer_herkunft && sw.restnutzungsdauer_herkunft.hinweis ? '<p class="det">' + esc(sw.restnutzungsdauer_herkunft.hinweis) + '</p>' : '')
-          + (sw.sachwertfaktor ? '<div class="hinweis">Sachwertfaktor: ' + esc(sw.sachwertfaktor_ausschuss || 'zuständiger Gutachterausschuss') + '. Er ist nach demselben Modell abgeleitet, in dem hier gerechnet wird (NHK 2010, lineare Alterswertminderung, § 10 ImmoWertV).</div>'
-            : '<div class="hinweis">Für diesen Ort liegt kein Sachwertfaktor vor. Ausgewiesen ist der vorläufige Sachwert ohne Marktanpassung, er ist eine Herstellungskostenrechnung, kein Marktwert.</div>') : '')
-        + swfWeg(sw)));
+    /* 6 · Bodenwert + Sachwert, 7 · Vergleichswert, 8 · Ertragswert, 9 · Erbbaurecht: Zeilen des Kerns mit Fundstellen */
+    var RW = B.rechenwege;
+    if (RW.sachwert) {
+      var S = RW.sachwert;
+      rwTeil('<div class="eyebrow">Abschnitt 4</div><h2>' + S.titel + '</h2><p class="sub">Zeile für Zeile, mit der Fundstelle jeder Zahl.</p>'
+        + (S.boden ? '<h3>Bodenwert</h3>' + staffelTabelle(S.boden.zeilen, S.boden.fundstellen) : '')
+        + (S.sach ? '<h3>Sachwert</h3>' + staffelTabelle(S.sach.zeilen, S.sach.fundstellen)
+          + (S.sach.rndHinweis ? '<p class="det">' + esc(S.sach.rndHinweis) + '</p>' : '')
+          + '<div class="hinweis">' + esc(S.sach.faktor) + '</div>' : '')
+        + swfWeg(S.weg));
     }
-
-    /* 7 · Vergleichswert */
-    var irw = c.vergleichswert_irw || {}, rvf = c.register_vergleichsfaktor || {};
-    if (irw.verfuegbar && Array.isArray(irw.rechenweg)) {
-      var irwRows = irw.rechenweg.map(function (x) { return { pos: x.pos, detail: x.detail, wert: x.einheit === '€' ? x.wert : null, faktor: x.faktor }; });
+    if (RW.vergleich && RW.vergleich.art === 'irw') {
       var irwT = '<table class="rt"><thead><tr><th>Position</th><th>Merkmal</th><th class="r">Faktor / Wert</th></tr></thead><tbody>'
-        + irw.rechenweg.map(function (x, i) {
-          var ende = i === irw.rechenweg.length - 1;
-          var w = istZahl(x.faktor) ? zahl(x.faktor, 3) : (istZahl(x.wert) ? (x.einheit === '€/m²' ? zahl(x.wert, 2) + ' €/m²' : eur(x.wert)) : (istZahl(x.zuschlag_prozent) ? zahl(x.zuschlag_prozent, 1) + ' %' : ''));
-          return '<tr class="' + (ende ? 'ende' : /^=/.test(x.pos) ? 'summe' : '') + '"><td>' + esc(x.pos) + '</td><td class="q">' + esc(x.detail || '') + '</td><td class="r num">' + w + '</td></tr>';
+        + RW.vergleich.zeilen.map(function (x) {
+          return '<tr class="' + x.klasse + '"><td>' + esc(x.pos) + '</td><td class="q">' + esc(x.detail) + '</td><td class="r num">' + x.wert + '</td></tr>';
         }).join('') + '</tbody></table>';
-      teile.push(rwTeil(d, 'Vergleichswert', '<div class="eyebrow">Abschnitt 5</div><h2>Vergleichswert</h2><p class="sub">Immobilienrichtwert des Gutachterausschusses, umgerechnet nach seinen Koeffizienten.</p>'
-        + irwT + (irw.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')
-        + (irw.quellennachweis ? '<p class="det">' + esc(irw.quellennachweis) + '</p>' : '')));
-      void irwRows;
-    } else if (rvf.verfuegbar && rvf.rechenweg) {
-      teile.push(rwTeil(d, 'Vergleichswert', '<div class="eyebrow">Abschnitt 5</div><h2>Vergleichswert</h2><p>' + esc(rvf.rechenweg) + '</p><p class="det">' + esc(rvf.quelle || rvf.hinweis || '') + '</p>'));
+      rwTeil('<div class="eyebrow">Abschnitt 5</div><h2>Vergleichswert</h2><p class="sub">Immobilienrichtwert des Gutachterausschusses, umgerechnet nach seinen Koeffizienten.</p>'
+        + irwT + RW.vergleich.hinweise.map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')
+        + (RW.vergleich.quelle ? '<p class="det">' + esc(RW.vergleich.quelle) + '</p>' : ''));
+    } else if (RW.vergleich) {
+      rwTeil('<div class="eyebrow">Abschnitt 5</div><h2>Vergleichswert</h2><p>' + esc(RW.vergleich.text) + '</p><p class="det">' + esc(RW.vergleich.quelle) + '</p>');
     }
-
-    /* 8 · Ertragswert */
-    var ew = c.ertragswert || {};
-    if (istZahl(ew.value_eur) && Array.isArray(ew.staffel)) {
-      var ewQ = ew.staffel.map(function (x) {
-        var t = String(x.pos || '');
-        if (/^Rohertrag/.test(t)) return (/Ist-Miete/.test(t) ? 'Ist-Miete, nach dem Modell des Ausschusses marktüblich' : 'marktüblich erzielbar') + (istZahl(ew.miete_qm) ? ', ' + zahl(ew.miete_qm, 2) + ' €/m²' : '');
-        if (/Bewirtschaftungskosten \(/.test(t)) return 'Anlage 3 ImmoWertV bzw. Modell des Ausschusses';
-        if (/Bodenwertverzinsung/.test(t)) return 'Liegenschaftszins ' + zahl(ew.liegenschaftszins_pct, 2) + ' %, Stufe ' + (ew.liegenschaftszins_stufe || '–');
-        if (/Barwertfaktor/.test(t)) return '§ 34 ImmoWertV, RND ' + zahl(ew.restnutzungsdauer_jahre, 1) + ' J.';
-        if (/Ertragswert$|vorläufiger Ertragswert/.test(t)) return '§ 28 ImmoWertV';
-        return '';
-      });
-      teile.push(rwTeil(d, 'Ertragswert', '<div class="eyebrow">Abschnitt 6</div><h2>Ertragswert</h2><p class="sub">Allgemeines Ertragswertverfahren. Liegenschaftszins: ' + esc(ew.liegenschaftszins_quelle || '–') + '.</p>'
-        + staffelTabelle(ew.staffel, ewQ) + lzsBlock(ew)));
+    if (RW.ertrag) {
+      var zins = RW.ertrag.zins.map(function (t) { return '<p class="det">' + (t.fett ? '<b>' + esc(t.fett) + '</b>' : '') + esc(t.text) + '</p>'; }).join('');
+      rwTeil('<div class="eyebrow">Abschnitt 6</div><h2>Ertragswert</h2><p class="sub">Allgemeines Ertragswertverfahren. Liegenschaftszins: ' + esc(RW.ertrag.quelle) + '.</p>'
+        + staffelTabelle(RW.ertrag.zeilen, RW.ertrag.fundstellen) + (zins ? '<div class="block">' + zins + '</div>' : ''));
     }
-    /* v5400d1 · Liegenschaftszins mit Belastbarkeit, Modellprüfung und Empfindlichkeit wie im bisherigen PDF */
-    function lzsBlock(e) {
-      var t = [];
-      if (istZahl(e.liegenschaftszins_pct)) t.push('<p class="det"><b>Liegenschaftszinssatz ' + zahl(e.liegenschaftszins_pct, 2) + ' %</b>' + (e.liegenschaftszins_quelle ? ', ' + esc(e.liegenschaftszins_quelle) : '') + '</p>');
-      if (e.belastbarkeit && istZahl(e.belastbarkeit.pct)) t.push('<p class="det">Belastbarkeit ' + zahl(e.belastbarkeit.pct, 0) + ' %' + (e.belastbarkeit.label ? ' (' + esc(e.belastbarkeit.label) + ')' : '')
-        + (Array.isArray(e.belastbarkeit.abzuege) && e.belastbarkeit.abzuege.length ? ': ' + esc(e.belastbarkeit.abzuege.join(', ')) : '') + '</p>');
-      var mp = e.modellpruefung;
-      if (mp && mp.geprueft && Array.isArray(mp.abweichend) && mp.abweichend.length && mp.text) t.push('<p class="det"><b>Modellprüfung des Liegenschaftszinses.</b> ' + esc(mp.text) + ' Der Ertragswert ist unverändert.</p>');
-      var sv = e.sensitivitaet && e.sensitivitaet.lzs_plus_05;
-      if (sv && istZahl(sv.wert)) t.push('<p class="det">Ein halber Zinspunkt mehr (' + zahl(sv.lzs_pct, 2) + ' %) ergibt ' + eur(sv.wert) + (istZahl(sv.abweichung_pct) ? ', das sind ' + zahl(sv.abweichung_pct, 1) + ' %' : '') + '.</p>');
-      return t.length ? '<div class="block">' + t.join('') + '</div>' : '';
-    }
-
-    /* 9 · Erbbaurecht */
-    var eb = (c && c.erbbaurecht) || p.erbbaurecht;   /* v5340e4 · am fuehrenden Verfahren, sonst die erste Rechnung */
-    /* v5300h2 · vorläufig ohne Bodenwert, wenn Erbbauzins oder Restlaufzeit fehlen (lib/erbbaurecht.js) */
-    var EB_BASIS = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', marktpreisindikation: 'Marktpreisindikation' };
     /* v5320e3 · Begriff: am Bildschirm als Tooltip, gedruckt als Satz unter der Überschrift */
     var EB_TIP = 'Erbbaurecht, umgangssprachlich Erbpacht. Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.';
     var EB_BEGRIFF = '<span title="' + EB_TIP + '" style="border-bottom:1px dotted currentColor;cursor:help">Erbbaurecht</span>';
     var EB_SATZ = '<p class="sub">Erbbaurecht (umgangssprachlich Erbpacht): Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.</p>';
-    /* v5340e4 · Rechenweg Zeile für Zeile (lib/erbbaurecht.js rechenweg), Marcel 30.11.2026: „wird die Rechnung im Bericht dann angegeben?“ */
-    var ebRw = eb && eb.ok && eb.rechenweg && Array.isArray(eb.rechenweg.zeilen) ? eb.rechenweg.zeilen : null;
-    if (ebRw) {
-      var ebSt = ebRw.map(function (z) {
-        var t = String(z.text || ''), i = t.indexOf(': ');
-        var kopf = i > 0 ? t.slice(0, i) : t, rest = i > 0 ? t.slice(i + 2) : '';
-        if (z.einheit === 'eur_jahr' && !/je Jahr\s*$/.test(kopf)) kopf += ' je Jahr';   /* v5370f6 · stand „Vorteil je Jahr je Jahr“ */
-        var op = z.art === 'minus' ? '− ' : z.art === 'plus' ? '+ ' : z.art === 'ergebnis' ? '= ' : '';
-        return { pos: op + kopf, detail: rest || null, wert: z.einheit === 'eur' || z.einheit === 'eur_jahr' ? z.betrag : null, faktor: z.einheit === 'faktor' ? z.betrag : null };
-      });
-      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + (eb.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
+    var EBR = RW.erbbau;
+    var ebHinw = EBR ? EBR.hinweise.map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('') : '';
+    var ebKv = function (kv) { return '<div class="kv">' + kv.map(function (z) { return '<div><span>' + esc(z[0]) + '</span><span class="num">' + (z[2] ? '<b>' + z[1] + '</b>' : z[1]) + '</span></div>'; }).join('') + '</div>'; };
+    if (EBR && EBR.art === 'rechenweg') {
+      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + (EBR.vorlaeufig ? ', vorläufig' : '') + '</h2>' + EB_SATZ
         + '<p class="sub">Rechenweg nach § 50 ImmoWertV und ImmoWertA 50.</p>'
-        + staffelTabelle(ebSt)
-        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')));
-    } else if (eb && eb.ok && eb.vorlaeufig) {
-      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ
-        + '<div class="kv"><div><span>Wert bei Volleigentum (' + esc(EB_BASIS[eb.basis] || 'Marktpreisindikation') + ')</span><span class="num">' + eur(eb.volleigentum_eur) + '</span></div>'
-        + '<div><span>Bodenwert, nicht enthalten</span><span class="num">' + eur(eb.teile && eb.teile.bodenwert) + '</span></div>'
-        + '<div><span>Wert des Erbbaurechts, vorläufig</span><span class="num"><b>' + eur(eb.erbbaurechtswert) + '</b></span></div></div>'
-        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')));
-    } else if (eb && eb.ok) {
-      teile.push(rwTeil(d, 'Erbbaurecht', '<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ
-        + '<div class="kv"><div><span>Wert bei Volleigentum</span><span class="num">' + eur(eb.volleigentum_eur != null ? eb.volleigentum_eur : (eb.teile && eb.teile.gebaeudeanteil || 0) + (eb.teile && eb.teile.bodenwert || 0)) + '</span></div>'
-        + '<div><span>Abschlag nach § 50 ImmoWertV</span><span class="num">' + eur(eb.abschlag) + ' (' + zahl(eb.abschlagPct, 1) + ' %)</span></div>'
-        + '<div><span>Erbbauzins vertraglich</span><span class="num">' + eur(eb.teile && eb.teile.zinsVertragEur) + ' / Jahr</span></div>'
-        + '<div><span>Erbbauzins angemessen</span><span class="num">' + eur(eb.teile && eb.teile.zinsAngemessenEur) + ' / Jahr (' + zahl(eb.annahmen && eb.annahmen.zinssatzAngemessen, 1) + ' %)</span></div>'
-        + '<div><span>Restlaufzeit</span><span class="num">' + zahl(eb.annahmen && eb.annahmen.restlaufzeit, 0) + ' Jahre</span></div>'
-        + '<div><span>Erbbaurechtswert</span><span class="num"><b>' + eur(eb.erbbaurechtswert) + '</b></span></div></div>'
-        + (eb.hinweise || []).map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')
-        + '<p class="det">' + esc(eb.annahmen && eb.annahmen.quelle || '') + '</p>'));
+        + staffelTabelle(EBR.zeilen) + ebHinw);
+    } else if (EBR && EBR.art === 'vorlaeufig') {
+      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw);
+    } else if (EBR) {
+      rwTeil('<div class="eyebrow">Abschnitt 7</div><h2>' + EB_BEGRIFF + '</h2>' + EB_SATZ + ebKv(EBR.kv) + ebHinw
+        + '<p class="det">' + esc(EBR.quelle) + '</p>');
     }
 
     if (rw.length) teile.push(seite(d, 'Rechenwege', ab('Rechenwege') + '<h2>Rechenwege</h2><p class="sub">Jedes Verfahren Zeile für Zeile, mit der Fundstelle jeder Zahl.</p>' + rw.join('')));
 
     /* v3178c · Ausfuehrliche Einschaetzung (KI-Abschnitte B-D, wie der normale Bericht) */
-    var ausf = ausfuehrlich(d.md);
+    var ausf = ausfuehrlich(B.ausfuehrlich);
     if (ausf) teile.push(seite(d, 'Ausführliche Einschätzung', '<span class="dp-ausf-marke"></span>' + ab('Ausführliche Einschätzung') + '<h2>Ausführliche Einschätzung</h2><p class="sub">Text der KI-Auswertung auf Grundlage der Zahlen dieses Berichts. Maßgeblich sind die Rechenwege oben.</p>' + ausf));
 
     /* 10 · Quellen */
-    var q = [];
-    if (lv.source) q.push('Bodenrichtwert: ' + lv.source + (lv.stichtag ? ', Stichtag ' + datum(lv.stichtag) : '') + (lv.quellenvermerk ? ' — ' + lv.quellenvermerk : (lv.license ? ', ' + lv.license : '')));
-    (c.quellen_nachweis || []).forEach(function (x) { q.push((x.kennzahlen ? x.kennzahlen.join(', ') + ': ' : '') + (x.vermerk || '') + (x.url ? ' (' + x.url + ')' : '')); });
-    if (sw.sachwertfaktor && sw.sachwertfaktor.quelle) q.push('Sachwertfaktor: ' + sw.sachwertfaktor.quelle);
-    if (d.brwZonen) q.push('Bodenrichtwertzonen in Karte und Tabelle: Gutachterausschüsse für Grundstückswerte, BORIS-D, dl-de/by-2-0 (bodenrichtwerte-boris.de)');
-    if (d.karteNah || d.karteFern || (!d.fotos[0] && d.karteTitel)) q.push('Kartengrundlage: © OpenStreetMap-Mitwirkende (Open Database License, openstreetmap.org/copyright)');
-    if (irw.quellennachweis) q.push('Immobilienrichtwert: ' + irw.quellennachweis);
-    /* v5090 · Pflichtvermerk des Angebotsdaten-Partners, nur wenn der Bericht seine Daten nutzt */
-    (p.quellen_nachweis_markt || []).forEach(function (x) { if (x && x.vermerk === '© by RealEstatePilot') q.push('Angebotspreise und Angebotsmieten am Markt: ' + x.vermerk); });
-    var mq = p.makro_kennzahlen && p.makro_kennzahlen.quellennachweis;
-    if (mq) q.push('Regionaldaten: ' + (typeof mq === 'object' ? [mq.vermerk, mq.lizenz].filter(Boolean).join(' · ') : mq));
-    if (z.available) q.push('Zensus 2022: Statistische Ämter des Bundes und der Länder' + (z.license ? ', ' + z.license : ''));
-    q.push('Normalherstellungskosten: Anlage 4 ImmoWertV (NHK 2010). Baupreisindex: Statistisches Bundesamt.');
-    q.push('Angebotsdaten: aktueller Marktdurchschnitt vergleichbarer Angebote.');
-    var uniq = q.filter(function (x, i) { return x && q.indexOf(x) === i; });
     teile.push(seite(d, 'Quellen', ab('Quellen und Grundlagen') + '<h2>Quellen und Grundlagen</h2>'
-      + '<ol class="quellen">' + uniq.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'
-      + ((c.notes || []).length ? '<h3>Hinweise zur Rechnung</h3>' + c.notes.map(function (n) { return '<p class="det" style="font-size:7.8pt">' + esc(n) + '</p>'; }).join('') : '')
-      + '<h3>Zu diesem Bericht</h3><p>Die Wertermittlung folgt der Immobilienwertermittlungsverordnung 2021. Sie ist indikativ und ersetzt kein Verkehrswertgutachten nach § 194 BauGB. Grundlage sind die Angaben zum Objekt, eine Besichtigung hat nicht stattgefunden. Jede Zahl stammt aus einer genannten Quelle oder ist als Annahme gekennzeichnet.</p>'
+      + '<ol class="quellen">' + B.quellen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'
+      + (B.hinweiseRechnung.length ? '<h3>Hinweise zur Rechnung</h3>' + B.hinweiseRechnung.map(function (n) { return '<p class="det" style="font-size:7.8pt">' + esc(n) + '</p>'; }).join('') : '')
+      + '<h3>Zu diesem Bericht</h3><p>' + B.zuDiesemBericht + '</p>'
       + '<p class="det">Erstellt am ' + esc(datum(d.erstellt || new Date())) + ' mit DealPilot · Fassung ' + VERSION + '</p>'));
 
     /* v3219 · Marcel 08.11.2026: "keine Semikolons oder Bindestriche, normale Werte, normale Saetze mit Punkt
        und Komma". Gilt fuer jeden Text im Koerper (KI-Text und eigene Saetze), nicht fuer Stil und Attribute.
-       Ein einzelnes "–" als Platzhalter fuer "kein Wert" bleibt. */
-    function satz(t) {
-      return t
-        .replace(/(\d)\s*[–—]\s*(\d)/g, '$1 bis $2')
-        .replace(/(\d\s?(?:€|%|€\/m²|T€|m²))\s*[–—]\s*(\d)/g, '$1 bis $2')
-        .replace(/\s+[–—]\s+/g, ', ')
-        .replace(/\s+-\s+/g, ', ')
-        .replace(/(&[#\w]+;)|;\s*/g, function (m, e) { return e || ', '; })
-        .replace(/,\s*,/g, ',').replace(/,\s*\./g, '.');
-    }
+       Ein einzelnes "–" als Platzhalter fuer "kein Wert" bleibt. Die Regel steht seit v6200 in DpProfiDaten.satz. */
     var toc = '<div class="umf"><div class="umk"><span class="eyebrow">Inhalt</span><span>Stufe ' + stufe + '</span></div><div class="toc2">'
       + inhalt.map(function (t, i) { return '<div class="tz"><span class="tn">' + ('0' + (i + 1)).slice(-2) + '</span><span>' + esc(t) + '</span></div>'; }).join('') + '</div></div>';
     teile[0] = teile[0].replace('%%INHALT%%', toc);
     var fonts = (location && location.origin ? location.origin : '') + '/fonts/dp-fonts.css';
-    var koerper = teile.join('').replace(/>([^<]+)</g, function (m, t) { return '>' + satz(t) + '<'; });
+    var koerper = teile.join('').replace(/>([^<]+)</g, function (m, t) { return '>' + PD.satz(t) + '<'; });
     return '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Marktbericht · ' + esc(r.address || '') + '</title>'
       + '<link rel="stylesheet" href="' + fonts + '"><style>' + CSS + markenGold() + '</style></head><body>' + koerper
       + '<script>' + EINPASSEN + '</scr' + 'ipt></body></html>';

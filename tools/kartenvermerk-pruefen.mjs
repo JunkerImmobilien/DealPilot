@@ -40,7 +40,9 @@ const STELLEN = {
       [/karte\(lat, lon, 12, 1200, 620\)\.then\(function \(k\) \{ return mitOsmVermerk\(k, 1200, 620\)/.test(c), 'Profi: Regionalkarte (Lage) mit Vermerk'],
       [/titelbild && istKarte \? '<span class="osm">' \+ esc\(OSM_VERMERK\)/.test(c), 'Profi: Titelkarte (Deckblatt) mit Vermerk ueber dem Bild (object-fit:cover schneidet einen gemalten ab)'],
       [/\.deck \.bild \.rechts \.osm\{position:absolute/.test(c), 'Profi: Stil des Deckblatt-Vermerks'],
-      [/Kartengrundlage: (\\u00a9|©) OpenStreetMap-Mitwirkende/.test(c), 'Profi: Quellenseite nennt die Kartengrundlage'],
+      /* v6200 · die Quellenzeile steht in der Datenaufbereitung (marktbericht-profi-daten.js quellen()), das PDF sagt mit karten:, ob Karten im Bericht sind */
+      [/Kartengrundlage: (\\u00a9|©) OpenStreetMap-Mitwirkende/.test(c) || (/Kartengrundlage: (\\u00a9|©) OpenStreetMap-Mitwirkende/.test(ohneKommentar(lies('frontend/js/marktbericht-profi-daten.js')))
+        && /karten: !!\(d\.karteNah \|\| d\.karteFern/.test(c)), 'Profi: Quellenseite nennt die Kartengrundlage'],
     ];
   },
   'frontend/marktbericht-app/app.js': (s) => {

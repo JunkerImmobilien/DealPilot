@@ -81,7 +81,11 @@ const VOLL = [ro('mails', { stunden: { type: 'integer' }, nur_unbeantwortet: { t
   wr('mail_entwerfen', { an: { type: 'string' }, betreff: { type: 'string' }, text: { type: 'string' } }),
   wr('entwurf_aendern', { entwurf_id: { type: 'string' }, text: { type: 'string' } }),
   wr('entwurf_senden', { entwurf_id: { type: 'string' }, bestaetigt: { type: 'boolean' } }, { destructiveHint: true }),   /* Hub 0.42.0 */
-  wr('expose_an_dealpilot', { nr: { type: 'integer' } })];
+  wr('expose_an_dealpilot', { nr: { type: 'integer' } }),
+  /* Hub 0.45.0 · Aufnahme und Besprechungsprotokoll */
+  wr('aufnahme_hochladen', {}), ro('aufnahme_text', { id: { type: 'string' } }),
+  wr('protokoll_anlegen', { titel: { type: 'string' }, datum: { type: 'string' }, teilnehmer: { type: 'array', items: { type: 'string' } }, text: { type: 'string' },
+    zusammenfassung: { type: 'string' }, beschluesse: { type: 'array' }, aufgaben: { type: 'array' }, termin_nr: { type: 'integer' }, pipeline_id: { type: 'string' }, bereich: { type: 'string' }, aufnahme_id: { type: 'string' } })];
 const HUB_LISTE = { 'u-pf': VOLL, 'u-alt': VOLL.filter((w) => w.name !== 'expose_an_dealpilot'), 'u-ohne': [ro('tagesliste')] };
 function hubAntwort(sc, isError) { return { content: [{ type: 'text', text: JSON.stringify(sc) }], structuredContent: sc, isError: !!isError }; }
 const ohneText = (m) => { const c = Object.assign({}, m); delete c.text; return c; };
@@ -129,6 +133,17 @@ function hubFuehren(u, name, a) {
       text: 'Akquise-Vorgang angelegt. Quick-Check mit Zielkaufpreis 262.000 Euro.' },
       naechste_aufrufe: [{ zweck: 'als Objekt anlegen', name: 'akquise_anlegen', arguments: { vorgang: 'pl-4711' } },
         { zweck: 'volle Quick-Check-Ansicht in Claude', name: 'quickcheck_auswertung', arguments: { kaufpreis: 289000, wohnflaeche: 72, kaltmiete_monat: 900, ort: 'Musterstadt' } }] } });
+  }
+  /* Hub 0.45.0 · die Aufnahme liegt nur im Hub, das Transkript nennt Teilnehmer mit Klarnamen und Telefon */
+  if (name === 'aufnahme_hochladen') { HUBLOG.push({ werkzeug: name, args: a }); return hubAntwort({ link: 'https://hub.example.test/aufnahme/einmal-abc', gueltig_min: 60, max_mb: 25 }); }
+  if (name === 'aufnahme_text') {
+    HUBLOG.push({ werkzeug: name, args: a });
+    return hubAntwort({ aufnahme: { id: a.id || 'a-1', stand: 'fertig', dauer_min: 42, audio_geloescht: true,
+      transkript: 'Herr Erik Beispiel: Die Heizung ist von 2009. Frau Paula Muster: Rückruf unter 0521 1234567, Mail paula@muster.example.' } });
+  }
+  if (name === 'protokoll_anlegen') {
+    HUBLOG.push({ werkzeug: name, args: JSON.parse(JSON.stringify(a)) });
+    return hubAntwort({ protokoll: { titel: a.titel, pfad: 'Ankauf/Protokolle/2026/' + a.titel + '.md', teilnehmer: a.teilnehmer || [], aufgaben_angelegt: (a.aufgaben || []).length } });
   }
   return hubAntwort({ fehler: 'unbekannt ' + name }, true);
 }
@@ -250,6 +265,30 @@ const rX = await ruf('u-pf', 'hub_antwort_entwerfen', { nr: 2, text: 'Hallo [Nam
 const vorX = HUBLOG.length;
 ok(rX.isError && HUBLOG.length === vorX, 'unbekannter Platzhalter: abgewiesen, Hub nicht gerufen');
 ok((await ruf('u-pf', 'hub_antwort_entwerfen', { nr: 2, text: 'Hallo ' + p3 }, 77)).isError, 'Platzhalter gilt nur für die eigene Verbindung');
+
+/* ── D2 · Hub 0.45.0: Aufnahme und Protokoll. Das Transkript kommt pseudonymisiert bei Claude an (auch in Stufe „dokumente“),
+   beim Protokoll tauschen text, zusammenfassung und teilnehmer zurück wie bei Mail-Entwürfen; mit aufnahme_id holt der Hub den
+   Klartext selbst, DealPilot reicht nur die Kennung durch. */
+console.log('D2 Aufnahme und Protokoll (Hub 0.45.0)');
+for (const st of ['alles', 'dokumente']) {
+  process.env.MCP_SCHWAERZEN = st;
+  const rT = await ruf('u-pf', 'hub_aufnahme_text', { id: 'a-1' });
+  const t = JSON.stringify(rT);
+  ok(!rT.isError && klar(rT).length === 0 && /\[Name \d+\]/.test(t) && /\[Telefon \d+\]/.test(t) && /Heizung ist von 2009/.test(t) && /audio_geloescht/.test(t),
+    'hub_aufnahme_text (Stufe ' + st + '): Transkript pseudonymisiert in Text und structuredContent, Inhalt bleibt' + (klar(rT).length ? ': ' + klar(rT).join(', ') : ''));
+}
+delete process.env.MCP_SCHWAERZEN;
+const rT2 = sc(await ruf('u-pf', 'hub_aufnahme_text', { id: 'a-1' }));
+const pName = (JSON.stringify(rT2).match(/\[Name \d+\]/) || [])[0];
+const rP = await ruf('u-pf', 'hub_protokoll_anlegen', { titel: 'Besichtigung Musterweg 3', teilnehmer: [pName], text: 'Mit ' + pName + ' die Heizung besprochen.', zusammenfassung: pName + ' schickt Unterlagen.', aufnahme_id: 'a-1', aufgaben: [{ text: 'Unterlagen anfordern' }] });
+const lP = letzter();
+ok(!rP.isError && lP.werkzeug === 'protokoll_anlegen' && pName && lP.args.teilnehmer[0] === 'Erik Beispiel' && lP.args.text === 'Mit Erik Beispiel die Heizung besprochen.' && lP.args.zusammenfassung === 'Erik Beispiel schickt Unterlagen.' && lP.args.aufnahme_id === 'a-1',
+  'hub_protokoll_anlegen: teilnehmer, text und zusammenfassung tauschen zurück (Klarname im Hub), aufnahme_id unverändert');
+ok(klar(rP).length === 0 && /\[Name \d+\]/.test(JSON.stringify(sc(rP))), 'Antwort des Protokolls wieder pseudonymisiert (Teilnehmer als Platzhalter)');
+const rH = await ruf('u-pf', 'hub_aufnahme_hochladen', {});
+ok(!rH.isError && /hub\.example\.test\/aufnahme\/einmal-abc/.test(JSON.stringify(rH)), 'hub_aufnahme_hochladen: Einmal-Link kommt unverändert an');
+const vorP = HUBLOG.length;
+ok((await ruf('u-pf', 'hub_protokoll_anlegen', { titel: 'x', teilnehmer: ['[Name 98]'] })).isError && HUBLOG.length === vorP, 'unbekannter Platzhalter im Protokoll: abgewiesen, Hub nicht gerufen');
 
 /* ── E · ohne Hub ── */
 console.log('E  ohne Verknüpfung');

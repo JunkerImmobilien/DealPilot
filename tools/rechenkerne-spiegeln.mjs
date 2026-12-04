@@ -122,7 +122,10 @@ const KERNE = [
   { datei: 'lage-profil.js', global: 'DealPilotLageProfil' },
   { datei: 'qc-score-weg.js', global: 'DpQcScore' },
   { datei: 'mietpotenzial-kern.js', global: 'DpMietpotenzial' },
-  { datei: 'qc-auswertung.js', global: 'QcAuswertung' }
+  { datei: 'qc-auswertung.js', global: 'QcAuswertung' },
+  /* v6200 · Datenaufbereitung des Profi-Marktberichts (aus marktbericht-profi.js herausgeloest) fuer die Ansicht
+     marktbericht_anzeigen im Claude-Connector: dieselben Zahlen und Texte wie das PDF. Haengt an nichts. */
+  { datei: 'marktbericht-profi-daten.js', global: 'DpProfiDaten' }
 ];
 
 /* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check

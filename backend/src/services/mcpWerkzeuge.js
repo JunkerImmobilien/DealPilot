@@ -211,15 +211,20 @@ async function pdf_erstellen(ctx, a) {
   const pdf = require('./telegramPdfService');
   if (!pdf.verfuegbar()) return { ok: false, kein_dienst: true, hinweis: 'Der PDF-Dienst ist hier nicht eingerichtet. Weg: DealPilot › Aktionen › Export.' };
   let oid = null, reportId = null;
-  if (A.objekt) {
+  /* v6200 · Marktbericht OHNE Objekt (Marktpreisindikation ohne Objekt): nur mit report_id, nur ein Bericht dieses Kontos */
+  const nurBericht = !!(A.bericht && (a.id == null || a.id === '') && a.report_id != null && a.report_id !== '');
+  if (A.objekt && !nurBericht) {
     const o = await _objekt(ctx.userId, a.id);
     if (!o) return { ok: false, gefunden: false, hinweis: 'Für diese Art braucht es die id des Objekts (objekte_liste).' };
     oid = o.id; ctx.merkeObjekt(o.id);
   }
   if (A.bericht) {
     const markt = require('./telegramMarktService');
-    const b = await markt.berichte(ctx.userId, oid);
+    const b = await markt.berichte(ctx.userId, nurBericht ? '' : oid);
     if (!b.ok) return { ok: false, hinweis: 'Die Berichte ließen sich nicht lesen: ' + b.grund };
+    if (nurBericht && !b.berichte.some((y) => String(y.report_id) === String(a.report_id))) {
+      return { ok: false, nicht_gefunden: true, hinweis: 'Diesen Marktbericht gibt es in diesem Konto nicht. Die Nummern nennt marktberichte_liste.' };
+    }
     /* v5940 · /objects/history liefert aufsteigend (ältester zuerst), [length-1] war also der neueste - aber der neueste
        JEDER Stufe, auch eine Stufe-1-Indikation nach der Wertermittlung. Die Wahl trifft jetzt dieselbe Stelle wie in der
        App (marktbericht-profi.js berichtFuer, v5840): neuester Stufe-3-Bericht, sonst neuester ab Stufe 2. Hier wird nur
@@ -714,7 +719,7 @@ const EIGENE = [
     beschreibung: 'Erstellt ein PDF aus DealPilot, dasselbe wie der Export der App, und gibt einen Download-Link (15 Minuten). '
       + 'Arten: investment (Investment Case), bank (Bankfassung), kurz (Kurzfassung), kaufpreisaufteilung, werbungskosten, '
       + 'werbungskosten_anlage_v, marktbericht (Marktbericht des Objekts als Profi-Bericht, mit report_id ein bestimmter, sonst der neueste der '
-      + 'Stufe 3), trackrecord und bankexport (ohne Objekt). Dauert 10 bis 60 Sekunden. Kostet kein Kontingent.',
+      + 'Stufe 3, ohne Objekt nur mit report_id), trackrecord und bankexport (ohne Objekt). Dauert 10 bis 60 Sekunden. Kostet kein Kontingent.',
     parameter: { type: 'object', properties: { art: { type: 'string', enum: Object.keys(PDF_ARTEN) }, id: OBJEKT_ID,
       report_id: { type: ['integer', 'string'], description: 'nur bei art marktbericht: Nummer des Berichts aus objekt_steckbrief (marktberichte)' } },
       required: ['art'], additionalProperties: false } },

@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 110,
- "eintraege": 70,
+ "werkzeuge": 111,
+ "eintraege": 73,
  "rubriken": [
   {
    "id": "ansichten",
@@ -148,7 +148,7 @@ window.DpClaudePilotWissen = {
     "berichte"
    ],
    "frage": "Kann Claude einen vorhandenen Marktbericht anzeigen?",
-   "antwort": "Ja, ohne Kosten und ohne neuen Abruf. Claude zeigt den letzten Marktbericht eines Objekts mit Stufe, Stichtag und dem Wert je Verfahren als Ansicht.",
+   "antwort": "Ja, ohne Kosten und ohne neuen Abruf, im Aufbau und in der Optik des PDFs: Deckblatt mit Verkehrswert bzw. Wertindikation, führendem und stützendem Verfahren, Wertspanne, Lage, Miete mit Band, Rechenwege zum Aufklappen, Markt mit Verläufen, Quellen und dem Text der Auswertung. Es sind dieselben Zahlen wie im PDF. Aus der Ansicht öffnest du das PDF oder den Bericht in DealPilot.",
    "sagen": "Zeig mir den Marktbericht der Lindenallee.",
    "kosten": "",
    "hub": false,
@@ -159,7 +159,27 @@ window.DpClaudePilotWissen = {
    "werkzeuge": [
     "marktbericht_anzeigen"
    ],
-   "worte": "marktbericht anzeigen vorhanden letzter wert verkehrswert ansehen"
+   "worte": "marktbericht anzeigen vorhanden letzter wert verkehrswert ansehen pdf wie pdf darstellen visualisieren"
+  },
+  {
+   "id": "marktbericht_ohne_objekt",
+   "rubriken": [
+    "ansichten",
+    "berichte"
+   ],
+   "frage": "Zeigt Claude auch einen Bericht ohne Objekt an?",
+   "antwort": "Ja. Auch eine Marktpreisindikation, für die du kein Objekt angelegt hast, zeigt Claude als Ansicht wie das PDF. Claude listet dir alle Marktberichte deines Kontos, mit und ohne Objekt, ein Tipp auf einen Bericht öffnet ihn. Du siehst nur deine eigenen Berichte.",
+   "sagen": "Welche Marktberichte habe ich?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "marktberichte_liste"
+   ],
+   "worte": "marktberichte liste alle berichte ohne objekt marktpreisindikation adresse meine berichte"
   },
   {
    "id": "objekte",
@@ -1155,6 +1175,41 @@ window.DpClaudePilotWissen = {
     "hub_expose_an_dealpilot"
    ],
    "worte": "expose mail anhang postfach uebernehmen weiterleiten akquise"
+  },
+  {
+   "id": "hub_protokoll",
+   "rubriken": [
+    "aufgaben"
+   ],
+   "frage": "Kann Claude ein Besprechungsprotokoll schreiben?",
+   "antwort": "Ja, mit verknüpftem Makler-Hub. Du diktierst Claude, was besprochen wurde, Claude legt daraus ein Protokoll mit Teilnehmern, Zusammenfassung, Beschlüssen und Aufgaben an. Der Hub speichert es in deiner Ablage unter Protokolle, die Aufgaben landen als Hub-Aufgaben und am Termin. Namen stehen in Claude nur als Platzhalter, im Protokoll stehen die echten Namen.",
+   "sagen": "Schreib ein Protokoll zur Besichtigung eben: Heizung von 2009, Verkäufer schickt bis Freitag die Nebenkostenabrechnung.",
+   "kosten": "",
+   "hub": true,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [],
+   "worte": "protokoll besprechung diktat diktieren notiz besichtigung beschluss mitschrift aufschreiben"
+  },
+  {
+   "id": "hub_aufnahme",
+   "rubriken": [
+    "aufgaben",
+    "unterlagen"
+   ],
+   "frage": "Kann ich eine Aufnahme meiner Besprechung hochladen?",
+   "antwort": "Ja, mit verknüpftem Makler-Hub. Claude gibt dir einen Link, der 60 Minuten gilt. Dort lädst du die Aufnahme hoch, bis 25 MB, das sind etwa 50 Minuten. Der Hub schreibt sie ab, Claude liest den Text und macht auf Wunsch ein Protokoll daraus. Die Audiodatei wird nach dem Abschreiben gelöscht. Namen im Text sieht Claude nur als Platzhalter.",
+   "sagen": "Ich will eine Aufnahme von meiner Besprechung hochladen.",
+   "kosten": "Das Abschreiben einer Aufnahme kostet wenige Cent je Stunde Aufnahme.",
+   "hub": true,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [],
+   "worte": "aufnahme audio aufnehmen sprachaufnahme transkript abschreiben hochladen besprechung meeting m4a"
   },
   {
    "id": "partner_aufgaben",

@@ -4790,7 +4790,10 @@ async function marktpreis_ohne_objekt_abrufen(ctx) {
       abgerufen_fuer: adr, ohne_objekt: true, zahlen: _berichtZahlen(r),
       report_id: (r && r.report_id) || null, pdf_link: (r && r.report_id) ? markt.berichtPdfLink(r.report_id) : null,
       hinweis: 'Nenne Marktwert-Spanne und die wichtigsten Zahlen aus "zahlen". Sag, dass kein Objekt angelegt '
-             + 'wurde und der Bericht in DealPilot im Verlauf steht; wer weiterrechnen will, legt daraus ein Objekt an.' };
+             + 'wurde und der Bericht in DealPilot im Verlauf steht; wer weiterrechnen will, legt daraus ein Objekt an.'
+             /* v6200 · im Claude-Connector gibt es die Ansicht auch ohne Objekt (marktbericht_anzeigen mit report_id) */
+             + (ctx.kanal === 'mcp' && r && r.report_id ? ' Zeig den Bericht als Ansicht mit marktbericht_anzeigen und dieser report_id (geht auch ohne Objekt).' : ''),
+      ansicht: ctx.kanal === 'mcp' && r && r.report_id ? { werkzeug: 'marktbericht_anzeigen', argumente: { report_id: r.report_id } } : undefined };
   } catch (e) {
     if (typeof ctx.angebotVerbraucht === 'function') await ctx.angebotVerbraucht();
     return { ok: false, fehler: String(e && e.message || e).slice(0, 200), kontingent: !!(e && e.kontingent),

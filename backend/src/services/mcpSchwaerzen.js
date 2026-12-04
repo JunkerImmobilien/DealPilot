@@ -353,7 +353,8 @@ function zuruecktauschen(userId, zugangId, args) {
 const DOKUMENT_WERKZEUGE = { objekt_unterlagen: true, ablage_liste: true, ablage_datei_link: true, steuer_je_jahr: true,
   vivi_belege: true, vivi_vorgaenge: true, anlage_luecken: true, dealpilot_copilot: true,
   dokument_lesen: true, belege_liste: true, steuer_checkliste: true /* v5930 */ };
-const HUB_DOKUMENT = /datei|ablage|dokument|beleg|anhang|unterlage|akte/i;
+/* v6200 · Hub 0.45.0: Aufnahmen und Besprechungsprotokolle (Transkripte) wie Dokumente, also auch in Stufe „dokumente“ */
+const HUB_DOKUMENT = /datei|ablage|dokument|beleg|anhang|unterlage|akte|aufnahme|protokoll|transkript/i;
 
 /** Soll die Ausgabe dieses Werkzeugs pseudonymisiert werden? hub = Werkzeug des Hubs (ohne Vorsilbe). */
 function betroffen(name, hub) {

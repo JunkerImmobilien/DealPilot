@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Marktbericht</title>
+<!-- v6200 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für marktbericht_anzeigen und marktberichte_liste.
+     Marcel 06.12.2026: „Kann der Marktbericht auch visualisiert werden im MCP, dass er so dargestellt wird wie das PDF?“ (gekürzt)
+     Aufbau und Optik des Profi-PDFs (frontend/js/marktbericht-profi.js): Deckblatt (Obsidian, Adresse, Kennzahl-Karten mit Goldkante,
+     Stützend), Ergebnis mit führendem Verfahren, Wertspanne und Verfahrensbalken, Objekt mit Energieskala und Mieten (Band), Lage,
+     Markt mit Quartilen und Verläufen, Rechenwege aufklappbar, ausführliche Einschätzung, Quellen. ALLE Zahlen und Texte kommen
+     fertig aus structuredContent.profi (DpProfiDaten.bericht, dieselbe Aufbereitung wie das PDF), hier wird nur gezeichnet.
+     Keine externen Skripte, Schriften oder Bilder, Texte nie als HTML (esc), SVG ohne var() in Präsentationsattributen
+     (Farben über Klassen). Breite nach der Ansicht (Container-Abfragen), hell und dunkel. -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;
+  --bg:#F4F2EC;--seite:#fff;--tx:#16161A;--tx2:#5F5E66;--linie:#E3E1DA;--soft:#F5F3EE;--gold-l:#f6efd9;--balken:#efece4;--balken2:#d9cfb3;--schatten:0 2px 14px rgba(0,0,0,.08)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--seite:#141311;--tx:#f3efe4;--tx2:#a59d8b;--linie:#2c2924;--soft:#1b1916;--gold-l:#2a2416;--balken:#24211c;--balken2:#5a4e30;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--seite:#141311;--tx:#f3efe4;--tx2:#a59d8b;--linie:#2c2924;--soft:#1b1916;--gold-l:#2a2416;--balken:#24211c;--balken2:#5a4e30;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:12px;width:100%;overflow-x:hidden;container-type:inline-size}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h2{font-size:22px;margin:0 0 6px}h3{font-size:15px;margin:18px 0 8px}h4{font-size:13.5px;margin:10px 0 4px}
+p{margin:0 0 8px}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-lo)}
+:root[data-theme="dark"] .eyebrow{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .eyebrow{color:var(--gold)}}
+.sub{color:var(--tx2);margin:0 0 12px}
+.det{color:var(--tx2);font-size:12px}
+.seite{background:var(--seite);border-radius:10px;box-shadow:var(--schatten);border:1px solid var(--linie);padding:20px 22px;margin:0 0 14px;min-width:0}
+.fuss{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--linie);margin-top:16px;padding-top:6px;font-size:11px;color:var(--tx2)}
+/* Deckblatt */
+.deck{padding:0;overflow:hidden}
+.bild{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr);min-height:200px;background:#050505}
+.links{background:#050505 radial-gradient(ellipse at 20% 0%,rgba(201,168,76,.28),transparent 62%);color:#fff;padding:22px 18px 18px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0}
+.marke{display:inline-flex;align-items:center;gap:8px;font:600 15px "Space Grotesk",Inter,sans-serif;color:#fff}
+.marke i{width:12px;height:12px;border-radius:50%;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);display:inline-block}
+.lk{font:600 10.5px/1.5 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#E8CC7A}
+.lk b{display:block;font:600 17px/1.3 "Space Grotesk",Inter,sans-serif;letter-spacing:0;text-transform:none;color:#fff;margin-top:4px;overflow-wrap:anywhere}
+.rechts{position:relative;overflow:hidden;background:#1b1b1d;min-height:200px}
+.rechts img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.rechts .ohne{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#9a958a;font-size:12px;background:linear-gradient(135deg,#1b1b1d,#262320)}
+.inhalt{padding:18px 22px 6px}
+.inhalt h1{font-size:28px;line-height:1.15;margin:6px 0 4px;overflow-wrap:anywhere}
+.adr{color:var(--tx2);margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 0}
+.kpi{border:1px solid var(--linie);border-top:4px solid var(--gold);border-radius:6px;padding:10px 12px;min-width:0}
+.kpi.hl{background:var(--gold-l)}
+.kpi .kl{font:600 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
+.kpi .kw{font:600 20px/1.25 "JetBrains Mono",monospace;margin-top:4px;overflow-wrap:anywhere}
+.kpi .ks{font-size:12px;color:var(--tx2);margin-top:2px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px;font-size:13px}
+.meta b{display:block;font:400 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);margin-bottom:2px}
+.abs{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 22px 16px;font-size:12px;color:var(--tx2)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+button,.btn{font:600 12.5px Inter,sans-serif;border:1px solid var(--linie);background:var(--seite);color:var(--tx);border-radius:999px;padding:7px 14px;cursor:pointer}
+button.p{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#050505;border-color:transparent}
+button:disabled{opacity:.55;cursor:wait}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:20px;background:var(--gold-l);border-radius:6px;padding:10px 14px;margin:14px 0 4px}
+.toc a{display:flex;gap:8px;padding:4px 0;border-bottom:1px dotted rgba(184,147,47,.5);color:var(--tx);text-decoration:none;font-size:13px;cursor:pointer}
+.toc a span{font:600 11px/1.7 "JetBrains Mono",monospace;color:var(--gold-lo);width:20px}
+/* Führendes Verfahren, Hinweise */
+.fuehrt{border:1px solid var(--linie);border-left:4px solid var(--gold);border-radius:6px;padding:10px 14px;margin:10px 0}
+.fuehrt-k{font:600 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
+.fuehrt-n{font:600 16px/1.35 "Space Grotesk",Inter,sans-serif;margin:2px 0 4px;overflow-wrap:anywhere}
+.hinweis{border-left:4px solid var(--gold);background:var(--gold-l);padding:9px 12px;margin:10px 0;font-size:13px;border-radius:0 6px 6px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:24px}
+.kv div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--linie);padding:6px 0;min-width:0}
+.kv span:first-child{color:var(--tx2)}
+.kv span:last-child{text-align:right;overflow-wrap:anywhere}
+/* Wertspanne (Band), Verfahrensbalken */
+.sp{position:relative;height:64px;margin:34px 6px 0}
+.sp .sb{position:absolute;left:0;right:0;top:22px;height:9px;border-radius:6px;background:var(--balken)}
+.sp .sband{position:absolute;top:19px;height:15px;border-radius:8px;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);opacity:.5}
+.sp .sm{position:absolute;top:15px;width:4px;height:23px;margin-left:-2px;border-radius:2px}
+.sp .sm.k{background:var(--tx)}.sp .sm.f{background:var(--gold)}.sp .sm.n{background:#8a8478}
+.sp .st{position:absolute;top:-28px;transform:translateX(-50%);font-size:11px;color:var(--tx2);text-align:center;line-height:1.2;white-space:nowrap}
+.sp .st b{font:600 11.5px "JetBrains Mono",monospace;color:var(--tx)}
+.sp .st.u{top:42px}
+.spl{display:flex;justify-content:space-between;gap:8px;font:11px "JetBrains Mono",monospace;color:var(--tx2);margin:18px 6px 0;flex-wrap:wrap}
+.vb{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:10px}
+.vb .vn{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.vb .vn i{font-style:normal;color:var(--gold-lo);font-size:11.5px;display:block}
+.vb .vt{position:relative;height:11px;background:var(--balken);border-radius:6px}
+.vb .vf{height:100%;border-radius:6px;background:var(--balken2)}
+.vb .vf.g{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f)}
+.vb .vm{position:absolute;top:-4px;width:2px;height:19px;background:var(--tx)}
+.vb .vw{font:600 13px/1.3 "JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+.vb .vw small{display:block;font-weight:400;font-size:11.5px;color:var(--tx2)}
+/* Tabellen */
+.tw{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);text-align:left;padding:6px 8px;border-bottom:2px solid var(--tx)}
+td{padding:6px 8px;border-bottom:1px solid var(--linie);vertical-align:top;overflow-wrap:anywhere}
+.r{text-align:right}td.num,.r.num{white-space:nowrap}
+td.op{width:18px;color:var(--tx2);font-family:"JetBrains Mono",monospace}
+td.q{color:var(--tx2);font-size:12px;width:34%}
+.fq{display:none;color:var(--tx2);font-size:11.5px}
+tr.summe td{font-weight:600;border-bottom:2px solid var(--tx)}
+tr.ende td{font-weight:600;background:var(--gold-l);border-bottom:0}
+.balken{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;min-width:60px}.balken span{display:block;height:100%;background:var(--gold)}
+/* Energieskala */
+.ek-band{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;height:34px}
+.ek-seg{position:relative;display:flex;align-items:center;justify-content:center;font:600 12px "JetBrains Mono",monospace;color:#fff;border-radius:3px;opacity:.55}
+.ek-seg.an{opacity:1;outline:2px solid var(--tx);outline-offset:1px}
+.ek-skala{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;font:10px "JetBrains Mono",monospace;color:var(--tx2);margin-top:3px}
+/* Mietband, Verläufe */
+.grafik{width:100%;height:auto;display:block;font-family:"JetBrains Mono",ui-monospace,monospace}
+.grafik .g{stroke:var(--linie);stroke-width:.8}.grafik .a{font-size:9.5px;fill:var(--tx2)}.grafik .l{fill:none;stroke:var(--gold);stroke-width:2}
+.grafik .p{fill:var(--seite);stroke:var(--gold);stroke-width:1.4}.grafik .pe{fill:var(--gold)}
+.grafik .bd{fill:var(--gold);opacity:.35}.grafik .ach{fill:var(--balken)}.grafik .ist{fill:var(--tx)}.grafik .ans{fill:var(--gold-lo)}.grafik .t{font-size:10.5px;fill:var(--tx)}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.vl-t{font-size:13px;margin-bottom:4px}
+.zwei .grafik{max-width:520px}
+.bew{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.bew div{border:1px solid var(--linie);border-radius:5px;padding:7px 9px}.bew span{display:block;font-size:11.5px;color:var(--tx2)}.bew b{font:600 14px/1.3 "Space Grotesk",Inter,sans-serif}
+.umg-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.umg b{font-size:13px}.umg b span{font-weight:400;color:var(--tx2)}
+.umg ul{list-style:none;padding:0;margin:4px 0 0;font-size:12.5px}.umg li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--linie);padding:2px 0}
+details.rw{border:1px solid var(--linie);border-radius:8px;margin:10px 0;background:var(--seite)}
+details.rw>summary{cursor:pointer;padding:10px 14px;font:600 14.5px "Space Grotesk",Inter,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.rw>summary::after{content:"+";font:600 16px "JetBrains Mono",monospace;color:var(--gold-lo)}
+details.rw[open]>summary::after{content:"−"}
+details.rw>div{padding:0 14px 12px}
+.md-blk p,.md-blk li{font-size:13.5px}.md-blk ul{padding-left:20px;margin:0 0 8px}
+ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{margin-bottom:5px;overflow-wrap:anywhere}
+.liste .zeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--linie);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--seite);cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.liste .zeile:hover{border-color:var(--gold)}
+.liste .nr{font:600 12px "JetBrains Mono",monospace;color:var(--gold-lo)}
+.liste .wert{font:600 13px "JetBrains Mono",monospace;white-space:nowrap}
+.tag{display:inline-block;font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 6px;border-radius:4px;background:var(--soft);color:var(--tx2)}
+.tag.g{background:#050505;color:#fff}
+.leer{color:var(--tx2);padding:12px}
+/* Breite der Ansicht (wie v6190): 1280 · 800 · 700 · 600 · 390 */
+@container (max-width:760px){.bild{grid-template-columns:minmax(0,1fr)}.rechts{min-height:170px}.inhalt h1{font-size:24px}.seite{padding:16px}.inhalt{padding:16px}.abs{padding:8px 16px 14px}}
+@container (max-width:620px){.vb{grid-template-columns:minmax(0,1fr) auto}.vb .vt{grid-column:1 / -1;grid-row:2}td.q{display:none}.fq{display:block}.kv{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:440px){.w{padding:8px}.seite{padding:12px}.inhalt{padding:12px}.inhalt h1{font-size:21px}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .kw{font-size:16px}
+  h2{font-size:19px}.sp .st{font-size:10px}.sp .st b{font-size:10.5px}th,td{padding:5px 5px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="leer">Marktbericht wird geladen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, foto: null };
+  /* GEG Anlage 10, wie die Energieskala im Profi-PDF */
+  var EFF = [['A+', '#00843d', 0], ['A', '#2ba13a', 30], ['B', '#8cbf26', 50], ['C', '#cddc28', 75], ['D', '#fde70a', 100], ['E', '#fbb913', 130], ['F', '#f18a1d', 160], ['G', '#e5361d', 200], ['H', '#b3191e', 250]];
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fett(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+  function zahl(v, d) { return Number(v).toLocaleString('de-DE', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function eur(v) { return v == null || !isFinite(Number(v)) ? '–' : Math.round(Number(v)).toLocaleString('de-DE') + ' €'; }
+  function datumDe(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : esc(s || ''); }
+  function tw(h) { return '<div class="tw">' + h + '</div>'; }
+
+  var nummer = 0, inhalt = [];
+  function seite(titel, innen, id) {
+    nummer++; inhalt.push({ t: titel, id: id });
+    return '<section class="seite" id="' + id + '"><div class="eyebrow">Abschnitt ' + ('0' + nummer).slice(-2) + '</div>' + innen + '</section>';
+  }
+
+  /* ── Rechentabellen aus den fertigen Zeilen (DpProfiDaten.staffelZeilen) ── */
+  function staffel(zeilen, mitQ) {
+    if (!zeilen || !zeilen.length) return '';
+    return tw('<table><thead><tr><th></th><th>Position</th><th class="r">Betrag</th>' + (mitQ ? '<th>Fundstelle</th>' : '') + '</tr></thead><tbody>'
+      + zeilen.map(function (z) {
+        return '<tr class="' + esc(z.klasse) + '"><td class="op">' + esc(z.op) + '</td><td>' + esc(z.text) + (z.detail ? '<div class="det">' + esc(z.detail) + '</div>' : '')
+          + (mitQ && z.fundstelle ? '<div class="fq">' + esc(z.fundstelle) + '</div>' : '') + '</td><td class="r num">' + esc(z.betrag) + '</td>'
+          + (mitQ ? '<td class="q">' + esc(z.fundstelle) + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table>');
+  }
+  function kvHtml(rows) {
+    return '<div class="kv">' + rows.map(function (k) { return '<div><span>' + esc(k[0]) + '</span><span class="num">' + (k[2] ? '<b>' + esc(k[1]) + '</b>' : esc(k[1])) + '</span></div>'; }).join('') + '</div>';
+  }
+
+  /* ── Wertspanne als Band (wie spanneBand im PDF: Marken, Gold führend, Kaufpreis dunkel, Beschriftung abwechselnd) ── */
+  function spanneHtml(sp) {
+    if (!sp) return '<p class="det">Nur ein Wert, keine Spanne.</p>';
+    var pos = function (w) { return ((w - sp.a) / (sp.z - sp.a) * 100).toFixed(2); };
+    var h = '<div class="sp"><div class="sb"></div>' + (sp.anzahl > 1 ? '<div class="sband" style="left:' + pos(sp.vLo) + '%;width:' + (pos(sp.vHi) - pos(sp.vLo)).toFixed(2) + '%"></div>' : '');
+    var letzte = [null, null];
+    sp.marken.slice().sort(function (x, y) { return x.w - y.w; }).forEach(function (x, i) {
+      var p = Number(pos(x.w)), bahn = i % 2;
+      if (letzte[bahn] != null && p - letzte[bahn] < 18) bahn = 1 - bahn;
+      letzte[bahn] = p;
+      var anker = p > 82 ? 'translateX(-100%)' : p < 18 ? 'translateX(0)' : 'translateX(-50%)';
+      h += '<div class="sm ' + (x.k ? 'k' : x.f ? 'f' : 'n') + '" style="left:' + pos(x.w) + '%"></div><div class="st' + (bahn ? ' u' : '') + '" style="left:' + pos(x.w) + '%;transform:' + anker + '">'
+        + esc(x.t) + '<br><b>' + zahl(Math.round(x.w / 1000)) + ' T€</b></div>';
+    });
+    return h + '</div><div class="spl"><span>' + esc(sp.links) + '</span><span>' + esc(sp.text) + '</span><span>' + esc(sp.rechts) + '</span></div>';
+  }
+  function balkenHtml(bk) {
+    if (!bk) return '';
+    return bk.zeilen.map(function (x) {
+      return '<div class="vb"><div class="vn">' + esc(x.name) + '<i>' + esc(x.zeile) + '</i></div>'
+        + '<div class="vt"><div class="vf' + (x.fuehrend ? ' g' : '') + '" style="width:' + esc(x.breite) + '%"></div>' + (bk.strich ? '<div class="vm" style="left:' + esc(bk.strich) + '%"></div>' : '') + '</div>'
+        + '<div class="vw">' + esc(x.betrag) + (x.qm ? '<small>' + esc(x.qm) + '</small>' : '') + '</div></div>'
+        + (x.zus ? '<p class="det">' + esc(x.zus) + '</p>' : '');
+    }).join('') + (bk.strichText ? '<p class="det">' + esc(bk.strichText) + '</p>' : '');
+  }
+  function energieHtml(en) {
+    var k = en && en.klasse;
+    var seg = EFF.map(function (x) { return '<div class="ek-seg' + (x[0] === k ? ' an' : '') + '" style="background:' + x[1] + '">' + x[0] + '</div>'; }).join('');
+    var sk = EFF.map(function (x, i) { return '<span>' + (i === EFF.length - 1 ? '&gt; 250' : x[2]) + '</span>'; }).join('');
+    var t = k ? 'Energieeffizienzklasse <b>' + esc(k) + '</b>' + (en.kwh != null ? ' · ' + zahl(en.kwh) + ' kWh/(m²·a)' : ' · laut Angabe zum Objekt, Kennwert nicht erfasst') : 'Keine Angabe zur Energieeffizienz';
+    return '<div class="ek-band">' + seg + '</div><div class="ek-skala">' + sk + '</div><p class="det" style="margin-top:6px">' + t + '</p>';
+  }
+  /* ── Mietband: Band der Marktüblichkeit mit Ist-Miete und angesetzter Miete (Zahlen aus mietband) ── */
+  function mietbandSvg(b) {
+    if (!b) return '';
+    var w = [b.unten, b.oben, b.ist, b.angesetzt].filter(function (x) { return x != null; });
+    var lo = Math.min.apply(null, w), hi = Math.max.apply(null, w), pad = (hi - lo) * 0.2 || hi * 0.1;
+    lo = Math.max(0, lo - pad); hi += pad;
+    var W = 560, H = 78, X = function (v) { return 14 + (v - lo) / (hi - lo) * (W - 28); };
+    var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Band der Marktüblichkeit">';
+    s += '<rect class="ach" x="14" y="30" width="' + (W - 28) + '" height="10" rx="5"/>';
+    s += '<rect class="bd" x="' + X(b.unten).toFixed(1) + '" y="26" width="' + (X(b.oben) - X(b.unten)).toFixed(1) + '" height="18" rx="6"/>';
+    s += '<text class="a" x="' + X(b.unten).toFixed(1) + '" y="60" text-anchor="middle">' + zahl(b.unten, 2) + '</text><text class="a" x="' + X(b.oben).toFixed(1) + '" y="60" text-anchor="middle">' + zahl(b.oben, 2) + '</text>';
+    if (b.ist != null) s += '<rect class="ist" x="' + (X(b.ist) - 1.5).toFixed(1) + '" y="20" width="3" height="30"/><text class="t" x="' + X(b.ist).toFixed(1) + '" y="14" text-anchor="middle">Ist ' + zahl(b.ist, 2) + '</text>';
+    if (b.angesetzt != null) s += '<rect class="ans" x="' + (X(b.angesetzt) - 1.5).toFixed(1) + '" y="22" width="3" height="26"/><text class="t" x="' + X(b.angesetzt).toFixed(1) + '" y="74" text-anchor="middle">angesetzt ' + zahl(b.angesetzt, 2) + '</text>';
+    return s + '</svg><p class="det">Band der Marktüblichkeit ' + zahl(b.unten, 2) + ' bis ' + zahl(b.oben, 2) + ' €/m²' + (b.pct != null ? ' (± ' + zahl(b.pct) + ' %)' : '') + '.</p>';
+  }
+  /* ── Verlauf (wie verlauf() im PDF: Median je Jahr, maßstäblich) ── */
+  function verlaufSvg(vl) {
+    var r = vl.punkte, nk = vl.nk, W = 300, H = 120, L = 38, R = 10, T = 14, B = 22;
+    var min = Math.min.apply(null, r.map(function (x) { return x.median; })), max = Math.max.apply(null, r.map(function (x) { return x.median; }));
+    var pad = (max - min) * 0.15 || max * 0.05; min = Math.max(0, min - pad); max += pad;
+    var x0 = r[0].jahr, x1 = r[r.length - 1].jahr;
+    var X = function (y) { return L + (y - x0) / Math.max(1, (x1 - x0)) * (W - L - R); };
+    var Y = function (v) { return T + (1 - (v - min) / (max - min)) * (H - T - B); };
+    var s = '<svg class="grafik" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(vl.titel) + '">';
+    [min, (min + max) / 2, max].forEach(function (v) {
+      s += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/><text class="a" x="' + (L - 4) + '" y="' + (Y(v) + 3).toFixed(1) + '" text-anchor="end">' + zahl(v, nk) + '</text>';
+    });
+    s += '<path class="l" d="' + r.map(function (x, i) { return (i ? 'L' : 'M') + X(x.jahr).toFixed(1) + ' ' + Y(x.median).toFixed(1); }).join(' ') + '"/>';
+    r.forEach(function (x, i) {
+      s += '<circle class="' + (i === r.length - 1 ? 'pe' : 'p') + '" cx="' + X(x.jahr).toFixed(1) + '" cy="' + Y(x.median).toFixed(1) + '" r="' + (i === r.length - 1 ? 3.4 : 2.4) + '"/>'
+        + '<text class="a" x="' + X(x.jahr).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + x.jahr + '</text>';
+    });
+    return '<div><div class="vl-t">' + esc(vl.titel) + ' <span class="num">' + esc(vl.letzter) + '</span>' + (vl.veraenderung ? ' <span class="det">' + esc(vl.veraenderung) + '</span>' : '') + '</div>' + s + '</svg></div>';
+  }
+
+  /* ── Der Bericht ── */
+  function bericht(e) {
+    var B = e.profi;
+    if (!B) return '<div class="seite"><p>Diese Fassung des Berichts bringt keine Daten für die Ansicht mit.</p></div>';
+    nummer = 0; inhalt = [];
+    var teile = [];
+    var foto = stand.foto;
+    /* 1 · Deckblatt */
+    var deck = '<section class="seite deck" id="mb-deck"><div class="bild"><div class="links"><div class="marke"><i></i>DealPilot</div>'
+      + '<div class="lk">Marktbericht<b>' + esc(B.kopf.gemeinde) + '</b></div></div>'
+      + '<div class="rechts">' + (foto ? '<img src="' + esc(foto) + '" alt="Objektfoto">' : '<div class="ohne">' + (e.ohne_objekt ? 'Marktpreisindikation ohne angelegtes Objekt' : 'Kein Titelbild am Objekt') + '. Karten und Fotos stehen im PDF.</div>') + '</div></div>'
+      + '<div class="inhalt"><div class="eyebrow">' + esc(B.kopf.eyebrow) + '</div><h1>' + esc(B.kopf.adresse) + '</h1><div class="adr">' + esc(B.kopf.zeile) + '</div>'
+      + '<div class="kpis">' + B.kacheln.map(function (k) {
+        return '<div class="kpi' + (k.hl ? ' hl' : '') + '" data-kachel="' + esc(k.art) + '"><div class="kl">' + esc(k.kl) + '</div><div class="kw">' + esc(k.kw) + '</div><div class="ks">' + esc(k.ks) + (k.ks2 ? '<br>' + esc(k.ks2) : '') + '</div></div>';
+      }).join('') + '</div>'
+      + '<div class="meta">' + B.kopf.meta.map(function (m) { return '<div><b>' + esc(m[0]) + '</b>' + esc(m[1]) + '</div>'; }).join('') + '</div>'
+      + '<div class="knoepfe"><button class="p" data-a="pdf" type="button">PDF öffnen</button><button data-a="app" type="button">In DealPilot öffnen</button>'
+      + ((e.andere_berichte || []).length ? '<button data-a="andere" type="button">Andere Berichte (' + e.andere_berichte.length + ')</button>' : '') + '</div>'
+      + '<div class="meldung det" id="mb-meldung"></div>%%INHALT%%</div>'
+      + '<div class="abs"><span>' + esc(B.kopf.hinweis) + '</span><span>Bericht ' + esc(e.report_id) + '</span></div></section>';
+
+    /* 2 · Ergebnis */
+    var z = B.zusatz || { kv: [], pruefen: [] };
+    teile.push(seite('Ergebnis', '<h2 id="mb-ergebnis">' + esc(B.ergebnis.name) + ' <span class="num">' + esc(eur(B.ergebnis.wert)) + '</span></h2>'
+      + (B.erbbauSub ? '<p class="sub">' + esc(B.erbbauSub) + '</p>' : '') + '<p class="sub">' + esc(B.ergebnisSub) + '</p>'
+      + (B.fuehrend ? '<div class="fuehrt"><div class="fuehrt-k">Führendes Verfahren</div><div class="fuehrt-n">' + esc(B.fuehrend.titel) + '</div><p>' + esc(B.fuehrend.grund)
+        + (B.fuehrend.quelle ? ' <span class="det">(' + esc(B.fuehrend.quelle) + ')</span>' : '') + '</p>' + (B.fuehrend.stuetzend ? '<p class="det" id="mb-stuetzend">' + esc(B.fuehrend.stuetzend) + '</p>' : '') + '</div>' : '')
+      + (z.kv.length ? kvHtml(z.kv) : '')
+      + (z.pruefen.length ? '<div class="hinweis"><b>Angaben, die geprüft gehören</b><br>' + z.pruefen.map(function (t, i) { return (i + 1) + '. ' + esc(t); }).join('<br>') + '</div>' : '')
+      + '<h3>Wertspanne</h3><div id="mb-spanne">' + spanneHtml(B.spanne) + '</div><h3>Die Verfahren</h3><div id="mb-verfahren">' + balkenHtml(B.balken) + '</div>'
+      + (B.einschaetzung && B.einschaetzung.length ? '<h3>Einschätzung</h3>' + B.einschaetzung.map(function (a) { return '<p>' + esc(a) + '</p>'; }).join('') : ''), 'mb-s-ergebnis'));
+
+    /* 3 · Objekt mit Miete und Band */
+    teile.push(seite('Das Objekt', '<h2>Das Objekt</h2><p class="sub">Angaben zum Objekt, wie sie dem Bericht zugrunde liegen.</p>' + kvHtml(B.objekt)
+      + '<h3>Energieeffizienz</h3>' + energieHtml(B.energie)
+      + (B.mieten.length ? '<h3>Mieten je m² Wohnfläche</h3>' + tw('<table><tbody>' + B.mieten.map(function (m) { return '<tr><td>' + esc(m.art) + (m.hinweis ? '<div class="fq">' + esc(m.hinweis) + '</div>' : '') + '</td><td class="r num">' + esc(m.text) + '</td><td class="q">' + esc(m.hinweis) + '</td></tr>';}).join('') + '</tbody></table>') : '')
+      + mietbandSvg(B.mietband), 'mb-s-objekt'));
+
+    /* 4 · Lage */
+    var L = B.lage;
+    teile.push(seite('Lage', '<h2>Lage</h2><p class="sub">' + esc(L.sub) + '</p>'
+      + '<h3>Mikrolage' + (L.mikroPunkte != null ? ' · ' + esc(L.mikroPunkte) + ' von 100' : '') + '</h3>'
+      + (L.mikro ? tw('<table><thead><tr><th>Bereich</th><th style="width:34%">Teilnote</th><th class="r">0 bis 100</th><th>Nächster Ort</th></tr></thead><tbody>' + L.mikro.map(function (x) {
+        return '<tr><td>' + esc(x.bereich) + '</td><td><div class="balken"><span style="width:' + Number(x.breite) + '%"></span></div></td><td class="r num">' + esc(x.punkteText) + '</td><td class="det">' + esc(x.naechst) + '</td></tr>';
+      }).join('') + '</tbody></table>') : '<p class="det">Keine Teilnoten im Bericht.</p>')
+      + (L.umgebung.length ? '<h3>In der Nähe</h3><div class="umg-raster">' + L.umgebung.map(function (b) {
+        return '<div class="umg"><b>' + esc(b.bereich) + (b.anzahl != null ? ' <span>· ' + esc(b.anzahl) + ' im Umkreis</span>' : '') + '</b><ul>' + b.orte.map(function (o) { return '<li><span>' + esc(o.name) + '</span><span class="num">' + esc(o.entfernung) + '</span></li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>' : '')
+      + (L.makro.length ? '<h3>Region</h3>' + tw('<table><thead><tr><th>Kennzahl</th><th>Gebiet</th><th class="r">Wert</th><th></th></tr></thead><tbody>' + L.makro.map(function (w) {
+        return '<tr><td>' + esc(w.kennzahl) + '</td><td>' + esc(w.gebiet) + '</td><td class="r num">' + esc(w.wert) + '</td><td class="q">' + esc(w.stand) + '</td></tr>';
+      }).join('') + '</tbody></table>') + (L.zensus ? '<p class="det">' + esc(L.zensus) + '</p>' : '') : ''), 'mb-s-lage'));
+
+    /* 5 · Markt mit Grafiken */
+    var M = B.markt;
+    teile.push(seite('Markt', '<h2>Markt</h2><p class="sub">' + esc(M.sub) + '</p>'
+      + (M.quartile.length ? tw('<table><thead><tr><th></th><th class="r">Unteres Quartil</th><th class="r">Median</th><th class="r">Oberes Quartil</th><th class="r">Angebote</th></tr></thead><tbody>' + M.quartile.map(function (q) {
+        return '<tr><td>' + esc(q[0]) + '</td><td class="r num">' + esc(q[1]) + '</td><td class="r num">' + esc(q[2]) + '</td><td class="r num">' + esc(q[3]) + '</td><td class="r num">' + esc(q[4]) + '</td></tr>';
+      }).join('') + '</tbody></table>') : '')
+      + '<div style="margin-top:10px">' + kvHtml(M.entwicklung) + '</div>' + (M.notes ? '<p class="det" style="margin-top:8px">' + esc(M.notes) + '</p>' : '')
+      + (M.kennzahlen.length ? '<h3>Kennzahlen</h3>' + kvHtml(M.kennzahlen) : '')
+      + (M.verlaeufe.length ? '<h3>Marktentwicklung</h3><div class="zwei">' + M.verlaeufe.map(verlaufSvg).join('') + '</div>' : '')
+      + (L.bewertung.length ? '<h3>Bewertung &amp; Potenzial</h3><div class="bew">' + L.bewertung.map(function (b) { return '<div><span>' + esc(b.name) + '</span><b>' + esc(b.wert) + '</b></div>'; }).join('') + '</div>' : '')
+      + (M.vergleich ? '<h3>Vergleichsangebote (' + M.vergleich.gezeigt + (M.vergleich.gesamt > M.vergleich.gezeigt ? ' von ' + zahl(M.vergleich.gesamt) : '') + ')</h3>'
+        + tw('<table><thead><tr><th>Art</th><th>Ort</th><th class="r">Fläche</th><th class="r">Baujahr</th><th class="r">Angebotspreis</th><th class="r">€/m²</th><th class="r">Entfernung</th></tr></thead><tbody>'
+          + M.vergleich.zeilen.map(function (c) { return '<tr>' + c.map(function (x, i) { return '<td' + (i > 1 ? ' class="r num"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>')
+        + '<p class="det">Angebotspreise, keine Kaufpreise.</p>' : ''), 'mb-s-markt'));
+
+    /* 6 · Rechenwege, aufklappbar */
+    var RW = B.rechenwege || {}, rw = [];
+    if (RW.sachwert) rw.push('<details class="rw" data-rw="sachwert"><summary>' + esc(RW.sachwert.titel) + '</summary><div>'
+      + (RW.sachwert.boden ? '<h4>Bodenwert</h4>' + staffel(RW.sachwert.boden.zeilen, true) : '')
+      + (RW.sachwert.sach ? '<h4>Sachwert</h4>' + staffel(RW.sachwert.sach.zeilen, true) + (RW.sachwert.sach.rndHinweis ? '<p class="det">' + esc(RW.sachwert.sach.rndHinweis) + '</p>' : '') + '<div class="hinweis">' + esc(RW.sachwert.sach.faktor) + '</div>' : '')
+      + (RW.sachwert.weg ? '<div class="hinweis"><b>Sachwertfaktor, Quelle:</b> ' + esc(RW.sachwert.weg.text) + (RW.sachwert.weg.url ? ' <span class="det">' + esc(RW.sachwert.weg.url) + '</span>' : '') + '</div>' : '') + '</div></details>');
+    if (RW.vergleich) rw.push('<details class="rw" data-rw="vergleichswert"><summary>Vergleichswert</summary><div>' + (RW.vergleich.art === 'irw'
+      ? '<p class="sub">Immobilienrichtwert des Gutachterausschusses, umgerechnet nach seinen Koeffizienten.</p>' + tw('<table><thead><tr><th>Position</th><th>Merkmal</th><th class="r">Faktor / Wert</th></tr></thead><tbody>' + RW.vergleich.zeilen.map(function (x) {
+        return '<tr class="' + esc(x.klasse) + '"><td>' + esc(x.pos) + '</td><td class="det">' + esc(x.detail) + '</td><td class="r num">' + esc(x.wert) + '</td></tr>'; }).join('') + '</tbody></table>')
+        + RW.vergleich.hinweise.map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('') + (RW.vergleich.quelle ? '<p class="det">' + esc(RW.vergleich.quelle) + '</p>' : '')
+      : '<p>' + esc(RW.vergleich.text) + '</p><p class="det">' + esc(RW.vergleich.quelle) + '</p>') + '</div></details>');
+    if (RW.ertrag) rw.push('<details class="rw" data-rw="ertragswert"><summary>Ertragswert</summary><div><p class="sub">Allgemeines Ertragswertverfahren. Liegenschaftszins: ' + esc(RW.ertrag.quelle) + '.</p>'
+      + staffel(RW.ertrag.zeilen, true) + RW.ertrag.zins.map(function (t) { return '<p class="det">' + (t.fett ? '<b>' + esc(t.fett) + '</b>' : '') + esc(t.text) + '</p>'; }).join('') + '</div></details>');
+    if (RW.erbbau) rw.push('<details class="rw" data-rw="erbbaurecht"><summary>Erbbaurecht' + (RW.erbbau.vorlaeufig ? ', vorläufig' : '') + '</summary><div><p class="sub">Erbbaurecht (umgangssprachlich Erbpacht): Das Grundstück gehört einem anderen, gezahlt wird ein jährlicher Erbbauzins.</p>'
+      + (RW.erbbau.art === 'rechenweg' ? staffel(RW.erbbau.zeilen, false) : kvHtml(RW.erbbau.kv)) + RW.erbbau.hinweise.map(function (h) { return '<p class="det">' + esc(h) + '</p>'; }).join('')
+      + (RW.erbbau.quelle ? '<p class="det">' + esc(RW.erbbau.quelle) + '</p>' : '') + '</div></details>');
+    if (rw.length) teile.push(seite('Rechenwege', '<h2>Rechenwege</h2><p class="sub">Jedes Verfahren Zeile für Zeile, mit der Fundstelle jeder Zahl. Zum Aufklappen antippen.</p>' + rw.join(''), 'mb-s-rechenwege'));
+
+    /* 7 · Ausführliche Einschätzung (KI-Text wie gespeichert) */
+    if (B.ausfuehrlich && B.ausfuehrlich.length) teile.push(seite('Ausführliche Einschätzung', '<h2>Ausführliche Einschätzung</h2><p class="sub">Text der KI-Auswertung auf Grundlage der Zahlen dieses Berichts. Maßgeblich sind die Rechenwege oben.</p>'
+      + B.ausfuehrlich.map(function (b, i) {
+        return '<details class="rw md-blk"' + (i === 0 ? ' open' : '') + '><summary>' + esc(b.kopf) + '</summary><div>' + b.teile.map(function (t) {
+          if (t.art === 'ul') return '<ul>' + t.punkte.map(function (l) { return '<li>' + fett(l) + '</li>'; }).join('') + '</ul>';
+          if (t.art === 'h4') return '<h4>' + fett(t.text) + '</h4>';
+          return '<p>' + fett(t.text) + '</p>';
+        }).join('') + '</div></details>';
+      }).join(''), 'mb-s-ki'));
+
+    /* 8 · Quellen */
+    teile.push(seite('Quellen und Grundlagen', '<h2>Quellen und Grundlagen</h2><ol class="quellen" id="mb-quellen">' + B.quellen.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>'
+      + (B.hinweiseRechnung.length ? '<h3>Hinweise zur Rechnung</h3>' + B.hinweiseRechnung.map(function (n) { return '<p class="det">' + esc(n) + '</p>'; }).join('') : '')
+      + '<h3>Zu diesem Bericht</h3><p>' + esc(B.zuDiesemBericht) + '</p><div class="fuss"><span>DealPilot · Marktbericht · Bericht ' + esc(e.report_id) + '</span><span>Stand ' + esc(B.stichtagText) + '</span></div>', 'mb-s-quellen'));
+
+    var toc = '<div class="toc">' + inhalt.map(function (t, i) { return '<a data-ziel="' + t.id + '"><span>' + ('0' + (i + 1)).slice(-2) + '</span>' + esc(t.t) + '</a>'; }).join('') + '</div>';
+    return deck.replace('%%INHALT%%', toc) + teile.join('');
+  }
+
+  /* ── Liste der Berichte des Kontos ── */
+  function liste(e) {
+    if (!e.berichte || !e.berichte.length) return '<div class="seite"><h2>Marktberichte</h2><p class="sub">Noch kein Marktbericht in diesem Konto.</p></div>';
+    return '<div class="seite liste"><div class="eyebrow">Marktberichte</div><h2>' + e.anzahl + (e.anzahl === 1 ? ' Bericht' : ' Berichte') + '</h2>'
+      + '<p class="sub">Antippen blendet den Bericht im Aufbau des PDFs ein.' + (e.ohne_objekt ? ' ' + e.ohne_objekt + ' davon ohne Objekt.' : '') + '</p>'
+      + e.berichte.map(function (b) {
+        return '<button class="zeile" type="button" data-rid="' + esc(b.report_id) + '" data-oid="' + esc(b.objekt_id || '') + '"><span class="nr">Nr. ' + esc(b.report_id) + '</span>'
+          + '<span><b>' + esc(b.adresse || 'ohne Anschrift') + '</b><br><span class="det">' + datumDe(b.erstellt) + ' · ' + esc(b.stufe_name) + ' · ' + (b.mit_objekt ? 'mit Objekt' : 'ohne Objekt') + '</span></span>'
+          + '<span class="wert">' + (b.marktwert != null ? esc(eur(b.marktwert)) : '') + '</span></button>';
+      }).join('') + '</div>';
+  }
+
+  function zeigen(e, meta) {
+    var app = document.getElementById('app');
+    if (meta && meta['dealpilot/foto']) stand.foto = meta['dealpilot/foto'];
+    if (!e) return;
+    stand.e = e;
+    if (e.art === 'marktberichte') { app.innerHTML = liste(e); return; }
+    if (e.ok === false) { app.innerHTML = '<div class="seite"><h2>Marktbericht</h2><p>' + esc(e.hinweis || 'Kein Bericht.') + '</p></div>'; return; }
+    app.innerHTML = bericht(e);
+  }
+  function meldung(t) { var m = document.getElementById('mb-meldung'); if (m) m.textContent = t || ''; }
+  function oeffnen(url) { return anfrage('ui/open-link', { url: url }).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-a],[data-rid],[data-ziel]') : null;
+    if (!t) return;
+    var e = stand.e || {};
+    if (t.getAttribute('data-ziel')) { var z = document.getElementById(t.getAttribute('data-ziel')); if (z && z.scrollIntoView) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.getAttribute('data-rid')) {
+      var args = { report_id: Number(t.getAttribute('data-rid')) }, oid = t.getAttribute('data-oid');
+      if (oid) args.id = oid;
+      t.disabled = true;
+      Promise.resolve(werkzeug('marktbericht_anzeigen', args)).then(function (r) { stand.foto = (r && r._meta && r._meta['dealpilot/foto']) || null; zeigen(ergebnis(r)); window.scrollTo(0, 0); },
+        function () { t.disabled = false; nachricht('Zeig mir den Marktbericht Nr. ' + args.report_id + '.').catch(function () {}); });
+      return;
+    }
+    var a = t.getAttribute('data-a');
+    if (a === 'app' && e.link) oeffnen(e.link);
+    if (a === 'andere') nachricht('Welche anderen Marktberichte gibt es zu diesem Objekt?').catch(function () {});
+    if (a === 'pdf' && e.pdf) {
+      t.disabled = true; meldung('Das PDF wird erstellt, das dauert 10 bis 60 Sekunden …');
+      Promise.resolve(werkzeug(e.pdf.werkzeug, e.pdf.argumente)).then(function (r) {
+        var j = ergebnis(r) || {}; t.disabled = false;
+        if (j.ok && j.link) { meldung('PDF fertig (Link gilt 15 Minuten).'); oeffnen(j.link); } else meldung(j.hinweis || 'Das PDF ließ sich gerade nicht erstellen.');
+      }, function () { t.disabled = false; meldung('Das PDF ließ sich gerade nicht erstellen.'); });
+    }
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie pipeline.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 90000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok !== undefined) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent, m.params._meta);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Marktbericht', version: '6200' }, clientInfo: { name: 'DealPilot Marktbericht', version: '6200' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__mbZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
