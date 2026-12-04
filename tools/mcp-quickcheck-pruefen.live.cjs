@@ -59,6 +59,7 @@ function unterschied(a, b) { let i = 0; while (i < a.length && a[i] === b[i]) i+
   try {
     const u = (await query("INSERT INTO users (email, password_hash, name, is_test_user, email_verified_at) VALUES ($1, 'pruefer-kein-login', 'MCP Quick-Check Prüfer', true, now()) RETURNING id", ['a' + DOM])).rows[0].id;
     ids.users.push(u);
+    await query("INSERT INTO user_zusaetze (user_id, zusatz, aktiv, geaendert_von) VALUES ($1, 'vorschau', true, 'mcp-quickcheck-pruefer')", [u]);
     await query("INSERT INTO plan_trials (user_id, granted_plan, expires_at) VALUES ($1, 'pro', NOW() + interval '1 day')", [u]);
     await query("INSERT INTO user_settings (user_id, schluessel, wert) VALUES ($1, 'browser_vorgaben', $2::jsonb), ($1, 'lage_profil', $3::jsonb)",
       [u, JSON.stringify({ keys: { dp_dealscore_eigen: '1', dp_dealscore_weights: JSON.stringify({ cashflow: 20, rendite: 22, ltv: 14, risiko: 14, potenzial: 30 }) } }),
@@ -77,6 +78,7 @@ function unterschied(a, b) { let i = 0; while (i < a.length && a[i] === b[i]) i+
     const tok = t.j.access_token;
     ok(!!tok, 'Anmeldung über OAuth mit PKCE');
 
+    await rpc(tok, 'initialize', { protocolVersion: '2025-11-25', capabilities: { extensions: { 'io.modelcontextprotocol/ui': { mimeTypes: ['text/html;profile=mcp-app'] } } }, clientInfo: { name: 'pruefer', version: '1' } });
     const tl = await rpc(tok, 'tools/list');
     const qe = ((tl.j.result && tl.j.result.tools) || []).find((x) => x.name === 'quickcheck_auswertung');
     ok(qe && qe._meta && qe._meta.ui.resourceUri === QCM.UI_URI && qe.outputSchema, 'tools/list: quickcheck_auswertung mit eigener Ansicht und outputSchema');

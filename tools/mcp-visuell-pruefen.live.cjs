@@ -108,7 +108,7 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
 
     const QA = { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20, bewirtschaftung_prozent_der_miete: 16 };
     /* v6090 · quickcheck_auswertung rechnet wie der Quick-Check der App (js/qc-auswertung.js), Zahl für Zahl in tools/mcp-quickcheck-pruefen.mjs --live */
-    const q = (await ruf(tok, 'quickcheck_auswertung', Object.assign({ ort: 'Herford', hausgeld_monat: 700, nicht_umlagefaehig_prozent: 60 }, QA))).structuredContent || {};
+    const q = (await ruf(tok, 'quickcheck_auswertung', { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', ort: 'Herford', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital: 96000, hausgeld_monat: 700, nicht_umlagefaehig_prozent: 60 })).structuredContent || {};
     ok(q.ok && q.art === 'quickcheck' && q.ersteinschaetzung && q.ersteinschaetzung.score != null && q.pruefsteine.length >= 3, 'quickcheck_auswertung: Auswertung wie im Quick-Check (Score ' + (q.ersteinschaetzung && q.ersteinschaetzung.score) + ')');
     const vorher = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
     const u0 = (await ruf(tok, 'quickcheck_uebernehmen', QA)).structuredContent || {};
