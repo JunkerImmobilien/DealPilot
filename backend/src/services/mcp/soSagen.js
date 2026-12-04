@@ -301,7 +301,8 @@ function _passend(kopf, obj, max) {
   const json = (o) => { try { return JSON.stringify(o); } catch (e) { return '{}'; } };
   let t = kopf + json(obj);
   if (t.length <= max) return { t: t, o: obj };
-  const lk = Object.keys(obj).find((k) => Array.isArray(obj[k]) && obj[k].length);
+  /* die längste Liste wird gekürzt */
+  const lk = Object.keys(obj).filter((k) => Array.isArray(obj[k]) && obj[k].length).sort((a, b) => json(obj[b]).length - json(obj[a]).length)[0];
   let o = obj;
   if (lk) {
     const voll = obj[lk];
@@ -335,6 +336,7 @@ function kurz(name, erg, max) {
   } else {
     obj = _schlank(erg, 0, { s: 400, a: 12 });
     if ((kopf + JSON.stringify(obj)).length > max) obj = _schlank(erg, 0, { s: 160, a: 5 });
+    if ((kopf + JSON.stringify(obj)).length > max) obj = _schlank(erg, 0, { s: 90, a: 3 });
   }
   const p = _passend(kopf, obj, max);
   return { text: p.t, objekt: Object.assign(erg.so_sagen ? { so_sagen: erg.so_sagen } : {}, p.o) };
