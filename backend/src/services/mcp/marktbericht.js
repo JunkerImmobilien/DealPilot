@@ -86,10 +86,20 @@ function verfahren(p) {
   }
   const art = String((p.ref && p.ref.property_type) || '').toLowerCase();
   const soll = vw.verfahren || (/etw|wohnung/.test(art) ? 'vergleichswert' : /haus|efh|zfh|dhh|reihen/.test(art) ? 'sachwert' : 'ertragswert');
-  const fuehrend = liste.filter((x) => x.id === soll && x.voll)[0] || liste.filter((x) => x.id === 'vergleichswert')[0]
+  /* v6120 · wie marktbericht-profi.js: das fuehrende Verfahren des Kerns zuerst, dann die bisherige Rangfolge */
+  const fuehrend = (vw.verfahren && liste.filter((x) => x.id === vw.verfahren)[0])
+    || liste.filter((x) => x.id === soll && x.voll)[0] || liste.filter((x) => x.id === 'vergleichswert')[0]
     || liste.filter((x) => x.id === 'angebote')[0] || liste[0] || null;
   if (fuehrend) fuehrend.fuehrend = true;
-  return { liste: liste, fuehrend: fuehrend, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
+  /* v6120 · Marcel 04.12.2026: nur das fuehrende und das stuetzende Verfahren (cross_check.verfahrenswahl.stuetzend).
+     Die Marktpreisindikation steht unter `marktpreisindikation`, als Verfahren nur, wenn sie fuehrt. */
+  const stz = vw.stuetzend ? (liste.filter((x) => x.id === vw.stuetzend && x !== fuehrend)[0] || null) : null;
+  if (stz) {
+    stz.stuetzend = true;
+    stz.abweichung_pct = (fuehrend && fuehrend.wert > 0) ? Math.round((stz.wert / fuehrend.wert - 1) * 1000) / 10 : null;
+  }
+  return { liste: [fuehrend, stz].filter(Boolean), fuehrend: fuehrend, stuetzend: stz, stuetzendGrund: vw.stuetzend_grund || '',
+    plausibilisierung: !!vw.plausibilisierung, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
 }
 function stufeVon(p) {
   const c = p.cross_check || {}, r = p.ref || {};
@@ -233,8 +243,11 @@ function voll(p, md, meta) {
       ortsteil: r.ortsteil || null, gemeinde: r.gemeinde || r.city || null },
     ergebnis: e.wert != null ? { name: e.name, wert: e.wert, je_m2: wfl ? Math.round(e.wert / wfl) : null, volleigentum: e.volleigentum,
       kaufpreis_abweichung_pct: num(r.purchase_price) != null && e.wert > 0 ? Math.round((num(r.purchase_price) / e.wert - 1) * 1000) / 10 : null } : null,
-    verfahren: v.liste.map((x) => ({ id: x.id, name: x.name, wert: x.wert, je_m2: wfl ? Math.round(x.wert / wfl) : null, recht: x.recht, tag: x.tag, fuehrend: !!x.fuehrend, von: x.von, bis: x.bis })),
-    verfahrenswahl: v.fuehrend ? { verfahren: v.fuehrend.name, grund: txt(v.grund, 400), quelle: v.grundQuelle || null } : null,
+    verfahren: v.liste.map((x) => ({ id: x.id, name: x.name, wert: x.wert, je_m2: wfl ? Math.round(x.wert / wfl) : null, recht: x.recht, tag: x.tag, fuehrend: !!x.fuehrend,
+      stuetzend: !!x.stuetzend, abweichung_zum_fuehrenden_pct: x.stuetzend ? x.abweichung_pct : undefined, von: x.von, bis: x.bis })),
+    verfahrenswahl: v.fuehrend ? { verfahren: v.fuehrend.name, grund: txt(v.grund, 400), quelle: v.grundQuelle || null,
+      stuetzend: v.stuetzend ? v.stuetzend.name : null, abweichung_pct: v.stuetzend ? v.stuetzend.abweichung_pct : null,
+      ohne_stuetzendes: !v.stuetzend && v.stuetzendGrund ? txt(v.stuetzendGrund, 300) : null } : null,
     spanne_verfahren: werteV.length > 1 ? { von: Math.min.apply(null, werteV), bis: Math.max.apply(null, werteV), anzahl: werteV.length } : null,
     marktpreisindikation: istZahl(mv.estimated) ? { wert: num(mv.estimated), von: num(mv.low), bis: num(mv.high), je_m2_median: num(mv.basis_median_sqm),
       abschlag_pct: ab && istZahl(ab.pct) ? num(ab.pct) : null, vor_abschlag: ab && ab.roh ? num(ab.roh.estimated) : null,
@@ -356,8 +369,9 @@ function markdown(e) {
   t.push('## Marktbericht ' + (k.adresse || '') + '\n' + [e.stufe_name, 'Stichtag ' + datumDe(e.stichtag), 'Bericht ' + e.report_id].filter(Boolean).join(' · '));
   if (e.ergebnis) t.push('**' + e.ergebnis.name + ': ' + eur(e.ergebnis.wert) + '**' + (e.ergebnis.je_m2 ? ' (' + zk(e.ergebnis.je_m2) + ' €/m²)' : '')
     + (e.ergebnis.volleigentum != null ? ', bei Volleigentum ' + eur(e.ergebnis.volleigentum) : ''));
-  if (e.verfahren.length) t.push(tab(['Verfahren', 'Wert', '€/m²', 'Grundlage', ''], e.verfahren.map((v) => [v.name, eur(v.wert), v.je_m2 != null ? zk(v.je_m2) : '', v.recht, v.fuehrend ? 'führend' : ''])));
+  if (e.verfahren.length) t.push(tab(['Verfahren', 'Wert', '€/m²', 'Grundlage', ''], e.verfahren.map((v) => [v.name, eur(v.wert), v.je_m2 != null ? zk(v.je_m2) : '', v.recht, v.fuehrend ? 'führend' : (v.stuetzend ? 'stützend' + (v.abweichung_zum_fuehrenden_pct != null ? ' ' + (v.abweichung_zum_fuehrenden_pct > 0 ? '+' : (v.abweichung_zum_fuehrenden_pct < 0 ? '−' : '')) + zk(Math.abs(v.abweichung_zum_fuehrenden_pct), 1) + ' %' : '') : '')])));
   if (e.verfahrenswahl && e.verfahrenswahl.grund) t.push('Führend: ' + e.verfahrenswahl.verfahren + '. ' + e.verfahrenswahl.grund + (e.verfahrenswahl.quelle ? ' (' + e.verfahrenswahl.quelle + ')' : ''));
+  if (e.verfahrenswahl && e.verfahrenswahl.ohne_stuetzendes) t.push('Kein stützendes Verfahren. ' + e.verfahrenswahl.ohne_stuetzendes);   /* v6120 */
   const m = e.marktpreisindikation;
   const z = [];
   if (m) z.push(['Marktpreisindikation', eur(m.wert) + (m.von != null ? ', Spanne ' + eur(m.von) + ' bis ' + eur(m.bis) : '')]);

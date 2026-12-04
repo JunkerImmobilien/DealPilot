@@ -1819,6 +1819,82 @@ for (const [name, fall] of Object.entries(C.faelle || {})) {
   } catch (err) { pruefe('C', name, 'Lauf', false, 'Ausnahme: ' + err.message); }
 }
 
+/* ══ v6120 · B-ZV · NUR DAS FUEHRENDE UND DAS STUETZENDE VERFAHREN (lib/zwei_verfahren.js) ══════════════
+   Marcel 04.12.2026: „nur das führende und das unterstützende Verfahren angeben“. Regel v3201e/E7: Ertrag → Sach,
+   sonst Vergleich · Sach → Vergleich, sonst Ertrag · Vergleich → Ertrag, sonst Sach · `weitere` vorn. Das dritte
+   Verfahren liegt intern (Beleihungswert), nie im Payload-Teil, den Ansichten und KI lesen. */
+const ZV = await import(pathToFileURL(path.join(SRC, 'lib/zwei_verfahren.js')).href);
+const BW6120 = await import(pathToFileURL(path.join(SRC, 'lib/beleihungswert.js')).href);
+fallB('B-ZV', () => {
+  const efh = () => ({ available: true, notes: ['Führendes Verfahren: Sachwertverfahren. x'],
+    verfahrenswahl: { verfahren: 'sachwert', weitere: ['vergleichswert'] },
+    sachwert: { available: true, value_eur: 400000, marktangepasst: true }, ertragswert: { available: true, value_eur: 350000, liegenschaftszins_pct: 2.5 },
+    vergleichswert_irw: { verfuegbar: true, vergleichswert_eur: 420000 },
+    comparison: { basis: 'kaufpreise', vergleichswert_eur: 420000, angebotswert_eur: 450000, sachwert_eur: 400000, ertragswert_eur: 350000, min_eur: 350000, max_eur: 420000, spread_pct: 20 },
+    assumptions: { liegenschaftszins: 0.025, sachwertfaktor: 1.1 },
+    quellen_nachweis: [{ vermerk: 'GAA A', kennzahlen: ['Liegenschaftszinssatz'] }, { vermerk: 'GAA B', kennzahlen: ['Sachwertfaktor', 'Liegenschaftszinssatz'] }, { vermerk: 'GAA C', kennzahlen: ['Immobilienrichtwert und Umrechnungskoeffizienten'] }] });
+  const a = ZV.zweiVerfahren(efh());
+  pruefe('B', 'B-ZV', 'EFH: Sachwert führt, Vergleichswert (IRW) stützt, Ertragswert nicht ausgewiesen',
+    a.zwei_verfahren.fuehrend === 'sachwert' && a.zwei_verfahren.stuetzend === 'vergleichswert' && a.ertragswert.available === false && a.ertragswert.nicht_ausgewiesen === true
+    && a.intern_verfahren.ertragswert.value_eur === 350000, JSON.stringify(a.zwei_verfahren));
+  wert('B', 'B-ZV', 'EFH: Abweichung Vergleichswert zum Sachwert in %', a.verfahrenswahl.stuetzend_abweichung_pct, 5, 0);
+  pruefe('B', 'B-ZV', 'EFH: Vergleichsblock nur zwei Verfahren (Spanne 400.000 bis 420.000)', a.comparison.ertragswert_eur === null && a.comparison.min_eur === 400000 && a.comparison.max_eur === 420000 && a.comparison.spread_pct === 5);
+  pruefe('B', 'B-ZV', 'EFH: Liegenschaftszins nicht mehr im Quellennachweis, Sachwertfaktor und IRW bleiben',
+    a.quellen_nachweis.length === 2 && a.quellen_nachweis[0].vermerk === 'GAA B' && a.quellen_nachweis[0].kennzahlen.join() === 'Sachwertfaktor' && a.quellen_nachweis[1].vermerk === 'GAA C', JSON.stringify(a.quellen_nachweis));
+  pruefe('B', 'B-ZV', 'EFH: Annahme Liegenschaftszins nur intern', a.assumptions.liegenschaftszins === null && a.intern_verfahren.assumptions.liegenschaftszins === 0.025 && a.assumptions.sachwertfaktor === 1.1);
+  pruefe('B', 'B-ZV', 'Notiz stützend direkt hinter der führenden, mit Abweichung', a.notes[1] === 'Stützendes Verfahren: Vergleichswertverfahren, +5 % zum führenden Sachwertverfahren.', a.notes.join(' | '));
+  pruefe('B', 'B-ZV', 'KI-Prompt: intern_verfahren fällt beim Serialisieren weg', !/intern_verfahren|350000/.test(JSON.stringify({ cross_check: a }, ZV.ohneIntern)));
+  const b = ZV.zweiVerfahren(a);
+  pruefe('B', 'B-ZV', 'doppelt angewandt: unverändert (idempotent)', b === a && b.intern_verfahren.ertragswert.value_eur === 350000 && b.notes.filter((n) => /^Stützendes/.test(n)).length === 1);
+  const bi = BW6120.eingabenAusBericht(a, { objektart: 'efh' });
+  pruefe('B', 'B-ZV', 'Beleihungswert liest den intern liegenden Ertragswert (BelWertV § 4)', !!bi && JSON.stringify(bi).indexOf('350000') >= 0, bi ? JSON.stringify(bi).slice(0, 160) : 'null');
+  /* MFH: Ertrag führt, Sachwert ohne Faktor nicht maßgeblich (v3043), kein Vergleich -> nur ein Verfahren mit Grund */
+  const m = ZV.zweiVerfahren({ available: true, notes: [], verfahrenswahl: { verfahren: 'ertragswert', weitere: [] },
+    ertragswert: { available: true, value_eur: 740000 }, sachwert: { available: false, nicht_massgeblich: true, grund: 'x' },
+    sachwert_nicht_massgeblich: { available: true, value_eur: 910000 }, comparison: { basis: 'angebote', vergleichswert_eur: 795000, angebotswert_eur: 795000 } });
+  pruefe('B', 'B-ZV', 'MFH ohne zweites Verfahren: nur der Ertragswert, Grund ohne „–“ und „;“',
+    m.zwei_verfahren.fuehrend === 'ertragswert' && m.zwei_verfahren.stuetzend === null && /Sachwertfaktor/.test(m.verfahrenswahl.stuetzend_grund) && !/[–;]/.test(m.verfahrenswahl.stuetzend_grund), m.verfahrenswahl.stuetzend_grund);
+  pruefe('B', 'B-ZV', 'MFH: der nicht maßgebliche Sachwert liegt nicht mehr im Payload', !m.sachwert_nicht_massgeblich && m.intern_verfahren.sachwert_nicht_massgeblich.value_eur === 910000);
+  pruefe('B', 'B-ZV', 'MFH: Marktpreisindikation (Angebote) ist kein Verfahren, spread über ein Verfahren = null', m.comparison.spread_pct === null && m.comparison.vergleichswert_eur === 795000);
+  /* MFH mit IRW und marktangepasstem Sachwert: `weitere` (E7) geht vor -> Vergleichswert stützt, Sachwert nicht ausgewiesen */
+  const mi = ZV.zweiVerfahren({ available: true, notes: [], verfahrenswahl: { verfahren: 'ertragswert', weitere: ['vergleichswert'] },
+    ertragswert: { available: true, value_eur: 700000 }, sachwert: { available: true, value_eur: 650000, marktangepasst: true },
+    vergleichswert_irw: { verfuegbar: true, vergleichswert_eur: 760000 }, comparison: { basis: 'kaufpreise', vergleichswert_eur: 760000, angebotswert_eur: 800000 } });
+  pruefe('B', 'B-ZV', 'MFH mit IRW: Vergleichswert stützt (weitere), Sachwert nicht ausgewiesen', mi.zwei_verfahren.stuetzend === 'vergleichswert' && mi.sachwert.nicht_ausgewiesen === true, JSON.stringify(mi.zwei_verfahren));
+  /* ETW Stufe M: Vergleichswert aus Angeboten führt, Ertragswert stützt */
+  const e = ZV.zweiVerfahren({ available: true, notes: [], verfahrenswahl: { verfahren: 'vergleichswert', basis: 'angebote' },
+    ertragswert: { available: true, value_eur: 150000 }, sachwert: { available: false, nicht_massgeblich: true },
+    comparison: { basis: 'angebote', vergleichswert_eur: 160000, angebotswert_eur: 160000 } });
+  pruefe('B', 'B-ZV', 'ETW Stufe M: Vergleichswert führt, Ertragswert stützt (−6,2 %)', e.zwei_verfahren.fuehrend === 'vergleichswert' && e.zwei_verfahren.stuetzend === 'ertragswert' && e.verfahrenswahl.stuetzend_abweichung_pct === -6.2, JSON.stringify(e.zwei_verfahren));
+  /* EFH mit IRW, Vergleich führt und Ertragswert stützt; der amtliche Vergleichswert als DRITTES Verfahren wird zur Angebotsindikation */
+  const v3 = ZV.zweiVerfahren({ available: true, notes: [], verfahrenswahl: { verfahren: 'ertragswert', weitere: [] },
+    ertragswert: { available: true, value_eur: 500000 }, sachwert: { available: true, value_eur: 480000, marktangepasst: true },
+    register_vergleichsfaktor: { verfuegbar: true, vergleichswert_eur: 530000, hinweis: 'VF-Hinweis' },
+    comparison: { basis: 'kaufpreise', vergleichswert_eur: 530000, angebotswert_eur: 560000, amtlicher_vergleich: { wert_eur: 530000 } } });
+  pruefe('B', 'B-ZV', 'drittes Verfahren Vergleichswert: Block zeigt die Angebotsindikation, amtlicher Wert intern',
+    v3.zwei_verfahren.stuetzend === 'sachwert' && v3.comparison.basis === 'angebote' && v3.comparison.vergleichswert_eur === 560000 && v3.register_vergleichsfaktor.verfuegbar === false
+    && v3.intern_verfahren.vergleichswert.comparison.vergleichswert_eur === 530000, JSON.stringify(v3.comparison).slice(0, 160));
+  /* kein führendes Verfahren (EFH ohne NHK-Gebäudeart, v6110: waere sachwert): nur eines zur Plausibilisierung */
+  const n = ZV.zweiVerfahren({ available: true, notes: [], verfahrenswahl: { verfahren: null, waere: 'sachwert', nicht_gerechnet: true },
+    ertragswert: { available: true, value_eur: 300000 }, sachwert: { available: false, grund_code: 'nhk_angaben_fehlen' }, comparison: { basis: 'angebote', vergleichswert_eur: 320000 } });
+  pruefe('B', 'B-ZV', 'ohne führendes Verfahren: Ertragswert zur Plausibilisierung', n.zwei_verfahren.fuehrend === null && n.zwei_verfahren.stuetzend === 'ertragswert' && n.verfahrenswahl.plausibilisierung === true, JSON.stringify(n.zwei_verfahren));
+  pruefe('B', 'B-ZV', 'Stufe 1/2 (nicht im Umfang) unberührt', !ZV.zweiVerfahren({ available: false, nicht_im_umfang: true }).zwei_verfahren);
+  pruefe('B', 'B-ZV', 'Gründe ohne „–“ und „;“', !/[–;]/.test(a.ertragswert.grund) && !/[–;]/.test(mi.sachwert.grund), a.ertragswert.grund);
+  /* Ebene C: welche Fälle ein drittes Verfahren tragen (nur gelistet, die eingefrorenen Kernwerte bleiben unberührt) */
+  const zeilen = [];
+  for (const [name, fall] of Object.entries(C.faelle || {})) {
+    try {
+      const cc = ZV.zweiVerfahren(compute(...mitSatz(klon(fall.argumente))));
+      const z = cc.zwei_verfahren || {};
+      zeilen.push(name + ': führend ' + (z.fuehrend || '–') + ', stützend ' + (z.stuetzend || 'keins') + (z.abweichung_pct != null ? ' (' + z.abweichung_pct + ' %)' : '')
+        + (z.nicht_ausgewiesen && z.nicht_ausgewiesen.length ? ', nicht ausgewiesen: ' + z.nicht_ausgewiesen.join('+') : ''));
+      const gezeigt = ['ertragswert', 'sachwert'].filter((k) => cc[k] && cc[k].available);
+      pruefe('B', 'B-ZV', 'Ebene C ' + name + ': höchstens führend und stützend ausgewiesen', gezeigt.every((k) => k === z.fuehrend || k === z.stuetzend), gezeigt.join('+'));
+    } catch (err) { pruefe('B', 'B-ZV', 'Ebene C ' + name, false, err.message); }
+  }
+  if (process.argv.includes('--zwei-verfahren')) console.log('  v6120 Ebene C · ' + zeilen.join('\n  v6120 Ebene C · '));
+});
+
 /* ══ v3343 · B70 · PROGNOSE ZUM ZIELBILD-JAHR (lib/mietanker.js, PotenzialService zielbildPrognose) ══
    Uhr fest auf 21.10.2026 -> Zieljahr 2030 = 4 Jahre. Mit eigener Mietsteigerung 2 %: Wohnmiete × 1,02^4.
    Formularvorgabe 3,0 %: Index der Nettokaltmieten (2020-2025). Ohne Massnahme altert die RND um 4 Jahre. */

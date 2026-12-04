@@ -20,7 +20,9 @@
 // Bekanntgabe BelWertV: seit 01.01.2024 Wohnen 5,5 %, Gewerbe 6,5 %) und
 // eine Fachveroeffentlichung vom 08.12.2025 (unveraendert auch 2026).
 
-export const VERSION = 'v5621';
+import { mitInternenVerfahren } from './zwei_verfahren.js';   /* v6120 */
+
+export const VERSION = 'v6120';
 
 /* ── Zahlen der Verordnung ─────────────────────────────────────────── */
 export const BELWERTV = Object.freeze({
@@ -99,6 +101,9 @@ const zw = (staffel, re) => { const z = zeile(staffel, re); return z ? n(z.wert)
 export function eingabenAusBericht(cc, extra) {
   const X = extra || {};
   if (!cc || typeof cc !== 'object') return null;
+  /* v6120 · Der Bericht weist nur das fuehrende und das stuetzende Verfahren aus. Die BelWertV verlangt
+     Ertrags- UND Sachwert (§ 4 Abs. 1): das dritte, nicht ausgewiesene Verfahren liegt unter intern_verfahren. */
+  cc = mitInternenVerfahren(cc);
   const ew = cc.ertragswert || {};
   const sw = cc.sachwert || {};
   const st = Array.isArray(ew.staffel) ? ew.staffel : [];

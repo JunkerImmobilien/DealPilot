@@ -992,7 +992,7 @@ function _renderWertverfahren(d) {
     return '<div class="' + (o.klein ? 'wv-kk' : 'wv-k') + (o.fuehrend ? ' wv-k-fuehrend' : '') + (o.klasse ? ' ' + o.klasse : '') + '">'
       + '<div class="wv-kopfz"><div class="wv-t">' + o.titel + '</div>'
       + (o.fuehrend ? '<span class="wv-badge">führend</span>'
-          : (o.zweit ? '<span class="wv-badge wv-badge-2">zweites Verfahren</span>' : ''))
+          : (o.zweit ? '<span class="wv-badge wv-badge-2">' + (o.zweitText || 'stützend') + '</span>' : ''))
       + '</div>'
       + '<div class="wv-v">' + o.wert + '</div>'
       + '<div class="wv-s">' + (o.herkunft || '') + '</div>'
@@ -1033,6 +1033,9 @@ function _renderWertverfahren(d) {
       + (lv.portal_url ? ' \u00b7 <a href="' + esc(lv.portal_url) + '" target="_blank" rel="noopener">Bodenrichtwert im BayernAtlas ansehen \u2192</a>' : '');
   var vw = cc.verfahrenswahl || null;
   var fuehrt = (vw && vw.verfahren) || null;
+  /* v6120 · Abweichung des stützenden Verfahrens zum führenden, mit Vorzeichen */
+  var stzAbw = (vw && vw.stuetzend_abweichung_pct != null && isFinite(vw.stuetzend_abweichung_pct))
+    ? (vw.stuetzend_abweichung_pct > 0 ? '+' : (vw.stuetzend_abweichung_pct < 0 ? '−' : '')) + deZahl(Math.abs(vw.stuetzend_abweichung_pct)) + ' %' : '';
   var VW_NAME = { sachwert: 'Sachwertverfahren', ertragswert: 'Ertragswertverfahren', vergleichswert: 'Vergleichswertverfahren', bodenwert: 'Bodenwert' };
   var VW_KURZ = { sachwert: 'Sachwert', ertragswert: 'Ertragswert', vergleichswert: 'Vergleichswert', bodenwert: 'Bodenwert' };
   /* v2380 · welches Verfahren führt und warum — jetzt im Aufklapper der führenden Karte */
@@ -1041,10 +1044,25 @@ function _renderWertverfahren(d) {
         /* v3242 · Stufe M am Namen */
         + (vw.basis === 'angebote' && fuehrt === 'vergleichswert' ? ' (indikativ, aus Angebotspreisen abgeleitet)' : '')
         + (vw.grund ? ' — ' + esc(vw.grund) : ''))
-      /* v3201e · das stützende Verfahren (cross_check.verfahrenswahl.stuetzend) */
-      + (vw.stuetzend ? absatz('<b>Stützendes Verfahren:</b> ' + esc(VW_NAME[vw.stuetzend] || vw.stuetzend))
-        : (vw.stuetzend_grund ? absatz('<b>Stützendes Verfahren:</b> keines — ' + esc(vw.stuetzend_grund)) : ''))
+      /* v3201e · das stützende Verfahren (cross_check.verfahrenswahl.stuetzend), v6120 mit Abweichung */
+      + (vw.stuetzend ? absatz('<b>Stützendes Verfahren:</b> ' + esc(VW_NAME[vw.stuetzend] || vw.stuetzend) + (stzAbw ? ', ' + stzAbw + ' zum führenden' : ''))
+        : (vw.stuetzend_grund ? absatz('<b>Stützendes Verfahren:</b> keines. ' + esc(vw.stuetzend_grund)) : ''))
     : '';
+  /* ══ v6120 · NUR FÜHREND UND STÜTZEND ═════════════════════════════════════════
+     Marcel 04.12.2026: „nur das führende und das unterstützende Verfahren“. Der Bericht trägt seit v6120
+     cross_check.zwei_verfahren (lib/zwei_verfahren.js, auch für ältere Berichte über /reports/one). Ein
+     drittes Verfahren erscheint weder als Karte noch als Zeile. Ein nicht gerechnetes Verfahren steht als
+     Zeile nur, wenn es führen würde oder als erstes stützen würde (dann ist sein Grund die Auskunft). */
+  var zv = cc.zwei_verfahren || null;
+  var ZV_FOLGE = { ertragswert: ['sachwert', 'vergleichswert'], sachwert: ['vergleichswert', 'ertragswert'], vergleichswert: ['ertragswert', 'sachwert'] };
+  function zvLeerZeigen(k) {
+    if (!zv) return true;
+    var b = zv.fuehrend || (vw && vw.waere) || null;
+    if (k === b) return true;
+    return !zv.stuetzend && !!b && (ZV_FOLGE[b] || [])[0] === k;
+  }
+  function zvStuetzt(k) { return !!(vw && vw.stuetzend === k); }
+  var zvBadge = (vw && vw.plausibilisierung) ? 'zur Plausibilisierung' : ('stützend' + (stzAbw ? ' · ' + stzAbw : ''));
 
   var mv = (d.valuation && d.valuation.market_value) || {};
   var g = (d.valuation && d.valuation.amtliche_gegenprobe) || null;
@@ -1106,7 +1124,8 @@ function _renderWertverfahren(d) {
       titel: 'Vergleichswert', wert: eur(vi.vergleichswert_eur),
       herkunft: 'Immobilienrichtwert ' + eur(cc.irw && cc.irw.wert_qm) + '/m² · amtlich',
       fuehrend: fuehrt === 'vergleichswert',
-      zweit: fuehrt !== 'vergleichswert' && !!(vw && (vw.weitere || []).indexOf('vergleichswert') >= 0),
+      zweit: fuehrt !== 'vergleichswert' && (zv ? zvStuetzt('vergleichswert') : !!(vw && (vw.weitere || []).indexOf('vergleichswert') >= 0)),
+      zweitText: zvBadge,
       inhalt: absatz('Vergleichswert nach § 24 ImmoWertV aus dem Immobilienrichtwert '
           + eur(cc.irw && cc.irw.wert_qm) + '/m²' + (cc.irw && cc.irw.zonennummer ? ' (Zone ' + esc(cc.irw.zonennummer) + ')' : '')
           + ', angepasst ' + eur(vi.wert_qm) + '/m² · Stufe A, amtlich'
@@ -1115,7 +1134,7 @@ function _renderWertverfahren(d) {
         + (fuehrt === 'vergleichswert' ? fuehrGrund : '')
         + erklaerung('irw'),
     }));
-  } else if (vi) {
+  } else if (vi && !vi.nicht_ausgewiesen && zvLeerZeigen('vergleichswert')) {
     zeilen.push(zeile('Vergleichswert', esc(vi.hinweis_kunde || vi.hinweis || 'kein Vergleichswert')
       + (vi.weg && vi.weg.url ? ' <a href="' + esc(vi.weg.url) + '" target="_blank" rel="noopener">Umrechnungsvorschrift</a>' : '')));
   }
@@ -1145,8 +1164,13 @@ function _renderWertverfahren(d) {
       + (wM && wM.email ? ' · <a href="mailto:' + esc(wM.email) + '">' + esc(wM.email) + '</a>' : '')
       + '</div>'
     : '';
-  karten.push(karte({
+  /* v6120 · die Marktpreisindikation aus Angeboten ist kein Verfahren nach ImmoWertV: als Karte hier nur, wenn sie
+     führt (Stufe M), als amtlicher Vergleichswert stützt oder gar kein Verfahren gerechnet ist. Im Kopf des
+     Berichts steht sie weiter. */
+  var vglZeigen = !zv || vglFuehrt || (vglKaufpreise && zvStuetzt('vergleichswert')) || (!zv.fuehrend && !zv.stuetzend);
+  if (vglZeigen) karten.push(karte({
     titel: vglTitel, wert: eur(v), herkunft: vglHerkunft, fuehrend: vglFuehrt,
+    zweit: !vglFuehrt && vglKaufpreise && zvStuetzt('vergleichswert'), zweitText: zvBadge,
     marken: vglM ? ['indikativ, aus Angebotspreisen abgeleitet', 'Stufe ' + esc(vw.stufe || 'M')
       + (vw.belastbarkeit ? ' · Belastbarkeit ' + esc(vw.belastbarkeit.label) + ' (' + vw.belastbarkeit.pct + ' %)' : '')] : null,
     sichtbar: vglMWeg,
@@ -1185,6 +1209,7 @@ function _renderWertverfahren(d) {
       titel: 'Ertragswert', wert: eur(e.value_eur),
       herkunft: lzsZeile || ('Reinertrag ' + eur(e.reinertrag_pa_eur) + ' p. a.'),
       fuehrend: fuehrt === 'ertragswert',
+      zweit: fuehrt !== 'ertragswert' && zvStuetzt('ertragswert'), zweitText: zvBadge,   /* v6120 */
       marken: [
         e.bodenwert_fehlt ? 'ohne Bodenwert gerechnet' : null,
         /* v2390 · Zins unter A: die Karte sagt es selbst (steht der Block unter A offen, dort) */
@@ -1210,7 +1235,7 @@ function _renderWertverfahren(d) {
         + (fuehrt === 'ertragswert' ? fuehrGrund : '')
         + erklaerung('ertrag'),
     }));
-  } else {
+  } else if (!e.nicht_ausgewiesen && zvLeerZeigen('ertragswert')) {
     /* v2800 · Code-Gründe als Satz mit Ort im Formular */
     zeilen.push(zeile('Ertragswert', esc(ewGrundText(e) || 'nicht ausgewiesen')
       + (lzsZeile ? '<span class="wv-zeile-zus">' + lzsZeile + '</span>' : ''))
@@ -1238,7 +1263,8 @@ function _renderWertverfahren(d) {
     karten.push(karte({
       titel: 'Sachwert', wert: eur(sw.value_eur), herkunft: swHerkunft,
       fuehrend: fuehrt === 'sachwert',
-      zweit: fuehrt !== 'sachwert' && !!(vw && (vw.weitere || []).indexOf('sachwert') >= 0),
+      zweit: fuehrt !== 'sachwert' && (zv ? zvStuetzt('sachwert') : !!(vw && (vw.weitere || []).indexOf('sachwert') >= 0)),
+      zweitText: zvBadge,
       /* v1106-WQLS · ohne Marktanpassung ist der Weg zum Sachwertfaktor die Auskunft — offen */
       sichtbar: sw.marktangepasst ? '' : swQuelle,
       inhalt: (sw.pauschal && sw.fehlt && sw.fehlt.length ? absatz('Es fehlt: ' + esc(sw.fehlt.join(', ')) + '.') : '')
@@ -1249,10 +1275,16 @@ function _renderWertverfahren(d) {
         + (fuehrt === 'sachwert' ? fuehrGrund : '')
         + erklaerung('sach'),
     }));
+  } else if (sw.nicht_ausgewiesen || (zv && sw.nicht_massgeblich)) {
+    /* v6120 · drittes bzw. nicht maßgebliches Verfahren: keine Zeile, der Grund steht beim stützenden Verfahren */
   } else if (sw.nicht_massgeblich) {
     zeilen.push(zeile('Sachwert', 'entfällt — ' + esc(sw.grund || 'für dieses Objekt nicht maßgeblich')));
-  } else {
+  } else if (zvLeerZeigen('sachwert')) {
     zeilen.push(zeile('Sachwert', esc(sw.grund || 'nicht ausgewiesen')) + swQuelle);
+  }
+  /* v6120 · ohne stützendes Verfahren sichtbar, warum (nicht nur im Aufklapper der führenden Karte) */
+  if (zv && zv.fuehrend && !zv.stuetzend && vw && vw.stuetzend_grund) {
+    zeilen.push(zeile('Stützend', 'kein stützendes Verfahren. ' + esc(vw.stuetzend_grund)));
   }
 
   /* v2367/v3041 · Gegenprobe aus den Kauffällen des Gutachterausschusses — eigene Karte */

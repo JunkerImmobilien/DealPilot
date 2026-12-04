@@ -245,7 +245,7 @@ const P3 = { ref: { address: 'Prüferweg 7, 32052 Herford', property_type: 'mfh'
     ertragswert: { available: true, value_eur: 497000, liegenschaftszins_pct: 3.4, liegenschaftszins_stufe: 'A', miete_qm: 7.6, miete_ist_qm: 7.5, miete_vergleich_qm: 7.8,
       belastbarkeit: { pct: 78, label: 'Mittel', abzuege: ['Bewirtschaftungskosten pauschal'] } },
     sachwert: { available: true, value_eur: 468000, sachwertfaktor: { wert: 1.05, quelle: 'Gutachterausschuss Prüfkreis, Marktbericht 2026' } },
-    bodenwert: { wert: 79300 }, verfahrenswahl: { verfahren: 'ertragswert', grund: 'Renditeobjekt; der Erwerb erfolgt unter Renditegesichtspunkten – § 6.', quelle: '§ 6 Abs. 1 ImmoWertV' },
+    bodenwert: { wert: 79300 }, verfahrenswahl: { verfahren: 'ertragswert', grund: 'Renditeobjekt; der Erwerb erfolgt unter Renditegesichtspunkten – § 6.', quelle: '§ 6 Abs. 1 ImmoWertV', stuetzend: 'sachwert', stuetzend_abweichung_pct: -5.8 },
     quellen_nachweis: [{ vermerk: 'Gutachterausschuss Prüfkreis, Liegenschaftszinssätze 2026', kennzahlen: ['Liegenschaftszinssatz'], url: null }], notes: ['Sachwert mit Sachwertfaktor angepasst.'] },
   land_value: { value_sqm: 130, stichtag: '01.01.2026', source: 'BORIS-NRW', license: 'dl-de/zero-2-0', nutzung: 'W' },
   rent: { median_per_sqm: 8.4, q25_per_sqm: 7.2, q75_per_sqm: 9.6, sample_size: 61, datenherkunft: 'geomap', source: 'geomap' },
@@ -325,7 +325,11 @@ const mlist = (await rpc('tools/list', {}, 'u3')).result.tools.find((t) => t.nam
 ok(mlist && mlist._meta.ui.resourceUri === V.UI_URI && mlist.annotations.readOnlyHint === true && /Wann nehmen/.test(mlist.description) && /Wann nicht/.test(mlist.description), 'marktbericht_anzeigen: in tools/list, mit Ansicht, readOnly, Wann nehmen / Wann nicht');
 ok(M.ok && M.art === 'marktbericht' && !schemaFehler(mlist.outputSchema, M).length, 'marktbericht_anzeigen: Ergebnis passt zum outputSchema');
 const vw = (id) => (M.verfahren.find((v) => v.id === id) || {}).wert;
-ok(vw('ertragswert') === P3.cross_check.ertragswert.value_eur && vw('sachwert') === P3.cross_check.sachwert.value_eur && vw('angebote') === P3.valuation.market_value.estimated
+/* v6120 · nur das fuehrende und das stuetzende Verfahren (Marcel 04.12.2026); die Marktpreisindikation steht unter marktpreisindikation, als Verfahren nur, wenn sie fuehrt */
+ok(M.verfahren.length === 2 && vw('angebote') === undefined && M.marktpreisindikation.wert === P3.valuation.market_value.estimated
+  && M.verfahren.find((v) => v.stuetzend).id === 'sachwert' && M.verfahren.find((v) => v.stuetzend).abweichung_zum_fuehrenden_pct === -5.8 && /stützend −5,8 %/.test(maT),
+  'nur führend und stützend: Sachwert stützt mit −5,8 %, Marktpreisindikation nicht als Verfahren', JSON.stringify(M.verfahren.map((v) => v.id + (v.stuetzend ? '*' : ''))));
+ok(vw('ertragswert') === P3.cross_check.ertragswert.value_eur && vw('sachwert') === P3.cross_check.sachwert.value_eur
   && M.ergebnis.wert === 497000 && M.ergebnis.name === 'Verkehrswert' && M.verfahren.find((v) => v.fuehrend).id === 'ertragswert', 'Werte je Verfahren == Payload, Verkehrswert aus dem führenden Verfahren (Regel des Profi-Berichts)');
 ok(M.marktpreisindikation.von === 455000 && M.marktpreisindikation.bis === 571000 && M.marktpreisindikation.abschlag_pct === 5.8 && M.bodenwert.bodenrichtwert_qm === 130 && M.bodenwert.bodenwert === 79300
   && M.liegenschaftszins.pct === 3.4, 'Marktpreisindikation mit Spanne, Abschlag, Bodenrichtwert, Bodenwert, Liegenschaftszins == Payload');

@@ -1302,6 +1302,13 @@
       var _trS = h.sachwert_vorlaeufig ? 'V' : (h.swf_stufe || null);
       var fv = String(h.fuehrend || '');
       var e = Number(h.ertragswert_eur), s = Number(h.sachwert_eur), m = Number(h.market_value);
+      /* v6120 · Marcel 04.12.2026: nur das führende und das stützende Verfahren. Der Verlauf nennt je Stand, welche
+         beiden das sind (marktbericht api.js, lib/zwei_verfahren.js); ein drittes wird nicht angeboten. Ältere
+         Antworten ohne die Angabe bleiben wie bisher. */
+      var _zv = Array.isArray(h.verfahren_ausgewiesen) ? h.verfahren_ausgewiesen : null;
+      var _zeig = function (k) { return !_zv || _zv.indexOf(k) >= 0; };
+      if (!_zeig('ertragswert')) e = NaN;
+      if (!_zeig('sachwert')) s = NaN;
       if (isFinite(e) && e > 0) liste.push(Object.assign({}, basis, { wert: e, art: 'Ertragswert', fuehrend: fv === 'ertragswert', weg: h.ertrag_weg || null, trau: _trE }));
       if (isFinite(s) && s > 0) liste.push(Object.assign({}, basis, { wert: s, art: 'Sachwert', fuehrend: fv === 'sachwert', weg: h.sachwert_weg || null, trau: _trS }));
       /* v2256 · Vergleichswert als eigener Eintrag (Marcel 15.10.2026). Er
@@ -1309,6 +1316,7 @@
          Ausschusses dahintersteht; sonst traegt er den Zusatz
          „Angebotspreise" und wird als Indikation uebernommen. */
       var vg = Number(h.vergleichswert_eur);
+      if (!_zeig('vergleichswert') && h.vergleichsfaktor_amtlich) vg = NaN;   /* v6120 · amtlicher Vergleichswert als drittes Verfahren */
       /* v3242 · Stufe M: fuehrt der Vergleichswert ohne amtliche Grundlage (ETW, aus Angebotspreisen
          abgeleitet, Marcel 09.11.2026), traegt er Stufe M statt „Indikation" */
       if (isFinite(vg) && vg > 0) liste.push(Object.assign({}, basis, { wert: vg, art: 'Vergleichswert', amtlich: !!h.vergleichsfaktor_amtlich, fuehrend: fv === 'vergleichswert',

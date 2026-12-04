@@ -123,11 +123,23 @@
     }
     var art = String((p.ref && p.ref.property_type) || '').toLowerCase();
     var soll = vw.verfahren || (/etw|wohnung/.test(art) ? 'vergleichswert' : /haus|efh|zfh|dhh|reihen/.test(art) ? 'sachwert' : 'ertragswert');
-    var fuehrend = liste.filter(function (x) { return x.id === soll && x.voll; })[0]
+    /* v6120 · fuehrt nach dem Kern ein Verfahren, das hier gerechnet vorliegt, ist ES das fuehrende (auch vorlaeufig,
+       der Name sagt es dann: „Wertindikation aus dem Sachwert“). Sonst wie bisher. */
+    var fuehrend = (vw.verfahren && liste.filter(function (x) { return x.id === vw.verfahren; })[0])
+      || liste.filter(function (x) { return x.id === soll && x.voll; })[0]
       || liste.filter(function (x) { return x.id === 'vergleichswert'; })[0]
       || liste.filter(function (x) { return x.id === 'angebote'; })[0] || liste[0] || null;
     if (fuehrend) fuehrend.fuehrend = true;
-    return { liste: liste, fuehrend: fuehrend, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
+    /* v6120 · Marcel 04.12.2026: „nur das führende und das unterstützende Verfahren“. Das stützende waehlt der Kern
+       (cross_check.verfahrenswahl.stuetzend, lib/zwei_verfahren.js), die Marktpreisindikation aus Angeboten ist kein
+       Verfahren und steht hier nur, wenn sie fuehrt. Ein drittes Verfahren erscheint nicht. */
+    var stz = vw.stuetzend ? (liste.filter(function (x) { return x.id === vw.stuetzend && x !== fuehrend; })[0] || null) : null;
+    if (stz) {
+      stz.stuetzend = true;
+      stz.abw = (fuehrend && Number(fuehrend.wert) > 0) ? Math.round((Number(stz.wert) / Number(fuehrend.wert) - 1) * 1000) / 10 : null;
+    }
+    return { liste: [fuehrend, stz].filter(Boolean), fuehrend: fuehrend, stuetzend: stz, stuetzendGrund: vw.stuetzend_grund || '',
+      plausibilisierung: !!vw.plausibilisierung, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
   }
 
   /* ── Spanne der Verfahren als waagerechtes Band (SVG, maßstäblich) ── */
@@ -347,7 +359,7 @@
         if (istZahl(x.low) && istZahl(x.high)) zus += 'Spanne ' + eur(x.low) + ' bis ' + eur(x.high) + '. ';
         if (x.abschlag && istZahl(x.abschlag.pct)) zus += 'Angebotsabschlag ' + zahl(x.abschlag.pct, 1) + ' %' + (x.abschlag.roh && istZahl(x.abschlag.roh.estimated) ? ' auf ' + eur(x.abschlag.roh.estimated) : '') + '.';
       }
-      return '<div class="vb"><div class="vn">' + esc(x.name) + '<i>' + (x.fuehrend ? 'führend · ' : '') + esc(x.recht) + ' · ' + esc(x.tag) + '</i></div>'
+      return '<div class="vb"><div class="vn">' + esc(x.name) + '<i>' + (x.fuehrend ? 'führend · ' : (x.stuetzend ? 'stützend' + (x.abw != null ? ' ' + (x.abw > 0 ? '+' : (x.abw < 0 ? '−' : '')) + zahl(Math.abs(x.abw), 1) + ' %' : '') + ' · ' : '')) + esc(x.recht) + ' · ' + esc(x.tag) + '</i></div>'
         + '<div class="vt"><div class="vf' + (x.fuehrend ? ' g' : '') + '" style="width:' + (w / max * 100).toFixed(1) + '%"></div>'
         + (mw ? '<div class="vm" style="left:' + (mw / max * 100).toFixed(1) + '%"></div>' : '') + '</div>'
         + '<div class="vw">' + eur(w) + (wfl ? '<small>' + zahl(w / wfl, 0) + ' €/m²</small>' : '') + '</div></div>'
@@ -358,10 +370,14 @@
   function fuehrendBox(v) {
     if (!v.fuehrend) return '';
     var f = v.fuehrend;
-    var rest = v.liste.filter(function (x) { return !x.fuehrend; }).map(function (x) { return x.name + ' ' + eur(x.wert); });
+    /* v6120 · darunter das stuetzende Verfahren mit seiner Abweichung, oder warum es keines gibt */
+    var s = v.stuetzend;
+    var stz = s ? (v.plausibilisierung ? 'Zur Plausibilisierung: ' : 'Stützendes Verfahren zur Plausibilisierung: ') + (VERF_NAME[s.id] || s.name) + ' ' + eur(s.wert)
+        + (s.abw != null ? ', ' + (Math.abs(s.abw) < 0.05 ? 'gleichauf mit dem führenden' : zahl(Math.abs(s.abw), 1) + ' % ' + (s.abw > 0 ? 'über' : 'unter') + ' dem führenden Verfahren') : '') + '.'
+      : (v.stuetzendGrund ? 'Kein stützendes Verfahren. ' + v.stuetzendGrund : '');
     return '<div class="fuehrt"><div class="fuehrt-k">Führendes Verfahren</div><div class="fuehrt-n">' + esc(VERF_NAME[f.id] || f.name) + ' · ' + eur(f.wert) + '</div>'
       + '<p>' + esc(v.grund || '') + (v.grundQuelle ? ' <span class="det">(' + esc(v.grundQuelle) + ')</span>' : '') + '</p>'
-      + (rest.length ? '<p class="det">Zur Plausibilisierung: ' + esc(rest.join(' · ')) + '.</p>' : '') + '</div>';
+      + (stz ? '<p class="det">' + esc(stz) + '</p>' : '') + '</div>';
   }
 
   /* ── Daten sammeln ────────────────────────────────────────────────── */
@@ -772,7 +788,10 @@
     kpis.push('<div class="kpi hl"><div class="kl">' + ergName + '</div><div class="kw">' + eur(ergebnis) + '</div><div class="ks">'
       + (istZahl(ergebnis) && istZahl(r.living_area) && Number(r.living_area) > 0 ? zahl(Number(ergebnis) / Number(r.living_area), 0) + ' €/m²' : '')
       + (v.fuehrend ? (istZahl(r.living_area) ? ' · ' : '') + esc(({ sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', ertragswert: 'Ertragswert', angebote: 'aus Angeboten' })[v.fuehrend.id] || v.fuehrend.name) : '') + '</div></div>');
-    if (werteV.length > 1) kpis.push('<div class="kpi"><div class="kl">Spanne der Verfahren</div><div class="kw">' + tsd(vMin) + '–' + tsd(vMax) + ' T€</div><div class="ks">' + werteV.length + ' Verfahren</div></div>');
+    /* v6120 · statt der Spanne aller Verfahren das stuetzende Verfahren mit seiner Abweichung zum fuehrenden */
+    void vMin; void vMax; void tsd;
+    if (v.stuetzend && istZahl(v.stuetzend.wert)) kpis.push('<div class="kpi"><div class="kl">' + (v.plausibilisierung ? 'Zur Plausibilisierung' : 'Stützend') + ' · ' + esc(({ sachwert: 'Sachwert', vergleichswert: 'Vergleichswert', ertragswert: 'Ertragswert' })[v.stuetzend.id] || v.stuetzend.name.replace(/ \(.*\)$/, '')) + '</div><div class="kw">' + eur(v.stuetzend.wert) + '</div><div class="ks">'
+      + (v.stuetzend.abw != null ? (Math.abs(v.stuetzend.abw) < 0.05 ? 'gleichauf mit dem führenden' : zahl(Math.abs(v.stuetzend.abw), 1) + ' % ' + (v.stuetzend.abw > 0 ? 'über' : 'unter') + ' dem führenden') : 'zur Plausibilisierung') + '</div></div>');
     if (istZahl(r.purchase_price)) {
       var abw = istZahl(ergebnis) && Number(ergebnis) > 0 ? (Number(r.purchase_price) / Number(ergebnis) - 1) * 100 : null;
       kpis.push('<div class="kpi"><div class="kl">Kaufpreis</div><div class="kw">' + eur(r.purchase_price) + '</div><div class="ks">'

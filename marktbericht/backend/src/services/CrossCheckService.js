@@ -34,6 +34,7 @@ import { mitRegisterStichtag } from '../lib/ausschuss_register.js';   /* v3010 �
    lib/immowertv.js importieren sie und rufen sie auch. */
 import { restnutzungsdauerEinheitlich as rndEinheitlich } from '../lib/rnd-einheitlich.js'; /* v1816 */
 import { fuehrendesVerfahren, verfahrenMitIrw } from '../lib/verfahrenswahl.js';   /* v3010: angepassterZins gestrichen */   /* v1061-WVER-1, v2660: verfahrenMitIrw */
+import { stuetzendSetzen } from '../lib/zwei_verfahren.js';   /* v6120 */
 import { vergleichswertIrw, objektAusRef, EINGABE_ORT } from '../lib/vergleichswert_irw.js';   /* v2660 · E7 */
 /* v1069-WSWF-1 · Sachwertfaktoren nach § 21 Abs. 3 ImmoWertV. */
 /* v1073-WGAA-1 · Nicht mehr ein Modul, sondern der Aufloeser. Er
@@ -3013,27 +3014,9 @@ export const CrossCheckService = {
        Steht HINTER v3043: nur ein Verfahren, das in DIESEM Bericht ausgewiesen wird. Reihenfolge nach
        der Art des Objekts: Ertragswert führt → Sachwert, sonst Vergleichswert; Sachwert führt →
        Vergleichswert, sonst Ertragswert; Vergleichswert führt → Ertragswert, sonst Sachwert. */
-    if (out.verfahrenswahl && out.verfahrenswahl.verfahren) {
-      const _da = {
-        ertragswert: !!(out.ertragswert && out.ertragswert.available),
-        sachwert: !!(out.sachwert && out.sachwert.available),
-        vergleichswert: !!((out.vergleichswert_irw && out.vergleichswert_irw.verfuegbar)
-          || (p.register_vergleichsfaktor && p.register_vergleichsfaktor.verfuegbar)
-          || (p.amtlicher_vergleichsfaktor && p.amtlicher_vergleichsfaktor.verfuegbar && p.amtlicher_vergleichsfaktor.fuehrend !== false)),
-      };
-      const _folge = { ertragswert: ['sachwert', 'vergleichswert'], sachwert: ['vergleichswert', 'ertragswert'],
-        vergleichswert: ['ertragswert', 'sachwert'] }[out.verfahrenswahl.verfahren] || [];
-      const _st = _folge.find((k) => _da[k]) || null;
-      out.verfahrenswahl.stuetzend = _st;
-      if (_st) out.notes.push('Stützendes Verfahren: ' + { sachwert: 'Sachwertverfahren', ertragswert: 'Ertragswertverfahren', vergleichswert: 'Vergleichswertverfahren' }[_st] + '.');
-      else {
-        /* v3201f · ohne stützendes Verfahren steht der Grund dabei - keine stille Leerstelle */
-        out.verfahrenswahl.stuetzend_grund = out.sachwert_nicht_massgeblich
-          ? 'Der Sachwert ohne Sachwertfaktor des Gutachterausschusses bildet hier keinen Marktwert ab; ein Vergleichswert aus Kaufpreisen liegt nicht vor.'
-          : 'Kein weiteres Verfahren ist für dieses Objekt mit den vorliegenden Angaben rechenbar.';
-        out.notes.push('Kein stützendes Verfahren. ' + out.verfahrenswahl.stuetzend_grund);
-      }
-    }
+    /* v6120 · gewaehlt wird jetzt in lib/zwei_verfahren.js stuetzendSetzen(), NACH dem Vergleichsblock
+       (dort steht auch der Wert des Vergleichsverfahrens, die Abweichung zum fuehrenden braucht ihn).
+       Dieselbe Reihenfolge, dazu `weitere` aus verfahrenMitIrw (E7) vorn. */
 
     /* v3010 · Hier stand der DealPilot-Merkmalskatalog zum Zins (angepassterZins, out.zins_anpassung):
        gesetzte Gewichte, nie gerechnet. ImmoWertA kennt diesen Weg nicht, Marcel 27.10.2026 - gestrichen.
@@ -3187,6 +3170,9 @@ export const CrossCheckService = {
         differenz_zum_ertragswert: differenzZumErtragswert(vgl, out.ertragswert.available ? out.ertragswert.value_eur : null),
       };
     }
+
+    /* v6120 · das stuetzende Verfahren und seine Abweichung zum fuehrenden (lib/zwei_verfahren.js) */
+    try { stuetzendSetzen(out); } catch (e) { /* die Wahl darf den Bericht nie kippen */ }
 
     /* === v1107-WNACH - DER QUELLENNACHWEIS =============================
        Wer eine Zahl unter dl-de/by-2-0 verwendet, MUSS ihre Herkunft
