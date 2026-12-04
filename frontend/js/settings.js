@@ -1132,13 +1132,8 @@ function showSettings(initialTab) {
         if (labelEl && sub) {
           // V63.27/28: Sub.getCurrent() returns Objekt {plan_id, plan_name, ...}
           var planKey = (sub.plan_id || '').toLowerCase();
-          // V63.28: Legacy-Plan-IDs auf free mappen
-          if (planKey === 'business' || planKey === 'enterprise') {
-            planKey = 'free';
-          }
           var map = { free: 'Free', starter: 'Starter', investor: 'Investor', pro: 'Pro' };
           // Bevorzugt: Mapping aus map[planKey] (saubere deutsche Labels), nicht plan_name
-          // (plan_name kann aus der DB "Business"/"Enterprise" kommen — Legacy)
           labelEl.textContent = map[planKey] || (planKey ? (planKey.charAt(0).toUpperCase() + planKey.slice(1)) : 'Free');
         }
       }).catch(function(){});

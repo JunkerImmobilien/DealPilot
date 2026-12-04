@@ -2,7 +2,7 @@
 /* tools/dokumentenablage-pruefen.mjs — v4860 · DOKUMENTENABLAGE (Marcel 25.11.2026)
  *
  * Prüft services/dateiAblage.js am echten Code, ohne Datenbank (Teil A, eigene Mini-Datenbank im Speicher):
- *   A1 Grenzen je Plan: Free 0 · Starter 500 MB · Investor 1 GB · Pro 3 GB · Business 25 GB · Partner 5 GB, Datei 20 MB
+ *   A1 Grenzen je Plan: Free 0 · Starter 500 MB · Investor 1 GB · Pro 3 GB · Partner 5 GB (biz-1: kein Business), Datei 20 MB
  *   A2 Free darf nicht ablegen (403), Starter darf; über 20 MB → 413; Speicher voll → 507
  *   A3 Verschlüsselung rund (Klartext zurück, auf dem Laufwerk kein Klartext), Manipulation → Fehler
  *   A4 fremder Nutzer: holen → null, löschen → false
@@ -77,7 +77,7 @@ async function teilA(gegenprobe) {
   const erg = {};
   /* A1 */
   const G = A.GRENZE_JE_PLAN;
-  erg.a1 = G.free === 0 && G.starter === 500 * MB && G.investor === 1024 * MB && G.pro === 3072 * MB && G.business === 25600 * MB && G.partner === 5120 * MB && A.MAX_DATEI === 20 * MB && A.FRIST_TAGE === 90;
+  erg.a1 = G.free === 0 && G.starter === 500 * MB && G.investor === 1024 * MB && G.pro === 3072 * MB && G.business === undefined && G.partner === 5120 * MB && A.MAX_DATEI === 20 * MB && A.FRIST_TAGE === 90;
   /* A2 */
   let st = 0; try { await A.ablegen(u2, { puffer: Buffer.from('x'), name: 'a.pdf' }); st = 201; } catch (e) { st = e.status; }
   erg.a2free = st === 403;

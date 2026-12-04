@@ -756,8 +756,6 @@ async function renderSubscriptionBadge() {
     var sub;
     if (window.DealPilotConfig && DealPilotConfig.pricing) {
       var key = DealPilotConfig.pricing.currentKey() || 'free';
-      // Legacy-Schutz: business/enterprise → free
-      if (key === 'business' || key === 'enterprise') key = 'free';
       var plan = DealPilotConfig.pricing.get(key) || { label: 'Free' };
       sub = {
         plan_id:   key,
