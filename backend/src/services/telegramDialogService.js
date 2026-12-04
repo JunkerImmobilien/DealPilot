@@ -238,7 +238,10 @@ function stufeZu(score) {
 
 function scoreLesen(daten) {
   const d = daten || {};
-  const ds = Number.isFinite(Number(d._dealpilot_score)) ? Number(d._dealpilot_score) : null;
+  /* v6050 · Number(null) ist 0 und besteht isFinite (CLAUDE.md, JavaScript-Fallen): ein leerer Score las sich als 0 „Kritisch“.
+     Erst auf Abwesenheit prüfen, dann lesen. */
+  const _da = (v) => v != null && v !== '' && typeof v !== 'boolean' && Number.isFinite(Number(v));
+  const ds = _da(d._dealpilot_score) ? Number(d._dealpilot_score) : null;
 
   /* DAS GATE: `_ds2_score` existiert auch dann, wenn der Investor Deal
      Score gar nicht gerechnet wurde. Ohne diese Pruefung behauptet der
@@ -246,7 +249,7 @@ function scoreLesen(daten) {
 
      > Eine Zahl, die im Datensatz steht, ist noch kein Ergebnis. */
   const dsTwoOk = d._ds2_computed === true;
-  const ds2 = dsTwoOk && Number.isFinite(Number(d._ds2_score)) ? Number(d._ds2_score) : null;
+  const ds2 = dsTwoOk && _da(d._ds2_score) ? Number(d._ds2_score) : null;
 
   const weitere = [];
   const zeig = [

@@ -74,7 +74,49 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
 .dl{list-style:none;margin:8px 0 0;padding:0}.dl li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--rand);font-size:12.5px}
 .dl li span:last-child{color:var(--tx2);white-space:nowrap}
 .fehler{color:var(--rot)}.gut{color:var(--gruen)}
+/* v6050 · Steckbrief und Marktbericht im Stil des Investment-Case-PDFs: Kopf in Obsidian mit Titelbild, Abschnitte mit Nummer,
+   KPI-Kacheln mit Goldkante oben, ruhige Typografie (Space Grotesk, Inter, JetBrains Mono) */
+.hero{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;border-radius:16px;overflow:hidden;background:#050505;color:#F3EFE4;border:1px solid #2c2924;box-shadow:var(--schatten)}
+.hero .bild{position:relative;min-height:200px;background:#141311 radial-gradient(ellipse at 20% 0%,rgba(201,168,76,.38),transparent 62%)}
+.hero .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hero .bild .leerbild{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 34px "Space Grotesk",Inter,sans-serif;color:rgba(232,204,122,.55);letter-spacing:.04em}
+.hero .txt{padding:18px 20px;display:flex;flex-direction:column;gap:5px;min-width:0;justify-content:center}
+.eyebrow{font:500 10.5px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-size:23px;color:#fff;line-height:1.15}
+.hero .meta{color:#c9c2b0;font-size:13px}
+.hero .preis{font:600 25px/1.2 "JetBrains Mono",ui-monospace,monospace;color:#fff;margin-top:6px;letter-spacing:-.01em}
+.hero .preis small{display:block;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#a59d8b;margin-bottom:2px}
+.hero .chips .chip{background:rgba(255,255,255,.06);border-color:#3a362f;color:#d9d2bf}
+.hero .ringzone{padding:16px 18px;display:flex;align-items:center;gap:12px;border-left:1px solid #2c2924;background:rgba(255,255,255,.02)}
+.hero .ring .nm{color:#a59d8b}
+.hero>*,.abschnitt,.gesamt>*,.mbk>*{min-width:0}.hero .preis{overflow-wrap:anywhere}
+.abschnitt{margin-top:22px}
+.ak{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--tx);padding-bottom:6px;margin-bottom:12px}
+.ak .nr{font:600 11px "JetBrains Mono",monospace;color:var(--gold-lo);letter-spacing:.08em}
+.ak h2{margin:0;font-size:17px}.ak .zu{margin-left:auto;font-size:11.5px;color:var(--tx2)}
+.kpi.gk::before{left:0;right:0;top:0;bottom:auto;width:auto;height:3px;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.kpi.gk{padding-top:12px}
+.gesamt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.gesamt .emp{font:600 21px/1.2 "Space Grotesk",Inter,sans-serif;margin:2px 0 6px}
+.gesamt p{margin:0 0 6px;color:var(--tx)}
+.pl{list-style:none;margin:0;padding:0}.pl li{position:relative;padding:6px 0 6px 20px;border-bottom:1px solid var(--rand);font-size:13px}
+.pl li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.pl.g li::before{background:var(--gruen)}.pl.r li::before{background:var(--rot)}
+.quelle{font-size:11px;color:var(--tx2);margin-top:6px}
+.mbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.mbk .karte{border-top:3px solid var(--gold)}
+.mbk .wert{font:600 20px/1.2 "JetBrains Mono",ui-monospace,monospace;margin:4px 0 2px}
+.vb{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:10px;align-items:center;margin:7px 0}
+.vb .vt{height:9px;border-radius:5px;background:var(--fl2);overflow:hidden}.vb .vt b{display:block;height:100%;border-radius:5px;background:#d9cfb3}
+.vb .vt b.f{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.vb .vw{font:600 13px "JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+.fuehrt{border:1px solid var(--rand);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--fl2)}
+.bew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bew div{border:1px solid var(--rand);border-radius:10px;padding:7px 9px}.bew span{display:block;font-size:11px;color:var(--tx2)}.bew b{font:600 13px "Space Grotesk",Inter,sans-serif}
+ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen li{margin:4px 0}
+.ausz p{margin:0 0 8px;text-align:left}.ausz h3{font-size:14px;margin:10px 0 4px}
 @media (max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr)}.hero .bild{min-height:170px}.hero .preis{font-size:19px}.hero h1{font-size:20px}.hero .ringzone{border-left:0;border-top:1px solid #2c2924;justify-content:flex-start;flex-wrap:wrap}
+  .gesamt{grid-template-columns:1fr}.bew{grid-template-columns:1fr 1fr}.vb{grid-template-columns:1fr auto}.vb .vt{grid-column:1 / -1;order:3}
   .zwei3{grid-template-columns:1fr 1fr}.zwei3>:first-child{grid-column:1 / -1}
   .schritt{min-width:44%}
   .kopf{grid-template-columns:1fr}.foto{width:100%;height:150px}
@@ -134,7 +176,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
       var h = Math.abs(x.wert) / spanne * (H - pt - pb), y = x.wert >= 0 ? y0 - h : y0, xx = pl + i * bw + bw * 0.18, w = bw * 0.64;
       var f = x.farbe || (x.wert < 0 ? FARBE.red : '#C9A84C');
       s += '<rect x="' + xx.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="4" fill="' + f + '"/>'
-        + '<text x="' + (xx + w / 2).toFixed(1) + '" y="' + (x.wert >= 0 ? y - 6 : y + h + 13).toFixed(1) + '" text-anchor="middle" font-size="11" fill="currentColor">' + esc(einheit === '%' ? z2(x.wert) + ' %' : eur(x.wert)) + '</text>'
+        + '<text x="' + (xx + w / 2).toFixed(1) + '" y="' + (x.wert >= 0 ? y - 6 : y + h + 13).toFixed(1) + '" text-anchor="middle" font-size="11" fill="currentColor">' + esc(einheit === '%' ? z2(x.wert) + ' %' : einheit === '€m2' ? z2(x.wert) + ' €' : eur(x.wert)) + '</text>'
         + '<text x="' + (xx + w / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10.5" fill="currentColor" fill-opacity=".7">' + esc(x.name) + '</text>';
     });
     return '<div class="karte"><h2>' + esc(titel) + '</h2>' + s + '</svg></div>';
@@ -157,10 +199,10 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     var h = '<div class="karte"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>' + esc(titel) + '</h2><span class="mono"><b>' + esc(t.punkte) + '</b> / 100 '
       + esc(t.stufe ? t.stufe.versal : '') + '</span></div>' + (t.anteil_pct != null ? '<div class="hinweis" style="margin-top:0">Anteil am Gesamtscore ' + esc(String(t.anteil_pct).replace('.', ',')) + ' %'
       + (t.gedeckelt && t.deckel ? ' · begrenzt: ' + esc(t.deckel) : '') + (t.barkauf ? ' · Barkauf' : '') + '</div>' : '')
-      + '<div class="tabwrap"><table><tr><th>Gruppe und Kennzahl</th><th class="z">Wert</th><th class="z">Punkte</th><th></th></tr>';
+      + '<div class="tabwrap"><table><tr><th>Gruppe und Kennzahl</th><th class="z">Wert</th><th class="z">Gewicht</th><th class="z">Punkte</th><th></th></tr>';
     (t.gruppen || []).forEach(function (g) {
-      h += '<tr><td><b>' + esc(g.name) + '</b></td><td></td><td class="z mono"><b>' + esc(g.punkte) + '</b></td><td style="width:24%">' + balken(g.punkte) + '</td></tr>';
-      (g.kennzahlen || []).forEach(function (k) { h += '<tr><td style="padding-left:18px">' + esc(k.name) + '</td><td class="z mono">' + esc(kzWert(k)) + '</td><td class="z mono">' + (k.punkte == null ? '' : esc(k.punkte)) + '</td><td>' + balken(k.punkte) + '</td></tr>'; });
+      h += '<tr><td><b>' + esc(g.name) + '</b>' + (g.anteil_pct != null ? '<div class="quelle" style="margin:0">' + esc(String(g.anteil_pct).replace('.', ',')) + ' % des Teils</div>' : '') + '</td><td></td><td></td><td class="z mono"><b>' + esc(g.punkte) + '</b></td><td style="width:22%">' + balken(g.punkte) + '</td></tr>';
+      (g.kennzahlen || []).forEach(function (k) { h += '<tr><td style="padding-left:18px">' + esc(k.name) + (k.gewertet === false && k.wert != null ? '<div class="quelle" style="margin:0">nicht gewertet</div>' : '') + '</td><td class="z mono">' + esc(kzWert(k)) + '</td><td class="z mono">' + esc(k.gewicht == null ? '' : String(k.gewicht).replace('.', ',') + ' %') + '</td><td class="z mono">' + (k.punkte == null ? '' : esc(k.punkte)) + '</td><td>' + balken(k.punkte) + '</td></tr>'; });
     });
     return h + '</table></div></div>';
   }
@@ -207,33 +249,194 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   }
   function liste(titel, a) { return a && a.length ? '<div class="karte"><h2>' + esc(titel) + '</h2><ul class="l">' + a.map(function (x) { return '<li>' + esc(typeof x === 'string' ? x : (x.titel || x.text || JSON.stringify(x))) + '</li>'; }).join('') + '</ul></div>' : ''; }
 
+  /* ── v6050 · Steckbrief im Stil des Investment-Case-PDFs ── */
+  var abschnittNr = 0;
+  function abschnitt(titel, innen, zu) {
+    if (!innen) return '';
+    abschnittNr++;
+    return '<section class="abschnitt"><div class="ak"><span class="nr">' + ('0' + abschnittNr).slice(-2) + '</span><h2>' + esc(titel) + '</h2>' + (zu ? '<span class="zu">' + esc(zu) + '</span>' : '') + '</div>' + innen + '</section>';
+  }
+  function datumDe(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(s || ''); }
+  function kurzName(s) { s = String(s || ''); var t = s.replace(/[^A-Za-zÄÖÜäöüß ]/g, '').split(' ').filter(Boolean); return (t[0] ? t[0].charAt(0) : 'D') + (t[1] ? t[1].charAt(0) : 'P'); }
+  function heroKopf(eyebrow, titel, adresse, meta, chips, preisLab, preis, rechts) {
+    return '<div class="hero"><div class="bild">' + (stand.foto ? '<img alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div class="leerbild">' + esc(kurzName(titel)) + '</div>') + '</div>'
+      + '<div class="txt"><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(titel) + '</h1>' + (adresse && adresse !== titel ? '<div class="meta">' + esc(adresse) + '</div>' : '')
+      + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (chips ? '<div class="chips">' + chips + '</div>' : '')
+      + (preis ? '<div class="preis"><small>' + esc(preisLab) + '</small>' + esc(preis) + '</div>' : '') + '</div>'
+      + (rechts ? '<div class="ringzone">' + rechts + '</div>' : '') + '</div>';
+  }
+  function gesamtHtml(g, sc) {
+    if (!g) return '';
+    var h = '<div class="karte"><div class="gesamt">' + (g.score ? ring(g.score.punkte, g.score.stufe, g.score.name, true) : '<div></div>') + '<div>';
+    if (g.bestand) h += '<div class="eyebrow">Objekt im Bestand</div><div class="emp">' + esc(g.score ? (g.score.stufe ? g.score.stufe.wort : '') + ' · ' + g.score.punkte + ' von 100' : 'Bestand') + '</div>'
+      + '<p>Keine Kaufempfehlung im Bestand. Im Blick: Ist und Soll, Potenzial und offene Punkte.</p>';
+    else if (g.empfehlung) h += '<div class="eyebrow">Empfehlung · ' + esc(g.empfehlung.quelle) + '</div><div class="emp">' + esc(g.empfehlung.text) + '</div>' + (g.empfehlung.zusatz ? '<p>' + esc(g.empfehlung.zusatz) + '</p>' : '');
+    else if (g.score) h += '<div class="eyebrow">Gesamtbewertung</div><div class="emp">' + esc((g.score.stufe ? g.score.stufe.wort : '') + ' · ' + g.score.punkte + ' von 100') + '</div>';
+    if (g.fazit) h += '<p>' + esc(g.fazit) + '</p><div class="quelle">Pilot-Analyse' + (g.pilot_stand ? ', Stand ' + esc(datumDe(g.pilot_stand)) : '') + '</div>';
+    h += '</div></div></div>';
+    var sr = '';
+    if (g.staerken && g.staerken.length) sr += '<div class="karte"><h2>Stärken</h2><ul class="pl g">' + g.staerken.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="quelle">' + esc(g.staerken_quelle + (g.staerken_quelle === 'Pilot-Analyse' && g.pilot_stand ? ', Stand ' + datumDe(g.pilot_stand) : '')) + '</div></div>';
+    if (g.risiken && g.risiken.length) sr += '<div class="karte"><h2>Risiken</h2><ul class="pl r">' + g.risiken.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><div class="quelle">' + esc(g.risiken_quelle + (g.risiken_quelle === 'Pilot-Analyse' && g.pilot_stand ? ', Stand ' + datumDe(g.pilot_stand) : '')) + '</div></div>';
+    if (sr) h += '<div class="raster">' + sr + '</div>';
+    var b = g.bestand, rest = '';
+    if (b) {
+      rest += '<div class="karte"><h2>Ist und Soll</h2><div class="tabwrap"><table>'
+        + '<tr><td>Ist-Miete im Monat</td><td class="z mono">' + esc(eur(b.ist_miete_monat)) + '</td></tr>'
+        + (b.soll_miete_monat != null ? '<tr><td>Soll-Miete' + (b.soll_ab ? ' ab ' + esc(b.soll_ab) : '') + '</td><td class="z mono">' + esc(eur(b.soll_miete_monat)) + '</td></tr>' : '')
+        + (b.zielbild_monat != null ? '<tr><td>Zielbild</td><td class="z mono">' + esc(eur(b.zielbild_monat)) + '</td></tr>' : '')
+        + (b.soll_ist && b.soll_ist.zeilen ? b.soll_ist.zeilen.map(function (x) { return '<tr><td>' + esc(x.kennzahl) + ' (Ankauf zu heute)</td><td class="z mono">' + esc(x.einheit === 'eur' ? eur(x.ankauf) + ' / ' + eur(x.heute) : z2(x.ankauf) + ' / ' + z2(x.heute)) + '</td></tr>'; }).join('') : '')
+        + '</table></div></div>';
+    }
+    if (g.naechste_schritte && g.naechste_schritte.length) rest += '<div class="karte"><h2>Nächste Schritte</h2><ul class="pl">' + g.naechste_schritte.map(function (x) { return '<li>' + esc(x.text) + (x.faellig ? ' <span class="quelle">(' + esc(x.faellig) + ')</span>' : '') + '</li>'; }).join('') + '</ul><div class="quelle">' + esc(g.naechste_schritte_quelle || '') + '</div></div>';
+    if (rest) h += '<div class="raster">' + rest + '</div>';
+    return h;
+  }
+  function mbKarten(mb, id) {
+    if (!mb) return '';
+    if (mb.ok === false) return '<div class="karte"><div class="hinweis" style="margin:0">' + esc(mb.hinweis || 'Die Marktberichte ließen sich gerade nicht lesen.') + '</div></div>';
+    if (!mb.anzahl) return '<div class="karte"><div class="eyebrow">Noch kein Marktbericht</div><p style="margin:6px 0">Für dieses Objekt liegt noch kein Marktbericht vor. Stufe 1 und 2 geben eine Marktpreisindikation mit Lage und Markt, Stufe 3 die Wertermittlung nach ImmoWertV.</p>'
+      + '<div class="knopfe"><button class="p" data-mb-preis="' + esc(id) + '">Preis anzeigen</button></div><div data-ziel="mb-preis"></div></div>';
+    var h = '<div class="mbk">' + mb.berichte.map(function (x) {
+      var e2 = x.ergebnis, m = x.marktpreisindikation, b = x.belastbarkeit;
+      return '<div class="karte"><div class="eyebrow">Stufe ' + esc(x.stufe || '') + ' · ' + esc(x.stufe_name || 'Marktbericht') + '</div>'
+        + '<div class="quelle" style="margin:2px 0 6px">' + esc((x.stichtag ? 'Stichtag ' + datumDe(x.stichtag) : '') + (x.erstellt && x.erstellt !== x.stichtag ? ' · erstellt ' + datumDe(x.erstellt) : '') + ' · Bericht ' + x.report_id) + '</div>'
+        + (e2 ? '<div class="lab">' + esc(e2.name) + '</div><div class="wert">' + esc(eur(e2.wert)) + '</div>' + (e2.je_m2 ? '<div class="quelle" style="margin:0">' + esc(e2.je_m2.toLocaleString('de-DE')) + ' € je m²' + (e2.verfahren ? ' · ' + esc(e2.verfahren) : '') + '</div>' : '')
+          : '<div class="hinweis">' + esc(x.lesbar === false ? 'Der Bericht ließ sich gerade nicht lesen.' : 'Kein Wert im Bericht.') + '</div>')
+        + (m && m.von != null ? '<div style="margin-top:6px;font-size:12.5px">Marktpreisindikation ' + esc(eur(m.wert)) + ', Spanne ' + esc(eur(m.von)) + ' bis ' + esc(eur(m.bis)) + '</div>' : '')
+        + (b ? '<div class="chips"><span class="chip">' + esc(b.art + ': ' + (b.label || '') + (b.pct != null ? ' ' + b.pct + ' %' : '')) + '</span></div>' : '')
+        + (x.kernaussage ? '<p style="margin:8px 0 0;font-size:12.5px;color:var(--tx2)">' + esc(x.kernaussage) + '</p>' : '')
+        + '<div class="knopfe"><button class="p" data-mb-zeigen="' + esc(x.report_id) + '" data-id="' + esc(id) + '">Anzeigen</button><button data-mb-pdf="' + esc(x.report_id) + '" data-id="' + esc(id) + '">Als PDF</button></div>'
+        + '<div data-ziel="mb-' + esc(x.report_id) + '"></div></div>';
+    }).join('') + '</div>';
+    if (mb.weitere) h += '<div class="hinweis">' + esc(mb.weitere + ' ältere Berichte sind hier nicht aufgeführt, sie stehen in DealPilot.') + '</div>';
+    return h;
+  }
+
   function steckbrief(e) {
-    var o = e.objekt || {}, kz = e.kennzahlen || {}, sc = e.scores || {}, m = e.miete || {}, f = e.finanzierung || {};
-    var chips = [o.objektart, o.status_text, o.objektnummer ? 'Nr. ' + o.objektnummer : null, o.baujahr ? 'Baujahr ' + o.baujahr : null].filter(Boolean)
+    abschnittNr = 0;
+    var o = e.objekt || {}, kz = e.kennzahlen || {}, sc = e.scores || {}, m = e.miete || {}, f = e.finanzierung || {}, k = e.kauf || {};
+    var chips = [o.status_text, o.objektnummer ? 'Nr. ' + o.objektnummer : null].filter(Boolean)
       .map(function (c) { return '<span class="chip' + (/Bestand/.test(c) ? ' g' : /Verloren/.test(c) ? ' r' : '') + '">' + esc(c) + '</span>'; }).join('');
-    var h = '<div class="karte kopf">' + (stand.foto ? '<img class="foto" alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div></div>')
-      + '<div><h1>' + esc(o.bezeichnung || o.adresse) + '</h1><div class="adr">' + esc(o.adresse) + '</div><div class="chips">' + chips + '</div></div>'
-      + '<div class="ringe">' + scoreRinge(sc) + '</div></div>';
-    h += '<div class="kpis">' + kpi('Kaufpreis', eur(e.kauf && e.kauf.kaufpreis), e.kauf && e.kauf.kaufpreis_je_m2 ? eur(e.kauf.kaufpreis_je_m2) + ' je m²' : '')
-      + kpi('Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'offen', o.einheiten ? o.einheiten + ' Einheiten' : '')
-      + kpi('Ist-Miete kalt', eur(m.ist_monat), m.ist_je_m2 ? z2(m.ist_je_m2) + ' € je m² im Monat' : '')
-      + kpi('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', m.vergleichsmiete_je_m2 != null ? 'Vergleich ' + z2(m.vergleichsmiete_je_m2) + ' € je m²' : '')
-      + kpi('Bruttorendite', wq(kz.bruttorendite_pct, pct), '') + kpi('Nettorendite', wq(kz.nettorendite_pct, pct), '')
-      + kpi('Cashflow vor Steuer', wq(kz.cashflow_vor_steuer_jahr, eur), 'im Jahr') + kpi('Cashflow nach Steuer', wq(kz.cashflow_nach_steuer_jahr, eur), 'im Jahr')
-      + kpi('DSCR', wq(kz.dscr, z2), '') + kpi('LTV', wq(kz.ltv_pct, pct), '') + kpi('Darlehen', eur(f.darlehen), f.zins_pct != null ? 'Zins ' + z2(f.zins_pct) + ' %' : '')
-      + kpi('Dokumente', String((e.dokumente && e.dokumente.anzahl) || 0), (e.dokumente && e.dokumente.ausgewertet || 0) + ' ausgewertet') + '</div>';
+    var meta = [o.objektart, o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : null, o.einheiten ? o.einheiten + ' Einheiten' : null, o.baujahr ? 'Baujahr ' + o.baujahr : null].filter(Boolean).join(' · ');
+    var h = heroKopf('Objektsteckbrief', o.bezeichnung || o.adresse, o.adresse, meta, chips, 'Kaufpreis', k.kaufpreis != null ? eur(k.kaufpreis) + (k.kaufpreis_je_m2 ? '  ·  ' + eur(k.kaufpreis_je_m2) + ' je m²' : '') : '', scoreRinge(sc));
+    h += abschnitt('Gesamtbewertung', gesamtHtml(e.gesamtbewertung, sc));
+    h += abschnitt('Kennzahlen', '<div class="kpis" style="margin-top:0">' + kpi2('Kaufpreis', eur(k.kaufpreis), k.gesamtinvestition != null ? 'Gesamt ' + eur(k.gesamtinvestition) : '')
+      + kpi2('Ist-Miete kalt', eur(m.ist_monat), (m.ist_je_m2 ? z2(m.ist_je_m2) + ' € je m² (Wohnung)' : '') + (m.zusatz_monat ? ' · dazu ' + eur(m.zusatz_monat) + ' Zusatz' : ''))
+      + kpi2('Soll-Miete', m.soll_monat != null ? eur(m.soll_monat) : 'offen', m.soll_ab ? 'ab ' + m.soll_ab : '')
+      + kpi2('Vergleichsmiete', m.vergleichsmiete_je_m2 != null ? z2(m.vergleichsmiete_je_m2) + ' €/m²' : 'offen', m.vergleichsmiete_je_m2 != null ? 'ortsüblich (§ 558 BGB)' : '')
+      + kpi2('Angebotsmiete (Markt)', m.angebotsmiete_je_m2 != null ? z2(m.angebotsmiete_je_m2) + ' €/m²' : 'offen', m.angebotsmiete_je_m2 != null ? 'Marktmiete am Objekt' : '')
+      + kpi2('Bruttorendite', wq(kz.bruttorendite_pct, pct), '') + kpi2('Nettorendite', wq(kz.nettorendite_pct, pct), '')
+      + kpi2('Cashflow vor Steuer', wq(kz.cashflow_vor_steuer_jahr, eur), 'im Jahr') + kpi2('Cashflow nach Steuer', wq(kz.cashflow_nach_steuer_jahr, eur), 'im Jahr')
+      + kpi2('DSCR', wq(kz.dscr, z2), '') + kpi2('LTV', wq(kz.ltv_pct, pct), '') + kpi2('Darlehen', eur(f.darlehen), f.zins_pct != null ? 'Zins ' + z2(f.zins_pct) + ' %' : '') + '</div>');
     var ch = '';
     if (e.verlauf && e.verlauf.length) ch += saeulen('Kaltmiete im Jahr: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
     if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: '#b8932f' }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: '#C9A84C' }]);
-    if (ch) h += '<div class="raster">' + ch + '</div>';
-    h += '<div class="raster">' + scoreTeil(sc, true) + '</div>';
-    var cr = liste('Chancen', e.chancen) + liste('Risiken', e.risiken);
-    if (cr) h += '<div class="raster">' + cr + '</div>';
+    h += abschnitt('Miete und Finanzierung', ch ? '<div class="raster" style="margin-top:0">' + ch + '</div>' : '');
+    var stxt = scoreTeil(sc, true);
+    h += abschnitt(istInvestor(sc) ? 'Investor Deal Score' : 'DealPilot-Score', stxt ? '<div class="raster" style="margin-top:0">' + stxt + '</div>' : '', istInvestor(sc) ? 'Investment und Finanzierung, alle Kennzahlen' : '');
+    h += abschnitt('Marktberichte', mbKarten(e.marktberichte, e.id), e.marktberichte && e.marktberichte.anzahl ? e.marktberichte.anzahl + (e.marktberichte.anzahl === 1 ? ' Bericht' : ' Berichte') : '');
+    var cr = (e.gesamtbewertung && (e.gesamtbewertung.staerken_quelle === 'Pilot-Analyse' || e.gesamtbewertung.risiken_quelle === 'Pilot-Analyse')) ? '' : liste('Chancen', e.chancen) + liste('Risiken', e.risiken);
+    if (cr) h += abschnitt('Chancen und Risiken', '<div class="raster" style="margin-top:0">' + cr + '</div>', e.chancen_risiken_quelle || '');
+    var dk = e.dokumente || {};
+    h += abschnitt('Dokumente', '<div class="karte">' + esc((dk.anzahl || 0) + ' in der Ablage, ' + (dk.ausgewertet || 0) + ' ausgewertet') + ((dk.ordner || []).length ? '<div class="chips">' + dk.ordner.map(function (x) { return '<span class="chip">' + esc(x.ordner + ' ' + x.anzahl) + '</span>'; }).join('') + '</div>' : '') + '</div>');
     h += '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>'
       + '<button data-tool="score_detail" data-id="' + esc(e.id) + '">Score im Detail</button></div>'
-      + '<div class="hinweis">' + esc(e.chancen_risiken_quelle || '') + '. Werte wie in DealPilot gespeichert.</div>';
+      + '<div class="hinweis">Werte wie in DealPilot gespeichert. Gesamtbewertung nur aus gespeicherten Auswertungen.</div>';
     return h;
   }
+  function kpi2(lab, wert, q) { return '<div class="kpi gk"><div class="lab">' + esc(lab) + '</div><div class="v" title="' + esc(wert) + '">' + esc(wert) + '</div>' + (q ? '<div class="q">' + esc(q) + '</div>' : '') + '</div>'; }
+
+  /* ── v6050 · Marktbericht (marktbericht_anzeigen): Zahlen wörtlich aus dem gespeicherten Bericht, gerechnet wird nur die Skalierung ── */
+  function linie(titel, reihe, nk, einheit) {
+    reihe = (reihe || []).filter(function (x) { return zahl(x.median) != null; });
+    if (reihe.length < 2) return '';
+    var W = 520, H = 200, L = 52, R = 14, T = 18, B = 30;
+    var ws = reihe.map(function (x) { return x.median; }), min = Math.min.apply(null, ws), max = Math.max.apply(null, ws), pad = (max - min) * 0.15 || max * 0.05;
+    min = Math.max(0, min - pad); max = max + pad;
+    var x0 = reihe[0].jahr, x1 = reihe[reihe.length - 1].jahr;
+    var X = function (j) { return L + (j - x0) / Math.max(1, x1 - x0) * (W - L - R); }, Y = function (v) { return T + (1 - (v - min) / (max - min || 1)) * (H - T - B); };
+    var fz = function (v) { return Number(v).toLocaleString('de-DE', { minimumFractionDigits: nk, maximumFractionDigits: nk }); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="' + esc(titel) + '">';
+    [min, (min + max) / 2, max].forEach(function (v) { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/><text x="' + (L - 6) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">' + esc(fz(v)) + '</text>'; });
+    var d = reihe.map(function (x, i) { return (i ? 'L' : 'M') + X(x.jahr).toFixed(1) + ' ' + Y(x.median).toFixed(1); }).join(' ');
+    s += '<path d="' + d + ' L' + X(x1).toFixed(1) + ' ' + (H - B) + ' L' + X(x0).toFixed(1) + ' ' + (H - B) + ' Z" fill="#C9A84C" fill-opacity=".12"/><path d="' + d + '" fill="none" stroke="#C9A84C" stroke-width="2.4"/>';
+    reihe.forEach(function (x, i) { var le = i === reihe.length - 1;
+      s += '<circle cx="' + X(x.jahr).toFixed(1) + '" cy="' + Y(x.median).toFixed(1) + '" r="' + (le ? 4 : 3) + '" fill="' + (le ? '#b8932f' : '#C9A84C') + '"><title>' + esc(x.jahr + ': ' + fz(x.median) + ' ' + einheit + (x.anzahl ? ', ' + x.anzahl + ' Angebote' : '')) + '</title></circle>'
+        + '<text x="' + X(x.jahr).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">' + esc(x.jahr) + '</text>'; });
+    var a = reihe[0], z = reihe[reihe.length - 1];
+    return '<div class="karte"><h2>' + esc(titel) + '</h2><div class="mono" style="font-size:13px;margin-bottom:4px"><b>' + esc(fz(z.median) + ' ' + einheit) + '</b> <span class="quelle">' + esc(z.jahr + ', zuvor ' + fz(a.median) + ' (' + a.jahr + ')') + '</span></div><div class="tabwrap">' + s + '</svg></div></div>';
+  }
+  function spanneBand(von, wert, bis, kp) {
+    if (zahl(von) == null || zahl(bis) == null || bis <= von) return '';
+    var lo = Math.min(von, zahl(kp) != null ? kp : von), hi = Math.max(bis, zahl(kp) != null ? kp : bis), sp = (hi - lo) || 1, W = 520;
+    var X = function (v) { return 14 + (v - lo) / sp * (W - 28); };
+    var s = '<svg viewBox="0 0 ' + W + ' 78" width="100%" style="max-width:640px;display:block;margin:0 auto" role="img" aria-label="Spanne der Marktpreisindikation"><rect x="14" y="34" width="' + (W - 28) + '" height="8" rx="4" fill="currentColor" fill-opacity=".08"/>'
+      + '<rect x="' + X(von).toFixed(1) + '" y="32" width="' + (X(bis) - X(von)).toFixed(1) + '" height="12" rx="6" fill="#C9A84C" fill-opacity=".55"/>'
+      + '<text x="' + X(von).toFixed(1) + '" y="62" text-anchor="start" font-size="10.5" fill="currentColor">' + esc(eur(von)) + '</text><text x="' + X(bis).toFixed(1) + '" y="62" text-anchor="end" font-size="10.5" fill="currentColor">' + esc(eur(bis)) + '</text>';
+    if (zahl(wert) != null) s += '<rect x="' + (X(wert) - 1.5).toFixed(1) + '" y="26" width="3" height="24" rx="1.5" fill="#b8932f"/><text x="' + X(wert).toFixed(1) + '" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">' + esc(eur(wert)) + '</text>';
+    if (zahl(kp) != null) s += '<rect x="' + (X(kp) - 1).toFixed(1) + '" y="28" width="2" height="20" fill="#6f6a5e"/><text x="' + X(kp).toFixed(1) + '" y="76" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">Kaufpreis</text>';
+    return s + '</svg>';
+  }
+  function marktbericht(e) {
+    abschnittNr = 0;
+    var k = e.kopf || {}, er = e.ergebnis, mp = e.marktpreisindikation, mk = e.markt || {}, lg = e.lage || {}, rg = e.region || {};
+    var meta = [k.objektart, k.wohnflaeche_m2 ? String(k.wohnflaeche_m2).replace('.', ',') + ' m²' : null, k.baujahr ? 'Baujahr ' + k.baujahr : null, k.grundstueck_m2 ? 'Grundstück ' + k.grundstueck_m2.toLocaleString('de-DE') + ' m²' : null].filter(Boolean).join(' · ');
+    var chips = ['Stichtag ' + datumDe(e.stichtag), 'Bericht ' + e.report_id].map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
+    var h = heroKopf('Marktbericht · Stufe ' + e.stufe + ' · ' + (e.stufe_name || ''), k.adresse || 'Marktbericht', '', meta, chips, er ? er.name : '', er ? eur(er.wert) + (er.je_m2 ? '  ·  ' + er.je_m2.toLocaleString('de-DE') + ' € je m²' : '') : '', '');
+    var kp = '';
+    if (er) kp += kpi2(er.name, eur(er.wert), er.volleigentum != null ? 'bei Volleigentum ' + eur(er.volleigentum) : (er.je_m2 ? er.je_m2.toLocaleString('de-DE') + ' € je m²' : ''));
+    if (e.spanne_verfahren) kp += kpi2('Spanne der Verfahren', eur(e.spanne_verfahren.von) + ' bis ' + eur(e.spanne_verfahren.bis), e.spanne_verfahren.anzahl + ' Verfahren');
+    if (k.kaufpreis != null) kp += kpi2('Kaufpreis', eur(k.kaufpreis), er && er.kaufpreis_abweichung_pct != null ? (Math.abs(er.kaufpreis_abweichung_pct) < 0.5 ? 'gleich dem Ergebnis' : String(Math.abs(er.kaufpreis_abweichung_pct)).replace('.', ',') + ' % ' + (er.kaufpreis_abweichung_pct < 0 ? 'unter' : 'über') + ' dem Ergebnis') : '');
+    if (e.bodenwert && e.bodenwert.bodenrichtwert_qm != null) kp += kpi2('Bodenrichtwert', e.bodenwert.bodenrichtwert_qm.toLocaleString('de-DE') + ' €/m²', e.bodenwert.stichtag ? 'Stichtag ' + e.bodenwert.stichtag : '');
+    if (e.belastbarkeit) kp += kpi2(e.belastbarkeit.art, (e.belastbarkeit.label || '') + (e.belastbarkeit.pct != null ? ' ' + e.belastbarkeit.pct + ' %' : ''), '');
+    if (e.liegenschaftszins) kp += kpi2('Liegenschaftszins', z2(e.liegenschaftszins.pct) + ' %', e.liegenschaftszins.herkunft || '');
+    h += '<div class="kpis">' + kp + '</div>';
+    var vmax = 0; (e.verfahren || []).forEach(function (v) { vmax = Math.max(vmax, zahl(v.wert) || 0); }); vmax = vmax * 1.06 || 1;
+    var verf = (e.verfahren || []).map(function (v) {
+      return '<div class="vb"><div>' + esc(v.name) + '<div class="quelle" style="margin:0">' + esc(v.recht + (v.tag ? ' · ' + v.tag : '')) + '</div></div><div class="vt"><b class="' + (v.fuehrend ? 'f' : '') + '" style="width:' + Math.max(2, (zahl(v.wert) || 0) / vmax * 100).toFixed(1) + '%"></b></div>'
+        + '<div class="vw">' + esc(eur(v.wert)) + (v.je_m2 ? '<div class="quelle" style="margin:0">' + esc(v.je_m2.toLocaleString('de-DE')) + ' €/m²</div>' : '') + '</div></div>';
+    }).join('');
+    var ew = e.verfahrenswahl ? '<div class="fuehrt"><div class="eyebrow">Führendes Verfahren</div><b>' + esc(e.verfahrenswahl.verfahren) + '</b>' + (e.verfahrenswahl.grund ? '<div style="font-size:12.5px;margin-top:3px">' + esc(e.verfahrenswahl.grund) + (e.verfahrenswahl.quelle ? ' (' + esc(e.verfahrenswahl.quelle) + ')' : '') + '</div>' : '') + '</div>' : '';
+    var band = mp ? '<div class="karte" style="margin-top:10px"><h2>Marktpreisindikation</h2>' + spanneBand(mp.von, mp.wert, mp.bis, k.kaufpreis)
+      + '<div class="quelle">' + esc([mp.angebote ? mp.angebote + ' Vergleichsangebote' : null, mp.abschlag_pct != null ? 'Angebotsabschlag ' + String(mp.abschlag_pct).replace('.', ',') + ' %' : null, mp.aussagekraft ? 'Aussagekraft ' + mp.aussagekraft + (mp.aussagekraft_pct != null ? ' ' + mp.aussagekraft_pct + ' %' : '') : null].filter(Boolean).join(' · ')) + '</div></div>' : '';
+    h += abschnitt('Ergebnis und Verfahren', (verf ? '<div class="karte">' + verf + ew + '</div>' : '') + band);
+    var mi = (e.mieten || []).length ? '<div class="karte"><h2>Mieten je m² Wohnfläche</h2><div class="tabwrap"><table>' + e.mieten.map(function (x) { return '<tr><td>' + esc(x.art) + (x.hinweis ? '<div class="quelle" style="margin:0">' + esc(x.hinweis) + '</div>' : '') + '</td><td class="z mono">' + esc(x.eur_qm != null ? z2(x.eur_qm) + ' €' : '') + '</td></tr>'; }).join('') + '</table></div></div>' : '';
+    var mb = saeulen('Miete je m² im Vergleich', (e.mieten || []).filter(function (x) { return x.eur_qm != null; }).map(function (x) { return { name: x.art.replace(/ \(.*\)$/, '').replace('Marktmiete, Angebotsmieten', 'Angebote').replace('Bestandsmiete Zensus 2022', 'Zensus').replace('Ist-Miete laut Objekt', 'Ist').replace('Im Ertragswert angesetzt', 'Ertragswert'), wert: x.eur_qm }; }), '€m2');
+    h += abschnitt('Mieten', mi || mb ? '<div class="raster" style="margin-top:0">' + mi + mb + '</div>' : '');
+    var mt = '';
+    if (mk.kauf || mk.miete) mt += '<div class="karte"><h2>Angebote im Umkreis' + (mk.umkreis_km ? ' von ' + mk.umkreis_km + ' km' : '') + '</h2><div class="tabwrap"><table><tr><th></th><th class="z">Unteres Quartil</th><th class="z">Median</th><th class="z">Oberes Quartil</th><th class="z">Angebote</th></tr>'
+      + (mk.kauf ? '<tr><td>Kaufpreise €/m²</td><td class="z mono">' + esc(rund(mk.kauf.q25, 0)) + '</td><td class="z mono"><b>' + esc(rund(mk.kauf.median, 0)) + '</b></td><td class="z mono">' + esc(rund(mk.kauf.q75, 0)) + '</td><td class="z mono">' + esc(rund(mk.kauf.angebote, 0)) + '</td></tr>' : '')
+      + (mk.miete ? '<tr><td>Mieten €/m²</td><td class="z mono">' + esc(rund(mk.miete.q25, 2)) + '</td><td class="z mono"><b>' + esc(rund(mk.miete.median, 2)) + '</b></td><td class="z mono">' + esc(rund(mk.miete.q75, 2)) + '</td><td class="z mono">' + esc(rund(mk.miete.angebote, 0)) + '</td></tr>' : '')
+      + '</table></div><div class="quelle">Aktueller Marktdurchschnitt vergleichbarer Angebote. Angebotspreise sind keine Kaufpreise.</div></div>';
+    var tk = '';
+    if (mk.preisentwicklung_pct != null) tk += kpi2('Preisentwicklung', vz(mk.preisentwicklung_pct, 1) + ' % p. a.', 'Angebotspreise');
+    if (mk.mietentwicklung_pct != null) tk += kpi2('Mietentwicklung', vz(mk.mietentwicklung_pct, 1) + ' % p. a.', 'Angebotsmieten');
+    if (mk.vermarktungsdauer_tage != null) tk += kpi2('Vermarktungsdauer', mk.vermarktungsdauer_tage + ' Tage', 'Median der Angebote');
+    if (rg.bevoelkerung_trend_pct != null) tk += kpi2('Bevölkerung', vz(rg.bevoelkerung_trend_pct, 2) + ' % p. a.', 'Entwicklung im Kreis');
+    var vl = e.verlaeufe || {};
+    var lin = linie('Kaufpreise je m² (Median der Angebote)', vl.kaufpreise, 0, '€/m²') + linie('Mieten je m² (Median der Angebote)', vl.mieten, 2, '€/m²');
+    h += abschnitt('Markt und Verläufe', (tk ? '<div class="kpis" style="margin-top:0">' + tk + '</div>' : '') + (lin ? '<div class="raster">' + lin + '</div>' : '') + (mt ? '<div class="raster" style="grid-template-columns:1fr">' + mt + '</div>' : ''));
+    var lage = '';
+    if ((lg.teilnoten || []).length) lage += '<div class="karte"><h2>Mikrolage' + (lg.mikro_punkte != null ? ' · ' + rund(lg.mikro_punkte, 0) + ' von 100' : '') + '</h2><div class="tabwrap"><table>' + lg.teilnoten.map(function (x) { return '<tr><td>' + esc(x.bereich) + (x.naechster ? '<div class="quelle" style="margin:0">' + esc(x.naechster + (x.entfernung_m != null ? ', ' + rund(x.entfernung_m, 0) + ' m' : '')) + '</div>' : '') + '</td><td class="z mono">' + esc(rund(x.punkte, 0)) + '</td><td style="width:36%">' + balken(x.punkte) + '</td></tr>'; }).join('') + '</table></div></div>';
+    var reg = '';
+    if ((rg.kennzahlen || []).length) reg += '<div class="karte"><h2>Region</h2><div class="tabwrap"><table>' + rg.kennzahlen.map(function (x) { return '<tr><td>' + esc(x.kennzahl) + '<div class="quelle" style="margin:0">' + esc((x.gebiet || '') + (x.jahr ? ', Stand ' + x.jahr : '')) + '</div></td><td class="z mono">' + esc(x.wert == null ? '' : (x.vorzeichen && x.wert > 0 ? '+' : '') + rund(x.wert, x.nachkomma) + ' ' + x.einheit) + '</td></tr>'; }).join('')
+      + (rg.zensus ? '<tr><td>Leerstand (Zensus 2022)<div class="quelle" style="margin:0">' + esc(rg.zensus.gebiet || '') + '</div></td><td class="z mono">' + esc(rund(rg.zensus.leerstandsquote_pct, 1)) + ' %</td></tr><tr><td>Eigentümerquote (Zensus 2022)</td><td class="z mono">' + esc(rund(rg.zensus.eigentuemerquote_pct, 1)) + ' %</td></tr>' : '') + '</table></div></div>';
+    var bew = (lg.bewertung || []).length ? '<div class="karte" style="grid-column:1 / -1"><h2>Bewertung und Potenzial</h2><div class="bew">' + lg.bewertung.map(function (x) { return '<div><span>' + esc(x.name) + '</span><b>' + esc(x.wert) + '</b></div>'; }).join('') + '</div></div>' : '';
+    h += abschnitt('Lage und Region', lage || reg || bew ? '<div class="raster" style="margin-top:0">' + lage + reg + bew + '</div>' : '', [lg.mikrolage ? 'Mikrolage ' + lg.mikrolage : null, lg.makrolage ? 'Makrolage ' + lg.makrolage : null].filter(Boolean).join(', '));
+    var au = (e.auszuege || []).map(function (a) { return '<h3>' + esc(a.titel) + '</h3>' + a.absaetze.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join(''); }).join('');
+    h += abschnitt('Auszüge aus dem Bericht', au ? '<div class="karte ausz">' + au + '<div class="quelle">Text der KI-Auswertung auf Grundlage der Zahlen des Berichts. Maßgeblich sind die Werte oben.</div></div>' : '');
+    if ((e.pruefen || []).length) h += abschnitt('Angaben, die geprüft gehören', '<div class="karte"><ul class="pl">' + e.pruefen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>');
+    h += abschnitt('Quellen und Grundlagen', '<div class="karte"><ol class="quellen">' + (e.quellen || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'
+      + ((e.hinweise_rechnung || []).length ? '<div class="quelle" style="margin-top:8px">' + esc(e.hinweise_rechnung.join(' ')) + '</div>' : '')
+      + '<div class="quelle" style="margin-top:8px">' + esc(e.bilder && e.bilder.hinweis ? e.bilder.hinweis : '') + ' Indikativ, kein Gutachten nach § 194 BauGB.</div></div>');
+    var andere = (e.andere_berichte || []).map(function (x) { return '<button data-mb-zeigen="' + esc(x.report_id) + '" data-id="' + esc(e.id) + '">' + esc('Stufe ' + (x.stufe || '') + ' vom ' + datumDe(x.erstellt)) + '</button>'; }).join('');
+    h += '<div class="knopfe"><button class="p" data-mb-pdf="' + esc(e.report_id) + '" data-id="' + esc(e.id) + '">Als PDF</button><button data-link="' + esc(e.link) + '">In DealPilot öffnen</button><button data-tool="objekt_steckbrief" data-id="' + esc(e.id) + '">Zum Steckbrief</button></div>'
+      + '<div data-ziel="mb-' + esc(e.report_id) + '"></div>'
+      + (andere ? '<div class="hinweis">Weitere Berichte zu diesem Objekt</div><div class="knopfe" style="margin-top:6px">' + andere + '</div>' : '');
+    return h;
+  }
+  function rund(x, n) { x = zahl(x); return x == null ? '' : x.toLocaleString('de-DE', { minimumFractionDigits: n || 0, maximumFractionDigits: n || 0 }); }
+  function vz(x, n) { x = zahl(x); return x == null ? '' : (x > 0 ? '+' : '') + rund(x, n); }
   function vergleich(e) {
     var h = '<h1 style="margin-bottom:10px">Objektvergleich</h1><div class="vgl">';
     (e.objekte || []).forEach(function (o) {
@@ -424,6 +627,13 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     return '<div class="meldung"><b>' + esc(e.frage || 'Bestätigen?') + '</b>' + t + '<div class="knopfe"><button class="p" data-nachher="' + esc(JSON.stringify(e.naechster_aufruf || {})) + '"'
       + (stand.ziel ? ' data-ziel="' + esc(stand.ziel) + '"' : '') + '>Ja, ausführen</button></div><div class="hinweis">Gilt einmal und 30 Minuten.</div></div>';
   }
+  /* v6050 · Ergebnis eines Werkzeugs ohne eigene Ansicht (pdf_erstellen, marktbericht_preis): structuredContent oder der JSON-Text */
+  function ergebnisJson(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok != null) return r;
+    var c = r.content || []; for (var i = 0; i < c.length; i++) { if (c[i] && c[i].type === 'text') { try { var j = JSON.parse(c[i].text); if (j && typeof j === 'object') return j; } catch (x) { /* weiter */ } } }
+    return null;
+  }
+  function zielSetzen(id, h) { var el = document.querySelector('[data-ziel="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (el) { setzen(el, h); melden(); } }
   function zielZeigen(e) {
     var ziel = stand.ziel ? document.querySelector('[data-ziel="' + (window.CSS && CSS.escape ? CSS.escape(stand.ziel) : stand.ziel) + '"]') : null;
     if (!ziel) { stand.ziel = null; return zeigen(e); }
@@ -484,7 +694,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     if (e.ok === false) { inhalt.className = 'leer'; inhalt.textContent = e.hinweis || 'Keine Auswertung.'; return melden(); }
     inhalt.className = '';
     setzen(inhalt, e.art === 'steckbrief' ? steckbrief(e) : e.art === 'vergleich' ? vergleich(e) : e.art === 'score' ? score(e) : e.art === 'quickcheck' ? quickcheck(e)
-      : e.art === 'steuerverlauf' ? steuerverlauf(e) : e.art === 'cockpit' ? cockpit(e) : e.art === 'jahresabschluss' ? jahresabschluss(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>');
+      : e.art === 'steuerverlauf' ? steuerverlauf(e) : e.art === 'cockpit' ? cockpit(e) : e.art === 'jahresabschluss' ? jahresabschluss(e) : e.art === 'marktbericht' ? marktbericht(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>');
     melden();
   }
   function aktionZeigen(e) {
@@ -526,7 +736,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
 
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6030' }, clientInfo: { name: 'DealPilot Auswertung', version: '6030' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6050' }, clientInfo: { name: 'DealPilot Auswertung', version: '6050' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });
@@ -556,6 +766,22 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
       return lauf(werkzeug('unterlagen_hochladen', hj ? { id: b.getAttribute('data-hoch'), jahr: Number(hj) } : { id: b.getAttribute('data-hoch') }), 'Ich will Unterlagen für Objekt ' + b.getAttribute('data-hoch') + (hj ? ' und das Jahr ' + hj : '') + ' hochladen.'); }
     if (b.getAttribute('data-fest')) { stand.ziel = b.getAttribute('data-fest');
       return lauf(werkzeug('jahresabschluss_festschreiben', { id: b.getAttribute('data-fest'), jahr: Number(b.getAttribute('data-jahr')) }), 'Schreib das Jahr ' + b.getAttribute('data-jahr') + ' für Objekt ' + b.getAttribute('data-fest') + ' fest.'); }
+    /* v6050 · Marktberichte: anzeigen (ganze Ansicht), als PDF und Preis (Ergebnis in der Karte) */
+    if (b.getAttribute('data-mb-zeigen')) { stand.ziel = null; var mrid = b.getAttribute('data-mb-zeigen'), mid = b.getAttribute('data-id');
+      return lauf(werkzeug('marktbericht_anzeigen', { id: mid, report_id: /^[0-9]+$/.test(mrid) ? Number(mrid) : mrid }), 'Zeig mir den Marktbericht ' + mrid + ' zu Objekt ' + mid + '.'); }
+    if (b.getAttribute('data-mb-pdf')) { var prid = b.getAttribute('data-mb-pdf'), pid = b.getAttribute('data-id'), pz = 'mb-' + prid;
+      b.disabled = true; zielSetzen(pz, '<div class="meldung">PDF wird erstellt, das dauert bis zu einer Minute.</div>');
+      return Promise.resolve(werkzeug('pdf_erstellen', { art: 'marktbericht', id: pid, report_id: /^[0-9]+$/.test(prid) ? Number(prid) : prid })).then(function (r) {
+        b.disabled = false; var j = ergebnisJson(r);
+        zielSetzen(pz, j && j.ok && j.link ? '<div class="meldung">PDF bereit' + (j.dateiname ? ': ' + esc(j.dateiname) : '') + '. Der Link gilt 15 Minuten. <button class="p" data-link="' + esc(j.link) + '">PDF öffnen</button></div>'
+          : '<div class="meldung fehler">' + esc((j && j.hinweis) || 'Das PDF ließ sich nicht erstellen.') + '</div>');
+      }, function () { b.disabled = false; zielSetzen(pz, ''); nachricht('Erstelle mir den Marktbericht ' + prid + ' als PDF.').catch(function () {}); }); }
+    if (b.getAttribute('data-mb-preis')) { var qid = b.getAttribute('data-mb-preis');
+      b.disabled = true; return Promise.resolve(werkzeug('marktbericht_preis', { id: qid })).then(function (r) {
+        b.disabled = false; var j = ergebnisJson(r) || {}, st = Array.isArray(j.stufen) ? j.stufen : [];
+        zielSetzen('mb-preis', st.length ? '<ul class="pl">' + st.map(function (x) { return '<li><b>' + esc(x.name || ('Stufe ' + x.stufe)) + '</b>' + (x.was_drin_ist ? ': ' + esc(x.was_drin_ist) : '') + (x.so_sagen ? '<div class="quelle">' + esc(x.so_sagen) + '</div>' : '') + '</li>'; }).join('') + '</ul><div class="hinweis">Abrufen im Chat: Stufe nennen und bestätigen.</div>'
+          : '<div class="meldung">' + esc(j.so_sagen || j.hinweis || 'Den Preis nennt der Assistent im Chat.') + '</div>');
+      }, function () { b.disabled = false; nachricht('Was kostet ein Marktbericht für Objekt ' + qid + '?').catch(function () {}); }); }
     if (tool) return lauf(werkzeug(tool, { id: b.getAttribute('data-id') }), 'Zeig mir ' + (tool === 'score_detail' ? 'den Score im Detail' : 'den Steckbrief') + ' zu Objekt ' + b.getAttribute('data-id'));
     if (b.getAttribute('data-neu')) return lauf(werkzeug('quickcheck_auswertung', eingaben()), 'Rechne den Quick-Check neu mit ' + JSON.stringify(eingaben()));
     var an = b.getAttribute('data-anlegen');

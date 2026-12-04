@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /* ═══════════════════════════════════════════════════════════════════════
    tools/mcp-visuell-pruefen.mjs — v5970 · Claude-Connector: Steckbrief, Vergleich, Score, Quick-Check mit Ansicht
+   v6050 · A3: kein „nicht gerechnet“ bei Investor, alle Kennzahlen je Gruppe, Gesamtbewertung nur aus Gespeichertem, Bestand ohne Kaufempfehlung,
+      Marktberichte im Steckbrief, marktbericht_anzeigen == Payload, keine Anbieternamen, Schwärzung, pdf_erstellen mit report_id
    A  ohne Datenbank, an den ECHTEN Dateien (services/mcp/visuell.js, mcpRpc.js, mcpWerkzeuge.js, ui/auswertung.html):
       tools/list (outputSchema, _meta.ui.resourceUri, Schreibwerkzeuge nicht readOnly, Free sieht nichts), initialize
       (resources, Erweiterung io.modelcontextprotocol/ui), resources/list und resources/read (Mimetype, keine externen
@@ -141,7 +143,7 @@ ok(S.scores.dealscore.punkte === 71 && S.scores.dealscore.stufe.wort === 'Gut' &
 ok(S.kennzahlen.bruttorendite_pct.wert === 7.88 && S.kennzahlen.bruttorendite_pct.quelle === 'App' && S.kennzahlen.cashflow_nach_steuer_jahr.wert === 5400.25 && S.kennzahlen.ltv_pct.wert === 80, 'Kennzahlen == gespeicherte _kpis_* (Quelle App)');
 ok(S.kennzahlen.dscr.wert === 1.31 && S.kennzahlen.dscr.quelle === 'App', 'DSCR == _kpis_dscr der App (wie objekt_lesen)');
 ok(S.kauf.kaufpreis === 480000 && S.kauf.kaufpreis_je_m2 === Math.round(480000 / 420 * 100) / 100 && S.objekt.status_text === 'Gewonnen · im Bestand' && S.objekt.objektnummer === '2026-077', 'Kaufpreis, €/m², Status-Wort und Objektnummer wie die App');
-ok(S.miete.soll_monat === 3450 && S.miete.vergleichsmiete_je_m2 === 8.1 && S.verlauf.length === 2, 'Soll-Miete aus _potenzial, Vergleichsmiete ds2_marktmiete, Verlauf je Stufe');
+ok(S.miete.soll_monat === 3450 && S.miete.angebotsmiete_je_m2 === 8.1 && S.verlauf.length === 2, 'Soll-Miete aus _potenzial, Angebotsmiete ds2_marktmiete (v6050: nicht mehr Vergleichsmiete), Verlauf je Stufe');
 const kat = S.scores.investor_deal_score.kategorien;
 ok(kat && kat.find((c) => c.key === 'lage').punkte === 77.82 && kat.find((c) => c.key === 'lage').name === 'Lage & Markt' && kat[0].kennzahlen[0].gewicht === 25, 'Investor-Kategorien == _ds2_categories (Punkte, Gewichte, Namen wie Tab Bewertung)');
 ok(S.link === 'https://app.staging.dealpilot.immo/?zu=1&obj=' + OID + '&reiter=objekt', 'Deep-Link im Format von sprung.js (?zu=1&obj=&reiter=)');
@@ -230,6 +232,130 @@ ok(/scoreRinge/.test(html) && /Investment-Score/.test(html) && /Finanzierungs-Sc
 
 const dumpArg = process.argv.find((x) => x.indexOf("--dump=") === 0);
 if (dumpArg) { const d = dumpArg.slice(7); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "steckbrief-investor.json"), JSON.stringify({ e: si, meta: null })); fs.writeFileSync(path.join(d, "score-investor.json"), JSON.stringify({ e: sd3, meta: null })); fs.writeFileSync(path.join(d, "vergleich-investor.json"), JSON.stringify({ e: vg3, meta: null })); }
+
+
+/* ── v6050 · Steckbrief professionell: kein „nicht gerechnet“ bei Investor, alle Kennzahlen, Gesamtbewertung, Marktberichte ── */
+console.log('A3 · v6050 Steckbrief, Gesamtbewertung, Marktberichte, marktbericht_anzeigen');
+const MB = require(B('services/mcp/marktbericht.js'));
+const OID4 = '44444444-2222-4333-8444-555555555555', OID5 = '55555555-2222-4333-8444-555555555555';
+const D4 = Object.assign({}, D3, { _deal_won: false, _dealpilot_score: null });   /* im Ankauf, ohne DealPilot-Score */
+const ZEILE4 = Object.assign({}, ZEILE3, { id: OID4, data: D4, ai_analysis: null });
+const ZEILE5 = Object.assign({}, ZEILE, { id: OID5, data: Object.assign({}, DATEN, { _deal_won: false, _dealpilot_score: null, _ds2_computed: false, _ds2_score: null, _potenzial: null }), ai_analysis: null });
+/* erfundener Marktbericht (Aufbau wie mb.market_reports.payload, gemessen an Bericht 693 auf Staging), Text mit Anbieter- und Personennamen */
+const P3 = { ref: { address: 'Prüferweg 7, 32052 Herford', property_type: 'mfh', living_area: 420, build_year: 1972, plot_area: 610, purchase_price: 480000, wert_stufe: '3', gemeinde: 'Herford' },
+  wertermittlungsstichtag: { datum: '2026-11-20', eigen: false },
+  valuation: { market_value: { estimated: 512000, low: 455000, high: 571000, confidence_pct: 64, confidence_label: 'Mittel', basis_median_sqm: 1290,
+    angebot_abschlag: { pct: 5.8, roh: { estimated: 543000 } } }, yield: { annual_net_rent: 37800, gross_yield_pct: 7.9, rent_multiplier: 12.7 } },
+  cross_check: { available: true, assumptions: { liegenschaftszins_stufe: 'A' },
+    ertragswert: { available: true, value_eur: 497000, liegenschaftszins_pct: 3.4, liegenschaftszins_stufe: 'A', miete_qm: 7.6, miete_ist_qm: 7.5, miete_vergleich_qm: 7.8,
+      belastbarkeit: { pct: 78, label: 'Mittel', abzuege: ['Bewirtschaftungskosten pauschal'] } },
+    sachwert: { available: true, value_eur: 468000, sachwertfaktor: { wert: 1.05, quelle: 'Gutachterausschuss Prüfkreis, Marktbericht 2026' } },
+    bodenwert: { wert: 79300 }, verfahrenswahl: { verfahren: 'ertragswert', grund: 'Renditeobjekt; der Erwerb erfolgt unter Renditegesichtspunkten – § 6.', quelle: '§ 6 Abs. 1 ImmoWertV' },
+    quellen_nachweis: [{ vermerk: 'Gutachterausschuss Prüfkreis, Liegenschaftszinssätze 2026', kennzahlen: ['Liegenschaftszinssatz'], url: null }], notes: ['Sachwert mit Sachwertfaktor angepasst.'] },
+  land_value: { value_sqm: 130, stichtag: '01.01.2026', source: 'BORIS-NRW', license: 'dl-de/zero-2-0', nutzung: 'W' },
+  rent: { median_per_sqm: 8.4, q25_per_sqm: 7.2, q75_per_sqm: 9.6, sample_size: 61, datenherkunft: 'geomap', source: 'geomap' },
+  sale: { median_per_sqm: 1290, q25_per_sqm: 1050, q75_per_sqm: 1610, sample_size: 44, used_radius_m: 3000 },
+  zensus: { available: true, nettokaltmiete_qm: 6.1, leerstandsquote: 3.2, eigentuemerquote: 41.5, kreis_name: 'Kreis Prüf', license: 'dl-de/by-2-0' },
+  micro: { score: 74, categories: { verkehr: { subscore: 81 }, einkaufen: { subscore: 69 } }, groups: { verkehr: { items: [{ name: 'Haltestelle Musterplatz', distance_m: 230 }] } } },
+  assessment: { mikrolage: 'gut', makrolage: 'durchschnittlich', nachfrage: 'stabil' },
+  makro_kennzahlen: { werte: [{ label: 'Bevölkerungsentwicklung', gebiet: 'Kreis Prüf', wert: 0.15234, einheit: '% p. a.', jahr: 2025, nachkomma: 2, vorzeichen: true }],
+    quellennachweis: { vermerk: 'Datenquelle: © Statistische Ämter des Bundes und der Länder, Regionaldatenbank', lizenz: 'Datenlizenz Deutschland – Namensnennung – Version 2.0' } },
+  quellen_nachweis_markt: [{ vermerk: '© by RealEstatePilot', kennzahlen: ['Angebotspreise und Angebotsmieten am Markt'] }],
+  market_history: { price: [{ year: 2020, median: 1080, count: 30 }, { year: 2022, median: 1240, count: 41 }, { year: 2026, median: 1290, count: 44 }],
+    rent: [{ year: 2020, median: 7.1, count: 50 }, { year: 2026, median: 8.4, count: 61 }], start_year: 2020, end_year: 2026 },
+  market_dynamics: { days_on_market: 47 }, price_trend_pct: 2.6, rent_trend_pct: 2.8, bevoelkerung_trend_pct: 0.15234, plausibilitaet: ['Kaltmiete je m² unter dem Markt, bitte prüfen'] };
+const MD3 = '# A) Einschätzung\nDas Haus liegt gut. Laut Sprengnetter und PriceHubble ist der Wert solide; ImmobilienScout24 zeigt 61 Angebote; der Markt ist stabil.\n\n'
+  + 'Mieter ' + PERSON + ' zahlt pünktlich, Telefon 0171 2345678.\n\n# B) Lage\nRuhige Seitenstraße – gute Anbindung.\n';
+const P1 = JSON.parse(JSON.stringify(P3)); P1.ref.wert_stufe = '1'; P1.cross_check = { available: false }; P1.wertermittlungsstichtag = null;
+const BERICHTE = { [OID3]: [{ report_id: 901, erstellt: '2026-11-20T10:00:00Z', stufe: 3 }, { report_id: 880, erstellt: '2026-10-01T10:00:00Z', stufe: 1 }], [OID4]: [{ report_id: 901, erstellt: '2026-11-20T10:00:00Z', stufe: 3 }], [OID5]: [] };
+const NUTZLAST = { 901: { data: P3, md: MD3 }, 880: { data: P1, md: '' } };
+MB._setzeLeser({ berichte: async (uid, oid) => ({ ok: true, berichte: (BERICHTE[oid] || []).slice() }),
+  bericht: async (uid, rid) => (NUTZLAST[rid] ? { ok: true, report_id: rid, data: JSON.parse(JSON.stringify(NUTZLAST[rid].data)), report_md: NUTZLAST[rid].md } : { ok: false, grund: 'kein Bericht' }) });
+const altQ2 = POOL._q;
+POOL._q = async (sql, args) => {
+  if (/FROM objects WHERE id = \$1 AND user_id = \$2/.test(sql) && (args[1] === 'u3' || args[1] === 'u4')) {
+    const m = { [OID3]: ZEILE3, [OID4]: ZEILE4, [OID5]: ZEILE5, [OID2]: ZEILE2 };
+    return m[args[0]] ? { rowCount: 1, rows: [m[args[0]]] } : { rowCount: 0, rows: [] };
+  }
+  return altQ2(sql, args);
+};
+const s4r = await ruf('objekt_steckbrief', { id: OID4 }, 'u3'), s4 = s4r.structuredContent;
+const alles4 = s4r.content.map((c) => c.text).join('\n') + JSON.stringify(s4);
+ok(s4.scores.anzeige === 'investor' && !/nicht gerechnet/i.test(alles4), 'Investor-Score vorhanden: nirgends „nicht gerechnet“ (Text, structuredContent, auch keine Kopf-Kachel)');
+const s4b = (await ruf('objekt_steckbrief', { id: OID4 }, 'u4'));
+ok(s4b.structuredContent.scores.anzeige === 'investor' && !/nicht gerechnet/i.test(s4b.content[0].text), 'ohne Plan-Merkmal, aber ohne DealPilot-Score: Investor Deal Score statt „nicht gerechnet“ (Marcels Befund auf Prod)' + (s4b.structuredContent.scores ? '' : ' ' + JSON.stringify(s4b.structuredContent).slice(0, 200)));
+const z4 = s4.scores.investor_deal_score.zwei;
+const soll = [].concat(RES.investment.gruppen, RES.finanzierung.gruppen), ist = [].concat(z4.investment.gruppen, z4.finanzierung.gruppen);
+ok(ist.length === soll.length && ist.every((g, i) => g.kennzahlen.length === soll[i].kpis.length && g.kennzahlen.every((k) => k.gewicht != null)),
+  'ALLE Kennzahlen je Gruppe (' + ist.map((g) => g.kennzahlen.length).join('/') + ') mit Gewicht, wie DealScore2 der App');
+ok(ist.every((g) => g.kennzahlen.every((k) => (k.punkte == null) === !k.gewertet)) && ist.some((g) => g.kennzahlen.some((k) => k.wert != null && k.punkte != null)), 'Kennzahlen mit Wert und Punkten, Punkte genau bei gewerteten');
+const g4 = s4.gesamtbewertung;
+ok(g4 && g4.score.punkte === RES.score && g4.score.stufe.wort === require(B('services/rechenkerne.js')).stufe(RES.score).wort && g4.empfehlung && g4.empfehlung.text === z4.gesamt.empfehlung,
+  'Gesamtbewertung: Score und Stufe == Investor Deal Score, Empfehlung == Investor-Kern (' + (g4 && g4.empfehlung ? g4.empfehlung.text : '') + ')');
+const posNamen = new Set([].concat(RES.investment.positives, RES.finanzierung.positives).map((k) => k.name));
+ok(g4.staerken.length > 0 && g4.staerken.length <= 5 && g4.staerken.every((t) => [...posNamen].some((n) => t.indexOf(n) === 0)) && /Investor Deal Score/.test(g4.staerken_quelle), 'Gesamtbewertung ohne Pilot-Analyse: Stärken nur aus den Kennzahlen des Kerns (ab 75 Punkte), Quelle genannt');
+const s5 = (await ruf('objekt_steckbrief', { id: OID5 }, 'u4')).structuredContent;
+ok(s5.gesamtbewertung === null || (!s5.gesamtbewertung.empfehlung && !s5.gesamtbewertung.staerken.length && !s5.gesamtbewertung.score), 'nichts gespeichert: keine Gesamtbewertung erfunden (Abschnitt fehlt)' + (s5.gesamtbewertung ? ' ' + JSON.stringify(s5.gesamtbewertung).slice(0, 300) : (s5.ok ? '' : ' ' + JSON.stringify(s5).slice(0, 200))));
+const g3 = si.gesamtbewertung || (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).structuredContent.gesamtbewertung;
+const s3 = (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).structuredContent;
+ok(s3.objekt.status === 'bestand' && s3.gesamtbewertung.empfehlung === null && s3.gesamtbewertung.bestand && s3.scores.zielpreis == null && s3.scores.investor_deal_score.zwei.gesamt.empfehlung == null,
+  'Bestand: keine Kaufempfehlung, kein Zielpreis, stattdessen Ist, Soll und offene Punkte');
+const sbP = (await ruf('objekt_steckbrief', { id: OID }, 'u1')).structuredContent;
+ok(sbP.gesamtbewertung && sbP.gesamtbewertung.staerken_quelle === 'Pilot-Analyse' && sbP.gesamtbewertung.staerken[0] === 'Gute Mikrolage' && sbP.gesamtbewertung.pilot_stand === '2026-11-30' && /Stand 2026-11-30/.test(sbP.chancen_risiken_quelle),
+  'Gesamtbewertung mit Pilot-Analyse: Stärken wörtlich aus der Analyse, Stand der Analyse genannt');
+ok(sbP.miete.ist_je_m2 === Math.round(3150 / 420 * 100) / 100 && sbP.miete.angebotsmiete_je_m2 === 8.1 && /Angebotsmiete/.test(sbP.miete.angebotsmiete_quelle) && !/Vergleichsmiete/.test(sbP.miete.angebotsmiete_quelle),
+  'Ist-Miete je m² nur Wohnungsmiete (nkm / wfl), ds2_marktmiete heißt Angebotsmiete (Markt), nicht Vergleichsmiete');
+ok(!JSON.stringify(sbP.scores.ampel || []).includes('am_ziel'), 'Kennzahlen-Ampel ohne mehrdeutiges am_ziel (gemessen_an)');
+/* Marktberichte im Steckbrief */
+const mbl = s4.marktberichte;
+ok(mbl && mbl.ok && mbl.anzahl === 1 && mbl.berichte[0].report_id === 901 && mbl.berichte[0].ergebnis.name === 'Verkehrswert' && mbl.berichte[0].ergebnis.wert === 497000
+  && mbl.berichte[0].marktpreisindikation.von === 455000 && mbl.berichte[0].marktpreisindikation.bis === 571000 && mbl.berichte[0].belastbarkeit.pct === 78 && mbl.berichte[0].stichtag === '2026-11-20',
+  'Steckbrief: Marktbericht mit Stufe, Stichtag, Verkehrswert (führendes Verfahren), Spanne und Belastbarkeit == Bericht');
+const mbl3 = s3.marktberichte;
+ok(mbl3.anzahl === 2 && mbl3.berichte[1].ergebnis.name === 'Marktpreisindikation' && mbl3.berichte[1].ergebnis.wert === 512000 && mbl3.standard_pdf === 901, 'Stufe 1: Marktpreisindikation, Standard für das PDF der neueste Stufe-3-Bericht');
+ok(s5.marktberichte && s5.marktberichte.anzahl === 0 && /marktbericht_preis/.test(s5.marktberichte.hinweis), 'kein Bericht: Hinweis und Weg zur Preisansage');
+/* marktbericht_anzeigen */
+const ma = await ruf('marktbericht_anzeigen', { id: OID4 }, 'u3'), M = ma.structuredContent;
+const maT = ma.content.map((c) => c.text).join('\n') + JSON.stringify(M);
+const mlist = (await rpc('tools/list', {}, 'u3')).result.tools.find((t) => t.name === 'marktbericht_anzeigen');
+ok(mlist && mlist._meta.ui.resourceUri === V.UI_URI && mlist.annotations.readOnlyHint === true && /Wann nehmen/.test(mlist.description) && /Wann nicht/.test(mlist.description), 'marktbericht_anzeigen: in tools/list, mit Ansicht, readOnly, Wann nehmen / Wann nicht');
+ok(M.ok && M.art === 'marktbericht' && !schemaFehler(mlist.outputSchema, M).length, 'marktbericht_anzeigen: Ergebnis passt zum outputSchema');
+const vw = (id) => (M.verfahren.find((v) => v.id === id) || {}).wert;
+ok(vw('ertragswert') === P3.cross_check.ertragswert.value_eur && vw('sachwert') === P3.cross_check.sachwert.value_eur && vw('angebote') === P3.valuation.market_value.estimated
+  && M.ergebnis.wert === 497000 && M.ergebnis.name === 'Verkehrswert' && M.verfahren.find((v) => v.fuehrend).id === 'ertragswert', 'Werte je Verfahren == Payload, Verkehrswert aus dem führenden Verfahren (Regel des Profi-Berichts)');
+ok(M.marktpreisindikation.von === 455000 && M.marktpreisindikation.bis === 571000 && M.marktpreisindikation.abschlag_pct === 5.8 && M.bodenwert.bodenrichtwert_qm === 130 && M.bodenwert.bodenwert === 79300
+  && M.liegenschaftszins.pct === 3.4, 'Marktpreisindikation mit Spanne, Abschlag, Bodenrichtwert, Bodenwert, Liegenschaftszins == Payload');
+ok(M.verlaeufe.kaufpreise.map((x) => x.median).join() === '1080,1240,1290' && M.verlaeufe.mieten.map((x) => x.median).join() === '7.1,8.4' && M.markt.vermarktungsdauer_tage === 47
+  && M.markt.preisentwicklung_pct === 2.6 && M.region.kennzahlen[0].wert === 0.15234 && M.markt.kauf.median === 1290 && M.markt.miete.q75 === 9.6, 'Verläufe, Vermarktungsdauer, Entwicklung, Region, Quartile == Payload');
+ok(M.mieten.find((x) => x.art === 'Vergleichsmiete').eur_qm === 7.8 && M.mieten.find((x) => /Angebotsmieten/.test(x.art)).eur_qm === 8.4 && M.mieten.find((x) => /Zensus/.test(x.art)).eur_qm === 6.1, 'Mieten (Vergleichsmiete, Marktmiete, Zensus) == Payload');
+ok(!/sprengnetter|pricehubble|price hubble|immobilienscout|geomap/i.test(maT), 'keine Anbieternamen nach außen (Text, Auszüge, structuredContent)');
+ok((maT.match(/RealEstatePilot/g) || []).length >= 1 && M.quellen.some((q) => /© by RealEstatePilot$/.test(q)) && !M.auszuege.some((a) => /RealEstatePilot/.test(a.absaetze.join(' '))), 'Pflichtnennung des Angebotsdaten-Partners nur im Quellenblock');
+ok(maT.indexOf(PERSON) < 0 && maT.indexOf('0171 2345678') < 0 && /\[(Name|Mieter|Telefon) \d+\]/.test(maT), 'Schwärzung greift in den Auszügen (Name, Telefon), in Text und structuredContent');
+ok(!/[–;]/.test(M.auszuege.map((a) => a.absaetze.join(' ')).join(' ') + M.verfahrenswahl.grund + M.quellen.join(' ')), 'Kundentext ohne Gedankenstrich und Semikolon (Auszüge, Grund, Quellen)');
+ok(M.quellen.some((q) => /^Bodenrichtwert: BORIS-NRW/.test(q)) && M.quellen.some((q) => /Liegenschaftszinssatz: Gutachterausschuss/.test(q)) && M.quellen.some((q) => /^Regionaldaten/.test(q)) && M.quellen.some((q) => /^Zensus 2022/.test(q)), 'Quellennachweis wie im Profi-PDF (Bodenrichtwert, Register, Regionaldaten, Zensus)');
+ok(JSON.stringify(M).indexOf('base64') < 0 && M.bilder.karten_im_bericht === false, 'Bilder: nur was gespeichert ist, nichts im structuredContent');
+const ma2 = (await ruf('marktbericht_anzeigen', { id: OID3, report_id: 880 }, 'u3')).structuredContent;
+ok(ma2.ok && ma2.report_id === 880 && ma2.stufe === 1 && ma2.ergebnis.name === 'Marktpreisindikation' && ma2.andere_berichte[0].report_id === 901, 'bestimmter Bericht per report_id (Stufe 1, Marktpreisindikation), andere Berichte zum Wechseln');
+const ma3 = (await ruf('marktbericht_anzeigen', { id: OID4, report_id: 880 }, 'u3')).structuredContent;
+ok(ma3.ok === false && ma3.nicht_gefunden === true, 'report_id eines anderen Objekts: abgewiesen');
+const ma4 = (await ruf('marktbericht_anzeigen', { id: OID5 }, 'u4')).structuredContent;
+ok(ma4.ok === false && ma4.kein_bericht === true && ma4.preis_werkzeug === 'marktbericht_preis', 'kein Bericht: Hinweis auf marktbericht_preis, nichts erfunden');
+ok((await ruf('marktbericht_anzeigen', { id: OID4 }, 'u2')).isError === true, 'Free: marktbericht_anzeigen abgewiesen');
+/* pdf_erstellen mit report_id */
+const PDF = require(B('services/telegramPdfService.js')); const pdfAlt = { v: PDF.verfuegbar, e: PDF.erzeugen }; let pdfArg = null;
+PDF.verfuegbar = () => true; PDF.erzeugen = async (uid, art, oid, rid) => { pdfArg = { art, oid, rid }; return { pdf: Buffer.from('%PDF-1.4'), dateiname: 'Marktbericht.pdf' }; };
+const markt = require(B('services/telegramMarktService.js')); const bAlt = markt.berichte; markt.berichte = async (uid, oid) => ({ ok: true, berichte: (BERICHTE[oid] || []).slice() });
+const p1 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', id: OID3, report_id: 880 }, 'u3')).content[0].text);
+const p2 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', id: OID4, report_id: 880 }, 'u3')).content[0].text);
+const p3 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', id: OID3 }, 'u3')).content[0].text);
+ok(p1.ok && pdfArg && p2.ok === false && p2.nicht_gefunden && p3.ok && pdfArg.rid === null, 'pdf_erstellen: report_id wird durchgereicht (nur Berichte des Objekts), ohne report_id wählt der Profi-Bericht (neuester Stufe 3)');
+PDF.verfuegbar = pdfAlt.v; PDF.erzeugen = pdfAlt.e; markt.berichte = bAlt;
+ok(/data-mb-zeigen/.test(html) && /data-mb-pdf/.test(html) && /data-mb-preis/.test(html) && /function marktbericht\(e\)/.test(html) && /Gesamtbewertung/.test(html) && /class="hero"|'<div class="hero">/.test(html),
+  'Ansicht: Kopf mit Titelbild, Gesamtbewertung, Marktberichte mit Anzeigen, Als PDF, Preis anzeigen, Marktbericht-Ansicht');
+ok(MB.satz('A – B; C 3–5') === 'A, B, C 3 bis 5' && MB.ohneAnbieter('Sprengnetter') !== 'Sprengnetter', 'Gegenprobe: satz() und ohneAnbieter() greifen');
+if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'steckbrief-v6050.json'), JSON.stringify({ e: s4, meta: null })); fs.writeFileSync(path.join(d, 'steckbrief-bestand-v6050.json'), JSON.stringify({ e: sbP, meta: null }));
+  fs.writeFileSync(path.join(d, 'marktbericht-v6050.json'), JSON.stringify({ e: M, meta: null })); fs.writeFileSync(path.join(d, 'ohne-bericht-v6050.json'), JSON.stringify({ e: s5, meta: null })); }
+void g3;
 
 /* ── Gegenproben ── */
 const kaputt = Object.assign({}, S); delete kaputt.art;

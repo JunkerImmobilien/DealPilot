@@ -91,6 +91,20 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     ok(sd.structuredContent && sd.structuredContent.anzeige === 'investor' && sd.structuredContent.dealscore.punkte == null && sd.structuredContent.investor_deal_score.zwei && sd.structuredContent.investor_deal_score.zwei.gesamt.punkte === 66, 'score_detail (Pro): Investor Deal Score in zwei Teilen, kein DealPilot-Score');
     const vg = await ruf(tok, 'objekte_vergleich', { ids: [o1, o2] });
     ok(vg.structuredContent && vg.structuredContent.objekte.length === 2 && vg.structuredContent.objekte[1].investor_deal_score === null, 'objekte_vergleich: zwei Objekte');
+    /* v6050 · Steckbrief mit Gesamtbewertung und Marktberichten, marktbericht_anzeigen, fremder Bericht */
+    const sText = (s.content || []).map((c) => c.text).join('\n') + JSON.stringify(S);
+    ok(!/nicht gerechnet/i.test(sText) && S.gesamtbewertung && S.gesamtbewertung.score && S.gesamtbewertung.score.punkte === 66 && S.gesamtbewertung.empfehlung === null && !!S.gesamtbewertung.bestand,
+      'v6050 Steckbrief: kein „nicht gerechnet“, Gesamtbewertung Investor Deal Score 66, im Bestand ohne Kaufempfehlung');
+    ok(S.marktberichte && S.marktberichte.ok === true && S.marktberichte.anzahl === 0 && /marktbericht_preis/.test(S.marktberichte.hinweis), 'v6050 Steckbrief: Marktberichte über die echte Historie gelesen (Testkonto: keiner, Weg zur Preisansage)');
+    ok(S.miete.ist_je_m2 === 7.5 && S.miete.angebotsmiete_je_m2 === 8.1, 'v6050 Ist-Miete je m² nur Wohnung (3.150 / 420 = 7,50), Angebotsmiete getrennt, Vergleichsmiete ' + S.miete.vergleichsmiete_je_m2);
+    const ma = await ruf(tok, 'marktbericht_anzeigen', { id: o1 });
+    ok(ma.structuredContent && ma.structuredContent.kein_bericht === true && ma.isError === false, 'v6050 marktbericht_anzeigen ohne Bericht: kein_bericht, nichts abgerufen');
+    const ml = tools.find((x) => x.name === 'marktbericht_anzeigen');
+    ok(ml && ml._meta.ui.resourceUri === V.UI_URI && ml.annotations.readOnlyHint === true, 'v6050 tools/list: marktbericht_anzeigen mit Ansicht, readOnly');
+    const fremd = await require('/app/src/services/telegramMarktService').bericht(u, 1);
+    ok(fremd && fremd.ok === false, 'v6050 fremder Bericht (Nummer 1) für das Testkonto nicht lesbar (Proxy bindet den Nutzer): ' + (fremd && fremd.grund));
+    const mbaw = await ruf(tok, 'marktbericht_anzeigen', { id: o1, report_id: 1 });
+    ok(mbaw.structuredContent && mbaw.structuredContent.ok === false, 'v6050 marktbericht_anzeigen mit fremder report_id: abgewiesen');
 
     const QA = { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20, bewirtschaftung_prozent_der_miete: 16 };
     const q = (await ruf(tok, 'quickcheck_auswertung', QA)).structuredContent || {};
