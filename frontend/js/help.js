@@ -718,7 +718,7 @@
       sections: [
         {
           h: 'Was ist DealPilot für Claude?',
-          body: 'Mit dem <strong>Connector</strong> arbeitet Claude (claude.ai und die Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto. Du fragst in ganz normalen Sätzen, Claude liest deine Objekte, rechnet mit denselben Rechenkernen wie die App und legt auf Wunsch Objekte an oder erstellt PDFs.\n\nDie Funktion ist noch eine <strong>Vorschau</strong> und nur für freigeschaltete Konten sichtbar.'
+          body: 'Mit dem <strong>Connector</strong> arbeitet Claude (claude.ai und die Claude-App am Rechner und auf dem Handy) direkt mit deinem DealPilot-Konto. Du fragst in ganz normalen Sätzen, Claude liest deine Objekte, rechnet mit denselben Rechenkernen wie die App und legt auf Wunsch Objekte an oder erstellt PDFs.\n\nDen Connector gibt es ab dem Paket <strong>Investor</strong>, auch in Pro und Partner. Mit Free oder Starter kannst du verbinden, Claude findet dann aber nur die Hilfe und die Pakete.'
         },
         {
           h: 'Claude verbinden',

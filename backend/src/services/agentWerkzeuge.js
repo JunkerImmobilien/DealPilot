@@ -1817,7 +1817,7 @@ async function objekte_felder(ctx, args) {
 async function pakete_und_preise(ctx, args) {
   const r = await query(
     `SELECT id, name, tagline, price_monthly_cents, price_yearly_cents,
-            max_objects, max_users, is_listed
+            max_objects, max_users, is_listed, features
        FROM plans
       WHERE is_active = true
       ORDER BY sort_order, price_monthly_cents`);
@@ -1862,6 +1862,8 @@ async function pakete_und_preise(ctx, args) {
       objekte: p.max_objects === -1 ? 'unbegrenzt' : String(p.max_objects),
       nutzer: p.max_users === -1 ? 'unbegrenzt' : String(p.max_users),
       dein_paket: p.id === eigenes || undefined,
+      /* mcp-investor-1 · DealPilot für Claude je Paket aus dem Plan-Merkmal (Migration 146: ab Investor), nie geraten */
+      claude_connector: !!(p.features && p.features.mcp_lesen === true),
     }));
 
   return {

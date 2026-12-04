@@ -104,4 +104,5 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | 71 (59 lesend, 12 schreibend bzw. kostend), gemessen an HEAD 39dfd266e |
 | neu in v6000 | 11 (10 Werkzeuge plus felder_aendern mit Schutz) |
 | bewusst ohne Werkzeug | Löschen, Abo und Zahlung, Bankanfrage an Dritte, CSV-Export, Vermögen-PDF, gutachten.org, AVM direkt |
+| Pakete mit Connector | Investor, Pro, Partner (Plan-Merkmale mcp_lesen, mcp_schreiben, mcp_pdf, Migration 146, mcp-investor-1). Free und Starter nur Hilfe und Pakete |
 | offen als Kandidat | Marktzinsen lesen, Support-Ticket, Darlehen II weitere Liste ändern, Partnersicht |

@@ -29,7 +29,7 @@ function darfListe(dp, hubStand) {
   }
   if (dp.pdf) l.push('PDFs erzeugen (Investment Case, Bankfassung, Marktbericht …)');
   if (dp.schreiben) l.push('Objekte anlegen und Felder ändern, wenn du es in Claude bestätigst');
-  if (!dp.lesen) l.push('die Hilfe von DealPilot und die Pakete lesen (für Objekte braucht es ein DealPilot-Paket)');
+  if (!dp.lesen) l.push('die Hilfe von DealPilot und die Pakete lesen (für Objekte braucht es ein DealPilot-Paket ab Investor)');
   if (hubStand && hubStand.stand === 'ok' && hubStand.tools.length) {
     l.push('Zusätzlich: ' + hubStand.produkt.name + '-Daten deiner Firma (Termine, Aufgaben, Mails, Ablage), soweit dein Paket dort sie umfasst');
   }
@@ -42,7 +42,7 @@ function kurzListe(dp, hubStand) {
   const l = [];
   if (dp.lesen) l.push('Objekte, Kennzahlen, Steuer und Ablage lesen und rechnen');
   if (dp.schreiben || dp.pdf) l.push('auf deinen Wunsch ' + [dp.schreiben ? 'Objekte anlegen und ändern' : '', dp.pdf ? 'PDFs erstellen' : ''].filter(Boolean).join(' und '));
-  if (!dp.lesen) l.push('Hilfe und Pakete von DealPilot lesen');
+  if (!dp.lesen) l.push('Hilfe und Pakete von DealPilot lesen, Objekte erst ab dem Paket Investor');
   if (hubStand && hubStand.stand === 'ok' && hubStand.tools.length) l.push(hubStand.produkt.name + ': Termine, Aufgaben, Mails und Ablage deiner Firma');
   l.push('Namen und Kontaktdaten nur als Platzhalter, nichts löschen');
   return l.slice(0, 4);

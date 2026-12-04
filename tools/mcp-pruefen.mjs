@@ -183,6 +183,42 @@ const hubSrc = fs.readFileSync(B('services/mcpHub.js'), 'utf8').replace(/\/\*[\s
 ok(!/Makler-Hub/.test(hubSrc) && !/Makler-Hub/.test(fs.readFileSync(B('services/mcpRpc.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'kein Produktname „Makler-Hub“ fest im Code (Name kommt vom Hub, Rückfall „Hub“)');
 ok(!/console\.(log|error)\([^)]*secret/i.test(hubSrc), 'Secret wird nie ausgegeben');
 
+console.log('A  Connector ab Investor (mcp-investor-1, Migration 146, Marcel 04.12.2026 „erst ab investor“)');
+{
+  /* Merkmale je Plan, wie die Datenbank sie nach 140 und 146 hält: jsonb || in Dateireihenfolge nachgebaut */
+  const merk = {};
+  const migs = fs.readdirSync(path.join(WURZEL, 'backend/migrations')).filter((f) => /\.sql$/.test(f)).sort()
+    .filter((f) => /mcp_lesen/.test(fs.readFileSync(path.join(WURZEL, 'backend/migrations', f), 'utf8')));
+  ok(migs.indexOf('140_mcp_rechte.sql') === 0 && migs.indexOf('146_mcp_ab_investor.sql') > 0, 'Migrationen mit mcp_lesen: ' + migs.join(', '));
+  migs.forEach((f) => {
+    const sql = fs.readFileSync(path.join(WURZEL, 'backend/migrations', f), 'utf8').replace(/--[^\n]*/g, '');
+    const re = /UPDATE plans SET features = COALESCE\(features, '\{\}'::jsonb\) \|\| '(\{[^']*\})'::jsonb\s+WHERE id IN \(([^)]*)\)/g;
+    let m; while ((m = re.exec(sql))) { const j = JSON.parse(m[1]); m[2].replace(/'([a-z]+)'/g, (x, id) => { merk[id] = Object.assign(merk[id] || {}, j); }); }
+  });
+  const hat = (id) => !!(merk[id] && merk[id].mcp_lesen === true && merk[id].mcp_schreiben === true && merk[id].mcp_pdf === true);
+  const nein = (id) => !!(merk[id] && merk[id].mcp_lesen === false && merk[id].mcp_schreiben === false && merk[id].mcp_pdf === false);
+  ok(hat('investor') && hat('pro') && hat('partner'), 'Investor, Pro, Partner: alle drei Merkmale true');
+  ok(nein('starter') && nein('free'), 'Starter und Free: alle drei Merkmale ausdrücklich false');
+  ok(nein('business') && nein('enterprise'), 'Business und Enterprise: ausdrücklich false');
+  const m146 = fs.readFileSync(path.join(WURZEL, 'backend/migrations/146_mcp_ab_investor.sql'), 'utf8').replace(/--[^\n]*/g, '');
+  ok(/SET is_active = FALSE, is_listed = FALSE WHERE id IN \('business', 'enterprise'\)/.test(m146) && !/DELETE/i.test(m146), 'Business und Enterprise nur inaktiv, nicht gelöscht');
+  PLAENE['u-starter'] = { plan_id: 'starter', plan_features: merk.starter };
+  PLAENE['u-investor'] = { plan_id: 'investor', plan_features: merk.investor };
+  const zs = (uid) => ({ user_id: uid, zugang_id: 7, role: 'user', zustand: {} });
+  const lS = (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zs('u-starter'), 'https://x')).result.tools.map((t) => t.name);
+  const lI = (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zs('u-investor'), 'https://x')).result.tools.map((t) => t.name);
+  ok(lS.indexOf('objekte_liste') < 0 && lS.indexOf('hilfe_suchen') >= 0 && lS.indexOf('pakete_und_preise') >= 0, 'Starter: tools/list nur Hilfe und Pakete (' + lS.length + ' Werkzeuge)');
+  ok(lI.indexOf('objekte_liste') >= 0 && lI.indexOf('felder_aendern') >= 0 && lI.indexOf('pdf_erstellen') >= 0, 'Investor: tools/list mit Lesen, Schreiben, PDF (' + lI.length + ' Werkzeuge)');
+  const rS = (await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'objekte_liste', arguments: {} } }, zs('u-starter'), 'https://x'));
+  let jS = {}; try { jS = JSON.parse(rS.result.content[0].text); } catch (e) {}
+  ok(!rS.error && rS.result.isError === true && jS.gesperrt === 'paket' && jS.nicht_ausgefuehrt === true && /ab dem Paket Investor/.test(jS.hinweis || ''),
+    'Starter mit laufendem Token: tools/call abgewiesen mit Paket-Hinweis (kein JSON-RPC-Fehler): ' + String(jS.hinweis || '').slice(0, 60));
+  ok(!/[–;]/.test(RECHTE.TEXT_GESPERRT), 'Paket-Hinweis ohne „–“ und „;“');
+  const iS = (await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, zs('u-starter'), 'https://x')).result.instructions;
+  const iI = (await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'initialize', params: { protocolVersion: '2025-06-18' } }, zs('u-investor'), 'https://x')).result.instructions;
+  ok(/ab dem Paket Investor/.test(iS) && !/ab dem Paket Investor/.test(iI), 'Anleitung: Starter bekommt den Hinweis „ab dem Paket Investor“, Investor nicht');
+}
+
 console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
 {
   const http = await import('node:http');
@@ -245,9 +281,9 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
   const emRo = lHub.find((t) => t.name === 'hub_mail_entwerfen'), suRo = lHub.find((t) => t.name === 'hub_mails_suchen');
   ok(emRo.annotations.readOnlyHint === false && suRo.annotations.readOnlyHint === true, 'Annotations des Hubs übernommen (readOnlyHint)');
   const iniHub = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }, zz('u-hub'), 'https://x');
-  ok(/Makler-Hub \(Makler\)/.test(iniHub.result.instructions) && /DealPilot-Paket/.test(iniHub.result.instructions) && !/\d+\s*€/.test(iniHub.result.instructions), 'Instruktionen nur Hub: Hub mit Linie, Weg zum DealPilot-Paket, kein Preis');
+  ok(/Makler-Hub \(Makler\)/.test(iniHub.result.instructions) && /ab dem Paket Investor/.test(iniHub.result.instructions) && !/\d+\s*€/.test(iniHub.result.instructions), 'Instruktionen nur Hub: Hub mit Linie, Weg zum DealPilot-Paket, kein Preis');
   const gesperrt = await ruf('u-hub', 'objekte_liste', {});
-  ok(gesperrt.isError && /DealPilot-Paket/.test(gesperrt.content[0].text), 'nur Hub: objekte_liste beim Aufruf gesperrt (Prüfung je Aufruf)');
+  ok(gesperrt.isError && /ab dem Paket Investor/.test(gesperrt.content[0].text), 'nur Hub: objekte_liste beim Aufruf gesperrt (Prüfung je Aufruf)');
 
   /* beides, und Hub-Linie mit kleinerer Liste, und leere Liste */
   const lBeide = await liste('u-beide');
