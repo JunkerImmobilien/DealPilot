@@ -20,7 +20,7 @@
 #dealcheck.dk-d3::before{z-index:0}
 @media (max-width:760px){
   #dealcheck .dkb::after{background:
-    linear-gradient(180deg,rgba(7,7,7,.55) 0,rgba(7,7,7,.70) 40%,rgba(7,7,7,.80) 100%)}
+    linear-gradient(180deg,rgba(7,7,7,.66) 0,rgba(7,7,7,.76) 40%,rgba(7,7,7,.84) 100%)}
 }
 /* Einbettung: Ebene liegt in der .dk-szene genau hinter der Karte (Lage setzt das Skript), Karte darüber durchscheinend */
 html.dp-dc-einbettung #dealcheck .dk-szene{position:relative}
