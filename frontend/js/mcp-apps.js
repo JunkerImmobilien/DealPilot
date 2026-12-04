@@ -154,11 +154,11 @@
     + '.dpcv-hero h3{margin:0;font:700 22px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;color:#1a1407}'
     + '.dpcv-hero p{margin:5px 0 0;font-size:13px;line-height:1.45;color:#3a2e08}'
     + '.dpcv-body{padding:14px 22px 8px;overflow:auto;flex:1 1 auto;min-height:0}'
-    + '.dpcv-stand{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 14px;font-size:13px;color:#2A2727}'
+    + '.dpcv-stand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 14px;font-size:13px;color:#2A2727}'
     + '.dpcv-stand .pkt{width:10px;height:10px;border-radius:50%;background:#CFC7B6;flex:0 0 auto}'
     + '.dpcv-stand.an .pkt{background:#3FA56C;box-shadow:0 0 0 3px rgba(63,165,108,.18)}'
     + '.dpcv-stand b{font-weight:600}'
-    + '.dpcv-stand .rechts{margin-left:auto}'
+    + '.dpcv-stand .rechts{justify-self:end}'
     + '.dpcv-link{border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
     + '.dpcv-h{margin:18px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#7A7266}'
     + '.dpcv-schritte{list-style:none;margin:0;padding:0;counter-reset:s}'
@@ -180,7 +180,7 @@
     + '.dpcv-fuss span{font-size:12px;color:#6B6356}'
     + '.dpcv-los{border:0;border-radius:10px;padding:11px 22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;flex:0 0 auto}'
     + '@media (max-width:560px){.dpcv-ov{padding:8px;place-items:start center}.dpcv-k{max-height:calc(100vh - 16px)}.dpcv-brand{padding:11px 12px 11px 16px}.dpcv-brand .tag{display:none}.dpcv-x{margin-left:auto}'
-    + '.dpcv-hero{padding:14px 16px 12px}.dpcv-hero h3{font-size:19px}.dpcv-body{padding:12px 16px 6px}.dpcv-adr{flex-direction:column;align-items:stretch}.dpcv-fuss{padding:12px 16px 14px}.dpcv-fuss span{display:none}.dpcv-los{width:100%}}';
+    + '.dpcv-hero{padding:14px 16px 12px}.dpcv-hero h3{font-size:19px}.dpcv-body{padding:12px 16px 6px}.dpcv-adr{flex-direction:column;align-items:stretch}.dpcv-fuss{padding:12px 16px 14px}.dpcv-fuss span{display:none}.dpcv-los{width:100%}.dpcv-stand{grid-template-columns:auto minmax(0,1fr)}.dpcv-stand .rechts{grid-column:2;justify-self:start}}';
 
   /* „Was Claude kann“ aus dem Hilfe-Thema 'claude' (help.js), Abschnitt 'Was Claude mit DealPilot kann': nur die
      Aufzählungspunkte. Der Text gehört der App (kein Fremdinhalt), <strong> bleibt. Fehlt die Hilfe, ein Verweis. */
