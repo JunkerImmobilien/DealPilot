@@ -57,6 +57,9 @@ html.dp-dc-einbettung.dkb-an #dealcheck.dk-d3{--d3-dim:rgba(236,230,214,.50)}
   .hero.hero-abw .hero-bg.abw-hero{opacity:.9}
   .hero.hero-abw .hero-veil{background:linear-gradient(180deg,rgba(7,7,7,.30) 0,rgba(7,7,7,.58) 110px,rgba(7,7,7,.84) 210px,rgba(7,7,7,.95) 330px,rgba(7,7,7,.97) 100%)!important}
 }
+/* Kleinzeilen unter den Zahlen (8,5 px, weiß .42) lagen schon auf reinem Schwarz nur bei 4,02, über den Häusern bis 3,99.
+   Eine Stufe heller, damit sie über jedem Motiv über 4,5 liegen (gemessen, BERICHT.md). */
+.hero.hero-abw .hbeleg div > span{color:rgba(255,255,255,.52)}
 /* „So fliegt ein Deal“ (#workflow): Bild steht im Fenster (sticky), während die Etappen durchlaufen, gedämpft.
    clip-path statt overflow:hidden, damit .pt-schacht (sticky) und die Ebene selbst kleben können. */
 #workflow{position:relative;isolation:isolate}
