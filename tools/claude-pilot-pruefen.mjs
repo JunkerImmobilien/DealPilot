@@ -8,10 +8,11 @@
       frontend/js/claude-pilot-wissen.js ist aktuell (tools/claude-pilot-wissen.mjs --pruefen).
    B  Kundentext: Wissensbasis, TEXTE des Piloten und das Fenster (mcp-apps.js anleitung): kein „–“, „—“, kein „;“,
       keine Datenquellen- oder Portalnamen, kein Alexa, kein Kerosin, Du-Form (kein „Sie“ als Anrede), kein Logo-Bild.
-   C  Freitext ohne KI an der ECHTEN Suche (claude-pilot.js in einer vm): 24 typische Fragen treffen als ersten Treffer den
-      erwarteten Eintrag, zwei fremde Fragen finden nichts. Kein Aufruf von /ai/ im Piloten.
+   C  Freitext ohne KI an der ECHTEN Suche (pilot-eins.js in einer vm, Rubrik Claude wie im Fenster, seit pilotprod-2;
+      claude-pilot.js ist entfernt): 24 typische Fragen treffen als ersten Treffer den erwarteten Eintrag, zwei fremde Fragen
+      finden nichts. Kein Aufruf von /ai/ in der Suche des Piloten.
    D  Fenster: Pilot statt Liste, Datenschutz aus der Wissensbasis mit Link, Alexa weg, Schließen nur per ×, Esc, Fertig.
-      index.html lädt claude-pilot-wissen.js und claude-pilot.js mit Buster.
+      index.html lädt pilot-wissen.js und pilot-eins.js mit Buster (claude-pilot-wissen.js ist nur noch Zwischenstufe des Erzeugers).
    E  Gegenprobe: ein Werkzeug aus der Tabelle genommen → ROT, ein Semikolon im Text → ROT, eine Frage ohne Treffer → ROT.
    Aufruf:  node tools/claude-pilot-pruefen.mjs      RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
@@ -39,8 +40,15 @@ const ctx = { window: {}, console: { log() {}, warn() {} } };
 ctx.window.window = ctx.window;
 vm.createContext(ctx);
 vm.runInContext(datei, ctx);
-vm.runInContext(lies('frontend/js/claude-pilot.js'), ctx);
-const W = ctx.window.DpClaudePilotWissen, P = ctx.window.DpClaudePilot;
+const W = ctx.window.DpClaudePilotWissen;
+/* pilotprod-2 · der Pilot im Fenster ist pilot-eins.js mit pilot-wissen.js (claude-pilot.js ist entfernt) */
+const pctx = { console: { log() {}, warn() {} }, innerWidth: 1280, setTimeout() {}, location: { search: '' }, DpVorschau: { istFrei: () => true },
+  document: { readyState: 'complete', addEventListener() {}, getElementById: () => null }, addEventListener() {} };
+pctx.window = pctx;
+vm.createContext(pctx);
+vm.runInContext(lies('frontend/js/pilot-wissen.js'), pctx);
+vm.runInContext(lies('frontend/js/pilot-eins.js'), pctx);
+const P = pctx.DpPilot;
 ok(!!(W && P && P.suche), 'Wissensbasis und Pilot laufen ohne Browser');
 const appsQuelle = lies('frontend/js/mcp-apps.js');
 const a0 = appsQuelle.indexOf('function anleitung('), a1 = appsQuelle.indexOf('window.DpMcpApps =');
@@ -70,7 +78,7 @@ function pruefeTexte(liste) {
 }
 const tf = pruefeTexte(texte);
 ok(tf.length === 0, texte.length + ' Kundentexte ohne „–“, „;“, Quellen- und Portalnamen, Alexa, Sie-Form' + (tf.length ? ': ' + tf.slice(0, 6).join(' | ') : ''));
-ok(!/<img|\.png|\.svg['"]|anthropic[^']*logo|claude[^']*logo/i.test(fenster + lies('frontend/js/claude-pilot.js')), 'kein Claude- oder Anthropic-Logo, nur das Wort');
+ok(!/<img|\.png|\.svg['"]|anthropic[^']*logo|claude[^']*logo/i.test(fenster + lies('frontend/js/pilot-eins.js')), 'kein Claude- oder Anthropic-Logo, nur das Wort');
 ok(W.liste.every((e) => e.antwort && e.frage && e.frage.endsWith('?')), 'jeder Eintrag hat Frage (mit ?) und Antwort');
 ok(W.liste.filter((e) => e.werkzeuge.length).every((e) => e.sagen), 'jede Fähigkeit mit Werkzeug hat einen Beispielsatz für Claude');
 ok(W.liste.filter((e) => e.kostet).every((e) => e.kosten), 'jede kostenpflichtige Fähigkeit nennt die Kosten (' + W.liste.filter((e) => e.kostet).map((e) => e.id).join(', ') + ')');
@@ -80,18 +88,22 @@ ok(W.liste.filter((e) => e.hub).every((e) => /Makler-Hub/.test(e.antwort)), 'Hub
 
 /* ── C · Freitext ohne KI ── */
 console.log('C  Freitext an der echten Suche (ohne KI)');
-const pilotQuelle = lies('frontend/js/claude-pilot.js');
-ok(!/apiCall|fetch\(|\/ai\/|XMLHttpRequest/.test(pilotQuelle.replace(/\/\*[\s\S]*?\*\//g, '')), 'Pilot ruft keine KI und keine API (keine Kosten für Neugierfragen)');
+const pilotQuelle = lies('frontend/js/pilot-eins.js').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+const sucheQuelle = (pilotQuelle.match(/function suche\([\s\S]*?\n  \}\n/) || [''])[0];
+ok(!!sucheQuelle && !/apiCall|fetch\(|\/ai\/|XMLHttpRequest/.test(sucheQuelle), 'die Suche des Piloten ruft keine KI und keine API (keine Kosten für Neugierfragen)');
+/* In der Rubrik Claude stehen auch die Hilfe-Abschnitte des Themas „DealPilot für Claude“ (wie tools/pilot-pruefen.mjs) */
+const GLEICH = { verbinden_wie: ['h-claude-1'], trennen: ['h-claude-6'], platzhalter: ['h-claude-7'], wer_sieht: ['h-claude-7'], kosten: ['h-claude-5'] };
+const cErw = (erw) => erw.map((x) => 'c-' + x).concat(...erw.map((x) => GLEICH[x] || []));
 function testeFragen(TF, TL, quiet) {
   let rot = 0;
   TF.forEach((f) => {
-    const t = P.suche(f.q, 3);
+    const t = P.suche(f.q, 3, { rubrik: 'claude' });
     const top = t[0] && t[0].e.id;
-    const gut = !!top && f.erwartet.indexOf(top) >= 0;
+    const gut = !!top && cErw(f.erwartet).indexOf(top) >= 0;
     if (!gut) rot++;
     if (!quiet) ok(gut, '„' + f.q + '“ → ' + (top || 'nichts') + (gut ? '' : ' (erwartet ' + f.erwartet.join(' oder ') + ', dann ' + t.slice(1).map((x) => x.e.id).join(', ') + ')'));
   });
-  TL.forEach((q) => { const t = P.suche(q, 3); if (t.length) rot++; if (!quiet) ok(!t.length, '„' + q + '“ findet nichts' + (t.length ? ' (gefunden ' + t[0].e.id + ')' : '')); });
+  TL.forEach((q) => { const t = P.suche(q, 3, { rubrik: 'claude' }); if (t.length) rot++; if (!quiet) ok(!t.length, '„' + q + '“ findet nichts' + (t.length ? ' (gefunden ' + t[0].e.id + ')' : '')); });
   return rot;
 }
 testeFragen(T.TESTFRAGEN, T.TESTFRAGEN_LEER, false);

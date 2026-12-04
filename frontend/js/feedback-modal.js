@@ -106,7 +106,7 @@
      showFeedback() ohne Angabe (Menü „Feedback & Support“, Aktionen, Handy-Blatt) öffnet den Piloten mit diesem Ablauf.
      Der Pilot ruft showFeedback({ host, typ, text, onClose }): DASSELBE Formular (Felder, Sterne, Kategorien, Bilder, Objekt,
      Diagnose) wird in seinem Fenster eingebettet und sendet wie bisher an POST /api/v1/feedback (support_tickets bzw.
-     feedback_entries, Mail an SUPPORT_MAIL_TO bzw. FEEDBACK_MAIL_TO). Ohne Pilot (Schalter dp_alte_hilfe, Anmeldeseite)
+     feedback_entries, Mail an SUPPORT_MAIL_TO bzw. FEEDBACK_MAIL_TO). Ohne Pilot (Anmeldeseite)
      bleibt das Fenster wie bisher. */
   var _fbOpts = null;
   function showFeedback(opts) {

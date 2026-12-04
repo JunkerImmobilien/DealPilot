@@ -257,8 +257,8 @@
     var id = btn.getAttribute('data-tip-id');
     if (!id) return;
     /* pilot-eins-1 · Marcel 06.12.2026: das Fragezeichen am Feld springt direkt zum passenden Eintrag im EINEN Piloten
-       (Rubrik „Felder erklärt“, derselbe Text aus tooltip-content.js). Ohne Pilot (Quick-Check-Fenster, Schalter
-       dp_alte_hilfe, Anmeldeseite) das kleine Fenster wie bisher. */
+       (Rubrik „Felder erklärt“, derselbe Text aus tooltip-content.js). Ohne Pilot (Quick-Check-Fenster, Anmeldeseite)
+       das kleine Fenster wie bisher. */
     var t = window.DpTooltips && window.DpTooltips.content && window.DpTooltips.content[id];
     if (t && window.DpPilot && DpPilot.oeffnen) {
       var f = btn.closest && btn.closest('.f');

@@ -19047,429 +19047,89 @@ html body .body {
    Fix: Für BEIDE BG-Modi explizit überschreiben.
         Spezifität html[]+.help-modal.global-view-overlay (Attribut + 2 Klassen)
         ist höher als html[]+.help-modal (Attribut + 1 Klasse). */
-html[data-bg="white"] .help-modal.global-view-overlay,
-html[data-bg="dark"] .help-modal.global-view-overlay,
-html .help-modal.global-view-overlay,
-body .help-modal.global-view-overlay {
-  background: rgba(42, 39, 39, 0.55) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-          backdrop-filter: blur(8px) !important;
-}
 
-.help-modal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(20, 18, 18, 0.78);
-  backdrop-filter: blur(6px);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
+
+
 /* V122: Cream-Classic-Override (wie Einstellungen) — heller Hintergrund, schwarzer Text.
    Marcel: "Bei den Einstellungen ist der Text halt in schwarz. Das musst du ändern."
    Layout-Struktur (Sidebar + Content + AI-Foot) bleibt wie bisher. */
-.help-modal.global-view-overlay {
-  background: rgba(42, 39, 39, 0.55);
-  backdrop-filter: blur(4px);
-  padding: 24px;
-}
-.help-modal.global-view-overlay .help-modal-inner.global-view-modal {
-  background: #FAFAF7 !important;
-  color: var(--ch, #2A2727) !important;
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
-  border-radius: 14px;
-  width: 100%;
-  max-width: 1180px !important;
-  height: auto;
-  max-height: 92vh;
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  grid-template-rows: 1fr;
-  overflow: hidden;
-  box-shadow: 0 24px 70px rgba(0,0,0,0.35);
-  flex-direction: unset;
-  padding: 0 !important;
-}
-@media (max-width: 800px) {
-  .help-modal.global-view-overlay .help-modal-inner.global-view-modal {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    max-height: 96vh;
-  }
-}
+
+
+
 
 /* V123: Sidebar (links) — DUNKEL Pure-Obsidian wie ursprünglich gewünscht.
    Content rechts bleibt cream/hell mit schwarzem Text. */
-.help-modal.global-view-overlay .help-modal-side {
-  background: linear-gradient(180deg, #1A1717 0%, #131010 100%);
-  border-right: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 0;
-}
-.help-modal.global-view-overlay .help-modal-side .ms-h {
-  padding: 18px 22px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 5%, transparent), transparent);
-}
-.help-modal.global-view-overlay .help-modal-side .ms-title {
-  display: flex; align-items: center; gap: 10px;
-  font-size: 17px; font-weight: 700;
-  color: rgba(255,255,255,0.92);
-}
-.help-modal.global-view-overlay .help-modal-side .ms-title .gold { color: var(--gold, #C9A84C); }
-.help-modal.global-view-overlay .help-modal-side .ms-title .ic { color: var(--gold, #C9A84C); }
-.help-modal.global-view-overlay .help-modal-side .ms-sub {
-  font-size: 11.5px;
-  color: rgba(255,255,255,0.55);
-  margin-top: 4px;
-}
-.help-modal.global-view-overlay .help-modal-side .help-modal-search {
-  padding: 12px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  background: rgba(0,0,0,0.20);
-}
-.help-modal.global-view-overlay .help-modal-side .help-modal-search input {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
-  border-radius: 8px;
-  background: rgba(255,255,255,0.04);
-  font-size: 13px;
-  font-family: inherit;
-  color: rgba(255,255,255,0.92);
-}
-.help-modal.global-view-overlay .help-modal-side .help-modal-search input::placeholder {
-  color: rgba(255,255,255,0.40);
-}
-.help-modal.global-view-overlay .help-modal-side .help-modal-search input:focus {
-  outline: 0;
-  border-color: var(--gold, #C9A84C);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
-}
-.help-modal.global-view-overlay .help-sidebar-list {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 8px;
-}
-.help-modal.global-view-overlay .help-sidebar-item {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 2px;
-  padding: 9px 12px !important;
-  background: transparent !important;
-  border: 1px solid transparent !important;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: left;
-  transition: all 0.12s;
-  color: rgba(255,255,255,0.85) !important;
-  font-family: inherit;
-  width: 100%;
-}
-.help-modal.global-view-overlay .help-sidebar-item:hover {
-  background: color-mix(in srgb, var(--gold) 10%, transparent) !important;
-  border-color: color-mix(in srgb, var(--gold) 22%, transparent) !important;
-  color: rgba(255,255,255,0.95) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 22%, transparent), color-mix(in srgb, var(--gold) 8%, transparent)) !important;
-  border-color: color-mix(in srgb, var(--gold) 50%, transparent) !important;
-  box-shadow: 0 2px 10px color-mix(in srgb, var(--gold) 20%, transparent);
-}
-.help-modal.global-view-overlay .help-sidebar-item-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-}
-.help-modal.global-view-overlay .help-sidebar-item-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--gold) 14%, transparent);
-  color: var(--gold, #C9A84C);
-  flex-shrink: 0;
-  transition: all 0.12s;
-}
-.help-modal.global-view-overlay .help-sidebar-item-icon svg {
-  stroke: currentColor;
-  fill: none;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active .help-sidebar-item-icon,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-icon {
-  background: linear-gradient(135deg, var(--gold, #C9A84C), var(--wl-9a7f33, #9a7f33));
-  color: #1a1414;
-}
-.help-modal.global-view-overlay .help-sidebar-item-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.92) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active .help-sidebar-item-title,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-title {
-  color: var(--gold, #C9A84C) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item-desc {
-  font-size: 10.5px;
-  color: rgba(255,255,255,0.50) !important;
-  font-weight: 400;
-  line-height: 1.35;
-  margin-left: 33px;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Content (rechts) — Cream-Classic */
-.help-modal.global-view-overlay .help-modal-content {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  overflow: hidden;
-  background: #FAFAF7;
-  position: relative;
-}
-.help-modal.global-view-overlay .help-modal-content .set-modal-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 36px;
-  height: 36px;
-  background: rgba(42,39,39,0.06);
-  border: 1px solid rgba(42,39,39,0.10);
-  border-radius: 9px;
-  cursor: pointer;
-  color: rgba(42,39,39,0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  transition: all 0.15s;
-}
-.help-modal.global-view-overlay .help-modal-content .set-modal-close:hover {
-  background: rgba(184,98,92,0.12);
-  border-color: rgba(184,98,92,0.30);
-  color: #B8625C;
-}
-.help-modal.global-view-overlay .help-content-wrap {
-  overflow-y: auto;
-  padding: 26px 32px 18px;
-}
-.help-modal.global-view-overlay .help-content {
-  color: var(--ch, #2A2727) !important;
-  background: transparent;
-}
+
+
+
+
+
 
 /* Topic-Headline mit Icon */
-.help-modal.global-view-overlay .help-topic-head {
-  margin-bottom: 18px !important;
-  padding-bottom: 14px !important;
-  border-bottom: 1px solid rgba(42,39,39,0.10) !important;
-}
-.help-modal.global-view-overlay .help-topic-head-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-.help-modal.global-view-overlay .help-topic-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--gold) 6%, transparent));
-  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
-  color: var(--gold, #C9A84C);
-  flex-shrink: 0;
-}
-.help-modal.global-view-overlay .help-topic-icon svg {
-  stroke: currentColor;
-  fill: none;
-}
-.help-modal.global-view-overlay .help-modal-inner.global-view-modal h2,
-.help-modal.global-view-overlay .help-topic-head h2 {
-  font-size: 24px !important;
-  color: var(--ch, #2A2727) !important;
-  margin: 0 !important;
-  font-weight: 700 !important;
-  font-family: inherit !important;
-}
-.help-modal.global-view-overlay .help-topic-desc {
-  color: #7A7370 !important;
-  font-size: 14px !important;
-  margin: 0 0 18px 0 !important;
-}
+
+
+
+
+
+
 
 /* Section-Karten — weiß auf cream, schwarzer Text */
-.help-modal.global-view-overlay .help-section {
-  margin-bottom: 16px !important;
-  padding: 16px 18px !important;
-  background: #fff !important;
-  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent) !important;
-  border-radius: 10px !important;
-}
-.help-modal.global-view-overlay .help-section h3 {
-  font-size: 14.5px !important;
-  font-weight: 700 !important;
-  color: var(--gold, #C9A84C) !important;
-  margin: 0 0 10px 0 !important;
-}
-.help-modal.global-view-overlay .help-section-body,
-.help-modal.global-view-overlay .help-section-body p,
-.help-modal.global-view-overlay .help-section-body div,
-.help-modal.global-view-overlay .help-section-body span,
-.help-modal.global-view-overlay .help-section-body li {
-  font-size: 13.5px !important;
-  line-height: 1.6 !important;
-  color: var(--ch, #2A2727) !important;
-}
-.help-modal.global-view-overlay .help-section-body strong,
-.help-modal.global-view-overlay .help-section-body b {
-  color: #1a1414 !important;
-  font-weight: 700 !important;
-}
-.help-modal.global-view-overlay .help-section-body code {
-  background: color-mix(in srgb, var(--gold) 15%, transparent) !important;
-  color: #6a5a25 !important;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 12.5px;
-}
+
+
+
+
+
 
 /* AI-Foot — Cream */
-.help-modal.global-view-overlay .help-ai-foot {
-  border-top: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
-  padding: 14px 22px;
-  background: color-mix(in srgb, var(--gold) 4%, transparent);
-}
-.help-modal.global-view-overlay .help-ai-bar {
-  display: flex; gap: 10px; align-items: center;
-}
-.help-modal.global-view-overlay .help-ai-bar input {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
-  border-radius: 8px;
-  background: #fff;
-  font-size: 13px;
-  color: var(--ch, #2A2727);
-}
-.help-modal.global-view-overlay .help-ai-bar input::placeholder {
-  color: rgba(42,39,39,0.45);
-}
-.help-modal.global-view-overlay .help-ai-bar input:focus {
-  outline: 0;
-  border-color: var(--gold, #C9A84C);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
-}
-.help-modal.global-view-overlay .help-ai-btn {
-  padding: 10px 18px;
-  background: linear-gradient(135deg, var(--gold, #C9A84C), var(--wl-9a7f33, #9a7f33));
-  color: #1a1414;
-  border: 0;
-  border-radius: 8px;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 13px;
-  transition: all 0.15s;
-}
-.help-modal.global-view-overlay .help-ai-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--gold) 40%, transparent);
-}
-.help-modal.global-view-overlay .help-ai-response {
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--ch, #2A2727);
-  max-height: 200px;
-  overflow-y: auto;
-}
-.help-modal.global-view-overlay .help-ai-response:empty { display: none; }
-.help-modal.help-modal-open { display: flex; animation: helpFadeIn 0.18s ease; }
+
+
+
+
+
+
+
+
+
+
 @keyframes helpFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-.help-modal-inner {
-  background: #1A1717;
-  color: rgba(255,255,255,0.92);
-  border-radius: 14px;
-  width: 100%;
-  max-width: 1100px;
-  height: 100%;
-  max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-  border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
-}
 
-.help-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 22px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 6%, transparent), transparent);
-}
-.help-modal-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--gold);
-}
-.help-modal-icon { font-size: 22px; }
-.help-modal-close {
-  background: rgba(255,255,255,0.06);
-  border: none;
-  color: rgba(255,255,255,0.7);
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  font-size: 22px;
-  cursor: pointer;
-  line-height: 1;
-  transition: all 0.15s;
-}
-.help-modal-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
-.help-modal-search {
-  padding: 14px 22px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.help-modal-search input {
-  width: 100%;
-  padding: 11px 14px;
-  background: rgba(255,255,255,0.05);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.10);
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s;
-}
-.help-modal-search input:focus { border-color: var(--gold); }
-.help-modal-search input::placeholder { color: rgba(255,255,255,0.40); }
 
-.help-modal-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  overflow: hidden;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 .help-sidebar {
   background: rgba(255,255,255,0.02);
@@ -19587,11 +19247,7 @@ body .help-modal.global-view-overlay {
   margin: 0 0 8px;
 }
 
-.help-modal-foot {
-  border-top: 1px solid rgba(255,255,255,0.06);
-  padding: 14px 22px;
-  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.02));
-}
+
 .help-ai-bar {
   display: flex;
   gap: 10px;
@@ -19681,7 +19337,7 @@ body .help-modal.global-view-overlay {
 .bsheet-tile-help .bsheet-tile-ico { color: var(--gold); }
 
 @media (max-width: 760px) {
-  .help-modal-body { grid-template-columns: 1fr; }
+  
   .help-sidebar {
     border-right: none;
     border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -19698,7 +19354,7 @@ body .help-modal.global-view-overlay {
     flex-shrink: 0;
   }
   .help-content { padding: 18px 20px; }
-  .help-modal-inner { max-height: 100vh; height: 100vh; border-radius: 0; }
+  
 }
 
 /* V63.72 — Toggle-Switch für Settings */
@@ -29250,27 +28906,22 @@ aside.sidebar .sb-logo-shimmer:hover::after {
    auf Mobile ist das Input + Button-Layout gequetscht und ein Element
    überlappt. Wir stacken vertikal bei < 600px. */
 @media (max-width: 600px) {
-  .help-modal-foot,
   .help-ai-foot {
     padding: 10px 14px !important;
   }
-  .help-modal-foot > *,
   .help-ai-foot > * {
     width: 100% !important;
     box-sizing: border-box !important;
   }
-  .help-modal-foot input[type="text"],
   .help-ai-foot input[type="text"] {
     width: 100% !important;
     margin-bottom: 8px !important;
   }
-  .help-modal-foot button,
   .help-ai-foot button {
     width: 100% !important;
     margin: 0 !important;
   }
   /* Falls innerhalb des Foots ein Flex/Grid-Container ist: auf 1 Spalte */
-  .help-modal-foot > div,
   .help-ai-foot > div {
     flex-direction: column !important;
     grid-template-columns: 1fr !important;
@@ -31217,7 +30868,6 @@ html[data-bg="white"] .modal-content,
 html[data-bg="white"] .settings-modal,
 html[data-bg="white"] #settings-modal,
 html[data-bg="white"] .iexp-modal,
-html[data-bg="white"] .help-modal,
 html[data-bg="white"] #all-objects-main,
 html[data-bg="white"] .dp-v260-allobjects,
 html[data-bg="white"] #portfolio-strategy-main,
@@ -31455,29 +31105,9 @@ body.dp-tour-active header.hdr {
    ═══════════════════════════════════════════════════════════════════ */
 
 /* A4: Modal-Größe — keine horizontale Scrollbar */
-.help-modal-inner,
-#help-modal .help-modal-inner {
-  width: 92vw !important;
-  max-width: 1400px !important;
-  height: 88vh !important;
-  max-height: 88vh !important;
-  display: flex !important;
-  flex-direction: row !important;
-}
-.help-modal-side {
-  flex-shrink: 0 !important;
-  width: 280px !important;
-  max-height: 88vh !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-}
-.help-modal-content,
-.set-modal-content.help-modal-content {
-  flex: 1 1 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  min-height: 0 !important;
-}
+
+
+
 .pane-wrap.help-content-wrap {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
@@ -31485,28 +31115,23 @@ body.dp-tour-active header.hdr {
 }
 
 /* A4: Gold-Scrollbar */
-.help-modal-side::-webkit-scrollbar,
 .pane-wrap.help-content-wrap::-webkit-scrollbar,
 .help-content::-webkit-scrollbar {
   width: 8px;
 }
-.help-modal-side::-webkit-scrollbar-track,
 .pane-wrap.help-content-wrap::-webkit-scrollbar-track,
 .help-content::-webkit-scrollbar-track {
   background: transparent;
 }
-.help-modal-side::-webkit-scrollbar-thumb,
 .pane-wrap.help-content-wrap::-webkit-scrollbar-thumb,
 .help-content::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--gold) 40%, transparent);
   border-radius: 8px;
 }
-.help-modal-side::-webkit-scrollbar-thumb:hover,
 .pane-wrap.help-content-wrap::-webkit-scrollbar-thumb:hover,
 .help-content::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--gold) 65%, transparent);
 }
-.help-modal-side,
 .pane-wrap.help-content-wrap,
 .help-content {
   scrollbar-width: thin;
@@ -31514,19 +31139,15 @@ body.dp-tour-active header.hdr {
 }
 
 /* A3: Content folgt Weiss/Creme-Toggle (Sidebar bleibt dunkel via Original) */
-html[data-bg="white"] .help-modal-content,
 html[data-bg="white"] .set-modal-content,
 html[data-bg="white"] .help-content,
 html[data-bg="white"] .pane-wrap.help-content-wrap,
-html[data-bg="white"] .help-modal-foot,
 html[data-bg="white"] .help-ai-foot {
   background: #ffffff !important;
 }
-html[data-bg="cream"] .help-modal-content,
 html[data-bg="cream"] .set-modal-content,
 html[data-bg="cream"] .help-content,
 html[data-bg="cream"] .pane-wrap.help-content-wrap,
-html[data-bg="cream"] .help-modal-foot,
 html[data-bg="cream"] .help-ai-foot {
   background: var(--surface, #F8F6F1) !important;
 }
@@ -31541,11 +31162,7 @@ html[data-bg="cream"] .help-ai-foot {
    Neu: weniger transparent + kein blur -> App-Hintergrund klar erkennbar
    ═══════════════════════════════════════════════════════════════════ */
 
-.help-modal.global-view-overlay {
-  background: rgba(0, 0, 0, 0.35) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
+
 
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -34322,54 +33939,7 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
    Ursache: vorhandene Mobile-Regeln zielten auf .help-modal-body / .help-sidebar - diese Klassen
    existieren im aktuellen Markup NICHT (echte: .help-modal-side, .help-sidebar-list, .help-sidebar-item).
    Fix: echte Klassen, vertikal stapeln, Kategorien als horizontal scrollbare Leiste oben. */
-@media (max-width: 768px) {
-  .help-modal.global-view-overlay .help-modal-inner.global-view-modal {
-    display: flex !important; flex-direction: column !important;
-    grid-template-columns: none !important; grid-template-rows: none !important;
-    width: 100vw !important; max-width: 100vw !important;
-    height: 100dvh !important; max-height: 100dvh !important;
-    border-radius: 0 !important;
-  }
-  /* Side (Header + Kategorien) oben, NICHT volle Hoehe */
-  .help-modal.global-view-overlay .help-modal-side {
-    flex: 0 0 auto !important; width: 100% !important;
-    border-right: none !important;
-    border-bottom: 1px solid color-mix(in srgb, var(--gold) 25%, transparent) !important;
-    overflow: visible !important;
-  }
-  .help-modal.global-view-overlay .help-modal-side .ms-h { padding: 14px 16px 8px !important; }
-  /* Kategorien-Liste: horizontale, scrollbare Chip-Leiste (18 Stueck) */
-  .help-modal.global-view-overlay #help-sidebar.help-sidebar-list,
-  .help-modal.global-view-overlay .settings-tabs.ms-tabs.help-sidebar-list {
-    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
-    overflow-x: auto !important; overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 6px !important; padding: 8px 12px !important;
-    max-height: none !important;
-    border-bottom: none !important;
-  }
-  .help-modal.global-view-overlay .help-sidebar-item.st-tab {
-    flex: 0 0 auto !important; white-space: nowrap !important;
-    width: auto !important;
-    padding: 8px 12px !important; font-size: 12px !important;
-    border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent) !important; border-radius: 8px !important;
-    display: inline-flex !important; align-items: center !important; gap: 6px !important;
-  }
-  .help-modal.global-view-overlay .help-sidebar-item.st-tab.active,
-  .help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active {
-    background: color-mix(in srgb, var(--gold) 18%, transparent) !important;
-    border-color: var(--gold, #C9A84C) !important;
-  }
-  .help-modal.global-view-overlay .help-sidebar-item-icon { display: inline-flex !important; }
-  .help-modal.global-view-overlay .help-sidebar-item-row { display: inline-flex !important; }
-  /* Content unten, volle Breite, scrollbar */
-  .help-modal.global-view-overlay .help-modal-content {
-    flex: 1 1 auto !important; width: 100% !important;
-    overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;
-    min-height: 0 !important;
-  }
-  .help-modal.global-view-overlay .help-content { padding: 14px 16px !important; }
-}
+
 /* ===== v643-help-mobile END ===== */
 
 
@@ -34789,15 +34359,10 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
   overflow:hidden !important;
   border:1px solid color-mix(in srgb, var(--gold) 30%, transparent) !important;
 }
-.help-modal.global-view-overlay .help-modal-inner.global-view-modal{
-  position:relative !important;
-  padding-top:46px !important;
-  background:#fff !important;
-}
+
 
 /* ===== Obsidian-Brandbar (absolut oben, ueber beiden Modalen) ===== */
-.settings-modal.set-modal-v2::before,
-.help-modal.global-view-overlay .help-modal-inner::before{
+.settings-modal.set-modal-v2::before {
   content:'DealPilot';
   position:absolute; top:0; left:0; right:0; height:46px;
   display:flex; align-items:center; padding:0 24px;
@@ -34805,19 +34370,17 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
   font:700 17px 'Space Grotesk','Inter',system-ui,sans-serif !important; letter-spacing:.3px;
   z-index:8; pointer-events:none;
 }
-.settings-modal.set-modal-v2::after,
-.help-modal.global-view-overlay .help-modal-inner::after{
+.settings-modal.set-modal-v2::after {
   position:absolute; top:0; right:24px; height:46px;
   display:flex; align-items:center;
   font:700 10px 'JetBrains Mono',monospace !important; letter-spacing:2px; color:var(--gold) !important;
   z-index:8; pointer-events:none;
 }
 .settings-modal.set-modal-v2::after{ content:'EINSTELLUNGEN'; }
-.help-modal.global-view-overlay .help-modal-inner::after{ content:'HILFE'; }
+
 
 /* ===== HELLE Sidebar (war dunkel) ===== */
-.set-modal-cream .modal-side,
-.help-modal.global-view-overlay .help-modal-side{
+.set-modal-cream .modal-side {
   background:#FDFCFA !important;
   border-right:1px solid color-mix(in srgb, var(--gold) 18%, transparent) !important;
 }
@@ -34825,21 +34388,16 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 .set-modal-cream .modal-side::before{ display:none !important; }
 
 /* ===== Gold-Hero: der Sidebar-Header .ms-h wird zum Runway-Band ===== */
-.set-modal-cream .ms-h,
-.help-modal.global-view-overlay .help-modal-side .ms-h{
+.set-modal-cream .ms-h {
   background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo)) !important;
   border-bottom:0 !important; padding:16px 20px 14px !important;
 }
-.set-modal-cream .ms-h .ms-title,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title{ color:#1c1502 !important; }
-.set-modal-cream .ms-h .ms-title .gold,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title .gold{
+.set-modal-cream .ms-h .ms-title { color:#1c1502 !important; }
+.set-modal-cream .ms-h .ms-title .gold {
   -webkit-text-fill-color:#3a2c06 !important; background:none !important; color:#3a2c06 !important;
 }
-.set-modal-cream .ms-h .ms-title .ic,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title .ic{ color:#3a2c06 !important; }
-.set-modal-cream .ms-h .ms-sub,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-sub{ color:#5a4609 !important; }
+.set-modal-cream .ms-h .ms-title .ic { color:#3a2c06 !important; }
+.set-modal-cream .ms-h .ms-sub { color:#5a4609 !important; }
 
 /* ===== Tabs auf HELLER Sidebar (Settings .st-tab/.ms-tab) ===== */
 .set-modal-cream .modal-side .st-tab,
@@ -34861,54 +34419,30 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 .set-modal-cream .modal-side .ms-tab.active .ic{ color:var(--gold,#C9A84C) !important; }
 
 /* ===== Hilfe: Topic-Items auf heller Sidebar ===== */
-.help-modal.global-view-overlay .help-sidebar-item{
-  color:#5b554c !important; background:transparent !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item:hover{
-  background:color-mix(in srgb, var(--gold) 8%, transparent) !important; color:#1b1815 !important;
-  border-color:color-mix(in srgb, var(--gold) 22%, transparent) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active{
-  background:color-mix(in srgb, var(--gold) 13%, transparent) !important; color:#7a5e16 !important;
-  border-color:color-mix(in srgb, var(--gold) 40%, transparent) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item .help-sidebar-item-icon{
-  background:color-mix(in srgb, var(--gold) 14%, transparent) !important; color:var(--gold,#C9A84C) !important;
-}
+
+
+
+
 /* Hilfe-Suchfeld auf heller Sidebar */
-.help-modal.global-view-overlay .help-modal-side .help-modal-search input{
-  background:#fff !important; color:#1b1815 !important; border:1px solid color-mix(in srgb, var(--gold) 25%, transparent) !important;
-}
+
 
 /* ===== Body/Content bleibt hell ===== */
 .set-modal-cream .set-modal-content,
 .set-modal-cream .pane-wrap{ background:#fff !important; }
-.set-modal-content.help-modal-content{ background:#fff !important; }
+
 
 /* X-Button unter die Brandbar schieben */
-.settings-modal.set-modal-v2 .set-modal-close,
-.set-modal-content.help-modal-content .set-modal-close{
+.settings-modal.set-modal-v2 .set-modal-close {
   top:56px !important; z-index:9 !important;
 }
 
 /* v786b-modal-feedback-end */
 
 /* v786c-fix: Hilfe-Sidebar-Texte auf heller Sidebar lesbar (waren weiss). */
-.help-modal.global-view-overlay .help-sidebar-item-title{
-  color:#1b1815 !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item-desc{
-  color:#6f675b !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active .help-sidebar-item-title,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-title{
-  color:#7a5e16 !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active .help-sidebar-item-desc,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-desc{
-  color:#8a6c1e !important;
-}
+
+
+
+
 /* v786c-fix-end */
 
 /* v785e-btn-brw-font: BORIS-Buttons Schrift an Tab-Standard angleichen. */
@@ -34933,12 +34467,10 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 /* v786d-sidebar-polish: Sidebar-Aufwertung (Feedback-Stil) + Goldrand durchgaengig. */
 
 /* ===== Goldrand/Brandbar oben sauber durchgaengig ===== */
-.settings-modal.set-modal-v2,
-.help-modal-inner.set-modal-v2{
+.settings-modal.set-modal-v2 {
   border-radius:14px !important;
 }
-.settings-modal.set-modal-v2::before,
-.help-modal.global-view-overlay .help-modal-inner::before{
+.settings-modal.set-modal-v2::before {
   border-top-left-radius:14px !important; border-top-right-radius:14px !important;
 }
 
@@ -34950,10 +34482,8 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
   border-bottom:0 !important; gap:3px !important; padding:8px 10px !important;
 }
 /* Schmale, dezente Scrollbar in der Sidebar */
-.set-modal-cream .ms-tabs::-webkit-scrollbar,
-.help-modal.global-view-overlay .help-sidebar-list::-webkit-scrollbar{ width:5px; }
-.set-modal-cream .ms-tabs::-webkit-scrollbar-thumb,
-.help-modal.global-view-overlay .help-sidebar-list::-webkit-scrollbar-thumb{ background:color-mix(in srgb, var(--gold) 35%, transparent); border-radius:3px; }
+.set-modal-cream .ms-tabs::-webkit-scrollbar { width:5px; }
+.set-modal-cream .ms-tabs::-webkit-scrollbar-thumb { background:color-mix(in srgb, var(--gold) 35%, transparent); border-radius:3px; }
 
 /* ===== Settings-Tab als Zeile mit Gold-Icon-Box ===== */
 .set-modal-cream .modal-side .st-tab,
@@ -34989,37 +34519,15 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 .set-modal-cream .modal-side .ms-tab .ic svg{ width:16px !important; height:16px !important; }
 
 /* ===== Hilfe-Sidebar-Items als Gold-Icon-Box (Mockup-Look) ===== */
-.help-modal.global-view-overlay .help-sidebar-item{
-  display:flex !important; flex-direction:column !important; gap:3px !important;
-  padding:10px 11px !important; border-radius:10px !important;
-  border:1px solid transparent !important; transition:.14s !important; margin:0 !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item:hover{
-  background:color-mix(in srgb, var(--gold) 7%, transparent) !important; border-color:color-mix(in srgb, var(--gold) 18%, transparent) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active{
-  background:color-mix(in srgb, var(--gold) 12%, transparent) !important; border-color:color-mix(in srgb, var(--gold) 38%, transparent) !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item-row{
-  display:flex !important; align-items:center !important; gap:11px !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item-icon{
-  width:32px !important; height:32px !important; flex:none !important;
-  display:flex !important; align-items:center !important; justify-content:center !important;
-  background:#faf7f0 !important; border:1px solid rgba(0,0,0,.09) !important; border-radius:9px !important;
-  color:var(--wl-9a7f33, #9a7f33) !important; margin:0 !important; transition:.14s !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item.active .help-sidebar-item-icon,
-.help-modal.global-view-overlay .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-icon{
-  background:linear-gradient(135deg,var(--gold-hi),var(--gold)) !important;
-  border-color:color-mix(in srgb, var(--gold) 50%, transparent) !important; color:#1c1502 !important;
-}
-.help-modal.global-view-overlay .help-sidebar-item-icon svg{ width:16px !important; height:16px !important; }
+
+
+
+
+
+
+
 /* Desc unter dem Titel, an Icon-Box ausgerichtet */
-.help-modal.global-view-overlay .help-sidebar-item-desc{
-  margin-left:43px !important; margin-top:0 !important; line-height:1.3 !important;
-}
+
 /* v786d-sidebar-polish-end */
 
 /* v786f-scroll-fix: Einstellungen-Content scrollt wieder + X-Button oben rechts. */
@@ -35048,8 +34556,7 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 
 /* X-Button zurueck in die obere rechte Ecke (v786b hatte top:56px) */
 .settings-modal.set-modal-v2 .set-modal-close,
-.set-modal-content.help-modal-content .set-modal-close,
-.set-modal-cream .set-modal-close{
+.set-modal-cream .set-modal-close {
   top:12px !important; right:14px !important; z-index:12 !important;
 }
 /* v786f-scroll-fix-end */
@@ -35057,8 +34564,7 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 /* v793-topband-css: vollbreite Hero-Leiste (schwarze Brandbar + Gold-Band) ueber beide Spalten. */
 
 /* Container: Grid mit erster vollbreiter Zeile fuer das Topband */
-.help-modal.global-view-overlay .help-modal-inner.global-view-modal,
-.settings-modal.set-modal-v2{
+.settings-modal.set-modal-v2 {
   grid-template-columns:280px 1fr !important;
   grid-template-rows:auto 1fr !important;
   grid-template-areas:'band band' 'side main' !important;
@@ -35074,38 +34580,26 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 .dp-mtb-hero{ height:54px; background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo)); }
 
 /* Sidebar + Content in die Grid-Areas */
-.help-modal.global-view-overlay .help-modal-side,
-.settings-modal.set-modal-v2 .modal-side{ grid-area:side !important; }
-.set-modal-content,
-.set-modal-content.help-modal-content{ grid-area:main !important; }
+.settings-modal.set-modal-v2 .modal-side { grid-area:side !important; }
+.set-modal-content { grid-area:main !important; }
 
 /* Alten Gold-Hero in der Sidebar (.ms-h) NEUTRALISIEREN - Gold kommt jetzt vom Topband.
    ms-h wird zur normalen Sidebar-Ueberschrift auf hellem Grund. */
-.set-modal-cream .ms-h,
-.help-modal.global-view-overlay .help-modal-side .ms-h{
+.set-modal-cream .ms-h {
   background:#FBFAF7 !important; position:static !important;
   padding:14px 16px 10px !important; border-bottom:1px solid rgba(0,0,0,.07) !important;
 }
-.set-modal-cream .ms-h .ms-title,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title{ color:#1b1815 !important; }
-.set-modal-cream .ms-h .ms-title .gold,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title .gold{
+.set-modal-cream .ms-h .ms-title { color:#1b1815 !important; }
+.set-modal-cream .ms-h .ms-title .gold {
   -webkit-text-fill-color:var(--gold-lo) !important; background:none !important; color:var(--gold-lo) !important;
 }
-.set-modal-cream .ms-h .ms-title .ic,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-title .ic{ color:var(--gold-lo) !important; }
-.set-modal-cream .ms-h .ms-sub,
-.help-modal.global-view-overlay .help-modal-side .ms-h .ms-sub{ color:#6f675b !important; }
+.set-modal-cream .ms-h .ms-title .ic { color:var(--gold-lo) !important; }
+.set-modal-cream .ms-h .ms-sub { color:#6f675b !important; }
 
 /* X-Button unter das Band */
 .settings-modal.set-modal-v2 .set-modal-close,
-.set-modal-content.help-modal-content .set-modal-close,
-
-/* Alte v786b-Brandbar-Pseudos abschalten (jetzt echtes Markup) */
 .settings-modal.set-modal-v2::before,
-.help-modal.global-view-overlay .help-modal-inner::before,
-.settings-modal.set-modal-v2::after,
-.help-modal.global-view-overlay .help-modal-inner::after{ content:none !important; display:none !important; }
+.settings-modal.set-modal-v2::after { content:none !important; display:none !important; }
 /* v793-topband-css-end */
 
 /* v793b-goldband-fix: Titel im Gold-Band, Sidebar-ms-h weg, Hilfe-Grid sauber. */
@@ -35119,12 +34613,10 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 .dp-mtb-hero{ height:62px !important; }
 
 /* Sidebar-Titel .ms-h KOMPLETT weg (Titel ist jetzt im Band) */
-.set-modal-cream .ms-h,
-.help-modal.global-view-overlay .help-modal-side .ms-h{ display:none !important; }
+.set-modal-cream .ms-h { display:none !important; }
 
 /* Container: harte Grid-Definition, alte padding-top-Reste killen */
-.help-modal.global-view-overlay .help-modal-inner.global-view-modal,
-.settings-modal.set-modal-v2{
+.settings-modal.set-modal-v2 {
   display:grid !important;
   grid-template-columns:280px 1fr !important;
   grid-template-rows:auto 1fr !important;
@@ -35134,26 +34626,17 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 }
 .dp-modal-topband{ grid-area:band !important; }
 /* BEIDE Sidebar-Varianten in die side-Area */
-.help-modal.global-view-overlay .help-modal-side,
 .settings-modal.set-modal-v2 > .modal-side,
-.settings-modal.set-modal-v2 .modal-side{ grid-area:side !important; padding-top:0 !important; }
+.settings-modal.set-modal-v2 .modal-side { grid-area:side !important; padding-top:0 !important; }
 /* Content in main */
-.help-modal.global-view-overlay .set-modal-content,
-.settings-modal.set-modal-v2 .set-modal-content,
-.set-modal-content.help-modal-content{ grid-area:main !important; }
+.settings-modal.set-modal-v2 .set-modal-content { grid-area:main !important; }
 
 /* Search-Feld in der Sidebar braucht jetzt oben etwas Luft (ms-h weg) */
-.help-modal.global-view-overlay .help-modal-side .help-modal-search{ padding-top:14px !important; }
+
 .settings-modal.set-modal-v2 .settings-tabs.ms-tabs{ padding-top:8px !important; }
 
 /* X-Button unter das Band */
-.settings-modal.set-modal-v2 .set-modal-close,
-.set-modal-content.help-modal-content .set-modal-close,
-/* v793b-goldband-fix-end */
-
-/* v793c-help-grid-id: Hilfe-Grid mit ID-Spezifitaet erzwingen (schlaegt #help-modal display:flex Z.30609). */
-#help-modal.help-modal.global-view-overlay .help-modal-inner.global-view-modal,
-#help-modal .help-modal-inner{
+.settings-modal.set-modal-v2 .set-modal-close {
   display:grid !important;
   flex-direction:unset !important;
   grid-template-columns:280px 1fr !important;
@@ -35164,16 +34647,14 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
   padding:0 !important; overflow:hidden !important;
 }
 /* Topband + Sidebar + Content in ihre Areas (ID-Spezifitaet) */
-#help-modal .dp-modal-topband{ grid-area:band !important; }
-#help-modal .help-modal-side{ grid-area:side !important; flex-shrink:unset !important; max-height:unset !important; }
-#help-modal .set-modal-content.help-modal-content{ grid-area:main !important; }
+
+
+
 /* v793c-help-grid-id-end */
 
 /* v793d-xbtn: X-Schliessen-Button sauber oben rechts im Content (unter dem Gold-Band). */
 .settings-modal.set-modal-v2 .set-modal-close,
-.set-modal-content.help-modal-content .set-modal-close,
-#help-modal .help-modal-content .set-modal-close,
-.set-modal-cream .set-modal-close{
+.set-modal-cream .set-modal-close {
   position:absolute !important; top:12px !important; right:14px !important;
   z-index:13 !important;
 }
@@ -35181,65 +34662,33 @@ body.dp-sidebar-collapsed #sidebar .sb-card[data-tip]:hover::after {
 
 /* v793g-solid-fill: Modal-Inneres KOMPLETT deckend - verdeckt den blur-Overlay, kein Lila-Schimmer. */
 /* Hoechste Spezifitaet (ID), damit es ALLES schlaegt. */
-#help-modal.help-modal.global-view-overlay .help-modal-inner,
-#help-modal .help-modal-inner,
-#help-modal .help-modal-inner.global-view-modal{
-  background:#ffffff !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  isolation:auto !important;
-  display:grid !important;
-  grid-template-columns:280px 1fr !important;
-  grid-template-rows:auto 1fr !important;
-  grid-template-areas:'band band' 'side main' !important;
-  overflow:hidden !important;
-}
+
 /* Jede Zelle deckend + voll, keine Luecke */
-#help-modal .dp-modal-topband{ grid-area:band !important; width:100% !important; background:#fff !important; }
-#help-modal .help-modal-side{ grid-area:side !important; width:100% !important; height:100% !important; background:#FBFAF7 !important; }
-#help-modal .set-modal-content.help-modal-content{ grid-area:main !important; width:100% !important; height:100% !important; background:#fff !important; overflow-y:auto !important; overflow-x:hidden !important; }
-#help-modal .help-content{ background:#fff !important; min-height:100% !important; }
+
+
+
+
 /* Settings analog (gleicher Effekt, ohne ID) */
 .settings-modal.set-modal-v2{ background:#fff !important; backdrop-filter:none !important; }
 .settings-modal.set-modal-v2 .set-modal-content{ background:#fff !important; width:100% !important; height:100% !important; }
 .settings-modal.set-modal-v2 .modal-side{ background:#FBFAF7 !important; width:100% !important; height:100% !important; }
 .settings-modal.set-modal-v2 .pane-wrap{ background:#fff !important; min-height:100% !important; }
 /* Streifen-Pseudo aus */
-#help-modal .dpfk-head::after,
-.settings-modal.set-modal-v2 .dpfk-head::after{ display:none !important; }
+.settings-modal.set-modal-v2 .dpfk-head::after { display:none !important; }
 /* v793g-solid-fill-end */
 
 /* v793h-solid-content: Content SOLIDE undurchsichtig - kein durchscheinender Blur-Overlay (rosa/lila). */
 /* Hoechste Spezifitaet: html-Prefix + ID, schlaegt html[data-bg]-Regeln. */
-html #help-modal .set-modal-content.help-modal-content,
-html[data-bg="white"] #help-modal .set-modal-content.help-modal-content,
-html[data-bg="cream"] #help-modal .set-modal-content.help-modal-content{
-  background:#FAFAF7 !important;
-  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  position:relative !important; z-index:5 !important;
-}
+
 /* help-content war background:transparent -> SOLIDE setzen */
-html #help-modal .help-content,
-html #help-modal .help-content-wrap{
-  background:#FAFAF7 !important; min-height:100% !important;
-}
+
 /* Sidebar solide */
-html #help-modal .help-modal-side{
-  background:#FBFAF7 !important; backdrop-filter:none !important;
-}
+
 /* Modal-Inneres solide (kein Blur durchscheinend) */
-html #help-modal .help-modal-inner{
-  background:#FAFAF7 !important; backdrop-filter:none !important;
-}
+
 /* Eingabe-Bar + Feld klickbar, ganz oben */
-html #help-modal .help-modal-foot,
-html #help-modal .help-ai-foot,
-html #help-modal .help-ai-bar,
-html #help-modal .help-ai-bar input,
-html #help-modal #help-ai-bar input{
-  position:relative !important; z-index:30 !important; pointer-events:auto !important;
-}
-html #help-modal .help-ai-bar input,
-html #help-modal #help-ai-bar input{ background:#fff !important; }
+
+
 /* Settings analog */
 html .settings-modal.set-modal-v2 .set-modal-content{ background:#FAFAF7 !important; backdrop-filter:none !important; }
 html .settings-modal.set-modal-v2 .pane-wrap{ background:#FAFAF7 !important; }
@@ -35247,26 +34696,15 @@ html .settings-modal.set-modal-v2 .pane-wrap{ background:#FAFAF7 !important; }
 
 /* v793i-no-hover-field: Hover-Querfeld ueber Content-Karten komplett aus. */
 /* Alle Hover-Zustaende im Hilfe-Content neutralisieren */
-html #help-modal .help-content *:hover{
-  box-shadow:none !important;
-  transform:none !important;
-  outline:none !important;
-}
+
 /* Pseudo-Overlays (::before/::after) im Content, die sich quer drueberlegen, AUS */
-html #help-modal .help-content *::before,
-html #help-modal .help-content *::after{
-  content:none !important;
-  background:none !important;
-  display:none !important;
-}
+
 /* Aber Text-Inhalte (Listen-Marker etc.) nicht kaputt machen: nur dekorative absolute Pseudos */
 /* (Falls doch was fehlt, ist es nur Deko - Funktion bleibt.) */
 /* v793i-no-hover-field-end */
 
 /* v793i-xbtn-small: X-Button hart klein (36x36, oben rechts) - kein aufgeblaehter Klickbereich. */
-html #help-modal .set-modal-close,
-html #help-modal .help-modal-content .set-modal-close,
-html .settings-modal.set-modal-v2 .set-modal-close{
+html .settings-modal.set-modal-v2 .set-modal-close {
   position:absolute !important;
   top:12px !important; right:14px !important;
   width:36px !important; height:36px !important;
@@ -35278,12 +34716,10 @@ html .settings-modal.set-modal-v2 .set-modal-close{
   background:rgba(42,39,39,0.06) !important;
   border:1px solid rgba(42,39,39,0.10) !important; border-radius:9px !important;
 }
-html #help-modal .set-modal-close:hover,
-html .settings-modal.set-modal-v2 .set-modal-close:hover{
+html .settings-modal.set-modal-v2 .set-modal-close:hover {
   background:rgba(42,39,39,0.12) !important;
 }
-html #help-modal .set-modal-close svg,
-html .settings-modal.set-modal-v2 .set-modal-close svg{ width:18px !important; height:18px !important; }
+html .settings-modal.set-modal-v2 .set-modal-close svg { width:18px !important; height:18px !important; }
 /* v793i-xbtn-small-end */
 
 /* === v816f-mand-filter-css: Mandanten-Filter Icon-Button + Dropdown === */
@@ -35341,36 +34777,24 @@ input[type=date].tr::-webkit-datetime-edit { text-align: right; }
    ============================================================ */
 /* Sidebar dunkel (Obsidian) */
 html body .set-modal-cream .modal-side,
-html body .settings-modal.set-modal-v2 .modal-side,
-html body #help-modal .help-modal-side,
-html body .help-modal.global-view-overlay .help-modal-side {
+html body .settings-modal.set-modal-v2 .modal-side {
   background: linear-gradient(180deg, #141312 0%, #0a0a0a 100%) !important;
   border-right: 1px solid rgba(255,255,255,.06) !important;
 }
 /* Suchfeld im Hilfe-Modal dunkel */
-html body #help-modal .help-modal-side .help-modal-search input,
-html body .help-modal.global-view-overlay .help-modal-side .help-modal-search input {
-  background: rgba(255,255,255,.05) !important; color: #e8e6e3 !important;
-  border: 1px solid rgba(255,255,255,.10) !important;
-}
-html body #help-modal .help-modal-side .help-modal-search input::placeholder {
-  color: rgba(255,255,255,.4) !important;
-}
+
+
 /* Nav-Tabs: heller Text auf dunkel, aktiv = Gold */
 html body .set-modal-cream .modal-side .st-tab,
-html body .set-modal-cream .modal-side .ms-tab,
-html body #help-modal .help-sidebar-item {
+html body .set-modal-cream .modal-side .ms-tab {
   color: #8a8378 !important;
 }
 html body .set-modal-cream .modal-side .st-tab:hover,
-html body .set-modal-cream .modal-side .ms-tab:hover,
-html body #help-modal .help-sidebar-item:hover {
+html body .set-modal-cream .modal-side .ms-tab:hover {
   background: rgba(255,255,255,.04) !important; color: #e8e6e3 !important;
 }
 html body .set-modal-cream .modal-side .st-tab.active,
-html body .set-modal-cream .modal-side .ms-tab.active,
-html body #help-modal .help-sidebar-item.active,
-html body #help-modal .help-sidebar-item.help-sidebar-item-active {
+html body .set-modal-cream .modal-side .ms-tab.active {
   background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 4%, transparent)) !important;
   color: var(--gold-hi) !important;
 }
@@ -35383,10 +34807,9 @@ html body .set-modal-cream .modal-side .ms-tab.active .ic {
   color: var(--gold-hi) !important;
 }
 /* Titel-Texte in heller Nav-Sidebar (Hilfe-Themen) */
-html body #help-modal .help-sidebar-item-title { color: #e8e6e3 !important; }
-html body #help-modal .help-sidebar-item.active .help-sidebar-item-title,
-html body #help-modal .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-title { color: var(--gold-hi) !important; }
-html body #help-modal .help-sidebar-item-desc { color: rgba(255,255,255,.4) !important; }
+
+
+
 /* User-Block unten dunkel */
 html body .set-modal-cream .ms-foot {
   background: rgba(0,0,0,.4) !important; border-top: 1px solid rgba(255,255,255,.06) !important;
@@ -35394,9 +34817,7 @@ html body .set-modal-cream .ms-foot {
 html body .set-modal-cream .ms-foot .nm { color: #e8e6e3 !important; }
 html body .set-modal-cream .ms-foot .ml { color: rgba(255,255,255,.5) !important; }
 /* Content-Bereich bleibt WEISS (explizit sicherstellen) */
-html body .settings-modal.set-modal-v2 .pane-wrap,
-html body #help-modal .help-content,
-html body #help-modal .set-modal-content.help-modal-content { background: #fff !important; }
+html body .settings-modal.set-modal-v2 .pane-wrap { background: #fff !important; }
 /* === v820-sidebar-dark END === */
 
 /* ============================================================
@@ -35406,49 +34827,29 @@ html body #help-modal .set-modal-content.help-modal-content { background: #fff !
 html body .dp-mtb-logo .dp-mtb-logo-g { color: var(--gold) !important; }
 
 /* (b) Suchfeld klar lesbar: kraeftigerer dunkler Grund, heller Text, sichtbarer Placeholder */
-html body #help-modal .help-modal-side .help-modal-search input,
-html body .help-modal.global-view-overlay .help-modal-side .help-modal-search input {
-  background: #1b1917 !important;
-  color: #f0eee9 !important;
-  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent) !important;
-}
-html body #help-modal .help-modal-side .help-modal-search input::placeholder,
-html body .help-modal.global-view-overlay .help-modal-side .help-modal-search input::placeholder {
-  color: rgba(240,238,233,.55) !important;
-}
-html body #help-modal .help-modal-side .help-modal-search input:focus,
-html body .help-modal.global-view-overlay .help-modal-side .help-modal-search input:focus {
-  border-color: var(--gold) !important; outline: none !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent) !important;
-}
+
+
+
 
 /* (c) Nav-Icons: hell-gedaempft (wie Text), aktiv = Gold. Schlaegt #a98f43/#6a655e. */
 html body .set-modal-cream .modal-side .st-tab .ic,
-html body .set-modal-cream .modal-side .ms-tab .ic,
-html body #help-modal .help-sidebar-item .help-sidebar-item-icon {
+html body .set-modal-cream .modal-side .ms-tab .ic {
   color: #b5ad9f !important;
 }
 html body .set-modal-cream .modal-side .st-tab .ic svg,
-html body .set-modal-cream .modal-side .ms-tab .ic svg,
-html body #help-modal .help-sidebar-item .help-sidebar-item-icon svg {
+html body .set-modal-cream .modal-side .ms-tab .ic svg {
   color: #b5ad9f !important;
 }
 html body .set-modal-cream .modal-side .st-tab:hover .ic,
-html body .set-modal-cream .modal-side .ms-tab:hover .ic,
-html body #help-modal .help-sidebar-item:hover .help-sidebar-item-icon {
+html body .set-modal-cream .modal-side .ms-tab:hover .ic {
   color: var(--gold-hi) !important;
 }
 html body .set-modal-cream .modal-side .st-tab.active .ic,
-html body .set-modal-cream .modal-side .ms-tab.active .ic,
-html body #help-modal .help-sidebar-item.active .help-sidebar-item-icon,
-html body #help-modal .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-icon {
+html body .set-modal-cream .modal-side .ms-tab.active .ic {
   color: var(--gold-hi) !important;
 }
 /* Aktives Icon-Kaestchen (falls Hintergrund) dezent golden hinterlegt */
-html body #help-modal .help-sidebar-item.active .help-sidebar-item-icon,
-html body #help-modal .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-icon {
-  background: color-mix(in srgb, var(--gold) 14%, transparent) !important;
-}
+
 /* === v821-sidebar-polish END === */
 
 /* ============================================================
@@ -35457,19 +34858,14 @@ html body #help-modal .help-sidebar-item.help-sidebar-item-active .help-sidebar-
 html body .set-modal-cream .modal-side .st-tab .ic,
 html body .set-modal-cream .modal-side .ms-tab .ic,
 html body .set-modal-cream .modal-side .st-tab .ic svg,
-html body .set-modal-cream .modal-side .ms-tab .ic svg,
-html body #help-modal .help-sidebar-item .help-sidebar-item-icon,
-html body #help-modal .help-sidebar-item .help-sidebar-item-icon svg {
+html body .set-modal-cream .modal-side .ms-tab .ic svg {
   color: var(--gold) !important;
 }
 /* Hover/aktiv etwas heller-gold */
 html body .set-modal-cream .modal-side .st-tab:hover .ic,
 html body .set-modal-cream .modal-side .ms-tab:hover .ic,
 html body .set-modal-cream .modal-side .st-tab.active .ic,
-html body .set-modal-cream .modal-side .ms-tab.active .ic,
-html body #help-modal .help-sidebar-item:hover .help-sidebar-item-icon,
-html body #help-modal .help-sidebar-item.active .help-sidebar-item-icon,
-html body #help-modal .help-sidebar-item.help-sidebar-item-active .help-sidebar-item-icon {
+html body .set-modal-cream .modal-side .ms-tab.active .ic {
   color: var(--gold-hi) !important;
 }
 /* === v822-icons-gold END === */
@@ -35556,9 +34952,7 @@ html body #settings-modal:has(.set-modal-cream)::before {
 }
 /* (2) Vertikale Trennlinie Sidebar -> Content: GOLD statt grau */
 html body .set-modal-cream .modal-side,
-html body .settings-modal.set-modal-v2 .modal-side,
-html body #help-modal .help-modal-side,
-html body .help-modal.global-view-overlay .help-modal-side {
+html body .settings-modal.set-modal-v2 .modal-side {
   border-right: 1px solid color-mix(in srgb, var(--gold) 35%, transparent) !important;
 }
 /* (3) Footer (save-row) flacher: weniger vertikales Padding */
@@ -35578,25 +34972,20 @@ html body .set-modal-cream .settings-footer .btn {
    ============================================================ */
 /* Scrollbar-Track der inneren Nav-Liste dunkel (war grau) */
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar {
   width: 5px !important; background: transparent !important;
 }
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar-track,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-track,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar-track {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-track {
   background: transparent !important;
 }
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar-thumb,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-thumb,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar-thumb {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--gold) 40%, transparent) !important; border-radius: 3px !important;
 }
 /* Trennlinie Sidebar->Content klar GOLD (hohe Spezifitaet, damit sie sicher greift) */
 html body .settings-modal.set-modal-v2 .modal-side,
-html body .set-modal-cream .modal-side,
-html body .help-modal.global-view-overlay .help-modal-side,
-html body #help-modal .help-modal-side {
+html body .set-modal-cream .modal-side {
   border-right: 1px solid color-mix(in srgb, var(--gold) 40%, transparent) !important;
   box-shadow: none !important;
 }
@@ -35607,30 +34996,24 @@ html body #help-modal .help-modal-side {
    ============================================================ */
 /* Firefox + neuere Chrome: scrollbar-color */
 html body .set-modal-cream .ms-tabs,
-html body .set-modal-cream .modal-side .ms-tabs,
-html body #help-modal .help-sidebar-list,
-html body .help-modal.global-view-overlay .help-sidebar-list {
+html body .set-modal-cream .modal-side .ms-tabs {
   scrollbar-width: thin !important;
   scrollbar-color: color-mix(in srgb, var(--gold) 55%, transparent) transparent !important;
 }
 /* WebKit (Chrome/Safari) */
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar {
   width: 6px !important; background: transparent !important;
 }
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar-track,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-track,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar-track {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-track {
   background: transparent !important;
 }
 html body .set-modal-cream .ms-tabs::-webkit-scrollbar-thumb,
-html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-thumb,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar-thumb {
+html body .set-modal-cream .modal-side .ms-tabs::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--gold) 55%, transparent) !important; border-radius: 3px !important;
 }
-html body .set-modal-cream .ms-tabs::-webkit-scrollbar-thumb:hover,
-html body #help-modal .help-sidebar-list::-webkit-scrollbar-thumb:hover {
+html body .set-modal-cream .ms-tabs::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--gold) 80%, transparent) !important;
 }
 /* === v827-scrollbar-gold END === */
@@ -37731,8 +37114,7 @@ body:not(.dp-chrome-hell) #sb-actions-accordion .sb-act-kero {
    overflow:hidden und wuerde das 44-px-::after abschneiden.
    Kein :active-Scale: transform bleibt none, das sichert v843/v863. */
 html body .settings-modal.set-modal-v2 .dp-mtb-brand .dp-band-close,
-html body #help-modal .dp-mtb-brand .dp-band-close,
-html body .set-modal-cream .dp-mtb-brand .dp-band-close{
+html body .set-modal-cream .dp-mtb-brand .dp-band-close {
   background:#17130d !important;
   border:1.5px solid var(--wl-e8cc7a, rgba(232,204,122,.8)) !important;
   border-radius:9px !important;
@@ -37742,13 +37124,11 @@ html body .set-modal-cream .dp-mtb-brand .dp-band-close{
   max-width:none !important; max-height:none !important;
 }
 html body .settings-modal.set-modal-v2 .dp-mtb-brand .dp-band-close svg,
-html body #help-modal .dp-mtb-brand .dp-band-close svg,
-html body .set-modal-cream .dp-mtb-brand .dp-band-close svg{
+html body .set-modal-cream .dp-mtb-brand .dp-band-close svg {
   width:15px !important; height:15px !important;
 }
 html body .settings-modal.set-modal-v2 .dp-mtb-brand .dp-band-close::after,
-html body #help-modal .dp-mtb-brand .dp-band-close::after,
-html body .set-modal-cream .dp-mtb-brand .dp-band-close::after{
+html body .set-modal-cream .dp-mtb-brand .dp-band-close::after {
   content:'' !important; position:absolute !important;
   left:50% !important; top:50% !important;
   transform:translate(-50%,-50%) !important;
@@ -37756,8 +37136,7 @@ html body .set-modal-cream .dp-mtb-brand .dp-band-close::after{
   background:transparent !important;
 }
 html body .settings-modal.set-modal-v2 .dp-mtb-brand .dp-band-close:hover,
-html body #help-modal .dp-mtb-brand .dp-band-close:hover,
-html body .set-modal-cream .dp-mtb-brand .dp-band-close:hover{
+html body .set-modal-cream .dp-mtb-brand .dp-band-close:hover {
   background:var(--wl-c9a84c, #C9A84C) !important;
   border-color:var(--wl-e8cc7a, #E8CC7A) !important;
   color:#1a1508 !important;
@@ -41017,46 +40396,7 @@ body:not(.dp-neue-karte-stil) .dp-pf-freigeben-ueber {
    haelt das Gitter mit ID-Spezifitaet fest. Hier dieselbe Bauart wie bei
    den Einstellungen: gestapelt, Themen als waagerechte Leiste, Inhalt
    volle Breite, Fragezeile unten. html-Praefix = eine Stufe mehr. */
-@media (max-width: 768px) {
-  html body #help-modal.help-modal.global-view-overlay { padding: 0 !important; align-items: stretch !important; justify-content: stretch !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-modal-inner.global-view-modal {
-    display: flex !important; flex-direction: column !important;
-    width: 100vw !important; max-width: 100vw !important;
-    height: 100dvh !important; max-height: 100dvh !important;
-    border-radius: 0 !important; margin: 0 !important;
-  }
-  html body #help-modal.help-modal.global-view-overlay .dp-mtb-hero { height: 48px !important; }
-  html body #help-modal.help-modal.global-view-overlay .dp-mtb-h-title { font-size: 19px !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-modal-side {
-    flex: 0 0 auto !important; width: 100% !important; height: auto !important;
-    max-height: none !important; overflow: visible !important; border-right: 0 !important;
-  }
-  html body #help-modal.help-modal.global-view-overlay .help-modal-search { padding: 10px 12px 8px !important; }
-  html body #help-modal.help-modal.global-view-overlay #help-search-input { font-size: 16px !important; }
-  html body #help-modal.help-modal.global-view-overlay #help-sidebar {
-    flex-direction: row !important; flex-wrap: nowrap !important; height: auto !important;
-    overflow-x: auto !important; overflow-y: hidden !important; gap: 6px !important;
-    padding: 0 12px 10px !important;
-  }
-  html body #help-modal.help-modal.global-view-overlay #help-sidebar .help-sidebar-item {
-    flex: 0 0 auto !important; width: auto !important; height: auto !important; min-height: 0 !important;
-    padding: 8px 12px !important; margin: 0 !important; white-space: nowrap !important;
-  }
-  html body #help-modal.help-modal.global-view-overlay #help-sidebar .help-sidebar-item-desc { display: none !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-modal-content {
-    flex: 1 1 auto !important; width: 100% !important; min-height: 0 !important;
-    display: flex !important; flex-direction: column !important; overflow: hidden !important;
-  }
-  html body #help-modal.help-modal.global-view-overlay .help-content-wrap { flex: 1 1 auto !important; width: 100% !important; min-height: 0 !important; overflow-y: auto !important; }
-  html body #help-modal.help-modal.global-view-overlay #help-content { padding: 14px 14px 24px !important; width: auto !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-ai-foot { flex: 0 0 auto !important; width: 100% !important; padding: 8px 10px !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-ai-bar { flex-wrap: nowrap !important; gap: 6px !important; align-items: center !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-ai-web-toggle { display: none !important; }
-  html body #help-modal.help-modal.global-view-overlay #help-ai-btn { flex: 0 0 auto !important; width: auto !important; padding: 10px 14px !important; }
-  html body #help-modal.help-modal.global-view-overlay #help-ai-input { flex: 1 1 auto !important; min-width: 0 !important; font-size: 16px !important; }
-  html body #help-modal.help-modal.global-view-overlay .help-ai-response { max-height: 40vh; overflow-y: auto; }
-  html body #help-modal.help-modal.global-view-overlay .hab { padding: 12px !important; }
-}
+
 
 /* ==============================================================================
    v2198 · Lesbarkeit im hellen Hauptbereich (Responsive-/Kontrast-Check)
@@ -41117,24 +40457,19 @@ html:not([data-ui-theme]) body .main-col .bc-matrix-cell-label {
    Titel des Bereichs steht in der Zurueck-Zeile.
    ============================================================================== */
 @media (max-width: 768px) {
-  html body #help-modal[data-mob] .dp-mtb-hero,
   html body #settings-modal[data-mob] .dp-mtb-hero { display: none !important; }
 
   /* ── LISTE: Themen untereinander, mit Beschreibung; Inhalt weg ── */
-  html body #help-modal[data-mob="liste"] .help-modal-side,
   html body #settings-modal[data-mob="liste"] .modal-side {
     flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
   }
-  html body #help-modal[data-mob="liste"] .help-modal-content,
   html body #settings-modal[data-mob="liste"] .set-modal-content { display: none !important; }
-  html body #help-modal.help-modal.global-view-overlay[data-mob="liste"] #help-sidebar,
   html body #settings-modal[data-mob="liste"] .settings-tabs.ms-tabs {
     flex-direction: column !important; flex-wrap: nowrap !important;
     overflow: visible !important; height: auto !important; max-height: none !important;
     gap: 6px !important; padding: 6px 12px 18px !important;
   }
-  html body #help-modal.help-modal.global-view-overlay[data-mob="liste"] #help-sidebar .help-sidebar-item,
   html body #settings-modal[data-mob="liste"] .settings-tabs.ms-tabs .st-tab {
     flex: 0 0 auto !important; width: 100% !important; white-space: normal !important;
     min-height: 54px !important; padding: 11px 14px !important; margin: 0 !important;
@@ -41142,22 +40477,17 @@ html:not([data-ui-theme]) body .main-col .bc-matrix-cell-label {
     justify-content: center !important; gap: 3px !important; text-align: left !important;
     border-radius: 10px !important; font-size: 14px !important;
   }
-  html body #help-modal.help-modal.global-view-overlay[data-mob="liste"] #help-sidebar .help-sidebar-item-desc,
   html body #settings-modal[data-mob="liste"] .settings-tabs.ms-tabs .help-sidebar-item-desc {
     display: block !important; white-space: normal !important; font-size: 12px !important; opacity: .85 !important;
   }
   /* aktiver Eintrag in der Liste: dezent, nicht als „ausgewaehlt" laut */
-  html body #help-modal.help-modal.global-view-overlay[data-mob="liste"] #help-sidebar .help-sidebar-item.active::after,
   html body #settings-modal[data-mob="liste"] .settings-tabs.ms-tabs .st-tab.active::after { display: none !important; }
 
   /* ── INHALT: Liste und Suche weg, Zurueck-Zeile oben ── */
-  html body #help-modal[data-mob="inhalt"] .help-modal-side,
   html body #settings-modal[data-mob="inhalt"] .modal-side { display: none !important; }
-  html body #help-modal[data-mob="inhalt"] .help-modal-content,
   html body #settings-modal[data-mob="inhalt"] .set-modal-content {
     display: flex !important; flex-direction: column !important; flex: 1 1 auto !important; min-height: 0 !important;
   }
-  html body #help-modal[data-mob] .mh-zurueck,
   html body #settings-modal[data-mob] .mh-zurueck {
     flex: 0 0 auto !important; display: flex !important; align-items: center !important; gap: 8px !important;
     width: 100% !important; min-height: 48px !important; padding: 8px 14px !important; margin: 0 !important;
@@ -41166,16 +40496,12 @@ html:not([data-ui-theme]) body .main-col .bc-matrix-cell-label {
     font: 600 14px/1.25 Inter, system-ui, sans-serif !important; position: sticky !important; top: 0 !important; z-index: 2 !important;
     transform: none !important;
   }
-  html body #help-modal[data-mob] .mh-zurueck .mh-pfeil,
   html body #settings-modal[data-mob] .mh-zurueck .mh-pfeil { font-size: 24px !important; line-height: 1 !important; color: #8a6d1f !important; margin-top: -2px !important; }
-  html body #help-modal[data-mob] .mh-zurueck .mh-wohin,
   html body #settings-modal[data-mob] .mh-zurueck .mh-wohin { font-weight: 500 !important; color: #625c59 !important; white-space: nowrap !important; }
-  html body #help-modal[data-mob] .mh-zurueck .mh-titel,
   html body #settings-modal[data-mob] .mh-zurueck .mh-titel {
     margin-left: auto !important; min-width: 0 !important; overflow: hidden !important;
     text-overflow: ellipsis !important; white-space: nowrap !important; color: #1a1714 !important;
   }
-  html body #help-modal[data-mob="liste"] .mh-zurueck,
   html body #settings-modal[data-mob="liste"] .mh-zurueck { display: none !important; }
 }
 @media (min-width: 769px) {

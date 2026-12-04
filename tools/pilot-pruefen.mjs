@@ -16,7 +16,11 @@
       jede Aufrufstelle im Code wird gezählt. Fenster „Mit Claude verbinden“ mit DpPilot.mount, Rubrik Claude, kein eigener
       Scrollbereich. index.html lädt pilot-wissen.js und pilot-eins.js, claude-pilot*.js nicht mehr. Blase: EIN Scrollbereich,
       Blatt am Handy. Kein Schließen per Klick daneben im Feedback-Fenster.
-   E  Gegenprobe: Abschnitt fehlt → ROT, Semikolon → ROT, falsche Erwartung → ROT, Weiche aus showHelp entfernt → ROT.
+      pilotprod-2: das alte Hilfe-Fenster ist weg (kein help-modal, helpAskAI, helpKiOben, _renderTopic, _buildHelpModal, kein
+      Schalter dp_alte_hilfe, claude-pilot.js gelöscht, kein #dp-tower, keine .help-modal-Regel in style.css), pilot-tower.js als
+      Brücke im iframe und als Ziel im Hauptfenster (rufen → DpPilot.f1) echt in einer vm.
+   E  Gegenprobe: Abschnitt fehlt → ROT, Semikolon → ROT, falsche Erwartung → ROT, Weiche aus showHelp entfernt → ROT,
+      ein Rest des alten Fensters im Code → ROT.
    Aufruf:  node tools/pilot-pruefen.mjs      RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
@@ -175,7 +179,7 @@ ok(/DpPilot\.mount\(ov\.querySelector\('#dpcv-pilot'\), \{ nurRubrik: 'claude', 
 ok(!/\.dpp[^{]*\{[^}]*(overflow:auto|overflow-y:auto|max-height)/.test(lies('frontend/js/pilot-eins.js').replace(/\.dpp-schnell\{[^}]*\}/g, '')), 'der Pilot hat keinen eigenen Scrollbereich (im Fenster scrollt nur dessen Rumpf, in der Blase nur .dpb-wissen)');
 ok(/\.dpb-wissen\{flex:1 1 auto;min-height:0;overflow:auto/.test(blase) && /height:min\(640px,calc\(100vh - 120px\)\)/.test(blase) && /html body #dp-blase,html body #dp-blase\.ohne-fab\{left:0 !important;right:0 !important;bottom:0 !important;width:auto !important;height:min\(86vh,calc\(100dvh - 48px\)\);border-radius:16px 16px 0 0/.test(blase),
   'Blase: EIN Scrollbereich, nie höher als der Bildschirm, am Handy ein Blatt von unten');
-ok(!/window\.showHelp\(\)/.test(blase.replace(/if \(!angemeldet\(\)\) \{ try \{ if \(typeof window\.showHelp === 'function'\) window\.showHelp\(\); \} catch \(e\) \{\} return; \}/g, '')), 'Blase ruft das alte Hilfe-Fenster nur noch ohne Anmeldung');
+ok(!/window\.showHelp\(\)/.test(blase.replace(/if \(!angemeldet\(\)\) \{ try \{ if \(typeof window\.showHelp === 'function'\) window\.showHelp\(\); \} catch \(e\) \{\} return; \}/g, '')), 'Blase ruft showHelp nur noch ohne Anmeldung (dort öffnet sich nichts, pilotprod-2)');
 const idx = lies('frontend/index.html');
 const iW = idx.indexOf('js/pilot-wissen.js?v='), iE = idx.indexOf('js/pilot-eins.js?v='), iB = idx.indexOf('js/pilot-blase.js?v=');
 ok(iW > 0 && iE > iW && iB > iE, 'index.html lädt pilot-wissen.js und pilot-eins.js vor pilot-blase.js');
@@ -193,11 +197,34 @@ dateien.forEach((d) => {
   });
 });
 Object.keys(stellen).forEach((k) => console.log('       ' + k + ': ' + stellen[k].join(', ')));
-ok(/function showHelp\(\) \{\s*if \(_imPiloten\(\)\) return;/.test(lies('frontend/js/help.js')) && /oeffne: function \(id, h\) \{\s*if \(_imPiloten\(/.test(lies('frontend/js/help.js')),
+const WEICHE = /function showHelp\(\) \{\s*_imPiloten\(\);\s*\}/;
+ok(WEICHE.test(lies('frontend/js/help.js')) && /oeffne: function \(id, h\) \{\s*_imPiloten\(/.test(lies('frontend/js/help.js')),
   'alle Aufrufer von showHelp und DealPilotHilfe.oeffne laufen über die Weiche am Anfang (' + ((stellen.showHelp || []).length + (stellen['DealPilotHilfe.oeffne'] || []).length) + ' Dateien)');
 ok(/function showFeedback\(opts\) \{[\s\S]{0,300}DpPilot\.oeffnen\(\{ flow:/.test(fb), 'alle Aufrufer von showFeedback laufen über die Weiche (' + (stellen.showFeedback || []).length + ' Dateien)');
-ok(/helpAskAI|helpKiOben/.test(lies('frontend/js/help.js')) && !(stellen.helpAskAI || []).concat(stellen.helpKiOben || []).some((x) => !/js\/help\.js/.test(x)),
-  'helpAskAI und helpKiOben werden nur noch im alten Fenster selbst gerufen');
+/* pilotprod-2 · Reste des alten Hilfe-Fensters, des Towers und des Schalters im Code (ohne Kommentare) */
+const ohneKomm = (q) => q.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
+const ALT = /helpAskAI|helpKiOben|_renderTopic|_buildHelpModal|_callHelpAI|_localFallback|hideHelp|help-modal|help-search-input|dp_alte_hilfe|altehilfe|DpClaudePilot\b|claude-pilot\.js|dp-tower|DealPilotFigur\.zustand\(pilot/;
+function reste(liste) { const r = []; liste.forEach(([d, q]) => { const m = ohneKomm(q).match(ALT); if (m) r.push(d + ': ' + m[0]); }); return r; }
+const codeListe = dateien.filter((d) => !/pilot-blase\.js|prozess-atlas\.js|messe-drehbuch\.js/.test(d)).map((d) => [d, lies(d)]);
+const altReste = reste(codeListe);
+ok(altReste.length === 0, 'altes Hilfe-Fenster, Tower und Schalter dp_alte_hilfe sind aus dem Code (' + codeListe.length + ' Dateien, ohne Kommentare)' + (altReste.length ? ': ' + altReste.slice(0, 6).join(' | ') : ''));
+/* pilot-blase.js, prozess-atlas.js und messe-drehbuch.js fragen #dp-tower nur noch ab bzw. blenden ihn im Video aus (ins Leere, harmlos) */
+ok(!fs.existsSync(path.join(WURZEL, 'frontend/js/claude-pilot.js')), 'claude-pilot.js ist gelöscht (claude-pilot-wissen.js bleibt Zwischenstufe des Erzeugers)');
+const cssReste = (ohneKomm(lies('frontend/css/style.css')).match(/help-modal/g) || []).length;
+ok(cssReste === 0, 'style.css hat keine .help-modal-Regel mehr (.help-sidebar-* bleibt, das nutzen Einstellungen und Portale)' + (cssReste ? ': ' + cssReste : ''));
+/* pilot-tower.js echt: im iframe Brücke zum Elternfenster, im Hauptfenster rufen → DpPilot.f1 und fliegeNach */
+const brueckeRufe = [];
+const iframeCtx = ctxNeu({ document: { addEventListener() {} } }); iframeCtx.parent = { DealPilotPilot: { rufen: (v) => brueckeRufe.push(v) } };
+vm.runInContext(lies('frontend/js/pilot-tower.js'), iframeCtx);
+const f1Rufe = [];
+const hauptCtx = ctxNeu({ document: { readyState: 'complete', addEventListener() {}, getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } }, DpPilot: { f1: (v) => { f1Rufe.push(v); return true; } } });
+vm.runInContext(lies('frontend/js/pilot-tower.js'), hauptCtx);
+hauptCtx.DealPilotPilot.rufen({ titel: 'Kaufpreis', quelle: 'Quick-Check' });
+ok(iframeCtx.DealPilotPilot && iframeCtx.DealPilotPilot.bruecke === true && f1Rufe.length === 1 && f1Rufe[0].titel === 'Kaufpreis'
+  && typeof hauptCtx.DealPilotPilot.fliegeNach === 'function' && typeof hauptCtx.DealPilotPilot.einstellungenHtml === 'function',
+  'pilot-tower.js: im iframe Brücke, im Hauptfenster rufen(von) → DpPilot.f1 (Feld aus Quick-Check), fliegeNach und Einstellungen bleiben');
+const einst = ohneKomm(lies('frontend/js/pilot-tower.js')).match(/function einstellungenHtml\(\)[\s\S]*?\n  \}/);
+ok(!!einst && !/Feld erklären|ganze Hilfe|Nur auf F1|data-pilot-ort/.test(einst[0]) && /Problem melden/.test(einst[0]), 'Einstellungen › Pilot nennt die Reiter Hilfe und Co-Pilot, nicht mehr „Feld erklären“ und „Hilfe öffnet die ganze Hilfe“');
 
 /* ── E · Gegenprobe ── */
 console.log('E  Gegenprobe');
@@ -207,8 +234,10 @@ const W3 = JSON.parse(JSON.stringify(W)); W3.eintraege.find((e) => e.id === 'h-f
 ok(verlorenListe(themen, W3).length === 1, 'ein Hilfetext verändert → ROT');
 ok(pruefeTexte([['x', 'Frag mich; dann suche ich']]).length === 1 && pruefeTexte([['x', 'Hilfe – Pilot']]).length === 1, 'Semikolon und Gedankenstrich → ROT');
 ok(testeFragen([{ q: 'Was ist der DSCR?', erwartet: ['h-glossar-0'] }], [], true) === 1, 'falsche Erwartung → ROT');
-const hcAlt = lies('frontend/js/help.js').replace('if (_imPiloten()) return;', '');
-ok(!/function showHelp\(\) \{\s*if \(_imPiloten\(\)\) return;/.test(hcAlt), 'Weiche aus showHelp entfernt → ROT');
+const hcAlt = lies('frontend/js/help.js').replace(/(function showHelp\(\) \{\s*)_imPiloten\(\);/, '$1');
+ok(!WEICHE.test(hcAlt), 'Weiche aus showHelp entfernt → ROT');
+ok(reste([['x.js', "document.getElementById('help-modal')"], ['y.js', 'window.helpAskAI = helpAskAI;']]).length === 2 && reste([['z.js', '/* help-modal war hier */']]).length === 0,
+  'ein Rest des alten Fensters im Code → ROT (im Kommentar nicht)');
 
 console.log('\n' + (fehler ? 'ROT  ' + fehler + ' von ' + n : 'sauber  ' + n + ' Punkte'));
 process.exit(fehler ? 1 : 0);
