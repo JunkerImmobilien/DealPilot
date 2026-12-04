@@ -17,10 +17,13 @@
  *   E  Admin-Route POST /admin/users/:id/zusaetze/flow: requireAdmin, requireRole, admin_audit_log, Abwahl aufheben, Abgleich.
  *   G  Gegenprobe: je eine Manipulation muss ROT werden.
  *
- * Aufruf: node tools/hub-linien-pruefen.mjs     RC 0 = alles grün
+ *   L  --live: Staging im Container (tools/hub-linien-pruefen.live.cjs), echte DB und echtes Tor, Testkonten ohne Hub-Verbindung.
+ *
+ * Aufruf: node tools/hub-linien-pruefen.mjs [--live]     RC 0 = alles grün
  * ══════════════════════════════════════════════════════════════════════ */
 import path from 'node:path';
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import Module, { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -204,5 +207,13 @@ await gegen('Rückfrage ohne Folgen', () => { W.finde('hub_linien_setzen').fn = 
 const oG = HD.linienGeaendert;
 await gegen('kein Abgleich nach dem Speichern', () => { HD.linienGeaendert = async () => null; }, () => { HD.linienGeaendert = oG; });
 
+if (process.argv.includes('--live')) {
+  console.log('L  Staging, echte Datenbank, Testkonten ohne Hub-Verbindung (werden abgeräumt)');
+  const r = spawnSync('ssh', ['root@116.203.214.11', 'docker exec -i -w /app dealpilot-backend node -'], { input: fs.readFileSync(path.join(WURZEL, 'tools/hub-linien-pruefen.live.cjs'), 'utf8'), encoding: 'utf8', timeout: 300000 });
+  const zeilen = String(r.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+  if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(r.stderr || r.stdout).trim().slice(0, 400));
+  for (const l of zeilen) { if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; } ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1)); }
+  if (!/^ENDE/m.test(String(r.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende: ' + String(r.stderr || '').trim().slice(0, 400));
+}
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);
