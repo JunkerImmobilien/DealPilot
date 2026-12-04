@@ -1456,6 +1456,47 @@
      „automatik". Der zweite löschte den Zeitgeber des ersten, die Zeile
      blieb auf „3 fehlt", obwohl alles da war. Benannte Funktionen bekommen
      ihren eigenen Zeitgeber, die namenlosen (Pflicht) teilen sich einen. */
+  /* ── bgf-1 · BGF-Vorschlag aus der Wohnfläche (Knopf im Reiter Objekt) ──────────────────────────────
+     Rechnet nicht hier: der Server nimmt nhk2010.bgf() (SW-RL Anl. 1 je NHK-Gebäudeart), wie der Connector. */
+  var BGF_REITER_FELDER = ['objart', 'wfl', 'nhk_haus', 'nhk_geschosse', 'nhk_dach', 'einheiten', 'standardstufe'];
+  var BGF_ANGABE_LABEL = { wohnflaeche: 'Wohnfläche', hausform: 'Hausform', keller: 'Geschosse und Unterkellerung',
+    vollgeschosse: 'Geschosse und Unterkellerung', dach: 'Dachausbildung', einheiten: 'Einheiten', standardstufe: 'Standardstufe' };
+  var _bgfVorschlag = null;
+  function bgfDaten() { var d = {}; BGF_REITER_FELDER.forEach(function (k) { d[k] = _v(k); }); return d; }
+  function bgfHinweisOhneWert(r) {
+    if (!r) return 'Der Vorschlag ließ sich gerade nicht abrufen. Bitte später erneut versuchen.';
+    if (r.grund === 'etw_ohne_naeherung') return 'Für eine Eigentumswohnung gibt es keine belegte Näherung aus der Wohnfläche. Die BGF bitte aus Teilungserklärung, Aufteilungsplan oder Flächenberechnung übernehmen.';
+    if (r.grund === 'objektart') return r.objektart ? 'Für diese Objektart gibt es keine belegte Näherung aus der Wohnfläche. Die BGF bitte aus der Bauzeichnung (DIN 277) übernehmen.' : 'Für den Vorschlag fehlt die Objektart.';
+    if (r.grund === 'standardstufe_ausserhalb') return 'Für Mehrfamilienhäuser gibt es belegte Faktoren nur für die Standardstufen 3 bis 5. Die BGF bitte aus der Bauzeichnung (DIN 277) übernehmen.';
+    if (r.fehlende_angaben && r.fehlende_angaben.length) {
+      var l = []; r.fehlende_angaben.forEach(function (k) { var t = BGF_ANGABE_LABEL[k] || k; if (l.indexOf(t) < 0) l.push(t); });
+      return 'Für den Vorschlag fehlt: ' + l.join(', ') + '. Der Faktor hängt an der Gebäudeart (NHK 2010), eine Pauschale nehmen wir nicht.';
+    }
+    return 'Für diese Angaben gibt es keinen belegten Faktor. Die BGF bitte aus der Bauzeichnung (DIN 277) übernehmen.';
+  }
+  async function bgfVorschlagHolen() {
+    var bh = $('oe-bgf-hint'); _bgfVorschlag = null;
+    if (bh) bh.textContent = 'Vorschlag wird gerechnet …';
+    var daten = bgfDaten();
+    var r = await api('/objects/bgf-vorschlag', { daten: daten });
+    if (!bh) return;
+    if (!r || !r.ok || !(r.vorschlag > 0)) { bh.textContent = bgfHinweisOhneWert(r); return; }
+    _bgfVorschlag = { daten: JSON.stringify(daten), r: r };
+    bh.innerHTML = 'Vorschlag <b>' + esc(deNum(r.vorschlag, 0)) + ' m² BGF</b>: ' + esc(r.rechenweg) + '. '
+      + esc(r.kennzeichnung) + (r.spanne_hinweis ? '. ' + esc(r.spanne_hinweis) : '') + ' '
+      + '<button type="button" class="oe-btn oe-btn-klein" id="oe-bgf-uebernehmen" title="' + esc('Quelle: ' + r.quelle) + '">übernehmen</button>';
+  }
+  function bgfVorschlagUebernehmen() {
+    var bh = $('oe-bgf-hint'), bgfEl = $('bgf'), v = _bgfVorschlag;
+    if (!v || !bgfEl) return;
+    if (v.daten !== JSON.stringify(bgfDaten())) { _bgfVorschlag = null; if (bh) bh.textContent = 'Die Angaben haben sich geändert. Bitte neu schätzen.'; return; }
+    bgfEl.value = String(v.r.vorschlag);
+    bgfEl.dispatchEvent(new Event('input', { bubbles: true })); bgfEl.dispatchEvent(new Event('change', { bubbles: true }));
+    try { var hk = $('_dp_herkunft'); if (hk) { var o = {}; try { o = JSON.parse(hk.value || '{}') || {}; } catch (e2) {} o.bgf = v.r.herkunft; hk.value = JSON.stringify(o); hk.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e3) {}
+    _bgfVorschlag = null;
+    if (bh) bh.textContent = 'Übernommen: ' + deNum(v.r.vorschlag, 0) + ' m² BGF (' + v.r.rechenweg + '). ' + v.r.kennzeichnung + '. Aufmaß oder Bauzeichnung (DIN 277) sind genauer.';
+  }
+
   var _tt = {};
   function spaeter(fn, ms) { var k = (fn && fn.name) || '_'; clearTimeout(_tt[k]); _tt[k] = setTimeout(fn, ms || 350); }
   function alles() { zielAnwenden(); automatik(); gewerke(); lageVergleich(); verkehrswertUebernahme(); }
@@ -1464,20 +1505,15 @@
     if (_verdrahtet || !$('oe-auto')) return;
     _verdrahtet = true;
     document.addEventListener('click', function (e) {
-      /* v1867 · BGF grob aus der Wohnfläche: × 1,35 ist der EFH-Faustwert, mit dem
-         der Bericht selbst rechnet, wenn die BGF fehlt (CrossCheckService
-         BGF_FAKTOR). Als Schätzung gekennzeichnet, nie still. */
-      if (e.target.closest('#oe-bgf-schaetzen')) {
-        var wfl = parseFloat(String(_v('wfl')).replace(/\./g, '').replace(',', '.'));
-        var bgfEl = $('bgf'), bh = $('oe-bgf-hint');
-        if (!(wfl > 0) || !bgfEl) { if (bh) bh.textContent = 'Dafür braucht es erst die Wohnfläche.'; return; }
-        var bgf = Math.round(wfl * 1.35);
-        bgfEl.value = String(bgf);
-        bgfEl.dispatchEvent(new Event('input', { bubbles: true })); bgfEl.dispatchEvent(new Event('change', { bubbles: true }));
-        try { var hk = $('_dp_herkunft'); if (hk) { var o = {}; try { o = JSON.parse(hk.value || '{}'); } catch (e2) {} o.bgf = 'geschätzt (Wohnfläche × 1,35, EFH-Faustwert)'; hk.value = JSON.stringify(o); hk.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e3) {}
-        if (bh) bh.textContent = 'Schätzung: ' + deNum(wfl, 0) + ' m² × 1,35 = ' + deNum(bgf, 0) + ' m² BGF, grobe Näherung (DIN 277 misst außen, alle Grundrissebenen). Die Bauzeichnung ist genauer.';
-        return;
-      }
+      /* bgf-1 · Marcel 04.12.2026: „Ja, stell den Knopf auf die amtlichen Werte um.“ Bis bgf-1 stand hier
+         Wohnfläche × 1,35 (v1867), der Sachwert-Kern (nhk2010.bgf) und der Claude-Connector (feld_vorschlag)
+         nehmen die SW-RL-Faktoren je NHK-Gebäudeart (140 m² Typ 1.01: 322 statt 189 m²). Jetzt rechnet der
+         Knopf NICHT selbst: POST /objects/bgf-vorschlag ist dieselbe Funktion wie der Connector
+         (services/mcp/vorschlaege.js bgfVorschlagReiter, Kern gespiegelt). Erst Vorschlag mit Rechenweg,
+         übernommen wird nur auf „übernehmen“, erst dann steht die Herkunft in _dp_herkunft.bgf.
+         Fehlt die Gebäudeart, kein Pauschalfaktor, sondern die fehlende Angabe. Prüfer: tools/bgf-knopf-pruefen.mjs */
+      if (e.target.closest('#oe-bgf-schaetzen')) { bgfVorschlagHolen(); return; }
+      if (e.target.closest('#oe-bgf-uebernehmen')) { bgfVorschlagUebernehmen(); return; }
       /* v2540 · Quelle der Modernisierungspunkte beim MFH umschalten */
       var mq = e.target.closest('[data-oe-modquelle]');
       if (mq) {
