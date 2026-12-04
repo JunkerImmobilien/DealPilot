@@ -142,6 +142,8 @@ const cats = { rendite: { breakdown: [{ key: 'cashOnCash', name: 'Cash-on-Cash v
 const ek = E.ekRenditeDefinitionen({ _ds2_categories: JSON.stringify(cats) }, { ekr: 6.666 });
 ok(ek.ampel.wert_pct === 6.67 && /Cash-on-Cash vor Steuer/.test(ek.ampel.definition) && ek.score.name === 'Cash-on-Cash vor Steuer' && /vor Steuer/.test(ek.score.definition)
   && Object.keys(ek.app_kachel.stufen).length === 4, 'Connector: Ampel, Score und vier Stufen der Kachel je mit Definition');
+const alt = E.ekRenditeDefinitionen({ _ds2_categories: { rendite: { breakdown: [{ key: 'cashOnCash', name: 'Cash-on-Cash', value: 6.67 }] } } }, null);
+ok(/vor Steuer/.test(alt.score.definition), 'alter gespeicherter Name „Cash-on-Cash“ bekommt die Definition vor Steuer (Am Markt 9: 6,67 %)');
 ok(Object.values(E.EK_DEFINITIONEN).every(sauber), 'Definitionen ohne Gedankenstrich und Semikolon');
 
 /* ── F · Steuer (E5) ─────────────────────────────────────────────────── */
