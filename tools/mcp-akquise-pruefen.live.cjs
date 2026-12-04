@@ -141,7 +141,7 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     /* 7 · geführte Eingabe */
     const g1 = (await werkzeug(z1, 'objekt_gefuehrt', {})).erg;
     ok(g1.ok && g1.schritt && g1.schritt.schritt === 'plz' && g1.schritt.pflicht, 'objekt_gefuehrt: erster Schritt Adresse (' + (g1.schritt && g1.schritt.frage) + ')');
-    const g2 = (await werkzeug(z1, 'objekt_gefuehrt', { antworten: { plz: '32052', ort: 'Herford', str: 'Lindenweg', hnr: '9', objart: 'ETW', wfl: '64', baujahr: '1979', kp: '159000', nkm: '610', hg_ul: '1100', hg_nul: '700' } })).erg;
+    const g2 = (await werkzeug(z1, 'objekt_gefuehrt', { antworten: { plz: '32052', ort: 'Herford', str: 'Lindenweg', hnr: '9', objart: 'ETW', wfl: '64', baujahr: '1979', kp: '159000', nkm: '610', hg_ul: '1100', hg_nul: '700', d1z: '3,8', d1t: '2' } })).erg;
     ok(g2.pflicht_erfasst && g2.kennzahlen && g2.kennzahlen.gerechnet && g2.bestaetigung_noetig && g2.speichern.werkzeug === 'objekt_anlegen' && (await objekte(u1)) === 1,
       'Pflicht erfasst: Kennzahlen (Bruttorendite ' + (g2.kennzahlen && g2.kennzahlen.bruttorendite_pct) + ', Score ' + (g2.kennzahlen && g2.kennzahlen.score) + ' ' + (g2.kennzahlen && g2.kennzahlen.stufe) + ', fehlt ' + JSON.stringify((g2.kennzahlen && g2.kennzahlen.fehlt_fuer_score) || []) + '), Rückfrage objekt_anlegen, nichts angelegt');
     const g3 = (await werkzeug(z1, 'objekt_gefuehrt', { id: a3.objekt_id })).erg;

@@ -281,8 +281,16 @@ async function akquise_expose(ctx, a) {
   if (!fehlend.length) {
     try { qcRoh = await W.finde('schnellcheck').fn(ctx, qa); qc = _kennzahlen(qcRoh); } catch (e) { qc = null; }
   }
+  /* Was dem Kern für den Deal-Score fehlt, sagt er selbst (quickcheck.fehlt, gemessen: „Zinssatz und Tilgung“ ohne Vorgaben,
+     „Hausgeld bzw. Bewirtschaftungskosten“). Hier nur auf die Parameter von schnellcheck abgebildet, nichts angenommen. */
   if (qcRoh && qcRoh.quickcheck && qcRoh.quickcheck.score == null) {
-    fehlend.push({ feld: 'bewirtschaftung_nicht_umlagefaehig_jahr', wort: 'nicht umlagefähige Kosten (Euro im Jahr oder Prozent der Kaltmiete)', wofuer: 'Deal-Score' });
+    const fl = Array.isArray(qcRoh.quickcheck.fehlt) && qcRoh.quickcheck.fehlt.length ? qcRoh.quickcheck.fehlt : ['Hausgeld bzw. Bewirtschaftungskosten'];
+    fl.forEach((t) => {
+      const s = String(t);
+      if (/zins|tilgung/i.test(s)) fehlend.push({ feld: 'zins_und_tilgung', wort: 'Zinssatz und Tilgung (oder Vorgaben im Profil, vorgaben_setzen)', wofuer: 'Deal-Score' });
+      else if (/hausgeld|bewirtschaft/i.test(s)) fehlend.push({ feld: 'bewirtschaftung_nicht_umlagefaehig_jahr', wort: 'nicht umlagefähige Kosten (Euro im Jahr oder Prozent der Kaltmiete)', wofuer: 'Deal-Score' });
+      else fehlend.push({ feld: 'angabe', wort: s.slice(0, 80), wofuer: 'Deal-Score' });
+    });
   }
   ['plz', 'objart', 'wfl'].forEach((f) => { if (!eck[f]) fehlend.push({ feld: f, wort: { plz: 'PLZ', objart: 'Objektart', wfl: 'Wohnfläche' }[f], wofuer: 'Anlegen und Marktpreisindikation' }); });
   const hausgeld = ((dz.weitere_angaben || []).find((x) => /Hausgeld/i.test(x.angabe)) || {}).wert;
