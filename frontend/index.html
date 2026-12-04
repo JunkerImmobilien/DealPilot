@@ -44,7 +44,7 @@
      (Ende des body) angewandt, die Vorab-Sperre oben fällt aber nach 3 s. Bei DOMContentLoaded nach 4,9 s (ungecacht)
      stand dazwischen das Standard-Design mit DealPilot-Logo. Jetzt: mit Mandanten-Merker bleibt die Seite bis zur
      Marke verborgen (höchstens 3 s), die Grundfarben stehen sofort, und die Logo-Flächen bleiben verborgen, bis die
-     Marke da ist (höchstens 12 s). mandant-branding.js ruft __dpWlFertig(). Ohne Merker (kein Mandant) passiert nichts. -->
+     Marke da ist (bis 2 s nach DOMContentLoaded, höchstens 30 s; bei langsamer Leitung lag DOMContentLoaded gemessen bei 24,7 s). mandant-branding.js ruft __dpWlFertig(). Ohne Merker (kein Mandant) passiert nichts. -->
 <style>html[data-wl-wartet] body{visibility:hidden!important}
 html[data-wl-logo-wartet] img.app-logo-simple-sidebar,html[data-wl-logo-wartet] img[src*="dealpilot-logo"],html[data-wl-logo-wartet] img[src*="dealpilot_logo"],html[data-wl-logo-wartet] .dp-wordmark,html[data-wl-logo-wartet] .dp-wordmark-auth,html[data-wl-logo-wartet] .dpl-wm,html[data-wl-logo-wartet] .dpl-marke,html[data-wl-logo-wartet] .sb-logo,html[data-wl-logo-wartet] .hdr-brand,html[data-wl-logo-wartet] .hdr-logo,html[data-wl-logo-wartet] .sidebar-logo,html[data-wl-logo-wartet] .brand-logo{visibility:hidden!important}</style>
 <script>(function(){try{if(!localStorage.getItem('ji_token'))return;var c=JSON.parse(localStorage.getItem('dp_wl_cache')||'null');if(!c||!c.whitelabel_enabled)return;
@@ -52,7 +52,7 @@ var h=document.documentElement,s=h.style,f=/^#[0-9a-f]{6}$/i;h.setAttribute('dat
 if(f.test(c.brand_accent||'')){s.setProperty('--gold',c.brand_accent);if(f.test(c.brand_accent_hi||''))s.setProperty('--gold-hi',c.brand_accent_hi);if(f.test(c.brand_accent_lo||''))s.setProperty('--gold-lo',c.brand_accent_lo);}
 if(f.test(c.brand_obsidian||''))s.setProperty('--obsidian',c.brand_obsidian);
 window.__dpWlFertig=function(){h.removeAttribute('data-wl-wartet');h.removeAttribute('data-wl-logo-wartet');try{performance.mark('dp-wl-fertig');}catch(e){}};
-setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);setTimeout(function(){h.removeAttribute('data-wl-logo-wartet');},12000);}catch(e){}})();</script>
+setTimeout(function(){h.removeAttribute('data-wl-wartet');},3000);var lw=function(){h.removeAttribute('data-wl-logo-wartet');};document.addEventListener('DOMContentLoaded',function(){setTimeout(lw,2000);});setTimeout(lw,30000);}catch(e){}})();</script>
 <script>(function(){try{if(/[?&]layout=aus(&|$)/.test(location.search))return;var h=document.documentElement;h.setAttribute('data-dpl-vorab','1');setTimeout(function(){h.removeAttribute('data-dpl-vorab');},3000);}catch(e){}})();</script>
 <link rel="stylesheet" href="css/style.css?v=v5690c">
 <link rel="stylesheet" href="css/avsec-streifen.css?v=v4770"><!-- v1148-spalt-1025px -->
