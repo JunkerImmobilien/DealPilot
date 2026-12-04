@@ -744,6 +744,7 @@ const EIGENE = [
       additionalProperties: false } },
   ...require('./mcp/mietspiegel').WERKZEUGE   /* v5960 · Mietspiegel und ortsübliche Vergleichsmiete */
 ];
+EIGENE.push.apply(EIGENE, require('./mcp/miettabelle').WERKZEUGE);   /* v6060 · Miettabelle der App: Vergleichsmiete nach Baujahr, Größe, Modernisierung (services/mcp/miettabelle.js) */
 EIGENE.push.apply(EIGENE, require('./mcp/integrationen').WERKZEUGE);   /* v5990 · Integrationen einrichten (services/mcp/integrationen.js) */
 /* v5930 · Werkzeuge mit INHALTEN von Belegen und Unterlagen: nur mit dem Häkchen der Verbindung */
 const INHALT_WERKZEUGE = { dokument_lesen: true, belege_liste: true, objekt_unterlagen: true };

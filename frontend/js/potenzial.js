@@ -3616,8 +3616,23 @@
     h.innerHTML = rz + '<span' + ((vg.hinweise || []).length ? ' title="' + esc(kurzSaetze(vg.hinweise.join(' · '))) + '"' : '') + '>Gerechnet wird mit <b>' + esc(eur2(vg.qm)) + '/m²</b>. Quelle: ' + esc(kurzSaetze(vg.herkunft)) + '</span>'
       /* v5080 · Genauigkeit der Näherung nur im Tooltip (Marcel 26.11.2026), am Handy per Antippen des ⓘ */
       + (vg.naeherung && vg.naeherung.genauigkeit_text ? ' <span class="dp-ms-tip" tabindex="0" role="note" title="' + esc(vg.naeherung.genauigkeit_text) + '" aria-label="' + esc(vg.naeherung.genauigkeit_text) + '" onclick="var t=this.lastChild;t.style.display=(t.style.display==&quot;none&quot;)?&quot;inline&quot;:&quot;none&quot;" style="cursor:help">ⓘ<span class="dp-ms-tip-t" style="display:none"> ' + esc(vg.naeherung.genauigkeit_text) + '</span></span>' : '')
-      + (vg.quelle_art === 'eigen' && mietspiegelObjekt() ? '<br>Die eigene Vergleichsmiete geht dem Mietspiegel vor.' : '');
+      + (vg.quelle_art === 'eigen' && mietspiegelObjekt() ? '<br>Die eigene Vergleichsmiete geht dem Mietspiegel vor.' : '')
+      + msEinordnungHtml(vg);
     msTabelleKnopf(h);
+  }
+  /* v6060 · Marcel 04.12.2026 (Claude-Test Am Markt 9): ein einzelnes Merkmal wie „Zustand“ verschiebt die Vergleichsmiete
+     der Wohnung nicht, erst zwei Merkmalgruppen in derselben Richtung (lib/mietanker.js einordnung). Bis hier sah der Nutzer
+     beim Ändern nicht, warum sich nichts tut. Der Satz kommt aus dem mb-Backend (vergleich_wohnung.einordnung), hier wird
+     nichts entschieden. Nur bei einer Wohnung bzw. einem Objekt ohne erfasste Einheiten und nie gegen eine eigene Angabe. */
+  function msEinordnungHtml(vg) {
+    try {
+      if (!vg || vg.quelle_art === 'eigen' || zahl(wert('zb_vgl_qm')) > 0) return '';
+      if (artMitEinheiten() && window._dpMfh && Array.isArray(window._dpMfh.einheiten) && window._dpMfh.einheiten.length) return '';
+      var c = zielMaxFuer(wert('wfl')), e = c && c.vergleich && c.vergleich.einordnung;
+      if (!e || !e.text) return '';
+      /* der Satz des Backends sagt schon „Für eine Einordnung oben oder unten braucht es zwei Merkmalgruppen in derselben Richtung“ */
+      return '<br><span class="dp-ms-einordnung" style="font-size:12px;color:#6B6356">Vergleichsmiete der Wohnung: ' + esc(String(e.text).replace(/[–;]/g, ',')) + '.</span>';
+    } catch (x) { return ''; }
   }
   /* MT3 · Knopf „Tabelle“ (js/miete-tabelle.js), nur mit bekannter Gemeinde */
   function msTabelleKnopf(h) { try { if (window.DpMieteTabelle && agsJetzt()) DpMieteTabelle.knopf(h); } catch (e) {} }
@@ -3794,6 +3809,11 @@
     window.addEventListener(ev, function () { setTimeout(function () { try { msRegisterHolen(); } catch (e) {} try { msHinweis(); } catch (e) {} }, 400); });
   });
   document.addEventListener('input', function (e) { if (e && e.target && e.target.id === 'ds2_marktmiete') { try { msHinweis(); } catch (x) {} } });
+  /* v6060 · die Merkmale der Einordnung (Ausstattung, Lage, Zustand) ändern die Abfrage, also den Satz zur Einordnung nachziehen */
+  document.addEventListener('change', function (e) {
+    var id = e && e.target && e.target.id;
+    if (id === 'ds2_zustand' || id === 'mikrolage' || id === 'standardstufe' || id === 'mod_punkte') { try { msHinweis(); } catch (x) {} }
+  });
 
   window.DpPotenzial = {
     mietpreisbremse: mietpreisbremse, mietrechtDaten: mietrechtDaten, mietrechtHtml: mietrechtHtml, mietrechtKarte: mietrechtKarte,   /* v3062 */

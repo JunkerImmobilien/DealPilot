@@ -315,6 +315,9 @@
   function spaeter(ms) { clearTimeout(_t); _t = setTimeout(function () { try { zeichnen(); } catch (e) { try { console.warn('[miete-demo]', e); } catch (x) {} } }, ms || 400); }
   window.addEventListener('dp:object-ready', function () { _sel = 0; spaeter(1500); });
   window.addEventListener('dp:jahre-geaendert', function () { spaeter(300); });
+  /* v6060 · die Vergleichsmiete (Mietspiegel bzw. Näherung) kommt asynchron. Ohne das stand der Block mit dem Stand vor ihr da
+     (gemessen 04.12.2026 Am Markt 9: 840 € statt 808 €, erst ein Neuzeichnen zeigte 715 € zulässig und 808 € Maximum). */
+  window.addEventListener('dp:mietspiegel-werte', function () { spaeter(300); });
   /* v4036 · Demo-Durchlauf 23.11.2026: nach „Jetzt abgleichen“ setzte ViVi die Miete auf 620 €, das Zielbild zeigte weiter
      „heute 570 €“. vivi-felder setzt per input, hier hörte nur change. dp:vivi-stand kommt nach jeder ViVi-Übernahme. */
   window.addEventListener('dp:vivi-stand', function () { spaeter(600); });
