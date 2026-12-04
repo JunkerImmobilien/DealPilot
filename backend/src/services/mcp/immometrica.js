@@ -171,7 +171,7 @@ async function immometrica_uebernehmen(ctx, a) {
   const t = treffer(it, schon);
   /* kostenloser Quick-Check der Vorschau: dasselbe Werkzeug wie schnellcheck */
   let qc = null;
-  const qa = require('./akquise').quickcheckArgs(felder);
+  const qa = require('./akquise').schnellcheckArgs(felder);
   if (qa.kaufpreis > 0 && qa.nettokaltmiete_monat > 0) {
     try { qc = require('./akquise').kennzahlenAus(await d.werkzeuge().finde('schnellcheck').fn(ctx, qa)); } catch (e) { qc = null; }
   }

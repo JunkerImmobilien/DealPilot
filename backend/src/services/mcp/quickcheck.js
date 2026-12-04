@@ -41,6 +41,13 @@ const STANDARD = {
   bauzins: () => require('../bauzinsService').getBauzins(),
   ags: async (plz) => { const r = await mb().mbHolen('/ags', { plz }); const g = r && r.data && r.data.gemeinde_ags; return g ? String(g) : null; },
   mietspiegel: async (uid, q) => { const r = await mb().mietspiegelHolen(uid, q, { nurFrei: true }); return r && r.status === 200 && r.data && !r.data.error ? r.data : null; },
+  /* v6130 · Marktbewertung, die akquise_expose am Vorgang gespeichert hat (nur eigener Vorgang) */
+  akquiseKarte: async (uid, id) => {
+    if (!/^[0-9a-f-]{36}$/i.test(String(id || ''))) return null;
+    const r = await require('../../db/pool').query("SELECT ergebnis->'akquise'->'mpi'->'karte' AS karte FROM mcp_einlesen WHERE id = $1 AND user_id = $2", [id, uid]);
+    let k = r.rowCount ? r.rows[0].karte : null; if (typeof k === 'string') k = JSON.parse(k);
+    return k && k.mw ? k : null;
+  },
   faktorOhne: async (uid) => {
     try {
       const r = await require('../../db/pool').query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'browser_vorgaben'", [uid]);
@@ -127,7 +134,8 @@ const PARAMETER = { type: 'object', additionalProperties: false, properties: {  
   lageklasse: { type: 'string', enum: ['A', 'B', 'C'], description: 'Lageklasse, misst die Bruttorendite am Ziel der Klasse aus dem Lageprofil (ohne: feste Skala ab 5 %)' },
   miete_stellplatz_monat: { type: 'number', description: 'davon Stellplatz oder Garage im Monat in Euro (Mietvergleich nur mit der Wohnungsmiete)' },
   miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
-  miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' }
+  miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' },
+  akquise_vorgang: { type: 'string', description: 'v6130 · vorgang aus akquise_expose: nimmt die dort gespeicherte Marktpreisindikation (Marktspanne) mit, kostet nichts' }
 } };
 
 /* Was der Quick-Check als Pflicht führt (QcEngine FIELDS required): Rückfrage statt Annahme */
@@ -146,9 +154,55 @@ function pflichtPruefen(a) {
 
 const AMPEL = { ok: 'gruen', mid: 'gelb', bad: 'rot', '': 'neutral' };
 
-/** Die Auswertung, wie sie der Quick-Check zeigt. */
-async function quickcheck_auswertung(ctx, args) {
+/* v6130 · Schnappschuss der DealPilot-Marktbewertung (Stufe 1) wie die Karte des Quick-Checks (_mb_state.card). Nur die Teile, die
+   QcAuswertung liest: mw (Spanne), abschlag (Angebotsabschlag des Berichts, v2367), mm (Marktmiete), rnd, zensus, macroRaw,
+   makroGemessen. Wörtlich dieselbe Zuordnung wie mapCard() in frontend/js/dealpilot-mb-qc.js (Z. 195 bis 256), das selbst ein
+   DOM-Modul ist und deshalb nicht gespiegelt werden kann. Fehlt der Abschlag im Bericht, setzt die App den Satz aus den Einstellungen
+   (DealPilotAbschlag.anwenden), hier gilt dann der Satz des Kerns (QcHeuristik.marktwertBereinigt ohne Satz). */
+function karteAusBericht(d, wflEingabe) {
+  d = d || {};
+  const mv = (d.valuation && d.valuation.market_value) || {};
+  const rent = d.rent || {}, vin = (d.valuation && d.valuation.inputs) || {};
+  const area = (d.ref && d.ref.living_area) || wflEingabe || 0;
+  const out = { area: area };
+  out.macroRaw = (d.macro && d.macro.score != null) ? d.macro.score : null;
+  const z = d.zensus || {}, zg = z.gemeinde && z.gemeinde.leerstandsquote != null ? z.gemeinde : null, zk = z.kreis || null, zz = zg || zk;
+  out.zensus = (zz && zz.leerstandsquote != null) ? { ebene: zg ? 'Gemeinde' : 'Kreis', name: zz.name || '', leer: zz.leerstandsquote } : null;
+  out.makroGemessen = (d.macro && d.macro.gemessen != null) ? d.macro.gemessen : null;
+  try { const rh = d.cross_check && d.cross_check.sachwert && d.cross_check.sachwert.restnutzungsdauer_herkunft;
+    if (rh && rh.rnd_jahre != null) out.rnd = { jahre: rh.rnd_jahre, modernisierung: rh.modernisierung || null }; } catch (e) { /* ohne */ }
+  if (mv.estimated != null) out.mw = { low: mv.low != null ? mv.low : Math.round(mv.estimated * 0.9), med: mv.estimated, high: mv.high != null ? mv.high : Math.round(mv.estimated * 1.1) };
+  const rsqm = rent.median_per_sqm != null ? rent.median_per_sqm : (vin.market_rent_sqm != null ? vin.market_rent_sqm : null);
+  if (rsqm != null && area) {
+    const lo = rent.q25_per_sqm != null ? rent.q25_per_sqm : rsqm * 0.9, hi = rent.q75_per_sqm != null ? rent.q75_per_sqm : rsqm * 1.1;
+    out.mm = { low: Math.round(lo * area), med: Math.round(rsqm * area), high: Math.round(hi * area) };
+  }
+  const ab = mv && mv.angebot_abschlag;
+  if (ab && ab.pct != null) out.abschlag = { pct: ab.pct, roh: { low: ab.roh && ab.roh.low, med: ab.roh && ab.roh.estimated, high: ab.roh && ab.roh.high },
+    quelle: /eigene/.test(ab.herkunft || '') ? 'dein Wert' : (/rtlich/.test(ab.herkunft || '') ? 'örtliche Kauffälle' : 'Marktdurchschnitt') };
+  return out.mw ? out : null;
+}
+/* Marktwert für das Urteil wie _qcUrteil der App (quickcheck-app.html, „mwRoh … marktwertBereinigt“, Mitte der Spanne) */
+function marktwertAusKarte(Q, card) {
+  if (!card || !card.mw) return { mw: null, mwGrund: null };
+  const roh = (card.abschlag && card.abschlag.roh && card.abschlag.roh.med) || card.mw.med || 0;
+  if (!(roh > 0) || !Q || !Q.marktwertBereinigt) return { mw: null, mwGrund: null };
+  const kAb = card.abschlag && card.abschlag.pct != null ? card.abschlag : null;
+  const herkunft = kAb ? (/dein/i.test(kAb.quelle || '') ? 'dein Wert aus den Einstellungen' : /rtlich/i.test(kAb.quelle || '') ? 'örtlich gemessen an den Kauffällen des Gutachterausschusses' : 'aktueller Marktdurchschnitt') : null;
+  const b = Q.marktwertBereinigt(roh, 'angebot', kAb ? kAb.pct : null, herkunft);
+  if (!b) return { mw: null, mwGrund: null };
+  let mw = b.bereinigt;
+  if (kAb && card.mw.med > 0) mw = card.mw.med;
+  return { mw: mw, mwGrund: b.abschlag_pct > 0 ? b.grund : null };
+}
+
+/** Die Auswertung, wie sie der Quick-Check zeigt. opt.markt (nur intern, v6130): Schnappschuss karteAusBericht() einer
+ *  Marktpreisindikation, dann wie in der App mit Marktspanne, Marktwert im Urteil und Marktmiete in der Mietkette. */
+async function quickcheck_auswertung(ctx, args, opt) {
   const a = Object.assign({}, args || {});
+  let card = opt && opt.markt && opt.markt.mw ? opt.markt : null;
+  if (!card && a.akquise_vorgang) { try { card = await _deps.akquiseKarte(ctx.userId, a.akquise_vorgang); } catch (e) { card = null; } }
+  delete a.akquise_vorgang;
   const fehlt = pflichtPruefen(a);
   if (fehlt.length) {
     return { ok: false, art: 'quickcheck', rueckfrage: true, fehlt: fehlt.map((x) => x.feld), fragen: fehlt.map((x) => x.frage), eingaben: a,
@@ -252,11 +306,11 @@ async function quickcheck_auswertung(ctx, args) {
     try { msRoh = await _deps.mietspiegel(ctx.userId, q); } catch (e) { msRoh = null; }
   }
   const mp = QA.mietpotenzial(i, { Km: K.DpMietpotenzial, kappDaten: K.kappDaten, ort: ags ? { ags: ags } : { land: gp ? gp.bundesland : null, ort: ort },
-    teile: teile, card: null, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2 });
+    teile: teile, card: card, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2 });
 
   /* Score über denselben Weg, mit den Gewichten des Kontos */
   const gewichte = rk().scoreGewichte(profil && profil.ds);
-  const scoreBei = (j, knkP) => QA.score(j, { knkPct: knkP, leerPct: leerPct, mp: mp, marktwert: 0, gewichte: gewichte });
+  const scoreBei = (j, knkP) => QA.score(j, { knkPct: knkP, leerPct: leerPct, mp: mp, marktwert: card ? card.mw.med : 0, gewichte: gewichte });
   const sc = scoreBei(i, knkPct);
   if (!sc || sc.score == null) return { ok: false, art: 'quickcheck', hinweis: 'Der Rechenkern ist gerade nicht ladbar.' };
 
@@ -269,12 +323,14 @@ async function quickcheck_auswertung(ctx, args) {
       return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
 
   const S = rk().schwellenAus({ min_dscr: ipGet(ip, 'min_dscr'), max_ltv: ipGet(ip, 'max_ltv'), min_cashflow_vor_st: ipGet(ip, 'min_cashflow_vor_st') });
-  const pc = QA.prosCons(sc.kpi, { S: S, zielBmr: zielBmr, lageklasse: lk, mitte: null, card: null });
-  const D = QA.urteilDaten(sc, i, sc.kpi, { mw: null, mwGrund: null, zielBmr: zielBmr, kpCf0: kpCf0 });
+  const pc = QA.prosCons(sc.kpi, { S: S, zielBmr: zielBmr, lageklasse: lk, mitte: null, card: card });
+  const mwK = marktwertAusKarte(K.QcHeuristik, card);
+  const D = QA.urteilDaten(sc, i, sc.kpi, { mw: mwK.mw, mwGrund: mwK.mwGrund, zielBmr: zielBmr, kpCf0: kpCf0 });
   const u = QA.urteil(D, pc.cons);
-  const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: null, modernisierung: modern, rnd: null, zielBmr: zielBmr, S: S, mp: mp });
+  const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: card ? card.mw : null, modernisierung: modern, rnd: card ? card.rnd || null : null, zielBmr: zielBmr, S: S, mp: mp });
 
-  return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K });
+  return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
+    bestand: !!(opt && opt.bestand) });
 }
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
@@ -335,6 +391,12 @@ function ergebnisBauen(x) {
     hinweis: 'Quick-Check wie in der App (dieselben Kerne: js/qc-auswertung.js mit Score, Mietkette, Urteil). Nichts gespeichert. '
       + 'Stufe und Urteil wörtlich übernehmen, die Annahmen nennen. Fehlt etwas (entfaellt), sag es so.'
   };
+  /* v6130 · Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne, Urteil und Offerte aus genau dieser Auswertung (mcp/offerte.js) */
+  erg.verhandlung = require('./offerte').verhandlung({ kp: kp, u: x.u, B: B, kpi: k, i: i, zielBmr: zielBmr, lk: lk, zustand: zustand,
+    sanierung: zahl(a.sanierung) || 0, bestand: x.bestand, mpi: x.card ? { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high } : null });
+  if (x.card) erg.marktpreisindikation = { spanne: { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high },
+    angebotsabschlag_pct: x.card.abschlag ? x.card.abschlag.pct : null, marktwert_im_urteil: x.mwK ? x.mwK.mw : null, abschlag_grund: x.mwK ? x.mwK.mwGrund : null,
+    marktmiete_monat: x.card.mm ? x.card.mm.med : null };
   erg.so_sagen = soSagen(erg);
   return erg;
 }
@@ -345,6 +407,7 @@ function soSagen(e) {
   let t = 'Quick-Check: Score ' + Math.round(s.score) + ', ' + (s.stufe ? s.stufe.wort : s.label) + '. ' + s.ueberschrift + '. '
     + 'Bruttorendite ' + String(k.bruttorendite_pct).replace('.', ',') + ' Prozent, Cashflow ' + (k.cashflow_monat < 0 ? 'minus ' : '') + Math.abs(k.cashflow_monat).toLocaleString('de-DE') + ' Euro im Monat.';
   if (greift && greift.betrag < k.kaufpreis) t += ' Zielkaufpreis ' + Math.round(greift.betrag).toLocaleString('de-DE') + ' Euro.';
+  if (e.verhandlung && e.verhandlung.offerte) t += ' Ich schlage eine Offerte über ' + Math.round(e.verhandlung.offerte.preis).toLocaleString('de-DE') + ' Euro vor.';   /* v6130 */
   try { return require('./soSagen').sprechbar(t); } catch (e2) { return t; }
 }
 
@@ -375,6 +438,10 @@ function markdown(e) {
     ['Cashflow vor Steuern', eu(k.cashflow_monat) + ' im Monat, ' + eu(k.cashflow_jahr) + ' im Jahr'], ['Kapitaldienst', eu(k.kapitaldienst_jahr) + ' im Jahr'],
     ['DSCR', k.dscr == null ? 'entfällt' : String(k.dscr).replace('.', ',')], ['Beleihung (LTV)', pc(k.ltv_pct)]]) + '\n\n';
   t += _tab(['Teilscore', 'Punkte', 'Gewicht'], e.teilscores.map((x) => [x.name, x.punkte == null ? 'entfällt' : x.punkte, x.gewicht + ' %'])) + '\n\n';
+  const v = e.verhandlung;   /* v6130 */
+  if (v && v.offerte) t += '**Kaufpreisofferte: ' + eu(v.offerte.preis) + '** (' + eu(v.offerte.nachlass_eur) + ' unter dem Angebot)\n'
+    + v.offerte.begruendung.map((x) => '- ' + x).join('\n') + '\n\n**Schreiben an den Makler (Entwurf, unverbindlich)**\n\n' + v.offerte.text + '\n\n';
+  else if (v && v.offerte_grund) t += '**Offerte:** ' + v.offerte_grund + '\n\n';
   if (e.annahmen.length) t += '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') + '\n\n';
   if (e.entfaellt.length) t += '**Nicht in dieser Auswertung**\n' + e.entfaellt.map((x) => '- ' + x).join('\n');
   return t.trim();
@@ -389,7 +456,8 @@ const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
   zielkaufpreis: { type: ['object', 'null'] }, miete: { type: ['object', 'null'] }, mietpotenzial: { type: ['object', 'null'] },
   dafuer: { type: 'array', items: { type: 'string' } }, dagegen: { type: 'array', items: { type: 'string' } },
   kennzahlen: { type: 'object' }, teilscores: { type: 'array' }, eingaben: { type: 'object' }, annahmen: { type: 'array', items: { type: 'string' } },
-  entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S
+  entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S,
+  verhandlung: { type: ['object', 'null'] }, marktpreisindikation: { type: ['object', 'null'] }   /* v6130 */
 } };
 
 const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,
@@ -397,7 +465,8 @@ const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck
     + '(Preis gegen Marktspanne, Zustand und Modernisierung, Rendite gegen das Ziel der Lageklasse, Finanzierung trägt sich), Zielkaufpreis mit der '
     + 'Grenze, die greift, angesetzte Miete mit Mietspiegel, Kappung und Mietpreisbremse, Mietpotenzial, Dafür und Dagegen, Kennzahlen, Teilscores, '
     + 'Annahmen. Dieselben Kerne wie die App. Pflicht wie im Quick-Check: Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ, Ort, Hausgeld und nicht umlagefähiger '
-    + 'Anteil, fehlt etwas, kommt eine Rückfrage. Zustand keine_angabe: Zustand und Modernisierung entfallen. Nichts wird gespeichert, mit geänderten Annahmen erneut aufrufen.',
+    + 'Anteil, fehlt etwas, kommt eine Rückfrage. Zustand keine_angabe: Zustand und Modernisierung entfallen. Nichts wird gespeichert, mit geänderten Annahmen erneut aufrufen. '
+    + 'verhandlung trägt Urteil, Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne und, wenn der Kern verhandeln lässt, eine Kaufpreisofferte mit Schreiben an den Makler.',
   parameter: PARAMETER, ausgabe: AUSGABE };
 
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot Quick-Check', mimeType: 'text/html;profile=mcp-app',
@@ -405,4 +474,5 @@ const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot
 let _html = null;
 function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
 
-module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER };
+module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
+  karteAusBericht, marktwertAusKarte, ARTEN };

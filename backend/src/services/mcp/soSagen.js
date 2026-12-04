@@ -76,6 +76,11 @@ function _frage(f) {
   return sprechbar(String(f || '').replace(/Antworte\s*\*?Ja\*?\s*oder\s*\*?Nein\*?\.?/gi, '').replace(/^Bestätigung:\s*/i, ''));
 }
 
+/* v6130 · Rückfragen des Quick-Checks als kurzes Wort */
+const FELD_WORT = { kaufpreis: 'der Kaufpreis', nettokaltmiete_monat: 'die Nettokaltmiete', wohnflaeche: 'die Wohnfläche', plz: 'die PLZ', ort: 'der Ort',
+  hausgeld_monat: 'das Hausgeld', nicht_umlagefaehig_prozent: 'der nicht umlagefähige Anteil des Hausgelds', zins: 'der Zins', tilgung: 'die Tilgung', objart: 'die Objektart', wfl: 'die Wohnfläche' };
+function _feldWort(f) { return FELD_WORT[f.feld] || f.wort; }
+
 /* ── je Werkzeug ── */
 const BILDEN = {
   objekte_liste(e) {
@@ -218,13 +223,17 @@ const BILDEN = {
     if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 2) : null;
     const k = e.eckdaten || {}, q = e.quickcheck || {};
     const s1 = 'Das Exposé ' + (k.adresse ? 'für ' + k.adresse + ' ' : '') + 'ist eingelesen' + (e.datei && e.datei.ablage === 'abgelegt' ? ' und im Ordner Akquise abgelegt' : '');
-    const s2 = q.gerechnet
-      ? (q.score != null ? 'Der Quick-Check ergibt einen Deal-Score von ' + q.score + (q.stufe ? ', Stufe ' + _stufe(q.stufe) : '') : 'Der Quick-Check ist gerechnet, für den Deal-Score fehlen noch Angaben')
-        + (_zahl(q.bruttorendite_pct) != null ? ', Bruttomietrendite ' + _komma(q.bruttorendite_pct, 2) + ' Prozent' : '')
-      : (e.fehlende_angaben && e.fehlende_angaben.length ? 'Für den Quick-Check fehlt ' + e.fehlende_angaben.slice(0, 2).map((f) => f.wort).join(' und ') : null);
+    /* v6130 · „Score 41, Solide. Zielkaufpreis 228.000 Euro, also 17.000 Euro unter dem Angebot. Ich schlage eine Offerte über 228.000 Euro vor.“
+       Gebildet aus urteil, zielkaufpreis, verhandlungsspanne und offerte des Ergebnisses (mcp/offerte.js satz) */
+    let s2 = null;
+    if (q.gerechnet) {
+      s2 = require('./offerte').satz({ urteil: e.urteil, zielkaufpreis: e.zielkaufpreis, verhandlungsspanne: e.verhandlungsspanne, offerte: e.offerte }, q.score, _stufe(q.stufe));
+      if (e.urteil && e.urteil.wort && !e.offerte && e.urteil.verdict !== 'PASS' && e.urteil.verdict !== 'HALTEN') s2 = s2 + ' ' + e.urteil.wort + '.';
+    } else if (e.gesamturteil && e.gesamturteil.verdict === 'HALTEN') s2 = 'Das Objekt ist bei dir im Bestand, keine Offerte';
+    else if (e.fehlende_angaben && e.fehlende_angaben.length) s2 = 'Für den Quick-Check fehlt noch ' + e.fehlende_angaben.slice(0, 2).map((f) => _feldWort(f)).join(' und ');
     const s3 = e.dublette && e.dublette.objekte && e.dublette.objekte.length
       ? 'Die Anschrift gibt es schon als Objekt' + (e.dublette.objekte[0].objektnummer ? ' ' + e.dublette.objekte[0].objektnummer : '')
-      : (e.bestaetigung_noetig && e.frage ? _frage(e.frage) : 'Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?');
+      : (e.bestaetigung_noetig && e.frage ? _frage(e.frage) : (e.offerte ? 'Soll ich die Offerte als Mail an den Makler vorbereiten oder es als Objekt anlegen?' : (e.marktpreisindikation && e.marktpreisindikation.spanne ? 'Soll ich es als Objekt anlegen?' : 'Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?')));
     return _saetze([s1, s2, s3]);
   },
   akquise_anlegen(e) {

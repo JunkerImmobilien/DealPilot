@@ -4830,5 +4830,5 @@ function fuerModell() {
 function finde(name) { return WERKZEUGE.find((w) => w.name === name) || null; }
 
 module.exports = { WERKZEUGE, fuerModell, finde,
-  _marktpreisIndikation,
+  _marktpreisIndikation, _freiAus,   /* v6130 · Pflichtangaben der Marktpreisindikation ohne Objekt (mcp/akquise.js) */
   objektSteckbrief, unterschiedeSetzen, kandidatenListe, HINWEIS_RUECKFRAGE, _berichtZahlen };   /* v5950 */   /* v3289 · Flow Investor (flowBerechnung.js) liest dieselbe Indikation wie der Bot */
