@@ -73,8 +73,6 @@
       + (opt.ohneLink ? '' : '<a href="#" data-ab-verwalten style="color:inherit;text-decoration:underline;font-size:12px">verwalten</a>') + '</div>';
   }
   document.addEventListener('click', function (ev) {
-    var ex = ev.target && ev.target.closest ? ev.target.closest('[data-ab-explorer]') : null;
-    if (ex) { ev.preventDefault(); try { if (typeof window.closeSettings === 'function') window.closeSettings(); } catch (e) {} try { window.DpAblageExplorer.oeffnen(); } catch (e) {} return; }   /* start-wahl-2 */
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-ab-verwalten]') : null; if (!a) return;
     ev.preventDefault();
     /* start-wahl-2 · mit offenem Objekt in das Ablage-Fenster mit Ordnerverwaltung (ablage-explorer.js), nicht in die Einstellungen */
@@ -97,6 +95,14 @@
       })();
     }
   });
+
+  /* start-wahl-2b · Knopf in Einstellungen › Dokumente: das Einstellungsfenster hält Klicks in der Blasenphase an, deshalb Capture */
+  document.addEventListener('click', function (ev) {
+    var ex = ev.target && ev.target.closest ? ev.target.closest('[data-ab-explorer]') : null; if (!ex) return;
+    ev.preventDefault();
+    try { if (typeof window.closeSettings === 'function') window.closeSettings(); } catch (e) {}
+    try { if (window.DpAblageExplorer) window.DpAblageExplorer.oeffnen(); } catch (e) {}
+  }, true);
 
   /** Speicherstand, einmal je Sitzung geholt (neu = true holt frisch) */
   function stand(neu) {
