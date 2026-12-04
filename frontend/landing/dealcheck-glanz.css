@@ -36,6 +36,12 @@
   #dealcheck .eg-karte.gl-neig{transform:rotateY(var(--gl-ry,0deg)) rotateX(var(--gl-rx,0deg));transition:transform .18s ease-out}
 }
 #dealcheck .eg-karte.gl-ergebnis{position:relative;transform-style:flat}
+/* dcbild2 · Flimmern an „Eingaben ändern“ (Marcel 06.12.2026): Die gedrehte Karte und ihre Rückseite liegen in derselben Ebene
+   (rotateY 180 in rotateY 180). Bei geneigter Karte traf der Treffertest dann oft die Karte statt des Knopfs: gemessen 24 von 35
+   Punkten auf „Eingaben ändern“, der Rest auf #dkKarte (Zeiger wechselt, Klick ohne Wirkung). Die Karte selbst nimmt deshalb
+   keine Zeigerereignisse, nur ihre sichtbare Rückseite (35 von 35). */
+#dealcheck .dk-karte.gedreht{pointer-events:none}
+#dealcheck .dk-karte.gedreht>.dk-hinten{pointer-events:auto}
 
 /* ── Score glänzend ─────────────────────────────────────────────────── */
 #dealcheck .dk-hinten .dk-ring-z b,#dealcheck .eg-dial b{
