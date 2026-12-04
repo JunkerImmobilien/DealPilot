@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Quick-Check</title>
+<!-- v6090 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für quickcheck_auswertung, der Ergebnisseite des
+     Quick-Checks nachempfunden: Ersteinschätzung mit Score-Ring, Prüfsteine (Marktspanne als Balken), Zielkaufpreis, angesetzte
+     Miete, Mietpotenzial, Dafür und Dagegen, Kennzahlen, Teilscores, Cashflow im Jahr, Abschlusskarte mit dem Urteil.
+     Volle Breite, ab 640 px mehrspaltig. „Annahmen ändern“ als Eingabemaske mit allen Feldern des Quick-Checks, Kacheln und
+     Diagramme per Klick groß (schließen mit × oder Esc). Keine externen Skripte, Schriften oder Bilder. Daten kommen nur über
+     postMessage vom Host (ui/notifications/tool-result), Texte werden nie als HTML eingesetzt (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--gelb:#C9A84C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--blau:#3d6fa8;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;max-width:none;margin:0;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);margin-bottom:12px;flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.marke .rechts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px 16px;box-shadow:var(--schatten);min-width:0;position:relative}
+.karte>.kk{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.karte>.kk .lab{flex:1}
+.zoom{border:1px solid var(--rand);background:var(--fl2);color:var(--tx2);border-radius:8px;width:28px;height:28px;padding:0;font:600 14px Inter,sans-serif;cursor:pointer;line-height:1}
+.zoom:hover{color:var(--tx)}
+.raster{display:grid;gap:12px;grid-template-columns:1fr;margin-top:12px}
+@media (min-width:640px){.raster{grid-template-columns:repeat(2,minmax(0,1fr))}.breit{grid-column:1/-1}}
+@media (min-width:1080px){.raster{grid-template-columns:repeat(3,minmax(0,1fr))}.zwei{grid-column:span 2}}
+/* Ersteinschätzung */
+.urteil{display:grid;grid-template-columns:auto 1fr auto;gap:6px 18px;align-items:center;border-left:5px solid var(--gruen)}
+.urteil.gelb{border-left-color:var(--gold)}.urteil.rot{border-left-color:var(--rot)}
+.urteil h1{font-size:21px;line-height:1.25;margin:3px 0 4px}
+.urteil p{margin:0;color:var(--tx2);font-size:13.5px}
+.lage{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+.seg{display:inline-flex;border:1px solid var(--rand);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;font:600 12px "Space Grotesk",sans-serif;padding:5px 11px;border-radius:7px;cursor:pointer;color:var(--tx)}
+.seg button.on{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505}
+.lage small{font-size:11px;color:var(--tx2)}
+@media (max-width:639px){.urteil{grid-template-columns:auto 1fr}.lage{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--rand)}}
+/* Prüfsteine */
+.pz{display:grid;grid-template-columns:12px 1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--rand);align-items:baseline}
+.pz:first-of-type{border-top:0;padding-top:2px}
+.dot{width:11px;height:11px;border-radius:50%;border:2px solid #B5AEA3;align-self:center}
+.dot.gruen{background:var(--gruen);border:0}.dot.gelb{background:var(--gold);border:0}.dot.rot{background:var(--rot);border:0}
+.pz b{font:600 14px/1.3 "Space Grotesk",sans-serif}
+.pz .w{font:600 14px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.pz .w small{display:block;font:500 11px Inter,sans-serif;color:var(--tx2)}
+.pz .u{grid-column:2/-1;font-size:12.5px;color:var(--tx2)}
+.sp{position:relative;height:9px;margin:10px 6px 4px;border-radius:5px;background:var(--fl2)}
+.sp i{position:absolute;top:0;bottom:0;border-radius:5px;background:rgba(63,165,108,.35)}
+.sp em{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--tx2)}
+.sp s{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--fl);box-shadow:0 0 0 1px rgba(0,0,0,.2);background:var(--gruen)}
+.sp s.rot{background:var(--rot)}
+.spz{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);font-variant-numeric:tabular-nums}
+details.mehr summary{cursor:pointer;color:var(--gold-lo);font-size:12px}
+/* Zielkaufpreis */
+.ziel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.zk{border:1px solid var(--rand);border-radius:11px;padding:9px 12px;background:var(--fl2)}
+.zk.greift{border-color:var(--gold);background:var(--fl);box-shadow:0 0 0 1px var(--gold) inset}
+.zk .v{font:700 18px "Space Grotesk",sans-serif;margin:3px 0}
+.zk .u,.fuss{font-size:12px;color:var(--tx2)}
+.fuss{margin:8px 0 0}
+.zk2{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--rand);font-size:12.5px}
+.zk2 b{font:600 14px "Space Grotesk",sans-serif;white-space:nowrap}.zk2 small{grid-column:1/-1;color:var(--tx2)}
+/* Miete */
+.miete{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start}
+.miete .v{font:600 18px "Space Grotesk",sans-serif;text-align:right;white-space:nowrap}
+.miete .v small{display:block;font:500 12px Inter,sans-serif;color:var(--tx2)}
+.miete .fuss{grid-column:1/-1}
+/* Diagramme */
+.dia{width:100%;height:auto;display:block}
+.dia text{font:13px Inter,"Segoe UI",system-ui,sans-serif;fill:var(--tx2)}
+.dia text.v{font:600 16px "Space Grotesk",Inter,sans-serif;fill:var(--tx)}
+.ts{display:flex;flex-direction:column;gap:9px}
+.tsz{display:grid;grid-template-columns:minmax(110px,38%) 1fr 54px;gap:10px;align-items:center}
+.tsn{font:600 13px "Space Grotesk",Inter,sans-serif;line-height:1.2}.tsn small{display:block;font:400 11px Inter,sans-serif;color:var(--tx2)}
+.tsb{height:12px;border-radius:6px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden}.tsb b{display:block;height:100%;border-radius:6px}
+.tsw{font:700 15px "Space Grotesk",sans-serif;text-align:right}
+.ts.gross .tsn{font-size:16px}.ts.gross .tsb{height:18px}.ts.gross .tsw{font-size:20px}
+/* Kennzahlen */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kpi{background:var(--fl2);border:1px solid var(--rand);border-radius:11px;padding:8px 11px;min-width:0}
+.kpi .v{font:600 16px "Space Grotesk",Inter,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v.rot{color:var(--rot)}.kpi .v.gruen{color:var(--gruen)}
+/* Dafür / Dagegen */
+.pc{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.pc{grid-template-columns:1fr 1fr}}
+.pc ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.pc li{padding-left:18px;position:relative;font-size:13px}
+.pro li::before{content:"✓";position:absolute;left:0;color:var(--gruen);font-weight:700}
+.con li::before{content:"!";position:absolute;left:4px;color:var(--rot);font-weight:700}
+/* Abschluss */
+.schluss{border:1px solid var(--gold);background:linear-gradient(180deg,var(--fl),var(--fl2))}
+.schluss .kopf{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.schluss h2{font-size:19px;margin:2px 0}
+.schluss .preis{margin-left:auto;text-align:right}
+.schluss .preis .v{font:700 24px "Space Grotesk",sans-serif}
+.gruende{display:grid;grid-template-columns:1fr;gap:6px 18px;margin-top:10px}
+@media (min-width:640px){.gruende{grid-template-columns:1fr 1fr}}
+/* Annahmen */
+ul.l{margin:0;padding-left:18px}ul.l li{margin:3px 0;font-size:12.5px;color:var(--tx2)}
+button,.btn{font:600 13px Inter,system-ui,sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--rand);background:var(--fl);color:var(--tx)}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+button:disabled{opacity:.55;cursor:default}
+.knopfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.meldung{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--fl2);border:1px solid var(--rand);font-size:13px}
+.meldung.fehler{border-color:var(--rot)}
+.leer{padding:28px;text-align:center;color:var(--tx2)}
+/* Ebene: Großansicht und Eingabemaske */
+.ebene{position:fixed;inset:0;z-index:20;background:rgba(5,5,5,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}
+.ebene[hidden]{display:none}
+.ebene .fenster{background:var(--bg);border:1px solid var(--rand);border-radius:16px;width:min(1100px,100%);padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);position:relative}
+.ebene .fenster.gross{font-size:16px}
+.ebene .fenster.gross .dia{max-width:900px;margin:0 auto}
+.ebene .zu{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;font-size:18px;border-radius:10px}
+.ebene h2{font-size:17px;margin:0 40px 10px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px}
+.form fieldset{grid-column:1/-1;border:0;padding:0;margin:6px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 12px}
+.form legend{font:600 12px "Space Grotesk",Inter,sans-serif;color:var(--tx);padding:0 0 4px}
+.form label{font-size:11.5px;color:var(--tx2);display:flex;flex-direction:column;gap:3px}
+.feld{display:flex;align-items:center;border:1px solid var(--rand);border-radius:9px;background:var(--fl);overflow:hidden}
+.feld input,.feld select{font:14px Inter,system-ui,sans-serif;padding:8px 9px;border:0;background:transparent;color:var(--tx);width:100%;min-width:0;outline:none}
+.feld span{padding:0 9px;color:var(--tx2);font-size:12px;white-space:nowrap}
+.feld.fehlt{border-color:var(--rot);box-shadow:0 0 0 1px var(--rot)}
+.feld:focus-within{border-color:var(--gold)}
+.form .tipp{font-size:11px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="leer">DealPilot Quick-Check wird geladen …</div></div>
+<div class="ebene" id="ebene" hidden><div class="fenster" id="fenster" role="dialog" aria-modal="true"><button class="zu" id="zu" aria-label="Schließen">×</button><div id="inhalt"></div></div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eu(x) { return x == null || !isFinite(x) ? 'nicht gerechnet' : Math.round(x).toLocaleString('de-DE') + ' €'; }
+  function pc(x, st) { return x == null || !isFinite(x) ? 'nicht gerechnet' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: st == null ? 2 : st }) + ' %'; }
+  function zl(x, st) { return x == null || !isFinite(x) ? '' : Number(x).toLocaleString('de-DE', { maximumFractionDigits: st == null ? 2 : st }); }
+  var FARBE = { gruen: 'var(--gruen)', gelb: 'var(--gold)', rot: 'var(--rot)' };
+
+  /* ── Bausteine ── */
+  function ring(score, stufe) {
+    var r = 30, u = 2 * Math.PI * r, f = Math.max(0, Math.min(100, Number(score) || 0)) / 100;
+    var F = { top: 'var(--gruen)', green: 'var(--gruen)', gruen: 'var(--gruen)', gold: 'var(--gold)', red: 'var(--rot)', rot: 'var(--rot)' };
+    var fs = stufe && stufe.farbe ? String(stufe.farbe) : '';
+    var farbe = F[fs] || (/^#[0-9a-f]{3,8}$/i.test(fs) ? fs : 'var(--gold)');
+    return '<svg width="78" height="78" viewBox="0 0 78 78" role="img" aria-label="Score ' + esc(Math.round(score)) + '"><circle cx="39" cy="39" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="7"/>'
+      + '<circle cx="39" cy="39" r="' + r + '" fill="none" stroke="' + esc(farbe) + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (u * f).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 39 39)"/>'
+      + '<text x="39" y="45" text-anchor="middle" style="font:700 21px \'Space Grotesk\',Inter,sans-serif;fill:var(--tx)">' + esc(Math.round(score)) + '</text></svg>';
+  }
+  function karte(id, titel, inhalt, klasse, ohneZoom) {
+    return '<section class="karte ' + (klasse || '') + '" data-karte="' + id + '"><div class="kk"><span class="lab">' + esc(titel) + '</span>'
+      + (ohneZoom ? '' : '<button class="zoom" data-gross="' + id + '" aria-label="' + esc(titel) + ' groß anzeigen" title="Groß anzeigen">⤢</button>') + '</div>' + inhalt + '</section>';
+  }
+  function spanne(s) {
+    return '<div class="sp" role="img" aria-label="Kaufpreis ' + esc(eu(s.kaufpreis)) + ', Marktspanne ' + esc(eu(s.unten)) + ' bis ' + esc(eu(s.oben)) + '">'
+      + '<i style="left:' + s.pos_unten + '%;right:' + (100 - s.pos_oben) + '%"></i><em style="left:' + s.pos_mitte + '%"></em><s class="' + (s.ueber ? 'rot' : '') + '" style="left:' + s.pos_kaufpreis + '%"></s></div>'
+      + '<div class="spz"><span>' + esc(eu(s.unten)) + '</span><span>Mitte ' + esc(eu(s.mitte)) + '</span><span>' + esc(eu(s.oben)) + '</span></div>';
+  }
+  function pruefsteine(e) {
+    return e.pruefsteine.map(function (p) {
+      return '<div class="pz"><span class="dot ' + esc(p.ampel) + '"></span><b>' + esc(p.titel) + '</b><span class="w">' + esc(p.wert) + (p.unter ? '<small>' + esc(p.unter) + '</small>' : '') + '</span>'
+        + '<span class="u">' + esc(p.text) + (p.spanne ? spanne(p.spanne) : '') + (p.mehr ? '<details class="mehr"><summary>Annahme je Gewerk</summary>' + esc(p.mehr) + '</details>' : '') + '</span></div>';
+    }).join('');
+  }
+  function zielkp(z) {
+    if (!z) return '<div class="fuss">Kein Zielkaufpreis gerechnet.</div>';
+    return '<div class="ziel">' + z.karten.map(function (c) { return '<div class="zk' + (c.greift ? ' greift' : '') + '"><span class="lab">' + esc(c.titel) + '</span><div class="v">' + esc(c.wert) + '</div><span class="u">' + esc(c.unter) + '</span></div>'; }).join('') + '</div>'
+      + (z.zweite_stufe ? '<div class="zk2"><span>' + esc(z.zweite_stufe.titel) + '</span><b>' + esc(z.zweite_stufe.wert) + '</b><small>' + esc(z.zweite_stufe.unter) + '</small></div>' : '')
+      + '<p class="fuss">' + esc(z.hinweis) + '</p>';
+  }
+  function miete(m) {
+    if (!m) return '';
+    return '<div class="miete"><span>' + esc(m.text) + '</span><span class="v">' + esc(m.wert) + m.zeilen.map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') + '</span>'
+      + (m.potenzial_text ? '<p class="fuss" style="color:var(--tx)">' + esc(m.potenzial_text) + '</p>' : '')
+      + (m.recht.length ? '<p class="fuss">' + esc(m.recht.join(' · ')) + '.</p>' : '') + '</div>';
+  }
+  /* Säulen (Mietpotenzial) */
+  function saeulen(b, gross) {
+    var W = 520, H = gross ? 300 : 200, unten = 44, oben = 28, n = b.length, bw = Math.min(110, (W - 40) / n - 24), max = Math.max.apply(null, b.map(function (x) { return x.betrag; })) || 1;
+    var farbe = { ist: '#8A8272', soll: 'var(--blau)', markt: 'var(--gruen)' };
+    var s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mietpotenzial">';
+    b.forEach(function (x, i) {
+      var cx = 20 + (W - 40) / n * (i + .5), h = (H - unten - oben) * x.betrag / max, y = H - unten - h;
+      s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="6" fill="' + (farbe[x.art] || 'var(--gold)') + '"/>'
+        + '<text class="v" x="' + cx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" text-anchor="middle">' + esc(x.wert) + (x.plus ? ' ' + esc(x.plus) : '') + '</text>'
+        + '<text x="' + cx.toFixed(1) + '" y="' + (H - unten + 18) + '" text-anchor="middle">' + esc(x.titel) + '</text>';
+    });
+    return s + '</svg>';
+  }
+  /* Waagrechte Balken (Teilscores), als HTML, damit die Schrift bei jeder Breite lesbar bleibt */
+  function teilscores(t, gross) {
+    return '<div class="ts' + (gross ? ' gross' : '') + '">' + t.map(function (x) {
+      var p = x.punkte == null ? 0 : x.punkte, f = x.punkte == null ? 'var(--rand)' : p >= 70 ? 'var(--gruen)' : p >= 50 ? 'var(--gold)' : 'var(--rot)';
+      return '<div class="tsz"><div class="tsn">' + esc(x.name) + '<small>Gewicht ' + esc(x.gewicht) + ' %</small></div><div class="tsb"><b style="width:' + Math.max(0, Math.min(100, p)) + '%;background:' + f + '"></b></div><div class="tsw">' + (x.punkte == null ? 'entfällt' : esc(x.punkte)) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  /* Cashflow im Jahr: Miete, abzüglich Leerstand, nicht umlagefähiger Kosten und Kapitaldienst */
+  function cashflowJahr(c, gross) {
+    if (!c) return '<div class="fuss">Nicht gerechnet.</div>';
+    var teile = [['Miete', c.miete], ['Leerstand', c.leerstand], ['Kosten', c.nicht_umlagefaehig], ['Kapitaldienst', c.kapitaldienst]].filter(function (x) { return x[1] != null && x[1] !== 0; });
+    var W = 520, H = gross ? 300 : 210, unten = 40, oben = 24, n = teile.length + 1, sw = (W - 40) / n, max = Math.max(c.miete || 0, Math.abs(c.cashflow || 0)) || 1;
+    var y0 = function (v) { return oben + (H - unten - oben) * (1 - v / max); };
+    var basis = H - unten, lauf = 0, s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cashflow im Jahr">';
+    s += '<line x1="10" x2="' + (W - 10) + '" y1="' + basis + '" y2="' + basis + '" stroke="var(--rand)"/>';
+    var skala = (H - unten - oben) / max;
+    teile.forEach(function (x, i) {
+      var cx = 20 + sw * (i + .5), von = lauf, bis = lauf + x[1]; lauf = bis;
+      var yA = basis - Math.max(von, bis) * skala, h = Math.abs(x[1]) * skala;
+      s += '<rect x="' + (cx - sw * .32).toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="4" fill="' + (x[1] >= 0 ? 'var(--gruen)' : 'var(--rot)') + '" opacity="' + (i === 0 ? 1 : .8) + '"/>'
+        + '<text class="v" x="' + cx.toFixed(1) + '" y="' + (yA - 6).toFixed(1) + '" text-anchor="middle">' + esc((x[1] > 0 ? '' : '') + Math.round(x[1]).toLocaleString('de-DE')) + '</text>'
+        + '<text x="' + cx.toFixed(1) + '" y="' + (basis + 16) + '" text-anchor="middle">' + esc(x[0]) + '</text>';
+    });
+    var cf = c.cashflow || 0, cx2 = 20 + sw * (n - .5), yC = cf >= 0 ? basis - cf * skala : basis, hC = Math.abs(cf) * skala;
+    s += '<rect x="' + (cx2 - sw * .32).toFixed(1) + '" y="' + yC.toFixed(1) + '" width="' + (sw * .64).toFixed(1) + '" height="' + Math.max(1, Math.min(hC, unten - 4 + (cf >= 0 ? hC : 0))).toFixed(1) + '" rx="4" fill="' + (cf >= 0 ? 'var(--gruen)' : 'var(--rot)') + '"/>'
+      + '<text class="v" x="' + cx2.toFixed(1) + '" y="' + (cf >= 0 ? yC - 6 : basis - 6).toFixed(1) + '" text-anchor="middle">' + esc(Math.round(cf).toLocaleString('de-DE') + ' €') + '</text>'
+      + '<text x="' + cx2.toFixed(1) + '" y="' + (basis + 16) + '" text-anchor="middle" style="font-weight:600;fill:var(--tx)">Cashflow</text>';
+    return s + '</svg>' + '<p class="fuss">Kosten: nicht umlagefähige Bewirtschaftung. Erstes Jahr vor Steuern, wie im Quick-Check. Ein Verlauf über die Jahre wird im Quick-Check nicht gerechnet.</p>';
+  }
+  function kennzahlen(k) {
+    var cf = k.cashflow_monat;
+    var z = [['Kaufpreis', eu(k.kaufpreis)], ['Kaufnebenkosten', pc(k.kaufnebenkosten_pct) + ' · ' + eu(k.kaufnebenkosten_eur)], ['Gesamtinvestition', eu(k.gesamtinvestition)],
+      ['Eigenkapital', eu(k.eigenkapital)], ['Darlehen', eu(k.darlehen)], ['Bruttorendite', pc(k.bruttorendite_pct, 1)], ['Nettorendite', pc(k.nettorendite_pct, 1)],
+      ['Kaufpreisfaktor', zl(k.kaufpreisfaktor, 1)], ['Cashflow im Monat', eu(cf), cf < 0 ? 'rot' : 'gruen'], ['Cashflow im Jahr', eu(k.cashflow_jahr), k.cashflow_jahr < 0 ? 'rot' : 'gruen'],
+      ['Kapitaldienst im Jahr', eu(k.kapitaldienst_jahr)], ['DSCR', k.dscr == null ? 'entfällt' : zl(k.dscr, 2)], ['Beleihung (LTV)', pc(k.ltv_pct, 0)], ['Eigenkapitalrendite', pc(k.eigenkapitalrendite_pct, 1)]];
+    return '<div class="kpis">' + z.map(function (x) { return '<div class="kpi"><div class="lab">' + esc(x[0]) + '</div><div class="v ' + (x[2] || '') + '">' + esc(x[1]) + '</div></div>'; }).join('') + '</div>';
+  }
+
+  /* ── Hauptansicht ── */
+  var GROSS = {};
+  function zeigen(e) {
+    if (!e || typeof e !== 'object') return;
+    stand.e = e;
+    var app = document.getElementById('app');
+    if (e.ok === false && e.rueckfrage) { app.innerHTML = kopfzeile(e) + '<div class="karte"><div class="lab">Angaben fehlen</div><p>' + esc((e.fragen || []).join(' ')) + '</p>'
+      + '<p class="fuss">' + esc('Ohne diese Angaben rechnet der Quick-Check nicht. Trag sie ein, dann geht es weiter.') + '</p><div class="knopfe"><button class="p" data-maske="1">Angaben eintragen</button></div></div>'; melden(); return maske(e.fehlt || []); }
+    if (e.ok === false || e.art !== 'quickcheck') { app.innerHTML = kopfzeile(e) + '<div class="meldung fehler">' + esc(e.hinweis || 'Keine Auswertung.') + '</div>'; melden(); return; }
+    var s = e.ersteinschaetzung, k = e.kennzahlen;
+    GROSS = {
+      pruef: ['Prüfsteine', function () { return pruefsteine(e); }],
+      ziel: ['Zielkaufpreis · was der Preis sein müsste', function () { return zielkp(e.zielkaufpreis); }],
+      miete: ['Angesetzte Miete', function () { return miete(e.miete); }],
+      pot: ['Mietpotenzial', function (g) { return e.mietpotenzial ? saeulen(e.mietpotenzial.balken, g) + '<p class="fuss" style="color:var(--tx)">' + esc(e.mietpotenzial.text) + '</p><p class="fuss">' + esc(e.mietpotenzial.hinweis) + '</p>' : ''; }],
+      teil: ['Teilscores · ' + Math.round(s.score) + ' Punkte', function (g) { return teilscores(e.teilscores, g) + (s.deckel ? '<p class="fuss">Grenze: ' + esc(s.deckel) + '</p>' : ''); }],
+      cf: ['Cashflow im Jahr', function (g) { return cashflowJahr(k.cashflow_teile_jahr, g); }],
+      kpi: ['Kennzahlen', function () { return kennzahlen(k); }],
+      pc: ['Dafür und dagegen', function () { return dafuerDagegen(e); }]
+    };
+    var lk = s.lageklasse;
+    var h = kopfzeile(e)
+      + '<section class="karte urteil ' + esc(s.ampel) + '">' + ring(s.score, s.stufe)
+      + '<div><span class="lab">Ersteinschätzung · ' + esc(s.stufe ? s.stufe.versal : s.label) + '</span><h1>' + esc(s.ueberschrift) + '</h1><p>' + esc(s.begruendung) + '</p></div>'
+      + '<div class="lage"><span class="lab">Lageklasse</span><div class="seg" role="group" aria-label="Lageklasse">' + ['A', 'B', 'C'].map(function (x) { return '<button type="button" data-lage="' + x + '" class="' + (x === lk ? 'on' : '') + '">' + x + '</button>'; }).join('') + '</div><small>' + esc(s.ziel_text || '') + '</small></div></section>'
+      + '<div class="raster">'
+      + karte('pruef', 'Prüfsteine', GROSS.pruef[1](), 'zwei')
+      + karte('teil', GROSS.teil[0], GROSS.teil[1](false))
+      + karte('ziel', GROSS.ziel[0], GROSS.ziel[1](), 'zwei')
+      + karte('cf', 'Cashflow im Jahr', GROSS.cf[1](false))
+      + karte('miete', 'Angesetzte Miete', GROSS.miete[1](), e.mietpotenzial ? '' : 'zwei')
+      + (e.mietpotenzial ? karte('pot', 'Mietpotenzial', GROSS.pot[1](false)) : '')
+      + karte('pc', 'Dafür und dagegen', GROSS.pc[1](), e.mietpotenzial ? '' : '')
+      + karte('kpi', 'Kennzahlen', GROSS.kpi[1](), 'breit')
+      + karte('ann', 'Annahmen', annahmen(e), 'breit', true)
+      + '</div>'
+      + schluss(e)
+      + '<div id="aktion"></div>';
+    app.innerHTML = h;
+    melden();
+  }
+  function kopfzeile(e) {
+    var ein = (e && e.eingaben) || {};
+    var titel = [ein.objektart, ein.wohnflaeche ? zl(ein.wohnflaeche) + ' m²' : '', [ein.plz, ein.ort].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+    return '<div class="marke"><i></i>DealPilot Quick-Check' + (titel ? ' · ' + esc(titel) : '') + '<span class="rechts">'
+      + '<button data-maske="1">Annahmen ändern</button>' + (e && e.ok ? '<button class="p" data-uebernehmen="1">Als Objekt übernehmen</button>' : '') + '</span></div>';
+  }
+  function dafuerDagegen(e) {
+    return '<div class="pc"><div class="pro"><span class="lab" style="color:var(--gruen)">Dafür</span><ul>' + (e.dafuer.length ? e.dafuer.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>keine</li>') + '</ul></div>'
+      + '<div class="con"><span class="lab" style="color:var(--rot)">Dagegen</span><ul>' + (e.dagegen.length ? e.dagegen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>Keine kritischen Punkte</li>') + '</ul></div></div>';
+  }
+  function annahmen(e) {
+    return (e.annahmen.length ? '<ul class="l">' + e.annahmen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="fuss">Alle Werte sind deine Angaben.</div>')
+      + (e.entfaellt && e.entfaellt.length ? '<div class="lab" style="margin-top:10px">Nicht in dieser Auswertung</div><ul class="l">' + e.entfaellt.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="knopfe"><button class="p" data-maske="1">Annahmen ändern</button></div>';
+  }
+  function schluss(e) {
+    var s = e.ersteinschaetzung, z = e.zielkaufpreis, g = z ? z.karten.filter(function (c) { return c.greift; })[0] : null;
+    var kp = e.kennzahlen.kaufpreis;
+    return '<section class="karte schluss" style="margin-top:12px"><div class="kopf">' + ring(s.score, s.stufe)
+      + '<div style="min-width:0;flex:1"><span class="lab">Urteil · ' + esc(s.stufe ? s.stufe.versal : s.label) + '</span><h2>' + esc(s.ueberschrift) + '</h2>'
+      + '<div style="color:var(--tx2);font-size:13px">' + esc(s.begruendung) + '</div></div>'
+      + (g ? '<div class="preis"><span class="lab">Zielkaufpreis</span><div class="v">' + esc(g.wert) + '</div><div class="fuss" style="margin:0">' + esc(g.betrag < kp ? 'statt ' + eu(kp) + ', ' + g.titel : 'Kaufpreis erfüllt die Grenzen') + '</div></div>' : '')
+      + '</div><div class="gruende">' + dafuerDagegen(e).replace('class="pc"', 'class="pc" style="grid-column:1/-1"') + '</div>'
+      + '<div class="knopfe"><button class="p" data-uebernehmen="1">Als Objekt übernehmen</button><button data-maske="1">Annahmen ändern</button></div></section>';
+  }
+
+  /* ── Großansicht ── */
+  var ebene = document.getElementById('ebene'), inhalt = document.getElementById('inhalt'), fenster = document.getElementById('fenster');
+  function auf(html, gross) { inhalt.innerHTML = html; fenster.className = 'fenster' + (gross ? ' gross' : ''); ebene.hidden = false; anfrage('ui/request-display-mode', { mode: 'fullscreen' }).catch(function () {}); melden(); var f = inhalt.querySelector('input,select'); if (f) f.focus(); else document.getElementById('zu').focus(); }
+  function zu() { ebene.hidden = true; inhalt.innerHTML = ''; anfrage('ui/request-display-mode', { mode: 'inline' }).catch(function () {}); melden(); }
+  document.getElementById('zu').addEventListener('click', zu);
+  ebene.addEventListener('click', function (ev) { if (ev.target === ebene && !inhalt.querySelector('form')) zu(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !ebene.hidden) zu(); });
+
+  /* ── Eingabemaske: alle Eingaben des Quick-Checks mit Einheiten und Grenzen ── */
+  var FELDER = [
+    ['Objekt', [['kaufpreis', 'Kaufpreis', '€', 1000, 100000000, 1000], ['nettokaltmiete_monat', 'Nettokaltmiete im Monat', '€', 1, 1000000, 10], ['wohnflaeche', 'Wohnfläche', 'm²', 5, 100000, 1],
+      ['plz', 'PLZ', '', null, null, null, 'text'], ['ort', 'Ort', '', null, null, null, 'text'], ['strasse', 'Straße', '', null, null, null, 'text'], ['hausnummer', 'Hausnummer', '', null, null, null, 'text'],
+      ['objektart', 'Objektart', '', null, null, null, ['', 'ETW', 'EFH', 'ZFH', 'MFH', 'DHH', 'RH', 'Gewerbe']], ['baujahr', 'Baujahr', '', 1800, 2035, 1], ['einheiten', 'Wohnungen', 'Stück', 1, 500, 1],
+      ['zustand', 'Zustand', '', null, null, null, [['keine_angabe', 'keine Angabe'], ['gut', 'gut'], ['normal', 'mittel'], ['stark_sanierungsbeduerftig', 'stark sanierungsbedürftig']]],
+      ['lageklasse', 'Lageklasse', '', null, null, null, [['', 'ohne'], ['A', 'A'], ['B', 'B'], ['C', 'C']]], ['sanierung', 'Sanierung', '€', 0, 10000000, 500]]],
+    ['Miete einzeln (optional)', [['miete_stellplatz_monat', 'Stellplatz im Monat', '€', 0, 10000, 5], ['miete_kueche_monat', 'Küche im Monat', '€', 0, 10000, 5], ['miete_sonstiges_monat', 'Sonstiges im Monat', '€', 0, 100000, 5]]],
+    ['Bewirtschaftung', [['hausgeld_monat', 'Hausgeld bzw. Bewirtschaftung im Monat', '€', 1, 100000, 5], ['nicht_umlagefaehig_prozent', 'davon nicht umlagefähig', '%', 0, 100, .1], ['leerstand_prozent', 'Leerstand', '% der Miete', 0, 30, .5]]],
+    ['Finanzierung', [['beleihung', 'Beleihung', '', null, null, null, [['100', '100 % vom Kaufpreis'], ['voll', '100 % und Nebenkosten'], ['95', '95 %'], ['90', '90 %'], ['85', '85 %'], ['80', '80 %']]],
+      ['eigenkapital', 'oder Eigenkapital', '€', 0, 100000000, 1000], ['zins', 'Zins', '% p.a.', .1, 15, .01], ['tilgung', 'Tilgung', '% p.a.', 0, 10, .1],
+      ['kaufnebenkosten_prozent', 'Kaufnebenkosten', '%', 0, 20, .01], ['makler_prozent', 'davon Makler', '%', 0, 15, .01]]]
+  ];
+  function maske(fehlt) {
+    var e = stand.e || {}, ein = e.eingaben || {}, eig = e.eigene || null, fl = fehlt || [];
+    var h = '<h2>Annahmen ändern</h2><form id="maske" novalidate class="form">';
+    FELDER.forEach(function (g) {
+      h += '<fieldset><legend>' + esc(g[0]) + '</legend>';
+      g[1].forEach(function (f) {
+        var name = f[0], wert = ein[name], eigen = !eig || eig.indexOf(name) >= 0;
+        var v = wert == null ? '' : String(wert), platz = '';
+        if (!eigen && wert != null) { platz = 'automatisch ' + (typeof wert === 'number' ? Number(wert).toLocaleString('de-DE') : wert); v = ''; }
+        var cls = 'feld' + (fl.indexOf(name) >= 0 ? ' fehlt' : '');
+        if (Array.isArray(f[6])) {
+          h += '<label>' + esc(f[1]) + '<span class="' + cls + '"><select data-f="' + name + '">' + f[6].map(function (o) { var w = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : (o || 'keine Angabe');
+            var an = String(wert == null ? (name === 'beleihung' ? '100' : name === 'zustand' ? 'keine_angabe' : '') : wert) === w; return '<option value="' + esc(w) + '"' + (an ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></span></label>';
+        } else {
+          var text = f[6] === 'text';
+          h += '<label>' + esc(f[1]) + '<span class="' + cls + '"><input data-f="' + name + '" ' + (text ? 'type="text"' : 'type="number" inputmode="decimal"' + (f[3] != null ? ' min="' + f[3] + '"' : '') + (f[4] != null ? ' max="' + f[4] + '"' : '') + (f[5] != null ? ' step="' + f[5] + '"' : ''))
+            + ' value="' + esc(v) + '" placeholder="' + esc(platz) + '">' + (f[2] ? '<span>' + esc(f[2]) + '</span>' : '') + '</span></label>';
+        }
+      });
+      h += '</fieldset>';
+    });
+    h += '<p class="tipp" style="grid-column:1/-1">Leere Felder rechnet DealPilot wie der Quick-Check (Einstellungen, Grunderwerbsteuer nach PLZ, Marktzins für die Beleihung). Zinsbindung, Mietsteigerung und Wertsteigerung kennt der Quick-Check nicht, sie gehen erst im Objekt ein.</p>'
+      + '<div class="knopfe" style="grid-column:1/-1"><button type="submit" class="p">Neu rechnen</button><button type="button" data-schliessen="1">Abbrechen</button></div><div id="maske-meldung" style="grid-column:1/-1"></div></form>';
+    auf(h, false);
+  }
+  function maskeLesen() {
+    var a = {}, fehler = [];
+    Array.prototype.forEach.call(inhalt.querySelectorAll('[data-f]'), function (i) {
+      var k = i.getAttribute('data-f'), v = String(i.value || '').trim();
+      if (v === '') return;
+      if (i.tagName === 'SELECT' || i.type === 'text') { if (k === 'lageklasse' && !v) return; a[k] = v; return; }
+      var n = Number(v.replace(',', '.'));
+      var mi = i.getAttribute('min'), ma = i.getAttribute('max');
+      if (!isFinite(n) || (mi != null && n < Number(mi)) || (ma != null && n > Number(ma))) { fehler.push(i); i.parentNode.classList.add('fehlt'); return; }
+      i.parentNode.classList.remove('fehlt'); a[k] = n;
+    });
+    if (a.baujahr != null) a.baujahr = Math.round(a.baujahr);
+    if (a.einheiten != null) a.einheiten = Math.round(a.einheiten);
+    if (a.eigenkapital != null) delete a.beleihung;
+    else if (a.beleihung === '100' && !(stand.e && stand.e.eigene && stand.e.eigene.indexOf('beleihung') >= 0)) delete a.beleihung;
+    if (a.zustand === 'keine_angabe' && !(stand.e && stand.e.eigene && stand.e.eigene.indexOf('zustand') >= 0)) a.zustand = 'keine_angabe';
+    return fehler.length ? null : a;
+  }
+  inhalt.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var a = maskeLesen(), m = document.getElementById('maske-meldung');
+    if (!a) { m.innerHTML = '<div class="meldung fehler">Bitte die rot markierten Felder prüfen (Grenzen wie im Quick-Check).</div>'; return; }
+    var b = inhalt.querySelector('button[type=submit]'); b.disabled = true; m.innerHTML = '<div class="meldung">Wird neu gerechnet …</div>';
+    Promise.resolve(werkzeug('quickcheck_auswertung', a)).then(function (r) {
+      b.disabled = false; var j = ergebnis(r);
+      if (j && j.art === 'quickcheck') { zu(); zeigen(j); window.scrollTo(0, 0); }
+      else m.innerHTML = '<div class="meldung fehler">' + esc((j && j.hinweis) || 'Keine Antwort.') + '</div>';
+    }, function () { b.disabled = false; nachricht('Rechne den Quick-Check neu mit ' + JSON.stringify(a)).catch(function () {}); m.innerHTML = '<div class="meldung">Die Anfrage ging in den Chat.</div>'; });
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Quick-Check', version: '6090' }, clientInfo: { name: 'DealPilot Quick-Check', version: '6090' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__qcZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+
+  /* ── Knöpfe ── */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-schliessen')) return zu();
+    if (b.getAttribute('data-gross')) { var g = GROSS[b.getAttribute('data-gross')]; if (g) auf('<h2>' + esc(g[0]) + '</h2>' + g[1](true), true); return; }
+    if (b.getAttribute('data-maske')) return maske([]);
+    if (b.getAttribute('data-lage')) {
+      var e = stand.e; if (!e || !e.eingaben) return;
+      var a = argumente(); a.lageklasse = b.getAttribute('data-lage');
+      b.disabled = true;
+      return Promise.resolve(werkzeug('quickcheck_auswertung', a)).then(function (r) { b.disabled = false; var j = ergebnis(r); if (j) zeigen(j); }, function () { b.disabled = false; nachricht('Rechne den Quick-Check mit Lageklasse ' + a.lageklasse + '.').catch(function () {}); });
+    }
+    if (b.getAttribute('data-uebernehmen')) {
+      var e2 = stand.e; if (!e2 || !e2.uebernehmen_argumente) return;
+      var args = JSON.parse(JSON.stringify(e2.uebernehmen_argumente)); if (b.getAttribute('data-uebernehmen') === '2') args.bestaetigt = true;
+      b.disabled = true;
+      return Promise.resolve(werkzeug('quickcheck_uebernehmen', args)).then(function (r) {
+        b.disabled = false; var j = ergebnis(r) || {}, z = document.getElementById('aktion');
+        z.innerHTML = '<div class="meldung">' + (j.ok && j.id ? 'Angelegt. ' + (j.link ? '<button class="p" data-link="' + esc(j.link) + '">In DealPilot öffnen</button>' : '')
+          : j.bestaetigung_noetig && j.naechster_aufruf ? esc(j.frage || 'Soll DealPilot das Objekt anlegen?') + ' <button class="p" data-ja="1">Ja, anlegen</button>'
+          : j.rueckfrage && j.felder ? 'DealPilot legt ein neues Objekt mit ' + Object.keys(j.felder).length + ' Feldern an. <button class="p" data-uebernehmen="2">Ja, anlegen</button>' : esc(j.hinweis || 'Nicht ausgeführt.')) + '</div>';
+        stand.naechster = j.naechster_aufruf || null;
+        z.scrollIntoView({ block: 'nearest' }); melden();
+      }, function () { b.disabled = false; nachricht('Lege diesen Quick-Check als neues Objekt in DealPilot an.').catch(function () {}); });
+    }
+    /* v6020 · Einmal-Bestätigung: genau den naechster_aufruf senden, den der Server ausgestellt hat */
+    if (b.getAttribute('data-ja') && stand.naechster) { var na = stand.naechster; stand.naechster = null; b.disabled = true;
+      return Promise.resolve(werkzeug(na.name, na.arguments || {})).then(function (r) { var j = ergebnis(r) || {}, z = document.getElementById('aktion');
+        z.innerHTML = '<div class="meldung">' + (j.ok && j.id ? 'Angelegt. ' + (j.link ? '<button class="p" data-link="' + esc(j.link) + '">In DealPilot öffnen</button>' : '') : esc(j.hinweis || j.frage || 'Nicht ausgeführt.')) + '</div>'; melden();
+      }, function () { b.disabled = false; nachricht('Ja, lege das Objekt an.').catch(function () {}); }); }
+    var link = b.getAttribute('data-link');
+    if (link) anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (e) {} });
+  });
+  /* Die eigenen Angaben des letzten Aufrufs (abgeleitete Werte rechnet der Quick-Check wieder selbst) */
+  function argumente() {
+    var e = stand.e || {}, ein = e.eingaben || {}, eig = e.eigene || Object.keys(ein), a = {};
+    eig.forEach(function (k) { if (ein[k] != null && ein[k] !== '') a[k] = ein[k]; });
+    return a;
+  }
+})();
+</script>
+</body>
+</html>

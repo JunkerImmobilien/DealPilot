@@ -1,0 +1,408 @@
+'use strict';
+/* ═══════════════════════════════════════════════════════════════════════════
+ * services/mcp/quickcheck.js — v6090 · Quick-Check im Claude-Connector mit der kompletten Auswertung der App
+ *
+ * Marcel 04.12.2026: „Mir fehlt im MCP, wenn wir einen Quick-Check machen, die komplette Auswertung, wie wir sie im
+ * Quick-Check haben. Also wirklich die Bewertung mit Ersteinschätzung, dem Score, Preis in der Marktspanne, dem Zustand der
+ * Modernisierung, Rendite, ‚Finanzierung trägt sich‘, auch Zielkaufpreis, angesetzte Miete und was dafür und dagegen
+ * spricht.“ Dazu (Rückmeldung zur Ansicht): volle Breite, „Annahmen ändern“ als Eingabemaske mit allen Feldern,
+ * Diagramme und Kacheln vergrößerbar, das Urteil als Abschlusskarte.
+ *
+ * KEINE ZWEITE RECHNUNG. Gerechnet wird mit js/qc-auswertung.js, das der Quick-Check der App seit v6090 selbst aufruft
+ * (aus quickcheck-app.html herausgelöst), gespiegelt nach backend/src/generated/rechenkerne/ (tools/rechenkerne-spiegeln.mjs):
+ *   Kaufnebenkosten       QcAuswertung.knkSaetze (Grunderwerbsteuer aus der PLZ, Notar und Grundbuch nach GNotKG)
+ *   Eigenkapital          QcAuswertung.ekAuto (Beleihungsknopf, Vorgabe 100 % wie im Quick-Check)
+ *   Mietkette             QcAuswertung.mietpotenzial (DpMietpotenzial, Landesverordnungen, Mietspiegel-Route wie die App)
+ *   Score                 QcAuswertung.score → DpQcScore → DealKpis, DealScore.computeFromKpis (Gewichte des Kontos)
+ *   Cashflow-null-Preis   QcAuswertung.kpCf0 (Suche über die echte Rechnung)
+ *   Dafür/Dagegen         QcAuswertung.prosCons, Urteil QcAuswertung.urteil (QcHeuristik.empfehlung)
+ *   Bewertungskarte       QcAuswertung.bewertung (Prüfsteine, Zielkaufpreis, angesetzte Miete, Mietpotenzial)
+ * Einstellungen kommen als Parameter: Investmentprofil (flowProfil, Vorgaben aus config.js über frontend-konstanten.json),
+ * Lageprofil, Score-Gewichte, Ampel-Schwellen (schwellen.js), Marktzins nach Beleihung (bauzinsService, dieselben Bausteine
+ * wie indicative-zins.js der App).
+ *
+ * Fehlt eine Pflichtangabe des Quick-Checks, gibt es eine Rückfrage, keine Annahme. Zustand „keine Angabe“: die Zeile
+ * Zustand und Modernisierung entfällt (qc-fix-1). Nichts wird gespeichert.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const fs = require('fs');
+const path = require('path');
+
+const UI_URI = 'ui://dealpilot/quickcheck-v6090.html';
+const UI_DATEI = path.join(__dirname, 'ui', 'quickcheck.html');
+
+const rk = () => require('../rechenkerne');
+function mb() { return require('../../routes/marktbericht'); }
+let _konst = null;
+function konst() { return _konst || (_konst = (require('../../generated/frontend-konstanten.json').daten || {})); }
+
+/* ── Zugänge nach außen, im Prüfer ersetzbar ── */
+const STANDARD = {
+  profil: (uid) => require('../flowProfil').lesen(uid),
+  bauzins: () => require('../bauzinsService').getBauzins(),
+  ags: async (plz) => { const r = await mb().mbHolen('/ags', { plz }); const g = r && r.data && r.data.gemeinde_ags; return g ? String(g) : null; },
+  mietspiegel: async (uid, q) => { const r = await mb().mietspiegelHolen(uid, q, { nurFrei: true }); return r && r.status === 200 && r.data && !r.data.error ? r.data : null; },
+  faktorOhne: async (uid) => {
+    try {
+      const r = await require('../../db/pool').query("SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = 'browser_vorgaben'", [uid]);
+      let w = r.rowCount ? r.rows[0].wert : null; if (typeof w === 'string') w = JSON.parse(w);
+      const v = parseFloat(w && w.keys ? w.keys.dp_miete_neu_faktor : NaN);
+      return [1.1, 1.15, 1.2].find((o) => Math.abs(o - v) < 0.001) || null;
+    } catch (e) { return null; }
+  }
+};
+let _deps = STANDARD;
+function _setzeDeps(d) { _deps = d ? Object.assign({}, STANDARD, d) : STANDARD; }
+
+/* ── Hilfen ── */
+function zahl(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const n = Number(String(v).replace(/\s|€|%/g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+const de = (x) => String(x).replace('.', ',');
+const eur = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Math.round(Number(x)).toLocaleString('de-DE') + ' €');
+const r2 = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Math.round(Number(x) * 100) / 100);
+
+/** Text aus den HTML-Stücken der Karte: <strong>, <b>, <a> und Entitäten raus, Links getrennt. */
+function text(h, links) {
+  let s = String(h == null ? '' : h);
+  s = s.replace(/<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (m, url, t) => { if (links && url) links.push({ text: t.replace(/<[^>]+>/g, ''), url: url.replace(/&amp;/g, '&') }); return t; });
+  s = s.replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '');
+  return s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+/** DealPilotInvestmentProfile.get() der App: gesetzter Wert, sonst Vorgabe aus config.js (v3087/v2261-Regeln wie dort). */
+function ipGet(ip, key) {
+  const p = ip || {}, d = konst().investment_vorgaben || {};
+  if (!p.nk_stand && ((key === 'notar_pct' && Number(p[key]) === 1.7) || (key === 'sonstige_nk_pct' && Number(p[key]) === 1.5))) return d[key];
+  if (p[key] !== undefined && p[key] !== null && p[key] !== '') return p[key];
+  if (key === 'notar_pct' && p.notar_grundbuch != null && p.notar_grundbuch !== '') {
+    let gb = parseFloat(ipGet(p, 'grundbuch_pct')); if (!Number.isFinite(gb)) gb = 0.5;
+    const alt = parseFloat(p.notar_grundbuch);
+    if (Number.isFinite(alt)) return Math.max(0, Math.round((alt - gb) * 100) / 100);
+  }
+  return d[key];
+}
+
+/* Marktzins nach Beleihung: dieselbe Formel und dieselben Bausteine wie dpGetIndicativeZins(bindung, null, ltv) der App
+   (Bund + Aufschlag + K + Zuschlag je Beleihungsauslauf, bauzinsService.matrix), Bindung wie IP.getZins (Vorgabe 10 J). */
+function zinsAusMarkt(bz, bindung, ltv) {
+  if (!bz || !(ltv > 0)) return null;
+  const B = require('../bauzinsService');
+  const ks = Object.keys((bz.formel && bz.formel.bund) || {}).map((k) => parseInt(k, 10)).filter(Number.isFinite).sort((a, b) => a - b);
+  if (!ks.length) return null;
+  let best = ks[0]; ks.forEach((k) => { if (Math.abs(k - bindung) < Math.abs(best - bindung)) best = k; });
+  const m = B.matrix({ formel: bz.formel, maturities: [best] }, [ltv]);
+  const z = m && m.saetze && m.saetze[best] ? m.saetze[best][ltv] : null;
+  return Number.isFinite(z) && z > 0 ? z : null;
+}
+
+/* ── Eingaben (dieselben Felder wie der Quick-Check der App) ── */
+const ARTEN = ['ETW', 'EFH', 'ZFH', 'MFH', 'DHH', 'RH', 'Gewerbe'];
+const ZUSTAENDE = { gut: 'gut', normal: 'normal', mittel: 'normal', stark_sanierungsbeduerftig: 'stark_sanierungsbeduerftig', sanierungsbeduerftig: 'stark_sanierungsbeduerftig', keine_angabe: '' };
+const BELEIHUNG = ['voll', '100', '95', '90', '85', '80'];
+
+const PARAMETER = { type: 'object', additionalProperties: false, properties: {   /* Pflicht prüft das Werkzeug selbst: Rückfrage statt Schemafehler */
+  kaufpreis: { type: 'number', description: 'Kaufpreis in Euro' },
+  nettokaltmiete_monat: { type: 'number', description: 'Nettokaltmiete im Monat in Euro, gesamt (Ist oder erwartet)' },
+  wohnflaeche: { type: 'number', description: 'Wohnfläche in m² (Pflicht im Quick-Check)' },
+  plz: { type: 'string', description: 'Postleitzahl (Pflicht)' }, ort: { type: 'string', description: 'Ort (Pflicht)' },
+  strasse: { type: 'string', description: 'Straße (für das Anlegen als Objekt)' }, hausnummer: { type: 'string', description: 'Hausnummer' },
+  objektart: { type: 'string', enum: ARTEN },
+  baujahr: { type: 'integer' },
+  einheiten: { type: 'integer', description: 'Wohnungen (nur MFH, ZFH, DHH, EFH)' },
+  zustand: { type: 'string', enum: ['gut', 'normal', 'stark_sanierungsbeduerftig', 'keine_angabe'], description: 'keine_angabe: Zustand und Modernisierung entfallen' },
+  hausgeld_monat: { type: 'number', description: 'Hausgeld bzw. Bewirtschaftungskosten im Monat in Euro (Pflicht)' },
+  nicht_umlagefaehig_prozent: { type: 'number', description: 'nicht umlagefähiger Anteil in % vom Hausgeld (Pflicht, sonst nicht_umlagefaehig_jahr)' },
+  nicht_umlagefaehig_jahr: { type: 'number', description: 'alternativ: nicht umlagefähige Kosten in Euro im Jahr' },
+  eigenkapital: { type: 'number', description: 'Eigenkapital in Euro (sonst nach der Beleihung)' },
+  beleihung: { type: 'string', enum: BELEIHUNG, description: 'Darlehen in % vom Kaufpreis wie die Knöpfe im Quick-Check, voll = Kaufpreis und Nebenkosten (Vorgabe 100)' },
+  zins: { type: 'number', description: 'Sollzins in % p.a. (sonst eigener Zins aus den Einstellungen bzw. Marktzins für die Beleihung)' },
+  tilgung: { type: 'number', description: 'Anfangstilgung in % p.a. (sonst aus den Einstellungen)' },
+  kaufnebenkosten_prozent: { type: 'number', description: 'Kaufnebenkosten in % (sonst Grunderwerbsteuer nach PLZ, Notar und Grundbuch, Makler wie im Quick-Check)' },
+  makler_prozent: { type: 'number', description: 'Käuferprovision in % (ersetzt die Vorgabe aus den Einstellungen, 0 = provisionsfrei)' },
+  sanierung: { type: 'number', description: 'Sanierungskosten in Euro (gehören zur Gesamtinvestition)' },
+  leerstand_prozent: { type: 'number', description: 'Leerstand in % der Jahresmiete (sonst aus den Einstellungen)' },
+  lageklasse: { type: 'string', enum: ['A', 'B', 'C'], description: 'Lageklasse, misst die Bruttorendite am Ziel der Klasse aus dem Lageprofil (ohne: feste Skala ab 5 %)' },
+  miete_stellplatz_monat: { type: 'number', description: 'davon Stellplatz oder Garage im Monat in Euro (Mietvergleich nur mit der Wohnungsmiete)' },
+  miete_kueche_monat: { type: 'number', description: 'davon Küche im Monat in Euro' },
+  miete_sonstiges_monat: { type: 'number', description: 'davon Sonstiges im Monat in Euro' }
+} };
+
+/* Was der Quick-Check als Pflicht führt (QcEngine FIELDS required): Rückfrage statt Annahme */
+function pflichtPruefen(a) {
+  const f = [];
+  if (!(zahl(a.kaufpreis) > 0)) f.push({ feld: 'kaufpreis', frage: 'Wie hoch ist der Kaufpreis?' });
+  if (!(zahl(a.nettokaltmiete_monat) > 0)) f.push({ feld: 'nettokaltmiete_monat', frage: 'Wie hoch ist die Nettokaltmiete im Monat?' });
+  if (!(zahl(a.wohnflaeche) > 0)) f.push({ feld: 'wohnflaeche', frage: 'Wie groß ist die Wohnfläche in m²?' });
+  if (!/^\d{5}$/.test(String(a.plz || '').trim())) f.push({ feld: 'plz', frage: 'Welche Postleitzahl hat das Objekt?' });
+  if (!String(a.ort || '').trim()) f.push({ feld: 'ort', frage: 'In welchem Ort liegt das Objekt?' });
+  if (!(zahl(a.hausgeld_monat) > 0)) f.push({ feld: 'hausgeld_monat', frage: 'Wie hoch ist das Hausgeld bzw. sind die Bewirtschaftungskosten im Monat?' });
+  const p = zahl(a.nicht_umlagefaehig_prozent), j = zahl(a.nicht_umlagefaehig_jahr);
+  if (!(p != null && p >= 0 && p <= 100) && !(j != null && j >= 0)) f.push({ feld: 'nicht_umlagefaehig_prozent', frage: 'Welcher Anteil davon ist nicht umlagefähig (in Prozent vom Hausgeld oder in Euro im Jahr)?' });
+  return f;
+}
+
+const AMPEL = { ok: 'gruen', mid: 'gelb', bad: 'rot', '': 'neutral' };
+
+/** Die Auswertung, wie sie der Quick-Check zeigt. */
+async function quickcheck_auswertung(ctx, args) {
+  const a = Object.assign({}, args || {});
+  const fehlt = pflichtPruefen(a);
+  if (fehlt.length) {
+    return { ok: false, art: 'quickcheck', rueckfrage: true, fehlt: fehlt.map((x) => x.feld), fragen: fehlt.map((x) => x.frage), eingaben: a,
+      hinweis: 'Noch nichts gerechnet. Für die Auswertung wie im Quick-Check fehlen: ' + fehlt.map((x) => x.feld).join(', ')
+        + '. Frag den Nutzer danach, nimm nichts an, und rufe quickcheck_auswertung dann mit allen Angaben erneut auf.' };
+  }
+  const K = rk().qcKerne();
+  const QA = K.QcAuswertung;
+  const profil = await _deps.profil(ctx.userId);
+  const ip = (profil && profil.investment) || {};
+  const annahmen = [];
+  const kp = zahl(a.kaufpreis), nkm = zahl(a.nettokaltmiete_monat), wfl = zahl(a.wohnflaeche), hg = zahl(a.hausgeld_monat);
+  const plz = String(a.plz).trim(), ort = String(a.ort).trim().slice(0, 80);
+  const art = ARTEN.indexOf(String(a.objektart || '')) >= 0 ? String(a.objektart) : (ARTEN.find((x) => x.toUpperCase() === String(a.objektart || '').toUpperCase()) || '');
+  const zustand = a.zustand != null ? (ZUSTAENDE[String(a.zustand)] != null ? ZUSTAENDE[String(a.zustand)] : '') : '';
+  const bj = zahl(a.baujahr) > 1700 ? Math.round(zahl(a.baujahr)) : null;
+
+  /* Kaufnebenkosten */
+  const kv = konst().grest || {};
+  const gp = require('../botVorgabenService').grestFuerPlz(plz);
+  const grestPlz = gp ? { rate: gp.satz, name: gp.name, bundesland: gp.bundesland } : null;
+  const beleihung = BELEIHUNG.indexOf(String(a.beleihung || '')) >= 0 ? String(a.beleihung) : '100';
+  const knkEigen = zahl(a.kaufnebenkosten_prozent);
+  const knkAus = (x) => QA.knkSaetze({ grestPlz: grestPlz, grestRates: kv.saetze, grestNames: kv.namen, profil: (k) => ipGet(ip, k), GN: K.DealPilotGnotkg,
+    kp: x, ltv: beleihung, maklerImport: a.makler_prozent != null ? String(a.makler_prozent) : '', aus: {} });
+  const knkT = knkEigen != null && knkEigen >= 0 ? null : knkAus(kp);
+  const knkPct = knkT ? knkT.summe : knkEigen;
+  if (knkT) annahmen.push('Kaufnebenkosten ' + de(knkPct) + ' %: Grunderwerbsteuer ' + de(knkT.grest) + ' %'
+    + (knkT.grestQuelle === 'plz' ? ' (' + knkT.bundesland + ', aus der PLZ)' : knkT.grestQuelle === 'profil' ? ' (' + knkT.bundesland + ', aus deinen Einstellungen)' : ' (Vorgabe ohne PLZ)')
+    + ', Notar ' + de(Math.round(knkT.notar * 100) / 100) + ' %, Grundbuch ' + de(Math.round(knkT.gb * 100) / 100) + ' %' + (knkT.gnotkg ? ' (nach GNotKG)' : '')
+    + ', Makler ' + de(knkT.makler) + ' %' + (knkT.maklerQuelle === 'expose' ? ' (deine Angabe)' : ' (aus deinen Einstellungen)') + (knkT.sonst ? ', Sonstige ' + de(knkT.sonst) + ' %' : ''));
+
+  /* Eigenkapital: Angabe, sonst Beleihungsknopf (Vorgabe 100 % vom Kaufpreis wie im Quick-Check) */
+  const ekEigen = zahl(a.eigenkapital);
+  const ek = ekEigen != null && ekEigen >= 0 ? Math.round(ekEigen) : QA.ekAuto(kp, knkPct, beleihung);
+  if (ekEigen == null) annahmen.push('Eigenkapital ' + eur(ek) + ': Darlehen ' + (beleihung === 'voll' ? '= Kaufpreis und Nebenkosten' : beleihung + ' % vom Kaufpreis')
+    + (a.beleihung ? '' : ' (Vorgabe im Quick-Check)') + ', die Nebenkosten aus Eigenkapital' + (beleihung === 'voll' ? ' entfallen' : ''));
+
+  /* Zins: Angabe, sonst eigener Zins aus den Einstellungen, sonst Marktzins für die Beleihung (wie der Quick-Check) */
+  const ltvJetzt = Math.max(0, kp * (1 + knkPct / 100) - ek) / kp * 100;
+  const bindung = zahl(ipGet(ip, 'zinsbindung_default')) || 10;
+  let bz = null;
+  let zins = zahl(a.zins), zinsAuto = false;
+  if (zins == null) {
+    const ov = zahl(ipGet(ip, 'zins_override'));
+    if (ov != null && ov > 0) { zins = ov; annahmen.push('Zins ' + de(ov) + ' % (dein eigener Zinssatz aus den Einstellungen)'); }
+    else {
+      try { bz = await _deps.bauzins(); } catch (e) { bz = null; }
+      const z = zinsAusMarkt(bz, bindung, ltvJetzt);
+      if (z == null) {
+        return { ok: false, art: 'quickcheck', rueckfrage: true, fehlt: ['zins'], fragen: ['Mit welchem Zins soll gerechnet werden?'], eingaben: a,
+          hinweis: 'Der Marktzins ist gerade nicht abrufbar. Frag nach dem Zins und rufe quickcheck_auswertung erneut auf.' };
+      }
+      zins = Math.round(z * 100) / 100; zinsAuto = true;
+      annahmen.push('Zins ' + de(zins.toFixed(2)) + ' %: Marktzins für ' + de(Math.round(ltvJetzt)) + ' % Beleihung und ' + bindung + ' Jahre Zinsbindung (wie im Quick-Check)');
+    }
+  }
+  let tilg = zahl(a.tilgung);
+  if (tilg == null) { tilg = zahl(ipGet(ip, 'tilgung_default')); annahmen.push('Tilgung ' + de(tilg) + ' % (aus deinen Einstellungen)'); }
+  if (tilg == null) return { ok: false, art: 'quickcheck', rueckfrage: true, fehlt: ['tilgung'], fragen: ['Mit welcher Tilgung soll gerechnet werden?'], eingaben: a, hinweis: 'Frag nach der Tilgung.' };
+
+  /* Nicht umlagefähiger Anteil */
+  let split = zahl(a.nicht_umlagefaehig_prozent);
+  if (split == null) split = Math.round(zahl(a.nicht_umlagefaehig_jahr) / (hg * 12) * 1000) / 10;
+  const leerEigen = zahl(a.leerstand_prozent);
+  let leerPct = leerEigen != null ? leerEigen : parseFloat(ipGet(ip, 'leerstand_pct'));
+  leerPct = Number.isFinite(leerPct) && leerPct > 0 ? leerPct : 0;
+  if (leerEigen == null && leerPct > 0) annahmen.push('Leerstand ' + de(leerPct) + ' % der Jahresmiete (aus deinen Einstellungen, wie ein neues Objekt)');
+
+  const lk = ['A', 'B', 'C'].indexOf(String(a.lageklasse || '').toUpperCase()) >= 0 ? String(a.lageklasse).toUpperCase() : '';
+  let zielBmr = null;
+  if (lk) {
+    zielBmr = require('../objektRechnung').zielBmrAusProfil(profil && profil.lage, lk);
+    if (zielBmr == null && K.lageVorgabe) zielBmr = K.lageVorgabe[lk] != null ? K.lageVorgabe[lk] : null;
+  }
+
+  /* Eingaben im Format des Quick-Checks (QcEngine.getInputs), Beträge ohne Tausenderpunkt */
+  const i = { plz: plz, ort: ort, str: a.strasse ? String(a.strasse).slice(0, 120) : '', hnr: a.hausnummer ? String(a.hausnummer).slice(0, 12) : '',
+    objektart: art, wfl: de(wfl), bj: bj ? String(bj) : '', kp: String(Math.round(kp)), nkm: de(nkm), hg: de(hg), hg_split: de(split),
+    ek: String(ek), zins: zinsAuto ? de(zins.toFixed(2)) : de(zins), tilg: de(tilg), lageklasse: lk, zustand: zustand,
+    san: zahl(a.sanierung) > 0 ? String(Math.round(zahl(a.sanierung))) : '', einheiten: zahl(a.einheiten) > 0 ? String(Math.round(zahl(a.einheiten))) : '',
+    knk_teile: knkT ? [knkT.grest, knkT.notar, knkT.gb, knkT.makler, knkT.sonst].join(';') : '' };
+  const teile = { nkm_grund: '', nkm_stp: a.miete_stellplatz_monat != null ? de(zahl(a.miete_stellplatz_monat)) : '',
+    nkm_garage: '', nkm_kueche: a.miete_kueche_monat != null ? de(zahl(a.miete_kueche_monat)) : '', nkm_sonst: a.miete_sonstiges_monat != null ? de(zahl(a.miete_sonstiges_monat)) : '' };
+
+  /* Modernisierung: nur mit Zustand (qc-fix-1) */
+  const DM = K.DpModernisierung;
+  const modern = zustand ? DM.bestimmen({ zustand: zustand, zustand_quelle: 'eigene', ableitung: null, baujahr: i.bj, energieklasse: '' }) : null;
+
+  /* Mietkette wie die App: Gemeinde, Mietspiegel-Route (nur freie Werte, die Ausgabe verlässt DealPilot), Landesverordnungen */
+  let ags = null, msRoh = null, fo = null;
+  try { ags = await _deps.ags(plz); } catch (e) { ags = null; }
+  const anf = ags ? QA.mietspiegelAnfrage(i, { ags: ags, modP: QA.modPunkte(DM.bestimmen({ zustand: zustand || null, zustand_quelle: 'eigene', ableitung: null, baujahr: i.bj, energieklasse: '' })), einheiten: i.einheiten }) : null;
+  try { fo = await _deps.faktorOhne(ctx.userId); } catch (e) { fo = null; }
+  if (anf) {
+    const q = { ags: anf.ags, baujahr: String(anf.bj), wfl_objekt: String(anf.wfl) };
+    if (anf.einheiten > 0) q.einheiten = String(anf.einheiten);
+    if (anf.objart) q.objektart = anf.objart;
+    if (anf.mod_punkte > 0) q.mod_punkte = String(anf.mod_punkte);
+    if (fo && Math.abs(fo - 1.2) >= 0.001) q.faktor_ohne = String(fo);
+    try { msRoh = await _deps.mietspiegel(ctx.userId, q); } catch (e) { msRoh = null; }
+  }
+  const mp = QA.mietpotenzial(i, { Km: K.DpMietpotenzial, kappDaten: K.kappDaten, ort: ags ? { ags: ags } : { land: gp ? gp.bundesland : null, ort: ort },
+    teile: teile, card: null, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2 });
+
+  /* Score über denselben Weg, mit den Gewichten des Kontos */
+  const gewichte = rk().scoreGewichte(profil && profil.ds);
+  const scoreBei = (j, knkP) => QA.score(j, { knkPct: knkP, leerPct: leerPct, mp: mp, marktwert: 0, gewichte: gewichte });
+  const sc = scoreBei(i, knkPct);
+  if (!sc || sc.score == null) return { ok: false, art: 'quickcheck', hinweis: 'Der Rechenkern ist gerade nicht ladbar.' };
+
+  /* Kaufpreis für Cashflow null: dieselbe Suche, mit dem, was beim Eintragen passiert (EK nach Knopf, Zins nach Beleihung) */
+  const kpCf0 = QA.kpCf0(i, {
+    score: (j) => scoreBei(j, knkPct),
+    knkBei: (x) => (knkEigen != null && knkEigen >= 0 ? knkEigen / 100 : knkAus(x).summe / 100),
+    ekBei: ekEigen == null ? (x, knk) => (beleihung === 'voll' ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(beleihung) / 100))) : null,
+    zinsBei: zinsAuto ? (x, j, knk) => { const e = zahl(String(j.ek)), dl = Math.max(0, x * (1 + knk) + Math.max(0, zahl(j.san) || 0) - e); const z = zinsAusMarkt(bz, bindung, dl / x * 100);
+      return z != null ? de((Math.round(z * 100) / 100).toFixed(2)) : null; } : null });
+
+  const S = rk().schwellenAus({ min_dscr: ipGet(ip, 'min_dscr'), max_ltv: ipGet(ip, 'max_ltv'), min_cashflow_vor_st: ipGet(ip, 'min_cashflow_vor_st') });
+  const pc = QA.prosCons(sc.kpi, { S: S, zielBmr: zielBmr, lageklasse: lk, mitte: null, card: null });
+  const D = QA.urteilDaten(sc, i, sc.kpi, { mw: null, mwGrund: null, zielBmr: zielBmr, kpCf0: kpCf0 });
+  const u = QA.urteil(D, pc.cons);
+  const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: null, modernisierung: modern, rnd: null, zielBmr: zielBmr, S: S, mp: mp });
+
+  return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K });
+}
+
+/** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
+function ergebnisBauen(x) {
+  const { a, i, sc, B, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, annahmen, zustand, beleihung, K } = x;
+  const links = [];
+  const k = sc.kpi || {}, kern = sc.kern || {};
+  const stufe = K.ScoreTier.stufe(sc.score);
+  const kp = zahl(a.kaufpreis);
+  const pruefsteine = B.pruefsteine.map((p) => Object.assign({ art: p.art, ampel: AMPEL[p.ton] || 'neutral', titel: text(p.titel), text: text(p.text, links),
+    wert: text(p.wert), unter: text(p.unter) }, p.mehr ? { mehr: text(p.mehr) } : {}, p.spanne ? { spanne: p.spanne } : {}, p.punkte != null ? { punkte: p.punkte, grad: p.grad } : {}));
+  const entfaellt = [];
+  if (!pruefsteine.find((p) => p.art === 'zustand')) entfaellt.push('Zustand und Modernisierung: kein Zustand angegeben, die Zeile entfällt wie im Quick-Check.');
+  if (!pruefsteine.find((p) => p.art === 'preis' && p.spanne)) entfaellt.push('Preis in der Marktspanne: dafür braucht es die DealPilot-Marktbewertung (kostet Kontingent, im Quick-Check der App abrufbar). Ohne sie steht „Preis ohne Marktvergleich“.');
+  entfaellt.push('Cashflow je Jahr als Verlauf: der Quick-Check rechnet nur das erste Jahr (keine Jahresprojektion), deshalb kein Verlaufsdiagramm.');
+  const teilscores = (sc.breakdown || []).map((b) => ({ key: b.key, name: b.label, punkte: b.score == null ? null : Math.round(b.score), gewicht: b.weight, grundlage: b.input || null }));
+  const erg = {
+    ok: true, art: 'quickcheck', gespeichert: false, version: 'v6090',
+    ersteinschaetzung: { score: sc.score, stufe: stufe, label: sc.label, ueberschrift: text(B.ueberschrift), begruendung: text(B.rat), ampel: B.ton === 'bad' ? 'rot' : B.ton === 'warn' ? 'gelb' : 'gruen',
+      urteil: B.verdict, lageklasse: lk || null, ziel_text: B.zielT || (lk ? null : 'keine Lageklasse'), deckel: sc.deckel ? String(sc.deckel).replace(/ [—–] /g, ', ') : null, interpretation: sc.interpretation ? String(sc.interpretation).replace(/ [—–] /g, ', ') : null },
+    pruefsteine: pruefsteine,
+    zielkaufpreis: B.ziel ? { titel: B.ziel.titel, greift: B.ziel.greift, karten: B.ziel.karten.map((c) => ({ art: c.art, titel: text(c.lbl), betrag: c.betrag, wert: text(c.wert), unter: text(c.unter), greift: c.greift })),
+      zweite_stufe: B.ziel.zweite ? { titel: B.ziel.zweite.titel, betrag: B.ziel.zweite.betrag, wert: text(B.ziel.zweite.wert), unter: text(B.ziel.zweite.unter) } : null, hinweis: text(B.ziel.fuss) } : null,
+    miete: B.miete ? { titel: B.miete.titel, text: text(B.miete.kopf), monat: B.miete.monat, wohnung_monat: B.miete.wohnung, zusatz_monat: B.miete.zusatz, wert: text(B.miete.wert),
+      zeilen: B.miete.zeilen.map((z) => text(z)), potenzial_text: text(B.miete.pot), recht: B.miete.quellen.map((q) => text(q, links)),
+      vergleichsmiete_qm: mp && mp.vgl_qm != null ? mp.vgl_qm : null, vergleichsmiete_herkunft: mp ? (mp.vgl_herkunft || null) : null,
+      kappung_pct: mp && mp.kapp ? mp.kapp.pct : null, mietpreisbremse: mp && mp.bremse ? mp.bremse.gilt : null } : null,
+    mietpotenzial: B.potenzial ? { titel: B.potenzial.titel, balken: B.potenzial.balken.map((b) => ({ art: b.c, titel: b.t, betrag: Math.round(b.v), wert: text(b.wert), plus: b.plus, hoehe: b.hoehe })),
+      text: text(B.potenzial.text), hinweis: text(B.potenzial.fuss, links) } : null,
+    dafuer: B.dafuer.map((t) => text(t)), dagegen: B.dagegen.map((t) => text(t)),
+    kennzahlen: { kaufpreis: kp, kaufnebenkosten_pct: knkPct, kaufnebenkosten_eur: r2(kern.nk), sanierung: zahl(a.sanierung) || 0, gesamtinvestition: k.gesamt, eigenkapital: k.ekValue, darlehen: k.darlehen,
+      bruttorendite_pct: k.bmr, nettorendite_pct: k.nmr, eigenkapitalrendite_pct: k.ekr, kaufpreisfaktor: kern.fak != null ? Math.round(kern.fak * 10) / 10 : null,
+      cashflow_monat: k.cfMon, cashflow_jahr: kern.cf_m != null ? Math.round(kern.cf_m * 12) : null, kapitaldienst_jahr: r2(kern.rate_j), zins_jahr: r2(kern.zins_j), tilgung_jahr: r2(kern.tilg_j),
+      jahreskaltmiete: r2(kern.nkm_j), bewirtschaftung_jahr: k.hgY, nicht_umlagefaehig_jahr: k.nulY, leerstand_jahr: k.leerY, dscr: k.dscr, ltv_pct: k.ltvPct, bewirtschaftung_pct_der_miete: k.bwkPctOfNkm,
+      cashflow_teile_jahr: kern.nkm_j != null ? { miete: r2(kern.nkm_j), leerstand: k.leerY != null ? -k.leerY : null, nicht_umlagefaehig: k.nulY != null ? -k.nulY : null,
+        kapitaldienst: kern.rate_j != null ? -r2(kern.rate_j) : null, cashflow: kern.cf_m != null ? Math.round(kern.cf_m * 12) : null } : null },
+    teilscores: teilscores,
+    schwellen: { dscr_gruen: x.S.dscrGruen, ltv_gruen: x.S.ltvGruen, cashflow_min: x.S.cfGruen },
+    eingaben: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort, strasse: i.str || null, hausnummer: i.hnr || null,
+      objektart: i.objektart || null, baujahr: i.bj ? Number(i.bj) : null, einheiten: i.einheiten ? Number(i.einheiten) : null, zustand: zustand || 'keine_angabe',
+      hausgeld_monat: zahl(a.hausgeld_monat), nicht_umlagefaehig_prozent: split, eigenkapital: ek, beleihung: a.eigenkapital != null ? null : beleihung, zins: zins, tilgung: tilg,
+      kaufnebenkosten_prozent: knkPct, makler_prozent: knkT ? knkT.makler : null, sanierung: zahl(a.sanierung) || 0, leerstand_prozent: leerPct, lageklasse: lk || null, ziel_bruttorendite: zielBmr,
+      miete_stellplatz_monat: zahl(a.miete_stellplatz_monat), miete_kueche_monat: zahl(a.miete_kueche_monat), miete_sonstiges_monat: zahl(a.miete_sonstiges_monat) },
+    /* welche Felder der Aufrufer selbst gesetzt hat: die Eingabemaske zeigt die übrigen als „automatisch“ (wie der Quick-Check) */
+    eigene: Object.keys(PARAMETER.properties).filter((n) => a[n] != null && a[n] !== ''),
+    annahmen: annahmen,
+    entfaellt: entfaellt,
+    links: links.filter((l, n) => links.findIndex((m) => m.url === l.url) === n),
+    /* Für quickcheck_uebernehmen / quickcheck_zuordnen (Parameter von schnellcheck) */
+    uebernehmen_argumente: { kaufpreis: kp, nettokaltmiete_monat: zahl(a.nettokaltmiete_monat), wohnflaeche: zahl(a.wohnflaeche), plz: i.plz, ort: i.ort,
+      objektart: i.objektart || undefined, baujahr: i.bj ? Number(i.bj) : undefined, zins: zins, tilgung: tilg,
+      bewirtschaftung_nicht_umlagefaehig_jahr: k.nulY != null ? k.nulY : undefined, lageklasse: lk || undefined,
+      strasse: i.str || undefined, hausnummer: i.hnr || undefined },
+    folgeaktionen: [
+      { werkzeug: 'quickcheck_auswertung', text: 'Annahmen ändern und neu rechnen (alle Eingaben wie im Quick-Check)' },
+      { werkzeug: 'quickcheck_uebernehmen', text: 'Als neues Objekt anlegen (schreibend, mit Bestätigung)' },
+      { werkzeug: 'quickcheck_zuordnen', text: 'Einem bestehenden Objekt zuordnen (schreibend, mit Rückfrage)' }],
+    hinweis: 'Quick-Check wie in der App (dieselben Kerne: js/qc-auswertung.js mit Score, Mietkette, Urteil). Nichts gespeichert. '
+      + 'Stufe und Urteil wörtlich übernehmen, die Annahmen nennen. Fehlt etwas (entfaellt), sag es so.'
+  };
+  erg.so_sagen = soSagen(erg);
+  return erg;
+}
+
+function soSagen(e) {
+  const s = e.ersteinschaetzung, z = e.zielkaufpreis, k = e.kennzahlen;
+  const greift = z && z.karten.find((c) => c.greift);
+  let t = 'Quick-Check: Score ' + Math.round(s.score) + ', ' + (s.stufe ? s.stufe.wort : s.label) + '. ' + s.ueberschrift + '. '
+    + 'Bruttorendite ' + String(k.bruttorendite_pct).replace('.', ',') + ' Prozent, Cashflow ' + (k.cashflow_monat < 0 ? 'minus ' : '') + Math.abs(k.cashflow_monat).toLocaleString('de-DE') + ' Euro im Monat.';
+  if (greift && greift.betrag < k.kaufpreis) t += ' Zielkaufpreis ' + Math.round(greift.betrag).toLocaleString('de-DE') + ' Euro.';
+  try { return require('./soSagen').sprechbar(t); } catch (e2) { return t; }
+}
+
+/* ── Text-Rückfall (Markdown mit Tabellen) ── */
+function _tab(kopf, zeilen) {
+  const z = (x) => String(x == null ? '' : x).replace(/\|/g, '/').replace(/\n+/g, ' ');
+  return '| ' + kopf.map(z).join(' | ') + ' |\n|' + kopf.map(() => '---').join('|') + '|\n' + zeilen.map((r) => '| ' + r.map(z).join(' | ') + ' |').join('\n');
+}
+function markdown(e) {
+  if (!e || e.ok === false) {
+    if (e && e.rueckfrage) return '## Quick-Check: Angaben fehlen\n\n' + (e.fragen || []).map((f) => '- ' + f).join('\n') + '\n\n' + (e.hinweis || '');
+    return (e && e.hinweis) || 'Keine Auswertung.';
+  }
+  const s = e.ersteinschaetzung, k = e.kennzahlen;
+  const eu = (x) => (x == null ? 'nicht gerechnet' : Math.round(x).toLocaleString('de-DE') + ' €');
+  const pc = (x) => (x == null ? 'nicht gerechnet' : String(x).replace('.', ',') + ' %');
+  let t = '## Quick-Check · Ersteinschätzung ' + (s.stufe ? s.stufe.wort : s.label) + '\n\n**Score ' + Math.round(s.score) + '** · ' + s.ueberschrift + '\n\n' + s.begruendung
+    + (s.lageklasse ? '\n\nLageklasse ' + s.lageklasse + (s.ziel_text ? ' · ' + s.ziel_text : '') : '') + '\n\n';
+  t += _tab(['Prüfstein', 'Ampel', 'Wert', 'Erläuterung'], e.pruefsteine.map((p) => [p.titel, p.ampel, p.wert + (p.unter ? ' (' + p.unter + ')' : ''), p.text])) + '\n\n';
+  if (e.zielkaufpreis) t += '**' + e.zielkaufpreis.titel + '**\n\n' + _tab(['Grenze', 'Preis', ''], e.zielkaufpreis.karten.map((c) => [c.titel + (c.greift ? ' (greift)' : ''), c.wert, c.unter])
+    .concat(e.zielkaufpreis.zweite_stufe ? [[e.zielkaufpreis.zweite_stufe.titel, e.zielkaufpreis.zweite_stufe.wert, e.zielkaufpreis.zweite_stufe.unter]] : [])) + '\n\n' + e.zielkaufpreis.hinweis + '\n\n';
+  if (e.miete) t += '**Angesetzte Miete:** ' + e.miete.wert + (e.miete.zeilen.length ? ' (' + e.miete.zeilen.join(', ') + ')' : '') + '. ' + e.miete.text + (e.miete.potenzial_text ? ' ' + e.miete.potenzial_text : '')
+    + (e.miete.recht.length ? '\n\n' + e.miete.recht.join(' · ') + '.' : '') + '\n\n';
+  if (e.mietpotenzial) t += '**Mietpotenzial:** ' + e.mietpotenzial.balken.map((b) => b.titel + ' ' + b.wert + (b.plus ? ' (' + b.plus + ')' : '')).join(' · ') + '. ' + e.mietpotenzial.text + '\n\n';
+  t += '**Dafür**\n' + (e.dafuer.length ? e.dafuer.map((x) => '- ' + x).join('\n') : '- keine') + '\n\n**Dagegen**\n' + (e.dagegen.length ? e.dagegen.map((x) => '- ' + x).join('\n') : '- Keine kritischen Punkte') + '\n\n';
+  t += _tab(['Kennzahl', 'Wert'], [['Kaufpreis', eu(k.kaufpreis)], ['Kaufnebenkosten', pc(k.kaufnebenkosten_pct) + ' (' + eu(k.kaufnebenkosten_eur) + ')'], ['Gesamtinvestition', eu(k.gesamtinvestition)],
+    ['Eigenkapital', eu(k.eigenkapital)], ['Darlehen', eu(k.darlehen)], ['Bruttorendite', pc(k.bruttorendite_pct)], ['Nettorendite', pc(k.nettorendite_pct)],
+    ['Cashflow vor Steuern', eu(k.cashflow_monat) + ' im Monat, ' + eu(k.cashflow_jahr) + ' im Jahr'], ['Kapitaldienst', eu(k.kapitaldienst_jahr) + ' im Jahr'],
+    ['DSCR', k.dscr == null ? 'entfällt' : String(k.dscr).replace('.', ',')], ['Beleihung (LTV)', pc(k.ltv_pct)]]) + '\n\n';
+  t += _tab(['Teilscore', 'Punkte', 'Gewicht'], e.teilscores.map((x) => [x.name, x.punkte == null ? 'entfällt' : x.punkte, x.gewicht + ' %'])) + '\n\n';
+  if (e.annahmen.length) t += '**Annahmen**\n' + e.annahmen.map((x) => '- ' + x).join('\n') + '\n\n';
+  if (e.entfaellt.length) t += '**Nicht in dieser Auswertung**\n' + e.entfaellt.map((x) => '- ' + x).join('\n');
+  return t.trim();
+}
+
+/* ── Schema der Ausgabe ── */
+const N = { type: ['number', 'null'] }, S = { type: ['string', 'null'] };
+const AUSGABE = { type: 'object', required: ['ok', 'art'], properties: {
+  ok: { type: 'boolean' }, art: { type: 'string' }, hinweis: S, rueckfrage: { type: 'boolean' }, fehlt: { type: 'array', items: { type: 'string' } }, fragen: { type: 'array', items: { type: 'string' } },
+  ersteinschaetzung: { type: 'object', properties: { score: N, stufe: { type: ['object', 'null'] }, label: S, ueberschrift: S, begruendung: S, ampel: S, urteil: S, lageklasse: S, ziel_text: S } },
+  pruefsteine: { type: 'array', items: { type: 'object', properties: { art: { type: 'string' }, ampel: { type: 'string' }, titel: { type: 'string' }, text: { type: 'string' }, wert: { type: 'string' }, unter: { type: 'string' } } } },
+  zielkaufpreis: { type: ['object', 'null'] }, miete: { type: ['object', 'null'] }, mietpotenzial: { type: ['object', 'null'] },
+  dafuer: { type: 'array', items: { type: 'string' } }, dagegen: { type: 'array', items: { type: 'string' } },
+  kennzahlen: { type: 'object' }, teilscores: { type: 'array' }, eingaben: { type: 'object' }, annahmen: { type: 'array', items: { type: 'string' } },
+  entfaellt: { type: 'array', items: { type: 'string' } }, so_sagen: S
+} };
+
+const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck_auswertung, titel: 'Quick-Check mit Gesamtauswertung', uri: UI_URI,
+  beschreibung: 'Quick-Check aus Eckdaten mit derselben Auswertung wie im Quick-Check der App: Ersteinschätzung mit Score und Stufe, Prüfsteine '
+    + '(Preis gegen Marktspanne, Zustand und Modernisierung, Rendite gegen das Ziel der Lageklasse, Finanzierung trägt sich), Zielkaufpreis mit der '
+    + 'Grenze, die greift, angesetzte Miete mit Mietspiegel, Kappung und Mietpreisbremse, Mietpotenzial, Dafür und Dagegen, Kennzahlen, Teilscores, '
+    + 'Annahmen. Dieselben Kerne wie die App. Pflicht wie im Quick-Check: Kaufpreis, Nettokaltmiete, Wohnfläche, PLZ, Ort, Hausgeld und nicht umlagefähiger '
+    + 'Anteil, fehlt etwas, kommt eine Rückfrage. Zustand keine_angabe: Zustand und Modernisierung entfallen. Nichts wird gespeichert, mit geänderten Annahmen erneut aufrufen.',
+  parameter: PARAMETER, ausgabe: AUSGABE };
+
+const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot Quick-Check', mimeType: 'text/html;profile=mcp-app',
+  description: 'Ansicht der Quick-Check-Auswertung im DealPilot-Design (MCP App): Ersteinschätzung, Prüfsteine, Zielkaufpreis, Miete, Dafür/Dagegen, Annahmen ändern.' };
+let _html = null;
+function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+
+module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER };

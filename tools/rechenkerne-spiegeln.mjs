@@ -113,8 +113,22 @@ const KERNE = [
   /* v5130 · KK6 · Eigennutzer-Check (Marcel 26.11.2026): Notar/Grundbuch-Tabelle zuerst, dann der Kern,
      der sie als DealPilotGnotkg liest. Der Kern liest keine Einstellungen. */
   { datei: 'gnotkg.js', global: 'DealPilotGnotkg' },
-  { datei: 'eigennutzer-kern.js', global: 'DpEigennutzerKern' }
+  { datei: 'eigennutzer-kern.js', global: 'DpEigennutzerKern' },
+  /* v6090 · Quick-Check-Auswertung fuer den Claude-Connector (services/mcp/quickcheck.js), Marcel 04.12.2026: „die komplette
+     Auswertung, wie wir sie im Quick-Check haben“. Ampel-Schwellen (schwellen.js get() mit dem Profil als Parameter des
+     Fensters), Vorgabe der Lageklassen (lage-profil.js VORGABE), Score-Weg (qc-score-weg.js), Mietregeln
+     (mietpotenzial-kern.js) und die aus quickcheck-app.html herausgeloeste Auswertung (qc-auswertung.js), zuletzt. */
+  { datei: 'schwellen.js', global: 'DealPilotSchwellen' },
+  { datei: 'lage-profil.js', global: 'DealPilotLageProfil' },
+  { datei: 'qc-score-weg.js', global: 'DpQcScore' },
+  { datei: 'mietpotenzial-kern.js', global: 'DpMietpotenzial' },
+  { datei: 'qc-auswertung.js', global: 'QcAuswertung' }
 ];
+
+/* v6090 · Reine DATEN neben den Kernen: die Landesverordnungen zu Kappungsgrenze und Mietpreisbremse, die der Quick-Check
+   aus js/data/kappungsgrenzen.json laedt (DpMietpotenzial.kappungAus/mietpreisbremseAus bekommen sie als Parameter).
+   Woertlich kopiert, mit Pruefsumme im Manifest (daten). */
+const DATEN = [{ datei: 'data/kappungsgrenzen.json', ziel: 'kappungsgrenzen.json' }];
 
 const nurPruefen = process.argv.includes('--pruefen');
 
@@ -269,6 +283,13 @@ if (nurPruefen) {
       abweichung++;
     }
   }
+  for (const d of DATEN) {
+    const z = path.join(ZIEL, d.ziel);
+    if (!fs.existsSync(z) || summe(z) !== summe(path.join(FE, d.datei)) || (alt.daten || {})[d.datei] !== summe(path.join(FE, d.datei))) {
+      console.error('ABWEICHUNG Daten ' + d.datei + ': der Spiegel passt nicht zur Quelle');
+      abweichung++;
+    }
+  }
   for (const m of MB_SPIEGEL) {
     if (!fs.existsSync(m.ziel) || summe(m.ziel) !== summe(path.join(FE, m.datei))) {
       console.error('ABWEICHUNG mb-Backend ' + path.relative(WURZEL, m.ziel) + ': passt nicht zu frontend/js/' + m.datei);
@@ -297,6 +318,8 @@ if (nurPruefen) {
 
 fs.mkdirSync(ZIEL, { recursive: true });
 for (const k of KERNE) fs.writeFileSync(path.join(ZIEL, k.datei), quellen[k.datei], 'utf8');
+const datenSummen = {};
+for (const d of DATEN) { fs.copyFileSync(path.join(FE, d.datei), path.join(ZIEL, d.ziel)); datenSummen[d.datei] = summe(path.join(FE, d.datei)); }
 for (const m of MB_SPIEGEL) {
   fs.mkdirSync(path.dirname(m.ziel), { recursive: true });
   fs.writeFileSync(m.ziel, quellen[m.datei], 'utf8');
@@ -307,7 +330,8 @@ fs.writeFileSync(MANIFEST, JSON.stringify({
   hinweis: 'Woertliche Spiegelung von frontend/js/ — NICHT hier bearbeiten. '
          + 'Quelle aendern, dann: node tools/rechenkerne-spiegeln.mjs',
   reihenfolge: KERNE.map((k) => k.datei),
-  quellen: summen
+  quellen: summen,
+  daten: datenSummen
 }, null, 1) + '\n', 'utf8');
 pruefenOderAbbrechen();
 console.log('Gespiegelt nach ' + path.relative(WURZEL, ZIEL) + ': '

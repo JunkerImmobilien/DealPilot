@@ -73,7 +73,11 @@ const QUELLEN = {
    *
    *   > Eine zweite Steuertabelle im Backend waere die Stelle, an der ein
    *   > Satz nach der naechsten Gesetzesaenderung an EINEM Ort stimmt. */
-  'grest': path.join(FE, 'js', 'grest-plz-lookup.js')
+  'grest': path.join(FE, 'js', 'grest-plz-lookup.js'),
+  /* v6090 · Vorgaben des Investmentprofils (config.js investmentProfileDefaults) und Abschlag der Angebotsmiete
+     (mieteAngebotAbschlag): DealPilotInvestmentProfile.get() nimmt die Vorgabe, wo der Nutzer nichts gesetzt hat.
+     Der Claude-Connector rechnet den Quick-Check mit denselben Werten (services/mcp/quickcheck.js). */
+  'config': path.join(FE, 'js', 'config.js')
 };
 
 /* ── v2960 · HILFE UND BEWERTUNG FUER DEN TELEGRAM-BOT ─────────────────
@@ -237,6 +241,22 @@ function ernte() {
            + 'Landeskuerzel] und wird der Reihe nach geprueft — der erste '
            + 'Treffer gilt, wie im Frontend.'
   };
+
+  /* ── 5b · v6090 · Vorgaben des Investmentprofils und Abschlag der Angebotsmiete ── */
+  /* config.js faerbt beim Laden das Dokument (style.setProperty) - eigener, nachgiebiger Kontext: jedes DOM-Glied ist
+     ein leerer Proxy, der sich aufrufen laesst. Gelesen werden danach nur die zwei Datenbloecke. */
+  const nachgiebig = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : nachgiebig()), apply: () => nachgiebig() });
+  const cfgWin = { console, document: nachgiebig(), navigator: { userAgent: '' }, location: { hostname: '', search: '', href: '' },
+    localStorage: { getItem: () => null, setItem: () => {} }, setTimeout: () => 0, addEventListener: () => {} };
+  cfgWin.window = cfgWin;
+  const cfgKontext = vm.createContext(cfgWin);
+  ladeModul(QUELLEN['config'], cfgKontext);
+  const C = cfgKontext.DealPilotConfig || cfgWin.DealPilotConfig;
+  if (!C || !C.investmentProfileDefaults || !C.mieteAngebotAbschlag || !C.mieteAngebotAbschlag.stufen) {
+    throw new Error('DealPilotConfig.investmentProfileDefaults/.mieteAngebotAbschlag nicht erreichbar');
+  }
+  ergebnis.daten.investment_vorgaben = JSON.parse(JSON.stringify(C.investmentProfileDefaults));
+  ergebnis.daten.miete_angebot_abschlag = { stufen: C.mieteAngebotAbschlag.stufen };
 
   /* ── 6 · v2960 · Die Hilfe, wie sie im Hilfe-Fenster steht ─────────── */
   ladeModul(INHALT_QUELLEN['hilfe'], kontext);

@@ -115,6 +115,7 @@ const GEBRAUCHT = [
   ['DealScore', 'computeFromKpis'],
   ['QcHeuristik', 'bewerten'],
   ['DealScore2', '_zweiScores'],   /* v6030 · Investment- und Finanzierungs-Score */
+  ['DpQcScore', 'rechne'], ['DpMietpotenzial', 'zulaessig'], ['DealPilotSchwellen', 'get'], ['QcAuswertung', 'bewertung'],   /* v6090 · Quick-Check-Auswertung */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -176,6 +177,8 @@ function _laden() {
       DealPilotRND: ctx.DealPilotRND, DealPilotRND_GND: ctx.DealPilotRND_GND,
       DpModernisierung: ctx.DpModernisierung,   /* v3660 */
       DealScore2: ctx.DealScore2, _ctx: ctx,   /* v6030 */
+      QcAuswertung: ctx.QcAuswertung, DpMietpotenzial: ctx.DpMietpotenzial, DealPilotSchwellen: ctx.DealPilotSchwellen,   /* v6090 */
+      DealPilotLageProfil: ctx.DealPilotLageProfil, DpQcScore: ctx.DpQcScore,
       manifest: manifest
     };
   } catch (e) {
@@ -341,6 +344,23 @@ function heuristikTeil(name, ...argumente) {
   return q[name].apply(q, argumente);
 }
 
+/** v6090 · Die Kerne der Quick-Check-Auswertung (services/mcp/quickcheck.js): QcAuswertung mit DpQcScore, DpMietpotenzial,
+ *  QcHeuristik, DpModernisierung und die Landesverordnungen (kappungsgrenzen.json, wörtlich gespiegelt). */
+let _kappD = null;
+function qcKerne() {
+  const k = _oder_wirf();
+  if (!_kappD) _kappD = JSON.parse(fs.readFileSync(path.join(DIR, 'kappungsgrenzen.json'), 'utf8'));
+  return { QcAuswertung: k.QcAuswertung, DpMietpotenzial: k.DpMietpotenzial, QcHeuristik: k.QcHeuristik, DpModernisierung: k.DpModernisierung,
+    ScoreTier: k.ScoreTier, DealScore: k.DealScore, DealPilotGnotkg: k._ctx.DealPilotGnotkg, kappDaten: _kappD, lageVorgabe: (k.DealPilotLageProfil && k.DealPilotLageProfil.VORGABE) || null };
+}
+/** v6090 · DealPilotSchwellen.get() der App mit dem Investmentprofil des Kontos als Parameter des Fensters. Synchron,
+ *  das Profil haengt nur für diesen einen Aufruf am Fenster (der Kern liest nie selbst eine Einstellung). */
+function schwellenAus(investment) {
+  const k = _oder_wirf(), ctx = k._ctx, ip = investment || {};
+  ctx.DealPilotInvestmentProfile = { get: function (key) { return ip[key]; } };
+  try { return k.DealPilotSchwellen.get(); } finally { delete ctx.DealPilotInvestmentProfile; }
+}
+
 /** Welche Quellen gespiegelt sind und wann — fuer Auskunft und Pruefung. */
 function herkunft() {
   _laden();
@@ -354,6 +374,7 @@ function herkunft() {
 
 module.exports = {
   ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
+  qcKerne, schwellenAus,   /* v6090 */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */
   gebaeudeAhk,                 /* v3006b */

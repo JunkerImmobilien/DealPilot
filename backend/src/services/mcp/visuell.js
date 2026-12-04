@@ -651,6 +651,10 @@ const WERKZEUGE = [
     ausgabe: schema({ felder: { type: 'object' }, link: S }) }
 ];
 const MIT_ANSICHT = { objekt_steckbrief: true, objekte_vergleich: true, score_detail: true, quickcheck_auswertung: true };
+/* v6090 · quickcheck_auswertung kommt aus services/mcp/quickcheck.js: dieselbe Auswertung wie der Quick-Check der App
+   (js/qc-auswertung.js, gespiegelt), eigene Ansicht ui://dealpilot/quickcheck-v6090.html. Übernehmen und Zuordnen bleiben hier. */
+const QC = require('./quickcheck');
+WERKZEUGE.splice(WERKZEUGE.findIndex((w) => w.name === 'quickcheck_auswertung'), 1, QC.WERKZEUG);
 /* v6030 · Steuerverlauf, Objekt-Cockpit, Jahresabschluss (services/mcp/jahr.js) mit derselben Ansicht */
 require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) MIT_ANSICHT[w.name] = true; });
 /* v6050 · vorhandenen Marktbericht anzeigen (services/mcp/marktbericht.js), dieselbe Ansicht */
@@ -671,7 +675,7 @@ function listeErgaenzen(tools) {
     const w = WERKZEUGE.find((x) => x.name === t.name);
     if (!w) return t;
     const aus = Object.assign({}, t, { outputSchema: w.ausgabe });
-    if (MIT_ANSICHT[w.name]) aus._meta = { ui: { resourceUri: UI_URI, visibility: ['model', 'app'] }, 'openai/outputTemplate': UI_URI };
+    if (MIT_ANSICHT[w.name]) aus._meta = { ui: { resourceUri: w.uri || UI_URI, visibility: ['model', 'app'] }, 'openai/outputTemplate': w.uri || UI_URI };   /* v6090 · w.uri */
     else aus._meta = { ui: { visibility: ['model', 'app'] } };
     if (w.stufe === 'schreiben') aus.annotations = Object.assign({}, t.annotations, { readOnlyHint: false, destructiveHint: w.name === 'quickcheck_zuordnen', idempotentHint: false });
     return aus;
@@ -686,10 +690,11 @@ let _html = null;
 function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
 /** connectDomains: nur der eigene DealPilot-Ursprung (für das Hochladen aus der Ansicht, v6030), sonst nichts. */
 function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
+RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uiHtml(),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : uiHtml(),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -808,6 +813,7 @@ function markdown(e) {
   if (e.art === 'jahresabgleich') return require('./jahresabgleich').markdown(e);
   if (e.art === 'hochladen') return '## Unterlagen hochladen\n\n' + (e.im_fenster ? 'Die Dateien lassen sich direkt in der DealPilot-Ansicht im Chat wählen. Ohne Ansicht: ' : '')
     + '[Hochlade-Seite öffnen](' + e.link + ') (gilt bis ' + String(e.gueltig_bis || '').slice(11, 16) + ' Uhr UTC, einmal nutzbar).\n\n' + (e.erlaubt || '') + '\n\n' + (e.ablage || '');
+  if (e.art === 'quickcheck' && (e.version === 'v6090' || e.rueckfrage)) return QC.markdown(e);   /* v6090 */
   if (e.art === 'quickcheck') {
     const w = e.wirtschaftlichkeit, f = e.finanzierung, c = e.cashflow;
     return '## Quick-Check\n\n' + _tab(['Wirtschaftlichkeit', 'Wert'], [['Kaufpreis', eur(w.kaufpreis)], ['Kaufnebenkosten', eur(w.nebenkosten) + (w.nebenkosten_vollstaendig ? '' : ' (unvollständig)')],

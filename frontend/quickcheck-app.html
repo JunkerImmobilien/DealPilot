@@ -4069,6 +4069,7 @@ button[onclick="QcApp.openQc6Settings()"] { display:none !important; }
   </div>
 </div>
 
+<script src="js/qc-auswertung.js?v=v6090"></script><!-- v6090 · Auswertung ohne DOM: Kaufnebenkosten, Mietkette, Score-Weg, Dafür/Dagegen, Urteil, Bewertungskarte (auch im Claude-Connector) -->
 <script>
 /* ══ v2254 · KAUFNEBENKOSTEN WIE IM OBJEKT ══════════════════════════════
    Gemessen 15.10.2026 (Sachsenstr. 18, Herford): das Quick Boarding rechnete
@@ -4093,81 +4094,28 @@ window._qcLeerstandPct = function () {
     return (isFinite(x) && x > 0) ? x : 0;
   } catch (e) { return 0; }
 };
+/* v6090 · Die Regel steht in js/qc-auswertung.js (knkSaetze), gespiegelt ins Backend (Claude-Connector). Hier nur, was der
+   Browser hat: PLZ, Einstellungen des Hauptfensters, GNotKG-Tabelle, gewaehlte Beleihung, Exposé-Provision, Abwahl. */
 window._qcKnkPct = function () {
   var P = null; try { P = window.parent && window.parent !== window ? window.parent : window; } catch (e) { P = window; }
-  var grest = 6.5, notar = 1.0;
-  try {
-    var plz = ((document.getElementById('qc_plz') || {}).value || '').trim();
-    var G = (P && P.DealPilotGrest) || window.DealPilotGrest;
-    if (plz.length === 5 && G && typeof G.forPlz === 'function') { var r = G.forPlz(plz); if (r && isFinite(r.rate)) grest = Number(r.rate); }
-  } catch (e) {}
-  /* v2261: dieselben vier Saetze wie das Objekt (main.js setDefaults) - Notar,
-     Grundbuch, Makler, Sonstige aus den Einstellungen; Grunderwerbsteuer nach
-     PLZ nur mit Automatik, sonst Satz des Profil-Bundeslands. */
-  var gb = 0.5, makler = 0, sonst = 0, IP = null;   /* v3087 */
-  try {
-    IP = (P && P.DealPilotInvestmentProfile) || window.DealPilotInvestmentProfile;
-    var num = function (k, d) { var x = IP && typeof IP.get === 'function' ? parseFloat(IP.get(k)) : NaN; return isFinite(x) ? x : d; };
-    notar = num('notar_pct', 1.0); gb = num('grundbuch_pct', 0.5); makler = num('maklerkosten', 0); sonst = num('sonstige_nk_pct', 0);
-    /* v3088 · Notar und Grundbuch nach Gebuehrenordnung (gnotkg.js im Hauptfenster), wenn die
-       Einstellung an ist. Darlehen nach der gewaehlten Beleihung: 100 % + NK rund Kaufpreis x 1,1. */
-    var GN = (P && P.DealPilotGnotkg) || window.DealPilotGnotkg;
-    var _kpQ = QcEngineNum(((document.getElementById('qc_kp') || {}).value) || '');
-    window._qcKnkGnotkg = false;
-    if (GN && _kpQ > 0 && !(IP && IP.get && IP.get('nk_gnotkg') === false)) {
-      var _lb = document.querySelector('.ltv-btn.active'), _lv = _lb ? _lb.getAttribute('data-ltv') : '100';
-      var _q = _lv === 'voll' ? 1.1 : (parseFloat(_lv) > 0 ? parseFloat(_lv) / 100 : 1);
-      notar = GN.notar(_kpQ, _kpQ * _q).pct; gb = GN.grundbuch(_kpQ, _kpQ * _q).pct; window._qcKnkGnotkg = true;
-    }
-    if (IP && IP.get('grest_auto') === false) {
-      var G2 = (P && P.DealPilotGrest) || window.DealPilotGrest, bl = IP.get('bundesland');
-      if (G2 && G2.rates && bl && isFinite(G2.rates[bl])) grest = Number(G2.rates[bl]);
-    }
-  } catch (e) {}
-  /* qc-v2420 · die Bausteine festhalten, damit der Satz unter den
-     Beleihungsknoepfen sagen kann, WORAUS die Quote besteht. Gemessen ohne
-     PLZ: 13,77 % = 6,5 GrESt + 1,7 Notar + 0,5 Grundbuch + 3,57 Makler
-     + 1,5 Sonstige - der Makler kommt aus den Einstellungen (Profil). */
-  /* qc-v2546a · Marcel 21.10.2026: „dass man auswählen kann, welche
-     Kaufnebenkosten reingehen. Wenn man mal keinen Makler hat, dass man den
-     auch einfach rausnehmen kann." Abgewaehlte Positionen (window._qcKnkAus,
-     gesetzt von den Haken unter der Beleihung) zaehlen mit 0. Die Saetze
-     VOR der Abwahl bleiben in `roh`, damit der Haken weiss, was er zurueckgibt.
-     Herkunft der Grunderwerbsteuer: 'plz' (Bundesland aus der PLZ),
-     'profil' (Bundesland aus den Einstellungen, Automatik aus) oder
-     'vorgabe' (ohne PLZ 6,5 % wie die Vorbelegung im Objekt). */
-  /* v5600g · Marcel 01.12.2026 (MFH Wolfenbüttel): das Exposé nannte 7,14 % Käuferprovision, der Quick-Check rechnete
-     mit den 3,57 % aus dem Profil - rund 16.000 € Nebenkosten fehlten. Eine ausgelesene Provision (auch 0 = provisionsfrei)
-     ersetzt die Vorgabe; die Abwahl unter der Beleihung bleibt wirksam. */
-  var maklerQuelle = 'profil';
-  try {
-    var _mi = document.getElementById('qc_makler_import'), _mis = _mi ? String(_mi.value || '').trim() : '';
-    if (_mis !== '') { var _mv = parseFloat(_mis.replace(',', '.')); if (isFinite(_mv) && _mv >= 0 && _mv <= 15) { makler = _mv; maklerQuelle = 'expose'; } }
-  } catch (e) {}
-  var grestQ = 'vorgabe', blName = '';
-  try {
-    var _plz2 = ((document.getElementById('qc_plz') || {}).value || '').trim();
-    var _G3 = (P && P.DealPilotGrest) || window.DealPilotGrest;
-    if (IP && IP.get && IP.get('grest_auto') === false) {
-      var _bl3 = IP.get('bundesland');
-      if (_G3 && _G3.rates && _bl3 && isFinite(_G3.rates[_bl3])) { grestQ = 'profil'; blName = (_G3.names && _G3.names[_bl3]) || _bl3; }
-    } else if (_plz2.length === 5 && _G3 && _G3.forPlz) {
-      var _r3 = _G3.forPlz(_plz2); if (_r3 && isFinite(_r3.rate)) { grestQ = 'plz'; blName = _r3.name || _r3.bundesland || ''; }
-    }
-  } catch (e) {}
-  var roh = { grest: grest, notar: notar, gb: gb, makler: makler, sonst: sonst };
-  var A = window._qcKnkAus || {};
-  var eff = {}; Object.keys(roh).forEach(function (k) { eff[k] = A[k] ? 0 : roh[k]; });
-  window._qcKnkTeile = { grest: eff.grest, notar: eff.notar, gb: eff.gb, makler: eff.makler, sonst: eff.sonst,
-    roh: roh, aus: A, grestQuelle: grestQ, bundesland: blName, maklerQuelle: maklerQuelle,
-    plz: (((document.getElementById('qc_plz') || {}).value || '').trim().length === 5) };
-  /* Traeger fuer die Uebernahme ins Objekt (qc-bridge CARRIERS -> quick-check.js):
-     die fuenf wirksamen Saetze in fester Reihenfolge. */
-  try {
-    var _tr = document.getElementById('qc_knk_teile');
-    if (_tr) _tr.value = [eff.grest, eff.notar, eff.gb, eff.makler, eff.sonst].join(';');
-  } catch (e) {}
-  return Math.round((eff.grest + eff.notar + eff.gb + eff.makler + eff.sonst) * 100) / 100;
+  var IP = null, G = null, GN = null, grestPlz = null;
+  try { IP = (P && P.DealPilotInvestmentProfile) || window.DealPilotInvestmentProfile; } catch (e) {}
+  try { G = (P && P.DealPilotGrest) || window.DealPilotGrest; } catch (e) {}
+  try { GN = (P && P.DealPilotGnotkg) || window.DealPilotGnotkg; } catch (e) {}
+  var plz = ((document.getElementById('qc_plz') || {}).value || '').trim();
+  try { if (plz.length === 5 && G && typeof G.forPlz === 'function') { var r = G.forPlz(plz); if (r && isFinite(r.rate)) grestPlz = r; } } catch (e) {}
+  var _lb = document.querySelector('.ltv-btn.active');
+  var _mi = document.getElementById('qc_makler_import');
+  var T = window.QcAuswertung.knkSaetze({ grestPlz: grestPlz, grestRates: G && G.rates, grestNames: G && G.names,
+    profil: function (k) { try { return IP && typeof IP.get === 'function' ? IP.get(k) : undefined; } catch (e) { return undefined; } },
+    GN: GN, kp: QcEngineNum(((document.getElementById('qc_kp') || {}).value) || ''), ltv: _lb ? _lb.getAttribute('data-ltv') : '100',
+    maklerImport: _mi ? _mi.value : '', aus: window._qcKnkAus || {} });
+  window._qcKnkGnotkg = T.gnotkg;
+  window._qcKnkTeile = { grest: T.grest, notar: T.notar, gb: T.gb, makler: T.makler, sonst: T.sonst,
+    roh: T.roh, aus: T.aus, grestQuelle: T.grestQuelle, bundesland: T.bundesland, maklerQuelle: T.maklerQuelle, plz: plz.length === 5 };
+  /* Traeger fuer die Uebernahme ins Objekt (qc-bridge CARRIERS -> quick-check.js): die fuenf wirksamen Saetze in fester Reihenfolge. */
+  try { var _tr = document.getElementById('qc_knk_teile'); if (_tr) _tr.value = [T.grest, T.notar, T.gb, T.makler, T.sonst].join(';'); } catch (e) {}
+  return T.summe;
 };
 </script>
 <script>
@@ -4598,8 +4546,7 @@ const QcApp = (function() {
      Kaufpreis). */
   function _ekAuto(kp) {
     const knkPct = window._qcKnkPct();   /* v2254: war fest 10,5 */
-    if (_ltv === 'voll') return 0;
-    return Math.max(0, Math.round(kp * (1 + knkPct / 100) - kp * _ltv / 100));
+    return QcAuswertung.ekAuto(kp, knkPct, _ltv);   /* v6090 · Regel in js/qc-auswertung.js */
   }
   function _ltvKnoepfe(aktiv) {
     document.querySelectorAll('.ltv-btn').forEach(b => b.classList.toggle('active', aktiv && b.getAttribute('data-ltv') === String(_ltv)));
@@ -5721,54 +5668,9 @@ const QcApp = (function() {
     const card = document.getElementById('ai-card');
     card.classList.add('visible');
     const k = score.kpi;
-    const pros = [], cons = [];
-
-    /* qc-v2450 · PRO/CONTRA AM SELBEN MASSSTAB WIE DAS URTEIL
-       Gemessen am 20.10.2026 (ETW Bielefeld, B-Lage, 4,6 % brutto): Pro
-       „Bruttomietrendite mit 4,6% solide", Urteil darueber „Nicht kaufen —
-       Rendite unter deinem Ziel für die B-Lage". Ist eine Lageklasse gewaehlt,
-       misst die Zeile jetzt an deren Ziel (QcHeuristik.zielUrteil - dieselbe
-       Quelle wie Urteil und Meinung); ohne Klasse an den festen 4/5 %, und sie
-       sagt, woran. „liegt über dem Zielwert" nannte keinen Zielwert. */
-    const _p1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %';
-    const _cfT = x => (x > 0 ? '+' : '') + Math.round(x).toLocaleString('de-DE') + ' €/Mo';
-    let _zuB = null;
-    try {
-      const _zb = (window.DealPilotLageProfil && inputs.lageklasse) ? window.DealPilotLageProfil.zielBmr(inputs.lageklasse) : null;
-      if (_zb != null && window.QcHeuristik && QcHeuristik.zielUrteil) _zuB = QcHeuristik.zielUrteil(k.bmr, _zb, inputs.lageklasse);
-    } catch (_e) { _zuB = null; }
-    if (_zuB) {
-      const _zt = `Bruttomietrendite <strong>${_p1(k.bmr)}</strong> ${_zuB.wort} (${_zuB.ziel.toFixed(2).replace(/0$/, '').replace(/\.$/, '').replace('.', ',')} %${_zuB.klasse ? ' für die ' + _zuB.klasse + '-Lage' : ''})`;
-      if (_zuB.ampel === 'gruen') pros.push(_zt); else cons.push(_zt);
-    }
-    else if (k.bmr >= 5)   pros.push(`Bruttomietrendite <strong>${_p1(k.bmr)}</strong> — gut (ab 5 %)`);
-    else if (k.bmr >= 4)   pros.push(`Bruttomietrendite <strong>${_p1(k.bmr)}</strong> — solide (4 bis 5 %)`);
-    else                   cons.push(`Bruttomietrendite <strong>${_p1(k.bmr)}</strong> unter 4 % — Verhandlungsbedarf`);
-    if (k.nmr >= 3)        pros.push(`Nettomietrendite <strong>${_p1(k.nmr)}</strong> — gut (ab 3 %)`);
-    else                   cons.push(`Nettomietrendite <strong>${_p1(k.nmr)}</strong> zu niedrig (unter 3 %)`);
-    /* v2240 · Alle Ampeln: DSCR, LTV und Cashflow gegen die persoenlichen
-       Mindest-Schwellen (Vorgabe 1,2 / 90 / 0). Hier standen eigene
-       Grenzen (DSCR 1,3/1,1, LTV 95/105). */
-    const _S = window._qcSw();
-    const _cfS = (_S.cfGruen > 0 ? '+' : '') + Math.round(_S.cfGruen).toLocaleString('de-DE');
-    if (k.cfMon >= _S.cfGruen + 100) pros.push(`Cashflow <strong>${_cfT(k.cfMon)}</strong> ist solide positiv`);
-    else if (k.cfMon >= _S.cfGruen)  pros.push(_S.cfGruen === 0 ? (k.cfMon > 0 ? `Cashflow knapp positiv (${_cfT(k.cfMon)})` : `Cashflow ausgeglichen (0 €/Mo)`) : `Cashflow ${_cfT(k.cfMon)} erreicht dein Minimum (${_cfS} €)`);
-    else if (k.cfMon >= 0)           cons.push(`Cashflow <strong>${_cfT(k.cfMon)}</strong> unter deinem Minimum (${_cfS} €)`);
-    else                             cons.push(`Cashflow <strong>${_cfT(k.cfMon)}</strong> — Zuzahlung nötig`);
-    if (k.dscr != null) {
-      if (k.dscr >= _S.dscrGruen)     pros.push(`DSCR <strong>${k.dscr.toString().replace('.', ',')}</strong> — Bank-tauglich`);
-      else if (k.dscr >= _S.dscrGelb) cons.push(`DSCR <strong>${k.dscr.toString().replace('.', ',')}</strong> grenzwertig für die Bank`);
-      else                            cons.push(`DSCR <strong>${k.dscr.toString().replace('.', ',')}</strong> kritisch — Finanzierung schwierig`);
-    }
-    /* qc-v2450: der LTV steht auf Kaufpreis + Nebenkosten (wie die Knoepfe).
-       „in solidem Rahmen" bei 90 % stand neben „Punkte kosten vor allem der
-       LTV" - beides stimmt, wenn der Satz sagt, WORAN er misst. */
-    const _lg = String(Math.round(_S.ltvGruen * 10) / 10).replace('.', ',');
-    if (k.ltvPct <= _S.ltvGruen)     pros.push(`Beleihung <strong>${k.ltvPct} %</strong> im Rahmen deines Maximal-LTV (${_lg} %)`);
-    else if (k.ltvPct <= _S.ltvRot)  cons.push(`Beleihung <strong>${k.ltvPct} %</strong> über deinem Maximal-LTV (${_lg} %)`);
-    else                             cons.push(`Beleihung <strong>${k.ltvPct} %</strong> — mehr als Kaufpreis und Nebenkosten finanziert`);
-    if (k.bwkPctOfNkm <= 25) pros.push(`Bewirtschaftung <strong>${k.bwkPctOfNkm} %</strong> der Nettokaltmiete — schlank`);
-    else if (k.bwkPctOfNkm > 35) cons.push(`Bewirtschaftung <strong>${k.bwkPctOfNkm} %</strong> der Nettokaltmiete — hoch (üblich 18 bis 35 %)`);
+    /* v6090 · Dafür/Dagegen stehen in js/qc-auswertung.js (prosCons, auch im Claude-Connector). Die Zeilen der
+       Bewertungspartner (nur im Browser) sammelt dieser Block und reicht sie an derselben Stelle hinein. */
+    const _mitte = { pros: [], cons: [] };
 
     // AVM-Daten einfließen lassen (provider-aware: PriceHubble + Sprengnetter)
     let avmAnalysis = '';
@@ -5787,12 +5689,12 @@ const QcApp = (function() {
       priceGapPct = kp ? Math.round(priceGap / kp * 100) : 0;
 
       if (priceGapPct > 8) {
-        pros.push(`Marktwert <strong>${priceGapPct}% über Kaufpreis</strong> — eingebauter Wertpuffer`);
+        _mitte.pros.push(`Marktwert <strong>${priceGapPct}% über Kaufpreis</strong> — eingebauter Wertpuffer`);
         avmAnalysis = `Laut ${providerName}-AVM liegt der Marktwert (${isSpr ? _selectionLabel('marktwert') : 'Mittel'}-Spanne) <strong>${fmt0(priceGap)} €</strong> über dem Kaufpreis. Das ist eine günstige Ausgangslage.`;
       } else if (priceGapPct >= -5) {
         avmAnalysis = `Der Kaufpreis liegt im Rahmen der ${providerName}-Marktpreisindikation (Abweichung ${priceGapPct}%).`;
       } else {
-        cons.push(`Kaufpreis <strong>${Math.abs(priceGapPct)}% über Marktwert</strong> — überteuert`);
+        _mitte.cons.push(`Kaufpreis <strong>${Math.abs(priceGapPct)}% über Marktwert</strong> — überteuert`);
         avmAnalysis = `Laut ${providerName} ist das Objekt um etwa <strong>${fmt0(Math.abs(priceGap))} €</strong> überteuert. Das ist ein deutliches Warnsignal.`;
       }
 
@@ -5800,61 +5702,41 @@ const QcApp = (function() {
       if (!isSpr) {
         // PriceHubble: Lage-Scores
         if (avm.scoreLocation != null) {
-          if (avm.scoreLocation < 5)      cons.push(`Lage-Score <strong>${avm.scoreLocation.toFixed(1)}/10</strong> — eher schwache Lage`);
-          else if (avm.scoreLocation >= 7) pros.push(`Lage-Score <strong>${avm.scoreLocation.toFixed(1)}/10</strong> — gute Mikro- und Makrolage`);
+          if (avm.scoreLocation < 5)      _mitte.cons.push(`Lage-Score <strong>${avm.scoreLocation.toFixed(1)}/10</strong> — eher schwache Lage`);
+          else if (avm.scoreLocation >= 7) _mitte.pros.push(`Lage-Score <strong>${avm.scoreLocation.toFixed(1)}/10</strong> — gute Mikro- und Makrolage`);
         }
       } else {
         // Sprengnetter: abgeleitete Werte
         const demand = _demandScore(avm);
         const risk   = _rentRiskScore(avm);
-        if (demand.score >= 4)      pros.push(`Nachfrage-Indikator <strong>${demand.label}</strong> (Schätzung des Bewertungspartners)`);
-        else if (demand.score <= 2) cons.push(`Nachfrage-Indikator <strong>${demand.label}</strong> (Schätzung des Bewertungspartners)`);   /* v3356 · D2 */
-        if (risk.score >= 4)        cons.push(`Mietausfall-Risiko <strong>${risk.label}</strong> (Brutto-Renditen-Proxy)`);
+        if (demand.score >= 4)      _mitte.pros.push(`Nachfrage-Indikator <strong>${demand.label}</strong> (Schätzung des Bewertungspartners)`);
+        else if (demand.score <= 2) _mitte.cons.push(`Nachfrage-Indikator <strong>${demand.label}</strong> (Schätzung des Bewertungspartners)`);   /* v3356 · D2 */
+        if (risk.score >= 4)        _mitte.cons.push(`Mietausfall-Risiko <strong>${risk.label}</strong> (Brutto-Renditen-Proxy)`);
         if (avm.fairPriceLabel === 'TOP_OFFER' || avm.fairPriceLabel === 'GOOD_OFFER')
-          pros.push(`Preiseinschätzung des Bewertungspartners: <strong>${_fairPriceText(avm.fairPriceLabel)}</strong>`);
+          _mitte.pros.push(`Preiseinschätzung des Bewertungspartners: <strong>${_fairPriceText(avm.fairPriceLabel)}</strong>`);
         else if (avm.fairPriceLabel === 'VERY_EXPENSIVE')
-          cons.push(`Preiseinschätzung des Bewertungspartners: <strong>${_fairPriceText(avm.fairPriceLabel)}</strong>`);
+          _mitte.cons.push(`Preiseinschätzung des Bewertungspartners: <strong>${_fairPriceText(avm.fairPriceLabel)}</strong>`);
         if (avm.wertentwicklung != null && avm.wertentwicklung >= 2.5)
-          pros.push(`Wertsteigerung <strong>+${avm.wertentwicklung.toFixed(2)}% p.a.</strong> (CAGR)`);
+          _mitte.pros.push(`Wertsteigerung <strong>+${avm.wertentwicklung.toFixed(2)}% p.a.</strong> (CAGR)`);
         else if (avm.wertentwicklung != null && avm.wertentwicklung < 0)
-          cons.push(`Wertverlust <strong>${avm.wertentwicklung.toFixed(2)}% p.a.</strong> in der Region`);
+          _mitte.cons.push(`Wertverlust <strong>${avm.wertentwicklung.toFixed(2)}% p.a.</strong> in der Region`);
       }
 
       const nkmCurrent = QcEngine.num(inputs.nkm);
       if (nkmCurrent && avmMieteForCheck && avmMieteForCheck > nkmCurrent * 1.10) {
         /* v3075 · Angebots-/Marktmiete und zulaessige Bestandsmiete nie gleichsetzen (Marcel 02.11.2026) */
-        pros.push(`Marktmiete <strong>${Math.round((avmMieteForCheck/nkmCurrent - 1) * 100)}% über der Bestandsmiete</strong> — Potenzial bei Neuvermietung; im Bestand gilt die Kappungsgrenze (siehe Mietpotenzial)`);
+        _mitte.pros.push(`Marktmiete <strong>${Math.round((avmMieteForCheck/nkmCurrent - 1) * 100)}% über der Bestandsmiete</strong> — Potenzial bei Neuvermietung; im Bestand gilt die Kappungsgrenze (siehe Mietpotenzial)`);
       } else if (nkmCurrent && avmMieteForCheck && avmMieteForCheck < nkmCurrent * 0.90) {
-        cons.push(`NKM <strong>${Math.round((nkmCurrent/avmMieteForCheck - 1) * 100)}% über dem Mittel der Marktmiete</strong>, bei Neuvermietung nur mit passender Ausstattung und Lage erzielbar`);   /* v3354: kein rechtliches Risiko beim Mieterwechsel */
+        _mitte.cons.push(`NKM <strong>${Math.round((nkmCurrent/avmMieteForCheck - 1) * 100)}% über dem Mittel der Marktmiete</strong>, bei Neuvermietung nur mit passender Ausstattung und Lage erzielbar`);   /* v3354: kein rechtliches Risiko beim Mieterwechsel */
       }
     }
 
-    /* v2192 · Die eigenen Tabellen fliessen in die Bewertung ein - aus dem
-       Snapshot der DealPilot-Marktbewertung (#_mb_state, dealpilot-mb-qc.js).
-       Jede Zeile nennt ihre Quelle; ohne Abruf bleibt alles wie vorher. */
-    try {
-      const _ms = document.getElementById('_mb_state');
-      const _c = (_ms && _ms.value) ? (JSON.parse(_ms.value).card || null) : null;
-      if (_c) {
-        const _de = (x, n) => Number(x).toFixed(n).replace('.', ',');
-        const zs = _c.zensus;
-        if (zs && zs.leer != null) {
-          const wo = zs.ebene + (zs.name ? ' ' + zs.name : '');
-          if (zs.leer >= 7)        cons.push(`Leerstand <strong>${_de(zs.leer, 1)} %</strong> (Zensus 2022, ${wo}), über dem Bundesschnitt`);   /* v3356 · D2: keine pauschale Folgerung */
-          else if (zs.leer <= 2.5) pros.push(`Leerstand nur <strong>${_de(zs.leer, 1)} %</strong> (Zensus 2022, ${wo}) — angespannter Mietmarkt`);
-        }
-        /* v2502 · Marcel 20.10.2026: die Zensus-Bestandsmiete (Stichtag 2022,
-           alle Bestandsvertraege) ist kein Massstab fuer die Marktmiete - der
-           Vergleich Ist-Miete gegen Zensus-Mittel („Luft nach oben“ /
-           „Risiko bei Mieterwechsel“) ist deshalb raus. Der Leerstand oben
-           bleibt: er ist ein Risiko-, kein Mietwert. */
-        if (_c.macroRaw != null && _c.makroGemessen) {
-          const m10 = _de(_c.macroRaw / 10, 1);
-          if (_c.macroRaw >= 60)      pros.push(`Makrolage <strong>${m10}/10</strong> aus amtlichen Kreisdaten (${_c.makroGemessen} von 4 Kennzahlen)`);
-          else if (_c.macroRaw < 45)  cons.push(`Makrolage <strong>${m10}/10</strong> aus amtlichen Kreisdaten (${_c.makroGemessen} von 4 Kennzahlen) — schwache Region`);
-        }
-      }
-    } catch (e) { /* ohne Snapshot keine Zusatzzeilen */ }
+    /* v2192 · Die eigenen Tabellen (Zensus, Makrolage) aus dem Schnappschuss der DealPilot-Marktbewertung: in prosCons */
+    let _zbPC = null, _cardPC = null;
+    try { _zbPC = (window.DealPilotLageProfil && inputs.lageklasse) ? window.DealPilotLageProfil.zielBmr(inputs.lageklasse) : null; } catch (_e) { _zbPC = null; }
+    try { const _ms = document.getElementById('_mb_state'); _cardPC = (_ms && _ms.value) ? (JSON.parse(_ms.value).card || null) : null; } catch (e) { _cardPC = null; }
+    const _pc = QcAuswertung.prosCons(k, { S: window._qcSw(), zielBmr: _zbPC, lageklasse: inputs.lageklasse, mitte: _mitte, card: _cardPC });
+    const pros = _pc.pros, cons = _pc.cons;
 
     // Verhandlungs-Empfehlung
     const verdict = document.getElementById('ai-verdict');
@@ -6050,209 +5932,29 @@ const QcApp = (function() {
         det.appendChild(op); card.appendChild(det);
       }
     }
-    const k = score.kpi || {}, D = _qcUrteilDaten || {}, e = (urteil && urteil.kern) || {};
-    const kp = QcEngine.num(inputs.kp) || 0, nkm = QcEngine.num(inputs.nkm) || 0, wfl = QcEngine.num(inputs.wfl) || 0;
-    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const e0 = x => Math.round(x).toLocaleString('de-DE') + ' €';
-    const p1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %';
-    /* v4015 · Marcel 23.11.2026 (Bewertung am Handy zu lang, Prüfsteine schlecht dargestellt): Titel, Wert und Text als
-       eigene Zellen (Raster-Bereiche), damit der Text am Handy unter Titel und Wert die volle Breite nimmt. extra = Zusatz
-       (Spannenbalken, aufklappbare Annahme) unter dem Text. */
-    const pz = (ton, titel, text, wert, unter, extra) => `<div class="qcb-pz"><span class="qcb-dot ${ton}"></span><b class="t">${titel}</b><span class="w">${wert}${unter ? `<small>${unter}</small>` : ''}</span><span class="u">${text}${extra || ''}</span></div>`;
-
-    /* Lageklasse und ihr Ziel */
-    const lk = inputs.lageklasse || '';
-    let zielT = '';
-    try { const zb = window.DealPilotLageProfil && lk ? window.DealPilotLageProfil.zielBmr(lk) : null; if (zb != null) zielT = 'Ziel ' + String(zb).replace('.', ',') + ' % brutto'; } catch (_) {}
-
-    /* 1 · Urteil */
-    const ton = urteil && urteil.ton === 'bad' ? 'bad' : urteil && urteil.ton === 'warn' ? 'warn' : '';
-    let h = `<div class="qcb"><div class="qcb-box qcb-urteil ${ton}">`
-      + `<div class="qcb-ring">${score.score != null ? Math.round(score.score) : '–'}</div>`
-      + `<div class="qcb-kopf"><span class="qcb-l">Ersteinschätzung · ${esc(score.label || '')}</span><h4>${esc(urteil ? String(urteil.ueberschrift || '').replace(/ — /g, ', ') : '')}</h4></div>`
-      + `<p class="qcb-rat">${urteil ? String(urteil.rat || '').replace(/ — /g, ', ') : ''}</p>`
-      + `<div class="qcb-lage"><span class="qcb-l">Lageklasse</span><div class="qcb-seg" role="group" aria-label="Lageklasse">`
-      + ['A', 'B', 'C'].map(x => `<button type="button" data-qcb-lage="${x}" class="${x === lk ? 'on' : ''}">${x}</button>`).join('')
-      + `</div><small>${esc(zielT || 'keine Lageklasse')}</small></div></div>`;
-
-    /* 2 · Drei Prüfsteine */
-    let span = null, mm = null, mbStand = '';
-    try { const st = JSON.parse((document.getElementById('_mb_state') || {}).value || 'null'); if (st && st.card) { span = st.card.mw || null; mm = st.card.mm || null; } } catch (_) {}
-    let p = '';
-    if (span && span.low > 0 && span.high > 0 && kp > 0) {
-      const ab = Math.round((kp / span.med - 1) * 100);
-      const unter = kp < span.low, ueber = kp > span.high;
-      /* v4015 · die Spanne als Balken: Spanne der Marktbewertung, Strich = Mitte, Punkt = Kaufpreis */
-      const lo = Math.min(span.low, kp), hi = Math.max(span.high, kp), br = hi - lo || 1, pos = x => Math.max(0, Math.min(100, Math.round((x - lo) / br * 1000) / 10));
-      const balken = `<span class="qcb-sp" role="img" aria-label="Kaufpreis ${e0(kp)}, Marktspanne ${e0(span.low)} bis ${e0(span.high)}">`
-        + `<span class="qcb-sp-b" style="left:${pos(span.low)}%;right:${100 - pos(span.high)}%"></span><span class="qcb-sp-m" style="left:${pos(span.med)}%"></span>`
-        + `<span class="qcb-sp-k ${ueber ? 'bad' : 'ok'}" style="left:${pos(kp)}%"></span></span>`
-        + `<span class="qcb-sp-z"><span>${e0(span.low)}</span><span>Mitte ${e0(span.med)}</span><span>${e0(span.high)}</span></span>`;
-      p += pz(ueber ? 'bad' : 'ok', ueber ? 'Preis über der Marktspanne' : unter ? 'Preis unter der Marktspanne' : 'Preis in der Marktspanne',
-        (wfl > 0 ? e0(kp / wfl) + '/m² · ' : '') + 'Spanne der DealPilot-Marktbewertung'
-        + (!unter && !ueber ? '. Innerhalb der Spanne kein belastbarer Vor- oder Nachteil.' : '.'),
-        e0(kp), (ab >= 0 ? '+' : '') + ab + ' % zur Mitte', balken);
-    } else if (urteil && urteil.marktwert > 0 && kp > 0) {
-      const ab = Math.round((kp / urteil.marktwert - 1) * 100);
-      p += pz(ab > 5 ? 'bad' : 'ok', ab > 5 ? 'Preis über dem Marktwert' : 'Preis im Rahmen des Marktwerts', 'Marktwert ' + e0(urteil.marktwert), e0(kp), (ab >= 0 ? '+' : '') + ab + ' %');
-    } else {
-      p += pz('', 'Preis ohne Marktvergleich', 'Für den Vergleich oben die DealPilot-Marktbewertung abrufen.', kp ? e0(kp) : '–', '');
-    }
-    /* v3660 · Marcel 17.11.2026: „Im Ergebnis muss aber stehen, worauf wir uns beziehen." Der Zustand
-       stuetzt die Restnutzungsdauer (Anlage 2) der Marktbewertung - dieselbe Rangfolge wie im Objekt
-       (js/modernisierung-herkunft.js). Am Score aendert diese Zeile nichts. */
+    /* v6090 · Struktur und HTML der Karte stehen in js/qc-auswertung.js (bewertung, bewertungHtml), damit der
+       Claude-Connector dieselbe Auswertung zeigt. Hier nur, was der Browser hat: Schnappschuss der Marktbewertung
+       (Spanne, Restnutzungsdauer), Zielrendite der Lageklasse, Modernisierungsgrad aus den Feldern, Mietkette. */
+    let span = null, rnd = null;
+    try { const st = JSON.parse((document.getElementById('_mb_state') || {}).value || 'null'); if (st && st.card) { span = st.card.mw || null; rnd = st.card.rnd || null; } } catch (_) {}
+    let zb = null;
+    try { zb = window.DealPilotLageProfil && inputs.lageklasse ? window.DealPilotLageProfil.zielBmr(inputs.lageklasse) : null; } catch (_) {}
+    /* qc-fix-1 · ohne gewählten Zustand und ohne Ableitung je Gewerk entfällt die Zeile Zustand und Modernisierung */
+    let mbZ = null;
     try {
       const DM = window.DpModernisierung;
       if (DM) {
         const fv = id => { const x = document.getElementById(id); return x ? String(x.value || '').trim() : ''; };
-        /* v3660f · Zustand aus Bildern (js/qc-zustand-bilder.js) zaehlt nicht als eigene Angabe; die Ableitung je Gewerk gilt */
         let abl = null; try { abl = fv('qc_mod_ableitung') ? JSON.parse(fv('qc_mod_ableitung')) : null; } catch (_) {}
-        /* qc-fix-1 · Marcel 04.12.2026: „Zustand keine Angabe … dann sollte er unten auch nicht mit Zustand und Modernisierung
-           angezeigt werden. Dann entfällt das halt.“ Ohne gewählten Zustand und ohne Ableitung je Gewerk entfällt die Zeile.
-           Nur Anzeige: Score und Marktbewertung rechnen unverändert. */
-        const _ohneZustand = !fv('qc_zustand') && !(abl && abl.punkte != null);
-        if (!_ohneZustand) {
-        const mb = DM.bestimmen({ zustand: fv('qc_zustand') || null, zustand_quelle: fv('qc_zustand_quelle') || 'eigene',
+        if (fv('qc_zustand') || (abl && abl.punkte != null)) mbZ = DM.bestimmen({ zustand: fv('qc_zustand') || null, zustand_quelle: fv('qc_zustand_quelle') || 'eigene',
           ableitung: abl && abl.punkte != null ? abl : null, baujahr: fv('qc_bj'), energieklasse: fv('qc_energieklasse') });
-        let rnd = null;
-        try { const st = JSON.parse((document.getElementById('_mb_state') || {}).value || 'null'); rnd = st && st.card && st.card.rnd ? st.card.rnd : null; } catch (_) {}
-        const bez = mb.herkunft === 'zustand' ? 'Abgeschätzt aus Zustand „' + mb.zustand + '“: ' + mb.grad
-          : mb.herkunft === 'abgeleitet' ? 'Aus den Bildern abgeleitet: ' + mb.grad
-          : mb.herkunft === 'jung' ? 'Gebäude jünger als 30 Jahre: ' + mb.grad
-          : 'Angenommen, da kein Zustand angegeben: ' + mb.grad + (mb.herkunft === 'rueckfall_energie' ? ' (nach Energieklasse)' : '');
-        /* Marcel 17.11.2026: die Annahme steht immer sichtbar, mit dem Weg zum Genauer-Machen */
-        const ann = mb.annahme_satz ? mb.annahme_satz.replace(/ ?Den Zustand kannst du je Gewerk einstellen\.$/, '') : '';
-        /* v4015 · kurz: woher der Grad kommt und der Weg zum Genauer-Machen; die Annahme je Gewerk klappt auf */
-        p += pz('', rnd && rnd.jahre != null ? 'Restnutzungsdauer ' + String(rnd.jahre).replace('.', ',') + ' Jahre' : 'Zustand und Modernisierung',
-          /* v5440q2 · Marcel 30.11.2026: „was hat es mit den Modernisierungspunkten auf sich? das ist braun dargestellt.“ Erst der Sinn in einem Satz, dann die Herkunft. Wert als x von 20, neutraler Ring statt braunem Punkt (keine Wertung). */
-          esc('Je mehr modernisiert ist, desto länger hält das Haus wirtschaftlich. Das fließt in Wert und Miete ein. ' + bez + '. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.'),
-          String(mb.punkte).replace('.', ',') + ' von 20', 'Modernisierungspunkte',
-          ann ? '<details class="qcb-mehr"><summary>Annahme je Gewerk</summary>' + esc(ann) + '</details>' : '');
-        }
       }
-    } catch (_) {}
-    const bmr = QcEngine.num(k.bmr) || 0, kpf = nkm > 0 ? kp / (nkm * 12) : null;
-    const lageE = e.lage || null;
-    if (lageE) p += pz(lageE.passt ? 'ok' : 'bad', lageE.passt ? 'Rendite erfüllt das Ziel der ' + lageE.klasse + '-Lage' : 'Rendite unter dem Ziel der ' + lageE.klasse + '-Lage',
-      'Bruttorendite · Ziel ' + String(lageE.ziel).replace('.', ',') + ' %' + (kpf ? ' · Kaufpreisfaktor ' + kpf.toFixed(1).replace('.', ',') : '')
-      + (lageE.passt ? '' : '. Die Lageklasse ist deine Grenze, der Deal kann trotzdem gut sein (siehe Urteil).'),
-      p1(bmr), 'Ziel ' + String(lageE.ziel).replace('.', ',') + ' %');
-    else p += pz(bmr >= 5 ? 'ok' : bmr >= 4 ? 'mid' : 'bad', 'Bruttorendite', 'ohne Lageklasse an der festen Skala (ab 5 % gut)' + (kpf ? ' · Kaufpreisfaktor ' + kpf.toFixed(1).replace('.', ',') : ''), p1(bmr), '');
-    const cf = QcEngine.num(k.cfMon) || 0, dscr = QcEngine.num(k.dscr) || 0, Sw = window._qcSw();
-    const fin = e.finanzierung || null;
-    const finTon = (cf >= Sw.cfGruen && (!dscr || dscr >= Sw.dscrGruen)) ? 'ok' : cf < 0 ? 'bad' : 'mid';
-    const finT = (k.ltvPct != null ? k.ltvPct + ' % finanziert' : 'Finanzierung') + ' · ' + esc(String(inputs.zins || '–')) + ' % Zins · ' + esc(String(inputs.tilg || '–')) + ' % Tilgung' + (dscr ? ' · DSCR ' + dscr.toFixed(2).replace('.', ',') : '')
-      + (fin && fin.ek_mehr ? '. Mit rund ' + e0(fin.ek_mehr) + ' mehr Eigenkapital läge der Cashflow bei null.' : '');
-    p += pz(finTon, finTon === 'ok' ? 'Finanzierung trägt sich' : finTon === 'bad' ? 'Finanzierung trägt sich nicht' : 'Finanzierung knapp', finT, (cf > 0 ? '+' : '') + e0(cf), 'pro Monat');
-    h += `<div class="qcb-box">${p}</div>`;
-
-    /* 3 · Zielkaufpreis mit der Grenze, die greift */
-    try {
-      const T = (window.QcHeuristik && QcHeuristik.zielKaufpreisTeile) ? QcHeuristik.zielKaufpreisTeile(D) : null;
-      if (T && kp > 0) {
-        const zk = (lbl, v, art, satz) => { if (v == null) return ''; const vr = v >= kp ? kp : Math.floor(v / 1000) * 1000; return `<div class="qcb-zk${T.greift === art ? ' greift' : ''}"><span class="qcb-l">${lbl}</span><div class="v">${e0(v >= kp ? v : vr)}</div><span class="u">${v >= kp ? 'kein Nachlass nötig' : 'Nachlass ' + e0(kp - vr) + ' (' + Math.round((1 - vr / kp) * 100) + ' %)'}${T.greift === art ? ', diese Grenze greift' : ''}${satz ? ' · ' + satz : ''}</span></div>`; };
-        const zr = D.zielBmr != null ? String(D.zielBmr).replace('.', ',') + ' %' : '6 %';
-        h += `<div class="qcb-box"><span class="qcb-l">Zielkaufpreis · was der Preis sein müsste</span><div class="qcb-ziel">`
-          + zk('Rendite-Ziel ' + (lk ? lk + '-Lage' : '(ohne Lageklasse)'), T.rendite, 'rendite', zr + ' brutto')
-          + zk('Cashflow null vor Steuern · deine Finanzierung', T.cashflow, 'cashflow', '')
-          + (T.markt != null ? zk('Marktwert', T.markt, 'markt', '') : '')
-          + `</div>${_qcbZweiteStufe(score, inputs, D, kp, e0, T.greift)}<p class="qcb-fuss">Verhandlungsrahmen, kein Wert.${T.greift === 'cashflow' ? ' Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.' : ''}</p></div>`;
-      }
-    } catch (_) {}
-
-    /* 4 · Miete: Ansatz, Herkunft und Potenzial (v3081d: nur eigene Werte, keine Eingabefelder) */
-    if (nkm > 0) {
-      let mp = null; try { mp = window._qcMietpotenzial ? window._qcMietpotenzial(inputs, null) : null; } catch (_) {}
-      const link = (t, u) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
-      const qm = x => (x / (wfl || 1)).toFixed(2).replace('.', ',') + ' €/m²';
-      const leer = !!(mp && mp.leer);
-      /* v3670 · Vergleich, Grenze, Balken und Potenzial mit der WOHNUNGSmiete (mp.grund); angesetzt (Score, Rendite) bleibt nkm */
-      const wohn = (mp && mp.grund > 0) ? mp.grund : nkm, zus = (mp && mp.zusatz > 0) ? mp.zusatz : 0;
-      const q = [];
-      if (mp && mp.bremse) q.push(mp.bremse.gilt === true
-        ? 'Mietpreisbremse gilt, ' + link(mp.bremse.verordnung || 'Landesverordnung', mp.bremse.url) + ': bei Neuvermietung höchstens ortsübliche Vergleichsmiete + 10 % (§ 556d BGB); im Quick-Check ist die Vergleichsmiete aus der Marktmiete geschätzt, vor Vertragsschluss mit dem Mietspiegel prüfen'
-        : mp.bremse.gilt === false ? (mp.bremse.neubau ? esc(mp.bremse.text) : 'keine Mietpreisbremse, die Gemeinde steht nicht in der ' + link(mp.bremse.verordnung || 'Landesverordnung', mp.bremse.url))
-        : esc(mp.bremse.text || ''));
-      if (mp && mp.kapp) q.push('Kappungsgrenze ' + mp.kapp.pct + ' % in drei Jahren (' + (mp.kapp.herkunft === 'verordnung' ? link(mp.kapp.verordnung || 'Landesverordnung', mp.kapp.url) : 'gesetzlich, § 558 Abs. 3 Satz 1 BGB') + ')'
-        /* v3670 · BGH VIII ZR 249/23: bei einem einheitlichen Vertrag ueber Wohnung und Stellplatz gilt die Kappung auf die Gesamtmiete */
-        + (zus > 0 ? '. Gerechnet auf die Wohnungsmiete. Sind Wohnung und Stellplatz in einem Vertrag vereinbart, gilt die Kappungsgrenze für die Gesamtmiete' : ''));
-      let kopfT, pot = '';
-      if (leer) {
-        /* v3081e · Marcel: „wir sehen ja nicht, ob sie leer ist“ - also keine Aussage zum Leerstand */
-        kopfT = 'Keine Miete angegeben, angesetzt ist die Marktmiete der DealPilot-Bewertung.';
-      } else {
-        kopfT = (mp && mp.markt_monat > 0)
-          ? 'Deine Ist-Miete, abgeglichen mit der Marktmiete der DealPilot-Bewertung (' + e0(mp.markt_monat) + ', ' + qm(mp.markt_monat) + ')' + (mp.vgl_abschlag && mp.vgl_qm > 0 ? '. Die ortsübliche Vergleichsmiete ist daraus geschätzt, abzüglich ' + mp.vgl_abschlag.pct + ' % (' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m², nicht amtlich).' : ' als Annahme für die ortsübliche Miete.')
-          : 'Deine Ist-Miete.';   /* v3081f: ohne Marktmiete kein Abgleich behaupten */
-        const z = mp && mp.zul;
-        const grundM = QcEngine.num(inputs.nkm_grund) > 0 ? Math.min(QcEngine.num(inputs.nkm_grund), nkm) : nkm;
-        void z; void grundM;
-        /* v3081f · Marcel: „wie gehst du damit um, wenn wir keine Daten haben?“ - ohne Marktmiete kein Abgleich und keine
-           Potenzial-Karte; der Satz sagt, ob die Bewertung noch fehlt oder ob sie keine Mieten fand. */
-        if (!(mp && mp.markt_monat > 0)) pot = span
-          ? 'Die DealPilot-Marktbewertung fand für diese Adresse keine Vergleichsmieten, ein Abgleich und ein Mietpotenzial sind deshalb nicht möglich. Mietspiegel der Gemeinde oder aktuelle Angebote selbst prüfen.'
-          : 'Für den Abgleich oben die DealPilot-Marktbewertung abrufen.';
-        else if (wohn > mp.markt_monat * 1.03) {   /* v3356 · C3: erst ab 3 % darüber · v3670: Wohnung */
-          /* v3354 · Marcel 13.11.2026: „ist das wirklich das Maximum? Außerdem habe ich kein Risiko beim Mieterwechsel,
-             weil ich frei gestalten kann.“ Ohne Mietpreisbremse ist die Miete bei Neuvermietung frei (Grenze § 5 WiStG,
-             rund 120 % der ortsüblichen Miete, dieselbe Rechnung wie mietanker.js zielMaximum v3347); mit Bremse darf die
-             Vormiete weiter verlangt werden (§ 556e Abs. 1 BGB). Ein rechtliches Risiko beim Mieterwechsel gibt es in
-             beiden Fällen nicht. Gezeigt werden Mittel, obere Spanne und die Grenze. */
-          const pctUeber = Math.round((wohn / mp.markt_monat - 1) * 100);
-          const oben = mp.markt_oben > 0 ? mp.markt_oben : null, grenze = mp.grenze_monat || Math.round(mp.markt_monat * 1.2);   /* v3356 · B5: Grenze auf der geschätzten Vergleichsmiete */
-          const sp = 'Die Ist-Miete liegt ' + pctUeber + ' % über dem Mittel der Marktbewertung' + (oben ? ' (obere Spanne ' + e0(oben) + ', ' + qm(oben) + ')' : '') + '. ';
-          if (mp.bremse && mp.bremse.gilt === false) pot = sp + 'Ohne Mietpreisbremse ist die Miete bei Neuvermietung frei vereinbar, ein rechtliches Risiko beim Mieterwechsel gibt es nicht. Die Grenze liegt bei rund 120 % der ortsüblichen Miete, also etwa ' + e0(grenze) + ' (' + qm(grenze) + '), wenn Ausstattung, Lage und Zustand das tragen. ' + (nkm < grenze - 0.5 ? 'Bis dahin ist noch Luft.' : 'Die Ist-Miete liegt darüber. Ein Bußgeld nach § 5 WiStG kommt nur in Frage, wenn ein knappes Wohnungsangebot ausgenutzt wird, in Gemeinden ohne Mietpreisbremse ist das in der Regel nicht der Fall.');   /* v3356a */
-          else if (mp.bremse && mp.bremse.gilt === true) pot = sp + 'Bei Neuvermietung darfst du die bisherige Miete weiter verlangen (Vormiete, § 556e BGB), auch wenn sie über der Mietpreisbremse liegt. Ob der Markt sie trägt, hängt an Ausstattung, Lage und Zustand.';
-          else pot = sp + 'Ob die Mietpreisbremse an dieser Adresse gilt, bitte prüfen. Ohne Bremse ist die Miete bei Neuvermietung frei vereinbar, mit Bremse darf die Vormiete weiter verlangt werden (§ 556e BGB).';
-        }
-      }
-      h += `<div class="qcb-box qcb-miete"><span><span class="qcb-l">Angesetzte Miete</span><br>${kopfT}</span>`
-        + (zus > 0   /* v3670 · Wohnung und Zusatzeinnahmen getrennt, die Summe ist angesetzt */
-          ? `<span class="v">${e0(nkm)} / Monat<br><small style="font:500 12px Inter,sans-serif;color:#7A7370">${e0(wohn)} Wohnung${wfl > 0 ? ` (${qm(wohn)})` : ''}<br>+ ${e0(zus)} Stellplatz, Küche, Sonstiges</small></span>`
-          : `<span class="v">${e0(nkm)} / Monat${wfl > 0 ? `<br><small style="font:500 12px Inter,sans-serif;color:#7A7370">${qm(nkm)} kalt</small>` : ''}</span>`)
-        + (pot ? `<p class="qcb-fuss" style="color:#2A2727;font-size:12.5px">${pot}</p>` : '')
-        + (q.length ? `<p class="qcb-fuss">${q.join(' · ')}.</p>` : '') + `</div>`;
-
-      /* v3081e · Marcel 02.11.2026: „wenn Miete drin steht, die unter dem Wert liegt, was wir nehmen
-         können, ist das ein Potenzial - da eine Karte wäre top.“ Drei Balken wie die Mietleiter
-         (potenzial.js): Ist · in drei Jahren zulässig (Kappung, höchstens Marktmiete) · bei Neuvermietung
-         (Marktmiete der Bewertung). Nur wenn die Ist-Miete darunter liegt; gerechnet hat _qcMietpotenzial. */
-      /* v5140 · OO6 · mit Vergleichsmiete aus der gemeinsamen Kette (Mietspiegel bzw. Naeherung) ist die Neuvermietung
-         mp.neu.monat (Vergleichsmiete x 1,10 bzw. x 1,20), der Angebots-Durchschnitt faellt weg */
-      const kette = !!(mp && mp.vgl_herkunft && mp.neu && mp.neu.monat > 0);
-      const neuMon = kette ? mp.neu.monat : (mp ? mp.markt_monat : 0);
-      if (!leer && mp && Math.max(neuMon || 0, kette ? 0 : (mp.grenze_monat || 0)) >= wohn + 1) {   /* v3356 · C2: auch das Maximum zählt · v3670: Wohnung */
-        const z3 = (mp.zul && mp.zul.miete_monat > 0) ? mp.zul.miete_monat : null;   /* v3670: Wohnung, ohne Zusatzeinnahmen */
-        const balken = [{ c: 'ist', t: 'Ist heute', v: wohn }];
-        if (z3 != null && z3 > wohn + 0.5) balken.push({ c: 'soll', t: 'in 3 Jahren zulässig', v: z3 });
-        if (kette) { if (neuMon >= wohn + 1) balken.push({ c: 'markt', t: 'Neuvermietung', v: neuMon }); }
-        else {
-        if (mp.markt_monat >= wohn + 1) balken.push({ c: 'markt', t: 'Neuvermietung Durchschnitt', v: mp.markt_monat });
-        /* v3356 · C2: das Maximum bei Neuvermietung (Vergleichsmiete × 1,2 ohne Bremse, × 1,1 mit Bremse) */
-        if (mp.grenze_monat > Math.max(wohn, mp.markt_monat) + 0.5) balken.push({ c: 'markt', t: 'Neuvermietung Maximum', v: mp.grenze_monat });
-        }
-        const max = Math.max.apply(null, balken.map(b => b.v));
-        const jahr = x => e0(x * 12);
-        h += `<div class="qcb-box qcb-pot"><span class="qcb-l">Mietpotenzial</span><div class="qcb-bal">`
-          + balken.map(b => `<div class="qcb-b qcb-b-${b.c}"><b>${e0(b.v)}${b.c !== 'ist' ? ` <small>+${Math.round((b.v / wohn - 1) * 100)} %</small>` : ''}</b>`
-            + `<span class="qcb-bar" style="height:${Math.max(10, Math.round(b.v / max * 90))}px"></span><i>${b.t}</i></div>`).join('')
-          + `</div><p class="qcb-fuss" style="color:#2A2727;font-size:12.5px">`
-          + (z3 != null && z3 > wohn + 0.5
-              ? 'Im laufenden Mietverhältnis: bis <b>' + e0(z3) + '</b> in drei Jahren (+' + jahr(z3 - wohn) + ' im Jahr), begrenzt durch ' + (mp.zul.grund === 'kappung' ? 'die Kappungsgrenze von ' + mp.kapp.pct + ' %' : (kette ? 'die Vergleichsmiete' : 'die Marktmiete')) + '. '
-              : '')
-          + (neuMon >= wohn + 1 ? 'Bei einem Mieterwechsel: <b>' + e0(neuMon) + '</b> (+' + jahr(neuMon - wohn) + ' im Jahr).' : '')
-          + (zus > 0 ? ' Alle Beträge für die Wohnung, ohne Stellplatz, Küche und Sonstiges (' + e0(zus) + ' im Monat).' : '')   /* v3670 */
-          + '</p><p class="qcb-fuss">' + (kette
-              ? 'Vergleichsmiete ' + String(mp.vgl_qm.toFixed(2)).replace('.', ',') + ' €/m²: ' + esc(mp.vgl_herkunft) + (mp.vgl_genauigkeit ? ' (' + esc(mp.vgl_genauigkeit) + ')' : '') + '. ' + esc(mp.neu.text) + '. '
-              : 'Vergleichsgröße ist die Marktmiete der DealPilot-Bewertung als Annahme für die ortsübliche Miete. ') + 'Wann die letzte Erhöhung war, sehen wir nicht, vor einer Erhöhung prüfen (§ 558 Abs. 1 BGB: frühestens 15 Monate nach der letzten).</p></div>';
-      }
-    }
-
-    /* 5 · Dafür / Dagegen, je drei */
-    const kurz = a => a.slice(0, 3).map(x => '<li>' + String(x).replace(/ — /g, ', ') + '</li>').join('');
-    h += `<div class="qcb-box qcb-pc"><div class="qcb-pro"><span class="qcb-l" style="color:#2f7d55">Dafür</span><ul>${kurz(pros) || '<li>keine</li>'}</ul></div>`
-      + `<div class="qcb-con"><span class="qcb-l" style="color:#B8625C">Dagegen</span><ul>${kurz(cons) || '<li>Keine kritischen Punkte</li>'}</ul></div></div>`;
-    host.innerHTML = h + '</div>';
+    } catch (_) { mbZ = null; }
+    let mp = null;
+    if ((QcEngine.num(inputs.nkm) || 0) > 0) { try { mp = window._qcMietpotenzial ? window._qcMietpotenzial(inputs, null) : null; } catch (_) {} }
+    const B = QcAuswertung.bewertung(score, inputs, urteil, pros, cons, { D: _qcUrteilDaten || {}, span: span, modernisierung: mbZ, rnd: rnd,
+      zielBmr: zb, S: window._qcSw(), mp: mp });
+    host.innerHTML = QcAuswertung.bewertungHtml(B);
 
     host.querySelectorAll('[data-qcb-lage]').forEach(b => b.addEventListener('click', () => {
       const s = document.getElementById('qc_lageklasse'); if (!s) return;
@@ -6478,111 +6180,18 @@ const QcApp = (function() {
       if (_mcAkt && _mcAkt.abschlag && _mcAkt.mw && _mcAkt.mw[_mkAkt] > 0) mw = _mcAkt.mw[_mkAkt];
     }
 
-    var daten = {
-      score: score.score, kp: kp, nkm: QcEngine.num(inputs.nkm) || 0,
-      bmr: QcEngine.num(k.bmr) || 0, nmr: QcEngine.num(k.nmr) || 0,
-      ekr: QcEngine.num(k.ekr) || 0, cfMon: QcEngine.num(k.cfMon) || 0,
-      /* GEMESSEN, wie die Felder in `score.kpi` heissen: `ltvPct` und
-         `bwkPctOfNkm`, nicht `ltv` und `bewirtPct`. Eine angenommene
-         Feldbezeichnung ergibt hier keine Ausnahme, sondern eine stille
-         Null — und eine Null im LTV liest sich wie ein Barkauf. */
-      dscr: QcEngine.num(k.dscr) || 0, ltv: QcEngine.num(k.ltvPct) || 0,
-      bewirtPctNkm: QcEngine.num(k.bwkPctOfNkm) || 0,
-      marktwert: mw, marktwert_grund: mwGrund,
-      /* qc-v2450: die Teilnoten des Scores (DealScore-Schluessel) - damit der
-         Grund „Punkte kosten vor allem …" eine Groesse nennt, die im Score
-         steckt; und die Objektart fuer die Pruefliste (kein Hausgeld beim MFH). */
-      teilnoten: (score.sub && ('potenzial' in score.sub || 'risiko' in score.sub)) ? score.sub : null,
-      objektart: inputs.objektart || null,
-      /* v3075 · Sanierung zaehlt zur Gesamtinvestition - auch im Zielkaufpreis */
-      san: Math.max(0, QcEngine.num(inputs.san) || 0),
-      /* ══ v1956 · DIE ZIELRENDITE DER GEWAEHLTEN LAGEKLASSE ═════════
-         Marcel: „dann geht im Quick-Check in unsere Bewertung mit ein,
-         um wie viel ich den Kaufpreis verhandeln muss, damit ich
-         meinen 8-Prozenter bekomme."
-
-         Der Rechenkern holt sich NICHTS selbst - er wird ins
-         Backend-Image gespiegelt und laeuft dort ohne Browser. Also
-         liest der AUFRUFER das Profil und reicht die Zahl herein.
-
-         `null` heisst: keine Klasse gewaehlt oder keine Zahl
-         hinterlegt. Dann rechnet der Kern mit seinen 6 % weiter, genau
-         wie vor v1956. */
-      zielBmr: (function () {
-        try {
-          if (!window.DealPilotLageProfil) return null;
-          return window.DealPilotLageProfil.zielBmr(inputs.lageklasse);
-        } catch (e) { return null; }
-      })(),
-      lageklasse: (inputs.lageklasse || null),
-      /* v3081 · Zins + Tilgung in %, fuer „mit x € mehr Eigenkapital traegt es sich“ */
-      annuitaetPct: (QcEngine.num(inputs.zins) || 0) + (QcEngine.num(inputs.tilg) || 0),
-      /* v3085 · das Darlehen dazu, damit der Kern die Cashflow-Grenze exakt rechnet (statt 5 % EK-Annahme) */
-      darlehen: QcEngine.num(k.darlehen) || 0,
-      /* v5440q2 · der Preis fuer Cashflow null aus derselben Rechnung wie die Anzeige */
-      kpCf0: (function () { try { return window._qcKpCf0 ? window._qcKpCf0(inputs) : null; } catch (e) { return null; } })()
-    };
+    /* v6090 · die Daten des Urteils baut js/qc-auswertung.js (urteilDaten); Marktwert, Zielrendite der Lageklasse
+       (v1956) und Cashflow-null-Preis (v5440q2) liest der Aufrufer */
+    var daten = QcAuswertung.urteilDaten(score, inputs, k, { mw: mw, mwGrund: mwGrund,
+      zielBmr: (function () { try { if (!window.DealPilotLageProfil) return null; return window.DealPilotLageProfil.zielBmr(inputs.lageklasse); } catch (e) { return null; } })(),
+      kpCf0: (function () { try { return window._qcKpCf0 ? window._qcKpCf0(inputs) : null; } catch (e) { return null; } })() });
     _qcUrteilDaten = daten;   /* v3075 · dieselben Zahlen fuer den Zielkaufpreis im Mietpotenzial-Block */
 
-    /* KEIN RUECKFALL auf eine eigene Kette: fehlt der Kern, sagt die Box
-       das und urteilt nicht. Ein zweites Urteil waere genau der Zustand,
-       aus dem dieses Paket herausfuehrt. */
-    if (!(window.QcHeuristik && QcHeuristik.empfehlung) || !kp) {
-      return { ton: 'warn', zeichen: '⚖️', verdict: null,
-        ueberschrift: 'Bewertung nicht verfügbar',
-        ueberschrift_kurz: 'nicht verfügbar',
-        rat: 'Die Bewertung ist gerade nicht ladbar (js/qc-heuristik.js) oder es '
-           + 'fehlt der Kaufpreis. Die Kennzahlen oben stimmen.',
-        schluss: '' };
-    }
-
-    var e = QcHeuristik.empfehlung(daten, function (s) { return '<strong>' + s + '</strong>'; });
-
-    /* Handlung statt Note — Begruendung im Block darueber. */
-    var WORTE = {
-      KAUFEN:     { ton: '',     zeichen: '💚', kopf: 'Starker Kauf. Empfehlenswert',
-                    kurz: 'sachlich gerechtfertigt' },
-      VERHANDELN: { ton: 'warn', zeichen: '⚖️', kopf: 'Kauf möglich. Verhandeln nötig',
-                    kurz: 'vertretbar, wenn der Preis nachgibt' },
-      PRUEFEN:    { ton: 'warn', zeichen: '🔍', kopf: 'Kauf möglich. Genauer prüfen',
-                    kurz: 'vertretbar, aber noch nicht geprüft' },
-      KRITISCH:   { ton: 'bad',  zeichen: '⚠️', kopf: 'Nur mit Nachbesserung tragfähig',
-                    kurz: 'so noch nicht tragfähig' },
-      PASS:       { ton: 'bad',  zeichen: '🔴', kopf: 'Finger weg. Weitersuchen',
-                    kurz: 'nicht empfehlenswert' },
-      /* v2226 · die Lage kippt das Urteil, nicht den Score (qc-heuristik) */
-      'NICHT KAUFEN': { ton: 'bad', zeichen: '📍',
-                    kopf: 'Nicht kaufen. Rendite unter deinem Ziel für die ' + ((e.lage && e.lage.klasse) || '') + '-Lage',
-                    kurz: 'gemessen an deiner Lage-Vorgabe zu teuer' }   /* qc-v2450: „zu kaufen ist passt nicht" */
-    };
-    var w = WORTE[e.verdict] || WORTE.PRUEFEN;
-    if (e.finanzierung) w = { ton: 'warn', zeichen: '🔍', kopf: 'Objekt passt. Finanzierung prüfen', kurz: 'tragfähig mit mehr Eigenkapital' };   /* v3081 */
-
-    /* Die Schwachpunkte als Verhandlungsargument — sie standen schon
-       vorher im Rat, nur in einem der drei Zweige. */
-    var argumente = (cons && cons.length)
-      ? cons.slice(0, 2).map(function (c) { return c.replace(/<strong>/g, '„').replace(/<\/strong>/g, '“'); }).join(' · ')   /* qc-v2450: deutsche Anführungszeichen */
-      : '';
-
-    /* v2238 · Marcel 14.10.2026: der Wertpuffer gehört auch in die Überschrift.
-       Das Urteil nach dem eigenen Maßstab bleibt vorne stehen; liegt der Preis
-       deutlich unter dem bereinigten Marktwert (qc-heuristik: e.wert), kommt
-       die zweite Sicht in einem Halbsatz dazu - bei „nicht kaufen" als „aber". */
-    var kopf = w.kopf;
-    if (e.wert && e.wert.pct > 0) {
-      var neg = (e.verdict === 'NICHT KAUFEN' || e.verdict === 'KRITISCH' || e.verdict === 'PASS');
-      /* v2546a: „trotz“ statt „aber“ - die Überschrift nennt die Entscheidung UND den Grund, warum der Preisabstand sie nicht kippt (Begründung im Rat: qc-heuristik _warumTrotzdemNicht) */
-      kopf += (neg ? ' · trotz ' : ' · ') + e.wert.pct + ' % unter Marktwert';
-    }
-    return {
-      ton: w.ton, zeichen: w.zeichen, verdict: e.verdict,
-      ueberschrift: kopf, ueberschrift_kurz: w.kurz,
-      rat: e.text + (argumente && (e.verdict === 'VERHANDELN' || e.verdict === 'KRITISCH')
-        ? ' Argumente für das Gespräch: ' + argumente + '.' : ''),
-      ziel_kp: e.ziel_kp,
-      marktwert: mw,
-      kern: e   /* v3081 · Lage, Finanzierung, Wert fuer die neue Karte */
-    };
+    /* KEIN RUECKFALL auf eine eigene Kette: fehlt der Kern, sagt die Box das und urteilt nicht.
+       v6090 · Handlung statt Note (WORTE), Argumente und Wertpuffer stehen in js/qc-auswertung.js (urteil). */
+    if (!window.QcAuswertung) return { ton: 'warn', zeichen: '⚖️', verdict: null, ueberschrift: 'Bewertung nicht verfügbar', ueberschrift_kurz: 'nicht verfügbar',
+      rat: 'Die Bewertung ist gerade nicht ladbar (js/qc-auswertung.js). Die Kennzahlen oben stimmen.', schluss: '' };
+    return QcAuswertung.urteil(daten, cons);
   }
 
   function composeOpinion(score, inputs, avmAnalysis) {
@@ -8135,7 +7744,7 @@ document.addEventListener('DOMContentLoaded', () => QcApp.init());
   <script src="js/modernisierung-herkunft.js?v=v3660f"></script>
   <script src="js/qc-zustand-bilder.js?v=v3660f"></script><!-- v3660f · Zustand aus den Fotos, Hinweis unter dem Feld Zustand -->
   <script src="js/dealscore.js?v=v3289"></script>
-  <script src="js/qc-score-weg.js?v=v4720"></script><!-- v4720 · ein Weg zum Deal Score für Quick-Check und Deal-Check -->
+  <script src="js/qc-score-weg.js?v=v6090"></script><!-- v4720 · ein Weg zum Deal Score für Quick-Check und Deal-Check -->
   <!-- v3075 · die zulaessige Miete (Kappung, Vergleichsmiete, Sperrfrist) - derselbe Kern wie potenzial.js -->
   <script src="js/mietpotenzial-kern.js?v=v5260f3"></script>
   <script src="js/avm-section.js?v=v3023a"></script>
@@ -8755,8 +8364,7 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
       var abl = null; try { abl = fv('qc_mod_ableitung') ? JSON.parse(fv('qc_mod_ableitung')) : null; } catch (e) {}
       var mb = DM.bestimmen({ zustand: fv('qc_zustand') || null, zustand_quelle: fv('qc_zustand_quelle') || 'eigene',
         ableitung: abl && abl.punkte != null ? abl : null, baujahr: (i && i.bj) || fv('qc_bj'), energieklasse: fv('qc_energieklasse') });
-      if (!mb || !(Number(mb.punkte) > 0)) return null;
-      return (mb.herkunft === 'eigene' || mb.herkunft === 'zustand' || mb.herkunft === 'abgeleitet') ? Number(mb.punkte) : null;
+      return window.QcAuswertung ? QcAuswertung.modPunkte(mb) : null;   /* v6090 · Regel in js/qc-auswertung.js */
     } catch (e) { return null; }
   }
   /* D4 · 30.11.2026 · die Fläche des GANZEN Objekts geht als wfl_objekt mit, die Wohnungszahl als einheiten. Teilung und
@@ -8778,158 +8386,42 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
       .then(function(){ delete _qcMsLauf[k]; if (_qcMs[k]) { try { QcApp.scheduleUpdate(); } catch (e) {} } });
     return null;
   }
-  /** v5140 · { qm, mittel, quelle_art, herkunft, genauigkeit } oder null */
-  function _qcVglAusMs(ms){
-    if (!ms) return null;
-    var w = ms.werte, nz = ms.naeherung;
-    if (w && (Number(w.oben) > 0 || Number(w.mittel) > 0)) {
-      var o = Number(w.oben) > 0 ? Number(w.oben) : Number(w.mittel);
-      return { qm: Math.round(o * 100) / 100, mittel: Number(w.mittel) || null, quelle_art: 'mietspiegel', ziel: ms.ziel_maximum || null,   /* M1a */
-        herkunft: 'Mietspiegel der Gemeinde, oberer Spannenwert', genauigkeit: null };
-    }
-    if (nz && (Number(nz.oben) > 0 || Number(nz.qm) > 0)) {
-      var q = Number(nz.oben) > 0 ? Number(nz.oben) : Number(nz.qm);
-      /* D4 · R2 · Ersatz der Zensus-Größenklasse ab 180 m² sichtbar machen */
-      var _ers = (Array.isArray(nz.hinweise) ? nz.hinweise : []).filter(function(h){ return /als eine Wohnung/.test(String(h)); })[0] || null;
-      return { qm: Math.round(q * 100) / 100, mittel: Number(nz.qm) || null, quelle_art: 'dealpilot_naeherung', ziel: ms.ziel_maximum || null,   /* M1a */
-        herkunft: (nz.text || 'DealPilot-Näherung') + ', oberer Wert' + (_ers ? '. ' + _ers : ''), genauigkeit: nz.genauigkeit_text || null, ersatz: _ers };
-    }
-    return null;
-  }
+  /* v6090 · _qcVglAusMs steht jetzt in js/qc-auswertung.js (vglAusMs) */
+  /* v6090 · Die Rechnung steht in js/qc-auswertung.js (mietpotenzial), gespiegelt ins Backend fuer den Claude-Connector.
+     Hier wird nur eingesammelt, was der Browser hat: Landesverordnungen, Gemeindeschluessel, Mietspiegel-Antwort,
+     Teilmieten aus dem Formular, Schnappschuss der Marktbewertung, Abschlag und Faktor aus den Einstellungen. */
   window._qcMietpotenzial = function(inputs, avm){
-    var Km = window.DpMietpotenzial; if (!Km) return null;
-    var i = inputs||{}, nkm=n(i.nkm), wfl=n(i.wfl);
+    var Km = window.DpMietpotenzial; if (!Km || !window.QcAuswertung) return null;
+    var i = inputs||{}, nkm=n(i.nkm);
     if (!(nkm>0)) return null;
-    /* v3670 · WOHNUNGSMIETE OHNE STELLPLATZ, KUECHE, SONSTIGES (Marcel 17.11.2026). getInputs() liest nur
-       die Gesamtmiete (QcEngine.FIELDS fuehrt nkm_grund nicht) - grund war deshalb IMMER die Gesamtmiete,
-       und Mietvergleich je m², 120-%-Grenze, Balken, Kappung und Mietpotenzial rechneten mit Stellplatz
-       und Kueche. Gemessen: 780 + 50 + 30 + 20 € auf 65 m² zeigte 13,54 €/m², richtig 12,00 €/m².
-       Die Teile kommen aus inputs (qc-save) oder direkt aus dem Formular. Score, Rendite, DSCR bleiben
-       auf der Gesamtmiete (_dpPilotScore). */
-    var _t = function(k){ var v = i[k]; if (v == null || v === '') { var e = document.getElementById('qc_' + k); v = e ? e.value : ''; } return n(v); };
-    var _zt = _t('nkm_stp') + _t('nkm_garage') + _t('nkm_kueche') + _t('nkm_sonst');
-    var grund = _t('nkm_grund')>0 ? Math.min(_t('nkm_grund'), nkm) : (nkm - _zt > 0 ? nkm - _zt : nkm), zusatz = Math.max(0, Math.round((nkm-grund)*100)/100);
+    var teile = {};
+    ['nkm_grund', 'nkm_stp', 'nkm_garage', 'nkm_kueche', 'nkm_sonst'].forEach(function(k){ var e = document.getElementById('qc_' + k); teile[k] = e ? e.value : ''; });
     var plz = String(i.plz||'').trim(), land = null;
     try { var P=_par(), G=(P&&P.DealPilotGrest)||window.DealPilotGrest; if (plz.length===5&&G&&G.forPlz) { var g=G.forPlz(plz); land=(g&&g.bundesland)||null; } } catch (e) {}
     var D = _kappDaten(), _ags = _qcAgsFuer(plz, i.ort, i);
     var ort = _ags ? { ags:_ags } : { land:land, ort:i.ort };   /* v3084: AGS vor Ortsname */
-    var kapp = Km.kappungAus(D, ort, {});
-    var bremse = Km.mietpreisbremseAus(D, ort);
-    /* v3081d · Marcel 02.11.2026: keine Eingabefelder mehr - Abgleich nur mit Werten, die wir haben.
-       Vergleichsgroesse ist die Marktmiete der DealPilot-Bewertung (Mitte der Spanne, #_mb_state),
-       sonst die eines Bewertungspartners. Sie steht fuer die ortsuebliche Miete und ist als solche
-       ANNAHME gekennzeichnet (vgl_quelle). Eine Wohnung ohne Ist-Miete (die Miete im Feld IST die
-       Marktmiete der Bewertung) gilt als frei: ihr Potenzial ist die Zielmiete bei Neuvermietung. */
-    var mm = 0, mmSpanne = null;
-    try { var _st = JSON.parse((document.getElementById('_mb_state')||{}).value||'null'); if (_st && _st.card && _st.card.mm) { mmSpanne = _st.card.mm; mm = Number(_st.card.mm.med)||0; } } catch (e) {}
-    if (!(mm>0)) { try { mm = Number(avm && (avm.marktmiete || avm.marktmieteCold)) || 0; } catch (e) {} }
-    var leer = !!(mmSpanne && ['low','med','high'].some(function(x){ return Math.abs(Number(mmSpanne[x]||0) - grund) < 1; }));   /* v3670: die Wohnung, nicht die Gesamtmiete */
-    /* v3356 · Prüfung 13.11.2026 B1: Erstbezug nach dem 01.10.2014 - Bremse gilt nicht (§ 556f BGB) */
-    var bjQ = parseInt(i.bj, 10);
-    if (bremse && bremse.gilt === true && bjQ >= 2015) bremse = Object.assign({}, bremse, { gilt: false, neubau: true, text: 'Mietpreisbremse gilt hier nicht: Erstbezug nach dem 01.10.2014 (Baujahr ' + bjQ + ', § 556f BGB)' });
-    /* v3356 · B5/A7: die Vergleichsmiete ist NICHT die Angebotsmiete - wie im Objekt (vglAusAngebot) abzüglich des
-       Abschlags nach Marktlage (config.js mieteAngebotAbschlag, angespannt bei Bremse, sonst mittel) */
-    var abS = null;
-    try { var Cf = (window.parent && window.parent.DealPilotConfig) || window.DealPilotConfig, ab = Cf && Cf.mieteAngebotAbschlag;
-      if (ab && ab.stufen) { var st = (bremse && bremse.gilt === true && !bremse.neubau) ? 'angespannt' : 'mittel'; abS = { pct: ab.stufen[st], stufe: st }; } } catch (e) {}
-    /* v5140 · zuerst die gemeinsame Kette (Mietspiegel bzw. Naeherung), nur ohne sie wie bisher aus der Angebotsmiete */
+    var card = null;
+    try { var _st = JSON.parse((document.getElementById('_mb_state')||{}).value||'null'); card = (_st && _st.card) || null; } catch (e) {}
+    var abSt = null;
+    try { var Cf = (window.parent && window.parent.DealPilotConfig) || window.DealPilotConfig, ab = Cf && Cf.mieteAngebotAbschlag; if (ab && ab.stufen) abSt = ab.stufen; } catch (e) {}
     var _einh = 0; try { var _ee = document.getElementById('qc_einheiten'); _einh = n(i.einheiten || (_ee && _ee.value)); } catch (e) {}
-    var _art = String(i.objektart || '');
-    /* D3 · 30.11.2026: auch ZFH, DHH und EFH mit Einliegerwohnung rechnen die Miete je Wohnung nach ihrer Größe.
-       Ein ZFH ohne Angabe hat zwei Wohnungen. Vorher fiel ein ZFH mit 195 m² als EINE Wohnung in die schwache
-       Zensus-Klasse ab 180 m² (Bückeburg: 4,10 statt 5,95 €/m²). */
-    /* D4 · Einheiten nur, wo das Feld sichtbar ist (MFH, ZFH, DHH, EFH). Beim Reihenhaus blieb sonst ein alter Wert stehen. */
-    if (!/^(MFH|ZFH|DHH|EFH)$/.test(_art)) _einh = 0;
-    var _msRoh = (_ags && _art !== 'Gewerbe') ? _qcMsFuer(_ags, bjQ, wfl, _art, _qcModPunkte(i), _einh) : null;
-    var msV = _qcVglAusMs(_msRoh);
-    /* D10 · Prüfbericht D9 Befund 2: endet der Mietspiegel vor dem Objekt, wird das gesagt und ein Ersatz als Ersatz benannt */
-    var _msEnde = (!msV && _msRoh) ? ((_msRoh.werte && Array.isArray(_msRoh.werte.hinweise) ? _msRoh.werte.hinweise : []).concat(_msRoh.ende ? [_msRoh.ende] : [])
-      .filter(function(h){ return /Mietspiegel (endet|beginnt) bei|außerhalb des Mietspiegels/.test(String(h)); })[0] || null) : null;
-    var vglA = (!msV && mm>0 && wfl>0 && Km.vglAusAngebot) ? Km.vglAusAngebot(mm/wfl, abS) : null;
-    var vglQm = msV ? msV.qm : (vglA ? vglA.qm : ((mm>0 && wfl>0) ? Math.round(mm/wfl*100)/100 : null));
-    var zul = leer ? null : Km.zulaessig({ ist:grund, wfl:wfl, vgl_qm:vglQm, kappung_pct:kapp.pct, letzte:null });
-    var neu = (mm>0 && wfl>0) ? Km.neuvermietung({ markt_qm:mm/wfl, wfl:wfl, vgl_qm:null, bremse:bremse }) : null;
-    /* v5140 · Investorenlogik wie in der App: Neuvermietung = Vergleichsmiete x 1,10 mit Mietpreisbremse, sonst x Faktor
-       der Einstellung (Vorgabe 1,20, DpMieteRegel). */
-    if (msV && wfl > 0) {
-      var _R = (_par() && _par().DpMieteRegel) || window.DpMieteRegel, _fo = (_R && _R.faktorOhne) ? _R.faktorOhne() : 1.2;
-      var _mit = !!(bremse && bremse.gilt === true), _f = _mit ? 1.1 : _fo, _nq = Math.round(msV.qm * _f * 100) / 100;
-      /* M1a · Marcel 30.11.2026: ohne Bremse zählt der Markt (Angebotsmiete der Marktbewertung abzüglich Abschlag), sonst die
-         Vergleichsmiete DER WOHNUNG × Faktor (mb-Backend ziel_maximum.bestand_zulaessig_qm bzw. Mittelwert), nicht der Oberwert */
-      var _txtN = null;
-      if (!_mit) {
-        var _va = (mm > 0 && wfl > 0 && Km.vglAusAngebot && abS) ? Km.vglAusAngebot(mm / wfl, abS) : null;
-        if (_va && !_va.ohne_abschlag && _va.qm > 0) { _nq = _va.qm; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit dem aktuellen Marktdurchschnitt abzüglich Abschlag'; }
-        else {
-          var _evm = (msV.ziel && Number(msV.ziel.bestand_zulaessig_qm) > 0) ? Number(msV.ziel.bestand_zulaessig_qm) : (Number(msV.mittel) > 0 ? Number(msV.mittel) : msV.qm);
-          _nq = Math.round(_evm * _f * 100) / 100; _txtN = 'Keine Mietpreisbremse, DealPilot rechnet mit der Vergleichsmiete der Wohnung × ' + String(_f).replace('.', ',');
-        }
-      }
-      neu = { qm:_nq, markt_qm:_nq, faktor:_f, bremse_gilt: bremse ? bremse.gilt : null, monat: Math.round(_nq * wfl * 100) / 100, jahr: Math.round(_nq * wfl * 12 * 100) / 100,
-        text: _mit ? 'Mietpreisbremse: höchstens Vergleichsmiete plus 10 % (§ 556d BGB)' : _txtN };
-    }
-    return { kapp:kapp, bremse:bremse, zul:zul, neu:neu, zusatz:zusatz, grund:grund /* v3670 */, leer:leer, markt_monat:mm, vgl_qm:vglQm,
-      /* v3356 · B6: eine „obere Spanne“ nur, wenn sie gemessen ist - dealpilot-mb.js setzt ohne q75 high = Mitte × 1,1 */
-      markt_oben:(mmSpanne && Number(mmSpanne.high) > 0 && Number(mmSpanne.med) > 0 && Math.abs(Number(mmSpanne.high) / Number(mmSpanne.med) - 1.1) > 0.005 ? Number(mmSpanne.high) : null),
-      vgl_abschlag: abS, vgl_text: vglA ? ((_msEnde ? 'Ersatz: ' : '') + vglA.text + (_msEnde ? ', ' + String(_msEnde).split('.')[0] : '')) : null,
-      vgl_ende: _msEnde,
-      grenze_monat: (msV && neu && neu.monat > 0) ? Math.round(neu.monat) : ((vglQm > 0 && wfl > 0) ? Math.round(vglQm * wfl * ((bremse && bremse.gilt === false) ? 1.2 : 1.1)) : null),   /* M1a */
-      vgl_quelle:(msV ? msV.quelle_art : (vglQm ? 'marktbewertung' : null)), vgl_herkunft:(msV ? msV.herkunft : null), vgl_genauigkeit:(msV ? msV.genauigkeit : null), vgl_mittel:(msV ? msV.mittel : null),
-      nkm_heute:nkm, nkm_3j:(zul && zul.miete_monat>0 ? zul.miete_monat : grund) + zusatz };
+    var anf = _ags ? QcAuswertung.mietspiegelAnfrage(i, { ags:_ags, modP:_qcModPunkte(i), einheiten:_einh }) : null;
+    var msRoh = anf ? _qcMsFuer(anf.ags, anf.bj, anf.wfl, anf.objart, anf.mod_punkte, anf.einheiten) : null;
+    var _R = (_par() && _par().DpMieteRegel) || window.DpMieteRegel, fo = (_R && _R.faktorOhne) ? _R.faktorOhne() : 1.2;
+    return QcAuswertung.mietpotenzial(i, { Km:Km, kappDaten:D, ort:ort, teile:teile, card:card, avm:avm, abStufen:abSt, msRoh:msRoh, faktorOhne:fo });
   };
 
+  /* v6090 · Der Weg steht in js/qc-auswertung.js (score) ueber js/qc-score-weg.js; hier nur Nebenkostensatz,
+     Leerstand und Mietpotenzial aus dem Browser. Inhalt unveraendert (v1233b, v3075, v3339, v4720). */
   window._dpPilotScore = function(inputs, avm){
     var i = inputs||{};
-    if (!window.DealKpis || !window.DealScore || typeof window.DealScore.computeFromKpis!=="function") return null;
+    if (!window.QcAuswertung || !window.DealKpis || !window.DealScore || typeof window.DealScore.computeFromKpis!=="function") return null;
     var kp=n(i.kp), nkm=n(i.nkm);
     if (!kp || !nkm) return { score:null, label:"\u2013", tier:null, sub:{}, kpi:{} };
-    var hgY=n(i.hg)*12, split=(n(i.hg_split)||22)/100, knk=(n(i.knk)||window._qcKnkPct())/100;   /* v2254 */
-    /* v3075 · Sanierungskosten gehoeren zur Gesamtinvestition (DealKpis gi = kp + nk + san):
-       sie senken die Nettomietrendite und - soweit das Eigenkapital sie nicht traegt - erhoehen
-       sie das Darlehen und damit den Kapitaldienst. */
-    var san=Math.max(0,n(i.san));
-    var gesamt=kp*(1+knk)+san, ek=n(i.ek), darlehen=Math.max(0,gesamt-ek);
+    var knkPct = n(i.knk) ? null : window._qcKnkPct();   /* v2254 */
     var mp = window._qcMietpotenzial ? window._qcMietpotenzial(i, avm) : null;
-    /* v3339 · LEERSTAND WIE IM OBJEKT. Seit v3030 (Marcel 28.10.2026: „zwei Prozent nehmen wir einfach mal an,
-       dass leer steht, und dann wird's abgezogen") zieht das Objekt den Leerstand aus den Einstellungen
-       (leerstand_pct, main.js setDefaults) von Cashflow, DSCR und Nettomietrendite ab - der Quick-Check
-       rechnete weiter voll vermietet. Gemessen Am Quittengarten 12: Quick-Check DSCR 1,16 / NMR 5,2 % /
-       Score 72, das daraus gespeicherte Objekt (und sein Bank-PDF) 1,21 / 5,37 % / 73. Dieselbe Vorgabe
-       wie ein neues Objekt, derselbe Kern (DealKpis.compute leerstand_pct). */
-    var leerPct = window._qcLeerstandPct ? window._qcLeerstandPct() : 0;
-    var mw = (avm&&avm.marktwert)||0;
-    /* v4720 · Die Abbildung Objekt -> DealKpis -> DealScore.computeFromKpis steht jetzt an EINER Stelle
-       (js/qc-score-weg.js), damit der Deal-Check der Landing genau so bewertet (Marcel 25.11.2026: „wie im
-       Quick Check bewerten, nicht nochmal was Gesondertes"). Inhalt unverändert: LTV gegen den Kaufpreis
-       (qc-v2546a), Wertpuffer nur mit Marktwert, zulässige Steigerung der Bestandsmiete statt mstg (v3075). */
-    var W = (window.DpQcScore && window.DpQcScore.rechne) ? window.DpQcScore.rechne({ kp:kp, nk:kp*knk, san:san, nkm:nkm, ze:0,
-      leerstand_pct:leerPct, bwk_ul:hgY*(1-split), bwk_nul:hgY*split, d1:darlehen, zins:(n(i.zins)||3.8), tilg:(n(i.tilg)||1.5), ek:ek,
-      marktwert:mw,
-      miet_potenzial_pct:(mp && mp.zul && mp.zul.grund && mp.zul.grund!=='keine_miete' && mp.zul.grund!=='vertrag') ? mp.zul.plus_pct : null,
-      zustand:(i.zustand||null) }) : null;
-    if (!W) return null;
-    var k = W.k, r = W.r;
-    var sub = {}; (r.breakdown||[]).forEach(function(c){ sub[c.key] = (c.score!=null)?Math.round(c.score):null; });
-    var bwkPct = (k.nkm_j>0)?(k.bwk/k.nkm_j*100):null;
-    /* v1233b · gesamt/ek/darlehen/knk werden hier oben laengst gerechnet, sind aber
-       nie zurueckgegeben worden. Der Rechenweg unter den Kennzahlen braucht genau
-       sie — und er soll NICHT nachrechnen (v1227b). Also durchreichen statt
-       nebenan noch einmal bilden. QcEngine.computeScore() gibt sie schon lange
-       mit; die beiden Wege sind damit gleichauf. */
-    return { score:r.score, label:r.label, tier:r.color, sub:sub, deckel:(r.deckel||null), interpretation:(r.interpretation||''),   /* v3075 */
-      kpi:{ san:san, mietpot:mp,   /* v3075 */
-            bmr:r1(k.bmy), nmr:r1(k.nmy), ekr:r1(k.ekr), cfMon:Math.round(k.cf_m),
-            dscr:(k.dscr!=null)?Math.round(k.dscr*100)/100:null, ltvPct:Math.round(k.ltv),
-            bwkPctOfNkm:(bwkPct!=null)?Math.round(bwkPct):null,
-            gesamt:Math.round(gesamt), ekValue:Math.round(ek||0),
-            darlehen:Math.round(darlehen), knkPct:Math.round(knk*1000)/10,
-            /* qc-v2420: Wertpuffer wie im Score (mw - kp), nur mit Marktwert;
-               ltvKpPct = Darlehen/Kaufpreis - die Basis der Beleihungsknoepfe */
-            wpDiff:(mw>0)?Math.round(mw-kp):null, ltvBasis:'kaufpreis',
-            /* qc-v2546a: ohne diese drei blieb die Euro-Aufteilung unter dem Hausgeld leer (bewirt-derived las k.hgY) */
-            hgY:Math.round(hgY), nulY:Math.round(hgY*split), ulY:Math.round(hgY*(1-split)),
-            leerPct:leerPct, leerY:Math.round(k.nkm_j*leerPct/100),   /* v3339 */
-            ltvKpPct:Math.round(darlehen/kp*1000)/10 } };
+    var leerPct = window._qcLeerstandPct ? window._qcLeerstandPct() : 0;   /* v3339 */
+    return QcAuswertung.score(i, { knkPct:knkPct, leerPct:leerPct, mp:mp, marktwert:(avm&&avm.marktwert)||0 });
   };
 
   /* v5440q2 · KAUFPREIS FUER CASHFLOW NULL, GESUCHT UEBER DIE ECHTE RECHNUNG
@@ -8942,9 +8434,7 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
      Ergebnis: hoechster Preis mit Cashflow >= 0, auf 1 EUR genau. */
   window._qcKpCf0 = function(inputs){
     var i = inputs||{}, kp = n(i.kp);
-    if (!(kp > 0) || typeof window._dpPilotScore !== "function") return null;
-    var basis = window._dpPilotScore(i, null);
-    if (!basis || !basis.kpi || !(basis.kpi.cfMon < 0)) return null;
+    if (!(kp > 0) || typeof window._dpPilotScore !== "function" || !window.QcAuswertung) return null;
     var ekInp = document.getElementById("qc_ek"), zEl = document.getElementById("qc_zins");
     var ekVonKnopf = !!(ekInp && ekInp.dataset.userSet !== "1" && (String(ekInp.value||"").trim() === "" || String(ekInp.value||"").trim() === (ekInp.dataset.qcAutoEk||"")));
     var btn = document.querySelector(".ltv-btn.active"), ltv = btn ? btn.getAttribute("data-ltv") : null;
@@ -8960,28 +8450,14 @@ html.qc-embedded, html.qc-embedded body{ min-height:0 !important; height:auto !i
       try { if (kpEl) kpEl.value = String(Math.round(x)); return (Number(window._qcKnkPct()) || 0) / 100; }
       finally { if (kpEl) kpEl.value = alt; }
     }
-    function cfBei(x){
-      var knk = knkBei(x);
-      var j = {}; for (var key in i) j[key] = i[key];
-      j.kp = String(Math.round(x)); j.knk = String(Math.round(knk * 100000) / 1000).replace(".", ",");
-      if (ekVonKnopf && ltv) j.ek = String(ltv === "voll" ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(ltv) / 100)));
-      if (zinsAuto && IP && typeof IP.getZins === "function") {
+    /* v6090 · die Suche steht in js/qc-auswertung.js (kpCf0); hier nur, was beim Eintragen im Browser passiert */
+    return QcAuswertung.kpCf0(i, { score: function(j){ return window._dpPilotScore(j, null); }, knkBei: knkBei,
+      ekBei: (ekVonKnopf && ltv) ? function(x, knk){ return ltv === "voll" ? 0 : Math.max(0, Math.round(x * (1 + knk) - x * Number(ltv) / 100)); } : null,
+      zinsBei: (zinsAuto && IP && typeof IP.getZins === "function") ? function(x, j, knk){
         var ek = n(j.ek), dl = Math.max(0, x * (1 + knk) + Math.max(0, n(j.san)) - ek);
         var z = IP.getZins(dl / x * 100);
-        if (z != null && isFinite(z) && z > 0) j.zins = (Math.round(z * 100) / 100).toFixed(2).replace(".", ",");
-      }
-      var r = window._dpPilotScore(j, null);
-      return (r && r.kpi) ? r.kpi.cfMon : null;
-    }
-    var lo = 0, hi = kp;
-    var cLo = cfBei(1000); if (cLo == null || cLo < 0) return null;
-    lo = 1000;
-    for (var it = 0; it < 40 && hi - lo > 1; it++) {
-      var mid = (lo + hi) / 2, c = cfBei(mid);
-      if (c == null) return null;
-      if (c >= 0) lo = mid; else hi = mid;
-    }
-    return Math.floor(lo);
+        return (z != null && isFinite(z) && z > 0) ? (Math.round(z * 100) / 100).toFixed(2).replace(".", ",") : null;
+      } : null });
   };
 })();
 </script>
