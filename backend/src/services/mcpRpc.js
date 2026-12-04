@@ -53,6 +53,25 @@ const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen 
   + 'Einschalten kannst du es in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ mit dem Häkchen „Claude darf Inhalte meiner '
   + 'Belege und Unterlagen lesen“. Personenbezogene Daten werden dabei durch Platzhalter ersetzt. Danach die Frage hier wiederholen.';
 
+/* ansicht-fix 04.12.2026 · Ansichten unter älterem Namen weiter ausliefern. Gemessen im Caddy-Protokoll: Claude hält die
+   Werkzeugliste eines Connectors stundenlang zwischengespeichert (Prod 04.12.: letzte Liste der Claude-Seite 05:59 UTC, Ansichten
+   kamen erst 06:27, quickcheck-v6090 erst 10:23). Wer nach einer Umbenennung (v6050c, v6090, v6140c, v6170) die alte Adresse
+   liest, bekam „Resource not found“. Hier: gleicher Stamm, andere Fassung → die aktuelle Fassung unter der angefragten Adresse.
+   Nicht in resources/list. */
+const ANSICHT_ALT = /^ui:\/\/dealpilot\/([a-z]+)-v[0-9]+[a-z]?\.html$/;
+function ansichtAktuell() {
+  return visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE]).map((r) => r.uri);
+}
+function ansichtAlias(uri, b) {
+  const m = ANSICHT_ALT.exec(String(uri || ''));
+  if (!m) return null;
+  const ziel = ansichtAktuell().find((u) => { const n = ANSICHT_ALT.exec(u); return n && n[1] === m[1]; });
+  if (!ziel || ziel === uri) return null;
+  const r = visuell.ressourceLesen(ziel, b) || tagesplan.ressourceLesen(ziel) || postfach.ressourceLesen(ziel);
+  if (!r || !r.contents || !r.contents[0]) return null;
+  return { contents: [Object.assign({}, r.contents[0], { uri: String(uri) })] };
+}
+
 function fehler(id, code, text) { return { jsonrpc: '2.0', id: id == null ? null : id, error: { code: code, message: text } }; }
 
 /* Planleser: im Betrieb subscriptionService, im Prüfer ersetzbar */
@@ -167,6 +186,8 @@ async function bearbeiten(msg, z, b) {
       if (tr) return { jsonrpc: '2.0', id: id, result: tr };
       const pr = postfach.ressourceLesen(p.uri);   /* v6160 */
       if (pr) return { jsonrpc: '2.0', id: id, result: pr };
+      const ar = ansichtAlias(p.uri, b);   /* ansicht-fix · älterer Name einer Ansicht → aktuelle Fassung */
+      if (ar) return { jsonrpc: '2.0', id: id, result: ar };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
@@ -358,4 +379,4 @@ async function postfachAufruf(id, z, args, t0) {
   return ende(true, postfach.antwort(e));
 }
 
-module.exports = { TEXT_DOKUMENTE_AUS, bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };
+module.exports = { ansichtAktuell, ansichtAlias, TEXT_DOKUMENTE_AUS, bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };

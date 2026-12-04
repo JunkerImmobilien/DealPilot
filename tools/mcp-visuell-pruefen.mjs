@@ -106,6 +106,51 @@ ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length ==
   && !/setzen\([^,]+,\s*e\.(hinweis|adresse|text|frage)\s*\)/.test(html) && !/setzen\([^,]+,\s*(j|x|d)\.(error|name|grund)/.test(html),
   'Ansicht setzt Texte nur maskiert ein (eine innerHTML-Stelle in setzen(), nie ein roher Text aus dem Ergebnis oder vom Server)');
 ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'unbekannte Ressource: Fehler');
+
+/* ansicht-fix 04.12.2026 · JEDE Ansicht-Adresse aus tools/list (eigene Werkzeuge, dazu tagesplan und postfach mit nachgebautem
+   Hub) muss in resources/list stehen und per resources/read mit HTML lesbar sein; resourceUri == openai/outputTemplate.
+   Und: ältere Namen derselben Ansicht (Claude hält die Werkzeugliste stundenlang) liefern die aktuelle Fassung, nicht 404. */
+{
+  const TP = require(B('services/mcp/tagesplan.js')), PF = require(B('services/mcp/postfach.js'));
+  const hubStand = { stand: 'ok', produkt: { name: 'Hub' }, tools: [{ name: TP.HUB_LISTE }, { name: PF.HUB_LISTE }] };
+  const mitUi = tools.concat([TP.eintrag(hubStand), PF.eintrag(hubStand)]).filter((t) => t && t._meta && t._meta.ui && t._meta.ui.resourceUri);
+  const listeUris = new Set(rl.map((r) => r.uri));
+  const fehlt = [], ungleich = [], unlesbar = [], nichtGelistet = [];
+  for (const t of mitUi) {
+    const u = t._meta.ui.resourceUri;
+    if (t._meta['openai/outputTemplate'] !== u) ungleich.push(t.name);
+    if (!listeUris.has(u)) nichtGelistet.push(t.name + ' → ' + u);
+    const x = await rpc('resources/read', { uri: u });
+    const c = x.result && x.result.contents && x.result.contents[0];
+    if (!c || c.uri !== u || c.mimeType !== 'text/html;profile=mcp-app' || !/<!doctype html>/i.test(c.text || '') || !(c._meta && c._meta.ui && c._meta.ui.csp)) unlesbar.push(t.name + ' → ' + u);
+    if (!u) fehlt.push(t.name);
+  }
+  ok(mitUi.length >= 12 && mitUi.some((t) => t.name === 'quickcheck_auswertung') && mitUi.some((t) => t.name === 'tagesplan') && mitUi.some((t) => t.name === 'postfach'),
+    'Ansicht-Werkzeuge gefunden (' + mitUi.length + ', mit quickcheck_auswertung, tagesplan, postfach)');
+  ok(!ungleich.length, 'jede Ansicht: _meta.ui.resourceUri == openai/outputTemplate' + (ungleich.length ? ': ' + ungleich.join(', ') : ''));
+  ok(!nichtGelistet.length, 'jede Ansicht-Adresse aus tools/list steht in resources/list' + (nichtGelistet.length ? ': ' + nichtGelistet.join(', ') : ''));
+  ok(!unlesbar.length, 'jede Ansicht-Adresse aus tools/list ist per resources/read lesbar (gleiche uri, Mimetype, HTML, csp)' + (unlesbar.length ? ': ' + unlesbar.join(', ') : ''));
+  const rlUi = rl.filter((r) => /^ui:\/\//.test(r.uri));
+  const rlUnlesbar = [];
+  for (const r of rlUi) { const x = await rpc('resources/read', { uri: r.uri }); if (!(x.result && x.result.contents && x.result.contents[0].text)) rlUnlesbar.push(r.uri); }
+  ok(rlUi.length >= 6 && !rlUnlesbar.length, 'jede ui://-Adresse aus resources/list ist lesbar (' + rlUi.length + ')' + (rlUnlesbar.length ? ': ' + rlUnlesbar.join(', ') : ''));
+  /* ältere Namen, die in Claude-Zwischenspeichern stehen können (gemessen: auswertung-v5970, auswertung-v6030; dazu die Umbenennungen) */
+  const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI,
+    'ui://dealpilot/quickcheck-v6090.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
+    'ui://dealpilot/tagesplan-v6140.html': TP.UI_URI, 'ui://dealpilot/tagesplan-v6160.html': TP.UI_URI, 'ui://dealpilot/postfach-v6160.html': PF.UI_URI };
+  const altFehler = [];
+  for (const [alt, neu] of Object.entries(ALT)) {
+    if (alt === neu) continue;
+    const a = await rpc('resources/read', { uri: alt }), b = await rpc('resources/read', { uri: neu });
+    const ca = a.result && a.result.contents[0], cb = b.result && b.result.contents[0];
+    if (!ca || !cb || ca.uri !== alt || ca.text !== cb.text || ca.mimeType !== cb.mimeType) altFehler.push(alt);
+  }
+  ok(!altFehler.length, 'ältere Ansicht-Namen liefern die aktuelle Fassung unter der angefragten Adresse' + (altFehler.length ? ': ' + altFehler.join(', ') : ''));
+  ok(!(await rpc('resources/list')).result.resources.some((r) => /auswertung-v5970|quickcheck-v6090\.html/.test(r.uri) && r.uri !== mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri),
+    'ältere Namen stehen nicht in resources/list');
+  ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd-v1.html' })).error && (await rpc('resources/read', { uri: 'ui://andere/auswertung-v1.html' })).error,
+    'Gegenprobe: unbekannter Stamm und fremder Namensraum bleiben „not found“');
+}
 ok(htmlFehler('<script src="https://cdn.example/x.js"></script>').length > 0 && htmlFehler('<link href="https://fonts.x/y.css">').length > 0, 'Gegenprobe: Fremdskript und Fremdschrift werden ROT');
 
 /* ── Steckbrief, Score, Vergleich am nachgebauten Objekt ── */
