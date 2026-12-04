@@ -1826,7 +1826,7 @@ for (const [name, fall] of Object.entries(C.faelle || {})) {
 const ZV = await import(pathToFileURL(path.join(SRC, 'lib/zwei_verfahren.js')).href);
 const BW6120 = await import(pathToFileURL(path.join(SRC, 'lib/beleihungswert.js')).href);
 fallB('B-ZV', () => {
-  const efh = () => ({ available: true, notes: ['Führendes Verfahren: Sachwertverfahren. x'],
+  const efh = () => ({ available: true, notes: ['Führendes Verfahren: Sachwertverfahren. x', 'Bewirtschaftungskosten mit der Quote von 25,6 % gerechnet.', 'Außenanlagen angesetzt mit 6 %.'],
     verfahrenswahl: { verfahren: 'sachwert', weitere: ['vergleichswert'] },
     sachwert: { available: true, value_eur: 400000, marktangepasst: true }, ertragswert: { available: true, value_eur: 350000, liegenschaftszins_pct: 2.5 },
     vergleichswert_irw: { verfuegbar: true, vergleichswert_eur: 420000 },
@@ -1843,6 +1843,9 @@ fallB('B-ZV', () => {
     a.quellen_nachweis.length === 2 && a.quellen_nachweis[0].vermerk === 'GAA B' && a.quellen_nachweis[0].kennzahlen.join() === 'Sachwertfaktor' && a.quellen_nachweis[1].vermerk === 'GAA C', JSON.stringify(a.quellen_nachweis));
   pruefe('B', 'B-ZV', 'EFH: Annahme Liegenschaftszins nur intern', a.assumptions.liegenschaftszins === null && a.intern_verfahren.assumptions.liegenschaftszins === 0.025 && a.assumptions.sachwertfaktor === 1.1);
   pruefe('B', 'B-ZV', 'Notiz stützend direkt hinter der führenden, mit Abweichung', a.notes[1] === 'Stützendes Verfahren: Vergleichswertverfahren, +5 % zum führenden Sachwertverfahren.', a.notes.join(' | '));
+  pruefe('B', 'B-ZV', 'Hinweis zum Ertragswert (Bewirtschaftungskosten) nur intern, Hinweis zum Sachwert bleibt',
+    a.notes.indexOf('Bewirtschaftungskosten mit der Quote von 25,6 % gerechnet.') < 0 && a.notes.indexOf('Außenanlagen angesetzt mit 6 %.') >= 0
+    && a.intern_verfahren.notes.length === 1, JSON.stringify(a.notes));
   pruefe('B', 'B-ZV', 'KI-Prompt: intern_verfahren fällt beim Serialisieren weg', !/intern_verfahren|350000/.test(JSON.stringify({ cross_check: a }, ZV.ohneIntern)));
   const b = ZV.zweiVerfahren(a);
   pruefe('B', 'B-ZV', 'doppelt angewandt: unverändert (idempotent)', b === a && b.intern_verfahren.ertragswert.value_eur === 350000 && b.notes.filter((n) => /^Stützendes/.test(n)).length === 1);

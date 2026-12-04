@@ -296,7 +296,7 @@ export function verfahrenMitIrw({ objektart, wohneinheiten = null, nutzung = nul
   if (v === 'sachwert') {
     if (sachwertfaktor === true || !irw) {
       return { fuehrend: 'sachwert', weitere: irw ? ['vergleichswert'] : [], basis: irw ? 'immobilienrichtwert' : null,
-        grund: basis.grund + (irw ? ' Der Vergleichswert aus dem Immobilienrichtwert steht als zweites Verfahren daneben.' : ''),
+        grund: basis.grund + (irw ? ' Der Vergleichswert aus dem Immobilienrichtwert steht als stützendes Verfahren zur Plausibilisierung daneben.' : ''),
         quelle: basis.quelle };
     }
     return { fuehrend: 'vergleichswert', weitere: [], basis: 'immobilienrichtwert',
@@ -305,7 +305,7 @@ export function verfahrenMitIrw({ objektart, wohneinheiten = null, nutzung = nul
   }
   if (v === 'ertragswert') {
     return { fuehrend: 'ertragswert', weitere: irw ? ['vergleichswert'] : [], basis: irw ? 'immobilienrichtwert' : null,
-      grund: basis.grund + (irw ? ' Der Vergleichswert aus dem Immobilienrichtwert (Teilmarkt Mehrfamilienhäuser) steht als zweites Verfahren daneben.' : ''),
+      grund: basis.grund + (irw ? ' Der Vergleichswert aus dem Immobilienrichtwert (Teilmarkt Mehrfamilienhäuser) steht als stützendes Verfahren zur Plausibilisierung daneben.' : ''),
       quelle: basis.quelle };
   }
   return { fuehrend: null, weitere: [], basis: null, grund: basis.grund, quelle: basis.quelle || null,
