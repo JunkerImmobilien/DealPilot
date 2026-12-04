@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'mh-fuehrung-1a';
+  var VERSION = 'mh-fuehrung-1b';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -1080,12 +1080,23 @@
     } catch (x) {}
     return en;
   }
+  /* mh-fuehrung-1a · GEMESSEN (Staging, Musterpark 21): wohnungMitLuft() las das gewählte Jahr (_gewaehlt, ein anderes Jahr
+     oder vom vorigen Objekt) und öffnete Wohnung 1 ohne Luft, Luft hatten 2 und 6. „Vorbereiten" meint heute: die erste
+     Wohnung, deren Entwurf heute Luft zeigt (derselbe Kern wie der Entwurf). */
+  function wohnungMitLuftHeute() {
+    try {
+      mpJahr(heuteJahr()); var Q = _mp.q, M = global._dpMfh, E = M && Array.isArray(M.einheiten) ? M.einheiten : [], h = heuteIsoJ();
+      var q = Q && Q.quellen ? Q.quellen.filter(function (x) { var r = entwurfRein(x, h, Q.ctx, global.DpMietpotenzial, global.DpErhoehungen); return r && r.luft; })[0] : null;
+      if (q) for (var i = 0; i < E.length; i++) if (String((E[i] && E[i].nr) || i + 1) === String(q.nr)) return i;
+    } catch (e) {}
+    return wohnungMitLuft();
+  }
   function zuMiete(ziel) {
     var d = doc(); stil();
     var Er = global.DpErhoehungen;
     var Mf = global.DpMfhEinheiten, mfh = !!(Mf && Mf.artMitEinheiten && Mf.artMitEinheiten() && global._dpMfh && Array.isArray(global._dpMfh.einheiten) && global._dpMfh.einheiten.length);
     if (mfh && Mf.einheitOeffnen) {
-      var iW = wohnungMitLuft();
+      var iW = ziel === 'mh' ? wohnungMitLuftHeute() : wohnungMitLuft();
       if (Er && Er.entwurfSetzen) Er.entwurfSetzen(mhEntwurfBauen(ziel, true, iW));
       try { Mf.einheitOeffnen(iW); } catch (x) {}
       warteSichtbar(function () { var h = d.getElementById('mfh-we-erh-liste'); return h && (h.querySelector('[data-erh-entwurf]') || h); }, function (e) { hervorheben(e); });
