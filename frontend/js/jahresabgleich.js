@@ -973,7 +973,7 @@
   function entwurfText(en) {
     if (!en) return '';
     var t = en.luft ? 'Vorschlag aus deinen Angaben: von ' + euroT(en.von) + ' auf ' + euroT(en.auf) + ' im Monat' + (en.grenze ? ' (Grenze: ' + en.grenze + ')' : '') + '. '
-      : 'Heute ist keine Erhöhung nach § 558 BGB offen' + (en.grund ? ' (' + en.grund.replace(/\.$/, '') + ')' : '') + '. ';
+      : 'Heute ist keine Erhöhung nach § 558 BGB offen' + (en.grund ? ' (' + en.grund.charAt(0).toLowerCase() + en.grund.slice(1).replace(/\.$/, '') + ')' : '') + '. ';
     if (en.datum) t += 'Frühestens wirksam ab ' + datumText(en.datum) + ': ' + (en.sofort ? 'verlangbar ab sofort' : 'verlangbar ab ' + monatText(en.verlangbar_ab))
       + ', die neue Miete gilt ab Beginn des dritten Monats nach Zugang (' + (en.norm || '§ 558b Abs. 1 BGB') + '). ';
     if (en.basis === 'letzte') t += 'Sperrfrist gerechnet ab der letzten Erhöhung am ' + datumText(en.basis_datum) + '.';

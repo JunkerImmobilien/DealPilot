@@ -170,6 +170,8 @@ for (const art of ['ETW', 'EFH']) for (const [stufe, name] of [[3, 'Experte'], [
   const eb = text.slice(text.indexOf('Mieterhöhung vorbereitet'));
   ok(!/[–;]/.test(eb.replace(/&[a-z]+;/g, '')), 'T Entwurf ohne „–" und „;"');
   ok(/So gehst du vor/.test(eb) && /Textform/.test(eb) && /Zustimmung abwarten/.test(eb) && /keine Rechtsberatung/.test(eb), 'T Weg in drei Schritten, Hinweis keine Rechtsberatung');
+  const pk = lies('frontend/js/partner-kunden.js');
+  ok(/DpDetailgrad\.setzen = function \(n, opt\).*s0\.call\(this, n, opt\)/.test(pk), 'T partner-kunden.js reicht opt (fluechtig) an DpDetailgrad.setzen durch, sonst wird das Einblenden zur Einstellung');
   const idx = lies('frontend/index.html');
   ok(/js\/jahresabgleich\.js\?v=mh-fuehrung-1/.test(idx) && /js\/mieterhoehungen\.js\?v=mh-fuehrung-1/.test(idx), 'T Buster mh-fuehrung-1 in index.html');
 }
