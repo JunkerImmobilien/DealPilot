@@ -80,7 +80,9 @@
     return alle;
   }
   function hinweisOben(text) {
-    var vorn = document.getElementById('dkVorn'), box = vorn && vorn.querySelector('.rt-box'), los = document.getElementById('dkDreh');
+    /* dc-kompakt-1a · vor den Pflichtteil: die Reiter (.rt-box) liegen jetzt im zugeklappten Bereich „Erweiterte Angaben“,
+       der Hinweis davor war damit unsichtbar (gemessen 04.12.2026) */
+    var vorn = document.getElementById('dkVorn'), box = vorn && (vorn.querySelector('.rt-pflicht') || vorn.querySelector('.rt-box')), los = document.getElementById('dkDreh');
     if (!box || !los) return false;
     if (document.getElementById('dpEbOben')) return true;
     var d = document.createElement('div'); d.className = 'eb-oben'; d.id = 'dpEbOben';
