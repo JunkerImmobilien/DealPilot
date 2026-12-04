@@ -3087,6 +3087,11 @@
        „Schließen“ traf dann nur eines (gemessen: drei gestapelte Fenster). Ein offenes Fenster wird vorher entfernt. */
     try { document.querySelectorAll('#oabi-ov').forEach(function (x) { x.remove(); }); } catch (e) {}
     var ov = document.createElement('div'); ov.className = 'oabi-ov' + (_jr ? ' oabi-kombi' : ''); ov.id = 'oabi-ov';
+    /* start-wahl-2 · Marcel 04.12.2026: „Bei dem Quick-Check mit Unterlagen … bei Exposé brauchen wir da nicht das ‚Verwalten‘ unten.“
+       Im Quick-Check gibt es noch kein Objekt, dessen Ablage man verwalten könnte (die Dateien wandern erst beim Speichern als
+       Objekt hinein). Das Fenster trägt dort data-ziel=qc: die Belegung steht ohne „verwalten“, die Reiter Ablage und
+       Speicherort (ablage-explorer.js) kommen nicht dazu. In der Objekt-Ablage bleibt alles wie es war. */
+    if (_qcMode) ov.setAttribute('data-ziel', 'qc');
     ov.innerHTML =
       '<div class="oabi-modal">' +
         '<div class="oabi-head"><span style="color:var(--gold,#C9A84C)">' + svg('upload', 22) + '</span><h3>' + (_ankaufE ? 'Unterlagen einlesen' : _eingang ? 'Belege, Unterlagen & Rechnungen einlesen' : _ergaenzen ? 'Unterlagen nachreichen' : 'Unterlagen einlesen: PDF oder Foto, Exposé, Marktbericht, Dokumente') + '</h3></div>' +
@@ -3109,7 +3114,7 @@
           '<button type="button" class="oabi-btn primary" id="oabi-apply" disabled><span style="display:inline-flex">' + svg('download', 14, '#fff') + '</span> Ausgewählte übernehmen</button></div>' +
       '</div>';
     document.body.appendChild(ov);
-    try { if (window.DpAblage) window.DpAblage.stand(true).then(function (s) { var w = document.getElementById('oabi-orig-w'), c = document.getElementById('oabi-orig'); if (w && c && s && s.darf_ablegen && s.bereit !== false) { w.style.display = 'inline-flex'; c.checked = true; } /* v4910 · Belegung der Ablage neben dem Häkchen */ if (w && s && s.grenze_bytes && window.DpAblage.belegungHtml && !w.querySelector('.dp-ab-belegung')) { var bz = document.createElement('span'); bz.style.marginLeft = '8px'; bz.innerHTML = window.DpAblage.belegungHtml(s, { zeile: true }); w.appendChild(bz); } }); } catch (e) {}
+    try { if (window.DpAblage) window.DpAblage.stand(true).then(function (s) { var w = document.getElementById('oabi-orig-w'), c = document.getElementById('oabi-orig'); if (w && c && s && s.darf_ablegen && s.bereit !== false) { w.style.display = 'inline-flex'; c.checked = true; } /* v4910 · Belegung der Ablage neben dem Häkchen */ if (w && s && s.grenze_bytes && window.DpAblage.belegungHtml && !w.querySelector('.dp-ab-belegung')) { var bz = document.createElement('span'); bz.style.marginLeft = '8px'; bz.innerHTML = window.DpAblage.belegungHtml(s, { zeile: true, ohneLink: _qcMode }); w.appendChild(bz); } }); } catch (e) {}
     /* v1330: auch hier darf nichts dazwischenkommen - das Fenster ist
        schon weg, wenn der Rueckruf faellt. */
     /* v4470 · kein Schließen per Klick daneben, × oben und Esc schließen; läuft noch ein Lesevorgang, fragt der erste

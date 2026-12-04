@@ -60,7 +60,7 @@
     return gefunden;
   }
   /** v4910 · Belegung als kleine Zeile mit Balken (Marcel 25.11.2026: „wie viel ihre Ablage schon voll ist“).
-      Ab 80 % rot, „verwalten“ öffnet Einstellungen › Dokumente. opt.zeile = schmal in einer Zeile, opt.ohneLink */
+      Ab 80 % rot, „verwalten“ öffnet mit offenem Objekt die Ablage mit Ordnern (start-wahl-2), sonst Einstellungen › Dokumente. opt.zeile = schmal in einer Zeile, opt.ohneLink */
   function belegungHtml(s, opt) {
     opt = opt || {};
     if (!s || !s.grenze_bytes) return '';
@@ -73,8 +73,12 @@
       + (opt.ohneLink ? '' : '<a href="#" data-ab-verwalten style="color:inherit;text-decoration:underline;font-size:12px">verwalten</a>') + '</div>';
   }
   document.addEventListener('click', function (ev) {
+    var ex = ev.target && ev.target.closest ? ev.target.closest('[data-ab-explorer]') : null;
+    if (ex) { ev.preventDefault(); try { if (typeof window.closeSettings === 'function') window.closeSettings(); } catch (e) {} try { window.DpAblageExplorer.oeffnen(); } catch (e) {} return; }   /* start-wahl-2 */
     var a = ev.target && ev.target.closest ? ev.target.closest('[data-ab-verwalten]') : null; if (!a) return;
     ev.preventDefault();
+    /* start-wahl-2 · mit offenem Objekt in das Ablage-Fenster mit Ordnerverwaltung (ablage-explorer.js), nicht in die Einstellungen */
+    try { if (!a.closest('#oabi-ov') && window.DpAblageExplorer && typeof window.DpAblageExplorer.oeffnen === 'function' && window.DpAblageExplorer.oeffnen()) return; } catch (e) {}
     /* v5650 · Marcel 02.12.2026: „verwalten“ im Fenster „Belege, Unterlagen und Rechnungen“ öffnete die Einstellungen
        HINTER diesem Fenster (Einstellungen z-index 9990, Beleg-Fenster 100000). Gemessen am Westerfeldstr. 146.
        Jetzt liegen die Einstellungen über dem Fenster, aus dem geklickt wurde; schließt man sie, ist das Fenster wieder da. */
@@ -359,6 +363,11 @@
   function vZeichnen() {
     if (!_vHost) return;
     var s = _vStand, h = '<div id="dp-ablage-verw">';
+    /* start-wahl-2 · mit offenem Objekt führt ein Knopf in das Ablage-Fenster mit Ordnerverwaltung dieses Objekts (ablage-explorer.js) */
+    if (obj() && window.DpAblageExplorer && window.DpAblageExplorer.oeffnen) {
+      var _on = ''; try { var _c = document.querySelector('.sb-card.active .sbc-address, .sb-card.is-active .sbc-address'); _on = _c ? _c.textContent.trim() : ''; } catch (e) {}
+      h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(42,39,39,.12);border-radius:10px;background:#FBF9F4"><span style="flex:1 1 220px;font-size:12.5px">Ordner anlegen, verschieben und umbenennen geht im Ablage-Fenster' + (_on ? ' von <b>' + esc(_on) + '</b>' : ' des offenen Objekts') + '.</span>' + knopf('Ablage mit Ordnern öffnen', 'data-ab-explorer', 'gold') + '</div>';
+    }
     if (s && s.grenze_bytes) h += belegungHtml(s, { ohneLink: true });
     else if (s && !s.darf_ablegen) h += '<p class="dp-pa-p" style="font-size:13px">Die Dokumentenablage gibt es ab dem Plan Starter.' + (s.loeschung_am ? ' Vorhandene Dateien bleiben bis zum ' + esc(datum(s.loeschung_am)) + ' lesbar.' : '') + '</p>';
     h += '<div data-ab-meldung style="font-size:12.5px;margin-bottom:6px"></div>';

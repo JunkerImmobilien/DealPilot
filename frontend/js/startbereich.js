@@ -1,4 +1,4 @@
-/* startbereich.js · v5660, start-wahl-1 — „Womit willst du starten?“
+/* startbereich.js · v5660, start-wahl-2 — „Womit willst du starten?“
 
    Marcel 02.12.2026 (Auftragspaket abends, Punkt 3): „beim Start der App einen Arbeitsbereich … Schnellabsprünge …
    dass der Kunde einen einfachen Start hat“. Nach der Demo (Dateien/Demos/auftragspaket-2026-12-02/startbereich.html):
@@ -145,31 +145,80 @@
      Die Dateien bleiben erhalten: Im Import steht wie bisher „Original aufbewahren“ (Ablage), im Quick-Check wandern
      sie beim Speichern als Objekt in die Ablage (object-actions.js v4860).
      Schließen nur per × oder Esc, ein Klick daneben schließt nicht (Marcel 24.11.2026). */
-  var WAHL_CSS = '.dpsw-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.66);overflow:auto}'
-    + '.dpsw-k{width:min(540px,100%);background:#0E0D0B;border:1px solid color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 28%,transparent);border-radius:14px;padding:20px 22px 22px;color:#F2EDE3;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif}'
-    + '.dpsw-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
-    + '.dpsw-eye{font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin:2px 0 6px}'
-    + '.dpsw-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:2px}'
-    + '.dpsw-kopf b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:600;color:#FDFCFA;line-height:1.2}'
-    + '.dpsw-x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#8C8578;padding:0 4px}'
-    + '.dpsw-x:hover{color:#FDFCFA}'
-    + '.dpsw-dateien{margin:2px 0 14px;font-size:12.5px;color:#A39C8F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-    + '.dpsw-frage{margin:14px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#C9C1B3}'
+  /* start-wahl-2 · Marcel 04.12.2026: „erst mal muss das Modal im DealPilot-Look sein. Es muss aussehen, als man die
+     beiden Stufen noch auswählen kann.“ Gestaltung wie die übrigen Fenster der App (modal-boarding-skin.js, Boarding-Look):
+     Obsidian-Markenleiste mit Logo und Schließen-Kreuz, goldener Kopf mit Titel, helle Fläche. Die zwei Fragen als
+     Auswahlkarten (Symbol, Titel, Satz, Auswahlkreis), Schrittanzeige „1 Nutzung · 2 Ziel“, „Weiter“ erst mit beiden
+     Antworten. Ausgegraute Karten tragen ihren Grund in der Karte. Gold nur über Whitelabel-Tokens. */
+  var WAHL_CSS = '.dpsw-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}'
+    + '.dpsw-k{width:min(640px,100%);background:#FDFCFA;border-radius:16px;color:#2A2727;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column}'
+    + '.dpsw-brand{display:flex;align-items:center;gap:12px;background:#070707;padding:13px 18px 13px 22px}'
+    + '.dpsw-brand .logo{font:700 17px "Space Grotesk",Inter,system-ui,sans-serif;color:#fff;letter-spacing:.3px}'
+    + '.dpsw-brand .logo b{color:var(--wl-e8cc7a,#E8CC7A);font-weight:700}'
+    + '.dpsw-brand .tag{margin-left:auto;font:700 10px "JetBrains Mono",monospace;letter-spacing:2px;color:var(--wl-c9a84c,#C9A84C)}'
+    + '.dpsw-x{position:relative;width:32px;height:32px;border-radius:9px;background:#17130d;border:1.5px solid var(--wl-e8cc7a,#E8CC7A);color:var(--wl-e8cc7a,#E8CC7A);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important;min-height:0!important;flex:0 0 auto}'
+    + '.dpsw-x svg{width:15px;height:15px;pointer-events:none}'
+    + '.dpsw-x::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px}'
+    + '.dpsw-x:hover{background:var(--wl-c9a84c,#C9A84C);color:#1a1508}'
+    + '.dpsw-hero{background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 60%,var(--wl-b8932f,#b8932f));padding:16px 22px 14px}'
+    + '.dpsw-kick{font:700 11px "JetBrains Mono",monospace;letter-spacing:3px;color:#5a4a14;margin-bottom:5px;text-transform:uppercase}'
+    + '.dpsw-hero h3{margin:0;font:700 22px/1.2 "Space Grotesk",Inter,system-ui,sans-serif;color:#1a1407}'
+    + '.dpsw-dateien{margin:5px 0 0;font-size:12.5px;color:#3a2e08;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.dpsw-body{padding:16px 22px 6px}'
+    + '.dpsw-schritte{display:flex;align-items:center;gap:8px;margin:0 0 4px;flex-wrap:wrap}'
+    + '.dpsw-schritt{display:inline-flex;align-items:center;gap:7px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#8A8276}'
+    + '.dpsw-schritt i{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #D9D2C4;background:#fff;color:#8A8276;font-size:11px}'
+    + '.dpsw-schritt.jetzt{color:#2A2727}.dpsw-schritt.jetzt i{border-color:var(--wl-c9a84c,#C9A84C);color:#2A2727;box-shadow:0 0 0 3px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,transparent)}'
+    + '.dpsw-schritt.fertig{color:#2A2727}.dpsw-schritt.fertig i{background:#0a0a0a;border-color:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A)}'
+    + '.dpsw-linie{flex:0 0 28px;height:1.5px;background:#D9D2C4}'
+    + '.dpsw-frage{margin:16px 0 9px;font:600 14px "Space Grotesk",Inter,system-ui,sans-serif;color:#2A2727}'
+    + '.dpsw-frage span{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:#8A8276;margin-right:6px}'
     + '.dpsw-wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
-    + '.dpsw-wahl button{font:600 15px Inter,sans-serif;padding:13px 14px;border-radius:10px;cursor:pointer;text-align:left;border:1px solid rgba(242,237,227,.14);background:rgba(242,237,227,.03);color:#FDFCFA;line-height:1.25}'
-    + '.dpsw-wahl button small{display:block;font-weight:400;font-size:11.5px;color:#A39C8F;margin-top:5px}'
-    + '.dpsw-wahl button:hover:not(:disabled),.dpsw-wahl button:focus-visible{border-color:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 60%,transparent);outline:none}'
-    + '.dpsw-wahl button.ist{border-color:var(--wl-c9a84c,#C9A84C);background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 12%,transparent)}'
-    + '.dpsw-wahl button:disabled{opacity:.42;cursor:not-allowed}'
-    + '.dpsw-satz{margin:8px 0 0;font-size:12px;line-height:1.45;color:#A39C8F;min-height:0}'
-    + '.dpsw-fuss{display:flex;justify-content:flex-end;margin-top:18px}'
-    + '.dpsw-los{border:0;border-radius:10px;padding:11px 20px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;color:#1a1712;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
-    + '.dpsw-los:disabled{opacity:.4;cursor:not-allowed}'
-    + '@media (max-width:480px){.dpsw-wahl{grid-template-columns:1fr}.dpsw-k{padding:18px 16px 18px}.dpsw-los{width:100%}}';
+    + '.dpsw-karte{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:left;font:inherit;color:#2A2727;background:#fff;border:1.5px solid #E5DECF;border-radius:12px;padding:14px 40px 14px 14px;cursor:pointer;min-height:0;line-height:1.3;transition:border-color .15s,box-shadow .15s,transform .15s,background .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}'
+    + '.dpsw-karte .ic{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:#F4EFE4;color:#2A2727}'
+    + '.dpsw-karte .ic svg{width:20px;height:20px}'
+    + '.dpsw-karte b{display:block;font:600 15px "Space Grotesk",Inter,system-ui,sans-serif;color:#1d1b1b;margin:1px 0 4px}'
+    + '.dpsw-karte small{display:block;font-size:12.5px;line-height:1.4;color:#6B6356}'
+    + '.dpsw-karte .kreis{position:absolute;top:13px;right:13px;width:20px;height:20px;border-radius:50%;border:1.5px solid #CFC7B6;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:transparent}'
+    + '.dpsw-karte .kreis svg{width:12px;height:12px}'
+    + '.dpsw-karte .grund{display:none;margin-top:7px;font-size:11.5px;line-height:1.4;color:#6B6356;border-top:1px dashed #DDD5C5;padding-top:6px}'
+    + '.dpsw-karte:hover:not([aria-disabled="true"]){border-color:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 70%,transparent);transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.08)}'
+    + '.dpsw-karte:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 45%,transparent)}'
+    + '.dpsw-karte.ist{border-color:var(--wl-c9a84c,#C9A84C);background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 9%,#fff);box-shadow:0 0 0 1px var(--wl-c9a84c,#C9A84C) inset,0 6px 16px rgba(0,0,0,.06)}'
+    + '.dpsw-karte.ist .ic{background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A)}'
+    + '.dpsw-karte.ist .kreis{background:var(--wl-c9a84c,#C9A84C);border-color:var(--wl-c9a84c,#C9A84C);color:#1a1508}'
+    + '.dpsw-karte[aria-disabled="true"]{cursor:not-allowed;background:#F6F3EC;border-style:dashed;box-shadow:none}'
+    + '.dpsw-karte[aria-disabled="true"] .ic,.dpsw-karte[aria-disabled="true"] b,.dpsw-karte[aria-disabled="true"] small:not(.grund){opacity:.5}'
+    + '.dpsw-karte[aria-disabled="true"] .kreis{display:none}'
+    + '.dpsw-karte[aria-disabled="true"] .grund{display:block}'
+    + '.dpsw-fuss{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px 20px;border-top:1px solid #EFE9DC;margin-top:18px;background:#FDFCFA}'
+    + '.dpsw-stand{font-size:12.5px;color:#6B6356;line-height:1.4}'
+    + '.dpsw-los{border:0;border-radius:10px;padding:12px 22px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;min-height:0}'
+    + '.dpsw-los:hover:not(:disabled){background:#1a1a1a}'
+    + '.dpsw-los:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 45%,transparent)}'
+    + '.dpsw-los:disabled{background:#E6E1D6;color:#8A8276;cursor:not-allowed}'
+    + '@media (max-width:560px){.dpsw-ov{padding:10px;place-items:start center}.dpsw-wahl{grid-template-columns:1fr}.dpsw-brand{padding:11px 12px 11px 16px}.dpsw-brand .tag{display:none}.dpsw-x{margin-left:auto}'
+    + '.dpsw-hero{padding:14px 16px 12px}.dpsw-hero h3{font-size:20px}.dpsw-body{padding:14px 16px 4px}.dpsw-fuss{padding:14px 16px 16px;flex-direction:column;align-items:stretch}.dpsw-los{justify-content:center;width:100%}.dpsw-karte{padding:12px 38px 12px 12px}}';
 
   function wahlCss() {
     if (el('dpsw-css')) return;
     var s = document.createElement('style'); s.id = 'dpsw-css'; s.textContent = WAHL_CSS; document.head.appendChild(s);
+  }
+
+  var WAHL_IC = {
+    vermieten: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>',
+    eigen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+    objekt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>',
+    qc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    haken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    pfeil: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  };
+  function wahlKarte(wert, titel, satz) {
+    return '<button type="button" class="dpsw-karte" role="radio" aria-checked="false" data-w="' + wert + '">'
+      + '<span class="ic" aria-hidden="true">' + WAHL_IC[wert] + '</span>'
+      + '<span><b>' + titel + '</b><small>' + satz + '</small><small class="grund" data-grund></small></span>'
+      + '<span class="kreis" aria-hidden="true">' + WAHL_IC.haken + '</span></button>';
   }
 
   /** Fenster mit zwei Fragen. weiter({ nutzung: 'vermieten'|'eigen', ziel: 'objekt'|'qc' }), bei × oder Esc gar nicht. */
@@ -179,40 +228,55 @@
     var namen = dateien.map(function (f) { return f.name; }).join(', ');
     var ov = document.createElement('div');
     ov.id = 'dpsw'; ov.className = 'dpsw-ov';
-    ov.innerHTML = '<div class="dpsw-k" role="dialog" aria-modal="true" aria-label="Was hast du mit den Unterlagen vor?">'
-      + '<div class="dpsw-eye">Pre-Flight · Start</div>'
-      + '<div class="dpsw-kopf"><b>Was hast du vor?</b><button type="button" class="dpsw-x" aria-label="Schließen">×</button></div>'
-      + '<p class="dpsw-dateien" title="' + esc(namen) + '">' + (dateien.length === 1 ? '1 Datei: ' : dateien.length + ' Dateien: ') + esc(namen) + '</p>'
-      + '<div class="dpsw-frage">Wofür ist das Objekt?</div>'
-      + '<div class="dpsw-wahl" data-frage="nutzung">'
-      + '<button type="button" data-w="vermieten">Vermieten<small>Kapitalanlage mit Rendite, Cashflow und Investor-Score</small></button>'
-      + '<button type="button" data-w="eigen">Selbst nutzen<small>Eigenes Zuhause mit Haus-Score und Leistbarkeit</small></button>'
-      + '</div><p class="dpsw-satz" data-satz="nutzung"></p>'
-      + '<div class="dpsw-frage">Was möchtest du machen?</div>'
-      + '<div class="dpsw-wahl" data-frage="ziel">'
-      + '<button type="button" data-w="objekt">Komplettes Objekt anlegen<small>Neues Objekt, die Werte aus den Unterlagen übernimmst du selbst</small></button>'
-      + '<button type="button" data-w="qc">Nur Quick-Check<small>Schnelles Urteil mit den ausgelesenen Werten, speichern geht später</small></button>'
-      + '</div><p class="dpsw-satz" data-satz="ziel"></p>'
-      + '<div class="dpsw-fuss"><button type="button" class="dpsw-los" disabled>Weiter</button></div>'
+    ov.innerHTML = '<div class="dpsw-k" role="dialog" aria-modal="true" aria-labelledby="dpsw-t">'
+      + '<div class="dpsw-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">PRE-FLIGHT · START</span>'
+      + '<button type="button" class="dpsw-x" aria-label="Schließen">' + WAHL_IC.x + '</button></div>'
+      + '<div class="dpsw-hero"><div class="dpsw-kick">' + (dateien.length === 1 ? '1 Datei bereit' : dateien.length + ' Dateien bereit') + '</div>'
+      + '<h3 id="dpsw-t">Was hast du vor?</h3>'
+      + '<p class="dpsw-dateien" title="' + esc(namen) + '">' + esc(namen) + '</p></div>'
+      + '<div class="dpsw-body">'
+      + '<div class="dpsw-schritte" aria-hidden="true"><span class="dpsw-schritt" data-s="nutzung"><i>1</i>Nutzung</span><span class="dpsw-linie"></span><span class="dpsw-schritt" data-s="ziel"><i>2</i>Ziel</span></div>'
+      + '<div class="dpsw-frage" id="dpsw-f1"><span>1</span>Wofür ist das Objekt?</div>'
+      + '<div class="dpsw-wahl" data-frage="nutzung" role="radiogroup" aria-labelledby="dpsw-f1">'
+      + wahlKarte('vermieten', 'Vermieten', 'Kapitalanlage mit Rendite, Cashflow und Investor-Score.')
+      + wahlKarte('eigen', 'Selbst nutzen', 'Eigenes Zuhause mit Haus-Score und Leistbarkeit.')
+      + '</div>'
+      + '<div class="dpsw-frage" id="dpsw-f2"><span>2</span>Was möchtest du machen?</div>'
+      + '<div class="dpsw-wahl" data-frage="ziel" role="radiogroup" aria-labelledby="dpsw-f2">'
+      + wahlKarte('objekt', 'Komplettes Objekt anlegen', 'Neues Objekt. Die Werte aus den Unterlagen übernimmst du selbst.')
+      + wahlKarte('qc', 'Nur Quick-Check', 'Schnelles Urteil mit den ausgelesenen Werten. Speichern geht später.')
+      + '</div></div>'
+      + '<div class="dpsw-fuss"><span class="dpsw-stand" aria-live="polite"></span><button type="button" class="dpsw-los" disabled>Weiter ' + WAHL_IC.pfeil + '</button></div>'
       + '</div>';
     document.body.appendChild(ov);
     var w = { nutzung: null, ziel: null }, eigFrei = false;
     function knopf(frage, wert) { return ov.querySelector('[data-frage="' + frage + '"] [data-w="' + wert + '"]'); }
-    function satz(frage, t) { var s = ov.querySelector('[data-satz="' + frage + '"]'); if (s) s.textContent = t || ''; }
+    function sperren(b, grund) {
+      b.setAttribute('aria-disabled', grund ? 'true' : 'false');
+      var g = b.querySelector('[data-grund]'); if (g) g.textContent = grund || '';
+    }
     function zeichnen() {
       var eig = knopf('nutzung', 'eigen'), qc = knopf('ziel', 'qc');
-      eig.disabled = !eigFrei;
       if (!eigFrei && w.nutzung === 'eigen') w.nutzung = null;
-      satz('nutzung', eigFrei ? '' : 'Selbst nutzen ist in deinem Konto noch nicht freigeschaltet.');
-      qc.disabled = w.nutzung === 'eigen';
-      if (qc.disabled && w.ziel === 'qc') w.ziel = null;
-      satz('ziel', w.nutzung === 'eigen' ? 'Den Quick-Check gibt es für Kapitalanlagen. Für dein Zuhause legst du das Objekt an, dort stehen Haus-Score und Leistbarkeit.' : '');
-      ov.querySelectorAll('.dpsw-wahl button').forEach(function (b) {
-        var f = b.parentNode.getAttribute('data-frage');
-        b.classList.toggle('ist', w[f] === b.getAttribute('data-w'));
-        b.setAttribute('aria-pressed', w[f] === b.getAttribute('data-w') ? 'true' : 'false');
+      sperren(eig, eigFrei ? '' : 'In deinem Konto noch nicht freigeschaltet.');
+      if (w.nutzung === 'eigen' && w.ziel === 'qc') w.ziel = null;
+      sperren(qc, w.nutzung === 'eigen' ? 'Den Quick-Check gibt es für Kapitalanlagen. Für dein Zuhause legst du das Objekt an, dort stehen Haus-Score und Leistbarkeit.' : '');
+      ov.querySelectorAll('.dpsw-karte').forEach(function (b) {
+        var f = b.parentNode.getAttribute('data-frage'), an = w[f] === b.getAttribute('data-w');
+        b.classList.toggle('ist', an);
+        b.setAttribute('aria-checked', an ? 'true' : 'false');
       });
-      ov.querySelector('.dpsw-los').disabled = !(w.nutzung && w.ziel);
+      ['nutzung', 'ziel'].forEach(function (f) {
+        var s = ov.querySelector('[data-s="' + f + '"]'); if (!s) return;
+        var fertig = !!w[f], jetzt = !fertig && (f === 'nutzung' || !!w.nutzung);
+        s.classList.toggle('fertig', fertig); s.classList.toggle('jetzt', jetzt);
+        s.querySelector('i').innerHTML = fertig ? WAHL_IC.haken.replace('<svg ', '<svg width="11" height="11" ') : (f === 'nutzung' ? '1' : '2');
+      });
+      var bereit = !!(w.nutzung && w.ziel);
+      ov.querySelector('.dpsw-los').disabled = !bereit;
+      ov.querySelector('.dpsw-stand').textContent = bereit
+        ? (w.nutzung === 'eigen' ? 'Selbst nutzen' : 'Vermieten') + ', ' + (w.ziel === 'qc' ? 'nur Quick-Check' : 'komplettes Objekt') + '.'
+        : !w.nutzung ? 'Wähle zuerst, wofür das Objekt ist.' : 'Wähle jetzt, was du machen möchtest.';
     }
     function escTaste(e) { if (e.key === 'Escape' && el('dpsw')) { e.stopPropagation(); zu(); } }
     function zu() { ov.remove(); document.removeEventListener('keydown', escTaste, true); }
@@ -223,10 +287,12 @@
         if (!(w.nutzung && w.ziel)) return;
         var g = { nutzung: w.nutzung, ziel: w.ziel }; zu(); weiter(g); return;
       }
-      var b = e.target.closest ? e.target.closest('.dpsw-wahl button') : null;
-      if (!b || b.disabled) return;   /* Klick daneben schließt nicht */
+      var b = e.target.closest ? e.target.closest('.dpsw-karte') : null;
+      if (!b || b.getAttribute('aria-disabled') === 'true') return;   /* Klick daneben schließt nicht */
       w[b.parentNode.getAttribute('data-frage')] = b.getAttribute('data-w');
       zeichnen();
+      if (b.parentNode.getAttribute('data-frage') === 'nutzung' && !w.ziel) { try { var n = ov.querySelector('[data-frage="ziel"] .dpsw-karte:not([aria-disabled="true"])'); if (n) n.focus(); } catch (x) {} }
+      else if (w.nutzung && w.ziel) { try { ov.querySelector('.dpsw-los').focus(); } catch (x) {} }
     });
     zeichnen();
     try { knopf('nutzung', 'vermieten').focus(); } catch (e) {}

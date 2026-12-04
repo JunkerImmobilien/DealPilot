@@ -991,6 +991,21 @@ function showSettings(initialTab) {
         '') : '') +   /* v3032: Ende Investor-Deal-Score-Abschnitt */
         /* v3032 · „Quickboarding Auto-Übernahme“ entfernt (Marcel 29.10.2026: es gibt nur noch eine
            AVM-Quelle, DealPilot). quickcheck-app.html nimmt immer den Konsens = DealPilot. */
+        /* start-wahl-2 · Marcel 04.12.2026: „Bei der Datenaufnahme im Quick-Check die Marktpreisbewertung vorlegen, dass sie automatisch
+           angeschaltet ist und mit abgerufen wird. Das müssen wir in den Einstellungen so machen, dass man das auch schalten kann.“
+           Merker dp_qc_mpi_auto (fehlt = an, '0' = aus), am Konto über vorgaben-sync.js. quickcheck-app.html wählt die Kachel
+           DealPilot (Marktpreisindikation) dann vor, mit Hinweis auf den Verbrauch und das Restkontingent. Abgerufen wird erst mit „Abrufen“. */
+        '<hr class="dvd">' +
+        '<h3 class="set-section-h">Quick-Check</h3>' +
+        '<div style="padding:12px 14px;background:#FAF9F4;border-radius:8px;border:1px solid color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 25%,transparent)">' +
+          '<label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">' +
+            '<input type="checkbox" id="set_qc_mpi_auto"' + (function(){try{return localStorage.getItem('dp_qc_mpi_auto')==='0'?'':' checked';}catch(e){return ' checked';}})() + ' style="margin-top:3px;flex-shrink:0;cursor:pointer;" onchange="window._dpQcMpiAuto(this)">' +
+            '<span>' +
+              '<span style="display:block;color:var(--ch,#2A2727);font-weight:500">Marktpreisindikation im Quick-Check automatisch abrufen</span>' +
+              '<span style="display:block;color:var(--muted,#5F5E5A);margin-top:2px;line-height:1.5;font-weight:400">In der Datenaufnahme ist die Marktpreisindikation dann schon ausgewählt und wird mit „Abrufen“ geholt. Das kostet 1 Marktpreisindikation aus deinem Kontingent, der Quick-Check zeigt das vorher an. Ist dein Kontingent leer, bleibt sie abgewählt.</span>' +
+            '</span>' +
+          '</label>' +
+        '</div>' +
         /* v4030 · Marcel 23.11.2026: „Bilder in Sicherung & Netzwerk, Objektfotos einbeziehen kann komplett raus. Wir nehmen
            immer die Objektfotos mit, wenn wir sie haben.“ Schalter entfernt, storage.js und deal-action-boarding.js nehmen sie immer mit. */
         /* === V213 collapse-toggle profilanzeige END === */
@@ -3728,6 +3743,8 @@ window._qbAvmSrcSet = function (sel) { try { localStorage.setItem('dp_qb_avm_src
 window._exportPhotosToggle = function (cb) { /* v893r-exportphotos */
   try { localStorage.setItem('dp_export_photos', cb.checked ? '1' : '0'); } catch (e) {}
 };
+/* start-wahl-2 · Schalter Marktpreisindikation im Quick-Check (dp_qc_mpi_auto, am Konto über vorgaben-sync.js) */
+window._dpQcMpiAuto = function (cb) { try { localStorage.setItem('dp_qc_mpi_auto', cb && cb.checked ? '1' : '0'); } catch (e) {} };
 window._dpshMinToggle = function (cb) { /* v893o-nostub: nur sauberer Collapse wie der manuelle Chevron */
   try { localStorage.setItem('dp_dpsh_min', cb.checked ? '1' : '0'); } catch (e) {}
   try {

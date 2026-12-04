@@ -219,6 +219,7 @@
   }
   function einbauen(ov) {
     if (!ov || ov.querySelector('.dpx-reiter') || !obj()) return;
+    if (ov.getAttribute('data-ziel') === 'qc') return;   /* start-wahl-2 · im Quick-Check keine Ablage-Reiter (object-actions.js setzt data-ziel=qc) */
     var m = ov.querySelector('.oabi-modal'), kopf = ov.querySelector('.oabi-head'); if (!m || !kopf) return;
     css();
     var r = document.createElement('div'); r.className = 'dpx-reiter'; r.setAttribute('role', 'tablist');
@@ -339,5 +340,28 @@
   function start() { if (document.body) mo.observe(document.body, { childList: true }); else setTimeout(start, 50); }
   start();
 
-  window.DpAblageExplorer = { VERSION: 'v5660', reiter: reiter, einbauen: einbauen };
+  /* start-wahl-2 · Marcel 04.12.2026: „Wenn ich auf Dokumente gehe, öffnet sich das noch unter Einstellungen. Hatten wir da
+     nicht ein komplettes Modal gebaut mit Ordnerverwaltung?“ Gemessen: der einzige Weg von außen in Einstellungen › Dokumente ist
+     „verwalten“ an der Belegung (dateiablage.js belegungHtml), etwa in der Karte „Meine Dokumente“ der Pilot-Analyse. Mit einem
+     offenen Objekt öffnet er jetzt DIESES Fenster (Belege, Unterlagen und Rechnungen, DpEingang.oeffnen) direkt im Reiter
+     Ablage. Ohne Objekt (Konto) bleibt es Einstellungen › Dokumente, dort stehen alle Objekte. Nichts neu gebaut. */
+  function oeffnen() {
+    if (!obj()) return false;
+    var E = window.DpEingang, OA = window.ObjectActions;
+    try {
+      if (E && typeof E.oeffnen === 'function') E.oeffnen();
+      else if (OA && typeof OA.openImport === 'function') OA.openImport(null, { eingang: true });
+      else return false;
+    } catch (e) { return false; }
+    var t0 = Date.now();
+    (function warte() {
+      var ov = el('oabi-ov');
+      if (ov && ov.querySelector('.dpx-reiter')) { reiter('ablage'); return; }
+      if (ov && !ov.querySelector('.dpx-reiter')) { try { einbauen(ov); } catch (e) {} }
+      if (Date.now() - t0 < 5000) setTimeout(warte, 80);
+    })();
+    return true;
+  }
+
+  window.DpAblageExplorer = { VERSION: 'start-wahl-2', reiter: reiter, einbauen: einbauen, oeffnen: oeffnen };
 })();
