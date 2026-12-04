@@ -47,3 +47,11 @@ buster-ebenen, **neu `tools/objekt-einordnung-pruefen.mjs` (33)**: Kern Bestand/
 
 - `87c29e8d4` v6100: Entscheidungen E1 bis E5
 - `7bddfc196` v6100a: alter Name „Cash-on-Cash“ mit Definition vor Steuer
+
+## Nachtrag v6100c · Live-Prüfer
+
+`mcp-visuell-pruefen --live` war nach v6100 an einem Punkt rot (123 von 124): „v6050 Steckbrief … im Bestand ohne Kaufempfehlung“.
+Der Punkt erwartete `gesamtbewertung.empfehlung === null`, also die Regel aus v6050 (Empfehlung im Bestand leer). Diese Regel hat
+Marcels Entscheidung E1 (04.12.2026, „alle so umsetzen“) abgelöst: im Bestand steht „Halten und optimieren“ mit den Hebeln.
+**Der Code ist richtig, die Erwartung war veraltet.** Der Punkt prüft jetzt das neue Verhalten streng: Text „Halten und optimieren“,
+Hebel vorhanden, kein Kaufwort, kein Zielpreis. Ergebnis: `--live` 124 von 124, offline 97 von 97, `objekt-einordnung-pruefen` 33 von 33.

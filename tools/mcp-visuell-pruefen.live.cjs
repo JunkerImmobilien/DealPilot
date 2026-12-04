@@ -93,8 +93,11 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     ok(vg.structuredContent && vg.structuredContent.objekte.length === 2 && vg.structuredContent.objekte[1].investor_deal_score === null, 'objekte_vergleich: zwei Objekte');
     /* v6050 · Steckbrief mit Gesamtbewertung und Marktberichten, marktbericht_anzeigen, fremder Bericht */
     const sText = (s.content || []).map((c) => c.text).join('\n') + JSON.stringify(S);
-    ok(!/nicht gerechnet/i.test(sText) && S.gesamtbewertung && S.gesamtbewertung.score && S.gesamtbewertung.score.punkte === 66 && S.gesamtbewertung.empfehlung === null && !!S.gesamtbewertung.bestand,
-      'v6050 Steckbrief: kein „nicht gerechnet“, Gesamtbewertung Investor Deal Score 66, im Bestand ohne Kaufempfehlung');
+    ok(!/nicht gerechnet/i.test(sText) && S.gesamtbewertung && S.gesamtbewertung.score && S.gesamtbewertung.score.punkte === 66 && !!S.gesamtbewertung.bestand
+      /* v6100 · E1 (Marcel 04.12.2026 „alle so umsetzen“): im Bestand statt leerer Empfehlung „Halten und optimieren“ mit Hebeln, nie ein Kaufurteil */
+      && S.gesamtbewertung.empfehlung && S.gesamtbewertung.empfehlung.text === 'Halten und optimieren' && Array.isArray(S.gesamtbewertung.hebel) && S.gesamtbewertung.hebel.length > 0
+      && !/kaufen|verhandel/i.test(S.gesamtbewertung.empfehlung.text) && S.scores.zielpreis == null,
+      'v6050/v6100 Steckbrief: kein „nicht gerechnet“, Gesamtbewertung Investor Deal Score 66, im Bestand ohne Kaufempfehlung und Zielpreis, „Halten und optimieren“ mit Hebeln' + (S.gesamtbewertung ? ' ' + JSON.stringify(S.gesamtbewertung.empfehlung) : ''));
     ok(S.marktberichte && S.marktberichte.ok === true && S.marktberichte.anzahl === 0 && /marktbericht_preis/.test(S.marktberichte.hinweis), 'v6050 Steckbrief: Marktberichte über die echte Historie gelesen (Testkonto: keiner, Weg zur Preisansage)');
     ok(S.miete.ist_je_m2 === 7.5 && S.miete.angebotsmiete_je_m2 === 8.1, 'v6050 Ist-Miete je m² nur Wohnung (3.150 / 420 = 7,50), Angebotsmiete getrennt, Vergleichsmiete ' + S.miete.vergleichsmiete_je_m2);
     const ma = await ruf(tok, 'marktbericht_anzeigen', { id: o1 });
