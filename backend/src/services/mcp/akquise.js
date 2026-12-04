@@ -193,15 +193,20 @@ function quickcheckArgs(e) {
   if (e.objart) a.objektart = String(e.objart);
   return a;
 }
-function _kennzahlen(r) {
+/** Kennzahlen aus dem Ergebnis von schnellcheck bzw. flowBerechnung.ergebnisBauen ({ kennzahlen, quickcheck }), nur umbenannt,
+    nichts gerechnet. Gemessen 04.12.2026 am Staging-Container: kennzahlen.bruttorendite, nettorendite, faktor, cashflow_*, dscr,
+    gesamtinvest, quickcheck.score, stufe, ampel, empfehlung, zielpreis, fehlt. */
+function kennzahlenAus(r) {
   if (!r || r.ok === false) return null;
-  const q = r.quickcheck || {};
-  const pick = {};
-  ['kaufpreis', 'nettokaltmiete_monat', 'bruttomietrendite_pct', 'nettomietrendite_pct', 'kaufpreisfaktor', 'cashflow_vor_steuer_monat', 'cashflow_nach_steuer_monat', 'dscr', 'zielpreis']
-    .forEach((k) => { if (r[k] !== undefined) pick[k] = r[k]; });
-  if (r.kennzahlen && typeof r.kennzahlen === 'object') pick.kennzahlen = r.kennzahlen;
-  return Object.assign(pick, { score: q.score != null ? q.score : null, stufe: q.stufe || null, fehlt_fuer_score: q.fehlt && q.fehlt.length ? q.fehlt : undefined });
+  const k = r.kennzahlen || {}, q = r.quickcheck || {};
+  const x = { bruttorendite_pct: k.bruttorendite, nettorendite_pct: k.nettorendite, kaufpreisfaktor: k.faktor, cashflow_vor_steuer_monat: k.cashflow_vor_steuer_monat,
+    cashflow_nach_steuer_monat: k.cashflow_nach_steuer_monat, dscr: k.dscr, gesamtinvest_eur: k.gesamtinvest, bewirtschaftung_jahr: k.bewirtschaftung_jahr,
+    score: q.score != null ? q.score : null, stufe: q.stufe || null, ampel: q.ampel || undefined, empfehlung: q.empfehlung || undefined,
+    zielpreis_eur: q.zielpreis != null ? q.zielpreis : undefined, fehlt_fuer_score: q.fehlt && q.fehlt.length ? q.fehlt : undefined };
+  Object.keys(x).forEach((y) => { if (x[y] === undefined) delete x[y]; });
+  return x;
 }
+const _kennzahlen = kennzahlenAus;
 
 /* ── Werkzeug akquise_expose ─────────────────────────────────────────── */
 async function akquise_expose(ctx, a) {
@@ -425,4 +430,4 @@ function registrieren(eigene) {
 }
 
 module.exports = { WERKZEUGE, registrieren, akquise_expose, akquise_anlegen, urlPruefen, adressePrivat, erlaubteHosts, holeUrl, dubletten,
-  eckdatenAus, quickcheckArgs, darfSchreiben, ORDNER, _setzeDeps };
+  eckdatenAus, quickcheckArgs, kennzahlenAus, darfSchreiben, ORDNER, _setzeDeps };

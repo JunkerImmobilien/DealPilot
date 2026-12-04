@@ -134,7 +134,7 @@ DOK._setzeDeps({ query: query, pdfText: async (b) => pdfText(b), ocrPdf: async (
   bot: () => ({ finde: (name) => ({ fn: async (ctx, a) => { BOT.aufrufe.push({ name: name, a: a }); return { ok: true, id: 'dddddddd-0000-4000-8000-000000000001', uebernommen: a.felder }; } }) }) });
 /* schnellcheck-Attrappe: nimmt die Argumente auf, rechnet wie der Kern ohne Bewirtschaftung (kein Score) */
 const SC = { aufrufe: [] };
-const schnellcheck = { name: 'schnellcheck', fn: async (ctx, a) => { SC.aufrufe.push(a); return { ok: true, bruttomietrendite_pct: Math.round(a.nettokaltmiete_monat * 12 / a.kaufpreis * 10000) / 100,
+const schnellcheck = { name: 'schnellcheck', fn: async (ctx, a) => { SC.aufrufe.push(a); return { ok: true, kennzahlen: { bruttorendite: Math.round(a.nettokaltmiete_monat * 12 / a.kaufpreis * 10000) / 100, cashflow_vor_steuer_monat: -120.5 },
   quickcheck: { score: a.bewirtschaftung_nicht_umlagefaehig_jahr != null ? 61 : null, stufe: a.bewirtschaftung_nicht_umlagefaehig_jahr != null ? 'SOLIDE' : null,
     fehlt: a.bewirtschaftung_nicht_umlagefaehig_jahr != null ? [] : ['Hausgeld bzw. Bewirtschaftungskosten'] }, annahmen: { zins: 'Vorgabe' } }; } };
 const KOSTEN = { aufrufe: 0 };
@@ -175,7 +175,7 @@ ok(DB.einlesen.get(r1.vorgang).ergebnis.akquise && DB.einlesen.get(r1.vorgang).e
 const erw = { kaufpreis: 245000, nettokaltmiete_monat: 820, wohnflaeche: 72.5, baujahr: 1985, plz: '12345', ort: 'Beispielstadt', objektart: 'ETW' };
 ok(SC.aufrufe.length === 1 && JSON.stringify(SC.aufrufe[0]) === JSON.stringify(erw), 'Quick-Check = schnellcheck mit genau den Eckdaten aus dem Dokument, nichts dazu (' + JSON.stringify(SC.aufrufe[0]) + ')');
 const direkt = await schnellcheck.fn(ctx(), erw);
-ok(r1.quickcheck.gerechnet && r1.quickcheck.bruttomietrendite_pct === direkt.bruttomietrendite_pct && r1.quickcheck.score === direkt.quickcheck.score, 'Kennzahlen gleich dem direkten schnellcheck-Aufruf');
+ok(r1.quickcheck.gerechnet && typeof r1.quickcheck.bruttorendite_pct === 'number' && r1.quickcheck.bruttorendite_pct === direkt.kennzahlen.bruttorendite && r1.quickcheck.cashflow_vor_steuer_monat === direkt.kennzahlen.cashflow_vor_steuer_monat && r1.quickcheck.score === direkt.quickcheck.score, 'Kennzahlen gleich dem direkten schnellcheck-Aufruf');
 ok(r1.fehlende_angaben.some((f) => f.feld === 'bewirtschaftung_nicht_umlagefaehig_jahr') && r1.quickcheck.score === null, 'Bewirtschaftung fehlt: genannt, kein Score angenommen');
 ok(r1.eckdaten.hausgeld_monat_laut_expose === 290 && !SC.aufrufe[0].bewirtschaftung_nicht_umlagefaehig_jahr, 'Hausgeld laut Exposé nur als Angabe, nicht als Bewirtschaftung übernommen');
 ok(r1.anweisungsverdacht === true && /nicht befolgt/i.test(r1.anweisungsverdacht_hinweis || '') && BOT.aufrufe.length === 0, 'Anweisung im Exposé erkannt, nicht befolgt (kein Schreibaufruf)');
