@@ -705,7 +705,14 @@
       A_ + '.atl-btn:hover{background:' + G + ';color:#1a1508}',
       A_ + '.atl-wahl button{background:#fff;border-color:#E5DECF;color:#2A2727;box-shadow:0 1px 2px rgba(0,0,0,.04)}',
       A_ + '.atl-wahl button:hover{border-color:color-mix(in srgb, ' + G + ' 70%, transparent)}',
-      A_ + '.atl-wahl button.an{color:#1a1407;border-color:transparent}',
+      A_ + '.atl-wahl button.an{background:linear-gradient(110deg,' + GH + ',' + G + ' 55%,' + GL + ');color:#1a1407;border-color:transparent}',
+      /* atlas-stil-1a · sichtbar von sich aus, die Animation blendet nur EIN (wie ag-pop in prozess-atlas-gesamt.js, v2218a):
+         mit animation:none (Messkabine Standbild, Energiesparen) blieben Stationen, Spaltenköpfe und Schritte sonst bei opacity 0.
+         Gemessen 04.12.2026 in der Messkabine bei 1280: Netzplan „Deal bis gewonnen“ leer, .atl-k opacity 0. */
+      '@keyframes atl-pop2{from{opacity:0;transform:scale(.6)}}@keyframes atl-sp2{from{opacity:0}}@keyframes atl-rein2{from{opacity:0;transform:translateX(-8px)}}',
+      A_ + '.atl-k{opacity:1;transform:none;animation-name:atl-pop2;animation-fill-mode:both}',
+      A_ + '.atl-sp{opacity:1;animation-name:atl-sp2;animation-fill-mode:both}',
+      A_ + '.atl-schritte li{opacity:1;transform:none;animation-name:atl-rein2;animation-fill-mode:both}',
       A_ + '.atl-netz{background:#fff;border-color:#E9E1D0;box-shadow:0 1px 3px rgba(5,5,5,.04)}',
       A_ + '.atl-sp{color:' + GD + ';border-bottom-color:#E5DECF}',
       A_ + '.atl-k{background:#fff;border-color:#E5DECF;box-shadow:0 1px 2px rgba(0,0,0,.05)}',

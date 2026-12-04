@@ -342,7 +342,9 @@
        API          /api-keys/             Einstellungen › Konto › dp-apikey-host (Plan-Merkmal api_access, sonst 403)
      Zugangsdaten gibt es hier nie, auch keine Endziffern. Schließen nur per ×, Esc oder „Fertig“. */
   var HUB_SEITE = 'https://makler-hub.junker-immobilien.io/';
-  var VERB_CSS = '.dpsv-zeile{display:flex;align-items:center;gap:12px;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 12px;margin:0 0 8px}'
+  /* start-verbinden-1a · gemessen bei 1280 × 757: die Karte ist 867 px hoch, mittig im Raster lag ihr Kopf mit dem × bei −54 px und war nicht erreichbar. Flex mit margin:auto mittelt nur, solange sie passt. */
+  var VERB_CSS = '#dpsv.dpsw-ov{display:flex;align-items:flex-start;justify-content:center}#dpsv .dpsw-k{margin:auto;flex:0 0 auto}'
+    + '.dpsv-zeile{display:flex;align-items:center;gap:12px;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 12px;margin:0 0 8px}'
     + '.dpsv-zeile[hidden]{display:none}'
     + '.dpsv-zeile .ic{flex:0 0 34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#F4EFE4;color:#2A2727}'
     + '.dpsv-zeile .ic svg{width:17px;height:17px}'
