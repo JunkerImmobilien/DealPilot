@@ -176,7 +176,12 @@ const erw = { kaufpreis: 245000, nettokaltmiete_monat: 820, wohnflaeche: 72.5, b
 ok(SC.aufrufe.length === 1 && JSON.stringify(SC.aufrufe[0]) === JSON.stringify(erw), 'Quick-Check = schnellcheck mit genau den Eckdaten aus dem Dokument, nichts dazu (' + JSON.stringify(SC.aufrufe[0]) + ')');
 const direkt = await schnellcheck.fn(ctx(), erw);
 ok(r1.quickcheck.gerechnet && typeof r1.quickcheck.bruttorendite_pct === 'number' && r1.quickcheck.bruttorendite_pct === direkt.kennzahlen.bruttorendite && r1.quickcheck.cashflow_vor_steuer_monat === direkt.kennzahlen.cashflow_vor_steuer_monat && r1.quickcheck.score === direkt.quickcheck.score, 'Kennzahlen gleich dem direkten schnellcheck-Aufruf');
-ok(r1.fehlende_angaben.some((f) => f.feld === 'bewirtschaftung_nicht_umlagefaehig_jahr') && r1.quickcheck.score === null, 'Bewirtschaftung fehlt: genannt, kein Score angenommen');
+ok(r1.fehlende_angaben.some((f) => f.feld === 'bewirtschaftung_nicht_umlagefaehig_jahr') && !r1.fehlende_angaben.some((f) => f.feld === 'zins_und_tilgung') && r1.quickcheck.score === null, 'Bewirtschaftung fehlt laut Kern: genannt, kein Score angenommen');
+const r1z = await (async () => { const alt = schnellcheck.fn; schnellcheck.fn = async (c, a) => { const x = await alt(c, a); x.quickcheck.fehlt = ['Zinssatz und Tilgung', 'Hausgeld bzw. Bewirtschaftungskosten']; return x; };
+  try { dbNeu(); return await AK.akquise_expose(ctx(), { datei_base64: b64, dateiname: 'Expose.pdf' }); } finally { schnellcheck.fn = alt; } })();
+ok(r1z.fehlende_angaben.some((f) => f.feld === 'zins_und_tilgung') && r1z.fehlende_angaben.some((f) => f.feld === 'bewirtschaftung_nicht_umlagefaehig_jahr'), 'meldet der Kern „Zinssatz und Tilgung“, steht es unter fehlende_angaben');
+dbNeu(); SC.aufrufe.length = 0;
+await AK.akquise_expose(ctx(), { datei_base64: b64, dateiname: 'Expose.pdf' });
 ok(r1.eckdaten.hausgeld_monat_laut_expose === 290 && !SC.aufrufe[0].bewirtschaftung_nicht_umlagefaehig_jahr, 'Hausgeld laut Exposé nur als Angabe, nicht als Bewirtschaftung übernommen');
 ok(r1.anweisungsverdacht === true && /nicht befolgt/i.test(r1.anweisungsverdacht_hinweis || '') && BOT.aufrufe.length === 0, 'Anweisung im Exposé erkannt, nicht befolgt (kein Schreibaufruf)');
 ok(r1.naechste_aufrufe[0].name === 'akquise_anlegen' && r1.naechste_aufrufe[0].arguments.vorgang === r1.vorgang && !r1.naechste_aufrufe[0].arguments.bestaetigung,

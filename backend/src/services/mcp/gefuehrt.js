@@ -59,7 +59,7 @@ const HILFE = {
   lageklasse: 'A sehr gute, B mittlere, C einfache Lage.',
   brw: 'Den amtlichen Bodenrichtwert holt DealPilot in der App selbst (BORIS), hier nur, wenn du ihn kennst.'
 };
-const PFLICHT_ETAPPE = 1, PFLICHT_EXTRA = ['hg_ul'];
+const PFLICHT_ETAPPE = 1;
 
 function einheit(f) {
   if (EINHEIT[f.id]) return EINHEIT[f.id];
@@ -124,11 +124,20 @@ function pruefeAntwort(feldId, wert) {
 }
 
 function _schluessel(b) { return b.ids[0]; }
-function _istPflicht(b) { return (b.et || 1) === PFLICHT_ETAPPE || PFLICHT_EXTRA.indexOf(_schluessel(b)) >= 0; }
 /* Kernfelder der Pflichtschritte: ohne sie rechnet bzw. findet DealPilot nichts. Die übrigen Felder eines Blocks (Zimmer, Etagen,
    Zusatzeinnahmen) sind freiwillig: ein Block gilt als beantwortet, sobald sein Kern steht bzw. (freiwillige Blöcke) ein Feld
    beantwortet ist. Sonst käme derselbe Block immer wieder, solange ein freiwilliges Feld leer ist. */
-const KERN = { plz: ['plz', 'ort', 'str'], objart: ['objart', 'wfl'], baujahr: ['kp'], nkm: ['nkm'], hg_ul: ['hg_nul'] };
+const KERN = { plz: ['plz', 'ort', 'str'], objart: ['objart', 'wfl'], baujahr: ['kp'], nkm: ['nkm'], hg_ul: ['hg_nul'], ek: ['d1z', 'd1t'] };
+/* Weitere Pflichtschritte, solange der Kern für den Deal-Score genau das vermisst (quickcheck.fehlt, gemessen 04.12.2026 auf Staging:
+   ohne Vorgaben im Profil „Zinssatz und Tilgung“, ohne Bewirtschaftung „Hausgeld bzw. Bewirtschaftungskosten“). */
+function _extraPflicht(kz) {
+  if (kz && kz.gerechnet && kz.score != null) return [];
+  const f = (kz && kz.fehlt_fuer_score) || [];
+  const x = [];
+  if (!kz || !kz.gerechnet || f.some((t) => /hausgeld|bewirtschaft/i.test(t))) x.push('hg_ul');
+  if (f.some((t) => /zins|tilgung/i.test(t))) x.push('ek');
+  return x;
+}
 function beantwortet(b, d) {
   const F = deps().fuehrung;
   const kern = KERN[_schluessel(b)];
@@ -204,7 +213,9 @@ async function objekt_gefuehrt(ctx, a) {
   try { erg = await d0.vorgaben.ergaenzung(ctx.userId, d); } catch (e) { erg = null; }
   const kz = await _rechnen(ctx.userId, d);
   /* Pflicht: Etappe 1 und die Bewirtschaftung, solange der Score ohne sie fehlt */
-  const pflichtOffen = offen.filter((b) => _istPflicht(b) && !(PFLICHT_EXTRA.indexOf(_schluessel(b)) >= 0 && kz.gerechnet && kz.score != null));
+  const extra = _extraPflicht(kz);
+  const pflicht = (b) => (b.et || 1) === PFLICHT_ETAPPE || extra.indexOf(_schluessel(b)) >= 0;
+  const pflichtOffen = offen.filter(pflicht);
   const pflichtErfasst = !pflichtOffen.length;
   let block = null;
   if (a.schritt) block = F.luecken(d, { modus: 'anlegen' }).find((b) => _schluessel(b) === String(a.schritt)) || null;
@@ -220,7 +231,7 @@ async function objekt_gefuehrt(ctx, a) {
   if (block) {
     const et = etappen.find((e) => e.nr === (block.et || 1)) || {};
     const fr = _fragen(block, d, erg, mitVorschlag, obj && obj.id);
-    aus.schritt = { schritt: _schluessel(block), etappe: block.et || 1, etappe_name: et.name || undefined, pflicht: _istPflicht(block),
+    aus.schritt = { schritt: _schluessel(block), etappe: block.et || 1, etappe_name: et.name || undefined, pflicht: pflicht(block),
       frage: block.frage, fragen: fr.fragen,
       vorbelegt: block.vorbelegt ? 'Ohne Antwort rechnet DealPilot mit deiner Vorgabe aus dem Profil bzw. dem genannten Vorschlag. Am Objekt gespeichert wird nur, was du beantwortest.' : undefined,
       nur_in_der_app: fr.ohne_feld.length ? 'Die Angaben je Wohnung erfasst du in DealPilot unter Einheiten erfassen.' : undefined,

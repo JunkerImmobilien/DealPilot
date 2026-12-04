@@ -46,14 +46,16 @@ KANAL._setzePlanLeser(async () => ({ plan_id: 'pro', plan_features: ALLE }));
 const U1 = '11111111-1111-4111-8111-111111111111', ID1 = 'aaaaaaaa-1111-4111-8111-111111111111';
 const OBJ = { [ID1]: { str: 'Musterweg', hnr: '3', plz: '12345', ort: 'Beispielstadt', objart: 'ETW', wfl: '68', kp: '189000' } };
 const RECHNUNGEN = [];
+let ZINS_FEHLT = false;
 G._setzeDeps({
   query: async (sql, p) => (/FROM objects WHERE id = \$1 AND user_id = \$2/.test(sql) && OBJ[p[0]] && p[1] === U1 ? { rows: [{ id: p[0], seq_no: '2026-0007', data: OBJ[p[0]] }], rowCount: 1 } : { rows: [], rowCount: 0 }),
   vorgaben: { ergaenzung: async () => ({ vom_nutzer: { d1z: 3.8, d1t: 2 }, vorschlag: { gest_p: { wert: 6.5, einheit: '% vom Kaufpreis', herkunft: 'Grunderwerbsteuer (gesetzlicher Satz)' } }, fehlt: [] }) },
   flow: { profilLesen: async () => ({}), ergMitProfil: (e) => e,
     ergebnisBauen: (d) => { RECHNUNGEN.push(Object.assign({}, d));
       if (!d.kp || !d.nkm) return { ok: false, status: 422, fehlt: ['Kaufpreis', 'Miete'].filter((x, i) => !(i ? d.nkm : d.kp)) };
-      const sc = d.hg_nul ? 63 : null;
-      return { ok: true, ergebnis: { kennzahlen: { bruttorendite: 5.33, cashflow_vor_steuer_monat: -40 }, quickcheck: { score: sc, stufe: sc ? 'SOLIDE' : null, fehlt: sc ? [] : ['Hausgeld bzw. Bewirtschaftungskosten'] } } }; } }
+      const fehlt = [].concat(ZINS_FEHLT && !d.d1z ? ['Zinssatz und Tilgung'] : [], d.hg_nul ? [] : ['Hausgeld bzw. Bewirtschaftungskosten']);
+      const sc = fehlt.length ? null : 63;
+      return { ok: true, ergebnis: { kennzahlen: { bruttorendite: 5.33, cashflow_vor_steuer_monat: -40 }, quickcheck: { score: sc, stufe: sc ? 'SOLIDE' : null, fehlt: fehlt } } }; } }
 });
 /* schreibende Ausführung: gezählt; Vorschau: das Tor rechnet keine eigene (Prüfer-Haken liefert null) */
 const AUS = [];
@@ -143,6 +145,12 @@ r = await G.objekt_gefuehrt(ctx(), { antworten: SAMMEL, schritt: 'makler_p' });
 ok(r.schritt.fragen.find((f) => f.feld === 'gest_p').vorschlag.herkunft, 'Grunderwerbsteuer als Vorschlag mit Herkunft');
 
 /* ── G ── */
+ZINS_FEHLT = true;
+r = await G.objekt_gefuehrt(ctx(), { antworten: Object.assign({}, SAMMEL, { hg_ul: '900', hg_nul: '600' }) });
+ok(!r.pflicht_erfasst && r.schritt.schritt === 'ek' && r.schritt.pflicht && !r.speichern, 'ohne Zins-Vorgabe meldet der Kern „Zinssatz und Tilgung“: Finanzierung wird Pflichtschritt');
+r = await G.objekt_gefuehrt(ctx(), { antworten: Object.assign({}, SAMMEL, { hg_ul: '900', hg_nul: '600', d1z: '3,8', d1t: '2' }) });
+ok(r.pflicht_erfasst && r.kennzahlen.score === 63, 'mit Zins und Tilgung: Pflicht erfasst, Deal-Score');
+ZINS_FEHLT = false;
 console.log('G  Hub-Kanal');
 const K = { userId: U1, role: 'user', quelle: 'hub', dokumenteLesen: false, basis: BASIS, mitHub: false };
 const h = await KANAL.fuehreAus(K, 'tools/call', { name: 'objekt_gefuehrt', arguments: { antworten: Object.assign({}, SAMMEL, { hg_ul: '900', hg_nul: '600' }) } });
