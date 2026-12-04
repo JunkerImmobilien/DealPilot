@@ -121,7 +121,13 @@ Staging: siehe Commits `mhf-1` bis `mhf-1e`. Gemessen im Browser nach dem Ausrol
 Testobjekte Demostraße 5 und Musterpark 21: vorher und nachher Version und md5 gleich (273 / 55). Sicherung auf Staging:
 `/root/backups/mhf-testobjekte-20261204-1253.tsv.gz`.
 
-Prod: siehe Abschnitt Prod unten.
+**Prod (04.12.2026):** Vorher geprüft, dass kein Rollout läuft und der Arbeitsbaum sauber ist. Haupt-DB gesichert und
+angesehen: `/root/backups/haupt-20261204-1324-vor-mhf.sql.gz`, 7,4 MB, Kopf „PostgreSQL database dump“. Die Code-Commits
+`mhf-1` bis `mhf-1e` wurden per cherry-pick in einer eigenen Arbeitskopie auf origin/main gelegt (main `20407acf1`), die
+Dateien sind gleich denen auf Staging, die Prüfer dort grün. Danach Frontend-Pull auf dem Server. Nachgemessen nur durch
+Laden der Seite auf beiden Adressen (app.dealpilot.immo und die Zweitadresse): Buster `jahresabgleich.js?v=mh-fuehrung-1c`,
+`mieterhoehungen.js?v=mh-fuehrung-1a`, `partner-kunden.js?v=mh-fuehrung-1`, die ausgelieferten Dateien tragen die neuen
+VERSION-Marken. Kein Objekt wurde geöffnet oder gespeichert.
 
 ## 6 · Hinweis für Marcel
 
