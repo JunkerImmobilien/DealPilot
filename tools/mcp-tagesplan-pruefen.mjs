@@ -17,6 +17,12 @@
         Überschneidung konflikte und kein Verschieben, erst trotzdem:true verschiebt, Konflikt-Titel pseudonymisiert, in der Ansicht
         Rückfrage mit den Konflikten und „Trotzdem verschieben“. Bilder nach Dateien/MCP/v6160/
      Gegenproben: veraltete nr trifft den falschen Eintrag (der Prüfer merkt es), Tor ohne destructiveHint führt sofort aus.
+     H  v6140c: tagesplan trägt in tools/list dieselben _meta-Schlüssel wie die funktionierenden Ansichten (objekt_steckbrief),
+        resources/list und resources/read gleich gebaut, hub_tagesliste nicht zusätzlich gelistet (Claude nahm es am 04.12. auf Prod
+        und zeigte nur Text), Aufruf von hub_tagesliste geht über tagesplan; Zeitzone Europe/Berlin Winter/Sommer/Umstellung,
+        unabhängig von der Container-Zeitzone, ganztägig unverschoben, Fälligkeit in Berlin; Preissenkungen aus ImmoMetrica als
+        Gruppe, so_sagen; im Browser Gruppe zugeklappt, „alle erledigt“ mit Rückfrage (Abbrechen sendet nichts, Ja hakt jede ab),
+        Bilder 1280/390 nach Dateien/MCP/v6140c/
    Aufruf:  node tools/mcp-tagesplan-pruefen.mjs [--ohne-browser]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
@@ -25,7 +31,7 @@ import path from 'node:path';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import Module, { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -221,7 +227,7 @@ ok(/\| Nr \| Zeit \| Titel/.test(md) && /\| Nr \| Fällig \| Titel/.test(md) && 
 ok(JSON.parse(r1.content[1].text).art === 'tagesplan' && !r1.isError, 'JSON als zweiter Text, kein isError');
 ok(Object.keys(e1.aktionen).length === 8 && e1.aktionen.loeschen_bestaetigen === 'hub_loeschen_bestaetigen' && e1.aktionen.termin_verschieben === 'hub_termin_verschieben', 'Aktionen nur aus der Hub-Liste (8, mit termin_verschieben)');
 ok(e1.termine.find((t) => t.id === 't-201').verschiebbar === true && e1.termine.find((t) => t.id === 't-202').verschiebbar === false, 'verschiebbar nur für hub:true');
-ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6160.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6160, Beschreibung nennt hub_termin_verschieben');
+ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6140c.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6140c, Beschreibung nennt hub_termin_verschieben');
 const eOhne = TP.aufbereiten({ tag: HEUTE, termine: [], aufgaben: [] }, { heute: HEUTE });
 ok(eOhne.so_sagen === 'Heute hast du keine Termine und keine offenen Aufgaben.' && Object.keys(eOhne.aktionen).length === 0, 'leerer Tag: so_sagen und keine Knöpfe ohne Hub-Werkzeuge');
 ok(TP.aufbereiten({ tag: P(1), termine: [{ nr: 'T1', titel: 'x', start: P(1) + 'T08:00' }], aufgaben: [] }, { heute: HEUTE }).so_sagen.indexOf('Morgen hast du einen Termin') === 0, 'so_sagen für morgen, ein Termin');
@@ -315,6 +321,75 @@ console.log('H  Termin verschieben');
   ok(!/hub_termin_verschieben/.test(JSON.stringify(require(B('services/mcpHub.js')).TOR_IMMER)), 'termin_verschieben ohne Einmal-Token (nicht destruktiv)');
   BESTAND = neuerBestand();
 }
+
+/* ── I · v6140c ── */
+console.log('I  v6140c: Ansicht im Listen-Meta, Zeitzone, Preissenkungen');
+const VIS = require(B('services/mcp/visuell.js'));
+const lH = (await rpc('u-tp', 'tools/list')).tools;
+const stb = lH.find((t) => t.name === 'objekt_steckbrief'), tpH = lH.find((t) => t.name === 'tagesplan');
+const metaSchl = (t) => JSON.stringify(Object.keys((t && t._meta) || {}).sort()) + JSON.stringify(Object.keys((t && t._meta && t._meta.ui) || {}).sort()) + JSON.stringify(((t && t._meta && t._meta.ui) || {}).visibility || null);
+ok(stb && tpH && metaSchl(stb) === metaSchl(tpH), 'tools/list: tagesplan trägt dieselben _meta-Schlüssel wie objekt_steckbrief ' + metaSchl(tpH));
+ok(tpH && Object.keys(tpH).sort().join() === Object.keys(stb).sort().join(), 'tools/list: dieselben Felder wie objekt_steckbrief (' + Object.keys(tpH).sort().join(', ') + ')');
+ok(tpH && tpH._meta.ui.resourceUri === tpH._meta['openai/outputTemplate'] && /^ui:\/\/dealpilot\/tagesplan-v6140c\.html$/.test(tpH._meta.ui.resourceUri), 'Ansicht mit neuem Namen ' + (tpH && tpH._meta.ui.resourceUri));
+const rlH = (await rpc('u-tp', 'resources/list')).resources;
+const resStb = rlH.find((r) => r.uri === stb._meta.ui.resourceUri), resTp = rlH.find((r) => r.uri === tpH._meta.ui.resourceUri);
+ok(resStb && resTp && resStb.mimeType === resTp.mimeType && Object.keys(resStb).sort().join() === Object.keys(resTp).sort().join(), 'resources/list: Eintrag gleich gebaut wie die Auswertung');
+const rdS = (await rpc('u-tp', 'resources/read', { uri: resStb.uri })).contents[0], rdT = (await rpc('u-tp', 'resources/read', { uri: resTp.uri })).contents[0];
+ok(rdT && rdT.mimeType === rdS.mimeType && rdT.uri === resTp.uri && /<html/.test(rdT.text) && JSON.stringify(Object.keys(rdT._meta.ui).sort()) === JSON.stringify(Object.keys(rdS._meta.ui).sort()), 'resources/read: mimeType, HTML und _meta.ui (prefersBorder, csp) wie die Auswertung');
+ok(!lH.some((t) => t.name === 'hub_tagesliste') && lH.some((t) => t.name === 'hub_aufgaben'), 'hub_tagesliste nicht gelistet, solange tagesplan da ist (übrige hub_ bleiben)');
+ok(lH.filter((t) => t.name === 'tagesplan').length === 1, 'tagesplan genau einmal gelistet');
+const rAlt = await ruf('u-tp', 'hub_tagesliste', {});
+ok(sc(rAlt) && sc(rAlt).art === 'tagesplan' && sc(rAlt).ok === true, 'Aufruf hub_tagesliste (ältere Liste im Chat): Antwort wie tagesplan');
+const init = (await RPC.bearbeiten({ jsonrpc: '2.0', id: 9001, method: 'initialize', params: { protocolVersion: '2025-11-25' } }, zz('u-tp'), 'https://x.test')).result;
+ok(/über das Werkzeug tagesplan/.test(init.instructions), 'Anleitung: Tagesübersicht über tagesplan');
+const tcRes = await ruf('u-tp', 'tagesplan', {});
+ok(tcRes && !tcRes.isError && tcRes.structuredContent && tcRes.structuredContent.art === 'tagesplan' && Array.isArray(tcRes.content) && tcRes.content[0].type === 'text', 'tools/call tagesplan: structuredContent + Text, kein Fehler (' + JSON.stringify(tcRes.structuredContent).length + ' Zeichen)');
+
+/* Zeitzone */
+const zt = (x) => { const b = TP.berlin(x); return b ? b.tag + ' ' + b.zeit : null; };
+ok(zt('2026-12-04T08:00:00Z') === '2026-12-04 09:00', 'Winter: 2026-12-04T08:00:00Z → 09:00 (' + zt('2026-12-04T08:00:00Z') + ')');
+ok(zt('2026-07-04T08:00:00.000Z') === '2026-07-04 10:00', 'Sommer: 2026-07-04T08:00Z → 10:00');
+ok(zt('2026-03-29T00:30:00Z') === '2026-03-29 01:30' && zt('2026-03-29T01:30:00Z') === '2026-03-29 03:30', 'Umstellung März: 00:30Z → 01:30, 01:30Z → 03:30');
+ok(zt('2026-10-25T00:30:00Z') === '2026-10-25 02:30' && zt('2026-10-25T01:30:00Z') === '2026-10-25 02:30', 'Umstellung Oktober: 00:30Z und 01:30Z → beide 02:30');
+ok(zt('2026-12-03T23:30:00Z') === '2026-12-04 00:30', 'Tageswechsel: 03.12. 23:30Z ist der 04.12. in Berlin');
+ok(zt('2026-12-04T09:00:00+01:00') === '2026-12-04 09:00' && TP.uhrzeit('2026-12-04T09:00') === '09:00' && TP.berlin('2026-12-04') === null, 'mit Versatz richtig, ohne Zone und reines Datum unverändert');
+for (const tz of ['UTC', 'America/New_York', 'Asia/Tokyo']) {
+  const k = spawnSync(process.execPath, ['-e', 'const t=require(process.argv[1]);process.stdout.write(t.berlin("2026-12-04T08:00:00Z").zeit+" "+t.berlin("2026-07-04T08:00:00Z").zeit)', B('services/mcp/tagesplan.js')], { env: Object.assign({}, process.env, { TZ: tz }), encoding: 'utf8' });
+  ok(k.stdout === '09:00 10:00', 'Container-Zeitzone ' + tz + ': trotzdem 09:00 und 10:00 (' + k.stdout + ')');
+}
+const T0 = '2026-12-04';
+const eZ = TP.aufbereiten({ tag: T0, termine: [
+  { nr: 'T1', id: 'z1', titel: 'Besichtigung', start: T0 + 'T08:00:00Z', ende: T0 + 'T09:00:00Z' },
+  { nr: 'T2', id: 'z2', titel: 'Telefonat', start: T0 + 'T08:30:00.000Z', ende: T0 + 'T08:45:00.000Z' },
+  { nr: 'T3', id: 'z3', titel: 'Messe', start: T0, ende: '2026-12-05', ganztag: true },
+  { nr: 'T4', id: 'z4', titel: 'Ganztag mit Zeit', start: T0 + 'T00:00:00Z', ende: '2026-12-05T00:00:00Z', ganztag: true }],
+  aufgaben: [{ nr: 'A1', id: 'y1', titel: 'Fällig um Mitternacht Berlin', faellig: '2026-12-03T23:00:00.000Z', status: 'offen' },
+    { nr: 'A2', id: 'y2', titel: 'Fällig gestern', faellig: '2026-12-02T23:00:00Z', status: 'offen' }] }, { heute: T0 });
+const zT = (id) => eZ.termine.find((t) => t.id === id);
+ok(zT('z1').zeit_text === '09:00 bis 10:00' && zT('z1').zeit_von === '09:00' && zT('z2').zeit_text === '09:30 bis 09:45', 'Termine aus UTC: 09:00 bis 10:00 und 09:30 bis 09:45 (' + zT('z1').zeit_text + ', ' + zT('z2').zeit_text + ')');
+ok(zT('z1').ueberschneidung && zT('z2').ueberschneidung, 'Überschneidung nach Berliner Zeit erkannt');
+ok(zT('z3').zeit_text === 'ganztägig' && zT('z4').zeit_text === 'ganztägig' && eZ.termine[0].ganztag && eZ.termine[1].ganztag, 'ganztägige Termine unverschoben, oben');
+ok(/beginnt um 09:00 Uhr/.test(eZ.so_sagen) && !/08:00/.test(TP.markdown(eZ)), 'so_sagen und Tabelle mit 09:00, nirgends 08:00');
+const zA = (id) => eZ.aufgaben.find((a) => a.id === id);
+ok(zA('y1').faellig_tag === T0 && zA('y1').gruppe === 'heute' && zA('y1').faellig_text === '04.12.2026', 'Fälligkeit 03.12. 23:00Z = 04.12. Berlin, Gruppe heute');
+ok(zA('y2').faellig_tag === '2026-12-03' && zA('y2').gruppe === 'ueberfaellig', 'Fälligkeit 02.12. 23:00Z = 03.12., überfällig');
+
+/* Preissenkungen aus ImmoMetrica */
+const preisListe = Array.from({ length: 19 }, (_, i) => ({ nr: 'A' + (i + 3), id: 'p' + i, titel: 'Preis gesenkt um ' + (i + 2) + ' % auf ' + (150 + i) + '.000 €: ETW Musterweg ' + (i + 1) + ', Musterstadt', faellig: T0, status: 'offen', bereich: 'Akquise' }));
+const eP = TP.aufbereiten({ tag: T0, termine: [
+  { nr: 'T1', id: 'q1', titel: 'Besichtigung', start: T0 + 'T08:00:00Z', ende: T0 + 'T09:00:00Z' },
+  { nr: 'T2', id: 'q2', titel: 'Notar', start: T0 + 'T13:00:00Z', ende: T0 + 'T14:00:00Z' }],
+  aufgaben: preisListe.concat([{ nr: 'A1', id: 's1', titel: 'Exposé anfordern', faellig: T0, status: 'offen' }, { nr: 'A2', id: 's2', titel: 'Rückruf', faellig: '2026-12-05', status: 'offen' },
+    { nr: 'A99', id: 'p-erl', titel: 'Preis gesenkt um 1 % auf 99.000 €: Haus', faellig: T0, status: 'erledigt' }]) }, { heute: T0, werkzeuge: ['tagesliste', 'aufgabe_erledigt'] });
+ok(eP.so_sagen.indexOf('Heute 2 Termine, 2 Aufgaben, dazu 19 Preissenkungen aus ImmoMetrica.') === 0, 'so_sagen: „' + eP.so_sagen + '“');
+ok(!/[–;]/.test(eP.so_sagen), 'so_sagen ohne – und ;');
+ok(eP.anzahl.preissenkungen === 19 && eP.anzahl.aufgaben_sonst_offen === 2 && eP.aufgaben.filter((a) => a.preissenkung).length === 20, 'Zählung: 19 offene Preissenkungen, 2 sonstige Aufgaben');
+ok(eP.aufgaben[0].id === 's1' && eP.aufgaben[1].id === 's2' && eP.aufgaben[2].preissenkung && eP.aufgaben[eP.aufgaben.length - 1].gruppe === 'erledigt', 'sonstige Aufgaben obenauf, dann Preissenkungen, Erledigtes zuletzt');
+ok(TP.istPreissenkung({ titel: 'Exposé', art: 'preissenkung' }) && !TP.istPreissenkung({ titel: 'Preisverhandlung vorbereiten' }), 'Erkennung auch an art, nicht an jedem „Preis“');
+const mdP = TP.markdown(eP);
+ok(/\*\*Preissenkungen aus ImmoMetrica \(19 offen\)\*\*/.test(mdP) && mdP.indexOf('Exposé anfordern') < mdP.indexOf('**Preissenkungen aus ImmoMetrica'), 'Text-Rückfall: sonstige Aufgaben, darunter eigene Tabelle Preissenkungen');
+const eOhneP = TP.aufbereiten({ tag: T0, termine: [], aufgaben: [{ nr: 'A1', id: 'o', titel: 'Exposé', faellig: T0, status: 'offen' }] }, { heute: T0 });
+ok(eOhneP.so_sagen === 'Heute hast du keine Termine und eine Aufgabe.' && eOhneP.anzahl.preissenkungen === 0, 'ohne Preissenkungen bleibt so_sagen wie bisher');
 
 /* ── G · Ansicht im Browser ── */
 async function browserTeil() {
@@ -514,6 +589,53 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     const vorChat = HUBLOG.length;
     await klick('[data-id="a-102"] [data-akt="a-haken"]');
     ok(await bis(() => js('window.__chat.length>0')) && HUBLOG.length === vorChat && /Chat/.test(await meldungText()), 'Host ohne tools/call: Bitte geht als ui/message in den Chat, Hub nicht gerufen');
+
+    /* H · v6140c im Browser: UTC-Termine, Preissenkungen als Gruppe, „alle erledigt“ mit Rückfrage */
+    console.log('H  v6140c im Browser');
+    const ordnerC = path.join(WURZEL, 'Dateien', 'MCP', 'v6140c');
+    fs.mkdirSync(ordnerC, { recursive: true });
+    const utc = (hh, mm) => { const d = new Date(Date.UTC(+HEUTE.slice(0, 4), +HEUTE.slice(5, 7) - 1, +HEUTE.slice(8, 10), hh, mm)); return d.toISOString(); };
+    const sollZeit = (iso) => TP.berlin(iso).zeit;
+    BESTAND = { termine: [
+      { id: 't-301', titel: 'Besichtigung Musterweg 3', start: utc(8, 0), ende: utc(9, 0), ganztag: false, kalender: 'Makler', bereich: 'Vertrieb', ort: 'Musterstadt', hub: true, status: null, grund: null, notiz: null },
+      { id: 't-302', titel: 'Notartermin Kaufvertrag', start: utc(13, 0), ende: utc(14, 30), ganztag: false, kalender: 'Makler', bereich: 'Ankauf', ort: 'Notariat Musterstadt', hub: true, status: null, grund: null, notiz: null }],
+    aufgaben: [
+      { id: 'a-301', titel: 'Exposé an Interessenten schicken', faellig: HEUTE, status: 'offen', bereich: 'Vertrieb', notiz: null, vorgang: null },
+      { id: 'a-302', titel: 'Grundbuchauszug anfordern', faellig: P(1), status: 'offen', bereich: 'Ankauf', notiz: null, vorgang: null }
+    ].concat(Array.from({ length: 19 }, (_, i) => ({ id: 'p-' + String(i + 10), titel: 'Preis gesenkt um ' + (i % 7 + 2) + ' % auf ' + (180 + i * 7) + '.000 €: ETW Musterallee ' + (i + 1) + ', Musterstadt',
+      faellig: HEUTE, status: 'offen', bereich: 'Akquise', notiz: null, vorgang: null }))) };
+    ok(await laden(1280), 'Ansicht lädt mit UTC-Terminen und 19 Preissenkungen');
+    const zeiten = await js(`[...${V}.querySelectorAll('.termin .zeit')].map(e=>e.firstChild.textContent).join(',')`);
+    ok(zeiten === sollZeit(utc(8, 0)) + ',' + sollZeit(utc(13, 0)) && zeiten !== '08:00,13:00', 'Ansicht zeigt Berliner Zeit (' + zeiten + ')');
+    ok(await js(`(()=>{const d=${V}.querySelector('details.preis');return !!d && !d.open && d.querySelector('summary').textContent.split(String.fromCharCode(10)).join(' ').indexOf('Preissenkungen 19')===0})()`), 'Gruppe „Preissenkungen 19“ zugeklappt');
+    ok(await js(`[...${V}.querySelectorAll('.gruppe:not(.preis) > .aufgabe')].map(e=>e.getAttribute('data-id')).join(',')`) === 'a-301,a-302', 'sonstige Aufgaben einzeln obenauf (a-301, a-302)');
+    ok(/Heute 2 Termine, 2 Aufgaben, dazu 19 Preissenkungen aus ImmoMetrica\./.test(await js(`${V}.querySelector('.sagen').textContent`)), 'so_sagen in der Ansicht');
+    ok(!/[–;]/.test(await js(`[...${V}.querySelectorAll('details.preis summary, .preis-kopf, .chips, .sagen')].map(e=>e.textContent).join(' ')`)), 'neuer Kundentext ohne – und ;');
+    ok((await bild(path.join(ordnerC, 'tagesplan-1280-zu.png'), 1280)) > 20000, 'Bild 1280 px, Gruppe zu');
+    await js(`${V}.querySelector('details.preis').open=true`);
+    ok((await bild(path.join(ordnerC, 'tagesplan-1280-auf.png'), 1280)) > 20000, 'Bild 1280 px, Gruppe auf');
+    /* Abbrechen sendet nichts */
+    let sP = (await aufrufe()).length; const hubVor = HUBLOG.length;
+    ok(await klick('[data-alle="preis"]') && await bis(() => js(`/19 Preissenkungen erledigt\?/.test(${V}.getElementById('dlg').textContent)`)), '„alle erledigt“: Rückfrage in der Ansicht');
+    await klick('#dlg [data-zu]'); await schlaf(300);
+    ok((await aufrufe()).length === sP && HUBLOG.length === hubVor && BESTAND.aufgaben.every((a) => a.status === 'offen'), 'Abbrechen: kein Aufruf, nichts abgehakt');
+    /* Ja hakt jede Preissenkung ab, sonst nichts */
+    sP = (await aufrufe()).length;
+    await klick('[data-alle="preis"]'); await bis(() => js(`!!${V}.getElementById('dlgform')`));
+    await klick('#dlgform button[type=submit]');
+    await bis(async () => { const a = await aufrufe(); return a.length >= sP + 21 && a[a.length - 1].name === 'tagesplan'; }, 20000);
+    const aP = (await aufrufe()).slice(sP);
+    const erlIds = HUBLOG.slice(hubVor).filter((h) => h.werkzeug === 'aufgabe_erledigt').map((h) => h.ids[0]).sort();
+    ok(aP[0].name === 'tagesplan' && aP.filter((x) => x.name === 'hub_aufgabe_erledigt').length === 19 && aP[aP.length - 1].name === 'tagesplan' && aP.filter((x) => x.name === 'hub_aufgabe_erledigt').every((x) => x.arguments.erledigt === true),
+      'Ja: tagesplan, 19 × hub_aufgabe_erledigt {nr, erledigt:true}, tagesplan (' + aP.length + ' Aufrufe)');
+    ok(erlIds.length === 19 && erlIds.every((id) => /^p-/.test(id)) && new Set(erlIds).size === 19, 'Hub hakt genau die 19 Preissenkungen ab');
+    ok(BESTAND.aufgaben.filter((a) => a.status === 'erledigt').length === 19 && BESTAND.aufgaben.find((a) => a.id === 'a-301').status === 'offen', 'sonstige Aufgaben bleiben offen');
+    ok(await bis(() => js(`!${V}.querySelector('details.preis') && /Alle 19 Preissenkungen abgehakt/.test(${V}.getElementById('meldung').textContent)`)), 'nach dem Neuladen keine Gruppe mehr, Meldung „Alle 19 Preissenkungen abgehakt.“');
+    BESTAND.aufgaben.forEach((a) => { if (/^p-/.test(a.id)) a.status = 'offen'; });
+    await laden(390); ok((await bild(path.join(ordnerC, 'tagesplan-390.png'), 390)) > 20000, 'Bild 390 px');
+    await js(`${V}.querySelector('details.preis').open=true`);
+    ok((await bild(path.join(ordnerC, 'tagesplan-390-auf.png'), 390)) > 20000, 'Bild 390 px, Gruppe auf');
+    ok(await js(`${V}.documentElement.scrollWidth<=390`), 'kein waagerechtes Scrollen bei 390 px');
   } catch (e) {
     ok(false, 'Browser-Teil abgebrochen: ' + (e && e.stack || e));
   } finally {

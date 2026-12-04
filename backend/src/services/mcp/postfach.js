@@ -24,7 +24,7 @@ const path = require('path');
 
 const NAME = 'postfach';
 const HUB_LISTE = 'mails';
-const UI_URI = 'ui://dealpilot/postfach-v6160.html';
+const UI_URI = 'ui://dealpilot/postfach-v6140c.html';   /* v6140c · Mail-Datum in Berliner Zeit, neuer Name */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'postfach.html');
 const MAX_STUNDEN = 336;
@@ -89,7 +89,10 @@ function argumente(a) {
 
 /* ── Aufbereitung ────────────────────────────────────────────────────── */
 function _txt(v, max) { return v == null ? null : String(v).slice(0, max || 300); }
+/* v6140c · Zeitpunkte mit Zone (UTC des Hubs) in Europe/Berlin, ohne Zone wie geschrieben (tagesplan.berlin) */
 function datumText(x) {
+  const b = require('./tagesplan').berlin(x);
+  if (b) return b.tag.slice(8, 10) + '.' + b.tag.slice(5, 7) + '.' + b.tag.slice(0, 4) + ' ' + b.zeit;
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(x || ''));
   if (!m) return x ? String(x).slice(0, 40) : null;
   return m[3] + '.' + m[2] + '.' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '');
