@@ -357,6 +357,19 @@
   }
   if (!anmelden()) document.addEventListener('DOMContentLoaded', anmelden);
 
+  /* start-wahl-1a · die Gegenrichtung: Quick Boarding über das Menü (sbActionsAction('quickcheck')) oder direkt
+     enterQuickCheckMode() geht NICHT durch das Register DealPilotAnsichten, der Start blieb offen und das Boarding
+     stand darunter (gemessen: Start 986 px hoch, #s-quick ab 1.045 px). Wer den Quick-Check-Modus einschaltet,
+     setzt body.qc-standalone-active (ui.js), daran räumt der Start sich weg. Beobachtet wird die Klasse, nicht
+     die Funktion, weil sidebar-collapse.js enterQuickCheckMode umhüllt und weitere Hüllen dazukommen können. */
+  function qcWache() {
+    if (!document.body || typeof MutationObserver !== 'function') return;
+    new MutationObserver(function () {
+      if (offen && document.body.classList.contains('qc-standalone-active')) zeigen(false);
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (document.body) qcWache(); else document.addEventListener('DOMContentLoaded', qcWache);
+
   /* Einmal beim Laden: nur in der App, angemeldet, ohne Objekt, ohne Sonderaufruf */
   function sonderaufruf() {
     try {
@@ -386,5 +399,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'start-wahl-1', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'start-wahl-1a', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
