@@ -3,7 +3,9 @@
    Läuft IM Container dealpilot-backend auf STAGING (tools/mcp-akquise-pruefen.mjs --live, per stdin).
    Echte Datenbank, echte Auslese (pdftotext, KI), echte Ablage, echtes Tor. Zwei Testkonten @mcp-akquise-pruefer.dealpilot.test
    (is_test_user, kein Login). Das Muster-Exposé ist ERFUNDEN und wird hier aus Text als PDF gebaut. Es wird NIE etwas
-   Kostenpflichtiges abgerufen (Preisansage ja, Abruf nur ohne Token). Im finally wird alles abgeräumt. Ausgabe „OK …“ / „ROT …“. */
+   Kostenpflichtiges abgerufen (Preisansage ja, Abruf nur ohne Token). Im finally wird alles abgeräumt. Ausgabe „OK …“ / „ROT …“.
+   v6130: Quick-Check über quickcheck_auswertung (== akquise_expose), Offerte, und die Einstellung dp_akquise_mpi_auto: HÖCHSTENS EIN echter
+   Abruf der Marktpreisindikation (Testgeld), der zweite Aufruf derselben Anschrift darf nicht abrufen. */
 const crypto = require('crypto');
 const { query } = require('/app/src/db/pool');
 const objectService = require('/app/src/services/objectService');
@@ -77,16 +79,43 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     const dz = await query('SELECT ordner, object_id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL', [u1]);
     ok(dz.rowCount === 1 && dz.rows[0].ordner === 'Akquise' && dz.rows[0].object_id === null, 'Original in der Ablage: Ordner Akquise, ohne Objekt');
     ok(e1.anweisungsverdacht === true && (await objekte(u1)) === 0, 'Anweisung im Exposé gemeldet, nichts angelegt');
-    ok(e1.fehlende_angaben && e1.fehlende_angaben.some((f) => /bewirtschaftung/.test(f.feld)), 'fehlende Bewirtschaftung genannt, nicht angenommen');
-    /* Quick-Check gleich schnellcheck */
-    const qa = { kaufpreis: e1.eckdaten.kaufpreis_eur, nettokaltmiete_monat: e1.eckdaten.nettokaltmiete_monat_eur, wohnflaeche: e1.eckdaten.wohnflaeche_m2, baujahr: e1.eckdaten.baujahr, objektart: 'ETW', plz: '32052', ort: 'Herford' };
-    const sc = (await werkzeug(z1, 'schnellcheck', qa)).erg;
-    const sk = sc.kennzahlen || {};
-    ok(e1.quickcheck && e1.quickcheck.gerechnet && typeof sk.bruttorendite === 'number' && e1.quickcheck.bruttorendite_pct === sk.bruttorendite && e1.quickcheck.cashflow_vor_steuer_monat === sk.cashflow_vor_steuer_monat
-      && e1.quickcheck.dscr === sk.dscr && e1.quickcheck.score === (sc.quickcheck ? sc.quickcheck.score : null),
-      'Quick-Check gleich schnellcheck (Bruttomietrendite ' + e1.quickcheck.bruttorendite_pct + ', Cashflow ' + e1.quickcheck.cashflow_vor_steuer_monat + ', DSCR ' + e1.quickcheck.dscr + ', Score ' + e1.quickcheck.score + ', fehlt ' + JSON.stringify(e1.quickcheck.fehlt_fuer_score || []) + ')');
-    const sc2 = (await werkzeug(z1, 'schnellcheck', Object.assign({}, qa, { bewirtschaftung_nicht_umlagefaehig_jahr: 1200 }))).erg;
-    info('mit Bewirtschaftung 1.200 Euro im Jahr: Score ' + (sc2.quickcheck && sc2.quickcheck.score) + ' ' + (sc2.quickcheck && sc2.quickcheck.stufe) + ', fehlt ' + JSON.stringify((sc2.quickcheck && sc2.quickcheck.fehlt) || []));
+    ok(e1.fehlende_angaben && e1.fehlende_angaben.some((f) => f.feld === 'nicht_umlagefaehig_prozent') && e1.quickcheck.gerechnet === false && e1.offerte === null,
+      'v6130: nicht umlagefähiger Anteil fehlt laut Quick-Check der App: genannt, nicht angenommen, keine Offerte');
+    /* v6130 · mit den Angaben des Nutzers: akquise_expose == quickcheck_auswertung (echter Marktzins, echte Mietspiegel-Route) */
+    const ANG = { nicht_umlagefaehig_prozent: 30, lageklasse: 'B', tilgung: 1.5 };
+    const TXT = ['Exposé', 'Vermietete Eigentumswohnung als Kapitalanlage', 'Objektanschrift: Musterweg 7, 32052 Herford', 'Objektart: Eigentumswohnung',
+      'Kaufpreis: 245.000 EUR', 'Wohnflaeche: ca. 72,5 m2', 'Baujahr: 1985', 'Nettokaltmiete: 820 EUR monatlich', 'Hausgeld: 290 EUR monatlich'].join(String.fromCharCode(10));
+    const v1 = (await werkzeug(z1, 'akquise_expose', { text: TXT, dateiname: 'Mailtext', angaben: ANG })).erg;
+    const ansicht = (v1.naechste_aufrufe || []).find((x) => x.name === 'quickcheck_auswertung');
+    const q1 = ansicht ? (await werkzeug(z1, 'quickcheck_auswertung', ansicht.arguments)).erg : {};
+    ok(v1.quickcheck && v1.quickcheck.gerechnet && q1.ersteinschaetzung && v1.quickcheck.score === q1.ersteinschaetzung.score
+      && JSON.stringify(v1.zielkaufpreis) === JSON.stringify(q1.verhandlung && q1.verhandlung.zielkaufpreis) && JSON.stringify(v1.offerte) === JSON.stringify(q1.verhandlung && q1.verhandlung.offerte),
+      'akquise_expose == quickcheck_auswertung: Score ' + (v1.quickcheck && v1.quickcheck.score) + ', Urteil ' + (v1.urteil && v1.urteil.wort) + ', Zielkaufpreis ' + (v1.zielkaufpreis && v1.zielkaufpreis.stufe1.betrag));
+    ok(v1.offerte ? (/^Sehr geehrte Damen und Herren/.test(v1.offerte.text) && !/[–;]/.test(v1.offerte.text) && v1.offerte.preis < 245000) : !!v1.offerte_grund,
+      v1.offerte ? 'Offerte ' + v1.offerte.preis + ' Euro, Schreiben ohne „–“ und „;“' : 'keine Offerte: ' + v1.offerte_grund);
+    info('so_sagen: ' + (v1.so_sagen || '-'));
+    info('gesamturteil: ' + JSON.stringify(v1.gesamturteil || {}).slice(0, 300));
+    ok(v1.marktpreisindikation && v1.marktpreisindikation.status === 'aus', 'Einstellung aus (Vorgabe): keine Marktpreisindikation abgerufen');
+    /* v6130 · Einstellung an: höchstens EIN echter Abruf (Testgeld), dieselbe Anschrift ein zweites Mal ruft nicht ab */
+    await query("INSERT INTO user_settings (user_id, schluessel, wert) VALUES ($1, 'browser_vorgaben', $2::jsonb) ON CONFLICT (user_id, schluessel) DO UPDATE SET wert = EXCLUDED.wert",
+      [u1, JSON.stringify({ keys: { dp_akquise_mpi_auto: '1' }, nutzer: u1 })]);
+    const TXT2 = TXT.replace('Musterweg 7', 'Bahnhofstraße 10');
+    const kf0 = Number((await query('SELECT count(*)::int AS n FROM kosten_freigaben WHERE user_id = $1', [u1])).rows[0].n);
+    const m1 = (await werkzeug(z1, 'akquise_expose', { text: TXT2, dateiname: 'Mailtext', angaben: ANG })).erg;
+    const kf = (await query('SELECT freigabe, status, kanal FROM kosten_freigaben WHERE user_id = $1 ORDER BY created_at', [u1])).rows;
+    info('Marktpreisindikation: ' + JSON.stringify(m1.marktpreisindikation || {}).slice(0, 300) + ' · Freigaben ' + JSON.stringify(kf));
+    ok(m1.marktpreisindikation && ['abgerufen', 'kontingent_leer', 'keine_daten', 'gesperrt'].indexOf(m1.marktpreisindikation.status) >= 0 && kf.length - kf0 <= 1,
+      'Einstellung an: höchstens ein Abruf, Status ' + (m1.marktpreisindikation && m1.marktpreisindikation.status));
+    if (m1.marktpreisindikation && m1.marktpreisindikation.status === 'abgerufen') {
+      ok(kf.some((x) => x.freigabe === 'einstellung_akquise' || x.freigabe === 'auto') && m1.marktpreisindikation.spanne && m1.quickcheck.gerechnet,
+        'Zustimmung durch die Einstellung vermerkt, Marktspanne ' + JSON.stringify(m1.marktpreisindikation.spanne) + ' in der Bewertung');
+      const m2 = (await werkzeug(z1, 'akquise_expose', { text: TXT2, dateiname: 'Mailtext', angaben: ANG })).erg;
+      const kf2 = Number((await query('SELECT count(*)::int AS n FROM kosten_freigaben WHERE user_id = $1', [u1])).rows[0].n);
+      ok(m2.marktpreisindikation && m2.marktpreisindikation.status === 'wiederverwendet' && kf2 === kf.length, 'zweiter Aufruf derselben Anschrift: nicht erneut abgerufen, nichts verbraucht');
+    } else if (m1.marktpreisindikation && m1.marktpreisindikation.status === 'kontingent_leer') {
+      ok(/Kontingent/.test(m1.marktpreisindikation.hinweis), 'kein Kontingent: Hinweis, nichts abgerufen');
+    }
+    await query("DELETE FROM user_settings WHERE user_id = $1 AND schluessel = 'browser_vorgaben'", [u1]);
 
     /* 2 · Marktpreisindikation: nur Preisansage, Abruf ohne Token wird abgewiesen */
     const mp = (e1.naechste_aufrufe || []).find((x) => x.name === 'marktpreis_ohne_objekt');

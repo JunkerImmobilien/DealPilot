@@ -49,7 +49,8 @@
     'dp_score_ansicht',       /* v3076 · Bewertung als ein Score oder zwei (nur Anzeige) */
     'dp_wert_anker',          /* v4300 · Objektwert aus dem Marktbericht: massgebend | mpi_mit | mpi_ohne (calc.js) */
     'dp_miete_neu_faktor',    /* v3845 · Neuvermietung ohne Mietpreisbremse 110/115/120 % (miete-regel.js) */
-    'dp_qc_mpi_auto'          /* start-wahl-2 · Marktpreisindikation im Quick-Check vorausgewählt (fehlt = an, '0' = aus) */
+    'dp_qc_mpi_auto',        /* start-wahl-2 · Marktpreisindikation im Quick-Check vorausgewählt (fehlt = an, '0' = aus) */
+    'dp_akquise_mpi_auto'     /* v6130 · Marktpreisindikation bei Akquise-Exposés automatisch abrufen (fehlt = aus, '1' = an), liest mcp/akquise.js am Server */
   ];
   var LS_NUTZER = 'dp_vorgaben_nutzer';
   var SS_NEU = 'dp_vorgaben_neu_';

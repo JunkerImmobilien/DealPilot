@@ -1005,6 +1005,16 @@ function showSettings(initialTab) {
               '<span style="display:block;color:var(--muted,#5F5E5A);margin-top:2px;line-height:1.5;font-weight:400">In der Datenaufnahme ist die Marktpreisindikation dann schon ausgewählt und wird mit „Abrufen“ geholt. Das kostet 1 Marktpreisindikation aus deinem Kontingent, der Quick-Check zeigt das vorher an. Ist dein Kontingent leer, bleibt sie abgewählt.</span>' +
             '</span>' +
           '</label>' +
+          /* v6130 · Marcel 04.12.2026: „Im DealPiloten muss eine Einstellung rein, dass er die Marktpreisindikation automatisch abrufen kann.“
+             Merker dp_akquise_mpi_auto (fehlt = aus, '1' = an), am Konto über vorgaben-sync.js, gelesen von backend/src/services/mcp/akquise.js
+             (der Makler-Hub ruft ohne Browser). Die Einstellung ist die Zustimmung zum Abruf, vermerkt am Vorgang und in der Kostenfreigabe. */
+          '<label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:12px;">' +
+            '<input type="checkbox" id="set_akquise_mpi_auto"' + (function(){try{return localStorage.getItem('dp_akquise_mpi_auto')==='1'?' checked':'';}catch(e){return '';}})() + ' style="margin-top:3px;flex-shrink:0;cursor:pointer;" onchange="window._dpAkquiseMpiAuto(this)">' +
+            '<span>' +
+              '<span style="display:block;color:var(--ch,#2A2727);font-weight:500">Marktpreisindikation bei Akquise-Exposés automatisch abrufen</span>' +
+              '<span style="display:block;color:var(--muted,#5F5E5A);margin-top:2px;line-height:1.5;font-weight:400">Liest der Co-Pilot ein Exposé aus der Akquise (Makler-Hub oder Claude), holt er die Marktpreisindikation gleich mit, damit Urteil und Kaufpreisofferte den Markt kennen. Das kostet 1 Marktpreisindikation aus deinem Kontingent je Anschrift, ein zweites Exposé zur selben Anschrift ruft nicht erneut ab. Ohne Kontingent wird nichts abgerufen. Steht die Marktpreisindikation in deinen Freigaben auf „nie“, gilt das weiter.</span>' +
+            '</span>' +
+          '</label>' +
         '</div>' +
         /* v4030 · Marcel 23.11.2026: „Bilder in Sicherung & Netzwerk, Objektfotos einbeziehen kann komplett raus. Wir nehmen
            immer die Objektfotos mit, wenn wir sie haben.“ Schalter entfernt, storage.js und deal-action-boarding.js nehmen sie immer mit. */
@@ -3745,6 +3755,8 @@ window._exportPhotosToggle = function (cb) { /* v893r-exportphotos */
 };
 /* start-wahl-2 · Schalter Marktpreisindikation im Quick-Check (dp_qc_mpi_auto, am Konto über vorgaben-sync.js) */
 window._dpQcMpiAuto = function (cb) { try { localStorage.setItem('dp_qc_mpi_auto', cb && cb.checked ? '1' : '0'); } catch (e) {} };
+/* v6130 · Schalter Marktpreisindikation bei Akquise-Exposés (dp_akquise_mpi_auto, Vorgabe aus, am Konto über vorgaben-sync.js) */
+window._dpAkquiseMpiAuto = function (cb) { try { localStorage.setItem('dp_akquise_mpi_auto', cb && cb.checked ? '1' : '0'); } catch (e) {} };
 window._dpshMinToggle = function (cb) { /* v893o-nostub: nur sauberer Collapse wie der manuelle Chevron */
   try { localStorage.setItem('dp_dpsh_min', cb.checked ? '1' : '0'); } catch (e) {}
   try {
