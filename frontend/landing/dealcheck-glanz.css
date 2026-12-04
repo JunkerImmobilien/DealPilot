@@ -68,6 +68,7 @@
   background:color-mix(in srgb,currentColor 7%,transparent);opacity:0;transform:rotate(-12deg) scale(2.1)}
 #dealcheck .gl-stempel.gut{color:#5BD98E}
 #dealcheck .gl-stempel.pruef{color:#E08A7E}
+#dealcheck .gl-stempel.gold{color:var(--wl-e8cc7a,#E8CC7A)}   /* dc-kompakt-1 · Solide */
 #dealcheck .gl-stempel.an{animation:glStempel .42s cubic-bezier(.2,1.4,.4,1) .75s forwards}
 @keyframes glStempel{to{opacity:.95;transform:rotate(-12deg) scale(1)}}
 #dealcheck .dk-hinten .gl-stempel{right:2px;top:4px}

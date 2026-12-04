@@ -8,8 +8,7 @@
      · Lichtschicht (Streif beim Ergebnis, Schein unter der Maus, Rand leuchtet)
      · 3D-Neigung nur mit Maus und nur am Ergebnis, nie bei ruhiger Darstellung
      · Score-Ring in der Stufenfarbe mit Glanzpunkt, Funken ab „Gut“ (70)
-     · Stempel „Freigabe erteilt“ ab „Solide“ (50), sonst „Erst prüfen“
-       (Schwellen wie ScoreTier, js/score-tiers.js)
+     · Stempel je Score-Stufe (dc-kompakt-1, siehe freigabe() unten), Stufe aus ScoreTier.stufe()
      · Perforation zwischen Score und Kennzahlen
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -48,14 +47,35 @@
     });
   }
 
+  /* dc-kompakt-1 · Marcel 04.12.2026: „wenn es 53 Punkte sind, ‚Freigabe erteilt‘. Das darf nicht sein.“
+     Bis hierher galt score >= 50 → „Freigabe erteilt“, also auch für Solide (50 bis 69). Jetzt je Stufe der Kette
+     (ScoreTier.stufe, js/score-tiers.js), passend zum Urteil des Quick-Checks (qc-auswertung.js: Gut und Sehr gut
+     „Kauf“, Solide „verhandeln/prüfen“, Schwach „Nur mit Nachbesserung“, Kritisch „Finger weg“).
+     tools/score-ketten-pruefen.mjs schneidet FREIGABE und freigabe() aus und prüft sie gegen die Kette. */
+  var FREIGABE = {
+    'Sehr gut': { text: 'Freigabe erteilt', ton: 'gut' },
+    'Gut': { text: 'Freigabe mit Hinweisen', ton: 'gut' },
+    'Solide': { text: 'Prüfen und verhandeln', ton: 'gold' },
+    'Schwach': { text: 'Nur mit Nachbesserung', ton: 'pruef' },
+    'Kritisch': { text: 'Keine Freigabe', ton: 'pruef' }
+  };
+  function freigabe(score) {
+    var T = window.ScoreTier, w = null;
+    if (T && T.stufe) w = T.stufe(score).wort;
+    else if (typeof score === 'number' && isFinite(score)) w = score >= 85 ? 'Sehr gut' : score >= 70 ? 'Gut' : score >= 50 ? 'Solide' : score >= 35 ? 'Schwach' : 'Kritisch';
+    var f = w && FREIGABE[w];
+    return f ? { wort: w, text: f.text, ton: f.ton } : null;
+  }
+
   /* Stempel, Glanzpunkt, Funken */
   function stempel(wirt, score) {
     if (!wirt || score == null) return;
+    var f = freigabe(score); if (!f) return;
     var s = wirt.querySelector(':scope > .gl-stempel');
     if (!s) { s = el('span', 'gl-stempel'); s.setAttribute('aria-hidden', 'true'); wirt.appendChild(s); }
-    var gut = score >= 50;
-    s.textContent = gut ? 'Freigabe erteilt' : 'Erst prüfen';
-    s.className = 'gl-stempel ' + (gut ? 'gut' : 'pruef');
+    s.textContent = f.text;
+    s.setAttribute('data-stufe', f.wort);
+    s.className = 'gl-stempel ' + f.ton;
     void s.offsetWidth; s.classList.add('an');
   }
   function ringGlanz(ring, score) {

@@ -107,3 +107,33 @@
   -webkit-box-shadow:0 0 0 1000px #050505 inset !important; box-shadow:0 0 0 1000px #050505 inset !important;
   -webkit-text-fill-color:#FDFCFA !important; caret-color:#FDFCFA; transition:background-color 99999s ease-out 0s}
 .dk input:autofill, .eg-f input:autofill{box-shadow:0 0 0 1000px #050505 inset !important; -webkit-text-fill-color:#FDFCFA !important}
+
+/* ── dc-kompakt-1 · „Erweiterte Angaben“ (Marcel 04.12.2026): Pflichtteil oben, ab Baujahr zugeklappt ── */
+.dk-d3 .rt-pflicht{margin:0}
+.eg-karte .rt-pflicht{margin:4px 0 12px}
+.eg-karte .rt-pflicht .eg-felder{margin:0}
+.dk-d3 .rt-erw{display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(5,5,5,.55)}
+.eg-karte .rt-erw{margin:0 0 12px}
+.dk-d3 .rt-erw-knopf{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 14px;border:0;border-radius:12px;background:transparent;cursor:pointer;
+  text-align:left;color:#ECE6D6;font:600 13px/1.2 var(--body,Inter,sans-serif)}
+.dk-d3 .rt-erw-knopf:hover .rt-erw-t{color:#fff}
+.dk-d3 .rt-erw-knopf:focus-visible{outline:2px solid var(--wl-e8cc7a,#E8CC7A);outline-offset:2px}
+.dk-d3 .rt-erw-n{margin-left:auto;font:500 10.5px/1.3 var(--mono,'JetBrains Mono',monospace);color:rgba(236,230,214,.55);text-align:right}
+.dk-d3 .rt-erw-pfeil{flex:0 0 20px;height:20px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--wl-e8cc7a,#E8CC7A) 35%,transparent);transition:transform .25s}
+.dk-d3 .rt-erw-pfeil::before{content:"";width:6px;height:6px;margin-top:-3px;border-right:2px solid var(--wl-e8cc7a,#E8CC7A);border-bottom:2px solid var(--wl-e8cc7a,#E8CC7A);transform:rotate(45deg)}
+.dk-d3 .rt-erw.auf .rt-erw-pfeil{transform:rotate(180deg)}
+.dk-d3 .rt-erw-zelle{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease,visibility 0s linear .32s;visibility:hidden}
+.dk-d3 .rt-erw.auf .rt-erw-zelle{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .32s ease,visibility 0s}
+.dk-d3 .rt-erw-in{min-height:0;overflow:hidden}
+.dk-d3 .rt-erw.auf .rt-erw-in{overflow:visible;animation:rtErwClip .32s}
+@keyframes rtErwClip{from{overflow:hidden}to{overflow:hidden}}
+.dk-d3 .rt-erw-in>.rt-box{padding:2px 12px 12px;margin:0}
+@media (max-width:420px){
+  .dk-d3 .rt-erw-knopf{padding:9px 11px;gap:8px}
+  .dk-d3 .rt-erw-in>.rt-box{padding:2px 8px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dk-d3 .rt-erw-zelle,.dk-d3 .rt-erw.auf .rt-erw-zelle,.dk-d3 .rt-erw-pfeil{transition:none}
+  .dk-d3 .rt-erw.auf .rt-erw-in{animation:none}
+}

@@ -96,7 +96,56 @@
         f.focus = function () { if (p.hidden) zeige(i, false); return orig.apply(this, arguments); };
       });
     });
-    return { zeige: zeige, felder: felder, messen: messen };
+    return { zeige: zeige, felder: felder, messen: messen, box: box };
+  }
+
+  /* ── dc-kompakt-1 · „Erweiterte Angaben“: die Reiter in einem zugeklappten Bereich ─────────────────────
+     Knopf mit Pfeil und Zähler, aria-expanded/aria-controls, zugeklappt inert (nicht per Tab erreichbar),
+     Zustand je Modus in der Sitzung (sessionStorage, ohne Speicher einfach zu). Aufklappen über
+     grid-template-rows (0fr → 1fr), bei ruhiger Darstellung ohne Bewegung (CSS). Springt ein Skript ein Feld
+     im zugeklappten Bereich an (leeres Feld, „Mehr“ im Haus-Check-Kauf), klappt er vorher auf.
+     Meldet jede Änderung als dp:erweitert (die Einbettung misst dann die Höhe neu). */
+  function erweitert(R, modus) {
+    var box = R.box, k = 'dp_dc_erw_' + modus;
+    var w = el('div', 'rt-erw'), knopf = el('button', 'rt-erw-knopf'), zelle = el('div', 'rt-erw-zelle'), innen = el('div', 'rt-erw-in');
+    var id = 'rtErw' + (++lfd);
+    knopf.type = 'button'; knopf.setAttribute('aria-expanded', 'false'); knopf.setAttribute('aria-controls', id);
+    knopf.innerHTML = '<span class="rt-erw-t">Erweiterte Angaben</span><small class="rt-erw-n"></small><i class="rt-erw-pfeil" aria-hidden="true"></i>';
+    zelle.id = id; zelle.setAttribute('role', 'region'); zelle.setAttribute('aria-label', 'Erweiterte Angaben');
+    box.parentNode.insertBefore(w, box);
+    innen.appendChild(box); zelle.appendChild(innen); w.appendChild(knopf); w.appendChild(zelle);
+    /* Zähler: sichtbare Eingaben (die Reiter selbst zählen nicht als verdeckt), die Zinsbindung als eine Angabe */
+    function zaehle() {
+      var n = 0;
+      [].forEach.call(box.querySelectorAll('input:not([type=hidden]),select,textarea,.rt-zb'), function (f) {
+        if (f.closest('.rt-zb') && f !== f.closest('.rt-zb')) return;
+        for (var e = f; e && e !== box; e = e.parentElement) {
+          if (e.classList.contains('rt-feld')) continue;
+          if (e.hidden || e.style.display === 'none') return;
+        }
+        n++;
+      });
+      knopf.querySelector('.rt-erw-n').textContent = n + ' weitere Angabe' + (n === 1 ? '' : 'n') + ', optional';
+    }
+    var auf = false;
+    function setze(an, still) {
+      auf = !!an;
+      w.classList.toggle('auf', auf);
+      knopf.setAttribute('aria-expanded', auf ? 'true' : 'false');
+      if ('inert' in zelle) zelle.inert = !auf; else zelle.setAttribute('aria-hidden', auf ? 'false' : 'true');
+      if (!still) { try { sessionStorage.setItem(k, auf ? '1' : '0'); } catch (e) {} }
+      if (auf) setTimeout(R.messen, 0);
+      try { document.dispatchEvent(new CustomEvent('dp:erweitert', { detail: { modus: modus, auf: auf } })); } catch (e) {}
+    }
+    knopf.addEventListener('click', function () { setze(!auf); });
+    box.addEventListener('change', zaehle);
+    [].forEach.call(box.querySelectorAll('input,select,textarea,button'), function (f) {
+      var orig = f.focus;
+      f.focus = function () { if (!auf) setze(true); return orig.apply(this, arguments); };
+    });
+    var gemerkt = null; try { gemerkt = sessionStorage.getItem(k); } catch (e) {}
+    zaehle(); setze(gemerkt === '1', true);
+    return { setze: setze, offen: function () { return auf; } };
   }
 
   /* ════ 1 · Investor (dp2-dealcheck.js, geordnet von dp2-dealcheck-d3.js) ════ */
@@ -145,11 +194,22 @@
       [str, zst, hg].forEach(function (x) { if (x) { x.style.gridColumn = 'auto'; extra.appendChild(x); } });
       if (str) str.style.gridColumn = '1 / -1';
     }
-    reiter(vorn, los, [
-      { titel: 'Objekt', pflicht: true, hinweis: extra ? 'Pflicht sind PLZ, Kaufpreis und Kaltmiete.' : 'Pflicht sind PLZ, Kaufpreis und Kaltmiete. Genauer mit Adresse, Baujahr und Fläche.', knoten: [adr, haupt, obj] },
-      { titel: 'Finanzierung', knoten: [bind] },
+    /* dc-kompakt-1 · Marcel 04.12.2026 „ab Baujahr zum Aufklappen mit erweiterten Angaben“: sichtbar bleibt alles vor dem
+       Baujahr (Anschrift, Kaufpreis, Kaltmiete, Objektart). Pflicht sind davon PLZ, Kaufpreis und Kaltmiete, hinter dem
+       Baujahr liegt kein Pflichtfeld (Eigenkapital, Zins und Tilgung haben Vorgaben). Ab Baujahr stehen die Reiter im
+       zugeklappten Bereich „Erweiterte Angaben“, alle IDs bleiben, die Vorgaben gelten weiter. */
+    var pfl = el('div', 'rt-feld rt-pflicht');
+    pfl.appendChild(el('p', 'rt-hinweis', 'Pflicht sind PLZ, Kaufpreis und Kaltmiete. Alles Weitere ist optional.'));
+    pfl.appendChild(adr); pfl.appendChild(haupt);
+    var artI = obj && obj.querySelector('.dk-art');
+    if (artI && !extra) { artI.style.gridColumn = 'auto'; pfl.appendChild(artI); }
+    var R = reiter(vorn, los, [
+      { titel: 'Objekt', hinweis: 'Genauer mit Baujahr, Fläche und Zustand.', knoten: [obj] },
+      { titel: 'Finanzierung', hinweis: 'Ohne Angabe rechnen wir mit 80 % Finanzierung und dem indikativen Zins.', knoten: [bind] },
       { titel: 'Optional', optional: true, knoten: [extra, zusatz] }
     ], 'Eingaben Deal-Check');
+    R.box.parentNode.insertBefore(pfl, R.box);
+    erweitert(R, 'inv');
     if (mehr && !mehr.querySelector('input')) mehr.parentNode.removeChild(mehr);
     return true;
   }
@@ -263,16 +323,26 @@
     ['egKeller', 'egGeschosse', 'egDach', 'egAusst', 'egZustand', 'egHzBj', 'egEkl'].forEach(function (id) { var f = feld(id); if (f) zus.appendChild(f); });
     var rest = mehr.querySelector('.eg-felder');
     if (rest) [].slice.call(rest.children).forEach(function (c) { ber.appendChild(c); });
+    /* dc-kompakt-1 · sichtbar bleibt alles bis einschließlich Baujahr: Baujahr ist hier PFLICHT (eigennutzer-kern.js
+       rechne(): Kaufpreis, Wohnfläche, Baujahr), deshalb nicht im zugeklappten Bereich. Ab der Objektart (Vorgabe
+       Einfamilienhaus) liegt alles unter „Erweiterte Angaben“: Objekt (Objektart und Zustand des Hauses), Finanzierung, Bericht. */
+    var fArt = feld('egArt');
+    if (fArt) { fArt.classList.remove('eg-breit'); zus.insertBefore(fArt, zus.firstChild); fArt.classList.add('eg-breit'); }
+    var pfl = el('div', 'rt-feld rt-pflicht');
+    pfl.appendChild(el('p', 'rt-hinweis', 'Pflicht sind PLZ, Kaufpreis, Wohnfläche und Baujahr. Alles Weitere ist optional.'));
+    pfl.appendChild(adr); pfl.appendChild(grund);
     var R = reiter(vorne, start, [
-      { titel: 'Objekt', pflicht: true, hinweis: 'Pflicht sind PLZ, Kaufpreis, Wohnfläche und Baujahr. Genauer mit Adresse.', knoten: [adr, grund] },
-      { titel: 'Finanzierung', knoten: [fin] },
-      { titel: 'Zustand', optional: true, knoten: [zus] },
+      { titel: 'Objekt', hinweis: 'Genauer mit Objektart und Zustand des Hauses.', knoten: [zus] },
+      { titel: 'Finanzierung', hinweis: 'Ohne Angabe rechnen wir mit 80 % Finanzierung und dem indikativen Zins.', knoten: [fin] },
       { titel: 'Bericht', optional: true, knoten: [ber] }
     ], 'Eingaben Haus-Check');
-    /* haus-check-kauf.js öffnet für Straße und Grundstück $('egMehr').open = true: das zeigt jetzt den Reiter Optional */
+    R.box.parentNode.insertBefore(pfl, R.box);
+    var ERW = erweitert(R, 'selbst');
+    /* haus-check-kauf.js öffnet für Straße und Grundstück $('egMehr').open = true: das zeigt jetzt den Reiter Bericht
+       (dc-kompakt-1: und klappt die erweiterten Angaben auf) */
     mehr.parentNode.removeChild(mehr);
-    var anker = R.felder[3]; anker.id = 'egMehr';
-    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden; }, set: function (v) { if (v) R.zeige(3, false); } }); } catch (x) {}
+    var anker = R.felder[2]; anker.id = 'egMehr';
+    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden && ERW.offen(); }, set: function (v) { if (v) { ERW.setze(true); R.zeige(2, false); } } }); } catch (x) {}
     /* Erbbaurecht blendet zwei Felder ein und aus: danach neu messen */
     var erb = $('egErb'); if (erb) erb.addEventListener('change', function () { setTimeout(R.messen, 30); });
     /* landing-reiter-2b · PLZ ist Pflicht und steht nicht mehr als Beispielwert im Feld: ohne PLZ wird nicht geprüft,

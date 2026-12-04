@@ -157,6 +157,8 @@
     /* einbettung-dc-3 · Reiterwechsel per Pfeiltaste (ohne Klick) und „Mehr anzeigen“ melden ebenfalls neu */
     document.addEventListener('keydown', function () { setTimeout(bald, 60); }, true);
     document.addEventListener('toggle', bald, true);
+    /* dc-kompakt-1 · „Erweiterte Angaben“ auf- und zuklappen (dealcheck-reiter.js): vor und nach der Animation neu melden */
+    document.addEventListener('dp:erweitert', function () { setTimeout(bald, 60); setTimeout(bald, 450); });
     setInterval(bald, 1500);   /* Rückfall, falls ein Umbau ohne Größenänderung des body die Höhe verschiebt */
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

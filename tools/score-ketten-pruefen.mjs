@@ -13,6 +13,8 @@
                                            tools/rechenkerne-spiegeln.mjs
      backend/src/services/
        telegramDialogService.js            Rueckfall, falls die Spiegelung fehlt
+     frontend/landing/dealcheck-glanz.js   Freigabe-Stempel der Deal-Check-Karte
+                                           (dc-kompakt-1), Text je Stufe
      marktbericht/frontend/app.js          statische Wurzel des mb-Backends;
                                            heute von aussen NICHT erreichbar,
                                            aber im Image und hinter
@@ -183,10 +185,49 @@ console.log('');
   console.log('  Urteil gegen Stufe: ' + urteile + ' Scores geprüft');
 }
 
+/* ── dc-kompakt-1 · Freigabe-Stempel der Landing (dealcheck-glanz.js) ──────
+   Marcel 04.12.2026: bei 53 Punkten stand „Freigabe erteilt“ auf der Karte
+   (score >= 50). Der Stempel folgt jetzt der Stufe. Geschnitten werden die
+   Tabelle FREIGABE und freigabe() aus der ECHTEN Datei, gemessen beide Pfade:
+   mit window.ScoreTier (so läuft die Seite) und ohne (Rückfall). Erwartet je
+   Stufe genau ein Text und eine Farbe der Farbkette (gut = top/green,
+   gold = gold, pruef = rot). „Freigabe erteilt“ nur bei Sehr gut. */
+const SOLL_FREIGABE = {
+  'Sehr gut': ['Freigabe erteilt', 'gut'], 'Gut': ['Freigabe mit Hinweisen', 'gut'],
+  'Solide': ['Prüfen und verhandeln', 'gold'], 'Schwach': ['Nur mit Nachbesserung', 'pruef'], 'Kritisch': ['Keine Freigabe', 'pruef']
+};
+let freigabePunkte = 0;
+{
+  const gq = fs.readFileSync(new URL('../frontend/landing/dealcheck-glanz.js', import.meta.url), 'utf8');
+  const tab = gq.match(/var FREIGABE = \{[\s\S]*?\n  \};/g) || [];
+  const fn = gq.match(/function freigabe\(score\) \{[\s\S]*?\n  \}/g) || [];
+  if (tab.length !== 1 || fn.length !== 1) {
+    console.error(rot('ABBRUCH: dealcheck-glanz.js FREIGABE ' + tab.length + 'x, freigabe() ' + fn.length + 'x gefunden, erwartet je 1x.'));
+    process.exit(1);
+  }
+  const pfade = [['mit ScoreTier', { window: { ScoreTier } }], ['Rückfall', { window: {} }]];
+  for (const [name, ctx] of pfade) {
+    vm.createContext(ctx);
+    vm.runInContext(tab[0] + '\n' + fn[0] + '; this.__f = freigabe;', ctx);
+    const f = ctx.__f;
+    for (const s of [...Array.from({ length: 101 }, (_, i) => i), ...grenzen.filter((g) => g >= 0 && g <= 100)]) {
+      const soll = ScoreTier.stufe(s), erw = SOLL_FREIGABE[soll.wort], ist = f(s);
+      freigabePunkte++; gemessen++;
+      if (!ist || ist.wort !== soll.wort || ist.text !== erw[0] || ist.ton !== erw[1]) {
+        fehler++; abw.push('  Stempel (' + name + ') ' + s + ': ' + (ist ? ist.wort + ' / ' + ist.text + ' / ' + ist.ton : 'nichts') + ' statt ' + soll.wort + ' / ' + erw[0] + ' / ' + erw[1]);
+      }
+      if (ist && ist.text === 'Freigabe erteilt' && soll.wort !== 'Sehr gut') { fehler++; abw.push('  Stempel (' + name + ') ' + s + ': „Freigabe erteilt“ bei ' + soll.wort); }
+    }
+    freigabePunkte++; gemessen++;
+    if (f(null) !== null) { fehler++; abw.push('  Stempel (' + name + '): freigabe(null) ergibt einen Stempel, erwartet keinen'); }
+  }
+  console.log('  Freigabe-Stempel (landing/dealcheck-glanz.js): ' + freigabePunkte + ' Punkte geprüft, beide Pfade');
+}
+
 if (fehler) {
   console.log(rot(fehler + ' ABWEICHUNGEN:'));
   console.log(abw.slice(0, 20).join('\n'));
   if (abw.length > 20) console.log('  … und ' + (abw.length - 20) + ' weitere');
   process.exit(1);
 }
-console.log(gruen('ALLE FUENF STELLEN GLEICH (' + gemessen + ' Punkte)'));
+console.log(gruen('ALLE FUENF STELLEN GLEICH, URTEIL UND FREIGABE-STEMPEL PASSEN (' + gemessen + ' Punkte)'));
