@@ -196,6 +196,40 @@ function marktwertAusKarte(Q, card) {
   return { mw: mw, mwGrund: b.abschlag_pct > 0 ? b.grund : null };
 }
 
+/** Gemeinde und Mietspiegel-Anfrage wie die App (QcAuswertung.mietspiegelAnfrage, nur freie Werte). i im Format des Quick-Checks.
+ *  v6130 eigene Funktion, damit akquise.js für die (abgeschaltete) Mietannahme genau dieselbe Anfrage stellt. */
+async function mietspiegelZu(ctx, i, zustand) {
+  const K = rk().qcKerne(), QA = K.QcAuswertung, DM = K.DpModernisierung;
+  let ags = null, msRoh = null, fo = null;
+  try { ags = await _deps.ags(i.plz); } catch (e) { ags = null; }
+  const anf = ags ? QA.mietspiegelAnfrage(i, { ags: ags, modP: QA.modPunkte(DM.bestimmen({ zustand: zustand || null, zustand_quelle: 'eigene', ableitung: null, baujahr: i.bj, energieklasse: '' })), einheiten: i.einheiten }) : null;
+  try { fo = await _deps.faktorOhne(ctx.userId); } catch (e) { fo = null; }
+  if (anf) {
+    const q = { ags: anf.ags, baujahr: String(anf.bj), wfl_objekt: String(anf.wfl) };
+    if (anf.einheiten > 0) q.einheiten = String(anf.einheiten);
+    if (anf.objart) q.objektart = anf.objart;
+    if (anf.mod_punkte > 0) q.mod_punkte = String(anf.mod_punkte);
+    if (fo && Math.abs(fo - 1.2) >= 0.001) q.faktor_ohne = String(fo);
+    try { msRoh = await _deps.mietspiegel(ctx.userId, q); } catch (e) { msRoh = null; }
+  }
+  return { ags, msRoh, fo };
+}
+/** v6130 · Ortsübliche Vergleichsmiete für eine Mietannahme (nur akquise.js, Schalter akquise_miete_annehmen, Vorgabe aus):
+ *  Mitte der Spanne aus QcAuswertung.vglAusMs, sonst ihr Wert. → { qm, monat, herkunft, quelle_art, wert_art } oder null */
+async function vergleichsmiete(ctx, a) {
+  const QA = rk().qcKerne().QcAuswertung;
+  const wfl = zahl(a.wohnflaeche), bj = zahl(a.baujahr);
+  if (!(wfl > 0) || !(bj > 1700) || !/^\d{5}$/.test(String(a.plz || ''))) return null;
+  const art = ARTEN.find((x) => x.toUpperCase() === String(a.objektart || '').toUpperCase()) || '';
+  const i = { plz: String(a.plz), ort: String(a.ort || ''), objektart: art, wfl: de(wfl), bj: String(Math.round(bj)), einheiten: zahl(a.einheiten) > 0 ? String(Math.round(zahl(a.einheiten))) : '' };
+  const z = a.zustand != null ? (ZUSTAENDE[String(a.zustand)] != null ? ZUSTAENDE[String(a.zustand)] : '') : '';
+  const { msRoh } = await mietspiegelZu(ctx, i, z);
+  const v = QA.vglAusMs(msRoh);
+  if (!v || !(v.qm > 0)) return null;
+  const qm = v.mittel > 0 ? Math.round(v.mittel * 100) / 100 : v.qm;
+  return { qm: qm, monat: Math.round(qm * wfl), herkunft: v.herkunft.replace(/, oberer (Spannenwert|Wert)/, ''), quelle_art: v.quelle_art, wert_art: v.mittel > 0 ? 'Mitte der Spanne' : 'Wert der Rechnung' };
+}
+
 /** Die Auswertung, wie sie der Quick-Check zeigt. opt.markt (nur intern, v6130): Schnappschuss karteAusBericht() einer
  *  Marktpreisindikation, dann wie in der App mit Marktspanne, Marktwert im Urteil und Marktmiete in der Mietkette. */
 async function quickcheck_auswertung(ctx, args, opt) {
@@ -293,18 +327,7 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const modern = zustand ? DM.bestimmen({ zustand: zustand, zustand_quelle: 'eigene', ableitung: null, baujahr: i.bj, energieklasse: '' }) : null;
 
   /* Mietkette wie die App: Gemeinde, Mietspiegel-Route (nur freie Werte, die Ausgabe verlässt DealPilot), Landesverordnungen */
-  let ags = null, msRoh = null, fo = null;
-  try { ags = await _deps.ags(plz); } catch (e) { ags = null; }
-  const anf = ags ? QA.mietspiegelAnfrage(i, { ags: ags, modP: QA.modPunkte(DM.bestimmen({ zustand: zustand || null, zustand_quelle: 'eigene', ableitung: null, baujahr: i.bj, energieklasse: '' })), einheiten: i.einheiten }) : null;
-  try { fo = await _deps.faktorOhne(ctx.userId); } catch (e) { fo = null; }
-  if (anf) {
-    const q = { ags: anf.ags, baujahr: String(anf.bj), wfl_objekt: String(anf.wfl) };
-    if (anf.einheiten > 0) q.einheiten = String(anf.einheiten);
-    if (anf.objart) q.objektart = anf.objart;
-    if (anf.mod_punkte > 0) q.mod_punkte = String(anf.mod_punkte);
-    if (fo && Math.abs(fo - 1.2) >= 0.001) q.faktor_ohne = String(fo);
-    try { msRoh = await _deps.mietspiegel(ctx.userId, q); } catch (e) { msRoh = null; }
-  }
+  const { ags, msRoh, fo } = await mietspiegelZu(ctx, i, zustand);
   const mp = QA.mietpotenzial(i, { Km: K.DpMietpotenzial, kappDaten: K.kappDaten, ort: ags ? { ags: ags } : { land: gp ? gp.bundesland : null, ort: ort },
     teile: teile, card: card, avm: null, abStufen: (konst().miete_angebot_abschlag || {}).stufen, msRoh: msRoh, faktorOhne: fo || 1.2 });
 
@@ -329,8 +352,10 @@ async function quickcheck_auswertung(ctx, args, opt) {
   const u = QA.urteil(D, pc.cons);
   const B = QA.bewertung(sc, i, u, pc.pros, pc.cons, { D: D, span: card ? card.mw : null, modernisierung: modern, rnd: card ? card.rnd || null : null, zielBmr: zielBmr, S: S, mp: mp });
 
+  const mieteAngenommen = opt && opt.mieteAngenommen ? opt.mieteAngenommen : null;   /* v6130 · nur akquise.js, Schalter akquise_miete_annehmen */
+  if (mieteAngenommen) annahmen.unshift(mieteAngenommen.text);
   return ergebnisBauen({ a, i, sc, u, B, S, mp, knkT, knkPct, ek, zins, tilg, split, leerPct, lk, zielBmr, kpCf0, annahmen, ags, msRoh, zustand, beleihung, K, card, mwK,
-    bestand: !!(opt && opt.bestand) });
+    bestand: !!(opt && opt.bestand), mieteAngenommen });
 }
 
 /** Ausgabe: Struktur der Karte als Text (ohne HTML), Kennzahlen, Teilscores, Annahmen, Übernahme-Argumente. */
@@ -393,7 +418,7 @@ function ergebnisBauen(x) {
   };
   /* v6130 · Zielkaufpreis (Stufe 1 und 2), Verhandlungsspanne, Urteil und Offerte aus genau dieser Auswertung (mcp/offerte.js) */
   erg.verhandlung = require('./offerte').verhandlung({ kp: kp, u: x.u, B: B, kpi: k, i: i, zielBmr: zielBmr, lk: lk, zustand: zustand,
-    sanierung: zahl(a.sanierung) || 0, bestand: x.bestand, mpi: x.card ? { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high } : null });
+    sanierung: zahl(a.sanierung) || 0, bestand: x.bestand, mieteAngenommen: x.mieteAngenommen || null, mpi: x.card ? { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high } : null });
   if (x.card) erg.marktpreisindikation = { spanne: { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high },
     angebotsabschlag_pct: x.card.abschlag ? x.card.abschlag.pct : null, marktwert_im_urteil: x.mwK ? x.mwK.mw : null, abschlag_grund: x.mwK ? x.mwK.mwGrund : null,
     marktmiete_monat: x.card.mm ? x.card.mm.med : null };
@@ -475,4 +500,4 @@ let _html = null;
 function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
 
 module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
-  karteAusBericht, marktwertAusKarte, ARTEN };
+  karteAusBericht, marktwertAusKarte, ARTEN, vergleichsmiete };
