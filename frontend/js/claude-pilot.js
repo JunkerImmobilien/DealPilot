@@ -39,7 +39,7 @@
   var STOP = ' claude claudes dealpilot ich du mir mich mein meine meinen meiner meinem dein deine das der die den dem des ein eine einen '
     + 'einem einer und oder wie was wo wann warum wer ist sind bin auch geht gehts es mit von zu zum zur im in an am auf fuer bei aus ob wenn '
     + 'dann dass noch bitte gibt habe hat haben etwas alles mal so da hier wird werden kann kannst koennen konnte darf denn eigentlich '
-    + 'welche welches welcher dafuer damit dir dich sich man uns unsere ja eigene eigenen machen macht mache tun ';
+    + 'welche welches welcher dafuer damit dir dich sich man uns unsere ja eigene eigenen machen macht mache tun geben gib gibst ';
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/<[^>]+>/g, ' ')
       .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/é/g, 'e')
