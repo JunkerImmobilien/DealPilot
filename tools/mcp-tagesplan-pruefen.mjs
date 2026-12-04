@@ -13,6 +13,9 @@
      G  Ansicht im echten Chrome (Host nachgebaut, CDP): jede Aktion holt erst die Liste neu und trifft die richtige id, auch nachdem
         eine andere Liste die nr verschoben hat, Löschen mit Rückfrage, Ziehen öffnet Verschieben, Bilder 1280/800/600/390
         nach Dateien/MCP/v6140/
+     H  v6160 Termin verschieben: hub_termin_verschieben nur für hub:true (hub:false = Fehler, dort „Verschoben vermerken“), bei
+        Überschneidung konflikte und kein Verschieben, erst trotzdem:true verschiebt, Konflikt-Titel pseudonymisiert, in der Ansicht
+        Rückfrage mit den Konflikten und „Trotzdem verschieben“. Bilder nach Dateien/MCP/v6160/
      Gegenproben: veraltete nr trifft den falschen Eintrag (der Prüfer merkt es), Tor ohne destructiveHint führt sofort aus.
    Aufruf:  node tools/mcp-tagesplan-pruefen.mjs [--ohne-browser]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
@@ -79,7 +82,7 @@ const LOESCH = {};      /* del:… -> {aufgaben:[id], termine:[id]} */
 const HUBLOG = [];      /* {werkzeug, args, ids} */
 const ro = (name, extra) => ({ name, description: 'Werkzeug ' + name, inputSchema: { type: 'object', properties: {} }, annotations: Object.assign({ readOnlyHint: true, destructiveHint: false }, extra || {}) });
 const wr = (name, extra) => ro(name, Object.assign({ readOnlyHint: false }, extra || {}));
-const VOLL = [ro('tagesliste'), ro('aufgaben'), ro('termine'), wr('aufgabe_aendern'), wr('aufgabe_verschieben'), wr('aufgabe_erledigt'), wr('termin_status'),
+const VOLL = [ro('tagesliste'), ro('aufgaben'), ro('termine'), wr('aufgabe_aendern'), wr('aufgabe_verschieben'), wr('aufgabe_erledigt'), wr('termin_status'), wr('termin_verschieben'),
   wr('termin_notiz'), wr('loeschen'), wr('loeschen_bestaetigen', { destructiveHint: true })];
 const HUB_LISTE = { 'u-tp': VOLL, 'u-ohne': [ro('aufgaben'), ro('termine')], 'u-alt': VOLL.map((w) => (w.name === 'loeschen_bestaetigen' ? wr('loeschen_bestaetigen') : w)) };
 function sortT(l) { return l.slice().sort((a, b) => (a.ganztag === b.ganztag ? String(a.start).localeCompare(String(b.start)) : (a.ganztag ? -1 : 1))); }
@@ -121,6 +124,19 @@ function hubFuehren(u, name, a) {
     BESTAND.termine = BESTAND.termine.filter((x) => L.termine.indexOf(x.id) < 0);
     HUBLOG.push({ werkzeug: name, args: a, ids: L.aufgaben.concat(L.termine) });
     return hubAntwort({ geloescht: L });
+  }
+  if (name === 'termin_verschieben') {   /* v6160 · Schema Makler-Hub 0.41.0 */
+    const x = aufloesen(u, a.nr);
+    if (!x) return hubAntwort({ fehler: 'nr ' + a.nr + ' gehört zu keiner Liste' }, true);
+    if (x.hub !== true) { HUBLOG.push({ werkzeug: name, args: a, ids: [x.id], fehler: true }); return hubAntwort({ fehler: 'Termin stammt nicht aus dem Hub, bitte termin_status verschoben verwenden' }, true); }
+    const dauer = (Date.parse(x.ende + ':00Z') - Date.parse(x.start + ':00Z')) || 3600000;
+    const start = String(a.start), ende = a.ende ? String(a.ende) : new Date(Date.parse(start + ':00Z') + dauer).toISOString().slice(0, 16);
+    const konflikte = BESTAND.termine.filter((t) => t.id !== x.id && !t.ganztag && t.status !== 'nicht' && t.status !== 'verschoben'
+      && String(t.start).slice(0, 10) === start.slice(0, 10) && t.start < ende && start < t.ende).map((t) => ({ titel: t.titel, start: t.start, ende: t.ende }));
+    if (konflikte.length && a.trotzdem !== true) { HUBLOG.push({ werkzeug: name, args: a, ids: [x.id], konflikt: true }); return hubAntwort({ termin: x, konflikte, frage: 'Trotzdem verschieben?' }); }
+    x.start = start; x.ende = ende; if (a.grund) x.grund = a.grund;
+    HUBLOG.push({ werkzeug: name, args: a, ids: [x.id] });
+    return hubAntwort({ termin: x });
   }
   const x = aufloesen(u, a.nr);
   if (!x) { HUBLOG.push({ werkzeug: name, args: a, ids: [], fehler: true }); return hubAntwort({ fehler: 'nr ' + a.nr + ' gehört zu keiner Liste' }, true); }
@@ -203,7 +219,9 @@ ok(!/[–;]/.test(e1.so_sagen) && !/[–;]/.test(e1.hinweis), 'so_sagen und Hinw
 const md = r1.content[0].text;
 ok(/\| Nr \| Zeit \| Titel/.test(md) && /\| Nr \| Fällig \| Titel/.test(md) && /\| T2 \|/.test(md) && /\| A1 \|/.test(md), 'Text-Rückfall: Tabellen Termine und Aufgaben mit nr');
 ok(JSON.parse(r1.content[1].text).art === 'tagesplan' && !r1.isError, 'JSON als zweiter Text, kein isError');
-ok(Object.keys(e1.aktionen).length === 7 && e1.aktionen.loeschen_bestaetigen === 'hub_loeschen_bestaetigen', 'Aktionen nur aus der Hub-Liste (7)');
+ok(Object.keys(e1.aktionen).length === 8 && e1.aktionen.loeschen_bestaetigen === 'hub_loeschen_bestaetigen' && e1.aktionen.termin_verschieben === 'hub_termin_verschieben', 'Aktionen nur aus der Hub-Liste (8, mit termin_verschieben)');
+ok(e1.termine.find((t) => t.id === 't-201').verschiebbar === true && e1.termine.find((t) => t.id === 't-202').verschiebbar === false, 'verschiebbar nur für hub:true');
+ok(TP.UI_URI === 'ui://dealpilot/tagesplan-v6160.html' && /hub_termin_verschieben/.test(tw.description), 'Ansicht v6160, Beschreibung nennt hub_termin_verschieben');
 const eOhne = TP.aufbereiten({ tag: HEUTE, termine: [], aufgaben: [] }, { heute: HEUTE });
 ok(eOhne.so_sagen === 'Heute hast du keine Termine und keine offenen Aufgaben.' && Object.keys(eOhne.aktionen).length === 0, 'leerer Tag: so_sagen und keine Knöpfe ohne Hub-Werkzeuge');
 ok(TP.aufbereiten({ tag: P(1), termine: [{ nr: 'T1', titel: 'x', start: P(1) + 'T08:00' }], aufgaben: [] }, { heute: HEUTE }).so_sagen.indexOf('Morgen hast du einen Termin') === 0, 'so_sagen für morgen, ein Termin');
@@ -276,6 +294,27 @@ await ruf('u-tp', 'hub_aufgaben', {});
 const rStale = await ruf('u-tp', 'hub_aufgabe_erledigt', { nr: alteNr, erledigt: true });
 ok(rStale.isError || (HUBLOG[HUBLOG.length - 1].ids || [])[0] !== 'a-103', 'Gegenprobe: veraltete nr ' + alteNr + ' nach hub_aufgaben trifft NICHT a-103 (deshalb lädt die Ansicht vor jeder Aktion neu)');
 BESTAND = neuerBestand();
+
+/* ── H · Termin verschieben (v6160) ── */
+console.log('H  Termin verschieben');
+{
+  const e = sc(await ruf('u-tp', 'tagesplan', { tag: HEUTE }));
+  const t202 = e.termine.find((t) => t.id === 't-202'), t203 = e.termine.find((t) => t.id === 't-203');
+  const vor = JSON.stringify(BESTAND.termine);
+  const rF = await ruf('u-tp', 'hub_termin_verschieben', { nr: t202.nr, start: HEUTE + 'T16:00' });
+  ok(rF.isError && JSON.stringify(BESTAND.termine) === vor, 'hub:false: Hub weist ab, nichts verschoben');
+  const rK = await ruf('u-tp', 'hub_termin_verschieben', { nr: t203.nr, start: HEUTE + 'T09:15', ende: HEUTE + 'T09:45' });
+  const k = sc(rK);
+  ok(!rK.isError && k && Array.isArray(k.konflikte) && k.konflikte.length === 2 && JSON.stringify(BESTAND.termine) === vor, 'Überschneidung: konflikte (2), nichts verschoben');
+  ok(JSON.stringify(rK).indexOf('Paula Muster') < 0 && k.konflikte.some((x) => /\[Name \d+\]/.test(x.titel)), 'Konflikt-Titel pseudonymisiert');
+  const rT = await ruf('u-tp', 'hub_termin_verschieben', { nr: t203.nr, start: HEUTE + 'T09:15', ende: HEUTE + 'T09:45', trotzdem: true });
+  const neu = BESTAND.termine.find((t) => t.id === 't-203');
+  ok(!rT.isError && sc(rT).termin && neu.start === HEUTE + 'T09:15' && neu.ende === HEUTE + 'T09:45', 'trotzdem true: verschoben auf 09:15 bis 09:45');
+  const rO = await ruf('u-tp', 'hub_termin_verschieben', { nr: e.termine.find((t) => t.id === 't-201').nr, start: P(1) + 'T11:00' });
+  ok(!rO.isError && BESTAND.termine.find((t) => t.id === 't-201').start === P(1) + 'T11:00' && BESTAND.termine.find((t) => t.id === 't-201').ende === P(1) + 'T12:00', 'ohne Überschneidung: sofort verschoben, Dauer bleibt ohne ende');
+  ok(!/hub_termin_verschieben/.test(JSON.stringify(require(B('services/mcpHub.js')).TOR_IMMER)), 'termin_verschieben ohne Einmal-Token (nicht destruktiv)');
+  BESTAND = neuerBestand();
+}
 
 /* ── G · Ansicht im Browser ── */
 async function browserTeil() {
@@ -353,7 +392,7 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
       text + ': tagesplan → hub_' + werkzeug + ' {nr ' + (mitte && mitte.arguments.nr) + '} → tagesplan, Hub trifft ' + id);
     return mitte ? mitte.arguments : null;
   }
-  const ordner = path.join(WURZEL, 'Dateien', 'MCP', 'v6140');
+  const ordner = path.join(WURZEL, 'Dateien', 'MCP', 'v6160');
   fs.mkdirSync(ordner, { recursive: true });
   try {
     ok(await laden(1280), 'Ansicht lädt im nachgebauten Host (ui/initialize, tool-result)');
@@ -394,6 +433,34 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
     await setze('#f-text', 'Personalausweis mitnehmen'); await klick('#dlgform button[type=submit]');
     const tn = await aktionPruefen('Terminnotiz', s, 'termin_notiz', 't-203');
     ok(tn && tn.text === 'Personalausweis mitnehmen', 'Notiz am Termin');
+
+    /* v6160 · Verschieben nur an hub:true, hub:false vermerkt nur */
+    ok(await js(`!!${V}.querySelector('[data-id="t-203"] [data-akt="t-zeit"]') && !${V}.querySelector('[data-id="t-202"] [data-akt="t-zeit"]') && /Verschoben vermerken/.test(${V}.querySelector('[data-id="t-202"]').textContent)`),
+      'Ansicht: „Verschieben“ nur am Hub-Termin, am fremden Termin „Verschoben vermerken“');
+    s = (await aufrufe()).length;
+    await klick('[data-id="t-203"] [data-akt="t-zeit"]');
+    ok(await bis(() => js(`!!${V}.getElementById('f-von') && ${V}.getElementById('f-von').value==='14:00' && ${V}.getElementById('f-bis').value==='15:30'`)), 'Verschieben öffnet Datum, Beginn 14:00, Ende 15:30');
+    await setze('#f-datum', HEUTE); await setze('#f-von', '09:30'); await setze('#f-bis', '10:00'); await setze('#f-grund', 'Notar verlegt');
+    await klick('#dlgform button[type=submit]');
+    ok(await bis(() => js(`/überschneidet sich/.test(${V}.getElementById('dlg').textContent)`)), 'Überschneidung: Rückfrage in der Ansicht');
+    let av = (await aufrufe()).slice(s);
+    const dlgText = await js(`${V}.getElementById('dlg').textContent`);
+    ok(av.map((x) => x.name).join(',') === 'tagesplan,hub_termin_verschieben' && !av[1].arguments.trotzdem && av[1].arguments.start === HEUTE + 'T09:30' && av[1].arguments.ende === HEUTE + 'T10:00' && av[1].arguments.grund === 'Notar verlegt'
+      && BESTAND.termine.find((t) => t.id === 't-203').start === HEUTE + 'T14:00', 'bis zur Rückfrage: tagesplan, hub_termin_verschieben ohne trotzdem, nichts verschoben');
+    ok(/\[Name \d+\]/.test(dlgText) && !/Paula Muster/.test(dlgText) && /Trotzdem verschieben/.test(dlgText), 'Rückfrage nennt den Konflikt pseudonymisiert und bietet „Trotzdem verschieben“');
+    await klick('#dlgform button[type=submit]');
+    await bis(async () => { const a = await aufrufe(); return a.length >= s + 5 && a[a.length - 1].name === 'tagesplan'; });
+    av = (await aufrufe()).slice(s);
+    ok(av.map((x) => x.name).join(',') === 'tagesplan,hub_termin_verschieben,tagesplan,hub_termin_verschieben,tagesplan' && av[3].arguments.trotzdem === true
+      && BESTAND.termine.find((t) => t.id === 't-203').start === HEUTE + 'T09:30' && /verschoben auf/.test(await meldungText()), 'Trotzdem: frisch, hub_termin_verschieben trotzdem true, neu laden, verschoben');
+    ok(HUBLOG.filter((h) => h.werkzeug === 'termin_verschieben').pop().ids[0] === 't-203', 'Hub trifft t-203');
+    s = (await aufrufe()).length;
+    await klick('[data-id="t-202"] [data-akt="t-verschoben"]');
+    await bis(() => js(`!!${V}.getElementById('f-grund')`));
+    ok(/als verschoben vermerken/.test(await js(`${V}.getElementById('dlg').textContent`)), 'hub:false: Fenster „Termin als verschoben vermerken“');
+    await setze('#f-grund', 'Rückruf später'); await klick('#dlgform button[type=submit]');
+    const tv = await aktionPruefen('Verschoben vermerken', s, 'termin_status', 't-202');
+    ok(tv && tv.status === 'verschoben', 'hub:false: hub_termin_status verschoben');
 
     s = (await aufrufe()).length;
     await klick('[data-id="a-102"] [data-akt="a-aendern"]');

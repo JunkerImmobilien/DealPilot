@@ -15,6 +15,7 @@ const hub = require('./mcpHub');
 const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
+const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_VERSION = '6140';   /* v6140 · Prod: v6060, v6070, v6080, bgf-1, v6110, v6140 per Cherry-Pick, ohne v6090/v6100/v6120/v6130 */
@@ -148,15 +149,18 @@ async function bearbeiten(msg, z, b) {
       const k = await konto(z);
       const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
       const tp = tagesplan.eintrag(k.hub);   /* v6140 · nur mit verknüpftem Hub, der tagesliste anbietet */
-      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], hub.fuerListe(k.hub)) } };
+      const pf = postfach.eintrag(k.hub);   /* v6160 · nur mit verknüpftem Hub, der mails anbietet */
+      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], pf ? [pf] : [], hub.fuerListe(k.hub)) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
       if (vr) return { jsonrpc: '2.0', id: id, result: vr };
       const tr = tagesplan.ressourceLesen(p.uri);   /* v6140 */
       if (tr) return { jsonrpc: '2.0', id: id, result: tr };
+      const pr = postfach.ressourceLesen(p.uri);   /* v6160 */
+      if (pr) return { jsonrpc: '2.0', id: id, result: pr };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
@@ -177,6 +181,7 @@ async function bearbeiten(msg, z, b) {
         return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, hinweis: rt.text }), true);
       }
       if (name === tagesplan.NAME) return tagesplanAufruf(id, z, rt.args, t0);   /* v6140 */
+      if (name === postfach.NAME) return postfachAufruf(id, z, rt.args, t0);   /* v6160 */
       return istHub ? hubAufruf(id, z, name, rt.args, t0) : eigenerAufruf(id, z, name, rt.args, b, t0);
     }
     default:
@@ -247,7 +252,7 @@ async function _hubPruefen(z, nameOhne) {
    aus v6020 (services/mcp/bestaetigung.js), gebunden an Werkzeug, Argumente (Klartext nach dem Rücktausch), Konto und Verbindung.
    Erster Aufruf führt nie aus. → { args } (ausführen) oder { antwort } (Rückfrage mit naechster_aufruf) */
 function _hubTor(z, name, w, args) {
-  if (!(w && w.annotations && w.annotations.destructiveHint === true)) return { args: args };
+  if (!hub.torPflicht(w)) return { args: args };   /* v6160 · auch entwurf_senden (mcpHub.TOR_IMMER) */
   const B = require('./mcp/bestaetigung');
   const a = Object.assign({}, args);
   const token = a.bestaetigung, wollte = a.bestaetigt === true;
@@ -316,6 +321,31 @@ async function tagesplanAufruf(id, z, args, t0) {
   try { sauber = await _pseudonymisieren(z, tagesplan.HUB_LISTE, true, roh, 'struktur'); } catch (e) { return ende(false, tagesplan.hinweisErgebnis('kaputt', 'Die Tagesliste ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.')); }
   const e = tagesplan.aufbereiten(sauber, { tag: a.tag || null, werkzeuge: x.stand.tools.map((w) => w.name), produkt: x.stand.produkt && x.stand.produkt.name });
   return ende(true, tagesplan.antwort(e));
+}
+
+/* v6160 · postfach: hub_mails über denselben Weg (Rechte, Signatur, Pseudonymisierung), aufbereitet mit Ansicht. Die Ansicht
+   bekommt nur die pseudonymisierte Fassung, die Platzhalter tauschen beim nächsten Aufruf zurück. */
+async function postfachAufruf(id, z, args, t0) {
+  const ende = (ok, res) => { zugang.protokoll(z.user_id, z.zugang_id, postfach.NAME, ok, Date.now() - t0); return { jsonrpc: '2.0', id: id, result: res }; };
+  const a = postfach.argumente(args);
+  if (!a.ok) return ende(false, _textErgebnis(null, a.text, true).result);
+  const x = await _hubPruefen(z, postfach.HUB_LISTE);
+  if (x.abgewiesen) return ende(false, postfach.hinweisErgebnis(x.grund, postfach.TEXT[x.grund === 'ohne_werkzeug' ? 'ohne_liste' : x.grund] || x.abgewiesen));
+  const r = await hub.aufrufen(z.user_id, postfach.HUB_LISTE, a.hubArgs);
+  if (r.fehler) return ende(false, postfach.hinweisErgebnis('fehler', r.fehler));
+  if (r.isError) {
+    const t = (r.content || []).filter((c) => c && c.type === 'text').map((c) => c.text).join(' ').slice(0, 500);
+    let tt; try { tt = await _pseudonymisieren(z, postfach.HUB_LISTE, true, t, 'text'); } catch (e) { tt = postfach.TEXT.kaputt; }
+    return ende(false, postfach.hinweisErgebnis('hub', tt || postfach.TEXT.kaputt));
+  }
+  const roh = postfach.hubDaten(r);
+  if (!roh) return ende(false, postfach.hinweisErgebnis('kaputt', postfach.TEXT.kaputt));
+  let sauber;
+  try { sauber = await _pseudonymisieren(z, postfach.HUB_LISTE, true, roh, 'struktur'); } catch (e) { return ende(false, postfach.hinweisErgebnis('kaputt', 'Die Mailliste ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.')); }
+  const schemas = {};
+  x.stand.tools.forEach((w) => { if (w && w.inputSchema) schemas[w.name] = w.inputSchema; });
+  const e = postfach.aufbereiten(sauber, { filter: a.filter, werkzeuge: x.stand.tools.map((w) => w.name), schemas: schemas, produkt: x.stand.produkt && x.stand.produkt.name });
+  return ende(true, postfach.antwort(e));
 }
 
 module.exports = { TEXT_DOKUMENTE_AUS, bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };

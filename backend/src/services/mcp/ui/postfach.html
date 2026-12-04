@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Postfach</title>
+<!-- v6160 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für das Werkzeug postfach: Mails des Hubs mit Absender,
+     Betreff, Datum, Vorschau, Anhängen (Büroklammer), Art (Exposé, Rechnung …), ungelesen und unbeantwortet.
+     Die Ansicht sieht NUR die pseudonymisierte Fassung ([Name n], [E-Mail n]), DealPilot tauscht beim nächsten Aufruf zurück.
+     Knöpfe rufen über die Host-Brücke (tools/call) die hub_-Werkzeuge auf: VOR jeder Aktion wird postfach neu geholt und die nr
+     der Mail per id aus dieser Liste genommen (die nr des Hubs gilt für die letzte Liste), NACH Lesen und Senden neu geladen.
+     Senden: Rückfrage hier, dann hub_entwurf_senden, dann der naechster_aufruf mit Einmal-Token von DealPilot nach demselben Klick.
+     Exposé an DealPilot: hub_expose_an_dealpilot {nr}, der Hub übergibt den ersten Anhang bzw. den Mailtext an akquise_expose.
+     Fenster schließen nur mit ×, Abbrechen oder Esc. Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.kopf{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.kopf h1{font-size:22px;line-height:1.2}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 10px;cursor:pointer;min-height:32px}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+button.an{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--fl))}
+button.klein{padding:3px 8px;min-height:28px;font-size:12px;color:var(--tx2)}
+button.klein:hover{color:var(--tx)}
+.sagen{color:var(--tx2);margin:2px 0 10px;font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--rand);background:var(--fl2);border-radius:999px;padding:2px 10px;font:600 12px Inter,sans-serif;color:var(--tx2)}
+.chip b{color:var(--tx)}
+.chip.gold{border-color:var(--gold);color:var(--gold-lo)}.chip.gold b{color:var(--gold-lo)}
+.spalten{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.spalten.offen .detail{order:-1}
+@media (min-width:900px){.spalten.offen{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.spalten.offen .detail{order:0}}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:12px 14px;box-shadow:var(--schatten);min-width:0}
+.karte>h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.karte>h2 .n{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2)}
+.leer{color:var(--tx2);font-size:13px;padding:8px 0}
+.mail{display:grid;grid-template-columns:12px minmax(0,1fr);gap:0 8px;padding:9px 6px;margin:0 -6px;border-top:1px solid var(--rand);cursor:pointer;border-radius:8px}
+.mail:first-of-type{border-top:0}
+.mail:hover{background:var(--fl2)}
+.mail.aktiv{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 3px 0 0 var(--gold)}
+.punkt{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.mail.neu .punkt{background:var(--gold)}
+.z1{display:flex;gap:8px;align-items:baseline;min-width:0}
+.von{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.mail.neu .von,.mail.neu .bt{font-weight:700}
+.dat{font:500 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2);white-space:nowrap}
+.bt{overflow-wrap:anywhere}
+.vs{color:var(--tx2);font-size:12.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:4px;font:600 11px Inter,sans-serif;border-radius:6px;padding:1px 7px;border:1px solid var(--rand);color:var(--tx2);max-width:100%}
+.badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge.expose{border-color:var(--gold);color:var(--gold-lo);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.badge.offen{border-color:var(--rot);color:var(--rot)}
+.badge svg{width:12px;height:12px;flex:0 0 auto}
+.nr{font:600 11px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2);border:1px solid var(--rand);border-radius:6px;padding:0 5px;margin-right:6px}
+.detail .kopfz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:6px 0 10px}
+.detail .kopfz dt{color:var(--tx2)}
+.detail .kopfz dd{margin:0;overflow-wrap:anywhere}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--fl2);border-radius:10px;padding:10px 12px;font-size:13.5px;max-height:420px;overflow:auto}
+.anh{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:6px 0 10px}
+.knoepfe{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.block{margin-top:12px;border-top:1px solid var(--rand);padding-top:10px}
+.block h3{font-size:14px;margin-bottom:6px}
+.erg{border-left:4px solid var(--gold);padding-left:10px}
+#meldung{position:sticky;top:0;z-index:5}
+.meldung{border:1px solid var(--rand);background:var(--fl2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.meldung.fehler{border-color:var(--rot);color:var(--rot)}
+.hinweis{border-left:4px solid var(--gold)}
+#fenster{position:fixed;inset:0;background:rgba(5,5,5,.45);display:none;align-items:flex-start;justify-content:center;padding:16px;z-index:10;overflow:auto}
+#fenster.auf{display:flex}
+.dlg{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:16px;width:100%;max-width:520px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg h2{font-size:17px;margin:0 30px 10px 0}
+.dlg .x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;min-height:30px}
+.dlg label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--tx2)}
+.dlg textarea{width:100%;font:14px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);border-radius:8px;padding:7px 9px;background:var(--bg);color:var(--tx);min-height:160px;resize:vertical}
+.dlg .fuss{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.meta{color:var(--tx2);font-size:12.5px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="w">
+  <div id="meldung"></div>
+  <div id="inhalt"><div class="leer">Postfach wird geladen …</div></div>
+</div>
+<div id="fenster" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, filter: { stunden: 24, nur_unbeantwortet: false }, offen: null, fenster: null };
+  var KLAMMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>';
+  var ZEITEN = [[24, '24 Std.'], [72, '3 Tage'], [168, '7 Tage'], [336, '14 Tage']];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hat(k) { return !!(stand.e && stand.e.aktionen && stand.e.aktionen[k]); }
+  function mailVon(id) { return ((stand.e && stand.e.mails) || []).filter(function (m) { return m.id === id; })[0] || null; }
+  function datumText(x) { var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(x || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : String(x || ''); }
+  function vonText(v) { return !v ? '' : typeof v === 'string' ? v : (v.name && v.email ? v.name + ' <' + v.email + '>' : (v.name || v.email || '')); }
+  function anhangListe(a) { return (Array.isArray(a) ? a : []).map(function (x) { return typeof x === 'string' ? { name: x } : x; }); }
+  function exposeTauglich(m) { return !!m && (m.art === 'expose' || m.ist_expose || anhangListe(m.anhaenge).length > 0); }
+
+  /* ── Anzeige ── */
+  function zeigen(e) {
+    if (!e || e.art !== 'postfach') return;
+    stand.e = e;
+    if (e.filter) stand.filter = { stunden: e.filter.stunden || 24, nur_unbeantwortet: !!e.filter.nur_unbeantwortet, postfach: e.filter.postfach || undefined, ordner: e.filter.ordner || undefined };
+    var el = document.getElementById('inhalt');
+    if (!e.ok) {
+      el.innerHTML = '<div class="marke"><i></i>DealPilot · Postfach</div><div class="meldung hinweis" style="margin-top:12px">' + esc(e.hinweis || 'Kein Postfach.') + '</div>'
+        + (e.naechster_schritt ? '<button class="p" data-chat="Richte mir den Hub in DealPilot ein.">Hub verbinden</button>' : '');
+      melden(); return;
+    }
+    var A = e.anzahl || {};
+    var h = '<div class="marke"><i></i>DealPilot · Postfach · ' + esc(e.produkt || 'Hub') + '</div>'
+      + '<div class="kopf"><div><div class="lab">' + esc(e.zeitraum_text || '') + (stand.filter.postfach ? ' · ' + esc(stand.filter.postfach) : '') + (stand.filter.ordner ? ' · ' + esc(stand.filter.ordner) : '') + '</div><h1>Postfach</h1></div>'
+      + '<div class="nav">' + ZEITEN.map(function (z) { return '<button class="klein' + (stand.filter.stunden === z[0] ? ' an' : '') + '" data-stunden="' + z[0] + '">' + esc(z[1]) + '</button>'; }).join('')
+      + '<button class="klein' + (stand.filter.nur_unbeantwortet ? ' an' : '') + '" data-unbeantwortet="1">Nur unbeantwortet</button><button data-neu="1">Neu laden</button></div></div>'
+      + '<div class="sagen">' + esc(e.so_sagen || '') + '</div>'
+      + '<div class="chips"><span class="chip"><b>' + (A.mails || 0) + '</b> Mails</span><span class="chip"><b>' + (A.ungelesen || 0) + '</b> ungelesen</span>'
+      + '<span class="chip"><b>' + (A.unbeantwortet || 0) + '</b> unbeantwortet</span>' + (A.exposes ? '<span class="chip gold"><b>' + A.exposes + '</b> Exposé' + (A.exposes > 1 ? 's' : '') + '</span>' : '') + '</div>'
+      + '<div class="spalten' + (stand.offen ? ' offen' : '') + '">' + listeHtml(e) + (stand.offen ? detailHtml() : '') + '</div>';
+    el.innerHTML = h;
+    melden();
+  }
+
+  function listeHtml(e) {
+    var l = e.mails || [];
+    var h = '<section class="karte" aria-label="Mails"><h2>Mails <span class="n">' + l.length + (l.length >= (e.hoechstens || 10) ? ', die neuesten' : '') + '</span></h2>';
+    if (!l.length) return h + '<div class="leer">Keine Mails in diesem Zeitraum.</div></section>';
+    l.forEach(function (m) {
+      var anh = anhangListe(m.anhaenge);
+      h += '<div class="mail' + (m.gelesen ? '' : ' neu') + (stand.offen && stand.offen.id === m.id ? ' aktiv' : '') + '" data-id="' + esc(m.id) + '" role="button" tabindex="0">'
+        + '<span class="punkt" title="' + (m.gelesen ? 'gelesen' : 'ungelesen') + '"></span><div>'
+        + '<div class="z1"><span class="von">' + esc(m.von_text || vonText(m.von)) + '</span><span class="dat">' + esc(m.datum_text || datumText(m.datum)) + '</span></div>'
+        + '<div class="bt"><span class="nr">' + esc(m.nr) + '</span>' + esc(m.betreff) + '</div>'
+        + (m.vorschau ? '<div class="vs">' + esc(m.vorschau) + '</div>' : '')
+        + '<div class="badges">' + (m.art_text ? '<span class="badge' + (m.ist_expose ? ' expose' : '') + '">' + esc(m.art_text) + '</span>' : '')
+        + (anh.length ? '<span class="badge" title="' + esc(anh.map(function (a) { return a.name; }).join(', ')) + '">' + KLAMMER + '<span>' + esc(anh.length === 1 ? anh[0].name : anh.length + ' Anhänge') + '</span></span>' : '')
+        + (m.unbeantwortet ? '<span class="badge offen">unbeantwortet</span>' : '')
+        + (m.ordner ? '<span class="badge"><span>' + esc(m.ordner) + '</span></span>' : '') + '</div>'
+        + '</div></div>';
+    });
+    return h + '</section>';
+  }
+
+  function detailHtml() {
+    var o = stand.offen, m = o.mail || mailVon(o.id) || {};
+    var anh = anhangListe(m.anhaenge);
+    var h = '<section class="karte detail" aria-label="Mail"><h2 style="justify-content:space-between"><span>' + esc(m.betreff || 'Mail') + '</span><button class="klein" data-schliessen-mail="1" aria-label="Mail schließen">×</button></h2>'
+      + '<dl class="kopfz"><dt>Von</dt><dd>' + esc(vonText(m.von)) + '</dd>' + (m.an ? '<dt>An</dt><dd>' + esc(typeof m.an === 'object' ? vonText(m.an) : m.an) + '</dd>' : '')
+      + '<dt>Datum</dt><dd>' + esc(datumText(m.datum)) + '</dd>' + (m.vorgang ? '<dt>Vorgang</dt><dd>' + esc(typeof m.vorgang === 'object' ? (m.vorgang.titel || m.vorgang.name || m.vorgang.id || '') : m.vorgang) + '</dd>' : '') + '</dl>';
+    if (anh.length) h += '<div class="anh">' + anh.map(function (a) { return '<span class="badge">' + KLAMMER + '<span>' + esc(a.name) + (a.groesse_text ? ' · ' + esc(a.groesse_text) : '') + '</span></span>'; }).join('') + '</div>';
+    h += o.laedt ? '<div class="leer">Mail wird geladen …</div>' : '<div class="text">' + esc(m.text != null ? m.text : (m.vorschau || '')) + '</div>';
+    h += '<div class="knoepfe">' + (hat('antwort_entwerfen') ? '<button data-antwort="1">Antwort entwerfen</button>' : '')
+      + (hat('expose_an_dealpilot') && exposeTauglich(m) ? '<button class="' + (m.art === 'expose' || m.ist_expose ? 'p' : '') + '" data-expose="1">Exposé an DealPilot</button>' : '') + '</div>';
+    if (!hat('expose_an_dealpilot') && (m.art === 'expose' || m.ist_expose)) h += '<div class="meta" style="margin-top:8px">Das Exposé liegt im Hub. Übernehmen geht dort im Assistenten mit „Exposé an DealPilot“.</div>';
+    if (o.entwurf) h += entwurfHtml(o.entwurf);
+    if (o.expose) h += exposeHtml(o.expose);
+    return h + '</section>';
+  }
+
+  function entwurfHtml(w) {
+    var kannSenden = hat('entwurf_senden') && w.id && stand.e.felder && stand.e.felder.entwurf_senden && stand.e.felder.entwurf_senden.id;
+    return '<div class="block" id="entwurf"><h3>' + (w.gesendet ? 'Gesendet' : 'Entwurf im Hub') + '</h3>'
+      + '<dl class="kopfz">' + (w.an ? '<dt>An</dt><dd>' + esc(vonText(w.an)) + '</dd>' : '') + (w.betreff ? '<dt>Betreff</dt><dd>' + esc(w.betreff) + '</dd>' : '') + '</dl>'
+      + '<div class="text">' + esc(w.text || '') + '</div>'
+      + (w.gesendet ? '' : '<div class="knoepfe">' + (kannSenden ? '<button class="p" data-senden="1">Senden</button>' : '<span class="meta">Der Entwurf liegt im Hub und kann dort gesendet werden.</span>')
+      + '<button class="klein" data-verwerfen="1">Ausblenden</button></div>') + '</div>';
+  }
+
+  function exposeHtml(x) {
+    var erg = x.ergebnis, so = erg && typeof erg === 'object' ? erg.so_sagen : null;
+    var txt = erg && typeof erg === 'object' ? (erg.text || erg.hinweis || '') : String(erg || '');
+    return '<div class="block erg" id="expose"><h3>Exposé in DealPilot</h3>' + (so ? '<div style="font-weight:600;margin-bottom:6px">' + esc(so) + '</div>' : '')
+      + (txt && txt !== so ? '<div class="text">' + esc(txt) + '</div>' : '')
+      + (x.pipeline_id ? '<div class="meta" style="margin-top:6px">Akquise-Vorgang ' + esc(x.pipeline_id) + '</div>' : '')
+      + '<div class="knoepfe"><button data-qc="1">Quick-Check ansehen</button>' + (x.pipeline_id ? '<button data-pipeline="1">In der Pipeline ansehen</button>' : '') + '</div></div>';
+  }
+
+  function meldung(text, fehler) {
+    var m = document.getElementById('meldung');
+    m.innerHTML = text ? '<div class="meldung' + (fehler ? ' fehler' : '') + '">' + esc(text) + '</div>' : '';
+    melden();
+  }
+
+  /* ── Fenster (schließen nur mit ×, Abbrechen oder Esc) ── */
+  function fenster(titel, innen, okText, beiOk) {
+    var d = document.getElementById('dlg');
+    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><form id="dlgform">' + innen
+      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="submit" class="p">' + esc(okText) + '</button></div></form>';
+    stand.fenster = beiOk;
+    document.getElementById('fenster').classList.add('auf');
+    var erstes = d.querySelector('textarea'); if (erstes) try { erstes.focus(); erstes.setSelectionRange(erstes.value.length, erstes.value.length); } catch (x) {}
+    melden();
+  }
+  function zu() { document.getElementById('fenster').classList.remove('auf'); document.getElementById('dlg').innerHTML = ''; stand.fenster = null; melden(); }
+  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.elements, function (x) { if (x.name) o[x.name] = String(x.value || '').replace(/\s+$/, ''); }); return o; }
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params, ms) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, ms || 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args, ms) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return Promise.resolve(window.openai.callTool(name, args));
+    return anfrage('tools/call', { name: name, arguments: args }, ms);
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function daten(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art) return r;
+    var t = (r.content || []).filter(function (c) { return c.type === 'text'; });
+    for (var i = t.length - 1; i >= 0; i--) { try { var j = JSON.parse(t[i].text); if (j && typeof j === 'object') return j; } catch (e) {} }
+    return null;
+  }
+  function textVon(r) { return ((r && r.content) || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text || ''; }).join('\n'); }
+  function fehlerText(r) {
+    if (!r) return 'Keine Antwort.';
+    var d = daten(r);
+    if (r.isError) return (d && (d.hinweis || d.fehler)) || textVon(r).slice(0, 300) || 'Der Hub hat abgelehnt.';
+    if (d && d.ok === false && d.nicht_ausgefuehrt && !d.bestaetigung_noetig) return d.hinweis || 'Nicht ausgeführt.';
+    return null;
+  }
+  function chatFall(e, text) {
+    if (e && e.message && !/Zeitüberschreitung/.test(e.message) && !e.code) { meldung(e.message, true); return; }
+    meldung('Die Ansicht darf hier keine Werkzeuge aufrufen. Die Anfrage ging in den Chat.');
+    return nachricht(text).catch(function () {});
+  }
+
+  /* ── Ablauf: Liste neu → nr der Mail per id → hub_-Werkzeug ── */
+  function filterArgs() { var a = { stunden: stand.filter.stunden }; if (stand.filter.nur_unbeantwortet) a.nur_unbeantwortet = true; if (stand.filter.postfach) a.postfach = stand.filter.postfach; if (stand.filter.ordner) a.ordner = stand.filter.ordner; return a; }
+  function laden() {
+    return werkzeug('postfach', filterArgs()).then(function (r) { var j = daten(r); if (j && j.art === 'postfach') zeigen(j); return j; });
+  }
+  function frisch(id) {
+    return laden().then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.hinweis) || 'Das Postfach ließ sich nicht laden.');
+      var m = (j.mails || []).filter(function (x) { return x.id === id; })[0];
+      if (!m || m.nr == null) throw new Error('Die Mail steht nicht mehr in der Liste. Nichts ausgeführt.');
+      return m;
+    });
+  }
+
+  function oeffnen(id) {
+    var m = mailVon(id); if (!m) return;
+    stand.offen = { id: id, mail: m, laedt: hat('mail_lesen') }; zeigen(stand.e);
+    if (!hat('mail_lesen')) return;
+    meldung('');
+    frisch(id).then(function (f) { return werkzeug(stand.e.aktionen.mail_lesen, { nr: f.nr }); }).then(function (r) {
+      var fe = fehlerText(r); if (fe) { stand.offen.laedt = false; meldung(fe, true); zeigen(stand.e); return; }
+      var d = daten(r) || {}, mail = d.mail || d;
+      if (stand.offen && stand.offen.id === id) { stand.offen.mail = Object.assign({}, m, mail && typeof mail === 'object' ? mail : {}); stand.offen.laedt = false; }
+      return laden();   /* gelesen hat sich geändert, die nr hängt an der letzten Liste */
+    }, function (e) { if (stand.offen) stand.offen.laedt = false; zeigen(stand.e); return chatFall(e, 'Zeig mir die Mail „' + (m.betreff || '') + '“ von ' + (m.von_text || '') + '.'); });
+  }
+
+  function antwortFenster() {
+    var o = stand.offen, m = o.mail || {};
+    var name = m.von && typeof m.von === 'object' ? m.von.name : null;
+    fenster('Antwort entwerfen', '<div class="meta">An ' + esc(vonText(m.von)) + ' · Re: ' + esc(m.betreff) + '</div><label for="f-text">Text der Antwort</label>'
+      + '<textarea id="f-text" name="text">' + esc((name ? 'Hallo ' + name + ',' : 'Hallo,') + '\n\n') + '</textarea>'
+      + '<div class="meta">Namen in eckigen Klammern setzt DealPilot im Hub wieder ein. Gesendet wird erst nach deiner Rückfrage.</div>', 'Entwurf anlegen', function (w) {
+      if (!w.text || w.text.replace(/^Hallo[^\n]*\n*/, '').trim().length < 2) return meldung('Bitte einen Text eingeben.', true);
+      zu(); meldung('Entwurf wird angelegt …');
+      var id = o.id;
+      return frisch(id).then(function (f) { return werkzeug(stand.e.aktionen.antwort_entwerfen, { nr: f.nr, text: w.text }); }).then(function (r) {
+        var fe = fehlerText(r); if (fe) return meldung(fe, true);
+        var d = daten(r) || {}, en = d.entwurf && typeof d.entwurf === 'object' ? d.entwurf : d;
+        var eid = en.id || en.entwurf_id || d.entwurf_id || (typeof d.entwurf === 'string' ? d.entwurf : null);
+        if (!eid) { var mm = /Entwurf-ID[^:\n]*:\s*([A-Za-z0-9_\-:.]+)/.exec(textVon(r)); if (mm) eid = mm[1]; }
+        if (stand.offen && stand.offen.id === id) stand.offen.entwurf = { id: eid ? String(eid) : null, an: en.an || m.von, betreff: en.betreff || ('Re: ' + (m.betreff || '')), text: en.text || w.text };
+        meldung('Entwurf liegt im Hub.'); zeigen(stand.e);
+      }, function (e) { return chatFall(e, 'Entwirf eine Antwort auf die Mail „' + (m.betreff || '') + '“: ' + w.text); });
+    });
+  }
+
+  function sendenFrage() {
+    var o = stand.offen, w = o.entwurf, f = stand.e.felder.entwurf_senden;
+    fenster('Mail jetzt senden?', '<dl class="kopfz" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px"><dt>An</dt><dd style="margin:0">' + esc(vonText(w.an)) + '</dd><dt>Betreff</dt><dd style="margin:0">' + esc(w.betreff || '') + '</dd></dl>'
+      + '<div class="text" style="max-height:200px">' + esc(w.text || '') + '</div><div class="meta" style="margin-top:8px">Eine gesendete Mail lässt sich nicht zurückholen.</div>', 'Ja, senden', function () {
+      zu(); meldung('Wird gesendet …');
+      var a = {}; a[f.id] = w.id; a.bestaetigt = true;
+      return werkzeug(stand.e.aktionen.entwurf_senden, a).then(function (r) {
+        var d = daten(r) || {};
+        /* DealPilot-Tor (v6160): Einmal-Token, nach demselben Klick genau naechster_aufruf senden */
+        if (d.bestaetigung_noetig && d.naechster_aufruf) return werkzeug(d.naechster_aufruf.name, d.naechster_aufruf.arguments || {});
+        return r;
+      }).then(function (r2) {
+        var fe = fehlerText(r2), d2 = daten(r2) || {};
+        if (!fe && d2.bestaetigung_noetig) fe = 'Nicht gesendet, die Bestätigung kam nicht an. Bitte noch einmal.';
+        if (fe) return meldung(fe, true);
+        w.gesendet = true; meldung('Gesendet.');
+        return laden();
+      }, function (e) { return chatFall(e, 'Sende den Entwurf an ' + vonText(w.an) + ' mit dem Betreff „' + (w.betreff || '') + '“.'); });
+    });
+  }
+
+  function exposeUebergeben() {
+    var o = stand.offen, m = o.mail || {}, id = o.id;
+    meldung('Exposé wird an DealPilot übergeben und ausgelesen, das dauert einen Moment …');
+    return frisch(id).then(function (f) { return werkzeug(stand.e.aktionen.expose_an_dealpilot, { nr: f.nr }, 150000); }).then(function (r) {
+      var fe = fehlerText(r); if (fe) return meldung(fe, true);
+      var d = daten(r) || {}, x = d.expose || d;
+      if (stand.offen && stand.offen.id === id) stand.offen.expose = { pipeline_id: x.pipeline_id || null, ergebnis: x.ergebnis != null ? x.ergebnis : textVon(r) };
+      meldung('Exposé in DealPilot übernommen.'); zeigen(stand.e);
+      try { var b = document.getElementById('expose'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); } catch (e2) {}
+    }, function (e) { return chatFall(e, 'Übergib das Exposé aus der Mail „' + (m.betreff || '') + '“ an DealPilot.'); });
+  }
+
+  /* ── Knöpfe ── */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button');
+    if (!b) { var z = ev.target.closest && ev.target.closest('.mail[data-id]'); if (z) oeffnen(z.getAttribute('data-id')); return; }
+    if (b.getAttribute('data-zu')) { ev.preventDefault(); return zu(); }
+    if (b.getAttribute('data-chat')) return nachricht(b.getAttribute('data-chat')).catch(function () {});
+    if (b.getAttribute('data-neu')) { meldung(''); return laden().catch(function () { meldung('Neu laden geht hier nicht.', true); }); }
+    if (b.getAttribute('data-stunden')) { stand.filter.stunden = parseInt(b.getAttribute('data-stunden'), 10); meldung(''); return laden().catch(function () { nachricht('Zeig mir mein Postfach der letzten ' + stand.filter.stunden + ' Stunden.').catch(function () {}); }); }
+    if (b.getAttribute('data-unbeantwortet')) { stand.filter.nur_unbeantwortet = !stand.filter.nur_unbeantwortet; meldung(''); return laden().catch(function () {}); }
+    if (b.getAttribute('data-schliessen-mail')) { stand.offen = null; return zeigen(stand.e); }
+    if (!stand.offen) return;
+    if (b.getAttribute('data-antwort')) return antwortFenster();
+    if (b.getAttribute('data-senden')) return sendenFrage();
+    if (b.getAttribute('data-verwerfen')) { stand.offen.entwurf = null; return zeigen(stand.e); }
+    if (b.getAttribute('data-expose')) return exposeUebergeben();
+    var m = stand.offen.mail || {}, x = stand.offen.expose || {};
+    if (b.getAttribute('data-qc')) return nachricht('Zeig mir die Quick-Check-Auswertung zum Exposé aus der Mail „' + (m.betreff || '') + '“' + (x.pipeline_id ? ' (Akquise-Vorgang ' + x.pipeline_id + ')' : '') + '.').catch(function () {});
+    if (b.getAttribute('data-pipeline')) return nachricht('Zeig mir den Akquise-Vorgang ' + x.pipeline_id + ' in der DealPilot-Pipeline.').catch(function () {});
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && document.getElementById('fenster').classList.contains('auf')) return zu();
+    if (ev.key === 'Enter' && ev.target && ev.target.classList && ev.target.classList.contains('mail')) oeffnen(ev.target.getAttribute('data-id'));
+  });
+  document.addEventListener('submit', function (ev) { ev.preventDefault(); if (stand.fenster) stand.fenster(formWerte()); });
+
+  /* ── Host ── */
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent || daten(m.params));
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() {
+    var auf = document.getElementById('fenster').classList.contains('auf');
+    var h = Math.ceil(Math.max(document.documentElement.scrollHeight, auf ? document.getElementById('dlg').offsetHeight + 40 : 0));
+    if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Postfach', version: '6160' }, clientInfo: { name: 'DealPilot Postfach', version: '6160' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__pfZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
