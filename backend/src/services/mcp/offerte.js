@@ -94,12 +94,14 @@ function verhandlung(x) {
   if (zw && zw.betrag > z1) begruendung.push('Mit der zulässigen Miete in drei Jahren trägt das Objekt bis ' + eur(zw.betrag) + ' (' + klar(zw.unter) + ')');
   const begr = begruendung.filter((t, n) => t && begruendung.indexOf(t) === n).slice(0, 6);
 
-  const brief = schreiben({ kp, preis: z1, greift, kpi: k, i: x.i || {}, zielBmr: x.zielBmr, zustand: x.zustand, sanierung: x.sanierung, mpi: x.mpi });
+  if (x.mieteAngenommen) begr.unshift(x.mieteAngenommen.text);
+  const brief = schreiben({ kp, preis: z1, greift, kpi: k, i: x.i || {}, zielBmr: x.zielBmr, zustand: x.zustand, sanierung: x.sanierung, mpi: x.mpi, mieteAngenommen: !!x.mieteAngenommen });
   erg.offerte = { preis: z1, nachlass_eur: spanne.eur, nachlass_pct: spanne.pct,
     spanne_von_bis: zw && zw.betrag > z1 ? { von: z1, bis: Math.min(zw.betrag, kp), hinweis: 'von: Zielkaufpreis heute, bis: Rendite-Ziel mit der zulässigen Miete in drei Jahren (höchstens Kaufpreis)' } : undefined,
-    begruendung: begr, betreff: brief.betreff, text: brief.text, platzhalter: ['[Ihr Name]'], unverbindlich: true,
+    begruendung: begr, miete_angenommen: x.mieteAngenommen ? true : undefined, betreff: brief.betreff, text: brief.text, platzhalter: ['[Ihr Name]'], unverbindlich: true,
     quelle_text: 'fester Baustein ohne KI (DealPilot v6130), Zahlen aus dem Quick-Check' };
   if (!erg.offerte.spanne_von_bis) delete erg.offerte.spanne_von_bis;
+  if (!erg.offerte.miete_angenommen) delete erg.offerte.miete_angenommen;
   return erg;
 }
 
@@ -113,7 +115,7 @@ function schreiben(o) {
   const bmr = Number(k.bmr), ziel = o.zielBmr != null && o.zielBmr !== '' ? Number(o.zielBmr) : 6;
   const nkmJ = Number(String(i.nkm || '').replace(/\./g, '').replace(',', '.')) * 12;
   if (Number.isFinite(bmr) && bmr > 0 && bmr < ziel) {
-    gruende.push('Bei ' + (nkmJ > 0 ? 'einer Jahresnettokaltmiete von ' + eur(nkmJ) : 'der angegebenen Miete') + ' ergibt der aufgerufene Preis eine Bruttomietrendite von '
+    gruende.push('Bei ' + (nkmJ > 0 ? (o.mieteAngenommen ? 'einer ortsüblichen Jahresnettokaltmiete von rund ' : 'einer Jahresnettokaltmiete von ') + eur(nkmJ) : 'der angegebenen Miete') + ' ergibt der aufgerufene Preis eine Bruttomietrendite von '
       + pct2(bmr) + ' Prozent. Für eine Kapitalanlage an diesem Standort lege ich mindestens ' + pct2(ziel) + ' Prozent zugrunde.');
   }
   if (o.greift === 'cashflow' || Number(k.cfMon) < 0) gruende.push('Zum aufgerufenen Preis decken die Mieteinnahmen die laufenden Kosten und die Finanzierung nicht.');

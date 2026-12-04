@@ -77,9 +77,14 @@ function _frage(f) {
 }
 
 /* v6130 · Rückfragen des Quick-Checks als kurzes Wort */
-const FELD_WORT = { kaufpreis: 'der Kaufpreis', nettokaltmiete_monat: 'die Nettokaltmiete', wohnflaeche: 'die Wohnfläche', plz: 'die PLZ', ort: 'der Ort',
-  hausgeld_monat: 'das Hausgeld', nicht_umlagefaehig_prozent: 'der nicht umlagefähige Anteil des Hausgelds', zins: 'der Zins', tilgung: 'die Tilgung', objart: 'die Objektart', wfl: 'die Wohnfläche' };
-function _feldWort(f) { return FELD_WORT[f.feld] || f.wort; }
+/* v6130 · Befund Prod 04.12.: der Hub kürzt Felder über 300 Zeichen. Fehlende Angaben stehen deshalb ausdrücklich und kurz im Satz. */
+const FELD_WORT = { kaufpreis: 'der Kaufpreis', nettokaltmiete_monat: 'die Kaltmiete', wohnflaeche: 'die Wohnfläche', wfl: 'die Wohnfläche', plz: 'die PLZ', ort: 'der Ort',
+  hausgeld_monat: 'die Bewirtschaftung', nicht_umlagefaehig_prozent: 'die Bewirtschaftung', nicht_umlagefaehig_jahr: 'die Bewirtschaftung', zins: 'der Zins', tilgung: 'die Tilgung', objart: 'die Objektart' };
+function _fehltSatz(felder) {
+  const w = (felder || []).map((f) => FELD_WORT[f] || null).filter((x, n, l) => x && l.indexOf(x) === n);
+  if (!w.length) return null;
+  return 'Für den Quick-Check ' + (w.length === 1 ? 'fehlt ' : 'fehlen ') + (w.length === 1 ? w[0] : w.slice(0, -1).join(', ') + ' und ' + w[w.length - 1]);
+}
 
 /* ── je Werkzeug ── */
 const BILDEN = {
@@ -230,11 +235,14 @@ const BILDEN = {
       s2 = require('./offerte').satz({ urteil: e.urteil, zielkaufpreis: e.zielkaufpreis, verhandlungsspanne: e.verhandlungsspanne, offerte: e.offerte }, q.score, _stufe(q.stufe));
       if (e.urteil && e.urteil.wort && !e.offerte && e.urteil.verdict !== 'PASS' && e.urteil.verdict !== 'HALTEN') s2 = s2 + ' ' + e.urteil.wort + '.';
     } else if (e.gesamturteil && e.gesamturteil.verdict === 'HALTEN') s2 = 'Das Objekt ist bei dir im Bestand, keine Offerte';
-    else if (e.fehlende_angaben && e.fehlende_angaben.length) s2 = 'Für den Quick-Check fehlt noch ' + e.fehlende_angaben.slice(0, 2).map((f) => _feldWort(f)).join(' und ');
+    else if (e.fehlende_felder && e.fehlende_felder.length) s2 = _fehltSatz(e.fehlende_felder);
     const s3 = e.dublette && e.dublette.objekte && e.dublette.objekte.length
       ? 'Die Anschrift gibt es schon als Objekt' + (e.dublette.objekte[0].objektnummer ? ' ' + e.dublette.objekte[0].objektnummer : '')
       : (e.bestaetigung_noetig && e.frage ? _frage(e.frage) : (e.offerte ? 'Soll ich die Offerte als Mail an den Makler vorbereiten oder es als Objekt anlegen?' : (e.marktpreisindikation && e.marktpreisindikation.spanne ? 'Soll ich es als Objekt anlegen?' : 'Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?')));
-    return _saetze([s1, s2, s3]);
+    let t = _saetze([s1, s2, s3]);
+    if (t.length > 300) t = _saetze(['Das Exposé ist eingelesen', s2, s3]);   /* v6130 · der Hub kürzt über 300 Zeichen */
+    if (t.length > 300) t = _saetze([s2, s3]);
+    return t;
   },
   akquise_anlegen(e) {
     if (e.ok !== true) return e.hinweis ? _ersteSaetze(e.hinweis, 2) : null;

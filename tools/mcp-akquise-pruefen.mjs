@@ -162,14 +162,15 @@ QCM._setzeDeps({ profil: async () => PROFIL, bauzins: async () => null, ags: asy
 const BERICHT = { report_id: 501, data: { valuation: { market_value: { estimated: 390000, low: 360000, high: 420000,
   angebot_abschlag: { pct: 8, roh: { estimated: 424000, low: 391000, high: 456000 }, herkunft: 'Marktdurchschnitt' } } }, rent: { median_per_sqm: 7.2 } } };
 const MK = { abrufe: [], freigaben: [], anfragen: 0, einstellung: false, status: 'wartet', berichte: {} };
-AK._setzeDeps({ query: query, ablage: ABLAGE, werkzeuge: () => WW, plan: async () => ({ plan_features: PLAN }),
+const AK_DEPS = { query: query, ablage: ABLAGE, werkzeuge: () => WW, plan: async () => ({ plan_features: PLAN }),
   https: { get: (...x) => HTTPS.get(...x) }, lookup: (h, cb) => LOOKUP(h, cb), einstellung: async () => MK.einstellung,
   kosten: { anfrage: async (uid, b) => { MK.anfragen++; return MK.status === 'kontingent_leer' || MK.status === 'gesperrt' ? { ok: true, status: MK.status, token: null }
       : { ok: true, status: MK.status, freigabe_noetig: MK.status === 'wartet', token: 'dpkt_test', preis: 0.9, regel: 'frage', b: b }; },
     freigeben: async (uid, t, wie) => { MK.freigaben.push(wie); return { ok: true }; } },
   markt: { abrufenFrei: async (uid, frei, o) => { MK.abrufe.push({ frei: frei, token: o.kosten_token }); return BERICHT; },
     berichte: async (uid, id) => ({ ok: true, berichte: MK.berichte[id] ? [{ report_id: 77, stufe: 1, erstellt: '2026-11-30' }] : [] }),
-    bericht: async (uid, id) => ({ ok: true, report_id: id, data: BERICHT.data }) } });
+    bericht: async (uid, id) => ({ ok: true, report_id: id, data: BERICHT.data }) } };
+AK._setzeDeps(AK_DEPS);
 const ctx = (uid, kanal) => ({ userId: uid || U1, zugangId: kanal === 'hub' ? null : 7, kanal: kanal || 'mcp', basis: BASIS, merkeObjekt() {} });
 const b64 = EXPOSE.toString('base64');
 
@@ -198,7 +199,7 @@ ok(r1.eckdaten.adresse === 'Musterweg 7, 12345 Beispielstadt', 'Anschrift: ' + r
 ok(r1.datei.ablage === 'abgelegt' && r1.datei.ordner === 'Akquise' && DB.dateien.length === 1 && DB.dateien[0].ordner === 'Akquise' && DB.dateien[0].object_id === null,
   'Original in der Ablage, Ordner Akquise, noch ohne Objekt');
 ok(DB.einlesen.get(r1.vorgang).ergebnis.akquise && DB.einlesen.get(r1.vorgang).ergebnis.akquise.vorgang_ref === 'mail-4711' && r1.quelle === 'Akquise-Postfach', 'quelle und vorgang_ref am Vorgang gemerkt');
-ok(r1.quickcheck.gerechnet === false && r1.fehlende_angaben.some((f) => f.feld === 'nicht_umlagefaehig_prozent') && r1.offerte === null && /fehlen/.test(r1.offerte_grund),
+ok(r1.quickcheck.gerechnet === false && r1.fehlende_felder.includes('nicht_umlagefaehig_prozent') && r1.fehlende_angaben.includes('nicht umlagefähiger Anteil') && r1.offerte === null && /fehlen/.test(r1.offerte_grund),
   'v6130: Quick-Check wie die App braucht den nicht umlagefähigen Anteil: genannt, nichts angenommen, keine Offerte (' + r1.offerte_grund + ')');
 const ans1 = r1.naechste_aufrufe.find((x) => x.name === 'quickcheck_auswertung');
 ok(ans1 && ans1.arguments.kaufpreis === 245000 && ans1.arguments.nettokaltmiete_monat === 820 && ans1.arguments.wohnflaeche === 72.5 && ans1.arguments.hausgeld_monat === 290
@@ -345,7 +346,7 @@ const sch = W._schema(W.finde('akquise_expose'));
 ok(require(B('services/mcp/schemaPruefen.js')).pruefen(sch, { datei_base64: 'x', unbekannt: 1 }).length > 0, 'unbekannter Parameter: Schema-Fehler');
 dbNeu(); SC.aufrufe.length = 0;
 f = await AK.akquise_expose(ctx(), { text: 'Exposé. Objektanschrift: Musterweg 7, 12345 Beispielstadt. Objektart: Eigentumswohnung. Kaufpreis: 245.000 EUR. Wohnflaeche: ca. 72,5 m2. Baujahr: 1985. Nettokaltmiete: 820 EUR monatlich.', dateiname: 'Mailtext' });
-ok(f.ok && f.datei.ablage === 'keine_datei' && f.eckdaten.kaufpreis_eur === 245000 && SC.aufrufe.length === 0 && f.fehlende_angaben.some((x) => x.feld === 'hausgeld_monat'),
+ok(f.ok && f.datei.ablage === 'keine_datei' && f.eckdaten.kaufpreis_eur === 245000 && SC.aufrufe.length === 0 && f.fehlende_felder.includes('hausgeld_monat'),
   'Text-Weg: gelesen, keine Datei in der Ablage, ohne Hausgeld im Text fragt der Quick-Check danach');
 
 /* ── G ── */
@@ -442,6 +443,30 @@ ok(MK.abrufe.length === 0 && m6.marktpreisindikation.status === 'angaben_fehlen'
 MK.einstellung = false;
 ok(AK.EINSTELLUNG === 'dp_akquise_mpi_auto' && /'dp_akquise_mpi_auto'/.test(lies('frontend/js/vorgaben-sync.js')) && /set_akquise_mpi_auto/.test(lies('frontend/js/settings.js'))
   && /localStorage\.getItem\('dp_akquise_mpi_auto'\)==='1'/.test(lies('frontend/js/settings.js')), 'Einstellung im Browser (Vorgabe aus) und am Konto über vorgaben-sync.js');
+/* v6130 · Befund Prod 04.12. (Exposé ohne Kaltmiete): fehlende Angaben kurz und ausdrücklich, Mietannahme vorbereitet, Schalter aus */
+const OHNE = ['Exposé', 'Leerstehende Eigentumswohnung', 'Objektanschrift: Musterweg 5, 32052 Herford', 'Objektart: Eigentumswohnung', 'Kaufpreis: 139.000 EUR',
+  'Wohnflaeche: ca. 65 m2', 'Baujahr: 1972', 'Hausgeld: 280 EUR monatlich'].join(String.fromCharCode(10));
+dbNeu(); MK.einstellung = false;
+const k1 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail' });
+const sk1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', k1).so_sagen;
+ok(Array.isArray(k1.fehlende_angaben) && k1.fehlende_angaben.every((x) => typeof x === 'string' && x.length <= 40) && k1.fehlende_angaben.includes('Kaltmiete')
+  && k1.fehlende_felder.includes('nettokaltmiete_monat') && k1.fragen.every((x) => x.length <= 80), 'fehlende_angaben kompakt: ' + JSON.stringify(k1.fehlende_angaben));
+ok(/Für den Quick-Check fehlen die Kaltmiete und die Bewirtschaftung\./.test(sk1) && sk1.length <= 300, 'so_sagen nennt die fehlenden Angaben (' + sk1.length + ' Zeichen): ' + sk1);
+const so1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', o1).so_sagen;
+ok(so1.length <= 300 && /Offerte über 408\.000 Euro/.test(so1), 'so_sagen mit Offerte höchstens 300 Zeichen (' + so1.length + ')');
+ok(k1.quickcheck.gerechnet === false && /Kaltmiete/.test(k1.quickcheck.grund) && (!k1.dublette_kurz), 'quickcheck.grund kurz: ' + k1.quickcheck.grund);
+const k2 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: { nicht_umlagefaehig_prozent: 29.3, zins: 4.76, lageklasse: 'B' } });
+ok(k2.quickcheck.gerechnet === false && k2.miete_annahme && k2.miete_annahme.angenommen === false && k2.miete_annahme.eingeschaltet === false && k2.fehlende_felder.join() === 'nettokaltmiete_monat',
+  'nur die Miete fehlt, Schalter akquise_miete_annehmen aus (Vorgabe): keine Annahme, Rückfrage');
+AK._setzeDeps(Object.assign({}, AK_DEPS, { mieteAnnehmen: () => true }));
+const k3 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: { nicht_umlagefaehig_prozent: 29.3, zins: 4.76, lageklasse: 'B' } });
+AK._setzeDeps(AK_DEPS);
+const vmR = await QCM.vergleichsmiete(ctx(), { wohnflaeche: 65, baujahr: 1972, plz: '32052', ort: 'Herford', objektart: 'ETW' });
+ok(vmR && k3.miete_annahme && k3.miete_annahme.angenommen && k3.miete_annahme.monat === vmR.monat && k3.quickcheck.gerechnet && k3.quickcheck.annahmen[0] === k3.miete_annahme.text
+  && /Miete angenommen: ortsübliche Vergleichsmiete/.test(k3.miete_annahme.text), 'Schalter an (nur Prüfer): Miete angenommen ' + (vmR && vmR.monat) + ' Euro (' + (vmR && vmR.qm) + ' je m², ' + (vmR && vmR.wert_art) + '), als erste Annahme genannt');
+ok(!k3.offerte || (k3.offerte.miete_angenommen === true && /Miete angenommen/.test(k3.offerte.begruendung[0]) && /ortsüblichen Jahresnettokaltmiete/.test(k3.offerte.text) || !/Bruttomietrendite/.test(k3.offerte.text)),
+  'mit angenommener Miete: Offerte gekennzeichnet, Schreiben spricht von ortsüblicher Miete');
+ok(/AKQUISE_MIETE_ANNEHMEN/.test(lies('backend/src/services/mcp/akquise.js')) && !process.env.AKQUISE_MIETE_ANNEHMEN, 'Schalter steht auf aus (Umgebung AKQUISE_MIETE_ANNEHMEN nicht gesetzt)');
 /* Gegenprobe: ein Gedankenstrich im Schreiben wird erkannt */
 ok(!ohneStrich(T.replace('Euro.', 'Euro – ')), 'Gegenprobe: „–“ im Schreiben würde rot');
 

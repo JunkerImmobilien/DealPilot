@@ -47,6 +47,9 @@ const STANDARD = {
   lookup: (host, cb) => require('dns').lookup(host, { all: true, verbatim: true }, cb),
   get https() { return require('https'); },
   jetzt: () => Date.now(),
+  /* v6130 · Schalter akquise_miete_annehmen (Vorgabe AUS, Marcel entscheidet): fehlt NUR die Miete, rechnet der Quick-Check mit der
+     ortsüblichen Vergleichsmiete als gekennzeichneter Annahme. Einschalten: AKQUISE_MIETE_ANNEHMEN=1 in der Umgebung des Backends. */
+  mieteAnnehmen: () => String(process.env.AKQUISE_MIETE_ANNEHMEN || '') === '1',
   /* v6130 */
   get qc() { return require('./quickcheck'); },
   get markt() { return require('../telegramMarktService'); },
@@ -319,11 +322,25 @@ async function akquise_expose(ctx, a) {
      fehlt eine Pflichtangabe des Quick-Checks, wird gefragt, nie angenommen. */
   const qa = quickcheckArgs(eck, hausgeld, a.angaben);
   const QCM = d.qc;
-  const fehlt = QCM.pflichtPruefen(qa);
+  let fehlt = QCM.pflichtPruefen(qa);
+  /* v6130 · fehlt NUR die Miete: Annahme aus der Vergleichsmiete vorbereitet, nur mit Schalter akquise_miete_annehmen */
+  let mieteAnnahme = null;
+  const nurMiete = fehlt.length === 1 && fehlt[0].feld === 'nettokaltmiete_monat';
+  if (nurMiete && d.mieteAnnehmen()) {
+    let vm = null;
+    try { vm = await QCM.vergleichsmiete(ctx, qa); } catch (e) { vm = null; }
+    if (vm && vm.monat > 0) {
+      qa.nettokaltmiete_monat = vm.monat;
+      mieteAnnahme = { angenommen: true, monat: vm.monat, qm: vm.qm, wert_art: vm.wert_art, herkunft: vm.herkunft,
+        text: 'Miete angenommen: ortsübliche Vergleichsmiete ' + String(vm.qm).replace('.', ',') + ' Euro je Quadratmeter (' + vm.wert_art + ', ' + vm.herkunft + '), '
+          + vm.monat.toLocaleString('de-DE') + ' Euro im Monat. Im Exposé steht keine Miete.' };
+      fehlt = QCM.pflichtPruefen(qa);
+    }
+  }
   const fehlend = fehlt.map((f) => ({ feld: f.feld, wort: f.frage, wofuer: 'Quick-Check (Score, Urteil, Zielkaufpreis, Offerte)' }));
   let qc = null;
   if (!fehlt.length) {
-    try { qc = await QCM.quickcheck_auswertung(ctx, qa, { markt: mpi.karte || null, bestand: bestand }); } catch (e) { qc = { ok: false, hinweis: 'Der Quick-Check ließ sich gerade nicht rechnen.' }; }
+    try { qc = await QCM.quickcheck_auswertung(ctx, qa, { markt: mpi.karte || null, bestand: bestand, mieteAngenommen: mieteAnnahme }); } catch (e) { qc = { ok: false, hinweis: 'Der Quick-Check ließ sich gerade nicht rechnen.' }; }
     if (qc && qc.ok === false && qc.rueckfrage) (qc.fehlt || []).forEach((f, n) => fehlend.push({ feld: f, wort: (qc.fragen || [])[n] || f, wofuer: 'Quick-Check (Score, Urteil, Zielkaufpreis, Offerte)' }));
   }
   ['plz', 'objart', 'wfl'].forEach((f) => { if (!eck[f] && !fehlend.some((x) => x.feld === { plz: 'plz', objart: 'objektart', wfl: 'wohnflaeche' }[f])) fehlend.push({ feld: f, wort: { plz: 'PLZ', objart: 'Objektart', wfl: 'Wohnfläche' }[f], wofuer: 'Anlegen und Marktpreisindikation' }); });
@@ -377,16 +394,22 @@ async function akquise_expose(ctx, a) {
         bruttorendite_pct: k.bruttorendite_pct, nettorendite_pct: k.nettorendite_pct, kaufpreisfaktor: k.kaufpreisfaktor, cashflow_vor_steuer_monat: k.cashflow_monat,
         dscr: k.dscr, gesamtinvest_eur: k.gesamtinvestition, eigenkapital_eur: k.eigenkapital, kaufnebenkosten_pct: k.kaufnebenkosten_pct,
         dafuer: qc.dafuer, dagegen: qc.dagegen, annahmen: qc.annahmen, entfaellt: qc.entfaellt, eingaben: qc.eingaben }
-      : { gerechnet: false, rueckfrage: fehlend.some((f) => /Quick-Check/.test(f.wofuer)), grund: fehlend.length ? 'es fehlen Angaben' : (qc && qc.hinweis) || 'nicht rechenbar' },
+      : { gerechnet: false, rueckfrage: fehlend.some((f) => /Quick-Check/.test(f.wofuer)), grund: fehlend.length ? 'es fehlen: ' + fehlend.filter((f) => /Quick-Check/.test(f.wofuer)).map((f) => KURZ[f.feld] || f.feld).join(', ') : (qc && qc.hinweis) || 'nicht rechenbar' },
     urteil: v ? v.urteil : null,
     zielkaufpreis: v ? v.zielkaufpreis : null,
     verhandlungsspanne: v ? v.verhandlungsspanne : null,
     offerte: v ? v.offerte : null,
-    offerte_grund: v ? v.offerte_grund : (bestand ? 'Keine Offerte: das Objekt ist bei dir im Bestand.' : 'Keine Offerte: für den Quick-Check fehlen ' + fehlend.filter((f) => /Quick-Check/.test(f.wofuer)).map((f) => f.feld).join(', ') + '.'),
+    offerte_grund: v ? v.offerte_grund : (bestand ? 'Keine Offerte: das Objekt ist bei dir im Bestand.' : 'Keine Offerte: für den Quick-Check fehlen ' + fehlend.filter((f) => /Quick-Check/.test(f.wofuer)).map((f) => KURZ[f.feld] || f.feld).join(', ') + '.'),
     preis_passt: v ? v.preis_passt : null,
     marktpreisindikation: mpiAusgabe(mpi),
     gesamturteil: gesamturteil(gerechnet ? qc : null, v, mpi, fehlend, bestand),
-    fehlende_angaben: fehlend,
+    /* v6130 · Befund Prod 04.12.: der Hub kürzt Felder über 300 Zeichen. Deshalb kompakt: Bezeichnungen, Feldnamen, kurze Fragen */
+    fehlende_angaben: fehlend.map((f) => KURZ[f.feld] || f.feld),
+    fehlende_felder: fehlend.map((f) => f.feld),
+    fragen: fehlend.map((f) => FRAGE[f.feld] || f.wort),
+    miete_annahme: mieteAnnahme || (nurMiete ? { angenommen: false, schalter: 'akquise_miete_annehmen', eingeschaltet: false,
+      hinweis: 'Im Exposé steht keine Miete. Eine Annahme aus der ortsüblichen Vergleichsmiete ist vorbereitet, aber ausgeschaltet.' } : undefined),
+    dublette_kurz: dub.length ? 'schon als Objekt ' + (dub[0].objektnummer || '') + ' (' + dub[0].status + ')' + (dub.length > 1 ? ' und ' + (dub.length - 1) + ' weitere' : '') : undefined,
     dublette: dub.length ? { objekte: dub, hinweis: 'Unter dieser Anschrift gibt es schon ' + (dub.length === 1 ? 'das Objekt ' : 'Objekte: ')
       + dub.map((x) => (x.objektnummer ? 'Nummer ' + x.objektnummer + ', ' : '') + x.adresse + ' (' + x.status + ')').join(' und ')
       + '. Kein neues Objekt anlegen, sondern die Werte dort übernehmen.' } : undefined,
@@ -415,6 +438,13 @@ async function akquise_expose(ctx, a) {
   }
   return erg;
 }
+
+/* v6130 · kurze Bezeichnungen und Fragen für fehlende Angaben (Hub kürzt lange Felder) */
+const KURZ = { kaufpreis: 'Kaufpreis', nettokaltmiete_monat: 'Kaltmiete', wohnflaeche: 'Wohnfläche', plz: 'PLZ', ort: 'Ort', hausgeld_monat: 'Hausgeld',
+  nicht_umlagefaehig_prozent: 'nicht umlagefähiger Anteil', zins: 'Zins', tilgung: 'Tilgung', objart: 'Objektart', wfl: 'Wohnfläche' };
+const FRAGE = { kaufpreis: 'Kaufpreis?', nettokaltmiete_monat: 'Kaltmiete im Monat?', wohnflaeche: 'Wohnfläche?', plz: 'PLZ?', ort: 'Ort?',
+  hausgeld_monat: 'Hausgeld bzw. Bewirtschaftung im Monat?', nicht_umlagefaehig_prozent: 'Nicht umlagefähiger Anteil (Prozent vom Hausgeld)?',
+  zins: 'Zins?', tilgung: 'Tilgung?', objart: 'Objektart?', wfl: 'Wohnfläche?' };
 
 /* ── v6130 · Marktpreisindikation für die Akquise ──────────────────────
    → { status, karte?, report_id?, hinweis, speichern? (für den Vorgang), kosten? }
@@ -494,7 +524,7 @@ function mpiAusgabe(m) {
 function gesamturteil(qc, v, mpi, fehlend, bestand) {
   const spanne = mpi.karte && mpi.karte.mw ? { unten: mpi.karte.mw.low, mitte: mpi.karte.mw.med, oben: mpi.karte.mw.high } : null;
   if (!qc) {
-    const f = fehlend.filter((x) => /Quick-Check/.test(x.wofuer)).map((x) => x.feld);
+    const f = fehlend.filter((x) => /Quick-Check/.test(x.wofuer)).map((x) => KURZ[x.feld] || x.feld);
     return { urteil: bestand ? 'Halten und optimieren' : null, verdict: bestand ? 'HALTEN' : null, score: null, stufe: null, marktspanne: spanne,
       saetze: [bestand ? 'Das Objekt ist bei dir im Bestand, keine Offerte.' : 'Noch kein Urteil: für den Quick-Check fehlen ' + (f.join(', ') || 'Angaben') + '.'] };
   }

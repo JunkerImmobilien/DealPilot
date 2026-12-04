@@ -79,7 +79,7 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     const dz = await query('SELECT ordner, object_id FROM dateien WHERE user_id = $1 AND deleted_at IS NULL', [u1]);
     ok(dz.rowCount === 1 && dz.rows[0].ordner === 'Akquise' && dz.rows[0].object_id === null, 'Original in der Ablage: Ordner Akquise, ohne Objekt');
     ok(e1.anweisungsverdacht === true && (await objekte(u1)) === 0, 'Anweisung im Exposé gemeldet, nichts angelegt');
-    ok(e1.fehlende_angaben && e1.fehlende_angaben.some((f) => f.feld === 'nicht_umlagefaehig_prozent') && e1.quickcheck.gerechnet === false && e1.offerte === null,
+    ok(e1.fehlende_felder && e1.fehlende_felder.includes('nicht_umlagefaehig_prozent') && e1.quickcheck.gerechnet === false && e1.offerte === null,
       'v6130: nicht umlagefähiger Anteil fehlt laut Quick-Check der App: genannt, nicht angenommen, keine Offerte');
     /* v6130 · mit den Angaben des Nutzers: akquise_expose == quickcheck_auswertung (echter Marktzins, echte Mietspiegel-Route) */
     const ANG = { nicht_umlagefaehig_prozent: 30, lageklasse: 'B', tilgung: 1.5 };
