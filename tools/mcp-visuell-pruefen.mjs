@@ -357,6 +357,23 @@ if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'steckb
   fs.writeFileSync(path.join(d, 'marktbericht-v6050.json'), JSON.stringify({ e: M, meta: null })); fs.writeFileSync(path.join(d, 'ohne-bericht-v6050.json'), JSON.stringify({ e: s5, meta: null })); }
 void g3;
 
+/* ── v6050c · Marcels zweite Rückmeldung: Zusammensetzung, Finanzierung, Kennzahlen je Stufe, Cockpit-Teile, Auswertungen ── */
+console.log('A4 · v6050c Steckbrief breiter, Finanzierung, Stufen, Auswertungen');
+const st6 = sbP.stufen;
+const zW = (k, s) => (st6.zeilen.find((z) => z.kennzahl === k) || { werte: {} }).werte[s];
+ok(st6 && st6.spalten.map((x) => x.key).join() === 'heute,mieterhoehung' && zW('Kaltmiete im Monat', 'heute') === 3150 && zW('Kaltmiete im Monat', 'mieterhoehung') === 3450
+  && zW('Bruttorendite', 'mieterhoehung') === 8.6 && zW('DSCR', 'heute') === 1.31 && st6.stand === '2026-11-30', 'Kennzahlen je Stufe == _potenzial (Kaltmiete, Rendite, DSCR je Stufe, Stand 30.11.2026)');
+ok(/nicht am Objekt gespeichert/.test(st6.zielerreichung_hinweis), 'Zielerreichung in Prozent nicht erfunden (rechnet nur die App), Hinweis steht da');
+ok(sbP.finanzierung.dscr === 1.31 && sbP.finanzierung.ltv_pct === 80 && sbP.finanzierung.restschuld_bindungsende === 310000 && sbP.finanzierung.bindung_ende === '2034-12' && Array.isArray(sbP.jahre),
+  'Finanzierung: DSCR, LTV, Restschuld und Zinsbindung wie gespeichert, Plan gegen Ist je Jahr aus planGegenIst (Objekt-Cockpit)');
+const awT = (sbP.auswertungen || []).map((a) => a.titel);
+ok(['Haus & Unterlagen', 'Wert & Lage', 'Steuern', 'Jahresabgleich', 'Objekt-Cockpit'].every((t) => awT.indexOf(t) >= 0) && sbP.auswertungen.find((a) => a.titel === 'Jahresabgleich').werkzeug === 'jahresabgleich_gefuehrt',
+  'Auswertungen im Bestand: Haus & Unterlagen, Wert & Lage, Steuern, Jahresabgleich (geführt), Objekt-Cockpit');
+ok((s4.auswertungen || []).every((a) => a.titel !== 'Jahresabgleich') && s4.auswertungen.find((a) => a.titel === 'Wert & Lage').werkzeug === 'marktbericht_anzeigen', 'im Ankauf kein Jahresabgleich, Wert & Lage öffnet den vorhandenen Marktbericht');
+ok(/function zusammensetzung\(sc\)/.test(html) && /function finanzHtml\(e\)/.test(html) && /function stufenHtml\(st, ex\)/.test(html) && /function jahresabgleich\(e\)/.test(html) && /\.w\{padding:16px;max-width:none/.test(html)
+  && /@container \(max-width:470px\)/.test(html), 'Ansicht: volle Breite, Zusammensetzung, Finanzierung, Kennzahlen je Stufe, Jahresabgleich, schmale Karten ohne Balkenspalte');
+if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'steckbrief-bestand-v6050.json'), JSON.stringify({ e: sbP, meta: null })); }
+
 /* ── Gegenproben ── */
 const kaputt = Object.assign({}, S); delete kaputt.art;
 ok(schemaFehler(mein.objekt_steckbrief.outputSchema, kaputt).length > 0, 'Gegenprobe: Ergebnis ohne art verletzt das Schema (ROT erkannt)');

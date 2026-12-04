@@ -915,6 +915,10 @@ async function _aufrufen(zugang, name, args, basis, opt) {
       if (v.abbruch !== undefined) {
         const r = v.abbruch && typeof v.abbruch === 'object' ? Object.assign({}, v.abbruch) : { ok: false, hinweis: String(v.abbruch || 'Nichts ausgeführt.') };
         delete r.bestaetigungsfrage;
+        /* v6050c · ein reiner Lese-Aufruf eines schreibenden Werkzeugs (jahresabgleich_gefuehrt ohne antworten) bleibt ok: er hat nichts
+           zu bestätigen und schreibt nachweislich nicht. Das Kennzeichen setzt nur das Werkzeug selbst (nie aus den Argumenten). */
+        if (r.nur_lesen === true && r.ok === true) { delete r.nur_lesen; return { fehler: false, ctx: ctx, ergebnis: r }; }
+        delete r.nur_lesen;
         r.nicht_ausgefuehrt = true; if (r.ok !== false) r.ok = false;
         return { fehler: false, ctx: ctx, ergebnis: r };
       }

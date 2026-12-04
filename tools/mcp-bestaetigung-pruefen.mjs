@@ -74,7 +74,8 @@ const ARGS = {
   felder_aendern: [{ id: ID1, felder: { wfl: '430' } }, { id: ID1, felder: { wfl: '431' } }],
   quickcheck_uebernehmen: [{ kaufpreis: 480000, nettokaltmiete_monat: 3150 }, { kaufpreis: 480001, nettokaltmiete_monat: 3150 }],
   quickcheck_zuordnen: [{ id: ID1, kaufpreis: 480000 }, { id: ID1, kaufpreis: 1 }],
-  jahresabschluss_festschreiben: [{ id: ID1, jahr: 2025 }, { id: ID1, jahr: 2025, schritte: ['steuer'] }]   /* v6030 */
+  jahresabschluss_festschreiben: [{ id: ID1, jahr: 2025 }, { id: ID1, jahr: 2025, schritte: ['steuer'] }],   /* v6030 */
+  jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */
 const PREIS = { marktbericht_abrufen: ['marktbericht_preis', { id: ID1, stufe: 1 }, { id: ID1, stufe: 2 }], marktpreis_ohne_objekt_abrufen: ['marktpreis_ohne_objekt',
