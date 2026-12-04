@@ -83,14 +83,19 @@ async function _preishistorie(userId, objektId, preis, alt) {
       WHERE id = $1 AND user_id = $2`, [objektId, userId, eintrag]);
 }
 
-async function _ereignisSpeichern(userId, sucheId, s, e, objektId) {
+async function _ereignisSpeichern(userId, sucheId, s, e, objektId, it) {
+  /* v6150b · Hub 0.43.0: Aus preis_gesenkt / unter_zielpreis legt der HUB die Aufgabe an (ref = pipeline_id). Deshalb den Akquise-Fall
+     finden bzw. anlegen, BEVOR das Ereignis gespeichert und gesendet wird. Der Wächter legt dafür keine eigene Aufgabe an. */
+  let pipelineId = null;
+  try { pipelineId = await require('./mcp/waechter').fallFuerEreignis(userId, sucheId, it || { raw: { id: s.offer_id, title: s.titel, buying_price: s.preis, living_space: s.flaeche } }, e, objektId); }
+  catch (x) { console.warn('[immometrica-flow] Fall zum Ereignis ' + e.art + ' ' + s.offer_id + ': ' + x.message); pipelineId = null; }
   const r = await query(
     `INSERT INTO immometrica_ereignisse (user_id, art, suche_id, offer_id, objekt_id, titel, link, preis_alt, preis_neu, senkung_pct, zielpreis)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id, at`,
     [userId, e.art, sucheId, s.offer_id, objektId, s.titel, s.link, e.preis_alt, e.preis_neu, e.senkung_pct || null, e.zielpreis || null]);
   const daten = { art: e.art, suche_id: sucheId, offer_id: s.offer_id, objekt_id: objektId, titel: s.titel, link: s.link,
     preis_alt: e.preis_alt, preis_neu: e.preis_neu, senkung_pct: e.senkung_pct || null, zielpreis: e.zielpreis || null,
-    at: new Date(r.rows[0].at).toISOString(), ereignis_id: r.rows[0].id };
+    at: new Date(r.rows[0].at).toISOString(), ereignis_id: r.rows[0].id, pipeline_id: pipelineId || null };
   try { require('./maklerHubService').ereignis(userId, 'immometrica.' + e.art, daten); } catch (x) {}
   return daten;
 }
@@ -117,7 +122,7 @@ async function verarbeiten(userId, sucheId, items, opt) {
          online = EXCLUDED.online, objekt_id = COALESCE(EXCLUDED.objekt_id, immometrica_staende.objekt_id), zuletzt_at = NOW()`,
       [userId, sucheId, s.offer_id, s.preis, s.flaeche, s.titel, s.link, s.online, zp.objektId]);
     if (alt && alt.preis !== s.preis && zp.objektId) { try { await _preishistorie(userId, zp.objektId, s.preis, alt.preis); } catch (x) {} }
-    for (const e of ev) ereignisse.push(await _ereignisSpeichern(userId, sucheId, s, e, zp.objektId));
+    for (const e of ev) ereignisse.push(await _ereignisSpeichern(userId, sucheId, s, e, zp.objektId, it));
   }
   return ereignisse;
 }
@@ -175,16 +180,19 @@ async function lauf(userId, opt) {
 /** GET /immometrica/ereignisse?seit= (ISO-Zeit oder Ereignis-Id) */
 async function ereignisse(userId, seit) {
   let r;
+  /* v6150b · pipeline_id je Ereignis (Hub 0.43.0: ref der Aufgabe „Preis gesenkt …“): der Akquise-Fall desselben Angebots, eindeutig je Konto
+     (Index akquise_pipeline_angebot). Der Fall entsteht in fallFuerEreignis vor dem Speichern des Ereignisses. */
+  const SEL = 'SELECT e.*, p.id AS pipeline_id FROM immometrica_ereignisse e LEFT JOIN akquise_pipeline p ON p.user_id = e.user_id AND p.immometrica_id = e.offer_id ';
   if (seit != null && /^\d+$/.test(String(seit))) {
-    r = await query('SELECT * FROM immometrica_ereignisse WHERE user_id=$1 AND id > $2 ORDER BY id LIMIT 500', [userId, Number(seit)]);
+    r = await query(SEL + 'WHERE e.user_id=$1 AND e.id > $2 ORDER BY e.id LIMIT 500', [userId, Number(seit)]);
   } else {
     const t = seit ? new Date(seit) : new Date(Date.now() - 7 * 86400000);
     if (isNaN(t)) { const e = new Error('seit ungueltig (ISO-Zeit oder Ereignis-Id)'); e.statusCode = 400; throw e; }
-    r = await query('SELECT * FROM immometrica_ereignisse WHERE user_id=$1 AND at > $2 ORDER BY id LIMIT 500', [userId, t.toISOString()]);
+    r = await query(SEL + 'WHERE e.user_id=$1 AND e.at > $2 ORDER BY e.id LIMIT 500', [userId, t.toISOString()]);
   }
   return r.rows.map((z) => ({ id: Number(z.id), art: z.art, suche_id: z.suche_id, offer_id: z.offer_id, objekt_id: z.objekt_id,
     titel: z.titel, link: z.link, preis_alt: _zahl(z.preis_alt), preis_neu: _zahl(z.preis_neu), senkung_pct: _zahl(z.senkung_pct),
-    zielpreis: _zahl(z.zielpreis), at: new Date(z.at).toISOString() }));
+    zielpreis: _zahl(z.zielpreis), at: new Date(z.at).toISOString(), pipeline_id: z.pipeline_id || null }));
 }
 
 /** Der regelmaessige Job - AUS, solange FLOW_IMMOMETRICA_JOB nicht „an" ist. */

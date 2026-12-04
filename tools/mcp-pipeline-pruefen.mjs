@@ -201,6 +201,25 @@ const ohneStrich = (t) => !/[–;]/.test(String(t || ''));
   const m0 = await P.mailEntwurf(U1, g1, { betreff: 'x', text: 'y' });
   const m1 = await P.mailEntwurf(U1, g1, { an: 'makler@beispiel.test', betreff: 'Kaufpreisangebot', text: 'Sehr geehrte Damen und Herren' });
   ok(m0 === null && m1 && m1.angelegt && ZEILEN[0].hub_entwurf_id === 'E-5', 'Mail-Entwurf nur mit Empfänger, Id am Fall');
+  /* v6150b · Hub 0.43.0 */
+  const me = HUB.aufrufe.filter((x) => x.name === 'mail_entwerfen').pop();
+  ok(me && me.args.ref === g1.id && me.args.an === 'makler@beispiel.test', 'v6150b: mail_entwerfen mit ref = pipeline_id');
+  HUB.antwort = (name, args) => ({ content: [], structuredContent: { aufgabe: { id: 'A-78', ref: args.ref } } });
+  HUB.aufrufe = [];
+  const a3 = await P.aufgabe(U1, g1, { titel: 'Anbieter anschreiben: Fall D', link: 'https://portal.beispiel.test/x', status_bei_erledigt: 'angeschrieben' });
+  ok(a3.ort === 'hub' && HUB.aufrufe[0].args.status_bei_erledigt === 'angeschrieben' && HUB.aufrufe[0].args.ref === g1.id && !('entscheidung_bei_erledigt' in HUB.aufrufe[0].args), 'v6150b: „Anbieter anschreiben“ im Hub mit status_bei_erledigt angeschrieben');
+  HUB.aufrufe = [];
+  await P.aufgabe(U1, g1, { titel: 'Wie weiter mit Fall D?' });
+  ok(!('status_bei_erledigt' in HUB.aufrufe[0].args) && !('entscheidung_bei_erledigt' in HUB.aufrufe[0].args), 'v6150b: ohne Angabe kein status_bei_erledigt (Feld weggelassen)');
+  HUB.aufrufe = [];
+  await P.aufgabe(U1, g1, { titel: 'x', status_bei_erledigt: 'entschieden', entscheidung_bei_erledigt: 'anlegen' });
+  ok(!('status_bei_erledigt' in HUB.aufrufe[0].args), 'v6150b: entschieden/anlegen nie beim Abhaken (braucht ein Objekt)');
+  HUB.aufrufe = [];
+  const fm = await ruf('akquise_fall_anlegen', { titel: 'Fall M', link: 'https://portal.beispiel.test/m' });
+  await ruf(fm.naechster_aufruf.name, fm.naechster_aufruf.arguments);
+  const am = HUB.aufrufe.find((x) => x.name === 'aufgabe_anlegen');
+  ok(am && /^Anbieter anschreiben: /.test(am.args.titel) && am.args.status_bei_erledigt === 'angeschrieben', 'v6150b: akquise_fall_anlegen legt „Anbieter anschreiben“ mit status_bei_erledigt angeschrieben an');
+  HUB.bereit = false; HUB.tools = []; HUB.aufrufe = [];
 
   /* ── E ── */
   console.log('E  Exposé zum Fall');
@@ -236,6 +255,29 @@ const ohneStrich = (t) => !/[–;]/.test(String(t || ''));
   ok(e7.pipeline_id === e4.pipeline_id && e7.zugeordnet_ueber === 'vorgang', 'dasselbe Exposé noch einmal: derselbe Fall');
   const nb = await S.nachbereiten({ userId: U1, kanal: 'mcp', basis: 'https://x' }, 'akquise_expose', { text: 'x' }, Object.assign(erg('Neuweg 3, 77777 Hier', 100000, true, VG(7)), { marktpreisindikation: { status: 'abgerufen' } }));
   ok(Object.keys(nb)[0] === 'pipeline_id' && nb.pipeline && nb.pipeline.pipeline_id === nb.pipeline_id, 'akquise_expose: pipeline_id OBEN in der Antwort (Hub 0.40.0)');
+  /* v6150b · status_bei_erledigt bewusst weggelassen bei „Wie weiter“ und „Angaben ergänzen“, Offerte mit ref */
+  ok(!('status_bei_erledigt' in e1.aufgabe_vorschlag) && !('entscheidung_bei_erledigt' in e1.aufgabe_vorschlag) && !('status_bei_erledigt' in e2.aufgabe_vorschlag) && !('status_bei_erledigt' in e6.aufgabe_vorschlag),
+    'v6150b: „Wie weiter mit …?“ und „Angaben ergänzen“ ohne status_bei_erledigt/entscheidung_bei_erledigt');
+  const mailErg = Object.assign(erg('Neuweg 4, 66666 Da', 100000, true, VG(8)), { naechste_aufrufe: [{ zweck: 'Offerte', name: 'mail_entwurf', seite: 'hub', arguments: { betreff: 'Kaufpreisangebot', text: 'Sehr geehrte Damen und Herren', preis: 90000 } }] });
+  const nm1 = await S.nachbereiten({ userId: U1, kanal: 'hub' }, 'akquise_expose', { text: 'x', absender: 'Anbieter@Beispiel.test' }, mailErg);
+  const mz = nm1.naechste_aufrufe.find((x) => x.name === 'mail_entwurf');
+  ok(mz.arguments.ref === nm1.pipeline_id && mz.arguments.an === 'anbieter@beispiel.test' && mz.werkzeug_im_hub === 'mail_entwerfen', 'v6150b: Offerte für mail_entwerfen mit ref = pipeline_id und an = Absender (klein)');
+  const nm2 = await S.nachbereiten({ userId: U1, kanal: 'hub' }, 'akquise_expose', { text: 'x', absender: 'beispiel.test' },
+    Object.assign(erg('Neuweg 5, 55555 Dort', 100000, true, VG(9)), { naechste_aufrufe: [{ name: 'mail_entwurf', arguments: { betreff: 'b', text: 't' } }] }));
+  ok(nm2.naechste_aufrufe[0].arguments.ref === nm2.pipeline_id && !('an' in nm2.naechste_aufrufe[0].arguments), 'v6150b: nur Domain als absender: ref ja, kein an');
+  /* v6150b · miete_annahme im Hub-Kanal ≤ 300 Zeichen JSON (Hub-nach-DealPilot.md 9a) */
+  const MA = { angenommen: true, quelle: 'mietmodell', eur_qm: 6.5, eur_monat: 423, wohnflaeche: 65, stand: '2026-12-04',
+    hinweis: 'Kaltmiete stand nicht im Exposé. Angenommen: 6,50 €/m² aus dem DealPilot-Mietmodell, also 423 € im Monat.',
+    herkunft: 'DealPilot-Mietmodell, abgeglichen an 7 Mietspiegeln aus dem Kreis, Mitte der Spanne', text: 'Miete angenommen: 6,50 Euro je Quadratmeter (DealPilot-Mietmodell, Näherung der ortsüblichen Vergleichsmiete), 423 Euro im Monat. Im Exposé steht keine Kaltmiete.', kennzeichen: 'angenommen, Quelle: DealPilot-Mietmodell, Näherung der ortsüblichen Vergleichsmiete' };
+  const mh = await S.nachbereiten({ userId: U1, kanal: 'hub' }, 'quickcheck_auswertung', {}, { ok: true, miete_annahme: Object.assign({}, MA) });
+  ok(Object.keys(mh.miete_annahme).join() === 'angenommen,quelle,eur_qm,eur_monat,stand,hinweis' && JSON.stringify(mh.miete_annahme).length <= 300 && mh.miete_annahme.hinweis === MA.hinweis,
+    'v6150b: Hub-Kanal miete_annahme { angenommen, quelle, eur_qm, eur_monat, stand, hinweis }, ' + JSON.stringify(mh.miete_annahme).length + ' Zeichen');
+  const mc = await S.nachbereiten({ userId: U1, kanal: 'mcp' }, 'quickcheck_auswertung', {}, { ok: true, miete_annahme: Object.assign({}, MA) });
+  ok(mc.miete_annahme.herkunft && mc.miete_annahme.text, 'v6150b: Claude behält das volle Objekt');
+  const lang = require(path.join(WURZEL, 'backend/src/services/mcp/mietannahme.js')).kompakt(Object.assign({}, MA, { hinweis: MA.hinweis + ' ' + 'Sehr lange Erläuterung. '.repeat(20) }));
+  ok(JSON.stringify(lang).length <= 300 && /^Kaltmiete stand nicht im Exposé\./.test(lang.hinweis), 'v6150b: zu langer hinweis wird an der Satzgrenze gekürzt (' + JSON.stringify(lang).length + ' Zeichen)');
+  const ohne = require(path.join(WURZEL, 'backend/src/services/mcp/mietannahme.js')).kompakt({ angenommen: false, quelle: null, eingeschaltet: true, hinweis: 'Kaltmiete stand nicht im Exposé. Für die Anschrift liegt weder eine Marktpreisindikation noch eine Vergleichsmiete vor, deshalb keine Annahme.' });
+  ok(ohne.angenommen === false && ohne.eingeschaltet === true && JSON.stringify(ohne).length <= 300, 'v6150b: ohne Annahme knapp mit eingeschaltet');
   const an = await S.nachbereiten({ userId: U1 }, 'akquise_anlegen', { vorgang: VG(7) }, { ok: true, objekt_id: OBJ });
   ok(an.pipeline_id === nb.pipeline_id && ZEILEN.find((z) => z.id === nb.pipeline_id).status === 'entschieden' && ZEILEN.find((z) => z.id === nb.pipeline_id).entscheidung === 'anlegen', 'akquise_anlegen: Fall entschieden (anlegen) mit Objekt');
   const tr = await S.nachbereiten({ userId: U1 }, 'immometrica_treffer', {}, { ok: true, treffer: [{ angebot_id: '502' }, { angebot_id: '999' }] });

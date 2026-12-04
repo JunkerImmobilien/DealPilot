@@ -147,7 +147,10 @@ ok(I.appLink(ctx(U2), { zu: 'einstellungen' }).indexOf('konto=' + kurz(U2)) > 0 
 ok(new URL(st.integrationen.find((x) => x.art === 'vivi').link).searchParams.get('feld') === 'pk-vivi-host', 'ViVi-Link zeigt auf die vorhandene Maske (pk-vivi-host)');
 const spr = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'sprung.js'), 'utf8');
 ok(/'konto'/.test(spr) && /crypto\.subtle\.digest\('SHA-256'/.test(spr) && /anderen DealPilot-Konto/.test(spr) && /zu === 'hilfe'/.test(spr), 'sprung.js: prüft konto (SHA-256) und öffnet zu=hilfe');
-ok(/sprung\.js\?v=v5990a?/.test(fs.readFileSync(path.join(WURZEL, 'frontend', 'index.html'), 'utf8')), 'Buster sprung.js v5990 in index.html');
+/* v6150b · sprung.js wurde in v6150 geändert (zu=datei), der Buster zog auf v6150 mit, der Prüfer stand noch auf v5990. Geprüft wird:
+   Buster vorhanden und mindestens v5990. Ob er zur Datei passt, prüft buster-ebenen-pruefen gegen git. */
+const sprBuster = /sprung\.js\?v=v(\d+)[a-z]?/.exec(fs.readFileSync(path.join(WURZEL, 'frontend', 'index.html'), 'utf8'));
+ok(!!sprBuster && Number(sprBuster[1]) >= 5990, 'Buster sprung.js in index.html (' + (sprBuster ? 'v' + sprBuster[1] : 'fehlt') + ', mindestens v5990)');
 for (const id of ['pk-vivi-host', 'dp-telegram-host', 'dp-apikey-host', 'dp-mcp-host', 'anbieter-host']) {
   const da = ['vivi.js', 'provider-keys.js', 'telegram-panel.js', 'apikeys.js', 'mcp-apps.js', 'settings.js'].some((f) => fs.readFileSync(path.join(WURZEL, 'frontend', 'js', f), 'utf8').indexOf(id) >= 0);
   ok(da, 'Ziel ' + id + ' gibt es im Frontend');
