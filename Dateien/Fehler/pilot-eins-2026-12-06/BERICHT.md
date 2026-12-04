@@ -147,3 +147,53 @@ Bilder (nicht committet): `1280-pilot-start-hell.png`, `1280-rubrik-claude-siche
 - Das eingebettete Formular übernimmt die Abschnittsnummern und Einzüge des großen Fensters, wirkt im schmalen Piloten etwas luftig.
 - Die Videothek-Links gehen auf dealpilot.immo (wie die Startseite), auch bei Whitelabel-Mandanten.
 - Am Handy sind die Reiter im Kopf 44 px hoch (App-Regel für Tippziele).
+
+## 7 · Nachtrag 06.12.2026: Abnahme, Prod, Entfernen, Boarding-Karte
+
+Marcel 06.12.2026: „Rest ist gut so machen“ (Abnahme des Piloten, Freigabe zum Entfernen der alten Hilfe und zum Korrigieren der
+Boarding-Karte).
+
+**Prod pilot-eins-1:** Cherry-Pick ohne Konflikte nach main (`8cf52fcea`, `222dfd12b`, `85bb16fd0`), Wissensbasis auf main neu
+erzeugt: unverändert (alle 111 Werkzeuge inkl. `hub_linien` und `marktberichte_liste` über claude-pilot-wissen.js abgedeckt).
+pilot-pruefen 67, claude-pilot 51, vorschau, buster-ebenen, mcp-pruefen 162 sauber, prozess-atlas nur die 2 Altfehler. Gezogen hat
+den Stand der Cockpit-Lauf mit (`0163b3cab`). Nachgemessen auf app.dealpilot.immo (angemeldet, nichts gespeichert): F1 und Kopf-„?“
+öffnen den hellen Piloten (20 Rubriken, ein Scrollbereich `dp-blase-wissen`), Feld-„?“ (`tab1.vermietungsstand`) öffnet ihn mit dem
+Eintrag, „Mit Claude verbinden“ mit Sicherheit offen hat einen Scrollbalken (`dpcv-body`), „Problem melden“ öffnet das Formular
+(nicht gesendet). Die Figur unten rechts ist in Marcels Konto ausgeschaltet (`DealPilotBlase.istAn() = false`, seine Einstellung).
+
+**pilotprod-2, alte Hilfe entfernt** (staging `b2bc3f14a`, `59f86360b`, main `18ddc4687`, `53dd3e312`):
+
+| Datei | vorher | nachher |
+|---|---|---|
+| `help.js` (Fenster, Seitenleiste, Suche, KI, hideHelp) | 1.667 | 1.047 |
+| `pilot-tower.js` (Tower, Figur, Ruheort) | 717 | 141 |
+| `claude-pilot.js` | 237 | gelöscht |
+| `style.css` `.help-modal*` (146 Regeln ganz, 85 Selektoren aus Listen, 3 leere @media) | 42.072 | 41.398 |
+| `modal-handy.js` Eintrag help-modal, Suche, showHelp-Hülle | 112 | 97 |
+| `pilot-eins.js` Schalter `dp_alte_hilfe` / `?altehilfe` | | entfernt |
+
+Bleiben: HELP_TOPICS, `showHelp`, `DealPilotHilfe.oeffne/themen/alleThemen`, `helpStartTour`; in pilot-tower.js die Brücke im iframe,
+`rufen` (→ `DpPilot.f1`), `fliegeNach`, `ort/setOrt` (Setup) und `einstellungenHtml` (Text nennt jetzt Hilfe und Co-Pilot).
+`.help-sidebar*` bleibt in style.css: das nutzen Einstellungen, Partner-Portal, Mandanten-Freigaben, Netzwerk, pf-werkstatt.
+**Route `/help/ask` gibt es im Backend nicht** (das Fenster rief `/ai/copilot`), nichts entfernt. Backend-Spiegel
+`frontend-konstanten.json` neu (Inhalt gleich), deshalb Backend-Build auf Staging und Prod (Sicherung
+`/root/backups/haupt-20261204-1348-pilotprod2.sql.gz`, 7,4 MB, angesehen).
+
+Verbliebene Aufrufer (alle im Piloten): `showHelp` in index.html (Kopf-„?“, Menü), settings.js, sprung.js, startbereich.js, ui.js,
+pilot-blase.js (nur ohne Anmeldung, dort tut showHelp nichts), pilot-tower.js `fliegeNach`; `DealPilotHilfe.oeffne` in mcp-apps.js,
+sprung.js, startbereich.js, pilot-tower.js. `hideHelp` nur noch abgesichert in prozess-atlas.js (`if (window.hideHelp)`), `#dp-tower`
+nur noch als Abfrage ins Leere in pilot-blase.js, prozess-atlas.js und als Video-Ausblendung in messe-drehbuch.js.
+
+Prüfer: pilot-pruefen **72** (neu: Reste des alten Fensters im Code, pilot-tower.js echt in der vm, Einstellungstext, Gegenprobe),
+claude-pilot-pruefen 51 (Suche jetzt an pilot-eins.js, Rubrik Claude), vorschau, buster-ebenen, mcp-pruefen 162, frontend-konstanten
+aktuell, prozess-atlas 2 Altfehler. Gold-Audit auf Staging: `js/help.js` 10 → 0, Basislinie nur in dieser Zeile gesenkt (calc.js 5 → 6
+ist nicht aus diesem Paket). Gemessen auf Staging und Prod: kein `#help-modal`, kein `#dp-tower`, `helpAskAI` und `DpClaudePilot`
+undefiniert, F1, showHelp, Feld-„?“, DealPilotHilfe.oeffne öffnen den Piloten, F1 im Quick-Check- und Marktbericht-iframe öffnet ihn
+mit Feldkarte, keine Konsolenfehler in index.html, quickcheck-app.html und marktbericht-app/index.html, Einstellungen öffnen.
+
+**pilotprod-3, Boarding-Karte** (staging `86a29ba9f`, main `aa7349936`): gemessen alle 40 ms über den Riss (`heroRiss`,
+landing-faecher.js): die linke Hälfte ging 60 px plus gut 10 px Kippen nach links, bis 805 px (1920) bzw. 490 px (1280), über das
+Zeilenende 828 bzw. 508 px. Jetzt geht sie nur so weit, wie zwischen Textspalte und Karte Platz ist. Nachgemessen auf Staging und
+Prod über einen ganzen Zyklus (Karte, Hälften, zwei Scores): 1920 kleinste Kante 852 bei Text bis 834, 1280 532 bei 514, 900 und 390
+einspaltig, in keinem Schritt eine Überlappung mit einer Textzeile. landing-schema (auch gegen dealpilot.immo), sitemap-lastmod,
+buster-ebenen sauber.
