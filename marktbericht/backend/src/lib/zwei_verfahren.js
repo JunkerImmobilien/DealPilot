@@ -144,6 +144,13 @@ const KENNZAHL_VON = {
   vergleichswert: (t) => /^(Immobilienrichtwert|Vergleichsfaktor)/.test(String(t || '')),
 };
 
+const RE_NOTIZ_WAHL = /^(Vereinfachtes Sachwert-\/Ertragswertverfahren|Führendes Verfahren|Kein führendes Verfahren|Stützendes Verfahren|Kein stützendes Verfahren|Zur Plausibilisierung)/;
+const RE_NOTIZ_VON = {
+  ertragswert: /Ertragswert|Liegenschaftszins|Bewirtschaftungskosten|Ist-Miete|Mehrertrag|Rohertrag|Stellplatz|Mietverhältnis|Mietausfall/,
+  sachwert: /Sachwert|Außenanlagen|Gewerken|Normalherstellungskosten|NHK|Baupreisindex|Alterswertminderung|Brutto-Grundfläche/,
+  vergleichswert: /Immobilienrichtwert|Vergleichsfaktor|Vergleichswert nach/,
+};
+
 /** Nimmt das dritte Verfahren aus der Ausgabe. Idempotent, veraendert `cc` (und gibt es zurueck). */
 export function zweiVerfahren(cc) {
   if (!cc || typeof cc !== 'object' || cc.nicht_im_umfang || !cc.available) return cc;
@@ -233,8 +240,18 @@ export function zweiVerfahren(cc) {
       return k.length === e.kennzahlen.length ? e : Object.assign({}, e, { kennzahlen: k });
     }).filter((e) => !e || !Array.isArray(e.kennzahlen) || e.kennzahlen.length);
   }
-  if (Array.isArray(cc.notes) && notizWeg.length) {
-    cc.notes = cc.notes.filter((n) => notizWeg.indexOf(n) < 0);
+  /* Hinweise zur Rechnung des nicht ausgewiesenen Verfahrens (gemessen an Bericht 633: acht Saetze zum Ertragswert,
+     Bewirtschaftungskosten, Ist-Miete, Stellplatz, Modellpruefung des Zinses) wandern mit nach intern. Die Notizen
+     tragen keine Herkunft, deshalb nach dem Gegenstand des Satzes; Saetze zur Verfahrenswahl bleiben immer. */
+  if (Array.isArray(cc.notes) && (notizWeg.length || weg.length)) {
+    const bleibt = (n) => typeof n !== 'string' || RE_NOTIZ_WAHL.test(n);
+    const weg2 = [];
+    cc.notes = cc.notes.filter((n) => {
+      const raus = notizWeg.indexOf(n) >= 0 || (!bleibt(n) && weg.some((v) => RE_NOTIZ_VON[v].test(n)));
+      if (raus) weg2.push(n);
+      return !raus;
+    });
+    if (weg2.length) intern.notes = (intern.notes || []).concat(weg2);
   }
 
   if (Object.keys(intern).length) cc.intern_verfahren = intern;
