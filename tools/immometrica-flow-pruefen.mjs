@@ -15,6 +15,9 @@
  *       Zielpreis aus dem verknuepften Objekt (_flow_berechnung), Preishistorie am Objekt,
  *       Webhook-Aufruf mit den Feldern aus dem Auftrag.
  *   I4  Der Job ist AUS ohne FLOW_IMMOMETRICA_JOB=an.
+ *   I5  takt-1: Takt am letzten echten Lauf (nachgebaute Uhr): Neustart 1 h danach -> 5 h, 7 h danach -> 1 min,
+ *       72 h mit Neustarts und zwei Containern nie zwei Laeufe in einem Intervall, gescheiterter Lauf
+ *       wartet ein Intervall, DB nicht lesbar -> volles Intervall, Sicherung unter der Sperre.
  *
  * Aufruf: node tools/immometrica-flow-pruefen.mjs     RC 0 = alles gruen
  * ══════════════════════════════════════════════════════════════════════ */
@@ -108,6 +111,93 @@ console.log = () => {};
 const an = IF.starten();
 console.log = _l;
 pruef('I4 Job AUS ohne Schalter', an === false && IF.eingeschaltet() === false);
+
+/* I5 · takt-1 · Takt am letzten echten Lauf, mit nachgebauter Uhr (keine echte Zeit, kein Abruf) */
+{
+  const H = 3600000, MIN = 60000, IV = 6 * H;
+  const T0 = Date.UTC(2026, 11, 4, 11, 0, 0);
+  /* eine Welt: virtuelle Uhr, Zeitgeber je Container, gemeinsame Tabelle (letzter Lauf), Sperre wie pg_try_advisory_lock */
+  function welt(letzterStart) {
+    const w = { t: T0, timer: [], db: letzterStart, laeufe: [], gehalten: false, dbKaputt: false, logs: [] };
+    w.container = (name, zufall) => {
+      const c = { name, tot: false };
+      IF.takten({ intervallMs: IV, jetzt: () => w.t, zufall: () => zufall,
+        setTimeout: (fn, ms) => { if (!c.tot) w.timer.push({ at: w.t + ms, fn, c }); },
+        letzter: async () => { if (w.dbKaputt) throw new Error('db weg'); return w.db; },
+        sperre: (fn) => async () => { if (w.gehalten) return undefined; w.gehalten = true; try { return await fn(); } finally { w.gehalten = false; } },
+        alle: async () => { w.laeufe.push({ t: w.t, c: name }); w.db = w.t; },
+        log: (t) => w.logs.push(name + ' ' + t) });
+      return c;
+    };
+    w.laufBis = async (bis) => {
+      for (;;) {
+        await new Promise((r) => setImmediate(r));
+        w.timer = w.timer.filter((x) => !x.c.tot);
+        if (!w.timer.length) break;
+        w.timer.sort((a, b) => a.at - b.at);
+        if (w.timer[0].at > bis) break;
+        const x = w.timer.shift(); w.t = x.at; await x.fn();
+      }
+      w.t = bis;
+    };
+    w.ersterTimer = () => { const x = w.timer.filter((y) => !y.c.tot).sort((a, b) => a.at - b.at)[0]; return x ? x.at - w.t : null; };
+    return w;
+  }
+  const abstaende = (l) => l.slice(1).map((x, i) => x.t - l[i].t);
+
+  pruef('I5 planen rein: 1 h nach dem letzten Lauf -> 5 h', IF.planen(T0 - H, T0, IV, 0) === 5 * H);
+  pruef('I5 planen rein: 7 h nach dem letzten Lauf -> 1 min', IF.planen(T0 - 7 * H, T0, IV, 0) === MIN);
+  pruef('I5 planen rein: nie gelaufen -> 1 min', IF.planen(null, T0, IV, 0) === MIN);
+  pruef('I5 Streuung 0..5 min', IF.planen(T0 - H, T0, IV, 0.999) < 5 * H + 5 * MIN && IF.planen(T0 - H, T0, IV, 0.5) === 5 * H + 2.5 * MIN);
+
+  /* Neustart 1 h nach dem letzten Lauf */
+  let w = welt(T0 - H); await new Promise((r) => { w.container('A', 0.2); setImmediate(r); }); await new Promise((r) => setImmediate(r));
+  let d = w.ersterTimer();
+  pruef('I5 Neustart 1 h nach dem letzten Lauf: naechster nach 5 h (+ Streuung)', d >= 5 * H && d <= 5 * H + 5 * MIN, d / MIN);
+  await w.laufBis(T0 + 5 * H - MIN);
+  pruef('I5 ... und davor kein Lauf', w.laeufe.length === 0, w.laeufe);
+  await w.laufBis(T0 + 5 * H + 6 * MIN);
+  pruef('I5 ... dann genau ein Lauf', w.laeufe.length === 1, w.laeufe);
+  pruef('I5 Logzeile nennt letzten und naechsten Lauf', /letzter Lauf 2026-12-04T10:00:00\.000Z · naechster Lauf 2026-12-04T16:01:00\.000Z/.test(w.logs[0]), w.logs[0]);
+
+  /* Neustart 7 h nach dem letzten Lauf */
+  w = welt(T0 - 7 * H); w.container('A', 0); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  d = w.ersterTimer();
+  pruef('I5 Neustart 7 h nach dem letzten Lauf: Lauf nach ~1 min', d >= MIN && d <= 6 * MIN, d / MIN);
+
+  /* 72 h mit Neustarts alle 2 h 10 min (alter Takt: nie ein Lauf), zwei Container, Streuung je Container */
+  w = welt(T0 - 3 * H);
+  let A = w.container('A', 0.1), B = w.container('B', 0.7);
+  for (let k = 1; k <= 33; k++) {
+    await w.laufBis(T0 + k * 130 * MIN);
+    A.tot = true; B.tot = true; A = w.container('A', (k * 0.37) % 1); B = w.container('B', (k * 0.61) % 1);
+  }
+  await w.laufBis(T0 + 72 * H);
+  const ab = abstaende(w.laeufe);
+  pruef('I5 72 h mit 33 Neustarts und zwei Containern: nie zwei Laeufe innerhalb eines Intervalls', ab.every((x) => x >= IV), ab.map((x) => (x / H).toFixed(2)));
+  pruef('I5 ... und der Abgleich laeuft trotzdem regelmaessig (>= 11 Laeufe, Luecke <= Intervall + 6 min)', w.laeufe.length >= 11 && ab.every((x) => x <= IV + 6 * MIN), { n: w.laeufe.length, ab: ab.map((x) => (x / H).toFixed(2)) });
+  pruef('I5 ... erster Lauf am letzten Lauf ausgerichtet (3 h vorher -> nach 3 h)', !!w.laeufe[0] && w.laeufe[0].t >= T0 + 3 * H && w.laeufe[0].t <= T0 + 3 * H + 5 * MIN, w.laeufe[0] && (w.laeufe[0].t - T0) / MIN);
+
+  /* gescheiterter Lauf schreibt nichts in die Tabelle: darf nicht jede Minute neu ansetzen */
+  w = welt(T0 - 7 * H);
+  const tot = []; IF.takten({ intervallMs: IV, jetzt: () => w.t, zufall: () => 0,
+    setTimeout: (fn, ms) => w.timer.push({ at: w.t + ms, fn, c: { tot: false } }), letzter: async () => w.db,
+    sperre: (fn) => fn, alle: async () => { tot.push(w.t); throw new Error('Kontingent voll'); }, log: () => {} });
+  await w.laufBis(T0 + 13 * H);
+  const abT = tot.slice(1).map((x, i) => x - tot[i]);
+  pruef('I5 gescheiterter Lauf (Kontingent voll): naechster Versuch erst nach einem Intervall', tot.length === 3 && abT.every((x) => x >= IV), tot.map((x) => (x - T0) / MIN));
+
+  /* Datenbank nicht lesbar: volles Intervall warten, nichts laufen */
+  w = welt(T0 - 7 * H); w.dbKaputt = true; w.container('A', 0); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  d = w.ersterTimer(); await w.laufBis(T0 + 13 * H);
+  pruef('I5 Datenbank nicht lesbar: Planung ein volles Intervall, Runde setzt aus', d === IV && w.laeufe.length === 0, { d: d / H, l: w.laeufe });
+
+  /* Sicherung unter der Sperre: anderer Container lief gerade, dieser setzt aus */
+  w = welt(T0 - 7 * H); w.container('A', 0); await new Promise((r) => setImmediate(r)); await new Promise((r) => setImmediate(r));
+  w.db = T0 + 30 * 1000;   // Container B lief inzwischen
+  await w.laufBis(T0 + 2 * H);
+  pruef('I5 Sicherung unter der Sperre: Lauf eines anderen Containers kurz davor -> ausgesetzt', w.laeufe.length === 0 && w.logs.some((t) => /ausgesetzt/.test(t)), w.logs);
+}
 
 _l('immometrica-flow-pruefen: ' + (n - fehler) + ' von ' + n + ' gruen');
 _l(fehler ? '\x1b[31mRC=1\x1b[0m' : '\x1b[32mRC=0\x1b[0m');
