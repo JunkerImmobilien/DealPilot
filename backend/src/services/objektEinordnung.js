@@ -160,7 +160,8 @@ function ekRenditeDefinitionen(d, K) {
   const nameScore = x ? String(x.name || '') : null;
   let defScore = null;
   if (nameScore) {
-    if (/Cash-on-Cash vor Steuer/i.test(nameScore)) defScore = EK_DEFINITIONEN.score_cash_on_cash_vor_steuer;
+    /* ein vor v6100 gespeicherter Name „Cash-on-Cash“ ohne Zusatz ist der Wert vor Steuer (Cashflow vor Steuer durch EK, gemessen Am Markt 9: 1.080 / 16.196 = 6,67 %) */
+    if (/Cash-on-Cash vor Steuer/i.test(nameScore) || /^Cash-on-Cash$/i.test(nameScore.trim())) defScore = EK_DEFINITIONEN.score_cash_on_cash_vor_steuer;
     else if (/Cash-on-Cash nach Steuer/i.test(nameScore)) defScore = EK_DEFINITIONEN.score_cash_on_cash_nach_steuer;
     else if (/ohne Eigenkapital/i.test(nameScore)) defScore = 'Ohne eingesetztes Eigenkapital gibt es keine Quote. Der Score wertet nur, ob der Cashflow positiv oder negativ ist.';
     else defScore = EK_DEFINITIONEN.k2_nach_steuer;
