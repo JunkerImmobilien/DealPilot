@@ -15,6 +15,9 @@
    (#help-modal / #settings-modal); die Gestaltung in style.css (v2201).
    Ab 769 px tut dieses Modul nichts.
 
+   pilotprod-2 (06.12.2026): das Hilfe-Fenster (#help-modal) gibt es nicht mehr, die Hilfe ist der Pilot
+   (pilot-eins.js, am Handy ein Blatt von unten). Dieses Modul führt nur noch die Einstellungen.
+
    Die Hilfe öffnet direkt im Inhalt „Einstieg, Abläufe & Pilot" (Marcel:
    „wenn wir die Hilfe öffnen, dann auch direkt die Abläufe … anzeigen").
    Die Einstellungen öffnen im Inhalt, wenn ein Bereich mitgegeben wurde
@@ -23,7 +26,6 @@
   if (window.DealPilotModalHandy) return;
   var MQ = window.matchMedia ? window.matchMedia('(max-width: 768px)') : { matches: false };
   var MODALE = {
-    'help-modal': { liste: '#help-sidebar', eintrag: '.help-sidebar-item', inhalt: '.help-modal-content', zurueck: 'Alle Themen' },
     'settings-modal': { liste: '.settings-tabs', eintrag: '.st-tab', inhalt: '.set-modal-content', zurueck: 'Alle Bereiche' }
   };
 
@@ -69,20 +71,13 @@
       if (btn) { var ov = document.getElementById(id); setTimeout(function () { setze(ov, 'inhalt'); }, 0); return; }
     }
   }, false);
-  /* Suche in der Hilfe: Treffer stehen im Inhalt */
-  document.addEventListener('input', function (e) {
-    if (!MQ.matches || !e.target || e.target.id !== 'help-search-input') return;
-    var ov = document.getElementById('help-modal'); if (!ov) return;
-    if (String(e.target.value || '').trim().length >= 2) setze(ov, 'inhalt');
-  }, true);
-
   function umhuellen(name, start) {
     var orig = window[name];
     if (typeof orig !== 'function' || orig._mh) return false;
     var neu = function () {
       var r = orig.apply(this, arguments);
       var args = arguments;
-      setTimeout(function () { var ov = document.getElementById(name === 'showHelp' ? 'help-modal' : 'settings-modal'); if (ov) setze(ov, start(args)); }, 0);
+      setTimeout(function () { var ov = document.getElementById('settings-modal'); if (ov) setze(ov, start(args)); }, 0);
       return r;
     };
     neu._mh = 1;
@@ -90,9 +85,7 @@
     return true;
   }
   function verdrahten() {
-    var a = umhuellen('showHelp', function () { return 'inhalt'; });
-    var b = umhuellen('showSettings', function (args) { return args && args[0] ? 'inhalt' : 'liste'; });
-    return a && b;
+    return umhuellen('showSettings', function (args) { return args && args[0] ? 'inhalt' : 'liste'; });
   }
   if (!verdrahten()) {
     var n = 0, t = setInterval(function () { if (verdrahten() || ++n > 40) clearInterval(t); }, 250);

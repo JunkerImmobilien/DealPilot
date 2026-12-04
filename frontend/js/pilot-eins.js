@@ -485,14 +485,11 @@
   }
 
   /* ── Weiche für alle bisherigen Hilfe-Aufrufe (showHelp, DealPilotHilfe.oeffne, F1, Feld-Fragezeichen, Feedback & Support) ──
-     Schalter zurück zur alten Hilfe bis zur Abnahme: localStorage dp_alte_hilfe = '1' oder ?altehilfe in der Adresse.
-     Ohne Anmeldung (Anmeldeseite) bleibt es beim alten Weg: dort gibt es keine Blase. */
-  function alteHilfe() {
-    try { if (/[?&]altehilfe/.test(location.search)) return true; } catch (e) {}
-    try { return localStorage.getItem('dp_alte_hilfe') === '1'; } catch (e) { return false; }
-  }
+     pilotprod-2 (06.12.2026, Abnahme): der Schalter dp_alte_hilfe / ?altehilfe ist entfernt, das alte Hilfe-Fenster gibt es
+     nicht mehr. Ohne Anmeldung (Anmeldeseite) gibt es keine Blase: showHelp tut dort nichts, Feedback und Feld-Fragezeichen
+     nehmen ihren eigenen kleinen Weg. */
   function aktiv() {
-    if (alteHilfe() || !window.DpPilotWissen || !(window.DealPilotBlase && DealPilotBlase.hilfe)) return false;
+    if (!window.DpPilotWissen || !(window.DealPilotBlase && DealPilotBlase.hilfe)) return false;
     if (document.getElementById('auth-modal')) return false;
     try { return !!(window.Auth && typeof Auth.isLoggedIn === 'function' && Auth.isLoggedIn()); } catch (e) { return false; }
   }
@@ -502,9 +499,9 @@
     try { DealPilotBlase.hilfe(o || {}); return true; } catch (e) { return false; }
   }
 
-  /* ── F1 und ? (pilot-tower.js bleibt unverändert, auch als Brücke in den iframes Quick-Check und Marktbericht) ──
-     Dieser Hörer sitzt am window in der Einfangphase und kommt damit VOR dem des Towers am document. Ist der Pilot
-     aktiv, öffnet er ihn mit dem Feld unter Cursor bzw. Maus und hält die Taste an. Sonst läuft der Tower wie bisher. */
+  /* ── F1 und ? (pilot-tower.js ist seit pilotprod-2 nur noch Brücke in den iframes Quick-Check und Marktbericht) ──
+     Dieser Hörer sitzt am window in der Einfangphase. Ist der Pilot aktiv, öffnet er ihn mit dem Feld unter Cursor
+     bzw. Maus und hält die Taste an. */
   function tippt(el) { var t = (el && el.tagName || '').toUpperCase(); return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || !!(el && el.isContentEditable); }
   var _maus = null;
   function feldUnter(el) {
@@ -558,5 +555,5 @@
   }
   try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brueckeAnschliessen); else brueckeAnschliessen(); setTimeout(brueckeAnschliessen, 1500); } catch (e) {}
 
-  window.DpPilot = { mount: mount, f1: f1, suche: suche, klingtNachProblem: klingtNachProblem, norm: norm, TEXTE: TEXTE, oeffnen: oeffnen, aktiv: aktiv, alteHilfe: alteHilfe, VERSION: 'pilot-eins-1' };
+  window.DpPilot = { mount: mount, f1: f1, suche: suche, klingtNachProblem: klingtNachProblem, norm: norm, TEXTE: TEXTE, oeffnen: oeffnen, aktiv: aktiv, VERSION: 'pilotprod-2' };
 })();
