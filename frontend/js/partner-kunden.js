@@ -2147,7 +2147,7 @@
     try {
       if (window.DpDetailgrad && typeof DpDetailgrad.setzen === 'function' && !DpDetailgrad.setzen._dppk) {
         var s0 = DpDetailgrad.setzen;
-        DpDetailgrad.setzen = function (n) { var vv = S.kunde && S.kunde.verbunden; if (vv && vv.stufe && Number(n) > vv.stufe) { toast('Dein Partner hat die Stufe ' + (STUFEN[vv.stufe] || '') + ' gewählt.'); n = vv.stufe; } return s0.call(this, n); };
+        DpDetailgrad.setzen = function (n, opt) { var vv = S.kunde && S.kunde.verbunden; if (vv && vv.stufe && Number(n) > vv.stufe) { toast('Dein Partner hat die Stufe ' + (STUFEN[vv.stufe] || '') + ' gewählt.'); n = vv.stufe; } return s0.call(this, n, opt); };   /* mh-fuehrung-1 · opt (fluechtig, still) durchreichen: ohne opt wurde jedes flüchtige Setzen zur gespeicherten Einstellung (gemessen 04.12.2026, Merker 3 → 2) */
         DpDetailgrad.setzen._dppk = true;
       }
     } catch (e) {}
