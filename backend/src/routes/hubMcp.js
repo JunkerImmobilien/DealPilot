@@ -79,7 +79,16 @@ async function bearbeiten(req, res) {
   res.json(r);
 }
 
-router.post('/api/v1/hub/mcp', express.raw({ type: () => true, limit: '1mb' }), function (req, res) {
+/* v6080 · akquise_expose nimmt eine Datei als Base64 bis 20 MB (Rumpf bis 30 MB). Der Rumpf wird gelesen, BEVOR die Signatur
+   geprüft werden kann (sie gilt dem rohen Rumpf). Deshalb bekommt den großen Rahmen nur eine Anfrage mit gültig geformten Köpfen
+   im Zeitfenster und eingerichtetem Secret, alle anderen bleiben bei 1 MB. Die Signatur selbst prüft bearbeiten() wie bisher. */
+const ROH_KLEIN = express.raw({ type: () => true, limit: '1mb' }), ROH_GROSS = express.raw({ type: () => true, limit: '30mb' });
+function rumpfLesen(req, res, next) {
+  const zeit = String(req.get('x-dp-zeit') || ''), sig = String(req.get('x-dp-signatur') || '');
+  const passt = !!process.env.DP_HUB_SECRET && /^\d{9,11}$/.test(zeit) && Math.abs(Math.floor(Date.now() / 1000) - Number(zeit)) <= FENSTER_S && /^[0-9a-f]{64}$/i.test(sig);
+  return (passt ? ROH_GROSS : ROH_KLEIN)(req, res, next);
+}
+router.post('/api/v1/hub/mcp', rumpfLesen, function (req, res) {
   bearbeiten(req, res).catch(() => { if (!res.headersSent) res.status(500).json({ error: 'interner_fehler' }); });
 });
 router.all('/api/v1/hub/mcp', function (req, res) { res.set('Allow', 'POST').status(405).json({ error: 'Nur POST.' }); });
@@ -90,3 +99,4 @@ module.exports.signaturOk = signaturOk;
 module.exports.bearbeiten = bearbeiten;
 module.exports._setze = _setze;
 module.exports._taktLeeren = () => _takt.clear();
+module.exports.rumpfLesen = rumpfLesen;

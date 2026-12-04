@@ -75,6 +75,8 @@ const ARGS = {
   quickcheck_uebernehmen: [{ kaufpreis: 480000, nettokaltmiete_monat: 3150 }, { kaufpreis: 480001, nettokaltmiete_monat: 3150 }],
   quickcheck_zuordnen: [{ id: ID1, kaufpreis: 480000 }, { id: ID1, kaufpreis: 1 }],
   jahresabschluss_festschreiben: [{ id: ID1, jahr: 2025 }, { id: ID1, jahr: 2025, schritte: ['steuer'] }],   /* v6030 */
+  akquise_anlegen: [{ vorgang: 'bbbbbbbb-2222-4222-8222-222222222222' }, { vorgang: 'bbbbbbbb-2222-4222-8222-222222222222', ziel: ID1 }],   /* v6080 */
+  immometrica_uebernehmen: [{ suche_id: '110695', angebot_id: '501' }, { suche_id: '110695', angebot_id: '502' }],   /* v6080 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */
