@@ -79,6 +79,8 @@ const WANN = {
   /* v6020 · Stränge v5960 bis v5990 und marktmiete */
   marktmiete: ['bei der Marktmiete an einem Ort aus allen Quellen nebeneinander (amtlich, Bestand, Angebote, eigene Ist-Mieten), auch ohne eigenes Objekt dort',
     'für Mietspiegel, ortsübliche Vergleichsmiete, Mieterhöhung, Kappungsgrenze oder Mietpreisbremse (dann mietspiegel). Keine Websuche'],
+  miettabelle: ['bei „Tabelle der Mieten“, „amtliche Mieten nach Baujahr und Größe“, Vergleich mehrerer Baujahre, Größen oder Modernisierungsstufen an EINEM Ort, für einen Ort oder ein eigenes Objekt',
+    'für die Vergleichsmiete, Spanne und mögliche Miete EINER bestimmten Wohnung, Mieterhöhung, Kappung oder Bremse (dann mietspiegel) und für Angebotsmieten (marktmiete). Nie mietspiegel mehrfach je Baujahr oder Größe aufrufen'],   /* v6060 */
   mietspiegel: ['bei JEDER Frage nach Mietspiegel, ortsüblicher Vergleichsmiete, zulässiger Miethöhe, Mieterhöhung, Kappungsgrenze oder Mietpreisbremse, für einen Ort oder ein eigenes Objekt',
     'für die Marktmiete aus Angeboten und Bestand nebeneinander (marktmiete) oder das Mietpotenzial aller Objekte (portfolio_potenzial). Nie Websuche oder eigene Schätzung'],
   integrationen_status: ['bei „welche Integrationen habe ich?“, „ist ViVi verbunden?“ und zur Kontrolle nach dem Einrichten',

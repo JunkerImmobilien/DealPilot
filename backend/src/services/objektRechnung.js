@@ -337,17 +337,24 @@ function bewerten(r, score, opt) {
   return {
     H: H,
     stufensatz: H ? rk.heuristikTeil('stufensatz', rk.stufe(score).farbe) : undefined,
-    ampel: K ? rk.heuristikTeil('kennzahlenAmpel',
+    /* v6060 · am_ziel heisst im Kern „gemessen am Ziel der Lageklasse“, nicht „erreicht“. Im Claude-Test 04.12.2026 las der
+       Connector 6,73 % gegen 7,0 % mit am_ziel true als erreicht. ziel_erreicht sagt es ausdruecklich (nur hier, der Kern bleibt). */
+    ampel: K ? _zielErreicht(rk.heuristikTeil('kennzahlenAmpel',
       { bmr: K.bmy, nmr: K.nmy, ekr: K.ekr, cfMon: K.cf_m,
         dscr: K.dscr, ltv: K.ltv, bewirtPctNkm: bwkQuote || 0,
         zielBmr: opt.zielBmr == null ? null : opt.zielBmr, lageklasse: r.lageklasse }, na,
-      opt.schwellen || {}) : undefined,
+      opt.schwellen || {}), K.bmy, opt.zielBmr) : undefined,
     kategorien: K ? rk.heuristikTeil('kategorien',
       { bmr: K.bmy, nmr: K.nmy, ekr: K.ekr, cfMon: K.cf_m,
         dscr: K.dscr, ltv: K.ltv, bewirtPctNkm: bwkQuote || 0,
         kp: r.kp, wp: r.wp },
       opt.teilnoten || null, na) : undefined
   };
+}
+
+function _zielErreicht(ampel, bmy, ziel) {
+  if (!Array.isArray(ampel) || !(ziel > 0) || !Number.isFinite(bmy)) return ampel;
+  return ampel.map((x) => (x && x.am_ziel ? Object.assign({}, x, { ziel_erreicht: bmy >= ziel - 1e-9, ziel_pct: ziel }) : x));
 }
 
 module.exports = { rechnen, bewerten, wertangabe, zielBmrAusProfil, z, dez, KNK_POSTEN };

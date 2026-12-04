@@ -160,7 +160,7 @@ function _mietspiegelKopf(s) {
   const gesperrtWerte = !!s.werte_gesperrt;
   const einzel = !!s.werte_einzelwert;
   const k = { vorhanden: s.gefunden === true && (s.art === 'qualifiziert' || s.art === 'einfach'),
-    gemeinde: s.gemeinde || null, land: s.land || null, ags: s.ags || null,
+    gemeinde: s.gemeinde || (s.naeherung && s.naeherung.gemeinde) || (s.werte && s.werte.gemeinde) || null, land: s.land || null, ags: s.ags || null,
     art: s.art || null, art_text: s.art === 'qualifiziert' ? 'qualifizierter Mietspiegel (§ 558d BGB)' : s.art === 'einfach' ? 'einfacher Mietspiegel (§ 558c BGB)'
       : s.art === 'keiner' ? 'die Gemeinde hat keinen Mietspiegel' : s.art === 'unklar' ? 'nicht belegt, ob es einen Mietspiegel gibt' : 'kein Mietspiegel bekannt',
     stand: _datum(s.stand), erhebungsstichtag: _datum(s.erhebungsstichtag), gueltig_ab: _datum(s.gueltig_ab), gueltig_bis: _datum(s.gueltig_bis),
@@ -398,4 +398,4 @@ const WERKZEUGE = [
       additionalProperties: false } }
 ];
 
-module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, _wohnung, _mietspiegelKopf, _md, BEGRIFFE };
+module.exports = { WERKZEUGE, mietspiegel, _merkmalPaare, _wohnung, _mietspiegelKopf, _md, BEGRIFFE, _ags, _objekt, _zahl };   /* v6060 · _ags/_objekt auch fuer mcp/miettabelle.js */
