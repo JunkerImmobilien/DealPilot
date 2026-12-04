@@ -90,7 +90,8 @@ async function _konto(k, mitHub) {
 
 async function liste(k) {
   const ko = await _konto(k, !!k.mitHub);
-  const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return f && rechte.darf(w.name, f.stufe, ko.dp); })
+  /* v6180 · hub_linien/hub_linien_setzen nicht im Hub-Kanal: der Hub liest seine Linien über GET /hub/konto, er soll sie sich nicht selbst abwählen */
+  const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return f && rechte.darf(w.name, f.stufe, ko.dp) && !(k.quelle === 'hub' && hub.EIGENE_MIT_VORSILBE[w.name]); })
     .map((w) => Object.assign({}, w, { _meta: Object.assign({}, w._meta || {}, _meta(w, (werkzeuge.finde(w.name) || {}).stufe)) }));
   const hubW = k.mitHub ? hub.fuerListe(ko.hub).map((w) => Object.assign(w, { _meta: { stufe: w.annotations.readOnlyHint ? 'lesen' : 'schreiben',
     kostet_kontingent: false, bestaetigung_noetig: !w.annotations.readOnlyHint, unterlagen_inhalt: false, hub: true } })) : [];
@@ -159,7 +160,7 @@ async function aufruf(k, name, argumente) {
   if (!rt.ok) { prot(false); return _antwort({ ok: false, nicht_ausgefuehrt: true, hinweis: rt.text }, true); }
   const args = Object.assign({}, rt.args);
   if (hub.istHub(name)) return _hubAufruf(k, name, args, t0);
-  const w = werkzeuge.finde(name);
+  const w = k.quelle === 'hub' && hub.EIGENE_MIT_VORSILBE[name] ? null : werkzeuge.finde(name);   /* v6180 */
   if (!w) { prot(false); return _antwort({ ok: false, nicht_ausgefuehrt: true, hinweis: 'Unbekanntes Werkzeug: ' + name.slice(0, 80) }, true); }
   const ko = await _konto(k, false);
   if (!rechte.darf(name, w.stufe, ko.dp)) { prot(false); return _antwort({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'paket', hinweis: rechte.TEXT_GESPERRT }, true); }

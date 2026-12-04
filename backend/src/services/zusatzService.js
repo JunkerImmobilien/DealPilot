@@ -64,8 +64,51 @@ async function flowLinienHerkunft(userId, plan) {
     if (z && z.aktiv) ausZusatz = linienSaeubern(z.linien);
   } catch (e) { ausZusatz = []; }   /* ohne Migration 098: nur der Plan */
   const alle = new Set(ausPlan.concat(ausZusatz));
-  return { linien: FLOW_LINIEN.filter((x) => alle.has(x)), plan: linienSaeubern(ausPlan), zusatz: ausZusatz,
-    plan_id: (p && p.plan_id) || null, testphase: !!(p && p.trial) };
+  /* v6180 · Paket = Plan ∪ Zusatz (das, was DealPilot freigibt). Der Kunde kann daraus Linien ABWÄHLEN (hub_linien_setzen im
+     Connector, user_settings 'flow_linien_abwahl'), nie eine dazunehmen: wirksam = Paket ohne Abwahl. */
+  const paket = FLOW_LINIEN.filter((x) => alle.has(x));
+  let abgewaehlt = [];
+  try { abgewaehlt = (await abwahlLesen(userId)).abgewaehlt.filter((x) => paket.indexOf(x) >= 0); } catch (e) { abgewaehlt = []; }
+  return { linien: paket.filter((x) => abgewaehlt.indexOf(x) < 0), paket: paket, abgewaehlt: abgewaehlt,
+    plan: linienSaeubern(ausPlan), zusatz: ausZusatz, plan_id: (p && p.plan_id) || null, testphase: !!(p && p.trial) };
+}
+
+/* ── v6180 · Abwahl durch den Kunden ─────────────────────────────────────────
+   Gespeichert in user_settings (Schlüssel flow_linien_abwahl), damit keine Migration nötig ist. Die Abwahl kann eine Linie nur
+   WEGNEHMEN: wer den Schlüssel selbst über PUT /user-settings beschreibt, bekommt höchstens weniger Linien, nie mehr als das Paket. */
+const ABWAHL = 'flow_linien_abwahl';
+async function abwahlLesen(userId) {
+  const r = await query('SELECT wert FROM user_settings WHERE user_id=$1 AND schluessel=$2', [userId, ABWAHL]);
+  let w = r && r.rows && r.rows[0] ? r.rows[0].wert : null;
+  if (typeof w === 'string') { try { w = JSON.parse(w); } catch (e) { w = null; } }
+  return { abgewaehlt: linienSaeubern(w && w.abgewaehlt), am: (w && w.am) || null, quelle: (w && w.quelle) || null };
+}
+async function abwahlSchreiben(userId, abgewaehlt, quelle) {
+  const w = { abgewaehlt: linienSaeubern(abgewaehlt), am: new Date().toISOString(), quelle: String(quelle || 'kunde').slice(0, 40) };
+  await query("INSERT INTO user_settings (user_id, schluessel, wert, updated_at) VALUES ($1, $2, $3::jsonb, NOW()) "
+    + 'ON CONFLICT (user_id, schluessel) DO UPDATE SET wert = $3::jsonb, updated_at = NOW()', [userId, ABWAHL, JSON.stringify(w)]);
+  return w;
+}
+/** Prüft einen Wunsch des Kunden gegen sein Paket. → { ok, linien, abgewaehlt, nicht_im_paket, unbekannt, grund } (schreibt nie) */
+function linienWunschPruefen(paket, wunschRoh) {
+  const roh = Array.isArray(wunschRoh) ? wunschRoh.map((x) => String(x || '').trim().toLowerCase()) : [];
+  const unbekannt = roh.filter((x) => FLOW_LINIEN.indexOf(x) < 0);
+  const wunsch = linienSaeubern(roh);
+  const p = linienSaeubern(paket);
+  const nichtImPaket = wunsch.filter((x) => p.indexOf(x) < 0);
+  if (unbekannt.length) return { ok: false, grund: 'unbekannt', unbekannt: unbekannt, linien: wunsch };
+  if (nichtImPaket.length) return { ok: false, grund: 'nicht_im_paket', nicht_im_paket: nichtImPaket, linien: wunsch };
+  if (!wunsch.length) return { ok: false, grund: 'leer', linien: [] };
+  return { ok: true, linien: wunsch, abgewaehlt: p.filter((x) => wunsch.indexOf(x) < 0) };
+}
+/** Admin hat Linien ausdrücklich gesetzt: diese Linien aus der Abwahl des Kunden nehmen (sonst wirkt die Freischaltung nicht). */
+async function abwahlAufheben(userId, linien) {
+  const a = await abwahlLesen(userId);
+  const l = linienSaeubern(linien);
+  const rest = a.abgewaehlt.filter((x) => l.indexOf(x) < 0);
+  if (rest.length === a.abgewaehlt.length) return { geaendert: false, abgewaehlt: a.abgewaehlt };
+  await abwahlSchreiben(userId, rest, 'admin');
+  return { geaendert: true, abgewaehlt: rest, aufgehoben: a.abgewaehlt.filter((x) => l.indexOf(x) >= 0) };
 }
 
 /* Aufrufe im laufenden Kalendermonat (Europe/Berlin), je Kern. */
@@ -159,4 +202,5 @@ async function setzen(userId, zusatz, werte, von) {
 }
 
 module.exports = { RECHENKERNE, PARTNER, FLOW, GUTACHTER, VORSCHAU, FLOW_LINIEN, BEKANNT, holen, monatsZaehlung, darfRechnen, aufrufZaehlen, setzen,
-  flowLinien, flowLinienHerkunft, linienSaeubern };   /* v3289 */
+  flowLinien, flowLinienHerkunft, linienSaeubern,   /* v3289 */
+  ABWAHL, abwahlLesen, abwahlSchreiben, linienWunschPruefen, abwahlAufheben };   /* v6180 */

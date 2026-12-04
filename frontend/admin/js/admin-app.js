@@ -1130,6 +1130,7 @@
       + '<br>Wirksam: <b>' + escapeHtml(nennen(h && h.linien)) + '</b>'
       + ' · aus dem Plan' + (h && h.plan_id ? ' (' + escapeHtml(h.plan_id) + ')' : '') + ': ' + escapeHtml(nennen(h && h.plan))
       + ' · aus dem Zusatz: ' + escapeHtml(nennen(h && h.zusatz))
+      + (h && h.abgewaehlt && h.abgewaehlt.length ? ' · vom Kunden abgewählt: ' + escapeHtml(nennen(h.abgewaehlt)) : '')   /* v6180 */
       + (h && h.testphase ? ' · <span style="color:var(--text-muted)">Testphase</span>' : '')
       + (z && z.updated_at ? '<br><span style="color:var(--text-muted)">geändert ' + fmtDate(z.updated_at)
         + (z.geaendert_von ? ' von ' + escapeHtml(z.geaendert_von) : '') + '</span>' : '');

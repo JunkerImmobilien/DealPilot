@@ -768,6 +768,7 @@ require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Su
 require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
 require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
 require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
+require('./mcp/linien').registrieren(EIGENE);   /* v6180 · Linien des Hubs lesen und abwählen (services/mcp/linien.js) */
 
 function _schema(w) {
   const p = JSON.parse(JSON.stringify(w.parameter || { type: 'object', properties: {} }));
