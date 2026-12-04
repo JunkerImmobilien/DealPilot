@@ -38,7 +38,7 @@ const STATUS = ['treffer', 'angeschrieben', 'expose_erhalten', 'geprueft', 'ents
 const STATUS_WORT = { treffer: 'Treffer', angeschrieben: 'Angeschrieben', expose_erhalten: 'Exposé erhalten', geprueft: 'Geprüft', entschieden: 'Entschieden' };
 const NAECHSTER = {
   treffer: 'Anbieter anschreiben und ein Exposé anfordern',
-  angeschrieben: 'Auf das Exposé warten. Kommt es im Postfach an, ordnet akquise_expose es diesem Fall zu',
+  angeschrieben: 'Auf das Exposé warten. Kommt es im Postfach an, ordnet DealPilot es diesem Fall zu',
   expose_erhalten: 'Fehlende Angaben ergänzen, dann rechnet der Quick-Check',
   geprueft: 'Wie weiter? Als Objekt anlegen oder verwerfen',
   entschieden: null
@@ -237,7 +237,7 @@ async function akquise_pipeline(ctx, a) {
   return { ok: true, art: 'pipeline', version: 'v6150', ansicht: 'board', anzahl: zeilen.length, offen: offen, weitere: r.rows.length > max || undefined,
     spalten: spalten, aufgaben_im_hub: hub,
     hinweis: (zeilen.length ? 'Akquise-Fälle nach Status. ' : 'Noch keine Akquise-Fälle. Sie entstehen aus dem ImmoMetrica-Wächter (immometrica_regel_setzen), aus Exposés (akquise_expose) oder von Hand (akquise_fall_anlegen). ')
-      + 'Je offenem Fall steht der nächste Schritt dabei. ' + (hub ? 'Aufgaben legt DealPilot im verknüpften Hub an (ref = pipeline_id).' : 'Ohne verknüpften Hub ist der offene Fall selbst die Aufgabe.')
+      + 'Je offenem Fall steht der nächste Schritt dabei. ' + (hub ? 'Aufgaben legt DealPilot im verknüpften Hub an.' : 'Ohne verknüpften Hub ist der offene Fall selbst die Aufgabe.')
       + ' Statuswechsel nur über akquise_status_setzen bzw. akquise_verwerfen nach dem Ja des Nutzers.' };
 }
 

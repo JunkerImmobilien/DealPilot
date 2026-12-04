@@ -28,7 +28,7 @@ const STANDARD = {
   get markt() { return require('../telegramMarktService'); },
   get qc() { return require('./quickcheck'); },
   freiAus: (a) => require('../agentWerkzeuge')._freiAus(a),
-  feldWort: (k) => { try { const f = require('../fuehrungService').feld(k); return f ? (f.label || f.wort || f.name || k) : k; } catch (e) { return k; } },
+  feldWort: (k) => { try { const f = require('../fuehrungService').feld(k); return f ? _entity(f.label || f.wort || f.name || k) : k; } catch (e) { return k; } },
   jetzt: () => Date.now()
 };
 let _deps = null;
@@ -229,6 +229,8 @@ async function ablage_datei_oeffnen(ctx, a) {
 }
 
 /* ══ E · Aus Unterlagen übernommen ════════════════════════════════════════ */
+const GESCHAETZT = /gesch(ä|ae)tzt|angesetzt|pauschal|Einstellungen|angenommen|Vorbelegung|Standardwert/i;
+function _entity(t) { return String(t).replace(/&sup2;/g, '²').replace(/&sup3;/g, '³').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ''); }
 function _datum(t) { try { return t ? new Date(t).toISOString().slice(0, 10) : null; } catch (e) { return null; } }
 async function ausUnterlagen(userId, objektId) {
   if (!UUID.test(String(objektId || ''))) return null;
@@ -249,7 +251,7 @@ async function ausUnterlagen(userId, objektId) {
       });
     });
   } catch (e) { /* ohne Tabelle keine Zeilen */ }
-  let einheiten = null;
+  let einheiten = null, geschaetzt = 0;
   try {
     const o = await d.query('SELECT data, updated_at FROM objects WHERE id = $1 AND user_id = $2', [objektId, userId]);
     if (o.rowCount) {
@@ -259,6 +261,8 @@ async function ausUnterlagen(userId, objektId) {
         Object.keys(hk).forEach((k) => {
           if (gesehen.has(k) || k.charAt(0) === '_') return;
           const t = String(hk[k] == null ? '' : hk[k]).slice(0, 160); if (!t) return;
+          /* geschätzte, angesetzte und vorbelegte Werte kommen NICHT aus Unterlagen (wie dp-dokumente.js bewirtschaftungDetail) */
+          if (GESCHAETZT.test(t)) { geschaetzt++; return; }
           gesehen.add(k);
           zeilen.push({ feld: k, wort: d.feldWort(k), wert: data[k] != null ? data[k] : null, quelle: t, datum: null, weg: 'Herkunftsvermerk am Objekt (App, Sprach- oder Dokumentimport)' });
         });
@@ -269,8 +273,8 @@ async function ausUnterlagen(userId, objektId) {
         mit_mietvertrag: E.filter((x) => x.mv_beginn || x.mv_art).length, hinweis: 'Mieterliste je Einheit: einheiten_lesen.' };
     }
   } catch (e) { /* weiter */ }
-  if (!zeilen.length && !einheiten) return { anzahl: 0, felder: [], hinweis: 'Für dieses Objekt sind keine Felder aus Unterlagen vermerkt. Unterlagen einlesen: unterlagen_hochladen.' };
-  return { anzahl: zeilen.length, felder: zeilen.slice(0, 80), einheiten: einheiten || undefined,
+  if (!zeilen.length && !einheiten) return geschaetzt ? { anzahl: 0, felder: [], geschaetzt_nicht_aufgefuehrt: geschaetzt, hinweis: 'Für dieses Objekt sind keine Felder aus Unterlagen vermerkt. ' + geschaetzt + ' Werte sind geschätzt oder vorbelegt und deshalb nicht aufgeführt.' } : { anzahl: 0, felder: [], hinweis: 'Für dieses Objekt sind keine Felder aus Unterlagen vermerkt. Unterlagen einlesen: unterlagen_hochladen.' };
+  return { anzahl: zeilen.length, felder: zeilen.slice(0, 80), einheiten: einheiten || undefined, geschaetzt_nicht_aufgefuehrt: geschaetzt || undefined,
     hinweis: 'Felder, die aus Unterlagen übernommen wurden, mit Datei und Seite, soweit vermerkt. Felder ohne Vermerk hat der Nutzer selbst eingetragen oder die App berechnet.' };
 }
 /** Felder eines Akquise-Vorgangs (Exposé), noch ohne Objekt */

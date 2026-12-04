@@ -304,7 +304,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   /* v6150 · Aus Unterlagen übernommen (services/mcp/steuerung.js ausUnterlagen bzw. ausExpose) */
   function unterlagenHtml(u) {
     if (!u || !u.felder || !u.felder.length) return u && u.einheiten ? '<div class="karte"><h2>Aus Unterlagen übernommen</h2><div class="hinweis">Mieterliste: ' + esc(u.einheiten.anzahl) + ' Einheiten, ' + esc(u.einheiten.mit_miete) + ' mit Miete.</div></div>' : '';
-    return '<div class="karte unterl" style="grid-column:1 / -1"><h2>Aus Unterlagen übernommen <span class="mono" style="font-size:12px">' + esc(u.anzahl) + ' Felder</span></h2><div class="tabwrap"><table><tr><th>Feld</th><th>Wert</th><th>Quelle</th><th class="z">Datum</th></tr>'
+    return '<div class="karte unterl" style="grid-column:1 / -1"><div class="lab">' + esc(u.anzahl) + ' Felder aus Unterlagen' + (u.geschaetzt_nicht_aufgefuehrt ? ', ' + esc(u.geschaetzt_nicht_aufgefuehrt) + ' geschätzte Werte nicht aufgeführt' : '') + '</div><div class="tabwrap"><table><tr><th>Feld</th><th>Wert</th><th>Quelle</th><th class="z">Datum</th></tr>'
       + u.felder.map(function (f) { return '<tr><td>' + esc(f.wort || f.feld) + '</td><td class="mono">' + esc(f.wert == null ? '' : f.wert) + '</td><td>' + esc(f.datei ? f.datei + (f.seite ? ', Seite ' + f.seite : '') : (f.quelle || f.weg || '')) + '</td><td class="z mono">' + esc(f.datum ? f.datum.split('-').reverse().join('.') : '') + '</td></tr>'; }).join('')
       + '</table></div>' + (u.einheiten ? '<div class="hinweis">Mieterliste: ' + esc(u.einheiten.anzahl) + ' Einheiten, ' + esc(u.einheiten.mit_miete) + ' mit Miete, ' + esc(u.einheiten.mit_mietvertrag) + ' mit Mietvertragsdaten.</div>' : '')
       + '<div class="hinweis">' + esc(u.hinweis || '') + '</div></div>';
@@ -426,6 +426,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function zusammensetzung(sc) {
     if (istInvestor(sc)) {
       var z = zwei(sc); if (!z) return '';
+      if (z.investment && z.investment.gruppen) return dpzHtml(z);   /* v6150 · wie Reiter Bewertung der App (dpsh-score-hero.js zweiAnsichtHtml) */
       var leiste = function (t) { return '<div class="anteil">' + (t.gruppen || []).map(function (g, i) { return '<span title="' + esc(g.name + ' ' + g.anteil_pct + ' %') + '" style="width:' + (zahl(g.anteil_pct) || 0) + '%;background:' + ANTEIL_F[i % ANTEIL_F.length] + '"></span>'; }).join('') + '</div>'
         + '<div class="leg">' + (t.gruppen || []).map(function (g, i) { return '<span><i style="background:' + ANTEIL_F[i % ANTEIL_F.length] + '"></i>' + esc(g.name + ' ' + String(g.anteil_pct).replace('.', ',') + ' %') + '</span>'; }).join('') + '</div>'; };
       var teil = function (titel, t) { return '<div class="karte"><div style="display:flex;justify-content:space-between;gap:8px"><h2>' + esc(titel) + '</h2><span class="mono"><b>' + esc(t.punkte) + '</b> · ' + esc(String(t.anteil_pct).replace('.', ',')) + ' % der Gesamtwertung</span></div>'

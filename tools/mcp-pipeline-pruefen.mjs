@@ -298,7 +298,7 @@ const ohneStrich = (t) => !/[–;]/.test(String(t || ''));
   S._setzeDeps({ query: async (sql, w) => {
     if (/FROM mcp_einlesen WHERE user_id = \$1 AND uebernommen_objekt/.test(sql)) return { rowCount: 1, rows: [{ id: 'v1', uebernommen_am: '2026-12-04T10:00:00Z', ergebnis: { uebernommen: { kp: '245000', baujahr: '1985' },
       felder: [{ feld: 'kp', wort: 'Kaufpreis', werte: [{ wert: '245000', anzeige: '245.000 €', datei: 'Expose.pdf', seite: 1 }] }, { feld: 'baujahr', wort: 'Baujahr', werte: [{ wert: '1985', anzeige: '1985', datei: 'Expose.pdf', seite: 2 }] }] } }] };
-    if (/SELECT data, updated_at FROM objects/.test(sql)) return { rowCount: 1, rows: [{ data: { _dp_herkunft: JSON.stringify({ hg_nul: 'Hausgeldabrechnung 2025, Seite 3', kp: 'anders' }), hg_nul: '1200', _mfh: { einheiten: [{ ist: '600', mv_beginn: '2020-01-01' }, { ist: '' }] } } }] };
+    if (/SELECT data, updated_at FROM objects/.test(sql)) return { rowCount: 1, rows: [{ data: { _dp_herkunft: JSON.stringify({ hg_nul: 'Hausgeldabrechnung 2025, Seite 3', kp: 'anders', wfl: 'geschaetzt (Demo-Vorbelegung v1854)' }), hg_nul: '1200', _mfh: { einheiten: [{ ist: '600', mv_beginn: '2020-01-01' }, { ist: '' }] } } }] };
     return { rows: [], rowCount: 0 };
   }, ablage: () => ({ liste: async (uid) => (uid === U1 ? [{ id: DID, name: 'Expose.pdf', ordner: 'Akquise', mime: 'application/pdf', groesse: 204800 }] : []) }),
   appLink: (c, w) => 'https://app.staging.dealpilot.immo/?' + new URLSearchParams(Object.assign({}, w, { konto: 'abc123abc123' })), feldWort: (k) => k });
@@ -310,6 +310,7 @@ const ohneStrich = (t) => !/[–;]/.test(String(t || ''));
   const u = await S.ausUnterlagen(U1, OBJ);
   ok(u.anzahl === 3 && u.felder[0].datei === 'Expose.pdf' && u.felder[0].seite === 1 && u.felder[0].datum === '2026-12-04' && u.felder.find((f) => f.feld === 'hg_nul').quelle === 'Hausgeldabrechnung 2025, Seite 3',
     'Aus Unterlagen: Feld, Wert, Datei, Seite, Datum, dazu Herkunftsvermerk am Objekt (übernommener Wert gewinnt)');
+  ok(u.geschaetzt_nicht_aufgefuehrt === 1 && !u.felder.some((f) => f.feld === 'wfl'), 'geschätzte bzw. vorbelegte Werte stehen nicht unter Aus Unterlagen (gemessen am Demo-Konto: 19 Vorbelegungen)');
   ok(u.einheiten && u.einheiten.anzahl === 2 && u.einheiten.mit_miete === 1 && u.einheiten.mit_mietvertrag === 1, 'Mieterliste: 2 Einheiten, 1 mit Miete, 1 mit Mietvertrag');
   const sb = V.antwort('objekt_steckbrief', { ok: false, hinweis: 'x' }, {});
   ok(sb, 'Antwort ohne Steckbrief bleibt heil');
