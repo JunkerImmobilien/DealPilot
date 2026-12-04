@@ -39,7 +39,7 @@
 (function (global) {
   'use strict';
   if (global.DpErhoehungen) return;
-  var VERSION = 'mh-fuehrung-1';
+  var VERSION = 'mh-fuehrung-1a';
   var ARTEN = [['558', 'Erhöhung auf die Vergleichsmiete (§ 558 BGB)'], ['559', 'Modernisierungsumlage (§ 559 BGB)'], ['staffel', 'Staffelmiete'],
     ['index', 'Indexmiete'], ['neuvermietung', 'Neuvermietung'], ['sonstig', 'sonstige Änderung']];
   var SPERRE_ARTEN = { '558': 1, staffel: 1, index: 1 };
@@ -259,7 +259,7 @@
       + '<label>Beleg oder Notiz (freiwillig)<input data-erh-feld="beleg" value="' + esc(w.beleg || '') + '" placeholder="z. B. Schreiben vom 12.03."></label>'
       + '</div><button type="button" class="btn btn-sm" data-erh-neu="1" style="margin-top:6px">Übernehmen</button> '
       + '<button type="button" class="btn btn-outline btn-sm" data-erh-verwerfen="1" style="margin-top:6px">Verwerfen</button><div class="dp-erh-fehler" data-erh-fehler="1"></div>'
-      + '<small>' + (en.mfh ? 'Übernehmen trägt die Erhöhung bei dieser Wohnung ein. Gespeichert wird sie mit „Übernehmen“ unten im Fenster Einheiten. ' : 'Übernehmen speichert die Erhöhung im Objekt. ')
+      + '<small>' + (en.mfh ? 'Übernehmen trägt die Erhöhung bei dieser Wohnung ein. Gespeichert wird sie mit „Fertig“ und danach „Speichern“ im Fenster Einheiten. ' : 'Übernehmen speichert die Erhöhung im Objekt. ')
       + 'Ein Hinweis aus deinen Angaben, keine Rechtsberatung.</small></div>';
   }
   /* Entwurf je Ziel: 'objekt' oder { einheit: nr }. Liegt nur im Speicher dieser Seite, ein Objektwechsel räumt ihn weg. */
