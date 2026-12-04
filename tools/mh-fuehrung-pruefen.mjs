@@ -91,6 +91,11 @@ for (const art of ['ETW', 'EFH']) for (const [stufe, name] of [[3, 'Experte'], [
     ok(w.gesetzt == null, `Z MFH ${name}: das Fenster Einheiten hängt nicht am Detailgrad`);
   }
 }
+{ /* mh-fuehrung-1a: Wohnung mit Luft HEUTE, auch wenn die erste keine hat (gemessen Musterpark 21: Whg. 1 geöffnet, Luft in 2 und 6) */
+  const einheiten = [{ nr: '1', ist: '720', wfl: '80', erhoehungen: [] }, { nr: '2', ist: '720', wfl: '80', erhoehungen: [] }, { nr: '3', ist: '600', wfl: '80', erhoehungen: [], mv_beginn: '2018-01-01' }];
+  const w = welt({ mfh: true, art: 'MFH', einheiten }); w.ctx.DpJahresabgleich.zuMiete('mh'); w.lauf();
+  ok(w.ctx._geoeffnet === 2 && /Wohnung 3/.test(w.el['mfh-we-erh-liste'].innerHTML), `Z MFH: Wohnung 3 (einzige mit Luft) geöffnet (${w.ctx._geoeffnet})`);
+}
 { /* 'erh': dieselbe Führung ohne Vorbelegung */
   const w = welt({ art: 'ETW' }); w.ctx.DpJahresabgleich.zuMiete('erh'); w.lauf();
   const h = w.el['mv-erh-host'].innerHTML;

@@ -298,7 +298,7 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
   for (const k of ['miete', 'wert', 'haus', 'steuer']) for (const st of ['ok', 'offen']) for (const weg of [true, false]) texte += J5.aufgabe(k, { jahr: 2025, status: 'geplant' }, Object.assign({}, s1, { [k]: st }), weg).t + '\n';
   ok(!/[–—;]/.test(texte), 'A Kundentext des Ablaufs ohne Gedankenstrich und Semikolon');
   const js = lies('frontend/js/jahresabgleich.js');
-  ok(/function warteSichtbar\(/.test(js) && /a === 'miete'\) \{ zuMiete\('erh'\)/.test(js) && /entwurfSetzen\(/.test(js) && /var iW = wohnungMitLuft\(\)/.test(js) && /einheitOeffnen\(iW\)/.test(js), 'A Mieterhöhung eintragen: wartet auf das Ziel, zeigt die Eingabe als Entwurf (mh-fuehrung-1), MFH öffnet die Wohnung');
+  ok(/function warteSichtbar\(/.test(js) && /a === 'miete'\) \{ zuMiete\('erh'\)/.test(js) && /entwurfSetzen\(/.test(js) && /var iW = ziel === 'mh' \? wohnungMitLuftHeute\(\) : wohnungMitLuft\(\)/.test(js) && /einheitOeffnen\(iW\)/.test(js), 'A Mieterhöhung eintragen: wartet auf das Ziel, zeigt die Eingabe als Entwurf (mh-fuehrung-1), MFH öffnet die Wohnung');
   ok(!/data-ja-aktion="festhalten"/.test(js) && !/festhalten<\/button>/.test(js) && /von selbst/.test(js), 'A v4500 Knopf „Kennzahlen JJJJ jetzt sichern“ entfällt (tat nur, was jedes Speichern tut), der Fußsatz sagt es');
   /* Grafik: Karten je Kennzahl, Kopf mit Ist, Plan und Abstand in Worten */
   const sp = G5.ausAlt({ jahre: [{ jahr: 2024, miete_plan: 6000, miete_ist: 6200, cf_plan: -1000, cf_ist: null }, { jahr: 2025, miete_plan: 6240, miete_ist: 6770, cf_plan: -2000, cf_ist: -1500 }], heute: 2026, gewaehlt: 2025, karten: true });
