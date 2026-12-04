@@ -174,13 +174,31 @@ function _hubErgebnis(r) {
   try { const t = (r.content || []).find((c) => c && c.type === 'text'); return t ? JSON.parse(t.text) : null; } catch (e) { return null; }
 }
 /**
- * Aufgabe zum Fall: im Hub (aufgabe_anlegen { titel, faellig?, notiz?, link?, ref }) oder als offener Fall in DealPilot.
- * → { ort: 'hub'|'dealpilot', id?, titel, fehler? }
+ * v6150b · Hub 0.43.0: Was der Hub beim Abhaken an akquise_status_setzen schickt. Der Hub rät nie, er sendet genau diesen Wert.
+ * Nur gültige Status (entschieden nur mit entscheidung verwerfen, anlegen braucht ein Objekt und kommt deshalb nie vom Abhaken).
+ * Kein Wert = Feld weglassen (der Hub setzt beim Abhaken dann keinen Status).
+ */
+const BEI_ERLEDIGT = {
+  anschreiben: { status_bei_erledigt: 'angeschrieben' },   /* „Anbieter anschreiben: …“ */
+  angaben: null,                                           /* „Exposé prüfen: Angaben ergänzen für …“: der Fall rückt erst mit den Angaben vor (akquise_expose bzw. quickcheck_auswertung) */
+  wie_weiter: null                                         /* „Wie weiter mit …?“: anlegen oder verwerfen trifft Marcel bewusst (akquise_anlegen bzw. akquise_verwerfen), das Abhaken allein ist keine Entscheidung */
+};
+function _beiErledigt(a) {
+  const aus = {};
+  if (a && STATUS.indexOf(a.status_bei_erledigt) >= 0 && a.status_bei_erledigt !== 'treffer') aus.status_bei_erledigt = a.status_bei_erledigt;
+  if (a && a.entscheidung_bei_erledigt === 'verwerfen' && aus.status_bei_erledigt === 'entschieden') aus.entscheidung_bei_erledigt = 'verwerfen';
+  if (aus.status_bei_erledigt === 'entschieden' && !aus.entscheidung_bei_erledigt) delete aus.status_bei_erledigt;
+  return aus;
+}
+/**
+ * Aufgabe zum Fall: im Hub (aufgabe_anlegen { titel, faellig?, notiz?, link?, ref, status_bei_erledigt?, entscheidung_bei_erledigt? }) oder
+ * als offener Fall in DealPilot. → { ort: 'hub'|'dealpilot', id?, titel, status_bei_erledigt?, fehler? }
  */
 async function aufgabe(userId, zeile, a) {
   const titel = _t(a.titel, 140), notiz = _t(a.notiz, 1800);
+  const be = _beiErledigt(a);
   if (await hubKann(userId, 'aufgabe_anlegen')) {
-    const args = { titel: titel, ref: zeile.id };
+    const args = Object.assign({ titel: titel, ref: zeile.id }, be);
     if (notiz) args.notiz = notiz;
     if (a.link) args.link = String(a.link).slice(0, 1000);
     if (a.faellig) args.faellig = a.faellig;
@@ -190,7 +208,7 @@ async function aufgabe(userId, zeile, a) {
     const id = sc && sc.aufgabe && sc.aufgabe.id != null ? String(sc.aufgabe.id).slice(0, 80) : null;
     if (id) {
       await aendern(userId, zeile.id, { hub_aufgabe_id: id }, _ereignis('aufgabe', 'Aufgabe im Hub angelegt: ' + titel));
-      return { ort: 'hub', id: id, titel: titel };
+      return Object.assign({ ort: 'hub', id: id, titel: titel }, be);
     }
     /* Hub-Fehler: nicht still, die Aufgabe bleibt in DealPilot */
     await aendern(userId, zeile.id, { daten: { aufgabe: { titel: titel, am: new Date(deps().jetzt()).toISOString() } } },
@@ -200,12 +218,16 @@ async function aufgabe(userId, zeile, a) {
   await aendern(userId, zeile.id, { daten: { aufgabe: { titel: titel, am: new Date(deps().jetzt()).toISOString() } } }, _ereignis('aufgabe', 'Aufgabe in DealPilot: ' + titel));
   return { ort: 'dealpilot', titel: titel };
 }
-/** Mail-Entwurf im Hub (mail_entwerfen { an, betreff, text }). Nur mit Empfänger, nur Entwurf, gesendet wird im Hub nach dem Ja. */
+/**
+ * Mail-Entwurf im Hub (mail_entwerfen { an, betreff, text, ref }). Nur mit Empfänger, nur Entwurf, gesendet wird im Hub nach dem Ja.
+ * v6150b · ref = pipeline_id (Hub 0.43.0): ein späteres Exposé ordnet der Hub über ref der letzten ausgehenden Mail an diese Adresse zu
+ * und schickt pipeline_id und absender an akquise_expose.
+ */
 async function mailEntwurf(userId, zeile, m) {
   if (!m || !m.an || !m.text) return null;
   if (!(await hubKann(userId, 'mail_entwerfen'))) return null;
   let r = null;
-  try { r = await deps().hub().aufrufen(userId, 'mail_entwerfen', { an: String(m.an).slice(0, 200), betreff: _t(m.betreff, 200) || undefined, text: String(m.text).slice(0, 8000) }); }
+  try { r = await deps().hub().aufrufen(userId, 'mail_entwerfen', { an: String(m.an).slice(0, 200), betreff: _t(m.betreff, 200) || undefined, text: String(m.text).slice(0, 8000), ref: zeile.id }); }
   catch (e) { r = null; }
   const sc = _hubErgebnis(r);
   const id = sc && (sc.entwurf && sc.entwurf.id != null ? sc.entwurf.id : sc.id);
@@ -299,7 +321,8 @@ async function akquise_fall_anlegen(ctx, a) {
   }
   const x = await fallAnlegen(ctx.userId, f);
   let auf = null;
-  if (a.aufgabe !== false) auf = await aufgabe(ctx.userId, x.zeile, { titel: 'Anbieter anschreiben: ' + f.titel, link: f.inserat_link, notiz: 'Exposé anfordern. Akquise-Fall ' + x.zeile.id });
+  if (a.aufgabe !== false) auf = await aufgabe(ctx.userId, x.zeile, { titel: 'Anbieter anschreiben: ' + f.titel, link: f.inserat_link, notiz: 'Exposé anfordern. Akquise-Fall ' + x.zeile.id,
+    status_bei_erledigt: BEI_ERLEDIGT.anschreiben.status_bei_erledigt });
   const z = await holen(ctx.userId, x.zeile.id);
   return { ok: true, pipeline_id: z.id, fall: karte(z, ctx, false), aufgabe: auf || undefined, hinweis: 'Akquise-Fall angelegt (Status Treffer).' };
 }
@@ -391,8 +414,12 @@ async function exposeZuordnen(ctx, args, erg) {
   const notiz = [saetze.join(' '), erg.offerte ? 'Offerte: ' + euro(erg.offerte.preis) + ' (Entwurf, nicht gesendet).' : '',
     !gerechnet && Array.isArray(erg.fehlende_angaben) && erg.fehlende_angaben.length ? 'Es fehlen: ' + erg.fehlende_angaben.map((f) => f.wort || f.feld).slice(0, 6).join(', ') + '.' : '',
     'Akquise-Fall ' + r.id + '.'].filter(Boolean).join(' ');
+  /* v6150b · Hub 0.43.0: status_bei_erledigt / entscheidung_bei_erledigt bewusst WEGGELASSEN (BEI_ERLEDIGT.wie_weiter, .angaben):
+     „Wie weiter mit …?“ ist die Entscheidung anlegen oder verwerfen, die trifft Marcel ausdrücklich (anlegen braucht ein Objekt mit eigener
+     Rückfrage, verwerfen beim bloßen Abhaken würde einen guten Fall still schließen). „Angaben ergänzen“ rückt erst mit den Angaben vor. */
   const vorschlag = { titel: gerechnet ? 'Wie weiter mit ' + name + '?' : 'Exposé prüfen: Angaben ergänzen für ' + name, notiz: notiz,
     link: erg.link || (erg.links && erg.links.app) || undefined, ref: r.id };
+  Object.assign(vorschlag, _beiErledigt(gerechnet ? BEI_ERLEDIGT.wie_weiter : BEI_ERLEDIGT.angaben));
   let auf = null;
   if (ctx.kanal === 'hub') auf = { ort: 'hub', vom_hub: true, hinweis: 'Im Hub-Kanal legt der Hub seine Aufgabe selbst an (ref = pipeline_id). Titel und Notiz: aufgabe_vorschlag.' };
   else auf = await aufgabe(userId, r, vorschlag);
@@ -503,5 +530,5 @@ function registrieren(eigene) {
 }
 
 module.exports = { STATUS, STATUS_WORT, NAECHSTER, WERKZEUG_PIPELINE, WERKZEUGE, RESSOURCE, UI_URI, uiHtml, registrieren, markdown, karte, holen, aendern,
-  fallAnlegen, aufgabe, mailEntwurf, hubKann, exposeZuordnen, objektAngelegt, stattFuerAngebote, offeneZahl, adressSchluessel, schl,
+  fallAnlegen, aufgabe, mailEntwurf, hubKann, BEI_ERLEDIGT, _beiErledigt, exposeZuordnen, objektAngelegt, stattFuerAngebote, offeneZahl, adressSchluessel, schl,
   akquise_pipeline, akquise_status_setzen, akquise_verwerfen, akquise_fall_anlegen, _ereignis, _setzeDeps };

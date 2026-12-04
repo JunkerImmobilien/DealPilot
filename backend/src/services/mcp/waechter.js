@@ -10,7 +10,14 @@
  *   auswerten(userId, sucheId, items, ereignisse)  im vorhandenen Takt (services/immometricaFlow.js lauf, takt('immometricaFlow')):
  *       Ziel erreicht (Preis ≤ max_preis und/oder Bruttorendite ≥ min_rendite) bzw. Preis gesenkt um ≥ preissenkung_pct
  *       → neuer Akquise-Fall „treffer“ (services/mcp/pipeline.js) + Aufgabe „Anbieter anschreiben“ mit Link zum Inserat
- *         (Hub aufgabe_anlegen, sonst DealPilot). Mail-Entwurf geht nicht: ImmoMetrica liefert keine Kontaktdaten (Support 04.11.2026).
+ *         (Hub aufgabe_anlegen mit status_bei_erledigt 'angeschrieben', sonst DealPilot). Mail-Entwurf geht nicht: ImmoMetrica liefert
+ *         keine Kontaktdaten (Support 04.11.2026).
+ *
+ * v6150b · Hub 0.43.0: Die Hub-Aufgaben „Preis gesenkt um x % auf y €“ legt der HUB aus unseren Ereignissen an (Webhook
+ *   immometrica.preis_gesenkt / unter_zielpreis, Nachholen per GET /immometrica/ereignisse). Gegen Doppelungen legt der Wächter dafür
+ *   KEINE eigene Aufgabe an. Stattdessen trägt jedes solche Ereignis die pipeline_id: fallFuerEreignis() findet bzw. legt den Fall an,
+ *   BEVOR das Ereignis gespeichert und gesendet wird (immometricaFlow._ereignisSpeichern). Nur für neue Treffer (Ziel erreicht, ohne
+ *   Preis-Ereignis) legt DealPilot selbst „Anbieter anschreiben“ an.
  *
  * KEIN eigener Abruf bei ImmoMetrica: der Wächter liest nur, was der Takt ohnehin geholt hat. Kontingent (Tarif 600 neu gesehene
  * Angebote je Monat): der Takt fragt für Konten, die nur den Wächter nutzen, nur Suchen mit aktiver Regel ab und hört bei 95 Prozent
@@ -36,6 +43,8 @@ function _setzeDeps(d) {
   _deps = o;
 }
 const MAX_NEU_JE_LAUF = 25;
+/** v6150b · Ereignisarten, aus denen der Hub selbst die Aufgabe macht (ref = pipeline_id des Ereignisses) */
+const HUB_ARTEN = ['preis_gesenkt', 'unter_zielpreis'];
 const KONTINGENT_STOPP = 0.95;
 
 function _z(v) { if (v == null || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
@@ -110,14 +119,16 @@ async function auswerten(userId, sucheId, items, ereignisse) {
     if (!t.id) continue;
     const treffer = pruefen(regel, t, evNach[t.id]);
     if (!treffer.length) continue;
+    /* v6150b · Preis-Ereignis an diesem Angebot: die Aufgabe legt der Hub aus dem Ereignis an (ref = pipeline_id), nicht der Wächter */
+    const hubEreignis = (evNach[t.id] || []).some((e) => HUB_ARTEN.indexOf(e.art) >= 0);
     const schon = await deps().query('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND immometrica_id = $2', [userId, t.id]);
     if (schon.rowCount) {
       const z = schon.rows[0];
       const senk = treffer.find((x) => x.art === 'preis_gesenkt');
       if (senk && z.status !== 'entschieden') {
-        await P.aendern(userId, z.id, { kaufpreis: t.kaufpreis, kaufpreis_vorher: _z(z.kaufpreis), bruttorendite: t.rendite }, P._ereignis('preis_gesenkt', senk.text));
-        const a = await P.aufgabe(userId, z, { titel: 'Preis gesenkt: ' + (t.titel || t.adresse || t.id), link: t.link, notiz: senk.text + '. Akquise-Fall ' + z.id + '.' });
-        bericht.preis_meldungen++; if (a) bericht.aufgaben++;
+        /* Preis am Fall zieht fallFuerEreignis schon nach. Hier nur, falls das dort nicht ging. KEINE Aufgabe (Hub 0.43.0) */
+        if (t.kaufpreis > 0 && _z(z.kaufpreis) !== t.kaufpreis) await P.aendern(userId, z.id, { kaufpreis: t.kaufpreis, kaufpreis_vorher: _z(z.kaufpreis), bruttorendite: t.rendite }, P._ereignis('preis_gesenkt', senk.text));
+        bericht.preis_meldungen++;
       }
       continue;
     }
@@ -128,12 +139,53 @@ async function auswerten(userId, sucheId, items, ereignisse) {
       inserat_link: t.link, daten: { ziel: regelAus(regel).ziel, ausloeser: treffer.map((y) => y.art) }, ereignis: { art: treffer[0].art, text: text } });
     if (!x.neu) continue;
     bericht.faelle_neu++;
+    if (hubEreignis) { bericht.aufgabe_im_hub_aus_ereignis = (bericht.aufgabe_im_hub_aus_ereignis || 0) + 1; continue; }
     const a = await P.aufgabe(userId, x.zeile, { titel: 'Anbieter anschreiben: ' + (t.titel || t.adresse || 'Angebot ' + t.id),
-      link: t.link, notiz: text + '. Exposé über das Inserat anfordern (ImmoMetrica liefert keine Kontaktdaten). Akquise-Fall ' + x.zeile.id + '.' });
+      link: t.link, notiz: text + '. Exposé über das Inserat anfordern (ImmoMetrica liefert keine Kontaktdaten). Akquise-Fall ' + x.zeile.id + '.',
+      status_bei_erledigt: 'angeschrieben' });
     if (a) bericht.aufgaben++;
   }
   await deps().query('UPDATE akquise_waechter SET letzte_auswertung_at = NOW() WHERE user_id = $1 AND suche_id = $2', [userId, String(sucheId)]);
   return bericht;
+}
+
+/**
+ * v6150b · Vor dem Speichern und Senden eines ImmoMetrica-Ereignisses (immometricaFlow._ereignisSpeichern): der Akquise-Fall zum Angebot.
+ * preis_gesenkt / unter_zielpreis: Fall finden, sonst anlegen (Status Treffer, Quelle Suchauftrag), Preis vorher und Verlauf nachziehen.
+ * Ist das Angebot schon ein DealPilot-Objekt (objektId) und gibt es keinen Fall, wird keiner angelegt (kein Akquise-Fall mehr).
+ * Andere Arten: nur finden. Keine Aufgabe, die legt der Hub aus dem Ereignis an. → pipeline_id oder null
+ */
+async function fallFuerEreignis(userId, sucheId, it, e, objektId) {
+  if (!e || !it) return null;
+  const P = deps().pipeline;
+  const t = _treffer(it);
+  if (!t.id) return null;
+  const schon = await deps().query('SELECT * FROM akquise_pipeline WHERE user_id = $1 AND immometrica_id = $2', [userId, t.id]);
+  const preis = HUB_ARTEN.indexOf(e.art) >= 0;
+  const neuP = _z(e.preis_neu);
+  const text = e.art === 'preis_gesenkt'
+    ? 'Preis gesenkt um ' + _de(_z(e.senkung_pct), 2) + ' Prozent auf ' + _de(neuP) + ' Euro (vorher ' + _de(_z(e.preis_alt)) + ' Euro)'
+    : 'Preis ' + _de(neuP) + ' Euro, unter dem Zielpreis ' + _de(_z(e.zielpreis)) + ' Euro';
+  if (schon.rowCount) {
+    const z = schon.rows[0];
+    if (preis && z.status !== 'entschieden') {
+      const felder = {};
+      if (neuP > 0 && _z(z.kaufpreis) !== neuP) {
+        felder.kaufpreis = neuP;
+        felder.kaufpreis_vorher = _z(z.kaufpreis) != null ? _z(z.kaufpreis) : _z(e.preis_alt);
+        if (t.kaltmiete > 0) felder.bruttorendite = Math.round(t.kaltmiete * 12 / neuP * 10000) / 100;
+      }
+      await P.aendern(userId, z.id, felder, P._ereignis(e.art, text));
+    }
+    return z.id;
+  }
+  if (!preis || objektId) return null;
+  const x = await P.fallAnlegen(userId, { quelle: 'immometrica', status: 'treffer', titel: t.titel || t.adresse, adresse: t.adresse, adresse_schluessel: t.schluessel,
+    kaufpreis: neuP || t.kaufpreis, kaltmiete_monat: t.kaltmiete, wohnflaeche: t.wohnflaeche, bruttorendite: t.rendite, immometrica_id: t.id,
+    suche_id: String(sucheId), inserat_link: t.link, daten: { ausloeser: [e.art], aufgabe: { ort: 'hub_aus_ereignis', titel: text } }, ereignis: { art: e.art, text: text } });
+  if (!x || !x.zeile) return null;
+  if (x.neu && e.art === 'preis_gesenkt' && _z(e.preis_alt) > 0) await P.aendern(userId, x.zeile.id, { kaufpreis_vorher: _z(e.preis_alt) }, null);
+  return x.zeile.id;
 }
 
 /** Für den Takt: Konten mit mindestens einer aktiven Regel und hinterlegtem Zugang (zusätzlich zu den Flow-Konten). */
@@ -244,5 +296,5 @@ function registrieren(eigene) {
   require('./bestaetigung').VORSCHAU.immometrica_regel_setzen = 'fn';
 }
 
-module.exports = { WERKZEUGE, registrieren, immometrica_regeln, immometrica_regel_setzen, auswerten, pruefen, kontenMitRegel, aktiveSuchen, kontingentErschoepft,
+module.exports = { WERKZEUGE, registrieren, immometrica_regeln, immometrica_regel_setzen, auswerten, pruefen, fallFuerEreignis, HUB_ARTEN, kontenMitRegel, aktiveSuchen, kontingentErschoepft,
   regelAus, MAX_NEU_JE_LAUF, KONTINGENT_STOPP, _treffer, _setzeDeps };

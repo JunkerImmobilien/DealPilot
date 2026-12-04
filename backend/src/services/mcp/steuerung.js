@@ -297,6 +297,12 @@ async function nachbereiten(ctx, name, args, erg) {
     if (name === 'akquise_expose' && erg.ok === true && erg.vorgang) {
       const z = await P.exposeZuordnen(ctx, args || {}, erg);
       erg = Object.assign({ pipeline_id: z.pipeline_id }, erg, { pipeline: z });   /* pipeline_id OBEN (Hub 0.40.0: ref der Aufgabe „Exposé prüfen“) */
+      /* v6150b · Hub 0.43.0: Offerte als mail_entwerfen { an: Absender, betreff, text, ref: pipeline_id }. ref lässt den Hub ein späteres
+         Exposé derselben Adresse diesem Fall zuordnen. an nur, wenn der Hub eine Mail-Adresse als absender geschickt hat (nicht gespeichert). */
+      const an = args && typeof args.absender === 'string' && /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i.test(args.absender.trim()) ? args.absender.trim().toLowerCase() : null;
+      (Array.isArray(erg.naechste_aufrufe) ? erg.naechste_aufrufe : []).forEach((x) => {
+        if (x && x.name === 'mail_entwurf' && x.arguments) { x.arguments.ref = z.pipeline_id; if (an) x.arguments.an = an; x.werkzeug_im_hub = 'mail_entwerfen'; }
+      });
       const h = erg.marktpreisindikation && erg.marktpreisindikation.status === 'aus' ? await mpiHinweis(ctx.userId, 'akquise') : null;
       if (h) erg.einstellung_mpi = h;
     } else if (name === 'akquise_anlegen' && erg.ok === true && erg.objekt_id && args && args.vorgang) {
@@ -328,6 +334,10 @@ async function nachbereiten(ctx, name, args, erg) {
     }
   } catch (e) {
     erg.nachbereitung_fehler = String((e && e.message) || e).slice(0, 160);
+  }
+  /* v6150b · Hub-Kanal: miete_annahme knapp (≤ 300 Zeichen JSON, der Hub kürzt längere Felder), Hub-nach-DealPilot.md 9a */
+  if (ctx.kanal === 'hub' && erg.miete_annahme && typeof erg.miete_annahme === 'object') {
+    try { erg.miete_annahme = require('./mietannahme').kompakt(erg.miete_annahme); } catch (e) { /* weiter mit vollem Objekt */ }
   }
   return erg;
 }

@@ -103,4 +103,22 @@ function gilt(gespeichert, nkm) {
   return !!(gespeichert && gespeichert.angenommen && zahl(gespeichert.eur_monat) > 0 && Math.round(zahl(nkm) || 0) === Math.round(zahl(gespeichert.eur_monat)));
 }
 
-module.exports = { bestimmen, eingeschaltet, qmAusKarte, gilt, QUELLE_WORT, QUELLE_KURZ };
+/**
+ * v6150b · Für den Hub (er kürzt Felder über 300 Zeichen, Hub-nach-DealPilot.md 9a): miete_annahme knapp,
+ * { angenommen, quelle, eur_qm, eur_monat, stand, hinweis } (ohne Annahme dazu eingeschaltet), als JSON höchstens 300 Zeichen.
+ * Wird es länger, wird der hinweis an einer Satzgrenze bzw. hart gekürzt. Claude bekommt weiter das volle Objekt.
+ */
+const KOMPAKT_MAX = 300;
+function kompakt(m) {
+  if (!m || typeof m !== 'object') return m;
+  const k = { angenommen: !!m.angenommen, quelle: m.quelle || null };
+  if (m.angenommen) { k.eur_qm = m.eur_qm; k.eur_monat = m.eur_monat; k.stand = m.stand || null; }
+  else if (m.eingeschaltet != null) k.eingeschaltet = !!m.eingeschaltet;
+  k.hinweis = String(m.hinweis || '');
+  const laenge = () => JSON.stringify(k).length;
+  if (laenge() > KOMPAKT_MAX) { const s = k.hinweis.split(/(?<=\.)\s+/); while (s.length > 1 && laenge() > KOMPAKT_MAX) { s.pop(); k.hinweis = s.join(' '); } }
+  if (laenge() > KOMPAKT_MAX) k.hinweis = k.hinweis.slice(0, Math.max(0, k.hinweis.length - (laenge() - KOMPAKT_MAX) - 1)).replace(/\s+\S*$/, '') + '…';
+  return k;
+}
+
+module.exports = { bestimmen, eingeschaltet, qmAusKarte, gilt, kompakt, KOMPAKT_MAX, QUELLE_WORT, QUELLE_KURZ };

@@ -9,6 +9,8 @@
    D  Werkzeuge: immometrica_regeln (Regeln, Kontingent, Takt an/aus), immometrica_regel_setzen (Rückfrage alt/neu, Token, nicht genannte Ziele bleiben,
       null löscht, unbekannte Suche), ohne Zugang Hinweis
    E  Takt-Sperre: der Takt bleibt unter takt('immometricaFlow'), Konten mit Regel kommen dazu
+   F  v6150b · Hub 0.43.0: bei preis_gesenkt/unter_zielpreis KEINE eigene Aufgabe (der Hub legt sie aus dem Ereignis an), Fall vor dem Senden
+      gefunden bzw. angelegt, pipeline_id im Webhook und in der Ereignisliste, „Anbieter anschreiben“ mit status_bei_erledigt angeschrieben
    Aufruf: node tools/mcp-immometrica-regeln-pruefen.mjs     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import path from 'node:path';
@@ -121,7 +123,12 @@ const items = () => ANGEBOTE.map((raw) => ({ raw: raw, dp: MAP.mapToDp(raw) }));
   ok(b2.faelle_neu === 0 && FAELLE.length === 2 && AUFGABEN.length === 2, 'zweiter Lauf: kein zweiter Fall, keine zweite Aufgabe');
   REGELN[0].preissenkung_pct = 2;
   const b3 = await WA.auswerten(U1, 's-a', items(), [{ art: 'preis_gesenkt', offer_id: '601', senkung_pct: 6.25, preis_alt: 160000, preis_neu: 150000 }]);
-  ok(b3.preis_meldungen === 1 && AENDERUNGEN.some((x) => x.felder.kaufpreis_vorher != null) && /^Preis gesenkt: /.test(AUFGABEN[2].titel), 'Preissenkung am vorhandenen Fall: Preis vorher, Ereignis, Aufgabe „Preis gesenkt“');
+  ok(AUFGABEN.every((a) => a.status_bei_erledigt === 'angeschrieben'), 'v6150b: „Anbieter anschreiben“ mit status_bei_erledigt angeschrieben');
+  ok(b3.preis_meldungen === 1 && AUFGABEN.length === 2 && !AUFGABEN.some((a) => /Preis gesenkt/.test(a.titel)), 'v6150b: Preissenkung am vorhandenen Fall gezählt, KEINE eigene Aufgabe (der Hub legt sie aus dem Ereignis an)');
+  FAELLE.find((f) => f.immometrica_id === '601').kaufpreis = 160000;   /* fallFuerEreignis lief nicht: der Wächter zieht den Preis nach, ohne Aufgabe */
+  AENDERUNGEN = [];
+  await WA.auswerten(U1, 's-a', items(), [{ art: 'preis_gesenkt', offer_id: '601', senkung_pct: 6.25, preis_alt: 160000, preis_neu: 150000 }]);
+  ok(AENDERUNGEN.length === 1 && AENDERUNGEN[0].felder.kaufpreis_vorher === 160000 && AUFGABEN.length === 2, 'Rückfall: Preis vorher nachgezogen, trotzdem keine Aufgabe');
   const b4 = await WA.auswerten(U1, 's-b', items(), []);
   ok(b4.faelle_neu === 0, 'Suche ohne aktive Regel: nichts');
   leeren();
@@ -178,6 +185,64 @@ const items = () => ANGEBOTE.map((raw) => ({ raw: raw, dp: MAP.mapToDp(raw) }));
   const fl = lies('backend/src/services/immometricaFlow.js');
   ok(/takt\('immometricaFlow'/.test(fl) && /kontenMitRegel\(\)/.test(fl) && /nurWaechter/.test(fl), 'Takt bleibt unter takt(immometricaFlow), Wächter-Konten kommen dazu');
   ok(/if \(!eingeschaltet\(\)\)/.test(fl), 'Takt weiter nur mit FLOW_IMMOMETRICA_JOB=an');
+
+  /* ── F ── v6150b · Hub 0.43.0: keine Doppel-Aufgabe bei Preissenkung, pipeline_id im Ereignis */
+  console.log('F  Preis-Ereignisse: pipeline_id statt eigener Aufgabe (Hub 0.43.0)');
+  WA._setzeDeps({ query: WQ, pipeline: PIPE, token: async () => 'pruefer-schluessel', imo: IMO, taktAn: () => TAKT });
+  leeren();
+  const it601 = items().find((x) => x.raw.id === 601);
+  const pf1 = await WA.fallFuerEreignis(U1, 's-a', it601, { art: 'preis_gesenkt', preis_alt: 160000, preis_neu: 150000, senkung_pct: 6.25 }, null);
+  const fa = FAELLE.find((f) => f.immometrica_id === '601');
+  ok(pf1 && fa && pf1 === fa.id && fa.status === 'treffer' && fa.quelle === 'immometrica' && fa.kaufpreis === 150000 && fa.kaufpreis_vorher === 160000 && fa.inserat_link, 'preis_gesenkt ohne Fall: Fall angelegt (Treffer, Suchauftrag, Preis vorher), pipeline_id zurück');
+  ok(AUFGABEN.length === 0, 'dabei keine Aufgabe (die legt der Hub aus dem Ereignis an)');
+  AENDERUNGEN = [];
+  const pf2 = await WA.fallFuerEreignis(U1, 's-a', it601, { art: 'preis_gesenkt', preis_alt: 150000, preis_neu: 145000, senkung_pct: 3.33 }, null);
+  ok(pf2 === pf1 && FAELLE.length === 1 && AENDERUNGEN.length === 1 && AENDERUNGEN[0].felder.kaufpreis === 145000 && AENDERUNGEN[0].felder.kaufpreis_vorher === 150000 && AENDERUNGEN[0].ev.art === 'preis_gesenkt', 'weitere Senkung: derselbe Fall, Preis und Verlauf nachgezogen');
+  const pf3 = await WA.fallFuerEreignis(U1, 's-a', it601, { art: 'unter_zielpreis', preis_alt: 150000, preis_neu: 145000, zielpreis: 146000 }, null);
+  ok(pf3 === pf1, 'unter_zielpreis: pipeline_id desselben Falls');
+  const it602 = items().find((x) => x.raw.id === 602);
+  ok(await WA.fallFuerEreignis(U1, 's-a', it602, { art: 'preis_gesenkt', preis_alt: 500000, preis_neu: 480000, senkung_pct: 4 }, 'obj-9') === null && FAELLE.length === 1, 'Angebot ist schon ein DealPilot-Objekt, kein Fall: kein neuer Akquise-Fall, pipeline_id null');
+  ok(await WA.fallFuerEreignis(U1, 's-a', it602, { art: 'neu', preis_neu: 480000 }, null) === null && FAELLE.length === 1, '„neu“ ohne Fall: nichts angelegt (der Wächter legt Treffer mit eigener Aufgabe an)');
+  ok(await WA.fallFuerEreignis(U1, 's-a', it601, { art: 'offline', preis_neu: 145000 }, null) === pf1, 'andere Art mit vorhandenem Fall: pipeline_id mitgegeben');
+
+  /* ganzer Takt: Preissenkung bei 601, neues Angebot 602, Webhook an den Hub nachgebaut */
+  leeren();
+  REGELN.push({ user_id: U1, suche_id: 's-a', aktiv: true, max_preis: 500000, min_rendite: 4 });
+  const HUBEV = [];
+  const MH = require(B('services/maklerHubService.js'));
+  const mhAlt = MH.ereignis;
+  MH.ereignis = (uid, art, daten) => { HUBEV.push({ art, daten }); };
+  const raw601 = ANGEBOTE[0], raw602 = ANGEBOTE[1];
+  IMO.getAenderungen = async (t, sid, art) => { API.aufrufe.push(['aenderung', sid, art]);
+    const it = art === 'neu' ? [raw602] : (art === 'geaendert' ? [raw601] : []);
+    return { art: art, items: it.map((raw) => ({ raw: raw, dp: MAP.mapToDp(raw) })), kontingent: API.kontingent }; };
+  POOL_ROH.fn = async (sql, w) => {
+    if (/FROM immometrica_abruf WHERE user_id=\$1 AND suche_id=\$2/.test(sql)) return { rows: [{ letzter_lauf_at: new Date(Date.now() - 3600000), hoechste_offer_id: '600' }], rowCount: 1 };
+    if (/SELECT preis, online, objekt_id FROM immometrica_staende/.test(sql)) return w[2] === '601' ? { rows: [{ preis: 160000, online: true }], rowCount: 1 } : { rows: [], rowCount: 0 };
+    if (/INSERT INTO immometrica_ereignisse/.test(sql)) return { rows: [{ id: 900 + HUBEV.length, at: new Date() }], rowCount: 1 };
+    return { rows: [], rowCount: 0 };
+  };
+  const rF = await FLOW.lauf(U1, { nurWaechter: true });
+  MH.ereignis = mhAlt;
+  const evP = HUBEV.find((x) => x.art === 'immometrica.preis_gesenkt');
+  const f601b = FAELLE.find((f) => f.immometrica_id === '601'), f602b = FAELLE.find((f) => f.immometrica_id === '602');
+  ok(rF.ok && evP && f601b && evP.daten.pipeline_id === f601b.id, 'Webhook immometrica.preis_gesenkt trägt pipeline_id (Fall vor dem Senden angelegt)');
+  ok('pipeline_id' in (HUBEV.find((x) => x.art === 'immometrica.neu') || { daten: {} }).daten, 'auch andere Ereignisse führen das Feld pipeline_id (hier null)');
+  ok(!AUFGABEN.some((a) => a.fall === f601b.id), 'KEINE Doppel-Aufgabe: zur Preissenkung legt DealPilot keine Aufgabe an (Hub legt „Preis gesenkt …“ an)');
+  ok(f602b && AUFGABEN.filter((a) => a.fall === f602b.id).length === 1 && /^Anbieter anschreiben: /.test(AUFGABEN.find((a) => a.fall === f602b.id).titel)
+    && AUFGABEN.find((a) => a.fall === f602b.id).status_bei_erledigt === 'angeschrieben' && AUFGABEN.find((a) => a.fall === f602b.id).link, 'neuer Treffer: genau eine Aufgabe „Anbieter anschreiben“ mit Link und status_bei_erledigt angeschrieben');
+  ok(AUFGABEN.length === 1, 'im ganzen Lauf genau eine Aufgabe von DealPilot');
+
+  /* Ereignisliste GET /immometrica/ereignisse */
+  let listSql = '';
+  POOL_ROH.fn = async (sql) => { listSql = sql; return { rows: [{ id: 5, art: 'preis_gesenkt', suche_id: 's-a', offer_id: '601', preis_alt: '160000', preis_neu: '150000', senkung_pct: '6.25', at: new Date(), pipeline_id: 'fall-1' },
+    { id: 6, art: 'offline', suche_id: 's-a', offer_id: '777', at: new Date(), pipeline_id: null }], rowCount: 2 }; };
+  const liste = await FLOW.ereignisse(U1, '4');
+  ok(/LEFT JOIN akquise_pipeline p ON p\.user_id = e\.user_id AND p\.immometrica_id = e\.offer_id/.test(listSql) && /e\.id > \$2/.test(listSql), 'Ereignisliste: pipeline_id über den Akquise-Fall desselben Angebots (eigenes Konto)');
+  ok(liste[0].pipeline_id === 'fall-1' && liste[1].pipeline_id === null && liste[0].senkung_pct === 6.25, 'Ereignisliste: Feld pipeline_id je Ereignis (null ohne Fall)');
+  const P2 = require(B('services/mcp/pipeline.js'));
+  ok(P2._beiErledigt({ status_bei_erledigt: 'angeschrieben' }).status_bei_erledigt === 'angeschrieben' && !Object.keys(P2._beiErledigt({ status_bei_erledigt: 'entschieden' })).length
+    && !Object.keys(P2._beiErledigt({ status_bei_erledigt: 'quatsch' })).length && P2.BEI_ERLEDIGT.wie_weiter === null && P2.BEI_ERLEDIGT.angaben === null, 'status_bei_erledigt: nur gültige Status, entschieden nie ohne Entscheidung, „Wie weiter“ und „Angaben ergänzen“ ohne');
 
   console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
   process.exit(fehler ? 1 : 0);
