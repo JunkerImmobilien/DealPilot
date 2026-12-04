@@ -5,7 +5,20 @@
    (is_test_user, kein Login). Das Muster-Exposé ist ERFUNDEN und wird hier aus Text als PDF gebaut. Es wird NIE etwas
    Kostenpflichtiges abgerufen (Preisansage ja, Abruf nur ohne Token). Im finally wird alles abgeräumt. Ausgabe „OK …“ / „ROT …“.
    v6130: Quick-Check über quickcheck_auswertung (== akquise_expose), Offerte, und die Einstellung dp_akquise_mpi_auto: HÖCHSTENS EIN echter
-   Abruf der Marktpreisindikation (Testgeld), der zweite Aufruf derselben Anschrift darf nicht abrufen. */
+   Abruf der Marktpreisindikation (Testgeld), der zweite Aufruf derselben Anschrift darf nicht abrufen.
+   v6170: der echte Abruf nur mit --mpi-abruf (globalThis.MPI_ABRUF). Ohne ihn liegt für die Anschrift eine nachgebaute frühere Akquise
+   mit Marktpreisindikation am Testkonto (wiederverwendet, nichts abgebucht). Abschnitt 9: Mietannahme bei Exposé ohne Kaltmiete. */
+const MPI_ABRUF = globalThis.MPI_ABRUF === true;
+/* wie akquise.js _schl/_mpiSchluessel: frühere Akquise derselben Anschrift nachbauen (Schlüssel Straße, PLZ, Art, Fläche, Baujahr) */
+const _schl = (v) => String(v == null ? '' : v).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/stra(ss|s)e\b/g, 'str').replace(/str\./g, 'str').replace(/[^a-z0-9]/g, '');
+async function mpiNachbauen(u, str, plz, art, wfl, bj, karte) {
+  const schluessel = _schl(str) + '|' + plz + '|' + _schl(art) + '|' + Math.round(wfl) + '|' + bj;
+  await query("INSERT INTO mcp_einlesen (user_id, zugang_id, token_hash, ziel_objekt, neu, link_bis, link_benutzt_am, status, ergebnis) VALUES ($1, NULL, $2, NULL, true, NOW(), NOW(), 'fertig', $3::jsonb)",
+    [u, crypto.createHash('sha256').update(crypto.randomBytes(32)).digest('hex'), JSON.stringify({ akquise: { quelle: 'pruefer', mpi: { schluessel, report_id: null, abgerufen_am: '2026-12-01T09:00:00.000Z',
+      zustimmung: 'Prüfer v6170, nachgebaut', karte } } })]);
+  return schluessel;
+}
 const crypto = require('crypto');
 const { query } = require('/app/src/db/pool');
 const objectService = require('/app/src/services/objectService');
@@ -100,11 +113,16 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     await query("INSERT INTO user_settings (user_id, schluessel, wert) VALUES ($1, 'browser_vorgaben', $2::jsonb) ON CONFLICT (user_id, schluessel) DO UPDATE SET wert = EXCLUDED.wert",
       [u1, JSON.stringify({ keys: { dp_akquise_mpi_auto: '1' }, nutzer: u1 })]);
     const TXT2 = TXT.replace('Musterweg 7', 'Bahnhofstraße 10');
+    if (!MPI_ABRUF) {
+      await mpiNachbauen(u1, 'Bahnhofstraße 10', '32052', 'ETW', 72.5, 1985, { area: 72.5, mw: { low: 205000, med: 225000, high: 245000 }, mm: { low: 560, med: 620, high: 680, qm: 8.55 } });
+      info('kein echter Abruf (ohne --mpi-abruf): frühere Akquise Bahnhofstraße 10 nachgebaut');
+    }
     const kf0 = Number((await query('SELECT count(*)::int AS n FROM kosten_freigaben WHERE user_id = $1', [u1])).rows[0].n);
     const m1 = (await werkzeug(z1, 'akquise_expose', { text: TXT2, dateiname: 'Mailtext', angaben: ANG })).erg;
     const kf = (await query('SELECT freigabe, status, kanal FROM kosten_freigaben WHERE user_id = $1 ORDER BY created_at', [u1])).rows;
     info('Marktpreisindikation: ' + JSON.stringify(m1.marktpreisindikation || {}).slice(0, 300) + ' · Freigaben ' + JSON.stringify(kf));
-    ok(m1.marktpreisindikation && ['abgerufen', 'kontingent_leer', 'keine_daten', 'gesperrt'].indexOf(m1.marktpreisindikation.status) >= 0 && kf.length - kf0 <= 1,
+    if (!MPI_ABRUF) ok(m1.marktpreisindikation && m1.marktpreisindikation.status === 'wiederverwendet' && kf.length === kf0, 'Einstellung an, Bericht vorhanden: wiederverwendet, kein Abruf, nichts abgebucht');
+    else ok(m1.marktpreisindikation && ['abgerufen', 'kontingent_leer', 'keine_daten', 'gesperrt'].indexOf(m1.marktpreisindikation.status) >= 0 && kf.length - kf0 <= 1,
       'Einstellung an: höchstens ein Abruf, Status ' + (m1.marktpreisindikation && m1.marktpreisindikation.status));
     if (m1.marktpreisindikation && m1.marktpreisindikation.status === 'abgerufen') {
       ok(kf.some((x) => x.freigabe === 'einstellung_akquise' || x.freigabe === 'auto') && m1.marktpreisindikation.spanne && m1.quickcheck.gerechnet,
@@ -175,6 +193,39 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
       'Pflicht erfasst: Kennzahlen (Bruttorendite ' + (g2.kennzahlen && g2.kennzahlen.bruttorendite_pct) + ', Score ' + (g2.kennzahlen && g2.kennzahlen.score) + ' ' + (g2.kennzahlen && g2.kennzahlen.stufe) + ', fehlt ' + JSON.stringify((g2.kennzahlen && g2.kennzahlen.fehlt_fuer_score) || []) + '), Rückfrage objekt_anlegen, nichts angelegt');
     const g3 = (await werkzeug(z1, 'objekt_gefuehrt', { id: a3.objekt_id })).erg;
     ok(g3.ok && g3.objekt_id === a3.objekt_id && g3.schritt, 'vorhandenes Objekt: nächster offener Schritt ' + (g3.schritt && g3.schritt.schritt));
+
+    /* 9 · v6170 · Mietannahme bei Exposé ohne Kaltmiete (echte DB, echte Mietspiegel-Route, KEIN Abruf der Marktpreisindikation) */
+    const OHNE = (str) => ['Exposé', 'Eigentumswohnung, bezugsfrei', 'Objektanschrift: ' + str + ', 32052 Herford', 'Objektart: Eigentumswohnung',
+      'Kaufpreis: 189.000 EUR', 'Wohnflaeche: ca. 70 m2', 'Baujahr: 1978', 'Hausgeld: 260 EUR monatlich'].join(String.fromCharCode(10));
+    const ANG9 = { nicht_umlagefaehig_prozent: 30, lageklasse: 'B', tilgung: 1.5 };
+    const kf9 = Number((await query('SELECT count(*)::int AS n FROM kosten_freigaben WHERE user_id = $1', [u1])).rows[0].n);
+    await mpiNachbauen(u1, 'Lindenweg 21', '32052', 'ETW', 70, 1978, { area: 70, mw: { low: 170000, med: 185000, high: 200000 }, mm: { low: 560, med: 595, high: 630, qm: 8.5 } });
+    const n1 = (await werkzeug(z1, 'akquise_expose', { text: OHNE('Lindenweg 21'), dateiname: 'Mailtext', angaben: ANG9 })).erg;
+    const ma1 = n1.miete_annahme || {};
+    ok(n1.marktpreisindikation && n1.marktpreisindikation.status === 'wiederverwendet' && ma1.angenommen && ma1.quelle === 'marktpreisindikation' && ma1.eur_qm === 8.5 && ma1.eur_monat === 595
+      && n1.quickcheck && n1.quickcheck.gerechnet && n1.eckdaten.nettokaltmiete_monat_eur === null,
+      'MPI vorhanden (wiederverwendet): Kaltmiete angenommen 8,50 €/m² × 70 m² = ' + ma1.eur_monat + ' €, Quick-Check gerechnet');
+    ok(/Kaltmiete stand nicht im Exposé\. Angenommen: 8,50 Euro je Quadratmeter aus der Marktpreisindikation, also 595 Euro im Monat\./.test(n1.so_sagen || '') && (n1.so_sagen || '').length <= 300 && !/[–;]/.test(n1.so_sagen || ''),
+      'so_sagen (' + (n1.so_sagen || '').length + '): ' + (n1.so_sagen || '-'));
+    ok((n1.gesamturteil && n1.gesamturteil.saetze || []).includes(ma1.hinweis), 'gesamturteil für die Aufgabe im Hub: ' + JSON.stringify((n1.gesamturteil || {}).saetze || []).slice(0, 300));
+    const gesp9 = (await query("SELECT ergebnis->'akquise'->'miete_annahme' AS m FROM mcp_einlesen WHERE id = $1", [n1.vorgang])).rows[0];
+    ok(gesp9 && gesp9.m && gesp9.m.quelle === 'marktpreisindikation', 'Annahme am Vorgang gespeichert (echte DB, jsonb_set)');
+    const an9 = n1.links && n1.links.ansicht ? (await werkzeug(z1, 'quickcheck_auswertung', n1.links.ansicht.arguments)).erg : {};
+    ok(an9.miete && an9.miete.angenommen && /^angenommen, Quelle: Marktpreisindikation/.test(an9.miete.angenommen.hinweis) && an9.ersteinschaetzung.score === n1.quickcheck.score,
+      'Ansicht quickcheck_auswertung: „' + (an9.miete && an9.miete.angenommen && an9.miete.angenommen.hinweis) + '“');
+    ok(!n1.offerte || !/Miete|Bruttomietrendite|Mieteinnahmen/.test(n1.offerte.text), n1.offerte ? 'Offerte ' + n1.offerte.preis + ' €: Schreiben ohne Mietargument' : 'keine Offerte: ' + n1.offerte_grund);
+    const n2 = (await werkzeug(z1, 'akquise_expose', { text: OHNE('Lindenweg 23'), dateiname: 'Mailtext', angaben: ANG9 })).erg;
+    const ma2 = n2.miete_annahme || {};
+    ok(n2.marktpreisindikation && n2.marktpreisindikation.status === 'aus' && ma2.angenommen && ['vergleichsmiete', 'fortgeschrieben', 'mietmodell'].indexOf(ma2.quelle) >= 0 && ma2.eur_qm > 3 && ma2.eur_qm < 20
+      && ma2.eur_monat === Math.round(ma2.eur_qm * 70), 'ohne MPI: echte Mietspiegel-Route, Quelle ' + ma2.quelle + ', ' + ma2.eur_qm + ' €/m², ' + ma2.eur_monat + ' € (' + (ma2.herkunft || '') + ')');
+    info('so_sagen ohne MPI: ' + (n2.so_sagen || '-'));
+    process.env.AKQUISE_MIETE_ANNEHMEN = '0';
+    const n3 = (await werkzeug(z1, 'akquise_expose', { text: OHNE('Lindenweg 23'), dateiname: 'Mailtext', angaben: ANG9 })).erg;
+    delete process.env.AKQUISE_MIETE_ANNEHMEN;
+    ok(n3.miete_annahme && n3.miete_annahme.angenommen === false && (n3.fehlende_felder || []).includes('nettokaltmiete_monat') && n3.quickcheck.gerechnet === false,
+      'Not-Aus AKQUISE_MIETE_ANNEHMEN=0: keine Annahme, „fehlt: Kaltmiete“');
+    const kf9b = Number((await query('SELECT count(*)::int AS n FROM kosten_freigaben WHERE user_id = $1', [u1])).rows[0].n);
+    ok(kf9b === kf9, 'Abschnitt 9 ohne jeden Abruf der Marktpreisindikation (Freigaben ' + kf9 + ' → ' + kf9b + ')');
 
     /* 8 · ImmoMetrica ohne Zugang */
     const i1 = (await werkzeug(z1, 'immometrica_treffer', {})).erg;

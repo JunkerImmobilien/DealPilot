@@ -239,6 +239,15 @@ const BILDEN = {
     const s3 = e.dublette && e.dublette.objekte && e.dublette.objekte.length
       ? 'Die Anschrift gibt es schon als Objekt' + (e.dublette.objekte[0].objektnummer ? ' ' + e.dublette.objekte[0].objektnummer : '')
       : (e.bestaetigung_noetig && e.frage ? _frage(e.frage) : (e.offerte ? 'Soll ich die Offerte als Mail an den Makler vorbereiten oder es als Objekt anlegen?' : (e.marktpreisindikation && e.marktpreisindikation.spanne ? 'Soll ich es als Objekt anlegen?' : 'Soll ich es als Objekt anlegen oder eine Marktpreisindikation holen?')));
+    /* v6170 · angenommene Kaltmiete immer nennen (Marcel 04.12.2026: „Aber wir müssen es natürlich auch angeben.“) */
+    const m = e.miete_annahme && e.miete_annahme.angenommen ? e.miete_annahme : null;
+    if (m) {
+      const alle = (l) => l.filter(Boolean).map(_satz).filter(Boolean).join(' ');
+      const mK = 'Kaltmiete angenommen: ' + String(m.eur_qm).replace('.', ',') + ' Euro je Quadratmeter, ' + Math.round(m.eur_monat).toLocaleString('de-DE') + ' Euro im Monat';
+      const stufen = [[s1, m.hinweis, s2, s3], ['Das Exposé ist eingelesen', m.hinweis, s2, s3], [m.hinweis, s2, s3], [m.hinweis, s2], [mK, s2], [m.hinweis]];
+      for (const l of stufen) { const t = alle(l); if (t.length <= 300) return t; }
+      return alle([mK]).slice(0, 300);
+    }
     let t = _saetze([s1, s2, s3]);
     if (t.length > 300) t = _saetze(['Das Exposé ist eingelesen', s2, s3]);   /* v6130 · der Hub kürzt über 300 Zeichen */
     if (t.length > 300) t = _saetze([s2, s3]);

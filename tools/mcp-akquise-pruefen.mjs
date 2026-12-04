@@ -16,6 +16,10 @@
       Angaben. Marktpreisindikation: Einstellung aus = kein Abruf, an mit Kontingent = genau ein Abruf (Freigabe „einstellung_akquise“),
       zweiter Aufruf derselben Anschrift ruft nicht erneut ab, kein Kontingent = Hinweis, Profil „nie“ = kein Abruf, Marktspanne in Urteil
       und Ansicht (akquise_vorgang)
+   J  v6170 · Mietannahme bei Exposé ohne Kaltmiete (Marcel 04.12.2026), Vorgabe AN: Rangfolge Marktpreisindikation (abgerufen,
+      wiederverwendet, vom Objekt) → ortsübliche Vergleichsmiete (Mietspiegel, fortgeschrieben, DealPilot-Mietmodell) → keine Annahme,
+      €/m² × Wohnfläche (MFH gesamt), Not-Aus AKQUISE_MIETE_ANNEHMEN=0, Kennzeichnung in miete_annahme, so_sagen (≤ 300), gesamturteil
+      (Aufgabe im Hub), Annahmen und Ansicht (quickcheck_auswertung mit akquise_vorgang), Schreiben an den Makler ohne Mietargument
    H  --live NUR Staging, im Container (tools/mcp-akquise-pruefen.live.cjs per stdin): echte Auslese, echte Ablage, Quick-Check
       gleich schnellcheck, Dublette, Anlegen nur mit Token, Preisansage ohne Abruf, SSRF, Testkonten abgeräumt
    Aufruf: node tools/mcp-akquise-pruefen.mjs [--live]     RC=0 sauber
@@ -115,6 +119,7 @@ async function query(sql, p) {
     DB.einlesen.set(r.id, r); return { rows: [r], rowCount: 1 };
   }
   if (/^UPDATE mcp_einlesen SET status = \$2, ergebnis = \$3/.test(s)) { const r = DB.einlesen.get(p[0]); r.status = p[1]; r.ergebnis = JSON.parse(p[2]); return { rows: [], rowCount: 1 }; }
+  if (/jsonb_set\(ergebnis, '\{akquise,miete_annahme\}'/.test(s)) { const r = DB.einlesen.get(p[0]); if (r && r.user_id === p[2]) r.ergebnis = Object.assign({}, r.ergebnis, { akquise: Object.assign({}, r.ergebnis.akquise || {}, { miete_annahme: JSON.parse(p[1]) }) }); return { rows: [], rowCount: r ? 1 : 0 }; }
   if (/jsonb_build_object\('akquise'/.test(s)) { const r = DB.einlesen.get(p[0]); if (r && r.user_id === p[2]) r.ergebnis = Object.assign({}, r.ergebnis, { akquise: JSON.parse(p[1]) }); return { rows: [], rowCount: r ? 1 : 0 }; }
   if (/SET status = 'uebernommen'/.test(s)) { const r = DB.einlesen.get(p[0]); r.status = 'uebernommen'; r.uebernommen_objekt = p[1]; DB.schreibe.push('uebernommen'); return { rows: [], rowCount: 1 }; }
   if (/^SELECT \* FROM mcp_einlesen WHERE id = \$1 AND user_id = \$2/.test(s)) { const r = DB.einlesen.get(p[0]); return r && r.user_id === p[1] ? { rows: [r], rowCount: 1 } : { rows: [], rowCount: 0 }; }
@@ -156,9 +161,11 @@ const REF = JSON.parse(fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-quickchec
 const PROFIL = { investment: {}, lage: { klassen: { A: { ziel_bmr: 3.75 }, B: { ziel_bmr: 5 }, C: { ziel_bmr: 7 } } },
   ds: { eigen: '1', weights: JSON.stringify({ cashflow: 20, rendite: 22, ltv: 14, risiko: 14, potenzial: 30 }) }, schwellen: {} };
 const QCM = require(B('services/mcp/quickcheck.js'));
+const MS = { ueber: null };   /* v6170 · Mietspiegel-Antwort je Fall ersetzbar (fortgeschrieben, Mietmodell, nichts) */
 QCM._setzeDeps({ profil: async () => PROFIL, bauzins: async () => null, ags: async (plz) => REF.ags[plz] || null,
-  mietspiegel: async (uid, q) => REF.mietspiegel[q.ags] || null, faktorOhne: async () => null,
-  akquiseKarte: async (uid, id) => { const r = DB.einlesen.get(id); return r && r.user_id === uid && r.ergebnis.akquise && r.ergebnis.akquise.mpi ? r.ergebnis.akquise.mpi.karte : null; } });
+  mietspiegel: async (uid, q) => (MS.ueber ? MS.ueber(q) : (REF.mietspiegel[q.ags] || null)), faktorOhne: async () => null,
+  akquiseKarte: async (uid, id) => { const r = DB.einlesen.get(id); return r && r.user_id === uid && r.ergebnis.akquise && r.ergebnis.akquise.mpi ? r.ergebnis.akquise.mpi.karte : null; },
+  akquiseMiete: async (uid, id) => { const r = DB.einlesen.get(id); return r && r.user_id === uid && r.ergebnis.akquise && r.ergebnis.akquise.miete_annahme ? r.ergebnis.akquise.miete_annahme : null; } });
 const BERICHT = { report_id: 501, data: { valuation: { market_value: { estimated: 390000, low: 360000, high: 420000,
   angebot_abschlag: { pct: 8, roh: { estimated: 424000, low: 391000, high: 456000 }, herkunft: 'Marktdurchschnitt' } } }, rent: { median_per_sqm: 7.2 } } };
 const MK = { abrufe: [], freigaben: [], anfragen: 0, einstellung: false, status: 'wartet', berichte: {} };
@@ -443,11 +450,14 @@ ok(MK.abrufe.length === 0 && m6.marktpreisindikation.status === 'angaben_fehlen'
 MK.einstellung = false;
 ok(AK.EINSTELLUNG === 'dp_akquise_mpi_auto' && /'dp_akquise_mpi_auto'/.test(lies('frontend/js/vorgaben-sync.js')) && /set_akquise_mpi_auto/.test(lies('frontend/js/settings.js'))
   && /localStorage\.getItem\('dp_akquise_mpi_auto'\)==='1'/.test(lies('frontend/js/settings.js')), 'Einstellung im Browser (Vorgabe aus) und am Konto über vorgaben-sync.js');
-/* v6130 · Befund Prod 04.12. (Exposé ohne Kaltmiete): fehlende Angaben kurz und ausdrücklich, Mietannahme vorbereitet, Schalter aus */
+/* v6130 · Befund Prod 04.12. (Exposé ohne Kaltmiete): fehlende Angaben kurz und ausdrücklich. v6170: mit Not-Aus gerechnet (ohne Annahme) */
+const AUS = Object.assign({}, AK_DEPS, { mieteAnnehmen: () => false });
 const OHNE = ['Exposé', 'Leerstehende Eigentumswohnung', 'Objektanschrift: Musterweg 5, 32052 Herford', 'Objektart: Eigentumswohnung', 'Kaufpreis: 139.000 EUR',
   'Wohnflaeche: ca. 65 m2', 'Baujahr: 1972', 'Hausgeld: 280 EUR monatlich'].join(String.fromCharCode(10));
 dbNeu(); MK.einstellung = false;
+AK._setzeDeps(AUS);
 const k1 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail' });
+AK._setzeDeps(AK_DEPS);
 const sk1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', k1).so_sagen;
 ok(Array.isArray(k1.fehlende_angaben) && k1.fehlende_angaben.every((x) => typeof x === 'string' && x.length <= 40) && k1.fehlende_angaben.includes('Kaltmiete')
   && k1.fehlende_felder.includes('nettokaltmiete_monat') && k1.fragen.every((x) => x.length <= 80), 'fehlende_angaben kompakt: ' + JSON.stringify(k1.fehlende_angaben));
@@ -455,18 +465,117 @@ ok(/Für den Quick-Check fehlen die Kaltmiete und die Bewirtschaftung\./.test(sk
 const so1 = require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', o1).so_sagen;
 ok(so1.length <= 300 && /Offerte über 408\.000 Euro/.test(so1), 'so_sagen mit Offerte höchstens 300 Zeichen (' + so1.length + ')');
 ok(k1.quickcheck.gerechnet === false && /Kaltmiete/.test(k1.quickcheck.grund) && (!k1.dublette_kurz), 'quickcheck.grund kurz: ' + k1.quickcheck.grund);
+AK._setzeDeps(AUS);
 const k2 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: { nicht_umlagefaehig_prozent: 29.3, zins: 4.76, lageklasse: 'B' } });
-ok(k2.quickcheck.gerechnet === false && k2.miete_annahme && k2.miete_annahme.angenommen === false && k2.miete_annahme.eingeschaltet === false && k2.fehlende_felder.join() === 'nettokaltmiete_monat',
-  'nur die Miete fehlt, Schalter akquise_miete_annehmen aus (Vorgabe): keine Annahme, Rückfrage');
-AK._setzeDeps(Object.assign({}, AK_DEPS, { mieteAnnehmen: () => true }));
-const k3 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: { nicht_umlagefaehig_prozent: 29.3, zins: 4.76, lageklasse: 'B' } });
 AK._setzeDeps(AK_DEPS);
+ok(k2.quickcheck.gerechnet === false && k2.miete_annahme && k2.miete_annahme.angenommen === false && k2.miete_annahme.eingeschaltet === false && k2.fehlende_felder.join() === 'nettokaltmiete_monat'
+  && /abgeschaltet/.test(k2.miete_annahme.hinweis), 'Not-Aus: keine Annahme, Rückfrage nach der Kaltmiete, Hinweis „abgeschaltet“');
+
+/* ── J · v6170 · Mietannahme nach Marcels Rangfolge ── */
+console.log('J  v6170 · Mietannahme bei Exposé ohne Kaltmiete');
+const MA = require(B('services/mcp/mietannahme.js'));
+const SO = (e) => require(B('services/mcp/soSagen.js')).ergaenzen('akquise_expose', e).so_sagen;
+const sauberKunde = (t) => ohneStrich(t) && !/ImmoScout|Immowelt|Immonet|Kleinanzeigen|Sprengnetter|PriceHubble|ImmoMetrica|Zensus|GeoMap/i.test(t);
+const ANGO = { nicht_umlagefaehig_prozent: 29.3, zins: 4.76, tilgung: 1.5, lageklasse: 'B' };
+ok(MA.eingeschaltet({}) && MA.eingeschaltet({ AKQUISE_MIETE_ANNEHMEN: '1' }) && !MA.eingeschaltet({ AKQUISE_MIETE_ANNEHMEN: '0' }) && !MA.eingeschaltet({ AKQUISE_MIETE_ANNEHMEN: 'aus' }),
+  'Schalter: ohne Variable AN (Vorgabe), AKQUISE_MIETE_ANNEHMEN=0 bzw. aus = Not-Aus');
+ok(/mieteAnnehmen: \(\) => require\('\.\/mietannahme'\)\.eingeschaltet\(\)/.test(lies('backend/src/services/mcp/akquise.js')), 'akquise.js liest den Schalter aus mietannahme.eingeschaltet()');
+
+/* J1 · Marktpreisindikation vorhanden (abgerufen): Angebotsmiete 7,20 €/m² × 65 m² */
+dbNeu(); MK.einstellung = true; MK.status = 'wartet'; MK.abrufe.length = 0; MS.ueber = null;
+const j1 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+const mj1 = j1.miete_annahme || {};
+ok(MK.abrufe.length === 1 && j1.marktpreisindikation.status === 'abgerufen' && mj1.angenommen && mj1.quelle === 'marktpreisindikation' && mj1.eur_qm === 7.2 && mj1.eur_monat === Math.round(7.2 * 65),
+  'MPI vorhanden: ' + mj1.eur_qm + ' €/m² × 65 m² = ' + mj1.eur_monat + ' € (Quelle ' + mj1.quelle + '), kein zusätzlicher Abruf (Abrufe ' + MK.abrufe.length + ')');
+ok(j1.quickcheck.gerechnet && j1.quickcheck.eingaben.nettokaltmiete_monat === mj1.eur_monat && j1.quickcheck.annahmen[0] === mj1.text && j1.eckdaten.nettokaltmiete_monat_eur === null
+  && !j1.fehlende_felder.includes('nettokaltmiete_monat'), 'Quick-Check rechnet mit der Annahme, erste Annahme genannt, Eckdaten des Exposés bleiben ohne Miete');
+ok(mj1.stand && /^\d{4}-\d\d-\d\d$/.test(mj1.stand) && /aus der Marktpreisindikation/.test(mj1.hinweis) && sauberKunde(mj1.hinweis) && sauberKunde(mj1.herkunft),
+  'Kennzeichnung: ' + mj1.hinweis + ' (Stand ' + mj1.stand + ')');
+const sj1 = SO(j1);
+ok(/Kaltmiete stand nicht im Exposé\. Angenommen: 7,20 Euro je Quadratmeter aus der Marktpreisindikation, also 468 Euro im Monat\./.test(sj1) && sj1.length <= 300 && sauberKunde(sj1),
+  'so_sagen (' + sj1.length + ' Zeichen): ' + sj1);
+ok(j1.gesamturteil.saetze.includes(mj1.hinweis) && j1.gesamturteil.saetze.every(sauberKunde), 'gesamturteil (Aufgabe im Hub) enthält den Satz: ' + j1.gesamturteil.saetze.join(' | '));
+const aj1 = j1.links.ansicht.arguments;
+const qj1 = await QCM.quickcheck_auswertung(ctx(), aj1);
+ok(aj1.akquise_vorgang === j1.vorgang && qj1.miete && qj1.miete.angenommen && /^angenommen, Quelle: Marktpreisindikation/.test(qj1.miete.angenommen.hinweis) && qj1.annahmen[0] === mj1.text
+  && qj1.ersteinschaetzung.score === j1.quickcheck.score && /angenommen, Quelle/.test(QCM.markdown(qj1)), 'Ansicht: bei der Miete „' + (qj1.miete && qj1.miete.angenommen && qj1.miete.angenommen.hinweis) + '“, Score gleich');
+const qj1b = await QCM.quickcheck_auswertung(ctx(), Object.assign({}, aj1, { nettokaltmiete_monat: 520 }));
+ok(qj1b.miete && !qj1b.miete.angenommen && qj1b.annahmen[0] !== mj1.text, 'Ansicht mit eigener Miete (520 €): keine Kennzeichnung mehr');
+const htmlQ = QCM.uiHtml();
+ok(/m\.angenommen \? '<small class="angen">' \+ esc\(m\.angenommen\.hinweis\)/.test(htmlQ) && /\.miete \.v small\.angen\{/.test(htmlQ) && /quickcheck-v6170\.html/.test(QCM.UI_URI),
+  'Ansicht (quickcheck.html) zeigt die Kennzeichnung, neue Ressource ' + QCM.UI_URI);
+/* J1b · zweiter Aufruf derselben Anschrift: wiederverwendete Indikation, kein Abruf */
+const j1b = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+ok(MK.abrufe.length === 1 && j1b.marktpreisindikation.status === 'wiederverwendet' && j1b.miete_annahme.quelle === 'marktpreisindikation' && j1b.miete_annahme.eur_monat === 468,
+  'wiederverwendete Marktpreisindikation: Annahme daraus, kein zweiter Abruf');
+/* J1c · Bericht vom vorhandenen Objekt (Dublette), Einstellung aus */
+dbNeu(); MK.einstellung = false; MK.abrufe.length = 0;
+DB.objekte.push({ id: 'eeeeeeee-0000-4000-8000-000000000011', user_id: U1, seq_no: '2026-0101', name: 'Musterweg 5', data: { str: 'Musterweg', hnr: '5', plz: '32052', ort: 'Herford' } });
+MK.berichte['eeeeeeee-0000-4000-8000-000000000011'] = true;
+const j1c = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+ok(MK.abrufe.length === 0 && j1c.marktpreisindikation.status === 'aus_objekt' && j1c.miete_annahme.quelle === 'marktpreisindikation', 'Indikation vom vorhandenen Objekt: Annahme daraus, nichts abgerufen');
+/* J1d · Karte älter als v6170 (ohne mm.qm): €/m² aus Monatsmiete und Fläche */
+ok(MA.qmAusKarte({ area: 80, mm: { low: 500, med: 600, high: 700 } }) === 7.5 && MA.qmAusKarte({ area: 80, mm: { med: 600, qm: 7.42 } }) === 7.42 && MA.qmAusKarte({ area: 80 }) === null,
+  'Karte ohne qm: 600 € / 80 m² = 7,50 €/m², mit qm genau dieser Wert, ohne Marktmiete keiner');
+
+/* J2 · ohne Marktpreisindikation: ortsübliche Vergleichsmiete (Mietspiegel, Mitte der Spanne 6,12 €/m²) */
+dbNeu(); MK.einstellung = false; MK.abrufe.length = 0;
+const j2 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
 const vmR = await QCM.vergleichsmiete(ctx(), { wohnflaeche: 65, baujahr: 1972, plz: '32052', ort: 'Herford', objektart: 'ETW' });
-ok(vmR && k3.miete_annahme && k3.miete_annahme.angenommen && k3.miete_annahme.monat === vmR.monat && k3.quickcheck.gerechnet && k3.quickcheck.annahmen[0] === k3.miete_annahme.text
-  && /Miete angenommen: ortsübliche Vergleichsmiete/.test(k3.miete_annahme.text), 'Schalter an (nur Prüfer): Miete angenommen ' + (vmR && vmR.monat) + ' Euro (' + (vmR && vmR.qm) + ' je m², ' + (vmR && vmR.wert_art) + '), als erste Annahme genannt');
-ok(!k3.offerte || (k3.offerte.miete_angenommen === true && /Miete angenommen/.test(k3.offerte.begruendung[0]) && /ortsüblichen Jahresnettokaltmiete/.test(k3.offerte.text) || !/Bruttomietrendite/.test(k3.offerte.text)),
-  'mit angenommener Miete: Offerte gekennzeichnet, Schreiben spricht von ortsüblicher Miete');
-ok(/AKQUISE_MIETE_ANNEHMEN/.test(lies('backend/src/services/mcp/akquise.js')) && !process.env.AKQUISE_MIETE_ANNEHMEN, 'Schalter steht auf aus (Umgebung AKQUISE_MIETE_ANNEHMEN nicht gesetzt)');
+ok(MK.abrufe.length === 0 && j2.marktpreisindikation.status === 'aus' && j2.miete_annahme.quelle === 'vergleichsmiete' && j2.miete_annahme.eur_qm === 6.12 && vmR.qm === 6.12
+  && j2.miete_annahme.eur_monat === Math.round(6.12 * 65) && j2.quickcheck.gerechnet, 'ohne MPI: Vergleichsmiete ' + j2.miete_annahme.eur_qm + ' €/m² (Mitte der Spanne), ' + j2.miete_annahme.eur_monat + ' € im Monat');
+const sj2 = SO(j2);
+ok(/Angenommen: 6,12 Euro je Quadratmeter aus der ortsüblichen Vergleichsmiete, also 398 Euro im Monat\./.test(sj2) && sj2.length <= 300 && sauberKunde(sj2), 'so_sagen (' + sj2.length + '): ' + sj2);
+/* J3 · fortgeschriebener Mietspiegel */
+MS.ueber = (q) => { const r = JSON.parse(JSON.stringify(REF.mietspiegel[q.ags] || {})); r.hinweis = 'Mietspiegel 2023, per Verbraucherpreisindex auf 2025 fortgeschrieben';
+  r.werte = Object.assign(r.werte || {}, { stand: '01.06.2025' }); return r; };
+dbNeu();
+const j3 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+ok(j3.miete_annahme.quelle === 'fortgeschrieben' && j3.miete_annahme.stand === '01.06.2025' && /fortgeschriebenen ortsüblichen Vergleichsmiete/.test(j3.miete_annahme.hinweis),
+  'fortgeschriebener Mietspiegel: Quelle fortgeschrieben, Stand ' + j3.miete_annahme.stand);
+MS.ueber = (q) => { const r = JSON.parse(JSON.stringify(REF.mietspiegel[q.ags] || {})); r.hinweis = 'Der Mietspiegel wird bis 2027 fortgeschrieben oder neu erstellt'; return r; };
+dbNeu();
+const j3b = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+ok(j3b.miete_annahme.quelle === 'vergleichsmiete', 'Gegenprobe: „wird … fortgeschrieben“ (künftig) bleibt Vergleichsmiete');
+/* J4 · DealPilot-Mietmodell (Stufe N) */
+MS.ueber = () => ({ naeherung: { qm: 6.5, oben: 7.1, text: 'DealPilot-Näherung, abgeglichen an 7 Mietspiegeln aus dem Kreis', genauigkeit_text: 'im Mittel ±6,5 % zum Mietspiegel' } });
+dbNeu();
+const j4 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+ok(j4.miete_annahme.quelle === 'mietmodell' && j4.miete_annahme.eur_qm === 6.5 && /aus dem DealPilot-Mietmodell/.test(j4.miete_annahme.hinweis)
+  && /^DealPilot-Mietmodell, abgeglichen an 7 Mietspiegeln aus dem Kreis/.test(j4.miete_annahme.herkunft) && sauberKunde(j4.miete_annahme.herkunft),
+  'Mietmodell Stufe N: ' + j4.miete_annahme.eur_qm + ' €/m², Herkunft „' + j4.miete_annahme.herkunft + '“');
+/* J5 · nichts vorhanden: keine Annahme */
+MS.ueber = () => null;
+dbNeu();
+const j5 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+const sj5 = SO(j5);
+ok(j5.miete_annahme.angenommen === false && j5.miete_annahme.eingeschaltet === true && j5.fehlende_felder.includes('nettokaltmiete_monat') && j5.quickcheck.gerechnet === false
+  && /fehlt die Kaltmiete/.test(sj5) && !/Angenommen/.test(sj5), 'weder MPI noch Vergleichsmiete: keine Annahme, „fehlt: Kaltmiete“ (' + sj5 + ')');
+MS.ueber = null;
+/* J6 · Not-Aus über die Umgebung (echter Schalter, nicht ersetzt) */
+process.env.AKQUISE_MIETE_ANNEHMEN = '0';
+dbNeu();
+const j6 = await AK.akquise_expose(ctx(), { text: OHNE, dateiname: 'Mail', angaben: ANGO });
+delete process.env.AKQUISE_MIETE_ANNEHMEN;
+ok(j6.miete_annahme.angenommen === false && j6.miete_annahme.eingeschaltet === false && j6.fehlende_felder.join() === 'nettokaltmiete_monat', 'AKQUISE_MIETE_ANNEHMEN=0: keine Annahme (Not-Aus)');
+/* J7 · MFH: Wohnfläche gesamt, Offerte ohne Mietargument */
+const MFH_OHNE = (kp) => MFH(kp).split(String.fromCharCode(10)).filter((z) => !/Nettokaltmiete/.test(z)).join(String.fromCharCode(10));
+dbNeu(); MK.einstellung = true; MK.status = 'wartet'; MK.abrufe.length = 0;
+const j7 = await AK.akquise_expose(ctx(), { text: MFH_OHNE('520.000'), dateiname: 'Mail', angaben: ANG });
+ok(j7.miete_annahme.quelle === 'marktpreisindikation' && j7.miete_annahme.eur_monat === Math.round(7.2 * 420) && j7.miete_annahme.wohnflaeche === 420,
+  'MFH: 7,20 €/m² × 420 m² Wohnfläche gesamt = ' + j7.miete_annahme.eur_monat + ' € im Monat');
+const TO = j7.offerte ? j7.offerte.text : '';
+ok(j7.offerte && j7.offerte.miete_angenommen === true && j7.offerte.begruendung[0] === j7.miete_annahme.text
+  && !/Miete|Mieteinnahmen|Bruttomietrendite|Jahresnettokaltmiete|angenommen|3\.024/i.test(TO) && ohneStrich(TO) && /\[Ihr Name\]$/.test(TO),
+  'Offerte ' + (j7.offerte && j7.offerte.preis) + ' €: Annahme nur in der Begründung (intern), Schreiben an den Makler ohne Mietargument');
+const mailJ7 = j7.naechste_aufrufe.find((x) => x.name === 'mail_entwurf');
+ok(mailJ7 && mailJ7.arguments.text === TO, 'Mail-Entwurf an den Makler = Schreiben ohne Mietargument');
+const O = require(B('services/mcp/offerte.js'));
+const gp = O.schreiben({ kp: 520000, preis: 480000, greift: 'cashflow', kpi: { bmr: 4.1, cfMon: -300 }, i: { nkm: '3024', objektart: 'MFH' }, zielBmr: 6, mieteAngenommen: false }).text;
+const gp2 = O.schreiben({ kp: 520000, preis: 480000, greift: 'cashflow', kpi: { bmr: 4.1, cfMon: -300 }, i: { nkm: '3024', objektart: 'MFH' }, zielBmr: 6, mieteAngenommen: true }).text;
+ok(/Bruttomietrendite/.test(gp) && /Mieteinnahmen/.test(gp) && !/Bruttomietrendite|Mieteinnahmen|Miete/.test(gp2) && /Kalkulation/.test(gp2),
+  'Gegenprobe: mit Exposé-Miete argumentiert das Schreiben mit Rendite und Cashflow, mit angenommener nicht');
+MK.einstellung = false;
 /* Gegenprobe: ein Gedankenstrich im Schreiben wird erkannt */
 ok(!ohneStrich(T.replace('Euro.', 'Euro – ')), 'Gegenprobe: „–“ im Schreiben würde rot');
 
@@ -474,7 +583,8 @@ ok(!ohneStrich(T.replace('Euro.', 'Euro – ')), 'Gegenprobe: „–“ im Schre
 if (process.argv.includes('--live')) {
   const server = 'root@116.203.214.11';
   console.log('H  Staging, echte Datenbank und Auslese (Testkonten werden abgeräumt)');
-  const code = lies('tools/mcp-akquise-pruefen.live.cjs');
+  /* v6170 · ein echter, kostenpflichtiger Abruf der Marktpreisindikation nur mit --mpi-abruf; sonst wiederverwendete (nachgebaute) Berichte */
+  const code = 'globalThis.MPI_ABRUF = ' + (process.argv.includes('--mpi-abruf') ? 'true' : 'false') + ';\n' + lies('tools/mcp-akquise-pruefen.live.cjs');
   const r = spawnSync('ssh', [server, 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 900000 });
   const zeilen = String(r.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
   if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(r.stderr || r.stdout).trim().slice(0, 400));
