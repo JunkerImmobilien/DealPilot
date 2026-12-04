@@ -218,6 +218,8 @@ const proben = [
   /* start-verbinden-1 · Startseite (Kachel Mit Claude verbinden, Fenster Verbindungen) und Fenster der Anleitung (mcp-apps.js) */
   ['startbereich.js ohne DpVorschau.frei(mcp) (start-verbinden-1)', 'frontend/js/startbereich.js', (t) => t.split("DpVorschau.frei('mcp')").join('DpVorschau.x()')],
   ['mcp-apps.js ohne DpVorschau.frei(mcp) (start-verbinden-1, Anleitung)', 'frontend/js/mcp-apps.js', (t) => t.split("DpVorschau.frei('mcp')").join('DpVorschau.x()')],
+  /* mcp-frei-1 · mcp ist fuer alle frei (Migration 145), Alexa bleibt Vorschau mit eigenem Schluessel */
+  ['alexaSkill.js ohne vorschau.darf(alexa) (mcp-frei-1)', 'backend/src/services/alexaSkill.js', (t) => t.split("vorschau.darf(u, 'alexa')").join('vorschau.nix(u)')],
   ['index.html ohne Grundregel im <head>', 'frontend/index.html', (t) => t.replace(/<style id="dp-vorschau-grund">[^<]*<\/style>/, '')],
   ['neue Datei ruft /gutachterpartner ohne Sperre', 'frontend/js/__neu__.js', () => "Auth.apiCall('/gutachterpartner/status');"],
   ['neue Routendatei nutzt evalionClient ohne Sperre', 'backend/src/routes/__neu__.js', () => "const ev = require('../services/evalionClient'); router.get('/x', f);"]
