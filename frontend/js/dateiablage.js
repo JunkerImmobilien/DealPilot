@@ -364,7 +364,7 @@
     if (!_vHost) return;
     var s = _vStand, h = '<div id="dp-ablage-verw">';
     /* start-wahl-2 · mit offenem Objekt führt ein Knopf in das Ablage-Fenster mit Ordnerverwaltung dieses Objekts (ablage-explorer.js) */
-    if (obj() && window.DpAblageExplorer && window.DpAblageExplorer.oeffnen) {
+    if (window._currentObjKey && window.DpAblageExplorer && window.DpAblageExplorer.oeffnen) {   /* nicht obj(): vZeichnen führt unten ein eigenes var obj */
       var _on = ''; try { var _c = document.querySelector('.sb-card.active .sbc-address, .sb-card.is-active .sbc-address'); _on = _c ? _c.textContent.trim() : ''; } catch (e) {}
       h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(42,39,39,.12);border-radius:10px;background:#FBF9F4"><span style="flex:1 1 220px;font-size:12.5px">Ordner anlegen, verschieben und umbenennen geht im Ablage-Fenster' + (_on ? ' von <b>' + esc(_on) + '</b>' : ' des offenen Objekts') + '.</span>' + knopf('Ablage mit Ordnern öffnen', 'data-ab-explorer', 'gold') + '</div>';
     }
