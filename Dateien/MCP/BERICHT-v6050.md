@@ -87,7 +87,13 @@ Bildschirmfotos (lokal gerendert, erfundene Daten, Titelbild aus der Landing): `
 
 ## 7 · Ausrollen
 
-Staging: siehe Commit-Liste unten. Prod: siehe Abschnitt 8 (Nachtrag nach dem Rollout).
+**Staging** (Zweig staging, git pull --ff-only, Backend neu gebaut): `10179ea30` v6050, `9128d5856` v6050a. Live-Prüfer 116 grün, Am Markt 9 nachgemessen (Ist-Miete 5,93 €/m², Vergleichsmiete 6,06 €/m², Stand der Pilot-Analyse 28.10.2026).
+
+**Prod** (04.12.2026, stehende Freigabe): eigene Arbeitskopie auf origin/main (dort schon v6040, v6040a), Cherry-Pick von v6030 (`abd759e4f`, `0701c6683`) und v6050 (`10179ea30`, `9128d5856`), dazu `6a5a54062` v6050b (Serverkennung 6050). NICHT dabei: qc-score-1, start-wahl-1, v6060, v6070. Nur Backend und Prüfer, kein Frontend. Prüfer in der Arbeitskopie grün (visuell 89, werkzeuge 83, bestaetigung 64, mcp 152, jahresabschluss 49, schwaerzen 69, mietspiegel 21, dokumente 71, integrationen 77, zwei-scores, score-ketten 216, rechenkerne-spiegeln, vorschau, ki-deckel).
+
+Sicherungen vorher angesehen: `/root/backups/haupt-20261204-0718-v6050.sql.gz` (7,4 MB) und `/root/backups/mb-20261204-0718-v6050.sql.gz` (32 MB), Kopf je ein PostgreSQL-Dump. main = `6a5a54062`, `docker compose -f docker-compose.prod.yml up -d --build backend`: Migration 143 angewendet (schema_migrations 143), Container healthy, /health 200, /mcp ohne Token 401, Ansicht auswertung-v6050 im Container.
+
+Hinweis für den nächsten rollout-prod: SERVER_VERSION steht auf main bei 6050, auf staging bei 6070, beim Zusammenführen die höhere nehmen.
 
 ## 8 · Offen
 
