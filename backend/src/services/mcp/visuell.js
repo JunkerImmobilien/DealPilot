@@ -23,8 +23,8 @@ const { query } = require('../../db/pool');
 
 /* v6030 · neuer Inhalt = neuer Name (Regel 5): Investor-Score in zwei Teilen, Steuerverlauf, Cockpit, Jahresabschluss, Hochladen
    v6050 · Steckbrief im Stil des Investment-Case-PDFs mit Gesamtbewertung und Marktberichten, Ansicht marktbericht_anzeigen */
-const UI_URI = 'ui://dealpilot/auswertung-v6050c.html';
-const HOCH_URI = 'ui://dealpilot/hochladen-v6050c.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
+const UI_URI = 'ui://dealpilot/auswertung-v6190.html';   /* v6190 · Kopf des Steckbriefs nach Breite der Ansicht */
+const HOCH_URI = 'ui://dealpilot/hochladen-v6190.html';   /* dieselbe Datei, eigene Adresse für unterlagen_hochladen */
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'auswertung.html');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
