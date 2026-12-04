@@ -755,6 +755,7 @@ const AUSGELASSEN = { pdf_erstellen: 'eigenes pdf_erstellen (nur neues Design, L
 /* Schreibende Werkzeuge, die vorhandene Werte überschreiben */
 const UEBERSCHREIBT = { felder_aendern: true, vorgaben_setzen: true };
 require('./mcp/weitere').registrieren(EIGENE, AUSGELASSEN);   /* v6000 · Lücken der Funktionsmatrix, felder_aendern mit Schutz vor Überschreiben (services/mcp/weitere.js) */
+require('./mcp/vorschlaege').registrieren(EIGENE);   /* v6070 · felder_fehlend und feld_vorschlag, nur belegte Ableitungen (services/mcp/vorschlaege.js) */
 
 function _schema(w) {
   const p = JSON.parse(JSON.stringify(w.parameter || { type: 'object', properties: {} }));

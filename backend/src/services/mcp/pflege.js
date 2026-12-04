@@ -116,6 +116,12 @@ const WANN = {
     'für Objekte im Ankauf (objekt_steckbrief) oder nur den Score (score_detail)'],
   jahresabschluss: ['bei „mach den Jahresabschluss 2026“, „Jahreszusammenfassung“, „was fehlt für das Jahr?“, je Objekt oder für das Portfolio, mit Ansicht und Hochladen',
     'nur für die Steuer-Checkliste ohne Schritte und Zahlen (steuer_checkliste) oder den Verlauf über viele Jahre (steuer_verlauf)'],
+  /* v6070 · Fehlende Felder und Vorschläge (services/mcp/vorschlaege.js) */
+  felder_fehlend: ['bei „was fehlt noch an Objekt X?“, „füll die fehlenden Felder aus“ und bevor ein Wert vorgeschlagen wird, IMMER zuerst',
+    'für die Fragen beim Anlegen eines neuen Objekts (anlage_luecken) oder für vorhandene Werte (objekt_felder_liste)'],
+  feld_vorschlag: ['nach felder_fehlend, wenn der Nutzer einen Vorschlag für ein Feld will („mach einen Vorschlag für die Bruttogrundfläche“, „das sind drei Garagen“). '
+    + 'Fragt fehlende Angaben gezielt zurück: diese Fragen dem Nutzer stellen und mit seinen Antworten in angaben erneut aufrufen. Übernahme nur über naechster_aufruf',
+    'für Felder ohne belegte Ableitung (dann den Nutzer nach dem Wert fragen) oder wenn der Nutzer den Wert selbst nennt (felder_aendern). Nie selbst schätzen oder rechnen'],
   jahresabschluss_festschreiben: ['wenn der Nutzer ein vergangenes Jahr (oder einzelne Schritte) ausdrücklich festschreiben oder den Steuerstand (erklärt, Bescheid) setzen will',
     'ohne Ja des Nutzers, für das laufende Jahr oder zum Freigeben (geht nur in DealPilot)']
 };

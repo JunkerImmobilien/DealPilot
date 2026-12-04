@@ -134,7 +134,7 @@ async function _vorschauObjektAnlegen(ctx, a, w) {
 async function _vorschauFelderAendern(ctx, a, w) {
   const r = await w.fn(ctx, _ohne(a));   /* mcp/weitere.js: ohne bestaetigt nur geprüft, nie geschrieben */
   if (r && r.rueckfrage && !r.auswahl_unklar && r.objekt_id && r.setzen) {
-    return { ergebnis: r, ausfuehren: { id: r.objekt_id, felder: r.setzen } };
+    return { ergebnis: r, ausfuehren: { id: r.objekt_id, felder: r.setzen, herkunft: r.herkunft || undefined } };   /* v6070 · Herkunft mit */
   }
   return { abbruch: r };
 }

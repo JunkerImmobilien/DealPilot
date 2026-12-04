@@ -457,25 +457,59 @@ async function felder_aendern(ctx, a) {
   a = Object.assign({}, a || {});
   const wollte = a.bestaetigt === true;
   delete a.bestaetigt; delete a.bestaetigung;
+  /* v6070 · Herkunftsvermerk je Feld (aus feld_vorschlag, services/mcp/vorschlaege.js), gespeichert in _dp_herkunft */
+  const herkunftRoh = a.herkunft && typeof a.herkunft === 'object' && !Array.isArray(a.herkunft) ? a.herkunft : null;
+  delete a.herkunft;
   ctx.nurPruefen = true;
   let probe;
   try { probe = await bot.fn(ctx, a); } finally { delete ctx.nurPruefen; }
   if (!(probe && probe.nur_geprueft)) return probe;   /* Objekt fehlt, Auswahl unklar, keine bekannten Felder */
   const schl = String(probe.objekt_id);
+  const herkunft = herkunftAus(herkunftRoh, probe.setzen);
   const inhalt = { setzen: Object.keys(probe.setzen).sort().map((k) => [k, String(probe.setzen[k])]),
-    belegt: probe.bereits_belegt.map((x) => [x.feld, String(x.steht_auf), String(x.soll_werden)]) };
+    belegt: probe.bereits_belegt.map((x) => [x.feld, String(x.steht_auf), String(x.soll_werden)]),
+    herkunft: herkunft ? Object.keys(herkunft).sort().map((k) => [k, herkunft[k]]) : [] };
   if (wollte && rueckfragePasst(ctx.userId, 'felder_aendern', schl, inhalt)) {
     rueckfrageVerbrauchen(ctx.userId, 'felder_aendern', schl);
-    return bot.fn(ctx, { id: probe.objekt_id, felder: probe.setzen, bestaetigt: true });
+    const r = await bot.fn(ctx, { id: probe.objekt_id, felder: probe.setzen, bestaetigt: true });
+    if (r && r.ok === true && herkunft) {
+      try { r.herkunft_gespeichert = await herkunftSchreiben(ctx.userId, probe.objekt_id, herkunft); } catch (e) { r.herkunft_gespeichert = false; }
+    }
+    return r;
   }
   rueckfrageMerken(ctx.userId, 'felder_aendern', schl, inhalt);
   const belegtSet = new Set(probe.bereits_belegt.map((x) => x.feld));
   return { ok: false, rueckfrage: true, nicht_ausgefuehrt: true, objekt_id: probe.objekt_id, setzen: probe.setzen,
-    neu_gesetzt: Object.keys(probe.setzen).filter((k) => !belegtSet.has(k)).map((k) => ({ feld: k, soll_werden: probe.setzen[k] })),
-    bereits_belegt: probe.bereits_belegt.length ? probe.bereits_belegt : undefined,
+    neu_gesetzt: Object.keys(probe.setzen).filter((k) => !belegtSet.has(k)).map((k) => ({ feld: k, soll_werden: probe.setzen[k],
+      herkunft: herkunft && herkunft[k] ? herkunft[k] : undefined })),
+    bereits_belegt: probe.bereits_belegt.length ? probe.bereits_belegt.map((x) => herkunft && herkunft[x.feld] ? Object.assign({}, x, { herkunft: herkunft[x.feld] }) : x) : undefined,
+    herkunft: herkunft || undefined,
     unbekannte_felder: probe.unbekannte_felder,
     hinweis: 'NICHTS gespeichert. Nenne dem Nutzer die Felder, die gesetzt werden (neu_gesetzt), und bei belegten je Feld den ALTEN (steht_auf) '
       + 'und den NEUEN Wert (soll_werden), und frage, ob gespeichert werden soll. Erst nach seinem ausdrücklichen Ja speichern (gilt 30 Minuten).' };
+}
+
+/* v6070 · Herkunft nur für Felder, die auch gesetzt werden, als kurzer Text (wie voice-import.js _herkunftMerken, 120 Zeichen) */
+function herkunftAus(h, setzen) {
+  if (!h || !setzen) return null;
+  const o = {};
+  Object.keys(h).forEach((k) => {
+    if (k.charAt(0) === '_' || !Object.prototype.hasOwnProperty.call(setzen, k)) return;
+    const t = String(h[k] == null ? '' : h[k]).replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (t) o[k] = t;
+  });
+  return Object.keys(o).length ? o : null;
+}
+/** Ergänzt _dp_herkunft am Objekt (JSON-Text wie im Formular, vorhandene Einträge anderer Felder bleiben). */
+async function herkunftSchreiben(userId, id, herkunft) {
+  const r = await query('SELECT data FROM objects WHERE id = $1 AND user_id = $2', [id, userId]);
+  if (!r.rowCount) return false;
+  const d = _json(r.rows[0].data) || {};
+  const alt = _json(d._dp_herkunft);
+  const neu = Object.assign({}, alt && typeof alt === 'object' && !Array.isArray(alt) ? alt : {}, herkunft);
+  const u = await query("UPDATE objects SET data = jsonb_set(data, '{_dp_herkunft}', to_jsonb($3::text)), updated_at = now() "
+    + 'WHERE id = $1 AND user_id = $2 AND kunden_freigabe_id IS NULL', [id, userId, JSON.stringify(neu)]);
+  return u.rowCount > 0;
 }
 
 /* ── Katalog ─────────────────────────────────────────────────────────── */
@@ -561,7 +595,14 @@ function _felderAendernEintrag() {
       + 'werden gesetzt, BELEGTE nie still überschrieben: dann kommt eine Rückfrage mit altem und neuem Wert, und erst nach dem Ja des Nutzers wirkt '
       + 'derselbe Aufruf mit bestaetigt:true. Wann nehmen: der Nutzer will Daten am Objekt speichern. Wann nicht: nur durchrechnen (was_waere_wenn), '
       + 'Darlehen (finanzierung_aendern), Status (objekt_status_aendern).',
-    parameter: JSON.parse(JSON.stringify(b.parameter)) };
+    parameter: (function () {
+      const p = JSON.parse(JSON.stringify(b.parameter));
+      p.properties = p.properties || {};
+      /* v6070 · Herkunftsvermerk je Feld, nur aus naechster_aufruf von feld_vorschlag (services/mcp/vorschlaege.js) */
+      p.properties.herkunft = { type: 'object', description: 'Nur aus naechster_aufruf von feld_vorschlag übernehmen: Feld-Id zu Herkunftsvermerk '
+        + '(wird am Objekt als Herkunft des Werts gespeichert). Nie selbst erfinden.', additionalProperties: { type: 'string', maxLength: 160 } };
+      return p;
+    })() };
 }
 
 /** EINE Zeile in mcpWerkzeuge.js: hängt die Werkzeuge an und ersetzt felder_aendern. */
@@ -571,4 +612,4 @@ function registrieren(EIGENE, AUSGELASSEN) {
   AUSGELASSEN.felder_aendern = 'mcp/weitere.js: felder_aendern mit Schutz vor Überschreiben (Rückfrage alt und neu vor bestaetigt)';
 }
 
-module.exports = { WERKZEUGE, registrieren, betrag, prozent, STATUS, DARLEHEN_FELDER, rueckfragePasst, rueckfrageMerken, _rueckfrageAltern, _norm };
+module.exports = { WERKZEUGE, registrieren, betrag, prozent, STATUS, DARLEHEN_FELDER, rueckfragePasst, rueckfrageMerken, _rueckfrageAltern, _norm, herkunftAus, herkunftSchreiben };
