@@ -808,8 +808,21 @@ router.get('/objects/history', async (req, res) => {
   const uid = _uidAus(req);
   if (!uid) return res.status(400).json({ error: 'user_id erforderlich' });
   const key = req.query.key, ref = req.query.ref;
-  const cond = key ? ' AND object_key = $2' : (ref ? ' AND external_ref = $2' : '');
-  const args = cond ? [uid, (key || ref)] : [uid];
+  let cond = key ? ' AND object_key = $2' : (ref ? ' AND external_ref = $2' : '');
+  let args = cond ? [uid, (key || ref)] : [uid];
+  /* cockpit-tempo-1 . Sammelabruf fuer das Portfolio-Cockpit (dashboard.js _mbHistLaden): keys=k1,k2,...
+     (bis 100 Objekt-Schluessel) und neueste=mit_wert liefern je Schluessel NUR den juengsten Stand mit
+     Marktwert - genau den einen, den das Cockpit aus dem ganzen Verlauf auswaehlt. Gemessen 06.12.2026
+     auf Staging: 21 Einzelabrufe mit zusammen 0,96 MB. Spalten und Nachbearbeitung wie oben, nur die
+     Zeilenauswahl ist enger. Ohne neueste=mit_wert: alle Staende dieser Schluessel. Keine Backticks hier. */
+  if (!key && !ref && typeof req.query.keys === 'string' && req.query.keys) {
+    const keys = [...new Set(req.query.keys.split(',').map(function (x) { return x.trim(); }).filter(Boolean))];
+    if (keys.length > 100 || keys.some(function (x) { return x.length > 200; })) return res.status(400).json({ error: 'keys: bis 100 Schluessel' });
+    args = [uid, keys];
+    cond = req.query.neueste === 'mit_wert'
+      ? ' AND id IN (SELECT DISTINCT ON (object_key) id FROM mb.object_snapshots WHERE user_id = $1 AND object_key = ANY($2::text[]) AND market_value IS NOT NULL ORDER BY object_key, created_at DESC, id DESC)'
+      : ' AND object_key = ANY($2::text[])';
+  }
   try {
     const r = await q(
       `SELECT id, report_id, created_at, object_key, external_ref, object_label, address,

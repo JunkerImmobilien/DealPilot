@@ -168,6 +168,30 @@ router.get('/:id/wissen', validate({ params: idParamSchema }), async (req, res, 
   } catch (err) { next(err); }
 });
 
+/**
+ * GET /objects/voll?ids=<uuid>,<uuid>,... - cockpit-tempo-1
+ * Volle Datensaetze mehrerer EIGENER Objekte in einem Abruf, ohne Fotos (Portfolio-Cockpit,
+ * dashboard.js loadDetails). Bis 50 ids je Abruf, der Aufrufer teilt groessere Listen.
+ * Je Objekt dieselbe Form wie GET /objects/:id (inkl. ausstattung), nur photos fehlt.
+ * STEHT VOR `/:id` (siehe portfolio-export).
+ */
+const vollQuerySchema = z.object({
+  ids: z.string().min(1).max(50 * 37)
+});
+router.get('/voll', validate({ query: vollQuerySchema }), async (req, res, next) => {
+  try {
+    const ids = [...new Set(String(req.query.ids).split(',').map(function (x) { return x.trim(); }).filter(Boolean))];
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!ids.length || ids.length > 50 || !ids.every(function (x) { return uuid.test(x); })) throw new HttpError(400, 'ids: 1 bis 50 Objekt-IDs');
+    const rows = await objectService.getManyById(req.user.id, ids);
+    const items = rows.map(function (obj) {
+      try { let _d = obj.data; if (typeof _d === 'string') _d = JSON.parse(_d); return Object.assign({}, obj, { ausstattung: require('../services/ausstattung').ausstattung(_d) }); }
+      catch (_eA) { return obj; }
+    });
+    res.json({ items: items, count: items.length });
+  } catch (err) { next(err); }
+});
+
 router.get('/:id', validate({ params: idParamSchema }), async (req, res, next) => {
   try {
     let obj = await objectService.getById(req.user.id, req.params.id);

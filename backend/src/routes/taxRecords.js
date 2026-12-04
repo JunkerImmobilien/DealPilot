@@ -82,6 +82,8 @@ router.get('/', async (req, res, next) => {
     const toYear = req.query.to ? parseInt(req.query.to, 10) : undefined;
     /* v3700 · ?kunde=<client_id>: die fuer diesen Kunden weitergefuehrten Objekte (nie zusammen mit den eigenen) */
     const kunde = /^[0-9a-f-]{36}$/i.test(String(req.query.kunde || '')) ? String(req.query.kunde) : null;
+    /* cockpit-tempo-1 · ?nur=jahre: nur die Zahl der Saetze je Jahr (Jahresauswahl der Steuer-Mappe im Cockpit) */
+    if (req.query.nur === 'jahre' && !kunde) return res.json({ jahre: await taxService.countYearsForUser(req.user.id, fromYear, toYear) });
     const records = kunde ? await taxService.listForKunde(req.user.id, kunde, fromYear, toYear) : await taxService.listForUser(req.user.id, fromYear, toYear);
     res.json({ records });
   } catch (err) { next(err); }

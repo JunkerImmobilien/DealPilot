@@ -215,6 +215,27 @@ async function listForUser(userId, fromYear, toYear) {
   return r.rows;
 }
 
+/** cockpit-tempo-1 · nur die Zahl der Steuersaetze je Jahr - fuer die Jahresauswahl der Steuer-Mappe im
+ *  Cockpit (dashboard.js _mappeJahreLaden). Dieselbe Auswahl wie listForUser, nur gezaehlt: gemessen 06.12.2026
+ *  holte das Cockpit dafuer alle Saetze (Staging 1,3 MB, Prod 0,45 MB) und zaehlte sie im Browser. */
+async function countYearsForUser(userId, fromYear, toYear) {
+  let sql = `
+    SELECT tr.year, count(*)::int AS n
+    FROM tax_records tr
+    JOIN objects o ON o.id = tr.object_id
+    WHERE tr.user_id = $1
+      AND o.kunden_freigabe_id IS NULL
+      AND ((o.data::jsonb -> '_von_kunde') IS NULL OR o.data::jsonb -> '_von_kunde' ->> 'modus' = 'eigen')`;
+  const params = [userId];
+  if (fromYear != null) { sql += ' AND tr.year >= $' + (params.length + 1); params.push(fromYear); }
+  if (toYear != null) { sql += ' AND tr.year <= $' + (params.length + 1); params.push(toYear); }
+  sql += ' GROUP BY tr.year ORDER BY tr.year ASC';
+  const r = await query(sql, params);
+  const out = {};
+  r.rows.forEach(function (x) { out[x.year] = x.n; });
+  return out;
+}
+
 /** v3700 · P2: Steuersaetze der fuer EINEN Kunden weitergefuehrten Objekte (Steuer-Mappe des Kunden beim Partner).
  *  Nur Objekte des angemeldeten Partners mit _von_kunde.client_id = clientId, Ziel kunde (oder ohne Ziel, vor P2). */
 async function listForKunde(userId, clientId, fromYear, toYear) {
@@ -301,6 +322,7 @@ module.exports = {
   upsert,
   listForObject,
   listForUser,
+  countYearsForUser,   /* cockpit-tempo-1 */
   listForKunde,   /* v3700 */
   replaceTimelineForObject,
   deleteRecord,

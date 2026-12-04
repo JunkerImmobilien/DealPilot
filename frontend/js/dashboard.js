@@ -187,23 +187,60 @@
   }
 
   // Volle Objektdaten lazy nachladen (nur fuer won-Objekte, fuer Health/Charts)
+  /* cockpit-tempo-1 · EIN Sammelabruf statt eines Abrufs je Objekt. Gemessen 06.12.2026 auf Prod
+     (10 gewonnene Objekte): 10 x GET /objects/:id = 6,4 MB, davon je Objekt 1,9 MB Fotos, die hier
+     nie gelesen werden; fertig 9,0 s nach dem Oeffnen. GET /objects/voll liefert dieselben Felder
+     ohne Fotos, bis 50 Objekte je Abruf. Was dort fehlt (Abruf scheitert, aelteres Backend, fremdes
+     Objekt), holt _detailEinzeln wie bisher. Laufende Abrufe werden geteilt (_detailLaeuft), damit
+     Cockpit und Portfolio-Spiegel beim Start nicht dasselbe Objekt zweimal holen. */
+  var _detailLaeuft = {};
+  function _detailUebernehmen(o, k, obj){
+    var d = (obj && obj.data) ? obj.data : (obj||{});
+    // Summary-Felder mit reinmischen, damit ein Objekt alles hat
+    d._sum = o; d._key = k; d._name = obj && (obj.name) || o.name; d._kuerzel = (obj && obj.kuerzel)||o.kuerzel;
+    d._ort = (obj && obj.ort)||o.ort; d._kaufpreis = num(o.kaufpreis||d.kaufpreis||(obj&&obj.kaufpreis));
+    /* v2170b: die Analyse-SPALTE mitnehmen - die Kopie in data._ai war bei 4 von 8
+       Objekten veraltet (Spalte 13.10., Kopie 09.10.; gemessen auf Staging). */
+    d._ai_spalte = obj && obj.ai_analysis;
+    _details[k] = d;
+    return d;
+  }
+  function _detailEinzeln(o, k){
+    return window.Auth.apiCall('/objects/'+k).then(function(obj){
+      return _detailUebernehmen(o, k, obj);
+    }).catch(function(){ return null; });
+  }
+  function _detailSammel(paare){
+    return window.Auth.apiCall('/objects/voll?ids=' + paare.map(function(p){ return encodeURIComponent(p[1]); }).join(','))
+      .then(function(r){
+        var je = {}; ((r && r.items) || []).forEach(function(obj){ if (obj && obj.id) je[obj.id] = obj; });
+        return Promise.all(paare.map(function(p){
+          return je[p[1]] ? _detailUebernehmen(p[0], p[1], je[p[1]]) : _detailEinzeln(p[0], p[1]);
+        }));
+      }, function(){
+        return Promise.all(paare.map(function(p){ return _detailEinzeln(p[0], p[1]); }));
+      });
+  }
   function loadDetails(){
     var won = wonList();
-    var jobs = won.map(function(o){
+    var jobs = [], fehlt = [];
+    won.forEach(function(o){
       var k = o.id || o.key;
-      if(_details[k]) return Promise.resolve(_details[k]);
-      return window.Auth.apiCall('/objects/'+k).then(function(obj){
-        var d = (obj && obj.data) ? obj.data : (obj||{});
-        // Summary-Felder mit reinmischen, damit ein Objekt alles hat
-        d._sum = o; d._key = k; d._name = obj && (obj.name) || o.name; d._kuerzel = (obj && obj.kuerzel)||o.kuerzel;
-        d._ort = (obj && obj.ort)||o.ort; d._kaufpreis = num(o.kaufpreis||d.kaufpreis||(obj&&obj.kaufpreis));
-        /* v2170b: die Analyse-SPALTE mitnehmen - die Kopie in data._ai war bei 4 von 8
-           Objekten veraltet (Spalte 13.10., Kopie 09.10.; gemessen auf Staging). */
-        d._ai_spalte = obj && obj.ai_analysis;
-        _details[k] = d;
-        return d;
-      }).catch(function(){ return null; });
+      if(_details[k]) { jobs.push(Promise.resolve(_details[k])); return; }
+      if(_detailLaeuft[k]) { jobs.push(_detailLaeuft[k]); return; }
+      fehlt.push([o, k]);
     });
+    for (var i = 0; i < fehlt.length; i += 50) {
+      (function(teil){
+        var p = _detailSammel(teil);
+        teil.forEach(function(pk, j){
+          var pj = p.then(function(arr){ return arr[j]; });
+          _detailLaeuft[pk[1]] = pj;
+          var weg = function(){ if (_detailLaeuft[pk[1]] === pj) delete _detailLaeuft[pk[1]]; }; pj.then(weg, weg);
+          jobs.push(pj);
+        });
+      })(fehlt.slice(i, i + 50));
+    }
     return Promise.all(jobs).then(function(){ _detailsLoaded = true; return _details; });
   }
 
@@ -1168,7 +1205,7 @@
           setTimeout(function(){
             Promise.resolve(DpPotenzial.rechnen({ erzwingen: true })).then(function(){
               if (window._currentObjKey === key && typeof window.saveObj === 'function') { try { window.saveObj(); } catch (e) {} }
-              _details = {}; _detailsLoaded = false;   /* das Cockpit liest beim naechsten Oeffnen frisch */
+              _details = {}; _detailLaeuft = {}; _detailsLoaded = false;   /* das Cockpit liest beim naechsten Oeffnen frisch */
             });
           }, 1800);
         }
@@ -1440,12 +1477,24 @@
   function _mbHistLaden(arr){
     var fehlt = arr.map(function(o){ return o._key; }).filter(function(k){ return k && !(k in _mbHist); });
     if (!fehlt.length || _mbHistLaedt || !window.Auth || typeof Auth.apiCall !== 'function') return;
-    _mbHistLaedt = Promise.all(fehlt.map(function(k){
-      return Auth.apiCall('/marktbericht/objects/history?key=' + encodeURIComponent('dp:' + k), { method: 'GET' }).then(function(j){
-        var l = null;
-        ((j && j.history) || []).forEach(function(h){ if (h && h.market_value != null && (!l || new Date(h.created_at) >= new Date(l.created_at))) l = h; });
-        _mbHist[k] = l || false;
-      }, function(){ _mbHist[k] = false; });
+    /* cockpit-tempo-1 · EIN Abruf je 100 Objekte statt eines je Objekt (gemessen 06.12.2026 Staging:
+       21 Abrufe, 0,96 MB). keys + neueste=mit_wert liefert je Objekt nur den juengsten Stand mit
+       Marktwert; die Auswahl unten laeuft trotzdem ueber alles, was kommt - kennt das Backend die
+       Parameter noch nicht, kommt der ganze Verlauf des Nutzers, und das Ergebnis bleibt dasselbe. */
+    var _neuester = function(liste){
+      var l = null;
+      (liste || []).forEach(function(h){ if (h && h.market_value != null && (!l || new Date(h.created_at) >= new Date(l.created_at))) l = h; });
+      return l;
+    };
+    var teile = [];
+    for (var i = 0; i < fehlt.length; i += 100) teile.push(fehlt.slice(i, i + 100));
+    _mbHistLaedt = Promise.all(teile.map(function(teil){
+      var q = teil.map(function(k){ return encodeURIComponent('dp:' + k); }).join(',');
+      return Auth.apiCall('/marktbericht/objects/history?neueste=mit_wert&keys=' + q, { method: 'GET' }).then(function(j){
+        var je = {};
+        ((j && j.history) || []).forEach(function(h){ if (h && h.object_key) (je[h.object_key] = je[h.object_key] || []).push(h); });
+        teil.forEach(function(k){ _mbHist[k] = _neuester(je['dp:' + k]) || false; });
+      }, function(){ teil.forEach(function(k){ _mbHist[k] = false; }); });
     })).then(function(){ _mbHistLaedt = null; renderGesamtbew(); _renderHeroKz(); /* v3216 */ try { renderEinfach(); } catch (e) {} /* v3321 */ });
   }
   function _bewertungJeObjekt(arr, A){
@@ -4004,10 +4053,15 @@
     if (!sel || sel.dataset.gefuellt === '1') return;
     sel.innerHTML = '<option value="">lädt…</option>';
     try {
-      var r = await Auth.apiCall('/tax-records?from=2000&to=2100');
-      var recs = (r && r.records) || [];
+      /* cockpit-tempo-1 · nur die Zahl je Jahr holen (Staging 1,3 MB, Prod 0,45 MB fuer ein Auswahlfeld);
+         kennt das Backend nur=jahre nicht, kommen die Saetze wie bisher und werden hier gezaehlt. */
+      var r = await Auth.apiCall('/tax-records?from=2000&to=2100&nur=jahre');
       _mappeJahre = {};
-      recs.forEach(function (s) { _mappeJahre[s.year] = (_mappeJahre[s.year] || 0) + 1; });
+      if (r && r.jahre && typeof r.jahre === 'object') {
+        Object.keys(r.jahre).forEach(function (j) { _mappeJahre[j] = +r.jahre[j]; });
+      } else {
+        ((r && r.records) || []).forEach(function (s) { _mappeJahre[s.year] = (_mappeJahre[s.year] || 0) + 1; });
+      }
       var jahre = Object.keys(_mappeJahre).map(Number).sort(function (a, b) { return b - a; });
       if (!jahre.length) {
         sel.innerHTML = '<option value="">keine Steuerdaten erfasst</option>';
@@ -4318,7 +4372,7 @@
     /* v2170: die Detailkopien werden sonst nur beim LOESCHEN erneuert - eine
        Pilot-Analyse aus derselben Sitzung kam beim Portfolio-Piloten nie an
        (gemessen: Stand 09.10. statt 13.10.). Vor jeder Pilot-Anfrage frisch. */
-    frisch: function () { _details = {}; _detailsLoaded = false;   /* ganze Kette, s. portfolioLaden (v1793b) */
+    frisch: function () { _details = {}; _detailLaeuft = {}; _detailsLoaded = false;   /* ganze Kette, s. portfolioLaden (v1793b) */
       return loadSummaries().then(function () { return loadDetails(); }); },
     /* v1793 · GEMESSEN: portfolioPayload() gibt 0 Objekte zurueck, solange
        das Dashboard nicht einmal offen war. Grund ist `_details` - ein
