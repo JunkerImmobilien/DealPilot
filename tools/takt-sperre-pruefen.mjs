@@ -70,6 +70,13 @@ else rot('nur ' + gewickelt + ' Takte unter Sperre gefunden (erwartet ≥ 10)');
 /* Einmal-Läufe beim Start, die ebenfalls gesperrt sind */
 const idx = fs.readFileSync(path.join(WURZEL, 'backend/src/index.js'), 'utf8');
 if (/takt\('plansSync'/.test(idx)) ok('plans-sync beim Start unter Sperre'); else rot('plans-sync ohne Sperre');
+/* takt-1 · der ImmoMetrica-Abgleich laeuft seit 04.12.2026 als setTimeout-Kette am letzten echten Lauf (A sieht ihn
+   nicht mehr, weil kein setInterval). Hier: Kette vorhanden, Sperre geblieben, kein setInterval zurueck. Die Uhr
+   selbst prueft tools/immometrica-flow-pruefen.mjs I5. */
+const imo = fs.readFileSync(path.join(WURZEL, 'backend/src/services/immometricaFlow.js'), 'utf8');
+if (/takt\('immometricaFlow'/.test(imo) && /function takten\(/.test(imo) && /letzter_lauf_at\) AS a FROM immometrica_abruf/.test(imo) && !/^\s*setInterval\(/m.test(imo))
+  ok('immometricaFlow: Takt am letzten Lauf (setTimeout-Kette) unter Sperre „immometricaFlow“');
+else rot('immometricaFlow: Kette am letzten Lauf oder Sperre fehlt (oder setInterval zurueck)');
 
 /* ── B · Logik an den echten Dateien ──────────────────────────────────── */
 function falscherPool(opt) {

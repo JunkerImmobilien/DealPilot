@@ -197,22 +197,103 @@ async function ereignisse(userId, seit) {
 
 /** Der regelmaessige Job - AUS, solange FLOW_IMMOMETRICA_JOB nicht „an" ist. */
 function eingeschaltet() { return String(process.env.FLOW_IMMOMETRICA_JOB || '').toLowerCase() === 'an'; }
+
+/* takt-1 (04.12.2026) · TAKT AM LETZTEN ECHTEN LAUF AUSRICHTEN
+ * Bis hier lief der Abgleich per setInterval erstmals ein Intervall NACH dem Containerstart. Jeder Backend-Neustart
+ * setzte die Uhr zurueck; an Tagen mit mehreren Prod-Builds lief er praktisch nie. Jetzt:
+ *   · erster Lauf nach max(1 min, letzter Lauf + Intervall - jetzt), danach je ein Intervall nach dem letzten Lauf
+ *     (Kette aus setTimeout, nach jedem Lauf neu geplant);
+ *   · „letzter Lauf" = max(immometrica_abruf.letzter_lauf_at) ueber alle Konten (auch Waechter-Konten und
+ *     Handlaeufe, sie kosten dasselbe Kontingent), dazu der letzte Versuch DIESES Prozesses (ein Lauf, der
+ *     scheitert, schreibt nichts in die Tabelle - ohne den Merker liefe er sonst jede Minute erneut);
+ *   · Streuung 0 bis 5 min, damit nicht zwei Container gleichzeitig ansetzen;
+ *   · unter der Sperre (takt 'immometricaFlow') wird vor dem Lauf noch einmal gelesen: liegt der letzte Lauf
+ *     weniger als Intervall - 10 min zurueck (anderer Container war schneller), setzt die Runde aus.
+ * Ein Neustart fuehrt damit NIE zu einem zusaetzlichen Lauf innerhalb eines Intervalls.
+ * Geprueft mit nachgebauter Uhr: tools/immometrica-flow-pruefen.mjs I5. */
+const TAKT_MIN_MS = 60 * 1000;          // fruehestens 1 min nach dem Start
+const TAKT_STREUUNG_MS = 5 * 60 * 1000; // + 0..5 min Streuung
+const TAKT_TOLERANZ_MS = 10 * 60 * 1000;
+
+function intervallMs() { return Math.max(1, Number(process.env.FLOW_IMMOMETRICA_STUNDEN) || 6) * 3600 * 1000; }
+
+/** rein: Wartezeit bis zum naechsten Lauf. letzterMs null = noch nie gelaufen. zufall in [0,1). */
+function planen(letzterMs, jetztMs, intervall, zufall) {
+  const z = (zufall == null || !Number.isFinite(zufall)) ? Math.random() : Math.min(Math.max(zufall, 0), 0.999999);
+  const bis = letzterMs == null ? 0 : letzterMs + intervall - jetztMs;
+  return Math.max(TAKT_MIN_MS, bis) + Math.floor(z * TAKT_STREUUNG_MS);
+}
+/** rein: darf jetzt gelaufen werden? (Sicherung unter der Sperre) */
+function faellig(letzterMs, jetztMs, intervall) { return letzterMs == null || jetztMs - letzterMs >= intervall - TAKT_TOLERANZ_MS; }
+
+/** letzter echter Lauf aus der Datenbank (ms) oder null */
+async function letzterLaufMs() {
+  const r = await query('SELECT max(letzter_lauf_at) AS a FROM immometrica_abruf');
+  const a = r.rows[0] && r.rows[0].a;
+  return a ? new Date(a).getTime() : null;
+}
+
+/** Fuer den Container-Nachweis: was waere geplant? (liest nur) */
+async function planung(opt) {
+  const o = opt || {};
+  const jetzt = o.jetzt != null ? o.jetzt : Date.now(), iv = intervallMs();
+  const l = await letzterLaufMs();
+  const ohneStreuung = planen(l, jetzt, iv, 0);
+  return { job_an: eingeschaltet(), intervall_h: iv / 3600000, letzter_lauf: l ? new Date(l).toISOString() : null,
+    naechster_lauf_ab: new Date(jetzt + ohneStreuung).toISOString(), naechster_lauf_bis: new Date(jetzt + ohneStreuung + TAKT_STREUUNG_MS).toISOString(),
+    faellig_jetzt: faellig(l, jetzt, iv) };
+}
+
+/** Die Kette. Alles austauschbar fuer die nachgebaute Uhr im Pruefer. */
+function takten(o) {
+  const iv = o.intervallMs, log = o.log || ((t) => console.log('[immometrica-flow] ' + t));
+  const iso = (ms) => (ms == null ? 'nie' : new Date(ms).toISOString());
+  let lokal = null;   // letzter Versuch in diesem Prozess
+  const runde = o.sperre(async () => {
+    let l = null;
+    try { l = await o.letzter(); } catch (e) { log('letzter Lauf nicht lesbar (' + e.message + ') - Runde ausgesetzt'); return 'nicht_lesbar'; }
+    if (lokal != null && (l == null || lokal > l)) l = lokal;
+    if (!faellig(l, o.jetzt(), iv)) { log('Runde ausgesetzt: letzter Lauf ' + iso(l) + ' liegt weniger als ein Intervall zurueck'); return 'nicht_faellig'; }
+    lokal = o.jetzt();
+    await o.alle();
+    return 'gelaufen';
+  });
+  async function planeNaechsten(anlass) {
+    let l = null, fehler = null;
+    try { l = await o.letzter(); } catch (e) { fehler = e; }
+    if (lokal != null && (l == null || lokal > l)) l = lokal;
+    const jetzt = o.jetzt();
+    /* Datenbank nicht lesbar und kein eigener Lauf: lieber ein volles Intervall warten als Kontingent riskieren */
+    const ms = (fehler && lokal == null) ? iv : planen(l, jetzt, iv, o.zufall ? o.zufall() : undefined);
+    log((anlass === 'start' ? 'Job AN, alle ' + (iv / 3600000) + ' h · ' : '') + 'letzter Lauf ' + iso(l) + (fehler ? ' (nicht lesbar: ' + fehler.message + ')' : '') +
+      ' · naechster Lauf ' + iso(jetzt + ms) + ' (in ' + Math.round(ms / 60000) + ' min)');
+    o.setTimeout(async () => {
+      try { await runde(); } catch (e) { log('Runde: ' + (e && e.message)); }
+      planeNaechsten('nach');
+    }, ms);
+  }
+  return planeNaechsten('start');
+}
+
 function starten() {
   if (!eingeschaltet()) { console.log('[immometrica-flow] Job AUS (FLOW_IMMOMETRICA_JOB != an)'); return false; }
-  const stunden = Math.max(1, Number(process.env.FLOW_IMMOMETRICA_STUNDEN) || 6);
-  const runde = require('../utils/taktSperre').takt('immometricaFlow', async () => {   /* v3311 */
+  const alle = async () => {
     try {
       const r = await query("SELECT DISTINCT z.user_id FROM user_zusaetze z JOIN user_provider_credentials c ON c.user_id = z.user_id AND c.provider = 'immometrica' WHERE z.zusatz='flow' AND z.aktiv AND z.linien ? 'investor'");
       const flow = new Set(r.rows.map((u) => String(u.user_id)));
       /* v6150 · dazu Konten mit aktivem Wächter (akquise_waechter), die nur ihre überwachten Suchen abfragen */
       let waechter = []; try { waechter = await require('./mcp/waechter').kontenMitRegel(); } catch (eW) { waechter = []; }
-      const alle = r.rows.map((u) => ({ id: u.user_id, nurWaechter: false })).concat(waechter.filter((id) => !flow.has(String(id))).map((id) => ({ id: id, nurWaechter: true })));
-      for (const u of alle) { try { const b = await lauf(u.id, { nurWaechter: u.nurWaechter }); console.log('[immometrica-flow] ' + u.id + ' ' + JSON.stringify(b)); } catch (e) { console.warn('[immometrica-flow] ' + u.id + ': ' + e.message); } }
+      const alleKonten = r.rows.map((u) => ({ id: u.user_id, nurWaechter: false })).concat(waechter.filter((id) => !flow.has(String(id))).map((id) => ({ id: id, nurWaechter: true })));
+      for (const u of alleKonten) { try { const b = await lauf(u.id, { nurWaechter: u.nurWaechter }); console.log('[immometrica-flow] ' + u.id + ' ' + JSON.stringify(b)); } catch (e) { console.warn('[immometrica-flow] ' + u.id + ': ' + e.message); } }
     } catch (e) { console.warn('[immometrica-flow] Runde: ' + e.message); }
-  });
-  setInterval(runde, stunden * 3600 * 1000);
-  console.log('[immometrica-flow] Job AN, alle ' + stunden + ' h');
+  };
+  const ts = require('../utils/taktSperre');
+  /* v3311 · Sperre gegen Doppellauf bleibt: takt('immometricaFlow', …) */
+  takten({ intervallMs: intervallMs(), jetzt: () => Date.now(), setTimeout: (fn, ms) => setTimeout(fn, ms), letzter: letzterLaufMs,
+    sperre: (fn) => async () => { const r = await ts.takt('immometricaFlow', fn)(); return r && r.ergebnis; }, alle: alle })
+    .catch((e) => console.warn('[immometrica-flow] Planung: ' + e.message));
   return true;
 }
 
-module.exports = { stand, erkennen, verarbeiten, lauf, ereignisse, starten, eingeschaltet };
+module.exports = { stand, erkennen, verarbeiten, lauf, ereignisse, starten, eingeschaltet, planen, faellig, planung, takten,
+  TAKT_MIN_MS, TAKT_STREUUNG_MS, TAKT_TOLERANZ_MS };
