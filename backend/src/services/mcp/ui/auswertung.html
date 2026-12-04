@@ -76,20 +76,31 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
 .fehler{color:var(--rot)}.gut{color:var(--gruen)}
 /* v6050 · Steckbrief und Marktbericht im Stil des Investment-Case-PDFs: Kopf in Obsidian mit Titelbild, Abschnitte mit Nummer,
    KPI-Kacheln mit Goldkante oben, ruhige Typografie (Space Grotesk, Inter, JetBrains Mono) */
-.hero{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;border-radius:16px;overflow:hidden;background:#050505;color:#F3EFE4;border:1px solid #2c2924;box-shadow:var(--schatten)}
-.hero .bild{position:relative;min-height:200px;background:#141311 radial-gradient(ellipse at 20% 0%,rgba(201,168,76,.38),transparent 62%)}
+/* v6190 · Kopf nach der Breite der ANSICHT (Container), nicht des Fensters: im Chat des Hosts ist die Ansicht rund 700 px breit, das Raster
+   Bild 250 px + drei Ringe ~345 px ließ dem Text 56 px (Adresse Wort für Wort, Kopf 1.125 px hoch). Drei Stufen: nebeneinander ab 900 px
+   (mit einem Ring ab 640 px), darunter Ringe in eigener Zeile, unter 520 px alles untereinander. */
+.heroz{container-type:inline-size}
+.hero{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) auto;grid-template-areas:"bild txt ring";border-radius:16px;overflow:hidden;background:#050505;color:#F3EFE4;border:1px solid #2c2924;box-shadow:var(--schatten)}
+.hero .bild{grid-area:bild;position:relative;min-height:200px;background:#141311 radial-gradient(ellipse at 20% 0%,rgba(201,168,76,.38),transparent 62%)}
 .hero .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .hero .bild .leerbild{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 34px "Space Grotesk",Inter,sans-serif;color:rgba(232,204,122,.55);letter-spacing:.04em}
-.hero .txt{padding:18px 20px;display:flex;flex-direction:column;gap:5px;min-width:0;justify-content:center}
+.hero .txt{grid-area:txt;padding:18px 20px;display:flex;flex-direction:column;gap:5px;min-width:0;justify-content:center}
 .eyebrow{font:500 10.5px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .hero h1{font-size:23px;color:#fff;line-height:1.15}
 .hero .meta{color:#c9c2b0;font-size:13px}
 .hero .preis{font:600 25px/1.2 "JetBrains Mono",ui-monospace,monospace;color:#fff;margin-top:6px;letter-spacing:-.01em}
 .hero .preis small{display:block;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#a59d8b;margin-bottom:2px}
 .hero .chips .chip{background:rgba(255,255,255,.06);border-color:#3a362f;color:#d9d2bf}
-.hero .ringzone{padding:16px 18px;display:flex;align-items:center;gap:12px;border-left:1px solid #2c2924;background:rgba(255,255,255,.02)}
+.hero .ringzone{grid-area:ring;padding:16px 18px;display:flex;align-items:center;gap:12px;border-left:1px solid #2c2924;background:rgba(255,255,255,.02)}
 .hero .ring .nm{color:#a59d8b}
 .hero>*,.abschnitt,.gesamt>*,.mbk>*{min-width:0}.hero .preis{overflow-wrap:anywhere}
+.hero .preis .ph,.hero .preis .pz{white-space:nowrap}.hero .preis .pz{font-size:.62em;color:#c9c2b0;margin-left:4px}
+@container (max-width:900px){.hero:not(.r1){grid-template-columns:minmax(130px,200px) minmax(0,1fr);grid-template-areas:"bild txt" "ring ring"}
+  .hero:not(.r1) .ringzone{border-left:0;border-top:1px solid #2c2924;justify-content:flex-start;flex-wrap:wrap}}
+@container (max-width:640px){.hero.r1{grid-template-columns:minmax(130px,200px) minmax(0,1fr);grid-template-areas:"bild txt" "ring ring"}
+  .hero.r1 .ringzone{border-left:0;border-top:1px solid #2c2924;justify-content:flex-start;flex-wrap:wrap}}
+@container (max-width:520px){.hero.r1,.hero:not(.r1){grid-template-columns:minmax(0,1fr);grid-template-areas:"bild" "txt" "ring"}.hero .bild{min-height:170px}
+  .hero .preis{font-size:19px}.hero h1{font-size:20px}.hero .txt{padding:14px 16px}.hero .ringzone{padding:12px 14px;gap:8px}.hero .ring{min-width:84px}}
 .abschnitt{margin-top:22px}
 .ak{display:flex;align-items:baseline;gap:10px;border-bottom:1.5px solid var(--tx);padding-bottom:6px;margin-bottom:12px}
 .ak .nr{font:600 11px "JetBrains Mono",monospace;color:var(--gold-lo);letter-spacing:.08em}
@@ -126,7 +137,6 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
 .jf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}.jf label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:4px}
 .jf input,.jf select{font:14px Inter,system-ui,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--rand);background:var(--bg);color:var(--tx)}.ausz h3{font-size:14px;margin:10px 0 4px}
 @media (max-width:640px){
-  .hero{grid-template-columns:minmax(0,1fr)}.hero .bild{min-height:170px}.hero .preis{font-size:19px}.hero h1{font-size:20px}.hero .ringzone{border-left:0;border-top:1px solid #2c2924;justify-content:flex-start;flex-wrap:wrap}
   .gesamt{grid-template-columns:1fr}.bew{grid-template-columns:1fr 1fr}.vb{grid-template-columns:1fr auto}.vb .vt{grid-column:1 / -1;order:3}
   .zwei3{grid-template-columns:1fr 1fr}.zwei3>:first-child{grid-column:1 / -1}
   .schritt{min-width:44%}
@@ -363,11 +373,12 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function datumDe(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(s || ''); }
   function kurzName(s) { s = String(s || ''); var t = s.replace(/[^A-Za-zÄÖÜäöüß ]/g, '').split(' ').filter(Boolean); return (t[0] ? t[0].charAt(0) : 'D') + (t[1] ? t[1].charAt(0) : 'P'); }
   function heroKopf(eyebrow, titel, adresse, meta, chips, preisLab, preis, rechts) {
-    return '<div class="hero"><div class="bild">' + (stand.foto ? '<img alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div class="leerbild">' + esc(kurzName(titel)) + '</div>') + '</div>'
+    var nr = rechts ? (String(rechts).match(/class="ring"/g) || []).length : 0;   /* v6190 · Zahl der Ringe steuert die Stufen des Kopfes */
+    return '<div class="heroz"><div class="hero' + (nr <= 1 ? ' r1' : '') + '"><div class="bild">' + (stand.foto ? '<img alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div class="leerbild">' + esc(kurzName(titel)) + '</div>') + '</div>'
       + '<div class="txt"><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(titel) + '</h1>' + (adresse && adresse !== titel ? '<div class="meta">' + esc(adresse) + '</div>' : '')
       + (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') + (chips ? '<div class="chips">' + chips + '</div>' : '')
-      + (preis ? '<div class="preis"><small>' + esc(preisLab) + '</small>' + esc(preis) + '</div>' : '') + '</div>'
-      + (rechts ? '<div class="ringzone">' + rechts + '</div>' : '') + '</div>';
+      + (preis ? '<div class="preis"><small>' + esc(preisLab) + '</small>' + String(preis).split('  ·  ').map(function (t, i) { return '<span class="' + (i ? 'pz' : 'ph') + '">' + esc(t) + '</span>'; }).join(' ') + '</div>' : '') + '</div>'   /* v6190 · Preis und Preis je m² brechen nur zwischen den Teilen */
+      + (rechts ? '<div class="ringzone">' + rechts + '</div>' : '') + '</div></div>';
   }
   function gesamtHtml(g, sc) {
     if (!g) return '';
@@ -938,7 +949,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
 
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6050c' }, clientInfo: { name: 'DealPilot Auswertung', version: '6050c' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6190' }, clientInfo: { name: 'DealPilot Auswertung', version: '6190' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });

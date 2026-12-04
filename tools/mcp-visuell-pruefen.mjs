@@ -12,7 +12,9 @@
       Bestätigung schreibt nichts. Gegenproben: verletztes Schema, Fremdskript, Foto im structuredContent -> ROT.
    B  --live  NUR Staging, im Container dealpilot-backend (tools/mcp-visuell-pruefen.live.cjs per stdin), mit eigenen
       Testkonten @mcp-visuell-pruefer.dealpilot.test über die echte Anmeldung (OAuth + PKCE), räumt im finally ab.
-   Aufruf:  node tools/mcp-visuell-pruefen.mjs [--live]     RC=0 sauber
+   K  v6190 · Kopf des Steckbriefs in echtem Chrome im Sandbox-Rahmen mit der CSP aus _meta.ui.csp (1280/800/700/600/390, hell/dunkel),
+      Gegenproben ohne Container-Stufen und mit Fremdquelle. Ohne Chrome: --ohne-browser.
+   Aufruf:  node tools/mcp-visuell-pruefen.mjs [--live] [--ohne-browser]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -135,7 +137,7 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
   for (const r of rlUi) { const x = await rpc('resources/read', { uri: r.uri }); if (!(x.result && x.result.contents && x.result.contents[0].text)) rlUnlesbar.push(r.uri); }
   ok(rlUi.length >= 5 && !rlUnlesbar.length, 'jede ui://-Adresse aus resources/list ist lesbar (' + rlUi.length + ')' + (rlUnlesbar.length ? ': ' + rlUnlesbar.join(', ') : ''));
   /* ältere Namen, die in Claude-Zwischenspeichern stehen können (gemessen: auswertung-v5970, auswertung-v6030; dazu die Umbenennungen) */
-  const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI,
+  const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI, 'ui://dealpilot/auswertung-v6050c.html': V.UI_URI, 'ui://dealpilot/hochladen-v6050c.html': V.HOCH_URI,
     'ui://dealpilot/quickcheck-v6090.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
     'ui://dealpilot/tagesplan-v6140.html': TP.UI_URI, 'ui://dealpilot/tagesplan-v6160.html': TP.UI_URI, 'ui://dealpilot/postfach-v6160.html': PF.UI_URI };
   const altFehler = [];
@@ -403,7 +405,7 @@ const p2 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', id: OID
 const p3 = JSON.parse((await ruf('pdf_erstellen', { art: 'marktbericht', id: OID3 }, 'u3')).content[0].text);
 ok(p1.ok && pdfArg && p2.ok === false && p2.nicht_gefunden && p3.ok && pdfArg.rid === null, 'pdf_erstellen: report_id wird durchgereicht (nur Berichte des Objekts), ohne report_id wählt der Profi-Bericht (neuester Stufe 3)');
 PDF.verfuegbar = pdfAlt.v; PDF.erzeugen = pdfAlt.e; markt.berichte = bAlt;
-ok(/data-mb-zeigen/.test(html) && /data-mb-pdf/.test(html) && /data-mb-preis/.test(html) && /function marktbericht\(e\)/.test(html) && /Gesamtbewertung/.test(html) && /class="hero"|'<div class="hero">/.test(html),
+ok(/data-mb-zeigen/.test(html) && /data-mb-pdf/.test(html) && /data-mb-preis/.test(html) && /function marktbericht\(e\)/.test(html) && /Gesamtbewertung/.test(html) && /class="hero"|'<div class="hero">|class="hero' +/.test(html),
   'Ansicht: Kopf mit Titelbild, Gesamtbewertung, Marktberichte mit Anzeigen, Als PDF, Preis anzeigen, Marktbericht-Ansicht');
 ok(MB.satz('A – B; C 3–5') === 'A, B, C 3 bis 5' && MB.ohneAnbieter('Sprengnetter') !== 'Sprengnetter', 'Gegenprobe: satz() und ohneAnbieter() greifen');
 if (dumpArg) { const d = dumpArg.slice(7); fs.writeFileSync(path.join(d, 'steckbrief-v6050.json'), JSON.stringify({ e: s4, meta: null })); fs.writeFileSync(path.join(d, 'steckbrief-bestand-v6050.json'), JSON.stringify({ e: sbP, meta: null }));
@@ -433,6 +435,98 @@ ok(schemaFehler(mein.objekt_steckbrief.outputSchema, kaputt).length > 0, 'Gegenp
 const mitFoto = V.antwort('objekt_steckbrief', Object.assign({}, S, { foto: THUMB }), null);
 ok(JSON.stringify(mitFoto.structuredContent).indexOf('base64') >= 0, 'Gegenprobe: ein Foto im Ergebnis würde im structuredContent auffallen (Prüfung oben wirkt)');
 ok(!/[–]/.test(V.WERKZEUGE.map((w) => w.beschreibung).join(' ')), 'Werkzeugtexte ohne Gedankenstrich');
+
+/* ── K · v6190 · Kopf des Steckbriefs im Sandbox-Rahmen wie in Claude (CSP aus _meta.ui.csp, Host-Handshake, Foto über _meta) ──
+   Befund Marcel 04.12.2026: „oben mit Bild und so“ kaputt. Gemessen: bei 700 px Ansichtsbreite blieben dem Text 56 px. */
+async function kopfImBrowser() {
+  console.log('K · v6190 Kopf des Steckbriefs im Sandbox-Rahmen (Chrome, CSP wie _meta.ui.csp)');
+  const http = await import('node:http'), os = await import('node:os'), { spawn } = await import('node:child_process');
+  const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+  if (!CHROME) return ok(false, 'Chrome nicht gefunden (mit --ohne-browser überspringen)');
+  const res = V.ressourceLesen(V.UI_URI, 'https://app.staging.dealpilot.immo').contents[0], csp = res._meta.ui.csp;
+  /* CSP so, wie der Host sie aus _meta.ui.csp baut (MCP Apps 2026-01-26): nichts außer Inline, data: und den erklärten Domains */
+  const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: " + csp.resourceDomains.join(' ')
+    + "; font-src 'self' " + csp.resourceDomains.join(' ') + "; connect-src 'self' " + csp.connectDomains.join(' ') + "; frame-src 'none'; object-src 'none'; base-uri 'self'";
+  const FALL = { drei: s4, eins: sbP };
+  const HOST = (fx, thema) => `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0}iframe{display:block;width:100%;border:0;height:300px}</style></head><body>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view.html"></iframe><script>
+const f=document.getElementById('f');window.__csp=[];window.__fehler=[];
+function foto(){const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d');x.fillStyle='#8fb3d9';x.fillRect(0,0,320,240);x.fillStyle='#7a6a55';x.fillRect(60,90,200,130);return c.toDataURL('image/jpeg',0.7);}
+f.addEventListener('load',()=>{f.contentWindow.addEventListener('securitypolicyviolation',(e)=>window.__csp.push(e.violatedDirective+' '+e.blockedURI));f.contentWindow.addEventListener('error',(e)=>window.__fehler.push(String(e.message)));});
+window.addEventListener('message',(ev)=>{const m=ev.data;if(!m||m.jsonrpc!=='2.0'||ev.source!==f.contentWindow)return;
+if(m.method==='ui/initialize')return f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2026-01-26',hostContext:{theme:'${thema}',displayMode:'inline'}}},'*');
+if(m.method==='ui/notifications/size-changed'){f.style.height=m.params.height+'px';return;}
+if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{content:[],structuredContent:${JSON.stringify(fx)},_meta:{'dealpilot/foto':foto()}}},'*');});
+</script></body></html>`;
+  let ansicht = res.text;
+  const web = http.createServer((req, rs) => {
+    if (req.url === '/view.html') { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); return rs.end(ansicht); }
+    const m = /^\/host\/(drei|eins)\/(light|dark)$/.exec(req.url);
+    if (m) { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return rs.end(HOST(FALL[m[1]], m[2])); }
+    rs.writeHead(404); rs.end();
+  });
+  await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const basis = 'http://127.0.0.1:' + web.address().port;
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-chrome-'));
+  const ch = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore' });
+  let port = null;
+  for (let i = 0; i < 100 && !port; i++) { await new Promise((r) => setTimeout(r, 100)); try { port = fs.readFileSync(path.join(profil, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) { /* noch nicht */ } }
+  if (!port) { ch.kill(); web.close(); return ok(false, 'Chrome startet nicht (DevToolsActivePort)'); }
+  const seiten = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+  const ws = new WebSocket(seiten.find((s) => s.type === 'page').webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+  let cid = 0; const warten = {}, ausnahmen = [], cspLog = [];
+  ws.addEventListener('message', (ev) => { const m = JSON.parse(ev.data); if (m.id && warten[m.id]) { warten[m.id](m); delete warten[m.id]; } if (m.method === 'Runtime.exceptionThrown') ausnahmen.push(m.params.exceptionDetails.text);
+    if (m.method === 'Log.entryAdded' && /Content Security Policy/i.test(m.params.entry.text)) cspLog.push(m.params.entry.text.slice(0, 90)); });
+  const cdp = (method, params) => new Promise((r) => { const id = ++cid; warten[id] = r; ws.send(JSON.stringify({ id, method, params: params || {} })); });
+  await cdp('Runtime.enable'); await cdp('Log.enable');
+  const js = async (a) => { const r = await cdp('Runtime.evaluate', { expression: a, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : undefined; };
+  const D = "document.getElementById('f').contentDocument";
+  const MESS = `(()=>{const d=${D};const h=d.querySelector('.hero');if(!h)return null;const r=(e)=>{if(!e)return null;const b=e.getBoundingClientRect();return {l:b.left,t:b.top,r:b.right,b:b.bottom,w:b.width,h:b.height}};
+const img=h.querySelector('.bild img');return {vw:d.documentElement.clientWidth,sw:d.documentElement.scrollWidth,hero:r(h),bild:r(h.querySelector('.bild')),img:!!img&&img.complete&&img.naturalWidth>0&&img.getBoundingClientRect().width>40,
+txt:r(h.querySelector('.txt')),h1:r(h.querySelector('h1')),h1zeile:parseFloat(getComputedStyle(h.querySelector('h1')).lineHeight),ring:r(h.querySelector('.ringzone')),ringe:[...h.querySelectorAll('.ring')].map(r),csp:window.__csp,fehler:window.__fehler}})()`;
+  const schnitt = (a, b) => !!(a && b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1);
+  async function messen(fall, thema, breite) {
+    ausnahmen.length = 0; cspLog.length = 0;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: breite, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await cdp('Page.navigate', { url: basis + '/host/' + fall + '/' + thema });
+    for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (await js(`(()=>{try{return !!${D}.querySelector('.hero .txt')}catch(e){return false}})()`)) break; }
+    await new Promise((r) => setTimeout(r, 250));
+    const m = await js(MESS) || { fehlt: true, csp: [] }; m.csp = (m.csp || []).concat(cspLog); return Object.assign(m, { ausnahmen: ausnahmen.slice() });
+  }
+  /* ein Kopf ist sauber: geladen, keine CSP-Sperre, kein Skriptfehler, Foto da, Text mindestens 240 px (bzw. 45 % bei schmaler Ansicht),
+     Titel höchstens zwei Zeilen, Bild, Text und Ringe überlappen nicht, Ringe innerhalb des Kopfes, kein waagrechter Überlauf, Kopf höchstens 620 px hoch */
+  function maengel(m) {
+    if (!m || m.fehlt) return ['Kopf fehlt'];
+    const f = [];
+    if (m.csp.length) f.push('CSP sperrt ' + m.csp.join(', '));
+    if (m.fehler.length || m.ausnahmen.length) f.push('Skriptfehler ' + m.fehler.concat(m.ausnahmen).join(', '));
+    if (!m.img) f.push('Foto nicht sichtbar');
+    if (m.txt.w < Math.min(240, m.hero.w * 0.45)) f.push('Text nur ' + Math.round(m.txt.w) + ' px breit');
+    if (m.h1.h > m.h1zeile * 2 + 2) f.push('Titel über zwei Zeilen (' + Math.round(m.h1.h) + ' px)');
+    if (schnitt(m.bild, m.txt) || schnitt(m.txt, m.ring) || schnitt(m.bild, m.ring)) f.push('Teile überlappen');
+    if (m.ringe.some((x) => x.r > m.hero.r + 1 || x.l < m.hero.l - 1)) f.push('Ring ragt aus dem Kopf');
+    if (m.sw > m.vw) f.push('waagrechter Überlauf ' + m.sw + ' > ' + m.vw);
+    if (m.hero.h > 620) f.push('Kopf ' + Math.round(m.hero.h) + ' px hoch');
+    return f;
+  }
+  try {
+    for (const fall of ['drei', 'eins']) for (const thema of ['light', 'dark']) for (const b of [1280, 800, 700, 600, 390]) {
+      const m = await messen(fall, thema, b), f = maengel(m);
+      ok(!f.length, 'Kopf ' + (fall === 'drei' ? 'drei Ringe' : 'ein Ring') + ', ' + (thema === 'dark' ? 'dunkel' : 'hell') + ', ' + b + ' px: '
+        + (f.length ? f.join('; ') : 'Foto, Text ' + Math.round(m.txt.w) + ' px, Kopf ' + Math.round(m.hero.h) + ' px hoch, ohne Überlauf und CSP-Sperre'));
+    }
+    /* Gegenprobe: ohne die Container-Stufen (Stand vor v6190) wird der Kopf bei 700 px ROT */
+    ansicht = res.text.replace('.heroz{container-type:inline-size}', '');
+    const g = maengel(await messen('drei', 'light', 700));
+    ok(g.some((x) => /^Text nur/.test(x)), 'Gegenprobe: Kopf ohne Container-Stufen bei 700 px wird ROT (' + g.join('; ') + ')');
+    /* Gegenprobe: eine Fremdquelle sperrt die CSP, und die Probe sieht das */
+    ansicht = res.text.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"></head>');
+    const g2 = maengel(await messen('drei', 'light', 1280));
+    ok(g2.some((x) => /^CSP sperrt/.test(x)), 'Gegenprobe: Fremdquelle wird von der CSP gesperrt und erkannt (' + g2.join('; ').slice(0, 120) + ')');
+  } finally { ansicht = res.text; ws.close(); ch.kill(); web.close(); }
+}
+if (!process.argv.includes('--ohne-browser')) await kopfImBrowser();
 
 /* ── B · live ── */
 if (process.argv.includes('--live')) {
