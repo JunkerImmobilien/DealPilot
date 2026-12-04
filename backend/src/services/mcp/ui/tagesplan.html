@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Tagesplan</title>
+<!-- v6140 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für das Werkzeug tagesplan: Termine des Hubs als Zeitleiste
+     (Farbe je Kalender bzw. Bereich, Überschneidungen markiert) und Aufgaben nach überfällig, heute, morgen, später, erledigt.
+     Knöpfe rufen über die Host-Brücke (tools/call) die hub_-Werkzeuge auf: VOR jeder Aktion wird tagesplan neu geholt und die nr
+     aus dieser Liste genommen (die nr des Hubs gilt für die letzte Liste), NACH jeder Aktion neu geladen. Löschen zweistufig:
+     hub_loeschen → Rückfrage hier → hub_loeschen_bestaetigen → Einmal-Token von DealPilot (naechster_aufruf) nach demselben Klick.
+     Ziehen einer Aufgabe auf „Heute“, „Morgen“ oder „Später“ öffnet Verschieben mit dem Zieldatum. Fenster schließen nur mit ×,
+     Abbrechen oder Esc. Keine externen Skripte, Schriften oder Bilder. Texte werden nie als HTML eingesetzt (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.kopf{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:10px 0 4px}
+.kopf h1{font-size:22px;line-height:1.2}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 10px;cursor:pointer;min-height:32px}
+button:hover{border-color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+button.klein{padding:3px 8px;min-height:28px;font-size:12px;color:var(--tx2)}
+button.klein:hover{color:var(--tx)}
+button.weg:hover{border-color:var(--rot);color:var(--rot)}
+.sagen{color:var(--tx2);margin:2px 0 10px;font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--rand);background:var(--fl2);border-radius:999px;padding:2px 10px;font:600 12px Inter,sans-serif;color:var(--tx2)}
+.chip b{color:var(--tx)}
+.chip.warn{border-color:var(--rot);color:var(--rot)}.chip.warn b{color:var(--rot)}
+.spalten{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.spalten{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px 14px;box-shadow:var(--schatten);min-width:0}
+.karte>h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.karte>h2 .n{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2)}
+.leer{color:var(--tx2);font-size:13px;padding:8px 0}
+/* Zeitleiste */
+.termin{display:grid;grid-template-columns:64px 4px minmax(0,1fr);gap:0 10px;padding:8px 0;border-top:1px solid var(--rand)}
+.termin:first-of-type{border-top:0}
+.zeit{font:600 12.5px "JetBrains Mono",ui-monospace,monospace;color:var(--tx);padding-top:1px;white-space:nowrap}
+.zeit small{display:block;color:var(--tx2);font-weight:500}
+.balken{border-radius:3px;background:var(--fb,#3d6fa8)}
+.tt{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--tx2);font-size:12.5px;overflow-wrap:anywhere}
+.nr{font:600 11px "JetBrains Mono",ui-monospace,monospace;color:var(--tx2);border:1px solid var(--rand);border-radius:6px;padding:0 5px;margin-right:6px}
+.badge{display:inline-block;font:600 11px Inter,sans-serif;border-radius:6px;padding:1px 7px;margin:3px 6px 0 0;border:1px solid var(--rand);color:var(--tx2)}
+.badge.ueber{border-color:var(--rot);color:var(--rot);background:color-mix(in srgb,var(--rot) 8%,transparent)}
+.badge.ok{border-color:var(--gruen);color:var(--gruen)}
+.badge.aus{border-color:var(--tx2)}
+.notiz{margin-top:4px;font-size:12.5px;background:var(--fl2);border-radius:8px;padding:4px 8px;overflow-wrap:anywhere;white-space:pre-wrap}
+.knoepfe{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.termin.abgesagt .tt{text-decoration:line-through;color:var(--tx2)}
+/* Aufgaben */
+.gruppe{margin-top:10px}
+.gruppe:first-child{margin-top:0}
+.ziel{display:flex;align-items:center;gap:8px;border-radius:8px;padding:4px 6px;margin:0 -6px 2px}
+.ziel.drueber{background:color-mix(in srgb,var(--gold) 18%,transparent);outline:1px dashed var(--gold)}
+.ziel .lab b{color:var(--tx)}
+.gruppe.ueberfaellig .ziel .lab{color:var(--rot)}
+.aufgabe{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;padding:7px 0;border-top:1px solid var(--rand)}
+.aufgabe[draggable=true]{cursor:grab}
+.haken{width:26px;height:26px;min-height:26px;padding:0;border-radius:7px;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
+.haken.an{background:var(--gruen);border-color:var(--gruen);color:#fff}
+.aufgabe.erledigt .tt{text-decoration:line-through;color:var(--tx2)}
+.aufgabe.ueberfaellig{box-shadow:inset 3px 0 0 var(--rot);padding-left:6px}
+.bereich{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--fb,#8a6fb5)}
+details.erledigt>summary{cursor:pointer;list-style:none}
+details.erledigt>summary::-webkit-details-marker{display:none}
+/* Meldung und Fenster */
+#meldung{position:sticky;top:0;z-index:5}
+.meldung{border:1px solid var(--rand);background:var(--fl2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px}
+.meldung.fehler{border-color:var(--rot);color:var(--rot)}
+.hinweis{border-left:4px solid var(--gold)}
+#fenster{position:fixed;inset:0;background:rgba(5,5,5,.45);display:none;align-items:flex-start;justify-content:center;padding:16px;z-index:10;overflow:auto}
+#fenster.auf{display:flex}
+.dlg{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:16px;width:100%;max-width:460px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg h2{font-size:17px;margin:0 30px 10px 0}
+.dlg .x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;min-height:30px}
+.dlg label{display:block;margin:8px 0 3px;font-size:12.5px;color:var(--tx2)}
+.dlg input,.dlg textarea{width:100%;font:14px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);border-radius:8px;padding:7px 9px;background:var(--bg);color:var(--tx)}
+.dlg textarea{min-height:80px;resize:vertical}
+.dlg .fuss{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dlg ul{margin:6px 0;padding-left:18px}
+.schnell{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="w">
+  <div id="meldung"></div>
+  <div id="inhalt"><div class="leer">Tagesplan wird geladen …</div></div>
+</div>
+<div id="fenster" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, tag: null, fenster: null, ziehen: null };
+  var FARBEN = ['#3d6fa8', '#8a6fb5', '#2f8f8a', '#b07a3c', '#6b8f3a', '#a0566e', '#4f7fa0', '#8b7350'];
+  var GRUPPEN = [['ueberfaellig', 'Überfällig'], ['heute', 'Heute'], ['morgen', 'Morgen'], ['spaeter', 'Später']];
+  var STATUS = { erledigt: ['erledigt', 'ok'], nicht: ['nicht stattgefunden', 'aus'], verschoben: ['verschoben', 'aus'], abgesagt: ['abgesagt', 'aus'] };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function farbe(s) { s = String(s || ''); var h = 2166136261; for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return FARBEN[h % FARBEN.length]; }
+  function hat(k) { return !!(stand.e && stand.e.aktionen && stand.e.aktionen[k]); }
+  function plusTage(tag, n) { var d = new Date(tag + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function knopf(attr, text, kl) { return '<button class="klein' + (kl ? ' ' + kl : '') + '" ' + attr + '>' + esc(text) + '</button>'; }
+
+  /* ── Anzeige ── */
+  function zeigen(e) {
+    if (!e || e.art !== 'tagesplan') return;
+    stand.e = e; stand.tag = e.tag || stand.tag;
+    var el = document.getElementById('inhalt');
+    if (!e.ok) {
+      el.innerHTML = '<div class="marke"><i></i>DealPilot · Tagesplan</div><div class="meldung hinweis" style="margin-top:12px">' + esc(e.hinweis || 'Kein Tagesplan.') + '</div>'
+        + (e.naechster_schritt ? '<button class="p" data-chat="Richte mir den Hub in DealPilot ein.">Hub verbinden</button>' : '');
+      melden(); return;
+    }
+    var A = e.anzahl || {};
+    var h = '<div class="marke"><i></i>DealPilot · Tagesplan · ' + esc(e.produkt || 'Hub') + '</div>'
+      + '<div class="kopf"><div><div class="lab">' + (e.ist_heute ? 'Heute' : 'Tag') + '</div><h1>' + esc(e.tag_text) + '</h1></div>'
+      + '<div class="nav"><button data-tag="-1" aria-label="Vortag">‹</button>' + (e.ist_heute ? '' : '<button data-tag="0">Heute</button>')
+      + '<button data-tag="1" aria-label="Folgetag">›</button><button data-neu="1">Neu laden</button></div></div>'
+      + '<div class="sagen">' + esc(e.so_sagen || '') + '</div>'
+      + '<div class="chips"><span class="chip"><b>' + (A.termine_aktiv || 0) + '</b> Termine</span><span class="chip"><b>' + (A.aufgaben_offen || 0) + '</b> offene Aufgaben</span>'
+      + (A.ueberfaellig ? '<span class="chip warn"><b>' + A.ueberfaellig + '</b> überfällig</span>' : '')
+      + (A.ueberschneidungen ? '<span class="chip warn"><b>' + A.ueberschneidungen + '</b> Termine überschneiden sich</span>' : '') + '</div>'
+      + '<div class="spalten">' + termineHtml(e) + aufgabenHtml(e) + '</div>';
+    el.innerHTML = h;
+    melden();
+  }
+
+  function termineHtml(e) {
+    var t = e.termine || [];
+    var h = '<section class="karte" aria-label="Termine"><h2>Termine <span class="n">' + t.length + '</span></h2>';
+    if (!t.length) return h + '<div class="leer">Keine Termine an diesem Tag.</div></section>';
+    t.forEach(function (x) {
+      var st = STATUS[x.status], ab = x.status === 'nicht' || x.status === 'verschoben' || x.status === 'abgesagt';
+      var zeit = x.ganztag ? 'ganztägig' : (String(x.zeit_text || '').split(' bis ')[0] || '');
+      var bis = x.ganztag ? '' : (String(x.zeit_text || '').split(' bis ')[1] || '');
+      var quelle = x.kalender || x.bereich || '';
+      h += '<div class="termin' + (ab ? ' abgesagt' : '') + '" data-id="' + esc(x.id) + '">'
+        + '<div class="zeit">' + esc(zeit) + (bis ? '<small>bis ' + esc(bis) + '</small>' : '') + '</div>'
+        + '<div class="balken" style="--fb:' + farbe(quelle) + '"></div>'
+        + '<div><div class="tt"><span class="nr">' + esc(x.nr) + '</span>' + esc(x.titel) + '</div>'
+        + '<div class="meta">' + esc([x.kalender, x.bereich && x.bereich !== x.kalender ? x.bereich : null, x.ort].filter(Boolean).join(' · ')) + '</div>'
+        + (x.ueberschneidung ? '<span class="badge ueber">Überschneidung mit ' + esc((x.ueberschneidet || []).join(', ')) + '</span>' : '')
+        + (st ? '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span>' : '')
+        + (x.grund ? '<span class="badge">Grund: ' + esc(x.grund) + '</span>' : '')
+        + (x.notiz ? '<div class="notiz">' + esc(x.notiz) + '</div>' : '')
+        + '<div class="knoepfe">'
+        + (hat('termin_status') ? knopf('data-akt="t-erledigt"', x.status === 'erledigt' ? '✓ Erledigt' : 'Erledigt') + knopf('data-akt="t-nicht"', 'Nicht stattgefunden') + knopf('data-akt="t-verschoben"', 'Verschoben') : '')
+        + (hat('termin_notiz') ? knopf('data-akt="t-notiz"', 'Notiz') : '')
+        + (hat('loeschen') && hat('loeschen_bestaetigen') ? knopf('data-akt="t-loeschen"', 'Löschen', 'weg') : '')
+        + '</div></div></div>';
+    });
+    return h + '</section>';
+  }
+
+  function aufgabeHtml(x) {
+    var erl = x.gruppe === 'erledigt';
+    return '<div class="aufgabe' + (erl ? ' erledigt' : '') + (x.gruppe === 'ueberfaellig' ? ' ueberfaellig' : '') + '" data-id="' + esc(x.id) + '"'
+      + (hat('aufgabe_verschieben') && !erl ? ' draggable="true"' : '') + '>'
+      + (hat('aufgabe_erledigt') ? '<button class="haken' + (erl ? ' an' : '') + '" data-akt="a-haken" aria-label="' + (erl ? 'wieder öffnen' : 'abhaken') + '" title="' + (erl ? 'Wieder öffnen' : 'Abhaken') + '">' + (erl ? '✓' : '') + '</button>' : '<span></span>')
+      + '<div><div class="tt"><span class="nr">' + esc(x.nr) + '</span>' + esc(x.titel) + '</div>'
+      + '<div class="meta">' + (x.bereich ? '<span class="bereich" style="--fb:' + farbe(x.bereich) + '"></span>' + esc(x.bereich) : '')
+      + (x.faellig_text ? (x.bereich ? ' · ' : '') + 'fällig ' + esc(x.faellig_text) : '')
+      + (x.vorgang ? ' · Vorgang ' + esc(typeof x.vorgang === 'object' ? (x.vorgang.titel || x.vorgang.name || x.vorgang.id || '') : x.vorgang) : '') + '</div>'
+      + (x.notiz ? '<div class="notiz">' + esc(x.notiz) + '</div>' : '')
+      + '<div class="knoepfe">'
+      + (hat('aufgabe_verschieben') && !erl ? knopf('data-akt="a-verschieben"', 'Verschieben') : '')
+      + (hat('aufgabe_aendern') ? knopf('data-akt="a-notiz"', 'Notiz') + knopf('data-akt="a-aendern"', 'Ändern') : '')
+      + (hat('loeschen') && hat('loeschen_bestaetigen') ? knopf('data-akt="a-loeschen"', 'Löschen', 'weg') : '')
+      + '</div></div></div>';
+  }
+
+  function aufgabenHtml(e) {
+    var a = e.aufgaben || [], g = e.gruppen || {};
+    var h = '<section class="karte" aria-label="Aufgaben"><h2>Aufgaben <span class="n">' + (a.length - (g.erledigt || 0)) + ' offen</span></h2>';
+    GRUPPEN.forEach(function (gr) {
+      var liste = a.filter(function (x) { return x.gruppe === gr[0]; });
+      if (gr[0] === 'ueberfaellig' && !liste.length) return;
+      h += '<div class="gruppe ' + gr[0] + '"><div class="ziel"' + (gr[0] !== 'ueberfaellig' ? ' data-zone="' + gr[0] + '"' : '') + '><span class="lab">' + gr[1] + ' <b>' + liste.length + '</b></span></div>'
+        + (liste.length ? liste.map(aufgabeHtml).join('') : '<div class="leer">' + (gr[0] === 'spaeter' ? 'Nichts für später.' : 'Keine Aufgaben.') + '</div>') + '</div>';
+    });
+    var erl = a.filter(function (x) { return x.gruppe === 'erledigt'; });
+    if (erl.length) h += '<details class="erledigt gruppe"><summary class="ziel"><span class="lab">Erledigt <b>' + erl.length + '</b> ▾</span></summary>' + erl.map(aufgabeHtml).join('') + '</details>';
+    return h + '</section>';
+  }
+
+  function meldung(text, fehler) {
+    var m = document.getElementById('meldung');
+    m.innerHTML = text ? '<div class="meldung' + (fehler ? ' fehler' : '') + '">' + esc(text) + '</div>' : '';
+    melden();
+  }
+
+  /* ── Fenster (schließen nur mit ×, Abbrechen oder Esc) ── */
+  function fenster(titel, felderHtml, okText, beiOk) {
+    var d = document.getElementById('dlg');
+    d.innerHTML = '<button class="x" data-zu="1" aria-label="Schließen">×</button><h2>' + esc(titel) + '</h2><form id="dlgform">' + felderHtml
+      + '<div class="fuss"><button type="button" data-zu="1">Abbrechen</button><button type="submit" class="p">' + esc(okText) + '</button></div></form>';
+    stand.fenster = beiOk;
+    document.getElementById('fenster').classList.add('auf');
+    var erstes = d.querySelector('input,textarea'); if (erstes) try { erstes.focus(); } catch (x) {}
+    melden();
+  }
+  function zu() { document.getElementById('fenster').classList.remove('auf'); document.getElementById('dlg').innerHTML = ''; stand.fenster = null; melden(); }
+  function feld(name, label, typ, wert, extra) {
+    return '<label for="f-' + name + '">' + esc(label) + '</label>' + (typ === 'textarea'
+      ? '<textarea id="f-' + name + '" name="' + name + '">' + esc(wert || '') + '</textarea>'
+      : '<input id="f-' + name + '" name="' + name + '" type="' + typ + '" value="' + esc(wert || '') + '"' + (extra || '') + '>');
+  }
+  function formWerte() { var o = {}; var f = document.getElementById('dlgform'); if (!f) return o; Array.prototype.forEach.call(f.elements, function (x) { if (x.name) o[x.name] = String(x.value || '').trim(); }); return o; }
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return Promise.resolve(window.openai.callTool(name, args));
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  /* Daten einer Werkzeugantwort: structuredContent, sonst das letzte JSON im Text */
+  function daten(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art) return r;
+    var t = (r.content || []).filter(function (c) { return c.type === 'text'; });
+    for (var i = t.length - 1; i >= 0; i--) { try { var j = JSON.parse(t[i].text); if (j && typeof j === 'object') return j; } catch (e) {} }
+    return null;
+  }
+  function fehlerText(r) {
+    if (!r) return 'Keine Antwort.';
+    var d = daten(r);
+    if (r.isError) return (d && (d.hinweis || d.fehler)) || (r.content || []).map(function (c) { return c.text || ''; }).join(' ').slice(0, 300) || 'Der Hub hat abgelehnt.';
+    if (d && d.ok === false && d.nicht_ausgefuehrt && !d.bestaetigung_noetig) return d.hinweis || 'Nicht ausgeführt.';
+    return null;
+  }
+
+  /* ── Ablauf je Aktion: Liste neu → nr aus dieser Liste → hub_-Werkzeug → neu laden ── */
+  function laden(tag) {
+    return werkzeug('tagesplan', tag ? { tag: tag } : {}).then(function (r) { var j = daten(r); if (j && j.art === 'tagesplan') zeigen(j); return j; });
+  }
+  function frisch(typ, id) {
+    return laden(stand.tag).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.hinweis) || 'Der Tagesplan ließ sich nicht laden.');
+      var x = (typ === 'termin' ? j.termine : j.aufgaben).filter(function (e) { return e.id === id; })[0];
+      if (!x || !x.nr) throw new Error('Der Eintrag steht nicht mehr im Tagesplan. Nichts geändert.');
+      return x;
+    });
+  }
+  function ausfuehren(typ, id, art, argsFn, fertig, chatText) {
+    meldung('Wird ausgeführt …');
+    return frisch(typ, id).then(function (x) {
+      var args = argsFn(x); args.nr = x.nr;
+      return werkzeug(stand.e.aktionen[art], args);
+    }).then(function (r) {
+      var f = fehlerText(r);
+      meldung(f || fertig, !!f);
+      return laden(stand.tag);
+    }, function (e) {
+      if (e && e.message && !/Zeitüberschreitung/.test(e.message) && !e.code) { meldung(e.message, true); return; }
+      meldung('Die Ansicht darf hier keine Werkzeuge aufrufen. Die Anfrage ging in den Chat.');
+      return nachricht(chatText).catch(function () {});
+    });
+  }
+  function eintrag(typ, id) { var l = typ === 'termin' ? stand.e.termine : stand.e.aufgaben; return l.filter(function (e) { return e.id === id; })[0] || {}; }
+
+  function verschiebenFenster(id, datum) {
+    var x = eintrag('aufgabe', id), e = stand.e;
+    fenster('Aufgabe verschieben', '<div class="meta">' + esc(x.titel) + '</div>' + feld('faellig', 'Neues Fälligkeitsdatum', 'date', datum || e.morgen, ' required')
+      + '<div class="schnell"><button type="button" class="klein" data-datum="' + esc(e.heute) + '">Heute</button><button type="button" class="klein" data-datum="' + esc(plusTage(e.heute, 1)) + '">Morgen</button>'
+      + '<button type="button" class="klein" data-datum="' + esc(plusTage(e.heute, 7)) + '">In einer Woche</button></div>'
+      + feld('grund', 'Grund (freiwillig)', 'textarea', ''), 'Verschieben', function (w) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(w.faellig)) return meldung('Bitte ein Datum wählen.', true);
+      zu(); return ausfuehren('aufgabe', id, 'aufgabe_verschieben', function () { var a = { faellig: w.faellig }; if (w.grund) a.grund = w.grund; return a; },
+        'Aufgabe verschoben.', 'Verschiebe die Aufgabe „' + x.titel + '“ auf ' + w.faellig + (w.grund ? ', Grund: ' + w.grund : '') + '.');
+    });
+  }
+
+  function loeschen(typ, id) {
+    var x = eintrag(typ, id);
+    meldung('Löschen wird vorbereitet …');
+    frisch(typ, id).then(function (f) {
+      return werkzeug(stand.e.aktionen.loeschen, typ === 'termin' ? { termine: [f.nr] } : { aufgaben: [f.nr] });
+    }).then(function (r) {
+      var fe = fehlerText(r); if (fe) return meldung(fe, true);
+      var d = daten(r) || {}, L = d.loeschen || d;
+      if (!L || !L.id) return meldung('Der Hub hat keine Löschanfrage geliefert. Nichts gelöscht.', true);
+      var namen = [].concat(L.aufgaben || [], L.termine || []).map(function (y) { return typeof y === 'object' ? (y.titel || y.nr || y.id) : y; });
+      meldung('');
+      fenster(typ === 'termin' ? 'Termin löschen?' : 'Aufgabe löschen?', '<div>Das wird im Hub endgültig gelöscht:</div><ul>'
+        + (namen.length ? namen : [x.titel]).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>', 'Ja, löschen', function () {
+        zu(); meldung('Wird gelöscht …');
+        return werkzeug(stand.e.aktionen.loeschen_bestaetigen, { id: L.id, bestaetigt: true }).then(function (r2) {
+          var d2 = daten(r2) || {};
+          /* DealPilot-Tor (v6140): Einmal-Token für destruktive Hub-Werkzeuge, nach demselben Klick genau naechster_aufruf senden */
+          if (d2.bestaetigung_noetig && d2.naechster_aufruf) return werkzeug(d2.naechster_aufruf.name, d2.naechster_aufruf.arguments || {});
+          return r2;
+        }).then(function (r3) {
+          var f3 = fehlerText(r3), d3 = daten(r3) || {};
+          if (!f3 && d3.bestaetigung_noetig) f3 = 'Nicht gelöscht, die Bestätigung kam nicht an. Bitte noch einmal.';
+          meldung(f3 || 'Gelöscht.', !!f3); return laden(stand.tag);
+        }, function () { meldung('Die Ansicht darf hier keine Werkzeuge aufrufen. Die Anfrage ging in den Chat.'); nachricht('Lösche im Hub: ' + (namen.join(', ') || x.titel) + '.').catch(function () {}); });
+      });
+    }, function (e) { meldung((e && e.message) || 'Nicht ausgeführt.', true); });
+  }
+
+  /* ── Knöpfe ── */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-zu')) { ev.preventDefault(); return zu(); }
+    if (b.getAttribute('data-datum')) { var inp = document.getElementById('f-faellig'); if (inp) inp.value = b.getAttribute('data-datum'); return; }
+    if (b.getAttribute('data-chat')) return nachricht(b.getAttribute('data-chat')).catch(function () {});
+    if (b.getAttribute('data-neu')) { meldung(''); return laden(stand.tag).catch(function () { meldung('Neu laden geht hier nicht.', true); }); }
+    if (b.getAttribute('data-tag') != null && stand.e) {
+      var n = parseInt(b.getAttribute('data-tag'), 10); meldung('');
+      return laden(n === 0 ? stand.e.heute : plusTage(stand.tag, n)).catch(function () { nachricht('Zeig mir meinen Tagesplan für ' + (n === 0 ? 'heute' : plusTage(stand.tag, n)) + '.').catch(function () {}); });
+    }
+    var akt = b.getAttribute('data-akt'); if (!akt || !stand.e) return;
+    var zeile = b.closest('[data-id]'); if (!zeile) return;
+    var id = zeile.getAttribute('data-id'), typ = akt.charAt(0) === 't' ? 'termin' : 'aufgabe', x = eintrag(typ, id);
+    if (akt === 'a-haken') { var war = x.gruppe === 'erledigt'; return ausfuehren('aufgabe', id, 'aufgabe_erledigt', function () { return { erledigt: !war }; }, war ? 'Aufgabe wieder geöffnet.' : 'Aufgabe abgehakt.', (war ? 'Öffne die Aufgabe wieder: ' : 'Hake die Aufgabe ab: ') + x.titel); }
+    if (akt === 'a-verschieben') return verschiebenFenster(id, null);
+    if (akt === 'a-notiz') return fenster('Notiz zur Aufgabe', '<div class="meta">' + esc(x.titel) + '</div>' + feld('notiz', 'Notiz', 'textarea', x.notiz), 'Speichern', function (w) {
+      zu(); return ausfuehren('aufgabe', id, 'aufgabe_aendern', function () { return { notiz: w.notiz }; }, 'Notiz gespeichert.', 'Setze die Notiz der Aufgabe „' + x.titel + '“: ' + w.notiz);
+    });
+    if (akt === 'a-aendern') return fenster('Aufgabe ändern', feld('titel', 'Titel', 'text', x.titel) + feld('faellig', 'Fällig am', 'date', (x.faellig || '').slice(0, 10)), 'Speichern', function (w) {
+      var a = {}; if (w.titel && w.titel !== x.titel) a.titel = w.titel; if (w.faellig && w.faellig !== (x.faellig || '').slice(0, 10)) a.faellig = w.faellig;
+      if (!Object.keys(a).length) { zu(); return meldung('Nichts geändert.'); }
+      zu(); return ausfuehren('aufgabe', id, 'aufgabe_aendern', function () { return JSON.parse(JSON.stringify(a)); }, 'Aufgabe geändert.', 'Ändere die Aufgabe „' + x.titel + '“: ' + JSON.stringify(a));
+    });
+    if (akt === 'a-loeschen' || akt === 't-loeschen') return loeschen(typ, id);
+    if (akt === 't-erledigt') return ausfuehren('termin', id, 'termin_status', function () { return { status: 'erledigt' }; }, 'Termin als erledigt markiert.', 'Markiere den Termin „' + x.titel + '“ als erledigt.');
+    if (akt === 't-nicht' || akt === 't-verschoben') {
+      var st = akt === 't-nicht' ? 'nicht' : 'verschoben';
+      return fenster(st === 'nicht' ? 'Termin hat nicht stattgefunden' : 'Termin verschoben', '<div class="meta">' + esc(x.titel) + '</div>' + feld('grund', 'Grund' + (st === 'nicht' ? ' (freiwillig)' : ''), 'textarea', x.grund), 'Speichern', function (w) {
+        zu(); return ausfuehren('termin', id, 'termin_status', function () { var a = { status: st }; if (w.grund) a.grund = w.grund; return a; }, 'Termin aktualisiert.', 'Setze den Termin „' + x.titel + '“ auf ' + st + (w.grund ? ', Grund: ' + w.grund : '') + '.');
+      });
+    }
+    if (akt === 't-notiz') return fenster('Notiz zum Termin', '<div class="meta">' + esc(x.titel) + '</div>' + feld('text', 'Notiz', 'textarea', x.notiz), 'Speichern', function (w) {
+      zu(); return ausfuehren('termin', id, 'termin_notiz', function () { return { text: w.text }; }, 'Notiz gespeichert.', 'Notiz zum Termin „' + x.titel + '“: ' + w.text);
+    });
+  });
+  document.addEventListener('submit', function (ev) { ev.preventDefault(); if (stand.fenster) stand.fenster(formWerte()); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.getElementById('fenster').classList.contains('auf')) zu(); });
+
+  /* ── Ziehen zwischen Heute, Morgen, Später = Verschieben mit Zieldatum ── */
+  document.addEventListener('dragstart', function (ev) { var z = ev.target.closest && ev.target.closest('.aufgabe[draggable=true]'); if (!z) return; stand.ziehen = z.getAttribute('data-id'); try { ev.dataTransfer.setData('text/plain', stand.ziehen); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {} });
+  document.addEventListener('dragover', function (ev) { var z = ev.target.closest && ev.target.closest('[data-zone]'); if (z && stand.ziehen) { ev.preventDefault(); z.classList.add('drueber'); } });
+  document.addEventListener('dragleave', function (ev) { var z = ev.target.closest && ev.target.closest('[data-zone]'); if (z) z.classList.remove('drueber'); });
+  document.addEventListener('drop', function (ev) {
+    var z = ev.target.closest && ev.target.closest('[data-zone]'); if (!z || !stand.ziehen || !stand.e) return;
+    ev.preventDefault(); z.classList.remove('drueber');
+    var zone = z.getAttribute('data-zone'), e = stand.e, id = stand.ziehen; stand.ziehen = null;
+    verschiebenFenster(id, zone === 'heute' ? e.tag : zone === 'morgen' ? e.morgen : e.spaeter_ab);
+  });
+  document.addEventListener('dragend', function () { stand.ziehen = null; });
+
+  /* ── Host ── */
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent || daten(m.params));
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() {
+    var auf = document.getElementById('fenster').classList.contains('auf');
+    var h = Math.ceil(Math.max(document.documentElement.scrollHeight, auf ? document.getElementById('dlg').offsetHeight + 40 : 0));
+    if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); }
+  }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Tagesplan', version: '6140' }, clientInfo: { name: 'DealPilot Tagesplan', version: '6140' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__tpZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

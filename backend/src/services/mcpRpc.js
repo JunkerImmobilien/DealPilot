@@ -14,6 +14,7 @@ const rechte = require('./mcpRechte');
 const hub = require('./mcpHub');
 const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
+const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_VERSION = '6080';   /* v6080 · Prod: v6060, v6070, v6080, bgf-1, v6110 per Cherry-Pick, ohne v6090/v6100 */
@@ -146,13 +147,16 @@ async function bearbeiten(msg, z, b) {
     case 'tools/list': {
       const k = await konto(z);
       const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
-      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(hub.fuerListe(k.hub)) } };
+      const tp = tagesplan.eintrag(k.hub);   /* v6140 · nur mit verknüpftem Hub, der tagesliste anbietet */
+      return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], hub.fuerListe(k.hub)) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat(await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
       if (vr) return { jsonrpc: '2.0', id: id, result: vr };
+      const tr = tagesplan.ressourceLesen(p.uri);   /* v6140 */
+      if (tr) return { jsonrpc: '2.0', id: id, result: tr };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
@@ -172,6 +176,7 @@ async function bearbeiten(msg, z, b) {
         zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
         return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, hinweis: rt.text }), true);
       }
+      if (name === tagesplan.NAME) return tagesplanAufruf(id, z, rt.args, t0);   /* v6140 */
       return istHub ? hubAufruf(id, z, name, rt.args, t0) : eigenerAufruf(id, z, name, rt.args, b, t0);
     }
     default:
@@ -223,19 +228,56 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
   return _textErgebnis(id, _json(erg), r.fehler);
 }
 
-async function hubAufruf(id, z, name, args, t0) {
-  const nameOhne = hub.ohneVorsilbe(name);
-  const ende = (ok, text, isError) => { zugang.protokoll(z.user_id, z.zugang_id, name, ok, Date.now() - t0); return _textErgebnis(id, text, isError); };
-  if (!hub.bereit()) return ende(false, 'Die Hub-Werkzeuge sind auf diesem Server nicht eingerichtet.', true);
+/* v6140 · Rechte und Erreichbarkeit eines Hub-Werkzeugs, für hub_-Aufrufe und den Tagesplan gleich.
+   → { werkzeug, stand } oder { abgewiesen: 'text', grund } */
+async function _hubPruefen(z, nameOhne) {
+  if (!hub.bereit()) return { abgewiesen: 'Die Hub-Werkzeuge sind auf diesem Server nicht eingerichtet.', grund: 'aus' };
   /* Rechte bei jedem Aufruf neu: Schalter MCP_HUB_MIN_PLAN, Verknüpfung und Werkzeugliste des Hubs */
   let plan = null;
   if (hub.einstellungen().minPlan) { try { plan = await _planLeser(z.user_id); } catch (e) { plan = null; } }
-  if (!(await hub.planErlaubt(z.user_id, z.role, async () => plan))) return ende(false, 'Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.', true);
+  if (!(await hub.planErlaubt(z.user_id, z.role, async () => plan))) return { abgewiesen: 'Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.', grund: 'plan' };
   const x = await hub.werkzeug(z.user_id, nameOhne);
-  if (x.stand.stand === 'nicht_verknuepft') return ende(false, 'Dein DealPilot-Konto ist mit keinem Hub verknüpft. Verbinde ihn dort mit „Mit DealPilot anmelden“ (Inhaberkonto).', true);
-  if (x.stand.stand !== 'ok') return ende(false, 'Der Hub antwortet gerade nicht. Die DealPilot-Werkzeuge gehen weiter.', true);
-  if (!x.werkzeug) return ende(false, 'Dieses Hub-Werkzeug gibt es für dein Konto nicht (mehr). Nichts wurde ausgeführt.', true);
-  const r = await hub.aufrufen(z.user_id, nameOhne, args);
+  if (x.stand.stand === 'nicht_verknuepft') return { abgewiesen: 'Dein DealPilot-Konto ist mit keinem Hub verknüpft. Verbinde ihn dort mit „Mit DealPilot anmelden“ (Inhaberkonto).', grund: 'nicht_verknuepft' };
+  if (x.stand.stand !== 'ok') return { abgewiesen: 'Der Hub antwortet gerade nicht. Die DealPilot-Werkzeuge gehen weiter.', grund: 'fehler' };
+  if (!x.werkzeug) return { abgewiesen: 'Dieses Hub-Werkzeug gibt es für dein Konto nicht (mehr). Nichts wurde ausgeführt.', grund: 'ohne_werkzeug' };
+  return x;
+}
+
+/* v6140 · destruktive Hub-Werkzeuge (destructiveHint des Hubs, z. B. loeschen_bestaetigen): zusätzlich das Einmal-Token-Tor
+   aus v6020 (services/mcp/bestaetigung.js), gebunden an Werkzeug, Argumente (Klartext nach dem Rücktausch), Konto und Verbindung.
+   Erster Aufruf führt nie aus. → { args } (ausführen) oder { antwort } (Rückfrage mit naechster_aufruf) */
+function _hubTor(z, name, w, args) {
+  if (!(w && w.annotations && w.annotations.destructiveHint === true)) return { args: args };
+  const B = require('./mcp/bestaetigung');
+  const a = Object.assign({}, args);
+  const token = a.bestaetigung, wollte = a.bestaetigt === true;
+  delete a.bestaetigung;
+  const kanal = B.kanalSchluessel(z);
+  const e = token ? B.einloesen({ userId: z.user_id, kanal: kanal, name: name, args: a, token: token }) : { ok: false, grund: wollte ? 'ohne_token' : 'erster_aufruf' };
+  if (e.ok && wollte) return { args: a };
+  const t = B.ausstellen({ userId: z.user_id, kanal: kanal, name: name, args: a });
+  const grundText = e.grund && e.grund !== 'erster_aufruf' ? B.GRUND[e.grund] : null;
+  return { antwort: { ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true, grund: grundText ? e.grund : undefined,
+    frage: 'Soll ' + name + ' wirklich ausgeführt werden? Das lässt sich nicht rückgängig machen.',
+    vorschau: { werkzeug: name, argumente: a },
+    naechster_aufruf: { name: name, arguments: Object.assign({}, a, { bestaetigt: true, bestaetigung: t.token }) },
+    gueltig_bis: t.gueltig_bis,
+    hinweis: (grundText ? 'Nicht ausgeführt, weil ' + grundText + '. ' : '') + B.HINWEIS } };
+}
+
+async function hubAufruf(id, z, name, args, t0) {
+  const nameOhne = hub.ohneVorsilbe(name);
+  const ende = (ok, text, isError) => { zugang.protokoll(z.user_id, z.zugang_id, name, ok, Date.now() - t0); return _textErgebnis(id, text, isError); };
+  const x = await _hubPruefen(z, nameOhne);
+  if (x.abgewiesen) return ende(false, x.abgewiesen, true);
+  const tor = _hubTor(z, name, x.werkzeug, args);
+  if (tor.antwort) {
+    zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+    let a = tor.antwort;
+    try { a = await _pseudonymisieren(z, nameOhne, true, a, 'struktur'); } catch (e) { return _textErgebnis(id, 'Die Rückfrage ließ sich nicht sicher aufbereiten.', true); }
+    return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: _json(a) }], structuredContent: a, isError: false } };
+  }
+  const r = await hub.aufrufen(z.user_id, nameOhne, tor.args);
   if (r.fehler) return ende(false, r.fehler, true);
   const content = [];
   for (const c of r.content) {
@@ -247,8 +289,33 @@ async function hubAufruf(id, z, name, args, t0) {
     /* andere Inhaltsarten (Bilder, Dateien) gehen nicht an Claude: sie lassen sich nicht schwärzen */
   }
   if (!content.length) content.push({ type: 'text', text: '(keine Textantwort)' });
+  /* v6140 · structuredContent des Hubs, pseudonymisiert wie der Text (die Ansicht liest ihn, Platzhalter tauschen beim nächsten Aufruf zurück) */
+  let sc;
+  if (r.structuredContent) { try { sc = await _pseudonymisieren(z, nameOhne, true, r.structuredContent, 'struktur'); } catch (e) { sc = undefined; } }
   zugang.protokoll(z.user_id, z.zugang_id, name, !r.isError, Date.now() - t0);
-  return { jsonrpc: '2.0', id: id, result: { content: content, isError: !!r.isError } };
+  return { jsonrpc: '2.0', id: id, result: Object.assign({ content: content, isError: !!r.isError }, sc ? { structuredContent: sc } : {}) };
+}
+
+/* v6140 · tagesplan: hub_tagesliste über denselben Weg (Rechte, Signatur, Pseudonymisierung), aufbereitet mit Ansicht */
+async function tagesplanAufruf(id, z, args, t0) {
+  const ende = (ok, res) => { zugang.protokoll(z.user_id, z.zugang_id, tagesplan.NAME, ok, Date.now() - t0); return { jsonrpc: '2.0', id: id, result: res }; };
+  const a = args && typeof args === 'object' ? args : {};
+  if (a.tag != null && a.tag !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(String(a.tag))) return ende(false, _textErgebnis(null, 'tag bitte im Format JJJJ-MM-TT angeben. Nichts abgerufen.', true).result);
+  const x = await _hubPruefen(z, tagesplan.HUB_LISTE);
+  if (x.abgewiesen) return ende(false, tagesplan.hinweisErgebnis(x.grund, tagesplan.TEXT[x.grund === 'ohne_werkzeug' ? 'ohne_liste' : x.grund] || x.abgewiesen));
+  const r = await hub.aufrufen(z.user_id, tagesplan.HUB_LISTE, a.tag ? { tag: String(a.tag) } : {});
+  if (r.fehler) return ende(false, tagesplan.hinweisErgebnis('fehler', r.fehler));
+  if (r.isError) {
+    const t = (r.content || []).filter((c) => c && c.type === 'text').map((c) => c.text).join(' ').slice(0, 500);
+    let tt; try { tt = await _pseudonymisieren(z, tagesplan.HUB_LISTE, true, t, 'text'); } catch (e) { tt = tagesplan.TEXT.kaputt; }
+    return ende(false, tagesplan.hinweisErgebnis('hub', tt || tagesplan.TEXT.kaputt));
+  }
+  const roh = tagesplan.hubDaten(r);
+  if (!roh) return ende(false, tagesplan.hinweisErgebnis('kaputt', tagesplan.TEXT.kaputt));
+  let sauber;
+  try { sauber = await _pseudonymisieren(z, tagesplan.HUB_LISTE, true, roh, 'struktur'); } catch (e) { return ende(false, tagesplan.hinweisErgebnis('kaputt', 'Die Tagesliste ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.')); }
+  const e = tagesplan.aufbereiten(sauber, { tag: a.tag || null, werkzeuge: x.stand.tools.map((w) => w.name), produkt: x.stand.produkt && x.stand.produkt.name });
+  return ende(true, tagesplan.antwort(e));
 }
 
 module.exports = { TEXT_DOKUMENTE_AUS, bearbeiten, fehler, konto, VERSIONEN, SERVER_VERSION, ANLEITUNG, KONTAKT, _setzePlanLeser };
