@@ -55,6 +55,13 @@ Das Skript ersetzt das Lesen nicht. Es fängt nur, was beim Lesen durchrutscht.
 **Marke**
 - [ ] Bildsprache Luftfahrt passt (Cockpit, Boarding, Co-Pilot, Runway, Pre-Flight), nicht übertrieben
 - [ ] Score-Wörter genau: Sehr gut (ab 85), Gut (ab 70), Solide (ab 50), Schwach (ab 35), Kritisch
+- [ ] **Score-Kette in Bild, Reel und Text (sonst ROT, Marcel 06.12.2026):** Zahl, Farbe, Stufenwort und Stempel
+      passen zusammen. ≥ 85 Sehr gut, grün, „Freigabe erteilt“ · ≥ 70 Gut, grün, „Freigabe mit Hinweisen“ ·
+      ≥ 50 Solide, Gold, „Prüfen und verhandeln“ · ≥ 35 Schwach, rot, „Nur mit Nachbesserung“ · < 35 Kritisch, rot,
+      „Keine Freigabe“. Den alten Stempel („Freigabe erteilt“ ab 50, „Erst prüfen“ darunter, bis 04.12.2026) gibt es
+      nicht mehr. Bildschirmfotos der Deal-Check- und Haus-Check-Karte deshalb nur frisch von Prod aufnehmen, nie aus
+      einem älteren Paket übernehmen. Jedes Bild bzw. Reel mit Score öffnen und alle vier Punkte ansehen. Das Skript
+      prüft die Kette nur im Text (Alt-Text, Caption): dort Score, Stufe und Stempel ausschreiben, dann greift es.
 - [ ] Es heißt Kontingent, nie Kerosin oder Liter
 - [ ] Farben Obsidian `#050505`, Gold `#C9A84C`, Creme `#FDFCFA`, Schriften Space Grotesk, Inter, JetBrains Mono
 - [ ] Logo aus `design/logo/`, nie nachgebaut
