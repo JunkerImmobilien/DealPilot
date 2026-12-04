@@ -18,7 +18,7 @@ const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs m
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6180';   /* prod6180 · v6180 per Cherry-Pick · prod6150 · Prod: v6060, v6070, v6080, bgf-1, v6110, v6140, v6160 per Cherry-Pick, dazu v6090, v6100, v6120, v6130 (prodpaket 04.12.), v6150, v6150b, v6170, claude-pilot-1 (prod6150 04.12.) */
+const SERVER_VERSION = '6200';   /* prod6200 · v6200 per Cherry-Pick (Marktbericht wie das Profi-PDF, marktberichte_liste) · prod6180 · v6180 per Cherry-Pick · prod6150 · Prod: v6060, v6070, v6080, bgf-1, v6110, v6140, v6160 per Cherry-Pick, dazu v6090, v6100, v6120, v6130 (prodpaket 04.12.), v6150, v6150b, v6170, claude-pilot-1 (prod6150 04.12.) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 

@@ -75,7 +75,8 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Marktbericht | Preis der drei Stufen | /credits | marktbericht_preis, marktbericht_preis_alle | L | nein | Preisansage | | vorhanden |
 | Marktbericht | abrufen | /marktbericht/reports/generate | marktbericht_abrufen | S (kostet) | nein | Preisansage, Ja, bestaetigt | Kontingent | vorhanden |
 | Marktbericht | ohne Objekt | /marktbericht | marktpreis_ohne_objekt, …_abrufen | S (kostet) | nein | wie oben | Kontingent | vorhanden |
-| Marktbericht | PDF Profi-Bericht | /rechenkerne/profi-pdf | pdf_erstellen art marktbericht | L | PDF | | | vorhanden |
+| Marktbericht | PDF Profi-Bericht | /rechenkerne/profi-pdf | pdf_erstellen art marktbericht | L | PDF | | | vorhanden | ohne Objekt mit report_id (v6200)
+| Marktbericht | Ansicht wie das Profi-PDF, mit und ohne Objekt | /marktbericht/reports/one | marktbericht_anzeigen (id oder nur report_id), marktberichte_liste | L | ja (marktbericht-v6200) | | | umgesetzt v6200, Daten aus marktbericht-profi-daten.js (dieselbe Aufbereitung wie das PDF) |
 | AVM | Bewertungspartner direkt | /avm | nein | | | | Kosten | fehlt bewusst: läuft über den Marktbericht |
 | Marktzinsen | Bauzins, Pfandbrief | /market-rates | nein | | | | | fehlt: Kandidat für ein Lesewerkzeug (kein Kostenabruf) |
 | Gutachten | gutachten.org | /gutachterpartner | nein | | | | Vorschau `gutachten_org` | fehlt bewusst: Vorschau und Bestellung mit Preis |
@@ -91,6 +92,7 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Integrationen | Hub, ViVi, Telegram, API-Schlüssel verbinden | /hub, /vivi, /telegram, /api-keys | integrationen_status, integration_einrichten, integration_trennen | L/S | nein | ja, Zugangsdaten nur in der App | | umgesetzt v5990, Prüfer grün |
 | ViVi | Einheiten, Belege, Vorgänge, Handwerker, Darlehen | /vivi | vivi_* | L | nein | | Plan-Merkmal vivi, Verknüpfung | vorhanden |
 | Hub | Werkzeuge des Makler-Hubs | Hub | hub_… | je Hub | | je Hub | HUB_MCP_SECRET | vorhanden (Prod), Vertrag v6010 |
+| Hub 0.45.0 | Besprechungsprotokoll, Aufnahme hochladen und abschreiben | Hub | hub_protokoll_anlegen, hub_aufnahme_hochladen, hub_aufnahme_text | je Hub | | Protokoll: Rücktausch von text, zusammenfassung, teilnehmer wie Mail-Entwürfe, mit aufnahme_id holt der Hub den Klartext | Abschreiben wenige Cent je Stunde (Hub) | durchgereicht über hubAufruf, Transkript pseudonymisiert auch in Stufe „dokumente“ (v6200, mcp-postfach-pruefen D2) |
 | Partner (Kundensicht) | Aufgaben, Anfragen, Erinnerung Mieterhöhung | /mein-partner, /erinnerungen | aufgaben_lesen | L | nein | | | neu v6000 (Bearbeiten nur in der App) |
 | Partner (Partnersicht) | Kunden, Aufgaben stellen, Meldungen | /partner | nein | | | | Rolle Partner | fehlt: eigener Ausbau, Mandantendaten Dritter |
 | Einstellungen | Profil, Investmentprofil, Darstellung | /user-settings, /flow | vorgaben_setzen (teilweise) | | | | | teilweise |

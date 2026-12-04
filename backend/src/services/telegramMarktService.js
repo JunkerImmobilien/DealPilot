@@ -303,7 +303,8 @@ async function berichte(userId, objektId) {
   const h = (r.body && r.body.history) || [];
   return { ok: true, berichte: h.filter((x) => x && x.report_id).map((x) => ({
     report_id: x.report_id, erstellt: x.created_at, adresse: x.address || null,
-    stufe: x.wert_stufe != null && x.wert_stufe !== '' && Number.isFinite(Number(x.wert_stufe)) ? Number(x.wert_stufe) : null })) };   /* v6050 · Stufe für den Steckbrief */
+    stufe: x.wert_stufe != null && x.wert_stufe !== '' && Number.isFinite(Number(x.wert_stufe)) ? Number(x.wert_stufe) : null,   /* v6050 · Stufe für den Steckbrief */
+    objekt_ref: x.external_ref || null, art: x.property_type || null, wert: x.market_value != null ? Number(x.market_value) : null })) };   /* v6200 · Liste der Berichte des Kontos (mit und ohne Objekt) */
 }
 
 /* v6050 · EINEN gespeicherten Bericht lesen (kostet nichts): derselbe Weg wie Profi-Bericht und App (/marktbericht/reports/one),

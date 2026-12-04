@@ -68,38 +68,18 @@ function datumIso(s) {
   return isNaN(d) ? null : d.toISOString().slice(0, 10);
 }
 
-/* ── Verfahren und Ergebnis: Regel des Profi-Berichts (marktbericht-profi.js verfahren(), html() ergName) ── */
+/* ── Verfahren und Ergebnis: v6200 aus DER Datenaufbereitung des Profi-PDFs (frontend/js/marktbericht-profi-daten.js,
+   gespiegelt nach backend/src/generated/rechenkerne/, services/rechenkerne.js profiDaten()). Bis v6200 stand hier eine
+   wörtliche Übertragung von verfahren() und ergName, gemessen mit kleinen Abweichungen („amtlich, Stufe“ statt
+   „amtlich · Stufe“, eigene Mietzeilen und Quellenzeilen). Jetzt dieselbe Funktion wie im PDF. ── */
+let _pd = null;
+function PD() { return _pd || (_pd = require('../rechenkerne').profiDaten()); }
 function verfahren(p) {
-  const c = p.cross_check || {};
-  const sw = c.sachwert || {}, ew = c.ertragswert || {}, irw = c.vergleichswert_irw || {}, rvf = c.register_vergleichsfaktor || {};
-  const mv = (p.valuation && p.valuation.market_value) || {};
-  const liste = [];
-  const swMarkt = sw.value_eur != null && sw.sachwertfaktor && sw.sachwertfaktor.wert;
-  if (istZahl(sw.value_eur)) liste.push({ id: 'sachwert', name: swMarkt ? 'Sachwert (marktangepasst)' : 'Sachwert (vorläufig, ohne Sachwertfaktor)', wert: num(sw.value_eur), recht: '§§ 35 bis 39 ImmoWertV', tag: swMarkt ? 'amtlich angepasst' : 'ohne Marktanpassung', voll: !!swMarkt });
-  if (irw.verfuegbar && istZahl(irw.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Immobilienrichtwert)', wert: num(irw.vergleichswert_eur), recht: '§§ 24 bis 26 ImmoWertV', tag: 'amtlich, Stufe ' + (irw.stufe || 'A'), voll: true });
-  else if (rvf.verfuegbar && istZahl(rvf.vergleichswert_eur)) liste.push({ id: 'vergleichswert', name: 'Vergleichswert (Vergleichsfaktor)', wert: num(rvf.vergleichswert_eur), recht: '§ 20 ImmoWertV', tag: 'amtlich', voll: true });
-  if (istZahl(ew.value_eur)) liste.push({ id: 'ertragswert', name: 'Ertragswert', wert: num(ew.value_eur), recht: '§§ 27 bis 34 ImmoWertV', tag: 'Zins Stufe ' + (ew.liegenschaftszins_stufe || 'offen'), voll: true });
-  if (istZahl(mv.estimated)) liste.push({ id: 'angebote', name: 'Marktpreisindikation aus Angeboten', wert: num(mv.estimated), recht: 'bereinigt um den Angebotsabschlag', tag: (p.sale && p.sale.sample_size ? p.sale.sample_size + ' Angebote' : 'Angebote'), voll: true, von: num(mv.low), bis: num(mv.high) });
-  const vw = c.verfahrenswahl || {};
-  if (vw.verfahren === 'vergleichswert' && vw.basis === 'angebote') {
-    liste.forEach((x) => { if (x.id === 'angebote') { x.name = 'Vergleichswert (indikativ, aus Angebotspreisen abgeleitet)'; x.recht = '§ 24 ImmoWertV, Ausnahme von § 25 Abs. 1'; x.tag = 'Stufe ' + (vw.stufe || 'M') + ', ' + x.tag; } });
-  }
-  const art = String((p.ref && p.ref.property_type) || '').toLowerCase();
-  const soll = vw.verfahren || (/etw|wohnung/.test(art) ? 'vergleichswert' : /haus|efh|zfh|dhh|reihen/.test(art) ? 'sachwert' : 'ertragswert');
-  /* v6120 · wie marktbericht-profi.js: das fuehrende Verfahren des Kerns zuerst, dann die bisherige Rangfolge */
-  const fuehrend = (vw.verfahren && liste.filter((x) => x.id === vw.verfahren)[0])
-    || liste.filter((x) => x.id === soll && x.voll)[0] || liste.filter((x) => x.id === 'vergleichswert')[0]
-    || liste.filter((x) => x.id === 'angebote')[0] || liste[0] || null;
-  if (fuehrend) fuehrend.fuehrend = true;
-  /* v6120 · Marcel 04.12.2026: nur das fuehrende und das stuetzende Verfahren (cross_check.verfahrenswahl.stuetzend).
-     Die Marktpreisindikation steht unter `marktpreisindikation`, als Verfahren nur, wenn sie fuehrt. */
-  const stz = vw.stuetzend ? (liste.filter((x) => x.id === vw.stuetzend && x !== fuehrend)[0] || null) : null;
-  if (stz) {
-    stz.stuetzend = true;
-    stz.abweichung_pct = (fuehrend && fuehrend.wert > 0) ? Math.round((stz.wert / fuehrend.wert - 1) * 1000) / 10 : null;
-  }
-  return { liste: [fuehrend, stz].filter(Boolean), fuehrend: fuehrend, stuetzend: stz, stuetzendGrund: vw.stuetzend_grund || '',
-    plausibilisierung: !!vw.plausibilisierung, grund: vw.grund || '', grundQuelle: vw.quelle || '' };
+  const v = PD().verfahren(p);
+  /* dieselben Objekte, nur Zahlen als Zahl und Kundentext ohne Gedankenstrich (wie satz() im PDF) */
+  v.liste.forEach((x) => Object.assign(x, { wert: num(x.wert), recht: satz(x.recht), tag: satz(x.tag), von: num(x.low), bis: num(x.high),
+    abweichung_pct: x.abw != null ? x.abw : null }));
+  return v;
 }
 function stufeVon(p) {
   const c = p.cross_check || {}, r = p.ref || {};
@@ -108,24 +88,8 @@ function stufeVon(p) {
   return c.available && !c.nicht_im_umfang ? 3 : 2;
 }
 function ergebnis(p, v) {
-  const c = p.cross_check || {}, r = p.ref || {};
-  const ewB = c.ertragswert || {}, swB = c.sachwert || {};
-  const wer3 = !!(c.available && !c.nicht_im_umfang);
-  const st3 = Number(r.wert_stufe) >= 3 && wer3;
-  const lzsA = String((c.assumptions && c.assumptions.liegenschaftszins_stufe) || '').toUpperCase() === 'A';
-  const fid = v.fuehrend ? v.fuehrend.id : null;
-  const vorl = fid === 'ertragswert' ? (!!(ewB.vorlaeufig_vor_bog || ewB.vorlaeufig) || !lzsA) : fid === 'sachwert' ? !!swB.vorlaeufig : fid !== 'vergleichswert';
-  let name = (!fid || fid === 'angebote') ? 'Marktpreisindikation'
-    : (st3 && !vorl) ? 'Verkehrswert'
-    : (fid === 'ertragswert' && ewB.vorlaeufig_vor_bog) ? 'Vorläufiger Ertragswert'
-    : 'Wertindikation aus dem ' + ({ ertragswert: 'Ertragswert', sachwert: 'Sachwert', vergleichswert: 'Vergleichswert' })[fid];
-  let wert = v.fuehrend ? v.fuehrend.wert : null, voll = null;
-  const eb = c.erbbaurecht || p.erbbaurecht;
-  if (eb && eb.ok && istZahl(eb.erbbaurechtswert) && wert != null) {
-    voll = wert; wert = num(eb.erbbaurechtswert);
-    name = eb.vorlaeufig ? 'Wert im Erbbaurecht, vorläufig' : name + ' im Erbbaurecht';
-  }
-  return { name: name, wert: wert, volleigentum: voll, verfahren_id: fid };
+  const e = PD().ergebnis(p, v, null);
+  return { name: e.name, wert: num(e.wert), volleigentum: num(e.volleigentum), verfahren_id: e.fuehrendId };
 }
 function belastbarkeit(p, v) {
   const c = p.cross_check || {}, mv = (p.valuation && p.valuation.market_value) || {};
@@ -304,45 +268,140 @@ async function fuerObjekt(userId, objektId, max) {
   return { ok: true, anzahl: alle.length, berichte: kurzL, weitere: Math.max(0, alle.length - zeig.length), standard_pdf: standardBericht(alle, kurzL), alle: alle };
 }
 
-/* ── Werkzeug marktbericht_anzeigen ─────────────────────────────────── */
+/* ── v6200 · Die Ansicht im Aufbau des Profi-PDFs ──────────────────────
+   Marcel 06.12.2026: „Kann der Marktbericht auch visualisiert werden im MCP, dass er so dargestellt wird wie das PDF, nur
+   in Claude?“ Die Ansicht ui://dealpilot/marktbericht-v6200.html zeichnet `profi`: DpProfiDaten.bericht() mit genau den
+   Optionen, die das PDF hat, außer Karten, Zonen und Fotos (holt das PDF beim Drucken, sie liegen nicht im Bericht).
+   Texte wie im PDF: satz() der Aufbereitung (ein einzelnes „–“ als „kein Wert“ bleibt, wie im PDF), Anbieternamen draußen,
+   die Pflichtnennung „© by RealEstatePilot“ nur in den Quellen. Der gespeicherte KI-Text bleibt, wie er ist (Marcel
+   04.12.2026: alter Text mit drittem Verfahren bleibt wie gespeichert). */
+function _tief(x, f) {
+  if (typeof x === 'string') return /^data:/.test(x) ? x : f(x);
+  if (Array.isArray(x)) return x.map((y) => _tief(y, f));
+  if (x && typeof x === 'object') { const o = {}; Object.keys(x).forEach((k) => { o[k] = _tief(x[k], f); }); return o; }
+  return x;
+}
+function ansichtDaten(p, md, opt) {
+  opt = opt || {};
+  const D = PD();
+  const B = D.bericht(p, md, { id: opt.report_id, erstellt: opt.erstellt || null, od: opt.od || {}, score: opt.score || null, zonen: false, karten: false });
+  const rw = B.rechenwege || {};
+  if (rw.sachwert) {
+    if (rw.sachwert.boden) rw.sachwert.boden = { zeilen: D.staffelZeilen(rw.sachwert.boden.zeilen, rw.sachwert.boden.fundstellen) };
+    if (rw.sachwert.sach) { rw.sachwert.sach.zeilen = D.staffelZeilen(rw.sachwert.sach.zeilen, rw.sachwert.sach.fundstellen); delete rw.sachwert.sach.fundstellen; }
+  }
+  if (rw.ertrag) { rw.ertrag.zeilen = D.staffelZeilen(rw.ertrag.zeilen, rw.ertrag.fundstellen); delete rw.ertrag.fundstellen; }
+  if (rw.erbbau && rw.erbbau.art === 'rechenweg') rw.erbbau.zeilen = D.staffelZeilen(rw.erbbau.zeilen);
+  const v = B.verfahren;
+  B.verfahren = { fuehrend: v.fuehrend ? v.fuehrend.id : null, stuetzend: v.stuetzend ? v.stuetzend.id : null, plausibilisierung: !!v.plausibilisierung };
+  const e = B.ergebnis;
+  B.ergebnis = { name: e.name, wert: num(e.wert), volleigentum: num(e.volleigentum), stufe: e.stufe, wfl: e.wfl, fuehrend: e.fuehrendId };
+  const quellenRoh = B.quellen;
+  const aus = _tief(B, (t) => D.satz(ohneAnbieter(t)));
+  aus.quellen = quellenRoh.map((q) => (/^Angebotspreise und Angebotsmieten am Markt: © by RealEstatePilot$/.test(q) ? q : D.satz(ohneAnbieter(q))));
+  return aus;
+}
+/** Score der App wie das PDF (appScore): Investor Deal Score nur mit Merkmal deal_score_v2, sonst der DealPilot-Score, nie p.deal_score */
+async function appScore(userId, od) {
+  od = od || {};
+  let sc = null;
+  let hat = false;
+  try { hat = await require('./visuell')._investorPlan(userId); } catch (e) { hat = false; }
+  if (hat && istZahl(od._ds2_score)) sc = { score: Math.round(Number(od._ds2_score)), name: 'Investor Deal Score' };
+  else if (istZahl(od._dealpilot_score)) sc = { score: Math.round(Number(od._dealpilot_score)), name: 'DealPilot Score' };
+  if (sc) { sc.wort = ''; try { sc.wort = require('../rechenkerne').stufe(sc.score).wort; } catch (e) { /* ohne Wort */ } }
+  return sc;
+}
+function soSagen(aus) {
+  const e = aus.ergebnis, s = [];
+  const euro = (x) => Math.round(Number(x)).toLocaleString('de-DE') + ' Euro';
+  s.push('Der Marktbericht ' + (aus.kopf && aus.kopf.adresse ? 'für ' + aus.kopf.adresse + ' ' : '') + 'ist als Ansicht eingeblendet');
+  if (e && e.wert != null) s.push(e.name + ' ' + euro(e.wert) + (aus.verfahren && aus.verfahren.length ? ', führend ' + (aus.verfahren.find((x) => x.fuehrend) || {}).name : ''));
+  const st = (aus.verfahren || []).find((x) => x.stuetzend);
+  if (st) s.push('Stützend ' + st.name + ' ' + euro(st.wert) + (st.abweichung_zum_fuehrenden_pct != null ? ', ' + String(Math.abs(st.abweichung_zum_fuehrenden_pct)).replace('.', ',') + ' Prozent ' + (st.abweichung_zum_fuehrenden_pct >= 0 ? 'darüber' : 'darunter') : ''));
+  const m = aus.marktpreisindikation;
+  if (m && m.von != null && m.bis != null) s.push('Spanne der Marktpreisindikation ' + euro(m.von) + ' bis ' + euro(m.bis));
+  let t = s.map((x) => x.replace(/\s+\(.*?\)/g, '') + '.').join(' ');
+  try { t = require('./soSagen').sprechbar(t); } catch (x) { /* so lassen */ }
+  return t;
+}
+
+/* ── Werkzeug marktbericht_anzeigen (mit Objekt per id, ohne Objekt per report_id, nur Berichte dieses Kontos) ── */
 function appLink(basis, rid) { return String(basis || '').replace(/\/+$/, '') + '/marktbericht-app/index.html?report=' + encodeURIComponent(rid); }
 async function marktbericht_anzeigen(ctx, a) {
   a = a || {};
   const V = require('./visuell');
-  const z = await V._zeile(ctx.userId, a.id);
-  if (!z) return { ok: false, art: 'marktbericht', gefunden: false, hinweis: 'Objekt nicht gefunden. Nimm die id aus objekte_liste.' };
-  ctx.merkeObjekt(z.id);
   const L = leser();
-  let b;
-  try { b = await L.berichte(ctx.userId, z.id); } catch (e) { b = { ok: false, grund: String((e && e.message) || e).slice(0, 200) }; }
-  if (!b || !b.ok) return { ok: false, art: 'marktbericht', id: z.id, hinweis: 'Die Marktberichte ließen sich gerade nicht lesen: ' + ((b && b.grund) || 'unbekannt') + '. Nichts wurde abgerufen.' };
-  const alle = _sortiert(b.berichte);
-  if (!alle.length) return { ok: false, art: 'marktbericht', id: z.id, kein_bericht: true, preis_werkzeug: 'marktbericht_preis',
-    hinweis: 'Für dieses Objekt gibt es noch keinen Marktbericht. Biete marktbericht_preis an (nennt Stufe, Inhalt und Kosten). Keinen Bericht erfinden.' };
-  let rid = null;
-  if (a.report_id != null && a.report_id !== '') {
-    const x = alle.find((y) => String(y.report_id) === String(a.report_id));
-    if (!x) return { ok: false, art: 'marktbericht', id: z.id, nicht_gefunden: true, berichte: alle.map((y) => ({ report_id: y.report_id, erstellt: datumIso(y.erstellt), stufe: y.stufe })),
-      hinweis: 'Diesen Bericht gibt es zu diesem Objekt nicht. Nimm eine report_id aus berichte.' };
-    rid = x.report_id;
-  } else rid = standardBericht(alle);
+  const mitRid = a.report_id != null && a.report_id !== '';
+  let z = null, alle = [], rid = null, ohneObjekt = false;
+  if (a.id != null && a.id !== '') {
+    z = await V._zeile(ctx.userId, a.id);
+    if (!z) return { ok: false, art: 'marktbericht', gefunden: false, hinweis: 'Objekt nicht gefunden. Nimm die id aus objekte_liste, oder für einen Bericht ohne Objekt nur die report_id (marktberichte_liste).' };
+    ctx.merkeObjekt(z.id);
+    let b;
+    try { b = await L.berichte(ctx.userId, z.id); } catch (e) { b = { ok: false, grund: String((e && e.message) || e).slice(0, 200) }; }
+    if (!b || !b.ok) return { ok: false, art: 'marktbericht', id: z.id, hinweis: 'Die Marktberichte ließen sich gerade nicht lesen: ' + ((b && b.grund) || 'unbekannt') + '. Nichts wurde abgerufen.' };
+    alle = _sortiert(b.berichte);
+    if (!alle.length) return { ok: false, art: 'marktbericht', id: z.id, kein_bericht: true, preis_werkzeug: 'marktbericht_preis',
+      hinweis: 'Für dieses Objekt gibt es noch keinen Marktbericht. Biete marktbericht_preis an (nennt Stufe, Inhalt und Kosten). Keinen Bericht erfinden.' };
+    if (mitRid) {
+      const x = alle.find((y) => String(y.report_id) === String(a.report_id));
+      if (!x) return { ok: false, art: 'marktbericht', id: z.id, nicht_gefunden: true, berichte: alle.map((y) => ({ report_id: y.report_id, erstellt: datumIso(y.erstellt), stufe: y.stufe })),
+        hinweis: 'Diesen Bericht gibt es zu diesem Objekt nicht. Nimm eine report_id aus berichte.' };
+      rid = x.report_id;
+    } else rid = standardBericht(alle);
+  } else {
+    /* v6200 · ohne Objekt: Marktpreisindikation ohne Objekt, Berichte aus der Liste des Kontos. Nur eigene Berichte: die Liste
+       liest nur das eigene Konto, und /reports/one bindet den Nutzer (fremder Bericht = 404). */
+    if (!mitRid) return { ok: false, art: 'marktbericht', hinweis: 'Nenne die id des Objekts oder die report_id des Berichts. Alle Berichte des Kontos nennt marktberichte_liste.' };
+    let b;
+    try { b = await L.berichte(ctx.userId, ''); } catch (e) { b = { ok: false, grund: String((e && e.message) || e).slice(0, 200) }; }
+    if (!b || !b.ok) return { ok: false, art: 'marktbericht', hinweis: 'Die Marktberichte ließen sich gerade nicht lesen: ' + ((b && b.grund) || 'unbekannt') + '. Nichts wurde abgerufen.' };
+    const x = (b.berichte || []).find((y) => String(y.report_id) === String(a.report_id));
+    if (!x) return { ok: false, art: 'marktbericht', nicht_gefunden: true, hinweis: 'Diesen Marktbericht gibt es in diesem Konto nicht. Die Nummern nennt marktberichte_liste.' };
+    rid = x.report_id; alle = [x];
+    if (x.objekt_ref && UUID.test(String(x.objekt_ref))) z = await V._zeile(ctx.userId, x.objekt_ref);
+    ohneObjekt = !z;
+  }
   const meta = alle.find((y) => String(y.report_id) === String(rid)) || {};
   let one;
   try { one = await L.bericht(ctx.userId, rid); } catch (e) { one = { ok: false, grund: String((e && e.message) || e).slice(0, 200) }; }
-  if (!one || !one.ok || !one.data) return { ok: false, art: 'marktbericht', id: z.id, report_id: rid, hinweis: 'Der Bericht ließ sich nicht lesen: ' + ((one && one.grund) || 'unbekannt') + '.' };
+  if (!one || !one.ok || !one.data) return { ok: false, art: 'marktbericht', id: z ? z.id : null, report_id: rid, hinweis: 'Der Bericht ließ sich nicht lesen: ' + ((one && one.grund) || 'unbekannt') + '.' };
   const aus = voll(one.data, one.report_md, { report_id: rid, erstellt: meta.erstellt });
-  const d = z.data || {};
+  const d = (z && z.data) || {};
+  aus.profi = ansichtDaten(one.data, one.report_md, { report_id: rid, erstellt: meta.erstellt, od: d, score: z ? await appScore(ctx.userId, d) : null });
+  aus.quellen = aus.profi.quellen.slice();   /* v6200 · dieselben Quellenzeilen wie das PDF */
   const foto = typeof d._thumb === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(d._thumb) && d._thumb.length <= THUMB_MAX ? d._thumb : null;
   if (foto) ctx.uiMeta = { foto: foto };
-  aus.id = z.id;
-  aus.objekt = { bezeichnung: z.name || aus.kopf.adresse, titelbild: !!foto };
-  aus.andere_berichte = alle.filter((y) => String(y.report_id) !== String(rid)).slice(0, 8).map((y) => ({ report_id: y.report_id, erstellt: datumIso(y.erstellt), stufe: y.stufe || null,
-    stufe_name: STUFE_NAME[y.stufe] || 'Marktbericht' }));
+  aus.id = z ? z.id : null;
+  aus.ohne_objekt = ohneObjekt;
+  aus.objekt = { bezeichnung: z ? (z.name || aus.kopf.adresse) : aus.kopf.adresse, titelbild: !!foto, angelegt: !!z };
+  aus.andere_berichte = z ? alle.filter((y) => String(y.report_id) !== String(rid)).slice(0, 8).map((y) => ({ report_id: y.report_id, erstellt: datumIso(y.erstellt), stufe: y.stufe || null,
+    stufe_name: STUFE_NAME[y.stufe] || 'Marktbericht' })) : [];
   aus.link = appLink(ctx.basis, rid);
-  aus.pdf = { werkzeug: 'pdf_erstellen', argumente: { art: 'marktbericht', id: z.id, report_id: rid } };
-  aus.hinweis = 'Gespeicherter Marktbericht, Zahlen wörtlich aus dem Bericht, nichts nachgerechnet. Indikation, kein Gutachten nach § 194 BauGB. '
-    + 'Anbieter nie beim Namen nennen. Für ein PDF pdf_erstellen mit art marktbericht und dieser report_id.';
+  aus.pdf = { werkzeug: 'pdf_erstellen', argumente: z ? { art: 'marktbericht', id: z.id, report_id: rid } : { art: 'marktbericht', report_id: rid } };
+  aus.hinweis = 'Gespeicherter Marktbericht, als Ansicht im Aufbau des Profi-PDFs eingeblendet (Zahlen und Texte aus derselben Aufbereitung wie das PDF, nichts nachgerechnet). '
+    + 'Das gilt auch für Berichte ohne Objekt. Indikation, kein Gutachten nach § 194 BauGB. Anbieter nie beim Namen nennen. Für ein PDF pdf_erstellen mit art marktbericht und dieser report_id.';
+  aus.so_sagen = soSagen(aus);
   return aus;
+}
+
+/* ── v6200 · Werkzeug marktberichte_liste: alle Berichte des Kontos, mit und ohne Objekt; Klick öffnet die Ansicht ── */
+async function marktberichte_liste(ctx, a) {
+  a = a || {};
+  const L = leser();
+  let b;
+  try { b = await L.berichte(ctx.userId, ''); } catch (e) { b = { ok: false, grund: String((e && e.message) || e).slice(0, 200) }; }
+  if (!b || !b.ok) return { ok: false, art: 'marktberichte', hinweis: 'Die Marktberichte ließen sich gerade nicht lesen: ' + ((b && b.grund) || 'unbekannt') + '. Nichts wurde abgerufen.' };
+  const max = Math.max(1, Math.min(60, parseInt(a.max, 10) || 30));
+  const alle = _sortiert(b.berichte);
+  const zeig = alle.slice(0, max).map((x) => ({ report_id: x.report_id, erstellt: datumIso(x.erstellt), stufe: x.stufe || null, stufe_name: STUFE_NAME[x.stufe] || 'Marktbericht',
+    adresse: x.adresse || null, objekt_id: x.objekt_ref && UUID.test(String(x.objekt_ref)) ? x.objekt_ref : null, mit_objekt: !!(x.objekt_ref && UUID.test(String(x.objekt_ref))),
+    marktwert: x.wert != null && Number.isFinite(Number(x.wert)) ? Number(x.wert) : null }));
+  const ohne = zeig.filter((x) => !x.mit_objekt).length;
+  return { ok: true, art: 'marktberichte', anzahl: alle.length, gezeigt: zeig.length, ohne_objekt: ohne, berichte: zeig,
+    so_sagen: alle.length ? 'Du hast ' + alle.length + (alle.length === 1 ? ' Marktbericht' : ' Marktberichte') + ' in DealPilot' + (ohne ? ', davon ' + ohne + ' ohne Objekt' : '') + '. Tippe einen an, dann blende ich ihn ein.' : 'Du hast noch keinen Marktbericht in DealPilot.',
+    hinweis: 'Liste der gespeicherten Marktberichte dieses Kontos (mit und ohne Objekt). Einen Bericht zeigt marktbericht_anzeigen mit report_id (bei Berichten mit Objekt dazu die id).' };
 }
 
 /* ── Text (Markdown) ─────────────────────────────────────────────────── */
@@ -411,22 +470,43 @@ function markdown(e) {
 }
 
 const N = { type: ['number', 'null'] }, S = { type: ['string', 'null'] };
+const UI_URI = 'ui://dealpilot/marktbericht-v6200.html';   /* v6200 · Ansicht im Aufbau des Profi-PDFs */
+const UI_DATEI = require('path').join(__dirname, 'ui', 'marktbericht.html');
+let _html = null;
+function uiHtml() { return _html || (_html = require('fs').readFileSync(UI_DATEI, 'utf8')); }
+const RESSOURCE = { uri: UI_URI, name: 'dealpilot-marktbericht', title: 'DealPilot Marktbericht', mimeType: 'text/html;profile=mcp-app',
+  description: 'Marktbericht im Aufbau und in der Optik des Profi-PDFs: Deckblatt, Wertspanne, Verfahren, Lage, Miete, Rechenwege, Markt, Quellen, KI-Text (MCP App).' };
 const WERKZEUG = {
-  name: 'marktbericht_anzeigen', stufe: 'lesen', fn: marktbericht_anzeigen, titel: 'Marktbericht anzeigen', ansicht: true,
-  beschreibung: 'Zeigt einen VORHANDENEN Marktbericht eines Objekts als Ansicht, ohne Kosten und ohne neuen Abruf: Stufe und Stichtag, Wert je Verfahren '
-    + '(Ertrags-, Sach-, Vergleichswert), führendes Verfahren mit Grund, Marktpreisindikation mit Spanne, Bodenrichtwert und Bodenwert, Liegenschaftszins, '
-    + 'Mieten (Ist, Vergleichsmiete, Marktmiete, Zensus), Lage mit Teilnoten, Region, Markt mit Quartilen, Preis- und Mietentwicklung, Vermarktungsdauer, '
-    + 'Verläufe je Jahr, Auszüge aus dem Berichtstext und Quellennachweis. Zahlen wörtlich aus dem gespeicherten Bericht. Ohne report_id der neueste Bericht '
-    + 'der Stufe 3, sonst der neueste ab Stufe 2. Wann nehmen: bei „zeig mir den Marktbericht“, „was steht im Bericht?“, „wie hat sich der Markt entwickelt?“ '
-    + 'für ein Objekt mit Bericht, und für die Knöpfe „Anzeigen“ im Steckbrief. Wann nicht: um einen NEUEN Bericht zu rechnen (marktbericht_preis, dann '
-    + 'marktbericht_abrufen, kostet), für ein PDF (pdf_erstellen mit art marktbericht und report_id) oder ohne gespeichertes Objekt (marktpreis_ohne_objekt).',
-  parameter: { type: 'object', properties: { id: { type: 'string', description: 'Objekt-UUID aus objekte_liste' },
-    report_id: { type: ['integer', 'string'], description: 'Nummer des Berichts aus objekt_steckbrief (marktberichte) oder andere_berichte. Ohne Angabe der neueste Stufe-3-Bericht' } },
-  required: ['id'], additionalProperties: false },
+  name: 'marktbericht_anzeigen', stufe: 'lesen', fn: marktbericht_anzeigen, titel: 'Marktbericht anzeigen', ansicht: true, uri: UI_URI,
+  beschreibung: 'Zeigt einen VORHANDENEN Marktbericht als Ansicht im Aufbau und in der Optik des Profi-PDFs, ohne Kosten und ohne neuen Abruf, für Berichte MIT '
+    + 'Objekt (id) und OHNE Objekt (nur report_id, z. B. eine Marktpreisindikation ohne Objekt): Deckblatt mit Adresse, Verkehrswert bzw. Wertindikation, '
+    + 'führendem und stützendem Verfahren, Wertspanne und Verfahrensbalken, Lage mit Teilnoten, Miete mit Band, Ertrags- und Sachwert-Rechenweg, Markt mit '
+    + 'Quartilen und Verläufen, Quellennachweis und KI-Text. Dieselben Zahlen und Texte wie das PDF. Ohne report_id der neueste Bericht des Objekts der Stufe 3, '
+    + 'sonst der neueste ab Stufe 2. Wann nehmen: bei „zeig mir den Marktbericht“, „was steht im Bericht?“, nach einer Marktpreisindikation ohne Objekt (mit '
+    + 'deren report_id), für die Knöpfe „Anzeigen“ im Steckbrief und in marktberichte_liste. Wann nicht: um einen NEUEN Bericht zu rechnen (marktbericht_preis bzw. '
+    + 'marktpreis_ohne_objekt, kostet) oder für die PDF-Datei (pdf_erstellen mit art marktbericht und report_id).',
+  parameter: { type: 'object', properties: { id: { type: 'string', description: 'Objekt-UUID aus objekte_liste. Bei einem Bericht ohne Objekt weglassen' },
+    report_id: { type: ['integer', 'string'], description: 'Nummer des Berichts (marktberichte_liste, objekt_steckbrief, andere_berichte, Ergebnis der Marktpreisindikation). Ohne id Pflicht' } },
+  additionalProperties: false },
   ausgabe: { type: 'object', required: ['ok', 'art'], properties: { ok: { type: 'boolean' }, art: { type: 'string' }, hinweis: S, report_id: { type: ['integer', 'string', 'null'] },
     stufe: N, stichtag: S, ergebnis: { type: ['object', 'null'], properties: { name: { type: 'string' }, wert: N } }, verfahren: { type: 'array' },
     marktpreisindikation: { type: ['object', 'null'] }, mieten: { type: 'array' }, markt: { type: 'object' }, verlaeufe: { type: 'object' }, auszuege: { type: 'array' },
-    quellen: { type: 'array', items: { type: 'string' } }, link: S } }
+    quellen: { type: 'array', items: { type: 'string' } }, link: S, profi: { type: 'object' }, so_sagen: S } }
 };
+const WERKZEUG_LISTE = {
+  name: 'marktberichte_liste', stufe: 'lesen', fn: marktberichte_liste, titel: 'Marktberichte des Kontos', ansicht: true, uri: UI_URI,
+  beschreibung: 'Listet die gespeicherten Marktberichte dieses Kontos, mit und ohne Objekt (Nummer, Datum, Stufe, Anschrift, Marktwert), ohne Kosten. Ein Klick '
+    + 'in der Ansicht öffnet den Bericht im Aufbau des Profi-PDFs (marktbericht_anzeigen). Wann nehmen: bei „welche Marktberichte habe ich?“, „zeig meine '
+    + 'Marktpreisindikationen“, wenn der Nutzer einen Bericht ohne Objekt sucht. Wann nicht: um einen neuen Bericht zu rechnen (marktbericht_preis bzw. marktpreis_ohne_objekt).',
+  parameter: { type: 'object', properties: { max: { type: 'integer', description: 'höchstens so viele Berichte (Vorgabe 30, höchstens 60)' } }, additionalProperties: false },
+  ausgabe: { type: 'object', required: ['ok', 'art'], properties: { ok: { type: 'boolean' }, art: { type: 'string' }, anzahl: N, berichte: { type: 'array' }, so_sagen: S, hinweis: S } }
+};
+const NL = String.fromCharCode(10);
+function listeKontoMd(e) {
+  if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Marktberichte.';
+  if (!e.anzahl) return 'Noch kein Marktbericht in diesem Konto. Preis und Inhalt nennt marktbericht_preis bzw. marktpreis_ohne_objekt.';
+  return '**Marktberichte (' + e.anzahl + ')**' + NL + NL + tab(['Bericht', 'Datum', 'Stufe', 'Anschrift', 'Marktwert', 'Objekt'], e.berichte.map((x) => [x.report_id, datumDe(x.erstellt), x.stufe_name,
+    x.adresse || '', x.marktwert != null ? eur(x.marktwert) : '', x.mit_objekt ? 'ja' : 'ohne Objekt'])) + NL + NL + 'Anzeigen mit marktbericht_anzeigen {report_id} (mit Objekt zusätzlich id).';
+}
 
-module.exports = { WERKZEUG, marktbericht_anzeigen, fuerObjekt, kurz, voll, verfahren, ergebnis, standardBericht, markdown, listeMd, satz, ohneAnbieter, quellen, _setzeLeser, STUFE_NAME };
+module.exports = { WERKZEUG, WERKZEUG_LISTE, RESSOURCE, UI_URI, uiHtml, listeKontoMd, ansichtDaten, appScore, marktberichte_liste, marktbericht_anzeigen, fuerObjekt, kurz, voll, verfahren, ergebnis, standardBericht, markdown, listeMd, satz, ohneAnbieter, quellen, _setzeLeser, STUFE_NAME };

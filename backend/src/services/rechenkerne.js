@@ -116,6 +116,7 @@ const GEBRAUCHT = [
   ['QcHeuristik', 'bewerten'],
   ['DealScore2', '_zweiScores'],   /* v6030 · Investment- und Finanzierungs-Score */
   ['DpQcScore', 'rechne'], ['DpMietpotenzial', 'zulaessig'], ['DealPilotSchwellen', 'get'], ['QcAuswertung', 'bewertung'],   /* v6090 · Quick-Check-Auswertung */
+  ['DpProfiDaten', 'bericht'],   /* v6200 · Datenaufbereitung des Profi-Marktberichts */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -179,6 +180,7 @@ function _laden() {
       DealScore2: ctx.DealScore2, _ctx: ctx,   /* v6030 */
       QcAuswertung: ctx.QcAuswertung, DpMietpotenzial: ctx.DpMietpotenzial, DealPilotSchwellen: ctx.DealPilotSchwellen,   /* v6090 */
       DealPilotLageProfil: ctx.DealPilotLageProfil, DpQcScore: ctx.DpQcScore,
+      DpProfiDaten: ctx.DpProfiDaten,   /* v6200 */
       manifest: manifest
     };
   } catch (e) {
@@ -361,6 +363,10 @@ function schwellenAus(investment) {
   try { return k.DealPilotSchwellen.get(); } finally { delete ctx.DealPilotInvestmentProfile; }
 }
 
+/** v6200 · Die Datenaufbereitung des Profi-Marktberichts (js/marktbericht-profi-daten.js, gespiegelt): DpProfiDaten.bericht(p, md, opt)
+ *  liefert dieselben Zahlen und Texte, aus denen marktbericht-profi.js das PDF baut. Für services/mcp/marktbericht.js. */
+function profiDaten() { return _oder_wirf().DpProfiDaten; }
+
 /** Welche Quellen gespiegelt sind und wann — fuer Auskunft und Pruefung. */
 function herkunft() {
   _laden();
@@ -375,6 +381,7 @@ function herkunft() {
 module.exports = {
   ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
   qcKerne, schwellenAus,   /* v6090 */
+  profiDaten,   /* v6200 */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */
   gebaeudeAhk,                 /* v3006b */
