@@ -176,6 +176,26 @@ if ($LASTEXITCODE -ne 0) {
 }
 Gut (($lz | Select-Object -Last 1) -as [string])
 
+# ---- 3d. Linien des Hubs im Connector (prod6180, 04.12.2026) ----
+Schritt "Linien des Hubs im Connector (tools/hub-linien-pruefen.mjs)"
+$hl = node tools/hub-linien-pruefen.mjs 2>&1
+if ($LASTEXITCODE -ne 0) {
+  $hl | Select-String "ROT|FEHL" | ForEach-Object { Write-Host "     $_" }
+  Schlecht "Linien des Hubs im Connector: Pruefer rot - Rollout abgebrochen."
+  exit 1
+}
+Gut (($hl | Select-Object -Last 1) -as [string])
+
+# ---- 3e. Keine Geheimnisse in Log-Ausgaben (prod6180, 04.12.2026) ----
+Schritt "Keine Geheimnisse in Log-Ausgaben (tools/geheimnis-ausgabe-pruefen.mjs)"
+$ga = node tools/geheimnis-ausgabe-pruefen.mjs 2>&1
+if ($LASTEXITCODE -ne 0) {
+  $ga | Select-String "ROT|FEHL" | ForEach-Object { Write-Host "     $_" }
+  Schlecht "Keine Geheimnisse in Log-Ausgaben: Pruefer rot - Rollout abgebrochen."
+  exit 1
+}
+Gut (($ga | Select-Object -Last 1) -as [string])
+
 # ---- 4. Nachfrage -----------------------------------------------------
 Schritt "Freigabe"
 Write-Host ""
