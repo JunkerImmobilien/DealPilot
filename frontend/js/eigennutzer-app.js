@@ -51,7 +51,9 @@
   var CSS = ''
     + 'body.eig-obj nav.tabs:not(.eig-tabs){display:none!important}'
     + 'body.eig-obj .sec{display:none!important}'
-    + 'body.eig-obj[data-eig-sec="s0"] #s0,body.eig-obj[data-eig-sec="s1"] #s1,body.eig-obj[data-eig-sec="s3"] #s3{display:block!important}'
+    /* qc-fix-1 · Marcel 04.12.2026: „unter dem Quick-Check fängt der Tab Objekt an“. Im Quick-Check-Modus (body.qc-standalone-active,
+       ui.js enterQuickCheckMode) zeigt die App nur #s-quick. Reiterleiste, Auswertung und Eingabeabschnitt des Eigennutzers bleiben dort zu. */
+    + 'body.eig-obj:not(.qc-standalone-active)[data-eig-sec="s0"] #s0,body.eig-obj:not(.qc-standalone-active)[data-eig-sec="s1"] #s1,body.eig-obj:not(.qc-standalone-active)[data-eig-sec="s3"] #s3{display:block!important}'
     + 'body.eig-obj #hdr-badges,body.eig-obj .dpl-teil-score,body.eig-obj #hdr-ziel-mini,body.eig-obj #ank-ansicht-host{display:none!important}'
     /* v5200e2 · Marcel 30.11.2026: „Blenden wir alle Felder aus, die unwichtig sind?“ Nur ausgeblendet, die Werte bleiben im Objekt.
        Vermietungsstand, wirtschaftlicher Übergang (AfA-Beginn), Lageklasse Ziel, Steuerteil der Sanierung (15-%-Grenze, Werbungskosten),
@@ -71,8 +73,8 @@
     + '.eig-nur{display:none}body.eig-obj .eig-nur{display:inline!important}body.eig-obj .eig-aus{display:none!important}'
     /* v5420e5 · Marcel 30.11.2026: „das ‚selbst genutzt‘ muss nicht in der Objekt Kartei im menü stehen“. Hier stand
        das Etikett .sb-card-eigen .sbc-kp-row::after "Selbst genutzt". Sortieren und Filtern nach Nutzung bleiben (storage.js). */
-    + 'nav.tabs.eig-tabs{display:none}body.eig-obj nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
-    + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj #eig-panel{display:block!important}'
+    + 'nav.tabs.eig-tabs{display:none}body.eig-obj:not(.qc-standalone-active) nav.tabs.eig-tabs{display:flex!important;flex-wrap:wrap}'
+    + '#eig-panel{display:none;padding:16px 0 8px}body.eig-obj:not(.qc-standalone-active) #eig-panel{display:block!important}'
     + '.eig-schalter{display:inline-flex;gap:2px;align-items:center;padding:3px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06)}'
     + '.eig-schalter span{font:600 10px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#8a826f);padding:0 8px 0 6px}'
     + '.eig-schalter button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font:600 12px Inter,sans-serif;color:var(--text,#2a2727);cursor:pointer}nav.tabs .eig-schalter button:not(.an){color:#d9d2c3}'
