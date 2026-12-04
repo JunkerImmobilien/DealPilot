@@ -1,6 +1,6 @@
 # Hub → DealPilot: der Hub-Assistent nutzt die DealPilot-Werkzeuge
 
-Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung), v6080 (Akquise, ImmoMetrica, geführte Eingabe, Token nicht im Text) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
+Stand 04.12.2026 · v6010, v6040 (so_sagen, knappe Fassung), v6080 (Akquise, ImmoMetrica, geführte Eingabe, Token nicht im Text), v6150 (Akquise-Pipeline, Wächter, Einstellung, Abschnitt 10) · Vertrag zwischen DealPilot und dem Makler-Hub für die Richtung **Hub ruft DealPilot**
 (der Hub-Assistent für Siri, Telegram und WhatsApp). Die Gegenrichtung (DealPilot ruft den Hub, Werkzeuge `hub_…` im
 Claude-Connector) steht in `Dateien/MCP/BERICHT-v5900.md` und bleibt unverändert. Ändert eine Seite etwas an diesem
 Vertrag, erst hier ändern.
@@ -350,3 +350,54 @@ Antwort: `schritt { schritt, etappe, etappe_name, pflicht, frage, fragen [{ feld
 6. **Aufgabe „Exposé geprüft“ (seit v6130):** `gesamturteil.saetze` und `so_sagen` als Text, `links.app` als Absprung in die App, `links.ansicht` als Absprung in Claude. Mit `offerte`: Knopf „Offerte als Mail“ → Entwurf aus `offerte.betreff` und `offerte.text` an den Absender des Exposés, `[Ihr Name]` ersetzen, gesendet wird erst nach dem Ja. Ohne `offerte`: `offerte_grund` zeigen.
 7. Fehlen Angaben (`fehlende_angaben`, meist der nicht umlagefähige Anteil): den Nutzer fragen und `quickcheck_auswertung` mit `naechste_aufrufe[…].arguments` plus seinen Angaben aufrufen, das Ergebnis trägt dieselben Felder unter `verhandlung` (`urteil`, `zielkaufpreis`, `verhandlungsspanne`, `offerte`, `offerte_grund`, `preis_passt`). Hat der Hub die Angaben schon (Vorgaben des Nutzers), gleich `akquise_expose` mit `angaben`.
 8. **Marktpreisindikation automatisch:** nur, wenn der Nutzer in DealPilot unter Einstellungen › Darstellung › Quick-Check „Marktpreisindikation bei Akquise-Exposés automatisch abrufen“ eingeschaltet hat (Vorgabe aus, Merker `dp_akquise_mpi_auto` am Konto). Die Einstellung ist die Zustimmung (vermerkt am Vorgang und in der Kostenfreigabe als `einstellung_akquise`), je Anschrift einmal, ohne Kontingent nur ein Hinweis, die Freigabe-Regel „nie“ gilt weiter. Ist sie aus, bleibt der Weg über `marktpreis_ohne_objekt` mit Preisansage und Ja.
+
+## 10. Akquise-Pipeline, Wächter, Einstellung, Datei öffnen (seit v6150, 04.12.2026)
+
+Marcel 04.12.2026: „Dass wir das alles fremd steuern können.“ Ein Akquise-Fall läuft
+`treffer → angeschrieben → expose_erhalten → geprueft → entschieden (anlegen | verwerfen)`. Quelle: ImmoMetrica-Wächter, Exposé (`akquise_expose`)
+oder von Hand. DealPilot ruft dabei selbst Werkzeuge des Hubs (Richtung DealPilot → Hub, `services/mcpHub.js`), wenn das Konto verknüpft ist:
+`aufgabe_anlegen { titel, faellig?, notiz?, link?, ref }` mit **`ref = pipeline_id`** und, nur mit bekanntem Empfänger, `mail_entwerfen { an, betreff, text }`
+(nur Entwurf). Ohne verknüpften Hub ist der offene Fall selbst die Aufgabe in DealPilot.
+
+### 10a. Werkzeuge
+
+| Werkzeug | Stufe | Eingabe | liefert |
+|---|---|---|---|
+| `akquise_pipeline` | lesen | `{ pipeline_id?, status?, entschiedene?, max? }` | Board: `spalten [{ status, wort, naechster_schritt, anzahl, faelle [Karte] }]`, `offen`, `aufgaben_im_hub`. Mit `pipeline_id`: `fall` (Karte mit `gesamturteil`, `offerte`, `verhandlungsspanne`, `marktspanne`, ganzer Verlauf) |
+| `akquise_status_setzen` | schreiben | `{ pipeline_id, status, entscheidung?: "anlegen"\|"verwerfen", objekt_id?, grund? }` | Rückfrage (Abschnitt 5a), nach dem Ja `{ ok, fall }`. Gleicher Status: `ok: true, unveraendert: true` ohne Token. `entschieden` + `anlegen` nur mit Objekt (sonst Hinweis auf `akquise_anlegen` bzw. `immometrica_uebernehmen`) |
+| `akquise_verwerfen` | schreiben | `{ pipeline_id, grund? }` | wie oben, Status `entschieden`, Entscheidung `verwerfen`, Grund im Verlauf. Wieder öffnen: `akquise_status_setzen` mit `geprueft` |
+| `akquise_fall_anlegen` | schreiben | `{ titel?, adresse?, kaufpreis?, kaltmiete_monat?, wohnflaeche?, link?, notiz?, aufgabe? }` | Fall von Hand (Status Treffer), `aufgabe: false` ohne Aufgabe „Anbieter anschreiben“ |
+| `immometrica_regeln` | lesen | `{}` | `suchauftraege [{ suche_id, name, treffer, aktiv, ziel { max_preis_eur, min_bruttorendite_pct, preissenkung_ab_pct }, letzte_auswertung }]`, `kontingent`, `abgleich_laeuft` |
+| `immometrica_regel_setzen` | schreiben | `{ suche_id, aktiv?, max_preis?, min_rendite?, preissenkung_pct? }` (`null` löscht ein Ziel, nicht genannte bleiben) | Rückfrage mit `alt` und `neu`, nach dem Ja `{ ok, aktiv, ziel, abgleich_laeuft }` |
+| `einstellung_mpi_automatik` | schreiben | `{ bereich: "quickcheck"\|"akquise", an }` | Rückfrage mit `kosten { je_abruf, einzelpreis_eur, kontingent_rest, ueberbuchen: false, freigabe_regel, text }`, nach dem Ja am Konto gesetzt |
+| `ablage_datei_oeffnen` | lesen | `{ datei_id }` | `link` in DealPilot (`?zu=datei&datei=…&konto=…`, Anmeldung im Browser nötig). Kein Dateiinhalt |
+
+Karte: `{ pipeline_id, status, status_wort, entscheidung?, quelle, quelle_wort, titel, adresse?, kaufpreis_eur, kaufpreis_vorher_eur?, preis_aenderung_pct?,
+kaltmiete_monat_eur, wohnflaeche_m2, bruttorendite_pct, score?, stufe?, urteil?, link_inserat?, immometrica_id?, suche_id?, expose_vorgang?, objekt_id?, link_objekt?,
+aufgabe? { ort: "hub"|"dealpilot", id?|titel? }, entwurf_id?, ziel?, naechster_schritt?, aktualisiert, ereignisse [{ am, art, text }], knoepfe [{ wort, name, arguments } | { wort, link }] }`.
+
+### 10b. Abhaken im Hub (Wunsch Hub 0.40.0, Punkt 4)
+
+Hakt Marcel eine Aufgabe mit `ref` ab, ruft der Hub `akquise_status_setzen { pipeline_id: ref, status }` auf. Das Werkzeug ist schreibend und läuft durch dasselbe
+Einmal-Token-Tor wie jedes andere (kein Sonderweg): erster Aufruf → `naechster_aufruf` in `structuredContent` → der Hub sendet ihn sofort zurück. Das Abhaken ist das
+Ja des Nutzers. Der Token gilt 30 Minuten, einmal, nur im Hub-Kanal und nur für genau diese Argumente. Statusübergänge kosten nie etwas und löschen nichts.
+Übliche Zuordnung: Aufgabe „Anbieter anschreiben“ abgehakt → `angeschrieben`, „Exposé prüfen“ → nichts (der Fall steht nach `akquise_expose` schon auf
+`geprueft` bzw. `expose_erhalten`), „Wie weiter mit …?“ → nach Marcels Wahl `akquise_anlegen` (Objekt) oder `akquise_verwerfen`.
+
+### 10c. `akquise_expose` (Ergänzung)
+
+- Neue Eingaben: `pipeline_id` (gewinnt immer, z. B. aus `ref` der Aufgabe „Anbieter anschreiben“) und `absender` (Adresse oder Domain, gemerkt wird nur die Domain).
+- Neue Ausgabe **oben** in `structuredContent`: `pipeline_id`, dazu `pipeline { pipeline_id, zugeordnet_ueber: "pipeline_id"|"vorgang"|"inserat"|"anschrift"|"absender"|"plz_und_preis"|"neu",
+  neu, status, status_wort, aufgabe, aufgabe_vorschlag { titel, notiz, link, ref } }`. Im Hub-Kanal legt DealPilot **keine** Aufgabe an (der Hub legt „Exposé prüfen“ mit
+  `ref = pipeline_id` selbst an), `aufgabe_vorschlag` liefert Titel und Notiz („Wie weiter mit …?“ mit Gesamturteil und Offerte, bzw. „Exposé prüfen: Angaben ergänzen“).
+- Ist die Einstellung `dp_akquise_mpi_auto` aus: `einstellung_mpi { frage, kosten, naechster_aufruf { name: "einstellung_mpi_automatik", arguments: { bereich: "akquise", an: true } } }`.
+  Nur nach dem Ja des Nutzers senden, das Werkzeug fragt dann noch einmal mit den Kosten zurück.
+- `akquise_anlegen` und `immometrica_uebernehmen` stellen den Fall nach dem Anlegen selbst auf `entschieden` (`anlegen`) und geben `pipeline_id` zurück.
+- `immometrica_treffer`: je Angebot `in_akquise { pipeline_id, status }`, wenn es schon einen Fall gibt.
+
+### 10d. Wächter (Takt)
+
+Der Wächter ruft selbst nichts bei ImmoMetrica ab. Er wertet den vorhandenen Abgleich aus (`services/immometricaFlow.js`, `takt('immometricaFlow')`, nur mit
+`FLOW_IMMOMETRICA_JOB=an`). Konten mit aktiver Regel kommen zum Abgleich dazu und fragen nur ihre überwachten Suchen ab. Bei 95 Prozent des Monatskontingents
+(Tarif 600) hält der Abgleich an. Höchstens 25 neue Fälle je Suche und Lauf. Treffer: neuer Fall `treffer` + Aufgabe „Anbieter anschreiben: …“ mit Link zum
+Inserat (ImmoMetrica liefert keine Kontaktdaten, deshalb kein Mail-Entwurf). Preissenkung an einem offenen Fall: Preis vorher, Ereignis, Aufgabe „Preis gesenkt: …“.

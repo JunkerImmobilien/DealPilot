@@ -15,6 +15,8 @@
    zu=einstellungen&tab=<data-tab> öffnet die Einstellungen auf dem Reiter
            (z. B. mandanten = Gesellschaften), mit &feld=<Element-ID> scrollt sie dorthin (v5990).
    zu=hilfe&thema=<id>&abschnitt=<Überschrift>   öffnet das Hilfe-Fenster an der Stelle (v5990).
+   zu=datei&datei=<UUID>   eine Datei der Ablage (v6150, Werkzeug ablage_datei_oeffnen): Fenster mit „Ansehen oder herunterladen“
+           und „In der Ablage bearbeiten“ (Explorer am Objekt bzw. Einstellungen › Dokumente). Nur eigene Dateien (Server prüft).
    konto   12 Zeichen SHA-256 der Nutzer-ID (Links aus Claude): passt das angemeldete Konto nicht,
            wird nicht gesprungen, sondern ein Hinweis gezeigt (v5990).
 
@@ -40,7 +42,7 @@
     var q = new URLSearchParams(location.search);
     if (q.has('zu')) {
       var s = {};
-      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
+      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto', 'datei'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
       sessionStorage.setItem(KEY, JSON.stringify(s));
       var rest = q.toString();
       history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -82,6 +84,24 @@
     return true;
   }
 
+  /* v6150 · Datei der Ablage aus Claude bzw. dem Hub: erst ein Fenster (Klick = Nutzergeste, sonst blockt der Browser das neue Fenster) */
+  async function dateiOeffnen(id) {
+    var A = window.DpAblage;
+    var r = null; try { r = await window.Auth.apiCall('/dateien'); } catch (e) { r = null; }
+    var d = r && Array.isArray(r.dateien) ? r.dateien.filter(function (x) { return String(x.id) === id; })[0] : null;
+    if (!d) { hinweis('Die Datei liegt nicht (mehr) in deiner Ablage.'); return; }
+    if (!A || typeof A.bestaetigen !== 'function') { if (typeof window.showSettings === 'function') window.showSettings('dokumente'); return; }
+    var wahl = await A.bestaetigen(d.name || 'Datei', 'Ordner ' + (A.anzeige ? A.anzeige(d.ordner || 'Sonstiges') : (d.ordner || 'Sonstiges')) + (d.objekt_name ? ', Objekt ' + d.objekt_name : ', noch ohne Objekt') + '.',
+      [{ wert: 'ansehen', text: 'Ansehen oder herunterladen' }, { wert: 'verwalten', text: 'In der Ablage bearbeiten' }, { wert: false, text: 'Schließen' }]);
+    if (wahl === 'ansehen') { try { await A.oeffnen(d.id, d.name); } catch (e) { hinweis('Die Datei ließ sich nicht öffnen.'); } return; }
+    if (wahl !== 'verwalten') return;
+    if (d.object_id && typeof window.loadSaved === 'function') {
+      try { if (typeof window.setMainView === 'function') window.setMainView('single'); await window.loadSaved(d.object_id); await warte(600); } catch (e) {}
+      if (window.DpAblageExplorer && window.DpAblageExplorer.oeffnen && window.DpAblageExplorer.oeffnen()) return;
+    }
+    if (typeof window.showSettings === 'function') window.showSettings('dokumente');
+  }
+
   async function ausfuehren() {
     var s; try { s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s) return;
@@ -103,6 +123,7 @@
         }
       }
       /* v5990 · &zu=hilfe&thema=<id>&abschnitt=<Überschrift>: das Hilfe-Fenster an dieser Stelle (Ressourcen aus Claude) */
+      if (s.zu === 'datei' && s.datei) { await dateiOeffnen(String(s.datei)); return; }
       if (s.zu === 'hilfe') {
         if (window.DealPilotHilfe && typeof DealPilotHilfe.oeffne === 'function') DealPilotHilfe.oeffne(s.thema || 'ablaeufe', s.abschnitt || undefined);
         else if (typeof window.showHelp === 'function') window.showHelp();

@@ -766,6 +766,8 @@ require('./mcp/vorschlaege').registrieren(EIGENE);   /* v6070 · felder_fehlend 
 require('./mcp/akquise').registrieren(EIGENE);   /* v6080 · Akquise: Exposé einlesen, ablegen, Quick-Check, anlegen (services/mcp/akquise.js) */
 require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Suchaufträge, Treffer, Übernahme (services/mcp/immometrica.js) */
 require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
+require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
+require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
 
 function _schema(w) {
   const p = JSON.parse(JSON.stringify(w.parameter || { type: 'object', properties: {} }));
@@ -988,9 +990,14 @@ async function _aufrufen(zugang, name, args, basis, opt) {
    Befund Makler-Hub 04.12.2026: auf „Wie viele Objekte im Bestand?“ fehlte nach dem Kürzen die Zählung. */
 async function aufrufen(zugang, name, args, basis, opt) {
   const r = await _aufrufen(zugang, name, args, basis, opt);
+  /* v6150 · Nachbereitung: Pipeline-Zuordnung, Hinweis auf die MPI-Einstellung, Herkunft aus Unterlagen (services/mcp/steuerung.js) */
+  if (r && !r.fehler && r.ergebnis && typeof r.ergebnis === 'object' && !Array.isArray(r.ergebnis) && !_ausfuehrer) {
+    r.ergebnis = await require('./mcp/steuerung').nachbereiten(r.ctx || { userId: zugang && zugang.user_id, kanal: (zugang && zugang.kanal) || 'mcp', basis: basis }, name, args, r.ergebnis);
+  }
   if (r && r.ergebnis && typeof r.ergebnis === 'object' && !Array.isArray(r.ergebnis)) r.ergebnis = require('./mcp/soSagen').ergaenzen(name, r.ergebnis);
   return r;
 }
 
 module.exports = { checklistePunkte, INHALT_WERKZEUGE, STEUERPOSTEN, NICHT_GESPEICHERT, liste, finde, aufrufen, ctxAus, zustandAus, _schema, _setzeAusfuehrer, downloadAblegen, downloadHolen, _downloadAltern, PDF_ARTEN, EIGENE, AUSGELASSEN };
 module.exports.EIGENE.push(...require('./mcp/visuell').WERKZEUGE);   /* v5970 · Steckbrief, Vergleich, Score im Detail, Quick-Check mit Ansicht (services/mcp/visuell.js) */
+require('./mcp/steuerung').registrieren(module.exports.EIGENE);   /* v6150 · Einstellung MPI-Automatik, Datei öffnen, Hülle Quick-Check mit MPI (services/mcp/steuerung.js), NACH visuell */

@@ -18,7 +18,7 @@ const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs m
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6070';   /* v6070 · felder_fehlend, feld_vorschlag */
+const SERVER_VERSION = '6150';   /* v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen (v6070: felder_fehlend, feld_vorschlag) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 

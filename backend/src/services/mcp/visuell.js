@@ -166,7 +166,8 @@ function zweiTeile(d, keys) {
     gedeckelt: t.gedeckelt || undefined, deckel: t.deckel || undefined, barkauf: t.barkauf || undefined,
     gruppen: (t.gruppen || []).map((g) => ({ key: g.key, name: g.name, punkte: g.score, stufe: stufeZu(g.score), anteil_pct: g.anteil, kennzahlen: (g.kpis || []).map(kz) })) });
   const ges = Math.round(Number(d._ds2_score));
-  return { gesamt: { punkte: ges, stufe: stufeZu(ges), empfehlung: z.gesamt && z.gesamt.empfehlung ? z.gesamt.empfehlung.text : null,
+  return { gesamt: { punkte: ges, stufe: stufeZu(ges), empfehlung: z.gesamt && z.gesamt.empfehlung ? z.gesamt.empfehlung.text : null, empfehlung_art: z.gesamt && z.gesamt.empfehlung ? (z.gesamt.empfehlung.art || null) : null,   /* v6150 · Farbe der Empfehlung wie die App */
+   
     deckel: z.gesamt && z.gesamt.deckel ? z.gesamt.deckel.grund : null },
     investment: teil(z.investment), finanzierung: teil(z.finanzierung), staerken: staerken, schwaechen: schwaechen };
 }
@@ -661,6 +662,9 @@ require('./jahr').WERKZEUGE.forEach((w) => { WERKZEUGE.push(w); if (w.ansicht) M
 WERKZEUGE.push(require('./marktbericht').WERKZEUG); MIT_ANSICHT.marktbericht_anzeigen = true;
 /* v6050c · geführter Jahresabgleich (services/mcp/jahresabgleich.js), dieselbe Ansicht */
 WERKZEUGE.push(require('./jahresabgleich').WERKZEUG); MIT_ANSICHT.jahresabgleich_gefuehrt = true;
+/* v6150 · Akquise-Pipeline als Board (services/mcp/pipeline.js), eigene Ansicht ui://dealpilot/pipeline-v6150.html */
+const PIPE = require('./pipeline');
+WERKZEUGE.push(PIPE.WERKZEUG_PIPELINE); MIT_ANSICHT.akquise_pipeline = true;
 /* v6030 · Werkzeuge anderer Module mit eigener Ansicht (ohne outputSchema-Übernahme): Hochladen im Chat-Fenster */
 const ANSICHT_FUER = { unterlagen_hochladen: HOCH_URI };
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
@@ -691,10 +695,11 @@ function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8'));
 /** connectDomains: nur der eigene DealPilot-Ursprung (für das Hochladen aus der Ansicht, v6030), sonst nichts. */
 function herkunft(basis) { try { const u = new URL(String(basis || '')); return u.protocol === 'https:' || u.hostname === 'localhost' ? u.origin : null; } catch (e) { return null; } }
 RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
+RESSOURCEN.push(PIPE.RESSOURCE);   /* v6150 */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : uiHtml(),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : uiHtml()),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -770,6 +775,7 @@ function _steuerMd(s) {
 function markdown(e) {
   if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
   if (e.art === 'marktbericht') return require('./marktbericht').markdown(e);
+  if (e.art === 'pipeline') return PIPE.markdown(e);   /* v6150 */
   if (e.art === 'steckbrief') {
     const o = e.objekt, kz = e.kennzahlen;
     const w = (x, f) => (x && x.wert != null ? f(x.wert) + (x.quelle === 'Kern' ? ' (Kern)' : '') : 'nicht hinterlegt');
@@ -832,6 +838,21 @@ function markdown(e) {
 }
 
 /** Antwort für tools/call: Markdown + JSON als Text, structuredContent, Foto nur in _meta (für die Ansicht). */
+/* v6150 · Zusätze der Nachbereitung (services/mcp/steuerung.js) auch im Text-Rückfall: Aus Unterlagen übernommen, Einstellung Marktpreisindikation */
+function zusatzMd(e) {
+  if (!e || e.ok === false) return '';
+  let t = '';
+  const u = e.aus_unterlagen;
+  if (u && Array.isArray(u.felder) && u.felder.length) {
+    t += '\n\n**Aus Unterlagen übernommen** (' + u.anzahl + ')\n\n' + _tab(['Feld', 'Wert', 'Quelle', 'Datum'], u.felder.slice(0, 40).map((f) => [f.wort || f.feld, f.wert == null ? '' : String(f.wert),
+      f.datei ? f.datei + (f.seite ? ', Seite ' + f.seite : '') : (f.quelle || f.weg || ''), f.datum ? datumDe(f.datum) : '']));
+    if (u.einheiten) t += '\n\nMieterliste: ' + u.einheiten.anzahl + ' Einheiten, ' + u.einheiten.mit_miete + ' mit Miete, ' + u.einheiten.mit_mietvertrag + ' mit Mietvertragsdaten.';
+  }
+  if (e.marktpreisindikation && e.art === 'quickcheck' && e.marktpreisindikation.hinweis) t += '\n\n**Marktpreisindikation:** ' + e.marktpreisindikation.hinweis;
+  if (e.einstellung_mpi && e.einstellung_mpi.frage) t += '\n\n**Frage an den Nutzer:** ' + e.einstellung_mpi.frage;
+  return t;
+}
+
 function antwort(name, erg, ctx) {
   const e = erg && typeof erg === 'object' ? erg : { ok: false, art: 'aktion', hinweis: String(erg) };
   if (!e.art) e.art = 'aktion';
@@ -839,7 +860,7 @@ function antwort(name, erg, ctx) {
   let json;
   try { json = JSON.stringify(e); } catch (x) { json = '{}'; }
   if (json.length > 60000) json = json.slice(0, 60000) + ' … (gekürzt)';
-  const res = { content: [{ type: 'text', text: markdown(e) }, { type: 'text', text: json }], structuredContent: e, isError: false };
+  const res = { content: [{ type: 'text', text: markdown(e) + zusatzMd(e) }, { type: 'text', text: json }], structuredContent: e, isError: false };
   const foto = ctx && ctx.uiMeta && ctx.uiMeta.foto;
   if (foto && MIT_ANSICHT[name]) res._meta = { 'dealpilot/foto': foto };
   /* v6030 · Hochladen im Chat-Fenster: Adresse und Schlüssel NUR in _meta (Ansicht), nie im Text oder structuredContent */

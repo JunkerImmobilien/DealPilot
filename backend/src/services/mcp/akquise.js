@@ -601,6 +601,8 @@ const WERKZEUGE = [
       mime: { type: 'string', maxLength: 80, description: 'application/pdf, image/jpeg, image/png oder image/webp' },
       quelle: { type: 'string', maxLength: 80, description: 'Herkunft, z. B. Akquise-Postfach oder Drive' },
       vorgang_ref: { type: 'string', maxLength: 120, description: 'Kennung des Vorgangs im Hub (z. B. Mail-Id), wird nur gemerkt' },
+      pipeline_id: { type: 'string', maxLength: 40, description: 'v6150 · Akquise-Fall, zu dem das Exposé gehört (aus akquise_pipeline bzw. ref der Hub-Aufgabe). Ohne Angabe ordnet DealPilot selbst zu (Inserat, Anschrift, PLZ und Preis)' },
+      absender: { type: 'string', maxLength: 200, description: 'v6150 · Absender der Mail (Adresse oder Domain), gemerkt wird nur die Domain für die Zuordnung' },
       objekt_anlegen: { type: 'boolean', description: 'true: Rückfrage zum Anlegen gleich mitliefern (angelegt wird erst nach dem Ja)' },
       angaben: { type: 'object', additionalProperties: false, description: 'v6130 · Angaben des Nutzers für den Quick-Check, die im Exposé fehlen (nie schätzen), z. B. nicht_umlagefaehig_prozent, lageklasse, zins',
         properties: ANGABEN_SCHEMA() } },
