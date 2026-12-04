@@ -298,8 +298,17 @@ const s5 = (await ruf('objekt_steckbrief', { id: OID5 }, 'u4')).structuredConten
 ok(s5.gesamtbewertung === null || (!s5.gesamtbewertung.empfehlung && !s5.gesamtbewertung.staerken.length && !s5.gesamtbewertung.score), 'nichts gespeichert: keine Gesamtbewertung erfunden (Abschnitt fehlt)' + (s5.gesamtbewertung ? ' ' + JSON.stringify(s5.gesamtbewertung).slice(0, 300) : (s5.ok ? '' : ' ' + JSON.stringify(s5).slice(0, 200))));
 const g3 = si.gesamtbewertung || (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).structuredContent.gesamtbewertung;
 const s3 = (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).structuredContent;
-ok(s3.objekt.status === 'bestand' && s3.gesamtbewertung.empfehlung === null && s3.gesamtbewertung.bestand && s3.scores.zielpreis == null && s3.scores.investor_deal_score.zwei.gesamt.empfehlung == null,
-  'Bestand: keine Kaufempfehlung, kein Zielpreis, stattdessen Ist, Soll und offene Punkte');
+/* v6100 · E1 (Marcel 04.12.2026 „alle so umsetzen“): im Bestand statt leerer Empfehlung einheitlich „Halten und optimieren“ mit Hebeln */
+ok(s3.objekt.status === 'bestand' && s3.gesamtbewertung.empfehlung && s3.gesamtbewertung.empfehlung.text === 'Halten und optimieren' && s3.gesamtbewertung.bestand
+  && Array.isArray(s3.gesamtbewertung.hebel) && s3.gesamtbewertung.hebel.length > 0
+  && s3.scores.zielpreis == null && s3.scores.noetige_preissenkung_pct == null && s3.scores.investor_deal_score.zwei.gesamt.empfehlung === 'Halten und optimieren'
+  && !/kaufen|verhandel|zielpreis/i.test(JSON.stringify(s3.gesamtbewertung.empfehlung)),
+  'Bestand: keine Kaufempfehlung, kein Zielpreis, „Halten und optimieren“ mit Hebeln, dazu Ist, Soll und offene Punkte' + (s3.gesamtbewertung ? ' ' + JSON.stringify(s3.gesamtbewertung.empfehlung) : ''));
+/* v6100 · E4 (Daten in v6050c zulaessige_miete): im Text steht beim Soll das Datum des gespeicherten Stands */
+const t3 = (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).content[0].text;
+ok(!s3.miete.soll_monat || /gespeicherter Stand vom/.test(t3), 'Steckbrief-Text: Soll-Miete mit dem Datum des gespeicherten Stands (E4)' + (s3.miete.soll_monat ? '' : ' (kein Soll am Testobjekt)'));
+ok(s3.steuer && /privat|Gesellschaft|unbekannt/.test(s3.steuer.steuerart) && typeof s3.steuer.erklaerung === 'string' && !/[–;]/.test(s3.steuer.erklaerung),
+  'Steckbrief: Halter und Steuerart mit Erklärung, ohne Gedankenstrich und Semikolon (E5)');
 const sbP = (await ruf('objekt_steckbrief', { id: OID }, 'u1')).structuredContent;
 ok(sbP.gesamtbewertung && sbP.gesamtbewertung.staerken_quelle === 'Pilot-Analyse' && sbP.gesamtbewertung.staerken[0] === 'Gute Mikrolage' && sbP.gesamtbewertung.pilot_stand === '2026-11-30' && /Stand 2026-11-30/.test(sbP.chancen_risiken_quelle),
   'Gesamtbewertung mit Pilot-Analyse: Stärken wörtlich aus der Analyse, Stand der Analyse genannt');

@@ -434,7 +434,41 @@
     }
   }
 
-  global.DpBestand = { VERSION: VERSION, istBestand: istBestand, darlehenRechnen: darlehenRechnen,
+  /* ── v6100 · E1 · Hebel im Bestand ─────────────────────────────────────
+     Marcel 04.12.2026: im Bestand statt Kaufempfehlung „Halten und optimieren“ mit den Hebeln, aus
+     den VORHANDENEN Auswertungen, nichts neu gerechnet: Mieterhöhung (DpPotenzial, Stufe
+     Mieterhöhung, also die zulässige Miete aus dem Mietpotenzial-Kern), Anschlussfinanzierung
+     (anschluss() oben, Ende der Zinsbindung) und die nicht umlagefähigen Kosten (State.kpis).
+     Kurze Sätze ohne Gedankenstrich und Semikolon, sie gehen in qc-heuristik.js und den Connector. */
+  function eur0(n) { return Math.round(n).toLocaleString('de-DE') + ' €'; }
+  function hebel(heute) {
+    var L = [];
+    try {
+      var P = global.DpPotenzial, m = P && typeof P.modell === 'function' ? P.modell() : null;
+      var b = m && m.stufen && m.stufen.bestand, mh = m && m.stufen && m.stufen.mieterhoehung;
+      if (b && mh && istZahl(b.miete_m) && istZahl(mh.miete_m) && mh.miete_m > b.miete_m + 0.5) {
+        L.push('Miete: Erhöhung bis zur zulässigen Miete, rund ' + eur0(mh.miete_m - b.miete_m) + ' mehr im Monat (' + eur0(b.miete_m) + ' auf ' + eur0(mh.miete_m) + ')');
+      } else if (b && istZahl(b.miete_m)) {
+        L.push('Miete: Spielraum bis zur zulässigen Miete im Reiter Miete prüfen (Vergleichsmiete und Kappungsgrenze)');
+      }
+    } catch (e) {}
+    try {
+      var a = anschluss(heute), d = a && a.darlehen && a.darlehen[0];
+      if (d && d.ende) {
+        L.push('Finanzierung: Zinsbindung endet am ' + datumDe(d.ende) + (d.monate_bis_ende != null && d.monate_bis_ende > 0 ? ' (' + monateText(d.monate_bis_ende) + ')' : '') +
+          ', Anschlussfinanzierung rechtzeitig vergleichen');
+      } else if (d && d.fehlt && d.fehlt.length) {
+        L.push('Finanzierung: für die Anschlussfinanzierung fehlt ' + d.fehlt.join(', '));
+      }
+    } catch (e) {}
+    try {
+      var k = K(), nul = istZahl(k.bwk_nul) ? k.bwk_nul : null;
+      if (nul != null && nul > 0) L.push('Kosten: nicht umlagefähige Kosten von ' + eur0(nul) + ' im Jahr prüfen');
+    } catch (e) {}
+    return L;
+  }
+
+  global.DpBestand = { VERSION: VERSION, istBestand: istBestand, darlehenRechnen: darlehenRechnen, hebel: hebel,
     restschuldNachJahren: restschuldNachJahren, anschluss: anschluss, exit: exit, payload: payload,
     anschlussHtml: anschlussHtml, exitHtml: exitHtml, anschlussText: anschlussText, exitText: exitText, mountAll: mountAll };
 })(window);

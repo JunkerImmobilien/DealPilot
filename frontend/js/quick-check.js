@@ -922,7 +922,10 @@
       score: score, kp: kp, nkm: nkm, bmr: bmr, nmr: nmr, cfMon: cfMon,
       dscr: dscr, ltv: ltvPct, ekr: ekr,
       kd: kpis ? kpis.kd_dscr : 0, dscrBrutto: kpis ? kpis.dscr_brutto : 0,   /* v3031 */
-      zielBmr: _zielB, lageklasse: _lk
+      zielBmr: _zielB, lageklasse: _lk,
+      /* v6100 · E1: im Bestand kein Kaufurteil und kein Zielkaufpreis, Hebel aus DpBestand.hebel() */
+      bestand: (function () { try { return typeof window._dpPaIstBestand === 'function' && !!window._dpPaIstBestand(); } catch (e) { return false; } })(),
+      hebel: (function () { try { return window.DpBestand && DpBestand.hebel && typeof window._dpPaIstBestand === 'function' && window._dpPaIstBestand() ? DpBestand.hebel() : []; } catch (e) { return []; } })()
     });
 
     // V63.23: Berechnungs-Info — zeigt was in den Score eingeht

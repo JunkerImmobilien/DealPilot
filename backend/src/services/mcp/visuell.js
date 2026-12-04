@@ -35,6 +35,7 @@ const bot = () => _bot || (_bot = require('../agentWerkzeuge'));
 const mcpW = () => _mcp || (_mcp = require('../mcpWerkzeuge'));
 const dialog = () => require('../telegramDialogService');
 const kerne = () => require('../rechenkerne');
+const einordnung = () => require('../objektEinordnung');   /* v6100 · E1, E2, E3, E5 */
 /* v6030 · Plan des Kontos (Merkmal deal_score_v2 wie calc.js canShowDs2, v5730/v5750), im Prüfer ersetzbar */
 let _planLeser = (uid) => require('../subscriptionService').getEffectivePlan(uid);
 function _setzePlanLeser(fn) { _planLeser = fn || ((uid) => require('../subscriptionService').getEffectivePlan(uid)); }
@@ -143,7 +144,7 @@ function zweiTeile(d, keys) {
     let w = 0; try { w = Number((rk.weitereDarlehen(d) || {}).betrag) || 0; } catch (e) { w = 0; }
     const darlehen = a == null && b == null && !(w > 0) ? null : (a || 0) + (b || 0) + w;
     let dscr = null; try { dscr = rk.dscrAusGespeichert(d); } catch (e) { dscr = null; }
-    z = rk.zweiScores(cats, cfg, { dscr: dscr, darlehen: darlehen });
+    z = rk.zweiScores(cats, cfg, { dscr: dscr, darlehen: darlehen, bestand: einordnung().istBestand(d) });   /* v6100 · E1: im Bestand „Halten und optimieren“ */
   } catch (e) { return null; }
   if (!z || !z.investment || !z.finanzierung || z.investment.score == null || z.finanzierung.score == null) return null;
   const bd = {};
@@ -205,7 +206,11 @@ function scoreBlock(d, k, profil, sopt) {
       if (o.am_schwelle) o.gemessen_an = 'eigene Schwellen des Kontos'; delete o.am_ziel; delete o.am_schwelle; return o; }) : (qc.kennzahlen_ampel || null),
     optimierung: opt.length ? opt : null,
     zielpreis: qc.zielpreis != null ? qc.zielpreis : null, zielpreis_grund: qc.zielpreis_grund || null,
-    noetige_preissenkung_pct: qc.noetige_preissenkung_pct != null ? qc.noetige_preissenkung_pct : null
+    noetige_preissenkung_pct: qc.noetige_preissenkung_pct != null ? qc.noetige_preissenkung_pct : null,
+    /* v6100 · E1: im Bestand „Halten und optimieren“ mit den Hebeln (flowBerechnung, qc-heuristik.js mit bestand) */
+    bestand: qc.bestand === true || undefined, hebel: qc.bestand === true && Array.isArray(qc.hebel) ? qc.hebel : undefined,
+    /* v6100 · E3: jede EK-Rendite-Größe mit ihrer Definition */
+    ek_rendite: einordnung().ekRenditeDefinitionen(d, k && k.R ? k.R.K : null)
   };
   if (anzeige === 'investor') {
     block.investor_deal_score.zwei = zwei;
@@ -214,6 +219,7 @@ function scoreBlock(d, k, profil, sopt) {
       hinweis: 'Im Paket mit Investor Deal Score zeigt DealPilot nur diesen. Den DealPilot-Score nicht nennen.' };
     block.optimierung = null; block.empfehlung = null; block.empfehlung_text = null;
   }
+  if (block.bestand) { block.optimierung = null; block.zielpreis = null; block.noetige_preissenkung_pct = null; }   /* v6100 · E1 */
   return block;
 }
 async function _scoreOpt(userId) {
@@ -379,19 +385,23 @@ async function objekt_steckbrief(ctx, a) {
       if (w0 && w0.potenzielle_miete) zul = w0.potenzielle_miete;   /* v6050c · E4: heute zulässige Bestandsmiete (Kappung, Vergleichsmiete) */
     } catch (e) { vgl = null; }
   }
-  /* v6050 · Bestand (Koordinator nach Marcels Test 04.12.2026): keine Kaufempfehlung und kein Zielpreis, stattdessen Ist, Soll, Potenzial und offene Punkte */
+  /* v6050 · Bestand (Koordinator nach Marcels Test 04.12.2026): keine Kaufempfehlung und kein Zielpreis, stattdessen Ist, Soll, Potenzial und offene Punkte
+     v6100 · E1 (Marcel „alle so umsetzen“): die Empfehlung heißt im Bestand einheitlich „Halten und optimieren“ mit den Hebeln, aus denselben
+     Kernen wie die App (qc-heuristik.js und DealScore2 mit bestand), statt leer zu bleiben. Kein Zielpreis. */
   const imBestand = kopf.status === 'bestand';
   let sollIst = null;
   if (imBestand) {
-    sb.empfehlung = null; sb.empfehlung_text = null; sb.zielpreis = null; sb.zielpreis_grund = null; sb.noetige_preissenkung_pct = null; sb.optimierung = null;
-    if (sb.investor_deal_score) { delete sb.investor_deal_score.empfehlung; if (sb.investor_deal_score.zwei) sb.investor_deal_score.zwei.gesamt.empfehlung = null; }
+    sb.zielpreis = null; sb.zielpreis_grund = null; sb.noetige_preissenkung_pct = null; sb.optimierung = null;
     sb.bestand = true;
     if (!ctx._ohneZusatz) { try { const si = await bot().finde('soll_ist_lesen').fn(Object.assign({}, ctx, { merkeObjekt: () => {} }), { id: z.id }); sollIst = si && si.ankauf_stand ? { stichtag: si.stichtag || null, besser: si.besser, schlechter: si.schlechter, zeilen: (si.zeilen || []).slice(0, 8) } : null; } catch (e) { sollIst = null; } }
   }
   const gb = gesamtbewertung(sb, pilotOk ? pilot : null, todos);
   if (gb && imBestand) gb.pilot_empfehlung = null;
   /* v6050a · auch eine gespeicherte Empfehlung der Pilot-Analyse, die eine Kaufentscheidung ist („Kaufen“, „Verhandeln“), entfällt im Bestand */
-  if (gb && imBestand && gb.empfehlung && /kauf|verhandel/i.test(gb.empfehlung.text)) gb.empfehlung = null;
+  /* v6100 · E1: dafür steht „Halten und optimieren“ mit den Hebeln, gleich wie in der App (auch „Prüfen“ einer Analyse aus der Ankaufzeit fällt) */
+  if (gb && imBestand && gb.empfehlung && gb.empfehlung.quelle !== 'Investor Deal Score') gb.empfehlung = null;
+  if (gb && imBestand && !gb.empfehlung) gb.empfehlung = { text: 'Halten und optimieren', zusatz: null, quelle: 'Bestand' };
+  if (gb && imBestand) gb.hebel = sb.hebel || einordnung().bestandHebel(d, k && k.R ? k.R : null);
   if (gb && imBestand) gb.bestand = { ist_miete_monat: nkm, soll_miete_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
     zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null, soll_ist: sollIst };
   return {
@@ -433,6 +443,9 @@ async function objekt_steckbrief(ctx, a) {
       eur_monat: wfl && zul.bestand_zulaessig_eur_qm ? r2(zul.bestand_zulaessig_eur_qm * wfl) : null, rechtsstand: zul.rechtsstand || null, stand: new Date().toISOString().slice(0, 10),
       quelle: 'Werkzeug mietspiegel (Reiter Miete): Kappung und ortsübliche Vergleichsmiete, heute' } : null,
     auswertungen: auswertungenFuer(z.id, imBestand, mb),
+    /* v6100 · E2: eigene Eingabe gegen den Marktbericht am Objekt (das „≠“ der App), E5: Halter und Steuerart */
+    lage_abgleich: einordnung().lageAbgleich(d, z.id),
+    steuer: einordnung().steuerEinordnung(d, await einordnung().mandantenLesen(ctx.userId)),
     verlauf: pz ? ['bestand', 'mieterhoehung', 'zielbild'].filter((s) => pz[s]).map((s) => ({ stufe: s === 'bestand' ? 'Bestand' : s === 'mieterhoehung' ? 'Mieterhöhung' : 'Zielbild',
       kaltmiete_jahr: pz[s].kaltmiete_jahr != null ? pz[s].kaltmiete_jahr : null, bruttorendite_pct: pz[s].bmy != null ? pz[s].bmy : null, dscr: pz[s].dscr != null ? pz[s].dscr : null })) : null,
     scores: sb,
@@ -487,7 +500,8 @@ async function score_detail(ctx, a) {
   const kopf = dialog().objektSteckbrief(z);
   return Object.assign({ ok: true, art: 'score', id: z.id, adresse: _adresse(z.data), objektnummer: kopf.objektnummer, status_text: kopf.status_text },
     scoreBlock(z.data, k && k.ok ? k : null, k && k.ok && k.profil ? k.profil.name : null, await _scoreOpt(ctx.userId)),
-    { fehlt: k && !k.ok ? k.fehlt : undefined, link: deepLink(ctx.basis, z.id, 'bewertung'),
+    { lage_abgleich: einordnung().lageAbgleich(z.data, z.id),   /* v6100 · E2 */
+      fehlt: k && !k.ok ? k.fehlt : undefined, link: deepLink(ctx.basis, z.id, 'bewertung'),
       hinweis: 'Wie Tab Bewertung: gespeicherter DealPilot-Score und Investor Deal Score mit Kategorien, Gewichten und Punkten. '
         + 'teilscores sind die Zerlegung desselben Kerns aus den gespeicherten Eingaben (kern_passt sagt, ob sie die gespeicherte Zahl trifft). '
         + 'optimierung nennt die Teilscores mit dem größten Hebel. Stufen wörtlich, nichts nachrechnen.' });
@@ -729,13 +743,24 @@ function _gesamtMd(g) {
   const t = ['### Gesamtbewertung'];
   if (g.score) t.push('**' + g.score.name + ': ' + g.score.punkte + (g.score.stufe ? ' ' + g.score.stufe.wort : '') + '**' + (g.empfehlung ? ' · Empfehlung: ' + g.empfehlung.text + (g.empfehlung.zusatz ? ' (' + g.empfehlung.zusatz + ')' : '') : ''));
   else if (g.empfehlung) t.push('**Empfehlung:** ' + g.empfehlung.text);
-  if (g.bestand) t.push('Objekt im Bestand: keine Kaufempfehlung, Blick auf Ist, Soll und offene Punkte.');
+  if (g.bestand) t.push('Objekt im Bestand: keine Kaufempfehlung und kein Zielkaufpreis, sondern halten und optimieren.' + (g.hebel && g.hebel.length ? '\n' + g.hebel.map((x) => '- ' + x).join('\n') : ''));   /* v6100 · E1 */
   if (g.fazit) t.push(g.fazit + (g.pilot_stand ? ' (Pilot-Analyse, Stand ' + g.pilot_stand + ')' : ''));
   const st = (q) => q + (q === 'Pilot-Analyse' && g.pilot_stand ? ', Stand ' + g.pilot_stand : '');
   if (g.staerken.length) t.push('**Stärken** (' + st(g.staerken_quelle) + ')\n' + g.staerken.map((x) => '- ' + x).join('\n'));
   if (g.risiken.length) t.push('**Risiken** (' + st(g.risiken_quelle) + ')\n' + g.risiken.map((x) => '- ' + x).join('\n'));
   if (g.naechste_schritte.length) t.push('**Nächste Schritte**\n' + g.naechste_schritte.map((x) => '- ' + x.text + (x.faellig ? ' (' + x.faellig + ')' : '')).join('\n'));
   return t.join('\n\n') + '\n\n';
+}
+/* v6100 · E2 Lageabgleich, E5 Steuer als Text */
+function datumDe(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : String(iso || ''); }
+function _lageMd(l) {
+  if (!l || !l.zeilen || !l.zeilen.length) return '';
+  return '**Lage: eigene Eingabe und Marktbericht**' + (l.bericht_datum ? ' (Bericht vom ' + l.bericht_datum + ')' : '') + '\n\n'
+    + _tab(['Merkmal', 'Eigene Eingabe (zählt)', 'Marktbericht', ''], l.zeilen.map((z) => [z.merkmal, z.eingabe || 'nicht eingetragen', (z.bericht_stufe || '') + ' (' + z.bericht_wert + ')', z.zeichen])) + '\n\n';
+}
+function _steuerMd(s) {
+  if (!s || !s.erklaerung) return '';
+  return '**Steuer:** ' + (s.halter ? s.halter + ', ' : '') + s.steuerart + '. ' + s.erklaerung + '\n\n';
 }
 function markdown(e) {
   if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
@@ -747,7 +772,8 @@ function markdown(e) {
       + _tab(['Eckdaten', 'Wert'], [['Kaufpreis', eur(e.kauf.kaufpreis)], ['Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'nicht hinterlegt'],
         ['Einheiten', o.einheiten || 'nicht hinterlegt'], ['Baujahr', o.baujahr || 'nicht hinterlegt'], ['Kaufpreis je m²', eur(e.kauf.kaufpreis_je_m2)],
         ['Ist-Miete (kalt, Wohnung)', eur(e.miete.ist_monat) + ' im Monat' + (e.miete.ist_je_m2 ? ', ' + z2(e.miete.ist_je_m2) + ' €/m²' : '') + (e.miete.zusatz_monat ? ', dazu ' + eur(e.miete.zusatz_monat) + ' Zusatzmiete' : '')],
-        ['Soll-Miete', e.miete.soll_monat != null ? eur(e.miete.soll_monat) + ' im Monat' + (e.miete.soll_ab ? ' ab ' + e.miete.soll_ab : '') : 'nicht hinterlegt'],
+        ['Soll-Miete', e.miete.soll_monat != null ? eur(e.miete.soll_monat) + ' im Monat' + (e.miete.soll_ab ? ' ab ' + e.miete.soll_ab : '') + (e.miete.potenzial_stand ? ' (gespeicherter Stand vom ' + datumDe(e.miete.potenzial_stand) + ')' : '') : 'nicht hinterlegt'],   /* v6100 · E4 Text */
+        ['Zulässige Miete heute', e.zulaessige_miete && e.zulaessige_miete.eur_monat != null ? eur(e.zulaessige_miete.eur_monat) + ' im Monat (' + z2(e.zulaessige_miete.eur_qm) + ' €/m²)' : 'mit mietspiegel bzw. miettabelle ermitteln'],
         ['Zielbild-Miete', e.miete.zielbild_monat != null ? eur(e.miete.zielbild_monat) + ' im Monat' : 'nicht hinterlegt'],
         ['Ortsübliche Vergleichsmiete', e.miete.vergleichsmiete_je_m2 != null ? z2(e.miete.vergleichsmiete_je_m2) + ' €/m² (' + e.miete.vergleichsmiete_quelle + ')' : 'nicht ermittelt'],
         ['Angebotsmiete (Markt)', e.miete.angebotsmiete_je_m2 != null ? z2(e.miete.angebotsmiete_je_m2) + ' €/m²' : 'nicht hinterlegt']]) + '\n\n'
@@ -757,6 +783,7 @@ function markdown(e) {
         ['Restschuld Ende Zinsbindung', e.finanzierung.restschuld_bindungsende != null ? eur(e.finanzierung.restschuld_bindungsende) + (e.finanzierung.bindung_ende ? ' (' + e.finanzierung.bindung_ende + ')' : '') : 'nicht hinterlegt']]) + '\n\n'
       + _gesamtMd(e.gesamtbewertung)
       + _scoreMd(e.scores) + '\n\n'
+      + _lageMd(e.lage_abgleich) + _steuerMd(e.steuer)
       + (e.marktberichte ? require('./marktbericht').listeMd(e.marktberichte) + '\n\n' : '')
       + (e.chancen.length && !_pilotInGesamt(e) ? '**Chancen**' + (e.chancen_risiken_quelle ? ' (' + e.chancen_risiken_quelle + ')' : '') + '\n' + e.chancen.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')
       + (e.risiken.length && !_pilotInGesamt(e) ? '**Risiken**\n' + e.risiken.map((c) => '- ' + (typeof c === 'string' ? c : JSON.stringify(c))).join('\n') + '\n\n' : '')

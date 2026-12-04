@@ -413,7 +413,8 @@
     var inv = r2.investment || {}, fin = r2.finanzierung || {}, ges = r2.gesamt || {}, em = ges.empfehlung || null;
     var warum = (opt.warum != null) ? opt.warum :
       'Gesamt aus Investment <b>' + inv.score + '</b> (' + zZahl(inv.anteil) + '\u00a0%) und Finanzierung <b>' + fin.score + '</b> (' + zZahl(fin.anteil) + '\u00a0%). ' +
-      (em ? 'Empfehlung nach Schwellen: Investment ab ' + inv.schwelle + ', Finanzierung ab ' + fin.schwelle + '. ' +
+      (em && em.art === 'bestand' ? 'Im Bestand gibt es keine Kaufempfehlung und keinen Zielkaufpreis. Die Hebel stehen im Objekt-Cockpit (Miete, Anschlussfinanzierung, Kosten).' :   /* v6100 · E1 */
+      em ? 'Empfehlung nach Schwellen: Investment ab ' + inv.schwelle + ', Finanzierung ab ' + fin.schwelle + '. ' +
         ((em.fehlt && em.fehlt.length) ? 'Nicht erreicht: ' + listDe(em.fehlt) + '.' : 'Beide Schwellen erreicht.') : '');
     /* „Wie wird gerechnet?": die Grenze in Worten, nur wo sie vorkommt */
     var wie = opt.wie ? opt.wie.slice() : [];
@@ -726,6 +727,7 @@
 '.dpz-empf-ja{background:linear-gradient(110deg,var(--wl-e8cc7a, #E8CC7A),var(--wl-c9a84c, #C9A84C) 55%,var(--wl-b8932f, #b8932f));color:#1a1508}',
 '.dpz-empf-halb{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 18%, transparent);color:var(--wl-e8cc7a, #E8CC7A)}',
 '.dpz-empf-nein{background:rgba(216,86,76,.18);color:#f0a59d}',
+'.dpz-empf-bestand{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 12%, transparent);color:var(--wl-e8cc7a, #E8CC7A);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 45%, transparent)}',   /* v6100 · E1 Halten und optimieren */
 '.dpz-warum{flex:1 1 280px;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.72)}',
 '.dpz-warum b{color:#fff}',
 '.dpz-knoepfe{display:flex;gap:6px;flex-wrap:wrap}',

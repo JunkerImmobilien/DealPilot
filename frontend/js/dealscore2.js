@@ -385,7 +385,7 @@ window.DealScore2 = (function() {
 
     var coc = num(deal.cashOnCash);
     bd.push({
-      key: 'cashOnCash', name: 'EK-Rendite nach Steuer',
+      key: 'cashOnCash', name: _cocName(deal),   /* v6100 · E3: der Name folgt dem tatsächlich verwendeten Wert */
       value: coc, unit: '%',
       points: coc !== null ? interpolate(coc, t.cashOnCash) : null,
       weight: w.cashOnCash
@@ -842,6 +842,24 @@ window.DealScore2 = (function() {
      ≥ 50 — und nur, wenn die Miete den Kapitaldienst trägt (DSCR ≥ 1,0).
      Beim Barkauf gilt die Finanzierung als erfüllt. */
   var ZWEI_SCHWELLE = { investment: 70, finanzierung: 50 };
+
+  /* v6100 · E3 (Marcel 04.12.2026): vier Größen hießen „EK-Rendite“. Der Name der Kennzahl im Score
+     folgt jetzt dem Wert, den der Aufrufer wirklich hereingibt (deal._cocStufe, dealscore2-ui.js):
+       k2   EK-Rendite Stufe 2 aus DpEkRendite: Überschuss nach Steuer plus Tilgung, durch Eigenkapital
+       coc  Rückfall ohne Stufenrechnung: Cashflow vor Steuer durch Eigenkapital (Cash-on-Cash)
+       coc_ns  Rückfall aus dem Cashflow nach Steuer durch Eigenkapital
+       Vollfinanzierung (deal._cocReason): ohne Eigenkapital keine Quote, nur die Richtung zählt
+     Nur die Bezeichnung, keine Rechnung. Ohne Angabe bleibt der bisherige Name. */
+  var COC_NAMEN = { k2: 'EK-Rendite nach Steuer', coc: 'Cash-on-Cash vor Steuer', coc_ns: 'Cash-on-Cash nach Steuer', voll: 'EK-Rendite (ohne Eigenkapital)' };
+  function _cocName(deal) {
+    deal = deal || {};
+    if (/^vollfinanzierung/.test(String(deal._cocReason || ''))) return COC_NAMEN.voll;
+    if (deal._cocStufe === 'coc' || deal._cocStufe === 'coc_ns') return COC_NAMEN[deal._cocStufe];
+    return COC_NAMEN.k2;
+  }
+  /* v6100 · E1 (Marcel 04.12.2026): im Bestand keine Kaufempfehlung. Der Aufrufer gibt deal.bestand
+     (true) herein, der Kern liest keinen Status selbst. Score und Stufe bleiben, nur das Wort ändert sich. */
+  var BESTAND_EMPFEHLUNG = 'Halten und optimieren';
   var ZWEI_ZUORDNUNG = {
     investment: [
       { kat: 'rendite', keys: ['bruttorendite', 'nettorendite'], name: 'Objektrendite' },
@@ -940,6 +958,7 @@ window.DealScore2 = (function() {
     var fehlt = [];
     if (!invOk) fehlt.push('Investment');
     if (!finOk) fehlt.push('Finanzierung');
+    if (deal && deal.bestand === true) { text = BESTAND_EMPFEHLUNG; art = 'bestand'; fehlt = []; }   /* v6100 · E1 */
 
     return {
       investment: {
@@ -1165,7 +1184,9 @@ window.DealScore2 = (function() {
     _scoreUpside: scoreUpside,
     _zweiScores: _zweiScores,          /* v3076 */
     ZWEI_ZUORDNUNG: ZWEI_ZUORDNUNG,    /* v3076 · für Anzeige und Prüfer */
-    ZWEI_SCHWELLE: ZWEI_SCHWELLE
+    ZWEI_SCHWELLE: ZWEI_SCHWELLE,
+    COC_NAMEN: COC_NAMEN,              /* v6100 · E3 */
+    BESTAND_EMPFEHLUNG: BESTAND_EMPFEHLUNG   /* v6100 · E1 */
   };
 })();
 /* v838b-ds2-icons: 6 Profil-Emojis -> Inline-SVG (6 ersetzt) */

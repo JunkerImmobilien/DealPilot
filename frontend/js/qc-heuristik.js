@@ -537,7 +537,37 @@ window.QcHeuristik = (function () {
       'Mit mehr Eigenkapital, besserer Miete oder niedrigerem Zins kann das Bild kippen — dann neu rechnen.';
   }
 
+  /* ── v6100 · E1 · IM BESTAND KEINE KAUFEMPFEHLUNG ─────────────────────
+   *
+   * Marcel 04.12.2026 („alle so umsetzen“, Entscheidung E1 aus dem Claude-Test
+   * Am Markt 9): ein Objekt im Bestand bekam gleichzeitig „NICHT KAUFEN“ mit
+   * Zielpreis 126.000 €, „Kaufen“ (Investor Deal Score) und „PRÜFEN“
+   * (Pilot-Analyse). Im Bestand gibt es kein Kaufurteil und keinen
+   * Zielkaufpreis, sondern einheitlich „Halten und optimieren“ mit den Hebeln.
+   *
+   * Der Kern liest den Status NICHT selbst (er läuft auch im Backend): der
+   * Aufrufer gibt `d.bestand` (true) und `d.hebel` (Liste kurzer Sätze aus den
+   * vorhandenen Auswertungen: Mietpotenzial, Zinsbindung, Kosten) herein.
+   * Der Score bleibt unverändert, nur das Urteil ändert sich. */
+  var HALTEN = 'HALTEN UND OPTIMIEREN';
+  var HEBEL_RUECKFALL = ['Miete bis zur zulässigen Miete prüfen (Vergleichsmiete und Kappungsgrenze)',
+    'Anschlussfinanzierung und Ende der Zinsbindung im Blick behalten',
+    'Nicht umlagefähige Kosten prüfen'];
+  function bestandEmpfehlung(d) {
+    var hebel = (Array.isArray(d.hebel) ? d.hebel : []).filter(function (x) { return typeof x === 'string' && x.trim(); })
+      .map(function (x) { return x.trim().replace(/[.\s]+$/, ''); });
+    var liste = hebel.length ? hebel : HEBEL_RUECKFALL;
+    return {
+      verdict: HALTEN, farbklasse: 'qc-rec-gold', bestand: true,
+      text: 'Das Objekt ist im Bestand. Eine Kaufempfehlung und einen Zielkaufpreis gibt es deshalb nicht. ' +
+            (hebel.length ? 'Die Hebel aus deinen Daten: ' : 'Die Hebel im Bestand: ') + liste.join('. ') + '.',
+      hebel: liste, hebel_aus_daten: hebel.length > 0,
+      ziel_kp: null, lage: null, wert: null, finanzierung: null
+    };
+  }
+
   function empfehlung(d, betont, nichtAnwendbar) {
+    if (d && d.bestand === true) return bestandEmpfehlung(d);   /* v6100 · E1 */
     var b = (typeof betont === 'function') ? betont : function (s) { return s; };
     var na = nichtAnwendbar || {};
     var score = +d.score;
@@ -1179,6 +1209,7 @@ window.QcHeuristik = (function () {
     kennzahlenAmpel: kennzahlenAmpel, /* v1936 */
     kategorien: kategorien,         /* v1936 */
     zielUrteil: zielUrteil,         /* v2148 */
+    HALTEN: HALTEN,                 /* v6100 · E1 */
     SCHWELLE: SCHWELLE
   };
 })();

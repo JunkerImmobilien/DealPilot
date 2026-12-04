@@ -1990,6 +1990,7 @@ function _paMbNeuer(stand) {
 function _dpEmpfStufe(emp) {
   var e = String(emp || '').toLowerCase().trim();
   var GOLD = 'var(--wl-c9a84c, #C9A84C)', GRUEN = '#3FA56C', ROT = '#B8625C';
+  if (e.indexOf('halten und optimieren') === 0) return { label: 'HALTEN UND OPTIMIEREN', farbe: GOLD };   /* v6100 · E1 */
   if (e.indexOf('halten') === 0) return { label: 'HALTEN', farbe: GRUEN };
   if (e.indexOf('optimieren') === 0) return { label: 'OPTIMIEREN', farbe: GOLD };
   if (e.indexOf('verkauf') === 0) return { label: 'VERKAUF PRÜFEN', farbe: ROT };
@@ -2096,7 +2097,10 @@ function _renderAIServerAnalysis(a) {
   // Panel 1 — Briefing
   var _pbHinweis = '', _pbScore = '', _pbFit = '', _pbOptisch = '', _pbAnschluss = '';   /* v3099 · Bausteine fuer Fassung 4 (pilot-analyse-v4.js) */
   var pB = sec('', I.brief, 'BRIEFING');
-  pB += '<div class="dp-pa-card"><div class="dp-pa-empf-row">' + empfBadge(a.empfehlung || a.fazit_kurz) + '</div>' +
+  /* v6100 · E1 (Marcel 04.12.2026): eine Analyse aus der Ankaufzeit sagt im Bestand kein Kaufurteil (PRÜFEN, KAUFEN)
+     mehr, sondern „Halten und optimieren“ wie Quick-Check und Investor Deal Score. Ihr Urteil steht im Hinweis darunter. */
+  var _altAnkauf = _bestand && !a.bestand_modus;
+  pB += '<div class="dp-pa-card"><div class="dp-pa-empf-row">' + empfBadge(_altAnkauf ? 'Halten und optimieren' : (a.empfehlung || a.fazit_kurz)) + '</div>' +
         p(a.gesamtbewertung || a.fazit_kurz) + p(a.empfehlung_begruendung) + '</div>';
   /* v2985 · im Bestand gehoert die Bestandsstrategie ins Briefing (Verhandlung entfaellt) */
   if (_bestand) {
@@ -2104,6 +2108,7 @@ function _renderAIServerAnalysis(a) {
       pB += '<div class="dp-pa-card">' + sec('', I.deal, 'BESTANDSSTRATEGIE · WAS DU JETZT TUN KANNST') + p(a.verhandlungsempfehlung) + '</div>';
     else if (!a.bestand_modus)
       pB += (_pbHinweis = '<div class="dp-pa-card" data-dp-pa-bestand-alt="1"><div class="dp-pa-stand dp-pa-stand-alt" style="margin:0"><b>Diese Analyse bewertet das Objekt noch als Kaufangebot.</b> '
+        + (has(a.empfehlung) ? 'Ihr Urteil beim Ankauf war ' + _escClean(_dpEmpfStufe(a.empfehlung).label) + '. ' : '')
         + 'Sie stammt aus der Zeit, bevor der Pilot Bestandsobjekte als Halteentscheidung bewertet. Analyse neu abrufen, dann heißt die Empfehlung Halten, Optimieren oder Verkauf prüfen, '
         + 'und der Pilot beantwortet die Fragen zu Anschlussfinanzierung und Exit.</div></div>');
   }
