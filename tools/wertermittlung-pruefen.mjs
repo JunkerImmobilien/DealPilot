@@ -571,11 +571,30 @@ fallB('B10', () => {
   /* Pauschalweg im CrossCheck: Haus ohne Typ/Stufe und OHNE Grundstuecksflaeche */
   const pausch = CCS.CrossCheckService.compute({ property_type: 'efh', living_area: 140, build_year: 1990, plot_area: null },
     { available: true, value_sqm: 200 }, null, { market_value: { estimated: null } }, {});
-  pruefe('B', 'B10k', 'Pauschalweg ohne Bodenwert: kein Sachwert', !!pausch && pausch.sachwert && pausch.sachwert.available === false
-    && pausch.sachwert.grund_code === 'bodenwert_fehlt', pausch && pausch.sachwert && pausch.sachwert.available ? 'ausgewiesen ' + eur(pausch.sachwert.value_eur) : 'kein Wert');
+  /* v6110 · Marcel 04.12.2026: ohne NHK-Gebaeudeart kein Sachwert, auch kein Pauschalweg (Wohnflaeche × 1,35).
+     Bis v6100 hiessen die beiden Punkte „Pauschalweg ohne Bodenwert: kein Sachwert“ (grund_code bodenwert_fehlt)
+     und „Pauschalweg mit Bodenwert rechnet weiter (vorläufig)“. */
+  pruefe('B', 'B10k', 'Haus ohne Gebäudeart, ohne Bodenwert: kein Sachwert, Hinweis nennt die Gebäudeart', !!pausch && pausch.sachwert && pausch.sachwert.available === false
+    && pausch.sachwert.grund_code === 'nhk_angaben_fehlen' && /Gebäudeart/.test(pausch.sachwert.grund || ''),
+    pausch && pausch.sachwert && pausch.sachwert.available ? 'ausgewiesen ' + eur(pausch.sachwert.value_eur) : String((pausch && pausch.sachwert && pausch.sachwert.grund) || '').slice(0, 80));
   const pauschMit = CCS.CrossCheckService.compute({ property_type: 'efh', living_area: 140, build_year: 1990, plot_area: 500 },
     { available: true, value_sqm: 200 }, null, { market_value: { estimated: null } }, {});
-  pruefe('B', 'B10k', 'Pauschalweg mit Bodenwert rechnet weiter (vorläufig)', !!pauschMit && pauschMit.sachwert.available === true && pauschMit.sachwert.vorlaeufig === true);
+  const _sw6110 = (pauschMit && pauschMit.sachwert) || {};
+  pruefe('B', 'B10k', 'Haus ohne Gebäudeart, mit Bodenwert: kein Sachwert (kein Pauschalweg 1,35), Hinweis nennt Gebäudeart und Standardstufe',
+    _sw6110.available === false && _sw6110.value_eur == null
+    && _sw6110.grund.includes('Gebäudeart nach NHK 2010 (Hausform, Geschosse und Unterkellerung, Dachausbildung)')
+    && _sw6110.grund.includes('Standardstufe') && !/1,35|–|;/.test(_sw6110.grund),
+    _sw6110.available ? 'ausgewiesen ' + eur(_sw6110.value_eur) : String(_sw6110.grund || '').slice(0, 160));
+  const _ohneStufe = CCS.CrossCheckService.compute({ property_type: 'efh', living_area: 140, build_year: 1990, plot_area: 500, nhk_typ: '1.01' },
+    { available: true, value_sqm: 200 }, null, { market_value: { estimated: null } }, {});
+  pruefe('B', 'B10k', 'Haus mit Gebäudeart ohne Standardstufe: kein Sachwert, Hinweis nennt nur die Standardstufe', !!_ohneStufe && _ohneStufe.sachwert.available === false
+    && JSON.stringify(_ohneStufe.sachwert.fehlt) === JSON.stringify(['die Standardstufe']), JSON.stringify(_ohneStufe && _ohneStufe.sachwert.fehlt));
+  const _mitTyp = CCS.CrossCheckService.compute({ property_type: 'efh', living_area: 140, build_year: 1990, plot_area: 500, nhk_typ: '1.01', standardstufe: 3 },
+    { available: true, value_sqm: 200 }, null, { market_value: { estimated: null } }, {});
+  const _mtJ = JSON.stringify((_mitTyp && _mitTyp.sachwert) || {});
+  pruefe('B', 'B10k', 'Haus mit Gebäudeart, ohne BGF: Sachwert nach NHK, BGF aus nhk2010.bgf() (140 × 2,3 = 322 m²), nicht × 1,35 (189 m²)',
+    !!_mitTyp && _mitTyp.sachwert.available === true && !_mitTyp.sachwert.pauschal && _mtJ.includes('322') && _mtJ.includes('Faktor 2,3') && !/\b189\b/.test(_mtJ),
+    _mtJ.slice(0, 200));
   const ohneZins = ertragswert(Object.assign(einOk(), { lzs_pct: null, lzs_stufe: null }), bwOk());
   pruefe('B', 'B10h', 'ohne Zins: § 256 BewG als Stufe D (Ausnahme LZS, Marcel 19.10.)', ohneZins.wert != null && ohneZins.lzs.stufe === 'D');
 });
@@ -1734,6 +1753,24 @@ fallB('B66', () => {
   const sEtw = B64.wohnungen.reduce((a, w) => a + (w.als_etw && w.als_etw.bestand > 0 ? w.als_etw.bestand : 0), 0);
   wert('B', 'B66', 'Lauf: Summe nach Aufteilung = Σ Ertragswert als ETW (ohne Vergleichsbasis)', A.aufteiler.bestand.summe, sEtw, 0);
   pruefe('B', 'B66', 'Lauf: ersatzweise benannt, nie „Vergleichswert“ ohne Vergleichsbasis', /^Ertragswert als Eigentumswohnung \(ersatzweise/.test(A.aufteiler.bestand.bezeichnung || ''), A.aufteiler.bestand.bezeichnung);
+});
+
+/* ══ v6110 · B-ST12 · STUFE 1 UND 2 OHNE SACHWERT, AUCH BEIM LESEN (lib/stufe_umfang.js, GET /reports/one) ══
+   Marcel 04.12.2026: „Stufe 1 und 2 bekommen keinen Sachwert“. Alte Berichte (vor v1435) tragen den Quercheck noch. */
+const SU = await import(pathToFileURL(path.join(SRC, 'lib/stufe_umfang.js')).href);
+fallB('B-ST12', () => {
+  const alt = (st) => ({ ref: { wert_stufe: st }, cross_check: { available: true, sachwert: { available: true, value_eur: 242274 }, ertragswert: { available: true, value_eur: 193940 } },
+    erbbaurecht: { ok: true, basis: 'sachwert', erbbaurechtswert: 1 }, erbbaurecht_mpi: { ok: true, basis: 'marktpreisindikation', erbbaurechtswert: 2 } });
+  for (const st of [1, 2]) {
+    const d = SU.umfangDerStufe(alt(st));
+    pruefe('B', 'B-ST12', 'Stufe ' + st + ': gespeicherter Sachwert wird nicht ausgegeben', d.cross_check.nicht_im_umfang === true && !d.cross_check.sachwert && d.cross_check.stufe === st
+      && d.erbbaurecht.basis === 'marktpreisindikation', JSON.stringify(d.cross_check).slice(0, 120));
+  }
+  const d3 = SU.umfangDerStufe(alt(3));
+  pruefe('B', 'B-ST12', 'Stufe 3: Sachwert bleibt', d3.cross_check.sachwert.value_eur === 242274 && d3.erbbaurecht.basis === 'sachwert');
+  const dOhne = SU.umfangDerStufe({ ref: {}, cross_check: { available: true, sachwert: { available: true, value_eur: 1 } } });
+  pruefe('B', 'B-ST12', 'ohne Stufenangabe unverändert (kein Raten)', dOhne.cross_check.sachwert.value_eur === 1);
+  pruefe('B', 'B-ST12', 'Grund ohne Gedankenstrich und Semikolon', !/[–;]/.test(SU.GRUND_NICHT_IM_UMFANG));
 });
 
 /* ══ EBENE C ═════════════════════════════════════════════════════════ */

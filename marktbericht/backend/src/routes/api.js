@@ -69,6 +69,7 @@ import { mbDatenumfang } from '../lib/datenumfang.js';   /* v3930 · landing-zah
 import { beleihungswert as belwCheck, eingabenAusBericht as belwEingaben } from '../lib/beleihungswert.js';   /* v2630 */
 import { nebenkostenFuer } from '../lib/nebenkosten/nebenkosten.js';   /* nn6 · Wohnnebenkosten je Gemeinde */
 import { rechenwegAnhaengen } from '../lib/erbbaurecht.js';   /* v5340e4 */
+import { umfangDerStufe } from '../lib/stufe_umfang.js';   /* v6110 · Stufe 1 und 2 ohne Sachwert, auch beim Lesen */
 
 export const router = express.Router();
 
@@ -1607,6 +1608,7 @@ router.get('/reports/one', async (req, res) => {
     let data = r.payload;
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) {} }
     /* v5340e4 · gespeicherte Berichte zeigen den Erbbaurecht-Rechenweg aus ihren teile/annahmen (kein neuer Abruf) */
+    try { umfangDerStufe(data); } catch (e) { /* v6110 · Stufe 1 und 2: Quercheck (Sachwert) nicht im Umfang, auch bei alten Berichten */ }
     try { rechenwegAnhaengen(data); } catch (e) { /* Bericht bleibt wie gespeichert */ }
     /* v5950 · ein gespeicherter Text, der einen Kaufpreis je m² „Miete“ nennt (Bericht 90), wird ohne diesen Satz ausgegeben */
     let md = r.report_md;

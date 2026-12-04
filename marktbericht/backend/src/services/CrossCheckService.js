@@ -163,7 +163,7 @@ export function baupreisindexHeute() { return baupreisindexAm(new Date()) || { w
 export const BAUPREISINDEX_KONSTANTE = baupreisindexHeute(); /* v1851: Rueckwaertsname; Aufrufer nehmen baupreisindexHeute() */
                                   // Quellen: IMB Hamburg 2026 (1,911),
                                   // GMB Dortmund 2026 (1,906)
-const BGF_FAKTOR = 1.35;          // BGF ≈ Wohnfläche × 1,35 (EFH-Faustwert)
+/* v6110 · BGF_FAKTOR 1,35 (EFH-Faustwert) entfernt: ohne NHK-Gebaeudeart kein Sachwert (Marcel 04.12.2026). */
 const GND_JAHRE = 80;             // Gesamtnutzungsdauer Wohngebäude
 const RND_MIN = 10;               // Mindest-Restnutzungsdauer
 const SACHWERTFAKTOR = 1.0;       // Marktanpassung (ohne lokale GAA-Daten neutral = 1,0)
@@ -419,7 +419,7 @@ export const CrossCheckService = {
          * tatsaechlich 4 % gerechnet wurden. Eine Annahme, die etwas anderes
          * behauptet als die Rechnung, ist schlimmer als keine. */
         nhk_efh_bgf_eur: NHK_EFH_BGF, baupreisindex_2010_heute: BPI(_wst.datum),
-        bgf_faktor: BGF_FAKTOR, gnd_jahre: GND_JAHRE, sachwertfaktor: SACHWERTFAKTOR,
+        bgf_faktor: null, gnd_jahre: GND_JAHRE, sachwertfaktor: SACHWERTFAKTOR,
         liegenschaftszins_pct_effektiv: (params && params.lzs_pct != null)
           ? Number(params.lzs_pct) : LIEGENSCHAFTSZINS * 100,
         liegenschaftszins_stufe: (params && params.lzs_stufe) || null,
@@ -1202,85 +1202,36 @@ export const CrossCheckService = {
           + 'Wohnungen den NHK-Gebäudetyp (Anlage 4 ImmoWertV: 4.1 bis 6, 4.2 bis 20, 4.3 darüber). '
           + 'Wohnungszahl und Standardstufe ergänzen, dann rechnet er.' };
       out.notes.push('Sachwert nicht ausgewiesen: Mehrfamilienhaus ohne bestimmbaren NHK-Gebäudetyp.');
-    } else if (wfl && buildYear) {
-      /* v2277 · Auch dieser Weg rechnet mit DER Restnutzungsdauer des
-         Berichts (Anlage 2, wenn Punkte vorliegen) - nicht mit GND - Alter. */
-      try { const _rE = _rndEinheitlich(GND_JAHRE); if (Number(_rE) > 0) rnd = _rE; } catch (e) {}
-      const bgf = wfl * BGF_FAKTOR;
-      const hkNeubau = bgf * NHK_EFH_BGF * BPI(_wst.datum);
-      const alterswertfaktor = rnd != null ? rnd / GND_JAHRE : null;
-      const gebaeudeSachwert = alterswertfaktor != null ? hkNeubau * alterswertfaktor : null;
-      /* ══ v2595 · OHNE BODENWERT KEIN SACHWERT (§ 35 Abs. 2 ImmoWertV) ══════
-         Bis v2594 wies dieser Weg ohne Grundstuecksflaeche oder Bodenrichtwert den
-         reinen Gebaeudewert als „Sachwert" aus (mit einer Notiz). § 35 Abs. 2: der
-         vorlaeufige Sachwert ist die Summe aus baulichen Anlagen, Aussenanlagen UND
-         Bodenwert - ohne ihn ist er nicht bestimmt. Gemessen am 21.10.2026 auf Staging:
-         5 von 130 Berichten mit Sachwert (mb.market_reports, zuletzt 14.09.2026). */
-      if (gebaeudeSachwert != null && bodenwert == null) {
-        out.sachwert = { available: false, grund_code: 'bodenwert_fehlt',
-          gebaeude_sachwert_eur: Math.round(gebaeudeSachwert),
-          grund: 'Sachwert nicht ausgewiesen: der Bodenwert fehlt (Grundstücksfläche oder Bodenrichtwert). '
-            + 'Der Sachwert besteht aus Gebäude UND Boden (§ 35 Abs. 2 ImmoWertV); ein reiner Gebäudewert ist keiner. '
-            + 'Grundstücksfläche bzw. Bodenrichtwert ergänzen, dann rechnet er.' };
-        out.notes.push(out.sachwert.grund);
-      } else
-      if (gebaeudeSachwert != null) {
-        const vorl = (bodenwert || 0) + gebaeudeSachwert;
-        const sachwert = Math.round(vorl * SACHWERTFAKTOR / 1000) * 1000;
-        out.sachwert = {
-          available: true,
-          bodenwert_eur: bodenwert,                       // null wenn Grundstueck/BRW fehlt
-          bgf_sqm: Math.round(bgf),
-          herstellungskosten_neubau_eur: Math.round(hkNeubau),
-          alter_jahre: nowYear - buildYear,
-          restnutzungsdauer_jahre: rnd,
-          alterswertminderung_faktor: round(alterswertfaktor, 3),
-          gebaeude_sachwert_eur: Math.round(gebaeudeSachwert),
-          sachwertfaktor: SACHWERTFAKTOR,
-          value_eur: sachwert,
-          bodenwert_fehlt: bodenwert == null,
-        };
-        /* ══ v2390 · DER PAUSCHALWEG IST VORLAEUFIG ═══════════════════════
-           835 €/m² BGF × Wohnfläche × 1,35 × Baupreisindex, Faktor 1,0: das
-           ist weder ein NHK-Kennwert der richtigen Tabelle noch marktangepasst.
-           Bis hier fehlte `vorlaeufig` - die Zahl zaehlte deshalb im Spread,
-           in Min/Max und als „gerechnetes" fuehrendes Verfahren mit, obwohl
-           der vorlaeufige NHK-Sachwert ohne Faktor laengst draussen blieb.
-           Marcel 19.10.2026: raus aus Spread und Wahl, und sagen, was fehlt. */
-        const _fehltSw = [];
-        if (!((p && p.nhk_typ) || ref.nhk_typ)) _fehltSw.push('Gebäudetyp nach NHK 2010');
-        if (!((p && p.standardstufe) || ref.standardstufe)) _fehltSw.push('Standardstufe');
-        const _fehltTxt = _fehltSw.length ? _fehltSw.join(' und ')
-          : (_nhkGrundFehlt ? String(_nhkGrundFehlt).replace(/\.$/, '') : 'ein Kostenkennwert der NHK 2010');
-        Object.assign(out.sachwert, {
-          vorlaeufig: true, pauschal: true,
-          bezeichnung: 'vereinfachter Sachwert (Pauschalansatz), vorläufig',
-          hinweis_kurz: 'Pauschalansatz ohne NHK-Kennwert und ohne Marktanpassung — kein Marktwert',
-          fehlt: _fehltSw.length ? _fehltSw : null,
-          grund_vorlaeufig: 'Vereinfachter Sachwert (Pauschalansatz 835 €/m² BGF, BGF aus der '
-            + 'Wohnfläche genähert, Sachwertfaktor 1,0), vorläufig: der Sachwert nach NHK 2010 '
-            + 'ließ sich nicht rechnen — es fehlt ' + _fehltTxt + '. Mit dieser Angabe rechnet '
-            + 'das Sachwertverfahren; bis dahin bleibt diese Zahl aus Verfahrensvergleich '
-            + 'und Verfahrenswahl heraus.',
-        });
-        out.notes.push(out.sachwert.grund_vorlaeufig);
-        /* v2241 · Derselbe Grundsatz wie im NHK-Kern (nhk2010.js): bOM wirken
-           NACH der Marktanpassung, und dieser Weg hat keine. Ohne den Satz
-           saehe es aus, als waeren die Sanierungskosten vergessen worden. */
-        const _bomS = Number(ref.bom_eur);
-        if (ref.bom_eur != null && Number.isFinite(_bomS) && _bomS !== 0) {
-          out.sachwert.bom_nicht_angesetzt_eur = Math.round(_bomS);
-          out.notes.push('Die besonderen objektspezifischen Grundstücksmerkmale ('
-            + Math.round(_bomS).toLocaleString('de-DE') + ' €) wirken im vorläufigen Sachwert nicht: '
-            + 'sie werden nach der Marktanpassung angesetzt, und dieser Sachwert ist unangepasst.');
-        }
-        /* v955-etw: SACHWERTFAKTOR = 1.0 heisst "keine Marktanpassung", nicht
-         * "Marktanpassung ergibt 1,0". Eine Spanne (bis v2992 „0,8-1,3") ist nicht belegt und wird nicht genannt.
-         * Wer das nicht weiss, liest den Sachwert als Verkehrswert. */
-        out.notes.push('Sachwertfaktor 1,0 angesetzt: Ohne Daten des örtlichen Gutachterausschusses erfolgt KEINE Marktanpassung. Die allgemeinen Wertverhältnisse kommen im Sachwertverfahren erst über den Sachwertfaktor hinein (ImmoWertA zu § 7, § 21 Abs. 3 ImmoWertV) – der ausgewiesene Sachwert ist deshalb unangepasst, nur eine Plausibilitätsrechnung und kein Marktwert.');   /* v2993: die Spanne „0,8 bis 1,3" war unbelegt */
-        if (!istHaus && !istWohnung) out.notes.push('Objektart nicht eindeutig – Sachwert mit EFH-Ansatz gerechnet. Bei Nicht-Wohnnutzung ist er nicht belastbar.');
-      }
-
+    } else {
+      /* ══ v6110 · KEIN SACHWERT OHNE NHK-GEBAEUDEART ══════════════════════
+         Hier stand bis v6100 der vereinfachte Pauschalweg: 835 €/m² BGF, BGF =
+         Wohnflaeche × 1,35 (EFH-Faustwert, BGF_FAKTOR), Sachwertfaktor 1,0. Er lief,
+         wenn der NHK-Kern nichts lieferte, also gerade dann, wenn Gebaeudeart oder
+         Standardstufe fehlten. Marcel 04.12.2026 auf die Frage, ob der Marktbericht
+         ohne Angabe zur Bauart gar keinen Sachwert ausweisen soll: „ja“.
+         Kein Verfahren rechnet halb: es erscheint kein Sachwert, nur der Hinweis,
+         welche Angabe fehlt. Mit der Gebaeudeart naehert der NHK-Kern die BGF selbst
+         (nhk2010.bgf(), Faktor der Gebaeudeart nach SW-RL Anl. 1, wie der Knopf bgf-1). */
+      const _hatTyp = !!((p && p.nhk_typ) || ref.nhk_typ);
+      const _hatStufe = !!((p && p.standardstufe) || ref.standardstufe);
+      const _hatBgf = Number((p && p.bgf_direkt) || ref.bgf || 0) > 0;
+      const _fehltSw = [];
+      if (!_hatTyp) _fehltSw.push('die Gebäudeart nach NHK 2010 (Hausform, Geschosse und Unterkellerung, Dachausbildung)');
+      if (!_hatStufe) _fehltSw.push('die Standardstufe');
+      if (!_hatBgf && !(Number(wfl) > 0)) _fehltSw.push('die Wohnfläche oder die Brutto-Grundfläche (BGF)');
+      if (!buildYear) _fehltSw.push('das Baujahr');
+      const _fehltTxt = _fehltSw.length
+        ? (_fehltSw.length > 1 ? _fehltSw.slice(0, -1).join(', ') + ' und ' + _fehltSw[_fehltSw.length - 1] : _fehltSw[0])
+        : (_nhkGrundFehlt ? String(_nhkGrundFehlt).replace(/\.$/, '') : 'ein Kostenkennwert der NHK 2010');
+      out.sachwert = { available: false, grund_code: 'nhk_angaben_fehlen',
+        fehlt: _fehltSw.length ? _fehltSw : null,
+        grund: 'Sachwert nicht ausgewiesen: ' + (_fehltSw.length ? 'es fehlt ' : '') + _fehltTxt + '. '
+          + (_fehltSw.length
+            ? 'Ohne diese Angabe ist der Kostenkennwert der NHK 2010 nicht bestimmbar, und eine Näherung mit einem Pauschalfaktor wäre keine Wertermittlung. '
+              + (!_hatTyp && !_hatBgf ? 'Die Brutto-Grundfläche wird aus der Gebäudeart und der Wohnfläche abgeleitet, wenn sie nicht angegeben ist. ' : '')
+              + 'Angabe ergänzen, dann rechnet das Sachwertverfahren.'
+            : 'Das Sachwertverfahren wird deshalb nicht ausgewiesen.') };
+      out.notes.push(out.sachwert.grund);
     }
 
     /* ── v1614-WGRD · DER WEG ZUR QUELLE UEBERLEBT DEN NICHTTREFFER ──
@@ -3323,11 +3274,11 @@ export const CrossCheckService = {
        unter `vorgaben_vereinfacht` lesbar; die Felder oben tragen das Ergebnis oder null. */
     try {
       const _a = out.assumptions, _sw = out.sachwert || {}, _ew = out.ertragswert || {};
-      _a.vorgaben_vereinfacht = { nhk_efh_bgf_eur: NHK_EFH_BGF, bgf_faktor: BGF_FAKTOR, sachwertfaktor: SACHWERTFAKTOR,
+      _a.vorgaben_vereinfacht = { nhk_efh_bgf_eur: NHK_EFH_BGF, bgf_faktor: null, sachwertfaktor: SACHWERTFAKTOR,
         bwk_quote: BWK_QUOTE, liegenschaftszins: LIEGENSCHAFTSZINS };
       const _vereinfacht = _sw.available && _sw.nhk_eur_qm_bgf == null;
       _a.nhk_efh_bgf_eur = _sw.available ? (_sw.nhk_eur_qm_bgf != null ? _sw.nhk_eur_qm_bgf : NHK_EFH_BGF) : null;
-      _a.bgf_faktor = _vereinfacht ? BGF_FAKTOR : null;
+      _a.bgf_faktor = null;   /* v6110 · kein Pauschalweg mehr */
       const _swf = _sw.sachwertfaktor; const _swfZ = (_swf && typeof _swf === 'object') ? _swf.wert : _swf;
       _a.sachwertfaktor = _sw.available ? (_swfZ != null ? _swfZ : (_sw.vorlaeufig ? null : SACHWERTFAKTOR)) : null;
       _a.gnd_jahre = _sw.available && _sw.gnd_jahre ? _sw.gnd_jahre : (_rndHerkunft.gnd_jahre || GND_JAHRE);
