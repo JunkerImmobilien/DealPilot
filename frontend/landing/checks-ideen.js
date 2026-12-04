@@ -1,4 +1,4 @@
-/* checks-ideen.js · landing-checks-ideen-1 · NUR STAGING · Marcel 02.12.2026: „ideen möchte ich sehen als demo“.
+/* checks-ideen.js · landing-checks-ideen-1 (Leiste seit start-wahl-1 nur mit ?ideen=) · NUR STAGING · Marcel 02.12.2026: „ideen möchte ich sehen als demo“.
    Ideen aus der Durchsicht von Deal-Check und Haus-Check, jede einzeln schaltbar (Leiste unten links, Merker
    localStorage dp_checks_ideen), damit Marcel einzeln entscheidet. Läuft nur auf staging.* bzw. localhost.
      1  Haus-Check: Netto-Einkommen und Grundstück als Platzhalter statt Vorbelegung. Ohne eigenes Netto keine
@@ -108,7 +108,10 @@
     if (an['9']) idee9();
   }
   function start() {
-    leiste(); lauf();
+    /* start-wahl-1 · Marcel 04.12.2026: „unten links immer noch so ein Kästchen … Das hatten wir als Test gemacht. Das können
+       wir rausnehmen.“ Die Leiste erscheint nur noch mit ?ideen= in der Adresse, die Ideen selbst bleiben wie gemerkt. */
+    if (q != null) leiste();
+    lauf();
     /* der Haus-Check rendert außerhalb von #dkKarte (#egErg), deshalb die ganze Seite, gedrosselt */
     var t = null;
     new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; lauf(); }, 250); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

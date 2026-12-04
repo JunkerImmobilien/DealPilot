@@ -1,4 +1,4 @@
-/* startbereich.js · v5660 — „Womit willst du starten?“
+/* startbereich.js · v5660, start-wahl-1 — „Womit willst du starten?“
 
    Marcel 02.12.2026 (Auftragspaket abends, Punkt 3): „beim Start der App einen Arbeitsbereich … Schnellabsprünge …
    dass der Kunde einen einfachen Start hat“. Nach der Demo (Dateien/Demos/auftragspaket-2026-12-02/startbereich.html):
@@ -10,16 +10,16 @@
    Aktionen › Start. Lädt die App doch noch ein Objekt (Deep-Link, Übernahme, Onboarding), räumt sie sich weg.
 
    NICHTS NEU GERECHNET ODER GELESEN, nur Wege, die es gibt:
-     Unterlagen hineinziehen  → newObj() (fragt Vermieten / Selbst nutzen, nutzung-anlegen.js), danach derselbe
+     Unterlagen hineinziehen  → Fenster „Was hast du vor?“ (start-wahl-1, siehe wahl()), danach neues Objekt mit dem
                                 Import wie „Unterlagen einlesen“ (ObjectActions.openImport = openCombinedImport,
-                                object-actions.js): Art jeder Datei wird erkannt, übernommen wird nur, was man wählt.
+                                object-actions.js) oder Quick Boarding mit seinem eigenen Exposé-Import.
      Neues Objekt             → sbActionsAction('new')
      Quick Boarding           → sbActionsAction('quickcheck')
      Bestand                  → sbActionsAction('cockpit') mit Bestand, sonst sbActionsAction('view-all')
      Partner-Cockpit          → sbActionsAction('partner-cockpit'), nur wenn der Menüeintrag frei ist (.dp-frei)
      Videothek                → dealpilot.immo/videothek.html (eigener Tab)
      Zuletzt bearbeitet       → loadSaved(key) der Karten in der Seitenleiste (storage.js), nach data-updated
-   Farben über die Whitelabel-Tokens, Gold nur als Akzent. Kein Modal, also nichts mit Klick daneben. */
+   Farben über die Whitelabel-Tokens, Gold nur als Akzent. Das Fenster nach dem Dateiwählen schließt nur per × oder Esc. */
 (function () {
   'use strict';
   if (window.DpStartbereich) return;
@@ -109,7 +109,7 @@
       + '<div class="dps-drop" id="dps-drop" role="button" tabindex="0" aria-label="Unterlagen auswählen oder hineinziehen">'
       + '<div class="dps-pfeil">' + IC.hoch + '</div>'
       + '<b>Unterlagen hier hineinziehen</b>'
-      + '<p>PDFs oder Fotos, auch mehrere auf einmal. DealPilot erkennt die Art jeder Datei, legt ein neues Objekt an und schlägt die Werte vor. Übernommen wird nur, was du auswählst.</p>'
+      + '<p>PDFs oder Fotos, auch mehrere auf einmal. Danach fragt DealPilot, ob du vermieten oder selbst nutzen willst und ob ein Objekt oder nur ein Quick-Check entstehen soll. Übernommen wird nur, was du auswählst.</p>'
       + '<div class="dps-arten"><span>Exposé</span><span>Mieterliste</span><span>Mietvertrag</span><span>Energieausweis</span><span>Grundbuch</span><span>Teilungserklärung</span><span>Wirtschaftsplan</span><span>Protokolle</span><span>Rechnungen</span></div>'
       + '<button type="button" class="dps-knopf" id="dps-waehlen">Dateien auswählen</button>'
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
@@ -125,33 +125,173 @@
 
   function status(t) { var s = el('dps-status'); if (s) s.textContent = t || ''; }
 
-  /* Unterlagen → neues Objekt → derselbe Import wie „Unterlagen einlesen“ */
+  /* ── start-wahl-1 · Marcel 04.12.2026: „Wenn ich da Datei auswählen klicke oder Dateien reinziehe, egal was, dann soll
+     er mich danach fragen, was ich damit vorhabe: einmal selbst genutzt und einmal vermieten. Und er soll fragen, was ich
+     machen will: direkt als komplettes Objekt anlegen oder nur einen Quick-Check.“
+
+     EIN Fenster mit zwei Fragen (Nutzung, Ziel), danach läuft ein Weg, den es schon gibt. Nichts wird neu gelesen
+     oder gerechnet:
+       Vermieten + Objekt        newObj({ohneAuswahl:true}) → derselbe Import wie „Unterlagen einlesen“
+                                 (ObjectActions.openImport, object-actions.js) mit den gewählten Dateien
+       Selbst nutzen + Objekt    wie oben, die Nutzung setzt DpNutzungAnlegen.setzen('eigen') (nutzung-anlegen.js,
+                                 dasselbe Feld _nutzung wie der Umschalter im Reiter Objekt). Nur mit der
+                                 Vorschau-Funktion eigennutzer (DpVorschau.frei('eigennutzer')), sonst ausgegraut.
+       Vermieten + Quick-Check   Quick Boarding öffnen (sbActionsAction('quickcheck')), dann dieselbe Nachricht, die
+                                 sein Knopf „Exposé/Marktbericht“ schickt ({source:'dp-qc', type:'qc-import-pdf'},
+                                 qc-bridge.js _handleImportPdf → openImport im Quick-Check-Modus); die Werte gehen als
+                                 qc-import-result in die Felder des Quick Boardings.
+       Selbst nutzen + Quick-Check  gibt es nicht: der Eigennutzer-Umschalter im Quick-Check ist seit v5150qq6
+                                 ausgebaut. Die Wahl ist ausgegraut, mit Satz.
+     Die Dateien bleiben erhalten: Im Import steht wie bisher „Original aufbewahren“ (Ablage), im Quick-Check wandern
+     sie beim Speichern als Objekt in die Ablage (object-actions.js v4860).
+     Schließen nur per × oder Esc, ein Klick daneben schließt nicht (Marcel 24.11.2026). */
+  var WAHL_CSS = '.dpsw-ov{position:fixed;inset:0;z-index:2147482400;display:grid;place-items:center;padding:16px;background:rgba(5,5,5,.66);overflow:auto}'
+    + '.dpsw-k{width:min(540px,100%);background:#0E0D0B;border:1px solid color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 28%,transparent);border-radius:14px;padding:20px 22px 22px;color:#F2EDE3;box-shadow:0 24px 60px rgba(0,0,0,.55);position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif}'
+    + '.dpsw-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
+    + '.dpsw-eye{font:600 10px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--wl-c9a84c,#C9A84C);margin:2px 0 6px}'
+    + '.dpsw-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:2px}'
+    + '.dpsw-kopf b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;font-weight:600;color:#FDFCFA;line-height:1.2}'
+    + '.dpsw-x{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#8C8578;padding:0 4px}'
+    + '.dpsw-x:hover{color:#FDFCFA}'
+    + '.dpsw-dateien{margin:2px 0 14px;font-size:12.5px;color:#A39C8F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + '.dpsw-frage{margin:14px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#C9C1B3}'
+    + '.dpsw-wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}'
+    + '.dpsw-wahl button{font:600 15px Inter,sans-serif;padding:13px 14px;border-radius:10px;cursor:pointer;text-align:left;border:1px solid rgba(242,237,227,.14);background:rgba(242,237,227,.03);color:#FDFCFA;line-height:1.25}'
+    + '.dpsw-wahl button small{display:block;font-weight:400;font-size:11.5px;color:#A39C8F;margin-top:5px}'
+    + '.dpsw-wahl button:hover:not(:disabled),.dpsw-wahl button:focus-visible{border-color:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 60%,transparent);outline:none}'
+    + '.dpsw-wahl button.ist{border-color:var(--wl-c9a84c,#C9A84C);background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 12%,transparent)}'
+    + '.dpsw-wahl button:disabled{opacity:.42;cursor:not-allowed}'
+    + '.dpsw-satz{margin:8px 0 0;font-size:12px;line-height:1.45;color:#A39C8F;min-height:0}'
+    + '.dpsw-fuss{display:flex;justify-content:flex-end;margin-top:18px}'
+    + '.dpsw-los{border:0;border-radius:10px;padding:11px 20px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;color:#1a1712;background:linear-gradient(110deg,var(--wl-e8cc7a,#E8CC7A),var(--wl-c9a84c,#C9A84C) 55%,var(--wl-b8932f,#b8932f))}'
+    + '.dpsw-los:disabled{opacity:.4;cursor:not-allowed}'
+    + '@media (max-width:480px){.dpsw-wahl{grid-template-columns:1fr}.dpsw-k{padding:18px 16px 18px}.dpsw-los{width:100%}}';
+
+  function wahlCss() {
+    if (el('dpsw-css')) return;
+    var s = document.createElement('style'); s.id = 'dpsw-css'; s.textContent = WAHL_CSS; document.head.appendChild(s);
+  }
+
+  /** Fenster mit zwei Fragen. weiter({ nutzung: 'vermieten'|'eigen', ziel: 'objekt'|'qc' }), bei × oder Esc gar nicht. */
+  function wahl(dateien, weiter) {
+    var alt = el('dpsw'); if (alt) alt.remove();
+    wahlCss();
+    var namen = dateien.map(function (f) { return f.name; }).join(', ');
+    var ov = document.createElement('div');
+    ov.id = 'dpsw'; ov.className = 'dpsw-ov';
+    ov.innerHTML = '<div class="dpsw-k" role="dialog" aria-modal="true" aria-label="Was hast du mit den Unterlagen vor?">'
+      + '<div class="dpsw-eye">Pre-Flight · Start</div>'
+      + '<div class="dpsw-kopf"><b>Was hast du vor?</b><button type="button" class="dpsw-x" aria-label="Schließen">×</button></div>'
+      + '<p class="dpsw-dateien" title="' + esc(namen) + '">' + (dateien.length === 1 ? '1 Datei: ' : dateien.length + ' Dateien: ') + esc(namen) + '</p>'
+      + '<div class="dpsw-frage">Wofür ist das Objekt?</div>'
+      + '<div class="dpsw-wahl" data-frage="nutzung">'
+      + '<button type="button" data-w="vermieten">Vermieten<small>Kapitalanlage mit Rendite, Cashflow und Investor-Score</small></button>'
+      + '<button type="button" data-w="eigen">Selbst nutzen<small>Eigenes Zuhause mit Haus-Score und Leistbarkeit</small></button>'
+      + '</div><p class="dpsw-satz" data-satz="nutzung"></p>'
+      + '<div class="dpsw-frage">Was möchtest du machen?</div>'
+      + '<div class="dpsw-wahl" data-frage="ziel">'
+      + '<button type="button" data-w="objekt">Komplettes Objekt anlegen<small>Neues Objekt, die Werte aus den Unterlagen übernimmst du selbst</small></button>'
+      + '<button type="button" data-w="qc">Nur Quick-Check<small>Schnelles Urteil mit den ausgelesenen Werten, speichern geht später</small></button>'
+      + '</div><p class="dpsw-satz" data-satz="ziel"></p>'
+      + '<div class="dpsw-fuss"><button type="button" class="dpsw-los" disabled>Weiter</button></div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    var w = { nutzung: null, ziel: null }, eigFrei = false;
+    function knopf(frage, wert) { return ov.querySelector('[data-frage="' + frage + '"] [data-w="' + wert + '"]'); }
+    function satz(frage, t) { var s = ov.querySelector('[data-satz="' + frage + '"]'); if (s) s.textContent = t || ''; }
+    function zeichnen() {
+      var eig = knopf('nutzung', 'eigen'), qc = knopf('ziel', 'qc');
+      eig.disabled = !eigFrei;
+      if (!eigFrei && w.nutzung === 'eigen') w.nutzung = null;
+      satz('nutzung', eigFrei ? '' : 'Selbst nutzen ist in deinem Konto noch nicht freigeschaltet.');
+      qc.disabled = w.nutzung === 'eigen';
+      if (qc.disabled && w.ziel === 'qc') w.ziel = null;
+      satz('ziel', w.nutzung === 'eigen' ? 'Den Quick-Check gibt es für Kapitalanlagen. Für dein Zuhause legst du das Objekt an, dort stehen Haus-Score und Leistbarkeit.' : '');
+      ov.querySelectorAll('.dpsw-wahl button').forEach(function (b) {
+        var f = b.parentNode.getAttribute('data-frage');
+        b.classList.toggle('ist', w[f] === b.getAttribute('data-w'));
+        b.setAttribute('aria-pressed', w[f] === b.getAttribute('data-w') ? 'true' : 'false');
+      });
+      ov.querySelector('.dpsw-los').disabled = !(w.nutzung && w.ziel);
+    }
+    function escTaste(e) { if (e.key === 'Escape' && el('dpsw')) { e.stopPropagation(); zu(); } }
+    function zu() { ov.remove(); document.removeEventListener('keydown', escTaste, true); }
+    document.addEventListener('keydown', escTaste, true);
+    ov.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.dpsw-x')) { zu(); status(''); return; }
+      if (e.target.closest && e.target.closest('.dpsw-los')) {
+        if (!(w.nutzung && w.ziel)) return;
+        var g = { nutzung: w.nutzung, ziel: w.ziel }; zu(); weiter(g); return;
+      }
+      var b = e.target.closest ? e.target.closest('.dpsw-wahl button') : null;
+      if (!b || b.disabled) return;   /* Klick daneben schließt nicht */
+      w[b.parentNode.getAttribute('data-frage')] = b.getAttribute('data-w');
+      zeichnen();
+    });
+    zeichnen();
+    try { knopf('nutzung', 'vermieten').focus(); } catch (e) {}
+    try {
+      if (window.DpVorschau) DpVorschau.frei('eigennutzer').then(function (f) { eigFrei = !!f; if (el('dpsw') === ov) zeichnen(); });
+    } catch (e) {}
+  }
+
+  /* Dateien in das Einlese-Fenster legen, sobald es offen ist (dasselbe Feld #oabi-input wie beim Wählen dort) */
+  function inImport(dateien) {
+    var t0 = Date.now();
+    (function warte() {
+      var inp = el('oabi-input');
+      if (!inp) { if (Date.now() - t0 < 10000) setTimeout(warte, 150); return; }
+      try {
+        var dt = new DataTransfer(); dateien.forEach(function (f) { dt.items.add(f); });
+        inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch (e) { /* ältere Browser: Fenster ist offen, Dateien dort erneut wählen */ }
+    })();
+  }
+
+  function alsObjekt(dateien, nutzung) {
+    var vorher = window._currentObjKey || null, t0 = Date.now();
+    if (typeof window.setMainView === 'function') window.setMainView('single');
+    var r = null;
+    try { if (typeof window.newObj === 'function') r = window.newObj({ ohneAuswahl: true }); } catch (e) { r = null; }
+    function danach() {
+      if (nutzung === 'eigen') { try { if (window.DpNutzungAnlegen && DpNutzungAnlegen.setzen) DpNutzungAnlegen.setzen('eigen'); } catch (e) {} }
+      (function warten() {
+        var neu = window._currentObjKey && window._currentObjKey !== vorher && !window._dpEmptyCardSaving;
+        if (!neu) { if (Date.now() - t0 < 20000) setTimeout(warten, 200); return; }
+        try {
+          if (!(window.ObjectActions && typeof window.ObjectActions.openImport === 'function')) return;
+          window.ObjectActions.openImport(null, {});
+          inImport(dateien);
+        } catch (e) {}
+      })();
+    }
+    if (r && typeof r.then === 'function') r.then(danach, danach); else danach();
+  }
+
+  function alsQuickCheck(dateien) {
+    aktion('quickcheck');
+    var t0 = Date.now(), geladen = 0;
+    (function warte() {
+      if (Date.now() - t0 > 20000) return;
+      var f = el('qc-v17-frame'), bereit = false;
+      try { bereit = !!(f && f.contentWindow && f.contentDocument && f.contentDocument.readyState === 'complete' && /quickcheck-app/.test(f.contentWindow.location.href)); } catch (e) {}
+      if (!bereit || !document.body.classList.contains('qc-standalone-active')) { geladen = 0; return setTimeout(warte, 200); }
+      if (!geladen) geladen = Date.now();
+      if (Date.now() - geladen < 800) return setTimeout(warte, 200);   /* der Quick-Check lädt beim Öffnen neu: erst ruhig, dann senden */
+      try { window.postMessage({ source: 'dp-qc', type: 'qc-import-pdf' }, location.origin); } catch (e) { return; }
+      inImport(dateien);
+    })();
+  }
+
   function dateienNehmen(liste) {
     var dateien = Array.prototype.slice.call(liste || []).filter(function (f) { return f && /pdf|image\//i.test(f.type || '') || /\.(pdf|jpe?g|png|webp)$/i.test((f && f.name) || ''); });
     if (!dateien.length) { status('Bitte PDFs oder Fotos (JPG, PNG, WEBP) wählen.'); return; }
-    status(dateien.length === 1 ? '1 Datei bereit. Wofür ist das Objekt?' : dateien.length + ' Dateien bereit. Wofür ist das Objekt?');
-    var vorher = window._currentObjKey || null, t0 = Date.now();
-    zeigen(false);
-    if (typeof window.setMainView === 'function') window.setMainView('single');
-    if (typeof window.newObj === 'function') window.newObj();
-    (function warten() {
-      var neu = window._currentObjKey && window._currentObjKey !== vorher && !window._dpEmptyCardSaving;
-      if (!neu) {
-        if (Date.now() - t0 < 60000 && (document.getElementById('dpnu') || Date.now() - t0 < 8000)) return setTimeout(warten, 200);
-        return;   /* Auswahl abgebrochen (× oder Esc): kein Objekt, kein Import */
-      }
-      try {
-        if (!(window.ObjectActions && typeof window.ObjectActions.openImport === 'function')) return;
-        window.ObjectActions.openImport(null, {});
-        setTimeout(function () {
-          var inp = document.getElementById('oabi-input'); if (!inp) return;
-          try {
-            var dt = new DataTransfer(); dateien.forEach(function (f) { dt.items.add(f); });
-            inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true }));
-          } catch (e) { /* ältere Browser: Fenster ist offen, Dateien dort erneut wählen */ }
-        }, 150);
-      } catch (e) {}
-    })();
+    status(dateien.length === 1 ? '1 Datei bereit.' : dateien.length + ' Dateien bereit.');
+    wahl(dateien, function (g) {
+      zeigen(false);
+      if (g.ziel === 'qc') alsQuickCheck(dateien);
+      else alsObjekt(dateien, g.nutzung);
+    });
   }
 
   function verdrahten(box) {
@@ -193,6 +333,12 @@
     var box = behaelter(); if (!box) return;
     if (an) {
       try { if (window.DealPilotAnsichten) window.DealPilotAnsichten.abraeumen('start'); } catch (e) {}
+      /* start-wahl-1 · Marcel 04.12.2026: „wenn wir runterscrollen, kommt das QuickBoarding. Das soll so nicht sein.“
+         Gemessen: Quick Boarding offen, dann Start. abraeumen() setzt #s-quick inline auf display:none, aber
+         style.css (V63.76) zeigt es mit body.qc-standalone-active #s-quick{display:block !important} weiter, direkt
+         unter dem Start (iframe 2.304 px hoch). Der Modus selbst wird verlassen, wie partner-kunden.js und
+         marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
+      try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
       box.innerHTML = html(); verdrahten(box);
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
@@ -228,7 +374,7 @@
     if (!angemeldet() || sonderaufruf()) { geprueft = true; return; }
     if (window._currentObjKey) { geprueft = true; return; }
     /* Quick-Check-Modus, Cockpit oder Tabelle schon offen? Dann nicht dazwischen */
-    var qc = document.querySelector('.sec.qc-standalone-active, body.qc-mode, html.qc-mode');
+    var qc = document.querySelector('body.qc-standalone-active');   /* start-wahl-1 · die alte Liste (.sec.qc-standalone-active, body.qc-mode) traf nie: die Klasse sitzt am body */
     var ao = el('all-objects-main');
     if (qc || (ao && ao.style.display === 'block')) { geprueft = true; return; }
     geprueft = true; zeigen(true);
@@ -240,5 +386,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'v5660', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'start-wahl-1', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
