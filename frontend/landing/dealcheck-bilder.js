@@ -100,6 +100,9 @@
     function takt() {
       clearTimeout(uhr); uhr = null;
       if (ruhig || !sichtbar || document.hidden) return;
+      /* Hero: der erste Wechsel erst nach dem Laden der Seite, sonst holt er das zweite Bild mitten in den ersten Aufbau
+         (gemessen: 234 KB vor dem load-Ereignis, LCP schlechter) */
+      if (o.nachLaden && !geladenSeite) { window.addEventListener('load', takt, { once: true }); return; }
       uhr = setTimeout(function () { schritt(false); takt(); }, STEHT + BLENDE);
     }
     function start() { if (gestartet) return; gestartet = true; schritt(true); takt(); }
