@@ -360,7 +360,14 @@
       try { li.scrollIntoView({ block: 'nearest' }); } catch (x) {}
     }
 
+    /* verlässt der Pilot den Support- oder Feedback-Ablauf, wird das eingebettete Formular ordentlich geschlossen */
+    function flowZu() {
+      if (zustand.ansicht !== 'flow') return;
+      zustand = { ansicht: 'zu' };
+      try { if (document.getElementById('feedback-modal') && typeof window.closeFeedback === 'function') window.closeFeedback(); } catch (e) {}
+    }
     function zeigeStart() {
+      flowZu();
       zustand = { ansicht: 'start' };
       if (nur) { zeigeRubrik(nur, opts.gruppe); return; }
       var R = rubriken();
@@ -370,6 +377,7 @@
     }
     function zeigeRubrik(id, gruppe, eintrag) {
       var r = I.R[id];
+      flowZu();
       if (!r || (r.vorschau && !frei(r.vorschau))) { zeigeStart(); return; }
       zustand = { ansicht: 'rubrik', rubrik: id };
       var h = '';
@@ -394,6 +402,7 @@
       return '<div class="dpp-hinweis">' + esc(TEXTE.ticketSatz) + '<div class="dpp-wege"><button type="button" class="dpp-weg" data-dpp-flow="support" data-dpp-text="' + esc(q) + '">' + esc(TEXTE.ticket) + '</button></div></div>';
     }
     function zeigeSuche(q) {
+      flowZu();
       zustand = { ansicht: 'suche', q: q };
       var t = suche(q, 8, nur ? { rubrik: nur } : null);
       var h = '';
@@ -413,6 +422,7 @@
       inhalt.innerHTML = h;
     }
     function zeigeFlow(typ, text) {
+      flowZu();
       zustand = { ansicht: 'flow', typ: typ };
       inhalt.innerHTML = '<div class="dpp-kopf"><button type="button" class="dpp-back" data-dpp-start>‹ ' + esc(TEXTE.zurueck) + '</button></div><div class="dpp-flow"></div>';
       var box = inhalt.querySelector('.dpp-flow');
@@ -441,7 +451,7 @@
         /* Feld-Fragezeichen und F1: passender Eintrag direkt offen, sonst die Treffer zum Feldnamen */
         if (o.feld.tip && I.E['f-' + o.feld.tip]) { zeigeRubrik('felder', null, 'f-' + o.feld.tip); return; }
         var t = suche(o.feld.titel, 6);
-        if (t.length) { zustand = { ansicht: 'suche' }; inhalt.innerHTML = '<div class="dpp-k">' + esc(TEXTE.treffer) + '</div>' + liste(t.map(function (x) { return x.e; }), null, true); return; }
+        if (t.length) { flowZu(); zustand = { ansicht: 'suche' }; inhalt.innerHTML = '<div class="dpp-k">' + esc(TEXTE.treffer) + '</div>' + liste(t.map(function (x) { return x.e; }), null, true); return; }
         zeigeStart(); return;
       }
       if (o.eintrag && I.E[o.eintrag]) { zeigeRubrik(I.E[o.eintrag].r, null, o.eintrag); return; }

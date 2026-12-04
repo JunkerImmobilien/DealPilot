@@ -78,7 +78,9 @@
     pop.innerHTML = '<div class="dp-feldhilfe-titel">' + esc(d.titel) + (d.zusatz ? ' <span class="dp-feldhilfe-par">' + esc(d.zusatz) + '</span>' : '') + '</div>'
       + (d.body ? '<div class="dp-feldhilfe-body">' + esc(d.body) + '</div>' : '')
       + (w ? '<ul class="dp-feldhilfe-wofuer">' + w + '</ul>' : '')
-      + (!d.gepflegt && !d.body && !w ? '<div class="dp-feldhilfe-body dp-feldhilfe-leer">Zu diesem Feld gibt es noch keinen Hilfetext.</div>' : '');
+      + (!d.gepflegt && !d.body && !w ? '<div class="dp-feldhilfe-body dp-feldhilfe-leer">Zu diesem Feld gibt es noch keinen Hilfetext.</div>' : '')
+      /* pilot-eins-1 · am Rechner ist das Fragezeichen am Feld dieses Fenster: der Weg in den Piloten zum selben Feld */
+      + (window.DpPilot && DpPilot.aktiv && DpPilot.aktiv() ? '<div class="dp-feldhilfe-pilot" style="margin-top:7px;font:600 10.5px JetBrains Mono,monospace;letter-spacing:.06em;opacity:.75">F1 · MEHR IM PILOTEN</div>' : '');
     document.body.appendChild(pop);
     var r = f.getBoundingClientRect(), pr = pop.getBoundingClientRect();
     /* v1871a · Marcel (BMF-Rechner): „wenn ich mit der Maus über ein Feld fahre,
