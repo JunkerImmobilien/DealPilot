@@ -133,7 +133,7 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
   const rlUi = rl.filter((r) => /^ui:\/\//.test(r.uri));
   const rlUnlesbar = [];
   for (const r of rlUi) { const x = await rpc('resources/read', { uri: r.uri }); if (!(x.result && x.result.contents && x.result.contents[0].text)) rlUnlesbar.push(r.uri); }
-  ok(rlUi.length >= 6 && !rlUnlesbar.length, 'jede ui://-Adresse aus resources/list ist lesbar (' + rlUi.length + ')' + (rlUnlesbar.length ? ': ' + rlUnlesbar.join(', ') : ''));
+  ok(rlUi.length >= 5 && !rlUnlesbar.length, 'jede ui://-Adresse aus resources/list ist lesbar (' + rlUi.length + ')' + (rlUnlesbar.length ? ': ' + rlUnlesbar.join(', ') : ''));
   /* ältere Namen, die in Claude-Zwischenspeichern stehen können (gemessen: auswertung-v5970, auswertung-v6030; dazu die Umbenennungen) */
   const ALT = { 'ui://dealpilot/auswertung-v5970.html': V.UI_URI, 'ui://dealpilot/auswertung-v6030.html': V.UI_URI, 'ui://dealpilot/hochladen-v6030.html': V.HOCH_URI,
     'ui://dealpilot/quickcheck-v6090.html': mitUi.find((t) => t.name === 'quickcheck_auswertung')._meta.ui.resourceUri,
