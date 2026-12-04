@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'v4670';
+  var VERSION = 'mh-fuehrung-1';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -287,7 +287,7 @@
       return { nr: mfh ? String(w.nr || w.i + 1) : '', liste: mfh ? (e.erhoehungen || []) : E.objektListe(), heute: w.ist,
         letzte: mfh ? e.mv_letzte_erhoehung : feld('mv_letzte_erhoehung'), betrag: mfh ? e.mv_letzte_erhoehung_betrag : feld('mv_letzte_erhoehung_betrag'),
         wfl: w.wfl, mv_art: w.mv_art || '', art: w.art || 'wohnen', vgl_qm: (w.soll && w.soll.vgl_qm) || vgO, vgl_art: (w.soll && w.soll.vgl_quelle_art) || (m.vgl && m.vgl.quelle_art) || null,
-        vgl_eigen: mfh ? (e.vgl_qm || '') : '' };
+        vgl_eigen: mfh ? (e.vgl_qm || '') : '', beginn: mfh ? (e.mv_beginn || '') : feld('mv_beginn') };   /* mh-fuehrung-1 · Mietbeginn für die Sperrfrist des Entwurfs */
     });
     return { quellen: q, ctx: { kapp: m.kappung }, mfh: m.art === 'mfh', vgl: m.vgl || null };
   }
@@ -944,6 +944,44 @@
       OR.stufeAbrufen(Math.max(1, Math.min(dg || 3, isFinite(w) && w > 0 ? w : 3)));
     } catch (x) {}
   }
+  /* mh-fuehrung-1 · Entwurf einer Erhöhung nach § 558 BGB aus den Kernwerten, ohne eigene Rechnung.
+     von  = Miete heute (E.mieteMonat, wie die Ist-Miete des Jahresabgleichs)
+     auf  = zulässige Miete heute (sollAm → K.sollFuer, K.teil558: Vergleichsmiete, Kappungsgrenze mit Anrechnung)
+     datum = frühestes Wirksamwerden aus K.mhTermine (Kern): verlangbar frühestens 12 Monate nach der letzten Erhöhung
+             (§ 558 Abs. 1 Satz 2 BGB), wirksam ab Beginn des dritten Kalendermonats nach Zugang (§ 558b Abs. 1 BGB),
+             zusammen 15 Monate. Ohne eingetragene Erhöhung zählt der Mietbeginn (die Miete ist seitdem unverändert,
+             § 558 Abs. 1 Satz 1 BGB), ohne beides ist die Sperrfrist nicht geprüft und der Entwurf sagt das. Rein. */
+  function entwurfRein(q, heute, ctx, K, E) {
+    if (!q || !K || !E || !K.sollFuer || !K.mhTermine) return null;
+    var L = E.sortiert ? E.sortiert(q.liste) : (q.liste || []);
+    var ist = E.mieteMonat({ liste: L, heute: q.heute, letzte: q.letzte, betrag: q.betrag }, heute);
+    if (!(ist > 0)) return null;
+    var s = sollAm(q, L, heute, ist, ctx, K, E), zul = s.miete != null ? K.teil558(s, ist) : ist;
+    var bis = L.filter(function (x) { return x.datum <= heute; }), ab = E.ableiten(bis, heute), letzte = ab.letzte, basis = 'letzte';
+    if (!letzte && /^\d{4}-\d{2}-\d{2}$/.test(String(q.letzte || '')) && q.letzte <= heute) letzte = q.letzte;
+    if (!letzte && /^\d{4}-\d{2}/.test(String(q.beginn || ''))) { letzte = String(q.beginn).slice(0, 10); basis = 'beginn'; }
+    if (!letzte) basis = null;
+    var t = K.mhTermine({ art: '558', letzte: letzte || '', heute: heute.slice(0, 7) });
+    var luft = zul > ist + 0.5;
+    return { nr: q.nr || '', art: '558', von: Math.round(ist * 100) / 100, auf: luft ? Math.round(zul * 100) / 100 : null, luft: luft,
+      datum: t.wirksam_ab ? t.wirksam_ab + '-01' : null, verlangbar_ab: t.verlangbar_ab, sofort: !!t.verlangbar_sofort, wirksam_ab: t.wirksam_ab,
+      basis: basis, basis_datum: letzte || null, grenze: s.grenze || null, grund: s.grund || null, norm: t.norm };
+  }
+  function monatText(ym) { var m = /^(\d{4})-(\d{2})/.exec(String(ym || '')); return m ? ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][+m[2] - 1] + ' ' + m[1] : ''; }
+  function euroT(x) { return istZahl(x) ? x.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €' : ''; }
+  /** Der Satz über dem Entwurf (ohne „–“ und „;“). */
+  function entwurfText(en) {
+    if (!en) return '';
+    var t = en.luft ? 'Vorschlag aus deinen Angaben: von ' + euroT(en.von) + ' auf ' + euroT(en.auf) + ' im Monat' + (en.grenze ? ' (Grenze: ' + en.grenze + ')' : '') + '. '
+      : 'Heute ist keine Erhöhung nach § 558 BGB offen' + (en.grund ? ' (' + en.grund.replace(/\.$/, '') + ')' : '') + '. ';
+    if (en.datum) t += 'Frühestens wirksam ab ' + datumText(en.datum) + ': ' + (en.sofort ? 'verlangbar ab sofort' : 'verlangbar ab ' + monatText(en.verlangbar_ab))
+      + ', die neue Miete gilt ab Beginn des dritten Monats nach Zugang (' + (en.norm || '§ 558b Abs. 1 BGB') + '). ';
+    if (en.basis === 'letzte') t += 'Sperrfrist gerechnet ab der letzten Erhöhung am ' + datumText(en.basis_datum) + '.';
+    else if (en.basis === 'beginn') t += 'Sperrfrist gerechnet ab dem Mietbeginn am ' + datumText(en.basis_datum) + '.';
+    else t += 'Letzte Erhöhung und Mietbeginn fehlen, die Sperrfrist ist nicht geprüft.';
+    return t;
+  }
+  function heuteIsoJ() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function zuReiter(sec) {
     var d = doc(), t = d && d.querySelector('.tab[data-target-sec="' + sec + '"]');
     if (t) t.click();
@@ -957,7 +995,7 @@
       ziel 'erh': Mieterhöhung eintragen · 'mh': Mieterhöhung vorbereiten (Soll-Miete, Zielbild) */
   function wohnungMitLuft() {
     try {
-      var mp = mpJahr(_gewaehlt), M = global._dpMfh, E = M && Array.isArray(M.einheiten) ? M.einheiten : [];
+      var mp = mpJahr(_gewaehlt || heuteJahr()), M = global._dpMfh, E = M && Array.isArray(M.einheiten) ? M.einheiten : [];
       var w = mp && mp.wohnungen ? mp.wohnungen.filter(function (x) { return x.plus > 0.5; })[0] : null;
       if (!w) return 0;
       for (var i = 0; i < E.length; i++) if (String((E[i] && E[i].nr) || i + 1) === String(w.nr)) return i;
@@ -1015,30 +1053,59 @@
     if ((n || 0) > 30) { fertig(e); return; }
     setTimeout(function () { warteSichtbar(finde, fertig, (n || 0) + 1); }, 100);
   }
+  /* mh-fuehrung-1 · Marcel 06.12.2026 (Bestandsobjekt ETW, Experte): „Mieterhöhung vorbereiten springt nur in den Tab Miete und
+     nicht an die richtige Stelle.“ GEMESSEN (Staging, Demostraße 5, ETW, Experte, Zielbild ohne Haken): das Ziel 'mh' nahm den
+     ersten VORHANDENEN Kandidaten, #zb_soll_qm. Der liegt in #zb-inhalt, das ohne Haken „Zielbild festlegen“ display:none ist
+     (Marcels Objekt auf Prod: zb_aktiv false). warteSichtbar wartete 3 s, gab das unsichtbare Feld zurück, scrollIntoView tat
+     nichts, der Reiter blieb oben (scrollTop 0). Der v4090-Fix (warten bis sichtbar) half nur 'erh', dessen erster Kandidat
+     #mv-erh-host sichtbar wird. Jetzt: beide Knöpfe führen zur Liste der Mieterhöhungen (ETW/EFH #mv-erh-host im Reiter Miete,
+     MFH die Wohnung mit Luft im Fenster Einheiten), dort steht ein Entwurf (nur im Speicher) mit Weg und Übernehmen/Verwerfen.
+     Blendet der Detailgrad die Karte Mietvertrag aus (Einsteiger), wird sie NUR in dieser Ansicht eingeblendet (setzen fluechtig,
+     kein Speichern, der nächste Objektwechsel stellt die eigene Stufe wieder her) und der Entwurf sagt das. */
+  function mhEntwurfBauen(ziel, mfh, iW) {
+    var en = { ziel: mfh ? 'einheit' : 'objekt', nr: null, werte: { art: '558' }, vorbelegt: false, info: '', mfh: mfh };
+    var M = global._dpMfh, E = M && Array.isArray(M.einheiten) ? M.einheiten : [];
+    if (mfh) { var e = E[iW] || {}; en.nr = e.nr != null && e.nr !== '' ? String(e.nr) : String(iW + 1); }
+    if (ziel !== 'mh') return en;
+    try {
+      mpJahr(heuteJahr());   /* füllt _mp.q */
+      var Q = _mp.q, q = null;
+      if (Q && Q.quellen) q = mfh ? Q.quellen.filter(function (x) { return String(x.nr) === String(en.nr); })[0] : Q.quellen[0];
+      var r = entwurfRein(q, heuteIsoJ(), Q && Q.ctx, global.DpMietpotenzial, global.DpErhoehungen);
+      if (r) {
+        en.vorbelegt = true; en.rechnung = r;
+        en.werte = { art: '558', von: r.von, auf: r.auf, datum: r.datum || '', beleg: '' };
+        en.info = (mfh ? 'Wohnung ' + esc(en.nr) + '. ' : '') + esc(entwurfText(r));
+      }
+    } catch (x) {}
+    return en;
+  }
   function zuMiete(ziel) {
     var d = doc(); stil();
+    var Er = global.DpErhoehungen;
     var Mf = global.DpMfhEinheiten, mfh = !!(Mf && Mf.artMitEinheiten && Mf.artMitEinheiten() && global._dpMfh && Array.isArray(global._dpMfh.einheiten) && global._dpMfh.einheiten.length);
-    if (ziel === 'erh' && mfh && Mf.einheitOeffnen) {
-      try { Mf.einheitOeffnen(wohnungMitLuft()); } catch (x) {}
-      warteSichtbar(function () { return d.getElementById('mfh-we-erh-liste'); }, function (e) {
-        var det = e && e.querySelector('details'); if (det) det.open = true;
-        hervorheben(det || e);
-      });
-      return;
+    if (mfh && Mf.einheitOeffnen) {
+      var iW = wohnungMitLuft();
+      if (Er && Er.entwurfSetzen) Er.entwurfSetzen(mhEntwurfBauen(ziel, true, iW));
+      try { Mf.einheitOeffnen(iW); } catch (x) {}
+      warteSichtbar(function () { var h = d.getElementById('mfh-we-erh-liste'); return h && (h.querySelector('[data-erh-entwurf]') || h); }, function (e) { hervorheben(e); });
+      return 'einheit';
     }
-    var kand = ziel === 'mh' ? ['zb_soll_qm', 'mv-erh-host', 'mv_letzte_erhoehung'] : ['mv-erh-host', 'mv_letzte_erhoehung'];
-    var finde = function () { var e = null; kand.some(function (id) { var x = d.getElementById(id); if (x) { e = x; return true; } return false; }); return e; };
+    var en = mhEntwurfBauen(ziel, false, 0), karte = d.getElementById('mv-objekt-karte'), D = global.DpDetailgrad;
+    try { if (D && D.ausgeblendet && karte && D.ausgeblendet(karte)) { D.setzen(D.ebene(karte), { fluechtig: true, still: true });
+      en.info = (en.info ? en.info + ' ' : '') + 'Die Karte Mietvertrag ist in deinem Detailgrad ausgeblendet. Für diesen Schritt ist sie hier eingeblendet, deine Einstellung bleibt.'; } } catch (x) {}
+    if (Er && Er.entwurfSetzen) Er.entwurfSetzen(en);
+    try { if (Er && Er.objektMount) Er.objektMount(); } catch (x) {}
+    var finde = function () { var h = d.getElementById('mv-erh-host'); return h ? (h.querySelector('[data-erh-entwurf]') || h) : d.getElementById('mv_letzte_erhoehung'); };
     var e0 = finde(), sec = e0 && e0.closest ? e0.closest('.sec') : null;
     zuReiter(sec && sec.id ? sec.id : 's2');
     warteSichtbar(finde, function (e) {
-      if (!e) return;
-      var ziel2 = e;
-      if (e.id === 'mv-erh-host') {
-        var det = e.querySelector('details');
-        if (det) { det.open = true; ziel2 = det; var f = det.querySelector('input[data-erh-feld="datum"]'); setTimeout(function () { try { if (f) f.focus({ preventScroll: true }); } catch (x) {} }, 600); }
-      } else if (ziel === 'mh' && e.closest) ziel2 = e.closest('.f,.card') || e;
-      hervorheben(ziel2);
+      if (!e || !e.offsetParent) { try { if (typeof global.toast === 'function') global.toast('Die Liste der Mieterhöhungen steht im Reiter Miete in der Karte Mietvertrag.'); } catch (x) {} return; }
+      hervorheben(e);
+      var f = e.querySelector && e.querySelector('input[data-erh-feld="' + (en.vorbelegt ? 'auf' : 'datum') + '"]');
+      setTimeout(function () { try { if (f) f.focus({ preventScroll: true }); } catch (x) {} }, 600);
     });
+    return 'objekt';
   }
   /* ── v4090 · Geführter Ablauf ───────────────────────────────────────
      Marcel 23.11.2026: „es wäre besser, wenn man einen Ablauf hat, der einen da durchführt. Ich find es nicht
@@ -1087,7 +1154,9 @@
       if (k === 'miete') {
         var mp = null; try { mp = mpJahr(J); } catch (e) { mp = null; }
         var luft = !!(mp && mp.n && mp.zul > mp.ist + 0.5);
-        r.t = luft ? 'Luft bis zur zulässigen Miete. Erhöhung vorbereiten.' : 'Erhöhungen eintragen, sobald sie gelten.';
+        var kommt = null; try { var hI = heuteIsoJ(); kommt = (global.DpErhoehungen.alle() || []).filter(function (x) { return x.datum > hI && (!x.art || x.art === '558'); })[0] || null; } catch (e) { kommt = null; }
+        if (kommt) luft = false;   /* mh-fuehrung-1 · eine eingetragene Erhöhung in der Zukunft ist der neue Stand */
+        r.t = kommt ? 'Erhöhung ab ' + datumText(kommt.datum) + ' eingetragen' + (kommt.nr ? ' (Wohnung ' + kommt.nr + ')' : '') + '.' : luft ? 'Luft bis zur zulässigen Miete. Erhöhung vorbereiten.' : 'Erhöhungen eintragen, sobald sie gelten.';
         r.kn = luft ? knopf('mieterhoehung', 'Mieterhöhung vorbereiten', true) + (global.DpViviMieterhoehung && global.DpViviMieterhoehung.verfuegbar() ? ' ' + knopf('vivi-mh', 'In ViVi anlegen', false) : '') : knopf('miete', 'Erhöhung eintragen', false);
         r.tip = 'Die Ist-Miete ' + J + ' trägst du nach dem Jahresende ein. Jetzt kannst du Erhöhungen planen oder eintragen.';
       } else if (k === 'wert') {
@@ -1279,6 +1348,7 @@
     SCHRITTE: SCHRITTE, aktiverSchritt: aktiverSchritt, aufgabe: aufgabe, fuehrungHtml: fuehrungHtml, todo: todo,   /* v4090 · für den Prüfer */
     hgViviRein: hgViviRein, hausMitViviRein: hausMitViviRein, hgPlanVergleichRein: hgPlanVergleichRein,   /* v5920a */ offenListe: offenListe, fertigErgebnis: fertigErgebnis,   /* v4100 */
     standFuer: function (j) { var z = zeileJahr(j), w = mitWeg(); return z ? { z: z, s: stand(z, w, hausLesen()), weg: w } : null; },
+    entwurfRein: entwurfRein, entwurfText: entwurfText, mhEntwurfBauen: mhEntwurfBauen,   /* mh-fuehrung-1 */
     viviVerknuepft: viviVerknuepft, viviAbgleichen: viviAbgleichen, viviHgJahr: viviHgJahr, zuMiete: zuMiete, zuReiter: zuReiter, hervorheben: hervorheben,
     anlageVErlaubt: anlageVErlaubt, zuAnlageV: zuAnlageV, wechselJahr: wechselJahr,   /* v4110 */
     schritt: schritt };   /* v4150 · für den Prüfer */
