@@ -11,7 +11,7 @@
 #   spaeterer Lauf deutlich weniger, hat er weniger GESUCHT, nicht
 #   weniger gefunden. Dann ist "sauber" eine Luege.
 #
-# Gesamt zum Zeitpunkt des Einfrierens: 363 Fundstellen in 51 Datei(en)
+# Gesamt zum Zeitpunkt des Einfrierens: 353 Fundstellen in 50 Datei(en) (pilotprod-2: js/help.js 10 -> 0, Zeile entfernt)
 js/auth-401-handler.js	2
 js/auth.js	7
 js/autocomplete.js	1
@@ -30,7 +30,6 @@ js/dealscore2-ui.js	4
 js/feedback-modal.js	2
 js/financing-pdf.js	3
 js/financing.js	9
-js/help.js	10
 js/immometrica-import.js	2
 js/ki-lage.js	3
 js/ki-miete.js	2
