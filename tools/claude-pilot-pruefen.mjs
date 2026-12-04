@@ -110,7 +110,10 @@ const idx = lies('frontend/index.html');
 const mW = idx.match(/<script src="js\/claude-pilot-wissen\.js\?v=([^"]+)"/), mP = idx.match(/<script src="js\/claude-pilot\.js\?v=([^"]+)"/);
 ok(!!(mW && mP), 'index.html lädt claude-pilot-wissen.js und claude-pilot.js mit Buster' + (mW && mP ? ' (' + mW[1] + ', ' + mP[1] + ')' : ''));
 const mA = idx.match(/<script src="js\/mcp-apps\.js\?v=([^"]+)"/);
-ok(!!mA && /claude-pilot/.test(mA[1]), 'mcp-apps.js mit neuem Buster (' + (mA ? mA[1] : 'fehlt') + ')');
+/* v6180 · Hier stand „Buster enthält claude-pilot“. Seit mcp-frei-1 (eine spätere Änderung an mcp-apps.js mit eigenem Buster) war der Prüfer
+   rot, obwohl der Buster neuer war. Gemeint war: nicht mehr der Stand VOR claude-pilot-1. Ob ein Buster älter ist als seine Datei, prüft
+   tools/buster-ebenen-pruefen.mjs gegen git. (Auf main mit mcp-investor-1 übernommen.) */
+ok(!!mA && ['start-verbinden-1', 'start-verbinden-1a'].indexOf(mA[1]) < 0, 'mcp-apps.js mit Buster nach claude-pilot-1 (' + (mA ? mA[1] : 'fehlt') + ')');
 
 /* ── E · Gegenprobe ── */
 console.log('E  Gegenprobe');

@@ -1235,7 +1235,7 @@ window.DpClaudePilotWissen = {
     "berichte"
    ],
    "frage": "Kostet das was?",
-   "antwort": "Lesen, Rechnen, Ansichten und PDFs kosten nichts extra. Kontingent verbrauchen nur der Marktbericht und die Marktpreisindikation, genau wie in der App, und das Einlesen von Unterlagen zählt auf dein Kontingent für Dokument-Auswertungen. Claude nennt dir vorher den Preis und ruft erst nach deinem Ja ab. Den Connector gibt es ab dem Paket Starter, für Claude selbst brauchst du ein eigenes Claude-Konto.",
+   "antwort": "Lesen, Rechnen, Ansichten und PDFs kosten nichts extra. Kontingent verbrauchen nur der Marktbericht und die Marktpreisindikation, genau wie in der App, und das Einlesen von Unterlagen zählt auf dein Kontingent für Dokument-Auswertungen. Claude nennt dir vorher den Preis und ruft erst nach deinem Ja ab. Den Connector gibt es ab dem Paket Investor, auch in Pro und Partner. Für Claude selbst brauchst du ein eigenes Claude-Konto.",
    "sagen": "Was kostet ein Marktbericht für alle meine Objekte?",
    "kosten": "",
    "hub": false,

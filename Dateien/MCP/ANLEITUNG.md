@@ -40,13 +40,15 @@ Zwei getrennte Berechtigungen, jede aus ihrer eigenen Quelle, bei jedem Aufruf n
 
 | Bereich | entscheidet | Stand |
 |---|---|---|
-| DealPilot lesen, rechnen, Kosten-Abrufe | Plan-Merkmal `mcp_lesen` | Starter, Investor, Pro, Partner ja, Free nein (Migration 140) |
+| DealPilot lesen, rechnen, Kosten-Abrufe | Plan-Merkmal `mcp_lesen` | Investor, Pro, Partner ja. Free, Starter nein, Business und Enterprise nein und inaktiv (Migration 140, seit mcp-investor-1 Migration 146, Marcel 04.12.2026 „erst ab investor“) |
 | DealPilot anlegen und ändern | Plan-Merkmal `mcp_schreiben` | wie oben |
 | DealPilot PDF | Plan-Merkmal `mcp_pdf` | wie oben |
 | Hilfe und Pakete | immer | auch für ein Konto nur mit Hub |
 | Hub-Werkzeuge `hub_…` | allein der Hub (Firma, Linie, Abo) | Liste je Nutzer 5 Minuten zwischengespeichert |
 
 Ändern: die Merkmale je Plan in `plans.features` umstellen. Der Schalter `MCP_HUB_MIN_PLAN` (z. B. `investor`) in `/opt/dealpilot/.env` verlangt zusätzlich einen Mindestplan für die Hub-Werkzeuge. Vorgabe leer, also aus.
+
+Ein Starter-Konto mit bestehender Verbindung behält sie (mcp-investor-1). Claude sieht dann nur Hilfe und Pakete, jeder DealPilot-Aufruf antwortet mit dem Hinweis „DealPilot für Claude gibt es ab dem Paket Investor …“ (`mcpRechte.TEXT_GESPERRT`, `gesperrt: 'paket'`) statt mit einem Fehler. `pakete_und_preise` meldet je Paket `claude_connector`.
 
 ## Hub im selben Connector (v5900)
 

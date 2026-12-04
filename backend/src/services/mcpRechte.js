@@ -45,7 +45,10 @@ function darf(name, stufe, b) {
   return !!(b && b[g === 'kostet' ? 'lesen' : g]);
 }
 
-const TEXT_GESPERRT = 'Dieses Werkzeug gehört zu einem DealPilot-Paket, das dein Konto gerade nicht hat. Nichts wurde ausgeführt. '
-  + 'Welche Pakete es gibt, zeigt pakete_und_preise, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html.';
+/* mcp-investor-1 (Marcel 04.12.2026: „erst ab investor“) · DealPilot für Claude gibt es ab dem Paket Investor (Migration 146).
+   Eine bestehende Verbindung eines Starter-Kontos bleibt, jeder DealPilot-Aufruf bekommt diesen Hinweis statt eines Fehlers. */
+const PAKET_AB = 'Investor';
+const TEXT_GESPERRT = 'DealPilot für Claude gibt es ab dem Paket ' + PAKET_AB + ' (auch in Pro und Partner). Dein Konto hat dieses Paket gerade nicht, deshalb wurde nichts ausgeführt. '
+  + 'Hilfe und Pakete gehen weiter. Welche Pakete es gibt, zeigt pakete_und_preise, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html.';
 
-module.exports = { MERKMALE, IMMER, gruppe, bereiche, darf, TEXT_GESPERRT };
+module.exports = { MERKMALE, IMMER, gruppe, bereiche, darf, TEXT_GESPERRT, PAKET_AB };

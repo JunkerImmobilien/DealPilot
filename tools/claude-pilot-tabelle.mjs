@@ -259,7 +259,7 @@ export const EINTRAEGE = [
     antwort: 'Ja. Eingerichtet wird einmal am Rechner. Danach gilt der Connector auch in der Claude-App auf dem Handy, du fragst dort genauso.',
     sagen: '', werkzeuge: [], worte: 'handy smartphone iphone android mobil unterwegs app telefon' },
   { id: 'kosten', rubriken: ['verbinden', 'berichte'], frage: 'Kostet das was?',
-    antwort: 'Lesen, Rechnen, Ansichten und PDFs kosten nichts extra. Kontingent verbrauchen nur der Marktbericht und die Marktpreisindikation, genau wie in der App, und das Einlesen von Unterlagen zählt auf dein Kontingent für Dokument-Auswertungen. Claude nennt dir vorher den Preis und ruft erst nach deinem Ja ab. Den Connector gibt es ab dem Paket Starter, für Claude selbst brauchst du ein eigenes Claude-Konto.',
+    antwort: 'Lesen, Rechnen, Ansichten und PDFs kosten nichts extra. Kontingent verbrauchen nur der Marktbericht und die Marktpreisindikation, genau wie in der App, und das Einlesen von Unterlagen zählt auf dein Kontingent für Dokument-Auswertungen. Claude nennt dir vorher den Preis und ruft erst nach deinem Ja ab. Den Connector gibt es ab dem Paket Investor, auch in Pro und Partner. Für Claude selbst brauchst du ein eigenes Claude-Konto.',
     sagen: 'Was kostet ein Marktbericht für alle meine Objekte?', werkzeuge: [], worte: 'kosten kostet preis gebuehr geld bezahlen gratis kostenlos kontingent paket abo guthaben extra' },
   { id: 'pakete', rubriken: ['verbinden'], frage: 'Welche Pakete gibt es?',
     antwort: 'Claude nennt dir die Pakete mit ihren Preisen, monatlich und jährlich, mit Objekt- und Nutzergrenzen. Das geht auch ohne Paket. Gebucht wird in DealPilot.',

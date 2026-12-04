@@ -124,7 +124,7 @@ function _anleitung(k, z) {
     if (postfach.eintrag(k.hub)) s.push('das Postfach (neueste Mails, mit Ansicht) über das Werkzeug postfach');
   }
   let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
-  if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen mit einem DealPilot-Paket dazu (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
+  if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen ab dem Paket ' + rechte.PAKET_AB + ' dazu, auch mit Pro und Partner (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
   else if (!k.dp.schreiben || !k.dp.pdf) t += ' Weitere DealPilot-Funktionen nennt pakete_und_preise.';
   if (k.hub.stand === 'nicht_verknuepft') t += ' Ein Hub ist nicht verknüpft. Wer einen Hub gebucht hat, verbindet ihn dort mit „Mit DealPilot anmelden“ (nur das Inhaberkonto). Danach in Claude neu laden.';
   else if (k.hub.stand === 'plan') t += ' Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.';

@@ -214,13 +214,13 @@
   }
 
   /* mcp-frei-1 (Marcel 04.12.2026) · DealPilot für Claude ist für alle frei, die Rechte hängen am Plan-Merkmal mcp_lesen
-     (Migration 140, services/mcpRechte.js: Starter, Investor, Pro, Partner). Ohne das Merkmal stehen in Claude nur Hilfe und
+     (Migration 140, seit mcp-investor-1 Migration 146: Investor, Pro, Partner, nicht Starter). Ohne das Merkmal stehen in Claude nur Hilfe und
      Pakete bereit, das sagt der Hinweis vor dem Einrichten. Ohne gelesenen Plan kein Hinweis (nie raten). */
   function paketHinweis() {
     var f = null;
     try { f = (window.DealPilotPlanReady && window.DealPilotPlanReady.features) || (window.Sub && Sub.getCachedFeatures && Sub.getCachedFeatures()) || null; } catch (e) { f = null; }
     if (!f || f.mcp_lesen === true) return '';
-    return '<div class="dpcv-paket"><span>Dein Paket enthält DealPilot für Claude noch nicht. Verbinden kannst du trotzdem, Claude findet dann aber nur Hilfe und Pakete. Objekte lesen, rechnen und anlegen kann Claude ab dem Paket Starter.</span>'
+    return '<div class="dpcv-paket"><span>Dein Paket enthält DealPilot für Claude noch nicht. Verbinden kannst du trotzdem, Claude findet dann aber nur Hilfe und Pakete. Objekte lesen, rechnen und anlegen kann Claude ab dem Paket Investor.</span>'
       + '<button type="button" class="dpcv-link" data-pakete>Pakete ansehen</button></div>';
   }
 
