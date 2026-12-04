@@ -37,6 +37,10 @@
       var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       if (l) { l.style.setProperty('--gl-mx', (x * 100).toFixed(1) + '%'); l.style.setProperty('--gl-my', (y * 100).toFixed(1) + '%'); l.style.setProperty('--gl-schein', '1'); }
       if (!maus || ruhig || !aktiv()) return;
+      /* dcbild2 · Marcel 06.12.2026: „Man kann nicht gut auf ‚Eingaben ändern‘ klicken, dann flimmert das immer.“ Über einem
+         Bedienelement bleibt die Neigung stehen: sonst kippt die Karte mit jeder Mausbewegung weiter und der Knopf rutscht
+         unter dem Zeiger weg (Haus-Check gemessen 4 bis 5 px bei 32 px Knopfhöhe, 26 von 35 Punkten getroffen). */
+      if (e.target && e.target.closest && e.target.closest('button,a,summary,input,select,textarea,label,[role="button"]')) return;
       karte.style.setProperty('--gl-ry', ((x - 0.5) * 6).toFixed(2) + 'deg');
       karte.style.setProperty('--gl-rx', ((0.5 - y) * 5).toFixed(2) + 'deg');
       karte.classList.add('gl-neig');

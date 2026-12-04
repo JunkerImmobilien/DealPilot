@@ -165,6 +165,27 @@
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
+  /* dcbild2 · Marcel 06.12.2026: „Die Häuser werden in der Karte vom Rechner als Hintergrund angezeigt. Das soll aber im
+     Hintergrund von dem Bereich dargestellt werden, wo ‚Deal-Check · 20 Sekunden‘ steht.“ Die Einbettung lädt deshalb keine
+     Bildebene mehr (dealcheck-bilder.* hier nicht eingebunden, Karte deckend wie vor dc-bilder-1). Die Elternseite zeigt
+     die Bilder in ihrem Abschnitt und braucht dafür nur den Modus: dp:modus 'selbst' | 'vermieten', beim Laden und bei
+     jedem Reiterwechsel, nur an die geprüfte Elternseite (wie dp:hoehe). Feld typ wie verabredet, type wie die übrigen. */
+  var modusZuletzt = null;
+  function modusMelden(immer) {
+    var s = document.getElementById('dealcheck'); if (!s) return;
+    var m = s.classList.contains('eg-an') ? 'selbst' : 'vermieten';
+    if (m === modusZuletzt && !immer) return;
+    modusZuletzt = m;
+    try { window.parent.postMessage({ type: 'dp:modus', typ: 'dp:modus', modus: m }, eltern); } catch (e) {}
+  }
+  (function modusStart() {
+    var s = document.getElementById('dealcheck');
+    if (!s) { document.addEventListener('DOMContentLoaded', modusStart); return; }
+    modusMelden(true);
+    new MutationObserver(function () { modusMelden(false); }).observe(s, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('load', function () { modusMelden(true); });
+  })();
+
   /* landing-einbettung-dc-2 · Junker-Sitzung: Vorschaubild auf der Elternseite, beim ersten Klick die echte Karte.
      dp:bereit genau einmal, sobald die Felder des aktiven Reiters da sind und der Kern geladen ist,
      dp:fokus (nur von der erlaubten Elternseite) setzt den Fokus ins erste leere Pflichtfeld des aktiven Reiters. */
@@ -194,6 +215,7 @@
     if (document.readyState === 'complete' && sichtbar(e) && window.ScoreTier) {
       bereitGemeldet = true;
       try { window.parent.postMessage({ type: 'dp:bereit' }, eltern); } catch (x) {}
+      modusMelden(true);   /* dcbild2 · nach dem Reiter aus dem Fragment noch einmal sicher melden */
       return;
     }
     if (bn++ < 200) setTimeout(bereit, 150);
