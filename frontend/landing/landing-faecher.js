@@ -662,10 +662,24 @@
           var spalt = document.createElement('div'); spalt.className = 'lichtspalt';
           spalt.style.cssText = 'left:' + (mx - 40) + 'px;top:' + (r.y - 20) + 'px;width:80px;height:' + (r.h + 40) + 'px'; hk.appendChild(spalt);
           var auf = Math.min(60, r.w * .08);
+          /* pilotprod-3 · gemessen 06.12.2026 (getBoundingClientRect alle 40 ms über den Riss): bei 1920 und 1280 px schob sich
+             die linke Hälfte um auf (60 px) plus Kippen (2,5° um die Mitte, gut 10 px) bis 805 bzw. 490 px und damit über das
+             Zeilenende des Absatzes „Kaufpreis und Miete …“ (828 bzw. 508 px). Die linke Hälfte geht deshalb nur so weit nach
+             links, wie zwischen Textspalte und Karte Platz ist (12 px Luft, Kippen und Nachfedern der Kurve eingerechnet).
+             Die rechte Hälfte öffnet wie bisher. Einspaltig (unter 1180 px) steht die Karte unter dem Text, dort bleibt es. */
+          var aufL = auf;
+          try {
+            var textSp = hk.previousElementSibling;
+            if (textSp && innerWidth >= 1180) {
+              var kipp = (r.h / 2) * Math.sin(2.5 * Math.PI / 180);
+              var frei = card.getBoundingClientRect().left - textSp.getBoundingClientRect().right - 12 - kipp;
+              aufL = Math.max(0, Math.min(auf, frei / 1.25));
+            }
+          } catch (e) {}
           return Promise.all([
             anim(spalt, [{ opacity: 0, transform: 'scaleX(.2)' }, { opacity: 1, transform: 'scaleX(1.5)' }], { duration: 650 }),
             anim(sp.svg, [{ opacity: 1 }, { opacity: 0 }], { duration: 420 }),
-            anim(sp.L, [{ transform: 'none' }, { transform: 'translateX(' + (-auf) + 'px) rotate(-2.5deg)' }], { duration: 760, easing: 'cubic-bezier(.3,1.4,.5,1)' }),
+            anim(sp.L, [{ transform: 'none' }, { transform: 'translateX(' + (-aufL) + 'px) rotate(-2.5deg)' }], { duration: 760, easing: 'cubic-bezier(.3,1.4,.5,1)' }),
             anim(sp.R, [{ transform: 'none' }, { transform: 'translateX(' + auf + 'px) rotate(2.5deg)' }], { duration: 760, easing: 'cubic-bezier(.3,1.4,.5,1)' })
           ]).then(function () { return warte(500); }).then(function () {
             if (!lebt()) return;
@@ -673,7 +687,7 @@
             var kopf = $('.zs-kopf', zs), ki = $('[data-karte="inv"]', zs), kf = $('[data-karte="fin"]', zs), teile = $$('[data-t]', zs);
             kopf.style.opacity = 0; teile.forEach(function (t) { t.style.opacity = 0; });
             var Ti = rel(ki, hk), Tf = rel(kf, hk);
-            var Hi = { x: r.x - auf, y: r.y, w: r.w / 2, h: r.h }, Hf = { x: r.x + r.w / 2 + auf, y: r.y, w: r.w / 2, h: r.h };
+            var Hi = { x: r.x - aufL, y: r.y, w: r.w / 2, h: r.h }, Hf = { x: r.x + r.w / 2 + auf, y: r.y, w: r.w / 2, h: r.h };
             function von(H, T, rot) { return 'translate(' + (H.x - T.x).toFixed(1) + 'px,' + (H.y - T.y).toFixed(1) + 'px) scale(' + (H.w / T.w).toFixed(3) + ',' + (H.h / T.h).toFixed(3) + ') rotate(' + rot + 'deg)'; }
             [ki, kf].forEach(function (x) { x.style.transformOrigin = '0 0'; });
             sp.L.style.transformOrigin = '0 0'; sp.R.style.transformOrigin = '100% 0';
@@ -683,7 +697,7 @@
               anim($('.zs-pad', ki), [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, delay: 520, fill: 'backwards' }),
               anim(kf, [{ transform: von(Hf, Tf, 2.5) }, { transform: 'none' }], { duration: 1000, easing: feder, fill: 'none' }),
               anim($('.zs-pad', kf), [{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 450, delay: 520, fill: 'backwards' }),
-              anim(sp.L, [{ transform: 'translateX(' + (-auf) + 'px) rotate(-2.5deg)', opacity: 1 }, { transform: 'translate(' + (Ti.x - r.x) + 'px,' + (Ti.y - r.y) + 'px) scale(' + (Ti.w / (r.w / 2)).toFixed(3) + ',' + (Ti.h / r.h).toFixed(3) + ')', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)' }),
+              anim(sp.L, [{ transform: 'translateX(' + (-aufL) + 'px) rotate(-2.5deg)', opacity: 1 }, { transform: 'translate(' + (Ti.x - r.x) + 'px,' + (Ti.y - r.y) + 'px) scale(' + (Ti.w / (r.w / 2)).toFixed(3) + ',' + (Ti.h / r.h).toFixed(3) + ')', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)' }),
               anim(sp.R, [{ transform: 'translateX(' + auf + 'px) rotate(2.5deg)', opacity: 1 }, { transform: 'translate(' + (Tf.x + Tf.w - r.x - r.w) + 'px,' + (Tf.y - r.y) + 'px) scale(' + (Tf.w / (r.w / 2)).toFixed(3) + ',' + (Tf.h / r.h).toFixed(3) + ')', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)' }),
               anim(spalt, [{ opacity: 1 }, { opacity: 0 }], { duration: 700 }),
               warte(320).then(function () { return fuelleZwei($('.zs-zwei', zs), 1300); })
