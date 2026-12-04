@@ -199,7 +199,7 @@
 
   /* claude-pilot-1 · Datenschutz kurz aus der Wissensbasis (tools/claude-pilot-tabelle.mjs DATENSCHUTZ), sonst der bisherige Satz */
   function datenschutzKurz() {
-    var d = window.DpClaudePilotWissen && window.DpClaudePilotWissen.datenschutz;
+    var d = (window.DpPilotWissen && window.DpPilotWissen.datenschutz) || (window.DpClaudePilotWissen && window.DpClaudePilotWissen.datenschutz);   /* pilot-eins-1 */
     if (d && d.length) return d.map(esc).join(' ');
     return 'Namen, Mailadressen, Telefonnummern und Bankdaten Dritter gehen nur als Platzhalter wie [Name 1] an Claude. '
       + 'Bevor Claude etwas anlegt oder ändert, fragt Claude dich. Löschen kann Claude nichts. Trennen geht jederzeit unter Einstellungen › Konto.';
@@ -230,8 +230,11 @@
       if (!ok) return false;
       if (!document.getElementById('dpcv-css')) { var st = document.createElement('style'); st.id = 'dpcv-css'; st.textContent = AL_CSS; document.head.appendChild(st); }
       var alt = document.getElementById('dpcv'); if (alt) alt.remove();
-      /* claude-pilot-1 · Pilot-Chat statt Liste (claude-pilot.js mit claude-pilot-wissen.js), die Liste aus der Hilfe nur als Rückfall */
-      var pilot = !!(window.DpClaudePilot && window.DpClaudePilotWissen);
+      /* pilot-eins-1 · Marcel 06.12.2026: „man muss innerhalb des Modals zweimal scrollen … das muss kompakter … bitte hell“.
+         Statt des dunklen Chats (claude-pilot.js, eigener Scrollbereich) derselbe EINE Pilot wie unten rechts (pilot-eins.js),
+         hell, mit Rubrik Claude vorgewählt: die Gruppen als zugeklappte Liste, je höchstens sechs Fragen, eine Antwort offen.
+         Er hat KEINEN eigenen Scrollbereich, es scrollt nur der Rumpf des Fensters. Die Liste aus der Hilfe nur als Rückfall. */
+      var pilot = !!(window.DpPilot && window.DpPilotWissen);
       var kann = pilot ? '' : kannListe();
       var ov = document.createElement('div'); ov.id = 'dpcv'; ov.className = 'dpcv-ov';
       ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
@@ -263,7 +266,7 @@
       document.body.appendChild(ov);
       if (pilot) {
         try {
-          DpClaudePilot.mount(ov.querySelector('#dpcv-pilot'), { hilfe: function () { zu(); if (window.DealPilotHilfe && DealPilotHilfe.oeffne) DealPilotHilfe.oeffne('claude'); } });
+          DpPilot.mount(ov.querySelector('#dpcv-pilot'), { nurRubrik: 'claude', kompakt: true, onSprung: function (z) { if (z && z.video == null && !z.url) zu(); } });
         } catch (x) {}
       }
       function escTaste(e) { if (e.key === 'Escape' && document.getElementById('dpcv') === ov) { e.stopPropagation(); zu(); } }

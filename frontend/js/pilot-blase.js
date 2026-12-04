@@ -107,10 +107,18 @@
       'html body #dp-blase .dp-cp-bar button.dp-dik.dp-dik-an{background:#D8564C !important;border-color:#D8564C !important;color:#fff !important}',
       'html body #dp-blase .dp-cp-bar .dp-cp-send{flex:0 0 auto;height:44px;min-height:44px;padding:0 16px !important;border-radius:10px !important;border:0 !important;background:linear-gradient(110deg, var(--wl-e8cc7a, #E8CC7A), var(--wl-c9a84c, #C9A84C) 55%, var(--wl-b8932f, #b8932f)) !important;color:#141210 !important;font:600 13px/1 Inter,sans-serif !important}',
       '#dp-blase.zieht{outline:3px dashed ' + G + ';outline-offset:-6px}',
+      /* pilot-eins-1 · EIN Pilot: Reiter Hilfe (Wissen, kostenlos) und Co-Pilot (KI), je EIN Scrollbereich */
+      '#dp-blase .dpb-reiter{display:flex;gap:4px;background:rgba(243,234,208,.08);border-radius:9px;padding:3px}',
+      '#dp-blase .dpb-reiter button{border:0;background:transparent;color:#cfc4a8;border-radius:7px;padding:5px 10px;font:600 11.5px Inter,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}',
+      '#dp-blase .dpb-reiter button.an{background:' + GH + ';color:#1a1407}',
+      '#dp-blase .dpb-wissen{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px 16px;background:#fff;display:none}',
+      '#dp-blase.modus-hilfe .dpb-wissen{display:block}#dp-blase.modus-hilfe .dpb-rumpf{display:none}',
       '#dp-cp-verweis{margin-top:18px;padding:12px 16px;border:1px dashed color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 55%, transparent);border-radius:14px;background:#FBFAF6;font:13px/1.5 Inter,sans-serif;color:#5C554E;display:flex;gap:12px;align-items:center;flex-wrap:wrap}',
       '#dp-cp-verweis button{border:0;border-radius:9px;background:' + G + ';color:#1a1407;font:600 12.5px Inter,sans-serif;padding:7px 12px;cursor:pointer}',
       '@media (max-width:640px){#dp-blase-fab{right:10px;bottom:10px;width:46px;height:73px}'
-        + '#dp-blase{left:8px;right:8px !important;bottom:8px !important;width:auto;height:min(80vh,calc(100vh - 70px));z-index:10056}'
+        /* pilot-eins-1 · am Handy ein Blatt von unten, volle Breite, nie höher als der Bildschirm */
+        + '#dp-blase{left:0;right:0 !important;bottom:0 !important;width:auto;height:min(86vh,calc(100dvh - 48px));border-radius:16px 16px 0 0;border-bottom:0;z-index:10056}'
+        + '#dp-blase .dpb-reiter button{padding:5px 8px}#dp-blase .dpb-s{display:none}'
         + '#dp-blase .dp-cp-in{font-size:16px !important}#dp-blase .dpb-f1{display:none}body.dp-blase-an #dp-bb-fab{right:64px !important}}',
       '@media (prefers-reduced-motion:reduce){#dp-blase.an{animation:none}#dp-blase-fab{transition:none}}'
     ].join('\n');
@@ -133,25 +141,22 @@
       if (window.DealPilotFigur) { DealPilotFigur.css(); fab.innerHTML = '<span class="pf-wrap">' + DealPilotFigur.svg({}) + '</span><span class="dpb-schild">Pilot fragen</span>'; }
       else fab.innerHTML = '<span class="ersatz">' + FLIEGER + '</span>';
     } catch (e) { fab.innerHTML = '<span class="ersatz">' + FLIEGER + '</span>'; }
-    fab.addEventListener('click', function () { offen ? zu() : auf(); });
+    fab.addEventListener('click', function () { offen ? zu() : aufLetzter(); });
 
     fenster = document.createElement('div');
     fenster.id = 'dp-blase'; fenster.setAttribute('role', 'dialog'); fenster.setAttribute('aria-label', 'Pilot');
     fenster.innerHTML = '<div class="dpb-k"><div class="dpb-tt"><span class="dpb-t">Pilot</span><span class="dpb-s" id="dp-blase-bezug"></span></div>'
-      + '<button type="button" class="dpb-f1" title="Erklärt das Feld unter Maus oder Cursor, sucht in Hilfe und Abläufen - überall auch mit F1">Feld erklären · F1</button>'
-      + '<button type="button" class="dpb-hilfe" title="Die ganze Hilfe: Themen, Anleitungen, Abläufe">Hilfe</button>'
+      /* pilot-eins-1 · statt „Feld erklären · F1“ und „Hilfe“ zwei Reiter: Hilfe (ohne KI, kostenlos) und Co-Pilot (KI) */
+      + '<div class="dpb-reiter" role="tablist"><button type="button" role="tab" data-modus="hilfe" title="Hilfe, Feld-Erklärungen, Abläufe, Support und Feedback. Ohne KI, kostet nichts. Überall auch mit F1">Hilfe</button>'
+      + '<button type="button" role="tab" data-modus="ki" title="Co-Pilot: Fragen und Änderungen per Chat, mit KI (Tageslimit)">Co-Pilot · KI</button></div>'
       + '<button type="button" class="dpb-zu" aria-label="Schließen">×</button></div>'
+      + '<div class="dpb-wissen" id="dp-blase-wissen"></div>'
       + '<div class="dpb-rumpf" id="dp-blase-rumpf"></div>';
     document.body.appendChild(fenster);
     document.body.appendChild(fab);
     fenster.querySelector('.dpb-zu').addEventListener('click', zu);
-    fenster.querySelector('.dpb-hilfe').addEventListener('click', function () {
-      zu();
-      try { if (typeof window.showHelp === 'function') window.showHelp(); } catch (e) {}
-    });
-    fenster.querySelector('.dpb-f1').addEventListener('click', function () {
-      zu();
-      try { if (window.DealPilotPilot && DealPilotPilot.rufen) DealPilotPilot.rufen(); } catch (e) {}
+    fenster.querySelector('.dpb-reiter').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-modus]'); if (b) modus(b.getAttribute('data-modus'), true);
     });
     /* Datei auf das Fenster ziehen = anhaengen */
     fenster.addEventListener('dragover', function (e) { if (e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) { e.preventDefault(); fenster.classList.add('zieht'); } });
@@ -245,7 +250,55 @@
       : 'Es ist kein Objekt offen, ich beantworte Fragen zu DealPilot, Kennzahlen und Vorgehen. Für Änderungen und Unterlagen öffne zuerst ein Objekt.';
   }
 
-  function auf() {
+  /* ── pilot-eins-1 · Modus Hilfe (Wissen) oder Co-Pilot (KI) ──────────── */
+  var _modus = 'hilfe', _wissen = null;
+  function letzterModus() { try { return localStorage.getItem('dp_pilot_modus') === 'ki' ? 'ki' : 'hilfe'; } catch (e) { return 'hilfe'; } }
+  function wissenBauen() {
+    if (_wissen || !fenster || !window.DpPilot) return _wissen;
+    _wissen = DpPilot.mount(el('dp-blase-wissen'), {
+      onKi: function (q) { ki(q); },
+      /* Absprung in die App oder den Atlas: die Blase geht zu. Video und Handbuch öffnen einen neuen Tab, dann bleibt sie. */
+      onSprung: function (z) { if (z && z.video == null && !z.url) zu(); }
+    });
+    return _wissen;
+  }
+  function modus(m, merken) {
+    if (m === 'hilfe' && !wissenBauen()) m = 'ki';
+    _modus = m;
+    if (merken) { try { localStorage.setItem('dp_pilot_modus', m); } catch (e) {} }
+    if (!fenster) return;
+    fenster.classList.toggle('modus-hilfe', m === 'hilfe');
+    fenster.classList.toggle('modus-ki', m === 'ki');
+    [].forEach.call(fenster.querySelectorAll('.dpb-reiter [data-modus]'), function (b) { var an = b.getAttribute('data-modus') === m; b.classList.toggle('an', an); b.setAttribute('aria-selected', an ? 'true' : 'false'); });
+    if (m === 'ki') {
+      if (!el('dp-cp') && typeof window._dpCopilotMount === 'function') { try { window._dpCopilotMount(); } catch (e) {} }
+      ausstatten(); bezug();
+      var inp = el('dp-cp-in');
+      setTimeout(function () { try { if (inp) inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+      var log = el('dp-cp-log'); if (log) log.scrollTop = log.scrollHeight;
+    } else if (_wissen) setTimeout(function () { _wissen.fokus(); }, 60);
+  }
+  /** Hilfe öffnen: opts wie DpPilot.mount (rubrik, gruppe, eintrag, frage, feld, flow, text) */
+  function hilfe(o) {
+    offnen();
+    modus('hilfe');
+    if (_wissen) { _wissen.zeige(o || {}); var w = el('dp-blase-wissen'); if (w && !(o && o.eintrag)) w.scrollTop = 0; }
+  }
+  /** Co-Pilot (KI) mit vorbelegter Frage. Gesendet wird erst mit dem Senden-Knopf (zählt aufs Tageslimit). */
+  function ki(q) {
+    offnen();
+    modus('ki', true);
+    var inp = el('dp-cp-in');
+    if (inp && q) { inp.value = q; try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+  }
+  /* Knopf, Fragezeichen, Menü: letzter Modus, zuerst die Hilfe */
+  function aufLetzter() { offnen(); modus(letzterModus()); }
+  /* auf() ohne Angabe = Co-Pilot wie bisher (vivi-copilot.js, messe-drehbuch.js, Verweis im Reiter Pilot-Analyse) */
+  function auf(o) {
+    if (o && o.modus === 'hilfe') { hilfe(o); return; }
+    offnen(); modus('ki');
+  }
+  function offnen() {
     bauen();
     if (!el('dp-cp') && typeof window._dpCopilotMount === 'function') { try { window._dpCopilotMount(); } catch (e) {} }
     ausstatten();
@@ -254,9 +307,6 @@
     fenster.classList.toggle('ohne-fab', !istAn() || schmal());
     fenster.classList.add('an'); fab.classList.add('auf'); fab.setAttribute('aria-expanded', 'true');
     document.body.classList.add('dp-blase-offen');
-    var inp = el('dp-cp-in');
-    setTimeout(function () { try { if (inp) inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
-    var log = el('dp-cp-log'); if (log) log.scrollTop = log.scrollHeight;
   }
   function zu() {
     if (!fenster) return;
@@ -302,7 +352,7 @@
   /* Fragezeichen in der Kopfleiste: oeffnet das Pilot-Fenster (darin: Feld erklaeren, Hilfe) */
   function fragezeichen() {
     if (!angemeldet()) { try { if (typeof window.showHelp === 'function') window.showHelp(); } catch (e) {} return; }
-    offen ? zu() : auf();
+    offen ? zu() : aufLetzter();
   }
   /* v3962 · Marcel 22.11.2026: „Der Hilfe-Pilot soll bitte in der App-Version nie angezeigt
      werden. Füge auf dem Handy dann doch lieber ‚Hilfe (Pilot)‘ unter Aktionen im Menü unter
@@ -317,7 +367,7 @@
   function ausMenue() {
     var a = el('sb-actions-accordion');
     try { if (a && a.classList.contains('sb-actions-open') && typeof window.sbActionsToggle === 'function') window.sbActionsToggle(); } catch (e) {}
-    setTimeout(function () { if (!angemeldet()) { try { if (typeof window.showHelp === 'function') window.showHelp(); } catch (e) {} return; } auf(); }, 220);
+    setTimeout(function () { if (!angemeldet()) { try { if (typeof window.showHelp === 'function') window.showHelp(); } catch (e) {} return; } aufLetzter(); }, 220);
   }
   var GRUND = 12;
   function platz() {
@@ -379,6 +429,6 @@
   bauen();   /* synchron: der Rumpf muss stehen, bevor copilot.js montiert */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.DealPilotBlase = { VERSION: 'v3962', auf: auf, zu: zu, anhaengen: anhaengen, platz: platz, ausMenue: ausMenue,
+  window.DealPilotBlase = { VERSION: 'pilot-eins-1', auf: auf, zu: zu, hilfe: hilfe, ki: ki, modus: function () { return _modus; }, anhaengen: anhaengen, platz: platz, ausMenue: ausMenue,
     istOffen: function () { return offen; }, istAn: istAn, setzeAn: setzeAn, fragezeichen: fragezeichen };
 })();

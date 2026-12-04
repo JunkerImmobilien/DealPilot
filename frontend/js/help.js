@@ -1591,7 +1591,25 @@
   }
 
   // ─── Public API ─────────────────────────────────────────────────────
+  /* pilot-eins-1 · Marcel 06.12.2026: „das gesamte Hilfe-Modal rausnehmen und das Wissen ausschließlich darüber [den Piloten]
+     anzeigen“. Jeder Aufruf landet im EINEN Piloten (pilot-eins.js, Blase Reiter Hilfe), dieselben Texte aus HELP_TOPICS
+     (tools/pilot-wissen.mjs). Das Fenster unten bleibt bis zur Abnahme hinter dem Schalter dp_alte_hilfe = '1' (oder ?altehilfe)
+     und auf der Anmeldeseite. Nach der Abnahme können _buildHelpModal, _renderTopic, die Suche und helpAskAI weg, HELP_TOPICS bleibt
+     (Quelle für den Piloten und für den Backend-Spiegel tools/frontend-konstanten.mjs). */
+  function _imPiloten(id, h) {
+    try {
+      if (!(window.DpPilot && DpPilot.oeffnen)) return false;
+      if (!id) return DpPilot.oeffnen({ rubrik: 'ablaeufe' });
+      if (_ALIAS[id]) id = _ALIAS[id];
+      var t = HELP_TOPICS.filter(function (x) { return x.id === id; })[0];
+      if (!t) return DpPilot.oeffnen({});
+      var i = -1;
+      if (h) t.sections.some(function (s, j) { if (s.h === h) { i = j; return true; } return false; });
+      return DpPilot.oeffnen(i >= 0 ? { eintrag: 'h-' + id + '-' + i } : { rubrik: id });
+    } catch (e) { return false; }
+  }
   function showHelp() {
+    if (_imPiloten()) return;
     _buildHelpModal();
     var m = document.getElementById('help-modal');
     if (m) {
@@ -1620,7 +1638,8 @@
     alleThemen: function () { return HELP_TOPICS; },
     formen: function (q) { return _woerter(q); },
     oeffne: function (id, h) {
-      showHelp(); _selectTopic(id);
+      if (_imPiloten(id || 'ablaeufe', h)) return;   /* pilot-eins-1 */
+      window.showHelp(); _selectTopic(id);
       if (h) setTimeout(function () {
         var c = document.getElementById('help-content'); if (!c) return;
         var hs = c.querySelectorAll('.help-section h3');

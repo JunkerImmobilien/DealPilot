@@ -102,8 +102,19 @@
     } catch (e) { return null; }
   }
 
-  function showFeedback() {
+  /* pilot-eins-1 · Marcel 06.12.2026: „Auch Feedback und Support kannst du über die Pilot-Hilfe steuern.“
+     showFeedback() ohne Angabe (Menü „Feedback & Support“, Aktionen, Handy-Blatt) öffnet den Piloten mit diesem Ablauf.
+     Der Pilot ruft showFeedback({ host, typ, text, onClose }): DASSELBE Formular (Felder, Sterne, Kategorien, Bilder, Objekt,
+     Diagnose) wird in seinem Fenster eingebettet und sendet wie bisher an POST /api/v1/feedback (support_tickets bzw.
+     feedback_entries, Mail an SUPPORT_MAIL_TO bzw. FEEDBACK_MAIL_TO). Ohne Pilot (Schalter dp_alte_hilfe, Anmeldeseite)
+     bleibt das Fenster wie bisher. */
+  var _fbOpts = null;
+  function showFeedback(opts) {
+    opts = (opts && typeof opts === 'object' && !(opts instanceof Event)) ? opts : {};
+    if (!opts.host && window.DpPilot && DpPilot.oeffnen && DpPilot.oeffnen({ flow: opts.typ === 'support' ? 'support' : 'feedback', text: opts.text || '' })) return;
+    if (opts.host) { var alt = document.getElementById('feedback-modal'); if (alt) { _fbOpts = null; closeFeedback(); } }
     if (document.getElementById('feedback-modal')) return;
+    _fbOpts = opts.host ? opts : null;
 
     var modal = document.createElement('div');
     modal.id = 'feedback-modal';
@@ -288,7 +299,8 @@
         '</div>' +
       '</div>';
 
-    document.body.appendChild(modal);
+    if (_fbOpts) { modal.classList.add('fb-eingebettet'); _fbEinbettCss(); _fbOpts.host.appendChild(modal); }
+    else document.body.appendChild(modal);
     // V115: Body-Klasse setzen damit das Free-Watermark (body.plan-free .body::before)
     //       nicht durchs Modal scheint — siehe CSS-Selektor body.fb-modal-open.plan-free
     document.body.classList.add('fb-modal-open');
@@ -338,10 +350,29 @@
 
     _fbFillDiag(diag);
 
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) closeFeedback();
-    });
-    document.addEventListener('keydown', _fbEscHandler);
+    /* pilot-eins-1 · kein Schließen per Klick daneben mehr (Marcel 24.11.2026: nur ×, Esc, Abbrechen) */
+    if (_fbOpts) {
+      if (_fbOpts.typ === 'support') { var tb = modal.querySelector('.fb-type-tab[data-type="support"]'); if (tb) _fbSwitchType(tb); }
+      if (_fbOpts.text) { var ta0 = document.getElementById(_fbOpts.typ === 'support' ? 'fb-text-support' : 'fb-text-feedback'); if (ta0) { ta0.value = String(_fbOpts.text).slice(0, 3000); ta0.dispatchEvent(new Event('input')); } }
+    } else document.addEventListener('keydown', _fbEscHandler);
+  }
+  /* im Piloten: ohne Overlay, Kopf und Kreuz (der Pilot hat eigene), Raster einspaltig, wächst mit dem Inhalt (EIN Scrollbereich) */
+  function _fbEinbettCss() {
+    if (document.getElementById('fb-eingebettet-css')) return;
+    var st = document.createElement('style'); st.id = 'fb-eingebettet-css';
+    st.textContent = 'html body #feedback-modal.fb-overlay.fb-eingebettet{position:static !important;inset:auto !important;z-index:auto !important;background:none !important;backdrop-filter:none !important;padding:0 !important;display:block !important;overflow:visible !important;animation:none !important}'
+      + 'html body #feedback-modal.fb-eingebettet::before{display:none !important}'
+      + 'html body #feedback-modal.fb-eingebettet .fb-modal{width:auto !important;max-width:none !important;max-height:none !important;height:auto !important;overflow:visible !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;background:transparent !important}'
+      + 'html body #feedback-modal.fb-eingebettet .fb-brandbar,html body #feedback-modal.fb-eingebettet .fb-close,html body #feedback-modal.fb-eingebettet .fb-head{display:none !important}'
+      + 'html body #feedback-modal.fb-eingebettet .fb-body,html body #feedback-modal.fb-eingebettet .fb-modal-body{overflow:visible !important;max-height:none !important;padding:0 !important}'
+      + 'html body #feedback-modal.fb-eingebettet .fb-type-tabs,html body #feedback-modal.fb-eingebettet .toggle-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:6px !important;margin:0 0 10px !important}'
+      + 'html body #feedback-modal.fb-eingebettet .fb-type-tab{padding:8px 10px !important;min-height:0 !important}html body #feedback-modal.fb-eingebettet .fb-type-d,html body #feedback-modal.fb-eingebettet .fb-type-icon{display:none !important}'
+      + 'html body #feedback-modal.fb-eingebettet [class*="grid"],html body #feedback-modal.fb-eingebettet .details,html body #feedback-modal.fb-eingebettet .fb-criteria,html body #feedback-modal.fb-eingebettet .fb-cats{grid-template-columns:1fr !important}'
+      + 'html body #feedback-modal.fb-eingebettet .detail{grid-column:auto !important}'
+      + 'html body #feedback-modal.fb-eingebettet .section,html body #feedback-modal.fb-eingebettet .fb-section{padding:10px 0 !important;margin:0 !important}'
+      + 'html body #feedback-modal.fb-eingebettet .ta{font-size:16px !important}'
+      + 'html body #feedback-modal.fb-eingebettet .footer,html body #feedback-modal.fb-eingebettet .fb-foot{position:static !important;padding:10px 0 0 !important;background:transparent !important;flex-wrap:wrap;gap:8px}';
+    document.head.appendChild(st);
   }
 
   function _fbEscHandler(e) {
@@ -619,6 +650,8 @@
   function closeFeedback() {
     var m = document.getElementById('feedback-modal');
     if (m) m.remove();
+    var o = _fbOpts; _fbOpts = null;
+    if (o && typeof o.onClose === 'function') { try { o.onClose(); } catch (e) {} }
     document.body.classList.remove('fb-modal-open');  // V115
     document.removeEventListener('keydown', _fbEscHandler);
   }
