@@ -7269,10 +7269,16 @@ function renderTransferList() {
        Objekt-Tab tat es bis v1664 ebenfalls. */
     if (sel.indexOf('ph')  !== -1) parts.push('<b>1 Marktwert-Abruf</b>');
     if (sel.indexOf('spr') !== -1) parts.push('<b>1 Marktwert-Abruf</b>');
-    if (sel.indexOf('dpmb') !== -1) parts.push('<b>1 Bewertung</b>');
-    if (!parts.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    /* start-wahl-2 · die Marktpreisindikation heißt beim Namen, mit Restkontingent; ist sie laut Einstellung gewollt, aber das
+       Kontingent leer, steht das hier statt still nichts (Marcel 04.12.2026). */
+    if (sel.indexOf('dpmb') !== -1) parts.push('<b>1 Marktpreisindikation</b>' + (_mpiVorwahl.rest != null ? ' (noch ' + _mpiVorwahl.rest + ')' : ''));
+    if (!parts.length) {
+      if (_mpiVorwahl.grund === 'leer') { el.innerHTML = '<span class="qc-credit-dot"></span>Marktpreisindikation nicht vorausgewählt: dein Kontingent ist aufgebraucht.'; el.style.display = ''; return; }
+      el.style.display = 'none'; el.innerHTML = ''; return;
+    }
     var n = parts.length;
-    var txt = 'Beim <b>Abrufen</b> ' + (n > 1 ? 'werden ' : 'wird ') + parts.join(' + ')
+    var txt = (_mpiVorwahl.aktiv && sel.indexOf('dpmb') !== -1 ? 'Vorausgewählt laut Einstellungen. ' : '')
+            + 'Beim <b>Abrufen</b> ' + (n > 1 ? 'werden ' : 'wird ') + parts.join(' + ')
             + ' aus deinem Kontingent verbraucht.';
     var demo = false;
     try { demo = !!(window._qcAvmHealth && window._qcAvmHealth.mode === 'stub'); } catch (e) {}
@@ -7280,6 +7286,30 @@ function renderTransferList() {
     el.innerHTML = '<span class="qc-credit-dot"></span>' + txt;
     el.style.display = '';
   }
+  /* start-wahl-2 · Marcel 04.12.2026: „Bei der Datenaufnahme im Quick-Check die Marktpreisbewertung vorlegen, dass sie automatisch
+     angeschaltet ist und mit abgerufen wird.“ Einstellung dp_qc_mpi_auto (Einstellungen › Darstellung › Quick-Check, fehlt = an).
+     Hier wird NUR vorausgewählt: die Kachel DealPilot (Marktpreisindikation, Stufe 1 = Kontingent mpi) bekommt ihr Häkchen,
+     der Hinweis daneben nennt den Verbrauch und den Rest aus /ai/credits. Abgerufen und abgerechnet wird wie bisher erst mit
+     „Abrufen“. Ohne Rest (oder ohne lesbares Kontingent) bleibt sie abgewählt, bei leerem Kontingent mit Satz. */
+  var _mpiVorwahl = { aktiv: false, rest: null, grund: '' };
+  function _mpiAutoAn() { try { return localStorage.getItem('dp_qc_mpi_auto') !== '0'; } catch (e) { return true; } }
+  function _mpiVorwaehlen() {
+    var cb = document.querySelector('#qc7-sources input[value="dpmb"]');
+    if (!cb || cb.disabled || !_mpiAutoAn()) { _mpiVorwahl = { aktiv: false, rest: null, grund: _mpiAutoAn() ? '' : 'aus' }; _updateCreditHint(); return; }
+    var tok = ''; try { tok = localStorage.getItem('ji_token') || ''; } catch (e) {}
+    if (!tok) return;
+    fetch('/api/v1/ai/credits', { headers: { 'Authorization': 'Bearer ' + tok } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+      var m = c && c.arten && c.arten.mpi, rest = (m && m.rest != null && isFinite(Number(m.rest))) ? Number(m.rest) : null;
+      if (rest == null) { _mpiVorwahl = { aktiv: false, rest: null, grund: 'unbekannt' }; _updateCreditHint(); return; }
+      if (rest < 1) {
+        if (_mpiVorwahl.aktiv && cb.checked) { cb.checked = false; var l0 = cb.closest('.qc7-src'); if (l0) l0.classList.remove('on'); }
+        _mpiVorwahl = { aktiv: false, rest: 0, grund: 'leer' }; _updateCreditHint(); return;
+      }
+      _mpiVorwahl = { aktiv: !cb.checked || _mpiVorwahl.aktiv, rest: rest, grund: '' };
+      if (!cb.checked) { cb.checked = true; toggleSource(cb); } else _updateCreditHint();
+    }, function () { _mpiVorwahl = { aktiv: false, rest: null, grund: 'unbekannt' }; });
+  }
+
   function _creditParts(sources) {
     var inputs = QcEngine.getInputs();
     var hasKp = !!QcEngine.num(inputs.kp);
@@ -7479,6 +7509,7 @@ function renderTransferList() {
     try { if (window.__qcLageVorgabe) window.__qcLageVorgabe.vorbelegen(); } catch(e){} /* v2159 */
     _qbAbgerufen = {};   /* v3353 */
     _qbSetRunBtn('abrufen');
+    try { _mpiVorwaehlen(); } catch (e) {}   /* start-wahl-2 */
     try { if (typeof scheduleUpdate==='function') scheduleUpdate(); } catch(e){}
     showToast('Neuer Vorgang \u2014 alles zur\u00fcckgesetzt');
   }
@@ -7511,6 +7542,7 @@ function renderTransferList() {
     attach3DTilt();
     bindInputs();
     scheduleUpdate();
+    try { setTimeout(_mpiVorwaehlen, 400); } catch (e) {}   /* start-wahl-2 */
   }
 
   function addExposePhotos(arr) {
