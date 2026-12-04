@@ -140,7 +140,10 @@
     '.dcp-ein input:focus{outline:2px solid ' + G + ';outline-offset:0}',
     '.dcp-los{flex:0 0 auto;border:0;border-radius:10px;padding:0 16px;background:linear-gradient(110deg,' + GH + ',' + G + ' 55%,' + GL + ');color:#1a1407;font:600 13px "Space Grotesk",sans-serif;cursor:pointer;min-height:0}',
     '.dcp-hilfe{border:1px solid ' + G + ';background:transparent;color:' + GH + ';border-radius:8px;padding:5px 10px;font:600 12px Inter,sans-serif;cursor:pointer;margin-top:8px;min-height:0}',
-    '@media (max-width:560px){.dcp{padding:10px}.dcp-log{max-height:300px}.dcp-ein input{font-size:16px !important}.dcp-b{max-width:100%}}'
+    /* am Handy setzt die App Knöpfe auf 44 px Höhe (Tippziel): die Chips laufen dann als eine wischbare Zeile statt sieben Reihen */
+    '@media (max-width:560px){.dcp{padding:10px}.dcp-log{max-height:300px}.dcp-ein input{font-size:16px !important}.dcp-b{max-width:100%}'
+    + '.dcp-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -10px 10px;padding:0 10px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
+    + '.dcp-chips::-webkit-scrollbar{display:none}.dcp-chips .dcp-chip{flex:0 0 auto;white-space:nowrap}}'
   ].join('\n');
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
