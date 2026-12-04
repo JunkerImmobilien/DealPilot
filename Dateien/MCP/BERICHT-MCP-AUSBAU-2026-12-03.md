@@ -223,3 +223,14 @@ Commit `7d66b3c1c`, auf Staging gebaut (`SERVER_VERSION 6020`), Prod nicht angef
 - **Prüfer:** neu `tools/mcp-bestaetigung-pruefen.mjs` (61 Punkte ohne Datenbank, 83 mit `--live`); alle MCP-Prüfer, `hub-dp`, `alexa`, `vorschau`, `buster-ebenen`, `ki-deckel` grün, ohne Datenbank und live gegen Staging (Tabelle im Einzelbericht).
 - **Grenze:** In Claude sieht das Modell den Token; er beweist die gezeigte Rückfrage und unveränderte Argumente, die menschliche Zustimmung bleibt beim Client (Freigabe je Werkzeugaufruf). Im Hub und bei Alexa erreicht der Token das Modell nicht.
 - **Hub:** Vertrag `Dateien/Makler-Hub/Hub-nach-DealPilot.md` Abschnitt 5 um `bestaetigung` ergänzt; `naechster_aufruf` unverändert zurückschicken genügt weiter.
+
+## Nachtrag v6030 · Investor Deal Score, Steuerverlauf, Objekt-Cockpit, Jahresabschluss, Hochladen im Fenster (04.12.2026)
+
+Aus Marcels Test: Im Plan mit Investor Deal Score zeigen Steckbrief, Score im Detail, Vergleich und Cockpit nur noch diesen, als Gesamtwertung
+(gespeicherter `_ds2_score`) mit Investment- und Finanzierungs-Score und den Gruppen mit Kennzahlen (Kern `dealscore2.js` jetzt gespiegelt, keine
+eigene Rechnung). Neu: `steuer_verlauf`, `objekt_cockpit`, `jahresabschluss` (mit Ansicht) und `jahresabschluss_festschreiben` (Einmal-Bestätigung),
+Prompt „Jahresabschluss“. `unterlagen_hochladen` kennt `jahr` und lässt die Dateien direkt in der Ansicht im Chat hochladen (zweiter Schlüssel nur in
+`_meta`, Route `/api/v1/mcp-einlesen/fenster` ohne Anmeldung, CORS nur für die Sandboxen der Hosts, Migration 143). Die Dateien landen immer in der
+DealPilot-Ablage, Ordner nach Art. Offen: Abnahme im echten Client, ob claude.ai für einen eigenen Connector `connectDomains` zulässt (Rückfall: Link).
+Alle MCP-Prüfer ohne DB und `--live` gegen Staging grün, neuer Prüfer `tools/mcp-jahresabschluss-pruefen.mjs` (49 / 73 Punkte).
+Einzelheiten: `Dateien/MCP/BERICHT-v6030.md`. Staging ausgerollt, Prod nicht angefasst.
