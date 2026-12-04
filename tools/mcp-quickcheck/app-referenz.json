@@ -1,0 +1,161 @@
+{
+ "erfasst_am": "2026-12-04",
+ "quelle": "app.staging.dealpilot.immo, Quick-Check im iframe, #qcb-host innerText",
+ "faelle": [
+  {
+   "name": "ETW Bielefeld, Zustand mittel",
+   "inputs": {
+    "plz": "33602",
+    "ort": "Bielefeld",
+    "str": "Musterstraße",
+    "hnr": "1",
+    "objektart": "ETW",
+    "wfl": "65",
+    "bj": "1972",
+    "zimmer": "",
+    "energieklasse": "",
+    "stellplatz": "",
+    "kp": "180.000",
+    "nkm": "650",
+    "hg": "280",
+    "hg_split": "29,3",
+    "ek": "21168",
+    "zins": "4,76",
+    "tilg": "1,5",
+    "lageklasse": "B",
+    "knk_teile": "6.5;1.12;0.57;3.57;0",
+    "zustand": "normal",
+    "san": "",
+    "einheiten": ""
+   },
+   "text": "22\nERSTEINSCHÄTZUNG · KRITISCH\nFinger weg. Weitersuchen\n\nFür die B-Lage zu wenig Rendite: 4,3 % brutto statt deiner 5,0 % (deutlich unter deinem Ziel). Deine Zielrendite erreicht er erst bei einem Kaufpreis von 156.000 € oder darunter. Klare Absage, die Kennzahlen sind so weit von solide entfernt, dass auch starkes Verhandeln das nicht rettet. Erst bei einem Kaufpreis um 106.000 € käme die Rechnung in Reichweite. Empfehlung: weitersuchen.\n\nLAGEKLASSE\nA\nB\nC\nZiel 5 % brutto\nPreis ohne Marktvergleich\n180.000 €\nFür den Vergleich oben die DealPilot-Marktbewertung abrufen.\nZustand und Modernisierung\n8 von 20\nModernisierungspunkte\nJe mehr modernisiert ist, desto länger hält das Haus wirtschaftlich. Das fließt in Wert und Miete ein. Abgeschätzt aus Zustand „mittel“: mittlerer Modernisierungsgrad. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.\nAnnahme je Gewerk\nRendite unter dem Ziel der B-Lage\n4,3 %\nZiel 5 %\nBruttorendite · Ziel 5 % · Kaufpreisfaktor 23,1. Die Lageklasse ist deine Grenze, der Deal kann trotzdem gut sein (siehe Urteil).\nFinanzierung trägt sich nicht\n-384 €\npro Monat\n100 % finanziert · 4,76 % Zins · 1,5 % Tilgung · DSCR 0,59\nZIELKAUFPREIS · WAS DER PREIS SEIN MÜSSTE\nRENDITE-ZIEL B-LAGE\n156.000 €\nNachlass 24.000 € (13 %) · 5 % brutto\nCASHFLOW NULL VOR STEUERN · DEINE FINANZIERUNG\n106.000 €\nNachlass 74.000 € (41 %), diese Grenze greift\n\nVerhandlungsrahmen, kein Wert. Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.\n\nANGESETZTE MIETE\nDeine Ist-Miete.\n650 € / Monat\n10,00 €/m² kalt\n\nFür den Abgleich oben die DealPilot-Marktbewertung abrufen.\n\nMietpreisbremse gilt, Mieterschutzverordnung NRW: bei Neuvermietung höchstens ortsübliche Vergleichsmiete + 10 % (§ 556d BGB); im Quick-Check ist die Vergleichsmiete aus der Marktmiete geschätzt, vor Vertragsschluss mit dem Mietspiegel prüfen · Kappungsgrenze 15 % in drei Jahren (Mieterschutzverordnung NRW).\n\nDAFÜR\nNettomietrendite 3,3 %, gut (ab 3 %)\nDAGEGEN\nBruttomietrendite 4,3 % deutlich unter deinem Ziel (5,0 % für die B-Lage)\nCashflow -384 €/Mo, Zuzahlung nötig\nDSCR 0,59 kritisch, Finanzierung schwierig",
+   "score": 22,
+   "kpcf0": 106476
+  },
+  {
+   "name": "ETW Bielefeld, ohne Zustand",
+   "inputs": {
+    "plz": "33602",
+    "ort": "Bielefeld",
+    "str": "Musterstraße",
+    "hnr": "1",
+    "objektart": "ETW",
+    "wfl": "65",
+    "bj": "1972",
+    "zimmer": "",
+    "energieklasse": "",
+    "stellplatz": "",
+    "kp": "140.000",
+    "nkm": "650",
+    "hg": "280",
+    "hg_split": "29,3",
+    "ek": "16534",
+    "zins": "4,76",
+    "tilg": "1,5",
+    "lageklasse": "B",
+    "knk_teile": "6.5;1.16;0.58;3.57;0",
+    "zustand": "",
+    "san": "",
+    "einheiten": ""
+   },
+   "text": "30\nERSTEINSCHÄTZUNG · KRITISCH\nObjekt passt. Finanzierung prüfen\n\nDas Objekt passt: 5,6 % brutto erfüllen dein Ziel für die B-Lage. Es scheitert an der Finanzierung: Cashflow -175 €/Monat, DSCR 0,76. Mit rund 34.000 € mehr Eigenkapital trägt sich das Objekt selbst (Cashflow null). Prüfe, wie viel Eigenkapital du einbringen willst, oder verhandle den Preis auf 106.000 €.\n\nLAGEKLASSE\nA\nB\nC\nZiel 5 % brutto\nPreis ohne Marktvergleich\n140.000 €\nFür den Vergleich oben die DealPilot-Marktbewertung abrufen.\nRendite erfüllt das Ziel der B-Lage\n5,6 %\nZiel 5 %\nBruttorendite · Ziel 5 % · Kaufpreisfaktor 17,9\nFinanzierung trägt sich nicht\n-175 €\npro Monat\n100 % finanziert · 4,76 % Zins · 1,5 % Tilgung · DSCR 0,76. Mit rund 34.000 € mehr Eigenkapital läge der Cashflow bei null.\nZIELKAUFPREIS · WAS DER PREIS SEIN MÜSSTE\nRENDITE-ZIEL B-LAGE\n140.000 €\nkein Nachlass nötig · 5 % brutto\nCASHFLOW NULL VOR STEUERN · DEINE FINANZIERUNG\n106.000 €\nNachlass 34.000 € (24 %), diese Grenze greift\n\nVerhandlungsrahmen, kein Wert. Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.\n\nANGESETZTE MIETE\nDeine Ist-Miete.\n650 € / Monat\n10,00 €/m² kalt\n\nFür den Abgleich oben die DealPilot-Marktbewertung abrufen.\n\nMietpreisbremse gilt, Mieterschutzverordnung NRW: bei Neuvermietung höchstens ortsübliche Vergleichsmiete + 10 % (§ 556d BGB); im Quick-Check ist die Vergleichsmiete aus der Marktmiete geschätzt, vor Vertragsschluss mit dem Mietspiegel prüfen · Kappungsgrenze 15 % in drei Jahren (Mieterschutzverordnung NRW).\n\nDAFÜR\nBruttomietrendite 5,6 % am Ziel (5,0 % für die B-Lage)\nNettomietrendite 4,3 %, gut (ab 3 %)\nDAGEGEN\nCashflow -175 €/Mo, Zuzahlung nötig\nDSCR 0,76 kritisch, Finanzierung schwierig\nBeleihung 100 % über deinem Maximal-LTV (90 %)",
+   "score": 30,
+   "kpcf0": 106476
+  },
+  {
+   "name": "MFH Herford, Zustand gut",
+   "inputs": {
+    "plz": "32052",
+    "ort": "Herford",
+    "str": "Musterstraße",
+    "hnr": "1",
+    "objektart": "MFH",
+    "wfl": "420",
+    "bj": "1965",
+    "zimmer": "",
+    "energieklasse": "",
+    "stellplatz": "",
+    "kp": "690.000",
+    "nkm": "3.600",
+    "hg": "280",
+    "hg_split": "80",
+    "ek": "78660",
+    "zins": "4,76",
+    "tilg": "1,5",
+    "lageklasse": "B",
+    "knk_teile": "6.5;0.88;0.45;3.57;0",
+    "zustand": "gut",
+    "san": "",
+    "einheiten": "6"
+   },
+   "text": "36\nERSTEINSCHÄTZUNG · SCHWACH\nObjekt passt. Finanzierung prüfen\n\nDas Objekt passt: 6,3 % brutto erfüllen dein Ziel für die B-Lage. Es scheitert an der Finanzierung: Cashflow -295 €/Monat, DSCR 0,92. Mit rund 57.000 € mehr Eigenkapital trägt sich das Objekt selbst (Cashflow null). Prüfe, wie viel Eigenkapital du einbringen willst, oder verhandle den Preis auf 633.000 €.\n\nLAGEKLASSE\nA\nB\nC\nZiel 5 % brutto\nPreis ohne Marktvergleich\n690.000 €\nFür den Vergleich oben die DealPilot-Marktbewertung abrufen.\nZustand und Modernisierung\n14 von 20\nModernisierungspunkte\nJe mehr modernisiert ist, desto länger hält das Haus wirtschaftlich. Das fließt in Wert und Miete ein. Abgeschätzt aus Zustand „gut“: überwiegend modernisiert. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.\nAnnahme je Gewerk\nRendite erfüllt das Ziel der B-Lage\n6,3 %\nZiel 5 %\nBruttorendite · Ziel 5 % · Kaufpreisfaktor 16,0\nFinanzierung trägt sich nicht\n-295 €\npro Monat\n100 % finanziert · 4,76 % Zins · 1,5 % Tilgung · DSCR 0,92. Mit rund 57.000 € mehr Eigenkapital läge der Cashflow bei null.\nZIELKAUFPREIS · WAS DER PREIS SEIN MÜSSTE\nRENDITE-ZIEL B-LAGE\n690.000 €\nkein Nachlass nötig · 5 % brutto\nCASHFLOW NULL VOR STEUERN · DEINE FINANZIERUNG\n633.000 €\nNachlass 57.000 € (8 %), diese Grenze greift\n\nVerhandlungsrahmen, kein Wert. Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.\n\nANGESETZTE MIETE\nDeine Ist-Miete.\n3.600 € / Monat\n8,57 €/m² kalt\n\nFür den Abgleich oben die DealPilot-Marktbewertung abrufen.\n\nkeine Mietpreisbremse, die Gemeinde steht nicht in der Mieterschutzverordnung NRW · Kappungsgrenze 20 % in drei Jahren (gesetzlich, § 558 Abs. 3 Satz 1 BGB).\n\nDAFÜR\nBruttomietrendite 6,3 % deutlich über deinem Ziel (5,0 % für die B-Lage)\nNettomietrendite 5,2 %, gut (ab 3 %)\nBewirtschaftung 10 % der Nettokaltmiete, schlank\nDAGEGEN\nCashflow -295 €/Mo, Zuzahlung nötig\nDSCR 0,92 kritisch, Finanzierung schwierig\nBeleihung 100 % über deinem Maximal-LTV (90 %)",
+   "score": 36,
+   "kpcf0": 633450
+  },
+  {
+   "name": "MFH Herford, Mietpotenzial",
+   "inputs": {
+    "plz": "32052",
+    "ort": "Herford",
+    "str": "Musterstraße",
+    "hnr": "1",
+    "objektart": "MFH",
+    "wfl": "420",
+    "bj": "1965",
+    "zimmer": "",
+    "energieklasse": "",
+    "stellplatz": "",
+    "kp": "420.000",
+    "nkm": "2.400",
+    "hg": "280",
+    "hg_split": "80",
+    "ek": "48426",
+    "zins": "4,76",
+    "tilg": "1,5",
+    "lageklasse": "B",
+    "knk_teile": "6.5;0.96;0.5;3.57;0",
+    "zustand": "gut",
+    "san": "",
+    "einheiten": "6"
+   },
+   "text": "50\nERSTEINSCHÄTZUNG · SOLIDE\nKauf möglich. Verhandeln nötig\n\nSolide, aber mit Spielraum beim Preis. Bei einem Kaufpreis von 408.000 € (3 % Nachlass = 12.000 € weniger) trägt sich der Deal deutlich besser. Empfehlung: den Kaufpreis herunterhandeln oder prüfen, ob sich die Miete steigern lässt. Argumente für das Gespräch: Cashflow „-63 €/Mo“, Zuzahlung nötig · DSCR „0,97“ kritisch, Finanzierung schwierig.\n\nLAGEKLASSE\nA\nB\nC\nZiel 5 % brutto\nPreis ohne Marktvergleich\n420.000 €\nFür den Vergleich oben die DealPilot-Marktbewertung abrufen.\nZustand und Modernisierung\n14 von 20\nModernisierungspunkte\nJe mehr modernisiert ist, desto länger hält das Haus wirtschaftlich. Das fließt in Wert und Miete ein. Abgeschätzt aus Zustand „gut“: überwiegend modernisiert. Genauer mit dem Feld Zustand oben oder je Gewerk im Objekt.\nAnnahme je Gewerk\nRendite erfüllt das Ziel der B-Lage\n6,9 %\nZiel 5 %\nBruttorendite · Ziel 5 % · Kaufpreisfaktor 14,6\nFinanzierung trägt sich nicht\n-63 €\npro Monat\n100 % finanziert · 4,76 % Zins · 1,5 % Tilgung · DSCR 0,97\nZIELKAUFPREIS · WAS DER PREIS SEIN MÜSSTE\nRENDITE-ZIEL B-LAGE\n420.000 €\nkein Nachlass nötig · 5 % brutto\nCASHFLOW NULL VOR STEUERN · DEINE FINANZIERUNG\n408.000 €\nNachlass 12.000 € (3 %), diese Grenze greift\nRendite-Ziel mit zulässiger Miete in 3 Jahren\n420.000 €\nkein Nachlass nötig · Miete 2.400 € → 2.880 € im Monat, höchstens Marktwert · die Grenze der Finanzierung bleibt\n\nVerhandlungsrahmen, kein Wert. Den Preis bremst die Finanzierung, nicht die Lage, mehr Eigenkapital oder ein günstigerer Zins verschieben ihn.\n\nANGESETZTE MIETE\nDeine Ist-Miete.\n2.400 € / Monat\n5,71 €/m² kalt\n\nFür den Abgleich oben die DealPilot-Marktbewertung abrufen.\n\nkeine Mietpreisbremse, die Gemeinde steht nicht in der Mieterschutzverordnung NRW · Kappungsgrenze 20 % in drei Jahren (gesetzlich, § 558 Abs. 3 Satz 1 BGB).\n\nMIETPOTENZIAL\n2.400 €\nIST HEUTE\n2.880 € +20 %\nIN 3 JAHREN ZULÄSSIG\n3.083 € +28 %\nNEUVERMIETUNG\n\nIm laufenden Mietverhältnis: bis 2.880 € in drei Jahren (+5.760 € im Jahr), begrenzt durch die Kappungsgrenze von 20 %. Bei einem Mieterwechsel: 3.083 € (+8.194 € im Jahr).\n\nVergleichsmiete 7,30 €/m²: Mietspiegel der Gemeinde, oberer Spannenwert. Keine Mietpreisbremse, DealPilot rechnet mit der Vergleichsmiete der Wohnung × 1,2. Wann die letzte Erhöhung war, sehen wir nicht, vor einer Erhöhung prüfen (§ 558 Abs. 1 BGB: frühestens 15 Monate nach der letzten).\n\nDAFÜR\nBruttomietrendite 6,9 % deutlich über deinem Ziel (5,0 % für die B-Lage)\nNettomietrendite 5,5 %, gut (ab 3 %)\nBewirtschaftung 14 % der Nettokaltmiete, schlank\nDAGEGEN\nCashflow -63 €/Mo, Zuzahlung nötig\nDSCR 0,97 kritisch, Finanzierung schwierig\nBeleihung 100 % über deinem Maximal-LTV (90 %)",
+   "score": 50,
+   "kpcf0": 408018
+  }
+ ],
+ "mietspiegel": {
+  "05711000": {
+   "werte": {
+    "oben": 8.43,
+    "mittel": 7.27,
+    "hinweise": [
+     "Lage nicht angegeben, normale Wohnlage angenommen"
+    ]
+   },
+   "naeherung": null,
+   "ziel_maximum": {
+    "bestand_zulaessig_qm": 7.27
+   },
+   "ende": null
+  },
+  "05758012": {
+   "werte": {
+    "oben": 7.3,
+    "mittel": 6.12,
+    "hinweise": [
+     "Lage (Ortsteil/Gebiet) nicht angegeben, ohne Lagezu- oder -abschlag gerechnet"
+    ]
+   },
+   "naeherung": null,
+   "ziel_maximum": {
+    "bestand_zulaessig_qm": 6.12
+   },
+   "ende": null
+  }
+ },
+ "ags": {
+  "32052": "05758012",
+  "33602": "05711000"
+ },
+ "hinweis": "Eingefroren aus der App-Messung (Punkt 1, v6090). Mietspiegel nur die EINEN Werte der Anfrage, die der Quick-Check liest (oben, mittel, Vergleichsmiete der Wohnung), keine Tabelle."
+}

@@ -39,9 +39,12 @@
     var K = { kp: kp, cf_m: k.cf_m, nmy: k.nmy, ltv: k.ltv, dscr: k.dscr, wp_kpi: (mw > kp ? mw - kp : 0),
       miet_potenzial_pct: (p.miet_potenzial_pct != null && isFinite(Number(p.miet_potenzial_pct))) ? Number(p.miet_potenzial_pct) : null,
       zustand: p.zustand || null, san: san };
+    /* v6090 · Backend (Claude-Connector): die Score-Gewichte des Kontos als Parameter. Im Browser fehlt p.gewichte, dann nimmt
+       computeFromKpis die eigenen (localStorage) wie bisher. */
+    if (p.gewichte) K.gewichte = p.gewichte;
     return { k: k, K: K, r: DS.computeFromKpis(K) };
   }
-  var api = { rechne: rechne, version: 'v4720' };
+  var api = { rechne: rechne, version: 'v6090' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.DpQcScore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

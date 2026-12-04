@@ -1,11 +1,12 @@
 {
- "erzeugt_am": "2026-12-03T14:40:53.586Z",
+ "erzeugt_am": "2026-12-04T07:49:35.863Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "5daac8c2868c782c",
-  "index-html": "8323ba9bd6aa28ff",
-  "grest": "81f3fb0a4de3a6cf"
+  "index-html": "df976af1a553a28d",
+  "grest": "81f3fb0a4de3a6cf",
+  "config": "3e8fec55bed0e900"
  },
  "daten": {
   "objektarten": {
@@ -3986,6 +3987,43 @@
     ]
    ],
    "hinweis": "Saetze je Bundesland in Prozent. plz_bereiche ist [von, bis, Landeskuerzel] und wird der Reihe nach geprueft — der erste Treffer gilt, wie im Frontend."
+  },
+  "investment_vorgaben": {
+   "tilgung_default": 1.5,
+   "zinsbindung_default": 10,
+   "zins_override": null,
+   "zins_margin": "standard",
+   "hausgeld_pct": null,
+   "ek_quote_default": 10,
+   "bwk_ul_pct_default": 17,
+   "bwk_anteil_default": 16,
+   "mietausfall_pct": 1,
+   "mietsteigerung_pct": 1.5,
+   "wertsteigerung_pct": 1.5,
+   "leerstand_pct": 2,
+   "min_dscr": 1.2,
+   "min_cashflow_vor_st": 0,
+   "max_ltv": 90,
+   "grenzsteuersatz": 40.45,
+   "bundesland": "NW",
+   "notar_grundbuch": 2.2,
+   "maklerkosten": 3.57,
+   "notar_pct": 1,
+   "grundbuch_pct": 0.5,
+   "sonstige_nk_pct": 0,
+   "grest_auto": true,
+   "nk_gnotkg": true,
+   "ai_strat": "Buy & Hold (Langfristig halten)",
+   "ai_verk": "Mittel (normale Situation)",
+   "ai_risk": "Moderat (ausgewogen)",
+   "ai_markt": "Ausgeglichen (stabil)"
+  },
+  "miete_angebot_abschlag": {
+   "stufen": {
+    "angespannt": 22,
+    "mittel": 10,
+    "entspannt": 5
+   }
   },
   "hilfe": [
    {

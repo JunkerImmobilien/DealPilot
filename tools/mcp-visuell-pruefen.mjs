@@ -85,7 +85,9 @@ const NAMEN = ['objekt_steckbrief', 'objekte_vergleich', 'score_detail', 'quickc
 const mein = {}; tools.forEach((t) => { if (NAMEN.indexOf(t.name) >= 0) mein[t.name] = t; });
 ok(NAMEN.every((x) => mein[x]), 'tools/list: alle sechs Werkzeuge (Pro)');
 ok(NAMEN.every((x) => mein[x] && mein[x].outputSchema && mein[x].outputSchema.type === 'object'), 'jedes mit outputSchema');
-ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail', 'quickcheck_auswertung'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
+ok(['objekt_steckbrief', 'objekte_vergleich', 'score_detail'].every((x) => mein[x]._meta.ui.resourceUri === V.UI_URI && mein[x]._meta['openai/outputTemplate'] === V.UI_URI), 'Ansicht verknüpft (_meta.ui.resourceUri, Alias openai/outputTemplate)');
+/* v6090 · quickcheck_auswertung hat eine eigene Ansicht (services/mcp/quickcheck.js), Gleichheit mit der App prüft tools/mcp-quickcheck-pruefen.mjs */
+ok(mein.quickcheck_auswertung._meta.ui.resourceUri === 'ui://dealpilot/quickcheck-v6090.html' && mein.quickcheck_auswertung._meta['openai/outputTemplate'] === 'ui://dealpilot/quickcheck-v6090.html', 'Quick-Check mit eigener Ansicht (v6090)');
 ok(['quickcheck_uebernehmen', 'quickcheck_zuordnen'].every((x) => mein[x].annotations.readOnlyHint === false && mein[x].inputSchema.properties.bestaetigt), 'Schreibwerkzeuge: nicht readOnly, mit bestaetigt');
 ok(['objekt_steckbrief', 'score_detail'].every((x) => mein[x].annotations.readOnlyHint === true), 'Lesewerkzeuge readOnly');
 const free = (await rpc('tools/list', {}, 'u2')).result.tools.map((t) => t.name);
@@ -160,22 +162,15 @@ ok(vg.ok && vg.objekte.length === 2 && vg.objekte[1].dealscore === 48 && vg.obje
 ok((await ruf('objekte_vergleich', { ids: [OID] })).structuredContent.ok === false, 'Vergleich mit einem Objekt: Hinweis statt Ergebnis');
 ok((await ruf('objekt_steckbrief', { id: '99999999-2222-4333-8444-555555555555' })).structuredContent.gefunden === false, 'fremdes oder unbekanntes Objekt: nicht gefunden');
 
-/* ── Quick-Check == schnellcheck ── */
+/* ── Quick-Check (v6090: dieselbe Auswertung wie der Quick-Check der App, Zahl für Zahl in tools/mcp-quickcheck-pruefen.mjs) ── */
 const QA = { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20, bewirtschaftung_prozent_der_miete: 16 };
-const qc = await ruf('quickcheck_auswertung', QA);
-const sc = JSON.parse((await ruf('schnellcheck', QA)).content[0].text);
-const Q = qc.structuredContent, K = sc.kennzahlen;
-const paare = [[Q.wirtschaftlichkeit.kaufpreis, K.kaufpreis], [Q.wirtschaftlichkeit.nebenkosten, K.nebenkosten], [Q.wirtschaftlichkeit.gesamtinvestition, K.gesamtinvest],
-  [Q.rendite.bruttorendite_pct, K.bruttorendite], [Q.rendite.nettorendite_pct, K.nettorendite], [Q.cashflow.vor_steuer_monat, K.cashflow_vor_steuer_monat],
-  [Q.finanzierung.dscr, K.dscr], [Q.finanzierung.ltv_pct, K.ltv], [Q.finanzierung.kapitaldienst_jahr, K.kapitaldienst_jahr], [Q.score.punkte, sc.quickcheck.score],
-  [Q.empfehlung.zielpreis, sc.quickcheck.zielpreis]];
-ok(paare.every((p) => p[0] === p[1] && p[0] != null), 'quickcheck_auswertung == schnellcheck (11 Zahlen: Kaufpreis bis Zielpreis)');
-ok(Q.score.stufe && Q.score.stufe.wort === require(B('services/rechenkerne.js')).stufe(Q.score.punkte).wort, 'Quick-Check-Stufe aus score-tiers.js');
+const QV = { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', ort: 'Herford', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital: 96000, hausgeld_monat: 700, nicht_umlagefaehig_prozent: 60 };
+const Q = (await ruf('quickcheck_auswertung', QV)).structuredContent;
+ok(Q && Q.ok === true && Q.ersteinschaetzung.stufe && Q.ersteinschaetzung.stufe.wort === require(B('services/rechenkerne.js')).stufe(Q.ersteinschaetzung.score).wort, 'Quick-Check-Stufe aus score-tiers.js');
 ok(!schemaFehler(mein.quickcheck_auswertung.outputSchema, Q).length && Q.annahmen.some((a) => /Grunderwerbsteuer/.test(a)), 'Quick-Check passt zum Schema, Annahmen mit Kaufnebenkosten');
-ok(Q.cashflow.teile_jahr && Q.cashflow.teile_jahr.miete === K.nkm_jahr && Q.cashflow.teile_jahr.kapitaldienst === -K.kapitaldienst_jahr, 'Cashflow-Zusammensetzung aus den Kernwerten');
+ok(Q.kennzahlen.cashflow_teile_jahr && Q.kennzahlen.cashflow_teile_jahr.miete === Q.kennzahlen.jahreskaltmiete && Q.kennzahlen.cashflow_teile_jahr.kapitaldienst === -Q.kennzahlen.kapitaldienst_jahr, 'Cashflow-Zusammensetzung aus den Kernwerten');
 const q0 = (await ruf('quickcheck_auswertung', { kaufpreis: 480000 })).structuredContent;
-ok(q0.ok === false && !q0.rendite && (q0.art === 'quickcheck' && /Kaltmiete|Nettokaltmiete/.test(q0.hinweis) || (q0.ungueltige_argumente || []).some((x) => /nettokaltmiete_monat: Pflichtangabe/.test(x))),
-  'Quick-Check ohne Miete: Rückfrage bzw. Schema-Fehler (v6020), keine Zahl');
+ok(q0.ok === false && !q0.kennzahlen && q0.rueckfrage === true && (q0.fehlt || []).indexOf('nettokaltmiete_monat') >= 0, 'Quick-Check ohne Miete: Rückfrage, keine Zahl');
 geschrieben = 0;
 const u0 = (await ruf('quickcheck_uebernehmen', QA)).structuredContent;
 ok(u0.bestaetigung_noetig === true && u0.nicht_ausgefuehrt === true && u0.vorschau.ergebnis.felder.kp === '480000' && geschrieben === 0, 'quickcheck_uebernehmen ohne bestaetigt: nur Rückfrage, nichts geschrieben');

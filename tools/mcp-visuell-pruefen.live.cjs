@@ -107,11 +107,9 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     ok(mbaw.structuredContent && mbaw.structuredContent.ok === false, 'v6050 marktbericht_anzeigen mit fremder report_id: abgewiesen');
 
     const QA = { kaufpreis: 480000, nettokaltmiete_monat: 3150, wohnflaeche: 420, plz: '32052', objektart: 'MFH', zins: 3.8, tilgung: 2, eigenkapital_quote: 20, bewirtschaftung_prozent_der_miete: 16 };
-    const q = (await ruf(tok, 'quickcheck_auswertung', QA)).structuredContent || {};
-    const scR = await ruf(tok, 'schnellcheck', QA);
-    const sc = JSON.parse(scR.content[0].text);
-    ok(q.ok && q.score.punkte === sc.quickcheck.score && q.cashflow.vor_steuer_monat === sc.kennzahlen.cashflow_vor_steuer_monat && q.finanzierung.dscr === sc.kennzahlen.dscr
-      && q.wirtschaftlichkeit.nebenkosten === sc.kennzahlen.nebenkosten, 'quickcheck_auswertung == schnellcheck (Score ' + q.score.punkte + ', Cashflow ' + q.cashflow.vor_steuer_monat + ')');
+    /* v6090 · quickcheck_auswertung rechnet wie der Quick-Check der App (js/qc-auswertung.js), Zahl für Zahl in tools/mcp-quickcheck-pruefen.mjs --live */
+    const q = (await ruf(tok, 'quickcheck_auswertung', Object.assign({ ort: 'Herford', hausgeld_monat: 700, nicht_umlagefaehig_prozent: 60 }, QA))).structuredContent || {};
+    ok(q.ok && q.art === 'quickcheck' && q.ersteinschaetzung && q.ersteinschaetzung.score != null && q.pruefsteine.length >= 3, 'quickcheck_auswertung: Auswertung wie im Quick-Check (Score ' + (q.ersteinschaetzung && q.ersteinschaetzung.score) + ')');
     const vorher = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
     const u0 = (await ruf(tok, 'quickcheck_uebernehmen', QA)).structuredContent || {};
     const nach0 = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [u])).rows[0].n;
