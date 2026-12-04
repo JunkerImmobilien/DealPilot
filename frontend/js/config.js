@@ -3,7 +3,7 @@
    DEALPILOT – config.js
    Zentrale Konfiguration:
    - Branding (zentral, nicht im PDF-Code verteilt)
-   - Pricing-Pläne (Free / Investor / Pro / Business)
+   - Pricing-Pläne (Free / Starter / Investor / Pro)
    - Dev-Flags
 ═══════════════════════════════════════════════════ */
 
@@ -729,11 +729,6 @@ window.DealPilotConfig = (function() {
       }
     }
     var override = localStorage.getItem('dp_plan_override');
-    // V63.7: Legacy 'business' / 'enterprise' als veraltet behandeln und auf free zurücksetzen
-    if (override === 'business' || override === 'enterprise') {
-      try { localStorage.removeItem('dp_plan_override'); } catch(e) {}
-      return 'free';
-    }
     if (override && PRICING[override]) return override;
     /* W4-nosilent: NIE wortlos auf free herabstufen. Sub.getCurrentSync() lieferte
        null, sobald der Cache geleert war (5 Aufrufer) -> zahlende Kunden bekamen

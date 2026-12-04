@@ -24,11 +24,11 @@ const BASIS = process.env.DATEI_ABLAGE_DIR || path.join(__dirname, '..', '..', '
 const MAX_DATEI = 20 * 1024 * 1024;   /* v4860 · Marcel 25.11.2026: je Datei höchstens 20 MB */
 const MB = 1024 * 1024;
 /* v4860 · Dokumentenablage (Marcel 25.11.2026, Vorlage design/Vorschläge/dokumentenablage-2026-11-25.md):
-   Free keine Ablage (nur Auslesen) · Starter 500 MB · Investor 1 GB · Pro 3 GB · Business 25 GB · Partner 5 GB (Partner-Konto).
+   Free keine Ablage (nur Auslesen) · Starter 500 MB · Investor 1 GB · Pro 3 GB · Partner 5 GB (Partner-Konto). biz-1: Business entfernt (Plan inaktiv, kein Abo).
    Marcel 25.11.2026: Investor 1 GB statt 2 GB, Pro 3 GB statt 10 GB, Partner 5 GB. Kunden eines Partners nutzen das
    Kontingent ihres eigenen Plans.
    Kunden eines Partners haben ihren eigenen Plan (Lizenz) und damit ihr eigenes Kontingent. */
-const GRENZE_JE_PLAN = { free: 0, starter: 500 * MB, investor: 1024 * MB, pro: 3072 * MB, business: 25600 * MB, partner: 5120 * MB };
+const GRENZE_JE_PLAN = { free: 0, starter: 500 * MB, investor: 1024 * MB, pro: 3072 * MB, partner: 5120 * MB };
 const FRIST_TAGE = 90;
 
 function _schluessel() {

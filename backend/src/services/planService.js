@@ -116,7 +116,9 @@ async function setUserPlanManual(userId, planId, interval, durationDays) {
 
 /**
  * Liefert den aktiven Plan eines Users (oder 'free' wenn keine Subscription).
- * V63.28: Legacy-Plan-IDs ('business', 'enterprise') werden auf 'free' gemappt
+ * biz-1 (04.12.2026): Rueckfall business/enterprise -> free entfernt, letztes Testabo auf business
+ *         auf Prod geloescht (Marcel 04.12.), Plan-Zeilen bleiben inaktiv (Migration 146).
+ * V63.28 (Geschichte): Legacy-Plan-IDs wurden auf 'free' gemappt
  *         — diese Pläne existieren nicht mehr im aktuellen Pricing-Schema.
  */
 async function getUserCurrentPlan(userId) {
@@ -130,11 +132,7 @@ async function getUserCurrentPlan(userId) {
     [userId]
   );
   if (r.rowCount === 0) return { planId: 'free', interval: 'monthly', status: 'active' };
-  let planId = r.rows[0].plan_id;
-  // V63.28: Legacy-Schutz
-  if (planId === 'business' || planId === 'enterprise') {
-    planId = 'free';
-  }
+  const planId = r.rows[0].plan_id;
   return {
     planId: planId,
     interval: r.rows[0].billing_interval,

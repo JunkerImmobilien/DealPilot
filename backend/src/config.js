@@ -86,7 +86,7 @@ const config = {
     function _json(s) { try { return s ? JSON.parse(s) : {}; } catch (e) { return {}; } }
     const deckel = Object.assign({
       free: 0.75, starter: 2.00, investor: 3.00, pro: 3.50, partner: 3.50,
-      business: 3.50, enterprise: 3.50, testphase: 2.50, test: 10.00, admin: null
+      testphase: 2.50, test: 10.00, admin: null
     }, _json(process.env.KI_DECKEL_EUR));
     const grenzenBasis = {
       free:     { analyse: 3,  recherche: 15,  dokument: 30 },
@@ -95,7 +95,8 @@ const config = {
       pro:      { analyse: 50, recherche: 120, dokument: 250 },
       testphase:{ analyse: 15, recherche: 40,  dokument: 80 }
     };
-    ['partner', 'business', 'enterprise'].forEach(function (p) { grenzenBasis[p] = Object.assign({}, grenzenBasis.pro); });
+    /* biz-1: business/enterprise entfernt (kein Abo mehr, Pläne inaktiv) */
+    ['partner'].forEach(function (p) { grenzenBasis[p] = Object.assign({}, grenzenBasis.pro); });
     const ueber = _json(process.env.KI_MONATSGRENZEN);
     Object.keys(ueber).forEach(function (p) { grenzenBasis[p] = Object.assign({}, grenzenBasis[p] || {}, ueber[p]); });
     return {
