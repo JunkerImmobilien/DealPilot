@@ -106,7 +106,16 @@ const WANN = {
   quickcheck_uebernehmen: ['wenn der Nutzer einen Quick-Check als NEUES Objekt in DealPilot speichern will',
     'wenn das Objekt schon existiert (quickcheck_zuordnen, duplikate_finden) oder ohne Ja des Nutzers'],
   quickcheck_zuordnen: ['wenn der Nutzer die Eingaben eines Quick-Checks auf ein BESTEHENDES Objekt übertragen will',
-    'für ein neues Objekt (quickcheck_uebernehmen) oder nur zum Durchrechnen (was_waere_wenn). Belegte Felder nur nach Rückfrage']
+    'für ein neues Objekt (quickcheck_uebernehmen) oder nur zum Durchrechnen (was_waere_wenn). Belegte Felder nur nach Rückfrage'],
+  /* v6030 · Steuerverlauf, Objekt-Cockpit, Jahresabschluss (services/mcp/jahr.js) */
+  steuer_verlauf: ['bei „zeig mir den Steuerverlauf“, „wann wird das Objekt steuerlich positiv?“ oder einer Grafik der Steuer über die Jahre',
+    'für die Werte eines einzelnen Jahres mit Belegen (steuer_je_jahr) oder fehlende Unterlagen (steuer_checkliste, jahresabschluss). Keine Steuerberatung'],
+  objekt_cockpit: ['bei „zeig mir das Objekt-Cockpit“, Plan gegen Ist, Restschuld gegen Plan, Mietentwicklung eines Bestandsobjekts, mit Ansicht',
+    'für Objekte im Ankauf (objekt_steckbrief) oder nur den Score (score_detail)'],
+  jahresabschluss: ['bei „mach den Jahresabschluss 2026“, „Jahreszusammenfassung“, „was fehlt für das Jahr?“, je Objekt oder für das Portfolio, mit Ansicht und Hochladen',
+    'nur für die Steuer-Checkliste ohne Schritte und Zahlen (steuer_checkliste) oder den Verlauf über viele Jahre (steuer_verlauf)'],
+  jahresabschluss_festschreiben: ['wenn der Nutzer ein vergangenes Jahr (oder einzelne Schritte) ausdrücklich festschreiben oder den Steuerstand (erklärt, Bescheid) setzen will',
+    'ohne Ja des Nutzers, für das laufende Jahr oder zum Freigeben (geht nur in DealPilot)']
 };
 
 /* Parameter ohne Beschreibung: Text nach Name */

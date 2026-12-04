@@ -114,6 +114,7 @@ const GEBRAUCHT = [
   ['ScoreTier', 'stufe'],
   ['DealScore', 'computeFromKpis'],
   ['QcHeuristik', 'bewerten'],
+  ['DealScore2', '_zweiScores'],   /* v6030 · Investment- und Finanzierungs-Score */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -174,6 +175,7 @@ function _laden() {
          laeuft genau so auseinander. */
       DealPilotRND: ctx.DealPilotRND, DealPilotRND_GND: ctx.DealPilotRND_GND,
       DpModernisierung: ctx.DpModernisierung,   /* v3660 */
+      DealScore2: ctx.DealScore2, _ctx: ctx,   /* v6030 */
       manifest: manifest
     };
   } catch (e) {
@@ -223,6 +225,30 @@ function weitereDarlehenListe(raw) {
 }
 function weitereDarlehenRate(e) {
   return _oder_wirf().DpDarlehenWeitere.rateM(e);
+}
+
+/* ═══ v6030 · INVESTOR DEAL SCORE IN ZWEI TEILEN ═══════════════════════
+ * DealScore2._zweiScores(cats, cfg, deal) der App teilt die GESPEICHERTEN Kategorien
+ * (_ds2_categories) in Investment- und Finanzierungs-Score, wie dashboard.js _zweiJeObjekt
+ * (Portfolio-Cockpit) und calc.js (Seitenleiste, v5730). Der Kern liest keine Einstellungen:
+ * die Konfiguration baut ds2Konfig() aus den Vorgaben des Kontos (user_settings
+ * browser_vorgaben, dieselben Schluessel wie localStorage im Browser), mit genau der
+ * loadConfig() der App, der dafuer fuer DIESEN einen Aufruf ein Speicher aus diesen
+ * Schluesseln gereicht wird (synchron, danach entfernt). */
+function ds2Konfig(keys) {
+  const k = _oder_wirf();
+  const ctx = k._ctx, map = keys && typeof keys === 'object' ? keys : {};
+  const alt = Object.prototype.hasOwnProperty.call(ctx, 'localStorage') ? ctx.localStorage : undefined;
+  ctx.localStorage = { getItem: (x) => (map[x] == null ? null : String(map[x])), setItem() {}, removeItem() {} };
+  try { return k.DealScore2.loadConfig(); }
+  finally { if (alt === undefined) delete ctx.localStorage; else ctx.localStorage = alt; }
+}
+function zweiScores(cats, cfg, deal, gesamtOhne) {
+  return _oder_wirf().DealScore2._zweiScores(cats, cfg, deal || {}, gesamtOhne);
+}
+function dscrAusGespeichert(daten) {
+  const D = _oder_wirf().Dscr;
+  return typeof D.ausGespeichert === 'function' ? D.ausGespeichert(daten || {}) : null;
 }
 
 /** Dscr.compute() der App. */
@@ -327,6 +353,7 @@ function herkunft() {
 }
 
 module.exports = {
+  ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */
   gebaeudeAhk,                 /* v3006b */

@@ -76,17 +76,19 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
 
     const s = await ruf(tok, 'objekt_steckbrief', { id: o1 });
     const S = s.structuredContent || {};
-    ok(s.isError === false && S.ok && S.scores.dealscore.punkte === 71 && S.scores.investor_deal_score.punkte === 66, 'Steckbrief: Scores == gespeichert (71, 66)');
+    const Z2 = S.scores && S.scores.investor_deal_score && S.scores.investor_deal_score.zwei;
+    ok(s.isError === false && S.ok && S.scores.anzeige === 'investor' && S.scores.dealscore.punkte == null && S.scores.investor_deal_score.punkte === 66 && Z2 && Z2.gesamt.punkte === 66 && Z2.investment.punkte != null && Z2.finanzierung.punkte != null,
+      'v6030 Steckbrief (Pro): nur Investor Deal Score 66 in zwei Teilen (Investment ' + (Z2 && Z2.investment.punkte) + ', Finanzierung ' + (Z2 && Z2.finanzierung.punkte) + '), DealPilot-Score ausgeblendet');
     const ol = await ruf(tok, 'objekt_lesen', { id: o1 });
     let olj = null; try { olj = JSON.parse(ol.content[0].text); } catch (x) { olj = null; }
-    ok(olj && olj.dealscore === S.scores.dealscore.punkte && olj.investor_deal_score === S.scores.investor_deal_score.punkte && olj.investor_stufe === S.scores.investor_deal_score.stufe.versal, 'Steckbrief == objekt_lesen (Score und Stufe)');
+    ok(olj && olj.investor_deal_score === S.scores.investor_deal_score.punkte && olj.investor_stufe === S.scores.investor_deal_score.stufe.versal, 'Steckbrief == objekt_lesen (Investor Deal Score und Stufe)');
     const dscrText = olj && (olj.kennzahlen || []).find((k) => k.name === 'DSCR');
     ok(dscrText && Number(dscrText.wert) === S.kennzahlen.dscr.wert && S.kennzahlen.bruttorendite_pct.wert === 7.88, 'Steckbrief == objekt_lesen (DSCR ' + (dscrText && dscrText.wert) + ', Bruttorendite)');
     ok(S.link === BASIS + '/?zu=1&obj=' + o1 + '&reiter=objekt' && S.objekt.status_text === 'Gewonnen · im Bestand', 'Deep-Link und Status-Wort');
     const kat = S.scores.investor_deal_score.kategorien || [];
     ok(kat.length === 2 && kat.find((c) => c.key === 'lage').punkte === 77.82, 'Investor-Kategorien aus _ds2_categories');
     const sd = await ruf(tok, 'score_detail', { id: o1 });
-    ok(sd.structuredContent && sd.structuredContent.dealscore.punkte === 71 && Array.isArray(sd.structuredContent.dealscore.teilscores), 'score_detail: gespeicherter Score und Teilscores');
+    ok(sd.structuredContent && sd.structuredContent.anzeige === 'investor' && sd.structuredContent.dealscore.punkte == null && sd.structuredContent.investor_deal_score.zwei && sd.structuredContent.investor_deal_score.zwei.gesamt.punkte === 66, 'score_detail (Pro): Investor Deal Score in zwei Teilen, kein DealPilot-Score');
     const vg = await ruf(tok, 'objekte_vergleich', { ids: [o1, o2] });
     ok(vg.structuredContent && vg.structuredContent.objekte.length === 2 && vg.structuredContent.objekte[1].investor_deal_score === null, 'objekte_vergleich: zwei Objekte');
 

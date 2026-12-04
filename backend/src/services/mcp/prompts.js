@@ -58,6 +58,21 @@ const PROMPTS = [
       + '1. ' + (a.art ? 'Ruf integration_einrichten mit art ' + a.art + ' auf.' : 'Ruf integrationen_status auf und frag, welche ich einrichten will. Dann integration_einrichten mit der art.') + '\n'
       + '2. Nenne den ersten offenen Schritt mit dem Link. Anmeldung, Zustimmung und Zugangsdaten mache ich selbst auf der verlinkten Seite, frag mich nie nach Tokens oder Passwörtern.\n'
       + '3. Wenn ich Bescheid gebe, ruf integration_einrichten erneut auf, es testet die Verbindung. Wiederholen, bis fertig true ist.\n' + REGELN },
+  { name: 'jahresabschluss', title: 'Jahresabschluss',
+    description: 'Ein Jahr abschließen: Jahreszusammenfassung je Objekt oder für das Portfolio, fehlende Unterlagen hochladen und das Jahr festschreiben.',
+    arguments: [{ name: 'jahr', description: 'Jahr des Abschlusses, z. B. 2025 (ohne Angabe das Vorjahr)', required: false },
+      { name: 'objekt', description: 'Objekt (Anschrift oder Objektnummer), ohne Angabe alle Bestandsobjekte', required: false }],
+    text: (a) => 'Ich will den Jahresabschluss ' + (a.jahr ? a.jahr : 'für das letzte Jahr') + (a.objekt ? ' für ' + a.objekt : ' für mein Portfolio') + ' machen.\n\nAblauf:\n'
+      + (a.objekt ? '1. Finde das Objekt mit objekte_liste.\n2. ' : '1. ')
+      + (gibt('jahresabschluss') ? 'Ruf jahresabschluss' + (a.jahr ? ' mit jahr ' + a.jahr : '') + (a.objekt ? ' und der id' : '') + ' auf und zeig je Objekt die Schritte und die Jahreszahlen.\n'
+        : 'Ruf steuer_checkliste auf und zeig je Objekt, was fehlt.\n')
+      + '3. Nenne je Objekt die Unterlagen, die noch fehlen, und biete an, sie hochzuladen: '
+      + (gibt('unterlagen_hochladen') ? 'unterlagen_hochladen mit id und jahr (nach meinem Ja). Kann ich die Dateien in der Ansicht im Chat wählen, sag es, sonst gib mir den Link.\n'
+        : 'in DealPilot im Objekt über „Unterlagen einlesen“.\n')
+      + '4. Danach einlesen_stand bzw. jahresabschluss erneut, um zu sehen, was jetzt erledigt ist.\n'
+      + (gibt('steuer_verlauf') ? '5. Auf Wunsch den Verlauf über die Jahre mit steuer_verlauf.\n' : '')
+      + '6. Ein vergangenes Jahr nur auf meinen ausdrücklichen Wunsch festschreiben (jahresabschluss_festschreiben, mit Rückfrage). Den Wert eines Jahres setze ich in DealPilot.\n'
+      + 'Keine Steuerberatung.\n' + REGELN },
   { name: 'portfolio_ueberblick', title: 'Portfolio-Überblick',
     description: 'Alle Objekte mit Score, Cashflow und den wichtigsten Hebeln im Überblick.',
     arguments: [],
@@ -87,7 +102,7 @@ function holen(name, args) {
 /** Werkzeugnamen, die in den Prompt-Texten vorkommen (für den Prüfer) */
 const ERWAEHNT = ['schnellcheck', 'objekt_anlegen', 'was_waere_wenn', 'steuer_checkliste', 'steuer_je_jahr', 'belege_liste', 'objekte_liste',
   'objekt_unterlagen', 'dokument_lesen', 'integration_einrichten', 'integrationen_status', 'marktmiete', 'potenzial_lesen', 'portfolio_lesen',
-  'objekte_rangliste', 'cashflow_hebel_portfolio', 'portfolio_potenzial'];
-const OPTIONAL = ['unterlagen_hochladen', 'mietspiegel'];
+  'objekte_rangliste', 'cashflow_hebel_portfolio', 'portfolio_potenzial', 'einlesen_stand', 'jahresabschluss_festschreiben'];
+const OPTIONAL = ['unterlagen_hochladen', 'mietspiegel', 'jahresabschluss', 'steuer_verlauf'];
 
 module.exports = { liste, holen, PROMPTS, ERWAEHNT, OPTIONAL, _setzeFinde };

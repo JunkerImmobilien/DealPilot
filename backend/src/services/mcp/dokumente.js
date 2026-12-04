@@ -394,7 +394,31 @@ async function linkAnlegen(userId, zugangId, opt) {
   const r = await d.query('INSERT INTO mcp_einlesen (user_id, zugang_id, token_hash, ziel_objekt, neu, link_bis, status, ergebnis) '
     + "VALUES ($1,$2,$3,$4,$5,$6,'wartet','{}'::jsonb) RETURNING id",
     [userId, zugangId || null, sha(token), ziel ? ziel.id : null, !ziel, bis.toISOString()]);
-  return { ok: true, id: r.rows[0].id, token: token, gueltig_bis: bis.toISOString(), ziel: ziel };
+  /* v6030 · zweiter Schlüssel für das Hochladen IM Chat-Fenster (Ansicht ui://dealpilot/hochladen-…): derselbe Vorgang,
+     dieselbe Frist, dasselbe „einmal“ (wer zuerst hochlädt, Seite oder Fenster, belegt ihn). Nur als SHA-256 gespeichert.
+     Fehlt die Spalte (Migration 143 nicht angewendet), gibt es kein Fenster, der Link geht wie bisher. */
+  let fenster = null;
+  const jahr = opt.jahr != null && Number.isInteger(Number(opt.jahr)) ? Number(opt.jahr) : null;
+  try {
+    const ft = neuesToken();
+    await d.query('UPDATE mcp_einlesen SET fenster_hash = $2, jahr = $3 WHERE id = $1', [r.rows[0].id, sha(ft), jahr]);
+    fenster = ft;
+  } catch (e) { fenster = null; }
+  return { ok: true, id: r.rows[0].id, token: token, fenster: fenster, jahr: jahr, gueltig_bis: bis.toISOString(), ziel: ziel };
+}
+
+/** v6030 · Fenster-Schlüssel prüfen bzw. einlösen (ohne Anmeldung, der Schlüssel IST die Berechtigung). */
+async function fensterLesen(ft) {
+  if (!tokenForm(ft)) return null;
+  const r = await deps().query('SELECT e.*, o.name AS ziel_name FROM mcp_einlesen e LEFT JOIN objects o ON o.id = e.ziel_objekt '
+    + 'LEFT JOIN mcp_zugaenge z ON z.id = e.zugang_id WHERE e.fenster_hash = $1 AND (e.zugang_id IS NULL OR z.revoked_at IS NULL)', [sha(ft)]);
+  return r.rowCount ? r.rows[0] : null;
+}
+async function fensterEinloesen(ft) {
+  if (!tokenForm(ft)) return null;
+  const r = await deps().query("UPDATE mcp_einlesen SET link_benutzt_am = NOW(), status = 'liest', updated_at = NOW() "
+    + 'WHERE fenster_hash = $1 AND link_benutzt_am IS NULL AND link_bis > NOW() RETURNING *', [sha(ft)]);
+  return r.rowCount ? r.rows[0] : null;
 }
 
 /** Link prüfen (Seite). Falscher Nutzer, unbekannt oder Verbindung getrennt: null (404). */
@@ -462,8 +486,10 @@ async function verarbeiten(vorgang, dateien) {
     else if (r.nicht_ablegen) eintrag.ablage = 'nicht_abgelegt';
     else {
       try {
-        const z = await d.ablage.ablegen(userId, { puffer: f.puffer, name: f.name, mime: f.mime, objectId: null, quelle: 'claude',
-          ordner: d.ablage.ordnerAus(r.typ === 'beleg' ? 'Rechnung' : (r.art || '')), meta: { art: r.art || 'Unterlage', jahr: r.jahr || undefined, mcp_vorgang: vorgang.id } });
+        /* v6030 · Jahresabschluss (Vorgang mit Objekt UND Jahr): Original gleich ins Objekt, Jahr vorbelegt, wenn das Dokument keins nennt */
+        const direkt = vorgang.jahr != null && vorgang.ziel_objekt ? vorgang.ziel_objekt : null;
+        const z = await d.ablage.ablegen(userId, { puffer: f.puffer, name: f.name, mime: f.mime, objectId: direkt, quelle: 'claude',
+          ordner: d.ablage.ordnerAus(r.typ === 'beleg' ? 'Rechnung' : (r.art || '')), meta: { art: r.art || 'Unterlage', jahr: r.jahr || (vorgang.jahr != null ? vorgang.jahr : undefined), mcp_vorgang: vorgang.id } });
         eintrag.datei_id = z.id; eintrag.ordner = z.ordner; eintrag.ablage = z.doppelt ? 'dublette' : 'abgelegt';
       } catch (e) { eintrag.ablage = 'nicht_abgelegt'; eintrag.ablage_grund = _text(e && e.message, 200); }
     }
@@ -518,12 +544,20 @@ async function uebersicht(userId, v, zielId) {
 async function unterlagen_hochladen(ctx, a) {
   a = a || {};
   if (a.id && a.neu === true) return { ok: false, hinweis: 'Entweder id (bestehendes Objekt) oder neu:true, nicht beides.' };
-  const l = await linkAnlegen(ctx.userId, ctx.zugangId || null, { id: a.id || null });
+  const heute = new Date().getFullYear();
+  if (a.jahr != null && !(Number.isInteger(a.jahr) && a.jahr >= 2000 && a.jahr <= heute + 1)) return { ok: false, hinweis: 'jahr zwischen 2000 und ' + (heute + 1) + ' angeben.' };
+  if (a.jahr != null && !a.id) return { ok: false, hinweis: 'Mit jahr bitte auch die id des Objekts angeben (Unterlagen für den Jahresabschluss gehören zu einem Objekt).' };
+  const l = await linkAnlegen(ctx.userId, ctx.zugangId || null, { id: a.id || null, jahr: a.jahr != null ? a.jahr : null });
   if (!l.ok) return l;
-  return { ok: true, vorgang: l.id, link: ctx.basis + '/mcp-hochladen.html#t=' + l.token, gueltig_bis: l.gueltig_bis, einmalig: true,
+  /* v6030 · Hochladen direkt in der Ansicht im Chat: Adresse und Schlüssel NUR in _meta (bekommt die Ansicht, nicht das Modell) */
+  if (l.fenster) ctx.uiMeta = Object.assign({}, ctx.uiMeta || {}, { hochladen: { url: String(ctx.basis || '').replace(/\/+$/, '') + '/api/v1/mcp-einlesen/fenster',
+    schluessel: l.fenster, max_dateien: MAX_DATEIEN, max_mb: MAX_BYTES / 1024 / 1024, typen: Object.keys(MIME) } });
+  return { ok: true, art: 'hochladen', vorgang: l.id, jahr: l.jahr != null ? l.jahr : undefined, im_fenster: !!l.fenster, link: ctx.basis + '/mcp-hochladen.html#t=' + l.token, gueltig_bis: l.gueltig_bis, einmalig: true,
     ziel: l.ziel ? { id: l.ziel.id, name: l.ziel.name } : 'neues Objekt (oder später ein bestehendes wählen)',
     erlaubt: 'bis ' + MAX_DATEIEN + ' Dateien je Link, PDF, JPG, PNG oder WEBP, je höchstens 20 MB. Gescannte Seiten liest DealPilot per Texterkennung.',
-    hinweis: 'Gib dem Nutzer den Link. Er öffnet ihn in DealPilot (angemeldet), wählt die Dateien und kommt danach hierher zurück. '
+    ablage: l.jahr != null && l.ziel ? 'Die Originale liegen danach in der Ablage dieses Objekts, Ordner nach Art, Jahr ' + l.jahr + '.' : 'Die Originale liegen danach in der Ablage, Ordner nach Art, bis zur Übernahme ohne Objekt.',
+    hinweis: (l.fenster ? 'Zeigt der Chat die DealPilot-Ansicht, kann der Nutzer die Dateien direkt dort wählen. Sonst ' : '')
+      + 'Gib dem Nutzer den Link. Er öffnet ihn in DealPilot (angemeldet), wählt die Dateien und kommt danach hierher zurück. '
       + 'Dann einlesen_stand mit dem Vorgang aufrufen. Der Link gilt 30 Minuten und nur einmal. Die Originale liegen danach in seiner Ablage. '
       + 'Angehängte Dateien aus dem Chat kann DealPilot nicht direkt empfangen.' };
 }
@@ -672,7 +706,8 @@ const WERKZEUGE = [
       + 'Mietverträge, Wirtschaftsplan, Protokolle, Grundbuch, Energieausweis, Darlehensvertrag, Rechnungen usw. hochlädt (bis 10 Dateien, PDF oder Foto, je 20 MB). '
       + 'DealPilot erkennt die Art, liest aus und legt die Originale in die Ablage. Nutze es, wenn der Nutzer Unterlagen einlesen will: im Chat angehängte '
       + 'Dateien erreichen DealPilot nicht. Mit id für ein bestehendes Objekt, mit neu:true für ein neues. Danach einlesen_stand.',
-    parameter: { type: 'object', properties: { id: OBJ, neu: { type: 'boolean', description: 'true: Unterlagen für ein neues Objekt' } }, additionalProperties: false } },
+    parameter: { type: 'object', properties: { id: OBJ, neu: { type: 'boolean', description: 'true: Unterlagen für ein neues Objekt' },
+      jahr: { type: 'integer', description: 'Steuerjahr der Unterlagen (Jahresabschluss), nur mit id. Die Originale gehen dann gleich in die Ablage dieses Objekts mit diesem Jahr' } }, additionalProperties: false } },
   { name: 'einlesen_stand', stufe: 'lesen', fn: einlesen_stand, titel: 'Einlese-Vorgang lesen',
     beschreibung: 'Übersicht eines Einlese-Vorgangs: je Datei Art, ob gelesen, Ablage, Dublette, Texterkennung, unsichere Werte. Je Feld der Wert aus dem '
       + 'Dokument mit Datei und Seite und der Stand im Objekt (neu, gleich, abweichung, strittig). Dazu Widersprüche, Lücken (nie geschätzt), Risiken. '
@@ -756,7 +791,77 @@ function router() {
   return r;
 }
 
-module.exports = { WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
+/* ── v6030 · Hochladen aus der Ansicht im Chat (MCP App) ────────────────
+   Die Ansicht läuft in einem fremden, abgeschotteten Rahmen des Hosts (Claude: <hash>.claudemcpcontent.com, ChatGPT: eigener
+   Sandbox-Ursprung). Dort gibt es keine DealPilot-Anmeldung. Berechtigung ist allein der Fenster-Schlüssel aus unterlagen_hochladen
+   (30 Minuten, einmal, an Konto und Verbindung gebunden, nur als SHA-256 gespeichert), im Kopf X-DP-Fenster (nie in der Adresse,
+   damit er in keinem Zugriffsprotokoll steht). Keine Cookies, keine Anmeldedaten (Access-Control-Allow-Credentials fehlt bewusst).
+   CORS nur für die Ursprünge der Hosts (HERKUNFT) und zusätzlich MCP_FENSTER_HERKUNFT (Komma-Liste). Größen, Typen, Anzahl und
+   Verarbeitung wie die Hochlade-Seite (dieselben Funktionen). Eingehängt VOR dem allgemeinen cors() (index.js). */
+const HERKUNFT = [/^https:\/\/[a-z0-9-]+\.claudemcpcontent\.com$/, /^https:\/\/([a-z0-9-]+\.)*oaiusercontent\.com$/, /^https:\/\/([a-z0-9-]+\.)*openai\.com$/];
+function herkunftErlaubt(o) {
+  if (!o || typeof o !== 'string') return false;
+  /* „null“: Ansicht in einem Rahmen ohne eigenen Ursprung. Ohne Cookies und nur mit Schlüssel ist das unkritisch, aber abschaltbar. */
+  if (o === 'null') return process.env.MCP_FENSTER_NULL !== 'aus';
+  const extra = String(process.env.MCP_FENSTER_HERKUNFT || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return extra.indexOf(o) >= 0 || HERKUNFT.some((re) => re.test(o));
+}
+function fensterRouter() {
+  const express = require('express');
+  const multer = require('multer');
+  const r = express.Router();
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: MAX_DATEIEN, fields: 5 } }).array('dateien', MAX_DATEIEN);
+  r.use((req, res, next) => {
+    const o = req.headers.origin;
+    if (!herkunftErlaubt(o)) return res.status(403).json({ error: 'Nur aus der DealPilot-Ansicht im Chat.' });
+    res.setHeader('Access-Control-Allow-Origin', o);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-DP-Fenster');
+    res.setHeader('Access-Control-Max-Age', '600');
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method === 'OPTIONS') return res.status(204).end();
+    next();
+  });
+  const darf = async (row) => { try { return await require('../vorschau').darf({ id: row.user_id }, 'mcp'); } catch (e) { return false; } };
+  r.get('/', async (req, res, next) => {
+    try {
+      const row = await fensterLesen(String(req.headers['x-dp-fenster'] || ''));
+      if (!row || !(await darf(row))) return res.status(404).json({ error: 'Nicht gefunden.' });
+      const e = row.ergebnis || {};
+      res.json({ status: row.status, benutzt: !!row.link_benutzt_am, abgelaufen: !row.link_benutzt_am && new Date(row.link_bis).getTime() <= deps().jetzt(),
+        gueltig_bis: row.link_bis, ziel: row.ziel_objekt ? { name: row.ziel_name || 'Objekt' } : 'neues Objekt', jahr: row.jahr != null ? row.jahr : null,
+        max_dateien: MAX_DATEIEN, max_mb: MAX_BYTES / 1024 / 1024, fortschritt: e.fortschritt || null,
+        dateien: (e.dateien || []).map((x) => ({ nr: x.nr, name: x.name, art: x.art, gelesen: !!x.gelesen, felder: (x.vorschlaege || []).length, ablage: x.ablage, ordner: x.ordner || null, grund: x.grund || null, dublette: !!x.dublette })) });
+    } catch (e) { next(e); }
+  });
+  r.post('/dateien', (req, res, next) => {
+    upload(req, res, async (err) => {
+      if (err) return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Eine Datei ist größer als 20 MB.'
+        : err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE' ? 'Höchstens ' + MAX_DATEIEN + ' Dateien.' : 'Hochladen fehlgeschlagen.' });
+      try {
+        const ft = String(req.headers['x-dp-fenster'] || '');
+        const vor = await fensterLesen(ft);
+        if (!vor || !(await darf(vor))) return res.status(404).json({ error: 'Nicht gefunden.' });
+        const files = Array.isArray(req.files) ? req.files : [];
+        if (!files.length) return res.status(400).json({ error: 'Keine Datei gewählt.' });
+        if (!files.some((f) => MIME[f.mimetype])) return res.status(400).json({ error: 'Nur PDF, JPG, PNG oder WEBP. Der Schlüssel gilt weiter.' });
+        const row = await fensterEinloesen(ft);
+        if (!row) return res.status(410).json({ error: vor.link_benutzt_am ? 'Schon benutzt. In Claude neu anfordern.' : 'Abgelaufen. In Claude neu anfordern.' });
+        const dateien = files.map((f) => {
+          let name = f.originalname || 'Datei';
+          try { name = Buffer.from(name, 'latin1').toString('utf8'); } catch (e) { /* */ }
+          return { name: name, mime: f.mimetype, puffer: f.buffer };
+        });
+        res.status(202).json({ angenommen: dateien.length, status: 'liest', vorgang: row.id });
+        verarbeiten(row, dateien).catch(async () => { try { await _speichern(row.id, 'fehler', { quelle: 'hochladen', fehler: 'Verarbeitung abgebrochen' }); } catch (e) { /* */ } });
+      } catch (e) { next(e); }
+    });
+  });
+  return r;
+}
+
+module.exports = { fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
   leseEine, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

@@ -16,7 +16,7 @@ const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6020';
+const SERVER_VERSION = '6030';
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -149,7 +149,7 @@ async function bearbeiten(msg, z, b) {
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
     case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat(await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
-      const vr = visuell.ressourceLesen(p.uri);   /* v5970 · Ansicht ui://dealpilot/… */
+      const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
       if (vr) return { jsonrpc: '2.0', id: id, result: vr };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
@@ -217,7 +217,7 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
     const md = erg._darstellung.markdown; const roh = Object.assign({}, erg); delete roh._darstellung;
     return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: md }, { type: 'text', text: _json(roh) }], structuredContent: roh, isError: !!r.fehler } };
   }
-  if (visuell.istVisuell(name)) return { jsonrpc: '2.0', id: id, result: Object.assign(visuell.antwort(name, erg, r.ctx), { isError: !!r.fehler }) };   /* v5970 */
+  if (visuell.mitAnsicht(name)) return { jsonrpc: '2.0', id: id, result: Object.assign(visuell.antwort(name, erg, r.ctx), { isError: !!r.fehler }) };   /* v5970 · v6030 auch unterlagen_hochladen */
   return _textErgebnis(id, _json(erg), r.fehler);
 }
 

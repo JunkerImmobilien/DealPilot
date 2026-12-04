@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DealPilot Auswertung</title>
 <!-- v5970 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für objekt_steckbrief, objekte_vergleich, score_detail,
-     quickcheck_auswertung. Keine externen Skripte, Schriften oder Bilder: alles steht in dieser Datei, Daten kommen nur über
+     quickcheck_auswertung. v6030: Investor Deal Score in zwei Teilen (Gesamtwertung, Investment, Finanzierung) statt DealPilot-Score,
+     steuer_verlauf, objekt_cockpit, jahresabschluss und Hochladen im Fenster (unterlagen_hochladen, Adresse und Schlüssel nur aus _meta).
+     Keine externen Skripte, Schriften oder Bilder: alles steht in dieser Datei, Daten kommen nur über
      postMessage vom Host (ui/notifications/tool-result). Texte werden nie als HTML eingesetzt (esc). -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
@@ -59,7 +61,22 @@ button:disabled{opacity:.55;cursor:default}
 .tabwrap{overflow-x:auto;max-width:100%}
 .vgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
+.zwei3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:stretch}
+.teilkarte{background:var(--fl2);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;text-align:center}
+.teilkarte .lab{display:block;margin-bottom:4px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--tx2);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.schritte{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.schritt{flex:1 1 0;min-width:92px;border:1px solid var(--rand);border-radius:10px;padding:6px 8px;font-size:12px;background:var(--fl)}
+.schritt b{display:block;font:600 12px Inter,system-ui,sans-serif}.schritt span{font-size:11px;color:var(--tx2)}
+.schritt.ok{border-color:rgba(63,165,108,.5);background:rgba(63,165,108,.08)}.schritt.teil{border-color:rgba(201,168,76,.6)}
+.drop{border:1.5px dashed var(--gold);border-radius:12px;padding:16px;text-align:center;background:var(--fl2)}
+.drop input{display:block;margin:8px auto 0;max-width:100%}
+.dl{list-style:none;margin:8px 0 0;padding:0}.dl li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--rand);font-size:12.5px}
+.dl li span:last-child{color:var(--tx2);white-space:nowrap}
+.fehler{color:var(--rot)}.gut{color:var(--gruen)}
 @media (max-width:640px){
+  .zwei3{grid-template-columns:1fr 1fr}.zwei3>:first-child{grid-column:1 / -1}
+  .schritt{min-width:44%}
   .kopf{grid-template-columns:1fr}.foto{width:100%;height:150px}
   .ringe{justify-content:flex-start}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -77,7 +94,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   'use strict';
   var FARBE = { top: '#3FA56C', green: '#3FA56C', gold: '#C9A84C', red: '#B8625C', na: '#9a927f' };
   var host = { id: 0, offen: {}, bereit: false };
-  var stand = { e: null, meta: null, foto: null };
+  var stand = { e: null, meta: null, foto: null, hoch: null };
   var inhalt = document.getElementById('inhalt');
 
   /* ── Hilfen ── */
@@ -86,6 +103,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   function eur(x) { x = zahl(x); return x == null ? 'offen' : x.toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
   function pct(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ',') + ' %'; }
   function z2(x) { x = zahl(x); return x == null ? 'offen' : x.toFixed(2).replace('.', ','); }
+  function setzen(el, h) { if (el) el.innerHTML = h; }   /* die EINZIGE Stelle, die HTML setzt: nur aus esc-Bausteinen */
   function wq(o, f) { return o && o.wert != null ? f(o.wert) : 'offen'; }
   function stufeWort(s) { return s && s.versal ? s.versal : ''; }
 
@@ -122,8 +140,54 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     return '<div class="karte"><h2>' + esc(titel) + '</h2>' + s + '</svg></div>';
   }
 
+  /* ── v6030 · Investor Deal Score in zwei Teilen (wie Seitenleiste und Investment-Case-PDF) ── */
+  function istInvestor(sc) { return sc && sc.anzeige === 'investor'; }
+  function zwei(sc) { return sc && sc.investor_deal_score && sc.investor_deal_score.zwei; }
+  function scoreRinge(sc) {
+    if (istInvestor(sc)) {
+      var z = zwei(sc), ids = sc.investor_deal_score || {};
+      if (!z) return ring(ids.punkte, ids.stufe, 'Investor Deal Score', true);
+      return ring(z.gesamt.punkte, z.gesamt.stufe, 'Investor Deal Score', true) + ring(z.investment.punkte, z.investment.stufe, 'Investment-Score', false)
+        + ring(z.finanzierung.punkte, z.finanzierung.stufe, 'Finanzierungs-Score', false);
+    }
+    return ring(sc && sc.dealscore && sc.dealscore.punkte, sc && sc.dealscore && sc.dealscore.stufe, 'DealPilot-Score', true);
+  }
+  function kzWert(k) { return k.wert == null ? 'keine Angabe' : String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : ''); }
+  function teilKarte(titel, t) {
+    var h = '<div class="karte"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>' + esc(titel) + '</h2><span class="mono"><b>' + esc(t.punkte) + '</b> / 100 '
+      + esc(t.stufe ? t.stufe.versal : '') + '</span></div>' + (t.anteil_pct != null ? '<div class="hinweis" style="margin-top:0">Anteil am Gesamtscore ' + esc(String(t.anteil_pct).replace('.', ',')) + ' %'
+      + (t.gedeckelt && t.deckel ? ' · begrenzt: ' + esc(t.deckel) : '') + (t.barkauf ? ' · Barkauf' : '') + '</div>' : '')
+      + '<div class="tabwrap"><table><tr><th>Gruppe und Kennzahl</th><th class="z">Wert</th><th class="z">Punkte</th><th></th></tr>';
+    (t.gruppen || []).forEach(function (g) {
+      h += '<tr><td><b>' + esc(g.name) + '</b></td><td></td><td class="z mono"><b>' + esc(g.punkte) + '</b></td><td style="width:24%">' + balken(g.punkte) + '</td></tr>';
+      (g.kennzahlen || []).forEach(function (k) { h += '<tr><td style="padding-left:18px">' + esc(k.name) + '</td><td class="z mono">' + esc(kzWert(k)) + '</td><td class="z mono">' + (k.punkte == null ? '' : esc(k.punkte)) + '</td><td>' + balken(k.punkte) + '</td></tr>'; });
+    });
+    return h + '</table></div></div>';
+  }
+  function investorTeil(sc, ohneRinge) {
+    var z = zwei(sc), ids = sc.investor_deal_score || {};
+    if (!z) return ids.kategorien && ids.kategorien.length ? kategorienKarte(ids) : '<div class="karte"><h2>Investor Deal Score</h2><div class="hinweis">' + esc(ids.hinweis || 'Die Aufteilung in Investment und Finanzierung liegt für dieses Objekt nicht vor.') + '</div></div>';
+    var emp = z.gesamt.empfehlung ? '<div class="meldung"><b>' + esc(z.gesamt.empfehlung) + '</b>' + (z.gesamt.deckel ? ' · begrenzt: ' + esc(z.gesamt.deckel) : '') + '</div>' : '';
+    if (ohneRinge) return (emp ? '<div style="grid-column:1 / -1">' + emp + '</div>' : '') + teilKarte('Investment-Score', z.investment) + teilKarte('Finanzierungs-Score', z.finanzierung);
+    return '<div class="karte" style="grid-column:1 / -1"><div class="zwei3">'
+      + '<div class="teilkarte"><span class="lab">Investor Deal Score</span>' + ring(z.gesamt.punkte, z.gesamt.stufe, 'Gesamtwertung', true) + '</div>'
+      + '<div class="teilkarte"><span class="lab">Investment-Score</span>' + ring(z.investment.punkte, z.investment.stufe, 'das Objekt', false) + '</div>'
+      + '<div class="teilkarte"><span class="lab">Finanzierungs-Score</span>' + ring(z.finanzierung.punkte, z.finanzierung.stufe, 'die Finanzierung', false) + '</div></div>'
+      + (z.gesamt.empfehlung ? '<div class="meldung"><b>' + esc(z.gesamt.empfehlung) + '</b>' + (z.gesamt.deckel ? ' · begrenzt: ' + esc(z.gesamt.deckel) : '') + '</div>' : '') + '</div>'
+      + teilKarte('Investment-Score', z.investment) + teilKarte('Finanzierungs-Score', z.finanzierung);
+  }
+  function kategorienKarte(ids) {
+    var h = '<div class="karte"><h2>Investor Deal Score je Kategorie</h2><div class="tabwrap"><table><tr><th>Kategorie und Kennzahl</th><th class="z">Wert</th><th class="z">Gewicht</th><th class="z">Punkte</th><th></th></tr>';
+    ids.kategorien.forEach(function (c) {
+      h += '<tr><td><b>' + esc(c.name) + '</b></td><td></td><td></td><td class="z mono"><b>' + (c.punkte == null ? '' : Math.round(c.punkte)) + '</b></td><td style="width:24%">' + balken(c.punkte) + '</td></tr>';
+      (c.kennzahlen || []).forEach(function (k) { h += '<tr><td style="padding-left:18px">' + esc(k.name) + '</td><td class="z mono">' + esc(k.wert == null ? '' : String(k.wert).replace('.', ',') + (k.einheit ? ' ' + k.einheit : '')) + '</td><td class="z mono">' + esc(k.gewicht == null ? '' : k.gewicht + ' %') + '</td><td class="z mono">' + (k.punkte == null ? '' : Math.round(k.punkte)) + '</td><td>' + balken(k.punkte) + '</td></tr>'; });
+    });
+    return h + '</table></div></div>';
+  }
+
   /* ── Bereiche ── */
-  function scoreTeil(sc) {
+  function scoreTeil(sc, ohneRinge) {
+    if (istInvestor(sc)) return investorTeil(sc, ohneRinge);
     var h = '';
     var ds = sc.dealscore || {}, ids = sc.investor_deal_score || {};
     if (ds.teilscores && ds.teilscores.length) {
@@ -149,8 +213,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
       .map(function (c) { return '<span class="chip' + (/Bestand/.test(c) ? ' g' : /Verloren/.test(c) ? ' r' : '') + '">' + esc(c) + '</span>'; }).join('');
     var h = '<div class="karte kopf">' + (stand.foto ? '<img class="foto" alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div></div>')
       + '<div><h1>' + esc(o.bezeichnung || o.adresse) + '</h1><div class="adr">' + esc(o.adresse) + '</div><div class="chips">' + chips + '</div></div>'
-      + '<div class="ringe">' + ring(sc.dealscore && sc.dealscore.punkte, sc.dealscore && sc.dealscore.stufe, 'DealPilot-Score', true)
-      + ring(sc.investor_deal_score && sc.investor_deal_score.gerechnet ? sc.investor_deal_score.punkte : null, sc.investor_deal_score && sc.investor_deal_score.stufe, 'Investor Deal Score', true) + '</div></div>';
+      + '<div class="ringe">' + scoreRinge(sc) + '</div></div>';
     h += '<div class="kpis">' + kpi('Kaufpreis', eur(e.kauf && e.kauf.kaufpreis), e.kauf && e.kauf.kaufpreis_je_m2 ? eur(e.kauf.kaufpreis_je_m2) + ' je m²' : '')
       + kpi('Wohnfläche', o.wohnflaeche_m2 ? String(o.wohnflaeche_m2).replace('.', ',') + ' m²' : 'offen', o.einheiten ? o.einheiten + ' Einheiten' : '')
       + kpi('Ist-Miete kalt', eur(m.ist_monat), m.ist_je_m2 ? z2(m.ist_je_m2) + ' € je m² im Monat' : '')
@@ -163,7 +226,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     if (e.verlauf && e.verlauf.length) ch += saeulen('Kaltmiete im Jahr: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
     if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: '#b8932f' }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: '#C9A84C' }]);
     if (ch) h += '<div class="raster">' + ch + '</div>';
-    h += '<div class="raster">' + scoreTeil(sc) + '</div>';
+    h += '<div class="raster">' + scoreTeil(sc, true) + '</div>';
     var cr = liste('Chancen', e.chancen) + liste('Risiken', e.risiken);
     if (cr) h += '<div class="raster">' + cr + '</div>';
     h += '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>'
@@ -175,10 +238,12 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     var h = '<h1 style="margin-bottom:10px">Objektvergleich</h1><div class="vgl">';
     (e.objekte || []).forEach(function (o) {
       h += '<div class="karte"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="lab">' + esc(o.objektnummer || o.objektart || '') + '</div><h2 style="margin:2px 0 6px">' + esc(o.adresse) + '</h2><span class="chip">' + esc(o.status_text || '') + '</span></div>'
-        + ring(o.dealscore, o.dealscore_stufe, 'DealPilot-Score', false) + '</div><div class="tabwrap"><table>'
+        + (e.score_anzeige === 'investor' ? ring(o.investor_deal_score, o.investor_stufe, 'Investor Deal Score', false) : ring(o.dealscore, o.dealscore_stufe, 'DealPilot-Score', false)) + '</div><div class="tabwrap"><table>'
         + [['Kaufpreis', eur(o.kaufpreis)], ['€ je m²', eur(o.kaufpreis_je_m2)], ['Ist-Miete im Monat', eur(o.ist_miete_monat)], ['Bruttorendite', pct(o.bruttorendite_pct)],
           ['Cashflow vor Steuer', eur(o.cashflow_vor_steuer_jahr)], ['DSCR', z2(o.dscr)], ['LTV', pct(o.ltv_pct)],
-          ['Investor Deal Score', o.investor_deal_score == null ? 'nicht gerechnet' : Math.round(o.investor_deal_score) + ' ' + stufeWort(o.investor_stufe)]]
+          ].concat(e.score_anzeige === 'investor' ? [['Investor Deal Score', o.investor_deal_score == null ? 'nicht gerechnet' : Math.round(o.investor_deal_score) + ' ' + stufeWort(o.investor_stufe)],
+            ['Investment-Score', o.investment_score == null ? 'offen' : String(o.investment_score)], ['Finanzierungs-Score', o.finanzierungs_score == null ? 'offen' : String(o.finanzierungs_score)]]
+            : [['DealPilot-Score', o.dealscore == null ? 'nicht gespeichert' : Math.round(o.dealscore) + ' ' + stufeWort(o.dealscore_stufe)]])
           .map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="z mono">' + esc(r[1]) + '</td></tr>'; }).join('')
         + '</table></div><div class="knopfe"><button data-tool="objekt_steckbrief" data-id="' + esc(o.id) + '">Steckbrief</button><button data-link="' + esc(o.link) + '">Öffnen</button></div></div>';
     });
@@ -186,8 +251,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   }
   function score(e) {
     var h = '<div class="karte kopf"><div></div><div><div class="lab">Bewertung</div><h1>' + esc(e.adresse) + '</h1><div class="chips">' + [e.objektnummer ? 'Nr. ' + e.objektnummer : null, e.status_text].filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div></div>'
-      + '<div class="ringe">' + ring(e.dealscore && e.dealscore.punkte, e.dealscore && e.dealscore.stufe, 'DealPilot-Score', true)
-      + ring(e.investor_deal_score && e.investor_deal_score.gerechnet ? e.investor_deal_score.punkte : null, e.investor_deal_score && e.investor_deal_score.stufe, 'Investor Deal Score', true) + '</div></div>';
+      + '<div class="ringe">' + (istInvestor(e) ? '' : scoreRinge(e)) + '</div></div>';
     if (e.empfehlung) h += '<div class="meldung"><b>' + esc(e.empfehlung) + '</b>' + (e.empfehlung_text ? ' · ' + esc(e.empfehlung_text) : '') + (e.zielpreis ? ' · Zielpreis ' + esc(eur(e.zielpreis)) : '') + '</div>';
     h += '<div class="raster">' + scoreTeil(e) + '</div>';
     var opt = e.optimierung && e.optimierung.length ? '<div class="karte"><h2>Größter Hebel</h2><div class="tabwrap"><table>' + e.optimierung.map(function (o) { return '<tr><td>' + esc(o.name) + '</td><td class="z mono">bis zu ' + esc(z2(o.wirkung_auf_score)) + ' Punkte</td></tr>'; }).join('') + '</table></div>' : '';
@@ -218,14 +282,209 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   }
   function feld(k, lab, v) { return '<label>' + esc(lab) + '<input inputmode="decimal" data-f="' + k + '" value="' + esc(v == null ? '' : String(v).replace('.', ',')) + '"></label>'; }
 
-  function zeigen(e, meta) {
+  /* ── v6030 · Diagramme je Jahr (SVG, Werte aus dem Ergebnis, gerechnet wird nur die Skalierung) ── */
+  var GRUEN = '#3FA56C', ROT = '#B8625C', GOLD = '#C9A84C', GOLD_LO = '#b8932f', GRAU = '#9a927f';
+  function kurzEur(x) { x = zahl(x); if (x == null) return ''; var a = Math.abs(x); return (x < 0 ? '−' : '') + (a >= 1e6 ? (a / 1e6).toFixed(1).replace('.', ',') + ' Mio' : a >= 1e4 ? Math.round(a / 1000) + ' T' : Math.round(a).toLocaleString('de-DE')); }
+  /* reihen: [{ name, farbe, werte: [..] }] je Jahr nebeneinander; marken: { jahr: text } */
+  function jahresBalken(titel, jahre, reihen, marken, unter) {
+    if (!jahre.length) return '';
+    var B = Math.max(520, jahre.length * 46), H = 220, pt = 26, pb = 40, max = 0, min = 0;
+    reihen.forEach(function (r) { r.werte.forEach(function (v) { v = zahl(v); if (v != null) { max = Math.max(max, v); min = Math.min(min, v); } }); });
+    var sp = (max - min) || 1, y0 = pt + (H - pt - pb) * (max / sp), bw = B / jahre.length, n = reihen.length;
+    var s = '<svg viewBox="0 0 ' + B + ' ' + H + '" width="100%" role="img" aria-label="' + esc(titel) + '"><line x1="0" x2="' + B + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="currentColor" stroke-opacity=".25"/>';
+    jahre.forEach(function (j, i) {
+      var x0 = i * bw + bw * 0.12, w = bw * 0.76 / n;
+      if (marken && marken[j]) s += '<rect x="' + (i * bw).toFixed(1) + '" y="' + pt + '" width="' + bw.toFixed(1) + '" height="' + (H - pt - pb) + '" fill="' + GOLD + '" fill-opacity=".10"/>'
+        + '<text x="' + (i * bw + bw / 2).toFixed(1) + '" y="' + (pt - 8) + '" text-anchor="middle" font-size="9.5" fill="' + GOLD_LO + '">' + esc(marken[j]) + '</text>';
+      reihen.forEach(function (r, k) {
+        var v = zahl(r.werte[i]); if (v == null) return;
+        var h = Math.abs(v) / sp * (H - pt - pb), y = v >= 0 ? y0 - h : y0;
+        var f = typeof r.farbe === 'function' ? r.farbe(v) : r.farbe;
+        s += '<rect x="' + (x0 + k * w).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(2, w - 2).toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="3" fill="' + f + '"><title>' + esc(j + ' ' + r.name + ': ' + eur(v)) + '</title></rect>';
+        if (n === 1 && jahre.length <= 14) s += '<text x="' + (x0 + w / 2).toFixed(1) + '" y="' + (v >= 0 ? y - 4 : y + h + 11).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="currentColor">' + esc(kurzEur(v)) + '</text>';
+      });
+      s += '<text x="' + (i * bw + bw / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">' + esc(j) + '</text>';
+    });
+    var leg = reihen.length > 1 ? '<div class="leg">' + reihen.map(function (r) { return '<span><i style="background:' + (typeof r.farbe === 'function' ? GRAU : r.farbe) + '"></i>' + esc(r.name) + '</span>'; }).join('') + '</div>' : '';
+    return '<div class="karte"><h2>' + esc(titel) + '</h2><div class="tabwrap">' + s + '</svg></div>' + leg + (unter ? '<div class="hinweis">' + esc(unter) + '</div>' : '') + '</div>';
+  }
+  /* gestapelt: Werbungskosten nach Gruppe je Jahr */
+  var GFARBEN = { finanzierung: '#b8932f', afa: '#C9A84C', bewirtschaftung: '#8a7a55', erhaltung: '#E8CC7A', verwaltung: '#6f6a5e', sonstige: '#b9b2a0', anlage_v_weitere: '#d8d2c2' };
+  function gestapelt(titel, jahre, zeilen, namen) {
+    if (!jahre.length) return '';
+    var keys = Object.keys(GFARBEN).filter(function (k) { return zeilen.some(function (z) { return zahl(z.gruppen && z.gruppen[k]) > 0; }); });
+    if (!keys.length) return '';
+    var B = Math.max(520, jahre.length * 46), H = 210, pt = 14, pb = 30, max = 0;
+    zeilen.forEach(function (z) { var t = 0; keys.forEach(function (k) { t += Math.max(0, zahl(z.gruppen[k]) || 0); }); max = Math.max(max, t); });
+    max = max || 1; var bw = B / jahre.length;
+    var s = '<svg viewBox="0 0 ' + B + ' ' + H + '" width="100%" role="img" aria-label="' + esc(titel) + '">';
+    zeilen.forEach(function (z, i) {
+      var y = H - pb, x = i * bw + bw * 0.2, w = bw * 0.6;
+      keys.forEach(function (k) {
+        var v = Math.max(0, zahl(z.gruppen[k]) || 0); if (!v) return;
+        var h = v / max * (H - pt - pb); y -= h;
+        s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + GFARBEN[k] + '"><title>' + esc(z.jahr + ' ' + (namen[k] || k) + ': ' + eur(v)) + '</title></rect>';
+      });
+      s += '<text x="' + (i * bw + bw / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="currentColor" fill-opacity=".7">' + esc(z.jahr) + '</text>';
+    });
+    return '<div class="karte"><h2>' + esc(titel) + '</h2><div class="tabwrap">' + s + '</svg></div><div class="leg">'
+      + keys.map(function (k) { return '<span><i style="background:' + GFARBEN[k] + '"></i>' + esc(namen[k] || k) + '</span>'; }).join('') + '</div></div>';
+  }
+  var STAND_W = { geplant: 'geplant', erklaert: 'erklärt', bescheid: 'Bescheid' };
+
+  function steuerverlauf(e) {
+    var J = e.jahre || [], jahre = J.map(function (r) { return r.jahr; }), marken = {};
+    if (e.wendepunkt) marken[e.wendepunkt] = 'Wendepunkt';
+    (e.ereignisse || []).forEach(function (x) { if (!marken[x.jahr]) marken[x.jahr] = /Zinsbindung/.test(x.text) ? 'Zinsbindung' : '§ 23'; });
+    var h = '<div class="karte kopf"><div></div><div><div class="lab">Steuerverlauf</div><h1>' + esc(e.adresse) + '</h1><div class="chips">'
+      + [e.objektnummer ? 'Nr. ' + e.objektnummer : null, e.anzahl_jahre + ' Jahre', e.verlustjahre ? e.verlustjahre + ' Verlustjahre' : null, e.wendepunkt ? 'Wendepunkt ' + e.wendepunkt : null]
+        .filter(Boolean).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div></div><div></div></div>';
+    h += '<div class="kpis">' + kpi('Einnahmen gesamt', eur(e.summen.einnahmen), '') + kpi('Werbungskosten gesamt', eur(e.summen.werbungskosten), '')
+      + kpi('Ergebnis V+V gesamt', eur(e.summen.ergebnis_vv), '') + kpi('Steuerwirkung gesamt', eur(e.summen.steuerwirkung), zahl(e.summen.steuerwirkung) >= 0 ? 'Erstattung' : 'Nachzahlung') + '</div>';
+    h += '<div class="raster">' + jahresBalken('Ergebnis aus Vermietung je Jahr', jahre, [{ name: 'Ergebnis V+V', werte: J.map(function (r) { return r.ergebnis_vv; }), farbe: function (v) { return v < 0 ? GRUEN : ROT; } }], marken,
+      'Grün: Verlust, der Steuern spart. Rot: Gewinn, auf den Steuern anfallen.')
+      + jahresBalken('Steuerwirkung je Jahr', jahre, [{ name: 'Steuerwirkung', werte: J.map(function (r) { return r.steuerwirkung; }), farbe: function (v) { return v >= 0 ? GRUEN : ROT; } }], null,
+        'Über null: Erstattung. Unter null: Nachzahlung.') + '</div>';
+    h += '<div class="raster">' + jahresBalken('Einnahmen gegen Werbungskosten', jahre, [{ name: 'Einnahmen', farbe: GOLD, werte: J.map(function (r) { return r.einnahmen; }) },
+      { name: 'Werbungskosten', farbe: '#6f6a5e', werte: J.map(function (r) { return r.werbungskosten; }) }], null, '')
+      + gestapelt('Werbungskosten nach Gruppe', jahre, J, e.gruppen_namen || {}) + '</div>';
+    h += '<div class="karte" style="margin-top:12px"><h2>Je Jahr</h2><div class="tabwrap"><table><tr><th>Jahr</th><th class="z">Einnahmen</th><th class="z">Werbungskosten</th><th class="z">davon AfA</th><th class="z">Ergebnis V+V</th><th class="z">Steuerwirkung</th><th>Stand</th></tr>'
+      + J.map(function (r) { return '<tr><td class="mono">' + esc(r.jahr) + '</td><td class="z mono">' + esc(eur(r.einnahmen)) + '</td><td class="z mono">' + esc(eur(r.werbungskosten)) + '</td><td class="z mono">' + esc(eur(r.afa))
+        + '</td><td class="z mono ' + (zahl(r.ergebnis_vv) < 0 ? 'gut' : 'fehler') + '">' + esc(eur(r.ergebnis_vv)) + '</td><td class="z mono">' + esc(eur(r.steuerwirkung)) + '</td><td>' + esc((STAND_W[r.stand] || r.stand) + (r.festgeschrieben ? ', fest' : '')) + '</td></tr>'; }).join('')
+      + '</table></div></div>';
+    h += '<div class="hinweis">' + esc((e.nicht_enthalten || []).join(' ')) + ' Keine Steuerberatung.</div>';
+    return h + '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">Reiter Steuer öffnen</button></div>';
+  }
+
+  function cockpit(e) {
+    var o = e.objekt || {}, sc = e.scores || {}, f = e.finanzierung || {}, J = e.jahre || [];
+    var h = '<div class="karte kopf">' + (stand.foto ? '<img class="foto" alt="Objektfoto" src="' + esc(stand.foto) + '">' : '<div></div>')
+      + '<div><div class="lab">Objekt-Cockpit</div><h1>' + esc(o.bezeichnung || o.adresse) + '</h1><div class="adr">' + esc(o.adresse) + '</div><div class="chips">'
+      + [o.status_text, o.objektnummer ? 'Nr. ' + o.objektnummer : null].filter(Boolean).map(function (c) { return '<span class="chip' + (/Bestand/.test(c) ? ' g' : '') + '">' + esc(c) + '</span>'; }).join('')
+      + '</div></div><div class="ringe">' + scoreRinge(sc) + '</div></div>';
+    var kz = e.kennzahlen || {};
+    h += '<div class="kpis">' + kpi('Cashflow vor Steuer', wq(kz.cashflow_vor_steuer_jahr, eur), 'im Jahr') + kpi('DSCR', wq(kz.dscr, z2), '') + kpi('Darlehen', eur(f.darlehen), f.zins_pct != null ? 'Zins ' + z2(f.zins_pct) + ' %' : '')
+      + kpi('Restschuld Ende Zinsbindung', eur(f.restschuld_bindungsende), f.bindung_ende ? String(f.bindung_ende) : '') + '</div>';
+    var jahre = J.map(function (x) { return x.jahr; }), ch = '';
+    if (J.some(function (x) { return x.miete_plan != null || x.miete_ist != null; }))
+      ch += jahresBalken('Kaltmiete im Jahr: Plan gegen Ist', jahre, [{ name: 'Plan (beim Ankauf)', farbe: GOLD_LO, werte: J.map(function (x) { return x.miete_plan; }) },
+        { name: 'Ist', farbe: GRUEN, werte: J.map(function (x) { return x.miete_ist; }) }], null, e.plan_vorhanden ? '' : 'Kein eingefrorener Plan am Objekt, nur die eingetragenen Ist-Werte.');
+    if (J.some(function (x) { return x.restschuld_plan != null || x.restschuld_ist != null; }))
+      ch += jahresBalken('Restschuld am Jahresende: Plan gegen Ist', jahre, [{ name: 'Plan', farbe: GOLD_LO, werte: J.map(function (x) { return x.restschuld_plan; }) },
+        { name: 'Ist laut Kontoauszug', farbe: GOLD, werte: J.map(function (x) { return x.restschuld_ist; }) }], null, '');
+    if (e.verlauf && e.verlauf.length) ch += saeulen('Mietentwicklung: Bestand, Mieterhöhung, Zielbild', e.verlauf.map(function (v) { return { name: v.stufe, wert: v.kaltmiete_jahr }; }));
+    if (f.darlehen != null && f.restschuld_bindungsende != null) ch += saeulen('Tilgung bis Ende Zinsbindung', [{ name: 'Darlehen', wert: f.darlehen, farbe: GOLD_LO }, { name: 'Restschuld ' + (f.bindung_ende || ''), wert: f.restschuld_bindungsende, farbe: GOLD }]);
+    if (e.steuer && e.steuer.length) ch += jahresBalken('Ergebnis aus Vermietung je Jahr', e.steuer.map(function (r) { return r.jahr; }), [{ name: 'Ergebnis V+V', werte: e.steuer.map(function (r) { return r.ergebnis_vv; }), farbe: function (v) { return v < 0 ? GRUEN : ROT; } }], null, '');
+    if (ch) h += '<div class="raster">' + ch + '</div>';
+    var rechts = '';
+    if (e.soll_ist && e.soll_ist.zeilen && e.soll_ist.zeilen.length) rechts += '<div class="karte"><h2>Soll und Ist seit dem Ankauf</h2><div class="tabwrap"><table><tr><th>Kennzahl</th><th class="z">Ankauf</th><th class="z">Heute</th><th></th></tr>'
+      + e.soll_ist.zeilen.map(function (x) { return '<tr><td>' + esc(x.kennzahl) + '</td><td class="z mono">' + esc(x.einheit === 'eur' ? eur(x.ankauf) : z2(x.ankauf)) + '</td><td class="z mono">' + esc(x.einheit === 'eur' ? eur(x.heute) : z2(x.heute)) + '</td><td class="' + (x.richtung === 'besser' ? 'gut' : x.richtung === 'schlechter' ? 'fehler' : '') + '">' + esc(x.richtung) + '</td></tr>'; }).join('') + '</table></div></div>';
+    else if (e.soll_ist_hinweis) rechts += '<div class="karte"><h2>Soll und Ist</h2><div class="hinweis">' + esc(e.soll_ist_hinweis) + '</div></div>';
+    if (e.hausgeld) rechts += '<div class="karte"><h2>Hausgeld</h2><table><tr><td>Plan im Monat</td><td class="z mono">' + esc(eur(e.hausgeld.plan_monat.gesamt)) + '</td></tr><tr><td>davon nicht umlagefähig</td><td class="z mono">' + esc(eur(e.hausgeld.plan_monat.nicht_umlagefaehig)) + '</td></tr>'
+      + (e.hausgeld.unterlagen || []).map(function (u) { return '<tr><td>' + esc(u.art) + '</td><td class="z mono">' + esc(u.jahr || '') + '</td></tr>'; }).join('') + '</table><div class="hinweis">' + esc(e.hausgeld.hinweis || '') + '</div></div>';
+    rechts += liste('Offene Punkte', (e.offene_punkte || []).map(function (x) { return x.art + ': ' + x.was + (x.faellig ? ' (' + x.faellig + ')' : ''); }));
+    if (rechts) h += '<div class="raster">' + rechts + '</div>';
+    h += '<div class="raster">' + scoreTeil(sc, true) + '</div>';
+    h += '<div class="hinweis">' + esc((e.nicht_enthalten || []).join(' ')) + '</div>';
+    return h + '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">Objekt-Cockpit öffnen</button><button data-tool="steuer_verlauf" data-id="' + esc(e.id) + '">Steuerverlauf</button></div>';
+  }
+
+  var SCHRITT_W = { erledigt: 'erledigt', festgeschrieben: 'festgeschrieben', offen: 'offen', teilweise: 'teilweise', in_der_app: 'in der App', erst_nach_jahresende: 'nach Jahresende' };
+  function jahresabschluss(e) {
+    var h = '<div class="karte kopf"><div></div><div><div class="lab">Jahresabschluss</div><h1>' + esc(e.jahr) + '</h1><div class="chips">'
+      + '<span class="chip">' + esc(e.anzahl + (e.anzahl === 1 ? ' Objekt' : ' Objekte')) + '</span>'
+      + (e.ampeln ? ['rot', 'gelb', 'gruen'].filter(function (k) { return e.ampeln[k]; }).map(function (k) { return '<span class="chip' + (k === 'gruen' ? ' g' : k === 'rot' ? ' r' : '') + '">' + esc(e.ampeln[k] + ' ' + (k === 'gruen' ? 'vollständig' : k === 'rot' ? 'mit Lücken' : 'teilweise')) + '</span>'; }).join('') : '')
+      + '</div></div><div></div></div>';
+    if (!e.anzahl) return h + '<div class="meldung">' + esc(e.hinweis || '') + '</div>';
+    var S = e.summe || {};
+    h += '<div class="kpis">' + kpi('Einnahmen', eur(S.einnahmen), 'alle Objekte') + kpi('Werbungskosten', eur(S.werbungskosten), '') + kpi('Ergebnis V+V', eur(S.ergebnis_vv), '')
+      + kpi('Steuerwirkung', eur(S.steuerwirkung), zahl(S.steuerwirkung) >= 0 ? 'Erstattung' : 'Nachzahlung') + '</div>';
+    (e.objekte || []).forEach(function (o) {
+      var st = o.steuer || {}, jb = o.jahresbuch || {};
+      h += '<div class="karte" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><div><div class="lab">' + esc(o.objektnummer || '') + '</div><h2 style="margin:2px 0">' + esc(o.adresse) + '</h2></div>'
+        + '<span class="chip' + (o.ampel === 'gruen' ? ' g' : o.ampel === 'rot' ? ' r' : '') + '">' + esc(o.ampel === 'gruen' ? 'vollständig' : o.ampel === 'rot' ? o.fehlt_anzahl + ' fehlt' : 'teilweise') + '</span></div>'
+        + '<div class="schritte">' + (o.schritte || []).map(function (s, i) { return '<div class="schritt' + (s.stand === 'erledigt' || s.stand === 'festgeschrieben' ? ' ok' : s.stand === 'teilweise' ? ' teil' : '') + '"><b>' + (i + 1) + ' · ' + esc(s.name) + '</b><span>' + esc(SCHRITT_W[s.stand] || s.stand) + '</span></div>'; }).join('') + '</div>'
+        + '<div class="tabwrap"><table><tr><td>Einnahmen</td><td class="z mono">' + esc(eur(st.einnahmen)) + '</td><td>Werbungskosten</td><td class="z mono">' + esc(eur(st.werbungskosten)) + '</td></tr>'
+        + '<tr><td>Ergebnis V+V</td><td class="z mono">' + esc(eur(st.ergebnis_vv)) + '</td><td>Steuerwirkung</td><td class="z mono">' + esc(eur(st.steuerwirkung)) + '</td></tr>'
+        + '<tr><td>Miete Plan</td><td class="z mono">' + esc(eur(jb.miete_plan)) + '</td><td>Miete Ist</td><td class="z mono">' + esc(eur(jb.miete_ist)) + '</td></tr></table></div>'
+        + ((o.unterlagen_fehlen || []).length ? '<div style="margin-top:8px"><b>Fehlt noch</b><ul class="l">' + o.unterlagen_fehlen.map(function (u) { return '<li>' + esc(u.unterlage) + (u.stand === 'laufend' ? ' (Jahr läuft noch)' : '') + '</li>'; }).join('') + '</ul></div>'
+          : '<div class="meldung gut">Alle Unterlagen für ' + esc(e.jahr) + ' liegen vor.</div>')
+        + '<div class="knopfe"><button class="p" data-hoch="' + esc(o.id) + '" data-jahr="' + esc(e.jahr) + '">Unterlagen hier hochladen</button>'
+        + (o.festschreiben ? '<button data-fest="' + esc(o.id) + '" data-jahr="' + esc(e.jahr) + '">Jahr festschreiben</button>' : '')
+        + '<button data-link="' + esc(o.link) + '">Im Cockpit öffnen</button></div><div data-ziel="' + esc(o.id) + '"></div></div>';
+    });
+    return h + '<div class="hinweis">Dateien landen in der DealPilot-Ablage des Objekts, Ordner nach Art. Keine Steuerberatung.</div>';
+  }
+
+  /* ── Rückfrage (Einmal-Bestätigung, v6020): der Klick des Nutzers in der Ansicht sendet genau naechster_aufruf ── */
+  function bestaetigenHtml(e) {
+    var v = e.vorschau && e.vorschau.ergebnis, t = '';
+    if (v && v.festschreiben) t = '<ul class="l">' + v.festschreiben.map(function (x) { return '<li>' + esc(x.name) + ' ' + esc(v.jahr) + ' festschreiben</li>'; }).join('')
+      + (v.steuerstand ? '<li>Steuerstand ' + esc(v.steuerstand.alt) + ' auf ' + esc(v.steuerstand.neu) + '</li>' : '') + '</ul>' + (v.folge ? '<div class="hinweis">' + esc(v.folge) + '</div>' : '');
+    return '<div class="meldung"><b>' + esc(e.frage || 'Bestätigen?') + '</b>' + t + '<div class="knopfe"><button class="p" data-nachher="' + esc(JSON.stringify(e.naechster_aufruf || {})) + '"'
+      + (stand.ziel ? ' data-ziel="' + esc(stand.ziel) + '"' : '') + '>Ja, ausführen</button></div><div class="hinweis">Gilt einmal und 30 Minuten.</div></div>';
+  }
+  function zielZeigen(e) {
+    var ziel = stand.ziel ? document.querySelector('[data-ziel="' + (window.CSS && CSS.escape ? CSS.escape(stand.ziel) : stand.ziel) + '"]') : null;
+    if (!ziel) { stand.ziel = null; return zeigen(e); }
+    setzen(ziel, e.bestaetigung_noetig ? bestaetigenHtml(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="meldung">' + esc(e.hinweis || (e.ok ? 'Erledigt.' : 'Nicht ausgeführt.')) + '</div>');
+    melden();
+  }
+
+  /* ── Hochladen im Fenster: Adresse und Schlüssel nur aus _meta (stand.hoch), Rückfall ist der Link ── */
+  function hochladenHtml(e) {
+    var h = stand.hoch, max = (h && h.max_dateien) || 10, mb = (h && h.max_mb) || 20;
+    var kopf = '<div class="karte"><div class="lab">Unterlagen hochladen</div><h2 style="margin-top:2px">' + esc(e.ziel && e.ziel.name ? e.ziel.name : 'Neues Objekt') + (e.jahr ? ' · ' + esc(e.jahr) : '') + '</h2>';
+    var fuss = '<div class="hinweis">' + esc(e.ablage || 'Die Dateien landen in der DealPilot-Ablage, Ordner nach Art.') + '</div>'
+      + '<div class="knopfe"><button data-link="' + esc(e.link) + '">Stattdessen die Hochlade-Seite öffnen</button></div></div>';
+    if (!h || !h.url || !h.schluessel || !window.fetch || !window.FormData) return kopf + '<div class="meldung">Hier im Fenster geht das Hochladen nicht. Bitte die Hochlade-Seite öffnen.</div>' + fuss;
+    return kopf + '<div class="drop"><b>Dateien wählen</b><div class="hinweis" style="margin-top:2px">bis ' + esc(max) + ' Dateien, PDF, JPG, PNG oder WEBP, je höchstens ' + esc(mb) + ' MB</div>'
+      + '<input type="file" id="dp-datei" multiple accept="application/pdf,image/jpeg,image/png,image/webp"></div>'
+      + '<div class="knopfe"><button class="p" data-datei="1">Hochladen</button></div><div id="dp-hoch-stand"></div>' + fuss;
+  }
+  function hochStand(h) { setzen(document.getElementById('dp-hoch-stand'), h); melden(); }
+  function hochladen(b) {
+    var h = stand.hoch, inp = document.getElementById('dp-datei');
+    var dateien = inp && inp.files ? Array.prototype.slice.call(inp.files) : [];
+    var typen = { 'application/pdf': 1, 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 }, max = (h && h.max_dateien) || 10, mb = (h && h.max_mb) || 20;
+    if (!dateien.length) return hochStand('<div class="meldung fehler">Bitte zuerst Dateien wählen.</div>');
+    if (dateien.length > max) return hochStand('<div class="meldung fehler">Höchstens ' + esc(max) + ' Dateien.</div>');
+    var falsch = dateien.filter(function (f) { return !typen[f.type] || f.size > mb * 1024 * 1024; });
+    if (falsch.length) return hochStand('<div class="meldung fehler">Nicht möglich: ' + esc(falsch.map(function (f) { return f.name; }).join(', ')) + '. Nur PDF, JPG, PNG oder WEBP bis ' + esc(mb) + ' MB.</div>');
+    var fd = new FormData(); dateien.forEach(function (f) { fd.append('dateien', f, f.name); });
+    b.disabled = true; hochStand('<div class="meldung">Wird hochgeladen …</div>');
+    fetch(h.url + '/dateien', { method: 'POST', body: fd, headers: { 'X-DP-Fenster': h.schluessel }, credentials: 'omit', mode: 'cors' })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.s !== 202) { b.disabled = false; return hochStand('<div class="meldung fehler">' + esc((x.j && x.j.error) || 'Hochladen fehlgeschlagen.') + '</div>'); }
+        hochStand('<div class="meldung">' + esc(x.j.angenommen) + ' Dateien angenommen. DealPilot liest sie jetzt.</div>');
+        abfragen(0);
+      }, function () { b.disabled = false; hochStand('<div class="meldung fehler">Die Verbindung zu DealPilot ist aus diesem Fenster nicht erlaubt. Bitte die Hochlade-Seite öffnen.</div>'); });
+  }
+  function abfragen(n) {
+    var h = stand.hoch;
+    fetch(h.url, { headers: { 'X-DP-Fenster': h.schluessel }, credentials: 'omit', mode: 'cors' }).then(function (r) { return r.json(); }).then(function (j) {
+      var fe = j.fortschritt || {}, fertig = j.status === 'fertig' || j.status === 'fehler';
+      var li = (j.dateien || []).map(function (d) { return '<li><span>' + esc(d.name) + '</span><span>' + esc(d.dublette ? 'schon vorhanden' : (d.art || '') + (d.ordner ? ' · ' + d.ordner : '') + (d.ablage === 'abgelegt' ? ' · abgelegt' : d.grund ? ' · ' + d.grund : '')) + '</span></li>'; }).join('');
+      hochStand('<div class="meldung' + (j.status === 'fehler' ? ' fehler' : '') + '">' + esc(fertig ? (j.status === 'fehler' ? 'Die Auslese ist abgebrochen.' : 'Fertig gelesen und abgelegt.') : 'Liest ' + (fe.fertig || 0) + ' von ' + (fe.gesamt || '?') + ' …') + '</div>' + (li ? '<ul class="dl">' + li + '</ul>' : '')
+        + (fertig ? '<div class="knopfe"><button data-nachricht="1">Im Chat weitermachen</button></div>' : ''));
+      if (!fertig && n < 90) setTimeout(function () { abfragen(n + 1); }, 2000);
+    }, function () { if (n < 90) setTimeout(function () { abfragen(n + 1); }, 4000); });
+  }
+
+  function zeigen(e, meta, eigen) {
+    if (e && e.art === 'hochladen' && e.vorgang) stand.vorgang = e.vorgang;
+    if (meta && meta['dealpilot/hochladen'] && typeof meta['dealpilot/hochladen'] === 'object') stand.hoch = meta['dealpilot/hochladen'];
     if (meta && typeof meta['dealpilot/foto'] === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(meta['dealpilot/foto'])) stand.foto = meta['dealpilot/foto'];
     if (!e || typeof e !== 'object') return;
     if (e.art === 'aktion') return aktionZeigen(e);
+    if (eigen && stand.ziel) return zielZeigen(e);
     stand.e = e;
+    if (e.bestaetigung_noetig) { inhalt.className = ''; setzen(inhalt, bestaetigenHtml(e)); return melden(); }
     if (e.ok === false) { inhalt.className = 'leer'; inhalt.textContent = e.hinweis || 'Keine Auswertung.'; return melden(); }
     inhalt.className = '';
-    inhalt.innerHTML = e.art === 'steckbrief' ? steckbrief(e) : e.art === 'vergleich' ? vergleich(e) : e.art === 'score' ? score(e) : e.art === 'quickcheck' ? quickcheck(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>';
+    setzen(inhalt, e.art === 'steckbrief' ? steckbrief(e) : e.art === 'vergleich' ? vergleich(e) : e.art === 'score' ? score(e) : e.art === 'quickcheck' ? quickcheck(e)
+      : e.art === 'steuerverlauf' ? steuerverlauf(e) : e.art === 'cockpit' ? cockpit(e) : e.art === 'jahresabschluss' ? jahresabschluss(e) : e.art === 'hochladen' ? hochladenHtml(e) : '<div class="leer">' + esc(e.hinweis || '') + '</div>');
     melden();
   }
   function aktionZeigen(e) {
@@ -234,7 +493,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     if (e.ok && e.id) h += 'Angelegt. <button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>';
     else if (e.rueckfrage && e.felder) h += 'DealPilot legt ein neues Objekt mit ' + Object.keys(e.felder).length + ' Feldern an. <button class="p" data-anlegen="2">Ja, anlegen</button>';
     else h += esc(e.hinweis || 'Nicht ausgeführt.');
-    ziel.innerHTML = h + '</div>'; melden();
+    setzen(ziel, h + '</div>'); melden();
   }
 
   /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage) ── */
@@ -267,7 +526,7 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
   function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
 
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '5970' }, clientInfo: { name: 'DealPilot Auswertung', version: '5970' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Auswertung', version: '6030' }, clientInfo: { name: 'DealPilot Auswertung', version: '6030' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host (z. B. ChatGPT-Alias oder lokale Vorschau) */ });
@@ -286,9 +545,17 @@ svg text{font-family:"JetBrains Mono",ui-monospace,monospace}
     if (link) { anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (e) {} }); return; }
     var lauf = function (p, ersatz) {
       b.disabled = true;
-      return Promise.resolve(p).then(function (r) { b.disabled = false; if (r && r.structuredContent) zeigen(r.structuredContent, r._meta); else if (r && r.art) zeigen(r); },
+      return Promise.resolve(p).then(function (r) { b.disabled = false; if (r && r.structuredContent) zeigen(r.structuredContent, r._meta, true); else if (r && r.art) zeigen(r, null, true); },
         function () { b.disabled = false; if (ersatz) nachricht(ersatz).catch(function () {}); });
     };
+    if (b.getAttribute('data-datei')) return hochladen(b);
+    if (b.getAttribute('data-nachricht')) return nachricht('Ich habe die Unterlagen hochgeladen' + (stand.vorgang ? ' (Vorgang ' + stand.vorgang + ')' : '') + '. Zeig mir mit einlesen_stand, was DealPilot gelesen hat.').catch(function () {});
+    if (b.getAttribute('data-nachher')) { var na = null; try { na = JSON.parse(b.getAttribute('data-nachher')); } catch (x) { na = null; }
+      if (na && na.name) { stand.ziel = b.getAttribute('data-ziel') || null; return lauf(werkzeug(na.name, na.arguments || {}), 'Ja, bitte ausführen.'); } return; }
+    if (b.getAttribute('data-hoch')) { stand.ziel = b.getAttribute('data-hoch'); var hj = b.getAttribute('data-jahr');
+      return lauf(werkzeug('unterlagen_hochladen', hj ? { id: b.getAttribute('data-hoch'), jahr: Number(hj) } : { id: b.getAttribute('data-hoch') }), 'Ich will Unterlagen für Objekt ' + b.getAttribute('data-hoch') + (hj ? ' und das Jahr ' + hj : '') + ' hochladen.'); }
+    if (b.getAttribute('data-fest')) { stand.ziel = b.getAttribute('data-fest');
+      return lauf(werkzeug('jahresabschluss_festschreiben', { id: b.getAttribute('data-fest'), jahr: Number(b.getAttribute('data-jahr')) }), 'Schreib das Jahr ' + b.getAttribute('data-jahr') + ' für Objekt ' + b.getAttribute('data-fest') + ' fest.'); }
     if (tool) return lauf(werkzeug(tool, { id: b.getAttribute('data-id') }), 'Zeig mir ' + (tool === 'score_detail' ? 'den Score im Detail' : 'den Steckbrief') + ' zu Objekt ' + b.getAttribute('data-id'));
     if (b.getAttribute('data-neu')) return lauf(werkzeug('quickcheck_auswertung', eingaben()), 'Rechne den Quick-Check neu mit ' + JSON.stringify(eingaben()));
     var an = b.getAttribute('data-anlegen');

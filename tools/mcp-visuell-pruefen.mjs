@@ -98,8 +98,9 @@ ok(rr && rr.contents[0].mimeType === 'text/html;profile=mcp-app' && /<!doctype h
 const hf = htmlFehler(html);
 ok(!hf.length, 'Ansicht ohne externe Skripte, Schriften, Adressen, ohne Fremdmarke' + (hf.length ? ': ' + hf.join(', ') : ''));
 ok(/ui\/initialize/.test(html) && /ui\/notifications\/tool-result/.test(html) && /tools\/call/.test(html) && /ui\/open-link/.test(html) && /size-changed/.test(html), 'Ansicht spricht ui/initialize, tool-result, tools/call, ui/open-link, size-changed');
-ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 2 && !/innerHTML\s*=\s*e\.(hinweis|adresse|text)/.test(html),
-  'Ansicht setzt Texte nur maskiert ein (zwei innerHTML-Stellen, beide aus esc-Bausteinen)');
+ok(/function esc\(/.test(html) && (html.match(/innerHTML\s*=/g) || []).length === 1 && /function setzen\(el, h\) \{ if \(el\) el\.innerHTML = h; \}/.test(html)
+  && !/setzen\([^,]+,\s*e\.(hinweis|adresse|text|frage)\s*\)/.test(html) && !/setzen\([^,]+,\s*(j|x|d)\.(error|name|grund)/.test(html),
+  'Ansicht setzt Texte nur maskiert ein (eine innerHTML-Stelle in setzen(), nie ein roher Text aus dem Ergebnis oder vom Server)');
 ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'unbekannte Ressource: Fehler');
 ok(htmlFehler('<script src="https://cdn.example/x.js"></script>').length > 0 && htmlFehler('<link href="https://fonts.x/y.css">').length > 0, 'Gegenprobe: Fremdskript und Fremdschrift werden ROT');
 
@@ -179,6 +180,56 @@ ok(u0.bestaetigung_noetig === true && u0.nicht_ausgefuehrt === true && u0.vorsch
 const u0b = (await ruf('quickcheck_uebernehmen', Object.assign({ bestaetigt: true }, QA))).structuredContent;
 ok(u0b.bestaetigung_noetig === true && geschrieben === 0 && /dpb[a-z]{40}/.test(u0b.naechster_aufruf.arguments.bestaetigung), 'quickcheck_uebernehmen mit bestaetigt, aber ohne Token: wieder nur Rückfrage (v6020)');
 ok((await ruf('quickcheck_zuordnen', Object.assign({}, QA))).structuredContent.ok === false, 'quickcheck_zuordnen ohne id: abgewiesen');
+
+/* ── v6030 · Investor-Plan: NUR der Investor Deal Score, in zwei Teilen wie Seitenleiste und Investment-Case-PDF ── */
+console.log('A2 · v6030 Investor Deal Score statt DealPilot-Score');
+const vmMod = await import('node:vm');
+const fx = { console, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } }; fx.window = fx; fx.self = fx; fx.globalThis = fx;
+fx.document = { readyState: 'complete', getElementById: () => null, querySelector: () => null, addEventListener() {}, body: null }; fx.setTimeout = () => 0;
+const vctx = vmMod.default.createContext(fx);
+['score-tiers.js', 'dealscore2.js'].forEach((d) => new vmMod.default.Script(fs.readFileSync(path.join(WURZEL, 'frontend', 'js', d), 'utf8'), { filename: d }).runInContext(vctx));
+const DEAL = { bruttorendite: 7.88, nettorendite: 6.1, cashflowMonatlich: 450, cashOnCash: 6.5, darlehen: 384000, dscr: 1.31, ltv: 80, zinsSatz: 3.8, tilgung: 2, eigenkapitalQuote: 20,
+  zustand: 'normal', energieKlasse: 'D', mietausfallRisiko: 'niedrig', istMieteEurQm: 7.5, marktmieteEurQm: 8.1, mietwachstumPct: 1.5, bevoelkerung: 'stabil', nachfrage: 'stark', mikrolage: 'gut',
+  eigenerFaktor: 12.7, marktFaktor: 14 };
+const RES = fx.DealScore2.compute(JSON.parse(JSON.stringify(DEAL)));   /* dieselbe Rechnung wie _dpComputeDS2Cached im PDF, Vorlage Ausgewogen */
+const OID3 = '33333333-2222-4333-8444-555555555555';
+const D3 = Object.assign({}, DATEN, { _ds2_score: RES.score, _ds2_categories: JSON.parse(JSON.stringify(RES.categories)), _ds2_computed: true, _kpis_dscr: 1.31, _kpis_dscr_art: 'netto', d1: '384.000' });
+const ZEILE3 = Object.assign({}, ZEILE, { id: OID3, data: D3 });
+const altQ = POOL._q;
+POOL._q = async (sql, args) => {
+  if (/FROM objects WHERE id = \$1 AND user_id = \$2/.test(sql) && args[1] === 'u3') return args[0] === OID3 ? { rowCount: 1, rows: [ZEILE3] } : args[0] === OID2 ? { rowCount: 1, rows: [ZEILE2] } : { rowCount: 0, rows: [] };
+  return altQ(sql, args);
+};
+const PLAENE = { u1: { plan_id: 'pro', plan_features: ALLE }, u3: { plan_id: 'investor', plan_features: Object.assign({ deal_score_v2: true }, ALLE) }, u4: { plan_id: 'starter', plan_features: Object.assign({ deal_score_v2: false }, ALLE) } };
+RPC._setzePlanLeser(async (uid) => PLAENE[uid] || { plan_id: 'free', plan_features: {} });
+V._setzePlanLeser(async (uid) => PLAENE[uid] || { plan_id: 'free', plan_features: {} });
+V._setzeProfilLeser(async () => ({ ds: { ds2: {} } }));
+const si = (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).structuredContent;
+const z3 = si.scores && si.scores.investor_deal_score && si.scores.investor_deal_score.zwei;
+ok(si.scores.anzeige === 'investor' && si.scores.dealscore.ausgeblendet === true && si.scores.dealscore.punkte == null, 'Investor-Plan: Anzeige investor, DealPilot-Score ausgeblendet (keine Zahl im Ergebnis)');
+ok(z3 && z3.gesamt.punkte === RES.score && z3.investment.punkte === RES.investment.score && z3.finanzierung.punkte === RES.finanzierung.score,
+  'Gesamtwertung, Investment- und Finanzierungs-Score == DealScore2.compute der App (' + (z3 ? z3.gesamt.punkte + ' / ' + z3.investment.punkte + ' / ' + z3.finanzierung.punkte : 'fehlt') + ')');
+ok(z3 && z3.investment.gruppen.map((g) => g.name).join(',') === RES.investment.gruppen.map((g) => g.name).join(',') && z3.investment.gruppen.every((g, i) => g.punkte === RES.investment.gruppen[i].score),
+  'Gruppen des Investment-Scores mit Punkten == Kern (' + (z3 ? z3.investment.gruppen.map((g) => g.name).join(', ') : '') + ')');
+ok(z3 && z3.finanzierung.gruppen.length === RES.finanzierung.gruppen.length && z3.finanzierung.anteil_pct === RES.finanzierung.anteil, 'Finanzierungs-Score: Gruppen und Anteil == Kern');
+const kzAlle = z3 ? [].concat.apply([], z3.investment.gruppen.concat(z3.finanzierung.gruppen).map((g) => g.kennzahlen)) : [];
+ok(kzAlle.length && kzAlle.every((k) => k.name) && kzAlle.some((k) => k.punkte != null && k.wert != null), 'Kennzahlen je Gruppe mit Wert und Punkten (wie dp-dokumente.js idsGruppen)');
+const md3 = (await ruf('objekt_steckbrief', { id: OID3 }, 'u3')).content[0].text;
+ok(/Gesamtwertung \| \d+/.test(md3) && /Investment-Score \| \d+/.test(md3) && /Finanzierungs-Score \| \d+/.test(md3) && !/DealPilot-Score/.test(md3), 'Markdown: Gesamtwertung, Investment, Finanzierung, kein DealPilot-Score');
+const sd3 = (await ruf('score_detail', { id: OID3 }, 'u3')).structuredContent;
+ok(sd3.anzeige === 'investor' && sd3.dealscore.punkte == null && sd3.investor_deal_score.zwei && sd3.optimierung == null, 'score_detail (Investor): nur Investor Deal Score in zwei Teilen');
+const vg3 = (await ruf('objekte_vergleich', { ids: [OID3, OID2] }, 'u3')).structuredContent;
+ok(vg3.score_anzeige === 'investor' && vg3.objekte[0].investment_score === RES.investment.score && vg3.objekte[0].dealscore == null, 'objekte_vergleich (Investor): Investor, Investment, Finanzierung, kein DealPilot-Score');
+const st4 = (await ruf('objekt_steckbrief', { id: OID }, 'u4'));
+ok(st4.isError === false && st4.structuredContent.ok === false || (st4.structuredContent.scores && st4.structuredContent.scores.anzeige === 'dealpilot'), 'Starter: DealPilot-Score (bzw. Objekt nicht im Konto)');
+ok(S.scores.anzeige === 'dealpilot' && S.scores.dealscore.punkte === 71, 'Plan ohne deal_score_v2 (wie Starter): DealPilot-Score bleibt');
+const kats3 = JSON.parse(JSON.stringify(D3._ds2_categories)); kats3.rendite.breakdown.forEach((b) => { b.points = 0; });
+const zg = V.zweiTeile(Object.assign({}, D3, { _ds2_categories: kats3 }), {});
+ok(zg && zg.investment.gruppen[0].punkte !== z3.investment.gruppen[0].punkte, 'Gegenprobe: andere gespeicherte Kategorien ergeben andere Teilscores (kein fester Wert)');
+ok(/scoreRinge/.test(html) && /Investment-Score/.test(html) && /Finanzierungs-Score/.test(html), 'Ansicht: Ringe Investor Deal Score, Investment, Finanzierung');
+
+const dumpArg = process.argv.find((x) => x.indexOf("--dump=") === 0);
+if (dumpArg) { const d = dumpArg.slice(7); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "steckbrief-investor.json"), JSON.stringify({ e: si, meta: null })); fs.writeFileSync(path.join(d, "score-investor.json"), JSON.stringify({ e: sd3, meta: null })); fs.writeFileSync(path.join(d, "vergleich-investor.json"), JSON.stringify({ e: vg3, meta: null })); }
 
 /* ── Gegenproben ── */
 const kaputt = Object.assign({}, S); delete kaputt.art;
