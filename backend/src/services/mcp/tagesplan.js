@@ -15,25 +15,30 @@
  * nr aus dieser Liste (die nr des Hubs gilt immer für die LETZTE Liste des Benutzers), nach jeder Aktion lädt sie neu.
  *
  * Schreibt nichts, hält keinen Zustand, liest keine Datenbank.
+ * v6160 · Termine des Hubs (hub:true) mit neuer Uhrzeit verschieben: hub_termin_verschieben {nr, start, ende?, grund?, trotzdem?}.
+ *         Bei Überschneidung verschiebt der Hub nicht und liefert {termin, konflikte}, erst trotzdem:true nach dem Ja verschiebt.
+ *         Termine aus fremden Kalendern (hub:false) nur „verschoben vermerken“ (hub_termin_status).
  * ═══════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
 
 const NAME = 'tagesplan';
 const HUB_LISTE = 'tagesliste';
-const UI_URI = 'ui://dealpilot/tagesplan-v6140.html';
+const UI_URI = 'ui://dealpilot/tagesplan-v6160.html';
 const UI_MIME = 'text/html;profile=mcp-app';
 const UI_DATEI = path.join(__dirname, 'ui', 'tagesplan.html');
 
 /* Aktionen der Ansicht → Werkzeug des Hubs (ohne Vorsilbe). Angeboten wird nur, was der Hub für das Konto listet. */
 const AKTIONEN = {
   aufgabe_erledigt: 'aufgabe_erledigt', aufgabe_verschieben: 'aufgabe_verschieben', aufgabe_aendern: 'aufgabe_aendern',
-  termin_status: 'termin_status', termin_notiz: 'termin_notiz', loeschen: 'loeschen', loeschen_bestaetigen: 'loeschen_bestaetigen'
+  termin_status: 'termin_status', termin_verschieben: 'termin_verschieben', termin_notiz: 'termin_notiz', loeschen: 'loeschen', loeschen_bestaetigen: 'loeschen_bestaetigen'
 };
 
 const BESCHREIBUNG = 'Tagesplan aus dem verknüpften Hub: Termine des Tages als Zeitleiste (Kalender, Bereich, Ort, Überschneidungen) und '
   + 'Aufgaben nach überfällig, heute, morgen und später, mit Ansicht zum Abhaken, Verschieben mit Grund, Notiz, Ändern und Löschen. '
   + 'Wann nehmen: „Was steht heute an?“, „Meine Termine und Aufgaben“, „Zeig mir meinen Tag“, „Was ist überfällig?“. '
+  + 'Termine mit hub true lassen sich mit hub_termin_verschieben auf eine neue Uhrzeit legen (bei Überschneidung erst nach dem Ja mit trotzdem true), '
+  + 'Termine aus anderen Kalendern (hub false) nur mit hub_termin_status als verschoben vermerken. '
   + 'Wann nicht: einzelne Änderungen ohne Übersicht (dann direkt hub_aufgabe_erledigt, hub_aufgabe_verschieben, hub_termin_status usw.), '
   + 'Objektdaten (objekte_liste). Die nr in der Antwort (T1, A1) gelten für die hub_-Werkzeuge, solange keine andere Liste geholt wurde. '
   + 'Löschen nur über hub_loeschen und danach hub_loeschen_bestaetigen nach dem Ja des Nutzers.';
@@ -103,7 +108,7 @@ function aufbereiten(roh, opt) {
   const termine = (Array.isArray(r.termine) ? r.termine : []).filter((t) => t && typeof t === 'object').slice(0, 200).map((t) => ({
     nr: _txt(t.nr, 12), id: t.id != null ? String(t.id).slice(0, 120) : null, titel: _txt(t.titel, 300) || '(ohne Titel)',
     start: _txt(t.start, 40), ende: _txt(t.ende, 40), ganztag: t.ganztag === true, kalender: _txt(t.kalender, 80), bereich: _txt(t.bereich, 80),
-    ort: _txt(t.ort, 200), hub: t.hub == null ? null : t.hub, status: _txt(t.status, 30), grund: _txt(t.grund, 300), notiz: _txt(t.notiz, 2000),
+    ort: _txt(t.ort, 200), hub: t.hub == null ? null : t.hub, verschiebbar: t.hub === true, status: _txt(t.status, 30), grund: _txt(t.grund, 300), notiz: _txt(t.notiz, 2000),
     zeit_text: t.ganztag === true ? 'ganztägig' : [uhrzeit(t.start), uhrzeit(t.ende)].filter(Boolean).join(' bis ') || null,
     ueberschneidung: false, ueberschneidet: [] }));
   /* Überschneidungen: nur Termine mit Uhrzeit, die nicht abgesagt sind (status nicht oder verschoben) */
@@ -153,7 +158,8 @@ function aufbereiten(roh, opt) {
     spaeter_ab: plusTage(tag, 7), produkt: opt.produkt || 'Hub', termine: termine, aufgaben: aufgaben, gruppen: gruppen, anzahl: anzahl, aktionen: aktionen };
   erg.so_sagen = soSagen(erg);
   erg.hinweis = 'Tagesplan aus dem Hub. Die nr (T1, A1) gelten für die hub_-Werkzeuge, solange keine andere Liste des Hubs geholt wurde, '
-    + 'sonst zuerst tagesplan neu aufrufen. Ändern nur auf Wunsch des Nutzers. Löschen in zwei Schritten: hub_loeschen, dann nach dem Ja '
+    + 'sonst zuerst tagesplan neu aufrufen. Ändern nur auf Wunsch des Nutzers. Neue Uhrzeit nur für Termine mit verschiebbar true (hub_termin_verschieben), '
+    + 'meldet der Hub konflikte, erst den Nutzer fragen und dann mit trotzdem true senden. Löschen in zwei Schritten: hub_loeschen, dann nach dem Ja '
     + 'hub_loeschen_bestaetigen und danach genau den naechster_aufruf. Platzhalter wie [Name 1] unverändert weiterverwenden.';
   return erg;
 }

@@ -28,6 +28,11 @@ let _zeitMs = ZEIT_MS;   /* nur der Prüfer verkürzt sie (_setzeZeit) */
 const VORSILBE = 'hub_';
 /* nur für den abschaltbaren Schalter MCP_HUB_MIN_PLAN - die Hub-Werkzeuge selbst hängen an keinem Plannamen */
 const PLAN_RANG = ['free', 'starter', 'investor', 'pro', 'partner'];
+/* v6160 · Hub-Werkzeuge, die unabhängig von destructiveHint durch das Einmal-Token-Tor gehen (eine gesendete Mail lässt sich nicht zurückholen) */
+const TOR_IMMER = { entwurf_senden: true };
+/* v6160 · längere Zeit je Werkzeug: expose_an_dealpilot ruft im Hub unser akquise_expose (Auslesen des Exposés) und wartet darauf */
+const ZEIT_JE_WERKZEUG = { expose_an_dealpilot: 120000 };
+function torPflicht(w) { return !!(w && ((w.annotations && w.annotations.destructiveHint === true) || TOR_IMMER[w.name] === true)); }
 
 function einstellungen() {
   return { url: String(process.env.MAKLERHUB_MCP_URL || VORGABE_URL).trim(), secret: process.env.HUB_MCP_SECRET || '',
@@ -111,7 +116,7 @@ function fuerListe(s) {
     const ro = a.readOnlyHint === true;
     return { name: VORSILBE + w.name, title: name + ': ' + (w.title || w.name.replace(/_/g, ' ')),
       description: name + ': ' + String(w.description || '').slice(0, 2000),
-      inputSchema: _schemaMitToken(w.inputSchema && w.inputSchema.type === 'object' ? w.inputSchema : { type: 'object', properties: {} }, a.destructiveHint === true),
+      inputSchema: _schemaMitToken(w.inputSchema && w.inputSchema.type === 'object' ? w.inputSchema : { type: 'object', properties: {} }, torPflicht(w)),
       annotations: { title: name + ': ' + (w.title || w.name), readOnlyHint: ro, destructiveHint: a.destructiveHint === true,
         openWorldHint: a.openWorldHint === true } };
   });
@@ -138,12 +143,12 @@ async function werkzeug(userId, nameOhne) {
 
 /** Werkzeug im Hub ausführen. → { content, isError } (Hub-Antwort) oder { fehler: 'text' } */
 async function aufrufen(userId, nameOhne, args) {
-  const r = await _rufen(userId, 'tools/call', { name: nameOhne, arguments: args || {} });
+  const r = await _rufen(userId, 'tools/call', { name: nameOhne, arguments: args || {} }, ZEIT_JE_WERKZEUG[nameOhne]);
   /* v6140 · structuredContent des Hubs (0.38.0) mitnehmen, mcpRpc pseudonymisiert ihn wie den Text */
   if (r.status === 200 && r.json && Array.isArray(r.json.content)) return { content: r.json.content, isError: !!r.json.isError,
     structuredContent: r.json.structuredContent && typeof r.json.structuredContent === 'object' && !Array.isArray(r.json.structuredContent) ? r.json.structuredContent : undefined };
   if (r.status === 404) { _cache.delete(String(userId)); return { fehler: 'Dein Konto ist mit keinem Hub mehr verknüpft.' }; }
-  if (r.status === 0) return { fehler: 'Der Hub antwortet gerade nicht (8 Sekunden). Bitte gleich noch einmal versuchen.' };
+  if (r.status === 0) return { fehler: 'Der Hub antwortet gerade nicht (' + Math.round((ZEIT_JE_WERKZEUG[nameOhne] || _zeitMs) / 1000) + ' Sekunden). Bitte gleich noch einmal versuchen.' };
   return { fehler: 'Der Hub hat den Aufruf abgelehnt (Status ' + r.status + ').' };
 }
 
@@ -152,4 +157,4 @@ function _setzeZeit(ms) { _zeitMs = ms || ZEIT_MS; }
 function _altern(userId, ms) { const c = _cache.get(String(userId)); if (c) c.t -= ms; }
 
 module.exports = { VORGABE_URL, LISTE_MS, ZEIT_MS, VORSILBE, PLAN_RANG, einstellungen, bereit, signatur, planErlaubt, stand,
-  fuerListe, istHub, ohneVorsilbe, werkzeug, aufrufen, _leeren, _altern, _setzeZeit };
+  fuerListe, istHub, ohneVorsilbe, werkzeug, aufrufen, torPflicht, TOR_IMMER, ZEIT_JE_WERKZEUG, _leeren, _altern, _setzeZeit };

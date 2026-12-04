@@ -10,7 +10,10 @@
      aus dieser Liste genommen (die nr des Hubs gilt für die letzte Liste), NACH jeder Aktion neu geladen. Löschen zweistufig:
      hub_loeschen → Rückfrage hier → hub_loeschen_bestaetigen → Einmal-Token von DealPilot (naechster_aufruf) nach demselben Klick.
      Ziehen einer Aufgabe auf „Heute“, „Morgen“ oder „Später“ öffnet Verschieben mit dem Zieldatum. Fenster schließen nur mit ×,
-     Abbrechen oder Esc. Keine externen Skripte, Schriften oder Bilder. Texte werden nie als HTML eingesetzt (esc). -->
+     Abbrechen oder Esc. Keine externen Skripte, Schriften oder Bilder. Texte werden nie als HTML eingesetzt (esc).
+     v6160 · Termine des Hubs (hub:true) bekommen „Verschieben“ mit Datum und Uhrzeit (hub_termin_verschieben). Meldet der Hub
+     konflikte, verschiebt er nicht: die Ansicht zeigt die Überschneidungen und sendet erst nach „Trotzdem verschieben“ trotzdem:true.
+     Termine anderer Kalender (hub:false) nur „Verschoben vermerken“ (hub_termin_status). -->
 <style>
 :root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
   --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
@@ -158,7 +161,8 @@ details.erledigt>summary::-webkit-details-marker{display:none}
         + (x.grund ? '<span class="badge">Grund: ' + esc(x.grund) + '</span>' : '')
         + (x.notiz ? '<div class="notiz">' + esc(x.notiz) + '</div>' : '')
         + '<div class="knoepfe">'
-        + (hat('termin_status') ? knopf('data-akt="t-erledigt"', x.status === 'erledigt' ? '✓ Erledigt' : 'Erledigt') + knopf('data-akt="t-nicht"', 'Nicht stattgefunden') + knopf('data-akt="t-verschoben"', 'Verschoben') : '')
+        + (hat('termin_status') ? knopf('data-akt="t-erledigt"', x.status === 'erledigt' ? '✓ Erledigt' : 'Erledigt') + knopf('data-akt="t-nicht"', 'Nicht stattgefunden') : '')
+        + (x.hub === true && hat('termin_verschieben') ? knopf('data-akt="t-zeit"', 'Verschieben') : (hat('termin_status') ? knopf('data-akt="t-verschoben"', 'Verschoben vermerken') : ''))
         + (hat('termin_notiz') ? knopf('data-akt="t-notiz"', 'Notiz') : '')
         + (hat('loeschen') && hat('loeschen_bestaetigen') ? knopf('data-akt="t-loeschen"', 'Löschen', 'weg') : '')
         + '</div></div></div>';
@@ -295,6 +299,48 @@ details.erledigt>summary::-webkit-details-marker{display:none}
     });
   }
 
+  /* v6160 · Termin des Hubs auf neue Zeit: frisch → hub_termin_verschieben {nr, start, ende?, grund?} → bei konflikte Rückfrage
+     in der Ansicht → erst nach „Trotzdem verschieben“ noch einmal frisch und mit trotzdem:true → neu laden */
+  function uhr(x) { var m = /[T ](\d{2}):(\d{2})/.exec(String(x || '')); return m ? m[1] + ':' + m[2] : ''; }
+  function terminZeitFenster(id) {
+    var x = eintrag('termin', id);
+    var datum = /^\d{4}-\d{2}-\d{2}/.test(String(x.start || '')) ? String(x.start).slice(0, 10) : stand.tag;
+    fenster('Termin verschieben', '<div class="meta">' + esc(x.titel) + (x.zeit_text ? ' · bisher ' + esc(x.zeit_text) : '') + '</div>'
+      + feld('datum', 'Neues Datum', 'date', datum, ' required') + feld('von', 'Beginn', 'time', uhr(x.start) || '09:00', ' required')
+      + feld('bis', 'Ende (freiwillig)', 'time', uhr(x.ende)) + feld('grund', 'Grund (freiwillig)', 'textarea', ''), 'Verschieben', function (w) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(w.datum) || !/^\d{2}:\d{2}$/.test(w.von)) return meldung('Bitte Datum und Beginn angeben.', true);
+      if (w.bis && w.bis <= w.von) return meldung('Das Ende muss nach dem Beginn liegen.', true);
+      var a = { start: w.datum + 'T' + w.von }; if (w.bis) a.ende = w.datum + 'T' + w.bis; if (w.grund) a.grund = w.grund;
+      zu(); return terminVerschieben(id, a, false);
+    });
+  }
+  function terminVerschieben(id, basis, trotzdem) {
+    var x = eintrag('termin', id), wann = basis.start.slice(8, 10) + '.' + basis.start.slice(5, 7) + '. ' + basis.start.slice(11) + ' Uhr';
+    meldung('Wird verschoben …');
+    return frisch('termin', id).then(function (f) {
+      var a = JSON.parse(JSON.stringify(basis)); a.nr = f.nr; if (trotzdem) a.trotzdem = true;
+      return werkzeug(stand.e.aktionen.termin_verschieben, a);
+    }).then(function (r) {
+      var fe = fehlerText(r); if (fe) { meldung(fe, true); return laden(stand.tag); }
+      var d = daten(r) || {}, k = Array.isArray(d.konflikte) ? d.konflikte : [];
+      if (k.length && !trotzdem) {
+        meldung('');
+        return fenster('Termin überschneidet sich', '<div class="meta">' + esc(x.titel) + ' am ' + esc(wann) + '</div><div style="margin-top:8px">Zu dieser Zeit steht schon:</div><ul>'
+          + k.map(function (y) { var z = [uhr(y.start), uhr(y.ende)].filter(Boolean).join(' bis '); return '<li>' + esc((y.nr ? y.nr + ' ' : '') + (y.titel || 'Termin')) + (z ? ' (' + esc(z) + ')' : '') + '</li>'; }).join('')
+          + '</ul><div>' + esc(d.frage || 'Trotzdem verschieben?') + '</div><div class="meta" style="margin-top:6px">Noch ist nichts verschoben.</div>', 'Trotzdem verschieben', function () {
+          zu(); return terminVerschieben(id, basis, true);
+        });
+      }
+      if (k.length && !d.termin) { meldung('Nicht verschoben, der Hub meldet weiter eine Überschneidung.', true); return laden(stand.tag); }
+      meldung('Termin verschoben auf ' + wann + '.');
+      return laden(stand.tag);
+    }, function (e) {
+      if (e && e.message && !/Zeitüberschreitung/.test(e.message) && !e.code) { meldung(e.message, true); return; }
+      meldung('Die Ansicht darf hier keine Werkzeuge aufrufen. Die Anfrage ging in den Chat.');
+      return nachricht('Verschiebe den Termin „' + x.titel + '“ auf ' + wann + (basis.grund ? ', Grund: ' + basis.grund : '') + '.').catch(function () {});
+    });
+  }
+
   function loeschen(typ, id) {
     var x = eintrag(typ, id);
     meldung('Löschen wird vorbereitet …');
@@ -348,10 +394,11 @@ details.erledigt>summary::-webkit-details-marker{display:none}
       zu(); return ausfuehren('aufgabe', id, 'aufgabe_aendern', function () { return JSON.parse(JSON.stringify(a)); }, 'Aufgabe geändert.', 'Ändere die Aufgabe „' + x.titel + '“: ' + JSON.stringify(a));
     });
     if (akt === 'a-loeschen' || akt === 't-loeschen') return loeschen(typ, id);
+    if (akt === 't-zeit') return terminZeitFenster(id);
     if (akt === 't-erledigt') return ausfuehren('termin', id, 'termin_status', function () { return { status: 'erledigt' }; }, 'Termin als erledigt markiert.', 'Markiere den Termin „' + x.titel + '“ als erledigt.');
     if (akt === 't-nicht' || akt === 't-verschoben') {
       var st = akt === 't-nicht' ? 'nicht' : 'verschoben';
-      return fenster(st === 'nicht' ? 'Termin hat nicht stattgefunden' : 'Termin verschoben', '<div class="meta">' + esc(x.titel) + '</div>' + feld('grund', 'Grund' + (st === 'nicht' ? ' (freiwillig)' : ''), 'textarea', x.grund), 'Speichern', function (w) {
+      return fenster(st === 'nicht' ? 'Termin hat nicht stattgefunden' : 'Termin als verschoben vermerken', '<div class="meta">' + esc(x.titel) + '</div>' + feld('grund', 'Grund' + (st === 'nicht' ? ' (freiwillig)' : ''), 'textarea', x.grund), 'Speichern', function (w) {
         zu(); return ausfuehren('termin', id, 'termin_status', function () { var a = { status: st }; if (w.grund) a.grund = w.grund; return a; }, 'Termin aktualisiert.', 'Setze den Termin „' + x.titel + '“ auf ' + st + (w.grund ? ', Grund: ' + w.grund : '') + '.');
       });
     }
@@ -390,7 +437,7 @@ details.erledigt>summary::-webkit-details-marker{display:none}
     if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); }
   }
   if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
-  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Tagesplan', version: '6140' }, clientInfo: { name: 'DealPilot Tagesplan', version: '6140' },
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Tagesplan', version: '6160' }, clientInfo: { name: 'DealPilot Tagesplan', version: '6160' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
     host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
   }, function () { /* ohne Host: lokale Vorschau */ });
