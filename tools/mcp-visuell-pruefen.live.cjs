@@ -103,7 +103,7 @@ async function ruf(token, name, args) { const r = await rpc(token, 'tools/call',
     const ma = await ruf(tok, 'marktbericht_anzeigen', { id: o1 });
     ok(ma.structuredContent && ma.structuredContent.kein_bericht === true && ma.isError === false, 'v6050 marktbericht_anzeigen ohne Bericht: kein_bericht, nichts abgerufen');
     const ml = tools.find((x) => x.name === 'marktbericht_anzeigen');
-    ok(ml && ml._meta.ui.resourceUri === V.UI_URI && ml.annotations.readOnlyHint === true, 'v6050 tools/list: marktbericht_anzeigen mit Ansicht, readOnly');
+    ok(ml && ml._meta.ui.resourceUri === require('/app/src/services/mcp/marktbericht').UI_URI && ml.annotations.readOnlyHint === true, 'v6050/v6200 tools/list: marktbericht_anzeigen mit eigener Ansicht marktbericht-v6200, readOnly');
     const fremd = await require('/app/src/services/telegramMarktService').bericht(u, 1);
     ok(fremd && fremd.ok === false, 'v6050 fremder Bericht (Nummer 1) für das Testkonto nicht lesbar (Proxy bindet den Nutzer): ' + (fremd && fremd.grund));
     const mbaw = await ruf(tok, 'marktbericht_anzeigen', { id: o1, report_id: 1 });
