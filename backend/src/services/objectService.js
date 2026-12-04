@@ -117,6 +117,22 @@ async function getById(userId, objectId, opts) {
   return row;
 }
 
+/* cockpit-tempo-1 · Sammelabruf fuer das Portfolio-Cockpit (dashboard.js loadDetails): dieselben Spalten wie
+   getById, aber fuer mehrere eigene Objekte in EINER Abfrage und OHNE Fotos. Gemessen 06.12.2026 auf Prod:
+   je Objekt 1,9 MB Fotos (base64 aus der Ablage), das Cockpit liest sie nie - 10 Objekte = 6,4 MB.
+   Nur eigene Objekte; was fehlt (z. B. Freigabe eines Partners), holt der Aufrufer einzeln ueber GET /objects/:id. */
+async function getManyById(userId, ids) {
+  if (!Array.isArray(ids) || !ids.length) return [];
+  const r = await query(
+    `SELECT id, user_id, name, kuerzel, ort, kaufpreis, bmy, cf_ns, dscr,
+            data, ai_analysis, version, created_at, updated_at
+     FROM objects
+     WHERE id = ANY($1::uuid[]) AND user_id = $2`,
+    [ids, userId]
+  );
+  return r.rows;
+}
+
 // qb-seqfix: kollisionssichere, fortlaufende Objekt-Nummer (selbstheilend: MAX+1 aus Tabelle)
 async function nextFreeSeq(userId, year) {
   const r = await query(
@@ -274,6 +290,7 @@ module.exports = {
 
   listForUser,
   getById,
+  getManyById,   /* cockpit-tempo-1 */
   create,
   update,
   deleteObject,
