@@ -226,6 +226,32 @@ if (Test-Path "tools\steuerzeichen-pruefen.mjs") {
     Write-Host "   [ok] Keine Steuerzeichen in Quelltexten (tools/steuerzeichen-pruefen.mjs)"
 }
 
+# prod6180 (04.12.2026): Linien des Hubs im Connector
+if (Test-Path "tools\hub-linien-pruefen.mjs") {
+    $null = node tools/hub-linien-pruefen.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/hub-linien-pruefen.mjs | Select-String "ROT|FEHL"
+        Write-Host ""
+        Write-Host "ABBRUCH: Linien des Hubs im Connector rot (tools/hub-linien-pruefen.mjs)." -ForegroundColor Red
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Linien des Hubs im Connector (tools/hub-linien-pruefen.mjs)"
+}
+
+# prod6180 (04.12.2026): Keine Geheimnisse in Log-Ausgaben
+if (Test-Path "tools\geheimnis-ausgabe-pruefen.mjs") {
+    $null = node tools/geheimnis-ausgabe-pruefen.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/geheimnis-ausgabe-pruefen.mjs | Select-String "ROT|FEHL"
+        Write-Host ""
+        Write-Host "ABBRUCH: Geheimnis in einer Log-Ausgabe (tools/geheimnis-ausgabe-pruefen.mjs)." -ForegroundColor Red
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Keine Geheimnisse in Log-Ausgaben (tools/geheimnis-ausgabe-pruefen.mjs)"
+}
+
 # landing-zaehlen-1 (Marcel 23.11.2026): jede Seite der Landing zaehlt Besucher. Vom 24.09. bis 23.11.2026 zaehlte nichts.
 if (Test-Path "tools\landing-zaehlen-pruefen.mjs") {
     $null = node tools/landing-zaehlen-pruefen.mjs --still 2>&1
