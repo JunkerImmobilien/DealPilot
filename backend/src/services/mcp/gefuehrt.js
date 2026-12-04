@@ -143,13 +143,7 @@ async function _rechnen(userId, d) {
     const erg = f.ergMitProfil(await deps().vorgaben.ergaenzung(userId, d), profil, d);
     const b = f.ergebnisBauen(d, erg, profil, {});
     if (!b.ok) return { gerechnet: false, fehlt: b.fehlt || [] };
-    const e = b.ergebnis || {}, q = e.quickcheck || {};
-    const k = { gerechnet: true, gespeichert: false };
-    ['kaufpreis', 'bruttomietrendite_pct', 'nettomietrendite_pct', 'kaufpreisfaktor', 'cashflow_vor_steuer_monat', 'cashflow_nach_steuer_monat', 'dscr']
-      .forEach((x) => { if (e[x] !== undefined) k[x] = e[x]; });
-    k.score = q.score != null ? q.score : null; k.stufe = q.stufe || null;
-    if (q.fehlt && q.fehlt.length) k.fehlt_fuer_score = q.fehlt;
-    return k;
+    return Object.assign({ gerechnet: true, gespeichert: false }, require('./akquise').kennzahlenAus(b.ergebnis || {}));
   } catch (e) { return { gerechnet: false, grund: 'Rechenkern nicht ladbar' }; }
 }
 

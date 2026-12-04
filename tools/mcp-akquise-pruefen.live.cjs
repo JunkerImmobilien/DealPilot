@@ -81,11 +81,12 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     /* Quick-Check gleich schnellcheck */
     const qa = { kaufpreis: e1.eckdaten.kaufpreis_eur, nettokaltmiete_monat: e1.eckdaten.nettokaltmiete_monat_eur, wohnflaeche: e1.eckdaten.wohnflaeche_m2, baujahr: e1.eckdaten.baujahr, objektart: 'ETW', plz: '32052', ort: 'Herford' };
     const sc = (await werkzeug(z1, 'schnellcheck', qa)).erg;
-    ok(e1.quickcheck && e1.quickcheck.gerechnet && e1.quickcheck.bruttomietrendite_pct === sc.bruttomietrendite_pct && e1.quickcheck.score === (sc.quickcheck ? sc.quickcheck.score : null)
-      && e1.quickcheck.cashflow_vor_steuer_monat === sc.cashflow_vor_steuer_monat,
-      'Quick-Check gleich schnellcheck (Bruttomietrendite ' + e1.quickcheck.bruttomietrendite_pct + ', Cashflow ' + e1.quickcheck.cashflow_vor_steuer_monat + ', Score ' + e1.quickcheck.score + ')');
+    const sk = sc.kennzahlen || {};
+    ok(e1.quickcheck && e1.quickcheck.gerechnet && typeof sk.bruttorendite === 'number' && e1.quickcheck.bruttorendite_pct === sk.bruttorendite && e1.quickcheck.cashflow_vor_steuer_monat === sk.cashflow_vor_steuer_monat
+      && e1.quickcheck.dscr === sk.dscr && e1.quickcheck.score === (sc.quickcheck ? sc.quickcheck.score : null),
+      'Quick-Check gleich schnellcheck (Bruttomietrendite ' + e1.quickcheck.bruttorendite_pct + ', Cashflow ' + e1.quickcheck.cashflow_vor_steuer_monat + ', DSCR ' + e1.quickcheck.dscr + ', Score ' + e1.quickcheck.score + ', fehlt ' + JSON.stringify(e1.quickcheck.fehlt_fuer_score || []) + ')');
     const sc2 = (await werkzeug(z1, 'schnellcheck', Object.assign({}, qa, { bewirtschaftung_nicht_umlagefaehig_jahr: 1200 }))).erg;
-    info('mit Bewirtschaftung 1.200 Euro im Jahr: Score ' + (sc2.quickcheck && sc2.quickcheck.score) + ' ' + (sc2.quickcheck && sc2.quickcheck.stufe));
+    info('mit Bewirtschaftung 1.200 Euro im Jahr: Score ' + (sc2.quickcheck && sc2.quickcheck.score) + ' ' + (sc2.quickcheck && sc2.quickcheck.stufe) + ', fehlt ' + JSON.stringify((sc2.quickcheck && sc2.quickcheck.fehlt) || []));
 
     /* 2 · Marktpreisindikation: nur Preisansage, Abruf ohne Token wird abgewiesen */
     const mp = (e1.naechste_aufrufe || []).find((x) => x.name === 'marktpreis_ohne_objekt');
@@ -125,7 +126,7 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     process.env.AKQUISE_URL_HOSTS = new URL(BASIS).hostname;   /* nur in diesem Lauf: die Staging-Adresse als Datei-Host */
     const s5 = (await werkzeug(z1, 'akquise_expose', { datei_url: BASIS + '/messe-dateien/lindenallee-14/01-expose-lindenallee-14.pdf', dateiname: 'Expose-Lindenallee.pdf', groesse: 50000 })).erg;
     ok(s5.ok && s5.datei && s5.datei.groesse > 1000 && s5.datei.ablage, 'datei_url (öffentliche Staging-Adresse freigegeben): abgeholt und gelesen (' + (s5.eckdaten && s5.eckdaten.adresse) + ')');
-    const s6 = (await werkzeug(z1, 'akquise_expose', { datei_url: BASIS + '/messe-dateien/gibtsnicht.pdf', dateiname: 'x.pdf' })).erg;
+    const s6 = (await werkzeug(z1, 'akquise_expose', { datei_url: BASIS + '/api/v1/akquise-pruefer-gibtsnicht.pdf', dateiname: 'x.pdf' })).erg;
     ok(!s6.ok && s6.abruf_fehlgeschlagen && /Kein zweiter Versuch/.test(s6.hinweis || ''), 'Fehler beim Abholen: sauberer Fehler (' + (s6.grund || '') + ')');
     delete process.env.AKQUISE_URL_HOSTS;
 
@@ -142,7 +143,7 @@ const objekte = async (u) => Number((await query('SELECT count(*)::int AS n FROM
     ok(g1.ok && g1.schritt && g1.schritt.schritt === 'plz' && g1.schritt.pflicht, 'objekt_gefuehrt: erster Schritt Adresse (' + (g1.schritt && g1.schritt.frage) + ')');
     const g2 = (await werkzeug(z1, 'objekt_gefuehrt', { antworten: { plz: '32052', ort: 'Herford', str: 'Lindenweg', hnr: '9', objart: 'ETW', wfl: '64', baujahr: '1979', kp: '159000', nkm: '610', hg_ul: '1100', hg_nul: '700' } })).erg;
     ok(g2.pflicht_erfasst && g2.kennzahlen && g2.kennzahlen.gerechnet && g2.bestaetigung_noetig && g2.speichern.werkzeug === 'objekt_anlegen' && (await objekte(u1)) === 1,
-      'Pflicht erfasst: Kennzahlen (Score ' + (g2.kennzahlen && g2.kennzahlen.score) + ' ' + (g2.kennzahlen && g2.kennzahlen.stufe) + '), Rückfrage objekt_anlegen, nichts angelegt');
+      'Pflicht erfasst: Kennzahlen (Bruttorendite ' + (g2.kennzahlen && g2.kennzahlen.bruttorendite_pct) + ', Score ' + (g2.kennzahlen && g2.kennzahlen.score) + ' ' + (g2.kennzahlen && g2.kennzahlen.stufe) + ', fehlt ' + JSON.stringify((g2.kennzahlen && g2.kennzahlen.fehlt_fuer_score) || []) + '), Rückfrage objekt_anlegen, nichts angelegt');
     const g3 = (await werkzeug(z1, 'objekt_gefuehrt', { id: a3.objekt_id })).erg;
     ok(g3.ok && g3.objekt_id === a3.objekt_id && g3.schritt, 'vorhandenes Objekt: nächster offener Schritt ' + (g3.schritt && g3.schritt.schritt));
 

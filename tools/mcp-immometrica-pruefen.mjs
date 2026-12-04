@@ -73,7 +73,7 @@ const query = async (sql, p) => {
   return { rows: [], rowCount: 0 };
 };
 const SC = [];
-const WW = { finde: (nm) => nm === 'schnellcheck' ? { fn: async (c, a) => { SC.push(a); return { ok: true, bruttomietrendite_pct: 4.8, cashflow_vor_steuer_monat: -20, quickcheck: { score: null, stufe: null, fehlt: ['Hausgeld bzw. Bewirtschaftungskosten'] } }; } } : W.finde(nm) };
+const WW = { finde: (nm) => nm === 'schnellcheck' ? { fn: async (c, a) => { SC.push(a); return { ok: true, kennzahlen: { bruttorendite: 4.8, cashflow_vor_steuer_monat: -20 }, quickcheck: { score: null, stufe: null, fehlt: ['Hausgeld bzw. Bewirtschaftungskosten'] } }; } } : W.finde(nm) };
 IM._setzeDeps({ query: query, token: async () => TOKEN, imo: imo, werkzeuge: () => WW, plan: async () => ({ max_objects: null }),
   anlegen: async (uid, data) => { const o = { id: 'ffffffff-0000-4000-8000-00000000000' + (ANGELEGT.length + 1), user_id: uid, seq_no: '2026-01' + (ANGELEGT.length + 1), data: data };
     ANGELEGT.push(o); DB.objekte.push(o); return o; } });
@@ -129,7 +129,7 @@ let e = (await W.aufrufen(z, 'immometrica_uebernehmen', { suche_id: '110695', an
 ok(e.bestaetigung_noetig && e.naechster_aufruf && /^dpb[a-z]{40}$/.test(e.naechster_aufruf.arguments.bestaetigung) && !ANGELEGT.length, 'erster Aufruf: Rückfrage mit Token, nichts angelegt');
 const v = e.vorschau.ergebnis;
 ok(v.wuerde_anlegen.kp === '150000' && v.wuerde_anlegen.nkm === '600' && v.wuerde_anlegen.objart === 'ETW' && v.status_neu === 'In Prüfung', 'Vorschau: Felder wie der Import der App (Kaufpreis, Miete, ETW), Status In Prüfung');
-ok(v.quickcheck && v.quickcheck.bruttomietrendite_pct === 4.8 && SC.length === 1 && SC[0].kaufpreis === 150000 && SC[0].nettokaltmiete_monat === 600, 'kostenloser Quick-Check in der Vorschau (schnellcheck mit den Angebotsdaten)');
+ok(v.quickcheck && v.quickcheck.bruttorendite_pct === 4.8 && SC.length === 1 && SC[0].kaufpreis === 150000 && SC[0].nettokaltmiete_monat === 600, 'kostenloser Quick-Check in der Vorschau (schnellcheck mit den Angebotsdaten)');
 ok(!Object.keys(v.wuerde_anlegen).some((k) => /^_/.test(k)), 'Vorschau ohne interne Meta-Felder');
 const e2 = (await W.aufrufen(z, 'immometrica_uebernehmen', e.naechster_aufruf.arguments, BASIS)).ergebnis;
 ok(e2.ok && ANGELEGT.length === 1 && ANGELEGT[0].data._immometrica_id === 501 && ANGELEGT[0].data._expose === 'https://portal.beispiel.test/expose/501' && e2.status === 'In Prüfung',

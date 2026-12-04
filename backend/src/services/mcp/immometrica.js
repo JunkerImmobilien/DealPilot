@@ -173,8 +173,7 @@ async function immometrica_uebernehmen(ctx, a) {
   let qc = null;
   const qa = require('./akquise').quickcheckArgs(felder);
   if (qa.kaufpreis > 0 && qa.nettokaltmiete_monat > 0) {
-    try { const r = await d.werkzeuge().finde('schnellcheck').fn(ctx, qa); qc = r && r.ok !== false ? { score: r.quickcheck ? r.quickcheck.score : null, stufe: r.quickcheck ? r.quickcheck.stufe : null,
-      bruttomietrendite_pct: r.bruttomietrendite_pct, cashflow_vor_steuer_monat: r.cashflow_vor_steuer_monat, fehlt_fuer_score: r.quickcheck && r.quickcheck.fehlt && r.quickcheck.fehlt.length ? r.quickcheck.fehlt : undefined } : null; } catch (e) { qc = null; }
+    try { qc = require('./akquise').kennzahlenAus(await d.werkzeuge().finde('schnellcheck').fn(ctx, qa)); } catch (e) { qc = null; }
   }
   if (schon) return { ok: false, nicht_ausgefuehrt: true, bestaetigbar: false, schon_in_dealpilot: schon, angebot: t,
     hinweis: 'Dieses Angebot ist schon als Objekt ' + (schon.objektnummer || schon.id) + ' in DealPilot. Nichts angelegt.' };

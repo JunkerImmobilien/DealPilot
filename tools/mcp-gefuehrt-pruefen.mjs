@@ -53,7 +53,7 @@ G._setzeDeps({
     ergebnisBauen: (d) => { RECHNUNGEN.push(Object.assign({}, d));
       if (!d.kp || !d.nkm) return { ok: false, status: 422, fehlt: ['Kaufpreis', 'Miete'].filter((x, i) => !(i ? d.nkm : d.kp)) };
       const sc = d.hg_nul ? 63 : null;
-      return { ok: true, ergebnis: { bruttomietrendite_pct: 5.33, cashflow_vor_steuer_monat: -40, quickcheck: { score: sc, stufe: sc ? 'SOLIDE' : null, fehlt: sc ? [] : ['Hausgeld bzw. Bewirtschaftungskosten'] } } }; } }
+      return { ok: true, ergebnis: { kennzahlen: { bruttorendite: 5.33, cashflow_vor_steuer_monat: -40 }, quickcheck: { score: sc, stufe: sc ? 'SOLIDE' : null, fehlt: sc ? [] : ['Hausgeld bzw. Bewirtschaftungskosten'] } } }; } }
 });
 /* schreibende Ausführung: gezählt; Vorschau: das Tor rechnet keine eigene (Prüfer-Haken liefert null) */
 const AUS = [];

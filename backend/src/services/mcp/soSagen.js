@@ -220,7 +220,7 @@ const BILDEN = {
     const s1 = 'Das Exposé ' + (k.adresse ? 'für ' + k.adresse + ' ' : '') + 'ist eingelesen' + (e.datei && e.datei.ablage === 'abgelegt' ? ' und im Ordner Akquise abgelegt' : '');
     const s2 = q.gerechnet
       ? (q.score != null ? 'Der Quick-Check ergibt einen Deal-Score von ' + q.score + (q.stufe ? ', Stufe ' + _stufe(q.stufe) : '') : 'Der Quick-Check ist gerechnet, für den Deal-Score fehlen noch Angaben')
-        + (_zahl(q.bruttomietrendite_pct) != null ? ', Bruttomietrendite ' + _komma(q.bruttomietrendite_pct, 2) + ' Prozent' : '')
+        + (_zahl(q.bruttorendite_pct) != null ? ', Bruttomietrendite ' + _komma(q.bruttorendite_pct, 2) + ' Prozent' : '')
       : (e.fehlende_angaben && e.fehlende_angaben.length ? 'Für den Quick-Check fehlt ' + e.fehlende_angaben.slice(0, 2).map((f) => f.wort).join(' und ') : null);
     const s3 = e.dublette && e.dublette.objekte && e.dublette.objekte.length
       ? 'Die Anschrift gibt es schon als Objekt' + (e.dublette.objekte[0].objektnummer ? ' ' + e.dublette.objekte[0].objektnummer : '')
