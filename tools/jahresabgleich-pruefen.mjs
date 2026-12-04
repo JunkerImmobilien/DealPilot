@@ -229,7 +229,7 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
   ok(/o\.art = ex\.art/.test(lies('frontend/js/object-actions.js')) && /o\.jahr = ex\.jahr/.test(lies('frontend/js/object-actions.js')), 'E gespeicherte Dokumente tragen Art und Jahr');
   const idx = lies('frontend/index.html');
   for (const f of ['jahresabgleich.js', 'hausverlauf.js', 'jahresbuch.js', 'jahresbuch-grafik.js', 'jahresstaende.js', 'object-actions.js'])
-    { const m = idx.match(new RegExp('js/' + f.replace('.', '[.]') + '[?]v=v([0-9]+)')); ok(m && +m[1] >= 3430, 'E Buster ab v3430 für ' + f + ' (' + (m ? m[1] : 'fehlt') + ')'); }
+    { const m = idx.match(new RegExp('js/' + f.replace('.', '[.]') + '[?]v=(?:v([0-9]+)|(mh-fuehrung-[0-9]+))')); ok(m && (m[2] || +m[1] >= 3430), 'E Buster ab v3430 für ' + f + ' (' + (m ? m[1] || m[2] : 'fehlt') + ')'); }   /* mh-fuehrung-1: Paketname als Buster */
 }
 
 /* ── F · Festschreiben, Kopf je Jahr, ViVi je Jahr (v4016/v4017) ───────────────── */
@@ -298,7 +298,7 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
   for (const k of ['miete', 'wert', 'haus', 'steuer']) for (const st of ['ok', 'offen']) for (const weg of [true, false]) texte += J5.aufgabe(k, { jahr: 2025, status: 'geplant' }, Object.assign({}, s1, { [k]: st }), weg).t + '\n';
   ok(!/[–—;]/.test(texte), 'A Kundentext des Ablaufs ohne Gedankenstrich und Semikolon');
   const js = lies('frontend/js/jahresabgleich.js');
-  ok(/function warteSichtbar\(/.test(js) && /a === 'miete'\) \{ zuMiete\('erh'\)/.test(js) && /det\.open = true/.test(js) && /einheitOeffnen\(wohnungMitLuft\(\)\)/.test(js), 'A Mieterhöhung eintragen: wartet auf das Ziel, klappt die Eingabe auf, MFH öffnet die Wohnung');
+  ok(/function warteSichtbar\(/.test(js) && /a === 'miete'\) \{ zuMiete\('erh'\)/.test(js) && /entwurfSetzen\(/.test(js) && /var iW = wohnungMitLuft\(\)/.test(js) && /einheitOeffnen\(iW\)/.test(js), 'A Mieterhöhung eintragen: wartet auf das Ziel, zeigt die Eingabe als Entwurf (mh-fuehrung-1), MFH öffnet die Wohnung');
   ok(!/data-ja-aktion="festhalten"/.test(js) && !/festhalten<\/button>/.test(js) && /von selbst/.test(js), 'A v4500 Knopf „Kennzahlen JJJJ jetzt sichern“ entfällt (tat nur, was jedes Speichern tut), der Fußsatz sagt es');
   /* Grafik: Karten je Kennzahl, Kopf mit Ist, Plan und Abstand in Worten */
   const sp = G5.ausAlt({ jahre: [{ jahr: 2024, miete_plan: 6000, miete_ist: 6200, cf_plan: -1000, cf_ist: null }, { jahr: 2025, miete_plan: 6240, miete_ist: 6770, cf_plan: -2000, cf_ist: -1500 }], heute: 2026, gewaehlt: 2025, karten: true });
