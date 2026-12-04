@@ -233,7 +233,8 @@ function text(z, s) {
 
 /* ── Strukturen (Werkzeug-Ergebnisse) ─────────────────────────────────── */
 const MIETER_FELD = /^(?:mv_)?mieter(?:_?name|in|_\d+)?$|^mietername$/i;
-const PERSON_FELD = /^(?:eigent(?:ue|ü)mer(?:_?name)?|verk(?:ae|ä)ufer(?:_?name)?|k(?:ae|ä)ufer(?:_?name)?|ansprechpartner(?:in)?|kontakt(?:person|_?name)?|absender(?:_?name)?|empf(?:ae|ä)nger(?:_?name)?|von|an|from|to|cc|bcc|teilnehmer(?:innen)?|person|kunde(?:_?name|nname)?|vorname|nachname|verwalter_?name|makler_?name|interessent(?:_?name)?|bewerber|antragsteller|unterzeichner|ersteller|zugewiesen_an|verantwortlich)$/i;
+/* v6140c · Makler-Hub 0.42.0 liefert im Entwurf an (E-Mail) und an_name (Name): von_name und an_name zählen als Person */
+const PERSON_FELD = /^(?:eigent(?:ue|ü)mer(?:_?name)?|verk(?:ae|ä)ufer(?:_?name)?|k(?:ae|ä)ufer(?:_?name)?|ansprechpartner(?:in)?|kontakt(?:person|_?name)?|absender(?:_?name)?|empf(?:ae|ä)nger(?:_?name)?|von(?:_?name)?|an(?:_?name)?|from|to|cc|bcc|teilnehmer(?:innen)?|person|kunde(?:_?name|nname)?|vorname|nachname|verwalter_?name|makler_?name|interessent(?:_?name)?|bewerber|antragsteller|unterzeichner|ersteller|zugewiesen_an|verantwortlich)$/i;
 const MAIL_FELD = /^(?:e-?mail|mail|email_?adresse|absender_?mail|empf(?:ae|ä)nger_?mail|reply_to)$/i;
 const TEL_FELD = /^(?:telefon(?:nummer)?|tel|mobil(?:nummer)?|handy|fax|phone)$/i;
 const IBAN_FELD = /^iban$/i;

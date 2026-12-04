@@ -174,3 +174,17 @@ Bilder (erfundene Daten, nicht committet): `Dateien/MCP/v6140c/tagesplan-1280-zu
 Abnahme in Claude: neuen Chat öffnen (die Werkzeugliste wird je Chat geholt), „Was steht heute an?“. Erscheint die Ansicht weiter
 nicht, obwohl `tagesplan` gerufen wurde, den Connector in Claude einmal trennen und neu verbinden (Claude könnte die Ansichten der
 Verbindung zwischenspeichern, nicht gemessen).
+
+### Nachtrag v6140c: Makler-Hub 0.42.0
+
+- **Ganztägig:** der Hub liefert `start` als Berliner Mitternacht in UTC (Vortag 23:00Z). `tagVon()` rechnet jetzt auch dort in
+  Berlin, der Tag stimmt (vorher wäre der Vortag herausgekommen). Neu je Termin `datum`, `datum_text`.
+- **Entwurf** `{ entwurf: { id, an, an_name, betreff, text, antwort_auf, postfach } }`: `an_name` lief ungeschwärzt durch (gemessen
+  im Nachbau, Klarname im structuredContent). `mcpSchwaerzen.js` führt `von_name` und `an_name` jetzt als Personenfeld. Die Ansicht
+  zeigt „an_name <an>“.
+- **Exposé an DealPilot** `{ expose: { nr, pipeline_id, ergebnis, naechste_aufrufe[] } }`: „Quick-Check ansehen“ ruft
+  `quickcheck_auswertung` mit den Argumenten aus `naechste_aufrufe` direkt aus der Ansicht auf und zeigt Score, Einschätzung,
+  Bruttorendite und Zielkaufpreis im Postfach. Nur wenn der Host keine Werkzeugaufrufe erlaubt, geht die Bitte in den Chat.
+- **entwurf_senden** mit `destructiveHint: true` (dazu weiter `TOR_IMMER`). Konflikt bei `termin_verschieben` wie v6160.
+- Nachbau in `mcp-postfach-pruefen` auf diese Schemas umgestellt (UTC mit Z, Entwurf ersetzt den alten zur selben Mail), sauber 96.
+  `mcp-tagesplan-pruefen` sauber 150.

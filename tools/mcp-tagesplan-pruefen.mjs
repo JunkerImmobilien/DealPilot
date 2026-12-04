@@ -103,7 +103,7 @@ function hubFuehren(u, name, a) {
   a = a || {};
   if (name === 'tagesliste') {
     const tag = a.tag || HEUTE, m = new Map();
-    const termine = sortT(BESTAND.termine.filter((t) => String(t.start).slice(0, 10) === tag)).map((t, i) => { m.set('T' + (i + 1), { typ: 'termin', id: t.id }); return Object.assign({ nr: 'T' + (i + 1) }, t); });
+    const termine = sortT(BESTAND.termine.filter((t) => TP.tagVon(t.start) === tag)).map((t, i) => { m.set('T' + (i + 1), { typ: 'termin', id: t.id }); return Object.assign({ nr: 'T' + (i + 1) }, t); });
     const aufgaben = BESTAND.aufgaben.slice().sort((x, y) => x.id.localeCompare(y.id)).map((t, i) => { m.set('A' + (i + 1), { typ: 'aufgabe', id: t.id }); return Object.assign({ nr: 'A' + (i + 1), ueberfaellig: t.status !== 'erledigt' && t.faellig < tag }, t); });
     LETZTE[u] = m; HUBLOG.push({ werkzeug: name, args: a });
     return hubAntwort({ tag, termine, aufgaben });
@@ -362,13 +362,14 @@ const eZ = TP.aufbereiten({ tag: T0, termine: [
   { nr: 'T1', id: 'z1', titel: 'Besichtigung', start: T0 + 'T08:00:00Z', ende: T0 + 'T09:00:00Z' },
   { nr: 'T2', id: 'z2', titel: 'Telefonat', start: T0 + 'T08:30:00.000Z', ende: T0 + 'T08:45:00.000Z' },
   { nr: 'T3', id: 'z3', titel: 'Messe', start: T0, ende: '2026-12-05', ganztag: true },
-  { nr: 'T4', id: 'z4', titel: 'Ganztag mit Zeit', start: T0 + 'T00:00:00Z', ende: '2026-12-05T00:00:00Z', ganztag: true }],
+  { nr: 'T4', id: 'z4', titel: 'Ganztag Hub 0.42.0', start: '2026-12-03T23:00:00.000Z', ende: '2026-12-04T23:00:00.000Z', ganztag: true }],
   aufgaben: [{ nr: 'A1', id: 'y1', titel: 'Fällig um Mitternacht Berlin', faellig: '2026-12-03T23:00:00.000Z', status: 'offen' },
     { nr: 'A2', id: 'y2', titel: 'Fällig gestern', faellig: '2026-12-02T23:00:00Z', status: 'offen' }] }, { heute: T0 });
 const zT = (id) => eZ.termine.find((t) => t.id === id);
 ok(zT('z1').zeit_text === '09:00 bis 10:00' && zT('z1').zeit_von === '09:00' && zT('z2').zeit_text === '09:30 bis 09:45', 'Termine aus UTC: 09:00 bis 10:00 und 09:30 bis 09:45 (' + zT('z1').zeit_text + ', ' + zT('z2').zeit_text + ')');
 ok(zT('z1').ueberschneidung && zT('z2').ueberschneidung, 'Überschneidung nach Berliner Zeit erkannt');
-ok(zT('z3').zeit_text === 'ganztägig' && zT('z4').zeit_text === 'ganztägig' && eZ.termine[0].ganztag && eZ.termine[1].ganztag, 'ganztägige Termine unverschoben, oben');
+ok(zT('z3').zeit_text === 'ganztägig' && zT('z4').zeit_text === 'ganztägig' && eZ.termine[0].ganztag && eZ.termine[1].ganztag, 'ganztägige Termine ohne Uhrzeit, oben');
+ok(zT('z4').datum === T0 && zT('z3').datum === T0 && zT('z4').datum_text === '04.12.2026', 'ganztägig start 03.12. 23:00Z (Hub 0.42.0) = 04.12. in Berlin, nicht der Vortag');
 ok(/beginnt um 09:00 Uhr/.test(eZ.so_sagen) && !/08:00/.test(TP.markdown(eZ)), 'so_sagen und Tabelle mit 09:00, nirgends 08:00');
 const zA = (id) => eZ.aufgaben.find((a) => a.id === id);
 ok(zA('y1').faellig_tag === T0 && zA('y1').gruppe === 'heute' && zA('y1').faellig_text === '04.12.2026', 'Fälligkeit 03.12. 23:00Z = 04.12. Berlin, Gruppe heute');

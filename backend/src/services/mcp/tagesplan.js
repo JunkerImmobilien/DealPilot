@@ -99,9 +99,10 @@ function berlin(x) {
   _fmtB.formatToParts(d).forEach((q) => { p[q.type] = q.value; });
   return { tag: p.year + '-' + p.month + '-' + p.day, zeit: (p.hour === '24' ? '00' : p.hour) + ':' + p.minute };
 }
-/* ganztag: das Datum gilt, wie es dasteht (keine Umrechnung, sonst rutscht 2026-12-04T00:00:00Z nie, aber 23:00Z auf den Folgetag) */
-function tagVon(x, ganztag) {
-  if (!ganztag) { const b = berlin(x); if (b) return b.tag; }
+/* Makler-Hub 0.42.0: start, ende, faellig, datum immer UTC mit Z. Ganztägig ist start die Berliner Mitternacht in UTC
+   (Vortag 23:00Z), also auch dort in Berlin rechnen, das ergibt den richtigen Tag. Ein reines Datum bleibt, wie es ist. */
+function tagVon(x) {
+  const b = berlin(x); if (b) return b.tag;
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(x || '')); return m ? m[1] : null;
 }
 function uhrzeit(x) { const b = berlin(x); if (b) return b.zeit; const m = /[T ](\d{2}):(\d{2})/.exec(String(x || '')); return m ? m[1] + ':' + m[2] : null; }
@@ -141,6 +142,7 @@ function aufbereiten(roh, opt) {
     ort: _txt(t.ort, 200), hub: t.hub == null ? null : t.hub, verschiebbar: t.hub === true, status: _txt(t.status, 30), grund: _txt(t.grund, 300), notiz: _txt(t.notiz, 2000),
     zeit_text: t.ganztag === true ? 'ganztägig' : [uhrzeit(t.start), uhrzeit(t.ende)].filter(Boolean).join(' bis ') || null,
     zeit_von: t.ganztag === true ? null : uhrzeit(t.start), zeit_bis: t.ganztag === true ? null : uhrzeit(t.ende), zeitzone: TZ,
+    datum: tagVon(t.start), datum_text: tagVon(t.start) ? tagText(tagVon(t.start)) : null,
     ueberschneidung: false, ueberschneidet: [] }));
   /* Überschneidungen: nur Termine mit Uhrzeit, die nicht abgesagt sind (status nicht oder verschoben) */
   const zeitlich = termine.filter((t) => !t.ganztag && t.status !== 'nicht' && t.status !== 'verschoben')
