@@ -138,6 +138,55 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
   .ringe{flex-wrap:wrap}
   td,th{padding:5px 5px}
 }
+/* v6150 · Investor Deal Score wie in der App (dpsh-score-hero.js zweiAnsichtHtml, Reiter Bewertung): Kopf in Obsidian mit Gesamturteil und
+   Empfehlung, zwei Karten mit Goldband, Ring 104 px, Stufen-Pille, Balken je Gruppe, darunter Positive und Negative Faktoren. Farben wie dort. */
+.dpz{display:flex;flex-direction:column;gap:12px;grid-column:1 / -1}
+.dpz-kopf{border-radius:14px;padding:14px 16px;background:#050505;color:#f6f2e8;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.dpz-lbl{font:600 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:5px}
+.dpz-wort{font:700 22px/1.1 "Space Grotesk",Inter,sans-serif;color:#f6f2e8}
+.dpz-wert{font:600 13px/1 "JetBrains Mono",monospace;color:rgba(255,255,255,.6);margin-left:6px}
+.dpz-empf{font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;padding:7px 10px;border-radius:999px}
+.dpz-empf-ja{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#1a1508}
+.dpz-empf-halb{background:rgba(201,168,76,.18);color:#E8CC7A}
+.dpz-empf-nein{background:rgba(216,86,76,.18);color:#f0a59d}
+.dpz-empf-bestand{background:rgba(201,168,76,.12);color:#E8CC7A;box-shadow:inset 0 0 0 1px rgba(201,168,76,.45)}
+.dpz-warum{flex:1 1 280px;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.72)}
+.dpz-warum b{color:#fff}
+.dpz-zwei,.dpz-fakt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.dpz-zwei,.dpz-fakt{grid-template-columns:1fr}}
+.dpz-karte{background:#fff;border:1px solid #e6dfcf;border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03);min-width:0;color:#1d1c1a}
+.dpz-band{height:4px;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f)}
+.dpz-pad{padding:18px}
+.dpz-score{display:flex;gap:16px;align-items:center}
+.dpz-ring{width:104px;height:104px;flex:0 0 auto;position:relative}
+.dpz-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dpz-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 32px/1 "Space Grotesk",Inter,sans-serif;color:#1d1c1a}
+.dpz-h3{font:600 16px/1.3 "Space Grotesk",Inter,sans-serif;margin:0;color:#1d1c1a}
+.dpz-pill{display:inline-block;font:700 10.5px/1 "JetBrains Mono",monospace;letter-spacing:.08em;padding:5px 9px;border-radius:999px;margin-top:6px}
+.dpz-g{background:rgba(63,165,108,.12);color:#2d7d52}
+.dpz-o{background:#FBF6E9;color:#b8932f;border:1px solid #eee6d3}
+.dpz-r{background:rgba(184,98,92,.12);color:#B8625C}
+.dpz-was{font-size:12.5px;color:#6b6356;margin-top:6px}
+.dpz-kat{margin-top:12px}
+.dpz-kz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;margin:10px 0 0}
+.dpz-t{font-size:13.5px;font-weight:500}
+.dpz-anteil{font:600 11px/1 "JetBrains Mono",monospace;color:#6b6356}
+.dpz-p{font:600 12.5px/1 "JetBrains Mono",monospace;white-space:nowrap}
+.dpz-bar{grid-column:1/-1;height:7px;border-radius:5px;background:#f0ece3;overflow:hidden}
+.dpz-bar i{display:block;height:100%;border-radius:5px}
+.dpz-m{grid-column:1/-1;font-size:12px;color:#6b6356}
+.dpz-summe{margin-top:12px;padding-top:10px;border-top:1px dashed #e6dfcf;font-size:12.5px;color:#6b6356}
+.dpz-fakt ul{list-style:none;margin:8px 0 0;padding:0}
+.dpz-fakt li{position:relative;padding:6px 0 6px 24px;font-size:13.5px;border-bottom:1px solid #f4f0e7;color:#1d1c1a}
+.dpz-fakt li:last-child{border-bottom:0}
+.dpz-fakt li::before{position:absolute;left:0;top:6px;width:17px;height:17px;border-radius:50%;font:700 12px/17px "JetBrains Mono",monospace;text-align:center}
+.dpz-plus li::before{content:"+";background:rgba(63,165,108,.13);color:#2d7d52}
+.dpz-minus li::before{content:"\2212";background:rgba(184,98,92,.14);color:#B8625C}
+.dpz-fakt li.dpz-leer::before{content:none}
+.dpz-fakt li.dpz-leer{padding-left:0;color:#6b6356}
+.dpz-tag{font:600 10.5px/1 "JetBrains Mono",monospace;color:#6b6356;margin-left:4px}
+@media (max-width:420px){.dpz-ring{width:84px;height:84px}.dpz-n{font-size:26px}.dpz-pad{padding:14px}}
+.unterl td{vertical-align:top}
 </style>
 </head>
 <body>
@@ -217,11 +266,55 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     });
     return h + '</table></div></div>';
   }
+  /* v6150 · Investor Deal Score genau wie in der App (dpsh-score-hero.js zweiAnsichtHtml): nur Darstellung, Zahlen wie bisher */
+  function zFarbe(s) { return s >= 70 ? '#3FA56C' : s >= 50 ? '#C9A84C' : '#B8625C'; }
+  function zKl(s) { return s >= 70 ? 'g' : s >= 50 ? 'o' : 'r'; }
+  function zZ(x) { return String(x == null ? '' : x).replace('.', ','); }
+  function zRing(score) {
+    var r = 44, u = 2 * Math.PI * r, dd = u * Math.max(0, Math.min(100, zahl(score) || 0)) / 100;
+    return '<div class="dpz-ring"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="' + r + '" fill="none" stroke="#f0ece3" stroke-width="9"/>'
+      + '<circle cx="52" cy="52" r="' + r + '" fill="none" stroke="' + zFarbe(zahl(score)) + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + dd.toFixed(1) + ' ' + u.toFixed(1) + '"/></svg>'
+      + '<div class="dpz-n">' + esc(score == null ? '' : Math.round(score)) + '</div></div>';
+  }
+  function zBalken(g) {
+    var k = g.kennzahlen || [], n = k.filter(function (x) { return x.gewertet; }).length;
+    return '<div class="dpz-kz"><span class="dpz-t">' + esc(g.name) + ' <span class="dpz-anteil">' + esc(zZ(g.anteil_pct)) + ' %</span></span><span class="dpz-p">' + esc(g.punkte) + ' / 100</span>'
+      + '<span class="dpz-bar"><i style="width:' + Math.max(0, Math.min(100, zahl(g.punkte) || 0)) + '%;background:' + zFarbe(zahl(g.punkte)) + '"></i></span>'
+      + '<span class="dpz-m">' + esc(k.map(function (x) { return x.name; }).join(' · ')) + (k.length ? ' · ' + n + '/' + k.length + ' KPIs' : '') + '</span></div>';
+  }
+  function zKarte(titel, frage, t, fuss) {
+    return '<div class="dpz-karte"><div class="dpz-band"></div><div class="dpz-pad"><div class="dpz-score">' + zRing(t.punkte) + '<div><h3 class="dpz-h3">' + esc(titel) + '</h3>'
+      + '<span class="dpz-pill dpz-' + zKl(zahl(t.punkte)) + '">' + esc(t.stufe ? t.stufe.versal : '') + '</span><div class="dpz-was">' + esc(frage) + '</div></div></div>'
+      + '<div class="dpz-kat">' + (t.gruppen || []).map(zBalken).join('') + '</div>' + (fuss ? '<div class="dpz-summe">' + esc(fuss) + '</div>' : '') + '</div></div>';
+  }
+  function zFakt(l, leer) { return l && l.length ? l.map(function (k) { return '<li>' + esc(k.name) + (k.wert != null ? ' <span class="dpz-tag">' + esc(zZ(k.wert) + (k.einheit ? ' ' + k.einheit : '')) + ' · ' + esc(k.punkte) + '/100</span>' : ' <span class="dpz-tag">' + esc(k.punkte) + '/100</span>') + '</li>'; }).join('') : '<li class="dpz-leer">' + esc(leer) + '</li>'; }
+  function dpzHtml(z) {
+    var g = z.gesamt, inv = z.investment, fin = z.finanzierung;
+    var art = g.empfehlung_art || (/halten/i.test(g.empfehlung || '') ? 'bestand' : 'halb');
+    var warum = 'Gesamt aus Investment <b>' + esc(inv.punkte) + '</b> (' + esc(zZ(inv.anteil_pct)) + ' %) und Finanzierung <b>' + esc(fin.punkte) + '</b> (' + esc(zZ(fin.anteil_pct)) + ' %).'
+      + (g.deckel ? ' Begrenzt: ' + esc(g.deckel) + '.' : '');
+    return '<div class="dpz"><div class="dpz-kopf"><div><div class="dpz-lbl">Gesamturteil · Investor Deal Score</div><div class="dpz-wort">' + esc(g.stufe ? g.stufe.wort || g.stufe.versal : '')
+      + ' <span class="dpz-wert">' + esc(g.punkte) + ' / 100</span></div></div>' + (g.empfehlung ? '<span class="dpz-empf dpz-empf-' + esc(art) + '">' + esc(g.empfehlung) + '</span>' : '')
+      + '<div class="dpz-warum">' + warum + '</div></div>'
+      + '<div class="dpz-zwei">' + zKarte('Investment-Score', 'Wie gut ist die Immobilie, egal wie sie finanziert wird?', inv, 'Zählt ' + zZ(inv.anteil_pct) + ' % zum Gesamtscore ' + g.punkte + '.')
+      + zKarte('Finanzierungs-Score', 'Trägt die geplante Finanzierung dieses Objekt?', fin, fin.barkauf ? 'Barkauf, ohne Kapitaldienst gilt die Finanzierung als erfüllt.' : 'Zählt ' + zZ(fin.anteil_pct) + ' % zum Gesamtscore ' + g.punkte + '.' + (fin.gedeckelt ? ' Begrenzt, weil die Miete den Kapitaldienst nicht voll deckt.' : '')) + '</div>'
+      + '<div class="dpz-fakt"><div class="dpz-karte"><div class="dpz-pad"><h3 class="dpz-h3">Positive Faktoren</h3><ul class="dpz-plus">' + zFakt(z.staerken, 'Noch keine ausgeprägten Stärken bewertbar.') + '</ul></div></div>'
+      + '<div class="dpz-karte"><div class="dpz-pad"><h3 class="dpz-h3">Negative Faktoren</h3><ul class="dpz-minus">' + zFakt(z.schwaechen, 'Keine kritischen Schwächen.') + '</ul></div></div></div></div>';
+  }
+  /* v6150 · Aus Unterlagen übernommen (services/mcp/steuerung.js ausUnterlagen bzw. ausExpose) */
+  function unterlagenHtml(u) {
+    if (!u || !u.felder || !u.felder.length) return u && u.einheiten ? '<div class="karte"><h2>Aus Unterlagen übernommen</h2><div class="hinweis">Mieterliste: ' + esc(u.einheiten.anzahl) + ' Einheiten, ' + esc(u.einheiten.mit_miete) + ' mit Miete.</div></div>' : '';
+    return '<div class="karte unterl" style="grid-column:1 / -1"><h2>Aus Unterlagen übernommen <span class="mono" style="font-size:12px">' + esc(u.anzahl) + ' Felder</span></h2><div class="tabwrap"><table><tr><th>Feld</th><th>Wert</th><th>Quelle</th><th class="z">Datum</th></tr>'
+      + u.felder.map(function (f) { return '<tr><td>' + esc(f.wort || f.feld) + '</td><td class="mono">' + esc(f.wert == null ? '' : f.wert) + '</td><td>' + esc(f.datei ? f.datei + (f.seite ? ', Seite ' + f.seite : '') : (f.quelle || f.weg || '')) + '</td><td class="z mono">' + esc(f.datum ? f.datum.split('-').reverse().join('.') : '') + '</td></tr>'; }).join('')
+      + '</table></div>' + (u.einheiten ? '<div class="hinweis">Mieterliste: ' + esc(u.einheiten.anzahl) + ' Einheiten, ' + esc(u.einheiten.mit_miete) + ' mit Miete, ' + esc(u.einheiten.mit_mietvertrag) + ' mit Mietvertragsdaten.</div>' : '')
+      + '<div class="hinweis">' + esc(u.hinweis || '') + '</div></div>';
+  }
   function investorTeil(sc, ohneRinge) {
     var z = zwei(sc), ids = sc.investor_deal_score || {};
     if (!z) return ids.kategorien && ids.kategorien.length ? kategorienKarte(ids) : '<div class="karte"><h2>Investor Deal Score</h2><div class="hinweis">' + esc(ids.hinweis || 'Die Aufteilung in Investment und Finanzierung liegt für dieses Objekt nicht vor.') + '</div></div>';
     var emp = z.gesamt.empfehlung ? '<div class="meldung"><b>' + esc(z.gesamt.empfehlung) + '</b>' + (z.gesamt.deckel ? ' · begrenzt: ' + esc(z.gesamt.deckel) : '') + '</div>' : '';
     if (ohneRinge) return (emp ? '<div style="grid-column:1 / -1">' + emp + '</div>' : '') + teilKarte('Investment-Score', z.investment) + teilKarte('Finanzierungs-Score', z.finanzierung);
+    if (z.investment && z.investment.gruppen) return dpzHtml(z) + teilKarte('Investment-Score: alle Kennzahlen', z.investment) + teilKarte('Finanzierungs-Score: alle Kennzahlen', z.finanzierung);   /* v6150 */
     return '<div class="karte" style="grid-column:1 / -1"><div class="zwei3">'
       + '<div class="teilkarte"><span class="lab">Investor Deal Score</span>' + ring(z.gesamt.punkte, z.gesamt.stufe, 'Gesamtwertung', true) + '</div>'
       + '<div class="teilkarte"><span class="lab">Investment-Score</span>' + ring(z.investment.punkte, z.investment.stufe, 'das Objekt', false) + '</div>'
@@ -445,6 +538,7 @@ ol.quellen{margin:0;padding-left:18px;font-size:12px;color:var(--tx2)}ol.quellen
     h += abschnitt('Auswertungen', auswertungenHtml(e), 'öffnen im Chat');
     var dk = e.dokumente || {};
     h += abschnitt('Dokumente', '<div class="karte">' + esc((dk.anzahl || 0) + ' in der Ablage, ' + (dk.ausgewertet || 0) + ' ausgewertet') + ((dk.ordner || []).length ? '<div class="chips">' + dk.ordner.map(function (x) { return '<span class="chip">' + esc(x.ordner + ' ' + x.anzahl) + '</span>'; }).join('') + '</div>' : '') + '</div>');
+    if (e.aus_unterlagen && ((e.aus_unterlagen.felder || []).length || e.aus_unterlagen.einheiten)) h += abschnitt('Aus Unterlagen übernommen', unterlagenHtml(e.aus_unterlagen), 'Feld, Wert, Datei und Seite');   /* v6150 */
     h += '<div class="knopfe"><button class="p" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>'
       + '<button data-tool="score_detail" data-id="' + esc(e.id) + '">Score im Detail</button></div>'
       + '<div class="hinweis">Werte wie in DealPilot gespeichert. Gesamtbewertung nur aus gespeicherten Auswertungen.</div>';

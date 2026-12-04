@@ -77,6 +77,11 @@ const ARGS = {
   jahresabschluss_festschreiben: [{ id: ID1, jahr: 2025 }, { id: ID1, jahr: 2025, schritte: ['steuer'] }],   /* v6030 */
   akquise_anlegen: [{ vorgang: 'bbbbbbbb-2222-4222-8222-222222222222' }, { vorgang: 'bbbbbbbb-2222-4222-8222-222222222222', ziel: ID1 }],   /* v6080 */
   immometrica_uebernehmen: [{ suche_id: '110695', angebot_id: '501' }, { suche_id: '110695', angebot_id: '502' }],   /* v6080 */
+  akquise_status_setzen: [{ pipeline_id: ID1, status: 'angeschrieben' }, { pipeline_id: ID1, status: 'geprueft' }],   /* v6150 */
+  akquise_verwerfen: [{ pipeline_id: ID1, grund: 'Preis' }, { pipeline_id: ID1, grund: 'Lage' }],   /* v6150 */
+  akquise_fall_anlegen: [{ titel: 'Inserat A' }, { titel: 'Inserat B' }],   /* v6150 */
+  immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
+  einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */

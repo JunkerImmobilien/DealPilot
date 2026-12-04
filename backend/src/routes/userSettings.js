@@ -101,6 +101,8 @@ router.put('/:schluessel', authenticate, async (req, res, next) => {
       try {
         const alt = await query('SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = $2', [req.user.id, k]);
         if (alt.rowCount) wert = require('../services/flowProfil').flowBewahren(wert, alt.rows[0].wert);
+        /* v6150 · vom Connector gesetzte Schalter (einstellung_mpi_automatik) überleben einen Tab, der den Schlüssel noch nicht kennt */
+        if (alt.rowCount) wert = require('../services/mcp/steuerung').bewahren(wert, alt.rows[0].wert);
       } catch (e) { /* im Zweifel schreibt der Browser wie bisher */ }
     }
 

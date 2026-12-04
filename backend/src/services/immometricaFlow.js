@@ -123,16 +123,22 @@ async function verarbeiten(userId, sucheId, items, opt) {
 }
 
 /** Ein Lauf fuer einen Nutzer. Gibt Zahlen und das Kontingent (Header X-Limit) zurueck. */
-async function lauf(userId) {
+async function lauf(userId, opt) {
+  opt = opt || {};
   const imo = require('./immometricaService');
   const creds = require('./providerCredentialsService');
   const token = await creds.getSecret(userId, 'immometrica');
   if (!token) return { ok: false, grund: 'kein ImmoMetrica-Zugang' };
   const profil = await require('./flowProfil').lesen(userId);
-  const suchen = await imo.getSearches(token);
+  let suchen = await imo.getSearches(token);
+  /* v6150 · Konten, die nur den Wächter nutzen (keine Flow-Linie): nur Suchen mit aktiver Regel abfragen (Kontingent) */
+  const W = require('./mcp/waechter');
+  if (opt.nurWaechter) { const aktiv = await W.aktiveSuchen(userId); suchen = suchen.filter((su) => aktiv.has(String(su.id))); }
   const bericht = { ok: true, suchen: suchen.length, treffer: 0, ereignisse: 0, kontingent: null };
   for (const su of suchen) {
     const sid = String(su.id);
+    /* v6150 · Monatskontingent (Tarif 600): bei 95 Prozent anhalten, keine weitere Suche abfragen */
+    if (W.kontingentErschoepft(bericht.kontingent)) { bericht.angehalten = 'kontingent'; break; }
     const zust = await query('SELECT letzter_lauf_at, hoechste_offer_id FROM immometrica_abruf WHERE user_id=$1 AND suche_id=$2', [userId, sid]);
     const start = new Date().toISOString();
     let items = [], hoechste = zust.rowCount ? zust.rows[0].hoechste_offer_id : null, grundstand = !zust.rowCount;
@@ -154,6 +160,9 @@ async function lauf(userId) {
     }
     items.forEach((it) => { const id = it.raw && it.raw.id; if (id != null && (hoechste == null || Number(id) > Number(hoechste))) hoechste = String(id); });
     const ev = await verarbeiten(userId, sid, items, { profil: profil, grundstand: grundstand, nurNeuMelden: !grundstand });
+    /* v6150 · Wächter je Suche: Ziel erreicht bzw. Preis gesenkt → Akquise-Fall mit Aufgabe (services/mcp/waechter.js) */
+    try { const w = await W.auswerten(userId, sid, items, ev); if (w.faelle_neu || w.preis_meldungen) { bericht.waechter = bericht.waechter || { faelle_neu: 0, preis_meldungen: 0, aufgaben: 0 }; ['faelle_neu', 'preis_meldungen', 'aufgaben'].forEach((k) => { bericht.waechter[k] += w[k]; }); } }
+    catch (eW) { console.warn('[immometrica-flow] Wächter ' + sid + ': ' + eW.message); }
     await query(
       `INSERT INTO immometrica_abruf (user_id, suche_id, letzter_lauf_at, hoechste_offer_id, kontingent) VALUES ($1,$2,$3,$4,$5::jsonb)
        ON CONFLICT (user_id, suche_id) DO UPDATE SET letzter_lauf_at=EXCLUDED.letzter_lauf_at, hoechste_offer_id=EXCLUDED.hoechste_offer_id, kontingent=EXCLUDED.kontingent`,
@@ -186,7 +195,11 @@ function starten() {
   const runde = require('../utils/taktSperre').takt('immometricaFlow', async () => {   /* v3311 */
     try {
       const r = await query("SELECT DISTINCT z.user_id FROM user_zusaetze z JOIN user_provider_credentials c ON c.user_id = z.user_id AND c.provider = 'immometrica' WHERE z.zusatz='flow' AND z.aktiv AND z.linien ? 'investor'");
-      for (const u of r.rows) { try { const b = await lauf(u.user_id); console.log('[immometrica-flow] ' + u.user_id + ' ' + JSON.stringify(b)); } catch (e) { console.warn('[immometrica-flow] ' + u.user_id + ': ' + e.message); } }
+      const flow = new Set(r.rows.map((u) => String(u.user_id)));
+      /* v6150 · dazu Konten mit aktivem Wächter (akquise_waechter), die nur ihre überwachten Suchen abfragen */
+      let waechter = []; try { waechter = await require('./mcp/waechter').kontenMitRegel(); } catch (eW) { waechter = []; }
+      const alle = r.rows.map((u) => ({ id: u.user_id, nurWaechter: false })).concat(waechter.filter((id) => !flow.has(String(id))).map((id) => ({ id: id, nurWaechter: true })));
+      for (const u of alle) { try { const b = await lauf(u.id, { nurWaechter: u.nurWaechter }); console.log('[immometrica-flow] ' + u.id + ' ' + JSON.stringify(b)); } catch (e) { console.warn('[immometrica-flow] ' + u.id + ': ' + e.message); } }
     } catch (e) { console.warn('[immometrica-flow] Runde: ' + e.message); }
   });
   setInterval(runde, stunden * 3600 * 1000);

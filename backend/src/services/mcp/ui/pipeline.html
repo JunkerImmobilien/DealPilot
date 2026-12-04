@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akquise-Pipeline</title>
+<!-- v6150 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für akquise_pipeline: Board je Status (Treffer, Angeschrieben,
+     Exposé erhalten, Geprüft, Entschieden), Karten mit Preis, Preisänderung, Bruttorendite, Score-Ring, Urteil, nächstem Schritt und
+     Knöpfen. Schreibende Knöpfe rufen das Werkzeug, zeigen die Rückfrage von DealPilot und senden erst nach „Ja“ den naechster_aufruf.
+     Keine externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). Ab 1080 px fünf Spalten, ab 640 px zwei, darunter gestapelt. -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.marke{display:flex;align-items:center;gap:8px}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.zahlen{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--rand);background:var(--fl);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--tx2)}
+.pill b{color:var(--tx)}
+.board{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.board{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.spalte{background:var(--fl2);border:1px solid var(--rand);border-radius:14px;padding:10px;min-width:0}
+.spalte h3{font-size:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.spalte h3 span{font:600 11px "JetBrains Mono",monospace;color:var(--tx2);background:var(--fl);border:1px solid var(--rand);border-radius:999px;padding:0 8px}
+.schritt{font-size:11.5px;color:var(--tx2);margin:0 0 8px}
+.leer{font-size:12px;color:var(--tx2);padding:10px;border:1px dashed var(--rand);border-radius:10px;text-align:center}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:var(--schatten);min-width:0}
+.karte.waechter{border-left:3px solid var(--gold)}
+.k1{display:flex;gap:10px;align-items:flex-start}
+.k1 .t{flex:1;min-width:0}
+.titel{font-weight:600;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.adr{font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}
+.ring{flex:0 0 46px;width:46px;height:46px}
+.werte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0 6px}
+.werte div{min-width:0}
+.werte .v{font:600 13px "Space Grotesk",Inter,sans-serif;overflow-wrap:anywhere}
+.delta{display:inline-block;font:600 11px "JetBrains Mono",monospace;border-radius:6px;padding:0 5px;margin-left:4px}
+.delta.ab{background:rgba(63,165,108,.14);color:var(--gruen)}.delta.auf{background:rgba(184,98,92,.14);color:var(--rot)}
+.urteil{font-size:12px;border-left:3px solid var(--gold);padding:2px 8px;margin:4px 0;background:var(--fl2);border-radius:0 6px 6px 0}
+.urteil.gruen{border-left-color:var(--gruen)}.urteil.rot{border-left-color:var(--rot)}
+.naechst{font-size:11.5px;color:var(--tx2);margin:4px 0}
+.ev{font-size:11px;color:var(--tx2);margin:4px 0 0;padding:0;list-style:none}
+.ev li{overflow-wrap:anywhere}
+.knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:600 12px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:8px;padding:5px 9px;cursor:pointer}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+button.r{color:var(--rot)}
+button:disabled{opacity:.5;cursor:wait}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px}
+.dlg{position:fixed;inset:0;background:rgba(5,5,5,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg>div{background:var(--fl);border:1px solid var(--gold);border-radius:14px;max-width:520px;width:100%;padding:16px}
+.dlg p{margin:8px 0}
+.dlg .knoepfe{justify-content:flex-end}
+.meldung{font-size:12px;margin-top:8px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="hinweis">Akquise-Pipeline wird geladen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function eur(n) { return n == null ? 'offen' : Math.round(n).toLocaleString('de-DE') + ' €'; }
+  function pct(n) { return n == null ? 'offen' : Number(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %'; }
+  function farbe(score) { return score == null ? 'var(--rand)' : score >= 70 ? 'var(--gruen)' : score >= 50 ? 'var(--gold)' : 'var(--rot)'; }
+  function ring(score) {
+    var r = 19, u = 2 * Math.PI * r, p = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
+    return '<svg class="ring" viewBox="0 0 46 46" aria-label="Score"><circle cx="23" cy="23" r="' + r + '" fill="none" stroke="var(--rand)" stroke-width="5"/>'
+      + '<circle cx="23" cy="23" r="' + r + '" fill="none" stroke="' + farbe(score) + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (u * p).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 23 23)"/>'
+      + '<text x="23" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="var(--tx)" font-family="Space Grotesk,Inter,sans-serif">' + (score == null ? '' : Math.round(score)) + '</text></svg>';
+  }
+  var KN = [];
+  function knopf(k) {
+    var i = KN.push(k) - 1;
+    var art = k.link ? '' : (k.name === 'akquise_verwerfen' ? ' r' : (k.name === 'akquise_anlegen' || k.name === 'immometrica_uebernehmen' ? ' p' : ''));
+    return '<button class="' + art.trim() + '" data-k="' + i + '">' + esc(k.wort) + '</button>';
+  }
+  function karte(f) {
+    var d = f.preis_aenderung_pct;
+    var u = f.urteil ? '<div class="urteil ' + (f.score >= 70 ? 'gruen' : f.score != null && f.score < 50 ? 'rot' : '') + '">' + esc(f.urteil) + (f.stufe ? ' · ' + esc(f.stufe) : '') + '</div>' : '';
+    return '<div class="karte' + (f.quelle === 'immometrica' ? ' waechter' : '') + '">'
+      + '<div class="k1"><div class="t"><div class="lab">' + esc(f.quelle_wort || '') + (f.entscheidung ? ' · ' + esc(f.entscheidung) : '') + '</div><div class="titel">' + esc(f.titel) + '</div>'
+      + (f.adresse && f.adresse !== f.titel ? '<div class="adr">' + esc(f.adresse) + '</div>' : '') + '</div>' + ring(f.score) + '</div>'
+      + '<div class="werte"><div><div class="lab">Preis</div><div class="v">' + eur(f.kaufpreis_eur)
+      + (d != null ? '<span class="delta ' + (d < 0 ? 'ab' : 'auf') + '">' + (d > 0 ? '+' : '') + Number(d).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' %</span>' : '') + '</div></div>'
+      + '<div><div class="lab">Brutto</div><div class="v">' + pct(f.bruttorendite_pct) + '</div></div>'
+      + '<div><div class="lab">Miete</div><div class="v">' + eur(f.kaltmiete_monat_eur) + '</div></div>'
+      + '<div><div class="lab">Fläche</div><div class="v">' + (f.wohnflaeche_m2 == null ? 'offen' : Number(f.wohnflaeche_m2).toLocaleString('de-DE') + ' m²') + '</div></div></div>'
+      + u + (f.naechster_schritt ? '<div class="naechst">Nächster Schritt: ' + esc(f.naechster_schritt) + '</div>' : '')
+      + (f.ereignisse && f.ereignisse.length ? '<ul class="ev">' + f.ereignisse.slice(-2).map(function (x) { return '<li>' + esc(String(x.am || '').slice(0, 10).split('-').reverse().join('.')) + ' ' + esc(x.text) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="knoepfe">' + (f.knoepfe || []).map(knopf).join('') + (f.link_objekt ? knopf({ wort: 'In DealPilot öffnen', link: f.link_objekt }) : '') + '</div></div>';
+  }
+  function zeigen(e) {
+    if (!e || e.art !== 'pipeline') return;
+    stand.e = e; KN = [];
+    var app = document.getElementById('app');
+    if (e.ansicht === 'fall' && e.fall) {
+      var f = e.fall;
+      app.innerHTML = '<div class="kopf"><div class="marke"><i></i><h2>Akquise-Fall</h2></div><div class="zahlen"><span class="pill">Status <b>' + esc(f.status_wort) + '</b></span></div></div>'
+        + '<div class="board" style="grid-template-columns:minmax(0,1fr)">' + karte(Object.assign({}, f, { ereignisse: f.ereignisse || [] })) + '</div>'
+        + (f.gesamturteil && f.gesamturteil.saetze ? '<div class="karte"><div class="lab">Gesamturteil</div><p>' + esc(f.gesamturteil.saetze.join(' ')) + '</p></div>' : '')
+        + '<div class="karte"><div class="lab">Verlauf</div><ul class="ev">' + (f.ereignisse || []).map(function (x) { return '<li>' + esc(String(x.am || '').slice(0, 16).replace('T', ' ')) + ' · ' + esc(x.text) + '</li>'; }).join('') + '</ul></div>';
+      return melden();
+    }
+    var offen = e.offen || 0;
+    app.innerHTML = '<div class="kopf"><div class="marke"><i></i><h2>Akquise-Pipeline</h2></div><div class="zahlen"><span class="pill"><b>' + offen + '</b> offen</span>'
+      + '<span class="pill">Aufgaben ' + (e.aufgaben_im_hub ? 'im Hub' : 'in DealPilot') + '</span></div></div>'
+      + '<div class="board">' + (e.spalten || []).map(function (s) {
+        return '<div class="spalte"><h3>' + esc(s.wort) + ' <span>' + (s.anzahl || 0) + '</span></h3>' + (s.naechster_schritt ? '<p class="schritt">' + esc(s.naechster_schritt) + '</p>' : '')
+          + (s.faelle && s.faelle.length ? s.faelle.map(karte).join('') : '<div class="leer">keine Fälle</div>') + '</div>';
+      }).join('') + '</div>'
+      + '<div class="hinweis">' + esc(e.hinweis || '') + '</div>';
+    melden();
+  }
+
+  /* ── Rückfrage im Fenster: erst nach „Ja“ den naechster_aufruf ── */
+  function dialog(frage, ja) {
+    var d = document.createElement('div'); d.className = 'dlg';
+    d.innerHTML = '<div role="dialog" aria-modal="true"><h3>Rückfrage von DealPilot</h3><p>' + esc(frage) + '</p><div class="knoepfe"><button data-x="nein">Abbrechen</button><button class="p" data-x="ja">Ja</button></div><div class="meldung"></div></div>';
+    document.body.appendChild(d);
+    function zu() { d.remove(); document.removeEventListener('keydown', esc_); }
+    function esc_(ev) { if (ev.key === 'Escape') zu(); }
+    document.addEventListener('keydown', esc_);
+    d.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button'); if (!b) return;
+      if (b.getAttribute('data-x') === 'nein') return zu();
+      b.disabled = true;
+      Promise.resolve(ja()).then(function (txt) { d.querySelector('.meldung').textContent = txt || 'Erledigt.'; setTimeout(zu, 900); neuLaden(); }, function () { d.querySelector('.meldung').textContent = 'Das hat nicht geklappt.'; b.disabled = false; });
+    });
+  }
+  function neuLaden() {
+    var a = stand.e && stand.e.ansicht === 'fall' ? { pipeline_id: stand.e.fall.pipeline_id } : {};
+    Promise.resolve(werkzeug('akquise_pipeline', a)).then(function (r) { var j = ergebnis(r); if (j) zeigen(j); }, function () {});
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-k]'); if (!b) return;
+    var k = KN[+b.getAttribute('data-k')]; if (!k) return;
+    if (k.link) { anfrage('ui/open-link', { url: k.link }).catch(function () { try { window.open(k.link, '_blank', 'noopener'); } catch (e) {} }); return; }
+    b.disabled = true;
+    Promise.resolve(werkzeug(k.name, k.arguments || {})).then(function (r) {
+      b.disabled = false;
+      var j = ergebnis(r) || {};
+      if (j.bestaetigung_noetig && j.naechster_aufruf) {
+        dialog(j.frage || 'Soll das so ausgeführt werden?', function () {
+          return Promise.resolve(werkzeug(j.naechster_aufruf.name, j.naechster_aufruf.arguments)).then(function (r2) { var x = ergebnis(r2) || {}; return x.hinweis || (x.ok ? 'Gespeichert.' : 'Nicht ausgeführt.'); });
+        });
+      } else if (j.art === 'quickcheck' || j.art === 'pipeline') { if (j.art === 'pipeline') zeigen(j); else nachricht('Zeig mir den Quick-Check zu diesem Akquise-Fall.').catch(function () {}); }
+      else if (j.hinweis) dialog(j.hinweis, function () { return 'OK'; });
+    }, function () { b.disabled = false; nachricht('Akquise-Fall: ' + k.wort + ' (' + JSON.stringify(k.arguments || {}) + ')').catch(function () {}); });
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie quickcheck.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok !== undefined) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Akquise-Pipeline', version: '6150' }, clientInfo: { name: 'DealPilot Akquise-Pipeline', version: '6150' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__pipeZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
