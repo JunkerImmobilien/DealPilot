@@ -325,15 +325,19 @@
     if (rest) [].slice.call(rest.children).forEach(function (c) { ber.appendChild(c); });
     /* dc-kompakt-1 · sichtbar bleibt alles bis einschließlich Baujahr: Baujahr ist hier PFLICHT (eigennutzer-kern.js
        rechne(): Kaufpreis, Wohnfläche, Baujahr), deshalb nicht im zugeklappten Bereich. Ab der Objektart (Vorgabe
-       Einfamilienhaus) liegt alles unter „Erweiterte Angaben“: Objekt (Objektart und Zustand des Hauses), Finanzierung, Bericht. */
-    var fArt = feld('egArt');
-    if (fArt) { fArt.classList.remove('eg-breit'); zus.insertBefore(fArt, zus.firstChild); fArt.classList.add('eg-breit'); }
+       Einfamilienhaus) liegt alles unter „Erweiterte Angaben“: Objekt (Objektart, Keller, Geschosse, Dach), Finanzierung,
+       Zustand (Ausstattung, Zustand, Heizung, Energieklasse), Bericht. Zwei Hausreiter statt einem, sonst wäre der
+       Objekt-Reiter mit acht Feldern der höchste (gemessen 418 px) und bestimmte die Höhe aufgeklappt. */
+    var obj = el('div', 'eg-felder'), fArt = feld('egArt');
+    if (fArt) obj.appendChild(fArt);
+    ['egKeller', 'egGeschosse', 'egDach'].forEach(function (id) { var f = feld(id); if (f) obj.appendChild(f); });
     var pfl = el('div', 'rt-feld rt-pflicht');
     pfl.appendChild(el('p', 'rt-hinweis', 'Pflicht sind PLZ, Kaufpreis, Wohnfläche und Baujahr. Alles Weitere ist optional.'));
     pfl.appendChild(adr); pfl.appendChild(grund);
     var R = reiter(vorne, start, [
-      { titel: 'Objekt', hinweis: 'Genauer mit Objektart und Zustand des Hauses.', knoten: [zus] },
+      { titel: 'Objekt', hinweis: 'Vorbelegt mit einem typischen Einfamilienhaus. Ändern, wenn es anders ist.', knoten: [obj] },
       { titel: 'Finanzierung', hinweis: 'Ohne Angabe rechnen wir mit 80 % Finanzierung und dem indikativen Zins.', knoten: [fin] },
+      { titel: 'Zustand', optional: true, knoten: [zus] },
       { titel: 'Bericht', optional: true, knoten: [ber] }
     ], 'Eingaben Haus-Check');
     R.box.parentNode.insertBefore(pfl, R.box);
@@ -341,8 +345,8 @@
     /* haus-check-kauf.js öffnet für Straße und Grundstück $('egMehr').open = true: das zeigt jetzt den Reiter Bericht
        (dc-kompakt-1: und klappt die erweiterten Angaben auf) */
     mehr.parentNode.removeChild(mehr);
-    var anker = R.felder[2]; anker.id = 'egMehr';
-    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden && ERW.offen(); }, set: function (v) { if (v) { ERW.setze(true); R.zeige(2, false); } } }); } catch (x) {}
+    var anker = R.felder[3]; anker.id = 'egMehr';
+    try { Object.defineProperty(anker, 'open', { configurable: true, get: function () { return !anker.hidden && ERW.offen(); }, set: function (v) { if (v) { ERW.setze(true); R.zeige(3, false); } } }); } catch (x) {}
     /* Erbbaurecht blendet zwei Felder ein und aus: danach neu messen */
     var erb = $('egErb'); if (erb) erb.addEventListener('change', function () { setTimeout(R.messen, 30); });
     /* landing-reiter-2b · PLZ ist Pflicht und steht nicht mehr als Beispielwert im Feld: ohne PLZ wird nicht geprüft,
