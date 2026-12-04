@@ -713,6 +713,7 @@
       A_ + '.atl-k{opacity:1;transform:none;animation-name:atl-pop2;animation-fill-mode:both}',
       A_ + '.atl-sp{opacity:1;animation-name:atl-sp2;animation-fill-mode:both}',
       A_ + '.atl-schritte li{opacity:1;transform:none;animation-name:atl-rein2;animation-fill-mode:both}',
+      '@keyframes atl-zieh2{from{stroke-dashoffset:1}}', A_ + '.kt path.l{stroke-dashoffset:0;animation-name:atl-zieh2;animation-fill-mode:both}',
       A_ + '.atl-netz{background:#fff;border-color:#E9E1D0;box-shadow:0 1px 3px rgba(5,5,5,.04)}',
       A_ + '.atl-sp{color:' + GD + ';border-bottom-color:#E5DECF}',
       A_ + '.atl-k{background:#fff;border-color:#E5DECF;box-shadow:0 1px 2px rgba(0,0,0,.05)}',
