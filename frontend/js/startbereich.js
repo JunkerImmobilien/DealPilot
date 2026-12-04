@@ -17,7 +17,12 @@
      Quick Boarding           → sbActionsAction('quickcheck')
      Bestand                  → sbActionsAction('cockpit') mit Bestand, sonst sbActionsAction('view-all')
      Partner-Cockpit          → sbActionsAction('partner-cockpit'), nur wenn der Menüeintrag frei ist (.dp-frei)
+     Zweiter Bereich „Verbinden und lernen“ (start-verbinden-1), kleinere Kacheln:
      Videothek                → dealpilot.immo/videothek.html (eigener Tab)
+     Mit Claude verbinden     → DpMcpApps.anleitung() (mcp-apps.js), nur mit Vorschau 'mcp' (DpVorschau.frei)
+     Verbindungen             → Fenster mit dem Stand je Integration (nur lesende GETs der vorhandenen Karten) und dem
+                                Sprung in die vorhandene Einstellungs-Karte über sprung.js (dp_sprung, DpSprung.ausfuehren)
+     Hilfe                    → DealPilotHilfe.oeffne() bzw. showHelp()
      Zuletzt bearbeitet       → loadSaved(key) der Karten in der Seitenleiste (storage.js), nach data-updated
    Farben über die Whitelabel-Tokens, Gold nur als Akzent. Das Fenster nach dem Dateiwählen schließt nur per × oder Esc. */
 (function () {
@@ -60,9 +65,20 @@
     + '#dp-start .dps-z i{font:600 10px "JetBrains Mono",monospace;font-style:normal;letter-spacing:.06em;color:#7A7266}'
     + '#dp-start .dps-fuss{margin:22px 0 0;font-size:12.5px;color:#7A7266}'
     + '#dp-start .dps-fuss button{border:0;background:transparent;padding:0;font:inherit;color:#050505;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer}'
+    /* start-verbinden-1 · zweiter Bereich: kleinere Kacheln, vier in einer Reihe, am Handy zwei */
+    + '#dp-start .dps-raster2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}'
+    + '#dp-start .dps-k2{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #EFE9DC;border-radius:12px;background:#FDFCFA;padding:11px 12px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s,background .15s}'
+    + '#dp-start .dps-k2:hover,#dp-start .dps-k2:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);background:#fff;box-shadow:0 6px 16px rgba(5,5,5,.06);outline:none}'
+    + '#dp-start .dps-k2 .dps-ic{flex:0 0 30px;height:30px;border-radius:8px;background:#F4EFE4;color:#2A2727}'
+    + '#dp-start .dps-k2 .dps-ic svg{width:16px;height:16px}'
+    + '#dp-start .dps-k2 b{display:block;font:600 13px Inter,system-ui,sans-serif;color:#050505;margin:0 0 1px}'
+    + '#dp-start .dps-k2 small{display:block;font-size:11.5px;line-height:1.35;color:#6B6356}'
+    + '#dp-start .dps-k2 .neu{display:inline-block;margin-left:6px;font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:#5a4a14;background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,#fff);border-radius:999px;padding:1px 6px;vertical-align:1px}'
+    + '#dp-start .dps-k2[hidden]{display:none}'
     + '@media (max-width:640px){#dp-start{padding:16px 12px 30px}#dp-start h2{font-size:23px}#dp-start .dps-drop{padding:22px 14px}'
-    + '#dp-start .dps-raster{grid-template-columns:1fr 1fr;gap:10px}#dp-start .dps-k{flex-direction:column;gap:8px;padding:12px}#dp-start .dps-k small{font-size:11.5px}}'
-    + '@media (max-width:360px){#dp-start .dps-raster{grid-template-columns:1fr}}';
+    + '#dp-start .dps-raster{grid-template-columns:1fr 1fr;gap:10px}#dp-start .dps-k{flex-direction:column;gap:8px;padding:12px}#dp-start .dps-k small{font-size:11.5px}'
+    + '#dp-start .dps-raster2{grid-template-columns:1fr 1fr;gap:8px}#dp-start .dps-k2{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}#dp-start .dps-k2 small{font-size:11px}}'
+    + '@media (max-width:360px){#dp-start .dps-raster,#dp-start .dps-raster2{grid-template-columns:1fr}}';
 
   var IC = {
     neu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -70,6 +86,9 @@
     bestand: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>',
     partner: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.7 2.6 2.4 3 5.2"/></svg>',
     video: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
+    claude: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
+    verb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>',
+    hilfe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     hoch: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'
   };
 
@@ -95,12 +114,21 @@
     return '<button type="button" class="dps-k" ' + attr + '><span class="dps-ic">' + IC[ic] + '</span><span><b>' + esc(titel) + '</b><small>' + esc(text) + '</small></span></button>';
   }
 
+  function karte2(ic, titel, text, attr, neu) {
+    return '<button type="button" class="dps-k2" ' + attr + '><span class="dps-ic">' + IC[ic] + '</span><span><b>' + esc(titel) + (neu ? '<span class="neu">' + esc(neu) + '</span>' : '') + '</b><small>' + esc(text) + '</small></span></button>';
+  }
+
   function html() {
     var k = karte('neu', 'Neues Objekt', 'Zum Vermieten oder selbst nutzen, dann Daten aufnehmen.', 'data-dps="neu"')
       + karte('qb', 'Quick Boarding', 'Sechs Zahlen, Urteil in 30 Sekunden.', 'data-dps="qb"')
       + (hatObjekte() ? karte('bestand', hatBestand() ? 'Mein Bestand' : 'Alle Objekte', hatBestand() ? 'Portfolio-Cockpit mit Cashflow und Darlehen.' : 'Lage, Rendite und DSCR nebeneinander.', 'data-dps="bestand"') : '')
-      + (istPartner() ? karte('partner', 'Partner-Cockpit', 'Kunden, Objekte senden und Anmerkungen.', 'data-dps="partner"') : '')
-      + karte('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"');
+      + (istPartner() ? karte('partner', 'Partner-Cockpit', 'Kunden, Objekte senden und Anmerkungen.', 'data-dps="partner"') : '');
+    /* start-verbinden-1 · Marcel 04.12.2026: „darunter solche Sachen wie Videothek, Verbindungen, Konnektoren mit den
+       Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
+    var k2 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
+      + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden', 'Vorschau')
+      + karte2('verb', 'Verbindungen', 'Makler-Hub, ViVi, Telegram, ImmoMetrica und API mit Stand.', 'data-dps="verbindungen"')
+      + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
     return '<div class="dps-in">'
       + '<div class="dps-eye">Pre-Flight · Start</div>'
@@ -115,6 +143,7 @@
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
       + '<div class="dps-status" id="dps-status" aria-live="polite"></div></div>'
       + '<div class="dps-titel2">Oder direkt</div><div class="dps-raster">' + k + '</div>'
+      + '<div class="dps-titel2">Verbinden und lernen</div><div class="dps-raster2">' + k2 + '</div>'
       + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
           return '<button type="button" class="dps-z" data-dps-key="' + esc(o.key) + '"><span>' + esc(o.text) + '</span>' + (o.seq ? '<i>' + esc(o.seq) + '</i>' : '') + '</button>';
         }).join('') + '</div>' : '')
@@ -302,6 +331,148 @@
   }
 
   /* Dateien in das Einlese-Fenster legen, sobald es offen ist (dasselbe Feld #oabi-input wie beim Wählen dort) */
+  /* start-verbinden-1 · Fenster „Verbindungen“: je Integration der Stand aus den GETs, die die vorhandenen
+     Einstellungs-Karten selbst lesen (nichts Neues im Backend, nichts geschrieben), und ein Knopf, der über sprung.js
+     genau dorthin springt, wo DealPilot für Claude (services/mcp/integrationen.js) auch hinzeigt:
+       Claude       /mcp-zugaenge          Anleitung (mcp-apps.js), nur mit Vorschau 'mcp'
+       Makler-Hub   /hub/status            Paket mit Hub: Hub-Seite (dort „Mit DealPilot anmelden“), sonst Einstellungen › Paket
+       ViVi         /vivi/verbindung       Einstellungen › Konto › pk-vivi-host (ab Investor, sonst 403)
+       Telegram     /telegram/status       Einstellungen › Konto › dp-telegram-host
+       ImmoMetrica  /immometrica/credentials  Einstellungen › Konto › anbieter-host
+       API          /api-keys/             Einstellungen › Konto › dp-apikey-host (Plan-Merkmal api_access, sonst 403)
+     Zugangsdaten gibt es hier nie, auch keine Endziffern. Schließen nur per ×, Esc oder „Fertig“. */
+  var HUB_SEITE = 'https://makler-hub.junker-immobilien.io/';
+  var VERB_CSS = '.dpsv-zeile{display:flex;align-items:center;gap:12px;border:1.5px solid #E5DECF;border-radius:12px;background:#fff;padding:11px 12px;margin:0 0 8px}'
+    + '.dpsv-zeile[hidden]{display:none}'
+    + '.dpsv-zeile .ic{flex:0 0 34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#F4EFE4;color:#2A2727}'
+    + '.dpsv-zeile .ic svg{width:17px;height:17px}'
+    + '.dpsv-zeile .mitte{flex:1;min-width:0}'
+    + '.dpsv-zeile b{display:block;font:600 14px "Space Grotesk",Inter,system-ui,sans-serif;color:#1d1b1b}'
+    + '.dpsv-zeile small{display:block;font-size:12px;line-height:1.4;color:#6B6356}'
+    + '.dpsv-pille{display:inline-flex;align-items:center;gap:5px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;margin-top:4px;background:#F1ECE1;color:#6B6356}'
+    + '.dpsv-pille::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}'
+    + '.dpsv-pille.ok{background:rgba(63,165,108,.12);color:#2E7D52}'
+    + '.dpsv-pille.paket{background:#F6F3EC;color:#8A8276}'
+    + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
+    + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
+    + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
+    + '.dpsv-satz{margin:0 0 12px;font-size:13px;line-height:1.5;color:#4A443B}'
+    + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}}';
+  var VERB_IC = {
+    claude: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
+    hub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+    vivi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 13h6M9 17h6"/></svg>',
+    telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 7-5"/></svg>',
+    immometrica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+    api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M16 6l3 3"/></svg>'
+  };
+  function verbZeile(id, titel, satz) {
+    return '<div class="dpsv-zeile" data-v="' + id + '"><span class="ic" aria-hidden="true">' + VERB_IC[id] + '</span>'
+      + '<span class="mitte"><b>' + esc(titel) + '</b><small>' + esc(satz) + '</small><span class="dpsv-pille" data-pille>Wird geprüft …</span></span>'
+      + '<button type="button" class="dpsv-knopf leise" data-knopf>Öffnen</button></div>';
+  }
+  function zuEinstellungen(tab, feld) {
+    try {
+      var s = { zu: 'einstellungen', tab: tab }; if (feld) s.feld = feld;
+      sessionStorage.setItem('dp_sprung', JSON.stringify(s));
+      if (window.DpSprung && DpSprung.ausfuehren) { DpSprung.ausfuehren(); return; }
+    } catch (e) {}
+    if (typeof window.showSettings === 'function') window.showSettings(tab);
+  }
+  function verbindungen() {
+    var alt = el('dpsv'); if (alt) alt.remove();
+    wahlCss();
+    if (!el('dpsv-css')) { var st = document.createElement('style'); st.id = 'dpsv-css'; st.textContent = VERB_CSS; document.head.appendChild(st); }
+    var ov = document.createElement('div');
+    ov.id = 'dpsv'; ov.className = 'dpsw-ov';
+    ov.innerHTML = '<div class="dpsw-k" role="dialog" aria-modal="true" aria-labelledby="dpsv-t">'
+      + '<div class="dpsw-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDUNGEN</span>'
+      + '<button type="button" class="dpsw-x" data-zu aria-label="Schließen">' + WAHL_IC.x + '</button></div>'
+      + '<div class="dpsw-hero"><div class="dpsw-kick">Konnektoren</div><h3 id="dpsv-t">Verbindungen</h3>'
+      + '<p class="dpsw-dateien" style="white-space:normal">Was mit deinem Konto verbunden ist und wo du es einrichtest.</p></div>'
+      + '<div class="dpsw-body">'
+      + '<p class="dpsv-satz">Zugangsdaten trägst du nur in DealPilot ein, sie werden verschlüsselt gespeichert und nirgends angezeigt.</p>'
+      + verbZeile('claude', 'Claude', 'DealPilot im Chat mit Claude, am Rechner und auf dem Handy.')
+      + verbZeile('hub', 'Makler-Hub', 'Termine, Aufgaben und Mails, verknüpft mit deinem DealPilot-Konto.')
+      + verbZeile('vivi', 'ViVi', 'Objektverwaltung: Objekte, Mieten und Darlehen abgleichen.')
+      + verbZeile('telegram', 'Telegram-Bot', 'Fragen und Quick-Checks unterwegs per Nachricht.')
+      + verbZeile('immometrica', 'ImmoMetrica', 'Inserate aus Favoriten und Suchaufträgen übernehmen.')
+      + verbZeile('api', 'API-Schlüssel', 'Eigene Anbindungen und Flow-Linien.')
+      + '</div>'
+      + '<div class="dpsw-fuss"><span class="dpsw-stand">Ein Klick öffnet die Stelle in den Einstellungen.</span><button type="button" class="dpsw-los" data-zu>Fertig</button></div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    var ziele = {};
+    function setze(id, stand, text, knopf, ziel) {
+      var z = ov.querySelector('[data-v="' + id + '"]'); if (!z) return;
+      var p = z.querySelector('[data-pille]'), b = z.querySelector('[data-knopf]');
+      p.className = 'dpsv-pille' + (stand === 'ok' ? ' ok' : stand === 'paket' ? ' paket' : '');
+      p.textContent = text;
+      b.textContent = knopf; b.classList.toggle('leise', stand === 'ok' || stand === 'paket');
+      ziele[id] = ziel;
+    }
+    function status(e) { return e && (e.status || (/\b403\b/.test(String(e.message || '')) ? 403 : 0)); }
+    function abruf(pfad) { return window.Auth && Auth.apiCall ? Auth.apiCall(pfad, {}) : Promise.reject(new Error('Auth fehlt')); }
+    var konto = function (feld) { return { art: 'einst', tab: 'account', feld: feld }; };
+    var paketZiel = { art: 'einst', tab: 'plan' };
+
+    /* Claude: nur mit Vorschau 'mcp' */
+    var cz = ov.querySelector('[data-v="claude"]');
+    if (cz) cz.hidden = true;
+    if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) {
+      if (!f || !window.DpMcpApps || !cz) return;
+      cz.hidden = false;
+      abruf('/mcp-zugaenge').then(function (r) {
+        var n = ((r && r.zugaenge) || []).length;
+        setze('claude', n ? 'ok' : 'offen', n ? (n === 1 ? 'Verbunden' : n + ' Verbindungen') : 'Nicht verbunden', n ? 'Verwalten' : 'Einrichten', { art: 'claude' });
+      }).catch(function () { setze('claude', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'claude' }); });
+    });
+    abruf('/hub/status').then(function (r) {
+      var imPaket = !!(r && r.paket && r.paket.makler_hub);
+      if (r && r.verbunden) setze('hub', 'ok', 'Verknüpft', 'Hub öffnen', { art: 'url', url: HUB_SEITE });
+      else if (imPaket) setze('hub', 'offen', 'Nicht verknüpft', 'Im Hub anmelden', { art: 'url', url: HUB_SEITE });
+      else setze('hub', 'paket', 'Nicht in deinem Paket', 'Paket ansehen', paketZiel);
+    }).catch(function () { setze('hub', 'offen', 'Stand nicht lesbar', 'Paket ansehen', paketZiel); });
+    abruf('/vivi/verbindung').then(function (r) {
+      var ja = !!(r && r.vivi && r.vivi.exists);
+      setze('vivi', ja ? 'ok' : 'offen', ja ? 'Verbunden' : 'Nicht verbunden', ja ? 'Verwalten' : 'Einrichten', konto('pk-vivi-host'));
+    }).catch(function (e) {
+      if (status(e) === 403) setze('vivi', 'paket', 'Ab Investor', 'Paket ansehen', paketZiel);
+      else setze('vivi', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('pk-vivi-host'));
+    });
+    abruf('/telegram/status').then(function (r) {
+      var ja = !!(r && r.verbunden), bot = !!(r && r.bot_bereit);
+      setze('telegram', ja ? 'ok' : 'offen', ja ? 'Verbunden' : bot ? 'Bot da, Chat nicht verbunden' : 'Nicht eingerichtet', ja ? 'Verwalten' : 'Einrichten', konto('dp-telegram-host'));
+    }).catch(function () { setze('telegram', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('dp-telegram-host')); });
+    abruf('/immometrica/credentials').then(function (r) {
+      var ja = !!(r && r.immometrica && r.immometrica.exists);
+      setze('immometrica', ja ? 'ok' : 'offen', ja ? 'Token hinterlegt' : 'Kein Token', ja ? 'Verwalten' : 'Einrichten', konto('anbieter-host'));
+    }).catch(function () { setze('immometrica', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('anbieter-host')); });
+    abruf('/api-keys/').then(function (r) {
+      var jetzt = Date.now();
+      var n = ((r && r.keys) || []).filter(function (k) { return !k.revoked_at && (!k.expires_at || new Date(k.expires_at).getTime() > jetzt); }).length;
+      setze('api', n ? 'ok' : 'offen', n ? (n === 1 ? '1 aktiver Schlüssel' : n + ' aktive Schlüssel') : 'Kein Schlüssel', n ? 'Verwalten' : 'Einrichten', konto('dp-apikey-host'));
+    }).catch(function (e) {
+      if (status(e) === 403) setze('api', 'paket', 'Nicht in deinem Paket', 'Paket ansehen', paketZiel);
+      else setze('api', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('dp-apikey-host'));
+    });
+
+    function escTaste(e) { if (e.key === 'Escape' && el('dpsv') === ov) { e.stopPropagation(); zu(); } }
+    function zu() { ov.remove(); document.removeEventListener('keydown', escTaste, true); }
+    document.addEventListener('keydown', escTaste, true);
+    ov.addEventListener('click', function (e) {
+      if (e.target.closest('[data-zu]')) { zu(); return; }
+      var b = e.target.closest('[data-knopf]'); if (!b) return;
+      var id = b.closest('[data-v]').getAttribute('data-v'), z = ziele[id];
+      if (!z) return;   /* Stand noch nicht da */
+      if (z.art === 'url') { window.open(z.url, '_blank', 'noopener'); return; }
+      zu();
+      if (z.art === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      zeigen(false);
+      zuEinstellungen(z.tab, z.feld);
+    });
+  }
+
   function inImport(dateien) {
     var t0 = Date.now();
     (function warte() {
@@ -376,6 +547,9 @@
       var b = e.target.closest ? e.target.closest('[data-dps]') : null; if (!b) return;
       var w = b.getAttribute('data-dps');
       if (w === 'video') { window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
+      if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (w === 'verbindungen') { verbindungen(); return; }
+      if (w === 'hilfe') { if (typeof window.showHelp === 'function') window.showHelp(); return; }
       zeigen(false);
       if (w === 'neu') { if (typeof window.setMainView === 'function') window.setMainView('single'); aktion('new'); }
       else if (w === 'qb') aktion('quickcheck');
@@ -406,6 +580,7 @@
          marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
       try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
       box.innerHTML = html(); verdrahten(box);
+      if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { var c = box.querySelector('[data-dps="claude"]'); if (c && f && window.DpMcpApps) c.hidden = false; });
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -465,5 +640,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'start-wahl-1a', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'start-verbinden-1', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();

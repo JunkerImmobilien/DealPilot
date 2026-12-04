@@ -215,6 +215,9 @@ const proben = [
   ['storage.js ohne DpVorschau.frei(eigennutzer) (v5380p2)', 'frontend/js/storage.js', (t) => t.split("DpVorschau.frei('eigennutzer')").join('DpVorschau.x()')],
   ['storage.js ohne DpVorschau.frei(karten_loeschen) (v5380p2)', 'frontend/js/storage.js', (t) => t.split("DpVorschau.frei('karten_loeschen')").join('DpVorschau.x()')],
   ['nutzung-anlegen.js ohne DpVorschau.frei(eigennutzer) (v5420e5, Frage Vermieten/Selbst nutzen beim Anlegen)', 'frontend/js/nutzung-anlegen.js', (t) => t.split("DpVorschau.frei('eigennutzer')").join('DpVorschau.x()')],
+  /* start-verbinden-1 · Startseite (Kachel Mit Claude verbinden, Fenster Verbindungen) und Fenster der Anleitung (mcp-apps.js) */
+  ['startbereich.js ohne DpVorschau.frei(mcp) (start-verbinden-1)', 'frontend/js/startbereich.js', (t) => t.split("DpVorschau.frei('mcp')").join('DpVorschau.x()')],
+  ['mcp-apps.js ohne DpVorschau.frei(mcp) (start-verbinden-1, Anleitung)', 'frontend/js/mcp-apps.js', (t) => t.split("DpVorschau.frei('mcp')").join('DpVorschau.x()')],
   ['index.html ohne Grundregel im <head>', 'frontend/index.html', (t) => t.replace(/<style id="dp-vorschau-grund">[^<]*<\/style>/, '')],
   ['neue Datei ruft /gutachterpartner ohne Sperre', 'frontend/js/__neu__.js', () => "Auth.apiCall('/gutachterpartner/status');"],
   ['neue Routendatei nutzt evalionClient ohne Sperre', 'backend/src/routes/__neu__.js', () => "const ev = require('../services/evalionClient'); router.get('/x', f);"]
