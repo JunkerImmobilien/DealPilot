@@ -11,6 +11,7 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const { pool, query, transaction } = require('./pool');
 const config = require('../config');
+const { adresseMaskieren } = require('../utils/adresseMaskieren');   /* v6180 */
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', '..', 'migrations');
 
@@ -115,7 +116,8 @@ async function main() {
   const isReset = process.argv.includes('--reset');
 
   console.log('═══ Junker Backend Migration ═══');
-  console.log(`  Database: ${config.db.connectionString || `${config.db.host}:${config.db.port}/${config.db.database}`}`);
+  /* v6180 · nie das Passwort ins Protokoll (DATABASE_URL), nur postgres://user:***@host/db */
+  console.log('  Database: ' + (config.db.connectionString ? adresseMaskieren(config.db.connectionString) : config.db.host + ':' + config.db.port + '/' + config.db.database));
 
   try {
     if (isReset) {
