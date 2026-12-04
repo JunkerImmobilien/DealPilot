@@ -329,6 +329,8 @@ async function objekt_steckbrief(ctx, a) {
   }
   const gb = gesamtbewertung(sb, pilotOk ? pilot : null, todos);
   if (gb && imBestand) gb.pilot_empfehlung = null;
+  /* v6050a · auch eine gespeicherte Empfehlung der Pilot-Analyse, die eine Kaufentscheidung ist („Kaufen“, „Verhandeln“), entfällt im Bestand */
+  if (gb && imBestand && gb.empfehlung && /kauf|verhandel/i.test(gb.empfehlung.text)) gb.empfehlung = null;
   if (gb && imBestand) gb.bestand = { ist_miete_monat: nkm, soll_miete_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
     zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null, soll_ist: sollIst };
   return {
