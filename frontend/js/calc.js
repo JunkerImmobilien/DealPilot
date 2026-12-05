@@ -122,7 +122,7 @@ function _dpBasisScoreBand(box) {
   var st = (window.ScoreTier && ScoreTier.stufe) ? ScoreTier.stufe(score) : null;
   var wort = st ? st.wort : (r.label || '');
   var tier = score >= 70 ? 'green' : score >= 50 ? 'gold' : 'red';
-  var fill = tier === 'green' ? '#5ed992' : tier === 'gold' ? '#E8C964' : '#B8625C';
+  var fill = tier === 'green' ? '#5ed992' : tier === 'gold' ? 'var(--wl-e8c964, #E8C964)' : '#B8625C';
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
   var teile = (r.breakdown || []).map(function (c) {
     if (c.score == null) return '<div class="sc-teil" title="' + esc(c.label + ': ' + (c.entfaellt || 'entfällt')) + '"><span class="sc-teil-n">' + esc(c.label) + '</span><span class="sc-teil-v">–</span></div>';
