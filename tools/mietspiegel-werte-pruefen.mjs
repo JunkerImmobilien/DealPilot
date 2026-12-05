@@ -27,7 +27,7 @@ const NUR = arg('nur'); const LEISE = process.argv.includes('--leise');
 const verz = JSON.parse(fs.readFileSync(path.join(MS, 'verzeichnis.json'), 'utf8'));
 const jeAgs = new Map((verz.saetze || []).map(s => [s.ags, s]));
 
-const fehler = []; const warn = []; let dateien = 0, beispiele = 0, zellenZahl = 0;
+const fehler = []; const warn = []; let dateien = 0, beispiele = 0, zellenZahl = 0, spannenmitteDateien = 0;
 const F = (d, t) => fehler.push(d + ': ' + t);
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 /* v5080 · Grenze 1,5–40 €/m² (vorher 3–30): Darmstadt führt belegte Werte über 30 €, Velbert unter 3 €. Zwischen 1,5–3 und
@@ -169,7 +169,21 @@ for (const f of liste) {
       const ist = r[k], soll = p.erwartet[k];
       if (ist === null || Math.abs(ist - soll) > 0.0101) F(d, wo + ': ' + k + ' erwartet ' + soll + ', gerechnet ' + ist + ' — ' + (r.rechnung || r.hinweise.join('; ')));
     }
+    /* MS4 · Marcel 05.12.2026: Mitte der Spanne steht im Ergebnis */
+    if (w.mittel_herkunft === 'spannenmitte' && r.mittel !== null) {
+      if (r.mittel_herkunft !== 'spannenmitte' || !/Mitte der Spanne laut Mietspiegel/.test(r.rechnung || '') || !(r.hinweise || []).some(h => /Mitte der Spanne laut Mietspiegel/.test(h)))
+        F(d, wo + ': Ergebnis weist die Mitte der Spanne nicht aus (mittel_herkunft, Rechnung, Hinweis)');
+    }
+    if (w.mittel_herkunft !== 'spannenmitte' && r.mittel_herkunft) F(d, wo + ': mittel_herkunft im Ergebnis ohne Feld in der Datei');
   });
+  /* MS4 · mittel_herkunft 'spannenmitte': nur Tabellen mit Spanne, und JEDE Zelle trägt die Mitte (kaufmännisch oder abgeschnitten, ±0,005) */
+  if (w.mittel_herkunft !== undefined) {
+    if (w.mittel_herkunft !== 'spannenmitte') F(d, 'mittel_herkunft „' + w.mittel_herkunft + '“ unbekannt (nur spannenmitte)');
+    else if (w.form !== 'tabelle' || (w.tabelle && w.tabelle.spanne)) F(d, 'mittel_herkunft spannenmitte nur bei form tabelle mit Spannen je Zelle');
+    else for (const [i, z] of ((w.tabelle || {}).zellen || []).entries())
+      if (!(isNum(z.unten) && isNum(z.oben) && isNum(z.mittel) && Math.abs((z.unten + z.oben) / 2 - z.mittel) <= 0.0051)) { F(d, 'Zelle ' + i + ': mittel ' + z.mittel + ' ist nicht die Mitte von ' + z.unten + ' und ' + z.oben); break; }
+    spannenmitteDateien++;
+  }
 }
 
 /* v5080 · Häuser: jede Datei mit Feld haus hat eine bekannte Regel, ein Zuschlags-Merkmal, das die Datei auch führt,
@@ -223,7 +237,7 @@ for (const f of liste) {
 }
 
 if (!LEISE) {
-  console.log('Mietspiegel-Werte: ' + dateien + ' Dateien, ' + zellenZahl + ' Tabellenfelder/Basiswerte, ' + beispiele + ' Prüfbeispiele');
+  console.log('Mietspiegel-Werte: ' + dateien + ' Dateien, ' + zellenZahl + ' Tabellenfelder/Basiswerte, ' + beispiele + ' Prüfbeispiele, ' + spannenmitteDateien + ' mit Mittelwert = Mitte der Spanne (MS4)');
   for (const w of warn.slice(0, 15)) console.log('  gelb  ' + w);
   if (warn.length > 15) console.log('  … ' + (warn.length - 15) + ' weitere Hinweise');
 }

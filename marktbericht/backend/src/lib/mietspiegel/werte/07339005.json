@@ -17,6 +17,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel (§ 558c, Haus und Grund Bingen, Mieterschutzverein Mainz, Stadtverwaltung; Deckblatt S. 2). Spannen von/bis, „mittel“ = Mitte der Spanne (DealPilot-Rechnung). Gruppen nach Bezugsfertigkeit: I bis 1970, II ab 1970 bis 1990, IV ab 1990 bis 2015, V ab 2015; die Grenzjahre stehen im Dokument doppelt, DealPilot ordnet sie der älteren Gruppe zu. Gruppe III gilt für umfassend renovierten Altbau (Renovierung ab 1990) und ist hier als Ausstattung „renovierter_altbau“ der Gruppe I abgelegt. Gruppe I unterscheidet keine Lage; II bis V „einfach und mittel“ gegen „gut“. Wohnlagen ohne Karte oder Straßenliste (Deckblatt S. 3–4), ohne Angabe mittlere Lage. Wohnflächenklassen bis 60, 60–80, über 80 qm (Gruppe V „bis 80“).",
  "tabelle": {
   "achsen": {

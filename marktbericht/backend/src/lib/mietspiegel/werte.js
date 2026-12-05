@@ -642,6 +642,13 @@ export function mietspiegelWerteFuer(werte, objekt) {
   else if (w.form === 'formel') r = formelRechnen(w, o, bj, wflOk, n, hinweise);
   else if (w.form === 'punkte') r = leer(['Punkte-Mietspiegel, DealPilot rechnet ihn noch nicht. Werte im Dokument der Stadt ablesen']);
   else r = leer(['Form des Mietspiegels unbekannt']);
+  /* MS4 · Marcel 05.12.2026 („2 ja“): nennt der Mietspiegel nur Spannen ohne Mittelwert, ist „mittel“ die Mitte der Spanne
+     (DealPilot-Rechnung). Das steht im Ergebnis selbst, nicht nur in der Arbeitsnotiz: Feld mittel_herkunft, Hinweis, Rechnung. */
+  if (w.mittel_herkunft === 'spannenmitte' && r && r.mittel !== null && r.mittel !== undefined) {
+    r.mittel_herkunft = 'spannenmitte';
+    r.hinweise = (r.hinweise || []).concat('Mittelwert = Mitte der Spanne laut Mietspiegel, das Dokument nennt nur die Spanne');
+    if (r.rechnung) r.rechnung += ' · Mittelwert = Mitte der Spanne laut Mietspiegel';
+  }
   /* w.hinweis ist die Arbeitsnotiz der Ernte (Ablesung, Besonderheiten) - eigenes Feld, nicht in die Kundenhinweise */
   return Object.assign(kopf, r, { seite: r.seite || (w.quelle && w.quelle.seite) || null, hinweis_quelle: w.hinweis || null });
 }

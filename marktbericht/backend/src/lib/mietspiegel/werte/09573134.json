@@ -19,6 +19,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel, ausdrücklich „keinen qualifizierten Mietspiegel gemäß § 558 d BGB“ (S. 4). Tabelle (S. 2, am Druckbild gelesen) nach Baujahr × Grundausstattung × Wohnungsqualität × Haustyp, ohne Wohnflächenklassen; nur von/bis, „mittel“ = Mitte der Spanne (das Dokument sagt: „Grundsätzlich ist aus den jeweiligen Preisspannen der mittlere Bereich anzusetzen“, S. 4). Die drei Merkmale Haustyp (MFH / Ein- und Zweifamilienhaus mit Präfix efh_), Grundausstattung und Wohnungsqualität sind als EINE Ausstattungsachse kombiniert, ohne Angabe: MFH, Bad und Heizung, mittel. Wohnungsqualität per Punktesystem (S. 3): gut ab 4 Punkten, mittel 0 bis unter 4, einfach unter 0; Plus: hochwertiger Fußboden +1, Isolierverglasung +2, Abstellraum > 1 qm +1, Balkon/Loggia bis 8 qm +1, über 8 qm +2, Aufzug +1, Bad/WC getrennt +1, aufgelockerte Bauweise mit Grünflächen +1 oder Villenviertel +2, Sondermerkmale je +1 (max. 4); Minus: Toilette außerhalb −3, ungünstiger Grundriss −1, Umwelteinflüsse −1, keine Schallschutzfenster an lärmbelasteten Straßen (ab 75 dBA) −1, Einfachverglasung −2, weder Keller noch Boden noch Abstellraum −2, Sondermerkmale je −1 (max. 4). Ortsteile Anwanden, Banderbach, Bronnamberg, Leichendorf, Lind, Weinzierlein, Wintersdorf: 5 % Abschlag (S. 1). Leere Felder („-“) haben keinen Wert. Baujahr 1918 und 1948 stehen in zwei Klassen; DealPilot nimmt die ältere.",
  "tabelle": {
   "achsen": {

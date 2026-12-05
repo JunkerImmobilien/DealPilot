@@ -19,6 +19,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel (§ 558c BGB, S. 1) des Arbeitskreises bei der Rheinischen Immobilienbörse, Stand 2026-11, Gültigkeit nicht genannt. Werte aus der Textschicht, am Druckbild S. 2 verglichen (26.11.2026). Tabelle nur mit Spannen, kein Mittelwert im Dokument: mittel = Mitte der Spanne (DealPilot-Rechnung). Achsen: Baualtersgruppe (bezugsfertig) × Wohnungsgröße × Wohnlage (mittel/gut) × Ausstattung A (mit Heizung, Bad/WC, Standard) / B (besondere Ausstattung, mehrere Merkmale nötig, S. 1 Nr. 3). Ausstattung B fehlt für bis 1960 (kein Wert). Einfache Wohnlagen und Randlagen sowie Wohnungen ohne Heizung/Bad: „Abschläge um 10 % … können angemessen sein“ (S. 1) — Kann-Angabe, nicht als Wert übernommen; Lage einfach ergibt keinen Wert. Höhere Mieten bei Appartements und außergewöhnlichen Häusern möglich (S. 1), nicht abgebildet. Modernisierte Wohnungen orientieren sich an Gruppe 1976–1989 bzw. 1990–2004, umfassend sanierte nach Jahr der Sanierung (S. 1 Nr. 4) — die Rechnung nimmt das übergebene Baujahr. Größen außerhalb 30–110 m²: kein Wert.",
  "tabelle": {
   "achsen": {

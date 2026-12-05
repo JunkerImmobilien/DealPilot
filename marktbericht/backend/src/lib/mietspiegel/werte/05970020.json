@@ -21,6 +21,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Punkte-Mietspiegel Altkreis Siegen (ohne Wittgenstein), gleiches Dokument wie Siegen (05970040), als Tabelle abgebildet: Achse „ausstattung“ = Wohnqualitätsstufe aus dem Punktesystem (einfach 0–9, mittel 10–22, gut 23–35, gehoben 36–48 Punkte, S. 6). Das Dokument rechnet innerhalb der Spanne linear nach Punkten (S. 9); ohne Punkte setzt DealPilot die MITTE DER SPANNE als „mittel“ (keine Dokumentangabe). Ohne Angabe der Stufe gilt „mittel“ — DealPilot-Annahme. Gehoben für Baujahrgruppe 1 und 2 im Dokument „-“ (kein Wert). Baujahrgruppe nach fiktivem Baujahr aus Wertverbesserungen (S. 6–8). Hilchenbach hat KEINEN Gebiets-Faktor 1,00: der Faktor für Hilchenbach - Mitte (0,93, S. 12) ist als immer greifender Abschlag -7 % hinterlegt, die Ortsteile als lage:<ortsteil> mit dem UNTERSCHIED zu Hilchenbach - Mitte in Prozentpunkten (Summe = Ortsteil-Faktor; am Druckbild S. 12 abgelesen, Textschicht dort durcheinander). Das Dokument MULTIPLIZIERT Wohnflächen-Faktor (S. 10) und Gebiets-Faktor; der Kern addiert Prozente — kleine Abweichung, wenn beide greifen (z. B. 1,10 × 0,95 = 1,045 statt 1,05). Appartement-Faktor 1,00 bis 1,25 (S. 10) nicht abgebildet. Unberücksichtigt: voll möblierte Wohnungen, sozialer Wohnungsbau (S. 2). Kein Anwendungsbeispiel für Hilchenbach (Beispiel des Dokuments: Siegen-Eisern).",
  "tabelle": {
   "achsen": {

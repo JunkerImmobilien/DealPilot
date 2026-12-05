@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const L = (p) => import(pathToFileURL(path.join(ROOT, 'marktbericht/backend/src/lib/mietspiegel', p)).href);
 const W = await L('werte.js'), N = await L('naeherung.js');
-const { familie, ZIEL } = await import(pathToFileURL(path.join(ROOT, 'tools/hauszuschlag-ableiten.mjs')).href);
+const { familie, familieDatei, ZIEL } = await import(pathToFileURL(path.join(ROOT, 'tools/hauszuschlag-ableiten.mjs')).href);
 const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); const i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
 const med = (a) => q(a, 0.5);
 const r1 = (x) => Math.round(x * 1000) / 10;
@@ -36,7 +36,7 @@ export function messen(zeilenDatei) {
       const fm = new Map();
       for (const w of W.werteLaden().jeAgs.values()) {
         if (w.freigabe === 'gesperrt' || !w.haus || ['zuschlag', 'oberer_spannenwert'].indexOf(w.haus.regel) < 0) continue;
-        const u = (w.quelle && w.quelle.url) || w.ags, F = familie(u);
+        const u = (w.quelle && w.quelle.url) || w.ags, F = familieDatei(w);   /* MS4 · Vorlage = eine Familie */
         for (const c of cells) {
           const base = W.mietspiegelWerteFuer(w, { baujahr: c.bj, wfl: c.wfl, merkmale: {} });
           if (!(base && base.mittel > 0)) continue;

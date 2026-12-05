@@ -163,7 +163,8 @@ export function vergleichsmieteWohnung(k, wfl) {
       herkunft: (r.dokument || ('Mietspiegel ' + (r.gemeinde || ''))) + (r.seite ? ', S. ' + r.seite : '') + (r.zelle ? ', ' + r.zelle : '')
         + (k.lage_wahl && k.lage_wahl.text ? '. ' + k.lage_wahl.text + (k.lage_wahl.vermerk ? ', ' + k.lage_wahl.vermerk : '') : ''),   /* v5910 */
       lage: k.lage_wahl || null,
-      rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null, haus: r.haus || null, haus_zuschlag_pct: r.haus_zuschlag_pct || null };
+      rechnung: r.rechnung || null, hinweise: r.hinweise || [], url: r.url || null, haus: r.haus || null, haus_zuschlag_pct: r.haus_zuschlag_pct || null,
+      mittel_herkunft: r.mittel_herkunft || null };   /* MS4 · Marcel 05.12.2026: Mitte der Spanne laut Mietspiegel */
   }
   if (k.naeherung_param && Array.isArray(k.zensus_zeilen) && k.zensus_zeilen.length) {
     const n = naeherungFuer(k.naeherung_param, k.zensus_zeilen, { baujahr: k.baujahr, wfl: fl, haus: !!k.haus /* D3 */, marktlage: k.marktlage || null, ags: k.ags || null, mod_punkte: k.signale ? k.signale.mod_punkte : null,   /* MM6 */

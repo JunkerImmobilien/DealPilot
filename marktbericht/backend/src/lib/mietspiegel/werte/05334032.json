@@ -16,6 +16,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "E1 30.11.2026: Tabelle S. 1 nach Baujahr × Wohnlage, nur Spannen von–bis, kein Mittelwert im Dokument: „mittel“ = Mitte der Spanne (DealPilot-Rechnung), unten/oben sind die Dokumentwerte (am Bild der Seite abgelesen und mit der Textschicht abgeglichen). Ab Baujahr 2021 kein Wert („Es gilt die auf dem Wohnungsmarkt erzielbare Miete“). Größenzu- und -abschläge S. 2 Nr. 5 nur „möglich“ bzw. „im Einzelfall“ (Kleinwohnungen bis +30 %, über 90 m² Abschläge nur auf die Mehrfläche) und nicht abgebildet; wertmindernde/-steigernde Merkmale S. 2 Nr. 3/4 ohne Zahl. Modernisierung S. 3 Nr. 7 = Einstufung in eine jüngere Baujahrsklasse (nicht automatisch abgebildet). Gültig laut S. 4 „zunächst bis zum 31.12.2027“.",
  "haus": {
   "regel": "zuschlag",

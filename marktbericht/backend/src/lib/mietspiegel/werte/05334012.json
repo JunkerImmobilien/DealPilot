@@ -17,6 +17,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Download der Stadt (Serviceportal) ist ein Bild-PDF ohne Textschicht: Werte am Druckbild abgelesen und gegen die textlesbare Anlage der Ratsvorlage 402/25 (https://rat.eschweiler.de/bi/getfile.php?id=100365&type=do) abgeglichen, beide gleich. Tabelle Baujahresgruppe × Wohnlage (einfach/mittel/gut) × Ausstattung, nur Spannen (von–bis), kein Mittelwert im Dokument: mittel = Mitte der Spanne (DealPilot-Rechnung). Keine Größenklassen. Ausstattung A = WE mit Bad/Dusche ODER mit Heizung (nur Baujahre bis 1960 belegt, sonst „-“), B = mit Bad/Dusche UND Heizung (Standard). Art „einfach“ aus der Ratsvorlage 402/25 (Verzeichnis), das Dokument selbst nennt keine Art. Kleinwohnungen unter 45 m² mit integriertem Sanitär- und Versorgungsbereich: „im Einzelfall … ein Zuschlag von 10 % erforderlich“ (S. 3) – als Merkmal kleinwohnung_integriert abgebildet, nicht automatisch nach Fläche. Normalwohnungen „in der Regel bis zu 100 m²“ (S. 3), kein Abschlag für größere genannt. Besondere Ausstattungsmerkmale (S. 3) ohne Betrag – nicht abgebildet. Vollmodernisierung (≥ 1/3 Neubauaufwand) ändert die Baujahresgruppe (S. 2) – das übergebene Baujahr gilt als Baujahresgruppe. Möblierung: angemessener Zuschlag nach Zeitwert (S. 3), nicht abgebildet.",
  "tabelle": {
   "achsen": {

@@ -20,6 +20,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel nach § 558c Abs. 1 BGB („kein qualifizierter Mietspiegel nach § 558d“, S. 5), fortgeschrieben aus dem bis 31.12.2025 gültigen Mietspiegel 2024, „einstimmig für zwei Jahre als verbindlich erklärt. Er tritt am 01.01.2026 in Kraft“ (S. 5); gueltig_bis daraus gerechnet. Die Fußzeile der PDF sagt „Mietspiegel Suhl 2025“, der Titel „Gültig ab 01.01.2026“. Arbeitsgruppe aus Stadtverwaltung Suhl (Sozialdezernat), Mieterverein, Wohnungsunternehmen, Sachverständigem und Maklern. Tabelle S. 12 am Druckbild geprüft (Textschicht stimmt in der Wertfolge, die Zeilenbeschriftungen sind dort verschoben). Nur Spannen von–bis, kein Mittelwert im Dokument: `mittel` = Mitte der Spanne. Felder mit * (5–14 Datensätze, eingeschränkte Aussagekraft) eingetragen, Felder mit „-“ (unter 5) nicht. Achsen: Baujahr bis 1990 (dort nach Beschaffenheit teilsaniert = bis 4, saniert = mindestens 5, vollständig saniert = alle Modernisierungsmaßnahmen nach S. 8), nach 1990 bis 2009 und nach 2009 jeweils „neu errichtet“. Die Beschaffenheit muss angegeben werden (kein Standard); für Baujahre nach 1990 gilt jede Angabe, der Wert ist „neu errichtet“. Lage nach Straßenverzeichnis S. 13–17 (einfach/mittel/gut), ohne Angabe mittlere Lage. Größe bis 130 m², darüber kein Wert. Gilt nicht für Ein- und Zweifamilienhäuser, Werks-, Heim-, preisgebundene Wohnungen (S. 6).",
  "tabelle": {
   "geltung": {
