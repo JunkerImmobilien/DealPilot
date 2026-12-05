@@ -19,6 +19,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel (§ 558c BGB, Dokumentation), Werte identisch mit 2024 (Vorwort Dokumentation). Tabelle A aus der Textschicht, am Druckbild S. 4–5 (100 dpi) verglichen; Tabelle B und Besonderheiten am Druckbild abgelesen (Textschicht dort verschoben). Tabelle nur mit Spannen von–bis, kein Mittelwert: mittel = Mitte der Spanne (DealPilot-Rechnung). Spalte 1 „Bergisch Fachwerk, erbaut bis 1918, Raumhöhe unter 2,3 m“ (S. 6) ist ein Gebäudetyp, keine Baualtersklasse — NICHT abgebildet (Fachwerk mit Raumhöhe ab 2,3 m gehört zu Spalte 2). Spalten 5 und 6 sind getrennte Baujahrgruppen 1971–1975 und 1976–1980 (Tabellenkopf), obwohl S. 6 sie gemeinsam beschreibt. Wohnlage I mindere, II mittlere (Standard), III gute (S. 7). Tabelle B in €/m² nur in den Spalten, in denen ein Betrag steht („-“ = kein Zu-/Abschlag, Spalte 12 leer) — als bedingung nach Baujahr. Zuschläge der Besonderheiten in % „auf Summe der Tabellenwerte A und B“ (S. 9); der Kern rechnet % nur auf den Tabellenwert A und addiert € danach — kleine Abweichung, wenn beides greift. Spannen-Zuschläge (Einfamilienhaus 10–20 %, Appartement 3–5 %, Balkon/Garten 1–5 %) als Mitte der Spanne. Wärmedämmung bei Teilflächen anteilig (S. 9), hier nur ganz oder gar nicht. Umfassend modernisierte Wohnungen: Mittelwert aus Ursprungs- und Modernisierungsbaujahr (S. 8 Nr. 3) — nicht abgebildet, die Rechnung nimmt das übergebene Baujahr.",
  "haus": {
   "regel": "zuschlag",

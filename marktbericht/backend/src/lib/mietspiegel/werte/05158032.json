@@ -20,6 +20,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Tabelle nur mit Spannen (von–bis), KEIN Mittelwert im Dokument: „mittel“ ist die Mitte der Spanne (DealPilot), unten/oben sind die Dokumentwerte. Achsen: Baualtersgruppe I–VIII (bezugsfertig; umfangreich modernisierte Wohnungen zählen zur Gruppe ihres Modernisierungszeitraums, S. 2/3), Wohnungsgröße A–D (bis 40 / 40–70 / 70–90 / über 90 qm; Grenzen im Dokument überlappend, hier „über 40“ usw.), Wohnlage mindere/mittlere/gute, Ausstattung c (ohne Heizung mit Bad/WC oder mit Heizung ohne Bad, nur Gruppe I und II), d (mit Heizung, Bad/WC), e (mit besonderer Ausstattung: mind. zwei Merkmale a–f, S. 2). Standard (ohne Angabe) Lage mittel und Ausstattung d sind DealPilot-Annahmen, nicht im Dokument. NICHT übernommen: Zeilen a) ohne Heizung, ohne Bad, WC im Treppenhaus und b) … WC in der Wohnung (nur Gruppe I, Werte 2,63–4,12 €/qm, S. 3) — sie liegen teils unter 3 €/qm und damit außerhalb des Prüfrahmens. Auffällig im Dokument selbst (Text und Druckbild gleich): B c Gruppe II mindere Lage 3,89 - 6,24, D e Gruppe III mindere Lage 5,21 - 5,59; „*1,025“ über Gruppe I/A ohne Erläuterung (Anhebung um 2,5 % laut Dokumentation S. 4). Keine Zu-/Abschläge im Dokument; Betriebskosten im Mietzins rechtfertigen „angemessene Zuschläge“ (S. 2). Gilt für Wohnungen in Mehrfamilienhäusern.",
  "tabelle": {
   "achsen": {

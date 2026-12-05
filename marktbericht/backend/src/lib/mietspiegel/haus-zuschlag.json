@@ -1,6 +1,6 @@
 {
  "stand": "2026-11-30",
- "methode": "Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
+ "methode": "Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle, bei gleicher Vorlage haus.vorlage eine Familie, Marcel 05.12.2026) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)",
  "gilt_fuer_regeln": [
   "orientierung",
   "unbekannt"
@@ -8,45 +8,45 @@
  "gilt_auch": "Hausansatz der DealPilot-Näherung (werte.js hausAnsatzNaeherung): dieselbe Zahl. ZFH bzw. Haus mit zwei Wohnungen je Wohnung: Wert zfh.",
  "flaeche_hinweis": "Gemessen an der Normwohnung (110 m² bzw. 80 m²). Ab 180 m² liegt der Abstand der Näherung zum Hauswert gemessen höher (rund 37 %), aber nur aus 7 Familien; angesetzt ist derselbe Wert.",
  "gesamt": {
-  "n_familien": 27,
-  "median_pct": 10,
-  "p25_pct": 6.5,
-  "p75_pct": 13.8
+  "n_familien": 25,
+  "median_pct": 9.1,
+  "p25_pct": 5,
+  "p75_pct": 15
  },
  "bauform": {
   "efh": {
-   "pct": 11.3,
-   "n": 26,
-   "n_dokumente": 53,
-   "p25_pct": 7.1,
-   "p75_pct": 20,
+   "pct": 8.9,
+   "n": 24,
+   "n_dokumente": 54,
+   "p25_pct": 5.6,
+   "p75_pct": 18.1,
    "min_pct": -8.3,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "zfh": {
-   "pct": 11.3,
-   "n": 26,
+   "pct": 8.9,
+   "n": 24,
    "n_bauform": 7,
    "herkunft": "wie_efh",
    "grund": "unter 10 Familien mit eigenem Wert für diese Bauform"
   },
   "dhh": {
-   "pct": 10,
-   "n": 25,
-   "n_dokumente": 52,
-   "p25_pct": 7.3,
+   "pct": 9.3,
+   "n": 23,
+   "n_dokumente": 53,
+   "p25_pct": 5.4,
    "p75_pct": 15,
    "min_pct": 1.4,
    "max_pct": 27.5,
    "herkunft": "bauform"
   },
   "rh": {
-   "pct": 10,
-   "n": 24,
-   "n_dokumente": 51,
-   "p25_pct": 7.4,
-   "p75_pct": 13.2,
+   "pct": 8.9,
+   "n": 22,
+   "n_dokumente": 52,
+   "p25_pct": 6.2,
+   "p75_pct": 14.4,
    "min_pct": 1.4,
    "max_pct": 27.5,
    "herkunft": "bauform"
@@ -61,15 +61,12 @@
    "elmshorn.de/media/custom": 5.8,
    "garching.de/Qualifizierter-Mietspiegel/_": 3,
    "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
-   "goch.de/system/files": 20,
    "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
    "hanau.de/mam/formulare": 27.5,
    "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
    "herten.de/fileadmin/user_upload/citkoBuerger/Sozialamt": 4.9,
    "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
    "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 20,
-   "kalkar.de/system/files": 20,
-   "kleve.de/system/files": 20,
    "kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel": 7,
    "lippstadt.de/fileadmin/user_upload": 10.5,
    "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
@@ -77,8 +74,9 @@
    "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
    "rheine.de/media/www.rheine.de/org/med_1364": 24.1,
    "stolberg.de/": 7.5,
-   "straelen.de/bauen-wirtschaft/bauen-wohnen/mietspiegel": 20,
    "troisdorf.de/de/rathaus-service/buergerservice/wohnungsamt/mietspiegel": 12,
+   "vorlage:kreis-kleve": 20,
+   "werl.de/fileadmin/user_upload/Formulare": 5,
    "wetzlar.de/medien/bindata/aktuelleDateien": 7.3
   },
   "zfh": {
@@ -97,7 +95,6 @@
    "elmshorn.de/media/custom": 5.8,
    "garching.de/Qualifizierter-Mietspiegel/_": 3,
    "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
-   "goch.de/system/files": 12.5,
    "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
    "hanau.de/mam/formulare": 27.5,
    "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
@@ -105,8 +102,6 @@
    "herten.de/fileadmin/user_upload/citkoBuerger/Sozialamt": 2.5,
    "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
    "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 15,
-   "kalkar.de/system/files": 12.6,
-   "kleve.de/system/files": 12.5,
    "kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel": 1.4,
    "lippstadt.de/fileadmin/user_upload": 10.5,
    "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
@@ -114,7 +109,8 @@
    "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
    "rheine.de/media/www.rheine.de/org/med_1364": 10,
    "stolberg.de/": 7.5,
-   "straelen.de/bauen-wirtschaft/bauen-wohnen/mietspiegel": 12.6,
+   "vorlage:kreis-kleve": 12.5,
+   "werl.de/fileadmin/user_upload/Formulare": 5,
    "wetzlar.de/medien/bindata/aktuelleDateien": 7.3
   },
   "rh": {
@@ -124,15 +120,12 @@
    "elmshorn.de/media/custom": 5.8,
    "garching.de/Qualifizierter-Mietspiegel/_": 3,
    "gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel": 9.3,
-   "goch.de/system/files": 12.5,
    "hamm.de/fileadmin/user_upload/Medienarchiv_neu/Dokumente/Vermessungs-und-Katasteramt": 3,
    "hanau.de/mam/formulare": 27.5,
    "hausundgrund-moers.de/fileadmin/moers/media/downloads": 22.5,
    "herne.de/PDF/mietspiegel": 8.3,
    "hof.de/fileadmin/user_upload/pdf/Soziales": 8.6,
    "idstein.de/umwelt-bauen/grundstuecke-hochbau/allgemeine-informationen/mietspiegel": 10,
-   "kalkar.de/system/files": 12.6,
-   "kleve.de/system/files": 12.5,
    "kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel": 1.4,
    "lippstadt.de/fileadmin/user_upload": 10.5,
    "marl.de/fileadmin/user_upload/Dokumente/Amt_61": 5,
@@ -140,7 +133,8 @@
    "peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende": 15.5,
    "rheine.de/media/www.rheine.de/org/med_1364": 10,
    "stolberg.de/": 7.5,
-   "straelen.de/bauen-wirtschaft/bauen-wohnen/mietspiegel": 12.6,
+   "vorlage:kreis-kleve": 12.5,
+   "werl.de/fileadmin/user_upload/Formulare": 5,
    "wetzlar.de/medien/bindata/aktuelleDateien": 7.3
   }
  },

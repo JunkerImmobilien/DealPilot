@@ -35,6 +35,13 @@ export function familie(url) {
      desselben Herausgebers bleibt dieselbe Familie */
   try { const u = new URL(url); return u.host.replace(/^www\./, '') + path.posix.dirname(u.pathname).split('/').filter((t) => !/^(19|20)\d{2}([-_.]?\d{1,2}){0,2}$/.test(t)).join('/'); } catch (e) { return String(url || ''); }
 }
+/* MS4 · Marcel 05.12.2026 („1 ja“): Gemeinden, die dieselbe VORLAGE nutzen (Kreis Kleve: Goch, Kalkar, Kleve, Straelen,
+   je eigener Host), zählen als EINE Familie. Die Vorlage steht in der Wertedatei unter haus.vorlage. */
+export function familieDatei(w) {
+  const v = w && w.haus && w.haus.vorlage;
+  if (v) return 'vorlage:' + String(v);
+  return familie((w && w.quelle && w.quelle.url) || (w && w.ags));
+}
 /** Zuschlag einer Wertedatei für eine Bauform an der ersten Normgröße mit Wert → { f, zweite } | null */
 function zuschlagDatei(w, ht) {
   for (let i = 0; i < NORMEN.length; i++) {
@@ -58,7 +65,7 @@ export function ableiten() {
   for (const w of W.werteLaden().jeAgs.values()) {
     if (w.freigabe === 'gesperrt') continue;   /* D9 · Befund 2: nur freie Mietspiegel */
     if (!w.haus || ['zuschlag', 'oberer_spannenwert'].indexOf(w.haus.regel) < 0) continue;
-    const u = (w.quelle && w.quelle.url) || w.ags, F = familie(u);
+    const u = (w.quelle && w.quelle.url) || w.ags, F = familieDatei(w);
     let irgendeiner = false;
     for (const ht of BF) {
       const z = zuschlagDatei(w, ht);
@@ -94,7 +101,7 @@ export function ableiten() {
   for (const ht of BF) for (const [F, dm] of je[ht]) { if (!alleF.has(F)) alleF.set(F, []); for (const a of dm.values()) alleF.get(F).push(...a); }
   const ges = [...alleF.values()].map((a) => med(a));
   return { stand: '2026-11-30',
-    methode: 'Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)',
+    methode: 'Nur freie Mietspiegel. Median je Familie (Host und Ordner der Quelle, bei gleicher Vorlage haus.vorlage eine Familie, Marcel 05.12.2026) über den Median je Dokument (Quelle-URL) über die Dateien; Normwohnung Baujahr 1985 / 110 m², ohne Wert dort 1975 / 80 m²; echte Rechnung werte.js (tools/hauszuschlag-ableiten.mjs)',
     gilt_fuer_regeln: ['orientierung', 'unbekannt'],
     gilt_auch: 'Hausansatz der DealPilot-Näherung (werte.js hausAnsatzNaeherung): dieselbe Zahl. ZFH bzw. Haus mit zwei Wohnungen je Wohnung: Wert zfh.',
     flaeche_hinweis: 'Gemessen an der Normwohnung (110 m² bzw. 80 m²). Ab 180 m² liegt der Abstand der Näherung zum Hauswert gemessen höher (rund 37 %), aber nur aus 7 Familien; angesetzt ist derselbe Wert.',

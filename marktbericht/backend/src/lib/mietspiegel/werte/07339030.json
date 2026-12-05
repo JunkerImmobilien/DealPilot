@@ -17,6 +17,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel der Stadtverwaltung unter Beteiligung von Haus und Grund Ingelheim und Mieterschutzverein Mainz (§ 558c, S. 1); gilt auch für die Stadtteile Heidesheim und Wackernheim. Tabelle (S. 4–5) nur mit von/bis, „mittel“ = Mitte der Spanne (DealPilot-Rechnung). Tabelle am Druckbild gelesen (die Textschicht verliert die Bauperiode 1999 bis 2008). Ausstattung „mittel“ (Bad ODER Sammelheizung) nur bis 1965, sonst „gut“ (Bad UND Sammelheizung); ohne Angabe „gut“. Einfachstwohnungen ohne Bad und Heizung: 0,50 € unter dem Mittelwert der Klasse „mittel“ (S. 3), nicht abgebildet. Keine Wohnlagen. Geltungsbereich laut S. 1 bezugsfertig bis 31.12.2024, die Tabelle führt dennoch eine Zeile „ab 2025“.",
  "tabelle": {
   "achsen": {

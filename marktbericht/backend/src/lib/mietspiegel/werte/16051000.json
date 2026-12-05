@@ -17,6 +17,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
  "hinweis": "Einfacher Mietspiegel (S. 4), gültig 01.07.2025 bis 30.06.2027 (S. 1, 14). Gilt für Mietwohnungen mit Bad und Heizung in Drei- und Mehrfamilienhäusern (S. 6). Spanne von/bis je Feld, kein Mittelwert im Dokument. „mittel“ = Mitte der Spanne (DealPilot-Rechnung), sie liegt im mittleren Drittel, in das laut S. 13 Wohnungen mittlerer Ausstattung und Lage fallen. Ausstattungskategorien C, B, A, A Plus nach sieben Kriterien (S. 7 bis 9); ab Baujahr 1991 gilt A (S. 14). Ohne Angabe nimmt DealPilot Kategorie A an. Baujahr ab 2022 und Wohnungen ab 180 m² führt die Tabelle nicht; 130 bis 179,99 m² in 1968 bis 1990 „k. A.“.",
  "tabelle": {
   "achsen": {

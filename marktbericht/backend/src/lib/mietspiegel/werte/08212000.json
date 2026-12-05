@@ -31,6 +31,7 @@
   "einheit": "eur_qm_nettokalt",
   "form": "tabelle",
   "rundung": 2,
+  "mittel_herkunft": "spannenmitte",
   "hinweis": "M5 01.12.2026: Übersichtstabellen S. 17–23 (Teil I) per pdftotext -raw gelesen, 7 Baujahresklassen × 5 Lagekategorien × 5 Ausstattungskategorien × 6 Größenklassen; 1996–2007 und 2008–April 2024 ohne „sehr einfach“ (leeres Feld). Das Dokument nennt nur Spannen und empfiehlt die Spannenmitte als Ausgangspunkt (Anwendungshinweis S. 17); „mittel“ ist diese Spannenmitte (DealPilot-Rechnung, wie Velbert). Lage und Ausstattung ergeben sich aus Punktekatalogen (S. 11–16); ohne Angabe gelten „durchschnittlich“ und „gut“ (Mittelkategorie, −2 bis +2 Punkte). Neubau nach April 2024 ohne Werte.",
   "tabelle": {
     "achsen": {

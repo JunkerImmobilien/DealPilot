@@ -396,7 +396,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     for (const ht of ['efh', 'dhh', 'rh']) { const b = datei.bauform[ht], v = Object.values(fam[ht] || {});
       if (!b || b.herkunft !== 'bauform' || v.length !== b.n || Math.abs(medL(v) - b.pct) > 0.051) falsch.push(ht + ' ' + (b && b.pct) + ' gegen ' + (v.length ? Math.round(medL(v) * 10) / 10 : '-') + ' (n ' + v.length + ')'); }
     if (!falsch.length && datei.bauform.zfh && datei.bauform.zfh.pct === datei.bauform.efh.pct) ok('L Hauszuschlag je Familie nachgerechnet (Median stimmt, n stimmt, ZFH wie EFH)'); else fehl('L Hauszuschlag passt nicht zu den Familienwerten: ' + falsch.join(', '));
-    const WL = WM.werteLaden(), frei = [...WL.jeAgs.values()].filter((w) => w.freigabe !== 'gesperrt' && w.haus && ['zuschlag', 'oberer_spannenwert'].includes(w.haus.regel)).map((w) => HZ.familie((w.quelle && w.quelle.url) || w.ags));
+    const WL = WM.werteLaden(), frei = [...WL.jeAgs.values()].filter((w) => w.freigabe !== 'gesperrt' && w.haus && ['zuschlag', 'oberer_spannenwert'].includes(w.haus.regel)).map((w) => HZ.familieDatei(w));   /* MS4 · Vorlage = eine Familie */
     const nurGesperrt = Object.keys(fam.efh || {}).filter((F) => frei.indexOf(F) < 0);
     if (!nurGesperrt.length) ok('L Hauszuschlag nur aus freien Mietspiegeln (keine Familie nur aus gesperrten Dateien)'); else fehl('L Hauszuschlag enthält gesperrte Familien: ' + nurGesperrt.join(', ')); }
   if (datei.bauform.efh.n >= 10 && datei.bauform.efh.pct > 0 && datei.bauform.efh.pct < 30) ok('L Zuschlag EFH belegt (n ≥ 10) und plausibel'); else fehl('L Zuschlag EFH: ' + JSON.stringify(datei.bauform.efh));
@@ -518,7 +518,15 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     else fehl('M 3 Wohnungen: ' + JSON.stringify([a3, a2 && a2.pct, rr]));
     /* Befund 10 · Familie ohne Datumsordner */
     if (HZ.familie('https://www.kleve.de/mietspiegel/2025-08/a.pdf') === HZ.familie('https://kleve.de/mietspiegel/2026/b.pdf')) ok('M Familienschlüssel ohne Datumsordner (Befund 10)');
-    else fehl('M Familienschlüssel: ' + HZ.familie('https://www.kleve.de/mietspiegel/2025-08/a.pdf') + ' / ' + HZ.familie('https://kleve.de/mietspiegel/2026/b.pdf')); }
+    else fehl('M Familienschlüssel: ' + HZ.familie('https://www.kleve.de/mietspiegel/2025-08/a.pdf') + ' / ' + HZ.familie('https://kleve.de/mietspiegel/2026/b.pdf'));
+    /* MS4 · Marcel 05.12.2026 („1 ja“): dieselbe Vorlage (Kreis Kleve) zählt als EINE Familie, auch über verschiedene Hosts */
+    { const kl = ['05154016', '05154024', '05154036', '05154052'].map((a) => WM.werteFuer(a)).filter(Boolean);
+      const fs1 = new Set(kl.map((w) => HZ.familieDatei(w)));
+      const efhF = Object.keys((datei.familien || {}).efh || {});
+      const ohne = HZ.familieDatei({ quelle: { url: 'https://www.goch.de/system/files/2023-06/a.pdf' } });
+      if (kl.length === 4 && fs1.size === 1 && efhF.filter((F) => F === 'vorlage:kreis-kleve').length === 1 && !efhF.some((F) => /goch|kalkar|kleve\.de|straelen/.test(F)) && ohne === HZ.familie('https://www.goch.de/system/files/2023-06/a.pdf'))
+        ok('M Vorlage Kreis Kleve: Goch, Kalkar, Kleve, Straelen sind EINE Familie im Hauszuschlag (Marcel 05.12.2026)');
+      else fehl('M Vorlage Kreis Kleve: ' + [...fs1].join(' | ') + ' · Familien ' + efhF.filter((F) => /vorlage|goch|kalkar|kleve|straelen/.test(F)).join(', ')); } }
   /* D8 · Haus-Check ohne Vergleichsmiete: keine feste Zahl (vorher 7,87 Bielefeld) */
   { const vm = await import('node:vm'); const src = rdL('frontend/js/eigennutzer-kern.js');
     const ctx = { console, Math, Number, String, Object, Array, JSON, Promise, Date, isFinite, parseFloat, parseInt };
