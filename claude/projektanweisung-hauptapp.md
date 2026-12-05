@@ -46816,3 +46816,8 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
   - Stufe-3-Kontingent Demo-Konto 5/5, deshalb Berlin und Dresden in der App offen.
   - Anlage V mit Belegen im Browser offen.
   - `.dpkt` nutzt ein natives `confirm`.
+
+## Rollout-Journal · 05.12.2026 · vp-1205: Videos gegen die UI-Änderungen geprüft, vier Drehbuch-Anpassungen
+- **Was:** 49 Videothek- und 6 Messe-Videos gegen `git log` seit Aufnahme abgeglichen, Tabelle `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`. Drehbücher: Ü1 Szene 0 „Der Start“ (Startbereich), `rhStart` fängt das Nutzungs-Fenster ab (v5420e5), Jahresabgleich Szene 5 „Erhöhung vorbereiten“ (mhf-1, Entwurf verworfen), Haus-Check PLZ und „Erweiterte Angaben“ (landing-reiter-2b, dc-kompakt-1). Buster messe-drehbuch vp-1205.
+- **Nachweis:** `node --check` beider Dateien, `buster-ebenen-pruefen` SAUBER, `frontend-konstanten` neu. Selektor-Abgleich: alle 158 Feld-IDs vorhanden, 10 fehlende Klassen/IDs nur als Rückfall.
+- **Rest:** nicht im Browser gelaufen (Chrome belegt). Prüflauf mit Abrufprotokoll und 12 Neuaufnahmen in Phase 2 nach Marcels Freigabe.

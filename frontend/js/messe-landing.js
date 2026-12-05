@@ -130,11 +130,29 @@
       await zeile('Ist das Haus gut?', 'Der Haus-Check ist für alle, die selbst einziehen. Kaufpreis, Wohnfläche, Baujahr und Postleitzahl reichen.');
     },
     async function () {   /* 2 · die Eingaben */
-      var f = hc('.eg-vorne .eg-felder'); zeige(f || hc('.eg-vorne'), 10);
+      /* vp-1205 · seit landing-reiter-2b (30.11.2026 abends) ist die PLZ Pflicht und steht nicht mehr als Beispielwert im
+         Feld; ohne sie startet „Haus prüfen“ nicht. Eingetragen wird die frühere Beispiel-PLZ der Karte (33602). */
+      var p = hc('#egPlz') || q('#egPlz');
+      if (p && !/^\d{5}$/.test(String(p.value || '').trim())) { p.value = '33602'; p.dispatchEvent(new Event('input', { bubbles: true })); p.dispatchEvent(new Event('change', { bubbles: true })); }
+      await warte(500);
+      var f = q('.rt-pflicht', q('#egVorne') || document) || hc('.eg-vorne .eg-felder'); zeige(f || hc('.eg-vorne'), 10);
       await warte(700);
-      await zeile('Die Eingaben', 'Hier ein Beispiel: <b>' + (hc('#egKp') || {}).value + ' €</b> für <b>' + (hc('#egWfl') || {}).value + ' m²</b>, Baujahr ' + (hc('#egBj') || {}).value + '. Vorne nur das Nötigste.');
+      await zeile('Die Eingaben', 'Hier ein Beispiel: <b>' + (hc('#egKp') || {}).value + ' €</b> für <b>' + (hc('#egWfl') || {}).value + ' m²</b>, Baujahr ' + (hc('#egBj') || {}).value + (p && p.value ? ', PLZ ' + p.value : '') + '. Vorne nur das Nötigste.');
     },
-    async function () {   /* 3 · weitere Angaben */
+    async function () {   /* 3 · erweiterte Angaben (vp-1205: seit dc-kompakt-1, 04.12.2026, zugeklappt mit vier Reitern) */
+      var k = qa('.rt-erw-knopf', q('#egVorne') || document).filter(function (x) { return x.offsetWidth; })[0];
+      if (k) {
+        if (k.getAttribute('aria-expanded') !== 'true') k.click();
+        await warte(900);
+        var w = k.closest('.rt-erw') || k.parentNode; zeige(w, 10);
+        var tabs = qa('.rt-tab', w).map(function (t) { var c = t.cloneNode(true); qa('.rt-n,.rt-pfl', c).forEach(function (x) { x.remove(); }); return txt(c); }).filter(Boolean);
+        var liste = tabs.length > 1 ? tabs.slice(0, -1).join(', ') + ' und ' + tabs[tabs.length - 1] : (tabs[0] || '');
+        var zahlw = ['', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs'][tabs.length] || String(tabs.length);
+        await zeile('Erweiterte Angaben', (liste ? 'In ' + zahlw + ' Reiter' + (tabs.length === 1 ? ': <b>' : 'n: <b>') + liste + '</b>. ' : '') +'Alles freiwillig, die Schnellrechnung kommt auch ohne aus.');
+        if (k.getAttribute('aria-expanded') === 'true') k.click();
+        await warte(600);
+        return;
+      }
       var d = hc('#egMehr'); if (d) d.open = true;
       await warte(700);
       zeige(d, 10);

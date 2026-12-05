@@ -1799,6 +1799,10 @@
     reiter('s0');
     var kn = sbKnopf('new')();
     if (kn) kn.click(); else if (typeof window.sbActionsAction === 'function') sbActionsAction('new');
+    /* vp-1205 · seit v5420e5 (30.11.2026) fragt newObj() ohne Argument bei freigegebener Vorschau eigennutzer erst
+       „Wofür ist das Objekt?“ (nutzung-anlegen.js). Alle Drehbücher zeigen ein Anlageobjekt: Vermieten wählen. */
+    var nu = await warteAuf(function () { return q('.dpnu-ov .dpnu-wahl button[data-n="vermieten"]'); }, 1500);
+    if (nu) nu.click();
     await warteAuf(function () { return DPM_REIHE.angelegt.length >= 1 && /Neues Objekt/.test((q('#hdr-obj') || {}).textContent || ''); }, 9000);
     await warte(700);
     rhNur([]);
@@ -8850,11 +8854,45 @@
   function qcUrteil() { var u = qcSel('.qcb-urteil'); var l = u ? u.innerText.split('\n').map(function (x) { return x.trim(); }).filter(Boolean) : []; return { kopf: l[2] || '', text: l[3] || '' }; }
   function qcSatz(t, re) { var m = re.exec(t || ''); return m ? m[0].replace(/\s+$/, '') : ''; }
   async function qcHole(el) { try { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } catch (e) {} await warte(400); }
+  /* vp-1205 · Marcel 05.12.2026: „einmal den Startbereich zeigen, wenn sich was geändert hat“. Der Start
+     („Womit willst du starten?“, startbereich.js v5660/start-wahl/start-verbinden) bleibt bei ?messe= von selbst zu
+     (sonderaufruf()), deshalb öffnet ihn die Szene über DpStartbereich.oeffnen() und schließt ihn wieder. Gezeigt,
+     nicht geklickt: Dateien wählen startet eine Auslese, die Kacheln öffnen andere Bereiche. „Zuletzt bearbeitet“
+     bleibt im Lauf verborgen (dort stünden Objekte aus dem Konto). Jeder Kachelname wird aus der Seite gelesen. */
+  function startZu() { try { if (window.DpStartbereich && DpStartbereich.offen && DpStartbereich.offen()) DpStartbereich.schliessen(); } catch (e) {} var st = q('#dpm-start-css'); if (st) st.remove(); }
+  function startNamen(sel) {
+    return [].filter.call(document.querySelectorAll(sel), function (b) { return b.offsetWidth && !b.hidden; })
+      .map(function (b) { var t = b.querySelector('b'); return t ? r6Text(t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild : t) : ''; }).filter(Boolean);
+  }
+  function startListe(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+  async function szeneStart(s) {   /* 0 · Der Start */
+    if (!window.DpStartbereich || typeof DpStartbereich.oeffnen !== 'function') return;
+    var st = q('#dpm-start-css') || document.createElement('style');
+    st.id = 'dpm-start-css'; st.textContent = 'html.dpm-laeuft .dps-zuletzt,html.dpm-laeuft .dps-zuletzt-t{display:none!important}'; document.head.appendChild(st);
+    try { DpStartbereich.oeffnen(); } catch (e) { return; }
+    var tz = [].filter.call(document.querySelectorAll('.dps-titel2'), function (t) { return /Zuletzt/.test(r6Text(t)); })[0]; if (tz) tz.classList.add('dps-zuletzt-t');
+    if (!await warteAuf(function () { return q('#dps-drop'); }, 4000)) { startZu(); return; }
+    await warte(1200);   /* „Mit Claude verbinden“ erscheint erst nach DpVorschau.frei('mcp') */
+    await zeige(function () { return q('#dps-drop'); }, 10);
+    await b2oZeile(s, 'Womit willst du starten?', 'Der Start nach dem Anmelden. Unterlagen hineinziehen, danach fragt DealPilot: <b>vermieten oder selbst nutzen</b>, ganzes Objekt oder nur ein Quick-Check.');
+    var r1 = function () { var e = q('.dps-raster'); return e && e.offsetWidth ? e : null; }, n1 = startNamen('.dps-raster .dps-k');
+    if (r1() && n1.length) {
+      await zeige(r1, 10);
+      await b2oZeile(s, 'Oder direkt', '<b>' + startListe(n1) + '</b>, jeder Weg mit einem Klick.');
+    }
+    var r2 = function () { var e = q('.dps-raster2'); return e && e.offsetWidth ? e : null; }, n2 = startNamen('.dps-raster2 .dps-k2');
+    if (r2() && n2.length) {
+      await zeige(r2, 10);
+      await b2oZeile(s, 'Verbinden und lernen', startListe(n2) + (n2.indexOf('Mit Claude verbinden') >= 0 ? '. Mit Claude fragst du deine Objekte im Chat ab.' : '.'));
+    }
+    startZu();
+    await warte(600);
+  }
   DREHBUECHER['reihe-quickcheck'] = {
     titel: 'Quick-Check', unterzeile: 'Vom Exposé zum ersten Urteil, in wenigen Minuten', objekt: null,
-    aufraeumen: DREHBUECHER.quickcheck.aufraeumen,
+    aufraeumen: function () { startZu(); DREHBUECHER.quickcheck.aufraeumen(); },
     abspann: DREHBUECHER.quickcheck.abspann,
-    szenen: DREHBUECHER['quickcheck-rundgang'].szenen.slice(0, 11).concat([
+    szenen: [szeneStart].concat(DREHBUECHER['quickcheck-rundgang'].szenen.slice(0, 11)).concat([
       async function (s) {   /* 12 · gegen deine Lage - das gerechnete Urteil */
         qcSetze('qc_lageklasse', 'B');
         await warte(1400);
@@ -10998,7 +11036,7 @@
   DREHBUECHER['neu-jahresabgleich'] = {
     titel: 'Der Jahresabgleich', unterzeile: 'Plan gegen Ist, Jahr für Jahr', objekt: null,
     abspann: [{ ms: 6200, html: ABSPANN_LOGO }],
-    aufraeumen: function () { rhAufraeumen(); },
+    aufraeumen: function () { try { if (window.DpErhoehungen && DpErhoehungen.entwurfSetzen) DpErhoehungen.entwurfSetzen(null); } catch (e) {} rhAufraeumen(); },   /* vp-1205 · Entwurf auch bei Esc weg */
     szenen: [
       async function (s) {   /* 1 · Zeitstrahl */
         await k5Cockpit();
@@ -11018,6 +11056,26 @@
       async function (s) {   /* 4 · Mieterhöhung */
         await zeige(k5Karte(/zulässig/), 8);
         await b2oZeile(s, 'Mieterhöhung', 'Eingetragen, zulässig nach § 558, Luft und ab wann, Monat für Monat gerechnet.');
+      },
+      /* vp-1205 · mhf-1 (04.12.2026): „Mieterhöhung vorbereiten“ legt einen ENTWURF an (nur im Speicher der Seite,
+         mieterhoehungen.js entwurfSetzen), die Liste zeigt ihn mit dem Weg in drei Schritten. Gezeigt, dann „Verwerfen“:
+         „Übernehmen“ würde ins Objekt schreiben und wird nie geklickt. Ohne Luft gibt es den Knopf nicht, dann entfällt die Szene. */
+      async function (s) {   /* 5 · Mieterhöhung vorbereiten */
+        var kn = function () { var b = q('#s5 [data-ja-aktion="mieterhoehung"]'); return b && b.offsetWidth ? b : null; };
+        if (!kn()) return;
+        await zeige(kn, 8);
+        await b2oZeile(s, 'Erhöhung vorbereiten', 'Ist noch Luft bis zur zulässigen Miete, steht hier der Knopf <b>Mieterhöhung vorbereiten</b>.');
+        kn().click();
+        var en = await warteAuf(function () { var e = q('[data-erh-entwurf]'); return e && e.offsetWidth ? e : null; }, 8000);
+        if (en) {
+          await warte(900);
+          await zeige(function () { return q('[data-erh-entwurf]'); }, 8);
+          var kopf = r6Text(q('[data-erh-entwurf] .dp-erh-entwurf-t')), vor = r6Text(q('[data-erh-entwurf] .dp-erh-vor'));
+          await b2oZeile(s, kopf || 'Der Entwurf', (vor ? vor + ' ' : '') + 'Darunter der Weg in drei Schritten. Gespeichert wird erst mit <b>Übernehmen</b>.');
+          var vw = q('[data-erh-entwurf] [data-erh-verwerfen]'); if (vw) vw.click();
+          await warte(700);
+        }
+        ['#mfh-we-ov', '#mfh-modal'].forEach(function (sel) { var x = q(sel); if (x && x.parentNode) x.parentNode.removeChild(x); });
       }
     ]
   };
