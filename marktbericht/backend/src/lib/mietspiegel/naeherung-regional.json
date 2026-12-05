@@ -9,150 +9,150 @@
  "mit_gesperrten": true,
  "mit_speicherverbot": true,
  "bund": {
-  "f": 1.119
+  "f": 1.116
  },
  "guete_leave_one_out": {
   "a": {
    "name": "Bundesfaktor (heute)",
-   "staedte": 372,
+   "staedte": 381,
    "felder": {
-    "n": 6665,
-    "median_pct": 6.6,
-    "mittel_pct": 8.12,
+    "n": 6827,
+    "median_pct": 6.62,
+    "mittel_pct": 8.16,
     "anteil_5_pct": 39,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 371,
-    "median_pct": 5.2,
-    "mittel_pct": 6.16,
-    "anteil_5_pct": 50,
+    "n": 380,
+    "median_pct": 5.08,
+    "mittel_pct": 6.2,
+    "anteil_5_pct": 49,
     "anteil_10_pct": 81
    }
   },
   "b": {
    "name": "regional, nur freie Mietspiegel",
-   "staedte": 372,
+   "staedte": 381,
    "felder": {
-    "n": 6665,
-    "median_pct": 6.3,
-    "mittel_pct": 7.85,
+    "n": 6827,
+    "median_pct": 6.33,
+    "mittel_pct": 7.83,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 371,
-    "median_pct": 4.82,
-    "mittel_pct": 6,
-    "anteil_5_pct": 52,
+    "n": 380,
+    "median_pct": 4.89,
+    "mittel_pct": 6.02,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 83
    }
   },
   "c": {
    "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
-   "staedte": 372,
+   "staedte": 381,
    "felder": {
-    "n": 6665,
-    "median_pct": 6.29,
-    "mittel_pct": 7.85,
+    "n": 6827,
+    "median_pct": 6.31,
+    "mittel_pct": 7.82,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 371,
-    "median_pct": 4.83,
-    "mittel_pct": 5.99,
-    "anteil_5_pct": 52,
+    "n": 380,
+    "median_pct": 4.72,
+    "mittel_pct": 6.01,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 83
    }
   },
   "d": {
    "name": "wie b, mit Landesstufe",
-   "staedte": 372,
+   "staedte": 381,
    "felder": {
-    "n": 6665,
-    "median_pct": 6.45,
-    "mittel_pct": 8.01,
+    "n": 6827,
+    "median_pct": 6.43,
+    "mittel_pct": 7.99,
     "anteil_5_pct": 40,
     "anteil_10_pct": 70
    },
    "normwohnung": {
-    "n": 371,
-    "median_pct": 4.94,
+    "n": 380,
+    "median_pct": 4.98,
     "mittel_pct": 6.21,
-    "anteil_5_pct": 51,
+    "anteil_5_pct": 50,
     "anteil_10_pct": 80
    }
   },
   "s": {
    "name": "regional, frei und Quotienten aus Mietspiegeln mit Speicherverbot",
-   "staedte": 372,
+   "staedte": 381,
    "felder": {
-    "n": 6665,
-    "median_pct": 6.25,
-    "mittel_pct": 7.81,
-    "anteil_5_pct": 40,
+    "n": 6827,
+    "median_pct": 6.31,
+    "mittel_pct": 7.8,
+    "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 371,
-    "median_pct": 4.86,
-    "mittel_pct": 6.06,
-    "anteil_5_pct": 52,
+    "n": 380,
+    "median_pct": 4.93,
+    "mittel_pct": 6.09,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 81
    }
   },
   "e": {
    "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
-   "staedte": 141,
+   "staedte": 143,
    "felder": {
-    "n": 2531,
-    "median_pct": 3.48,
-    "mittel_pct": 4.74,
+    "n": 2567,
+    "median_pct": 3.5,
+    "mittel_pct": 4.76,
     "anteil_5_pct": 63,
     "anteil_10_pct": 89
    },
    "normwohnung": {
-    "n": 141,
+    "n": 143,
     "median_pct": 2.13,
-    "mittel_pct": 3.29,
-    "anteil_5_pct": 81,
-    "anteil_10_pct": 96
+    "mittel_pct": 3.31,
+    "anteil_5_pct": 80,
+    "anteil_10_pct": 95
    }
   },
   "b_gesperrte": {
    "name": "regional nur frei, an den gesperrten Gemeinden",
-   "staedte": 141,
+   "staedte": 143,
    "felder": {
-    "n": 2531,
-    "median_pct": 6.03,
-    "mittel_pct": 7.45,
+    "n": 2567,
+    "median_pct": 5.94,
+    "mittel_pct": 7.39,
     "anteil_5_pct": 43,
-    "anteil_10_pct": 73
+    "anteil_10_pct": 74
    },
    "normwohnung": {
-    "n": 141,
-    "median_pct": 4.5,
-    "mittel_pct": 6.15,
+    "n": 143,
+    "median_pct": 4.6,
+    "mittel_pct": 6.07,
     "anteil_5_pct": 53,
     "anteil_10_pct": 84
    }
   },
   "a_gesperrte": {
    "name": "Bundesfaktor, an den gesperrten Gemeinden",
-   "staedte": 141,
+   "staedte": 143,
    "felder": {
-    "n": 2531,
-    "median_pct": 6.13,
-    "mittel_pct": 7.59,
-    "anteil_5_pct": 43,
+    "n": 2567,
+    "median_pct": 6.09,
+    "mittel_pct": 7.58,
+    "anteil_5_pct": 42,
     "anteil_10_pct": 73
    },
    "normwohnung": {
-    "n": 141,
-    "median_pct": 4.83,
-    "mittel_pct": 6.18,
-    "anteil_5_pct": 52,
+    "n": 143,
+    "median_pct": 4.65,
+    "mittel_pct": 6.13,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 83
    }
   },
@@ -210,19 +210,19 @@
   },
   "s_ohne_ausreisser": {
    "name": "wie s, gemessen ohne die fünf Ausreißer-Städte",
-   "staedte": 367,
+   "staedte": 376,
    "felder": {
-    "n": 6584,
-    "median_pct": 6.23,
-    "mittel_pct": 7.71,
+    "n": 6746,
+    "median_pct": 6.27,
+    "mittel_pct": 7.7,
     "anteil_5_pct": 41,
-    "anteil_10_pct": 72
+    "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 366,
-    "median_pct": 4.83,
-    "mittel_pct": 6.03,
-    "anteil_5_pct": 52,
+    "n": 375,
+    "median_pct": 4.93,
+    "mittel_pct": 6.07,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 81
    }
   }
@@ -294,7 +294,7 @@
    ]
   },
   "05166": {
-   "f": 1.049,
+   "f": 1.048,
    "f_roh": 1.021,
    "n": 5,
    "n_staedte": 5,
@@ -337,6 +337,67 @@
      "gesperrt": true,
      "gruppe": "c",
      "speicherverbot": true
+    }
+   ]
+  },
+  "05334": {
+   "f": 1.109,
+   "f_roh": 1.106,
+   "n": 4,
+   "n_staedte": 4,
+   "herkunft": [
+    {
+     "ags": "05334002",
+     "gemeinde": "Aachen",
+     "q": 1.111
+    },
+    {
+     "ags": "05334004",
+     "gemeinde": "Alsdorf",
+     "q": 1.087
+    },
+    {
+     "ags": "05334012",
+     "gemeinde": "Eschweiler",
+     "q": 1.241
+    },
+    {
+     "ags": "05334032",
+     "gemeinde": "Stolberg (Rhld.)",
+     "q": 1.101
+    }
+   ]
+  },
+  "05370": {
+   "f": 1.054,
+   "f_roh": 1.029,
+   "n": 5,
+   "n_staedte": 5,
+   "herkunft": [
+    {
+     "ags": "05370004",
+     "gemeinde": "Erkelenz",
+     "q": 1.004
+    },
+    {
+     "ags": "05370012",
+     "gemeinde": "Geilenkirchen",
+     "q": 1.045
+    },
+    {
+     "ags": "05370016",
+     "gemeinde": "Heinsberg",
+     "q": 1.042
+    },
+    {
+     "ags": "05370020",
+     "gemeinde": "Hückelhoven",
+     "q": 1.029
+    },
+    {
+     "ags": "05370040",
+     "gemeinde": "Wegberg",
+     "q": 1.014
     }
    ]
   },
@@ -386,7 +447,7 @@
    ]
   },
   "05566": {
-   "f": 1.163,
+   "f": 1.162,
    "f_roh": 1.185,
    "n": 4,
    "n_staedte": 4,
@@ -414,7 +475,7 @@
    ]
   },
   "05570": {
-   "f": 1.136,
+   "f": 1.135,
    "f_roh": 1.145,
    "n": 4,
    "n_staedte": 4,
@@ -447,7 +508,7 @@
    ]
   },
   "05754": {
-   "f": 1.131,
+   "f": 1.13,
    "f_roh": 1.136,
    "n": 5,
    "n_staedte": 13,
@@ -563,7 +624,7 @@
    ]
   },
   "08116": {
-   "f": 1.101,
+   "f": 1.1,
    "f_roh": 1.092,
    "n": 4,
    "n_staedte": 5,
@@ -605,7 +666,7 @@
    ]
   },
   "08119": {
-   "f": 1.166,
+   "f": 1.165,
    "f_roh": 1.185,
    "n": 5,
    "n_staedte": 5,
@@ -653,7 +714,7 @@
    ]
   },
   "08436": {
-   "f": 1.137,
+   "f": 1.136,
    "f_roh": 1.146,
    "n": 4,
    "n_staedte": 4,
@@ -695,7 +756,7 @@
  },
  "region": {
   "146": {
-   "f": 1.057,
+   "f": 1.056,
    "f_roh": 1.033,
    "n": 5,
    "n_staedte": 5,
@@ -734,7 +795,7 @@
    ]
   },
   "031": {
-   "f": 1.022,
+   "f": 1.021,
    "f_roh": 0.989,
    "n": 6,
    "n_staedte": 6,
@@ -783,7 +844,7 @@
    ]
   },
   "033": {
-   "f": 1.102,
+   "f": 1.101,
    "f_roh": 1.093,
    "n": 4,
    "n_staedte": 6,
@@ -827,7 +888,7 @@
    ]
   },
   "034": {
-   "f": 1.087,
+   "f": 1.086,
    "f_roh": 1.076,
    "n": 6,
    "n_staedte": 7,
@@ -1077,10 +1138,10 @@
    ]
   },
   "053": {
-   "f": 1.108,
-   "f_roh": 1.106,
-   "n": 10,
-   "n_staedte": 11,
+   "f": 1.057,
+   "f_roh": 1.05,
+   "n": 18,
+   "n_staedte": 19,
    "herkunft": [
     {
      "ags": "05316000",
@@ -1096,6 +1157,11 @@
      "q": 1.111
     },
     {
+     "ags": "05334004",
+     "gemeinde": "Alsdorf",
+     "q": 1.087
+    },
+    {
      "ags": "05334012",
      "gemeinde": "Eschweiler",
      "q": 1.241
@@ -1109,6 +1175,14 @@
      "ags": "05358008",
      "gemeinde": "Düren",
      "q": 1.06
+    },
+    {
+     "ags": "05358024",
+     "gemeinde": "Jülich",
+     "q": 1.05,
+     "gesperrt": true,
+     "gruppe": "c",
+     "speicherverbot": true
     },
     {
      "ags": "05362012",
@@ -1128,9 +1202,42 @@
      "q": 1.089
     },
     {
+     "ags": "05366044",
+     "gemeinde": "Zülpich",
+     "q": 1.039
+    },
+    {
      "ags": "05370004",
      "gemeinde": "Erkelenz",
      "q": 1.004
+    },
+    {
+     "ags": "05370012",
+     "gemeinde": "Geilenkirchen",
+     "q": 1.045
+    },
+    {
+     "ags": "05370016",
+     "gemeinde": "Heinsberg",
+     "q": 1.042
+    },
+    {
+     "ags": "05370020",
+     "gemeinde": "Hückelhoven",
+     "q": 1.029
+    },
+    {
+     "ags": "05370040",
+     "gemeinde": "Wegberg",
+     "q": 1.014
+    },
+    {
+     "ags": "05378016",
+     "gemeinde": "Leichlingen (Rhld.)",
+     "q": 1.009,
+     "gesperrt": true,
+     "gruppe": "c",
+     "speicherverbot": true
     },
     {
      "ags": "05382020",
@@ -1479,10 +1586,10 @@
    ]
   },
   "059": {
-   "f": 1.098,
-   "f_roh": 1.096,
-   "n": 17,
-   "n_staedte": 62,
+   "f": 1.093,
+   "f_roh": 1.09,
+   "n": 18,
+   "n_staedte": 63,
    "herkunft": [
     {
      "ags": "05911000",
@@ -1515,6 +1622,11 @@
      "ags": "05954016",
      "gemeinde": "Hattingen",
      "q": 1.008
+    },
+    {
+     "ags": "05954028",
+     "gemeinde": "Sprockhövel",
+     "q": 0.942
     },
     {
      "ags": "05954036",
@@ -1811,7 +1923,7 @@
    ]
   },
   "064": {
-   "f": 1.106,
+   "f": 1.105,
    "f_roh": 1.102,
    "n": 7,
    "n_staedte": 17,
@@ -1907,7 +2019,7 @@
    ]
   },
   "073": {
-   "f": 1.122,
+   "f": 1.121,
    "f_roh": 1.122,
    "n": 10,
    "n_staedte": 10,
@@ -1983,7 +2095,7 @@
    ]
   },
   "081": {
-   "f": 1.149,
+   "f": 1.148,
    "f_roh": 1.151,
    "n": 22,
    "n_staedte": 23,
@@ -2286,7 +2398,7 @@
    ]
   },
   "083": {
-   "f": 1.09,
+   "f": 1.089,
    "f_roh": 1.083,
    "n": 8,
    "n_staedte": 9,
@@ -2461,7 +2573,7 @@
    ]
   },
   "091": {
-   "f": 1.135,
+   "f": 1.134,
    "f_roh": 1.138,
    "n": 10,
    "n_staedte": 10,
@@ -2540,7 +2652,7 @@
    ]
   },
   "092": {
-   "f": 1.098,
+   "f": 1.097,
    "f_roh": 1.087,
    "n": 4,
    "n_staedte": 4,
@@ -2646,7 +2758,7 @@
    ]
   },
   "097": {
-   "f": 1.135,
+   "f": 1.134,
    "f_roh": 1.142,
    "n": 4,
    "n_staedte": 4,
@@ -3001,7 +3113,16 @@
    "speicherverbot": true,
    "gemeinde": "Leverkusen",
    "text_ebene": "region",
-   "text_n": 10
+   "text_n": 18
+  },
+  "05358024": {
+   "f": 1.05,
+   "gesperrt": true,
+   "gruppe": "c",
+   "speicherverbot": true,
+   "gemeinde": "Jülich",
+   "text_ebene": "region",
+   "text_n": 18
   },
   "05362012": {
    "f": 1.05,
@@ -3009,7 +3130,16 @@
    "gruppe": "c",
    "gemeinde": "Brühl",
    "text_ebene": "region",
-   "text_n": 10
+   "text_n": 18
+  },
+  "05378016": {
+   "f": 1.009,
+   "gesperrt": true,
+   "gruppe": "c",
+   "speicherverbot": true,
+   "gemeinde": "Leichlingen (Rhld.)",
+   "text_ebene": "region",
+   "text_n": 18
   },
   "05382020": {
    "f": 1.125,
@@ -3018,7 +3148,7 @@
    "speicherverbot": true,
    "gemeinde": "Hennef (Sieg)",
    "text_ebene": "region",
-   "text_n": 10
+   "text_n": 18
   },
   "05515000": {
    "f": 0.981,
@@ -3094,7 +3224,7 @@
    "gruppe": "a",
    "gemeinde": "Hagen",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 18
   },
   "05958004": {
    "f": 1.085,
@@ -3103,7 +3233,7 @@
    "speicherverbot": true,
    "gemeinde": "Arnsberg",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 18
   },
   "05966004": {
    "f": 1.047,
@@ -3112,7 +3242,7 @@
    "speicherverbot": true,
    "gemeinde": "Attendorn",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 18
   },
   "05966020": {
    "f": 1.013,
@@ -3121,7 +3251,7 @@
    "speicherverbot": true,
    "gemeinde": "Lennestadt",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 18
   },
   "05966024": {
    "f": 1.095,
@@ -3130,7 +3260,7 @@
    "speicherverbot": true,
    "gemeinde": "Olpe",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 18
   },
   "06414000": {
    "f": 1.114,

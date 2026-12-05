@@ -1,0 +1,394 @@
+{
+ "ags": "05334004",
+ "gemeinde": "Alsdorf",
+ "art": "einfach",
+ "stand": "2026-01-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-01-01",
+ "gueltig_bis": "2027-12-31",
+ "quelle": {
+  "url": "https://buergerportal.alsdorf.de/detail/-/vr-bis-detail/dokument/24243/download",
+  "dokument": "Mietspiegel Alsdorf für nicht preisgebundene Wohnungen im Stadtgebiet Alsdorf als Übersicht über die üblichen Entgelte gem. § 558 c BGB, gültig vom 01.01.2026 bis 31.12.2027 (Stadt Alsdorf, Bürgerportal, Tabelle 1 Seite) mit „Erläuterungen zum Mietspiegel“ (https://buergerportal.alsdorf.de/detail/-/vr-bis-detail/dokument/1347260/download, 2 Seiten)",
+  "seite": "Tabelle S. 1; Erläuterungen S. 1 (Lage, Modernisierung, Wohnungsgröße, Einfamilienhäuser), S. 2 (Geltung bis 31.12.2027, erhältlich bei)",
+  "lizenz": "kein Rechtevorbehalt und kein Nutzungshinweis in Tabelle und Erläuterungen (Herausgeberin Stadt Alsdorf, Logo der Stadt), geprüft am 2026-12-05",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
+ "hinweis": "Ernte 05.12.2026 (Runde 6, Nachsuche). Textschicht und Druckbild der Tabelle stimmen überein (pdftotext -layout gegen Seitenbild). Tabelle Baujahr × Wohnlage (einfach, mittel, gut) × Ausstattung, NUR Spannen von–bis, „mittel“ = Mitte der Spanne (DealPilot-Rechnung). Ausstattung A „mit Bad/Dusche oder mit Heizung“ nur bis Baujahr 1970 belegt, B „mit Bad/Dusche und mit Heizung“ Standard. Ab Baujahr 2021 nicht erfasst („kein ausreichendes Datenmaterial“, kein Wert). Lage: „Der weitaus überwiegende Teil des Wohnbestandes ist der mittleren Wohnlage zuzuordnen“ (Erläuterungen S. 1), daher Standard mittel. Wohnungsgröße (Erläuterungen S. 1): Normalwohnungen i. d. R. bis 100 m²; Abschläge über 100–110 m² −10 %, über 110–120 m² −15 %, über 120 m² −20 % automatisch abgebildet. Zuschläge für Kleinwohnungen (bis 25 m² +30 %, über 25–35 m² +20 %, über 35–45 m² +10 %) gelten laut Text nur „im Einzelfall“ bei Kleinwohnungen unter 45 m² mit integriertem Sanitär- und Versorgungsbereich (der Text nennt zugleich „bis zu 10, 15 oder 20 %“, Widerspruch im Dokument) – nicht abgebildet. Vollmodernisierung (mindestens 1/3 Neubauaufwand) ändert die Altersgruppe. Wertsteigernde und wertmindernde Merkmale ohne Betrag, nicht abgebildet. Einfamilienhäuser: Werte sinngemäß, „jedoch ohne Großwohnungsabschlag“ – der Kern wendet den Flächenabschlag derzeit auch bei Häusern an (offene Abweichung). Art „einfach“ aus dem Wortlaut (Übersicht über die üblichen Entgelte gem. § 558c BGB). Erhältlich auch bei Haus & Grund Alsdorf und Umgebung e. V. und Mieterschutzverein für Aachen und Umgegend e. V.",
+ "haus": {
+  "regel": "gilt",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Dokument nennt nur „vermietete Einfamilienhäuser“ ohne „freistehend“; nach § 181 Abs. 2 BewG umfasst das auch Doppelhaushälfte und Reihenhaus, Zweifamilienhaus nicht genannt.",
+  "beleg": "Erläuterungen S. 1 Wohnungsgröße: „Für vermietete Einfamilienhäuser gelten die Werte des Mietspiegels sinngemäß, jedoch ohne Großwohnungsabschlag, wobei die Besonderheiten des Einzelfalles zu berücksichtigen sind.“"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1970,
+     "label": "bis 1970"
+    },
+    {
+     "von": 1971,
+     "bis": 1980,
+     "label": "1971–1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "1991–2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2010,
+     "label": "2001–2010"
+    },
+    {
+     "von": 2011,
+     "bis": 2020,
+     "label": "2011–2020"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "A",
+     "label": "A: mit Bad/Dusche oder mit Heizung"
+    },
+    {
+     "schluessel": "B",
+     "label": "B: mit Bad/Dusche und mit Heizung",
+     "standard": true,
+     "aliase": [
+      "standard",
+      "normal"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 3.6,
+    "mittel": 4,
+    "oben": 4.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 3.7,
+    "mittel": 4.15,
+    "oben": 4.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 3.9,
+    "mittel": 4.3,
+    "oben": 4.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 4.3,
+    "mittel": 4.95,
+    "oben": 5.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 4.6,
+    "mittel": 5.25,
+    "oben": 5.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 5,
+    "mittel": 5.65,
+    "oben": 6.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 5.9,
+    "mittel": 6.35,
+    "oben": 6.8,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 6.1,
+    "mittel": 6.6,
+    "oben": 7.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 7.1,
+    "mittel": 7.85,
+    "oben": 8.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 4.7,
+    "mittel": 5.6,
+    "oben": 6.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 4.9,
+    "mittel": 5.9,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 5.4,
+    "mittel": 6.15,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.3,
+    "mittel": 6.8,
+    "oben": 7.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.6,
+    "mittel": 7.2,
+    "oben": 7.8,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.5,
+    "mittel": 8.25,
+    "oben": 9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 5,
+    "mittel": 6,
+    "oben": 7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 5.3,
+    "mittel": 6.2,
+    "oben": 7.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 5.5,
+    "mittel": 6.35,
+    "oben": 7.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.5,
+    "mittel": 7.3,
+    "oben": 8.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.8,
+    "mittel": 7.7,
+    "oben": 8.6,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.2,
+    "mittel": 8.8,
+    "oben": 9.4,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "wohnungsgroesse",
+    "label": "Großwohnungsabschlag",
+    "art": "pct",
+    "beleg": "Erläuterungen S. 1 Wohnungsgröße",
+    "wfl_klassen": [
+     {
+      "von": 100,
+      "von_inkl": false,
+      "bis": 110,
+      "wert": -10
+     },
+     {
+      "von": 110,
+      "von_inkl": false,
+      "bis": 120,
+      "wert": -15
+     },
+     {
+      "von": 120,
+      "von_inkl": false,
+      "bis": null,
+      "wert": -20
+     }
+    ]
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 4.9,
+    "mittel": 5.9,
+    "oben": 6.9
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "mittlere Lage, B; Mitte von 4,90 und 6,90"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 60,
+    "lage": "einfach",
+    "ausstattung": "A"
+   },
+   "erwartet": {
+    "unten": 3.6,
+    "mittel": 4,
+    "oben": 4.4
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 115,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 6.97,
+    "mittel": 7.48,
+    "oben": 7.99
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "8,20–9,40, Mitte 8,80, Abschlag über 110–120 m² −15 %"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1985,
+    "wfl": 70,
+    "ausstattung": "A"
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "A nur bis 1970 belegt"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2021 nicht erfasst"
+  }
+ ]
+}
