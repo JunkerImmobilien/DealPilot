@@ -79,3 +79,28 @@ html.dp-dc-einbettung.dkb-an #dealcheck.dk-d3{--d3-dim:rgba(236,230,214,.50)}
   .abw-hero .abw-b,.abw-klebe .abw-b{transition:none}
   .abw-hero .abw-b.an,.abw-hero .abw-b.aus,.abw-klebe .abw-b.an,.abw-klebe .abw-b.aus{animation:none}
 }
+
+/* ── hc-buehne-1 (05.12.2026) · Haus-Check-Seite: EIN Bildwechsel über Kopf („Ist das Haus sein Geld wert?“) und Rechner
+   („Passt der Preis?“). Marcel: „dass wir da nicht zwei unterschiedliche Bilder reinpacken“. Die Abschnitte werden durchsichtig,
+   die Ebene .dkb liegt auf .hc-buehne. ── */
+.hc-buehne{position:relative;background:#070707;isolation:isolate}
+.hc-buehne>.hero,.hc-buehne>#dealcheck{background:transparent!important;position:relative;z-index:1}
+.hc-buehne>.hero .hero-veil,.hc-buehne>.hero .hero-orb{display:none}
+.hc-buehne>.dkb{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.hc-buehne>.dkb .dkb-b{position:absolute;inset:-2%;background:#070707 center 40%/cover no-repeat;opacity:0;
+  transition:opacity 1.8s ease-in-out;will-change:opacity}
+.hc-buehne>.dkb .dkb-b.an{opacity:.62}
+.hc-buehne>.dkb .dkb-b.an,.hc-buehne>.dkb .dkb-b.aus{animation:dkbZoom 9s linear both}
+.hc-buehne>.dkb::after{content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,rgba(7,7,7,.55) 0,rgba(7,7,7,0) 14%,rgba(7,7,7,0) 88%,#070707 100%),
+    linear-gradient(90deg,rgba(7,7,7,.88) 0,rgba(7,7,7,.76) 38%,rgba(7,7,7,.48) 70%,rgba(7,7,7,.40) 100%)}
+/* die Kopfzeilen-Regeln für das alte Hausbild (.hero:has(.hero-haus)) greifen nicht mehr, die Überschrift behält ihren Schatten */
+.hc-buehne>.hero h1{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+@media (max-width:760px){
+  .hc-buehne>.dkb::after{background:linear-gradient(180deg,rgba(7,7,7,.45) 0,rgba(7,7,7,.70) 30%,rgba(7,7,7,.84) 100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .hc-buehne>.dkb .dkb-b{transition:none}
+  .hc-buehne>.dkb .dkb-b.an,.hc-buehne>.dkb .dkb-b.aus{animation:none}
+}

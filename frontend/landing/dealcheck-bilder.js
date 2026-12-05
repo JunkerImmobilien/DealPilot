@@ -124,15 +124,16 @@
 
   /* ── 1. Deal-Check ─────────────────────────────────────────────────────────────── */
   (function () {
-    var sec = document.getElementById('dealcheck'); if (!sec || sec.querySelector('.dkb')) return;
+    var sec = document.getElementById('dealcheck'); if (!sec || sec.querySelector('.dkb') || document.querySelector('.hc-buehne > .dkb')) return;
     var einb = document.documentElement.classList.contains('dp-dc-einbettung');
-    var root = einb ? sec.querySelector('.dk-szene') : sec;
+    var buehne = !einb && sec.closest && sec.closest('.hc-buehne');   /* hc-buehne-1: Haus-Check, ein Bild über Kopf und Rechner */
+    var root = einb ? sec.querySelector('.dk-szene') : (buehne || sec);
     if (!root) return;
     var SETS = { selbst: ['efh-1', 'efh-2', 'efh-3'], verm: ['mfh-1', 'mfh-2', 'mfh-3'] };
     var ebene = document.createElement('div'); ebene.className = 'dkb'; ebene.setAttribute('aria-hidden', 'true');
     root.insertBefore(ebene, root.firstChild);
     function modus() { return sec.classList.contains('eg-an') ? 'selbst' : 'verm'; }
-    var w = Wechsler({ id: 'dc', gruppe: 'dc', ordner: 'dc-bg', ebene: ebene, beobachte: sec, tag: 'i', klasse: 'dkb-b',
+    var w = Wechsler({ id: 'dc', gruppe: 'dc', ordner: 'dc-bg', ebene: ebene, beobachte: buehne || sec, tag: 'i', klasse: 'dkb-b',
       richtung: 1, marge: '300px 0px', liste: function () { return SETS[modus()]; }, start: function () { return 0; },
       anzeigen: function () { document.documentElement.classList.add('dkb-an'); } });
     /* Moduswechsel („Zum Vermieten“ / „Selbst nutzen“): sanft auf das andere Set */
@@ -162,3 +163,4 @@
     beobachte: document.getElementById('workflow'), tag: 'i', klasse: 'abw-b', richtung: -1, marge: '200px 0px',
     liste: function () { return ANLAGE; }, start: function (l) { return l.length - 1; } });
 })();
+/* hc-buehne-1 (05.12.2026): auf der Haus-Check-Seite liegt die Ebene auf .hc-buehne (Kopf + Rechner), erstes Bild sofort. */
