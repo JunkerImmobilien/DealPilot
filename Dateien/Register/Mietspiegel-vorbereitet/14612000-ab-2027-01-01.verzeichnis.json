@@ -1,0 +1,15 @@
+{
+ "zweck": "Felder für den Verzeichnis-Satz 14612000 (Dresden), am 01.01.2027 zusammen mit 14612000-ab-2027-01-01.json (nach werte/14612000.json) übernehmen",
+ "14612000": {
+  "stand": "2026-11",
+  "gueltig_ab": "2027-01-01",
+  "gueltig_bis": null,
+  "naechste_anpassung": "2029",
+  "vermutung_bis": "2028-12-31",
+  "vermutung_bis_herleitung": "abgeleitet_gueltig_ab_plus_2",
+  "url": "https://www.dresden.de/media/pdf/sozialamt/Mietspiegel_Dresden_2027.pdf",
+  "quelle_geprueft_am": "2026-12-05",
+  "beleg": "Dresdner Mietspiegel 2027 (URL im Feld url, November 2026): PDF-S. 3 „Für den Mietspiegel 2027 wurden die Basismieten des Mietspiegels 2025 … angepasst“, am 26.10.2026 von Mieterverein und Haus & Grund als qualifiziert anerkannt; PDF-S. 4 „Dieser Mietspiegel gilt ab 1. Januar 2027“; PDF-S. 6 Tabelle 1 Basismiete, PDF-S. 7–9 Tabellen 2–8 Faktoren → regression",
+  "hinweis": "Indexanpassung des Mietspiegels 2025 (VPI), qualifiziert, gilt ab 01.01.2027; Enddatum nicht genannt. Online-Mietspiegel der Stadt; Dokumentation 2025 unter https://www.dresden.de/media/pdf/sozialamt/mietspiegel-dokumentation-2025.pdf"
+ }
+}

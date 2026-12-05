@@ -431,7 +431,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Reutlingen | 08415061 | 118.852 | qualifiziert | regression | frei | 2027-01-31 | verboten (Speicherverbot) | [Quelle](https://www.reutlingen.de/de/Leben/Bauen-Wohnen/Mietspiegel/Mietspiegel-2025) |
 | Esslingen am Neckar | 08116019 | 96.182 | qualifiziert | regression | frei 5,00 € Schutzgebühr Druckfassung; PDF kostenlos |  | verboten (Speicherverbot) | [Quelle](https://www.esslingen.de/mietspiegel) |
 | Ludwigsburg | 08118048 | 92.858 | qualifiziert | regression | frei | 2027-07-31 | verboten (Speicherverbot) | [Quelle](https://www.ludwigsburg.de/site/Ludwigsburg-Internet-2020/get/params_E-383413171/24168309/Dokumentation_Mietspiegel_Ludwigsburg_2025.pdf) |
-| Tübingen | 08416041 | 92.322 | qualifiziert | tabelle | frei 5,00 € Schutzgebühr Druckfassung (zzgl. Versand) | 2026-11-30 | fertig | [Quelle](https://www.tuebingen.de/mietspiegel) |
+| Tübingen | 08416041 | 92.322 | qualifiziert | tabelle | frei 5,00 € Schutzgebühr Druckfassung (zzgl. Versand) | 2028-11-30 | fertig | [Quelle](https://www.tuebingen.de/mietspiegel) |
 | Villingen-Schwenningen | 08326074 | 89.756 | qualifiziert | tabelle | frei | 2026-11-30 | verboten (Speicherverbot) | [Quelle](https://www.villingen-schwenningen.de/bauen-wohnen/stadtplanung/wohnungswesen/) |
 | Konstanz | 08335043 | 86.919 | qualifiziert | regression |  | 2027-11-30 | verboten (Speicherverbot) | [Quelle](https://www.konstanz.de/site/Konstanz/get/params_E-2040053820_Dattachment/729933/Methodenbericht%20zum%20Gemeinsamen%20Mietspiegel%20Konstanz-Allensbach-Reichenau%202025.pdf) |
 | Aalen | 08136088 | 67.621 | qualifiziert | regression | frei | 2027-07-31 | verboten (Speicherverbot) | [Quelle](https://www.aalen.de/broschuere-qualifizierter-mietspiegel-aalen-essingen-2025.201264.25.htm) |
@@ -506,7 +506,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Starnberg | 09188139 | 24.471 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.starnberg.de/buergerservice-verwaltung/was-erledige-ich-wo/leistungen/mietspiegel) |
 | Herzogenaurach | 09572132 | 24.237 | qualifiziert | regression | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.herzogenaurach.de/fileadmin/user_upload/Content/Planungsamt/Stadtentwicklung/Mietspiegel/Mietspiegelbroschuere_Herzogenaurach_Fortschreibung_2026.pdf) |
 | Puchheim | 09179145 | 20.858 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.puchheim.de/puchheim/web.nsf/gfx/med_fdih-dcvbtm_2df0b3/$file/Mietspiegel%202024%20der%20Stadt%20Puchheim%20(g%C3%BCltig%20ab%201.%20Januar%202025).pdf) |
-| Garching b. München | 09184119 | 17.656 | qualifiziert | regression | frei |  | fertig | [Quelle](https://www.garching.de/Qualifizierter-Mietspiegel/_/Mietspiegel%202024.pdf) |
+| Garching b. München | 09184119 | 17.656 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.garching.de/Qualifizierter-Mietspiegel/_/Garching_2026_Mietspiegel_V10_clean.pdf) |
 | Feucht | 09574123 | 13.714 | einfach | tabelle | frei |  | verboten (Speicherverbot) | [Quelle](https://www.feucht.de/fileadmin/Dateien/Dateien/Bauen_Wirtschaft_Umwelt/Mietspiegel/Feucht_2025_Mietspiegel_V2.pdf) |
 
 ## Region Ost (BE, BB, SN, ST, TH) · fertig 23, gesperrt 3, verboten 10, unklar 1, kein 4, offen 1

@@ -196,7 +196,9 @@ Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abe
 - Saarbrücken: Tabellen am Druckbild ablesen (Textschicht verfälscht), dann Wertedatei (SL hat sonst keine).
 - ~~Darmstadt, Frankfurt, Karlsruhe, Heidelberg, Ulm, Essen, Münster, Koblenz, Hamm: frei, noch nicht geerntet.~~ Am 05.12.2026 gemessen: alle haben eine Wertedatei bzw. (Speicherverbot) ein Kalibrier-Raster. Ernte 05.12.: Kreis Coesfeld 2026 (11 Orte, neu ab 01.12.2026) und Ludwigsfelde 2026, Bericht `Dateien/Register/Ernte-2026-12-05-mietspiegel.md`.
 - Wuppertal 2026 (ab 01.12.2026): wuppertal.de hinter Cloudflare (403), PDF von Hand laden, dann ernten. Puchheim-Raster wartet auf Zensuszeile (`raster-wartet-zensus/`), Ludwigsfelde ebenso für die Kalibrierung.
-- Nächste Nachernte (abgelaufen bzw. bis 31.12.2026): Tübingen, Görlitz, Cottbus, Herne, Düren, Karlsruhe, Dresden, Rastatt, Coswig, Dortmund 2027.
+- ~~Nächste Nachernte: Tübingen, Görlitz, Cottbus, Herne, Düren, Karlsruhe, Dresden, Rastatt, Coswig.~~ Runde 2 am 05.12.2026 (`Dateien/Register/Ernte-2026-12-05-mietspiegel-2.md`): Tübingen 2026 und Garching b. München 2026 geerntet, Dresden 2027 vorbereitet.
+- **01.01.2027: Dresden 2027 scharf schalten** — `Dateien/Register/Mietspiegel-vorbereitet/14612000-ab-2027-01-01.json` nach `werte/14612000.json`, Verzeichnisfelder aus `…verzeichnis.json` daneben, dann Ableitungen und Prüfer.
+- Noch ohne Nachfolger (Stand 05.12.2026): Herne, Karlsruhe, Rastatt, Coswig (alle bis 31.12.2026), Görlitz, Cottbus („voraussichtlich Ende 2026“), Düren (Anpassung zum 01.01.2027 angekündigt), Teltow („Mitte 2026“ angekündigt, nicht erschienen), Freiburg 2027 (Raster, Fortschreibung angekündigt), Dortmund 2027, Wuppertal (Cloudflare).
 - Punkte-Mietspiegel (Pforzheim, Magdeburg, Schweinfurt, Gera, Siegen) rechnet werte.js noch nicht.
 - Einfache Mietspiegel nach Ablauf: App kennzeichnet bisher nur qualifizierte als veraltet.
 - Marcel: Hauszuschlag „Einfamilienhaus“ auch für DHH/RH (Annahme) ok? Prod-Freigabe v5080.
