@@ -202,7 +202,7 @@
     if (_klein && (cls === 'pw-live' || cls === 'pw-pmini')) return '<div class="pw-leer ' + cls + '-leer">' + piktogramm(k) + '</div>';   /* Handy: nur die Vorlagen zeichnen, der Rest bremst die Bedienung */
     if (!billig(k)) { warte(k); return '<div class="pw-leer pw-wartet ' + cls + '-leer" data-mk="' + k + '" data-cls="' + cls + '" data-mh="' + maxH + '">' + piktogramm(k) + '</div>'; }
     var rk = k + '|' + cls;
-    if (_reuse && _reuse[rk]) { _reuseNutz[rk] = _reuse[rk]; delete _reuse[rk]; return '<i class="pw-ph" data-ph="' + esc(rk) + '"></i>'; }   /* cockpit-tempo-2 */
+    if (_reuse && (_reuse[rk] || _ablage[rk])) { _reuseNutz[rk] = _reuse[rk] || _ablage[rk]; delete _reuse[rk]; delete _ablage[rk]; return '<i class="pw-ph" data-ph="' + esc(rk) + '"></i>'; }   /* cockpit-tempo-2 */
     var m = miniHtml(k);
     if (!m) return '<div class="pw-leer ' + cls + '-leer">' + piktogramm(k) + '</div>';
     return '<div class="pw-mini ' + cls + '" data-mk="' + esc(rk) + '" data-maxh="' + maxH + '" aria-hidden="true" inert><div class="pw-mini-in" data-ew="' + m.w + '" style="width:' + m.w + 'px">' + huelle(m.h) + '</div></div>';
@@ -409,7 +409,7 @@
   }
   /* cockpit-tempo-2 · Behälter neu aufbauen, gezeichnete Bilder (.pw-mini[data-mk]) aber umhängen statt neu einlesen.
      miniBox() setzt für ein vorhandenes Bild nur einen Platzhalter (_reuse). */
-  var _reuse = null, _reuseNutz = {};
+  var _reuse = null, _reuseNutz = {}, _ablage = {};   /* _ablage: Bilder entfernter Bausteine, für Rückgängig und Vorlagenwechsel */
   /* Abgleich nach Schlüssel: L = [{ k, sig, html() }]. Ein Kind mit gleichem Schlüssel und gleicher Signatur bleibt
      stehen (kein Neueinlesen, kein Neustylen seines Bildes), sonst wird es aus html() gebaut; die Bilder des alten
      Knotens werden dabei umgehängt (_reuse). Danach nur die Reihenfolge korrigiert. Neue Knoten sammelt _neu. */
@@ -427,10 +427,10 @@
       [].slice.call(m.querySelectorAll('i.pw-ph[data-ph]')).forEach(function (ph) { var r = _reuseNutz[ph.getAttribute('data-ph')]; if (r) ph.parentNode.replaceChild(r, ph); });
       _reuseNutz = {};
       m.setAttribute('data-ak', x.k); m.setAttribute('data-sig', x.sig);
-      if (n) { n.parentNode.replaceChild(m, n); delete alt[x.k]; }
+      if (n) { [].forEach.call(n.querySelectorAll('.pw-mini[data-mk]'), function (q) { _ablage[q.getAttribute('data-mk')] = q; }); n.parentNode.replaceChild(m, n); delete alt[x.k]; }
       _neu.push(m); return m;
     });
-    Object.keys(alt).forEach(function (k) { alt[k].remove(); });
+    Object.keys(alt).forEach(function (k) { [].forEach.call(alt[k].querySelectorAll('.pw-mini[data-mk]'), function (m) { _ablage[m.getAttribute('data-mk')] = m; }); alt[k].remove(); });
     soll.forEach(function (n, i) { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
   }
   function skalieren() { skalierenIn(document.getElementById('dp-pw')); }
@@ -554,7 +554,7 @@
     if (p) p.parentNode.removeChild(p); if (h) h.parentNode.removeChild(h);
     var off = document.getElementById('pw-off'); if (off) off.parentNode.removeChild(off);
     var pss = document.getElementById('pw-psk-stil'); if (pss) pss.parentNode.removeChild(pss);
-    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0;
+    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0; _ablage = {};
     try { if (API && API.offen) API.offen(false); } catch (e) {}   /* cockpit-tempo-2 · Cockpit jetzt einmal nachziehen */
     _offen = false; _rueck = []; document.removeEventListener('keydown', taste, true); window.removeEventListener('resize', zeichnen);
     document.documentElement.classList.remove('pw-offen');
@@ -596,7 +596,7 @@
       + '<button type="button" class="btn btn-ghost pw-alt" data-pw="leiste" title="Die bisherige Liste">Als Liste</button><button type="button" class="btn btn-gold" data-pw="zu">Fertig</button></div></div>'
       + '</div></div>'
       + '<div id="pw-pop" class="pw-pop" hidden aria-hidden="true"></div>';
-    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0; _erstes = true; _neu = [];
+    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0; _erstes = true; _neu = []; _ablage = {};
     document.body.appendChild(p); document.documentElement.classList.add('pw-offen');
     try {   /* Helligkeit der Akzentfarbe (Partner) messen: dunkel => heller Kopftext */
       var m = (getComputedStyle(p.querySelector('.pw-sym') || p).color || '').match(/\d+(\.\d+)?/g);
