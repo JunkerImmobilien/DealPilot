@@ -555,6 +555,7 @@
     var off = document.getElementById('pw-off'); if (off) off.parentNode.removeChild(off);
     var pss = document.getElementById('pw-psk-stil'); if (pss) pss.parentNode.removeChild(pss);
     _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0;
+    try { if (API && API.offen) API.offen(false); } catch (e) {}   /* cockpit-tempo-2 · Cockpit jetzt einmal nachziehen */
     _offen = false; _rueck = []; document.removeEventListener('keydown', taste, true); window.removeEventListener('resize', zeichnen);
     document.documentElement.classList.remove('pw-offen');
     try { if (_vorher && _vorher.focus) _vorher.focus(); } catch (e) {}
@@ -565,6 +566,7 @@
     if (window.DpVorschau && !api.__frei) { window.DpVorschau.frei('grafiken_neu').then(function (an) { if (an) { api.__frei = true; oeffnen(api); } }); return; }
     API = api; if (_offen) { zeichnen(); return; }
     _offen = true; _vorher = document.activeElement; _rueck = []; stil();
+    try { if (API.offen) API.offen(true); } catch (e) {}
     /* v4985 · Runde 4: Aufbau und Klassen wie das Einstellungen-Fenster (settings.js, help.js): global-view-overlay,
        set-modal-v2 set-modal-cream, dp-modal-topband (Markenleiste + goldener Kopf), modal-side (seit v4995 die Palette mit Symbolleiste),
        set-modal-content mit pane-wrap und settings-footer (btn-ghost, btn-gold). Das Raster setzt stil() unter #dp-pw.

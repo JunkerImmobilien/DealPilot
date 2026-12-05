@@ -491,6 +491,7 @@
     br.projektion = 'ganz';
     return { v: 2, an: an, ord: ord, ordVb: ordVb, br: br, vorlage: v.k, kz: (_ans && _ans.kz) || kzStandard() };
   }
+  var _wsOffen = false, _wsNach = false;   /* cockpit-tempo-2 · Arbeitsbereich offen, Anwenden aufgeschoben */
   var _ans = null, _ansServer = false, _bkOffen = false, _bkVorher = null, _bkPut = null, _KZH_LETZT = null, _T_LETZT = null, _ROWS_LETZT = null;
   /* v1 (v4260) kannte nur an/aus: die Häkchen bleiben, Reihenfolge und Breite kommen aus Standard */
   function normal(s) {
@@ -659,8 +660,11 @@
     /* cockpit-tempo-2 · danach einmal entprellt nachzeichnen (zeichnet eben eingeschaltete Module, pfmZeichnen). Bisher
        stieß das der Beobachter in start() an, weil der Arbeitsbereich bei jedem Klick sein ganzes Fenster neu aufbaute.
        Kennzahlen: wie kzGeaendert() (Signatur weg, damit die Leiste neu gezeichnet wird), aber das Neuzeichnen des
-       Cockpits entprellt statt im Klick (gemessen bis 1 s je Klick bei Vorlage, Rückgängig, Zurücksetzen). */
-    speichern: function (mitKz) { ansSpeichern(); ansichtAnwenden(); if (mitKz) { var h = document.querySelector('[data-dp-gp="kopf"]'); if (h) h.removeAttribute('data-gp-sig'); } spaeter(); },
+       Cockpits entprellt statt im Klick (gemessen bis 1 s je Klick bei Vorlage, Rückgängig, Zurücksetzen).
+       Solange der Arbeitsbereich offen ist (offen(true)), verdeckt er das Cockpit: angewandt wird dann EINMAL beim
+       Schließen (offen(false)); gespeichert wird weiter sofort. Ein Arbeitsbereich ohne offen() wendet wie bisher sofort an. */
+    speichern: function (mitKz) { ansSpeichern(); if (mitKz) { var h = document.querySelector('[data-dp-gp="kopf"]'); if (h) h.removeAttribute('data-gp-sig'); } if (_wsOffen) _wsNach = true; else { ansichtAnwenden(); spaeter(); } },
+    offen: function (an) { _wsOffen = !!an; if (!an && _wsNach) { _wsNach = false; ansichtAnwenden(); spaeter(); } },
     seitenleiste: function () { ansichtOeffnenLeiste(); }
   };
   function ansichtOeffnen() {

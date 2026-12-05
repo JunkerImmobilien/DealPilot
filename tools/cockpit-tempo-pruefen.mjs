@@ -87,12 +87,13 @@ function werkstattBefund(w, gp) {
   const ls = fn(w, 'ladeSchritt', 'function naechster');
   if (!(/naechster\(p\)/.test(ls) && !/k = _warte\[0\]/.test(ls))) f.push('Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle');
   if (!/closest\('\[data-dp-gp\],\[data-dp-gn\],#dp-pw,#pw-off'\)/.test(gp) || !/function nurWerkstatt/.test(gp)) f.push('Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen');
-  if (!/speichern: function \(mitKz\) \{ ansSpeichern\(\); ansichtAnwenden\(\); if \(mitKz\) \{ var h = document\.querySelector\('\[data-dp-gp="kopf"\]'\); if \(h\) h\.removeAttribute\('data-gp-sig'\); \} spaeter\(\); \}/.test(gp)) f.push('nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)');
+  if (!(/if \(_wsOffen\) _wsNach = true; else \{ ansichtAnwenden\(\); spaeter\(\); \}/.test(gp) && /offen: function \(an\) \{ _wsOffen = !!an; if \(!an && _wsNach\) \{ _wsNach = false; ansichtAnwenden\(\); spaeter\(\); \} \}/.test(gp)
+    && /API\.offen\(true\)/.test(w) && /API\.offen\(false\)/.test(w))) f.push('Cockpit wird bei offenem Fenster einmal beim Schliessen angewandt und nachgezeichnet, sonst entprellt');
   return f;
 }
 console.log('── A2 · Code Ansicht anpassen');
 {
-  const PRUEF = ['skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)', 'Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung', 'Palette und Raster abgeglichen nach Schluessel (Unveraendertes bleibt stehen), neue Bilder im naechsten Bild skaliert', 'Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle', 'Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen', 'nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)'];
+  const PRUEF = ['skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)', 'Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung', 'Palette und Raster abgeglichen nach Schluessel (Unveraendertes bleibt stehen), neue Bilder im naechsten Bild skaliert', 'Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle', 'Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen', 'Cockpit wird bei offenem Fenster einmal beim Schliessen angewandt und nachgezeichnet, sonst entprellt'];
   const jetzt = werkstattBefund(lies('frontend/js/pf-werkstatt.js'), lies('frontend/js/grafiken-portfolio.js'));
   PRUEF.forEach((t) => ok(t, !jetzt.includes(t)));
   let altW = '', altG = '';
@@ -275,6 +276,7 @@ if (arg('browser') || arg('ansicht')) {
     /* Speichern: hoechstens ein Versuch je Aenderung (entprellt), keiner beim Ansehen. Lauf 1 zaehlt (die Huelle steht ab Lauf 1). */
     const L1 = laeufe[0].aktionen, ansehen = ['vorschau-gross', 'palette-blaettern', 'palette-oben', 'handy', 'bildschirm', 'fertig'];
     ok(`${kz}: Speichern hoechstens einmal je Aenderung, nie beim Ansehen`, L1.every((x) => ansehen.includes(x.a) ? x.put === 0 : x.put <= 1), L1.map((x) => x.a + ':' + x.put).join(' '));
+    ok(`${kz}: Cockpit nach dem Schliessen passt zum Stand (sichtbar, Reihenfolge, Breite je Modul)`, laeufe.every((r) => Array.isArray(r.cockpit) && r.cockpit.length === 0), laeufe.map((r) => r.cockpit));
     /* Ergebnis gleich: Stand nach jeder Aktion wie mit dem alten Code (Basis aus der Messung vorher, --basis-schreiben) */
     if (fs.existsSync(ANSICHT_BASIS())) {
       const basis = JSON.parse(fs.readFileSync(ANSICHT_BASIS(), 'utf8')), jetzt = laeufe[0].staende;
