@@ -47,7 +47,7 @@
   /* v3730 · Marcel 18.11.2026: Pilot und Mechaniker sind in KEINEM Video zu sehen. Bisher erst ab start() (css(),
      dpm-laeuft) bzw. im Studio; jetzt ab dem ersten Laden jeder Seite mit ?messe=, auch vor dem Start und nach
      jedem Neuladen eines Kontowechsels (pdWechsel), dazu die offene Blase und das Bordbuch-Fenster. */
-  try { if (/[?&]messe=/.test(location.search)) { var _pf = document.createElement('style'); _pf.id = 'dpm-figuren-weg'; _pf.textContent = '#dp-pilot,#dp-tower,.dp-pilot-fab,#dp-blase-fab,#dp-blase,#dp-bb-fab{display:none!important}'; (document.head || document.documentElement).appendChild(_pf); } } catch (e) {}
+  try { if (/[?&]messe=/.test(location.search)) { var _pf = document.createElement('style'); _pf.id = 'dpm-figuren-weg'; _pf.textContent = '#dp-pilot,#dp-tower,.dp-pilot-fab,#dp-blase-fab,#dp-blase,#dp-bb-fab,#dp-aus-hinweis{display:none!important}';   /* vp2-1205 · + Hinweis „Pilot ausgeblendet“ (pilot-aus-1) */ (document.head || document.documentElement).appendChild(_pf); } } catch (e) {}
   function anStudio(m) { try { m.source = 'dp-messe-studio'; window.parent.postMessage(m, location.origin); } catch (e) {} }
   var TEMPO = (function () { try { var t = parseFloat(new URLSearchParams(location.search).get('tempo')); return (t > 0.3 && t < 4) ? t : 1.4; } catch (e) { return 1.4; } })();
   function warte(ms) { if (ms >= 600) ms = Math.round(ms * TEMPO); return new Promise(function (r, x) { var l = lauf; setTimeout(function () { l === lauf ? r() : x('stopp'); }, ms); }); }
@@ -200,8 +200,18 @@
   /* V5 30.11.2026 · Kundentext ohne Gedankenstrich (Marcel): auch was live aus der App gelesen wird (z. B. ein Maßstab
      „… — grobe Orientierung …“) kommt so nicht mehr ins Bild. Bereiche wie 5–6 % bleiben (ohne Leerzeichen). */
   function ohneStrich(t) { return String(t == null ? '' : t).replace(/\s+[—–]\s+/g, ', ').replace(/—/g, ', '); }
+  /* vp2-1205 · Mindeststandzeit je Zeile (Regel: 4 s plus 1 s je 15 Zeichen, Titel und Text, echte Zeit).
+     Prüflauf 05.12.2026: Zeilen mit fester Wartezeit standen 6 bis 8 s bei 10 bis 12 s Soll (Ü1 „Die Miete“,
+     „Sofort eine Einschätzung“). zeige() wartet deshalb den Rest der laufenden Zeile ab, bevor der Kegel
+     weiterzieht, und nach der letzten Szene wartet der Lauf ebenso. Zeilen über b2oZeile/lies() sind schon lang genug. */
+  var _zeileBis = 0;
+  async function zeileRest() {
+    var r = _zeileBis - Date.now(); _zeileBis = 0;
+    if (r > 50) { var l = lauf; await new Promise(function (ok, x) { setTimeout(function () { l === lauf ? ok() : x('stopp'); }, r); }); }
+  }
   function zeile(kick, text, i, n) {
     kick = ohneStrich(kick); text = ohneStrich(text);
+    _zeileBis = Date.now() + 4000 + 1000 * (textLen(kick) + textLen(text)) / 15;
     zeileMerken(kick, text, i);
     i = kapNr(i);
     if (STUDIO) { anStudio({ type: 'kapitel', kick: (_aktiv && _aktiv.titel) || 'DealPilot', titel: kick, text: text, i: i, n: n }); return; }
@@ -379,6 +389,7 @@
       sicht: f(sr), scroller: sc ? (sc.id || sc.className || sc.tagName).toString().slice(0, 40) : null, zielName: (z.id || z.className || z.tagName).toString().slice(0, 40) };
   };
   async function zeige(ziel, pad) {
+    await zeileRest();   /* vp2-1205 */
     _ziel = ziel || null; _pad = pad == null ? 10 : pad;
     /* v2219d · Szenenwechsel: die alte Zeile geht mit dem alten Ziel (sie stand
        gemessen 2-3 s über dem nächsten Reiter) */
@@ -1467,8 +1478,7 @@
         /* GEMESSEN: mit geladenem Objekt deckt der Deal-Score-Hinweis der
            Seitenleiste den Knopf ab - geklickt wird über den Bedienweg,
            gezeigt wird danach der Kopf „Neues Objekt" */
-        var kn = sbKnopf('new')();
-        if (kn) kn.click(); else if (typeof window.sbActionsAction === 'function') sbActionsAction('new');
+        await neuesObjektKlick();   /* vp2-1205 */
         await warteAuf(function () { return DPM_B2O.angelegt.length >= 2 && /Neues Objekt/.test((q('#hdr-obj') || {}).textContent || ''); }, 8000);
         await warte(600);
         var m = q('.main-col'); if (m) m.scrollTop = 0;
@@ -1710,6 +1720,16 @@
           if (id && DPM_REIHE.angelegt.indexOf(id) < 0) DPM_REIHE.angelegt.push(id);
         }).catch(function () {});
       }
+      /* vp2-1205 · Prüflauf 05.12.2026: „Original aufbewahren“ legte die Muster-PDFs des Spots (Exposé, Mieterliste,
+         Energieausweis) ohne Objekt in die Dateiablage, sie blieben nach dem Aufräumen liegen. Was dieser Lauf ablegt,
+         wird gemerkt und beim Aufräumen über den normalen Weg der App gelöscht (DELETE /dateien/:id). */
+      if (m === 'POST' && /\/api\/v1\/dateien\/?(\?|$)/.test(u) && lauf && _rh) {
+        /* nur 201 = neu angelegt; 200 heißt „doppelt“ und nennt eine Datei, die schon vorher da war */
+        p.then(function (r) { return r.status === 201 ? r.clone().json() : null; }).then(function (j) {
+          var id = j && j.id;
+          if (id && !j.doppelt) (DPM_REIHE.dateien = DPM_REIHE.dateien || []).push(id);
+        }).catch(function () {});
+      }
       return p;
     };
   }
@@ -1785,24 +1805,30 @@
     await zeige(function () { return b2oHuelle(fa(), fb()); }, pad);
   }
 
+  /* vp2-1205 · „Neues Objekt“ klicken und das Fenster „Wofür ist das Objekt?“ (nutzung-anlegen.js, nur bei
+     freigegebener Vorschau eigennutzer) mit Vermieten beantworten. Prüflauf 05.12.2026: Modul 02 blieb 30 s mit dem
+     offenen Fenster stehen, weil nur rhStart die Antwort kannte. */
+  async function neuesObjektKlick() {
+    var kn = sbKnopf('new')();
+    if (kn) kn.click(); else if (typeof window.sbActionsAction === 'function') sbActionsAction('new');
+    var nu = await warteAuf(function () { return q('.dpnu-ov .dpnu-wahl button[data-n="vermieten"]'); }, 1500);
+    if (nu) nu.click();
+  }
   /* gemeinsamer Anfang: Merker sichern, Spion, „Neues Objekt" */
   async function rhStart(sprMax) {
     DPM_REIHE.angelegt = []; DPM_REIHE.gesperrt = []; DPM_REIHE.gespielt = []; DPM_REIHE.geloescht = []; DPM_REIHE.abrufe = []; DPM_REIHE.fertig = null;
     var sk = null; try { sk = Auth.getStorageKey('seq_') + new Date().getFullYear(); } catch (e) {}
     var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: sprMax || 0, seqKey: sk, seq: sk ? ls(sk) : undefined,
-      merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
+      merker: { dp_rf_modus: ls('dp_rf_modus'), dp_pa_modus: ls('dp_pa_modus'), dp_unterlagen_ansicht: ls('dp_unterlagen_ansicht'), dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
       kacheln: ['dealpilot', 'import', 'voice', 'immometrica', 'gefuehrt'].filter(rhGewaehlt) };
     await rhLaden();
     rhSpion(); rhMikroAn();
     try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {}
     reiter('s0');
-    var kn = sbKnopf('new')();
-    if (kn) kn.click(); else if (typeof window.sbActionsAction === 'function') sbActionsAction('new');
     /* vp-1205 · seit v5420e5 (30.11.2026) fragt newObj() ohne Argument bei freigegebener Vorschau eigennutzer erst
        „Wofür ist das Objekt?“ (nutzung-anlegen.js). Alle Drehbücher zeigen ein Anlageobjekt: Vermieten wählen. */
-    var nu = await warteAuf(function () { return q('.dpnu-ov .dpnu-wahl button[data-n="vermieten"]'); }, 1500);
-    if (nu) nu.click();
+    await neuesObjektKlick();
     await warteAuf(function () { return DPM_REIHE.angelegt.length >= 1 && /Neues Objekt/.test((q('#hdr-obj') || {}).textContent || ''); }, 9000);
     await warte(700);
     rhNur([]);
@@ -1821,6 +1847,9 @@
     _rhNachlauf = Date.now() + 6000;   /* ein Fenster, das beim Schließen weiterläuft, kostet trotzdem nichts */
     rhMikroAus();
     function ls(k, v) { try { if (v === null) localStorage.removeItem(k); else if (v !== undefined) localStorage.setItem(k, v); } catch (e) {} }
+    /* vp2-1205 · die Merker tragen jetzt auch dp_pa_modus und dp_unterlagen_ansicht: der Spot stellte die Pilot-Analyse
+       auf Detail (setzeModus schreibt beide) und ließ das im Browser stehen (Prüflauf 05.12.2026). Ebenso dp_rf_modus
+       (Modul 03 stellte die geführte Eingabe von „lernen“ auf „profi“). */
     var zurueck = function () {
       Object.keys(r.merker).forEach(function (k) { ls(k, r.merker[k]); });
       if (r.seqKey) ls(r.seqKey, r.seq);
@@ -1869,6 +1898,13 @@
         } catch (e) { DPM_REIHE.geloescht.push('FEHLER ' + nach[j] + ' ' + (e && e.message)); }
       }
       if (nach.length) { try { if (typeof window.renderSaved === 'function') window.renderSaved({ forceFresh: true, _immediate: true }); } catch (e) {} }
+      /* vp2-1205 · der Reiter-Merker je Objekt (dp_wf_besucht_<id>) der gelöschten Kopien blieb im Browser liegen */
+      DPM_REIHE.geloescht.forEach(function (id) { try { localStorage.removeItem('dp_wf_besucht_' + id); } catch (e) {} });
+      /* vp2-1205 · abgelegte Dateien dieses Laufs (Objektfotos gehen mit dem Objekt, der Server lehnt sie hier ab) */
+      var dz = (DPM_REIHE.dateien || []).splice(0);
+      for (var di = 0; di < dz.length; di++) {
+        try { await Auth.apiCall('/dateien/' + dz[di], { method: 'DELETE' }); (DPM_REIHE.dateienWeg = DPM_REIHE.dateienWeg || []).push(dz[di]); } catch (e) {}
+      }
       zurueck();
       rhSpionAus();
       DPM_REIHE.fertig = Date.now();
@@ -2870,7 +2906,7 @@
     var sk = null; try { sk = Auth.getStorageKey('seq_') + new Date().getFullYear(); } catch (e) {}
     var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, seqKey: sk, seq: sk ? ls(sk) : undefined,
-      merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
+      merker: { dp_rf_modus: ls('dp_rf_modus'), dp_pa_modus: ls('dp_pa_modus'), dp_unterlagen_ansicht: ls('dp_unterlagen_ansicht'), dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
       kacheln: ['dealpilot', 'import', 'voice', 'immometrica', 'gefuehrt'].filter(rhGewaehlt) };
     await rhLaden();
     rhSpion(); rhMikroAn();
@@ -3811,11 +3847,31 @@
     if (_ue2Brand) { try { DealPilotConfig.branding.get = _ue2Brand; } catch (e) {} _ue2Brand = null; }
     r12Zu(); rhAufraeumen();
   }
+  /* vp2-1205 · Prüflauf 05.12.2026: das Investment-PDF (Kombi, html-pdf) hat 23 Seiten mit Inhaltsverzeichnis.
+     Seite 2 ist das Inhaltsverzeichnis, nicht mehr die Objektfotos, Seite 4 der Investor Deal Score, nicht mehr
+     Objekt und Finanzierung. Seiten werden jetzt nach ihrer Kopfzeile gesucht (pdf.js liest den Text je Seite),
+     und die neue Seite lädt unsichtbar über der alten (wie r19Seite): bisher sprang sie 4 s vor dem Kapitelband. */
+  var _ue2Seiten = null;
+  async function ue2SeitenLesen(blob) {
+    _ue2Seiten = null;
+    try {
+      if (!window.pdfjsLib && window.PdfImport && PdfImport.ensurePdfJs) await PdfImport.ensurePdfJs();
+      if (!window.pdfjsLib) return;
+      var pdf = await window.pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise, a = [];
+      for (var i = 1; i <= pdf.numPages; i++) { var tc = await (await pdf.getPage(i)).getTextContent(); a.push(tc.items.map(function (x) { return x.str; }).join(' ').replace(/\s+/g, ' ').slice(0, 200)); }
+      _ue2Seiten = a;
+    } catch (e) {}
+  }
+  function ue2SeiteVon(re, ersatz) { var a = _ue2Seiten || []; for (var i = 0; i < a.length; i++) { if (re.test(a[i])) return i + 1; } return ersatz; }
   async function ue2PdfSeite(n) {
     var o = el('dpm-pdf');
     o.style.cssText = 'position:fixed;left:4%;right:4%;top:3%;bottom:4%;z-index:100002;background:#2b2b2b;border:2px solid ' + G + ';border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)';
-    o.innerHTML = '<iframe title="Investment-PDF" style="width:100%;height:100%;border:0" src="' + _ue2Pdf + '#page=' + n + '&toolbar=0&navpanes=0&view=FitH"></iframe>';
+    var alt = [].slice.call(o.querySelectorAll('iframe')), f = document.createElement('iframe');
+    f.title = 'Investment-PDF'; f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;opacity:' + (alt.length ? 0 : 1);
+    f.src = _ue2Pdf + '#page=' + n + '&toolbar=0&navpanes=0&view=FitH';
+    o.appendChild(f);
     await warte(4000);
+    f.style.opacity = 1; alt.forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); });
   }
   DREHBUECHER['reihe-ueberblick2'] = {
     titel: 'Vom neuen Objekt zum DealScore', unterzeile: 'Der ganze Weg am Stück', objekt: null,
@@ -3910,8 +3966,11 @@
       },
       async function (s) {   /* 8 · Kennzahlen mit Ampel */
         reiter('s6'); await warte(1300);
-        await warteAuf(function () { return q('#s6 .kpi-eval-card'); }, 6000);
-        await zeige(function () { return q('#s6 .kpi-eval-card'); }, 8);
+        /* vp2-1205 · Prüflauf 05.12.2026: .kpi-eval-card ist im Reiter Bewertung ausgeblendet (display:none), der Kegel
+           fand kein Ziel. Die Werte stehen sichtbar in den Score-Karten (.dpsh-mount), dort zeigt er jetzt hin. */
+        var kz8 = function () { return q('#s6 .kpi-eval-card') || q('#s6 .dpsh-mount'); };
+        await warteAuf(kz8, 6000);
+        await zeige(kz8, 8);
         function f(re, nm) { var x = r12Bewertung(re); return x ? nm + ' <b>' + x.wert + '</b> ' + x.wort.toLowerCase() : ''; }
         await b2oZeile(s, 'Kennzahlen mit Ampel', [f(/^Cashflow vor/, 'Cashflow'), f(/^DSCR/, 'DSCR'), f(/^Nettomiet/, 'Nettorendite'), f(/^LTV/, 'LTV')].filter(Boolean).join(', ') + '.');
       },
@@ -3949,14 +4008,16 @@
         await r6Ende(zb);
         if (!(r && r.blob)) { await b2oZeile(s, 'Das Investment-PDF', 'Hier entsteht das PDF.'); return; }
         _ue2Pdf = URL.createObjectURL(r.blob);
+        await ue2SeitenLesen(r.blob);   /* vp2-1205 */
         zeige(null); kegelHoch(true);
         await ue2PdfSeite(1);
         await b2oZeile(s, 'Deckblatt', 'Objekt, Kaufpreis, Eckdaten, in deiner Marke oder als neutrale Bankfassung.');
-        await ue2PdfSeite(2);
-        /* v3276 · gemessen: Seite 2 sind heute die Objektfotos, Seite 4 Objekt & Finanzierung */
-        await b2oZeile(s, 'Die Objektfotos', 'Gleich auf Seite 2: die Fotos des Objekts, die Bank sieht, was sie finanziert.');
-        await ue2PdfSeite(4);
-        await b2oZeile(s, 'Objekt und Finanzierung', 'Kaufpreis und Nebenkosten neben Darlehen, Zins, Rate, Restschuld und Anschluss, das will die Bank sehen.', 600);
+        await ue2PdfSeite(ue2SeiteVon(/·\s*AUF EINEN BLICK/i, 3));
+        await b2oZeile(s, 'Auf einen Blick', 'Die wichtigsten Zahlen auf einer Seite, dazu der Investor Deal Score mit Investment- und Finanzierungs-Score.');
+        await ue2PdfSeite(ue2SeiteVon(/·\s*OBJEKT UND LAGE/i, 5));
+        await b2oZeile(s, 'Objekt und Lage', 'Das Objekt mit seinen Eckdaten und seiner Lage, die Bank sieht, was sie finanziert.');
+        await ue2PdfSeite(ue2SeiteVon(/·\s*FINANZIERUNG/i, 7));
+        await b2oZeile(s, 'Finanzierung und Anschluss', 'Darlehen, Zins, Restschuld und Anschluss, das will die Bank sehen.', 600);
       }
     ]
   };
@@ -4536,8 +4597,12 @@
         await warteAuf(function () { return q('#dp-pdf-wahl .dpw-kasten'); }, 3000);
         kegelHoch(true);
         await zeige(function () { return q('#dp-pdf-wahl .dpw-liste'); }, 8);
-        var W = (window.DealPilotPdfWahl && DealPilotPdfWahl.wahlen) || [];
-        await b2oZeile(s, W.length === 4 ? 'Vier Fassungen' : W.length + ' Fassungen', W.map(function (w) { return '<b>' + w.titel + '</b> (' + w.fuer.split(' · ')[0] + ')'; }).join(', ') + '. Die Kurzfassung bündelt das Wesentliche, die übrigen tragen den vollen Inhalt.');
+        /* vp2-1205 · Prüflauf 05.12.2026: das Fenster zeigt im Design „neu“ DREI Fassungen (Kombi, Bankfassung,
+           Kurzfassung), die Zeile nannte aus DealPilotPdfWahl.wahlen alle fünf. Gelesen wird jetzt, was im Fenster steht. */
+        var W0 = (window.DealPilotPdfWahl && DealPilotPdfWahl.wahlen) || [];
+        var W = [].map.call(document.querySelectorAll('#dp-pdf-wahl .dpw-liste .dpw-k'), function (b) { return W0.filter(function (w) { return w.id === b.getAttribute('data-id'); })[0]; }).filter(Boolean);
+        if (!W.length) W = W0;
+        await b2oZeile(s, ['', 'Eine Fassung', 'Zwei Fassungen', 'Drei Fassungen', 'Vier Fassungen'][W.length] || W.length + ' Fassungen', W.map(function (w) { return '<b>' + w.titel + '</b> (' + w.fuer.split(' · ')[0] + ')'; }).join(', ') + '. Die Kurzfassung bündelt das Wesentliche, die übrigen tragen den vollen Inhalt.');
         var x = q('#dp-pdf-wahl'); if (x && x.parentNode) x.parentNode.removeChild(x);
         kegelHoch(false);
       },
@@ -5108,7 +5173,7 @@
     DPM_REIHE.angelegt = []; DPM_REIHE.gesperrt = []; DPM_REIHE.gespielt = []; DPM_REIHE.geloescht = []; DPM_REIHE.abrufe = []; DPM_REIHE.fertig = null;
     var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, seqKey: null, seq: undefined,
-      merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
+      merker: { dp_rf_modus: ls('dp_rf_modus'), dp_pa_modus: ls('dp_pa_modus'), dp_unterlagen_ansicht: ls('dp_unterlagen_ansicht'), dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
       kacheln: ['dealpilot', 'import', 'voice', 'immometrica', 'gefuehrt'].filter(rhGewaehlt) };
     await rhLaden();
     rhSpion(); rhMikroAn();
@@ -8301,8 +8366,7 @@
       reiter('s0');
       try { if (window.dpTabSwitchSave) await window.dpTabSwitchSave(); } catch (e) {}
       var n0 = DPM_REIHE.angelegt.length;
-      var kn = sbKnopf('new')();
-      if (kn) kn.click(); else if (typeof window.sbActionsAction === 'function') sbActionsAction('new');
+      await neuesObjektKlick();   /* vp2-1205 */
       await warteAuf(function () { return DPM_REIHE.angelegt.length > n0 && /Neues Objekt/.test((q('#hdr-obj') || {}).textContent || ''); }, 30000);   /* gemessen: der POST kam erst nach 4-7 s */
       _ku.l = DPM_REIHE.angelegt.length > n0 ? DPM_REIHE.angelegt[DPM_REIHE.angelegt.length - 1] : null;
       await warte(500);
@@ -9155,7 +9219,7 @@
     var sk = null; try { sk = Auth.getStorageKey('seq_') + new Date().getFullYear(); } catch (e) {}
     var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
     _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, seqKey: sk, seq: sk ? ls(sk) : undefined,
-      merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
+      merker: { dp_rf_modus: ls('dp_rf_modus'), dp_pa_modus: ls('dp_pa_modus'), dp_unterlagen_ansicht: ls('dp_unterlagen_ansicht'), dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
       kacheln: ['dealpilot', 'import', 'voice', 'immometrica', 'gefuehrt'].filter(rhGewaehlt) };
     await rhLaden();
     rhSpion(); rhMikroAn();
@@ -9717,7 +9781,7 @@
         if (!window.DPM_QGB_DATEN && kmParam('qgbmit') == null) throw new Error('Mitschnitt messe-quittengarten-bestand-daten.js fehlt');
         DPM_REIHE.angelegt = []; DPM_REIHE.gesperrt = []; DPM_REIHE.gespielt = []; DPM_REIHE.geloescht = []; DPM_REIHE.abrufe = []; DPM_REIHE.fertig = null;
         var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-        _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') }, kacheln: [] };
+        _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, merker: { dp_rf_modus: ls('dp_rf_modus'), dp_pa_modus: ls('dp_pa_modus'), dp_unterlagen_ansicht: ls('dp_unterlagen_ansicht'), dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') }, kacheln: [] };
         await rhLaden();
         rhSpion(); rhMikroAn();
         _qg = { geladen: true };
@@ -11882,7 +11946,7 @@
     function esc2(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
     var b = el('dpm-stopp', 'button'); b.type = 'button'; b.textContent = '■'; b.title = 'Drehbuch beenden (Esc)'; b.onclick = stopp;
     document.addEventListener('keydown', esc, true);
-    var n = D.szenen.length;
+    var n = D.szenen.length; _zeileBis = 0;   /* vp2-1205 */
     /* v3490 · Fortsetzung nach einem Kontowechsel (pdWechsel): &ab=<Szene> startet dort, ohne Titelkarte und
        ohne auf das Studio zu warten; die Zeitmarken der Zeilen laufen weiter (sessionStorage dpm_fort) */
     var AB = 0; try { AB = Math.max(0, Math.min(n - 1, parseInt(new URLSearchParams(location.search).get('ab'), 10) || 0)); } catch (e) {}
@@ -11892,6 +11956,7 @@
           try { var fo = JSON.parse(sessionStorage.getItem('dpm_fort') || 'null'); if (fo) { _zt0 = fo.t0 || Date.now(); window.DPM_ZEILEN = fo.zeilen || []; } } catch (e) { _zt0 = Date.now(); }
           window.DPM_ZEILEN_META = { drehbuch: name, start_abs: _zt0, ende_ms: null, tempo: TEMPO, studio: STUDIO, fortsetzung: AB };
           for (var fi = AB; fi < n; fi++) { var fj = fi; await D.szenen[fi]({ zeile: function (k, t) { zeile(k, t, fj, n); } }); }
+          await zeileRest();   /* vp2-1205 */
           try { window.DPM_ZEILEN_META.ende_ms = Date.now() - _zt0; sessionStorage.removeItem('dpm_fort'); } catch (e) {}
           if (STUDIO) { anStudio({ type: 'ende' }); await warte(1400); }
           _ziel = null; kegel(null); zeileWeg();
@@ -11920,6 +11985,7 @@
           var ii = i;
           await D.szenen[i]({ zeile: function (k, t) { zeile(k, t, ii, n); } });
         }
+        await zeileRest();   /* vp2-1205 */
         try { window.DPM_ZEILEN_META.ende_ms = Date.now() - _zt0; } catch (e) {}
         sollPruefen(name, D);   /* V5 30.11.2026 */
         /* v2235 · im Studio erst das Outro, dann aufräumen (es deckt den Rahmen) */
