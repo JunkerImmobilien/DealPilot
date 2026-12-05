@@ -11126,6 +11126,12 @@
          „Übernehmen“ würde ins Objekt schreiben und wird nie geklickt. Ohne Luft gibt es den Knopf nicht, dann entfällt die Szene. */
       async function (s) {   /* 5 · Mieterhöhung vorbereiten */
         var kn = function () { var b = q('#s5 [data-ja-aktion="mieterhoehung"]'); return b && b.offsetWidth ? b : null; };
+        /* vp2-1205 · Prüflauf 05.12.2026: der Knopf steht nur in der Liste des LAUFENDEN Jahres (jahresabgleich.js todo,
+           lauf), gewählt war 2025 - die Szene fiel still weg. Erst das laufende Jahr im Zeitstrahl wählen. */
+        if (!kn()) {
+          var jl = q('#s5 button.dp-ja-sj[data-ja-jahr="' + new Date().getFullYear() + '"]');
+          if (jl) { await zeige(function () { return q('#s5 button.dp-ja-sj[data-ja-jahr="' + new Date().getFullYear() + '"]'); }, 8); jl.click(); await warteAuf(kn, 4000); await warte(700); }
+        }
         if (!kn()) return;
         await zeige(kn, 8);
         await b2oZeile(s, 'Erhöhung vorbereiten', 'Ist noch Luft bis zur zulässigen Miete, steht hier der Knopf <b>Mieterhöhung vorbereiten</b>.');
@@ -11270,6 +11276,17 @@
       async function (s) {   /* 4 · Einstellungen › Dokumente (M8 26.11.) */
         await r6Einstellungen('dokumente');
         await warteAuf(function () { var h = document.getElementById('st-dokumente-host'); return h && h.offsetHeight > 80; }, 6000);
+        /* vp2-1205 · Prüflauf 05.12.2026: die Liste zeigt die Ablage des ganzen Kontos, darunter Objekte, die keine
+           Demo-Objekte sind (Anschrift eines eingelesenen Exposés) und „Ohne Objekt“ mit Resten früherer Läufe.
+           Im Bild bleiben nur die Demo-Anschriften; ausgeblendet per style, nichts gelöscht. */
+        try {
+          var DEMO = /Muster|Lindenallee|Quittengarten|Westerfeld|Parkstr|Sachsenstr|Am Markt|Hermannstr/i;
+          [].forEach.call(document.querySelectorAll('#st-dokumente-host details[data-v-key^="o:"]'), function (d) {
+            if (d.parentElement && d.parentElement.closest('details[data-v-key^="o:"]')) return;
+            var t = (d.querySelector('summary') || {}).textContent || '';
+            if (!DEMO.test(t)) { d.style.display = 'none'; d.setAttribute('data-dpm-weg', '1'); }
+          });
+        } catch (e) {}
         await zeige(function () { return document.getElementById('st-dokumente-host'); }, 8);
         await b2oZeile(s, 'Deine Ablage', 'In den Einstellungen siehst du, wie voll deine Ablage ist. Die Originale liegen nach Objekt und Jahr sortiert.');
         r6EinstellungenZu(); await warte(700);
