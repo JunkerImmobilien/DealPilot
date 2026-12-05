@@ -9712,7 +9712,7 @@
      Ertragswert je Stufe (POST /marktbericht/potenzial, ohne Kontingent, aber Bewertungsdienst) ist
      EINMAL echt erzeugt (?qgbmit, 13.11.2026) und liegt in js/messe-quittengarten-bestand-daten.js;
      Schlüssel = varianten des Auftrags. Fehlt ein Schlüssel, sperrt RH_SPERRE (503, DPM_QGB.fehlt). */
-  var QGB_BUSTER = 'v5140m12', QGB_KOSTEN = '100000';
+  var QGB_BUSTER = 'vp2-1205f', QGB_KOSTEN = '100000';
   window.DPM_QGB = window.DPM_QGB || {};
   function qgbSpot() { return _aktiv === DREHBUECHER['spot-quittengarten-bestand']; }
   function qgbLaden() {
@@ -9756,7 +9756,17 @@
   async function qgbRechnen() {
     var r = null; try { r = await Promise.race([DpPotenzial.rechnen({ erzwingen: true }), warte(12000)]); } catch (e) {}
     await warte(900);
+    qgbMitschnittPruefen();
     return r;
+  }
+  /* vp2-1205f · Prüflauf 05.12.2026: der Mitschnitt war zum zweiten Mal veraltet (26.11. neue Wohnmiete, 05.12. Zielmiete
+     nach M1 v5260f3: Schlüssel 57.221 → 51.065 €). Der Abruf lief in RH_SPERRE (503), der Spot zeigte still
+     „Ertragswert im Zielbild –“. Fehlt ein Schlüssel, bricht der Lauf jetzt laut ab - neu mitschneiden mit ?qgbmit=1. */
+  function qgbMitschnittPruefen() {
+    if (kmParam('qgbmit') != null || !DPM_QGB.fehlt || !DPM_QGB.fehlt.length) return;
+    var k = DPM_QGB.fehlt[DPM_QGB.fehlt.length - 1];
+    try { console.error('[spot-quittengarten-bestand] Mitschnitt veraltet, Schlüssel fehlt:', k); } catch (e) {}
+    throw new Error('Mitschnitt messe-quittengarten-bestand-daten.js veraltet (Schlüssel ' + k + ') - neu mitschneiden: messe-studio.html?messe=spot-quittengarten-bestand&qgbmit=1');
   }
   function qgbZeileTab(re) { return function () { var p = r11Panel(); if (!p) return null; var c = [].filter.call(p.querySelectorAll('tr'), function (tr) { var w = tr.querySelector('td'); return w && re.test(r6Text(w)); })[0]; return c || null; }; }
 
