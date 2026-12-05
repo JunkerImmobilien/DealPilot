@@ -13693,6 +13693,8 @@
     ]
   },
   {
+    "zugang": "frei",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Nur „lediglich informativ“ veröffentlicht:“ — nur „lediglich informativ“ veröffentlicht, kein Beschlusswert",
     "land_code": "TH",
     "ags": "16071",
     "ebene": "kreis",
@@ -13747,6 +13749,8 @@
     "vollstaendig": false
   },
   {
+    "zugang": "frei",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Nur „lediglich informativ“ veröffentlicht:“ — nur „lediglich informativ“ veröffentlicht, kein Beschlusswert",
     "land_code": "TH",
     "ags": "16055000",
     "ebene": "gemeinde",
@@ -13801,6 +13805,8 @@
     "vollstaendig": false
   },
   {
+    "zugang": "nicht abgeleitet",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Das Blatt führt für den Landkreis Sömmerda nur Mehrfamilienhäuser bis 6 Wohneinheiten;“",
     "land_code": "TH",
     "ags": "16068",
     "ebene": "kreis",
@@ -16811,6 +16817,8 @@
     ]
   },
   {
+    "zugang": "veraltet",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Im JPortal (Pflichtexemplar) ist der jüngste Band dieses Ausschusses von 2018;“ — jüngster frei vorliegender Band von 2018",
     "land_code": "TH",
     "ags": "16065",
     "ebene": "kreis",
@@ -16849,6 +16857,8 @@
     "vollstaendig": false
   },
   {
+    "zugang": "veraltet",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Im JPortal (Pflichtexemplar) ist der jüngste Band dieses Ausschusses von 2018;“ — jüngster frei vorliegender Band von 2018",
     "land_code": "TH",
     "ags": "16062",
     "ebene": "kreis",
@@ -16887,6 +16897,8 @@
     "vollstaendig": false
   },
   {
+    "zugang": "frei",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Das Blatt liegt vor (JPortal, 2,2 MB), gliedert aber nach drei Stichtagen und je zwei Baujahresgruppen mit teils leeren Ergebniszeilen;“ — Blatt frei; Gesamtwert nicht eindeutig zuzuordnen, die Teilsätze we_v_altbau/we_v_ab1991 stehen als Werte in lzs-th-st-sn-mv-2026.json",
     "land_code": "TH",
     "ags": "16051000",
     "ebene": "gemeinde",

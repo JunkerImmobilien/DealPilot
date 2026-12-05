@@ -929,6 +929,8 @@
     "gaa_name": "Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Schwerin",
     "kennzahl": "sachwertfaktor",
     "zweig": "mfh",
+    "zugang": "nicht abgeleitet",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „KEIN WERT IM DOKUMENT:“",
     "objektart": "mfh",
     "objektart_bez": "Mehrfamilienhäuser",
     "stufe": "A",

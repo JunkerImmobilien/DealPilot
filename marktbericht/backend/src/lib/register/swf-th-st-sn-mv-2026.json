@@ -455,6 +455,8 @@
     "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Meißen",
     "kennzahl": "sachwertfaktor",
     "zweig": "ezfh",
+    "zugang": "nicht veröffentlicht",
+    "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Sachsen ist bei dieser Kennzahl flächendeckend GENEHMIGUNGSPFLICHTIG.“ — freie Marktinformation 2026 ohne Werte; Verwertung zusätzlich genehmigungspflichtig",
     "objektart": "ezfh",
     "objektart_bez": "Ein- und Zweifamilienhäuser",
     "formel_vorgemerkt": {

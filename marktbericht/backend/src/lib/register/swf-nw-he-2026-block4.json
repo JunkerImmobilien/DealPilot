@@ -1987,6 +1987,8 @@
   "quelle_parser": "v1881-hand (pdftotext, Seite 65-67 (Druck 65-67), am 05.10.2026 gelesen)",
   "fundstelle": "Kap. 5.1.4, Druck-S. 65–67",
   "zweig": "rhdhh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Für Doppelhaushälften / Reihenendhäuser veröffentlicht der Bericht nur Kenngrößen der Stichprobe (n = 213, SWF Ø 1,07 ± 0,16 (Median 1,06, 0,66–1,47), vorl.“ — Bericht frei, aber nur Kenngrößen der Stichprobe bzw. Streudiagramm, keine Funktion oder Tabelle",
   "vollstaendig": false,
   "warum_kein_wert": "Für Doppelhaushälften / Reihenendhäuser veröffentlicht der Bericht nur Kenngrößen der Stichprobe (n = 213, SWF Ø 1,07 ± 0,16 (Median 1,06, 0,66–1,47), vorl. Sachwert Ø 259.020 €), aber weder eine Funktion noch eine Tabelle. Ein Mittelwert ist kein veröffentlichter Sachwertfaktor; ausgewiesen wird der Weg zum Ausschuss."
  },
@@ -2032,6 +2034,8 @@
   "quelle_parser": "v1881-hand (pdftotext, Seite 65-67 (Druck 65-67), am 05.10.2026 gelesen)",
   "fundstelle": "Kap. 5.1.4, Druck-S. 65–67",
   "zweig": "rmh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Für Reihenmittelhäuser veröffentlicht der Bericht nur Kenngrößen der Stichprobe (n = 43, SWF Ø 1,19 ± 0,18 (Median 1,22, 0,75–1,47), vorl.“ — Bericht frei, aber nur Kenngrößen der Stichprobe bzw. Streudiagramm, keine Funktion oder Tabelle",
   "vollstaendig": false,
   "warum_kein_wert": "Für Reihenmittelhäuser veröffentlicht der Bericht nur Kenngrößen der Stichprobe (n = 43, SWF Ø 1,19 ± 0,18 (Median 1,22, 0,75–1,47), vorl. Sachwert Ø 184.096 €), aber weder eine Funktion noch eine Tabelle. Ein Mittelwert ist kein veröffentlichter Sachwertfaktor; ausgewiesen wird der Weg zum Ausschuss."
  },
@@ -2390,6 +2394,8 @@
   "quelle_parser": "v1881-hand (pdftotext, Seite 63-66 (Druck 63-66), am 05.10.2026 gelesen)",
   "fundstelle": "Kap. 5.1.8, Druck-S. 63–66",
   "zweig": "ezfh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Bericht druckt nur ein Streudiagramm mit logarithmischer Trendlinie (R² 0,3557) über alle 108 Kauffälle 2025 und Kenndaten je Gebäudetyp (freistehend:“ — Bericht frei, aber nur Kenngrößen der Stichprobe bzw. Streudiagramm, keine Funktion oder Tabelle",
   "vollstaendig": false,
   "warum_kein_wert": "Der Bericht druckt nur ein Streudiagramm mit logarithmischer Trendlinie (R² 0,3557) über alle 108 Kauffälle 2025 und Kenndaten je Gebäudetyp (freistehend: SWF nicht beziffert, vorl. Sachwert Ø 522.000 €, Kaufpreis Ø 514.000 €; DHH/REH Ø 402.000 / 448.000 €; RMH Ø 289.000 / 374.000 €). Weder Funktionsgleichung noch Tabellenwerte sind abgedruckt; der Ausschuss schreibt selbst, die Trendlinien könnten „nur als Anhaltspunkt dienen“. Ohne Gleichung gibt es keinen Wert — ausgewiesen wird der Weg zum Ausschuss (ohne Stadt Bergisch Gladbach, eigener Ausschuss)."
  },

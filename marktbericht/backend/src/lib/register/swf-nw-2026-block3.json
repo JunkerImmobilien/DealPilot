@@ -2618,6 +2618,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2668,6 +2670,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2718,6 +2722,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rmh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2768,6 +2774,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2818,6 +2826,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2868,6 +2878,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rmh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2918,6 +2930,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -2968,6 +2982,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -3018,6 +3034,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in den Städten Dorsten, Gladbeck und Marl",
   "zweig": "rmh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Ausschuss: Ableitung mehrfach versucht, keine zufriedenstellende Präzision",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -3069,6 +3087,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Minden",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Minden",
   "zweig": "ezfh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Bericht frei, Faktor nur als Grafik ohne Gleichung oder Tabelle",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
@@ -3120,6 +3140,8 @@
   "gebiet_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Minden",
   "gaa_name": "Der Gutachterausschuss für Grundstückswerte in der Stadt Minden",
   "zweig": "rhdhh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2026 (Kap.“ — Bericht frei, Faktor nur als Grafik ohne Gleichung oder Tabelle",
   "formel_vorgemerkt": {
    "form": "konstante",
    "liefert": "faktor",
