@@ -67,7 +67,7 @@ const leerSchnitt = qcQuelle.match(/window\._qcLeerstandPct = function \(\) \{[\
 
 const NK = 83768, KP = 740000, D1 = 592000;
 const ctx = fenster({ leerstand_pct: 2 });
-['dscr-engine.js', 'deal-kpis.js', 'score-tiers.js', 'qc-heuristik.js', 'dealscore.js'].forEach((f) => lade(ctx, JS(f)));
+['dscr-engine.js', 'deal-kpis.js', 'score-tiers.js', 'qc-heuristik.js', 'dealscore.js', 'qc-score-weg.js', 'mietpotenzial-kern.js', 'qc-auswertung.js'].forEach((f) => lade(ctx, JS(f)));   /* ft-1205: seit v6090 rechnet _dpPilotScore über QcAuswertung.score und DpQcScore */
 ctx._qcKnkPct = () => NK / KP * 100;   /* dieselben Nebenkosten wie das Objekt - der Pruefer misst Miete und Leerstand */
 if (leerSchnitt.length === 1) vm.runInContext(leerSchnitt[0], ctx);
 ok(leerSchnitt.length === 1, '_qcLeerstandPct genau einmal in quickcheck-app.html (' + leerSchnitt.length + ')');
@@ -88,11 +88,22 @@ const QC = typeof ctx._dpPilotScore === 'function'
 if (QC && QC.kpi) {
   console.log('      Objekt    Score ' + objScore + ' · DSCR ' + OBJ.dscr.toFixed(3) + ' · NMR ' + OBJ.nmy.toFixed(3) + ' %');
   console.log('      QuickChk  Score ' + QC.score + ' · DSCR ' + QC.kpi.dscr + ' · NMR ' + QC.kpi.nmr + ' % · Leerstand ' + QC.kpi.leerPct + ' %');
-  ok(QC.score === objScore, 'Score gleich (' + QC.score + ' / ' + objScore + ')');
+  /* ft-1205 · seit v3075 gibt NUR der Quick-Check die zulaessige Mietsteigerung (Kategorie Potenzial) in den Score.
+     Verglichen wird deshalb das Objekt mit derselben Angabe, sonst misst der Punkt eine gewollte Abweichung. */
+  const mpPlus = (QC.kpi.mietpot && QC.kpi.mietpot.zul && QC.kpi.mietpot.zul.grund && QC.kpi.mietpot.zul.grund !== 'keine_miete' && QC.kpi.mietpot.zul.grund !== 'vertrag') ? QC.kpi.mietpot.zul.plus_pct : null;
+  const objScoreMp = ctx.DealScore.computeFromKpis({ kp: KP, cf_m: OBJ.cf_m, nmy: OBJ.nmy, ltv: OBJ.ltv, dscr: OBJ.dscr, wp_kpi: 0, miet_potenzial_pct: mpPlus }).score;
+  ok(QC.score === objScoreMp, 'Score gleich (' + QC.score + ' / ' + objScoreMp + ', Objekt mit derselben Mietsteigerung ' + mpPlus + ' %, ohne ' + objScore + ')');
   ok(Math.abs(QC.kpi.dscr - Math.round(OBJ.dscr * 100) / 100) <= 0.01, 'DSCR gleich auf zwei Stellen (± Rundung des Anteils)');
   ok(Math.abs(QC.kpi.nmr - Math.round(OBJ.nmy * 10) / 10) <= 0.1, 'NMR gleich auf eine Stelle');
   ok(QC.kpi.leerPct === 2 && QC.kpi.leerY === Math.round(4480 * 12 * 0.02), 'Leerstand 2 % aus den Einstellungen im Quick-Check (' + QC.kpi.leerY + ' EUR/Jahr)');
 } else ok(false, '_dpPilotScore liefert kein Ergebnis');
+/* ft-1205 · Barkauf im Quick-Check: Eigenkapital deckt die Gesamtinvestition. LTV und Risiko entfallen (v2141) statt je 50,
+   kein „DSCR 0“. Gemessen vorher auf Staging: KP 60.000, EK 100.000, Score 68 statt 75. */
+const BAR = typeof ctx._dpPilotScore === 'function' ? ctx._dpPilotScore({ kp: '60000', nkm: '700', hg: '260', hg_split: '25', ek: '100000', zins: '3,8', tilg: '2', wfl: '55', plz: '' }, null) : null;
+ok(!!(BAR && BAR.sub && BAR.sub.ltv === null && BAR.sub.risiko === null && BAR.kpi.dscr === null),
+  'Barkauf: LTV und Risiko entfallen, DSCR leer (' + (BAR ? 'ltv ' + BAR.sub.ltv + ', risiko ' + BAR.sub.risiko + ', dscr ' + BAR.kpi.dscr + ', Score ' + BAR.score : 'kein Ergebnis') + ')');
+const FIN = typeof ctx._dpPilotScore === 'function' ? ctx._dpPilotScore({ kp: '60000', nkm: '700', hg: '260', hg_split: '25', ek: '20000', zins: '3,8', tilg: '2', wfl: '55', plz: '' }, null) : null;
+ok(!!(FIN && FIN.sub.ltv != null && FIN.sub.risiko != null && FIN.kpi.dscr > 0), 'Gegenprobe mit Darlehen: LTV und Risiko benotet');
 /* ohne Einstellung bleibt es bei 0 (wie main.js setDefaults ohne Profil) */
 const ctx0 = fenster({});
 if (leerSchnitt.length === 1) { vm.runInContext(leerSchnitt[0], ctx0); ok(ctx0._qcLeerstandPct() === 0, 'ohne Profilwert Leerstand 0'); }
