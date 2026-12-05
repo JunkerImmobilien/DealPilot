@@ -1,0 +1,562 @@
+[
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "efh",
+  "formel": {
+   "form": "konstante",
+   "wert": 0.9,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 40,
+   "bewirtschaftungskosten_quote": 23,
+   "marktmiete_eur_qm": 6.7,
+   "kaufpreis_eur_qm": 2609,
+   "objektgroesse_qm": 157,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Einfamilienhaeuser, freistehend",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 6
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte efh_lzs, Zeile gaa_kennz=32800",
+    "wert": 0.9,
+    "standardabweichung": 0.9,
+    "fallzahl": 1625,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 1625,
+  "streuung": 0.9,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "zfh",
+  "formel": {
+   "form": "konstante",
+   "wert": 1,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 40,
+   "bewirtschaftungskosten_quote": 23,
+   "marktmiete_eur_qm": 6.7,
+   "kaufpreis_eur_qm": 2609,
+   "objektgroesse_qm": 157,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Zweifamilienhaeuser",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 6
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte zfh_lzs, Zeile gaa_kennz=32800",
+    "wert": 1,
+    "standardabweichung": 0.9,
+    "fallzahl": 1625,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 1625,
+  "streuung": 0.9,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "rhdhh",
+  "formel": {
+   "form": "konstante",
+   "wert": 1.2,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 41,
+   "bewirtschaftungskosten_quote": 23,
+   "marktmiete_eur_qm": 6.7,
+   "kaufpreis_eur_qm": 2358,
+   "objektgroesse_qm": 124,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Reihen- und Doppelhaeuser",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 6
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte rhdhh_lzs, Zeile gaa_kennz=32800",
+    "wert": 1.2,
+    "standardabweichung": 1,
+    "fallzahl": 2221,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 2221,
+  "streuung": 1,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "dreifh",
+  "formel": {
+   "form": "konstante",
+   "wert": 3.1,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 35,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.1,
+   "kaufpreis_eur_qm": 1234,
+   "objektgroesse_qm": 459,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Dreifamilienhaeuser",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 11
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte dreifh_lzs, Zeile gaa_kennz=32800",
+    "wert": 3.1,
+    "standardabweichung": 1.4,
+    "fallzahl": 521,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 521,
+  "streuung": 1.4,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "mfh",
+  "formel": {
+   "form": "konstante",
+   "wert": 3.5,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 35,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.1,
+   "kaufpreis_eur_qm": 1234,
+   "objektgroesse_qm": 459,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Mehrfamilienhaeuser (gew. Anteil bis 20% des Rohertrages)",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 11
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte mfh_lzs, Zeile gaa_kennz=32800",
+    "wert": 3.5,
+    "standardabweichung": 1.4,
+    "fallzahl": 521,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 521,
+  "streuung": 1.4,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "ggg",
+  "formel": {
+   "form": "konstante",
+   "wert": 4.2,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 35,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.1,
+   "kaufpreis_eur_qm": 1234,
+   "objektgroesse_qm": 459,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "gemischt genutzte Gebaeude",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 11
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte ggg_lzs, Zeile gaa_kennz=32800",
+    "wert": 4.2,
+    "standardabweichung": 1.4,
+    "fallzahl": 521,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 521,
+  "streuung": 1.4,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "we_s",
+  "formel": {
+   "form": "konstante",
+   "wert": 1.3,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 43,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.2,
+   "kaufpreis_eur_qm": 1845,
+   "objektgroesse_qm": 80,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Wohnungseigentum, selbstgenutzt",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 6
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte we_s_lzs, Zeile gaa_kennz=32800",
+    "wert": 1.3,
+    "standardabweichung": 1.3,
+    "fallzahl": 2263,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 2263,
+  "streuung": 1.3,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ },
+ {
+  "land_code": "NW",
+  "ags": "05978036",
+  "ebene": "gemeinde",
+  "gebiet_name": "Unna, Stadt",
+  "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+  "gaa_kennz": "32800",
+  "kennzahl": "liegenschaftszinssatz",
+  "zweig": "we_v",
+  "formel": {
+   "form": "konstante",
+   "wert": 1.9,
+   "einheit": "prozent"
+  },
+  "korrekturen": null,
+  "modellansaetze": {
+   "gesamtnutzungsdauer": 80,
+   "restnutzungsdauer_mittel": 43,
+   "bewirtschaftungskosten_quote": 26,
+   "marktmiete_eur_qm": 6.2,
+   "kaufpreis_eur_qm": 1845,
+   "objektgroesse_qm": 80,
+   "bezug": "AGVGA.NRW / ImmoWertV Anlage 3"
+  },
+  "geltungsbereich": {
+   "objektart_bez": "Wohnungseigentum, vermietet",
+   "region": "RGT",
+   "ausgewertete_geschaeftsjahre": 6
+  },
+  "belege": [
+   {
+    "art": "amtliche Veroeffentlichung",
+    "fundstelle": "lzs.csv, Spalte we_v_lzs, Zeile gaa_kennz=32800",
+    "wert": 1.9,
+    "standardabweichung": 1.3,
+    "fallzahl": 2263,
+    "datenstand": "GMDNRW_CSV.zip (Datensatz gmd_aktuell, Zeitstempel 2026-09-15T10:08:11), lzs.csv Spalte berichtsjahr = 2025; abgerufen 2026-10-16. Der Vorjahrgang liegt seither als GMDNRW_2025_CSV.zip im Archiv (gmd_historisch)."
+   },
+   {
+    "art": "zustaendigkeit",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 1 (Einleitung), S. 4; Lizenz S. 2 (dl-de/zero-2-0)",
+    "wortlaut": "„Eine weitere Zusammenführung hat zum 1. Januar 2025 mit dem Gutachterausschuss im Kreis Unna und dem Gutachterausschuss in der Stadt Unna stattgefunden. Somit umfasst der Zuständigkeitsbereich des Gutachterausschusses im Kreis Unna jetzt alle Städte und Gemeinden die zum Kreis Unna gehören. … Ab dem Jahr 2024 sind auch die Daten der Stadt Unna enthalten.“",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   },
+   {
+    "art": "fundstelle_bericht",
+    "fundstelle": "Grundstücksmarktbericht 2026 für den Kreis Unna, Kap. 5.1.5 Liegenschaftszinssätze, S. 38 („Der Gutachterausschuss hat für den Kreis Unna objektspezifische Liegenschaftszinssätze … abgeleitet“), Modell Kap. 8.2, S. 59",
+    "url": "https://www.gars.nrw/images/user/GA_Kreis_Unna/pdf/GMB_33200_2026.pdf"
+   }
+  ],
+  "stufe": "A",
+  "stufe_grund": "amtlich, gutachterausschussscharf: der Kreis Unna ist seit 01.01.2025 für die Stadt Unna zuständig, seine Sätze (Region gesamt) schließen die Kauffälle der Stadt Unna ab 2024 ein (GMB 2026, S. 4)",
+  "fallzahl": 2263,
+  "streuung": 1.3,
+  "stichtag": "2025-12-31",
+  "berichtsjahr": 2025,
+  "modellversion": "GMD-NRW-2026",
+  "quelle_url": "https://www.opengeodata.nrw.de/produkte/infrastruktur_bauen_wohnen/boris/GMD/GMDNRW_CSV.zip",
+  "quelle_parser": "ernte-20261205b-hand (Kreissatz lzs-swf-2026-nachernte.json auf AGS 05978036 gespiegelt; Zuständigkeit GMB_33200_2026.pdf per curl/pdftotext gelesen 05.12.2026)",
+  "quellenvermerk": "Grundstuecksmarktdaten Nordrhein-Westfalen, Der Obere Gutachterausschuss fuer Grundstueckswerte im Land Nordrhein-Westfalen c/o Bezirksregierung Koeln, dl-de/zero-2-0",
+  "lizenz": "dl-de/zero-2-0",
+  "lizenz_beleg": "Open.NRW-Katalog (ckan.open.nrw.de, Datensatz \"Grundstuecksmarktdaten NRW\", Ressource GMDNRW_CSV.zip): license_id http://dcat-ap.de/def/licenses/dl-zero-de/2.0, \"Datenlizenz Deutschland - Zero - Version 2.0\"; abgefragt 2026-10-16",
+  "zustaendigkeit": {
+   "ausschuss": "Der Gutachterausschuss für Grundstückswerte im Kreis Unna",
+   "seit": "2025-01-01",
+   "vorher": "Der Gutachterausschuss für Grundstückswerte in der Stadt Unna (aufgelöst durch Zusammenführung zum 01.01.2025; letzte eigene Liegenschaftszinssätze Berichtsjahr 2024, lzs-nrw.json)",
+   "beleg": "GMB 2026 Kreis Unna, S. 4"
+  },
+  "auflagen": "Spiegelung des Kreissatzes auf die Stadt Unna. Ohne sie fand die Kaskade unter der 8-stelligen AGS zuerst die Sätze des aufgelösten Ausschusses der Stadt Unna (Berichtsjahr 2024) und nie den zuständigen Kreis. Ältere Stadt-Unna-Sätze bleiben als Geschichte (Wertermittlungsstichtag vor 2025)."
+ }
+]
