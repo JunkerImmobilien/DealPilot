@@ -84,6 +84,12 @@
       '#dp-blase .dpb-hilfe:hover,#dp-blase .dpb-f1:hover{background:rgba(243,234,208,.08)}',
       '#dp-blase.ohne-fab{bottom:18px !important}',
       '#dp-blase .dpb-zu{background:none;border:0;color:#b9ad8f;font-size:22px;line-height:1;cursor:pointer;padding:0 4px}',
+      /* pilot-aus-1 · „Ausblenden“ im Kopf: Pilot ganz weg (Blase weg), Rückweg F1 und Fragezeichen */
+      '#dp-blase .dpb-aus{flex:0 0 auto;border:1px solid rgba(243,234,208,.22);background:transparent;color:#cfc4a8;border-radius:7px;padding:4px 8px;font:600 11px Inter,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}',
+      '#dp-blase .dpb-aus:hover{border-color:' + G + ';color:' + GH + '}',
+      '#dp-blase.schmal .dpb-aus{display:none}',
+      '#dp-aus-hinweis{position:fixed;right:18px;bottom:18px;z-index:10057;max-width:min(360px,calc(100vw - 32px));background:#141210;color:#f3ead0;border:1px solid ' + G + ';border-radius:12px;padding:12px 14px;font:500 13px/1.45 Inter,sans-serif;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}',
+      '#dp-aus-hinweis.an{opacity:1;transform:none}#dp-aus-hinweis b{color:' + GH + '}#dp-aus-hinweis kbd{font:600 11px "JetBrains Mono",monospace;border:1px solid rgba(243,234,208,.35);border-radius:4px;padding:0 4px}',
       '#dp-blase .dpb-rumpf{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
       /* copilot.js baut #dp-cp als Karte (style.css) - im Fenster fuellt er die Hoehe */
       '#dp-blase #dp-cp{margin:0 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
@@ -149,12 +155,14 @@
       /* pilot-eins-1 · statt „Feld erklären · F1“ und „Hilfe“ zwei Reiter: Hilfe (ohne KI, kostenlos) und Co-Pilot (KI) */
       + '<div class="dpb-reiter" role="tablist"><button type="button" role="tab" data-modus="hilfe" title="Hilfe, Feld-Erklärungen, Abläufe, Support und Feedback. Ohne KI, kostet nichts. Überall auch mit F1">Hilfe</button>'
       + '<button type="button" role="tab" data-modus="ki" title="Co-Pilot: Fragen und Änderungen per Chat, mit KI (Tageslimit)">Co-Pilot · KI</button></div>'
-      + '<button type="button" class="dpb-zu" aria-label="Schließen">×</button></div>'
+      + '<button type="button" class="dpb-aus" title="Pilot ganz ausblenden, auch die Figur unten rechts. Zurück mit F1 oder dem Fragezeichen oben">Ausblenden</button>'
+      + '<button type="button" class="dpb-zu" aria-label="Schließen" title="Fenster schließen (Esc)">×</button></div>'
       + '<div class="dpb-wissen" id="dp-blase-wissen"></div>'
       + '<div class="dpb-rumpf" id="dp-blase-rumpf"></div>';
     document.body.appendChild(fenster);
     document.body.appendChild(fab);
     fenster.querySelector('.dpb-zu').addEventListener('click', zu);
+    fenster.querySelector('.dpb-aus').addEventListener('click', function () { if (istAn()) setzeAn(false); else setzeAn(true); });
     fenster.querySelector('.dpb-reiter').addEventListener('click', function (e) {
       var b = e.target.closest('[data-modus]'); if (b) modus(b.getAttribute('data-modus'), true);
     });
@@ -305,6 +313,7 @@
     bezug();
     offen = true;
     fenster.classList.toggle('ohne-fab', !istAn() || schmal());
+    knopf();
     fenster.classList.add('an'); fab.classList.add('auf'); fab.setAttribute('aria-expanded', 'true');
     document.body.classList.add('dp-blase-offen');
   }
@@ -347,7 +356,27 @@
     try { if (window.DpHinweise && DpHinweise.setze) DpHinweise.setze('pilot_blase', !an); } catch (e) {}
     if (!an && offen) zu();
     platz();
-    try { if (window.showToast) showToast(an ? 'Pilot unten rechts eingeblendet' : 'Pilot ausgeblendet - oben über das Fragezeichen erreichbar'); } catch (e) {}
+    knopf();
+    /* pilot-aus-1 · bis hier rief das showToast, das es im Hauptfenster nicht gibt: der Hinweis kam nie an */
+    hinweis(an ? '<b>Pilot eingeblendet.</b> Er steht wieder unten rechts.'
+      : '<b>Pilot ausgeblendet.</b> Zurück holst du ihn jederzeit mit <kbd>F1</kbd> oder dem Fragezeichen oben. Dauerhaft wieder einblenden unter Einstellungen › Allgemein › Pilot.');
+    var cb = el('dp-pilot-blase-an'); if (cb) cb.checked = !!an;
+  }
+  var _hinweisT = null;
+  function hinweis(html) {
+    var h = el('dp-aus-hinweis');
+    if (!h) { h = document.createElement('div'); h.id = 'dp-aus-hinweis'; h.setAttribute('role', 'status'); h.setAttribute('aria-live', 'polite'); document.body.appendChild(h); }
+    h.innerHTML = html;
+    void h.offsetWidth; h.classList.add('an');
+    clearTimeout(_hinweisT); _hinweisT = setTimeout(function () { h.classList.remove('an'); }, 6000);
+  }
+  /* Kopf-Knopf folgt dem Schalter: an = „Ausblenden“, aus (per F1 geöffnet) = „Einblenden“ */
+  function knopf() {
+    var b = fenster && fenster.querySelector('.dpb-aus'); if (!b) return;
+    var an = istAn();
+    b.textContent = an ? 'Ausblenden' : 'Einblenden';
+    b.title = an ? 'Pilot ganz ausblenden, auch die Figur unten rechts. Zurück mit F1 oder dem Fragezeichen oben' : 'Pilot wieder unten rechts anzeigen';
+    fenster.classList.toggle('schmal', schmal());
   }
   /* Fragezeichen in der Kopfleiste: oeffnet das Pilot-Fenster (darin: Feld erklaeren, Hilfe) */
   function fragezeichen() {
@@ -429,6 +458,6 @@
   bauen();   /* synchron: der Rumpf muss stehen, bevor copilot.js montiert */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-  window.DealPilotBlase = { VERSION: 'pilot-eins-1', auf: auf, zu: zu, hilfe: hilfe, ki: ki, modus: function () { return _modus; }, anhaengen: anhaengen, platz: platz, ausMenue: ausMenue,
+  window.DealPilotBlase = { VERSION: 'pilot-aus-1', auf: auf, zu: zu, hilfe: hilfe, ki: ki, modus: function () { return _modus; }, anhaengen: anhaengen, platz: platz, ausMenue: ausMenue,
     istOffen: function () { return offen; }, istAn: istAn, setzeAn: setzeAn, fragezeichen: fragezeichen };
 })();
