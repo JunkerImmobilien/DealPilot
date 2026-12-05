@@ -15,8 +15,9 @@ Datenbank, kein Prod.
 | Sperren, die bisher nur Freitext trugen und jetzt `zugang` haben | 113 (BB 15, BE 6, BW 22, MV 1, NW 14, SN 4, ST 23, TH 6) |
 | Kontaktdatei berichtigt | 1 (Landkreis München) |
 
-Register danach (messe-schleife-daten): 165 Dateien, 18.517 Sätze, 6.134 Werte (LZS 2.516,
-SWF 847). Sperren-Anfrageliste: 12.383 Sperren, 397 Ausschüsse, 368 mit E-Mail.
+Register danach (messe-schleife-daten, nach Rebase auf die parallelen Ernten VF/WGFZ desselben
+Tages): 165 Dateien, 18.517 Sätze, 6.181 Werte (LZS 2.516, SWF 847, UK 297). LZS und SWF sind
+durch diese Ernte unverändert. Sperren-Anfrageliste: 12.336 Sperren, 397 Ausschüsse, 368 mit E-Mail.
 
 ## Lage vorher gemessen (LZS/SWF je Land, Wert/Sperre)
 
