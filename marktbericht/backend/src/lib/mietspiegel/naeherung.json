@@ -10,26 +10,26 @@
  "n_punkte": 3708,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
-  "mape_pct": 8.3,
-  "mae_eur": 0.58,
-  "anteil_5_pct": 39,
-  "anteil_10_pct": 69,
-  "median_pct": 6.6,
+  "mape_pct": 8.5,
+  "mae_eur": 0.6,
+  "anteil_5_pct": 37,
+  "anteil_10_pct": 67,
+  "median_pct": 7,
   "n": 3708
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
   "mape_pct": 6.3,
   "mae_eur": 0.44,
-  "anteil_5_pct": 50,
+  "anteil_5_pct": 47,
   "anteil_10_pct": 78,
-  "median_pct": 4.9,
+  "median_pct": 5.4,
   "n": 207
  },
  "guete_region": {
   "Mitte": {
    "staedte": 26,
-   "mape_pct": 8.4,
+   "mape_pct": 8.5,
    "mae_eur": 0.71,
    "anteil_5_pct": 38,
    "anteil_10_pct": 66,
@@ -38,8 +38,8 @@
   },
   "Nord": {
    "staedte": 36,
-   "mape_pct": 9.7,
-   "mae_eur": 0.75,
+   "mape_pct": 9.6,
+   "mae_eur": 0.74,
    "anteil_5_pct": 31,
    "anteil_10_pct": 62,
    "median_pct": 7.8,
@@ -60,67 +60,58 @@
    "mae_eur": 0.84,
    "anteil_5_pct": 32,
    "anteil_10_pct": 61,
-   "median_pct": 8,
+   "median_pct": 8.1,
    "n": 171
   },
   "West": {
    "staedte": 123,
-   "mape_pct": 7.7,
-   "mae_eur": 0.49,
-   "anteil_5_pct": 42,
-   "anteil_10_pct": 73,
-   "median_pct": 6.1,
+   "mape_pct": 8,
+   "mae_eur": 0.52,
+   "anteil_5_pct": 39,
+   "anteil_10_pct": 70,
+   "median_pct": 6.7,
    "n": 2214
   }
  },
- "marktmiete": {
-  "gewicht_gemeinde": 0.25,
-  "gewicht_kreis": 0.25,
-  "g": 0.961,
-  "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 127,
-  "mape_ohne_pct": 8.4,
-  "mape_mit_pct": 8.3
- },
  "spanne": {
-  "oben": 1.13,
-  "unten": 0.873,
+  "oben": 1.139,
+  "unten": 0.866,
   "n": 3402,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
   "mittel_nachher_median_pct": 0,
-  "oben_vorher_median_pct": -11.9,
-  "oben_nachher_median_pct": -0.1,
+  "oben_vorher_median_pct": -12.3,
+  "oben_nachher_median_pct": 0,
   "anteil_unter_oben_vorher_pct": 82,
   "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
  "vergleich": {
   "zensus_roh": {
-   "raster_mape_pct": 12.5,
-   "raster_10_pct": 45,
-   "norm_mape_pct": 7.8
+   "raster_mape_pct": 12.6,
+   "raster_10_pct": 44,
+   "norm_mape_pct": 7.7
   },
   "gesamt_faktor": {
-   "raster_mape_pct": 10.3,
-   "raster_10_pct": 58,
-   "norm_mape_pct": 8.6
+   "raster_mape_pct": 10.5,
+   "raster_10_pct": 57,
+   "norm_mape_pct": 8.7
   },
   "klassen_faktor": {
-   "raster_mape_pct": 8.3,
-   "raster_10_pct": 69,
+   "raster_mape_pct": 8.5,
+   "raster_10_pct": 67,
    "norm_mape_pct": 6.3
   },
   "klassen_faktor_marktlage": {
-   "raster_mape_pct": 8.4,
-   "raster_10_pct": 68,
+   "raster_mape_pct": 8.6,
+   "raster_10_pct": 67,
    "norm_mape_pct": 6.4
   },
   "vpi_fortschreibung": {
-   "raster_mape_pct": 8.7,
-   "raster_10_pct": 66,
+   "raster_mape_pct": 8.9,
+   "raster_10_pct": 64,
    "norm_mape_pct": 6.3
   },
   "rueckfall_angebot_abschlag": "nicht messbar: DealPilot führt keine Angebotsmiete je Gemeinde (sie kommt je Objekt von außen)"
@@ -708,100 +699,100 @@
    "ags": "05558004",
    "gemeinde": "Ascheberg",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.204
+   "quotient_median": 1.247
   },
   {
    "ags": "05558008",
    "gemeinde": "Billerbeck",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.164
+   "quotient_median": 1.233
   },
   {
    "ags": "05558012",
    "gemeinde": "Coesfeld",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.246
+   "quotient_median": 1.249
   },
   {
    "ags": "05558016",
    "gemeinde": "Dülmen",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.202
+   "quotient_median": 1.277
   },
   {
    "ags": "05558020",
    "gemeinde": "Havixbeck",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.198
+   "quotient_median": 1.243
   },
   {
    "ags": "05558024",
    "gemeinde": "Lüdinghausen",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.225
+   "quotient_median": 1.269
   },
   {
    "ags": "05558028",
    "gemeinde": "Nordkirchen",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.2
+   "quotient_median": 1.185
   },
   {
    "ags": "05558032",
    "gemeinde": "Nottuln",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.242
+   "quotient_median": 1.25
   },
   {
    "ags": "05558036",
    "gemeinde": "Olfen",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.174
+   "quotient_median": 1.224
   },
   {
    "ags": "05558040",
    "gemeinde": "Rosendahl",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.074
+   "quotient_median": 1.032
   },
   {
    "ags": "05558044",
    "gemeinde": "Senden",
    "land": "NW",
-   "stand": "2024-12-01",
+   "stand": "2026-12-01",
    "marktlage": "mittel",
    "punkte": 18,
-   "quotient_median": 1.221
+   "quotient_median": 1.259
   },
   {
    "ags": "05562020",

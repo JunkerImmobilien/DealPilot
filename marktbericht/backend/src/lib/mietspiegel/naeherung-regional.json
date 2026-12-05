@@ -17,15 +17,15 @@
    "staedte": 318,
    "felder": {
     "n": 5699,
-    "median_pct": 6.5,
-    "mittel_pct": 8.04,
-    "anteil_5_pct": 40,
-    "anteil_10_pct": 70
+    "median_pct": 6.65,
+    "mittel_pct": 8.12,
+    "anteil_5_pct": 39,
+    "anteil_10_pct": 69
    },
    "normwohnung": {
     "n": 318,
-    "median_pct": 5.27,
-    "mittel_pct": 6.3,
+    "median_pct": 5.25,
+    "mittel_pct": 6.26,
     "anteil_5_pct": 48,
     "anteil_10_pct": 80
    }
@@ -35,16 +35,16 @@
    "staedte": 318,
    "felder": {
     "n": 5699,
-    "median_pct": 6.31,
-    "mittel_pct": 7.91,
-    "anteil_5_pct": 41,
-    "anteil_10_pct": 71
+    "median_pct": 6.49,
+    "mittel_pct": 7.99,
+    "anteil_5_pct": 40,
+    "anteil_10_pct": 70
    },
    "normwohnung": {
     "n": 318,
-    "median_pct": 5.18,
-    "mittel_pct": 6.29,
-    "anteil_5_pct": 47,
+    "median_pct": 5.14,
+    "mittel_pct": 6.26,
+    "anteil_5_pct": 48,
     "anteil_10_pct": 81
    }
   },
@@ -53,16 +53,16 @@
    "staedte": 318,
    "felder": {
     "n": 5699,
-    "median_pct": 6.3,
-    "mittel_pct": 7.93,
-    "anteil_5_pct": 41,
+    "median_pct": 6.44,
+    "mittel_pct": 7.99,
+    "anteil_5_pct": 40,
     "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 318,
-    "median_pct": 5.16,
-    "mittel_pct": 6.26,
-    "anteil_5_pct": 48,
+    "median_pct": 5.11,
+    "mittel_pct": 6.21,
+    "anteil_5_pct": 49,
     "anteil_10_pct": 81
    }
   },
@@ -71,17 +71,17 @@
    "staedte": 318,
    "felder": {
     "n": 5699,
-    "median_pct": 6.5,
-    "mittel_pct": 8.05,
-    "anteil_5_pct": 40,
+    "median_pct": 6.66,
+    "mittel_pct": 8.13,
+    "anteil_5_pct": 39,
     "anteil_10_pct": 69
    },
    "normwohnung": {
     "n": 318,
-    "median_pct": 5.2,
-    "mittel_pct": 6.52,
-    "anteil_5_pct": 46,
-    "anteil_10_pct": 79
+    "median_pct": 5.18,
+    "mittel_pct": 6.49,
+    "anteil_5_pct": 47,
+    "anteil_10_pct": 80
    }
   },
   "s": {
@@ -89,15 +89,15 @@
    "staedte": 318,
    "felder": {
     "n": 5699,
-    "median_pct": 6.2,
-    "mittel_pct": 7.76,
-    "anteil_5_pct": 41,
-    "anteil_10_pct": 72
+    "median_pct": 6.36,
+    "mittel_pct": 7.83,
+    "anteil_5_pct": 40,
+    "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 318,
     "median_pct": 5.25,
-    "mittel_pct": 6.3,
+    "mittel_pct": 6.26,
     "anteil_5_pct": 48,
     "anteil_10_pct": 81
    }
@@ -126,7 +126,7 @@
    "felder": {
     "n": 1991,
     "median_pct": 6.38,
-    "mittel_pct": 7.76,
+    "mittel_pct": 7.77,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
@@ -213,15 +213,15 @@
    "staedte": 313,
    "felder": {
     "n": 5618,
-    "median_pct": 6.15,
-    "mittel_pct": 7.63,
-    "anteil_5_pct": 42,
+    "median_pct": 6.32,
+    "mittel_pct": 7.7,
+    "anteil_5_pct": 41,
     "anteil_10_pct": 72
    },
    "normwohnung": {
     "n": 313,
     "median_pct": 5.24,
-    "mittel_pct": 6.28,
+    "mittel_pct": 6.24,
     "anteil_5_pct": 48,
     "anteil_10_pct": 81
    }
@@ -747,57 +747,57 @@
     {
      "ags": "05558004",
      "gemeinde": "Ascheberg",
-     "q": 1.204
+     "q": 1.247
     },
     {
      "ags": "05558008",
      "gemeinde": "Billerbeck",
-     "q": 1.164
+     "q": 1.233
     },
     {
      "ags": "05558012",
      "gemeinde": "Coesfeld",
-     "q": 1.246
+     "q": 1.249
     },
     {
      "ags": "05558016",
      "gemeinde": "Dülmen",
-     "q": 1.202
+     "q": 1.277
     },
     {
      "ags": "05558020",
      "gemeinde": "Havixbeck",
-     "q": 1.198
+     "q": 1.243
     },
     {
      "ags": "05558024",
      "gemeinde": "Lüdinghausen",
-     "q": 1.225
+     "q": 1.269
     },
     {
      "ags": "05558028",
      "gemeinde": "Nordkirchen",
-     "q": 1.2
+     "q": 1.185
     },
     {
      "ags": "05558032",
      "gemeinde": "Nottuln",
-     "q": 1.242
+     "q": 1.25
     },
     {
      "ags": "05558036",
      "gemeinde": "Olfen",
-     "q": 1.174
+     "q": 1.224
     },
     {
      "ags": "05558040",
      "gemeinde": "Rosendahl",
-     "q": 1.074
+     "q": 1.032
     },
     {
      "ags": "05558044",
      "gemeinde": "Senden",
-     "q": 1.221
+     "q": 1.259
     },
     {
      "ags": "05562020",

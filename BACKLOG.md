@@ -194,7 +194,9 @@ Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abe
 - Genauigkeit der Näherung im Investment-PDF und Marktbericht-PDF auf der Quellenseite ergänzen (App-Tooltip und Deal-Check erledigt).
 - Darmstadt über 30 €/m² und Velbert unter 3 €/m²: von der alten Prüfgrenze verdrängte Zellen am Dokument nachtragen.
 - Saarbrücken: Tabellen am Druckbild ablesen (Textschicht verfälscht), dann Wertedatei (SL hat sonst keine).
-- Darmstadt, Frankfurt, Karlsruhe, Heidelberg, Ulm, Essen, Münster, Koblenz, Hamm: frei, noch nicht geerntet.
+- ~~Darmstadt, Frankfurt, Karlsruhe, Heidelberg, Ulm, Essen, Münster, Koblenz, Hamm: frei, noch nicht geerntet.~~ Am 05.12.2026 gemessen: alle haben eine Wertedatei bzw. (Speicherverbot) ein Kalibrier-Raster. Ernte 05.12.: Kreis Coesfeld 2026 (11 Orte, neu ab 01.12.2026) und Ludwigsfelde 2026, Bericht `Dateien/Register/Ernte-2026-12-05-mietspiegel.md`.
+- Wuppertal 2026 (ab 01.12.2026): wuppertal.de hinter Cloudflare (403), PDF von Hand laden, dann ernten. Puchheim-Raster wartet auf Zensuszeile (`raster-wartet-zensus/`), Ludwigsfelde ebenso für die Kalibrierung.
+- Nächste Nachernte (abgelaufen bzw. bis 31.12.2026): Tübingen, Görlitz, Cottbus, Herne, Düren, Karlsruhe, Dresden, Rastatt, Coswig, Dortmund 2027.
 - Punkte-Mietspiegel (Pforzheim, Magdeburg, Schweinfurt, Gera, Siegen) rechnet werte.js noch nicht.
 - Einfache Mietspiegel nach Ablauf: App kennzeichnet bisher nur qualifizierte als veraltet.
 - Marcel: Hauszuschlag „Einfamilienhaus“ auch für DHH/RH (Annahme) ok? Prod-Freigabe v5080.

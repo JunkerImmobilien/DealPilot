@@ -149,7 +149,8 @@ const bQ = MA.bandWohnung(vQ);
   ok('N', 'Bünde ohne Wertedatei → DealPilot-Näherung', vQ && vQ.quelle === 'naeherung' && vQ.ca, vQ && vQ.etikett);
   /* M1 · naeherung.json neu abgeleitet (Modernisierung nach Anlage-2-Klassen): 6,11 → 6,18. M7 · 01.12.2026 Formkorrektur des Mietmodells (naeherung-form.json): 6,18 → 6,07. M8 · 01.12.2026 (neue Ernte, Ausreißer, beta 0,6): 6,07 → 6,10 */
   gleich('N', 'Näherung 74 m², Bj 1966 (M7-Formkorrektur)', vQ.mittel, 6.1);
-  gleich('N', 'Oberwert ca. 6,07 × 1,14', vQ.oben, 6.89);
+  /* Ernte 05.12.2026 (Kreis Coesfeld 2026): Spannenfaktor oben 1,13 → 1,139, Oberwert 6,89 → 6,95 */
+  gleich('N', 'Oberwert ca. 6,10 × 1,139', vQ.oben, 6.95);
   gleich('N', 'Band unten 6,07 × 0,8', bQ.unten_qm, 4.88); gleich('N', 'Band oben 6,07 × 1,2', bQ.oben_qm, 7.32);
   const r1 = CC.mieteNachBand(7.03, bQ, bQ.anker_qm), r3 = CC.mieteNachBand(7.6, bQ, bQ.anker_qm);
   ok('N', 'Wohnung 1 Ist 7,03 im Band (über Ø Satzmiete 5,50) → Ist-Miete', r1.fuehrt && r1.qm === 7.03, r1.qm);
