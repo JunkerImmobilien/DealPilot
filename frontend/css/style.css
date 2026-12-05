@@ -35634,7 +35634,13 @@ body.dp-chrome-hell .sbc-verdict.tier-red{
    die rote Pille daneben, damit die Reihe ruhig bleibt. Langer
    Selektor aus demselben Grund wie oben: (0,5,2) schlaegt die
    Obsidian-Regel (0,4,1). */
-body.dp-chrome-hell aside.sidebar .sb-card .sbc-score-label.sbc-score-gold{
+body.dp-chrome-hell aside.sidebar .sb-card .sbc-score-label.sbc-score-gold,
+/* ft-1205 - seit Layout v1b liegt die Objektliste (#sb-list) in .dpl-schiene, nicht mehr in
+   aside.sidebar. Der lange Anker griff dort nicht, und SOLIDE stand gruen wie GUT (gemessen
+   rgb(31,122,69) bei Score 54 bis 69). Rot hatte schon einen Selektor ohne Anker, Gold nicht. */
+body.dp-chrome-hell .sbc-score-label.sbc-score-gold,
+body.dp-chrome-hell .sbc-score-label.tier-gold,
+body.dp-chrome-hell .sbc-verdict.tier-gold{
   background:color-mix(in srgb, var(--gold) 10%, transparent) !important; color:#8a6d1f !important;
   border-color:color-mix(in srgb, var(--gold) 45%, transparent) !important;
 }
