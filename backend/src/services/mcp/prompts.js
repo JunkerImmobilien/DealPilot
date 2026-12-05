@@ -69,7 +69,10 @@ const PROMPTS = [
       + '3. Nenne je Objekt die Unterlagen, die noch fehlen, und biete an, sie hochzuladen: '
       + (gibt('unterlagen_hochladen') ? 'unterlagen_hochladen mit id und jahr (nach meinem Ja). Kann ich die Dateien in der Ansicht im Chat wählen, sag es, sonst gib mir den Link.\n'
         : 'in DealPilot im Objekt über „Unterlagen einlesen“.\n')
-      + '4. Danach einlesen_stand bzw. jahresabschluss erneut, um zu sehen, was jetzt erledigt ist.\n'
+      + '4. Geh mit mir die offenen Schritte durch (jahresabgleich_gefuehrt mit id, jahr und schritt) und frag die fehlenden Werte nacheinander ab: '
+      + 'Ist-Kaltmiete, Leerstand, Restschuld zum 31.12., Schuldzinsen laut Zinsbescheinigung, Nebenkosten, Erhaltung, Steuerstand. Speichern erst nach meinem Ja. '
+      + 'Was nur DealPilot kann (Wert mit Marktbericht, Mieterhöhungen, Ergebnis neu rechnen), mit dem Absprung nennen.\n'
+      + '4b. Danach jahresabschluss erneut: ist ein Objekt fertig, nenne die Zusammenfassung „Jahr … abgeschlossen für Objekt …“, im Portfolio den Fortschritt je Objekt.\n'
       + (gibt('steuer_verlauf') ? '5. Auf Wunsch den Verlauf über die Jahre mit steuer_verlauf.\n' : '')
       + '6. Ein vergangenes Jahr nur auf meinen ausdrücklichen Wunsch festschreiben (jahresabschluss_festschreiben, mit Rückfrage). Den Wert eines Jahres setze ich in DealPilot.\n'
       + 'Keine Steuerberatung.\n' + REGELN },

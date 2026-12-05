@@ -114,8 +114,9 @@ const WANN = {
     'für die Werte eines einzelnen Jahres mit Belegen (steuer_je_jahr) oder fehlende Unterlagen (steuer_checkliste, jahresabschluss). Keine Steuerberatung'],
   objekt_cockpit: ['bei „zeig mir das Objekt-Cockpit“, Plan gegen Ist, Restschuld gegen Plan, Mietentwicklung eines Bestandsobjekts, mit Ansicht',
     'für Objekte im Ankauf (objekt_steckbrief) oder nur den Score (score_detail)'],
-  jahresabschluss: ['bei „mach den Jahresabschluss 2026“, „Jahreszusammenfassung“, „was fehlt für das Jahr?“, je Objekt oder für das Portfolio, mit Ansicht und Hochladen',
-    'nur für die Steuer-Checkliste ohne Schritte und Zahlen (steuer_checkliste) oder den Verlauf über viele Jahre (steuer_verlauf)'],
+  jahresabschluss: ['bei „mach den Jahresabschluss 2025“, „Jahreszusammenfassung“, „wie lief das Jahr?“, „was fehlt für das Jahr?“, je Objekt (objekt_id) oder für das ganze Portfolio, '
+    + 'mit Ansicht (Einnahmen und Ausgaben bis zum Ergebnis, Cashflow, Ist gegen Plan, Fortschritt). Danach je offenem Schritt durchführen: jahresabgleich_gefuehrt',
+    'nur für die Steuer-Checkliste ohne Schritte und Zahlen (steuer_checkliste) oder den Verlauf über viele Jahre (steuer_verlauf). Nie eine eigene Steuerrechnung'],
   /* v6070 · Fehlende Felder und Vorschläge (services/mcp/vorschlaege.js) */
   felder_fehlend: ['bei „was fehlt noch an Objekt X?“, „füll die fehlenden Felder aus“ und bevor ein Wert vorgeschlagen wird, IMMER zuerst',
     'für die Fragen beim Anlegen eines neuen Objekts (anlage_luecken) oder für vorhandene Werte (objekt_felder_liste)'],

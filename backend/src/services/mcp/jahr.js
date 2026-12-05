@@ -112,11 +112,16 @@ function ereignisse(d, R) {
   }
   return ev.filter((e) => R.some((r) => r.jahr === e.jahr));
 }
-async function verlaufDaten(userId, z, von, bis) {
-  const r = await query('SELECT ' + SPALTEN.map((s) => 't.' + s).join(', ') + ' FROM tax_records t JOIN objects o ON o.id = t.object_id '
+/* v6210 · die gespeicherten Zeilen roh (für jahresabschluss: Posten, Stand der Speicherung) */
+async function verlaufRoh(userId, z) {
+  const r = await query('SELECT ' + SPALTEN.map((s) => 't.' + s).join(', ') + ', t.updated_at FROM tax_records t JOIN objects o ON o.id = t.object_id '
     + 'WHERE t.object_id = $1 AND o.user_id = $2 ORDER BY t.year', [z.id, userId]);
+  return r.rows;
+}
+async function verlaufDaten(userId, z, von, bis) {
+  const rows = await verlaufRoh(userId, z);
   const jb = json(z.data._jahre) || {};
-  let R = r.rows.map((t) => verlaufZeile(t, jb[String(t.year)]));
+  let R = rows.map((t) => verlaufZeile(t, jb[String(t.year)]));
   if (von) R = R.filter((x) => x.jahr >= von);
   if (bis) R = R.filter((x) => x.jahr <= bis);
   return R;
@@ -238,11 +243,167 @@ function schritte(c, jb, jahr) {
   r.fest = n === 4 ? 'festgeschrieben' : (jahr >= heuteJahr() ? 'erst_nach_jahresende' : 'offen');
   return SCHRITTE.map(([k, w]) => ({ schritt: k, name: w, stand: r[k] }));
 }
+/* ══ v6210 · JAHRESABSCHLUSS MIT ZAHLEN, PORTFOLIO, DURCHFÜHREN ══════════════
+   Marcel 05.12.2026: „Kann der MCP-Connector auch den Jahresabschluss von Objekten, und auch von den Objekten des ganzen Jahres,
+   und auch visualisiert?“ und „ja, aber über den MCP“ (durchführen, nicht nur ansehen).
+   KEINE EIGENE STEUERRECHNUNG. Quellen je Wert:
+     Einnahmen, Posten, AfA, Werbungskosten, Ergebnis, Steuerwirkung   tax_records des Jahres (storage.js PUT timeline, aus tax.js
+                                                                       _computeYearTotal beim Speichern), Stand = updated_at
+     Wasserfall      Einnahmen minus die Gruppen der gespeicherten Posten (WK_GRUPPEN, Rest = weitere Angaben der Anlage V) = Ergebnis
+     Miete Plan/Ist, Leerstand, Restschuld   _ankauf.plan (eingefroren) und _jahre[J] wie jahresbuch.js zeile()
+     Tilgung         Differenz der gespeicherten Restschuld 31.12. Vorjahr zu 31.12. (Plan bzw. Ist), nur wenn beide stehen
+     Cashflow        Plan: _ankauf.plan cfop_y/cfns_y · Stand: _jahresstaende des Jahres kz._kpis_cf_vs/_kpis_cf_ns
+                     (der Ist-Cashflow je Jahr ist State.cfRows, nur im Browser)
+     DSCR, Rendite   _jahresstaende des Jahres (kz), sonst die Kennzahl am Objekt (Stand heute, so gekennzeichnet)
+     Belege          steuer_checkliste (_dok_eingang.buchungen bzw. ViVi-Belege des Jahres)
+     veraltet        _tax_overrides yJ weicht vom gespeicherten Satz ab: in DealPilot öffnen, beim Speichern rechnet die App neu */
+const JA_URI = 'ui://dealpilot/jahresabschluss-v6210.html';
+const JA_DATEI = require('path').join(__dirname, 'ui', 'jahresabschluss.html');
+let _jaHtml = null;
+function uiHtml() { return _jaHtml || (_jaHtml = require('fs').readFileSync(JA_DATEI, 'utf8')); }
+const RESSOURCE = { uri: JA_URI, name: 'dealpilot-jahresabschluss', title: 'DealPilot Jahresabschluss', mimeType: 'text/html;profile=mcp-app',
+  description: 'Jahresabschluss je Objekt (Einnahmen und Ausgaben bis zum Ergebnis, Cashflow, Ist gegen Plan, Schritte) und für das Portfolio (MCP App).' };
+const GRUPPE_NAME = Object.fromEntries(WK_GRUPPEN.map((g) => [g[0], g[1]]).concat([['anlage_v_weitere', 'Weitere Angaben der Anlage V']]));
+function jahresstand(d, jahr) {
+  const l = json(d._jahresstaende);
+  const a = Array.isArray(l) ? l.filter((x) => x && Number(x.jahr) === jahr) : [];
+  return a.length ? a[a.length - 1] : null;
+}
+function leerMonate(ist) {
+  const l = zahl(ist.leer_monate);
+  if (l != null) return l;
+  const e = ist.einheiten && typeof ist.einheiten === 'object' ? ist.einheiten : null;
+  if (!e) return null;
+  let s = 0, n = 0;
+  Object.keys(e).forEach((k) => { const v = zahl(e[k] && e[k].leer_monate); if (v != null) { s += v; n++; } });
+  return n ? s : null;
+}
+function sprungLinks(basis, id, jahr) {
+  const heute = heuteJahr();
+  return { jahresabgleich: link(basis, id, 'pilot') + '&jahr=' + jahr,
+    assistent: jahr < heute ? link(basis, id, 'pilot') + '&jahr=' + jahr + '&fenster=jahresabschluss' : undefined,
+    anlage_v: link(basis, id, 'steuer') + '&jahr=' + jahr + '&feld=yearly-tax-form-box',
+    mieterhoehungen: link(basis, id, 'miete') + '&feld=mv-erh-host' };
+}
+/** Rein: der Abschluss eines Objekts für ein Jahr aus den gespeicherten Quellen (Prüfer ruft ihn direkt). */
+function abschluss(z, jahr, roh, trJ, sv, c, sch, k, basis) {
+  const d = z.data || {}, heute = heuteJahr();
+  const jbAlle = json(d._jahre) || {}, ist = jbAlle[String(jahr)] || {}, istV = jbAlle[String(jahr - 1)] || {};
+  const plan = d._ankauf && Array.isArray(d._ankauf.plan) ? d._ankauf.plan : [];
+  const p = plan.find((x) => x && Number(x.cal) === jahr) || null, pV = plan.find((x) => x && Number(x.cal) === jahr - 1) || null;
+  const js = jahresstand(d, jahr), kz = (js && js.kz) || {};
+  const sp = sprungLinks(basis, z.id, jahr);
+  const pi = planGegenIst(d).find((x) => x.jahr === jahr) || null;
+  /* Steuer: nur gespeichert */
+  let steuer = null, wasserfall = null, steuerHinweis;
+  if (sv) {
+    const n = (f) => (trJ && zahl(trJ[f]) != null ? r2(zahl(trJ[f])) : null);
+    steuer = { einnahmen: sv.einnahmen, kaltmiete: sv.einnahmen_kaltmiete, umlagen: sv.einnahmen_umlagen, schuldzinsen: n('schuldzinsen'), afa: sv.afa,
+      werbungskosten: sv.werbungskosten, ergebnis_vv: sv.ergebnis_vv, steuerwirkung: sv.steuerwirkung, grenzsteuersatz_pct: sv.grenzsteuersatz_pct,
+      stand: sv.stand, festgeschrieben: sv.festgeschrieben, gespeichert_am: trJ && trJ.updated_at ? new Date(trJ.updated_at).toISOString().slice(0, 10) : undefined,
+      gruppen: Object.keys(sv.gruppen).filter((g) => sv.gruppen[g]).map((g) => ({ gruppe: g, name: GRUPPE_NAME[g] || g, betrag: sv.gruppen[g] })) };
+    if (sv.einnahmen != null && sv.ergebnis_vv != null) {
+      wasserfall = [{ art: 'start', name: 'Einnahmen', betrag: sv.einnahmen }]
+        .concat(steuer.gruppen.map((g) => ({ art: 'minus', name: g.name, betrag: g.betrag })))
+        .concat([{ art: 'ende', name: 'Ergebnis Anlage V', betrag: sv.ergebnis_vv }]);
+    }
+    /* Posten, die nach dem Speichern geändert wurden (auch über Claude): der Satz ist dann nicht mehr aktuell */
+    const ov = (json(d._tax_overrides) || {})['y' + jahr] || {};
+    const alt = Object.keys(ov).filter((f) => typeof ov[f] === 'number' && trJ && Object.prototype.hasOwnProperty.call(trJ, f) && zahl(trJ[f]) != null && Math.abs(ov[f] - zahl(trJ[f])) >= 1);
+    if (alt.length) {
+      steuer.veraltet = alt.map((f) => ({ feld: f, name: W().STEUERPOSTEN[f] || f, neu: ov[f], gespeichert: r2(zahl(trJ[f])) }));
+      steuerHinweis = 'Geänderte Posten (' + steuer.veraltet.map((x) => x.name).join(', ') + ') sind noch nicht eingerechnet. Ergebnis und Steuerwirkung rechnet DealPilot neu, '
+        + 'wenn du das Objekt öffnest und speicherst (Reiter Steuer).';
+    }
+  } else {
+    steuerHinweis = 'In der App noch nicht abgeschlossen: für ' + jahr + ' ist keine Anlage V gespeichert. Öffne das Objekt in DealPilot (Reiter Steuer) und speichere es, '
+      + 'dann stehen Einnahmen, Werbungskosten, Ergebnis und Steuerwirkung hier.';
+  }
+  /* Ist gegen Plan */
+  const tilgPlan = p && pV && zahl(p.rs) != null && zahl(pV.rs) != null ? r2(zahl(pV.rs) - zahl(p.rs)) : null;
+  const tilgIst = zahl(ist.rs_ist) != null && zahl(istV.rs_ist) != null ? r2(zahl(istV.rs_ist) - zahl(ist.rs_ist)) : null;
+  const planIst = {
+    miete_plan: pi ? pi.miete_plan : null, miete_ist: pi ? pi.miete_ist : null, miete_quelle: pi ? pi.miete_quelle : null, miete_abweichung: pi ? pi.miete_abweichung : null,
+    leer_monate: leerMonate(ist),
+    restschuld_plan: pi ? pi.restschuld_plan : null, restschuld_ist: pi ? pi.restschuld_ist : null, restschuld_abweichung: pi ? pi.restschuld_abweichung : null,
+    tilgung_plan: tilgPlan, tilgung_ist: tilgIst,
+    plan_vorhanden: plan.length > 0
+  };
+  const cashflow = {
+    plan_vor_steuer: p && zahl(p.cfop_y) != null ? r2(zahl(p.cfop_y)) : null, plan_nach_steuer: p && zahl(p.cfns_y) != null ? r2(zahl(p.cfns_y)) : null,
+    stand_vor_steuer: zahl(kz._kpis_cf_vs) != null ? r2(zahl(kz._kpis_cf_vs)) : null, stand_nach_steuer: zahl(kz._kpis_cf_ns) != null ? r2(zahl(kz._kpis_cf_ns)) : null,
+    stand_am: js && js.am ? String(js.am).slice(0, 10) : null,
+    hinweis: 'Plan = beim Ankauf eingefroren, Stand = in diesem Jahr gespeicherter Jahresstand. Den Cashflow eines Jahres aus der heutigen Rechnung zeigt nur DealPilot.'
+  };
+  const kzQ = js ? 'Jahresstand ' + String(js.am || '').slice(0, 10) : 'am Objekt (Stand heute)';
+  const kennzahlen = {
+    dscr: zahl(kz._kpis_dscr) != null ? r2(zahl(kz._kpis_dscr)) : (zahl(d._kpis_dscr) != null ? r2(zahl(d._kpis_dscr)) : null),
+    bruttorendite_pct: zahl(kz._kpis_bmy) != null ? r2(zahl(kz._kpis_bmy)) : (dez(d._kpis_bmy) != null ? r2(dez(d._kpis_bmy)) : null),
+    quelle: kzQ, aus_jahresstand: !!js
+  };
+  const beleg = (c.punkte || []).find((x) => x.punkt === 'Erhaltungsaufwand und Belege') || {};
+  const belege = { anzahl: beleg.belege_anzahl != null ? beleg.belege_anzahl : null, posten: beleg.posten_anzahl != null ? beleg.posten_anzahl : null, quelle: beleg.quelle || null };
+  /* PDF: die App hat kein Jahres-PDF je Objekt. Die Aufstellung Werbungskosten mit Anlage V (pdf_erstellen) umfasst die ersten drei Jahre der Zeitleiste. */
+  const pdfJahre = roh.map((t) => Number(t.year)).sort((x, y) => x - y).slice(0, 3);
+  const pdf = pdfJahre.indexOf(jahr) >= 0 ? { werkzeug: 'pdf_erstellen', argumente: { art: 'werbungskosten_anlage_v', id: z.id }, name: 'Werbungskosten mit Anlage V', jahre: pdfJahre } : null;
+  /* Fortschritt und Durchführen */
+  const vier = sch.filter((x) => x.schritt !== 'fest');
+  const fertig = vier.filter((x) => x.stand === 'erledigt' || x.stand === 'festgeschrieben').length;
+  const vergangen = jahr < heute;
+  const art = { miete: 'ja', wert: 'teilweise', haus: 'ja', steuer: 'teilweise', fest: 'ja' };
+  const warum = {
+    miete: 'Ist-Kaltmiete, Leerstand und Restschuld speichert Claude im Jahresbuch wie die App. Mieterhöhungen trägst du in DealPilot ein.',
+    wert: 'Den Wert setzt DealPilot mit einem Marktbericht zum Stichtag des Jahres. In Claude geht nur das Festschreiben.',
+    haus: 'Unterlagen lädt Claude hoch und legt sie mit dem Jahr im Objekt ab.',
+    steuer: 'Steuerstand und Posten der Anlage V (Schuldzinsen, Nebenkosten, Erhaltung, Verwaltung) speichert Claude. Ergebnis und Steuerwirkung rechnet DealPilot beim Speichern neu.',
+    fest: 'Festschreiben mit Rückfrage. Freigeben geht nur in DealPilot.'
+  };
+  const durchfuehren = sch.filter((x) => x.stand !== 'erledigt' && x.stand !== 'festgeschrieben' && x.stand !== 'erst_nach_jahresende').map((x) => ({
+    schritt: x.schritt, name: x.name, stand: x.stand, in_claude: vergangen ? art[x.schritt] : 'nein', grund: vergangen ? warum[x.schritt] : 'Das Jahr läuft noch.',
+    werkzeug: vergangen ? (x.schritt === 'fest' ? 'jahresabschluss_festschreiben' : 'jahresabgleich_gefuehrt') : undefined,
+    argumente: vergangen ? (x.schritt === 'fest' ? { id: z.id, jahr: jahr } : { id: z.id, jahr: jahr, schritt: x.schritt }) : undefined,
+    nachricht: vergangen ? 'Führ mich durch den Schritt ' + x.name + ' ' + jahr + ' für ' + k.bezeichnung + '.' : undefined,
+    sprung: x.schritt === 'steuer' ? sp.anlage_v : sp.jahresabgleich }));
+  const abgeschlossen = fertig === 4;
+  const fmt = (v) => (v == null ? null : Math.round(v).toLocaleString('de-DE') + ' €');
+  return {
+    jahr: jahr, steuer: steuer, steuer_hinweis: steuerHinweis, wasserfall: wasserfall, ist_plan: planIst, cashflow: cashflow, kennzahlen: kennzahlen, belege: belege,
+    fortschritt: { erledigt: fertig, von: 4, abgeschlossen: abgeschlossen, festgeschrieben: (sch.find((x) => x.schritt === 'fest') || {}).stand === 'festgeschrieben' },
+    zusammenfassung: abgeschlossen ? 'Jahr ' + jahr + ' abgeschlossen für Objekt ' + k.bezeichnung + '.'
+      + (steuer && steuer.ergebnis_vv != null ? ' Ergebnis Anlage V ' + fmt(steuer.ergebnis_vv) + (steuer.steuerwirkung != null ? ', Steuerwirkung ' + fmt(steuer.steuerwirkung) : '') + '.' : '')
+      + (planIst.miete_ist != null ? ' Kaltmiete ' + fmt(planIst.miete_ist) + '.' : '') : undefined,
+    durchfuehren: durchfuehren, pdf: pdf, sprung: sp
+  };
+}
+function dez(v) { if (v == null || v === '') return null; const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; }
+/** Rein: Summen und Kennzahlen des Portfolios aus den Abschlüssen (einfache Summen und Mittelwerte der gespeicherten Werte). */
+function portfolioBlock(liste, jahr) {
+  const A = liste.map((o) => o.abschluss).filter(Boolean);
+  const s = (f) => { const v = A.map(f).filter((x) => x != null); return v.length ? r2(v.reduce((x, y) => x + y, 0)) : null; };
+  const m = (f) => { const v = A.map(f).filter((x) => x != null); return v.length ? { mittel: r2(v.reduce((x, y) => x + y, 0) / v.length), anzahl: v.length } : { mittel: null, anzahl: 0 }; };
+  const leer = A.map((a) => a.ist_plan.leer_monate).filter((x) => x != null);
+  return {
+    jahr: jahr,
+    summe: { einnahmen: s((a) => a.steuer && a.steuer.einnahmen), werbungskosten: s((a) => a.steuer && a.steuer.werbungskosten), ergebnis_vv: s((a) => a.steuer && a.steuer.ergebnis_vv),
+      steuerwirkung: s((a) => a.steuer && a.steuer.steuerwirkung), afa: s((a) => a.steuer && a.steuer.afa), schuldzinsen: s((a) => a.steuer && a.steuer.schuldzinsen),
+      miete_ist: s((a) => a.ist_plan.miete_ist), miete_plan: s((a) => a.ist_plan.miete_plan),
+      cashflow_plan_vor_steuer: s((a) => a.cashflow.plan_vor_steuer), cashflow_plan_nach_steuer: s((a) => a.cashflow.plan_nach_steuer),
+      belege: s((a) => a.belege.anzahl) },
+    kennzahlen: { bruttorendite_pct: m((a) => a.kennzahlen.bruttorendite_pct), dscr: m((a) => a.kennzahlen.dscr),
+      leerstand_monate: leer.length ? r2(leer.reduce((x, y) => x + y, 0)) : null, objekte_mit_leerstand: leer.filter((x) => x > 0).length,
+      hinweis: 'Einfache Mittelwerte der gespeicherten Kennzahlen je Objekt (Jahresstand des Jahres, sonst Stand heute). Leerstand = Summe der eingetragenen Monate.' },
+    fortschritt: { abgeschlossen: A.filter((a) => a.fortschritt.abgeschlossen).length, objekte: A.length,
+      je_objekt: liste.map((o) => ({ id: o.id, bezeichnung: o.bezeichnung, erledigt: o.abschluss.fortschritt.erledigt, von: 4, abgeschlossen: o.abschluss.fortschritt.abgeschlossen })) },
+    objekte_ohne_steuer: A.filter((a) => !a.steuer).length
+  };
+}
+
 async function jahresabschluss(ctx, a) {
   a = a || {};
   const heute = heuteJahr();
   const jahr = a.jahr != null ? Math.round(Number(a.jahr)) : heute - 1;
   if (!(jahr >= 2000 && jahr <= heute)) return { ok: false, art: 'jahresabschluss', hinweis: 'jahr zwischen 2000 und ' + heute + ' angeben.' };
+  if (!a.id && a.objekt_id) a = Object.assign({}, a, { id: a.objekt_id });   /* v6210 · objekt_id gleichbedeutend mit id */
   let objekte;
   if (a.id) {
     const z = await objekt(ctx.userId, a.id);
@@ -252,6 +413,7 @@ async function jahresabschluss(ctx, a) {
   } else objekte = await bestand(ctx.userId, jahr);
   /* dieselbe Checkliste wie steuer_checkliste (v5930), Bestand wie dort */
   const cl = await W().finde('steuer_checkliste').fn(Object.assign({}, ctx, { merkeObjekt: () => {} }), a.id ? { jahr: jahr, id: a.id } : { jahr: jahr });
+  if (cl && cl.ok && !cl.anzahl) return { ok: true, art: 'jahresabschluss', jahr: jahr, anzahl: 0, objekte: [], hinweis: cl.hinweis };
   if (!cl || !cl.ok) return Object.assign({ art: 'jahresabschluss' }, cl || { ok: false });
   if (!cl.anzahl) return { ok: true, art: 'jahresabschluss', jahr: jahr, anzahl: 0, objekte: [], hinweis: cl.hinweis };
   const liste = [];
@@ -259,14 +421,20 @@ async function jahresabschluss(ctx, a) {
     const z = objekte.find((o) => String(o.id) === String(c.id)) || await objekt(ctx.userId, c.id);
     if (!z) continue;
     const jb = (json(z.data._jahre) || {})[String(jahr)] || {};
-    let sv = null;
-    try { sv = (await verlaufDaten(ctx.userId, z, jahr, jahr))[0] || null; } catch (e) { sv = null; }
+    let roh = [];
+    try { roh = await verlaufRoh(ctx.userId, z); } catch (e) { roh = []; }
+    const jbAlle = json(z.data._jahre) || {};
+    const trJ = roh.find((t) => Number(t.year) === jahr) || null;
+    const sv = trJ ? verlaufZeile(trJ, jbAlle[String(jahr)]) : null;
     const pi = planGegenIst(z.data).find((x) => x.jahr === jahr) || null;
     const fehlt = c.punkte.filter((p) => (p.stand === 'fehlt' || p.stand === 'teilweise' || p.stand === 'laufend') && UNTERLAGE[p.punkt])
       .map((p) => ({ unterlage: UNTERLAGE[p.punkt], fuer: p.punkt, stand: p.stand }));
-    liste.push(Object.assign(kopf(z), {
+    const sch = schritte(c, jb, jahr);
+    const k = kopf(z);
+    liste.push(Object.assign(k, {
       ampel: c.ampel, fehlt_anzahl: c.fehlt, teilweise_anzahl: c.teilweise,
-      schritte: schritte(c, jb, jahr),
+      schritte: sch,
+      abschluss: abschluss(z, jahr, roh, trJ, sv, c, sch, k, ctx.basis),
       checkliste: c.punkte,
       steuer: sv, jahresbuch: pi,
       unterlagen_fehlen: fehlt,
@@ -276,16 +444,22 @@ async function jahresabschluss(ctx, a) {
     }));
   }
   const sum = (f) => r2(liste.reduce((s, o) => s + ((o.steuer && o.steuer[f]) || 0), 0));
+  const einzeln = !!a.id;
   return {
-    ok: true, art: 'jahresabschluss', jahr: jahr, laufendes_jahr: jahr >= heute || undefined, anzahl: liste.length,
+    ok: true, art: 'jahresabschluss', jahr: jahr, laufendes_jahr: jahr >= heute || undefined, anzahl: liste.length, einzeln: einzeln || undefined,
     ampeln: cl.ampeln,
     summe: { einnahmen: sum('einnahmen'), werbungskosten: sum('werbungskosten'), ergebnis_vv: sum('ergebnis_vv'), steuerwirkung: sum('steuerwirkung'),
       objekte_mit_steuerwerten: liste.filter((o) => o.steuer).length },
+    portfolio: einzeln ? undefined : portfolioBlock(liste, jahr), link: String(ctx.basis || '').replace(/\/+$/, '') + '/',
     objekte: liste.slice(0, 40),
     hinweis: 'Jahresabschluss ' + jahr + ' wie der Assistent in DealPilot („' + jahr + ' fertig machen“: Miete, Wert, Haus & Belege, Steuer, Festschreiben). '
-      + 'Je Objekt zuerst unterlagen_fehlen nennen und anbieten, sie hochzuladen: unterlagen_hochladen mit den argumenten aus hochladen (nach dem Ja des Nutzers). '
-      + 'Den Wert eines Jahres setzt der Nutzer in der App. Festschreiben nur mit jahresabschluss_festschreiben und nach seinem Ja, nur für vergangene Jahre. '
-      + 'Beträge unverändert, nichts schätzen, keine Steuerberatung.'
+      + 'Zahlen je Objekt in abschluss: Einnahmen und Werbungskosten der gespeicherten Anlage V (Wasserfall bis zum Ergebnis), Steuerwirkung, Plan gegen Ist, '
+      + 'Cashflow nur als Plan (beim Ankauf) und als Jahresstand, wo gespeichert. Fehlt die Anlage V eines Jahres, sag das (steuer_hinweis) und gib den Absprung, nie eine eigene Steuerrechnung. '
+      + 'DURCHFÜHREN: je offenem Schritt steht in abschluss.durchfuehren, was in Claude geht. Frag die fehlenden Werte nacheinander ab (Ist-Miete, Leerstand, Restschuld, '
+      + 'Schuldzinsen, Nebenkosten, Erhaltung, Steuerstand) und speichere sie mit jahresabgleich_gefuehrt {id, jahr, schritt, antworten}, erst nach der Rückfrage und dem Ja des Nutzers. '
+      + 'Unterlagen mit unterlagen_hochladen (id, jahr). Festschreiben nur mit jahresabschluss_festschreiben nach seinem Ja, nur für vergangene Jahre. '
+      + 'Was nur die App rechnet (Ergebnis und Steuerwirkung nach geänderten Posten, Wert mit Marktbericht, Mieterhöhungen), mit dem Absprung aus abschluss.sprung nennen. '
+      + 'Ist ein Objekt fertig, steht abschluss.zusammenfassung da, im Portfolio portfolio.fortschritt. Bestand: keine Kaufempfehlung. Beträge unverändert, nichts schätzen, keine Steuerberatung.'
   };
 }
 
@@ -360,12 +534,15 @@ const WERKZEUGE = [
       + 'Steuer je Jahr und offene Punkte. Werte wie in DealPilot gespeichert.',
     parameter: { type: 'object', properties: { id: OBJEKT_ID }, required: ['id'], additionalProperties: false },
     ausgabe: schema({ id: S, jahre: { type: 'array' }, soll_ist: { type: ['object', 'null'] }, hausgeld: { type: ['object', 'null'] }, offene_punkte: { type: 'array' }, link: S }) },
-  { name: 'jahresabschluss', stufe: 'lesen', fn: jahresabschluss, titel: 'Jahresabschluss', ansicht: true,
-    beschreibung: 'Jahresabschluss eines Jahres je Bestandsobjekt oder für das ganze Portfolio, mit Ansicht: die fünf Schritte wie der Assistent in DealPilot '
-      + '(Miete, Wert, Haus & Belege, Steuer, Festschreiben), Jahreszahlen (Einnahmen, Werbungskosten, Ergebnis V+V, Steuerwirkung, Plan gegen Ist), '
-      + 'die Steuer-Checkliste und die Unterlagen, die für das Jahr noch fehlen, je Objekt mit dem Weg zum Hochladen. Keine Steuerberatung.',
-    parameter: { type: 'object', properties: { jahr: { type: 'integer', description: 'Jahr des Abschlusses, ohne Angabe das Vorjahr' }, id: OBJEKT_ID }, additionalProperties: false },
-    ausgabe: schema({ jahr: { type: 'integer' }, anzahl: N, summe: { type: 'object' }, objekte: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, ampel: S, unterlagen_fehlen: { type: 'array' } } } } }) },
+  { name: 'jahresabschluss', stufe: 'lesen', fn: jahresabschluss, titel: 'Jahresabschluss', ansicht: true, uri: JA_URI,
+    beschreibung: 'Jahresabschluss eines Jahres je Bestandsobjekt (mit objekt_id) oder für das ganze Portfolio (ohne), mit Ansicht: Einnahmen und Ausgaben bis zum '
+      + 'Ergebnis der Anlage V (Wasserfall), Schuldzinsen, AfA, Steuerwirkung, Cashflow vor und nach Steuern (Plan und Jahresstand), Ist gegen Plan (Miete, Leerstand, '
+      + 'Restschuld, Tilgung), Belege, die fünf Schritte wie der Assistent in DealPilot (Miete, Wert, Haus & Belege, Steuer, Festschreiben) und je offenem Schritt, '
+      + 'was Claude davon durchführen kann. Im Portfolio Summen, Kennzahlen (Rendite, DSCR, Leerstand) und Fortschritt je Objekt. Werte wie in DealPilot gespeichert. Keine Steuerberatung.',
+    parameter: { type: 'object', properties: { jahr: { type: 'integer', description: 'Jahr des Abschlusses, ohne Angabe das Vorjahr' }, objekt_id: OBJEKT_ID,
+      id: { type: 'string', description: 'gleich objekt_id (ältere Aufrufe)' } }, additionalProperties: false },
+    ausgabe: schema({ jahr: { type: 'integer' }, anzahl: N, summe: { type: 'object' }, portfolio: { type: ['object', 'null'] },
+      objekte: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, ampel: S, unterlagen_fehlen: { type: 'array' }, abschluss: { type: 'object' } } } } }) },
   { name: 'jahresabschluss_festschreiben', stufe: 'schreiben', fn: jahresabschluss_festschreiben, titel: 'Jahr festschreiben',
     beschreibung: 'Schreibt für ein vergangenes Jahr Schritte des Jahresabschlusses fest (miete, steuer, wert, haus, ohne Angabe alle vier) und/oder setzt den '
       + 'Steuerstand (geplant, erklaert, bescheid), wie im Jahresabgleich in DealPilot, mit Protokoll. Ohne Bestätigung nur die Rückfrage. '
@@ -404,13 +581,28 @@ function markdown(e) {
   }
   if (e.art === 'jahresabschluss') {
     if (!e.anzahl) return e.hinweis || 'Kein Objekt im Bestand.';
-    return '## Jahresabschluss ' + e.jahr + '\n\n' + e.objekte.map((o) => '### ' + o.adresse + ' (' + o.ampel + ')\n\n'
+    const pf = e.portfolio;
+    const kopfPf = pf ? '\n\n**Portfolio ' + e.jahr + '** (' + pf.fortschritt.abgeschlossen + ' von ' + pf.fortschritt.objekte + ' Objekten abgeschlossen)\n\n'
+      + tab(['Objekt', 'Einnahmen', 'Werbungskosten', 'Ergebnis V+V', 'Steuerwirkung', 'Miete Ist', 'Schritte'], e.objekte.map((o) => { const x = o.abschluss || {}, st = x.steuer || {};
+        return [o.bezeichnung || o.adresse, eur(st.einnahmen), eur(st.werbungskosten), eur(st.ergebnis_vv), eur(st.steuerwirkung), eur(x.ist_plan && x.ist_plan.miete_ist), x.fortschritt ? x.fortschritt.erledigt + ' von 4' : '']; })
+        .concat([['**Summe**', eur(pf.summe.einnahmen), eur(pf.summe.werbungskosten), eur(pf.summe.ergebnis_vv), eur(pf.summe.steuerwirkung), eur(pf.summe.miete_ist), '']]))
+      + '\n\nØ Bruttorendite ' + (pf.kennzahlen.bruttorendite_pct.mittel == null ? 'nicht hinterlegt' : String(pf.kennzahlen.bruttorendite_pct.mittel).replace('.', ',') + ' %')
+      + ', Ø DSCR ' + (pf.kennzahlen.dscr.mittel == null ? 'nicht hinterlegt' : String(pf.kennzahlen.dscr.mittel).replace('.', ','))
+      + ', Leerstand ' + (pf.kennzahlen.leerstand_monate == null ? 'nicht eingetragen' : pf.kennzahlen.leerstand_monate + ' Monate') : '';
+    return '## Jahresabschluss ' + e.jahr + kopfPf + '\n\n' + e.objekte.map((o) => { const x = o.abschluss || {};
+      return '### ' + o.adresse + ' (' + o.ampel + ')\n\n'
+      + (x.zusammenfassung ? '**' + x.zusammenfassung + '**\n\n' : '')
       + tab(['Schritt', 'Stand'], o.schritte.map((s) => [s.name, STAND[s.stand] || s.stand]))
-      + (o.steuer ? '\n\nErgebnis V+V ' + eur(o.steuer.ergebnis_vv) + ', Steuerwirkung ' + eur(o.steuer.steuerwirkung) : '')
+      + (x.wasserfall ? '\n\n' + tab(['Anlage V ' + e.jahr, 'Betrag'], x.wasserfall.map((w) => [w.name, (w.art === 'minus' ? 'minus ' : '') + eur(w.betrag)])) : '')
+      + (x.steuer_hinweis ? '\n\n' + x.steuer_hinweis : '')
+      + (x.steuer && x.steuer.steuerwirkung != null ? '\n\nSteuerwirkung ' + eur(x.steuer.steuerwirkung) + ' (positiv = Erstattung)' : '')
+      + (x.cashflow && (x.cashflow.plan_vor_steuer != null || x.cashflow.stand_vor_steuer != null) ? '\n\nCashflow vor/nach Steuer: Plan ' + eur(x.cashflow.plan_vor_steuer) + ' / ' + eur(x.cashflow.plan_nach_steuer)
+        + (x.cashflow.stand_vor_steuer != null ? ', Jahresstand ' + eur(x.cashflow.stand_vor_steuer) + ' / ' + eur(x.cashflow.stand_nach_steuer) : '') : '')
       + (o.unterlagen_fehlen.length ? '\n\n**Fehlt noch:**\n' + o.unterlagen_fehlen.map((u) => '- ' + u.unterlage).join('\n') : '\n\nAlle Unterlagen da.')
-      + '\n\n[Im Objekt-Cockpit öffnen](' + o.link + ')').join('\n\n');
+      + (x.durchfuehren && x.durchfuehren.length ? '\n\n**In Claude durchführen:** ' + x.durchfuehren.map((d) => d.name + ' (' + d.in_claude + ')').join(', ') : '')
+      + '\n\n[Jahresabgleich in DealPilot öffnen](' + ((x.sprung && x.sprung.jahresabgleich) || o.link) + ')'; }).join('\n\n');
   }
   return e.hinweis || '';
 }
 
-module.exports = { hausgeld, WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };
+module.exports = { JA_URI, RESSOURCE, uiHtml, verlaufRoh, abschluss, portfolioBlock, sprungLinks, hausgeld, WERKZEUGE, markdown, steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben, verlaufZeile, wendepunkt, planGegenIst, schritte, WK_GRUPPEN, UNTERLAGE };
