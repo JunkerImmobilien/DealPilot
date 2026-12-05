@@ -1104,6 +1104,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: für ein- und zweigeschossig bebaubare Wohnbaugrundstücke rechnet Oberhausen WGFZ und Grundstückstiefe in EINER Regressionsformel, „Wertfaktor = (101,2 + 43,2·WGFZ − 0,57·Tiefe) / (101,2 + 43,2·WGFZ_BRW − 0,57·Tiefe_BRW)“ (Beispiele S. 37: 1,14 und 0,85). Der Faktor hängt auch bei gleicher Tiefe von der Tiefe ab; der WGFZ-Kern kennt die Tiefe nicht.",
   "geltungsbereich": {
    "objektarten": [
@@ -1849,6 +1850,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Kerngebiete (MK) rechnet Neuss mit einer eigenen Tabelle (Richtwert-WGFZ 2,0–2,6, Objekt 1,6–3,2). Welche der beiden Tabellen gilt, hängt an der Gebietsart der Bodenrichtwertzone, die der Kern nicht prüfen kann – für Geschäfts- und Kerngebietsgrundstücke deshalb kein Wert. Für Ein-/Zweifamilienhäuser rechnet Neuss über die Grundstückstiefe, nicht über die WGFZ.",
   "geltungsbereich": {
    "objektarten": [
@@ -2230,6 +2232,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Für den individuellen Wohnungsbau ist „die Anpassung nach Fläche und Tiefe der Anpassung über die GFZ vorzuziehen“ (Fußnote 17); nur Zonen mit alleiniger GFZ-Ausweisung sind Ausnahmen. Ob eine Zone nur die GFZ führt, kann der Kern nicht unterscheiden – deshalb für Ein-/Zweifamilien-, Doppel- und Reihenhäuser kein WGFZ-Wert.",
   "geltungsbereich": {
    "objektarten": [
@@ -4287,6 +4290,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Koeffizienten gelten nur für Bauflächen im Geschosswohnungsbau (Mehrfamilienhaus- und gemischt genutzte Grundstücke). Für Ein-/Zweifamilien-, Doppel- und Reihenhäuser sowie Gewerbe führt der Bericht keine WGFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4330,6 +4334,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Koeffizienten sind „modellkonform bei Wohngrundstücken mit mehr als zwei Wohneinheiten anzuwenden“; Grundstücke des individuellen Wohnungsbaus (bis zwei Wohneinheiten) rechnet Münster über die Grundstücksgröße (Tabelle 15, S. 32). Für Gewerbe keine WGFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4373,6 +4378,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Koeffizienten gelten für baureifes Land im Geschosswohnungsbau; den individuellen Wohnungsbau rechnet der Ausschuss über die Grundstücksfläche (Kap. 4.7.4.1). Geschäftslagen der Innenstädte: VW-RL-Gesamttabelle „sachverständig“ – nicht abbildbar.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4416,6 +4422,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Funktion gilt für Grundstücke für den Geschossbau; den individuellen Wohnungsbau rechnet der Ausschuss über Lagewert und Baugrundstücksfläche (S. 32–33). Für Gewerbe keine WGFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4459,6 +4466,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Koeffizienten gelten für den Geschoss- und gemischt genutzten Wohnungsbau; den individuellen Wohnungsbau definiert Wuppertal über die Grundstücksfläche (Ziff. 10 der Erläuterung). Gewerbe: keine GFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4502,6 +4510,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Tabelle gilt für Grundstücke des Geschosswohnungsbaus (Mietwohnhäuser); für die individuelle Bauweise nennt der Bericht Größe 300–800 m² und Tiefe 50 m, keine GFZ-Umrechnung. Für Geschäftslagen der Innenstadt gelten die Bodenrichtwerte für die ausgewiesene GFZ ohne Tabelle.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4545,6 +4554,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„In Ein- und Zweifamilienhausgebieten ist eine Abhängigkeit des Bodenwertes von der GFZ in aller Regel nicht nachweisbar. In Misch- und Kerngebieten führt eine Umrechnung auf der Basis der Tabelle nur bedingt zu marktgerechten Ergebnissen. … In Gewerbegebieten ist erfahrungsgemäß eine Abhängigkeit des Bodenwertes von der GFZ … nicht erkennbar.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -4588,6 +4598,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Tabelle gilt für Bodenrichtwerte der mehrgeschossigen Bebauung; den individuellen Wohnungsbau rechnet der Ausschuss über die Fläche („Ist hier eine Fläche als Bezug angegeben, so ist wie beim individuellen Wohnungsbau zu verfahren.“).",
   "geltungsbereich": {
    "objektarten": [],
@@ -4631,6 +4642,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Faktoren beziehen sich auf wohn- und gemischtgenutzte Baulandgrundstücke in Wohn- und Mischgebieten ab GFZ 1,2; für Ein-/Zweifamilienhausgrundstücke und Gewerbe führt der Bericht keine GFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4674,6 +4686,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Wertzahlen gelten nach der Überschrift nur „in der Stadt Aachen“; für die übrigen Kommunen der Städteregion führt der Bericht keine GFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4717,6 +4730,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die GFZ-Wertzahlen gelten nach der Überschrift nur „in der Stadt Aachen“; für Roetgen und die übrigen Kommunen der Städteregion führt der Bericht keine GFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4760,6 +4774,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Koeffizienten (Kap. 4.4.4.1) gelten nur für die Stadt Gütersloh: „Aufgrund der Fusion der Gutachterausschüsse von Stadt und Kreis Gütersloh im Sommer 2023, liegen derzeit teilweise noch unterschiedliche Umrechnungskoeffizienten für das Stadtgebiet von Gütersloh und das übrige Kreisgebiet vor.“ Für das übrige Kreisgebiet führt der Bericht 2025 keine.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4803,6 +4818,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: die WGFZ-Tabelle gilt nur „außerhalb des Innenstadtzentrums“; für die Richtwertzonen Nr. 187 bis 227 gelten eigene Koeffizienten (GFZ 1,0–5,0, bei Wohnnutzung in den Obergeschossen zusätzlich additiv: „1.500,- EUR/m² + ((1,223 - 1,000) x 650,- EUR/m²)“). Der Kern kennt die Zonennummer nicht und kann deshalb nicht entscheiden, welche Tabelle gilt. Lizenz des Berichts: dl-de/by-2-0 mit Beispiel-Quellenvermerk („© Daten der Gutachterausschüsse für Grundstückswerte NRW 2026, dl-de/by-2-0“).",
   "geltungsbereich": {
    "objektarten": [],
@@ -5173,6 +5189,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Nur in eine Richtung: „Bei nach oben abweichender GFZ können die nachfolgenden Umrechnungskoeffizienten angehalten werden“ (Wohnbauland, ebf). Für eine niedrigere GFZ als die der Zone nennt der Ausschuss keine Umrechnung; der Kern rechnet in beide Richtungen und kann die Einschränkung nicht abbilden.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5274,6 +5291,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Gebietsabhängig: „Für städtische Gebiete innerhalb des Kreisgebiets Euskirchen gelten folgende Faktoren (ehemals Anlage 11 WertR 2006 …)“ – „Diese Ansätze gelten für städtische Bereiche des Kreisgebietes.“ Welche Bereiche städtisch sind, nennt der Bericht nicht als Gebietsliste; der Kern kann es nicht prüfen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5375,6 +5393,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Der Ausschuss hat keine WGFZ-Koeffizienten: „Abhängigkeiten vom Maß der baulichen Nutzung (Geschossflächenzahl, Baulandtiefe, Grundstücksfläche) wurden nicht festgestellt.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -5418,6 +5437,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für das Berichtsjahr keine Koeffizienten: „Aufgrund der Datenlage war für das Berichtsjahr 2025 keine Auswertung möglich.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -5461,6 +5481,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Kein Zusammenhang festgestellt: „Im Rahmen einer statistischen Auswertung von Mehrfamilienhäusern ist die Abhängigkeit des Kaufpreises hinsichtlich der Größe des veräußerten Grundstücks sowie der Ausnutzung der Grundstücksfläche in Form der WGFZ untersucht worden. Hierbei konnte kein Zusammenhang … festgestellt werden.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -5504,6 +5525,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Umrechnungskoeffizienten zur Berücksichtigung abweichender wertrelevanter Geschossflächenzahlen beim Bodenwert von Mehrfamilienhausgrundstücken … lassen sich aus dem vorliegenden Kaufpreismaterial aufgrund zu geringer Datenmengen nicht ableiten. Hier ist eine sachverständige Einzelfallbetrachtung erforderlich.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -5547,6 +5569,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigenen Koeffizienten („lassen sich aus vorliegendem Kaufpreismaterial, aufgrund von zu geringer Datenmenge, nicht ableiten“); der Ausschuss verweist hilfsweise auf die Anlagen 1 und 2 der Vergleichswertrichtlinie. Die VW-RL ist seit der ImmoWertV 2021 gegenstandslos und ohne Abdruck im Dokument kein zulässiger Ersatz.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5590,6 +5613,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigenen Koeffizienten: „Da für das Kreisgebiet Kleve bisher keine Umrechnungskoeffizienten auf der Basis registrierter Kaufpreise abgeleitet werden konnten, wird empfohlen, das in Anlage 1 der Vergleichswertrichtlinie beschriebene Modell zur sachverständigen Würdigung … heranzuziehen.“ Die VW-RL ist ohne Abdruck im Dokument kein zulässiger Ersatz.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5633,6 +5657,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigenen Koeffizienten: „Da der Gutachterausschuss des Oberbergischen Kreises keine eigenen Umrechnungsfaktoren abgeleitet hat“, verweist er auf die Teilwert-Formel nach Vogels (F = 1/x + (1 − 1/x) × GFZv/GFZs) mit Teilwerten x nach Lagetyp und Grundstücksgruppe; „Eine Untersuchung bezüglich der Teilwerte x … erfolgte durch den Gutachterausschuss nicht.“ Lagetyp nicht prüfbar, Herkunft Fachliteratur.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5676,6 +5701,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Auf dem hiesigen Grundstücksmarkt lassen sich - soweit nicht anders angegeben - keine Abhängigkeiten zwischen Kaufpreis pro Quadratmeter und z.B. der Geschossflächenzahl eines Baugrundstückes nachweisen. Der Gutachterausschuss … hat daher keine Umrechnungskoeffizienten für Bodenrichtwerte ermittelt.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -5719,6 +5745,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Die Untersuchung des vorliegenden Kaufpreismaterials ergab keine eindeutigen Ergebnisse“ bzgl. Grundstückstiefe bzw. baulicher Ausnutzung (GFZ); keine WGFZ-Koeffizienten.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5762,6 +5789,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Die Untersuchung des vorliegenden Kaufpreismaterials ergab keine eindeutigen Ergebnisse“ bzgl. Grundstückstiefe bzw. baulicher Ausnutzung (GFZ); keine WGFZ-Koeffizienten.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5805,6 +5833,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Die Untersuchung des vorliegenden Kaufpreismaterials ergab keine eindeutigen Ergebnisse“ bzgl. Grundstückstiefe bzw. baulicher Ausnutzung (GFZ); keine WGFZ-Koeffizienten.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5848,6 +5877,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Koeffizienten. Für den individuellen Wohnungsbau: „Der Grad der baulichen Ausnutzbarkeit (GFZ) ist für dieses Marktsegment nicht erkennbar wertbestimmend und bleibt daher unberücksichtigt.“ (S. 41); für den Geschosswohnungsbau nennt der Bericht keine GFZ-Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5891,6 +5921,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Nur ein Verweis ohne Tabelle: „GFZ-Umrechnungen erfolgen nach Anlage 11, WertR“. Die Tabelle steht weder in den Fachinformationen noch im Grundstücksmarktbericht 2026 (dort kein Treffer zu GFZ/WGFZ); ohne Abdruck im eigenen Dokument ist sie kein zulässiger Ersatz.",
   "geltungsbereich": {
    "objektarten": [],
@@ -5934,6 +5965,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Koeffizienten: „Das Richtwertgrundstück weist daher keine Flächen- (oder (W)GFZ-) Angabe zur Umrechnung des Bodenrichtwertes aus“ (Fachinformationen); der Bericht nennt nur die typische WGFZ des Geschosswohnungsbaus (ca. 1,2 ± 0,7).",
   "geltungsbereich": {
    "objektarten": [],
@@ -5977,6 +6009,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6020,6 +6053,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6063,6 +6097,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6106,6 +6141,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Koeffizienten. Der Bericht nennt die GFZ nur als Einflussgröße auf den Bodenwertanteil je m² geplanter Wohnfläche (S. 26: „… besonders durch die tatsächliche Geschossflächenzahl (GFZ) bestimmt“), ohne Umrechnungskoeffizienten.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6149,6 +6185,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigenen Koeffizienten: „Der örtliche Gutachterausschuss hat aufgrund nicht ausreichender Kauffälle keine eigene Untersuchung durchgeführt.“ (S. 33, zur Signifikanz der baulichen Ausnutzung beim Geschosswohnungsbau, der Misch- und Geschäftsnutzung)",
   "geltungsbereich": {
    "objektarten": [],
@@ -6192,6 +6229,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6235,6 +6273,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6278,6 +6317,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6321,6 +6361,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6364,6 +6405,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6407,6 +6449,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6450,6 +6493,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6493,6 +6537,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6536,6 +6581,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6579,6 +6625,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6622,6 +6669,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6665,6 +6713,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6708,6 +6757,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6751,6 +6801,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6794,6 +6845,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6837,6 +6889,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6880,6 +6933,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6923,6 +6977,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -6966,6 +7021,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine Koeffizienten: die Kaufpreise „lassen keinen signifikanten Zusammenhang zu abweichenden Grundstücksmerkmalen wie Grund- und Geschossflächenzahl (GRZ und GFZ) oder zulässiger Anzahl der Vollgeschosse erkennen. Es wurden daher keine Umrechnungskoeffizienten ermittelt.“ (Örtliche Fachinformationen 2026, S. 1)",
   "geltungsbereich": {
    "objektarten": [],
@@ -7009,6 +7065,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7052,6 +7109,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument. Gesucht im Grundstücksmarktbericht 2026 (Textlayer, Begriffe WGFZ, GFZ, Geschossflächenzahl, Umrechnungskoeffizient) und in den Örtlichen Fachinformationen zu den Bodenrichtwerten 2026 über BORIS-NRW: kein Umrechnungskoeffizient für die Geschossflächenzahl. Der Ausschuss rechnet den Bodenrichtwert damit nicht über die WGFZ um.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7095,6 +7153,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: im Grundstücksmarktbericht 2026 kein Treffer zu WGFZ, GFZ oder Geschossflächenzahl.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7138,6 +7197,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Grundstücksmarktbericht 2025 (kein Treffer zu WGFZ, GFZ oder Geschossflächenzahl). Der Bericht 2026 wurde am 18.10.2026 unter der falschen Kennziffer 32800 gesucht (404); er liegt unter der Kennziffer 33200 (GMB_33200_2026.pdf, Befund der Nachernte vom 27.10.2026) und ist auf eine WGFZ-Umrechnung noch nicht ausgewertet.",
   "geltungsbereich": {
    "objektarten": [],

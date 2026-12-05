@@ -1571,6 +1571,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Ortsteilabhängig: Oranienburg hat eine eigene Spalte („Oranienburg, Stadt ohne OT Lehnitz“), der Ortsteil Lehnitz gehört zu Gebiet A. Der Kern kennt den Ortsteil nicht.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1689,6 +1690,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Ortsteilabhängig: die OT Schildow und Schönfließ gehören zu Gebiet A, die OT Mühlenbeck und Zühlsdorf zu Gebiet B (dort keine Bodenrichtwerte mit GFZ). Der Kern kennt den Ortsteil nicht.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1733,6 +1735,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Ortsteilabhängig: Liebenwalde gehört zu Gebiet C, der OT Freienhagen zu Gebiet B (keine Bodenrichtwerte mit GFZ). Der Kern kennt den Ortsteil nicht.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1777,6 +1780,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Ortsteilabhängig: Löwenberger Land gehört zu Gebiet C, der OT Nassenheide zu Gebiet B (keine Bodenrichtwerte mit GFZ). Der Kern kennt den Ortsteil nicht.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1821,6 +1825,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Gebiet B: „Gebiet B entfällt, da hier keine Bodenrichwerte mit GFZ/wGFZ-Ausweisung vorhanden sind.“ Ohne GFZ der Zone keine Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1865,6 +1870,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Gebiet B: „Gebiet B entfällt, da hier keine Bodenrichwerte mit GFZ/wGFZ-Ausweisung vorhanden sind.“ Ohne GFZ der Zone keine Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1909,6 +1915,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Gebiet B: „Gebiet B entfällt, da hier keine Bodenrichwerte mit GFZ/wGFZ-Ausweisung vorhanden sind.“ Ohne GFZ der Zone keine Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -1953,6 +1960,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Die GFZ-Koeffizienten gelten je Gebiet (A, C, Oranienburg) und sind bei den Gemeinden hinterlegt; für eine Adresse ohne Gemeindezuordnung kein Wert.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2132,6 +2140,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Räumlich begrenzt: Abb. 36 nennt als „Räumlicher Anwendungsbereich: Landeshauptstadt Potsdam, inneres Stadtgebiet“ (Abgrenzung Abb. 153, S. 121). Ob eine Adresse im inneren Stadtgebiet liegt, kann der Kern nicht prüfen. Die Tabelle (Bauland für Geschosswohnungsbau/gemischte Nutzung, GFZ nach § 20 BauNVO, ausdrücklich nicht § 16 Abs. 4 ImmoWertV; Beispiel 500 × 1,89 / 1,52 = rd. 622 €/m²) wäre sonst übernehmbar (dl-de/by-2-0).",
   "geltungsbereich": {
    "objektarten": [],
@@ -2249,6 +2258,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "„Eigene Umrechnungskoeffizienten GFZ : GFZ stehen nicht zur Verfügung. Der Gutachterausschuss … hat beschlossen, in seinem Wirkungsbereich die Tabelle der Umrechnungskoeffizienten GFZ : GFZ von 1991 (siehe Anhang S. 116) anzuwenden.“ Die Tabelle S. 116 führt zwei Spalten ohne Zuordnung: „WertR 91 Anl. 23“ (GFZ 0,4–3,0; 2,5–3,0 mit * „nicht in die WertR91 aufgenommen“; Fußnote „entspricht den Umrechnungskoeffizienten (UK) in Essen“) und „Berlin“ (GFZ 1,0–4,5). Die Berliner Reihe ist deutlich flacher (GFZ 2,0: 1,20 statt 1,45). Weder S. 100 noch S. 116 sagen, für welches Gebiet, welche Objektart oder welchen Bodenrichtwert welche Spalte gilt; die WertR-Spalte ist nur farbig hinterlegt. Ohne Zuordnung im Wortlaut kein Wert – Rückfrage an die Geschäftsstelle.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2438,6 +2448,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Umrechnungskoeffizienten für die Geschossflächenzahl konnten aufgrund weniger vorliegender Kaufpreise bislang im Landkreis Dahme-Spreewald nicht ermittelt werden.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -2481,6 +2492,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Für die bei den Bodenrichtwerten angegebenen Grundstücksmerkmale (Tiefe, Fläche, GFZ, GRZ, Geschosszahl) konnten im Landkreis Elbe-Elster keine Umrechnungskoeffizienten abgeleitet werden.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -2524,6 +2536,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2567,6 +2580,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2610,6 +2624,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnungstabelle im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 mit 2 Treffer(n) nur zur Beschreibung der Bodenrichtwerte, kein Koeffizient.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2653,6 +2668,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2696,6 +2712,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2739,6 +2756,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2782,6 +2800,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2825,6 +2844,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2868,6 +2888,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2911,6 +2932,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2954,6 +2976,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -2997,6 +3020,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3040,6 +3064,7 @@
   "jahrgang": 2025,
   "berichtsjahr": 2025,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4019,6 +4044,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Die WGFZ-Untersuchung des Ausschusses stützt sich ausschließlich auf Kauffälle aus Halle (Saale) und Magdeburg (67 von 67); für die übrigen Gemeinden weist das Dokument keine Geltung aus. Wert deshalb nur für Halle und Magdeburg hinterlegt.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4077,6 +4103,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nichtkommerziell",
   "warum_kein_wert": "Landesweite Koeffizienten der Zentralen Geschäftsstelle für unbebaute Mehrfamilienhausgrundstücke („können bei Bedarf verwendet werden, wenn keine geeigneten anderen Umrechnungskoeffizienten vorliegen“; Kauffälle Erfurt, Jena, Weimar, Bodenrichtwert 215–840 €/m², signifikant ab 200 €/m²). Die Nutzungsrechte für den kommerziellen Gebrauch sind ungeklärt (Linie v2283, Marcel 16.10.2026) – keine Zahl bis zur Klärung.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4181,6 +4208,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "genehmigungspflichtig",
   "warum_kein_wert": "Lizenz trägt die Nutzung nicht (Vervielfältigung und Verbreitung nur mit Genehmigung). Inhalt: eigene Formel für den gewerblichen Wohnungsbau, „Anpassungsfaktor = (0,826 ln(wGFZ vorh) + 1) / (0,826 ln(wGFZ BRW) + 1)“, Tabelle 0,4–3,0, Beispiel 150 × 1,49 / 1,15 = 194 €/m². Die Log-Form hat der WGFZ-Kern nicht; vorgemerkt ist die Tabelle.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4268,6 +4296,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4311,6 +4340,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2026 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4354,6 +4384,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine WGFZ-Umrechnung im Dokument: Textsuche (WGFZ, GFZ, Geschossflächenzahl) im Grundstücksmarktbericht 2025 ohne Treffer.",
   "geltungsbereich": {
    "objektarten": [],
@@ -4397,6 +4428,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "genehmigungspflichtig",
   "warum_kein_wert": "Kein Bericht des Ausschusses ausgewertet (Bezug über den Geoshop des Landkreises); ob er WGFZ-Koeffizienten führt, ist offen. Der Landesgrundstücksmarktbericht 2025 führt keine WGFZ-Umrechnung (Textsuche: WGFZ nur als Merkmal).",
   "geltungsbereich": {
    "objektarten": [],
@@ -4440,6 +4472,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "genehmigungspflichtig",
   "warum_kein_wert": "Kein Bericht des Ausschusses ausgewertet (Bezug über den Geoshop des Landkreises); ob er WGFZ-Koeffizienten führt, ist offen. Der Landesgrundstücksmarktbericht 2025 führt keine WGFZ-Umrechnung (Textsuche: WGFZ nur als Merkmal).",
   "geltungsbereich": {
    "objektarten": [],
@@ -4483,6 +4516,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "genehmigungspflichtig",
   "warum_kein_wert": "Kein Bericht des Ausschusses ausgewertet (Bezug über den Geoshop des Landkreises); ob er WGFZ-Koeffizienten führt, ist offen. Der Landesgrundstücksmarktbericht 2025 führt keine WGFZ-Umrechnung (Textsuche: WGFZ nur als Merkmal).",
   "geltungsbereich": {
    "objektarten": [],
@@ -4526,6 +4560,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "genehmigungspflichtig",
   "warum_kein_wert": "Kein Bericht des Ausschusses ausgewertet (Bezug über den Geoshop des Landkreises); ob er WGFZ-Koeffizienten führt, ist offen. Der Landesgrundstücksmarktbericht 2025 führt keine WGFZ-Umrechnung (Textsuche: WGFZ nur als Merkmal).",
   "geltungsbereich": {
    "objektarten": [],
@@ -4569,6 +4604,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Kein landesweiter WGFZ-Koeffizient: der Landesgrundstücksmarktbericht 2025 nennt die WGFZ nur als Modellmerkmal (S. 84), keine Umrechnung.",
   "geltungsbereich": {
    "objektarten": [],

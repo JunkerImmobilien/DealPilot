@@ -927,6 +927,7 @@
     "berichtsjahr": 2026,
     "jahrgang": 2026,
     "vollstaendig": false,
+    "zugang": "frei",
     "geltungsbereich": {
       "teilmarkt": 4,
       "objektarten": [

@@ -677,6 +677,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: Frankfurt rechnet Büro-Bodenrichtwerte nach der Zone: in guten Bürolagen linear bis WGFZ ca. 5,0 (darüber nach Debus, GuG 5-2000 / 1-2014, parabelförmig nach Miethöhe), in einfachen Bürolagen (Zonen-Nr. 4640xxxx und 4650xxxx, Niederrad, Mertonviertel) nach eigener Tabelle (WGFZ 0,5–5,9, z. B. 2,6 → 2,568, 3,0 → 2,818, 5,9 → 4,503; ab 01.01.2022). Die Zonennummer trägt der Rechenkern nicht; welche Regel gilt, ist ohne sie nicht entscheidbar. Wortlaut: „Im Bürosektor werden alle Bodenrichtwerte in Bezug auf die WGFZ linear umgerechnet. Verdoppelt sich z. B. die Geschossflächenzahl, so verdoppelt sich ebenfalls der Bodenrichtwert.“",
   "geltungsbereich": {
    "objektarten": [
@@ -722,6 +723,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: Einzelhandel wird additiv umgerechnet („BRW + (WGFZ x Umrechnungskoeffizient) = individueller BRW“, Koeffizient in €/m² je abweichende WGFZ 1,0 und Teilmarkt, z. B. City 1b 1.600 €/m²), nicht über ein Verhältnis zweier Koeffizienten. Für die BRW-Zonen 4530, 4540 und 4550 empfiehlt der Ausschuss die Koeffizienten des Wohnungsbaus.",
   "geltungsbereich": {
    "objektarten": [],
@@ -765,6 +767,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Eigenheime führt Frankfurt keine WGFZ-Umrechnung, sondern eine Flächenregel: „bei Reihenmittelhäusern die Bodenrichtwerte bis zu 250 m² Grundstücksfläche …, bei Doppelhaushälften oder Reihenendhäusern bis zu 400 m² und bei üblich ausgestatteten freistehenden Einfamilienhäusern bis zu 550 m²“, darüber Hinterland mit einem Drittel (Kap. 3.8.2.3.3).",
   "geltungsbereich": {
    "objektarten": [
@@ -931,6 +934,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Sachwertobjekte (Ein- und Zweifamilienhäuser) keine WGFZ-Umrechnung: „Bei Sachwertobjekten wurde keine statistisch gesicherte nachweisbare Abhängigkeit des Bodenrichtwertes vom Maß der baulichen Ausnutzung festgestellt.“",
   "geltungsbereich": {
    "objektarten": [
@@ -1201,6 +1205,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Ein- und Zweifamilienhausgrundstücke keine WGFZ-Umrechnung: der Ausschuss nennt Grenzgrößen je Haustyp und eine Flächentabelle (Kap. 7.2.2, „Eigenheimnutzung“).",
   "geltungsbereich": {
    "objektarten": [
@@ -2307,6 +2312,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Der Ausschuss hat keine WGFZ-Umrechnungskoeffizienten abgeleitet: „Umrechnungskoeffizienten für den Bereich der Stadt Marburg konnten aufgrund der geringen Stichproben weder zur Anpassung des Bodenwerts an die Grundstücksgröße, noch an die zulässige bauliche Nutzung statistisch abgeleitet werden.“ Abweichungen sind „nach sachverständigem Ermessen individuell zu würdigen“. Die Tabelle des Landkreises Marburg-Biedenkopf gilt hier nicht (anderer Ausschuss).",
   "geltungsbereich": {
    "objektarten": [],
@@ -2350,6 +2356,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigene Tabelle und keine übernommene Tabelle im Dokument: der Ausschuss verweist nur „gegebenenfalls nach sachverständiger Würdigung“ auf die Tabelle des AK-Abschlussberichts (S. 19) und verlangt ausdrücklich, „die dort vorgenommene Spreizung der Bodenpreise sachverständig zu aktualisieren“; bei Gewerbe und Investorengrundstücken im Geschosswohnungsbau „kann eine lineare Berücksichtigung sachgerecht sein“. Ein rechenbarer amtlicher Koeffizient entsteht daraus nicht.",
   "geltungsbereich": {
    "objektarten": [
@@ -2397,6 +2404,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Der Ausschuss wendet für Ertragswertobjekte im Wohnungsbau die Tabelle der WertR 2006 (Anlage 11) weiter an, druckt sie aber nicht ab: „Mangels Datenmaterial sind keine signifikanten Abweichungen von den Umrechnungskoeffizienten der WERTR 2006 (Anlage 11) nachweisbar. Deshalb werden für Ertragswertobjekte im Wohnungsbau diese Umrechnungskoeffizienten weiter angewendet. Für Sachwertobjekte sind keine Abhängigkeiten des Bodenwertes von der GFZ ableitbar (GFZ=1,0).“ Die Zahlen stehen nicht im Dokument des Ausschusses; aus einem fremden Abdruck werden sie nicht übernommen.",
   "geltungsbereich": {
    "objektarten": [

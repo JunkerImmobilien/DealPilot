@@ -12,6 +12,7 @@
     "berichtsjahr": 2026,
     "stichtag": "2026-01-01",
     "vollstaendig": false,
+    "zugang": "nicht abgeleitet",
     "warum_kein_wert": "Der Ausschuss hat keine Umrechnungskoeffizienten für die bauliche Ausnutzbarkeit (WGFZ) ermittelt. Grundstücksmarktbericht 2026 (Berichtszeitraum 01.01.2025 – 31.12.2025, Stichtag der wertrelevanten Daten 01.01.2026, beschlossen 27.02.2026, veröffentlicht 12.03.2026), Kap. 4.7.4 „Umrechnungskoeffizienten“, S. 29: „Umrechnungskoeffizienten dienen dazu, Wertunterschiede, die sich aufgrund der Eigenschaften der Grundstücke ergeben, zu erfassen. Diese Eigenschaften (Einflussnahme) können z.B. Grundstücksgröße /-tiefe oder bauliche Ausnutzbarkeit sein. Der Gutachterausschuss hat hierzu keine Untersuchungen durchgeführt. Bei Bedarf greift der Gutachterausschuss auf Untersuchungen benachbarter Gutachterausschüsse zurück.“ Untersuchungen benachbarter Ausschüsse werden nicht übernommen (Nachbarausschüsse sind keine zulässige Quelle).",
     "unvollstaendig_grund": "Keine WGFZ-Umrechnung im Grundstücksmarktbericht 2026 (Kap. 4.7.4, S. 29: „Der Gutachterausschuss hat hierzu keine Untersuchungen durchgeführt.“).",
     "geltungsbereich": {
