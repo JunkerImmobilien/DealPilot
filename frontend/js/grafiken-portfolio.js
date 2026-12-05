@@ -656,7 +656,9 @@
       } catch (e) { return null; }
     },
     kzKachel: function (k) { try { return _KZH_LETZT && _KZH_LETZT[k] ? _KZH_LETZT[k]() : null; } catch (e) { return null; } },
-    speichern: function (mitKz) { if (mitKz) kzGeaendert(); else { ansSpeichern(); ansichtAnwenden(); } },
+    /* cockpit-tempo-2 · danach einmal entprellt nachzeichnen (zeichnet eben eingeschaltete Module, pfmZeichnen). Bisher
+       stieß das der Beobachter in start() an, weil der Arbeitsbereich bei jedem Klick sein ganzes Fenster neu aufbaute. */
+    speichern: function (mitKz) { if (mitKz) kzGeaendert(); else { ansSpeichern(); ansichtAnwenden(); } spaeter(); },
     seitenleiste: function () { ansichtOeffnenLeiste(); }
   };
   function ansichtOeffnen() {
@@ -1177,11 +1179,19 @@
       el.parentNode.insertBefore(ul, el);
     });
   }
+  /* cockpit-tempo-2 · „Ansicht anpassen“ (pf-werkstatt.js) hängt Fenster, Hintergrund, Messfläche und Stil an body bzw. head:
+     das ändert das Cockpit nicht und löste bisher bei jedem Bild und jedem Klick ein Nachzeichnen des Cockpits aus */
+  function nurWerkstatt(m) {
+    if (m.type !== 'childList') return false;
+    var L = [].slice.call(m.addedNodes || []).concat([].slice.call(m.removedNodes || []));
+    return L.length > 0 && L.every(function (n) { return n.nodeType === 1 && /^(dp-pw|pw-)/.test(n.id || ''); });
+  }
   function spaeter() { if (_timer) clearTimeout(_timer); _timer = setTimeout(function () { try { lauf(); } catch (e) { try { console.warn('[grafiken-portfolio]', e); } catch (x) {} } }, 260); }
   function start() {
     if (AN) return; AN = true; stil();
     try { new MutationObserver(function (ms) {
-      for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('[data-dp-gp],[data-dp-gn]')) continue; spaeter(); return; }
+      for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t && t.closest && t.closest('[data-dp-gp],[data-dp-gn],#dp-pw,#pw-off')) continue;
+        if (nurWerkstatt(ms[i])) continue; spaeter(); return; }
     }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     window.addEventListener('resize', spaeter);
     spaeter();
