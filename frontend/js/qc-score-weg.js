@@ -38,7 +38,12 @@
     var mw = zahl(p.marktwert);
     var K = { kp: kp, cf_m: k.cf_m, nmy: k.nmy, ltv: k.ltv, dscr: k.dscr, wp_kpi: (mw > kp ? mw - kp : 0),
       miet_potenzial_pct: (p.miet_potenzial_pct != null && isFinite(Number(p.miet_potenzial_pct))) ? Number(p.miet_potenzial_pct) : null,
-      zustand: p.zustand || null, san: san };
+      zustand: p.zustand || null, san: san,
+      /* ft-1205 · Barkauf (Eigenkapital deckt die Gesamtinvestition, d1 = 0): ohne `darlehen` kannte computeFromKpis
+         den Barkauf nicht (v2141) und gab LTV und DSCR je 50 als Platzhalter. Gemessen im Quick-Check: KP 60.000,
+         EK 100.000, Score 68 statt 75, Kacheln „LTV 50/100“ und „Risiko 50/100“, „DSCR 0“. Die App gibt d_total
+         seit v2141 mit, hier fehlte es. */
+      darlehen: (k.d_total != null && isFinite(k.d_total)) ? k.d_total : zahl(p.d1) };
     /* v6090 · Backend (Claude-Connector): die Score-Gewichte des Kontos als Parameter. Im Browser fehlt p.gewichte, dann nimmt
        computeFromKpis die eigenen (localStorage) wie bisher. */
     if (p.gewichte) K.gewichte = p.gewichte;

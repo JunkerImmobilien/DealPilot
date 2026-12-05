@@ -229,7 +229,7 @@
       breakdown: r.breakdown || [],
       kpi: { san: san, mietpot: mp,   /* v3075 */
         bmr: r1(k.bmy), nmr: r1(k.nmy), ekr: r1(k.ekr), cfMon: Math.round(k.cf_m),
-        dscr: (k.dscr != null) ? Math.round(k.dscr * 100) / 100 : null, ltvPct: Math.round(k.ltv),
+        dscr: (k.dscr != null && darlehen > 0) ? Math.round(k.dscr * 100) / 100 : null, ltvPct: Math.round(k.ltv),   /* ft-1205: Barkauf ohne DSCR */
         bwkPctOfNkm: (bwkPct != null) ? Math.round(bwkPct) : null,
         gesamt: Math.round(gesamt), ekValue: Math.round(ek || 0),
         darlehen: Math.round(darlehen), knkPct: Math.round(knk * 1000) / 10,
