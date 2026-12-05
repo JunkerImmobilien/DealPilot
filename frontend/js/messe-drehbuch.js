@@ -3968,7 +3968,7 @@
         reiter('s6'); await warte(1300);
         /* vp2-1205 · Prüflauf 05.12.2026: .kpi-eval-card ist im Reiter Bewertung ausgeblendet (display:none), der Kegel
            fand kein Ziel. Die Werte stehen sichtbar in den Score-Karten (.dpsh-mount), dort zeigt er jetzt hin. */
-        var kz8 = function () { return q('#s6 .kpi-eval-card') || q('#s6 .dpsh-mount'); };
+        var kz8 = function () { var a = q('#s6 .kpi-eval-card'), b = q('#s6 .dpsh-mount'); return (a && a.offsetWidth ? a : null) || (b && b.offsetWidth ? b : null) || q('#s6 .bwa-leiste'); };
         await warteAuf(kz8, 6000);
         await zeige(kz8, 8);
         function f(re, nm) { var x = r12Bewertung(re); return x ? nm + ' <b>' + x.wert + '</b> ' + x.wort.toLowerCase() : ''; }
@@ -11141,7 +11141,10 @@
           await warte(900);
           await zeige(function () { return q('[data-erh-entwurf]'); }, 8);
           var kopf = r6Text(q('[data-erh-entwurf] .dp-erh-entwurf-t')), vor = r6Text(q('[data-erh-entwurf] .dp-erh-vor'));
-          await b2oZeile(s, kopf || 'Der Entwurf', (vor ? vor + ' ' : '') + 'Darunter der Weg in drei Schritten. Gespeichert wird erst mit <b>Übernehmen</b>.');
+          /* vp2-1205 · Prüflauf: der ganze Vorschlagstext sprengte das Band (mehr als zwei Zeilen), nur sein erster Satz */
+          var vor1 = (/^[^.]*?\d[^.]*?(?:\.\d[^.]*?)*\.(?=\s|$)/.exec(vor || '') || [''])[0];
+          if (vor1.length > 110) vor1 = '';
+          await b2oZeile(s, kopf || 'Der Entwurf', (vor1 ? vor1 + ' ' : '') + 'Gespeichert wird erst mit <b>Übernehmen</b>.');
           var vw = q('[data-erh-entwurf] [data-erh-verwerfen]'); if (vw) vw.click();
           await warte(700);
         }
