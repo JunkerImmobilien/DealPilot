@@ -83,16 +83,16 @@ function werkstattBefund(w, gp) {
   if (!(/\[\]\.map\.call\(/.test(sk) && /data-nh/.test(sk) && /data-bw/.test(sk) && sk.indexOf('.map.call(') < sk.indexOf('style.transform'))) f.push('skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)');
   const ze = fn(w, 'zeichnen', 'function skalieren');
   if (!(/if \(!vl\.firstChild\) vl\.innerHTML/.test(ze) && /if \(!sk\.firstChild\) sk\.innerHTML/.test(ze))) f.push('Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung');
-  if (!(/umbauen\(pl, palette\)/.test(ze) && /umbauen\(p\.querySelector\('\.pw-raster'\)/.test(ze) && /_reuseNutz\[rk\] = _reuse\[rk\]/.test(w))) f.push('Palette und Raster haengen gezeichnete Bilder um (umbauen), statt sie neu einzulesen');
+  if (!(/paletteAbgleich\(pl\)/.test(ze) && /abgleich\(p\.querySelector\('\.pw-raster'\)/.test(ze) && /function abgleich\(box, L\)/.test(w) && /_reuseNutz\[rk\] = _reuse\[rk\]/.test(w) && /requestAnimationFrame\(function \(\) \{ skalierenListe\(neu\); \}\)/.test(ze))) f.push('Palette und Raster abgeglichen nach Schluessel (Unveraendertes bleibt stehen), neue Bilder im naechsten Bild skaliert');
   const ls = fn(w, 'ladeSchritt', 'function naechster');
   if (!(/naechster\(p\)/.test(ls) && !/k = _warte\[0\]/.test(ls))) f.push('Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle');
   if (!/closest\('\[data-dp-gp\],\[data-dp-gn\],#dp-pw,#pw-off'\)/.test(gp) || !/function nurWerkstatt/.test(gp)) f.push('Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen');
-  if (!/speichern: function \(mitKz\) \{ if \(mitKz\) kzGeaendert\(\); else \{ ansSpeichern\(\); ansichtAnwenden\(\); \} spaeter\(\); \}/.test(gp)) f.push('nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)');
+  if (!/speichern: function \(mitKz\) \{ ansSpeichern\(\); ansichtAnwenden\(\); if \(mitKz\) \{ var h = document\.querySelector\('\[data-dp-gp="kopf"\]'\); if \(h\) h\.removeAttribute\('data-gp-sig'\); \} spaeter\(\); \}/.test(gp)) f.push('nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)');
   return f;
 }
 console.log('── A2 · Code Ansicht anpassen');
 {
-  const PRUEF = ['skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)', 'Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung', 'Palette und Raster haengen gezeichnete Bilder um (umbauen), statt sie neu einzulesen', 'Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle', 'Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen', 'nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)'];
+  const PRUEF = ['skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)', 'Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung', 'Palette und Raster abgeglichen nach Schluessel (Unveraendertes bleibt stehen), neue Bilder im naechsten Bild skaliert', 'Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle', 'Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen', 'nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)'];
   const jetzt = werkstattBefund(lies('frontend/js/pf-werkstatt.js'), lies('frontend/js/grafiken-portfolio.js'));
   PRUEF.forEach((t) => ok(t, !jetzt.includes(t)));
   let altW = '', altG = '';
