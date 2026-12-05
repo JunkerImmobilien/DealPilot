@@ -327,21 +327,33 @@
   }
   /* v4995 · Runde 5 (Marcel): „alles, was man reinziehen kann, links im Schwarzen … oben nur Symbole für die Bereiche,
      dann scrollt er da automatisch hin“. Die dunkle Seitenspalte ist die Palette, alle Gruppen untereinander. */
-  function palette() {
-    var G = gruppenListe(); _tabs = G;
-    return G.map(function (g) {
+  /* cockpit-tempo-2 · Gruppe und Eintrag einzeln, damit zeichnen() nur Geändertes ersetzt (paletteAbgleich) */
+  function paletteEintrag(g, k) {
+    if (g.k === 'kz') { var w = kzWert(k);
+      return '<button type="button" class="pw-pi pw-pkz" draggable="true" data-pw="kzhinzu" data-k="' + k + '" title="Ziehen oder klicken: erscheint oben in der Kennzahl-Leiste"><span class="pw-kzl">' + esc(w.l) + '</span><b class="pw-kzv' + (w.c ? ' pw-' + w.c : '') + '">' + esc(w.v || '·') + '</b><i aria-hidden="true">+</i></button>'; }
+    var a = modul(k);
+    return '<button type="button" class="pw-pi pw-pim" draggable="true" data-pw="hinzu" data-k="' + k + '" title="' + esc(a.w || '') + '"><span class="pw-pit"><b>' + esc(a.t) + (a.vb ? '<small>in Projektion und Verlauf</small>' : '') + '</b><i aria-hidden="true">+</i></span>'
+      + miniBox(a.vb ? 'projektion' : k, 'pw-pmini', 88) + '</button>';
+  }
+  function paletteGruppe(g, inner) {
       var kopf = '<div class="pw-pt" id="pw-g-' + g.k + '">' + symbol(g.k) + '<span>' + esc(g.t) + '</span><small>' + esc(g.d) + '</small></div>';
       if (!g.L.length) return '<div class="pw-pg" data-g="' + g.k + '">' + kopf + '<p class="pw-pleer">' + (g.k === 'kz' ? 'Alle Kennzahlen stehen schon oben im Cockpit.' : 'Alle Bausteine dieser Gruppe stehen schon im Cockpit.') + '</p></div>';
-      if (g.k === 'kz') return '<div class="pw-pg" data-g="kz">' + kopf + '<div class="pw-pl pw-pl-kz">' + g.L.map(function (k) {
-        var w = kzWert(k);
-        return '<button type="button" class="pw-pi pw-pkz" draggable="true" data-pw="kzhinzu" data-k="' + k + '" title="Ziehen oder klicken: erscheint oben in der Kennzahl-Leiste"><span class="pw-kzl">' + esc(w.l) + '</span><b class="pw-kzv' + (w.c ? ' pw-' + w.c : '') + '">' + esc(w.v || '·') + '</b><i aria-hidden="true">+</i></button>';
-      }).join('') + '</div></div>';
-      return '<div class="pw-pg" data-g="' + g.k + '">' + kopf + '<div class="pw-pl">' + g.L.map(function (k) {
-        var a = modul(k);
-        return '<button type="button" class="pw-pi pw-pim" draggable="true" data-pw="hinzu" data-k="' + k + '" title="' + esc(a.w || '') + '"><span class="pw-pit"><b>' + esc(a.t) + (a.vb ? '<small>in Projektion und Verlauf</small>' : '') + '</b><i aria-hidden="true">+</i></span>'
-          + miniBox(a.vb ? 'projektion' : k, 'pw-pmini', 88) + '</button>';
-      }).join('') + '</div></div>';
-    }).join('');
+      return '<div class="pw-pg" data-g="' + g.k + '">' + kopf + '<div class="pw-pl' + (g.k === 'kz' ? ' pw-pl-kz' : '') + '">' + inner + '</div></div>';
+  }
+  function paletteAbgleich(pl) {
+    var G = gruppenListe(); _tabs = G;
+    abgleich(pl, G.map(function (g) {
+      return { k: g.k, sig: g.L.length ? 'voll' : 'leer', html: function () { return paletteGruppe(g, ''); } };
+    }));
+    G.forEach(function (g) {
+      var gn = pl.querySelector(':scope > [data-ak="' + g.k + '"]'); if (!gn) return;
+      var sm = gn.querySelector('.pw-pt small'); if (sm && sm.textContent !== g.d) sm.textContent = g.d;
+      var box = gn.querySelector('.pw-pl'); if (!box) return;
+      abgleich(box, g.L.map(function (k) {
+        var sig = g.k === 'kz' ? (function (w) { return [w.l, w.v, w.c].join('|'); })(kzWert(k)) : (_klein ? 'k|' : '') + k;
+        return { k: k, sig: sig, html: function () { return paletteEintrag(g, k); } };
+      }));
+    });
   }
   function reiterHtml() {
     return (_klein ? '<button type="button" class="pw-lade" data-pw="schublade" aria-expanded="false">Bausteine</button>' : '')
@@ -349,7 +361,8 @@
         return '<button type="button" class="pw-symk" data-pw="tab" data-k="' + t.k + '" title="' + esc(t.t) + '" aria-label="' + esc(t.t) + '">' + symbol(t.k) + '</button>';
       }).join('');
   }
-  function zeichnen() {
+  var _neu = [], _erstes = true;
+  function zeichnen(ev) {
     var p = document.getElementById('dp-pw'); if (!p) return;
     _klein = window.innerWidth <= 768;   /* Umbruch wie das Einstellungen-Fenster */ p.classList.toggle('pw-klein', _klein);
     var A = API.stand();
@@ -364,7 +377,7 @@
     }).join('');
     else [].forEach.call(vl.querySelectorAll('.pw-v'), function (b) { var an = A.vorlage === b.getAttribute('data-k'); b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an)); });
     var pl = p.querySelector('.pw-pliste'), st = pl.scrollTop;
-    umbauen(pl, palette); pl.scrollTop = st;
+    _neu = []; paletteAbgleich(pl); pl.scrollTop = st;
     p.querySelector('.pw-ptabs').innerHTML = reiterHtml(); reiterAktiv();
     if (_klein) schublade(p.classList.contains('pw-lade-auf'));
     var s = scoreHtml(), sk = p.querySelector('.pw-score');
@@ -378,8 +391,15 @@
         + '<span class="pw-kzl">' + esc(w.l) + '</span><b class="pw-kzv' + (w.c ? ' pw-' + w.c : '') + '">' + esc(w.v || '·') + '</b>' + (w.s ? '<span class="pw-kzs">' + esc(w.s) + '</span>' : '')
         + '<button type="button" data-pw="kzweg" data-k="' + k + '" aria-label="' + esc(w.l) + ' entfernen">×</button></div>';
     }).join('') + '<div class="pw-kzdrop" data-kz-ende="1">+ Kennzahl hierher ziehen</div>';
-    umbauen(p.querySelector('.pw-raster'), function () { return aktiv().map(block).join('') + '<div class="pw-drop" data-ende="1">Modul hierher ziehen oder links anklicken</div>'; });
-    skalieren(); anstossen();
+    abgleich(p.querySelector('.pw-raster'), aktiv().map(function (k) {
+      var a = modul(k), halb = (A.br[k] || a.b) === 'halb';
+      return { k: k, sig: (_klein ? 'k|' : '') + (halb ? 'h' : 'g') + '|' + (a.gruppe ? A.ordVb.filter(function (v) { return A.an[v]; }).join(',') : ''), html: function () { return block(k); } };
+    }).concat([{ k: '__ende', sig: '1', html: function () { return '<div class="pw-drop" data-ende="1">Modul hierher ziehen oder links anklicken</div>'; } }]));
+    /* neue Bilder im nächsten Bild skalieren: kein erzwungenes Layout der ganzen Seite im Klick (cockpit-tempo-2) */
+    var neu = _neu; _neu = [];
+    if (_erstes || (ev && ev.type === 'resize')) { _erstes = false; skalieren(); }
+    else if (neu.length) requestAnimationFrame(function () { skalierenListe(neu); });
+    anstossen();
     p.querySelector('[data-pw="rueck"]').disabled = !_rueck.length;
     if (fok) {
       var sel = fok[0] === 'blk' ? (fok[1] ? '.pw-b[data-k="' + fok[1] + '"]' : null) : '[data-pw="' + fok[0] + '"]' + (fok[1] ? '[data-k="' + fok[1] + '"]' : '');
@@ -390,15 +410,31 @@
   /* cockpit-tempo-2 · Behälter neu aufbauen, gezeichnete Bilder (.pw-mini[data-mk]) aber umhängen statt neu einlesen.
      miniBox() setzt für ein vorhandenes Bild nur einen Platzhalter (_reuse). */
   var _reuse = null, _reuseNutz = {};
-  function umbauen(el, html) {
-    _reuse = {}; _reuseNutz = {};
-    [].forEach.call(el.querySelectorAll('.pw-mini[data-mk]'), function (n) { var rk = n.getAttribute('data-mk'); if (!_reuse[rk]) _reuse[rk] = n; });
-    var h; try { h = html(); } finally { _reuse = null; }
-    el.innerHTML = h;
-    [].slice.call(el.querySelectorAll('i.pw-ph[data-ph]')).forEach(function (ph) { var n = _reuseNutz[ph.getAttribute('data-ph')]; if (n) ph.parentNode.replaceChild(n, ph); });
-    _reuseNutz = {};
+  /* Abgleich nach Schlüssel: L = [{ k, sig, html() }]. Ein Kind mit gleichem Schlüssel und gleicher Signatur bleibt
+     stehen (kein Neueinlesen, kein Neustylen seines Bildes), sonst wird es aus html() gebaut; die Bilder des alten
+     Knotens werden dabei umgehängt (_reuse). Danach nur die Reihenfolge korrigiert. Neue Knoten sammelt _neu. */
+  function abgleich(box, L) {
+    var alt = {};
+    [].forEach.call(box.children, function (c) { var k = c.getAttribute('data-ak'); if (k != null) alt[k] = c; else c.setAttribute('data-ak-weg', '1'); });
+    [].slice.call(box.querySelectorAll(':scope > [data-ak-weg]')).forEach(function (c) { c.remove(); });   /* Inhalt aus dem alten Aufbau ohne Schlüssel */
+    var soll = L.map(function (x) {
+      var n = alt[x.k];
+      if (n && n.getAttribute('data-sig') === x.sig) { delete alt[x.k]; return n; }
+      _reuse = {}; _reuseNutz = {};
+      if (n) [].forEach.call(n.querySelectorAll('.pw-mini[data-mk]'), function (m) { var rk = m.getAttribute('data-mk'); if (!_reuse[rk]) _reuse[rk] = m; });
+      var h; try { h = x.html(); } finally { _reuse = null; }
+      var t = document.createElement('div'); t.innerHTML = h; var m = t.firstElementChild;
+      [].slice.call(m.querySelectorAll('i.pw-ph[data-ph]')).forEach(function (ph) { var r = _reuseNutz[ph.getAttribute('data-ph')]; if (r) ph.parentNode.replaceChild(r, ph); });
+      _reuseNutz = {};
+      m.setAttribute('data-ak', x.k); m.setAttribute('data-sig', x.sig);
+      if (n) { n.parentNode.replaceChild(m, n); delete alt[x.k]; }
+      _neu.push(m); return m;
+    });
+    Object.keys(alt).forEach(function (k) { alt[k].remove(); });
+    soll.forEach(function (n, i) { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); });
   }
   function skalieren() { skalierenIn(document.getElementById('dp-pw')); }
+  function skalierenListe(L) { L.forEach(function (n) { if (n.isConnected) skalierenIn(n); }); }
   function skalierenIn(p) {
     if (!p) return;
     /* maßstäblich: das Bild rechnet mit der echten Breite des Bausteins im Cockpit und wird auf die Kastenbreite verkleinert.
@@ -558,7 +594,7 @@
       + '<button type="button" class="btn btn-ghost pw-alt" data-pw="leiste" title="Die bisherige Liste">Als Liste</button><button type="button" class="btn btn-gold" data-pw="zu">Fertig</button></div></div>'
       + '</div></div>'
       + '<div id="pw-pop" class="pw-pop" hidden aria-hidden="true"></div>';
-    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0;
+    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0; _erstes = true; _neu = [];
     document.body.appendChild(p); document.documentElement.classList.add('pw-offen');
     try {   /* Helligkeit der Akzentfarbe (Partner) messen: dunkel => heller Kopftext */
       var m = (getComputedStyle(p.querySelector('.pw-sym') || p).color || '').match(/\d+(\.\d+)?/g);

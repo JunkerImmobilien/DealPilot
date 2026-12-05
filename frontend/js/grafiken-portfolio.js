@@ -657,8 +657,10 @@
     },
     kzKachel: function (k) { try { return _KZH_LETZT && _KZH_LETZT[k] ? _KZH_LETZT[k]() : null; } catch (e) { return null; } },
     /* cockpit-tempo-2 · danach einmal entprellt nachzeichnen (zeichnet eben eingeschaltete Module, pfmZeichnen). Bisher
-       stieß das der Beobachter in start() an, weil der Arbeitsbereich bei jedem Klick sein ganzes Fenster neu aufbaute. */
-    speichern: function (mitKz) { if (mitKz) kzGeaendert(); else { ansSpeichern(); ansichtAnwenden(); } spaeter(); },
+       stieß das der Beobachter in start() an, weil der Arbeitsbereich bei jedem Klick sein ganzes Fenster neu aufbaute.
+       Kennzahlen: wie kzGeaendert() (Signatur weg, damit die Leiste neu gezeichnet wird), aber das Neuzeichnen des
+       Cockpits entprellt statt im Klick (gemessen bis 1 s je Klick bei Vorlage, Rückgängig, Zurücksetzen). */
+    speichern: function (mitKz) { ansSpeichern(); ansichtAnwenden(); if (mitKz) { var h = document.querySelector('[data-dp-gp="kopf"]'); if (h) h.removeAttribute('data-gp-sig'); } spaeter(); },
     seitenleiste: function () { ansichtOeffnenLeiste(); }
   };
   function ansichtOeffnen() {
