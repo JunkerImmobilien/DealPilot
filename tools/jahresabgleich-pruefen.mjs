@@ -229,7 +229,7 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
   ok(/o\.art = ex\.art/.test(lies('frontend/js/object-actions.js')) && /o\.jahr = ex\.jahr/.test(lies('frontend/js/object-actions.js')), 'E gespeicherte Dokumente tragen Art und Jahr');
   const idx = lies('frontend/index.html');
   for (const f of ['jahresabgleich.js', 'hausverlauf.js', 'jahresbuch.js', 'jahresbuch-grafik.js', 'jahresstaende.js', 'object-actions.js'])
-    { const m = idx.match(new RegExp('js/' + f.replace('.', '[.]') + '[?]v=(?:v([0-9]+)|(mh-fuehrung-[0-9]+))')); ok(m && (m[2] || +m[1] >= 3430), 'E Buster ab v3430 für ' + f + ' (' + (m ? m[1] || m[2] : 'fehlt') + ')'); }   /* mh-fuehrung-1: Paketname als Buster */
+    { const m = idx.match(new RegExp('js/' + f.replace('.', '[.]') + '[?]v=(?:v([0-9]+)(?![a-z0-9-])|([a-z][a-z0-9-]*))')); ok(m && (m[2] || +m[1] >= 3430), 'E Buster ab v3430 für ' + f + ' (' + (m ? m[1] || m[2] : 'fehlt') + ')'); }   /* mh-fuehrung-1: Paketname als Buster. ft-1205: jeder Paketname (start-wahl-2 …), ob er jünger ist als die Datei, prüft buster-ebenen-pruefen.mjs gegen git */
 }
 
 /* ── F · Festschreiben, Kopf je Jahr, ViVi je Jahr (v4016/v4017) ───────────────── */
