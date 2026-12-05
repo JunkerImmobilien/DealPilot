@@ -143232,37 +143232,291 @@
   "kennzahl": "vergleichsfaktor",
   "berichtsjahr": 2026,
   "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
+  "quelle_parser": "VGF-NI-VIZQL-teil2 · Ernte 05.12.2026: namensgleiche Gemeinde aus dem Sperrsatz (Koeffizient aus formel_vorgemerkt), Vorlage 03353040",
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03353020",
-  "ebene": "gemeinde",
-  "gebiet_name": "Jesteburg (Landkreis Harburg, Samtgemeinde Jesteburg)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
   "zweig": "ezfh",
   "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Das Dashboard 2026_vg_efh_lgwl führt den Lagekoeffizienten „Jesteburg“ = 1,05, ohne zu sagen, ob die Gemeinde Jesteburg oder die Samtgemeinde Jesteburg (Bendestorf, Harmstorf, Jesteburg) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-  "unvollstaendig_grund": "Das Dashboard 2026_vg_efh_lgwl führt den Lagekoeffizienten „Jesteburg“ = 1,05, ohne zu sagen, ob die Gemeinde Jesteburg oder die Samtgemeinde Jesteburg (Bendestorf, Harmstorf, Jesteburg) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_efh_lgwl/dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
+  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
+  "formel": {
+   "form": "konstante",
+   "wert": 3622.06,
+   "liefert": "wert_eur",
+   "rundung_stellen": 0,
+   "liefert_einheit": "Euro je Quadratmeter Wohnfläche",
+   "normobjekt": "freistehende Ein- und Zweifamilienhäuser – Normobjekt des Dashboards: Kaufdatum 2026-01-01 · Wohnfläche [m²] 120 · Baujahr 1990 · (aktueller) Bodenrichtwert [€/m²] 200 · Grundstücksfläche [m²] 1000 · Standardstufe 2.5 · Lageparameter Landkreis Harburg. Vergleichsfaktor des Normobjekts 3.622 €/m² (95 %-Konfidenz 3498.15358499185 bis 3749.254601255 €/m²).",
+   "bedingungen": [
+    {
+     "feld": "baujahr",
+     "bez": "Baujahr",
+     "mindestens": 1950,
+     "hoechstens": 2020,
+     "text": "zwischen 1950 und 2020 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "brw",
+     "bez": "aktueller Bodenrichtwert",
+     "mindestens": 50,
+     "hoechstens": 500,
+     "text": "zwischen 50 und 500 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "flaeche",
+     "bez": "Grundstücksfläche",
+     "mindestens": 400,
+     "hoechstens": 1800,
+     "text": "zwischen 400 und 1800 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "wohnflaeche",
+     "bez": "Wohnfläche",
+     "mindestens": 80,
+     "hoechstens": 240,
+     "text": "zwischen 80 und 240 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    }
+   ],
+   "hinweis": "Wert des Normobjekts aus den Dashboard-Daten (ungerundet 3622.06483890277; angezeigt 3.622 €/m²). Die Umrechnungskoeffizienten wirken multiplikativ. Zwischen den Stützpunkten linear interpoliert (das Dashboard zeigt nur die Stützpunkte; über die Interpolation sagt die Modellbeschreibung nichts).",
+   "pruefbeispiel": {
+    "art": "Normprobe",
+    "objekt": "Normobjekt des Dashboards",
+    "erwartet_eur_qm": 3622,
+    "quelle": "Ergebnisfeld „Wohnflächenpreis“ des Dashboards"
+   }
+  },
+  "korrekturen": [
    {
-    "fundstelle": "Dashboard 2026_vg_efh_lgwl/dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Das Dashboard 2026_vg_efh_lgwl führt den Lagekoeffizienten „Jesteburg“ = 1,05, ohne zu sagen, ob die Gemeinde Jesteburg oder die Samtgemeinde Jesteburg (Bendestorf, Harmstorf, Jesteburg) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-    "url": "https://public.tableau.com/views/2026_vg_efh_lgwl/dash"
+    "bez": "Umrechnungskoeffizient Baujahr (Diagramm „UK BAUJ“)",
+    "feld": "baujahr",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "1950": 0.8037,
+     "1960": 0.8505,
+     "1970": 0.8988,
+     "1980": 0.9486,
+     "1990": 1,
+     "2000": 1.0529,
+     "2010": 1.1073,
+     "2020": 1.1632
+    },
+    "hinweis": "Stützpunkte 1950 bis 2020 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient aktueller Bodenrichtwert (Diagramm „UK BWAK“)",
+    "feld": "brw",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "50": 0.5657,
+     "100": 0.798,
+     "150": 0.9206,
+     "200": 1,
+     "250": 1.0569,
+     "300": 1.1005,
+     "350": 1.1352,
+     "400": 1.1637,
+     "450": 1.1877,
+     "500": 1.2083
+    },
+    "hinweis": "Stützpunkte 50 bis 500 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Grundstücksfläche (Diagramm „UK FLAC“)",
+    "feld": "flaeche",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "400": 0.8301,
+     "600": 0.9083,
+     "800": 0.9609,
+     "1000": 1,
+     "1200": 1.0308,
+     "1400": 1.056,
+     "1600": 1.0772,
+     "1800": 1.0954
+    },
+    "hinweis": "Stützpunkte 400 bis 1800 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Standardstufe (Diagramm „UK STST“)",
+    "feld": "standardstufe",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "1": 0.6428,
+     "2": 0.902,
+     "3": 1.0858,
+     "4": 1.2321,
+     "1.5": 0.7864,
+     "2.5": 1,
+     "3.5": 1.1625,
+     "4.5": 1.2961
+    },
+    "hinweis": "Stützpunkte Standardstufe 1 bis 4.5 aus den Dashboard-Daten (Spalte „SUM(Stützpunkt (STST))“, nachgeerntet 27.10.2026) (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00. Das Merkmal erfasst der Bericht heute nicht — ohne Angabe bleibt die Korrektur offen und der Wert gilt für die Normausprägung."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Wohnfläche (Diagramm „UK WOFL“)",
+    "feld": "wohnflaeche",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "80": 1.36,
+     "100": 1.1347,
+     "120": 1,
+     "140": 0.9109,
+     "160": 0.8478,
+     "180": 0.8009,
+     "200": 0.7646,
+     "220": 0.7357,
+     "240": 0.7123
+    },
+    "hinweis": "Stützpunkte 80 bis 240 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Erbbaurecht",
+    "feld": "erbbaurecht",
+    "art": "kategorial",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "werte": {
+     "nein": 1,
+     "ja": 0.75
+    },
+    "hinweis": "UKLage: „Erbaurecht“ [sic] 0.75."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Unterkellerung (UKLage)",
+    "feld": "unterkellerung_pct",
+    "art": "band",
+    "wirkung": "multiplikativ",
+    "baender": [
+     {
+      "von": 0,
+      "bis": 0,
+      "zuschlag": 1,
+      "bez": "Ohne Keller"
+     },
+     {
+      "von": 100,
+      "bis": 100,
+      "zuschlag": 1.06,
+      "bez": "Mit Keller"
+     }
+    ],
+    "hinweis": "Dashboard: Ohne Keller 1, Mit Keller 1.06. Als Band über den unterkellerten Anteil in Prozent abgelegt (0 % = ohne, 100 % = mit Keller; ein Teilkeller ist im Dashboard nicht beschrieben und bleibt offen)."
+   },
+   {
+    "bez": "Lage Jesteburg",
+    "feld": "wohnflaeche",
+    "art": "band",
+    "wirkung": "multiplikativ",
+    "fest": true,
+    "baender": [
+     {
+      "von": 0,
+      "bis": 100000,
+      "zuschlag": 1.05,
+      "bez": "fest fuer diesen Satz"
+     }
+    ],
+    "hinweis": "Umrechnungskoeffizient Lage aus dem Dashboard („UK LAGE“: Jesteburg = 1.05), für diesen Gebietsschlüssel fest. Das Dashboard sagt nicht, ob die Gemeinde Jesteburg oder die Samtgemeinde Jesteburg gemeint ist; für die namensgleiche Gemeinde Jesteburg ist der Koeffizient in BEIDEN Lesarten derselbe (sie gehört zur Samtgemeinde). Die übrigen Mitgliedsgemeinden bleiben gesperrt (Ernte 05.12.2026, wie Lüchow (Wendland) 03354018). Technisch als Band ueber die Wohnflaeche 0 bis 100.000 m² abgelegt, damit der Faktor immer greift."
    }
   ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Jesteburg": 1.05,
-    "Landkreis Harburg": 1
+  "modellansaetze": {
+   "modellgrundlage": "§ 20 ImmoWertV; Beschreibung der Dashboards 2026 (GAG Niedersachsen, download/225507), Kap. 7.1–7.4 Vergleichsfaktoren",
+   "berechnungsmodell": "multiple Regression; Vergleichswert = Wohnfläche × Vergleichsfaktor des Normobjekts × Umrechnungskoeffizienten der abweichenden Merkmale",
+   "bezugsmaßstab": "Euro je Quadratmeter Wohnfläche, Wert der baulichen Anlagen und des Grund und Bodens",
+   "modifiziertes_baujahr": "„ergibt sich aus dem Bewertungsjahr (Stichtag), der Gesamtnutzungsdauer (bei Wohnhäusern 80 Jahre) und der modifizierten Restnutzungsdauer“ nach Anlage 2 ImmoWertV (Beschreibung der Dashboards, Kap. 7.1): mod. Baujahr = Stichtagsjahr − (80 − modifizierte RND).",
+   "gnd_jahre": 80,
+   "standardstufe": "Anlage 4 ImmoWertV, vereinfachte Beschreibung Stufe 1–5 in Kap. 7.1",
+   "wertebereich": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "kauffaelle": 1173,
+   "datenbasis": "01.01.2026",
+   "veroeffentlicht": "02.03.2026",
+   "stichprobe": {
+    "Kaufdatum": {
+     "norm": "2026-01-01",
+     "min": "2020-01-07",
+     "max": "2025-10-30"
+    },
+    "Wohnfläche [m²]": {
+     "norm": "120",
+     "min": "59",
+     "max": "300"
+    },
+    "Baujahr": {
+     "norm": "1990",
+     "min": "1949",
+     "max": "2025"
+    },
+    "(aktueller) Bodenrichtwert [€/m²]": {
+     "norm": "200",
+     "min": "54",
+     "max": "600"
+    },
+    "Grundstücksfläche [m²]": {
+     "norm": "1000",
+     "min": "265",
+     "max": "2500"
+    },
+    "Standardstufe": {
+     "norm": "2.5",
+     "min": "1",
+     "max": "4.6"
+    },
+    "Lageparameter": {
+     "norm": "Landkreis Harburg",
+     "min": "-",
+     "max": "-"
+    }
    }
-  }
+  },
+  "geltungsbereich": {
+   "sachlich": "freistehende Ein- und Zweifamilienhäuser",
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "dhh",
+    "rh",
+    "mfh",
+    "etw"
+   ],
+   "extrapolation": "gesperrt",
+   "ausserhalb_wortlaut": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "raeumlich": "Jesteburg (Landkreis Harburg, Samtgemeinde Jesteburg)",
+   "lage_dashboard": "Stadt Winsen"
+  },
+  "belege": [
+   {
+    "fundstelle": "Dashboard 2026_vg_efh_lgwl (Tableau Public, Profil ogagmd2026, Ansicht „dash“), Blätter Stichprobenanzahl, Stichprobenübersicht, UK BAUJ, UK BWAK, UK FLAC, UK STST, UK WOFL, UKLage, Vergleichswert Normobjekt, Ü-Subkreis, Ü-Teilmarkt; Bootstrap-Daten der VizQL-Sitzung vom 27.10.2026",
+    "wortlaut": "Vergleichsfaktoren für freistehende Ein- und Zweifamilienhäuser – Landkreis Harburg – Stichprobenübersicht und Normobjekt · Quelle: Gutachterausschüsse für Grundstückswerte in Niedersachsen / Datenbasis: 01.01.2026 / Tag der Veröffentlichung: 02.03.2026",
+    "url": "https://public.tableau.com/views/2026_vg_efh_lgwl/dash"
+   },
+   {
+    "fundstelle": "Beschreibung der Dashboards 2026 (GAG Niedersachsen), Kap. 7.1 Vergleichsfaktoren, S. 68–69",
+    "wortlaut": "Modell: Vergleichsfaktor des Normobjekts, Umrechnungskoeffizienten für alle Einflussgrößen; Wertebereiche der Diagramme begrenzen die Verwendbarkeit; modifiziertes Baujahr mit Gesamtnutzungsdauer 80 Jahre.",
+    "url": "https://www.gag.niedersachsen.de/download/225507/Beschreibung_der_Dashboards.pdf"
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "Amtliches Modell (Normobjekt und Umrechnungskoeffizienten) vollständig aus den Daten des Dashboards übernommen; Stufe B statt A, weil kein Anwendungsbeispiel veröffentlicht ist (Prüfung nur am Normobjekt) und zwischen den Stützpunkten linear interpoliert wird.",
+  "fallzahl": 1173,
+  "streuung": null,
+  "stichtag": "2026-01-01",
+  "stichtag_hinweis": "Kaufdatum des Normobjekts; Datenbasis laut Dashboard 01.01.2026.",
+  "quelle_url": "https://public.tableau.com/views/2026_vg_efh_lgwl/dash",
+  "fundstelle": "Dashboard 2026_vg_efh_lgwl, Blatt „Vergleichswert Normobjekt“ und Umrechnungskoeffizienten-Diagramme",
+  "ags": "03353020",
+  "ebene": "gemeinde",
+  "gebiet_name": "Jesteburg (Landkreis Harburg, Samtgemeinde Jesteburg)"
  },
  {
   "land_code": "NI",
@@ -147383,37 +147637,234 @@
   "kennzahl": "vergleichsfaktor",
   "berichtsjahr": 2026,
   "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
+  "quelle_parser": "VGF-NI-VIZQL-teil2 · Ernte 05.12.2026: namensgleiche Gemeinde aus dem Sperrsatz (Koeffizient aus formel_vorgemerkt), Vorlage 03353",
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03353035",
-  "ebene": "gemeinde",
-  "gebiet_name": "Tostedt (Landkreis Harburg, Samtgemeinde Tostedt)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
   "zweig": "etw",
   "objektart": "etw",
-  "vollstaendig": false,
-  "warum_kein_wert": "Das Dashboard 2026_vg_etw_lgwl führt den Lagekoeffizienten „Tostedt“ = 0,85, ohne zu sagen, ob die Gemeinde Tostedt oder die Samtgemeinde Tostedt (Dohren, Handeloh, Heidenau, Kakenstorf, Königsmoor, Otter, Tostedt, Welle, Wistedt) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-  "unvollstaendig_grund": "Das Dashboard 2026_vg_etw_lgwl führt den Lagekoeffizienten „Tostedt“ = 0,85, ohne zu sagen, ob die Gemeinde Tostedt oder die Samtgemeinde Tostedt (Dohren, Handeloh, Heidenau, Kakenstorf, Königsmoor, Otter, Tostedt, Welle, Wistedt) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_etw_lgwl/dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
+  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
+  "formel": {
+   "form": "konstante",
+   "wert": 3199.4,
+   "liefert": "wert_eur",
+   "rundung_stellen": 0,
+   "liefert_einheit": "Euro je Quadratmeter Wohnfläche",
+   "normobjekt": "Eigentumswohnungen – Normobjekt des Dashboards: Kaufdatum 2026-01-01 · Wohnfläche [m²] 70 · Baujahr 1986 · (aktueller) Bodenrichtwert [€/m²] 400 · Lageparameter Landkreis Harburg · Erbbaurecht kein Erbbaurecht · Vermietung unvermietet. Vergleichsfaktor des Normobjekts 3.199 €/m² (95 %-Konfidenz 3041.34382119338 bis 3374.78338820883 €/m²).",
+   "bedingungen": [
+    {
+     "feld": "baujahr",
+     "bez": "Baujahr",
+     "mindestens": 1956,
+     "hoechstens": 2016,
+     "text": "zwischen 1956 und 2016 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "brw",
+     "bez": "aktueller Bodenrichtwert",
+     "mindestens": 100,
+     "hoechstens": 900,
+     "text": "zwischen 100 und 900 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "wohnflaeche",
+     "bez": "Wohnfläche",
+     "mindestens": 30,
+     "hoechstens": 150,
+     "text": "zwischen 30 und 150 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    }
+   ],
+   "hinweis": "Wert des Normobjekts aus den Dashboard-Daten (ungerundet 3199.39967554377; angezeigt 3.199 €/m²). Die Umrechnungskoeffizienten wirken multiplikativ. Zwischen den Stützpunkten linear interpoliert (das Dashboard zeigt nur die Stützpunkte; über die Interpolation sagt die Modellbeschreibung nichts).",
+   "pruefbeispiel": {
+    "art": "Normprobe",
+    "objekt": "Normobjekt des Dashboards",
+    "erwartet_eur_qm": 3199,
+    "quelle": "Ergebnisfeld „Wohnflächenpreis“ des Dashboards"
+   }
+  },
+  "korrekturen": [
    {
-    "fundstelle": "Dashboard 2026_vg_etw_lgwl/dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Das Dashboard 2026_vg_etw_lgwl führt den Lagekoeffizienten „Tostedt“ = 0,85, ohne zu sagen, ob die Gemeinde Tostedt oder die Samtgemeinde Tostedt (Dohren, Handeloh, Heidenau, Kakenstorf, Königsmoor, Otter, Tostedt, Welle, Wistedt) gemeint ist. Ohne Klärung beim Ausschuss kein Wert.",
-    "url": "https://public.tableau.com/views/2026_vg_etw_lgwl/dash"
+    "bez": "Umrechnungskoeffizient Baujahr (Diagramm „UK BAUJ“)",
+    "feld": "baujahr",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "1956": 0.7727,
+     "1966": 0.8367,
+     "1976": 0.9115,
+     "1986": 1,
+     "1996": 1.1063,
+     "2006": 1.2365,
+     "2016": 1.3995
+    },
+    "hinweis": "Stützpunkte 1956 bis 2016 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient aktueller Bodenrichtwert (Diagramm „UK BWAK“)",
+    "feld": "brw",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "100": 0.8164,
+     "200": 0.9258,
+     "300": 0.9731,
+     "400": 1,
+     "500": 1.0175,
+     "600": 1.0299,
+     "700": 1.0392,
+     "800": 1.0465,
+     "900": 1.0523
+    },
+    "hinweis": "Stützpunkte 100 bis 900 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Wohnfläche (Diagramm „UK WOFL“)",
+    "feld": "wohnflaeche",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "30": 1.0778,
+     "50": 1.0272,
+     "70": 1,
+     "90": 0.9822,
+     "110": 0.9693,
+     "130": 0.9594,
+     "150": 0.9514
+    },
+    "hinweis": "Stützpunkte 30 bis 150 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Erbbaurecht",
+    "feld": "erbbaurecht",
+    "art": "kategorial",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "werte": {
+     "nein": 1,
+     "ja": 0.82
+    },
+    "hinweis": "UKLage: „Erbaurecht“ [sic] 0.82."
+   },
+   {
+    "bez": "Vermietung",
+    "feld": "vermietet",
+    "art": "kategorial",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "werte": {
+     "nein": 1,
+     "ja": 0.93
+    },
+    "hinweis": "Normobjekt unvermietet; vermietet 0.93. DealPilot nimmt ETW standardmäßig als vermietet an — ohne Angabe bleibt die Korrektur offen."
+   },
+   {
+    "bez": "Lage Tostedt",
+    "feld": "wohnflaeche",
+    "art": "band",
+    "wirkung": "multiplikativ",
+    "fest": true,
+    "baender": [
+     {
+      "von": 0,
+      "bis": 100000,
+      "zuschlag": 0.85,
+      "bez": "fest fuer diesen Satz"
+     }
+    ],
+    "hinweis": "Umrechnungskoeffizient Lage aus dem Dashboard („UK LAGE“: Tostedt = 0.85), für diesen Gebietsschlüssel fest. Das Dashboard sagt nicht, ob die Gemeinde Tostedt oder die Samtgemeinde Tostedt gemeint ist; für die namensgleiche Gemeinde Tostedt ist der Koeffizient in BEIDEN Lesarten derselbe (sie gehört zur Samtgemeinde). Die übrigen Mitgliedsgemeinden bleiben gesperrt (Ernte 05.12.2026, wie Lüchow (Wendland) 03354018). Technisch als Band ueber die Wohnflaeche 0 bis 100.000 m² abgelegt, damit der Faktor immer greift."
    }
   ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Tostedt": 0.85,
-    "Landkreis Harburg": 1
+  "modellansaetze": {
+   "modellgrundlage": "§ 20 ImmoWertV; Beschreibung der Dashboards 2026 (GAG Niedersachsen, download/225507), Kap. 7.1–7.4 Vergleichsfaktoren",
+   "berechnungsmodell": "multiple Regression; Vergleichswert = Wohnfläche × Vergleichsfaktor des Normobjekts × Umrechnungskoeffizienten der abweichenden Merkmale",
+   "bezugsmaßstab": "Euro je Quadratmeter Wohnfläche, Wert der baulichen Anlagen und des Grund und Bodens",
+   "modifiziertes_baujahr": "„ergibt sich aus dem Bewertungsjahr (Stichtag), der Gesamtnutzungsdauer (bei Wohnhäusern 80 Jahre) und der modifizierten Restnutzungsdauer“ nach Anlage 2 ImmoWertV (Beschreibung der Dashboards, Kap. 7.1): mod. Baujahr = Stichtagsjahr − (80 − modifizierte RND).",
+   "gnd_jahre": 80,
+   "standardstufe": "Anlage 4 ImmoWertV, vereinfachte Beschreibung Stufe 1–5 in Kap. 7.1",
+   "wertebereich": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "kauffaelle": 729,
+   "datenbasis": "01.01.2026",
+   "veroeffentlicht": "02.03.2026",
+   "stichprobe": {
+    "Kaufdatum": {
+     "norm": "2026-01-01",
+     "min": "2020-01-07",
+     "max": "2025-10-24"
+    },
+    "Wohnfläche [m²]": {
+     "norm": "70",
+     "min": "18",
+     "max": "255"
+    },
+    "Baujahr": {
+     "norm": "1986",
+     "min": "1952",
+     "max": "2024"
+    },
+    "(aktueller) Bodenrichtwert [€/m²]": {
+     "norm": "400",
+     "min": "120",
+     "max": "1800"
+    },
+    "Lageparameter": {
+     "norm": "Landkreis Harburg",
+     "min": "-",
+     "max": "-"
+    },
+    "Erbbaurecht": {
+     "norm": "kein Erbbaurecht",
+     "min": "-",
+     "max": "-"
+    },
+    "Vermietung": {
+     "norm": "unvermietet",
+     "min": "-",
+     "max": "-"
+    }
    }
-  }
+  },
+  "geltungsbereich": {
+   "sachlich": "Eigentumswohnungen",
+   "objektarten": [
+    "etw"
+   ],
+   "objektarten_ausgeschlossen": [
+    "efh",
+    "zfh",
+    "dhh",
+    "rh",
+    "mfh"
+   ],
+   "extrapolation": "gesperrt",
+   "ausserhalb_wortlaut": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "raeumlich": "Tostedt (Landkreis Harburg, Samtgemeinde Tostedt)"
+  },
+  "belege": [
+   {
+    "fundstelle": "Dashboard 2026_vg_etw_lgwl (Tableau Public, Profil ogagmd2026, Ansicht „dash“), Blätter Stichprobenanzahl, Stichprobenübersicht, UK BAUJ, UK BWAK, UK WOFL, UKLage, Vergleichswert Normobjekt, Ü-Subkreis, Ü-Teilmarkt; Bootstrap-Daten der VizQL-Sitzung vom 27.10.2026",
+    "wortlaut": "Vergleichsfaktoren für Eigentumswohnungen – Landkreis Harburg – Stichprobenübersicht und Normobjekt · Quelle: Gutachterausschüsse für Grundstückswerte in Niedersachsen / Datenbasis: 01.01.2026 / Tag der Veröffentlichung: 02.03.2026",
+    "url": "https://public.tableau.com/views/2026_vg_etw_lgwl/dash"
+   },
+   {
+    "fundstelle": "Beschreibung der Dashboards 2026 (GAG Niedersachsen), Kap. 7.1 Vergleichsfaktoren, S. 68–69",
+    "wortlaut": "Modell: Vergleichsfaktor des Normobjekts, Umrechnungskoeffizienten für alle Einflussgrößen; Wertebereiche der Diagramme begrenzen die Verwendbarkeit; modifiziertes Baujahr mit Gesamtnutzungsdauer 80 Jahre.",
+    "url": "https://www.gag.niedersachsen.de/download/225507/Beschreibung_der_Dashboards.pdf"
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "Amtliches Modell (Normobjekt und Umrechnungskoeffizienten) vollständig aus den Daten des Dashboards übernommen; Stufe B statt A, weil kein Anwendungsbeispiel veröffentlicht ist (Prüfung nur am Normobjekt) und zwischen den Stützpunkten linear interpoliert wird.",
+  "fallzahl": 729,
+  "streuung": null,
+  "stichtag": "2026-01-01",
+  "stichtag_hinweis": "Kaufdatum des Normobjekts; Datenbasis laut Dashboard 01.01.2026.",
+  "quelle_url": "https://public.tableau.com/views/2026_vg_etw_lgwl/dash",
+  "fundstelle": "Dashboard 2026_vg_etw_lgwl, Blatt „Vergleichswert Normobjekt“ und Umrechnungskoeffizienten-Diagramme",
+  "ags": "03353035",
+  "ebene": "gemeinde",
+  "gebiet_name": "Tostedt (Landkreis Harburg, Samtgemeinde Tostedt)"
  },
  {
   "land_code": "NI",
