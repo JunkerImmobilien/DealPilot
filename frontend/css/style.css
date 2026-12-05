@@ -17572,6 +17572,10 @@ body.dp-tt-off #ki-miete-box .kmu-info { display: none !important; }
 }
 @media (max-width: 640px) {
   #ki-miete-box .kmu-start > #ki-miete-btn { flex: 1 1 auto; justify-content: center; }
+  /* ft-1205 · seit „Mieten nach Baujahr und Größe“ (#dp-mt-haupt) stehen zwei Knöpfe in der Zeile, nowrap aus v4060
+     schob den zweiten bei 390 px bis x 509 aus dem Bild (div.body overflow hidden, gemessen in der Messkabine). */
+  #ki-miete-box .ki-lage-header > .kmu-start { flex-wrap: wrap; }
+  #ki-miete-box .kmu-start > #dp-mt-haupt { flex: 1 1 auto; justify-content: center; }
 }
 #ki-miete-box .ki-lage-title {
   color: var(--ch, #2A2727);

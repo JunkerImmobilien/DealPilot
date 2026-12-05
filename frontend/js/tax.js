@@ -856,7 +856,7 @@ function renderTaxModule(yearOverride) { /* V270-displayYear */ /* V283-tax-appl
       '<div class="tax-item"><div class="tax-label">Einnahmen V+V <span class="tax-info" title="Kaltmiete + zus. Einnahmen + umlf. NK">ⓘ</span></div><div class="tax-val">' + fE(totals.einnahmen, 0) + '</div></div>' +
       /* ─── LINKS: Überschuss/Verlust V+V (aktueller Bestand) [V286: Hybrid mit Overlay] ─── */
       (function(){
-        var fmtVal = function(n) { return (n >= 0 ? '+' : '') + n.toLocaleString('de-DE') + ' €'; };
+        var fmtVal = function(n) { n = Math.round(n) || 0; return (n > 0 ? '+' : '') + n.toLocaleString('de-DE') + ' €'; };   /* ft-1205: kein „+0 €“ und kein „-0 €“ */
         var fmtDate = function(s) {
           if (!s || s.length < 10) return '';
           /* YYYY-MM-DD → DD.MM.YYYY */
@@ -1443,7 +1443,7 @@ function renderTaxTimeline() {
   html += '<div class="tax-tl-total">' +
     '<span>Summe dieses Objekts über ' + timeline.length + ' Jahre:</span>' +
     '<span style="color:' + (totalRefund >= 0 ? 'var(--green)' : 'var(--red)') + ';font-weight:700;font-size:18px">' +
-      (totalRefund >= 0 ? '+' : '') + Math.round(totalRefund).toLocaleString('de-DE') + ' €' +
+      (Math.round(totalRefund) > 0 ? '+' : '') + (Math.round(totalRefund) || 0).toLocaleString('de-DE') + ' €' +
     '</span>' +
   '</div>';
 
@@ -2394,8 +2394,11 @@ function _ytfSteuerAnzeige(year, totals) {
       ? { text: '−' + Math.round(g).toLocaleString('de-DE') + ' €', color: 'var(--red)', title: 'Ertragsteuer der Gesellschaft (KSt, Soli, GewSt) nach Verlustvortrag' }
       : { text: '0 €', color: 'var(--green)', title: 'Keine Ertragsteuer. Ein Verlust ergibt keine Erstattung, er geht in den Verlustvortrag der Gesellschaft.' };
   }
-  return { text: (totals.refund > 0 ? '+' : '') + Math.round(totals.refund).toLocaleString('de-DE') + ' €',
-           color: totals.refund >= 0 ? 'var(--green)' : 'var(--red)', title: '' };
+  /* ft-1205 · Math.round(-0,3) ist -0, toLocaleString macht daraus „-0 €“ (gemessen 15× im Reiter Steuer, 390 px).
+     Gerundet wird einmal, Vorzeichen und Farbe folgen der gerundeten Zahl. */
+  var _r = Math.round(totals.refund) || 0;
+  return { text: (_r > 0 ? '+' : '') + _r.toLocaleString('de-DE') + ' €',
+           color: _r >= 0 ? 'var(--green)' : 'var(--red)', title: '' };
 }
 /* v3691 · feste Texte aus index.html je Halter: Modulkopf, PDF-Knopf, Anlage-V-Haken, Grundsteuerwert-Feld (seit v3684 ohne Wirkung) */
 function _dpSteuerReiterTexte() {
@@ -3164,7 +3167,7 @@ function _renderDetailForm(years) {
     '<div class="ytf-sum-row"><span>' + (_corpD ? 'Betriebseinnahmen' : 'Einnahmen V+V') + ':</span><span class="num">' +
       Math.round(totals.einnahmen).toLocaleString('de-DE') + ' €</span></div>' +
     '<div class="ytf-sum-row ytf-sum-result"><span><b>' + (_corpD ? 'Ergebnis vor Steuern' : 'Verlust/Überschuss V+V') + ':</b></span><span class="num"><b>' +
-      (totals.ergebnis >= 0 ? '+' : '') + Math.round(totals.ergebnis).toLocaleString('de-DE') + ' €</b></span></div>' +
+      (Math.round(totals.ergebnis) > 0 ? '+' : '') + (Math.round(totals.ergebnis) || 0).toLocaleString('de-DE') + ' €</b></span></div>' +
     '<div class="ytf-sum-row" style="color:' + _stD.color + '"' + (_stD.title ? ' title="' + _stD.title + '"' : '') + '><span><b>' + (_corpD ? 'Steuer der Gesellschaft (alle Objekte, KSt, Soli, GewSt)' : 'Steuer-Effekt') + ':</b></span><span class="num"><b>' +
       _stD.text + '</b></span></div>' +
     '</div>';
@@ -3973,7 +3976,7 @@ if (typeof _computeYearTotal === 'function' && typeof window !== 'undefined') {
   if (window._taxBestandOverlayInit) return;
   window._taxBestandOverlayInit = true;
 
-  var fmtVal = function(n) { return (n >= 0 ? '+' : '') + n.toLocaleString('de-DE') + ' €'; };
+  var fmtVal = function(n) { n = Math.round(n) || 0; return (n > 0 ? '+' : '') + n.toLocaleString('de-DE') + ' €'; };   /* ft-1205: kein „+0 €“ und kein „-0 €“ */
   var fmtDate = function(s) {
     if (!s || s.length < 10) return '';
     var parts = s.substring(0, 10).split('-');
