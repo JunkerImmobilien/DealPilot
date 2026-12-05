@@ -480,8 +480,9 @@ if (process.argv.includes('--staging-objekte')) {
     const aus = String(r.stdout || '') + String(r.stderr || '');
     const daten = [], pfs = [];
     aus.split('\n').forEach((z) => {
-      if (/^DATEN /.test(z)) daten.push(JSON.parse(z.slice(6)));
-      else if (/^PORTFOLIO /.test(z)) pfs.push(JSON.parse(z.slice(10)));
+      const lies = (t) => { try { return JSON.parse(t); } catch (e) { ok(false, 'Ausgabe des Staging-Laufs nicht lesbar (' + t.length + ' Zeichen)'); return null; } };
+      if (/^DATEN /.test(z)) { const x = lies(z.slice(6)); if (x) daten.push(x); }
+      else if (/^PORTFOLIO /.test(z)) { const x = lies(z.slice(10)); if (x) pfs.push(x); }
       else if (/^ROT /.test(z)) ok(false, z.slice(4)); else if (/^INFO /.test(z)) console.log('  ..  ' + z.slice(5));
     });
     ok(/^ENDE/m.test(aus), 'Staging-Lauf vollständig');
