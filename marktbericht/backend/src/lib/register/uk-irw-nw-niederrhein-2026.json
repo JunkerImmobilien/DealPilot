@@ -4058,6 +4058,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 2,
       "brechv": 2,
@@ -6981,6 +6982,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 1,
       "brechv": 2,
@@ -7374,6 +7376,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 2,
       "brechv": 2,
@@ -7874,6 +7877,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 3,
       "brechv": 2,
@@ -9232,6 +9236,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 2,
       "brechv": 2,
@@ -10208,6 +10213,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 3,
       "brechv": 2,
@@ -18902,6 +18908,7 @@
     "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
     "quelle_parser": "manuell (Seitenbild des PDF, 21.10.2026, v2680)",
     "vollstaendig": false,
+    "zugang": "frei",
     "modellansaetze": {
       "teilmarkt_code": 2,
       "brechv": 2,

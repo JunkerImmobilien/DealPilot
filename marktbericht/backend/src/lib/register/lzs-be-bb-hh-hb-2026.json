@@ -2758,6 +2758,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Elbe-Elster",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "mfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2025 (Kap.“",
   "objektart": "mfh",
   "objektart_bez": "Mehrfamilienhäuser",
   "formel_vorgemerkt": {
@@ -2831,6 +2833,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Elbe-Elster",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "etw",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2025 (Kap.“",
   "objektart": "etw",
   "objektart_bez": "Eigentumswohnungen",
   "formel_vorgemerkt": {
@@ -2904,6 +2908,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Elbe-Elster",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2025 (Kap.“",
   "objektart": "ezfh",
   "objektart_bez": "Ein- und Zweifamilienhäuser",
   "formel_vorgemerkt": {
@@ -2977,6 +2983,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Elbe-Elster",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Grundstücksmarktbericht 2025 (Kap.“",
   "objektart": "rhdhh",
   "objektart_bez": "Reihenhäuser und Doppelhaushälften",
   "formel_vorgemerkt": {
@@ -4324,6 +4332,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Märkisch-Oderland",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Märkisch-Oderland hat „wegen unzureichender Datengrundlage (3 auswertbare Kauffälle) keine eigenen regionalen Liegenschaftszinssätze für freistehende Ein- und Zweifamilienhäuser ermittelt“ (Kap.“",
   "objektart": "ezfh",
   "objektart_bez": "freistehende Ein- und Zweifamilienhäuser",
   "formel_vorgemerkt": {
@@ -4397,6 +4407,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Märkisch-Oderland",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Märkisch-Oderland hat „wegen unzureichender Datengrundlage (3 auswertbare Kauffälle) keine eigenen regionalen Liegenschaftszinssätze für freistehende Ein- und Zweifamilienhäuser ermittelt“ (Kap.“",
   "objektart": "rhdhh",
   "objektart_bez": "Reihenhäuser und Doppelhaushälften",
   "formel_vorgemerkt": {
@@ -4470,6 +4482,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Märkisch-Oderland",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "wgh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Märkisch-Oderland hat „wegen unzureichender Datengrundlage (3 auswertbare Kauffälle) keine eigenen regionalen Liegenschaftszinssätze für freistehende Ein- und Zweifamilienhäuser ermittelt“ (Kap.“",
   "objektart": "wgh",
   "objektart_bez": "Wohn- und Geschäftshäuser",
   "formel_vorgemerkt": {
@@ -6396,6 +6410,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Oder-Spree und in der Stadt Frankfurt (Oder)",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "mfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Kein belastbarer Wert:“",
   "objektart": "mfh",
   "objektart_bez": "Mehrfamilienhäuser (< 20 % Gewerbemietanteil)",
   "formel_vorgemerkt": {
@@ -6469,6 +6485,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Oder-Spree und in der Stadt Frankfurt (Oder)",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "wgh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „„Liegenschaftszinssätze wurden nicht ermittelt.“ (Kap.“",
   "objektart": "wgh",
   "objektart_bez": "Wohn- und Geschäftshäuser",
   "formel_vorgemerkt": {
@@ -8638,6 +8656,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Uckermark",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "mfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „„Da im Landkreis Uckermark zu wenig verwertbare Kauffälle vorliegen, konnten keine eigenen Liegenschaftszinssätze ermittelt werden“ (GMB 2025, Kap.“",
   "objektart": "mfh",
   "objektart_bez": "Mehrfamilienhäuser",
   "formel_vorgemerkt": {
@@ -8711,6 +8731,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Uckermark",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "etw",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „„Da im Landkreis Uckermark zu wenig verwertbare Kauffälle vorliegen, konnten keine eigenen Liegenschaftszinssätze ermittelt werden“ (GMB 2025, Kap.“",
   "objektart": "etw",
   "objektart_bez": "Eigentumswohnungen",
   "formel_vorgemerkt": {
@@ -8784,6 +8806,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Uckermark",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „„Da im Landkreis Uckermark zu wenig verwertbare Kauffälle vorliegen, konnten keine eigenen Liegenschaftszinssätze ermittelt werden“ (GMB 2025, Kap.“",
   "objektart": "ezfh",
   "objektart_bez": "Ein- und Zweifamilienhäuser",
   "formel_vorgemerkt": {
@@ -8857,6 +8881,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte im Landkreis Uckermark",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „„Da im Landkreis Uckermark zu wenig verwertbare Kauffälle vorliegen, konnten keine eigenen Liegenschaftszinssätze ermittelt werden“ (GMB 2025, Kap.“",
   "objektart": "rhdhh",
   "objektart_bez": "Reihenhäuser und Doppelhaushälften",
   "formel_vorgemerkt": {
@@ -8930,6 +8956,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "etw",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Berlin leitet Liegenschaftszinssätze NUR für Mietwohn- und Mietwohngeschäftshäuser (mindestens vier Mieteinheiten, Gewerbeanteil bis 80 %) ab — die MFH-Sätze 2025 stehen in lzs-be-2025.json (sechs Gebietsgruppen).“",
   "objektart": "etw",
   "objektart_bez": "Eigentumswohnungen",
   "formel_vorgemerkt": {
@@ -8986,6 +9014,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "ezfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Berlin leitet Liegenschaftszinssätze NUR für Mietwohn- und Mietwohngeschäftshäuser (mindestens vier Mieteinheiten, Gewerbeanteil bis 80 %) ab — die MFH-Sätze 2025 stehen in lzs-be-2025.json (sechs Gebietsgruppen).“",
   "objektart": "ezfh",
   "objektart_bez": "Ein- und Zweifamilienhäuser",
   "formel_vorgemerkt": {
@@ -9042,6 +9072,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
   "kennzahl": "liegenschaftszinssatz",
   "zweig": "rhdhh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Berlin leitet Liegenschaftszinssätze NUR für Mietwohn- und Mietwohngeschäftshäuser (mindestens vier Mieteinheiten, Gewerbeanteil bis 80 %) ab — die MFH-Sätze 2025 stehen in lzs-be-2025.json (sechs Gebietsgruppen).“",
   "objektart": "rhdhh",
   "objektart_bez": "Reihenhäuser und Doppelhaushälften",
   "formel_vorgemerkt": {

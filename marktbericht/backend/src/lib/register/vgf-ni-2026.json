@@ -24351,37 +24351,266 @@
   "kennzahl": "vergleichsfaktor",
   "berichtsjahr": 2026,
   "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "v2997-VGF-NI-VIZQL",
+  "quelle_parser": "v2997-VGF-NI-VIZQL · Ernte 05.12.2026: namensgleiche Gemeinde aus dem Sperrsatz (Koeffizient aus formel_vorgemerkt), Vorlage 03355022",
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03355002",
-  "ebene": "gemeinde",
-  "gebiet_name": "Amelinghausen (LK Lüneburg)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
   "zweig": "ezfh",
   "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Das Dashboard 2026_vg_efh_lglg führt den Lageparameter „Amelinghausen“ = 0,76, ohne zu sagen, ob die Gemeinde Amelinghausen oder die Samtgemeinde Amelinghausen (Amelinghausen, Betzendorf, Oldendorf (Luhe), Rehlingen, Soderstorf) gemeint ist. Zwischen 0,76 und 1,00 liegen 24 % — ohne Klärung beim Ausschuss kein Wert.",
-  "unvollstaendig_grund": "Das Dashboard 2026_vg_efh_lglg führt den Lageparameter „Amelinghausen“ = 0,76, ohne zu sagen, ob die Gemeinde Amelinghausen oder die Samtgemeinde Amelinghausen (Amelinghausen, Betzendorf, Oldendorf (Luhe), Rehlingen, Soderstorf) gemeint ist. Zwischen 0,76 und 1,00 liegen 24 % — ohne Klärung beim Ausschuss kein Wert.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_efh_lglg/dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
+  "gaa_name": "Gutachterausschuss für Grundstückswerte Lüneburg",
+  "formel": {
+   "form": "konstante",
+   "wert": 3137.81,
+   "liefert": "wert_eur",
+   "rundung_stellen": 0,
+   "liefert_einheit": "Euro je Quadratmeter Wohnfläche",
+   "normobjekt": "freistehende Ein- und Zweifamilienhäuser – Normobjekt des Dashboards: Kaufdatum 2026-01-01 · Wohnfläche [m²] 140 · Baujahr 1985 · (aktueller) Bodenrichtwert [€/m²] 200 · Grundstücksfläche [m²] 1000 · Standardstufe 2.5 · Lageparameter Landkreis Lüneburg. Vergleichsfaktor des Normobjekts 3.138 €/m² (95 %-Konfidenz 2992.40267029667 bis 3289.59240413046 €/m²).",
+   "bedingungen": [
+    {
+     "feld": "brw",
+     "bez": "aktueller Bodenrichtwert",
+     "mindestens": 50,
+     "hoechstens": 500,
+     "text": "zwischen 50 und 500 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "baujahr",
+     "bez": "Baujahr",
+     "mindestens": 1955,
+     "hoechstens": 2015,
+     "text": "zwischen 1955 und 2015 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "flaeche",
+     "bez": "Grundstücksfläche",
+     "mindestens": 400,
+     "hoechstens": 1800,
+     "text": "zwischen 400 und 1800 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    },
+    {
+     "feld": "wohnflaeche",
+     "bez": "Wohnfläche",
+     "mindestens": 80,
+     "hoechstens": 220,
+     "text": "zwischen 80 und 220 liegt (Wertebereich des Diagramms; außerhalb „nicht zu verwenden“)"
+    }
+   ],
+   "hinweis": "Wert des Normobjekts aus den Dashboard-Daten (ungerundet 3137.80950141966; angezeigt 3.138 €/m²). Die Umrechnungskoeffizienten wirken multiplikativ. Zwischen den Stützpunkten linear interpoliert (das Dashboard zeigt nur die Stützpunkte; über die Interpolation sagt die Modellbeschreibung nichts).",
+   "pruefbeispiel": {
+    "art": "Normprobe",
+    "objekt": "Normobjekt des Dashboards",
+    "erwartet_eur_qm": 3138,
+    "quelle": "Ergebnisfeld „Wohnflächenpreis“ des Dashboards"
+   }
+  },
+  "korrekturen": [
    {
-    "fundstelle": "Dashboard 2026_vg_efh_lglg/dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Das Dashboard 2026_vg_efh_lglg führt den Lageparameter „Amelinghausen“ = 0,76, ohne zu sagen, ob die Gemeinde Amelinghausen oder die Samtgemeinde Amelinghausen (Amelinghausen, Betzendorf, Oldendorf (Luhe), Rehlingen, Soderstorf) gemeint ist. Zwischen 0,76 und 1,00 liegen 24 % — ohne Klärung beim Ausschuss kein Wert.",
-    "url": "https://public.tableau.com/views/2026_vg_efh_lglg/dash"
+    "bez": "Umrechnungskoeffizient aktueller Bodenrichtwert (Diagramm „UK BWAK“)",
+    "feld": "brw",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "50": 0.6297,
+     "100": 0.8059,
+     "150": 0.9175,
+     "200": 1,
+     "250": 1.0657,
+     "300": 1.1203,
+     "350": 1.1672,
+     "400": 1.2083,
+     "450": 1.2448,
+     "500": 1.2777
+    },
+    "hinweis": "Stützpunkte 50 bis 500 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Baujahr (Diagramm „UK BAUJ“)",
+    "feld": "baujahr",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "1955": 0.855,
+     "1965": 0.9015,
+     "1975": 0.9499,
+     "1985": 1,
+     "1995": 1.052,
+     "2005": 1.1059,
+     "2015": 1.1616
+    },
+    "hinweis": "Stützpunkte 1955 bis 2015 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Grundstücksfläche (Diagramm „UK FLAC“)",
+    "feld": "flaeche",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "400": 0.8459,
+     "600": 0.9194,
+     "800": 0.9664,
+     "1000": 1,
+     "1200": 1.0256,
+     "1400": 1.0461,
+     "1600": 1.0629,
+     "1800": 1.0771
+    },
+    "hinweis": "Stützpunkte 400 bis 1800 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Wohnfläche (Diagramm „UK WOFL“)",
+    "feld": "wohnflaeche",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "80": 1.3661,
+     "100": 1.1961,
+     "120": 1.0822,
+     "140": 1,
+     "160": 0.9375,
+     "180": 0.8882,
+     "200": 0.8481,
+     "220": 0.8148
+    },
+    "hinweis": "Stützpunkte 80 bis 220 aus den Dashboard-Daten (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Umrechnungskoeffizient Standardstufe (Diagramm „UK STST“)",
+    "feld": "standardstufe",
+    "art": "stufen",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "stufen": {
+     "2": 0.892,
+     "3": 1.0851,
+     "4": 1.2119,
+     "1.5": 0.7489,
+     "2.5": 1,
+     "3.5": 1.1543,
+     "4.5": 1.2609
+    },
+    "hinweis": "Stützpunkte Standardstufe 1.5 bis 4.5 aus den Dashboard-Daten (Spalte „SUM(Stützpunkt (STST))“, nachgeerntet 27.10.2026) (ungerundet; das Dashboard zeigt zwei Nachkommastellen). Bei der Normstelle 1,00."
+   },
+   {
+    "bez": "Erbbaurecht",
+    "feld": "erbbaurecht",
+    "art": "kategorial",
+    "wirkung": "multiplikativ",
+    "rundung_stellen": 4,
+    "werte": {
+     "nein": 1,
+     "ja": 0.73
+    },
+    "hinweis": "UKLage: „Erbaurecht“ [sic] 0,73."
+   },
+   {
+    "bez": "Lage Amelinghausen",
+    "feld": "wohnflaeche",
+    "art": "band",
+    "wirkung": "multiplikativ",
+    "fest": true,
+    "baender": [
+     {
+      "von": 0,
+      "bis": 100000,
+      "zuschlag": 0.76,
+      "bez": "fest fuer diesen Satz"
+     }
+    ],
+    "hinweis": "Umrechnungskoeffizient Lage aus dem Dashboard („UK LAGE“: Amelinghausen = 0.76), für diesen Gebietsschlüssel fest. Das Dashboard sagt nicht, ob die Gemeinde Amelinghausen oder die Samtgemeinde Amelinghausen gemeint ist; für die namensgleiche Gemeinde Amelinghausen ist der Koeffizient in BEIDEN Lesarten derselbe (sie gehört zur Samtgemeinde). Die übrigen Mitgliedsgemeinden bleiben gesperrt (Ernte 05.12.2026, wie Lüchow (Wendland) 03354018). Technisch als Band ueber die Wohnflaeche 0 bis 100.000 m² abgelegt, damit der Faktor immer greift."
    }
   ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Amelinghausen": 0.76,
-    "Landkreis Lüneburg": 1
+  "modellansaetze": {
+   "modellgrundlage": "§ 20 ImmoWertV; Beschreibung der Dashboards 2026 (GAG Niedersachsen, download/225507), Kap. 7.1–7.4 Vergleichsfaktoren",
+   "berechnungsmodell": "multiple Regression; Vergleichswert = Wohnfläche × Vergleichsfaktor des Normobjekts × Umrechnungskoeffizienten der abweichenden Merkmale",
+   "bezugsmaßstab": "Euro je Quadratmeter Wohnfläche, Wert der baulichen Anlagen und des Grund und Bodens",
+   "modifiziertes_baujahr": "„ergibt sich aus dem Bewertungsjahr (Stichtag), der Gesamtnutzungsdauer (bei Wohnhäusern 80 Jahre) und der modifizierten Restnutzungsdauer“ nach Anlage 2 ImmoWertV (Beschreibung der Dashboards, Kap. 7.1): mod. Baujahr = Stichtagsjahr − (80 − modifizierte RND).",
+   "gnd_jahre": 80,
+   "standardstufe": "Anlage 4 ImmoWertV, vereinfachte Beschreibung Stufe 1–5 in Kap. 7.1",
+   "wertebereich": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "kauffaelle": 842,
+   "datenbasis": "01.01.2026",
+   "veroeffentlicht": "02.03.2026",
+   "stichprobe": {
+    "Kaufdatum": {
+     "norm": "2026-01-01",
+     "min": "2020-01-02",
+     "max": "2025-10-23"
+    },
+    "Wohnfläche [m²]": {
+     "norm": "140",
+     "min": "50",
+     "max": "345"
+    },
+    "Baujahr": {
+     "norm": "1985",
+     "min": "1948",
+     "max": "2024"
+    },
+    "(aktueller) Bodenrichtwert [€/m²]": {
+     "norm": "200",
+     "min": "22",
+     "max": "650"
+    },
+    "Grundstücksfläche [m²]": {
+     "norm": "1000",
+     "min": "276",
+     "max": "2497"
+    },
+    "Standardstufe": {
+     "norm": "2.5",
+     "min": "1.3",
+     "max": "4.6"
+    },
+    "Lageparameter": {
+     "norm": "Landkreis Lüneburg",
+     "min": "-",
+     "max": "-"
+    }
    }
-  }
+  },
+  "geltungsbereich": {
+   "sachlich": "freistehende Ein- und Zweifamilienhäuser",
+   "objektarten": [
+    "efh",
+    "zfh"
+   ],
+   "objektarten_ausgeschlossen": [
+    "dhh",
+    "rh",
+    "mfh",
+    "etw"
+   ],
+   "extrapolation": "gesperrt",
+   "ausserhalb_wortlaut": "„Die in den Diagrammen enthaltenen Wertebereiche geben den Rahmen für die Verwendbarkeit des zu Grunde liegenden Modells wieder. Für Objekte, deren Eigenschaften außerhalb dieses Rahmens liegen, sind die Vergleichsfaktoren nicht zu verwenden.“ (Kap. 7.1)",
+   "raeumlich": "Amelinghausen (LK Lüneburg)"
+  },
+  "belege": [
+   {
+    "fundstelle": "Dashboard 2026_vg_efh_lglg (Tableau Public, Profil ogagmd2026, Ansicht „dash“), Blätter Stichprobenanzahl, Stichprobenübersicht, UK BAUJ, UK BWAK, UK FLAC, UK STST, UK WOFL, UKLage, Vergleichswert Normobjekt, Ü-Subkreis, Ü-Teilmarkt; Bootstrap-Daten der VizQL-Sitzung vom 27.10.2026",
+    "wortlaut": "Vergleichsfaktoren für freistehende Ein- und Zweifamilienhäuser – Landkreis Lüneburg · Quelle: Gutachterausschüsse für Grundstückswerte in Niedersachsen / Datenbasis: 01.01.2026 / Tag der Veröffentlichung: 02.03.2026",
+    "url": "https://public.tableau.com/views/2026_vg_efh_lglg/dash"
+   },
+   {
+    "fundstelle": "Beschreibung der Dashboards 2026 (GAG Niedersachsen), Kap. 7.1 Vergleichsfaktoren, S. 68–69",
+    "wortlaut": "Modell: Vergleichsfaktor des Normobjekts, Umrechnungskoeffizienten für alle Einflussgrößen; Wertebereiche der Diagramme begrenzen die Verwendbarkeit; modifiziertes Baujahr mit Gesamtnutzungsdauer 80 Jahre.",
+    "url": "https://www.gag.niedersachsen.de/download/225507/Beschreibung_der_Dashboards.pdf"
+   }
+  ],
+  "stufe": "B",
+  "stufe_grund": "Amtliches Modell (Normobjekt und Umrechnungskoeffizienten) vollständig aus den Daten des Dashboards übernommen; Stufe B statt A, weil kein Anwendungsbeispiel veröffentlicht ist (Prüfung nur am Normobjekt) und zwischen den Stützpunkten linear interpoliert wird.",
+  "fallzahl": 842,
+  "streuung": null,
+  "stichtag": "2026-01-01",
+  "stichtag_hinweis": "Kaufdatum des Normobjekts (2026-01-01); Datenbasis laut Dashboard 01.01.2026.",
+  "quelle_url": "https://public.tableau.com/views/2026_vg_efh_lglg/dash",
+  "fundstelle": "Dashboard 2026_vg_efh_lglg, Blatt „Vergleichswert Normobjekt“ und Umrechnungskoeffizienten-Diagramme",
+  "ags": "03355002",
+  "ebene": "gemeinde",
+  "gebiet_name": "Amelinghausen (LK Lüneburg)"
  },
  {
   "land_code": "NI",

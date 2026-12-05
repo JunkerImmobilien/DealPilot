@@ -164,7 +164,16 @@
   "stufe_grund": "Amtlich abgedruckte Klassentabelle eines oertlich zustaendigen Ausschusses, Jahrgang 2025, Gemeindeebene, 332 Kauffaelle, je Klasse eine abgedruckte Spanne. KEINE Stufe A: der Ausschuss ist bei den Eigentumswohnungen durchgehend von einem NICHT MODERNISIERTEN Zustand ausgegangen, weil ihm die Modernisierungsdaten fehlten (S. 44). Das ist eine Verzerrung im Modell selbst, und der Bericht benennt sie.",
   "fallzahl": 332,
   "auflagen": "Modellkonformitaet nach § 10 ImmoWertV: die Ansaetze in `modellansaetze` gehoeren zum Wert. DAS ERGEBNIS IST EINE PROZENTZAHL (1,9 bedeutet 1,9 %), kein Dezimalbruch. Der Bericht nennt fuer die Liegenschaftszinssaetze keinen eigenen Stichtag; eingetragen ist der Stand des Berichts (01.01.2025), Datenbasis sind die Kaufvertraege 2024 und Bodenrichtwerte vom 01.01.2023. Der Ausschuss gibt die Wahl innerhalb der Spanne ausdruecklich vor (S. 45): Bereichsuntergrenze bei niedriger Restnutzungsdauer, geringem gewerblichem Anteil und niedrigen Mieten, Bereichsobergrenze bei hoher Restnutzungsdauer (bei abgaengigen Gewerbeobjekten umgekehrt), hohem gewerblichem Anteil und hohen Mieten. ZU DIESEN WERTEN GEHOERT DIE SPANNE — ein Mittelwert ohne sie ist hier eine halbe Auskunft.",
-  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48)"
+  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48)",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -312,7 +321,16 @@
   "stufe_grund": "Amtlich abgedruckte Tabelle, aber je Zeile nur 5 bis 10 Kauffaelle und bei den Stadtteilen eine Spanne von -3,1 bis 3,4 Prozentpunkten. Ein Mittelwert aus so wenigen, so stark streuenden Faellen traegt keine Stufe B.",
   "fallzahl": 31,
   "auflagen": "Modellkonformitaet nach § 10 ImmoWertV: die Ansaetze in `modellansaetze` gehoeren zum Wert. DAS ERGEBNIS IST EINE PROZENTZAHL (1,9 bedeutet 1,9 %), kein Dezimalbruch. Der Bericht nennt fuer die Liegenschaftszinssaetze keinen eigenen Stichtag; eingetragen ist der Stand des Berichts (01.01.2025), Datenbasis sind die Kaufvertraege 2024 und Bodenrichtwerte vom 01.01.2023. Der Ausschuss gibt die Wahl innerhalb der Spanne ausdruecklich vor (S. 45): Bereichsuntergrenze bei niedriger Restnutzungsdauer, geringem gewerblichem Anteil und niedrigen Mieten, Bereichsobergrenze bei hoher Restnutzungsdauer (bei abgaengigen Gewerbeobjekten umgekehrt), hohem gewerblichem Anteil und hohen Mieten. ZU DIESEN WERTEN GEHOERT DIE SPANNE — ein Mittelwert ohne sie ist hier eine halbe Auskunft.",
-  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48), Block „Dreifamilienhaus\""
+  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48), Block „Dreifamilienhaus\"",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -432,7 +450,16 @@
   "stufe_grund": "Amtlich abgedruckt, aber 7 bzw. 5 Kauffaelle je Zeile. Zwei weitere Zeilen desselben Blocks tragen nur drei Faelle ohne Spanne und sind deshalb gar nicht uebernommen.",
   "fallzahl": 12,
   "auflagen": "Modellkonformitaet nach § 10 ImmoWertV: die Ansaetze in `modellansaetze` gehoeren zum Wert. DAS ERGEBNIS IST EINE PROZENTZAHL (1,9 bedeutet 1,9 %), kein Dezimalbruch. Der Bericht nennt fuer die Liegenschaftszinssaetze keinen eigenen Stichtag; eingetragen ist der Stand des Berichts (01.01.2025), Datenbasis sind die Kaufvertraege 2024 und Bodenrichtwerte vom 01.01.2023. Der Ausschuss gibt die Wahl innerhalb der Spanne ausdruecklich vor (S. 45): Bereichsuntergrenze bei niedriger Restnutzungsdauer, geringem gewerblichem Anteil und niedrigen Mieten, Bereichsobergrenze bei hoher Restnutzungsdauer (bei abgaengigen Gewerbeobjekten umgekehrt), hohem gewerblichem Anteil und hohen Mieten. ZU DIESEN WERTEN GEHOERT DIE SPANNE — ein Mittelwert ohne sie ist hier eine halbe Auskunft.",
-  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48), Block „Mehrfamilienhaus / WGH\""
+  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 46 (PDF-Seite 48), Block „Mehrfamilienhaus / WGH\"",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -550,7 +577,16 @@
   "stufe_grund": "Vier bzw. fuenf Kauffaelle je Zeile, gewerbliche Ertragsanteile von 28 bis 90 % in einer Zeile zusammengefasst, Spanne bis 3,8 Prozentpunkte. Amtlich abgedruckt, aber als Mittelwert nur indikativ — der Bericht sagt selbst, bei geringen Fallzahlen entstehen „starke Schwankungen\" (S. 48).",
   "fallzahl": 9,
   "auflagen": "Modellkonformitaet nach § 10 ImmoWertV: die Ansaetze in `modellansaetze` gehoeren zum Wert. DAS ERGEBNIS IST EINE PROZENTZAHL (1,9 bedeutet 1,9 %), kein Dezimalbruch. Der Bericht nennt fuer die Liegenschaftszinssaetze keinen eigenen Stichtag; eingetragen ist der Stand des Berichts (01.01.2025), Datenbasis sind die Kaufvertraege 2024 und Bodenrichtwerte vom 01.01.2023. Der Ausschuss gibt die Wahl innerhalb der Spanne ausdruecklich vor (S. 45): Bereichsuntergrenze bei niedriger Restnutzungsdauer, geringem gewerblichem Anteil und niedrigen Mieten, Bereichsobergrenze bei hoher Restnutzungsdauer (bei abgaengigen Gewerbeobjekten umgekehrt), hohem gewerblichem Anteil und hohen Mieten. ZU DIESEN WERTEN GEHOERT DIE SPANNE — ein Mittelwert ohne sie ist hier eine halbe Auskunft. DIESER SATZ IST INDIKATIV: vier bzw. fuenf Kauffaelle. Ohne eigene sachverstaendige Wuerdigung nicht zu verwenden.",
-  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 47 (PDF-Seite 49)"
+  "fundstelle": "Immobilienmarktbericht Heilbronn 2025, Kapitel 6.4.2, S. 47 (PDF-Seite 49)",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",

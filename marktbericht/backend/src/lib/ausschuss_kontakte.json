@@ -1660,14 +1660,12 @@
     },
     "Gutachterausschuss für Grundstückswerte München": {
       "land": "BY",
-      "email": "gutachterausschuss@muenchen.de",
-      "telefon": "089 233-787378",
-      "anschrift": "Marsstraße 22, 80335 München",
-      "webseite": "https://stadt.muenchen.de/infos/gutachterausschussmuenchen.html",
-      "quelle_url": "https://stadt.muenchen.de/infos/impressum-datenschutz-gaa.html",
-      "gelesen_am": "2026-10-28",
-      "hinweis": "Landeshauptstadt München. Der Landkreis München hat einen eigenen Ausschuss: gutachterausschuss@lra-m.bayern.de, Chiemgaustr. 109, 81549 München (https://www.boris-bayern.de/gutachterausschuss/muenchen-lkr) - prüfen, welcher im Register gemeint ist.",
-      "herkunft": "Recherche 28.10.2026",
+      "email": "gutachterausschuss@lra-m.bayern.de",
+      "webseite": "https://www.landkreis-muenchen.de/landratsamt/aufgaben-und-organisation/geschaeftsbereich-4-bauen-oeffentliche-sicherheit-kommunales-umwelt-und-verbraucherschutz-veterinaeramt-aufenthalt-und-integration/gutachterausschuss/",
+      "quelle_url": "https://www.landkreis-muenchen.de/landratsamt/aufgaben-und-organisation/geschaeftsbereich-4-bauen-oeffentliche-sicherheit-kommunales-umwelt-und-verbraucherschutz-veterinaeramt-aufenthalt-und-integration/gutachterausschuss/",
+      "gelesen_am": "2026-12-05",
+      "hinweis": "LANDKREIS München (AGS 09184): unter diesem Namen führt das Register die Sätze des Landkreises (lzs-swf-by-2026-sperren.json, vgf-by-2026.json). Bis 05.12.2026 stand hier die Adresse der Landeshauptstadt — die Anfragen für den Landkreis gingen damit an den falschen Ausschuss. Die Landeshauptstadt steht unter „Gutachterausschuss für Grundstückswerte München, Landeshauptstadt“.",
+      "herkunft": "Landratsamt München, Seite Gutachterausschuss, Bereich GAA (am 05.12.2026 gelesen)",
       "alias": [
         "Gutachterausschuss des Landkreises München"
       ]
@@ -1675,9 +1673,13 @@
     "Gutachterausschuss für Grundstückswerte München, Landeshauptstadt": {
       "land": "BY",
       "email": "gutachterausschuss@muenchen.de",
-      "quelle_url": "https://www.gutachterausschuesse-bayern.de/marktberichte-bayern/",
-      "gelesen_am": "2026-10-05",
-      "herkunft": "Registersatz lzs-swf-by-2026-sperren.json (Feld unvollstaendig_grund)",
+      "telefon": "089 233-787378",
+      "anschrift": "Marsstraße 22, 80335 München",
+      "webseite": "https://stadt.muenchen.de/infos/gutachterausschussmuenchen.html",
+      "quelle_url": "https://stadt.muenchen.de/infos/impressum-datenschutz-gaa.html",
+      "gelesen_am": "2026-10-28",
+      "hinweis": "Landeshauptstadt München (AGS 09162). Telefon, Anschrift und Quelle am 05.12.2026 aus dem bisherigen Eintrag „Gutachterausschuss für Grundstückswerte München“ hierher verschoben (der Name führt im Register den Landkreis).",
+      "herkunft": "Recherche 28.10.2026",
       "alias": [
         "Gutachterausschuss für Grundstückswerte im Bereich der Landeshauptstadt München"
       ]
@@ -2171,9 +2173,15 @@
     "Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen (ZGGH)": {
       "land": "HE",
       "email": "info.zggh@hvbg.hessen.de",
-      "quelle_url": "https://www.buck-vermessung.de/wp-content/uploads/2026/01/immobilienmarktbericht-hessen-2025.pdf",
-      "gelesen_am": "2026-10-16",
-      "herkunft": "Registersatz uk-flaeche-laender-2026.json (Feld geltungsbereich)"
+      "telefon": "(0611) 535-5575",
+      "webseite": "https://gutachterausschuss.hessen.de",
+      "quelle_url": "https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Immobilienmarktberichte%20Hessen",
+      "quelle_hinweis": "Impressum S. 2 des Immobilienmarktberichts Hessen 2026 (Datei „`2026-IMMOBILIENMARKTBERICHT HESSEN.pdf“ im Downloadcenter); bis 05.12.2026 belegt über einen privaten Abdruck des Berichts 2025",
+      "gelesen_am": "2026-12-05",
+      "herkunft": "Registersatz uk-flaeche-laender-2026.json (Feld geltungsbereich); ernte-he-zggh-2026.json",
+      "alias": [
+        "Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen"
+      ]
     },
     "Gutachterausschuss für Grundstückswerte in Hamburg": {
       "land": "HH",

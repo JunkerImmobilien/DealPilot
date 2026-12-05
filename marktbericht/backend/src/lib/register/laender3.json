@@ -799,6 +799,8 @@
    }
   ],
   "vollstaendig": false,
+  "zugang": "frei",
+  "zugang_grund": "Ernte 05.12.2026: Die Sperre liegt nicht am Zugang, sondern an unserer Lesung. Der Bericht ist kostenfrei und steht unter dl-de/zero-2-0; die Zeile „Preiskategorie 4\" ist veröffentlicht. Sie existiert erst seit 2022 („ab 2022 für sieben Klassifizierungen\") und hat nur die Spalten 2010 = 100, 2022, 2024 – daher die wechselnden Spaltenzuordnungen. Der Folgebericht druckt sie eindeutig: Immobilienmarktbericht 2026 Stadt Kassel (gds.hessen.de, Datei „`2026 IMB Stadt Kassel.pdf\"), Kap. 4.3.1, Tabelle 7 „Bodenpreisindex – Basisjahr 2010 = 100, Stand: 1. Januar 2026\", S. 25: Preiskategorie 4 (Wohnlage, 410–700 €/m²) 2010 = 100, 2022 = 179, 2024 = 191, 2026 = 203; die übrigen sechs Zeilen stimmen bis 2024 zeichengleich mit diesem Satz und tragen 2026: PK 3 207, PK 2 177, PK 1 195, Gewerbe 154, gemischt 174, Kerngebiet 128. Ein Satz Jahrgang 2026 ist nicht angelegt, weil der Bodenpreisindex keinen Rechenweg im Kern hat (nur formel_vorgemerkt).",
   "unvollstaendig_grund": "Von den SIEBEN Zeilen der Tabelle sind nur SECHS übernommen. Die Zeile „Preiskategorie 4\" ist in drei Leseläufen mit drei verschiedenen Spaltenzuordnungen zurückgekommen und wurde deshalb NICHT übernommen — Einzelheiten in beleg.negativtest und in _fehlend.md. Sie steht als eigener Eintrag mit werte auf null im Modell, damit sichtbar bleibt, dass sie existiert und fehlt, statt stillschweigend zu verschwinden.",
   "objektart": "baugrundstueck",
   "objektart_bez": "unbebautes Baugrundstück",

@@ -135,7 +135,16 @@
   },
   "quelle_url_vorher": "https://www.heilbronn.de/umwelt-verkehr/vermessung-geoinformation/gutachterausschuss.html",
   "quelle_uebersicht_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
-  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt."
+  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt.",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -257,7 +266,16 @@
   },
   "quelle_url_vorher": "https://www.heilbronn.de/umwelt-verkehr/vermessung-geoinformation/gutachterausschuss.html",
   "quelle_uebersicht_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
-  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt."
+  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt.",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -379,7 +397,16 @@
   },
   "quelle_url_vorher": "https://www.heilbronn.de/umwelt-verkehr/vermessung-geoinformation/gutachterausschuss.html",
   "quelle_uebersicht_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
-  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt."
+  "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt.",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",
@@ -511,7 +538,16 @@
   "quelle_befund": "v1776, gemessen am 02.10.2026 mit curl: die bisher eingetragene Adresse (quelle_url_vorher) antwortet mit HTTP 404. Das PDF selbst antwortet mit 200 und content_type application/pdf, 2.880.081 Bytes; die neue Uebersichtsseite (quelle_uebersicht_url) mit 200 text/html, der Kurzlink heilbronn.de/gutachterausschuss leitet dorthin. Eingetragen ist das PDF, weil nur sein content_type beweist, dass das Dokument da ist — eine HTML-Seite antwortet auch dann mit 200, wenn das Dokument fehlt.",
   "zweig_vorher": "mfh",
   "zweig_befund": "v1776, gemessen am 02.10.2026: dieser Satz traegt die Tabelle aus Kapitel 6.2.2 „Sachwertfaktoren fuer DREIFAMILIENHAEUSER\" (Bericht S. 37, PDF-Seite 39) — die `fundstelle` dieses Satzes sagt das selbst, der `zweig` sagte etwas anderes. Kapitel 6.2 heisst „Sachwertfaktoren fuer Ein- bis Dreifamilienhaeuser\"; einen Sachwertfaktor fuer Mehrfamilienhaeuser fuehrt der Heilbronner Bericht gar nicht. ZWEIG_VORZUG in gutachterausschuss.js bildet „Dreifamilienhaus\" auf `dreifh` ab und „Mehrfamilienhaus\" auf `mfh` — unter `mfh` bekam in Heilbronn jedes Mehrfamilienhaus den Faktor eines Dreifamilienhauses.",
-  "fallzahl_befund": "v1776: stand auf null. Der Bericht druckt die Anzahl je Klasse ab — 13 + 6 + 8 + 8 + 3 = 38 — und der Text auf S. 37 sagt „Es sind 38 Kauffaelle aus dem Jahr 2024 in die Ableitung der Kurve eingeflossen\". Zwei unabhaengige Stellen, dieselbe Zahl."
+  "fallzahl_befund": "v1776: stand auf null. Der Bericht druckt die Anzahl je Klasse ab — 13 + 6 + 8 + 8 + 3 = 38 — und der Text auf S. 37 sagt „Es sind 38 Kauffaelle aus dem Jahr 2024 in die Ableitung der Kurve eingeflossen\". Zwei unabhaengige Stellen, dieselbe Zahl.",
+  "neuerer_jahrgang": {
+   "bericht": "Immobilienmarktbericht Heilbronn 2026 (Kaufverträge 2025)",
+   "zugang": "kostenpflichtig",
+   "gebuehr": "40 Euro (PDF-Datei oder Papierform)",
+   "bestell_url": "https://www.heilbronn.de/rathaus/stadtverwaltung-aemter-a-z/dezernat-iv-buergermeister-andreas-ringle/vermessungs-und-katasteramt/wertermittlung-von-immobilien.html",
+   "wortlaut": "„Den Immobilienmarktbericht 2026 gibt es beim Vermessungs- und Katasteramt für 40 Euro zu kaufen (als PDF-Datei oder in Papierform erhältlich).“ (Seite „Wertermittlung von Immobilien“ der Stadt Heilbronn; frei verlinkt sind dort nur die Berichte 2025 und älter)",
+   "gelesen_am": "2026-12-05",
+   "hinweis": "Die schriftliche Genehmigung vom 23.09.2026 (Feld nutzungsrecht) betrifft den Bericht 2025; ob sie den Bericht 2026 deckt, ist offen. Bis dahin bleibt der Jahrgang 2025 der jüngste nutzbare Satz."
+  }
  },
  {
   "land_code": "BW",

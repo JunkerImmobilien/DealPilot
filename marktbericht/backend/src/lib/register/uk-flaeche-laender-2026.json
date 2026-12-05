@@ -59,6 +59,7 @@
       "version": "1.1 vom 18.12.2025"
     },
     "vollstaendig": false,
+    "zugang": "veraltet",
     "warum_kein_wert": "Der Immobilienmarktbericht Hessen führt eine landesweite Tabelle als Ersatz, sie beruht aber auf Kaufpreisen von 2008/09 und ist nach Angabe der Zentralen Geschäftsstelle nicht beschlossen; ein eigener Stichtag fehlt. Das trägt keinen amtlichen Landeswert (v2283). Maßgeblich sind die Umrechnungskoeffizienten des örtlichen Gutachterausschusses.",
     "auflagen": "Werte nur zur Dokumentation hinterlegt; Quelle als unveränderte Kopie gelesen, amtlicher Link am 16.10.2026 nicht erreichbar.",
     "modellversion": "Umrechnungskoeffizienten Grundstücksgröße (§ 19 ImmoWertV), Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen (ZGGH), Jahrgang 2025",
@@ -221,6 +222,7 @@
       "abgerufen_am": "2026-10-16"
     },
     "vollstaendig": false,
+    "zugang": "nichtkommerziell",
     "warum_kein_wert": "Die landesweiten Umrechnungskoeffizienten des Thüringer Landesamts für Bodenmanagement und Geoinformation (TLBG) sind veröffentlicht, aber laut Impressum nur für den privaten, nicht kommerziellen Gebrauch freigegeben. Bis zur Klärung der Nutzungsrechte wird keine Zahl übernommen (v2283, Marcel 16.10.2026: amtlich nur, wo es auch so ist).",
     "auflagen": "Werte im Satz nur zur späteren Freigabe hinterlegt; Klärung der kommerziellen Nutzung beim TLBG offen.",
     "modellversion": "Umrechnungskoeffizienten Grundstücksgröße (§ 19 ImmoWertV), Zentrale Geschäftsstelle der Gutachterausschüsse für Grundstückswerte des Freistaats Thüringen, Jahrgang 2026",
@@ -366,6 +368,7 @@
     "kennzahl": "umrechnungskoeffizient_flaeche",
     "zweig": "ifw",
     "vollstaendig": false,
+    "zugang": "genehmigungspflichtig",
     "warum_kein_wert": "Der Obere Gutachterausschuss veröffentlicht landesweite Umrechnungskoeffizienten für die Grundstücksgröße freistehender Ein- und Zweifamilienhäuser (Landesgrundstücksmarktbericht 2025, Abschn. 5.3, S. 86-87). Die Vervielfältigung ist nur mit Genehmigung des Herausgebers gestattet; eine Genehmigung liegt nicht vor. Die Werte stehen im Bericht selbst; der Ausschuss nennt eine aktuelle Untersuchung des örtlichen Gutachterausschusses „grundsätzlich vorzuziehen“.",
     "geltungsbereich": {
       "nutzung": "freistehende Ein- und Zweifamilienhäuser, ein Bauplatz je Grundstück, 200-3.000 m², Kauffälle 2018-2019",
@@ -728,6 +731,7 @@
     "kennzahl": "umrechnungskoeffizient_flaeche",
     "zweig": "ifw",
     "vollstaendig": false,
+    "zugang": "nicht abgeleitet",
     "warum_kein_wert": "Der Berliner Gutachterausschuss rechnet nicht über die Grundstücksfläche, sondern nur über die WGFZ: die Bodenrichtwerte legen eine typische Bebauungsdichte (WGFZ) zugrunde, umgerechnet wird mit den 2004 veröffentlichten GFZ-Umrechnungskoeffizienten, und in den GFZ-Stufen 0,2 bis 0,7 hat der Ausschuss keine Umrechnung vorgenommen. Einen Umrechnungskoeffizienten für die Grundstücksgröße veröffentlicht er nicht (eigene Kennzahl WGFZ, noch nicht gebaut).",
     "geltungsbereich": {
       "ausserhalb_weg": "Geschäftsstelle des Gutachterausschusses für Grundstückswerte in Berlin, www.berlin.de/gutachterausschuss, Menüpunkt „Marktinformationen“ > „Daten zur Wertermittlung“ > „GFZ-Umrechnungskoeffizienten“"

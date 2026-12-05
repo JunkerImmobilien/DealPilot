@@ -3,100 +3,100 @@
  "erzeugt_von": "tools/mietmodell-form-ableiten.mjs",
  "entscheidung": "Marcel 01.12.2026: „können wir noch genauer werden? mach das wir dürfen auch speichern“, „mach das mit den mieten ganz genau“",
  "methode": "basis × (Zensus Größe / Zensus gesamt)^(beta − 1) × c[Baujahresklasse|Größenklasse] / k; c = Median der Familienmediane (mind. 8 Familien), dichtes Raster Baujahr 1950–2018 × 35–120 m², Leave-one-Familie-out. Nur übernommen, wenn dichtes UND Standardraster besser.",
- "staedte": 318,
- "familien": 206,
- "punkte": 197777,
+ "staedte": 325,
+ "familien": 213,
+ "punkte": 202027,
  "form": {
-  "beta": 0.6,
-  "k": 0.993,
+  "beta": 0.5,
+  "k": 0.9881,
   "klassen": {
-   "BAU1950B1959|WFL000B039": 0.9358,
-   "BAU1950B1959|WFL040B059": 0.9959,
-   "BAU1950B1959|WFL060B079": 0.9788,
-   "BAU1950B1959|WFL080B099": 0.9758,
-   "BAU1950B1959|WFL100B119": 0.9687,
-   "BAU1950B1959|WFL120B139": 0.9707,
-   "BAU1960B1969|WFL000B039": 0.9439,
-   "BAU1960B1969|WFL040B059": 0.9972,
-   "BAU1960B1969|WFL060B079": 0.9853,
-   "BAU1960B1969|WFL080B099": 0.9739,
-   "BAU1960B1969|WFL100B119": 0.9685,
-   "BAU1960B1969|WFL120B139": 0.9693,
-   "BAU1970B1979|WFL000B039": 0.9511,
-   "BAU1970B1979|WFL040B059": 1.0181,
-   "BAU1970B1979|WFL060B079": 0.9951,
-   "BAU1970B1979|WFL080B099": 0.9848,
-   "BAU1970B1979|WFL100B119": 0.9724,
-   "BAU1970B1979|WFL120B139": 0.9728,
-   "BAU1980B1989|WFL000B039": 0.9717,
-   "BAU1980B1989|WFL040B059": 1.0289,
-   "BAU1980B1989|WFL060B079": 1.0045,
-   "BAU1980B1989|WFL080B099": 0.9915,
-   "BAU1980B1989|WFL100B119": 0.9877,
-   "BAU1980B1989|WFL120B139": 0.9851,
-   "BAU1990B1999|WFL000B039": 0.9455,
-   "BAU1990B1999|WFL040B059": 1.0107,
-   "BAU1990B1999|WFL060B079": 0.9825,
-   "BAU1990B1999|WFL080B099": 0.9689,
-   "BAU1990B1999|WFL100B119": 0.9538,
-   "BAU1990B1999|WFL120B139": 0.9541,
-   "BAU2000B2009|WFL000B039": 0.9465,
-   "BAU2000B2009|WFL040B059": 1.0134,
-   "BAU2000B2009|WFL060B079": 0.9949,
-   "BAU2000B2009|WFL080B099": 0.9859,
-   "BAU2000B2009|WFL100B119": 0.9739,
-   "BAU2000B2009|WFL120B139": 0.9727,
-   "BAU2010B2015|WFL000B039": 0.886,
-   "BAU2010B2015|WFL040B059": 0.9569,
-   "BAU2010B2015|WFL060B079": 0.9376,
-   "BAU2010B2015|WFL080B099": 0.9262,
-   "BAU2010B2015|WFL100B119": 0.9128,
-   "BAU2010B2015|WFL120B139": 0.9116,
-   "BAU2016BXXXX|WFL000B039": 0.8603,
-   "BAU2016BXXXX|WFL040B059": 0.9249,
-   "BAU2016BXXXX|WFL060B079": 0.9162,
-   "BAU2016BXXXX|WFL080B099": 0.8972,
-   "BAU2016BXXXX|WFL100B119": 0.8839,
-   "BAU2016BXXXX|WFL120B139": 0.8829
+   "BAU1950B1959|WFL000B039": 0.9534,
+   "BAU1950B1959|WFL040B059": 0.9956,
+   "BAU1950B1959|WFL060B079": 0.9731,
+   "BAU1950B1959|WFL080B099": 0.9725,
+   "BAU1950B1959|WFL100B119": 0.9638,
+   "BAU1950B1959|WFL120B139": 0.966,
+   "BAU1960B1969|WFL000B039": 0.9658,
+   "BAU1960B1969|WFL040B059": 0.9992,
+   "BAU1960B1969|WFL060B079": 0.981,
+   "BAU1960B1969|WFL080B099": 0.969,
+   "BAU1960B1969|WFL100B119": 0.9613,
+   "BAU1960B1969|WFL120B139": 0.9649,
+   "BAU1970B1979|WFL000B039": 0.9747,
+   "BAU1970B1979|WFL040B059": 1.0227,
+   "BAU1970B1979|WFL060B079": 0.9917,
+   "BAU1970B1979|WFL080B099": 0.981,
+   "BAU1970B1979|WFL100B119": 0.9685,
+   "BAU1970B1979|WFL120B139": 0.9711,
+   "BAU1980B1989|WFL000B039": 0.9932,
+   "BAU1980B1989|WFL040B059": 1.0306,
+   "BAU1980B1989|WFL060B079": 1.0036,
+   "BAU1980B1989|WFL080B099": 0.9888,
+   "BAU1980B1989|WFL100B119": 0.9801,
+   "BAU1980B1989|WFL120B139": 0.9813,
+   "BAU1990B1999|WFL000B039": 0.9668,
+   "BAU1990B1999|WFL040B059": 1.0124,
+   "BAU1990B1999|WFL060B079": 0.9789,
+   "BAU1990B1999|WFL080B099": 0.9641,
+   "BAU1990B1999|WFL100B119": 0.9527,
+   "BAU1990B1999|WFL120B139": 0.9514,
+   "BAU2000B2009|WFL000B039": 0.969,
+   "BAU2000B2009|WFL040B059": 1.0178,
+   "BAU2000B2009|WFL060B079": 0.9921,
+   "BAU2000B2009|WFL080B099": 0.9813,
+   "BAU2000B2009|WFL100B119": 0.9708,
+   "BAU2000B2009|WFL120B139": 0.969,
+   "BAU2010B2015|WFL000B039": 0.9134,
+   "BAU2010B2015|WFL040B059": 0.9602,
+   "BAU2010B2015|WFL060B079": 0.9361,
+   "BAU2010B2015|WFL080B099": 0.9231,
+   "BAU2010B2015|WFL100B119": 0.9162,
+   "BAU2010B2015|WFL120B139": 0.9137,
+   "BAU2016BXXXX|WFL000B039": 0.885,
+   "BAU2016BXXXX|WFL040B059": 0.9321,
+   "BAU2016BXXXX|WFL060B079": 0.9154,
+   "BAU2016BXXXX|WFL080B099": 0.8938,
+   "BAU2016BXXXX|WFL100B119": 0.8837,
+   "BAU2016BXXXX|WFL120B139": 0.8805
   }
  },
  "guete_leave_one_out": {
   "heute": {
    "dicht": {
-    "n": 197777,
-    "median_pct": 7.32,
-    "mittel_pct": 9.66,
-    "anteil_5_pct": 36
+    "n": 202027,
+    "median_pct": 7.3,
+    "mittel_pct": 9.59,
+    "anteil_5_pct": 35
    },
    "standard": {
-    "n": 5699,
-    "median_pct": 6.19,
-    "mittel_pct": 7.76,
-    "anteil_5_pct": 41
+    "n": 5819,
+    "median_pct": 6.3,
+    "mittel_pct": 7.78,
+    "anteil_5_pct": 40
    },
    "normwohnung": {
-    "n": 318,
-    "median_pct": 5.23,
-    "mittel_pct": 6.3,
+    "n": 324,
+    "median_pct": 5.27,
+    "mittel_pct": 6.19,
     "anteil_5_pct": 48
    },
    "ohne_ausreisser": {
     "dicht": {
-     "n": 194987,
+     "n": 199237,
      "median_pct": 7.26,
-     "mittel_pct": 9.5,
-     "anteil_5_pct": 36
+     "mittel_pct": 9.43,
+     "anteil_5_pct": 35
     },
     "standard": {
-     "n": 5618,
-     "median_pct": 6.15,
-     "mittel_pct": 7.63,
-     "anteil_5_pct": 42
+     "n": 5738,
+     "median_pct": 6.28,
+     "mittel_pct": 7.65,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 313,
-     "median_pct": 5.23,
-     "mittel_pct": 6.27,
+     "n": 319,
+     "median_pct": 5.27,
+     "mittel_pct": 6.17,
      "anteil_5_pct": 48
     }
    }
@@ -106,41 +106,41 @@
     "beta": 1,
     "mitKlasse": true,
     "dicht": {
-     "n": 197777,
-     "median_pct": 7.07,
-     "mittel_pct": 8.89,
-     "anteil_5_pct": 37
+     "n": 202027,
+     "median_pct": 7.11,
+     "mittel_pct": 8.92,
+     "anteil_5_pct": 36
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.22,
-     "mittel_pct": 7.78,
-     "anteil_5_pct": 41
+     "n": 5819,
+     "median_pct": 6.34,
+     "mittel_pct": 7.81,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.43,
-     "mittel_pct": 6.39,
-     "anteil_5_pct": 45
+     "n": 324,
+     "median_pct": 5.46,
+     "mittel_pct": 6.28,
+     "anteil_5_pct": 47
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 7.02,
-      "mittel_pct": 8.74,
+      "n": 199237,
+      "median_pct": 7.04,
+      "mittel_pct": 8.77,
       "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.17,
-      "mittel_pct": 7.65,
-      "anteil_5_pct": 42
+      "n": 5738,
+      "median_pct": 6.29,
+      "mittel_pct": 7.67,
+      "anteil_5_pct": 41
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.33,
-      "mittel_pct": 6.34,
-      "anteil_5_pct": 46
+      "n": 319,
+      "median_pct": 5.3,
+      "mittel_pct": 6.23,
+      "anteil_5_pct": 47
      }
     }
    },
@@ -148,41 +148,41 @@
     "beta": 0.9,
     "mitKlasse": false,
     "dicht": {
-     "n": 197777,
-     "median_pct": 7.3,
-     "mittel_pct": 9.34,
+     "n": 202027,
+     "median_pct": 7.29,
+     "mittel_pct": 9.35,
      "anteil_5_pct": 36
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.36,
-     "mittel_pct": 7.77,
-     "anteil_5_pct": 41
+     "n": 5819,
+     "median_pct": 6.42,
+     "mittel_pct": 7.8,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.37,
-     "mittel_pct": 6.42,
-     "anteil_5_pct": 47
+     "n": 324,
+     "median_pct": 5.25,
+     "mittel_pct": 6.3,
+     "anteil_5_pct": 48
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
+      "n": 199237,
       "median_pct": 7.24,
       "mittel_pct": 9.2,
       "anteil_5_pct": 36
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.32,
-      "mittel_pct": 7.67,
-      "anteil_5_pct": 41
+      "n": 5738,
+      "median_pct": 6.38,
+      "mittel_pct": 7.69,
+      "anteil_5_pct": 40
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.36,
-      "mittel_pct": 6.41,
-      "anteil_5_pct": 47
+      "n": 319,
+      "median_pct": 5.23,
+      "mittel_pct": 6.29,
+      "anteil_5_pct": 48
      }
     }
    },
@@ -190,334 +190,334 @@
     "beta": 0.9,
     "mitKlasse": true,
     "dicht": {
-     "n": 197777,
-     "median_pct": 6.99,
-     "mittel_pct": 8.81,
+     "n": 202027,
+     "median_pct": 7.05,
+     "mittel_pct": 8.85,
+     "anteil_5_pct": 36
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.25,
+     "mittel_pct": 7.79,
+     "anteil_5_pct": 40
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.55,
+     "mittel_pct": 6.27,
+     "anteil_5_pct": 47
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 6.99,
+      "mittel_pct": 8.7,
+      "anteil_5_pct": 37
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.2,
+      "mittel_pct": 7.65,
+      "anteil_5_pct": 41
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.41,
+      "mittel_pct": 6.22,
+      "anteil_5_pct": 47
+     }
+    }
+   },
+   {
+    "beta": 0.8,
+    "mitKlasse": false,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 7.22,
+     "mittel_pct": 9.2,
+     "anteil_5_pct": 36
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.42,
+     "mittel_pct": 7.8,
+     "anteil_5_pct": 40
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.1,
+     "mittel_pct": 6.3,
+     "anteil_5_pct": 49
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 7.17,
+      "mittel_pct": 9.06,
+      "anteil_5_pct": 36
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.4,
+      "mittel_pct": 7.69,
+      "anteil_5_pct": 40
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.1,
+      "mittel_pct": 6.28,
+      "anteil_5_pct": 50
+     }
+    }
+   },
+   {
+    "beta": 0.8,
+    "mitKlasse": true,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 7.01,
+     "mittel_pct": 8.79,
+     "anteil_5_pct": 36
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.25,
+     "mittel_pct": 7.78,
+     "anteil_5_pct": 40
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.49,
+     "mittel_pct": 6.27,
+     "anteil_5_pct": 47
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 6.95,
+      "mittel_pct": 8.64,
+      "anteil_5_pct": 37
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.2,
+      "mittel_pct": 7.64,
+      "anteil_5_pct": 40
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.4,
+      "mittel_pct": 6.21,
+      "anteil_5_pct": 47
+     }
+    }
+   },
+   {
+    "beta": 0.7,
+    "mitKlasse": false,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 7.18,
+     "mittel_pct": 9.1,
+     "anteil_5_pct": 36
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.46,
+     "mittel_pct": 7.82,
+     "anteil_5_pct": 40
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.02,
+     "mittel_pct": 6.31,
+     "anteil_5_pct": 49
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 7.12,
+      "mittel_pct": 8.96,
+      "anteil_5_pct": 37
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.44,
+      "mittel_pct": 7.71,
+      "anteil_5_pct": 40
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.01,
+      "mittel_pct": 6.29,
+      "anteil_5_pct": 50
+     }
+    }
+   },
+   {
+    "beta": 0.7,
+    "mitKlasse": true,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 6.95,
+     "mittel_pct": 8.74,
      "anteil_5_pct": 37
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.15,
-     "mittel_pct": 7.76,
-     "anteil_5_pct": 42
+     "n": 5819,
+     "median_pct": 6.23,
+     "mittel_pct": 7.77,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.31,
-     "mittel_pct": 6.38,
+     "n": 324,
+     "median_pct": 5.37,
+     "mittel_pct": 6.27,
+     "anteil_5_pct": 47
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 6.88,
+      "mittel_pct": 8.59,
+      "anteil_5_pct": 37
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.19,
+      "mittel_pct": 7.63,
+      "anteil_5_pct": 40
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.31,
+      "mittel_pct": 6.21,
+      "anteil_5_pct": 47
+     }
+    }
+   },
+   {
+    "beta": 0.6,
+    "mitKlasse": false,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 7.17,
+     "mittel_pct": 9.03,
+     "anteil_5_pct": 37
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.51,
+     "mittel_pct": 7.85,
+     "anteil_5_pct": 39
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.14,
+     "mittel_pct": 6.32,
+     "anteil_5_pct": 48
+    },
+    "ohne_ausreisser": {
+     "dicht": {
+      "n": 199237,
+      "median_pct": 7.11,
+      "mittel_pct": 8.89,
+      "anteil_5_pct": 37
+     },
+     "standard": {
+      "n": 5738,
+      "median_pct": 6.47,
+      "mittel_pct": 7.73,
+      "anteil_5_pct": 40
+     },
+     "normwohnung": {
+      "n": 319,
+      "median_pct": 5.1,
+      "mittel_pct": 6.29,
+      "anteil_5_pct": 48
+     }
+    }
+   },
+   {
+    "beta": 0.6,
+    "mitKlasse": true,
+    "dicht": {
+     "n": 202027,
+     "median_pct": 6.95,
+     "mittel_pct": 8.72,
+     "anteil_5_pct": 37
+    },
+    "standard": {
+     "n": 5819,
+     "median_pct": 6.26,
+     "mittel_pct": 7.79,
+     "anteil_5_pct": 40
+    },
+    "normwohnung": {
+     "n": 324,
+     "median_pct": 5.36,
+     "mittel_pct": 6.3,
      "anteil_5_pct": 46
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 6.94,
-      "mittel_pct": 8.66,
+      "n": 199237,
+      "median_pct": 6.89,
+      "mittel_pct": 8.57,
       "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.12,
-      "mittel_pct": 7.62,
-      "anteil_5_pct": 42
+      "n": 5738,
+      "median_pct": 6.22,
+      "mittel_pct": 7.66,
+      "anteil_5_pct": 40
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.29,
-      "mittel_pct": 6.33,
+      "n": 319,
+      "median_pct": 5.31,
+      "mittel_pct": 6.24,
       "anteil_5_pct": 46
      }
     }
    },
    {
-    "beta": 0.8,
+    "beta": 0.5,
     "mitKlasse": false,
     "dicht": {
-     "n": 197777,
-     "median_pct": 7.2,
-     "mittel_pct": 9.2,
-     "anteil_5_pct": 37
+     "n": 202027,
+     "median_pct": 7.13,
+     "mittel_pct": 9.01,
+     "anteil_5_pct": 36
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.36,
-     "mittel_pct": 7.77,
-     "anteil_5_pct": 41
+     "n": 5819,
+     "median_pct": 6.59,
+     "mittel_pct": 7.89,
+     "anteil_5_pct": 39
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.27,
-     "mittel_pct": 6.41,
-     "anteil_5_pct": 47
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 7.15,
-      "mittel_pct": 9.05,
-      "anteil_5_pct": 37
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.31,
-      "mittel_pct": 7.66,
-      "anteil_5_pct": 41
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.26,
-      "mittel_pct": 6.4,
-      "anteil_5_pct": 48
-     }
-    }
-   },
-   {
-    "beta": 0.8,
-    "mitKlasse": true,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 6.95,
-     "mittel_pct": 8.75,
-     "anteil_5_pct": 37
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.12,
-     "mittel_pct": 7.75,
-     "anteil_5_pct": 41
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.23,
-     "mittel_pct": 6.37,
-     "anteil_5_pct": 46
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 6.89,
-      "mittel_pct": 8.6,
-      "anteil_5_pct": 38
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.08,
-      "mittel_pct": 7.61,
-      "anteil_5_pct": 42
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.18,
-      "mittel_pct": 6.32,
-      "anteil_5_pct": 47
-     }
-    }
-   },
-   {
-    "beta": 0.7,
-    "mitKlasse": false,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 7.14,
-     "mittel_pct": 9.08,
-     "anteil_5_pct": 37
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.36,
-     "mittel_pct": 7.79,
-     "anteil_5_pct": 41
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.29,
-     "mittel_pct": 6.41,
+     "n": 324,
+     "median_pct": 5.19,
+     "mittel_pct": 6.33,
      "anteil_5_pct": 48
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 7.09,
-      "mittel_pct": 8.94,
-      "anteil_5_pct": 37
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.32,
-      "mittel_pct": 7.68,
-      "anteil_5_pct": 41
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.27,
-      "mittel_pct": 6.4,
-      "anteil_5_pct": 48
-     }
-    }
-   },
-   {
-    "beta": 0.7,
-    "mitKlasse": true,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 6.89,
-     "mittel_pct": 8.7,
-     "anteil_5_pct": 37
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.1,
-     "mittel_pct": 7.73,
-     "anteil_5_pct": 41
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.24,
-     "mittel_pct": 6.38,
-     "anteil_5_pct": 47
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 6.83,
-      "mittel_pct": 8.55,
-      "anteil_5_pct": 38
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.05,
-      "mittel_pct": 7.6,
-      "anteil_5_pct": 42
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.19,
-      "mittel_pct": 6.33,
-      "anteil_5_pct": 47
-     }
-    }
-   },
-   {
-    "beta": 0.6,
-    "mitKlasse": false,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 7.09,
-     "mittel_pct": 9.01,
-     "anteil_5_pct": 37
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.42,
-     "mittel_pct": 7.81,
-     "anteil_5_pct": 41
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.15,
-     "mittel_pct": 6.42,
-     "anteil_5_pct": 47
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 7.03,
+      "n": 199237,
+      "median_pct": 7.08,
       "mittel_pct": 8.87,
       "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.37,
-      "mittel_pct": 7.7,
-      "anteil_5_pct": 41
+      "n": 5738,
+      "median_pct": 6.54,
+      "mittel_pct": 7.78,
+      "anteil_5_pct": 39
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.13,
-      "mittel_pct": 6.4,
-      "anteil_5_pct": 48
-     }
-    }
-   },
-   {
-    "beta": 0.6,
-    "mitKlasse": true,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 6.85,
-     "mittel_pct": 8.66,
-     "anteil_5_pct": 38
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.13,
-     "mittel_pct": 7.74,
-     "anteil_5_pct": 41
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.26,
-     "mittel_pct": 6.4,
-     "anteil_5_pct": 47
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 6.79,
-      "mittel_pct": 8.51,
-      "anteil_5_pct": 38
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.08,
-      "mittel_pct": 7.6,
-      "anteil_5_pct": 42
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.25,
-      "mittel_pct": 6.34,
-      "anteil_5_pct": 48
-     }
-    }
-   },
-   {
-    "beta": 0.5,
-    "mitKlasse": false,
-    "dicht": {
-     "n": 197777,
-     "median_pct": 7.09,
-     "mittel_pct": 8.98,
-     "anteil_5_pct": 37
-    },
-    "standard": {
-     "n": 5699,
-     "median_pct": 6.47,
-     "mittel_pct": 7.85,
-     "anteil_5_pct": 40
-    },
-    "normwohnung": {
-     "n": 318,
-     "median_pct": 5.39,
-     "mittel_pct": 6.43,
-     "anteil_5_pct": 48
-    },
-    "ohne_ausreisser": {
-     "dicht": {
-      "n": 194987,
-      "median_pct": 7.04,
-      "mittel_pct": 8.84,
-      "anteil_5_pct": 37
-     },
-     "standard": {
-      "n": 5618,
-      "median_pct": 6.39,
-      "mittel_pct": 7.74,
-      "anteil_5_pct": 40
-     },
-     "normwohnung": {
-      "n": 313,
-      "median_pct": 5.31,
-      "mittel_pct": 6.41,
+      "n": 319,
+      "median_pct": 5.18,
+      "mittel_pct": 6.3,
       "anteil_5_pct": 49
      }
     }
@@ -526,40 +526,40 @@
     "beta": 0.5,
     "mitKlasse": true,
     "dicht": {
-     "n": 197777,
-     "median_pct": 6.85,
-     "mittel_pct": 8.64,
-     "anteil_5_pct": 38
+     "n": 202027,
+     "median_pct": 6.94,
+     "mittel_pct": 8.69,
+     "anteil_5_pct": 37
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.19,
-     "mittel_pct": 7.76,
-     "anteil_5_pct": 41
+     "n": 5819,
+     "median_pct": 6.28,
+     "mittel_pct": 7.81,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.19,
-     "mittel_pct": 6.41,
+     "n": 324,
+     "median_pct": 5.4,
+     "mittel_pct": 6.3,
      "anteil_5_pct": 46
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 6.79,
-      "mittel_pct": 8.49,
-      "anteil_5_pct": 38
+      "n": 199237,
+      "median_pct": 6.88,
+      "mittel_pct": 8.54,
+      "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.14,
-      "mittel_pct": 7.63,
-      "anteil_5_pct": 42
+      "n": 5738,
+      "median_pct": 6.25,
+      "mittel_pct": 7.68,
+      "anteil_5_pct": 40
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.15,
-      "mittel_pct": 6.36,
+      "n": 319,
+      "median_pct": 5.27,
+      "mittel_pct": 6.25,
       "anteil_5_pct": 47
      }
     }
@@ -568,40 +568,40 @@
     "beta": 0.4,
     "mitKlasse": false,
     "dicht": {
-     "n": 197777,
-     "median_pct": 7.09,
-     "mittel_pct": 9,
+     "n": 202027,
+     "median_pct": 7.15,
+     "mittel_pct": 9.02,
      "anteil_5_pct": 37
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.51,
-     "mittel_pct": 7.91,
-     "anteil_5_pct": 40
+     "n": 5819,
+     "median_pct": 6.59,
+     "mittel_pct": 7.95,
+     "anteil_5_pct": 39
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.26,
-     "mittel_pct": 6.46,
-     "anteil_5_pct": 49
+     "n": 324,
+     "median_pct": 5.23,
+     "mittel_pct": 6.35,
+     "anteil_5_pct": 48
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 7.04,
-      "mittel_pct": 8.86,
+      "n": 199237,
+      "median_pct": 7.1,
+      "mittel_pct": 8.88,
       "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.49,
-      "mittel_pct": 7.8,
-      "anteil_5_pct": 40
+      "n": 5738,
+      "median_pct": 6.53,
+      "mittel_pct": 7.83,
+      "anteil_5_pct": 39
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.24,
-      "mittel_pct": 6.43,
+      "n": 319,
+      "median_pct": 5.21,
+      "mittel_pct": 6.32,
       "anteil_5_pct": 49
      }
     }
@@ -610,40 +610,40 @@
     "beta": 0.4,
     "mitKlasse": true,
     "dicht": {
-     "n": 197777,
-     "median_pct": 6.87,
-     "mittel_pct": 8.64,
-     "anteil_5_pct": 38
+     "n": 202027,
+     "median_pct": 6.94,
+     "mittel_pct": 8.69,
+     "anteil_5_pct": 37
     },
     "standard": {
-     "n": 5699,
-     "median_pct": 6.23,
-     "mittel_pct": 7.8,
-     "anteil_5_pct": 41
+     "n": 5819,
+     "median_pct": 6.34,
+     "mittel_pct": 7.84,
+     "anteil_5_pct": 40
     },
     "normwohnung": {
-     "n": 318,
-     "median_pct": 5.22,
-     "mittel_pct": 6.47,
-     "anteil_5_pct": 46
+     "n": 324,
+     "median_pct": 5.38,
+     "mittel_pct": 6.35,
+     "anteil_5_pct": 47
     },
     "ohne_ausreisser": {
      "dicht": {
-      "n": 194987,
-      "median_pct": 6.81,
-      "mittel_pct": 8.49,
-      "anteil_5_pct": 38
+      "n": 199237,
+      "median_pct": 6.87,
+      "mittel_pct": 8.54,
+      "anteil_5_pct": 37
      },
      "standard": {
-      "n": 5618,
-      "median_pct": 6.19,
-      "mittel_pct": 7.66,
-      "anteil_5_pct": 42
+      "n": 5738,
+      "median_pct": 6.29,
+      "mittel_pct": 7.7,
+      "anteil_5_pct": 41
      },
      "normwohnung": {
-      "n": 313,
-      "median_pct": 5.19,
-      "mittel_pct": 6.41,
+      "n": 319,
+      "median_pct": 5.35,
+      "mittel_pct": 6.29,
       "anteil_5_pct": 47
      }
     }

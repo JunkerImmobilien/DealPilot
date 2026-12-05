@@ -1,0 +1,2337 @@
+{
+ "ags": "12072240",
+ "gemeinde": "Ludwigsfelde",
+ "haus": {
+  "regel": "ausgeschlossen",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG; AG Hanau). Zweifamilienhaus ist hier ausdrücklich genannt.",
+  "beleg": "S. 5 Geltungsbereich: „Er gilt nicht für: Ein- und Zweifamilienhäuser“; S. 9 Tabellenkopf: „für vollausgestattete Wohnungen in Mehrfamilienhäusern (3 und mehr Wohnungen)“"
+ },
+ "art": "qualifiziert",
+ "stand": "2026-11-15",
+ "erhebungsstichtag": "2026-05-31",
+ "gueltig_ab": "2026-11-15",
+ "gueltig_bis": "2028-11-14",
+ "naechste_ausgabe": null,
+ "quelle": {
+  "url": "https://www.ludwigsfelde.de/wp-content/uploads/2026/11/Mietspiegel-2026.pdf",
+  "dokument": "Qualifizierter Mietspiegel der Stadt Ludwigsfelde 2026 (Stadt Ludwigsfelde, ALP Institut)",
+  "seite": "9",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (geprüft 05.12.2026, alle 9 Seiten)",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Qualifiziert (Beschluss SVV 2026/395 vom 13.10.2026, S. 3), Stichtag 31.05.2026 (S. 4), in Kraft 15.11.2026 bis 14.11.2028 (S. 8). Tabelle S. 9 am Druckbild abgelesen (Textschicht verschiebt Zeilen): Spanne (zwei Drittel) und Median je Feld A1 bis G2. Nur vollausgestattete Wohnungen in Mehrfamilienhäusern, nur Kernstadt, Ahrensdorf, Genshagen, Siethen (übrige Ortsteile ausgenommen, S. 5). Größenklassen je Baualter verschieden, hier auf neun Klassen verfeinert, Felder doppelt eingetragen. Ausstattungsachse = Zusatzmerkmale der Tabelle: „standard“ (ohne Angabe) = die geringere Zahl der Sanierungsmaßnahmen seit 1990 und kein barrierefreier Zugang; „saniert“ = die höhere Klasse; „barrierefrei“ = barrierefreier Zugang (nur 1961 bis 1969 unter 60 m²). Feld C2 (barrierefrei unter 45 m²) gilt laut Tabelle nur mit 0 bis 1 energetischen Maßnahmen seit 2002, C5 (1961 bis 1969 ab 60 m², 0 bis 6 Maßnahmen) nur mit 2 bis 5 energetischen, A3/A4 nur mit 1 bis 5 energetischen: die energetische Zahl führt die Datei nicht als Achse. Ohne Wert: bis 1948 ab 80 m² ohne Vollsanierung, 1970 bis 1989 ab 45 m² mit weniger als 3 Maßnahmen (Tabelle hat dort kein Feld). Lage nur 1990 bis 2001, 55 bis unter 70 m²: Genshagen (E3) gegen übriges Gebiet (E2).",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1960,
+     "label": "1949 bis 1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1969,
+     "label": "1961 bis 1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1989,
+     "label": "1970 bis 1989"
+    },
+    {
+     "von": 1990,
+     "bis": 2001,
+     "label": "1990 bis 2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2016,
+     "label": "2002 bis 2016"
+    },
+    {
+     "von": 2017,
+     "bis": 2026,
+     "label": "2017 bis 31.05.2026"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 45,
+     "bis_inkl": false,
+     "label": "unter 45 m²"
+    },
+    {
+     "von": 45,
+     "bis": 50,
+     "bis_inkl": false,
+     "label": "45 bis unter 50 m²"
+    },
+    {
+     "von": 50,
+     "bis": 55,
+     "bis_inkl": false,
+     "label": "50 bis unter 55 m²"
+    },
+    {
+     "von": 55,
+     "bis": 60,
+     "bis_inkl": false,
+     "label": "55 bis unter 60 m²"
+    },
+    {
+     "von": 60,
+     "bis": 65,
+     "bis_inkl": false,
+     "label": "60 bis unter 65 m²"
+    },
+    {
+     "von": 65,
+     "bis": 70,
+     "bis_inkl": false,
+     "label": "65 bis unter 70 m²"
+    },
+    {
+     "von": 70,
+     "bis": 75,
+     "bis_inkl": false,
+     "label": "70 bis unter 75 m²"
+    },
+    {
+     "von": 75,
+     "bis": 80,
+     "bis_inkl": false,
+     "label": "75 bis unter 80 m²"
+    },
+    {
+     "von": 80,
+     "bis": null,
+     "label": "80 m² und mehr"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "gesamt",
+     "label": "Kernstadt, Ahrensdorf, Siethen",
+     "standard": true,
+     "aliase": [
+      "kernstadt",
+      "ahrensdorf",
+      "siethen"
+     ]
+    },
+    {
+     "schluessel": "genshagen",
+     "label": "Ortsteil Genshagen (unterschieden nur 1990 bis 2001, 55 bis unter 70 m²)",
+     "aliase": [
+      "Genshagen"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "standard",
+     "label": "ohne Angabe: geringere Zahl der Sanierungsmaßnahmen seit 1990, ohne barrierefreien Zugang",
+     "standard": true
+    },
+    {
+     "schluessel": "saniert",
+     "label": "höhere Zahl der Sanierungsmaßnahmen seit 1990 (bis 1948: alle 7 mit 1 bis 5 energetischen seit 2002; 1949 bis 1960: 4 bis 7; 1961 bis 1969 ab 60 m²: 7; 1970 bis 1989: 3 bis 7)",
+     "aliase": [
+      "vollsaniert",
+      "modernisiert"
+     ]
+    },
+    {
+     "schluessel": "barrierefrei",
+     "label": "barrierefreier Zugang zur Wohnung (unterschieden nur 1961 bis 1969 unter 60 m²)",
+     "aliase": [
+      "barrierefreier zugang"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 7.04,
+    "mittel": 7.28,
+    "oben": 8.38,
+    "seite": "9"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 7.04,
+    "mittel": 7.28,
+    "oben": 8.38,
+    "seite": "9"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 7.04,
+    "mittel": 7.28,
+    "oben": 8.38,
+    "seite": "9"
+   },
+   {
+    "feld": "A1",
+    "baujahr": 0,
+    "wfl": 3,
+    "unten": 7.04,
+    "mittel": 7.28,
+    "oben": 8.38,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A3",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.88,
+    "mittel": 6.93,
+    "oben": 7.48,
+    "seite": "9"
+   },
+   {
+    "feld": "A2",
+    "baujahr": 0,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.14,
+    "mittel": 6.34,
+    "oben": 7.35,
+    "seite": "9"
+   },
+   {
+    "feld": "A4",
+    "baujahr": 0,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.79,
+    "mittel": 6.82,
+    "oben": 7.03,
+    "seite": "9"
+   },
+   {
+    "feld": "A4",
+    "baujahr": 0,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.79,
+    "mittel": 6.82,
+    "oben": 7.03,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.75,
+    "mittel": 7.96,
+    "oben": 9.21,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.75,
+    "mittel": 7.96,
+    "oben": 9.21,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.75,
+    "mittel": 7.96,
+    "oben": 9.21,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B2",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.75,
+    "mittel": 7.96,
+    "oben": 9.21,
+    "seite": "9"
+   },
+   {
+    "feld": "B1",
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.42,
+    "mittel": 7.05,
+    "oben": 8.02,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B4",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56,
+    "seite": "9"
+   },
+   {
+    "feld": "B3",
+    "baujahr": 1,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.4,
+    "mittel": 6.57,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "B6",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.6,
+    "mittel": 7.16,
+    "oben": 8.37,
+    "seite": "9"
+   },
+   {
+    "feld": "B5",
+    "baujahr": 1,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.61,
+    "mittel": 6.55,
+    "oben": 7.06,
+    "seite": "9"
+   },
+   {
+    "feld": "C1",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 7,
+    "oben": 9.12,
+    "seite": "9"
+   },
+   {
+    "feld": "C1",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 6.4,
+    "mittel": 7,
+    "oben": 9.12,
+    "seite": "9"
+   },
+   {
+    "feld": "C2",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 6.92,
+    "mittel": 7.02,
+    "oben": 10.52,
+    "seite": "9"
+   },
+   {
+    "feld": "C1",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 6.4,
+    "mittel": 7,
+    "oben": 9.12,
+    "seite": "9"
+   },
+   {
+    "feld": "C1",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 6.4,
+    "mittel": 7,
+    "oben": 9.12,
+    "seite": "9"
+   },
+   {
+    "feld": "C2",
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 6.92,
+    "mittel": 7.02,
+    "oben": 10.52,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C3",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.9,
+    "mittel": 6.55,
+    "oben": 7.82,
+    "seite": "9"
+   },
+   {
+    "feld": "C4",
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 7.77,
+    "mittel": 8.15,
+    "oben": 9.8,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "C6",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.71,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "9"
+   },
+   {
+    "feld": "C5",
+    "baujahr": 2,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 5.59,
+    "mittel": 6.28,
+    "oben": 6.6,
+    "seite": "9"
+   },
+   {
+    "feld": "D1",
+    "baujahr": 3,
+    "wfl": 0,
+    "unten": 6.01,
+    "mittel": 6.5,
+    "oben": 8.46,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D2",
+    "baujahr": 3,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.4,
+    "mittel": 6.3,
+    "oben": 7.89,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 6,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 6,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 7,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 7,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 8,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "D3",
+    "baujahr": 3,
+    "wfl": 8,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 5.17,
+    "mittel": 6,
+    "oben": 7.64,
+    "seite": "9"
+   },
+   {
+    "feld": "E1",
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 7.87,
+    "mittel": 8.93,
+    "oben": 10,
+    "seite": "9"
+   },
+   {
+    "feld": "E1",
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 7.87,
+    "mittel": 8.93,
+    "oben": 10,
+    "seite": "9"
+   },
+   {
+    "feld": "E1",
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 7.87,
+    "mittel": 8.93,
+    "oben": 10,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 4,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "standard",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "saniert",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E2",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "gesamt",
+    "ausstattung": "barrierefrei",
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "standard",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "saniert",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E3",
+    "baujahr": 4,
+    "wfl": 5,
+    "lage": "genshagen",
+    "ausstattung": "barrierefrei",
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94,
+    "seite": "9"
+   },
+   {
+    "feld": "E4",
+    "baujahr": 4,
+    "wfl": 6,
+    "unten": 7.5,
+    "mittel": 8.43,
+    "oben": 8.82,
+    "seite": "9"
+   },
+   {
+    "feld": "E4",
+    "baujahr": 4,
+    "wfl": 7,
+    "unten": 7.5,
+    "mittel": 8.43,
+    "oben": 8.82,
+    "seite": "9"
+   },
+   {
+    "feld": "E4",
+    "baujahr": 4,
+    "wfl": 8,
+    "unten": 7.5,
+    "mittel": 8.43,
+    "oben": 8.82,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 0,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 1,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 2,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 3,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 4,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 5,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 6,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 7,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "F",
+    "baujahr": 5,
+    "wfl": 8,
+    "unten": 9.98,
+    "mittel": 10.92,
+    "oben": 12.47,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 0,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 1,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 2,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 3,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 4,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 5,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G1",
+    "baujahr": 6,
+    "wfl": 6,
+    "unten": 9.93,
+    "mittel": 9.97,
+    "oben": 12.57,
+    "seite": "9"
+   },
+   {
+    "feld": "G2",
+    "baujahr": 6,
+    "wfl": 7,
+    "unten": 9.55,
+    "mittel": 10.51,
+    "oben": 12.65,
+    "seite": "9"
+   },
+   {
+    "feld": "G2",
+    "baujahr": 6,
+    "wfl": 8,
+    "unten": 9.55,
+    "mittel": 10.51,
+    "oben": 12.65,
+    "seite": "9"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 7.56,
+    "mittel": 8.77,
+    "oben": 9.48
+   },
+   "seite": "9",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld E2: 1990 bis 2001, 55 bis unter 70 m², Gesamtgebiet ohne Genshagen"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 60,
+    "lage": "genshagen"
+   },
+   "erwartet": {
+    "unten": 8.46,
+    "mittel": 9.35,
+    "oben": 9.94
+   },
+   "seite": "9",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld E3: Genshagen"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 55,
+    "ausstattung": "saniert"
+   },
+   "erwartet": {
+    "unten": 6.55,
+    "mittel": 7.53,
+    "oben": 8.56
+   },
+   "seite": "9",
+   "art": "tabellenzelle",
+   "anmerkung": "Feld B4: 1949 bis 1960, 50 bis unter 65 m², 4 bis 7 Maßnahmen"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1980,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "9",
+   "art": "tabellenzelle",
+   "anmerkung": "Grenze: 1970 bis 1989 ab 45 m² nur mit 3 bis 7 Maßnahmen (D2/D3)"
+  }
+ ]
+}

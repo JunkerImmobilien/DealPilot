@@ -121,6 +121,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
   "kennzahl": "sachwertfaktor",
   "zweig": "etw",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Berlin leitet Sachwertfaktoren NUR für Ein- und Zweifamilienhäuser, Doppelhaushälften, Reihenend- und Reihenmittelhäuser ab (Sachwertfaktoren 2025, Tabellen 1 und 4–6;“",
   "objektart": "etw",
   "objektart_bez": "Eigentumswohnungen",
   "formel_vorgemerkt": {
@@ -177,6 +179,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Berlin",
   "kennzahl": "sachwertfaktor",
   "zweig": "mfh",
+  "zugang": "nicht abgeleitet",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der Gutachterausschuss Berlin leitet Sachwertfaktoren NUR für Ein- und Zweifamilienhäuser, Doppelhaushälften, Reihenend- und Reihenmittelhäuser ab (Sachwertfaktoren 2025, Tabellen 1 und 4–6;“",
   "objektart": "mfh",
   "objektart_bez": "Mehrfamilienhäuser (Mietwohnhäuser)",
   "formel_vorgemerkt": {
@@ -347,6 +351,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in den Landkreisen Spree-Neiße und Oberspreewald-Lausitz",
   "kennzahl": "sachwertfaktor",
   "zweig": "ezfh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der jüngste Bericht ist der GMB 2024 (ein GMB 2025 lag am 05.10.2026 nicht vor).“ — GMB 2024 frei, druckt aber nur Gruppenmittel ohne Funktion oder Tabelle",
   "objektart": "ezfh",
   "objektart_bez": "Einfamilienhäuser",
   "formel_vorgemerkt": {
@@ -403,6 +409,8 @@
   "gaa_name": "Gutachterausschuss für Grundstückswerte in den Landkreisen Spree-Neiße und Oberspreewald-Lausitz",
   "kennzahl": "sachwertfaktor",
   "zweig": "ezfh",
+  "zugang": "frei",
+  "zugang_beleg": "aus dem Sperrtext dieses Satzes (nachgetragen am 05.12.2026): „Der jüngste Bericht ist der GMB 2024 (ein GMB 2025 lag am 05.10.2026 nicht vor).“ — GMB 2024 frei, druckt aber nur Gruppenmittel ohne Funktion oder Tabelle",
   "objektart": "ezfh",
   "objektart_bez": "Einfamilienhäuser",
   "formel_vorgemerkt": {

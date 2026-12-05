@@ -1500,6 +1500,7 @@
     "berichtsjahr": 2026,
     "jahrgang": 2026,
     "vollstaendig": false,
+    "zugang": "nicht abgeleitet",
     "warum_kein_wert": "Der Gutachterausschuss im Kreis Minden-Lübbecke hat keine Immobilienrichtwerte beschlossen (BORIS-NRW, Verfügbarkeitsebene: „Richtwerte noch nicht beschlossen\", gemessen 21.10.2026 für Hüllhorst). Amtliche Vergleichsfaktoren stehen dort im Grundstücksmarktbericht (Abschnitte 5.1.2 und 6.1.2, siehe vergleichsfaktoren_nrw.js).",
     "quelle_url": "https://www.wms.nrw.de/boris/wms_nw_irw",
     "lizenz": "dl-de/zero-2-0",

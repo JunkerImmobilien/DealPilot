@@ -1,34 +1,34 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-11-30T10:52:32.387Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-05T15:57:21.089Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
- "stand": "2026-11-30",
- "erzeugt": "2026-11-30T10:52:32.387Z",
- "register_commit": "7e5371021",
+ "stand": "2026-12-05",
+ "erzeugt": "2026-12-05T15:57:21.089Z",
+ "register_commit": "06b6f61d6",
  "register_lokal_geaendert": true,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
- "dateien": 164,
- "saetze": 18513,
+ "dateien": 167,
+ "saetze": 18551,
  "kopf": {
-  "werte_gesamt": 6134,
-  "lzs": 2516,
-  "swf": 847,
+  "werte_gesamt": 6205,
+  "lzs": 2538,
+  "swf": 849,
   "uk_flaeche": 177,
-  "uk_wgfz": 118,
-  "vgf": 1305,
-  "uk": 295,
+  "uk_wgfz": 120,
+  "vgf": 1350,
+  "uk": 297,
   "irw_tabellen": 135,
   "irw_ausschuesse": 57,
-  "ausschuesse": 201,
+  "ausschuesse": 202,
   "laender_erfasst": 16,
   "laender_mit_wert": 15,
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6134,
-  "mit_ausschuss": 6134,
-  "mit_jahrgang": 6134,
-  "mit_quelle": 6134,
-  "mit_seite": 6133
+  "werte": 6205,
+  "mit_ausschuss": 6205,
+  "mit_jahrgang": 6205,
+  "mit_quelle": 6205,
+  "mit_seite": 6204
  },
  "jahrgaenge": [
   2018,
@@ -81,7 +81,7 @@ window.DPS_REGISTER = {
   },
   "NI": {
    "name": "Niedersachsen",
-   "werte": 1459,
+   "werte": 1462,
    "lzs": {
     "w": 314,
     "anteil": 0.82
@@ -125,9 +125,9 @@ window.DPS_REGISTER = {
   },
   "NW": {
    "name": "Nordrhein-Westfalen",
-   "werte": 2876,
+   "werte": 2884,
    "lzs": {
-    "w": 1476,
+    "w": 1484,
     "anteil": 1
    },
    "swf": {
@@ -147,24 +147,24 @@ window.DPS_REGISTER = {
   },
   "HE": {
    "name": "Hessen",
-   "werte": 595,
+   "werte": 611,
    "lzs": {
-    "w": 160,
-    "anteil": 0.86
+    "w": 174,
+    "anteil": 0.84
    },
    "swf": {
-    "w": 171,
+    "w": 173,
     "anteil": 0.72
    },
    "uk_flaeche": {
     "w": 16,
-    "anteil": 0.5
+    "anteil": 0.48
    },
    "uk_wgfz": {
     "w": 10,
-    "anteil": 0.27
+    "anteil": 0.26
    },
-   "anteil4": 0.73,
+   "anteil4": 0.72,
    "erfasst": true
   },
   "RP": {
@@ -279,7 +279,7 @@ window.DPS_REGISTER = {
   },
   "BB": {
    "name": "Brandenburg",
-   "werte": 178,
+   "werte": 220,
    "lzs": {
     "w": 86,
     "anteil": 0.76
@@ -323,7 +323,7 @@ window.DPS_REGISTER = {
   },
   "SN": {
    "name": "Sachsen",
-   "werte": 64,
+   "werte": 66,
    "lzs": {
     "w": 46,
     "anteil": 0.58
@@ -337,10 +337,10 @@ window.DPS_REGISTER = {
     "anteil": 0.15
    },
    "uk_wgfz": {
-    "w": 0,
-    "anteil": 0
+    "w": 2,
+    "anteil": 0.15
    },
-   "anteil4": 0.48,
+   "anteil4": 0.49,
    "erfasst": true
   },
   "ST": {

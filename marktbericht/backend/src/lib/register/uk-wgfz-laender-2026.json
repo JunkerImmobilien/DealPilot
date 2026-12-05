@@ -190,6 +190,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: der Rechenkern rundet die Potenzformel (wgfz_potenz) auf zwei Stellen, Hamburg rechnet mit drei bis vier Stellen. Am amtlichen Beispiel 2 (S. 15) ergibt das 2.858,78 statt 2.871,78 €/m² (−0,45 %). Formel im Wortlaut: „Einflussgröße: Wertrelevante Geschossflächenzahl (WGFZ) · Normgröße: WGFZ 1,0 · Umrechnungskoeffizient: UK = 0,379 wenn WGFZ < 0,3, UK = WGFZ^0,8067, wenn WGFZ ≥ 0,3 · Anwendungsbereich: Mehrfamilienhäuser (MFH)“ (Abschn. 5.3). Beispiel 2: 2.335,34 €/m² × 1,424 / 1,158 = 2.871,78 = rd. 2.870 €/m² (WGFZ 1,2 → 1,55).",
   "geltungsbereich": {
    "objektarten": [
@@ -253,6 +254,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: der Rechenkern rundet die Potenzformel (wgfz_potenz) auf zwei Stellen, Hamburg rechnet mit drei bis vier Stellen. Am amtlichen Beispiel 2 (S. 15) ergibt das 2.858,78 statt 2.871,78 €/m² (−0,45 %). Formel im Wortlaut: „Umrechnungskoeffizienten für Bürogrundstücke (BH) · Normgröße: WGFZ 1,0 · UK = 0,470 wenn WGFZ < 0,4, UK = WGFZ^0,8238 wenn WGFZ > 0,4 · Anwendungsbereich: Bürohäuser (BH)“ (Abschn. 5.5). Beispiel 4: 708,00 €/m² / 1,1621 × 1,5483 = 943,29 (Kern: 946,03).",
   "geltungsbereich": {
    "objektarten": [
@@ -308,6 +310,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: die Untergrenze ist ein fester Wert. Wortlaut Abschn. 5.4: „Umrechnungskoeffizienten für mehrgeschossige Geschäftshausgrundstücke (GH) · Normgröße: WGFZ 1,0 · UK = 0,5 wenn WGFZ ≤ 0,5, UK = WGFZ wenn WGFZ > 0,5 · Anwendungsbereich: Erdgeschossanteile der Gemischten Nutzungen in Geschossbauweise, sowie mehrgeschossige Geschäftshäuser (GH)“. Das amtliche Beispiel 4 (1.250,00 €/m² / 0,5000 × 1,7000 = 4.250,00) liegt mit WGFZ 0,3 gerade im festen Bereich; zudem setzt Hamburg gemischte Grundstücke aus den Teil-Richtwerten je Nutzung zusammen (Beispiel 4) – das bildet der Kern nicht ab.",
   "geltungsbereich": {
    "objektarten": [],
@@ -361,6 +364,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Hamburg rechnet Ein- und Zweifamilienhaus-, Doppel- und Reihenhausgrundstücke nicht über die WGFZ, sondern über die Grundstücksfläche (Abschn. 5.1, Potenzformel je Fläche; eigene Kennzahl umrechnungskoeffizient_flaeche). Eine WGFZ-Umrechnung für den individuellen Wohnungsbau führt das Dokument nicht.",
   "geltungsbereich": {
    "objektarten": [
@@ -677,6 +681,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: Frankfurt rechnet Büro-Bodenrichtwerte nach der Zone: in guten Bürolagen linear bis WGFZ ca. 5,0 (darüber nach Debus, GuG 5-2000 / 1-2014, parabelförmig nach Miethöhe), in einfachen Bürolagen (Zonen-Nr. 4640xxxx und 4650xxxx, Niederrad, Mertonviertel) nach eigener Tabelle (WGFZ 0,5–5,9, z. B. 2,6 → 2,568, 3,0 → 2,818, 5,9 → 4,503; ab 01.01.2022). Die Zonennummer trägt der Rechenkern nicht; welche Regel gilt, ist ohne sie nicht entscheidbar. Wortlaut: „Im Bürosektor werden alle Bodenrichtwerte in Bezug auf die WGFZ linear umgerechnet. Verdoppelt sich z. B. die Geschossflächenzahl, so verdoppelt sich ebenfalls der Bodenrichtwert.“",
   "geltungsbereich": {
    "objektarten": [
@@ -722,6 +727,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: Einzelhandel wird additiv umgerechnet („BRW + (WGFZ x Umrechnungskoeffizient) = individueller BRW“, Koeffizient in €/m² je abweichende WGFZ 1,0 und Teilmarkt, z. B. City 1b 1.600 €/m²), nicht über ein Verhältnis zweier Koeffizienten. Für die BRW-Zonen 4530, 4540 und 4550 empfiehlt der Ausschuss die Koeffizienten des Wohnungsbaus.",
   "geltungsbereich": {
    "objektarten": [],
@@ -765,6 +771,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Eigenheime führt Frankfurt keine WGFZ-Umrechnung, sondern eine Flächenregel: „bei Reihenmittelhäusern die Bodenrichtwerte bis zu 250 m² Grundstücksfläche …, bei Doppelhaushälften oder Reihenendhäusern bis zu 400 m² und bei üblich ausgestatteten freistehenden Einfamilienhäusern bis zu 550 m²“, darüber Hinterland mit einem Drittel (Kap. 3.8.2.3.3).",
   "geltungsbereich": {
    "objektarten": [
@@ -931,6 +938,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Sachwertobjekte (Ein- und Zweifamilienhäuser) keine WGFZ-Umrechnung: „Bei Sachwertobjekten wurde keine statistisch gesicherte nachweisbare Abhängigkeit des Bodenrichtwertes vom Maß der baulichen Ausnutzung festgestellt.“",
   "geltungsbereich": {
    "objektarten": [
@@ -1201,6 +1209,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Für Ein- und Zweifamilienhausgrundstücke keine WGFZ-Umrechnung: der Ausschuss nennt Grenzgrößen je Haustyp und eine Flächentabelle (Kap. 7.2.2, „Eigenheimnutzung“).",
   "geltungsbereich": {
    "objektarten": [
@@ -2307,6 +2316,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Der Ausschuss hat keine WGFZ-Umrechnungskoeffizienten abgeleitet: „Umrechnungskoeffizienten für den Bereich der Stadt Marburg konnten aufgrund der geringen Stichproben weder zur Anpassung des Bodenwerts an die Grundstücksgröße, noch an die zulässige bauliche Nutzung statistisch abgeleitet werden.“ Abweichungen sind „nach sachverständigem Ermessen individuell zu würdigen“. Die Tabelle des Landkreises Marburg-Biedenkopf gilt hier nicht (anderer Ausschuss).",
   "geltungsbereich": {
    "objektarten": [],
@@ -2350,6 +2360,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Keine eigene Tabelle und keine übernommene Tabelle im Dokument: der Ausschuss verweist nur „gegebenenfalls nach sachverständiger Würdigung“ auf die Tabelle des AK-Abschlussberichts (S. 19) und verlangt ausdrücklich, „die dort vorgenommene Spreizung der Bodenpreise sachverständig zu aktualisieren“; bei Gewerbe und Investorengrundstücken im Geschosswohnungsbau „kann eine lineare Berücksichtigung sachgerecht sein“. Ein rechenbarer amtlicher Koeffizient entsteht daraus nicht.",
   "geltungsbereich": {
    "objektarten": [
@@ -2397,6 +2408,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Der Ausschuss wendet für Ertragswertobjekte im Wohnungsbau die Tabelle der WertR 2006 (Anlage 11) weiter an, druckt sie aber nicht ab: „Mangels Datenmaterial sind keine signifikanten Abweichungen von den Umrechnungskoeffizienten der WERTR 2006 (Anlage 11) nachweisbar. Deshalb werden für Ertragswertobjekte im Wohnungsbau diese Umrechnungskoeffizienten weiter angewendet. Für Sachwertobjekte sind keine Abhängigkeiten des Bodenwertes von der GFZ ableitbar (GFZ=1,0).“ Die Zahlen stehen nicht im Dokument des Ausschusses; aus einem fremden Abdruck werden sie nicht übernommen.",
   "geltungsbereich": {
    "objektarten": [
@@ -4447,6 +4459,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Form nicht abbildbar: für gewerbliche Grundstücke gelten in Bremen zwei Tabellen nach dem TEILGEBIET – Tabelle 100021 „ausschließliche Anwendung in Bremen-City“ (Büro- und Geschäftshäuser, BRW 1.000–8.000 €/m² × WGFZ 3,0–6,6, Index 100 bei WGFZ 4,4; Beispiel 4.000 €/m² : 104,1 x 91,8 = rd. 3.530 €/m²) und Tabelle 100031 für gewerbliche Bauflächen der Kategorien G2, G3, G4 (WGFZ 0,2–4,1, Faktor 100 bei 1,0; Beispiel 100 €/m² : 64 x 160 = 250 €/m², „können als Anhaltswert dienen“). Der Kern kennt weder Bremen-City noch die Gewerbekategorie; die Zone trägt die Tabellennummer in BORIS.",
   "geltungsbereich": {
    "objektarten": [
@@ -4594,6 +4607,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 126 von 345 Baulandzonen eine WGFZ-Tabelle (0012002: 126 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -4711,6 +4725,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 9 von 113 Baulandzonen eine WGFZ-Tabelle (0050003: 9 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -4816,6 +4831,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 152 Baulandzonen eine WGFZ-Tabelle (0910004: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -4933,6 +4949,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 4 von 81 Baulandzonen eine WGFZ-Tabelle (0590120: 4 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5006,6 +5023,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 74 von 330 Baulandzonen eine WGFZ-Tabelle (0590120: 74 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5079,6 +5097,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 140 Baulandzonen eine WGFZ-Tabelle (0590120: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5152,6 +5171,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 66 Baulandzonen eine WGFZ-Tabelle (0590120: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5225,6 +5245,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 86 von 296 Baulandzonen eine WGFZ-Tabelle (0430008: 62 Zonen; 0430009: 9 Zonen; 0430007: 15 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5432,6 +5453,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 5 von 62 Baulandzonen eine WGFZ-Tabelle (0430009: 5 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5535,6 +5557,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 38 Baulandzonen eine WGFZ-Tabelle (0430009: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5638,6 +5661,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 16 von 49 Baulandzonen eine WGFZ-Tabelle (0430009: 16 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5741,6 +5765,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 31 Baulandzonen eine WGFZ-Tabelle (0430009: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5844,6 +5869,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 16 Baulandzonen eine WGFZ-Tabelle (0430009: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -5947,6 +5973,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 6 von 55 Baulandzonen eine WGFZ-Tabelle (0430009: 4 Zonen; 0430099: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6058,6 +6085,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 11 von 31 Baulandzonen eine WGFZ-Tabelle (0430009: 9 Zonen; 0430099: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6169,6 +6197,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 71 Baulandzonen eine WGFZ-Tabelle (0430009: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6272,6 +6301,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 39 Baulandzonen eine WGFZ-Tabelle (0430009: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6375,6 +6405,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 84 Baulandzonen eine WGFZ-Tabelle (0430009: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6478,6 +6509,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 26 Baulandzonen eine WGFZ-Tabelle (0430009: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6581,6 +6613,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 33 Baulandzonen eine WGFZ-Tabelle (0430009: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6684,6 +6717,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 5 von 34 Baulandzonen eine WGFZ-Tabelle (0430009: 5 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6787,6 +6821,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 4 von 45 Baulandzonen eine WGFZ-Tabelle (0430009: 4 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6890,6 +6925,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 59 Baulandzonen eine WGFZ-Tabelle (0430009: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -6993,6 +7029,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 13 Baulandzonen eine WGFZ-Tabelle (0871024: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7078,6 +7115,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 16 von 116 Baulandzonen eine WGFZ-Tabelle (0871026: 8 Zonen; 0871025: 6 Zonen; 0871024: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7233,6 +7271,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 32 Baulandzonen eine WGFZ-Tabelle (0871025: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7320,6 +7359,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 6 von 66 Baulandzonen eine WGFZ-Tabelle (0871026: 4 Zonen; 0871025: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7442,6 +7482,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 13 von 138 Baulandzonen eine WGFZ-Tabelle (0871026: 3 Zonen; 0871025: 7 Zonen; 0871024: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7597,6 +7638,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 40 Baulandzonen eine WGFZ-Tabelle (0871024: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7682,6 +7724,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 4 von 45 Baulandzonen eine WGFZ-Tabelle (0871024: 4 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7767,6 +7810,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 9 Baulandzonen eine WGFZ-Tabelle (0871024: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -7852,6 +7896,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 22 von 134 Baulandzonen eine WGFZ-Tabelle (0871026: 3 Zonen; 0871025: 8 Zonen; 0871024: 11 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8007,6 +8052,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 5 von 43 Baulandzonen eine WGFZ-Tabelle (0871024: 5 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8092,6 +8138,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 20 Baulandzonen eine WGFZ-Tabelle (0871024: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8177,6 +8224,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 28 Baulandzonen eine WGFZ-Tabelle (0871024: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8262,6 +8310,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 19 Baulandzonen eine WGFZ-Tabelle (0871024: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8347,6 +8396,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 11 Baulandzonen eine WGFZ-Tabelle (0871024: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8432,6 +8482,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 122 von 312 Baulandzonen eine WGFZ-Tabelle (0871026: 51 Zonen; 0871025: 36 Zonen; 0871024: 35 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8587,6 +8638,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 8 von 30 Baulandzonen eine WGFZ-Tabelle (0871026: 2 Zonen; 0871024: 6 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8707,6 +8759,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 2 von 14 Baulandzonen eine WGFZ-Tabelle (0871024: 2 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8792,6 +8845,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 3 von 13 Baulandzonen eine WGFZ-Tabelle (0871024: 3 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
@@ -8877,6 +8931,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "frei",
   "warum_kein_wert": "Zonenabhängig: der Ausschuss ordnet seine WGFZ-Umrechnungstabelle(n) in BORIS-NI einzelnen Bodenrichtwertzonen zu, nicht der ganzen Gemeinde. Hier tragen 1 von 12 Baulandzonen eine WGFZ-Tabelle (0871024: 1 Zonen); die übrigen Zonen haben keine oder eine andere. Teils sind die Tabellen auf eine andere WGFZ als 1,0 normiert (z. B. 0430008 auf 1,5, 0430007 auf 2,0). Der Kern wählt den Satz je Gemeinde und Objektart und kann die Tabelle der Zone nicht prüfen – ein gemeindeweiter Wert wäre in Zonen ohne diese Tabelle nicht amtlich. Die Zone nennt die Tabelle in BORIS (BORIS-NI: listeUmrechnungstabelle, BORIS-D: „Umrechnungstabellenummer“).",
   "geltungsbereich": {
    "objektarten": [
