@@ -1,34 +1,34 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-05T15:36:17.566Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-05T15:57:21.089Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
  "stand": "2026-12-05",
- "erzeugt": "2026-12-05T15:36:17.566Z",
+ "erzeugt": "2026-12-05T15:57:21.089Z",
  "register_commit": "06b6f61d6",
- "register_lokal_geaendert": false,
+ "register_lokal_geaendert": true,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
- "dateien": 166,
- "saetze": 18525,
+ "dateien": 167,
+ "saetze": 18551,
  "kopf": {
-  "werte_gesamt": 6189,
-  "lzs": 2524,
-  "swf": 847,
+  "werte_gesamt": 6205,
+  "lzs": 2538,
+  "swf": 849,
   "uk_flaeche": 177,
   "uk_wgfz": 120,
   "vgf": 1350,
   "uk": 297,
   "irw_tabellen": 135,
   "irw_ausschuesse": 57,
-  "ausschuesse": 201,
+  "ausschuesse": 202,
   "laender_erfasst": 16,
   "laender_mit_wert": 15,
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6189,
-  "mit_ausschuss": 6189,
-  "mit_jahrgang": 6189,
-  "mit_quelle": 6189,
-  "mit_seite": 6188
+  "werte": 6205,
+  "mit_ausschuss": 6205,
+  "mit_jahrgang": 6205,
+  "mit_quelle": 6205,
+  "mit_seite": 6204
  },
  "jahrgaenge": [
   2018,
@@ -147,24 +147,24 @@ window.DPS_REGISTER = {
   },
   "HE": {
    "name": "Hessen",
-   "werte": 595,
+   "werte": 611,
    "lzs": {
-    "w": 160,
-    "anteil": 0.86
+    "w": 174,
+    "anteil": 0.84
    },
    "swf": {
-    "w": 171,
+    "w": 173,
     "anteil": 0.72
    },
    "uk_flaeche": {
     "w": 16,
-    "anteil": 0.5
+    "anteil": 0.48
    },
    "uk_wgfz": {
     "w": 10,
-    "anteil": 0.27
+    "anteil": 0.26
    },
-   "anteil4": 0.73,
+   "anteil4": 0.72,
    "erfasst": true
   },
   "RP": {

@@ -7,7 +7,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | | |
 |---|---:|
 | Ausschüsse mit Sperren | 397 |
-| Sperren | 12336 |
+| Sperren | 12346 |
 | davon Ausschüsse mit belegter E-Mail der Geschäftsstelle | 368 |
 | nur E-Mail der oberen Stelle | 1 |
 | nur Kontaktformular | 2 |
@@ -19,15 +19,14 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 |---|---:|
 | kostenpflichtig | 3663 |
 | auf Anfrage | 3316 |
-| nicht abgeleitet | 2511 |
+| nicht abgeleitet | 2521 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
-| frei, aber nicht verwertbar | 461 |
+| frei, aber nicht verwertbar | 462 |
 | kostenfrei, aber nicht verwertbar | 278 |
 | nur nichtkommerziell | 203 |
 | auf Anfrage (kostenfrei) | 10 |
 | veraltet | 8 |
-| ohne Angabe | 1 |
 
 **Je Land**
 
@@ -38,7 +37,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | BW | 111 | 8720 | 98 |
 | BY | 96 | 1169 | 96 |
 | HB | 2 | 28 | 2 |
-| HE | 19 | 320 | 19 |
+| HE | 19 | 330 | 19 |
 | HH | 1 | 7 | 1 |
 | MV | 9 | 107 | 9 |
 | NI | 10 | 380 | 0 |
@@ -314,6 +313,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Offenbach am Main | 13 | Liegenschaftszinssatz 6, Sachwertfaktor 4, Vergleichsfaktor (§ 20) 2, UK Grundstücksgröße 1 | nicht abgeleitet 13 |  | 2026 | gutachterausschuss@offenbach.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Wissenschaftsstadt Darmstadt | 11 | Sachwertfaktor 4, Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 2, UK Grundstücksgröße 1, UK WGFZ 1 | kostenfrei, aber nicht verwertbar 7, nicht abgeleitet 3, nicht veröffentlicht 1 |  | 2026 | gutachterausschuss@darmstadt.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
 | Gutachterausschuss für Immobilienwerte für den Bereich des Landkreises Fulda und des Vogelsbergkreises | 11 | Vergleichsfaktor (§ 20) 4, Sachwertfaktor 4, UK WGFZ 2, UK Grundstücksgröße 1 | nicht abgeleitet 5, kostenfrei, aber nicht verwertbar 4, nicht veröffentlicht 2 |  | 2026 | gs-gaa-afb-fd@hvbg.hessen.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
+| Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen (ZGGH) | 11 | Liegenschaftszinssatz 7, UK Grundstücksgröße 2, Sachwertfaktor 1, UK WGFZ 1 | nicht abgeleitet 10, veraltet 1 |  | 2026 | info.zggh@hvbg.hessen.de | [Quelle](https://www.buck-vermessung.de/wp-content/uploads/2026/01/immobilienmarktbericht-hessen-2025.pdf) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Landkreise Kassel und Waldeck-Frankenberg | 10 | Vergleichsfaktor (§ 20) 4, Sachwertfaktor 4, UK WGFZ 2 | nicht abgeleitet 4, kostenfrei, aber nicht verwertbar 4, nicht veröffentlicht 2 |  | 2026 | gs-gaa-afb-kb@hvbg.hessen.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Bad Homburg v. d. Höhe | 9 | Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 2, Sachwertfaktor 2, UK Grundstücksgröße 1, UK WGFZ 1 | nicht abgeleitet 7, kostenfrei, aber nicht verwertbar 2 |  | 2026 | gutachterausschuss@bad-homburg.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Regionale%20Immobilienmarktberichte/%60IMB%20regional%202026) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Frankfurt am Main | 8 | UK WGFZ 3, Vergleichsfaktor (§ 20) 2, Sachwertfaktor 2, UK Grundstücksgröße 1 | nicht abgeleitet 3, frei, aber nicht verwertbar 3, kostenfrei, aber nicht verwertbar 2 |  | 2026 | gutachterausschuss.ffm@stadt-frankfurt.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
@@ -323,8 +323,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gutachterausschuss für Immobilienwerte für den Bereich der Landeshauptstadt Wiesbaden | 5 | Vergleichsfaktor (§ 20) 2, Sachwertfaktor 2, UK WGFZ 1 | nicht abgeleitet 3, kostenfrei, aber nicht verwertbar 2 |  | 2026 | gutachterausschuss@wiesbaden.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Universitätsstadt Gießen | 5 | Vergleichsfaktor (§ 20) 2, Sachwertfaktor 2, Liegenschaftszinssatz 1 | nicht abgeleitet 3, kostenfrei, aber nicht verwertbar 2 |  | 2026 | gutachterausschuss@giessen.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Regionale%20Immobilienmarktberichte/%60IMB%20regional%202026) |
 | Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Oberursel (Taunus) | 3 | Vergleichsfaktor (§ 20) 2, UK Grundstücksgröße 1 | nicht abgeleitet 3 |  | 2026 | gutachterausschuss@oberursel.de | [Quelle](https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Vergleichsfaktoren) |
-| Gutachterausschuss für Immobilienwerte für den Bereich der documenta Stadt Kassel | 1 | bodenpreisindex 1 | ohne Angabe 1 |  | 2024 | gutachterausschuss@kassel.de | [Quelle](https://www.kassel.de/service/media/Dateien_und_Verzeichnisse/immobilienmarktberichte/Immobilienmarktbericht-Stadt-Kassel-2025.pdf) |
-| Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen (ZGGH) | 1 | UK Grundstücksgröße 1 | veraltet 1 |  | 2025 | info.zggh@hvbg.hessen.de | [Quelle](https://www.buck-vermessung.de/wp-content/uploads/2026/01/immobilienmarktbericht-hessen-2025.pdf) |
+| Gutachterausschuss für Immobilienwerte für den Bereich der documenta Stadt Kassel | 1 | bodenpreisindex 1 | frei, aber nicht verwertbar 1 |  | 2024 | gutachterausschuss@kassel.de | [Quelle](https://www.kassel.de/service/media/Dateien_und_Verzeichnisse/immobilienmarktberichte/Immobilienmarktbericht-Stadt-Kassel-2025.pdf) |
 
 ## HH
 

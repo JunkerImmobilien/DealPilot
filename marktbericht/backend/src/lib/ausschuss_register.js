@@ -714,6 +714,7 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                             'ernte-sh-20261126.json',   /* SH: Rendsburg-Eckernfoerde SWF aus GMB 2024 (frei verlinkt, genehmigungspflichtig): 4 Sperren mit Modell GND 80, Index Regelfall; liegt hinter der 2025er-Sperre (kostenpflichtig) */
                             'ernte-by-20261205.json',   /* BY: Muenchen (Stadt) Sachwertfaktor-Sperren aus dem Jahresbericht fuer 2025 (S. 58, 85 EUR), ETW amtlich nicht abgeleitet */
                             'lzs-nw-unna-2026.json',    /* NW: Stadt Unna seit 01.01.2025 beim Kreis Unna (GMB 2026 S. 4) - 8 Kreis-LZS 2025 auf AGS 05978036, sonst griff der aufgeloeste Stadtausschuss (2024) */
+                            'ernte-he-zggh-2026.json',  /* HE: Immobilienmarktbericht Hessen 2026 (ZGGH), AGS 06, Stufe C: SWF 2026 EZFH/RH-DHH (GND 80, Index Kaufzeitpunkt), 14 LZS je Marktbereich, Sperren; nicht beschlossen (S. 60), Kaskade erreicht 06 nicht */
                            ];
 
 /* ═══ v1778 · WAS LIEGT IM ORDNER, STEHT ABER NICHT IN DER LISTE? ═══

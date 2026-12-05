@@ -2173,9 +2173,15 @@
     "Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen (ZGGH)": {
       "land": "HE",
       "email": "info.zggh@hvbg.hessen.de",
-      "quelle_url": "https://www.buck-vermessung.de/wp-content/uploads/2026/01/immobilienmarktbericht-hessen-2025.pdf",
-      "gelesen_am": "2026-10-16",
-      "herkunft": "Registersatz uk-flaeche-laender-2026.json (Feld geltungsbereich)"
+      "telefon": "(0611) 535-5575",
+      "webseite": "https://gutachterausschuss.hessen.de",
+      "quelle_url": "https://gds.hessen.de/INTERSHOP/web/WFS/HLBG-Geodaten-Site/de_DE/-/EUR/ViewDownloadcenter-Start?path=Immobilienwerte/Immobilienmarktberichte%20Hessen",
+      "quelle_hinweis": "Impressum S. 2 des Immobilienmarktberichts Hessen 2026 (Datei „`2026-IMMOBILIENMARKTBERICHT HESSEN.pdf“ im Downloadcenter); bis 05.12.2026 belegt über einen privaten Abdruck des Berichts 2025",
+      "gelesen_am": "2026-12-05",
+      "herkunft": "Registersatz uk-flaeche-laender-2026.json (Feld geltungsbereich); ernte-he-zggh-2026.json",
+      "alias": [
+        "Zentrale Geschäftsstelle der Gutachterausschüsse für Immobilienwerte des Landes Hessen"
+      ]
     },
     "Gutachterausschuss für Grundstückswerte in Hamburg": {
       "land": "HH",
