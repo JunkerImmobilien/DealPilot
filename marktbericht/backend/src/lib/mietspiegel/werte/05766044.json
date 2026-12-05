@@ -1,0 +1,288 @@
+{
+ "ags": "05766044",
+ "gemeinde": "Lemgo",
+ "art": "einfach",
+ "stand": "2025-10",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://mieterbund-owl.de/wp-content/uploads/2025/10/Mietspiegel-Lemgo-2025.pdf",
+  "dokument": "Mietspiegel Alte Hansestadt Lemgo, Stand Oktober 2025 (erstellt von der Alten Hansestadt Lemgo in Kooperation mit dem Haus- und Grundeigentümerverein Lemgo und Umgebung e.V. und dem Mieterbund Ostwestfalen-Lippe und Umgebung e.V.)",
+  "seite": "2 (Tabelle, Wohnlagen, Erläuterungen), 1 (Allgemeine Erläuterungen, Ersteller, Stand)",
+  "lizenz": "keine Angabe im Dokument, kein Rechtevorbehalt, kein Speicherverbot; Mitherausgeberin Alte Hansestadt Lemgo",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Tabelle S. 2: Baujahr × mittlere/gute Wohnlage mit Unterwert, Mittelwert, Oberwert (Mittelwert laut S. 1 für eine Standardwohnung mit Sammelheizung, Dusche, WC), am Seitenbild abgelesen (die Textschicht verschiebt die Zeilen). Einfache Wohnlage „ca. 15 %“ unter mittlerer, beste Wohnlage „ca. 20 %“ über guter (S. 2) — nicht abgebildet (Näherungsangabe); ohne Lageangabe mittlere Wohnlage. Fortschreibung nach 2 Jahren angekündigt (S. 1). Das Dokument liegt beim Mitersteller Mieterbund OWL (Liste https://mieterbund-owl.de/mietspiegel/); eine Fassung auf lemgo.de wurde am 05.12.2026 nicht gefunden.",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "beleg": "S. 1: „Die Mietwerte sind für Ein- und Zweifamilienhäuser und Appartements … nur bedingt anwendbar, können aber als Basis für ein Mieterhöhungsverlangen zugrunde gelegt werden.“ (gelesen 05.12.2026)",
+  "lesart": "R7 30.11.2026: „nur bedingt anwendbar“ schließt die Anwendung nicht aus → Orientierung"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1958,
+     "label": "1949–1958"
+    },
+    {
+     "von": 1959,
+     "bis": 1968,
+     "label": "1959–1968"
+    },
+    {
+     "von": 1969,
+     "bis": 1978,
+     "label": "1969–1978"
+    },
+    {
+     "von": 1979,
+     "bis": 1988,
+     "label": "1979–1988"
+    },
+    {
+     "von": 1989,
+     "bis": 1998,
+     "label": "1989–1998"
+    },
+    {
+     "von": 1999,
+     "bis": 2008,
+     "label": "1999–2008"
+    },
+    {
+     "von": 2009,
+     "bis": 2018,
+     "label": "2009–2018"
+    },
+    {
+     "von": 2019,
+     "bis": null,
+     "label": "ab 2019"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "unten": 4.52,
+    "mittel": 5.49,
+    "oben": 6.46,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "unten": 4.61,
+    "mittel": 5.72,
+    "oben": 6.82,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "unten": 4.76,
+    "mittel": 5.8,
+    "oben": 6.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "unten": 5.82,
+    "mittel": 6.67,
+    "oben": 7.52,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "unten": 6.33,
+    "mittel": 7.09,
+    "oben": 7.84,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "unten": 6.74,
+    "mittel": 7.45,
+    "oben": 8.16,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "unten": 7.15,
+    "mittel": 7.82,
+    "oben": 8.49,
+    "seite": "2"
+   },
+   {
+    "baujahr": 7,
+    "lage": "mittel",
+    "unten": 8.5,
+    "mittel": 8.77,
+    "oben": 9.04,
+    "seite": "2"
+   },
+   {
+    "baujahr": 8,
+    "lage": "mittel",
+    "unten": 8.5,
+    "mittel": 8.84,
+    "oben": 9.17,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 5,
+    "mittel": 5.78,
+    "oben": 6.56,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 5.06,
+    "mittel": 6.04,
+    "oben": 7.01,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 5.31,
+    "mittel": 6.58,
+    "oben": 7.84,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 6.47,
+    "mittel": 7.27,
+    "oben": 8.06,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 7.1,
+    "mittel": 7.81,
+    "oben": 8.52,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 7.73,
+    "mittel": 8.36,
+    "oben": 8.98,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "unten": 8.17,
+    "mittel": 8.81,
+    "oben": 9.44,
+    "seite": "2"
+   },
+   {
+    "baujahr": 7,
+    "lage": "gut",
+    "unten": 8.6,
+    "mittel": 9.24,
+    "oben": 9.88,
+    "seite": "2"
+   },
+   {
+    "baujahr": 8,
+    "lage": "gut",
+    "unten": 8.8,
+    "mittel": 9.78,
+    "oben": 10.76,
+    "seite": "2"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1972,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.82,
+    "mittel": 6.67,
+    "oben": 7.52
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "1969–1978, mittlere Wohnlage"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2020,
+    "wfl": 85,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 8.8,
+    "mittel": 9.78,
+    "oben": 10.76
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2019, gute Wohnlage"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1950,
+    "wfl": 60,
+    "lage": "einfach"
+   },
+   "erwartet": null,
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "einfache Lage nur als „ca. 15 %“-Abschlag, nicht abgebildet"
+  }
+ ]
+}

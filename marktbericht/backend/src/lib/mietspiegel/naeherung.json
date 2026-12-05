@@ -5,26 +5,26 @@
  "erzeugt_von": "tools/mietspiegel-naeherung-ableiten.mjs",
  "methode": "Mittelwert ≈ Faktor × Zensus-2022-Bestandsmiete der Gemeinde nach Baujahresklasse × nach Größenklasse / gesamt (Form klassen_faktor) bzw. Faktor × gesamt (gesamt_faktor); Faktor = Median der Quotienten Mietspiegel-Mittelwert / Zensus über alle Rasterpunkte der freien Mietspiegel. Kalibriert nur an freien Wertedateien (freigabe ≠ gesperrt); Mietspiegel mit Speicherverbot sind nicht im Register und gehen nie ein.",
  "modell": "klassen_faktor",
- "faktor": 1.121,
- "n_staedte": 212,
- "n_punkte": 3792,
+ "faktor": 1.119,
+ "n_staedte": 231,
+ "n_punkte": 4134,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
-  "mape_pct": 8.5,
+  "mape_pct": 8.6,
   "mae_eur": 0.6,
   "anteil_5_pct": 37,
   "anteil_10_pct": 67,
-  "median_pct": 7.1,
-  "n": 3792
+  "median_pct": 7,
+  "n": 4134
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
   "mape_pct": 6.3,
   "mae_eur": 0.43,
-  "anteil_5_pct": 49,
-  "anteil_10_pct": 79,
-  "median_pct": 5.3,
-  "n": 211
+  "anteil_5_pct": 50,
+  "anteil_10_pct": 80,
+  "median_pct": 4.9,
+  "n": 230
  },
  "guete_region": {
   "Mitte": {
@@ -37,91 +37,91 @@
    "n": 467
   },
   "Nord": {
-   "staedte": 36,
+   "staedte": 39,
    "mape_pct": 9.7,
-   "mae_eur": 0.75,
+   "mae_eur": 0.74,
    "anteil_5_pct": 31,
-   "anteil_10_pct": 62,
+   "anteil_10_pct": 63,
    "median_pct": 7.8,
-   "n": 646
+   "n": 700
   },
   "Ost": {
    "staedte": 13,
    "mape_pct": 8.9,
-   "mae_eur": 0.6,
+   "mae_eur": 0.59,
    "anteil_5_pct": 36,
-   "anteil_10_pct": 60,
-   "median_pct": 7.4,
+   "anteil_10_pct": 61,
+   "median_pct": 7.3,
    "n": 222
   },
   "Süd": {
-   "staedte": 10,
-   "mape_pct": 10.2,
-   "mae_eur": 0.75,
-   "anteil_5_pct": 33,
-   "anteil_10_pct": 64,
-   "median_pct": 7.6,
-   "n": 171
+   "staedte": 15,
+   "mape_pct": 8.5,
+   "mae_eur": 0.64,
+   "anteil_5_pct": 45,
+   "anteil_10_pct": 71,
+   "median_pct": 5.9,
+   "n": 261
   },
   "West": {
-   "staedte": 127,
-   "mape_pct": 8.1,
-   "mae_eur": 0.52,
-   "anteil_5_pct": 39,
-   "anteil_10_pct": 70,
-   "median_pct": 6.7,
-   "n": 2286
+   "staedte": 138,
+   "mape_pct": 8.4,
+   "mae_eur": 0.53,
+   "anteil_5_pct": 38,
+   "anteil_10_pct": 68,
+   "median_pct": 6.9,
+   "n": 2484
   }
  },
  "marktmiete": {
   "gewicht_gemeinde": 0,
   "gewicht_kreis": 0.25,
-  "g": 0.959,
+  "g": 0.957,
   "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 131,
-  "mape_ohne_pct": 8.6,
-  "mape_mit_pct": 8.5
+  "staedte_mit_wert": 142,
+  "mape_ohne_pct": 8.7,
+  "mape_mit_pct": 8.6
  },
  "spanne": {
   "oben": 1.139,
-  "unten": 0.866,
-  "n": 3432,
+  "unten": 0.868,
+  "n": 3666,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
   "mittel_nachher_median_pct": 0,
   "oben_vorher_median_pct": -12.4,
-  "oben_nachher_median_pct": 0.2,
+  "oben_nachher_median_pct": 0,
   "anteil_unter_oben_vorher_pct": 82,
-  "anteil_unter_oben_nachher_pct": 49,
+  "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
  "vergleich": {
   "zensus_roh": {
    "raster_mape_pct": 12.6,
-   "raster_10_pct": 44,
+   "raster_10_pct": 45,
    "norm_mape_pct": 7.8
   },
   "gesamt_faktor": {
-   "raster_mape_pct": 10.6,
+   "raster_mape_pct": 10.7,
    "raster_10_pct": 56,
    "norm_mape_pct": 8.8
   },
   "klassen_faktor": {
-   "raster_mape_pct": 8.5,
+   "raster_mape_pct": 8.6,
    "raster_10_pct": 67,
    "norm_mape_pct": 6.3
   },
   "klassen_faktor_marktlage": {
-   "raster_mape_pct": 8.6,
+   "raster_mape_pct": 8.7,
    "raster_10_pct": 66,
-   "norm_mape_pct": 6.3
+   "norm_mape_pct": 6.4
   },
   "vpi_fortschreibung": {
-   "raster_mape_pct": 8.9,
+   "raster_mape_pct": 9.1,
    "raster_10_pct": 64,
-   "norm_mape_pct": 6.3
+   "norm_mape_pct": 6.4
   },
   "rueckfall_angebot_abschlag": "nicht messbar: DealPilot führt keine Angebotsmiete je Gemeinde (sie kommt je Objekt von außen)"
  },
@@ -408,6 +408,15 @@
    "quotient_median": 0.917
   },
   {
+   "ags": "03352062",
+   "gemeinde": "Geestland",
+   "land": "NI",
+   "stand": "2026-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.007
+  },
+  {
    "ags": "03353040",
    "gemeinde": "Winsen (Luhe)",
    "land": "NI",
@@ -453,6 +462,24 @@
    "quotient_median": 1.108
   },
   {
+   "ags": "03459024",
+   "gemeinde": "Melle",
+   "land": "NI",
+   "stand": "2026-07-06",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.121
+  },
+  {
+   "ags": "03459033",
+   "gemeinde": "Wallenhorst",
+   "land": "NI",
+   "stand": "2025-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.057
+  },
+  {
    "ags": "04011000",
    "gemeinde": "Bremen",
    "land": "HB",
@@ -489,6 +516,15 @@
    "quotient_median": 1.13
   },
   {
+   "ags": "05154012",
+   "gemeinde": "Geldern",
+   "land": "NW",
+   "stand": "2025-08-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.03
+  },
+  {
    "ags": "05154016",
    "gemeinde": "Goch",
    "land": "NW",
@@ -523,6 +559,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.018
+  },
+  {
+   "ags": "05154032",
+   "gemeinde": "Kevelaer",
+   "land": "NW",
+   "stand": "2025-10-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.029
   },
   {
    "ags": "05154036",
@@ -696,6 +741,15 @@
    "quotient_median": 1.089
   },
   {
+   "ags": "05370004",
+   "gemeinde": "Erkelenz",
+   "land": "NW",
+   "stand": "2024-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.004
+  },
+  {
    "ags": "05382068",
    "gemeinde": "Troisdorf",
    "land": "NW",
@@ -831,6 +885,24 @@
    "quotient_median": 1.259
   },
   {
+   "ags": "05562008",
+   "gemeinde": "Datteln",
+   "land": "NW",
+   "stand": "2024-08-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.135
+  },
+  {
+   "ags": "05562016",
+   "gemeinde": "Haltern am See",
+   "land": "NW",
+   "stand": "2024-11-25",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.156
+  },
+  {
    "ags": "05562020",
    "gemeinde": "Herten",
    "land": "NW",
@@ -847,6 +919,24 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.226
+  },
+  {
+   "ags": "05562028",
+   "gemeinde": "Oer-Erkenschwick",
+   "land": "NW",
+   "stand": "2026-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.249
+  },
+  {
+   "ags": "05562036",
+   "gemeinde": "Waltrop",
+   "land": "NW",
+   "stand": "2025-04-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.079
   },
   {
    "ags": "05566008",
@@ -867,6 +957,15 @@
    "quotient_median": 1.228
   },
   {
+   "ags": "05566040",
+   "gemeinde": "Lengerich",
+   "land": "NW",
+   "stand": "2026-10-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.142
+  },
+  {
    "ags": "05566076",
    "gemeinde": "Rheine",
    "land": "NW",
@@ -883,6 +982,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.221
+  },
+  {
+   "ags": "05570028",
+   "gemeinde": "Oelde",
+   "land": "NW",
+   "stand": "2025-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 0.852
   },
   {
    "ags": "05711000",
@@ -1072,6 +1180,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 1.124
+  },
+  {
+   "ags": "05766044",
+   "gemeinde": "Lemgo",
+   "land": "NW",
+   "stand": "2025-10",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.292
   },
   {
    "ags": "05770004",
@@ -1506,6 +1623,15 @@
    "quotient_median": 1.163
   },
   {
+   "ags": "05974040",
+   "gemeinde": "Soest",
+   "land": "NW",
+   "stand": "2026-03",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.185
+  },
+  {
    "ags": "05974052",
    "gemeinde": "Werl",
    "land": "NW",
@@ -1828,6 +1954,51 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 0.99
+  },
+  {
+   "ags": "08116077",
+   "gemeinde": "Filderstadt",
+   "land": "BW",
+   "stand": "2026-01-01",
+   "marktlage": "angespannt",
+   "punkte": 18,
+   "quotient_median": 1.15
+  },
+  {
+   "ags": "08116078",
+   "gemeinde": "Leinfelden-Echterdingen",
+   "land": "BW",
+   "stand": "2026-01-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.121
+  },
+  {
+   "ags": "08327050",
+   "gemeinde": "Tuttlingen",
+   "land": "BW",
+   "stand": "2026-07-27",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.073
+  },
+  {
+   "ags": "08415050",
+   "gemeinde": "Metzingen",
+   "land": "BW",
+   "stand": "2026-04-01",
+   "marktlage": "angespannt",
+   "punkte": 18,
+   "quotient_median": 1.142
+  },
+  {
+   "ags": "08426021",
+   "gemeinde": "Biberach an der Riß",
+   "land": "BW",
+   "stand": "2026-03",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.143
   },
   {
    "ags": "09163000",

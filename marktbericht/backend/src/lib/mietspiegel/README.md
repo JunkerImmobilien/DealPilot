@@ -318,6 +318,10 @@ Ernte-Texten) bzw. bei `vorbehalt` den Verweis auf die Wertedatei (dort `freigab
 steht „laut Impressum“ — nie ein erfundenes Zitat. `werte_nutzung_grund` ist der Kurzgrund im Hinweis.
 Prüfer: `tools/mietspiegel-verzeichnis-pruefen.mjs`.
 
+**`werte_ohne_datei` (Runde 5, 05.12.2026):** Seit der Runde 5 kommen Gemeinde-Mietspiegel mit Vorbehalt (Gruppen a und c)
+nur noch als Raster in den gitignorten Ordner, Verbands-Mietspiegel (b) nie. Ein `vorbehalt`-Satz ohne Wertedatei trägt
+dann den Grund in `werte_ohne_datei` (Raster lokal, Verband, Punkte-Form); der Beleg braucht wie bei `verboten` ein Zitat mit Seite.
+
 **M8 · 01.12.2026 (Marcel: „1. und 2. ja“) · der eine Wert der Anfrage aus gesperrten Gemeinde-Mietspiegeln.** Ist der
 Herausgeber eine Gemeinde bzw. ein Gutachterausschuss (Gruppen a und c, `Dateien/Recht/Mietspiegel-Urheberrecht-2026-11-30.md`),
 gibt die Route und der Wertkern den Mietspiegelwert der Anfrage selbst aus, auf Staging UND Prod (Kennzeichnung wie ein

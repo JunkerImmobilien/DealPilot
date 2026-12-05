@@ -1,0 +1,324 @@
+{
+ "ags": "05562016",
+ "gemeinde": "Haltern am See",
+ "art": "einfach",
+ "stand": "2024-11-25",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": "2026-10-31",
+ "quelle": {
+  "url": "https://bso.gkd-re.de/bsointer160/redirect?mandant=160&netz=4&typ=2&id=5889",
+  "dokument": "Mietspiegel 2024 der Stadt Haltern am See (erstellt durch Haus- und Grundeigentümerverein Haltern e.V., Deutscher Mieterbund Mieterverein für Recklinghausen Stadt- und Landkreis e.V. und Stadt Haltern am See, FB Infrastruktur), beschlossen 25.11.2024",
+  "seite": "PDF-S. 4 = Druckseite 3 (Mietwerttabelle); PDF-S. 2–3 = Druckseiten 1–2 (Gültigkeit, Wohnlage, Gebäudetyp, Zu- und Abschläge); PDF-S. 5 = Druckseite 4 (Ersteller)",
+  "lizenz": "keine Angabe im Dokument, kein Rechtevorbehalt, kein Speicherverbot; Mitersteller Stadt Haltern am See",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Tabelle PDF-S. 4 (Druckseite 3): Baujahr × normale/gute Wohnlage mit Unterwert, Mittelwert, Oberwert, am Seitenbild abgelesen (Textschicht verschiebt die Spalten). Gruppe I gilt NUR für modernisierten Altbau bis 31.12.1947; für nicht modernisierten Altbau nennt der Mietspiegel keinen Wert, die Datei rechnet dort trotzdem Gruppe I (Bad und Heizung werden laut S. 2 unterstellt). Gruppe VIII „ab 2011“ als 2011–2020, weil IX ab 2021 gilt. Eine einfache Wohnlage führt das Dokument nicht. Gültig laut PDF-S. 2 bis 31.10.2026; „Wird keine Einigung über eine Fortschreibung erzielt, bleibt der Mietspiegel bis zum 31.01.2027 gültig und tritt dann außer Kraft.“ Eine Fortschreibung war am 05.12.2026 auf der Stadtseite (https://www.haltern-am-see.de/bso?seite=angebot&id=782) nicht veröffentlicht. Ländliche Ortschaften (Bergbossendorf … Lünzum): „angemessene Berücksichtigung“ der Nahversorgung ohne Zahl (nicht abgebildet). Garten +5 %, unter 50 m² bis +5 %, ab 100 m² bis −2,5 %, barrierefrei bis +10 % (PDF-S. 3, nicht abgebildet).",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "haus_efh",
+   "dhh": "haus_efh",
+   "rh": "haus_efh",
+   "zfh": "haus_zfh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Dokument nennt Zweifamilienhäuser (2,5 %) und Einfamilienhäuser (5 %); Doppelhaushälfte und Reihenhaus als Einfamilienhaus (Rechtslage wie Moers: Einfamilienhaus ohne „freistehend“).",
+  "hinweis": "feste Zuschläge des Mietspiegels (5 % bzw. 2,5 %)",
+  "beleg": "PDF-S. 3 (Druckseite 2) „Gebäudetyp, Zu- und Abschläge“: „Bei vermieteten Zweifamilienhäusern ist ein Zuschlag auf den entsprechenden Wert der Mietwerttabelle von 2,5 %, bei Einfamilienhäusern ein solcher von 5 % üblicherweise angemessen.“ (gelesen 05.12.2026)"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1947,
+     "label": "bis 1947 (nur modernisierter Altbau, Gruppe I)"
+    },
+    {
+     "von": 1948,
+     "bis": 1960,
+     "label": "1948–1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1969,
+     "label": "1961–1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1980,
+     "label": "1970–1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "1991–2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2010,
+     "label": "2001–2010"
+    },
+    {
+     "von": 2011,
+     "bis": 2020,
+     "label": "2011–2020"
+    },
+    {
+     "von": 2021,
+     "bis": null,
+     "label": "ab 2021"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "normal",
+     "label": "normale Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittel",
+      "mittlere",
+      "normale"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "normal",
+    "unten": 5.74,
+    "mittel": 6.01,
+    "oben": 6.28,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "lage": "normal",
+    "unten": 5.82,
+    "mittel": 6.11,
+    "oben": 6.39,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "lage": "normal",
+    "unten": 6.01,
+    "mittel": 6.37,
+    "oben": 6.72,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "lage": "normal",
+    "unten": 6.5,
+    "mittel": 6.86,
+    "oben": 7.22,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "lage": "normal",
+    "unten": 7.83,
+    "mittel": 8.22,
+    "oben": 8.61,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "lage": "normal",
+    "unten": 8.08,
+    "mittel": 8.46,
+    "oben": 8.85,
+    "seite": "4"
+   },
+   {
+    "baujahr": 6,
+    "lage": "normal",
+    "unten": 8.43,
+    "mittel": 9.02,
+    "oben": 9.62,
+    "seite": "4"
+   },
+   {
+    "baujahr": 7,
+    "lage": "normal",
+    "unten": 8.88,
+    "mittel": 9.47,
+    "oben": 10.07,
+    "seite": "4"
+   },
+   {
+    "baujahr": 8,
+    "lage": "normal",
+    "unten": 9.34,
+    "mittel": 9.93,
+    "oben": 10.52,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 5.94,
+    "mittel": 6.2,
+    "oben": 6.46,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 6.18,
+    "mittel": 6.45,
+    "oben": 6.72,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 6.45,
+    "mittel": 6.8,
+    "oben": 7.15,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 6.91,
+    "mittel": 7.27,
+    "oben": 7.63,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 8.24,
+    "mittel": 8.64,
+    "oben": 9.03,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 8.48,
+    "mittel": 8.88,
+    "oben": 9.27,
+    "seite": "4"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "unten": 8.85,
+    "mittel": 9.44,
+    "oben": 10.03,
+    "seite": "4"
+   },
+   {
+    "baujahr": 7,
+    "lage": "gut",
+    "unten": 9.3,
+    "mittel": 9.89,
+    "oben": 10.48,
+    "seite": "4"
+   },
+   {
+    "baujahr": 8,
+    "lage": "gut",
+    "unten": 9.76,
+    "mittel": 10.35,
+    "oben": 10.93,
+    "seite": "4"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh",
+    "art": "pct",
+    "wert": 5,
+    "label": "Einfamilienhaus (5 %)",
+    "beleg": "PDF-S. 3 Gebäudetyp"
+   },
+   {
+    "merkmal": "haus_zfh",
+    "art": "pct",
+    "wert": 2.5,
+    "label": "Zweifamilienhaus (2,5 %)",
+    "beleg": "PDF-S. 3 Gebäudetyp"
+   },
+   {
+    "merkmal": "garten_alleinnutzung",
+    "art": "pct",
+    "wert": 5,
+    "label": "alleinige Gartennutzung (5 %)",
+    "beleg": "PDF-S. 3 Gebäudetyp, Zu- und Abschläge"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 6.5,
+    "mittel": 6.86,
+    "oben": 7.22
+   },
+   "seite": "4",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe IV, normale Wohnlage (Standard)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 80,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 9.3,
+    "mittel": 9.89,
+    "oben": 10.48
+   },
+   "seite": "4",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe VIII, gute Wohnlage"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2023,
+    "wfl": 60,
+    "lage": "normal"
+   },
+   "erwartet": {
+    "unten": 9.34,
+    "mittel": 9.93,
+    "oben": 10.52
+   },
+   "seite": "4",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe IX ab 2021"
+  }
+ ]
+}

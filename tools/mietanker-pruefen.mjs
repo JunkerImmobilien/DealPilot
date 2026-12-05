@@ -147,19 +147,19 @@ const vQ = MA.vergleichsmieteWohnung(kQ, 74);
 const bQ = MA.bandWohnung(vQ);
 {
   ok('N', 'Bünde ohne Wertedatei → DealPilot-Näherung', vQ && vQ.quelle === 'naeherung' && vQ.ca, vQ && vQ.etikett);
-  /* M1 · naeherung.json neu abgeleitet (Modernisierung nach Anlage-2-Klassen): 6,11 → 6,18. M7 · 01.12.2026 Formkorrektur des Mietmodells (naeherung-form.json): 6,18 → 6,07. M8 · 01.12.2026 (neue Ernte, Ausreißer, beta 0,6): 6,07 → 6,10. Runde 3 05.12.2026 (Pforzheim, Kleve-Familie, Porta; Form beta 0,5): 6,10 → 6,09, Anker 6,07 → 6,06. Runde 4 05.12.2026 (Werl, Kleve als eine Familie, Form k 0,9889): 6,09 → 6,08, Anker 6,06 → 6,08 */
-  gleich('N', 'Näherung 74 m², Bj 1966 (M7-Formkorrektur)', vQ.mittel, 6.08);
+  /* M1 · naeherung.json neu abgeleitet (Modernisierung nach Anlage-2-Klassen): 6,11 → 6,18. M7 · 01.12.2026 Formkorrektur des Mietmodells (naeherung-form.json): 6,18 → 6,07. M8 · 01.12.2026 (neue Ernte, Ausreißer, beta 0,6): 6,07 → 6,10. Runde 3 05.12.2026 (Pforzheim, Kleve-Familie, Porta; Form beta 0,5): 6,10 → 6,09, Anker 6,07 → 6,06. Runde 4 05.12.2026 (Werl, Kleve als eine Familie, Form k 0,9889): 6,09 → 6,08, Anker 6,06 → 6,08. Runde 5 05.12.2026 (46 neue Kalibrierstädte, Form beta 0,6): 6,08 → 6,09 */
+  gleich('N', 'Näherung 74 m², Bj 1966 (M7-Formkorrektur)', vQ.mittel, 6.09);
   /* Ernte 05.12.2026 (Kreis Coesfeld 2026): Spannenfaktor oben 1,13 → 1,139, Oberwert 6,89 → 6,95 */
-  gleich('N', 'Oberwert ca. 6,08 × 1,139', vQ.oben, 6.93);
-  gleich('N', 'Band unten 6,08 × 0,8', bQ.unten_qm, 4.86); gleich('N', 'Band oben 6,08 × 1,2', bQ.oben_qm, 7.3);
+  gleich('N', 'Oberwert ca. 6,09 × 1,139', vQ.oben, 6.94);
+  gleich('N', 'Band unten 6,09 × 0,8', bQ.unten_qm, 4.87); gleich('N', 'Band oben 6,09 × 1,2', bQ.oben_qm, 7.31);
   const r1 = CC.mieteNachBand(7.03, bQ, bQ.anker_qm), r3 = CC.mieteNachBand(7.6, bQ, bQ.anker_qm);
   ok('N', 'Wohnung 1 Ist 7,03 im Band (über Ø Satzmiete 5,50) → Ist-Miete', r1.fuehrt && r1.qm === 7.03, r1.qm);
-  ok('N', 'Wohnung Ist 7,60 über dem Band → Anker 6,08 (E1)', !r3.fuehrt && r3.qm === 6.08, r3.qm);
+  ok('N', 'Wohnung Ist 7,60 über dem Band → Anker 6,09 (E1)', !r3.fuehrt && r3.qm === 6.09, r3.qm);
   const brQ = KP.mietpreisbremseFuer('05758004', new Date('2026-11-12'));
   ok('N', 'Bünde ohne Mietpreisbremse', brQ.gilt === false, brQ.gilt);
   const zQ = MA.zielMaximum(vQ, brQ);
-  gleich('N', 'Zielbild-Maximum Neuvermietung ca. 6,08 × 1,2 (M1a, Vergleichsmiete der Wohnung)', zQ.neu_max_qm, 7.3);
-  ok('N', 'Näherung im Text als „ca."', /ca. 7,30/.test(zQ.texte[1]), zQ.texte[1]);
+  gleich('N', 'Zielbild-Maximum Neuvermietung ca. 6,09 × 1,2 (M1a, Vergleichsmiete der Wohnung)', zQ.neu_max_qm, 7.31);
+  ok('N', 'Näherung im Text als „ca."', /ca. 7,31/.test(zQ.texte[1]), zQ.texte[1]);
   ok('N', 'freie Wertedatei vorhanden, Tabelle endet → keine Näherung', MA.vergleichsmieteWohnung({ werte: W.werteFuer('05758012'), naeherung_param: N.naeherungParameter(), zensus_zeilen: Z.gemeinden['05758012'], baujahr: 2030 }, 70) === null);
 }
 /* F */
@@ -191,8 +191,8 @@ const bQ = MA.bandWohnung(vQ);
   const zMax = MA.zielMaximum(vQ, { gilt: false });
   const z = { wfl: 74, ist: 6240, ist_qm: 7.03, qm: 7.03, herkunft: 'ist_im_band', roh: 6240, basis: 6240, band: bQ, markt: bQ.anker_qm, ziel_max: zMax };
   const sm = (q) => PS._stufenMiete(z, { miete_jahr: { zielbild: Math.round(q * 74 * 12) } }, 'zielbild', null);
-  gleich('Z', 'Zielmiete 7,30 (Maximum) zählt voll', sm(7.3), Math.round(7.3 * 74 * 12), 1);
-  gleich('Z', 'Zielmiete 9,00 zählt bis zum Maximum 7,30', sm(9.0), 7.3 * 74 * 12, 1);
+  gleich('Z', 'Zielmiete 7,31 (Maximum) zählt voll', sm(7.31), Math.round(7.31 * 74 * 12), 1);
+  gleich('Z', 'Zielmiete 9,00 zählt bis zum Maximum 7,31', sm(9.0), 7.31 * 74 * 12, 1);
   gleich('Z', 'Zielmiete 7,20 zählt voll', sm(7.2), Math.round(7.2 * 74 * 12), 1);
   const zOhne = Object.assign({}, z, { ziel_max: null });
   const smO = PS._stufenMiete(zOhne, { miete_jahr: { zielbild: Math.round(8.36 * 74 * 12) } }, 'zielbild', null);

@@ -3,7 +3,7 @@
  "gemeinde": "Cuxhaven",
  "kalibrierung_merkmale": {"zentralheizung":true,"zentrale_warmwasserversorgung":true},
  "kalibrierung_grund": "M8 01.12.2026: Basismiete ohne Zentralheizung (+0,55 €) und zentrales Warmwasser (+0,15 €), die eine typische Wohnung hat. Als Kalibrierpunkt mit diesen beiden Merkmalen gerechnet.",
- "haus": {"regel":"gilt","gilt_fuer":["efh","rh","dhh"],"gilt_fuer_herkunft":"wortlaut","beleg":"S. 4 D Nr. 7/8: „Für freistehende Einfamilienhäuser gelten die obigen Positionen – hinzu kommt ein pauschaler Zuschlag von 80,00“ €/Monat; Reihen- und Doppelhäuser pauschal 50,00 €/Monat. Der Pauschalbetrag je Monat ist nicht je m² und wird nicht eingerechnet."},
+ "haus": {"regel":"gilt","gilt_fuer":["efh","rh","dhh"],"gilt_fuer_herkunft":"wortlaut","beleg":"S. 4 D Nr. 7/8: „Für freistehende Einfamilienhäuser gelten die obigen Positionen – hinzu kommt ein pauschaler Zuschlag von 80,00“ €/Monat; Reihen- und Doppelhäuser pauschal 50,00 €/Monat. Der Pauschalbetrag je Monat ist nicht je m² und wird nicht eingerechnet.","vorlage":"kreis-cuxhaven"},
  "art": "einfach",
  "stand": "2026-01",
  "erhebungsstichtag": null,

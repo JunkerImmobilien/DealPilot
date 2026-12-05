@@ -1,0 +1,467 @@
+{
+ "ags": "05562008",
+ "gemeinde": "Datteln",
+ "art": "einfach",
+ "stand": "2024-08-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.datteln.de/sites/default/files/2023-01/Mietspiegel_Stadt_Datteln.pdf",
+  "dokument": "Mietspiegel für frei finanzierte Wohnungen in der Stadt Datteln, Stand 01.08.2024 (Stadt Datteln unter Mitwirkung von Haus- und Grund Ostvest e.V. und Mieterschutzbund e.V.)",
+  "seite": "6 (Mietwerttabelle), 3–5 (Erläuterungen, Wohnlage, Gebäudetyp, Modernisierung)",
+  "lizenz": "keine Angabe im Dokument (Auskunft und Herausgabe Stadt Datteln), kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Mietwerttabelle S. 6: Baujahr × drei Größenklassen (bis 50, bis 100, über 100 m²), nur EIN Wert je Feld (kein Spannenwert, kein unten/oben). Gruppe II (bis 1948 modernisiert) und VI (1949–1980 modernisiert) als Ausstattung „modernisiert“ abgebildet; für Baujahre ab 1981 führt das Dokument keine Modernisierungsklasse (kein Wert). Bezugsgröße mittlere Wohnlage; einfache Lage bis −10 %, gute bis +10 % (S. 4, nicht abgebildet, „bis zu“). Kleinwohnung bis 47 m² bis +5 %, ab 100 m² entsprechender Abschlag (S. 3, nicht abgebildet). Barrierefreiheit bis +10 % bzw. +8 % (S. 3, nicht abgebildet). Die PDF liegt unter einem Pfad von 2023-01, trägt aber den Stand 01.08.2024 (gelesen 05.12.2026). Gleiche Vorlage wie Waltrop (Stadt + Haus & Grund Ostvest + Mieterschutzbund).",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "haus_efh_freistehend",
+   "dhh": "haus_dhh_reh",
+   "rh": "haus_dhh_reh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "gilt_fuer_begruendung": "Dokument: „Bei vermieteten, freistehenden Einfamilienhäusern … bis zu 10 %, bei vermieteten Doppelhaushälften / Reihenendhäusern ein Zuschlag von bis zu 5 %“. Reihenmittelhaus nicht genannt, wie Reihenendhaus behandelt.",
+  "hinweis": "Mitte der Spanne des Mietspiegels (bis zu 10 % bzw. bis zu 5 %)",
+  "beleg": "S. 4 „Gebäudetyp“: „Bei vermieteten, freistehenden Einfamilienhäusern ist ein Zuschlag auf den entsprechenden Wert der Mietwerttabelle von bis zu 10 %, bei vermieteten Doppelhaushälften / Reihenendhäusern ein Zuschlag von bis zu 5 % möglich.“ (gelesen 05.12.2026)",
+  "vorlage": "kreis-recklinghausen-ostvest"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1965,
+     "label": "1949–1965"
+    },
+    {
+     "von": 1966,
+     "bis": 1971,
+     "label": "1966–1971"
+    },
+    {
+     "von": 1972,
+     "bis": 1980,
+     "label": "1972–1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "1991–2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2009,
+     "label": "2001–2009"
+    },
+    {
+     "von": 2010,
+     "bis": 2019,
+     "label": "2010–2019"
+    },
+    {
+     "von": 2020,
+     "bis": null,
+     "label": "ab 2020"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 50,
+     "label": "bis 50 m²"
+    },
+    {
+     "von": 50,
+     "von_inkl": false,
+     "bis": 100,
+     "label": "über 50 bis 100 m²"
+    },
+    {
+     "von": 100,
+     "von_inkl": false,
+     "bis": null,
+     "label": "über 100 m²"
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "standard",
+     "label": "durchschnittliche Ausstattung (Gruppen I, III–V, VII–XI)",
+     "standard": true,
+     "aliase": [
+      "normal",
+      "A"
+     ]
+    },
+    {
+     "schluessel": "modernisiert",
+     "label": "modernisiert (Gruppe II bis 1948, Gruppe VI 1949–1980)",
+     "aliase": [
+      "B"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 4.11,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 4.13,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 3.73,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 4.86,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 4.81,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 4.16,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 5.76,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 5.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 5.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 5.95,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 6.13,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 5.62,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 6.35,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 6.25,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 5.86,
+    "seite": "6"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 7.29,
+    "seite": "6"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 7.11,
+    "seite": "6"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 6.94,
+    "seite": "6"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 8.24,
+    "seite": "6"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 8.07,
+    "seite": "6"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 7.5,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 8.75,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 8.67,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 8.38,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 0,
+    "ausstattung": "standard",
+    "mittel": 9.27,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 1,
+    "ausstattung": "standard",
+    "mittel": 9.27,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 2,
+    "ausstattung": "standard",
+    "mittel": 9.27,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "ausstattung": "modernisiert",
+    "mittel": 5.62,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "ausstattung": "modernisiert",
+    "mittel": 5.62,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "ausstattung": "modernisiert",
+    "mittel": 5.07,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "ausstattung": "modernisiert",
+    "mittel": 6.32,
+    "seite": "6"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh_freistehend",
+    "art": "pct",
+    "wert": 5,
+    "label": "freistehendes Einfamilienhaus (Mitte von bis zu 10 %)",
+    "beleg": "S. 4 Gebäudetyp (bis zu 10 %)"
+   },
+   {
+    "merkmal": "haus_dhh_reh",
+    "art": "pct",
+    "wert": 2.5,
+    "label": "Doppelhaushälfte / Reihenendhaus (Mitte von bis zu 5 %)",
+    "beleg": "S. 4 Gebäudetyp (bis zu 5 %)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 75
+   },
+   "erwartet": {
+    "mittel": 5.1
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe IV 1966–1971, bis 100 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 45,
+    "ausstattung": "modernisiert"
+   },
+   "erwartet": {
+    "mittel": 5.62
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe II bis 1948 modernisiert, bis 50 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 120
+   },
+   "erwartet": {
+    "mittel": 9.27
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe XI ab 2020, über 100 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 70,
+    "ausstattung": "modernisiert"
+   },
+   "erwartet": null,
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "keine Modernisierungsklasse ab 1981"
+  }
+ ]
+}

@@ -1,0 +1,382 @@
+{
+ "ags": "03459024",
+ "gemeinde": "Melle",
+ "art": "einfach",
+ "stand": "2026-07-06",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-07-06",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.hausundgrund.de/verein/osnabrueck/sites/default/files/downloads/mietpreisspiegel-melle-2026-2027.pdf",
+  "dokument": "Mietpreisspiegel 2026/2027 der Stadt Melle (Herausgeber Stadt Melle, Bauordnungsamt, unter Mitwirkung von Haus und Grund Osnabrück e.V., Mieterverein für Osnabrück und Umgebung e.V. und IVD Nord-West e.V.)",
+  "seite": "9 (Tabelle Nettomonatsmietpreis), 3 (Herausgeber, Inkrafttreten, Geltung, Abschlag 10 %), 12 (Impressum)",
+  "lizenz": "keine Angabe im Dokument (Herausgeberin Stadt Melle), kein Rechtevorbehalt, kein Speicherverbot (alle 12 Seiten gelesen 05.12.2026)",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 Runde 5. Tabelle S. 9 (Fertigstellung × Wohnungsgröße, „Ermittelt aus den Jahren 2020–2025“), am Seitenbild gegengelesen. Nur Durchschnittswerte; die Spanne ±15 % ist die im Dokument genannte Bandbreite, in der sich „ein Großteil der tatsächlichen ortsüblichen Mieten“ befindet (S. 9). Tritt am 6. Juli 2026 in Kraft, Fortschreibung alle 2 Jahre vorgesehen (S. 3). Gilt für Wohnungen mit Sammelheizung und Bad/Dusche; ohne Zentralheizung bzw. ohne Bad je −10 % (S. 3). Lage und Ausstattung nur verbal (S. 4, 8), nicht abgebildet. Nicht für möblierte Wohnungen, Kleinstwohnungen und Einfamilienhäuser (S. 3). Quelle ist die Veröffentlichung des mitwirkenden Verbands; die Stadtseite melle.de war am 05.12.2026 nicht erreichbar. Gleicher Aufbau wie Wallenhorst (Vorlage Haus und Grund Osnabrück, Landkreis Osnabrück).",
+ "haus": {
+  "regel": "ausgeschlossen",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "dokument",
+  "gilt_fuer_begruendung": "Dokument: nicht anwendbar „für Kleinstwohnungen und Einfamilienhäuser“; Reihenhaus und Doppelhaushälfte als Einfamilienhäuser mitgelesen, Zweifamilienhaus nicht ausgeschlossen.",
+  "beleg": "S. 3: „Für möblierte Wohnungen ist der Mietpreisspiegel nicht anwendbar, ebenso nicht für Kleinstwohnungen und Einfamilienhäuser.“ (gelesen 05.12.2026)",
+  "vorlage": "kreis-osnabrueck"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1965,
+     "label": "bis 1965"
+    },
+    {
+     "von": 1966,
+     "bis": 1971,
+     "label": "1966–1971"
+    },
+    {
+     "von": 1972,
+     "bis": 1979,
+     "label": "1972–1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1989,
+     "label": "1980–1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1999,
+     "label": "1990–1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2015,
+     "label": "2000–2015"
+    },
+    {
+     "von": 2016,
+     "bis": null,
+     "label": "ab 2016"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 40,
+     "label": "bis 40 m²"
+    },
+    {
+     "von": 40,
+     "von_inkl": false,
+     "bis": 60,
+     "label": "über 40 bis 60 m²"
+    },
+    {
+     "von": 60,
+     "von_inkl": false,
+     "bis": 80,
+     "label": "über 60 bis 80 m²"
+    },
+    {
+     "von": 80,
+     "von_inkl": false,
+     "bis": 100,
+     "label": "über 80 bis 100 m²"
+    },
+    {
+     "von": 100,
+     "von_inkl": false,
+     "bis": null,
+     "label": "über 100 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "mittel": 6.8,
+    "seite": "9"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "mittel": 6.99,
+    "seite": "9"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "mittel": 7.25,
+    "seite": "9"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "mittel": 7.5,
+    "seite": "9"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "mittel": 7.84,
+    "seite": "9"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "mittel": 9.91,
+    "seite": "9"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "mittel": 11,
+    "seite": "9"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "mittel": 6.08,
+    "seite": "9"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "mittel": 6.36,
+    "seite": "9"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "mittel": 6.49,
+    "seite": "9"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "mittel": 6.77,
+    "seite": "9"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "mittel": 7.7,
+    "seite": "9"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "mittel": 9.33,
+    "seite": "9"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "mittel": 10.41,
+    "seite": "9"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "mittel": 5.97,
+    "seite": "9"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "mittel": 6.02,
+    "seite": "9"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "mittel": 6.21,
+    "seite": "9"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "mittel": 6.66,
+    "seite": "9"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "mittel": 7.36,
+    "seite": "9"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "mittel": 9,
+    "seite": "9"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "mittel": 9.76,
+    "seite": "9"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "mittel": 5.69,
+    "seite": "9"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "mittel": 5.82,
+    "seite": "9"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "mittel": 6.14,
+    "seite": "9"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "mittel": 6.26,
+    "seite": "9"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "mittel": 7.28,
+    "seite": "9"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "mittel": 8.03,
+    "seite": "9"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 3,
+    "mittel": 9.63,
+    "seite": "9"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 4,
+    "mittel": 5.64,
+    "seite": "9"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 4,
+    "mittel": 5.82,
+    "seite": "9"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 4,
+    "mittel": 5.97,
+    "seite": "9"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 4,
+    "mittel": 6.25,
+    "seite": "9"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 4,
+    "mittel": 6.85,
+    "seite": "9"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 4,
+    "mittel": 7.73,
+    "seite": "9"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 4,
+    "mittel": 9.37,
+    "seite": "9"
+   }
+  ],
+  "spanne": {
+   "unten_pct": -15,
+   "oben_pct": 15
+  },
+  "zuschlaege": [
+   {
+    "merkmal": "ohne_zentralheizung",
+    "art": "pct",
+    "wert": -10,
+    "label": "ohne Zentralheizung (Abschlag 10 %)",
+    "beleg": "S. 3: „Soweit Wohnungen weder über eine Zentralheizung und Bad bzw. Dusche verfügen, kann hierfür jeweils ein Abschlag von 10 % in Ansatz gebracht werden.“"
+   },
+   {
+    "merkmal": "kein_bad",
+    "art": "pct",
+    "wert": -10,
+    "label": "ohne Bad oder Dusche (Abschlag 10 %)",
+    "beleg": "S. 3: wie oben, „jeweils ein Abschlag von 10 %“"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.28,
+    "mittel": 6.21,
+    "oben": 7.14
+   },
+   "seite": "9",
+   "art": "tabellenzelle",
+   "anmerkung": "Zelle 1972–1979 × über 60–80 m² = 6,21 €, ±15 %"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2020,
+    "wfl": 40
+   },
+   "erwartet": {
+    "unten": 9.35,
+    "mittel": 11,
+    "oben": 12.65
+   },
+   "seite": "9",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 110,
+    "merkmale": {
+     "ohne_zentralheizung": true
+    }
+   },
+   "erwartet": {
+    "unten": 4.31,
+    "mittel": 5.08,
+    "oben": 5.84
+   },
+   "seite": "9, 3",
+   "art": "rechenweg",
+   "anmerkung": "5,64 × 0,90 = 5,076 → 5,08"
+  }
+ ]
+}

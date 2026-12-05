@@ -6,7 +6,7 @@
    C  jede Stufe mit mindestens min_n Familien, keine Landesstufe, Faktoren plausibel
    D  Verbands-Mietspiegel (Gruppe b) nie in der Kalibrierung, gesperrte nur Gemeinde-Gruppen a und c,
       gesperrte in den Gruppen nur, wenn mit_gesperrten
-   E  naeherungFuer: Kreis Herford → Stufe kreis, Biberbach → bund, gesperrte Gemeinde → eigener Faktor,
+   E  naeherungFuer: Kreis Herford → Stufe kreis, Bad Bocklet → bund, gesperrte Gemeinde → eigener Faktor,
       ohne p.regional unverändert
    G  nach außen weder Stadt- noch Herausgebername eines gesperrten Mietspiegels, kein Tabellenwert:
       Ausgabe = Zensus-Modell × Faktor (Gegenprobe gegen die Zellen der gesperrten Datei)
@@ -78,8 +78,9 @@ const her = N.naeherungFuer(p, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70
 wahr('E Kreis Herford: Stufe kreis, Text gekennzeichnet', her.kalibrierung && her.kalibrierung.stufe === 'kreis' && /abgeglichen an \d+ Mietspiegeln aus dem Kreis/.test(her.text || '') && /DealPilot-Mietmodell/.test(her.text_detail || ''), JSON.stringify(her.kalibrierung) + ' ' + her.text);
 const ohne = N.naeherungFuer({ ...p, regional: null }, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70 });
 wahr('E Kreis Herford: Faktor regional statt bund', her.faktor === reg.kreis['05758'].f && ohne.faktor === nae.faktor, her.faktor + ' / ' + ohne.faktor);
-const bib = N.naeherungFuer(p, zeilen, { ags: '09772121', baujahr: 1966, wfl: 100 });
-wahr('E Biberbach (keine Gruppe): bundesweit, Text unverändert', bib.kalibrierung && bib.kalibrierung.stufe === 'bund' && bib.text === 'DealPilot-Näherung' && bib.faktor === nae.faktor);
+/* Runde 5 · 05.12.2026: Biberbach (09772121) liegt seit Sonthofen in einer Region mit 4 Mietspiegeln (Schwaben 097), deshalb Bad Bocklet (Unterfranken, keine Gruppe) */
+const bib = N.naeherungFuer(p, zeilen, { ags: '09672112', baujahr: 1966, wfl: 100 });
+wahr('E Bad Bocklet (keine Gruppe): bundesweit, Text unverändert', bib.kalibrierung && bib.kalibrierung.stufe === 'bund' && bib.text === 'DealPilot-Näherung' && bib.faktor === nae.faktor);
 /* G · gesperrte Gemeinde: eigener Faktor, kein Name, kein Tabellenwert */
 const gAgs = Object.keys(reg.gemeinde || {});
 let gFehl = [];

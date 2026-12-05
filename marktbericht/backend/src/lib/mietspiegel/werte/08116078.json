@@ -1,0 +1,1007 @@
+{
+ "ags": "08116078",
+ "gemeinde": "Leinfelden-Echterdingen",
+ "art": "qualifiziert",
+ "stand": "2026-01-01",
+ "erhebungsstichtag": "2025-06-01",
+ "gueltig_ab": "2026-01-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://a.storyblok.com/f/330605/x/e3fc3147b4/mietspiegelfilderstadt_le-2026.pdf",
+  "dokument": "Qualifizierter Mietspiegel 2026 für Filderstadt und Leinfelden-Echterdingen (Herausgeberinnen Stadt Filderstadt und Stadt Leinfelden-Echterdingen, ALP Institut für Wohnen und Stadtentwicklung)",
+  "seite": "8 (Tabelle 1), 9 (Tabellen 2 und 3), 10–11 (Tabelle 4), 12 (Tabellen 5 und 6), 14 (Anwendungsbeispiel)",
+  "lizenz": "keine Angabe im Dokument (Herausgeberinnen Städte Filderstadt und Leinfelden-Echterdingen), kein Rechtevorbehalt, kein Speicherverbot (Impressum PDF-S. 44 gelesen)",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "regression",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5). Gemeinsamer Mietspiegel beider Städte, Regression (ALP): Basis-Nettokaltmiete je vollem m² 22–160 m² (Tabelle 1, S. 8, aus der Textschicht), Punkte = Prozent auf die Basis (Tabelle 5 Zeile C: Basis × Punktdifferenz / 100), Spanne 85 % / 116 % (Tabelle 6, S. 12). Tabelle 4 am Seitenbild abgelesen. Lage nach Ortsteil (Tabelle 4 „Lage“): ohne Ortsteil Echterdingen/Leinfelden/Musberg/Unteraichen (±0) angenommen. Kleinräumige Wohnlage (Tabelle 2) und Sanitärklasse (Tabelle 3) als Auswahl, ohne Angabe „durchschnittlich“ (±0). Fußbodenbeläge laut Fußnote nur für Wohnungen, die nicht seit 2002 kernsaniert wurden (nicht abgebildet, Bedingung nur Baujahr vor 2010). Wohnfläche auf volle m² gerundet (Tabelle je vollem m²). Gilt nicht für Wohnungen ohne Bad oder ohne vom Vermieter gestellte Heizung (S. 5).",
+ "haus": {
+  "regel": "gilt",
+  "vorlage": "kreis-filder",
+  "beleg": "S. 5 Nr. 1.2 („Dieser Mietspiegel gilt nur für Mietwohnungen und vermietete Häuser …“); S. 13: „Freistehendes Einfamilienhaus, Doppelhaus, Zweifamilienhaus, Reihenhaus“ nur als Merkmal der Spanneneinordnung (nicht qualifizierter Teil)",
+  "hinweis": "Mietspiegel gilt auch für vermietete Häuser; Haustyp kann innerhalb der Spanne berücksichtigt werden (S. 13)"
+ },
+ "regression": {
+  "wfl_runden": 0,
+  "geltung": {
+   "wfl_von": 22,
+   "wfl_bis": 160,
+   "baujahr_bis": 2025
+  },
+  "basis": {
+   "typ": "wfl_tabelle",
+   "werte": [
+    {
+     "von": 22,
+     "bis": 22,
+     "eur_qm": 17.24
+    },
+    {
+     "von": 23,
+     "bis": 23,
+     "eur_qm": 16.79
+    },
+    {
+     "von": 24,
+     "bis": 24,
+     "eur_qm": 16.37
+    },
+    {
+     "von": 25,
+     "bis": 25,
+     "eur_qm": 15.99
+    },
+    {
+     "von": 26,
+     "bis": 26,
+     "eur_qm": 15.65
+    },
+    {
+     "von": 27,
+     "bis": 27,
+     "eur_qm": 15.32
+    },
+    {
+     "von": 28,
+     "bis": 28,
+     "eur_qm": 15.03
+    },
+    {
+     "von": 29,
+     "bis": 29,
+     "eur_qm": 14.76
+    },
+    {
+     "von": 30,
+     "bis": 30,
+     "eur_qm": 14.5
+    },
+    {
+     "von": 31,
+     "bis": 31,
+     "eur_qm": 14.27
+    },
+    {
+     "von": 32,
+     "bis": 32,
+     "eur_qm": 14.05
+    },
+    {
+     "von": 33,
+     "bis": 33,
+     "eur_qm": 13.84
+    },
+    {
+     "von": 34,
+     "bis": 34,
+     "eur_qm": 13.65
+    },
+    {
+     "von": 35,
+     "bis": 35,
+     "eur_qm": 13.48
+    },
+    {
+     "von": 36,
+     "bis": 36,
+     "eur_qm": 13.31
+    },
+    {
+     "von": 37,
+     "bis": 37,
+     "eur_qm": 13.15
+    },
+    {
+     "von": 38,
+     "bis": 38,
+     "eur_qm": 13.01
+    },
+    {
+     "von": 39,
+     "bis": 39,
+     "eur_qm": 12.87
+    },
+    {
+     "von": 40,
+     "bis": 40,
+     "eur_qm": 12.74
+    },
+    {
+     "von": 41,
+     "bis": 41,
+     "eur_qm": 12.62
+    },
+    {
+     "von": 42,
+     "bis": 42,
+     "eur_qm": 12.51
+    },
+    {
+     "von": 43,
+     "bis": 43,
+     "eur_qm": 12.4
+    },
+    {
+     "von": 44,
+     "bis": 44,
+     "eur_qm": 12.3
+    },
+    {
+     "von": 45,
+     "bis": 45,
+     "eur_qm": 12.2
+    },
+    {
+     "von": 46,
+     "bis": 46,
+     "eur_qm": 12.11
+    },
+    {
+     "von": 47,
+     "bis": 47,
+     "eur_qm": 12.03
+    },
+    {
+     "von": 48,
+     "bis": 48,
+     "eur_qm": 11.95
+    },
+    {
+     "von": 49,
+     "bis": 49,
+     "eur_qm": 11.87
+    },
+    {
+     "von": 50,
+     "bis": 50,
+     "eur_qm": 11.8
+    },
+    {
+     "von": 51,
+     "bis": 51,
+     "eur_qm": 11.73
+    },
+    {
+     "von": 52,
+     "bis": 52,
+     "eur_qm": 11.67
+    },
+    {
+     "von": 53,
+     "bis": 53,
+     "eur_qm": 11.61
+    },
+    {
+     "von": 54,
+     "bis": 54,
+     "eur_qm": 11.55
+    },
+    {
+     "von": 55,
+     "bis": 55,
+     "eur_qm": 11.49
+    },
+    {
+     "von": 56,
+     "bis": 56,
+     "eur_qm": 11.44
+    },
+    {
+     "von": 57,
+     "bis": 57,
+     "eur_qm": 11.39
+    },
+    {
+     "von": 58,
+     "bis": 58,
+     "eur_qm": 11.35
+    },
+    {
+     "von": 59,
+     "bis": 59,
+     "eur_qm": 11.3
+    },
+    {
+     "von": 60,
+     "bis": 60,
+     "eur_qm": 11.26
+    },
+    {
+     "von": 61,
+     "bis": 61,
+     "eur_qm": 11.22
+    },
+    {
+     "von": 62,
+     "bis": 62,
+     "eur_qm": 11.19
+    },
+    {
+     "von": 63,
+     "bis": 63,
+     "eur_qm": 11.15
+    },
+    {
+     "von": 64,
+     "bis": 64,
+     "eur_qm": 11.12
+    },
+    {
+     "von": 65,
+     "bis": 65,
+     "eur_qm": 11.09
+    },
+    {
+     "von": 66,
+     "bis": 66,
+     "eur_qm": 11.06
+    },
+    {
+     "von": 67,
+     "bis": 67,
+     "eur_qm": 11.03
+    },
+    {
+     "von": 68,
+     "bis": 68,
+     "eur_qm": 11
+    },
+    {
+     "von": 69,
+     "bis": 69,
+     "eur_qm": 10.98
+    },
+    {
+     "von": 70,
+     "bis": 70,
+     "eur_qm": 10.96
+    },
+    {
+     "von": 71,
+     "bis": 71,
+     "eur_qm": 10.94
+    },
+    {
+     "von": 72,
+     "bis": 72,
+     "eur_qm": 10.92
+    },
+    {
+     "von": 73,
+     "bis": 73,
+     "eur_qm": 10.9
+    },
+    {
+     "von": 74,
+     "bis": 74,
+     "eur_qm": 10.88
+    },
+    {
+     "von": 75,
+     "bis": 75,
+     "eur_qm": 10.86
+    },
+    {
+     "von": 76,
+     "bis": 76,
+     "eur_qm": 10.85
+    },
+    {
+     "von": 77,
+     "bis": 77,
+     "eur_qm": 10.83
+    },
+    {
+     "von": 78,
+     "bis": 78,
+     "eur_qm": 10.82
+    },
+    {
+     "von": 79,
+     "bis": 79,
+     "eur_qm": 10.81
+    },
+    {
+     "von": 80,
+     "bis": 80,
+     "eur_qm": 10.8
+    },
+    {
+     "von": 81,
+     "bis": 81,
+     "eur_qm": 10.79
+    },
+    {
+     "von": 82,
+     "bis": 82,
+     "eur_qm": 10.78
+    },
+    {
+     "von": 83,
+     "bis": 83,
+     "eur_qm": 10.77
+    },
+    {
+     "von": 84,
+     "bis": 84,
+     "eur_qm": 10.77
+    },
+    {
+     "von": 85,
+     "bis": 85,
+     "eur_qm": 10.76
+    },
+    {
+     "von": 86,
+     "bis": 86,
+     "eur_qm": 10.75
+    },
+    {
+     "von": 87,
+     "bis": 87,
+     "eur_qm": 10.75
+    },
+    {
+     "von": 88,
+     "bis": 88,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 89,
+     "bis": 89,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 90,
+     "bis": 90,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 91,
+     "bis": 91,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 92,
+     "bis": 92,
+     "eur_qm": 10.73
+    },
+    {
+     "von": 93,
+     "bis": 93,
+     "eur_qm": 10.73
+    },
+    {
+     "von": 94,
+     "bis": 94,
+     "eur_qm": 10.73
+    },
+    {
+     "von": 95,
+     "bis": 95,
+     "eur_qm": 10.73
+    },
+    {
+     "von": 96,
+     "bis": 96,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 97,
+     "bis": 97,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 98,
+     "bis": 98,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 99,
+     "bis": 99,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 100,
+     "bis": 100,
+     "eur_qm": 10.74
+    },
+    {
+     "von": 101,
+     "bis": 101,
+     "eur_qm": 10.75
+    },
+    {
+     "von": 102,
+     "bis": 102,
+     "eur_qm": 10.75
+    },
+    {
+     "von": 103,
+     "bis": 103,
+     "eur_qm": 10.76
+    },
+    {
+     "von": 104,
+     "bis": 104,
+     "eur_qm": 10.76
+    },
+    {
+     "von": 105,
+     "bis": 105,
+     "eur_qm": 10.77
+    },
+    {
+     "von": 106,
+     "bis": 106,
+     "eur_qm": 10.77
+    },
+    {
+     "von": 107,
+     "bis": 107,
+     "eur_qm": 10.78
+    },
+    {
+     "von": 108,
+     "bis": 108,
+     "eur_qm": 10.79
+    },
+    {
+     "von": 109,
+     "bis": 109,
+     "eur_qm": 10.79
+    },
+    {
+     "von": 110,
+     "bis": 110,
+     "eur_qm": 10.8
+    },
+    {
+     "von": 111,
+     "bis": 111,
+     "eur_qm": 10.81
+    },
+    {
+     "von": 112,
+     "bis": 112,
+     "eur_qm": 10.82
+    },
+    {
+     "von": 113,
+     "bis": 113,
+     "eur_qm": 10.83
+    },
+    {
+     "von": 114,
+     "bis": 114,
+     "eur_qm": 10.83
+    },
+    {
+     "von": 115,
+     "bis": 115,
+     "eur_qm": 10.84
+    },
+    {
+     "von": 116,
+     "bis": 116,
+     "eur_qm": 10.85
+    },
+    {
+     "von": 117,
+     "bis": 117,
+     "eur_qm": 10.86
+    },
+    {
+     "von": 118,
+     "bis": 118,
+     "eur_qm": 10.87
+    },
+    {
+     "von": 119,
+     "bis": 119,
+     "eur_qm": 10.88
+    },
+    {
+     "von": 120,
+     "bis": 120,
+     "eur_qm": 10.89
+    },
+    {
+     "von": 121,
+     "bis": 121,
+     "eur_qm": 10.9
+    },
+    {
+     "von": 122,
+     "bis": 122,
+     "eur_qm": 10.92
+    },
+    {
+     "von": 123,
+     "bis": 123,
+     "eur_qm": 10.93
+    },
+    {
+     "von": 124,
+     "bis": 124,
+     "eur_qm": 10.94
+    },
+    {
+     "von": 125,
+     "bis": 125,
+     "eur_qm": 10.95
+    },
+    {
+     "von": 126,
+     "bis": 126,
+     "eur_qm": 10.96
+    },
+    {
+     "von": 127,
+     "bis": 127,
+     "eur_qm": 10.98
+    },
+    {
+     "von": 128,
+     "bis": 128,
+     "eur_qm": 10.99
+    },
+    {
+     "von": 129,
+     "bis": 129,
+     "eur_qm": 11
+    },
+    {
+     "von": 130,
+     "bis": 130,
+     "eur_qm": 11.02
+    },
+    {
+     "von": 131,
+     "bis": 131,
+     "eur_qm": 11.03
+    },
+    {
+     "von": 132,
+     "bis": 132,
+     "eur_qm": 11.04
+    },
+    {
+     "von": 133,
+     "bis": 133,
+     "eur_qm": 11.06
+    },
+    {
+     "von": 134,
+     "bis": 134,
+     "eur_qm": 11.07
+    },
+    {
+     "von": 135,
+     "bis": 135,
+     "eur_qm": 11.08
+    },
+    {
+     "von": 136,
+     "bis": 136,
+     "eur_qm": 11.1
+    },
+    {
+     "von": 137,
+     "bis": 137,
+     "eur_qm": 11.11
+    },
+    {
+     "von": 138,
+     "bis": 138,
+     "eur_qm": 11.13
+    },
+    {
+     "von": 139,
+     "bis": 139,
+     "eur_qm": 11.14
+    },
+    {
+     "von": 140,
+     "bis": 140,
+     "eur_qm": 11.16
+    },
+    {
+     "von": 141,
+     "bis": 141,
+     "eur_qm": 11.17
+    },
+    {
+     "von": 142,
+     "bis": 142,
+     "eur_qm": 11.19
+    },
+    {
+     "von": 143,
+     "bis": 143,
+     "eur_qm": 11.21
+    },
+    {
+     "von": 144,
+     "bis": 144,
+     "eur_qm": 11.22
+    },
+    {
+     "von": 145,
+     "bis": 145,
+     "eur_qm": 11.24
+    },
+    {
+     "von": 146,
+     "bis": 146,
+     "eur_qm": 11.25
+    },
+    {
+     "von": 147,
+     "bis": 147,
+     "eur_qm": 11.27
+    },
+    {
+     "von": 148,
+     "bis": 148,
+     "eur_qm": 11.29
+    },
+    {
+     "von": 149,
+     "bis": 149,
+     "eur_qm": 11.3
+    },
+    {
+     "von": 150,
+     "bis": 150,
+     "eur_qm": 11.32
+    },
+    {
+     "von": 151,
+     "bis": 151,
+     "eur_qm": 11.34
+    },
+    {
+     "von": 152,
+     "bis": 152,
+     "eur_qm": 11.36
+    },
+    {
+     "von": 153,
+     "bis": 153,
+     "eur_qm": 11.37
+    },
+    {
+     "von": 154,
+     "bis": 154,
+     "eur_qm": 11.39
+    },
+    {
+     "von": 155,
+     "bis": 155,
+     "eur_qm": 11.41
+    },
+    {
+     "von": 156,
+     "bis": 156,
+     "eur_qm": 11.43
+    },
+    {
+     "von": 157,
+     "bis": 157,
+     "eur_qm": 11.44
+    },
+    {
+     "von": 158,
+     "bis": 158,
+     "eur_qm": 11.46
+    },
+    {
+     "von": 159,
+     "bis": 159,
+     "eur_qm": 11.48
+    },
+    {
+     "von": 160,
+     "bis": 160,
+     "eur_qm": 11.5
+    }
+   ],
+   "beleg": "S. 8 Tabelle 1"
+  },
+  "verknuepfung": "summe",
+  "faktoren": [
+   {
+    "merkmal": "baujahr",
+    "label": "Baujahr",
+    "typ": "baujahr_klasse",
+    "art": "pct",
+    "werte": [
+     {
+      "von": null,
+      "bis": 1948,
+      "wert": -16,
+      "label": "bis 1948"
+     },
+     {
+      "von": 1949,
+      "bis": 1977,
+      "wert": -7,
+      "label": "1949 bis 1977"
+     },
+     {
+      "von": 1978,
+      "bis": 1994,
+      "wert": 0,
+      "label": "1978 bis 1994"
+     },
+     {
+      "von": 1995,
+      "bis": 2009,
+      "wert": 4,
+      "label": "1995 bis 2009"
+     },
+     {
+      "von": 2010,
+      "bis": 2015,
+      "wert": 17,
+      "label": "2010 bis 2015"
+     },
+     {
+      "von": 2016,
+      "bis": 2020,
+      "wert": 25,
+      "label": "2016 bis 2020"
+     },
+     {
+      "von": 2021,
+      "bis": 2025,
+      "wert": 32,
+      "label": "2021 bis 2025"
+     }
+    ],
+    "beleg": "S. 10 Tabelle 4 Baujahr (Jahr der Bezugsfertigkeit)"
+   },
+   {
+    "merkmal": "lage",
+    "label": "Lage (Ortsteil)",
+    "typ": "lage",
+    "art": "pct",
+    "werte": {
+     "echterdingen-leinfelden-musberg-unteraichen": 0,
+     "oberaichen-stetten": -4
+    },
+    "aliase": {
+     "echterdingen-leinfelden-musberg-unteraichen": [
+      "echterdingen",
+      "leinfelden",
+      "musberg",
+      "unteraichen"
+     ],
+     "oberaichen-stetten": [
+      "oberaichen",
+      "stetten",
+      "stetten auf den fildern"
+     ]
+    },
+    "standard": "echterdingen-leinfelden-musberg-unteraichen",
+    "standard_label": "Ortsteil Echterdingen, Leinfelden, Musberg oder Unteraichen (±0 Punkte)",
+    "beleg": "S. 10 Tabelle 4 Lage"
+   },
+   {
+    "merkmal": "wohnlage",
+    "label": "Kleinräumige Wohnlagequalität",
+    "typ": "auswahl",
+    "art": "pct",
+    "werte": {
+     "einfach": -2,
+     "durchschnittlich": 0,
+     "gehoben": 2,
+     "sehr_gehoben": 5
+    },
+    "aliase": {
+     "einfach": [
+      "-2",
+      "-1"
+     ],
+     "durchschnittlich": [
+      "0",
+      "mittel",
+      "normal"
+     ],
+     "gehoben": [
+      "1",
+      "gut"
+     ],
+     "sehr_gehoben": [
+      "2",
+      "3",
+      "4",
+      "sehr gut"
+     ]
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte aus dem Adressverzeichnis Abschnitt 4 plus Haupträume), S. 11 Tabelle 4"
+   },
+   {
+    "merkmal": "sanitaer",
+    "label": "Sanitärausstattung",
+    "typ": "auswahl",
+    "art": "pct",
+    "werte": {
+     "einfach": -3,
+     "durchschnittlich": 0,
+     "gehoben": 3
+    },
+    "aliase": {
+     "einfach": [
+      "-1"
+     ],
+     "durchschnittlich": [
+      "0",
+      "1",
+      "mittel",
+      "normal"
+     ],
+     "gehoben": [
+      "2",
+      "3",
+      "4"
+     ]
+    },
+    "beleg": "S. 9 Tabelle 3, S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "ohne_einbaukueche",
+    "label": "Keine komplette Einbauküche (Herd, Spüle, Schränke und Kühlschrank)",
+    "typ": "flag",
+    "art": "pct",
+    "werte": -8,
+    "beleg": "S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug bei weniger als 4 Geschossen",
+    "typ": "flag",
+    "art": "pct",
+    "werte": 7,
+    "beleg": "S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "ohne_balkon",
+    "label": "Kein(e) gut nutzbare(r) Balkon, (Dach-)Terrasse oder Loggia",
+    "typ": "flag",
+    "art": "pct",
+    "werte": -4,
+    "beleg": "S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "garten",
+    "label": "Garten zur alleinigen Nutzung",
+    "typ": "flag",
+    "art": "pct",
+    "werte": 3,
+    "beleg": "S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "rolllaeden_elektrisch",
+    "label": "Rollläden/Fensterläden/Außenjalousien mit elektrischem Antrieb (mindestens Hälfte der Räume)",
+    "typ": "flag",
+    "art": "pct",
+    "werte": 3,
+    "beleg": "S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "kernsaniert",
+    "label": "Wohnung wurde kernsaniert",
+    "typ": "auswahl",
+    "art": "pct",
+    "bedingung": {
+     "baujahr_bis": 2001
+    },
+    "werte": {
+     "2002_2015": 10,
+     "seit_2016": 21
+    },
+    "aliase": {
+     "2002_2015": [
+      "2002 bis 2015"
+     ],
+     "seit_2016": [
+      "seit 2016",
+      "ab 2016"
+     ]
+    },
+    "beleg": "S. 11 Tabelle 4 (nur Baujahre vor 2002)"
+   },
+   {
+    "merkmal": "boden_erneuert",
+    "label": "Fußbodenbeläge in Wohn-/Schlafräumen überwiegend erneuert",
+    "typ": "auswahl",
+    "art": "pct",
+    "bedingung": {
+     "baujahr_bis": 2009
+    },
+    "werte": {
+     "2010_2015": 2,
+     "2016_2020": 4,
+     "seit_2021": 6
+    },
+    "aliase": {
+     "2010_2015": [
+      "2010 bis 2015"
+     ],
+     "2016_2020": [
+      "2016 bis 2020"
+     ],
+     "seit_2021": [
+      "seit 2021",
+      "ab 2021"
+     ]
+    },
+    "beleg": "S. 11 Tabelle 4 (nur Baujahre vor 2010 und nicht seit 2002 kernsaniert)"
+   }
+  ],
+  "spanne": {
+   "unten_pct": -15,
+   "oben_pct": 16
+  },
+  "beleg": "S. 11–12 Tabellen 5 und 6"
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1962,
+    "wfl": 84,
+    "lage": "Stetten",
+    "merkmale": {
+     "ohne_balkon": true,
+     "boden_erneuert": "seit_2021"
+    }
+   },
+   "erwartet": {
+    "unten": 8.33,
+    "mittel": 9.8,
+    "oben": 11.37
+   },
+   "seite": "14",
+   "art": "rechenweg",
+   "anmerkung": "Anwendungsbeispiel S. 14 (Bernhausen, −4) mit dem gleich bewerteten L-E-Ortsteil Stetten (−4)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1985,
+    "wfl": 84,
+    "lage": "Echterdingen"
+   },
+   "erwartet": {
+    "unten": 9.15,
+    "mittel": 10.77,
+    "oben": 12.49
+   },
+   "seite": "8",
+   "art": "tabellenzelle"
+  }
+ ]
+}

@@ -1,0 +1,852 @@
+{
+ "ags": "08426021",
+ "gemeinde": "Biberach an der Riß",
+ "art": "einfach",
+ "stand": "2026-03",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.biberach-riss.de/PDF/Mietspiegel_der_Stadt_Biberach.PDF?ObjSvrID=451&ObjID=258&ObjLa=1&Ext=PDF&WTR=1&_ts=1719552065",
+  "dokument": "Mietspiegel für nicht preisgebundenen Wohnraum in der Stadt Biberach an der Riß, einschließlich Teilorte, Stand März 2026 (einfacher Mietspiegel), gemeinsam erstellt von Stadtverwaltung Biberach – Geschäftsstelle des Gutachterausschusses Biberach-Mitte, Haus & Grundeigentümerverein Biberach und DMB Mieterverein Biberach/Riß",
+  "seite": "7 (Tabelle M² Miete, gedruckt S. 5), 8–9 (Zu- und Abschläge, gedruckt S. 6–7), 6 (Wohnlagen)",
+  "lizenz": "keine Angabe im Dokument, kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5). Tabelle Baujahr × Wohnlage mit Mittelwert und Bandbreite (am Seitenbild geprüft); Baujahresklassen 2008–2013 und 2013–2020 überschneiden sich im Dokument bei 2013 (erste Klasse gilt). Bezugsgröße Normalwohnung 70–80 m², Wohnungsgröße als Zu-/Abschlag (S. 9) immer angewandt; das Dokument setzt für Einfamilien- und Reihenhaus ±0 und für 1-Zimmer-Appartement bis 45 m² +17 % (nicht abgebildet, Zimmerzahl fehlt). Wohnart: ohne Angabe wie Mehrfamilienhaus mit 3 bis 4 Wohnungen (±0). Ausstattungs-Zu-/Abschläge (S. 8) nur teilweise abgebildet (Balkon, Aufzug, Einzelöfen, Nachtspeicher, ohne Isolierverglasung, kein Keller); energetische Sanierung (S. 9) nicht abgebildet. Dokument: Zu-/Abschläge für Ausstattung höchstens drei Baualtersstufen (nicht abgebildet). Ohne Lage mittlere Wohnlage angenommen.",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "wohnart_efh",
+   "dhh": "wohnart_dhh",
+   "rh": "wohnart_rh",
+   "zfh": "wohnart_zfh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh",
+   "zfh"
+  ],
+  "gilt_fuer_herkunft": "dokument",
+  "gilt_fuer_begruendung": "Dokument Tabelle „Wohnart“: Einfamilienhaus, Reiheneckhaus/Doppelhaus, Reihenhaus, Zweifamilienhaus mit eigenem Zuschlag.",
+  "hinweis": "Zuschlag nach Wohnart (Einfamilienhaus +14 %, Reiheneck-/Doppelhaus +10 %, Reihenhaus +7 %, Zweifamilienhaus +3 %)",
+  "beleg": "PDF-S. 9 (gedruckt S. 7) Tabelle „Wohnart“ (gelesen 05.12.2026)"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1962,
+     "label": "bis 1962"
+    },
+    {
+     "von": 1963,
+     "bis": 1971,
+     "label": "1963–1971"
+    },
+    {
+     "von": 1972,
+     "bis": 1977,
+     "label": "1972–1977"
+    },
+    {
+     "von": 1978,
+     "bis": 1983,
+     "label": "1978–1983"
+    },
+    {
+     "von": 1984,
+     "bis": 1989,
+     "label": "1984–1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1995,
+     "label": "1990–1995"
+    },
+    {
+     "von": 1996,
+     "bis": 2001,
+     "label": "1996–2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2007,
+     "label": "2002–2007"
+    },
+    {
+     "von": 2008,
+     "bis": 2013,
+     "label": "2008–2013"
+    },
+    {
+     "von": 2013,
+     "bis": 2020,
+     "label": "2013–2020"
+    },
+    {
+     "von": 2021,
+     "bis": null,
+     "label": "ab 2021"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    },
+    {
+     "schluessel": "beste",
+     "label": "beste Wohnlage",
+     "aliase": [
+      "sehr gut"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "unten": 5.85,
+    "mittel": 6.2,
+    "oben": 6.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "unten": 6.1,
+    "mittel": 6.5,
+    "oben": 6.8,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 6.65,
+    "mittel": 7.05,
+    "oben": 7.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "lage": "beste",
+    "unten": 7.15,
+    "mittel": 7.55,
+    "oben": 7.85,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "unten": 6.1,
+    "mittel": 6.55,
+    "oben": 7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "unten": 6.35,
+    "mittel": 6.7,
+    "oben": 7.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 7,
+    "mittel": 7.3,
+    "oben": 7.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "lage": "beste",
+    "unten": 7.2,
+    "mittel": 7.6,
+    "oben": 7.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "unten": 6.35,
+    "mittel": 6.7,
+    "oben": 7.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "unten": 7.1,
+    "mittel": 7.4,
+    "oben": 7.8,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 7.25,
+    "mittel": 7.65,
+    "oben": 7.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "lage": "beste",
+    "unten": 7.6,
+    "mittel": 7.9,
+    "oben": 8.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "unten": 7.4,
+    "mittel": 7.8,
+    "oben": 8.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "unten": 7.85,
+    "mittel": 8.2,
+    "oben": 8.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 8.45,
+    "mittel": 8.85,
+    "oben": 9.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "lage": "beste",
+    "unten": 9,
+    "mittel": 9.35,
+    "oben": 9.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "unten": 7.8,
+    "mittel": 8.15,
+    "oben": 8.45,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "unten": 8.2,
+    "mittel": 8.5,
+    "oben": 8.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 9,
+    "mittel": 9.65,
+    "oben": 10.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "lage": "beste",
+    "unten": 9.75,
+    "mittel": 10.05,
+    "oben": 10.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "unten": 8.25,
+    "mittel": 8.65,
+    "oben": 9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "unten": 9.05,
+    "mittel": 9.5,
+    "oben": 9.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 9.9,
+    "mittel": 10.4,
+    "oben": 10.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "lage": "beste",
+    "unten": 10.75,
+    "mittel": 11.1,
+    "oben": 11.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "unten": 8.9,
+    "mittel": 9.3,
+    "oben": 9.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "unten": 9.4,
+    "mittel": 9.75,
+    "oben": 10.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "unten": 10.55,
+    "mittel": 11.1,
+    "oben": 11.55,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "lage": "beste",
+    "unten": 11.05,
+    "mittel": 11.35,
+    "oben": 11.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "lage": "einfach",
+    "unten": 9.45,
+    "mittel": 9.85,
+    "oben": 10.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "lage": "mittel",
+    "unten": 10,
+    "mittel": 10.4,
+    "oben": 10.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "lage": "gut",
+    "unten": 10.8,
+    "mittel": 11.35,
+    "oben": 12,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "lage": "beste",
+    "unten": 11.3,
+    "mittel": 11.75,
+    "oben": 12.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "lage": "einfach",
+    "unten": 9.65,
+    "mittel": 10.05,
+    "oben": 10.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "lage": "mittel",
+    "unten": 10.15,
+    "mittel": 10.6,
+    "oben": 10.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "lage": "gut",
+    "unten": 11.05,
+    "mittel": 11.7,
+    "oben": 12.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "lage": "beste",
+    "unten": 11.35,
+    "mittel": 12.1,
+    "oben": 12.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "lage": "einfach",
+    "unten": 10.75,
+    "mittel": 11.1,
+    "oben": 11.45,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "lage": "mittel",
+    "unten": 11.2,
+    "mittel": 11.55,
+    "oben": 11.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "lage": "gut",
+    "unten": 12,
+    "mittel": 12.8,
+    "oben": 13.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "lage": "beste",
+    "unten": 12.25,
+    "mittel": 13,
+    "oben": 13.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "lage": "einfach",
+    "unten": 11.3,
+    "mittel": 11.7,
+    "oben": 12,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "lage": "mittel",
+    "unten": 12.1,
+    "mittel": 12.5,
+    "oben": 13.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "lage": "gut",
+    "unten": 13.05,
+    "mittel": 13.6,
+    "oben": 14.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "lage": "beste",
+    "unten": 13.6,
+    "mittel": 14.2,
+    "oben": 14.55,
+    "seite": "7"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "wohnungsgroesse",
+    "label": "Wohnungsgröße",
+    "art": "pct",
+    "beleg": "PDF-S. 9 (gedruckt S. 7) Wohnungsgröße",
+    "wfl_klassen": [
+     {
+      "von": null,
+      "bis": 50,
+      "bis_inkl": false,
+      "wert": 12
+     },
+     {
+      "von": 50,
+      "bis": 60,
+      "bis_inkl": false,
+      "wert": 7
+     },
+     {
+      "von": 60,
+      "bis": 70,
+      "bis_inkl": false,
+      "wert": 5
+     },
+     {
+      "von": 70,
+      "bis": 80,
+      "wert": 0
+     },
+     {
+      "von": 80,
+      "von_inkl": false,
+      "bis": 90,
+      "wert": -3
+     },
+     {
+      "von": 90,
+      "von_inkl": false,
+      "bis": 100,
+      "wert": -5
+     },
+     {
+      "von": 100,
+      "von_inkl": false,
+      "bis": 120,
+      "wert": -7
+     },
+     {
+      "von": 120,
+      "von_inkl": false,
+      "bis": null,
+      "wert": -10
+     }
+    ]
+   },
+   {
+    "merkmal": "wohnart_efh",
+    "label": "Wohnart Einfamilienhaus",
+    "art": "pct",
+    "wert": 14,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "wohnart_dhh",
+    "label": "Wohnart Reiheneckhaus / Doppelhaus",
+    "art": "pct",
+    "wert": 10,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "wohnart_rh",
+    "label": "Wohnart Reihenhaus",
+    "art": "pct",
+    "wert": 7,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "penthouse",
+    "label": "Wohnart Penthouse-Wohnung",
+    "art": "pct",
+    "wert": 5,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "wohnart_zfh",
+    "label": "Wohnart Zweifamilienhaus",
+    "art": "pct",
+    "wert": 3,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "mfh_5_10",
+    "label": "Mehrfamilienhaus (5 bis 10 Wohnungen)",
+    "art": "pct",
+    "wert": -2,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "wohnblock",
+    "label": "Wohnblock (mehr als 10 Wohnungen)",
+    "art": "pct",
+    "wert": -5,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "nicht_abgeschlossen",
+    "label": "Nicht abgeschlossene Wohnung",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "PDF-S. 9 Wohnart"
+   },
+   {
+    "merkmal": "balkon",
+    "label": "Balkon oder Terrasse (Baujahr bis 1968)",
+    "art": "pct",
+    "wert": 1.5,
+    "bedingung": {
+     "baujahr_bis": 1968
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "balkon",
+    "label": "Balkon oder Terrasse (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": 1.5,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "balkon",
+    "label": "Balkon oder Terrasse (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": 2,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "balkon",
+    "label": "Balkon oder Terrasse (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": 1,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug (Baujahr vor 1962 oder Neubau mit weniger als fünf Vollgeschossen) (Baujahr bis 1968)",
+    "art": "pct",
+    "wert": 3,
+    "bedingung": {
+     "baujahr_bis": 1968
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug (Baujahr vor 1962 oder Neubau mit weniger als fünf Vollgeschossen) (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": 3,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug (Baujahr vor 1962 oder Neubau mit weniger als fünf Vollgeschossen) (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": 3,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug (Baujahr vor 1962 oder Neubau mit weniger als fünf Vollgeschossen) (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": 3,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "einzeloefen",
+    "label": "Einzelöfen (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": -3,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "einzeloefen",
+    "label": "Einzelöfen (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": -6,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "einzeloefen",
+    "label": "Einzelöfen (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": -10,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "nachtspeicher",
+    "label": "Nachtspeicherheizung (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": -2,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "nachtspeicher",
+    "label": "Nachtspeicherheizung (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": -4,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "nachtspeicher",
+    "label": "Nachtspeicherheizung (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": -8,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "label": "Fenster ohne Isolierverglasung (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": -2,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "label": "Fenster ohne Isolierverglasung (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": -5,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "label": "Fenster ohne Isolierverglasung (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": -10,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_keller",
+    "label": "Kein Keller- oder Abstellraum (Baujahr bis 1968)",
+    "art": "pct",
+    "wert": -5,
+    "bedingung": {
+     "baujahr_bis": 1968
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_keller",
+    "label": "Kein Keller- oder Abstellraum (Baujahr 1969–1984)",
+    "art": "pct",
+    "wert": -5,
+    "bedingung": {
+     "baujahr_von": 1969,
+     "baujahr_bis": 1984
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_keller",
+    "label": "Kein Keller- oder Abstellraum (Baujahr 1985–2000)",
+    "art": "pct",
+    "wert": -5,
+    "bedingung": {
+     "baujahr_von": 1985,
+     "baujahr_bis": 2000
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   },
+   {
+    "merkmal": "ohne_keller",
+    "label": "Kein Keller- oder Abstellraum (Baujahr 2001 und später)",
+    "art": "pct",
+    "wert": -7,
+    "bedingung": {
+     "baujahr_von": 2001
+    },
+    "beleg": "PDF-S. 8 (gedruckt S. 6) Grund-/Zusatzausstattung"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1985,
+    "wfl": 75,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 9,
+    "mittel": 9.65,
+    "oben": 10.4
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "Normalgröße 70–80 m², Zuschlag ±0"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 55
+   },
+   "erwartet": {
+    "unten": 6.79,
+    "mittel": 7.17,
+    "oben": 7.6
+   },
+   "seite": "7, 9",
+   "art": "rechenweg",
+   "anmerkung": "mittlere Lage 1963–1971: 6,70 / 6,35–7,10 je × 1,07 (Wohnung 50 bis unter 60 m² +7 %)"
+  }
+ ]
+}

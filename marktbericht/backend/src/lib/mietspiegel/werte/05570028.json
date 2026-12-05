@@ -1,0 +1,180 @@
+{
+ "ags": "05570028",
+ "gemeinde": "Oelde",
+ "art": "einfach",
+ "stand": "2025-01-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2025-01-01",
+ "gueltig_bis": "2026-12-31",
+ "quelle": {
+  "url": "https://oelde.de/de/leben-in-oelde/wohnen/mietspiegel/mietspiegel-fuer-webseite-2025-2027.pdf?cid=2qh7",
+  "dokument": "Mietspiegel 2025/2026 für Altbauwohnungen und freifinanzierte Neubauwohnungen im Stadtgebiet Oelde, Stand 01.01.2025 (Herausgeber: Mieterbund Ostwestfalen-Lippe e.V., Haus und Grund Oelde e.V., Stadt Oelde – Fachdienst Liegenschaften)",
+  "seite": "2 (Tabelle), 3 (Standardwohnung, Ausstattung), 4 (Wohnlagen), 5 (Zu- und Abschläge, Laufzeit)",
+  "lizenz": "keine Angabe im Dokument, kein Rechtevorbehalt, kein Speicherverbot; Mitherausgeberin Stadt Oelde",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Tabelle S. 2: nur Baujahr (acht Gruppen), Standardwohnung in mittlerer Wohnlage, NUR Spannen von–bis; „mittel“ = Mitte der Spanne (DealPilot-Rechnung, kaufmännisch gerundet, Marcels Entscheidung 05.12.2026 „2 ja“). Das Dokument überschneidet die Grenzen („bis 1975“/„1975–1985“, „2006–2011“/„2011–2017“); 1975 und 2011 hier der jeweils älteren Gruppe zugeordnet, Folgegruppe ab 1976 bzw. 2012. Gleiche PDF auch bei Haus und Grund Oelde (https://www.hausundgrund.de/verein/oelde/sites/default/files/downloads/mietspiegel-2025.pdf, Bild-PDF). Einfache/gute Lage bis ∓5 % (S. 4), unvollständige Standardausstattung bis −10 % (S. 3), Zusatzausstattung bis +5/+10 % (S. 3), unter 50 m² bis +25 %, über 90 m² Abschlag bis 25 % auf die Fläche über 90 m² (S. 5), Lette/Sünninghausen bis −10 %, Stromberg bis −5 % (S. 5): alles nicht abgebildet. Gültig bis 31.12.2026 (S. 5); die Stadt Oelde lehnt laut Schreiben vom 27.10.2025 (bei Haus und Grund Oelde veröffentlicht) einen Mietspiegel ab 2027 aus Haushaltsgründen ab.",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "beleg": "S. 2: „Die Werte beziehen sich auf Mietwohnungen in Mehrfamilienhäusern. Der Mietspiegel ist daher auf Mieteinfamilienhäuser, Reihenhäuser und vermietete Einliegerwohnungen nur bedingt anwendbar.“ (gelesen 05.12.2026)",
+  "lesart": "R7 30.11.2026: „nur bedingt anwendbar“ schließt die Anwendung nicht aus → Orientierung"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1975,
+     "label": "bis 1975"
+    },
+    {
+     "von": 1976,
+     "bis": 1985,
+     "label": "1975–1985"
+    },
+    {
+     "von": 1986,
+     "bis": 1995,
+     "label": "1986–1995"
+    },
+    {
+     "von": 1996,
+     "bis": 2005,
+     "label": "1996–2005"
+    },
+    {
+     "von": 2006,
+     "bis": 2011,
+     "label": "2006–2011"
+    },
+    {
+     "von": 2012,
+     "bis": 2017,
+     "label": "2011–2017"
+    },
+    {
+     "von": 2018,
+     "bis": 2022,
+     "label": "2018–2022"
+    },
+    {
+     "von": 2023,
+     "bis": null,
+     "label": "ab 2023"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "unten": 3.36,
+    "mittel": 4.08,
+    "oben": 4.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "unten": 4.8,
+    "mittel": 5.1,
+    "oben": 5.4,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "unten": 4.98,
+    "mittel": 5.73,
+    "oben": 6.48,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "unten": 5.76,
+    "mittel": 6.42,
+    "oben": 7.08,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "unten": 6.67,
+    "mittel": 7.19,
+    "oben": 7.71,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "unten": 7.13,
+    "mittel": 7.88,
+    "oben": 8.63,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "unten": 7.26,
+    "mittel": 8.09,
+    "oben": 8.91,
+    "seite": "2"
+   },
+   {
+    "baujahr": 7,
+    "unten": 8.8,
+    "mittel": 9.08,
+    "oben": 9.35,
+    "seite": "2"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 3.36,
+    "mittel": 4.08,
+    "oben": 4.8
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "bis 1975, Mitte von 3,36 und 4,80 = 4,08 (gerechnet)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2000,
+    "wfl": 75
+   },
+   "erwartet": {
+    "unten": 5.76,
+    "mittel": 6.42,
+    "oben": 7.08
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "1996–2005"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2024,
+    "wfl": 80
+   },
+   "erwartet": {
+    "unten": 8.8,
+    "mittel": 9.08,
+    "oben": 9.35
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2023, Mitte 9,075 → 9,08"
+  }
+ ]
+}
