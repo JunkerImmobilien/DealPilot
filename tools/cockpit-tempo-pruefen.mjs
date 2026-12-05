@@ -36,6 +36,8 @@ const PORT = 9631;
    Oeffnen steht die erste Zahl sofort (Score-Kopf aus dem Zwischenspeicher), dort gilt warmMs fuer das Ganze. */
 const ANSICHT_LAEUFE = Number((process.argv.find((a) => a.startsWith('--laeufe=')) || '--laeufe=2').split('=')[1]);
 const ANSICHT_BASIS = () => path.join(WURZEL, '..', 'ct-ansicht-basis.json');
+/* cockpit-tempo-2 · Zielwerte „Ansicht anpassen“ (Headless Staging, 1440 x 900) */
+const ZIEL_ANSICHT = { dialogMs: 1500, bedienbarMs: 3000, bilderMs: 4000, blockMs: 600, klickMs: { sonst: 300, vorlage: 800, rueckgaengig: 800, zuruecksetzen: 800, 'rueckgaengig-2': 800, 'kennzahl-hinzu': 800, 'kennzahl-weg': 800 } };
 const ZIEL = { anfragen: 8, ersteZahlMs: 2500, fertigMs: 3000, warmMs: 2000 };
 /* Abrufe, die das Cockpit selbst ausloest (dashboard.js). Die uebrigen im Messfenster gehoeren zum Start der App. */
 const COCKPIT = ['/objects', '/objects/voll', '/objects/:id', '/marktbericht/objects/history#sammel', '/marktbericht/objects/history#key', '/tax-records', '/passes', '/user-settings/cockpit_ansicht', '/user-settings/portfolio_analyse'];
@@ -68,6 +70,37 @@ console.log('── A · Code');
   ok('mb /objects/history: keys + neueste=mit_wert per DISTINCT ON, nur dieser Nutzer', /DISTINCT ON \(object_key\) id FROM mb\.object_snapshots WHERE user_id = \$1 AND object_key = ANY\(\$2::text\[\]\) AND market_value IS NOT NULL ORDER BY object_key, created_at DESC, id DESC/.test(a));
   const t = lies('backend/src/routes/taxRecords.js');
   ok('tax-records nur=jahre zaehlt mit derselben Auswahl wie listForUser', /nur === 'jahre'/.test(t) && /countYearsForUser/.test(lies('backend/src/services/taxService.js')));
+}
+
+/* ── A2 · Code „Ansicht anpassen“ (cockpit-tempo-2), mit Gegenprobe am Stand vor dem Paket ── */
+/* Gemessen 05.12.2026 vorher: Klick 8 bis 9,5 s (Prod 17 bis 23 s), Oeffnen 12 s (Prod 32 s) bis bedienbar.
+   Jede Pruefung muss am alten Stand (ALT_STAND) ROT sein, sonst prueft sie nichts. */
+const ALT_STAND = '55e2db321';
+function werkstattBefund(w, gp) {
+  const f = [];
+  const fn = (t, name, ende) => { const i = t.indexOf('function ' + name + '('); return i < 0 ? '' : t.slice(i, t.indexOf(ende, i + 10)); };
+  const sk = fn(w, 'skalierenIn', '\n  }\n');
+  if (!(/\[\]\.map\.call\(/.test(sk) && /data-nh/.test(sk) && /data-bw/.test(sk) && sk.indexOf('.map.call(') < sk.indexOf('style.transform'))) f.push('skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)');
+  const ze = fn(w, 'zeichnen', 'function skalieren');
+  if (!(/if \(!vl\.firstChild\) vl\.innerHTML/.test(ze) && /if \(!sk\.firstChild\) sk\.innerHTML/.test(ze))) f.push('Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung');
+  if (!(/umbauen\(pl, palette\)/.test(ze) && /umbauen\(p\.querySelector\('\.pw-raster'\)/.test(ze) && /_reuseNutz\[rk\] = _reuse\[rk\]/.test(w))) f.push('Palette und Raster haengen gezeichnete Bilder um (umbauen), statt sie neu einzulesen');
+  const ls = fn(w, 'ladeSchritt', 'function naechster');
+  if (!(/naechster\(p\)/.test(ls) && !/k = _warte\[0\]/.test(ls))) f.push('Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle');
+  if (!/closest\('\[data-dp-gp\],\[data-dp-gn\],#dp-pw,#pw-off'\)/.test(gp) || !/function nurWerkstatt/.test(gp)) f.push('Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen');
+  if (!/speichern: function \(mitKz\) \{ if \(mitKz\) kzGeaendert\(\); else \{ ansSpeichern\(\); ansichtAnwenden\(\); \} spaeter\(\); \}/.test(gp)) f.push('nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)');
+  return f;
+}
+console.log('── A2 · Code Ansicht anpassen');
+{
+  const PRUEF = ['skalierenIn misst erst alle Bilder, dann schreibt es (ein Layout statt eines je Bild)', 'Vorlagenleiste und Score-Kopf nur beim Oeffnen gebaut, danach nur Markierung', 'Palette und Raster haengen gezeichnete Bilder um (umbauen), statt sie neu einzulesen', 'Bilder laden nur fuer Sichtbares (naechster), kein Rueckfall auf alle', 'Cockpit-Beobachter uebergeht das Fenster Ansicht anpassen', 'nach einer Aenderung wird das Cockpit einmal entprellt nachgezeichnet (eingeschaltete Module erscheinen)'];
+  const jetzt = werkstattBefund(lies('frontend/js/pf-werkstatt.js'), lies('frontend/js/grafiken-portfolio.js'));
+  PRUEF.forEach((t) => ok(t, !jetzt.includes(t)));
+  let altW = '', altG = '';
+  try { altW = execSync(`git -C "${WURZEL}" show ${ALT_STAND}:frontend/js/pf-werkstatt.js`, { encoding: 'utf8', maxBuffer: 1e8 }); altG = execSync(`git -C "${WURZEL}" show ${ALT_STAND}:frontend/js/grafiken-portfolio.js`, { encoding: 'utf8', maxBuffer: 1e8 }); } catch (e) {}
+  const alt = altW ? werkstattBefund(altW, altG) : [];
+  ok(`Gegenprobe: am Stand ${ALT_STAND} (vor dem Paket) ist jede dieser Pruefungen rot (${alt.length}/${PRUEF.length})`, alt.length === PRUEF.length, PRUEF.filter((t) => !alt.includes(t)));
+  const bu = lies('frontend/index.html');
+  ok('Buster pf-werkstatt.js und grafiken-portfolio.js neu (nicht v4995a / v5000b)', !/pf-werkstatt\.js\?v=v4995a/.test(bu) && !/grafiken-portfolio\.js\?v=v5000b/.test(bu));
 }
 
 /* ── B · Container ────────────────────────────────────────────────────── */
@@ -215,8 +248,40 @@ if (arg('browser') || arg('ansicht')) {
     pr.nodes.forEach((nd) => { const f = nd.callFrame; const key = (f.functionName || '(anonym)') + ' ' + (f.url || '').replace(/^.*\/js\//, '').replace(/\?.*/, '') + ':' + (f.lineNumber + 1); dt[key] = (dt[key] || 0) + (self[nd.id] || 0) / 1000; });
     console.log('     Profil ' + titel + ' (Selbstzeit ms): ' + Object.entries(dt).filter(([k2]) => !/^\((idle|program|garbage collector)\)/.test(k2)).sort((a2, b2) => b2[1] - a2[1]).slice(0, 16).map(([k2, v]) => k2 + ' ' + Math.round(v)).join(' | '));
     console.log('     davon (program)/(garbage collector): ' + Object.entries(dt).filter(([k2]) => /^\((program|garbage collector)\)/.test(k2)).map(([k2, v]) => k2.split(' ')[0] + ' ' + Math.round(v)).join(', '));
+    /* Browser-Funktionen (Layout lesen, Selektoren) dem Aufrufer zuordnen */
+    const eltern = {}; pr.nodes.forEach((nd) => (nd.children || []).forEach((c) => { eltern[c] = nd; }));
+    const auf = {};
+    pr.nodes.forEach((nd) => { const f = nd.callFrame; if (f.url || !/^(getBoundingClientRect|getClientRects|querySelectorAll|offsetHeight|scrollHeight|clientWidth|getComputedStyle)$/.test(f.functionName)) return;
+      const e = eltern[nd.id]; const ef = e ? e.callFrame : {}; const key = f.functionName + ' <- ' + (ef.functionName || '(anonym)') + ' ' + (ef.url || '').replace(/^.*\/js\//, '').replace(/\?.*/, '') + ':' + ((ef.lineNumber || 0) + 1);
+      auf[key] = (auf[key] || 0) + (self[nd.id] || 0) / 1000; });
+    console.log('     Aufrufer: ' + Object.entries(auf).sort((a2, b2) => b2[1] - a2[1]).slice(0, 12).map(([k2, v]) => k2 + ' ' + Math.round(v)).join(' | '));
   }
-  function ansichtBewerten(kz, laeufe) { /* Zielwerte folgen nach der Messung vorher */ }
+  function ansichtBewerten(kz, laeufe) {
+    /* Zielwerte: der bessere von zwei Laeufen (der Rechner teilt die CPU mit anderen Sitzungen). Vorher gemessen:
+       Dialog 0,5 s, bedienbar 11,6 bis 12,7 s, Klick 8 bis 9,5 s, Handy/Bildschirm 0,4 bis 0,8 s. */
+    const best = (f) => Math.min(...laeufe.map(f).filter((x) => x != null && x >= 0));
+    const o = (f) => best((r) => f(r.oeffnen));
+    ok(`${kz}: Fenster steht < ${ZIEL_ANSICHT.dialogMs} ms (${laeufe.map((r) => r.oeffnen.dialog).join(' / ')})`, o((x) => x.dialog) < ZIEL_ANSICHT.dialogMs);
+    ok(`${kz}: bedienbar (jeder Klick antwortet < 100 ms) nach < ${ZIEL_ANSICHT.bedienbarMs} ms (${laeufe.map((r) => r.oeffnen.bedienbar).join(' / ')}, vorher 11.564 bis 12.698)`, o((x) => x.bedienbar) < ZIEL_ANSICHT.bedienbarMs);
+    ok(`${kz}: sichtbare Bilder da < ${ZIEL_ANSICHT.bilderMs} ms (${laeufe.map((r) => r.oeffnen.bilder).join(' / ')})`, o((x) => x.bilder) < ZIEL_ANSICHT.bilderMs);
+    const namen = laeufe[0].aktionen.map((x) => x.a);
+    namen.forEach((a) => {
+      const je = laeufe.map((r) => r.aktionen.find((x) => x.a === a)).filter(Boolean);
+      if (je.some((x) => x.fehler)) { ok(`${kz}: Aktion ${a} lief`, false, je.map((x) => x.fehler)); return; }
+      const ziel = ZIEL_ANSICHT.klickMs[a] || ZIEL_ANSICHT.klickMs.sonst;
+      ok(`${kz}: ${a}: Klick < ${ziel} ms, laengste Blockade < ${ZIEL_ANSICHT.blockMs} ms (Klick ${je.map((x) => x.sync).join(' / ')}, Blockade ${je.map((x) => x.ltMax).join(' / ')})`,
+        Math.min(...je.map((x) => x.sync)) < ziel && Math.min(...je.map((x) => x.ltMax)) < ZIEL_ANSICHT.blockMs);
+    });
+    /* Speichern: hoechstens ein Versuch je Aenderung (entprellt), keiner beim Ansehen. Lauf 1 zaehlt (die Huelle steht ab Lauf 1). */
+    const L1 = laeufe[0].aktionen, ansehen = ['vorschau-gross', 'palette-blaettern', 'palette-oben', 'handy', 'bildschirm', 'fertig'];
+    ok(`${kz}: Speichern hoechstens einmal je Aenderung, nie beim Ansehen`, L1.every((x) => ansehen.includes(x.a) ? x.put === 0 : x.put <= 1), L1.map((x) => x.a + ':' + x.put).join(' '));
+    /* Ergebnis gleich: Stand nach jeder Aktion wie mit dem alten Code (Basis aus der Messung vorher, --basis-schreiben) */
+    if (fs.existsSync(ANSICHT_BASIS())) {
+      const basis = JSON.parse(fs.readFileSync(ANSICHT_BASIS(), 'utf8')), jetzt = laeufe[0].staende;
+      const vgl = basis.map((b) => { const j = jetzt.find((x) => x.a === b.a); return { a: b.a, gleich: !!j && j.s === b.s }; });
+      ok(`${kz}: Ansicht-Stand nach jeder Aktion gleich wie vorher (${vgl.filter((x) => x.gleich).length}/${vgl.length})`, vgl.every((x) => x.gleich), vgl.filter((x) => !x.gleich).map((x) => x.a));
+    } else console.log('     (keine Basis ' + ANSICHT_BASIS() + ', Vergleich alt/neu uebersprungen)');
+  }
   try {
     if (arg('browser')) for (const k of K) {
       const kz = String(k.id).slice(0, 8);
