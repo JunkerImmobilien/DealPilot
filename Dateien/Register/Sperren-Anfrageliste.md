@@ -1,13 +1,13 @@
 # Sperren — Anfrageliste an die Gutachterausschüsse
 
-Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
+Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
 
 ## Zusammenfassung
 
 | | |
 |---|---:|
 | Ausschüsse mit Sperren | 397 |
-| Sperren | 12379 |
+| Sperren | 12332 |
 | davon Ausschüsse mit belegter E-Mail der Geschäftsstelle | 368 |
 | nur E-Mail der oberen Stelle | 1 |
 | nur Kontaktformular | 2 |
@@ -19,11 +19,11 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 |---|---:|
 | kostenpflichtig | 3597 |
 | auf Anfrage | 3331 |
-| ohne Angabe | 2272 |
+| ohne Angabe | 2270 |
 | nicht abgeleitet | 978 |
 | genehmigungspflichtig | 959 |
 | nicht veröffentlicht | 425 |
-| frei, aber nicht verwertbar | 325 |
+| frei, aber nicht verwertbar | 280 |
 | kostenfrei, aber nicht verwertbar | 278 |
 | nur nichtkommerziell | 200 |
 | auf Anfrage (kostenfrei) | 10 |
@@ -33,7 +33,7 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 
 | Land | Ausschüsse | Sperren | mit E-Mail |
 |---|---:|---:|---:|
-| BB | 17 | 264 | 17 |
+| BB | 17 | 222 | 17 |
 | BE | 1 | 14 | 1 |
 | BW | 111 | 8720 | 98 |
 | BY | 96 | 1165 | 96 |
@@ -41,12 +41,12 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | HE | 19 | 320 | 19 |
 | HH | 1 | 7 | 1 |
 | MV | 9 | 107 | 9 |
-| NI | 10 | 383 | 0 |
+| NI | 10 | 380 | 0 |
 | NW | 72 | 250 | 68 |
 | RP | 13 | 479 | 12 |
 | SH | 15 | 159 | 15 |
 | SL | 7 | 109 | 7 |
-| SN | 13 | 109 | 13 |
+| SN | 13 | 107 | 13 |
 | ST | 1 | 81 | 1 |
 | TH | 10 | 184 | 9 |
 
@@ -55,7 +55,6 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Ausschuss | Sperren | Kennzahlen | Grund | Preis | Jg. | E-Mail | Link |
 |---|---:|---|---|---|---|---|---|
 | Oberer Gutachterausschuss für Grundstückswerte im Land Brandenburg | 108 | Vergleichsfaktor (§ 20) 94, Liegenschaftszinssatz 14 | genehmigungspflichtig 108 |  | 2025 | Oberer.Gutachterausschuss@geobasis-bb.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/LIZI_2025_OGA.pdf) |
-| Gutachterausschuss für Grundstückswerte im Landkreis Havelland | 44 | Vergleichsfaktor (§ 20) 42, UK WGFZ 1, Sachwertfaktor 1 | frei, aber nicht verwertbar 42, ohne Angabe 1, nicht abgeleitet 1 |  | 2025 | gaa@havelland.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_HVL.pdf) |
 | Gutachterausschuss für Grundstückswerte im Landkreis Oberhavel | 19 | Vergleichsfaktor (§ 20) 9, UK WGFZ 8, UK Grundstücksgröße 1, Sachwertfaktor 1 | nicht abgeleitet 10, ohne Angabe 9 |  | 2025 | gutachterausschuss@oberhavel.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_OHV.pdf) |
 | Gutachterausschuss für Grundstückswerte im Landkreis Märkisch-Oderland | 12 | Vergleichsfaktor (§ 20) 7, Liegenschaftszinssatz 3, UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 8, ohne Angabe 4 |  | 2025 | geschaeftsstelle-gaa@landkreismol.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_MOL.pdf) |
 | Gutachterausschuss für Grundstückswerte im Landkreis Oder-Spree und in der Stadt Frankfurt (Oder) | 12 | Vergleichsfaktor (§ 20) 5, Liegenschaftszinssatz 2, UK WGFZ 2, Sachwertfaktor 2, UK Grundstücksgröße 1 | nicht abgeleitet 7, ohne Angabe 5 |  | 2025 | gaa-los-ff@landkreis-oder-spree.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_LOS_FF.pdf) |
@@ -70,6 +69,7 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gutachterausschuss für Grundstückswerte in der Stadt Brandenburg an der Havel | 4 | Vergleichsfaktor (§ 20) 1, UK Grundstücksgröße 1, UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2, ohne Angabe 2 |  | 2025 | gutachterausschuss@stadt-brandenburg.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_BRB.pdf) |
 | Gutachterausschuss für Grundstückswerte im Landkreis Barnim | 3 | Vergleichsfaktor (§ 20) 1, UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2, ohne Angabe 1 |  | 2025 | gutachterausschuss@kvbarnim.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_BAR.pdf) |
 | Gutachterausschuss für Grundstückswerte in der Stadt Cottbus/Chóśebuz | 3 | UK WGFZ 1, Sachwertfaktor 1, Vergleichsfaktor (§ 20) 1 | nicht abgeleitet 2, ohne Angabe 1 |  | 2025 | gutachterausschuss@cottbus.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_CB.pdf) |
+| Gutachterausschuss für Grundstückswerte im Landkreis Havelland | 2 | UK WGFZ 1, Sachwertfaktor 1 | ohne Angabe 1, nicht abgeleitet 1 |  | 2025 | gaa@havelland.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_HVL.pdf) |
 | Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Potsdam | 2 | UK WGFZ 1, Sachwertfaktor 1 | ohne Angabe 1, nicht abgeleitet 1 |  | 2025 | Gutachterausschuss@Rathaus.Potsdam.de | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/GMB_P.pdf) |
 
 ## BE
@@ -352,7 +352,7 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 |---|---:|---|---|---|---|---|---|
 | Gutachterausschuss für Grundstückswerte Aurich | 120 | Liegenschaftszinssatz 56, Vergleichsfaktor (§ 20) 52, Sachwertfaktor 12 | frei, aber nicht verwertbar 64, nicht abgeleitet 56 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224463) |
 | Gutachterausschuss für Grundstückswerte Northeim | 113 | Vergleichsfaktor (§ 20) 88, UK Grundstücksgröße 11, Liegenschaftszinssatz 10, UK WGFZ 4 | frei, aber nicht verwertbar 92, nicht abgeleitet 17, ohne Angabe 4 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224467) |
-| Gutachterausschuss für Grundstückswerte Lüneburg | 70 | Vergleichsfaktor (§ 20) 40, UK WGFZ 19, Sachwertfaktor 8, Liegenschaftszinssatz 2, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 49, ohne Angabe 19, nicht abgeleitet 2 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224466) |
+| Gutachterausschuss für Grundstückswerte Lüneburg | 67 | Vergleichsfaktor (§ 20) 37, UK WGFZ 19, Sachwertfaktor 8, Liegenschaftszinssatz 2, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 46, ohne Angabe 19, nicht abgeleitet 2 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224466) |
 | Gutachterausschuss für Grundstückswerte Braunschweig-Wolfsburg | 29 | Vergleichsfaktor (§ 20) 19, UK Grundstücksgröße 7, UK WGFZ 3 | frei, aber nicht verwertbar 19, nicht veröffentlicht 7, ohne Angabe 3 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_vg_etw_bsce/Dashboard) |
 | Gutachterausschuss für Grundstückswerte Hameln-Hannover | 29 | UK WGFZ 16, UK Grundstücksgröße 7, Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3 | ohne Angabe 16, nicht abgeleitet 6, frei, aber nicht verwertbar 4, nicht veröffentlicht 3 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224465) |
 | Gutachterausschuss für Grundstückswerte Oldenburg-Cloppenburg | 7 | UK Grundstücksgröße 6, Sachwertfaktor 1 | frei, aber nicht verwertbar 5, nicht veröffentlicht 2 |  | 2026 | – | [Quelle](https://immobilienmarkt.niedersachsen.de) |
@@ -503,8 +503,8 @@ Stand 2026-11-26 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gutachterausschuss für Grundstückswerte im Landkreis Zwickau | 9 | Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 1, UK Grundstücksgröße 1, UK WGFZ 1 | kostenpflichtig 8, ohne Angabe 1 | Vollversion 140,00 €; Verwertung zusätzlich erlaubnispflichtig | 2026 | gaa@landkreis-zwickau.de | [Quelle](https://www.landkreis-zwickau.de/detail?type=BHW&id=152) |
 | Gutachterausschuss für Grundstückswerte im Vogtlandkreis | 9 | Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 1, UK Grundstücksgröße 1, UK WGFZ 1 | genehmigungspflichtig 5, nicht abgeleitet 3, ohne Angabe 1 | Bericht kostenfrei; Verwertung nur mit Erlaubnis des Herausgebers | 2026 | gutachterausschuss@vogtlandkreis.de | [Quelle](https://www.vogtlandkreis.de/media/custom/3434_6169_1.PDF) |
 | Gutachterausschuss für Grundstückswerte in der Stadt Chemnitz | 9 | Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 1, UK Grundstücksgröße 1, UK WGFZ 1 | kostenpflichtig 8, ohne Angabe 1 | 65,00 € (PDF oder Druck); die Verwertung ist zusätzlich erlaubnispflichtig | 2026 | gutachterausschuss@stadt-chemnitz.de | [Quelle](https://www.chemnitz.de/de/leben-in-chemnitz/lebenssituationen/bauen-und-wohnen/bodenrichtwerte) |
-| Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Dresden | 5 | Vergleichsfaktor (§ 20) 3, UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 3, kostenpflichtig 1, ohne Angabe 1 |  | 2026 | grundstueckswertermittlung@dresden.de | [Quelle](https://www.dresden.de/media/pdf/vermessung/2026-Grundstuecksmarktbericht.pdf#page=71) |
-| Gutachterausschuss für Grundstückswerte in der Stadt Leipzig | 5 | Vergleichsfaktor (§ 20) 3, UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 3, kostenpflichtig 1, ohne Angabe 1 |  | 2026 | gutachterausschuss@leipzig.de | [Quelle](https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.6_Dez6_Stadtentwicklung_Bau/62_Amt_fuer_Geoinformationen_und_Bodenordnung/Gutachterausschuss/Marktbericht_Leipzig_2026.pdf) |
+| Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Dresden | 4 | Vergleichsfaktor (§ 20) 3, Sachwertfaktor 1 | nicht abgeleitet 3, kostenpflichtig 1 |  | 2026 | grundstueckswertermittlung@dresden.de | [Quelle](https://www.dresden.de/media/pdf/vermessung/2026-Grundstuecksmarktbericht.pdf#page=71) |
+| Gutachterausschuss für Grundstückswerte in der Stadt Leipzig | 4 | Vergleichsfaktor (§ 20) 3, Sachwertfaktor 1 | nicht abgeleitet 3, kostenpflichtig 1 |  | 2026 | gutachterausschuss@leipzig.de | [Quelle](https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.6_Dez6_Stadtentwicklung_Bau/62_Amt_fuer_Geoinformationen_und_Bodenordnung/Gutachterausschuss/Marktbericht_Leipzig_2026.pdf) |
 
 ## ST
 
