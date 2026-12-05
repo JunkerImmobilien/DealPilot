@@ -314,6 +314,7 @@
     offen = true;
     fenster.classList.toggle('ohne-fab', !istAn() || schmal());
     knopf();
+    var hw = el('dp-aus-hinweis'); if (hw) hw.classList.remove('an');   /* der Hinweis läge sonst über dem Fuß des Fensters */
     fenster.classList.add('an'); fab.classList.add('auf'); fab.setAttribute('aria-expanded', 'true');
     document.body.classList.add('dp-blase-offen');
   }
