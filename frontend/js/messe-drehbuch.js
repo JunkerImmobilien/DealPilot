@@ -10798,8 +10798,12 @@
         await zeige(function () { return pdReiter('uebergeben'); }, 6);
         await b2oZeile(s, 'Übergeben', 'Im Partner-Cockpit gibt es dafür den Reiter <b>Übergeben</b>.');
         var ob = function () { var e = q('#rp-ub-obj'); return e && (e.closest('.rp-panel') || e); };
-        await zeige(function () { var e = q('#rp-ub-obj'); return e; }, 8);
-        var o = q('#rp-ub-obj'), t = o && o.options[o.selectedIndex] ? o.options[o.selectedIndex].textContent : '';
+        /* vp2-1205 · seit v3830 F (19.11.2026) ist #rp-ub-obj ein verstecktes Feld, gewählt wird in der Liste
+           #rp-ub-objliste (Suche, Radio je Objekt). Prüflauf 05.12.: o.options warf, der Lauf brach in Szene 2 ab. */
+        await zeige(function () { var l = q('#rp-ub-objliste'); if (l && l.offsetWidth) return l.closest('.rp-panel') ? l : l; var e = q('#rp-ub-obj'); return e && e.offsetWidth ? e : null; }, 8);
+        var o = q('#rp-ub-obj'), t = '';
+        if (o && o.options) t = o.options[o.selectedIndex] ? o.options[o.selectedIndex].textContent : '';
+        else { var rw = q('#rp-ub-objliste input[name="rp-ub-objwahl"]:checked'), lb = rw && (rw.closest('label') || rw.parentElement); var lbb = lb && lb.querySelector('b,strong'); t = lbb ? pdText(lbb) : (lb ? pdText(lb).replace(/\s+\d{4}-\d{3,}.*$/, '') : ''); }
         await b2oZeile(s, 'Welches Objekt', 'Vorgewählt ist das geöffnete Objekt' + (t ? ': <b>' + t.replace(/\s*\(gerade geöffnet\)/, '') + '</b>' : '') + '. Jedes eigene Objekt geht.');
       },
       async function (s) {   /* 3 · Adresse, Name, Satz */
