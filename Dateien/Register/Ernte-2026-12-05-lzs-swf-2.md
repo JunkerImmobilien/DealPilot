@@ -79,6 +79,6 @@ Messung über `leseSaatdateien()` je `gaa_name`, LZS und SWF getrennt.
 - `node tools/saat-pruefen.mjs marktbericht/backend/src/lib/register/lzs-nw-unna-2026.json` → RC 0
 - `node tools/saat-pruefen.mjs --basislinie` → RC 0 (nichts über dem Deckel, 166 Dateien)
 - `node tools/wertermittlung-pruefen.mjs` → RC 0
-- `node tools/messe-schleife-daten.mjs` → siehe Commit
-- `node tools/sperren-anfrageliste.mjs` → siehe Commit
+- `node tools/messe-schleife-daten.mjs` → RC 0: 166 Dateien, 18.525 Sätze, 6.189 Werte (LZS 2.524, SWF 847, UK 297)
+- `node tools/sperren-anfrageliste.mjs` → RC 0, 12.336 Sperren, 397 Ausschüsse, 368 mit E-Mail (unverändert), Kontaktdatei sauber
 - LZS-Näherung nicht neu abgeleitet: 8 Sätze, Kopien bestehender Kreiswerte, keine starke Änderung.
