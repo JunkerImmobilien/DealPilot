@@ -200,9 +200,11 @@
   function miniBox(k, cls, maxH) {
     if (_klein && (cls === 'pw-live' || cls === 'pw-pmini')) return '<div class="pw-leer ' + cls + '-leer">' + piktogramm(k) + '</div>';   /* Handy: nur die Vorlagen zeichnen, der Rest bremst die Bedienung */
     if (!billig(k)) { warte(k); return '<div class="pw-leer pw-wartet ' + cls + '-leer" data-mk="' + k + '" data-cls="' + cls + '" data-mh="' + maxH + '">' + piktogramm(k) + '</div>'; }
+    var rk = k + '|' + cls;
+    if (_reuse && _reuse[rk]) { _reuseNutz[rk] = _reuse[rk]; delete _reuse[rk]; return '<i class="pw-ph" data-ph="' + esc(rk) + '"></i>'; }   /* cockpit-tempo-2 */
     var m = miniHtml(k);
     if (!m) return '<div class="pw-leer ' + cls + '-leer">' + piktogramm(k) + '</div>';
-    return '<div class="pw-mini ' + cls + '" data-maxh="' + maxH + '" aria-hidden="true" inert><div class="pw-mini-in" data-ew="' + m.w + '" style="width:' + m.w + 'px">' + huelle(m.h) + '</div></div>';
+    return '<div class="pw-mini ' + cls + '" data-mk="' + esc(rk) + '" data-maxh="' + maxH + '" aria-hidden="true" inert><div class="pw-mini-in" data-ew="' + m.w + '" style="width:' + m.w + 'px">' + huelle(m.h) + '</div></div>';
   }
   /* Score-Kopf so, wie er im Cockpit steht (echte Werte), sonst gekennzeichnete Beispielwerte */
   /* v4985 · Der Klon verliert die ID (keine doppelten IDs), und damit fielen die kompakten Regeln von
@@ -251,22 +253,19 @@
     return _vmini[v.k];
   }
   var _warte = [], _wLauf = 0, _wGen = 0;
-  function warte(k) { if (_warte.indexOf(k) < 0) _warte.push(k); if (!_wLauf) { _wLauf = 1; var g = _wGen; setTimeout(function () { ladeSchritt(g); }, 30); } }
+  function warte(k) { if (k && _warte.indexOf(k) < 0) _warte.push(k); anstossen(); }
+  function anstossen() { if (!_wLauf) { _wLauf = 1; var g = _wGen; setTimeout(function () { ladeSchritt(g); }, 30); } }
   function sichtbar(el, box) { var r = el.getBoundingClientRect(), b = box.getBoundingClientRect(); return r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right; }
   function ladeSchritt(g) {
     var p = document.getElementById('dp-pw');
     if (g !== _wGen || !p) { _wLauf = 0; return; }
     _warte = _warte.filter(function (k) { return !Object.prototype.hasOwnProperty.call(_mini, k); });
-    if (!_warte.length) { _wLauf = 0; vorlagenNach(p); return; }
-    /* Vorrang: was gerade im Arbeitsbereich oder in der Palette zu sehen ist */
-    var k = null;
-    [p.querySelector('.pw-ab'), p.querySelector('.pw-pliste')].some(function (box) {
-      if (!box) return false;
-      var e = [].filter.call(box.querySelectorAll('.pw-wartet[data-mk]'), function (x) { return sichtbar(x, box); })[0];
-      if (e) k = e.getAttribute('data-mk'); return !!k;
-    });
-    if (!k || _warte.indexOf(k) < 0) k = _warte[0];
-    _warte.splice(_warte.indexOf(k), 1);
+    /* cockpit-tempo-2 · Nur was gerade zu sehen ist (Arbeitsbereich, große Vorschau, Palette, Vorlagenleiste). Ein Bild
+       kostet gemessen 0,2 bis 0,5 s, alle 49 blockierten das Fenster nach dem Öffnen 12 s (Prod 32 s). Der Rest kommt
+       beim Blättern (Scroll stößt an). */
+    var k = naechster(p);
+    if (!k) { _wLauf = 0; vorlagenNach(p); return; }
+    var wi = _warte.indexOf(k); if (wi >= 0) _warte.splice(wi, 1);
     miniHtml(k);
     [].slice.call(p.querySelectorAll('.pw-wartet[data-mk="' + k + '"]')).forEach(function (x) {
       var t = document.createElement('div'); t.innerHTML = miniBox(k, x.getAttribute('data-cls'), Number(x.getAttribute('data-mh')));
@@ -274,6 +273,22 @@
     });
     vorlagenNach(p);
     setTimeout(function () { ladeSchritt(g); }, 16);
+  }
+  function naechster(p) {
+    var pop = p.querySelector('#pw-pop'), k = null;
+    [pop && !pop.hidden ? pop : null, p.querySelector('.pw-ab'), p.querySelector('.pw-pliste'), p.querySelector('.pw-vlw')].some(function (box) {
+      if (!box || !box.getClientRects().length) return false;
+      var e = [].filter.call(box.querySelectorAll('.pw-wartet[data-mk]'), function (x) { return sichtbar(x, box); })[0];
+      if (e) { k = e.getAttribute('data-mk'); return true; }
+      [].some.call(box.querySelectorAll('.pw-vwartet'), function (x) {
+        if (!sichtbar(x, box)) return false;
+        var v = API.vorlagen.filter(function (y) { return y.k === x.getAttribute('data-vk'); })[0]; if (!v) return false;
+        var f = v.m.slice(0, 5).filter(function (y) { return !Object.prototype.hasOwnProperty.call(_mini, y[0]); })[0];
+        if (f) k = f[0]; return !!k;
+      });
+      return !!k;
+    });
+    return k;
   }
   function vorlagenNach(p) {
     [].slice.call(p.querySelectorAll('.pw-vwartet')).forEach(function (x) {
@@ -338,15 +353,21 @@
     _klein = window.innerWidth <= 768;   /* Umbruch wie das Einstellungen-Fenster */ p.classList.toggle('pw-klein', _klein);
     var A = API.stand();
     var fok = document.activeElement && p.contains(document.activeElement) ? [document.activeElement.getAttribute('data-pw') || 'blk', document.activeElement.getAttribute('data-k')] : null;
-    p.querySelector('.pw-vl').innerHTML = API.vorlagen.map(function (v) {
+    /* cockpit-tempo-2 · Gemessen 05.12.2026: jeder Klick baute das ganze Fenster neu (15.000 Knoten, 49 Bilder) und maß
+       jedes Bild einzeln aus, 8 bis 9 s je Klick (Prod 17 bis 23 s). Jetzt: Vorlagenleiste und Score-Kopf stehen nach dem
+       Öffnen und schalten nur die Markierung um, gezeichnete Bilder werden in den neuen Aufbau umgehängt statt neu
+       eingelesen, und skalierenIn misst alle Bilder in einem Durchgang. */
+    var vl = p.querySelector('.pw-vl');
+    if (!vl.firstChild) vl.innerHTML = API.vorlagen.map(function (v) {
       return '<button type="button" class="pw-v' + (A.vorlage === v.k ? ' an' : '') + '" data-pw="vorlage" data-k="' + v.k + '" aria-pressed="' + (A.vorlage === v.k) + '" title="' + esc(v.u) + '">' + vorlageMini(v) + '<b>' + esc(v.t) + '</b></button>';
     }).join('');
+    else [].forEach.call(vl.querySelectorAll('.pw-v'), function (b) { var an = A.vorlage === b.getAttribute('data-k'); b.classList.toggle('an', an); b.setAttribute('aria-pressed', String(an)); });
     var pl = p.querySelector('.pw-pliste'), st = pl.scrollTop;
-    pl.innerHTML = palette(); pl.scrollTop = st;
+    umbauen(pl, palette); pl.scrollTop = st;
     p.querySelector('.pw-ptabs').innerHTML = reiterHtml(); reiterAktiv();
     if (_klein) schublade(p.classList.contains('pw-lade-auf'));
-    var s = scoreHtml();
-    p.querySelector('.pw-score').innerHTML = '<div class="pw-mini pw-scorebild" data-maxh="320" aria-hidden="true" inert><div class="pw-mini-in" data-ew="' + s.w + '" style="width:' + s.w + 'px">' + huelle(s.h) + '</div></div>'
+    var s = scoreHtml(), sk = p.querySelector('.pw-score');
+    if (!sk.firstChild) sk.innerHTML = '<div class="pw-mini pw-scorebild" data-maxh="320" aria-hidden="true" inert><div class="pw-mini-in" data-ew="' + s.w + '" style="width:' + s.w + 'px">' + huelle(s.h) + '</div></div>'
       + '<span class="pw-fest" title="Der Score-Kopf steht immer oben">fest' + (s.echt ? '' : ' · Beispielwerte') + '</span>';
     var K = kzAktiv();
     /* v4890 · Kennzahlen erscheinen so, wie sie oben im Cockpit stehen: Karte mit Bezeichnung, Wert und Zusatz */
@@ -356,8 +377,8 @@
         + '<span class="pw-kzl">' + esc(w.l) + '</span><b class="pw-kzv' + (w.c ? ' pw-' + w.c : '') + '">' + esc(w.v || '·') + '</b>' + (w.s ? '<span class="pw-kzs">' + esc(w.s) + '</span>' : '')
         + '<button type="button" data-pw="kzweg" data-k="' + k + '" aria-label="' + esc(w.l) + ' entfernen">×</button></div>';
     }).join('') + '<div class="pw-kzdrop" data-kz-ende="1">+ Kennzahl hierher ziehen</div>';
-    p.querySelector('.pw-raster').innerHTML = aktiv().map(block).join('') + '<div class="pw-drop" data-ende="1">Modul hierher ziehen oder links anklicken</div>';
-    skalieren();
+    umbauen(p.querySelector('.pw-raster'), function () { return aktiv().map(block).join('') + '<div class="pw-drop" data-ende="1">Modul hierher ziehen oder links anklicken</div>'; });
+    skalieren(); anstossen();
     p.querySelector('[data-pw="rueck"]').disabled = !_rueck.length;
     if (fok) {
       var sel = fok[0] === 'blk' ? (fok[1] ? '.pw-b[data-k="' + fok[1] + '"]' : null) : '[data-pw="' + fok[0] + '"]' + (fok[1] ? '[data-k="' + fok[1] + '"]' : '');
@@ -365,14 +386,35 @@
       if (el) el.focus();
     }
   }
+  /* cockpit-tempo-2 · Behälter neu aufbauen, gezeichnete Bilder (.pw-mini[data-mk]) aber umhängen statt neu einlesen.
+     miniBox() setzt für ein vorhandenes Bild nur einen Platzhalter (_reuse). */
+  var _reuse = null, _reuseNutz = {};
+  function umbauen(el, html) {
+    _reuse = {}; _reuseNutz = {};
+    [].forEach.call(el.querySelectorAll('.pw-mini[data-mk]'), function (n) { var rk = n.getAttribute('data-mk'); if (!_reuse[rk]) _reuse[rk] = n; });
+    var h; try { h = html(); } finally { _reuse = null; }
+    el.innerHTML = h;
+    [].slice.call(el.querySelectorAll('i.pw-ph[data-ph]')).forEach(function (ph) { var n = _reuseNutz[ph.getAttribute('data-ph')]; if (n) ph.parentNode.replaceChild(n, ph); });
+    _reuseNutz = {};
+  }
   function skalieren() { skalierenIn(document.getElementById('dp-pw')); }
   function skalierenIn(p) {
     if (!p) return;
-    [].forEach.call(p.classList && p.classList.contains('pw-mini') ? p.querySelectorAll(':scope > .pw-mini-in') : p.querySelectorAll('.pw-mini-in'), function (x) {
-      /* maßstäblich: das Bild rechnet mit der echten Breite des Bausteins im Cockpit und wird auf die Kastenbreite verkleinert */
-      var box = x.parentNode.clientWidth || 300, w = Number(x.getAttribute('data-ew')) || 900, f = Math.min(1, box / w), mx = Number(x.parentNode.getAttribute('data-maxh')) || 210;
+    /* maßstäblich: das Bild rechnet mit der echten Breite des Bausteins im Cockpit und wird auf die Kastenbreite verkleinert.
+       cockpit-tempo-2 · erst alle Maße lesen, dann alle schreiben: vorher erzwang jedes Bild ein eigenes Layout des ganzen
+       Fensters (gemessen 116 s Selbstzeit in dieser Funktion über einen Prüflauf). Die Höhe des Bildes in voller Breite
+       (data-nh) ändert sich nicht und wird einmal gemessen; geschrieben wird nur, wo sich die Kastenbreite geändert hat. */
+    var L = [].map.call(p.classList && p.classList.contains('pw-mini') ? p.querySelectorAll(':scope > .pw-mini-in') : p.querySelectorAll('.pw-mini-in'), function (x) {
+      return { x: x, box: x.parentNode, bw: x.parentNode.clientWidth, nh: Number(x.getAttribute('data-nh')) || x.scrollHeight };
+    });
+    L.forEach(function (m) {
+      if (!m.bw) return;   /* eingeklappt oder verborgen: beim nächsten Messen */
+      var x = m.x, w = Number(x.getAttribute('data-ew')) || 900, f = Math.min(1, m.bw / w), mx = Number(m.box.getAttribute('data-maxh')) || 210;
+      if (m.nh && !x.hasAttribute('data-nh')) x.setAttribute('data-nh', String(m.nh));
+      if (x.getAttribute('data-bw') === String(m.bw)) return;
+      x.setAttribute('data-bw', String(m.bw));
       x.style.width = w + 'px'; x.style.transform = 'scale(' + f.toFixed(4) + ')';
-      x.parentNode.style.height = Math.min(mx, Math.max(24, Math.round((x.scrollHeight || 300) * f))) + 'px';
+      m.box.style.height = Math.min(mx, Math.max(24, Math.round((m.nh || 300) * f))) + 'px';
     });
   }
   function reiterAktiv() {
@@ -403,13 +445,14 @@
     auf = auf == null ? !p.classList.contains('pw-lade-auf') : auf;
     p.classList.toggle('pw-lade-auf', auf);
     var b = p.querySelector('.pw-lade'); if (b) { b.setAttribute('aria-expanded', String(auf)); b.textContent = auf ? 'Schließen' : 'Bausteine'; }
+    if (auf) anstossen();
   }
   /* Große Live-Vorschau beim Überfahren eines Bausteins in der Palette */
   function popZeigen(btn) {
     var p = document.getElementById('dp-pw'), pop = document.getElementById('pw-pop'); if (!p || !pop || _klein) return;
     var k = btn.getAttribute('data-k'), a = modul(k); if (!a) return;
     pop.innerHTML = '<div class="pw-pop-k"><b>' + esc(a.t) + '</b><small>' + esc(a.w || 'Klicken oder in den Arbeitsbereich ziehen') + '</small></div>' + miniBox(a.vb ? 'projektion' : k, 'pw-popbild', 340);
-    pop.hidden = false; skalieren();
+    pop.hidden = false; skalierenIn(pop); anstossen();
     var pr = p.getBoundingClientRect(), br = btn.getBoundingClientRect(), pal = p.querySelector('.modal-side').getBoundingClientRect();
     var top = Math.max(pr.top + 120, Math.min(br.top - 20, pr.bottom - pop.offsetHeight - 70));
     pop.style.left = (pal.right - pr.left + 10) + 'px'; pop.style.top = (top - pr.top) + 'px';
@@ -537,7 +580,7 @@
       else if (a === 'vlzu') {   /* Vorlagen einklappen: mehr Platz für die Vorschau, Merker nur in diesem Browser */
         var zu2 = !p.querySelector('.pw-vlw').classList.contains('pw-vl-zu'); p.querySelector('.pw-vlw').classList.toggle('pw-vl-zu', zu2); b.setAttribute('aria-expanded', String(!zu2));
         try { localStorage.setItem('dp_pw_vorlagen_zu', zu2 ? '1' : '0'); } catch (e) {}
-        if (!zu2) skalieren();
+        if (!zu2) { skalieren(); anstossen(); }
       }
       else if (a === 'weg') weg(k);
       else if (a === 'vbweg') aendern(function (A) { A.an[k] = false; });
@@ -547,7 +590,7 @@
       else if (a === 'geraet') {   /* „so sieht es am Handy aus“: Bühne in Handybreite, eine Spalte */
         var hy = k === 'handy'; p.querySelector('.pw-ab').classList.toggle('pw-als-handy', hy);
         [].forEach.call(p.querySelectorAll('[data-pw="geraet"]'), function (x) { var an = x.getAttribute('data-k') === k; x.classList.toggle('an', an); x.setAttribute('aria-pressed', String(an)); });
-        skalieren(); setTimeout(skalieren, 320);   /* nach dem Übergang der Bühnenbreite neu messen */
+        skalieren(); setTimeout(function () { skalieren(); anstossen(); }, 320);   /* nach dem Übergang der Bühnenbreite neu messen */
         melden(hy ? 'Handy-Ansicht: so stehen die Bausteine untereinander' : 'Bildschirm-Ansicht');
       }
     });
@@ -555,7 +598,8 @@
     pal.addEventListener('mouseover', function (ev) { var b = ev.target.closest && ev.target.closest('.pw-pim'); if (b) popZeigen(b); });
     pal.addEventListener('focusin', function (ev) { var b = ev.target.closest && ev.target.closest('.pw-pim'); if (b) popZeigen(b); });
     pal.addEventListener('mouseleave', popWeg); pal.addEventListener('focusout', function (ev) { if (!pal.contains(ev.relatedTarget)) popWeg(); });
-    var _spy = 0; p.querySelector('.pw-pliste').addEventListener('scroll', function () { popWeg(); if (!_spy) _spy = requestAnimationFrame(function () { _spy = 0; reiterAktiv(); }); });
+    var _spy = 0; p.querySelector('.pw-pliste').addEventListener('scroll', function () { popWeg(); if (!_spy) _spy = requestAnimationFrame(function () { _spy = 0; reiterAktiv(); anstossen(); }); });
+    p.querySelector('.pw-ab').addEventListener('scroll', anstossen, { passive: true }); p.querySelector('.pw-vlw').addEventListener('scroll', anstossen, { passive: true });   /* cockpit-tempo-2 */
     p.querySelector('.pw-buehne').addEventListener('transitionend', function (ev) { if (ev.propertyName === 'max-width') skalieren(); });
     ziehenEinrichten(p);
     document.addEventListener('keydown', taste, true); window.addEventListener('resize', zeichnen);
@@ -714,6 +758,6 @@
 
   window.DpPfWerkstatt = {
     aktiv: function () { try { return localStorage.getItem('dp_pf_werkstatt') !== '0'; } catch (e) { return true; } },
-    oeffnen: oeffnen, zu: zu, version: 'v4995'
+    oeffnen: oeffnen, zu: zu, version: 'cockpit-tempo-2'
   };
 })();

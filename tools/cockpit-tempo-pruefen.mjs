@@ -34,6 +34,8 @@ const PORT = 9631;
 /* erste Zahl im Kaltstart: haengt an GET /objects (Liste mit Vorschaubildern, 313 kB bei 53 Objekten), der parallel
    zum Startabruf derselben Liste laeuft - gemessen 06.12.2026 0,5 bis 2,4 s je nach Konto und Last. Beim zweiten
    Oeffnen steht die erste Zahl sofort (Score-Kopf aus dem Zwischenspeicher), dort gilt warmMs fuer das Ganze. */
+const ANSICHT_LAEUFE = Number((process.argv.find((a) => a.startsWith('--laeufe=')) || '--laeufe=2').split('=')[1]);
+const ANSICHT_BASIS = () => path.join(WURZEL, '..', 'ct-ansicht-basis.json');
 const ZIEL = { anfragen: 8, ersteZahlMs: 2500, fertigMs: 3000, warmMs: 2000 };
 /* Abrufe, die das Cockpit selbst ausloest (dashboard.js). Die uebrigen im Messfenster gehoeren zum Start der App. */
 const COCKPIT = ['/objects', '/objects/voll', '/objects/:id', '/marktbericht/objects/history#sammel', '/marktbericht/objects/history#key', '/tax-records', '/passes', '/user-settings/cockpit_ansicht', '/user-settings/portfolio_analyse'];
@@ -81,12 +83,12 @@ if (arg('live')) {
 }
 
 /* ── C · Browser ──────────────────────────────────────────────────────── */
-if (arg('browser')) {
+if (arg('browser') || arg('ansicht')) {
   console.log('── C · Headless-Chrome auf Staging (nur lesend)');
   /* kurze Tokens (20 min) fuer die Konten mit den meisten gewonnenen Objekten; Datei nur im Container, nie ausgegeben */
   const tokJs = `const {query}=require('./src/db/pool');const jwt=require('./src/utils/jwt');const fs=require('fs');(async()=>{
-    const r=await query("SELECT u.id,u.email,u.name,count(*)::int AS n FROM objects o JOIN users u ON u.id=o.user_id WHERE o.kunden_freigabe_id IS NULL AND COALESCE((o.data::jsonb->>'_deal_won')::boolean,false) GROUP BY u.id,u.email,u.name HAVING count(*)>=3 ORDER BY count(*) DESC LIMIT ${KONTEN}");
-    fs.writeFileSync('/tmp/ct-tok.json',JSON.stringify(r.rows.map(u=>({id:u.id,email:u.email,name:u.name,n:u.n,t:jwt.signKurz({userId:u.id,email:u.email,name:u.name},'20m')}))));process.exit(0);})();`;
+    const r=await query("SELECT u.id,u.email,u.name,u.role,count(*)::int AS n FROM objects o JOIN users u ON u.id=o.user_id WHERE o.kunden_freigabe_id IS NULL AND COALESCE((o.data::jsonb->>'_deal_won')::boolean,false) GROUP BY u.id,u.email,u.name,u.role HAVING count(*)>=3 ORDER BY count(*) DESC LIMIT ${KONTEN}");
+    fs.writeFileSync('/tmp/ct-tok.json',JSON.stringify(r.rows.map(u=>({id:u.id,email:u.email,name:u.name,role:u.role,n:u.n,t:jwt.signKurz({userId:u.id,email:u.email,name:u.name},'20m')}))));process.exit(0);})();`;
   fs.writeFileSync(path.join(WURZEL, '..', 'ct-tok.js'), tokJs);
   execSync(`scp -q "${path.join(WURZEL, '..', 'ct-tok.js')}" ${SERVER}:/tmp/ct-tok.js`);
   fs.unlinkSync(path.join(WURZEL, '..', 'ct-tok.js'));
@@ -126,7 +128,7 @@ if (arg('browser')) {
         if (/[?&]nur=jahre/.test(u)) return orig(u.replace('&nur=jahre', ''), o);
         return orig(u, o); }; }, 5); })();` });
   const ev = async (x) => {
-    const r = await cdp('Runtime.evaluate', { expression: '(async()=>{' + x + '})()', awaitPromise: true, returnByValue: true, timeout: 120000 });
+    const r = await cdp('Runtime.evaluate', { expression: '(async()=>{' + x + '})()', awaitPromise: true, returnByValue: true, timeout: 400000 });
     if (r.result && r.result.exceptionDetails) throw new Error('JS: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 300));
     return r.result && r.result.result ? r.result.result.value : null;
   };
@@ -134,7 +136,7 @@ if (arg('browser')) {
     await cdp('Page.navigate', { url: APP + '/impressum.html' }); await schlaf(1200);
     await ev(`localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('ct_weg', ${JSON.stringify(weg)});
       localStorage.setItem('ji_token', ${JSON.stringify(k.t)});
-      localStorage.setItem('ji_session', JSON.stringify({ mode: 'api', userId: ${JSON.stringify(k.id)}, email: ${JSON.stringify(k.email)}, name: ${JSON.stringify(k.name)}, role: 'user', token: ${JSON.stringify(k.t)}, createdAt: new Date().toISOString(), expires: Date.now() + 1200000 }));
+      localStorage.setItem('ji_session', JSON.stringify({ mode: 'api', userId: ${JSON.stringify(k.id)}, email: ${JSON.stringify(k.email)}, name: ${JSON.stringify(k.name)}, role: ${JSON.stringify(k.role || 'user')}, token: ${JSON.stringify(k.t)}, createdAt: new Date().toISOString(), expires: Date.now() + 1200000 }));
       localStorage.setItem('dp_detailgrad', '3'); return 1;`);
     await cdp('Page.navigate', { url: APP + '/?_=' + Date.now() });
     for (let i = 0; i < 120; i++) { await schlaf(250); if (await ev(`return !!(window.Auth && Auth.isLoggedIn && Auth.isLoggedIn() && typeof window.setMainView === 'function' && window.DealPilotDashboard && document.querySelector('.sb-card'))`)) break; }
@@ -184,8 +186,39 @@ if (arg('browser')) {
     const cp = api.filter((x) => COCKPIT.includes(x.p));
     return { m, warm, n: cp.length, nAlle: api.length, bytes: cp.reduce((s, x) => s + (x.b || 0), 0), pfade: cp.map((x) => x.p), bytesJe: cp.reduce((a, x) => { a[x.p] = (a[x.p] || 0) + Math.round((x.b || 0) / 1024); return a; }, {}), zahlen };
   }
+  /* ── D · „Ansicht anpassen“ (pf-werkstatt.js), cockpit-tempo-2 ──────────────────────────────────
+     Ein Konto mit Freigabe grafiken_neu (admin zuerst), Cockpit öffnen, dann tools/cockpit-tempo-ansicht-seite.js:
+     Öffnen und 14 Aktionen, je Aktion Dauer, Long Tasks, Neuzeichnen, Speicherversuche. Schreiben ist abgewiesen. */
+  async function ansichtPruefen() {
+    console.log('── D · Ansicht anpassen (Headless, Staging, nur lesend)');
+    const k = [...K].sort((a, b) => (b.role === 'admin') - (a.role === 'admin') || b.n - a.n)[0];
+    const kz = String(k.id).slice(0, 8);
+    await oeffnen(k, 'neu');
+    const seite = lies('tools/cockpit-tempo-ansicht-seite.js');
+    const laeufe = [];
+    for (let l = 0; l < ANSICHT_LAEUFE; l++) {
+      if (arg('profil')) { await cdp('Profiler.enable'); await cdp('Profiler.setSamplingInterval', { interval: 200 }); await cdp('Profiler.start'); }
+      const r = await ev(seite);
+      if (arg('profil')) profilZeigen((await cdp('Profiler.stop')).result.profile, 'Ansicht anpassen, Lauf ' + (l + 1));
+      laeufe.push(r);
+      if (!r || r.fehler) { ok(kz + ': Messung lief', false, r); return; }
+      const o = r.oeffnen;
+      console.log(`     ${kz} Lauf ${l + 1} oeffnen: Dialog ${o.dialog} ms, bedienbar ${o.bedienbar} ms, alle Bilder ${o.bilder} ms, ruhig ${o.ruhig} ms | LT ${o.lt} ms (max ${o.ltMax}, TBT ${o.tbt}), Eingabe wartet max ${o.lagMax} ms | ${o.bausteine} Bausteine, ${o.palette} Palette, ${o.minis} Bilder, ${o.knoten} Knoten, Cockpit-Bausteine gezeichnet ${o.pfm}, Grafiken ${o.chart}, Cockpit-Mutationen ${o.cockpitMut}`);
+      r.aktionen.forEach((x) => console.log(`       ${x.a.padEnd(16)} ` + (x.fehler ? 'FEHLER ' + x.fehler : `Klick ${x.sync} ms, LT ${x.lt} ms (max ${x.ltMax}), Eingabe wartet max ${x.lagMax} ms, Cockpit-Bausteine ${x.pfm}, Grafiken ${x.chart}, Cockpit-Mutationen ${x.cockpitMut}, Speichern ${x.put}, Knoten ${x.knotenNeu >= 0 ? '+' : ''}${x.knotenNeu}`)));
+    }
+    if (arg('basis-schreiben')) fs.writeFileSync(ANSICHT_BASIS(), JSON.stringify(laeufe[0].staende, null, 1));
+    ansichtBewerten(kz, laeufe);
+  }
+  function profilZeigen(pr, titel) {
+    const dt = {}; const self = {};
+    pr.samples.forEach((sid, i) => { self[sid] = (self[sid] || 0) + (pr.timeDeltas[i] || 0); });
+    pr.nodes.forEach((nd) => { const f = nd.callFrame; const key = (f.functionName || '(anonym)') + ' ' + (f.url || '').replace(/^.*\/js\//, '').replace(/\?.*/, '') + ':' + (f.lineNumber + 1); dt[key] = (dt[key] || 0) + (self[nd.id] || 0) / 1000; });
+    console.log('     Profil ' + titel + ' (Selbstzeit ms): ' + Object.entries(dt).filter(([k2]) => !/^\((idle|program|garbage collector)\)/.test(k2)).sort((a2, b2) => b2[1] - a2[1]).slice(0, 16).map(([k2, v]) => k2 + ' ' + Math.round(v)).join(' | '));
+    console.log('     davon (program)/(garbage collector): ' + Object.entries(dt).filter(([k2]) => /^\((program|garbage collector)\)/.test(k2)).map(([k2, v]) => k2.split(' ')[0] + ' ' + Math.round(v)).join(', '));
+  }
+  function ansichtBewerten(kz, laeufe) { /* Zielwerte folgen nach der Messung vorher */ }
   try {
-    for (const k of K) {
+    if (arg('browser')) for (const k of K) {
       const kz = String(k.id).slice(0, 8);
       const neu = await oeffnen(k, 'neu');
       const alt = await oeffnen(k, 'alt');
@@ -219,6 +252,7 @@ if (arg('browser')) {
       ok(`${kz}: erste Zahl < ${ZIEL.ersteZahlMs} ms (${neu.m.erste} / ${neu2.m.erste})`, best((x) => x.m.erste) < ZIEL.ersteZahlMs);
       ok(`${kz}: fertig < ${ZIEL.fertigMs} ms (${neu.m.fertig} / ${neu2.m.fertig})`, best((x) => x.m.fertig) < ZIEL.fertigMs);
     }
+    if (arg('ansicht')) await ansichtPruefen();
     ok(`nichts geschrieben (${abgewiesen} schreibende Aufrufe im Browser abgewiesen)`, true);
   } finally { try { chrome.kill(); } catch (e) {} }
 }
