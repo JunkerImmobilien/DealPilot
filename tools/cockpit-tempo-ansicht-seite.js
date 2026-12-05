@@ -100,6 +100,18 @@ await aktion('rueckgaengig', klick('[data-pw="rueck"]'));
 await aktion('zuruecksetzen', klick('[data-pw="reset"]'));
 await aktion('rueckgaengig-2', klick('[data-pw="rueck"]'));
 await aktion('fertig', klick('.btn-gold[data-pw="zu"]'));
+await ruhig(6000);
+/* Cockpit nach dem Schließen: jedes Modul sichtbar genau dann, wenn die Ansicht es einschaltet, Reihenfolge und Breite wie im Stand */
+out.cockpit = (function () {
+  try {
+    var G = DpGrafikenPortfolio, A = G.api.stand(), f = [];
+    G.ANSICHT.forEach(function (a) { if (a.fest || a.vb) return; var el = G.api.ziel(a.k); if (!el) return;
+      if (el.classList.contains('gp-aus') === G.sichtbar(a.k)) f.push(a.k + ' sichtbar falsch');
+      var i = A.ord.indexOf(a.k); if (i >= 0 && el.style.order !== String(10 + i)) f.push(a.k + ' Reihenfolge ' + el.style.order + ' statt ' + (10 + i));
+      if (i >= 0 && el.classList.contains('gp-halb') !== (((A.br && A.br[a.k]) || a.b || 'ganz') === 'halb')) f.push(a.k + ' Breite'); });
+    return f;
+  } catch (e) { return ['Fehler ' + e.message]; }
+})();
 lagAn = false;
 out.zuletzt = stand();
 return out;
