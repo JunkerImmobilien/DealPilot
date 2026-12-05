@@ -195,11 +195,13 @@ Wörtliche Vorlage steht in wissen/2026-12-02.md (Abschnitt „Auftragspaket abe
 - Darmstadt über 30 €/m² und Velbert unter 3 €/m²: von der alten Prüfgrenze verdrängte Zellen am Dokument nachtragen.
 - Saarbrücken: Tabellen am Druckbild ablesen (Textschicht verfälscht), dann Wertedatei (SL hat sonst keine).
 - ~~Darmstadt, Frankfurt, Karlsruhe, Heidelberg, Ulm, Essen, Münster, Koblenz, Hamm: frei, noch nicht geerntet.~~ Am 05.12.2026 gemessen: alle haben eine Wertedatei bzw. (Speicherverbot) ein Kalibrier-Raster. Ernte 05.12.: Kreis Coesfeld 2026 (11 Orte, neu ab 01.12.2026) und Ludwigsfelde 2026, Bericht `Dateien/Register/Ernte-2026-12-05-mietspiegel.md`.
-- Wuppertal 2026 (ab 01.12.2026): wuppertal.de hinter Cloudflare (403), PDF von Hand laden, dann ernten. Puchheim-Raster wartet auf Zensuszeile (`raster-wartet-zensus/`), Ludwigsfelde ebenso für die Kalibrierung.
+- Wuppertal 2026 (ab 01.12.2026): wuppertal.de hinter Cloudflare (403), PDF von Hand laden, dann ernten. ~~Puchheim-Raster wartet auf Zensuszeile, Ludwigsfelde ebenso.~~ Runde 3 am 05.12.2026 (`Dateien/Register/Ernte-2026-12-05-mietspiegel-3.md`): Zensus über `--holen` (nur lesend), Puchheim im Raster-Ordner (scp offen), Ludwigsfelde kalibriert; Pforzheim, Goch, Kalkar, Rees, Straelen, Porta Westfalica geerntet; Wilhelmshaven und Schwerin Link nachgezogen.
+- Schwerin: schwerin.de ist seit Ende 2026 eine verkleinerte Seite ohne Dokumente, Link zeigt auf die Archivkopie des amtlichen PDF. Bei der nächsten Prüfung neue Stadtadresse nachtragen.
+- Werl 2026 (einfach seit 05.12.): nur Spannen ohne Mittelwert, keine Wertedatei. Marcel: Mittelwert der Spanne bilden oder ohne Wert lassen?
 - ~~Nächste Nachernte: Tübingen, Görlitz, Cottbus, Herne, Düren, Karlsruhe, Dresden, Rastatt, Coswig.~~ Runde 2 am 05.12.2026 (`Dateien/Register/Ernte-2026-12-05-mietspiegel-2.md`): Tübingen 2026 und Garching b. München 2026 geerntet, Dresden 2027 vorbereitet.
 - **01.01.2027: Dresden 2027 scharf schalten** — `Dateien/Register/Mietspiegel-vorbereitet/14612000-ab-2027-01-01.json` nach `werte/14612000.json`, Verzeichnisfelder aus `…verzeichnis.json` daneben, dann Ableitungen und Prüfer.
 - Noch ohne Nachfolger (Stand 05.12.2026): Herne, Karlsruhe, Rastatt, Coswig (alle bis 31.12.2026), Görlitz, Cottbus („voraussichtlich Ende 2026“), Düren (Anpassung zum 01.01.2027 angekündigt), Teltow („Mitte 2026“ angekündigt, nicht erschienen), Freiburg 2027 (Raster, Fortschreibung angekündigt), Dortmund 2027, Wuppertal (Cloudflare).
-- Punkte-Mietspiegel (Pforzheim, Magdeburg, Schweinfurt, Gera, Siegen) rechnet werte.js noch nicht.
+- Punkte-Mietspiegel (Magdeburg, Schweinfurt, Gera, Siegen) rechnet werte.js noch nicht. ~~Pforzheim~~ 05.12.2026 als `tabelle` geerntet: Tabelle 4 ist exakt additiv (744 Felder), Punkte als €/m² je Merkmal. Die übrigen vier vor einer Kern-Erweiterung auf dieselbe Eigenschaft prüfen.
 - Einfache Mietspiegel nach Ablauf: App kennzeichnet bisher nur qualifizierte als veraltet.
 - Marcel: Hauszuschlag „Einfamilienhaus“ auch für DHH/RH (Annahme) ok? Prod-Freigabe v5080.
 

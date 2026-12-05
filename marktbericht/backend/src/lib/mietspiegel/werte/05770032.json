@@ -1,0 +1,389 @@
+{
+ "ags": "05770032",
+ "gemeinde": "Porta Westfalica",
+ "art": "einfach",
+ "stand": "2025-06-01",
+ "erhebungsstichtag": "2023-05",
+ "gueltig_ab": "2025-06-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.portawestfalica.de/rathaus/verwaltung/bauordnung-untere-denkmalbehoerde/links/mietspiegel-gueltig-ab-20230601.pdf?cid=dg1",
+  "dokument": "Mietspiegel der Stadt Porta Westfalica für den freifinanzierten Wohnungsbau, gültig ab 01.06.2025 (Stadtseite Bauordnung, Link „Mietspiegel gültig ab 01.06.2025“; der Dateiname trägt noch das Datum der Ausgabe 2023); Dokumentation der Stadt (Stand 01.06.2025): „Der einfache Mietspiegel … ist eine Übersicht über die ortsübliche Vergleichsmiete gemäß § 558c BGB“, anerkannt von Haus- und Grundeigentümerverein Porta Westfalica und Haus und Grund Minden",
+  "seite": "S. 1 Tabelle (Baujahr × Ortsteile, unterer/mittlerer/oberer Wert); Dokumentation S. 1",
+  "lizenz": "keine Nutzungsbedingungen im Dokument genannt; Herausgeberin Stadt Porta Westfalica",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 3). Einfacher Mietspiegel nach § 558c BGB (Dokumentation der Stadt, Stand 01.06.2025, https://portawestfalica.de/rathaus/verwaltung/bauordnung/links/dokumentation-zum-mietspiegel.pdf?cid=dig); Datenerhebung März bis Mai 2023, 615 Mietwerte; die Ausgabe 2025 liegt in jeder Zelle rund 2,2 % über 2023 (Fortschreibung). Statt Wohnlagen sechs Ortsteilgruppen; ohne Ortsteil kein Wert (keine Standardlage). Spalte ab 2021 „geringe Datenmenge“ (Kleinenbremen 11,29, Neesen 6,72 und Costedt 7,16 sind Einzelwerte mit unten = mittel = oben). Keine Größen- und keine Ausstattungsachse; umfassende Modernisierung (mindestens drei Elemente) kann zur Einstufung in eine jüngere Baualtersklasse führen (nicht abgebildet). Untere Werte unter 3 € (2,92 €, 3,01 €) wörtlich.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1960,
+     "label": "bis 31.12.1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1980,
+     "label": "1961 bis 1980"
+    },
+    {
+     "von": 1981,
+     "bis": 2000,
+     "label": "1981 bis 2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2020,
+     "label": "2001 bis 2020"
+    },
+    {
+     "von": 2021,
+     "bis": null,
+     "label": "ab 2021 (geringe Datenmenge)"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "hausberge_holzhausen",
+     "label": "Hausberge, Holzhausen",
+     "aliase": [
+      "Hausberge",
+      "Holzhausen"
+     ]
+    },
+    {
+     "schluessel": "costedt_vennebeck_holtrup",
+     "label": "Costedt, Vennebeck, Holtrup",
+     "aliase": [
+      "Costedt",
+      "Vennebeck",
+      "Holtrup"
+     ]
+    },
+    {
+     "schluessel": "moellbergen_veltheim_eisbergen_lohfeld",
+     "label": "Möllbergen, Veltheim, Eisbergen, Lohfeld",
+     "aliase": [
+      "Möllbergen",
+      "Moellbergen",
+      "Veltheim",
+      "Eisbergen",
+      "Lohfeld"
+     ]
+    },
+    {
+     "schluessel": "kleinenbremen_wuelpke_nammen",
+     "label": "Kleinenbremen, Wülpke, Nammen",
+     "aliase": [
+      "Kleinenbremen",
+      "Wülpke",
+      "Wuelpke",
+      "Nammen"
+     ]
+    },
+    {
+     "schluessel": "neesen_lerbeck",
+     "label": "Neesen, Lerbeck",
+     "aliase": [
+      "Neesen",
+      "Lerbeck"
+     ]
+    },
+    {
+     "schluessel": "barkhausen",
+     "label": "Barkhausen",
+     "aliase": [
+      "Barkhausen"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "hausberge_holzhausen",
+    "unten": 3.72,
+    "mittel": 5.32,
+    "oben": 8.18,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "hausberge_holzhausen",
+    "unten": 3.47,
+    "mittel": 5.96,
+    "oben": 8.79,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "hausberge_holzhausen",
+    "unten": 3.07,
+    "mittel": 6.6,
+    "oben": 10.21,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "hausberge_holzhausen",
+    "unten": 4.19,
+    "mittel": 8.72,
+    "oben": 12.27,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "hausberge_holzhausen",
+    "unten": 5.11,
+    "mittel": 8.15,
+    "oben": 12.28,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "costedt_vennebeck_holtrup",
+    "unten": 3.72,
+    "mittel": 5.77,
+    "oben": 7.38,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "costedt_vennebeck_holtrup",
+    "unten": 3.07,
+    "mittel": 6.09,
+    "oben": 8.18,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "costedt_vennebeck_holtrup",
+    "unten": 5.11,
+    "mittel": 5.64,
+    "oben": 6.17,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "costedt_vennebeck_holtrup",
+    "unten": 6.13,
+    "mittel": 6.97,
+    "oben": 7.38,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "costedt_vennebeck_holtrup",
+    "unten": 7.16,
+    "mittel": 7.16,
+    "oben": 7.16,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "moellbergen_veltheim_eisbergen_lohfeld",
+    "unten": 3.64,
+    "mittel": 5.49,
+    "oben": 8.12,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "moellbergen_veltheim_eisbergen_lohfeld",
+    "unten": 3.98,
+    "mittel": 5.27,
+    "oben": 6.64,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "moellbergen_veltheim_eisbergen_lohfeld",
+    "unten": 4.13,
+    "mittel": 5.64,
+    "oben": 7.79,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "moellbergen_veltheim_eisbergen_lohfeld",
+    "unten": 4.6,
+    "mittel": 6,
+    "oben": 8.08,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "moellbergen_veltheim_eisbergen_lohfeld",
+    "unten": 6.39,
+    "mittel": 7.9,
+    "oben": 9.46,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "kleinenbremen_wuelpke_nammen",
+    "unten": 2.92,
+    "mittel": 4.92,
+    "oben": 6.39,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kleinenbremen_wuelpke_nammen",
+    "unten": 4.34,
+    "mittel": 5.89,
+    "oben": 8.41,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "kleinenbremen_wuelpke_nammen",
+    "unten": 3.07,
+    "mittel": 5.12,
+    "oben": 7.38,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "kleinenbremen_wuelpke_nammen",
+    "unten": 4.4,
+    "mittel": 6.27,
+    "oben": 8.65,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "kleinenbremen_wuelpke_nammen",
+    "unten": 11.29,
+    "mittel": 11.29,
+    "oben": 11.29,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "neesen_lerbeck",
+    "unten": 3.01,
+    "mittel": 5.3,
+    "oben": 7.49,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "neesen_lerbeck",
+    "unten": 3.07,
+    "mittel": 6.07,
+    "oben": 8.18,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "neesen_lerbeck",
+    "unten": 4.61,
+    "mittel": 5.99,
+    "oben": 8.02,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "neesen_lerbeck",
+    "unten": 5.54,
+    "mittel": 6.87,
+    "oben": 8.73,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "neesen_lerbeck",
+    "unten": 6.72,
+    "mittel": 6.72,
+    "oben": 6.72,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "barkhausen",
+    "unten": 3.5,
+    "mittel": 5.78,
+    "oben": 10.61,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "barkhausen",
+    "unten": 3.93,
+    "mittel": 5.63,
+    "oben": 7.97,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "barkhausen",
+    "unten": 4.81,
+    "mittel": 6.64,
+    "oben": 8.91,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "barkhausen",
+    "unten": 5.11,
+    "mittel": 7.36,
+    "oben": 11.49,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "barkhausen",
+    "unten": 7.38,
+    "mittel": 7.9,
+    "oben": 8.69,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": []
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "Hausberge"
+   },
+   "erwartet": {
+    "unten": 3.47,
+    "mittel": 5.96,
+    "oben": 8.79
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2010,
+    "wfl": 90,
+    "lage": "Barkhausen"
+   },
+   "erwartet": {
+    "unten": 5.11,
+    "mittel": 7.36,
+    "oben": 11.49
+   },
+   "seite": "1",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "ohne Ortsteil kein Wert"
+  }
+ ]
+}

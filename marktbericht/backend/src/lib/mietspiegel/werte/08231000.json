@@ -1,0 +1,8096 @@
+{
+ "ags": "08231000",
+ "gemeinde": "Pforzheim",
+ "rechte_gruppe": "a",
+ "freigabe": "gesperrt",
+ "freigabe_grund": "„Der Mietspiegel ist in allen Teilen urheberrechtlich geschützt.“ (Impressum, PDF-S. 18) — Rechtevorbehalt ohne ausdrückliches Speicherverbot; auf Prod gesperrt wie Heidelberg und Karlsruhe, fließt als Kalibrierfaktor ein (Marcel 30.11.2026)",
+ "art": "qualifiziert",
+ "stand": "2025-04-17",
+ "erhebungsstichtag": "2024-10",
+ "gueltig_ab": "2025-04-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://cdn.pforzheim-web.de/fileadmin/user_upload/statistik/Mietspiegel_2025_Stadt_Pforzheim.pdf",
+  "dokument": "Mietspiegel für die Stadt Pforzheim 2025, Neufassung vom 17.04.2025 (Herausgeberin Stadt Pforzheim, Kommunale Statistikstelle; als qualifizierter Mietspiegel anerkannt von Haus- und Grundbesitzerverein und Mieterverein, Protokoll S. 15)",
+  "seite": "Titel (gültig ab 01.04.2025), S. 3 (Datenstand Oktober 2024), S. 4 (Regressionsmethode, Schritte), S. 5–6 Anwendungsbeispiel, S. 7–8 Tabelle 1 (30–100 m²), S. 9 Tabellen 2 und 3, S. 10 Tabelle 4, S. 11 Tabelle 5, S. 13–14 Tabelle 6 (20–29 und 101–150 m², nur 20 bis 150 m² anwendbar), S. 15 Anerkennung; Seitenzahlen gedruckt = PDF-Seite − 1",
+  "lizenz": "Rechtevorbehalt der Herausgeberin („in allen Teilen urheberrechtlich geschützt“, Impressum PDF-S. 18), kein Speicherverbot",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 3). Regressionsmietspiegel, im Dokument als Tabellen ausgewiesen: Grundmiete (Tabelle 1 und 6) je vollem m² 20 bis 150 × neun Baualtersklassen (131 × 9 = 1.179 Felder, aus xpdf -table gelesen und gegen die Wortlage von Poppler -bbox Zeile für Zeile verglichen, die -layout-Fassung vertauscht in 67–84 m² die letzte Spalte). Zuschlag für Modernisierung und Ausstattung aus Tabelle 4 (Modernisierungsindex 0–13,5 × Ausstattungsindex 0–15 Punkte, 744 Felder). Tabelle 4 ist exakt additiv: jedes der 744 Felder ist auf den Cent round(0,025271 × Modernisierungspunkte + 0,02788 × Ausstattungspunkte) (zulässig 0,025264–0,025277 bzw. 0,027871–0,027893, gewählt die Mitte). Deshalb trägt jedes Merkmal der Tabellen 2 und 3 seinen Punktwert × Zuschlag je Punkt als €/m², ungerundet; die Summe wird erst am Ende auf den Cent gerundet und trifft so jedes Feld der Tabelle 4. In der Rechnung erscheinen die Einzelbeträge auf den Cent gerundet. Ab Baujahr 2000 automatisch 10,5 Modernisierungspunkte (S. 9), deshalb gelten die fünf Einzelmaßnahmen nur bis Baujahr 1999; Fußbodenheizung (3 Punkte) für jedes Baujahr. „umfassend_modernisiert_seit_2000“ = alle fünf Maßnahmen (10,5 Punkte), nicht zusammen mit den Einzelmaßnahmen ankreuzen; nur dieses Merkmal greift nach MT2 ab 18 Punkten Anlage 2 von selbst. Ohne Angaben Grundmiete ohne Zuschlag (0 Punkte), das ist der untere Rand: im Anwendungsbeispiel liegen 0,95 €/m² Zu- und Abschläge darauf. Keine Spanne im Dokument (nur Mittelwert). Wohnfläche kaufmännisch auf volle m² (DealPilot-Lesart, das Dokument führt nur volle m²); unter 20 und über 150 m² rät der Mietspiegel zur nächsten Zeile als Annäherung (S. 14), DealPilot rechnet dort nicht. Baujahr 1948 der ersten Klasse zugeordnet (Grenze 21.06.1948). Häuser: das Dokument sagt nichts, kein Feld haus.",
+ "tabelle": {
+  "wfl_runden": 0,
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "vor dem 21.06.1948"
+    },
+    {
+     "von": 1948,
+     "bis": 1959,
+     "label": "21.06.1948 bis 31.12.1959"
+    },
+    {
+     "von": 1960,
+     "bis": 1969,
+     "label": "1960 bis 1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1979,
+     "label": "1970 bis 1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1989,
+     "label": "1980 bis 1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1999,
+     "label": "1990 bis 1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2009,
+     "label": "2000 bis 2009"
+    },
+    {
+     "von": 2010,
+     "bis": 2019,
+     "label": "2010 bis 2019"
+    },
+    {
+     "von": 2020,
+     "bis": null,
+     "label": "ab 2020"
+    }
+   ],
+   "wfl": [
+    {
+     "von": 20,
+     "bis": 20,
+     "label": "20 m²"
+    },
+    {
+     "von": 21,
+     "bis": 21,
+     "label": "21 m²"
+    },
+    {
+     "von": 22,
+     "bis": 22,
+     "label": "22 m²"
+    },
+    {
+     "von": 23,
+     "bis": 23,
+     "label": "23 m²"
+    },
+    {
+     "von": 24,
+     "bis": 24,
+     "label": "24 m²"
+    },
+    {
+     "von": 25,
+     "bis": 25,
+     "label": "25 m²"
+    },
+    {
+     "von": 26,
+     "bis": 26,
+     "label": "26 m²"
+    },
+    {
+     "von": 27,
+     "bis": 27,
+     "label": "27 m²"
+    },
+    {
+     "von": 28,
+     "bis": 28,
+     "label": "28 m²"
+    },
+    {
+     "von": 29,
+     "bis": 29,
+     "label": "29 m²"
+    },
+    {
+     "von": 30,
+     "bis": 30,
+     "label": "30 m²"
+    },
+    {
+     "von": 31,
+     "bis": 31,
+     "label": "31 m²"
+    },
+    {
+     "von": 32,
+     "bis": 32,
+     "label": "32 m²"
+    },
+    {
+     "von": 33,
+     "bis": 33,
+     "label": "33 m²"
+    },
+    {
+     "von": 34,
+     "bis": 34,
+     "label": "34 m²"
+    },
+    {
+     "von": 35,
+     "bis": 35,
+     "label": "35 m²"
+    },
+    {
+     "von": 36,
+     "bis": 36,
+     "label": "36 m²"
+    },
+    {
+     "von": 37,
+     "bis": 37,
+     "label": "37 m²"
+    },
+    {
+     "von": 38,
+     "bis": 38,
+     "label": "38 m²"
+    },
+    {
+     "von": 39,
+     "bis": 39,
+     "label": "39 m²"
+    },
+    {
+     "von": 40,
+     "bis": 40,
+     "label": "40 m²"
+    },
+    {
+     "von": 41,
+     "bis": 41,
+     "label": "41 m²"
+    },
+    {
+     "von": 42,
+     "bis": 42,
+     "label": "42 m²"
+    },
+    {
+     "von": 43,
+     "bis": 43,
+     "label": "43 m²"
+    },
+    {
+     "von": 44,
+     "bis": 44,
+     "label": "44 m²"
+    },
+    {
+     "von": 45,
+     "bis": 45,
+     "label": "45 m²"
+    },
+    {
+     "von": 46,
+     "bis": 46,
+     "label": "46 m²"
+    },
+    {
+     "von": 47,
+     "bis": 47,
+     "label": "47 m²"
+    },
+    {
+     "von": 48,
+     "bis": 48,
+     "label": "48 m²"
+    },
+    {
+     "von": 49,
+     "bis": 49,
+     "label": "49 m²"
+    },
+    {
+     "von": 50,
+     "bis": 50,
+     "label": "50 m²"
+    },
+    {
+     "von": 51,
+     "bis": 51,
+     "label": "51 m²"
+    },
+    {
+     "von": 52,
+     "bis": 52,
+     "label": "52 m²"
+    },
+    {
+     "von": 53,
+     "bis": 53,
+     "label": "53 m²"
+    },
+    {
+     "von": 54,
+     "bis": 54,
+     "label": "54 m²"
+    },
+    {
+     "von": 55,
+     "bis": 55,
+     "label": "55 m²"
+    },
+    {
+     "von": 56,
+     "bis": 56,
+     "label": "56 m²"
+    },
+    {
+     "von": 57,
+     "bis": 57,
+     "label": "57 m²"
+    },
+    {
+     "von": 58,
+     "bis": 58,
+     "label": "58 m²"
+    },
+    {
+     "von": 59,
+     "bis": 59,
+     "label": "59 m²"
+    },
+    {
+     "von": 60,
+     "bis": 60,
+     "label": "60 m²"
+    },
+    {
+     "von": 61,
+     "bis": 61,
+     "label": "61 m²"
+    },
+    {
+     "von": 62,
+     "bis": 62,
+     "label": "62 m²"
+    },
+    {
+     "von": 63,
+     "bis": 63,
+     "label": "63 m²"
+    },
+    {
+     "von": 64,
+     "bis": 64,
+     "label": "64 m²"
+    },
+    {
+     "von": 65,
+     "bis": 65,
+     "label": "65 m²"
+    },
+    {
+     "von": 66,
+     "bis": 66,
+     "label": "66 m²"
+    },
+    {
+     "von": 67,
+     "bis": 67,
+     "label": "67 m²"
+    },
+    {
+     "von": 68,
+     "bis": 68,
+     "label": "68 m²"
+    },
+    {
+     "von": 69,
+     "bis": 69,
+     "label": "69 m²"
+    },
+    {
+     "von": 70,
+     "bis": 70,
+     "label": "70 m²"
+    },
+    {
+     "von": 71,
+     "bis": 71,
+     "label": "71 m²"
+    },
+    {
+     "von": 72,
+     "bis": 72,
+     "label": "72 m²"
+    },
+    {
+     "von": 73,
+     "bis": 73,
+     "label": "73 m²"
+    },
+    {
+     "von": 74,
+     "bis": 74,
+     "label": "74 m²"
+    },
+    {
+     "von": 75,
+     "bis": 75,
+     "label": "75 m²"
+    },
+    {
+     "von": 76,
+     "bis": 76,
+     "label": "76 m²"
+    },
+    {
+     "von": 77,
+     "bis": 77,
+     "label": "77 m²"
+    },
+    {
+     "von": 78,
+     "bis": 78,
+     "label": "78 m²"
+    },
+    {
+     "von": 79,
+     "bis": 79,
+     "label": "79 m²"
+    },
+    {
+     "von": 80,
+     "bis": 80,
+     "label": "80 m²"
+    },
+    {
+     "von": 81,
+     "bis": 81,
+     "label": "81 m²"
+    },
+    {
+     "von": 82,
+     "bis": 82,
+     "label": "82 m²"
+    },
+    {
+     "von": 83,
+     "bis": 83,
+     "label": "83 m²"
+    },
+    {
+     "von": 84,
+     "bis": 84,
+     "label": "84 m²"
+    },
+    {
+     "von": 85,
+     "bis": 85,
+     "label": "85 m²"
+    },
+    {
+     "von": 86,
+     "bis": 86,
+     "label": "86 m²"
+    },
+    {
+     "von": 87,
+     "bis": 87,
+     "label": "87 m²"
+    },
+    {
+     "von": 88,
+     "bis": 88,
+     "label": "88 m²"
+    },
+    {
+     "von": 89,
+     "bis": 89,
+     "label": "89 m²"
+    },
+    {
+     "von": 90,
+     "bis": 90,
+     "label": "90 m²"
+    },
+    {
+     "von": 91,
+     "bis": 91,
+     "label": "91 m²"
+    },
+    {
+     "von": 92,
+     "bis": 92,
+     "label": "92 m²"
+    },
+    {
+     "von": 93,
+     "bis": 93,
+     "label": "93 m²"
+    },
+    {
+     "von": 94,
+     "bis": 94,
+     "label": "94 m²"
+    },
+    {
+     "von": 95,
+     "bis": 95,
+     "label": "95 m²"
+    },
+    {
+     "von": 96,
+     "bis": 96,
+     "label": "96 m²"
+    },
+    {
+     "von": 97,
+     "bis": 97,
+     "label": "97 m²"
+    },
+    {
+     "von": 98,
+     "bis": 98,
+     "label": "98 m²"
+    },
+    {
+     "von": 99,
+     "bis": 99,
+     "label": "99 m²"
+    },
+    {
+     "von": 100,
+     "bis": 100,
+     "label": "100 m²"
+    },
+    {
+     "von": 101,
+     "bis": 101,
+     "label": "101 m²"
+    },
+    {
+     "von": 102,
+     "bis": 102,
+     "label": "102 m²"
+    },
+    {
+     "von": 103,
+     "bis": 103,
+     "label": "103 m²"
+    },
+    {
+     "von": 104,
+     "bis": 104,
+     "label": "104 m²"
+    },
+    {
+     "von": 105,
+     "bis": 105,
+     "label": "105 m²"
+    },
+    {
+     "von": 106,
+     "bis": 106,
+     "label": "106 m²"
+    },
+    {
+     "von": 107,
+     "bis": 107,
+     "label": "107 m²"
+    },
+    {
+     "von": 108,
+     "bis": 108,
+     "label": "108 m²"
+    },
+    {
+     "von": 109,
+     "bis": 109,
+     "label": "109 m²"
+    },
+    {
+     "von": 110,
+     "bis": 110,
+     "label": "110 m²"
+    },
+    {
+     "von": 111,
+     "bis": 111,
+     "label": "111 m²"
+    },
+    {
+     "von": 112,
+     "bis": 112,
+     "label": "112 m²"
+    },
+    {
+     "von": 113,
+     "bis": 113,
+     "label": "113 m²"
+    },
+    {
+     "von": 114,
+     "bis": 114,
+     "label": "114 m²"
+    },
+    {
+     "von": 115,
+     "bis": 115,
+     "label": "115 m²"
+    },
+    {
+     "von": 116,
+     "bis": 116,
+     "label": "116 m²"
+    },
+    {
+     "von": 117,
+     "bis": 117,
+     "label": "117 m²"
+    },
+    {
+     "von": 118,
+     "bis": 118,
+     "label": "118 m²"
+    },
+    {
+     "von": 119,
+     "bis": 119,
+     "label": "119 m²"
+    },
+    {
+     "von": 120,
+     "bis": 120,
+     "label": "120 m²"
+    },
+    {
+     "von": 121,
+     "bis": 121,
+     "label": "121 m²"
+    },
+    {
+     "von": 122,
+     "bis": 122,
+     "label": "122 m²"
+    },
+    {
+     "von": 123,
+     "bis": 123,
+     "label": "123 m²"
+    },
+    {
+     "von": 124,
+     "bis": 124,
+     "label": "124 m²"
+    },
+    {
+     "von": 125,
+     "bis": 125,
+     "label": "125 m²"
+    },
+    {
+     "von": 126,
+     "bis": 126,
+     "label": "126 m²"
+    },
+    {
+     "von": 127,
+     "bis": 127,
+     "label": "127 m²"
+    },
+    {
+     "von": 128,
+     "bis": 128,
+     "label": "128 m²"
+    },
+    {
+     "von": 129,
+     "bis": 129,
+     "label": "129 m²"
+    },
+    {
+     "von": 130,
+     "bis": 130,
+     "label": "130 m²"
+    },
+    {
+     "von": 131,
+     "bis": 131,
+     "label": "131 m²"
+    },
+    {
+     "von": 132,
+     "bis": 132,
+     "label": "132 m²"
+    },
+    {
+     "von": 133,
+     "bis": 133,
+     "label": "133 m²"
+    },
+    {
+     "von": 134,
+     "bis": 134,
+     "label": "134 m²"
+    },
+    {
+     "von": 135,
+     "bis": 135,
+     "label": "135 m²"
+    },
+    {
+     "von": 136,
+     "bis": 136,
+     "label": "136 m²"
+    },
+    {
+     "von": 137,
+     "bis": 137,
+     "label": "137 m²"
+    },
+    {
+     "von": 138,
+     "bis": 138,
+     "label": "138 m²"
+    },
+    {
+     "von": 139,
+     "bis": 139,
+     "label": "139 m²"
+    },
+    {
+     "von": 140,
+     "bis": 140,
+     "label": "140 m²"
+    },
+    {
+     "von": 141,
+     "bis": 141,
+     "label": "141 m²"
+    },
+    {
+     "von": 142,
+     "bis": 142,
+     "label": "142 m²"
+    },
+    {
+     "von": 143,
+     "bis": 143,
+     "label": "143 m²"
+    },
+    {
+     "von": 144,
+     "bis": 144,
+     "label": "144 m²"
+    },
+    {
+     "von": 145,
+     "bis": 145,
+     "label": "145 m²"
+    },
+    {
+     "von": 146,
+     "bis": 146,
+     "label": "146 m²"
+    },
+    {
+     "von": 147,
+     "bis": 147,
+     "label": "147 m²"
+    },
+    {
+     "von": 148,
+     "bis": 148,
+     "label": "148 m²"
+    },
+    {
+     "von": 149,
+     "bis": 149,
+     "label": "149 m²"
+    },
+    {
+     "von": 150,
+     "bis": 150,
+     "label": "150 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "mittel": 15.05,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "mittel": 14.85,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "mittel": 14.76,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "mittel": 15.11,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "mittel": 15.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "mittel": 15.6,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "mittel": 15.62,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 0,
+    "mittel": 16.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 0,
+    "mittel": 17.83,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "mittel": 14.74,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "mittel": 14.54,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "mittel": 14.46,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "mittel": 14.8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "mittel": 14.95,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "mittel": 15.29,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "mittel": 15.32,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 1,
+    "mittel": 16.21,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 1,
+    "mittel": 17.52,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "mittel": 14.4,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "mittel": 14.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "mittel": 14.11,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "mittel": 14.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "mittel": 14.6,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "mittel": 14.95,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "mittel": 14.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 2,
+    "mittel": 15.86,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 2,
+    "mittel": 17.18,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "mittel": 14.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "mittel": 13.81,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "mittel": 13.73,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "mittel": 14.07,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "mittel": 14.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "mittel": 14.56,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 3,
+    "mittel": 14.59,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 3,
+    "mittel": 15.48,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 3,
+    "mittel": 16.8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 4,
+    "mittel": 13.6,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 4,
+    "mittel": 13.4,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 4,
+    "mittel": 13.31,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 4,
+    "mittel": 13.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 4,
+    "mittel": 13.81,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 4,
+    "mittel": 14.15,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 4,
+    "mittel": 14.18,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 4,
+    "mittel": 15.07,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 4,
+    "mittel": 16.38,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 5,
+    "mittel": 13.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 5,
+    "mittel": 12.96,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 5,
+    "mittel": 12.88,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 5,
+    "mittel": 13.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 5,
+    "mittel": 13.37,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 5,
+    "mittel": 13.72,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 5,
+    "mittel": 13.74,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 5,
+    "mittel": 14.63,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 5,
+    "mittel": 15.95,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 6,
+    "mittel": 12.71,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 6,
+    "mittel": 12.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 6,
+    "mittel": 12.43,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 6,
+    "mittel": 12.77,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 6,
+    "mittel": 12.92,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 6,
+    "mittel": 13.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 6,
+    "mittel": 13.29,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 6,
+    "mittel": 14.18,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 6,
+    "mittel": 15.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 7,
+    "mittel": 12.25,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 7,
+    "mittel": 12.05,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 7,
+    "mittel": 11.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 7,
+    "mittel": 12.31,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 7,
+    "mittel": 12.46,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 7,
+    "mittel": 12.8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 7,
+    "mittel": 12.83,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 7,
+    "mittel": 13.72,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 7,
+    "mittel": 15.04,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 8,
+    "mittel": 11.79,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 8,
+    "mittel": 11.59,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 8,
+    "mittel": 11.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 8,
+    "mittel": 11.85,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 8,
+    "mittel": 12,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 8,
+    "mittel": 12.34,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 8,
+    "mittel": 12.37,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 8,
+    "mittel": 13.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 8,
+    "mittel": 14.58,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 9,
+    "mittel": 11.34,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 9,
+    "mittel": 11.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 9,
+    "mittel": 11.06,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 9,
+    "mittel": 11.4,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 9,
+    "mittel": 11.55,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 9,
+    "mittel": 11.89,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 9,
+    "mittel": 11.92,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 9,
+    "mittel": 12.81,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 9,
+    "mittel": 14.12,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 10,
+    "mittel": 10.91,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 10,
+    "mittel": 10.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 10,
+    "mittel": 10.62,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 10,
+    "mittel": 10.96,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 10,
+    "mittel": 11.12,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 10,
+    "mittel": 11.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 10,
+    "mittel": 11.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 10,
+    "mittel": 12.37,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 10,
+    "mittel": 13.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 11,
+    "mittel": 10.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 11,
+    "mittel": 10.29,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 11,
+    "mittel": 10.21,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 11,
+    "mittel": 10.55,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 11,
+    "mittel": 10.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 11,
+    "mittel": 11.04,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 11,
+    "mittel": 11.07,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 11,
+    "mittel": 11.96,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 11,
+    "mittel": 13.28,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 12,
+    "mittel": 10.11,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 12,
+    "mittel": 9.91,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 12,
+    "mittel": 9.82,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 12,
+    "mittel": 10.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 12,
+    "mittel": 10.32,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 12,
+    "mittel": 10.66,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 12,
+    "mittel": 10.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 12,
+    "mittel": 11.57,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 12,
+    "mittel": 12.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 13,
+    "mittel": 9.76,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 13,
+    "mittel": 9.56,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 13,
+    "mittel": 9.47,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 13,
+    "mittel": 9.82,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 13,
+    "mittel": 9.97,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 13,
+    "mittel": 10.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 13,
+    "mittel": 10.33,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 13,
+    "mittel": 11.22,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 13,
+    "mittel": 12.54,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 14,
+    "mittel": 9.45,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 14,
+    "mittel": 9.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 14,
+    "mittel": 9.16,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 14,
+    "mittel": 9.51,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 14,
+    "mittel": 9.66,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 14,
+    "mittel": 10,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 14,
+    "mittel": 10.02,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 14,
+    "mittel": 10.91,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 14,
+    "mittel": 12.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 15,
+    "mittel": 9.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 15,
+    "mittel": 8.98,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 15,
+    "mittel": 8.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 15,
+    "mittel": 9.24,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 15,
+    "mittel": 9.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 15,
+    "mittel": 9.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 15,
+    "mittel": 9.76,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 15,
+    "mittel": 10.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 15,
+    "mittel": 11.97,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 16,
+    "mittel": 8.97,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 16,
+    "mittel": 8.77,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 16,
+    "mittel": 8.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 16,
+    "mittel": 9.03,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 16,
+    "mittel": 9.18,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 16,
+    "mittel": 9.52,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 16,
+    "mittel": 9.55,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 16,
+    "mittel": 10.44,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 16,
+    "mittel": 11.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 17,
+    "mittel": 8.81,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 17,
+    "mittel": 8.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 17,
+    "mittel": 8.52,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 17,
+    "mittel": 8.86,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 17,
+    "mittel": 9.01,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 17,
+    "mittel": 9.36,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 17,
+    "mittel": 9.38,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 17,
+    "mittel": 10.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 17,
+    "mittel": 11.59,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 18,
+    "mittel": 8.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 18,
+    "mittel": 8.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 18,
+    "mittel": 8.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 18,
+    "mittel": 8.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 18,
+    "mittel": 8.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 18,
+    "mittel": 9.24,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 18,
+    "mittel": 9.26,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 18,
+    "mittel": 10.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 18,
+    "mittel": 11.47,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 19,
+    "mittel": 8.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 19,
+    "mittel": 8.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 19,
+    "mittel": 8.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 19,
+    "mittel": 8.66,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 19,
+    "mittel": 8.81,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 19,
+    "mittel": 9.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 19,
+    "mittel": 9.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 19,
+    "mittel": 10.06,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 19,
+    "mittel": 11.38,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 20,
+    "mittel": 8.54,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 20,
+    "mittel": 8.34,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 20,
+    "mittel": 8.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 20,
+    "mittel": 8.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 20,
+    "mittel": 8.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 20,
+    "mittel": 9.09,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 20,
+    "mittel": 9.12,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 20,
+    "mittel": 10.01,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 20,
+    "mittel": 11.32,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 21,
+    "mittel": 8.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 21,
+    "mittel": 8.3,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 21,
+    "mittel": 8.21,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 21,
+    "mittel": 8.56,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 21,
+    "mittel": 8.71,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 21,
+    "mittel": 9.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 21,
+    "mittel": 9.07,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 21,
+    "mittel": 9.96,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 21,
+    "mittel": 11.28,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 22,
+    "mittel": 8.47,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 22,
+    "mittel": 8.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 22,
+    "mittel": 8.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 22,
+    "mittel": 8.53,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 22,
+    "mittel": 8.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 22,
+    "mittel": 9.02,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 22,
+    "mittel": 9.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 22,
+    "mittel": 9.94,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 22,
+    "mittel": 11.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 23,
+    "mittel": 8.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 23,
+    "mittel": 8.26,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 23,
+    "mittel": 8.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 23,
+    "mittel": 8.51,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 23,
+    "mittel": 8.67,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 23,
+    "mittel": 9.01,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 23,
+    "mittel": 9.03,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 23,
+    "mittel": 9.92,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 23,
+    "mittel": 11.24,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 24,
+    "mittel": 8.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 24,
+    "mittel": 8.26,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 24,
+    "mittel": 8.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 24,
+    "mittel": 8.52,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 24,
+    "mittel": 8.67,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 24,
+    "mittel": 9.01,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 24,
+    "mittel": 9.04,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 24,
+    "mittel": 9.93,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 24,
+    "mittel": 11.24,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 25,
+    "mittel": 8.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 25,
+    "mittel": 8.28,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 25,
+    "mittel": 8.2,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 25,
+    "mittel": 8.54,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 25,
+    "mittel": 8.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 25,
+    "mittel": 9.04,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 25,
+    "mittel": 9.06,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 25,
+    "mittel": 9.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 25,
+    "mittel": 11.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 26,
+    "mittel": 8.53,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 26,
+    "mittel": 8.33,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 26,
+    "mittel": 8.24,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 26,
+    "mittel": 8.58,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 26,
+    "mittel": 8.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 26,
+    "mittel": 9.08,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 26,
+    "mittel": 9.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 26,
+    "mittel": 9.99,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 26,
+    "mittel": 11.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 27,
+    "mittel": 8.58,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 27,
+    "mittel": 8.38,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 27,
+    "mittel": 8.3,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 27,
+    "mittel": 8.64,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 27,
+    "mittel": 8.79,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 27,
+    "mittel": 9.13,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 27,
+    "mittel": 9.16,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 27,
+    "mittel": 10.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 27,
+    "mittel": 11.37,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 28,
+    "mittel": 8.64,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 28,
+    "mittel": 8.44,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 28,
+    "mittel": 8.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 28,
+    "mittel": 8.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 28,
+    "mittel": 8.85,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 28,
+    "mittel": 9.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 28,
+    "mittel": 9.21,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 28,
+    "mittel": 10.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 28,
+    "mittel": 11.42,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 29,
+    "mittel": 8.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 29,
+    "mittel": 8.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 29,
+    "mittel": 8.39,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 29,
+    "mittel": 8.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 29,
+    "mittel": 8.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 29,
+    "mittel": 9.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 29,
+    "mittel": 9.26,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 29,
+    "mittel": 10.14,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 29,
+    "mittel": 11.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 30,
+    "mittel": 8.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 30,
+    "mittel": 8.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 30,
+    "mittel": 8.41,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 30,
+    "mittel": 8.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 30,
+    "mittel": 8.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 30,
+    "mittel": 9.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 30,
+    "mittel": 9.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 30,
+    "mittel": 10.16,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 30,
+    "mittel": 11.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 31,
+    "mittel": 8.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 31,
+    "mittel": 8.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 31,
+    "mittel": 8.39,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 31,
+    "mittel": 8.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 31,
+    "mittel": 8.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 31,
+    "mittel": 9.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 31,
+    "mittel": 9.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 31,
+    "mittel": 10.14,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 31,
+    "mittel": 11.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 32,
+    "mittel": 8.64,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 32,
+    "mittel": 8.44,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 32,
+    "mittel": 8.36,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 32,
+    "mittel": 8.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 32,
+    "mittel": 8.85,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 32,
+    "mittel": 9.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 32,
+    "mittel": 9.22,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 32,
+    "mittel": 10.11,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 32,
+    "mittel": 11.43,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 33,
+    "mittel": 8.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 33,
+    "mittel": 8.39,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 33,
+    "mittel": 8.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 33,
+    "mittel": 8.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 33,
+    "mittel": 8.81,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 33,
+    "mittel": 9.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 33,
+    "mittel": 9.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 33,
+    "mittel": 10.06,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 33,
+    "mittel": 11.38,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 34,
+    "mittel": 8.55,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 34,
+    "mittel": 8.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 34,
+    "mittel": 8.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 34,
+    "mittel": 8.61,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 34,
+    "mittel": 8.76,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 34,
+    "mittel": 9.11,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 34,
+    "mittel": 9.13,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 34,
+    "mittel": 10.02,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 34,
+    "mittel": 11.34,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 35,
+    "mittel": 8.52,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 35,
+    "mittel": 8.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 35,
+    "mittel": 8.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 35,
+    "mittel": 8.57,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 35,
+    "mittel": 8.72,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 35,
+    "mittel": 9.07,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 35,
+    "mittel": 9.09,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 35,
+    "mittel": 9.98,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 35,
+    "mittel": 11.3,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 36,
+    "mittel": 8.48,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 36,
+    "mittel": 8.27,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 36,
+    "mittel": 8.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 36,
+    "mittel": 8.53,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 36,
+    "mittel": 8.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 36,
+    "mittel": 9.03,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 36,
+    "mittel": 9.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 36,
+    "mittel": 9.94,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 36,
+    "mittel": 11.26,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 37,
+    "mittel": 8.43,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 37,
+    "mittel": 8.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 37,
+    "mittel": 8.14,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 37,
+    "mittel": 8.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 37,
+    "mittel": 8.64,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 37,
+    "mittel": 8.98,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 37,
+    "mittel": 9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 37,
+    "mittel": 9.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 37,
+    "mittel": 11.21,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 38,
+    "mittel": 8.37,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 38,
+    "mittel": 8.16,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 38,
+    "mittel": 8.08,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 38,
+    "mittel": 8.42,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 38,
+    "mittel": 8.57,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 38,
+    "mittel": 8.92,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 38,
+    "mittel": 8.94,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 38,
+    "mittel": 9.83,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 38,
+    "mittel": 11.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 39,
+    "mittel": 8.29,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 39,
+    "mittel": 8.08,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 39,
+    "mittel": 8,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 39,
+    "mittel": 8.34,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 39,
+    "mittel": 8.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 39,
+    "mittel": 8.84,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 39,
+    "mittel": 8.86,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 39,
+    "mittel": 9.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 39,
+    "mittel": 11.07,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 40,
+    "mittel": 8.19,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 40,
+    "mittel": 7.99,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 40,
+    "mittel": 7.91,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 40,
+    "mittel": 8.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 40,
+    "mittel": 8.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 40,
+    "mittel": 8.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 40,
+    "mittel": 8.77,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 40,
+    "mittel": 9.66,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 40,
+    "mittel": 10.98,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 41,
+    "mittel": 8.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 41,
+    "mittel": 7.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 41,
+    "mittel": 7.82,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 41,
+    "mittel": 8.16,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 41,
+    "mittel": 8.31,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 41,
+    "mittel": 8.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 41,
+    "mittel": 8.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 41,
+    "mittel": 9.57,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 41,
+    "mittel": 10.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 42,
+    "mittel": 8.02,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 42,
+    "mittel": 7.82,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 42,
+    "mittel": 7.74,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 42,
+    "mittel": 8.08,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 42,
+    "mittel": 8.23,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 42,
+    "mittel": 8.58,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 42,
+    "mittel": 8.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 42,
+    "mittel": 9.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 42,
+    "mittel": 10.81,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 43,
+    "mittel": 7.96,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 43,
+    "mittel": 7.76,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 43,
+    "mittel": 7.68,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 43,
+    "mittel": 8.02,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 43,
+    "mittel": 8.17,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 43,
+    "mittel": 8.51,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 43,
+    "mittel": 8.54,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 43,
+    "mittel": 9.43,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 43,
+    "mittel": 10.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 44,
+    "mittel": 7.92,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 44,
+    "mittel": 7.72,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 44,
+    "mittel": 7.63,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 44,
+    "mittel": 7.97,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 44,
+    "mittel": 8.13,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 44,
+    "mittel": 8.47,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 44,
+    "mittel": 8.49,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 44,
+    "mittel": 9.38,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 44,
+    "mittel": 10.7,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 45,
+    "mittel": 7.89,
+    "seite": "7"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 45,
+    "mittel": 7.69,
+    "seite": "7"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 45,
+    "mittel": 7.6,
+    "seite": "7"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 45,
+    "mittel": 7.94,
+    "seite": "7"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 45,
+    "mittel": 8.1,
+    "seite": "7"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 45,
+    "mittel": 8.44,
+    "seite": "7"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 45,
+    "mittel": 8.46,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 45,
+    "mittel": 9.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 45,
+    "mittel": 10.67,
+    "seite": "7"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 46,
+    "mittel": 7.87,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 46,
+    "mittel": 7.67,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 46,
+    "mittel": 7.58,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 46,
+    "mittel": 7.93,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 46,
+    "mittel": 8.08,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 46,
+    "mittel": 8.42,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 46,
+    "mittel": 8.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 46,
+    "mittel": 9.33,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 46,
+    "mittel": 10.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 47,
+    "mittel": 7.86,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 47,
+    "mittel": 7.66,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 47,
+    "mittel": 7.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 47,
+    "mittel": 7.92,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 47,
+    "mittel": 8.07,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 47,
+    "mittel": 8.41,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 47,
+    "mittel": 8.43,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 47,
+    "mittel": 9.32,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 47,
+    "mittel": 10.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 48,
+    "mittel": 7.86,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 48,
+    "mittel": 7.66,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 48,
+    "mittel": 7.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 48,
+    "mittel": 7.92,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 48,
+    "mittel": 8.07,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 48,
+    "mittel": 8.41,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 48,
+    "mittel": 8.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 48,
+    "mittel": 9.33,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 48,
+    "mittel": 10.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 49,
+    "mittel": 7.87,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 49,
+    "mittel": 7.67,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 49,
+    "mittel": 7.59,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 49,
+    "mittel": 7.93,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 49,
+    "mittel": 8.08,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 49,
+    "mittel": 8.42,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 49,
+    "mittel": 8.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 49,
+    "mittel": 9.34,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 49,
+    "mittel": 10.66,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 50,
+    "mittel": 7.9,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 50,
+    "mittel": 7.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 50,
+    "mittel": 7.61,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 50,
+    "mittel": 7.96,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 50,
+    "mittel": 8.11,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 50,
+    "mittel": 8.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 50,
+    "mittel": 8.48,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 50,
+    "mittel": 9.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 50,
+    "mittel": 10.68,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 51,
+    "mittel": 7.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 51,
+    "mittel": 7.74,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 51,
+    "mittel": 7.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 51,
+    "mittel": 8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 51,
+    "mittel": 8.15,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 51,
+    "mittel": 8.49,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 51,
+    "mittel": 8.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 51,
+    "mittel": 9.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 51,
+    "mittel": 10.72,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 52,
+    "mittel": 7.98,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 52,
+    "mittel": 7.78,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 52,
+    "mittel": 7.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 52,
+    "mittel": 8.04,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 52,
+    "mittel": 8.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 52,
+    "mittel": 8.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 52,
+    "mittel": 8.56,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 52,
+    "mittel": 9.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 52,
+    "mittel": 10.76,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 53,
+    "mittel": 8.02,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 53,
+    "mittel": 7.82,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 53,
+    "mittel": 7.74,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 53,
+    "mittel": 8.08,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 53,
+    "mittel": 8.23,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 53,
+    "mittel": 8.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 53,
+    "mittel": 8.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 53,
+    "mittel": 9.49,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 53,
+    "mittel": 10.81,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 54,
+    "mittel": 8.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 54,
+    "mittel": 7.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 54,
+    "mittel": 7.77,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 54,
+    "mittel": 8.11,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 54,
+    "mittel": 8.26,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 54,
+    "mittel": 8.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 54,
+    "mittel": 8.63,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 54,
+    "mittel": 9.52,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 54,
+    "mittel": 10.83,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 55,
+    "mittel": 8.06,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 55,
+    "mittel": 7.86,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 55,
+    "mittel": 7.78,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 55,
+    "mittel": 8.12,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 55,
+    "mittel": 8.27,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 55,
+    "mittel": 8.61,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 55,
+    "mittel": 8.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 55,
+    "mittel": 9.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 55,
+    "mittel": 10.84,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 56,
+    "mittel": 8.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 56,
+    "mittel": 7.84,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 56,
+    "mittel": 7.76,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 56,
+    "mittel": 8.1,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 56,
+    "mittel": 8.26,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 56,
+    "mittel": 8.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 56,
+    "mittel": 8.62,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 56,
+    "mittel": 9.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 56,
+    "mittel": 10.83,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 57,
+    "mittel": 8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 57,
+    "mittel": 7.8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 57,
+    "mittel": 7.72,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 57,
+    "mittel": 8.06,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 57,
+    "mittel": 8.21,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 57,
+    "mittel": 8.56,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 57,
+    "mittel": 8.58,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 57,
+    "mittel": 9.47,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 57,
+    "mittel": 10.79,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 58,
+    "mittel": 7.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 58,
+    "mittel": 7.73,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 58,
+    "mittel": 7.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 58,
+    "mittel": 7.99,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 58,
+    "mittel": 8.15,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 58,
+    "mittel": 8.49,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 58,
+    "mittel": 8.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 58,
+    "mittel": 9.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 58,
+    "mittel": 10.72,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 59,
+    "mittel": 7.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 59,
+    "mittel": 7.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 59,
+    "mittel": 7.56,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 59,
+    "mittel": 7.91,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 59,
+    "mittel": 8.06,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 59,
+    "mittel": 8.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 59,
+    "mittel": 8.42,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 59,
+    "mittel": 9.31,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 59,
+    "mittel": 10.63,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 60,
+    "mittel": 7.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 60,
+    "mittel": 7.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 60,
+    "mittel": 7.46,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 60,
+    "mittel": 7.81,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 60,
+    "mittel": 7.96,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 60,
+    "mittel": 8.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 60,
+    "mittel": 8.32,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 60,
+    "mittel": 9.21,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 60,
+    "mittel": 10.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 61,
+    "mittel": 7.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 61,
+    "mittel": 7.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 61,
+    "mittel": 7.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 61,
+    "mittel": 7.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 61,
+    "mittel": 7.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 61,
+    "mittel": 8.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 61,
+    "mittel": 8.22,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 61,
+    "mittel": 9.11,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 61,
+    "mittel": 10.43,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 62,
+    "mittel": 7.54,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 62,
+    "mittel": 7.34,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 62,
+    "mittel": 7.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 62,
+    "mittel": 7.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 62,
+    "mittel": 7.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 62,
+    "mittel": 8.09,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 62,
+    "mittel": 8.12,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 62,
+    "mittel": 9.01,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 62,
+    "mittel": 10.32,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 63,
+    "mittel": 7.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 63,
+    "mittel": 7.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 63,
+    "mittel": 7.17,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 63,
+    "mittel": 7.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 63,
+    "mittel": 7.66,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 63,
+    "mittel": 8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 63,
+    "mittel": 8.03,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 63,
+    "mittel": 8.92,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 63,
+    "mittel": 10.24,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 64,
+    "mittel": 7.39,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 64,
+    "mittel": 7.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 64,
+    "mittel": 7.1,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 64,
+    "mittel": 7.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 64,
+    "mittel": 7.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 64,
+    "mittel": 7.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 64,
+    "mittel": 7.96,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 64,
+    "mittel": 8.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 64,
+    "mittel": 10.17,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 65,
+    "mittel": 7.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 65,
+    "mittel": 7.15,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 65,
+    "mittel": 7.07,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 65,
+    "mittel": 7.41,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 65,
+    "mittel": 7.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 65,
+    "mittel": 7.91,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 65,
+    "mittel": 7.93,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 65,
+    "mittel": 8.82,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 65,
+    "mittel": 10.14,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 66,
+    "mittel": 7.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 66,
+    "mittel": 7.16,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 66,
+    "mittel": 7.08,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 66,
+    "mittel": 7.42,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 66,
+    "mittel": 7.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 66,
+    "mittel": 7.91,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 66,
+    "mittel": 7.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 66,
+    "mittel": 8.83,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 66,
+    "mittel": 10.14,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 67,
+    "mittel": 7.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 67,
+    "mittel": 7.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 67,
+    "mittel": 7.12,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 67,
+    "mittel": 7.46,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 67,
+    "mittel": 7.61,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 67,
+    "mittel": 7.95,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 67,
+    "mittel": 7.98,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 67,
+    "mittel": 8.87,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 67,
+    "mittel": 10.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 68,
+    "mittel": 7.47,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 68,
+    "mittel": 7.27,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 68,
+    "mittel": 7.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 68,
+    "mittel": 7.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 68,
+    "mittel": 7.68,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 68,
+    "mittel": 8.02,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 68,
+    "mittel": 8.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 68,
+    "mittel": 8.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 68,
+    "mittel": 10.26,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 69,
+    "mittel": 7.56,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 69,
+    "mittel": 7.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 69,
+    "mittel": 7.28,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 69,
+    "mittel": 7.62,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 69,
+    "mittel": 7.77,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 69,
+    "mittel": 8.12,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 69,
+    "mittel": 8.14,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 69,
+    "mittel": 9.03,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 69,
+    "mittel": 10.35,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 70,
+    "mittel": 7.66,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 70,
+    "mittel": 7.46,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 70,
+    "mittel": 7.37,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 70,
+    "mittel": 7.72,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 70,
+    "mittel": 7.87,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 70,
+    "mittel": 8.21,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 70,
+    "mittel": 8.24,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 70,
+    "mittel": 9.13,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 70,
+    "mittel": 10.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 71,
+    "mittel": 7.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 71,
+    "mittel": 7.54,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 71,
+    "mittel": 7.46,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 71,
+    "mittel": 7.8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 71,
+    "mittel": 7.96,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 71,
+    "mittel": 8.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 71,
+    "mittel": 8.32,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 71,
+    "mittel": 9.21,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 71,
+    "mittel": 10.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 72,
+    "mittel": 7.81,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 72,
+    "mittel": 7.61,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 72,
+    "mittel": 7.52,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 72,
+    "mittel": 7.87,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 72,
+    "mittel": 8.02,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 72,
+    "mittel": 8.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 72,
+    "mittel": 8.38,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 72,
+    "mittel": 9.27,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 72,
+    "mittel": 10.59,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 73,
+    "mittel": 7.84,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 73,
+    "mittel": 7.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 73,
+    "mittel": 7.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 73,
+    "mittel": 7.9,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 73,
+    "mittel": 8.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 73,
+    "mittel": 8.39,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 73,
+    "mittel": 8.41,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 73,
+    "mittel": 9.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 73,
+    "mittel": 10.62,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 74,
+    "mittel": 7.83,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 74,
+    "mittel": 7.63,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 74,
+    "mittel": 7.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 74,
+    "mittel": 7.89,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 74,
+    "mittel": 8.04,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 74,
+    "mittel": 8.38,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 74,
+    "mittel": 8.41,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 74,
+    "mittel": 9.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 74,
+    "mittel": 10.62,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 75,
+    "mittel": 7.79,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 75,
+    "mittel": 7.59,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 75,
+    "mittel": 7.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 75,
+    "mittel": 7.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 75,
+    "mittel": 8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 75,
+    "mittel": 8.34,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 75,
+    "mittel": 8.37,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 75,
+    "mittel": 9.26,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 75,
+    "mittel": 10.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 76,
+    "mittel": 7.73,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 76,
+    "mittel": 7.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 76,
+    "mittel": 7.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 76,
+    "mittel": 7.79,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 76,
+    "mittel": 7.94,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 76,
+    "mittel": 8.28,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 76,
+    "mittel": 8.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 76,
+    "mittel": 9.19,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 76,
+    "mittel": 10.51,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 77,
+    "mittel": 7.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 77,
+    "mittel": 7.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 77,
+    "mittel": 7.37,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 77,
+    "mittel": 7.71,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 77,
+    "mittel": 7.86,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 77,
+    "mittel": 8.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 77,
+    "mittel": 8.23,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 77,
+    "mittel": 9.12,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 77,
+    "mittel": 10.44,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 78,
+    "mittel": 7.58,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 78,
+    "mittel": 7.38,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 78,
+    "mittel": 7.29,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 78,
+    "mittel": 7.64,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 78,
+    "mittel": 7.79,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 78,
+    "mittel": 8.13,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 78,
+    "mittel": 8.15,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 78,
+    "mittel": 9.04,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 78,
+    "mittel": 10.36,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 79,
+    "mittel": 7.52,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 79,
+    "mittel": 7.31,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 79,
+    "mittel": 7.23,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 79,
+    "mittel": 7.57,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 79,
+    "mittel": 7.73,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 79,
+    "mittel": 8.07,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 79,
+    "mittel": 8.09,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 79,
+    "mittel": 8.98,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 79,
+    "mittel": 10.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 80,
+    "mittel": 7.47,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 80,
+    "mittel": 7.27,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 80,
+    "mittel": 7.18,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 80,
+    "mittel": 7.53,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 80,
+    "mittel": 7.68,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 80,
+    "mittel": 8.02,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 80,
+    "mittel": 8.04,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 80,
+    "mittel": 8.93,
+    "seite": "8"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 80,
+    "mittel": 10.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 81,
+    "mittel": 7.44,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 81,
+    "mittel": 7.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 81,
+    "mittel": 7.15,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 81,
+    "mittel": 7.49,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 81,
+    "mittel": 7.65,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 81,
+    "mittel": 7.99,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 81,
+    "mittel": 8.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 81,
+    "mittel": 8.9,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 81,
+    "mittel": 10.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 82,
+    "mittel": 7.42,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 82,
+    "mittel": 7.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 82,
+    "mittel": 7.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 82,
+    "mittel": 7.48,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 82,
+    "mittel": 7.63,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 82,
+    "mittel": 7.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 82,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 82,
+    "mittel": 8.89,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 82,
+    "mittel": 10.21,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 83,
+    "mittel": 7.42,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 83,
+    "mittel": 7.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 83,
+    "mittel": 7.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 83,
+    "mittel": 7.48,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 83,
+    "mittel": 7.63,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 83,
+    "mittel": 7.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 83,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 83,
+    "mittel": 8.89,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 83,
+    "mittel": 10.2,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 84,
+    "mittel": 7.43,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 84,
+    "mittel": 7.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 84,
+    "mittel": 7.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 84,
+    "mittel": 7.49,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 84,
+    "mittel": 7.64,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 84,
+    "mittel": 7.98,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 84,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 84,
+    "mittel": 8.89,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 84,
+    "mittel": 10.21,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 85,
+    "mittel": 7.44,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 85,
+    "mittel": 7.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 85,
+    "mittel": 7.15,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 85,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 85,
+    "mittel": 7.65,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 85,
+    "mittel": 7.99,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 85,
+    "mittel": 8.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 85,
+    "mittel": 8.9,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 85,
+    "mittel": 10.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 86,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 86,
+    "mittel": 7.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 86,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 86,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 86,
+    "mittel": 7.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 86,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 86,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 86,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 86,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 87,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 87,
+    "mittel": 7.25,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 87,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 87,
+    "mittel": 7.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 87,
+    "mittel": 7.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 87,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 87,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 87,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 87,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 88,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 88,
+    "mittel": 7.25,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 88,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 88,
+    "mittel": 7.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 88,
+    "mittel": 7.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 88,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 88,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 88,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 88,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 89,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 89,
+    "mittel": 7.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 89,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 89,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 89,
+    "mittel": 7.65,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 89,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 89,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 89,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 89,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 90,
+    "mittel": 7.44,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 90,
+    "mittel": 7.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 90,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 90,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 90,
+    "mittel": 7.65,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 90,
+    "mittel": 7.99,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 90,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 90,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 90,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 91,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 91,
+    "mittel": 7.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 91,
+    "mittel": 7.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 91,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 91,
+    "mittel": 7.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 91,
+    "mittel": 8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 91,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 91,
+    "mittel": 8.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 91,
+    "mittel": 10.23,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 92,
+    "mittel": 7.46,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 92,
+    "mittel": 7.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 92,
+    "mittel": 7.17,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 92,
+    "mittel": 7.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 92,
+    "mittel": 7.67,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 92,
+    "mittel": 8.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 92,
+    "mittel": 8.03,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 92,
+    "mittel": 8.92,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 92,
+    "mittel": 10.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 93,
+    "mittel": 7.48,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 93,
+    "mittel": 7.27,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 93,
+    "mittel": 7.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 93,
+    "mittel": 7.53,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 93,
+    "mittel": 7.69,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 93,
+    "mittel": 8.03,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 93,
+    "mittel": 8.05,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 93,
+    "mittel": 8.94,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 93,
+    "mittel": 10.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 94,
+    "mittel": 7.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 94,
+    "mittel": 7.3,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 94,
+    "mittel": 7.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 94,
+    "mittel": 7.56,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 94,
+    "mittel": 7.72,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 94,
+    "mittel": 8.06,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 94,
+    "mittel": 8.08,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 94,
+    "mittel": 8.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 94,
+    "mittel": 10.29,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 95,
+    "mittel": 7.54,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 95,
+    "mittel": 7.34,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 95,
+    "mittel": 7.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 95,
+    "mittel": 7.6,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 95,
+    "mittel": 7.75,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 95,
+    "mittel": 8.1,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 95,
+    "mittel": 8.12,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 95,
+    "mittel": 9.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 95,
+    "mittel": 10.33,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 96,
+    "mittel": 7.59,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 96,
+    "mittel": 7.39,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 96,
+    "mittel": 7.3,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 96,
+    "mittel": 7.65,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 96,
+    "mittel": 7.8,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 96,
+    "mittel": 8.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 96,
+    "mittel": 8.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 96,
+    "mittel": 9.05,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 96,
+    "mittel": 10.37,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 97,
+    "mittel": 7.63,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 97,
+    "mittel": 7.43,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 97,
+    "mittel": 7.35,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 97,
+    "mittel": 7.69,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 97,
+    "mittel": 7.84,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 97,
+    "mittel": 8.18,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 97,
+    "mittel": 8.21,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 97,
+    "mittel": 9.1,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 97,
+    "mittel": 10.42,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 98,
+    "mittel": 7.67,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 98,
+    "mittel": 7.47,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 98,
+    "mittel": 7.39,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 98,
+    "mittel": 7.73,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 98,
+    "mittel": 7.88,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 98,
+    "mittel": 8.22,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 98,
+    "mittel": 8.25,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 98,
+    "mittel": 9.14,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 98,
+    "mittel": 10.46,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 99,
+    "mittel": 7.71,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 99,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 99,
+    "mittel": 7.42,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 99,
+    "mittel": 7.76,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 99,
+    "mittel": 7.92,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 99,
+    "mittel": 8.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 99,
+    "mittel": 8.28,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 99,
+    "mittel": 9.17,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 99,
+    "mittel": 10.49,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 100,
+    "mittel": 7.73,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 100,
+    "mittel": 7.53,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 100,
+    "mittel": 7.44,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 100,
+    "mittel": 7.79,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 100,
+    "mittel": 7.94,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 100,
+    "mittel": 8.28,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 100,
+    "mittel": 8.3,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 100,
+    "mittel": 9.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 100,
+    "mittel": 10.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 101,
+    "mittel": 7.74,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 101,
+    "mittel": 7.53,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 101,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 101,
+    "mittel": 7.79,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 101,
+    "mittel": 7.94,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 101,
+    "mittel": 8.29,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 101,
+    "mittel": 8.31,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 101,
+    "mittel": 9.2,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 101,
+    "mittel": 10.52,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 102,
+    "mittel": 7.73,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 102,
+    "mittel": 7.52,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 102,
+    "mittel": 7.44,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 102,
+    "mittel": 7.78,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 102,
+    "mittel": 7.94,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 102,
+    "mittel": 8.28,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 102,
+    "mittel": 8.3,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 102,
+    "mittel": 9.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 102,
+    "mittel": 10.51,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 103,
+    "mittel": 7.7,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 103,
+    "mittel": 7.5,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 103,
+    "mittel": 7.42,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 103,
+    "mittel": 7.76,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 103,
+    "mittel": 7.91,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 103,
+    "mittel": 8.25,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 103,
+    "mittel": 8.28,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 103,
+    "mittel": 9.17,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 103,
+    "mittel": 10.49,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 104,
+    "mittel": 7.66,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 104,
+    "mittel": 7.46,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 104,
+    "mittel": 7.38,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 104,
+    "mittel": 7.72,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 104,
+    "mittel": 7.87,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 104,
+    "mittel": 8.21,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 104,
+    "mittel": 8.24,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 104,
+    "mittel": 9.13,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 104,
+    "mittel": 10.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 105,
+    "mittel": 7.61,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 105,
+    "mittel": 7.41,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 105,
+    "mittel": 7.32,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 105,
+    "mittel": 7.67,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 105,
+    "mittel": 7.82,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 105,
+    "mittel": 8.16,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 105,
+    "mittel": 8.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 105,
+    "mittel": 9.07,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 105,
+    "mittel": 10.39,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 106,
+    "mittel": 7.55,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 106,
+    "mittel": 7.34,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 106,
+    "mittel": 7.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 106,
+    "mittel": 7.6,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 106,
+    "mittel": 7.75,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 106,
+    "mittel": 8.1,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 106,
+    "mittel": 8.12,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 106,
+    "mittel": 9.01,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 106,
+    "mittel": 10.33,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 107,
+    "mittel": 7.47,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 107,
+    "mittel": 7.27,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 107,
+    "mittel": 7.19,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 107,
+    "mittel": 7.53,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 107,
+    "mittel": 7.68,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 107,
+    "mittel": 8.02,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 107,
+    "mittel": 8.05,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 107,
+    "mittel": 8.94,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 107,
+    "mittel": 10.26,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 108,
+    "mittel": 7.4,
+    "seite": "13"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 108,
+    "mittel": 7.2,
+    "seite": "13"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 108,
+    "mittel": 7.11,
+    "seite": "13"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 108,
+    "mittel": 7.45,
+    "seite": "13"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 108,
+    "mittel": 7.61,
+    "seite": "13"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 108,
+    "mittel": 7.95,
+    "seite": "13"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 108,
+    "mittel": 7.97,
+    "seite": "13"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 108,
+    "mittel": 8.86,
+    "seite": "13"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 108,
+    "mittel": 10.18,
+    "seite": "13"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 109,
+    "mittel": 7.32,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 109,
+    "mittel": 7.12,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 109,
+    "mittel": 7.03,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 109,
+    "mittel": 7.38,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 109,
+    "mittel": 7.53,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 109,
+    "mittel": 7.87,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 109,
+    "mittel": 7.9,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 109,
+    "mittel": 8.79,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 109,
+    "mittel": 10.1,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 110,
+    "mittel": 7.24,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 110,
+    "mittel": 7.04,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 110,
+    "mittel": 6.96,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 110,
+    "mittel": 7.3,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 110,
+    "mittel": 7.45,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 110,
+    "mittel": 7.8,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 110,
+    "mittel": 7.82,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 110,
+    "mittel": 8.71,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 110,
+    "mittel": 10.03,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 111,
+    "mittel": 7.17,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 111,
+    "mittel": 6.97,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 111,
+    "mittel": 6.88,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 111,
+    "mittel": 7.23,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 111,
+    "mittel": 7.38,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 111,
+    "mittel": 7.72,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 111,
+    "mittel": 7.75,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 111,
+    "mittel": 8.64,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 111,
+    "mittel": 9.95,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 112,
+    "mittel": 7.1,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 112,
+    "mittel": 6.9,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 112,
+    "mittel": 6.81,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 112,
+    "mittel": 7.16,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 112,
+    "mittel": 7.31,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 112,
+    "mittel": 7.65,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 112,
+    "mittel": 7.68,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 112,
+    "mittel": 8.57,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 112,
+    "mittel": 9.88,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 113,
+    "mittel": 7.04,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 113,
+    "mittel": 6.83,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 113,
+    "mittel": 6.75,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 113,
+    "mittel": 7.09,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 113,
+    "mittel": 7.24,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 113,
+    "mittel": 7.59,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 113,
+    "mittel": 7.61,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 113,
+    "mittel": 8.5,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 113,
+    "mittel": 9.82,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 114,
+    "mittel": 6.97,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 114,
+    "mittel": 6.77,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 114,
+    "mittel": 6.69,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 114,
+    "mittel": 7.03,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 114,
+    "mittel": 7.18,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 114,
+    "mittel": 7.53,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 114,
+    "mittel": 7.55,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 114,
+    "mittel": 8.44,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 114,
+    "mittel": 9.76,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 115,
+    "mittel": 6.92,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 115,
+    "mittel": 6.72,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 115,
+    "mittel": 6.63,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 115,
+    "mittel": 6.98,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 115,
+    "mittel": 7.13,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 115,
+    "mittel": 7.47,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 115,
+    "mittel": 7.49,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 115,
+    "mittel": 8.38,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 115,
+    "mittel": 9.7,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 116,
+    "mittel": 6.87,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 116,
+    "mittel": 6.67,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 116,
+    "mittel": 6.59,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 116,
+    "mittel": 6.93,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 116,
+    "mittel": 7.08,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 116,
+    "mittel": 7.42,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 116,
+    "mittel": 7.45,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 116,
+    "mittel": 8.34,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 116,
+    "mittel": 9.65,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 117,
+    "mittel": 6.83,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 117,
+    "mittel": 6.63,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 117,
+    "mittel": 6.55,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 117,
+    "mittel": 6.89,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 117,
+    "mittel": 7.04,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 117,
+    "mittel": 7.38,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 117,
+    "mittel": 7.41,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 117,
+    "mittel": 8.3,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 117,
+    "mittel": 9.62,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 118,
+    "mittel": 6.8,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 118,
+    "mittel": 6.6,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 118,
+    "mittel": 6.52,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 118,
+    "mittel": 6.86,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 118,
+    "mittel": 7.01,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 118,
+    "mittel": 7.35,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 118,
+    "mittel": 7.38,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 118,
+    "mittel": 8.27,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 118,
+    "mittel": 9.59,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 119,
+    "mittel": 6.79,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 119,
+    "mittel": 6.58,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 119,
+    "mittel": 6.5,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 119,
+    "mittel": 6.84,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 119,
+    "mittel": 6.99,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 119,
+    "mittel": 7.34,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 119,
+    "mittel": 7.36,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 119,
+    "mittel": 8.25,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 119,
+    "mittel": 9.57,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 120,
+    "mittel": 6.78,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 120,
+    "mittel": 6.58,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 120,
+    "mittel": 6.49,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 120,
+    "mittel": 6.84,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 120,
+    "mittel": 6.99,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 120,
+    "mittel": 7.33,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 120,
+    "mittel": 7.36,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 120,
+    "mittel": 8.24,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 120,
+    "mittel": 9.56,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 121,
+    "mittel": 6.79,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 121,
+    "mittel": 6.59,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 121,
+    "mittel": 6.5,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 121,
+    "mittel": 6.85,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 121,
+    "mittel": 7,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 121,
+    "mittel": 7.34,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 121,
+    "mittel": 7.36,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 121,
+    "mittel": 8.25,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 121,
+    "mittel": 9.57,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 122,
+    "mittel": 6.81,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 122,
+    "mittel": 6.61,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 122,
+    "mittel": 6.52,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 122,
+    "mittel": 6.87,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 122,
+    "mittel": 7.02,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 122,
+    "mittel": 7.36,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 122,
+    "mittel": 7.39,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 122,
+    "mittel": 8.28,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 122,
+    "mittel": 9.59,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 123,
+    "mittel": 6.85,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 123,
+    "mittel": 6.64,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 123,
+    "mittel": 6.56,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 123,
+    "mittel": 6.9,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 123,
+    "mittel": 7.06,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 123,
+    "mittel": 7.4,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 123,
+    "mittel": 7.42,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 123,
+    "mittel": 8.31,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 123,
+    "mittel": 9.63,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 124,
+    "mittel": 6.9,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 124,
+    "mittel": 6.69,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 124,
+    "mittel": 6.61,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 124,
+    "mittel": 6.95,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 124,
+    "mittel": 7.11,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 124,
+    "mittel": 7.45,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 124,
+    "mittel": 7.47,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 124,
+    "mittel": 8.36,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 124,
+    "mittel": 9.68,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 125,
+    "mittel": 6.96,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 125,
+    "mittel": 6.76,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 125,
+    "mittel": 6.67,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 125,
+    "mittel": 7.02,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 125,
+    "mittel": 7.17,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 125,
+    "mittel": 7.51,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 125,
+    "mittel": 7.53,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 125,
+    "mittel": 8.42,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 125,
+    "mittel": 9.74,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 126,
+    "mittel": 7.03,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 126,
+    "mittel": 6.83,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 126,
+    "mittel": 6.75,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 126,
+    "mittel": 7.09,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 126,
+    "mittel": 7.24,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 126,
+    "mittel": 7.58,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 126,
+    "mittel": 7.61,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 126,
+    "mittel": 8.5,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 126,
+    "mittel": 9.82,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 127,
+    "mittel": 7.11,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 127,
+    "mittel": 6.91,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 127,
+    "mittel": 6.83,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 127,
+    "mittel": 7.17,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 127,
+    "mittel": 7.32,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 127,
+    "mittel": 7.67,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 127,
+    "mittel": 7.69,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 127,
+    "mittel": 8.58,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 127,
+    "mittel": 9.9,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 128,
+    "mittel": 7.2,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 128,
+    "mittel": 7,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 128,
+    "mittel": 6.91,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 128,
+    "mittel": 7.26,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 128,
+    "mittel": 7.41,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 128,
+    "mittel": 7.75,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 128,
+    "mittel": 7.78,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 128,
+    "mittel": 8.66,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 128,
+    "mittel": 9.98,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 129,
+    "mittel": 7.29,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 129,
+    "mittel": 7.08,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 129,
+    "mittel": 7,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 129,
+    "mittel": 7.34,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 129,
+    "mittel": 7.49,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 129,
+    "mittel": 7.84,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 129,
+    "mittel": 7.86,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 129,
+    "mittel": 8.75,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 129,
+    "mittel": 10.07,
+    "seite": "14"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 130,
+    "mittel": 7.37,
+    "seite": "14"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 130,
+    "mittel": 7.17,
+    "seite": "14"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 130,
+    "mittel": 7.08,
+    "seite": "14"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 130,
+    "mittel": 7.43,
+    "seite": "14"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 130,
+    "mittel": 7.58,
+    "seite": "14"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 130,
+    "mittel": 7.92,
+    "seite": "14"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 130,
+    "mittel": 7.94,
+    "seite": "14"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 130,
+    "mittel": 8.83,
+    "seite": "14"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 130,
+    "mittel": 10.15,
+    "seite": "14"
+   }
+  ],
+  "geltung": {
+   "baujahr_von": null,
+   "baujahr_bis": null,
+   "wfl_von": 20,
+   "wfl_bis": 150
+  },
+  "zuschlaege": [
+   {
+    "merkmal": "bad_erneuert_seit_2000",
+    "label": "Bad und Sanitärbereich seit 2000 erneuert (1,5 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.0379065,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "elektro_erneuert_seit_2000",
+    "label": "Elektroinstallationen seit 2000 erneuert (2 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.050542,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "waermedaemmung_wand_seit_2000",
+    "label": "Wärmedämmung der Wand seit 2000 (2,5 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.0631775,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "waermedaemmung_dach_seit_2000",
+    "label": "Wärmedämmung des Daches seit 2000 (2,5 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.0631775,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "wohnungstuer_erneuert_seit_2000",
+    "label": "Eingangstür der Wohnung seit 2000 erneuert (2 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.050542,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "umfassend_modernisiert_seit_2000",
+    "label": "alle fünf Maßnahmen der Tabelle 2 seit 2000 (Bad, Elektro, Wand, Dach, Wohnungstür), nicht zusätzlich zu den einzelnen (10,5 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.2653455,
+    "bedingung": {
+     "baujahr_bis": 1999
+    },
+    "beleg": "S. 9 Tabelle 2 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "fussbodenheizung",
+    "label": "Fußbodenheizung als überwiegende Heizungsart, auch vor 2000 (3 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wert": 0.075813,
+    "beleg": "S. 9 Tabelle 2, S. 10 Tabelle 4"
+   },
+   {
+    "merkmal": "baujahr_ab_2000_voll_modernisiert",
+    "label": "ab 2000 erbaut, gilt als voll modernisiert (10,5 Punkte Modernisierungsindex)",
+    "art": "eur_qm",
+    "wfl_klassen": [
+     {
+      "von": null,
+      "bis": null,
+      "wert": 0.2653455
+     }
+    ],
+    "bedingung": {
+     "baujahr_von": 2000
+    },
+    "beleg": "S. 9 unter Tabelle 2 („Seit dem Jahr 2000 erbaute Wohnungen gelten automatisch als voll modernisiert und erhalten 10,5 Punkte, 13,5 Punkte mit Fußbodenheizung“)",
+    "lesart": "gilt ohne Angabe für jedes Baujahr ab 2000, deshalb als Zuschlag für alle Wohnungsgrößen (eine Klasse ohne Grenzen), nicht als Merkmal zum Ankreuzen"
+   },
+   {
+    "merkmal": "balkon_terrasse_garten",
+    "label": "Balkon, Terrasse oder Garten in gutem Zustand (0,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.01394,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "fahrradkeller",
+    "label": "Fahrradkeller oder Fahrradgarage in gutem Zustand (1,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.04182,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "abstellraum",
+    "label": "Abstellraum in gutem Zustand (1,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.04182,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "rolllaeden_jalousien",
+    "label": "Rollläden oder Jalousien in gutem Zustand (1 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.02788,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "aussenfassade_gut",
+    "label": "Außenfassade in gutem Zustand (2 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.05576,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "bad_sanitaer_guter_zustand",
+    "label": "Bad und Sanitärbereich in gutem Zustand (2,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.0697,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "fussbodenbelag_gut",
+    "label": "Fußbodenbelag in gutem Zustand (1,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.04182,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "fenster_tueren_gut",
+    "label": "Fenster und Türen in gutem Zustand (2 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.05576,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "schalldaemmung_gut",
+    "label": "Schalldämmung nach innen und außen in gutem Zustand (1,5 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.04182,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "aufzug",
+    "label": "Aufzug im Gebäude (1 Punkte Ausstattungsindex)",
+    "art": "eur_qm",
+    "wert": 0.02788,
+    "beleg": "S. 9 Tabelle 3 (Punkte), S. 10 Tabelle 4 (Zuschlag je Punkt aus der Tabelle)"
+   },
+   {
+    "merkmal": "einbaukueche",
+    "label": "vom Vermieter gestellte Einbauküche (inkl. Instandsetzungspflicht)",
+    "art": "eur_qm",
+    "wert": 0.8,
+    "beleg": "S. 11 Tabelle 5"
+   },
+   {
+    "merkmal": "schlechte_parkplatzsituation",
+    "label": "schlechte Parkplatzsituation im Wohngebiet",
+    "art": "eur_qm",
+    "wert": -0.28,
+    "beleg": "S. 11 Tabelle 5"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1992,
+    "wfl": 68,
+    "merkmale": {
+     "waermedaemmung_wand_seit_2000": true,
+     "waermedaemmung_dach_seit_2000": true,
+     "wohnungstuer_erneuert_seit_2000": true,
+     "abstellraum": true,
+     "rolllaeden_jalousien": true,
+     "aussenfassade_gut": true,
+     "bad_sanitaer_guter_zustand": true,
+     "fenster_tueren_gut": true,
+     "einbaukueche": true,
+     "schlechte_parkplatzsituation": true
+    }
+   },
+   "erwartet": {
+    "mittel": 9.36
+   },
+   "seite": "5–6",
+   "art": "anwendungsbeispiel",
+   "anmerkung": "68 m², 1990–1999: Grundmiete 8,41; Modernisierung 7 Punkte, Ausstattung 9 Punkte → Tabelle 4 +0,43; Küche +0,80, Parkplatz −0,28 → 9,36 €/m² (636,48 €)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "mittel": 7.96
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "70 m², 1970–1979, ohne Merkmale = Grundmiete"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 85
+   },
+   "erwartet": {
+    "mittel": 9.09
+   },
+   "seite": "8, 9, 10",
+   "art": "tabellenzelle",
+   "anmerkung": "85 m², 2010–2019: 8,82 + Tabelle 4 (10,5 / 0) +0,27 = 9,09"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 50,
+    "merkmale": {
+     "fussbodenheizung": true,
+     "aufzug": true,
+     "balkon_terrasse_garten": true,
+     "abstellraum": true,
+     "fenster_tueren_gut": true,
+     "fussbodenbelag_gut": true,
+     "bad_sanitaer_guter_zustand": true,
+     "aussenfassade_gut": true,
+     "rolllaeden_jalousien": true,
+     "schalldaemmung_gut": true,
+     "fahrradkeller": true
+    }
+   },
+   "erwartet": {
+    "mittel": 12.24
+   },
+   "seite": "7, 9, 10",
+   "art": "tabellenzelle",
+   "anmerkung": "50 m², ab 2020: 11,48 + Tabelle 4 (13,5 / 15) +0,76 = 12,24"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 120,
+    "merkmale": {
+     "umfassend_modernisiert_seit_2000": true,
+     "fussbodenheizung": true,
+     "abstellraum": true
+    }
+   },
+   "erwartet": {
+    "mittel": 7.82
+   },
+   "seite": "13, 9, 10",
+   "art": "tabellenzelle",
+   "anmerkung": "120 m², 1960–1969: 7,44 + Tabelle 4 (13,5 / 1,5) +0,38 = 7,82"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1990,
+    "wfl": 151
+   },
+   "erwartet": null,
+   "seite": "14",
+   "art": "tabellenzelle",
+   "anmerkung": "über 150 m² nicht anwendbar"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1990,
+    "wfl": 19
+   },
+   "erwartet": null,
+   "seite": "14",
+   "art": "tabellenzelle",
+   "anmerkung": "unter 20 m² nicht anwendbar"
+  }
+ ]
+}

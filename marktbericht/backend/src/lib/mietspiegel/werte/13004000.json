@@ -7,11 +7,12 @@
   "gueltig_ab": "2026-01-01",
   "gueltig_bis": null,
   "quelle": {
-    "url": "https://www.schwerin.de/export/sites/default/.galleries/Dokumente/Planen-Bauen/Grundstuecksmarkt/Mietspiegel-2026-2027.pdf",
-    "dokument": "Qualifizierter Mietspiegel 2026/2027 der Landeshauptstadt Schwerin gemäß § 558d BGB (Arbeitskreis Mietspiegel / Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Schwerin), beschlossen 18.12.2025, Tabelle 2 (S. 5), Tabellen 3–5 (S. 6), Beispiel (S. 7)",
+    "url": "https://web.archive.org/web/20260903061759/https://www.schwerin.de/export/sites/default/.galleries/Dokumente/Planen-Bauen/Grundstuecksmarkt/Mietspiegel-2026-2027.pdf",
+    "url_alt": "https://www.schwerin.de/export/sites/default/.galleries/Dokumente/Planen-Bauen/Grundstuecksmarkt/Mietspiegel-2026-2027.pdf (amtliche Adresse; schwerin.de ist seit Ende 2026 eine verkleinerte Seite ohne Dokumente, alle Grundstücksmarkt-Adressen und /gutachterausschuss liefern 404, gemessen 05.12.2026)",
+    "dokument": "Qualifizierter Mietspiegel 2026/2027 der Landeshauptstadt Schwerin gemäß § 558d BGB (Arbeitskreis Mietspiegel / Gutachterausschuss für Grundstückswerte in der Landeshauptstadt Schwerin), beschlossen 18.12.2025, Tabelle 2 (S. 5), Tabellen 3–5 (S. 6), Beispiel (S. 7); die Archivkopie vom 03.09.2026 ist dieselbe Ausgabe (Titel, Beschluss 18.12.2025, wirksam ab 01.01.2026); gedruckt im BürgerBüro des Stadthauses gegen 1 €",
     "seite": "5",
     "lizenz": "keine Lizenzangabe; Druckausgabe gegen Schutzgebühr 1 €, PDF frei auf der Stadtseite (§ 558c Abs. 4 BGB)",
-    "abgerufen": "2026-11-09"
+    "abgerufen": "2026-12-05"
   },
   "einheit": "eur_qm_nettokalt",
   "form": "tabelle",
