@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Jahresabschluss</title>
+<!-- v6210 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für das Werkzeug jahresabschluss.
+     Marcel 05.12.2026: „Kann der MCP-Connector auch den Jahresabschluss von Objekten, und auch von den Objekten des ganzen Jahres,
+     und auch visualisiert?“ und „ja, aber über den MCP“.
+     Je Objekt: Kopf mit Fortschritt, Kennzahl-Karten, Einnahmen und Ausgaben als Wasserfall bis zum Ergebnis der Anlage V, Ist gegen Plan,
+     Cashflow, die Schritte des Jahresabgleichs mit „Mit Claude durchführen“ (Nachricht an Claude, Claude fragt die Werte nacheinander ab
+     und speichert erst nach dem Ja) und dem Absprung in den Jahresabgleich der App. Portfolio: Kennzahlen, Ergebnis je Objekt als Grafik,
+     sortierbare Tabelle mit Summe, Fortschritt je Objekt.
+     ALLE Zahlen kommen fertig aus structuredContent (services/mcp/jahr.js), hier wird nur gezeichnet. Keine externen Skripte, Schriften
+     oder Bilder, Texte nie als HTML (esc), SVG-Farben nur über Klassen (kein var() in Präsentationsattributen). Breite nach der Ansicht
+     (Container-Abfragen), hell und dunkel. -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;
+  --bg:#F4F2EC;--seite:#fff;--tx:#16161A;--tx2:#5F5E66;--linie:#E3E1DA;--soft:#F5F3EE;--gold-l:#f6efd9;--balken:#efece4;--schatten:0 2px 14px rgba(0,0,0,.08)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--seite:#141311;--tx:#f3efe4;--tx2:#a59d8b;--linie:#2c2924;--soft:#1b1916;--gold-l:#2a2416;--balken:#24211c;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--seite:#141311;--tx:#f3efe4;--tx2:#a59d8b;--linie:#2c2924;--soft:#1b1916;--gold-l:#2a2416;--balken:#24211c;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:12px;width:100%;overflow-x:hidden;container-type:inline-size}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:24px;line-height:1.2;overflow-wrap:anywhere}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+p{margin:0 0 8px}
+.num{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-lo)}
+:root[data-theme="dark"] .eyebrow{color:var(--gold)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .eyebrow{color:var(--gold)}}
+.sub,.det{color:var(--tx2)}.det{font-size:12px}
+.seite{background:var(--seite);border-radius:10px;box-shadow:var(--schatten);border:1px solid var(--linie);padding:18px 20px;margin:0 0 14px;min-width:0}
+.kopf{background:#050505 radial-gradient(ellipse at 15% 0%,rgba(201,168,76,.28),transparent 62%);color:#fff;border:0}
+.kopf .eyebrow{color:#E8CC7A}.kopf .sub{color:#c9c3b4}
+.kopf-z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.marke{display:inline-flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:#fff;margin-bottom:10px}
+.marke i{width:11px;height:11px;border-radius:50%;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);display:inline-block}
+.ring{width:92px;height:92px;display:block}
+.ring .spur{fill:none;stroke:#2c2924;stroke-width:9}.ring .fort{fill:none;stroke:#C9A84C;stroke-width:9;stroke-linecap:round}
+.ring .rz{font:600 20px "JetBrains Mono",monospace;fill:#fff}.ring .rt{font:10px "JetBrains Mono",monospace;fill:#c9c3b4}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+button{font:600 12.5px Inter,sans-serif;border:1px solid var(--linie);background:var(--seite);color:var(--tx);border-radius:999px;padding:7px 14px;cursor:pointer}
+.kopf button{background:transparent;color:#fff;border-color:#4a443a}
+button.p,.kopf button.p{background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);color:#050505;border-color:transparent}
+button:disabled{opacity:.55;cursor:wait}
+button.klein{padding:5px 11px;font-size:12px}
+.fertig{border-left:4px solid var(--gruen);background:rgba(63,165,108,.12);padding:9px 12px;border-radius:0 6px 6px 0;margin:12px 0 0;font-weight:600;color:#fff}
+.hinweis{border-left:4px solid var(--gold);background:var(--gold-l);padding:9px 12px;margin:10px 0;font-size:13px;border-radius:0 6px 6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--linie);border-top:4px solid var(--gold);border-radius:6px;padding:9px 11px;min-width:0;background:var(--seite)}
+.kpi .kl{font:600 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
+.kpi .kw{font:600 18px/1.25 "JetBrains Mono",monospace;margin-top:4px;overflow-wrap:anywhere}
+.kpi .ks{font-size:11.5px;color:var(--tx2);margin-top:2px}
+.pos{color:var(--gruen)}.neg{color:var(--rot)}
+.zwei{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.grafik{width:100%;height:auto;display:block;font-family:"JetBrains Mono",ui-monospace,monospace}
+.grafik.jeobj,.grafik.wf{max-width:640px}
+.grafik .g{stroke:var(--linie);stroke-width:.8}.grafik .null{stroke:var(--tx2);stroke-width:1}
+.grafik .a{font-size:10px;fill:var(--tx2)}.grafik .t{font-size:10.5px;fill:var(--tx)}
+.grafik .start{fill:#C9A84C}.grafik .minus{fill:#B8625C;opacity:.82}.grafik .ende-p{fill:#3FA56C}.grafik .ende-n{fill:#B8625C}
+.grafik .verb{stroke:var(--tx2);stroke-width:.8;stroke-dasharray:2 2}
+.grafik .bp{fill:#3FA56C}.grafik .bn{fill:#B8625C}
+.tw{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font:600 10px/1.3 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);text-align:left;padding:6px 8px;border-bottom:2px solid var(--tx);white-space:nowrap}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--tx)}th.s[data-dir="auf"]::after{content:" ▲"}th.s[data-dir="ab"]::after{content:" ▼"}
+td{padding:6px 8px;border-bottom:1px solid var(--linie);vertical-align:top;overflow-wrap:anywhere}
+td.r,th.r{text-align:right}td.num{white-space:nowrap}
+tr.summe td{font-weight:600;border-top:2px solid var(--tx);border-bottom:0;background:var(--gold-l)}
+table.pf{min-width:540px}table.pf td:first-child{min-width:120px}tr[data-oid]{cursor:pointer}tr[data-oid]:hover td{background:var(--soft)}
+.schritte{display:grid;gap:8px}
+.schritt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--linie);border-radius:8px;padding:9px 12px}
+.schritt .nr{font:600 12px "JetBrains Mono",monospace;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--tx2)}
+.schritt.ok .nr{background:#3FA56C;color:#fff}.schritt.fest .nr{background:#050505;color:#E8CC7A}
+.schritt b{font-size:13.5px}.schritt .wg{font-size:12px;color:var(--tx2)}
+.schritt .tasten{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;padding:4px 6px;border-radius:4px;background:var(--soft);color:var(--tx2);margin-left:6px}
+.chip.ok{background:rgba(63,165,108,.16);color:var(--gruen)}.chip.offen{background:rgba(184,98,92,.14);color:var(--rot)}.chip.fest{background:#050505;color:#E8CC7A}
+.balk{height:7px;background:var(--balken);border-radius:4px;overflow:hidden;min-width:54px}.balk span{display:block;height:100%;background:var(--gold)}
+ul.fehlt{margin:4px 0 0;padding-left:18px;font-size:13px}
+.meldung{min-height:16px}
+.leer{color:var(--tx2);padding:12px}
+@container (max-width:760px){.zwei{grid-template-columns:minmax(0,1fr)}h1{font-size:21px}}
+@container (max-width:560px){.kopf-z{grid-template-columns:minmax(0,1fr)}.ring{width:76px;height:76px}.schritt{grid-template-columns:auto minmax(0,1fr)}.schritt .tasten{grid-column:1 / -1;justify-content:flex-start}
+  .seite{padding:14px}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpi .kw{font-size:15px}td.opt,th.opt{display:none}}
+@container (max-width:400px){.w{padding:8px}th,td{padding:5px 4px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="leer">Jahresabschluss wird geladen …</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, portfolio: null, sort: { k: null, dir: 'ab' } };
+  var STAND = { erledigt: 'erledigt', festgeschrieben: 'festgeschrieben', offen: 'offen', teilweise: 'teilweise', in_der_app: 'in der App', erst_nach_jahresende: 'nach Jahresende' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function istZ(v) { return typeof v === 'number' && isFinite(v); }
+  function eur(v) { return istZ(v) ? Math.round(v).toLocaleString('de-DE') + ' €' : 'n. v.'; }
+  function eurVz(v) { return istZ(v) ? (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(Math.round(v)).toLocaleString('de-DE') + ' €' : 'n. v.'; }
+  function z2(v) { return istZ(v) ? v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'n. v.'; }
+  function kl(v) { return istZ(v) ? (v > 0 ? 'pos' : (v < 0 ? 'neg' : '')) : ''; }
+  function kpi(art, titel, wert, zusatz, klasse) { return '<div class="kpi" data-kpi="' + art + '"><div class="kl">' + esc(titel) + '</div><div class="kw ' + (klasse || '') + '">' + esc(wert) + '</div>' + (zusatz ? '<div class="ks">' + esc(zusatz) + '</div>' : '') + '</div>'; }
+
+  /* ── Ring Fortschritt (SVG, Farben über Klassen) ── */
+  function ring(erl, von) {
+    var r = 36, u = 2 * Math.PI * r, t = von ? erl / von : 0;
+    return '<svg class="ring" viewBox="0 0 92 92" role="img" aria-label="' + erl + ' von ' + von + ' Schritten erledigt"><circle class="spur" cx="46" cy="46" r="' + r + '"/>'
+      + '<circle class="fort" cx="46" cy="46" r="' + r + '" stroke-dasharray="' + (u * t).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 46 46)"/>'
+      + '<text class="rz" x="46" y="50" text-anchor="middle">' + erl + '/' + von + '</text><text class="rt" x="46" y="66" text-anchor="middle">Schritte</text></svg>';
+  }
+
+  /* Breite der Grafik nach der Ansicht (Schrift bleibt lesbar, auch bei 390 px) */
+  function breiteGrafik() { var a = document.getElementById('app'), w = a ? a.clientWidth - 70 : 520; return Math.max(300, Math.min(640, w)); }
+  /* ── Wasserfall: Einnahmen minus Ausgabengruppen bis zum Ergebnis der Anlage V ── */
+  function wasserfall(wf) {
+    if (!wf || !wf.length) return '';
+    var lauf = 0, stufen = [];
+    wf.forEach(function (w) {
+      if (w.art === 'start') { stufen.push({ n: w.name, a: 0, b: w.betrag, k: 'start', w: w.betrag }); lauf = w.betrag; }
+      else if (w.art === 'minus') { stufen.push({ n: w.name, a: lauf, b: lauf - w.betrag, k: 'minus', w: -w.betrag }); lauf -= w.betrag; }
+      else stufen.push({ n: w.name, a: 0, b: w.betrag, k: w.betrag >= 0 ? 'ende-p' : 'ende-n', w: w.betrag });
+    });
+    var werte = [0]; stufen.forEach(function (s) { werte.push(s.a, s.b); });
+    var min = Math.min.apply(null, werte), max = Math.max.apply(null, werte); if (max === min) max = min + 1;
+    var W = breiteGrafik(), L = Math.round(W * 0.3), R = 62, zeile = 26, H = stufen.length * zeile + 24;
+    var X = function (v) { return L + (v - min) / (max - min) * (W - L - R); };
+    var s = '<svg class="grafik wf" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Einnahmen und Ausgaben bis zum Ergebnis">';
+    s += '<line class="null" x1="' + X(0).toFixed(1) + '" x2="' + X(0).toFixed(1) + '" y1="4" y2="' + (H - 18) + '"/>';
+    stufen.forEach(function (st, i) {
+      var y = 6 + i * zeile, x1 = X(Math.min(st.a, st.b)), x2 = X(Math.max(st.a, st.b));
+      var mx = Math.max(10, Math.floor(L / 7.2)), name = st.n.length > mx ? st.n.slice(0, mx - 1) + '…' : st.n;
+      s += '<text class="t" x="' + (L - 8) + '" y="' + (y + 13) + '" text-anchor="end">' + esc(name) + '</text>';
+      s += '<rect class="' + st.k + '" data-name="' + esc(st.n) + '" data-wert="' + Math.round(st.w) + '" x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(1.5, x2 - x1).toFixed(1) + '" height="18" rx="3"/>';
+      s += '<text class="a" x="' + (x2 + 5).toFixed(1) + '" y="' + (y + 13) + '">' + esc((st.k === 'minus' ? (st.w < 0 ? '−' : '+') : (st.w < 0 ? '−' : '')) + Math.abs(Math.round(st.w)).toLocaleString('de-DE')) + '</text>';
+      if (i < stufen.length - 1 && st.k !== 'ende-p' && st.k !== 'ende-n') s += '<line class="verb" x1="' + X(st.b).toFixed(1) + '" x2="' + X(st.b).toFixed(1) + '" y1="' + (y + 18) + '" y2="' + (y + zeile) + '"/>';
+    });
+    return s + '<text class="a" x="' + L + '" y="' + (H - 4) + '">€ im Jahr</text></svg>';
+  }
+
+  /* ── Ergebnis je Objekt (Portfolio), um null herum ── */
+  function balkenJeObjekt(obj) {
+    var r = obj.filter(function (o) { return o.abschluss && o.abschluss.steuer && istZ(o.abschluss.steuer.ergebnis_vv); });
+    if (!r.length) return '<p class="det">Für kein Objekt ist eine Anlage V des Jahres gespeichert.</p>';
+    var w = r.map(function (o) { return o.abschluss.steuer.ergebnis_vv; }), min = Math.min(0, Math.min.apply(null, w)), max = Math.max(0, Math.max.apply(null, w)); if (max === min) max = min + 1;
+    var W = breiteGrafik(), L = Math.round(W * 0.3), R = 70, zeile = 24, H = r.length * zeile + 10;
+    var X = function (v) { return L + (v - min) / (max - min) * (W - L - R); };
+    var s = '<svg class="grafik jeobj" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ergebnis Anlage V je Objekt"><line class="null" x1="' + X(0).toFixed(1) + '" x2="' + X(0).toFixed(1) + '" y1="2" y2="' + (H - 4) + '"/>';
+    r.forEach(function (o, i) {
+      var v = o.abschluss.steuer.ergebnis_vv, y = 4 + i * zeile, x1 = X(Math.min(0, v)), x2 = X(Math.max(0, v)), n = String(o.bezeichnung || o.adresse || '');
+      s += '<text class="t" x="' + (L - 8) + '" y="' + (y + 12) + '" text-anchor="end">' + esc(n.length > Math.floor(L / 7.2) ? n.slice(0, Math.floor(L / 7.2) - 1) + '…' : n) + '</text>'
+        + '<rect class="' + (v >= 0 ? 'bp' : 'bn') + '" x="' + x1.toFixed(1) + '" y="' + y + '" width="' + Math.max(1.5, x2 - x1).toFixed(1) + '" height="16" rx="3"/>'
+        + '<text class="a" x="' + (v >= 0 ? x2 + 5 : x2 + 5).toFixed(1) + '" y="' + (y + 12) + '">' + esc(eurVz(v)) + '</text>';
+    });
+    return s + '</svg>';
+  }
+
+  /* ── Ein Objekt ── */
+  function schritteHtml(o, x) {
+    var offen = {}; (x.durchfuehren || []).forEach(function (d) { offen[d.schritt] = d; });
+    return '<div class="schritte">' + (o.schritte || []).map(function (s, i) {
+      var ok = s.stand === 'erledigt', fest = s.stand === 'festgeschrieben', d = offen[s.schritt];
+      var tasten = '';
+      if (d && d.in_claude && d.in_claude !== 'nein') tasten += '<button class="p klein" type="button" data-a="fuehren" data-text="' + esc(d.nachricht) + '">Mit Claude durchführen</button>';
+      if (d && d.sprung) tasten += '<button class="klein" type="button" data-a="link" data-url="' + esc(d.sprung) + '">In DealPilot</button>';
+      return '<div class="schritt' + (ok ? ' ok' : '') + (fest ? ' fest' : '') + '" data-schritt="' + esc(s.schritt) + '"><span class="nr">' + (ok || fest ? '✓' : (i + 1)) + '</span>'
+        + '<div><b>' + esc(s.name) + '</b><span class="chip ' + (ok ? 'ok' : (fest ? 'fest' : 'offen')) + '">' + esc(STAND[s.stand] || s.stand) + '</span>'
+        + (d ? '<div class="wg">In Claude: ' + esc(d.in_claude === 'ja' ? 'ja' : (d.in_claude === 'teilweise' ? 'teilweise' : 'nein')) + '. ' + esc(d.grund) + '</div>' : '') + '</div>'
+        + '<div class="tasten">' + tasten + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function istPlanHtml(x) {
+    var p = x.ist_plan || {}, c = x.cashflow || {};
+    var z = [['Kaltmiete', p.miete_plan, p.miete_ist, p.miete_abweichung, p.miete_quelle ? 'Ist ' + p.miete_quelle : ''],
+      ['Restschuld 31.12.', p.restschuld_plan, p.restschuld_ist, p.restschuld_abweichung, ''],
+      ['Tilgung im Jahr', p.tilgung_plan, p.tilgung_ist, istZ(p.tilgung_plan) && istZ(p.tilgung_ist) ? p.tilgung_ist - p.tilgung_plan : null, 'aus der Restschuld'],
+      ['Cashflow vor Steuer', c.plan_vor_steuer, c.stand_vor_steuer, istZ(c.plan_vor_steuer) && istZ(c.stand_vor_steuer) ? c.stand_vor_steuer - c.plan_vor_steuer : null, c.stand_am ? 'Stand ' + c.stand_am : ''],
+      ['Cashflow nach Steuer', c.plan_nach_steuer, c.stand_nach_steuer, istZ(c.plan_nach_steuer) && istZ(c.stand_nach_steuer) ? c.stand_nach_steuer - c.plan_nach_steuer : null, c.stand_am ? 'Stand ' + c.stand_am : '']];
+    return '<div class="tw"><table class="istplan"><thead><tr><th></th><th class="r">Plan</th><th class="r">Ist bzw. Stand</th><th class="r">Abweichung</th><th class="opt"></th></tr></thead><tbody>'
+      + z.map(function (r) { return '<tr data-zeile="' + esc(r[0]) + '"><td>' + esc(r[0]) + '</td><td class="r num">' + eur(r[1]) + '</td><td class="r num">' + eur(r[2]) + '</td><td class="r num ' + kl(r[3]) + '">' + eurVz(r[3]) + '</td><td class="det opt">' + esc(r[4]) + '</td></tr>'; }).join('')
+      + '<tr><td>Leerstand</td><td></td><td class="r num">' + (istZ(p.leer_monate) ? z2(p.leer_monate).replace(',00', '') + ' Monate' : 'n. v.') + '</td><td></td><td class="opt"></td></tr>'
+      + '</tbody></table></div>' + (p.plan_vorhanden ? '' : '<p class="det">Beim Ankauf wurde kein Plan eingefroren, deshalb steht dort nichts.</p>')
+      + '<p class="det">' + esc(c.hinweis || '') + '</p>';
+  }
+  function objektHtml(e, o, mitZurueck) {
+    var x = o.abschluss || {}, st = x.steuer || null, f = x.fortschritt || { erledigt: 0, von: 4 };
+    var h = '<section class="seite kopf"><div class="marke"><i></i>DealPilot</div><div class="kopf-z"><div><div class="eyebrow">Jahresabschluss ' + esc(e.jahr) + (o.objektnummer ? ' · ' + esc(o.objektnummer) : '') + '</div>'
+      + '<h1 data-titel>' + esc(o.bezeichnung || o.adresse) + '</h1><div class="sub">' + esc(o.adresse) + '</div></div>' + ring(f.erledigt, f.von) + '</div>'
+      + (x.zusammenfassung ? '<div class="fertig" data-fertig>' + esc(x.zusammenfassung) + '</div>' : '')
+      + '<div class="knoepfe">' + (mitZurueck ? '<button type="button" data-a="zurueck">Zurück zum Portfolio</button>' : '')
+      + (x.pdf ? '<button class="p" type="button" data-a="pdf">PDF ' + esc(x.pdf.name) + '</button>' : '')
+      + '<button type="button" data-a="link" data-url="' + esc((x.sprung && x.sprung.jahresabgleich) || o.link || '') + '">In DealPilot öffnen</button></div><div class="meldung det" id="ja-meldung"></div></section>';
+    h += '<section class="seite"><div class="kpis">'
+      + kpi('einnahmen', 'Einnahmen', st ? eur(st.einnahmen) : 'n. v.', st && istZ(st.umlagen) && st.umlagen ? 'davon Umlagen ' + eur(st.umlagen) : 'Anlage V ' + e.jahr)
+      + kpi('werbungskosten', 'Werbungskosten', st ? eur(st.werbungskosten) : 'n. v.', st && istZ(st.afa) ? 'davon AfA ' + eur(st.afa) : '')
+      + kpi('ergebnis', 'Ergebnis Anlage V', st ? eurVz(st.ergebnis_vv) : 'n. v.', st ? 'Stand der Steuer: ' + (st.stand === 'erklaert' ? 'erklärt' : (st.stand === 'bescheid' ? 'Bescheid' : 'geplant')) : '', st ? kl(st.ergebnis_vv) : '')
+      + kpi('steuerwirkung', 'Steuerwirkung', st ? eurVz(st.steuerwirkung) : 'n. v.', st && istZ(st.steuerwirkung) ? (st.steuerwirkung >= 0 ? 'Erstattung' : 'Nachzahlung') : '', st ? kl(st.steuerwirkung) : '')
+      + kpi('schuldzinsen', 'Schuldzinsen', st ? eur(st.schuldzinsen) : 'n. v.', '')
+      + kpi('belege', 'Belege ' + e.jahr, x.belege && istZ(x.belege.anzahl) ? String(x.belege.anzahl) : 'n. v.', x.belege && istZ(x.belege.posten) ? x.belege.posten + ' Posten' : '')
+      + '</div>' + (x.steuer_hinweis ? '<div class="hinweis" data-steuer-hinweis>' + esc(x.steuer_hinweis) + (x.sprung && x.sprung.anlage_v ? ' <button class="klein" type="button" data-a="link" data-url="' + esc(x.sprung.anlage_v) + '">Reiter Steuer öffnen</button>' : '') + '</div>' : '')
+      + '</section>';
+    h += '<section class="seite"><div class="zwei"><div><h2>Einnahmen und Ausgaben ' + esc(e.jahr) + '</h2>' + (x.wasserfall ? wasserfall(x.wasserfall) : '<p class="det">Ohne gespeicherte Anlage V gibt es keine Aufstellung.</p>')
+      + '</div><div><h2>Ist gegen Plan</h2>' + istPlanHtml(x) + '</div></div></section>';
+    h += '<section class="seite"><h2>Schritte des Jahresabgleichs</h2><p class="sub">„Mit Claude durchführen“ schickt Claude die Bitte. Claude fragt die Werte nacheinander ab und speichert erst nach deinem Ja.</p>'
+      + schritteHtml(o, x)
+      + ((o.unterlagen_fehlen || []).length ? '<h3>Für ' + esc(e.jahr) + ' fehlt noch</h3><ul class="fehlt">' + o.unterlagen_fehlen.map(function (u) { return '<li>' + esc(u.unterlage) + '</li>'; }).join('') + '</ul>'
+        + '<div class="knoepfe"><button class="klein" type="button" data-a="fuehren" data-text="' + esc('Ich will die Unterlagen ' + e.jahr + ' für ' + (o.bezeichnung || o.adresse) + ' hochladen.') + '">Unterlagen hochladen</button></div>' : '')
+      + '</section>';
+    return h;
+  }
+
+  /* ── Portfolio ── */
+  var SPALTEN = [['objekt', 'Objekt', function (o) { return String(o.bezeichnung || o.adresse || ''); }],
+    ['einnahmen', 'Einnahmen', function (o) { return o.abschluss && o.abschluss.steuer ? o.abschluss.steuer.einnahmen : null; }],
+    ['werbungskosten', 'Werbungskosten', function (o) { return o.abschluss && o.abschluss.steuer ? o.abschluss.steuer.werbungskosten : null; }],
+    ['ergebnis', 'Ergebnis', function (o) { return o.abschluss && o.abschluss.steuer ? o.abschluss.steuer.ergebnis_vv : null; }],
+    ['steuerwirkung', 'Steuerwirkung', function (o) { return o.abschluss && o.abschluss.steuer ? o.abschluss.steuer.steuerwirkung : null; }],
+    ['miete', 'Miete Ist', function (o) { return o.abschluss ? o.abschluss.ist_plan.miete_ist : null; }],
+    ['dscr', 'DSCR', function (o) { return o.abschluss ? o.abschluss.kennzahlen.dscr : null; }],
+    ['schritte', 'Schritte', function (o) { return o.abschluss ? o.abschluss.fortschritt.erledigt : null; }]];
+  function portfolioHtml(e) {
+    var P = e.portfolio, K = P.kennzahlen, S = P.summe, F = P.fortschritt;
+    var h = '<section class="seite kopf"><div class="marke"><i></i>DealPilot</div><div class="kopf-z"><div><div class="eyebrow">Jahresabschluss ' + esc(e.jahr) + '</div><h1 data-titel>Portfolio ' + esc(e.jahr) + '</h1>'
+      + '<div class="sub">' + e.anzahl + (e.anzahl === 1 ? ' Objekt' : ' Objekte') + ' im Bestand, ' + F.abgeschlossen + ' davon abgeschlossen</div></div>' + ring(F.abgeschlossen, F.objekte).replace('Schritten erledigt', 'Objekten abgeschlossen').replace('>Schritte<', '>Objekte<') + '</div>'
+      + '<div class="knoepfe"><button type="button" data-a="link" data-url="' + esc(e.link || '') + '">In DealPilot öffnen</button></div><div class="meldung det" id="ja-meldung"></div></section>';
+    h += '<section class="seite"><div class="kpis">'
+      + kpi('einnahmen', 'Einnahmen', eur(S.einnahmen), 'Summe Anlage V') + kpi('werbungskosten', 'Werbungskosten', eur(S.werbungskosten), istZ(S.afa) ? 'davon AfA ' + eur(S.afa) : '')
+      + kpi('ergebnis', 'Ergebnis Anlage V', eurVz(S.ergebnis_vv), '', kl(S.ergebnis_vv)) + kpi('steuerwirkung', 'Steuerwirkung', eurVz(S.steuerwirkung), istZ(S.steuerwirkung) ? (S.steuerwirkung >= 0 ? 'Erstattung' : 'Nachzahlung') : '', kl(S.steuerwirkung))
+      + kpi('rendite', 'Ø Bruttorendite', istZ(K.bruttorendite_pct.mittel) ? z2(K.bruttorendite_pct.mittel) + ' %' : 'n. v.', K.bruttorendite_pct.anzahl + ' Objekte')
+      + kpi('dscr', 'Ø DSCR', istZ(K.dscr.mittel) ? z2(K.dscr.mittel) : 'n. v.', K.dscr.anzahl + ' Objekte')
+      + kpi('leerstand', 'Leerstand', istZ(K.leerstand_monate) ? String(K.leerstand_monate).replace('.', ',') + ' Monate' : 'n. v.', K.objekte_mit_leerstand + ' Objekte mit Leerstand')
+      + kpi('miete', 'Kaltmiete Ist', eur(S.miete_ist), istZ(S.miete_plan) ? 'Plan ' + eur(S.miete_plan) : '')
+      + '</div>' + (P.objekte_ohne_steuer ? '<div class="hinweis">Für ' + P.objekte_ohne_steuer + (P.objekte_ohne_steuer === 1 ? ' Objekt ist' : ' Objekte ist') + ' keine Anlage V ' + esc(e.jahr) + ' gespeichert. Diese Objekte fehlen in den Summen der Steuer.</div>' : '')
+      + '<p class="det">' + esc(K.hinweis) + '</p></section>';
+    h += '<section class="seite"><h2>Ergebnis Anlage V je Objekt</h2>' + balkenJeObjekt(e.objekte) + '</section>';
+    h += '<section class="seite"><h2>Alle Objekte</h2><p class="sub">Spaltenkopf antippen sortiert, eine Zeile antippen zeigt den Abschluss des Objekts.</p>' + tabelle(e) + '</section>';
+    return h;
+  }
+  function tabelle(e) {
+    var o = e.objekte.slice(), s = stand.sort;
+    if (s.k) { var f = SPALTEN.filter(function (x) { return x[0] === s.k; })[0][2];
+      o.sort(function (a, b) { var x = f(a), y = f(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; var r = typeof x === 'string' ? x.localeCompare(y, 'de') : x - y; return s.dir === 'auf' ? r : -r; }); }
+    var S = e.portfolio.summe;
+    return '<div class="tw"><table class="pf"><thead><tr>' + SPALTEN.map(function (c, i) { return '<th class="s' + (i ? ' r' : '') + (c[0] === 'dscr' || c[0] === 'werbungskosten' ? ' opt' : '') + '" data-sort="' + c[0] + '"' + (s.k === c[0] ? ' data-dir="' + s.dir + '"' : '') + '>' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + o.map(function (x) { var a = x.abschluss || {}, st = a.steuer || {};
+        return '<tr data-oid="' + esc(x.id) + '"><td>' + esc(x.bezeichnung || x.adresse) + (a.fortschritt && a.fortschritt.abgeschlossen ? ' <span class="chip ok">fertig</span>' : '') + '</td><td class="r num">' + eur(st.einnahmen) + '</td><td class="r num opt">' + eur(st.werbungskosten) + '</td>'
+          + '<td class="r num ' + kl(st.ergebnis_vv) + '">' + eurVz(st.ergebnis_vv) + '</td><td class="r num ' + kl(st.steuerwirkung) + '">' + eurVz(st.steuerwirkung) + '</td><td class="r num">' + eur(a.ist_plan && a.ist_plan.miete_ist) + '</td>'
+          + '<td class="r num opt">' + z2(a.kennzahlen && a.kennzahlen.dscr) + '</td><td class="r"><div class="balk" title="' + (a.fortschritt ? a.fortschritt.erledigt : 0) + ' von 4"><span style="width:' + ((a.fortschritt ? a.fortschritt.erledigt : 0) * 25) + '%"></span></div><span class="det num">' + (a.fortschritt ? a.fortschritt.erledigt : 0) + '/4</span></td></tr>'; }).join('')
+      + '<tr class="summe"><td>Summe</td><td class="r num">' + eur(S.einnahmen) + '</td><td class="r num opt">' + eur(S.werbungskosten) + '</td><td class="r num">' + eurVz(S.ergebnis_vv) + '</td><td class="r num">' + eurVz(S.steuerwirkung) + '</td><td class="r num">' + eur(S.miete_ist) + '</td><td class="opt"></td><td></td></tr>'
+      + '</tbody></table></div>';
+  }
+
+  function zeigen(e) {
+    var app = document.getElementById('app');
+    if (!e) return;
+    stand.e = e;
+    if (e.ok === false || !e.objekte) { app.innerHTML = '<div class="seite"><h2>Jahresabschluss</h2><p>' + esc(e.hinweis || 'Kein Ergebnis.') + '</p></div>'; return; }
+    if (!e.anzahl) { app.innerHTML = '<div class="seite"><h2>Jahresabschluss ' + esc(e.jahr) + '</h2><p>' + esc(e.hinweis || 'Kein Objekt im Bestand.') + '</p></div>'; return; }
+    if (e.portfolio && e.objekte.length !== 1) stand.portfolio = e;
+    if (e.einzeln || !e.portfolio) app.innerHTML = objektHtml(e, e.objekte[0], !!stand.portfolio && stand.portfolio !== e);
+    else if (e.objekte.length === 1) app.innerHTML = objektHtml(e, e.objekte[0], false);
+    else app.innerHTML = portfolioHtml(e);
+  }
+  function meldung(t) { var m = document.getElementById('ja-meldung'); if (m) m.textContent = t || ''; }
+  function oeffnen(url) { if (!url) return; return anfrage('ui/open-link', { url: url }).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest('[data-a],[data-sort],tr[data-oid]') : null;
+    if (!t) return;
+    var e = stand.e || {};
+    if (t.getAttribute('data-sort')) {
+      var k = t.getAttribute('data-sort');
+      stand.sort = { k: k, dir: stand.sort.k === k && stand.sort.dir === 'ab' ? 'auf' : 'ab' };
+      zeigen(stand.portfolio || e); return;
+    }
+    if (t.getAttribute('data-oid')) {
+      var oid = t.getAttribute('data-oid'), P = stand.portfolio || e;
+      var einzel = P.objekte.filter(function (x) { return x.id === oid; })[0];
+      if (einzel) { stand.e = Object.assign({}, P, { einzeln: true, objekte: [einzel], portfolio: undefined }); document.getElementById('app').innerHTML = objektHtml(stand.e, einzel, true); window.scrollTo(0, 0); }
+      return;
+    }
+    var a = t.getAttribute('data-a');
+    if (a === 'zurueck' && stand.portfolio) { zeigen(stand.portfolio); return; }
+    if (a === 'link') { oeffnen(t.getAttribute('data-url')); return; }
+    if (a === 'fuehren') { t.disabled = true; nachricht(t.getAttribute('data-text')).then(function () { meldung('An Claude geschickt.'); }, function () { t.disabled = false; meldung('Schreib Claude einfach: ' + t.getAttribute('data-text')); }); return; }
+    var o = e.objekte && e.objekte[0], x = o && o.abschluss;
+    if (a === 'pdf' && x && x.pdf) {
+      t.disabled = true; meldung('Das PDF wird erstellt, das dauert 10 bis 60 Sekunden …');
+      Promise.resolve(werkzeug(x.pdf.werkzeug, x.pdf.argumente)).then(function (r) {
+        var j = ergebnis(r) || {}; t.disabled = false;
+        if (j.ok && j.link) { meldung('PDF fertig (Link gilt 15 Minuten).'); oeffnen(j.link); } else meldung(j.hinweis || 'Das PDF ließ sich gerade nicht erstellen.');
+      }, function () { t.disabled = false; meldung('Das PDF ließ sich gerade nicht erstellen.'); });
+    }
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie marktbericht.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 90000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    /* ext-apps 2026-01-26: content als Liste von Blöcken. Lehnt ein Host das ab, die Form der übrigen Ansichten (ein Block). */
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] }).catch(function () {
+      return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+    });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok !== undefined) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Jahresabschluss', version: '6210' }, clientInfo: { name: 'DealPilot Jahresabschluss', version: '6210' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__jaZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

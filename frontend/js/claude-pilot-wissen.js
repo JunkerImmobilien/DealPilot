@@ -849,8 +849,8 @@ window.DpClaudePilotWissen = {
     "ansichten"
    ],
    "frage": "Macht Claude mit mir den Jahresabschluss?",
-   "antwort": "Ja, in denselben Schritten wie der Assistent in DealPilot, je Objekt oder für das ganze Portfolio, als Ansicht. Claude führt dich auch durch den Jahresabgleich eines Objekts. Festgeschrieben wird nur nach deinem Ja.",
-   "sagen": "Lass uns den Jahresabschluss 2025 machen.",
+   "antwort": "Ja, je Objekt oder für das ganze Portfolio, als Ansicht: Einnahmen und Ausgaben bis zum Ergebnis der Anlage V, Steuerwirkung, Cashflow, Ist gegen Plan und der Stand der Schritte. Im Portfolio kommen Summen, Rendite, DSCR, Leerstand und der Fortschritt je Objekt dazu. Claude führt dich durch die offenen Schritte und fragt fehlende Werte nacheinander ab, etwa Ist-Miete, Schuldzinsen und Nebenkosten. Gespeichert und festgeschrieben wird nur nach deinem Ja. Was nur DealPilot rechnen kann, öffnest du per Absprung an der richtigen Stelle.",
+   "sagen": "Zeig mir den Jahresabschluss 2025 für mein Portfolio und geh dann die offenen Schritte mit mir durch.",
    "kosten": "",
    "hub": false,
    "fragtVorher": true,
@@ -862,7 +862,7 @@ window.DpClaudePilotWissen = {
     "jahresabschluss_festschreiben",
     "jahresabgleich_gefuehrt"
    ],
-   "worte": "jahresabschluss jahresabgleich abschluss jahresende festschreiben jahr"
+   "worte": "jahresabschluss jahresabgleich abschluss jahresende festschreiben jahr portfolio wasserfall anlage v ergebnis cashflow fortschritt"
   },
   {
    "id": "marktbericht",

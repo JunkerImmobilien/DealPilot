@@ -700,10 +700,12 @@ function herkunft(basis) { try { const u = new URL(String(basis || '')); return 
 RESSOURCEN.push(QC.RESSOURCE);   /* v6090 */
 RESSOURCEN.push(PIPE.RESSOURCE);   /* v6150 */
 RESSOURCEN.push(MB.RESSOURCE);   /* v6200 */
+const JAHR = require('./jahr');
+RESSOURCEN.push(JAHR.RESSOURCE);   /* v6210 · Jahresabschluss je Objekt und Portfolio */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : uiHtml())),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : uiHtml()))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 

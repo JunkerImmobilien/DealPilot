@@ -12,7 +12,12 @@
    B  --live  NUR Staging, im Container (tools/mcp-jahresabschluss-pruefen.live.cjs per stdin), eigenes Testkonto
       @mcp-jahr-pruefer.dealpilot.test über die echte Anmeldung (OAuth + PKCE): Werkzeuge gegen die echte DB, Festschreiben,
       Fenster-Route über die öffentliche Adresse (CORS, Schlüsselpflicht, Größe, Typ, einmal, Ablage im Objekt mit Jahr). Räumt ab.
-   Aufruf:  node tools/mcp-jahresabschluss-pruefen.mjs [--live]     RC=0 sauber
+   C  v6210 ohne Datenbank: jahresabschluss mit objekt_id und für das Portfolio (Wasserfall, Ist gegen Plan, Cashflow, Fortschritt,
+      fehlende Anlage V als Hinweis, veraltete Posten), eigene Ansicht und Alias, Durchführen über jahresabgleich_gefuehrt (Anlage V,
+      Werte aus Unterlagen, Abschluss mit Zusammenfassung), Absprung sprung.js &jahr=.
+   K  v6210 Ansicht im Sandbox-Rahmen (Chrome, CSP aus _meta.ui.csp), 1280/800/700/600/390 hell und dunkel, Gegenproben. --ohne-browser
+   S  --staging-objekte: echte Staging-Objekte NUR LESEND, Werkzeug == tax_records und == App (DpJahresbuch.zeile), mindestens drei
+   Aufruf:  node tools/mcp-jahresabschluss-pruefen.mjs [--live] [--staging-objekte] [--ohne-browser] [--bilder=<ordner>]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -94,7 +99,8 @@ console.log('A · ohne Datenbank');
 const tools = (await rpc('tools/list')).result.tools;
 const T = {}; tools.forEach((t) => { T[t.name] = t; });
 ok(['steuer_verlauf', 'objekt_cockpit', 'jahresabschluss', 'jahresabschluss_festschreiben'].every((x) => T[x]), 'tools/list: steuer_verlauf, objekt_cockpit, jahresabschluss, jahresabschluss_festschreiben');
-ok(['steuer_verlauf', 'objekt_cockpit', 'jahresabschluss'].every((x) => T[x]._meta.ui.resourceUri === V.UI_URI && T[x].outputSchema && T[x].annotations.readOnlyHint === true), 'drei Lesewerkzeuge mit Ansicht und outputSchema, readOnly');
+ok(['steuer_verlauf', 'objekt_cockpit'].every((x) => T[x]._meta.ui.resourceUri === V.UI_URI) && T.jahresabschluss._meta.ui.resourceUri === J.JA_URI
+  && ['steuer_verlauf', 'objekt_cockpit', 'jahresabschluss'].every((x) => T[x].outputSchema && T[x].annotations.readOnlyHint === true), 'drei Lesewerkzeuge mit Ansicht und outputSchema, readOnly (jahresabschluss seit v6210 mit eigener Ansicht ' + J.JA_URI + ')');
 ok(T.jahresabschluss_festschreiben.annotations.readOnlyHint === false && T.jahresabschluss_festschreiben.inputSchema.properties.bestaetigung, 'Festschreiben: schreibend, mit Einmal-Bestätigung im Schema');
 ok(['steuer_verlauf', 'objekt_cockpit', 'jahresabschluss', 'jahresabschluss_festschreiben'].every((x) => /Wann nehmen/.test(T[x].description) && /Wann nicht/.test(T[x].description)), 'Werkzeugpflege: Wann nehmen und Wann nicht');
 ok(T.unterlagen_hochladen._meta && T.unterlagen_hochladen._meta.ui.resourceUri === V.HOCH_URI && T.unterlagen_hochladen.inputSchema.properties.jahr, 'unterlagen_hochladen: Ansicht ui://dealpilot/hochladen-… und Parameter jahr');
@@ -222,6 +228,322 @@ ok(!/[–;]/.test(J.WERKZEUGE.map((w) => w.beschreibung).join(' ') + pg.messages
 /* Muster für Bildschirmfotos der Ansicht (--dump=<Ordner>): structuredContent und _meta, erfundene Daten */
 const dumpArg = process.argv.find((x) => x.indexOf("--dump=") === 0);
 if (dumpArg) { const d = dumpArg.slice(7); fs.mkdirSync(d, { recursive: true }); [["steuerverlauf", S, null], ["cockpit", oc, null], ["jahresabschluss", ja, null], ["hochladen", H, h1._meta]].forEach(([k, e, m]) => fs.writeFileSync(path.join(d, k + ".json"), JSON.stringify({ e: e, meta: m }))); }
+
+/* ══ C · v6210 · Jahresabschluss mit Zahlen, Portfolio, eigener Ansicht, Durchführen (ohne Datenbank) ══════════════════════
+   Marcel 05.12.2026: „Kann der MCP-Connector auch den Jahresabschluss von Objekten, und auch von den Objekten des ganzen Jahres,
+   und auch visualisiert?“ und „ja, aber über den MCP“. Werte nur aus Gespeichertem, nie eine eigene Steuerrechnung. */
+{
+console.log('C · v6210 Jahresabschluss je Objekt und Portfolio, Durchführen');
+zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _jahre: JSON.parse(JSON.stringify(jahreVorher)) }), version: zeile.version + 1 });
+const T6 = {}; (await rpc('tools/list')).result.tools.forEach((t) => { T6[t.name] = t; });
+ok(T6.jahresabschluss._meta.ui.resourceUri === 'ui://dealpilot/jahresabschluss-v6210.html' && T6.jahresabschluss.inputSchema.properties.objekt_id && T6.jahresabschluss.annotations.readOnlyHint === true,
+  'tools/list: jahresabschluss mit eigener Ansicht jahresabschluss-v6210 und Parameter objekt_id, nur lesend');
+ok((await rpc('resources/list')).result.resources.some((r) => r.uri === J.JA_URI), 'resources/list führt die Ansicht');
+const rj = (await rpc('resources/read', { uri: J.JA_URI })).result.contents[0];
+ok(rj.mimeType === 'text/html;profile=mcp-app' && JSON.stringify(rj._meta.ui.csp.connectDomains) === JSON.stringify([BASIS]) && rj._meta.ui.csp.resourceDomains.length === 0, 'Ansicht: MCP-App, CSP nur eigener Ursprung');
+const ra = (await rpc('resources/read', { uri: 'ui://dealpilot/jahresabschluss-v6030.html' })).result;
+ok(ra && ra.contents[0].text === rj.text && ra.contents[0].uri === 'ui://dealpilot/jahresabschluss-v6030.html', 'Alias: älterer Name jahresabschluss-v6030 liefert die neue Fassung');
+const JAH = rj.text;
+ok(!/https?:\/\/(?!www\.w3\.org)/i.test(JAH.replace(/<!--[\s\S]*?-->/g, '')) && !/<link\b|@import|<img\b[^>]*src="http/i.test(JAH), 'Ansicht ohne externe Ressourcen');
+ok(!/(fill|stroke)="var\(/.test(JAH), 'SVG ohne var() in Präsentationsattributen');
+ok(/prefers-color-scheme: dark/.test(JAH) && /data-theme="dark"/.test(JAH) && /@container/.test(JAH), 'hell und dunkel, Breite nach der Ansicht (Container-Abfragen)');
+
+const e1 = (await ruf('jahresabschluss', { jahr: VJ, objekt_id: OID })).structuredContent;
+const x1 = e1.objekte[0].abschluss, t1 = TR.find((t) => t.year === VJ);
+ok(e1.ok && e1.einzeln === true && !e1.portfolio && x1, 'mit objekt_id: Abschluss dieses Objekts, ohne Portfolio');
+ok(x1.steuer.einnahmen === t1.einnahmen_vv && x1.steuer.ergebnis_vv === t1.immo_result && x1.steuer.steuerwirkung === t1.refund && x1.steuer.schuldzinsen === t1.schuldzinsen && x1.steuer.afa === t1.afa,
+  'Einnahmen, Ergebnis, Steuerwirkung, Schuldzinsen, AfA == gespeicherte Anlage V (tax_records)');
+const wf = x1.wasserfall, wfSumme = wf.filter((w) => w.art === 'minus').reduce((s, w) => s + w.betrag, 0);
+ok(wf[0].art === 'start' && wf[0].betrag === t1.einnahmen_vv && wf[wf.length - 1].art === 'ende' && wf[wf.length - 1].betrag === t1.immo_result && Math.abs(wf[0].betrag - wfSumme - t1.immo_result) < 1,
+  'Wasserfall: Einnahmen minus Gruppen = Ergebnis der Anlage V (' + wf.length + ' Stufen)');
+ok(x1.ist_plan.miete_plan === 8568 && x1.ist_plan.miete_ist === 8400 && x1.ist_plan.miete_abweichung === -168 && x1.ist_plan.restschuld_ist === 147500 && x1.ist_plan.restschuld_abweichung === -500,
+  'Ist gegen Plan == _ankauf.plan und _jahre (wie jahresbuch.js zeile)');
+ok(x1.ist_plan.tilgung_plan === null && x1.ist_plan.tilgung_ist === null, 'Tilgung nur, wenn Restschuld beider Jahre gespeichert ist (Plan hat kein Vorjahr ' + (VJ - 1) + ')');
+ok(x1.cashflow.plan_vor_steuer === 1100 && x1.cashflow.stand_vor_steuer === null && /nur DealPilot/.test(x1.cashflow.hinweis), 'Cashflow: Plan aus dem Ankauf, kein Jahresstand gespeichert, ehrlicher Hinweis');
+ok(x1.belege.anzahl === 0 && x1.fortschritt.erledigt === 1 && x1.fortschritt.von === 4 && !x1.fortschritt.abgeschlossen && !x1.zusammenfassung, 'Belege-Zahl und Fortschritt (1 von 4), keine Zusammenfassung');
+ok(x1.durchfuehren.length >= 3 && x1.durchfuehren.every((d) => d.in_claude && d.grund && d.sprung && /&jahr=/.test(d.sprung)) && x1.durchfuehren.find((d) => d.schritt === 'steuer').werkzeug === 'jahresabgleich_gefuehrt'
+  && x1.durchfuehren.find((d) => d.schritt === 'fest').werkzeug === 'jahresabschluss_festschreiben', 'je offenem Schritt: in Claude ja/teilweise, Grund, Werkzeug und Absprung mit Jahr');
+ok(x1.pdf && x1.pdf.argumente.art === 'werbungskosten_anlage_v' && x1.pdf.jahre.indexOf(VJ) >= 0, 'PDF: Werbungskosten mit Anlage V, weil ' + VJ + ' in den ersten drei Jahren der Zeitleiste liegt');
+ok(!(await ruf('jahresabschluss', { jahr: HEUTE, objekt_id: OID })).structuredContent.objekte[0].abschluss.pdf, 'Gegenprobe PDF: ' + HEUTE + ' liegt nicht in der Aufstellung, kein PDF-Knopf');
+ok(/reiter=pilot&jahr=/.test(x1.sprung.jahresabgleich) && /fenster=jahresabschluss/.test(x1.sprung.assistent) && /reiter=steuer/.test(x1.sprung.anlage_v), 'Absprünge: Jahresabgleich mit Jahr, Assistent, Reiter Steuer');
+/* fehlende Anlage V */
+const jFehlt = HEUTE - 4;
+const e2 = (await ruf('jahresabschluss', { jahr: jFehlt, objekt_id: OID })).structuredContent;
+const x2 = e2.objekte && e2.objekte[0] && e2.objekte[0].abschluss;
+ok(x2 && x2.steuer === null && x2.wasserfall === null && /In der App noch nicht abgeschlossen/.test(x2.steuer_hinweis) && !/\d{3}\.\d{3}|\d+ €/.test(x2.steuer_hinweis),
+  'fehlende Anlage V ' + jFehlt + ': Hinweis „in der App noch nicht abgeschlossen“ statt einer Zahl');
+/* Portfolio */
+const e3 = (await ruf('jahresabschluss', { jahr: VJ })).structuredContent;
+ok(e3.portfolio && e3.portfolio.summe.ergebnis_vv === t1.immo_result && e3.portfolio.summe.einnahmen === t1.einnahmen_vv && e3.portfolio.kennzahlen.dscr.mittel === 1.1 && e3.portfolio.fortschritt.je_objekt.length === 1,
+  'Portfolio: Summen == Objekte, Ø DSCR, Fortschritt je Objekt');
+ok(/\*\*Portfolio /.test((await ruf('jahresabschluss', { jahr: VJ })).content[0].text), 'Markdown-Rückfall mit Portfolio-Tabelle');
+/* veraltet: Posten nach dem Speichern geändert */
+const mitOv = Object.assign({}, zeile.data, { _tax_overrides: { ['y' + VJ]: { schuldzinsen: 6000 } } });
+const zAlt = zeile; zeile = Object.assign({}, zeile, { data: mitOv });
+const e4 = (await ruf('jahresabschluss', { jahr: VJ, objekt_id: OID })).structuredContent.objekte[0].abschluss;
+ok(e4.steuer.veraltet && e4.steuer.veraltet[0].feld === 'schuldzinsen' && e4.steuer.ergebnis_vv === t1.immo_result && /noch nicht eingerechnet/.test(e4.steuer_hinweis), 'geänderter Posten: als „noch nicht eingerechnet“ gekennzeichnet, Ergebnis bleibt der gespeicherte Wert (keine eigene Rechnung)');
+zeile = zAlt;
+
+/* Durchführen: Anlage V über den geführten Abgleich */
+geschrieben = [];
+const d1 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer' }));
+ok(d1.felder.some((f) => f.antwort === 'schuldzinsen' && f.aktuell === '5200') && d1.sprung && /reiter=steuer/.test(d1.sprung) && geschrieben.length === 0, 'Schritt Steuer zeigt die Posten der Anlage V (Schuldzinsen 5200) und den Absprung');
+const d2 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer', antworten: { schuldzinsen: '5.410,40', nebenkosten_nicht_umlagefaehig: 900 } }));
+ok(d2.bestaetigung_noetig === true && geschrieben.length === 0 && d2.vorschau.ergebnis.aenderungen.length === 2 && /neu, sobald du das Objekt öffnest/.test(d2.vorschau.ergebnis.folge), 'Anlage V: erst Rückfrage mit alt und neu, Hinweis auf die Neuberechnung in der App');
+await ruf(d2.naechster_aufruf.name, d2.naechster_aufruf.arguments);
+const ov1 = zeile.data._tax_overrides && zeile.data._tax_overrides['y' + VJ];
+ok(geschrieben.length === 1 && ov1 && ov1.schuldzinsen === 5410 && ov1.nk_n_umlf === 900 && !geschrieben.some((g) => /tax_records/i.test(g.sql)), 'nach dem Ja: _tax_overrides wie dpSteuerSetzen (gerundet), tax_records unberührt (keine Steuerrechnung im Backend)');
+const d3 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: jFehlt + 0, schritt: 'steuer', antworten: { schuldzinsen: 100 } }));
+ok(d3.ok === false && geschrieben.length === 1, 'Jahr ohne gespeicherte Anlage V: Posten abgewiesen (' + String(d3.hinweis || '').slice(0, 60) + ')');
+/* Werte aus Unterlagen übernehmen */
+zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _dok_eingang: JSON.stringify({ herkunft: {} }), _dok_auswertung: { dokumente: [{ typ: 'hausgeld', art: 'Wirtschaftsplan', jahr: VJ, label: 'Abrechnung ' + VJ, steuer: [{ jahr: VJ, feld: 'hausverwaltung', wort: 'Verwaltung', betrag: 420 }] }] } }) });
+const d4 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer' }));
+ok(d4.vorschlaege && d4.vorschlaege[0].feld === 'hausverwaltung' && d4.vorschlaege[0].betrag === 420, 'Vorschläge der Unterlagen, die in der Anlage V fehlen (wie unterlagenOffen der App)');
+const d5 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer', antworten: { unterlagen_uebernehmen: true } }));
+await ruf(d5.naechster_aufruf.name, d5.naechster_aufruf.arguments);
+const ein5 = JSON.parse(zeile.data._dok_eingang);
+ok(zeile.data._tax_overrides['y' + VJ].hausverwaltung === 420 && typeof zeile.data._dok_eingang === 'string' && ein5.herkunft['y' + VJ].hausverwaltung.quelle === 'Unterlage' && ein5.herkunft['y' + VJ].hausverwaltung.betrag === 420,
+  'übernommen: Wert und Herkunft „Unterlage“ wie herkunftSetzen, _dok_eingang bleibt Text');
+/* Abschluss: alle vier Schritte festgeschrieben */
+zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _tax_overrides: {}, _jahre: Object.assign({}, zeile.data._jahre, { [String(VJ)]: Object.assign({}, zeile.data._jahre[String(VJ)], { fest: { miete: '2026-12-05', wert: '2026-12-05', haus: '2026-12-05', steuer: '2026-12-05' } }) }) }) });
+const d6 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'steuer', antworten: { schuldzinsen: 1 } }));
+ok(d6.ok === false && /festgeschrieben/.test(JSON.stringify(d6)), 'festgeschriebene Steuer: Posten der Anlage V gesperrt');
+const e5 = (await ruf('jahresabschluss', { jahr: VJ })).structuredContent;
+ok(e5.objekte[0].abschluss.fortschritt.abgeschlossen && e5.objekte[0].abschluss.zusammenfassung.indexOf('Jahr ' + VJ + ' abgeschlossen für Objekt Jahresweg 5.') === 0 && e5.portfolio.fortschritt.abgeschlossen === 1 && e5.objekte[0].abschluss.durchfuehren.length === 0,
+  'alle Schritte fest: „Jahr ' + VJ + ' abgeschlossen für Objekt …“, im Portfolio 1 von 1 abgeschlossen');
+const d7 = SC(await ruf('jahresabgleich_gefuehrt', { id: OID, jahr: VJ, schritt: 'fest' }));
+ok(d7.zusammenfassung && /abgeschlossen/.test(d7.zusammenfassung) && d7.fortschritt.abgeschlossen, 'geführter Abgleich nennt am Ende die Zusammenfassung');
+/* Kundentexte, E1 */
+const texte = JSON.stringify([x1.durchfuehren.map((d) => d.grund), x1.cashflow.hinweis, x2.steuer_hinweis, e4.steuer_hinweis, e3.hinweis, e3.portfolio.kennzahlen.hinweis, d2.vorschau.ergebnis.folge, d1.frage, d1.nur_in_der_app,
+  T6.jahresabschluss.description, T6.jahresabgleich_gefuehrt.description, PR.holen('jahresabschluss', { jahr: String(VJ) }).messages[0].content.text]);
+ok(!/[–;]/.test(texte), 'Kundentexte ohne Gedankenstrich und Semikolon');
+ok(!/kaufempfehlung|kaufen sie|jetzt kaufen/i.test((JSON.stringify(e3) + JAH).replace(/keine Kaufempfehlung/g, '')), 'Bestand ohne Kaufempfehlung (E1)');
+zeile = Object.assign({}, zeile, { data: Object.assign({}, zeile.data, { _jahre: JSON.parse(JSON.stringify(jahreVorher)) }) });
+/* Frontend: Absprung mit Jahr */
+const sp = fs.readFileSync(path.join(WURZEL, 'frontend/js/sprung.js'), 'utf8'), jag = fs.readFileSync(path.join(WURZEL, 'frontend/js/jahresabgleich.js'), 'utf8'), ixh = fs.readFileSync(path.join(WURZEL, 'frontend/index.html'), 'utf8');
+ok(/'datei', 'jahr'\]/.test(sp) && /DpJahresabgleich\.jahrWaehlen\(J\)/.test(sp) && /DpJahresabschluss\.oeffnen\(J\)/.test(sp) && /jahrWaehlen: jahrWaehlen/.test(jag), 'sprung.js: &jahr= wählt das Jahr im Jahresabgleich, &fenster=jahresabschluss öffnet den Assistenten')
+ok(/js\/sprung\.js\?v=v6210/.test(ixh) && /js\/jahresabgleich\.js\?v=v6210/.test(ixh), 'Cache-Buster sprung.js und jahresabgleich.js auf v6210');
+
+/* Fälle für die Ansicht (erfundene Daten): ein Objekt, Portfolio mit drei Objekten, fehlende Anlage V */
+const pfFall = JSON.parse(JSON.stringify(e3));
+['Lindenweg 3', 'Am Bach 12'].forEach((n, i) => { const k = JSON.parse(JSON.stringify(e3.objekte[0])); k.id = '55555555-2222-4333-8444-55555555555' + i; k.bezeichnung = n; k.adresse = n + ', 32052 Herford';
+  k.abschluss.steuer.ergebnis_vv = i ? -2400 : 1800; k.abschluss.steuer.steuerwirkung = i ? 1008 : -756; k.abschluss.steuer.einnahmen = 9000 + i * 3000; k.abschluss.fortschritt = { erledigt: i + 2, von: 4, abgeschlossen: false }; pfFall.objekte.push(k); });
+pfFall.anzahl = pfFall.objekte.length;
+pfFall.portfolio = J.portfolioBlock(pfFall.objekte, VJ);
+globalThis.__jaFaelle = { objekt: e1, portfolio: pfFall, fehlt: e2, fertig: e5 };
+}
+
+/* ══ K · v6210 · Ansicht im Sandbox-Rahmen wie in Claude (CSP aus _meta.ui.csp), wie mcp-visuell Block K/K2 ══════════════════
+   Objekt, Portfolio (drei Objekte), fehlende Anlage V, abgeschlossenes Jahr. 1280/800/700/600/390, hell und dunkel. Je Fall: keine
+   CSP-Sperre, kein Skriptfehler, kein waagrechter Überlauf, Zahlen im DOM == structuredContent (Ergebnis-Karte, Wasserfall-Stufen,
+   Tabellenzeilen), Knöpfe „Mit Claude durchführen“ je offenem Schritt, PDF-Knopf nur mit pdf. Sortieren in der Tabelle. Gegenproben:
+   Fremdquelle gesperrt, zu breites Element erkannt, falscher Wert in der Ergebnis-Karte erkannt. --bilder=<ordner> legt Bilder ab. */
+async function jahresabschlussImBrowser(faelle, praefix) {
+  console.log('K · v6210 Jahresabschluss-Ansicht im Sandbox-Rahmen (Chrome, CSP wie _meta.ui.csp)');
+  const http = await import('node:http'), os = await import('node:os'), { spawn } = await import('node:child_process');
+  const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => fs.existsSync(p));
+  if (!CHROME) return ok(false, 'Chrome nicht gefunden (mit --ohne-browser überspringen)');
+  const bilderArg = process.argv.find((x) => x.indexOf('--bilder=') === 0), bilder = bilderArg ? bilderArg.slice(9) : null;
+  if (bilder) fs.mkdirSync(bilder, { recursive: true });
+  const res = V.ressourceLesen(J.JA_URI, 'https://app.staging.dealpilot.immo').contents[0], csp = res._meta.ui.csp;
+  const CSP = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: " + csp.resourceDomains.join(' ')
+    + "; font-src 'self' " + csp.resourceDomains.join(' ') + "; connect-src 'self' " + csp.connectDomains.join(' ') + "; frame-src 'none'; object-src 'none'; base-uri 'self'";
+  const HOST = (fx, thema) => `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:${thema === 'dark' ? '#0b0b0a' : '#fff'}}iframe{display:block;width:100%;border:0;height:300px}</style></head><body>
+<iframe id="f" sandbox="allow-scripts allow-same-origin" src="/view.html"></iframe><script>
+const f=document.getElementById('f');window.__csp=[];window.__fehler=[];window.__nachrichten=[];
+f.addEventListener('load',()=>{f.contentWindow.addEventListener('securitypolicyviolation',(e)=>window.__csp.push(e.violatedDirective+' '+e.blockedURI));f.contentWindow.addEventListener('error',(e)=>window.__fehler.push(String(e.message)));});
+window.addEventListener('message',(ev)=>{const m=ev.data;if(!m||m.jsonrpc!=='2.0'||ev.source!==f.contentWindow)return;
+if(m.method==='ui/initialize')return f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2026-01-26',hostContext:{theme:'${thema}',displayMode:'inline'}}},'*');
+if(m.method==='ui/message'){window.__nachrichten.push(m.params);return f.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,result:{}},'*');}
+if(m.method==='ui/notifications/size-changed'){f.style.height=m.params.height+'px';return;}
+if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{content:[],structuredContent:${JSON.stringify(fx)},_meta:{}}},'*');});
+</script></body></html>`;
+  let ansicht = res.text;
+  const web = http.createServer((req, rs) => {
+    if (req.url === '/view.html') { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP }); return rs.end(ansicht); }
+    const m = /^\/host\/([a-z]+)\/(light|dark)$/.exec(req.url);
+    if (m && faelle[m[1]]) { rs.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return rs.end(HOST(faelle[m[1]], m[2])); }
+    rs.writeHead(404); rs.end();
+  });
+  await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const basis = 'http://127.0.0.1:' + web.address().port;
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'ja-chrome-'));
+  const ch = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + profil, 'about:blank'], { stdio: 'ignore' });
+  let port = null;
+  for (let i = 0; i < 100 && !port; i++) { await new Promise((r) => setTimeout(r, 100)); try { port = fs.readFileSync(path.join(profil, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch (e) { /* noch nicht */ } }
+  if (!port) { ch.kill(); web.close(); return ok(false, 'Chrome startet nicht (DevToolsActivePort)'); }
+  const seiten = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+  const ws = new WebSocket(seiten.find((s) => s.type === 'page').webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r));
+  let cid = 0; const warten = {}, ausnahmen = [], cspLog = [];
+  ws.addEventListener('message', (ev) => { const m = JSON.parse(ev.data); if (m.id && warten[m.id]) { warten[m.id](m); delete warten[m.id]; } if (m.method === 'Runtime.exceptionThrown') ausnahmen.push(m.params.exceptionDetails.text);
+    if (m.method === 'Log.entryAdded' && /Content Security Policy/i.test(m.params.entry.text)) cspLog.push(m.params.entry.text.slice(0, 90)); });
+  const cdp = (method, params) => new Promise((r) => { const id = ++cid; warten[id] = r; ws.send(JSON.stringify({ id, method, params: params || {} })); });
+  await cdp('Runtime.enable'); await cdp('Log.enable'); await cdp('Page.enable');
+  const js = async (a) => { const r = await cdp('Runtime.evaluate', { expression: a, awaitPromise: true, returnByValue: true }); return r.result && r.result.result ? r.result.result.value : undefined; };
+  const D = "document.getElementById('f').contentDocument";
+  const MESS = `(()=>{const d=${D};const t=(s)=>{const e=d.querySelector(s);return e?e.textContent.replace(/\\s+/g,' ').trim():null};
+const vw=d.documentElement.clientWidth;let breit=[];d.querySelectorAll('body *').forEach((e)=>{const b=e.getBoundingClientRect();if(b.width>0&&(b.right>vw+1||b.left<-1)&&!e.closest('.tw'))breit.push(e.tagName+'.'+String(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className).slice(0,20)+' '+Math.round(b.right))});
+return {vw:vw,sw:d.documentElement.scrollWidth,breit:breit.slice(0,4),csp:window.__csp,fehler:window.__fehler,titel:t('[data-titel]'),
+ergebnis:t('[data-kpi="ergebnis"] .kw'),steuerwirkung:t('[data-kpi="steuerwirkung"] .kw'),wf:Array.from(d.querySelectorAll('.wf rect')).map((r)=>Number(r.getAttribute('data-wert'))),
+zeilen:Array.from(d.querySelectorAll('table.pf tr[data-oid]')).map((r)=>r.getAttribute('data-oid')),fuehren:d.querySelectorAll('[data-a="fuehren"]').length,pdf:!!d.querySelector('[data-a="pdf"]'),
+hinweis:!!d.querySelector('[data-steuer-hinweis]'),fertig:t('[data-fertig]'),h:Math.ceil(d.documentElement.scrollHeight)}})()`;
+  async function laden(fall, thema, breite) {
+    ausnahmen.length = 0; cspLog.length = 0;
+    await cdp('Emulation.setDeviceMetricsOverride', { width: breite, height: 900, deviceScaleFactor: 1, mobile: false });
+    await cdp('Page.navigate', { url: basis + '/host/' + fall + '/' + thema });
+    for (let i = 0; i < 80; i++) { await new Promise((r) => setTimeout(r, 100)); if (await js(`(()=>{try{return !!${D}.querySelector('.seite')}catch(e){return false}})()`)) break; }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  async function messen(fall, thema, breite, bild) {
+    await laden(fall, thema, breite);
+    const m = await js(MESS) || { fehlt: true, csp: [] }; m.csp = (m.csp || []).concat(cspLog); m.ausnahmen = ausnahmen.slice();
+    if (bild && bilder) {
+      await new Promise((r) => setTimeout(r, 250));
+      const hoch = await js("document.getElementById('f').getBoundingClientRect().height");
+      const s = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: breite, height: Math.min(16000, Math.ceil(hoch || 900)), scale: 1 } });
+      if (s.result && s.result.data) fs.writeFileSync(path.join(bilder, bild + '.png'), Buffer.from(s.result.data, 'base64'));
+    }
+    return m;
+  }
+  const eurVz = (v) => (v == null ? 'n. v.' : (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(Math.round(v)).toLocaleString('de-DE') + ' €');
+  function maengel(m, fall) {
+    if (!m || m.fehlt) return ['Ansicht fehlt'];
+    const f = [], e = faelle[fall];
+    if (m.csp.length) f.push('CSP sperrt ' + m.csp.join(', '));
+    if (m.fehler.length || m.ausnahmen.length) f.push('Skriptfehler ' + m.fehler.concat(m.ausnahmen).join(', '));
+    if (m.sw > m.vw) f.push('waagrechter Überlauf ' + m.sw + ' > ' + m.vw);
+    if (m.breit.length) f.push('ragt hinaus: ' + m.breit.join(', '));
+    if (!e) return f;
+    if (e.portfolio && !e.einzeln && e.objekte.length !== 1) {
+      if (m.ergebnis !== eurVz(e.portfolio.summe.ergebnis_vv)) f.push('Ergebnis-Karte „' + m.ergebnis + '“ statt ' + eurVz(e.portfolio.summe.ergebnis_vv));
+      if (m.zeilen.length !== e.objekte.length) f.push('Tabelle zeigt ' + m.zeilen.length + ' Zeilen');
+    } else {
+      const x = e.objekte[0].abschluss;
+      if (m.ergebnis !== (x.steuer ? eurVz(x.steuer.ergebnis_vv) : 'n. v.')) f.push('Ergebnis-Karte „' + m.ergebnis + '“ statt ' + (x.steuer ? eurVz(x.steuer.ergebnis_vv) : 'n. v.'));
+      const soll = (x.wasserfall || []).map((w) => Math.round(w.art === 'minus' ? -w.betrag : w.betrag));
+      if (JSON.stringify(m.wf) !== JSON.stringify(soll)) f.push('Wasserfall ' + JSON.stringify(m.wf) + ' statt ' + JSON.stringify(soll));
+      const offen = x.durchfuehren.filter((d) => d.in_claude !== 'nein').length + ((e.objekte[0].unterlagen_fehlen || []).length ? 1 : 0);
+      if (m.fuehren !== offen) f.push(m.fuehren + ' Knöpfe „Mit Claude durchführen“ statt ' + offen);
+      if (m.pdf !== !!x.pdf) f.push('PDF-Knopf ' + (m.pdf ? 'da, obwohl die App kein PDF hat' : 'fehlt'));
+      if (m.hinweis !== !!x.steuer_hinweis) f.push('Hinweis zur Anlage V ' + (m.hinweis ? 'zu viel' : 'fehlt'));
+      if (!!m.fertig !== !!x.zusammenfassung) f.push('Zusammenfassung ' + (m.fertig ? 'zu viel' : 'fehlt'));
+    }
+    return f;
+  }
+  try {
+    for (const fall of Object.keys(faelle)) for (const thema of ['light', 'dark']) for (const b of [1280, 800, 700, 600, 390]) {
+      const bild = (fall === 'fehlt' || fall === 'fertig') && b !== 700 ? null : (praefix || 'jahresabschluss-') + fall + '-' + b + (thema === 'dark' ? '-dunkel' : '');
+      const m = await messen(fall, thema, b, bild), f = maengel(m, fall);
+      ok(!f.length, 'Ansicht ' + fall + ', ' + (thema === 'dark' ? 'dunkel' : 'hell') + ', ' + b + ' px: ' + (f.length ? f.join('; ') : 'Zahlen wie structuredContent (' + m.ergebnis + '), ohne Überlauf und CSP-Sperre, ' + m.h + ' px hoch'));
+    }
+    if (faelle.portfolio) {
+      await laden('portfolio', 'light', 1280);
+      const vor = await js(MESS);
+      await js(`${D}.querySelector('th[data-sort="ergebnis"]').click()`); await new Promise((r) => setTimeout(r, 150));
+      const nach = await js(MESS);
+      const P = faelle.portfolio.objekte.slice().sort((a, b) => b.abschluss.steuer.ergebnis_vv - a.abschluss.steuer.ergebnis_vv).map((o) => o.id);
+      ok(JSON.stringify(nach.zeilen) === JSON.stringify(P) && JSON.stringify(vor.zeilen) !== JSON.stringify(nach.zeilen), 'Tabelle sortiert nach Ergebnis (absteigend) beim Antippen des Spaltenkopfs');
+      await js(`${D}.querySelector('tr[data-oid]').click()`); await new Promise((r) => setTimeout(r, 150));
+      const einzel = await js(MESS);
+      ok(einzel.titel && einzel.wf.length > 0 && !!(await js(`!!${D}.querySelector('[data-a="zurueck"]')`)), 'Zeile antippen zeigt den Abschluss des Objekts mit „Zurück zum Portfolio“');
+    }
+    if (faelle.objekt) {
+      await laden('objekt', 'light', 1280);
+      await js(`${D}.querySelector('[data-a="fuehren"]').click()`); await new Promise((r) => setTimeout(r, 200));
+      const n = await js('window.__nachrichten');
+      ok(n && n.length === 1 && /Führ mich durch den Schritt/.test(JSON.stringify(n[0])), '„Mit Claude durchführen“ schickt Claude die Bitte (ui/message)');
+    }
+    const fx = faelle.objekt ? 'objekt' : Object.keys(faelle)[0];
+    ansicht = res.text.replace('</head>', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter"></head>');
+    ok((await messen(fx, 'light', 1280)).csp.length > 0, 'Gegenprobe: Fremdquelle wird von der CSP gesperrt und erkannt');
+    ansicht = res.text.replace('</body>', '<div style="width:2000px;height:4px"></div></body>');
+    ok(maengel(await messen(fx, 'light', 700), null).some((x) => /Überlauf|ragt hinaus/.test(x)), 'Gegenprobe: ein zu breites Element bei 700 px wird als Überlauf erkannt');
+    ansicht = res.text.replace("kpi('ergebnis', 'Ergebnis Anlage V', st ? eurVz(st.ergebnis_vv)", "kpi('ergebnis', 'Ergebnis Anlage V', st ? eurVz(st.ergebnis_vv + 1000)");
+    ok(maengel(await messen(fx, 'light', 1280), fx).some((x) => /Ergebnis-Karte/.test(x)), 'Gegenprobe: ein anderer Wert in der Ergebnis-Karte wird erkannt');
+  } finally { ansicht = res.text; ws.close(); ch.kill(); web.close(); }
+}
+if (!process.argv.includes('--ohne-browser') && globalThis.__jaFaelle) await jahresabschlussImBrowser(globalThis.__jaFaelle);
+
+/* ══ S · v6210 · --staging-objekte: echte Staging-Objekte NUR LESEND (tools/mcp-jahresabschluss-pruefen.staging.cjs im Container) ══
+   Je Objekt mit gespeichertem Jahr: Werkzeug jahresabschluss im Container == gespeicherte Anlage V (tax_records) und == der App:
+   DpJahresbuch.zeile() aus frontend/js/jahresbuch.js (echte Datei im vm-Fenster) mit denselben gespeicherten Daten (Plan, Ist,
+   Abweichung, Restschuld, Cashflow-Plan). Ohne Anlage V des Jahres: Hinweis statt Zahl. Mindestens drei Objekte. Mit --bilder auch die
+   Ansicht mit diesen Daten (Anschriften ersetzt, Bilder nicht committen). */
+if (process.argv.includes('--staging-objekte')) {
+  console.log('S · v6210 echte Staging-Objekte (nur lesend)');
+  const server = process.env.STAGING || 'root@116.203.214.11';
+  if (server !== 'root@116.203.214.11') ok(false, '--staging-objekte nur gegen Staging (116.203.214.11)');
+  else {
+    const code = fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-jahresabschluss-pruefen.staging.cjs'), 'utf8');
+    const r = spawnSync('ssh', [server, 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
+    const aus = String(r.stdout || '') + String(r.stderr || '');
+    const daten = [], pfs = [];
+    aus.split('\n').forEach((z) => {
+      if (/^DATEN /.test(z)) daten.push(JSON.parse(z.slice(6)));
+      else if (/^PORTFOLIO /.test(z)) pfs.push(JSON.parse(z.slice(10)));
+      else if (/^ROT /.test(z)) ok(false, z.slice(4)); else if (/^INFO /.test(z)) console.log('  ..  ' + z.slice(5));
+    });
+    ok(/^ENDE/m.test(aus), 'Staging-Lauf vollständig');
+    /* die App: jahresbuch.js im vm-Fenster, nur die reine Funktion zeile() */
+    const vm = await import('node:vm');
+    const fenster = { console: console, Date: Date, JSON: JSON, Math: Math, isFinite: isFinite, parseFloat: parseFloat, parseInt: parseInt, String: String, Number: Number, Object: Object, Array: Array };
+    fenster.window = fenster; fenster.global = fenster;
+    vm.createContext(fenster);
+    vm.runInContext(fs.readFileSync(path.join(WURZEL, 'frontend/js/jahresbuch.js'), 'utf8'), fenster);
+    const JB = fenster.DpJahresbuch;
+    ok(JB && typeof JB.zeile === 'function', 'App-Funktion DpJahresbuch.zeile aus frontend/js/jahresbuch.js geladen');
+    const jn = (v) => (typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch (e) { return null; } })() : v);
+    const zahlA = (v) => { if (v == null || v === '') return null; if (typeof v === 'number') return v; let s = String(v).trim(); if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); return isFinite(n) ? n : null; };
+    const r2 = (x) => (x == null ? null : Math.round(x * 100) / 100);
+    const gleich = (a, b) => (a == null && b == null) || (a != null && b != null && Math.abs(a - b) < 0.01);
+    let mitN = 0;
+    daten.forEach((f) => {
+      const kurz = f.id.slice(0, 8), o = f.ergebnis.objekte && f.ergebnis.objekte[0], x = o && o.abschluss;
+      if (!x) return ok(false, kurz + ': kein Abschluss (' + String(f.ergebnis.hinweis || '').slice(0, 80) + ')');
+      const t = f.roh.tax.find((y) => Number(y.year) === f.jahr);
+      if (f.art === 'ohne') {
+        return ok(!t && x.steuer === null && x.wasserfall === null && /In der App noch nicht abgeschlossen/.test(x.steuer_hinweis) && /reiter=steuer/.test(x.sprung.anlage_v),
+          kurz + ' (ohne Anlage V ' + f.jahr + '): Hinweis „in der App noch nicht abgeschlossen“ mit Absprung, keine Zahl');
+      }
+      mitN++;
+      const num = (v) => (v == null ? null : Number(v));
+      ok(t && gleich(x.steuer.einnahmen, num(t.einnahmen_vv)) && gleich(x.steuer.ergebnis_vv, num(t.immo_result)) && gleich(x.steuer.steuerwirkung, num(t.refund)) && gleich(x.steuer.schuldzinsen, num(t.schuldzinsen)) && gleich(x.steuer.afa, num(t.afa))
+        && gleich(x.steuer.werbungskosten, r2(num(t.einnahmen_vv) - num(t.immo_result))),
+        kurz + ': Einnahmen ' + x.steuer.einnahmen + ', Werbungskosten ' + x.steuer.werbungskosten + ', Ergebnis ' + x.steuer.ergebnis_vv + ', Steuerwirkung ' + x.steuer.steuerwirkung + ' == gespeicherte Anlage V');
+      const wf = x.wasserfall || [];
+      ok(wf.length >= 2 && Math.abs(wf[0].betrag - wf.filter((w) => w.art === 'minus').reduce((s, w) => s + w.betrag, 0) - wf[wf.length - 1].betrag) < 1, kurz + ': Wasserfall geht auf (' + wf.length + ' Stufen)');
+      /* App: zeile() mit denselben gespeicherten Daten, ohne Projektion (die rechnet nur der Browser) */
+      const jahre = jn(f.roh._jahre) || {}, plan = Array.isArray(f.roh.plan) ? f.roh.plan : [];
+      const p = plan.find((y) => y && Number(y.cal) === f.jahr) || null;
+      const z = JB.zeile({ jahr: f.jahr, plan: p, proj: null, ist: jahre[String(f.jahr)] || null, av: null, steuer: null, ziel_nkm: null, stand: null, erhoehungen: [], mb: null });
+      const ip = x.ist_plan;
+      const appIst = z.miete_eigen || z.miete_vivi ? z.miete_ist : null;
+      ok(gleich(ip.miete_plan, z.miete_plan) && gleich(ip.miete_ist, appIst) && gleich(ip.restschuld_plan, z.rs_plan) && gleich(ip.restschuld_ist, z.rs_ist)
+        && (appIst == null || z.miete_plan == null || gleich(ip.miete_abweichung, z.miete_abw)) && gleich(x.cashflow.plan_vor_steuer, z.cf_plan),
+        kurz + ': Ist gegen Plan == App (jahresbuch.js zeile): Miete Plan ' + ip.miete_plan + ', Ist ' + ip.miete_ist + ' (' + (ip.miete_quelle || 'ohne Eintrag') + '), Restschuld Ist ' + ip.restschuld_ist + ', Cashflow Plan ' + x.cashflow.plan_vor_steuer);
+      if (z.miete_eigen || z.miete_vivi) {} else ok(ip.miete_ist === null, kurz + ': ohne eingetragene Ist-Miete bleibt sie leer (die App zeigt dort die Projektion des Browsers)');
+      const st = (jn(f.roh._jahresstaende) || []).filter((s) => s && Number(s.jahr) === f.jahr).pop();
+      ok(st ? gleich(x.cashflow.stand_nach_steuer, st.kz && st.kz._kpis_cf_ns != null ? r2(Number(st.kz._kpis_cf_ns)) : null) : x.cashflow.stand_nach_steuer === null,
+        kurz + ': Cashflow nach Steuer ' + (st ? '== Jahresstand ' + String(st.am).slice(0, 10) : 'ohne Jahresstand leer'));
+    });
+    ok(mitN >= 3, mitN + ' Staging-Objekte mit gespeichertem Jahr geprüft (mindestens 3)');
+    const pf = pfs[0];
+    if (pf && pf.portfolio) {
+      const s = (f) => { const v = pf.objekte.map((o) => o.abschluss && o.abschluss.steuer ? o.abschluss.steuer[f] : null).filter((y) => y != null); return v.length ? r2(v.reduce((a, b) => a + b, 0)) : null; };
+      ok(gleich(pf.portfolio.summe.ergebnis_vv, s('ergebnis_vv')) && gleich(pf.portfolio.summe.einnahmen, s('einnahmen')) && pf.portfolio.fortschritt.je_objekt.length === pf.objekte.length,
+        'Portfolio eines Staging-Kontos (' + pf.anzahl + ' Objekte): Summen == Summe der Objekte, Fortschritt je Objekt');
+    }
+    /* Ansicht mit echten Staging-Daten (Anschriften ersetzt), nur Bilder */
+    if (!process.argv.includes('--ohne-browser') && daten.length) {
+      const echt = {};
+      const a = daten.find((f) => f.art === 'mit'); if (a) { a.ergebnis.objekte[0].bezeichnung = 'Staging-Objekt'; echt.echtobjekt = a.ergebnis; }
+      const o = daten.find((f) => f.art === 'ohne'); if (o) echt.echtfehlt = o.ergebnis;
+      if (pf) { pf.objekte.forEach((x, i) => { x.bezeichnung = 'Objekt ' + (i + 1); }); echt.echtportfolio = pf; }
+      if (Object.keys(echt).length) await jahresabschlussImBrowser(echt, 'echt-');
+    }
+  }
+}
 
 /* ── B · live ── */
 if (process.argv.includes('--live')) {

@@ -566,10 +566,11 @@ function checklistePunkte(d, jahr, opt) {
   bj.forEach((b) => { const k = b.kategorie || 'ohne Kategorie', v = _zahl(b.betrag) || 0; jeKat[k] = _cent((jeKat[k] || 0) + v); summe = _cent(summe + v); dateien[_nameNorm(b.datei)] = 1; });
   const viviJ = ein.vivi.filter((b) => Number(b.jahr) === jahr);
   if (bj.length) punkt({ punkt: 'Erhaltungsaufwand und Belege', stand: 'erledigt', quelle: Object.keys(dateien).length + ' Belege mit ' + bj.length + ' Posten eingelesen',
+    belege_anzahl: Object.keys(dateien).length, posten_anzahl: bj.length,   /* v6210 · Belege-Zahl für jahresabschluss */
     je_kategorie_eur: jeKat, summe_eur: summe, erhaltungsaufwand_angesetzt_eur: _gesetzt(ov.erhaltungsaufwand) ? _zahl(ov.erhaltungsaufwand) : undefined });
-  else if (viviJ.length) punkt({ punkt: 'Erhaltungsaufwand und Belege', stand: 'erledigt', quelle: viviJ.length + ' Belege zum Abgleich mit ViVi gemerkt (ViVi führt die Belege)',
+  else if (viviJ.length) punkt({ punkt: 'Erhaltungsaufwand und Belege', stand: 'erledigt', quelle: viviJ.length + ' Belege zum Abgleich mit ViVi gemerkt (ViVi führt die Belege)', belege_anzahl: viviJ.length,
     summe_eur: _cent(viviJ.reduce((s, b) => s + (_zahl(b.betrag) || 0), 0)) });
-  else punkt({ punkt: 'Erhaltungsaufwand und Belege', stand: lauf ? 'laufend' : 'fehlt', quelle: 'für ' + jahr + ' ist kein Beleg eingelesen',
+  else punkt({ punkt: 'Erhaltungsaufwand und Belege', stand: lauf ? 'laufend' : 'fehlt', quelle: 'für ' + jahr + ' ist kein Beleg eingelesen', belege_anzahl: 0,
     naechster_schritt: 'Rechnungen des Jahres (Reparaturen, Verwaltung, Kontoführung …) einlesen: Reiter Steuern › Belege und Unterlagen. Gab es keine, ist der Punkt erledigt.' });
 
   /* 6 · Hausgeld- bzw. Nebenkostenabrechnung des Jahres */

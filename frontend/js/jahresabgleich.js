@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'mh-fuehrung-1c';
+  var VERSION = 'v6210';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -1359,7 +1359,15 @@
     global.addEventListener('dp:potenzial', function () { _mp.key = null; var d = doc(); if (d && d.querySelector && d.querySelector('[data-dp-ja-host] .dp-ja')) { clearTimeout(mountAll._p); mountAll._p = setTimeout(mountAll, 200); } });
   }
 
-  global.DpJahresabgleich = { VERSION: VERSION, stand: stand, hausStand: hausStand, hausJahr: hausJahr, erinnerung: erinnerung, mbAbrufen: mbAbrufen,
+  /* v6210 · Absprung von außen (sprung.js &jahr=): dieses Jahr wählen, wie ein Klick auf das Jahr */
+  function jahrWaehlen(j) {
+    j = parseInt(j, 10);
+    if (!(j >= 1990 && j <= heuteJahr())) return false;
+    _gewaehltKey = global._currentObjKey; _gewaehlt = j; _fuehrung = {}; _eingabe = null; _frage = null;
+    mountAll();
+    return true;
+  }
+  global.DpJahresabgleich = { VERSION: VERSION, jahrWaehlen: jahrWaehlen, stand: stand, hausStand: hausStand, hausJahr: hausJahr, erinnerung: erinnerung, mbAbrufen: mbAbrufen,
     mpRein: mpRein, mpQuellen: mpQuellen, mpJahr: mpJahr, mpUrteil: mpUrteil, html: html, mountAll: mountAll, verfuegbar: verfuegbar, grafikOpt: grafikOpt,
     standText: standText, viviMieteRein: viviMieteRein, viviJahr: viviJahr, viviLuecke: viviLuecke, lueckenText: lueckenText,   /* v4220 */   /* v4016, v4017 */
     SCHRITTE: SCHRITTE, aktiverSchritt: aktiverSchritt, aufgabe: aufgabe, fuehrungHtml: fuehrungHtml, todo: todo,   /* v4090 · für den Prüfer */

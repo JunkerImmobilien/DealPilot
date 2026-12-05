@@ -17,6 +17,8 @@
    zu=hilfe&thema=<id>&abschnitt=<Überschrift>   öffnet das Hilfe-Fenster an der Stelle (v5990).
    zu=datei&datei=<UUID>   eine Datei der Ablage (v6150, Werkzeug ablage_datei_oeffnen): Fenster mit „Ansehen oder herunterladen“
            und „In der Ablage bearbeiten“ (Explorer am Objekt bzw. Einstellungen › Dokumente). Nur eigene Dateien (Server prüft).
+   jahr    JJJJ wählt im Jahresabgleich (Pilot-Analyse im Bestand) dieses Jahr, mit &fenster=jahresabschluss öffnet der
+           Assistent „JJJJ fertig machen“ (v6210, Links aus dem Jahresabschluss in Claude).
    konto   12 Zeichen SHA-256 der Nutzer-ID (Links aus Claude): passt das angemeldete Konto nicht,
            wird nicht gesprungen, sondern ein Hinweis gezeigt (v5990).
 
@@ -42,7 +44,7 @@
     var q = new URLSearchParams(location.search);
     if (q.has('zu')) {
       var s = {};
-      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto', 'datei'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
+      ['zu', 'obj', 'reiter', 'feld', 'tab', 'stufe', 'fenster', 'mandant', 'thema', 'abschnitt', 'konto', 'datei', 'jahr'].forEach(function (k) { if (q.has(k)) { s[k] = q.get(k); q.delete(k); } });
       sessionStorage.setItem(KEY, JSON.stringify(s));
       var rest = q.toString();
       history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -164,6 +166,16 @@
         var sec = REITER[norm(s.reiter).replace(/ /g, '-')] || s.reiter;
         if (typeof window._dpReiterZu !== 'function' || !window._dpReiterZu(sec)) hinweis('Den Reiter „' + s.reiter + '“ gibt es nicht.');
         await warte(500);
+      }
+      /* v6210 · &jahr=JJJJ (Links aus dem Jahresabschluss in Claude): im Jahresabgleich dieses Jahr wählen, mit
+         &fenster=jahresabschluss den Assistenten „JJJJ fertig machen“ öffnen (nur vergangene Jahre, wie in der App) */
+      if (s.obj && /^\d{4}$/.test(String(s.jahr || ''))) {
+        var J = +s.jahr;
+        try { if (window.DpJahresabgleich && typeof DpJahresabgleich.jahrWaehlen === 'function') DpJahresabgleich.jahrWaehlen(J); } catch (eJ) {}
+        if (s.fenster === 'jahresabschluss' && window.DpJahresabschluss && typeof DpJahresabschluss.oeffnen === 'function') {
+          await warte(400);
+          try { DpJahresabschluss.oeffnen(J); } catch (eA) {}
+        }
       }
       if (s.feld) feldZeigen(s.feld);
     } catch (e) { console.warn('[sprung]', e); hinweis('Der Absprung hat nicht geklappt: ' + (e && e.message || e)); }
