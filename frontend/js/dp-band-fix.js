@@ -23,6 +23,11 @@
     var br = brand.getBoundingClientRect();
     if (!br.height || !tbr.height) return;
     var midY = (br.top - tbr.top) + br.height / 2;   // Mitte des SCHWARZEN Bands, relativ zum Topband
+    /* cockpit-tempo-2 · schon gesetzt und gleiche Mitte: nichts schreiben. Jedes setProperty machte die Seite neu
+       ungültig, und der Beobachter unten läuft bei JEDER DOM-Änderung im Dokument (gemessen in „Ansicht anpassen“:
+       5,4 s erzwungene Layouts über einen Prüflauf). */
+    if (tb.dataset.dpBandFixed === '1' && tb._dpBandMid === midY && x.style.getPropertyValue('top') === (midY - X_SIZE / 2) + 'px') return;
+    tb._dpBandMid = midY;
 
     if (getComputedStyle(tb).position === 'static') tb.style.setProperty('position', 'relative', 'important');
 
@@ -65,9 +70,11 @@
   function boot() {
     fixAll();
     try {
+      var _raf = 0;   /* cockpit-tempo-2 · ein Durchgang je Bild, nicht einer je Änderung */
       new MutationObserver(function () {
         // rAF: erst nach Layout messen
-        requestAnimationFrame(fixAll);
+        if (!document.querySelector('.dp-modal-topband')) return;
+        if (!_raf) _raf = requestAnimationFrame(function () { _raf = 0; fixAll(); });
       }).observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
     window.addEventListener('resize', function () { requestAnimationFrame(fixAll); });

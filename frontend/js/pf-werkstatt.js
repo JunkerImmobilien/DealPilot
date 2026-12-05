@@ -133,7 +133,8 @@
      Ergebnis je Baustein zwischengespeichert, solange das Fenster offen ist. Nur gelesen, nichts gespeichert. */
   var _mini = {}, _vmini = {}, _score = null;
   function appEl() { var h = document.getElementById('dp-pscore-hero'); return h ? h.parentNode : null; }
-  function appBreite() { var a = appEl(); return (a && a.offsetWidth) || 1100; }
+  var _appB = 0;   /* cockpit-tempo-2 · einmal je Öffnen gemessen (offsetWidth erzwang je Bild ein Layout der ganzen Seite) */
+  function appBreite() { if (_appB) return _appB; var a = appEl(); return (_appB = (a && a.offsetWidth) || 1100); }
   /* Die Cockpit-Regeln hängen an #dashboard-main #dp-stage .app: die Vorschau bekommt dieselbe Hülle (nur Klassen;
      die echten Elemente stehen im Dokument davor und gewinnen bei getElementById) */
   function huelle(inner) {
@@ -158,7 +159,7 @@
   function offscreen() {
     var o = document.getElementById('pw-off'); if (o) return o.querySelector('.pw-off-ziel');
     o = document.createElement('div'); o.id = 'pw-off'; o.setAttribute('aria-hidden', 'true');
-    o.style.cssText = 'position:absolute;left:-30000px;top:0;width:' + appBreite() + 'px;visibility:hidden;pointer-events:none';
+    o.style.cssText = 'position:absolute;left:-30000px;top:0;width:' + appBreite() + 'px;visibility:hidden;pointer-events:none;contain:layout paint style';   /* eigenes Layout, misst ohne die Seite */
     o.innerHTML = huelle('<div class="pw-off-ziel"></div>'); document.body.appendChild(o);
     return o.querySelector('.pw-off-ziel');
   }
@@ -517,7 +518,7 @@
     if (p) p.parentNode.removeChild(p); if (h) h.parentNode.removeChild(h);
     var off = document.getElementById('pw-off'); if (off) off.parentNode.removeChild(off);
     var pss = document.getElementById('pw-psk-stil'); if (pss) pss.parentNode.removeChild(pss);
-    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++;
+    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0;
     _offen = false; _rueck = []; document.removeEventListener('keydown', taste, true); window.removeEventListener('resize', zeichnen);
     document.documentElement.classList.remove('pw-offen');
     try { if (_vorher && _vorher.focus) _vorher.focus(); } catch (e) {}
@@ -557,7 +558,7 @@
       + '<button type="button" class="btn btn-ghost pw-alt" data-pw="leiste" title="Die bisherige Liste">Als Liste</button><button type="button" class="btn btn-gold" data-pw="zu">Fertig</button></div></div>'
       + '</div></div>'
       + '<div id="pw-pop" class="pw-pop" hidden aria-hidden="true"></div>';
-    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++;
+    _mini = {}; _vmini = {}; _score = null; _warte = []; _wLauf = 0; _wGen++; _appB = 0;
     document.body.appendChild(p); document.documentElement.classList.add('pw-offen');
     try {   /* Helligkeit der Akzentfarbe (Partner) messen: dunkel => heller Kopftext */
       var m = (getComputedStyle(p.querySelector('.pw-sym') || p).color || '').match(/\d+(\.\d+)?/g);
@@ -649,7 +650,7 @@
       '.pw-vm{display:block;width:100%;border-radius:5px;background:#fff;border:1px solid ' + G25 + '}', '.pw-vwartet{height:56px !important}',
       '.pw-vl-zu .pw-vm{display:none !important}', '.pw-vl-zu .pw-v{width:auto;flex:0 0 auto;padding:5px 10px;border-radius:999px}', '.pw-vl-zu .pw-v b{font-size:11.5px}',
       /* Echte Mini-Bilder */
-      '.pw-mini{position:relative;overflow:hidden;pointer-events:none}', '#dp-pw .pw-mini-in > *,#dp-pw .pw-mini-in > * > *,#dp-pw .pw-mini-in > * > * > *{min-height:0 !important;height:auto !important}',   /* Hülle erbt sonst min-height 100vh: Leerfläche unter dem Score */ '.pw-mini-in{transform-origin:0 0;position:absolute;left:0;top:0}',
+      '.pw-mini{position:relative;overflow:hidden;pointer-events:none}', '#dp-pw .pw-mini{contain:strict}',   /* cockpit-tempo-2 · Höhe setzt skalierenIn, Breite der Kasten: das Bild layoutet für sich */ '#dp-pw .pw-mini-in > *,#dp-pw .pw-mini-in > * > *,#dp-pw .pw-mini-in > * > * > *{min-height:0 !important;height:auto !important}',   /* Hülle erbt sonst min-height 100vh: Leerfläche unter dem Score */ '.pw-mini-in{transform-origin:0 0;position:absolute;left:0;top:0}',
       '.pw-body{flex:1;display:flex;min-height:0}', '.pw-body > .pw-ab{flex:1;min-width:0}',
       '.pw-pleer{font:400 12px/1.5 Inter,sans-serif;color:' + M + ';margin:4px 2px}',
       '.pw-pliste{flex:1;overflow:auto;padding:16px 16px 24px;position:relative}',
