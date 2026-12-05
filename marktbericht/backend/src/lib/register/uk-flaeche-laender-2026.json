@@ -731,6 +731,7 @@
     "kennzahl": "umrechnungskoeffizient_flaeche",
     "zweig": "ifw",
     "vollstaendig": false,
+    "zugang": "nicht abgeleitet",
     "warum_kein_wert": "Der Berliner Gutachterausschuss rechnet nicht über die Grundstücksfläche, sondern nur über die WGFZ: die Bodenrichtwerte legen eine typische Bebauungsdichte (WGFZ) zugrunde, umgerechnet wird mit den 2004 veröffentlichten GFZ-Umrechnungskoeffizienten, und in den GFZ-Stufen 0,2 bis 0,7 hat der Ausschuss keine Umrechnung vorgenommen. Einen Umrechnungskoeffizienten für die Grundstücksgröße veröffentlicht er nicht (eigene Kennzahl WGFZ, noch nicht gebaut).",
     "geltungsbereich": {
       "ausserhalb_weg": "Geschäftsstelle des Gutachterausschusses für Grundstückswerte in Berlin, www.berlin.de/gutachterausschuss, Menüpunkt „Marktinformationen“ > „Daten zur Wertermittlung“ > „GFZ-Umrechnungskoeffizienten“"

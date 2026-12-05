@@ -3409,6 +3409,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Verzicht: „… in Gebieten mit einem Bodenwert von unter 150,- €/m² [ist] ein Einfluss der WGFZ auf den Bodenwert nicht mehr feststellbar … Da die Bodenwerte im gesamten Landkreis (außer Innenstadt der Stadt Zwickau) diese Grenze nicht überschreiten, wurde auf eine Anpassung hinsichtlich der WGFZ verzichtet.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -3452,6 +3453,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "„Die Anzahl der Kauffälle für mehrgeschossig bebaubare Grundstücke ist für eine Auswertung bezüglich der wertrelevanten Geschossflächenzahl nicht ausreichend, so dass vom Gutachterausschuss keine Umrechnungskoeffizienten abgeleitet werden konnten.“",
   "geltungsbereich": {
    "objektarten": [],
@@ -3540,6 +3542,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Abschnitt 4 „Wertrelevante Geschossflächenzahl“ erläutert die WGFZ als Merkmal der Bodenrichtwerte; Umrechnungskoeffizienten nennt der Bericht nicht (Textsuche).",
   "geltungsbereich": {
    "objektarten": [],
@@ -3583,6 +3586,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht abgeleitet",
   "warum_kein_wert": "Kein frei abrufbares Dokument des Ausschusses ausgewertet; ob er WGFZ-Koeffizienten führt, ist offen (Weg siehe unten).",
   "geltungsbereich": {
    "objektarten": [],
@@ -3626,6 +3630,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3669,6 +3674,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3712,6 +3718,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3755,6 +3762,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3798,6 +3806,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -3841,6 +3850,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein Grundstücksmarktbericht des Ausschusses frei abrufbar (Stand Flächen-Ernte 16.10.2026, „im Dokument nicht gemessen — kein Bericht abrufbar“); ob er WGFZ-Koeffizienten führt, ist offen. Weg: Geschäftsstelle bzw. BORIS Sachsen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7624,6 +7634,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein frei abrufbarer Bericht des Ausschusses (Verweis auf die Zentrale Geschäftsstelle der Gutachterausschüsse im Saarland); ob er WGFZ-Koeffizienten führt, ist offen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7667,6 +7678,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein frei abrufbarer Bericht des Ausschusses (Verweis auf die Zentrale Geschäftsstelle der Gutachterausschüsse im Saarland); ob er WGFZ-Koeffizienten führt, ist offen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7710,6 +7722,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein frei abrufbarer Bericht des Ausschusses (Verweis auf die Zentrale Geschäftsstelle der Gutachterausschüsse im Saarland); ob er WGFZ-Koeffizienten führt, ist offen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7753,6 +7766,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein frei abrufbarer Bericht des Ausschusses (Verweis auf die Zentrale Geschäftsstelle der Gutachterausschüsse im Saarland); ob er WGFZ-Koeffizienten führt, ist offen.",
   "geltungsbereich": {
    "objektarten": [],
@@ -7796,6 +7810,7 @@
   "jahrgang": 2026,
   "berichtsjahr": 2026,
   "vollstaendig": false,
+  "zugang": "nicht veröffentlicht",
   "warum_kein_wert": "Kein frei abrufbarer Bericht des Ausschusses (Verweis auf die Zentrale Geschäftsstelle der Gutachterausschüsse im Saarland); ob er WGFZ-Koeffizienten führt, ist offen.",
   "geltungsbereich": {
    "objektarten": [],
