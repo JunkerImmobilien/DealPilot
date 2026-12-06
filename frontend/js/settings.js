@@ -787,7 +787,7 @@ function showSettings(initialTab) {
       '</div>' +
       '<div class="st-pane" data-pane="dokumente" style="display:none">' +
         '<h2 class="set-section-h2">Dokumente</h2>' +
-        '<div id="st-dokumente-host"><!-- v4910 · DpAblage.verwaltung füllt beim Tab-Wechsel --></div>' +
+        '<div id="st-dokumente-host"><!-- v6340 · DpDokExplorer.einbauen füllt beim Tab-Wechsel --></div>' +
       '</div>' +
       '<div class="st-pane" data-pane="datenraum" style="display:none">' +
         '<h2 class="set-section-h2">Datenraum</h2>' +
@@ -1314,7 +1314,7 @@ function _swSet(btn) {
       darstellung:['Darstellung','Was angezeigt wird und wie es aussieht.'],
 
       datenraum:['Datenraum','Geteilte Objekte und Portfolio-P\u00e4sse.'],
-      dokumente:['Dokumente','Deine abgelegten Unterlagen nach Objekt, Ordner und Jahr.'],
+      dokumente:['Dokumente','Ordner, Unterordner und Unterlagen aller Objekte. Die KI schlägt die Ablage vor.'],
       ki_anbieter:['KI-Anbieter','Dein eigener Schlüssel bei einem KI-Anbieter.'],
       mandanten:['Mandanten','Gesellschaften, Halter und Steuerregime verwalten.'],
       plan:['Plan','Dein aktueller Tarif und dein Bewertungs-Kontingent.'],
@@ -1333,7 +1333,8 @@ function _swSet(btn) {
   /* v4910 · Dokumente: Verwaltung beim Öffnen frisch laden */
   /* v6220 · KI-Anbieter: Stand beim Öffnen frisch laden (Vorschau ki_eigener_schluessel) */
   if (pane === 'ki_anbieter') { try { var _kh = document.getElementById('st-ki-anbieter-host'); if (_kh && window.DpKiSchluessel && window.DpVorschau) window.DpVorschau.frei('ki_eigener_schluessel').then(function (f) { if (f) window.DpKiSchluessel.einbauen(_kh); }); } catch (e) {} }
-  if (pane === 'dokumente') { try { var _dh = document.getElementById('st-dokumente-host'); if (_dh && window.DpAblage && window.DpAblage.verwaltung) window.DpAblage.verwaltung(_dh); } catch (e) {} }
+  /* v6340 · Explorer mit Ordnern und KI-Zuordnung (dokumente-explorer.js), sonst die bisherige Liste */
+  if (pane === 'dokumente') { try { var _dh = document.getElementById('st-dokumente-host'); if (_dh && window.DpDokExplorer) window.DpDokExplorer.einbauen(_dh); else if (_dh && window.DpAblage && window.DpAblage.verwaltung) window.DpAblage.verwaltung(_dh); } catch (e) {} }
   document.querySelectorAll('.st-pane').forEach(function(p) {
     var show = p.dataset.pane === pane;
     p.classList.toggle('active', show);

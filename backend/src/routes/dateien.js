@@ -69,6 +69,65 @@ router.delete('/', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/* ── v6340 · Ordner der Konto-Ablage (Einstellungen › Dokumente, services/ablageOrdner.js) ──
+ *   GET    /dateien/ordner                      eigene Ordner + Ordner mit Dateien
+ *   POST   /dateien/ordner          { pfad }    anlegen (mit Elternordnern)
+ *   PATCH  /dateien/ordner          { von, nach }  umbenennen/verschieben (Teilbaum, Dateien aller Objekte)
+ *   DELETE /dateien/ordner?pfad=P[&mitDateien=1]  leer: weg · mit Dateien: 409 + Liste, erst mit mitDateien gelöscht
+ * ── v6340 · KI-Vorschlag (services/ablageVorschlag.js): schwärzen, dann KI, NICHTS wird verschoben ──
+ *   POST   /dateien/:id/vorschlag               Vorschlag erzeugen (steht danach in meta.vorschlag)
+ *   DELETE /dateien/:id/vorschlag               Vorschlag verwerfen
+ *   POST   /dateien/:id/vorschlag/annehmen { ordner, objekt, art }  erst das verschiebt (Werte des Nutzers) */
+const ordnerDienst = require('../services/ablageOrdner');
+const vorschlagDienst = require('../services/ablageVorschlag');
+router.get('/ordner', async (req, res, next) => {
+  try { res.json(await ordnerDienst.liste(req.user.id)); } catch (e) { next(e); }
+});
+router.post('/ordner', async (req, res, next) => {
+  try { res.status(201).json(await ordnerDienst.anlegen(req.user.id, (req.body || {}).pfad)); }
+  catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+});
+router.patch('/ordner', async (req, res, next) => {
+  try { const b = req.body || {}; res.json(await ordnerDienst.umbenennen(req.user.id, b.von, b.nach)); }
+  catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+});
+router.delete('/ordner', async (req, res, next) => {
+  try {
+    const r = await ordnerDienst.loeschen(req.user.id, req.query.pfad, { mitDateien: String(req.query.mitDateien || '') === '1' });
+    if (!r.geloescht) return res.status(409).json(Object.assign({ error: 'Im Ordner liegen noch Dateien.' }, r));
+    res.json(r);
+  } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+});
+router.post('/:id/vorschlag', async (req, res, next) => {
+  try {
+    if (!UUID.test(req.params.id)) return res.status(400).json({ error: 'Ungültige Kennung' });
+    /* wie routes/ai.js _kiPruefung: hat der Partner die KI ausgeschaltet, nur Regeln */
+    let ki = true;
+    try { const pk = await require('../services/partnerKunden').kiErlaubt(req.user.id); if (pk && pk.ok === false) ki = false; } catch (e) { /* frei */ }
+    const r = await vorschlagDienst.vorschlag(req.user.id, req.params.id, { ki });
+    if (!r) return res.status(404).json({ error: 'Datei nicht gefunden' });
+    res.json({ vorschlag: r.vorschlag });
+  } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+});
+router.delete('/:id/vorschlag', async (req, res, next) => {
+  try {
+    if (!UUID.test(req.params.id)) return res.status(400).json({ error: 'Ungültige Kennung' });
+    if (!(await vorschlagDienst.verwerfen(req.user.id, req.params.id))) return res.status(404).json({ error: 'Datei nicht gefunden' });
+    res.json({ verworfen: true });
+  } catch (e) { next(e); }
+});
+router.post('/:id/vorschlag/annehmen', async (req, res, next) => {
+  try {
+    if (!UUID.test(req.params.id)) return res.status(400).json({ error: 'Ungültige Kennung' });
+    const b = req.body || {};
+    const w = { ordner: b.ordner, art: b.art };
+    if (b.objekt !== undefined) w.objekt = b.objekt && UUID.test(String(b.objekt)) ? String(b.objekt) : null;
+    const z = await vorschlagDienst.annehmen(req.user.id, req.params.id, w);
+    if (!z) return res.status(404).json({ error: 'Datei nicht gefunden' });
+    res.json(z);
+  } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+});
+
 router.get('/:id', async (req, res, next) => {
   try {
     if (!UUID.test(req.params.id)) return res.status(400).json({ error: 'Ungültige Kennung' });
