@@ -90,7 +90,7 @@ window.DPS_UMFANG = {
   "api_endpunkte": 550,
   "pruefstrecken": 104,
   "videos": 49,
-  "video_stunden": 3.8
+  "video_stunden": 3.9
  },
  "fakten": {
   "nutzer": 881,
@@ -99,6 +99,6 @@ window.DPS_UMFANG = {
   "api_mb": 77,
   "pruefstrecken": 104,
   "videos": 49,
-  "video_stunden": 3.8
+  "video_stunden": 3.9
  }
 };
