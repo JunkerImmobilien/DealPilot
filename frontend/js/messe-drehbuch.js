@@ -9119,6 +9119,10 @@
     _rh = { start: Date.now() - 1000, berichte: [], spr: 0, sprMax: 0, seqKey: sk, seq: sk ? ls(sk) : undefined,
       merker: { dp_detailgrad_zuletzt: ls('dp_detailgrad_zuletzt'), dp_mb_auftraege: ls('dp_mb_auftraege'), dp_mb_pref_span: ls('dp_mb_pref_span'), qc_span_config: ls('qc_span_config') },
       kacheln: ['dealpilot', 'import', 'voice', 'immometrica', 'gefuehrt'].filter(rhGewaehlt) };
+    /* mw-spanne-1 · der Spot zeigt die Mitte der Spanne. Gemessen 06.12.2026: qc_span_config stand von einer früheren
+       Aufnahme auf 'high', die Bewertung rechnete gegen 925.000 € statt Ø 700.000 € („34 % unter Marktwert“). Der alte
+       Wert liegt in _rh.merker und kommt beim Aufräumen zurück. */
+    try { localStorage.setItem('qc_span_config', 'mid'); } catch (e) {}
     await rhLaden();
     rhSpion(); rhMikroAn();
     _rh.ku = true; _ku = { benutzt: {}, daten: window.DPM_QG_DATEN.antworten };
