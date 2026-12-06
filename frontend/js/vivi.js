@@ -71,7 +71,7 @@
       '.vivi-obj-liste{margin-top:10px;border:1px solid var(--border, #E7E2DC);border-radius:10px;overflow:hidden}',
       /* v6330 · Marcel 06.12.2026: eine Liste mit fester Spaltenordnung (Auswahl, Objekt, Status, Knöpfe) statt Knöpfen,
          die je Zustand anders hießen und anders standen. Bei 390 px stehen Status und Knöpfe unter dem Objekt. */
-      '.vivi-obj-liste .vivi-obj{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 236px;align-items:center;gap:6px 12px;padding:9px 12px;border-top:1px solid var(--border, #E7E2DC);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
+      '.vivi-obj-liste .vivi-obj{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 260px;align-items:center;gap:6px 12px;padding:9px 12px;border-top:1px solid var(--border, #E7E2DC);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
       '.vivi-obj-liste .vivi-obj:first-child{border-top:0}',
       '.vivi-obj-liste .vivi-obj-wahl{display:flex;align-items:center;justify-content:center}',
       '.vivi-obj-liste .vivi-obj-wahl input{width:16px;height:16px;margin:0;accent-color:var(--wl-c9a84c, #C9A84C);cursor:pointer}',
@@ -84,6 +84,7 @@
       '.vivi-obj-liste .vivi-pille.verknuepft{color:#3FA56C;border-color:rgba(63,165,108,.45);background:rgba(63,165,108,.07)}',
       '.vivi-obj-liste .vivi-pille.unterbrochen,.vivi-obj-liste .vivi-pille.geloescht{color:#B8625C;border-color:rgba(184,98,92,.4);background:rgba(184,98,92,.06)}',
       '.vivi-obj-liste .vivi-obj-k{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}',
+      '.vivi-obj-liste .vivi-obj-k .btn{white-space:nowrap}',
       '.vivi-mf-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:8px 12px;border:1px solid var(--border, #E7E2DC);border-radius:10px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 5%, #fff);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
       '.vivi-mf-leiste label{display:flex;align-items:center;gap:7px;cursor:pointer;margin:0}',
       '.vivi-mf-leiste label input{width:16px;height:16px;margin:0;accent-color:var(--wl-c9a84c, #C9A84C)}',
