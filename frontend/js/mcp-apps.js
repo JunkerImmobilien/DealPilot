@@ -270,7 +270,7 @@
       + '<p style="margin:8px 0 6px;font-size:13px;line-height:1.55;color:#4A443B">Mit diesem Skill nutzt Claude DealPilot und ViVi zusammen: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Mieterhöhungsspielraum und Jahresabschluss je Objekt. Claude liest und rechnet, geändert wird nur nach deinem Ja.</p>'
       + '<ol class="dpcv-schritte">'
       + '<li>Verbinde zuerst DealPilot wie oben. Empfohlen: auch den Connector von ViVi, Name <b>ViVi</b>, Adresse <code>https://mcp.vivi-immo.de/mcp</code>. Ohne ihn liest Claude ViVi über DealPilot, dann fehlen nur die Mietzahlungen je Monat.</li>'
-      + '<li><a href="' + SKILL_ZIP + '" download="dealpilot-vivi-skill.zip" id="dpcv-skill-zip"><b>Skill herunterladen</b></a> (ZIP-Datei, nicht entpacken).</li>'
+      + '<li><a href="' + SKILL_ZIP + '" download="dealpilot-vivi-skill.zip" id="dpcv-skill-zip" style="color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px"><b>Skill herunterladen</b></a> (ZIP-Datei, nicht entpacken).</li>'
       + '<li>In Claude <b>Einstellungen › Fähigkeiten</b> öffnen. Ist <b>Code-Ausführung und Dateierstellung</b> aus, einschalten.</li>'
       + '<li>Unter <b>Skills</b> auf <b>Skill hochladen</b> klicken und die ZIP-Datei wählen. Der Skill heißt danach <b>dealpilot-vivi</b> und ist eingeschaltet.</li>'
       + '<li>Im Chat einfach fragen, zum Beispiel „Prüf meine Nebenkostenabrechnung 2025 für die Lindenallee“.</li>'
