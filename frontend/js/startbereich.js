@@ -25,6 +25,19 @@
                                 Sprung in die vorhandene Einstellungs-Karte über sprung.js (dp_sprung, DpSprung.ausfuehren)
      Hilfe                    → DealPilotHilfe.oeffne() bzw. showHelp()
      Zuletzt bearbeitet       → loadSaved(key) der Karten in der Seitenleiste (storage.js), nach data-updated
+   v6260 · Marcel 06.12.2026: „Wenn ein Kunde startet, sollte er am Anfang auch die Videothek vorgeschlagen bekommen. Das
+   Investorenset sollte vielleicht auch unter Start zu finden sein.“
+     Videothek-Empfehlung  → Kachel oben im Start mit drei Einstiegsvideos aus der EINEN Liste
+                             landing/assets/videothek/videos.json (dieselbe Datei wie dealpilot.immo/videothek.html), Klick
+                             öffnet videothek.html?v=<id>. Investor: Spot und Überblick 1 und 2, Partner (Menü Partner-Cockpit
+                             frei): Partner 1 bis 3. Selbstnutzer ist keine Eigenschaft des Kontos, sondern des Objekts, deshalb
+                             keine eigene Auswahl. Nur für neue Konten (createdAt jünger als 30 Tage, dieselbe Regel wie
+                             onboarding.js _neuesKonto), bis die Videothek einmal aus dem Start geöffnet oder die Kachel per ×
+                             geschlossen ist. Gemerkt am KONTO: user_settings „hinweise“ (hinweise.js) Schlüssel
+                             start_videothek, gelesen und gemischt geschrieben, damit andere Hinweise erhalten bleiben.
+                             Zurück über die Pilot-Hilfe, Chip „Einstiegsvideos“ (window.dpStartVideothek).
+     Dein Anlegerprofil     → Einstellungen › Mein Profil (showSettings('standardwerte'), dort „Dein Anlegerprofil“ mit den
+                             Sets aus standardwerte-karten.js). Der vorhandene Ort, nichts doppelt.
    Farben über die Whitelabel-Tokens, Gold nur als Akzent. Das Fenster nach dem Dateiwählen schließt nur per × oder Esc. */
 (function () {
   'use strict';
@@ -76,6 +89,32 @@
     + '#dp-start .dps-k2 small{display:block;font-size:11.5px;line-height:1.35;color:#6B6356}'
     + '#dp-start .dps-k2 .neu{display:inline-block;margin-left:6px;font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:#5a4a14;background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,#fff);border-radius:999px;padding:1px 6px;vertical-align:1px}'
     + '#dp-start .dps-k2[hidden]{display:none}'
+    /* v6260 · Videothek-Empfehlung für neue Konten */
+    + '#dp-start .dps-vt{position:relative;border:1px solid #E9E1D0;border-radius:16px;background:#fff;padding:16px 18px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(5,5,5,.04)}'
+    + '#dp-start .dps-vt[hidden]{display:none}'
+    + '#dp-start .dps-vt-kopf{display:flex;align-items:flex-start;gap:12px;margin:0 36px 12px 0}'
+    + '#dp-start .dps-vt-kopf .dps-ic{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#FBF6E9;color:var(--wl-b8932f,#b8932f)}'
+    + '#dp-start .dps-vt-kopf b{display:block;font:600 16px "Space Grotesk",system-ui,sans-serif;color:#050505;margin:1px 0 3px}'
+    + '#dp-start .dps-vt-kopf small{display:block;font-size:12.5px;line-height:1.45;color:#5C564C}'
+    + '#dp-start .dps-vt-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid #E9E1D0;background:#FDFCFA;color:#5C564C;display:grid;place-items:center;cursor:pointer;padding:0;min-height:0}'
+    + '#dp-start .dps-vt-x:hover,#dp-start .dps-vt-x:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);color:#050505;outline:none}'
+    + '#dp-start .dps-vt-x svg{width:14px;height:14px;pointer-events:none}'
+    + '#dp-start .dps-vt-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
+    + '#dp-start .dps-vt-v{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid #EFE9DC;border-radius:12px;background:#FDFCFA;padding:8px;cursor:pointer;font:inherit;color:inherit;min-width:0;transition:border-color .15s,box-shadow .15s,transform .15s}'
+    + '#dp-start .dps-vt-v:hover,#dp-start .dps-vt-v:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);background:#fff;box-shadow:0 6px 16px rgba(5,5,5,.06);transform:translateY(-1px);outline:none}'
+    + '#dp-start .dps-vt-bild{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#F4EEE1}'
+    + '#dp-start .dps-vt-bild img{display:block;width:100%;height:100%;object-fit:cover}'
+    + '#dp-start .dps-vt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,5,.72);color:var(--wl-e8cc7a,#E8CC7A)}'
+    + '#dp-start .dps-vt-play svg{width:16px;height:16px;margin-left:2px}'
+    + '#dp-start .dps-vt-dauer{position:absolute;right:6px;bottom:6px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.04em;color:#fff;background:rgba(5,5,5,.72);border-radius:5px;padding:2px 6px}'
+    + '#dp-start .dps-vt-text{display:block;padding:0 4px 4px;min-width:0}'
+    + '#dp-start .dps-vt-text b{display:block;font:600 13.5px Inter,system-ui,sans-serif;color:#050505;margin:0 0 2px}'
+    + '#dp-start .dps-vt-text small{display:block;font-size:12px;line-height:1.4;color:#5C564C}'
+    + '#dp-start .dps-vt-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:#7A7266}'
+    + '#dp-start .dps-vt-alle{border:0;background:transparent;padding:0;font:600 13px Inter,system-ui,sans-serif;color:#050505;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
+    + '@media (max-width:640px){#dp-start .dps-vt{padding:14px 12px 12px}#dp-start .dps-vt-liste{grid-template-columns:1fr;gap:8px}'
+    + '#dp-start .dps-vt-v{flex-direction:row;align-items:center;gap:10px;padding:6px}#dp-start .dps-vt-bild{flex:0 0 112px;width:112px}'
+    + '#dp-start .dps-vt-play{width:28px;height:28px}#dp-start .dps-vt-play svg{width:12px;height:12px}#dp-start .dps-vt-text{padding:0;flex:1}}'
     + '@media (max-width:640px){#dp-start{padding:16px 12px 30px}#dp-start h2{font-size:23px}#dp-start .dps-drop{padding:22px 14px}'
     + '#dp-start .dps-raster{grid-template-columns:1fr 1fr;gap:10px}#dp-start .dps-k{flex-direction:column;gap:8px;padding:12px}#dp-start .dps-k small{font-size:11.5px}'
     + '#dp-start .dps-raster2{grid-template-columns:1fr 1fr;gap:8px}#dp-start .dps-k2{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}#dp-start .dps-k2 small{font-size:11px}}'
@@ -90,6 +129,9 @@
     claude: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
     chatgpt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     verb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>',
+    profil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',   /* v6260 */
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     hilfe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     hoch: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'
   };
@@ -132,6 +174,9 @@
       /* v6250 · Marcel 06.12.2026: „ChatGPT MCP sollte auch unter Start in Verbindung mit ‚Mit Claude verbinden‘ möglich sein.“
          Eigene Kachel gleich daneben, dieselbe Freigabe (Vorschau 'mcp'), dasselbe Fenster mit dem ChatGPT-Teil offen. */
       + karte2('chatgpt', 'Mit ChatGPT verbinden', 'Dieselbe Verbindung für ChatGPT im Browser.', 'data-dps="chatgpt" hidden')
+      /* v6260 · „Das Investorenset sollte vielleicht auch unter Start zu finden sein“: das Anlegerprofil (Sets Ausgewogen,
+         Vorsichtig, Renditeorientiert) liegt in Einstellungen › Mein Profil. Die Kachel springt dorthin. */
+      + karte2('profil', 'Dein Anlegerprofil', 'Ausgewogen, vorsichtig oder renditeorientiert. Damit rechnet jedes Objekt.', 'data-dps="profil"')
       + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
@@ -139,6 +184,7 @@
       + '<div class="dps-eye">Pre-Flight · Start</div>'
       + '<h2>Womit willst du starten?</h2>'
       + '<p class="dps-unter">Zieh deine Unterlagen hinein oder wähl einen Weg. Alles andere findest du links im Menü.</p>'
+      + '<section class="dps-vt" id="dps-vt" hidden aria-label="Einstiegsvideos"></section>'   /* v6260 · gefüllt von vtFuellen() */
       + '<div class="dps-drop" id="dps-drop" role="button" tabindex="0" aria-label="Unterlagen auswählen oder hineinziehen">'
       + '<div class="dps-pfeil">' + IC.hoch + '</div>'
       + '<b>Unterlagen hier hineinziehen</b>'
@@ -589,7 +635,10 @@
       if (z) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); try { window.loadSaved(z.getAttribute('data-dps-key')); } catch (x) {} return; }
       var b = e.target.closest ? e.target.closest('[data-dps]') : null; if (!b) return;
       var w = b.getAttribute('data-dps');
-      if (w === 'video') { window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
+      if (w === 'video') { vtErledigt(); window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
+      if (w === 'vt-v' || w === 'vt-alle') { vtErledigt(); window.open(SITE + '/videothek.html' + (b.getAttribute('data-vt') || ''), '_blank', 'noopener'); return; }   /* v6260 */
+      if (w === 'vt-zu') { vtErledigt(); return; }
+      if (w === 'profil') { try { if (typeof window.showSettings === 'function') window.showSettings('standardwerte'); } catch (x) {} return; }   /* v6260 · derselbe Weg wie erststart.js */
       if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
       if (w === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       if (w === 'verbindungen') { verbindungen(); return; }
@@ -602,6 +651,81 @@
       else if (w === 'leer' && typeof window.setMainView === 'function') window.setMainView('single');
     });
   }
+
+  /* ── v6260 · Videothek-Empfehlung ─────────────────────────────────────────────────────────────────────────────── */
+  var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=v6260';
+  var VT_WAHL = {
+    investor: ['spot-das-haus-hab-ich', 'ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf'],
+    partner: ['partner-1', 'partner-2', 'partner-3']
+  };
+  var vtZwingend = false;   /* aus der Pilot-Hilfe zurückgeholt: auch für ältere Konten zeigen */
+  function sitzung() { try { return (window.Auth && Auth.getSession && Auth.getSession()) || null; } catch (e) { return null; } }
+  function neuesKonto() {
+    var s = sitzung(), t = s && s.createdAt ? Date.parse(s.createdAt) : NaN;
+    return Number.isFinite(t) && (Date.now() - t) < 30 * 864e5;
+  }
+  function apiDa() { try { return !!(window.Auth && Auth.apiCall && (!Auth.isApiMode || Auth.isApiMode())); } catch (e) { return false; } }
+  /** Stand der Hinweise am Konto (Server gewinnt), sonst der Browser. → Promise<{}> */
+  function hinweiseLesen() {
+    var lokal = {}; try { lokal = JSON.parse(localStorage.getItem('dp_hinweise') || '{}') || {}; } catch (e) {}
+    if (!apiDa()) return Promise.resolve(lokal);
+    return Auth.apiCall('/user-settings/hinweise').then(function (r) { return (r && r.wert && typeof r.wert === 'object') ? r.wert : lokal; }, function () { return lokal; });
+  }
+  /** Einen Schlüssel setzen oder löschen, die übrigen Hinweise bleiben (frisch gelesen, gemischt geschrieben). */
+  function hinweisSetzen(an) {
+    return hinweiseLesen().then(function (h) {
+      h = h || {};
+      if (an) h[VT_KEY] = true; else delete h[VT_KEY];
+      try { localStorage.setItem('dp_hinweise', JSON.stringify(h)); } catch (e) {}
+      var w = apiDa() ? Auth.apiCall('/user-settings/hinweise', { method: 'PUT', body: { wert: h } }).catch(function () {}) : Promise.resolve();
+      return w.then(function () { try { if (window.DpHinweise && DpHinweise.laden) DpHinweise.laden(); } catch (e) {} });
+    });
+  }
+  function vtErledigt() {
+    vtZwingend = false;
+    var v = el('dps-vt'); if (v) { v.hidden = true; v.innerHTML = ''; }
+    hinweisSetzen(true);
+  }
+  function minuten(s) { var m = Math.max(1, Math.round((Number(s) || 0) / 60)); return m + ' Min.'; }
+  function vtHtml(liste, partner) {
+    return '<button type="button" class="dps-vt-x" data-dps="vt-zu" aria-label="Hinweis schließen">' + IC.x + '</button>'
+      + '<div class="dps-vt-kopf"><span class="dps-ic">' + IC.video + '</span><span><b>Erst mal reinschauen: die Videothek</b>'
+      + '<small>' + (partner ? 'Drei Videos für den Einstieg als Partner. So arbeitest du mit deinen Kunden in DealPilot.' : 'Drei Videos für den Einstieg. So sieht ein Objekt vom Exposé bis zum fertigen Investment-PDF aus.') + '</small></span></div>'
+      + '<div class="dps-vt-liste">' + liste.map(function (v) {
+          return '<button type="button" class="dps-vt-v" data-dps="vt-v" data-vt="?v=' + esc(encodeURIComponent(v.id)) + '">'
+            + '<span class="dps-vt-bild">' + (v.poster ? '<img src="' + esc(v.bild) + '" alt="" loading="lazy" decoding="async">' : '')
+            + '<span class="dps-vt-play">' + IC.play + '</span><span class="dps-vt-dauer">' + esc(minuten(v.dauer_ton || v.dauer)) + '</span></span>'
+            + '<span class="dps-vt-text"><b>' + esc(v.titel) + '</b><small>' + esc(v.unterzeile || v.nutzen || '') + '</small></span></button>';
+        }).join('') + '</div>'
+      + '<div class="dps-vt-fuss"><span>Echte Aufnahmen aus der App, mit Sprecher.</span>'
+      + '<button type="button" class="dps-vt-alle" data-dps="vt-alle" data-vt="' + (partner ? '#reihe-partner' : '') + '">Alle Videos</button></div>';
+  }
+  function vtFuellen(box) {
+    var ziel = box.querySelector('#dps-vt'); if (!ziel) return;
+    if (!vtZwingend && !neuesKonto()) return;   /* bestehende Konten: keine Kachel */
+    var partner = istPartner();
+    Promise.all([vtZwingend ? Promise.resolve({}) : hinweiseLesen(), fetch(VT_QUELLE, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
+      .then(function (e) {
+        if (!vtZwingend && e[0] && e[0][VT_KEY] === true) return;
+        var D = e[1] || {}, alle = (D.videos || []).filter(function (v) { return v && v.datei && !v.geplant; });
+        var basis = 'landing/' + (D.basis_bilder || 'assets/videothek/');
+        var liste = VT_WAHL[partner ? 'partner' : 'investor'].map(function (id) { return alle.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean);
+        if (liste.length < 3) {   /* umbenannt oder entfernt: mit der Reihe auffüllen, nie erfinden */
+          alle.filter(function (v) { return v.kategorie === (partner ? 'partner' : 'ueberblick') && liste.indexOf(v) < 0 && v.dauer < 900; }).forEach(function (v) { if (liste.length < 3) liste.push(v); });
+        }
+        if (!liste.length || !el('dps-vt') || el('dps-vt') !== ziel) return;
+        liste.forEach(function (v) { v.bild = basis + v.poster + '?v=v3650'; });
+        ziel.innerHTML = vtHtml(liste, partner);
+        ziel.hidden = false;
+      }).catch(function () { /* ohne Liste keine Kachel, die Kachel Videothek unten bleibt */ });
+  }
+  /* Pilot-Hilfe › „Einstiegsvideos“: Hinweis am Konto zurücksetzen und den Start mit der Kachel öffnen */
+  window.dpStartVideothek = function () {
+    vtZwingend = true;
+    hinweisSetzen(false);
+    if (typeof window.setMainView === 'function') { try { window.setMainView('single'); } catch (e) {} }
+    zeigen(true);
+  };
 
   function behaelter() {
     var box = el(ID); if (box) return box;
@@ -623,7 +747,7 @@
          unter dem Start (iframe 2.304 px hoch). Der Modus selbst wird verlassen, wie partner-kunden.js und
          marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
       try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
-      box.innerHTML = html(); verdrahten(box);
+      box.innerHTML = html(); verdrahten(box); vtFuellen(box);
       if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { if (!f || !window.DpMcpApps) return; ['claude', 'chatgpt'].forEach(function (k) { var c = box.querySelector('[data-dps="' + k + '"]'); if (c) c.hidden = false; }); });   /* v6250 · ChatGPT dazu */
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
@@ -684,5 +808,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'v6250a', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'v6260', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
