@@ -46848,3 +46848,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** Staging 6068b78cf, f4e0a2b74, b174a4b59, 2e9e72452, 475ac74e8. Prod (cherry-pick auf origin/main, nicht rollout-prod.ps1) 2aaecb104 bis 3e8b15f1c, Sicherung `/root/backups/haupt-20261206-1709-vor-v6330.sql.gz` (7,5 MB, 124 Tabellen).
 - **Nachweis:** vivi-pruefen 430 grün (neu Teil MF, 24 Punkte: Erfolg, Fehler bei einem von drei, Abbruch, Bremse 429/428), vivi-copilot 47, vivi-belege-fuehrung 69, buster-ebenen und vorschau sauber, gold-audit ohne neues Gold in vivi.js. Staging im eigenen Headless-Chrome mit Testkonto `vivi-mehrfach@…dealpilot.test` und erfundenem Token, alle /vivi-Schreibwege abgefangen: 3 gewählt, 2 angelegt, 1 Fehler mit Grund, Klick daneben und Esc schließen nicht. Prod nur lesend: beide Adressen liefern `vivi.js?v=v6330d`. Bilder `Dateien/Fehler/v6330-vivi-mehrfach/`.
 - **Rest:** Abbruch nur im Prüfer gemessen, nicht im Browser. Einen echten Mehrfachlauf gegen ViVi gab es bewusst nicht (info@ hängt an Marcels echtem ViVi).
+
+## Rollout-Journal · 06.12.2026 · vid3-1206: Videos Teil D (Konto info@)
+
+- **Was:** 13 Videos im Konto info@ aufgenommen (32, 33, 35, 02, 03, 10a, 19, 27, 28, Ü2, Spot Bestand, Spot App-Teil, Ü1 nach v6300), Sprecher-Fassung für 33, 35, 10a, 28. Kein Code geändert.
+- **Commit:** vid3-1206 (Bericht, wissen, dieser Eintrag). Videos nicht in git. Nur Staging.
+- **Nachweis:** /auth/me 200 als info@ vor und nach jedem Lauf. Caddy und ki_verbrauch: 0 KI, 0 Kontingent. 8 Kopien und 29 Dateien der Läufe gelöscht. info@ 54 von 55 Objekten md5-gleich, Westerfeldstr. 146 von einem anderen App-Tab mitgespeichert, `data` aus der Sicherung zurückgeschrieben.
+- **Rest:** 38 Tonzeilen in `Dateien/Messe/Videos/2026-12-06/vertonung-offen-2.json`, danach acht Mischungen (Befehle in `PRUEFUNG-2026-12-05.md`, Teil D). Videothek und YouTube nicht umgestellt.
