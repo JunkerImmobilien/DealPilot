@@ -46834,3 +46834,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 8c6a15441 (vid-1206), 878ea9b72 (vid-1206a), dazu dieser Eintrag.
 - **Nachweis:** Abrufe je Lauf aus dem Caddy-Protokoll und `ki_verbrauch`: 0 KI außer Deal-Check (2 Abrufe, rund 0,003 €). Haus-Check zweiter Lauf 9 Zeilen, jede mit Rahmen. Bericht `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Teil B.
 - **Rest:** 8 Tonzeilen mit Klonstimme offen (`Dateien/Messe/Videos/2026-12-06/vertonung-offen.json`). Alle Videos im Konto info@ nicht aufgenommen: keine Testzugangsdaten in den Projektdateien.
+
+## Rollout-Journal · 06.12.2026 · vid2-1206 / vid2-1206a / vid2-1206b: Videos Teil C (Konto info@), abgebrochen
+
+- **Was:** Spot Bestand Potenzial-Mitschnitt neu nach v6210 (Schlüssel 52.382), Musterhof 8 neu mit ViVi verknüpft, Aufnahme im sichtbaren Chrome per Popup vorbereitet, 32 aufgenommen.
+- **Commit:** 547ca743b (vid2-1206), 74b19e6c6 (vid2-1206a), dd61f3ed6 (vid2-1206b), dazu dieser Eintrag. Nur Staging.
+- **Nachweis:** Probelauf Spot Bestand meldete den fehlenden Schlüssel, `?qgbmit=1` lieferte beide. info@ nach dem Lauf md5-gleich (Kopie 2026-1300 gesichert und gelöscht), Musterhof 8 unverändert.
+- **Rest:** Eine parallele Sitzung überschrieb mitten in der Aufnahme `ji_token` im selben Chrome-Profil (Testkonto), 32 damit unbrauchbar. Alle 13 Videos offen, bis info@ wieder angemeldet ist und keine andere Sitzung im Browser arbeitet. Bericht: `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Teil C.
