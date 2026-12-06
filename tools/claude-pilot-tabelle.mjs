@@ -100,6 +100,12 @@ export const EINTRAEGE = [
     antwort: 'Ja, wenn das Objekt mit ViVi verknüpft ist: Einheiten und Mietverhältnisse, Buchungen eines Jahres, Vorgänge aus dem Mieterportal, Handwerkeraufträge und Darlehen.',
     sagen: 'Welche Vorgänge sind in ViVi für die Lindenallee offen?', kosten: 'ViVi gibt es ab dem Paket Investor.',
     werkzeuge: ['vivi_einheiten', 'vivi_belege', 'vivi_vorgaenge', 'vivi_handwerker', 'vivi_darlehen'], worte: 'vivi hausverwaltung verwaltung handwerker vorgaenge schadensmeldung mieterportal buchungen' },
+  /* v6270 · Skill und Ablauf „Abrechnung mit ViVi“ */
+  { id: 'vivi_abrechnung', rubriken: ['verbinden', 'lesen'], frage: 'Kann Claude mit DealPilot und ViVi zusammen meine Abrechnungen vorbereiten?',
+    antwort: 'Ja. Mit dem Skill für Abrechnungen mit ViVi (unten im Abschnitt zum Herunterladen) oder dem Ablauf „Abrechnung mit ViVi“ prüft Claude die Nebenkostenabrechnung, bereitet die Anlage V vor, gleicht Mieteingänge gegen das Soll ab und macht den Jahresabschluss je Objekt. Am besten verbindest du dazu auch den Connector von ViVi. Claude liest und rechnet, geändert wird nur nach deinem Ja. Keine Steuer- und keine Rechtsberatung.',
+    sagen: 'Prüf meine Nebenkostenabrechnung 2025 für die Lindenallee.', kosten: 'ViVi gibt es ab dem Paket Investor.',
+    werkzeuge: ['vivi_belege', 'vivi_einheiten', 'mieterhoehung_berechnen', 'mieterhoehung_eintragen'], prompts: ['abrechnung_mit_vivi'],
+    worte: 'skill abrechnung nebenkosten nebenkostenabrechnung betriebskosten anlage v mieteingaenge mietrueckstand rueckstand jahresabschluss vivi' },
   { id: 'track_record', rubriken: ['lesen', 'berichte'], frage: 'Kann Claude meinen Track Record zeigen?',
     antwort: 'Ja. Alle gewonnenen Objekte mit Kaufdatum, Kaufpreis, Fläche, Miete, Darlehen und Restschuld. Als PDF geht er auch.',
     sagen: 'Mach mir meinen Track Record als PDF.', werkzeuge: ['track_record_lesen'], worte: 'track record referenzen historie gekauft gewonnen' },

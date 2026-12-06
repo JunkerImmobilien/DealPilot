@@ -53,6 +53,12 @@
       + 'Plugins das Plus wählen, dann „Add custom MCP server“, Adresse eintragen, Anmeldung OAuth, verbinden und hier zustimmen. '
       + 'Je nach ChatGPT-Tarif kann ChatGPT nur lesen oder auch anlegen und ändern.</div>'
       + '<div style="margin:8px 0 0"><button type="button" class="btn btn-ghost" id="dp-mcp-anleitung-gpt">Anleitung für ChatGPT</button></div></div>'
+      /* v6270 · Skill DealPilot und ViVi zum Herunterladen */
+      + '<div class="f" id="dp-mcp-skill" style="margin-top:14px"><label>Skill für Abrechnungen mit ViVi</label>'
+      + '<div style="font-size:13px;line-height:1.55;color:var(--muted)">Claude nutzt DealPilot und ViVi zusammen: Nebenkosten prüfen, Anlage V vorbereiten, Mieteingänge, Jahresabschluss. '
+      + 'Herunterladen und in Claude unter Einstellungen › Fähigkeiten › Skills hochladen.</div>'
+      + '<div style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost" href="' + SKILL_ZIP + '" download="dealpilot-vivi-skill.zip">Skill herunterladen</a>'
+      + '<button type="button" class="btn btn-ghost" id="dp-mcp-skill-anleitung">So fügst du ihn hinzu</button></div></div>'
       /* v6010 · Hub-Assistent (Siri, Telegram, WhatsApp im Makler-Hub) nutzt DealPilot-Werkzeuge: eigener Schalter für Unterlagen-Inhalte, Vorgabe aus */
       + '<div class="f" id="dp-hubassist" style="margin-top:14px"><label>Hub-Assistent</label>'
       + '<div style="font-size:13px;line-height:1.55;color:var(--muted)">Ist dein Konto mit dem Makler-Hub verknüpft, kann dessen Assistent DealPilot-Werkzeuge nutzen. '
@@ -65,6 +71,7 @@
     });
     host.querySelector('#dp-mcp-anleitung').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung(); });   /* start-verbinden-1 */
     host.querySelector('#dp-mcp-anleitung-gpt').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung('chatgpt'); });   /* chatgpt-1 */
+    host.querySelector('#dp-mcp-skill-anleitung').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung('skill'); });   /* v6270 */
     liste(host);
     hubAssistent(host);
   }
@@ -253,6 +260,25 @@
       + '</details>';
   }
 
+  /* v6270 · Skill „DealPilot und ViVi“ (Marcel 06.12.2026: „einen Skill bauen, der unseren MCP und den von ViVi nimmt … unter
+     Verbindungen bzw. MCP angeben, mit Anleitung“). Quelle Dateien/MCP/skills/dealpilot-vivi, ZIP aus tools/skill-zip-bauen.mjs,
+     Anleitung Dateien/MCP/ANLEITUNG-SKILL-VIVI.md. In ChatGPT gibt es keine Skills, dort derselbe Ablauf als Prompt „Abrechnung mit ViVi“. */
+  var SKILL_ZIP = 'downloads/dealpilot-vivi-skill.zip?v=v6270';
+  function skillSchritte() {
+    return '<details id="dpcv-skill" class="dpcv-gpt" style="margin-top:6px">'
+      + '<summary class="dpcv-h" style="cursor:pointer;list-style:revert">Skill für Abrechnungen mit ViVi</summary>'
+      + '<p style="margin:8px 0 6px;font-size:13px;line-height:1.55;color:#4A443B">Mit diesem Skill nutzt Claude DealPilot und ViVi zusammen: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Mieterhöhungsspielraum und Jahresabschluss je Objekt. Claude liest und rechnet, geändert wird nur nach deinem Ja.</p>'
+      + '<ol class="dpcv-schritte">'
+      + '<li>Verbinde zuerst DealPilot wie oben. Empfohlen: auch den Connector von ViVi, Name <b>ViVi</b>, Adresse <code>https://mcp.vivi-immo.de/mcp</code>. Ohne ihn liest Claude ViVi über DealPilot, dann fehlen nur die Mietzahlungen je Monat.</li>'
+      + '<li><a href="' + SKILL_ZIP + '" download="dealpilot-vivi-skill.zip" id="dpcv-skill-zip"><b>Skill herunterladen</b></a> (ZIP-Datei, nicht entpacken).</li>'
+      + '<li>In Claude <b>Einstellungen › Fähigkeiten</b> öffnen. Ist <b>Code-Ausführung und Dateierstellung</b> aus, einschalten.</li>'
+      + '<li>Unter <b>Skills</b> auf <b>Skill hochladen</b> klicken und die ZIP-Datei wählen. Der Skill heißt danach <b>dealpilot-vivi</b> und ist eingeschaltet.</li>'
+      + '<li>Im Chat einfach fragen, zum Beispiel „Prüf meine Nebenkostenabrechnung 2025 für die Lindenallee“.</li>'
+      + '</ol>'
+      + '<div class="dpcv-box">Skills gibt es je nach Claude-Tarif. In ChatGPT gibt es keine Skills, dort wählst du im Chat den Ablauf <b>Abrechnung mit ViVi</b> von DealPilot. Keine Steuer- und keine Rechtsberatung.</div>'
+      + '</details>';
+  }
+
   function anleitung(ziel) {
     var frei = window.DpVorschau && window.DpVorschau.frei ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
     return frei.then(function (ok) {
@@ -284,6 +310,7 @@
         + '<li>Lies die Details, setz das Häkchen und klick auf <b>Zugriff erlauben</b>. Du bist zurück in Claude, der Connector gilt dann auch in der Claude-App auf dem Handy.</li>'
         + '</ol>'
         + gptSchritte(ziel === 'chatgpt')   /* chatgpt-1 */
+        + skillSchritte()   /* v6270 */
         + '<div class="dpcv-h">Was Claude mit DealPilot kann</div>'
         + (pilot ? '<div id="dpcv-pilot"></div>' : (kann ? '<ul class="dpcv-kann">' + kann + '</ul>' : ''))
         + '<div class="dpcv-h">Datenschutz kurz</div>'
@@ -295,6 +322,7 @@
         + '</div>';
       document.body.appendChild(ov);
       if (ziel === 'chatgpt') { try { var g = ov.querySelector('#dpcv-gpt'); if (g) setTimeout(function () { g.scrollIntoView({ block: 'start' }); }, 60); } catch (x) {} }
+      if (ziel === 'skill') { try { var sk = ov.querySelector('#dpcv-skill'); if (sk) { sk.open = true; setTimeout(function () { sk.scrollIntoView({ block: 'start' }); }, 60); } } catch (x) {} }   /* v6270 */
       if (pilot) {
         try {
           DpPilot.mount(ov.querySelector('#dpcv-pilot'), { nurRubrik: 'claude', kompakt: true, onSprung: function (z) { if (z && z.video == null && !z.url) zu(); } });

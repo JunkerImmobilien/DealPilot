@@ -104,7 +104,47 @@ const PROMPTS = [
       + '2. Zeig Eckdaten, Quick-Check mit Deal-Score und Stufe und die fehlenden Angaben. Nichts schätzen.\n'
       + '3. Gibt es die Anschrift schon als Objekt, sag es mit der Objektnummer und leg kein neues an.\n'
       + '4. Frag, ob ich es als Objekt anlegen will (akquise_anlegen, Rückfrage, erst nach meinem Ja) und ob ich eine Marktpreisindikation will '
-      + '(marktpreis_ohne_objekt nennt den Preis, abgerufen erst nach meinem Ja).\n' + REGELN }
+      + '(marktpreis_ohne_objekt nennt den Preis, abgerufen erst nach meinem Ja).\n' + REGELN },
+  /* v6270 · Abrechnung mit ViVi (Marcel 06.12.2026: „einen Skill bauen, der unseren MCP und den von ViVi nimmt … in Kombi die
+     Abrechnungen“). Derselbe Ablauf wie der Claude-Skill Dateien/MCP/skills/dealpilot-vivi, als Prompt auch für ChatGPT. ViVi hat
+     einen eigenen Connector (mcp.vivi-immo.de, OAuth, liest und schreibt). Seine Werkzeugnamen sind nicht veröffentlicht, deshalb
+     nennt der Prompt nur unsere Werkzeuge beim Namen und den Connector ViVi nur nach Inhalt. */
+  { name: 'abrechnung_mit_vivi', title: 'Abrechnung mit ViVi',
+    description: 'Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Mieterhöhung oder Jahresabschluss mit DealPilot und ViVi zusammen.',
+    arguments: [{ name: 'ablauf', description: 'nebenkosten, anlage v, mieteingaenge, mieterhoehung oder jahresabschluss (ohne Angabe frage ich)', required: false },
+      { name: 'objekt', description: 'Objekt (Anschrift oder Objektnummer), ohne Angabe alle mit ViVi verknüpften', required: false },
+      { name: 'jahr', description: 'Abrechnungs- bzw. Steuerjahr, ohne Angabe das Vorjahr', required: false }],
+    text: (a) => {
+      const ab = String(a.ablauf || '').toLowerCase();
+      const welcher = /neben|betriebs|nk/.test(ab) ? 'nk' : (/anlage|steuer|werbung/.test(ab) ? 'av' : (/eingang|eingaeng|eingäng|zahlung|soll|rueckstand|rückstand/.test(ab) ? 'me'
+        : (/erh(ö|oe)h|potenzial|spiegel/.test(ab) ? 'mh' : (/abschluss|jahr/.test(ab) ? 'ja' : ''))));
+      const schritte = {
+        nk: '3. Nebenkostenabrechnung prüfen: Kosten des Jahres je Kostenart aus dem Connector ViVi, sonst vivi_belege (Kostenarten, die Belegliste nicht addieren). '
+          + 'Flächen und Wohnungen aus einheiten_lesen, Vorauszahlungen und Mietzeiträume aus vivi_einheiten, umlagefähig aus bewirtschaftung_lesen und belege_liste. '
+          + 'Je Wohnung Anteil nach Schlüssel (ohne Angabe Wohnfläche, als Annahme kennzeichnen), minus Vorauszahlungen, Nachzahlung oder Guthaben. '
+          + 'Markiere nicht umlagefähige Posten (Verwaltung, Reparaturen, Bankgebühren, Rücklage), Sprünge über 20 Prozent zum Vorjahr, fehlende Monate und die Frist von zwölf Monaten nach Ende des Abrechnungszeitraums. '
+          + 'Heizkosten nur mit Verbrauchswerten. Die Abrechnung an die Mieter erstellt ViVi.\n',
+        av: '3. Anlage V vorbereiten: steuer_checkliste für die Lücken, vivi_belege für die Summen je Zeile der Anlage V laut ViVi, steuer_je_jahr für Einnahmen, Schuldzinsen, AfA laut DealPilot, '
+          + 'vivi_darlehen bzw. finanzierung_lesen für die Zinsen. Tabelle Zeile, laut ViVi, laut DealPilot, Abweichung, jede Abweichung über 50 Euro mit möglicher Ursache. '
+          + 'Auf Wunsch das PDF Werbungskosten mit Anlage V über pdf_erstellen. Fehlende Werte nach meinem Ja mit jahresabgleich_gefuehrt eintragen.\n',
+        me: '3. Mieteingänge gegen Soll: Soll je Wohnung und Monat aus einheiten_lesen und vivi_einheiten (Kaltmiete plus Vorauszahlung, nur Monate des Mietverhältnisses), '
+          + 'Ist aus den Mietzahlungen bzw. dem Mieterkonto im Connector ViVi. Ohne Connector ViVi nur die Jahressumme der Einnahmen aus vivi_belege. Plan gegen Ist mit soll_ist_lesen. '
+          + 'Tabelle Wohnung, Soll, Ist, offen, seit Monat. Mahnungen nur als Entwurf und nur nach meinem Ja.\n',
+        mh: '3. Mieterhöhungsspielraum: vivi_einheiten für letzte Erhöhung, Index oder Staffel, mietspiegel für die Vergleichsmiete, mieterhoehung_berechnen bzw. potenzial_lesen für zulässige Miete und frühesten Termin. '
+          + 'Bei Index oder Staffel keine Erhöhung nach Mietspiegel vorschlagen. Eintragen mit mieterhoehung_eintragen nur nach meinem Ja. Eine Mietänderung in ViVi nur auf meinen ausdrücklichen Wunsch, erst die Vorschau, dann mein Ja.\n',
+        ja: '3. Jahresabschluss je Objekt: jahresabschluss für den Stand, dann Nebenkosten, Anlage V und Mieteingänge in Kurzform, offene Vorgänge mit vivi_vorgaenge, Aufträge ohne Rechnung mit vivi_handwerker, '
+          + 'Restschuld zum 31.12. mit vivi_darlehen. Fehlende Werte nacheinander abfragen und mit jahresabgleich_gefuehrt eintragen, erst nach meinem Ja. Festschreiben (jahresabschluss_festschreiben) nur auf meinen ausdrücklichen Wunsch.\n'
+      };
+      return 'Ich will ' + ({ nk: 'die Nebenkostenabrechnung prüfen', av: 'die Anlage V vorbereiten', me: 'die Mieteingänge gegen das Soll prüfen', mh: 'den Spielraum für Mieterhöhungen sehen', ja: 'den Jahresabschluss machen' }[welcher] || 'eine Abrechnung mit DealPilot und ViVi machen')
+        + (a.objekt ? ' für ' + a.objekt : '') + (a.jahr ? ', Jahr ' + a.jahr : ', für das Vorjahr') + '.\n\nAblauf:\n'
+        + '1. Stell fest, ob neben DealPilot auch der Connector ViVi (Adresse https://mcp.vivi-immo.de/mcp) verbunden ist. Seine Werkzeuge nimmst du so, wie er sie anbietet. '
+        + 'Ohne ihn arbeitest du mit vivi_einheiten, vivi_belege, vivi_darlehen, vivi_vorgaenge und vivi_handwerker von DealPilot (nur für Objekte, die mit ViVi verknüpft sind) und sagst einmal, was dann fehlt.\n'
+        + '2. Finde das Objekt mit objekte_liste' + (a.objekt ? '' : ' (ohne Angabe die mit ViVi verknüpften)') + ' und zeig die Zuordnung zum Objekt in ViVi, bevor du rechnest.\n'
+        + (schritte[welcher] || '3. Frag mich, was ich machen will: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Mieterhöhungsspielraum oder Jahresabschluss. Dann den passenden Ablauf.\n')
+        + '4. Jede Zahl mit Herkunft (laut ViVi oder laut DealPilot), beide zeigen, wenn sie abweichen, nichts doppelt zählen. Mieter nur mit Wohnung und Abkürzung, nie Bankdaten.\n'
+        + '5. Schreiben in DealPilot oder in ViVi nur nach meinem ausdrücklichen Ja, vorher alt und neu zeigen. Löschen nie.\n'
+        + '6. Am Ende der Satz: Das ist eine Vorbereitung und keine Steuer- oder Rechtsberatung.\n' + REGELN;
+    } }
 ];
 
 function liste() {
@@ -127,7 +167,10 @@ function holen(name, args) {
 const ERWAEHNT = ['schnellcheck', 'objekt_anlegen', 'was_waere_wenn', 'steuer_checkliste', 'steuer_je_jahr', 'belege_liste', 'objekte_liste',
   'objekt_unterlagen', 'dokument_lesen', 'integration_einrichten', 'integrationen_status', 'marktmiete', 'potenzial_lesen', 'portfolio_lesen',
   'objekte_rangliste', 'cashflow_hebel_portfolio', 'portfolio_potenzial', 'einlesen_stand', 'jahresabschluss_festschreiben',
-  'objekt_gefuehrt', 'akquise_expose', 'akquise_anlegen', 'marktpreis_ohne_objekt'];
+  'objekt_gefuehrt', 'akquise_expose', 'akquise_anlegen', 'marktpreis_ohne_objekt',
+  /* v6270 · abrechnung_mit_vivi */
+  'vivi_einheiten', 'vivi_belege', 'vivi_darlehen', 'vivi_vorgaenge', 'vivi_handwerker', 'einheiten_lesen', 'bewirtschaftung_lesen',
+  'finanzierung_lesen', 'soll_ist_lesen', 'pdf_erstellen', 'jahresabgleich_gefuehrt', 'mieterhoehung_berechnen', 'mieterhoehung_eintragen'];
 const OPTIONAL = ['unterlagen_hochladen', 'mietspiegel', 'jahresabschluss', 'steuer_verlauf'];
 
 module.exports = { liste, holen, PROMPTS, ERWAEHNT, OPTIONAL, _setzeFinde };
