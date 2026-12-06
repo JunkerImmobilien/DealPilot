@@ -336,8 +336,7 @@
         if (n.feld != null) { f.value = n.feld; try { f.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) {} }   /* input: als geändert markieren */
         if (n.stash) meld.push({ nr: '', ein: n.stash.ein, auf: n.stash.auf, wistg: !!(m.wohnungen[0] && m.wohnungen[0].ziel_bremse && m.wohnungen[0].ziel_bremse.grenze === 'wistg'), markt: !!(m.wohnungen[0] && m.wohnungen[0].ziel_bremse && m.wohnungen[0].ziel_bremse.grenze === 'markt') });
       }
-    } finally { _ubLauf = false; }
-    try { zielDeckelEinzelZeigen(m); } catch (x) {}   /* v4290 */
+    } finally { _ubLauf = false; try { zielDeckelEinzelZeigen(m); } catch (x) {} }   /* v4290; v6210: auch nach den frühen return (sonst kam der Hinweis „unter der heutigen Miete“ nie an) */
     var neu = meld.filter(function (x) { var k = (window._currentObjKey || '') + '|' + x.nr + '|' + x.ein + '|' + x.auf; if (_ubGemeldet[k]) return false; _ubGemeldet[k] = 1; return true; });
     if (neu.length && typeof window.toast === 'function') {
       try { window.toast((neu.some(function (x) { return x.markt; }) ? 'Zielmiete auf das Maximum bei Neuvermietung gesetzt: ' : neu.some(function (x) { return x.wistg; }) ? 'Zielmiete auf die zulässige Höchstmiete gesetzt: ' : 'Zielmiete auf die Mietpreisbremse begrenzt: ') + neu.map(function (x) { return (x.nr ? 'Wohnung ' + x.nr + ' ' : '') + qmFeld(x.ein) + ' → ' + qmFeld(x.auf) + ' €/m²'; }).join(' · ')); } catch (x) {}
