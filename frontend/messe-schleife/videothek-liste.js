@@ -1,4 +1,4 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-06T18:23:23.529Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-06T19:44:20.869Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_VIDEOTHEK = {
  "stand": "2026-12-06",
@@ -9,7 +9,7 @@ window.DPS_VIDEOTHEK = {
    "kategorie": "Überblick",
    "titel": "Das Haus hab ich.",
    "unterzeile": "Vom Exposé bis zum Kauf. Ein Objekt, ein Weg, in 90 Sekunden.",
-   "datei": "dealpilot-spot-das-haus-hab-ich-v3730.mp4",
+   "datei": "dealpilot-spot-das-haus-hab-ich-v1206b.mp4",
    "dauer": 91,
    "kapitel": [
     {
