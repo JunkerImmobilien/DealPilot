@@ -217,6 +217,18 @@ wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('ma
   const cux = werte['03352011'];
   wahr('M Cuxhaven als Kalibrierpunkt mit typischer Ausstattung (Zentralheizung, Warmwasser)', !!(cux && cux.kalibrierung_merkmale && cux.kalibrierung_merkmale.zentralheizung)
     && R.mittelwert(cux, 1975, 70) > W.mietspiegelWerteFuer(cux, { baujahr: 1975, wfl: 70 }).mittel);
+  /* ms-ernte-1206 · Marcel 06.12.2026 („alles ja“): Magdeburg (Raster, Zuschlagsbasis) als Kalibrierpunkt mit typischer
+     Ausstattung (Balkon, Kellerraum). Die Merkmale stehen im lokalen Raster (es ist Magdeburgs Wertedatei), q in
+     naeherung-speicherverbot.json muss aus dem Raster MIT diesen Merkmalen gerechnet sein. Ohne Raster (Server, fremder Rechner) entfällt der Punkt. */
+  const fmag = path.join(KD, '15003000.json');
+  if (fs.existsSync(fmag)) {
+    const mag = JSON.parse(fs.readFileSync(fmag, 'utf8'));
+    const smag = alle.find((s) => s.ags === '15003000');
+    wahr('M Magdeburg als Kalibrierpunkt mit typischer Ausstattung (Balkon, Kellerraum)', !!(mag.kalibrierung_merkmale && mag.kalibrierung_merkmale.balkon && mag.kalibrierung_merkmale.kellerraum)
+      && R.mittelwert(mag, 1975, 70) > W.mietspiegelWerteFuer(mag, { baujahr: 1975, wfl: 70 }).mittel);
+    wahr('M Magdeburg: q in naeherung-speicherverbot.json = Raster mit Merkmalen', !!(smag && svG['15003000'] && Math.abs(svG['15003000'].q - Math.round(smag.q * 1000) / 1000) < 0.0005),
+      (svG['15003000'] && svG['15003000'].q) + ' / ' + (smag && smag.q));
+  }
   /* Einzelwert gesperrter Gemeinde-Mietspiegel */
   const flen = path.join(KD, '01001000.json');
   if (fs.existsSync(flen)) {

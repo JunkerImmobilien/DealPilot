@@ -16,7 +16,7 @@
  "einheit": "eur_qm_nettokalt",
  "form": "tabelle",
  "rundung": 2,
- "hinweis": "Ernte 05.12.2026 (Runde 6, Nachsuche). Die Mietwerttabelle ist ein Bild ohne Textschicht: am Seitenbild abgelesen, Mittelwert und Spanne je Feld stehen im Dokument. Gegenprobe: Beispiel der Erläuterungen S. 10–11 (fiktives Baujahr 2001–2010, 67,8 m², Burgsteinfurt) 7,00 €/m² (6,35–7,70) = Tabellenfeld. Regression (Konstante 6,26 €/m², UK fiktives Baujahr × Wohnfläche × Ortsteil, S. 7), Ergebnis als Tabelle Ortsteil × Wohnfläche × fiktive Baujahresgruppe. Das „Baujahr“ ist das FIKTIVE Baujahr (Rückgruppierung nach Modernisierungspunkten S. 8–10, nie vor dem echten Baujahr); DealPilot rechnet die Umrechnung nicht selbst, das übergebene Baujahr gilt als Baujahresgruppe. Geltung: Wohnungen in Mehrfamilienhäusern sowie Wohn- und Geschäftshäusern, Baujahr nach 1948, Wohnfläche 30 bis 120 m² (S. 5), außerhalb kein Wert. Gruppe „Vor 2000“ als 1949–2000 abgebildet (Grenzjahr 2000 im Dokument nicht eindeutig: „Vor 2000“ und „2001 bis 2010“). Lage = Ortsteil (Borghorst, Burgsteinfurt), kein Standard: ohne Ortsteil kein Wert. Ausstattung (Einbauküche, Balkon, Bodenbeläge) nur innerhalb der Spanne (S. 8), nicht abgebildet. Stellplätze gesondert (S. 6), nicht übernommen. Art „einfach“ aus dem Wortlaut S. 3 („Der vorliegende einfache Mietspiegel … wurde nach wissenschaftlichen Grundsätzen erstellt“). Keine Gültigkeit genannt; die Stadtseite führt ihn als „aktuell“.",
+ "hinweis": "Ernte 05.12.2026 (Runde 6, Nachsuche). Die Mietwerttabelle ist ein Bild ohne Textschicht: am Seitenbild abgelesen, Mittelwert und Spanne je Feld stehen im Dokument. Gegenprobe: Beispiel der Erläuterungen S. 10–11 (fiktives Baujahr 2001–2010, 67,8 m², Burgsteinfurt) 7,00 €/m² (6,35–7,70) = Tabellenfeld. Regression (Konstante 6,26 €/m², UK fiktives Baujahr × Wohnfläche × Ortsteil, S. 7), Ergebnis als Tabelle Ortsteil × Wohnfläche × fiktive Baujahresgruppe. Das „Baujahr“ ist das FIKTIVE Baujahr (Rückgruppierung nach Modernisierungspunkten S. 8–10, nie vor dem echten Baujahr); DealPilot rechnet die Umrechnung nicht selbst, das übergebene Baujahr gilt als Baujahresgruppe. Geltung: Wohnungen in Mehrfamilienhäusern sowie Wohn- und Geschäftshäusern, Baujahr nach 1948, Wohnfläche 30 bis 120 m² (S. 5), außerhalb kein Wert. Gruppe „Vor 2000“ als 1949–2000 abgebildet (Grenzjahr 2000 im Dokument nicht eindeutig: „Vor 2000“ und „2001 bis 2010“). Lage = Ortsteil (Borghorst, Burgsteinfurt), ohne Ortsteil gilt Borghorst (Bezugsklasse, Faktor 1,00) als Standard (Marcel 06.12.2026: „alles ja“). Ausstattung (Einbauküche, Balkon, Bodenbeläge) nur innerhalb der Spanne (S. 8), nicht abgebildet. Stellplätze gesondert (S. 6), nicht übernommen. Art „einfach“ aus dem Wortlaut S. 3 („Der vorliegende einfache Mietspiegel … wurde nach wissenschaftlichen Grundsätzen erstellt“). Keine Gültigkeit genannt; die Stadtseite führt ihn als „aktuell“.",
  "haus": {
   "regel": "orientierung",
   "gilt_fuer": [
@@ -76,6 +76,7 @@
     {
      "schluessel": "borghorst",
      "label": "Ortsteil Borghorst",
+     "standard": true,
      "aliase": [
       "steinfurt-borghorst"
      ]
