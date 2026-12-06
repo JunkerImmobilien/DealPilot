@@ -1,0 +1,321 @@
+{
+ "ags": "05566040",
+ "gemeinde": "Lengerich",
+ "art": "qualifiziert",
+ "stand": "2026-10-01",
+ "erhebungsstichtag": "2026-10-01",
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.lengerich.de/de-wAssets/docs/leben/bauen-und-wohnen/mietspiegel/2026-10-12-Fortschreibung-Mietspiegel-Lengerich-2026.pdf",
+  "dokument": "Qualifizierter Mietspiegel über die Mieten in der Stadt Lengerich für nicht preisgebundenen Wohnraum, Stichtag 01.10.2026 (Anpassung gem. § 558d BGB an den VPI, +4,66 %); Grundlage Mietspiegel Stichtag 01.10.2024, erstellt mit dem Gutachterausschuss im Kreis Steinfurt, anerkannt von DMB Mieterverein Münster und Haus & Grund Tecklenburger Land",
+  "seite": "13 (Tabelle 6 Umrechnungskoeffizienten, Beispiel), 12 (Schritte 1–7), 5–6 (Geltungsbereich), 7–10 (Punkte Modernisierung, Lage, Ausstattung), 11 (gesamte Objekte)",
+  "lizenz": "keine Lizenzangabe; kein Rechtevorbehalt und kein Speicherverbot im Dokument",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "regression",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Gleiche Vorlage wie Ibbenbüren (05566028): Basismiete 5,93 €/m² (2026, vorher 5,67; S. 5) × Umrechnungskoeffizienten Baujahr, Modernisierungsgrad, Wohnfläche, räumliche Lage, Ausstattung (Tabelle 6, S. 13, am Seitenbild abgelesen — die Textschicht verschiebt die Konfidenzintervalle). Spanne je Grenze als Produkt der Konfidenzgrenzen (wie Ibbenbüren; das Dokument nennt für das Beispiel keine Spanne). Modernisierungsgrad (Punkte Tabelle 1–2, S. 7–8) und Ausstattungsklasse (Punkte Tabelle 3, S. 10) bestimmt der Nutzer; räumliche Lage nach Karte S. 9 (Zentrum, Mitte, West, Ost, Außerhalb). Ohne Angabe: Normklassen (Stufe 1/2, Lengerich West, Standard, blau hinterlegt). Die „Vereinfachte Mietwerttabelle“ S. 14 ist auf 0,10 € gerundet und passt nicht genau zum Produkt (z. B. bis vor 1970, 60 bis unter 90 m²: Tabelle 6,00, Rechnung 5,93) — nicht als Prüfbeispiel verwendet. Wohnfläche 20 bis unter 150 m² (S. 5). Ein- und Zweifamilienhäuser, Reihenhäuser, Doppelhaushälften fallen nicht unter die Regression (S. 6, S. 11: eigene grobe Spannen je Baujahresklasse, nicht abgebildet).",
+ "haus": {
+  "regel": "ausgeschlossen",
+  "beleg": "S. 6: ausgenommen „Wohnungen in Zweifamilienhäusern, Ferienwohnungen, als gesamte Objekte vermietete Einheiten (z. B. Einfamilien-, Reihenhäuser, Doppelhaushälften)“; S. 11: „Die Regressionsgleichung darf hier nicht angewandt werden, sodass nur grobe Spannen für drei Baujahresklassen angegeben werden können.“ (gelesen 05.12.2026)",
+  "vorlage": "kreis-steinfurt-gaa"
+ },
+ "regression": {
+  "basis_eur_qm": 5.93,
+  "verknuepfung": "produkt",
+  "faktoren": [
+   {
+    "merkmal": "baujahr",
+    "label": "Baujahr",
+    "typ": "baujahr_klasse",
+    "art": "faktor",
+    "werte": [
+     {
+      "von": null,
+      "bis": 1969,
+      "label": "bis vor 1970",
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     {
+      "von": 1970,
+      "bis": 1989,
+      "label": "1970 bis vor 1990",
+      "wert": 1.06,
+      "unten": 1.02,
+      "oben": 1.09
+     },
+     {
+      "von": 1990,
+      "bis": 1999,
+      "label": "1990 bis vor 2000",
+      "wert": 1.1,
+      "unten": 1.07,
+      "oben": 1.14
+     },
+     {
+      "von": 2000,
+      "bis": 2009,
+      "label": "2000 bis vor 2010",
+      "wert": 1.17,
+      "unten": 1.12,
+      "oben": 1.23
+     },
+     {
+      "von": 2010,
+      "bis": 2019,
+      "label": "2010 bis vor 2020",
+      "wert": 1.22,
+      "unten": 1.17,
+      "oben": 1.28
+     },
+     {
+      "von": 2020,
+      "bis": null,
+      "label": "2020 und später",
+      "wert": 1.57,
+      "unten": 1.51,
+      "oben": 1.64
+     }
+    ],
+    "beleg": "S. 13 Tabelle 6 Baujahr"
+   },
+   {
+    "merkmal": "modernisierungsgrad",
+    "label": "Modernisierungsgrad",
+    "typ": "auswahl",
+    "art": "faktor",
+    "standard": "1",
+    "werte": {
+     "1": {
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     "2": {
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     "3": {
+      "wert": 1.05,
+      "unten": 1,
+      "oben": 1.11
+     },
+     "4": {
+      "wert": 1.15,
+      "unten": 1.1,
+      "oben": 1.2
+     },
+     "5": {
+      "wert": 1.18,
+      "unten": 1.07,
+      "oben": 1.29
+     }
+    },
+    "aliase": {
+     "1": [
+      "stufe 1",
+      "stufe 1/2"
+     ],
+     "2": [
+      "stufe 2"
+     ],
+     "3": [
+      "stufe 3"
+     ],
+     "4": [
+      "stufe 4"
+     ],
+     "5": [
+      "stufe 5"
+     ]
+    },
+    "beleg": "S. 13 Tabelle 6 Modernisierungsgrad (Stufe 1/2 gemeinsam; Punkte Tabelle 1–2, S. 7–8)"
+   },
+   {
+    "merkmal": "wfl",
+    "label": "Wohnfläche",
+    "typ": "wfl_kurve",
+    "art": "faktor",
+    "werte": [
+     {
+      "von": 20,
+      "bis": 40,
+      "bis_inkl": false,
+      "label": "20 bis unter 40 m²",
+      "wert": 1.22,
+      "unten": 1.15,
+      "oben": 1.29
+     },
+     {
+      "von": 40,
+      "bis": 60,
+      "bis_inkl": false,
+      "label": "40 bis unter 60 m²",
+      "wert": 1.1,
+      "unten": 1.07,
+      "oben": 1.13
+     },
+     {
+      "von": 60,
+      "bis": 90,
+      "bis_inkl": false,
+      "label": "60 bis unter 90 m²",
+      "wert": 1,
+      "unten": 0.95,
+      "oben": 1.05
+     },
+     {
+      "von": 90,
+      "bis": 150,
+      "bis_inkl": false,
+      "label": "90 bis unter 150 m²",
+      "wert": 0.89,
+      "unten": 0.85,
+      "oben": 0.93
+     }
+    ],
+    "beleg": "S. 13 Tabelle 6 Wohnfläche"
+   },
+   {
+    "merkmal": "lage",
+    "label": "räumliche Lage",
+    "typ": "lage",
+    "art": "faktor",
+    "standard": "west",
+    "standard_label": "Lengerich West (Normklasse, 1,00)",
+    "werte": {
+     "zentrum": {
+      "wert": 1.03,
+      "unten": 0.99,
+      "oben": 1.06
+     },
+     "mitte": {
+      "wert": 0.95,
+      "unten": 0.92,
+      "oben": 0.98
+     },
+     "west": {
+      "wert": 1,
+      "unten": 1,
+      "oben": 1
+     },
+     "ost": {
+      "wert": 0.91,
+      "unten": 0.86,
+      "oben": 0.95
+     },
+     "ausserhalb": {
+      "wert": 0.84,
+      "unten": 0.78,
+      "oben": 0.91
+     }
+    },
+    "aliase": {
+     "zentrum": [
+      "lengerich zentrum"
+     ],
+     "mitte": [
+      "lengerich mitte"
+     ],
+     "west": [
+      "lengerich west"
+     ],
+     "ost": [
+      "lengerich ost"
+     ],
+     "ausserhalb": [
+      "außerhalb",
+      "lengerich außerhalb",
+      "aussen"
+     ]
+    },
+    "beleg": "S. 13 Tabelle 6 Räumliche Lage (Abgrenzung S. 8, Karte S. 9)"
+   },
+   {
+    "merkmal": "ausstattung",
+    "label": "Ausstattungsklasse",
+    "typ": "auswahl",
+    "art": "faktor",
+    "standard": "standard",
+    "werte": {
+     "basis": {
+      "wert": 0.89,
+      "unten": 0.85,
+      "oben": 0.94
+     },
+     "einfach": {
+      "wert": 0.93,
+      "unten": 0.91,
+      "oben": 0.96
+     },
+     "standard": {
+      "wert": 1,
+      "unten": 0.99,
+      "oben": 1.01
+     },
+     "gehoben": {
+      "wert": 1.09,
+      "unten": 1.05,
+      "oben": 1.12
+     },
+     "hochwertig": {
+      "wert": 1.15,
+      "unten": 1.09,
+      "oben": 1.22
+     }
+    },
+    "beleg": "S. 13 Tabelle 6 Ausstattung (Punkte Tabelle 3, S. 10)"
+   }
+  ],
+  "spanne": {
+   "typ": "faktor_grenzen"
+  },
+  "beleg": "S. 12–13 Schritte 1–7, Tabelle 6"
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 2004,
+    "wfl": 92,
+    "lage": "Lengerich Mitte",
+    "merkmale": {
+     "modernisierungsgrad": "3",
+     "ausstattung": "gehoben"
+    }
+   },
+   "erwartet": {
+    "mittel": 6.71
+   },
+   "seite": "13",
+   "art": "anwendungsbeispiel",
+   "anmerkung": "5,93 × 1,17 × 1,05 × 0,89 × 0,95 × 1,09 = 6,71 (617,32 € bei 92 m²)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 70
+   },
+   "erwartet": {
+    "mittel": 5.93
+   },
+   "seite": "13",
+   "art": "rechenweg",
+   "anmerkung": "Normobjekt: alle Normklassen 1,00 → Basismiete 5,93"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 160
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "über 150 m² nicht im Mietspiegel"
+  }
+ ]
+}

@@ -1,0 +1,987 @@
+{
+ "ags": "05366044",
+ "gemeinde": "Zülpich",
+ "art": "einfach",
+ "stand": "2025-07-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.zuelpich.de/medien/downloads/aktuelles/Mietspiegel-2025.pdf",
+  "dokument": "Mietspiegel für nicht öffentlich geförderte Wohnungen für das Gebiet der Stadt Zülpich, Stand 01.07.2025, zusammengestellt durch Haus- und Grundeigentümerverein Euskirchen und Umgebung, Mieterverein Köln e. V. (Zweigstelle Euskirchen) und Stadt Zülpich (Geschäftsbereich 4, Bauverwaltung)",
+  "seite": "S. 2 (Tabelle), S. 1 (Erläuterungen)",
+  "lizenz": "kein Rechtevorbehalt und kein Nutzungshinweis im Dokument (2 Seiten), Stadt Zülpich ist Mit-Zusammenstellerin (Logo der Stadt), geprüft am 2026-12-05",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
+ "hinweis": "Ernte 05.12.2026 (Runde 6, Nachsuche). Gleiche Vorlage wie Euskirchen (05366016). Die Textschicht verschiebt die Spalten (pdftotext -layout), alle Werte am Seitenbild S. 2 abgelesen. Tabelle nur mit Spannen (von–bis), kein Mittelwert: mittel = Mitte der Spanne (DealPilot-Rechnung). Größenklassen „um 40 / um 60 / um 80 / um 100 m² Größe“ ohne Grenzen; Zuordnung zur nächstgelegenen Bezugsgröße (bis 50, über 50–70, über 70–90, über 90 m²) ist eine Lesart von DealPilot wie bei Euskirchen. Ausstattung A = mit Heizung, Bad/WC (Standard), B = mit besonderer Ausstattung (mehrere Merkmale, S. 1 Nr. 3), B nur ab Gruppe III belegt. Nur mittlere und gute Wohnlage; einfache Wohnlagen, Randlagen und Wohnungen ohne Heizung oder ohne Bad/WC: „Dort können Abschläge um 10% der ausgewiesenen Mieten angemessen sein“ (S. 1) – Kann-Regel, nicht abgebildet, Lage „einfach“ ergibt keinen Wert. Umfassend modernisierte Wohnungen in die nächsthöhere Baualtersklasse (S. 1 Nr. 4), das übergebene Baujahr gilt als Baualtersgruppe. Balkon/Terrasse zu 1/4 in der Wohnfläche. Zu Häusern sagt das Dokument nichts. Art „einfach“: das Dokument nennt keine Art, „dient als Richtlinie zur Ermittlung ortsüblicher Vergleichsmieten (§ 558 BGB)“, keine wissenschaftliche Erstellung genannt.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1960,
+     "label": "Gruppe I bis 1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1975,
+     "label": "Gruppe II 1961–1975"
+    },
+    {
+     "von": 1976,
+     "bis": 1990,
+     "label": "Gruppe III 1976–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2006,
+     "label": "Gruppe IV 1991–2006"
+    },
+    {
+     "von": 2007,
+     "bis": 2017,
+     "label": "Gruppe V 2007–2017"
+    },
+    {
+     "von": 2018,
+     "bis": null,
+     "label": "Gruppe VI ab 2018"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 50,
+     "label": "um 40 m²"
+    },
+    {
+     "von": 50,
+     "von_inkl": false,
+     "bis": 70,
+     "label": "um 60 m²"
+    },
+    {
+     "von": 70,
+     "von_inkl": false,
+     "bis": 90,
+     "label": "um 80 m²"
+    },
+    {
+     "von": 90,
+     "von_inkl": false,
+     "bis": null,
+     "label": "um 100 m²"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "A",
+     "label": "A mit Heizung, Bad/WC",
+     "standard": true,
+     "aliase": [
+      "standard",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "B",
+     "label": "B mit besonderer Ausstattung",
+     "aliase": [
+      "besonders",
+      "gehoben"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 4.2,
+    "mittel": 4.68,
+    "oben": 5.15,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 4.31,
+    "mittel": 4.89,
+    "oben": 5.46,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 4.1,
+    "mittel": 4.63,
+    "oben": 5.15,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 4.31,
+    "mittel": 4.84,
+    "oben": 5.36,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 4.1,
+    "mittel": 4.63,
+    "oben": 5.15,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 4.31,
+    "mittel": 4.78,
+    "oben": 5.25,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 3.99,
+    "mittel": 4.52,
+    "oben": 5.04,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 4.2,
+    "mittel": 4.68,
+    "oben": 5.15,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.04,
+    "mittel": 5.73,
+    "oben": 6.41,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.57,
+    "mittel": 6.15,
+    "oben": 6.72,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.29,
+    "mittel": 6.01,
+    "oben": 6.73,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.62,
+    "mittel": 6.23,
+    "oben": 6.84,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.29,
+    "mittel": 5.96,
+    "oben": 6.62,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.62,
+    "mittel": 6.18,
+    "oben": 6.73,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.07,
+    "mittel": 5.79,
+    "oben": 6.51,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.41,
+    "mittel": 6.02,
+    "oben": 6.62,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.78,
+    "mittel": 6.46,
+    "oben": 7.14,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.09,
+    "mittel": 6.83,
+    "oben": 7.56,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.62,
+    "mittel": 6.45,
+    "oben": 7.28,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.95,
+    "mittel": 6.78,
+    "oben": 7.61,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.51,
+    "mittel": 6.34,
+    "oben": 7.17,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.85,
+    "mittel": 6.62,
+    "oben": 7.39,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.41,
+    "mittel": 6.18,
+    "oben": 6.95,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.62,
+    "mittel": 6.4,
+    "oben": 7.17,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.09,
+    "mittel": 6.78,
+    "oben": 7.46,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.3,
+    "mittel": 6.99,
+    "oben": 7.67,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.29,
+    "mittel": 7.06,
+    "oben": 7.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.51,
+    "mittel": 7.17,
+    "oben": 7.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.29,
+    "mittel": 7.01,
+    "oben": 7.72,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.39,
+    "mittel": 7.11,
+    "oben": 7.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.07,
+    "mittel": 6.73,
+    "oben": 7.39,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.39,
+    "mittel": 7.06,
+    "oben": 7.72,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.09,
+    "mittel": 6.72,
+    "oben": 7.35,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.41,
+    "mittel": 7.04,
+    "oben": 7.67,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.07,
+    "mittel": 6.73,
+    "oben": 7.39,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.39,
+    "mittel": 7,
+    "oben": 7.61,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.85,
+    "mittel": 6.57,
+    "oben": 7.28,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.07,
+    "mittel": 6.79,
+    "oben": 7.5,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.85,
+    "mittel": 6.46,
+    "oben": 7.06,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.07,
+    "mittel": 6.68,
+    "oben": 7.28,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.51,
+    "mittel": 7.04,
+    "oben": 7.56,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.62,
+    "mittel": 7.25,
+    "oben": 7.88,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.84,
+    "mittel": 7.39,
+    "oben": 7.94,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 7.06,
+    "mittel": 7.72,
+    "oben": 8.38,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.62,
+    "mittel": 7.28,
+    "oben": 7.94,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.84,
+    "mittel": 7.45,
+    "oben": 8.05,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.39,
+    "mittel": 7,
+    "oben": 7.61,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.62,
+    "mittel": 7.23,
+    "oben": 7.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.41,
+    "mittel": 7.04,
+    "oben": 7.67,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.62,
+    "mittel": 7.3,
+    "oben": 7.98,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.62,
+    "mittel": 7.17,
+    "oben": 7.72,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.73,
+    "mittel": 7.34,
+    "oben": 7.94,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.17,
+    "mittel": 6.89,
+    "oben": 7.61,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.39,
+    "mittel": 7.11,
+    "oben": 7.83,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.07,
+    "mittel": 6.73,
+    "oben": 7.39,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.29,
+    "mittel": 6.95,
+    "oben": 7.61,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.72,
+    "mittel": 7.3,
+    "oben": 7.88,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.93,
+    "mittel": 7.56,
+    "oben": 8.19,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.17,
+    "mittel": 7.72,
+    "oben": 8.27,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 7.28,
+    "mittel": 7.99,
+    "oben": 8.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.84,
+    "mittel": 7.56,
+    "oben": 8.27,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 7.06,
+    "mittel": 7.72,
+    "oben": 8.38,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.73,
+    "mittel": 7.34,
+    "oben": 7.94,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.95,
+    "mittel": 7.56,
+    "oben": 8.16,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.46,
+    "mittel": 8.09,
+    "oben": 8.72,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 7.67,
+    "mittel": 8.35,
+    "oben": 9.03,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.72,
+    "mittel": 8.27,
+    "oben": 8.82,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 7.83,
+    "mittel": 8.44,
+    "oben": 9.04,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.28,
+    "mittel": 7.99,
+    "oben": 8.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 7.5,
+    "mittel": 8.22,
+    "oben": 8.94,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.17,
+    "mittel": 7.83,
+    "oben": 8.49,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 7.39,
+    "mittel": 8.05,
+    "oben": 8.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.77,
+    "mittel": 8.35,
+    "oben": 8.93,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 7.98,
+    "mittel": 8.61,
+    "oben": 9.24,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 8.27,
+    "mittel": 8.83,
+    "oben": 9.38,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.38,
+    "mittel": 9.1,
+    "oben": 9.82,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.94,
+    "mittel": 8.66,
+    "oben": 9.38,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.16,
+    "mittel": 8.82,
+    "oben": 9.48,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.83,
+    "mittel": 8.44,
+    "oben": 9.04,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.05,
+    "mittel": 8.66,
+    "oben": 9.26,
+    "seite": "2"
+   }
+  ],
+  "zuschlaege": []
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 5.29,
+    "mittel": 6.01,
+    "oben": 6.73
+   },
+   "seite": "2",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2020,
+    "wfl": 100,
+    "lage": "gut",
+    "ausstattung": "B"
+   },
+   "erwartet": {
+    "unten": 8.05,
+    "mittel": 8.66,
+    "oben": 9.26
+   },
+   "seite": "2",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1950,
+    "wfl": 40
+   },
+   "erwartet": {
+    "unten": 4.2,
+    "mittel": 4.68,
+    "oben": 5.15
+   },
+   "seite": "2",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 60,
+    "ausstattung": "B"
+   },
+   "erwartet": null,
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "B erst ab Gruppe III belegt"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 60,
+    "lage": "einfach"
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "einfache Lage nur Kann-Abschlag"
+  }
+ ]
+}

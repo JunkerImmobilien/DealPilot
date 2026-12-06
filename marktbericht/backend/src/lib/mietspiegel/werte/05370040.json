@@ -1,0 +1,466 @@
+{
+ "ags": "05370040",
+ "gemeinde": "Wegberg",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": "haus_efh",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh",
+   "zfh"
+  ],
+  "hinweis": "Mitte der Spanne des Mietspiegels (bis zu 10 %); laut Dokument kein Großwohnungsabschlag für Eigenheime",
+  "beleg": "PDF-S. 2 Nr. 7: „Für vermietete Eigenheime gelten die Werte der Mietwerttabelle sinngemäß, wobei ein Zuschlag von bis zu 10 % möglich ist. Ein Großwohnabschlag erfolgt nicht.“ (gelesen 05.12.2026)",
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Rechtslage: „Eigenheim“ ist ein Grundstück mit einem Wohngebäude mit nicht mehr als zwei Wohnungen (§ 9 Abs. 1 II. WoBauG, ebenso § 181 Abs. 2 BewG für das Einfamilienhaus); es umfasst damit Einfamilienhaus, Doppelhaushälfte, Reihenhaus und Zweifamilienhaus."
+ },
+ "art": "einfach",
+ "stand": "2026-07-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-07-01",
+ "gueltig_bis": "2027-12-31",
+ "quelle": {
+  "url": "https://service.wegberg.de:443/detail/-/vr-bis-detail/dokument/8958/download?_19_WAR_vrportlet_priv_r_p_action=vr-bis-detail-dienstleistung-show",
+  "dokument": "Mietspiegel der Mühlenstadt Wegberg für nicht preisgebundene Wohnungen im Stadtgebiet Wegberg als Übersicht über die üblichen Entgelte gem. § 558 c BGB für den Zeitraum vom 01.07.2026 bis 31.12.2027; gemeinschaftlich erarbeitet von der Stadt Wegberg, dem Aachener Haus & Grund e.V. und dem Mieterschutzverein für Aachen und Umgebung e.V.; Herausgeber: Stadt Wegberg – Der Bürgermeister, Stand 01.07.2026",
+  "seite": "PDF-S. 1 (Tabelle, Herausgeber, am Seitenbild abgelesen), PDF-S. 2 (Lage, Einstufung, Ausstattung, Wohnungsgröße, Eigenheime), PDF-S. 3 (Erläuterungen), PDF-S. 4 (Umfragebogen)",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (4 Seiten), geprüft am 2026-12-05; Herausgeberin Stadt Wegberg",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
+ "hinweis": "Ernte 05.12.2026 (Runde 6). Einfacher Mietspiegel („Übersicht über die üblichen Entgelte gem. § 558 c BGB“, PDF-S. 1), gültig 01.07.2026 bis 31.12.2027. Textschicht der Tabelle verschoben: alle Zahlen am Seitenbild PDF-S. 1 abgelesen. Tabelle Baujahr (bis 1960, 1961–1970, 1971–1980, 1981–1990, 1991–2000, 2001–2010, 2011–2020, ab 2021) × Wohnlage einfach/mittel/gut × Spalte I (mit Bad/Dusche ODER mit Heizung) und II (mit Bad/Dusche UND mit Heizung, Standard). Keine Wohnflächenachse; Größe über Zu-/Abschläge (PDF-S. 2 Nr. 6). Spalte I nur für Baujahr bis 1960 ausgewiesen; ab 2021 „Bisher liegen hierfür noch keine Werte vor“ → kein Wert. Nur Spannen von–bis, „mittel“ = Mitte der Spanne (DealPilot-Rechnung). Ohne Lage mittlere Wohnlage, ohne Ausstattungsangabe Spalte II angenommen. Wohnungen ohne Heizung, ohne Bad, mit WC: Unterwert Spalte I (PDF-S. 2 Nr. 5, nicht abgebildet). Modernisierung rückt ggf. bis Spalte II auf, Vollmodernisierung ändert die Altersgruppe (PDF-S. 2 Nr. 2, nicht abgebildet).",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1960,
+     "label": "Baujahr bis 1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1970,
+     "label": "Baujahr von 1961 – 1970"
+    },
+    {
+     "von": 1971,
+     "bis": 1980,
+     "label": "Baujahr von 1971 – 1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "Baujahr von 1981 – 1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2000,
+     "label": "Baujahr ab 1991 – 2000"
+    },
+    {
+     "von": 2001,
+     "bis": 2010,
+     "label": "Baujahr ab 2001 – 2010"
+    },
+    {
+     "von": 2011,
+     "bis": 2020,
+     "label": "Baujahr ab 2011 – 2020"
+    },
+    {
+     "von": 2021,
+     "bis": null,
+     "label": "Baujahr ab 2021 (keine Werte)"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache Wohnlage"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "normal",
+      "normale Wohnlage",
+      "mittlere Wohnlage"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute Wohnlage"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "I",
+     "label": "I: mit Bad/Dusche oder mit Heizung",
+     "aliase": [
+      "einfach"
+     ]
+    },
+    {
+     "schluessel": "II",
+     "label": "II: mit Bad/Dusche und mit Heizung",
+     "standard": true,
+     "aliase": [
+      "standard",
+      "normal"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "I",
+    "unten": 3.7,
+    "mittel": 4.05,
+    "oben": 4.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "I",
+    "unten": 3.7,
+    "mittel": 4.3,
+    "oben": 4.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "I",
+    "unten": 4,
+    "mittel": 4.5,
+    "oben": 5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 4.1,
+    "mittel": 4.9,
+    "oben": 5.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 4.6,
+    "mittel": 5.65,
+    "oben": 6.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 5,
+    "mittel": 5.95,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 4.5,
+    "mittel": 5.1,
+    "oben": 5.7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 4.7,
+    "mittel": 5.8,
+    "oben": 6.9,
+    "seite": "1"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 4.9,
+    "mittel": 5.95,
+    "oben": 7,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 4.6,
+    "mittel": 5.35,
+    "oben": 6.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 4.8,
+    "mittel": 5.95,
+    "oben": 7.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 5,
+    "mittel": 6.1,
+    "oben": 7.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 4.7,
+    "mittel": 5.6,
+    "oben": 6.5,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 5,
+    "mittel": 6.1,
+    "oben": 7.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 5.2,
+    "mittel": 6.25,
+    "oben": 7.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 5.4,
+    "mittel": 6.25,
+    "oben": 7.1,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 5.8,
+    "mittel": 6.8,
+    "oben": 7.8,
+    "seite": "1"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 5.9,
+    "mittel": 7.05,
+    "oben": 8.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 5.7,
+    "mittel": 6.5,
+    "oben": 7.3,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 6.2,
+    "mittel": 7,
+    "oben": 7.8,
+    "seite": "1"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 6.3,
+    "mittel": 7.25,
+    "oben": 8.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "ausstattung": "II",
+    "unten": 6,
+    "mittel": 6.7,
+    "oben": 7.4,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "ausstattung": "II",
+    "unten": 6.3,
+    "mittel": 7.25,
+    "oben": 8.2,
+    "seite": "1"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "ausstattung": "II",
+    "unten": 6.4,
+    "mittel": 7.65,
+    "oben": 8.9,
+    "seite": "1"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh",
+    "art": "pct",
+    "wert": 5,
+    "label": "Eigenheim (Mitte von bis zu 10 %)",
+    "beleg": "PDF-S. 2 Nr. 7 (Zuschlag von bis zu 10 %)"
+   },
+   {
+    "merkmal": "wohnungsgroesse",
+    "label": "Wohnungsgröße (Kleinwohnung unter 45 m² Zuschlag, Großwohnung über 100 m² Abschlag)",
+    "art": "pct",
+    "beleg": "PDF-S. 2 Nr. 6 (bis 25 m² +30 %, über 25 bis 35 m² +20 %, über 35 bis unter 45 m² +10 %; von 100 bis 110 m² −1 %, von 110 bis 120 m² −2 %, über 120 m² −3 %)",
+    "wfl_klassen": [
+     {
+      "von": null,
+      "bis": 25,
+      "wert": 30
+     },
+     {
+      "von": 25,
+      "von_inkl": false,
+      "bis": 35,
+      "wert": 20
+     },
+     {
+      "von": 35,
+      "von_inkl": false,
+      "bis": 45,
+      "bis_inkl": false,
+      "wert": 10
+     },
+     {
+      "von": 100,
+      "von_inkl": false,
+      "bis": 110,
+      "wert": -1
+     },
+     {
+      "von": 110,
+      "von_inkl": false,
+      "bis": 120,
+      "wert": -2
+     },
+     {
+      "von": 120,
+      "von_inkl": false,
+      "bis": null,
+      "wert": -3
+     }
+    ]
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "mittel",
+    "ausstattung": "II"
+   },
+   "erwartet": {
+    "unten": 4.8,
+    "mittel": 5.95,
+    "oben": 7.1
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "1971–1980, mittlere Lage, Spalte II: 4,80–7,10, Mitte 5,95 (gerechnet)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 70,
+    "lage": "gut",
+    "ausstattung": "I"
+   },
+   "erwartet": {
+    "unten": 4,
+    "mittel": 4.5,
+    "oben": 5
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "bis 1960, gute Lage, Spalte I: 4,00–5,00"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 80
+   },
+   "erwartet": {
+    "unten": 6.3,
+    "mittel": 7.25,
+    "oben": 8.2
+   },
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "ohne Lage/Ausstattung: mittel, II"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "mittel",
+    "ausstattung": "I"
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "Spalte I nur bis 1960 ausgewiesen"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2023,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "1",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2021 keine Werte"
+  }
+ ]
+}

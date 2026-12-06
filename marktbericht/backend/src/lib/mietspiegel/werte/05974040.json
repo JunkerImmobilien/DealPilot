@@ -1,0 +1,610 @@
+{
+ "ags": "05974040",
+ "gemeinde": "Soest",
+ "art": "einfach",
+ "stand": "2026-03",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2026-03-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.soest.de/fileadmin/user_upload/Dokumente/Familie_und_Soziales/Mietspiegel_2026.pdf",
+  "dokument": "Mietspiegel 2026 der Stadt Soest, zusammengestellt im März 2026 von der Stadt Soest, Haus-, Wohnungs- und Grundeigentümer-Verband e.V. Soest, Mieterverein des Kreises Soest und Umgebung e.V., IVD, Wohnungsgenossenschaft Soest-West eG, Kreis-Wohnungs- u. Siedlungsgenossenschaft Soest eG und Soester Bauverein eG",
+  "seite": "8 (Mietwerttabelle), 5 (Wohnungsgröße, Haus), 6–7 (Wohnlagen, Modernisierung), 3 (Indexanpassung)",
+  "lizenz": "keine Angabe im Dokument (Herausgeberin Stadt Soest), kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "mittel_herkunft": "spannenmitte",
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Gleiche Vorlage wie Werl (05974052): Tabelle S. 8 Baujahr × Wohnlage (einfach, mittel, gut) × Ausstattung A (mit Heizung und Bad) und B (modernisiert), NUR Spannen von–bis, „mittel“ = Mitte der Spanne (DealPilot-Rechnung, kaufmännisch gerundet). Am Seitenbild abgelesen (die Textschicht verschiebt die Spalten). B 2012–2020 im Dokument leer, ab 2021 „frei vereinbar“ (kein Wert). Spalte B: anteilige Einstufung nach Zahl der Modernisierungsmaßnahmen, „Mittelwert der Ausstattungsklasse B“ bei Endenergie bis 120 kWh/m² ausdrücklich erlaubt (S. 7). Indexanpassung zum 01.03.2026 um +4,84 % (Mischindex VPI/Baukosten, S. 3). Gilt für 50–110 m²; unter 50 m² und Komfortwohnung bis +10 %, über 110 m² bis −10 % (S. 5, nicht abgebildet); Barrierefreiheit bis +5/10/20 % (S. 5, nicht abgebildet). Ohne Ausstattungsangabe A, ohne Lage mittlere Wohnlage (Normalwohnlage, S. 6).",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": "haus_eigenheim",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "dokument",
+  "gilt_fuer_begruendung": "Dokument: „Einfamilienhaus freistehend oder ein Reihenhaus oder eine Doppelhaushälfte jeweils mit eigenem Garten und/oder mindestens 100 qm Wohnfläche“.",
+  "hinweis": "Mitte der Spanne des Mietspiegels (bis zu 10 %)",
+  "beleg": "S. 5 Nr. 2: „Handelt es sich um ein Einfamilienhaus freistehend oder ein Reihenhaus oder eine Doppelhaushälfte jeweils mit eigenem Garten und/ oder mindestens 100 qm Wohnfläche, kann ein Zuschlag von bis zu 10 % festgesetzt werden.“ (gelesen 05.12.2026)",
+  "vorlage": "kreis-soest"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1960,
+     "label": "1949–1960"
+    },
+    {
+     "von": 1961,
+     "bis": 1971,
+     "label": "1961–1971"
+    },
+    {
+     "von": 1972,
+     "bis": 1980,
+     "label": "1972–1980"
+    },
+    {
+     "von": 1981,
+     "bis": 1990,
+     "label": "1981–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2001,
+     "label": "1991–2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2011,
+     "label": "2002–2011"
+    },
+    {
+     "von": 2012,
+     "bis": 2020,
+     "label": "2012–2020"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "A",
+     "label": "A: mit Heizung und Bad",
+     "standard": true,
+     "aliase": [
+      "standard",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "B",
+     "label": "B: mit Heizung und Bad, modernisiert (mindestens eine Maßnahme nach S. 6–7)",
+     "aliase": [
+      "modernisiert"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 3.65,
+    "mittel": 4.05,
+    "oben": 4.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 4.45,
+    "mittel": 4.7,
+    "oben": 4.95,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 4.95,
+    "mittel": 5.08,
+    "oben": 5.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 5.2,
+    "mittel": 5.5,
+    "oben": 5.8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 5.8,
+    "mittel": 6.1,
+    "oben": 6.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 6.4,
+    "mittel": 6.8,
+    "oben": 7.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 7.2,
+    "mittel": 7.88,
+    "oben": 8.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "lage": "einfach",
+    "ausstattung": "A",
+    "unten": 8.55,
+    "mittel": 9.08,
+    "oben": 9.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 4.45,
+    "mittel": 6.73,
+    "oben": 9,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 4.95,
+    "mittel": 7.03,
+    "oben": 9.1,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 5.2,
+    "mittel": 7.2,
+    "oben": 9.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 5.8,
+    "mittel": 7.55,
+    "oben": 9.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 6.4,
+    "mittel": 7.9,
+    "oben": 9.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 7.2,
+    "mittel": 8.35,
+    "oben": 9.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "ausstattung": "B",
+    "unten": 8.55,
+    "mittel": 9.08,
+    "oben": 9.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 4.5,
+    "mittel": 4.85,
+    "oben": 5.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.2,
+    "mittel": 5.35,
+    "oben": 5.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 5.5,
+    "mittel": 5.85,
+    "oben": 6.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.2,
+    "mittel": 6.48,
+    "oben": 6.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 6.75,
+    "mittel": 7.1,
+    "oben": 7.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.45,
+    "mittel": 7.7,
+    "oben": 7.95,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 7.95,
+    "mittel": 8.73,
+    "oben": 9.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "lage": "mittel",
+    "ausstattung": "A",
+    "unten": 9.5,
+    "mittel": 10.1,
+    "oben": 10.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 5.2,
+    "mittel": 7.65,
+    "oben": 10.1,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 5.5,
+    "mittel": 7.85,
+    "oben": 10.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.2,
+    "mittel": 8.25,
+    "oben": 10.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 6.75,
+    "mittel": 8.58,
+    "oben": 10.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.45,
+    "mittel": 8.98,
+    "oben": 10.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 7.95,
+    "mittel": 9.28,
+    "oben": 10.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "ausstattung": "B",
+    "unten": 9.5,
+    "mittel": 10.1,
+    "oben": 10.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.2,
+    "mittel": 5.55,
+    "oben": 5.9,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 5.9,
+    "mittel": 6.05,
+    "oben": 6.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.2,
+    "mittel": 6.48,
+    "oben": 6.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 6.75,
+    "mittel": 7.13,
+    "oben": 7.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 7.5,
+    "mittel": 8.03,
+    "oben": 8.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 8.55,
+    "mittel": 8.68,
+    "oben": 8.8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 8.8,
+    "mittel": 9.53,
+    "oben": 10.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "lage": "gut",
+    "ausstattung": "A",
+    "unten": 10.25,
+    "mittel": 10.73,
+    "oben": 11.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 5.9,
+    "mittel": 8.25,
+    "oben": 10.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.2,
+    "mittel": 8.45,
+    "oben": 10.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 6.75,
+    "mittel": 8.78,
+    "oben": 10.8,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 7.5,
+    "mittel": 9.2,
+    "oben": 10.9,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.55,
+    "mittel": 9.78,
+    "oben": 11,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 8.8,
+    "mittel": 9.95,
+    "oben": 11.1,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "ausstattung": "B",
+    "unten": 10.25,
+    "mittel": 10.73,
+    "oben": 11.2,
+    "seite": "8"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_eigenheim",
+    "art": "pct",
+    "wert": 5,
+    "label": "Einfamilienhaus, Reihenhaus oder Doppelhaushälfte (Mitte von bis zu 10 %)",
+    "beleg": "S. 5 Nr. 2 (Zuschlag bis zu 10 %)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70,
+    "lage": "mittel",
+    "ausstattung": "A"
+   },
+   "erwartet": {
+    "unten": 6.2,
+    "mittel": 6.48,
+    "oben": 6.75
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Mitte von 6,20 und 6,75 = 6,475 → 6,48 (gerechnet)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 80,
+    "lage": "gut",
+    "ausstattung": "B"
+   },
+   "erwartet": {
+    "unten": 6.2,
+    "mittel": 8.45,
+    "oben": 10.7
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Mittelwert der Ausstattungsklasse B (S. 7)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1940,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 4.5,
+    "mittel": 4.85,
+    "oben": 5.2
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "ohne Angaben mittlere Lage und Ausstattung A"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 70,
+    "lage": "mittel",
+    "ausstattung": "B"
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "B 2012–2020 im Dokument leer"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2022,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "ab 2021 frei vereinbar"
+  }
+ ]
+}

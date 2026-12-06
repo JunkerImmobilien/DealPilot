@@ -6,7 +6,7 @@
    C  jede Stufe mit mindestens min_n Familien, keine Landesstufe, Faktoren plausibel
    D  Verbands-Mietspiegel (Gruppe b) nie in der Kalibrierung, gesperrte nur Gemeinde-Gruppen a und c,
       gesperrte in den Gruppen nur, wenn mit_gesperrten
-   E  naeherungFuer: Kreis Herford → Stufe kreis, Biberbach → bund, gesperrte Gemeinde → eigener Faktor,
+   E  naeherungFuer: Kreis Herford → Stufe kreis, Bad Bocklet → bund, gesperrte Gemeinde → eigener Faktor,
       ohne p.regional unverändert
    G  nach außen weder Stadt- noch Herausgebername eines gesperrten Mietspiegels, kein Tabellenwert:
       Ausgabe = Zensus-Modell × Faktor (Gegenprobe gegen die Zellen der gesperrten Datei)
@@ -78,8 +78,9 @@ const her = N.naeherungFuer(p, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70
 wahr('E Kreis Herford: Stufe kreis, Text gekennzeichnet', her.kalibrierung && her.kalibrierung.stufe === 'kreis' && /abgeglichen an \d+ Mietspiegeln aus dem Kreis/.test(her.text || '') && /DealPilot-Mietmodell/.test(her.text_detail || ''), JSON.stringify(her.kalibrierung) + ' ' + her.text);
 const ohne = N.naeherungFuer({ ...p, regional: null }, zeilen, { ags: '05758012', baujahr: 1975, wfl: 70 });
 wahr('E Kreis Herford: Faktor regional statt bund', her.faktor === reg.kreis['05758'].f && ohne.faktor === nae.faktor, her.faktor + ' / ' + ohne.faktor);
-const bib = N.naeherungFuer(p, zeilen, { ags: '09772121', baujahr: 1966, wfl: 100 });
-wahr('E Biberbach (keine Gruppe): bundesweit, Text unverändert', bib.kalibrierung && bib.kalibrierung.stufe === 'bund' && bib.text === 'DealPilot-Näherung' && bib.faktor === nae.faktor);
+/* Runde 5 · 05.12.2026: Biberbach (09772121) liegt seit Sonthofen in einer Region mit 4 Mietspiegeln (Schwaben 097), deshalb Bad Bocklet (Unterfranken, keine Gruppe) */
+const bib = N.naeherungFuer(p, zeilen, { ags: '09672112', baujahr: 1966, wfl: 100 });
+wahr('E Bad Bocklet (keine Gruppe): bundesweit, Text unverändert', bib.kalibrierung && bib.kalibrierung.stufe === 'bund' && bib.text === 'DealPilot-Näherung' && bib.faktor === nae.faktor);
 /* G · gesperrte Gemeinde: eigener Faktor, kein Name, kein Tabellenwert */
 const gAgs = Object.keys(reg.gemeinde || {});
 let gFehl = [];
@@ -216,6 +217,18 @@ wahr('F keine Städteliste im Kern-Ergebnis', !/staedte\s*:\s*rg\./.test(src('ma
   const cux = werte['03352011'];
   wahr('M Cuxhaven als Kalibrierpunkt mit typischer Ausstattung (Zentralheizung, Warmwasser)', !!(cux && cux.kalibrierung_merkmale && cux.kalibrierung_merkmale.zentralheizung)
     && R.mittelwert(cux, 1975, 70) > W.mietspiegelWerteFuer(cux, { baujahr: 1975, wfl: 70 }).mittel);
+  /* ms-ernte-1206 · Marcel 06.12.2026 („alles ja“): Magdeburg (Raster, Zuschlagsbasis) als Kalibrierpunkt mit typischer
+     Ausstattung (Balkon, Kellerraum). Die Merkmale stehen im lokalen Raster (es ist Magdeburgs Wertedatei), q in
+     naeherung-speicherverbot.json muss aus dem Raster MIT diesen Merkmalen gerechnet sein. Ohne Raster (Server, fremder Rechner) entfällt der Punkt. */
+  const fmag = path.join(KD, '15003000.json');
+  if (fs.existsSync(fmag)) {
+    const mag = JSON.parse(fs.readFileSync(fmag, 'utf8'));
+    const smag = alle.find((s) => s.ags === '15003000');
+    wahr('M Magdeburg als Kalibrierpunkt mit typischer Ausstattung (Balkon, Kellerraum)', !!(mag.kalibrierung_merkmale && mag.kalibrierung_merkmale.balkon && mag.kalibrierung_merkmale.kellerraum)
+      && R.mittelwert(mag, 1975, 70) > W.mietspiegelWerteFuer(mag, { baujahr: 1975, wfl: 70 }).mittel);
+    wahr('M Magdeburg: q in naeherung-speicherverbot.json = Raster mit Merkmalen', !!(smag && svG['15003000'] && Math.abs(svG['15003000'].q - Math.round(smag.q * 1000) / 1000) < 0.0005),
+      (svG['15003000'] && svG['15003000'].q) + ' / ' + (smag && smag.q));
+  }
   /* Einzelwert gesperrter Gemeinde-Mietspiegel */
   const flen = path.join(KD, '01001000.json');
   if (fs.existsSync(flen)) {

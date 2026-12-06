@@ -1,0 +1,203 @@
+{
+ "ags": "05562036",
+ "gemeinde": "Waltrop",
+ "art": "einfach",
+ "stand": "2025-04-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2025-04-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://bso.gkd-re.de/bsointer360/redirect?mandant=360&netz=4&typ=2&id=11618",
+  "dokument": "Mietspiegel für frei finanzierte Wohnungen in der Stadt Waltrop, Stand 01.04.2025 (Stadt Waltrop, Haus & Grund Ostvest e.V., Mieterschutzbund e.V.)",
+  "seite": "6 (Mietwerttabelle), 3–5 (Erläuterungen, Wohnlage, Gebäudetyp, Modernisierung)",
+  "lizenz": "keine Angabe im Dokument (Stadt Waltrop erstellt den Mietspiegel laut Stadtseite per Ratsauftrag), kein Rechtevorbehalt, kein Speicherverbot",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 5, NW2). Mietwerttabelle S. 6: nur Baujahr, ein Mittelwert je Gruppe, keine Größenklassen, keine Spanne. Gruppe 2 (bis 1948 modernisiert) und Gruppe 5 (1949–1979 modernisiert) als Ausstattung „modernisiert“; ab 1980 keine Modernisierungsklasse (kein Wert). Bezugsgröße mittlere Wohnlage; einfache Lage bis −10 %, gute bis +10 % (S. 4–5, nicht abgebildet). Bis 40 m² bis +5 %, ab 100 m² entsprechender Abschlag (S. 4, nicht abgebildet), barrierefrei +10 % (S. 4, nicht abgebildet). Link: Stadtseite https://www.waltrop.de/node/3890 („Mietspiegel 2025“). Gleiche Vorlage wie Datteln.",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "haus_efh_freistehend",
+   "dhh": "haus_dhh_reh",
+   "rh": "haus_dhh_reh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "gilt_fuer_begruendung": "Dokument: „freistehenden Einfamilienhäusern … bis zu 10 %, … Doppelhaushälften / Reihenendhäusern … bis zu 5 %“. Reihenmittelhaus nicht genannt, wie Reihenendhaus behandelt.",
+  "hinweis": "Mitte der Spanne des Mietspiegels (bis zu 10 % bzw. bis zu 5 %)",
+  "beleg": "S. 4–5 „Gebäudetyp“: „Bei vermieteten, freistehenden Einfamilienhäusern ist ein Zuschlag auf den entsprechenden Wert der Mietwerttabelle von bis zu 10 %, bei vermieteten Doppelhaushälften / Reihenendhäusern ein Zuschlag von bis zu 5 % möglich.“ (gelesen 05.12.2026)",
+  "vorlage": "kreis-recklinghausen-ostvest"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1965,
+     "label": "1949–1965"
+    },
+    {
+     "von": 1966,
+     "bis": 1979,
+     "label": "1966–1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1999,
+     "label": "1980–1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2014,
+     "label": "2000–2014"
+    },
+    {
+     "von": 2015,
+     "bis": null,
+     "label": "ab 2015"
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "standard",
+     "label": "durchschnittliche Ausstattung (Gruppen 1, 3, 4, 6–8)",
+     "standard": true,
+     "aliase": [
+      "normal",
+      "A"
+     ]
+    },
+    {
+     "schluessel": "modernisiert",
+     "label": "modernisiert (Gruppe 2 bis 1948, Gruppe 5 1949–1979)",
+     "aliase": [
+      "B"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "ausstattung": "standard",
+    "mittel": 5.21,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "ausstattung": "modernisiert",
+    "mittel": 5.76,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "ausstattung": "standard",
+    "mittel": 5.88,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "ausstattung": "modernisiert",
+    "mittel": 6.43,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "ausstattung": "standard",
+    "mittel": 6.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "ausstattung": "modernisiert",
+    "mittel": 6.43,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "ausstattung": "standard",
+    "mittel": 6.88,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "ausstattung": "standard",
+    "mittel": 8.32,
+    "seite": "6"
+   },
+   {
+    "baujahr": 5,
+    "ausstattung": "standard",
+    "mittel": 8.98,
+    "seite": "6"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh_freistehend",
+    "art": "pct",
+    "wert": 5,
+    "label": "freistehendes Einfamilienhaus (Mitte von bis zu 10 %)",
+    "beleg": "S. 4–5 Gebäudetyp (bis zu 10 %)"
+   },
+   {
+    "merkmal": "haus_dhh_reh",
+    "art": "pct",
+    "wert": 2.5,
+    "label": "Doppelhaushälfte / Reihenendhaus (Mitte von bis zu 5 %)",
+    "beleg": "S. 4–5 Gebäudetyp (bis zu 5 %)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1972,
+    "wfl": 70
+   },
+   "erwartet": {
+    "mittel": 6.1
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe 4, 1966–1979"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1955,
+    "wfl": 70,
+    "ausstattung": "modernisiert"
+   },
+   "erwartet": {
+    "mittel": 6.43
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe 5, modernisiert 1949–1979"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2018,
+    "wfl": 90
+   },
+   "erwartet": {
+    "mittel": 8.98
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Gruppe 8, ab 2015"
+  }
+ ]
+}

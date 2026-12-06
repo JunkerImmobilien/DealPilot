@@ -1,0 +1,412 @@
+{
+ "ags": "05154012",
+ "gemeinde": "Geldern",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": {
+   "efh": "haus_efh_freistehend",
+   "dhh": "haus_efh",
+   "rh": "haus_efh"
+  },
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "hinweis": "Mitte der Spanne des Mietspiegels",
+  "beleg": "PDF-S. 4 Abschnitt E Zuschläge 1. Einfamilienhäuser 10–15 %, 2. Freistehende Einfamilienhäuser 15–25 %, geprüft am Seitenbild 05.12.2026",
+  "gilt_fuer_herkunft": "wortlaut",
+  "vorlage": "kreis-kleve"
+ },
+ "art": "einfach",
+ "stand": "2025-08-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.geldern.de/system/files/2026-02/mietspiegel_1.pdf",
+  "dokument": "Mietspiegel — Richtlinien für die Miete des nicht preisgebundenen Wohnraumes im Bereich der Stadt Geldern, Stand: 01.08.2025; Herausgeber Stadt Geldern (Bereich Stadtentwicklung und Stadtplanung) in Zusammenarbeit mit dem Gutachterausschuss für Grundstückswerte im Kreis Kleve und Haus und Grund An der Niers e.V., nach Meinungsaustausch mit Eck & Company Immobilien GmbH und GWS Wohnungsgesellschaft e.G.",
+  "seite": "PDF-S. 6 (Tabelle Richtwerte), PDF-S. 4–5 (Abschnitt E Zu- und Abschläge), PDF-S. 2 (A.1 ab 35 m², Wohnungen und Häuser)",
+  "lizenz": "keine Nutzungsbedingungen, kein Rechtevorbehalt und kein Speicherverbot im Dokument; Herausgeberin Stadt Geldern",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (NW1). Kreis-Kleve-Vorlage wie Kleve und Kevelaer. Einfacher Mietspiegel laut Dokumentation nach § 4 MsV (https://www.geldern.de/system/files/2026-02/mietspiegel_dokumentation.pdf: Richtwerte aus Angebotsmieten März 2019 bis Juli 2025 des Gutachterausschusses Kreis Kleve, festgelegt am 09.07.2025). Tabelle führt je Feld nur einen Richtwert R (normale Wohnlage) → nur mittel. Gilt ab 35 m² (A.1). Gute Wohnlage Zuschlag 5 % (Gruppe I) bzw. 3 % (ab Gruppe II); einfache Wohnlage ohne festen Betrag → kein Wert. EFH-Zuschläge als Mitte der Spanne; übrige Spannen-Zuschläge nicht abgebildet. Zuschläge in Gruppe I–IV dürfen keine höhere Miete als Gruppe V ergeben (nicht geprüft).",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1989,
+     "label": "Gruppe I: bis 31.12.1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1999,
+     "label": "Gruppe II: 1990–1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2009,
+     "label": "Gruppe III: 2000–2009"
+    },
+    {
+     "von": 2010,
+     "bis": 2019,
+     "label": "Gruppe IV: 2010–2019"
+    },
+    {
+     "von": 2020,
+     "bis": null,
+     "label": "Gruppe V: ab 2020"
+    }
+   ],
+   "wfl": [
+    {
+     "von": 35,
+     "bis": 55,
+     "label": "A. Wohnungen bis 55 m² (ab 35 m²)"
+    },
+    {
+     "von": 55,
+     "bis": 75,
+     "von_inkl": false,
+     "label": "B. Wohnungen bis 75 m²"
+    },
+    {
+     "von": 75,
+     "bis": 95,
+     "von_inkl": false,
+     "label": "C. Wohnungen bis 95 m²"
+    },
+    {
+     "von": 95,
+     "bis": null,
+     "von_inkl": false,
+     "label": "D. Wohnungen über 95 m²"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "normal",
+     "label": "normale Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittel",
+      "mittlere Wohnlage",
+      "normale Wohnlage"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage (Zuschlag)",
+     "aliase": [
+      "gute Wohnlage"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "mittel": 6.35,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "mittel": 7.25,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "mittel": 8.25,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "mittel": 9.2,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "mittel": 10.2,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "mittel": 6.15,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "mittel": 6.7,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "mittel": 7.65,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "mittel": 8.65,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "mittel": 9.5,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "mittel": 5.9,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "mittel": 6.6,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "mittel": 7.45,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "mittel": 8.45,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "mittel": 9.2,
+    "seite": "6"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "mittel": 5.7,
+    "seite": "6"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "mittel": 6.05,
+    "seite": "6"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "mittel": 7.35,
+    "seite": "6"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "mittel": 7.8,
+    "seite": "6"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "mittel": 9,
+    "seite": "6"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "haus_efh_freistehend",
+    "art": "pct",
+    "wert": 20,
+    "label": "freistehendes Einfamilienhaus (Mitte der Spanne 15 bis 25 %)",
+    "beleg": "PDF-S. 4 Abschnitt E Zuschläge 1. Einfamilienhäuser 10–15 %, 2. Freistehende Einfamilienhäuser 15–25 %, geprüft am Seitenbild 05.12.2026"
+   },
+   {
+    "merkmal": "haus_efh",
+    "art": "pct",
+    "wert": 12.5,
+    "label": "Einfamilienhaus, nicht freistehend (Mitte der Spanne 10 bis 15 %)",
+    "beleg": "PDF-S. 4 Abschnitt E Zuschläge 1. Einfamilienhäuser 10–15 %, 2. Freistehende Einfamilienhäuser 15–25 %, geprüft am Seitenbild 05.12.2026"
+   },
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 5,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "gute Wohnlage in Gruppe I",
+    "bedingung": {
+     "baujahr_bis": 1989
+    }
+   },
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 3,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "gute Wohnlage ab Gruppe II",
+    "bedingung": {
+     "baujahr_von": 1990
+    }
+   },
+   {
+    "merkmal": "passivhaus",
+    "art": "pct",
+    "wert": 10,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "Passivhaus (Gruppen IV und V)",
+    "bedingung": {
+     "baujahr_von": 2010
+    }
+   },
+   {
+    "merkmal": "waermepumpe",
+    "art": "pct",
+    "wert": 5,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "Wärmepumpe (Gruppen I bis IV)",
+    "bedingung": {
+     "baujahr_bis": 2019
+    }
+   },
+   {
+    "merkmal": "etagenheizung",
+    "art": "pct",
+    "wert": 5,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "Etagenheizung"
+   },
+   {
+    "merkmal": "separate_wasserzaehler",
+    "art": "pct",
+    "wert": 3,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "separate Wasserzähler (Gruppe I)",
+    "bedingung": {
+     "baujahr_bis": 1989
+    }
+   },
+   {
+    "merkmal": "fassadendaemmung",
+    "art": "pct",
+    "wert": 10,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "Fassadendämmung (Gruppe I)",
+    "bedingung": {
+     "baujahr_bis": 1989
+    }
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "art": "pct",
+    "wert": -6,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlende Fenster mit Isolierverglasung"
+   },
+   {
+    "merkmal": "ohne_zentralheizung",
+    "art": "pct",
+    "wert": -6,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlende Zentralheizung"
+   },
+   {
+    "merkmal": "ohne_warmwasser",
+    "art": "pct",
+    "wert": -6,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlende Warmwasserversorgung"
+   },
+   {
+    "merkmal": "ohne_bad_wc",
+    "art": "pct",
+    "wert": -10,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "kein Bad und WC in der Wohnung"
+   },
+   {
+    "merkmal": "ohne_dachdaemmung",
+    "art": "pct",
+    "wert": -6,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlende Dachflächen- oder Speicherdämmung"
+   },
+   {
+    "merkmal": "ohne_kellerdaemmung",
+    "art": "pct",
+    "wert": -2,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlende Kellerdämmung"
+   },
+   {
+    "merkmal": "fehlender_abstellraum",
+    "art": "pct",
+    "wert": -5,
+    "beleg": "PDF-S. 4–5 Abschnitt E (am Seitenbild geprüft)",
+    "label": "fehlender Abstellraum"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "mittel": 6.15
+   },
+   "seite": "6",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2021,
+    "wfl": 100
+   },
+   "erwartet": {
+    "mittel": 9
+   },
+   "seite": "6",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1980,
+    "wfl": 50,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "mittel": 6.67
+   },
+   "seite": "4, 6",
+   "art": "tabellenzelle",
+   "anmerkung": "6,35 + 5 % gute Wohnlage Gruppe I = 6,6675"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 30
+   },
+   "erwartet": null,
+   "seite": "2",
+   "art": "tabellenzelle"
+  }
+ ]
+}

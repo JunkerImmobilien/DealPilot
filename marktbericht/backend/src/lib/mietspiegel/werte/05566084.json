@@ -1,0 +1,375 @@
+{
+ "ags": "05566084",
+ "gemeinde": "Steinfurt",
+ "art": "einfach",
+ "stand": "2023-12-01",
+ "erhebungsstichtag": "2023-12-01",
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://formulare.kaaw.de/findform?shortname=kstst_0000000000039&formtecid=2&areashortname=Kreisstadt_Steinfurt",
+  "dokument": "Mietspiegel gemäß § 558c Abs. 1 BGB für nicht preisgebundenen Wohnraum in der Stadt Steinfurt, Stichtag 01.12.2023 (Erläuterungen, 11 Seiten: https://formulare.kaaw.de/findform?shortname=kstst_0000000000093&formtecid=2&areashortname=Kreisstadt_Steinfurt) und Mietwerttabelle (1 Seite, Bild), beide verlinkt auf https://www.steinfurt.de/Buerger/Planen-Bauen-Wohnen/Mietspiegel-Mietwertrechner.htm (Fachdienst Stadtplanung & Bauordnung)",
+  "seite": "Mietwerttabelle (1 Seite); Erläuterungen S. 3 (einfacher Mietspiegel), S. 4–5 (Geltung, Häuser), S. 7 (Umrechnungskoeffizienten), S. 8–11 (fiktives Baujahr, Beispiel)",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot in Erläuterungen (11 Seiten) und Mietwerttabelle, Herausgeberin Stadt Steinfurt (Fachdienst Stadtplanung & Bauordnung), geprüft am 2026-12-05",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 6, Nachsuche). Die Mietwerttabelle ist ein Bild ohne Textschicht: am Seitenbild abgelesen, Mittelwert und Spanne je Feld stehen im Dokument. Gegenprobe: Beispiel der Erläuterungen S. 10–11 (fiktives Baujahr 2001–2010, 67,8 m², Burgsteinfurt) 7,00 €/m² (6,35–7,70) = Tabellenfeld. Regression (Konstante 6,26 €/m², UK fiktives Baujahr × Wohnfläche × Ortsteil, S. 7), Ergebnis als Tabelle Ortsteil × Wohnfläche × fiktive Baujahresgruppe. Das „Baujahr“ ist das FIKTIVE Baujahr (Rückgruppierung nach Modernisierungspunkten S. 8–10, nie vor dem echten Baujahr); DealPilot rechnet die Umrechnung nicht selbst, das übergebene Baujahr gilt als Baujahresgruppe. Geltung: Wohnungen in Mehrfamilienhäusern sowie Wohn- und Geschäftshäusern, Baujahr nach 1948, Wohnfläche 30 bis 120 m² (S. 5), außerhalb kein Wert. Gruppe „Vor 2000“ als 1949–2000 abgebildet (Grenzjahr 2000 im Dokument nicht eindeutig: „Vor 2000“ und „2001 bis 2010“). Lage = Ortsteil (Borghorst, Burgsteinfurt), ohne Ortsteil gilt Borghorst (Bezugsklasse, Faktor 1,00) als Standard (Marcel 06.12.2026: „alles ja“). Ausstattung (Einbauküche, Balkon, Bodenbeläge) nur innerhalb der Spanne (S. 8), nicht abgebildet. Stellplätze gesondert (S. 6), nicht übernommen. Art „einfach“ aus dem Wortlaut S. 3 („Der vorliegende einfache Mietspiegel … wurde nach wissenschaftlichen Grundsätzen erstellt“). Keine Gültigkeit genannt; die Stadtseite führt ihn als „aktuell“.",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "hinweis": "Ein- und Zweifamilienhäuser, Reihenhäuser und Doppelhaushälften fehlen nur mangels Daten in der Erhebung",
+  "beleg": "Erläuterungen S. 5: „Angaben zu vermieteten Ein- und Zweifamilienhäusern, Reihenhäusern und Doppelhaushälften konnten aufgrund einer unzureichenden Datengrundlage nicht berücksichtigt werden.“"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": 1949,
+     "bis": 2000,
+     "label": "vor 2000 (nach 1948)"
+    },
+    {
+     "von": 2001,
+     "bis": 2010,
+     "label": "2001 bis 2010"
+    },
+    {
+     "von": 2011,
+     "bis": 2020,
+     "label": "2011 bis 2020"
+    },
+    {
+     "von": 2021,
+     "bis": null,
+     "label": "nach 2020"
+    }
+   ],
+   "wfl": [
+    {
+     "von": 30,
+     "bis": 60,
+     "label": "30 bis 60 m²"
+    },
+    {
+     "von": 60,
+     "von_inkl": false,
+     "bis": 90,
+     "label": "61 bis 90 m²"
+    },
+    {
+     "von": 90,
+     "von_inkl": false,
+     "bis": 120,
+     "label": "91 bis 120 m²"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "borghorst",
+     "label": "Ortsteil Borghorst",
+     "standard": true,
+     "aliase": [
+      "steinfurt-borghorst"
+     ]
+    },
+    {
+     "schluessel": "burgsteinfurt",
+     "label": "Ortsteil Burgsteinfurt",
+     "aliase": [
+      "steinfurt-burgsteinfurt"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "lage": "borghorst",
+    "unten": 6.35,
+    "mittel": 6.6,
+    "oben": 6.85,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "borghorst",
+    "unten": 7.1,
+    "mittel": 7.8,
+    "oben": 8.5,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "borghorst",
+    "unten": 9,
+    "mittel": 9.6,
+    "oben": 10.2,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "borghorst",
+    "unten": 10.5,
+    "mittel": 11.1,
+    "oben": 11.75,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "lage": "borghorst",
+    "unten": 6.2,
+    "mittel": 6.25,
+    "oben": 6.35,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "borghorst",
+    "unten": 6.85,
+    "mittel": 7.35,
+    "oben": 7.85,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "borghorst",
+    "unten": 8.75,
+    "mittel": 9.1,
+    "oben": 9.45,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "borghorst",
+    "unten": 10.2,
+    "mittel": 10.5,
+    "oben": 10.85,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "lage": "borghorst",
+    "unten": 5.65,
+    "mittel": 6,
+    "oben": 6.3,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "borghorst",
+    "unten": 6.25,
+    "mittel": 7.05,
+    "oben": 7.8,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "borghorst",
+    "unten": 7.95,
+    "mittel": 8.7,
+    "oben": 9.4,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "borghorst",
+    "unten": 9.3,
+    "mittel": 10.05,
+    "oben": 10.8,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "lage": "burgsteinfurt",
+    "unten": 5.9,
+    "mittel": 6.3,
+    "oben": 6.7,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "lage": "burgsteinfurt",
+    "unten": 6.55,
+    "mittel": 7.4,
+    "oben": 8.3,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "lage": "burgsteinfurt",
+    "unten": 8.35,
+    "mittel": 9.15,
+    "oben": 10,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "lage": "burgsteinfurt",
+    "unten": 9.75,
+    "mittel": 10.6,
+    "oben": 11.5,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "lage": "burgsteinfurt",
+    "unten": 5.75,
+    "mittel": 5.95,
+    "oben": 6.2,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "lage": "burgsteinfurt",
+    "unten": 6.35,
+    "mittel": 7,
+    "oben": 7.7,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "lage": "burgsteinfurt",
+    "unten": 8.1,
+    "mittel": 8.65,
+    "oben": 9.25,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "lage": "burgsteinfurt",
+    "unten": 9.45,
+    "mittel": 10.05,
+    "oben": 10.6,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "lage": "burgsteinfurt",
+    "unten": 5.2,
+    "mittel": 5.7,
+    "oben": 6.2,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "lage": "burgsteinfurt",
+    "unten": 5.8,
+    "mittel": 6.7,
+    "oben": 7.65,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "lage": "burgsteinfurt",
+    "unten": 7.4,
+    "mittel": 8.3,
+    "oben": 9.2,
+    "seite": "Mietwerttabelle"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "lage": "burgsteinfurt",
+    "unten": 8.65,
+    "mittel": 9.6,
+    "oben": 10.6,
+    "seite": "Mietwerttabelle"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 2005,
+    "wfl": 67.8,
+    "lage": "burgsteinfurt"
+   },
+   "erwartet": {
+    "unten": 6.35,
+    "mittel": 7,
+    "oben": 7.7
+   },
+   "seite": "10–11",
+   "art": "anwendungsbeispiel",
+   "anmerkung": "Beispiel: Baujahr 1985, nach Modernisierung fiktiv 2001–2010"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 70,
+    "lage": "borghorst"
+   },
+   "erwartet": {
+    "unten": 6.2,
+    "mittel": 6.25,
+    "oben": 6.35
+   },
+   "seite": "Mietwerttabelle",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1970,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "Mietwerttabelle",
+   "art": "tabellenzelle",
+   "anmerkung": "ohne Ortsteil kein Wert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 70,
+    "lage": "borghorst"
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahr vor 1949 nicht erfasst"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 130,
+    "lage": "borghorst"
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "über 120 m² nicht erfasst"
+  }
+ ]
+}

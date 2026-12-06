@@ -395,7 +395,11 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     const fam = datei.familien || {}, falsch = [];
     for (const ht of ['efh', 'dhh', 'rh']) { const b = datei.bauform[ht], v = Object.values(fam[ht] || {});
       if (!b || b.herkunft !== 'bauform' || v.length !== b.n || Math.abs(medL(v) - b.pct) > 0.051) falsch.push(ht + ' ' + (b && b.pct) + ' gegen ' + (v.length ? Math.round(medL(v) * 10) / 10 : '-') + ' (n ' + v.length + ')'); }
-    if (!falsch.length && datei.bauform.zfh && datei.bauform.zfh.pct === datei.bauform.efh.pct) ok('L Hauszuschlag je Familie nachgerechnet (Median stimmt, n stimmt, ZFH wie EFH)'); else fehl('L Hauszuschlag passt nicht zu den Familienwerten: ' + falsch.join(', '));
+    /* Runde 5 · 05.12.2026: ZFH hat seit der Ernte Runde 5 zehn Familien mit eigenem Wert (Mindestzahl MIN_N der Ableitung),
+       dann gilt der eigene Median (herkunft bauform), sonst weiter „wie EFH“ */
+    const z = datei.bauform.zfh, zv = Object.values(fam.zfh || {});
+    const zfhOk = z && ((z.herkunft === 'wie_efh' && z.pct === datei.bauform.efh.pct) || (z.herkunft === 'bauform' && z.n >= 10 && zv.length === z.n && Math.abs(medL(zv) - z.pct) <= 0.051));
+    if (!falsch.length && zfhOk) ok('L Hauszuschlag je Familie nachgerechnet (Median stimmt, n stimmt, ZFH ' + (z.herkunft === 'bauform' ? 'eigener Wert ' + z.pct + ' %, n ' + z.n : 'wie EFH') + ')'); else fehl('L Hauszuschlag passt nicht zu den Familienwerten: ' + falsch.join(', ') + (zfhOk ? '' : ' ZFH ' + JSON.stringify(z)));
     const WL = WM.werteLaden(), frei = [...WL.jeAgs.values()].filter((w) => w.freigabe !== 'gesperrt' && w.haus && ['zuschlag', 'oberer_spannenwert'].includes(w.haus.regel)).map((w) => HZ.familieDatei(w));   /* MS4 · Vorlage = eine Familie */
     const nurGesperrt = Object.keys(fam.efh || {}).filter((F) => frei.indexOf(F) < 0);
     if (!nurGesperrt.length) ok('L Hauszuschlag nur aus freien Mietspiegeln (keine Familie nur aus gesperrten Dateien)'); else fehl('L Hauszuschlag enthält gesperrte Familien: ' + nurGesperrt.join(', ')); }

@@ -1,0 +1,454 @@
+{
+ "ags": "05954028",
+ "gemeinde": "Sprockhövel",
+ "haus": {
+  "regel": "gilt",
+  "gilt_fuer": [
+   "efh",
+   "dhh",
+   "rh"
+  ],
+  "hinweis": "Der Mietspiegel nennt das Einfamilienhaus als Zuschlag ohne festen Betrag („undefinierte Zu- und Abschläge“); gerechnet wie eine Wohnung gleicher Größe, ein Zuschlag ist möglich.",
+  "beleg": "S. 2 Kasten „undefinierte Zu- und Abschläge“: „Zuschläge Einfamilienhaus, möbliertes Appartement …“ (am Seitenbild geprüft 05.12.2026)",
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Das Dokument sagt nur „Einfamilienhaus“ ohne „freistehend“; nach § 181 Abs. 2 BewG umfasst das auch Doppelhaushälfte und Reihenhaus, Zweifamilienhaus ist nicht genannt."
+ },
+ "art": "einfach",
+ "stand": "2023-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2023-01-01",
+ "gueltig_bis": "2025-12-31",
+ "quelle": {
+  "url": "https://www.sprockhoevel.de/familien-und-soziales/wohnungswesen/mietspiegel-2023.pdf?cid=2ca",
+  "dokument": "Mietspiegel Sprockhövel, gültig vom 1.1.2023 bis 31.12.2025; Herausgeber Stadt Sprockhövel (Fachbereich Bauen und Wohnen), Haus-, Grund- und Wohnungseigentümerverein Sprockhövel e. V., Haus- und Grundbesitzerverein Haßlinghausen e. V., Mieterverein Sprockhövel und Umgegend e. V.",
+  "seite": "S. 2 Abschnitt 8 (Tabelle, Zu- und Abschläge), S. 1 Abschnitte 1–7",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (2 Seiten vollständig gelesen, geprüft am 05.12.2026); erstgenannte Herausgeberin Stadt Sprockhövel",
+  "abgerufen": "2026-12-05"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 05.12.2026 (Runde 6). Einfacher Mietspiegel laut S. 1 Abschnitt 1 („Es handelt sich um einen sogenannten einfachen Mietspiegel.“), Herausgeber Stadt mit Vermieter- und Mieterverein. Gültigkeit am 31.12.2025 abgelaufen, eine Fortschreibung ist angekündigt („wird anschließend von den Herausgebern erneuert oder fortgeschrieben“), aber am 05.12.2026 nicht veröffentlicht. Textschicht hat die Tabellenspalten verschoben: alle Zahlen am Seitenbild abgelesen (Mittelwert „qm-Miete“ und Spanne von–bis). Größenklassen: bis 60 m², 60 bis 100 m² (in den übrigen Baujahresgruppen „61 bis 100“), ab 101 m²; die dritte Zeile der Gruppe „bis 1948“ trägt im Dokument die Beschriftung „100 qm“ und steht an der Stelle von „ab 101 qm“ (Druckfehler, wie „ab 101“ abgebildet). Keine Wohnlage (S. 1 Abschnitt 7: kein signifikanter Einfluss). Standardwohnung S. 1 Abschnitt 5. Zuschläge mit Baujahresbedingung laut Tabelle; Modernisierungszuschlag nur für vor 1984 erbaute, ab 1984 modernisierte Wohnungen (S. 1 Abschnitt 6). Undefinierte Zu- und Abschläge (möbliertes Appartement, Küche, kein Keller, unmodernes Bad, Souterrain) ohne Betrag nicht abgebildet.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1970,
+     "label": "1949 bis 1970"
+    },
+    {
+     "von": 1971,
+     "bis": 1983,
+     "label": "1971 bis 1983"
+    },
+    {
+     "von": 1984,
+     "bis": 1995,
+     "label": "1984 bis 1995"
+    },
+    {
+     "von": 1996,
+     "bis": 2001,
+     "label": "1996 bis 2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2014,
+     "label": "2002 bis 2014"
+    },
+    {
+     "von": 2015,
+     "bis": null,
+     "label": "ab 2015"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 60,
+     "label": "bis 60 m²"
+    },
+    {
+     "von": 60,
+     "von_inkl": false,
+     "bis": 100,
+     "label": "61 bis 100 m²"
+    },
+    {
+     "von": 100,
+     "von_inkl": false,
+     "bis": null,
+     "label": "ab 101 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 4.65,
+    "mittel": 5.25,
+    "oben": 5.85,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 4.45,
+    "mittel": 5.05,
+    "oben": 5.65,
+    "seite": "2"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 4.2,
+    "mittel": 4.8,
+    "oben": 5.4,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "unten": 4.7,
+    "mittel": 5.3,
+    "oben": 5.9,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "unten": 4.6,
+    "mittel": 5.2,
+    "oben": 5.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "unten": 4.3,
+    "mittel": 4.9,
+    "oben": 5.5,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "unten": 5.3,
+    "mittel": 5.9,
+    "oben": 6.5,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "unten": 5.05,
+    "mittel": 5.65,
+    "oben": 6.25,
+    "seite": "2"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "unten": 4.8,
+    "mittel": 5.4,
+    "oben": 6,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "unten": 6.1,
+    "mittel": 6.7,
+    "oben": 7.3,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "unten": 6,
+    "mittel": 6.6,
+    "oben": 7.2,
+    "seite": "2"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "unten": 5.6,
+    "mittel": 6.2,
+    "oben": 6.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 7.1,
+    "mittel": 7.7,
+    "oben": 8.3,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 6.95,
+    "mittel": 7.55,
+    "oben": 8.15,
+    "seite": "2"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 6.6,
+    "mittel": 7.2,
+    "oben": 7.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "unten": 7.5,
+    "mittel": 8.2,
+    "oben": 8.9,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "unten": 7.4,
+    "mittel": 8.1,
+    "oben": 8.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "unten": 7,
+    "mittel": 7.7,
+    "oben": 8.4,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "unten": 8.4,
+    "mittel": 9.1,
+    "oben": 9.8,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "unten": 8.3,
+    "mittel": 9,
+    "oben": 9.7,
+    "seite": "2"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "unten": 7.9,
+    "mittel": 8.6,
+    "oben": 9.3,
+    "seite": "2"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "energieoptimierte_heizung",
+    "art": "eur_qm",
+    "wert": 0.3,
+    "label": "energieoptimierte Heizung (anrechenbar bis Baujahr 1983)",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)",
+    "bedingung": {
+     "baujahr_bis": 1983
+    }
+   },
+   {
+    "merkmal": "energieausweis_unter_150",
+    "art": "eur_qm",
+    "wert": 0.25,
+    "label": "Energiepass unter 150 kWh/qm (anrechenbar bis Baujahr 2001)",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)",
+    "bedingung": {
+     "baujahr_bis": 2001
+    }
+   },
+   {
+    "merkmal": "waermeschutzverglasung",
+    "art": "eur_qm",
+    "wert": 0.25,
+    "label": "Wärmeschutzverglaste Fenster (anrechenbar bis Baujahr 2001)",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)",
+    "bedingung": {
+     "baujahr_bis": 2001
+    }
+   },
+   {
+    "merkmal": "balkon",
+    "art": "eur_qm",
+    "wert": 0.4,
+    "label": "Balkon / Terrasse",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "hochwertiger_boden",
+    "art": "eur_qm",
+    "wert": 0.3,
+    "label": "hochwertige Fußböden",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "gaeste_wc",
+    "art": "eur_qm",
+    "wert": 0.35,
+    "label": "Gäste-WC",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "neues_bad",
+    "art": "eur_qm",
+    "wert": 0.25,
+    "label": "neues Bad / WC",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "barrierearm",
+    "art": "eur_qm",
+    "wert": 0.2,
+    "label": "Barrierefreiheit / -armut",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "modernisierung",
+    "art": "eur_qm",
+    "wert": 0.3,
+    "label": "Modernisierung (vor 1984 erbaut, ab 1984 mit mind. 3 von 5 Maßnahmen modernisiert, S. 1 Abschnitt 6)",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)",
+    "bedingung": {
+     "baujahr_bis": 1983
+    }
+   },
+   {
+    "merkmal": "photovoltaik",
+    "art": "eur_qm",
+    "wert": 0.2,
+    "label": "Photovoltaik-Anlage",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "waermepumpe",
+    "art": "eur_qm",
+    "wert": 0.5,
+    "label": "Wärmepumpe",
+    "beleg": "S. 2 Abschnitt 8 Zuschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "unzureichende_elektroinstallation",
+    "art": "eur_qm",
+    "wert": -0.4,
+    "label": "unzureichende Elektroinstallation",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "einfachste_fussboeden",
+    "art": "eur_qm",
+    "wert": -0.35,
+    "label": "einfachste Fußböden",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "ohne_isolierverglasung",
+    "art": "eur_qm",
+    "wert": -0.55,
+    "label": "keine isolierverglasten Fenster",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "einziges_wc_ausserhalb_der_wohnung",
+    "art": "eur_qm",
+    "wert": -0.5,
+    "label": "Bad/WC außerhalb der Wohnung",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "fehlende_beheizung",
+    "art": "eur_qm",
+    "wert": -1.2,
+    "label": "keine Heizung",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   },
+   {
+    "merkmal": "gefangener_raum",
+    "art": "eur_qm",
+    "wert": -0.1,
+    "label": "gefangene Räume",
+    "beleg": "S. 2 Abschnitt 8 Abschläge pro qm (am Seitenbild geprüft)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 75
+   },
+   "erwartet": {
+    "unten": 4.6,
+    "mittel": 5.2,
+    "oben": 5.8
+   },
+   "seite": "2",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2016,
+    "wfl": 120
+   },
+   "erwartet": {
+    "unten": 7.9,
+    "mittel": 8.6,
+    "oben": 9.3
+   },
+   "seite": "2",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1990,
+    "wfl": 50,
+    "merkmale": {
+     "balkon": true
+    }
+   },
+   "erwartet": {
+    "unten": 6.5,
+    "mittel": 7.1,
+    "oben": 7.7
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "6,70 (6,10–7,30) + 0,40 Balkon"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1990,
+    "wfl": 60.5
+   },
+   "erwartet": {
+    "unten": 6,
+    "mittel": 6.6,
+    "oben": 7.2
+   },
+   "seite": "2",
+   "art": "tabellenzelle",
+   "anmerkung": "über 60 m² → Klasse 61 bis 100"
+  }
+ ]
+}
