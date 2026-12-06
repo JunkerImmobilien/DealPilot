@@ -1198,6 +1198,7 @@
       var ist = zahl(e.ist) || 0, soll = zahl(e.soll) || 0, leer = e.status === 'leer', wfl = zahl(e.wfl) || 0;
       var zq = zahl(e.ziel_qm) || 0, zielM = zq > 0 && wfl > 0 ? zq * wfl : 0;
       var heute = leer ? 0 : ist, plan = soll > 0 ? soll : heute;
+      if (zielM > 0 && zielM < heute) zielM = heute;   /* v6210 · Zielmiete nie unter der heutigen Miete, auch die eigene */
       sH += heute * 12; sP += plan * 12; sZ += Math.max(plan, zielM) * 12;
       var tdY = zeigeY.map(function (y) {
         var v = jWert(y, i); sum[y] += (v != null ? v : heute) * 12;
