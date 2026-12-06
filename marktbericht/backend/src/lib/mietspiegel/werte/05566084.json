@@ -344,10 +344,14 @@
     "baujahr": 1970,
     "wfl": 70
    },
-   "erwartet": null,
+   "erwartet": {
+    "unten": 6.2,
+    "mittel": 6.25,
+    "oben": 6.35
+   },
    "seite": "Mietwerttabelle",
    "art": "tabellenzelle",
-   "anmerkung": "ohne Ortsteil kein Wert"
+   "anmerkung": "ohne Ortsteil gilt Borghorst als Standard (Marcel 06.12.2026)"
   },
   {
    "eingabe": {
