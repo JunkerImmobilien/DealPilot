@@ -1,6 +1,7 @@
 /* mcp-apps.js — v5860 · DealPilot für Claude: Einstellungen › Konto › „Mit Claude verbunden“
  * v5930 · je Verbindung das Häkchen „Claude darf Inhalte meiner Belege und Unterlagen lesen“ (PATCH /mcp-zugaenge/:id),
  *         Vorgabe aus, Marcel 03.12.2026.
+ * chatgpt-1 · 06.12.2026: dieselbe Adresse auch für ChatGPT (Abschnitt „Mit ChatGPT verbinden“, Anleitung im Fenster).
  * Zeigt die Connector-Adresse (https://<app>/mcp) mit den drei Schritten für claude.ai und die verbundenen Apps
  * (/api/v1/mcp-zugaenge) mit „Trennen“. Vorschau-Funktion 'mcp': ohne Freigabe erscheint nichts
  * (DpVorschau.frei('mcp'), Backend sperrt zusätzlich mit 403). Hängt sich wie apikeys.js an showSettings. */
@@ -17,6 +18,8 @@
     return window.Auth.apiCall('/mcp-zugaenge' + (pfad || ''), opts || {});
   }
   function adresse() { return location.origin + '/mcp'; }
+  /* chatgpt-1 · Anbieter einer Verbindung am gespeicherten Namen (Backend setzt bei ChatGPT „ChatGPT“ davor, mcpZugang.zugangsName) */
+  function anbieterVon(n) { n = String(n || ''); return /alexa/i.test(n) ? 'Alexa' : (/chatgpt|openai/i.test(n) ? 'ChatGPT' : 'Claude'); }
 
   function mount() {
     var frei = window.DpVorschau && window.DpVorschau.frei ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
@@ -44,6 +47,12 @@
       + '<button type="button" class="btn btn-ghost" id="dp-mcp-kopie" style="white-space:nowrap">Kopieren</button></div>'
       + '<div style="margin:0 0 10px"><button type="button" class="btn btn-ghost" id="dp-mcp-anleitung">Anleitung Schritt für Schritt</button></div>'
       + '<div id="dp-mcp-liste" style="font-size:13px;color:var(--muted)">Lade …</div></div>'
+      /* chatgpt-1 · Marcel 06.12.2026: derselbe Connector auch für ChatGPT (eine Adresse, ein Server) */
+      + '<div class="f" id="dp-mcp-chatgpt" style="margin-top:14px"><label>Mit ChatGPT verbinden</label>'
+      + '<div style="font-size:13px;line-height:1.55;color:var(--muted)">Dieselbe Adresse funktioniert auch in ChatGPT im Browser. Dort unter '
+      + 'Plugins das Plus wählen, dann „Add custom MCP server“, Adresse eintragen, Anmeldung OAuth, verbinden und hier zustimmen. '
+      + 'Je nach ChatGPT-Tarif kann ChatGPT nur lesen oder auch anlegen und ändern.</div>'
+      + '<div style="margin:8px 0 0"><button type="button" class="btn btn-ghost" id="dp-mcp-anleitung-gpt">Anleitung für ChatGPT</button></div></div>'
       /* v6010 · Hub-Assistent (Siri, Telegram, WhatsApp im Makler-Hub) nutzt DealPilot-Werkzeuge: eigener Schalter für Unterlagen-Inhalte, Vorgabe aus */
       + '<div class="f" id="dp-hubassist" style="margin-top:14px"><label>Hub-Assistent</label>'
       + '<div style="font-size:13px;line-height:1.55;color:var(--muted)">Ist dein Konto mit dem Makler-Hub verknüpft, kann dessen Assistent DealPilot-Werkzeuge nutzen. '
@@ -55,6 +64,7 @@
       try { navigator.clipboard.writeText(adresse()); if (window.toast) window.toast('✓ Adresse kopiert'); } catch (e) {}
     });
     host.querySelector('#dp-mcp-anleitung').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung(); });   /* start-verbinden-1 */
+    host.querySelector('#dp-mcp-anleitung-gpt').addEventListener('click', function () { if (typeof window.closeSettings === 'function') window.closeSettings(); anleitung('chatgpt'); });   /* chatgpt-1 */
     liste(host);
     hubAssistent(host);
   }
@@ -85,7 +95,7 @@
           + 'verbunden seit ' + esc(datum(x.created_at)) + ', zuletzt ' + esc(datum(x.zuletzt_at)) + ', ' + esc(x.aufrufe || 0) + ' Aufrufe'
           + '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px;cursor:pointer;color:var(--text)">'
           + '<input type="checkbox" data-mcp-dok="' + esc(x.id) + '"' + (x.dokumente_lesen ? ' checked' : '') + ' style="margin-top:3px">'
-          + '<span>' + (/alexa/i.test(x.client_name || '') ? 'Alexa' : 'Claude') + ' darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.</span></label></div>'
+          + '<span>' + anbieterVon(x.client_name) + ' darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.</span></label></div>'
           + '<button type="button" class="btn btn-ghost" data-mcp-trennen="' + esc(x.id) + '">Trennen</button></div>';
       }).join('');
       Array.prototype.forEach.call(box.querySelectorAll('[data-mcp-dok]'), function (c) {
@@ -102,7 +112,7 @@
     c.disabled = true;
     api('/' + encodeURIComponent(c.getAttribute('data-mcp-dok')), { method: 'PATCH', body: { dokumente_lesen: an } }).then(function (r) {
       c.disabled = false; c.checked = !!(r && r.dokumente_lesen);
-      if (window.toast) window.toast(c.checked ? '✓ Claude darf Inhalte deiner Belege und Unterlagen lesen' : '✓ Inhalte deiner Belege und Unterlagen bleiben bei DealPilot');
+      if (window.toast) window.toast(c.checked ? '✓ Diese Verbindung darf Inhalte deiner Belege und Unterlagen lesen' : '✓ Inhalte deiner Belege und Unterlagen bleiben bei DealPilot');
     }).catch(function (e) {
       c.disabled = false; c.checked = !an;
       if (window.toast) window.toast('⚠ ' + (e && e.message || e));
@@ -224,7 +234,26 @@
       + '<button type="button" class="dpcv-link" data-pakete>Pakete ansehen</button></div>';
   }
 
-  function anleitung() {
+  /* chatgpt-1 · Marcel 06.12.2026 („können wir das auch mit OpenAI bzw. ChatGPT machen? … dann setz es um“). Schritte nach
+     help.openai.com „Developer mode and MCP apps in ChatGPT“ (Stand 06.12.2026): nur im Browser, Plugins › Plus › „Add custom MCP
+     server“, Pro nur lesen, Business und Enterprise/Edu auch schreiben (dort legen Admins und Inhaber an). Dateien/MCP/ANLEITUNG-CHATGPT.md */
+  function gptSchritte(offen) {
+    return '<details id="dpcv-gpt" class="dpcv-gpt"' + (offen ? ' open' : '') + ' style="margin-top:6px">'
+      + '<summary class="dpcv-h" style="cursor:pointer;list-style:revert">So verbindest du ChatGPT</summary>'
+      + '<ol class="dpcv-schritte" style="margin-top:8px">'
+      + '<li>Öffne <b>chatgpt.com</b> im Browser am Rechner. In der ChatGPT-App geht das Einrichten nicht.</li>'
+      + '<li>Geh links auf <b>Plugins</b>, klick auf das <b>Plus</b> und wähle <b>Add custom MCP server</b>. Fehlt der Eintrag, schalte unter Einstellungen › Apps › Erweiterte Einstellungen den <b>Developer Mode</b> ein und wähle dort <b>App erstellen</b>.</li>'
+      + '<li>Trag als Name <b>DealPilot</b> ein und als Server-Adresse:'
+      + '<div class="dpcv-adr"><code>' + esc(adresse()) + '</code><button type="button" class="dpcv-kopie" data-kopie>Adresse kopieren</button></div></li>'
+      + '<li>Wähle als Anmeldung <b>OAuth</b>, bestätige den Hinweis und leg das Plugin an. DealPilot öffnet sich mit der Frage, ob ChatGPT sich verbinden darf.</li>'
+      + '<li>Lies die Details, setz das Häkchen und klick auf <b>Zugriff erlauben</b>. Danach im Chat über das Plus <b>DealPilot</b> auswählen.</li>'
+      + '</ol>'
+      + '<div class="dpcv-box">In privaten Tarifen (Plus, Pro) lässt OpenAI eigene Connectoren meist nur lesen und rechnen. Anlegen und Ändern geht mit ChatGPT Business, Enterprise und Edu, dort richten Admins oder Inhaber den Connector ein. '
+      + 'Was ChatGPT abfragt, verarbeitet OpenAI nach den Bedingungen deines ChatGPT-Kontos. Namen und Kontaktdaten Dritter gehen auch hier nur als Platzhalter hinaus.</div>'
+      + '</details>';
+  }
+
+  function anleitung(ziel) {
     var frei = window.DpVorschau && window.DpVorschau.frei ? window.DpVorschau.frei('mcp') : Promise.resolve(false);
     return frei.then(function (ok) {
       if (!ok) return false;
@@ -240,7 +269,7 @@
       ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
         + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN</span>'
         + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
-        + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit Claude verbinden</h3>'
+        + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' verbinden</h3>'
         + '<p>Danach fragst du Claude in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. Claude rechnet mit denselben Rechenkernen wie die App.</p></div>'
         + '<div class="dpcv-body">'
         + '<div class="dpcv-stand" id="dpcv-stand"><span class="pkt"></span><span>Stand der Verbindung wird geladen …</span></div>'
@@ -254,6 +283,7 @@
         + '<li>Klick auf <b>Verbinden</b>. DealPilot öffnet sich mit der Frage, ob Claude sich verbinden darf. Bist du nicht angemeldet, meldest du dich dort an, danach geht es von allein weiter.</li>'
         + '<li>Lies die Details, setz das Häkchen und klick auf <b>Zugriff erlauben</b>. Du bist zurück in Claude, der Connector gilt dann auch in der Claude-App auf dem Handy.</li>'
         + '</ol>'
+        + gptSchritte(ziel === 'chatgpt')   /* chatgpt-1 */
         + '<div class="dpcv-h">Was Claude mit DealPilot kann</div>'
         + (pilot ? '<div id="dpcv-pilot"></div>' : (kann ? '<ul class="dpcv-kann">' + kann + '</ul>' : ''))
         + '<div class="dpcv-h">Datenschutz kurz</div>'
@@ -264,6 +294,7 @@
         + '<div class="dpcv-fuss"><span>Trennen geht jederzeit unter Einstellungen › Konto.</span><button type="button" class="dpcv-los" data-zu>Fertig</button></div>'
         + '</div>';
       document.body.appendChild(ov);
+      if (ziel === 'chatgpt') { try { var g = ov.querySelector('#dpcv-gpt'); if (g) setTimeout(function () { g.scrollIntoView({ block: 'start' }); }, 60); } catch (x) {} }
       if (pilot) {
         try {
           DpPilot.mount(ov.querySelector('#dpcv-pilot'), { nurRubrik: 'claude', kompakt: true, onSprung: function (z) { if (z && z.video == null && !z.url) zu(); } });
@@ -299,7 +330,7 @@
     });
   }
 
-  window.DpMcpApps = { mount: mount, anleitung: anleitung };
+  window.DpMcpApps = { mount: mount, anleitung: anleitung, anbieterVon: anbieterVon };
 
   /* v6010 · Rücksprung zur Zustimmungsseite nach der Anmeldung im selben Tab (frontend/mcp-verbinden.html, Merker
      dp_mcp_zurueck, 15 Minuten). Nur auf /mcp-verbinden.html dieser Herkunft, keine fremde Adresse. */

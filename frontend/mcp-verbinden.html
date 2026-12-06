@@ -179,7 +179,7 @@
 
   var anbieter = 'Claude';   /* v6010 */
   function laden() {
-    if (!anfrage) return meldung('Kein Anmeldevorgang', 'Diese Seite wird von Claude geöffnet, wenn du DealPilot dort verbindest. Bitte starte in Claude unter Einstellungen › Connectors erneut.', 'fehler');
+    if (!anfrage) return meldung('Kein Anmeldevorgang', 'Diese Seite öffnet sich, wenn du DealPilot in Claude oder ChatGPT verbindest. Bitte starte dort erneut, in Claude unter Einstellungen › Connectors, in ChatGPT unter Plugins.', 'fehler');   /* chatgpt-1 */
     if (!token()) return aufAnmeldungWarten();
     zeig('s-laden');
     api('/anfrage/' + encodeURIComponent(anfrage)).then(function (j) {

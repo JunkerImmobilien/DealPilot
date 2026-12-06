@@ -141,6 +141,14 @@ function _icons(b) {
   ];
 }
 
+/* chatgpt-1 · ChatGPT liest bei Ansichten 'openai/widgetDomain' (bzw. _meta.ui.domain) für „In App öffnen“ und Links. Nur der
+   openai/-Schlüssel, nicht ui.domain: Claude deutet ui.domain als eigene Sandbox-Herkunft. Claude übergeht openai/-Schlüssel. */
+function _widgetDomain(r, b) {
+  if (!r || !Array.isArray(r.contents) || !/^https:\/\//.test(String(b || ''))) return r;
+  r.contents.forEach((c) => { if (c && /profile=mcp-app/.test(String(c.mimeType || ''))) c._meta = Object.assign({}, c._meta || {}, { 'openai/widgetDomain': b }); });
+  return r;
+}
+
 function _textErgebnis(id, text, isError) {
   return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: text }], isError: !!isError } };
 }
@@ -181,13 +189,13 @@ async function bearbeiten(msg, z, b) {
     case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
-      if (vr) return { jsonrpc: '2.0', id: id, result: vr };
+      if (vr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(vr, b) };
       const tr = tagesplan.ressourceLesen(p.uri);   /* v6140 */
-      if (tr) return { jsonrpc: '2.0', id: id, result: tr };
+      if (tr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(tr, b) };
       const pr = postfach.ressourceLesen(p.uri);   /* v6160 */
-      if (pr) return { jsonrpc: '2.0', id: id, result: pr };
+      if (pr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(pr, b) };
       const ar = ansichtAlias(p.uri, b);   /* ansicht-fix · älterer Name einer Ansicht → aktuelle Fassung */
-      if (ar) return { jsonrpc: '2.0', id: id, result: ar };
+      if (ar) return { jsonrpc: '2.0', id: id, result: _widgetDomain(ar, b) };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
