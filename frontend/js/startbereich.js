@@ -411,8 +411,10 @@
     + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
     + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
     + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
+    + '.dpsv-zeile code{font:12px "JetBrains Mono",monospace;color:#2A2727;background:#F4EFE4;border-radius:6px;padding:1px 6px;word-break:break-all}'   /* v6280 */
+    + '.dpsv-knoepfe{flex:0 0 auto;display:flex;gap:6px}'
     + '.dpsv-satz{margin:0 0 12px;font-size:13px;line-height:1.5;color:#4A443B}'
-    + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}}';
+    + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}.dpsv-knoepfe{width:100%}.dpsv-knoepfe .dpsv-knopf{flex:1 1 0;width:auto}}';
   var VERB_IC = {
     claude: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
     hub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
@@ -421,6 +423,9 @@
     immometrica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
     chatgpt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     ki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>',
+    /* v6280 · ViVi-Connector und Skill */
+    vivimcp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 14h4M12 12v4"/></svg>',
+    skill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
     api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M16 6l3 3"/></svg>'
   };
   function verbZeile(id, titel, satz) {
@@ -454,6 +459,16 @@
       + verbZeile('ki', 'Eigener KI-Schlüssel', 'Pilot, Co-Pilot und Analysen über dein Konto bei OpenAI.')   /* v6250 · nur mit Vorschau ki_eigener_schluessel */
       + verbZeile('hub', 'Makler-Hub', 'Termine, Aufgaben und Mails, verknüpft mit deinem DealPilot-Konto.')
       + verbZeile('vivi', 'ViVi', 'Objektverwaltung: Objekte, Mieten und Darlehen abgleichen.')
+      /* v6280 · Marcel 06.12.2026: den Skill „ausdrücklich auch unter Verbindungen“. Adresse und Download kommen aus
+         mcp-apps.js (DpMcpApps.VIVI_MCP, DpMcpApps.skillZip), die Anleitung ist dieselbe wie dort. Nur mit Vorschau 'mcp'. */
+      + '<div class="dpsv-zeile" data-v="vivimcp" hidden><span class="ic" aria-hidden="true">' + VERB_IC.vivimcp + '</span>'
+      + '<span class="mitte"><b>ViVi in Claude/ChatGPT</b><small>Der eigene Connector von ViVi. Zusammen mit DealPilot prüft Claude Nebenkosten, Anlage V und Mieteingänge. Adresse: <code data-vivi-adr></code></small>'
+      + '<span class="dpsv-pille" data-pille>Wird geprüft …</span></span>'
+      + '<button type="button" class="dpsv-knopf leise" data-kopie-vivi>Adresse kopieren</button></div>'
+      + '<div class="dpsv-zeile" data-v="skill" hidden><span class="ic" aria-hidden="true">' + VERB_IC.skill + '</span>'
+      + '<span class="mitte"><b>Skill für Abrechnungen mit ViVi</b><small>Für Claude: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Jahresabschluss. In ChatGPT als Ablauf „Abrechnung mit ViVi“.</small></span>'
+      + '<span class="dpsv-knoepfe"><a class="dpsv-knopf" data-skill-zip download="dealpilot-vivi-skill.zip" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Herunterladen</a>'
+      + '<button type="button" class="dpsv-knopf leise" data-skill-anleitung>Anleitung</button></span></div>'
       + verbZeile('telegram', 'Telegram-Bot', 'Fragen und Quick-Checks unterwegs per Nachricht.')
       + verbZeile('immometrica', 'ImmoMetrica', 'Inserate aus Favoriten und Suchaufträgen übernehmen.')
       + verbZeile('api', 'API-Schlüssel', 'Eigene Anbindungen und Flow-Linien.')
@@ -521,12 +536,24 @@
       else if (imPaket) setze('hub', 'offen', 'Nicht verknüpft', 'Im Hub anmelden', { art: 'url', url: HUB_SEITE });
       else setze('hub', 'paket', 'Nicht in deinem Paket', 'Paket ansehen', paketZiel);
     }).catch(function () { setze('hub', 'offen', 'Stand nicht lesbar', 'Paket ansehen', paketZiel); });
+    /* v6280 · ViVi-Connector und Skill: sichtbar mit Vorschau 'mcp' und geladenem mcp-apps.js. Die Pille der Connector-Zeile
+       sagt, ob ViVi in DealPilot verbunden ist (dieselbe Antwort von /vivi/verbindung wie die ViVi-Zeile, kein zweiter Abruf). */
+    var vmz = ov.querySelector('[data-v="vivimcp"]'), skz = ov.querySelector('[data-v="skill"]');
+    function viviPille(t, ok) { var p = vmz && vmz.querySelector('[data-pille]'); if (p) { p.className = 'dpsv-pille' + (ok ? ' ok' : ''); p.textContent = t; } }
+    if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) {
+      var M = window.DpMcpApps;
+      if (!f || !M || !M.skillZip || !vmz || !skz) return;
+      vmz.querySelector('[data-vivi-adr]').textContent = M.VIVI_MCP;
+      skz.querySelector('[data-skill-zip]').setAttribute('href', M.skillZip);
+      vmz.hidden = false; skz.hidden = false;
+    });
     abruf('/vivi/verbindung').then(function (r) {
       var ja = !!(r && r.vivi && r.vivi.exists);
       setze('vivi', ja ? 'ok' : 'offen', ja ? 'Verbunden' : 'Nicht verbunden', ja ? 'Verwalten' : 'Einrichten', konto('pk-vivi-host'));
+      viviPille(ja ? 'ViVi in DealPilot verbunden' : 'ViVi in DealPilot nicht verbunden', ja);
     }).catch(function (e) {
-      if (status(e) === 403) setze('vivi', 'paket', 'Ab Investor', 'Paket ansehen', paketZiel);
-      else setze('vivi', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('pk-vivi-host'));
+      if (status(e) === 403) { setze('vivi', 'paket', 'Ab Investor', 'Paket ansehen', paketZiel); viviPille('ViVi in DealPilot ab Investor', false); }
+      else { setze('vivi', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('pk-vivi-host')); viviPille('Stand nicht lesbar', false); }
     });
     abruf('/telegram/status').then(function (r) {
       var ja = !!(r && r.verbunden), bot = !!(r && r.bot_bereit);
@@ -550,6 +577,16 @@
     document.addEventListener('keydown', escTaste, true);
     ov.addEventListener('click', function (e) {
       if (e.target.closest('[data-zu]')) { zu(); return; }
+      /* v6280 · ViVi-Adresse kopieren (Fenster bleibt offen), Skill-Anleitung im Fenster von mcp-apps.js */
+      var kv = e.target.closest('[data-kopie-vivi]');
+      if (kv) {
+        var adr = (window.DpMcpApps && DpMcpApps.VIVI_MCP) || '';
+        var fertig = function () { kv.textContent = 'Kopiert'; setTimeout(function () { kv.textContent = 'Adresse kopieren'; }, 1800); };
+        try { navigator.clipboard.writeText(adr).then(fertig, function () { window.prompt('Adresse kopieren:', adr); }); } catch (x) { window.prompt('Adresse kopieren:', adr); }
+        return;
+      }
+      if (e.target.closest('[data-skill-anleitung]')) { zu(); if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('skill'); return; }
+      if (e.target.closest('[data-skill-zip]')) return;   /* Download über den Link selbst */
       var b = e.target.closest('[data-knopf]'); if (!b) return;
       var id = b.closest('[data-v]').getAttribute('data-v'), z = ziele[id];
       if (!z) return;   /* Stand noch nicht da */

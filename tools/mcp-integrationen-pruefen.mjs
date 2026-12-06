@@ -311,6 +311,15 @@ for (const opt of P.OPTIONAL) {
     ok(zipOk, 'ZIP zum Herunterladen: ' + namen.filter((n) => !/\/$/.test(n)).join(', '));
     const { bauen } = await import(new URL('./skill-zip-bauen.mjs', import.meta.url));
     ok(b.equals(bauen('dealpilot-vivi')), 'ZIP passt zur Skill-Datei (sonst node tools/skill-zip-bauen.mjs dealpilot-vivi)');
+    /* v6280 · Verbindungen im Start: ViVi-Connector und Skill-Zeile lesen Adresse und Download aus mcp-apps.js, nichts doppelt */
+    const sb = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'startbereich.js'), 'utf8');
+    const ma = fs.readFileSync(path.join(WURZEL, 'frontend', 'js', 'mcp-apps.js'), 'utf8');
+    ok(/skillZip: SKILL_ZIP/.test(ma) && /VIVI_MCP: 'https:\/\/mcp\.vivi-immo\.de\/mcp'/.test(ma), 'mcp-apps.js gibt skillZip und VIVI_MCP heraus');
+    ok(/data-v="vivimcp"/.test(sb) && /data-v="skill"/.test(sb) && /M\.skillZip/.test(sb) && /M\.VIVI_MCP/.test(sb) && !/dealpilot-vivi-skill\.zip\?v=/.test(sb) && !/mcp\.vivi-immo\.de/.test(sb)
+      && /anleitung\('skill'\)/.test(sb) && /ViVi in DealPilot verbunden/.test(sb) && /frei\('mcp'\)\.then\(function \(f\) \{\s*var M = window\.DpMcpApps/.test(sb),
+      'Verbindungen: Zeilen ViVi in Claude/ChatGPT und Skill, Adresse und ZIP nur aus mcp-apps.js, Anleitung dieselbe, Stand ViVi in DealPilot, nur mit Vorschau mcp');
+    const sbText = (sb.match(/<(?:b|small)>[^']*?<\/(?:b|small)>/g) || []).filter((t) => /ViVi|Skill/.test(t)).map((t) => t.replace(/<[^>]+>/g, ' ')).join(' ');
+    ok(/Skill für Abrechnungen mit ViVi/.test(sbText) && KUNDE(sbText), 'Verbindungen: Kundentext der neuen Zeilen ohne „–“ und „;“');
   } else ok(false, 'ZIP zum Herunterladen fehlt: frontend/downloads/dealpilot-vivi-skill.zip');
 }
 

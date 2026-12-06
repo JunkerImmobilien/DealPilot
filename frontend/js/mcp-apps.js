@@ -358,7 +358,7 @@
     });
   }
 
-  window.DpMcpApps = { mount: mount, anleitung: anleitung, anbieterVon: anbieterVon };
+  window.DpMcpApps = { mount: mount, anleitung: anleitung, anbieterVon: anbieterVon, skillZip: SKILL_ZIP, VIVI_MCP: 'https://mcp.vivi-immo.de/mcp' };   /* v6280 · Verbindungen im Start liest Download und Adresse von hier */
 
   /* v6010 · Rücksprung zur Zustimmungsseite nach der Anmeldung im selben Tab (frontend/mcp-verbinden.html, Merker
      dp_mcp_zurueck, 15 Minuten). Nur auf /mcp-verbinden.html dieser Herkunft, keine fremde Adresse. */
