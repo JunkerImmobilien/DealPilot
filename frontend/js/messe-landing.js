@@ -140,7 +140,8 @@
       await zeile('Die Eingaben', 'Hier ein Beispiel: <b>' + (hc('#egKp') || {}).value + ' €</b> für <b>' + (hc('#egWfl') || {}).value + ' m²</b>, Baujahr ' + (hc('#egBj') || {}).value + (p && p.value ? ', PLZ ' + p.value : '') + '. Vorne nur das Nötigste.');
     },
     async function () {   /* 3 · erweiterte Angaben (vp-1205: seit dc-kompakt-1, 04.12.2026, zugeklappt mit vier Reitern) */
-      var k = qa('.rt-erw-knopf', q('#egVorne') || document).filter(function (x) { return x.offsetWidth; })[0];
+      /* vid-1206 · im Aufnahmelauf 06.12. einmal nicht gefunden (Rückfall #egMehr, Reiter Bericht offen): bis 4 s warten */
+      var k = await warteAuf(function () { return qa('.rt-erw-knopf', q('#egVorne') || document).filter(function (x) { return x.offsetWidth; })[0]; }, 4000);
       if (k) {
         if (k.getAttribute('aria-expanded') !== 'true') k.click();
         await warte(900);
@@ -148,7 +149,17 @@
         var tabs = qa('.rt-tab', w).map(function (t) { var c = t.cloneNode(true); qa('.rt-n,.rt-pfl', c).forEach(function (x) { x.remove(); }); return txt(c); }).filter(Boolean);
         var liste = tabs.length > 1 ? tabs.slice(0, -1).join(', ') + ' und ' + tabs[tabs.length - 1] : (tabs[0] || '');
         var zahlw = ['', 'einem', 'zwei', 'drei', 'vier', 'fünf', 'sechs'][tabs.length] || String(tabs.length);
-        await zeile('Erweiterte Angaben', (liste ? 'In ' + zahlw + ' Reiter' + (tabs.length === 1 ? ': <b>' : 'n: <b>') + liste + '</b>. ' : '') +'Alles freiwillig, die Schnellrechnung kommt auch ohne aus.');
+        /* vid-1206 · Netto im Monat ist seit dc-kompakt-1 leer (vorher kam die Leistbarkeit mit): ohne ihn zeigte das
+           Video „Leistbarkeit –“ und „Netto-Einkommen eintragen“. Beispielwert = Platzhalter des Feldes (5.200). */
+        var nf = hc('#egNetto') || q('#egNetto'), netto = '';
+        if (nf) {
+          var ft = qa('.rt-tab', w).filter(function (t) { return /Finanz/i.test(txt(t)); })[0];
+          if (ft) { ft.click(); await warte(700); }
+          if (!String(nf.value || '').trim()) { nf.value = '5.200'; nf.dispatchEvent(new Event('input', { bubbles: true })); nf.dispatchEvent(new Event('change', { bubbles: true })); }
+          netto = String(nf.value || '').trim();
+          if (nf.offsetWidth) zeige(nf.closest('.eg-f') || nf, 10);
+        }
+        await zeile('Erweiterte Angaben', (liste ? 'In ' + zahlw + ' Reiter' + (tabs.length === 1 ? ': <b>' : 'n: <b>') + liste + '</b>. ' : '') + 'Alles freiwillig.' + (netto ? ' Im Beispiel <b>' + netto + ' €</b> Netto im Monat.' : ''));
         if (k.getAttribute('aria-expanded') === 'true') k.click();
         await warte(600);
         return;
@@ -169,6 +180,9 @@
       await zeile('Das Urteil', (u ? u.replace(/^Ist das Haus gut\?\s*/, 'Ist das Haus gut? <b>').replace(/\.?$/, '</b>') : 'Das Urteil') + (sc ? ', <b>' + sc + ' von 100</b>' : '') + '. Gerechnet mit dem Zins von heute und der ortsüblichen Miete.');
     },
     async function () {   /* 5 · drei Gruppen */
+      /* vid-1206 · seit landing-reiter-2 liegen Gruppen, Zahlen, Monatsrechnung und Nebenkosten unter „Mehr anzeigen“
+         (details.rt-mehr, zu): zugeklappt haben sie ein Rechteck, sind aber nicht zu sehen, der Rahmen zeigte ins Leere */
+      var md = hc('.rt-mehr'); if (md && !md.open) { md.open = true; await warte(600); }
       zeige(hc('.eg-gr'), 10);
       var g = qa('.eg-g', q('.eg-karte')).map(function (x) { return { k: txt(q('span', x)), s: txt(q('b', x)) }; }).filter(function (x) { return x.k; });
       await zeile('Preis, Zustand, Leistbarkeit', g.length ? g.map(function (x) { return x.k.charAt(0) + x.k.slice(1).toLowerCase() + ' <b>' + x.s + '</b>'; }).join(', ') + '. Unter jedem Balken steht der Grund in einem Satz.' : 'Drei Gruppen mit je einem Satz dazu.');
@@ -187,7 +201,7 @@
     async function () {   /* 8 · Kurzurteil und Kaufnebenkosten */
       var nk = qa('.eg-zusatz .eg-nk', q('.eg-karte')).filter(function (x) { return /Kaufnebenkosten/.test(txt(x)); })[0];
       zeige(nk || hc('.eg-urt'), 10);
-      var m = /Kaufnebenkosten ([\d.]+ €) \(([\d,]+ %)\)/.exec(txt(nk));
+      var m = /Kaufnebenkosten ([\d.]+[\s ]€) \(([\d,]+[\s ]%)\)/.exec(txt(nk));   /* vid-1206 · geschütztes Leerzeichen vor € und % */
       await zeile('Kaufnebenkosten', (m ? '<b>' + m[1] + '</b>, ' + m[2] + ' vom Kaufpreis: ' : '') + 'Grunderwerbsteuer, Notar, Grundbuch und Makler einzeln, für die Gemeinde gerechnet.');
     },
     async function () {   /* 9 · der Bericht, nicht gekauft */
