@@ -169,15 +169,17 @@
       + (istPartner() ? karte('partner', 'Partner-Cockpit', 'Kunden, Objekte senden und Anmerkungen.', 'data-dps="partner"') : '');
     /* start-verbinden-1 · Marcel 04.12.2026: „darunter solche Sachen wie Videothek, Verbindungen, Konnektoren mit den
        Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
-    var k2 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
-      + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
+    /* v6300 · Marcel 06.12.2026: „Verbinden und lernen könnte man trennen in Verbindungen und Einstellungen und
+       darunter Lernen mit der Hilfe und der Videothek.“ k2 = Verbindungen und Einstellungen, k3 = Lernen. */
+    var k2 = karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
       /* v6250 · Marcel 06.12.2026: „ChatGPT MCP sollte auch unter Start in Verbindung mit ‚Mit Claude verbinden‘ möglich sein.“
          Eigene Kachel gleich daneben, dieselbe Freigabe (Vorschau 'mcp'), dasselbe Fenster mit dem ChatGPT-Teil offen. */
       + karte2('chatgpt', 'Mit ChatGPT verbinden', 'Dieselbe Verbindung für ChatGPT im Browser.', 'data-dps="chatgpt" hidden')
       /* v6260 · „Das Investorenset sollte vielleicht auch unter Start zu finden sein“: das Anlegerprofil (Sets Ausgewogen,
          Vorsichtig, Renditeorientiert) liegt in Einstellungen › Mein Profil. Die Kachel springt dorthin. */
       + karte2('profil', 'Dein Anlegerprofil', 'Ausgewogen, vorsichtig oder renditeorientiert. Damit rechnet jedes Objekt.', 'data-dps="profil"')
-      + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"')
+      + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"');
+    var k3 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
     return '<div class="dps-in">'
@@ -194,7 +196,8 @@
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
       + '<div class="dps-status" id="dps-status" aria-live="polite"></div></div>'
       + '<div class="dps-titel2">Oder direkt</div><div class="dps-raster">' + k + '</div>'
-      + '<div class="dps-titel2">Verbinden und lernen</div><div class="dps-raster2">' + k2 + '</div>'
+      + '<div class="dps-titel2">Verbindungen und Einstellungen</div><div class="dps-raster2">' + k2 + '</div>'
+      + '<div class="dps-titel2">Lernen</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
           return '<button type="button" class="dps-z" data-dps-key="' + esc(o.key) + '"><span>' + esc(o.text) + '</span>' + (o.seq ? '<i>' + esc(o.seq) + '</i>' : '') + '</button>';
         }).join('') + '</div>' : '')

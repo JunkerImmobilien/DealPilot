@@ -8944,10 +8944,16 @@
       await zeige(r1, 10);
       await b2oZeile(s, 'Oder direkt', '<b>' + startListe(n1) + '</b>, jeder Weg mit einem Klick.');
     }
-    var r2 = function () { var e = q('.dps-raster2'); return e && e.offsetWidth ? e : null; }, n2 = startNamen('.dps-raster2 .dps-k2');
+    /* v6300 · Start trennt „Verbindungen und Einstellungen“ und „Lernen“ (zwei .dps-raster2, das zweite .dps-lernen) */
+    var r2 = function () { var e = q('.dps-raster2:not(.dps-lernen)'); return e && e.offsetWidth ? e : null; }, n2 = startNamen('.dps-raster2:not(.dps-lernen) .dps-k2');
     if (r2() && n2.length) {
       await zeige(r2, 10);
-      await b2oZeile(s, 'Verbinden und lernen', startListe(n2) + (n2.indexOf('Mit Claude verbinden') >= 0 ? '. Mit Claude fragst du deine Objekte im Chat ab.' : '.'));
+      await b2oZeile(s, 'Verbindungen und Einstellungen', startListe(n2) + (n2.indexOf('Mit Claude verbinden') >= 0 ? '. Mit Claude oder ChatGPT fragst du deine Objekte im Chat ab.' : '.'));
+    }
+    var r3 = function () { var e = q('.dps-lernen'); return e && e.offsetWidth ? e : null; }, n3 = startNamen('.dps-lernen .dps-k2');
+    if (r3() && n3.length) {
+      await zeige(r3, 10);
+      await b2oZeile(s, 'Lernen', startListe(n3) + '. Jeder Bereich in wenigen Minuten erklärt.');
     }
     startZu();
     await warte(600);
