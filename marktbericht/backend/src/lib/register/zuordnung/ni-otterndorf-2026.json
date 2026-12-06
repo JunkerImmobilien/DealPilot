@@ -1,0 +1,542 @@
+{
+ "_kopf": {
+  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
+  "land_code": "NI",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte Otterndorf",
+  "berichtsjahr": 2026,
+  "datenbasis": "2026-01-01",
+  "veroeffentlicht": "2026-04-08",
+  "lizenz": "dl-de/by-2-0",
+  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
+  "gelesen_am": "2026-12-06",
+  "leseweg": "Tableau Public, VizQL-Sitzung je Blatt (tools/swf-register/ernter/vizql/tab.mjs: sitzung + svg-Export), Texte mit Position zeilenweise gelesen",
+  "ags_abgleich": "Mitgliedsgemeinden der Samtgemeinden aus dem Gemeindeverzeichnis Destatis GV-ISys 31.12.2024 (Gemeindeverband), nicht aus dem Dashboard."
+ },
+ "tabellen": [
+  {
+   "id": "2026_efh_vg_ottrow/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "ezfh"
+   ],
+   "gebiet": "Landkreis Rotenburg (Wümme)",
+   "quelle_url": "https://public.tableau.com/views/2026_efh_vg_ottrow/Dashboard1",
+   "fundstelle": "Dashboard 2026_efh_vg_ottrow, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage): zwei Klassen, jede mit der wörtlichen Liste ihrer Gemeinden und Samtgemeinden",
+   "merkmal": "gemeinde",
+   "merkmal_hinweis": "Die Klasse hängt an der GEMEINDE (Samtgemeinden mit allen Mitgliedsgemeinden). Der Gemeindeschlüssel reicht, kein neues Merkmal nötig. Die Register-Sperre spricht von „Nordkreis 0,9994 / Südkreis 1,0348 ohne Grenze“ — das Dashboard nennt die Grenze sehr wohl, als Gemeindeliste.",
+   "eintraege": [
+    {
+     "name_dokument": "Rotenburg (Wümme), Stadt",
+     "art": "gemeinde",
+     "koeffizient": 1.03,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357039"
+     ],
+     "gemeinden": [
+      "Rotenburg (Wümme), Stadt"
+     ]
+    },
+    {
+     "name_dokument": "Scheeßel",
+     "art": "gemeinde",
+     "koeffizient": 1.03,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357041"
+     ],
+     "gemeinden": [
+      "Scheeßel"
+     ]
+    },
+    {
+     "name_dokument": "SG Sittensen",
+     "art": "samtgemeinde",
+     "koeffizient": 1.03,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357017",
+      "03357019",
+      "03357029",
+      "03357032",
+      "03357034",
+      "03357044",
+      "03357048",
+      "03357050",
+      "03357056"
+     ],
+     "gemeinden": [
+      "Groß Meckelsen",
+      "Hamersen",
+      "Kalbe",
+      "Klein Meckelsen",
+      "Lengenbostel",
+      "Sittensen",
+      "Tiste",
+      "Vierden",
+      "Wohnste"
+     ]
+    },
+    {
+     "name_dokument": "SG Sottrum",
+     "art": "samtgemeinde",
+     "koeffizient": 1.03,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357001",
+      "03357005",
+      "03357020",
+      "03357022",
+      "03357028",
+      "03357037",
+      "03357045"
+     ],
+     "gemeinden": [
+      "Ahausen",
+      "Bötersen",
+      "Hassendorf",
+      "Hellwege",
+      "Horstedt",
+      "Reeßum",
+      "Sottrum"
+     ]
+    },
+    {
+     "name_dokument": "SG Zeven",
+     "art": "samtgemeinde",
+     "koeffizient": 1.03,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357013",
+      "03357018",
+      "03357021",
+      "03357057"
+     ],
+     "gemeinden": [
+      "Elsdorf",
+      "Gyhum",
+      "Heeslingen",
+      "Zeven, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "SG Bothel",
+     "art": "samtgemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357006",
+      "03357009",
+      "03357024",
+      "03357025",
+      "03357031",
+      "03357054"
+     ],
+     "gemeinden": [
+      "Bothel",
+      "Brockel",
+      "Hemsbünde",
+      "Hemslingen",
+      "Kirchwalsede",
+      "Westerwalsede"
+     ]
+    },
+    {
+     "name_dokument": "Bremervörde, Stadt",
+     "art": "gemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357008"
+     ],
+     "gemeinden": [
+      "Bremervörde, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "Gnarrenburg",
+     "art": "gemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357016"
+     ],
+     "gemeinden": [
+      "Gnarrenburg"
+     ]
+    },
+    {
+     "name_dokument": "SG Fintel",
+     "art": "samtgemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357015",
+      "03357023",
+      "03357033",
+      "03357046",
+      "03357049"
+     ],
+     "gemeinden": [
+      "Fintel",
+      "Helvesiek",
+      "Lauenbrück",
+      "Stemmen",
+      "Vahlde"
+     ]
+    },
+    {
+     "name_dokument": "SG Selsingen",
+     "art": "samtgemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357003",
+      "03357011",
+      "03357014",
+      "03357036",
+      "03357038",
+      "03357040",
+      "03357042",
+      "03357043"
+     ],
+     "gemeinden": [
+      "Anderlingen",
+      "Deinstedt",
+      "Farven",
+      "Ostereistedt",
+      "Rhade",
+      "Sandbostel",
+      "Seedorf",
+      "Selsingen"
+     ]
+    },
+    {
+     "name_dokument": "SG Geestequelle",
+     "art": "samtgemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357002",
+      "03357004",
+      "03357012",
+      "03357027",
+      "03357035"
+     ],
+     "gemeinden": [
+      "Alfstedt",
+      "Basdahl",
+      "Ebersdorf",
+      "Hipstedt",
+      "Oerel"
+     ]
+    },
+    {
+     "name_dokument": "Visselhövede, Stadt",
+     "art": "gemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357051"
+     ],
+     "gemeinden": [
+      "Visselhövede, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "SG Tarmstedt",
+     "art": "samtgemeinde",
+     "koeffizient": 1,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel;SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357007",
+      "03357010",
+      "03357026",
+      "03357030",
+      "03357047",
+      "03357052",
+      "03357053",
+      "03357055"
+     ],
+     "gemeinden": [
+      "Breddorf",
+      "Bülstedt",
+      "Hepstedt",
+      "Kirchtimke",
+      "Tarmstedt",
+      "Vorwerk",
+      "Westertimke",
+      "Wilstedt"
+     ]
+    }
+   ],
+   "abdeckung": {
+    "gemeinden_im_kreis": 57,
+    "zugeordnet": 57
+   }
+  },
+  {
+   "id": "2026_rh_vg_ottrow/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "rhdhh"
+   ],
+   "gebiet": "Landkreis Rotenburg (Wümme)",
+   "quelle_url": "https://public.tableau.com/views/2026_rh_vg_ottrow/Dashboard1",
+   "fundstelle": "Dashboard 2026_rh_vg_ottrow, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage): zwei Klassen, jede mit der wörtlichen Liste ihrer Gemeinden und Samtgemeinden",
+   "merkmal": "gemeinde",
+   "merkmal_hinweis": "Die Klasse hängt an der GEMEINDE (Samtgemeinden mit allen Mitgliedsgemeinden). Der Gemeindeschlüssel reicht, kein neues Merkmal nötig. Die Register-Sperre spricht von „Nordkreis 0,9994 / Südkreis 1,0348 ohne Grenze“ — das Dashboard nennt die Grenze sehr wohl, als Gemeindeliste.",
+   "eintraege": [
+    {
+     "name_dokument": "Rotenburg (Wümme), Stadt",
+     "art": "gemeinde",
+     "koeffizient": 1.01,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357039"
+     ],
+     "gemeinden": [
+      "Rotenburg (Wümme), Stadt"
+     ]
+    },
+    {
+     "name_dokument": "Scheeßel",
+     "art": "gemeinde",
+     "koeffizient": 1.01,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357041"
+     ],
+     "gemeinden": [
+      "Scheeßel"
+     ]
+    },
+    {
+     "name_dokument": "SG Sittensen",
+     "art": "samtgemeinde",
+     "koeffizient": 1.01,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357017",
+      "03357019",
+      "03357029",
+      "03357032",
+      "03357034",
+      "03357044",
+      "03357048",
+      "03357050",
+      "03357056"
+     ],
+     "gemeinden": [
+      "Groß Meckelsen",
+      "Hamersen",
+      "Kalbe",
+      "Klein Meckelsen",
+      "Lengenbostel",
+      "Sittensen",
+      "Tiste",
+      "Vierden",
+      "Wohnste"
+     ]
+    },
+    {
+     "name_dokument": "SG Sottrum",
+     "art": "samtgemeinde",
+     "koeffizient": 1.01,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357001",
+      "03357005",
+      "03357020",
+      "03357022",
+      "03357028",
+      "03357037",
+      "03357045"
+     ],
+     "gemeinden": [
+      "Ahausen",
+      "Bötersen",
+      "Hassendorf",
+      "Hellwege",
+      "Horstedt",
+      "Reeßum",
+      "Sottrum"
+     ]
+    },
+    {
+     "name_dokument": "SG Zeven",
+     "art": "samtgemeinde",
+     "koeffizient": 1.01,
+     "klasse": "Rotenburg (Wümme), Stadt; Scheeßel; SG Sittensen; SG Sottrum; SG Zeven",
+     "ags": [
+      "03357013",
+      "03357018",
+      "03357021",
+      "03357057"
+     ],
+     "gemeinden": [
+      "Elsdorf",
+      "Gyhum",
+      "Heeslingen",
+      "Zeven, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "SG Bothel",
+     "art": "samtgemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357006",
+      "03357009",
+      "03357024",
+      "03357025",
+      "03357031",
+      "03357054"
+     ],
+     "gemeinden": [
+      "Bothel",
+      "Brockel",
+      "Hemsbünde",
+      "Hemslingen",
+      "Kirchwalsede",
+      "Westerwalsede"
+     ]
+    },
+    {
+     "name_dokument": "Bremervörde, Stadt",
+     "art": "gemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357008"
+     ],
+     "gemeinden": [
+      "Bremervörde, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "Gnarrenburg",
+     "art": "gemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357016"
+     ],
+     "gemeinden": [
+      "Gnarrenburg"
+     ]
+    },
+    {
+     "name_dokument": "SG Fintel",
+     "art": "samtgemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357015",
+      "03357023",
+      "03357033",
+      "03357046",
+      "03357049"
+     ],
+     "gemeinden": [
+      "Fintel",
+      "Helvesiek",
+      "Lauenbrück",
+      "Stemmen",
+      "Vahlde"
+     ]
+    },
+    {
+     "name_dokument": "SG Selsingen",
+     "art": "samtgemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357003",
+      "03357011",
+      "03357014",
+      "03357036",
+      "03357038",
+      "03357040",
+      "03357042",
+      "03357043"
+     ],
+     "gemeinden": [
+      "Anderlingen",
+      "Deinstedt",
+      "Farven",
+      "Ostereistedt",
+      "Rhade",
+      "Sandbostel",
+      "Seedorf",
+      "Selsingen"
+     ]
+    },
+    {
+     "name_dokument": "SG Geestequelle",
+     "art": "samtgemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357002",
+      "03357004",
+      "03357012",
+      "03357027",
+      "03357035"
+     ],
+     "gemeinden": [
+      "Alfstedt",
+      "Basdahl",
+      "Ebersdorf",
+      "Hipstedt",
+      "Oerel"
+     ]
+    },
+    {
+     "name_dokument": "Visselhövede, Stadt",
+     "art": "gemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357051"
+     ],
+     "gemeinden": [
+      "Visselhövede, Stadt"
+     ]
+    },
+    {
+     "name_dokument": "SG Tarmstedt",
+     "art": "samtgemeinde",
+     "koeffizient": 0.97,
+     "klasse": "SG Bothel; Bremervörde, Stadt; Gnarrenburg; SG Fintel; SG Selsingen; SG Geestequelle; Visselhövede, Stadt; SG Tarmstedt",
+     "ags": [
+      "03357007",
+      "03357010",
+      "03357026",
+      "03357030",
+      "03357047",
+      "03357052",
+      "03357053",
+      "03357055"
+     ],
+     "gemeinden": [
+      "Breddorf",
+      "Bülstedt",
+      "Hepstedt",
+      "Kirchtimke",
+      "Tarmstedt",
+      "Vorwerk",
+      "Westertimke",
+      "Wilstedt"
+     ]
+    }
+   ],
+   "abdeckung": {
+    "gemeinden_im_kreis": 57,
+    "zugeordnet": 57
+   }
+  }
+ ]
+}

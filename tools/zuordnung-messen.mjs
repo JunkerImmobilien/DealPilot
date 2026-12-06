@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/* zuordnung-messen.mjs · Entscheidungsgrundlage „Gemarkung/Zone als Merkmal“ (06.12.2026)
+ *
+ * Misst, wie viele Register-Sperren mit zugang 'frei' durch die geernteten
+ * Zuordnungstabellen (marktbericht/backend/src/lib/register/zuordnung/*.json)
+ * zu Werten WÜRDEN, wenn der Kern das Merkmal läse — und welches Merkmal er
+ * dafür braucht. Liest nur Dateien, schreibt nichts, verdrahtet nichts.
+ *
+ *   node tools/zuordnung-messen.mjs            Übersicht
+ *   node tools/zuordnung-messen.mjs --saetze   jede Sperre mit Ergebnis
+ *
+ * Ergebnisklassen je Sperre:
+ *   durch_ags      die Zuordnung hängt an der Gemeinde, oder die ganze Gemeinde hat EINE Klasse
+ *                  -> der Gemeindeschlüssel reicht, kein neues Merkmal
+ *   mit_gemarkung  alle Gemarkungen der Gemeinde sind zugeordnet, aber mit verschiedenen Klassen
+ *                  -> braucht die Gemarkung (BORIS-NI/BORIS-D liefern sie zur Anschrift)
+ *   mit_zone       die Tabelle hängt an der Bodenrichtwertzone (BORIS-NI listeUmrechnungstabelle)
+ *   teilweise      nur ein Teil der Gemarkungen ist zugeordnet
+ *   keine          die Sperre ist keine Zuordnungsfrage oder das Dokument hat keine Tabelle (Grund dabei)
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { leseSaatdateien } from '../marktbericht/backend/src/lib/ausschuss_register.js';
+
+const HIER = dirname(fileURLToPath(import.meta.url));
+const ZD = join(HIER, '..', 'marktbericht', 'backend', 'src', 'lib', 'register', 'zuordnung');
+const Z = Object.fromEntries(readdirSync(ZD).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(readFileSync(join(ZD, f), 'utf8'))]));
+const n = (s) => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+
+const nom = Z['ni-northeim-2026.json'];
+const ott = Z['ni-otterndorf-2026.json'];
+const bor = Z['ni-boris-gemarkungen-wgfz-2026.json'];
+const st = Z['st-gaa-regionstypen-2025.json'];
+const tab = (id) => nom.tabellen.find((t) => t.id === id);
+const verz = (ags) => (bor.gemarkungsverzeichnis[ags.slice(0, 5)] || []).filter((g) => g.ags.startsWith(ags) && !/forst/i.test(g.gemarkung));
+
+/** RH-Gemarkungstabelle gegen die Gemarkungen der Gemeinde(n) stellen. */
+function rhPruefen(t, ags) {
+  const gm = verz(ags);
+  if (!gm.length) return { ergebnis: 'keine', grund: 'keine Gemarkungen im Verzeichnis' };
+  const kl = new Set(); let offen = 0;
+  for (const g of gm) {
+    const e = t.eintraege.find((x) => (x.gemarkungsnr && x.gemarkungsnr === g.gemarkungsnr) || (!x.gemarkungsnr && n(x.name_dokument) === n(g.gemarkung)));
+    if (e) kl.add(e.klasse); else offen++;
+  }
+  if (!kl.size) return { ergebnis: 'keine', grund: 'keine Gemarkung der Gemeinde in ' + t.id };
+  if (offen) return { ergebnis: 'teilweise', grund: offen + ' von ' + gm.length + ' Gemarkungen ohne Lage in ' + t.id, klassen: [...kl] };
+  return { ergebnis: kl.size === 1 ? 'durch_ags' : 'mit_gemarkung', grund: gm.length + ' Gemarkungen, Klassen ' + [...kl].join('/') + ' (' + t.id + ')', klassen: [...kl] };
+}
+
+/** UK-LAGE-Tabelle mit Ortsteil-Klassen: sind die genannten Orte Gemarkungen dieser Gemeinde? */
+function ortsteilPruefen(t, s) {
+  const gname = n(String(s.gebiet_name).replace(/\s*\(.*$/, '').replace(/,.*$/, ''));
+  const labels = t.eintraege.filter((e) => n(e.klasse).startsWith(gname.slice(0, Math.min(8, gname.length))));
+  const gm = verz(s.ags);
+  if (!labels.length) return { ergebnis: 'keine', grund: 'Gemeinde in ' + t.id + ' nicht geführt' };
+  let genannt = labels.flatMap((e) => { const m = /\s-\s(.*)$/.exec(e.klasse); if (!m || /übrige|nur Ortsteile|^Ortsteile$|Gemeinde$|Samtgemeinde$/.test(m[1])) return []; return m[1].split(/,\s*|\s+und\s+/); });
+  /* „Bovenden - nur Ortsteile“: die Kernorte gehören zum Modell „Stadt Göttingen und die Orte
+     Bovenden, Eddigehausen, Rosdorf“ (Dashboard-Titel), der Rest zum Altkreis — also auch hier
+     eine Teilung nach Ort, nicht EINE Klasse für die Gemeinde. */
+  if (labels.some((e) => /nur Ortsteile/.test(e.klasse))) genannt = ['Bovenden', 'Eddigehausen', 'Rosdorf'].filter((o) => gm.some((g) => n(g.gemarkung) === n(o)) || n(o) === gname);
+  const fehlt = genannt.filter((o) => !gm.some((g) => n(g.gemarkung) === n(o)));
+  if (!genannt.length) return { ergebnis: 'durch_ags', grund: 'eine Klasse für die Gemeinde (' + labels.map((l) => l.klasse).join(' | ') + ')' };
+  if (fehlt.length) return { ergebnis: 'teilweise', grund: 'genannte Orte ohne eigene Gemarkung: ' + fehlt.join(', ') + ' — braucht den Ortsteil, nicht nur die Gemarkung' };
+  return { ergebnis: 'mit_gemarkung', grund: 'genannte Orte = Gemarkungen (' + genannt.join(', ') + ')' };
+}
+
+/** ETW Goslar: Lage je ORT; alle Gemarkungen der Gemeinde in der Liste? */
+function ortListe(t, ags) {
+  const gm = verz(ags); const namen = t.eintraege.map((e) => n(e.klasse.replace(/\.$/, '')));
+  const treffer = gm.filter((g) => namen.some((x) => n(g.gemarkung).startsWith(x)));
+  if (!treffer.length) return { ergebnis: 'keine', grund: 'kein Ort der Gemeinde in ' + t.id };
+  if (treffer.length < gm.length) return { ergebnis: 'teilweise', grund: treffer.length + ' von ' + gm.length + ' Gemarkungen mit Ort in ' + t.id + ' (übrige: ' + gm.filter((g) => !treffer.includes(g)).map((g) => g.gemarkung).join(', ') + ')' };
+  return { ergebnis: 'mit_gemarkung', grund: 'alle ' + gm.length + ' Gemarkungen genannt' };
+}
+
+function bewerte(s) {
+  const w = String(s.warum_kein_wert || '') + ' ' + String(s.quelle_url || '');
+  const k = s.kennzahl;
+  if (s.land_code === 'NI' && k === 'vergleichsfaktor') {
+    for (const [re, id] of [[/2026_vg_rh_nomnom/, '2026_vg_rh_nomnom/Blatt 25'], [/2026_vg_rh_nomgs/, '2026_vg_rh_nomgs/Blatt 25'], [/2026_vg_rh_nomhol/, '2026_vg_rh_nomhol/Blatt 27'], [/2026_vg_rh_nomakoha/, '2026_vg_rh_nomakoha/Blatt 24']]) {
+      if (re.test(w) && s.zweig === 'rhdhh') return { ...rhPruefen(tab(id), s.ags), merkmal: 'gemarkung' };
+    }
+    if (/2026_vg_rh_nomgoeoorte/.test(w)) return { ergebnis: 'keine', grund: 'Zuordnung hinter „Lage einblenden“ (Blatt 26) nicht exportierbar; Lagetab AKGOE ist eine andere Einteilung', art: 'tabelle_nicht_lesbar' };
+    for (const [re, id] of [[/2026_efh_vg_nomnom/, '2026_efh_vg_nomnom/UK LAGE'], [/2026_efh_vg_nomgs/, '2026_efh_vg_nomgs/UK LAGE'], [/2026_efh_vg_nomgoeorte|Altkreis Göttingen“?\)?.*Ortsteil|Lagen je Ortsteil|nur Ortsteile/, '2026_efh_vg_nomgoeorte/UK LAGE']]) {
+      if (re.test(w) && s.zweig === 'ezfh') return { ...ortsteilPruefen(tab(id), s), merkmal: 'gemarkung' };
+    }
+    if (/2026_etw_vg_nomgs/.test(w) && s.zweig === 'etw') return { ...ortListe(tab('2026_etw_vg_nomgs/UK LAGE'), s.ags), merkmal: 'gemarkung' };
+    if (/ottrow/.test(w)) {
+      const t = ott.tabellen.find((x) => x.zweige.includes(s.zweig));
+      if (t) return { ergebnis: 'durch_ags', grund: 'Lage je Gemeinde/Samtgemeinde wörtlich im Dashboard, ' + t.abdeckung.zugeordnet + ' von ' + t.abdeckung.gemeinden_im_kreis + ' Gemeinden; aus der Kreis-Sperre würden Gemeindesätze', merkmal: 'ags', neue_gemeinden: t.abdeckung.zugeordnet };
+    }
+    if (/ohne zu sagen, ob die (Gemeinde|Stadt)|gleichnamige Samtgemeinde/.test(w)) return { ergebnis: 'keine', grund: 'Mehrdeutigkeit im Dokument (Gemeinde oder Samtgemeinde) — nur der Ausschuss kann sie auflösen', art: 'anfrage' };
+    if (/führt (der Ausschuss )?kein|nicht übernommen\.$|veröffentlicht der Ausschuss kein|gilt für sie nicht|nur für die Stadt|steht in der Lagetabelle .* nicht|gilt nur für|führt der Ausschuss keines|nur das Modell/.test(w)) return { ergebnis: 'keine', grund: 'Objektart/Gebiet vom Ausschuss nicht geführt — keine Zuordnungsfrage', art: 'nicht_gefuehrt' };
+    return { ergebnis: 'keine', grund: 'Klassen ohne Ortsliste im Dokument (Küstenorte, Kurlagen, Kleinstädte/Dörfer, Stadtteile, Lagen im Kreis)', art: 'liste_fehlt' };
+  }
+  if (s.land_code === 'NI' && k === 'umrechnungskoeffizient_wgfz') {
+    const z = bor.wgfz_zonen.find((x) => x.ags === s.ags && x.zweig === s.zweig);
+    return { ergebnis: 'mit_zone', grund: z ? z.zonen_mit_tabelle + ' von ' + z.baulandzonen + ' Baulandzonen tragen die Tabelle ' + z.tabellen.join('/') : 'Zone unbekannt', merkmal: 'brw_zone', zonen: z ? z.zonen_mit_tabelle : 0 };
+  }
+  if (s.land_code === 'ST' && k === 'vergleichsfaktor' && /Großstadtrandlage \(/.test(w)) {
+    const gen = (/Großstadtrandlage \(([^;)]*)/.exec(w) || [])[1] || '';
+    const liste = st.tabellen[0].eintraege.map((e) => n(e.gemarkung));
+    const fehlt = gen.split(/,\s*/).filter((x) => x && !liste.includes(n(x.replace(/\(.*$/, ''))));
+    return { ergebnis: fehlt.length ? 'teilweise' : 'mit_gemarkung', grund: 'GRL-Gemarkungen ' + gen + (fehlt.length ? ' — nicht in der Liste: ' + fehlt.join(', ') : ''), merkmal: 'gemarkung' };
+  }
+  if (s.land_code === 'ST' && /Altkreis Querfurt/.test(w)) return { ergebnis: 'keine', grund: 'Ortsteile des Altkreises Querfurt stehen in keinem Dokument', art: 'liste_fehlt' };
+  if (s.land_code === 'NI' && k === 'sachwertfaktor') {
+    if (/Kleinstädte|Lageklassen sind teils ORTSTEIL/.test(w)) return { ergebnis: 'keine', grund: 'Klassen ohne Ortsliste im Kalkulator', art: 'liste_fehlt' };
+    if (/ohne zu sagen, ob/.test(w)) return { ergebnis: 'keine', grund: 'Mehrdeutigkeit im Dokument', art: 'anfrage' };
+    return { ergebnis: 'keine', grund: 'Kalkulator verlangt Merkmale, die DealPilot nicht erhebt — Modellfrage, keine Zuordnung', art: 'merkmal_fehlt' };
+  }
+  return { ergebnis: 'keine', grund: 'keine Zuordnungsfrage (fehlendes/widersprüchliches Anwendungsbeispiel, Spannen, Modell ohne Normobjekt …)', art: 'keine_zuordnung' };
+}
+
+const { alle } = leseSaatdateien(undefined, { mitDatei: true });
+const frei = alle.filter((s) => s.vollstaendig === false && s.zugang === 'frei');
+const erg = frei.map((s) => ({ s, ...bewerte(s) }));
+const gruppe = (s) => s.land_code + ' ' + s.kennzahl;
+const tab2 = {};
+for (const e of erg) { const g = gruppe(e.s); tab2[g] ||= {}; tab2[g][e.ergebnis] = (tab2[g][e.ergebnis] || 0) + 1; }
+console.log('Sperren mit zugang frei:', frei.length);
+console.log('Gruppe'.padEnd(44), ['durch_ags', 'mit_gemarkung', 'mit_zone', 'teilweise', 'keine'].map((x) => x.padStart(13)).join(''));
+for (const [g, v] of Object.entries(tab2).sort()) console.log(g.padEnd(44), ['durch_ags', 'mit_gemarkung', 'mit_zone', 'teilweise', 'keine'].map((x) => String(v[x] || '').padStart(13)).join(''));
+const sum = (f) => erg.filter(f);
+const ags = (l) => new Set(l.map((e) => e.s.ags)).size;
+for (const k of ['durch_ags', 'mit_gemarkung', 'mit_zone', 'teilweise']) { const l = sum((e) => e.ergebnis === k); console.log(k.padEnd(14), l.length, 'Sätze,', ags(l), 'AGS'); }
+const neu = erg.filter((e) => e.neue_gemeinden).reduce((a, e) => a + e.neue_gemeinden, 0);
+if (neu) console.log('davon Kreis-Sperren, aus denen Gemeindesätze würden:', erg.filter((e) => e.neue_gemeinden).length, 'Sätze ->', neu, 'Gemeinde×Zweig');
+const art = {}; for (const e of erg.filter((x) => x.ergebnis === 'keine')) art[e.art || 'sonst'] = (art[e.art || 'sonst'] || 0) + 1;
+console.log('keine, nach Grund:', JSON.stringify(art));
+if (process.argv.includes('--saetze')) for (const e of erg) if (e.ergebnis !== 'keine' || process.argv.includes('--alle')) console.log(e.ergebnis.padEnd(13), e.s.land_code, e.s.kennzahl.slice(0, 12).padEnd(12), e.s.ags.padEnd(8), String(e.s.zweig).padEnd(6), String(e.s.gebiet_name).slice(0, 38).padEnd(38), '|', e.grund.slice(0, 150));
