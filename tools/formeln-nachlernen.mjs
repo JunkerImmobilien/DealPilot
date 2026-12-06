@@ -46,6 +46,9 @@ const TOL = 0.01;   /* 1 % relativ: Rundungsrauschen, kein echter Rueckschritt *
 const KAL = process.env.MIETMODELL_KAL || path.join(WURZEL, 'Dateien/Mietspiegel-Kalibrierung/raster');
 
 const lies = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
+/* gleich = derselbe Inhalt ohne das Datum `stand` und ohne Zeilenenden (Windows-Arbeitskopie CRLF, Werkzeuge schreiben LF) */
+const ohneStand = (b) => { try { const j = JSON.parse(String(b)); delete j.stand; return JSON.stringify(j); } catch (e) { return String(b).split('\r\n').join('\n'); } };
+const gleich = (a, b) => !!a && !!b && ohneStand(a) === ohneStand(b);
 const g = (o, p) => p.split('.').reduce((x, k) => (x == null ? null : x[k]), o);
 
 /* Kennzahlen je Schritt: [Name, Pfad] - kleiner ist besser */
@@ -111,12 +114,12 @@ for (const s of SCHRITTE) {
   const neuText = fs.existsSync(s.ziel) ? fs.readFileSync(s.ziel) : null;
   const neu = lies(s.ziel);
   const zurueck = () => { if (altText) fs.writeFileSync(s.ziel, altText); };
-  if (r.rc && !(neuText && altText && !neuText.equals(altText))) {
+  if (r.rc && !(neuText && altText && !gleich(neuText, altText))) {
     /* mietspiegel-naeherung-ableiten gibt RC 1, wenn die Form nicht besser ist als der Zensus - dann schreibt es nichts */
     zurueck(); tabelle.push({ id: s.id, ergebnis: 'Werkzeug RC ' + r.rc + ', alte Datei bleibt', zeilen: r.aus.trim().split(/\r?\n/).slice(-2) });
     if (!s.miete) abbruch = true; continue;
   }
-  if (!neuText || (altText && neuText.equals(altText))) { tabelle.push({ id: s.id, ergebnis: 'unveraendert', zeilen: [s.info(neu)] }); continue; }
+  if (!neuText || (altText && gleich(neuText, altText))) { zurueck(); tabelle.push({ id: s.id, ergebnis: 'unveraendert', zeilen: [s.info(neu)] }); continue; }
   const v = vergleich(s.mass(alt) || {}, s.mass(neu) || {});
   if (TROCKEN || v.schlechter) {
     zurueck();
