@@ -1895,5 +1895,66 @@ kopf('DA  v5830 Darlehensart zurück (Testreihe A, Hannover: D II Tilgungsausset
   ok(!mapping.nachVivi(basisK, {}).darlehen.some((x) => x.schluessel === 'd1' && /KfW/.test(x.body.name)), 'DA10 Gegenprobe: Darlehen I (Annuität) bekommt kein „(KfW)“');
 }
 
+kopf('MF  v6330 Mehrfachauswahl in Einstellungen › ViVi: derselbe Anlegen-Weg, nacheinander, gestellte ViVi-Antwort');
+await (async () => {
+  const fe = lies('frontend/js/vivi.js');
+  const aufrufe = [];
+  let antwort = () => Promise.resolve({ ok: true });
+  const ctx = frontendModul('frontend/js/vivi.js', { globals: { Auth: { apiCall: (pfad, o) => { aufrufe.push({ pfad, o }); return antwort(pfad, o); } } } });
+  const V = ctx.DpVivi;
+  ok(V && typeof V.mehrfachLauf === 'function' && typeof V.anlegenSenden === 'function' && typeof V.mehrfach === 'function', 'MF0 DpVivi.mehrfach, mehrfachLauf und anlegenSenden vorhanden');
+  /* derselbe Weg: es gibt genau EINE Stelle, die /anlegen ruft, und die Einzelanlage nimmt sie */
+  const ohneK = fe.replace(/\/\*[\s\S]*?\*\//g, '');
+  ok((ohneK.match(/\/anlegen'/g) || []).length === 1 && /function anlegenSenden[\s\S]{0,260}\/anlegen'/.test(ohneK), 'MF1 genau eine Stelle ruft POST /vivi/objekt/:id/anlegen (anlegenSenden)');
+  ok(/anlegenSenden\(key, opt\(\)\)/.test(ohneK) && /anl \? anlegenSenden\(id, o\)/.test(ohneK), 'MF2 Einzelanlage und Mehrfachlauf rufen beide anlegenSenden (keine zweite Logik)');
+  ok((ohneK.match(/\/abrufen'/g) || []).length === 1 && /abgleichenSenden\(key\)\.then/.test(ohneK), 'MF3 Abgleich: eine Stelle /abrufen, Einzelabgleich nimmt abgleichenSenden');
+  aufrufe.length = 0;
+  await V.anlegenSenden('obj-1', { faellig_tag: 5, account_id: 'a1' });
+  const a0 = aufrufe[0] || {};
+  ok(a0.pfad === '/vivi/objekt/obj-1/anlegen' && a0.o.method === 'POST' && a0.o.body.bestaetigt === true && a0.o.body.faellig_tag === 5 && a0.o.timeout === 240000, 'MF4 anlegenSenden: POST /vivi/objekt/obj-1/anlegen mit bestaetigt true, Optionen, 240 s');
+
+  /* Lauf mit gestellter Antwort: zaehlt gleichzeitige Schritte, Uhr ersetzt */
+  async function lauf(ids, gestellt, extra) {
+    let gleichzeitig = 0, maxGleich = 0; const reihe = [], meldungen = [], pausen = [];
+    const schritt = (id) => { gleichzeitig++; maxGleich = Math.max(maxGleich, gleichzeitig); reihe.push(id);
+      return new Promise((res, rej) => { Promise.resolve().then(() => { gleichzeitig--; const g = gestellt(id); if (g) rej(g); else res({ ok: true }); }); }); };
+    const erg = await V.mehrfachLauf(ids, schritt, Object.assign({ pause: 2000, warte: (ms) => { pausen.push(ms); return Promise.resolve(); }, melde: (id, z, t) => meldungen.push([id, z, t]) }, extra || {}));
+    return { erg, reihe, meldungen, pausen, maxGleich };
+  }
+  const drei = ['o1', 'o2', 'o3'];
+  const L1 = await lauf(drei, () => null);
+  ok(L1.erg.ok.join() === 'o1,o2,o3' && !L1.erg.fehler.length && !L1.erg.offen.length, 'MF5 Erfolg: drei von drei angelegt');
+  ok(L1.reihe.join() === 'o1,o2,o3' && L1.maxGleich === 1, 'MF6 nacheinander in der gewählten Reihenfolge, nie zwei gleichzeitig');
+  ok(L1.pausen.length === 2 && L1.pausen.every((p) => p === 2000), 'MF7 Pause zwischen den Objekten (2 × 2.000 ms, keine nach dem letzten)');
+  ok(L1.meldungen.filter((m) => m[1] === 'laeuft').length === 3 && L1.meldungen.filter((m) => m[1] === 'ok').length === 3, 'MF8 Fortschritt je Objekt: läuft, dann erledigt');
+  const fehl = Object.assign(new Error('ViVi nicht erreichbar'), { status: 502, code: 'vivi_fehler' });
+  const L2 = await lauf(drei, (id) => (id === 'o2' ? fehl : null));
+  ok(L2.erg.ok.join() === 'o1,o3' && L2.erg.fehler.join() === 'o2' && L2.reihe.join() === 'o1,o2,o3', 'MF9 Fehler bei einem von drei: o2 Fehler, o1 und o3 trotzdem angelegt');
+  ok(L2.meldungen.some((m) => m[0] === 'o2' && m[1] === 'fehler' && m[2] === 'Fehler: ViVi nicht erreichbar'), 'MF10 Ergebnis je Zeile nennt den Grund aus der Antwort');
+  const fehlt = Object.assign(new Error('Für ViVi fehlen Angaben: Mietbeginn'), { status: 422, code: 'angaben_fehlen' });
+  const L2b = await lauf(drei, (id) => (id === 'o1' ? fehlt : null));
+  ok(L2b.erg.ok.join() === 'o2,o3' && L2b.erg.fehler.join() === 'o1', 'MF11 fehlende Angaben (422) stoppen die Runde nicht');
+  let halt = false;
+  const L3 = await lauf(drei, (id) => { if (id === 'o1') halt = true; return null; }, { gestoppt: () => halt });
+  ok(L3.erg.ok.join() === 'o1' && L3.erg.offen.join() === 'o2,o3' && L3.erg.angehalten && L3.reihe.join() === 'o1', 'MF12 Abbruch: nach dem laufenden Objekt angehalten, o2 und o3 nicht gestartet (kein Aufruf)');
+  ok(L3.meldungen.filter((m) => m[1] === 'offen').every((m) => /nicht gestartet/i.test(m[2])), 'MF13 angehaltene Objekte als „nicht gestartet“ gemeldet');
+  for (const [name, f] of [['429', { status: 429 }], ['bremse_lokal', { status: 429, code: 'bremse_lokal' }], ['kein Token 428', { status: 428, code: 'kein_token' }]]) {
+    const L4 = await lauf(drei, (id) => (id === 'o1' ? Object.assign(new Error('x'), f) : null));
+    ok(L4.reihe.join() === 'o1' && L4.erg.offen.join() === 'o2,o3', 'MF14 ' + name + ' beendet die Runde: o2 und o3 werden nicht gesendet');
+  }
+  const L5 = await lauf([], () => null);
+  ok(!L5.reihe.length && !L5.erg.ok.length, 'MF15 leere Auswahl sendet nichts');
+  /* Gegenprobe: ohne Anhalten laufen alle drei */
+  const L6 = await lauf(drei, () => null, { gestoppt: () => false });
+  ok(L6.erg.ok.length === 3, 'MF16 Gegenprobe: ohne Anhalten werden alle drei gesendet');
+  /* Oberfläche: Aktionsleiste, Kästchen, Bestätigung, kein Schließen per Klick daneben, Esc gesperrt im Lauf */
+  ok(/vivi-mf-alle[\s\S]{0,80}Alle auswählen/.test(fe) && /vivi-mf-aktion/.test(fe) && /'Ausführen \(' \+ n \+ '\)'/.test(fe), 'MF17 Aktionsleiste: Alle auswählen, Aktion, Ausführen (n)');
+  ok(/In ViVi anlegen'/.test(fe) && /Mit ViVi abgleichen'/.test(fe), 'MF18 Aktionen: In ViVi anlegen, Mit ViVi abgleichen');
+  ok(/vivi-mf-start/.test(fe) && /function mehrfach\(aktion, ids\)[\s\S]*?fenster\(/.test(fe), 'MF19 vor dem Ausführen eine Bestätigung mit der Liste (eigenes Fenster)');
+  ok(!/vivi-ov['"]?\)?\.(onclick|addEventListener\('click')/.test(fe) && /key === 'Escape' && \$\('vivi-ov'\) && !_anlegenLaeuft/.test(fe), 'MF20 kein Schließen per Klick daneben, Esc gesperrt, solange es läuft');
+  const neuText = (fe.slice(fe.indexOf('function objektListe()'), fe.indexOf('function probe(')).match(/'[^'\n]*'/g) || []).filter((t) => /[A-Za-zÄÖÜäöü]{3}/.test(t) && !/^'[.#]?[a-z-]+'$/.test(t));
+  ok(neuText.every((t) => !/[–;]/.test(t.replace(/&[a-z]+;/g, ''))) && neuText.length > 20, 'MF21 Kundentext der Liste und des Laufs ohne Gedankenstrich und Semikolon (' + neuText.length + ' Texte)');
+})();
+
 console.log('\n' + (rot ? 'ROT · ' + rot + ' Befund(e), ' + gruen + ' grün' : 'SAUBER · ' + gruen + ' Prüfpunkte grün'));
 process.exit(rot ? 1 : 0);
