@@ -32,6 +32,15 @@ const ORDNER = path.join(WURZEL, 'marktbericht/backend/src/lib/register');
 const ZIEL = path.join(WURZEL, 'marktbericht/backend/src/lib/uk-wgfz-naeherung.json');
 const K = (await import('file://' + path.join(WURZEL, 'marktbericht/backend/src/lib/umrechnung_wgfz.js').replace(/\\/g, '/'))).default;
 const TROCKEN = process.argv.includes('--trocken');
+/* 06.12.2026 · Quelle sind ALLE Satzdateien des Registers (SAATDATEIEN), gefiltert nach der Kennzahl -
+   nicht nur Dateien mit dem Praefix uk-wgfz-. Vorher fehlten die WGFZ-Saetze gemischter Erntedateien
+   (ernte-bw-20261122.json Freiburg, ernte-he-zggh-2026.json, ernte-sh-20261122.json, nachernte-2026-10-mv.json,
+   sperren-sl-hb-2026-ernte-20261126.json). UKORD= setzt einen anderen Registerordner (Messung alt/neu). */
+const REG_ORDNER = process.env.UKORD || ORDNER;
+const { SAATDATEIEN } = await import('file://' + path.join(WURZEL, 'marktbericht/backend/src/lib/ausschuss_register.js').replace(/\\/g, '/'));
+const WGFZ_DATEIEN = SAATDATEIEN.filter((d) => fs.existsSync(path.join(REG_ORDNER, d))).sort().map((datei) => ({ datei,
+  saetze: JSON.parse(fs.readFileSync(path.join(REG_ORDNER, datei), 'utf8')).filter((s) => s && s.kennzahl === 'umrechnungskoeffizient_wgfz') }))
+  .filter((x) => x.saetze.length);
 
 const R_MIN = 0.5, R_MAX = 2.0;
 const NORMEN = [0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.5, 3.0];
@@ -89,9 +98,9 @@ function kurven(s, f, wo) {
 
 /* Quellen einsammeln */
 const quellen = []; let gelesen = 0, dateien = 0;
-for (const datei of fs.readdirSync(ORDNER).filter((x) => x.startsWith('uk-wgfz-') && x.endsWith('.json')).sort()) {
+for (const { saetze } of WGFZ_DATEIEN) {
   dateien++;
-  for (const s of JSON.parse(fs.readFileSync(path.join(ORDNER, datei), 'utf8'))) {
+  for (const s of saetze) {
     gelesen++;
     const sperre = s.vollstaendig === false || !!s.warum_kein_wert;
     const wo = s.land_code + ' ' + (s.gebiet_name || s.ags) + (s.zweig ? ' [' + s.zweig + ']' : '');

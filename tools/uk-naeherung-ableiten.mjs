@@ -33,6 +33,16 @@ const ORDNER = path.join(WURZEL, 'marktbericht/backend/src/lib/register');
 const ZIEL = path.join(WURZEL, 'marktbericht/backend/src/lib/uk-naeherung.json');
 const UK = await import('file://' + path.join(WURZEL, 'marktbericht/backend/src/lib/umrechnung_flaeche.js').replace(/\\/g, '/'));
 const TROCKEN = process.argv.includes('--trocken');
+/* 06.12.2026 · Quelle sind ALLE Satzdateien des Registers (SAATDATEIEN), gefiltert nach der
+   Kennzahl - nicht nur Dateien mit dem Praefix uk-. Bis hierhin fehlten die UK-Saetze aus
+   gemischten Erntedateien (ernte-bw-20261122.json: Freiburg 29 Tabellen, Bruchsal; ernte-he-zggh,
+   ernte-sh, lzs-swf-uk-ulm, nachernte-2026-10-mv). Das war die offene Ursache des
+   „Tabellenrueckgangs 53 -> 23" vom 26.11.2026. UKORD= setzt einen anderen Registerordner (Messung alt/neu). */
+const REG_ORDNER = process.env.UKORD || ORDNER;
+const { SAATDATEIEN } = await import('file://' + path.join(WURZEL, 'marktbericht/backend/src/lib/ausschuss_register.js').replace(/\\/g, '/'));
+const UK_DATEIEN = SAATDATEIEN.filter((d) => fs.existsSync(path.join(REG_ORDNER, d))).sort().map((datei) => ({ datei,
+  saetze: JSON.parse(fs.readFileSync(path.join(REG_ORDNER, datei), 'utf8')).filter((s) => s && s.kennzahl === 'umrechnungskoeffizient_flaeche') }))
+  .filter((x) => x.saetze.length);
 
 const FAKTOREN = [0.5, 0.6, 0.75, 0.9, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
 /* Kreisfreie Staedte erkennen: Stadtstaaten (02, 04, 11) und Saetze, deren
@@ -56,8 +66,8 @@ function normen(f) {
 const tabellen = []; let gelesen = 0, dateien = 0, doppelt = 0;
 /* Dieselbe Tabelle an vielen Gemeinden (NI: ein Dokument, 40 Gemeinde-Saetze) zaehlt EINMAL. */
 const gesehen = new Set();
-for (const datei of fs.readdirSync(ORDNER).filter((x) => x.startsWith('uk-') && x.endsWith('.json')).sort()) {
-  const arr = JSON.parse(fs.readFileSync(path.join(ORDNER, datei), 'utf8')); dateien++;
+for (const { datei, saetze: arr } of UK_DATEIEN) {
+  dateien++;
   for (const s of arr) {
     gelesen++;
     const sperre = s.vollstaendig === false || !!s.warum_kein_wert;
@@ -152,8 +162,8 @@ console.log('Beispiel stadt: ' + beispiel(stadt.b || alle.b) + '   land: ' + bei
 const restC = [], restPkt = [];
 {
   const gesehen2 = new Set();
-  for (const datei of fs.readdirSync(ORDNER).filter((x) => x.startsWith('uk-') && x.endsWith('.json'))) {
-    for (const s of JSON.parse(fs.readFileSync(path.join(ORDNER, datei), 'utf8'))) {
+  for (const { saetze } of UK_DATEIEN) {
+    for (const s of saetze) {
       const sperre = s.vollstaendig === false || !!s.warum_kein_wert;
       const fm = !sperre ? s.formel : (s.nutzung_intern === 'stuetzstelle' ? s.formel_vorgemerkt : null);
       if (!fm || fm.form !== 'flaeche_tabelle') continue;
@@ -186,8 +196,8 @@ const MIN_TABELLEN = 8;
 const genauTab = [];
 {
   const gesehen3 = new Set();
-  for (const datei of fs.readdirSync(ORDNER).filter((x) => x.startsWith('uk-') && x.endsWith('.json')).sort()) {
-    for (const s of JSON.parse(fs.readFileSync(path.join(ORDNER, datei), 'utf8'))) {
+  for (const { datei, saetze } of UK_DATEIEN) {
+    for (const s of saetze) {
       const sperre = s.vollstaendig === false || !!s.warum_kein_wert;
       const fm = !sperre ? s.formel : (s.nutzung_intern === 'stuetzstelle' ? s.formel_vorgemerkt : null);
       if (!fm) continue;

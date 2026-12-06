@@ -1,10 +1,10 @@
 {
-  "stand": "2026-11-26",
+  "stand": "2026-12-06",
   "form": "UK(WGFZ Objekt)/UK(WGFZ Richtwert) = (WGFZ Objekt / WGFZ Richtwert)^b",
   "herkunft": "DealPilot-Naeherung aus allen amtlichen WGFZ-Umrechnungstabellen und -formeln des Registers (Werte und interne Stuetzstellen), Median der Exponenten je Kurve; gleiche Zahlenreihen einmal gezaehlt",
   "kennzeichnung": "abgeleitet aus der DealPilot-Formel (nie amtlich)",
   "stufe": "N",
-  "empfehlung": "Ein Exponent fuer den Geschosswohnungsbau (b = 0.498 aus 82 Kurven, 15 Laender). Individueller Wohnungsbau getrennt waere flacher (b = 0.342), aber nur 6 Kurven aus BY/NW - zu wenig; dort rechnen die Ausschuesse ueber die Flaeche, keine WGFZ-Naeherung. Gewerbe/Geschaeft nicht einbezogen (b = 0.825, fast proportional). Mit dem Bodenrichtwert steigt b in den Tabellen mit BRW-Zeilen deutlich (VW-RL-Typ), getragen von nur 22 Kurven aus NW/HE/HB - als Befund dokumentiert, nicht getrennt.",
+  "empfehlung": "Ein Exponent fuer den Geschosswohnungsbau (b = 0.5 aus 83 Kurven, 15 Laender). Individueller Wohnungsbau getrennt waere flacher (b = 0.342), aber nur 6 Kurven aus BY/NW - zu wenig; dort rechnen die Ausschuesse ueber die Flaeche, keine WGFZ-Naeherung. Gewerbe/Geschaeft nicht einbezogen (b = 0.825, fast proportional). Mit dem Bodenrichtwert steigt b in den Tabellen mit BRW-Zeilen deutlich (VW-RL-Typ), getragen von nur 22 Kurven aus NW/HE/HB - als Befund dokumentiert, nicht getrennt.",
   "gilt_fuer": {
     "verhaeltnis_von": 0.5,
     "verhaeltnis_bis": 2,
@@ -20,32 +20,32 @@
   },
   "mindest_tabellen": 8,
   "alle": {
-    "b": 0.494,
+    "b": 0.495,
     "b_q1": 0.37,
-    "b_q3": 0.558,
+    "b_q3": 0.556,
     "b_min": 0,
     "b_max": 1.185,
-    "b_p10": 0.236,
-    "b_p90": 0.748,
+    "b_p10": 0.237,
+    "b_p90": 0.744,
     "pruefung": {
       "loto": {
-        "median_pct": 3.573,
-        "p80_pct": 9.398,
-        "p95_pct": 19.449,
-        "punkte": 15208
+        "median_pct": 3.495,
+        "p80_pct": 9.238,
+        "p95_pct": 19.279,
+        "punkte": 15484
       },
       "lolo": {
-        "median_pct": 3.517,
-        "p80_pct": 9.448,
-        "p95_pct": 19.559,
-        "punkte": 15208
+        "median_pct": 3.405,
+        "p80_pct": 9.315,
+        "p95_pct": 19.473,
+        "punkte": 15484
       },
-      "spanne_b_deckung_pct": 78.3,
+      "spanne_b_deckung_pct": 78.5,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 88,
-    "uebernahmen": 263,
-    "punkte": 15208,
+    "tabellen": 89,
+    "uebernahmen": 264,
+    "punkte": 15484,
     "laender": [
       "BB",
       "BE",
@@ -65,8 +65,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.548,
-    "abweichung_p90_pct": 14.476
+    "abweichung_median_pct": 3.468,
+    "abweichung_p90_pct": 14.361
   },
   "ifw": {
     "b": 0.342,
@@ -106,32 +106,32 @@
     "zu_wenige_kurven": true
   },
   "gwb": {
-    "b": 0.498,
-    "b_q1": 0.373,
-    "b_q3": 0.566,
+    "b": 0.5,
+    "b_q1": 0.376,
+    "b_q3": 0.565,
     "b_min": 0,
     "b_max": 1.185,
-    "b_p10": 0.255,
-    "b_p90": 0.768,
+    "b_p10": 0.256,
+    "b_p90": 0.765,
     "pruefung": {
       "loto": {
-        "median_pct": 3.576,
-        "p80_pct": 9.353,
-        "p95_pct": 19.409,
-        "punkte": 14687
+        "median_pct": 3.454,
+        "p80_pct": 9.225,
+        "p95_pct": 19.218,
+        "punkte": 14963
       },
       "lolo": {
-        "median_pct": 3.502,
-        "p80_pct": 9.356,
-        "p95_pct": 19.462,
-        "punkte": 14687
+        "median_pct": 3.403,
+        "p80_pct": 9.247,
+        "p95_pct": 19.364,
+        "punkte": 14963
       },
-      "spanne_b_deckung_pct": 78,
+      "spanne_b_deckung_pct": 78.2,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 82,
-    "uebernahmen": 257,
-    "punkte": 14687,
+    "tabellen": 83,
+    "uebernahmen": 258,
+    "punkte": 14963,
     "laender": [
       "BB",
       "BE",
@@ -151,8 +151,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.542,
-    "abweichung_p90_pct": 14.433
+    "abweichung_median_pct": 3.422,
+    "abweichung_p90_pct": 14.268
   },
   "gewerbe_nicht_in_der_formel": {
     "b": 0.825,
@@ -194,32 +194,32 @@
     "abweichung_p90_pct": 12.912
   },
   "nur_werte": {
-    "b": 0.487,
-    "b_q1": 0.37,
-    "b_q3": 0.549,
+    "b": 0.491,
+    "b_q1": 0.401,
+    "b_q3": 0.553,
     "b_min": 0,
     "b_max": 1.185,
-    "b_p10": 0.259,
-    "b_p90": 0.706,
+    "b_p10": 0.26,
+    "b_p90": 0.736,
     "pruefung": {
       "loto": {
-        "median_pct": 3.366,
-        "p80_pct": 8.602,
-        "p95_pct": 18.959,
-        "punkte": 12228
+        "median_pct": 3.368,
+        "p80_pct": 8.926,
+        "p95_pct": 19.225,
+        "punkte": 13009
       },
       "lolo": {
-        "median_pct": 3.355,
-        "p80_pct": 8.727,
-        "p95_pct": 19.428,
-        "punkte": 12228
+        "median_pct": 3.27,
+        "p80_pct": 8.962,
+        "p95_pct": 19.454,
+        "punkte": 13009
       },
-      "spanne_b_deckung_pct": 76.9,
+      "spanne_b_deckung_pct": 76.4,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 69,
-    "uebernahmen": 204,
-    "punkte": 12228,
+    "tabellen": 72,
+    "uebernahmen": 207,
+    "punkte": 13009,
     "laender": [
       "BB",
       "BE",
@@ -230,40 +230,41 @@
       "NW",
       "RP",
       "SH",
+      "SN",
       "ST"
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.329,
-    "abweichung_p90_pct": 13.721
+    "abweichung_median_pct": 3.337,
+    "abweichung_p90_pct": 14.167
   },
   "stadt": {
-    "b": 0.508,
+    "b": 0.509,
     "b_q1": 0.414,
-    "b_q3": 0.595,
+    "b_q3": 0.586,
     "b_min": 0.125,
     "b_max": 1.185,
-    "b_p10": 0.268,
-    "b_p90": 0.782,
+    "b_p10": 0.27,
+    "b_p90": 0.779,
     "pruefung": {
       "loto": {
-        "median_pct": 3.345,
-        "p80_pct": 9.125,
-        "p95_pct": 18.76,
-        "punkte": 13898
+        "median_pct": 3.258,
+        "p80_pct": 9.011,
+        "p95_pct": 18.668,
+        "punkte": 14174
       },
       "lolo": {
-        "median_pct": 3.299,
-        "p80_pct": 9.16,
-        "p95_pct": 18.929,
-        "punkte": 13898
+        "median_pct": 3.196,
+        "p80_pct": 9.058,
+        "p95_pct": 18.753,
+        "punkte": 14174
       },
       "spanne_b_deckung_pct": 78.4,
       "methode": "Leave-one-Kurve-out (b = Median der uebrigen Kurven) und Leave-one-Land-out; |Naeherung/amtlich - 1| in Prozent an allen Stuetzpunkten; Spanne r^b_p10..r^b_p90 mit P10/P90 der uebrigen Kurven"
     },
-    "tabellen": 78,
-    "uebernahmen": 239,
-    "punkte": 13898,
+    "tabellen": 79,
+    "uebernahmen": 240,
+    "punkte": 14174,
     "laender": [
       "BB",
       "BE",
@@ -282,8 +283,8 @@
     ],
     "wgfz_median_von": 0.4,
     "wgfz_median_bis": 3,
-    "abweichung_median_pct": 3.334,
-    "abweichung_p90_pct": 13.948
+    "abweichung_median_pct": 3.237,
+    "abweichung_p90_pct": 13.815
   },
   "land": {
     "b": 0.291,
@@ -480,7 +481,7 @@
   ],
   "quer": {
     "ifw_mit_gesamt_b": {
-      "b": 0.494,
+      "b": 0.495,
       "b_q1": 0.229,
       "b_q3": 0.413,
       "b_min": 0.163,
@@ -497,21 +498,21 @@
       ],
       "wgfz_median_von": 0.2,
       "wgfz_median_bis": 1.175,
-      "abweichung_median_pct": 3.488,
-      "abweichung_p90_pct": 15.438
+      "abweichung_median_pct": 3.501,
+      "abweichung_p90_pct": 15.518
     },
     "gwb_mit_gesamt_b": {
-      "b": 0.494,
-      "b_q1": 0.373,
-      "b_q3": 0.566,
+      "b": 0.495,
+      "b_q1": 0.376,
+      "b_q3": 0.565,
       "b_min": 0,
       "b_max": 1.185,
-      "b_p10": 0.255,
-      "b_p90": 0.768,
+      "b_p10": 0.256,
+      "b_p90": 0.765,
       "pruefung": null,
-      "tabellen": 82,
-      "uebernahmen": 257,
-      "punkte": 14687,
+      "tabellen": 83,
+      "uebernahmen": 258,
+      "punkte": 14963,
       "laender": [
         "BB",
         "BE",
@@ -531,11 +532,20 @@
       ],
       "wgfz_median_von": 0.4,
       "wgfz_median_bis": 3,
-      "abweichung_median_pct": 3.546,
-      "abweichung_p90_pct": 14.452
+      "abweichung_median_pct": 3.464,
+      "abweichung_p90_pct": 14.305
     }
   },
   "kurven": [
+    {
+      "wo": "BW Freiburg im Breisgau, Stadtkreis [mfh]",
+      "land": "BW",
+      "klasse": "gwb",
+      "quelle": "wert",
+      "brw": null,
+      "b": 0.522,
+      "punkte": 276
+    },
     {
       "wo": "NW Stadt Bielefeld [geschosswohnungsbau] BRW 200",
       "land": "NW",
@@ -1571,16 +1581,16 @@
       "wo": "SN Stadt Leipzig [mfh]",
       "land": "SN",
       "klasse": "gwb",
-      "quelle": "stuetzstelle",
+      "quelle": "wert",
       "brw": null,
-      "b": 0.812,
+      "b": 0.813,
       "punkte": 255
     },
     {
       "wo": "SN Landeshauptstadt Dresden [mfh]",
       "land": "SN",
       "klasse": "gwb",
-      "quelle": "stuetzstelle",
+      "quelle": "wert",
       "brw": null,
       "b": 0.736,
       "punkte": 250
