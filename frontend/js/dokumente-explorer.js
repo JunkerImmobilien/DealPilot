@@ -151,7 +151,9 @@
     var s = _stand, darf = !!(s && s.darf_ablegen && s.bereit !== false);
     var alle = alleOrdner();
     if (alle.indexOf(_ordner) < 0) _ordner = alle[0] || EINGANG;
-    var dateien = inOrdner(_ordner), eigen = _eigene.indexOf(_ordner) >= 0, istStd = alle.indexOf(_ordner) >= 0 && !eigen && !_ausDateien.some(function (x) { return teilbaum(_ordner, x); });
+    /* Eingang, Standardordner und Bank bleiben stehen (umbenennen, verschieben, löschen nur bei eigenen Ordnern) */
+    var fest = [EINGANG].concat((A() && A().STANDARD) || [], (X() && X().BANK) || ['Bank', 'Bank/Persönlich', 'Bank/Objekt']);
+    var dateien = inOrdner(_ordner), istStd = fest.indexOf(_ordner) >= 0;
     var h = '<div id="dpdx">';
     if (s && !s.darf_ablegen) h += '<p class="dpx-meld" style="background:#FBF6E9;border-left:3px solid var(--wl-c9a84c,#C9A84C);padding:8px 10px;border-radius:6px">Die Dokumentenablage gibt es ab dem Plan Starter. Vorhandene Dateien kannst du weiter ansehen und herunterladen.' + (s.loeschung_am ? ' Sie bleiben bis zum ' + esc(datum(s.loeschung_am)) + ' lesbar.' : '') + '</p>';
     if (s && s.bereit === false) h += '<p class="dpx-meld" style="color:#9E4943">Die Ablage ist auf dem Server gerade nicht eingerichtet. Bitte später noch einmal versuchen.</p>';
@@ -166,8 +168,8 @@
       + '<div class="dpx-leiste">'
       + (darf ? '<button type="button" class="dpx-k g" data-dpdx-hoch>Hochladen</button><input type="file" multiple id="dpdx-input2" style="display:none">' : '')
       + (darf ? '<button type="button" class="dpx-k" data-dpdx-neu>＋ Neuer Ordner</button>' : '')
-      + (!istStd && _ordner !== EINGANG ? '<button type="button" class="dpx-k" data-dpdx-umb>Umbenennen</button><button type="button" class="dpx-k" data-dpdx-oschieb>Verschieben</button>' : '')
-      + (!istStd && _ordner !== EINGANG ? '<button type="button" class="dpx-k rot" data-dpdx-oweg>Ordner löschen</button>' : '')
+      + (!istStd ? '<button type="button" class="dpx-k" data-dpdx-umb>Umbenennen</button><button type="button" class="dpx-k" data-dpdx-oschieb>Verschieben</button>' : '')
+      + (!istStd ? '<button type="button" class="dpx-k rot" data-dpdx-oweg>Ordner löschen</button>' : '')
       + (unterhalb(_ordner).length && A() && A().zipLaden ? '<button type="button" class="dpx-k" data-dpdx-zip>Herunterladen (ZIP)</button>' : '')
       + '</div>'
       + '<div class="dpdx-of" id="dpdx-of" style="display:none"></div>'
@@ -381,5 +383,5 @@
     laden().then(zeichnen);
   }
 
-  window.DpDokExplorer = { VERSION: 'v6340', einbauen: einbauen, _alleOrdner: alleOrdner };
+  window.DpDokExplorer = { VERSION: 'v6340b', einbauen: einbauen, _alleOrdner: alleOrdner };
 })();
