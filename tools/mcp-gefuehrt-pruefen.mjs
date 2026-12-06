@@ -6,7 +6,7 @@
    Datenbank, Vorgaben und Rechenkern sowie die Ausführung schreibender Werkzeuge (Prüfer-Haken), gezählt wird, ob geschrieben wird.
    A  Werkzeug und Prompt   B  Spiegel der App (Reihenfolge, Fragen, Auswahlwerte, Einheiten)   C  Antworten prüfen
    D  neues Objekt: sammeln, EINE Rückfrage am Ende mit allen Werten   E  vorhandenes Objekt: Rückfrage je Block über felder_aendern
-   F  Überspringen, Pflicht, Kennzahlen   G  Hub: Token nicht im Text   H  Gegenproben
+   F  Überspringen, Pflicht, Kennzahlen   G  Hub: Token nicht im Text   H  Gegenproben   I  v6240 Ansicht (eingabe.js, ui/eingabe.html)
    Aufruf: node tools/mcp-gefuehrt-pruefen.mjs [--live]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
@@ -165,6 +165,32 @@ ok(!/fragen:\s*\[\s*\{\s*et:/.test(q) && /fuehrung\.luecken|F\.luecken/.test(q),
 AUS.length = 1;
 const ohneTor = (await W.aufrufen(z, 'objekt_anlegen', { felder: { kp: '1' }, bestaetigt: true, bestaetigung: 'dpb' + 'a'.repeat(40) }, BASIS)).ergebnis;
 ok(ohneTor.ok !== true && AUS.length === 1, 'erfundener Token: nicht ausgeführt');
+
+
+/* ── I · v6240 Ansicht ── */
+console.log('I  v6240 · Ansicht (Fortschritt, fehlende Pflicht, Kennzahlen, Text ohne Ansicht)');
+const EG = require(B('services/mcp/eingabe.js'));
+const V = require(B('services/mcp/visuell.js'));
+r = await G.objekt_gefuehrt(ctx(), { antworten: { plz: '12345', ort: 'Beispielstadt', str: 'Musterweg', hnr: '3' } });
+ok(r.art === 'gefuehrt' && Array.isArray(r.schritte) && r.schritte.length >= 10 && r.schritte[0].stand === 'fertig' && r.schritte.some((s) => s.aktuell && s.schritt === 'objart'),
+  'Schritte in der Reihenfolge der App mit Stand (Adresse erledigt, aktuell Art und Größe): ' + r.schritte.length + ' Schritte');
+ok(r.fehlende_pflicht.length >= 3 && r.fehlende_pflicht.some((x) => x.schritt === 'nkm') && !r.fehlende_pflicht.some((x) => x.schritt === 'plz'), 'fehlende Pflichtschritte ohne die erledigte Adresse');
+ok(r.schritte.filter((s) => s.pflicht).length >= 4, 'Pflichtschritte gekennzeichnet');
+r = await G.objekt_gefuehrt(ctx(), { antworten: Object.assign({}, SAMMEL, { hg_ul: '900', hg_nul: '600' }) });
+ok(r.kennzahlen.score === 63 && r.kennzahlen.stufe_wort === 'Solide' && r.kennzahlen.stufe_farbe, 'Score-Stufe aus ScoreTier (gespiegelte Kette): ' + r.kennzahlen.stufe_wort);
+ok(!r.fehlende_pflicht.length && r.schritte.filter((s) => s.pflicht).every((s) => s.stand === 'fertig'), 'nach der Pflicht: keine fehlende Pflicht mehr');
+const md = EG.markdown(r);
+ok(/Objekt geführt erfassen/.test(md) && /Fortschritt/.test(md) && /Deal-Score \| 63 Solide/.test(md) && /Rückfrage zum Speichern/.test(md), 'Text ohne Ansicht: Fortschritt, Kennzahlen, Rückfrage');
+const vm = V.markdown(r);
+ok(vm === md, 'visuell.markdown nimmt die Darstellung der Eingabe');
+const lt = V.listeErgaenzen(W.liste()).find((x) => x.name === 'objekt_gefuehrt');
+ok(lt._meta && lt._meta.ui && lt._meta.ui.resourceUri === EG.UI_URI && lt._meta['openai/outputTemplate'] === EG.UI_URI, 'tools/list: Ansicht ' + EG.UI_URI);
+ok(V.RESSOURCEN.some((x) => x.uri === EG.UI_URI) && /DealPilot Eingabe/.test(V.ressourceLesen(EG.UI_URI, BASIS).contents[0].text), 'resources/list und resources/read liefern die Ansicht');
+const html = lies('backend/src/services/mcp/ui/eingabe.html');
+ok(!/<script[^>]+src=|<link[^>]+href=|@import|https?:\/\/(?!www\.w3)/.test(html.replace(/<!--[\s\S]*?-->/g, '')), 'Ansicht ohne externe Skripte, Schriften oder Adressen');
+ok(/ui\/initialize/.test(html) && /tools\/call/.test(html) && /naechster_aufruf/.test(html) && /function esc\(/.test(html), 'Ansicht: Host-Brücke, Speichern nur mit naechster_aufruf nach dem Klick, Texte escaped');
+const ant = V.antwort('objekt_gefuehrt', r, {});
+ok(ant.structuredContent && ant.structuredContent.art === 'gefuehrt' && ant.content[0].text === md, 'tools/call: Text zuerst, structuredContent für die Ansicht');
 
 if (process.argv.includes('--live')) console.log('  ..  live: Teil von tools/mcp-akquise-pruefen.mjs --live (gemeinsamer Container-Lauf)');
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');

@@ -83,6 +83,9 @@ const ARGS = {
   immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
   einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
   hub_linien_setzen: [{ linien: ['privat', 'investor'] }, { linien: ['privat'] }],   /* v6180 */
+  immometrica_angebote: [{ suche_id: '110695' }, { suche_id: '110695', seite: 2 }],   /* v6240 */
+  immometrica_abruf_automatik: [{ an: true }, { an: false }],   /* v6240 */
+  mieterhoehung_eintragen: [{ id: ID1, auf: 650 }, { id: ID1, auf: 660 }],   /* v6240 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */

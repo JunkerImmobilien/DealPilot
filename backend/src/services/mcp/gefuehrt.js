@@ -256,11 +256,29 @@ async function objekt_gefuehrt(ctx, a) {
     aus.bestaetigung_noetig = true; aus.frage = aus.speichern.frage; aus.naechster_aufruf = aus.speichern.naechster_aufruf; aus.gueltig_bis = aus.speichern.gueltig_bis;
   }
   if (pflichtErfasst || kz.gerechnet) aus.kennzahlen = Object.assign({ mit_antworten_dieser_runde: Object.keys(gueltig).length ? true : undefined }, kz);
+  /* v6240 · Ansicht (ui://dealpilot/eingabe-…): alle Schritte der App-Reihenfolge mit Stand, fehlende Pflichtschritte, Stufe des Scores
+     aus ScoreTier (gespiegelt, dieselbe Kette wie die Objektkarte). Nichts Neues gerechnet. */
+  aus.art = 'gefuehrt';
+  try {
+    const alle = F.luecken({ objart: d.objart }, { modus: 'anlegen' });
+    const aktuell = block ? _schluessel(block) : null;
+    aus.schritte = alle.map((b) => {
+      const k = _schluessel(b), et = etappen.find((e) => e.nr === (b.et || 1)) || {};
+      return { schritt: k, etappe: b.et || 1, etappe_name: et.name || undefined, frage: String(b.frage || k).slice(0, 120), pflicht: pflicht(b),
+        stand: beantwortet(b, d) ? 'fertig' : (ueber.has(k) ? 'uebersprungen' : 'offen'), aktuell: k === aktuell || undefined };
+    });
+  } catch (e) { aus.schritte = undefined; }
+  aus.fehlende_pflicht = pflichtOffen.map((b) => ({ schritt: _schluessel(b), frage: String(b.frage || '').slice(0, 120) }));
+  if (aus.kennzahlen && aus.kennzahlen.score != null) {
+    try { const s = require('../rechenkerne').stufe(aus.kennzahlen.score); aus.kennzahlen.stufe_wort = s.wort; aus.kennzahlen.stufe_farbe = s.farbe; } catch (e) { /* ohne Stufe */ }
+  }
+  if (obj) aus.link = (() => { try { return require('./integrationen').appLink(ctx, { zu: '1', obj: obj.id, reiter: 'objekt' }); } catch (e) { return undefined; } })();
   aus.hinweis = (block ? 'Stell dem Nutzer die frage des Schritts (die Felder in fragen, mit Einheit und erlaubten Werten), eine Frage nach der anderen ist auch gut. '
       + 'Mit seinen Antworten objekt_gefuehrt erneut aufrufen' + (obj ? ' (id ' + obj.id + ')' : ', ohne id und mit ALLEN bisherigen antworten (gesammelt)') + '. '
       + 'Weiß er etwas nicht, den Schritt in ueberspringen aufnehmen, nie selbst einen Wert annehmen. ' : 'Alle Schritte sind beantwortet. ')
     + (aus.speichern && aus.speichern.bestaetigung_noetig ? 'Speichern erst nach dem Ja des Nutzers mit naechster_aufruf (zeigt vorher alt und neu). ' : '')
     + (mitVorschlag && obj ? 'Für Schätzvorschläge gibt es feld_vorschlag (nur belegte Ableitungen). ' : '')
+    + (!obj && aus.speichern && aus.speichern.bestaetigung_noetig ? 'Nach dem Anlegen objekt_gefuehrt mit der neuen id aufrufen: dann stehen die gespeicherten Kennzahlen da und die restlichen Schritte. ' : '')
     + 'Score-Stufe wörtlich übernehmen.';
   return aus;
 }

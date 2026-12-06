@@ -18,7 +18,7 @@ const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs m
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6210';   /* v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
+const SERVER_VERSION = '6240';   /* v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 

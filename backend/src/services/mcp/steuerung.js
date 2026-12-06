@@ -78,8 +78,12 @@ async function kosten(userId, bereich) {
 }
 
 /** Am Konto setzen (wie flowProfil.blobNeu: vorhandenen Blob ergänzen, sonst mit Marke flow_angelegt anlegen, damit der Browser zusammenführt) */
-async function setzen(userId, bereich, ein) {
-  const k = BEREICH[bereich].schluessel;
+async function setzen(userId, bereich, ein) { return schluesselSetzen(userId, BEREICH[bereich].schluessel, ein); }
+/** v6240 · derselbe Weg für jeden Schalter am Konto (auch dp_imo_mcp_auto, services/mcp/immometrica.js) */
+async function schluesselLesen(userId, k) {
+  try { const v = await _vorgaben(userId); const w = v && v.keys ? v.keys[k] : null; return w == null ? null : String(w); } catch (e) { return null; }
+}
+async function schluesselSetzen(userId, k, ein) {
   const bv = await _vorgaben(userId);
   const stand = new Date(deps().jetzt()).toISOString();
   const neu = Object.assign({}, bv || { nutzer: userId }, { keys: Object.assign({}, (bv && bv.keys) || {}, { [k]: ein ? '1' : '0' }), stand: stand });
@@ -372,5 +376,5 @@ function registrieren(eigene) {
   if (qc && typeof qc.fn === 'function' && !qc.fn._v6150) qc.fn = qcHuelle(qc.fn);
 }
 
-module.exports = { WERKZEUGE, registrieren, BEREICH, wert, an, kosten, setzen, bewahren, einstellung_mpi_automatik, mpiHinweis, mpiFuerQuickcheck, mpiSchluessel,
+module.exports = { WERKZEUGE, registrieren, BEREICH, wert, an, kosten, setzen, schluesselLesen, schluesselSetzen, bewahren, einstellung_mpi_automatik, mpiHinweis, mpiFuerQuickcheck, mpiSchluessel,
   qcHuelle, ablage_datei_oeffnen, ausUnterlagen, ausExpose, nachbereiten, _setzeDeps };

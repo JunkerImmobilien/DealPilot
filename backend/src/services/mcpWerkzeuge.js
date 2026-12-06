@@ -772,6 +772,7 @@ require('./mcp/vorschlaege').registrieren(EIGENE);   /* v6070 · felder_fehlend 
 require('./mcp/akquise').registrieren(EIGENE);   /* v6080 · Akquise: Exposé einlesen, ablegen, Quick-Check, anlegen (services/mcp/akquise.js) */
 require('./mcp/immometrica').registrieren(EIGENE);   /* v6080 · ImmoMetrica: Suchaufträge, Treffer, Übernahme (services/mcp/immometrica.js) */
 require('./mcp/gefuehrt').registrieren(EIGENE);   /* v6080 · geführte Eingabe der App (services/mcp/gefuehrt.js) */
+require('./mcp/mieterhoehung').registrieren(EIGENE);   /* v6240 · Mietleiter und Mieterhöhung eintragen, Kern mietpotenzial-kern (services/mcp/mieterhoehung.js) */
 require('./mcp/pipeline').registrieren(EIGENE);   /* v6150 · Akquise-Pipeline: Status setzen, verwerfen, Fall anlegen (services/mcp/pipeline.js) */
 require('./mcp/waechter').registrieren(EIGENE);   /* v6150 · ImmoMetrica-Wächter je Suchauftrag (services/mcp/waechter.js) */
 require('./mcp/linien').registrieren(EIGENE);   /* v6180 · Linien des Hubs lesen und abwählen (services/mcp/linien.js) */

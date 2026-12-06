@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Eingabe</title>
+<!-- v6240 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für drei Werkzeuge (services/mcp/eingabe.js):
+     · objekt_gefuehrt: Fortschritt je Schritt der geführten Eingabe der App, fehlende Pflichtschritte, die Fragen des aktuellen Schritts
+       als Formular (Weiter ruft objekt_gefuehrt mit den Antworten, Überspringen mit ueberspringen), Kennzahlen mit Score-Stufe,
+       Rückfrage zum Speichern: „Speichern“ sendet den naechster_aufruf von DealPilot nach DIESEM Klick (Einmal-Token).
+     · mieterhoehung_berechnen: Mietleiter je Wohnung, heute → zulässig (§ 558) → Ziel, mit Terminen und Summen.
+     · immometrica_angebote, immometrica_kontingent: Kontingent (genutzt, 95-Prozent-Grenze, Anteil des Connectors), Rückfrage zum Abruf
+       („Abrufen“ sendet naechster_aufruf nach dem Klick), Angebote mit Link zum Inserat und „In DealPilot prüfen“.
+     Keine externen Skripte, Schriften oder Bilder. Texte werden nie als HTML eingesetzt (esc). Fenster nur mit × bzw. Abbrechen. -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.marke{display:flex;align-items:center;gap:8px;font:600 13px "Space Grotesk",Inter,sans-serif;color:var(--tx2);flex-wrap:wrap}
+.marke i{width:10px;height:10px;border-radius:50%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));display:inline-block}
+.kopf{margin:10px 0 6px}.kopf h1{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.sagen{color:var(--tx2);margin:2px 0 12px;font-size:13.5px}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;margin-bottom:12px}
+.karte>h2{font-size:15.5px;margin-bottom:10px}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:34px}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:default}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+/* Fortschritt */
+.balken{height:10px;border-radius:99px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden;position:relative}
+.balken>b{display:block;height:100%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.balken>.mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--rot)}
+.zahlen{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--tx2);margin-top:4px;flex-wrap:wrap}
+.schritte{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sch{border:1px solid var(--rand);border-radius:999px;padding:2px 10px;font:600 12px Inter,sans-serif;color:var(--tx2);background:var(--fl2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sch.fertig{border-color:var(--gruen);color:var(--gruen)}
+.sch.uebersprungen{text-decoration:line-through}
+.sch.pflicht.offen{border-color:var(--rot);color:var(--rot)}
+.sch.aktuell{outline:2px solid var(--gold);outline-offset:1px;color:var(--tx)}
+.fehlt{color:var(--rot);font-size:13px;margin-top:8px}
+/* Formular */
+.feld{display:grid;gap:4px;margin-bottom:10px}
+.feld label{font-weight:600;font-size:13px}
+.feld small{color:var(--tx2);font-size:12px}
+input,select{font:14px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);border-radius:9px;padding:7px 10px;background:var(--fl);color:var(--tx);width:100%;max-width:420px;min-height:36px}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
+.abgew{border-left:3px solid var(--rot);padding:4px 10px;margin:6px 0;font-size:13px}
+/* Kacheln */
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kachel{border:1px solid var(--rand);border-radius:12px;padding:10px;background:var(--fl2)}
+.kachel .v{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.stufe{display:inline-block;border-radius:999px;padding:1px 9px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;color:#050505;background:var(--gold)}
+.stufe.green{background:var(--gruen);color:#fff}.stufe.red{background:var(--rot);color:#fff}.stufe.top{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+/* Mietleiter */
+.whg{border-top:1px solid var(--rand);padding:10px 0}.whg:first-of-type{border-top:0}
+.whg h3{font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.leiter{display:grid;grid-template-columns:86px minmax(0,1fr) 92px;gap:4px 8px;align-items:center;margin-top:6px;font-size:12.5px}
+.leiter .bar{height:12px;border-radius:6px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden}
+.leiter .bar b{display:block;height:100%}
+.b-ist{background:#8d8676}.b-zul{background:var(--gold)}.b-ziel{background:var(--gruen)}
+.leiter .wert{text-align:right;font:600 12.5px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
+.klein{color:var(--tx2);font-size:12.5px;overflow-wrap:anywhere}
+.summe{display:flex;gap:14px;flex-wrap:wrap;font-weight:600}
+/* Angebote */
+.ang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-top:1px solid var(--rand);padding:10px 0}.ang:first-of-type{border-top:0}
+.ang .t{font-weight:600;overflow-wrap:anywhere}
+.ang .r{font:700 14px "Space Grotesk",Inter,sans-serif;text-align:right;white-space:nowrap}
+.ang a{color:var(--gold-lo)}:root[data-theme="dark"] .ang a{color:var(--gold-hi)}
+.badge{display:inline-block;font:600 11px Inter,sans-serif;border-radius:6px;padding:1px 7px;margin:3px 6px 0 0;border:1px solid var(--rand);color:var(--tx2)}
+.badge.dp{border-color:var(--gruen);color:var(--gruen)}
+.dlg{position:fixed;inset:0;background:rgba(5,5,5,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg>div{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:16px;max-width:460px;width:100%;position:relative}
+.dlg .x{position:absolute;top:8px;right:8px;min-height:28px;padding:2px 8px}
+.leer{color:var(--tx2);font-size:13px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot</div><p class="leer">Lädt …</p></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = null;   /* letztes Ergebnis */
+  var gesammelt = {};  /* neues Objekt: alle bisherigen Antworten (objekt_gefuehrt ohne id braucht sie bei jedem Aufruf) */
+  var uebersprungen = [];
+  var app = document.getElementById('app');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x, st) { if (x == null || !isFinite(Number(x))) return ''; return Number(x).toLocaleString('de-DE', { minimumFractionDigits: st || 0, maximumFractionDigits: st == null ? 2 : st }); }
+  function eur(x) { return x == null || !isFinite(Number(x)) ? '·' : zahl(x, 0) + ' €'; }
+  function mmjj(ym) { return /^\d{4}-\d{2}/.test(ym || '') ? ym.slice(5, 7) + '/' + ym.slice(0, 4) : ''; }
+  function kopf(titel, sagen) { return '<div class="marke"><i></i>DealPilot</div><div class="kopf"><h1>' + esc(titel) + '</h1></div>' + (sagen ? '<p class="sagen">' + esc(sagen) + '</p>' : ''); }
+  function dialog(text, knoepfe) {
+    var d = document.createElement('div'); d.className = 'dlg';
+    d.innerHTML = '<div role="dialog" aria-modal="true"><button class="x" aria-label="Schließen">×</button><p>' + esc(text) + '</p><div class="knoepfe"></div></div>';
+    var zu = function () { d.remove(); document.removeEventListener('keydown', esc1); };
+    var esc1 = function (ev) { if (ev.key === 'Escape') zu(); };
+    document.addEventListener('keydown', esc1);
+    d.querySelector('.x').onclick = zu;
+    var k = d.querySelector('.knoepfe');
+    (knoepfe || [{ t: 'OK' }]).forEach(function (b) { var x = document.createElement('button'); x.textContent = b.t; if (b.p) x.className = 'p'; x.onclick = function () { zu(); if (b.f) b.f(); }; k.appendChild(x); });
+    document.body.appendChild(d);
+  }
+
+  /* ── Art bestimmen (auch die Rückfrage des Tors: vorschau.ergebnis) ── */
+  function artVon(e) { if (!e) return null; if (e.art === 'gefuehrt' || e.art === 'mietleiter' || e.art === 'immometrica') return e.art; var v = e.vorschau && e.vorschau.ergebnis; return v && v.art ? v.art : null; }
+  function zeigen(e) {
+    if (!e) return; stand = e;
+    var a = artVon(e);
+    if (a === 'gefuehrt') return gefuehrt(e);
+    if (a === 'mietleiter') return mietleiter(e);
+    if (a === 'immometrica') return immometrica(e);
+    app.innerHTML = kopf('DealPilot', e.hinweis || e.frage || '');
+  }
+
+  /* ══ Geführte Eingabe ══ */
+  function gefuehrt(e) {
+    var f = e.fortschritt || {}, pct = f.bloecke ? Math.round(f.fertig / f.bloecke * 100) : 0;
+    if (e.gesammelt) Object.keys(e.gesammelt).forEach(function (k) { gesammelt[k] = e.gesammelt[k]; });
+    var h = kopf('Objekt geführt erfassen' + (e.objektnummer ? ' · Nr. ' + e.objektnummer : (e.neu ? ' · neues Objekt' : '')),
+      e.pflicht_erfasst ? 'Alle Pflichtschritte sind erfasst.' : 'Schritt für Schritt wie die Datenaufnahme der App.');
+    h += '<div class="karte"><div class="lab">Fortschritt</div><div class="balken" style="margin-top:6px"><b style="width:' + pct + '%"></b></div>'
+      + '<div class="zahlen"><span>' + esc(f.fertig || 0) + ' von ' + esc(f.bloecke || 0) + ' Schritten</span>' + (f.uebersprungen ? '<span>' + esc(f.uebersprungen) + ' übersprungen</span>' : '') + '</div>';
+    if (e.schritte && e.schritte.length) h += '<div class="schritte">' + e.schritte.map(function (s) {
+      return '<span class="sch ' + esc(s.stand) + (s.pflicht ? ' pflicht' : '') + (s.aktuell ? ' aktuell' : '') + '" title="' + esc(s.frage) + '">' + (s.stand === 'fertig' ? '✓ ' : '') + esc(kurz(s.frage)) + '</span>';
+    }).join('') + '</div>';
+    if (e.fehlende_pflicht && e.fehlende_pflicht.length) h += '<div class="fehlt">Fehlt noch (Pflicht): ' + esc(e.fehlende_pflicht.map(function (x) { return kurz(x.frage || x.schritt); }).join(', ')) + '</div>';
+    h += '</div>';
+    if (e.abgewiesen && e.abgewiesen.length) h += '<div class="karte"><h2>Nicht übernommen</h2>' + e.abgewiesen.map(function (x) { return '<div class="abgew"><b>' + esc(x.feld) + '</b> („' + esc(x.gesagt) + '“): ' + esc(x.grund) + (x.erlaubte_werte ? ' · erlaubt: ' + esc(x.erlaubte_werte.join(', ')) : '') + '</div>'; }).join('') + '</div>';
+    if (e.bestaetigung_noetig && e.naechster_aufruf) {
+      h += '<div class="karte"><h2>Speichern?</h2><p>' + esc(e.frage || '') + '</p><div class="knoepfe"><button class="p" id="speichern">Speichern</button><button id="nicht">Noch nicht</button></div></div>';
+    }
+    if (e.schritt) {
+      var s = e.schritt;
+      h += '<div class="karte"><div class="lab">' + esc((s.etappe_name || 'Etappe ' + s.etappe) + (s.pflicht ? ' · Pflicht' : '')) + '</div><h2 style="margin-top:4px">' + esc(s.frage || s.schritt) + '</h2><form id="frm">'
+        + (s.fragen || []).map(function (q) {
+          var id = 'f_' + q.feld, wert = q.steht_auf != null ? q.steht_auf : (gesammelt[q.feld] != null ? gesammelt[q.feld] : '');
+          var platz = q.vorgabe_aus_profil != null ? 'Vorgabe ' + q.vorgabe_aus_profil : (q.vorschlag && q.vorschlag.wert != null ? 'Vorschlag ' + q.vorschlag.wert : '');
+          var feld = q.erlaubte_werte ? '<select id="' + esc(id) + '" data-feld="' + esc(q.feld) + '"><option value="">bitte wählen</option>' + q.erlaubte_werte.map(function (w) { return '<option value="' + esc(w.wert) + '"' + (String(w.wert) === String(wert) ? ' selected' : '') + '>' + esc(w.text || w.wert) + '</option>'; }).join('') + '</select>'
+            : '<input id="' + esc(id) + '" data-feld="' + esc(q.feld) + '" value="' + esc(wert) + '" placeholder="' + esc(platz) + '" inputmode="' + (/Euro|Prozent|m²|Anzahl|Jahr/.test(q.einheit) ? 'decimal' : 'text') + '">';
+          return '<div class="feld"><label for="' + esc(id) + '">' + esc(q.bezeichnung) + '</label>' + feld + '<small>' + esc(q.einheit) + (q.hilfe ? ' · ' + q.hilfe : '') + '</small></div>';
+        }).join('') + (s.nur_in_der_app ? '<p class="klein">' + esc(s.nur_in_der_app) + '</p>' : '')
+        + '<div class="knoepfe"><button class="p" type="submit">Weiter</button><button type="button" id="skip">Weiß ich nicht, überspringen</button></div></form></div>';
+    }
+    var k = e.kennzahlen;
+    if (k && k.gerechnet) {
+      h += '<div class="karte"><h2>Kennzahlen' + (k.gespeichert === false ? ' <span class="lab">Vorschau</span>' : '') + '</h2><div class="kacheln">'
+        + kachel('Deal-Score', k.score != null ? Math.round(k.score) + (k.stufe_wort ? ' <span class="stufe ' + esc(k.stufe_farbe || '') + '">' + esc(String(k.stufe_wort).toUpperCase()) + '</span>' : '') : 'offen', true)
+        + kachel('Bruttorendite', k.bruttorendite_pct != null ? zahl(k.bruttorendite_pct) + ' %' : '·')
+        + kachel('Nettorendite', k.nettorendite_pct != null ? zahl(k.nettorendite_pct) + ' %' : '·')
+        + kachel('Cashflow vor Steuer', k.cashflow_vor_steuer_monat != null ? eur(k.cashflow_vor_steuer_monat) + '/Monat' : '·')
+        + kachel('DSCR', k.dscr != null ? zahl(k.dscr) : '·') + '</div>'
+        + (k.fehlt_fuer_score ? '<p class="klein">Für den Score fehlt: ' + esc(k.fehlt_fuer_score.join(', ')) + '</p>' : '') + '</div>';
+    }
+    if (e.link) h += '<p class="klein"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">In DealPilot öffnen</a></p>';
+    app.innerHTML = h;
+    var frm = document.getElementById('frm');
+    if (frm) frm.onsubmit = function (ev) {
+      ev.preventDefault();
+      var ant = {};
+      Array.prototype.forEach.call(frm.querySelectorAll('[data-feld]'), function (x) { if (String(x.value).trim() !== '') ant[x.getAttribute('data-feld')] = x.value.trim(); });
+      weiter(ant, null);
+    };
+    var sk = document.getElementById('skip');
+    if (sk) sk.onclick = function () { weiter({}, e.schritt.ueberspringen_mit || e.schritt.schritt); };
+    var sp = document.getElementById('speichern');
+    if (sp) sp.onclick = function () { sp.disabled = true; aufruf(e.naechster_aufruf.name, e.naechster_aufruf.arguments, function (r) {
+      var id = r && (r.id || r.objekt_id);
+      if (id && !e.objekt_id) { gesammelt = {}; uebersprungen = []; aufruf('objekt_gefuehrt', { id: id }); }
+      else if (e.objekt_id) aufruf('objekt_gefuehrt', { id: e.objekt_id });
+      else dialog((r && (r.hinweis || r.frage)) || 'Gespeichert.');
+    }); };
+    var ni = document.getElementById('nicht');
+    if (ni) ni.onclick = function () { ni.closest('.karte').remove(); };
+  }
+  function kurz(t) { t = String(t || ''); return t.length > 42 ? t.slice(0, 40) + '…' : t; }
+  function kachel(l, v, html) { return '<div class="kachel"><div class="lab">' + esc(l) + '</div><div class="v">' + (html ? v : esc(v)) + '</div></div>'; }
+  function weiter(ant, skip) {
+    if (skip && uebersprungen.indexOf(skip) < 0) uebersprungen.push(skip);
+    var args = {};
+    if (stand && stand.objekt_id) { args.id = stand.objekt_id; args.antworten = ant; }
+    else { Object.keys(ant).forEach(function (k) { gesammelt[k] = ant[k]; }); args.antworten = Object.assign({}, gesammelt); }
+    if (uebersprungen.length) args.ueberspringen = uebersprungen.slice();
+    aufruf('objekt_gefuehrt', args);
+  }
+
+  /* ══ Mietleiter ══ */
+  function mietleiter(e) {
+    if (e.ok === false) { app.innerHTML = kopf('Mietleiter', e.hinweis || ''); return; }
+    var ws = e.wohnungen || [], max = 0;
+    ws.forEach(function (w) { [w.ist_monat, w.zulaessig && w.zulaessig.monat, w.ziel && w.ziel.monat].forEach(function (x) { if (x > max) max = x; }); });
+    var b = function (x, kl) { var p = max > 0 && x > 0 ? Math.max(2, Math.round(x / max * 100)) : 0; return '<div class="bar"><b class="' + kl + '" style="width:' + p + '%"></b></div>'; };
+    var s = e.summe || {};
+    var h = kopf('Mietleiter · ' + (e.adresse || ''), 'Heute, zulässig nach § 558 BGB und Ziel bei Neuvermietung. Orientierung, keine Rechtsberatung.');
+    h += '<div class="karte"><div class="summe"><span>Heute ' + eur(s.ist_monat) + '</span><span>Zulässig ' + eur(s.zulaessig_monat) + ' <span class="klein">(+' + eur(s.plus_zulaessig_monat) + '/Monat)</span></span><span>Ziel ' + eur(s.ziel_monat) + '</span></div></div>';
+    h += '<div class="karte">' + ws.map(function (w) {
+      var z = w.zulaessig || {}, zi = w.ziel;
+      return '<div class="whg"><h3>' + esc(w.nr ? 'Wohnung ' + w.nr : 'Objekt') + (w.lage ? '<span class="klein">' + esc(w.lage) + '</span>' : '') + (w.wfl_m2 ? '<span class="klein">' + zahl(w.wfl_m2) + ' m²</span>' : '') + (w.status === 'leer' ? '<span class="badge">leer</span>' : '') + '</h3>'
+        + '<div class="leiter"><span>Heute</span>' + b(w.ist_monat, 'b-ist') + '<span class="wert">' + (w.status === 'leer' ? 'leer' : eur(w.ist_monat)) + '</span>'
+        + '<span>Zulässig</span>' + b(z.monat, 'b-zul') + '<span class="wert">' + (z.monat != null ? eur(z.monat) : '·') + '</span>'
+        + '<span>Ziel</span>' + b(zi && zi.monat, 'b-ziel') + '<span class="wert">' + (zi ? eur(zi.monat) : '·') + '</span></div>'
+        + (z.termin_text ? '<div class="klein" style="margin-top:4px">' + esc(z.termin_text) + '</div>' : '')
+        + (z.text ? '<div class="klein">' + esc(z.text) + '</div>' : '')
+        + (zi ? '<div class="klein">Ziel: ' + esc(zi.herkunft) + (zi.text ? '. ' + esc(zi.text) : '') + '</div>' : '')
+        + ((z.hinweise || []).length ? '<div class="klein">' + esc(z.hinweise.join(' ')) + '</div>' : '')
+        + (w.status !== 'leer' && z.plus_monat > 0.01 ? '<div class="knoepfe"><button data-ein="' + esc(w.nr || '') + '" data-auf="' + esc(z.monat) + '" data-ab="' + esc(z.wirksam_ab || '') + '">Erhöhung auf ' + eur(z.monat) + ' eintragen</button></div>' : '')
+        + '</div>';
+    }).join('') + '</div>';
+    var w0 = ws[0];
+    if (w0) h += '<p class="klein">Vergleichsmiete: ' + esc(w0.vergleichsmiete && w0.vergleichsmiete.qm ? zahl(w0.vergleichsmiete.qm) + ' €/m², ' + w0.vergleichsmiete.herkunft : 'nicht ermittelt') + '. ' + esc(w0.kappung ? w0.kappung.text : '') + ' ' + esc(w0.mietpreisbremse ? w0.mietpreisbremse.text || '' : '') + '</p>';
+    if (e.link) h += '<p class="klein"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">Reiter Miete öffnen</a></p>';
+    app.innerHTML = h;
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-auf]'), function (bt) {
+      bt.onclick = function () {
+        var args = { id: e.id, auf: Number(bt.getAttribute('data-auf')) };
+        if (bt.getAttribute('data-ein')) args.einheit = bt.getAttribute('data-ein');
+        bt.disabled = true;
+        aufruf('mieterhoehung_eintragen', args, function (r) {
+          bt.disabled = false;
+          if (r && r.bestaetigung_noetig && r.naechster_aufruf) dialog(r.frage || 'Eintragen?', [{ t: 'Eintragen', p: true, f: function () { aufruf(r.naechster_aufruf.name, r.naechster_aufruf.arguments, function (x) { dialog((x && x.hinweis) || 'Eingetragen.'); }); } }, { t: 'Abbrechen' }]);
+          else dialog((r && r.hinweis) || 'Nicht eingetragen.');
+        });
+      };
+    });
+  }
+
+  /* ══ ImmoMetrica ══ */
+  function meter(k) {
+    if (!k) return '';
+    var lim = k.limit || 600, g = k.genutzt, pg = g != null ? Math.min(100, Math.round(g / lim * 100)) : 0, grenze = Math.round(k.grenze_gesamt / lim * 100);
+    var pc = k.deckel_connector ? Math.min(100, Math.round((k.connector_genutzt || 0) / k.deckel_connector * 100)) : 0;
+    return '<div class="lab">Monatskontingent ImmoMetrica</div><div class="balken" style="margin-top:6px"><b style="width:' + pg + '%"></b><span class="mark" style="left:' + grenze + '%"></span></div>'
+      + '<div class="zahlen"><span>' + (g != null ? zahl(g) + ' von ' + zahl(lim) + ' genutzt' : 'Stand in diesem Monat unbekannt') + '</span><span>Grenze ' + zahl(k.grenze_gesamt) + ' (95 %)</span></div>'
+      + '<div class="lab" style="margin-top:10px">Davon über Claude und ChatGPT</div><div class="balken" style="margin-top:6px"><b style="width:' + pc + '%"></b></div>'
+      + '<div class="zahlen"><span>' + zahl(k.connector_genutzt || 0) + ' von höchstens ' + zahl(k.deckel_connector) + ' (20 %)</span></div>';
+  }
+  function immometrica(e0) {
+    var v = e0.vorschau && e0.vorschau.ergebnis && e0.vorschau.ergebnis.art === 'immometrica' ? e0.vorschau.ergebnis : null, e = v || e0, h;
+    if (v || e.ansicht === 'rueckfrage') {
+      h = kopf('ImmoMetrica abrufen?' + (e.suche_name ? ' · ' + e.suche_name : ''), e0.frage || e.bestaetigungsfrage || e.kontingent_text || '');
+      h += '<div class="karte">' + meter(e.kontingent) + (e0.naechster_aufruf ? '<div class="knoepfe"><button class="p" id="abrufen">Abrufen</button><button id="nein">Nicht abrufen</button></div>' : '<p class="klein">' + esc(e.hinweis || '') + '</p>') + '</div>';
+      app.innerHTML = h;
+      var ab = document.getElementById('abrufen');
+      if (ab) ab.onclick = function () { ab.disabled = true; aufruf(e0.naechster_aufruf.name, e0.naechster_aufruf.arguments); };
+      var ne = document.getElementById('nein'); if (ne) ne.onclick = function () { app.innerHTML = kopf('ImmoMetrica', 'Nichts abgerufen, nichts gezählt.'); };
+      return;
+    }
+    if (e.ansicht === 'gesperrt') { app.innerHTML = kopf('ImmoMetrica', e.hinweis || '') + (e.kontingent ? '<div class="karte">' + meter(e.kontingent) + '</div>' : ''); return; }
+    if (e.ansicht === 'kontingent') {
+      app.innerHTML = kopf('ImmoMetrica-Kontingent', e.kontingent_text || '') + '<div class="karte">' + meter(e.kontingent)
+        + '<p class="klein" style="margin-top:10px">' + esc(e.ohne_rueckfrage ? 'Abrufe ohne Rückfrage sind an.' : 'Vor jedem Abruf kommt eine Rückfrage mit dem Verbrauch.') + ' ' + esc(e.seiten_im_cache != null ? e.seiten_im_cache + ' Seiten liegen 24 Stunden in DealPilot.' : '') + '</p></div>'
+        + '<p class="klein">' + esc(e.hinweis || '') + '</p>';
+      return;
+    }
+    if (e.ansicht === 'angebot' && e.angebot) {
+      var a = e.angebot;
+      app.innerHTML = kopf(a.titel || 'Angebot ' + a.angebot_id, a.adresse || '') + '<div class="karte"><div class="kacheln">' + kachel('Kaufpreis', eur(a.kaufpreis_eur)) + kachel('Wohnfläche', a.wohnflaeche_m2 ? zahl(a.wohnflaeche_m2) + ' m²' : '·')
+        + kachel('Kaltmiete', a.kaltmiete_monat_eur ? eur(a.kaltmiete_monat_eur) : '·') + kachel('Bruttorendite', a.bruttorendite_pct != null ? zahl(a.bruttorendite_pct) + ' %' : '·') + kachel('Baujahr', a.baujahr || '·') + '</div>'
+        + '<div class="knoepfe">' + (a.link_angebot ? '<a href="' + esc(a.link_angebot) + '" target="_blank" rel="noopener"><button>Inserat öffnen</button></a>' : '') + (a.in_dealpilot ? '<span class="badge dp">schon in DealPilot</span>' : '<button class="p" id="pruefen">In DealPilot prüfen</button>') + '</div></div>';
+      var pr = document.getElementById('pruefen'); if (pr) pr.onclick = function () { uebernehmen(e.suche_id, a.angebot_id); };
+      return;
+    }
+    var l = e.treffer || [];
+    h = kopf('ImmoMetrica · ' + (e.suche_name || 'Suche ' + e.suche_id), (e.insgesamt != null ? zahl(e.insgesamt) + ' Treffer. ' : '') + (e.kontingent_text || ''));
+    h += '<div class="karte">' + (l.length ? l.map(function (x) {
+      return '<div class="ang"><div><div class="t">' + esc(x.titel || 'Angebot ' + x.angebot_id) + '</div><div class="klein">' + esc([x.adresse, x.objektart, x.wohnflaeche_m2 ? zahl(x.wohnflaeche_m2) + ' m²' : '', x.baujahr ? 'Bj. ' + x.baujahr : ''].filter(Boolean).join(' · ')) + '</div>'
+        + '<div>' + (x.in_dealpilot ? '<span class="badge dp">in DealPilot</span>' : '') + (x.vermietet ? '<span class="badge">vermietet</span>' : '') + (x.link_angebot ? '<a class="badge" href="' + esc(x.link_angebot) + '" target="_blank" rel="noopener">Inserat</a>' : '')
+        + (x.in_dealpilot ? '' : '<button class="badge" data-ang="' + esc(x.angebot_id) + '">In DealPilot prüfen</button>') + '</div></div>'
+        + '<div class="r">' + eur(x.kaufpreis_eur) + '<div class="klein">' + (x.bruttorendite_pct != null ? zahl(x.bruttorendite_pct) + ' %' : '') + '</div></div></div>';
+    }).join('') : '<p class="leer">Keine Angebote auf dieser Seite.</p>') + '</div>';
+    if (e.kontingent) h += '<div class="karte">' + meter(e.kontingent) + '</div>';
+    app.innerHTML = h;
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-ang]'), function (bt) { bt.onclick = function () { uebernehmen(e.suche_id, bt.getAttribute('data-ang')); }; });
+  }
+  function uebernehmen(sid, aid) {
+    aufruf('immometrica_uebernehmen', { suche_id: String(sid), angebot_id: String(aid) }, function (r) {
+      if (r && r.bestaetigung_noetig && r.naechster_aufruf) dialog(r.frage || 'Als Objekt anlegen?', [{ t: 'Anlegen', p: true, f: function () { aufruf(r.naechster_aufruf.name, r.naechster_aufruf.arguments, function (x) { dialog((x && x.hinweis) || 'Angelegt.'); }); } }, { t: 'Abbrechen' }]);
+      else dialog((r && r.hinweis) || 'Nicht angelegt.');
+    });
+  }
+
+  /* ── Aufruf über die Host-Brücke; ohne Rückruf zeigt die Ansicht das Ergebnis selbst ── */
+  function aufruf(name, args, fertig) {
+    werkzeug(name, args).then(function (r) { var j = ergebnis(r); if (fertig) fertig(j); else zeigen(j); },
+      function () { nachricht('DealPilot: ' + name + ' ' + JSON.stringify(args || {})).catch(function () {}); });
+  }
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art || r.ok !== undefined) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (e) { return null; }
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Eingabe', version: '6240' }, clientInfo: { name: 'DealPilot Eingabe', version: '6240' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__eingabeZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>
