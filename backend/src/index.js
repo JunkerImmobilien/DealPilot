@@ -367,7 +367,11 @@ const authLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many authentication attempts. Please try again later.' }
+  message: { error: 'Too many authentication attempts. Please try again later.' },
+  /* auth-me-1 (06.12.2026): GET /auth/me ist keine Anmeldung. verify-frist.js fragt es alle 10 s ab,
+     ein unbestaetigtes Konto verbrauchte so die 20 Versuche in gut 3 Minuten und sperrte jede Anmeldung
+     von derselben IP (429). Der allgemeine Limiter (app.use(limiter)) gilt fuer /auth/me weiter. */
+  skip: (req) => req.method === 'GET' && req.path === '/me'
 });
 
 // ── Routes ─────────────────────────────────────────
