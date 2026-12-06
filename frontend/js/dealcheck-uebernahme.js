@@ -36,9 +36,12 @@
   'use strict';
   var KEY = 'dp_dealcheck_uebergabe';
   var TTL = 7 * 24 * 3600 * 1000;
-  /* dc-weiter-1 · ohne Rückfrage anlegen nur, wenn DIESER Aufruf aus der Karte kommt (check-weiter-einloesen.js setzt den
-     Merker direkt vor dem Neuladen). Nur im Speicher dieses Laufs, nie in der gemerkten Übergabe. */
-  var autoJetzt = false;
+  /* dc-weiter-1 · ohne Rückfrage anlegen nur, wenn die Übergabe aus der Karte kommt: check-weiter-einloesen.js setzt den
+     Merker dp_weiter_auto direkt vor dem Neuladen, NACHDEM der Server den Code eingelöst hat. Ein Link mit #dc=… allein
+     setzt ihn nie. dc-weiter-1b · gemessen 06.12.2026: ein neues Konto lädt die Seite nach der Anmeldung noch einmal
+     (Einrichtung), der Merker nur für diesen Lauf ging dabei verloren und es kam doch das Band. Jetzt steht in der
+     gemerkten Übergabe eine Frist auto_bis (10 Minuten), danach gilt wieder die Rückfrage. */
+  var AUTO_MS = 10 * 60 * 1000;
 
   /* ── 1 · Annehmen (synchron, beim Laden) ────────────────────────────── */
   function grenze(x, lo, hi) { var n = parseFloat(x); return (isFinite(n) && n >= lo && n <= hi) ? n : null; }
@@ -68,7 +71,7 @@
         t: Date.now()
       };
       if (w.kp != null && (w.nkm != null || w.modus === 'selbst')) localStorage.setItem(KEY, JSON.stringify(w));
-      try { if (sessionStorage.getItem('dp_weiter_auto') === '1') { autoJetzt = true; sessionStorage.removeItem('dp_weiter_auto'); } } catch (e) {}
+      try { if (sessionStorage.getItem('dp_weiter_auto') === '1') { sessionStorage.removeItem('dp_weiter_auto'); w.auto_bis = Date.now() + AUTO_MS; if (w.kp != null && (w.nkm != null || w.modus === 'selbst')) localStorage.setItem(KEY, JSON.stringify(w)); } } catch (e) {}
       /* Nur das Fragment nehmen, ?register=1 bleibt für register-easter-egg.js stehen */
       history.replaceState(history.state, '', location.pathname + location.search);
     }
@@ -147,7 +150,7 @@
     if (gezeigt || fensterOffen()) { if (!gezeigt) setTimeout(anbieten, 2500); return; }
     gezeigt = true;
     /* dc-weiter-1 · aus der Karte („In DealPilot weiter rechnen“, eben registriert oder angemeldet): sofort anlegen */
-    if (autoJetzt) { autoJetzt = false; anlegen(w); return; }
+    if (w.auto_bis && w.auto_bis > Date.now()) { anlegen(w); return; }
     band('<div style="font:600 11px JetBrains Mono,monospace;letter-spacing:.08em;color:var(--wl-b8932f, #b8932f);text-transform:uppercase">Deal-Check von der Startseite</div>'
       + '<div style="font:600 16px Space Grotesk,Inter,sans-serif;margin:4px 0 6px">Deal-Check übernehmen?</div>'
       + '<div>Kaufpreis ' + eur(w.kp) + (w.modus === 'selbst' ? ' · selbst genutzt' : ' · Kaltmiete ' + eur(w.nkm) + ' im Monat') + (w.ze > 0 ? ' · Zusatzeinnahmen ' + eur(w.ze) + ' im Monat' : '') + ' · Eigenkapital ' + eur(ekVon(w))

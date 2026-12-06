@@ -45,6 +45,7 @@
   css.id = 'cw-css';
   css.textContent =
     '#dcErg.cw-auf>:not(.cw-panel),#egHinten.cw-auf>:not(.cw-panel){display:none!important}' +
+    '#dcErg:not(.cw-auf)>.cw-panel,#egHinten:not(.cw-auf)>.cw-panel{display:none!important}' +
     '.cw-panel{box-sizing:border-box;width:100%;max-width:100%;padding:2px 0 4px;color:#F2EDE3;font:400 13px/1.5 Inter,system-ui,sans-serif;text-align:left}' +
     '.cw-panel *{box-sizing:border-box}' +
     '.cw-zur{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;margin:0 0 12px;border-radius:10px;cursor:pointer;' +
