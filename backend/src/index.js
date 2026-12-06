@@ -374,6 +374,7 @@ const authLimiter = rateLimit({
 app.use('/health', healthRoutes);
 app.use('/api/v1/auth', authLimiter, authRoutes);
 app.use('/api/v1/auth', registerWithVerifyRoutes);
+app.use('/api/v1/auth', require('./routes/checkWeiter'));   // dc-weiter-1 · Übergabe Karte -> App (Code einmalig, 10 min)
 // V276.1-route-order: wkAggregate VOR objectRoutes! Sonst matched /:id und Validator wirft 400
 app.use('/api/v1/objects', require('./routes/wkAggregate'));  // V276-wk-enabled
 app.use('/api/v1/bmf', require('./routes/bmf'));  /* V288-bmf-route-applied */
