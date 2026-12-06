@@ -1,0 +1,402 @@
+{
+ "_kopf": {
+  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
+  "land_code": "ST",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "berichtsjahr": 2025,
+  "dokument": "Zuordnung der Gemarkungen in Regionstypen (Word-PDF, erstellt 15.01.2025, 5 Seiten)",
+  "quelle_url": "https://www.geodatenportal.sachsen-anhalt.de/gfds/datei/anzeigen/id/454067,501/regionstypen_zuordnung_der_gemarkungen.pdf",
+  "abruf": "Am 06.12.2026 lieferte das Geodatenportal HTTP 500 („Cannot connect to the database“); gelesen wurde die Sicherung im Internet Archive vom 23.11.2026 (web.archive.org/web/20261123122756id_/…), Inhalt = Originaldatei (PDF 1.7, Word 2016, 15.01.2025). Beim nächsten Abruf gegen das Original prüfen.",
+  "lizenz": "kein Lizenzvermerk im Dokument; Nutzungsbedingungen LVermGeo ST V 5.0 Nr. 2: offene Daten unter dl-de/by-2-0 (wie an den Registersätzen vgf-st-2025.json vermerkt)",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST; Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, dl-de/by-2-0",
+  "gelesen_am": "2026-12-06"
+ },
+ "regeln": [
+  {
+   "wortlaut": "Hierzu werden alle Städte und Gemeinden bzw. deren Ortsteile einem Regionstyp zugeordnet. Der Zentrale Ort einer Stadt oder Gemeinde ist jeweils der im Zusammenhang bebaute Ortsteil, der das zentrale Siedlungsgebiet bildet.",
+   "seite": 1
+  },
+  {
+   "wortlaut": "Die Entwicklung der Grundstücksmarktverhältnisse in der Großstadtrandlage von Wolfsburg in Niedersachsen wurde gemeinsam mit der Großstadtrandlage von Magdeburg ausgewertet.",
+   "seite": 1
+  },
+  {
+   "wortlaut": "Alle nicht genannten Gemeinden, Ortsteile oder Gemarkungen wurden dem Regionstyp Dörfer zugeordnet.",
+   "seite": 4
+  }
+ ],
+ "tabellen": [
+  {
+   "id": "regionstypen/GRL",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "ezfh",
+    "rhdhh"
+   ],
+   "merkmal": "gemarkung",
+   "klasse": "GRL (Großstadtrandlage) → Blatt „Großstädte/Großstadtrandlage Magdeburg“ (gebaeudefaktor_*_g_grl_md*.pdf); jede andere Gemarkung derselben Gemeinde → Blatt „ohne Großstadtrandlage“ des Kreises (MZ/GZ/D)",
+   "fundstelle": "S. 2–4, Spalte „Großstadtrandlage“; *) = Großstadtrandlage der Stadt Wolfsburg in Niedersachsen (S. 2)",
+   "eintraege": [
+    {
+     "kreis": "Kreisfreie Städte (Block Dessau-Roßlau / Halle / Magdeburg, Seite 2 ohne Zeilentrennung)",
+     "gemarkung": "Beyendorf",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Kreisfreie Städte (Block Dessau-Roßlau / Halle / Magdeburg, Seite 2 ohne Zeilentrennung)",
+     "gemarkung": "Pechau",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Kreisfreie Städte (Block Dessau-Roßlau / Halle / Magdeburg, Seite 2 ohne Zeilentrennung)",
+     "gemarkung": "Randau-Calenberge",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Barleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Breitenrode",
+     "wolfsburg": true,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Dodendorf",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Ebendorf",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Glindenberg",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Hermsdorf",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Hohendodeleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Hohenwarsleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Jersleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Meitzendorf",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Niederndodeleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Oebisfelde",
+     "wolfsburg": true,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Osterweddingen",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Samswegen",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Irxleben",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Langenweddingen",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Wassensdorf",
+     "wolfsburg": true,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Weddendorf",
+     "wolfsburg": true,
+     "seite": 2
+    },
+    {
+     "kreis": "Börde",
+     "gemarkung": "Wolmirstedt",
+     "wolfsburg": false,
+     "seite": 2
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Biederitz",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Detershagen",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Gerwisch",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Hohenwarthe",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Lostau",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Möser",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Niegripp",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Jerichower Land",
+     "gemarkung": "Schermen",
+     "wolfsburg": false,
+     "seite": 3
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Angersdorf",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Bennstedt",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Brachwitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Braschwitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Burgliebenau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Dieskau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Dölbau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Döllnitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Ermlitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Gutenberg",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Hohenweiden",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Holleben",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Horburg-Maßlau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Kötschlitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Lieskau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Lochau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Morl",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Oppin",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Peißen",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Queis",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Raßnitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Salzmünde",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Schkopau",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Sennewitz",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Teicha",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Zöschen",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Saalekreis",
+     "gemarkung": "Zscherben",
+     "wolfsburg": false,
+     "seite": 4
+    },
+    {
+     "kreis": "Salzlandkreis",
+     "gemarkung": "Welsleben",
+     "wolfsburg": false,
+     "seite": 4
+    }
+   ]
+  }
+ ],
+ "nicht_geerntet": [
+  {
+   "id": "Altkreis Querfurt (Saalekreis: Mücheln, Teutschenthal)",
+   "grund": "Welche Ortsteile zum „ehemaligen Altkreis Querfurt“ gehören, steht weder in der Regionstypen-Zuordnung noch auf den Blättern; keine Zuordnungstabelle im Dokument."
+  },
+  {
+   "id": "Altmarkkreis Salzwedel / Stendal, Reihenhäuser",
+   "grund": "keine Zuordnungsfrage: das Blatt bildet den Gebäudefaktor über den Bodenrichtwert ab (Modellfrage, siehe Sperre)."
+  }
+ ]
+}

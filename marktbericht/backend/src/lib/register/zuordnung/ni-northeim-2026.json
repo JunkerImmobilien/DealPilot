@@ -1,0 +1,3584 @@
+{
+ "_kopf": {
+  "status": "Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Seit 06.12.2026 Quelle der Lage in den Gemeindesätzen von vgf-ni-2026-zuordnung.json, nur wo die GANZE Gemeinde eine Lage hat (RH/DHH Holzminden, Altkreis Osterode (10), Bodenfelde, Katlenburg-Lindau, Goslar (5); Bau: tools/swf-register/ernter/vizql/bau-zuordnung.mjs, Gegenprobe: tools/zuordnung-messen.mjs). Alle übrigen Sperren bleiben Sperren.",
+  "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
+  "land_code": "NI",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
+  "berichtsjahr": 2026,
+  "datenbasis": "2026-01-01",
+  "veroeffentlicht": "2026-04-08",
+  "lizenz": "dl-de/by-2-0",
+  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
+  "gelesen_am": "2026-12-06",
+  "leseweg": "Tableau Public, VizQL-Sitzung je Blatt (tools/swf-register/ernter/vizql/tab.mjs: sitzung + svg-Export), Texte mit Position zeilenweise gelesen",
+  "ags_abgleich": "Die Spalten ags/gemarkungsnr stammen NICHT aus dem Dashboard, sondern aus dem Namensabgleich mit BORIS-NI (WFS boris_2026_wfs, boris:gemarkung je Baulandzone, © GDI-NI, dl-de/by-2-0), Gemeindeverbände aus dem Gemeindeverzeichnis Destatis GV-ISys 31.12.2024. Ohne Treffer: ags null und abgleich „offen“."
+ },
+ "tabellen": [
+  {
+   "id": "2026_vg_rh_nomnom/Blatt 25",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "rhdhh"
+   ],
+   "gebiet": "Landkreis Northeim",
+   "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
+   "fundstelle": "Dashboard 2026_vg_rh_nomnom, Blatt 25 (Zuordnung Gemarkung/Ort → Lagezone, im Dashboard hinter „Lage einblenden“)",
+   "merkmal": "gemarkung",
+   "merkmal_hinweis": "Eine Lagezone je Gemarkung/Ort; Gemeinden mit mehreren Zonen brauchen die Gemarkung.",
+   "klassen_werte": {
+    "bezug": "Wohnflächenpreis des Normobjekts in €/m² je Lage und modifiziertem Baujahr (Tabelle „Tabbjmolage“, im Dashboard 2026_vg_rh_nomnom als „Wert je m² Wohnfläche in Abhängigkeit von Baujahr und Lage“)",
+    "normobjekt": "Kaufzeitpunkt 01.07.2025, BRW 60 €/m², Modernisierungsgrad 4, mod. Baujahr 1980, Grundstück 400 m², Wohnfläche 120 m², Mittelhaus; Vergleichswert Normobjekt 1.590 €/m² ± 307 (LAGE 03)",
+    "werte": {
+     "Lage01": {
+      "1950": 1220,
+      "1960": 1360,
+      "1970": 1580,
+      "1980": 1860,
+      "1990": 2100,
+      "2000": 2280
+     },
+     "Lage02": {
+      "1950": 1120,
+      "1960": 1250,
+      "1970": 1470,
+      "1980": 1730,
+      "1990": 1970,
+      "2000": 2150
+     },
+     "Lage03": {
+      "1950": 1000,
+      "1960": 1130,
+      "1970": 1330,
+      "1980": 1590,
+      "1990": 1820,
+      "2000": 1980
+     },
+     "Lage04": {
+      "1950": 980,
+      "1960": 1100,
+      "1970": 1310,
+      "1980": 1560,
+      "1990": 1790,
+      "2000": 1950
+     },
+     "Lage05": {
+      "1950": 850,
+      "1960": 970,
+      "1970": 1150,
+      "1980": 1390,
+      "1990": 1610,
+      "2000": 1760
+     }
+    },
+    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash, Tabelle LAGE 01–05 × 1950–2000"
+   },
+   "eintraege": [
+    {
+     "name_dokument": "Ackenhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Ackenhausen",
+     "gemarkungsnr": "036227",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ahlbershausen",
+     "klasse": "Lage04",
+     "gemarkung": "Ahlbershausen",
+     "gemarkungsnr": "036114",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ahls-Sievershausen",
+     "klasse": "Lage04",
+     "gemarkung": "Ahls-Sievershausen",
+     "gemarkungsnr": "036019",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Altgandersheim",
+     "klasse": "Lage04",
+     "gemarkung": "Altgandersheim",
+     "gemarkungsnr": "036213",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Amelsen",
+     "klasse": "Lage04",
+     "gemarkung": "Amelsen",
+     "gemarkungsnr": "036068",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Andershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Andershausen",
+     "gemarkungsnr": "036037",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Angerstein",
+     "klasse": "Lage02",
+     "gemarkung": "Angerstein",
+     "gemarkungsnr": "036158",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Asche",
+     "klasse": "Lage02",
+     "gemarkung": "Asche",
+     "gemarkungsnr": "036134",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Avendshausen",
+     "klasse": "Lage03",
+     "gemarkung": "Avendshausen",
+     "gemarkungsnr": "036030",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bad Gandersheim",
+     "klasse": "Lage02",
+     "gemarkung": "Bad Gandersheim",
+     "gemarkungsnr": "036218",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bartshausen",
+     "klasse": "Lage03",
+     "gemarkung": "Bartshausen",
+     "gemarkungsnr": "036032",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Behrensen",
+     "klasse": "Lage03",
+     "gemarkung": "Behrensen",
+     "gemarkungsnr": "036139",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bentierode",
+     "klasse": "Lage04",
+     "gemarkung": "Bentierode",
+     "gemarkungsnr": "036221",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Berka",
+     "klasse": "Lage03",
+     "gemarkung": "Berka",
+     "gemarkungsnr": "036363",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Berwartshausen",
+     "klasse": "Lage02",
+     "gemarkung": "Berwartshausen",
+     "gemarkungsnr": "036142",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Beulshausen",
+     "klasse": "Lage04",
+     "gemarkung": "Beulshausen",
+     "gemarkungsnr": "036014",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Billerbeck",
+     "klasse": "Lage04",
+     "gemarkung": "Billerbeck",
+     "gemarkungsnr": "036017",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bishausen",
+     "klasse": "Lage02",
+     "gemarkung": "Bishausen",
+     "gemarkungsnr": "036159",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Blankenhagen",
+     "klasse": "Lage03",
+     "gemarkung": "Blankenhagen",
+     "gemarkungsnr": "036125",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bodenfelde",
+     "klasse": "Lage05",
+     "gemarkung": "Bodenfelde",
+     "gemarkungsnr": "036103",
+     "ags": "03155002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bollensen",
+     "klasse": "Lage04",
+     "gemarkung": "Bollensen",
+     "gemarkungsnr": "036112",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bruchhof",
+     "klasse": "Lage04",
+     "gemarkung": "Bruchhof",
+     "gemarkungsnr": "036026",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Brunsen",
+     "klasse": "Lage03",
+     "gemarkung": "Brunsen",
+     "gemarkungsnr": "036035",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Buensen",
+     "klasse": "Lage03",
+     "gemarkung": "Buensen",
+     "gemarkungsnr": "036047",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bühle",
+     "klasse": "Lage02",
+     "gemarkung": "Bühle",
+     "gemarkungsnr": "036152",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Clus",
+     "klasse": "Lage04",
+     "gemarkung": "Clus",
+     "gemarkungsnr": "036217",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dankelsheim",
+     "klasse": "Lage04",
+     "gemarkung": "Dankelsheim",
+     "gemarkungsnr": "036216",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dannhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Dannhausen",
+     "gemarkungsnr": "036226",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dassel",
+     "klasse": "Lage03",
+     "gemarkung": "Dassel",
+     "gemarkungsnr": "036073",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dassensen",
+     "klasse": "Lage03",
+     "gemarkung": "Dassensen",
+     "gemarkungsnr": "036054",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Deitersen",
+     "klasse": "Lage04",
+     "gemarkung": "Deitersen",
+     "gemarkungsnr": "036067",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Delliehausen",
+     "klasse": "Lage04",
+     "gemarkung": "Delliehausen",
+     "gemarkungsnr": "036117",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Denkershausen",
+     "klasse": "Lage02",
+     "gemarkung": "Denkershausen",
+     "gemarkungsnr": "036351",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dinkelhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Dinkelhausen",
+     "gemarkungsnr": "036111",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dögerode",
+     "klasse": "Lage03",
+     "gemarkung": "Dögerode",
+     "gemarkungsnr": "036347",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dörrigsen",
+     "klasse": "Lage03",
+     "gemarkung": "Dörrigsen",
+     "gemarkungsnr": "036050",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Drüber",
+     "klasse": "Lage03",
+     "gemarkung": "Drüber",
+     "gemarkungsnr": "036044",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Düderode",
+     "klasse": "Lage03",
+     "gemarkung": "Düderode",
+     "gemarkungsnr": "036341",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eboldshausen",
+     "klasse": "Lage03",
+     "gemarkung": "Eboldshausen",
+     "gemarkungsnr": "036346",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Echte",
+     "klasse": "Lage03",
+     "gemarkung": "Echte",
+     "gemarkungsnr": "036349",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Edemissen",
+     "klasse": "Lage03",
+     "gemarkung": "Edemissen",
+     "gemarkungsnr": "036051",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Edesheim",
+     "klasse": "Lage02",
+     "gemarkung": "Edesheim",
+     "gemarkungsnr": "036148",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eilensen",
+     "klasse": "Lage04",
+     "gemarkung": "Eilensen",
+     "gemarkungsnr": "036066",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Einbeck",
+     "klasse": "Lage01",
+     "gemarkung": "Einbeck",
+     "gemarkungsnr": "036039",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ellensen",
+     "klasse": "Lage04",
+     "gemarkung": "Ellensen",
+     "gemarkungsnr": "036064",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ellierode (Bad Gandersheim)",
+     "klasse": "Lage02",
+     "gemarkung": "Ellierode",
+     "gemarkungsnr": "036222",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ellierode (Hardegsen)",
+     "klasse": "Lage04",
+     "gemarkung": "Ellierode",
+     "gemarkungsnr": "036132",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Elvershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Elvershausen",
+     "gemarkungsnr": "036362",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Elvese",
+     "klasse": "Lage02",
+     "gemarkung": "Elvese",
+     "gemarkungsnr": "036153",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ertinghausen",
+     "klasse": "Lage02",
+     "gemarkung": "Ertinghausen",
+     "gemarkungsnr": "036128",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Erzhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Erzhausen",
+     "gemarkungsnr": "036013",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eschershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Eschershausen",
+     "gemarkungsnr": "036107",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Espol",
+     "klasse": "Lage02",
+     "gemarkung": "Espol",
+     "gemarkungsnr": "036127",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Fredelsloh",
+     "klasse": "Lage03",
+     "gemarkung": "Fredelsloh",
+     "gemarkungsnr": "036120",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Fürstenhagen",
+     "klasse": "Lage04",
+     "gemarkung": "Fürstenhagen",
+     "gemarkungsnr": "036502",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Garlebsen",
+     "klasse": "Lage04",
+     "gemarkung": "Garlebsen",
+     "gemarkungsnr": "036024",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gehrenrode",
+     "klasse": "Lage04",
+     "gemarkung": "Gehrenrode",
+     "gemarkungsnr": "036215",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gierswalde",
+     "klasse": "Lage04",
+     "gemarkung": "Gierswalde",
+     "gemarkungsnr": "036116",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gillersheim",
+     "klasse": "Lage03",
+     "gemarkung": "Gillersheim",
+     "gemarkungsnr": "036359",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gladebeck",
+     "klasse": "Lage02",
+     "gemarkung": "Gladebeck",
+     "gemarkungsnr": "036135",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Greene",
+     "klasse": "Lage04",
+     "gemarkung": "Greene",
+     "gemarkungsnr": "036025",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gremsheim",
+     "klasse": "Lage04",
+     "gemarkung": "Gremsheim",
+     "gemarkungsnr": "036212",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Großenrode",
+     "klasse": "Lage03",
+     "gemarkung": "Großenrode",
+     "gemarkungsnr": "036140",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hachenhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Hachenhausen",
+     "gemarkungsnr": "036224",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Haieshausen",
+     "klasse": "Lage04",
+     "gemarkung": "Haieshausen",
+     "gemarkungsnr": "036022",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hallensen",
+     "klasse": "Lage03",
+     "gemarkung": "Hallensen",
+     "gemarkungsnr": "036033",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hammenstedt",
+     "klasse": "Lage02",
+     "gemarkung": "Hammenstedt",
+     "gemarkungsnr": "036354",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hardegsen",
+     "klasse": "Lage02",
+     "gemarkung": "Hardegsen",
+     "gemarkungsnr": "036130",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Harriehausen",
+     "klasse": "Lage04",
+     "gemarkung": "Harriehausen",
+     "gemarkungsnr": "036225",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heckenbeck",
+     "klasse": "Lage04",
+     "gemarkung": "Heckenbeck",
+     "gemarkungsnr": "036012",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Helmscherode",
+     "klasse": "Lage04",
+     "gemarkung": "Helmscherode",
+     "gemarkungsnr": "036214",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hettensen",
+     "klasse": "Lage02",
+     "gemarkung": "Hettensen",
+     "gemarkungsnr": "036133",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hevensen",
+     "klasse": "Lage02",
+     "gemarkung": "Hevensen",
+     "gemarkungsnr": "036136",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hillerse",
+     "klasse": "Lage02",
+     "gemarkung": "Hillerse",
+     "gemarkungsnr": "036150",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hilwartshausen",
+     "klasse": "Lage04",
+     "gemarkung": "Hilwartshausen",
+     "gemarkungsnr": "036062",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Höckelheim",
+     "klasse": "Lage02",
+     "gemarkung": "Höckelheim",
+     "gemarkungsnr": "036143",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hohnstedt",
+     "klasse": "Lage02",
+     "gemarkung": "Hohnstedt",
+     "gemarkungsnr": "036147",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hollenstedt",
+     "klasse": "Lage02",
+     "gemarkung": "Hollenstedt",
+     "gemarkungsnr": "036145",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Holtensen",
+     "klasse": "Lage03",
+     "gemarkung": "Holtensen",
+     "gemarkungsnr": "036057",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Holtershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Holtershausen",
+     "gemarkungsnr": "036036",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hoppensen",
+     "klasse": "Lage04",
+     "gemarkung": "Hoppensen",
+     "gemarkungsnr": "036060",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hullersen",
+     "klasse": "Lage03",
+     "gemarkung": "Hullersen",
+     "gemarkungsnr": "036055",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hunnesrück",
+     "klasse": "Lage04",
+     "gemarkung": "Hunnesrück",
+     "gemarkungsnr": "036071",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Iber",
+     "klasse": "Lage03",
+     "gemarkung": "Iber",
+     "gemarkungsnr": "036149",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Imbshausen",
+     "klasse": "Lage02",
+     "gemarkung": "Imbshausen",
+     "gemarkungsnr": "036350",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Immensen",
+     "klasse": "Lage03",
+     "gemarkung": "Immensen",
+     "gemarkungsnr": "036046",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ippensen",
+     "klasse": "Lage04",
+     "gemarkung": "Ippensen",
+     "gemarkungsnr": "036023",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kalefeld",
+     "klasse": "Lage03",
+     "gemarkung": "Kalefeld",
+     "gemarkungsnr": "036345",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kammerborn",
+     "klasse": "Lage04",
+     "gemarkung": "Kammerborn",
+     "gemarkungsnr": "036105",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Katlenburg",
+     "klasse": "Lage03",
+     "gemarkung": "Katlenburg",
+     "gemarkungsnr": "036361",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kohnsen",
+     "klasse": "Lage03",
+     "gemarkung": "Kohnsen",
+     "gemarkungsnr": "036056",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kreiensen",
+     "klasse": "Lage03",
+     "gemarkung": "Kreiensen",
+     "gemarkungsnr": "036015",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Krimmensen",
+     "klasse": "Lage04",
+     "gemarkung": "Krimmensen",
+     "gemarkungsnr": "036065",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kuventhal",
+     "klasse": "Lage03",
+     "gemarkung": "Kuventhal",
+     "gemarkungsnr": "036038",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lagershausen",
+     "klasse": "Lage02",
+     "gemarkung": "Lagershausen",
+     "gemarkungsnr": "036352",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Langenholtensen",
+     "klasse": "Lage02",
+     "gemarkung": "Langenholtensen",
+     "gemarkungsnr": "036353",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lauenberg",
+     "klasse": "Lage04",
+     "gemarkung": "Lauenberg",
+     "gemarkungsnr": "036061",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lichtenborn",
+     "klasse": "Lage02",
+     "gemarkung": "Lichtenborn",
+     "gemarkungsnr": "036131",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lindau",
+     "klasse": "Lage03",
+     "gemarkung": "Lindau",
+     "gemarkungsnr": "036364",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lütgenrode",
+     "klasse": "Lage02",
+     "gemarkung": "Lütgenrode",
+     "gemarkungsnr": "036154",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lüthorst",
+     "klasse": "Lage04",
+     "gemarkung": "Lüthorst",
+     "gemarkungsnr": "036070",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lutterbeck",
+     "klasse": "Lage03",
+     "gemarkung": "Lutterbeck",
+     "gemarkungsnr": "036122",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lutterhausen",
+     "klasse": "Lage02",
+     "gemarkung": "Lutterhausen",
+     "gemarkungsnr": "036137",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Mackensen",
+     "klasse": "Lage04",
+     "gemarkung": "Mackensen",
+     "gemarkungsnr": "036072",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Markoldendorf",
+     "klasse": "Lage03",
+     "gemarkung": "Markoldendorf",
+     "gemarkungsnr": "036058",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Moringen",
+     "klasse": "Lage02",
+     "gemarkung": "Moringen",
+     "gemarkungsnr": "036124",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Naensen",
+     "klasse": "Lage03",
+     "gemarkung": "Naensen",
+     "gemarkungsnr": "036049",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Negenborn",
+     "klasse": "Lage03",
+     "gemarkung": "Negenborn",
+     "gemarkungsnr": "036040",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Nienhagen",
+     "klasse": "Lage03",
+     "gemarkung": "Nienhagen",
+     "gemarkungsnr": "036123",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Nienover",
+     "klasse": "Lage05",
+     "gemarkung": "Nienover",
+     "gemarkungsnr": "036161",
+     "ags": "03155002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Nörten-Hardenberg",
+     "klasse": "Lage01",
+     "gemarkung": "Nörten-Hardenberg",
+     "gemarkungsnr": "036157",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Northeim",
+     "klasse": "Lage01",
+     "gemarkung": "Northeim",
+     "gemarkungsnr": "036160",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Odagsen",
+     "klasse": "Lage03",
+     "gemarkung": "Odagsen",
+     "gemarkungsnr": "036052",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Offensen",
+     "klasse": "Lage04",
+     "gemarkung": "Offensen",
+     "gemarkungsnr": "036501",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oldenrode",
+     "klasse": "Lage03",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "mehrdeutig"
+    },
+    {
+     "name_dokument": "Oldershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Oldershausen",
+     "gemarkungsnr": "036348",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Olxheim",
+     "klasse": "Lage04",
+     "gemarkung": "Olxheim",
+     "gemarkungsnr": "036021",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Opperhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Opperhausen",
+     "gemarkungsnr": "036018",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Orxhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Orxhausen",
+     "gemarkungsnr": "036016",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Parensen",
+     "klasse": "Lage02",
+     "gemarkung": "Parensen",
+     "gemarkungsnr": "036156",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Portenhagen",
+     "klasse": "Lage04",
+     "gemarkung": "Portenhagen",
+     "gemarkungsnr": "036069",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Rengershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Rengershausen",
+     "gemarkungsnr": "036029",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Rittierode",
+     "klasse": "Lage04",
+     "gemarkung": "Rittierode",
+     "gemarkungsnr": "036020",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Rotenkirchen",
+     "klasse": "Lage03",
+     "gemarkung": "Rotenkirchen",
+     "gemarkungsnr": "036053",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Salzderhelden",
+     "klasse": "Lage02",
+     "gemarkung": "Salzderhelden",
+     "gemarkungsnr": "036042",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schlarpe",
+     "klasse": "Lage04",
+     "gemarkung": "Schlarpe",
+     "gemarkungsnr": "036119",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schnedinghausen",
+     "klasse": "Lage02",
+     "gemarkung": "Schnedinghausen",
+     "gemarkungsnr": "036141",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schönhagen",
+     "klasse": "Lage04",
+     "gemarkung": "Schönhagen",
+     "gemarkungsnr": "036104",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schoningen",
+     "klasse": "Lage04",
+     "gemarkung": "Schoningen",
+     "gemarkungsnr": "036113",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sebexen",
+     "klasse": "Lage03",
+     "gemarkung": "Sebexen",
+     "gemarkungsnr": "036344",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Seboldshausen",
+     "klasse": "Lage04",
+     "gemarkung": "Seboldshausen",
+     "gemarkungsnr": "036223",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sievershausen",
+     "klasse": "Lage04",
+     "gemarkung": "Sievershausen",
+     "gemarkungsnr": "036063",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sohlingen",
+     "klasse": "Lage04",
+     "gemarkung": "Sohlingen",
+     "gemarkungsnr": "036106",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Solling",
+     "klasse": "Lage05",
+     "gemarkung": "Solling",
+     "gemarkungsnr": "036074",
+     "ags": "03155501",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Solling-Bodenfelde",
+     "klasse": "Lage05",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Stöckheim",
+     "klasse": "Lage02",
+     "gemarkung": "Stöckheim",
+     "gemarkungsnr": "036146",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Strodthagen",
+     "klasse": "Lage03",
+     "gemarkung": "Strodthagen",
+     "gemarkungsnr": "036048",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Stroit",
+     "klasse": "Lage03",
+     "gemarkung": "Stroit",
+     "gemarkungsnr": "036027",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sudershausen",
+     "klasse": "Lage02",
+     "gemarkung": "Sudershausen",
+     "gemarkungsnr": "036356",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sudheim",
+     "klasse": "Lage02",
+     "gemarkung": "Sudheim",
+     "gemarkungsnr": "036151",
+     "ags": "03155011",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sülbeck",
+     "klasse": "Lage03",
+     "gemarkung": "Sülbeck",
+     "gemarkungsnr": "036045",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Suterode",
+     "klasse": "Lage03",
+     "gemarkung": "Suterode",
+     "gemarkungsnr": "036355",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Thüdinghausen",
+     "klasse": "Lage03",
+     "gemarkung": "Thüdinghausen",
+     "gemarkungsnr": "036138",
+     "ags": "03155009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Trögen",
+     "klasse": "Lage02",
+     "gemarkung": "Trögen",
+     "gemarkungsnr": "036129",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Üsinghausen",
+     "klasse": "Lage02",
+     "gemarkung": "Üsinghausen",
+     "gemarkungsnr": "036126",
+     "ags": "03155005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Uslar",
+     "klasse": "Lage03",
+     "gemarkung": "Uslar",
+     "gemarkungsnr": "036109",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vahle",
+     "klasse": "Lage04",
+     "gemarkung": "Vahle",
+     "gemarkungsnr": "036110",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vardeilsen",
+     "klasse": "Lage03",
+     "gemarkung": "Vardeilsen",
+     "gemarkungsnr": "036031",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Verliehausen",
+     "klasse": "Lage04",
+     "gemarkung": "Verliehausen",
+     "gemarkungsnr": "036115",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vogelbeck",
+     "klasse": "Lage03",
+     "gemarkung": "Vogelbeck",
+     "gemarkungsnr": "036043",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Voldagsen",
+     "klasse": "Lage03",
+     "gemarkung": "Voldagsen",
+     "gemarkungsnr": "036034",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Volksen",
+     "klasse": "Lage03",
+     "gemarkung": "Volksen",
+     "gemarkungsnr": "036041",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Volpriehausen",
+     "klasse": "Lage04",
+     "gemarkung": "Volpriehausen",
+     "gemarkungsnr": "036118",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wachenhausen",
+     "klasse": "Lage03",
+     "gemarkung": "Wachenhausen",
+     "gemarkungsnr": "036360",
+     "ags": "03155007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wahmbeck",
+     "klasse": "Lage05",
+     "gemarkung": "Wahmbeck",
+     "gemarkungsnr": "036162",
+     "ags": "03155002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wellersen",
+     "klasse": "Lage04",
+     "gemarkung": "Wellersen",
+     "gemarkungsnr": "036059",
+     "ags": "03155003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wenzen",
+     "klasse": "Lage03",
+     "gemarkung": "Wenzen",
+     "gemarkungsnr": "036028",
+     "ags": "03155013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Westerhof",
+     "klasse": "Lage03",
+     "gemarkung": "Westerhof",
+     "gemarkungsnr": "036339",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wiensen",
+     "klasse": "Lage04",
+     "gemarkung": "Wiensen",
+     "gemarkungsnr": "036108",
+     "ags": "03155012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wiershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Wiershausen",
+     "gemarkungsnr": "036343",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Willershausen",
+     "klasse": "Lage03",
+     "gemarkung": "Willershausen",
+     "gemarkungsnr": "036340",
+     "ags": "03155006",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wolbrechtshausen",
+     "klasse": "Lage02",
+     "gemarkung": "Wolbrechtshausen",
+     "gemarkungsnr": "036155",
+     "ags": "03155010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wolperode",
+     "klasse": "Lage04",
+     "gemarkung": "Wolperode",
+     "gemarkungsnr": "036219",
+     "ags": "03155001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wrescherode",
+     "klasse": "Lage04",
+     "gemarkung": "Wrescherode",
+     "gemarkungsnr": "036220",
+     "ags": "03155001",
+     "abgleich": "name"
+    }
+   ],
+   "anzahl": 164,
+   "klassen_zaehlung": {
+    "Lage04": 59,
+    "Lage03": 60,
+    "Lage02": 37,
+    "Lage05": 5,
+    "Lage01": 3
+   }
+  },
+  {
+   "id": "2026_vg_rh_nomgs/Blatt 25",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "rhdhh"
+   ],
+   "gebiet": "Landkreis Goslar",
+   "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
+   "fundstelle": "Dashboard 2026_vg_rh_nomgs, Blatt 25 (Zuordnung Gemarkung/Ort → Lagezone, im Dashboard hinter „Lage einblenden“)",
+   "merkmal": "gemarkung",
+   "merkmal_hinweis": "Spalte „Gemarkung | Lagezone“; das Blatt nennt auch Wohnplätze (z. B. Oderbrück, Dammhaus), die keine Gemarkung sind.",
+   "klassen_werte": {
+    "bezug": "Wohnflächenpreis des Normobjekts in €/m² je Lage und modifiziertem Baujahr (Tabelle „Tabbjmolage“, im Dashboard 2026_vg_rh_nomgs als „Wert je m² Wohnfläche in Abhängigkeit von Baujahr und Lage“)",
+    "normobjekt": "Kaufzeitpunkt 01.07.2025, BRW 60 €/m², Modernisierungsgrad 4, mod. Baujahr 1980, Grundstück 400 m², Wohnfläche 120 m², Mittelhaus; Vergleichswert Normobjekt 1.590 €/m² ± 307 (LAGE 03)",
+    "werte": {
+     "Lage01": {
+      "1950": 1220,
+      "1960": 1360,
+      "1970": 1580,
+      "1980": 1860,
+      "1990": 2100,
+      "2000": 2280
+     },
+     "Lage02": {
+      "1950": 1120,
+      "1960": 1250,
+      "1970": 1470,
+      "1980": 1730,
+      "1990": 1970,
+      "2000": 2150
+     },
+     "Lage03": {
+      "1950": 1000,
+      "1960": 1130,
+      "1970": 1330,
+      "1980": 1590,
+      "1990": 1820,
+      "2000": 1980
+     },
+     "Lage04": {
+      "1950": 980,
+      "1960": 1100,
+      "1970": 1310,
+      "1980": 1560,
+      "1990": 1790,
+      "2000": 1950
+     },
+     "Lage05": {
+      "1950": 850,
+      "1960": 970,
+      "1970": 1150,
+      "1980": 1390,
+      "1990": 1610,
+      "2000": 1760
+     }
+    },
+    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash, Tabelle LAGE 01–05 × 1950–2000"
+   },
+   "eintraege": [
+    {
+     "name_dokument": "Ahrendsberg",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Alt Wallmoden",
+     "klasse": "Lage04",
+     "gemarkung": "Alt Wallmoden",
+     "gemarkungsnr": "035477",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Altenau",
+     "klasse": "Lage04",
+     "gemarkung": "Altenau",
+     "gemarkungsnr": "036318",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Astfeld",
+     "klasse": "Lage04",
+     "gemarkung": "Astfeld",
+     "gemarkungsnr": "036258",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bad Harzburg",
+     "klasse": "Lage02",
+     "gemarkung": "Bad Harzburg",
+     "gemarkungsnr": "036295",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Baste",
+     "klasse": "Lage04",
+     "gemarkung": "Baste",
+     "gemarkungsnr": "036306",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bettingerode",
+     "klasse": "Lage04",
+     "gemarkung": "Bettingerode",
+     "gemarkungsnr": "036289",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bilderlahe",
+     "klasse": "Lage04",
+     "gemarkung": "Bilderlahe",
+     "gemarkungsnr": "036228",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bodenstein",
+     "klasse": "Lage04",
+     "gemarkung": "Bodenstein",
+     "gemarkungsnr": "036244",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bornhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Bornhausen",
+     "gemarkungsnr": "036239",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Braunlage",
+     "klasse": "Lage04",
+     "gemarkung": "Braunlage",
+     "gemarkungsnr": "036406",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bredelem",
+     "klasse": "Lage04",
+     "gemarkung": "Bredelem",
+     "gemarkungsnr": "036250",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bündheim",
+     "klasse": "Lage02",
+     "gemarkung": "Bündheim",
+     "gemarkungsnr": "036294",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Buntenbock",
+     "klasse": "Lage04",
+     "gemarkung": "Buntenbock",
+     "gemarkungsnr": "036323",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Clausthal",
+     "klasse": "Lage04",
+     "gemarkung": "Clausthal",
+     "gemarkungsnr": "036322",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dammhaus",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Dörnten",
+     "klasse": "Lage04",
+     "gemarkung": "Dörnten",
+     "gemarkungsnr": "036275",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eckertal",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Engelade",
+     "klasse": "Lage04",
+     "gemarkung": "Engelade",
+     "gemarkungsnr": "036229",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Festenburg",
+     "klasse": "Lage04",
+     "gemarkung": "Festenburg",
+     "gemarkungsnr": "036313",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gemkental",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Goslar",
+     "klasse": "Lage01",
+     "gemarkung": "Goslar",
+     "gemarkungsnr": "036271",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Grauhof",
+     "klasse": "Lage01",
+     "gemarkung": "Grauhof",
+     "gemarkungsnr": "036280",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Groß Döhren",
+     "klasse": "Lage04",
+     "gemarkung": "Groß Döhren",
+     "gemarkungsnr": "035483",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Groß Rhüden",
+     "klasse": "Lage04",
+     "gemarkung": "Groß Rhüden",
+     "gemarkungsnr": "036210",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Haarwald",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Hahausen",
+     "klasse": "Lage04",
+     "gemarkung": "Hahausen",
+     "gemarkungsnr": "036242",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hahndorf",
+     "klasse": "Lage04",
+     "gemarkung": "Hahndorf",
+     "gemarkungsnr": "036279",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hahnenklee-Bocksw.",
+     "klasse": "Lage04",
+     "gemarkung": "Hahnenklee-Bocksw.",
+     "gemarkungsnr": "036268",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Harlingerode",
+     "klasse": "Lage04",
+     "gemarkung": "Harlingerode",
+     "gemarkungsnr": "036290",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heißum",
+     "klasse": "Lage04",
+     "gemarkung": "Heißum",
+     "gemarkungsnr": "036277",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Herrhausen",
+     "klasse": "Lage04",
+     "gemarkung": "Herrhausen",
+     "gemarkungsnr": "036237",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hohegeiß",
+     "klasse": "Lage04",
+     "gemarkung": "Hohegeiß",
+     "gemarkungsnr": "036414",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ildehausen",
+     "klasse": "Lage04",
+     "gemarkung": "Ildehausen",
+     "gemarkungsnr": "036230",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Immenrode",
+     "klasse": "Lage04",
+     "gemarkung": "Immenrode",
+     "gemarkungsnr": "036281",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Jerstedt",
+     "klasse": "Lage04",
+     "gemarkung": "Jerstedt",
+     "gemarkungsnr": "036274",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Johanneser Kurhaus",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Johanneser Schacht",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Kapellenfleck",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Kirchberg",
+     "klasse": "Lage04",
+     "gemarkung": "Kirchberg",
+     "gemarkungsnr": "036231",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Klein Döhren",
+     "klasse": "Lage04",
+     "gemarkung": "Klein Döhren",
+     "gemarkungsnr": "036278",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Klein Mahner",
+     "klasse": "Lage04",
+     "gemarkung": "Klein Mahner",
+     "gemarkungsnr": "035487",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Klein Rhüden",
+     "klasse": "Lage04",
+     "gemarkung": "Klein Rhüden",
+     "gemarkungsnr": "036209",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Königskrug",
+     "klasse": "Lage04",
+     "gemarkung": "Königskrug",
+     "gemarkungsnr": "036416",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Langelsheim",
+     "klasse": "Lage04",
+     "gemarkung": "Langelsheim",
+     "gemarkungsnr": "036251",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lautenthal",
+     "klasse": "Lage04",
+     "gemarkung": "Lautenthal",
+     "gemarkungsnr": "036265",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lengde",
+     "klasse": "Lage04",
+     "gemarkung": "Lengde",
+     "gemarkungsnr": "036284",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Liebenburg",
+     "klasse": "Lage04",
+     "gemarkung": "Liebenburg",
+     "gemarkungsnr": "035484",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lochtum",
+     "klasse": "Lage04",
+     "gemarkung": "Lochtum",
+     "gemarkungsnr": "036287",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lüderode",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Lutter a. Bbge.",
+     "klasse": "Lage04",
+     "gemarkung": "Lutter a. Bbge.",
+     "gemarkungsnr": "036245",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lutter-Westerberg",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Mechtshausen",
+     "klasse": "Lage04",
+     "gemarkung": "Mechtshausen",
+     "gemarkungsnr": "036211",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Münchehof",
+     "klasse": "Lage04",
+     "gemarkung": "Münchehof",
+     "gemarkungsnr": "036234",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Nauen",
+     "klasse": "Lage04",
+     "gemarkung": "Nauen",
+     "gemarkungsnr": "036243",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Neuenkirchen",
+     "klasse": "Lage04",
+     "gemarkung": "Neuenkirchen",
+     "gemarkungsnr": "035485",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Neuwallmoden",
+     "klasse": "Lage04",
+     "gemarkung": "Neuwallmoden",
+     "gemarkungsnr": "035479",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oberschulenberg",
+     "klasse": "Lage04",
+     "gemarkung": "Oberschulenberg",
+     "gemarkungsnr": "036316",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oderbrück 1",
+     "klasse": "Lage04",
+     "gemarkung": "Oderbrück 1",
+     "gemarkungsnr": "036397",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oderbrück 2",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Oderhaus",
+     "klasse": "Lage04",
+     "gemarkung": "Oderhaus",
+     "gemarkungsnr": "036401",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Odertal",
+     "klasse": "Lage04",
+     "gemarkung": "Odertal",
+     "gemarkungsnr": "036402",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oderteich",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Oker",
+     "klasse": "Lage04",
+     "gemarkung": "Oker",
+     "gemarkungsnr": "036272",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Okerstausee",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Ostharingen",
+     "klasse": "Lage04",
+     "gemarkung": "Ostharingen",
+     "gemarkungsnr": "036276",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ostlutter",
+     "klasse": "Lage04",
+     "gemarkung": "Ostlutter",
+     "gemarkungsnr": "036246",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Othfresen",
+     "klasse": "Lage04",
+     "gemarkung": "Othfresen",
+     "gemarkungsnr": "035482",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Polsterberg",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Polstertal",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Riechenberg",
+     "klasse": "Lage04",
+     "gemarkung": "Riechenberg",
+     "gemarkungsnr": "036273",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schäder",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Schimmerwald",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Schlewecke",
+     "klasse": "Lage04",
+     "gemarkung": "Schlewecke",
+     "gemarkungsnr": "036292",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schulenberg",
+     "klasse": "Lage04",
+     "gemarkung": "Schulenberg",
+     "gemarkungsnr": "036314",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Seesen",
+     "klasse": "Lage04",
+     "gemarkung": "Seesen",
+     "gemarkungsnr": "036238",
+     "ags": "03153012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Seesen-Neckelnberg",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Sonnenberg",
+     "klasse": "Lage04",
+     "gemarkung": "Sonnenberg",
+     "gemarkungsnr": "036395",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sperrluttertal",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Spiegeltal",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "St. Andreasberg",
+     "klasse": "Lage04",
+     "gemarkung": "St. Andreasberg",
+     "gemarkungsnr": "036398",
+     "ags": "03153016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sülteberg",
+     "klasse": "Lage04",
+     "gemarkung": "Sülteberg",
+     "gemarkungsnr": "036257",
+     "ags": "03153504",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Torfhaus",
+     "klasse": "Lage04",
+     "gemarkung": "Torfhaus",
+     "gemarkungsnr": "036317",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Upen",
+     "klasse": "Lage04",
+     "gemarkung": "Upen",
+     "gemarkungsnr": "035481",
+     "ags": "03153008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vienenburg",
+     "klasse": "Lage04",
+     "gemarkung": "Vienenburg",
+     "gemarkungsnr": "036285",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Weddingen",
+     "klasse": "Lage04",
+     "gemarkung": "Weddingen",
+     "gemarkungsnr": "036282",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Westerode",
+     "klasse": "Lage04",
+     "gemarkung": "Westerode",
+     "gemarkungsnr": "036293",
+     "ags": "03153002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wiedelah",
+     "klasse": "Lage04",
+     "gemarkung": "Wiedelah",
+     "gemarkungsnr": "036286",
+     "ags": "03153017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wiesenberg",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Wildemann",
+     "klasse": "Lage04",
+     "gemarkung": "Wildemann",
+     "gemarkungsnr": "036329",
+     "ags": "03153018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wolfsh.-Möncheholz",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Wolfshagen",
+     "klasse": "Lage04",
+     "gemarkung": "Wolfshagen",
+     "gemarkungsnr": "036262",
+     "ags": "03153019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wolfshagen-Mispliet",
+     "klasse": "Lage04",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Zellerfeld",
+     "klasse": "Lage04",
+     "gemarkung": "Zellerfeld",
+     "gemarkungsnr": "036324",
+     "ags": "03153018",
+     "abgleich": "name"
+    }
+   ],
+   "anzahl": 94,
+   "klassen_zaehlung": {
+    "Lage04": 90,
+    "Lage02": 2,
+    "Lage01": 2
+   }
+  },
+  {
+   "id": "2026_vg_rh_nomhol/Blatt 27",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "rhdhh"
+   ],
+   "gebiet": "Landkreis Holzminden",
+   "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomhol/Dash",
+   "fundstelle": "Dashboard 2026_vg_rh_nomhol, Blatt 27 (Zuordnung Gemarkung/Ort → Lagezone, im Dashboard hinter „Lage einblenden“)",
+   "merkmal": "gemarkung",
+   "merkmal_hinweis": "ALLE 80 Einträge Lage05 und das Dashboard zeigt nur die Zeile LAGE 05: der ganze Landkreis hat EINE Lage.",
+   "klassen_werte": {
+    "bezug": "Wohnflächenpreis des Normobjekts in €/m² je Lage und modifiziertem Baujahr (Tabelle „Tabbjmolage“, im Dashboard 2026_vg_rh_nomhol als „Wert je m² Wohnfläche in Abhängigkeit von Baujahr und Lage“)",
+    "normobjekt": "Kaufzeitpunkt 01.07.2025, BRW 60 €/m², Modernisierungsgrad 4, mod. Baujahr 1980, Grundstück 400 m², Wohnfläche 120 m², Mittelhaus; Vergleichswert Normobjekt 1.590 €/m² ± 307 (LAGE 03)",
+    "werte": {
+     "Lage01": {
+      "1950": 1220,
+      "1960": 1360,
+      "1970": 1580,
+      "1980": 1860,
+      "1990": 2100,
+      "2000": 2280
+     },
+     "Lage02": {
+      "1950": 1120,
+      "1960": 1250,
+      "1970": 1470,
+      "1980": 1730,
+      "1990": 1970,
+      "2000": 2150
+     },
+     "Lage03": {
+      "1950": 1000,
+      "1960": 1130,
+      "1970": 1330,
+      "1980": 1590,
+      "1990": 1820,
+      "2000": 1980
+     },
+     "Lage04": {
+      "1950": 980,
+      "1960": 1100,
+      "1970": 1310,
+      "1980": 1560,
+      "1990": 1790,
+      "2000": 1950
+     },
+     "Lage05": {
+      "1950": 850,
+      "1960": 970,
+      "1970": 1150,
+      "1980": 1390,
+      "1990": 1610,
+      "2000": 1760
+     }
+    },
+    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash, Tabelle LAGE 01–05 × 1950–2000"
+   },
+   "eintraege": [
+    {
+     "name_dokument": "Ammensen",
+     "klasse": "Lage05",
+     "gemarkung": "Ammensen",
+     "gemarkungsnr": "035968",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Arholzen",
+     "klasse": "Lage05",
+     "gemarkung": "Arholzen",
+     "gemarkungsnr": "035916",
+     "ags": "03255001",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bevern",
+     "klasse": "Lage05",
+     "gemarkung": "Bevern",
+     "gemarkungsnr": "035914",
+     "ags": "03255002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bodenwerder",
+     "klasse": "Lage05",
+     "gemarkung": "Bodenwerder",
+     "gemarkungsnr": "035935",
+     "ags": "03255003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Boffzen",
+     "klasse": "Lage05",
+     "gemarkung": "Boffzen",
+     "gemarkungsnr": "036093",
+     "ags": "03255004",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Braak",
+     "klasse": "Lage05",
+     "gemarkung": "Braak",
+     "gemarkungsnr": "035955",
+     "ags": "03255007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Breitenkamp",
+     "klasse": "Lage05",
+     "gemarkung": "Breitenkamp",
+     "gemarkungsnr": "035944",
+     "ags": "03255025",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bremke",
+     "klasse": "Lage05",
+     "gemarkung": "Bremke",
+     "gemarkungsnr": "035006",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Brevoerde",
+     "klasse": "Lage05",
+     "gemarkung": "Brevoerde",
+     "gemarkungsnr": "035910",
+     "ags": "03255005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Brevörde-Polle",
+     "klasse": "Lage05",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Broekeln",
+     "klasse": "Lage05",
+     "gemarkung": "Broekeln",
+     "gemarkungsnr": "035930",
+     "ags": "03255017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Buchhagen",
+     "klasse": "Lage05",
+     "gemarkung": "Buchhagen",
+     "gemarkungsnr": "035936",
+     "ags": "03255003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Daspe",
+     "klasse": "Lage05",
+     "gemarkung": "Daspe",
+     "gemarkungsnr": "035932",
+     "ags": "03255017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Deensen",
+     "klasse": "Lage05",
+     "gemarkung": "Deensen",
+     "gemarkungsnr": "035954",
+     "ags": "03255007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Delligsen",
+     "klasse": "Lage05",
+     "gemarkung": "Delligsen",
+     "gemarkungsnr": "035970",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Denkiehausen",
+     "klasse": "Lage05",
+     "gemarkung": "Denkiehausen",
+     "gemarkungsnr": "035958",
+     "ags": "03255036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Derental",
+     "klasse": "Lage05",
+     "gemarkung": "Derental",
+     "gemarkungsnr": "036097",
+     "ags": "03255009",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dielmissen",
+     "klasse": "Lage05",
+     "gemarkung": "Dielmissen",
+     "gemarkungsnr": "035941",
+     "ags": "03255010",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Doelme",
+     "klasse": "Lage05",
+     "gemarkung": "Doelme",
+     "gemarkungsnr": "035923",
+     "ags": "03255002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dohnsen",
+     "klasse": "Lage05",
+     "gemarkung": "Dohnsen",
+     "gemarkungsnr": "035009",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eimen",
+     "klasse": "Lage05",
+     "gemarkung": "Eimen",
+     "gemarkungsnr": "035965",
+     "ags": "03255012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Emmerborn",
+     "klasse": "Lage05",
+     "gemarkung": "Emmerborn",
+     "gemarkungsnr": "035957",
+     "ags": "03255036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eschershausen",
+     "klasse": "Lage05",
+     "gemarkung": "Eschershausen",
+     "gemarkungsnr": "035949",
+     "ags": "03255013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Fuerstenberg",
+     "klasse": "Lage05",
+     "gemarkung": "Fuerstenberg",
+     "gemarkungsnr": "036094",
+     "ags": "03255014",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Fürstenberg-Derental",
+     "klasse": "Lage05",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Glesse",
+     "klasse": "Lage05",
+     "gemarkung": "Glesse",
+     "gemarkungsnr": "035907",
+     "ags": "03255031",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Golmbach",
+     "klasse": "Lage05",
+     "gemarkung": "Golmbach",
+     "gemarkungsnr": "035919",
+     "ags": "03255015",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Grave",
+     "klasse": "Lage05",
+     "gemarkung": "Grave",
+     "gemarkungsnr": "035911",
+     "ags": "03255005",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gruenenplan",
+     "klasse": "Lage05",
+     "gemarkung": "Gruenenplan",
+     "gemarkungsnr": "035973",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Halle",
+     "klasse": "Lage05",
+     "gemarkung": "Halle",
+     "gemarkungsnr": "035938",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hehlen",
+     "klasse": "Lage05",
+     "gemarkung": "Hehlen",
+     "gemarkungsnr": "035931",
+     "ags": "03255017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heinade",
+     "klasse": "Lage05",
+     "gemarkung": "Heinade",
+     "gemarkungsnr": "036078",
+     "ags": "03255018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heinrichshagen",
+     "klasse": "Lage05",
+     "gemarkung": "Heinrichshagen",
+     "gemarkungsnr": "035945",
+     "ags": "03255025",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heinsen",
+     "klasse": "Lage05",
+     "gemarkung": "Heinsen",
+     "gemarkungsnr": "035913",
+     "ags": "03255019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hellental",
+     "klasse": "Lage05",
+     "gemarkung": "Hellental",
+     "gemarkungsnr": "036080",
+     "ags": "03255018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Heyen",
+     "klasse": "Lage05",
+     "gemarkung": "Heyen",
+     "gemarkungsnr": "035007",
+     "ags": "03255020",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hohe",
+     "klasse": "Lage05",
+     "gemarkung": "Hohe",
+     "gemarkungsnr": "035929",
+     "ags": "03255017",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hohenbuechen",
+     "klasse": "Lage05",
+     "gemarkung": "Hohenbuechen",
+     "gemarkungsnr": "035974",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Holenberg",
+     "klasse": "Lage05",
+     "gemarkung": "Holenberg",
+     "gemarkungsnr": "035926",
+     "ags": "03255021",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Holzen",
+     "klasse": "Lage05",
+     "gemarkung": "Holzen",
+     "gemarkungsnr": "035950",
+     "ags": "03255022",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Holzminden",
+     "klasse": "Lage05",
+     "gemarkung": "Holzminden",
+     "gemarkungsnr": "036087",
+     "ags": "03255023",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hunzen",
+     "klasse": "Lage05",
+     "gemarkung": "Hunzen",
+     "gemarkungsnr": "035939",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kaierde",
+     "klasse": "Lage05",
+     "gemarkung": "Kaierde",
+     "gemarkungsnr": "035972",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kemnade",
+     "klasse": "Lage05",
+     "gemarkung": "Kemnade",
+     "gemarkungsnr": "035933",
+     "ags": "03255003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kirchbrak",
+     "klasse": "Lage05",
+     "gemarkung": "Kirchbrak",
+     "gemarkungsnr": "035942",
+     "ags": "03255025",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Kreipke",
+     "klasse": "Lage05",
+     "gemarkung": "Kreipke",
+     "gemarkungsnr": "035937",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lauenfoerde",
+     "klasse": "Lage05",
+     "gemarkung": "Lauenfoerde",
+     "gemarkungsnr": "036101",
+     "ags": "03255026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lenne",
+     "klasse": "Lage05",
+     "gemarkung": "Lenne",
+     "gemarkungsnr": "035961",
+     "ags": "03255027",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lichtenhagen",
+     "klasse": "Lage05",
+     "gemarkung": "Lichtenhagen",
+     "gemarkungsnr": "035904",
+     "ags": "03255031",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Linnenkamp",
+     "klasse": "Lage05",
+     "gemarkung": "Linnenkamp",
+     "gemarkungsnr": "035959",
+     "ags": "03255036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Linse",
+     "klasse": "Lage05",
+     "gemarkung": "Linse",
+     "gemarkungsnr": "035934",
+     "ags": "03255003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lobach",
+     "klasse": "Lage05",
+     "gemarkung": "Lobach",
+     "gemarkungsnr": "035915",
+     "ags": "03255002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lueerdissen",
+     "klasse": "Lage05",
+     "gemarkung": "Lueerdissen",
+     "gemarkungsnr": "035947",
+     "ags": "03255028",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Luetgenade",
+     "klasse": "Lage05",
+     "gemarkung": "Luetgenade",
+     "gemarkungsnr": "035921",
+     "ags": "03255002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Mainzholzen",
+     "klasse": "Lage05",
+     "gemarkung": "Mainzholzen",
+     "gemarkungsnr": "035964",
+     "ags": "03255012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Meiborssen",
+     "klasse": "Lage05",
+     "gemarkung": "Meiborssen",
+     "gemarkungsnr": "035909",
+     "ags": "03255035",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Meinbrexen",
+     "klasse": "Lage05",
+     "gemarkung": "Meinbrexen",
+     "gemarkungsnr": "036100",
+     "ags": "03255026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Merxhausen",
+     "klasse": "Lage05",
+     "gemarkung": "Merxhausen",
+     "gemarkungsnr": "036079",
+     "ags": "03255018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Muehlenberg",
+     "klasse": "Lage05",
+     "gemarkung": "Muehlenberg",
+     "gemarkungsnr": "036089",
+     "ags": "03255023",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Negenborn",
+     "klasse": "Lage05",
+     "gemarkung": "Negenborn",
+     "gemarkungsnr": "035918",
+     "ags": "03255030",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Neuhaus i.S.",
+     "klasse": "Lage05",
+     "gemarkung": "Neuhaus i.S.",
+     "gemarkungsnr": "036088",
+     "ags": "03255023",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Oelkassen",
+     "klasse": "Lage05",
+     "gemarkung": "Oelkassen",
+     "gemarkungsnr": "035946",
+     "ags": "03255028",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ottenstein",
+     "klasse": "Lage05",
+     "gemarkung": "Ottenstein",
+     "gemarkungsnr": "035905",
+     "ags": "03255031",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ottenstein-Hehlen",
+     "klasse": "Lage05",
+     "gemarkung": null,
+     "gemarkungsnr": null,
+     "ags": null,
+     "abgleich": "offen"
+    },
+    {
+     "name_dokument": "Pegestorf",
+     "klasse": "Lage05",
+     "gemarkung": "Pegestorf",
+     "gemarkungsnr": "035928",
+     "ags": "03255032",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Polle",
+     "klasse": "Lage05",
+     "gemarkung": "Polle",
+     "gemarkungsnr": "035912",
+     "ags": "03255033",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Reileifzen",
+     "klasse": "Lage05",
+     "gemarkung": "Reileifzen",
+     "gemarkungsnr": "035922",
+     "ags": "03255002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Ruehle",
+     "klasse": "Lage05",
+     "gemarkung": "Ruehle",
+     "gemarkungsnr": "035924",
+     "ags": "03255003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Scharfoldendorf",
+     "klasse": "Lage05",
+     "gemarkung": "Scharfoldendorf",
+     "gemarkungsnr": "035948",
+     "ags": "03255013",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schorborn",
+     "klasse": "Lage05",
+     "gemarkung": "Schorborn",
+     "gemarkungsnr": "035953",
+     "ags": "03255007",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Silberborn",
+     "klasse": "Lage05",
+     "gemarkung": "Silberborn",
+     "gemarkungsnr": "036090",
+     "ags": "03255023",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Stadtoldendorf",
+     "klasse": "Lage05",
+     "gemarkung": "Stadtoldendorf",
+     "gemarkungsnr": "035956",
+     "ags": "03255034",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Tuchtfeld",
+     "klasse": "Lage05",
+     "gemarkung": "Tuchtfeld",
+     "gemarkungsnr": "035940",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vahlbruch",
+     "klasse": "Lage05",
+     "gemarkung": "Vahlbruch",
+     "gemarkungsnr": "035908",
+     "ags": "03255035",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Varrigsen",
+     "klasse": "Lage05",
+     "gemarkung": "Varrigsen",
+     "gemarkungsnr": "035969",
+     "ags": "03255008",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Vorwohle",
+     "klasse": "Lage05",
+     "gemarkung": "Vorwohle",
+     "gemarkungsnr": "035962",
+     "ags": "03255012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wangelnstedt",
+     "klasse": "Lage05",
+     "gemarkung": "Wangelnstedt",
+     "gemarkungsnr": "035960",
+     "ags": "03255036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Warbsen",
+     "klasse": "Lage05",
+     "gemarkung": "Warbsen",
+     "gemarkungsnr": "035920",
+     "ags": "03255015",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wegensen",
+     "klasse": "Lage05",
+     "gemarkung": "Wegensen",
+     "gemarkungsnr": "035008",
+     "ags": "03255016",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Westerbrak",
+     "klasse": "Lage05",
+     "gemarkung": "Westerbrak",
+     "gemarkungsnr": "035943",
+     "ags": "03255025",
+     "abgleich": "name"
+    }
+   ],
+   "anzahl": 80,
+   "klassen_zaehlung": {
+    "Lage05": 80
+   }
+  },
+  {
+   "id": "2026_vg_rh_nomakoha/Blatt 24",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "rhdhh"
+   ],
+   "gebiet": "Altkreis Osterode am Harz (LK Göttingen)",
+   "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
+   "fundstelle": "Dashboard 2026_vg_rh_nomakoha, Blatt 24 (Zuordnung Gemarkung/Ort → Lagezone, im Dashboard hinter „Lage einblenden“)",
+   "merkmal": "gemarkung",
+   "merkmal_hinweis": "ALLE 35 Einträge Lage05 und das Dashboard zeigt nur die Zeile LAGE 05: der ganze Altkreis hat EINE Lage.",
+   "klassen_werte": {
+    "bezug": "Wohnflächenpreis des Normobjekts in €/m² je Lage und modifiziertem Baujahr (Tabelle „Tabbjmolage“, im Dashboard 2026_vg_rh_nomakoha als „Wert je m² Wohnfläche in Abhängigkeit von Baujahr und Lage“)",
+    "normobjekt": "Kaufzeitpunkt 01.07.2025, BRW 60 €/m², Modernisierungsgrad 4, mod. Baujahr 1980, Grundstück 400 m², Wohnfläche 120 m², Mittelhaus; Vergleichswert Normobjekt 1.590 €/m² ± 307 (LAGE 03)",
+    "werte": {
+     "Lage01": {
+      "1950": 1220,
+      "1960": 1360,
+      "1970": 1580,
+      "1980": 1860,
+      "1990": 2100,
+      "2000": 2280
+     },
+     "Lage02": {
+      "1950": 1120,
+      "1960": 1250,
+      "1970": 1470,
+      "1980": 1730,
+      "1990": 1970,
+      "2000": 2150
+     },
+     "Lage03": {
+      "1950": 1000,
+      "1960": 1130,
+      "1970": 1330,
+      "1980": 1590,
+      "1990": 1820,
+      "2000": 1980
+     },
+     "Lage04": {
+      "1950": 980,
+      "1960": 1100,
+      "1970": 1310,
+      "1980": 1560,
+      "1990": 1790,
+      "2000": 1950
+     },
+     "Lage05": {
+      "1950": 850,
+      "1960": 970,
+      "1970": 1150,
+      "1980": 1390,
+      "1990": 1610,
+      "2000": 1760
+     }
+    },
+    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash, Tabelle LAGE 01–05 × 1950–2000"
+   },
+   "eintraege": [
+    {
+     "name_dokument": "Bad Grund",
+     "klasse": "Lage05",
+     "gemarkung": "Bad Grund",
+     "gemarkungsnr": "036332",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bad Lauterberg",
+     "klasse": "Lage05",
+     "gemarkung": "Bad Lauterberg",
+     "gemarkungsnr": "036420",
+     "ags": "03159003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bad Sachsa",
+     "klasse": "Lage05",
+     "gemarkung": "Bad Sachsa",
+     "gemarkungsnr": "036425",
+     "ags": "03159004",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Badenhausen",
+     "klasse": "Lage05",
+     "gemarkung": "Badenhausen",
+     "gemarkungsnr": "036337",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Barbis",
+     "klasse": "Lage05",
+     "gemarkung": "Barbis",
+     "gemarkungsnr": "036417",
+     "ags": "03159003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Bartolfelde",
+     "klasse": "Lage05",
+     "gemarkung": "Bartolfelde",
+     "gemarkungsnr": "036418",
+     "ags": "03159003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Dorste",
+     "klasse": "Lage05",
+     "gemarkung": "Dorste",
+     "gemarkungsnr": "036373",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Eisdorf",
+     "klasse": "Lage05",
+     "gemarkung": "Eisdorf",
+     "gemarkungsnr": "036338",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Elbingerode",
+     "klasse": "Lage05",
+     "gemarkung": "Elbingerode",
+     "gemarkungsnr": "036384",
+     "ags": "03159012",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Förste",
+     "klasse": "Lage05",
+     "gemarkung": "Förste",
+     "gemarkungsnr": "036375",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Gittelde",
+     "klasse": "Lage05",
+     "gemarkung": "Gittelde",
+     "gemarkungsnr": "036333",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hattorf am Harz",
+     "klasse": "Lage05",
+     "gemarkung": "Hattorf am Harz",
+     "gemarkungsnr": "036370",
+     "ags": "03159018",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Herzberg am Harz",
+     "klasse": "Lage05",
+     "gemarkung": "Herzberg am Harz",
+     "gemarkungsnr": "036385",
+     "ags": "03159019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Hörden am Harz",
+     "klasse": "Lage05",
+     "gemarkung": "Hörden am Harz",
+     "gemarkungsnr": "036383",
+     "ags": "03159020",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lerbach",
+     "klasse": "Lage05",
+     "gemarkung": "Lerbach",
+     "gemarkungsnr": "036379",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Lonau",
+     "klasse": "Lage05",
+     "gemarkung": "Lonau",
+     "gemarkungsnr": "036389",
+     "ags": "03159019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Marke",
+     "klasse": "Lage05",
+     "gemarkung": "Marke",
+     "gemarkungsnr": "036374",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Neuhof",
+     "klasse": "Lage05",
+     "gemarkung": "Neuhof",
+     "gemarkungsnr": "036658",
+     "ags": "03159004",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Nienstedt",
+     "klasse": "Lage05",
+     "gemarkung": "Nienstedt",
+     "gemarkungsnr": "036376",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Osterhagen",
+     "klasse": "Lage05",
+     "gemarkung": "Osterhagen",
+     "gemarkungsnr": "036654",
+     "ags": "03159003",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Osterode am Harz",
+     "klasse": "Lage05",
+     "gemarkung": "Osterode am Harz",
+     "gemarkungsnr": "036377",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Pöhlde",
+     "klasse": "Lage05",
+     "gemarkung": "Pöhlde",
+     "gemarkungsnr": "036386",
+     "ags": "03159019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Riefensbeek-Kamschl.",
+     "klasse": "Lage05",
+     "gemarkung": "Riefensbeek-Kamschl.",
+     "gemarkungsnr": "036391",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Scharzfeld",
+     "klasse": "Lage05",
+     "gemarkung": "Scharzfeld",
+     "gemarkungsnr": "036388",
+     "ags": "03159019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Schwiegershausen",
+     "klasse": "Lage05",
+     "gemarkung": "Schwiegershausen",
+     "gemarkungsnr": "036372",
+     "ags": "03159026",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Sieber",
+     "klasse": "Lage05",
+     "gemarkung": "Sieber",
+     "gemarkungsnr": "036390",
+     "ags": "03159019",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Steina",
+     "klasse": "Lage05",
+     "gemarkung": "Steina",
+     "gemarkungsnr": "036655",
+     "ags": "03159004",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Teichhütte",
+     "klasse": "Lage05",
+     "gemarkung": "Teichhütte",
+     "gemarkungsnr": "036335",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Tettenborn",
+     "klasse": "Lage05",
+     "gemarkung": "Tettenborn",
+     "gemarkungsnr": "036657",
+     "ags": "03159004",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Walkenried",
+     "klasse": "Lage05",
+     "gemarkung": "Walkenried",
+     "gemarkungsnr": "036659",
+     "ags": "03159036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wieda",
+     "klasse": "Lage05",
+     "gemarkung": "Wieda",
+     "gemarkungsnr": "036421",
+     "ags": "03159036",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Willensen",
+     "klasse": "Lage05",
+     "gemarkung": "Willensen",
+     "gemarkungsnr": "036336",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Windhausen",
+     "klasse": "Lage05",
+     "gemarkung": "Windhausen",
+     "gemarkungsnr": "036334",
+     "ags": "03159002",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Wulften am Harz",
+     "klasse": "Lage05",
+     "gemarkung": "Wulften am Harz",
+     "gemarkungsnr": "036371",
+     "ags": "03159039",
+     "abgleich": "name"
+    },
+    {
+     "name_dokument": "Zorge",
+     "klasse": "Lage05",
+     "gemarkung": "Zorge",
+     "gemarkungsnr": "036424",
+     "ags": "03159036",
+     "abgleich": "name"
+    }
+   ],
+   "anzahl": 35,
+   "klassen_zaehlung": {
+    "Lage05": 35
+   }
+  },
+  {
+   "id": "2026_efh_vg_nomnom/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "ezfh"
+   ],
+   "gebiet": "Landkreis Northeim",
+   "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomnom/Dashboard",
+   "fundstelle": "Dashboard 2026_efh_vg_nomnom, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage)",
+   "merkmal": "ortsteil",
+   "merkmal_hinweis": "Die Klassen nennen Gemeinde und Ortsteile im Wortlaut. „(1) - X und Y“ gilt für die genannten Orte, „(2) - übrige Ortsteile“/„Ortsteile“ für den Rest der Gemeinde. Als Merkmal reicht die Gemarkung, wo Gemarkung = Ortsteil (in NI die Regel: Gemarkungen sind die früheren Gemeinden); im Einzelfall prüfen.",
+   "eintraege": [
+    {
+     "klasse": "Bad Gandersheim und Ortsteile",
+     "koeffizient": 0.92
+    },
+    {
+     "klasse": "Bodenfelde - Gemeinde",
+     "koeffizient": 0.92
+    },
+    {
+     "klasse": "Dassel und Ortsteile",
+     "koeffizient": 0.92
+    },
+    {
+     "klasse": "Einbeck (1) - Einbeck",
+     "koeffizient": 1.27
+    },
+    {
+     "klasse": "Einbeck (2) - Ortsteile",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Hardegsen und Ortsteile",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Kalefeld - Gemeinde",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Katlenburg-Lindau - Gemeinde",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Moringen und Ortsteile",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Nörten-Hardenberg (1) - Nörten-Hardenberg und Angerstein",
+     "koeffizient": 1.27
+    },
+    {
+     "klasse": "Nörten-Hardenberg (2) - übrige Ortsteile ohne Angerstein",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Northeim (1) - Northeim",
+     "koeffizient": 1.27
+    },
+    {
+     "klasse": "Northeim (2) - Ortsteile",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Uslar und Ortsteile",
+     "koeffizient": 0.92
+    }
+   ]
+  },
+  {
+   "id": "2026_efh_vg_nomgs/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "ezfh"
+   ],
+   "gebiet": "Landkreis Goslar",
+   "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgs/Dashboard",
+   "fundstelle": "Dashboard 2026_efh_vg_nomgs, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage)",
+   "merkmal": "ortsteil",
+   "merkmal_hinweis": "Die Klassen nennen Gemeinde und Ortsteile im Wortlaut. „(1) - X und Y“ gilt für die genannten Orte, „(2) - übrige Ortsteile“/„Ortsteile“ für den Rest der Gemeinde. Als Merkmal reicht die Gemarkung, wo Gemarkung = Ortsteil (in NI die Regel: Gemarkungen sind die früheren Gemeinden); im Einzelfall prüfen.",
+   "eintraege": [
+    {
+     "klasse": "Bad Harzburg (1) - Bad Harzburg und Bündheim",
+     "koeffizient": 1.15
+    },
+    {
+     "klasse": "Bad Harzburg (2) - übrige Ortsteile ohne Bündheim",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Braunlage (1) - Braunlage",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Braunlage (2) - Ortsteile",
+     "koeffizient": 0.85
+    },
+    {
+     "klasse": "Clausthal-Zellerfeld (1) - Clausthal und Zellerfeld",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Clausthal-Zellerfeld (2) - Ortsteile",
+     "koeffizient": 0.85
+    },
+    {
+     "klasse": "Goslar (1) - Goslar und Grauhof",
+     "koeffizient": 1.2
+    },
+    {
+     "klasse": "Goslar (2) - übrige Ortsteile ohne Grauhof",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Langelsheim und Ortsteile",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Liebenburg und Ortsteile",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Seesen und Ortsteile",
+     "koeffizient": 1
+    }
+   ]
+  },
+  {
+   "id": "2026_etw_vg_nomgs/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "etw"
+   ],
+   "gebiet": "Landkreis Goslar",
+   "quelle_url": "https://public.tableau.com/views/2026_etw_vg_nomgs/Dashboard",
+   "fundstelle": "Dashboard 2026_etw_vg_nomgs, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage)",
+   "merkmal": "ortsteil",
+   "merkmal_hinweis": "Die Klassen nennen Gemeinde und Ortsteile im Wortlaut. „(1) - X und Y“ gilt für die genannten Orte, „(2) - übrige Ortsteile“/„Ortsteile“ für den Rest der Gemeinde. Als Merkmal reicht die Gemarkung, wo Gemarkung = Ortsteil (in NI die Regel: Gemarkungen sind die früheren Gemeinden); im Einzelfall prüfen.",
+   "eintraege": [
+    {
+     "klasse": "Altenau",
+     "koeffizient": 0.96
+    },
+    {
+     "klasse": "Bad Harzburg",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Braunlage",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Bündheim",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Clausthal-Zellerfeld",
+     "koeffizient": 0.82
+    },
+    {
+     "klasse": "Goslar",
+     "koeffizient": 1.08
+    },
+    {
+     "klasse": "Hahnenklee-Bocksw.",
+     "koeffizient": 0.96
+    },
+    {
+     "klasse": "Hohegeiß",
+     "koeffizient": 0.82
+    },
+    {
+     "klasse": "Lautenthal",
+     "koeffizient": 0.82
+    },
+    {
+     "klasse": "Oker",
+     "koeffizient": 0.96
+    },
+    {
+     "klasse": "Schulenberg",
+     "koeffizient": 0.96
+    },
+    {
+     "klasse": "Seesen",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "St. Andreasberg",
+     "koeffizient": 0.96
+    },
+    {
+     "klasse": "Wolfshagen",
+     "koeffizient": 0.82
+    }
+   ]
+  },
+  {
+   "id": "2026_etw_vg_nomnom/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "etw"
+   ],
+   "gebiet": "Landkreis Northeim",
+   "quelle_url": "https://public.tableau.com/views/2026_etw_vg_nomnom/Dashboard",
+   "fundstelle": "Dashboard 2026_etw_vg_nomnom, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage)",
+   "merkmal": "ortsteil",
+   "merkmal_hinweis": "Die Klassen nennen Gemeinde und Ortsteile im Wortlaut. „(1) - X und Y“ gilt für die genannten Orte, „(2) - übrige Ortsteile“/„Ortsteile“ für den Rest der Gemeinde. Als Merkmal reicht die Gemarkung, wo Gemarkung = Ortsteil (in NI die Regel: Gemarkungen sind die früheren Gemeinden); im Einzelfall prüfen.",
+   "eintraege": [
+    {
+     "klasse": "Bad Gandersheim",
+     "koeffizient": 0.83
+    },
+    {
+     "klasse": "Einbeck",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Hardegsen",
+     "koeffizient": 0.83
+    },
+    {
+     "klasse": "Moringen",
+     "koeffizient": 0.83
+    },
+    {
+     "klasse": "Nörten-Hardenberg",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Northeim",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Uslar",
+     "koeffizient": 0.63
+    }
+   ]
+  },
+  {
+   "id": "2026_efh_vg_nomgoeorte/UK LAGE",
+   "kennzahl": "vergleichsfaktor",
+   "zweige": [
+    "ezfh"
+   ],
+   "gebiet": "Altkreis Göttingen ohne Stadt Göttingen und die Orte Bovenden, Eddigehausen, Rosdorf",
+   "quelle_url": "https://public.tableau.com/views/2026_efh_vg_nomgoeorte/Dashboard",
+   "fundstelle": "Dashboard 2026_efh_vg_nomgoeorte, Blatt „UK LAGE“ (Umrechnungskoeffizient bei abweichender Lage)",
+   "merkmal": "ortsteil",
+   "merkmal_hinweis": "Die Klassen nennen Gemeinde und Ortsteile im Wortlaut. „(1) - X und Y“ gilt für die genannten Orte, „(2) - übrige Ortsteile“/„Ortsteile“ für den Rest der Gemeinde. Als Merkmal reicht die Gemarkung, wo Gemarkung = Ortsteil (in NI die Regel: Gemarkungen sind die früheren Gemeinden); im Einzelfall prüfen.",
+   "eintraege": [
+    {
+     "klasse": "Adelebsen - Gemeinde",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Bovenden - nur Ortsteile",
+     "koeffizient": 1.06
+    },
+    {
+     "klasse": "Dransfeld - Samtgemeinde",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Duderstadt und Ortsteile",
+     "koeffizient": 0.91
+    },
+    {
+     "klasse": "Friedland - Gemeinde",
+     "koeffizient": 1.06
+    },
+    {
+     "klasse": "Gieboldehausen - Samtgemeinde",
+     "koeffizient": 0.91
+    },
+    {
+     "klasse": "Gleichen (1) - Reinhausen",
+     "koeffizient": 1.06
+    },
+    {
+     "klasse": "Gleichen (2) - Diemarden, Groß Lengden, Klein Lengden",
+     "koeffizient": 1.14
+    },
+    {
+     "klasse": "Gleichen (3) - übrige Ortsteile",
+     "koeffizient": 0.91
+    },
+    {
+     "klasse": "Hann. Münden und Ortsteile",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Radolfshausen - Samtgemeinde",
+     "koeffizient": 1
+    },
+    {
+     "klasse": "Rosdorf - nur Ortsteile",
+     "koeffizient": 1.06
+    },
+    {
+     "klasse": "Staufenberg (1) - Landwehrhagen und Uschlag",
+     "koeffizient": 1.06
+    },
+    {
+     "klasse": "Staufenberg (2) - übrige Ortsteile",
+     "koeffizient": 1
+    }
+   ]
+  }
+ ],
+ "nicht_geerntet": [
+  {
+   "id": "2026_vg_rh_nomgoeoorte",
+   "grund": "Die Zuordnung Ort → LAGE 01–05 für den Altkreis Göttingen liegt hinter „Lage einblenden“ (Blatt 26) und ist im Sitzungsexport leer. Das Blatt „Lagetab AKGOE“ führt eine ANDERE Einteilung (GÖ 01–05, 137 Orte); dass sie nicht die RH-Lage ist, zeigt Northeim: dort weichen „Lagetab NOM“ (NOM 01–05) und die RH-Lage (Blatt 25) ab, z. B. Asche NOM 03 / Lage02, Bad Gandersheim NOM 03 / Lage02. Weg: Dashboard öffnen, „Lage einblenden“, abschreiben oder beim Ausschuss anfragen."
+  }
+ ]
+}
