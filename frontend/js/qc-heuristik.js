@@ -801,7 +801,9 @@ window.QcHeuristik = (function () {
     if (isFinite(markt) && markt > 0 && kp > 0 && (markt - kp) / kp * 100 >= WERT_SCHWELLE) {
       var puffer = markt - kp, pp = Math.round((markt - kp) / kp * 100);
       wert = { marktwert: markt, puffer: puffer, pct: pp };
-      advice = String(advice || '').replace(/\s*$/, ' ') + 'Über deinen Maßstab hinaus: gekauft für ' + _fmtEur(kp) + ', realistisch wert rund ' + b(_fmtEur(markt)) +
+      /* mw-spanne-1 · am Spannenende ist der Wert nicht „realistisch“, sondern die gewählte Stelle der Spanne */
+      var wieWert = d.marktwert_stelle === 'high' ? ', am oberen Ende der Marktspanne wert rund ' : d.marktwert_stelle === 'low' ? ', am unteren Ende der Marktspanne wert rund ' : ', realistisch wert rund ';
+      advice = String(advice || '').replace(/\s*$/, ' ') + 'Über deinen Maßstab hinaus: gekauft für ' + _fmtEur(kp) + wieWert + b(_fmtEur(markt)) +
         ', ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) Wertpuffer ab dem ersten Tag. ' +
         ((lage && !lage.passt)
           ? 'Als Renditeobjekt passt er nicht zu deiner ' + lage.klasse + '-Lage, als Substanzkauf kann er sich trotzdem lohnen.'

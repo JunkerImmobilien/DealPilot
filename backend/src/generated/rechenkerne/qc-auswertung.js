@@ -348,6 +348,8 @@
       dscr: num(k.dscr) || 0, ltv: num(k.ltvPct) || 0,
       bewirtPctNkm: num(k.bwkPctOfNkm) || 0,
       marktwert: o.mw != null ? o.mw : null, marktwert_grund: o.mwGrund || null,
+      /* mw-spanne-1 · welche Stelle der Spanne der Marktwert ist ('low' | 'mid' | 'high', ohne Angabe null = Mitte) */
+      marktwert_stelle: (o.mwStelle === 'low' || o.mwStelle === 'high') ? o.mwStelle : null,
       teilnoten: (sc.sub && ('potenzial' in sc.sub || 'risiko' in sc.sub)) ? sc.sub : null,
       objektart: i.objektart || null,
       san: Math.max(0, num(i.san) || 0),
@@ -393,7 +395,9 @@
     var kopf = w.kopf;
     if (e.wert && e.wert.pct > 0) {
       var neg = (e.verdict === 'NICHT KAUFEN' || e.verdict === 'KRITISCH' || e.verdict === 'PASS');
-      kopf += (neg ? ' · trotz ' : ' · ') + e.wert.pct + ' % unter Marktwert';
+      /* mw-spanne-1 · gegen ein Spannenende gemessen steht das dabei, sonst liest es sich als Abstand zur Mitte */
+      var stelle = daten.marktwert_stelle === 'high' ? ' (oberes Ende der Spanne)' : daten.marktwert_stelle === 'low' ? ' (unteres Ende der Spanne)' : '';
+      kopf += (neg ? ' · trotz ' : ' · ') + e.wert.pct + ' % unter Marktwert' + stelle;
     }
     return {
       ton: w.ton, zeichen: w.zeichen, verdict: e.verdict,
