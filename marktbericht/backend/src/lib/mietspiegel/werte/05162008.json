@@ -1,0 +1,455 @@
+{
+ "ags": "05162008",
+ "gemeinde": "Grevenbroich",
+ "rechte_gruppe": "b",
+ "freigabe": "gesperrt",
+ "freigabe_grund": "„Eine Veröffentlichung des Mietspiegels ist ohne Genehmigung der o.g. Vereine nicht gestattet.“ (Titelseite, PDF-S. 1) — Rechtevorbehalt der Vereine ohne ausdrückliches Speicherverbot (wie Neuss, Kaarst, Dormagen); auf Prod gesperrt bis zur Klärung",
+ "art": "einfach",
+ "stand": "2024-01-01",
+ "erhebungsstichtag": null,
+ "gueltig_ab": "2024-01-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024.pdf",
+  "dokument": "Mietspiegel für nicht preisgebundenen Wohnraum im Stadtgebiet Grevenbroich, Stand 01. Januar 2024, erstellt von Haus und Grundbesitzerverein Grevenbroich und Umgebung e.V. und Mieterbüro Neuss (Mieterverein Düsseldorf e.V.); Dokumentation https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024-Dokumentation.pdf",
+  "seite": "S. 1 (Titel, Herausgeber, Rechtevorbehalt, Schutzgebühr 3,00 €), S. 2 (§ 558c BGB, Baualtersklassen), S. 3 (Wohnlage, Modernisierung, Voraussetzungen 61–100 m²), S. 4 (Zu- und Abschläge, Mietspiegel-Tabelle); Seitenzahlen gedruckt = PDF",
+  "lizenz": "Rechtevorbehalt: „Eine Veröffentlichung des Mietspiegels ist ohne Genehmigung der o.g. Vereine nicht gestattet.“ (Titelseite S. 1); PDF beim Mitersteller frei abrufbar, Papier gegen Schutzgebühr 3,00 €",
+  "abgerufen": "2026-12-06"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 06.12.2026. Einfacher Mietspiegel (§ 558c BGB, S. 2; Dokumentation S. 2: „einfacher Mietspiegel“, rund 1.450 Mietwerte, Erhebung Oktober/November 2023, Mieten verändert ab 01.01.2018). Verbands-Mietspiegel (Gruppe b), von der Stadt als „Der Mietspiegel für Grevenbroich“ geführt und im Bürgerbüro ausgegeben (https://grevenbroich.kommunalportal.nrw/detail/-/vr-bis-detail/dienstleistung/14907/show, gelesen 06.12.2026). Tabelle S. 4 Baujahr × Wohnlage (einfach, mittel, gut) mit von–bis und Mittelwert, am Seitenbild abgelesen (die Textschicht verschiebt die Zeilen gegen die Baujahre). Voraussetzung der Tabellenwerte: durchschnittlicher Zustand, 61–100 m², Isolierverglasung, Zentral-/Etagenheizung, Bad mit Wanne/Dusche und WC (S. 3). Zu- und Abschläge laut Dokument „jeweils vom Mittelwert“ — der Kern wendet % auf Mittel und Spanne an. Größe über wfl_klassen (bis 30 +20 %, 31–40 +15 %, 41–50 +10 %, 51–60 +5 %, über 100 m² −5 %, über 140 m² −10 %; die beiden Abschläge laut Dokument nur in Mehrfamilienhäusern, der Kern unterscheidet das nicht). Energetische Gebäudesanierung „+ 5 % bis + 10 %“ als Mitte 7,5 %. Modernisierung verjüngt die Baualtersklasse um 1 bis 3 Klassen (S. 3) — die Rechnung nimmt das übergebene Baujahr. Ohne Lage mittlere Wohnlage („überwiegende Teil des Wohnungsbestandes“, S. 3). Auch anwendbar für Jüchen (rund −4 %) und Rommerskirchen (rund −6 %) laut Hinweis S. 4, hier nicht abgebildet. Nächste Ausgabe nicht angekündigt (Stand 06.12.2026 ist 2024 die neueste beim Verein).",
+ "haus": {
+  "regel": "zuschlag",
+  "merkmal": "haus_ezfh",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "rechtslage",
+  "gilt_fuer_begruendung": "Dokument: „Wohnungen in Ein- und Zweifamilienhäusern + 5 %“ (Zweifamilienhaus genannt). Rechtslage: „Einfamilienhaus“ ohne „freistehend“ umfasst Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG; AG Hanau).",
+  "beleg": "S. 4 Zuschläge: „Wohnungen in Ein- und Zweifamilienhäusern + 5 %“ (gelesen 06.12.2026)"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1948,
+     "label": "bis 1948"
+    },
+    {
+     "von": 1949,
+     "bis": 1959,
+     "label": "1949–1959"
+    },
+    {
+     "von": 1960,
+     "bis": 1969,
+     "label": "1960–1969"
+    },
+    {
+     "von": 1970,
+     "bis": 1979,
+     "label": "1970–1979"
+    },
+    {
+     "von": 1980,
+     "bis": 1989,
+     "label": "1980–1989"
+    },
+    {
+     "von": 1990,
+     "bis": 1999,
+     "label": "1990–1999"
+    },
+    {
+     "von": 2000,
+     "bis": 2009,
+     "label": "2000–2009"
+    },
+    {
+     "von": 2010,
+     "bis": 2019,
+     "label": "2010–2019"
+    },
+    {
+     "von": 2020,
+     "bis": null,
+     "label": "ab 2020"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "einfach",
+     "label": "einfache Wohnlage",
+     "aliase": [
+      "einfache"
+     ]
+    },
+    {
+     "schluessel": "mittel",
+     "label": "mittlere Wohnlage",
+     "standard": true,
+     "aliase": [
+      "mittlere",
+      "normal"
+     ]
+    },
+    {
+     "schluessel": "gut",
+     "label": "gute Wohnlage",
+     "aliase": [
+      "gute"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "einfach",
+    "unten": 5.14,
+    "mittel": 5.7,
+    "oben": 6.26,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "lage": "mittel",
+    "unten": 5.65,
+    "mittel": 6.26,
+    "oben": 6.87,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "lage": "gut",
+    "unten": 6.38,
+    "mittel": 7.09,
+    "oben": 7.76,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "lage": "einfach",
+    "unten": 5.35,
+    "mittel": 5.93,
+    "oben": 6.51,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "lage": "mittel",
+    "unten": 5.88,
+    "mittel": 6.52,
+    "oben": 7.16,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "lage": "gut",
+    "unten": 6.65,
+    "mittel": 7.37,
+    "oben": 8.09,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "lage": "einfach",
+    "unten": 5.61,
+    "mittel": 6.22,
+    "oben": 6.83,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "lage": "mittel",
+    "unten": 6.17,
+    "mittel": 6.84,
+    "oben": 7.51,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "lage": "gut",
+    "unten": 6.97,
+    "mittel": 7.73,
+    "oben": 8.49,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "lage": "einfach",
+    "unten": 5.84,
+    "mittel": 6.47,
+    "oben": 7.1,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "lage": "mittel",
+    "unten": 6.41,
+    "mittel": 7.11,
+    "oben": 7.81,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "lage": "gut",
+    "unten": 7.24,
+    "mittel": 8.03,
+    "oben": 8.82,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "lage": "einfach",
+    "unten": 5.98,
+    "mittel": 6.63,
+    "oben": 7.28,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "lage": "mittel",
+    "unten": 6.58,
+    "mittel": 7.29,
+    "oben": 8,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "lage": "gut",
+    "unten": 7.43,
+    "mittel": 8.24,
+    "oben": 9.05,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "lage": "einfach",
+    "unten": 6.25,
+    "mittel": 6.93,
+    "oben": 7.61,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "lage": "mittel",
+    "unten": 6.86,
+    "mittel": 7.61,
+    "oben": 8.36,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "lage": "gut",
+    "unten": 7.76,
+    "mittel": 8.6,
+    "oben": 9.44,
+    "seite": "4"
+   },
+   {
+    "baujahr": 6,
+    "lage": "einfach",
+    "unten": 6.76,
+    "mittel": 7.49,
+    "oben": 8.22,
+    "seite": "4"
+   },
+   {
+    "baujahr": 6,
+    "lage": "mittel",
+    "unten": 7.42,
+    "mittel": 8.23,
+    "oben": 9.04,
+    "seite": "4"
+   },
+   {
+    "baujahr": 6,
+    "lage": "gut",
+    "unten": 8.39,
+    "mittel": 9.3,
+    "oben": 10.21,
+    "seite": "4"
+   },
+   {
+    "baujahr": 7,
+    "lage": "einfach",
+    "unten": 7.61,
+    "mittel": 8.44,
+    "oben": 9.27,
+    "seite": "4"
+   },
+   {
+    "baujahr": 7,
+    "lage": "mittel",
+    "unten": 8.36,
+    "mittel": 9.27,
+    "oben": 10.18,
+    "seite": "4"
+   },
+   {
+    "baujahr": 7,
+    "lage": "gut",
+    "unten": 9.45,
+    "mittel": 10.48,
+    "oben": 11.51,
+    "seite": "4"
+   },
+   {
+    "baujahr": 8,
+    "lage": "einfach",
+    "unten": 8.78,
+    "mittel": 9.73,
+    "oben": 10.68,
+    "seite": "4"
+   },
+   {
+    "baujahr": 8,
+    "lage": "mittel",
+    "unten": 9.64,
+    "mittel": 10.69,
+    "oben": 11.74,
+    "seite": "4"
+   },
+   {
+    "baujahr": 8,
+    "lage": "gut",
+    "unten": 10.9,
+    "mittel": 12.08,
+    "oben": 13.26,
+    "seite": "4"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "wohnungsgroesse",
+    "art": "pct",
+    "label": "Größenzu-/-abschlag",
+    "beleg": "S. 4 Zuschläge und Abschläge",
+    "wfl_klassen": [
+     {
+      "von": null,
+      "bis": 30,
+      "wert": 20
+     },
+     {
+      "von": 30,
+      "von_inkl": false,
+      "bis": 40,
+      "wert": 15
+     },
+     {
+      "von": 40,
+      "von_inkl": false,
+      "bis": 50,
+      "wert": 10
+     },
+     {
+      "von": 50,
+      "von_inkl": false,
+      "bis": 60,
+      "wert": 5
+     },
+     {
+      "von": 100,
+      "von_inkl": false,
+      "bis": 140,
+      "wert": -5
+     },
+     {
+      "von": 140,
+      "von_inkl": false,
+      "bis": null,
+      "wert": -10
+     }
+    ]
+   },
+   {
+    "merkmal": "haus_ezfh",
+    "art": "pct",
+    "wert": 5,
+    "label": "Wohnung in Ein- und Zweifamilienhaus",
+    "beleg": "S. 4 Zuschläge"
+   },
+   {
+    "merkmal": "sanitaer_uebernormal",
+    "art": "pct",
+    "wert": 5,
+    "label": "übernormale Sanitärausstattung (z. B. Wanne und separate Dusche, Gäste-WC, Bidet)",
+    "beleg": "S. 4 Zuschläge"
+   },
+   {
+    "merkmal": "energetische_sanierung",
+    "art": "pct",
+    "wert": 7.5,
+    "label": "energetische Gebäudesanierung (+5 bis +10 %, Mitte)",
+    "beleg": "S. 4 Zuschläge"
+   },
+   {
+    "merkmal": "souterrain",
+    "art": "pct",
+    "wert": -20,
+    "label": "Untergeschosswohnung (Souterrain)",
+    "beleg": "S. 4 Abschläge"
+   },
+   {
+    "merkmal": "ohne_wohnungsabschluss",
+    "art": "pct",
+    "wert": -10,
+    "label": "Wohnung ohne Wohnungsabschluss",
+    "beleg": "S. 4 Abschläge"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1965,
+    "wfl": 75,
+    "lage": "mittel"
+   },
+   "erwartet": {
+    "unten": 6.17,
+    "mittel": 6.84,
+    "oben": 7.51
+   },
+   "seite": "4",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 80
+   },
+   "erwartet": {
+    "unten": 5.65,
+    "mittel": 6.26,
+    "oben": 6.87
+   },
+   "seite": "4",
+   "art": "tabellenzelle",
+   "anmerkung": "ohne Lage: mittlere Wohnlage"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 55,
+    "lage": "gut"
+   },
+   "erwartet": {
+    "unten": 9.92,
+    "mittel": 11,
+    "oben": 12.09
+   },
+   "seite": "4",
+   "art": "rechenweg",
+   "anmerkung": "gute Lage 2010–2019 (9,45 / 10,48 / 11,51) mit 51–60 m² +5 %"
+  }
+ ]
+}
