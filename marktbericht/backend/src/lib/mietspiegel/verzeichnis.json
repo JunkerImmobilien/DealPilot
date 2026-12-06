@@ -201,9 +201,9 @@
    "zugang": "frei",
    "preis": "7,50 € zzgl. MwSt. Broschüre (Versand 1,80 €); PDF kostenlos",
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-01",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://web1.karlsruhe.de/service/Buergerdienste/leistung.php?id=6002637 (gültig 01.01.2025–31.12.2026, PDF frei); https://web6.karlsruhe.de/Stadtentwicklung/statistik/pdf/mietspiegel/karlsruher-mietspiegel-2025-dokumentation.pdf Kap. 1 (qualifiziert § 558d Abs. 1), Kap. 4 Regressionsanalyse mit Punktekatalog Lage/Ausstattung",
-   "hinweis": "Tabellen mit Punktesystem für Lage und Ausstattung aus Regressionsmodell; auch Einfamilienhäuser enthalten. Fortschreibung zum 01.01.2027 rechtlich fällig (Anpassung nach zwei Jahren); im Ratsinformationssystem und auf der Stadtseite keine Vorlage oder Veröffentlichung gefunden — Stand geprüft am 2026-11-09 (frühere Fortschreibungen jeweils im Spätjahr vom Gemeinderat behandelt).",
+   "hinweis": "Tabellen mit Punktesystem für Lage und Ausstattung aus Regressionsmodell; auch Einfamilienhäuser enthalten. Fortschreibung zum 01.01.2027 rechtlich fällig (Anpassung nach zwei Jahren); im Ratsinformationssystem und auf der Stadtseite keine Vorlage oder Veröffentlichung gefunden — Stand geprüft am 2026-11-09 (frühere Fortschreibungen jeweils im Spätjahr vom Gemeinderat behandelt). 06.12.2026: kein Mietspiegel 2027 veröffentlicht; der Mietspiegel 2025 wurde am 17.12.2024 vom Gemeinderat anerkannt (Vorlage 2024/1304), ein Nachfolger ist im Ratsinformationssystem noch nicht zu finden; nach der Dezembersitzung des Gemeinderats bzw. Anfang Januar 2027 prüfen.",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt der Herausgeberin ohne ausdrückliches Speicherverbot",
    "werte_nutzung_beleg": "werte/08212000.json freigabe_grund (Impressum PDF-S. 2)"
@@ -767,9 +767,9 @@
    "zugang": "frei",
    "preis": "Broschüre kostenlos im Bürgerbüro",
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://www.rastatt.de/mietspiegel (Rastatter Mietspiegel 2025/2026, qualifiziert, 'gilt vom 1. April 2025 bis zum 31. Dezember 2026'; Vermieterbefragung 2024); Rechner/Download (von der Stadtseite verlinkt) https://www.mietspiegel-rastatt.de/ ('Die ortsübliche Vergleichsmiete ergibt sich aus der von der Fläche und dem Baujahr einer Wohnung abhängigen \"Basismiete\", und einem prozentualen Auf- oder Abschlag zur Basismiete gemäß dem \"Punktwert\"'); PDF https://www.mietspiegel-rastatt.de/Mietspiegel_Rastatt_2025_2026.pdf S. 12–15 Tabelle 1 Basismiete, Tabelle 2 Punktwerte",
-   "hinweis": "Online-Rechner mit Download www.mietspiegel-rastatt.de. Läuft am 31.12.2026 aus; Fortschreibung auf Stadtseite noch nicht veröffentlicht oder angekündigt — Stand geprüft am 2026-11-09.",
+   "hinweis": "Online-Rechner mit Download www.mietspiegel-rastatt.de. Läuft am 31.12.2026 aus; Fortschreibung auf Stadtseite noch nicht veröffentlicht oder angekündigt — Stand geprüft am 2026-11-09. 06.12.2026: https://www.mietspiegel-rastatt.de/ verlinkt weiter nur Mietspiegel und Dokumentation 2025/2026; kein Nachfolger veröffentlicht, Anfang Januar 2027 prüfen.",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt, Abdruck nur mit Genehmigung (kein Speicherverbot)",
    "werte_nutzung_beleg": "„Copyright © 2025 Stadt Rastatt. Alle Rechte vorbehalten. Abdruck (auch auszugsweise) nur mit ausdrücklicher Genehmigung der Stadt Rastatt.“ (Impressum, Seite 28) — Wertedatei werte/08216043.json mit freigabe gesperrt"
@@ -1613,9 +1613,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://www.schwerin.de/export/sites/default/.galleries/Dokumente/Planen-Bauen/Grundstuecksmarkt/Dokumentation-zum-Mietspiegel-2026-2027.pdf, Abschnitt 1 Vorbemerkungen ('qualifizierte Mietspiegel ... am 18.12.2025 vom Arbeitskreis Mietspiegel beschlossen und tritt ab 01.01.2026 in Kraft'), Abschnitt 5 ('Tabellenmietspiegel')",
-   "hinweis": "Titel 'Mietspiegel 2026/2027'; Enddatum nicht ausdrücklich gefunden; Stadtseite Grundstücksmarkt/Mietspiegel nicht direkt abrufbar. Seit Ende 2026 ist schwerin.de eine verkleinerte Seite ohne Dokumente (alle Grundstücksmarkt-Adressen und schwerin.de/gutachterausschuss 404, gemessen 05.12.2026); Link deshalb auf die Archivkopie des amtlichen PDF (03.09.2026), gedruckt im BürgerBüro gegen 1 €. Bei der nächsten Prüfung die neue Stadtadresse nachtragen."
+   "hinweis": "Titel 'Mietspiegel 2026/2027'; Enddatum nicht ausdrücklich gefunden; Stadtseite Grundstücksmarkt/Mietspiegel nicht direkt abrufbar. Seit Ende 2026 ist schwerin.de eine verkleinerte Seite ohne Dokumente (alle Grundstücksmarkt-Adressen und schwerin.de/gutachterausschuss 404, gemessen 05.12.2026); Link deshalb auf die Archivkopie des amtlichen PDF (03.09.2026), gedruckt im BürgerBüro gegen 1 €. Bei der nächsten Prüfung die neue Stadtadresse nachtragen. 06.12.2026: schwerin.de liefert die Mietspiegel-PDFs 2026/2027 (Mietspiegel und Dokumentation) weiter mit 404, die Startseite meldet, die Seite sei nur teilweise verfügbar; Werte bleiben aus der archivierten Fassung (web.archive.org, 03.09.2026). Neu verlinken, sobald schwerin.de die Dokumente wieder ausliefert."
   },
   {
    "ags": "13071107",
@@ -1920,9 +1920,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "regression",
-   "quelle_geprueft_am": "2026-12-05",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://www.wilhelmshaven.de/portal/seiten/mietspiegel-wilhelmshaven-2026-900000010-40900.html (Download „Mietspiegel Wilhelmshaven 2026“; die frühere PDF-Adresse …/PDF/Amtliche_Dokumente/61/2025_12_01__Mietspiegelbroschuere_WHV2026.pdf liefert seit der neuen Stadtseite 404) Titelseite ('Als qualifizierter Mietspiegel nach § 558d BGB anerkannt durch den Rat', 'Gültig ab 01.01.2026'), Abschnitt Erstellung (Stichtag 1. April 2025, Regressionsanalyse); Seite https://www.wilhelmshaven.de/Stadtverwaltung/Dienststellen/Stadtplanung_und_Stadterneuerung/Wohnen_und_Wohnungshilfen/Mietspiegel.php",
-   "hinweis": "Mietspiegel 2026, Neuerhebung; Basistabelle plus Punkte-Zu-/Abschläge; zusätzlich Online-Rechner"
+   "hinweis": "Mietspiegel 2026, Neuerhebung; Basistabelle plus Punkte-Zu-/Abschläge; zusätzlich Online-Rechner 06.12.2026: der alte PDF-Link (…/PDF/Amtliche_Dokumente/61/2025_12_01__Mietspiegelbroschuere_WHV2026.pdf) ist 404, dasselbe Dokument liegt jetzt als Download der Stadtseite (Dateiname 2025_12_01_mietspiegelbroschuere_whv2026.pdf); die Stadtseite (Feld url, Wertedatei) antwortet 200."
   },
   {
    "ags": "03355022",
@@ -2202,9 +2202,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://www.dortmund.de/themen/wohnen/mietspiegel/ ('qualifizierten Mietspiegel im Sinne des § 558d', veröffentlicht in den Dortmunder Bekanntmachungen am 20.12.2024, 'Laufzeit bis zum 31.12.2026'); PDF https://www.dortmund.de/dortmund/projekte/rathaus/verwaltung/amt-fuer-wohnen/downloads/mietspiegel/mietspiegel-dortmund-2025_2026.pdf S. 1 '(Fortschreibung des Mietspiegels 2023/2024)', S. 6 Abschnitt 6 Laufzeit 'gilt ab dem 01.01.2025 … bis zum 31.12.2026', S. 3 ff. Zu-/Abschläge",
-   "hinweis": "Fortschreibung des Mietspiegels 2023/2024. Nachfolger: neuer qualifizierter Mietspiegel, Befragung gestartet laut Pressemitteilung der Stadt vom 08.06.2026 (https://www.dortmund.de/newsroom/nachrichten-dortmund.de/befragungen-fuer-den-neuen-mietspiegel-starten-jetzt.html: 'Mit dem 1. Januar des kommenden Jahres' in Kraft, Geltung zwei Jahre, Auswertung EMA-Institut). Auf der Mietspiegelseite am 2026-11-09 noch nicht veröffentlicht. Läuft in diesem Verzeichnis zum 31.12.2026 aus — Anfang 2027 nachernten. 26.11.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (Laufzeit bis 31.12.2026); Nachfolger ab 01.01.2027 noch nicht veröffentlicht"
+   "hinweis": "Fortschreibung des Mietspiegels 2023/2024. Nachfolger: neuer qualifizierter Mietspiegel, Befragung gestartet laut Pressemitteilung der Stadt vom 08.06.2026 (https://www.dortmund.de/newsroom/nachrichten-dortmund.de/befragungen-fuer-den-neuen-mietspiegel-starten-jetzt.html: 'Mit dem 1. Januar des kommenden Jahres' in Kraft, Geltung zwei Jahre, Auswertung EMA-Institut). Auf der Mietspiegelseite am 2026-11-09 noch nicht veröffentlicht. Läuft in diesem Verzeichnis zum 31.12.2026 aus — Anfang 2027 nachernten. 26.11.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (Laufzeit bis 31.12.2026); Nachfolger ab 01.01.2027 noch nicht veröffentlicht 06.12.2026: Stadtseite verlinkt weiter nur den Mietspiegel 2025/2026 (PDF-Stand 26.01.2026); der neue qualifizierte Mietspiegel ab 01.01.2027 ist noch nicht veröffentlicht, Anfang Januar 2027 erneut prüfen."
   },
   {
    "ags": "05113000",
@@ -2274,9 +2274,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-09",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://www.bochum.de/C125830C0042AB74/vwContentByKey/W2DF7CV7419BOCMDE/$FILE/Mietspiegel_Bochum_2025_27.pdf (Deckblatt: gültig vom 01.04.2025 bis maximal 31.03.2027); https://www.bochum.de/C125830C0042AB74/vwContentByKey/W2DF7CUD994BOCMDE/$FILE/Dokumentation_Mietspiegel_Bochum_2025.pdf (Dokumentation Qualifizierter Mietspiegel 2025, 14.03.2025)",
-   "hinweis": "Klarstellende Ergänzung zu Punkt 6.1.3 (Bad) nach Beschluss AK Mietspiegel 17.10.2025; gilt auch für vermietete Ein-/Zweifamilienhäuser"
+   "hinweis": "Klarstellende Ergänzung zu Punkt 6.1.3 (Bad) nach Beschluss AK Mietspiegel 17.10.2025; gilt auch für vermietete Ein-/Zweifamilienhäuser 06.12.2026: Stadtseite https://www.bochum.de/mietspiegel nennt weiter den Mietspiegel 2025 „gültig bis maximal 31. März 2027“; Nachfolger nicht angekündigt, im März 2027 prüfen."
   },
   {
    "ags": "05124000",
@@ -2284,21 +2284,21 @@
    "land": "NW",
    "einwohner_ca": 358193,
    "art": "qualifiziert",
-   "stand": "2024-04-01",
-   "erhebungsstichtag": null,
-   "gueltig_ab": "2024-12-01",
-   "gueltig_bis": "2026-11-30",
-   "naechste_anpassung": "2026-12-01",
-   "vermutung_bis": "2026-11-30",
+   "stand": "2026-11",
+   "erhebungsstichtag": "2026-04-01",
+   "gueltig_ab": "2026-12-01",
+   "gueltig_bis": "2028-11-30",
+   "naechste_anpassung": null,
+   "vermutung_bis": "2028-11-30",
    "vermutung_bis_herleitung": "angegeben",
-   "ersteller": "Stadt Wuppertal, Erhebung FUB IGES",
-   "url": "https://wuppertal.de/vv/produkte/105/102370100000364921.php.media/535422/Mietspiegel.pdf",
+   "ersteller": "Stadt Wuppertal mit Arbeitskreis Mietspiegel (Mieter- und Vermieterverbände, Gutachterausschuss), Erhebung IGES Mobility GmbH",
+   "url": "https://ris.wuppertal.de/getfile.asp?id=371638&type=do",
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
-   "beleg": "Mietspiegel-PDF https://wuppertal.de/vv/produkte/105/102370100000364921.php.media/535422/Mietspiegel.pdf S. 2 ('als „qualifizierter Mietspiegel“ auf Basis einer Stichprobe gemäß § 558 d Abs. 2 BGB neu erstellt'), S. 3 Übersicht der 'am 1. April 2024 üblicherweise gezahlten Mieten', Tabelle nach Baualters- und Größenklassen; Methodenbericht https://wuppertal.de/vv/produkte/105/102370100000364921.php.media/535423/Methodenbericht-zum-Mietspiegel-Wuppertal-2024.pdf; Stadtseite https://www.wuppertal.de/vv/produkte/105/102370100000364921.php ('Der Mietspiegel 2024 ist gültig für die Zeit vom 01.12.2024 bis zum 30.11.2026'), Pressemitteilung März 2026 https://www.wuppertal.de/presse/meldungen/meldungen-2026/maerz/mietspiegel.php (Vermieterbefragung für die Fortschreibung, IGES), Newsletter vom 06.11.2026 https://www.wuppertal.de/newsletter/newsletter_ob/2026-11-06-newsletter-ob.php (neuer qualifizierter Mietspiegel ab 1. Dezember 2026 auf der Internetseite) — die drei Stadtseiten antworten auf direkten Abruf mit 403, Wortlaut aus dem Suchindex",
-   "hinweis": "Neuer qualifizierter Mietspiegel (Fortschreibung über lokalen Mietpreisindex, Vermieterbefragung März–Mai 2026, IGES) laut Stadt-Newsletter vom 06.11.2026 ab 01.12.2026 auf wuppertal.de — Satz ab Dezember 2026 auf die neue Ausgabe heben. Mietspiegel 2024 gültig 01.12.2024–30.11.2026. 26.11.2026: unter der bekannten URL liegt weiter der Mietspiegel 2024 (PDF vom 04.11.2024); Stadtseite antwortet 403; Nachfolger ab 01.12.2026 angekündigt, noch nicht gefunden"
+   "quelle_geprueft_am": "2026-12-06",
+   "beleg": "Mietspiegel 2026 (Anlage „2610 Mietspiegel A5 v2 WEB“ zur Ratsvorlage VO/1244/26, https://ris.wuppertal.de/vo0050.asp?__kvonr=36455; Mietspiegeldokumentation 2026 https://ris.wuppertal.de/getfile.asp?id=371639&type=do): Broschüre S. 03 („qualifizierter Mietspiegel“ nach zwei Jahren auf Basis einer Stichprobe gemäß § 558d Abs. 2 BGB angepasst, vom Arbeitskreis anerkannt), S. 04 („am 1. April 2026 üblicherweise gezahlten Mieten“), S. 08–09 Tabelle nach Baualters- und Größenklassen, S. 15 Kap. 8 Laufzeit („wird am 01.12.2026 veröffentlicht … Laufzeit bis zum 30.11.2028“). Stadtseite https://www.wuppertal.de/vv/produkte/105/102370100000364921.php antwortet auf direkten Abruf mit 403; Pressemitteilung 04.11.2026 https://www.wuppertal.de/presse/meldungen/meldungen-2026/november/2026-11-04-Mietspiegel.php",
+   "hinweis": "Mietspiegel 2026 (Anpassung des Mietspiegels 2024 per Stichprobe, Erhebung IGES), gilt 01.12.2026 bis 30.11.2028, Wertedatei werte/05124000.json am 06.12.2026 auf die Ausgabe 2026 gehoben. Vorgänger: Mietspiegel 2024, gültig 01.12.2024–30.11.2026. Das PDF stammt aus dem Ratsinformationssystem der Stadt, weil wuppertal.de automatische Abrufe mit 403 abweist."
   },
   {
    "ags": "05711000",
@@ -2638,9 +2638,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "https://serviceportal.herne.de/detail/-/vr-bis-detail/dokument/1188449/download (identisch https://herne.de/PDF/mietspiegel/mietspiegel.pdf): Titel 'Qualifizierter Mietspiegel 2025 … Gültig ab 1. Januar 2025, Erhebungsstand: 1. Januar 2024', S. 3 'entspricht den Anforderungen der Mietspiegelverordnung (MsV) für die Erstellung von Regressionsmietspiegeln … qualifizierten Mietspiegel (§ 558d Abs. 1 …)', S. 4 'Laufzeit bis zum 31. Dezember 2026', S. 6 Tabelle 1 Basistabelle (Baualter × Wohnungsgröße) + Zu-/Abschläge",
-   "hinweis": "Qualifizierter Mietspiegel 2025 (erster qualifizierter, Regressionsverfahren nach MsV), als Basistabelle Baualter × Größe mit €/m²-Zuschlägen veröffentlicht (werte/05916000.json); Spanne −13,4/+13,8 %. Laufzeit bis 31.12.2026 — Nachfolger am 26.11.2026 nicht veröffentlicht (Websuche, herne.de). Gilt auch für DHH/Reihenhäuser, freistehende EFH/ZFH nur zur Orientierung."
+   "hinweis": "Qualifizierter Mietspiegel 2025 (erster qualifizierter, Regressionsverfahren nach MsV), als Basistabelle Baualter × Größe mit €/m²-Zuschlägen veröffentlicht (werte/05916000.json); Spanne −13,4/+13,8 %. Laufzeit bis 31.12.2026 — Nachfolger am 26.11.2026 nicht veröffentlicht (Websuche, herne.de). Gilt auch für DHH/Reihenhäuser, freistehende EFH/ZFH nur zur Orientierung. 06.12.2026: unter https://herne.de/PDF/mietspiegel/mietspiegel.pdf liegt weiter der Mietspiegel 2025 (gültig ab 01.01.2025, bis 31.12.2026); kein Nachfolger veröffentlicht, Anfang Januar 2027 prüfen."
   },
   {
    "ags": "05162024",
@@ -9542,9 +9542,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-11-26",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "PDF S. 1 („einvernehmlich vereinbarter Mietspiegel nach § 558 c BGB“, „vom 01.01.2025 bis 31.12.2026 gültig“), S. 6 Tabelle; Seite https://www.coswig.de/de/mietspiegel.html",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 20.479). Punktetabelle (Anlage 1) führt zu Klassen A/B der Tabelle. Läuft am 31.12.2026 aus – im Januar nach dem Nachfolger sehen. Wertedatei werte/14627010.json (frei)."
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 20.479). Punktetabelle (Anlage 1) führt zu Klassen A/B der Tabelle. Läuft am 31.12.2026 aus – im Januar nach dem Nachfolger sehen. Wertedatei werte/14627010.json (frei). 06.12.2026: Stadtseite https://www.coswig.de/de/mietspiegel.html: „Der Mietspiegel ist vom 01.01.2025 bis 31.12.2026 gültig“, kein Nachfolger veröffentlicht, Anfang Januar 2027 prüfen."
   },
   {
    "ags": "14627140",
@@ -9674,9 +9674,9 @@
    "zugang": "frei",
    "preis": null,
    "form": "tabelle",
-   "quelle_geprueft_am": "2026-12-01",
+   "quelle_geprueft_am": "2026-12-06",
    "beleg": "PDF S. 1 („Mietspiegel 2024/2025 … Stand: 31. Dezember 2023“, einvernehmlich vereinbarter einfacher Mietspiegel nach § 558c BGB „für den Zeitraum ab 01.01.2024“; „Dieser Mietspiegel wird von den Beteiligten bis zum 30.09.2025 überprüft und fortgeschrieben. Werden sich die Beteiligten über die Fortschreibung nicht einig, tritt die Mietwerttabelle spätestens am 31.12.2025 außer Kraft.“); Seite https://www.aschersleben.de/Mietspiegel",
-   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 25.647). Gedruckt gegen Schutzgebühr 2,50 €, PDF frei. Eine Fortschreibung ab 2026 ist auf der Stadtseite nicht veröffentlicht (geprüft 26.11.2026); gueltig_bis = spätestes Außerkrafttreten laut Dokument. Wertedatei werte/15089015.json seit 01.12.2026 (freigabe gesperrt, Rechtevorbehalt; Ausgabe 2024/2025 überholt, eine Fortschreibung ist am 01.12.2026 weiter nicht veröffentlicht). Rechtevorbehalt im Dokument: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025 Aschersleben, Seite 1)",
+   "hinweis": "Gemeinde unter 50.000 Einwohnern (Destatis GV 31.12.2024: 25.647). Gedruckt gegen Schutzgebühr 2,50 €, PDF frei. Eine Fortschreibung ab 2026 ist auf der Stadtseite nicht veröffentlicht (geprüft 26.11.2026); gueltig_bis = spätestes Außerkrafttreten laut Dokument. Wertedatei werte/15089015.json seit 01.12.2026 (freigabe gesperrt, Rechtevorbehalt; Ausgabe 2024/2025 überholt, eine Fortschreibung ist am 01.12.2026 weiter nicht veröffentlicht). Rechtevorbehalt im Dokument: „Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025 Aschersleben, Seite 1) 06.12.2026: Stadtseite https://www.aschersleben.de/de/mietspiegel.html verlinkt weiter nur die Ausgabe 2024/2025 (PDF vom 15.02.2024); keine Fortschreibung veröffentlicht, kein Termin genannt.",
    "werte_nutzung": "vorbehalt",
    "werte_nutzung_grund": "Rechtevorbehalt des Herausgebers, Nutzung wird geklärt",
    "werte_nutzung_beleg": "„Der Mietspiegel ist urheberrechtlich geschützt. Nachdruck, Abbildung oder Vervielfältigung sind untersagt und werden geahndet.“ (Mietspiegel 2024/2025, Seite 1) (Wertedatei werte/15089015.json, freigabe gesperrt)"

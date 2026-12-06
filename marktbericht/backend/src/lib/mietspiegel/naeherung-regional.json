@@ -17,16 +17,16 @@
    "staedte": 382,
    "felder": {
     "n": 6845,
-    "median_pct": 6.61,
-    "mittel_pct": 8.14,
+    "median_pct": 6.63,
+    "mittel_pct": 8.15,
     "anteil_5_pct": 39,
     "anteil_10_pct": 69
    },
    "normwohnung": {
     "n": 381,
-    "median_pct": 5.04,
-    "mittel_pct": 6.18,
-    "anteil_5_pct": 50,
+    "median_pct": 5.08,
+    "mittel_pct": 6.2,
+    "anteil_5_pct": 49,
     "anteil_10_pct": 81
    }
   },
@@ -35,17 +35,17 @@
    "staedte": 382,
    "felder": {
     "n": 6845,
-    "median_pct": 6.35,
-    "mittel_pct": 7.84,
+    "median_pct": 6.37,
+    "mittel_pct": 7.85,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 381,
     "median_pct": 4.91,
-    "mittel_pct": 6.04,
+    "mittel_pct": 6.06,
     "anteil_5_pct": 51,
-    "anteil_10_pct": 83
+    "anteil_10_pct": 82
    }
   },
   "c": {
@@ -53,17 +53,17 @@
    "staedte": 382,
    "felder": {
     "n": 6845,
-    "median_pct": 6.35,
-    "mittel_pct": 7.83,
+    "median_pct": 6.37,
+    "mittel_pct": 7.85,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 381,
     "median_pct": 4.74,
-    "mittel_pct": 6.03,
+    "mittel_pct": 6.05,
     "anteil_5_pct": 51,
-    "anteil_10_pct": 83
+    "anteil_10_pct": 82
    }
   },
   "d": {
@@ -71,15 +71,15 @@
    "staedte": 382,
    "felder": {
     "n": 6845,
-    "median_pct": 6.46,
-    "mittel_pct": 7.99,
+    "median_pct": 6.48,
+    "mittel_pct": 8.01,
     "anteil_5_pct": 40,
-    "anteil_10_pct": 70
+    "anteil_10_pct": 69
    },
    "normwohnung": {
     "n": 381,
     "median_pct": 4.97,
-    "mittel_pct": 6.24,
+    "mittel_pct": 6.25,
     "anteil_5_pct": 50,
     "anteil_10_pct": 80
    }
@@ -90,14 +90,14 @@
    "felder": {
     "n": 6845,
     "median_pct": 6.31,
-    "mittel_pct": 7.8,
+    "mittel_pct": 7.81,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 381,
     "median_pct": 4.93,
-    "mittel_pct": 6.09,
+    "mittel_pct": 6.11,
     "anteil_5_pct": 50,
     "anteil_10_pct": 81
    }
@@ -213,15 +213,15 @@
    "staedte": 377,
    "felder": {
     "n": 6764,
-    "median_pct": 6.28,
-    "mittel_pct": 7.7,
+    "median_pct": 6.29,
+    "mittel_pct": 7.71,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
     "n": 376,
     "median_pct": 4.92,
-    "mittel_pct": 6.07,
+    "mittel_pct": 6.09,
     "anteil_5_pct": 51,
     "anteil_10_pct": 81
    }
@@ -920,7 +920,7 @@
     {
      "ags": "05124000",
      "gemeinde": "Wuppertal",
-     "q": 1.13
+     "q": 1.217
     },
     {
      "ags": "05154012",
