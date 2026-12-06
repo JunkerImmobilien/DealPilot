@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'v6310';
+  var VERSION = 'v6310a';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -1035,16 +1035,19 @@
       r.kn = verz.length ? knopf('mh-verzicht-weg', 'Rückgängig', false) : knopf('miete', 'Erhöhung eintragen', false);
       return r;
     }
+    /* nichts offen: der Schritt läuft, die Entscheidung „ohne Erhöhung weiter“ steht trotzdem zur Wahl (Marcel 06.12.2026) */
     var k = L.filter(function (x) { return x.st.stand === 'kommt'; })[0];
-    if (k) { r.t = wo(k) + k.st.text; r.kn = knopf('miete', 'Erhöhung eintragen', false); return r; }
-    return null;
+    r.t = k ? wo(k) + k.st.text : 'Heute ist keine Erhöhung offen. Erhöhungen eintragen, sobald sie gelten.';
+    r.kn = knopf('miete', 'Erhöhung eintragen', false) + ' ' + knopf('mh-verzicht', 'Ohne Erhöhung weiter', false);
+    return r;
   }
   /** v6310 · „Ohne Erhöhung weiter“ aus dem Jahresabgleich: für jede offene Quelle bis zum nächsten möglichen Termin, ohne Grund.
       Zeitraum und Grund lassen sich im Reiter Miete ändern. */
   function mhVerzichtAlle(weg) {
     var K = global.DpMietpotenzial, E = global.DpErhoehungen, z = mhZusammen(); if (!K || !E || !E.verzichtSetzen || !z) return 0;
     var h = heuteIsoJ(), n = 0, bis = null;
-    (weg ? z.verz : z.offen).forEach(function (x) {
+    var ziel = weg ? z.verz : (z.offen.length ? z.offen : z.alle.filter(function (x) { return !x.st.erledigt && x.st.stand !== 'fehlt' && x.st.art !== 'gewerbe'; }));
+    ziel.forEach(function (x) {
       if (weg) { E.verzichtSetzen(x.q.vkey, null); n++; return; }
       bis = K.verzichtVorschlag({ mv_art: x.q.mv_art, heute: h, staffel: x.q.staffel || null });
       E.verzichtSetzen(x.q.vkey, { bis: bis, grund: '' }); n++;
