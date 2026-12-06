@@ -41,7 +41,10 @@ function rhPruefen(t, ags) {
   if (!gm.length) return { ergebnis: 'keine', grund: 'keine Gemarkungen im Verzeichnis' };
   const kl = new Set(); let offen = 0;
   for (const g of gm) {
-    const e = t.eintraege.find((x) => (x.gemarkungsnr && x.gemarkungsnr === g.gemarkungsnr) || (!x.gemarkungsnr && n(x.name_dokument) === n(g.gemarkung)));
+    /* 06.12.2026: ein Eintrag mit abgleich 'mehrdeutig' (Oldenrode: zwei Gemarkungen, eine Zeile ohne Nummer)
+       ordnet KEINE der beiden zu - sonst stand Kalefeld als „durch_ags“ da, obwohl das Dokument offenlässt,
+       welches Oldenrode gemeint ist. */
+    const e = t.eintraege.find((x) => (x.gemarkungsnr && x.gemarkungsnr === g.gemarkungsnr) || (!x.gemarkungsnr && x.abgleich !== 'mehrdeutig' && n(x.name_dokument) === n(g.gemarkung)));
     if (e) kl.add(e.klasse); else offen++;
   }
   if (!kl.size) return { ergebnis: 'keine', grund: 'keine Gemarkung der Gemeinde in ' + t.id };
@@ -130,4 +133,27 @@ const neu = erg.filter((e) => e.neue_gemeinden).reduce((a, e) => a + e.neue_geme
 if (neu) console.log('davon Kreis-Sperren, aus denen Gemeindesätze würden:', erg.filter((e) => e.neue_gemeinden).length, 'Sätze ->', neu, 'Gemeinde×Zweig');
 const art = {}; for (const e of erg.filter((x) => x.ergebnis === 'keine')) art[e.art || 'sonst'] = (art[e.art || 'sonst'] || 0) + 1;
 console.log('keine, nach Grund:', JSON.stringify(art));
+/* ══ Gegenprobe der gebauten Gemeindesätze (06.12.2026, vgf-ni-2026-zuordnung.json) ══════════
+   Jeder Satz mit zuordnung_herkunft muss sich aus der Zuordnungstabelle genau so ergeben:
+   RH Northeim = ALLE Gemarkungen des Gebiets in derselben Lage (rhPruefen → durch_ags) und die Stufen
+   = Zeile dieser Lage; Rotenburg = Gemeinde steht wörtlich in der Klasse, Faktor gleich. Kein Satz darf
+   für ein Gebiet stehen, das noch eine Sperre derselben Kennzahl/Zweig trägt. */
+let gegen = 0; const gfehl = [];
+const gebaut = alle.filter((s) => s.zuordnung_herkunft && s.vollstaendig !== false);
+for (const s of gebaut) {
+  const z = s.zuordnung_herkunft; gegen++;
+  if (/^2026_vg_rh_nom/.test(z.tabelle)) {
+    const t = tab(z.tabelle); const r = rhPruefen(t, s.ags);
+    if (r.ergebnis !== 'durch_ags' || r.klassen[0] !== z.klasse) gfehl.push(`${s.ags} ${s.zweig}: Zuordnung ergibt ${r.ergebnis} ${r.klassen || ''}, Satz sagt ${z.klasse}`);
+    if (JSON.stringify(s.formel.stufen) !== JSON.stringify(t.klassen_werte.werte[z.klasse])) gfehl.push(`${s.ags}: Stufen ≠ Zeile ${z.klasse}`);
+  } else if (/ottrow/.test(z.tabelle)) {
+    const t = ott.tabellen.find((x) => x.id === z.tabelle); const e = t && t.eintraege.find((x) => x.ags.includes(s.ags));
+    const f = s.korrekturen.find((k) => k.fest).baender[0].zuschlag;
+    if (!e || e.klasse.replace(/;\s*/g, '; ') !== z.klasse.replace(/;\s*/g, '; ') || Math.abs(f - e.koeffizient) > 0.005) gfehl.push(`${s.ags} ${s.zweig}: Klasse/Faktor passt nicht zur Zuordnungstabelle`);
+  } else gfehl.push(`${s.ags}: unbekannte Tabelle ${z.tabelle}`);
+  if (alle.some((x) => x !== s && x.vollstaendig === false && x.kennzahl === s.kennzahl && x.zweig === s.zweig && x.ags === s.ags)) gfehl.push(`${s.ags} ${s.zweig}: Sperre desselben Gebiets steht noch`);
+}
+console.log('Gegenprobe gebaute Zuordnungssätze:', gegen, 'Sätze,', gfehl.length, 'Fehler');
+for (const f of gfehl) console.log('  ROT', f);
+if (gfehl.length) process.exitCode = 1;
 if (process.argv.includes('--saetze')) for (const e of erg) if (e.ergebnis !== 'keine' || process.argv.includes('--alle')) console.log(e.ergebnis.padEnd(13), e.s.land_code, e.s.kennzahl.slice(0, 12).padEnd(12), e.s.ags.padEnd(8), String(e.s.zweig).padEnd(6), String(e.s.gebiet_name).slice(0, 38).padEnd(38), '|', e.grund.slice(0, 150));

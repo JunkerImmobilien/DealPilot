@@ -1,6 +1,6 @@
 {
  "_kopf": {
-  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "status": "Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Seit 06.12.2026 Quelle der Lage in den Gemeindesätzen von vgf-ni-2026-zuordnung.json, nur wo die GANZE Gemeinde eine Lage hat (RH/DHH Holzminden, Altkreis Osterode (10), Bodenfelde, Katlenburg-Lindau, Goslar (5); Bau: tools/swf-register/ernter/vizql/bau-zuordnung.mjs, Gegenprobe: tools/zuordnung-messen.mjs). Alle übrigen Sperren bleiben Sperren.",
   "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
   "land_code": "NI",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",

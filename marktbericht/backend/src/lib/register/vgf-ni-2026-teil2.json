@@ -98408,65 +98408,6 @@
   "ebene": "kreis",
   "gebiet_name": "Landkreis Holzminden",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Holzminden (Dashboard 2026_vg_rh_nomhol), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Holzminden (Dashboard 2026_vg_rh_nomhol), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomhol/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomhol/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Holzminden (Dashboard 2026_vg_rh_nomhol), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomhol/Dash"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "basiswerte": {
-    "Baujwert": [
-     2000,
-     1990,
-     1980,
-     1970,
-     1960,
-     1950
-    ],
-    "Lagewert": [
-     "LAGE 05",
-     "LAGE 05",
-     "LAGE 05",
-     "LAGE 05",
-     "LAGE 05",
-     "LAGE 05"
-    ],
-    "ATTR(Wert)": [
-     1760,
-     1610,
-     1390,
-     1150,
-     970,
-     850
-    ]
-   }
-  }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03255",
-  "ebene": "kreis",
-  "gebiet_name": "Landkreis Holzminden",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -99709,37 +99650,6 @@
   "ags": "03155002",
   "ebene": "gemeinde",
   "gebiet_name": "Bodenfelde (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155002",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bodenfelde (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -102100,37 +102010,6 @@
   "ags": "03155007",
   "ebene": "gemeinde",
   "gebiet_name": "Katlenburg-Lindau (Landkreis Northeim)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03155007",
-  "ebene": "gemeinde",
-  "gebiet_name": "Katlenburg-Lindau (Landkreis Northeim)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomnom/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Northeim (Dashboard 2026_vg_rh_nomnom), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomnom/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -106096,37 +105975,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Liebenburg (Landkreis Goslar)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153008",
-  "ebene": "gemeinde",
-  "gebiet_name": "Liebenburg (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -106689,37 +106537,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Seesen (Landkreis Goslar)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153012",
-  "ebene": "gemeinde",
-  "gebiet_name": "Seesen (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -107052,37 +106869,6 @@
   "ags": "03153016",
   "ebene": "gemeinde",
   "gebiet_name": "Braunlage (Landkreis Goslar)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153016",
-  "ebene": "gemeinde",
-  "gebiet_name": "Braunlage (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -107820,37 +107606,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Clausthal-Zellerfeld, Berg- und Universitätsstadt (Landkreis Goslar)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153018",
-  "ebene": "gemeinde",
-  "gebiet_name": "Clausthal-Zellerfeld, Berg- und Universitätsstadt (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -108413,37 +108168,6 @@
   "ebene": "gemeinde",
   "gebiet_name": "Langelsheim (Landkreis Goslar)",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomgs/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Landkreis Goslar (Dashboard 2026_vg_rh_nomgs), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Lagezonen LAGE 01–05, Zuordnung in Blatt 25). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen. Weg: Dashboard öffnen, Gemarkung wählen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomgs/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03153019",
-  "ebene": "gemeinde",
-  "gebiet_name": "Langelsheim (Landkreis Goslar)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
   "zweig": "etw",
   "objektart": "etw",
   "vollstaendig": false,
@@ -109007,37 +108731,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03159002",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Grund (Harz) (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -109695,37 +109388,6 @@
   "ags": "03159003",
   "ebene": "gemeinde",
   "gebiet_name": "Bad Lauterberg im Harz (Altkreis Osterode am Harz, LK Göttingen)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159003",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Lauterberg im Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -110403,37 +110065,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03159004",
-  "ebene": "gemeinde",
-  "gebiet_name": "Bad Sachsa (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -111101,37 +110732,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03159019",
-  "ebene": "gemeinde",
-  "gebiet_name": "Herzberg am Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -111789,37 +111389,6 @@
   "ags": "03159026",
   "ebene": "gemeinde",
   "gebiet_name": "Osterode am Harz (Altkreis Osterode am Harz, LK Göttingen)"
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159026",
-  "ebene": "gemeinde",
-  "gebiet_name": "Osterode am Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
  },
  {
   "land_code": "NI",
@@ -112336,37 +111905,6 @@
     "fundstelle": "Dashboard 2026_etw_vg_nomakoha/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
     "wortlaut": "Das Dashboard 2026_etw_vg_nomakoha gilt nur für „Altkreis Osterode am Harz - Bad Lauterberg, Bad Sachsa, Herzberg, Osterode“. Für diese Gemeinde führt der Ausschuss keinen Vergleichsfaktor für Eigentumswohnungen.",
     "url": "https://public.tableau.com/views/2026_etw_vg_nomakoha/Dashboard"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159036",
-  "ebene": "gemeinde",
-  "gebiet_name": "Walkenried (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
    }
   ]
  },
@@ -112897,37 +112435,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03159012",
-  "ebene": "gemeinde",
-  "gebiet_name": "Elbingerode (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -113434,37 +112941,6 @@
     "fundstelle": "Dashboard 2026_etw_vg_nomakoha/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
     "wortlaut": "Das Dashboard 2026_etw_vg_nomakoha gilt nur für „Altkreis Osterode am Harz - Bad Lauterberg, Bad Sachsa, Herzberg, Osterode“. Für diese Gemeinde führt der Ausschuss keinen Vergleichsfaktor für Eigentumswohnungen.",
     "url": "https://public.tableau.com/views/2026_etw_vg_nomakoha/Dashboard"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159018",
-  "ebene": "gemeinde",
-  "gebiet_name": "Hattorf am Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
    }
   ]
  },
@@ -113995,37 +113471,6 @@
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "verwendung": "produkt",
-  "ags": "03159020",
-  "ebene": "gemeinde",
-  "gebiet_name": "Hörden am Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
   "zweig": "ezfh",
   "objektart": "ezfh",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
@@ -114532,37 +113977,6 @@
     "fundstelle": "Dashboard 2026_etw_vg_nomakoha/Dashboard (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
     "wortlaut": "Das Dashboard 2026_etw_vg_nomakoha gilt nur für „Altkreis Osterode am Harz - Bad Lauterberg, Bad Sachsa, Herzberg, Osterode“. Für diese Gemeinde führt der Ausschuss keinen Vergleichsfaktor für Eigentumswohnungen.",
     "url": "https://public.tableau.com/views/2026_etw_vg_nomakoha/Dashboard"
-   }
-  ]
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03159039",
-  "ebene": "gemeinde",
-  "gebiet_name": "Wulften am Harz (Altkreis Osterode am Harz, LK Göttingen)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Northeim",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "unvollstaendig_grund": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_vg_rh_nomakoha/Dash (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Der Ausschuss führt Vergleichsfaktoren für Reihenhäuser/Doppelhaushälften im Altkreis Osterode am Harz (Dashboard 2026_vg_rh_nomakoha, Jahrgang 2025), aber mit einer LAGEKLASSE JE GEMARKUNG (Tabelle „Tabbjmolage“, Karte „Lagemap AKOHA“). Ein Gemeindeschlüssel bestimmt die Gemarkung nicht; nicht übernommen.",
-    "url": "https://public.tableau.com/views/2026_vg_rh_nomakoha/Dash"
    }
   ]
  },
@@ -160813,80 +160227,6 @@
     "2026_etw_vg_ottcuxkur",
     "2026_etw_vg_ottcuxokur"
    ]
-  }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03357",
-  "ebene": "kreis",
-  "gebiet_name": "Landkreis Rotenburg (Wümme)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Otterndorf",
-  "zweig": "ezfh",
-  "objektart": "ezfh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Das Dashboard 2026_efh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9994 / „Südkreis“ 1,0348, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-  "unvollstaendig_grund": "Das Dashboard 2026_efh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9994 / „Südkreis“ 1,0348, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_efh_vg_ottrow/Dashboard1",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_efh_vg_ottrow/Dashboard1 (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Das Dashboard 2026_efh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9994 / „Südkreis“ 1,0348, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-    "url": "https://public.tableau.com/views/2026_efh_vg_ottrow/Dashboard1"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Nordkreis": 0.9994,
-    "Südkreis": 1.0348
-   }
-  }
- },
- {
-  "land_code": "NI",
-  "kennzahl": "vergleichsfaktor",
-  "berichtsjahr": 2026,
-  "modellversion": "GMD 2026 (Vergleichsfaktor-Dashboard)",
-  "quelle_parser": "VGF-NI-VIZQL-teil2",
-  "lizenz": "dl-de/by-2-0",
-  "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
-  "verwendung": "produkt",
-  "ags": "03357",
-  "ebene": "kreis",
-  "gebiet_name": "Landkreis Rotenburg (Wümme)",
-  "gaa_name": "Gutachterausschuss für Grundstückswerte Otterndorf",
-  "zweig": "rhdhh",
-  "objektart": "rhdhh",
-  "vollstaendig": false,
-  "warum_kein_wert": "Das Dashboard 2026_rh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9731 / „Südkreis“ 1,0111, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-  "unvollstaendig_grund": "Das Dashboard 2026_rh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9731 / „Südkreis“ 1,0111, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-  "zugang": "frei",
-  "quelle_url": "https://public.tableau.com/views/2026_rh_vg_ottrow/Dashboard1",
-  "stufe": "B",
-  "stichtag": null,
-  "fallzahl": null,
-  "belege": [
-   {
-    "fundstelle": "Dashboard 2026_rh_vg_ottrow/Dashboard1 (Tableau Public, Profil ogagmd2026), geprüft 27.10.2026",
-    "wortlaut": "Das Dashboard 2026_rh_vg_ottrow führt einen Lagekoeffizienten „Nordkreis“ 0,9731 / „Südkreis“ 1,0111, ohne die Grenze zwischen beiden zu nennen. Ohne Zuordnung der Gemeinde kein Wert. Weg: Dashboard öffnen, Lage wählen.",
-    "url": "https://public.tableau.com/views/2026_rh_vg_ottrow/Dashboard1"
-   }
-  ],
-  "formel_vorgemerkt": {
-   "lage": {
-    "Nordkreis": 0.9731,
-    "Südkreis": 1.0111
-   }
   }
  },
  {

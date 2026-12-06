@@ -1,12 +1,13 @@
 {
  "_kopf": {
-  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "status": "Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Seit 06.12.2026 Quelle der Lage in den Gemeindesätzen von vgf-ni-2026-zuordnung.json, nur wo die GANZE Gemeinde eine Lage hat (EFH und RH, alle 57 Gemeinden LK Rotenburg (Wümme); Bau: tools/swf-register/ernter/vizql/bau-zuordnung.mjs, Gegenprobe: tools/zuordnung-messen.mjs). Alle übrigen Sperren bleiben Sperren.",
   "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
   "land_code": "NI",
   "gaa_name": "Gutachterausschuss für Grundstückswerte Otterndorf",
   "berichtsjahr": 2026,
   "datenbasis": "2026-01-01",
-  "veroeffentlicht": "2026-04-08",
+  "veroeffentlicht": "2026-03-02",
+  "veroeffentlicht_hinweis": "Bis 06.12.2026 stand hier 2026-04-08 (Datum der Northeim-Dashboards). Beide Rotenburger Dashboards sagen: „Tag der Veröffentlichung: 02.03.2026“.",
   "lizenz": "dl-de/by-2-0",
   "quellenvermerk": "© Gutachterausschüsse für Grundstückswerte in Niedersachsen 2026, dl-de/by-2-0 (www.govdata.de/dl-de/by-2-0), https://immobilienmarkt.niedersachsen.de",
   "gelesen_am": "2026-12-06",

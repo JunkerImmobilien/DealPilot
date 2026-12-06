@@ -497,6 +497,13 @@ export const SAATDATEIEN = ['lzs-nrw.json', 'swf-nrw.json', 'lzs-he-2026.json', 
                                (GMB 2025 S. 35), RD-Eck IRW genehmigungspflichtig vorgemerkt, sonst Sperren.
                                vgf-hb-2026.json: Bremen und Bremerhaven, kostenpflichtige Vollberichte. */
                             'vgf-ni-2026-teil2.json', 'vgf-sh-2026.json', 'vgf-hb-2026.json',
+                            /* Ernte 06.12.2026 (Zuordnung): Sperren, bei denen laut Dashboard die GANZE Gemeinde
+                               EINE Lage hat, als Gemeindesaetze - GAG Northeim RH/DHH (Holzminden, Altkreis
+                               Osterode 10, Bodenfelde, Katlenburg-Lindau, Goslar 5; Zeile der Lage aus
+                               „Tabbjmolage“) und GAG Otterndorf LK Rotenburg (Wuemme) EFH/RH, 57 Gemeinden
+                               mit fester Lage aus „UK LAGE“. Herkunft der Lage je Satz in zuordnung_herkunft
+                               (register/zuordnung/*.json). Bau: tools/swf-register/ernter/vizql/bau-zuordnung.mjs */
+                            'vgf-ni-2026-zuordnung.json',
                             /* Ernte 27.10.2026 (HE): Vergleichsfaktoren des Landes Hessen 2026
                                (ZGGH, Stichtag 01.01.2026, Version 1.1 vom 31.08.2026), alle 17
                                Ausschuesse: EFH/ZFH und RH/DHH = Tabelle Wohnflaeche x

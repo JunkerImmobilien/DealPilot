@@ -1,13 +1,13 @@
 # Sperren — Anfrageliste an die Gutachterausschüsse
 
-Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
+Stand 2026-12-06 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
 
 ## Zusammenfassung
 
 | | |
 |---|---:|
 | Ausschüsse mit Sperren | 397 |
-| Sperren | 12346 |
+| Sperren | 12326 |
 | davon Ausschüsse mit belegter E-Mail der Geschäftsstelle | 368 |
 | nur E-Mail der oberen Stelle | 1 |
 | nur Kontaktformular | 2 |
@@ -22,7 +22,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | nicht abgeleitet | 2521 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
-| frei, aber nicht verwertbar | 462 |
+| frei, aber nicht verwertbar | 442 |
 | kostenfrei, aber nicht verwertbar | 278 |
 | nur nichtkommerziell | 203 |
 | auf Anfrage (kostenfrei) | 10 |
@@ -40,7 +40,7 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | HE | 19 | 330 | 19 |
 | HH | 1 | 7 | 1 |
 | MV | 9 | 107 | 9 |
-| NI | 10 | 380 | 0 |
+| NI | 10 | 360 | 0 |
 | NW | 72 | 250 | 68 |
 | RP | 13 | 479 | 12 |
 | SH | 15 | 159 | 15 |
@@ -350,15 +350,15 @@ Stand 2026-12-05 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Ausschuss | Sperren | Kennzahlen | Grund | Preis | Jg. | E-Mail | Link |
 |---|---:|---|---|---|---|---|---|
 | Gutachterausschuss für Grundstückswerte Aurich | 120 | Liegenschaftszinssatz 56, Vergleichsfaktor (§ 20) 52, Sachwertfaktor 12 | frei, aber nicht verwertbar 64, nicht abgeleitet 56 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224463) |
-| Gutachterausschuss für Grundstückswerte Northeim | 113 | Vergleichsfaktor (§ 20) 88, UK Grundstücksgröße 11, Liegenschaftszinssatz 10, UK WGFZ 4 | frei, aber nicht verwertbar 96, nicht abgeleitet 17 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224467) |
+| Gutachterausschuss für Grundstückswerte Northeim | 95 | Vergleichsfaktor (§ 20) 70, UK Grundstücksgröße 11, Liegenschaftszinssatz 10, UK WGFZ 4 | frei, aber nicht verwertbar 78, nicht abgeleitet 17 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224467) |
 | Gutachterausschuss für Grundstückswerte Lüneburg | 67 | Vergleichsfaktor (§ 20) 37, UK WGFZ 19, Sachwertfaktor 8, Liegenschaftszinssatz 2, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 65, nicht abgeleitet 2 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224466) |
 | Gutachterausschuss für Grundstückswerte Braunschweig-Wolfsburg | 29 | Vergleichsfaktor (§ 20) 19, UK Grundstücksgröße 7, UK WGFZ 3 | frei, aber nicht verwertbar 22, nicht veröffentlicht 7 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_vg_etw_bsce/Dashboard) |
 | Gutachterausschuss für Grundstückswerte Hameln-Hannover | 29 | UK WGFZ 16, UK Grundstücksgröße 7, Liegenschaftszinssatz 3, Vergleichsfaktor (§ 20) 3 | frei, aber nicht verwertbar 20, nicht abgeleitet 6, nicht veröffentlicht 3 |  | 2026 | – | [Quelle](https://www.gag.niedersachsen.de/download/224465) |
 | Gutachterausschuss für Grundstückswerte Oldenburg-Cloppenburg | 7 | UK Grundstücksgröße 6, Sachwertfaktor 1 | frei, aber nicht verwertbar 5, nicht veröffentlicht 2 |  | 2026 | – | [Quelle](https://immobilienmarkt.niedersachsen.de) |
 | Gutachterausschuss für Grundstückswerte Osnabrück-Meppen | 4 | UK Grundstücksgröße 4 | nicht veröffentlicht 4 |  | 2026 | – | [Quelle](https://immobilienmarkt.niedersachsen.de) |
-| Gutachterausschuss für Grundstückswerte Otterndorf | 4 | Vergleichsfaktor (§ 20) 3, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 4 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_etw_vg_ottcuxkur/Dashboard1) |
 | Gutachterausschuss für Grundstückswerte Sulingen-Verden | 4 | Vergleichsfaktor (§ 20) 2, Sachwertfaktor 2 | frei, aber nicht verwertbar 2, kostenfrei, aber nicht verwertbar 2 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_vg_efh_sulverniostni/dash) |
 | Gutachterausschuss für Grundstückswerte Hameln-Hannover, Bereich Landkreis Hameln-Pyrmont | 3 | Sachwertfaktor 3 | kostenfrei, aber nicht verwertbar 2, frei, aber nicht verwertbar 1 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_sw_efh_hmhhm/dash) |
+| Gutachterausschuss für Grundstückswerte Otterndorf | 2 | Vergleichsfaktor (§ 20) 1, UK Grundstücksgröße 1 | frei, aber nicht verwertbar 2 |  | 2026 | – | [Quelle](https://public.tableau.com/views/2026_etw_vg_ottcuxkur/Dashboard1) |
 
 ## NW
 
