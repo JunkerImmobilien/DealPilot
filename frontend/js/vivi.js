@@ -3,6 +3,8 @@
  *
  * Bauplan Dateien/Architektur/ViVi-Anbindung-2026-11-22.md. Marcels Regeln vom 22.11.2026:
  *   · einmal anlegen: „In ViVi anlegen“ in Deal-Aktion und in den Einstellungen (v4400, vorher am Objekt), mit Vorschau
+ *   · v6330: in den Einstellungen auch mehrere Objekte auf einmal (Auswahl, Aktion, Ausführen), nacheinander über
+ *     denselben Weg wie die Einzelanlage (anlegenSenden), mit Bestätigung, Fortschritt, Ergebnis je Zeile und Anhalten
  *   · danach nur lesen: „Jetzt abgleichen“ holt die Werte aus ViVi, nichts geht zurueck
  *   · verknuepfte Felder sind ausgegraut (js/vivi-felder.js)
  *
@@ -67,11 +69,29 @@
       '#vivi-ov .vivi-wahlliste label.vivi-wahl:has(input:checked){border-color:var(--wl-c9a84c, #C9A84C);background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 7%, #fff)}',
       '@media (max-width:640px){#vivi-ov.oabi-ov{padding:0;align-items:stretch}#vivi-ov .oabi-modal{max-height:none;height:100%;width:100%;border-radius:0;border:0}#vivi-ov .oabi-body{padding:12px 14px}}',
       '.vivi-obj-liste{margin-top:10px;border:1px solid var(--border, #E7E2DC);border-radius:10px;overflow:hidden}',
-      '.vivi-obj-liste .vivi-obj{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;border-top:1px solid var(--border, #E7E2DC);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
+      /* v6330 · Marcel 06.12.2026: eine Liste mit fester Spaltenordnung (Auswahl, Objekt, Status, Knöpfe) statt Knöpfen,
+         die je Zustand anders hießen und anders standen. Bei 390 px stehen Status und Knöpfe unter dem Objekt. */
+      '.vivi-obj-liste .vivi-obj{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 236px;align-items:center;gap:6px 12px;padding:9px 12px;border-top:1px solid var(--border, #E7E2DC);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
       '.vivi-obj-liste .vivi-obj:first-child{border-top:0}',
-      '.vivi-obj-liste .vivi-obj-adr{flex:1 1 220px;min-width:0}',
+      '.vivi-obj-liste .vivi-obj-wahl{display:flex;align-items:center;justify-content:center}',
+      '.vivi-obj-liste .vivi-obj-wahl input{width:16px;height:16px;margin:0;accent-color:var(--wl-c9a84c, #C9A84C);cursor:pointer}',
+      '.vivi-obj-liste .vivi-obj-wahl input:disabled{opacity:.3;cursor:default}',
+      '.vivi-obj-liste .vivi-obj-adr{min-width:0}',
       '.vivi-obj-liste .vivi-obj-st{display:block;color:var(--muted, #7A7370);font-size:11.5px}',
-      '.vivi-obj-liste .vivi-obj-k{display:flex;gap:6px;flex-wrap:wrap}',
+      '.vivi-obj-liste .vivi-obj-erg{display:block;font-size:11.5px;font-weight:600}',
+      '.vivi-obj-liste .vivi-obj-erg.ok{color:#3FA56C}.vivi-obj-liste .vivi-obj-erg.fehler{color:#B8625C}.vivi-obj-liste .vivi-obj-erg.offen{color:var(--muted, #7A7370)}',
+      '.vivi-obj-liste .vivi-pille{justify-self:start;display:inline-block;padding:3px 9px;border-radius:999px;font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;white-space:nowrap;border:1px solid var(--border, #E7E2DC);color:var(--muted, #7A7370);background:#fff}',
+      '.vivi-obj-liste .vivi-pille.verknuepft{color:#3FA56C;border-color:rgba(63,165,108,.45);background:rgba(63,165,108,.07)}',
+      '.vivi-obj-liste .vivi-pille.unterbrochen,.vivi-obj-liste .vivi-pille.geloescht{color:#B8625C;border-color:rgba(184,98,92,.4);background:rgba(184,98,92,.06)}',
+      '.vivi-obj-liste .vivi-obj-k{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}',
+      '.vivi-mf-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:8px 12px;border:1px solid var(--border, #E7E2DC);border-radius:10px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 5%, #fff);font:400 12.5px/1.4 Inter,system-ui,sans-serif}',
+      '.vivi-mf-leiste label{display:flex;align-items:center;gap:7px;cursor:pointer;margin:0}',
+      '.vivi-mf-leiste label input{width:16px;height:16px;margin:0;accent-color:var(--wl-c9a84c, #C9A84C)}',
+      '.vivi-mf-leiste select{border:1px solid var(--border, #E7E2DC);border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:var(--ch, #2A2727);max-width:100%}',
+      '.vivi-mf-leiste .vivi-mf-los{margin-left:auto}',
+      '@media (max-width:640px){.vivi-obj-liste .vivi-obj{grid-template-columns:22px minmax(0,1fr)}.vivi-obj-liste .vivi-pille,.vivi-obj-liste .vivi-obj-k{grid-column:2}.vivi-mf-leiste .vivi-mf-los{margin-left:0;width:100%}.vivi-mf-leiste select{flex:1 1 160px}}',
+      '#vivi-ov .vivi-mf-tab td:first-child{width:42%}',
+      '#vivi-ov .vivi-mf-tab td.ok{color:#3FA56C;font-weight:600}#vivi-ov .vivi-mf-tab td.fehler{color:#B8625C;font-weight:600}#vivi-ov .vivi-mf-tab td.laeuft{color:var(--wl-b8932f, #b8932f);font-weight:600}',
       '.vivi-obj-liste .vivi-obj-k .btn-ghost{border:1px solid var(--border, #E7E2DC) !important;background:#fff !important;color:var(--ch, #2A2727) !important}',
       '#vivi-ov table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12.5px}',
       '#vivi-ov td,#vivi-ov th{padding:5px 6px;border-bottom:1px solid rgba(42,39,39,.1);text-align:left;vertical-align:top}',
@@ -136,6 +156,17 @@
   /* v4400 · Marcel 24.11.2026: Anlegen und Verknüpfen auch hier, je Objekt. Gelistet werden deine gewonnenen bzw.
      Bestandsobjekte (wie Deal-Aktion: _deal_won oder Ankauf festgeschrieben) und alles, was schon verknüpft ist.
      Kundenstände eines Partners (kunde_ziel 'kunde') nie. */
+  /* v6330 · Marcel 06.12.2026: „Bei den Objekten in den Einstellungen werden die aufgelistet und dahinter immer
+     unterschiedlich ‚in ViVi anlegen‘. Das geht doch bestimmt auch mit einem Dropdown und Auswahl mit Mehrfachauswahl.“
+     Gemessen vorher (1280 px): je Zustand ein anderer Knopf (In ViVi anlegen, Neu in ViVi anlegen, Fortsetzen, keiner),
+     rechtsbündig in Gruppen verschiedener Breite, also an x = 514, 544 oder 687. Jetzt: feste Spalten Auswahl, Objekt,
+     Status (Pille), Knöpfe. Oben die Aktionsleiste mit „Alle auswählen“, Aktion und „Ausführen (n)“.
+     Die Mehrfachausführung nimmt denselben Weg wie die Einzelanlage (anlegenSenden, abgleichenSenden), nacheinander. */
+  var _liste = [];          /* [{id, adr, art: anlegbar|verknuepft|laeuft, zustand}] der zuletzt gezeichneten Liste */
+  var _ergebnis = {};       /* id -> {zustand: ok|fehler|offen, text} aus dem letzten Mehrfachlauf */
+  var _mfAktion = 'anlegen';
+  var MF_AKTIONEN = { anlegen: { text: 'In ViVi anlegen', art: 'anlegbar' }, abgleichen: { text: 'Mit ViVi abgleichen', art: 'verknuepft' } };
+  function adresse(o) { return ([o.str, o.hnr].filter(Boolean).join(' ') + (o.ort ? ', ' + o.ort : '')) || o.name || ''; }
   function objektListe() {
     var ziel = $('pk-vivi-objekte'); if (!ziel) return;
     Promise.all([
@@ -148,26 +179,213 @@
         if (o.kunde_ziel === 'kunde') return false;
         return V[String(o.id)] || o.deal_won === true || !!o.ankauf_stichtag || !!o.ankauf_kurz;
       });
-      if (!L.length) { ziel2.innerHTML = '<p class="hint" style="margin:0">Noch kein Objekt im Bestand. Anlegen und Verknüpfen geht, sobald ein Objekt gewonnen ist.</p>'; return; }
-      ziel2.innerHTML = '<b>Deine Objekte im Bestand</b><div class="vivi-obj-liste">' + L.map(function (o) {
-        var v = V[String(o.id)], st, k = '';
-        var adr = [o.str, o.hnr].filter(Boolean).join(' ') + (o.ort ? ', ' + o.ort : '');
-        if (v && v.anlage_status === 'fertig') st = 'Mit ViVi verknüpft · ' + standText(v.letzter_abruf) + (v.letzter_fehler ? ' · ' + v.letzter_fehler : '');
-        else if (v && v.anlage_status === 'geloescht') { st = 'In ViVi gelöscht. Deine Werte bleiben in DealPilot.'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">Neu in ViVi anlegen</button><button type="button" class="btn btn-sm btn-ghost" data-vivi-obj="zuordnen" data-id="' + esc(o.id) + '">Verknüpfen</button>'; }   /* v5390t5 */
-        else if (v && v.anlage_status === 'abgebrochen') { st = 'Übertragung unterbrochen. Ein neuer Versuch setzt an der letzten Stelle fort.'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">Fortsetzen</button>'; }
-        else if (v) st = 'Übertragung läuft';
-        else { st = 'Nicht mit ViVi verknüpft'; k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(o.id) + '">In ViVi anlegen</button><button type="button" class="btn btn-sm btn-ghost" data-vivi-obj="zuordnen" data-id="' + esc(o.id) + '">Verknüpfen</button>'; }
-        return '<div class="vivi-obj"><span class="vivi-obj-adr"><b>' + esc(o.kuerzel || o.seq_no || '') + '</b> ' + esc(adr || o.name || '') + '<span class="vivi-obj-st">' + esc(st) + '</span></span><span class="vivi-obj-k">' + k + '</span></div>';
-      }).join('') + '</div>';
+      if (!L.length) { _liste = []; ziel2.innerHTML = '<p class="hint" style="margin:0">Noch kein Objekt im Bestand. Anlegen und Verknüpfen geht, sobald ein Objekt gewonnen ist.</p>'; return; }
+      _liste = L.map(function (o) {
+        var v = V[String(o.id)], z = v ? v.anlage_status : null, e = { id: String(o.id), kuerzel: o.kuerzel || o.seq_no || '', adr: adresse(o) };
+        if (z === 'fertig') { e.art = 'verknuepft'; e.pille = 'Verknüpft'; e.st = standText(v.letzter_abruf) + (v.letzter_fehler ? ' · ' + v.letzter_fehler : ''); }
+        else if (v && v.anlage_status === 'geloescht') {   /* v5390t5 · Pille „In ViVi gelöscht“, Knöpfe neu anlegen und Verknüpfen */ e.art = 'anlegbar'; e.pille = 'In ViVi gelöscht'; e.kl = 'geloescht'; e.st = 'Deine Werte bleiben in DealPilot. Neu anlegen oder verknüpfen.'; e.verkn = true; }
+        else if (z === 'abgebrochen') { e.art = 'anlegbar'; e.pille = 'Unterbrochen'; e.kl = 'unterbrochen'; e.st = 'Anlegen setzt an der letzten Stelle fort.'; }
+        else if (v) { e.art = 'laeuft'; e.pille = 'Läuft'; e.st = 'Übertragung läuft'; }
+        else { e.art = 'anlegbar'; e.pille = 'Nicht verknüpft'; e.st = ''; e.verkn = true; }
+        return e;
+      });
+      zeichneListe();
     });
   }
+  function zeichneListe() {
+    var ziel = $('pk-vivi-objekte'); if (!ziel) return;
+    var art = MF_AKTIONEN[_mfAktion].art;
+    var gewaehlt = {}; Array.prototype.forEach.call(ziel.querySelectorAll('input.vivi-mf-wahl:checked'), function (c) { gewaehlt[c.value] = true; });
+    var opts = Object.keys(MF_AKTIONEN).map(function (k) { return '<option value="' + k + '"' + (k === _mfAktion ? ' selected' : '') + '>' + esc(MF_AKTIONEN[k].text) + '</option>'; }).join('');
+    ziel.innerHTML = '<b>Deine Objekte im Bestand</b>' +
+      '<div class="vivi-mf-leiste" role="toolbar" aria-label="Mehrere Objekte">' +
+        '<label><input type="checkbox" class="vivi-mf-alle"> Alle auswählen</label>' +
+        '<select class="vivi-mf-aktion" aria-label="Aktion">' + opts + '</select>' +
+        '<button type="button" class="btn btn-sm btn-gold vivi-mf-los" disabled>Ausführen (0)</button>' +
+      '</div>' +
+      '<div class="vivi-obj-liste">' + _liste.map(function (e) {
+        var passt = e.art === art, erg = _ergebnis[e.id];
+        var k = '';
+        if (e.art === 'anlegbar') k = '<button type="button" class="btn btn-sm btn-gold" data-vivi-obj="anlegen" data-id="' + esc(e.id) + '">In ViVi anlegen</button>' +
+          (e.verkn ? '<button type="button" class="btn btn-sm btn-ghost" data-vivi-obj="zuordnen" data-id="' + esc(e.id) + '">Verknüpfen</button>' : '');
+        return '<div class="vivi-obj" data-id="' + esc(e.id) + '" data-art="' + e.art + '">' +
+          '<span class="vivi-obj-wahl"><input type="checkbox" class="vivi-mf-wahl" value="' + esc(e.id) + '" aria-label="' + esc(e.adr) + ' auswählen"' + (passt ? (gewaehlt[e.id] ? ' checked' : '') : ' disabled') + '></span>' +
+          '<span class="vivi-obj-adr"><b>' + esc(e.kuerzel) + '</b> ' + esc(e.adr) +
+            (e.st ? '<span class="vivi-obj-st">' + esc(e.st) + '</span>' : '') +
+            (erg ? '<span class="vivi-obj-erg ' + erg.zustand + '">' + esc(erg.text) + '</span>' : '') + '</span>' +
+          '<span class="vivi-pille ' + (e.kl || (e.art === 'verknuepft' ? 'verknuepft' : '')) + '">' + esc(e.pille) + '</span>' +
+          '<span class="vivi-obj-k">' + k + '</span></div>';
+      }).join('') + '</div>';
+    mfZaehlen();
+  }
+  function mfGewaehlt() {
+    var ziel = $('pk-vivi-objekte'); if (!ziel) return [];
+    return Array.prototype.map.call(ziel.querySelectorAll('input.vivi-mf-wahl:checked:not(:disabled)'), function (c) { return c.value; });
+  }
+  function mfZaehlen() {
+    var ziel = $('pk-vivi-objekte'); if (!ziel) return;
+    var n = mfGewaehlt().length, frei0 = ziel.querySelectorAll('input.vivi-mf-wahl:not(:disabled)').length;
+    var los = ziel.querySelector('.vivi-mf-los'); if (los) { los.textContent = 'Ausführen (' + n + ')'; los.disabled = !n || _anlegenLaeuft; }
+    var alle = ziel.querySelector('.vivi-mf-alle');
+    if (alle) { alle.disabled = !frei0; alle.checked = !!frei0 && n === frei0; alle.indeterminate = n > 0 && n < frei0; }
+  }
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t || !t.closest || !t.closest('#pk-vivi-objekte')) return;
+    if (t.classList.contains('vivi-mf-aktion')) { _mfAktion = MF_AKTIONEN[t.value] ? t.value : 'anlegen'; zeichneListe(); return; }
+    if (t.classList.contains('vivi-mf-alle')) { var an = t.checked; Array.prototype.forEach.call($('pk-vivi-objekte').querySelectorAll('input.vivi-mf-wahl:not(:disabled)'), function (c) { c.checked = an; }); }
+    mfZaehlen();
+  });
   document.addEventListener('click', function (ev) {
+    var los = ev.target && ev.target.closest ? ev.target.closest('#pk-vivi-objekte .vivi-mf-los') : null;
+    if (los) { ev.preventDefault(); if (!los.disabled) mehrfach(_mfAktion, mfGewaehlt()); return; }
     var b = ev.target && ev.target.closest ? ev.target.closest('#pk-vivi-objekte [data-vivi-obj]') : null;
     if (!b) return;
     ev.preventDefault();
     var id = b.getAttribute('data-id');
     if (b.getAttribute('data-vivi-obj') === 'anlegen') anlegen(id); else zuordnen(id);
   });
+
+  /* ── Mehrfachlauf (v6330) ───────────────────────────────────────────
+     Kern ohne Oberfläche, damit tools/vivi-pruefen.mjs (MF) ihn mit gestellter ViVi-Antwort prüft:
+       ids        Objekt-IDs in Reihenfolge
+       schritt    function (id) -> Promise, DERSELBE Weg wie die Einzelaktion (anlegenSenden bzw. abgleichenSenden)
+       opt.melde  function (id, zustand, text), zustand: laeuft | ok | fehler | offen
+       opt.gestoppt function () -> true, wenn angehalten wurde (vor dem nächsten Objekt geprüft, nie mitten in einem)
+       opt.pause  ms zwischen zwei Objekten (Anfragebremse: ViVi 60 je Minute, eine Anlage braucht viele Anfragen)
+       opt.warte  function (ms) -> Promise (Prüfer ersetzt die Uhr)
+     Nacheinander, nie gleichzeitig. Meldet ViVi oder DealPilot die Bremse (429) oder fehlt die Verbindung (401, 403,
+     428), endet die Runde: die übrigen Objekte bleiben unberührt und werden als „nicht gestartet“ gemeldet. */
+  function mehrfachLauf(ids, schritt, opt) {
+    opt = opt || {};
+    var melde = opt.melde || function () {}, gestoppt = opt.gestoppt || function () { return false; };
+    var pause = opt.pause == null ? 2000 : opt.pause;
+    var warte = opt.warte || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var erg = { ok: [], fehler: [], offen: [], angehalten: false, bremse: false };
+    var rest = function (ab, text) { for (var j = ab; j < ids.length; j++) { erg.offen.push(ids[j]); melde(ids[j], 'offen', text); } };
+    var i = 0;
+    function weiter() {
+      if (i >= ids.length) return Promise.resolve(erg);
+      if (gestoppt()) { erg.angehalten = true; rest(i, 'Nicht gestartet, du hast angehalten.'); return Promise.resolve(erg); }
+      var id = ids[i];
+      melde(id, 'laeuft', 'Läuft…');
+      return Promise.resolve().then(function () { return schritt(id); }).then(function () {
+        erg.ok.push(id); melde(id, 'ok', opt.okText || 'Erledigt');
+        return true;
+      }, function (e) {
+        var st = e && e.status, code = e && e.code;
+        erg.fehler.push(id); melde(id, 'fehler', 'Fehler: ' + ((e && e.message) || 'unbekannt'));
+        if (st === 429 || code === 'bremse_429' || code === 'bremse_lokal') { erg.bremse = true; return false; }
+        if (st === 401 || st === 403 || st === 428) return false;
+        return true;
+      }).then(function (fortsetzen) {
+        i++;
+        if (!fortsetzen) { rest(i, erg.bremse ? 'Nicht gestartet. ViVi bremst gerade die Anfragen, bitte in einer Minute erneut versuchen.' : 'Nicht gestartet.'); return erg; }
+        if (i >= ids.length) return erg;
+        return warte(pause).then(weiter);
+      });
+    }
+    return weiter();
+  }
+  /* Der vorhandene Weg je Objekt. Die Einzelanlage (anlegen) und der Abgleich des offenen Objekts nehmen ihn auch. */
+  function anlegenSenden(key, opt) {
+    var b = {}; Object.keys(opt || {}).forEach(function (k) { b[k] = opt[k]; }); b.bestaetigt = true;
+    return api('/vivi/objekt/' + encodeURIComponent(key) + '/anlegen', { method: 'POST', body: b, timeout: 240000 });
+  }
+  function abgleichenSenden(key) {
+    return api('/vivi/objekt/' + encodeURIComponent(key) + '/abrufen', { method: 'POST', body: {}, timeout: 90000 });
+  }
+
+  /* Bestätigung mit der Liste, dann der Lauf mit Fortschritt je Objekt. Schließen nur über Knöpfe, × und Esc
+     (Esc nicht, solange es läuft), nie per Klick daneben. */
+  function mehrfach(aktion, ids) {
+    var A = MF_AKTIONEN[aktion]; if (!A || !ids || !ids.length) return;
+    if (_anlegenLaeuft) { meldung('Die Übernahme nach ViVi läuft schon.'); return; }
+    var E = {}; _liste.forEach(function (e) { E[e.id] = e; });
+    ids = ids.filter(function (id) { return E[id] && E[id].art === A.art; });
+    if (!ids.length) return;
+    frei().then(function (ok) {
+      if (!ok) return;
+      stil();
+      var anl = aktion === 'anlegen';
+      var ov = fenster(anl ? 'Mehrere Objekte in ViVi anlegen' : 'Mehrere Objekte mit ViVi abgleichen',
+        anl ? 'Jedes Objekt geht einmal an ViVi, eines nach dem anderen. Danach liest DealPilot nur noch aus ViVi und schreibt nichts zurück.'
+            : 'DealPilot holt für jedes Objekt den aktuellen Stand aus ViVi. Nach ViVi geht dabei nichts.', '<p>Lade…</p>');
+      var zeile = function (id, text, kl) { return '<tr data-id="' + esc(id) + '"><td><b>' + esc(E[id].kuerzel) + '</b> ' + esc(E[id].adr) + '</td><td class="' + (kl || '') + '">' + esc(text) + '</td></tr>'; };
+      var tabelle = function (Z) { return '<table class="vivi-mf-tab"><thead><tr><th>Objekt</th><th>Stand</th></tr></thead><tbody>' + Z.join('') + '</tbody></table>'; };
+      var bereit = ids.slice(), vorab = {}, accounts = null, optionen = {};
+      var bestaetigen = function () {
+        var zz = ids.map(function (id) { return vorab[id] ? zeile(id, vorab[id], 'fehler') : zeile(id, anl ? 'Bereit' : 'Wird abgeglichen'); });
+        var acc = (accounts && accounts.length > 1) ? '<label class="vivi-wahl">Bereich in ViVi <select id="vivi-account">' + accounts.map(function (a) {
+          return '<option value="' + esc(a.id) + '"' + (a.is_default ? ' selected' : '') + '>' + esc(a.name) + (a.label ? ' (' + esc(a.label) + ')' : '') + '</option>'; }).join('') + '</select></label>' : '';
+        var wahl = anl ? acc +
+          '<label class="vivi-wahl"><input type="checkbox" id="vivi-platzhalter"' + (optionen.platzhalter_namen ? ' checked' : '') + '> Mieternamen durch Platzhalter ersetzen</label>' +
+          '<label class="vivi-wahl"><input type="checkbox" id="vivi-muster"' + (optionen.muster_anschrift ? ' checked' : '') + '> Anschrift durch Musteranschrift ersetzen' + (optionen.testbetrieb ? ' (Testbetrieb)' : '') + '</label>' +
+          '<label class="vivi-wahl">Miete fällig am <input type="number" id="vivi-faellig" min="1" max="31" value="3" style="width:64px"> des Monats</label>' : '';
+        inhalt(ov,
+          '<p>' + (anl ? (bereit.length === 1 ? 'Dieses Objekt wird in ViVi angelegt.' : 'Diese ' + bereit.length + ' Objekte werden nacheinander in ViVi angelegt.') + ' Verknüpfte Felder sind danach in DealPilot ausgegraut.'
+                      : (bereit.length === 1 ? 'Dieses Objekt wird abgeglichen.' : 'Diese ' + bereit.length + ' Objekte werden nacheinander abgeglichen.')) + '</p>' +
+          (bereit.length < ids.length ? '<div class="vivi-fehlt">' + (ids.length - bereit.length) + (ids.length - bereit.length === 1 ? ' Objekt wird übersprungen, weil Angaben fehlen.' : ' Objekte werden übersprungen, weil Angaben fehlen.') + ' Ergänze sie im Objekt und lege es danach an.</div>' : '') +
+          tabelle(zz) + wahl +
+          (anl && bereit.length > 2 ? '<div class="vivi-hinw">Ein Mehrfamilienhaus braucht bis zu zwei Minuten, weil ViVi alle Mieten ab Mietbeginn anlegt. Zwischen zwei Objekten wartet DealPilot kurz, damit ViVi nicht bremst.</div>' : ''),
+          fk('vivi-abbrechen', 'Abbrechen') + (bereit.length ? fk('vivi-mf-start', anl ? 'Jetzt ' + bereit.length + ' in ViVi anlegen' : 'Jetzt ' + bereit.length + ' abgleichen', true) : ''));
+        $('vivi-abbrechen').onclick = schliessen;
+        var st = $('vivi-mf-start'); if (st) st.onclick = starten;
+      };
+      var starten = function () {
+        if (_anlegenLaeuft) return;
+        var pz = $('vivi-platzhalter'), ma = $('vivi-muster'), ft = $('vivi-faellig'), ac = $('vivi-account');
+        var o = anl ? { platzhalter_namen: !!(pz && pz.checked), muster_anschrift: !!(ma && ma.checked), faellig_tag: ft ? Number(ft.value) || 3 : 3, account_id: ac && ac.value ? ac.value : null } : null;
+        var halt = false;
+        _anlegenLaeuft = true; mfZaehlen();
+        var zz = ids.map(function (id) { return vorab[id] ? zeile(id, 'Übersprungen, ' + vorab[id], 'fehler') : zeile(id, 'Wartet'); });
+        inhalt(ov, '<p id="vivi-mf-kopf">Läuft, 0 von ' + bereit.length + ' erledigt. Bitte das Fenster offen lassen.</p>' + tabelle(zz),
+          fk('vivi-mf-halt', 'Anhalten'));
+        $('vivi-mf-halt').onclick = function () { halt = true; this.disabled = true; this.textContent = 'Hält nach dem laufenden Objekt an'; };
+        var fertigN = 0;
+        var melde = function (id, zustand, text) {
+          var td = ov.querySelector('tr[data-id="' + id + '"] td:last-child');
+          if (td) { td.className = zustand; td.textContent = text; }
+          if (zustand !== 'laeuft') {
+            _ergebnis[id] = { zustand: zustand, text: (anl ? 'Letzter Lauf: ' : 'Letzter Abgleich: ') + text };
+            if (zustand !== 'offen') fertigN++;
+            var kopf = $('vivi-mf-kopf'); if (kopf) kopf.textContent = 'Läuft, ' + fertigN + ' von ' + bereit.length + ' erledigt. Bitte das Fenster offen lassen.';
+          }
+        };
+        mehrfachLauf(bereit, function (id) {
+          return anl ? anlegenSenden(id, o) : abgleichenSenden(id).then(function (r) { if (id === _key && window._currentObjKey === id) werteAnwenden(r); return r; });
+        }, { melde: melde, gestoppt: function () { return halt; }, pause: anl ? 2000 : 1200, okText: anl ? 'In ViVi angelegt' : 'Abgeglichen' })
+          .then(function (erg) {
+            _anlegenLaeuft = false;
+            var kopf = $('vivi-mf-kopf');
+            if (kopf) {
+              kopf.className = 'vivi-mf-fertig';
+              kopf.textContent = (anl ? erg.ok.length + ' angelegt' : erg.ok.length + ' abgeglichen') +
+                (erg.fehler.length ? ', ' + erg.fehler.length + ' mit Fehler' : '') + (erg.offen.length ? ', ' + erg.offen.length + ' nicht gestartet' : '') + '.' +
+                (erg.bremse ? ' ViVi bremst gerade die Anfragen. Bitte in einer Minute die übrigen erneut starten.' : '');
+            }
+            var f = ov.querySelector('#vivi-fuss'); if (f) f.innerHTML = fk('vivi-abbrechen', 'Schließen');
+            var s = $('vivi-abbrechen'); if (s) s.onclick = schliessen;
+            if (anl && erg.ok.length) meldung(erg.ok.length === 1 ? 'Ein Objekt in ViVi angelegt' : erg.ok.length + ' Objekte in ViVi angelegt');
+            try { if (window.DpBuchhaltung) window.DpBuchhaltung.zeigen(); } catch (x) {}
+            objektListe();
+            if (anl && _key && erg.ok.indexOf(String(_key)) >= 0) abgleichen(true);
+          });
+      };
+      if (!anl) { bestaetigen(); return; }
+      /* Vorschau je Objekt (schreibt nichts, fragt ViVi nicht): wo Angaben fehlen, wird das Objekt übersprungen */
+      var vorschauen = ids.reduce(function (p, id) {
+        return p.then(function () {
+          return api('/vivi/objekt/' + encodeURIComponent(id) + '/vorschau', { method: 'POST', body: {} }).then(function (v) {
+            if (v && v.optionen && optionen.platzhalter_namen === undefined) optionen = v.optionen;
+            if (v && v.gesperrt) vorab[id] = 'schon mit ViVi verknüpft';
+            else if (v && !v.ok) vorab[id] = 'es fehlen ' + (v.fehlt || []).map(function (f) { return f.text; }).join(', ');
+          }).catch(function (e) { vorab[id] = (e && e.message) || 'Vorschau nicht möglich'; });
+        });
+      }, Promise.resolve());
+      Promise.all([vorschauen, api('/vivi/verbindung/probe', { method: 'POST', body: {} }).then(function (r) { accounts = (r && r.accounts) || null; }).catch(function () { accounts = null; })])
+        .then(function () { bereit = ids.filter(function (id) { return !vorab[id]; }); bestaetigen(); });
+    });
+  }
   function probe(nachSpeichern) {
     var ziel = $('pk-vivi-ergebnis');
     if (ziel) ziel.textContent = 'Frage ViVi…';
@@ -269,7 +487,7 @@
     var key = _key; _laeuft = true;
     return frei().then(function (ok) {
       if (!ok) return;
-      return api('/vivi/objekt/' + encodeURIComponent(key) + '/abrufen', { method: 'POST', body: {}, timeout: 90000 }).then(function (r) {
+      return abgleichenSenden(key).then(function (r) {   /* v6330 · derselbe Weg wie der Mehrfachabgleich */
         if (window._currentObjKey !== key) return;
         werteAnwenden(r);
         if (!still) meldung('Werte aus ViVi gelesen');
@@ -381,8 +599,7 @@
           var body = ov.querySelector('.vivi-karte'); if (body) body.insertBefore(warte, body.firstChild);
           var uhr = setInterval(zeichneWarte, 1000);
           var fertig = function () { clearInterval(uhr); _anlegenLaeuft = false; };
-          var b = opt(); b.bestaetigt = true;
-          api('/vivi/objekt/' + encodeURIComponent(key) + '/anlegen', { method: 'POST', body: b, timeout: 240000 }).then(function () {
+          anlegenSenden(key, opt()).then(function () {   /* v6330 · derselbe Weg wie die Mehrfachanlage */
             fertig(); schliessen(); meldung('In ViVi angelegt');
             return nachher(key);
           }).catch(function (e) {
@@ -539,5 +756,7 @@
   window.DpVivi = { verbindungKarte: verbindungKarte, leiste: leiste, anlegen: anlegen, abgleichen: abgleichen, zuordnen: zuordnen, loesen: loesen, objektGeladen: objektGeladen,
     /* v4017 · der letzte Stand aus ViVi (felder, info: restschuld_heute, sondertilgungen) für den Jahresabgleich, nur lesen */
     stand: function () { return _stand && _stand.verknuepft ? _stand : null; },
-    aktionen: aktionen };
+    aktionen: aktionen,
+    /* v6330 · Mehrfachauswahl in Einstellungen › ViVi; mehrfachLauf und anlegenSenden für tools/vivi-pruefen.mjs (MF) */
+    mehrfach: mehrfach, mehrfachLauf: mehrfachLauf, anlegenSenden: anlegenSenden, abgleichenSenden: abgleichenSenden };
 })();
