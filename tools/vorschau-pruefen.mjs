@@ -225,6 +225,7 @@ const proben = [
   ['kiSchluessel.js (Dienst) ohne vorschau.darf (v6220, gespeicherter Schluessel wirkte fuer jeden)', 'backend/src/services/kiSchluessel.js', (t) => t.split("vorschau.darf({ id: uid }, 'ki_eigener_schluessel')").join('vorschau.nix(uid)')],
   ['ki-schluessel.js (App) ohne DpVorschau.frei (v6220)', 'frontend/js/ki-schluessel.js', (t) => t.split("DpVorschau.frei('ki_eigener_schluessel')").join('DpVorschau.x()')],
   ['settings.js ohne DpVorschau.frei(ki_eigener_schluessel) (v6220)', 'frontend/js/settings.js', (t) => t.split("DpVorschau.frei('ki_eigener_schluessel')").join('DpVorschau.x()')],
+  ['startbereich.js ohne DpVorschau.frei(ki_eigener_schluessel) (v6250, Zeile unter Verbindungen)', 'frontend/js/startbereich.js', (t) => t.split("DpVorschau.frei('ki_eigener_schluessel')").join('DpVorschau.x()')],
   ['index.html ohne Grundregel im <head>', 'frontend/index.html', (t) => t.replace(/<style id="dp-vorschau-grund">[^<]*<\/style>/, '')],
   ['neue Datei ruft /gutachterpartner ohne Sperre', 'frontend/js/__neu__.js', () => "Auth.apiCall('/gutachterpartner/status');"],
   ['neue Routendatei nutzt evalionClient ohne Sperre', 'backend/src/routes/__neu__.js', () => "const ev = require('../services/evalionClient'); router.get('/x', f);"]

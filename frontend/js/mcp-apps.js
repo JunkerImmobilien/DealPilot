@@ -270,7 +270,7 @@
         + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN</span>'
         + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
         + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' verbinden</h3>'
-        + '<p>Danach fragst du Claude in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. Claude rechnet mit denselben Rechenkernen wie die App.</p></div>'
+        + '<p>Danach fragst du ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' rechnet mit denselben Rechenkernen wie die App.</p></div>'   /* v6250 · Start › Mit ChatGPT verbinden */
         + '<div class="dpcv-body">'
         + '<div class="dpcv-stand" id="dpcv-stand"><span class="pkt"></span><span>Stand der Verbindung wird geladen …</span></div>'
         + paketHinweis()   /* mcp-frei-1 */

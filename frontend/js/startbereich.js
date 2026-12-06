@@ -20,6 +20,7 @@
      Zweiter Bereich „Verbinden und lernen“ (start-verbinden-1), kleinere Kacheln:
      Videothek                → dealpilot.immo/videothek.html (eigener Tab)
      Mit Claude verbinden     → DpMcpApps.anleitung() (mcp-apps.js), nur mit Vorschau 'mcp' (DpVorschau.frei)
+     Mit ChatGPT verbinden    → DpMcpApps.anleitung('chatgpt'), dasselbe Fenster mit dem ChatGPT-Teil offen (v6250)
      Verbindungen             → Fenster mit dem Stand je Integration (nur lesende GETs der vorhandenen Karten) und dem
                                 Sprung in die vorhandene Einstellungs-Karte über sprung.js (dp_sprung, DpSprung.ausfuehren)
      Hilfe                    → DealPilotHilfe.oeffne() bzw. showHelp()
@@ -87,6 +88,7 @@
     partner: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.7 2.6 2.4 3 5.2"/></svg>',
     video: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
     claude: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
+    chatgpt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     verb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>',
     hilfe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     hoch: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'
@@ -127,7 +129,10 @@
        Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
     var k2 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
       + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
-      + karte2('verb', 'Verbindungen', 'Makler-Hub, ViVi, Telegram, ImmoMetrica und API mit Stand.', 'data-dps="verbindungen"')
+      /* v6250 · Marcel 06.12.2026: „ChatGPT MCP sollte auch unter Start in Verbindung mit ‚Mit Claude verbinden‘ möglich sein.“
+         Eigene Kachel gleich daneben, dieselbe Freigabe (Vorschau 'mcp'), dasselbe Fenster mit dem ChatGPT-Teil offen. */
+      + karte2('chatgpt', 'Mit ChatGPT verbinden', 'Dieselbe Verbindung für ChatGPT im Browser.', 'data-dps="chatgpt" hidden')
+      + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
     return '<div class="dps-in">'
@@ -355,6 +360,8 @@
     + '.dpsv-pille::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}'
     + '.dpsv-pille.ok{background:rgba(63,165,108,.12);color:#2E7D52}'
     + '.dpsv-pille.paket{background:#F6F3EC;color:#8A8276}'
+    + '.dpsv-pille.fehler{background:rgba(184,98,92,.12);color:#A04E48}'   /* v6250 · Statusfarbe Rot, nie tokenisiert */
+    + '.dpsv-pille{text-transform:none;letter-spacing:.02em}'
     + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
     + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
     + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
@@ -366,6 +373,8 @@
     vivi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 13h6M9 17h6"/></svg>',
     telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 7-5"/></svg>',
     immometrica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+    chatgpt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
+    ki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>',
     api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M16 6l3 3"/></svg>'
   };
   function verbZeile(id, titel, satz) {
@@ -395,6 +404,8 @@
       + '<div class="dpsw-body">'
       + '<p class="dpsv-satz">Zugangsdaten trägst du nur in DealPilot ein, sie werden verschlüsselt gespeichert und nirgends angezeigt.</p>'
       + verbZeile('claude', 'Claude', 'DealPilot im Chat mit Claude, am Rechner und auf dem Handy.')
+      + verbZeile('chatgpt', 'ChatGPT', 'Derselbe Connector in ChatGPT im Browser.')   /* v6250 */
+      + verbZeile('ki', 'Eigener KI-Schlüssel', 'Pilot, Co-Pilot und Analysen über dein Konto bei OpenAI.')   /* v6250 · nur mit Vorschau ki_eigener_schluessel */
       + verbZeile('hub', 'Makler-Hub', 'Termine, Aufgaben und Mails, verknüpft mit deinem DealPilot-Konto.')
       + verbZeile('vivi', 'ViVi', 'Objektverwaltung: Objekte, Mieten und Darlehen abgleichen.')
       + verbZeile('telegram', 'Telegram-Bot', 'Fragen und Quick-Checks unterwegs per Nachricht.')
@@ -408,7 +419,7 @@
     function setze(id, stand, text, knopf, ziel) {
       var z = ov.querySelector('[data-v="' + id + '"]'); if (!z) return;
       var p = z.querySelector('[data-pille]'), b = z.querySelector('[data-knopf]');
-      p.className = 'dpsv-pille' + (stand === 'ok' ? ' ok' : stand === 'paket' ? ' paket' : '');
+      p.className = 'dpsv-pille' + (stand === 'ok' ? ' ok' : stand === 'paket' ? ' paket' : stand === 'fehler' ? ' fehler' : '');
       p.textContent = text;
       b.textContent = knopf; b.classList.toggle('leise', stand === 'ok' || stand === 'paket');
       ziele[id] = ziel;
@@ -418,16 +429,45 @@
     var konto = function (feld) { return { art: 'einst', tab: 'account', feld: feld }; };
     var paketZiel = { art: 'einst', tab: 'plan' };
 
-    /* Claude: nur mit Vorschau 'mcp' */
-    var cz = ov.querySelector('[data-v="claude"]');
+    /* Claude und ChatGPT: nur mit Vorschau 'mcp'. v6250 · dieselbe Liste /mcp-zugaenge, getrennt nach Anbieter am
+       gespeicherten Namen (Backend setzt bei ChatGPT „ChatGPT“ davor, mcpZugang.zugangsName, wie anbieterVon in mcp-apps.js).
+       Alexa-Verbindungen zählen weder hier noch dort. */
+    var cz = ov.querySelector('[data-v="claude"]'), gz = ov.querySelector('[data-v="chatgpt"]');
     if (cz) cz.hidden = true;
+    if (gz) gz.hidden = true;
+    function anbieterVon(n) { n = String(n || ''); return /alexa/i.test(n) ? 'alexa' : (/chatgpt|openai/i.test(n) ? 'chatgpt' : 'claude'); }
+    function mcpStand(n) { return [n ? 'ok' : 'offen', n ? (n === 1 ? 'Verbunden' : n + ' Verbindungen') : 'Nicht verbunden', n ? 'Verwalten' : 'Einrichten']; }
     if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) {
       if (!f || !window.DpMcpApps || !cz) return;
-      cz.hidden = false;
+      cz.hidden = false; if (gz) gz.hidden = false;
       abruf('/mcp-zugaenge').then(function (r) {
-        var n = ((r && r.zugaenge) || []).length;
-        setze('claude', n ? 'ok' : 'offen', n ? (n === 1 ? 'Verbunden' : n + ' Verbindungen') : 'Nicht verbunden', n ? 'Verwalten' : 'Einrichten', { art: 'claude' });
-      }).catch(function () { setze('claude', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'claude' }); });
+        var z = (r && r.zugaenge) || [];
+        var nc = z.filter(function (x) { return anbieterVon(x.client_name) === 'claude'; }).length;
+        var ng = z.filter(function (x) { return anbieterVon(x.client_name) === 'chatgpt'; }).length;
+        var a = mcpStand(nc), b = mcpStand(ng);
+        setze('claude', a[0], a[1], a[2], { art: 'claude' });
+        setze('chatgpt', b[0], b[1], b[2], { art: 'chatgpt' });
+      }).catch(function () {
+        setze('claude', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'claude' });
+        setze('chatgpt', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'chatgpt' });
+      });
+    });
+    /* v6250 · Eigener KI-Schlüssel (Einstellungen › KI-Anbieter, js/ki-schluessel.js): nur mit Vorschau
+       ki_eigener_schluessel, sonst bleibt die Zeile weg (die Route antwortet dann ohnehin 403). Gelesen wird nur der
+       Stand, den der Reiter selbst zeigt: Anbieter, Endung ••••1234 und Status, nie der Schlüssel. */
+    var kz = ov.querySelector('[data-v="ki"]');
+    if (kz) kz.hidden = true;
+    var KI_STAND = { ok: ['ok', 'gültig'], ungeprueft: ['offen', 'noch nicht geprüft'], ungueltig: ['fehler', 'abgelehnt'], guthaben: ['fehler', 'kein Guthaben'] };
+    if (window.DpVorschau) DpVorschau.frei('ki_eigener_schluessel').then(function (f) {
+      if (!f || !kz) return;
+      kz.hidden = false;
+      var ziel = { art: 'einst', tab: 'ki_anbieter' };
+      abruf('/ki-schluessel').then(function (r) {
+        var s = r && r.schluessel;
+        if (!s) { setze('ki', 'offen', 'Kein Schlüssel', 'Verwalten', ziel); return; }
+        var st = KI_STAND[s.status] || ['offen', String(s.status || '')];
+        setze('ki', st[0], (s.anbieter === 'openai' || !s.anbieter ? 'OpenAI' : String(s.anbieter)) + ' ' + String(s.endung || '') + ', ' + st[1], 'Verwalten', ziel);
+      }).catch(function () { setze('ki', 'offen', 'Stand nicht lesbar', 'Verwalten', ziel); });
     });
     abruf('/hub/status').then(function (r) {
       var imPaket = !!(r && r.paket && r.paket.makler_hub);
@@ -470,6 +510,7 @@
       if (z.art === 'url') { window.open(z.url, '_blank', 'noopener'); return; }
       zu();
       if (z.art === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (z.art === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       zeigen(false);
       zuEinstellungen(z.tab, z.feld);
     });
@@ -550,6 +591,7 @@
       var w = b.getAttribute('data-dps');
       if (w === 'video') { window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
       if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (w === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       if (w === 'verbindungen') { verbindungen(); return; }
       if (w === 'hilfe') { if (typeof window.showHelp === 'function') window.showHelp(); return; }
       zeigen(false);
@@ -582,7 +624,7 @@
          marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
       try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
       box.innerHTML = html(); verdrahten(box);
-      if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { var c = box.querySelector('[data-dps="claude"]'); if (c && f && window.DpMcpApps) c.hidden = false; });
+      if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { if (!f || !window.DpMcpApps) return; ['claude', 'chatgpt'].forEach(function (k) { var c = box.querySelector('[data-dps="' + k + '"]'); if (c) c.hidden = false; }); });   /* v6250 · ChatGPT dazu */
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -642,5 +684,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'start-verbinden-1', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'v6250', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
