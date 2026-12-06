@@ -357,14 +357,15 @@
       "id": "belwertv_mindestzins",
       "name": "BelWertV-Mindestkapitalisierungszins (Beleihungswert-Check)",
       "gruppe": "finanzierung",
-      "stand": "Wohnen 5,5 % / Gewerbe 6,5 % seit 01.01.2024 (recherchiert 21.10.2026)",
+      "stand": "Wohnen 5,5 % / Gewerbe 6,5 % seit 01.01.2024, unverändert für 2027 (geprüft 06.12.2026)",
       "erwartet": "5.5,6.5",
-      "quelle": "BaFin, Bekanntgabe nach § 12 Abs. 4 BelWertV",
+      "quelle": "BaFin, Bekanntgabe der Mindestkapitalisierungszinssätze nach § 12 Abs. 4 BelWertV (bafin.de › Pfandbriefbanken › Bekanntgabe BelWertV: \"Seit 1.1.2024\" gewerblich 6,5 %, wohnwirtschaftlich 5,5 %, keine neuere Bekanntgabe, abgerufen 06.12.2026); Anpassungsregel § 12 Abs. 4 Satz 2/3 BelWertV (gesetze-im-internet.de/belwertv/__12.html, abgerufen 06.12.2026); Deutsche Bundesbank BBSIS.D.I.ZST.ZI.EUR.S1311.B.A604.R30XX.R.A.A._Z._Z.A am 30.11.2026: 3,76 % -> 3,8 + 3 = 6,8 / + 4 = 7,8, über der Korridor-Obergrenze 5,5 / 6,5",
       "turnus": "jaehrlich nach dem 30.11. (Anpassungsregel)",
-      "faellig_am": "2026-12-05",
+      "faellig_am": "2027-12-05",
       "verfahren": "agent",
       "orte": [ { "datei": "frontend/js/config.js", "bezeichner": "beleihungswert.mindestzins", "muster": "wohnen_pct: ([\\d.]+), gewerbe_pct: ([\\d.]+)," } ],
-      "hinweis": "Pruefer: tools/beleihungswert-pruefen.mjs. rendite_30j daneben mitziehen."
+      "wert_text": "2027: Wohnen 5,5 %, Gewerbe 6,5 % (Korridor-Obergrenze, unverändert seit 01.01.2024); Rendite 30 J. 30.11.2026: 3,76 %",
+      "hinweis": "Pruefer: tools/beleihungswert-pruefen.mjs. rendite_30j daneben mitziehen. Nächste Prüfung nach der Stichtagsrendite 30.11.2027."
     },
     {
       "id": "brw_jahrgang",

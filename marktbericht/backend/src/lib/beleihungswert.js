@@ -19,6 +19,8 @@
 // Mindestsaetze gegen die Bekanntgabe der BaFin (Pfandbriefbanken ->
 // Bekanntgabe BelWertV: seit 01.01.2024 Wohnen 5,5 %, Gewerbe 6,5 %) und
 // eine Fachveroeffentlichung vom 08.12.2025 (unveraendert auch 2026).
+// Nachgeprueft 06.12.2026 fuer 2027: BaFin-Seite unveraendert, Rendite 30 J.
+// am 30.11.2026 3,76 % (Bundesbank) -> weiter Obergrenze 5,5 / 6,5 %.
 
 import { mitInternenVerfahren } from './zwei_verfahren.js';   /* v6120 */
 
