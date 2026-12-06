@@ -289,7 +289,8 @@ const K = c.DpMietpotenzial, E = c.DpErhoehungen, JA = c.DpJahresabgleich, HV = 
     const ff = J5.fuehrungHtml({ jahr: 2025, status: 'geplant' }, sf, false, 'wert', true);
     ok(/data-ja-aktion="freigeben" data-ja-schritt-k="wert"/.test(ff) && !/data-ja-aktion="festschreiben" data-ja-schritt-k="wert"/.test(ff) && /Festgeschrieben am 23\.11\.2026/.test(ff), 'L festgeschriebener Schritt: nur wieder freigeben'); }
   { const ja0 = lies('frontend/js/jahresabgleich.js');
-    ok((ja0.match(/knopf\('mieterhoehung'/g) || []).length === 1 && !/dp-ja-pot-kn">' \+ knopf\('mieterhoehung'/.test(ja0), 'L v4670 „Mieterhöhung vorbereiten“ nur einmal (Liste, nicht mehr in der Kachel Mieterhöhung)');
+    /* v6310 · der Knopf steht weiter nur in der Liste „Schon möglich“, dort aber je Stand (offen, Angaben fehlen) und im alten Rückfall */
+    ok((ja0.match(/knopf\('mieterhoehung'/g) || []).length >= 1 && !/dp-ja-pot-kn">' \+ knopf\('mieterhoehung'/.test(ja0), 'L v4670 „Mieterhöhung vorbereiten“ nur in der Liste (nicht mehr in der Kachel Mieterhöhung)');
     ok(/:has\(#dp-pa-jahr\.active\) \.dp-pa4-seg\{display:none/.test(ja0), 'L v4670 Umschalter Einfach | Detail im Jahresabgleich ausgeblendet'); }
   { let tt = ''; const sl = { miete: 'laufend', wert: 'laufend', haus: 'laufend', steuer: 'laufend', fest: {}, nFest: 0 };
     for (const k of ['miete', 'wert', 'haus', 'steuer']) for (const lauf of [true, false]) for (const weg of [true, false]) { const r = J5.todo(k, { jahr: 2025, status: 'geplant' }, lauf ? sl : s1, lauf, weg); tt += r.t + ' ' + r.tip + '\n'; }

@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-06T16:09:21.924Z",
+ "erzeugt_am": "2026-12-06T16:49:41.049Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "5daac8c2868c782c",
-  "index-html": "2cbd907351dbf713",
+  "storage": "fc2737096500e006",
+  "index-html": "af9ba35a22ef9f55",
   "grest": "81f3fb0a4de3a6cf",
   "config": "4a9b38dfb09c75a0"
  },
@@ -623,6 +623,14 @@
    "mv_befristet_bis",
    "mv_kuendigungsverzicht_bis",
    "mv_abw_jahre",
+   "mv_naechste_anpassung",
+   "mv_erhoehung_wert",
+   "mv_erhoehung_art",
+   "mv_rhythmus_jahre",
+   "mv_stufen_offen",
+   "mv_index_basis",
+   "mv_index_aktuell",
+   "mv_index_aktuell_monat",
    "_besichtigung",
    "_nutzung",
    "_haus_score",
@@ -1875,6 +1883,56 @@
     "id": "mv_abw_jahre",
     "kind": "text",
     "label": "Miete unter Markt, noch (Jahre)"
+   },
+   {
+    "id": "mv_naechste_anpassung",
+    "kind": "text",
+    "label": "Nächste Staffel ab"
+   },
+   {
+    "id": "mv_erhoehung_wert",
+    "kind": "text",
+    "label": "Erhöhung je Staffel"
+   },
+   {
+    "id": "mv_erhoehung_art",
+    "kind": "select",
+    "optionen": [
+     {
+      "wert": "betrag",
+      "text": "Euro je Monat"
+     },
+     {
+      "wert": "prozent",
+      "text": "Prozent"
+     }
+    ],
+    "label": "Erhöhung angegeben als"
+   },
+   {
+    "id": "mv_rhythmus_jahre",
+    "kind": "text",
+    "label": "Abstand der Staffeln (Jahre)"
+   },
+   {
+    "id": "mv_stufen_offen",
+    "kind": "text",
+    "label": "Offene Staffeln (freiwillig)"
+   },
+   {
+    "id": "mv_index_basis",
+    "kind": "text",
+    "label": "VPI bei der letzten Anpassung (2020 = 100)"
+   },
+   {
+    "id": "mv_index_aktuell",
+    "kind": "text",
+    "label": "Aktueller VPI, falls nicht geladen"
+   },
+   {
+    "id": "mv_index_aktuell_monat",
+    "kind": "text",
+    "label": "Monat des aktuellen VPI"
    },
    {
     "id": "nk_vorauszahlung",

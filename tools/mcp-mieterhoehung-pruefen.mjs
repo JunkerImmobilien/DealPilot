@@ -131,6 +131,30 @@ ok(r.wohnungen.length === 1 && r.wohnungen[0].nr === '1', 'einheit: nur diese Wo
 r = await M.mieterhoehung_berechnen(ctx(), { id: 'bbbbbbbb-1111-4111-8111-111111111111' });
 ok(r.ok === false && r.gefunden === false, 'fremdes bzw. unbekanntes Objekt: nichts');
 
+/* v6310 · Stand der nächsten Erhöhung je Vertragsart (Kern erhoehungStand, dieselbe Regel wie der Jahresabgleich), „ohne Erhöhung weiter“ */
+console.log('V  Nächste Erhöhung: § 558, Staffel, Index, ohne Erhöhung weiter (v6310)');
+ok(w3.naechste_erhoehung && w3.naechste_erhoehung.art === 'staffel' && w3.naechste_erhoehung.stand === 'fehlt', 'Staffel ohne Termin: Stand fehlt (' + (w3.naechste_erhoehung && w3.naechste_erhoehung.text) + ')');
+ok(w1.naechste_erhoehung && w1.naechste_erhoehung.art === '558' && w1.naechste_erhoehung.stand === 'offen' && w1.naechste_erhoehung.neue_miete === 483, '§ 558 mit Luft: offen, neue Miete 483 € wie zulässig');
+const MFH2 = 'aaaaaaaa-3333-4333-8333-333333333333', ETW2 = 'aaaaaaaa-4444-4444-8444-444444444444';
+DB[MFH2] = { version: 1, seq_no: '2026-0009', data: Object.assign({}, DB[MFH].data, { _mh_verzicht: { '1': { am: '2026-12-06', bis: '2027-12-06', grund: 'langjähriger Mieter' } },
+  _mfh: JSON.stringify({ einheiten: [
+    { nr: '1', lage: 'EG links', wfl: '60', ist: '420', status: 'vermietet', mv_letzte_erhoehung: '2024-01-01' },
+    { nr: '3', lage: 'OG', wfl: '70', ist: '600', status: 'vermietet', mv_art: 'staffel', mv_naechste_anpassung: '2026-05-01', mv_erhoehung_wert: '20', mv_erhoehung_art: 'betrag', mv_rhythmus_jahre: '1',
+      erhoehungen: [{ id: 'erh-alt', datum: '2025-01-01', art: 'staffel', von: 580, auf: 600 }] }] }) }) };
+DB[ETW2] = { version: 1, seq_no: '2026-0010', data: Object.assign({}, DB[ETW].data, { mv_art: 'index', mv_letzte_erhoehung: '2026-03-01' }) };
+r = await M.mieterhoehung_berechnen(ctx(), { id: MFH2 });
+const v1 = r.wohnungen[0].naechste_erhoehung, v3 = r.wohnungen[1].naechste_erhoehung;
+ok(v1.stand === 'verzichtet' && v1.erledigt === true && v1.ohne_erhoehung_bis === '2027-12-06' && /langjähriger Mieter/.test(v1.text), 'ohne Erhöhung weiter bis 06.12.2027: erledigt, Grund im Text');
+ok(r.ohne_erhoehung_weiter.length === 1 && r.ohne_erhoehung_weiter[0].nr === '1', 'Liste ohne_erhoehung_weiter nennt Wohnung 1');
+ok(v3.art === 'staffel' && v3.stand === 'offen' && v3.neue_miete === 620 && v3.termin === '2026-05-01', 'Staffel fällig seit 01.05.2026: offen, neue Miete 600 + 20 = 620 €');
+ok(r.wohnungen[1].zulaessig.grund === 'vertrag', 'Staffel: § 558 bleibt ausgeschlossen (§ 557a Abs. 2)');
+r = await M.mieterhoehung_berechnen(ctx(), { id: ETW2 });
+const vi = r.wohnungen[0].naechste_erhoehung;
+ok(vi.art === 'index' && vi.stand === 'kommt' && vi.termin === '2027-01-01' && vi.neue_miete === null && r.wohnungen[0].zulaessig.grund === 'vertrag',
+  'Index, letzte Anpassung 03/2026: Erklärung frühestens 01/2027 (§ 557b), Höhe nicht erfunden, § 558 ausgeschlossen');
+ok(texte([v1, v3, vi]).every((t) => !STRICH.test(t)), 'Texte der nächsten Erhöhung ohne „–“ und „;“');
+delete DB[MFH2]; delete DB[ETW2];
+
 console.log('E  Eintragen');
 let e = (await W.aufrufen(z, 'mieterhoehung_eintragen', { id: ETW, auf: 700 }, BASIS)).ergebnis;
 ok(e.nicht_ausgefuehrt && !e.naechster_aufruf && /höchstens 682,5 €/.test(e.hinweis) && !SCHREIB.length, 'über der zulässigen Miete: abgewiesen, kein Token, nichts geschrieben');

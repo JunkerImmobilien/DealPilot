@@ -179,6 +179,8 @@ var FIELDS = [
      beim Speichern lautlos. */
   'mv_art','mv_beginn','mv_letzte_erhoehung','mv_letzte_erhoehung_betrag',   /* v2545 */
   'mv_befristet_bis','mv_kuendigungsverzicht_bis','mv_abw_jahre',   /* v2660 · E2 · Restlaufzeit der Mietabweichung am Einzelobjekt */
+  'mv_naechste_anpassung','mv_erhoehung_wert','mv_erhoehung_art','mv_rhythmus_jahre','mv_stufen_offen',   /* v6310 · Staffel am Einzelobjekt (dieselben Namen wie je Wohnung) */
+  'mv_index_basis','mv_index_aktuell','mv_index_aktuell_monat',   /* v6310 · Indexmiete: VPI der letzten Anpassung, aktueller VPI ohne amtliche Reihe */
   '_besichtigung',   /* v5020 · Checkliste der Besichtigung (js/besichtigung.js): Haken und Notizen, JSON */
   '_nutzung',        /* v5120ii6 · Demo Eigennutzer ('eigen'). v5150qq6: Modus ausgebaut, Feld bleibt nur, damit gespeicherte Werte beim Speichern nicht still verloren gehen */
   '_haus_score',     /* v5270f4 · Haus-Score selbst genutzter Objekte (eigennutzer-app.js schreibt ihn), Karte und Sortierung nach Score */
@@ -737,6 +739,7 @@ function loadData(d) {
        Daten, Befristung und Kuendigungsverzicht von A und schrieb sie beim Speichern mit */
     'mv_art', 'mv_beginn', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag',
     'mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre',
+    'mv_naechste_anpassung', 'mv_erhoehung_wert', 'mv_erhoehung_art', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_index_basis', 'mv_index_aktuell', 'mv_index_aktuell_monat',   /* v6310 */
     '_besichtigung',   /* v5020: sonst erbt Objekt B die Haken und Notizen der Besichtigung von A */
     '_nutzung',        /* v5120ii6: sonst erbt Objekt B die Nutzung von A */
     '_haus_score',     /* v5270f4: sonst erbt Objekt B den Haus-Score von A */

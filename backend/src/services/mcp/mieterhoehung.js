@@ -153,7 +153,25 @@ function leiter(K, e, o) {
       x.ziel = Object.assign({ monat: monat, plus_monat: r2(monat - (leer ? 0 : ist)), gilt: leer ? 'ab der Neuvermietung' : 'bei Mieterwechsel, bis dahin gilt die zulässige Miete' }, ziel);
     }
   }
+  /* v6310 · Stand der nächsten Erhöhung je Vertragsart aus dem Kern (erhoehungStand), dieselbe Regel wie der Jahresabgleich der App:
+     § 558 offen bei Luft, Staffel mit Termin und Betrag, Index mit Termin nach § 557b (die Höhe aus dem VPI rechnet nur die App),
+     „ohne Erhöhung weiter“ (_mh_verzicht) bis zum gewählten Datum erledigt. */
+  if (!leer && Km.erhoehungStand && e.vertrag) {
+    const v = e.vertrag, zl = x.zulaessig || {};
+    const st = Km.erhoehungStand({ mv_art: e.mv_art || '', heute: o.heute, ist: ist, liste: v.liste || [], verzicht: v.verzicht || null, letzte: v.letzte || null,
+      staffel: v.staffel || null, index: null, s558: { luft: zl.plus_monat > 0.01 && zl.grund !== 'vertrag', auf: zl.monat, wirksam_ab: zl.wirksam_ab || null } });
+    x.naechste_erhoehung = { art: st.art, stand: st.stand, erledigt: st.erledigt, termin: st.termin, neue_miete: st.auf, fehlt: st.fehlt.length ? st.fehlt : undefined,
+      norm: st.norm, text: ohneStrich(st.text), ohne_erhoehung_bis: st.stand === 'verzichtet' ? st.termin : undefined };
+  }
   return x;
+}
+/** v6310 · Eingaben für erhoehungStand aus einer Wohnung bzw. dem Objekt (gleiche Feldnamen) */
+function _vertrag(q, liste, verzicht, heute) {
+  const L = (Array.isArray(liste) ? liste : []).filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(String(x.datum || ''))).sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0));
+  const l = L.filter((x) => x.datum <= heute && (!x.art || x.art === '558' || x.art === 'index' || x.art === 'staffel')).pop();
+  const iso = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : null);
+  return { liste: L, verzicht: verzicht && iso(verzicht.bis) ? verzicht : null, letzte: l ? l.datum : (iso(q.mv_letzte_erhoehung) || iso(q.mv_beginn)),
+    staffel: { naechste: iso(q.mv_naechste_anpassung), wert: q.mv_erhoehung_wert, art: q.mv_erhoehung_art, rhythmus: q.mv_rhythmus_jahre, offen: q.mv_stufen_offen } };
 }
 
 /** Gespeicherter Stand der App (_potenzial.zusammenfassung), nur zum Vergleich */
@@ -172,6 +190,7 @@ async function rechnen(ctx, id, nurNr) {
   const cache = {};
   const liste = _einheiten(d);
   const zeilen = [];
+  const verz = d._mh_verzicht && typeof d._mh_verzicht === 'object' ? d._mh_verzicht : {};   /* v6310 */
   const basisOrt = async (wfl) => { const v = await _vglJe(ctx, d, wfl, cache); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };
   if (liste.length) {
     for (let i = 0; i < liste.length; i++) {
@@ -179,14 +198,16 @@ async function rechnen(ctx, id, nurNr) {
       if (nurNr && String(nr) !== String(nurNr)) continue;
       const b = await basisOrt(zahl(e.wfl));
       zeilen.push(Object.assign(leiter(K, { nr: nr, lage: e.lage || null, art: e.art, wfl: e.wfl, ist: e.ist, status: e.status, mv_art: e.mv_art, letzte: e.mv_letzte_erhoehung,
-        letzte_betrag: e.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(e.vgl_qm), ziel_qm: e.ziel_qm, ausnahme: e.bremse_ausnahme },
+        letzte_betrag: e.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(e.vgl_qm), ziel_qm: e.ziel_qm, ausnahme: e.bremse_ausnahme,
+        vertrag: _vertrag(e, e.erhoehungen, verz[String(nr)], heute) },
         { vgl: b.v, ort: b.ort, heute: heute, baujahr: d.baujahr, faktorOhne: faktorOhne }), { index: i }));
     }
   } else {
     const ist = zahl(d.nkm);
     const b = await basisOrt(zahl(d.wfl));
     zeilen.push(Object.assign(leiter(K, { nr: null, art: 'wohnen', wfl: d.wfl, ist: ist, status: ist > 0 ? 'vermietet' : 'leer', mv_art: d.mv_art, letzte: d.mv_letzte_erhoehung,
-      letzte_betrag: d.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(d.zb_vgl_qm), ziel_qm: d.zb_ziel_qm, ausnahme: d.zb_bremse_ausnahme },
+      letzte_betrag: d.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(d.zb_vgl_qm), ziel_qm: d.zb_ziel_qm, ausnahme: d.zb_bremse_ausnahme,
+      vertrag: _vertrag(d, d._erhoehungen, verz[''], heute) },
       { vgl: b.v, ort: b.ort, heute: heute, baujahr: d.baujahr, faktorOhne: faktorOhne }), { index: null }));
   }
   const s = (f) => r2(zeilen.reduce((a, z) => a + (f(z) || 0), 0));
@@ -212,6 +233,7 @@ async function mieterhoehung_berechnen(ctx, a) {
   const spaeter = r.zeilen.filter((z) => z.zulaessig && z.zulaessig.plus_monat > 0.01 && !z.zulaessig.verlangbar_sofort);
   return { ok: true, art: 'mietleiter', id: r.o.id, objektnummer: r.o.objektnummer || undefined, adresse: _adresse(d), objektart: d.objart || null, baujahr: zahl(d.baujahr) || null,
     stand: r.heute, wohnungen: r.zeilen, summe: r.summe,
+    ohne_erhoehung_weiter: r.zeilen.filter((z) => z.naechste_erhoehung && z.naechste_erhoehung.stand === 'verzichtet').map((z) => ({ nr: z.nr, bis: z.naechste_erhoehung.termin })),   /* v6310 */
     jetzt_verlangbar: sofort.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, wirksam_ab: z.zulaessig.wirksam_ab })),
     spaeter_verlangbar: spaeter.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, verlangbar_ab: z.zulaessig.verlangbar_ab })),
     app_stand: app || undefined,

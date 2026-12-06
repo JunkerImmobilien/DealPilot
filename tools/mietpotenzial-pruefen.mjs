@@ -1040,5 +1040,60 @@ async function bremseLauf(feld, mfh) {
     /DpMieteMax\.alle\(\)/.test(md) && !/vgl \* fo/.test(md) && /M\.einheit\(/.test(vmh) && /DpMieteMax\.alle\(\)/.test(kim) && /DpMieteMax\.wieHtml\(\)/.test(kim) && /js\/miete-max\.js\?v=/.test(ix) && ix.indexOf('js/miete-max.js') < ix.indexOf('js/miete-demo.js'));
 }
 
-console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060): ' + (n - fehler) + ' von ' + n + ' ok');
+/* ── V · v6310 · Stand der nächsten Erhöhung je Vertragsart, „ohne Mieterhöhung weiter“, Felder im App-Standard ─────────────
+   Marcel 06.12.2026: „… ohne Mieterhöhung weitermacht. Dann wird es grün. Geht das auch für Index- und Staffelmieten?“ */
+{
+  const H6 = '2026-12-06', ES = (o) => K.erhoehungStand(Object.assign({ heute: H6 }, o));
+  let e = ES({ mv_art: '', s558: { luft: true, auf: 700, wirksam_ab: '2027-03' } });
+  gleich('V1 § 558 mit Luft: offen, Termin, neue Miete', [e.art, e.stand, e.erledigt, e.termin, e.auf], ['558', 'offen', false, '2027-03-01', 700]);
+  e = ES({ mv_art: '', s558: { luft: true, auf: 700 }, verzicht: { am: H6, bis: '2027-12-06', grund: 'Mieter; langjährig' } });
+  gleich('V2 ohne Erhöhung weiter: erledigt bis zum Datum, Grund ohne „;“', [e.stand, e.erledigt, e.termin, /;/.test(e.text)], ['verzichtet', true, '2027-12-06', false]);
+  e = ES({ mv_art: '', s558: { luft: true, auf: 700 }, verzicht: { am: '2025-12-01', bis: '2026-12-01' } });
+  gleich('V3 Entscheidung abgelaufen: der Punkt erscheint wieder (offen)', e.stand, 'offen');
+  e = ES({ mv_art: '', s558: { luft: true, auf: 700 }, liste: [{ datum: '2027-02-01', art: '558', auf: 690 }] });
+  gleich('V4 künftige Erhöhung eingetragen: erledigt (eingetragen)', [e.stand, e.erledigt, e.auf], ['eingetragen', true, 690]);
+  e = ES({ mv_art: '', s558: { luft: false }, liste: [{ datum: '2026-04-01', art: '558', auf: 690 }] });
+  gleich('V5 Erhöhung im Jahr umgesetzt, keine Luft mehr: erledigt', [e.stand, e.erledigt], ['umgesetzt', true]);
+  e = ES({ mv_art: '', s558: { luft: false } });
+  gleich('V6 nichts offen, nichts umgesetzt: nicht grün (wie bisher „läuft“)', [e.stand, e.erledigt], ['nichts', false]);
+  e = ES({ mv_art: 'staffel', ist: 800, staffel: { naechste: '2026-05-01', wert: '20', art: 'betrag', rhythmus: '1' } });
+  gleich('V7 Staffel fällig: offen, 800 + 20 = 820 €', [e.art, e.stand, e.auf, e.termin], ['staffel', 'offen', 820, '2026-05-01']);
+  e = ES({ mv_art: 'staffel', ist: 800, staffel: { naechste: '2027-05-01', wert: '2,5', art: 'prozent' }, liste: [{ datum: '2026-05-01', art: 'staffel', auf: 800 }] });
+  gleich('V8 Staffel im Jahr umgesetzt, nächste 2027: erledigt, 800 × 1,025 = 820 €', [e.stand, e.erledigt, e.auf], ['umgesetzt', true, 820]);
+  e = ES({ mv_art: 'staffel', ist: 800, staffel: { naechste: '2027-05-01', wert: '20', art: '' } });
+  gleich('V9 Staffel ohne Einheit: keine erfundene Miete, fehlt genannt', [e.stand, e.auf, e.fehlt.length], ['kommt', null, 1]);
+  e = ES({ mv_art: 'staffel', ist: 800, staffel: {} });
+  gleich('V10 Staffel ohne Termin: fehlt', [e.stand, e.fehlt[0]], ['fehlt', 'Termin der nächsten Staffel']);
+  e = ES({ mv_art: 'index', letzte: '2025-11-01' });
+  gleich('V11 Index ohne VPI-Ergebnis, letzte Anpassung 11/2025: offen ab sofort, wirksam 02/2027, Höhe offen', [e.stand, e.termin, e.wirksam_ab, e.auf], ['offen', '2026-12-01', '2027-02', null]);
+  e = ES({ mv_art: 'index', letzte: '2026-06-01' });
+  gleich('V12 Index, letzte Anpassung 06/2026: Erklärung frühestens 04/2027 (§ 557b Abs. 2 und 3)', [e.stand, e.termin, e.wirksam_ab], ['kommt', '2027-04-01', '2027-06']);
+  e = ES({ mv_art: 'index', letzte: '2025-06-01', index: { ok: true, naechste: { erklaerung: '2026-12', wirksam: '2027-02', miete_neu: 712.4, plus_monat: 12.4 } } });
+  gleich('V13 Index mit VPI-Ergebnis: neue Miete aus DpIndexmiete', [e.stand, e.auf], ['offen', 712.4]);
+  e = ES({ mv_art: 'index', letzte: '2025-06-01', index: { ok: true, naechste: { erklaerung: '2026-12', wirksam: '2027-02', miete_neu: 700, plus_monat: 0 } } });
+  gleich('V14 Index ohne Anstieg: nicht offen', e.stand, 'nichts');
+  e = ES({ mv_art: 'index', letzte: '2025-11-01', s558: { luft: true, auf: 900 } });
+  gleich('V15 Index: § 558-Luft zählt nie (§ 557b Abs. 2 Satz 3)', [e.art, e.auf], ['index', null]);
+  gleich('V16 Gewerbe: kein Schritt', ES({ mv_art: 'gewerbe' }).stand, 'nichts');
+  gleich('V17 Vorschlag „ohne Erhöhung bis“: Staffel die nächste, sonst in einem Jahr', [K.verzichtVorschlag({ mv_art: 'staffel', heute: H6, staffel: { naechste: '2026-05-01', rhythmus: 1 } }), K.verzichtVorschlag({ mv_art: 'staffel', heute: H6, staffel: { naechste: '2027-03-01', rhythmus: 2 } }), K.verzichtVorschlag({ heute: H6 })], ['2027-05-01', '2029-03-01', '2027-12-06']);
+  wahr('V18 alle Texte ohne „–“ und „;“', [ES({ mv_art: 'staffel', ist: 800, staffel: { naechste: '2026-05-01', wert: '20', art: 'betrag' } }), ES({ mv_art: 'index', letzte: '2025-11-01' }), ES({ mv_art: '', s558: { luft: true, auf: 700 } }), ES({ mv_art: 'staffel', staffel: {} })].every((x) => !/[–—;]/.test(x.text)));
+  /* mieterhoehungen.js (echt im vm): Prüfung der Entscheidung, Staffel-Termin, Felder im App-Standard */
+  const cM = fenster(); lade(cM, JS('mieterhoehungen.js'));
+  const E6 = cM.DpErhoehungen;
+  gleich('V19 Entscheidung: Datum Pflicht, nach heute, höchstens 5 Jahre', [!!E6.verzichtAus({}, H6).fehler, !!E6.verzichtAus({ bis: H6 }, H6).fehler, !!E6.verzichtAus({ bis: '2032-12-07' }, H6).fehler, E6.verzichtAus({ bis: '2027-12-06', grund: ' x ' }, H6).verzicht.bis], [true, true, true, '2027-12-06']);
+  gleich('V20 Staffel eingetragen: nächster Termin rückt um den Rhythmus, offene Staffeln zählen herunter', E6.staffelWeiter({ mv_art: 'staffel', mv_naechste_anpassung: '2026-05-01', mv_rhythmus_jahre: '1', mv_stufen_offen: '3' }, { art: 'staffel', datum: '2026-05-01' }), { mv_naechste_anpassung: '2027-05-01', mv_stufen_offen: '2' });
+  gleich('V21 letzte Staffel eingetragen: kein weiterer Termin', E6.staffelWeiter({ mv_art: 'staffel', mv_naechste_anpassung: '2026-05-01', mv_rhythmus_jahre: '1', mv_stufen_offen: '1' }, { art: 'staffel', datum: '2026-05-01' }), { mv_naechste_anpassung: '', mv_stufen_offen: '0' });
+  const fh = E6.felderHtml({ art: 'index', von: 650 }, { miete_zuletzt: 650 });
+  wahr('V22 Felder im App-Standard: .f/.iw, type="text" mit €-Präfix, kein eigener Feldstil, keine harte Grauzahl', /class="f dp-erh-breit"><label>Art<\/label><div class="iw"><select/.test(fh) && (fh.match(/type="text" inputmode="decimal" class="trl"/g) || []).length === 2
+    && /<option value="index" selected>/.test(fh) && !/\.dp-erh-f input/.test(fs.readFileSync(JS('mieterhoehungen.js'), 'utf8')) && !/#6B645A/i.test(fs.readFileSync(JS('mieterhoehungen.js'), 'utf8')));
+  const vh = E6.verzichtHtml('2027-12-06');
+  wahr('V23 „Ohne Mieterhöhung weiter“: Datum vorbelegt, Grund freiwillig, Knopf', /data-erh-verz="bis" value="2027-12-06"/.test(vh) && /data-erh-verz="grund"/.test(vh) && /data-erh-verzicht="1">Ohne Mieterhöhung weiter</.test(vh) && !/[–;]/.test(vh.replace(/<[^>]+>/g, '')));
+  const ja = fs.readFileSync(JS('jahresabgleich.js'), 'utf8');
+  wahr('V24 Jahresabgleich: Stand aus dem Kern (erhoehungStand), grün im laufenden Jahr, Knopf „Ohne Erhöhung weiter“ und „Rückgängig“',
+    /K\.erhoehungStand\(/.test(ja) && /if \(mz && mz\.gruen\) s\.miete = 'ok'/.test(ja) && /knopf\('mh-verzicht', 'Ohne Erhöhung weiter'/.test(ja) && /knopf\('mh-verzicht-weg', 'Rückgängig'/.test(ja) && /a === 'mh-verzicht'/.test(ja));
+  const mc = fs.readFileSync(path.join(WURZEL, 'backend/src/services/mcp/mieterhoehung.js'), 'utf8');
+  wahr('V25 Connector rechnet mit derselben Regel (Km.erhoehungStand, _mh_verzicht)', /Km\.erhoehungStand\(/.test(mc) && /_mh_verzicht/.test(mc));
+}
+
+console.log('mietpotenzial-pruefen (v3075, v3244, v3246, v3250, v3255, v3266, v3286, v3312, v4060, v6310): ' + (n - fehler) + ' von ' + n + ' ok');
 process.exit(fehler ? 1 : 0);

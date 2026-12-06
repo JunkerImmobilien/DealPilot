@@ -2085,6 +2085,31 @@ label.dp-required.qc-required::after {
         <!-- v2545 · Hoehe der letzten Erhoehung: die Kappungsgrenze gilt auf die Miete drei Jahre vorher (§ 558 Abs. 3 BGB) -->
         <div class="f"><label title="Um wie viel Euro im Monat die Miete bei der letzten Erhöhung gestiegen ist (bei mehreren in den letzten drei Jahren: die Summe, ohne Modernisierungsumlage und Betriebskosten). Die Kappungsgrenze gilt auf die Miete vor drei Jahren. Ohne diese Angabe rechnet DealPilot den Spielraum zu groß.">Letzte Erhöhung um</label>
           <div class="iw"><span class="pfx">€</span><input id="mv_letzte_erhoehung_betrag" type="text" inputmode="decimal" placeholder="€/Monat" class="trl"></div></div>
+        <!-- v6310 · Marcel 06.12.2026: „Geht das auch für Index- und Staffelmieten? Eigentlich wird das auch getrackt? Wenn nicht,
+             umsetzen.“ Am Einzelobjekt gab es nur die Vertragsart, die Wohnung im MFH kannte Termin und Höhe schon (mfh-einheiten.js).
+             Dieselben Namen wie dort. Sichtbar nur bei Staffel bzw. Index (mietvertrag-objekt.js vertragZusatz). -->
+        <div id="mv-staffel-box" class="g2" style="display:none">
+          <div class="f"><label for="mv_naechste_anpassung">Nächste Staffel ab</label>
+            <div class="iw"><input id="mv_naechste_anpassung" type="date"></div></div>
+          <div class="f"><label for="mv_erhoehung_wert">Erhöhung je Staffel</label>
+            <div class="iw"><input id="mv_erhoehung_wert" type="text" inputmode="decimal" placeholder="z. B. 20 oder 2,5" class="tr"><span class="sfx" id="mv-erh-wert-sfx">€</span></div></div>
+          <div class="f"><label for="mv_erhoehung_art">Erhöhung angegeben als</label>
+            <div class="iw"><select id="mv_erhoehung_art"><option value="">bitte wählen</option><option value="betrag">Euro je Monat</option><option value="prozent">Prozent</option></select></div></div>
+          <div class="f"><label for="mv_rhythmus_jahre">Abstand der Staffeln (Jahre)</label>
+            <div class="iw"><input id="mv_rhythmus_jahre" type="text" inputmode="decimal" placeholder="1" class="tr"></div></div>
+          <div class="f"><label for="mv_stufen_offen">Offene Staffeln (freiwillig)</label>
+            <div class="iw"><input id="mv_stufen_offen" type="text" inputmode="numeric" placeholder="ohne Angabe unbegrenzt" class="tr"></div></div>
+          <p class="hint f s2" style="font-style:normal">Die Staffel gilt laut Vertrag ohne Erklärung (§ 557a BGB). Im Jahresabgleich steht sie zum Termin als offener Schritt, bis du sie einträgst oder bewusst ohne Erhöhung weitermachst.</p>
+        </div>
+        <div id="mv-index-box" class="g2" style="display:none">
+          <div class="f"><label for="mv_index_basis" title="Der Verbraucherpreisindex (2020 = 100) im Monat der letzten Anpassung, sonst des Mietbeginns. Ohne Angabe nimmt DealPilot den Wert aus der amtlichen Reihe.">VPI bei der letzten Anpassung (2020 = 100)</label>
+            <div class="iw"><input id="mv_index_basis" type="text" inputmode="decimal" placeholder="aus der amtlichen Reihe" class="tr"></div></div>
+          <div class="f"><label for="mv_index_aktuell" title="Nur nötig, wenn DealPilot den aktuellen Verbraucherpreisindex nicht laden kann. Wert und Monat aus der Veröffentlichung des Statistischen Bundesamts.">Aktueller VPI, falls nicht geladen</label>
+            <div class="iw"><input id="mv_index_aktuell" type="text" inputmode="decimal" placeholder="nur ohne amtliche Reihe" class="tr"></div></div>
+          <div class="f"><label for="mv_index_aktuell_monat">Monat des aktuellen VPI</label>
+            <div class="iw"><input id="mv_index_aktuell_monat" type="text" inputmode="numeric" placeholder="MM/JJJJ"></div></div>
+          <p class="hint f s2" id="mv-index-hinweis" style="font-style:normal">Indexmiete: Erklärung in Textform frühestens ein Jahr nach der letzten Anpassung, die neue Miete gilt ab dem übernächsten Monat (§ 557b BGB). Eine Erhöhung nach § 558 BGB ist ausgeschlossen.</p>
+        </div>
         <details class="mv-weitere"><summary>Weitere Angaben: Befristung, Kündigungsverzicht, Miete unter Markt</summary><!-- v4060 · Marcel 23.11.2026: selten gebraucht, deshalb eingeklappt; rechnen nur im Ertragswert des Marktberichts (besonderes objektspezifisches Merkmal) --><!-- v2660 · E2 · Restlaufzeit einer Mietabweichung am Einzelobjekt (ETW, EFH ohne Wohnungsliste) - dieselben Namen wie je Wohnung im MFH -->
         <div class="f"><label>Befristet bis <button type="button" class="dp-tip" data-tip-id="tab3.mv_befristet" tabindex="-1" aria-label="Hilfe zu Befristet bis"></button></label>
           <div class="iw"><input id="mv_befristet_bis" type="date"></div></div>
@@ -4195,7 +4220,7 @@ label.dp-required.qc-required::after {
 <script src="js/ui.js?v=v6100"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v5890"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v6310"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4243,7 +4268,7 @@ label.dp-required.qc-required::after {
 <script src="js/immokalk-import.js?v=v5170w1"></script>
 <script src="js/import-export-modal.js?v=v4810m"></script>
 <script src="js/quick-check.js?v=v6100"></script>
-<script src="js/qc-bridge.js?v=ft-1205"></script>
+<script src="js/qc-bridge.js?v=v6310"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
@@ -4257,7 +4282,7 @@ label.dp-required.qc-required::after {
 <script src="js/objekt-bloecke.js?v=v3034"></script><!-- v3034 -->
 <script src="js/feld-hilfe.js?v=pilot-eins-1a"></script>
 <script src="js/bgf-herleitung.js?v=v4810"></script>
-<script src="js/mfh-einheiten.js?v=v6210"></script>
+<script src="js/mfh-einheiten.js?v=v6310"></script>
 <script src="js/mfh-felder.js?v=v4810"></script><!-- v3003 · Objekt mit Einheiten: Erklaerkasten, Felder aus den Einheiten, Zustand des Gebaeudes -->
 <script src="js/nk-vorauszahlung.js?v=v5450d3"></script><!-- v3950 · Nebenkosten-Vorauszahlung: Vorschlag aus den umlagefaehigen Kosten je Einheit nach Wohnflaeche -->
 <script src="js/vivi-felder.js?v=v5800"></script><!-- v3950/v3951 · ViVi: verknuepfte Felder ausgegraut, Hinweis, lokal ueberschreiben -->
@@ -4267,11 +4292,11 @@ label.dp-required.qc-required::after {
 <script src="js/wertangabe.js?v=v3003b"></script><!-- v3003a · eine Wertangabe: Marktwert/Verkehrswert + Herkunft statt Bankbewertung -->
 <script src="js/indexreihen.js?v=v3026"></script><!-- v3026 · VPI/Nettokaltmieten aus dem Server-Cache -->
 <script src="js/indexmiete.js?v=v4810"></script><!-- v3026 · Indexmiete § 557b BGB -->
-<script src="js/mietpotenzial-kern.js?v=v6210"></script><!-- v3075 · Kappung, Bremse, Termine, Soll-Miete: der reine Kern, vor potenzial.js -->
+<script src="js/mietpotenzial-kern.js?v=v6310"></script><!-- v3075 · Kappung, Bremse, Termine, Soll-Miete: der reine Kern, vor potenzial.js -->
 <script src="js/miete-regel.js?v=v5170m1"></script><!-- v3845 · Neuvermietung ohne Mietpreisbremse 110/115/120 % (Einstellung, Vorgabe 120 %) -->
-<script src="js/potenzial.js?v=v6210a"></script><script src="js/miete-tabelle.js?v=v5660"></script><script src="js/miete-max.js?v=v5740"></script><script src="js/miete-demo.js?v=v6060"></script><!-- v4060 · miete-max.js: die maximale Miete an EINER Stelle (DpMieteMax), alle Anzeigen lesen nur daraus --><!-- v3870 · Demo Reiter Miete neu, nur Staging -->
-<script src="js/mietvertrag-objekt.js?v=v4810"></script>
-<script src="js/mieterhoehungen.js?v=mh-fuehrung-1a"></script><!-- v3362 · Mieterhöhungen als Liste (_erhoehungen, je Wohnung e.erhoehungen) -->
+<script src="js/potenzial.js?v=v6310"></script><script src="js/miete-tabelle.js?v=v5660"></script><script src="js/miete-max.js?v=v5740"></script><script src="js/miete-demo.js?v=v6060"></script><!-- v4060 · miete-max.js: die maximale Miete an EINER Stelle (DpMieteMax), alle Anzeigen lesen nur daraus --><!-- v3870 · Demo Reiter Miete neu, nur Staging -->
+<script src="js/mietvertrag-objekt.js?v=v6310"></script>
+<script src="js/mieterhoehungen.js?v=v6310"></script><!-- v3362 · Mieterhöhungen als Liste (_erhoehungen, je Wohnung e.erhoehungen) -->
 <script src="js/hell-varianten.js?v=v1653e"></script>
 <script src="js/hybrid-aktionen.js?v=v3253"></script>
 <script src="js/adress-autocomplete.js?v=v1271"></script><!-- v1270: PLZ->Ort, Strassenliste -->
@@ -4330,7 +4355,7 @@ label.dp-required.qc-required::after {
 <script src="js/jahresstaende.js?v=v5280p1"></script><!-- v2989 · Jahresstaende, Rechenstand, Zielerreichung im Bestand -->
 <script src="js/jahresbuch.js?v=v4940"></script><!-- v3363 · Jahr für Jahr: Plan gegen Ist im Bestand (_jahre) -->
 <script src="js/jahresbuch-grafik.js?v=v4090b"></script><!-- v3364 · Verlaufsgrafik Plan gegen Ist · v3430 Engine für Jahresabgleich und Haus -->
-<script src="js/jahresabgleich.js?v=v6210"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
+<script src="js/jahresabgleich.js?v=v6310"></script><script src="js/jahresabschluss.js?v=v5920a"></script><!-- v4100 · Assistent Jahresabschluss (ein Fenster, fünf Schritte) --><!-- v3420 · Jahresabgleich im Bestand: erster Unterreiter der Pilot-Analyse (Miete, Steuer, Wert, Haus) · v3430 Demo Fassung 2 -->
 <script src="js/wert-zielbild.js?v=v5850"></script><!-- v2840 · Tab Bewertung: Segment „Wert &amp; Zielbild"; Pilot-Analyse: Einfach | Genau -->
 <script src="js/dealpilot-mb.js?v=v5470d4"></script>
 <script src="js/mb-abgleich.js?v=v5270f4"></script><!-- v3002 · Abgleich mit dem Marktbericht in den Reitern Objekt und Miete -->
