@@ -127,6 +127,8 @@ function _anleitung(k, z) {
     if (postfach.eintrag(k.hub)) s.push('das Postfach (neueste Mails, mit Ansicht) über das Werkzeug postfach');
     if (k.hub.makler === true) s.push('die Linie Makler (Vorgänge, Interessenten, Bewertungen, Unterschriften über Dropbox Sign, mit Ansichten) über hub_vorgaenge, hub_vorgang und hub_unterschrift_status. '
       + 'Schreibende Makler-Werkzeuge legen nur ein Vorhaben an: Vorhaben zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden, ohne zweite Rückfrage');
+    else if ((k.hub.tools || []).some((w) => w && w.name === 'unterschrift_anfordern')) s.push('Unterschriften für beliebige Dokumente über Dropbox Sign (hub_unterschrift_anfordern, Stand mit Ansicht über hub_unterschrift_status). '
+      + 'hub_unterschrift_anfordern legt nur ein Vorhaben an: zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden');
   }
   let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
   if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen ab dem Paket ' + rechte.PAKET_AB + ' dazu, auch mit Pro und Partner (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
@@ -289,7 +291,7 @@ async function _hubPruefen(z, nameOhne) {
   if (hub.einstellungen().minPlan) { try { plan = await _planLeser(z.user_id); } catch (e) { plan = null; } }
   if (!(await hub.planErlaubt(z.user_id, z.role, async () => plan))) return { abgewiesen: 'Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.', grund: 'plan' };
   /* v6360 · Makler-Werkzeuge nur mit Linie Makler, bei jedem Aufruf neu und vor jedem Kontakt mit dem Hub (der Hub listet einige auch ohne Linie) */
-  if (makler.istMakler(nameOhne) && !(await makler.linieAktiv(z.user_id, plan))) return { abgewiesen: makler.TEXT.linie, grund: 'linie' };
+  if (makler.brauchtLinie(nameOhne) && !(await makler.linieAktiv(z.user_id, plan))) return { abgewiesen: makler.TEXT.linie, grund: 'linie' };   /* v6360b · Unterschrift für alle Linien */
   const x = await hub.werkzeug(z.user_id, nameOhne);
   if (x.stand.stand === 'nicht_verknuepft') return { abgewiesen: 'Dein DealPilot-Konto ist mit keinem Hub verknüpft. Verbinde ihn dort mit „Mit DealPilot anmelden“ (Inhaberkonto).', grund: 'nicht_verknuepft' };
   if (x.stand.stand !== 'ok') return { abgewiesen: 'Der Hub antwortet gerade nicht. Die DealPilot-Werkzeuge gehen weiter.', grund: 'fehler' };

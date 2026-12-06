@@ -86,3 +86,17 @@ Bilder (eigener Headless-Chrome, eigenes Profil, gestellte Daten): `Dateien/MCP/
 
 `unterschrift_anfordern`, `unterschrift_status` und `vorhaben_bestaetigen` sollten im Hub selbst hinter `LI.hat('makler')` stehen
 (heute `assistent.js` Z. 616 bis 618). DealPilot filtert sie bereits, für den Telegram- bzw. Sprachweg des Hubs gilt das nicht.
+
+## 7 · Nachtrag v6360b · Unterschrift für alle Linien
+
+Marcels Vorgabe nach Abstimmung mit dem Hub: Die Unterschrift gilt für ALLE Linien, denn Privat und Investor brauchen ebenso
+unterschriebene Dokumente (Kaufangebote, Amtspapiere). Deshalb:
+
+- `hub_unterschrift_anfordern`, `hub_unterschrift_status` und `hub_vorhaben_bestaetigen` erscheinen für jedes Konto mit Hub,
+  ohne Prüfung der Linie Makler (`makler.LINIENFREI`, `makler.brauchtLinie()`). Einmal-Token, Tor und destructiveHint bleiben.
+- Die übrigen 11 Makler-Werkzeuge bleiben hinter der Linie Makler (Liste und jeder Aufruf). Der Hub liefert sie ohne Linie ohnehin
+  nicht, auch nicht für Telegram und Sprache. Abschnitt 6 (Bitte an den Hub) ist damit hinfällig.
+- Die Matrix-Ansicht der Unterschrift läuft auch ohne Linie (ohne Absprung in die Vorgänge, weil `hub_vorgang` dann fehlt).
+- Die Anleitung nennt ohne Linie die Unterschrift über Dropbox Sign mit dem Vorhaben-Ablauf.
+- Prüfer: `mcp-makler-pruefen` 101 grün (ohne Linie genau diese 3, die 11 fehlen, Unterschrift mit Token und Matrix ohne Linie,
+  Gegenprobe), `hub-linien-pruefen` 36 grün (M angepasst, Gegenprobe „Unterschrift wieder nur mit Linie Makler“ rot).

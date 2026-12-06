@@ -193,10 +193,11 @@ async function pruefeAlles() {
   ok(await MKL.linieAktiv(U1) === true && mak(MKL.filtern(mkListe, true)) === 6, 'M Plan makler_hub: Linie Makler aktiv, alle Makler-Werkzeuge gelistet');
   W_.settings[U1] = { flow_linien_abwahl: { abgewaehlt: ['makler'] } };
   const ohne = MKL.filtern(mkListe, await MKL.linieAktiv(U1));
-  ok(await MKL.linieAktiv(U1) === false && mak(ohne) === 0 && ohne.some((t) => t.name === 'hub_termine'), 'M Makler abgewählt: kein Makler-Werkzeug (auch unterschrift_* und vorhaben_bestaetigen), termine bleibt');
+  ok(await MKL.linieAktiv(U1) === false && mak(ohne) === 3 && ['hub_unterschrift_anfordern', 'hub_unterschrift_status', 'hub_vorhaben_bestaetigen'].every((x) => ohne.some((t) => t.name === x)) && !ohne.some((t) => t.name === 'hub_vorgaenge' || t.name === 'hub_vorgang' || t.name === 'hub_dokumente_entwerfen') && ohne.some((t) => t.name === 'hub_termine'),
+    'M Makler abgewählt: nur die 3 Unterschrift-Werkzeuge (alle Linien), vorgaenge, vorgang, dokumente_entwerfen fehlen, termine bleibt');
   reset();
   W_.zusatz[U1] = { aktiv: true, linien: ['privat', 'investor'] };
-  ok(await MKL.linieAktiv(U1) === false && mak(MKL.filtern(mkListe, await MKL.linieAktiv(U1))) === 0, 'M nur Privat und Investor: ohne Makler keine Makler-Werkzeuge');
+  ok(await MKL.linieAktiv(U1) === false && mak(MKL.filtern(mkListe, await MKL.linieAktiv(U1))) === 3, 'M nur Privat und Investor: Unterschrift ja (3), Makler-Werkzeuge nein');
   W_.zusatz[U1] = { aktiv: true, linien: ['makler'] };
   ok(await MKL.linieAktiv(U1) === true, 'M Zusatz Flow mit Linie Makler: aktiv');
 }
@@ -225,6 +226,7 @@ await gegen('Rückfrage ohne Folgen', () => { W.finde('hub_linien_setzen').fn = 
   const MKL = require(B('services/mcp/makler.js'));
   const oF = MKL.filtern;
   await gegen('Makler-Werkzeuge ohne Linie gelistet', () => { MKL.filtern = (l) => oF(l, true); }, () => { MKL.filtern = oF; });
+  await gegen('Unterschrift wieder nur mit Linie Makler', () => { MKL.LINIENFREI.splice(0); }, () => { MKL.LINIENFREI.push('unterschrift_anfordern', 'unterschrift_status', 'vorhaben_bestaetigen'); });
 }
 const oG = HD.linienGeaendert;
 await gegen('kein Abgleich nach dem Speichern', () => { HD.linienGeaendert = async () => null; }, () => { HD.linienGeaendert = oG; });

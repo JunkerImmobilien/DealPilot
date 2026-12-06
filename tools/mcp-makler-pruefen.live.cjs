@@ -37,7 +37,7 @@ const out = (ok, t) => console.log((ok ? 'OK ' : 'ROT ') + t);
   const rpc = async (id, method, params) => (await RPC.bearbeiten({ jsonrpc: '2.0', id: 1, method, params: params || {} }, z(id), 'https://app.staging.dealpilot.immo')).result;
   if (ohne) {
     const t = (await rpc(ohne, 'tools/list')).tools.map((x) => x.name);
-    out(!t.some((n) => MK.istMakler(n.replace(/^hub_/, ''))) && t.indexOf('hub_termine') >= 0, 'Konto ohne Linie makler (echte DB): keine Makler-Werkzeuge, hub_termine da');
+    out(t.filter((n) => MK.istMakler(n.replace(/^hub_/, ''))).sort().join() === 'hub_unterschrift_anfordern,hub_unterschrift_status,hub_vorhaben_bestaetigen' && t.indexOf('hub_termine') >= 0, 'Konto ohne Linie makler (echte DB): nur die 3 Unterschrift-Werkzeuge, keine Makler-Werkzeuge, hub_termine da');
     const i = LOG.length; const r = await rpc(ohne, 'tools/call', { name: 'hub_vorgaenge', arguments: {} });
     out(r.isError === true && /Linie Makler/.test(r.content[0].text) && !LOG.slice(i).some((x) => x.indexOf('tools/call') === 0), 'Konto ohne Linie: hub_vorgaenge abgewiesen, Hub nicht gerufen');
   }

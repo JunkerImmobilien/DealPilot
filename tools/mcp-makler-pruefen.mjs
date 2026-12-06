@@ -6,8 +6,9 @@
    NACHGEBAUTEN Makler-Hub 0.46.0 auf 127.0.0.1 (HMAC wie der echte Vertrag, Vorhaben wie server/vorhaben.js: eines offen, 30 Minuten,
    nur mit bestaetigt:true). Der echte Hub, Dropbox Sign und echte Mails werden nie gerufen. Alle Namen und Adressen erfunden.
      A  Liste: mit Linie Makler alle Makler-Werkzeuge, Ansichten über _meta.ui, vorhaben_bestaetigen destruktiv mit Token-Feld.
-        OHNE Linie keines davon, auch nicht die, die der Hub 0.46.0 ohne Linienprüfung liefert (unterschrift_*, vorhaben_bestaetigen)
-     B  Aufruf ohne Linie: abgewiesen, der Hub wird nicht gerufen
+        OHNE Linie (v6360b, Unterschrift für alle Linien): genau unterschrift_anfordern, unterschrift_status, vorhaben_bestaetigen,
+        die übrigen 11 fehlen
+     B  Aufruf ohne Linie: die 11 abgewiesen (Hub nicht gerufen), Unterschrift mit Vorhaben, Token und Matrix-Ansicht geht
      C  Vorhaben: der erste Aufruf führt nichts aus, EINE Rückfrage (Token direkt am Vorhaben), ohne Token nichts, Token einmal,
         andere id nichts, Rückfrage zeigt den Text des Vorhabens
      D  unterschrift_anfordern mit 4 Dokumenten: alle 4 kommen beim Hub an (vorbereiten und ausführen), Unterzeichner im Klartext
@@ -221,10 +222,16 @@ const lMk = (await rpc('u-mk', 'tools/list')).tools;
 const lOhne = (await rpc('u-ohne', 'tools/list')).tools;
 const namenMk = lMk.map((t) => t.name);
 ok(MK.NAMEN.length === 14 && MK.NAMEN.every((x) => namenMk.indexOf('hub_' + x) >= 0), 'mit Linie Makler: alle 14 Makler-Werkzeuge in tools/list (' + MK.NAMEN.join(', ') + ')');
-ok(!lOhne.some((t) => MK.istMakler(t.name.replace(/^hub_/, ''))), 'OHNE Linie Makler: kein Makler-Werkzeug in tools/list');
-ok(['hub_unterschrift_anfordern', 'hub_unterschrift_status', 'hub_vorhaben_bestaetigen'].every((x) => namenMk.indexOf(x) >= 0 && !lOhne.some((t) => t.name === x)),
-  'auch die drei, die der Hub 0.46.0 ohne Linienprüfung liefert (unterschrift_anfordern, unterschrift_status, vorhaben_bestaetigen), fehlen ohne Linie');
-ok(!(await rpc('u-privat', 'tools/list')).tools.some((t) => MK.istMakler(t.name.replace(/^hub_/, ''))), 'Linie Privat ohne Makler: auch wenn der Hub Makler-Werkzeuge liefert, keines gelistet');
+{
+  const ohneMk = lOhne.map((t) => t.name.replace(/^hub_/, '')).filter((x) => MK.istMakler(x)).sort();
+  ok(JSON.stringify(ohneMk) === JSON.stringify(MK.LINIENFREI.slice().sort()), 'OHNE Linie Makler: genau die 3 Unterschrift-Werkzeuge (' + ohneMk.join(', ') + '), die 11 übrigen fehlen');
+  const lPriv = (await rpc('u-privat', 'tools/list')).tools.map((t) => t.name.replace(/^hub_/, '')).filter((x) => MK.istMakler(x)).sort();
+  ok(JSON.stringify(lPriv) === JSON.stringify(MK.LINIENFREI.slice().sort()), 'Linie Privat ohne Makler: auch wenn der Hub alle 14 liefert, nur die 3 Unterschrift-Werkzeuge');
+  ok(MK.NAMEN.filter((x) => MK.brauchtLinie(x)).length === 11 && MK.LINIENFREI.every((x) => !MK.brauchtLinie(x)), '11 Werkzeuge hängen an der Linie Makler, 3 nicht');
+  const vbO = lOhne.find((t) => t.name === 'hub_vorhaben_bestaetigen'), usO = lOhne.find((t) => t.name === 'hub_unterschrift_status');
+  ok(vbO && vbO.annotations.destructiveHint === true && vbO.inputSchema.properties.bestaetigung && usO && usO._meta && usO._meta.ui.resourceUri === MK.UI_URI,
+    'ohne Linie: vorhaben_bestaetigen destruktiv mit Token-Feld, unterschrift_status mit Ansicht');
+}
 ok(lOhne.some((t) => t.name === 'hub_termine') && lOhne.some((t) => t.name === 'hub_entwurf_senden'), 'ohne Linie bleiben die allgemeinen Hub-Werkzeuge (termine, entwurf_senden)');
 const vb = lMk.find((t) => t.name === 'hub_vorhaben_bestaetigen');
 ok(vb && vb.annotations.destructiveHint === true && vb.annotations.readOnlyHint === false && vb.inputSchema.properties.bestaetigung, 'hub_vorhaben_bestaetigen: destructiveHint, Token-Feld bestaetigung im Schema');
@@ -244,15 +251,40 @@ ok(!lMk.find((t) => t.name === 'hub_vorgang_anlegen').inputSchema.properties.bes
     'resources/read: HTML mit csp und openai/widgetDomain (ChatGPT)');
   const ini = (await rpc('u-mk', 'initialize', { protocolVersion: '2025-06-18' })).instructions;
   const iniOhne = (await rpc('u-ohne', 'initialize', { protocolVersion: '2025-06-18' })).instructions;
-  ok(/Linie Makler/.test(ini) && /hub_vorhaben_bestaetigen/.test(ini) && !/Linie Makler/.test(iniOhne), 'Anleitung nennt die Linie Makler nur mit Linie');
+  ok(/Linie Makler/.test(ini) && /hub_vorhaben_bestaetigen/.test(ini) && !/Linie Makler/.test(iniOhne) && /Dropbox Sign/.test(iniOhne) && /hub_vorhaben_bestaetigen/.test(iniOhne), 'Anleitung: Linie Makler nur mit Linie, Unterschrift auch ohne');
 }
 
 /* ── B · Aufruf ohne Linie ── */
 console.log('B  Aufruf ohne Linie');
-for (const [w, a] of [['hub_vorgaenge', {}], ['hub_unterschrift_anfordern', { dokumente: ['doc_2'], unterzeichner: [{ name: 'Greta Probe', email: 'greta@probe.example' }] }], ['hub_vorhaben_bestaetigen', { id: 'vh:abcdef123456', bestaetigt: true }]]) {
+for (const [w, a] of [['hub_vorgaenge', {}], ['hub_vorgang', { vorgang: '3' }], ['hub_vorgang_anlegen', { nachname: 'Erfunden', email: 'x@erfunden.example' }], ['hub_dokumente_entwerfen', { vorgang: '3', dokumente: ['doc_2'], text: 'x' }]]) {
   const i = HUBLOG.length;
   const r = await ruf('u-ohne', w, a);
   ok(r.isError === true && /Linie Makler/.test(r.content[0].text) && HUBLOG.length === i, w + ' ohne Linie: abgewiesen, Hub nicht gerufen');
+}
+{
+  /* v6360b · Unterschrift ohne Linie Makler: Vorhaben, EIN Token, Ausführung, Matrix-Ansicht (danach Bestand zurück) */
+  let i = HUBLOG.length;
+  const ru = await ruf('u-ohne', 'hub_unterschrift_anfordern', { dokumente: ['doc_2', 'doc_3'], unterzeichner: [{ name: 'Greta Probe', email: 'greta@probe.example' }], titel: 'Kaufangebot' });
+  ok(HUBLOG.slice(i).map((x) => x.werkzeug).join() === 'unterschrift_anfordern' && AUSGEFUEHRT.length === 0 && sc(ru).naechster_aufruf && sc(ru).naechster_aufruf.name === 'hub_vorhaben_bestaetigen' && klar(ru).length === 0,
+    'ohne Linie: unterschrift_anfordern legt das Vorhaben an, Token dran, nichts ausgeführt, pseudonymisiert');
+  i = HUBLOG.length;
+  await ruf('u-ohne', 'hub_vorhaben_bestaetigen', { id: sc(ru).naechster_aufruf.arguments.id, bestaetigt: true });
+  ok(HUBLOG.length === i && AUSGEFUEHRT.length === 0, 'ohne Linie: vorhaben_bestaetigen ohne Token führt nichts aus');
+  const ru2 = await ruf('u-ohne', 'hub_unterschrift_anfordern', { dokumente: ['doc_2', 'doc_3'], unterzeichner: [{ name: 'Greta Probe', email: 'greta@probe.example' }], titel: 'Kaufangebot' });
+  await ruf('u-ohne', sc(ru2).naechster_aufruf.name, sc(ru2).naechster_aufruf.arguments);
+  ok(AUSGEFUEHRT.length === 1 && AUSGEFUEHRT[0].args.dokumente.length === 2, 'ohne Linie: mit Token genau einmal ausgeführt, beide Dokumente');
+  const eu = sc(await ruf('u-ohne', 'hub_unterschrift_status', {}));
+  ok(eu.art === 'makler_unterschrift' && eu.unterschriften[0].matrix.length === 2 && eu.unterschriften[0].vollstaendig === false && !eu.aktionen.vorgang && klar(eu).length === 0,
+    'ohne Linie: Matrix-Ansicht der Unterschrift, ohne Absprung in Vorgänge, pseudonymisiert');
+  AUSGEFUEHRT.length = 0; DB = neuerBestand();
+}
+{
+  /* Gegenprobe: wer die Linie wieder für alle 14 verlangt, macht diesen Abschnitt ROT */
+  const echt = MK.LINIENFREI.splice(0);
+  require(B('services/mcpHub.js'))._leeren();
+  const lG = (await rpc('u-ohne', 'tools/list')).tools.map((t) => t.name);
+  ok(!lG.includes('hub_unterschrift_anfordern'), 'Gegenprobe: ohne LINIENFREI fehlte die Unterschrift ohne Linie (würde ROT)');
+  MK.LINIENFREI.push(...echt);
 }
 
 /* ── C · Vorhaben mit EINER Rückfrage ── */

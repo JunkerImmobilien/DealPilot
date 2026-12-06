@@ -10,7 +10,8 @@
  * Marcel 06.12.2026: Makler-Werkzeuge im Connector NUR für die Linie Makler, wenn sie freigeschaltet ist. Unterschrift über
  * Dropbox Sign für beliebig viele Dokumente, ein Feld je Unterzeichner auf jedem Dokument, vollständig erst, wenn alle unterschrieben haben.
  *
- *   Freischaltung  Linie makler aus dem Paket (zusatzService.flowLinienHerkunft: Plan-Merkmal flow_linien bzw. makler_hub, Zusatz
+ *   Freischaltung  (v6360b: unterschrift_anfordern, unterschrift_status, vorhaben_bestaetigen für alle Linien, siehe LINIENFREI)
+ *                  Linie makler aus dem Paket (zusatzService.flowLinienHerkunft: Plan-Merkmal flow_linien bzw. makler_hub, Zusatz
  *                  'flow', ohne Abwahl des Kunden). Gemessen am Hub 0.46.0: unterschrift_anfordern, unterschrift_status und
  *                  vorhaben_bestaetigen listet der Hub OHNE Linienprüfung. DealPilot nimmt deshalb ALLE Namen aus NAMEN aus tools/list
  *                  und weist jeden Aufruf ab, solange die Linie fehlt (mcpRpc._hubPruefen), unabhängig davon, was der Hub liefert.
@@ -48,6 +49,11 @@ const VORHABEN = ['vorgang_anlegen', 'interessent_erfassen', 'interessent_versch
 const NAMEN = LESEN.concat(['notiz_speichern'], VORHABEN, ['dokumente_entwerfen', 'vorhaben_bestaetigen']);
 const _istMakler = {}; NAMEN.forEach((n) => { _istMakler[n] = true; });
 function istMakler(nameOhne) { return _istMakler[String(nameOhne || '')] === true; }
+/* v6360b · Marcel 06.12.2026 (Abstimmung mit dem Hub): die Unterschrift gilt für ALLE Linien (Privat und Investor brauchen ebenso
+   unterschriebene Kaufangebote und Amtspapiere). Diese drei erscheinen für jedes Konto mit Hub, ohne Prüfung der Linie Makler.
+   Token, Tor und destructiveHint bleiben. Die übrigen 11 Makler-Werkzeuge bleiben hinter der Linie Makler. */
+const LINIENFREI = ['unterschrift_anfordern', 'unterschrift_status', 'vorhaben_bestaetigen'];
+function brauchtLinie(nameOhne) { return istMakler(nameOhne) && LINIENFREI.indexOf(String(nameOhne)) < 0; }
 
 const UI_URI = 'ui://dealpilot/makler-v6360.html';
 const UI_MIME = 'text/html;profile=mcp-app';
@@ -82,12 +88,12 @@ async function linieAktiv(userId, plan) {
   } catch (e) { return false; }
 }
 /** Liefert der Hub für dieses Konto überhaupt Makler-Werkzeuge? s = mcpHub.stand() */
-function hubHatMakler(s) { return !!(s && s.stand === 'ok' && Array.isArray(s.tools) && s.tools.some((w) => w && istMakler(w.name))); }
+function hubHatMakler(s) { return !!(s && s.stand === 'ok' && Array.isArray(s.tools) && s.tools.some((w) => w && brauchtLinie(w.name))); }
 
 /** tools/list: Makler-Werkzeuge ohne Linie heraus, mit Linie Ansichten und Bestätigungshinweise ergänzen. liste = mcpHub.fuerListe() */
 function filtern(liste, aktiv, vorsilbe) {
   const v = vorsilbe || 'hub_';
-  return (liste || []).filter((w) => !(istMakler(String(w.name).slice(v.length)) && !aktiv)).map((w) => {
+  return (liste || []).filter((w) => !(brauchtLinie(String(w.name).slice(v.length)) && !aktiv)).map((w) => {
     const n = String(w.name).slice(v.length);
     if (!istMakler(n)) return w;
     const t = Object.assign({}, w, { annotations: Object.assign({}, w.annotations) });
@@ -379,6 +385,6 @@ function hubDaten(r) {
   return null;
 }
 
-module.exports = { LINIE, NAMEN, LESEN, VORHABEN, ANSICHT, UI_URI, UI_MIME, RESSOURCE, TEXT, SPALTEN, istMakler, mitAnsicht, linieAktiv, hubHatMakler,
+module.exports = { LINIENFREI, brauchtLinie, LINIE, NAMEN, LESEN, VORHABEN, ANSICHT, UI_URI, UI_MIME, RESSOURCE, TEXT, SPALTEN, istMakler, mitAnsicht, linieAktiv, hubHatMakler,
   filtern, personenAusArgs, personenAusDaten, vorhabenAus, entwurfAus, bestaetigungErgaenzen, torFrage, vorhabenText, anfrageForm, aufbereiten, soSagen, markdown,
   antwort, hubDaten, ressourceLesen, uiHtml, datumText, _setzeDeps };
