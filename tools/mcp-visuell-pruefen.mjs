@@ -118,7 +118,10 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
 {
   const TP = require(B('services/mcp/tagesplan.js')), PF = require(B('services/mcp/postfach.js'));
   const hubStand = { stand: 'ok', produkt: { name: 'Hub' }, tools: [{ name: TP.HUB_LISTE }, { name: PF.HUB_LISTE }] };
-  const mitUi = tools.concat([TP.eintrag(hubStand), PF.eintrag(hubStand)]).filter((t) => t && t._meta && t._meta.ui && t._meta.ui.resourceUri);
+  /* v6360 · Makler-Ansicht (hub_vorgaenge, hub_vorgang, hub_unterschrift_status mit Linie Makler) */
+  const MKL = require(B('services/mcp/makler.js'));
+  const mkWz = MKL.filtern(['vorgaenge', 'vorgang', 'unterschrift_status'].map((x) => ({ name: 'hub_' + x, description: 'x', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } })), true);
+  const mitUi = tools.concat([TP.eintrag(hubStand), PF.eintrag(hubStand)], mkWz).filter((t) => t && t._meta && t._meta.ui && t._meta.ui.resourceUri);
   const listeUris = new Set(rl.map((r) => r.uri));
   const fehlt = [], ungleich = [], unlesbar = [], nichtGelistet = [];
   for (const t of mitUi) {
@@ -132,6 +135,7 @@ ok((await rpc('resources/read', { uri: 'ui://dealpilot/fremd.html' })).error, 'u
   }
   ok(mitUi.length >= 12 && mitUi.some((t) => t.name === 'quickcheck_auswertung') && mitUi.some((t) => t.name === 'tagesplan') && mitUi.some((t) => t.name === 'postfach'),
     'Ansicht-Werkzeuge gefunden (' + mitUi.length + ', mit quickcheck_auswertung, tagesplan, postfach)');
+  ok(mkWz.length === 3 && mkWz.every((t) => mitUi.indexOf(t) >= 0), 'v6360: hub_vorgaenge, hub_vorgang, hub_unterschrift_status tragen die Makler-Ansicht ' + MKL.UI_URI);
   ok(!ungleich.length, 'jede Ansicht: _meta.ui.resourceUri == openai/outputTemplate' + (ungleich.length ? ': ' + ungleich.join(', ') : ''));
   ok(!nichtGelistet.length, 'jede Ansicht-Adresse aus tools/list steht in resources/list' + (nichtGelistet.length ? ': ' + nichtGelistet.join(', ') : ''));
   ok(!unlesbar.length, 'jede Ansicht-Adresse aus tools/list ist per resources/read lesbar (gleiche uri, Mimetype, HTML, csp)' + (unlesbar.length ? ': ' + unlesbar.join(', ') : ''));

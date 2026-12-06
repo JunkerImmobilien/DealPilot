@@ -234,7 +234,7 @@ function text(z, s) {
 /* ── Strukturen (Werkzeug-Ergebnisse) ─────────────────────────────────── */
 const MIETER_FELD = /^(?:mv_)?mieter(?:_?name|in|_\d+)?$|^mietername$/i;
 /* v6140c · Makler-Hub 0.42.0 liefert im Entwurf an (E-Mail) und an_name (Name): von_name und an_name zählen als Person */
-const PERSON_FELD = /^(?:eigent(?:ue|ü)mer(?:_?name)?|verk(?:ae|ä)ufer(?:_?name)?|k(?:ae|ä)ufer(?:_?name)?|ansprechpartner(?:in)?|kontakt(?:person|_?name)?|absender(?:_?name)?|empf(?:ae|ä)nger(?:_?name)?|von(?:_?name)?|an(?:_?name)?|from|to|cc|bcc|teilnehmer(?:innen)?|person|kunde(?:_?name|nname)?|vorname|nachname|verwalter_?name|makler_?name|interessent(?:_?name)?|bewerber|antragsteller|unterzeichner|ersteller|zugewiesen_an|verantwortlich)$/i;
+const PERSON_FELD = /^(?:eigent(?:ue|ü)mer(?:_?name)?|verk(?:ae|ä)ufer(?:_?name)?|k(?:ae|ä)ufer(?:_?name)?|ansprechpartner(?:in)?|kontakt(?:person|_?name)?|absender(?:_?name)?|empf(?:ae|ä)nger(?:_?name)?|von(?:_?name)?|an(?:_?name)?|from|to|cc|bcc|teilnehmer(?:innen)?|person|kunde(?:_?name|nname)?|vorname|nachname|verwalter_?name|makler_?name|interessent(?:_?name|en)?|bewerber|antragsteller|unterzeichner|ersteller|zugewiesen_an|verantwortlich)$/i;
 const MAIL_FELD = /^(?:e-?mail|mail|email_?adresse|absender_?mail|empf(?:ae|ä)nger_?mail|reply_to)$/i;
 const TEL_FELD = /^(?:telefon(?:nummer)?|tel|mobil(?:nummer)?|handy|fax|phone)$/i;
 const IBAN_FELD = /^iban$/i;
@@ -295,6 +295,8 @@ function struktur(z, x, opt, kontext) {
     }
     else if (feldName && /^(?:wert|value|neu|alt)$/i.test(k) && MIETER_FELD.test(feldName)) typ = opt.mieter === false ? null : 'Mieter';
     else if (k === 'name' && (opt.namenFelder || kontext === 'person') && _personAehnlich(v)) typ = 'Name';
+    /* v6360 · in einer Personenliste (interessenten, unterzeichner, teilnehmer …) ist name immer ein Mensch, auch ein einzelnes Wort („Müller“) */
+    else if (k === 'name' && kontext === 'person' && typeof v === 'string' && v.trim() && v.length <= 80 && !/\d|@|\[/.test(v) && !FIRMA.test(v)) typ = 'Name';
     if (MIETER_FELD.test(k) && opt.mieter === false) { aus[k] = v; continue; }
     if (typ && typeof v === 'string') aus[k] = _feldWert(z, typ, v);
     else if (typ && Array.isArray(v)) aus[k] = v.map((e) => (typeof e === 'string' ? _feldWert(z, typ, e) : struktur(z, e, opt, 'person')));
@@ -302,6 +304,23 @@ function struktur(z, x, opt, kontext) {
     else aus[k] = struktur(z, v, opt, kontext);
   }
   return aus;
+}
+
+/**
+ * v6360 · Jeden in dieser Zuordnung schon bekannten Klartext (Name, E-Mail, Telefon …) auch in Fließtext ersetzen. Der Makler-Hub
+ * schreibt Namen ohne Signal („Nr. 3 EFH, Paula Muster, Schritt 1.2“), die keine Regel findet, die aber im selben Ergebnis als Feld
+ * (eigentuemer, name) stehen und dort schon ersetzt wurden. Ganze Wörter, längste zuerst, mindestens 3 Zeichen.
+ */
+function bekannteErsetzen(z, s) {
+  if (typeof s !== 'string' || !s || !z || !z.vor || !z.vor.size) return s;
+  const l = [...z.vor.entries()].filter((e) => e[0].length >= 3 && !/^\[/.test(e[0])).sort((a, b) => b[0].length - a[0].length);
+  let t = s;
+  for (const [klar, ph] of l) {
+    if (t.indexOf(klar) < 0) continue;
+    const muster = klar.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+    t = t.replace(new RegExp('(?<![\\p{L}\\p{N}@._\\-])' + muster + '(?![\\p{L}\\p{N}@\\-])', 'gu'), (m) => ph);
+  }
+  return t;
 }
 
 /** Text, der JSON sein kann (Hub-Antworten): als Struktur bearbeiten, sonst als Fließtext. */
@@ -362,5 +381,5 @@ function betroffen(name, hub) {
   return hub ? HUB_DOKUMENT.test(name) : !!DOKUMENT_WERKZEUGE[name];
 }
 
-module.exports = { FIRMA, TYPEN, PLATZHALTER_ALLE, PLATZHALTER_NR, RUHE_MS, stufe, zuordnung, text, struktur, textOderJson,
+module.exports = { bekannteErsetzen, FIRMA, TYPEN, PLATZHALTER_ALLE, PLATZHALTER_NR, RUHE_MS, stufe, zuordnung, text, struktur, textOderJson,
   zuruecktauschen, betroffen, eigeneAnschriftenSetzen, _altern, _zuordnungen, DOKUMENT_WERKZEUGE };

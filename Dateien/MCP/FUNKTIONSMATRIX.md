@@ -1,6 +1,6 @@
 # Funktionsmatrix DealPilot gegen Claude-Connector (MCP)
 
-Stand 06.12.2026, v6240. Zuerst 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags), nach dem Abschluss aller Stränge nachgetragen. Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
+Stand 06.12.2026, v6360 (Linie Makler des Hubs), davor v6240. Zuerst 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags), nach dem Abschluss aller Stränge nachgetragen. Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
 
 Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname im Connector. **L/S** = lesend oder schreibend. **Visuell** = Ansicht als MCP App (`_meta.ui`, Strang v5970). **Interaktiv** = Rückfrage oder Bestätigung im Gespräch. **Status**: vorhanden (vor v5960) · neu v6000 · umgesetzt v59x0 (anderer Strang, nach `git pull` am Ende nachgemessen) · fehlt (mit Grund).
 
@@ -110,6 +110,13 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | ViVi-Abrechnung (Skill) | Nebenkosten prüfen, Anlage V, Mieteingänge, Mieterhöhung, Jahresabschluss mit DealPilot und Connector ViVi | Einstellungen › Konto | Prompt abrechnung_mit_vivi, Skill dealpilot-vivi | L | nein (Schreiben nur nach Ja, über die vorhandenen Werkzeuge) | | Plan-Merkmal vivi für vivi_* | umgesetzt v6270, Prüfer grün |
 | Hub | Werkzeuge des Makler-Hubs | Hub | hub_… | je Hub | | je Hub | HUB_MCP_SECRET | vorhanden (Prod), Vertrag v6010 |
 | Hub 0.45.0 | Besprechungsprotokoll, Aufnahme hochladen und abschreiben | Hub | hub_protokoll_anlegen, hub_aufnahme_hochladen, hub_aufnahme_text | je Hub | | Protokoll: Rücktausch von text, zusammenfassung, teilnehmer wie Mail-Entwürfe, mit aufnahme_id holt der Hub den Klartext | Abschreiben wenige Cent je Stunde (Hub) | durchgereicht über hubAufruf, Transkript pseudonymisiert auch in Stufe „dokumente“ (v6200, mcp-postfach-pruefen D2) |
+| Hub 0.46.0 Linie Makler | Vorgänge (Eigentümer, Objekt, Schritt, Status) | Hub | hub_vorgaenge | L | ja (makler-v6360, Liste) | Klick öffnet den Vorgang | Linie makler (Plan flow_linien bzw. makler_hub, Zusatz flow, ohne Abwahl) | neu v6360, Prüfer mcp-makler-pruefen |
+| Hub 0.46.0 Linie Makler | ein Vorgang: Schritt, Aktionen, Dokumente mit Unterschrift-Stand, Interessenten nach Spalte, Notizen, Entwürfe | Hub | hub_vorgang (holt unterschrift_status {vorgang} dazu) | L | ja (Vorgang) | Aktion geht als Auftrag in den Chat, nie direkt | Linie makler | neu v6360 |
+| Hub 0.46.0 Linie Makler | Interessenten, Bewertungen und Bewertungsanfragen | Hub | hub_interessenten, hub_bewertungen | L | nein | | Linie makler | neu v6360 |
+| Hub 0.46.0 Linie Makler | Notiz zu Vorgang oder Interessent | Hub | hub_notiz_speichern | S (ohne Außenwirkung) | nein | nein | Linie makler | neu v6360 |
+| Hub 0.46.0 Linie Makler | Vorgang anlegen, Interessent erfassen, Karte verschieben, Schritt im Ablauf (Exposé …), Bewertung rechnen bzw. Marktbericht (kostet) | Hub | hub_vorgang_anlegen, hub_interessent_erfassen, hub_interessent_verschieben, hub_vorgang_aktion, hub_bewertung_anstossen → hub_vorhaben_bestaetigen | S | nein | EINE Rückfrage: das Vorhaben des Hubs trägt das Einmal-Token von DealPilot (naechster_aufruf), ohne Token nichts | Linie makler | neu v6360 |
+| Hub 0.46.0 Linie Makler | Unterschrift für beliebig viele Dokumente (Dropbox Sign, ein Feld je Unterzeichner auf jedem Dokument, höchstens 6 Unterzeichner) | Hub | hub_unterschrift_anfordern → hub_vorhaben_bestaetigen, hub_unterschrift_status | S / L | ja (Matrix Dokumente × Unterzeichner, „vollständig“ nur, wenn alle unterschrieben haben) | Vorhaben mit Vorschau (Zahl der Dokumente und Unterzeichner) | Linie makler, beim Hub Dropbox Sign eingerichtet (kein DocuSign) | neu v6360 |
+| Hub 0.46.0 Linie Makler | Dokumente der Akte per Mail | Hub | hub_dokumente_entwerfen → hub_entwurf_senden | S | nein | Entwurf trägt das Einmal-Token für hub_entwurf_senden | Linie makler | neu v6360 |
 | Partner (Kundensicht) | Aufgaben, Anfragen, Erinnerung Mieterhöhung | /mein-partner, /erinnerungen | aufgaben_lesen | L | nein | | | neu v6000 (Bearbeiten nur in der App) |
 | Partner (Partnersicht) | Kunden, Aufgaben stellen, Meldungen | /partner | nein | | | | Rolle Partner | fehlt: eigener Ausbau, Mandantendaten Dritter |
 | Einstellungen | Profil, Investmentprofil, Darstellung | /user-settings, /flow | vorgaben_setzen (teilweise) | | | | | teilweise |
@@ -121,6 +128,7 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | | Anzahl |
 |---|---|
 | Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | 101 (76 lesend, 25 schreibend bzw. kostend), gemessen 06.12.2026 an v6240 (mcpWerkzeuge.liste) |
+| neu in v6360 | 14 Werkzeuge der Linie Makler des Hubs (durchgereicht, nur mit Linie makler), Ansicht makler-v6360 für hub_vorgaenge, hub_vorgang, hub_unterschrift_status |
 | neu in v6240 | mieterhoehung_berechnen, mieterhoehung_eintragen, immometrica_angebote, immometrica_kontingent, immometrica_abruf_automatik, Ansicht eingabe-v6240 für objekt_gefuehrt |
 | neu in v6000 | 11 (10 Werkzeuge plus felder_aendern mit Schutz) |
 | bewusst ohne Werkzeug | Löschen, Abo und Zahlung, Bankanfrage an Dritte, CSV-Export, Vermögen-PDF, gutachten.org, AVM direkt |

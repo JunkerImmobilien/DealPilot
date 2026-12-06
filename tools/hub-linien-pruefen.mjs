@@ -182,6 +182,23 @@ async function pruefeAlles() {
   const route = i >= 0 ? adm.slice(i, adm.indexOf('router.post', i + 10)) : '';
   ok(/requireAdmin, requireRole\('owner'/.test(route) && /await audit\(db, req\.adminUser\.id/.test(route) && /abwahlAufheben/.test(route) && /linienGeaendert/.test(route),
     'E Admin-Route zusaetze/flow: requireAdmin + requireRole(owner…), admin_audit_log, Abwahl aufheben, Abgleich');
+
+  /* ── M · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler (services/mcp/makler.js, echte zusatzService-Rechnung) ── */
+  reset();
+  const MKL = require(B('services/mcp/makler.js'));
+  const mkListe = ['termine', 'vorgaenge', 'vorgang', 'unterschrift_anfordern', 'unterschrift_status', 'vorhaben_bestaetigen', 'dokumente_entwerfen']
+    .map((x) => ({ name: 'hub_' + x, description: 'x', inputSchema: { type: 'object', properties: {} }, annotations: {} }));
+  const mak = (l) => l.filter((t) => MKL.istMakler(t.name.slice(4))).length;
+  W_.plan[U1] = { makler_hub: true };
+  ok(await MKL.linieAktiv(U1) === true && mak(MKL.filtern(mkListe, true)) === 6, 'M Plan makler_hub: Linie Makler aktiv, alle Makler-Werkzeuge gelistet');
+  W_.settings[U1] = { flow_linien_abwahl: { abgewaehlt: ['makler'] } };
+  const ohne = MKL.filtern(mkListe, await MKL.linieAktiv(U1));
+  ok(await MKL.linieAktiv(U1) === false && mak(ohne) === 0 && ohne.some((t) => t.name === 'hub_termine'), 'M Makler abgewählt: kein Makler-Werkzeug (auch unterschrift_* und vorhaben_bestaetigen), termine bleibt');
+  reset();
+  W_.zusatz[U1] = { aktiv: true, linien: ['privat', 'investor'] };
+  ok(await MKL.linieAktiv(U1) === false && mak(MKL.filtern(mkListe, await MKL.linieAktiv(U1))) === 0, 'M nur Privat und Investor: ohne Makler keine Makler-Werkzeuge');
+  W_.zusatz[U1] = { aktiv: true, linien: ['makler'] };
+  ok(await MKL.linieAktiv(U1) === true, 'M Zusatz Flow mit Linie Makler: aktiv');
 }
 
 /* ── Lauf ── */
@@ -204,6 +221,11 @@ const oH = Z.flowLinienHerkunft;
 await gegen('Abwahl wird nicht angewandt', () => { Z.flowLinienHerkunft = async (u, p) => { const r = await oH(u, p); return Object.assign({}, r, { linien: r.paket, abgewaehlt: [] }); }; }, () => { Z.flowLinienHerkunft = oH; });
 const oVfn = W.finde('hub_linien_setzen').fn;
 await gegen('Rückfrage ohne Folgen', () => { W.finde('hub_linien_setzen').fn = async (c, a) => { const x = await oVfn(c, a); if (x && x.bestaetigungsfrage) x.bestaetigungsfrage = 'Soll ich?'; return x; }; }, () => { W.finde('hub_linien_setzen').fn = oVfn; });
+{
+  const MKL = require(B('services/mcp/makler.js'));
+  const oF = MKL.filtern;
+  await gegen('Makler-Werkzeuge ohne Linie gelistet', () => { MKL.filtern = (l) => oF(l, true); }, () => { MKL.filtern = oF; });
+}
 const oG = HD.linienGeaendert;
 await gegen('kein Abgleich nach dem Speichern', () => { HD.linienGeaendert = async () => null; }, () => { HD.linienGeaendert = oG; });
 
