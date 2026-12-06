@@ -216,6 +216,9 @@ console.log('\nW  KI-Weg und Deckel');
   const v = fs.readFileSync(P('backend/src/services/ablageVorschlag.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   pruef('W2 KI nur über openaiService.callOpenAI (kein eigenes fetch, kein Schlüssel)', /require\('\.\/openaiService'\)\.callOpenAI/.test(v) && !/fetch\(|api\.openai\.com|OPENAI_API_KEY/.test(v));
   pruef('W3 schwaerzen.schwaerze vor dem Prompt', v.indexOf('schwaerze(roh)') > 0 && v.indexOf('schwaerze(roh)') < v.indexOf('promptBauen(geschwaerzt'));
+  /* gemessen 06.12.2026 auf Staging: textAus war nicht exportiert, der Vorschlag lief still ohne Text (nur nach Dateiname) */
+  const md = fs.readFileSync(P('backend/src/services/mcp/dokumente.js'), 'utf8'), ex = md.slice(md.lastIndexOf('module.exports'));
+  pruef('W3b mcp/dokumente.js exportiert textAus und artBestimmen (der Stub im Prüfer ersetzt sie)', /\btextAus\b/.test(ex) && /\bartBestimmen\b/.test(ex));
   pruef('W4 ohne Websuche, kurze Antwort', /noWebSearch: true, maxTokens: 600/.test(v));
   const r = fs.readFileSync(P('backend/src/routes/dateien.js'), 'utf8');
   pruef('W5 Routen /ordner und /:id/vorschlag stehen VOR /:id', r.indexOf("router.get('/ordner'") > 0 && r.indexOf("router.get('/ordner'") < r.indexOf("router.get('/:id'") && r.indexOf("router.post('/:id/vorschlag'") < r.indexOf("router.get('/:id'"));
