@@ -46827,3 +46827,10 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **Commit:** 8f6976844 (a), 19b487606 (b), 64838dd38 (c), 8f2d277ac (d), dazu dieser Eintrag.
 - **Nachweis:** Caddy-Protokoll je Lauf: keine Marktpreisindikation, kein Kontingent, KI nur 36 Deal-Check (0,0028 € je Lauf). info@: 305 Objekte md5-gleich vorher/nachher; 28: 15 Dateien angelegt, 0 übrig. `buster-ebenen-pruefen` SAUBER.
 - **Rest:** Aufnahme offen (Bildschirmaufnahme vom Berechtigungsfilter abgelehnt, verstecktes Profil abgemeldet). 35 ViVi: Musterhof 8 nicht mehr verknüpft. Spot Bestand: Ertragswert im Zielbild „–“. Neue Ton-Zeilen nötig für Ü1 Szene 0, Ü2 PDF, 19 Fassungen, 32 Szene 5, 37, 10a (1), 27 (4), P1. Reste früherer Läufe in der Ablage von info@ (Lindenallee-PDFs 26.–30.11., „Ohne Objekt“) nicht angefasst.
+
+## Rollout-Journal · 06.12.2026 · vid-1206 / vid-1206a: Videos Phase 2 Teil B
+
+- **Was:** P1, P5, 36 Deal-Check, 37 Haus-Check neu aufgenommen (CDP-Screencast im eigenen Headless-Chrome; Demo-Partner bzw. Landing ohne Anmeldung). Haus-Check-Drehbuch (`js/messe-landing.js`) Szene 3/5/8 an landing-reiter-2 und dc-kompakt-1 angepasst.
+- **Commit:** 8c6a15441 (vid-1206), 878ea9b72 (vid-1206a), dazu dieser Eintrag.
+- **Nachweis:** Abrufe je Lauf aus dem Caddy-Protokoll und `ki_verbrauch`: 0 KI außer Deal-Check (2 Abrufe, rund 0,003 €). Haus-Check zweiter Lauf 9 Zeilen, jede mit Rahmen. Bericht `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Teil B.
+- **Rest:** 8 Tonzeilen mit Klonstimme offen (`Dateien/Messe/Videos/2026-12-06/vertonung-offen.json`). Alle Videos im Konto info@ nicht aufgenommen: keine Testzugangsdaten in den Projektdateien.
