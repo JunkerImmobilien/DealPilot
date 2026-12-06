@@ -103,7 +103,7 @@ async function immometrica_treffer(ctx, a) {
   if (!token) return OHNE_ZUGANG;
   if (!a.suche_id) {
     let suchen;
-    try { suchen = await d.imo.getSearches(token); } catch (e) { return _fehler(e); }
+    try { suchen = await suchenHolen(ctx.userId, token); } catch (e) { return _fehler(e); }
     let ereignisse = [];
     try {
       const r = await d.query("SELECT art, suche_id, offer_id, titel, link, preis_alt, preis_neu, senkung_pct, at FROM immometrica_ereignisse WHERE user_id = $1 "
@@ -169,8 +169,19 @@ async function cacheAngebot(userId, sucheId, angebotId) {
   } catch (e) { /* ohne Cache */ }
   return null;
 }
-async function _sucheZu(token, sucheId) {
-  try { const l = await deps().imo.getSearches(token); return (l || []).find((s) => String(s.id) === String(sucheId)) || null; } catch (e) { return null; }
+/* v6240 · Suchliste je Konto 15 Minuten im Speicher: sie kostet kein Kontingent, aber zwei Anfragen (Wurzel und searches/). Rückfrage und
+   Abruf danach brauchen sie nicht erneut. */
+const _suchen = new Map();
+async function suchenHolen(userId, token) {
+  const m = _suchen.get(userId), jetzt = deps().jetzt();
+  if (m && jetzt - m.zeit < 15 * 60 * 1000) return m.liste;
+  const l = await deps().imo.getSearches(token);
+  _suchen.set(userId, { zeit: jetzt, liste: l });
+  if (_suchen.size > 2000) _suchen.clear();
+  return l;
+}
+async function _sucheZu(userId, token, sucheId) {
+  try { const l = await suchenHolen(userId, token); return (l || []).find((s) => String(s.id) === String(sucheId)) || null; } catch (e) { return null; }
 }
 /** Schlechtester Fall der Seite: bis zu 50, weniger, wenn die Suche weniger Treffer hat (count aus der kostenlosen Suchliste) */
 function moeglichAuf(suche, a) {
@@ -220,7 +231,7 @@ async function angeboteHolen(ctx, a, bestaetigt) {
       kontingent_text: 'Aus DealPilot (abgerufen am ' + _zeit(c.abgerufen_at) + '), kein neuer Abruf, nichts gezählt.', hinweis: HINWEIS_ANGEBOTE };
   }
   /* 2 · Deckel */
-  const suche = await _sucheZu(token, a.suche_id);
+  const suche = await _sucheZu(ctx.userId, token, a.suche_id);
   const p = await _kontingentJetzt(ctx, moeglichAuf(suche, a));
   if (!p.erlaubt) {
     return { ok: false, nicht_ausgefuehrt: true, art: 'immometrica', ansicht: 'gesperrt', suche_id: String(a.suche_id), suche_name: suche ? suche.name : undefined,
@@ -460,4 +471,4 @@ function registrieren(eigene) {
 }
 
 module.exports = { WERKZEUGE, registrieren, immometrica_treffer, immometrica_uebernehmen, immometrica_angebote, immometrica_kontingent, immometrica_abruf_automatik,
-  angeboteHolen, cacheSchluessel, cacheAngebot, moeglichAuf, treffer, link, OHNE_ZUGANG, AUTO_SCHLUESSEL, _setzeDeps };
+  angeboteHolen, cacheSchluessel, cacheAngebot, moeglichAuf, suchenHolen, treffer, link, OHNE_ZUGANG, AUTO_SCHLUESSEL, _setzeDeps, _suchenLeeren: () => _suchen.clear() };

@@ -8,7 +8,8 @@
    C  Ziel: eigene Zielmiete nie unter Ist (v6210), Vorschlag nie unter zulässig, Neuvermietung mit Bremse
    D  MFH: je Wohnung, leer, Staffel, Summen   E  Eintragen: Grenzen, Rückfrage mit Token, genau einmal, Form der App-Liste, Version
    F  Kundentexte ohne „–“ und „;“   G  Ansicht und Text   H  Gegenproben
-   Aufruf: node tools/mcp-mieterhoehung-pruefen.mjs     RC=0 sauber
+   L  --live NUR Staging (tools/mcp-eingabe-pruefen.live.cjs im Container), --imo-live zusätzlich ImmoMetrica echt (höchstens 3 Abrufe)
+   Aufruf: node tools/mcp-mieterhoehung-pruefen.mjs [--live [--imo-live]]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -189,6 +190,18 @@ KERNE = () => Object.assign({}, K, { DpMietpotenzial: Object.assign({}, Km, { zi
 r = await M.mieterhoehung_berechnen(ctx(), { id: ETW });
 ok(r.wohnungen[0].ziel.monat < 600, 'Gegenprobe: ohne ist_qm (vor v6210) läge die eigene Zielmiete unter der heutigen Miete');
 KERNE = () => K; delete DB[ETW].data.zb_ziel_qm;
+
+/* ── L · --live NUR Staging, im Container (tools/mcp-eingabe-pruefen.live.cjs per stdin), --imo-live: ImmoMetrica echt, höchstens 3 Abrufe ── */
+if (process.argv.includes('--live')) {
+  const { spawnSync } = await import('node:child_process');
+  console.log('L  Staging: Liste, Ansicht, geführte Eingabe, Mietleiter, Eintrag, ImmoMetrica' + (process.argv.includes('--imo-live') ? ' (echt, höchstens 3 Abrufe)' : ''));
+  const code = 'globalThis.IMO_LIVE = ' + (process.argv.includes('--imo-live') ? 'true' : 'false') + ';\n' + fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-eingabe-pruefen.live.cjs'), 'utf8');
+  const r = spawnSync('ssh', ['root@116.203.214.11', 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 900000 });
+  const zeilen = String(r.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+  if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(r.stderr || r.stdout).trim().slice(0, 400));
+  for (const l of zeilen) { if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; } ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1)); }
+  if (!/^ENDE/m.test(String(r.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende: ' + String(r.stderr || '').trim().slice(0, 400));
+}
 
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
 process.exit(fehler ? 1 : 0);

@@ -169,6 +169,7 @@ const e6 = (await W.aufrufen(z, 'immometrica_uebernehmen', { suche_id: '110695',
 ok(e6.nicht_ausgefuehrt && /nicht abgerufen worden/.test(e6.hinweis) && !e6.naechster_aufruf, 'unbekanntes Angebot (nicht im Cache): Hinweis, nichts angelegt, nichts abgerufen');
 
 console.log('F  Fehler der Schnittstelle');
+IM._suchenLeeren();   /* v6240 · Suchliste liegt 15 Minuten im Speicher */
 API.fehler = Object.assign(new Error('ImmoMetrica 401'), { status: 401 });
 r = await IM.immometrica_treffer(ctx(), {});
 ok(r.ok === false && /Zugang ab/.test(r.hinweis), '401: Hinweis, den Schlüssel neu einzutragen');
