@@ -48,7 +48,7 @@ ok(Z.zugangsName('Claude', 'https://claude.ai/api/mcp/auth_callback') === 'Claud
 const zr = lies('backend/src/routes/mcpZugaenge.js');
 ok(/anbieter: 'ChatGPT', kanal: 'chatgpt'/.test(zr) && /CHATGPT_DATENSCHUTZ/.test(zr) && /OpenAI/.test(zr), 'Zustimmung: eigener Zweig für ChatGPT mit OpenAI im Datenschutztext');
 {
-  const m = /const CHATGPT_DATENSCHUTZ = ([\s\S]*?);\n/.exec(zr);
+  const m = /const CHATGPT_DATENSCHUTZ = ([\s\S]*?);\r?\n/.exec(zr);
   ok(m && !/[–;]/.test(m[1].replace(/'\s*\+\s*'/g, '')), 'Datenschutztext ChatGPT ohne „–“ und „;“');
 }
 const srv = lies('backend/src/routes/mcpServer.js');

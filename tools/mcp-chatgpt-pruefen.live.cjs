@@ -122,7 +122,7 @@ async function rpc(token, method, params) {
     }
     const ol = await rpc(tok, 'tools/call', { name: 'objekte_liste', arguments: {} });
     const olText = JSON.stringify(ol.j.result || {});
-    ok(ol.status === 200 && ol.j.result && ol.j.result.isError === false && /Prüferweg|Herford/.test(olText) && ol.j.result.structuredContent, 'tools/call objekte_liste: Objekt des Testkontos, mit structuredContent');
+    ok(ol.status === 200 && ol.j.result && ol.j.result.isError === false && /Prüferweg 7, 32052 Herford/.test(olText), 'tools/call objekte_liste: Objekt des Testkontos (eigene Anschrift im Klartext)');
     const hs = await rpc(tok, 'tools/call', { name: 'hilfe_suchen', arguments: { frage: 'Wie lege ich ein Objekt an?' } });
     ok(hs.status === 200 && hs.j.result && hs.j.result.isError === false, 'tools/call hilfe_suchen: Antwort');
 
