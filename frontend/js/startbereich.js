@@ -361,7 +361,7 @@
     + '.dpsv-pille.ok{background:rgba(63,165,108,.12);color:#2E7D52}'
     + '.dpsv-pille.paket{background:#F6F3EC;color:#8A8276}'
     + '.dpsv-pille.fehler{background:rgba(184,98,92,.12);color:#A04E48}'   /* v6250 · Statusfarbe Rot, nie tokenisiert */
-    + '.dpsv-pille{text-transform:none;letter-spacing:.02em}'
+    + '.dpsv-zeile[data-v="ki"] .dpsv-pille{text-transform:none;letter-spacing:.02em}'   /* v6250 · OpenAI ••••1234 nicht in Versalien */
     + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
     + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
     + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
@@ -684,5 +684,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'v6250', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'v6250a', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
