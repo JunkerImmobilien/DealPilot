@@ -529,7 +529,14 @@
   function fk(id, text, haupt, aus) { return '<button type="button" class="oabi-btn' + (haupt ? ' primary' : '') + '" id="' + id + '"' + (aus ? ' disabled' : '') + '>' + text + '</button>'; }
   function schliessenKnopf(ov) { inhalt(ov, ov.querySelector('.vivi-karte').innerHTML, fk('vivi-abbrechen', 'Schließen')); $('vivi-abbrechen').onclick = schliessen; }
   function schliessen() { var o = $('vivi-ov'); if (o) o.remove(); }
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('vivi-ov') && !_anlegenLaeuft) schliessen(); });
+  /* v6330b · gemessen auf Staging: Esc über dem ViVi-Fenster schloss auch die Einstellungen darunter (settings.js hört
+     am document), mitten im Mehrfachlauf. Jetzt fängt das ViVi-Fenster Esc zuerst (window, Capture) und gibt es nicht
+     weiter. Es schließt nur sich selbst und nur, wenn nichts läuft. */
+  window.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || !$('vivi-ov')) return;
+    ev.stopPropagation();
+    if (ev.key === 'Escape' && $('vivi-ov') && !_anlegenLaeuft) schliessen();
+  }, true);
 
   /* v4400 · nach Anlegen oder Verknüpfen: Objekt offen → Werte lesen, sonst nur die Listen neu (Einstellungen, Deal-Aktion) */
   function nachher(key) {
