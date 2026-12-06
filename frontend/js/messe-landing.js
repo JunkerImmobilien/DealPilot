@@ -199,7 +199,7 @@
       await zeile('Passt es zu mir?', hcText('.eg-amp').replace(/^Passt es zu mir\?\s*/, '') + (sum ? ' Alles zusammen <b>' + sum + '</b> im Monat, die Nebenkosten einzeln aufklappbar.' : ''));
     },
     async function () {   /* 8 · Kurzurteil und Kaufnebenkosten */
-      var nk = qa('.eg-zusatz .eg-nk', q('.eg-karte')).filter(function (x) { return /Kaufnebenkosten/.test(txt(x)); })[0];
+      var nk = qa('.eg-zusatz .eg-nk', q('.eg-karte')).filter(function (x) { return /^Kaufnebenkosten \d/.test(txt(x)); })[0];   /* vid-1206 · auch der Eigenkapital-Hinweis nennt das Wort */
       zeige(nk || hc('.eg-urt'), 10);
       var m = /Kaufnebenkosten ([\d.]+[\s ]€) \(([\d,]+[\s ]%)\)/.exec(txt(nk));   /* vid-1206 · geschütztes Leerzeichen vor € und % */
       await zeile('Kaufnebenkosten', (m ? '<b>' + m[1] + '</b>, ' + m[2] + ' vom Kaufpreis: ' : '') + 'Grunderwerbsteuer, Notar, Grundbuch und Makler einzeln, für die Gemeinde gerechnet.');
