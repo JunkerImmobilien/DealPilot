@@ -53,3 +53,10 @@ Stand 06.12.2026, nur Staging (`8152f7cab`, `v6270a`). Auftrag Marcel 06.12.2026
 
 - Prod: nicht ausgerollt (Auftrag). Geht mit dem nächsten Rollout.
 - Optional, wenn ein Kunde keinen ViVi-Connector verbinden will: ein Lese-Werkzeug `vivi_mietzahlungen` über `/rental-payments` (Soll, Ist, offen je Monat), gleiche Rechte und Abkürzung wie die übrigen `vivi_*`. Heute nicht gebaut, weil ViVi das selbst liefert.
+
+## Nachtrag v6280 bis v6280b: auch unter Start › Verbindungen
+
+- Zeile „ViVi in Claude/ChatGPT“: Adresse `https://mcp.vivi-immo.de/mcp`, „Adresse kopieren“, Pille „ViVi in DealPilot verbunden“ bzw. „nicht verbunden“ / „ab Investor“ (aus `/vivi/verbindung`, derselbe Abruf wie die ViVi-Zeile).
+- Zeile „Skill für Abrechnungen mit ViVi“: „Herunterladen“ (dasselbe ZIP) und „Anleitung“ (dasselbe Fenster, Abschnitt Skill offen).
+- Adresse und ZIP nur in `mcp-apps.js` (`DpMcpApps.VIVI_MCP`, `DpMcpApps.skillZip`), Prüfer `mcp-integrationen-pruefen` 94 (+3).
+- Gemessen bei 1280 und 390 im Headless-Chrome, Bilder `Dateien/MCP/v6280/`. Kopieren ohne Zwischenablage-Recht markiert die Adresse statt eines `prompt()`.
