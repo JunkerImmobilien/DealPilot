@@ -58,10 +58,16 @@
     + '.dpdx-schutz{font-size:11.5px;color:#6E6656;margin:4px 0 0}'
     + '.dpdx-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px}'
     + '.dpdx-of{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}'
+    /* gemessen 06.12.2026 bei 1280 px: die Einstellungen setzen label als Block in Versalien und input/select auf 100 % Breite
+       (Formular-Regeln des Einstellungsfensters). Im Explorer gelten die Maße des Objekt-Explorers. */
+    + '#dpdx label{display:inline-flex!important;gap:4px;align-items:center;flex-wrap:wrap;text-transform:none!important;letter-spacing:0!important;font:12.5px Inter,system-ui,sans-serif!important;color:#5E5747!important;margin:0!important;width:auto!important}'
+    + '#dpdx input[type=text],#dpdx input:not([type]),#dpdx select{width:auto!important;min-width:0;max-width:100%;height:auto!important;min-height:0!important;padding:6px 8px!important;font:13px Inter,system-ui,sans-serif!important;margin:0!important;box-sizing:border-box}'
+    + '#dpdx input[type=checkbox]{width:auto!important;margin:0!important}'
+    + '#dpdx .dpdx-v input[data-f=o]{width:260px!important}'
     + '.dpdx-baumknopf{display:none}'
     + '.dpx-z .vs{flex:1 1 100%;font-size:11.5px;color:var(--wl-b8932f,#b8932f)}'
     + '@media (max-width:700px){#dpdx .dpx-ex{grid-template-columns:1fr}#dpdx .dpx-baum{display:none}#dpdx .dpx-baum.offen{display:block;max-height:46vh}'
-    + '.dpdx-baumknopf{display:inline-flex}#dpdx .dpx-sel{display:none}.dpdx-v .felder>*{flex:1 1 100%}.dpdx-v .felder input,.dpdx-v .felder select{width:100%}}';
+    + '.dpdx-baumknopf{display:inline-flex}#dpdx .dpx-sel{display:none}.dpdx-v .felder>label{flex:1 1 100%}#dpdx .dpdx-v .felder input,#dpdx .dpdx-v .felder select,#dpdx .dpdx-v input[data-f=o]{width:100%!important;flex:1 1 auto}}';
   function css() {
     if (X() && X().css) X().css();
     if (el('dpdx-css')) return;
@@ -383,5 +389,5 @@
     laden().then(zeichnen);
   }
 
-  window.DpDokExplorer = { VERSION: 'v6340b', einbauen: einbauen, _alleOrdner: alleOrdner };
+  window.DpDokExplorer = { VERSION: 'v6340e', einbauen: einbauen, _alleOrdner: alleOrdner };
 })();
