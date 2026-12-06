@@ -518,8 +518,22 @@
     '556e': 'höhere Vormiete (§ 556e BGB)',
     '556f': 'erste Vermietung nach umfassender Modernisierung (§ 556f BGB)'
   };
+  /* v6210 · ZIELMIETE NIE UNTER DER HEUTIGEN MIETE, AUCH DIE EIGENE (Marcel 06.12.2026). Bis hier galt die Untergrenze
+     nur für den Vorschlag (potenzial.js modell, v3343/v3750); eine eigene Zielmiete unter der Ist-Miete zog das Zielbild
+     still unter den Bestand. Reicht der Aufrufer die heutige Miete je m² herein (ist_qm, nur vermietete Wohnung), zählt
+     mindestens sie. Das Feld bleibt, wie eingetragen (unter_ist + Hinweis). Ohne ist_qm alles wie bisher. */
   function zielmieteBremse(p) {
     p = p || {};
+    var r = zielmieteBremseOben(p), ist = zahl(p.ist_qm);
+    if (!(ist > 0) || !(r.qm > 0) || r.qm >= ist - 0.004) return r;
+    var ein = r.eingetragen_qm;
+    r.qm = ist; r.unter_ist = true; r.ist_qm = ist;
+    r.text = ein > 0 && ein < ist - 0.004
+      ? 'Eigene Zielmiete liegt unter der heutigen Miete, gerechnet wird mit der heutigen Miete (' + eur2(ist) + '/m²).'
+      : (r.text ? r.text + '. ' : '') + 'Das liegt unter der heutigen Miete, gerechnet wird mit der heutigen Miete (' + eur2(ist) + '/m²).';
+    return r;
+  }
+  function zielmieteBremseOben(p) {
     var ein = zahl(p.ziel_qm), vgl = zahl(p.vgl_qm), br = p.bremse || null;
     var aus = BREMSE_AUSNAHME[p.ausnahme] ? p.ausnahme : null;
     var og = (br && br.gilt === true && vgl > 0) ? Math.round(vgl * 1.1 * 100) / 100 : null;

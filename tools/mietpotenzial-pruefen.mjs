@@ -859,6 +859,16 @@ const EINH = [{ nr: '1', wfl: '60', ist: '480', status: 'vermietet' }, { nr: '2'
   gleich('O4g Maximum aus Faktor (ohne Marktbewertung): grenze wistg', [r.qm, r.grenze], [7.76, 'wistg']);
   r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 8.43, bremse: { gilt: true }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete' });
   gleich('O4h Bremse gilt: neu_max_qm ohne Wirkung, 110 %', [r.qm, r.obergrenze_qm], [9.27, 9.27]);
+  /* v6210 · Marcel 06.12.2026: die Zielmiete zählt nie unter der heutigen Miete, auch die eigene (ist_qm vom Aufrufer) */
+  r = K.zielmieteBremse({ ziel_qm: 6.0, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, ist_qm: 7.1 });
+  gleich('O4i eigene Zielmiete 6,00 unter Ist 7,10: gerechnet 7,10, Eingabe bleibt 6,00', [r.qm, r.unter_ist, r.eingetragen_qm, r.gekappt], [7.1, true, 6, false]);
+  wahr('O4i Hinweis: unter der heutigen Miete, ohne Semikolon/Gedankenstrich', /Eigene Zielmiete liegt unter der heutigen Miete, gerechnet wird mit der heutigen Miete/.test(r.text) && !/[—–;]/.test(r.text));
+  r = K.zielmieteBremse({ ziel_qm: 7.4, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, ist_qm: 7.1 });
+  gleich('O4j eigene Zielmiete über Ist: unverändert', [r.qm, !!r.unter_ist], [7.4, false]);
+  r = K.zielmieteBremse({ ziel_qm: 6.0, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2 });
+  gleich('O4k ohne ist_qm (Leerstand, Einzel-Check): unverändert', [r.qm, !!r.unter_ist], [6, false]);
+  r = K.zielmieteBremse({ ziel_qm: 9, vgl_qm: 6.47, bremse: { gilt: false }, faktor_ohne: 1.2, neu_max_qm: 7.43, neu_grundlage: 'marktmiete', ist_qm: 8 });
+  gleich('O4l Maximum 7,43 unter Ist 8,00: gerechnet 8,00 (gekappt bleibt)', [r.qm, r.unter_ist, r.gekappt], [8, true, true]);
   r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 8.43, bremse: { gilt: true }, faktor_ohne: 1.2 });
   gleich('O4d Bremse gilt: weiter 110 % (faktor_ohne ohne Wirkung)', [r.qm, r.obergrenze_qm], [9.27, 9.27]);
   r = K.zielmieteBremse({ ziel_qm: 9.5, vgl_qm: 0, bremse: BR });
