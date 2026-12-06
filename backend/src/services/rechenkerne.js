@@ -367,6 +367,20 @@ function schwellenAus(investment) {
  *  liefert dieselben Zahlen und Texte, aus denen marktbericht-profi.js das PDF baut. Für services/mcp/marktbericht.js. */
 function profiDaten() { return _oder_wirf().DpProfiDaten; }
 
+/** v6370 · Eigennutzer-Kern (js/eigennutzer-kern.js, gespiegelt, im selben Fenster wie ScoreTier und DealPilotGnotkg):
+ *  DpEigennutzerKern.rechneDemo(e, d) / .kern(e). Für den Haus-Check im Connector (services/mcp/einrichtung.js). */
+function eigennutzerKern() {
+  const k = _oder_wirf(), E = k._ctx.DpEigennutzerKern;
+  if (!E || typeof E.rechneDemo !== 'function') throw new Error('DpEigennutzerKern fehlt in der Spiegelung (node tools/rechenkerne-spiegeln.mjs)');
+  return E;
+}
+/** v6370 · Die Bewertungsprofile des Investor Deal Score (dealscore2.js getPresets: key, label, description), wie das
+ *  Einrichtungsfenster der App sie liest (onboarding.js _profile). Eine Liste, keine Kopie. */
+function ds2Presets() {
+  const k = _oder_wirf();
+  return (k.DealScore2.getPresets() || []).map((p) => ({ key: p.key, label: p.label, description: p.description || '' }));
+}
+
 /** Welche Quellen gespiegelt sind und wann — fuer Auskunft und Pruefung. */
 function herkunft() {
   _laden();
@@ -382,6 +396,7 @@ module.exports = {
   ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
   qcKerne, schwellenAus,   /* v6090 */
   profiDaten,   /* v6200 */
+  eigennutzerKern, ds2Presets,   /* v6370 · Einrichtung, Haus-Check im Connector */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */
   gebaeudeAhk,                 /* v3006b */

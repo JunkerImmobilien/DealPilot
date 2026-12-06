@@ -19,7 +19,7 @@ const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit 
 const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6360';   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
+const SERVER_VERSION = '6370';   /* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt mit Ansicht · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 

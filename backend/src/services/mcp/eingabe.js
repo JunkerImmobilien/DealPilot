@@ -43,7 +43,7 @@ function mmjj(ym) { return /^\d{4}-\d{2}/.test(ym || '') ? ym.slice(5, 7) + '/' 
 const STAND = { fertig: 'erledigt', offen: 'offen', uebersprungen: 'übersprungen' };
 
 function gefuehrtMd(e) {
-  const t = ['## Objekt geführt erfassen' + (e.objektnummer ? ' (Nr. ' + e.objektnummer + ')' : (e.neu ? ' (neues Objekt)' : ''))];
+  const t = ['## Objekt geführt erfassen' + (e.objektnummer ? ' (Nr. ' + e.objektnummer + ')' : (e.neu ? ' (neues Objekt' + (e.nutzung === 'eigen' ? ', selbst genutzt' : '') + ')' : ''))];   /* v6370 · nutzung */
   const f = e.fortschritt || {};
   t.push('**Fortschritt:** ' + (f.fertig || 0) + ' von ' + (f.bloecke || 0) + ' Schritten' + (f.uebersprungen ? ', ' + f.uebersprungen + ' übersprungen' : '')
     + (e.pflicht_erfasst ? '. Alle Pflichtschritte sind erfasst.' : '. Es fehlen noch Pflichtschritte.'));

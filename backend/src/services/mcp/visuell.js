@@ -673,6 +673,9 @@ const ANSICHT_FUER = { unterlagen_hochladen: HOCH_URI };
 /* v6240 · geführte Eingabe, Mietleiter, ImmoMetrica (services/mcp/eingabe.js), eigene Ansicht ui://dealpilot/eingabe-v6240.html */
 const EG = require('./eingabe');
 EG.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = EG.UI_URI; });
+/* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt (services/mcp/einrichtung.js), eigene Ansicht ui://dealpilot/start-v6370.html */
+const ER = require('./einrichtung');
+ER.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = ER.UI_URI; });
 function mitAnsicht(name) { return istVisuell(name) || !!ANSICHT_FUER[name]; }
 
 /* ── Anbindung an tools/list, tools/call, resources ───────────────────── */
@@ -706,10 +709,11 @@ RESSOURCEN.push(MB.RESSOURCE);   /* v6200 */
 const JAHR = require('./jahr');
 RESSOURCEN.push(JAHR.RESSOURCE);   /* v6210 · Jahresabschluss je Objekt und Portfolio */
 RESSOURCEN.push(EG.RESSOURCE);   /* v6240 · geführte Eingabe, Mietleiter, ImmoMetrica */
+RESSOURCEN.push(ER.RESSOURCE);   /* v6370 · Start und Einrichtung */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : uiHtml())))),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : uiHtml()))))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -783,6 +787,7 @@ function _steuerMd(s) {
   return '**Steuer:** ' + (s.halter ? s.halter + ', ' : '') + s.steuerart + '. ' + s.erklaerung + '\n\n';
 }
 function markdown(e) {
+  if (ER.art(e)) return ER.markdown(e);   /* v6370 · Start und Einrichtung, auch die Rückfrage des Tors */
   if (EG.art(e)) return EG.markdown(e);   /* v6240 · auch die Rückfrage des Tors (vorschau.ergebnis) */
   if (!e || e.ok === false) return (e && e.hinweis) || 'Keine Auswertung.';
   if (e.art === 'marktbericht') return require('./marktbericht').markdown(e);

@@ -120,8 +120,10 @@ async function _vorschauObjektAnlegen(ctx, a, w) {
   let r;
   try { r = await w.fn(ctx, _ohne(a)); } finally { delete ctx.nurPruefen; }
   if (r && r.nur_geprueft) {
+    /* v6370 · _nutzung ist kein Feld der Führung: als nutzung weitergeben, damit objekt_anlegen es nach dem Ja wieder setzt */
+    const f = Object.assign({}, r.wuerde_anlegen || {}), nz = f._nutzung; delete f._nutzung;
     return { ergebnis: { wuerde_anlegen: r.wuerde_anlegen, unbekannte_felder: r.unbekannte_felder },
-      ausfuehren: { felder: r.wuerde_anlegen } };
+      ausfuehren: Object.assign({ felder: f }, nz ? { nutzung: nz } : {}) };
   }
   if (r && r.rueckfrage && r.bereits_vorhanden) {
     return { ergebnis: { bereits_vorhanden: r.bereits_vorhanden, wuerde_anlegen: r.wuerde_anlegen, hinweis_dublette: r.hinweis },
@@ -169,7 +171,8 @@ const VORSCHAU = {
   quickcheck_zuordnen: 'fn',
   unterlagen_hochladen: 'statisch',
   jahresabschluss_festschreiben: 'fn',   /* v6030 · ohne bestaetigt nur die Rückfrage mit Objekt, Jahr und Schritten */
-  jahresabgleich_gefuehrt: 'fn'   /* v6050c · ohne antworten nur lesen (geht unverändert zurück), mit antworten Rückfrage alt/neu */
+  jahresabgleich_gefuehrt: 'fn',   /* v6050c · ohne antworten nur lesen (geht unverändert zurück), mit antworten Rückfrage alt/neu */
+  einrichtung_speichern: 'fn'   /* v6370 · ohne bestaetigt nur die Rückfrage mit alt und neu (services/mcp/einrichtung.js) */
 };
 
 /** Rechnet die Vorschau (schreibt nie). → { ergebnis?, ausfuehren?, frage?, abbruch? } */

@@ -91,6 +91,14 @@
         {
           "datei": "backend/src/routes/marktbericht.js",
           "grund": "Haus-Bericht aus dem Marktbericht des Objekts (POST /marktbericht/hauscheck-objekt)"
+        },
+        {
+          "datei": "backend/src/services/mcp/einrichtung.js",
+          "grund": "v6370 · Connector: Selbst nutzen im Neuen Objekt (objekt_neu) und Haus-Check (haus_check) mit dem Eigennutzer-Kern"
+        },
+        {
+          "datei": "backend/src/services/agentWerkzeuge.js",
+          "grund": "v6370 · objekt_anlegen mit nutzung eigen setzt _nutzung (Connector objekt_gefuehrt, Telegram-Bot)"
         }
       ],
       "backend_erkennung": ""

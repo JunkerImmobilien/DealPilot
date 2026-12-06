@@ -1,12 +1,12 @@
 {
- "erzeugt_am": "2026-12-06T17:15:50.967Z",
+ "erzeugt_am": "2026-12-06T17:28:41.922Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "fc2737096500e006",
-  "index-html": "6d18fdbfd052da99",
+  "index-html": "8233ce451159b24f",
   "grest": "81f3fb0a4de3a6cf",
-  "config": "4a9b38dfb09c75a0"
+  "config": "babe97d5f61dfbd1"
  },
  "daten": {
   "objektarten": {
@@ -6083,9 +6083,90 @@
     "gsfl"
    ],
    "hinweis": "pflicht[art][stufe] ist das Ergebnis von DealPilotObjektReiter.pflichtFuer(stufe, art, garagen) (objekt-reiter.js). zusatz ist die Feldliste, mit der dealpilot-mb.js inputs() den Bericht fuettert; grundfelder steht dort literal in der ersten Zeile von inputs()."
+  },
+  "anlegerprofile": [
+   {
+    "id": "dp",
+    "name": "Ausgewogen",
+    "txt": "DealPilot-Standard, die heutigen Vorbelegungen.",
+    "ds": "balanced",
+    "werte": {
+     "ip_tilgung_default": "1.5",
+     "ip_ek_quote_default": "10",
+     "ip_mietausfall_pct": "1",
+     "ip_min_dscr": "1.2",
+     "ip_angebot_abschlag_pct": ""
+    }
+   },
+   {
+    "id": "vor",
+    "name": "Vorsichtig",
+    "txt": "Mehr Puffer, strengere Grenzen.",
+    "ds": "conservative",
+    "werte": {
+     "ip_tilgung_default": "2",
+     "ip_ek_quote_default": "20",
+     "ip_mietausfall_pct": "3",
+     "ip_min_dscr": "1.3",
+     "ip_angebot_abschlag_pct": "9"
+    }
+   },
+   {
+    "id": "ren",
+    "name": "Renditeorientiert",
+    "txt": "Mehr Hebel, weniger Puffer.",
+    "ds": "optimistic",
+    "werte": {
+     "ip_tilgung_default": "1",
+     "ip_ek_quote_default": "5",
+     "ip_mietausfall_pct": "1",
+     "ip_min_dscr": "1.1",
+     "ip_angebot_abschlag_pct": ""
+    }
+   }
+  ],
+  "profil_grenzen": {
+   "conservative": {
+    "dscr": 1.35,
+    "ltv": 80,
+    "ek": 20,
+    "risk": "Konservativ (sicherheitsorientiert)"
+   },
+   "balanced": {
+    "dscr": 1.2,
+    "ltv": 90,
+    "ek": 10,
+    "risk": "Moderat (ausgewogen)"
+   },
+   "optimistic": {
+    "dscr": 1.05,
+    "ltv": 95,
+    "ek": 5,
+    "risk": "Chancenorientiert (höheres Risiko)"
+   },
+   "lage": {
+    "dscr": 1.15,
+    "ltv": 85,
+    "ek": 15,
+    "risk": "Moderat (ausgewogen)"
+   },
+   "cashflow": {
+    "dscr": 1.3,
+    "ltv": 85,
+    "ek": 15,
+    "risk": "Moderat (ausgewogen)"
+   },
+   "sicherheit": {
+    "dscr": 1.4,
+    "ltv": 75,
+    "ek": 25,
+    "risk": "Konservativ (sicherheitsorientiert)"
+   }
   }
  },
  "inhalt": {
+  "anlegerprofile": "e04b10da5180ec83",
+  "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",
   "bewertung": "4119201154a9f321",
   "landing_fragen": "c95130eb227eb91e"

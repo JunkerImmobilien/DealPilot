@@ -84,6 +84,21 @@ const PROMPTS = [
       + '2. Zeig Summe Kaufpreise, Mieten, Cashflow und DSCR des Bestands, dazu je Objekt Score mit Stufe.\n'
       + '3. Nenne die zwei schwächsten Objekte und je den größten Hebel (cashflow_hebel_portfolio, portfolio_potenzial).\n'
       + '4. Wenn ich ein Diagramm will und es ein Werkzeug dafür gibt, nutze es.\n' + REGELN },
+  /* v6370 · Einstieg wie der Start der App (services/mcp/einrichtung.js): drei Wege als Wahlkarten */
+  { name: 'dealpilot_starten', title: 'DealPilot starten',
+    description: 'Der Einstieg: DealPilot einrichten, ein neues Objekt anlegen (Vermieten oder Selbst nutzen) oder einen Quick-Check machen, geführt und mit Ansicht.',
+    arguments: [{ name: 'weg', description: 'einrichten, neues_objekt oder quickcheck (ohne Angabe zeigst du mir die drei Wege)', required: false }],
+    text: (a) => {
+      const w = String(a.weg || '').toLowerCase();
+      const direkt = /einricht/.test(w) ? 'einrichtung_gefuehrt' : /neu|objekt/.test(w) ? 'objekt_neu' : /quick|check/.test(w) ? 'quickcheck_gefuehrt' : null;
+      return 'Ich will mit DealPilot loslegen.\n\nAblauf:\n'
+        + (direkt ? '1. Ruf ' + direkt + ' auf.\n' : '1. Ruf dealpilot_start auf und zeig mir die drei Wege als Karten. Ich wähle einen.\n')
+        + '2. DealPilot einrichten: einrichtung_gefuehrt, Schritt für Schritt (Anlegerprofil, Steuer, Bewertung), meine Antworten immer ALLE zurückgeben. '
+        + 'Gespeichert wird erst nach meinem Ja über den nächsten Aufruf von einrichtung_speichern, vorher zeigst du mir alt und neu.\n'
+        + '3. Neues Objekt: objekt_neu, zuerst Vermieten oder Selbst nutzen, dann Quick-Check bzw. Haus-Check oder komplettes Objekt (dann objekt_gefuehrt).\n'
+        + '4. Quick-Check: quickcheck_gefuehrt, die sechs Zahlen nacheinander oder auf einmal. Als Objekt anlegen nur nach meinem Ja (quickcheck_uebernehmen).\n'
+        + '5. Aussehen, Detailgrad, Daten für PDFs und alle Zugangsdaten (ViVi, ImmoMetrica, Hub) mache ich in der App, du nennst nur den Link.\n' + REGELN;
+    } },
   /* v6080 · geführte Eingabe der App über den Connector (services/mcp/gefuehrt.js) */
   { name: 'objekt_gefuehrt_erfassen', title: 'Objekt geführt erfassen',
     description: 'Ein Objekt Frage für Frage erfassen wie mit der geführten Eingabe der App, bis Deal-Score und Kennzahlen stehen.',
@@ -170,7 +185,9 @@ const ERWAEHNT = ['schnellcheck', 'objekt_anlegen', 'was_waere_wenn', 'steuer_ch
   'objekt_gefuehrt', 'akquise_expose', 'akquise_anlegen', 'marktpreis_ohne_objekt',
   /* v6270 · abrechnung_mit_vivi */
   'vivi_einheiten', 'vivi_belege', 'vivi_darlehen', 'vivi_vorgaenge', 'vivi_handwerker', 'einheiten_lesen', 'bewirtschaftung_lesen',
-  'finanzierung_lesen', 'soll_ist_lesen', 'pdf_erstellen', 'jahresabgleich_gefuehrt', 'mieterhoehung_berechnen', 'mieterhoehung_eintragen'];
+  'finanzierung_lesen', 'soll_ist_lesen', 'pdf_erstellen', 'jahresabgleich_gefuehrt', 'mieterhoehung_berechnen', 'mieterhoehung_eintragen',
+  /* v6370 · dealpilot_starten */
+  'dealpilot_start', 'einrichtung_gefuehrt', 'einrichtung_speichern', 'objekt_neu', 'quickcheck_gefuehrt', 'quickcheck_uebernehmen'];
 const OPTIONAL = ['unterlagen_hochladen', 'mietspiegel', 'jahresabschluss', 'steuer_verlauf'];
 
 module.exports = { liste, holen, PROMPTS, ERWAEHNT, OPTIONAL, _setzeFinde };
