@@ -1,5 +1,5 @@
 {
-  "stand": "2026-11-26",
+  "stand": "2026-12-06",
   "form": "LZS [%] = c + a_ETW + a_MFH + a_WGH + r * min(80, max(5, RND))/10 + s * Stadt",
   "herkunft": "DealPilot-Naeherung aus allen amtlichen Liegenschaftszinssaetzen des Registers (Wohnnutzung, juengster Jahrgang je Zweig), kleinste Quadrate",
   "kennzeichnung": "abgeleitet aus der DealPilot-Formel (nie amtlich)",
@@ -18,12 +18,12 @@
     "nicht": "Gewerbe, Buero, Handel, Sonderimmobilien; nie wo der Ausschuss einen Wert fuehrt (auch keinen gesperrten: dann Weg zum Ausschuss)"
   },
   "koeffizienten": {
-    "c": 1.035,
-    "ETW": 0.148,
-    "MFH": 1.594,
-    "WGH": 2.677,
-    "je_10_jahre_rnd": 0.248,
-    "stadt": -0.679
+    "c": 1.061,
+    "ETW": 0.154,
+    "MFH": 1.599,
+    "WGH": 2.686,
+    "je_10_jahre_rnd": 0.24,
+    "stadt": -0.681
   },
   "rnd_ersatz": {
     "EZFH": 38,
@@ -33,7 +33,7 @@
   },
   "daten": {
     "saetze": 1060,
-    "ausschuesse": 135,
+    "ausschuesse": 134,
     "laender": [
       "BB",
       "BW",
@@ -52,28 +52,28 @@
   "pruefung": {
     "methode": "Leave-one-Land-out (massgeblich) und Leave-one-Ausschuss-out; |Naeherung - amtlich| in Prozentpunkten",
     "lolo": {
-      "median_pp": 0.693,
-      "p80_pp": 1.359,
-      "p90_pp": 1.718,
-      "p95_pp": 2.068
+      "median_pp": 0.698,
+      "p80_pp": 1.358,
+      "p90_pp": 1.691,
+      "p95_pp": 2.048
     },
     "loao": {
-      "median_pp": 0.54,
-      "p80_pp": 1.119,
-      "p90_pp": 1.527,
+      "median_pp": 0.543,
+      "p80_pp": 1.114,
+      "p90_pp": 1.518,
       "p95_pp": 1.856
     },
     "in_stichprobe": {
       "median_pp": 0.529,
-      "p80_pp": 1.085,
-      "p90_pp": 1.477,
-      "p95_pp": 1.812
+      "p80_pp": 1.076,
+      "p90_pp": 1.471,
+      "p95_pp": 1.808
     },
     "bewg256_lolo": {
       "median_pp": 0.8,
-      "p80_pp": 1.404,
+      "p80_pp": 1.426,
       "p90_pp": 1.8,
-      "p95_pp": 2.122
+      "p95_pp": 2.101
     },
     "besser_als_256_in_laendern": "7 von 12",
     "je_land": {
@@ -84,57 +84,57 @@
       },
       "HE": {
         "saetze": 79,
-        "formel_median_pp": 0.54,
+        "formel_median_pp": 0.546,
         "bewg256_median_pp": 0.8
       },
       "NI": {
         "saetze": 125,
-        "formel_median_pp": 0.407,
+        "formel_median_pp": 0.402,
         "bewg256_median_pp": 0.4
       },
       "TH": {
         "saetze": 51,
-        "formel_median_pp": 1.74,
+        "formel_median_pp": 1.735,
         "bewg256_median_pp": 1.2
       },
       "ST": {
         "saetze": 48,
-        "formel_median_pp": 1.733,
+        "formel_median_pp": 1.726,
         "bewg256_median_pp": 0.9
       },
       "SH": {
         "saetze": 16,
-        "formel_median_pp": 1.05,
+        "formel_median_pp": 1.054,
         "bewg256_median_pp": 0.62
       },
       "BB": {
         "saetze": 83,
-        "formel_median_pp": 0.556,
+        "formel_median_pp": 0.562,
         "bewg256_median_pp": 0.7
       },
       "SN": {
         "saetze": 42,
-        "formel_median_pp": 0.897,
+        "formel_median_pp": 0.876,
         "bewg256_median_pp": 1.76
       },
       "BW": {
         "saetze": 116,
-        "formel_median_pp": 0.333,
+        "formel_median_pp": 0.329,
         "bewg256_median_pp": 0.69
       },
       "RP": {
         "saetze": 11,
-        "formel_median_pp": 0.321,
+        "formel_median_pp": 0.317,
         "bewg256_median_pp": 1.22
       },
       "MV": {
         "saetze": 8,
-        "formel_median_pp": 2.192,
+        "formel_median_pp": 2.188,
         "bewg256_median_pp": 1.65
       },
       "BY": {
         "saetze": 1,
-        "formel_median_pp": 0.625,
+        "formel_median_pp": 0.631,
         "bewg256_median_pp": 1.2
       }
     },
@@ -147,24 +147,24 @@
       "SN"
     ],
     "loao_einsatz": {
-      "median_pp": 0.512,
+      "median_pp": 0.514,
       "p80_pp": 0.977,
-      "p90_pp": 1.264,
-      "p95_pp": 1.523
+      "p90_pp": 1.262,
+      "p95_pp": 1.513
     },
     "spanne_p80_pp": {
-      "EZFH": 0.923,
-      "ETW": 0.84,
-      "MFH": 1.156,
-      "WGH": 1.349
+      "EZFH": 0.927,
+      "ETW": 0.845,
+      "MFH": 1.143,
+      "WGH": 1.323
     },
     "spanne_methode": "P80 der |Fehler| je Objektart, Leave-one-Ausschuss-out, nur Laender aus laender_einsatz; Deckung mit Halbbreite ohne den eigenen Ausschuss",
     "spanne_deckung": {
-      "gesamt_pct": 79.8,
+      "gesamt_pct": 79.9,
       "je_objektart": {
         "EZFH": {
           "saetze": 290,
-          "deckung_pct": 79.3
+          "deckung_pct": 79.7
         },
         "ETW": {
           "saetze": 215,
@@ -223,8 +223,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.41,
           "landesmittel_p80_pp": 0.98,
-          "formel_median_pp": 0.5,
-          "formel_p80_pp": 1.332,
+          "formel_median_pp": 0.505,
+          "formel_p80_pp": 1.336,
           "bewg256_median_pp": 0.51
         },
         "spanne_p80_pp": 0.98,
@@ -243,7 +243,7 @@
           "landesmittel_median_pp": 0.508,
           "landesmittel_p80_pp": 1.092,
           "formel_median_pp": 0.573,
-          "formel_p80_pp": 0.945,
+          "formel_p80_pp": 0.946,
           "bewg256_median_pp": 0.52
         },
         "spanne_p80_pp": 1.092,
@@ -261,8 +261,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.32,
           "landesmittel_p80_pp": 0.77,
-          "formel_median_pp": 0.286,
-          "formel_p80_pp": 0.577,
+          "formel_median_pp": 0.291,
+          "formel_p80_pp": 0.573,
           "bewg256_median_pp": 0.72
         },
         "spanne_p80_pp": 0.77,
@@ -280,8 +280,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 1.3,
           "landesmittel_p80_pp": 1.78,
-          "formel_median_pp": 1.052,
-          "formel_p80_pp": 1.544,
+          "formel_median_pp": 1.062,
+          "formel_p80_pp": 1.533,
           "bewg256_median_pp": 1.265
         },
         "spanne_p80_pp": 1.78,
@@ -371,8 +371,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.55,
           "landesmittel_p80_pp": 0.7,
-          "formel_median_pp": 0.52,
-          "formel_p80_pp": 0.86,
+          "formel_median_pp": 0.521,
+          "formel_p80_pp": 0.857,
           "bewg256_median_pp": 0.7
         },
         "spanne_p80_pp": 0.7,
@@ -390,8 +390,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.4,
           "landesmittel_p80_pp": 0.8,
-          "formel_median_pp": 0.508,
-          "formel_p80_pp": 0.856,
+          "formel_median_pp": 0.514,
+          "formel_p80_pp": 0.845,
           "bewg256_median_pp": 0.6
         },
         "spanne_p80_pp": 0.8,
@@ -409,7 +409,7 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.2,
           "landesmittel_p80_pp": 1.2,
-          "formel_median_pp": 0.454,
+          "formel_median_pp": 0.456,
           "formel_p80_pp": 0.804,
           "bewg256_median_pp": 1.1
         },
@@ -428,8 +428,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.6,
           "landesmittel_p80_pp": 1.92,
-          "formel_median_pp": 0.811,
-          "formel_p80_pp": 1.479,
+          "formel_median_pp": 0.808,
+          "formel_p80_pp": 1.482,
           "bewg256_median_pp": 0.85
         },
         "spanne_p80_pp": 1.92,
@@ -483,8 +483,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.45,
           "landesmittel_p80_pp": 0.8,
-          "formel_median_pp": 0.483,
-          "formel_p80_pp": 0.943,
+          "formel_median_pp": 0.48,
+          "formel_p80_pp": 0.947,
           "bewg256_median_pp": 0.35
         },
         "spanne_p80_pp": 0.8,
@@ -502,8 +502,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.32,
           "landesmittel_p80_pp": 0.4,
-          "formel_median_pp": 0.279,
-          "formel_p80_pp": 0.44,
+          "formel_median_pp": 0.277,
+          "formel_p80_pp": 0.442,
           "bewg256_median_pp": 0.7
         },
         "spanne_p80_pp": 0.4,
@@ -529,7 +529,7 @@
       },
       "NW|EZFH": {
         "saetze": 156,
-        "ausschuesse": 57,
+        "ausschuesse": 56,
         "median_pct": 1.6,
         "jahrgang_von": 2023,
         "jahrgang_bis": 2025,
@@ -539,8 +539,8 @@
         "fehler_loao": {
           "landesmittel_median_pp": 0.4,
           "landesmittel_p80_pp": 0.7,
-          "formel_median_pp": 0.521,
-          "formel_p80_pp": 0.987,
+          "formel_median_pp": 0.534,
+          "formel_p80_pp": 1.024,
           "bewg256_median_pp": 0.9
         },
         "spanne_p80_pp": 0.7,
@@ -548,8 +548,8 @@
       },
       "NW|ETW": {
         "saetze": 130,
-        "ausschuesse": 70,
-        "median_pct": 2,
+        "ausschuesse": 69,
+        "median_pct": 1.95,
         "jahrgang_von": 2023,
         "jahrgang_bis": 2025,
         "verdrahtet": true,
@@ -557,17 +557,17 @@
         "formel_rechnet_im_land": true,
         "fehler_loao": {
           "landesmittel_median_pp": 0.4,
-          "landesmittel_p80_pp": 0.76,
-          "formel_median_pp": 0.48,
-          "formel_p80_pp": 0.896,
-          "bewg256_median_pp": 1
+          "landesmittel_p80_pp": 0.8,
+          "formel_median_pp": 0.481,
+          "formel_p80_pp": 0.919,
+          "bewg256_median_pp": 1.05
         },
-        "spanne_p80_pp": 0.76,
-        "spanne_deckung_pct": 80
+        "spanne_p80_pp": 0.8,
+        "spanne_deckung_pct": 83.1
       },
       "NW|MFH": {
         "saetze": 137,
-        "ausschuesse": 71,
+        "ausschuesse": 70,
         "median_pct": 2.9,
         "jahrgang_von": 2024,
         "jahrgang_bis": 2026,
@@ -575,33 +575,33 @@
         "grund": "besser_als_formel_und_256",
         "formel_rechnet_im_land": true,
         "fehler_loao": {
-          "landesmittel_median_pp": 0.4,
-          "landesmittel_p80_pp": 0.9,
-          "formel_median_pp": 0.604,
-          "formel_p80_pp": 1.123,
+          "landesmittel_median_pp": 0.45,
+          "landesmittel_p80_pp": 1,
+          "formel_median_pp": 0.61,
+          "formel_p80_pp": 1.11,
           "bewg256_median_pp": 1.1
         },
-        "spanne_p80_pp": 0.9,
-        "spanne_deckung_pct": 81
+        "spanne_p80_pp": 1,
+        "spanne_deckung_pct": 82.5
       },
       "NW|WGH": {
         "saetze": 57,
-        "ausschuesse": 55,
+        "ausschuesse": 54,
         "median_pct": 4.2,
         "jahrgang_von": 2023,
         "jahrgang_bis": 2025,
         "verdrahtet": false,
-        "grund": "nicht_besser_als_256",
+        "grund": "formel_besser",
         "formel_rechnet_im_land": true,
         "fehler_loao": {
-          "landesmittel_median_pp": 0.5,
-          "landesmittel_p80_pp": 1.08,
-          "formel_median_pp": 0.437,
-          "formel_p80_pp": 1.014,
+          "landesmittel_median_pp": 0.4,
+          "landesmittel_p80_pp": 1,
+          "formel_median_pp": 0.398,
+          "formel_p80_pp": 1,
           "bewg256_median_pp": 0.5
         },
-        "spanne_p80_pp": 1.08,
-        "spanne_deckung_pct": 78.9
+        "spanne_p80_pp": 1,
+        "spanne_deckung_pct": 80.7
       },
       "RP|EZFH": {
         "saetze": 1,

@@ -73,7 +73,7 @@ for (const s of juengst.values()) {
     else meine.push({ sw, rnd, brw: null, w: werte[0].w, brwAchse: 0 });
   }
   if (!meine.length) { nichtAuswertbar++; continue; }
-  for (const m of meine) P.push({ ...m, F: familie(s.zweig), land: s.land_code, gaa: s.gaa_name || String(s.ags).slice(0, 5), stadt: istStadt(s) ? 1 : 0, ost: OST.has(s.land_code) ? 1 : 0 });
+  for (const m of meine) P.push({ ...m, ags: String(s.ags), F: familie(s.zweig), land: s.land_code, gaa: s.gaa_name || String(s.ags).slice(0, 5), stadt: istStadt(s) ? 1 : 0, ost: OST.has(s.land_code) ? 1 : 0 });
 }
 console.error = _err; console.warn = _warn;
 
@@ -129,6 +129,67 @@ console.log('nur Formeln mit BRW (' + PB.length + ' Punkte): SWF = 1 ' + kennz(b
 console.log('wo sie bricht (LOLO nach amtlichem Faktor): ' + nachIst.map((x) => x.amtlich_von + '-' + x.amtlich_bis + ': ' + x.median_pct + '/' + x.p90_pct + ' %').join(' · '));
 console.log('je Land (Median %, amtl. Median): ' + laender.map((l) => l + ' ' + lolo.jeGruppe[l].median_pct + ' (' + lolo.jeGruppe[l].amtlich_median + ')').join('  '));
 console.log('Koeffizienten: c ' + r3(b[0]) + ' · ln SW ' + r3(b[1]) + ' · RND/10 ' + r3(b[2]) + ' · RDH ' + r3(b[3]) + ' · Stadt ' + r3(b[4]) + ' · Ost ' + r3(b[5]));
+
+/* ── 3 · 06.12.2026 · REGIONALER WEG UND EINSATZDECKUNG ──────────────────────────────────────────
+   Marcel 06.12.2026: „sachwertfaktor formel kannst du bauen wenn das genauer ist". Gemessen wird deshalb
+   zusaetzlich der regionale Weg (wie das Mietmodell und das LZS-Landesmittel): der Median der UEBRIGEN
+   Ausschuesse desselben Regierungsbezirks (AGS 1-3), sonst des Landes, am selben Rasterpunkt (Sachwert, RND,
+   BRW, Hausart), mindestens 2 Ausschuesse - Leave-one-Ausschuss-out. Daneben die Formel mit Landeseffekt (LOAO).
+   Und die EINSATZDECKUNG: in wie vielen Gemeinden je Land die Naeherung ueberhaupt rechnen duerfte (kein
+   Registersatz fuer EZFH/RDH oder nur eine Zugangssperre, wie registerSperreKlasse beim LZS). Ein Land zaehlt (mit mindestens 8 Ausschuessen, wie das LZS-Landesmittel)
+   nur, wenn es dort Einsatzgemeinden gibt UND der Weg dort gemessen 25 % besser ist (Median und P90). */
+const RB = (q) => q.ags.slice(0, 3), LA = (q) => q.land;
+const proPunkt = new Map(); for (const p of P) { const k = p.sw + '|' + p.rnd + '|' + (p.brw || '-') + '|' + p.F; (proPunkt.get(k) || proPunkt.set(k, []).get(k)).push(p); }
+function regional(p, minN = 2) {
+  const pool = (proPunkt.get(p.sw + '|' + p.rnd + '|' + (p.brw || '-') + '|' + p.F) || []).filter((q) => q.gaa !== p.gaa);
+  for (const st of [RB, LA]) {
+    const l = pool.filter((q) => st(q) === st(p)); const je = new Map(); for (const q of l) (je.get(q.gaa) || je.set(q.gaa, []).get(q.gaa)).push(q.w);
+    if (je.size >= minN) return median([...je.values()].map(median));
+  }
+  return null;
+}
+const mL = (p) => [...m0(p), ...laender.map((l) => (p.land === l ? 1 : 0))];
+const loaoL = auslassen((p) => p.gaa, P, mL);
+const posL = new Map(), posA = new Map();
+{ let i = 0; for (const g of [...new Set(P.map((p) => p.land))]) for (const p of P) if (p.land === g) posL.set(p, lolo.e[i++]); }
+{ let i = 0; for (const g of [...new Set(P.map((p) => p.gaa))]) for (const p of P) if (p.gaa === g) posA.set(p, loaoL.e[i++]); }
+const regE = P.map((p) => { const v = regional(p); return v == null ? null : pct(v, p.w); });
+const regPkt = P.filter((_, i) => regE[i] != null);
+console.log('Regional (Regierungsbezirk > Land, LOAO, Deckung ' + Math.round(100 * regPkt.length / P.length) + ' %): '
+  + kennz(regE.filter((x) => x != null)).median_pct + ' % / P90 ' + kennz(regE.filter((x) => x != null)).p90_pct + ' %   SWF = 1 an denselben Punkten '
+  + kennz(regPkt.map((p) => pct(1, p.w))).median_pct + ' % / P90 ' + kennz(regPkt.map((p) => pct(1, p.w))).p90_pct + ' %   Formel+Land LOAO '
+  + kennz(loaoL.e).median_pct + ' % / P90 ' + kennz(loaoL.e).p90_pct + ' %');
+/* Einsatzdeckung aus dem echten Register und der Gemeindeliste (grundsteuer-gemeinden.json, 10.734 Gemeinden) */
+const einsatz = {};
+try {
+  const R = await imp('ausschuss_register.js');
+  const gem = Object.keys(JSON.parse(fs.readFileSync(path.join(LIB, 'nebenkosten/grundsteuer-gemeinden.json'), 'utf8')).gemeinden);
+  const LC = { '01': 'SH', '02': 'HH', '03': 'NI', '04': 'HB', '05': 'NW', '06': 'HE', '07': 'RP', '08': 'BW', '09': 'BY', '10': 'SL', '11': 'BE', '12': 'BB', '13': 'MV', '14': 'SN', '15': 'ST', '16': 'TH' };
+  const ZUGANG = ['kostenpflichtig', 'genehmigungspflichtig', 'nichtkommerziell', 'auf_anfrage'];
+  console.error = () => {};
+  for (const a of gem) {
+    const l = LC[a.slice(0, 2)]; const e = (einsatz[l] ||= { gemeinden: 0, ohne_satz: 0, nur_zugang: 0 }); e.gemeinden++;
+    const s = R.finde('sachwertfaktor', a).filter((x) => !x.zweig || familie(x.zweig));
+    if (!s.length) e.ohne_satz++;
+    else if (!s.some((x) => x.vollstaendig !== false && x.formel) && s.some((x) => ZUGANG.includes(x.zugang)) && !s.some((x) => x.vollstaendig === false && !ZUGANG.includes(x.zugang))) e.nur_zugang++;
+  }
+  console.error = _err;
+} catch (x) { console.error = _err; console.log('Einsatzdeckung nicht messbar: ' + x.message); }
+const f2 = (e) => (e.length ? r3(median(e)) + '/' + r3(quantil(e, 0.9)) : '-');
+const jeLandWege = {};
+console.log('je Land (Median/P90 %): SWF = 1 | Formel LOLO | Formel+Land LOAO | Regional LOAO || Einsatzgemeinden (ohne Satz + nur Zugangssperre)');
+for (const L of [...new Set([...laender, ...Object.keys(einsatz)])].sort()) {
+  const q = P.filter((p) => p.land === L); const r = P.map((p, i) => (p.land === L ? regE[i] : null)).filter((x) => x != null);
+  const b1 = q.map((p) => pct(1, p.w)), fL = q.map((p) => posL.get(p)), fA = q.map((p) => posA.get(p));
+  const ein = einsatz[L] ? einsatz[L].ohne_satz + einsatz[L].nur_zugang : 0;
+  const besteht = (e) => e.length >= 50 && new Set(q.map((p) => p.gaa)).size >= 8 && median(e) <= 0.75 * median(b1) && quantil(e, 0.9) <= 0.75 * quantil(b1, 0.9);
+  jeLandWege[L] = { punkte: q.length, ausschuesse: new Set(q.map((p) => p.gaa)).size, einsatzgemeinden: ein,
+    besteht: { formel_lolo: besteht(fL), formel_land_loao: besteht(fA), regional_loao: besteht(r) } };
+  console.log('  ' + L.padEnd(3) + f2(b1).padEnd(14) + '| ' + f2(fL).padEnd(14) + '| ' + f2(fA).padEnd(14) + '| ' + f2(r).padEnd(14) + '|| ' + ein
+    + (q.length ? '  (' + q.length + ' Punkte, ' + jeLandWege[L].ausschuesse + ' Ausschuesse)' : '  (keine Werte)'));
+}
+const einsatzLaender = Object.entries(jeLandWege).filter(([, v]) => v.einsatzgemeinden > 0 && (v.besteht.formel_lolo || v.besteht.formel_land_loao || v.besteht.regional_loao)).map(([l]) => l);
+console.log('Laender mit Einsatzgemeinden UND einem Weg, der die Schwelle besteht (>= 8 Ausschuesse wie das LZS-Landesmittel): ' + (einsatzLaender.join(' ') || 'keine'));
 
 let lernkurve = null;
 if (LERNKURVE) {
