@@ -17,9 +17,18 @@
 //   node tools/youtube-videothek-hochladen.mjs --trocken          Plan zeigen, nichts hochladen, keine Anmeldung
 //   node tools/youtube-videothek-hochladen.mjs                    alles, was noch nicht hochgeladen ist
 //   node tools/youtube-videothek-hochladen.mjs --max=3            höchstens 3 Videos in diesem Lauf
-//   node tools/youtube-videothek-hochladen.mjs --nur=<video-id>   nur dieses Video
+//   node tools/youtube-videothek-hochladen.mjs --nur=<id>[,<id>]  nur diese Videos (in dieser Reihenfolge)
+//   node tools/youtube-videothek-hochladen.mjs --ersetzen=<id>[,<id>]   (yt-ersetzen-1, 06.12.2026)
+//       schon hochgeladene Videos durch die neue Fassung aus videos.json ersetzen: neue Fassung hochladen
+//       (gleiche Metadaten, gleicher Öffentlichkeits-Status bzw. gleicher Termin, gleiche Playlist-Position,
+//       Vorschaubild), die alte auf „nicht gelistet“ setzen und in ihre Beschreibung oben den Link auf die
+//       neue schreiben. NIE löschen. Im Stand steht danach die neue ID, die alte unter `ersetzt`.
+//       --ersetzen=auto nimmt alle hochgeladenen, deren Datei im Stand (`datei`) nicht mehr die aus
+//       videos.json ist. Ersetzungen laufen vor neuen Uploads; --max zählt beide zusammen.
 // Stand (welches Video welche YouTube-ID hat): Dateien/Social-Media/YouTube/upload-stand.json — doppelt
 // hochladen ist damit ausgeschlossen, ein abgebrochener Lauf setzt beim nächsten Video fort.
+// Bricht die Token-Erneuerung ab (Testmodus: Refresh-Token gilt etwa 7 Tage), öffnet das Werkzeug die
+// Google-Anmeldung im Browser. --ohne-anmeldung bricht stattdessen mit Rückgabe 4 ab (für Läufe ohne Marcel).
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -57,7 +66,12 @@ function kapitelText(kap, dauer) {
   if (!Array.isArray(kap) || !kap.length) return '';
   const liste = kap.map(k => ({ t: +k.t || 0, titel: String(k.titel || '').trim() })).filter(k => k.titel).sort((a, b) => a.t - b.t);
   if (liste[0].t > 0) liste.unshift({ t: 0, titel: 'Einstieg' });
-  // YouTube: mindestens 3 Kapitel, jedes mindestens 10 s
+  // YouTube: mindestens 3 Kapitel, jedes mindestens 10 s. Zu kurze gehen im vorigen auf (yt-ersetzen-1),
+  // statt dass die Kapitel ganz wegfallen.
+  for (let i = 1; i < liste.length;) {
+    if (liste[i].t - liste[i - 1].t < 10) liste.splice(i, 1); else i++;
+  }
+  while (liste.length > 1 && dauer && dauer - liste[liste.length - 1].t < 10) liste.pop();
   const ok = liste.length >= 3 && liste.every((k, i) => (i + 1 < liste.length ? liste[i + 1].t : (dauer || Infinity)) - k.t >= 10);
   return ok ? 'Kapitel\n' + liste.map(k => zeit(k.t) + ' ' + k.titel).join('\n') : '';
 }
@@ -99,20 +113,38 @@ function termine(anzahl, ab) {
 
 // Plan: alle Videos der Videothek in ihrer Reihenfolge
 const alle = vt.videos.filter(v => !v.geplant && (v.datei || v.datei_ton));
-const offen = alle.filter(v => !stand.videos[v.id]?.youtube_id && (!arg.nur || v.id === arg.nur));
+const liste = s => (s && s !== true) ? String(s).split(',').map(x => x.trim()).filter(Boolean) : [];
+const nurListe = liste(arg.nur);
+for (const id of [...nurListe, ...liste(arg.ersetzen).filter(x => x !== 'auto')]) if (!alle.some(v => v.id === id)) { console.error('Unbekannte Video-ID: ' + id); process.exit(2); }
+const offen = alle.filter(v => !stand.videos[v.id]?.youtube_id && (!nurListe.length || nurListe.includes(v.id)))
+  .sort((a, b) => nurListe.length ? nurListe.indexOf(a.id) - nurListe.indexOf(b.id) : 0);
 const letzterTermin = Object.values(stand.videos).map(x => x.publishAt).filter(Boolean).sort().pop();
 const spezialOffen = offen.filter(v => KAT_STATUS[v.kategorie] === 'termin');
 const terminListe = termine(spezialOffen.length, letzterTermin ? new Date(letzterTermin) : new Date());
-const plan = offen.map(v => {
+
+// Ersetzen (yt-ersetzen-1): Status und Termin der alten Fassung übernehmen. Ein Termin, der schon vorbei
+// ist, heißt: das Video ist inzwischen öffentlich, die neue Fassung geht sofort öffentlich.
+const ersetzIds = arg.ersetzen === 'auto'
+  ? alle.filter(v => stand.videos[v.id]?.youtube_id && stand.videos[v.id].datei && stand.videos[v.id].datei !== metadaten(v).datei).map(v => v.id)
+  : liste(arg.ersetzen);
+const ersetzPlan = ersetzIds.map(id => {
+  const v = alle.find(x => x.id === id), alt = stand.videos[id];
+  if (!alt?.youtube_id) { console.error('Nicht ersetzbar, noch nicht hochgeladen: ' + id + ' (normal hochladen mit --nur=' + id + ')'); process.exit(2); }
+  const zukunft = alt.publishAt && new Date(alt.publishAt).getTime() > Date.now() + 15 * 60000;
+  const modus = zukunft ? 'termin' : (alt.status === 'private' && alt.publishAt ? 'public' : alt.status || KAT_STATUS[v.kategorie] || 'unlisted');
+  return { v, m: metadaten(v), modus, publishAt: zukunft ? alt.publishAt : null, ersetzt: alt };
+});
+
+const plan = [...ersetzPlan, ...offen.map(v => {
   const modus = KAT_STATUS[v.kategorie] || 'unlisted';
   const publishAt = modus === 'termin' ? terminListe[spezialOffen.indexOf(v)].toISOString() : null;
   return { v, m: metadaten(v), modus, publishAt };
-}).slice(0, arg.max ? +arg.max : undefined);
+})].slice(0, arg.max ? +arg.max : undefined);
 
-console.log(`Videothek: ${alle.length} Videos · schon auf YouTube: ${alle.length - offen.length} · dieser Lauf: ${plan.length}`);
+console.log(`Videothek: ${alle.length} Videos · schon auf YouTube: ${alle.filter(v => stand.videos[v.id]?.youtube_id).length} · zu ersetzen: ${ersetzPlan.length} · dieser Lauf: ${plan.length}`);
 for (const p of plan) {
   const wann = p.publishAt ? 'Termin ' + new Date(p.publishAt).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : p.modus === 'public' ? 'sofort öffentlich' : 'nicht gelistet';
-  console.log(`- [${katName[p.v.kategorie] || p.v.kategorie}] ${p.m.titel} · ${wann}${p.m.beschreibung.includes('Kapitel\n') ? ' · Kapitel' : ''}`);
+  console.log(`- ${p.ersetzt ? 'ERSETZT ' + p.ersetzt.youtube_id + ' (alt → nicht gelistet) · ' : ''}[${katName[p.v.kategorie] || p.v.kategorie}] ${p.m.titel} · ${wann}${p.m.beschreibung.includes('Kapitel\n') ? ' · Kapitel' : ''} · ${p.m.datei}`);
 }
 if (TROCKEN) { console.log('\n--trocken: nichts hochgeladen.'); process.exit(0); }
 if (!plan.length && !arg.beschreibung) process.exit(0);
@@ -140,6 +172,7 @@ async function tokenHolen(c) {
       if (r.ok) { const n = await r.json(); const neu = { ...t, ...n, expires_at: Date.now() + n.expires_in * 1000 }; fs.writeFileSync(TOKEN, JSON.stringify(neu)); return neu; }
     }
   }
+  if (arg['ohne-anmeldung']) { console.error('Token abgelaufen, neue Google-Anmeldung nötig (Marcel: node tools/youtube-videothek-hochladen.mjs --max=1 selbst starten und im Browser bestätigen). Abbruch, nichts hochgeladen.'); process.exit(4); }
   // Anmeldung im Browser (Loopback)
   const verifier = crypto.randomBytes(48).toString('base64url');
   const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
@@ -245,15 +278,44 @@ for (const p of plan) {
     const up = await fetch(ort, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(groesse) }, body: fs.readFileSync(f) });
     if (!up.ok) throw new Error('Upload ' + up.status + ' ' + (await up.text()).slice(0, 400));
     const neu = await up.json();
-    stand.videos[v.id] = { youtube_id: neu.id, titel: m.titel, kategorie: v.kategorie, status: status.privacyStatus, publishAt: p.publishAt, am: new Date().toISOString() };
+    const alt = p.ersetzt;
+    stand.videos[v.id] = { youtube_id: neu.id, titel: m.titel, kategorie: v.kategorie, status: status.privacyStatus, publishAt: p.publishAt, am: new Date().toISOString(), datei: m.datei };
+    if (alt) {
+      const { ersetzt: frueher = [], ...altOhne } = alt;
+      stand.videos[v.id].ersetzt = [{ youtube_id: altOhne.youtube_id, datei: altOhne.datei || null, status_vorher: altOhne.status, publishAt_vorher: altOhne.publishAt || null, hochgeladen_am: altOhne.am, ersetzt_am: new Date().toISOString() }, ...frueher];
+    }
     speichern();
     process.stdout.write('https://youtu.be/' + neu.id);
     try {
-      const pl = await playlist(v.kategorie);
-      await api('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snippet: { playlistId: pl, resourceId: { kind: 'youtube#video', videoId: neu.id } } }) });
+      const pl = alt?.playlist || await playlist(v.kategorie);
+      // Ersetzen: an die Stelle der alten Fassung, die alte aus der Playlist nehmen (das Video selbst bleibt)
+      let pos, altItem;
+      if (alt) {
+        const items = await api('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=' + pl + '&videoId=' + alt.youtube_id);
+        altItem = items.items?.[0]; if (altItem) pos = altItem.snippet.position;
+      }
+      await api('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ snippet: { playlistId: pl, resourceId: { kind: 'youtube#video', videoId: neu.id }, ...(pos != null ? { position: pos } : {}) } }) });
       stand.videos[v.id].playlist = pl; speichern();
-      process.stdout.write(' · Playlist');
+      process.stdout.write(' · Playlist' + (pos != null ? ' Pos. ' + pos : ''));
+      if (altItem) { await api('https://www.googleapis.com/youtube/v3/playlistItems?id=' + altItem.id, { method: 'DELETE' }); process.stdout.write(' · alte aus Playlist'); }
     } catch (e) { process.stdout.write(' · Playlist FEHLER: ' + e.message.slice(0, 160)); }
+    if (alt) {
+      // alte Fassung: nicht gelistet, Hinweis auf die neue oben in der Beschreibung. Nie löschen.
+      try {
+        const a = (await api('https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=' + alt.youtube_id)).items?.[0];
+        if (!a) throw new Error('alte Fassung nicht gefunden');
+        const st = { privacyStatus: 'unlisted', embeddable: a.status.embeddable, license: a.status.license, publicStatsViewable: a.status.publicStatsViewable, selfDeclaredMadeForKids: false };
+        await api('https://www.googleapis.com/youtube/v3/videos?part=status', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: alt.youtube_id, status: st }) });
+        stand.videos[v.id].ersetzt[0].status_jetzt = 'unlisted'; speichern();
+        process.stdout.write(' · alte nicht gelistet');
+        const hinweis = 'Neue Fassung dieses Videos: https://youtu.be/' + neu.id;
+        if (!a.snippet.description.startsWith(hinweis)) {
+          const sn = { title: a.snippet.title, description: (hinweis + '\n\n' + a.snippet.description).slice(0, 4900), tags: a.snippet.tags || [], categoryId: a.snippet.categoryId, defaultLanguage: a.snippet.defaultLanguage || 'de', defaultAudioLanguage: a.snippet.defaultAudioLanguage || 'de' };
+          await api('https://www.googleapis.com/youtube/v3/videos?part=snippet', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: alt.youtube_id, snippet: sn }) });
+          process.stdout.write(' · Link zur neuen');
+        }
+      } catch (e) { process.stdout.write(' · alte Fassung FEHLER: ' + e.message.slice(0, 160)); }
+    }
     try {
       const jpg = await vorschaubild(m.poster);
       if (jpg) {

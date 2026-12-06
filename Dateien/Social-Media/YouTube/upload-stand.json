@@ -8,35 +8,72 @@
       "publishAt": null,
       "am": "2026-12-02T04:57:22.826Z",
       "playlist": "PLEjvf_tx1sT4",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-spot-das-haus-hab-ich-v3730.mp4"
     },
     "spot-das-haus-hab-ich-bestand": {
-      "youtube_id": "nmNafk89FGw",
+      "youtube_id": "q5fklZ-nqUg",
       "titel": "DealPilot · Das Haus hab ich. Im Bestand",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:57:55.304Z",
+      "am": "2026-12-06T18:31:57.844Z",
+      "datei": "dealpilot-spot-das-haus-hab-ich-bestand-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "nmNafk89FGw",
+          "datei": "dealpilot-spot-das-haus-hab-ich-bestand-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:57:55.304Z",
+          "ersetzt_am": "2026-12-06T18:31:57.844Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLEjvf_tx1sT4",
       "vorschaubild": true
     },
     "ueberblick-1-quick-boarding": {
-      "youtube_id": "bhYXfua-7x0",
+      "youtube_id": "zfWl3afpN9o",
       "titel": "DealPilot Überblick 1 · Quick-Check: vom Exposé zum ersten Urteil",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:58:02.725Z",
+      "am": "2026-12-06T18:32:11.240Z",
+      "datei": "dealpilot-ueberblick-1-quick-check-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "bhYXfua-7x0",
+          "datei": "dealpilot-ueberblick-1-quick-boarding-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:58:02.725Z",
+          "ersetzt_am": "2026-12-06T18:32:11.240Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLEjvf_tx1sT4",
       "vorschaubild": true
     },
     "ueberblick-2-objekt-bis-investment-pdf": {
-      "youtube_id": "SrFY0WBaNEo",
+      "youtube_id": "bcqcBWwic10",
       "titel": "DealPilot Überblick 2 · Vom neuen Objekt zum DealScore und Investment-PDF",
       "kategorie": "ueberblick",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:58:10.811Z",
+      "am": "2026-12-06T18:32:26.516Z",
+      "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "SrFY0WBaNEo",
+          "datei": "dealpilot-ueberblick-2-objekt-bis-investment-pdf-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:58:10.811Z",
+          "ersetzt_am": "2026-12-06T18:32:26.516Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLEjvf_tx1sT4",
       "vorschaubild": true
     },
@@ -48,25 +85,50 @@
       "publishAt": null,
       "am": "2026-12-02T04:58:32.350Z",
       "playlist": "PLEjvf_tx1sT4",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-ueberblick-3-komplettbeispiel-mehrfamilienhaus-v1130-sprecher.mp4"
     },
     "modul-02-quick-boarding-zum-objekt": {
-      "youtube_id": "HQMdkhL6goo",
+      "youtube_id": "a5MGTVHHKCI",
       "titel": "DealPilot Modul 02 · Vom Quick Boarding zum Objekt",
       "kategorie": "basis",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:58:42.106Z",
+      "am": "2026-12-06T18:32:43.755Z",
+      "datei": "dealpilot-modul-02-quick-boarding-zum-objekt-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "HQMdkhL6goo",
+          "datei": "dealpilot-modul-02-quick-boarding-zum-objekt-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:58:42.106Z",
+          "ersetzt_am": "2026-12-06T18:32:43.755Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLbg3wPVhzTi8",
       "vorschaubild": true
     },
     "modul-03-datenaufnahme-vier-wege": {
-      "youtube_id": "sQrKOGa6cn4",
+      "youtube_id": "BA_iJSn-wS0",
       "titel": "DealPilot Modul 03 · Datenaufnahme: vier Wege",
       "kategorie": "basis",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-02T04:58:50.255Z",
+      "am": "2026-12-06T18:32:56.547Z",
+      "datei": "dealpilot-modul-03-datenaufnahme-vier-wege-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "sQrKOGa6cn4",
+          "datei": "dealpilot-modul-03-datenaufnahme-vier-wege-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-02T04:58:50.255Z",
+          "ersetzt_am": "2026-12-06T18:32:56.547Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLbg3wPVhzTi8",
       "vorschaubild": true
     },
@@ -78,7 +140,8 @@
       "publishAt": null,
       "am": "2026-12-02T04:59:02.118Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-30-marktbewertung-im-reiter-objekt-v1130-sprecher.mp4"
     },
     "modul-05-sprache-und-stufe-2": {
       "youtube_id": "IqLK7C6mreQ",
@@ -88,7 +151,8 @@
       "publishAt": null,
       "am": "2026-12-02T04:59:10.115Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-05-sprache-und-stufe-2-sprecher.mp4"
     },
     "modul-06-investition": {
       "youtube_id": "fvJqPYpGZ3I",
@@ -98,7 +162,8 @@
       "publishAt": null,
       "am": "2026-12-02T04:59:18.134Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-06-investition-sprecher.mp4"
     },
     "modul-07-miete-und-mietvertrag": {
       "youtube_id": "Bw__B2eunKA",
@@ -108,7 +173,8 @@
       "publishAt": null,
       "am": "2026-12-03T06:22:56.767Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-07-miete-und-mietvertrag-v1130e-sprecher.mp4"
     },
     "modul-08-finanzierung": {
       "youtube_id": "noa0ZHFy-6k",
@@ -118,7 +184,8 @@
       "publishAt": null,
       "am": "2026-12-03T06:24:11.047Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-08-finanzierung-v3910-sprecher.mp4"
     },
     "modul-09-bewirtschaftung": {
       "youtube_id": "faOtnQgE3-g",
@@ -128,15 +195,28 @@
       "publishAt": null,
       "am": "2026-12-03T06:24:51.417Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-09-bewirtschaftung-sprecher.mp4"
     },
     "modul-10a-steuer-afa-restnutzungsdauer": {
-      "youtube_id": "KAF4l-LqKM0",
+      "youtube_id": "8nirqTpFrp8",
       "titel": "DealPilot Modul 10a · Steuer: AfA, Zeiträume, Restnutzungsdauer",
       "kategorie": "basis",
       "status": "public",
       "publishAt": null,
-      "am": "2026-12-03T06:25:15.645Z",
+      "am": "2026-12-06T18:33:08.688Z",
+      "datei": "dealpilot-modul-10a-steuer-afa-restnutzungsdauer-v1206-sprecher.mp4",
+      "ersetzt": [
+        {
+          "youtube_id": "KAF4l-LqKM0",
+          "datei": "dealpilot-modul-10a-steuer-afa-restnutzungsdauer-v1130-sprecher.mp4",
+          "status_vorher": "public",
+          "publishAt_vorher": null,
+          "hochgeladen_am": "2026-12-03T06:25:15.645Z",
+          "ersetzt_am": "2026-12-06T18:33:08.688Z",
+          "status_jetzt": "unlisted"
+        }
+      ],
       "playlist": "PLbg3wPVhzTi8",
       "vorschaubild": true
     },
@@ -148,7 +228,8 @@
       "publishAt": null,
       "am": "2026-12-03T06:25:55.795Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-10b-bmf-kaufpreisaufteilung-v3910-sprecher.mp4"
     },
     "modul-10c-restnutzungsdauer-rechner": {
       "youtube_id": "CnIIHlb5iyg",
@@ -158,7 +239,8 @@
       "publishAt": null,
       "am": "2026-12-03T06:26:16.769Z",
       "playlist": "PLbg3wPVhzTi8",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-10c-restnutzungsdauer-rechner-v3910-sprecher.mp4"
     },
     "modul-11-pilot-analyse": {
       "youtube_id": "Ej3-QDkgTXo",
@@ -168,7 +250,8 @@
       "publishAt": "2026-12-04T16:00:00.000Z",
       "am": "2026-12-03T06:26:56.501Z",
       "playlist": "PLfNYJbBqHAJQ",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-11-pilot-analyse-v1130d-sprecher.mp4"
     },
     "modul-12-bewertung-und-kpis": {
       "youtube_id": "jNDNwWbzkmA",
@@ -178,7 +261,8 @@
       "publishAt": "2026-12-07T16:00:00.000Z",
       "am": "2026-12-03T06:27:17.292Z",
       "playlist": "PLfNYJbBqHAJQ",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-12-bewertung-und-kpis-v1130d-sprecher.mp4"
     },
     "modul-13-deal-aktion": {
       "youtube_id": "K3LsRpGpLAc",
@@ -188,7 +272,8 @@
       "publishAt": "2026-12-09T16:00:00.000Z",
       "am": "2026-12-03T06:27:35.176Z",
       "playlist": "PLfNYJbBqHAJQ",
-      "vorschaubild": true
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-13-deal-aktion-v1130d-sprecher.mp4"
     },
     "modul-14-ankauf-in-den-bestand": {
       "youtube_id": "IBe5wRzT1hA",
@@ -197,6 +282,51 @@
       "status": "private",
       "publishAt": "2026-12-11T16:00:00.000Z",
       "am": "2026-12-03T06:27:55.098Z",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true,
+      "datei": "dealpilot-modul-14-ankauf-in-den-bestand-v1130-sprecher.mp4"
+    },
+    "modul-19-das-bank-pdf": {
+      "youtube_id": "Zs2tlOVhB9o",
+      "titel": "DealPilot Modul 19 · Das Bank-PDF",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-14T16:00:00.000Z",
+      "am": "2026-12-06T18:33:22.792Z",
+      "datei": "dealpilot-modul-19-das-bank-pdf-v1206-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-27-steuerverlauf-mit-wendepunkt": {
+      "youtube_id": "wbEM2f5Ztqs",
+      "titel": "DealPilot Modul 27 · Steuerverlauf mit Wendepunkt",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-16T16:00:00.000Z",
+      "am": "2026-12-06T18:33:38.596Z",
+      "datei": "dealpilot-modul-27-steuerverlauf-mit-wendepunkt-v1206-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-28-unterlagen-einlesen": {
+      "youtube_id": "yjL6DO18_ZY",
+      "titel": "DealPilot Modul 28 · Alle Unterlagen reinladen",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-18T16:00:00.000Z",
+      "am": "2026-12-06T18:33:50.267Z",
+      "datei": "dealpilot-modul-28-unterlagen-einlesen-v1206-sprecher.mp4",
+      "playlist": "PLfNYJbBqHAJQ",
+      "vorschaubild": true
+    },
+    "modul-32-jahresabgleich": {
+      "youtube_id": "Z4Z7nYJ7XhQ",
+      "titel": "DealPilot Modul 32 · Jahresabgleich in vier Schritten",
+      "kategorie": "spezial",
+      "status": "private",
+      "publishAt": "2026-12-21T16:00:00.000Z",
+      "am": "2026-12-06T18:34:00.118Z",
+      "datei": "dealpilot-modul-32-jahresabgleich-v1206b-sprecher.mp4",
       "playlist": "PLfNYJbBqHAJQ",
       "vorschaubild": true
     }
