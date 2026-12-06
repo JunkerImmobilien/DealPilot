@@ -697,7 +697,7 @@
   /* ── v6260 · Videothek-Empfehlung ─────────────────────────────────────────────────────────────────────────────── */
   var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=v6260';
   var VT_WAHL = {
-    investor: ['spot-das-haus-hab-ich', 'ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf'],
+    investor: ['ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf', 'modul-03-datenaufnahme-vier-wege'],   /* v6290 · Marcel 06.12.: Basis-Videos statt Werbespot */
     partner: ['partner-1', 'partner-2', 'partner-3']
   };
   var vtZwingend = false;   /* aus der Pilot-Hilfe zurückgeholt: auch für ältere Konten zeigen */
