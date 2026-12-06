@@ -582,7 +582,12 @@
       if (kv) {
         var adr = (window.DpMcpApps && DpMcpApps.VIVI_MCP) || '';
         var fertig = function () { kv.textContent = 'Kopiert'; setTimeout(function () { kv.textContent = 'Adresse kopieren'; }, 1800); };
-        try { navigator.clipboard.writeText(adr).then(fertig, function () { window.prompt('Adresse kopieren:', adr); }); } catch (x) { window.prompt('Adresse kopieren:', adr); }
+        /* ohne Zugriff auf die Zwischenablage (Rechte, altes Gerät) die Adresse markieren statt eines blockierenden prompt() */
+        var markieren = function () {
+          try { var c = ov.querySelector('[data-vivi-adr]'), rg = document.createRange(); rg.selectNodeContents(c); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (y) {}
+          kv.textContent = 'Markiert, jetzt kopieren'; setTimeout(function () { kv.textContent = 'Adresse kopieren'; }, 2500);
+        };
+        try { navigator.clipboard.writeText(adr).then(fertig, markieren); } catch (x) { markieren(); }
         return;
       }
       if (e.target.closest('[data-skill-anleitung]')) { zu(); if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('skill'); return; }
@@ -845,5 +850,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'v6260', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'v6280', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();
