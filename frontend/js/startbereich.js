@@ -411,7 +411,7 @@
     + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
     + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
     + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
-    + '.dpsv-zeile code{font:12px "JetBrains Mono",monospace;color:#2A2727;background:#F4EFE4;border-radius:6px;padding:1px 6px;word-break:break-all}'   /* v6280 */
+    + '.dpsv-zeile code{font:12px "JetBrains Mono",monospace;color:#2A2727;background:#F4EFE4;border-radius:6px;padding:1px 6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}'   /* v6280 */
     + '.dpsv-knoepfe{flex:0 0 auto;display:flex;gap:6px}'
     + '.dpsv-satz{margin:0 0 12px;font-size:13px;line-height:1.5;color:#4A443B}'
     + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}.dpsv-knoepfe{width:100%}.dpsv-knoepfe .dpsv-knopf{flex:1 1 0;width:auto}}';
