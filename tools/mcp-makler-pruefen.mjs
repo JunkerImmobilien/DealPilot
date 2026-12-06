@@ -18,7 +18,8 @@
      H  Ansicht statisch: keine externen Quellen, eine innerHTML-Stelle, Kundentext ohne – und ;
      I  Ansicht im echten Chrome (eigenes Profil, Host nachgebaut, CDP): drei Darstellungen, Klicks, keine waagrechte Rolle bei 390 px,
         Aktion geht nur als Nachricht in den Chat. Bilder nach Dateien/MCP/v6360/
-   Aufruf:  node tools/mcp-makler-pruefen.mjs [--ohne-browser]     RC=0 sauber
+     L  --live NUR Staging: im Container echte Konten mit und ohne Linie makler, nachgebauter Hub im Prozess (tools/mcp-makler-pruefen.live.cjs)
+   Aufruf:  node tools/mcp-makler-pruefen.mjs [--ohne-browser] [--live]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -499,6 +500,17 @@ setTimeout(()=>f.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notificatio
   } finally { try { ch.kill(); } catch (e) { /* weg */ } web.close(); }
 }
 if (!process.argv.includes('--ohne-browser')) await browserTeil();
+
+/* ── L · --live NUR Staging: echte Datenbank (nur lesend), nachgebauter Hub im Container-Prozess, Secret nur im Prozess ── */
+if (process.argv.includes('--live')) {
+  console.log('L  Staging im Container (echte Konten mit und ohne Linie makler, nichts geschrieben)');
+  const { spawnSync } = await import('node:child_process');
+  const rr = spawnSync('ssh', ['root@116.203.214.11', 'docker exec -i -w /app dealpilot-backend node -'], { input: fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-makler-pruefen.live.cjs'), 'utf8'), encoding: 'utf8', timeout: 180000 });
+  const zeilen = String(rr.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+  if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(rr.stderr || rr.stdout).trim().slice(0, 400));
+  for (const l of zeilen) { if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; } ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1)); }
+  if (!/^ENDE/m.test(String(rr.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende');
+}
 
 hubSrv.close();
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');
