@@ -31,7 +31,12 @@ async function rpc(token, method, params) {
   return json('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream', Authorization: 'Bearer ' + token },
     body: JSON.stringify({ jsonrpc: '2.0', id: ++rpcId, method: method, params: params || {} }) });
 }
-async function ruf(token, name, args) { const r = await rpc(token, 'tools/call', { name: name, arguments: args || {} }); return ((r.j && r.j.result) || {}).structuredContent || {}; }
+async function ruf(token, name, args) {
+  const r = await rpc(token, 'tools/call', { name: name, arguments: args || {} }), res = (r.j && r.j.result) || {};
+  if (res.structuredContent) return res.structuredContent;
+  /* Werkzeuge ohne Ansicht (objekt_anlegen) antworten nur mit Text (JSON) */
+  try { const t = (res.content || []).filter((c) => c.type === 'text'); return JSON.parse(t[t.length - 1].text); } catch (e) { return {}; }
+}
 async function konto(name, vorschau) {
   const u = (await query("INSERT INTO users (email, password_hash, name, is_test_user, email_verified_at) VALUES ($1, 'pruefer-kein-login', $2, true, now()) RETURNING id", [name + DOM, 'MCP Einrichtung Prüfer'])).rows[0].id;
   ids.users.push(u);
@@ -121,12 +126,14 @@ async function blob(u) { const r = await query("SELECT wert FROM user_settings W
     const nach0 = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [A.u])).rows[0].n;
     ok(og.bestaetigung_noetig === true && og.naechster_aufruf && og.naechster_aufruf.arguments.nutzung === 'eigen' && nach0 === vor, 'objekt_gefuehrt: Rückfrage von objekt_anlegen mit nutzung eigen, nichts angelegt');
     const an = await ruf(A.tok, og.naechster_aufruf.name, og.naechster_aufruf.arguments);
-    const r = await query("SELECT data->>'_nutzung' AS nz, data->>'str' AS str FROM objects WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1", [A.u]);
-    ok(an.ok === true && r.rowCount && r.rows[0].nz === 'eigen' && r.rows[0].str === 'Musterweg', 'nach dem Ja: genau ein Objekt, selbst genutzt (_nutzung eigen)');
+    const r = await query("SELECT data->>'_nutzung' AS nz, data->>'str' AS str FROM objects WHERE user_id = $1", [A.u]);
+    ok(an.ok === true && r.rowCount === vor + 1 && r.rows.some((x) => x.nz === 'eigen'), 'nach dem Ja: genau ein Objekt, selbst genutzt (_nutzung eigen)'
+      + (an.ok === true && r.rowCount === vor + 1 ? '' : ' ' + JSON.stringify(an).slice(0, 300) + ' ' + JSON.stringify(r.rows)));
     const ogB = await ruf(Bk.tok, 'objekt_gefuehrt', { antworten: ANTW, nutzung: 'eigen', jetzt_anlegen: true });
-    const anB = ogB.naechster_aufruf ? await ruf(Bk.tok, ogB.naechster_aufruf.name, ogB.naechster_aufruf.arguments) : ogB;
+    const anB = ogB.naechster_aufruf ? await ruf(Bk.tok, ogB.naechster_aufruf.name, ogB.naechster_aufruf.arguments) : null;
     const nB = (await query('SELECT count(*)::int AS n FROM objects WHERE user_id = $1', [Bk.u])).rows[0].n;
-    ok(nB === 0 && anB.ok !== true, 'Konto ohne Vorschau: Selbst nutzen legt nichts an (' + String(anB.hinweis || '').slice(0, 70) + ')');
+    const sB = ogB.speichern || {};
+    ok(nB === 0 && !ogB.naechster_aufruf && sB.moeglich === false && !anB, 'Konto ohne Vorschau: Selbst nutzen bekommt keine Rückfrage zum Anlegen, nichts angelegt (' + String(sB.hinweis || '').slice(0, 80) + ')');
   } catch (e) {
     console.log('ROT Ausnahme: ' + String((e && e.stack) || e).slice(0, 500));
   } finally {

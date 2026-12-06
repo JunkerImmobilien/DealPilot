@@ -139,11 +139,11 @@ const FELDER = {
 const SET_FELD = { ip_tilgung_default: 'tilgung_default', ip_ek_quote_default: 'ek_quote_default', ip_mietausfall_pct: 'mietausfall_pct', ip_min_dscr: 'min_dscr', ip_angebot_abschlag_pct: 'angebot_abschlag_pct' };
 const IP_WORT = { tilgung_default: 'Anfangstilgung', ek_quote_default: 'Eigenkapital', mietausfall_pct: 'Mietausfall', min_dscr: 'Mindest-DSCR',
   angebot_abschlag_pct: 'Angebotsabschlag', zinsbindung_default: 'Zinsbindung', zins_margin: 'Zinsstufe', zins_override: 'Zinssatz', max_ltv: 'Beleihungsauslauf (LTV)',
-  grenzsteuersatz: 'Grenzsteuersatz', kirchensteuer: 'Kirchensteuer', splitting: 'Veranlagung', bundesland: 'Bundesland (Grunderwerbsteuer)', ai_risk: 'Risikoprofil' };
+  grenzsteuersatz: 'Grenzsteuersatz', kirchensteuer: 'Kirchensteuer', splitting: 'Veranlagung', bundesland: 'Bundesland', ai_risk: 'Risikoprofil' };
 const IP_EINHEIT = { tilgung_default: ' %', ek_quote_default: ' %', mietausfall_pct: ' %', angebot_abschlag_pct: ' %', zinsbindung_default: ' Jahre', zins_override: ' %', max_ltv: ' %', grenzsteuersatz: ' %', kirchensteuer: ' %' };
 
 function anlegerprofile() { return (konst().anlegerprofile || []).slice(); }
-function bewertungsprofile() { try { return rk().ds2Presets(); } catch (e) { return [{ key: 'balanced', label: 'Ausgewogen', description: '' }]; } }
+function bewertungsprofile() { try { return rk().ds2Presets().map((p) => Object.assign({}, p, { description: String(p.description || '').replace(/\s*[—–]\s*/g, ', ') })); } catch (e) { return [{ key: 'balanced', label: 'Ausgewogen', description: '' }]; } }
 function grenzen() { return konst().profil_grenzen || {}; }
 
 /** Anzeige eines Investmentprofil-Werts */

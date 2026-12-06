@@ -1,6 +1,6 @@
 # Funktionsmatrix DealPilot gegen Claude-Connector (MCP)
 
-Stand 06.12.2026, v6360 (Linie Makler des Hubs), davor v6240. Zuerst 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags), nach dem Abschluss aller Stränge nachgetragen. Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
+Stand 06.12.2026, v6370 (Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt), davor v6360 und v6240. Zuerst 03.12.2026, v6000 (Abschnitt 14 des Ausbauauftrags), nach dem Abschluss aller Stränge nachgetragen. Gemessen an `frontend/index.html` (Reiter `nav.tabs`, Seitenleiste `.sb-act-item`), den js-Modulen, den Routen unter `backend/src/routes` (Mount in `backend/src/index.js`) und der echten Werkzeugliste `services/mcpWerkzeuge.liste()`. Admin ist ausgenommen.
 
 Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname im Connector. **L/S** = lesend oder schreibend. **Visuell** = Ansicht als MCP App (`_meta.ui`, Strang v5970). **Interaktiv** = Rückfrage oder Bestätigung im Gespräch. **Status**: vorhanden (vor v5960) · neu v6000 · umgesetzt v59x0 (anderer Strang, nach `git pull` am Ende nachgemessen) · fehlt (mit Grund).
 
@@ -54,6 +54,10 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 |---|---|---|---|---|---|---|---|---|
 | Quick-Check | Eckdaten rechnen | Kerne | schnellcheck | L | nein | | | vorhanden |
 | Quick-Check | Auswertung mit Ansicht, übernehmen, zuordnen | objects | quickcheck_auswertung, quickcheck_uebernehmen, quickcheck_zuordnen | L/S | ja | ja | | umgesetzt v5970, Prüfer grün |
+| Start | „Womit willst du starten?“: Einrichten, Neues Objekt, Quick-Check | startbereich.js | dealpilot_start, Prompt dealpilot_starten | L | ja (start-v6370, Wahlkarten) | Wahl per Klick | | neu v6370, Prüfer mcp-einrichtung |
+| Neues Objekt | Wahl Vermieten oder Selbst nutzen, dann Quick-Check bzw. Haus-Check oder komplettes Objekt | startbereich.js wahl(), nutzung-anlegen.js | objekt_neu, objekt_gefuehrt mit nutzung, objekt_anlegen mit nutzung | L (S über objekt_anlegen) | ja (Wahlkarten, danach Fortschritt in eingabe-v6240) | Rückfrage beim Anlegen | Vorschau eigennutzer für Selbst nutzen | neu v6370 |
+| Quick-Check | geführt, sechs Pflichtangaben nacheinander oder auf einmal, Score-Dial, Ampeln, Zielkaufpreis bzw. Halten und optimieren | quickcheck-app (Quick Boarding) | quickcheck_gefuehrt (derselbe Eintrag wie quickcheck_auswertung) | L | ja (start-v6370) | „Als Objekt anlegen“ über quickcheck_uebernehmen | | neu v6370 |
+| Haus-Check | Haus-Score und Leistbarkeit für Selbstnutzer | eigennutzer-kern.js (gespiegelt), /market-stats/schnellcheck | haus_check | L | ja (start-v6370) | | Vorschau eigennutzer | neu v6370 (nur Vorschau-Konten) |
 | Objekte | Vergleich mehrerer Objekte | objects | objekte_vergleich | L | ja | | | umgesetzt v5970, Prüfer grün |
 | Import | Unterlagen hochladen und einlesen | /ai/extract-*, /dateien | unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen | S | nein | ja | KI-Kontingent | umgesetzt v5980, Prüfer grün |
 | Import | ViVi-Import | /vivi | nein (ViVi nur lesen: vivi_*) | | | | Zugangsdaten | teilweise: Import selbst in der App |
@@ -119,7 +123,9 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 | Hub 0.46.0 Linie Makler | Dokumente der Akte per Mail | Hub | hub_dokumente_entwerfen → hub_entwurf_senden | S | nein | Entwurf trägt das Einmal-Token für hub_entwurf_senden | Linie makler | neu v6360 |
 | Partner (Kundensicht) | Aufgaben, Anfragen, Erinnerung Mieterhöhung | /mein-partner, /erinnerungen | aufgaben_lesen | L | nein | | | neu v6000 (Bearbeiten nur in der App) |
 | Partner (Partnersicht) | Kunden, Aufgaben stellen, Meldungen | /partner | nein | | | | Rolle Partner | fehlt: eigener Ausbau, Mandantendaten Dritter |
-| Einstellungen | Profil, Investmentprofil, Darstellung | /user-settings, /flow | vorgaben_setzen (teilweise) | | | | | teilweise |
+| Einstellungen | Einrichtungsfenster: Anlegerprofil (Ausgewogen, Vorsichtig, Renditeorientiert, selbst festlegen), Steuer (Veranlagung, Kirchensteuer, Grenzsteuersatz), Bewertungsprofil, Wohnort für die Grunderwerbsteuer | user_settings browser_vorgaben (vorgaben-sync.js) | einrichtung_gefuehrt, einrichtung_speichern | L/S | ja (start-v6370, Schrittleiste, Karten, Zusammenfassung alt und neu) | Einmal-Token, alt und neu | mcp_schreiben | neu v6370 |
+| Einstellungen | Aussehen, Detailgrad, Rundgang, Stammdaten für PDFs, zu versteuerndes Einkommen | nur Browser (dp_layout, dp_detailgrad_zuletzt) bzw. user_settings stammdaten | nur Link in die App | | | | | fehlt bewusst: liegt im Browser bzw. persönliche Daten, gemessen 06.12.2026 |
+| Einstellungen | Profil, Investmentprofil, Darstellung (übrige Felder) | /user-settings, /flow | vorgaben_setzen (teilweise) | | | | | teilweise |
 | Konto | Abo, Zahlung, Passwort, 2FA | /subscription, /auth | nein | | | | | fehlt bewusst: Geld und Sicherheit nur in der App |
 | Feedback, Wünsche | Support, Umsetzungswünsche | /feedback, /wuensche | nein | | | | | fehlt: Kandidat (Support-Ticket aus Claude) |
 
@@ -127,7 +133,7 @@ Spalten: **API** = Route der App (Sitzung des Nutzers). **MCP** = Werkzeugname i
 
 | | Anzahl |
 |---|---|
-| Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | 101 (76 lesend, 25 schreibend bzw. kostend), gemessen 06.12.2026 an v6240 (mcpWerkzeuge.liste) |
+| Werkzeuge in tools/list (Admin, Plan pro, ohne Hub) | 107 (81 lesend, 26 schreibend bzw. kostend), gemessen 06.12.2026 an v6370 (mcpWerkzeuge.liste) |
 | neu in v6360 | 14 Werkzeuge der Linie Makler des Hubs (durchgereicht, nur mit Linie makler), Ansicht makler-v6360 für hub_vorgaenge, hub_vorgang, hub_unterschrift_status |
 | neu in v6240 | mieterhoehung_berechnen, mieterhoehung_eintragen, immometrica_angebote, immometrica_kontingent, immometrica_abruf_automatik, Ansicht eingabe-v6240 für objekt_gefuehrt |
 | neu in v6000 | 11 (10 Werkzeuge plus felder_aendern mit Schutz) |

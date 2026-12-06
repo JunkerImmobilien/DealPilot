@@ -410,7 +410,7 @@ if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrp
     await new Promise((r) => setTimeout(r, 300));
   }
   const MESS = `(()=>{const d=${D};return {vw:d.documentElement.clientWidth,sw:d.documentElement.scrollWidth,h:d.documentElement.scrollHeight,brand:!!d.querySelector('.brand'),karten:d.querySelectorAll('.karte,.wk').length,
-    text:d.body.innerText.length,dial:!!d.querySelector('svg.dial'),csp:window.__csp,fehler:window.__fehler,calls:window.__calls.length}})()`;
+    text:d.body.innerText.length,eng:[...d.querySelectorAll('.karte,.wk,.tab')].filter((k)=>k.scrollWidth>k.clientWidth+1).length,strich:/[–—]/.test(d.body.innerText),dial:!!d.querySelector('svg.dial'),csp:window.__csp,fehler:window.__fehler,calls:window.__calls.length}})()`;
   try {
     for (const fall of Object.keys(FAELLE)) for (const thema of ['light', 'dark']) for (const b of [390, 1280]) {
       await laden(fall, thema, b);
@@ -420,6 +420,8 @@ if(m.method==='ui/notifications/initialized')f.contentWindow.postMessage({jsonrp
       if ((m.csp || []).length) f.push('CSP sperrt ' + m.csp.join(', '));
       if ((m.fehler || []).length || ausnahmen.length || konsole.length) f.push('Konsole ' + (m.fehler || []).concat(ausnahmen, konsole).join(' | '));
       if (m.sw > m.vw) f.push('waagrechter Überlauf ' + m.sw + ' > ' + m.vw);
+      if (m.eng) f.push(m.eng + ' Karten mit abgeschnittenem Inhalt');
+      if (m.strich) f.push('Gedankenstrich im Text');
       if (/ergebnis/.test(fall) && !m.dial) f.push('Score-Dial fehlt');
       if (m.calls) f.push(m.calls + ' Werkzeugaufrufe ohne Klick');
       ok(!f.length, 'Ansicht ' + fall + ', ' + (thema === 'dark' ? 'dunkel' : 'hell') + ', ' + b + ' px' + (f.length ? ': ' + f.join('; ') : ' (' + m.karten + ' Karten, ' + m.h + ' px hoch, keine Konsolenfehler)'));
