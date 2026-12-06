@@ -437,6 +437,7 @@ app.use('/api/v1/rechenkerne', require('./routes/rechenkerne'));
 app.use('/api/v1/gutachterpartner', require('./routes/gutachterpartner'));
 /* v3600 · Vorschau-Funktionen: welche dieses Konto sieht (services/vorschau.js, Liste vorschau-funktionen.json) */
 app.use('/api/v1/vorschau', require('./routes/vorschau'));
+app.use('/api/v1/ki-schluessel', require('./routes/kiSchluessel'));  // v6220 - eigener KI-Schluessel des Kunden (Vorschau ki_eigener_schluessel)
 /* v1792 · DIE REIHENFOLGE DIESER ZWEI ZEILEN IST SICHERHEITSRELEVANT.
    routes/telegram.js beginnt mit router.use(authenticate). Stuende der
    Webhook dahinter, liefe er durch dieselbe Pruefung — und Telegram hat

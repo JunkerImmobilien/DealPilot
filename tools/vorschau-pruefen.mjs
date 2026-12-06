@@ -220,6 +220,11 @@ const proben = [
   ['mcp-apps.js ohne DpVorschau.frei(mcp) (start-verbinden-1, Anleitung)', 'frontend/js/mcp-apps.js', (t) => t.split("DpVorschau.frei('mcp')").join('DpVorschau.x()')],
   /* mcp-frei-1 · mcp ist fuer alle frei (Migration 145), Alexa bleibt Vorschau mit eigenem Schluessel */
   ['alexaSkill.js ohne vorschau.darf(alexa) (mcp-frei-1)', 'backend/src/services/alexaSkill.js', (t) => t.split("vorschau.darf(u, 'alexa')").join('vorschau.nix(u)')],
+  /* v6220 · eigener KI-Schluessel (Einstellungen › KI-Anbieter) */
+  ['Route kiSchluessel ohne router.use(vorschau.sperre) (v6220)', 'backend/src/routes/kiSchluessel.js', (t) => t.replace(/router\.use\(vorschau\.sperre\('ki_eigener_schluessel'\)\);/, '')],
+  ['kiSchluessel.js (Dienst) ohne vorschau.darf (v6220, gespeicherter Schluessel wirkte fuer jeden)', 'backend/src/services/kiSchluessel.js', (t) => t.split("vorschau.darf({ id: uid }, 'ki_eigener_schluessel')").join('vorschau.nix(uid)')],
+  ['ki-schluessel.js (App) ohne DpVorschau.frei (v6220)', 'frontend/js/ki-schluessel.js', (t) => t.split("DpVorschau.frei('ki_eigener_schluessel')").join('DpVorschau.x()')],
+  ['settings.js ohne DpVorschau.frei(ki_eigener_schluessel) (v6220)', 'frontend/js/settings.js', (t) => t.split("DpVorschau.frei('ki_eigener_schluessel')").join('DpVorschau.x()')],
   ['index.html ohne Grundregel im <head>', 'frontend/index.html', (t) => t.replace(/<style id="dp-vorschau-grund">[^<]*<\/style>/, '')],
   ['neue Datei ruft /gutachterpartner ohne Sperre', 'frontend/js/__neu__.js', () => "Auth.apiCall('/gutachterpartner/status');"],
   ['neue Routendatei nutzt evalionClient ohne Sperre', 'backend/src/routes/__neu__.js', () => "const ev = require('../services/evalionClient'); router.get('/x', f);"]

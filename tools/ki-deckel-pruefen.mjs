@@ -20,6 +20,10 @@
  *      Liste unten und hat seinen Erfassungsweg (kiVerbrauch.erfassen / usageErfassen / _kiSammler)
  *      und - ausser im mb-Dienst - seine Pruefung (vorAufruf) in der Naehe. Neue Stelle = ROT.
  *      Dazu: kein direkter OpenAI-Aufruf im Frontend.
+ *   F  v6220 · eigener Schluessel des Kunden (services/kiSchluessel.js): Vorrang vor unserem und dem Browser-
+ *      Schluessel, kein Deckel, Ausfall (401/429/Geheimnis gewechselt) = KI_EIGENER_SCHLUESSEL ohne Rueckfall,
+ *      Schluessel nie in Log, Meldung oder Anzeige, nur verschluesselt in der Tabelle. In E zusaetzlich: jede
+ *      Aufrufstelle im Haupt-Backend ruft kiSchluessel.aufloesen.
  * RC=0 sauber.
  */
 import fs from 'node:fs';
@@ -293,6 +297,139 @@ console.log('\nD  Co-Pilot-Tageszaehler in der Datenbank');
   if (/CREATE TABLE IF NOT EXISTS public\.ki_verbrauch/.test(mt) && /CREATE TABLE IF NOT EXISTS public\.ki_tageszaehler/.test(mt)) ok('Migration ' + m + ' legt ki_verbrauch und ki_tageszaehler an'); else rot('Migration fehlt');
 }
 
+/* ═══ F · Eigener Schluessel des Kunden (v6220, services/kiSchluessel.js) ══ */
+console.log('\nF  Eigener KI-Schluessel: Vorrang, kein Rueckfall, nie im Log oder in der Antwort');
+{
+  const KS = require(path.join(WURZEL, 'backend/src/services/kiSchluessel.js'));
+  const SDB = {};   /* uid -> Zeile ki_eigene_schluessel */
+  const FREI = new Set();
+  KS._setzeDarf(async (uid) => FREI.has(uid));
+  KS._setzeQuery(async (sql, p) => {
+    const s = sqlNorm(sql);
+    if (/^SELECT anbieter, schluessel_enc, endung, status FROM ki_eigene_schluessel WHERE user_id = \$1$/.test(s)) return { rows: SDB[p[0]] ? [SDB[p[0]]] : [] };
+    if (/^SELECT anbieter, endung, status, status_text, geprueft_am, geaendert_am FROM ki_eigene_schluessel/.test(s)) { const z = SDB[p[0]]; return { rows: z ? [{ anbieter: z.anbieter, endung: z.endung, status: z.status, status_text: z.status_text, geprueft_am: null, geaendert_am: null }] : [] }; }
+    if (/^UPDATE ki_eigene_schluessel SET status = \$2/.test(s)) { if (SDB[p[0]]) { SDB[p[0]].status = p[1]; SDB[p[0]].status_text = p[2]; } return { rows: [], rowCount: SDB[p[0]] ? 1 : 0 }; }
+    if (/^INSERT INTO ki_eigene_schluessel/.test(s)) { SDB[p[0]] = { anbieter: p[1], schluessel_enc: p[2], endung: p[3], status: p[4], status_text: p[5] }; return { rows: [], rowCount: 1 }; }
+    if (/^DELETE FROM ki_eigene_schluessel/.test(s)) { const n = SDB[p[0]] ? 1 : 0; delete SDB[p[0]]; return { rows: [], rowCount: n }; }
+    throw new Error('Pruefer kennt die Abfrage nicht: ' + s.slice(0, 90));
+  });
+  const KUNDE = 'sk-kunde-PRUEFER-geheim-0000000000001234';
+  const LOG = [];
+  const _l = console.log, _w = console.warn, _e = console.error;
+  const mitschreiben = (f) => function () { LOG.push(Array.from(arguments).map(String).join(' ')); };
+  const RUF = [];
+  let ANTWORT = { status: 200, body: { output_text: 'ok', usage: { input_tokens: 10, output_tokens: 5 } } };
+  globalThis.fetch = async (url, init) => {
+    const h = (init && init.headers) || {};
+    RUF.push({ url: String(url), auth: h.Authorization || h.authorization || '' });
+    const a = ANTWORT;
+    return { ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body, text: async () => JSON.stringify(a.body) };
+  };
+
+  /* Geheimnis fehlt: nichts wird gespeichert */
+  delete process.env.KI_SCHLUESSEL_GEHEIMNIS;
+  let ohne = null; try { KS.verschluesseln(KUNDE); } catch (e) { ohne = e; }
+  if (ohne && ohne.statusCode === 503 && !KS.eingerichtet()) ok('ohne KI_SCHLUESSEL_GEHEIMNIS: verschluesseln() wirft 503, kein Ersatz aus JWT_SECRET'); else rot('ohne Geheimnis wird trotzdem verschluesselt');
+  process.env.KI_SCHLUESSEL_GEHEIMNIS = 'pruefer-geheimnis-nur-fuer-den-test-0123456789';
+  const blob = KS.verschluesseln(KUNDE);
+  if (blob.indexOf(KUNDE) < 0 && blob.indexOf('1234') < 0 && /^v1:/.test(blob) && KS.entschluesseln(blob) === KUNDE && KS.verschluesseln(KUNDE) !== blob)
+    ok('AES-256-GCM: Klartext nicht im Blob, Rundweg gleich, je Speichern neuer IV'); else rot('Verschluesselung');
+  let manip = false; try { KS.entschluesseln(blob.slice(0, -4) + 'AAAA'); } catch (e) { manip = true; }
+  if (manip) ok('veraenderter Blob wird abgewiesen (GCM-Tag)'); else rot('veraenderter Blob wurde entschluesselt');
+  if (KS.formFehler('openai', 'sk-ant-abc12345678') && KS.formFehler('openai', 'hallo welt') && !KS.formFehler('openai', KUNDE) && KS.formFehler('anthropic', KUNDE))
+    ok('Eingabe: Anthropic-Schluessel, Freitext und unbekannter Anbieter abgewiesen, OpenAI-Form angenommen'); else rot('formFehler');
+
+  /* Speichern ueber den echten Weg, Pruefaufruf = /v1/models */
+  const uid = '00000000-0000-4000-8000-0000000000e1';
+  DB.users[uid] = { role: 'user', is_test_user: false }; DB.plaene[uid] = { plan_id: 'pro' };
+  console.log = mitschreiben(); console.warn = mitschreiben(); console.error = mitschreiben();
+  RUF.length = 0;
+  await KS.speichern(uid, 'openai', KUNDE);
+  const st = await KS.anzeige(uid);
+  console.log = _l; console.warn = _w; console.error = _e;
+  if (RUF.length === 1 && /\/v1\/models$/.test(RUF[0].url)) ok('Speichern prueft vorher kostenlos (GET /v1/models), genau ein Aufruf'); else rot('Pruefaufruf beim Speichern: ' + JSON.stringify(RUF.map((r) => r.url)));
+  const stJson = JSON.stringify(st);
+  if (st.schluessel && st.schluessel.endung === '••••1234' && stJson.indexOf(KUNDE) < 0 && stJson.indexOf('v1:') < 0 && SDB[uid].schluessel_enc.indexOf(KUNDE) < 0)
+    ok('Anzeige nur ••••1234, weder Schluessel noch Blob; in der Tabelle nur verschluesselt'); else rot('Anzeige/Tabelle: ' + stJson);
+
+  /* Vorschau gesperrt -> unser Schluessel wie bisher */
+  const oai = require(path.join(WURZEL, 'backend/src/services/openaiService.js'));
+  RUF.length = 0;
+  await KV.mitKontext({ userId: uid, endpunkt: 'ai/lage' }, () => oai.callOpenAI('x', { noWebSearch: true }));
+  if (RUF.length === 1 && RUF[0].auth === 'Bearer sk-server-pruefer') ok('Vorschau ki_eigener_schluessel gesperrt: gespeicherter Schluessel ruht, unser Schluessel'); else rot('Vorschau gesperrt: ' + JSON.stringify(RUF));
+
+  /* Vorrang + kein Deckel */
+  FREI.add(uid); KS.cacheLeeren();
+  zeile(uid, D.pro + 5);   /* Kontingent weit ueberschritten */
+  RUF.length = 0; const vorZ = DB.verbrauch.length;
+  let r1 = null, f1 = null;
+  try { r1 = await KV.mitKontext({ userId: uid, endpunkt: 'ai/analyze' }, () => oai.callOpenAI('x', { noWebSearch: true, userApiKey: 'sk-browser-alt-00000000' })); } catch (e) { f1 = e; }
+  const z1 = DB.verbrauch[DB.verbrauch.length - 1];
+  if (r1 && RUF.length === 1 && RUF[0].auth === 'Bearer ' + KUNDE) ok('eigener Schluessel hat Vorrang vor unserem und vor dem Browser-Schluessel'); else rot('Vorrang: ' + (f1 && f1.message) + ' ' + JSON.stringify(RUF.map((r) => r.auth.slice(0, 16))));
+  if (DB.verbrauch.length === vorZ + 1 && z1.eigener_schluessel === true) ok('Verbrauch als eigener_schluessel=true, trotz ueberschrittenem Deckel nicht gesperrt'); else rot('Zeile eigener_schluessel');
+  let vorab = null; try { vorab = await KV.mitKontext({ userId: uid, endpunkt: 'ai/analyze' }, () => KV.vorAufruf({})); } catch (e) { vorab = e; }
+  if (!(vorab instanceof Error)) ok('Vorpruefung der Routen (vorAufruf({}) ohne Schluesselangabe) sperrt den Kunden mit eigenem Schluessel nicht'); else rot('vorAufruf({}) sperrt trotz eigenem Schluessel: ' + vorab.code);
+
+  /* Ausfall: 401 -> klare Meldung, KEIN zweiter Aufruf mit unserem Schluessel, Status gemerkt */
+  ANTWORT = { status: 401, body: { error: { message: 'Incorrect API key provided: ' + KUNDE.slice(0, 12) + '...', code: 'invalid_api_key' } } };
+  RUF.length = 0;
+  console.log = mitschreiben(); console.warn = mitschreiben(); console.error = mitschreiben();
+  let f2 = null; try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/analyze' }, () => oai.callOpenAI('x', { noWebSearch: true })); } catch (e) { f2 = e; }
+  await new Promise((r) => setTimeout(r, 5));
+  console.log = _l; console.warn = _w; console.error = _e;
+  if (f2 && f2.code === 'KI_EIGENER_SCHLUESSEL' && f2.statusCode === 424 && RUF.length === 1) ok('401 beim eigenen Schluessel: KI_EIGENER_SCHLUESSEL (424), genau EIN Aufruf, kein Rueckfall auf unseren'); else rot('Ausfall 401: ' + (f2 && f2.code) + ' Aufrufe=' + RUF.length + ' ' + JSON.stringify(RUF.map((r) => r.auth.slice(0, 16))));
+  if (f2 && f2.message.indexOf(KUNDE.slice(0, 12)) < 0 && !/Incorrect API key/.test(f2.message)) ok('Meldung an den Kunden ohne Schluesselteile und ohne OpenAI-Rohtext: „' + f2.message.slice(0, 70) + ' …“'); else rot('Meldung enthaelt Schluessel oder Rohtext');
+  if (SDB[uid].status === 'ungueltig') ok('Status ungueltig gemerkt'); else rot('Status nach 401: ' + SDB[uid].status);
+  ANTWORT = { status: 200, body: { output_text: 'ok', usage: { input_tokens: 1, output_tokens: 1 } } };
+  RUF.length = 0; let f3 = null;
+  try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/analyze' }, () => oai.callOpenAI('x', { noWebSearch: true })); } catch (e) { f3 = e; }
+  if (f3 && f3.code === 'KI_EIGENER_SCHLUESSEL' && RUF.length === 0) ok('danach: Meldung sofort, OpenAI wird gar nicht gerufen (auch nicht mit unserem Schluessel)'); else rot('nach Markierung: ' + (f3 && f3.code) + ' Aufrufe=' + RUF.length);
+
+  /* Guthaben leer (429 insufficient_quota) und Ratengrenze (429 sonst) */
+  SDB[uid].status = 'ok'; KS.cacheLeeren();
+  ANTWORT = { status: 429, body: { error: { message: 'You exceeded your current quota', code: 'insufficient_quota' } } };
+  let f4 = null; try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/lage' }, () => oai.callOpenAI('x', { noWebSearch: true })); } catch (e) { f4 = e; }
+  await new Promise((r) => setTimeout(r, 5));
+  if (f4 && f4.kiSchluesselArt === 'guthaben' && SDB[uid].status === 'guthaben') ok('429 insufficient_quota: Meldung „kein Guthaben“, Status guthaben'); else rot('Guthaben: ' + (f4 && f4.kiSchluesselArt) + ' ' + SDB[uid].status);
+  SDB[uid].status = 'ok'; KS.cacheLeeren();
+  ANTWORT = { status: 429, body: { error: { message: 'Rate limit reached', code: 'rate_limit_exceeded' } } };
+  let f5 = null; try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/lage' }, () => oai.callOpenAI('x', { noWebSearch: true })); } catch (e) { f5 = e; }
+  if (f5 && f5.kiSchluesselArt === 'grenze' && SDB[uid].status === 'ok') ok('429 Ratengrenze: Meldung „gleich nochmal“, Schluessel bleibt gueltig'); else rot('Ratengrenze: ' + (f5 && f5.kiSchluesselArt) + ' ' + SDB[uid].status);
+
+  /* Vision geht denselben Weg */
+  ANTWORT = { status: 401, body: { error: { message: 'bad' } } }; RUF.length = 0;
+  let f6 = null; try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/belege' }, () => oai._callOpenAIVision ? oai._callOpenAIVision([{ type: 'input_text', text: 'x' }], {}) : Promise.reject(new Error('nicht exportiert'))); } catch (e) { f6 = e; }
+  if (f6 && (f6.code === 'KI_EIGENER_SCHLUESSEL' || /nicht exportiert/.test(f6.message))) ok('Bildlesen (_callOpenAIVision): ' + (f6.code === 'KI_EIGENER_SCHLUESSEL' ? 'KI_EIGENER_SCHLUESSEL, kein Rueckfall' : 'nicht exportiert, statisch in E geprueft')); else rot('Vision: ' + (f6 && f6.message));
+
+  /* Geheimnis gewechselt -> unlesbar, kein Rueckfall */
+  SDB[uid].status = 'ok'; KS.cacheLeeren();
+  process.env.KI_SCHLUESSEL_GEHEIMNIS = 'ein-anderes-geheimnis-nach-einem-wechsel-987654321';
+  RUF.length = 0; let f7 = null;
+  try { await KV.mitKontext({ userId: uid, endpunkt: 'ai/lage' }, () => oai.callOpenAI('x', { noWebSearch: true })); } catch (e) { f7 = e; }
+  if (f7 && f7.kiSchluesselArt === 'unlesbar' && RUF.length === 0) ok('Geheimnis gewechselt: „neu eintragen“, kein Aufruf, kein Rueckfall'); else rot('unlesbar: ' + (f7 && f7.kiSchluesselArt) + ' Aufrufe=' + RUF.length);
+  process.env.KI_SCHLUESSEL_GEHEIMNIS = 'pruefer-geheimnis-nur-fuer-den-test-0123456789';
+
+  /* Entfernen -> wieder unser Schluessel */
+  await KS.entfernen(uid); ANTWORT = { status: 200, body: { output_text: 'ok', usage: { input_tokens: 1, output_tokens: 1 } } }; RUF.length = 0;
+  DB.verbrauch = DB.verbrauch.filter((z) => z.user_id !== uid);
+  await KV.mitKontext({ userId: uid, endpunkt: 'ai/lage' }, () => oai.callOpenAI('x', { noWebSearch: true }));
+  if (RUF.length === 1 && RUF[0].auth === 'Bearer sk-server-pruefer' && !SDB[uid]) ok('entfernt: Zeile weg, wieder unser Schluessel mit Kontingent'); else rot('nach Entfernen: ' + JSON.stringify(RUF));
+
+  /* nie im Log */
+  const imLog = LOG.filter((x) => x.indexOf(KUNDE) >= 0 || x.indexOf(KUNDE.slice(3, 20)) >= 0);
+  if (!imLog.length) ok('Schluessel in keiner Konsolenzeile (' + LOG.length + ' Zeilen mitgeschnitten)'); else rot('Schluessel im Log: ' + imLog[0].slice(0, 80));
+  const ohneK = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+  const qs = ohneK(fs.readFileSync(path.join(WURZEL, 'backend/src/services/kiSchluessel.js'), 'utf8'));
+  const rs = ohneK(fs.readFileSync(path.join(WURZEL, 'backend/src/routes/kiSchluessel.js'), 'utf8'));
+  if (!/console\./.test(qs + rs)) ok('services/ und routes/kiSchluessel.js schreiben nichts in die Konsole'); else rot('console.* in kiSchluessel');
+  if (!/SELECT[^']*schluessel_enc[^']*'\s*,\s*\[uid\]\);\s*const z = r\.rows\[0\];\s*return \{ eingerichtet/.test(qs) && /SELECT anbieter, endung, status, status_text/.test(qs)) ok('Anzeige liest schluessel_enc gar nicht erst'); else rot('Anzeige liest schluessel_enc');
+  if (!/process\.env\.JWT_SECRET/.test(qs)) ok('kein Ersatz-Geheimnis aus JWT_SECRET'); else rot('JWT_SECRET als Ersatz');
+  if (/router\.use\(vorschau\.sperre\('ki_eigener_schluessel'\)\)/.test(rs) && /rateLimit\(/.test(rs)) ok('Route: Vorschau-Sperre und Pruef-Bremse'); else rot('Route ohne Sperre oder Bremse');
+  const mig = fs.readdirSync(path.join(WURZEL, 'backend/migrations')).find((f) => /_ki_eigene_schluessel\.sql$/.test(f));
+  if (mig && /CREATE TABLE IF NOT EXISTS public\.ki_eigene_schluessel/.test(fs.readFileSync(path.join(WURZEL, 'backend/migrations', mig), 'utf8'))) ok('Migration ' + mig); else rot('Migration ki_eigene_schluessel fehlt');
+  KS._setzeQuery(async () => ({ rows: [] })); KS._setzeDarf(async () => false);
+}
+
 /* ═══ E · Aufrufstellen ═══════════════════════════════════════════════════ */
 console.log('\nE  Jeder OpenAI-Aufruf geht durch den Erfassungsweg');
 const STELLEN = {   /* Datei -> Zahl der OpenAI-Aufrufe (fetch / WebSocket / httpJson) */
@@ -328,9 +465,11 @@ for (const basis of ['backend/src', 'marktbericht/backend/src']) {
       const davor = zeilen.slice(Math.max(0, zeile - 30), zeile).join('\n');
       const istMb = rel.startsWith('marktbericht/');
       const erfasst = /kiVerbrauch\.erfassen\(|usageErfassen\(|_kiSammler\.getStore\(/.test(davor + danach);
+      /* v6220 · jede Stelle im Haupt-Backend fragt den Schluessel bei kiSchluessel.aufloesen (eigener Schluessel hat Vorrang) */
+      const aufgeloest = istMb || /kiSchluessel'?\)?\.aufloesen\(/.test(davor + danach);
       const geprueft = istMb || /kiVerbrauch\.vorAufruf\(/.test(davor + danach) || (rel === 'backend/src/routes/ai.js' && /authenticate/.test(davor));
-      if (erfasst && geprueft) ok(rel + ':' + zeile + ' erfasst' + (istMb ? ' (meldet usage, Deckel im Haupt-Backend)' : ' + geprueft'));
-      else rot(rel + ':' + zeile + (erfasst ? '' : ' OHNE Erfassung') + (geprueft ? '' : ' OHNE vorAufruf'));
+      if (erfasst && geprueft && aufgeloest) ok(rel + ':' + zeile + ' erfasst' + (istMb ? ' (meldet usage, Deckel im Haupt-Backend)' : ' + geprueft + Schluessel aufgeloest'));
+      else rot(rel + ':' + zeile + (erfasst ? '' : ' OHNE Erfassung') + (geprueft ? '' : ' OHNE vorAufruf') + (aufgeloest ? '' : ' OHNE kiSchluessel.aufloesen'));
     }
   }
 }

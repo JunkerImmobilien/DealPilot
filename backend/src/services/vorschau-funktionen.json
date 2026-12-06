@@ -172,6 +172,28 @@
           "grund": "jede Anfrage von Amazon an POST /api/v1/alexa fragt vorschau.darf(…, 'alexa') vor jeder Antwort mit Kontodaten"
         }
       ]
+    },
+    {
+      "schluessel": "ki_eigener_schluessel",
+      "bezeichnung": "Eigener KI-Schlüssel (Einstellungen › KI-Anbieter)",
+      "seit": "v6220",
+      "beschreibung": "Einstellungen › KI-Anbieter: eigenen OpenAI-Schlüssel eintragen, Verbindung testen, entfernen (js/ki-schluessel.js, routes/kiSchluessel.js, services/kiSchluessel.js, Migration 147). Ein gespeicherter Schlüssel hat Vorrang vor unserem, der Verbrauch läuft als eigener_schluessel ohne Monatsdeckel, fällt er aus, kommt eine klare Meldung und KEIN Rückfall auf unseren Schlüssel. Marcel 06.12.2026: erst bauen, Pläne und Preise entscheidet er später. Bericht Dateien/Konzepte/KI-eigener-Schluessel-2026-12-06.md.",
+      "frei_fuer": [
+        "admin",
+        "vorschau"
+      ],
+      "frontend_erkennung": "DpKiSchluessel|/ki-schluessel",
+      "frontend_ausgenommen": {},
+      "routen": [
+        "/api/v1/ki-schluessel"
+      ],
+      "backend_stellen": [
+        {
+          "datei": "backend/src/services/kiSchluessel.js",
+          "grund": "aufloesen()/aktiv(): ein gespeicherter Schlüssel wirkt nur, wenn vorschau.darf(…, 'ki_eigener_schluessel') frei ist, sonst rechnet unser Schlüssel wie bisher"
+        }
+      ],
+      "backend_erkennung": "ki_eigene_schluessel"
     }
   ]
 }

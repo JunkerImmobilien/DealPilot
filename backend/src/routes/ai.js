@@ -36,9 +36,12 @@ async function _kiPruefung(req, res, next) {
     }
     /* ohne Vorgang (Middleware in index.js fehlt): hier einen anlegen, sonst fehlt der Nutzer in der Zeile */
     if (!kiVerbrauch.vorgangAktuell()) kiVerbrauch.setzeKontext({ req: req });
+    /* v6220 · eigener Schluessel als ungueltig/ohne Guthaben markiert: gleich klare Meldung (424), kein Rueckfall */
+    if (req.user && req.user.id) await require('../services/kiSchluessel').aufloesen({ userId: req.user.id });
     await kiVerbrauch.vorAufruf({});
     return next();
   } catch (e) {
+    if (e && e.code === 'KI_EIGENER_SCHLUESSEL') return res.status(424).json({ error: e.message, message: e.message, code: e.code });
     if (kiVerbrauch.antwortBeiSperre(res, e)) return;
     return next();   /* Pruefung gestoert -> Aufruf laeuft (fail-open, s. kiVerbrauch.js) */
   }
@@ -1421,15 +1424,19 @@ router.post('/copilot-frage', authenticate, dialogLimiter, async (req, res, next
     ].join('\n');
 
     const modell = process.env.OPENAI_COPILOT_MODEL || process.env.OPENAI_VOICE_EXTRACT_MODEL || 'gpt-5.4-mini';
-    await kiVerbrauch.vorAufruf({});   /* v3318 · meist schon von _kiPruefung erledigt (je Vorgang einmal) */
+    /* v6220 · eigener Schluessel des Kunden zuerst (services/kiSchluessel.js), kein Rueckfall auf unseren */
+    const _ks = await require('../services/kiSchluessel').aufloesen({ userId: req.user && req.user.id });
+    await kiVerbrauch.vorAufruf({ eigenerSchluessel: _ks.eigener });   /* v3318 · meist schon von _kiPruefung erledigt (je Vorgang einmal) */
     const r = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + config.openai.apiKey, 'Content-Type': 'application/json' },
+      headers: { 'Authorization': 'Bearer ' + _ks.apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ store: false, model: modell, input: [{ role: 'user', content: prompt }], max_output_tokens: 700 })
     });
     const data = await r.json().catch(() => null);
-    kiVerbrauch.erfassen({ funktion: 'copilot-frage', modell: modell, data: data });   /* v3318 (vorAufruf: _kiPruefung) */
+    kiVerbrauch.erfassen({ funktion: 'copilot-frage', modell: modell, data: data, eigenerSchluessel: _ks.eigener });   /* v3318 (vorAufruf: _kiPruefung) */
     if (!r.ok) {
+      const _kf = require('../services/kiSchluessel').fehlerNachAntwort(_ks, r.status, JSON.stringify(data || {}));
+      if (_kf) return res.status(424).json({ error: _kf.message, code: _kf.code });
       const msg = (data && data.error && data.error.message) || ('Fehler ' + r.status);
       return res.status(502).json({ error: msg });
     }
