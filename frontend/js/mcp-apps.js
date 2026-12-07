@@ -179,6 +179,7 @@
     + '@media(max-width:560px){.dpcv-paket{grid-template-columns:1fr}.dpcv-paket .dpcv-link{justify-self:start}}'
     + '.dpcv-stand .rechts{justify-self:end}'
     + '.dpcv-link{border:0;background:transparent;padding:0;font:inherit;font-size:12.5px;color:#2A2727;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
+    + '.dpcv-wahl{display:flex;gap:8px;margin-top:12px}.dpcv-wahl button{flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(201,168,76,.45);background:transparent;color:inherit;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.dpcv-wahl button:hover,.dpcv-wahl button.an{background:var(--wl-c9a84c,#C9A84C);border-color:var(--wl-c9a84c,#C9A84C);color:#050505}'
     + '.dpcv-h{margin:18px 0 8px;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#7A7266}'
     + '.dpcv-schritte{list-style:none;margin:0;padding:0;counter-reset:s}'
     + '.dpcv-schritte li{position:relative;padding:0 0 12px 38px;font-size:13.5px;line-height:1.5;color:#2A2727;counter-increment:s}'
@@ -290,17 +291,20 @@
          hell, mit Rubrik Claude vorgewählt: die Gruppen als zugeklappte Liste, je höchstens sechs Fragen, eine Antwort offen.
          Er hat KEINEN eigenen Scrollbereich, es scrollt nur der Rumpf des Fensters. Die Liste aus der Hilfe nur als Rückfall. */
       var pilot = !!(window.DpPilot && window.DpPilotWissen);
+      var beide = ziel === 'beide', wer = beide ? 'Claude oder ChatGPT' : (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude');   /* start-ki-1 */
       var kann = pilot ? '' : kannListe();
       var ov = document.createElement('div'); ov.id = 'dpcv'; ov.className = 'dpcv-ov';
       ov.innerHTML = '<div class="dpcv-k" role="dialog" aria-modal="true" aria-labelledby="dpcv-t">'
         + '<div class="dpcv-brand"><span class="logo">Deal<b>Pilot</b></span><span class="tag">VERBINDEN</span>'
         + '<button type="button" class="dpcv-x" data-zu aria-label="Schließen">×</button></div>'
-        + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' verbinden</h3>'
-        + '<p>Danach fragst du ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. ' + (ziel === 'chatgpt' ? 'ChatGPT' : 'Claude') + ' rechnet mit denselben Rechenkernen wie die App.</p></div>'   /* v6250 · Start › Mit ChatGPT verbinden */
+        + '<div class="dpcv-hero"><div class="dpcv-kick">Connector · einmal einrichten</div><h3 id="dpcv-t">DealPilot mit ' + wer + ' verbinden</h3>'
+        + '<p>Danach fragst du ' + wer + ' in ganz normalen Sätzen nach deinen Objekten, Kennzahlen und PDFs. ' + (beide ? 'Beide rechnen' : wer + ' rechnet') + ' mit denselben Rechenkernen wie die App.</p>'
+        + (beide ? '<div class="dpcv-wahl" role="group" aria-label="Wo willst du DealPilot nutzen?"><button type="button" data-wahl="claude">Claude</button><button type="button" data-wahl="chatgpt">ChatGPT</button></div>' : '')
+        + '</div>'   /* v6250 · Start › Mit ChatGPT verbinden · start-ki-1 · eine Kachel, Wahl im Fenster */
         + '<div class="dpcv-body">'
         + '<div class="dpcv-stand" id="dpcv-stand"><span class="pkt"></span><span>Stand der Verbindung wird geladen …</span></div>'
         + paketHinweis()   /* mcp-frei-1 */
-        + '<div class="dpcv-h">So verbindest du Claude</div>'
+        + '<div class="dpcv-h" id="dpcv-claude">So verbindest du Claude</div>'
         + '<ol class="dpcv-schritte">'
         + '<li>Öffne Claude am Rechner (claude.ai oder die Claude-App) und dort <b>Einstellungen › Connectors</b>.</li>'
         + '<li>Wähle <b>Eigenen Connector hinzufügen</b>.</li>'
@@ -322,6 +326,14 @@
         + '</div>';
       document.body.appendChild(ov);
       if (ziel === 'chatgpt') { try { var g = ov.querySelector('#dpcv-gpt'); if (g) setTimeout(function () { g.scrollIntoView({ block: 'start' }); }, 60); } catch (x) {} }
+      if (beide) {   /* start-ki-1 · Wahl Claude oder ChatGPT: springt zum Abschnitt, ChatGPT klappt auf */
+        ov.querySelectorAll('[data-wahl]').forEach(function (b) { b.addEventListener('click', function () {
+          ov.querySelectorAll('[data-wahl]').forEach(function (x) { x.classList.toggle('an', x === b); });
+          var g = ov.querySelector('#dpcv-gpt'), z = b.getAttribute('data-wahl') === 'chatgpt' ? g : ov.querySelector('#dpcv-claude');
+          if (g && z === g) g.open = true;
+          if (z) try { z.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {}
+        }); });
+      }
       if (ziel === 'skill') { try { var sk = ov.querySelector('#dpcv-skill'); if (sk) { sk.open = true; setTimeout(function () { sk.scrollIntoView({ block: 'start' }); }, 60); } } catch (x) {} }   /* v6270 */
       if (pilot) {
         try {
