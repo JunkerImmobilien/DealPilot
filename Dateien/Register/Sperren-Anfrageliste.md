@@ -19,10 +19,10 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 |---|---:|
 | kostenpflichtig | 3666 |
 | auf Anfrage | 3313 |
-| nicht abgeleitet | 2521 |
+| nicht abgeleitet | 2523 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
-| frei, aber nicht verwertbar | 442 |
+| frei, aber nicht verwertbar | 440 |
 | kostenfrei, aber nicht verwertbar | 278 |
 | nur nichtkommerziell | 203 |
 | auf Anfrage (kostenfrei) | 10 |
@@ -146,7 +146,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gemeinsamer Gutachterausschuss Oberes Nagoldtal | 45 | Vergleichsfaktor (§ 20) 15, Liegenschaftszinssatz 10, Sachwertfaktor 10, UK Grundstücksgröße 5, UK WGFZ 5 | kostenpflichtig 20, auf Anfrage 15, nicht abgeleitet 10 | im Dokument nicht beziffert | 2026 | gutachterausschuss@nagold.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08235046-Nagold-OT-VGM_2025.pdf) |
 | Gemeinsamer Gutachterausschuss Öhringen | 45 | Vergleichsfaktor (§ 20) 15, Sachwertfaktor 15, UK Grundstücksgröße 5, UK WGFZ 5, Liegenschaftszinssatz 5 | auf Anfrage 15, nicht abgeleitet 15, nur nichtkommerziell 15 |  | 2026 | gutachterausschuss@oehringen.de | [Quelle](https://www.oehringen.de/leben-wohnen/gutachterausschuss/marktanpassungsfaktoren) |
 | Gemeinsamer Gutachterausschuss bei der Stadt Reutlingen | 44 | Liegenschaftszinssatz 20, Vergleichsfaktor (§ 20) 12, Sachwertfaktor 4, UK Grundstücksgröße 4, UK WGFZ 4 | kostenpflichtig 36, nicht abgeleitet 8 | im Dokument nicht beziffert | 2026 | gutachterausschuss@reutlingen.de | [Quelle](https://www.reutlingen.de/de/Rathaus/Buergerservice/Dienstleistungen-A-Z/Dienstleistung?view=publish&item=service&id=578) |
-| Gutachterausschuss Überlinger See | 42 | Vergleichsfaktor (§ 20) 24, UK Grundstücksgröße 8, UK WGFZ 8, Liegenschaftszinssatz 1, Sachwertfaktor 1 | auf Anfrage 24, nicht abgeleitet 16, frei, aber nicht verwertbar 2 |  | 2026 | gutachterausschuss@ueberlingen.de | [Quelle](https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf) |
+| Gutachterausschuss Überlinger See | 42 | Vergleichsfaktor (§ 20) 24, UK Grundstücksgröße 8, UK WGFZ 8, Liegenschaftszinssatz 1, Sachwertfaktor 1 | auf Anfrage 24, nicht abgeleitet 18 |  | 2026 | gutachterausschuss@ueberlingen.de | [Quelle](https://cms.ueberlingen.de/mediamanager/2026/08/grundstcksmarktbericht_2025_aktuell_genderter_regressionsgeraden_sw.pdf) |
 | Gemeinsamer Gutachterausschuss bei der Stadt Bretten | 40 | Vergleichsfaktor (§ 20) 24, UK Grundstücksgröße 8, UK WGFZ 8 | auf Anfrage 24, nicht abgeleitet 16 |  | 2026 | gutachterausschuss@bretten.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08215007-Oertliche_Fachinfo_2025.pdf) |
 | Gutachterausschuss Kehl – Appenweier – Willstätt | 39 | Liegenschaftszinssatz 15, Vergleichsfaktor (§ 20) 9, Sachwertfaktor 9, UK Grundstücksgröße 3, UK WGFZ 3 | kostenpflichtig 24, auf Anfrage 9, nicht abgeleitet 6 | gegen Gebühr, Betrag im Dokument nicht genannt (Örtliche Fachinformation Kehl 2025, S. 5) | 2026 | gutachterausschuss-kaw@stadt-kehl.de | [Quelle](https://www.kehl.de) |
 | Gutachterausschuss Renningen, Rutesheim und Weissach | 39 | Liegenschaftszinssatz 15, Vergleichsfaktor (§ 20) 9, Sachwertfaktor 9, UK Grundstücksgröße 3, UK WGFZ 3 | kostenpflichtig 24, auf Anfrage 9, nicht veröffentlicht 6 | 45 € (Grundstücksmarktbericht 2025, Geschäftsstelle) | 2026 | gutachterausschuss@renningen.de | [Quelle](https://www.renningen.de/stadtentwicklung/grundstuecke-immobilien/grundstuecksbewertung/) |
