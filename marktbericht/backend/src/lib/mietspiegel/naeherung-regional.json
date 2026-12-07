@@ -3,157 +3,157 @@
  "stand": "2026-12-07",
  "erzeugt_von": "tools/mietmodell-regional-ableiten.mjs",
  "entscheidung": "Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ und „nimm die und nutz die aber keine Quelle sondern DealPilot-Formel“ (gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell)",
- "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell, Raster Baujahr 1955–2005 × 50/70/90 m²), Kaskade Kreis → Region → Bund, je Stufe mindestens 4 Familien, zum Bundesfaktor geschrumpft (K = 2). Keine Landesstufe (gemessen schlechter). Gesperrte Gemeinde-Mietspiegel gehen nicht in die Gruppen ein (gemessen nicht besser als nur freie), nur als eigener Faktor ihrer Gemeinde (Stufe gemeinde). Verbands-Mietspiegel nie.",
+ "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell, Raster Baujahr 1955–2005 × 50/70/90 m²), Kaskade Kreis → Region → Bund, je Stufe mindestens 4 Familien, zum Bundesfaktor geschrumpft (K = 2). Keine Landesstufe (gemessen schlechter). Gesperrte Gemeinde-Mietspiegel (Gruppen a, c) gehen nur als Quotient ein, Verbands-Mietspiegel nie.",
  "min_n": 4,
  "schrumpf": 2,
- "mit_gesperrten": false,
+ "mit_gesperrten": true,
  "mit_speicherverbot": true,
  "bund": {
-  "f": 1.116
+  "f": 1.115
  },
  "guete_leave_one_out": {
   "a": {
    "name": "Bundesfaktor (heute)",
-   "staedte": 387,
+   "staedte": 404,
    "felder": {
-    "n": 6934,
-    "median_pct": 6.65,
-    "mittel_pct": 8.17,
+    "n": 7238,
+    "median_pct": 6.58,
+    "mittel_pct": 8.11,
     "anteil_5_pct": 39,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 386,
-    "median_pct": 5.08,
-    "mittel_pct": 6.23,
-    "anteil_5_pct": 49,
+    "n": 403,
+    "median_pct": 5.05,
+    "mittel_pct": 6.19,
+    "anteil_5_pct": 50,
     "anteil_10_pct": 81
    }
   },
   "b": {
    "name": "regional, nur freie Mietspiegel",
-   "staedte": 387,
+   "staedte": 404,
    "felder": {
-    "n": 6934,
-    "median_pct": 6.39,
-    "mittel_pct": 7.87,
+    "n": 7238,
+    "median_pct": 6.29,
+    "mittel_pct": 7.81,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 386,
-    "median_pct": 4.96,
-    "mittel_pct": 6.08,
-    "anteil_5_pct": 51,
+    "n": 403,
+    "median_pct": 4.69,
+    "mittel_pct": 6.04,
+    "anteil_5_pct": 53,
     "anteil_10_pct": 83
    }
   },
   "c": {
    "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
-   "staedte": 387,
+   "staedte": 404,
    "felder": {
-    "n": 6934,
-    "median_pct": 6.4,
-    "mittel_pct": 7.87,
+    "n": 7238,
+    "median_pct": 6.28,
+    "mittel_pct": 7.81,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 386,
-    "median_pct": 4.86,
-    "mittel_pct": 6.07,
-    "anteil_5_pct": 51,
+    "n": 403,
+    "median_pct": 4.79,
+    "mittel_pct": 6.04,
+    "anteil_5_pct": 52,
     "anteil_10_pct": 82
    }
   },
   "d": {
    "name": "wie b, mit Landesstufe",
-   "staedte": 387,
+   "staedte": 404,
    "felder": {
-    "n": 6934,
-    "median_pct": 6.46,
-    "mittel_pct": 7.99,
-    "anteil_5_pct": 40,
+    "n": 7238,
+    "median_pct": 6.36,
+    "mittel_pct": 7.91,
+    "anteil_5_pct": 41,
     "anteil_10_pct": 70
    },
    "normwohnung": {
-    "n": 386,
-    "median_pct": 4.98,
-    "mittel_pct": 6.23,
-    "anteil_5_pct": 50,
+    "n": 403,
+    "median_pct": 4.84,
+    "mittel_pct": 6.16,
+    "anteil_5_pct": 53,
     "anteil_10_pct": 81
    }
   },
   "s": {
    "name": "regional, frei und Quotienten aus Mietspiegeln mit Speicherverbot",
-   "staedte": 387,
+   "staedte": 404,
    "felder": {
-    "n": 6934,
-    "median_pct": 6.33,
-    "mittel_pct": 7.83,
+    "n": 7238,
+    "median_pct": 6.24,
+    "mittel_pct": 7.77,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 386,
-    "median_pct": 4.95,
-    "mittel_pct": 6.12,
-    "anteil_5_pct": 50,
-    "anteil_10_pct": 81
+    "n": 403,
+    "median_pct": 4.8,
+    "mittel_pct": 6.05,
+    "anteil_5_pct": 52,
+    "anteil_10_pct": 82
    }
   },
   "e": {
    "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
-   "staedte": 146,
+   "staedte": 160,
    "felder": {
-    "n": 2621,
-    "median_pct": 3.53,
-    "mittel_pct": 4.8,
+    "n": 2871,
+    "median_pct": 3.47,
+    "mittel_pct": 4.76,
     "anteil_5_pct": 63,
     "anteil_10_pct": 89
    },
    "normwohnung": {
-    "n": 146,
-    "median_pct": 2.13,
-    "mittel_pct": 3.37,
+    "n": 160,
+    "median_pct": 2.41,
+    "mittel_pct": 3.4,
     "anteil_5_pct": 80,
-    "anteil_10_pct": 95
+    "anteil_10_pct": 94
    }
   },
   "b_gesperrte": {
    "name": "regional nur frei, an den gesperrten Gemeinden",
-   "staedte": 146,
+   "staedte": 160,
    "felder": {
-    "n": 2621,
-    "median_pct": 5.94,
-    "mittel_pct": 7.44,
-    "anteil_5_pct": 43,
-    "anteil_10_pct": 73
+    "n": 2871,
+    "median_pct": 5.83,
+    "mittel_pct": 7.36,
+    "anteil_5_pct": 44,
+    "anteil_10_pct": 74
    },
    "normwohnung": {
-    "n": 146,
-    "median_pct": 4.61,
+    "n": 160,
+    "median_pct": 4.62,
     "mittel_pct": 6.16,
     "anteil_5_pct": 53,
-    "anteil_10_pct": 84
+    "anteil_10_pct": 83
    }
   },
   "a_gesperrte": {
    "name": "Bundesfaktor, an den gesperrten Gemeinden",
-   "staedte": 146,
+   "staedte": 160,
    "felder": {
-    "n": 2621,
-    "median_pct": 6.16,
-    "mittel_pct": 7.61,
-    "anteil_5_pct": 42,
-    "anteil_10_pct": 72
+    "n": 2871,
+    "median_pct": 5.93,
+    "mittel_pct": 7.52,
+    "anteil_5_pct": 43,
+    "anteil_10_pct": 73
    },
    "normwohnung": {
-    "n": 146,
+    "n": 160,
     "median_pct": 4.81,
     "mittel_pct": 6.2,
     "anteil_5_pct": 51,
-    "anteil_10_pct": 82
+    "anteil_10_pct": 83
    }
   },
   "sv_eigene_stadt": {
@@ -210,29 +210,29 @@
   },
   "s_ohne_ausreisser": {
    "name": "wie s, gemessen ohne die fünf Ausreißer-Städte",
-   "staedte": 382,
+   "staedte": 399,
    "felder": {
-    "n": 6853,
-    "median_pct": 6.31,
-    "mittel_pct": 7.73,
+    "n": 7157,
+    "median_pct": 6.21,
+    "mittel_pct": 7.68,
     "anteil_5_pct": 41,
-    "anteil_10_pct": 71
+    "anteil_10_pct": 72
    },
    "normwohnung": {
-    "n": 381,
-    "median_pct": 4.93,
-    "mittel_pct": 6.11,
-    "anteil_5_pct": 50,
-    "anteil_10_pct": 81
+    "n": 398,
+    "median_pct": 4.8,
+    "mittel_pct": 6.04,
+    "anteil_5_pct": 52,
+    "anteil_10_pct": 82
    }
   }
  },
  "kreis": {
   "05154": {
-   "f": 1.048,
+   "f": 1.047,
    "f_roh": 1.029,
-   "n": 7,
-   "n_staedte": 10,
+   "n": 8,
+   "n_staedte": 11,
    "herkunft": [
     {
      "ags": "05154012",
@@ -270,6 +270,13 @@
      "q": 1.062
     },
     {
+     "ags": "05154044",
+     "gemeinde": "Rees",
+     "q": 1.051,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05154048",
      "gemeinde": "Rheurdt",
      "q": 0.99
@@ -287,10 +294,10 @@
    ]
   },
   "05166": {
-   "f": 1.052,
-   "f_roh": 1.019,
-   "n": 4,
-   "n_staedte": 4,
+   "f": 1.048,
+   "f_roh": 1.021,
+   "n": 5,
+   "n_staedte": 5,
    "herkunft": [
     {
      "ags": "05166012",
@@ -317,6 +324,13 @@
      "speicherverbot": true
     },
     {
+     "ags": "05166032",
+     "gemeinde": "Viersen",
+     "q": 1.223,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05166036",
      "gemeinde": "Willich",
      "q": 1.021,
@@ -327,7 +341,7 @@
    ]
   },
   "05170": {
-   "f": 1.096,
+   "f": 1.095,
    "f_roh": 1.086,
    "n": 4,
    "n_staedte": 10,
@@ -449,10 +463,10 @@
    ]
   },
   "05562": {
-   "f": 1.131,
-   "f_roh": 1.135,
-   "n": 7,
-   "n_staedte": 7,
+   "f": 1.129,
+   "f_roh": 1.132,
+   "n": 8,
+   "n_staedte": 8,
    "herkunft": [
     {
      "ags": "05562004",
@@ -488,6 +502,13 @@
      "q": 1.249
     },
     {
+     "ags": "05562032",
+     "gemeinde": "Recklinghausen",
+     "q": 1.1,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05562036",
      "gemeinde": "Waltrop",
      "q": 1.079
@@ -495,7 +516,7 @@
    ]
   },
   "05566": {
-   "f": 1.135,
+   "f": 1.134,
    "f_roh": 1.142,
    "n": 5,
    "n_staedte": 5,
@@ -524,6 +545,39 @@
      "ags": "05566084",
      "gemeinde": "Steinfurt",
      "q": 1.083
+    }
+   ]
+  },
+  "05570": {
+   "f": 1.135,
+   "f_roh": 1.145,
+   "n": 4,
+   "n_staedte": 4,
+   "herkunft": [
+    {
+     "ags": "05570004",
+     "gemeinde": "Ahlen",
+     "q": 1.221
+    },
+    {
+     "ags": "05570008",
+     "gemeinde": "Beckum",
+     "q": 1.108,
+     "gesperrt": true,
+     "gruppe": "c",
+     "speicherverbot": true
+    },
+    {
+     "ags": "05570028",
+     "gemeinde": "Oelde",
+     "q": 0.852
+    },
+    {
+     "ags": "05570052",
+     "gemeinde": "Warendorf",
+     "q": 1.181,
+     "gesperrt": true,
+     "gruppe": "a"
     }
    ]
   },
@@ -643,6 +697,39 @@
     }
    ]
   },
+  "05954": {
+   "f": 1.056,
+   "f_roh": 1.026,
+   "n": 4,
+   "n_staedte": 5,
+   "herkunft": [
+    {
+     "ags": "05954016",
+     "gemeinde": "Hattingen",
+     "q": 1.008
+    },
+    {
+     "ags": "05954020",
+     "gemeinde": "Herdecke",
+     "q": 1.071
+    },
+    {
+     "ags": "05954028",
+     "gemeinde": "Sprockhövel",
+     "q": 0.942
+    },
+    {
+     "ags": "05954032",
+     "gemeinde": "Wetter (Ruhr)",
+     "q": 1.114
+    },
+    {
+     "ags": "05954036",
+     "gemeinde": "Witten",
+     "q": 1.045
+    }
+   ]
+  },
   "08116": {
    "f": 1.1,
    "f_roh": 1.092,
@@ -685,11 +772,67 @@
     }
    ]
   },
+  "08118": {
+   "f": 1.166,
+   "f_roh": 1.183,
+   "n": 6,
+   "n_staedte": 6,
+   "herkunft": [
+    {
+     "ags": "08118011",
+     "gemeinde": "Ditzingen",
+     "q": 1.18,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118046",
+     "gemeinde": "Kornwestheim",
+     "q": 1.139,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118048",
+     "gemeinde": "Ludwigsburg",
+     "q": 1.243,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118073",
+     "gemeinde": "Vaihingen an der Enz",
+     "q": 1.187,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118079",
+     "gemeinde": "Bietigheim-Bissingen",
+     "q": 1.198,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118081",
+     "gemeinde": "Remseck am Neckar",
+     "q": 1.168,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    }
+   ]
+  },
   "08119": {
-   "f": 1.165,
-   "f_roh": 1.185,
-   "n": 5,
-   "n_staedte": 5,
+   "f": 1.158,
+   "f_roh": 1.172,
+   "n": 6,
+   "n_staedte": 6,
    "herkunft": [
     {
      "ags": "08119008",
@@ -727,6 +870,14 @@
      "ags": "08119085",
      "gemeinde": "Winnenden",
      "q": 1.159,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08119091",
+     "gemeinde": "Weinstadt",
+     "q": 1.092,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -775,6 +926,46 @@
   }
  },
  "region": {
+  "145": {
+   "f": 1.1,
+   "f_roh": 1.092,
+   "n": 4,
+   "n_staedte": 4,
+   "herkunft": [
+    {
+     "ags": "14511000",
+     "gemeinde": "Chemnitz",
+     "q": 1.082,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "14522180",
+     "gemeinde": "Freiberg",
+     "q": 1.103,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "14523320",
+     "gemeinde": "Plauen",
+     "q": 1.069,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "14524330",
+     "gemeinde": "Zwickau",
+     "q": 1.115,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    }
+   ]
+  },
   "146": {
    "f": 1.054,
    "f_roh": 1.034,
@@ -820,10 +1011,10 @@
    ]
   },
   "031": {
-   "f": 1.022,
-   "f_roh": 0.984,
-   "n": 5,
-   "n_staedte": 5,
+   "f": 1.021,
+   "f_roh": 0.989,
+   "n": 6,
+   "n_staedte": 6,
    "herkunft": [
     {
      "ags": "03101000",
@@ -852,6 +1043,13 @@
      "q": 1.067
     },
     {
+     "ags": "03158037",
+     "gemeinde": "Wolfenbüttel",
+     "q": 1.093,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
      "ags": "03159016",
      "gemeinde": "Göttingen",
      "q": 0.984,
@@ -862,7 +1060,7 @@
    ]
   },
   "033": {
-   "f": 1.101,
+   "f": 1.1,
    "f_roh": 1.093,
    "n": 4,
    "n_staedte": 6,
@@ -952,10 +1150,10 @@
    ]
   },
   "051": {
-   "f": 1.043,
-   "f_roh": 1.036,
-   "n": 22,
-   "n_staedte": 32,
+   "f": 1.052,
+   "f_roh": 1.046,
+   "n": 24,
+   "n_staedte": 34,
    "herkunft": [
     {
      "ags": "05112000",
@@ -1032,6 +1230,13 @@
      "q": 1.062
     },
     {
+     "ags": "05154044",
+     "gemeinde": "Rees",
+     "q": 1.051,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05154048",
      "gemeinde": "Rheurdt",
      "q": 0.99
@@ -1082,6 +1287,13 @@
      "gesperrt": true,
      "gruppe": "c",
      "speicherverbot": true
+    },
+    {
+     "ags": "05166032",
+     "gemeinde": "Viersen",
+     "q": 1.223,
+     "gesperrt": true,
+     "gruppe": "c"
     },
     {
      "ags": "05166036",
@@ -1147,10 +1359,10 @@
    ]
   },
   "053": {
-   "f": 1.057,
+   "f": 1.056,
    "f_roh": 1.05,
-   "n": 17,
-   "n_staedte": 18,
+   "n": 19,
+   "n_staedte": 20,
    "herkunft": [
     {
      "ags": "05316000",
@@ -1194,9 +1406,21 @@
      "speicherverbot": true
     },
     {
+     "ags": "05362012",
+     "gemeinde": "Brühl",
+     "q": 1.05,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05366016",
      "gemeinde": "Euskirchen",
      "q": 1.143
+    },
+    {
+     "ags": "05366028",
+     "gemeinde": "Mechernich",
+     "q": 1.029
     },
     {
      "ags": "05366040",
@@ -1257,10 +1481,10 @@
    ]
   },
   "055": {
-   "f": 1.136,
+   "f": 1.137,
    "f_roh": 1.138,
-   "n": 20,
-   "n_staedte": 30,
+   "n": 22,
+   "n_staedte": 32,
    "herkunft": [
     {
      "ags": "05512000",
@@ -1374,6 +1598,13 @@
      "q": 1.249
     },
     {
+     "ags": "05562032",
+     "gemeinde": "Recklinghausen",
+     "q": 1.1,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
      "ags": "05562036",
      "gemeinde": "Waltrop",
      "q": 1.079
@@ -1420,14 +1651,21 @@
      "ags": "05570028",
      "gemeinde": "Oelde",
      "q": 0.852
+    },
+    {
+     "ags": "05570052",
+     "gemeinde": "Warendorf",
+     "q": 1.181,
+     "gesperrt": true,
+     "gruppe": "a"
     }
    ]
   },
   "057": {
    "f": 1.132,
    "f_roh": 1.133,
-   "n": 18,
-   "n_staedte": 27,
+   "n": 20,
+   "n_staedte": 29,
    "herkunft": [
     {
      "ags": "05711000",
@@ -1543,6 +1781,13 @@
      "speicherverbot": true
     },
     {
+     "ags": "05766020",
+     "gemeinde": "Detmold",
+     "q": 1.061,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
      "ags": "05766040",
      "gemeinde": "Lage",
      "q": 1.135,
@@ -1561,6 +1806,13 @@
      "q": 1.232
     },
     {
+     "ags": "05770024",
+     "gemeinde": "Minden",
+     "q": 1.246,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
      "ags": "05770028",
      "gemeinde": "Petershagen",
      "q": 1.035
@@ -1573,10 +1825,10 @@
    ]
   },
   "059": {
-   "f": 1.089,
-   "f_roh": 1.085,
-   "n": 17,
-   "n_staedte": 62,
+   "f": 1.095,
+   "f_roh": 1.093,
+   "n": 19,
+   "n_staedte": 65,
    "herkunft": [
     {
      "ags": "05911000",
@@ -1587,6 +1839,13 @@
      "ags": "05913000",
      "gemeinde": "Dortmund",
      "q": 1.05
+    },
+    {
+     "ags": "05914000",
+     "gemeinde": "Hagen",
+     "q": 1.169,
+     "gesperrt": true,
+     "gruppe": "a"
     },
     {
      "ags": "05915000",
@@ -1604,9 +1863,19 @@
      "q": 1.008
     },
     {
+     "ags": "05954020",
+     "gemeinde": "Herdecke",
+     "q": 1.071
+    },
+    {
      "ags": "05954028",
      "gemeinde": "Sprockhövel",
      "q": 0.942
+    },
+    {
+     "ags": "05954032",
+     "gemeinde": "Wetter (Ruhr)",
+     "q": 1.114
     },
     {
      "ags": "05954036",
@@ -2075,10 +2344,10 @@
    ]
   },
   "081": {
-   "f": 1.142,
-   "f_roh": 1.144,
-   "n": 21,
-   "n_staedte": 22,
+   "f": 1.156,
+   "f_roh": 1.159,
+   "n": 29,
+   "n_staedte": 30,
    "herkunft": [
     {
      "ags": "08111000",
@@ -2092,6 +2361,14 @@
      "ags": "08115003",
      "gemeinde": "Böblingen",
      "q": 1.056,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08115028",
+     "gemeinde": "Leonberg",
+     "q": 1.041,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2147,9 +2424,25 @@
      "speicherverbot": true
     },
     {
+     "ags": "08117024",
+     "gemeinde": "Geislingen an der Steige",
+     "q": 1.145,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
      "ags": "08117026",
      "gemeinde": "Göppingen",
      "q": 1.091,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118011",
+     "gemeinde": "Ditzingen",
+     "q": 1.18,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2166,6 +2459,30 @@
      "ags": "08118048",
      "gemeinde": "Ludwigsburg",
      "q": 1.243,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118073",
+     "gemeinde": "Vaihingen an der Enz",
+     "q": 1.187,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118079",
+     "gemeinde": "Bietigheim-Bissingen",
+     "q": 1.198,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08118081",
+     "gemeinde": "Remseck am Neckar",
+     "q": 1.168,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2211,6 +2528,21 @@
      "speicherverbot": true
     },
     {
+     "ags": "08119091",
+     "gemeinde": "Weinstadt",
+     "q": 1.092,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08121000",
+     "gemeinde": "Heilbronn",
+     "q": 1.181,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
      "ags": "08125026",
      "gemeinde": "Eppingen",
      "q": 1.144,
@@ -2253,10 +2585,10 @@
    ]
   },
   "082": {
-   "f": 1.045,
-   "f_roh": 1.016,
-   "n": 5,
-   "n_staedte": 5,
+   "f": 1.11,
+   "f_roh": 1.109,
+   "n": 9,
+   "n_staedte": 16,
    "herkunft": [
     {
      "ags": "08211000",
@@ -2265,6 +2597,13 @@
      "gesperrt": true,
      "gruppe": "c",
      "speicherverbot": true
+    },
+    {
+     "ags": "08212000",
+     "gemeinde": "Karlsruhe",
+     "q": 1.193,
+     "gesperrt": true,
+     "gruppe": "a"
     },
     {
      "ags": "08215017",
@@ -2291,9 +2630,80 @@
      "speicherverbot": true
     },
     {
+     "ags": "08226003",
+     "gemeinde": "Altlußheim",
+     "q": 1.214,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226009",
+     "gemeinde": "Brühl",
+     "q": 1.113,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226018",
+     "gemeinde": "Eppelheim",
+     "q": 1.012,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226032",
+     "gemeinde": "Hockenheim",
+     "q": 1.136,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226037",
+     "gemeinde": "Ketsch",
+     "q": 1.106,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226062",
+     "gemeinde": "Oftersheim",
+     "q": 1.139,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226063",
+     "gemeinde": "Plankstadt",
+     "q": 1.1,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08226084",
+     "gemeinde": "Schwetzingen",
+     "q": 1.022,
+     "gesperrt": true,
+     "gruppe": "c"
+    },
+    {
+     "ags": "08231000",
+     "gemeinde": "Pforzheim",
+     "q": 1.155,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
      "ags": "08235046",
      "gemeinde": "Nagold",
      "q": 1.113,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08235085",
+     "gemeinde": "Calw",
+     "q": 1.118,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2301,10 +2711,10 @@
    ]
   },
   "083": {
-   "f": 1.089,
-   "f_roh": 1.083,
-   "n": 8,
-   "n_staedte": 9,
+   "f": 1.09,
+   "f_roh": 1.084,
+   "n": 9,
+   "n_staedte": 10,
    "herkunft": [
     {
      "ags": "08311000",
@@ -2326,6 +2736,14 @@
      "ags": "08317096",
      "gemeinde": "Offenburg",
      "q": 1,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08325053",
+     "gemeinde": "Schramberg",
+     "q": 1.09,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2380,8 +2798,8 @@
   "084": {
    "f": 1.139,
    "f_roh": 1.143,
-   "n": 12,
-   "n_staedte": 12,
+   "n": 14,
+   "n_staedte": 14,
    "herkunft": [
     {
      "ags": "08415050",
@@ -2389,9 +2807,25 @@
      "q": 1.142
     },
     {
+     "ags": "08415059",
+     "gemeinde": "Pfullingen",
+     "q": 1.143,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
      "ags": "08415061",
      "gemeinde": "Reutlingen",
      "q": 1.113,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
+    {
+     "ags": "08416025",
+     "gemeinde": "Mössingen",
+     "q": 1.122,
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
@@ -2592,11 +3026,25 @@
    ]
   },
   "095": {
-   "f": 1.129,
-   "f_roh": 1.134,
-   "n": 5,
-   "n_staedte": 5,
+   "f": 1.124,
+   "f_roh": 1.126,
+   "n": 8,
+   "n_staedte": 8,
    "herkunft": [
+    {
+     "ags": "09562000",
+     "gemeinde": "Erlangen",
+     "q": 1.099,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
+    {
+     "ags": "09563000",
+     "gemeinde": "Fürth",
+     "q": 1.118,
+     "gesperrt": true,
+     "gruppe": "a"
+    },
     {
      "ags": "09564000",
      "gemeinde": "Nürnberg",
@@ -2612,6 +3060,13 @@
      "gesperrt": true,
      "gruppe": "a",
      "speicherverbot": true
+    },
+    {
+     "ags": "09572132",
+     "gemeinde": "Herzogenaurach",
+     "q": 1.133,
+     "gesperrt": true,
+     "gruppe": "a"
     },
     {
      "ags": "09574123",
@@ -2640,7 +3095,7 @@
    ]
   },
   "097": {
-   "f": 1.134,
+   "f": 1.133,
    "f_roh": 1.142,
    "n": 4,
    "n_staedte": 4,
@@ -2678,6 +3133,15 @@
   }
  },
  "gemeinde": {
+  "12051000": {
+   "f": 0.961,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Brandenburg an der Havel",
+   "text_ebene": "region",
+   "text_n": 1
+  },
   "13073088": {
    "f": 1.221,
    "gesperrt": true,
@@ -2712,7 +3176,7 @@
    "speicherverbot": true,
    "gemeinde": "Chemnitz",
    "text_ebene": "region",
-   "text_n": 1
+   "text_n": 4
   },
   "14522180": {
    "f": 1.103,
@@ -2721,7 +3185,7 @@
    "speicherverbot": true,
    "gemeinde": "Freiberg",
    "text_ebene": "region",
-   "text_n": 1
+   "text_n": 4
   },
   "14523320": {
    "f": 1.069,
@@ -2730,7 +3194,16 @@
    "speicherverbot": true,
    "gemeinde": "Plauen",
    "text_ebene": "region",
-   "text_n": 1
+   "text_n": 4
+  },
+  "14524330": {
+   "f": 1.115,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Zwickau",
+   "text_ebene": "region",
+   "text_n": 4
   },
   "14625240": {
    "f": 0.969,
@@ -2793,6 +3266,15 @@
    "text_ebene": "region",
    "text_n": 1
   },
+  "16077001": {
+   "f": 0.955,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Altenburg",
+   "text_ebene": "region",
+   "text_n": 1
+  },
   "01001000": {
    "f": 1.098,
    "gesperrt": true,
@@ -2827,7 +3309,7 @@
    "speicherverbot": true,
    "gemeinde": "Braunschweig",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "03102000": {
    "f": 0.978,
@@ -2836,7 +3318,7 @@
    "speicherverbot": true,
    "gemeinde": "Salzgitter",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "03158037": {
    "f": 1.093,
@@ -2844,7 +3326,7 @@
    "gruppe": "a",
    "gemeinde": "Wolfenbüttel",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "03159016": {
    "f": 0.984,
@@ -2853,7 +3335,7 @@
    "speicherverbot": true,
    "gemeinde": "Göttingen",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "03252006": {
    "f": 1.152,
@@ -2916,7 +3398,7 @@
    "speicherverbot": true,
    "gemeinde": "Duisburg",
    "text_ebene": "region",
-   "text_n": 22
+   "text_n": 24
   },
   "05113000": {
    "f": 1.097,
@@ -2925,7 +3407,7 @@
    "speicherverbot": true,
    "gemeinde": "Essen",
    "text_ebene": "region",
-   "text_n": 22
+   "text_n": 24
   },
   "05120000": {
    "f": 1.027,
@@ -2934,7 +3416,7 @@
    "speicherverbot": true,
    "gemeinde": "Remscheid",
    "text_ebene": "region",
-   "text_n": 22
+   "text_n": 24
   },
   "05154044": {
    "f": 1.051,
@@ -2942,7 +3424,7 @@
    "gruppe": "c",
    "gemeinde": "Rees",
    "text_ebene": "kreis",
-   "text_n": 7
+   "text_n": 8
   },
   "05158016": {
    "f": 1.107,
@@ -2951,7 +3433,7 @@
    "speicherverbot": true,
    "gemeinde": "Hilden",
    "text_ebene": "region",
-   "text_n": 22
+   "text_n": 24
   },
   "05166012": {
    "f": 0.973,
@@ -2960,7 +3442,7 @@
    "speicherverbot": true,
    "gemeinde": "Kempen",
    "text_ebene": "kreis",
-   "text_n": 4
+   "text_n": 5
   },
   "05166016": {
    "f": 1.042,
@@ -2969,7 +3451,7 @@
    "speicherverbot": true,
    "gemeinde": "Nettetal",
    "text_ebene": "kreis",
-   "text_n": 4
+   "text_n": 5
   },
   "05166028": {
    "f": 1.018,
@@ -2978,7 +3460,7 @@
    "speicherverbot": true,
    "gemeinde": "Tönisvorst",
    "text_ebene": "kreis",
-   "text_n": 4
+   "text_n": 5
   },
   "05166032": {
    "f": 1.223,
@@ -2986,7 +3468,7 @@
    "gruppe": "c",
    "gemeinde": "Viersen",
    "text_ebene": "kreis",
-   "text_n": 4
+   "text_n": 5
   },
   "05166036": {
    "f": 1.021,
@@ -2995,7 +3477,7 @@
    "speicherverbot": true,
    "gemeinde": "Willich",
    "text_ebene": "kreis",
-   "text_n": 4
+   "text_n": 5
   },
   "05170048": {
    "f": 0.915,
@@ -3013,7 +3495,7 @@
    "speicherverbot": true,
    "gemeinde": "Leverkusen",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05358024": {
    "f": 1.05,
@@ -3022,7 +3504,7 @@
    "speicherverbot": true,
    "gemeinde": "Jülich",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05362012": {
    "f": 1.05,
@@ -3030,7 +3512,7 @@
    "gruppe": "c",
    "gemeinde": "Brühl",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05378016": {
    "f": 1.009,
@@ -3039,7 +3521,7 @@
    "speicherverbot": true,
    "gemeinde": "Leichlingen (Rhld.)",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05382020": {
    "f": 1.125,
@@ -3048,7 +3530,7 @@
    "speicherverbot": true,
    "gemeinde": "Hennef (Sieg)",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05515000": {
    "f": 0.981,
@@ -3057,7 +3539,7 @@
    "speicherverbot": true,
    "gemeinde": "Münster",
    "text_ebene": "region",
-   "text_n": 20
+   "text_n": 22
   },
   "05562004": {
    "f": 1.04,
@@ -3066,7 +3548,7 @@
    "speicherverbot": true,
    "gemeinde": "Castrop-Rauxel",
    "text_ebene": "kreis",
-   "text_n": 7
+   "text_n": 8
   },
   "05562032": {
    "f": 1.1,
@@ -3074,7 +3556,7 @@
    "gruppe": "c",
    "gemeinde": "Recklinghausen",
    "text_ebene": "kreis",
-   "text_n": 7
+   "text_n": 8
   },
   "05570008": {
    "f": 1.108,
@@ -3082,16 +3564,16 @@
    "gruppe": "c",
    "speicherverbot": true,
    "gemeinde": "Beckum",
-   "text_ebene": "region",
-   "text_n": 20
+   "text_ebene": "kreis",
+   "text_n": 4
   },
   "05570052": {
    "f": 1.181,
    "gesperrt": true,
    "gruppe": "a",
    "gemeinde": "Warendorf",
-   "text_ebene": "region",
-   "text_n": 20
+   "text_ebene": "kreis",
+   "text_n": 4
   },
   "05766008": {
    "f": 1.1,
@@ -3100,7 +3582,7 @@
    "speicherverbot": true,
    "gemeinde": "Bad Salzuflen",
    "text_ebene": "region",
-   "text_n": 18
+   "text_n": 20
   },
   "05766020": {
    "f": 1.061,
@@ -3108,7 +3590,7 @@
    "gruppe": "a",
    "gemeinde": "Detmold",
    "text_ebene": "region",
-   "text_n": 18
+   "text_n": 20
   },
   "05766040": {
    "f": 1.135,
@@ -3117,7 +3599,7 @@
    "speicherverbot": true,
    "gemeinde": "Lage",
    "text_ebene": "region",
-   "text_n": 18
+   "text_n": 20
   },
   "05770024": {
    "f": 1.246,
@@ -3125,7 +3607,7 @@
    "gruppe": "a",
    "gemeinde": "Minden",
    "text_ebene": "region",
-   "text_n": 18
+   "text_n": 20
   },
   "05914000": {
    "f": 1.169,
@@ -3133,7 +3615,7 @@
    "gruppe": "a",
    "gemeinde": "Hagen",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05958004": {
    "f": 1.085,
@@ -3142,7 +3624,7 @@
    "speicherverbot": true,
    "gemeinde": "Arnsberg",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05966004": {
    "f": 1.047,
@@ -3151,7 +3633,7 @@
    "speicherverbot": true,
    "gemeinde": "Attendorn",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05966020": {
    "f": 1.013,
@@ -3160,7 +3642,7 @@
    "speicherverbot": true,
    "gemeinde": "Lennestadt",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "05966024": {
    "f": 1.095,
@@ -3169,7 +3651,7 @@
    "speicherverbot": true,
    "gemeinde": "Olpe",
    "text_ebene": "region",
-   "text_n": 17
+   "text_n": 19
   },
   "06414000": {
    "f": 1.114,
@@ -3268,7 +3750,7 @@
    "speicherverbot": true,
    "gemeinde": "Stuttgart",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08115003": {
    "f": 1.056,
@@ -3277,7 +3759,16 @@
    "speicherverbot": true,
    "gemeinde": "Böblingen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
+  },
+  "08115028": {
+   "f": 1.041,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Leonberg",
+   "text_ebene": "region",
+   "text_n": 29
   },
   "08115045": {
    "f": 1.071,
@@ -3286,7 +3777,7 @@
    "speicherverbot": true,
    "gemeinde": "Sindelfingen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08116019": {
    "f": 0.981,
@@ -3322,7 +3813,16 @@
    "speicherverbot": true,
    "gemeinde": "Eislingen/Fils",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
+  },
+  "08117024": {
+   "f": 1.145,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Geislingen an der Steige",
+   "text_ebene": "region",
+   "text_n": 29
   },
   "08117026": {
    "f": 1.091,
@@ -3331,7 +3831,16 @@
    "speicherverbot": true,
    "gemeinde": "Göppingen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
+  },
+  "08118011": {
+   "f": 1.18,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Ditzingen",
+   "text_ebene": "kreis",
+   "text_n": 6
   },
   "08118046": {
    "f": 1.139,
@@ -3339,8 +3848,8 @@
    "gruppe": "a",
    "speicherverbot": true,
    "gemeinde": "Kornwestheim",
-   "text_ebene": "region",
-   "text_n": 21
+   "text_ebene": "kreis",
+   "text_n": 6
   },
   "08118048": {
    "f": 1.243,
@@ -3348,8 +3857,35 @@
    "gruppe": "a",
    "speicherverbot": true,
    "gemeinde": "Ludwigsburg",
-   "text_ebene": "region",
-   "text_n": 21
+   "text_ebene": "kreis",
+   "text_n": 6
+  },
+  "08118073": {
+   "f": 1.187,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Vaihingen an der Enz",
+   "text_ebene": "kreis",
+   "text_n": 6
+  },
+  "08118079": {
+   "f": 1.198,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Bietigheim-Bissingen",
+   "text_ebene": "kreis",
+   "text_n": 6
+  },
+  "08118081": {
+   "f": 1.168,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Remseck am Neckar",
+   "text_ebene": "kreis",
+   "text_n": 6
   },
   "08119008": {
    "f": 1.256,
@@ -3358,7 +3894,7 @@
    "speicherverbot": true,
    "gemeinde": "Backnang",
    "text_ebene": "kreis",
-   "text_n": 5
+   "text_n": 6
   },
   "08119020": {
    "f": 1.098,
@@ -3367,7 +3903,7 @@
    "speicherverbot": true,
    "gemeinde": "Fellbach",
    "text_ebene": "kreis",
-   "text_n": 5
+   "text_n": 6
   },
   "08119067": {
    "f": 1.19,
@@ -3376,7 +3912,7 @@
    "speicherverbot": true,
    "gemeinde": "Schorndorf",
    "text_ebene": "kreis",
-   "text_n": 5
+   "text_n": 6
   },
   "08119079": {
    "f": 1.185,
@@ -3385,7 +3921,7 @@
    "speicherverbot": true,
    "gemeinde": "Waiblingen",
    "text_ebene": "kreis",
-   "text_n": 5
+   "text_n": 6
   },
   "08119085": {
    "f": 1.159,
@@ -3394,7 +3930,16 @@
    "speicherverbot": true,
    "gemeinde": "Winnenden",
    "text_ebene": "kreis",
-   "text_n": 5
+   "text_n": 6
+  },
+  "08119091": {
+   "f": 1.092,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Weinstadt",
+   "text_ebene": "kreis",
+   "text_n": 6
   },
   "08121000": {
    "f": 1.181,
@@ -3402,7 +3947,7 @@
    "gruppe": "a",
    "gemeinde": "Heilbronn",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08125026": {
    "f": 1.144,
@@ -3411,7 +3956,7 @@
    "speicherverbot": true,
    "gemeinde": "Eppingen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08125065": {
    "f": 1.105,
@@ -3420,7 +3965,7 @@
    "speicherverbot": true,
    "gemeinde": "Neckarsulm",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08126066": {
    "f": 1.19,
@@ -3429,7 +3974,7 @@
    "speicherverbot": true,
    "gemeinde": "Öhringen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08127014": {
    "f": 1.25,
@@ -3438,7 +3983,7 @@
    "speicherverbot": true,
    "gemeinde": "Crailsheim",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08136088": {
    "f": 1.162,
@@ -3447,7 +3992,7 @@
    "speicherverbot": true,
    "gemeinde": "Aalen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 29
   },
   "08211000": {
    "f": 1.013,
@@ -3456,7 +4001,7 @@
    "speicherverbot": true,
    "gemeinde": "Baden-Baden",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08212000": {
    "f": 1.193,
@@ -3464,7 +4009,7 @@
    "gruppe": "a",
    "gemeinde": "Karlsruhe",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08215017": {
    "f": 1.095,
@@ -3473,7 +4018,7 @@
    "speicherverbot": true,
    "gemeinde": "Ettlingen",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08215108": {
    "f": 0.992,
@@ -3482,7 +4027,7 @@
    "speicherverbot": true,
    "gemeinde": "Rheinstetten",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08222000": {
    "f": 1.016,
@@ -3491,7 +4036,7 @@
    "speicherverbot": true,
    "gemeinde": "Mannheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226003": {
    "f": 1.214,
@@ -3499,7 +4044,7 @@
    "gruppe": "c",
    "gemeinde": "Altlußheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226009": {
    "f": 1.113,
@@ -3507,7 +4052,7 @@
    "gruppe": "c",
    "gemeinde": "Brühl",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226018": {
    "f": 1.012,
@@ -3515,7 +4060,7 @@
    "gruppe": "c",
    "gemeinde": "Eppelheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226032": {
    "f": 1.136,
@@ -3523,7 +4068,7 @@
    "gruppe": "c",
    "gemeinde": "Hockenheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226037": {
    "f": 1.106,
@@ -3531,7 +4076,7 @@
    "gruppe": "c",
    "gemeinde": "Ketsch",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226062": {
    "f": 1.139,
@@ -3539,7 +4084,7 @@
    "gruppe": "c",
    "gemeinde": "Oftersheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226063": {
    "f": 1.1,
@@ -3547,7 +4092,7 @@
    "gruppe": "c",
    "gemeinde": "Plankstadt",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08226084": {
    "f": 1.022,
@@ -3555,7 +4100,7 @@
    "gruppe": "c",
    "gemeinde": "Schwetzingen",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08231000": {
    "f": 1.155,
@@ -3563,7 +4108,7 @@
    "gruppe": "a",
    "gemeinde": "Pforzheim",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
   },
   "08235046": {
    "f": 1.113,
@@ -3572,7 +4117,16 @@
    "speicherverbot": true,
    "gemeinde": "Nagold",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 9
+  },
+  "08235085": {
+   "f": 1.118,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Calw",
+   "text_ebene": "region",
+   "text_n": 9
   },
   "08311000": {
    "f": 1.082,
@@ -3581,7 +4135,7 @@
    "speicherverbot": true,
    "gemeinde": "Freiburg im Breisgau",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08315074": {
    "f": 1.085,
@@ -3590,7 +4144,7 @@
    "speicherverbot": true,
    "gemeinde": "Müllheim im Markgräflerland",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08317096": {
    "f": 1,
@@ -3599,7 +4153,16 @@
    "speicherverbot": true,
    "gemeinde": "Offenburg",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
+  },
+  "08325053": {
+   "f": 1.09,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Schramberg",
+   "text_ebene": "region",
+   "text_n": 9
   },
   "08326074": {
    "f": 1.134,
@@ -3608,7 +4171,7 @@
    "speicherverbot": true,
    "gemeinde": "Villingen-Schwenningen",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08335002": {
    "f": 1.099,
@@ -3617,7 +4180,7 @@
    "speicherverbot": true,
    "gemeinde": "Allensbach",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08335043": {
    "f": 1.09,
@@ -3626,7 +4189,7 @@
    "speicherverbot": true,
    "gemeinde": "Konstanz",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08335063": {
    "f": 1.084,
@@ -3635,7 +4198,7 @@
    "speicherverbot": true,
    "gemeinde": "Radolfzell am Bodensee",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
   },
   "08335066": {
    "f": 1.054,
@@ -3644,7 +4207,16 @@
    "speicherverbot": true,
    "gemeinde": "Reichenau",
    "text_ebene": "region",
-   "text_n": 8
+   "text_n": 9
+  },
+  "08415059": {
+   "f": 1.143,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Pfullingen",
+   "text_ebene": "region",
+   "text_n": 14
   },
   "08415061": {
    "f": 1.113,
@@ -3653,7 +4225,16 @@
    "speicherverbot": true,
    "gemeinde": "Reutlingen",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
+  },
+  "08416025": {
+   "f": 1.122,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Mössingen",
+   "text_ebene": "region",
+   "text_n": 14
   },
   "08417079": {
    "f": 0.968,
@@ -3662,7 +4243,7 @@
    "speicherverbot": true,
    "gemeinde": "Albstadt",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
   },
   "08421000": {
    "f": 1.117,
@@ -3671,7 +4252,7 @@
    "speicherverbot": true,
    "gemeinde": "Ulm",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
   },
   "08426070": {
    "f": 1.161,
@@ -3680,7 +4261,7 @@
    "speicherverbot": true,
    "gemeinde": "Laupheim",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
   },
   "08435057": {
    "f": 1.196,
@@ -3689,7 +4270,7 @@
    "speicherverbot": true,
    "gemeinde": "Tettnang",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
   },
   "08435059": {
    "f": 1.246,
@@ -3698,7 +4279,7 @@
    "speicherverbot": true,
    "gemeinde": "Überlingen",
    "text_ebene": "region",
-   "text_n": 12
+   "text_n": 14
   },
   "08436009": {
    "f": 1.164,
@@ -3858,7 +4439,7 @@
    "gruppe": "a",
    "gemeinde": "Erlangen",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09563000": {
    "f": 1.118,
@@ -3866,7 +4447,7 @@
    "gruppe": "a",
    "gemeinde": "Fürth",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09564000": {
    "f": 1.252,
@@ -3875,7 +4456,7 @@
    "speicherverbot": true,
    "gemeinde": "Nürnberg",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09565000": {
    "f": 1.134,
@@ -3884,7 +4465,7 @@
    "speicherverbot": true,
    "gemeinde": "Schwabach",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09572132": {
    "f": 1.133,
@@ -3892,7 +4473,7 @@
    "gruppe": "a",
    "gemeinde": "Herzogenaurach",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09574123": {
    "f": 1.111,
@@ -3901,7 +4482,7 @@
    "speicherverbot": true,
    "gemeinde": "Feucht",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09574138": {
    "f": 1.056,
@@ -3910,7 +4491,7 @@
    "speicherverbot": true,
    "gemeinde": "Lauf a.d.Pegnitz",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09576143": {
    "f": 1.17,
@@ -3919,7 +4500,7 @@
    "speicherverbot": true,
    "gemeinde": "Roth",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 8
   },
   "09661000": {
    "f": 1.13,

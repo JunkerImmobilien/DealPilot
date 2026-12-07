@@ -2,7 +2,7 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 716 Gemeinden · verboten 130 · fertig 267 · unklar 147 · kein 70 · gesperrt 55 · offen 39 · nicht_frei 8
+**Gesamt:** 716 Gemeinden · verboten 130 · fertig 268 · unklar 147 · kein 70 · gesperrt 55 · offen 38 · nicht_frei 8
 
 Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
@@ -214,9 +214,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Stralsund | 13073088 | 54.094 | qualifiziert | tabelle | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://service.stralsund.de/dienstleistungen/-/egov-bis-detail/dienstleistung/23498/show) |
 | Wismar | 13074087 | 43.329 | qualifiziert | regression | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://www.wismar.de/PDF/Mietspiegel_2026_2027.PDF?ObjSvrID=4176&ObjID=474&ObjLa=1&Ext=PDF&WTR=1&_ts=1765369849) |
 
-## Region West (NW) · verboten 21, fertig 154, gesperrt 32, offen 19, kein 12, nicht_frei 8, unklar 17
+## Region West (NW) · verboten 21, fertig 155, gesperrt 32, offen 18, kein 12, nicht_frei 8, unklar 17
 
-### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 154, gesperrt 32, offen 19, kein 12, nicht_frei 8, unklar 17
+### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 155, gesperrt 32, offen 18, kein 12, nicht_frei 8, unklar 17
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -363,7 +363,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Tönisvorst | 05166028 | 29.296 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.toenisvorst.de/system/files/2025-01/Mietspiegel%202025.pdf) |
 | Ennepetal | 05954008 | 29.266 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Waltrop | 05562036 | 29.125 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.waltrop.de/node/3890) |
-| Mechernich | 05366028 | 29.116 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.mechernich.de/fileadmin/user_upload/stadt-mechernich/rathaus-und-politik/formulare-und-broschueren/buergerservice-und-standesamt/buergerservice/Mietspiegel_2025.pdf) |
+| Mechernich | 05366028 | 29.116 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.mechernich.de/fileadmin/user_upload/stadt-mechernich/rathaus-und-politik/formulare-und-broschueren/buergerservice-und-standesamt/buergerservice/Mietspiegel_2025.pdf) |
 | Baesweiler | 05334008 | 29.038 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Rösrath | 05378028 | 28.709 | einfach | tabelle | frei Schutzgebühr 4,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/2026_Mietspiegel_1661.pdf) |
 | Geilenkirchen | 05370012 | 28.605 | einfach | tabelle | frei | 2027-07-31 | fertig | [Quelle](https://service.geilenkirchen.de/detail/-/vr-bis-detail/dokument/30150/download?_19_WAR_vrportlet_priv_r_p_action=vr-bis-detail-dienstleistung-show) |

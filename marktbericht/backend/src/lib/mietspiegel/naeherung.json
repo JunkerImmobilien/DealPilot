@@ -5,9 +5,9 @@
  "erzeugt_von": "tools/mietspiegel-naeherung-ableiten.mjs",
  "methode": "Mittelwert ≈ Faktor × Zensus-2022-Bestandsmiete der Gemeinde nach Baujahresklasse × nach Größenklasse / gesamt (Form klassen_faktor) bzw. Faktor × gesamt (gesamt_faktor); Faktor = Median der Quotienten Mietspiegel-Mittelwert / Zensus über alle Rasterpunkte der freien Mietspiegel. Kalibriert nur an freien Wertedateien (freigabe ≠ gesperrt); Mietspiegel mit Speicherverbot sind nicht im Register und gehen nie ein.",
  "modell": "klassen_faktor",
- "faktor": 1.116,
- "n_staedte": 241,
- "n_punkte": 4313,
+ "faktor": 1.115,
+ "n_staedte": 244,
+ "n_punkte": 4367,
  "guete": {
   "verfahren": "Leave-one-Stadt-out über das Raster (Baujahr 1955–2005 × 50/70/90 m²)",
   "mape_pct": 8.6,
@@ -15,16 +15,16 @@
   "anteil_5_pct": 37,
   "anteil_10_pct": 67,
   "median_pct": 7,
-  "n": 4313
+  "n": 4367
  },
  "guete_normwohnung": {
   "objekt": "Baujahr 1975, 70 m²",
   "mape_pct": 6.4,
   "mae_eur": 0.43,
-  "anteil_5_pct": 50,
+  "anteil_5_pct": 51,
   "anteil_10_pct": 80,
   "median_pct": 4.9,
-  "n": 240
+  "n": 243
  },
  "guete_region": {
   "Mitte": {
@@ -32,7 +32,7 @@
    "mape_pct": 8.4,
    "mae_eur": 0.71,
    "anteil_5_pct": 37,
-   "anteil_10_pct": 65,
+   "anteil_10_pct": 66,
    "median_pct": 6.9,
    "n": 467
   },
@@ -40,8 +40,8 @@
    "staedte": 39,
    "mape_pct": 9.8,
    "mae_eur": 0.75,
-   "anteil_5_pct": 30,
-   "anteil_10_pct": 62,
+   "anteil_5_pct": 31,
+   "anteil_10_pct": 61,
    "median_pct": 7.9,
    "n": 700
   },
@@ -49,51 +49,51 @@
    "staedte": 14,
    "mape_pct": 8.8,
    "mae_eur": 0.58,
-   "anteil_5_pct": 36,
+   "anteil_5_pct": 37,
    "anteil_10_pct": 63,
-   "median_pct": 7.4,
+   "median_pct": 7.3,
    "n": 239
   },
   "Süd": {
    "staedte": 15,
    "mape_pct": 8.5,
    "mae_eur": 0.64,
-   "anteil_5_pct": 45,
-   "anteil_10_pct": 71,
-   "median_pct": 6.1,
+   "anteil_5_pct": 44,
+   "anteil_10_pct": 72,
+   "median_pct": 6.2,
    "n": 261
   },
   "West": {
-   "staedte": 147,
+   "staedte": 150,
    "mape_pct": 8.4,
-   "mae_eur": 0.53,
+   "mae_eur": 0.54,
    "anteil_5_pct": 38,
    "anteil_10_pct": 68,
    "median_pct": 6.9,
-   "n": 2646
+   "n": 2700
   }
  },
  "marktmiete": {
-  "gewicht_gemeinde": 0.25,
+  "gewicht_gemeinde": 0,
   "gewicht_kreis": 0.25,
-  "g": 0.957,
+  "g": 0.955,
   "datei": "marktmiete-amtlich.json",
-  "staedte_mit_wert": 151,
+  "staedte_mit_wert": 154,
   "mape_ohne_pct": 8.7,
   "mape_mit_pct": 8.6
  },
  "spanne": {
-  "oben": 1.137,
+  "oben": 1.135,
   "unten": 0.87,
-  "n": 3845,
+  "n": 3899,
   "verfahren": "Median oben/Mittel bzw. unten/Mittel der freien Mietspiegel über das Raster"
  },
  "verzerrung": {
   "mittel_vorher_median_pct": 0,
   "mittel_nachher_median_pct": 0,
-  "oben_vorher_median_pct": -12.3,
-  "oben_nachher_median_pct": 0.1,
-  "anteil_unter_oben_vorher_pct": 81,
+  "oben_vorher_median_pct": -12.2,
+  "oben_nachher_median_pct": 0,
+  "anteil_unter_oben_vorher_pct": 82,
   "anteil_unter_oben_nachher_pct": 50,
   "hinweis": "vorher rechnete die App mit dem Mittelwert der Näherung (oben fehlte), nachher mit Näherung × Spanne oben, wie beim Mietspiegel"
  },
@@ -105,7 +105,7 @@
   },
   "gesamt_faktor": {
    "raster_mape_pct": 10.7,
-   "raster_10_pct": 55,
+   "raster_10_pct": 56,
    "norm_mape_pct": 8.8
   },
   "klassen_faktor": {
@@ -116,7 +116,7 @@
   "klassen_faktor_marktlage": {
    "raster_mape_pct": 8.7,
    "raster_10_pct": 66,
-   "norm_mape_pct": 6.5
+   "norm_mape_pct": 6.4
   },
   "vpi_fortschreibung": {
    "raster_mape_pct": 9.1,
@@ -750,6 +750,15 @@
    "quotient_median": 1.143
   },
   {
+   "ags": "05366028",
+   "gemeinde": "Mechernich",
+   "land": "NW",
+   "stand": "2025-08-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.029
+  },
+  {
    "ags": "05366040",
    "gemeinde": "Weilerswist",
    "land": "NW",
@@ -1335,6 +1344,15 @@
    "quotient_median": 1.008
   },
   {
+   "ags": "05954020",
+   "gemeinde": "Herdecke",
+   "land": "NW",
+   "stand": "2024-12-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.071
+  },
+  {
    "ags": "05954028",
    "gemeinde": "Sprockhövel",
    "land": "NW",
@@ -1342,6 +1360,15 @@
    "marktlage": "mittel",
    "punkte": 18,
    "quotient_median": 0.942
+  },
+  {
+   "ags": "05954032",
+   "gemeinde": "Wetter (Ruhr)",
+   "land": "NW",
+   "stand": "2024-12-01",
+   "marktlage": "mittel",
+   "punkte": 18,
+   "quotient_median": 1.114
   },
   {
    "ags": "05954036",
