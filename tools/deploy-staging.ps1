@@ -239,6 +239,19 @@ if (Test-Path "tools\hub-linien-pruefen.mjs") {
     Write-Host "   [ok] Linien des Hubs im Connector (tools/hub-linien-pruefen.mjs)"
 }
 
+# api-liste-1 (07.12.2026): Freigabeliste der API-Schluessel gegen api.html und die echten Routen
+if (Test-Path "tools\api-schluessel-zugang-pruefen.mjs") {
+    $null = node tools/api-schluessel-zugang-pruefen.mjs 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        node tools/api-schluessel-zugang-pruefen.mjs | Select-String "ROT"
+        Write-Host ""
+        Write-Host "ABBRUCH: Freigabeliste der API-Schluessel rot (tools/api-schluessel-zugang-pruefen.mjs)." -ForegroundColor Red
+        Write-Host ""
+        exit 1
+    }
+    Write-Host "   [ok] Freigabeliste der API-Schluessel (tools/api-schluessel-zugang-pruefen.mjs)"
+}
+
 # prod6180 (04.12.2026): Keine Geheimnisse in Log-Ausgaben
 if (Test-Path "tools\geheimnis-ausgabe-pruefen.mjs") {
     $null = node tools/geheimnis-ausgabe-pruefen.mjs 2>&1

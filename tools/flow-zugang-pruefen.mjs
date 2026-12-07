@@ -115,7 +115,10 @@ const z4 = [
   ['flow auf /ai/analyze', plan({ api_access: true }), { aktiv: true, linien: ['investor'] }, 'flow', 'POST', '/api/v1/ai/analyze', false],
   ['flow ohne Linie', plan({ api_access: true }), null, 'flow', 'POST', B, false],
   ['flow mit nur makler', plan({ api_access: true, makler_hub: true }), null, 'flow', 'POST', B, false],
-  ['crud flow ausserhalb der Testphase, /ai', plan({ api_access: true, makler_hub: true }), { aktiv: true, linien: ['investor'] }, 'crud flow', 'POST', '/api/v1/ai/analyze', true],
+  /* api-liste-1 (07.12.2026): hier stand „/ai durch“ - seit der Freigabeliste (middleware/apiSchluessel.js)
+     erreicht auch ein voller Schluessel nur die Endpunkte aus api.html. /ai ist app-intern. */
+  ['crud flow ausserhalb der Testphase, /ai', plan({ api_access: true, makler_hub: true }), { aktiv: true, linien: ['investor'] }, 'crud flow', 'POST', '/api/v1/ai/analyze', false],
+  ['crud flow ausserhalb der Testphase, portfolio-export', plan({ api_access: true, makler_hub: true }), { aktiv: true, linien: ['investor'] }, 'crud flow', 'GET', '/api/v1/objects/portfolio-export', true],
   ['crud flow in der Testphase, /ai', plan({ api_access: true, makler_hub: true }, true), { aktiv: true, linien: ['investor'] }, 'crud flow', 'POST', '/api/v1/ai/analyze', false],
   ['crud flow in der Testphase, /berechnen', plan({ api_access: true, makler_hub: true }, true), { aktiv: true, linien: ['investor'] }, 'crud flow', 'POST', B, true],
   ['read (Altbestand) bleibt nur lesend', plan({ api_access: true }), null, 'read', 'POST', '/api/v1/objects', false]

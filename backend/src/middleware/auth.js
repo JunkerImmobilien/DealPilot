@@ -31,6 +31,8 @@ const subscriptionService = require('../services/subscriptionService');
 const API_FEATURE = 'api_access';
 /* v3289 · DealPilot Flow: Schluessel mit Bereich `flow` (middleware/flow.js) */
 const flowZugang = require('./flow');
+/* api-liste-1 · Freigabeliste fuer crud/read/write-Schluessel */
+const apiRouten = require('./apiSchluessel');
 const zusatzService = require('../services/zusatzService');
 const _apiKeyRate = new Map();
 function _rateOk(keyId) {
@@ -189,6 +191,16 @@ async function _authViaApiKey(req, res, next, plain) {
         error: 'Dieser API-Key darf nicht loeschen.',
         scope: scope, methode: req.method
       });
+    }
+
+    /* ── api-liste-1 · DIE FREIGABELISTE (Marcel 07.12.2026, Vorschlag 1) ──
+     * Bis hier erreichte ein Schluessel mit crud/read/write JEDE Route hinter
+     * authenticate, auch die app-internen. Jetzt nur noch die Endpunkte aus
+     * api.html (middleware/apiSchluessel.js API_ROUTEN). Gilt auch fuer den
+     * Altbestand ohne Scope und fuer `crud flow` ausserhalb der Testphase.
+     * Sitzung (JWT), MCP und Hub kommen hier nicht vorbei. */
+    if (!apiRouten.istApiRoute(req.method, req.originalUrl || req.url)) {
+      return res.status(403).json(apiRouten.sperre(req.method, req.originalUrl || req.url));
     }
 
     apiKeyService.touchLastUsed(rec.id).catch(function () {});
