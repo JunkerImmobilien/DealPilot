@@ -11961,6 +11961,7 @@
     var v = q('#dpsv'); if (v) { var x = v.querySelector('[data-dpsv="zu"], .dpsw-x, button[aria-label*="chlie"]'); try { if (x) x.click(); } catch (e) {} if (q('#dpsv')) q('#dpsv').remove(); }
     try { if (window.DealPilotBlase && DealPilotBlase.zu) DealPilotBlase.zu(); } catch (e) {}
     try { if (q('#settings-modal') && typeof closeSettings === 'function') { if (window._SetDraft) window._SetDraft.dirty = false; closeSettings(); } } catch (e) {}
+    ['#dpm-e1-css', '#dpm-blase-an'].forEach(function (s) { var x = q(s); if (x) x.remove(); });
   }
   DREHBUECHER['reihe-einrichten'] = {
     titel: 'Einrichten: die ersten Schritte', unterzeile: 'Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen, Hilfe', objekt: null,
@@ -12001,7 +12002,7 @@
         W.karte.scrollIntoView({ block: 'center' }); await warte(400);
         await zeige(function () { return e1Werte(/^Finanzierung$/).karte; }, 8);
         var t = [], ek = e1Wert(W, /Eigenkapital/i), ti = e1Wert(W, /Tilgung/i), zb = e1Wert(W, /Zinsbindung/i), zi = e1Wert(W, /^Zins(satz|stufe)?$/i);
-        if (ek) t.push('Eigenkapital <b>' + ek + '</b>'); if (ti) t.push('Tilgung <b>' + ti + '</b>'); if (zb) t.push('Zinsbindung <b>' + zb + '</b>'); if (zi) t.push('Zins ' + zi);
+        if (ek) t.push('Eigenkapital <b>' + ek + '</b>'); if (ti) t.push('Tilgung <b>' + ti + '</b>'); if (zb) t.push('Zinsbindung <b>' + zb + '</b>'); if (zi) t.push('Zins: ' + zi.replace(/\s*·\s*/, ' '));
         await b2oZeile(s, 'Finanzierungsannahmen', (t.length ? e1Liste(t) + '. ' : '') + 'Mit diesen Werten startet jedes neue Objekt, im Objekt änderst du sie jederzeit.');
       },
       async function (s) {   /* 4 · Steuer */
@@ -12009,8 +12010,9 @@
         if (!W.karte) return;
         W.karte.scrollIntoView({ block: 'center' }); await warte(400);
         await zeige(function () { return e1Werte(/^Steuer$/).karte; }, 8);
-        var labels = W.werte.map(function (w) { return w.l; }).filter(Boolean).slice(0, 4);
-        await b2oZeile(s, 'Steuer', (labels.length ? e1Liste(labels) + '. ' : '') + 'Daraus rechnet DealPilot deinen Grenzsteuersatz, für den Cashflow nach Steuern in jedem Objekt.');
+        /* Prüflauf vid-1207: die Karte führt nur „Grenzsteuersatz“ mit Wert; Familie & Güterstand ist eine eigene Karte ohne Werte */
+        var gs = e1Wert(W, /Grenzsteuersatz/i), fam = e1Werte(/^Familie/).karte;
+        await b2oZeile(s, 'Steuer', (gs ? 'Dein Grenzsteuersatz: <b>' + gs + '</b>. ' : 'Dein Grenzsteuersatz. ') + 'Damit rechnet DealPilot den Cashflow nach Steuern in jedem Objekt' + (fam ? ', daneben Familie und Güterstand.' : '.'));
       },
       async function (s) {   /* 5 · Vorbelegung für neue Objekte */
         var W = e1Werte(/^Vorbelegung für neue Objekte$/);
@@ -12032,7 +12034,8 @@
         await rhStart(0);
         rhExperte();
         await warte(900);
-        var wege = ['import', 'voice', 'immometrica', 'gefuehrt', 'dealpilot'].filter(function (x) { return rhKachel(x)(); }).map(rhNameKachel).filter(Boolean);
+        /* Prüflauf vid-1207: die Kachel DealPilot trägt die Stufen 1 2 3 im Text („DealPilot123“) */
+        var wege = ['import', 'voice', 'immometrica', 'gefuehrt', 'dealpilot'].filter(function (x) { return rhKachel(x)(); }).map(function (x) { return String(rhNameKachel(x) || '').replace(/\s*\d+\s*$/, '').trim(); }).filter(Boolean);
         await zeige(function () { return q('#oab-bar'); }, 8);
         await b2oZeile(s, 'Oder: Neues Objekt', 'Leer angelegt, oben die Datenaufnahme' + (wege.length ? ' mit <b>' + wege.length + ' Wegen</b>: ' + e1Liste(wege) : '') + '. Einer reicht, den Rest fragt DealPilot nach.');
       },
@@ -12042,27 +12045,33 @@
         var vk = e1Kachel('verbindungen');
         if (!vk()) { startZu(); return; }
         await zeige(vk, 10);
+        /* Prüflauf vid-1207: das Fenster liegt bei z-index 2147482400, Zeile und Kegel darunter (Bild 09). Für den Lauf
+           unter die Zeile (10072) gelegt, beim Schließen entfernt. */
+        var zs = q('#dpm-e1-css') || document.createElement('style'); zs.id = 'dpm-e1-css';
+        zs.textContent = 'html.dpm-laeuft #dpsv.dpsw-ov{z-index:10040!important}'; document.head.appendChild(zs);
         try { vk().click(); } catch (e) {}
         await warteAuf(function () { return q('#dpsv .dpsw-k'); }, 5000);
         await warte(2200);   /* Stand je Verbindung kommt per GET nach */
-        kegelHoch(true);
         var namen = [].filter.call(document.querySelectorAll('#dpsv .dpsv-zeile'), function (z) { return z.offsetWidth && !z.hidden; })
-          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean).slice(0, 6);
+          .map(function (z) { var b = z.querySelector('b'); return b ? r6Text(b) : ''; }).filter(Boolean).slice(0, 7);
         await zeige(function () { return q('#dpsv .dpsw-k'); }, 8);
         await b2oZeile(s, 'Verbindungen', (namen.length ? '<b>' + e1Liste(namen) + '</b>, ' : '') + 'jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt.');
         await b2oZeile(s, 'Mit Claude oder ChatGPT', 'Einmal verbunden, fragst du deine Objekte im Chat ab: Kennzahlen, Steuer, Unterlagen. Rechnen tut DealPilot, der Chat erklärt.');
-        kegelHoch(false);
         e1Zu(); startZu(); await warte(700);
+        try { if (typeof setMainView === 'function') setMainView('single'); } catch (e) {} reiter('s0'); await warte(700);
       },
       async function (s) {   /* 8 · Hilfe mit F1 */
+        /* Prüflauf vid-1207: bei ?messe= blendet #dpm-figuren-weg die Blase ganz aus; hier nur die offene Blase zeigen
+           (die Figur #dp-blase-fab bleibt aus), wie neu-vivi Szene 3 */
+        var bs = q('#dpm-blase-an') || document.createElement('style'); bs.id = 'dpm-blase-an';
+        bs.textContent = 'html #dp-blase.an{display:flex!important}'; document.head.appendChild(bs);
         try { if (window.DpPilot && DpPilot.f1) DpPilot.f1(); else if (window.DealPilotBlase && DealPilotBlase.hilfe) DealPilotBlase.hilfe(); } catch (e) {}
         await warteAuf(function () { var b = q('#dp-blase.an'); return b && b.offsetWidth ? b : null; }, 4000);
         await warte(900);
-        kegelHoch(true);
         await zeige(function () { return q('#dp-blase.an'); }, 8);
         await b2oZeile(s, 'Hilfe mit F1', 'Wo du auch bist: <b>F1</b> öffnet die Pilot-Hilfe. Suchen kostet nichts, dazu Themen, der Prozess-Atlas und „Zeig mir das Feld“.');
-        kegelHoch(false);
         try { if (window.DealPilotBlase) DealPilotBlase.zu(); } catch (e) {}
+        bs.remove();
         await warte(700);
       },
       async function (s) {   /* 9 · Videothek */
