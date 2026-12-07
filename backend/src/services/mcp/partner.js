@@ -166,6 +166,17 @@ function ersatzListe(kunden, je) {
   });
   return e.sort((a, b) => b[0].length - a[0].length);
 }
+function strassenErsatz(staende) {
+  const e = [];
+  (staende || []).forEach((s) => {
+    const str = String(s.str || '').trim();
+    if (str.length < 3) return;
+    const voll = [str, String(s.hnr || '').trim()].filter(Boolean).join(' ');
+    if (voll !== str) e.push([voll, 'die Anschrift']);
+    e.push([str, 'die Anschrift']);
+  });
+  return e;
+}
 function ohneNamen(text, ersatz) {
   if (text == null) return text;
   let t = String(text);
@@ -205,9 +216,10 @@ async function lesen(ctx, k) {
   const c = await D.cockpit(rs, ctx.userId);
   const kunden = (c && c.kunden) || [];
   const nm = nummerieren(kunden);
-  const ersatz = ersatzListe(kunden, nm.je);
   const [staende, aufgaben, uebergaben, zuordnungen] = await Promise.all([
     D.kundenstaende(rs, ctx.userId).catch(() => []), D.aufgaben(rs).catch(() => []), D.uebergaben(rs.id).catch(() => []), D.zuordnungen(rs, ctx.userId).catch(() => [])]);
+  /* v6520 · Straßen der Kundenobjekte auch in Freitexten (z. B. Vorschlag einer Anmerkung am Feld Straße, gemessen auf Staging) */
+  const ersatz = ersatzListe(kunden, nm.je).concat(strassenErsatz(staende)).sort((a, b) => b[0].length - a[0].length);
   return { c: c || {}, kunden: nm.liste, je: nm.je, ersatz: ersatz, staende: staende || [], aufgaben: aufgaben || [], uebergaben: uebergaben || [], zuordnungen: zuordnungen || [] };
 }
 function aufgabenJeKunde(aufgaben, clientId) {
