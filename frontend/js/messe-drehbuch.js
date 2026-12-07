@@ -1517,7 +1517,7 @@
      aus der Antwort auf POST /objects und wird beim Aufräumen gelöscht, auch
      bei Esc. Zurückgesetzt: Eingabetiefe, Kachelwahl, Nummernzähler,
      Marktbericht-Aufträge, Spannenwahl. */
-  var RH_BUSTER = 'v3288a';   /* v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
+  var RH_BUSTER = 'vid-1207';   /* vid-1207: westerfeld.mb[2] neu (Bericht 702, MPI 860.000 statt 1.017.000); v3288a: zielbild26 neu (Stichtag heute, potenzial + analyse); v3276r: zielbild26-Ertragswerte neu (26pot); v2481q: zielbild26-Analyse neu mit Kaufdatum und Ankauf-Stand; v2481n: zielbild26 nach v2540-v2543 mit Marktpreisen; v2481j: zielbild26 nach v2520; v2481g: Modul 26 Mieterhoehung und Zielbild (zielbild26); v2395vr3: Portfolio-Analyse neu (Modul 21); v2395: BMF-Mitschnitt Ravensberger Weg mit Nebenkosten neu; v2374: Modul 25 MFH Fürth (gefuehrt25, gefuehrt25geo); v2372: Modul-25-Auslese; v2353 Portfolio-Pilot neu; v2305: Telegram-Mitschnitt (Modul 22); v2303 Portfolio-Analyse; v2278 Modul-16-Sachwert */
   /* v2257 · dazu BMF (Modul 10b, abgespielt), die RND-Gutachten-Anfrage und
      alles, was eine Anfrage an Dritte oder eine Zahlung ausloest */
   var RH_SPERRE = /\/marktbericht\/reports|\/ai\/|\/avm\/|immometrica|\/voice|\/transcri|\/passes|\/bmf\/|\/rnd-request|\/deal-action\/submit|\/checkout|gutachten|\/network-cards\/(einreichen|partner-interest)|\/unterlagen|\/portfolio-spiegel|\/objects\/track-usage|\/marktbericht\/potenzial|\/user-settings\/|\/api-keys\//i;   /* v3272: Einstellungen öffnen schrieb Stammdaten (PUT user-settings/stammdaten) */
@@ -1570,6 +1570,18 @@
         address: (p.address && p.address.formatted) || (p.ref && p.ref.address) || null, wert_stufe: String(b.stufe),
         property_type: (p.ref && p.ref.property_type) || null,
         market_value: mv.estimated != null ? String(mv.estimated) : null,
+        /* vid-1207 · Spanne und Angebotsabschlag wie api.js /objects/history (v2490/v2810). Ohne sie hielt
+           wert-zielbild.js den Wert für roh: das Investment-PDF im Video Ü2 nannte 860.000 € (nach 10 % Abschlag)
+           „Marktpreisindikation ohne Abschlag, führend“. */
+        market_value_low: mv.low != null ? String(mv.low) : null, market_value_high: mv.high != null ? String(mv.high) : null,
+        angebot_abschlag_pct: mv.angebot_abschlag && mv.angebot_abschlag.pct != null ? String(mv.angebot_abschlag.pct) : null,
+        angebot_abschlag_herkunft: (mv.angebot_abschlag && mv.angebot_abschlag.herkunft) || null,
+        angebot_abschlag_kurz: (mv.angebot_abschlag && mv.angebot_abschlag.kurz) || null,
+        market_value_roh: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.estimated != null ? String(mv.angebot_abschlag.roh.estimated) : null,
+        market_value_roh_low: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.low != null ? String(mv.angebot_abschlag.roh.low) : null,
+        market_value_roh_high: mv.angebot_abschlag && mv.angebot_abschlag.roh && mv.angebot_abschlag.roh.high != null ? String(mv.angebot_abschlag.roh.high) : null,
+        abschlag_nicht_eur: mv.angebot_abschlag && mv.angebot_abschlag.nicht_abgeschlagen_eur != null ? String(mv.angebot_abschlag.nicht_abgeschlagen_eur) : null,
+        mpi_faktoren: (p.valuation && p.valuation.factors) || null,
         ertragswert_eur: (cc.ertragswert && cc.ertragswert.value_eur) || null, sachwert_eur: (cc.sachwert && cc.sachwert.value_eur) || null,
         ertrag_weg: weg(cc.ertragswert), sachwert_weg: weg(cc.sachwert),
         fuehrend: vw.verfahren || null, fuehrend_grund: vw.grund || null, fuehrend_quelle: vw.quelle || null,
@@ -1601,6 +1613,8 @@
       return rhJ({ transcript: g25, fields: JSON.parse(JSON.stringify(D.gefuehrt25[g25])), unsicher: [], kosten: null, modus: 'antwort' });
     }
     if (/\/ai\/extract-text/.test(u) && body && String(body.text || '').trim() === D.gefuehrt.text) return rhJ({ transcript: D.gefuehrt.text, fields: D.gefuehrt.felder, unsicher: [], kosten: null, modus: 'antwort' });
+    /* vid-1207 · Mitschnitt-Lauf Überblick 2 (?mitschnitt=ue2): der EINE Abruf Stufe 2 geht echt hinaus (rhSpion schneidet mit) */
+    if (m === 'POST' && /\/marktbericht\/reports\/generate-stream/.test(u) && _rh.mitschnittUe2 && !DPM_REIHE.mitschnittUe2) return null;
     if (m === 'POST' && /\/marktbericht\/reports\/generate-stream/.test(u)) return rhStrom(body && body.wert_stufe >= 2 ? Number(body.wert_stufe) : 1);
     if (m === 'GET' && /\/marktbericht\/reports\/one\?/.test(u)) {
       var rid1 = +((u.match(/[?&]id=(\d+)/) || [])[1]), L1 = ((_rh && _rh.berichte) || []).slice().reverse(), b1 = rid1 >= 990000 ? L1[rid1 - 990000] : null;
@@ -1702,6 +1716,24 @@
             if (istPost) M.markt.post = j; else if (M.markt.post) M.markt.verlauf = j;
           }).catch(function () {});
           return pm26;
+        }
+        /* vid-1207 · Mitschnitt-Lauf Überblick 2: die Marktbewertung Stufe 2 einmal echt, Strom mitgeschnitten
+           (Etappen + Ergebnis) in DPM_REIHE.mitschnittUe2; danach gilt wieder der Mitschnitt (rhAntwort). */
+        if (_rh.mitschnittUe2 && !DPM_REIHE.mitschnittUe2 && m === 'POST' && /\/marktbericht\/reports\/generate-stream$/.test(pfad)) {
+          var stU = 1; try { stU = Number(JSON.parse(opt.body).wert_stufe) || 1; } catch (e) {}
+          DPM_REIHE.mitschnittUe2 = { stufe: stU, laeuft: true };
+          var pU = echt.apply(this, arguments);
+          pU.then(function (r) { return r.clone().text(); }).then(function (t) {
+            var schritte = [], data = null, rid = null;
+            String(t || '').split('\n').forEach(function (z) {
+              var j = null; try { j = JSON.parse(z); } catch (e) { return; }
+              if (j && j.type === 'step' && j.msg) schritte.push(j.msg);
+              if (j && j.type === 'done' && j.result) { data = j.result.data || null; rid = j.result.report_id || null; }
+            });
+            DPM_REIHE.mitschnittUe2 = { stufe: stU, report_id: rid, schritte: schritte, data: data, at: new Date().toISOString() };
+            if (data && _rh) _rh.berichte.push({ stufe: stU, at: new Date().toISOString(), p: JSON.parse(JSON.stringify(data)) });
+          }).catch(function (e) { DPM_REIHE.mitschnittUe2 = { stufe: stU, fehler: String(e && e.message || e) }; });
+          return pU;
         }
         if (_rh.mitschnitt && m === 'GET' && /\/marktbericht\/geocode$/.test(pfad)) {
           var pg = echt.apply(this, arguments);
@@ -3880,6 +3912,7 @@
       async function (s) {   /* 1 · neues Objekt */
         await r6KopieStart(R11_WESTERFELD, { ohneAnkauf: true, ohneAnalyse: true });
         if (_rh) _rh.satz = 'westerfeld';
+        try { if (_rh) _rh.mitschnittUe2 = new URLSearchParams(location.search).get('mitschnitt') === 'ue2'; } catch (e) {}
         await zeige(sbKnopf('new'), 10);
         await b2oZeile(s, 'Ein neues Objekt', 'Links „Neues Objekt“, oder du übernimmst ein Ergebnis aus dem Quick Boarding (Überblick 1).');
         await r11Beispiel(s, ' Adresse, Objektart, Fläche, Baujahr — mehr braucht der Start nicht.');

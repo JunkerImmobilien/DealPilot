@@ -94,6 +94,7 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
 .meldung{padding:12px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);font-size:13px}
 .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-top:6px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media (max-width:520px){.wn{display:none}th,td{padding:6px 5px}td.mono{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -163,12 +164,12 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
       return kpi(z.bindung_jahre + ' Jahre bei ' + hv.ltv_pct + ' %', pct(z.soll[hv.ltv_pct]), 'effektiv ' + pct(z.effektiv[hv.ltv_pct]));
     }).join('') + '</div>';
     h += '<div class="raster"><div class="panel gold"><h2>Zinsen je Bindung und Beleihung</h2><div class="tabwrap"><table><tr><th>Bindung</th>'
-      + e.beleihungsauslauf.map(function (l) { return '<th class="z">' + l + ' %</th>'; }).join('') + '<th class="z">Banken im Schnitt</th></tr>'
+      + e.beleihungsauslauf.map(function (l) { return '<th class="z">' + l + ' %</th>'; }).join('') + '<th class="z wn">Banken im Schnitt</th></tr>'
       + e.zinsen.map(function (z) {
         return '<tr><td>' + z.bindung_jahre + ' Jahre</td>' + e.beleihungsauslauf.map(function (l) {
           var an = z.bindung_jahre === hv.bindung_jahre && l === hv.ltv_pct;
           return '<td class="z mono' + (an ? ' an' : '') + '">' + esc(pct(z.soll[l])) + '<span class="e">eff. ' + esc(pct(z.effektiv[l])) + '</span></td>';
-        }).join('') + '<td class="z mono">' + esc(z.banken_durchschnitt_effektiv != null ? pct(z.banken_durchschnitt_effektiv) : '') + '</td></tr>';
+        }).join('') + '<td class="z mono wn">' + esc(z.banken_durchschnitt_effektiv != null ? pct(z.banken_durchschnitt_effektiv) : '') + '</td></tr>';
       }).join('') + '</table></div><div class="hinweis">Banken im Schnitt: Effektivzins neu vergebener Wohnungsbaukredite (Monatswert). Vergleichsportale nennen meist den Effektivzins.</div></div>';
     var v = e.verlauf || {};
     var li = linie((v.wochen || []).map(function (w) { return { wert: w.zins, lab: datumDe(w.bis) }; }), GOLD);
@@ -197,10 +198,10 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
       h += fehltBlock(a.fehlt) + '</div>';
     }
     if (e.bestand && e.bestand.length) {
-      h += '<div class="panel" style="margin-top:12px"><h2>Nächste Bindungsenden im Bestand</h2><div class="tabwrap"><table><tr><th>Objekt</th><th>Endet</th><th class="z">Zins am Objekt</th><th class="z">Marktzins heute</th><th class="z">Restschuld</th></tr>'
+      h += '<div class="panel" style="margin-top:12px"><h2>Nächste Bindungsenden im Bestand</h2><div class="tabwrap"><table><tr><th>Objekt</th><th>Endet</th><th class="z">Zins Objekt</th><th class="z">Markt heute</th><th class="z wn">Restschuld</th></tr>'
         + e.bestand.map(function (b) {
           return '<tr><td>' + esc((b.objektnummer ? b.objektnummer + ' ' : '') + b.bezeichnung) + '</td><td>' + esc(b.bindung_ende || '') + (b.lage === 'bald' ? ' <span class="chip gold">bald</span>' : b.lage === 'abgelaufen' ? ' <span class="chip rot">abgelaufen</span>' : '')
-            + '</td><td class="z mono">' + esc(b.zins_objekt_pct != null ? pct(b.zins_objekt_pct) : '') + '</td><td class="z mono">' + esc(b.marktzins_pct != null ? pct(b.marktzins_pct) : '') + '<span class="e">' + esc(b.markt_bindung_jahre + ' J.') + '</span></td><td class="z mono">' + esc(eur(b.restschuld_bindungsende)) + '</td></tr>';
+            + '</td><td class="z mono">' + esc(b.zins_objekt_pct != null ? pct(b.zins_objekt_pct) : '') + '</td><td class="z mono">' + esc(b.marktzins_pct != null ? pct(b.marktzins_pct) : '') + '<span class="e">' + esc(b.markt_bindung_jahre + ' J.') + '</span></td><td class="z mono wn">' + esc(eur(b.restschuld_bindungsende)) + '</td></tr>';
         }).join('') + '</table></div></div>';
     }
     h += '<div class="abgleich"><b>Abgleich:</b> ' + esc(e.abgleich) + '</div>';

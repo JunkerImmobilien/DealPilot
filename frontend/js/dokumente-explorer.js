@@ -22,7 +22,16 @@
    NICHTS NACHGEBAUT: Optik = CSS und Klassen des Objekt-Explorers (DpAblageExplorer.css(), dpx-…); Dateien = DpAblage
    (Ablegen, Ansehen, ZIP, Löschen, Rückfrage nie per Klick daneben); Server = routes/dateien.js. Ordner-Aktionen tragen
    das Objekt mit (services/ablageOrdner.js, Migration 152), damit „Mietverträge“ umbenennen nur DIESES Objekt trifft.
-   KI-Zuordnung wie v6340: Server schwärzt, KI schlägt vor, verschoben wird erst mit „Übernehmen“. */
+   KI-Zuordnung wie v6340: Server schwärzt, KI schlägt vor, verschoben wird erst mit „Übernehmen“.
+
+   v6490 (07.12.2026), Marcel zu den vier Optikfragen „1–4 ja so machen“ und: „Die Objekte sollen auch im Explorer angezeigt
+   werden, das ist optisch schöner … direkt inplace in dem Modal anzeigen, die Ordnerstruktur.“
+     (1) leere Standardordner eingeklappt („n leere Ordner“) und ans Ende des Objekts, Ordner mit Dateien zuerst
+     (2) „Allgemein · ohne Objekt“ ans Ende des Baums
+     (3) Objekte erst Bestand, dann Ankauf, dann Verloren, je Gruppe nach Nummer
+     (4) im Fenster am Objekt kein großes Ablagefeld (opt.fenster, der Reiter „Einlesen“ reicht)
+     Objekte erscheinen als Ordner mit Vorschaubild (thumbnail aus GET /objects, sonst Haus-Symbol), Nummer, Anschrift und
+     Status, in der Übersicht als Kacheln. Einstellungen › Dokumente zeigt genau diesen einen Explorer im Modal. */
 (function () {
   'use strict';
   if (window.DpDokExplorer) return;
@@ -30,7 +39,7 @@
   var EINGANG = 'Eingang', OHNE = '-';
   var ALLGEMEIN = [EINGANG, 'Bank', 'Bank/Persönlich', 'Steuer', 'Sonstiges'];
   var _host = null, _opt = {}, _liste = [], _stand = null, _eigene = [], _objekte = [], _meldung = '', _rot = false, _laden = false, _baumOffen = false, _arbeit = 0;
-  var _k = '', _p = '', _auf = {}, _jahr = '';   /* gewählt: Objekt-Schlüssel (''=Übersicht, '-'=Allgemein, sonst ID) und Ordnerpfad */
+  var _k = '', _p = '', _auf = {}, _jahr = '', _leerAuf = {};   /* gewählt: Objekt-Schlüssel (''=Übersicht, '-'=Allgemein, sonst ID) und Ordnerpfad */
 
   function el(id) { return _host ? _host.querySelector('#' + id) : null; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -54,7 +63,9 @@
   /* ── Modell: rein aus den Daten, ohne DOM (Prüfer: tools/ablage-ordner-pruefen.mjs) ──
      liste   = GET /dateien (alle Dateien des Kontos)      objekte = GET /objects (items)
      eigene  = GET /dateien/ordner eigene_objekt ([{objekt, pfad}])   lokal = { <objektId>: [Pfade aus _ablage_ordner] }
-     Ergebnis: [{ k, name, nr, status, ordner: [{ p, direkt: [Datei], alle: n }] }], Allgemein zuerst. */
+     Ergebnis: [{ k, name, nr, status, bild, ordner: [{ p, direkt: [Datei], alle: n, eigen, leer, std }] }].
+     v6490: Objekte Bestand › Ankauf › Verloren › ohne Status, je Gruppe nach Nummer, Allgemein am Ende. Je Objekt die
+     Ordner mit Dateien zuerst (Standardreihe), dann leere eigene, dann die leeren Standardordner (std: eingeklappt). */
   function ordnerListe(k, dateien, eig, std) {
     var s = {};
     (k === OHNE ? ALLGEMEIN : std).concat(eig).concat(dateien.map(wohin)).forEach(function (o) {
@@ -68,25 +79,42 @@
       return a.localeCompare(b, 'de');
     });
   }
+  var GRUPPE = { bestand: 0, ankauf: 1, verloren: 2 };
+  function gruppe(n) { return n.status in GRUPPE ? GRUPPE[n.status] : 3; }
+  /* Vorschaubild nur als Bild-Daten oder https-Adresse ohne Zeichen, die aus url('…') ausbrechen */
+  function bildSauber(b) {
+    b = String(b || '');
+    if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(b)) return b;
+    if (/^https:\/\/[^\s'"()<>\\]+$/.test(b)) return b;
+    return '';
+  }
   function modell(liste, objekte, eigene, lokal, std) {
     liste = liste || []; objekte = objekte || []; eigene = eigene || []; lokal = lokal || {}; std = std || STD();
-    var knoten = [{ k: OHNE, name: 'Allgemein', zusatz: 'ohne Objekt', nr: '', status: '' }], bekannt = {};
+    var allgemein = { k: OHNE, name: 'Allgemein', zusatz: 'ohne Objekt', nr: '', status: '', bild: '' }, knoten = [allgemein], bekannt = {};
     objekte.forEach(function (o) {
       if (!o || !o.id || bekannt[o.id]) return; bekannt[o.id] = 1;
-      knoten.push({ k: o.id, name: o.name || [o.str, o.hnr].filter(Boolean).join(' ') || 'Objekt', nr: o.seq_no || '', status: o.deal_lost ? 'verloren' : o.deal_won ? 'bestand' : 'ankauf' });
+      knoten.push({ k: o.id, name: o.name || [o.str, o.hnr].filter(Boolean).join(' ') || 'Objekt', nr: o.seq_no || '', status: o.deal_lost ? 'verloren' : o.deal_won ? 'bestand' : 'ankauf', bild: bildSauber(o.thumbnail) });
     });
     /* Dateien eines Objekts, das nicht in der Objektliste steht (z. B. Kundenobjekt): eigener Knoten statt verschwinden */
     liste.forEach(function (d) { if (d.object_id && !bekannt[d.object_id]) { bekannt[d.object_id] = 1; knoten.push({ k: d.object_id, name: d.objekt_name || 'Objekt', nr: '', status: '' }); } });
-    /* Objekte mit Nummer zuerst, nach Nummer; ohne Nummer danach nach Name (gemessen: „~“ sortiert im Locale de VOR Ziffern) */
-    var rest = knoten.slice(1).sort(function (a, b) { return (a.nr ? 0 : 1) - (b.nr ? 0 : 1) || String(a.nr).localeCompare(String(b.nr), 'de', { numeric: true }) || a.name.localeCompare(b.name, 'de'); });
-    knoten = [knoten[0]].concat(rest);
+    /* v6490 · erst Bestand, dann Ankauf, dann Verloren, dann ohne Status (Kundenobjekt); je Gruppe Objekte mit Nummer zuerst,
+       nach Nummer, ohne Nummer nach Name (gemessen: „~“ sortiert im Locale de VOR Ziffern). Allgemein steht am Ende. */
+    var rest = knoten.slice(1).sort(function (a, b) { return gruppe(a) - gruppe(b) || (a.nr ? 0 : 1) - (b.nr ? 0 : 1) || String(a.nr).localeCompare(String(b.nr), 'de', { numeric: true }) || a.name.localeCompare(b.name, 'de'); });
+    knoten = rest.concat([allgemein]);
     knoten.forEach(function (n) {
       var dat = liste.filter(function (d) { return okey(d) === n.k; });
       var eig = eigene.filter(function (e) { return (e.objekt || OHNE) === n.k; }).map(function (e) { return e.pfad; }).concat(lokal[n.k] || []);
       n.dateien = dat;
-      n.ordner = ordnerListe(n.k, dat, eig, std).map(function (p) {
+      var ord = ordnerListe(n.k, dat, eig, std).map(function (p) {
         return { p: p, direkt: dat.filter(function (d) { return wohin(d) === p; }), alle: dat.filter(function (d) { return teilbaum(p, wohin(d)); }).length, eigen: eig.indexOf(p) >= 0 };
       });
+      /* v6490 · leer = der ganze Hauptordner (mit Unterordnern) ist leer. std = leerer Standardordner ohne eigene Unterordner,
+         im Baum unter „n leere Ordner“ eingeklappt. Reihe: mit Dateien, leere eigene, leere Standardordner. */
+      var wurzelAlle = {}; ord.forEach(function (o) { if (o.p.indexOf('/') < 0) wurzelAlle[o.p] = o.alle; });
+      var stdR = n.k === OHNE ? ALLGEMEIN.concat(std) : std;
+      ord.forEach(function (o) { var w = o.p.split('/')[0]; o.leer = !wurzelAlle[w]; o.std = o.leer && stdR.indexOf(w) >= 0 && !eig.some(function (e) { return teilbaum(w, e); }); });
+      var rang = function (o) { return o.leer ? (o.std ? 2 : 1) : 0; };
+      n.ordner = ord.map(function (o, i) { return { o: o, i: i }; }).sort(function (a, b) { return rang(a.o) - rang(b.o) || a.i - b.i; }).map(function (x) { return x.o; });
     });
     return knoten;
   }
@@ -133,7 +161,30 @@
     + '#dpdx .dpdx-v input[data-f=o]{width:260px!important}'
     + '.dpdx-baumknopf{display:none}'
     + '.dpx-z .vs{flex:1 1 100%;font-size:11.5px;color:var(--wl-b8932f,#b8932f)}'
-    + '@media (max-width:700px){#dpdx .dpx-ex{grid-template-columns:1fr}#dpdx .dpx-baum{display:none}#dpdx .dpx-baum.offen{display:block;max-height:46vh}'
+    /* v6490 · Objekte als Ordner mit Vorschaubild: im Baum 34 px, in der Übersicht als Kacheln */
+    + '.dpdx-th{flex:0 0 34px;width:34px;height:34px;border-radius:8px;background:#F6F1E4 center/cover no-repeat;border:1px solid rgba(42,39,39,.12);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}'
+    + '.dpdx-th::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:9px;border-radius:3px 0 0 0;background:var(--wl-c9a84c,#C9A84C);opacity:.9}'
+    + '.dpdx-th.allg::after{display:none}'
+    /* gemessen 07.12.2026 bei 1440 px: „.dpx-baum button span{flex:1}“ des Objekt-Explorers zog das Bild in die Breite
+       und kürzte die Anschrift auf „Mustera…“. Das Bild bleibt fest 34 px, der Text nimmt den Rest */
+    + '#dpdx .dpx-baum button .dpdx-th{flex:0 0 34px;width:34px;min-width:34px;overflow:hidden;white-space:normal}'
+    + '#dpdx .dpx-baum button.dpdx-ob{align-items:center!important;gap:8px}'
+    + '#dpdx .dpx-baum button.dpdx-leer{font-size:12px;color:#7A7266;font-style:normal}#dpdx .dpx-baum button.dpdx-leer i{font-style:normal;width:12px;flex:0 0 12px;font-size:10px;text-align:center}'
+    + '.dpdx-kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}'
+    + '.dpdx-kachel{border:1px solid rgba(42,39,39,.13);border-radius:12px;background:#fff;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}'
+    + '.dpdx-kachel:hover,.dpdx-kachel:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);box-shadow:0 4px 14px rgba(0,0,0,.08)}'
+    + '.dpdx-kachel.ziel{outline:2px dashed var(--wl-c9a84c,#C9A84C);outline-offset:-2px}'
+    + '.dpdx-kb{height:92px;background:#F6F1E4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;position:relative;border-bottom:1px solid rgba(42,39,39,.08)}'
+    + '.dpdx-kb svg{width:34px!important;height:34px!important;opacity:.85}'
+    + '.dpdx-kb .dpdx-st{position:absolute;left:8px;top:8px}'
+    + '.dpdx-kt{padding:9px 11px 11px;display:grid;gap:2px}.dpdx-kt b{font:600 13.5px Inter,system-ui,sans-serif;line-height:1.3;color:#1d1b17;overflow-wrap:anywhere}'
+    + '.dpdx-kt small{font-size:11.5px;color:#7A7266}'
+    + '.dpdx-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 2px 2px;font-size:12px;color:#7A7266}'
+    + '.dpdx-chip{border:1px dashed rgba(42,39,39,.22);border-radius:999px;background:#fff;padding:3px 10px;font:12px Inter,system-ui,sans-serif;color:#5E5747;cursor:pointer}'
+    + '.dpdx-chip:hover{border-color:var(--wl-c9a84c,#C9A84C);color:#1d1b17}'
+    + '@media (max-width:700px){#dpdx .dpx-ex{grid-template-columns:1fr}#dpdx .dpx-baum{display:none}#dpdx .dpx-baum.offen{display:block;max-height:none}'
+    /* v6490 · am Handy ist der aufgeklappte Baum die Liste: rechts nichts doppelt darunter */
+    + '#dpdx .dpx-ex.baum-auf>div:last-child{display:none}.dpdx-kacheln{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dpdx-kb{height:70px}'
     + '.dpdx-baumknopf{display:inline-flex}#dpdx .dpx-sel{display:none}.dpdx-v .felder>label{flex:1 1 100%}#dpdx .dpdx-v .felder input,#dpdx .dpdx-v .felder select,#dpdx .dpdx-v input[data-f=o]{width:100%!important;flex:1 1 auto}'
     + '#dpdx .dpx-leiste .dpx-k{flex:1 1 auto}}';
   function css() {
@@ -172,7 +223,7 @@
       _liste = (r[0] && r[0].dateien) || []; _stand = r[1] || null;
       var o = r[2] || {};
       _eigene = o.eigene_objekt || (o.eigene || []).map(function (p) { return { objekt: null, pfad: p }; });
-      _objekte = ((r[3] && (r[3].items || r[3].objects)) || []).map(function (x) { return { id: x.id, name: x.name || 'Objekt', seq_no: x.seq_no || '', deal_won: !!x.deal_won, deal_lost: !!x.deal_lost }; });
+      _objekte = ((r[3] && (r[3].items || r[3].objects)) || []).map(function (x) { return { id: x.id, name: x.name || 'Objekt', seq_no: x.seq_no || '', deal_won: !!x.deal_won, deal_lost: !!x.deal_lost, thumbnail: x.thumbnail || '' }; });
     });
   }
 
@@ -181,6 +232,18 @@
   var ICON_HAUS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="flex:0 0 auto;color:var(--wl-b8932f,#b8932f)"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
   var ICON_ABLAGE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="flex:0 0 auto;color:var(--wl-b8932f,#b8932f)"><path d="M4 4h16v6H4zM4 14h16v6H4zM9 7h6M9 17h6"/></svg>';
   var STATUS = { bestand: 'Bestand', ankauf: 'Ankauf', verloren: 'Verloren' };
+  /* v6490 · Objekt-Symbol: Vorschaubild des Objekts, sonst das Haus. bild ist durch bildSauber() geprüft */
+  function thHtml(n) {
+    if (n.k === OHNE) return '<span class="dpdx-th allg">' + ICON_ABLAGE + '</span>';
+    return '<span class="dpdx-th"' + (n.bild ? ' style="background-image:url(\'' + esc(n.bild) + '\')"' : '') + '>' + (n.bild ? '' : ICON_HAUS) + '</span>';
+  }
+  function kachelHtml(n) {
+    var bg = n.k !== OHNE && n.bild ? ' style="background-image:url(\'' + esc(n.bild) + '\')"' : '';
+    return '<button type="button" class="dpdx-kachel" data-dpdx-k="' + esc(n.k) + '" data-dpdx-p="">'
+      + '<span class="dpdx-kb"' + bg + '>' + (bg ? '' : (n.k === OHNE ? ICON_ABLAGE : ICON_HAUS)) + stHtml(n) + '</span>'
+      + '<span class="dpdx-kt">' + (n.nr ? '<span class="dpdx-nr">' + esc(n.nr) + '</span>' : '') + '<b>' + esc(n.name) + (n.zusatz ? ' <small>· ' + esc(n.zusatz) + '</small>' : '') + '</b>'
+      + '<small>' + (n.dateien.length ? anzahlText(n.dateien.length) : 'noch leer') + '</small></span></button>';
+  }
   function stHtml(n) { return n.status ? '<em class="dpdx-st ' + n.status + '">' + STATUS[n.status] + '</em>' : ''; }
   function anzahlText(n) { return n + (n === 1 ? ' Datei' : ' Dateien'); }
 
@@ -188,14 +251,24 @@
     return m.map(function (n) {
       var offen = !!_auf[n.k] || _k === n.k, alle = n.dateien.length;
       var h = '<button type="button" class="dpdx-ob' + (_k === n.k && !_p ? ' an' : '') + '" data-dpdx-k="' + esc(n.k) + '" data-dpdx-p="" aria-expanded="' + offen + '">'
-        + '<i>' + (offen ? '▾' : '▸') + '</i>' + (n.k === OHNE ? ICON_ABLAGE : ICON_HAUS)
+        + '<i>' + (offen ? '▾' : '▸') + '</i>' + thHtml(n)
         + '<span>' + (n.nr ? '<b class="dpdx-nr">' + esc(n.nr) + '</b> ' : '') + esc(n.name) + (n.zusatz ? ' <small>· ' + esc(n.zusatz) + '</small>' : '') + '</span>'
         + stHtml(n) + (alle ? '<small>' + alle + '</small>' : '') + '</button>';
-      if (offen) h += n.ordner.map(function (o) {
+      if (!offen) return h;
+      var zeile = function (o) {
         var tiefe = o.p.split('/').length;
         return '<button type="button" data-dpdx-k="' + esc(n.k) + '" data-dpdx-p="' + esc(o.p) + '" class="' + (_k === n.k && _p === o.p ? 'an' : '') + (o.alle ? '' : ' leer') + '" style="padding-left:' + (10 + tiefe * 16) + 'px!important">'
           + ICON_ORDNER + '<span>' + esc(N(o.p.split('/').pop())) + '</span>' + (o.alle ? '<small>' + o.alle + '</small>' : '') + '</button>';
-      }).join('');
+      };
+      /* v6490 · leere Standardordner am Ende, eingeklappt; offen, wenn gewählt oder ein gewählter Ordner darin liegt */
+      var voll = n.ordner.filter(function (o) { return !o.std; }), leer = n.ordner.filter(function (o) { return o.std; });
+      h += voll.map(zeile).join('');
+      if (leer.length) {
+        var lw = leer.filter(function (o) { return o.p.indexOf('/') < 0; }).length;
+        var la = !!_leerAuf[n.k] || (_k === n.k && leer.some(function (o) { return o.p === _p; }));
+        h += '<button type="button" class="dpdx-leer" data-dpdx-leer="' + esc(n.k) + '" aria-expanded="' + la + '" style="padding-left:26px!important"><i>' + (la ? '▾' : '▸') + '</i><span>' + lw + (lw === 1 ? ' leerer Ordner' : ' leere Ordner') + '</span></button>';
+        if (la) h += leer.map(zeile).join('');
+      }
       return h;
     }).join('');
   }
@@ -245,14 +318,15 @@
     return h;
   }
   function inhaltHtml(m, darf) {
-    if (!_k) {   /* Übersicht: Allgemein und jedes Objekt */
-      return m.map(function (n) {
-        return ordnerZeile(n.k, '', (n.nr ? '<b class="dpdx-nr">' + esc(n.nr) + '</b> ' : '') + esc(n.name) + (n.zusatz ? ' <small style="display:inline;font-weight:400">· ' + esc(n.zusatz) + '</small>' : '') + ' ' + stHtml(n), n.dateien.length, '', n.k === OHNE ? ICON_ABLAGE : ICON_HAUS);
-      }).join('');
+    if (!_k) {   /* v6490 · Übersicht: jedes Objekt als Ordner-Kachel mit Vorschaubild, Allgemein am Ende */
+      return '<div class="dpdx-kacheln">' + m.map(kachelHtml).join('') + '</div>';
     }
     var n = knotenVon(m, _k), o = _p ? ordnerVon(n, _p) : null;
     var kz = kinder(n, _p), dat = o ? o.direkt : [];
-    var h = kz.map(function (x) { return ordnerZeile(_k, x.p, esc(N(x.p.split('/').pop())), x.alle, ''); }).join('') + dat.map(zeileHtml).join('');
+    /* v6490 · leere Standardordner nicht als volle Zeilen, sondern klein am Ende */
+    var kzVoll = kz.filter(function (x) { return !x.std; }), kzLeer = kz.filter(function (x) { return x.std; });
+    var h = kzVoll.map(function (x) { return ordnerZeile(_k, x.p, esc(N(x.p.split('/').pop())), x.alle, ''); }).join('') + dat.map(zeileHtml).join('');
+    if (kzLeer.length) h += '<div class="dpdx-chips"><span>Leere Ordner:</span>' + kzLeer.map(function (x) { return '<button type="button" class="dpdx-chip" data-dpdx-k="' + esc(_k) + '" data-dpdx-p="' + esc(x.p) + '">' + esc(N(x.p.split('/').pop())) + '</button>'; }).join('') + '</div>';
     if (!h) h = '<div class="dpx-leer">' + (_laden ? 'Ablage wird geladen …' : (_jahr ? 'Im gewählten Jahr liegt hier nichts.' : 'In diesem Ordner liegt noch nichts.') + (darf ? ' Dateien hochladen oder aus einem anderen Ordner hierher ziehen.' : '')) + '</div>';
     return h;
   }
@@ -278,7 +352,7 @@
     h += vorschlaegeHtml(m);
     h += '<div class="dpdx-filter">' + jahrHtml()
       + '<button type="button" class="dpx-k dpdx-baumknopf" data-dpdx-baum aria-expanded="' + _baumOffen + '">' + (_baumOffen ? 'Ordner zuklappen' : 'Alle Ordner anzeigen') + '</button></div>';
-    h += '<div class="dpx-ex"><div class="dpx-baum' + (_baumOffen ? ' offen' : '') + '" id="dpdx-baum">' + baumHtml(m) + '</div><div>'
+    h += '<div class="dpx-ex' + (_baumOffen ? ' baum-auf' : '') + '"><div class="dpx-baum' + (_baumOffen ? ' offen' : '') + '" id="dpdx-baum">' + baumHtml(m) + '</div><div>'
       + '<div class="dpx-pfad">' + pfadHtml() + '</div>'
       + '<div class="dpx-leiste">'
       + (darf && _k && _p ? '<button type="button" class="dpx-k g" data-dpdx-hoch>Hochladen</button><input type="file" multiple id="dpdx-input2" style="display:none">' : '')
@@ -395,6 +469,8 @@
     var t = e.target; if (!t || !t.closest) return;
     if (t.closest('#dpdx-drop')) { var i0 = el('dpdx-input'); if (i0) i0.click(); return; }
     if (t.closest('[data-dpdx-baum]')) { _baumOffen = !_baumOffen; zeichnen(); return; }
+    var lz = t.closest('[data-dpdx-leer]');
+    if (lz) { var lk = lz.getAttribute('data-dpdx-leer'); _leerAuf[lk] = lz.getAttribute('aria-expanded') !== 'true'; zeichnen(); return; }
     var w = t.closest('[data-dpdx-k]');
     if (w && !t.closest('[data-dpx-an]')) {
       var k = w.getAttribute('data-dpdx-k'), p = w.getAttribute('data-dpdx-p') || '';
@@ -524,5 +600,5 @@
     return laden().then(zeichnen);
   }
 
-  window.DpDokExplorer = { VERSION: 'v6470a', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
+  window.DpDokExplorer = { VERSION: 'v6490a', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
 })();
