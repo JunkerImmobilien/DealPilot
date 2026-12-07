@@ -163,7 +163,7 @@ console.log('E  Werkzeug im Connector');
   ok(!/<script[^>]+src=/i.test(html) && !/<link[^>]+href=/i.test(html) && !/@import/.test(html), 'Ansicht ohne externe Skripte, Schriften oder Bilder');
   const al = RPC.ansichtAlias('ui://dealpilot/hilfe-v6400.html', 'https://app.test');
   ok(!!(al && al.contents && /DealPilot · Hilfe/.test(al.contents[0].text)), 'ältere oder künftige Adresse ui://dealpilot/hilfe-v….html liefert die aktuelle Ansicht (Alias)');
-  ok(RPC.SERVER_VERSION === '6430', 'SERVER_VERSION 6430');
+  ok(Number(RPC.SERVER_VERSION) >= 6430, 'SERVER_VERSION ab 6430 (' + RPC.SERVER_VERSION + ')');
   ok(/\(12\) Bedien- und Fachfragen/.test(RPC.ANLEITUNG) && /\(17\) Aktuelle Daten von außen/.test(RPC.ANLEITUNG) && /externe Quelle/.test(RPC.ANLEITUNG) && /\(11\)[^]*keine Websuche/.test(RPC.ANLEITUNG),
     'Anleitung: (12) Bedien- und Fachfragen mit hilfe_suchen, (17) Websuche nur für Daten von außen, (11) Mietspiegel weiter nie aus dem Netz');
   ok(RECHTE.darf('hilfe_suchen', 'lesen', {}), 'Rechte: hilfe_suchen für jedes Konto');
