@@ -17,6 +17,10 @@
  *      Umbenennen und Löschen treffen nur dieses Objekt, fremdes Objekt 404, ohne Objekt-Angabe wie bisher.
  *   G  Gegenproben: ein Modell ohne Objektbezug macht A rot, ein Dienst ohne Objektfilter macht C rot.
  *
+ * v6490 (Marcel 07.12.2026 „1–4 ja so machen“, Objekte im Explorer direkt im Modal): Reihe Bestand › Ankauf › Verloren
+ * je nach Nummer, Allgemein am Ende, leere Standardordner am Ende des Objekts (eingeklappt), Vorschaubild nur geprüft,
+ * Explorer im Einstellungs-Modal ohne Knopf in ein zweites Fenster, Fenster am Objekt ohne großes Ablagefeld.
+ *
  * Ohne Datenbank, ohne Netz. RC 0 = grün.
  */
 import fs from 'fs';
@@ -32,11 +36,13 @@ let fehler = 0, gut = 0;
 function pruef(name, bed, info) { if (bed) { gut++; console.log('  ok   ' + name); } else { fehler++; console.log('  ROT  ' + name + (info ? '  · ' + info : '')); } }
 
 /* ── erfundene Daten ── */
-const OA = crypto.randomUUID(), OB = crypto.randomUUID(), OC = crypto.randomUUID(), OX = crypto.randomUUID();
+const OA = crypto.randomUUID(), OB = crypto.randomUUID(), OC = crypto.randomUUID(), OX = crypto.randomUUID(), OD = crypto.randomUUID();
+const BILD = 'data:image/png;base64,iVBORw0KGgo=';
 const OBJEKTE = [
+  { id: OD, name: 'Ahornring 7', seq_no: '2026-004', deal_won: true, thumbnail: BILD },
   { id: OB, name: 'Probeweg 2', seq_no: '2026-002', deal_won: false },
   { id: OA, name: 'Musterallee 12', seq_no: '2026-001', deal_won: true },
-  { id: OC, name: 'Beispielstraße 3', seq_no: '2026-003', deal_lost: true }
+  { id: OC, name: 'Beispielstraße 3', seq_no: '2026-003', deal_lost: true, thumbnail: "javascript:x') url(boese" }
 ];
 let nr = 0;
 const D = (object_id, ordner, jahr) => ({ id: 'd' + (++nr), object_id, ordner, name: 'Datei ' + nr + '.pdf', jahr, groesse: 1000, objekt_name: object_id === OX ? 'Kundenobjekt' : null });
@@ -73,9 +79,20 @@ function pruefeModell(E, etikett) {
   r.nichtGemischt = !(mv(b) || { direkt: [] }).direkt.some((d) => d.object_id === OA);
   r.standard = [a, b].every((n) => n && ['Belege', 'Mietverträge', 'Finanzierung', 'Steuer', 'Exposé', 'Kauf & Objekt'].every((p) => n.ordner.some((o) => o.p === p)));
   r.unterordner = !!(a && a.ordner.some((o) => o.p === 'Mietverträge/Whg 3'));
-  r.eigene = !!(a && a.ordner.some((o) => o.p === 'Handwerker' && o.eigen)) && !(b && b.ordner.some((o) => o.p === 'Handwerker')) && m[0].ordner.some((o) => o.p === 'Privat');
-  r.allgemeinZuerst = m[0].k === '-' && m[0].ordner.some((o) => o.p === 'Eingang') && m[0].dateien.length === 2;
-  r.reihe = m.slice(1, 4).map((n) => n.nr).join(',') === '2026-001,2026-002,2026-003'; if (!r.reihe) r.reiheIst = m.map((n) => n.nr || n.name).join(',');
+  r.eigene = !!(a && a.ordner.some((o) => o.p === 'Handwerker' && o.eigen)) && !(b && b.ordner.some((o) => o.p === 'Handwerker')) && m.find((n) => n.k === '-').ordner.some((o) => o.p === 'Privat');
+  const al = m[m.length - 1];
+  r.allgemeinAmEnde = al.k === '-' && al.ordner.some((o) => o.p === 'Eingang') && al.dateien.length === 2;
+  r.reiheIst = m.map((n) => n.nr || n.name).join(',');
+  r.reihe = r.reiheIst === '2026-001,2026-004,2026-002,2026-003,Kundenobjekt,Allgemein';
+  /* leere Ordner am Ende: in jedem Knoten erst Ordner mit Dateien, dann leere eigene, dann leere Standardordner (std) */
+  const rang = (o) => (o.leer ? (o.std ? 2 : 1) : 0);
+  r.leerAmEnde = m.every((n) => n.ordner.every((o, i) => i === 0 || rang(n.ordner[i - 1]) <= rang(o)));
+  const oa = (p) => a && a.ordner.find((o) => o.p === p);
+  r.leerFlag = !!(oa('Protokolle') && oa('Protokolle').std && oa('Belege') && !oa('Belege').leer && oa('Mietverträge/Whg 3') && !oa('Mietverträge/Whg 3').leer
+    && oa('Handwerker') && oa('Handwerker').leer && !oa('Handwerker').std && a.ordner.indexOf(oa('Handwerker')) < a.ordner.indexOf(oa('Protokolle'))
+    && a.ordner.indexOf(oa('Steuer')) < a.ordner.indexOf(oa('Handwerker')));
+  const d = m.find((n) => n.k === OD), c = m.find((n) => n.k === OC);
+  r.bild = !!d && d.bild === BILD && !!c && c.bild === '';
   r.status = a.status === 'bestand' && b.status === 'ankauf' && m.find((n) => n.k === OC).status === 'verloren';
   r.unbekannt = m.some((n) => n.k === OX && n.name === 'Kundenobjekt' && n.dateien.length === 1);
   r.leerOrdner = LISTE.filter((d) => !d.ordner).every((d) => ort[d.id] && /\|Sonstiges$/.test(ort[d.id][0]));
@@ -94,11 +111,14 @@ pruef('A7 kein Ordner zeigt Dateien eines anderen Objekts', RA.nichtGemischt);
 pruef('A8 jedes Objekt hat die Standardordner (Belege, Mietverträge, Finanzierung, Steuer, Exposé, Kauf & Objekt)', RA.standard);
 pruef('A9 Unterordner aus den Dateien (Mietverträge/Whg 3)', RA.unterordner);
 pruef('A10 eigene leere Ordner gehören zu IHREM Objekt bzw. zu Allgemein', RA.eigene);
-pruef('A11 Allgemein (ohne Objekt) steht zuerst, mit Eingang und seinen 2 Dateien', RA.allgemeinZuerst);
-pruef('A12 Objekte nach Nummer sortiert', RA.reihe, RA.reiheIst);
+pruef('A11 Allgemein (ohne Objekt) steht am Ende, mit Eingang und seinen 2 Dateien (v6490)', RA.allgemeinAmEnde);
+pruef('A12 erst Bestand, dann Ankauf, dann Verloren, je nach Nummer, Kundenobjekt danach (v6490)', RA.reihe, RA.reiheIst);
 pruef('A13 Bestand, Ankauf, Verloren', RA.status);
 pruef('A14 Datei eines Objekts außerhalb der Objektliste verschwindet nicht (eigener Knoten)', RA.unbekannt);
 pruef('A15 Datei ohne Ordner liegt in Sonstiges', RA.leerOrdner);
+pruef('A16 leere Ordner am Ende jedes Objekts: mit Dateien › leere eigene › leere Standardordner (v6490)', RA.leerAmEnde);
+pruef('A17 leer/std richtig: Protokolle leer und eingeklappt, Whg 3 voll, eigener leerer Ordner nicht eingeklappt (v6490)', RA.leerFlag);
+pruef('A18 Vorschaubild nur als Bilddaten, „javascript:“ und Ausbruch aus url() fallen weg (v6490)', RA.bild);
 
 /* ── B · Wege ── */
 console.log('\nB  Wege: dieselbe Ansicht überall');
@@ -117,8 +137,12 @@ console.log('\nB  Wege: dieselbe Ansicht überall');
   pruef('B8 Whitelabel: Gold nur als var(--wl-…)', !/[^-]#(C9A84C|E8CC7A|b8932f)\b/i.test(QUELLE.replace(/var\(--wl-[0-9a-f]{6},\s*#[0-9a-f]{6}\)/gi, '')));
   const schlecht = (QUELLE.match(/'[^'\n]{12,}'/g) || []).filter((t) => !/[{}]/.test(t)).map((t) => t.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;|&#\d+;/g, ' ')).filter((t) => /[A-Za-zÄÖÜäöü]{3,} [a-zäöü]{3,}/.test(t) && /–|;/.test(t));
   pruef('B9 kein „–“ und kein „;“ im Kundentext', !schlecht.length, schlecht.slice(0, 2).join(' | '));
-  pruef('B10 Buster v6470 für dateiablage, ablage-explorer, dokumente-explorer', ['dateiablage', 'ablage-explorer', 'dokumente-explorer'].every((f) => new RegExp('js/' + f + '\\.js\\?v=v6470').test(idx)));
+  pruef('B10 Buster ab v6470 für dateiablage, ablage-explorer, dokumente-explorer v6490', ['dateiablage', 'ablage-explorer'].every((f) => new RegExp('js/' + f + '\\.js\\?v=v64[7-9]0').test(idx)) && /js\/dokumente-explorer\.js\?v=v6490/.test(idx));
   pruef('B11 390 px: Baum einklappbar', /dpx-baum\.offen/.test(QUELLE) && /data-dpdx-baum/.test(QUELLE));
+  pruef('B12 Einstellungen › Dokumente: der Explorer steht IM Modal (st-dokumente-host), kein Knopf in ein zweites Fenster', /id="st-dokumente-host"/.test(st) && /getElementById\('st-dokumente-host'\)[^\n]*DpDokExplorer\.einbauen\(_dh\)/.test(st) && !/Ablage mit Ordnern öffnen/.test(st) && !/Ablage mit Ordnern öffnen/.test(QUELLE));
+  pruef('B13 Objekte als Ordner mit Vorschaubild: Baum (dpdx-th) und Übersicht als Kacheln, thumbnail aus /objects', /function thHtml\(n\)/.test(QUELLE) && /function kachelHtml\(n\)/.test(QUELLE) && /dpdx-kacheln/.test(QUELLE) && /thumbnail: x\.thumbnail/.test(QUELLE));
+  pruef('B14 leere Standardordner eingeklappt (Schalter „leere Ordner“), rechts klein am Ende', /data-dpdx-leer/.test(QUELLE) && /_leerAuf\[/.test(QUELLE) && /dpdx-chips/.test(QUELLE));
+  pruef('B15 Fenster am Objekt: kein großes Ablagefeld (opt.fenster), 390 px Baum statt doppelter Liste', /darf && !_opt\.fenster/.test(QUELLE) && /baum-auf/.test(QUELLE));
 }
 
 /* ── C · Server ── */
@@ -208,6 +232,15 @@ console.log('\nG  Gegenproben');
   pruef('G2 Dienst ohne Objektfilter: C3 und C5 werden rot', g2.umbNurA === false && g2.loeschenNurB === false);
   const g3 = pruefeModell(ladeExplorer(QUELLE.replace("(k === OHNE ? ALLGEMEIN : std).concat(eig)", "(k === OHNE ? ALLGEMEIN : []).concat(eig)")));
   pruef('G3 ohne Standardordner je Objekt: A8 wird rot', g3.standard === false);
+  const q4 = QUELLE.replace('knoten = rest.concat([allgemein]);', 'knoten = [allgemein].concat(rest);');
+  const g4 = pruefeModell(ladeExplorer(q4));
+  pruef('G4 Allgemein wieder vorn: A11 und A12 werden rot', q4 !== QUELLE && g4.allgemeinAmEnde === false && g4.reihe === false);
+  const q5 = QUELLE.replace('return gruppe(a) - gruppe(b) ||', 'return');
+  const g5 = pruefeModell(ladeExplorer(q5));
+  pruef('G5 ohne Gruppe Bestand/Ankauf/Verloren: A12 wird rot', q5 !== QUELLE && g5.reihe === false);
+  const q6 = QUELLE.replace('return rang(a.o) - rang(b.o) || a.i - b.i;', 'return a.i - b.i;');
+  const g6 = pruefeModell(ladeExplorer(q6));
+  pruef('G6 leere Ordner nicht ans Ende: A16 wird rot', q6 !== QUELLE && g6.leerAmEnde === false);
 }
 
 console.log('\n' + (fehler ? 'ROT: ' + fehler + ' von ' + (gut + fehler) : 'Alles grün: ' + gut + ' Punkte'));
