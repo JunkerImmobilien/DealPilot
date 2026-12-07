@@ -80,20 +80,27 @@ router.delete('/', async (req, res, next) => {
  *   POST   /dateien/:id/vorschlag/annehmen { ordner, objekt, art }  erst das verschiebt (Werte des Nutzers) */
 const ordnerDienst = require('../services/ablageOrdner');
 const vorschlagDienst = require('../services/ablageVorschlag');
+/* v6470 · objekt: fehlt = alle Objekte (alter Aufruf), 'ohne' = Allgemein, UUID = dieses Objekt */
+function objektAus(v) {
+  if (v === undefined || v === null || v === '') return undefined;
+  if (v === 'ohne') return null;
+  if (UUID.test(String(v))) return String(v);
+  const e = new Error('objekt muss eine Objekt-ID oder „ohne“ sein.'); e.status = 400; throw e;
+}
 router.get('/ordner', async (req, res, next) => {
   try { res.json(await ordnerDienst.liste(req.user.id)); } catch (e) { next(e); }
 });
 router.post('/ordner', async (req, res, next) => {
-  try { res.status(201).json(await ordnerDienst.anlegen(req.user.id, (req.body || {}).pfad)); }
+  try { const b = req.body || {}; res.status(201).json(await ordnerDienst.anlegen(req.user.id, b.pfad, objektAus(b.objekt) || null)); }
   catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 });
 router.patch('/ordner', async (req, res, next) => {
-  try { const b = req.body || {}; res.json(await ordnerDienst.umbenennen(req.user.id, b.von, b.nach)); }
+  try { const b = req.body || {}; res.json(await ordnerDienst.umbenennen(req.user.id, b.von, b.nach, objektAus(b.objekt))); }
   catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 });
 router.delete('/ordner', async (req, res, next) => {
   try {
-    const r = await ordnerDienst.loeschen(req.user.id, req.query.pfad, { mitDateien: String(req.query.mitDateien || '') === '1' });
+    const r = await ordnerDienst.loeschen(req.user.id, req.query.pfad, { mitDateien: String(req.query.mitDateien || '') === '1', objekt: objektAus(req.query.objekt) });
     if (!r.geloescht) return res.status(409).json(Object.assign({ error: 'Im Ordner liegen noch Dateien.' }, r));
     res.json(r);
   } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }

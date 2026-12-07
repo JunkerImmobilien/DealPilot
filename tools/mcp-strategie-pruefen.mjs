@@ -269,7 +269,7 @@ console.log('E  Verdrahtung');
   ok(!!(al && al.contents && /DealPilot · Strategie/.test(al.contents[0].text)), 'andere Fassung der Adresse liefert die aktuelle Ansicht (Alias)');
   ok(!/<script[^>]+src=/i.test(html) && !/<link[^>]+href=/i.test(html) && !/@import/.test(html) && !/https?:\/\/(?!app\.test)/.test(html.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')), 'Ansicht ohne externe Skripte, Schriften, Bilder oder Adressen');
   const A = RPC.ANLEITUNG;
-  ok(RPC.SERVER_VERSION === '6450', 'SERVER_VERSION 6450');
+  ok(Number(RPC.SERVER_VERSION) >= 6450, 'SERVER_VERSION ab 6450 (' + RPC.SERVER_VERSION + ')');
   ok(/\(17\) Bauzinsen und Marktzinsen je Zinsbindung führt DealPilot selbst: immer zuerst marktzinsen/.test(A) && /nie zuerst das Netz/.test(A) && /weitere Marktzinsen zum Vergleich[^.]*externe Quelle mit Stand/.test(A), 'Anleitung (17): Zinsen zuerst aus DealPilot, Netz nur zum Vergleich');
   ok(/\(11\)[^(]*immer zuerst das Werkzeug mietspiegel, keine Websuche als Wert/.test(A) && /höchstens als Vergleich/.test(A), 'Anleitung (11): Miete zuerst DealPilot, Netz nie als Wert, nur als Vergleich');
   ok(/\(18\) Ankauf, Bestand und Strategie/.test(A) && /objekt_zielbild/.test(A) && /objekt_steuer/.test(A) && /halten und optimieren/.test(A) && A.indexOf(SG.HOCHRECHNUNG) >= 0, 'Anleitung (18): Ankauf, Bestand, Zielbild, Steuer, Hochrechnung');

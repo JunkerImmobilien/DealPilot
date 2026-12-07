@@ -167,7 +167,7 @@ console.log('E  Werkzeug im Connector');
   ok(!/<script[^>]+src=/i.test(html) && !/<link[^>]+href=/i.test(html) && !/@import/.test(html), 'Ansicht ohne externe Skripte, Schriften oder Bilder');
   const al = RPC.ansichtAlias('ui://dealpilot/hilfe-v6400.html', 'https://app.test');
   ok(!!(al && al.contents && /DealPilot · Hilfe/.test(al.contents[0].text)), 'ältere oder künftige Adresse ui://dealpilot/hilfe-v….html liefert die aktuelle Ansicht (Alias)');
-  ok(RPC.SERVER_VERSION === '6450', 'SERVER_VERSION 6450');
+  ok(Number(RPC.SERVER_VERSION) >= 6450, 'SERVER_VERSION ab 6450 (' + RPC.SERVER_VERSION + ')');
   ok(/\(12\) Bedien- und Fachfragen/.test(RPC.ANLEITUNG) && /\(17\) Bauzinsen und Marktzinsen[^]*immer zuerst marktzinsen[^]*zum Vergleich[^]*externe Quelle/.test(RPC.ANLEITUNG) && /Aktuelle Daten von außen, die DealPilot nicht führt \(Leitzins/.test(RPC.ANLEITUNG)
     && /\(11\)[^]*keine Websuche als Wert/.test(RPC.ANLEITUNG),
     'Anleitung: (12) Bedien- und Fachfragen mit hilfe_suchen, (17) Bauzinsen zuerst marktzinsen, Netz nur zum Vergleich, (11) Mietspiegel nie als Wert aus dem Netz');

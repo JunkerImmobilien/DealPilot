@@ -90,7 +90,7 @@ async function _vglJe(ctx, d, wfl, cache) {
       if (v && v.qm > 0) {
         const wahl = String(d.ms_wahl || 'oben');
         const qm = wahl === 'mittel' && v.mittel > 0 ? r2(v.mittel) : v.qm;
-        out = { qm: qm, mittel: v.mittel ? r2(v.mittel) : null, herkunft: (wahl === 'mittel' && v.mittel > 0 ? String(v.herkunft || '').replace(/oberer (Spannenw|W)ert/, 'Mittelwert') : v.herkunft) || 'Mietspiegel',
+        out = { qm: qm, mittel: v.mittel ? r2(v.mittel) : null, oben: r2(v.qm), herkunft: (wahl === 'mittel' && v.mittel > 0 ? String(v.herkunft || '').replace(/oberer (Spannenw|W)ert/, 'Mittelwert') : v.herkunft) || 'Mietspiegel',
           quelle_art: v.quelle_art, ziel_maximum: v.ziel || null, ags: z.ags || null };
       } else out = { qm: null, ags: z.ags || null };
     }
@@ -111,7 +111,7 @@ function leiter(K, e, o) {
   if (bremse && bremse.gilt === true && bj >= 2015) bremse = Object.assign({}, bremse, { gilt: false, neubau: true, text: 'Mietpreisbremse gilt hier nicht: Erstbezug nach dem 01.10.2014 (Baujahr ' + bj + ', § 556f BGB)' });
   const x = { nr: e.nr || null, lage: e.lage || null, art: gewerbe ? 'gewerbe' : 'wohnen', wfl_m2: r2(wfl) || null, status: leer ? 'leer' : 'vermietet',
     ist_monat: leer ? 0 : r2(ist), ist_qm: !leer && wfl > 0 ? r2(ist / wfl) : null,
-    vergleichsmiete: vgl ? { qm: vgl.qm, herkunft: vgl.herkunft, quelle_art: vgl.quelle_art || null } : { qm: null, herkunft: 'nicht ermittelt (Anschrift, Baujahr und Fläche nötig)' },
+    vergleichsmiete: vgl ? { qm: vgl.qm, herkunft: vgl.herkunft, quelle_art: vgl.quelle_art || null, mittel: vgl.mittel > 0 ? vgl.mittel : undefined, oben: vgl.oben > 0 ? vgl.oben : undefined } : { qm: null, herkunft: 'nicht ermittelt (Anschrift, Baujahr und Fläche nötig)' },
     kappung: { pct: kapp.pct, text: ohneStrich(kapp.text), pruefen: !!kapp.pruefen }, mietpreisbremse: { gilt: bremse ? bremse.gilt : null, text: ohneStrich(bremse && bremse.text) } };
   /* Stufe 2 · zulässig nach § 558 (Kern zulaessig, mit Sperrfrist aus der letzten Erhöhung) */
   if (!leer && !gewerbe) {
@@ -123,6 +123,12 @@ function leiter(K, e, o) {
       verlangbar_ab: t ? t.verlangbar_ab : null, verlangbar_sofort: t ? !!t.verlangbar_sofort : null, wirksam_ab: t ? t.wirksam_ab : null,
       termin_text: t && z.miete_monat > ist + 0.01 ? 'verlangbar ' + (t.verlangbar_sofort ? 'ab sofort' : 'ab ' + mmjj(t.verlangbar_ab)) + ', wirksam ab ' + mmjj(t.wirksam_ab) + ' (' + t.norm + ')' : null,
       sperrfrist: z.sperrfrist === true || undefined, hinweise: (z.hinweise || []).map(ohneStrich) };
+    /* v6460 · vorsichtig: dieselbe Rechnung des Kerns mit dem MITTELWERT des Mietspiegels (rechtlich meist durchsetzbar). Nur Zusatz, die
+       Grenze bleibt der Oberwert mit Kappungspfad (Investorensicht, mietanker.js v3343). Bei eigener Vergleichsmiete entfällt sie. */
+    if (vgl && vgl.quelle_art !== 'eigen' && vgl.mittel > 0 && vgl.mittel < vgl.qm - 0.004) {
+      const zm = Km.zulaessig({ ist: ist, wfl: wfl, vgl_qm: vgl.mittel, kappung_pct: kapp.pct, letzte: e.letzte || null, letzte_betrag: e.letzte_betrag || null, mv_art: e.mv_art || '', heute: o.heute });
+      if (zm && zm.miete_monat != null) x.zulaessig_mittel = { monat: r2(zm.miete_monat), plus_monat: r2(Math.max(0, zm.miete_monat - ist)), vgl_qm: vgl.mittel };
+    }
   } else if (gewerbe) {
     x.zulaessig = { monat: leer ? null : r2(ist), grund: 'gewerbe', text: 'Gewerbemiete: §§ 558 und 559 BGB gelten nur für Wohnraum, Erhöhungen richten sich nach dem Vertrag.' };
   } else {
