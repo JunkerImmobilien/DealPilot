@@ -5088,6 +5088,8 @@ Damit es niemand für gemessen hält:
 
 ## Fertig
 
+- **07.12.2026 · v6470 Eine Ablage: Objekt › Ordner › Dateien (nur Staging, 88816482f, 7990e84da):** Einstellungen › Dokumente, das Fenster „Ablage“ am Objekt und die alte Liste zeigen denselben Explorer aus einer Quelle. Oben Allgemein (ohne Objekt), dann je Objekt Nummer, Anschrift, Bestand/Ankauf, darunter Standardordner, eigene Ordner, Unterordner, die Dateien des Objekts. Ordner gehören zu einem Objekt (Migration 152). Prüfer `ablage-ordner-pruefen` 38. Prod offen, Abnahme durch Marcel.
+
 - **02.12.2026 · v5700 Potenzial erst mit vollständigen Eingaben (Prod, main 1658a228e, staging 9f9a52f27):** Beim Öffnen von Westerfeldstr. 146 rechnete `rechnen()` vor dem Mietspiegel und speicherte Zielbild 845.000 statt 880.000 € ohne Neuvermietung. Jetzt wartet es auf Mietspiegel und Marktbericht, ein überholtes Ergebnis wird nicht mehr abgelegt. Prod: ein Kunden-MFH ist Verdachtsfall, nicht angefasst (Selbstheilung beim Öffnen).
 
 - **02.12.2026 · v5640 landing-dealcheck-zustand-1 (Prod 8f0c4747a, 3c0389f1f):** Deal-Check mit Zustand (mod_punkte), Haus-Check-Zins stufenlos wie die App, Oberwert nur aus mietanker (oben_wohnung), schnellcheck-Speicher am Kalibrierstand, Menü Haus-Check auf #dealcheck. **Offen:** Demo landing-haus-hero-1 (eigener Selbstnutzer-Kopf auf haus-check.html) nur Staging (200c5132c, 9c2443ca5), wartet auf Marcel.
