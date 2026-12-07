@@ -234,7 +234,7 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
       var wert = st.zeilen.filter(function (r) { return r.kennzahl === 'Ertragswert' || r.kennzahl === 'Marktpreisindikation'; });
       if (wert.length) {
         var zz = [];
-        wert.forEach(function (r) { st.spalten.forEach(function (s) { if (r.werte[s.key] != null) zz.push({ name: r.kennzahl + ' ' + s.titel, wert: r.werte[s.key], kl: s.key === 'heute' ? 'ist' : '' }); }); });
+        wert.forEach(function (r) { st.spalten.forEach(function (s) { if (r.werte[s.key] != null) zz.push({ name: (r.kennzahl === 'Ertragswert' ? 'Ertragswert' : 'Marktpreis') + ' ' + s.titel.replace(/^Mieterhöhung/, 'Erhöhung'), wert: r.werte[s.key], kl: s.key === 'heute' ? 'ist' : '' }); }); });
         raster += '<div class="panel"><h2>Wert je Stufe</h2>' + balken(zz) + '</div>';
       }
     }
@@ -299,7 +299,8 @@ button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--
       }).join('') + '</div><div class="jl"><span>' + esc(V[0].jahr) + '</span><span>' + esc(V[V.length - 1].jahr) + '</span></div>'
         + '<div class="leg"><span><i style="background:' + GRUEN + '"></i>Verlust, mindert die Steuer</span><span><i style="background:' + ROT + '"></i>Gewinn, wird versteuert</span>'
         + (e.wendepunkt ? '<span>Ab ' + esc(e.wendepunkt) + ' dauerhaft Gewinn</span>' : '') + '</div>'
-        + '<div class="kpis" style="margin-top:10px">' + kpi('Summe Ergebnis', eur(e.summen.ergebnis_vv), V.length + ' Jahre') + kpi('Summe Steuerwirkung', eur(e.summen.steuerwirkung), 'positiv = Erstattung', vz(e.summen.steuerwirkung))
+        + (V[V.length - 1].jahr > new Date().getFullYear() ? '<div class="hinweis">Jahre nach ' + new Date().getFullYear() + ' sind der Plan aus der Rechnung der App.</div>' : '')
+        + '<div class="kpis" style="margin-top:10px">' + kpi('Summe Ergebnis', eur(e.summen.ergebnis_vv), V[0].jahr + ' bis ' + V[V.length - 1].jahr) + kpi('Summe Steuerwirkung', eur(e.summen.steuerwirkung), V[0].jahr + ' bis ' + V[V.length - 1].jahr + ', positiv = Erstattung', vz(e.summen.steuerwirkung))
         + kpi('Verlustjahre', String(e.verlustjahre), '') + '</div></div></div>';
     }
     var rest = '';
