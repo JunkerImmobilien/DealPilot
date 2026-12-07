@@ -2,7 +2,7 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 716 Gemeinden · verboten 130 · fertig 265 · unklar 159 · kein 66 · gesperrt 55 · offen 39 · nicht_frei 2
+**Gesamt:** 716 Gemeinden · verboten 130 · fertig 267 · unklar 147 · kein 70 · gesperrt 55 · offen 39 · nicht_frei 8
 
 Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
@@ -214,9 +214,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Stralsund | 13073088 | 54.094 | qualifiziert | tabelle | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://service.stralsund.de/dienstleistungen/-/egov-bis-detail/dienstleistung/23498/show) |
 | Wismar | 13074087 | 43.329 | qualifiziert | regression | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://www.wismar.de/PDF/Mietspiegel_2026_2027.PDF?ObjSvrID=4176&ObjID=474&ObjLa=1&Ext=PDF&WTR=1&_ts=1765369849) |
 
-## Region West (NW) · verboten 21, fertig 152, gesperrt 32, offen 19, kein 8, nicht_frei 2, unklar 29
+## Region West (NW) · verboten 21, fertig 154, gesperrt 32, offen 19, kein 12, nicht_frei 8, unklar 17
 
-### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 152, gesperrt 32, offen 19, kein 8, nicht_frei 2, unklar 29
+### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 154, gesperrt 32, offen 19, kein 12, nicht_frei 8, unklar 17
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -311,10 +311,10 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Schwerte | 05978028 | 45.821 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Brühl | 05362012 | 45.555 | einfach | tabelle | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/Bru_hl_2026_1734.pdf) |
 | Erkelenz | 05370004 | 45.239 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.erkelenz.de/leben-in-erkelenz/wohnen-und-eigenheim/mietspiegel-2024.pdf?cid=my4) |
-| Monheim am Rhein | 05158026 | 43.716 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Erkrath | 05158004 | 43.555 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.erkrath.de/search?keywords=mietspiegel) |
+| Monheim am Rhein | 05158026 | 43.716 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Erkrath | 05158004 | 43.555 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Kaarst | 05162016 | 43.295 | einfach | tabelle | frei Schutzgebühr 3,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hausundgrundneuss.de/fileadmin/neuss/media/pdfs/Mietspiegel_Kaarst_2023.pdf) |
-| Borken | 05554012 | 43.170 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Borken | 05554012 | 43.170 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Heinsberg (Rhld.) | 05370016 | 43.116 | einfach | tabelle | frei |  | fertig | [Quelle](https://service.heinsberg.de/detail/-/vr-bis-detail/dienstleistung/7133/show) |
 | Kamen | 05978020 | 42.319 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Kamen.pdf) |
 | Siegburg | 05382060 | 42.204 | qualifiziert | unbekannt | frei | 2026-12-31 | OFFEN | [Quelle](https://siegburg.de/buergerservice-views/leistungen/NRW:entry:41989-VLR/mietspiegel/) |
@@ -323,9 +323,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Löhne | 05758024 | 40.826 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.loehne.de/mietspiegel) |
 | Königswinter | 05382024 | 40.458 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Würselen | 05334036 | 40.249 | einfach | tabelle | frei | 2028-01-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://serviceportal.wuerselen.de/detail/-/vr-bis-detail/dokument/435677/download?_19_WAR_vrportlet_priv_r_p_action=vr-bis-detail-dienstleistung-show) |
-| Ahaus | 05554004 | 40.183 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Ahaus | 05554004 | 40.183 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://epflicht.ulb.uni-muenster.de/download/pdf/567359) |
 | Lemgo | 05766044 | 39.959 | einfach | tabelle | frei |  | fertig | [Quelle](https://mieterbund-owl.de/wp-content/uploads/2025/10/Mietspiegel-Lemgo-2025.pdf) |
-| Mettmann | 05158024 | 39.595 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Mettmann | 05158024 | 39.595 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Niederkassel | 05382044 | 38.357 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Coesfeld | 05558012 | 38.237 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel/Coesfeld_2026.pdf) |
 | Kamp-Lintfort | 05170020 | 38.217 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund-moers.de/fileadmin/moers/media/downloads/Mietspiegel_Kamp-Lintfort_2025_download.pdf) |
@@ -355,7 +355,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Lohmar | 05382028 | 30.904 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.lohmar.de/buergerservice-aktuelles-verwaltung-und-rat/info-service/anliegen/mietspiegel/) |
 | Werne | 05978040 | 30.202 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Werne.pdf) |
 | Rietberg | 05754032 | 30.055 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.rietberg.de/fileadmin/user_upload/LEBEN_IN_RIETBERG/Bauen_Wohnen/Mietspiegel_Rietberg_2026.pdf) |
-| Haan | 05158008 | 29.973 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.haan.de/?NavID=3431.11&qs=mietspiegel) |
+| Haan | 05158008 | 29.973 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Oelde | 05570028 | 29.961 | einfach | tabelle | frei | 2026-12-31 | fertig | [Quelle](https://oelde.de/de/leben-in-oelde/wohnen/mietspiegel/mietspiegel-fuer-webseite-2025-2027.pdf?cid=2qh7) |
 | Gevelsberg | 05954012 | 29.932 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Meschede | 05958032 | 29.615 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
@@ -364,7 +364,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Ennepetal | 05954008 | 29.266 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Waltrop | 05562036 | 29.125 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.waltrop.de/node/3890) |
 | Mechernich | 05366028 | 29.116 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.mechernich.de/fileadmin/user_upload/stadt-mechernich/rathaus-und-politik/formulare-und-broschueren/buergerservice-und-standesamt/buergerservice/Mietspiegel_2025.pdf) |
-| Baesweiler | 05334008 | 29.038 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Baesweiler | 05334008 | 29.038 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Rösrath | 05378028 | 28.709 | einfach | tabelle | frei Schutzgebühr 4,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/2026_Mietspiegel_1661.pdf) |
 | Geilenkirchen | 05370012 | 28.605 | einfach | tabelle | frei | 2027-07-31 | fertig | [Quelle](https://service.geilenkirchen.de/detail/-/vr-bis-detail/dokument/30150/download?_19_WAR_vrportlet_priv_r_p_action=vr-bis-detail-dienstleistung-show) |
 | Kevelaer | 05154032 | 28.215 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.kevelaer.de/dokumente/bauen-umwelt/stadtplanung/mietspiegel2025.pdf) |
@@ -380,8 +380,8 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Overath | 05378024 | 26.663 | einfach | tabelle | frei Schutzgebühr 4,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/2026_Mietspiegel_1661.pdf) |
 | Schloß Holte-Stukenbrock | 05754036 | 26.297 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Selm | 05978032 | 25.969 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Selm.pdf) |
-| Wetter (Ruhr) | 05954032 | 25.959 | einfach | tabelle | frei gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos |  | OFFEN | [Quelle](https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html) |
-| Heiligenhaus | 05158012 | 25.844 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.heiligenhaus.de/suche/?tx_kesearch_pi1%5Bsword%5D=mietspiegel) |
+| Wetter (Ruhr) | 05954032 | 25.959 | einfach | tabelle | frei gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos | 2028-11-30 | fertig | [Quelle](https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html) |
+| Heiligenhaus | 05158012 | 25.844 | einfach | tabelle | kostenpflichtig Schutzgebühr 3 € (PDF beim Mieterverein abrufbar) |  | nicht frei (kostenpflichtig, Schutzgebühr 3 € (PDF beim Mieterverein abrufbar)) | [Quelle](https://www.mieterverein-velbert.de/pdf/Mietspiegel_Heiligenhaus_2025.pdf) |
 | Verl | 05754044 | 25.762 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Harsewinkel | 05754016 | 25.523 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Espelkamp | 05770008 | 25.486 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -400,13 +400,13 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Übach-Palenberg | 05370028 | 24.144 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Sprockhövel | 05954028 | 24.116 | einfach | tabelle | frei | 2025-12-31 | fertig | [Quelle](https://www.sprockhoevel.de/familien-und-soziales/wohnungswesen/mietspiegel-2023.pdf?cid=2ca) |
 | Lennestadt | 05966020 | 24.025 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://kreis-olpe.de/Themen/Bauen-Wohnen/Mietspiegel/) |
-| Jüchen | 05162012 | 23.901 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Jüchen | 05162012 | 23.901 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024.pdf) |
 | Alfter | 05382004 | 23.766 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Attendorn | 05966004 | 23.376 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://kreis-olpe.de/Themen/Bauen-Wohnen/Mietspiegel/) |
 | Warburg | 05762036 | 23.210 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Vreden | 05554068 | 23.083 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Vreden | 05554068 | 23.083 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Netphen | 05970032 | 23.080 | einfach | punkte | frei |  | fertig | [Quelle](https://www.mieterbund-siegerland.de/images/download/mietspiegel/Mietspiegel_Altkreis_Siegen_2026.pdf) |
-| Herdecke | 05954020 | 22.704 | einfach | tabelle | frei gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos |  | OFFEN | [Quelle](https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html) |
+| Herdecke | 05954020 | 22.704 | einfach | tabelle | frei gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos | 2028-11-30 | fertig | [Quelle](https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html) |
 | Lengerich | 05566040 | 22.591 | qualifiziert | regression | frei |  | fertig | [Quelle](https://www.lengerich.de/de/leben/bauen-und-wohnen/mietspiegel.php) |
 | Rees | 05154044 | 21.913 | einfach | tabelle | frei Schutzgebühr 2,50 € |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.stadt-rees.de/bauen-wirtschaft/mietspiegel/mietspiegel-2025.pdf?cid=1qug) |
 | Zülpich | 05366044 | 21.906 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.zuelpich.de/medien/downloads/aktuelles/Mietspiegel-2025.pdf) |
@@ -419,9 +419,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Xanten | 05170052 | 21.179 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund-moers.de/fileadmin/moers/media/downloads/Mietspiegel_Xanten_2025_download.pdf) |
 | Geseke | 05974020 | 20.930 | einfach | tabelle | frei gedruckt in der Bürgerberatung erhältlich |  | fertig | [Quelle](https://www.lippstadt.de/fileadmin/user_upload/Mietspiegel_2025.pdf) |
 | Büren | 05774016 | 20.930 | keiner | unbekannt | frei |  | kein Mietspiegel | [Quelle](https://www.bueren.de/de/leben/ordnung-sicherheit/mietspiegel.php) |
-| Stadtlohn | 05554056 | 20.856 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Stadtlohn | 05554056 | 20.856 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Senden | 05558044 | 20.844 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel/Senden_2026.pdf) |
-| Wülfrath | 05158036 | 20.704 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Wülfrath | 05158036 | 20.704 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Enger | 05758008 | 20.688 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.enger.de/loadDocument.phtml?ObjSvrID=1470&ObjID=6005&ObjLa=1&Ext=PDF) |
 | Fröndenberg/Ruhr | 05978012 | 20.504 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Fr%C3%B6ndenberg.pdf) |
 | Ochtrup | 05566068 | 20.358 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
