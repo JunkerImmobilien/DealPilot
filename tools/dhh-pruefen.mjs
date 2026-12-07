@@ -20,6 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const wurzel = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mb = (p) => pathToFileURL(path.join(wurzel, 'marktbericht/backend/src', p)).href;
 let rot = 0;
+/* pruefer-1207h · der echte Kern der Abfrage (v6510d msFlaechePaare) */
+const _dhhKern = (await import('module')).createRequire(import.meta.url)(path.join(wurzel, 'frontend/js/mietpotenzial-kern.js'));
 const ok = (t) => console.log('  ok   ' + t);
 const fehl = (t) => { rot++; console.log('  ROT  ' + t); };
 /* D6 · 30.11.2026 · bewusst offene Punkte (tools/dhh-pruefen-offen.json): ein Befund mit Kennung, die dort steht, zählt
@@ -177,7 +179,8 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     [/haus: hausAlsEineWohnung\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(kx), 'Wertkern-Kontext: haus nach derselben Regel'],
     [/const u = msWohnungszahl\(ref\.property_subtype \|\| ref\.property_type, ref\.units\)/.test(cc), 'Wertkern: Wohnungsgröße nach derselben Regel'],
     [/property_subtype: input\.property_subtype/.test(ro), 'Orchestrator reicht die Hausart weiter'],
-    [/msGanzesObjekt\(fl\)/.test(pz) && /'&wfl_objekt=' \+ fl/.test(pz), 'App schickt die Objektfläche ohne erfasste Einheiten'],
+    /* pruefer-1207h · seit v6510d bildet der Kern msFlaechePaare die Abfrage (App und Connector), potenzial.js ruft ihn mit ganz */
+    [/msGanzesObjekt\(fl\)/.test(pz) && /K\.msFlaechePaare\(\{ fl: fl, ganz: ganz,/.test(pz) && JSON.stringify(_dhhKern.msFlaechePaare({ fl: 195, ganz: true, einheiten_objekt: 2 })) === '[["wfl_objekt","195"],["einheiten","2"]]', 'App schickt die Objektfläche ohne erfasste Einheiten'],
     [/EFH:\s+\{ passt: \[[^\]]*'einheiten'/.test(oaf) && /DHH:\s+\{ passt: \[[^\]]*'einheiten'/.test(oaf), 'Formular zeigt Wohnungen bei EFH und DHH (F1)'],
     [/_ME\.artErlaubt\(art\)/.test(dmb), 'Bericht bekommt Einheiten nur bei passender Objektart (R5)'],
     [/einheiten:\s+n\('qc_einheiten'\)/.test(qcj2) && /set\('einheiten', String\(Math\.round\(snapshot\.einheiten\)\)\)/.test(qcj2) && /sel\.dispatchEvent\(new Event\('change'/.test(qcj2), 'Übernahme Quick-Check → App: Wohnungen und change-Ereignis'],
@@ -222,7 +225,7 @@ if (/'DHH': 'DHH', 'RH': 'RH'/.test(qcj)) ok('F Übernahme Quick-Check → App b
     ok('I F3 amtliche Übersicht teilt ZFH/DHH/EFH mit Einheiten nach derselben Regel (ZFH 2 × 97,5 m² → 4,73 €/m²)'); else fehl('I F3 amtliche Übersicht nur beim MFH geteilt');
   /* F4 · App mit genau einer erfassten Einheit schickt einheiten=1 */
   const pz = rd('frontend/js/potenzial.js');
-  if (/'&wfl=' \+ fl \+ \(_nE >= 1 \? '&einheiten=' \+ _nE : ''\)/.test(pz)) ok('I F4 App schickt einheiten auch bei genau einer erfassten Einheit'); else fehl('I F4 App lässt einheiten=1 weg');
+  if (/einheiten_erfasst: _nE/.test(pz) && JSON.stringify(_dhhKern.msFlaechePaare({ fl: 97.5, ganz: false, einheiten_erfasst: 1 })) === '[["wfl","97.5"],["einheiten","1"]]' && JSON.stringify(_dhhKern.msFlaechePaare({ fl: 97.5, ganz: false, einheiten_erfasst: 0 })) === '[["wfl","97.5"]]') ok('I F4 App schickt einheiten auch bei genau einer erfassten Einheit'); else fehl('I F4 App lässt einheiten=1 weg');
   /* R2 · Haus-Check und Landing-Schnellcheck mit Objektart */
   const ms = rd('backend/src/routes/marketStats.js') + '\n' + rd('backend/src/services/hausCheckMiete.js'), ek = rd('frontend/js/eigennutzer-kern.js');   /* D8 · vglAus liegt in services/hausCheckMiete.js */
   if (/'&wfl_objekt=' \+ wfl \+ '&objektart=' \+ oa/.test(ms) && /haus_regel_enthalten: hausRegel/.test(ms) && /vglAus\(ms, bj, wfl, modP, istHaus\)/.test(ms)) ok('I R2 Schnellcheck reicht Objektart, Wohnungen und Objektfläche an die Route'); else fehl('I R2 Schnellcheck ohne Objektart');
