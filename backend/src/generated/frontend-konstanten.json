@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T17:17:25.843Z",
+ "erzeugt_am": "2026-12-07T17:26:36.523Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "dc2f8c9d6ec46a7e",
-  "index-html": "f086540990d6c097",
+  "storage": "90de83ca829359d9",
+  "index-html": "4181d9ae41e8d402",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -769,6 +769,7 @@
    "vgf_wohnlage",
    "vgf_ausstattung",
    "gemarkung_eigen",
+   "vollgeschosse",
    "nhk_haus",
    "nhk_geschosse",
    "nhk_dach",
@@ -2934,6 +2935,11 @@
     "id": "gemarkung_eigen",
     "kind": "text",
     "label": "Gemarkung"
+   },
+   {
+    "id": "vollgeschosse",
+    "kind": "text",
+    "label": "davon Vollgeschosse"
    },
    {
     "id": "nhk_haus",
@@ -6001,6 +6007,7 @@
     "vgf_wohnlage",
     "vgf_ausstattung",
     "gemarkung_eigen",
+    "vollgeschosse",
     "nhk_haus",
     "nhk_geschosse",
     "nhk_dach",
@@ -15625,7 +15632,7 @@
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",
-  "bewertung": "04de3c89011b4b50",
+  "bewertung": "650f74fd1aaa2537",
   "landing_fragen": "c95130eb227eb91e"
  }
 }
