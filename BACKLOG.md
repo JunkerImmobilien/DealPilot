@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ KI-Schlüssel für alle Pakete, Claude ab Investor auf der Landing, Prod-Rollout release-1207d (v6380 ki-frei-1, start-ki-1/1a, Mietspiegel Runde 7, Register-Ernte Jahrgänge) · FERTIG 07.12.2026, Staging e9532f7a6 + 07cb698cc + 0cd3999e9, Prod 04a7aef3b
+Befund: Freischaltung über `vorschau_freigaben.fuer_alle` (Migration 151) wie mcp. Die MCP-Grenze ab Investor stand schon in Migration 146 und greift auf Prod (gemessen an `plans` und `mcpRechte.bereiche()`), die Landing sagte es nirgends. Mietableitungen auf dem Release-Baum ohne Hückelhoven neu, Form behalten. Register Prod SOLL = IST 6.352.
+
 ## ✓ Prod-Rollout der Staging-Pakete 06.12. (release-1207: chatgpt-1, v6220, v6240, v6250, v6260, v6270/v6280, v6290, v6300/a, v6310, v6340, v6360/b, v6370, dc-weiter-1, Mietspiegel Schwedt/Grevenbroich) · FERTIG 07.12.2026, Staging 09a68daeb + 79ad71d2e, Prod 0db98f193 + c0f45c3e8
 Befund: per Merge auf main statt rollout-prod.ps1, Hückelhoven 05370020 und die Staging-Demos (checks-ideen, demo-hero-3d) bewusst draußen. Sieben Prüfer waren veraltet (dhh G/I/K2, claude-pilot, mcp-jahresabschluss, mcp-pruefen live, mcp-eingabe live), nicht die Pakete; nachgezogen. Migrationen 147–150 auf Prod, eigenes KI_SCHLUESSEL_GEHEIMNIS. Nachweis im Journal (projektanweisung-hauptapp.md, 07.12.2026). **Offen:** Hückelhoven (Marcel), Hub-Abnahme Makler mit echtem Secret auf Prod.
 
