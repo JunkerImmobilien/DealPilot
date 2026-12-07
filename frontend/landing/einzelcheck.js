@@ -102,7 +102,7 @@
   }
 
   /* ── Kerne nachladen (Buster wie frontend/index.html, tools/buster-ebenen-pruefen.mjs) ── */
-  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v5940', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v6310', DealScore2: 'js/dealscore2.js?v=v6100',
+  var KERNE = { DpDokument: 'js/dp-dokument.js?v=v5940', DpMietpotenzial: 'js/mietpotenzial-kern.js?v=v6480', DealScore2: 'js/dealscore2.js?v=v6100',
     DpDarlehenWeitere: 'js/darlehen-weitere.js?v=v5440h5',
     pdfjsLib: 'vendor/cdn/pdf.js/3.11.174/pdf.min.js' };   /* einzelcheck-2 · Fotos aus dem Exposé (wie js/pdf-import.js) */   /* v3946 · Monatsplan der Darlehen (Restschuld, Anschluss) */
   var _geladen = {};

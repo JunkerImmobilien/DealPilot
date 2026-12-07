@@ -133,7 +133,8 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
         + '<div class="zeilen">' + zeilen.map(function (z) { return '<span>' + esc(z[0]) + '</span><span>' + esc(z[1]) + '</span>'; }).join('') + '</div>'
         + '<div class="klein">' + esc(v.herkunft || '') + (k.begruendung ? '. ' + esc(k.begruendung) : '') + '</div>'
         + (k.vorgemerkt ? '<div class="klein"><b>' + esc(k.vorgemerkt.text || '') + '</b></div>' : '')
-        + (k.setzen ? '<div class="knoepfe"><button class="p" data-i="' + i + '">Übernehmen: ' + esc(eur2(k.setzen.auf)) + (k.setzen.datum ? ' ab ' + esc(mmjj(k.setzen.datum)) : '') + '</button></div>' : '')
+        + ((k.setzen || k.schreiben) ? '<div class="knoepfe">' + (k.setzen ? '<button class="p" data-i="' + i + '">Übernehmen: ' + esc(eur2(k.setzen.auf)) + (k.setzen.datum ? ' ab ' + esc(mmjj(k.setzen.datum)) : '') + '</button>' : '')
+          + (k.schreiben ? '<button data-w="' + i + '">Schreiben erstellen</button>' : '') + '</div>' : '')
         + '</div>';
     }).join('') + '</div>';
     h += '<p class="klein" style="margin-top:12px">' + esc(e.offen || '') + '</p>';
@@ -141,6 +142,9 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
     app.innerHTML = h;
     Array.prototype.forEach.call(app.querySelectorAll('button[data-i]'), function (bt) {
       bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-i'))]; setzen(e.id, k, e.adresse, bt); };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('button[data-w]'), function (bt) {   /* v6480 · Mieterhöhungsschreiben */
+      bt.onclick = function () { var k = ks[Number(bt.getAttribute('data-w'))]; schreiben(e.id, k, e.adresse, bt); };
     });
   }
 
@@ -161,6 +165,29 @@ a{color:var(--gold-lo)}:root[data-theme="dark"] a{color:var(--gold-hi)}
           }, function () { dialog('Nicht eingetragen. Bitte im Chat erneut fragen.'); });
         } }, { t: 'Abbrechen' }]);
       } else dialog((j && j.hinweis) || 'Nicht eingetragen.');
+    }, function () { if (bt) bt.disabled = false; nachricht(bitte).catch(function () {}); });
+  }
+  /* ══ v6480 · Schreiben erstellen: mieterhoehung_schreiben, erst Rückfrage des Tors, erstellt nur nach „Ja, erstellen“. Zurück kommt ein Link
+     in DealPilot (der Name des Mieters steht nur im PDF, nie in der Ansicht oder im Chat). ══ */
+  function oeffnen(url) { return (window.DPB ? window.DPB.link(url) : anfrage('ui/open-link', { url: url })).catch(function () { try { window.open(url, '_blank', 'noopener'); } catch (x) {} }); }
+  function schreiben(id, k, adr, bt) {
+    var s = k.schreiben; if (!s) return;
+    var args = { id: id, stufe: s.stufe || 'mittel' }; if (s.einheit) args.einheit = s.einheit;
+    var bitte = 'Erstelle für ' + k.titel + ' (' + (adr || id) + ') das Mieterhöhungsverlangen mit dem Mittelwert (mieterhoehung_schreiben, id ' + id + (s.einheit ? ', einheit ' + s.einheit : '') + '). Frag mich vorher.';
+    if (bt) bt.disabled = true;
+    werkzeug('mieterhoehung_schreiben', args).then(function (r) {
+      if (bt) bt.disabled = false;
+      var j = ergebnis(r);
+      if (j && j.bestaetigung_noetig && j.naechster_aufruf) {
+        dialog((j.frage || 'Schreiben erstellen?') + ' Musterschreiben, keine Rechtsberatung, vor dem Versand prüfen.', [{ t: 'Ja, erstellen', p: true, f: function () {
+          werkzeug(j.naechster_aufruf.name, j.naechster_aufruf.arguments).then(function (x) {
+            var y = ergebnis(x);
+            if (y && y.ok === true && y.link) dialog('Schreiben erstellt' + (y.abgelegt ? ' und in der Ablage gespeichert (' + (y.ordner || '') + ')' : '') + '. Zustimmung bis ' + (y.zustimmung_bis || '') + ', wirksam ab ' + (y.wirksam_ab || '') + '.',
+              [{ t: 'PDF öffnen', p: true, f: function () { oeffnen(y.link); } }, { t: 'Schließen' }]);
+            else dialog((y && y.hinweis) || 'Nicht erstellt.');
+          }, function () { dialog('Nicht erstellt. Bitte im Chat erneut fragen.'); });
+        } }, { t: 'Abbrechen' }]);
+      } else dialog((j && j.hinweis) || 'Nicht erstellt.');
     }, function () { if (bt) bt.disabled = false; nachricht(bitte).catch(function () {}); });
   }
   function neu() {
