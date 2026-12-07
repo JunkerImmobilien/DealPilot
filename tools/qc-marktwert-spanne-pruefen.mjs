@@ -61,19 +61,20 @@ const lauf = (mw, stelle) => {
 };
 
 const mitte = lauf(700000, 'mid');
-ok(!/unter Marktwert/.test(mitte.ueberschrift), 'Ø 700.000 €: kein „unter Marktwert“ in der Überschrift (' + mitte.ueberschrift + ')');
+/* marktvergleich-1 (07.12.2026): ohne Verkehrswert heißt der Abstand „unter dem Durchschnitt der Gegend“, Prozent auf die Vergleichszahl (925.000 €: 25 %) */
+ok(!/unter (Marktwert|dem Durchschnitt)/.test(mitte.ueberschrift), 'Ø 700.000 €: kein Abstand in der Überschrift (' + mitte.ueberschrift + ')');
 ok(!(mitte.kern && mitte.kern.wert), 'Ø 700.000 €: kein Wertpuffer (1,4 % unter der Schwelle 10 %)');
 
 const oben = lauf(925000, 'high');
-ok(/34 % unter Marktwert \(oberes Ende der Spanne\)/.test(oben.ueberschrift), 'oberes Ende 925.000 €: „34 % unter Marktwert (oberes Ende der Spanne)“ (' + oben.ueberschrift + ')');
-ok(/am oberen Ende der Marktspanne wert rund/.test(oben.rat) && !/realistisch wert/.test(oben.rat), 'oberes Ende: Text „am oberen Ende der Marktspanne“, nicht „realistisch wert“');
+ok(/25 % unter dem Durchschnitt der Gegend \(oberes Ende der Spanne\)/.test(oben.ueberschrift), 'oberes Ende 925.000 €: „25 % unter dem Durchschnitt der Gegend (oberes Ende der Spanne)“ (' + oben.ueberschrift + ')');
+ok(/am oberen Ende der Marktspanne bei rund/.test(oben.rat) && !/realistisch wert/.test(oben.rat), 'oberes Ende: Text „am oberen Ende der Marktspanne“, nicht „realistisch wert“');
 ok(!/[–;]/.test(oben.ueberschrift), 'Überschrift ohne Gedankenstrich und Semikolon');
 
 const unten = lauf(925000, 'low');
 ok(/\(unteres Ende der Spanne\)/.test(unten.ueberschrift) && /am unteren Ende der Marktspanne/.test(unten.rat), 'Stelle low: „unteres Ende“ in Überschrift und Text');
 
 const ohne = lauf(925000);
-ok(/34 % unter Marktwert$/.test(ohne.ueberschrift) && /realistisch wert rund/.test(ohne.rat), 'ohne Stelle (Backend, Telegram): Text unverändert');
+ok(/25 % unter dem Durchschnitt der Gegend$/.test(ohne.ueberschrift) && /Durchschnitt der Gegend liegt bei rund/.test(ohne.rat), 'ohne Stelle (Backend, Telegram): ohne Spannenzusatz');
 
 /* ── B · quickcheck-app.html: ein Zustand für die Spanne ───────────── */
 console.log('B · quickcheck-app.html');

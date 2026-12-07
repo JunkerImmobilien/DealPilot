@@ -500,7 +500,7 @@ window.QcHeuristik = (function () {
     s.forEach(function (x) {
       if (x.id === 'ltv') h.push('mehr Eigenkapital senkt den LTV');
       else if (x.id === 'potenzial') h.push((isFinite(+d.marktwert) && +d.marktwert > 0)
-        ? 'der Preis liegt kaum unter dem Marktwert' : 'ein Marktwert-Abruf zeigt, ob ein Wertpuffer da ist');
+        ? 'der Preis liegt kaum unter dem Durchschnitt der Gegend' : 'eine Marktbewertung zeigt, ob der Preis unter dem Durchschnitt der Gegend liegt');   /* marktvergleich-1 */
       else if (x.id === 'cashflow' || x.id === 'risiko' || x.id === 'cf' || x.id === 'dscr') h.push('Miete, Zins und Tilgung entscheiden über Cashflow und DSCR');
       else if (x.id === 'rendite' || x.id === 'nmr' || x.id === 'bwk') h.push('Miete und nicht umlagefähige Kosten prüfen');
     });
@@ -566,6 +566,50 @@ window.QcHeuristik = (function () {
     };
   }
 
+  /* ── marktvergleich-1 · KAUFPREIS GEGEN VERKEHRSWERT, NICHT GEGEN DIE GEGEND ──────────
+   * Marcel 07.12.2026: „x % unter Marktwert“ vergleicht den Kaufpreis mit dem Verkehrswert des
+   * Objekts aus der DealPilot-Bewertung (Stufe 3) bzw. der vorhandenen Wertangabe (Gutachten,
+   * Bank), nicht mit dem Durchschnitt der Gegend. Der Durchschnitt (aktueller Marktdurchschnitt)
+   * steht klein daneben. Leitbild: wir denken wie ein Investor.
+   * Ohne Verkehrswert: Rückfall auf den Durchschnitt, dann heißt es ausdrücklich „Durchschnitt der
+   * Gegend“, nie „Marktwert“. Prozent immer auf die Vergleichszahl (Kaufpreis x % unter ihr).
+   *
+   * o = { verkehrswert, verkehrswert_art ('indikativ' | 'gutachten' | 'bank'), durchschnitt (€, ganzes Objekt),
+   *       durchschnitt_qm (€/m²), stelle ('low' | 'high' | null, Stelle der Marktspanne) }
+   * → null oder { basis: 'verkehrswert' | 'durchschnitt', wert, pct (positiv = Kaufpreis darunter),
+   *               richtung: 'unter' | 'ueber' | 'gleich', kurz, satz, daneben }   Kundentext ohne „–“ und „;“. */
+  function vergleichAussage(kp, o) {
+    o = o || {};
+    kp = +kp;
+    if (!(isFinite(kp) && kp > 0)) return null;
+    var vw = +o.verkehrswert, dsch = +o.durchschnitt, qm = +o.durchschnitt_qm;
+    var mitVw = isFinite(vw) && vw > 0;
+    var basis = mitVw ? vw : (isFinite(dsch) && dsch > 0 ? dsch : null);
+    if (basis == null) return null;
+    var pct = Math.round((basis - kp) / basis * 100);
+    var richtung = pct === 0 ? 'gleich' : (pct > 0 ? 'unter' : 'ueber');
+    var name, nameGen, nameNom;
+    if (mitVw) {
+      var zus = o.verkehrswert_art === 'gutachten' ? ' laut Gutachten' : o.verkehrswert_art === 'bank' ? ' laut Bankbewertung' : ' (indikativ)';
+      name = 'dem Verkehrswert' + zus; nameGen = 'des Verkehrswerts' + zus; nameNom = 'Verkehrswert' + zus;
+    } else {
+      var st = o.stelle === 'high' ? ' (oberes Ende der Spanne)' : o.stelle === 'low' ? ' (unteres Ende der Spanne)' : '';
+      name = 'dem Durchschnitt der Gegend' + st; nameGen = 'des Durchschnitts der Gegend' + st; nameNom = 'Durchschnitt der Gegend' + st;
+    }
+    var kurz = richtung === 'gleich' ? 'auf Höhe ' + nameGen
+      : Math.abs(pct) + ' % ' + (richtung === 'unter' ? 'unter ' : 'über ') + name;
+    var daneben = null;
+    if (mitVw) {
+      if (isFinite(qm) && qm > 0) daneben = 'Durchschnitt der Gegend ' + Math.round(qm).toLocaleString('de-DE') + ' €/m²';
+      else if (isFinite(dsch) && dsch > 0) daneben = 'Durchschnitt der Gegend rund ' + _fmtEur(dsch);
+    }
+    return { basis: mitVw ? 'verkehrswert' : 'durchschnitt', wert: basis, pct: pct, richtung: richtung,
+      kurz: kurz, daneben: daneben,
+      /* „Verkehrswert (indikativ) 710.000 €, der Kaufpreis liegt 23 % darunter.“ */
+      satz: nameNom + ' ' + _fmtEur(basis) + ', der Kaufpreis liegt ' + (richtung === 'gleich' ? 'auf gleicher Höhe.'
+        : Math.abs(pct) + ' % ' + (richtung === 'unter' ? 'darunter.' : 'darüber.')) };
+  }
+
   function empfehlung(d, betont, nichtAnwendbar) {
     if (d && d.bestand === true) return bestandEmpfehlung(d);   /* v6100 · E1 */
     var b = (typeof betont === 'function') ? betont : function (s) { return s; };
@@ -584,7 +628,7 @@ window.QcHeuristik = (function () {
       farbklasse = 'qc-rec-green';
       advice = 'Die Kennzahlen passen — Kauf bei ' + b(_fmtEur(kp)) + ' ist gerechtfertigt. ' +
                (isFinite(markt) && markt > 0
-                 ? 'Der Preis liegt auch nicht über dem Marktwert. ' : '') +
+                 ? 'Der Preis liegt auch nicht über dem Durchschnitt der Gegend. ' : '') +   /* marktvergleich-1 */
                'Vor dem Kaufvertrag noch: Finanzierungszusage einholen und ' + liste + ' prüfen.';
     } else if (score >= SCHWELLE.kaufen && ueberMarkt) {
       /* ── v1939 · DER SCORE SAGT JA, DER MARKT SAGT ZU TEUER ──────────
@@ -607,7 +651,7 @@ window.QcHeuristik = (function () {
       farbklasse = 'qc-rec-gold';
       var ueber = Math.round((kp / markt - 1) * 100);
       advice = 'Die Kennzahlen passen — aber der Preis nicht: ' + _fmtEur(kp) + ' liegen ' +
-               ueber + ' % über dem Marktwert von ' + b(_fmtEur(markt)) + '. ' +
+               ueber + ' % über dem Durchschnitt der Gegend von ' + b(_fmtEur(markt)) + '. ' +   /* marktvergleich-1 */
                (d.marktwert_grund ? d.marktwert_grund + ' ' : '') +
                'Der laufende Ertrag trägt das, der Wiederverkauf nicht. ' +
                'Empfehlung: auf ' + b(_fmtEur(ziel)) + ' oder darunter verhandeln, ' +
@@ -667,7 +711,7 @@ window.QcHeuristik = (function () {
         var schwach = _schwachSatz(d, na);
         advice = 'Solide Kennzahlen, und der Preis ist nicht das Problem — er liegt schon ' +
                  'unter dem, was dieser Deal tragen würde' +
-                 ((isFinite(markt) && markt > 0) ? ' und auch nicht über dem Marktwert' : '') + '. ' +
+                 ((isFinite(markt) && markt > 0) ? ' und auch nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
                  'Der Score bleibt trotzdem im Mittelfeld, ' +
                  (schwach ? 'Punkte kosten vor allem ' + b(schwach) : 'weil keine Teilnote heraussticht — es ist das Zusammenspiel') + '. ' +
                  _hebel(d, na) +
@@ -790,29 +834,44 @@ window.QcHeuristik = (function () {
       farbklasse = 'qc-rec-gold';
       var pctT = function (x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ',') + ' %'; };
       advice = 'Das Objekt passt: ' + b(pctT(lage.ist)) + ' brutto erfüllen dein Ziel für die ' + lage.klasse + '-Lage' +
-               ((isFinite(markt) && markt > 0) ? ', und der Preis liegt nicht über dem Marktwert' : '') + '. ' +
+               ((isFinite(markt) && markt > 0) ? ', und der Preis liegt nicht über dem Durchschnitt der Gegend' : '') + '. ' +   /* marktvergleich-1 */
                'Es scheitert an der Finanzierung: Cashflow ' + _eurMon(cfMon) +
                (finanzierung.dscr ? ', DSCR ' + finanzierung.dscr.toFixed(2).replace('.', ',') : '') + '. ' +
                (ekMehr ? 'Mit rund ' + b(_fmtEur(ekMehr)) + ' mehr Eigenkapital trägt sich das Objekt selbst (Cashflow null). ' : '') +
                'Prüfe, wie viel Eigenkapital du einbringen willst — oder verhandle den Preis auf ' + b(_fmtEur(ziel)) + '.';
     }
 
+    /* marktvergleich-1 · Marcel 07.12.2026: der Wertpuffer misst sich am Verkehrswert des Objekts (d.verkehrswert, Stufe 3 bzw.
+       Gutachten/Bank), nicht am Durchschnitt der Gegend. Ohne Verkehrswert bleibt der Abstand zum Durchschnitt (d.marktwert)
+       und heißt so, nie Wertpuffer und nie Marktwert. Das Urteil oben (ueberMarkt) rechnet unverändert gegen d.marktwert. */
     var wert = null;
-    if (isFinite(markt) && markt > 0 && kp > 0 && (markt - kp) / kp * 100 >= WERT_SCHWELLE) {
-      var puffer = markt - kp, pp = Math.round((markt - kp) / kp * 100);
-      wert = { marktwert: markt, puffer: puffer, pct: pp };
-      /* mw-spanne-1 · am Spannenende ist der Wert nicht „realistisch“, sondern die gewählte Stelle der Spanne */
-      var wieWert = d.marktwert_stelle === 'high' ? ', am oberen Ende der Marktspanne wert rund ' : d.marktwert_stelle === 'low' ? ', am unteren Ende der Marktspanne wert rund ' : ', realistisch wert rund ';
-      advice = String(advice || '').replace(/\s*$/, ' ') + 'Über deinen Maßstab hinaus: gekauft für ' + _fmtEur(kp) + wieWert + b(_fmtEur(markt)) +
-        ', ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) Wertpuffer ab dem ersten Tag. ' +
-        ((lage && !lage.passt)
+    var vwD = +d.verkehrswert, mitVw = isFinite(vwD) && vwD > 0;
+    var bas = mitVw ? vwD : markt;
+    var vgl = vergleichAussage(kp, { verkehrswert: mitVw ? vwD : null, verkehrswert_art: d.verkehrswert_art || null,
+      durchschnitt: (isFinite(markt) && markt > 0) ? markt : null, durchschnitt_qm: d.durchschnitt_qm, stelle: d.marktwert_stelle });
+    if (isFinite(bas) && bas > 0 && kp > 0 && (bas - kp) / kp * 100 >= WERT_SCHWELLE) {
+      var puffer = bas - kp, pp = Math.round((bas - kp) / kp * 100);
+      wert = { marktwert: bas, puffer: puffer, pct: pp, basis: vgl ? vgl.basis : null, vergleich: vgl };
+      var vorn = String(advice || '').replace(/\s*$/, ' ') + 'Über deinen Maßstab hinaus: gekauft für ' + _fmtEur(kp);
+      if (mitVw) {
+        var vwName = d.verkehrswert_art === 'gutachten' ? 'Verkehrswert laut Gutachten' : d.verkehrswert_art === 'bank' ? 'Verkehrswert laut Bankbewertung' : 'Verkehrswert (indikativ)';
+        advice = vorn + ', ' + vwName + ' rund ' + b(_fmtEur(bas)) + ', ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) Wertpuffer ab dem ersten Tag' +
+          (vgl && vgl.daneben ? ' (' + vgl.daneben + ')' : '') + '. ';
+      } else {
+        /* mw-spanne-1 · am Spannenende ist der Wert die gewählte Stelle der Spanne */
+        var wo = d.marktwert_stelle === 'high' ? 'am oberen Ende der Marktspanne ' : d.marktwert_stelle === 'low' ? 'am unteren Ende der Marktspanne ' : '';
+        advice = vorn + ', der Durchschnitt der Gegend liegt ' + wo + 'bei rund ' + b(_fmtEur(bas)) + ', ' + b('+' + _fmtEur(puffer)) + ' (+' + pp + ' %) über dem Kaufpreis. ' +
+          'Einen Wertpuffer zeigt erst der Verkehrswert aus der Wertermittlung. ';
+      }
+      advice += ((lage && !lage.passt)
           ? 'Als Renditeobjekt passt er nicht zu deiner ' + lage.klasse + '-Lage, als Substanzkauf kann er sich trotzdem lohnen.'
           : (verdict === 'PASS' || verdict === 'KRITISCH')
             ? _warumTrotzdemNicht(d, cfMon, b)
-            : 'Ein Preis klar unter Markt ist ein zusätzliches Argument für den Kauf.');
+            : (mitVw ? 'Ein Preis klar unter dem Verkehrswert ist ein zusätzliches Argument für den Kauf.'
+                     : 'Ein Preis klar unter dem Durchschnitt der Gegend ist ein zusätzliches Argument für den Kauf.'));
     }
 
-    return { verdict: verdict, farbklasse: farbklasse, text: advice, ziel_kp: ziel, lage: lage, wert: wert, finanzierung: finanzierung };
+    return { verdict: verdict, farbklasse: farbklasse, text: advice, ziel_kp: ziel, lage: lage, wert: wert, finanzierung: finanzierung, vergleich: vgl };
   }
 
   /* ── 4 · DER SATZ ZUR STUFE ─────────────────────────────────────────────
@@ -1199,6 +1258,7 @@ window.QcHeuristik = (function () {
   return {
     einschaetzung: einschaetzung,
     empfehlung: empfehlung,
+    vergleichAussage: vergleichAussage,   /* marktvergleich-1 */
     zielKaufpreis: zielKaufpreis,
     zielKaufpreisTeile: zielKaufpreisTeile,   /* v3081 */
     zielKaufpreisZweistufig: zielKaufpreisZweistufig,   /* v3075 */

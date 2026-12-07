@@ -2,7 +2,7 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 723 Gemeinden · verboten 130 · fertig 269 · unklar 147 · kein 75 · gesperrt 55 · offen 11 · ohne_datei 34 · nicht_frei 2
+**Gesamt:** 723 Gemeinden · verboten 130 · fertig 272 · unklar 147 · kein 75 · gesperrt 55 · offen 9 · ohne_datei 33 · nicht_frei 2
 
 Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **ohne_datei** = bewusst keine Wertedatei (Grund in `werte_ohne_datei`, z. B. Raster nur lokal) · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
@@ -67,7 +67,7 @@ Wortlaut des Dokuments, `gilt_fuer_herkunft: "wortlaut"`. Ist er unklar (nur „
 ohne „freistehend“ umfasst das Einfamilienhaus auch Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG, AG Hanau),
 Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `gilt_fuer_begruendung`.
 
-## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 44, unklar 39, kein 15, gesperrt 1, offen 3, ohne_datei 2
+## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 47, unklar 39, kein 15, gesperrt 1, offen 1, ohne_datei 1
 
 ### Schleswig-Holstein · 11 Gemeinden · verboten 3, fertig 4, unklar 1, kein 3
 
@@ -91,7 +91,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 |---|---|---:|---|---|---|---|---|---|
 | Hamburg | 02000000 | 1.862.565 | qualifiziert | tabelle | frei | nächste 2027 | fertig | [Quelle](https://dokumente.hamburg.de/resource/blob/1125234/4c27733314ff7c3144a31415cea3924c/d-mietenspiegel-broschuere-2025-data.pdf) |
 
-### Niedersachsen · 100 Gemeinden · fertig 35, verboten 9, gesperrt 1, offen 3, kein 12, unklar 38, ohne_datei 2
+### Niedersachsen · 100 Gemeinden · fertig 38, verboten 9, gesperrt 1, kein 12, unklar 38, offen 1, ohne_datei 1
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -115,7 +115,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Wolfenbüttel | 03158037 | 52.604 | qualifiziert | punkte | frei | 2027-12-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.wolfenbuettel.de/Stadtleben/Planen-Bauen-und-Wohnen/Mietspiegel/) |
 | Peine | 03157006 | 50.987 | qualifiziert | tabelle | frei | 2028-02-28 | fertig | [Quelle](https://www.peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende/Broschuere-Mietspiegel-2026-Fortschreibung_ohne_leere_Seite.pdf) |
 | Cuxhaven | 03352011 | 49.697 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hwg-cuxhaven.de/wp/wp-content/uploads/2026/02/Mietspiegel-Cuxhaven-u-Landkreis-Hochformat-ab-2026.pdf) |
-| Emden | 03402000 | 49.202 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf) |
+| Emden | 03402000 | 49.202 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf) |
 | Stade | 03359038 | 48.699 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Goslar | 03153017 | 47.454 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Melle | 03459024 | 46.396 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund.de/verein/osnabrueck/sites/default/files/downloads/mietpreisspiegel-melle-2026-2027.pdf) |
@@ -123,7 +123,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Lehrte | 03241011 | 44.255 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644660/file/Mietspiegel_Lehrte_2025.pdf) |
 | Seevetal | 03353031 | 44.091 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Gifhorn | 03151009 | 42.816 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Aurich | 03452001 | 42.612 | einfach | tabelle | frei |  | OFFEN | [Quelle](http://www.aurich.de/fileadmin/user_upload/pdf-files/Mietspiegel_2022_-_korrigierte_Fassung_vom_12.07.2023.pdf) |
+| Aurich | 03452001 | 42.612 | einfach | tabelle | frei |  | fertig | [Quelle](http://www.aurich.de/fileadmin/user_upload/pdf-files/Mietspiegel_2022_-_korrigierte_Fassung_vom_12.07.2023.pdf) |
 | Laatzen | 03241009 | 41.838 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/528890/file/Mietspiegel_Laatzen_2025.pdf) |
 | Buchholz in der Nordheide | 03353005 | 41.737 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.buchholz.de/buergerservice/dienstleistungen/mietspiegel-154-0.html?myMedium=1&selected_kommune=20101) |
 | Wunstorf | 03241021 | 41.211 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542202/file/Mietspiegel_Wunstorf_2025.pdf) |
@@ -159,7 +159,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Rinteln | 03257031 | 25.382 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Syke | 03251041 | 25.301 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Helmstedt | 03154028 | 25.048 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | ohne Datei: keine Wertedatei: Baujahr und Wohnfläche sind Stützpunkte ohne Klassengrenzen wie Aurich u | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
+| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
 | Varel | 03455026 | 24.635 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Haren (Ems) | 03454018 | 24.175 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Isernhagen | 03241008 | 24.074 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/541292/file/Mietspiegel_Isernhagen_2025.pdf) |

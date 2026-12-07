@@ -449,7 +449,11 @@ function ergebnisBauen(x) {
   }
   if (x.card) erg.marktpreisindikation = { spanne: { unten: x.card.mw.low, mitte: x.card.mw.med, oben: x.card.mw.high },
     angebotsabschlag_pct: x.card.abschlag ? x.card.abschlag.pct : null, marktwert_im_urteil: x.mwK ? x.mwK.mw : null, abschlag_grund: x.mwK ? x.mwK.mwGrund : null,
-    marktmiete_monat: x.card.mm ? x.card.mm.med : null };
+    marktmiete_monat: x.card.mm ? x.card.mm.med : null,
+    /* marktvergleich-1 · Marcel 07.12.2026: der Quick-Check kennt keinen Verkehrswert (keine Stufe 3), der Vergleich heißt deshalb
+       ausdrücklich „Durchschnitt der Gegend“, nie „Marktwert“. Wörtlich übernehmen. */
+    kaufpreis_zum_durchschnitt: (x.mwK && x.mwK.mw && K.QcHeuristik.vergleichAussage)
+      ? (K.QcHeuristik.vergleichAussage(kp, { durchschnitt: x.mwK.mw, durchschnitt_qm: zahl(a.wohnflaeche) > 0 ? Math.round(x.mwK.mw / zahl(a.wohnflaeche)) : null }) || {}).kurz || null : null };
   erg.so_sagen = soSagen(erg);
   return erg;
 }

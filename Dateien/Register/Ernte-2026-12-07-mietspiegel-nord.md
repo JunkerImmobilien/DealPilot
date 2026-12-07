@@ -18,7 +18,7 @@ für 15 bis 20 Minuten (HTTP 503/303, auch WebFetch). Höchstens eine Anfrage al
 | neues Kalibrier-Raster | 1 | Nordhorn 03456015 (qualifiziert 2026, Speicherverbot, Gruppe a, stand ohne Raster) |
 | `unklar` → `keiner` (Kreisaussage GAA) | 4 | Stade, Osterholz-Scharmbeck, Lilienthal, Rotenburg (Wümme) |
 | `unklar` → Art geklärt, keine Datei | 1 | Verden (Aller): Verbands-Mietspiegel 01.01.2024, Stadt bestätigt ihn nicht |
-| offen, Stützpunkte geliefert | 1 | Norden (Bauart Aurich/Emden), `Dateien/Register/Mietspiegel-Stuetzpunkte/03452019-norden-2025.json` |
+| neue Wertedatei, frei (Stützpunkte) | 1 | Norden 03452019, nach Marcels Regel für Emden/Aurich (beim Merge mit staging vorgefunden) |
 | bleibt `unklar`, Hinweis nachgezogen | 36 | NI 35 (GAA-Fund je Kreis im Hinweis), SH Pinneberg |
 | Bramsche | – | weiter nur 2019/2020, Stadt sammelt per Fragebogen für die Neuauflage |
 
@@ -30,7 +30,7 @@ Arbeitsliste vorher → nachher siehe Abschnitt Kennzahlen.
 |---|---|---|---|---|
 | Nordhorn | 03456015 | Raster (Speicherverbot Impressum PDF-S. 2), Standard Stadtgebiet Innenstadt | 6,63 (5,94–7,42) | keines im Dokument, 3 Tabellenzellen am Druckbild getroffen |
 | Nordenham | 03461007 | frei, Landkreis Wesermarsch Herausgeber, Tabelle Kommune × 6 Größen | 5,39 (5,16–5,66) | keines im Dokument, 4 Zellen/Grenzen getroffen |
-| Norden | 03452019 | offen, Stützpunkte Baujahr und Fläche (wie Aurich) | 1975 ist Stützjahr: 60 m² 7,05, 80 m² 6,40, linear 6,73 (nur gerechnet) | keines |
+| Norden | 03452019 | frei, Stützpunkte Baujahr und Fläche bilinear (wie Aurich), Wohnungen + haus_tabellen EFH/RH/DHH | 6,73 (5,53–7,93) | keines im Dokument, 12 Prüfbeispiele (Stützpunkte, Rechenwege, Grenzen) getroffen |
 | Stade, Osterholz-Scharmbeck, Lilienthal, Rotenburg (Wümme) | 03359038, 03356007, 03356005, 03357039 | keiner: GAA Otterndorf 2025, PDF-S. 42 „Für folgende Bereiche liegt ein Mietspiegel für Wohnungsmieten vor. … Landkreis Cuxhaven · Hansestadt Buxtehude“ | – | – |
 | Verden (Aller) | 03361012 | Verband (Haus- und Wohnungseigentümer Verden, Mieterverein Verden), 01.01.2024, nur notiert | – | – |
 | Ammerland, Cloppenburg, LK Oldenburg, Vechta (9 Orte) | | GAA Oldenburg-Cloppenburg nennt nur Delmenhorst, Oldenburg, Wesermarsch; keine Aufzählung „nur“, unklar | – | – |
@@ -69,7 +69,7 @@ Siehe Abschnitt in `wissen/2026-12-07.md` (Runde 9).
 ## Offen für Marcel
 
 1. Nordenham: Kreis-Mietspiegel (Herausgeber Landkreis, KdU-Fachdienst) als Mietspiegel nutzen? Gebaut, leicht zurückzunehmen.
-2. Norden: gleiche Entscheidung wie Aurich/Emden (Baujahr UND Fläche als Stützpunkte).
+2. Norden: nach Marcels Emden/Aurich-Regel gebaut (Stützpunkte linear, außen kein Wert). Norddeich (+13 % / +23 %) nicht abgebildet.
 3. Ist die Aufzählung eines Gutachterausschusses ohne „nur“ (Oldenburg-Cloppenburg, Aurich, Hameln-Hannover) als Kreisaussage
    „keiner“ zu werten? Dann würden rund 20 weitere NI-Orte „keiner“. Umgesetzt nur bei Otterndorf (ausdrückliche Liste
    „Für folgende Bereiche liegt ein Mietspiegel vor“).

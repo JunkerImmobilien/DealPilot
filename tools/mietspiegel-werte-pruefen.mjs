@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MS = path.join(WURZEL, 'marktbericht/backend/src/lib/mietspiegel');
 const ORDNER = path.join(MS, 'werte');
-const { mietspiegelWerteFuer } = await import(pathToFileURL(path.join(MS, 'werte.js')).href);
+const { mietspiegelWerteFuer, hausAnwenden } = await import(pathToFileURL(path.join(MS, 'werte.js')).href);
 const arg = (k) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : null; };
 const NUR = arg('nur'); const LEISE = process.argv.includes('--leise');
 
@@ -66,7 +66,11 @@ for (const f of liste) {
   }
   /* 3 · Zellen / Basis */
   if (w.form === 'tabelle') {
-    const T = w.tabelle || {}, A = T.achsen || {};
+    /* ms-emden-aurich-1207 · eigene Tabellen je Bauform (haus_tabellen) mit denselben Prüfungen wie die Haupttabelle */
+    for (const [tname, T] of [['tabelle', w.tabelle || {}]].concat(Object.entries(w.haus_tabellen || {}).map(([k, t]) => ['haus_tabellen.' + k, t || {}]))) {
+    const d = tname === 'tabelle' ? f : f + ' ' + tname;
+    const A = T.achsen || {};
+    if (tname !== 'tabelle' && !['efh', 'dhh', 'rh'].includes(tname.slice(14))) F(d, 'haus_tabellen nur für efh, dhh, rh');
     if (!Array.isArray(T.zellen) || !T.zellen.length) F(d, 'tabelle.zellen fehlt oder leer');
     if (!Array.isArray(A.baujahr) && !Array.isArray(A.wfl)) F(d, 'tabelle.achsen braucht baujahr und/oder wfl');
     for (const ax of ['baujahr', 'wfl']) (A[ax] || []).forEach((k, i) => {
@@ -79,7 +83,7 @@ for (const f of liste) {
       zellenZahl++;
       const wo = 'Zelle ' + i;
       for (const ax of ['baujahr', 'wfl']) if (z[ax] != null && (!Number.isInteger(z[ax]) || !A[ax] || z[ax] < 0 || z[ax] >= A[ax].length)) F(d, wo + ': ' + ax + '-Index ' + z[ax] + ' ungültig');
-      for (const ax of ['lage', 'ausstattung']) if (z[ax] != null) {
+      for (const ax of ['lage', 'ausstattung', 'vermieter']) if (z[ax] != null) {
         const L = A[ax] || [];
         const ok = typeof z[ax] === 'number' ? (z[ax] >= 0 && z[ax] < L.length) : L.some(e => e.schluessel === z[ax]);
         if (!ok) F(d, wo + ': ' + ax + ' „' + z[ax] + '“ steht nicht in der Achse');
@@ -90,7 +94,7 @@ for (const f of liste) {
       for (const k of vals) { if (!plausibel(z[k])) F(d, wo + ': ' + k + ' ' + z[k] + ' außerhalb 1,5–40 €/m²'); else if (grenzwertig(z[k])) warn.push(d + ': ' + wo + ': ' + k + ' ' + z[k] + ' €/m² außerhalb 3–30, am Dokument prüfen'); }
       if (isNum(z.unten) && isNum(z.mittel) && z.unten > z.mittel) F(d, wo + ': unten > mittel');
       if (isNum(z.mittel) && isNum(z.oben) && z.mittel > z.oben) F(d, wo + ': mittel > oben');
-      const key = [z.baujahr, z.wfl, z.lage, z.ausstattung].join('|');
+      const key = [z.baujahr, z.wfl, z.lage, z.ausstattung, z.vermieter].join('|');
       if (sieht.has(key)) F(d, wo + ': doppelte Zelle ' + key); sieht.add(key);
     });
     /* Vollständigkeit: jede Kombination der Achsen hat eine Zelle (leere Felder im Dokument → Hinweis) */
@@ -103,6 +107,8 @@ for (const f of liste) {
       if (!Array.isArray(z.wfl_klassen) && !isNum(z.wert)) F(d, 'zuschlaege[' + i + '].wert keine Zahl');
       if (!z.beleg) F(d, 'zuschlaege[' + i + '].beleg fehlt');
     });
+    if (T.bj_stuetzpunkte === true && !(A.baujahr || []).every(k => isNum(k.von) && k.von === k.bis)) F(d, 'bj_stuetzpunkte: jedes Baujahr braucht von = bis (Stützpunkt)');
+    }
   } else if (w.form === 'regression') {
     const R = w.regression || {};
     const B = R.basis || {};
@@ -247,6 +253,35 @@ for (const f of liste) {
   K('S6 Nachbarfeld fehlt, trotzdem ein Wert', W(T0(true, false), { baujahr: 2000, wfl: 50 }).mittel === null);
   K('S7 Stützpunkt mit Zuschlag nicht (Interpolation × Zuschlag)', W(T0(true, true), { baujahr: 1980, wfl: 50 }).mittel === 6.05);
   K('S8 ohne wfl_stuetzpunkte gilt die Klasse nicht mehr', W(T0(false, false), { baujahr: 1980, wfl: 50 }).mittel === 6);
+  /* B · ms-emden-aurich-1207 (Marcel 07.12.2026, Emden/Aurich): Baujahr als Stützpunkte (bj_stuetzpunkte), bilinear mit der
+     Fläche, Lücke zwischen zwei Tabellen (abschnitt), Vermieter-Achse mit Standard, Zuschlag je Vermieter und mit Bedingung
+     vermieter, Zuschlag immer, eigene Tabelle je Bauform (haus_tabellen). */
+  const T1 = (bjSt) => ({ ags: '00000000', form: 'tabelle', rundung: 2, tabelle: Object.assign(bjSt ? { bj_stuetzpunkte: true } : {}, { wfl_stuetzpunkte: true,
+    achsen: { baujahr: [{ von: 1930, bis: 1930, abschnitt: 'alt' }, { von: 1940, bis: 1940, abschnitt: 'alt' }, { von: 1960, bis: 1960, abschnitt: 'neu' }, { von: 1970, bis: 1970, abschnitt: 'neu' }],
+      wfl: [{ von: 40, bis: 40 }, { von: 60, bis: 60 }],
+      vermieter: [{ schluessel: 'genossenschaft' }, { schluessel: 'privat', standard: true }] },
+    zellen: [{ baujahr: 0, wfl: 0, mittel: 4 }, { baujahr: 0, wfl: 1, mittel: 3 }, { baujahr: 1, wfl: 0, mittel: 5 }, { baujahr: 1, wfl: 1, mittel: 4 },
+      { baujahr: 2, wfl: 0, vermieter: 'privat', mittel: 6 }, { baujahr: 2, wfl: 1, vermieter: 'privat', mittel: 5 }, { baujahr: 3, wfl: 0, vermieter: 'privat', mittel: 8 }, { baujahr: 3, wfl: 1, vermieter: 'privat', mittel: 7 },
+      { baujahr: 2, wfl: 0, vermieter: 'genossenschaft', mittel: 5 }, { baujahr: 2, wfl: 1, vermieter: 'genossenschaft', mittel: 4 }, { baujahr: 3, wfl: 0, vermieter: 'genossenschaft', mittel: 6 }],
+    zuschlaege: [{ merkmal: 'vermieter:privat', art: 'pct', wert: 10, bedingung: { baujahr_bis: 1949 } },
+      { merkmal: 'lage:gut', art: 'pct', wert: 20, bedingung: { vermieter: 'genossenschaft' } }, { merkmal: 'lage:gut', art: 'pct', wert: 50, bedingung: { vermieter: 'privat' } }]
+  }),
+  haus_tabellen: { efh: { wfl_stuetzpunkte: true, achsen: { wfl: [{ von: 80, bis: 80 }, { von: 100, bis: 100 }] }, zellen: [{ wfl: 0, mittel: 9 }, { wfl: 1, mittel: 7 }],
+    zuschlaege: [{ merkmal: 'freistehend', immer: true, art: 'pct', wert: 10 }] } } });
+  K('B1 Baujahr zwischen zwei Stützpunkten nicht linear', W(T1(true), { baujahr: 1965, wfl: 40 }).mittel === 7);
+  K('B2 bilinear (Baujahr und Fläche) nicht 6,5', W(T1(true), { baujahr: 1965, wfl: 50 }).mittel === 6.5);
+  K('B3 Baujahr-Stützpunkt nicht exakt', W(T1(true), { baujahr: 1960, wfl: 40 }).mittel === 6);
+  K('B4 über die Lücke zwischen zwei Tabellen interpoliert', W(T1(true), { baujahr: 1950, wfl: 40 }).mittel === null);
+  K('B5 unter dem ersten Baujahr extrapoliert', W(T1(true), { baujahr: 1925, wfl: 40 }).mittel === null);
+  K('B6 über dem letzten Baujahr extrapoliert', W(T1(true), { baujahr: 1975, wfl: 40 }).mittel === null);
+  K('B7 ohne bj_stuetzpunkte zwischen den Punkten ein Wert', W(T1(false), { baujahr: 1965, wfl: 40 }).mittel === null);
+  K('B8 fehlendes Eckfeld (Genossenschaft 1970/60) trotzdem ein Wert', W(T1(true), { baujahr: 1965, wfl: 50, vermieter: 'genossenschaft' }).mittel === null);
+  K('B9 Vermieter-Standard nicht angewandt bzw. Genossenschaft nicht gewählt', W(T1(true), { baujahr: 1960, wfl: 40 }).mittel === 6 && W(T1(true), { baujahr: 1960, wfl: 40, vermieter: 'genossenschaft' }).mittel === 5);
+  K('B10 Zuschlag vermieter:privat mit Baujahr-Bedingung nicht (4 × 1,1)', W(T1(true), { baujahr: 1930, wfl: 40 }).mittel === 4.4 && W(T1(true), { baujahr: 1930, wfl: 40, vermieter: 'genossenschaft' }).mittel === 4);
+  K('B11 Lage-Zuschlag mit Bedingung vermieter falsch', W(T1(true), { baujahr: 1960, wfl: 40, lage: 'gut' }).mittel === 9 && W(T1(true), { baujahr: 1960, wfl: 40, lage: 'gut', vermieter: 'genossenschaft' }).mittel === 6);
+  K('B12 eigene Haustabelle mit Zuschlag immer nicht (8 × 1,1)', W(T1(true), { objektart: 'EFH', wfl: 90 }).mittel === 8.8);
+  K('B13 Wohnung nimmt die Haustabelle', W(T1(true), { objektart: 'ETW', baujahr: 1960, wfl: 40 }).mittel === 6);
+  K('B14 Haustabelle: Hausregel nicht „gilt“ ohne Zuschlag', (() => { const h = hausAnwenden(T1(true), 'EFH', {}); return h && h.regel === 'gilt'; })());
   /* Struktur aller Dateien: höchstens ein Lage-Standard, Stützpunkte nur als von = bis */
   for (const f of liste) {
     let w; try { w = JSON.parse(fs.readFileSync(path.join(ORDNER, f), 'utf8')); } catch (e) { continue; }
