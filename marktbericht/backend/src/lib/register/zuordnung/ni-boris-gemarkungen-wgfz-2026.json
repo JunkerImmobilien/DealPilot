@@ -1,6 +1,6 @@
 {
  "_kopf": {
-  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "status": "Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren. gemarkung-1 (07.12.2026, Marcel „1 ja“): VERDRAHTET über Registersätze - Gemarkungsverzeichnis in vgf-gemarkung-2026.json (Gemarkungslisten je Klasse), WGFZ-Zonen über uk-wgfz-ni-zone-2026.json (Tabellen-ID der Zone aus BORIS-NI). Diese Datei selbst liest weiterhin kein Rechenweg; Prüfer tools/zuordnung-messen.mjs.",
   "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
   "land_code": "NI",
   "gaa_name": "Gutachterausschüsse für Grundstückswerte in Niedersachsen (BORIS-NI)",

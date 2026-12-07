@@ -1,6 +1,6 @@
 {
  "_kopf": {
-  "status": "NICHT VERDRAHTET. Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren.",
+  "status": "Datendatei, kein Registersatz: steht nicht in SAATDATEIEN, wird von keinem Rechenweg gelesen. Die Sperren im Register bleiben Sperren. gemarkung-1 (07.12.2026, Marcel „1 ja“): VERDRAHTET über Registersätze vgf-gemarkung-2026.json (Großstadtrandlage je Gemarkung, Rest-Satz nach Regel S. 4). Diese Datei selbst liest weiterhin kein Rechenweg.",
   "entscheidung_offen": "Gemarkung/Ortsteil bzw. Bodenrichtwertzone als Merkmal im Kern (Marcel). Bericht: Dateien/Register/Zuordnung-Gemarkung-2026-12-06.md",
   "land_code": "ST",
   "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
