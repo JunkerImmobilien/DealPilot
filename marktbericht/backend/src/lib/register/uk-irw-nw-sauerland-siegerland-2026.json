@@ -7805,6 +7805,8 @@
           "id": "geschosse",
           "name": "Anzahl der Geschosse",
           "eingabe": "geschosse",
+          "vollgeschosse_aus_nhk": false,
+          "vollgeschosse_aus_nhk_grund": "Merkmal „Anzahl der Geschosse“ mit 2, 3, 4, 5 und Norm 4 (LGDIR_2_0528200_2026.pdf S. 1) — gezählt werden alle Geschosse einschließlich Keller- bzw. Dachgeschoss, nicht Vollgeschosse. Die Ableitung (1 oder 2 Vollgeschosse) passt nicht. Keine Ableitung (Marcel 07.12.2026: nur wo die Zählweise passt).",
           "art": "kategorien",
           "norm": "4",
           "werte": {

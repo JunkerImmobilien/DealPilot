@@ -385,6 +385,85 @@ if (!NUR_DATEI) {
       fehler('Junges Gebäude (Herford): 17 J. ohne Angabe → kleine Modernisierungen mit Annahme, 30 J. → merkmal_fehlt, 0 Punkte angegeben → nicht modernisiert erwartet');
     else console.log('  ok Junges Gebäude (Herford): 17 J. ohne Angabe → „kleine Modernisierungen“ als Annahme · 30 J. → merkmal_fehlt · eingetragene 0 Punkte gelten');
   }
+  /* irw-vollgeschosse · Vollgeschosse eines Hauses aus der NHK-2010-Gebaeudeart (Marcel 07.12.2026):
+     nur wo der Registersatz `vollgeschosse_aus_nhk: true` mit Beleg fuehrt; eigene Angabe schlaegt die
+     Ableitung; Ausschuss mit anderer Zaehlweise (Siegen „Anzahl der Geschosse" 2–5) → keine Ableitung. */
+  {
+    const vf = (t) => { kaFaelle++; fehler('Vollgeschosse: ' + t); };
+    const vok = (t) => { kaFaelle++; console.log('  ok Vollgeschosse: ' + t); };
+    /* 1 · Abbildung NHK → Vollgeschosse */
+    const tab = { '1.01': 1, '1.02': 1, '1.03': 1, '1.11': 2, '1.12': 2, '1.13': 2, '2.21': 1, '2.23': 1, '2.31': 2, '3.33': 2, '3.01': 1 };
+    const falsch = Object.entries(tab).filter(([t, w]) => { const a = V.vollgeschosseAusNhk(t); return !a || a.wert !== w; });
+    const keinTyp = ['4.1', '5.1', '', null, '1.4', '1.1'].filter((t) => V.vollgeschosseAusNhk(t) != null);
+    if (falsch.length || keinTyp.length) vf('Abbildung NHK → Vollgeschosse falsch: ' + falsch.map((x) => x[0]).join(',') + ' / ohne Typ: ' + keinTyp.join(','));
+    else vok(`Abbildung NHK → Vollgeschosse an ${Object.keys(tab).length} Gebäudearten (x.0y/x.2y = 1, x.1y/x.3y = 2), kein Wert ohne Haus-Gebäudeart`);
+    /* 2 · objektAusRef: Haus mit NHK → nur Vorschlag; eigene Angabe → geschosse; Wohnung → nie */
+    const hausRef = { property_type: 'efh', property_subtype: 'rh', haustyp: 'rmh', nhk_typ: '3.11', living_area: 115, build_year: 1962, plot_area: 272 };
+    const o1 = V.objektAusRef(hausRef);
+    const o2 = V.objektAusRef({ ...hausRef, vollgeschosse: 1 });
+    const o3 = V.objektAusRef({ property_type: 'etw', nhk_typ: '1.11', geschosse_gesamt: 4 });
+    const o4 = V.objektAusRef({ ...hausRef, geschosse_gesamt: 3 });
+    if (o1.geschosse != null || !o1.vollgeschosse_nhk || o1.vollgeschosse_nhk.wert !== 2) vf('objektAusRef Haus 3.11 ohne Angabe: geschosse leer und Vorschlag 2 erwartet');
+    else if (o2.geschosse !== 1 || o2.vollgeschosse_nhk) vf('objektAusRef Haus mit vollgeschosse 1: geschosse 1 ohne Vorschlag erwartet');
+    else if (o3.vollgeschosse_nhk || o3.geschosse !== 4) vf('objektAusRef Wohnung: kein Vorschlag, geschosse = Etagen gesamt erwartet');
+    else if (o4.geschosse != null) vf('objektAusRef Haus: „Anzahl Etagen“ darf nicht als Vollgeschosse gelten');
+    else vok('objektAusRef: Haus 3.11 → Vorschlag 2 (nicht gesetzt) · eigene Angabe 1 gilt · Wohnung ohne Vorschlag · „Anzahl Etagen“ beim Haus nicht gelesen');
+    /* 3 · Register: Kennzeichen nur mit Beleg, nur Haus-Saetze mit Eingabe geschosse */
+    const flagSaetze = [];
+    for (const s of alleS) for (const m of ((s.formel || {}).merkmale || [])) {
+      if (m.vollgeschosse_aus_nhk === undefined) continue;
+      flagSaetze.push(s.gasl + ':' + m.vollgeschosse_aus_nhk);
+      if (m.eingabe !== 'geschosse' || s.zweig === 'etw') vf(`${s.gasl} ${s.zweig} ${m.id}: Kennzeichen nur an Haus-Merkmalen mit Eingabe geschosse`);
+      if (m.vollgeschosse_aus_nhk === true && !(m.vollgeschosse_aus_nhk_beleg || '').length) vf(`${s.gasl} ${m.id}: Ableitung ohne Beleg der Zählweise`);
+      if (m.vollgeschosse_aus_nhk === false && !(m.vollgeschosse_aus_nhk_grund || '').length) vf(`${s.gasl} ${m.id}: keine Ableitung ohne Grund`);
+    }
+    const ohneEntscheidung = alleS.filter((s) => s.formel && s.zweig !== 'etw' && (s.formel.merkmale || []).some((m) => m.eingabe === 'geschosse' && m.vollgeschosse_aus_nhk === undefined));
+    if (ohneEntscheidung.length) vf('Haus-Satz mit Merkmal Geschosse ohne Entscheidung zur Ableitung: ' + ohneEntscheidung.map((s) => s.gasl + '/' + s.zweig).join(', '));
+    else vok('Register: ' + flagSaetze.sort().join(' · ') + ' — jedes Haus-Merkmal „Geschosse“ mit Entscheidung und Beleg');
+    /* 4 · voller Weg Minden-Luebbecke: Beispiel S. 5 ohne Vollgeschosse, NHK 1.11 → 2 abgeleitet → Ergebnis wie im Dokument */
+    const mi = alleS.find((s) => s.gasl === '31700' && s.zweig === 'efh_zfh' && s.formel);
+    const lauf = (satz, objekt) => {
+      const ab = satz.anwendungsbeispiel;
+      const tm = Number(Object.keys(V.TEILMAERKTE).find((c) => V.TEILMAERKTE[c] === satz.zweig));
+      const irw = { verfuegbar: true, wert_qm: Number(ab.irw), gasl: satz.gasl, teilmarkt_code: tm, stichtag: '01.01.' + satz.jahrgang, roh: ab.norm_zone || {} };
+      return V.vergleichswertIrw({ irw, objekt, saetze: [satz] });
+    };
+    if (!mi) vf('Minden-Lübbecke efh_zfh fehlt');
+    else {
+      const ab = mi.anwendungsbeispiel;
+      const basis = { ...ab.objekt, wohnflaeche: ab.objekt.wohnflaeche ?? 120 };
+      delete basis.geschosse;
+      const rA = lauf(mi, { ...basis, vollgeschosse_nhk: V.vollgeschosseAusNhk('1.11') });
+      const zeile = rA.verfuegbar && rA.rechenweg.find((z) => /Vollgeschosse/.test(z.pos));
+      if (!rA.verfuegbar || Math.abs(rA.wert_qm_roh - Number(ab.ergebnis_eur_qm)) > (ab.toleranz_eur_qm ?? 1)) vf('Minden: Ableitung greift nicht — ' + (rA.hinweis || rA.wert_qm_roh));
+      else if (!zeile || zeile.stufe !== 'N' || !/abgeleitet/.test(zeile.detail) || (rA.abgeleitet || []).length !== 1 || !rA.hinweise.some((h) => /Gebäudetyp abgeleitet/.test(h))) vf('Minden: Kennzeichnung „aus dem Gebäudetyp abgeleitet, Stufe N“ fehlt in Rechenweg/Hinweisen');
+      else vok(`Minden-Lübbecke: Beispiel S. 5 ohne Vollgeschosse, NHK 1.11 → 2 abgeleitet → ${Math.round(rA.wert_qm_roh * 100) / 100} €/m² (Soll ${ab.ergebnis_eur_qm}), Zeile Stufe N`);
+      /* eigene Angabe schlaegt Ableitung */
+      const rB = lauf(mi, { ...basis, geschosse: 1, vollgeschosse_nhk: V.vollgeschosseAusNhk('1.11') });
+      const zB = rB.verfuegbar && rB.faktoren.find((x) => x.id === 'vollgeschosse');
+      if (!rB.verfuegbar || !zB || Math.abs(zB.uk - 1) > 1e-9 || (rB.abgeleitet || []).length) vf('Minden: eigene Angabe 1 muss die Ableitung 2 schlagen (UK 1,000, nichts abgeleitet)');
+      else vok('Minden-Lübbecke: eigene Angabe 1 Vollgeschoss schlägt die Ableitung 2 (UK 1,000, keine Stufe N)');
+      /* Gegenprobe: Kennzeichen entfernt → merkmal_fehlt */
+      const ohneFlag = JSON.parse(JSON.stringify(mi));
+      for (const m of ohneFlag.formel.merkmale) if (m.eingabe === 'geschosse') delete m.vollgeschosse_aus_nhk;
+      const rC = lauf(ohneFlag, { ...basis, vollgeschosse_nhk: V.vollgeschosseAusNhk('1.11') });
+      if (rC.verfuegbar || rC.grund !== 'merkmal_fehlt' || !(rC.fehlt || []).includes('vollgeschosse')) vf('Gegenprobe Minden ohne Kennzeichen: merkmal_fehlt (vollgeschosse) erwartet, war ' + (rC.grund || 'Wert'));
+      else vok('Gegenprobe: Minden ohne Kennzeichen → merkmal_fehlt (vollgeschosse), die Ableitung hängt am Registersatz');
+      const rD = lauf(mi, { ...basis });
+      if (rD.verfuegbar || rD.grund !== 'merkmal_fehlt') vf('Gegenprobe Minden ohne NHK-Typ: merkmal_fehlt erwartet');
+      else vok('Gegenprobe: Minden ohne Gebäudeart und ohne Angabe → merkmal_fehlt');
+    }
+    /* 5 · abweichende Zaehlweise: Siegen (Geschosse 2–5) und Moenchengladbach (Geschosse ohne Definition) → keine Ableitung */
+    for (const g of ['28200', '11700']) {
+      const s = alleS.find((x) => x.gasl === g && x.zweig === 'efh_zfh' && x.formel);
+      const m = s && s.formel.merkmale.find((x) => x.eingabe === 'geschosse');
+      if (!m) { vf(g + ': Merkmal Geschosse fehlt'); continue; }
+      const ctx = { annahmen: [], jahr: Number(s.jahrgang) };
+      const r = V.merkmalFaktor(m, { vollgeschosse_nhk: V.vollgeschosseAusNhk('1.11') }, null, s.formel.normobjekt, ctx);
+      if (r.ok || r.grund !== 'merkmal_fehlt' || ctx.annahmen.length) vf(`${s.gaa_name}: abweichende Zählweise, Ableitung darf nicht greifen (war ${r.ok ? 'Wert ' + r.uk : r.grund})`);
+      else vok(`${String(s.gaa_name).replace(/^Der Gutachterausschuss für Grundstückswerte /, '')}: „${m.name}“ (Zählweise passt nicht oder ist nicht belegt) → keine Ableitung, merkmal_fehlt`);
+    }
+  }
 }
 
 /* ── optional: Deckung gegen das Shape ── */

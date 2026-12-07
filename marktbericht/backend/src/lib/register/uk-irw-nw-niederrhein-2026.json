@@ -213,6 +213,8 @@
           "id": "geschosse",
           "name": "Anzahl der Geschosse",
           "eingabe": "geschosse",
+          "vollgeschosse_aus_nhk": false,
+          "vollgeschosse_aus_nhk_grund": "Merkmal heißt „Anzahl der Geschosse“ (GMB 2026 S. 121–124, Wertebereich 1 bis 2, Norm 2) ohne Definition; das Modell des Ausschusses führt an anderer Stelle „Anzahl der Vollgeschosse“. Ob ein ausgebautes Dachgeschoss als Geschoss zählt (EG + DG = 2?), sagt das Dokument nicht. Keine Ableitung, die Angabe bleibt beim Kunden (Marcel 07.12.2026: nur wo die Zählweise passt).",
           "art": "klassen",
           "norm_feld": "ANZG",
           "norm": "2",

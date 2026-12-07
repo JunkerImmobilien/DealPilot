@@ -2780,7 +2780,9 @@ export const CrossCheckService = {
       if (_vwIrw && _vwIrw.verfuegbar) {
         const _vt = 'Vergleichswert nach § 24 ImmoWertV aus dem Immobilienrichtwert (' + (_vwIrw.quelle && _vwIrw.quelle.ausschuss || 'Gutachterausschuss')
           + '): ' + Number(_vwIrw.vergleichswert_eur).toLocaleString('de-DE') + ' € (' + Number(_vwIrw.wert_qm).toLocaleString('de-DE')
-          + ' €/m²), umgerechnet mit den Koeffizienten des Ausschusses, Stufe A.';
+          + ' €/m²), umgerechnet mit den Koeffizienten des Ausschusses, Stufe A.'
+          /* irw-vollgeschosse · ein abgeleitetes Merkmal (Stufe N) wird im Satz genannt */
+          + ((_vwIrw.abgeleitet || []).length ? ' Vollgeschosse aus dem Gebäudetyp abgeleitet (DealPilot-Ableitung, Stufe N), eigene Angabe genauer.' : '');
         out.notes.push(_vt);
       } else if (_vwIrw && !_vwIrw.verfuegbar) {
         /* Der Richtwert liegt vor, rechnet aber nicht: Grund und Weg (alte Abweichungsnotiz
