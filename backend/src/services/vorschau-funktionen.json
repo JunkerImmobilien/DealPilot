@@ -185,7 +185,7 @@
       "schluessel": "ki_eigener_schluessel",
       "bezeichnung": "Eigener KI-Schlüssel (Einstellungen › KI-Anbieter)",
       "seit": "v6220",
-      "beschreibung": "Einstellungen › KI-Anbieter: eigenen OpenAI-Schlüssel eintragen, Verbindung testen, entfernen (js/ki-schluessel.js, routes/kiSchluessel.js, services/kiSchluessel.js, Migration 147). Ein gespeicherter Schlüssel hat Vorrang vor unserem, der Verbrauch läuft als eigener_schluessel ohne Monatsdeckel, fällt er aus, kommt eine klare Meldung und KEIN Rückfall auf unseren Schlüssel. Marcel 06.12.2026: erst bauen, Pläne und Preise entscheidet er später. Bericht Dateien/Konzepte/KI-eigener-Schluessel-2026-12-06.md.",
+      "beschreibung": "Einstellungen › KI-Anbieter: eigenen OpenAI-Schlüssel eintragen, Verbindung testen, entfernen (js/ki-schluessel.js, routes/kiSchluessel.js, services/kiSchluessel.js, Migration 147). Ein gespeicherter Schlüssel hat Vorrang vor unserem, der Verbrauch läuft als eigener_schluessel ohne Monatsdeckel, fällt er aus, kommt eine klare Meldung und KEIN Rückfall auf unseren Schlüssel. Marcel 06.12.2026: erst bauen, Pläne und Preise entscheidet er später. Bericht Dateien/Konzepte/KI-eigener-Schluessel-2026-12-06.md. v6380 ki-frei-1 (Marcel 07.12.2026: „KI-Schlüssel erstmal für alle Pakete“): fuer alle angemeldeten Konten freigegeben ueber Migration 151 (vorschau_freigaben.fuer_alle), gleich welches Paket, zuruecknehmbar im Admin › Vorschau. Kein Plan-Merkmal, kein Preis. Die Sperren im Code bleiben, bis sie in einer spaeteren Version fallen.",
       "frei_fuer": [
         "admin",
         "vorschau"
