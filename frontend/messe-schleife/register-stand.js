@@ -1,9 +1,9 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-06T14:32:20.565Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T06:39:28.676Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
- "stand": "2026-12-06",
- "erzeugt": "2026-12-06T14:32:20.565Z",
- "register_commit": "41b1c68be",
+ "stand": "2026-12-07",
+ "erzeugt": "2026-12-07T06:39:28.676Z",
+ "register_commit": "174ec2dfb",
  "register_lokal_geaendert": true,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
  "dateien": 168,

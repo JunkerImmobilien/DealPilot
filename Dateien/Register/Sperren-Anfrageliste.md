@@ -1,6 +1,6 @@
 # Sperren — Anfrageliste an die Gutachterausschüsse
 
-Stand 2026-12-06 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
+Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den aktiven Registerdateien und `ausschuss_kontakte.json` (Stand 2026-11-20).
 
 ## Zusammenfassung
 
@@ -17,8 +17,8 @@ Stand 2026-12-06 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 
 | Grund | Sperren |
 |---|---:|
-| kostenpflichtig | 3663 |
-| auf Anfrage | 3316 |
+| kostenpflichtig | 3666 |
+| auf Anfrage | 3313 |
 | nicht abgeleitet | 2521 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
@@ -169,7 +169,7 @@ Stand 2026-12-06 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Gemeinsamer Gutachterausschuss Horb a. N. | 15 | Vergleichsfaktor (§ 20) 9, UK Grundstücksgröße 3, UK WGFZ 3 | auf Anfrage 9, nicht abgeleitet 6 |  | 2026 | gutachterausschuss@horb.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08237040-FachinformationenBRW_2025.pdf) |
 | Gemeinsamer Gutachterausschuss Weil der Stadt – Aidlingen – Grafenau | 15 | Vergleichsfaktor (§ 20) 9, UK Grundstücksgröße 3, UK WGFZ 3 | auf Anfrage 9, nicht veröffentlicht 3, nicht abgeleitet 3 |  | 2026 | gutachterausschuss@weil-der-stadt.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08115050-WeilderStadtAidlingenGrafenau_2025.pdf) |
 | Gutachterausschuss für die Ermittlung von Grundstückswerten in Esslingen am Neckar | 13 | Liegenschaftszinssatz 5, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 3, UK Grundstücksgröße 1, UK WGFZ 1 | kostenpflichtig 9, auf Anfrage 3, nicht abgeleitet 1 | im Dokument nicht beziffert | 2026 | gutachterausschuss@esslingen.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08116019-Esslingen_2025.pdf) |
-| Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim | 13 | Liegenschaftszinssatz 5, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 3, UK Grundstücksgröße 1, UK WGFZ 1 | kostenpflichtig 8, auf Anfrage 3, nicht abgeleitet 2 | Grundstücksmarktbericht als PDF-Datei 40 Euro, Druckversion 50 Euro (Örtliche Fachinformation 2025, 2. Ausgabe, S. 5) | 2026 | gutachterausschuss@mannheim.de | [Quelle](https://www.service-bw.de/zufi/leistungen/6015515) |
+| Gutachterausschuss für die Ermittlung von Grundstückswerten in Mannheim | 13 | Liegenschaftszinssatz 5, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 3, UK Grundstücksgröße 1, UK WGFZ 1 | kostenpflichtig 11, nicht abgeleitet 2 | Grundstücksmarktbericht als PDF 40 Euro, Druck 50 Euro | 2026 | gutachterausschuss@mannheim.de | [Quelle](https://www.service-bw.de/zufi/leistungen/6015515) |
 | Gemeinsamer Gutachterausschuss im südlichen Landkreis Karlsruhe (Geschäftsstelle Ettlingen) | 12 | Sachwertfaktor 12 | auf Anfrage 6, nicht abgeleitet 6 |  | 2025 | gutachterausschuss@ettlingen.de | [Quelle](https://www.gutachterausschuesse-bw.de/borisfachdaten/lgd/2025/08215017-Erlaeuterungen_2025.pdf) |
 | Gutachterausschuss bei der Stadt Leonberg | 11 | Liegenschaftszinssatz 5, Vergleichsfaktor (§ 20) 3, UK Grundstücksgröße 1, UK WGFZ 1, Sachwertfaktor 1 | auf Anfrage (kostenfrei) 6, auf Anfrage 3, nicht veröffentlicht 2 | kostenfrei, aber nur auf Anfrage bei der Geschäftsstelle — nicht veröffentlicht | 2026 | gutachterausschuss@leonberg.de | [Quelle](https://www.leonberg.de/B%C3%BCrger-Stadt/Politik-und-Rathaus/Serviceportal-Leonberg/B%C3%BCrgerservice/F%C3%BCr-die-Wertermittlung-erforderlichen-Daten.php?ModID=10&FID=2691.10.1&randbox=aus) |
 | Gutachterausschuss für die Ermittlung von Grundstückswerten in Freiburg i. Br. | 11 | Liegenschaftszinssatz 5, Vergleichsfaktor (§ 20) 3, Sachwertfaktor 3 | kostenpflichtig 8, auf Anfrage 3 | Immobilienmarktbericht digital (PDF) 40 Euro zzgl. 19 % USt = 47,60 Euro, Kreditkarte, Zustellung per E-Mail; gedruckt 40 Euro zzgl. 2,50 Euro Versand und 7 % … | 2026 | gutachterausschuss@freiburg.de | [Quelle](https://www.service-bw.de/onlineantraege/onlineantrag?prozessKey=m40169.universalbestellprozess_freiburg&regionIds=1977&regionName=Freiburg%20im%20Breisgau&ags=08311000&leistungId=6004357&processIntegrationName=freiburg) |
