@@ -95,7 +95,9 @@
   var CSS = ''
     + '#dpdx .dpx-ex{grid-template-columns:280px 1fr}'
     + '#dpdx .dpx-baum{max-height:62vh}'
-    + '#dpdx .dpx-baum button.dpdx-ob{font-weight:600;margin-top:2px}'
+    + '#dpdx .dpx-baum button.dpdx-ob{font-weight:600;margin-top:2px;align-items:flex-start}'
+    /* gemessen 07.12.2026 bei 1280 px: „2026-001 Musterall…“ - die Anschrift brach ab. Objektzeilen umbrechen statt kürzen */
+    + '#dpdx .dpx-baum button.dpdx-ob span{white-space:normal;line-height:1.3}#dpdx .dpx-baum button.dpdx-ob .dpdx-nr{display:block}'
     + '#dpdx .dpx-baum button.dpdx-ob i{font-style:normal;width:12px;flex:0 0 12px;color:#9A917B;font-size:11px;text-align:center}'
     + '#dpdx .dpx-baum button.leer span{color:#8A8271}'
     + '.dpdx-st{flex:0 0 auto;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 5px;background:#F2E7C6;color:#6B5A26}'
@@ -516,11 +518,11 @@
     /* nur EIN Explorer im Dokument: der vorige Platz wird geleert (gleiche IDs) */
     if (_host && _host !== host) { try { _host.innerHTML = ''; } catch (e) {} }
     _host = host; _opt = opt || {};
-    if (_opt.objekt) { _k = _opt.objekt; _p = ''; _auf[_k] = true; }
+    if (_opt.objekt) { _k = _opt.objekt; _p = ''; _auf = {}; _auf[_k] = true; }   /* nur das vorgewählte Objekt aufgeklappt */
     css(); anbinden(_host);
     _laden = true; _meldung = _arbeit ? _meldung : ''; zeichnen();
     return laden().then(zeichnen);
   }
 
-  window.DpDokExplorer = { VERSION: 'v6470', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
+  window.DpDokExplorer = { VERSION: 'v6470a', einbauen: einbauen, modell: modell, waehle: function (k, p) { _auf[k] = true; waehle(k, p); } };
 })();
