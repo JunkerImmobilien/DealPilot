@@ -315,6 +315,8 @@ export const ReportOrchestrator = {
       wert_stufe: input.wert_stufe ? Number(input.wert_stufe) : 1,
       /* WNHK-3 · Sachwertfelder aus dem Formular */
       nhk_typ: input.nhk_typ || null,
+      /* irw-vollgeschosse · eigene Angabe der Vollgeschosse eines Hauses (schlaegt die Ableitung aus nhk_typ) */
+      vollgeschosse: Number(input.vollgeschosse) >= 1 ? Number(input.vollgeschosse) : null,
       keller_dg: input.keller_dg || null,
       standardstufe: input.standardstufe ? Number(input.standardstufe) : null,
       /* v1055-WFELD-2 · Grundrissart und Modernisierungspunkte. Die

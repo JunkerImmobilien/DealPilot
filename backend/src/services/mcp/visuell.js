@@ -303,6 +303,8 @@ function stufenTabelle(d, imBestand, investor) {
     potenzial: nv ? { neuvermietung_wert: Number(nv.wert), barwert_mehrmiete: Number.isFinite(Number(nv.barwert_eur)) ? Number(nv.barwert_eur) : null,
       annahmen: nv.annahmen ? String(nv.annahmen).replace(/[–—]/g, ',').slice(0, 400) : null } : null,
     kennzeichnung: pzz && pzz.kennzeichnung ? String(pzz.kennzeichnung).slice(0, 500) : null,
+    /* v6450 · Marcel 07.12.2026: „DealPilot soll auch sagen, wenn er die Miete mit dem Potenzial als Investor hochrechnet“ */
+    hochrechnung: (st.mieterhoehung || st.zielbild) ? require('./strategie').hochrechnungMiete(d) : null,
     zielerreichung_hinweis: 'Die Prozentzahl der Zielerreichung (Ankauf, heute, Ziel) rechnet DealPilot in der Pilot-Analyse, sie ist nicht am Objekt gespeichert.' };
 }
 /** v6050c · Exit und Potenzial aus der GESPEICHERTEN Pilot-Analyse (exit_strategien, potenzial_text), mit Stand */
@@ -404,7 +406,8 @@ async function objekt_steckbrief(ctx, a) {
   if (gb && imBestand && !gb.empfehlung) gb.empfehlung = { text: 'Halten und optimieren', zusatz: null, quelle: 'Bestand' };
   if (gb && imBestand) gb.hebel = sb.hebel || einordnung().bestandHebel(d, k && k.R ? k.R : null);
   if (gb && imBestand) gb.bestand = { ist_miete_monat: nkm, soll_miete_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
-    zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null, soll_ist: sollIst };
+    zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null, soll_ist: sollIst,
+    hochrechnung: pz && (pz.mieterhoehung || pz.zielbild) ? require('./strategie').hochrechnungMiete(d) : null };   /* v6450 */
   return {
     ok: true, art: 'steckbrief', id: z.id,
     gesamtbewertung: gb,
@@ -423,7 +426,8 @@ async function objekt_steckbrief(ctx, a) {
       vergleichsmiete_quelle: vgl && vgl.eur_qm != null ? 'Ortsübliche Vergleichsmiete (§ 558 BGB), ' + (vgl.stufe_text || 'Werkzeug mietspiegel') : null,
       soll_monat: pz && pz.mieterhoehung ? pz.mieterhoehung.kaltmiete_monat : null, soll_ab: pz && pz.mieterhoehung ? pz.mieterhoehung.jahr : null,
       zielbild_monat: pz && pz.zielbild ? pz.zielbild.kaltmiete_monat : null,
-      potenzial_stand: d._potenzial && d._potenzial.zusammenfassung ? d._potenzial.zusammenfassung.stand || null : null },
+      potenzial_stand: d._potenzial && d._potenzial.zusammenfassung ? d._potenzial.zusammenfassung.stand || null : null,
+      hochrechnung: pz && (pz.mieterhoehung || pz.zielbild) ? require('./strategie').hochrechnungMiete(d) : null },   /* v6450 · Soll und Zielbild sind Hochrechnung als Investor */
     kennzahlen: {
       bruttorendite_pct: wahl(gesp('_kpis_bmy'), K.bruttorendite), nettorendite_pct: wahl(gesp('_kpis_nmy'), K.nettorendite),
       cashflow_vor_steuer_jahr: wahl(gesp('_kpis_cf_vs'), K.cashflow_vor_steuer_monat != null ? K.cashflow_vor_steuer_monat * 12 : null),
@@ -682,6 +686,9 @@ OF.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = OF.UI_URI; });
 /* v6430 · hilfe_suchen mit Ansicht ui://dealpilot/hilfe-v6430.html (services/mcp/hilfe.js) */
 const HI = require('./hilfe');
 HI.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = HI.UI_URI; });
+/* v6450 · Marktzinsen, Zielbild und Steuer je Objekt (services/mcp/strategie.js), eigene Ansicht ui://dealpilot/strategie-v6450.html */
+const SG = require('./strategie');
+SG.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = SG.UI_URI; });
 /* v6460 · Mietpotenzial je Einheit und im Portfolio mit Ansicht ui://dealpilot/mietpotenzial-v6460.html (services/mcp/mietpotenzial.js) */
 const MP = require('./mietpotenzial');
 MP.WERKZEUGE_MIT_ANSICHT.forEach((n) => { ANSICHT_FUER[n] = MP.UI_URI; });
@@ -721,11 +728,12 @@ RESSOURCEN.push(EG.RESSOURCE);   /* v6240 · geführte Eingabe, Mietleiter, Immo
 RESSOURCEN.push(ER.RESSOURCE);   /* v6370 · Start und Einrichtung */
 RESSOURCEN.push(OF.RESSOURCE);   /* v6410 · Verkauf, Termine, Versicherungen, Energie */
 RESSOURCEN.push(HI.RESSOURCE);   /* v6430 · Hilfe */
+RESSOURCEN.push(SG.RESSOURCE);   /* v6450 · Marktzinsen, Zielbild, Steuer */
 RESSOURCEN.push(MP.RESSOURCE);   /* v6460 · Mietpotenzial */
 function ressourceLesen(uri, basis) {
-  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== MP.UI_URI) return null;
+  if (uri !== UI_URI && uri !== HOCH_URI && uri !== QC.UI_URI && uri !== PIPE.UI_URI && uri !== MB.UI_URI && uri !== JAHR.JA_URI && uri !== EG.UI_URI && uri !== ER.UI_URI && uri !== OF.UI_URI && uri !== HI.UI_URI && uri !== SG.UI_URI && uri !== MP.UI_URI) return null;
   const o = herkunft(basis);
-  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : uiHtml())))))))),
+  return { contents: [{ uri: uri, mimeType: UI_MIME, text: uri === QC.UI_URI ? QC.uiHtml() : (uri === PIPE.UI_URI ? PIPE.uiHtml() : (uri === MB.UI_URI ? MB.uiHtml() : (uri === JAHR.JA_URI ? JAHR.uiHtml() : (uri === EG.UI_URI ? EG.uiHtml() : (uri === ER.UI_URI ? ER.uiHtml() : (uri === OF.UI_URI ? OF.uiHtml() : (uri === HI.UI_URI ? HI.uiHtml() : (uri === SG.UI_URI ? SG.uiHtml() : (uri === MP.UI_URI ? MP.uiHtml() : uiHtml()))))))))),
     _meta: { ui: { prefersBorder: true, csp: { connectDomains: o ? [o] : [], resourceDomains: [] } } } }] };
 }
 
@@ -800,6 +808,7 @@ function _steuerMd(s) {
 }
 function markdown(e) {
   if (MP.art(e)) return MP.markdown(e);   /* v6460 */
+  if (SG.art(e)) return SG.markdown(e);   /* v6450 */
   if (HI.art(e)) return HI.markdown(e);   /* v6430 */
   if (OF.art(e)) return OF.markdown(e);   /* v6410 */
   if (ER.art(e)) return ER.markdown(e);   /* v6370 · Start und Einrichtung, auch die Rückfrage des Tors */
@@ -818,6 +827,7 @@ function markdown(e) {
         ['Soll-Miete', e.miete.soll_monat != null ? eur(e.miete.soll_monat) + ' im Monat' + (e.miete.soll_ab ? ' ab ' + e.miete.soll_ab : '') + (e.miete.potenzial_stand ? ' (gespeicherter Stand vom ' + datumDe(e.miete.potenzial_stand) + ')' : '') : 'nicht hinterlegt'],   /* v6100 · E4 Text */
         ['Zulässige Miete heute', e.zulaessige_miete && e.zulaessige_miete.eur_monat != null ? eur(e.zulaessige_miete.eur_monat) + ' im Monat (' + z2(e.zulaessige_miete.eur_qm) + ' €/m²)' : 'mit mietspiegel bzw. miettabelle ermitteln'],
         ['Zielbild-Miete', e.miete.zielbild_monat != null ? eur(e.miete.zielbild_monat) + ' im Monat' : 'nicht hinterlegt'],
+        ...(e.miete.hochrechnung ? [['Hinweis zu Soll und Zielbild', e.miete.hochrechnung]] : []),   /* v6450 */
         ['Ortsübliche Vergleichsmiete', e.miete.vergleichsmiete_je_m2 != null ? z2(e.miete.vergleichsmiete_je_m2) + ' €/m² (' + e.miete.vergleichsmiete_quelle + ')' : 'nicht ermittelt'],
         ['Angebotsmiete (Markt)', e.miete.angebotsmiete_je_m2 != null ? z2(e.miete.angebotsmiete_je_m2) + ' €/m²' : 'nicht hinterlegt']]) + '\n\n'
       + _tab(['Kennzahl', 'Wert'], [['Bruttorendite', w(kz.bruttorendite_pct, pct)], ['Nettorendite', w(kz.nettorendite_pct, pct)],

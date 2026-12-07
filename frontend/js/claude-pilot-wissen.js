@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 126,
- "eintraege": 84,
+ "werkzeuge": 129,
+ "eintraege": 87,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1457,6 +1457,66 @@ window.DpClaudePilotWissen = {
     "objekt_energie"
    ],
    "worte": "energie energieausweis energieklasse heizung geg gmodg gebaeudemodernisierungsgesetz daemmung pflicht"
+  },
+  {
+   "id": "marktzinsen",
+   "rubriken": [
+    "lesen",
+    "ansichten"
+   ],
+   "frage": "Kennt Claude die aktuellen Bauzinsen?",
+   "antwort": "Ja, aus DealPilot selbst. Claude zeigt die Bauzinsen je Zinsbindung und Beleihung mit Stand und Verlauf. Für ein Objekt vergleicht Claude den Zins am Objekt mit dem heutigen Marktzins und rechnet die Anschlussfinanzierung, ohne etwas zu speichern. Weitere Zinsen aus dem Netz nennt Claude nur zum Vergleich.",
+   "sagen": "Wie hoch sind die Bauzinsen heute und was heißt das für die Anschlussfinanzierung von Objekt 2026-001?",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "marktzinsen"
+   ],
+   "worte": "bauzins bauzinsen zins zinsen marktzins zinsniveau anschlussfinanzierung forward umschulden zinsbindung kredit"
+  },
+  {
+   "id": "objekt_zielbild",
+   "rubriken": [
+    "lesen",
+    "ansichten"
+   ],
+   "frage": "Zeigt Claude Ist, Soll und Zielbild meines Objekts?",
+   "antwort": "Ja. Claude zeigt je Objekt die Miete heute, nach der Mieterhöhung und im Zielbild, dazu Rendite, DSCR und Wert je Stufe und die Hebel Miete, Anschlussfinanzierung und Kosten. Im Bestand heißt es halten und optimieren, ohne Kaufempfehlung. Rechnet DealPilot eine Miete als Investor hoch, sagt Claude das dazu.",
+   "sagen": "Zeig mir Ist, Soll und Zielbild von Objekt 2026-001.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "objekt_zielbild"
+   ],
+   "worte": "zielbild strategie soll ist potenzial optimieren halten hebel mietpotenzial ziel"
+  },
+  {
+   "id": "objekt_steuer",
+   "rubriken": [
+    "steuer",
+    "ansichten"
+   ],
+   "frage": "Zeigt Claude die Anlage V meines Objekts?",
+   "antwort": "Ja. Claude zeigt die Anlage V eines Jahres von den Einnahmen bis zum Ergebnis, die Steuerwirkung, den Verlauf über alle Jahre, die AfA, ob das Objekt privat oder in einer Gesellschaft gehalten wird und die Frist der 15-Prozent-Grenze. Allgemeine Information, keine Steuerberatung.",
+   "sagen": "Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "objekt_steuer"
+   ],
+   "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze"
   },
   {
    "id": "verbinden_wie",

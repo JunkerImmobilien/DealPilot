@@ -10,7 +10,8 @@
    H  keine Mieternamen   I  Kundentexte   J  Ansicht (headless im vm)   K  Gegenproben
    L  Browser (Chrome headless, eigenes Profil, CSP wie _meta.ui.csp): hell und dunkel bei 720 und 390 px, kein Überlauf, Logo, Übernehmen
       nur mit Rückfrage und „Ja, vormerken“ (Host antwortet wie das Tor), Sortierung und Filter im Portfolio
-   Aufruf: node tools/mcp-mietpotenzial-pruefen.mjs [--ohne-browser] [--bilder=Dateien/MCP/ansichten-v6460]     RC=0 sauber
+   M  --live NUR Staging (tools/mcp-mietpotenzial-pruefen.live.cjs im Container): Demokonto, MFH 2026-039, Schreibtest mit Zurücksetzen
+   Aufruf: node tools/mcp-mietpotenzial-pruefen.mjs [--ohne-browser] [--live] [--bilder=Dateien/MCP/ansichten-v6460]     RC=0 sauber
    ═══════════════════════════════════════════════════════════════════════ */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -379,6 +380,18 @@ ok(MP.farbe({ status: 'vermietet', art: 'wohnen', ist_monat: 1000, potenzial_mon
   const vorher = SCHREIB.length;
   const direkt = await M.mieterhoehung_eintragen(ctx(), { id: DORF, auf: 720, bestaetigt: true });
   ok(direkt.ok === true && SCHREIB.length === vorher + 1, 'Gegenprobe: das Werkzeug selbst schreibt mit bestaetigt:true, geschützt wird es allein vom Tor in aufrufen() (G oben)');
+}
+
+/* ── M · --live NUR Staging, im Container (tools/mcp-mietpotenzial-pruefen.live.cjs per stdin), Demokonto videoreihe, Objekt 2026-039 ── */
+if (process.argv.includes('--live')) {
+  const { spawnSync } = await import('node:child_process');
+  console.log('M  Staging: Demokonto, MFH 2026-039, Liste, Ansicht, Objekt, Portfolio, Schreibtest mit Rückfrage und Zurücksetzen');
+  const code = fs.readFileSync(path.join(WURZEL, 'tools', 'mcp-mietpotenzial-pruefen.live.cjs'), 'utf8');
+  const lauf = spawnSync('ssh', ['root@116.203.214.11', 'docker exec -i -w /app dealpilot-backend node -'], { input: code, encoding: 'utf8', timeout: 900000 });
+  const zeilen = String(lauf.stdout || '').split('\n').filter((l) => /^(OK|ROT|INFO) /.test(l));
+  if (!zeilen.length) ok(false, 'kein Ergebnis aus dem Container: ' + String(lauf.stderr || lauf.stdout).trim().slice(0, 400));
+  for (const l of zeilen) { if (l.startsWith('INFO ')) { console.log('  ..  ' + l.slice(5)); continue; } ok(l.startsWith('OK '), l.slice(l.indexOf(' ') + 1)); }
+  if (!/^ENDE/m.test(String(lauf.stdout || ''))) ok(false, 'Live-Lauf nicht bis zum Ende: ' + String(lauf.stderr || '').trim().slice(0, 400));
 }
 
 console.log(fehler ? '\nROT: ' + fehler + ' von ' + n + ' Punkten' : '\nsauber (RC=0), ' + n + ' Punkte');

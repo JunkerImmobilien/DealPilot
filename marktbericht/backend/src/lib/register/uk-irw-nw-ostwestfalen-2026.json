@@ -1797,6 +1797,8 @@
           "id": "vollgeschosse",
           "name": "Anzahl der Vollgeschosse",
           "eingabe": "geschosse",
+          "vollgeschosse_aus_nhk": true,
+          "vollgeschosse_aus_nhk_beleg": "Merkmal „Anzahl der Vollgeschosse“ (GMB 2026 S. 55, Klassen 1 und 2; Datenbeschreibung S. 51 führt „Dachgeschossausbauanteil“ als eigenes Merkmal neben „Anzahl Vollgeschosse“). Modellbeschreibung im GMB: „Geschosse mit Dachschrägen sind als volle Geschosse zu bewerten, wenn sie bauordnungsrechtlich ein Vollgeschoss darstellen“ — also Vollgeschosse nach BauO NRW, das übliche ausgebaute Dachgeschoss zählt nicht. Passt zur Ableitung aus der NHK-Gebäudeart (x.0y/x.2y = 1, x.1y/x.3y = 2), Marcel 07.12.2026.",
           "art": "kategorien",
           "norm_feld": "ANZG",
           "norm": "1",
