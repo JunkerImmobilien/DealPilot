@@ -54,7 +54,24 @@ let rot = 0, gruen = 0;
 const ok = (b, t) => { if (b) { gruen++; console.log('  ok  ' + t); } else { rot++; console.log('  ROT ' + t); } return b; };
 const kopf = (t) => console.log('\n' + t);
 
-const SPEC = JSON.parse(lies('Dateien/Architektur/vivi/vivi-openapi-v1.json'));
+/* pruefer-rot-1207 · Die Spezifikation liegt NICHT im Repo (untracked im Hauptverzeichnis, aus dem ViVi-Konto). In jedem
+   Worktree brach der Prüfer deshalb mit ENOENT ab und galt als „rot“ (wissen 30.11., Funktionstest 05.12., v6530),
+   der Code war richtig: mit der Datei 430 Punkte grün. Jetzt: erst der eigene Baum, dann das Hauptverzeichnis des
+   Repos (git --git-common-dir), sonst eine klare Meldung statt eines Stacktraces. */
+const SPEC_REL = 'Dateien/Architektur/vivi/vivi-openapi-v1.json';
+function specPfad() {
+  if (fs.existsSync(P(SPEC_REL))) return P(SPEC_REL);
+  try {
+    const gemeinsam = require('node:child_process').execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: WURZEL, encoding: 'utf8' }).trim();
+    const haupt = path.join(path.resolve(WURZEL, gemeinsam), '..', SPEC_REL);
+    if (fs.existsSync(haupt)) return haupt;
+  } catch (e) { /* kein git */ }
+  return null;
+}
+const SPEC_DATEI = specPfad();
+if (!SPEC_DATEI) { console.log('ROT ViVi-Spezifikation ' + SPEC_REL + ' fehlt (weder hier noch im Hauptverzeichnis des Repos). Sie liegt nicht im Repo, aus dem ViVi-Konto holen.'); process.exit(1); }
+if (SPEC_DATEI !== P(SPEC_REL)) console.log('Spezifikation aus dem Hauptverzeichnis: ' + SPEC_DATEI);
+const SPEC = JSON.parse(lf(fs.readFileSync(SPEC_DATEI, 'utf8')));
 const mapping = require(P('backend/src/services/vivi/viviMapping.js'));
 const viviClient = require(P('backend/src/services/vivi/viviClient.js'));
 const dienst = require(P('backend/src/services/vivi/viviDienst.js'));
