@@ -66,7 +66,7 @@ function eintrag(s) {
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-postfach', title: 'DealPilot Postfach', mimeType: UI_MIME,
   description: 'Mails des verknüpften Hubs im DealPilot-Design (MCP App): Liste, Mail lesen, Antwort entwerfen und senden, Exposé an DealPilot.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 function ressourceLesen(uri) {
   if (uri !== UI_URI) return null;
   return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: uiHtml(), _meta: { ui: { prefersBorder: true, csp: { connectDomains: [], resourceDomains: [] } } } }] };

@@ -260,7 +260,7 @@ function schritte(c, jb, jahr) {
 const JA_URI = 'ui://dealpilot/jahresabschluss-v6210.html';
 const JA_DATEI = require('path').join(__dirname, 'ui', 'jahresabschluss.html');
 let _jaHtml = null;
-function uiHtml() { return _jaHtml || (_jaHtml = require('fs').readFileSync(JA_DATEI, 'utf8')); }
+function uiHtml() { return _jaHtml || (_jaHtml = require('./ansichtStil').einbetten(require('fs').readFileSync(JA_DATEI, 'utf8'))); }
 const RESSOURCE = { uri: JA_URI, name: 'dealpilot-jahresabschluss', title: 'DealPilot Jahresabschluss', mimeType: 'text/html;profile=mcp-app',
   description: 'Jahresabschluss je Objekt (Einnahmen und Ausgaben bis zum Ergebnis, Cashflow, Ist gegen Plan, Schritte) und für das Portfolio (MCP App).' };
 const GRUPPE_NAME = Object.fromEntries(WK_GRUPPEN.map((g) => [g[0], g[1]]).concat([['anlage_v_weitere', 'Weitere Angaben der Anlage V']]));

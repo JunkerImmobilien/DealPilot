@@ -2076,7 +2076,8 @@
    "hinweis": "Der Ausschuss hat freistehende Häuser und Reihenhäuser/Doppelhaushälften vor 1991 in EINER gemeinsamen Regression ausgewertet — die Gebäudeart ist ohne Einfluss. Die Gleichung ist deshalb für beide Zweige dieselbe; nur die Stichprobenspannen unterscheiden sich."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Stadt Halle (Saale), veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 54 Kauffällen (R² = 0,51) und ab 1991 aus 31 Kauffällen (R² = 0,46)."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Stadt Halle (Saale), veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 54 Kauffällen (R² = 0,51) und ab 1991 aus 31 Kauffällen (R² = 0,46).",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_Halle_EFH-ZFH_vor_1991.html: 40 Kauffälle, MdAPE 12 %, MAPE 13 %; Sachwertfaktor_Halle_EFH-ZFH_ab_1991.html: 33 Kauffälle, MdAPE 9 %, MAPE 10 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktionen, Glied für Glied übernommen und an den ABGEDRUCKTEN KURVEN DER NORMOBJEKTE geprüft: 26 von 26 Stützstellen für Baujahre vor 1991 (Normobjekt 290.000 €, BRW 170 €/m², Wohnfläche 140 m², Gebäudestandard 2,5) und 19 von 19 für ab 1991 (380.000 €, 205 €/m², Standard 3,3, HAL West) sind zeichengleich. Das ist derselbe Prüfmaßstab wie ein Anwendungsbeispiel - das Dokument sagt, was herauskommen muss, und es kommt heraus.",
@@ -2289,7 +2290,8 @@
    "hinweis": "Die Stichprobe für Baujahre vor 1991 ist mit 93 Kauffällen die größte dieses Ausschusses."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Stadt Halle (Saale), veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 93 Kauffällen (R² = 0,51)."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Stadt Halle (Saale), veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 93 Kauffällen (R² = 0,51).",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_Halle_RH_DHH_vor_1991.html: 80 Kauffälle, MdAPE 9 %, MAPE 13 %; Sachwertfaktor_Halle_RH_DHH_ab_1991.html: 27 Kauffälle, MdAPE 9 %, MAPE 12 %."
   ],
   "stufe": "A",
   "stufe_grund": "Dieselbe Gleichung wie beim freistehenden Haus, dort an 26 abgedruckten Stützstellen der Normobjekt-Kurve geprüft und zeichengleich.",
@@ -2455,7 +2457,8 @@
    "hinweis": "Die Kurve des Normobjekts (210.000 €, BRW 140 €/m², Gebäudestandard 2,2, 3. Quartal 2023) ist an dreizehn Stützstellen nachgerechnet; zwölf sind zeichengleich. Bei 280.000 € ergibt die Gleichung 0,93, das Diagramm zeigt 0,92 — die Umrechnungskoeffizienten des Berichts (Bodenrichtwert 40 → 0,88 und 240 → 1,12, Gebäudestandard 1,4 → 0,82 und 2,4 → 1,05) bestätigen die Gleichung dagegen an allen vier geprüften Punkten. Die Abweichung liegt an der Datenbeschriftung des Diagramms, nicht am Modell."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Regionstypen Großstadt und Großstadtrandlage Magdeburg, veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 70 Kauffällen (R² = 0,37), ab 1991 aus 75 Kauffällen (R² = 0,41)."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Regionstypen Großstadt und Großstadtrandlage Magdeburg, veröffentlicht am 22.01.2025: Baujahre vor 1991 aus 70 Kauffällen (R² = 0,37), ab 1991 aus 75 Kauffällen (R² = 0,41).",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_MD_EFH-ZFH_vor_1991.html: 66 Kauffälle, MdAPE 10 %, MAPE 12 %; Sachwertfaktor_MD_EFH-ZFH_ab_1991.html: 68 Kauffälle, MdAPE 7 %, MAPE 10 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktionen mit vollständiger Modellbeschreibung, Glied für Glied übernommen und gegen die abgedruckte Normobjekt-Kurve (12 von 13 Stützstellen) sowie gegen vier Umrechnungskoeffizienten geprüft. Stufe B statt A, weil eine Stützstelle des Diagramms um 0,01 abweicht und der Zeitterm eine Festlegung dieses Registers erfordert.",
@@ -2705,7 +2708,8 @@
    "hinweis": "Der Ausschuss veröffentlicht für diese beiden Landkreise ZWEI Blätter. Sie stehen hier als ein Registersatz mit zwei Untermodellen, weil sie denselben Zuständigkeitsschlüssel, dieselbe Kennzahl und denselben Zweig tragen — zwei getrennte Sätze würden im Register kollidieren, und der Auswerter nähme den ersten."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025: Regionstypen Mittelzentrum und Grundzentrum aus 71 Kauffällen (R² = 0,66, MAPE ± 8 %) und Regionstyp Dorf (R² = 0,38, MAPE ± 15 %)."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025: Regionstypen Mittelzentrum und Grundzentrum aus 71 Kauffällen (R² = 0,66, MAPE ± 8 %) und Regionstyp Dorf (R² = 0,38, MAPE ± 15 %).",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_Altmark_EFH-ZFH_Grundzentrum_Mittelzentrum.html: 70 Kauffälle, MdAPE 14 %, MAPE 16 %; Sachwertfaktor_Altmark_EFH-ZFH_Dorf.html: 120 Kauffälle, MdAPE 17 %, MAPE 21 %."
   ],
   "stufe": "B",
   "stufe_grund": "Zwei amtliche Regressionsfunktionen, Glied für Glied übernommen — die Zentren-Gleichung aus dem gerenderten Blatt (die Datei trägt ihren Text nicht im PDF-Textstrom), die Dörfer-Gleichung aus dem Textstrom und an einem Umrechnungskoeffizienten geprüft. Stufe B aus zwei Gründen: beide Sätze rechnen mit dem empfohlenen Tagwert 641, während die abgedruckten Kurven für den jeweiligen Normobjekt-Tag gelten — UND die Zentren-Gleichung liegt, mit dem Normobjekt-Datum gerechnet, systematisch ein Hundertstel ÜBER der abgedruckten Kurve (1,35 statt 1,34 bei 75.000 €, 1,28 statt 1,27 bei 100.000 €). Der Verlauf stimmt Punkt für Punkt, die Höhe um 0,01. Welcher Tagwert dem Diagramm zugrunde liegt, sagt das Blatt nicht; mit Tag 410 träfen neun von dreizehn Stützstellen. Die Abweichung ist benannt, nicht wegerklärt.",
@@ -2955,7 +2959,8 @@
    "hinweis": "Der Ausschuss veröffentlicht für diese beiden Landkreise ZWEI Blätter. Sie stehen hier als ein Registersatz mit zwei Untermodellen, weil sie denselben Zuständigkeitsschlüssel, dieselbe Kennzahl und denselben Zweig tragen — zwei getrennte Sätze würden im Register kollidieren, und der Auswerter nähme den ersten."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025: Regionstypen Mittelzentrum und Grundzentrum aus 71 Kauffällen (R² = 0,66, MAPE ± 8 %) und Regionstyp Dorf (R² = 0,38, MAPE ± 15 %)."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025: Regionstypen Mittelzentrum und Grundzentrum aus 71 Kauffällen (R² = 0,66, MAPE ± 8 %) und Regionstyp Dorf (R² = 0,38, MAPE ± 15 %).",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_Altmark_EFH-ZFH_Grundzentrum_Mittelzentrum.html: 70 Kauffälle, MdAPE 14 %, MAPE 16 %; Sachwertfaktor_Altmark_EFH-ZFH_Dorf.html: 120 Kauffälle, MdAPE 17 %, MAPE 21 %."
   ],
   "stufe": "B",
   "stufe_grund": "Zwei amtliche Regressionsfunktionen, Glied für Glied übernommen — die Zentren-Gleichung aus dem gerenderten Blatt (die Datei trägt ihren Text nicht im PDF-Textstrom), die Dörfer-Gleichung aus dem Textstrom und an einem Umrechnungskoeffizienten geprüft. Stufe B aus zwei Gründen: beide Sätze rechnen mit dem empfohlenen Tagwert 641, während die abgedruckten Kurven für den jeweiligen Normobjekt-Tag gelten — UND die Zentren-Gleichung liegt, mit dem Normobjekt-Datum gerechnet, systematisch ein Hundertstel ÜBER der abgedruckten Kurve (1,35 statt 1,34 bei 75.000 €, 1,28 statt 1,27 bei 100.000 €). Der Verlauf stimmt Punkt für Punkt, die Höhe um 0,01. Welcher Tagwert dem Diagramm zugrunde liegt, sagt das Blatt nicht; mit Tag 410 träfen neun von dreizehn Stützstellen. Die Abweichung ist benannt, nicht wegerklärt.",
@@ -3161,7 +3166,8 @@
    "vorbehalt": "DER MITTLERE ABSOLUTE PROZENTUALE FEHLER BETRÄGT FÜR BAUJAHRE VOR 1991 ± 23 PROZENT. Das ist die höchste Unsicherheit, die ein Blatt dieses Ausschusses ausweist — und sie steht dort ausdrücklich. Ein Faktor von 0,86 kann demnach zwischen rund 0,66 und 1,06 liegen.\n\nDIE GLEICHUNG IST NICHT AUF DEN BERLINER-UMLAND-TYP EINES EINFAMILIENHAUSES GEMÜNZT: die Stichprobe beginnt bei 32.000 € vorläufigem Sachwert und einem Bodenrichtwert von 10 €/m². Für höherwertige Objekte endet sie bei 333.000 €.\n\nDIE EINFLUSSGRÖSSEN SIND NICHT UNABHÄNGIG. Wer eine davon verändert und die anderen festhält, verlässt das Modell."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_vor_1991.html: 194 Kauffälle, MdAPE 16 %, MAPE 19 %; Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_ab_1991.html: 82 Kauffälle, MdAPE 14 %, MAPE 14 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktionen mit vollständiger Modellbeschreibung, Glied für Glied übernommen und am abgedruckten Normobjekt nachgerechnet. Stufe B: die abgedruckte Normobjekt-Kurve ist an 13 von 14 Stützstellen zeichengleich — bei 240.000 Euro ergibt die Gleichung 0,62, das Diagramm zeigt 0,63. Dazu weist der Bericht für Baujahre vor 1991 selbst einen mittleren Fehler von ± 23 % aus.",
@@ -3367,7 +3373,8 @@
    "vorbehalt": "DER MITTLERE ABSOLUTE PROZENTUALE FEHLER BETRÄGT FÜR BAUJAHRE VOR 1991 ± 23 PROZENT. Das ist die höchste Unsicherheit, die ein Blatt dieses Ausschusses ausweist — und sie steht dort ausdrücklich. Ein Faktor von 0,86 kann demnach zwischen rund 0,66 und 1,06 liegen.\n\nDIE GLEICHUNG IST NICHT AUF DEN BERLINER-UMLAND-TYP EINES EINFAMILIENHAUSES GEMÜNZT: die Stichprobe beginnt bei 32.000 € vorläufigem Sachwert und einem Bodenrichtwert von 10 €/m². Für höherwertige Objekte endet sie bei 333.000 €.\n\nDIE EINFLUSSGRÖSSEN SIND NICHT UNABHÄNGIG. Wer eine davon verändert und die anderen festhält, verlässt das Modell."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_vor_1991.html: 194 Kauffälle, MdAPE 16 %, MAPE 19 %; Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_ab_1991.html: 82 Kauffälle, MdAPE 14 %, MAPE 14 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktionen mit vollständiger Modellbeschreibung, Glied für Glied übernommen und am abgedruckten Normobjekt nachgerechnet. Stufe B: die abgedruckte Normobjekt-Kurve ist an 13 von 14 Stützstellen zeichengleich — bei 240.000 Euro ergibt die Gleichung 0,62, das Diagramm zeigt 0,63. Dazu weist der Bericht für Baujahre vor 1991 selbst einen mittleren Fehler von ± 23 % aus.",
@@ -3496,7 +3503,8 @@
    "hinweis": "Reihenmittelhäuser tragen in derselben Gleichung die Gebäudestellung 1 statt 0 und stehen als eigener Registersatz unter dem Zweig `rmh`."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktion mit vollständiger Modellbeschreibung, Glied für Glied übernommen. Stufe B wegen des ausgewiesenen mittleren Fehlers von ± 16 % und der Festlegung beim Zeitterm.",
@@ -3625,7 +3633,8 @@
    "hinweis": "Reihenmittelhäuser tragen in derselben Gleichung die Gebäudestellung 1 statt 0 und stehen als eigener Registersatz unter dem Zweig `rmh`."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktion mit vollständiger Modellbeschreibung, Glied für Glied übernommen. Stufe B wegen des ausgewiesenen mittleren Fehlers von ± 16 % und der Festlegung beim Zeitterm.",
@@ -3754,7 +3763,8 @@
    "hinweis": "Die Stichprobenspannen des Blattes gelten für beide Gebäudestellungen gemeinsam."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Wie beim Zweig rhdhh: amtliche Gleichung, Glied für Glied übernommen, mit zwei belegten Festlegungen im Absolutglied.",
@@ -3883,7 +3893,8 @@
    "hinweis": "Die Stichprobenspannen des Blattes gelten für beide Gebäudestellungen gemeinsam."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Wie beim Zweig rhdhh: amtliche Gleichung, Glied für Glied übernommen, mit zwei belegten Festlegungen im Absolutglied.",
@@ -4076,7 +4087,8 @@
    "hinweis": "Die Ausprägung „BLK\" umfasst 125 Kauffälle für Baujahre vor 1991 und 47 ab 1991."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „BLK\" mit 125 und 47 Kauffällen."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „BLK\" mit 125 und 47 Kauffällen.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_vor_1991.html: 454 Kauffälle, MdAPE 15 %, MAPE 18 %; Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_ab_1991.html: 222 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktionen, Glied für Glied übernommen, und an der ABGEDRUCKTEN NORMOBJEKT-KURVE geprüft: 16 von 16 Stützstellen von 60.000 bis 360.000 Euro zeichengleich (Normobjekt ist der Burgenlandkreis). Damit ist auch der ins Absolutglied gezogene Landkreis-Basiswert belegt — dieselbe Gleichung trifft für alle drei Ausprägungen. Der Bericht schränkt die Unabhängigkeit der Einflussgrößen ein; das steht als Vorbehalt im Satz.",
@@ -4184,7 +4196,8 @@
    "hinweis": "Die Gleichung ist mit der des freistehenden Hauses ab 1991 identisch; der Ausschuss hat beide Objektarten gemeinsam ausgewertet."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktoren_MSH_BLK_SK_RH_DHH_vor_1991.html: 312 Kauffälle, MdAPE 12 %, MAPE 15 %; Sachwertfaktor_MSH_BLK_SK_RH_DHH_ab_1991.html: 80 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktion, Glied für Glied übernommen, mit eingerechnetem Landkreis-Basiswert.",
@@ -4391,7 +4404,8 @@
    "hinweis": "Für Baujahre vor 1991 ist die Gleichung mit Börde und Salzlandkreis identisch — der Landkreis kommt dort nicht vor. Erst ab 1991 trennt der Bericht."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Börde, Harz und Salzlandkreis, Regionstypen Mittelzentrum, Grundzentrum, Dorf, veröffentlicht am 22.01.2025.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_vor_1991.html: 194 Kauffälle, MdAPE 16 %, MAPE 19 %; Sachwertfaktor_HZ_BOE_SLK_EFH-ZFH_ab_1991.html: 82 Kauffälle, MdAPE 14 %, MAPE 14 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktionen mit vollständiger Modellbeschreibung, Glied für Glied übernommen und am abgedruckten Normobjekt nachgerechnet. Stufe B: die abgedruckte Normobjekt-Kurve ist an 13 von 14 Stützstellen zeichengleich — bei 240.000 Euro ergibt die Gleichung 0,62, das Diagramm zeigt 0,63. Dazu weist der Bericht für Baujahre vor 1991 selbst einen mittleren Fehler von ± 23 % aus.",
@@ -4520,7 +4534,8 @@
    "hinweis": "Reihenmittelhäuser tragen in derselben Gleichung die Gebäudestellung 1 statt 0 und stehen als eigener Registersatz unter dem Zweig `rmh`."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, R² = 0,48.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Amtliche Regressionsfunktion mit vollständiger Modellbeschreibung, Glied für Glied übernommen. Stufe B wegen des ausgewiesenen mittleren Fehlers von ± 16 % und der Festlegung beim Zeitterm.",
@@ -4649,7 +4664,8 @@
    "hinweis": "Die Stichprobenspannen des Blattes gelten für beide Gebäudestellungen gemeinsam."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Börde, Harz und Salzlandkreis, veröffentlicht am 22.01.2025, Basiswert Gebäudestellung RMH = 1.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_HZ_BOE_SLK_RH_DHH.html: 231 Kauffälle, MdAPE 16 %, MAPE 18 %."
   ],
   "stufe": "B",
   "stufe_grund": "Wie beim Zweig rhdhh: amtliche Gleichung, Glied für Glied übernommen, mit zwei belegten Festlegungen im Absolutglied.",
@@ -4842,7 +4858,8 @@
    "hinweis": "Die Ausprägung „MSH + QFT\" umfasst 126 Kauffälle für Baujahre vor 1991 und 21 ab 1991."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „MSH + QFT\" mit 126 und 21 Kauffällen."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „MSH + QFT\" mit 126 und 21 Kauffällen.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_vor_1991.html: 454 Kauffälle, MdAPE 15 %, MAPE 18 %; Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_ab_1991.html: 222 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktionen, Glied für Glied übernommen, und an der ABGEDRUCKTEN NORMOBJEKT-KURVE geprüft: 16 von 16 Stützstellen von 60.000 bis 360.000 Euro zeichengleich (Normobjekt ist der Burgenlandkreis). Damit ist auch der ins Absolutglied gezogene Landkreis-Basiswert belegt — dieselbe Gleichung trifft für alle drei Ausprägungen. Der Bericht schränkt die Unabhängigkeit der Einflussgrößen ein; das steht als Vorbehalt im Satz.",
@@ -4950,7 +4967,8 @@
    "hinweis": "Die Gleichung ist mit der des freistehenden Hauses ab 1991 identisch; der Ausschuss hat beide Objektarten gemeinsam ausgewertet."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktoren_MSH_BLK_SK_RH_DHH_vor_1991.html: 312 Kauffälle, MdAPE 12 %, MAPE 15 %; Sachwertfaktor_MSH_BLK_SK_RH_DHH_ab_1991.html: 80 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktion, Glied für Glied übernommen, mit eingerechnetem Landkreis-Basiswert.",
@@ -5143,7 +5161,8 @@
    "hinweis": "Die Ausprägung „SK\" umfasst 120 Kauffälle für Baujahre vor 1991 und 78 ab 1991."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „SK\" mit 120 und 78 Kauffällen."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für freistehende Ein- und Zweifamilienhäuser, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, veröffentlicht am 22.01.2025: Baujahre vor 1991 (R² = 0,37) und ab 1991 (R² = 0,51), Ausprägung „SK\" mit 120 und 78 Kauffällen.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_vor_1991.html: 454 Kauffälle, MdAPE 15 %, MAPE 18 %; Sachwertfaktor_MSH_BLK_SK_EFH-ZFH_ab_1991.html: 222 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktionen, Glied für Glied übernommen, und an der ABGEDRUCKTEN NORMOBJEKT-KURVE geprüft: 16 von 16 Stützstellen von 60.000 bis 360.000 Euro zeichengleich (Normobjekt ist der Burgenlandkreis). Damit ist auch der ins Absolutglied gezogene Landkreis-Basiswert belegt — dieselbe Gleichung trifft für alle drei Ausprägungen. Der Bericht schränkt die Unabhängigkeit der Einflussgrößen ein; das steht als Vorbehalt im Satz.",
@@ -5251,7 +5270,8 @@
    "hinweis": "Die Gleichung ist mit der des freistehenden Hauses ab 1991 identisch; der Ausschuss hat beide Objektarten gemeinsam ausgewertet."
   },
   "belege": [
-   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51."
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre ab 1991, veröffentlicht am 22.01.2025, R² = 0,51.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich des Ausschusses, Kauffälle ausgelesen 26./27.10.2026, Modellfunktion unverändert, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/): Sachwertfaktoren_MSH_BLK_SK_RH_DHH_vor_1991.html: 312 Kauffälle, MdAPE 12 %, MAPE 15 %; Sachwertfaktor_MSH_BLK_SK_RH_DHH_ab_1991.html: 80 Kauffälle, MdAPE 12 %, MAPE 14 %."
   ],
   "stufe": "A",
   "stufe_grund": "Amtliche Regressionsfunktion, Glied für Glied übernommen, mit eingerechnetem Landkreis-Basiswert.",
@@ -5267,5 +5287,744 @@
   "verwendung": "produkt",
   "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
   "fundstelle": "Sachwertfaktoren Landkreise Saalekreis, Burgenlandkreis und Mansfeld-Südharz, Baujahre vor 1991 und ab 1991. Hier der Satz für Saalekreis (Ausprägung „SK\")."
+ },
+ {
+  "land_code": "ST",
+  "ags": "15003000",
+  "ebene": "gemeinde",
+  "gebiet_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "kennzahl": "sachwertfaktor",
+  "zweig": "rhdhh",
+  "formel": {
+   "form": "regression_additiv",
+   "intercept": 1.11920816,
+   "terme": [
+    {
+     "feld": "sachwert",
+     "bez": "vorläufiger Sachwert",
+     "koeffizient": -0.00122093,
+     "exponent": 0.5,
+     "gueltig": [
+      65000,
+      346000
+     ]
+    },
+    {
+     "feld": "brw",
+     "bez": "Bodenrichtwert",
+     "koeffizient": 0.00071663,
+     "exponent": 1,
+     "gueltig": [
+      45,
+      300
+     ]
+    },
+    {
+     "feld": "standardstufe",
+     "bez": "Gebäudestandard",
+     "koeffizient": 0.10563308,
+     "exponent": 1,
+     "gueltig": [
+      1.6,
+      3.4
+     ]
+    },
+    {
+     "feld": "wohnflaeche",
+     "bez": "Wohnfläche",
+     "koeffizient": 0.00082851,
+     "exponent": 1,
+     "gueltig": [
+      72,
+      202
+     ]
+    }
+   ],
+   "aussen_exponent": 2,
+   "rundung_stellen": 2,
+   "liefert": "faktor",
+   "hinweis": "DER ZEITTERM STECKT IM ABSOLUTGLIED, DIE KLAMMER WIRD QUADRIERT. Das Blatt druckt ab: SWF = ( + 1,17532456 − 0,00122093 × vSW^0,5 + 0,00071663 × BRW + 0,10563308 × GStd + 0,00082851 × WF − 0,00013235 × Tag )^2, zeitlicher Bezug Tag 320 = 18.09.2023 (Tag 1 = 03.11.2022). Wörtlich: „Die Funktion ist über den zeitlichen Bezug (18.09.2023) hinaus nur bis zum 31.12.2023 (424. Tag) anwendbar. Danach sind keine weiteren Abschläge aufgrund eines späteren Stichtages vorzunehmen.“ Die Überprüfung vom 10.11.2026 rechnet ebenso mit festem Tag (1.1.2024). Eingerechnet: 1,17532456 − 0,00013235 × 424 = 1,11920816. Für einen Stichtag vor dem 01.01.2024 ist der Tagwert selbst einzusetzen.\n\n112 Kauffälle 03.11.2022 bis 24.07.2024, multiples Bestimmtheitsmaß 0,47, Variationskoeffizient 0,11, MAPE ± 9 %.",
+   "normobjekt": "Vorläufiger Sachwert 205.000 €, Bodenrichtwert 170 €/m², Gebäudestandard 2,5, Wohnfläche 110 m², 3. Quartal 2023. NHK 2010 gemäß Anlage 4 ImmoWertV, BGF aus amtlichen Geobasisdaten, Regionalfaktor 1, GND nach Anlage 1, wirtschaftliche RND nach Anlage 2."
+  },
+  "korrekturen": [],
+  "modellansaetze": {
+   "modellgrundlage": "Landesweite Modellbeschreibung „Modellparameter für die Ableitung von Sachwertfaktoren\" des Gutachterausschusses für Grundstückswerte in Sachsen-Anhalt",
+   "berechnungsmodell": "Sachwertfaktor = bereinigter Kaufpreis / vorläufiger Sachwert",
+   "regionalfaktor": 1,
+   "besonderheit": "Die Auswertung umfasst den Regionstyp Großstadt (Magdeburg) und die Großstadtrandlage in Börde, Salzlandkreis und Jerichower Land. Hier ist nur die Stadt Magdeburg hinterlegt.",
+   "gnd_jahre": 80,
+   "gnd_wortlaut": "Gesamtnutzungsdauer (GND): übliche Gesamtnutzungsdauer bei ordnungsgemäßer Instandhaltung gemäß Anlage 1 der ImmoWertV (Anlage 1: Ein- und Zweifamilienhäuser, Doppelhäuser, Reihenhäuser 80 Jahre; Objektart des Modells: EFH/ZFH sowie RH/DHH)",
+   "gnd_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_bezug": "stichtag_regelfall",
+   "baupreisindex_wortlaut": "Baupreisindex: Der für die jeweilige Gebäudeart zutreffende Baupreisindex mit dem Basisjahr 2010=100 für die Bauwirtschaft (Deutschland insgesamt) des Statistischen Bundesamtes.",
+   "baupreisindex_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_hinweis": "Nachgetragen 03.11.2026 an der Modellbeschreibung (PDF vom 19.03.2025, 3 Seiten): das Modell nennt keinen abweichenden Bezugszeitpunkt; es gilt der Regelfall § 36 Abs. 2 ImmoWertV (Index zum Wertermittlungsstichtag).",
+   "modell_quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/454065,501/sachwertfaktoren_modellbeschreibung.pdf"
+  },
+  "geltungsbereich": {
+   "raeumlich": "Landeshauptstadt Magdeburg (Regionstyp Großstadt). Das Blatt gilt auch für die Großstadtrandlagen in Börde, Salzlandkreis und Jerichower Land; diese sind hier NICHT hinterlegt (Zuordnung über Gemarkungen, nicht über den Kreisschlüssel).",
+   "sachlich": "Reihenhäuser und Doppelhaushälften",
+   "extrapolation": "gesperrt",
+   "spannen": {
+    "sachwert": {
+     "min": 65000,
+     "max": 346000
+    },
+    "brw": {
+     "min": 45,
+     "max": 300
+    },
+    "standardstufe": {
+     "min": 1.6,
+     "max": 3.4
+    },
+    "wohnflaeche": {
+     "min": 72,
+     "max": 202
+    }
+   },
+   "vorbehalt": "DER ZEITBEZUG IST EINGEFROREN (Tag 424 = 31.12.2023), wie im Blatt vorgeschrieben. MAPE ± 9 % laut Blatt; die Überprüfung vom 10.11.2026 (110 Kauffälle, ausgelesen 27.10.2026) misst MdAPE 11 %, MAPE 13 %.",
+   "hinweis": "Gegen das Diagramm des Blattes (S. 2, Normobjekt, 14 Stützstellen 80.000 bis 340.000 €) nachgerechnet: alle 14 zeichengleich mit Tag 320 (zeitlicher Bezug). Die Umrechnungskoeffizienten des Bodenrichtwerts (50 → 0,84, 110 → 0,92, 290 → 1,17) und des Tages (4. Quartal 2022 → 1,078) bestätigt."
+  },
+  "belege": [
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Landeshauptstadt Magdeburg sowie die Landkreise Börde und Salzlandkreis, Regionstypen Großstadt (Magdeburg) und Großstadtrandlage, veröffentlicht am 22.01.2025 (sachwertfaktor_drh_g_grl_md.pdf), S. 1 Regressionsfunktion und Stichprobe, S. 2 Normobjekt und Umrechnungskoeffizienten.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/Sachwertfaktor_MD_GSR_RH_DHH.html): dieselbe Modellfunktion, 110 Kauffälle, MdAPE 11 %, MAPE 13 %."
+  ],
+  "stufe": "A",
+  "stufe_grund": "Amtliche Regressionsfunktion Glied für Glied übernommen; Normobjekt-Kurve an 14 von 14 Stützstellen und vier Umrechnungskoeffizienten zeichengleich nachgerechnet. Zeitterm nach der Vorschrift des Blattes eingefroren.",
+  "fallzahl": 112,
+  "streuung": null,
+  "stichtag": "2023-12-31",
+  "berichtsjahr": 2024,
+  "modellversion": "GMB 2024",
+  "quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html",
+  "quelle_parser": "v1084-WREZ",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST — Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften veröffentlicht am 22.01.2025, Landesamt für Vermessung und Geoinformation Sachsen-Anhalt",
+  "lizenz": "kein Lizenzvermerk im Dokument. Es gelten die Nutzungsbedingungen des LVermGeo Sachsen-Anhalt V 5.0 (Stand 01.03.2024, https://www.lvermgeo.sachsen-anhalt.de/de/datei/anzeigen/id/3567,501/nutzungsbedingungen_b.pdf), Nr. 1: „Auch Daten der Grundstückswertermittlung entsprechend Kapitel 3, Teil 1 des Baugesetzbuches (BauGB) und der Verordnung über den Gutachterausschuss für Grundstückswerte sind ,Daten‘ im Sinne der folgenden Bestimmungen.“ Nr. 2: „Offene Daten des LVermGeo dürfen frei genutzt werden unter der Lizenz ,Datenlizenz Deutschland - Namensnennung - Version 2.0‘ (www.govdata.de/dl-de/by-2-0). Der Bereitsteller … ist mit ,© GeoBasis-DE / LVermGeo ST‘ zu bezeichnen.“ Das Blatt ist kostenfrei, ohne Personenbezug und ohne Rechte Dritter veröffentlicht — damit offene Daten nach Nr. 2 (dl-de/by-2-0, Namensnennung). Bestätigung beim LVermGeo (service.lvermgeo@sachsen-anhalt.de) empfohlen.",
+  "verwendung": "produkt",
+  "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
+  "fundstelle": "Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Regionstypen Großstadt (Magdeburg) und Großstadtrandlage, veröffentlicht am 22.01.2025, S. 1–2.",
+  "geerntet_am": "2026-12-07"
+ },
+ {
+  "land_code": "ST",
+  "ags": "15081",
+  "ebene": "kreis",
+  "gebiet_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "kennzahl": "sachwertfaktor",
+  "zweig": "dhh",
+  "formel": {
+   "form": "verzweigt",
+   "achse_k_feld": "regionstyp",
+   "achse_k_bez": "Regionstyp",
+   "kategorien": [
+    "zentrum",
+    "dorf"
+   ],
+   "zuordnung_feld": "ort",
+   "kategorie_sonst": "dorf",
+   "kategorie_zuordnung": {
+    "hinweis": "Die Zuordnung steht im Blatt „Regionstypen — Zuordnung der Gemarkungen\" des Ausschusses und endet mit dem Satz, der die Restkategorie trägt: „Alle nicht genannten Gemeinden, Ortsteile oder Gemarkungen wurden dem Regionstyp Dörfer zugeordnet.\" Genannt sind für den Altmarkkreis Salzwedel das Mittelzentrum Salzwedel und die Grundzentren Arendsee, Beetzendorf, Dähre, Diesdorf, Gardelegen, Kalbe, Klötze und Mieste; für den Landkreis Stendal das Mittelzentrum Stendal und die Grundzentren Arneburg, Bismark, Osterburg, Schönhausen, Seehausen, Tangerhütte, Tangermünde und Havelberg.",
+    "zentrum": [
+     "Salzwedel",
+     "Arendsee",
+     "Beetzendorf",
+     "Dähre",
+     "Diesdorf",
+     "Gardelegen",
+     "Kalbe",
+     "Kalbe (Milde)",
+     "Klötze",
+     "Mieste",
+     "Stendal",
+     "Arneburg",
+     "Bismark",
+     "Bismark (Altmark)",
+     "Osterburg",
+     "Osterburg (Altmark)",
+     "Schönhausen",
+     "Schönhausen (Elbe)",
+     "Seehausen",
+     "Seehausen (Altmark)",
+     "Tangerhütte",
+     "Tangermünde",
+     "Havelberg"
+    ],
+    "dorf": []
+   },
+   "modell_je_kategorie": {
+    "zentrum": {
+     "form": "regression_additiv",
+     "intercept": 1.183,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "diskret": [
+      {
+       "feld": "ort",
+       "bez": "Lage (Gemarkung Stadt Stendal, Gardelegen, Tangermünde)",
+       "werte": {
+        "stendal": 0.1396,
+        "hansestadt stendal": 0.1396,
+        "gardelegen": 0.1396,
+        "hansestadt gardelegen": 0.1396,
+        "tangermünde": 0.1396
+       },
+       "hinweis": "Basiswert 1 für „SDL: Gemarkung Stadt Stendal, GA: Gemarkung Stadt Gardelegen, Tgm: Gemarkung Stadt Tangermünde“, alle anderen Gemarkungen 0. Zugeordnet über den Ortsnamen, wie der Regionstyp dieses Satzes."
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig DHH: + 0,142 steckt im Absolutglied. Regionstyp Mittel-/Grundzentrum: Dorf-Glied 0."
+    },
+    "dorf": {
+     "form": "regression_additiv",
+     "intercept": 0.9822,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig DHH: + 0,142 steckt im Absolutglied. Regionstyp Dorf: − 0,2008 im Absolutglied. Die Gemarkungen Stendal, Gardelegen und Tangermünde gehören zu den Zentren; das Lage-Glied kommt hier nicht vor."
+    }
+   },
+   "rundung_stellen": 2,
+   "liefert": "faktor",
+   "hinweis": "EINE GLEICHUNG, DREI SCHALTER. Regionstyp über das Blatt „Regionstypen — Zuordnung der Gemarkungen“ (wie beim Satz für freistehende Häuser), Lage über den Ortsnamen, Gebäudeart über den Zweig (DHH bzw. RH).",
+   "normobjekt": "Vorläufiger Sachwert 130.000 €, Regionstyp (Dorf) nein, Lage andere Gemarkung, Gebäudeart EFH (nicht freistehend, DHH). NHK 2010 gemäß Anlage 4 ImmoWertV, landesweite Modellbeschreibung."
+  },
+  "korrekturen": [],
+  "modellansaetze": {
+   "modellgrundlage": "Landesweite Modellbeschreibung des Gutachterausschusses für Grundstückswerte in Sachsen-Anhalt",
+   "berechnungsmodell": "Sachwertfaktor = bereinigter Kaufpreis / vorläufiger Sachwert",
+   "regionalfaktor": 1,
+   "zeitanpassung": "Zeitmodellierung mit dem 641. Tag (01.01.2024) für das erste Halbjahr 2024, auf Empfehlung des Gutachterausschusses; Anwendbarkeit bis 01.07.2024 beschlossen.",
+   "kauffaelle_zentren": 71,
+   "gnd_jahre": 80,
+   "gnd_wortlaut": "Gesamtnutzungsdauer (GND): übliche Gesamtnutzungsdauer bei ordnungsgemäßer Instandhaltung gemäß Anlage 1 der ImmoWertV (Anlage 1: Ein- und Zweifamilienhäuser, Doppelhäuser, Reihenhäuser 80 Jahre; Objektart des Modells: EFH/ZFH sowie RH/DHH)",
+   "gnd_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_bezug": "stichtag_regelfall",
+   "baupreisindex_wortlaut": "Baupreisindex: Der für die jeweilige Gebäudeart zutreffende Baupreisindex mit dem Basisjahr 2010=100 für die Bauwirtschaft (Deutschland insgesamt) des Statistischen Bundesamtes.",
+   "baupreisindex_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_hinweis": "Nachgetragen 03.11.2026 an der Modellbeschreibung (PDF vom 19.03.2025, 3 Seiten): das Modell nennt keinen abweichenden Bezugszeitpunkt; es gilt der Regelfall § 36 Abs. 2 ImmoWertV (Index zum Wertermittlungsstichtag).",
+   "modell_quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/454065,501/sachwertfaktoren_modellbeschreibung.pdf"
+  },
+  "geltungsbereich": {
+   "raeumlich": "Altmarkkreis Salzwedel und Landkreis Stendal",
+   "sachlich": "Doppelhaushälften und nicht freistehende Einfamilienhäuser",
+   "extrapolation": "gesperrt",
+   "spannen": {
+    "sachwert": {
+     "min": 36000,
+     "max": 257000
+    }
+   },
+   "vorbehalt": "ANWENDBARKEIT LAUT BESCHLUSS BIS 01.07.2024: „Der Gutachterausschuss beschließt …, dass die Anwendbarkeit des Regressionsmodells von April 2022 bis zum 01.07.2024 gegeben ist.“ Die Überprüfung vom 10.11.2026 führt das Modell weiter (111 Kauffälle, ausgelesen 26.10.2026, MdAPE 25 %, MAPE 30 %), die schwächste Überprüfung aller ST-Blätter. MAPE laut Blatt ± 16 %. DIE LAGE STADT STENDAL/GARDELEGEN/TANGERMÜNDE meint die GEMARKUNG der Kernstadt; zugeordnet wird hier über den Ortsnamen, eingemeindete Dörfer mit eigenem Ortsnamen treffen deshalb nicht.",
+   "hinweis": "Gegen das Diagramm des Blattes (S. 2, Normobjekt 130.000 €, 18 Stützstellen 37.500 bis 250.000 €) nachgerechnet: 18 von 18 zeichengleich (kaufmännisch gerundet). Die drei Umrechnungskoeffizienten (Dorf 0,81, Lage 1,13, SH/RH/ZFH 0,87) am Normobjekt bestätigt. Die Überprüfungsseite vom 10.11.2026 druckt das Absolutglied als „0,0410000“, ein Druckfehler gegenüber dem Blatt (1,04100000); das Blatt gilt."
+  },
+  "belege": [
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025 (sachwertfaktor_drh_lk_saw_sdl.pdf), S. 1 Regressionsfunktion, Stichprobe (136 Kauffälle 04/2022 bis 05/2024), Basiswerte, S. 2 Normobjekt und Umrechnungskoeffizienten.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/Sachwertfaktor_SAW_SDL_RH_DHH.html): 111 Kauffälle, MdAPE 25 %, MAPE 30 %."
+  ],
+  "stufe": "A",
+  "stufe_grund": "Amtliche Regressionsfunktion vollständig übernommen; Normobjekt-Kurve an 18 von 18 Stützstellen und alle drei Umrechnungskoeffizienten nachgerechnet.",
+  "fallzahl": 136,
+  "streuung": null,
+  "stichtag": "2024-07-01",
+  "berichtsjahr": 2024,
+  "modellversion": "GMB 2024",
+  "quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html",
+  "quelle_parser": "v1084-WREZ",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST — Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften veröffentlicht am 22.01.2025, Landesamt für Vermessung und Geoinformation Sachsen-Anhalt",
+  "lizenz": "kein Lizenzvermerk im Dokument. Es gelten die Nutzungsbedingungen des LVermGeo Sachsen-Anhalt V 5.0 (Stand 01.03.2024, https://www.lvermgeo.sachsen-anhalt.de/de/datei/anzeigen/id/3567,501/nutzungsbedingungen_b.pdf), Nr. 1: „Auch Daten der Grundstückswertermittlung entsprechend Kapitel 3, Teil 1 des Baugesetzbuches (BauGB) und der Verordnung über den Gutachterausschuss für Grundstückswerte sind ,Daten‘ im Sinne der folgenden Bestimmungen.“ Nr. 2: „Offene Daten des LVermGeo dürfen frei genutzt werden unter der Lizenz ,Datenlizenz Deutschland - Namensnennung - Version 2.0‘ (www.govdata.de/dl-de/by-2-0). Der Bereitsteller … ist mit ,© GeoBasis-DE / LVermGeo ST‘ zu bezeichnen.“ Das Blatt ist kostenfrei, ohne Personenbezug und ohne Rechte Dritter veröffentlicht — damit offene Daten nach Nr. 2 (dl-de/by-2-0, Namensnennung). Bestätigung beim LVermGeo (service.lvermgeo@sachsen-anhalt.de) empfohlen.",
+  "verwendung": "produkt",
+  "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
+  "fundstelle": "Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025, S. 1–2.",
+  "geerntet_am": "2026-12-07"
+ },
+ {
+  "land_code": "ST",
+  "ags": "15081",
+  "ebene": "kreis",
+  "gebiet_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "kennzahl": "sachwertfaktor",
+  "zweig": "rh",
+  "formel": {
+   "form": "verzweigt",
+   "achse_k_feld": "regionstyp",
+   "achse_k_bez": "Regionstyp",
+   "kategorien": [
+    "zentrum",
+    "dorf"
+   ],
+   "zuordnung_feld": "ort",
+   "kategorie_sonst": "dorf",
+   "kategorie_zuordnung": {
+    "hinweis": "Die Zuordnung steht im Blatt „Regionstypen — Zuordnung der Gemarkungen\" des Ausschusses und endet mit dem Satz, der die Restkategorie trägt: „Alle nicht genannten Gemeinden, Ortsteile oder Gemarkungen wurden dem Regionstyp Dörfer zugeordnet.\" Genannt sind für den Altmarkkreis Salzwedel das Mittelzentrum Salzwedel und die Grundzentren Arendsee, Beetzendorf, Dähre, Diesdorf, Gardelegen, Kalbe, Klötze und Mieste; für den Landkreis Stendal das Mittelzentrum Stendal und die Grundzentren Arneburg, Bismark, Osterburg, Schönhausen, Seehausen, Tangerhütte, Tangermünde und Havelberg.",
+    "zentrum": [
+     "Salzwedel",
+     "Arendsee",
+     "Beetzendorf",
+     "Dähre",
+     "Diesdorf",
+     "Gardelegen",
+     "Kalbe",
+     "Kalbe (Milde)",
+     "Klötze",
+     "Mieste",
+     "Stendal",
+     "Arneburg",
+     "Bismark",
+     "Bismark (Altmark)",
+     "Osterburg",
+     "Osterburg (Altmark)",
+     "Schönhausen",
+     "Schönhausen (Elbe)",
+     "Seehausen",
+     "Seehausen (Altmark)",
+     "Tangerhütte",
+     "Tangermünde",
+     "Havelberg"
+    ],
+    "dorf": []
+   },
+   "modell_je_kategorie": {
+    "zentrum": {
+     "form": "regression_additiv",
+     "intercept": 1.041,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "diskret": [
+      {
+       "feld": "ort",
+       "bez": "Lage (Gemarkung Stadt Stendal, Gardelegen, Tangermünde)",
+       "werte": {
+        "stendal": 0.1396,
+        "hansestadt stendal": 0.1396,
+        "gardelegen": 0.1396,
+        "hansestadt gardelegen": 0.1396,
+        "tangermünde": 0.1396
+       },
+       "hinweis": "Basiswert 1 für „SDL: Gemarkung Stadt Stendal, GA: Gemarkung Stadt Gardelegen, Tgm: Gemarkung Stadt Tangermünde“, alle anderen Gemarkungen 0. Zugeordnet über den Ortsnamen, wie der Regionstyp dieses Satzes."
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig RH (auch Siedlungshaus und Reihenendhaus): Gebäudeart 0. Regionstyp Mittel-/Grundzentrum: Dorf-Glied 0."
+    },
+    "dorf": {
+     "form": "regression_additiv",
+     "intercept": 0.8402,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig RH (auch Siedlungshaus und Reihenendhaus): Gebäudeart 0. Regionstyp Dorf: − 0,2008 im Absolutglied. Die Gemarkungen Stendal, Gardelegen und Tangermünde gehören zu den Zentren; das Lage-Glied kommt hier nicht vor."
+    }
+   },
+   "rundung_stellen": 2,
+   "liefert": "faktor",
+   "hinweis": "EINE GLEICHUNG, DREI SCHALTER. Regionstyp über das Blatt „Regionstypen — Zuordnung der Gemarkungen“ (wie beim Satz für freistehende Häuser), Lage über den Ortsnamen, Gebäudeart über den Zweig (DHH bzw. RH).",
+   "normobjekt": "Vorläufiger Sachwert 130.000 €, Regionstyp (Dorf) nein, Lage andere Gemarkung, Gebäudeart EFH (nicht freistehend, DHH). NHK 2010 gemäß Anlage 4 ImmoWertV, landesweite Modellbeschreibung."
+  },
+  "korrekturen": [],
+  "modellansaetze": {
+   "modellgrundlage": "Landesweite Modellbeschreibung des Gutachterausschusses für Grundstückswerte in Sachsen-Anhalt",
+   "berechnungsmodell": "Sachwertfaktor = bereinigter Kaufpreis / vorläufiger Sachwert",
+   "regionalfaktor": 1,
+   "zeitanpassung": "Zeitmodellierung mit dem 641. Tag (01.01.2024) für das erste Halbjahr 2024, auf Empfehlung des Gutachterausschusses; Anwendbarkeit bis 01.07.2024 beschlossen.",
+   "kauffaelle_zentren": 71,
+   "gnd_jahre": 80,
+   "gnd_wortlaut": "Gesamtnutzungsdauer (GND): übliche Gesamtnutzungsdauer bei ordnungsgemäßer Instandhaltung gemäß Anlage 1 der ImmoWertV (Anlage 1: Ein- und Zweifamilienhäuser, Doppelhäuser, Reihenhäuser 80 Jahre; Objektart des Modells: EFH/ZFH sowie RH/DHH)",
+   "gnd_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_bezug": "stichtag_regelfall",
+   "baupreisindex_wortlaut": "Baupreisindex: Der für die jeweilige Gebäudeart zutreffende Baupreisindex mit dem Basisjahr 2010=100 für die Bauwirtschaft (Deutschland insgesamt) des Statistischen Bundesamtes.",
+   "baupreisindex_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_hinweis": "Nachgetragen 03.11.2026 an der Modellbeschreibung (PDF vom 19.03.2025, 3 Seiten): das Modell nennt keinen abweichenden Bezugszeitpunkt; es gilt der Regelfall § 36 Abs. 2 ImmoWertV (Index zum Wertermittlungsstichtag).",
+   "modell_quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/454065,501/sachwertfaktoren_modellbeschreibung.pdf"
+  },
+  "geltungsbereich": {
+   "raeumlich": "Altmarkkreis Salzwedel und Landkreis Stendal",
+   "sachlich": "Reihenhäuser, Siedlungshäuser, nicht freistehende Zweifamilienhäuser",
+   "extrapolation": "gesperrt",
+   "spannen": {
+    "sachwert": {
+     "min": 36000,
+     "max": 257000
+    }
+   },
+   "vorbehalt": "ANWENDBARKEIT LAUT BESCHLUSS BIS 01.07.2024: „Der Gutachterausschuss beschließt …, dass die Anwendbarkeit des Regressionsmodells von April 2022 bis zum 01.07.2024 gegeben ist.“ Die Überprüfung vom 10.11.2026 führt das Modell weiter (111 Kauffälle, ausgelesen 26.10.2026, MdAPE 25 %, MAPE 30 %), die schwächste Überprüfung aller ST-Blätter. MAPE laut Blatt ± 16 %. DIE LAGE STADT STENDAL/GARDELEGEN/TANGERMÜNDE meint die GEMARKUNG der Kernstadt; zugeordnet wird hier über den Ortsnamen, eingemeindete Dörfer mit eigenem Ortsnamen treffen deshalb nicht.",
+   "hinweis": "Gegen das Diagramm des Blattes (S. 2, Normobjekt 130.000 €, 18 Stützstellen 37.500 bis 250.000 €) nachgerechnet: 18 von 18 zeichengleich (kaufmännisch gerundet). Die drei Umrechnungskoeffizienten (Dorf 0,81, Lage 1,13, SH/RH/ZFH 0,87) am Normobjekt bestätigt. Die Überprüfungsseite vom 10.11.2026 druckt das Absolutglied als „0,0410000“, ein Druckfehler gegenüber dem Blatt (1,04100000); das Blatt gilt."
+  },
+  "belege": [
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025 (sachwertfaktor_drh_lk_saw_sdl.pdf), S. 1 Regressionsfunktion, Stichprobe (136 Kauffälle 04/2022 bis 05/2024), Basiswerte, S. 2 Normobjekt und Umrechnungskoeffizienten.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/Sachwertfaktor_SAW_SDL_RH_DHH.html): 111 Kauffälle, MdAPE 25 %, MAPE 30 %."
+  ],
+  "stufe": "A",
+  "stufe_grund": "Amtliche Regressionsfunktion vollständig übernommen; Normobjekt-Kurve an 18 von 18 Stützstellen und alle drei Umrechnungskoeffizienten nachgerechnet.",
+  "fallzahl": 136,
+  "streuung": null,
+  "stichtag": "2024-07-01",
+  "berichtsjahr": 2024,
+  "modellversion": "GMB 2024",
+  "quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html",
+  "quelle_parser": "v1084-WREZ",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST — Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften veröffentlicht am 22.01.2025, Landesamt für Vermessung und Geoinformation Sachsen-Anhalt",
+  "lizenz": "kein Lizenzvermerk im Dokument. Es gelten die Nutzungsbedingungen des LVermGeo Sachsen-Anhalt V 5.0 (Stand 01.03.2024, https://www.lvermgeo.sachsen-anhalt.de/de/datei/anzeigen/id/3567,501/nutzungsbedingungen_b.pdf), Nr. 1: „Auch Daten der Grundstückswertermittlung entsprechend Kapitel 3, Teil 1 des Baugesetzbuches (BauGB) und der Verordnung über den Gutachterausschuss für Grundstückswerte sind ,Daten‘ im Sinne der folgenden Bestimmungen.“ Nr. 2: „Offene Daten des LVermGeo dürfen frei genutzt werden unter der Lizenz ,Datenlizenz Deutschland - Namensnennung - Version 2.0‘ (www.govdata.de/dl-de/by-2-0). Der Bereitsteller … ist mit ,© GeoBasis-DE / LVermGeo ST‘ zu bezeichnen.“ Das Blatt ist kostenfrei, ohne Personenbezug und ohne Rechte Dritter veröffentlicht — damit offene Daten nach Nr. 2 (dl-de/by-2-0, Namensnennung). Bestätigung beim LVermGeo (service.lvermgeo@sachsen-anhalt.de) empfohlen.",
+  "verwendung": "produkt",
+  "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
+  "fundstelle": "Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025, S. 1–2.",
+  "geerntet_am": "2026-12-07"
+ },
+ {
+  "land_code": "ST",
+  "ags": "15090",
+  "ebene": "kreis",
+  "gebiet_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "kennzahl": "sachwertfaktor",
+  "zweig": "dhh",
+  "formel": {
+   "form": "verzweigt",
+   "achse_k_feld": "regionstyp",
+   "achse_k_bez": "Regionstyp",
+   "kategorien": [
+    "zentrum",
+    "dorf"
+   ],
+   "zuordnung_feld": "ort",
+   "kategorie_sonst": "dorf",
+   "kategorie_zuordnung": {
+    "hinweis": "Die Zuordnung steht im Blatt „Regionstypen — Zuordnung der Gemarkungen\" des Ausschusses und endet mit dem Satz, der die Restkategorie trägt: „Alle nicht genannten Gemeinden, Ortsteile oder Gemarkungen wurden dem Regionstyp Dörfer zugeordnet.\" Genannt sind für den Altmarkkreis Salzwedel das Mittelzentrum Salzwedel und die Grundzentren Arendsee, Beetzendorf, Dähre, Diesdorf, Gardelegen, Kalbe, Klötze und Mieste; für den Landkreis Stendal das Mittelzentrum Stendal und die Grundzentren Arneburg, Bismark, Osterburg, Schönhausen, Seehausen, Tangerhütte, Tangermünde und Havelberg.",
+    "zentrum": [
+     "Salzwedel",
+     "Arendsee",
+     "Beetzendorf",
+     "Dähre",
+     "Diesdorf",
+     "Gardelegen",
+     "Kalbe",
+     "Kalbe (Milde)",
+     "Klötze",
+     "Mieste",
+     "Stendal",
+     "Arneburg",
+     "Bismark",
+     "Bismark (Altmark)",
+     "Osterburg",
+     "Osterburg (Altmark)",
+     "Schönhausen",
+     "Schönhausen (Elbe)",
+     "Seehausen",
+     "Seehausen (Altmark)",
+     "Tangerhütte",
+     "Tangermünde",
+     "Havelberg"
+    ],
+    "dorf": []
+   },
+   "modell_je_kategorie": {
+    "zentrum": {
+     "form": "regression_additiv",
+     "intercept": 1.183,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "diskret": [
+      {
+       "feld": "ort",
+       "bez": "Lage (Gemarkung Stadt Stendal, Gardelegen, Tangermünde)",
+       "werte": {
+        "stendal": 0.1396,
+        "hansestadt stendal": 0.1396,
+        "gardelegen": 0.1396,
+        "hansestadt gardelegen": 0.1396,
+        "tangermünde": 0.1396
+       },
+       "hinweis": "Basiswert 1 für „SDL: Gemarkung Stadt Stendal, GA: Gemarkung Stadt Gardelegen, Tgm: Gemarkung Stadt Tangermünde“, alle anderen Gemarkungen 0. Zugeordnet über den Ortsnamen, wie der Regionstyp dieses Satzes."
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig DHH: + 0,142 steckt im Absolutglied. Regionstyp Mittel-/Grundzentrum: Dorf-Glied 0."
+    },
+    "dorf": {
+     "form": "regression_additiv",
+     "intercept": 0.9822,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig DHH: + 0,142 steckt im Absolutglied. Regionstyp Dorf: − 0,2008 im Absolutglied. Die Gemarkungen Stendal, Gardelegen und Tangermünde gehören zu den Zentren; das Lage-Glied kommt hier nicht vor."
+    }
+   },
+   "rundung_stellen": 2,
+   "liefert": "faktor",
+   "hinweis": "EINE GLEICHUNG, DREI SCHALTER. Regionstyp über das Blatt „Regionstypen — Zuordnung der Gemarkungen“ (wie beim Satz für freistehende Häuser), Lage über den Ortsnamen, Gebäudeart über den Zweig (DHH bzw. RH).",
+   "normobjekt": "Vorläufiger Sachwert 130.000 €, Regionstyp (Dorf) nein, Lage andere Gemarkung, Gebäudeart EFH (nicht freistehend, DHH). NHK 2010 gemäß Anlage 4 ImmoWertV, landesweite Modellbeschreibung."
+  },
+  "korrekturen": [],
+  "modellansaetze": {
+   "modellgrundlage": "Landesweite Modellbeschreibung des Gutachterausschusses für Grundstückswerte in Sachsen-Anhalt",
+   "berechnungsmodell": "Sachwertfaktor = bereinigter Kaufpreis / vorläufiger Sachwert",
+   "regionalfaktor": 1,
+   "zeitanpassung": "Zeitmodellierung mit dem 641. Tag (01.01.2024) für das erste Halbjahr 2024, auf Empfehlung des Gutachterausschusses; Anwendbarkeit bis 01.07.2024 beschlossen.",
+   "kauffaelle_zentren": 71,
+   "gnd_jahre": 80,
+   "gnd_wortlaut": "Gesamtnutzungsdauer (GND): übliche Gesamtnutzungsdauer bei ordnungsgemäßer Instandhaltung gemäß Anlage 1 der ImmoWertV (Anlage 1: Ein- und Zweifamilienhäuser, Doppelhäuser, Reihenhäuser 80 Jahre; Objektart des Modells: EFH/ZFH sowie RH/DHH)",
+   "gnd_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_bezug": "stichtag_regelfall",
+   "baupreisindex_wortlaut": "Baupreisindex: Der für die jeweilige Gebäudeart zutreffende Baupreisindex mit dem Basisjahr 2010=100 für die Bauwirtschaft (Deutschland insgesamt) des Statistischen Bundesamtes.",
+   "baupreisindex_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_hinweis": "Nachgetragen 03.11.2026 an der Modellbeschreibung (PDF vom 19.03.2025, 3 Seiten): das Modell nennt keinen abweichenden Bezugszeitpunkt; es gilt der Regelfall § 36 Abs. 2 ImmoWertV (Index zum Wertermittlungsstichtag).",
+   "modell_quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/454065,501/sachwertfaktoren_modellbeschreibung.pdf"
+  },
+  "geltungsbereich": {
+   "raeumlich": "Altmarkkreis Salzwedel und Landkreis Stendal",
+   "sachlich": "Doppelhaushälften und nicht freistehende Einfamilienhäuser",
+   "extrapolation": "gesperrt",
+   "spannen": {
+    "sachwert": {
+     "min": 36000,
+     "max": 257000
+    }
+   },
+   "vorbehalt": "ANWENDBARKEIT LAUT BESCHLUSS BIS 01.07.2024: „Der Gutachterausschuss beschließt …, dass die Anwendbarkeit des Regressionsmodells von April 2022 bis zum 01.07.2024 gegeben ist.“ Die Überprüfung vom 10.11.2026 führt das Modell weiter (111 Kauffälle, ausgelesen 26.10.2026, MdAPE 25 %, MAPE 30 %), die schwächste Überprüfung aller ST-Blätter. MAPE laut Blatt ± 16 %. DIE LAGE STADT STENDAL/GARDELEGEN/TANGERMÜNDE meint die GEMARKUNG der Kernstadt; zugeordnet wird hier über den Ortsnamen, eingemeindete Dörfer mit eigenem Ortsnamen treffen deshalb nicht.",
+   "hinweis": "Gegen das Diagramm des Blattes (S. 2, Normobjekt 130.000 €, 18 Stützstellen 37.500 bis 250.000 €) nachgerechnet: 18 von 18 zeichengleich (kaufmännisch gerundet). Die drei Umrechnungskoeffizienten (Dorf 0,81, Lage 1,13, SH/RH/ZFH 0,87) am Normobjekt bestätigt. Die Überprüfungsseite vom 10.11.2026 druckt das Absolutglied als „0,0410000“, ein Druckfehler gegenüber dem Blatt (1,04100000); das Blatt gilt."
+  },
+  "belege": [
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025 (sachwertfaktor_drh_lk_saw_sdl.pdf), S. 1 Regressionsfunktion, Stichprobe (136 Kauffälle 04/2022 bis 05/2024), Basiswerte, S. 2 Normobjekt und Umrechnungskoeffizienten.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/Sachwertfaktor_SAW_SDL_RH_DHH.html): 111 Kauffälle, MdAPE 25 %, MAPE 30 %."
+  ],
+  "stufe": "A",
+  "stufe_grund": "Amtliche Regressionsfunktion vollständig übernommen; Normobjekt-Kurve an 18 von 18 Stützstellen und alle drei Umrechnungskoeffizienten nachgerechnet.",
+  "fallzahl": 136,
+  "streuung": null,
+  "stichtag": "2024-07-01",
+  "berichtsjahr": 2024,
+  "modellversion": "GMB 2024",
+  "quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html",
+  "quelle_parser": "v1084-WREZ",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST — Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften veröffentlicht am 22.01.2025, Landesamt für Vermessung und Geoinformation Sachsen-Anhalt",
+  "lizenz": "kein Lizenzvermerk im Dokument. Es gelten die Nutzungsbedingungen des LVermGeo Sachsen-Anhalt V 5.0 (Stand 01.03.2024, https://www.lvermgeo.sachsen-anhalt.de/de/datei/anzeigen/id/3567,501/nutzungsbedingungen_b.pdf), Nr. 1: „Auch Daten der Grundstückswertermittlung entsprechend Kapitel 3, Teil 1 des Baugesetzbuches (BauGB) und der Verordnung über den Gutachterausschuss für Grundstückswerte sind ,Daten‘ im Sinne der folgenden Bestimmungen.“ Nr. 2: „Offene Daten des LVermGeo dürfen frei genutzt werden unter der Lizenz ,Datenlizenz Deutschland - Namensnennung - Version 2.0‘ (www.govdata.de/dl-de/by-2-0). Der Bereitsteller … ist mit ,© GeoBasis-DE / LVermGeo ST‘ zu bezeichnen.“ Das Blatt ist kostenfrei, ohne Personenbezug und ohne Rechte Dritter veröffentlicht — damit offene Daten nach Nr. 2 (dl-de/by-2-0, Namensnennung). Bestätigung beim LVermGeo (service.lvermgeo@sachsen-anhalt.de) empfohlen.",
+  "verwendung": "produkt",
+  "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
+  "fundstelle": "Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025, S. 1–2.",
+  "geerntet_am": "2026-12-07"
+ },
+ {
+  "land_code": "ST",
+  "ags": "15090",
+  "ebene": "kreis",
+  "gebiet_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "gaa_name": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt",
+  "kennzahl": "sachwertfaktor",
+  "zweig": "rh",
+  "formel": {
+   "form": "verzweigt",
+   "achse_k_feld": "regionstyp",
+   "achse_k_bez": "Regionstyp",
+   "kategorien": [
+    "zentrum",
+    "dorf"
+   ],
+   "zuordnung_feld": "ort",
+   "kategorie_sonst": "dorf",
+   "kategorie_zuordnung": {
+    "hinweis": "Die Zuordnung steht im Blatt „Regionstypen — Zuordnung der Gemarkungen\" des Ausschusses und endet mit dem Satz, der die Restkategorie trägt: „Alle nicht genannten Gemeinden, Ortsteile oder Gemarkungen wurden dem Regionstyp Dörfer zugeordnet.\" Genannt sind für den Altmarkkreis Salzwedel das Mittelzentrum Salzwedel und die Grundzentren Arendsee, Beetzendorf, Dähre, Diesdorf, Gardelegen, Kalbe, Klötze und Mieste; für den Landkreis Stendal das Mittelzentrum Stendal und die Grundzentren Arneburg, Bismark, Osterburg, Schönhausen, Seehausen, Tangerhütte, Tangermünde und Havelberg.",
+    "zentrum": [
+     "Salzwedel",
+     "Arendsee",
+     "Beetzendorf",
+     "Dähre",
+     "Diesdorf",
+     "Gardelegen",
+     "Kalbe",
+     "Kalbe (Milde)",
+     "Klötze",
+     "Mieste",
+     "Stendal",
+     "Arneburg",
+     "Bismark",
+     "Bismark (Altmark)",
+     "Osterburg",
+     "Osterburg (Altmark)",
+     "Schönhausen",
+     "Schönhausen (Elbe)",
+     "Seehausen",
+     "Seehausen (Altmark)",
+     "Tangerhütte",
+     "Tangermünde",
+     "Havelberg"
+    ],
+    "dorf": []
+   },
+   "modell_je_kategorie": {
+    "zentrum": {
+     "form": "regression_additiv",
+     "intercept": 1.041,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "diskret": [
+      {
+       "feld": "ort",
+       "bez": "Lage (Gemarkung Stadt Stendal, Gardelegen, Tangermünde)",
+       "werte": {
+        "stendal": 0.1396,
+        "hansestadt stendal": 0.1396,
+        "gardelegen": 0.1396,
+        "hansestadt gardelegen": 0.1396,
+        "tangermünde": 0.1396
+       },
+       "hinweis": "Basiswert 1 für „SDL: Gemarkung Stadt Stendal, GA: Gemarkung Stadt Gardelegen, Tgm: Gemarkung Stadt Tangermünde“, alle anderen Gemarkungen 0. Zugeordnet über den Ortsnamen, wie der Regionstyp dieses Satzes."
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig RH (auch Siedlungshaus und Reihenendhaus): Gebäudeart 0. Regionstyp Mittel-/Grundzentrum: Dorf-Glied 0."
+    },
+    "dorf": {
+     "form": "regression_additiv",
+     "intercept": 0.8402,
+     "terme": [
+      {
+       "feld": "sachwert",
+       "bez": "vorläufiger Sachwert",
+       "koeffizient": -9.6e-7,
+       "exponent": 1,
+       "gueltig": [
+        36000,
+        257000
+       ]
+      }
+     ],
+     "rundung_stellen": 2,
+     "liefert": "faktor",
+     "hinweis": "Das Blatt druckt ab: SWF = + 1,041 − 0,00000096 × vSW − 0,2008 × Regionstyp (Dorf) + 0,1396 × Lage (SDL, GA, Tgm) + 0,142 × Gebäudeart, alle drei Merkmale diskret 0/1. Gebäudeart 1 = „EFH, hier nicht-freistehendes Einfamilienhaus“, mit dem redaktionellen Hinweis vom 03.06.2025: „eine Doppelhaushälfte (DHH) ist der Kategorie Einfamilienhaus (EFH) zugeordnet“; 0 = „SH: Siedlungshaus, RH: Reihenhaus, ZFH: Zweifamilienhaus“. Dieser Satz ist der Zweig RH (auch Siedlungshaus und Reihenendhaus): Gebäudeart 0. Regionstyp Dorf: − 0,2008 im Absolutglied. Die Gemarkungen Stendal, Gardelegen und Tangermünde gehören zu den Zentren; das Lage-Glied kommt hier nicht vor."
+    }
+   },
+   "rundung_stellen": 2,
+   "liefert": "faktor",
+   "hinweis": "EINE GLEICHUNG, DREI SCHALTER. Regionstyp über das Blatt „Regionstypen — Zuordnung der Gemarkungen“ (wie beim Satz für freistehende Häuser), Lage über den Ortsnamen, Gebäudeart über den Zweig (DHH bzw. RH).",
+   "normobjekt": "Vorläufiger Sachwert 130.000 €, Regionstyp (Dorf) nein, Lage andere Gemarkung, Gebäudeart EFH (nicht freistehend, DHH). NHK 2010 gemäß Anlage 4 ImmoWertV, landesweite Modellbeschreibung."
+  },
+  "korrekturen": [],
+  "modellansaetze": {
+   "modellgrundlage": "Landesweite Modellbeschreibung des Gutachterausschusses für Grundstückswerte in Sachsen-Anhalt",
+   "berechnungsmodell": "Sachwertfaktor = bereinigter Kaufpreis / vorläufiger Sachwert",
+   "regionalfaktor": 1,
+   "zeitanpassung": "Zeitmodellierung mit dem 641. Tag (01.01.2024) für das erste Halbjahr 2024, auf Empfehlung des Gutachterausschusses; Anwendbarkeit bis 01.07.2024 beschlossen.",
+   "kauffaelle_zentren": 71,
+   "gnd_jahre": 80,
+   "gnd_wortlaut": "Gesamtnutzungsdauer (GND): übliche Gesamtnutzungsdauer bei ordnungsgemäßer Instandhaltung gemäß Anlage 1 der ImmoWertV (Anlage 1: Ein- und Zweifamilienhäuser, Doppelhäuser, Reihenhäuser 80 Jahre; Objektart des Modells: EFH/ZFH sowie RH/DHH)",
+   "gnd_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_bezug": "stichtag_regelfall",
+   "baupreisindex_wortlaut": "Baupreisindex: Der für die jeweilige Gebäudeart zutreffende Baupreisindex mit dem Basisjahr 2010=100 für die Bauwirtschaft (Deutschland insgesamt) des Statistischen Bundesamtes.",
+   "baupreisindex_seite": "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, „Modellparameter für die Ableitung von Sachwertfaktoren“ (sachwertfaktoren_modellbeschreibung.pdf, verlinkt auf www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html), S. 1",
+   "baupreisindex_hinweis": "Nachgetragen 03.11.2026 an der Modellbeschreibung (PDF vom 19.03.2025, 3 Seiten): das Modell nennt keinen abweichenden Bezugszeitpunkt; es gilt der Regelfall § 36 Abs. 2 ImmoWertV (Index zum Wertermittlungsstichtag).",
+   "modell_quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/datei/anzeigen/id/454065,501/sachwertfaktoren_modellbeschreibung.pdf"
+  },
+  "geltungsbereich": {
+   "raeumlich": "Altmarkkreis Salzwedel und Landkreis Stendal",
+   "sachlich": "Reihenhäuser, Siedlungshäuser, nicht freistehende Zweifamilienhäuser",
+   "extrapolation": "gesperrt",
+   "spannen": {
+    "sachwert": {
+     "min": 36000,
+     "max": 257000
+    }
+   },
+   "vorbehalt": "ANWENDBARKEIT LAUT BESCHLUSS BIS 01.07.2024: „Der Gutachterausschuss beschließt …, dass die Anwendbarkeit des Regressionsmodells von April 2022 bis zum 01.07.2024 gegeben ist.“ Die Überprüfung vom 10.11.2026 führt das Modell weiter (111 Kauffälle, ausgelesen 26.10.2026, MdAPE 25 %, MAPE 30 %), die schwächste Überprüfung aller ST-Blätter. MAPE laut Blatt ± 16 %. DIE LAGE STADT STENDAL/GARDELEGEN/TANGERMÜNDE meint die GEMARKUNG der Kernstadt; zugeordnet wird hier über den Ortsnamen, eingemeindete Dörfer mit eigenem Ortsnamen treffen deshalb nicht.",
+   "hinweis": "Gegen das Diagramm des Blattes (S. 2, Normobjekt 130.000 €, 18 Stützstellen 37.500 bis 250.000 €) nachgerechnet: 18 von 18 zeichengleich (kaufmännisch gerundet). Die drei Umrechnungskoeffizienten (Dorf 0,81, Lage 1,13, SH/RH/ZFH 0,87) am Normobjekt bestätigt. Die Überprüfungsseite vom 10.11.2026 druckt das Absolutglied als „0,0410000“, ein Druckfehler gegenüber dem Blatt (1,04100000); das Blatt gilt."
+  },
+  "belege": [
+   "Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025 (sachwertfaktor_drh_lk_saw_sdl.pdf), S. 1 Regressionsfunktion, Stichprobe (136 Kauffälle 04/2022 bis 05/2024), Basiswerte, S. 2 Normobjekt und Umrechnungskoeffizienten.",
+   "Überprüfung veröffentlicht am 10.11.2026 (Soll-Ist-Vergleich, https://www.geodatenportal.sachsen-anhalt.de/gfds_webshare/download/LVermGeo/Geodatenportal/content/GWE_SWF/Nov26/Sachwertfaktor_SAW_SDL_RH_DHH.html): 111 Kauffälle, MdAPE 25 %, MAPE 30 %."
+  ],
+  "stufe": "A",
+  "stufe_grund": "Amtliche Regressionsfunktion vollständig übernommen; Normobjekt-Kurve an 18 von 18 Stützstellen und alle drei Umrechnungskoeffizienten nachgerechnet.",
+  "fallzahl": 136,
+  "streuung": null,
+  "stichtag": "2024-07-01",
+  "berichtsjahr": 2024,
+  "modellversion": "GMB 2024",
+  "quelle_url": "https://www.lvermgeo.sachsen-anhalt.de/de/gdp-sachwertfaktoren.html",
+  "quelle_parser": "v1084-WREZ",
+  "quellenvermerk": "© GeoBasis-DE / LVermGeo ST — Gutachterausschuss für Grundstückswerte in Sachsen-Anhalt, Sachwertfaktoren für Reihenhäuser und Doppelhaushälften veröffentlicht am 22.01.2025, Landesamt für Vermessung und Geoinformation Sachsen-Anhalt",
+  "lizenz": "kein Lizenzvermerk im Dokument. Es gelten die Nutzungsbedingungen des LVermGeo Sachsen-Anhalt V 5.0 (Stand 01.03.2024, https://www.lvermgeo.sachsen-anhalt.de/de/datei/anzeigen/id/3567,501/nutzungsbedingungen_b.pdf), Nr. 1: „Auch Daten der Grundstückswertermittlung entsprechend Kapitel 3, Teil 1 des Baugesetzbuches (BauGB) und der Verordnung über den Gutachterausschuss für Grundstückswerte sind ,Daten‘ im Sinne der folgenden Bestimmungen.“ Nr. 2: „Offene Daten des LVermGeo dürfen frei genutzt werden unter der Lizenz ,Datenlizenz Deutschland - Namensnennung - Version 2.0‘ (www.govdata.de/dl-de/by-2-0). Der Bereitsteller … ist mit ,© GeoBasis-DE / LVermGeo ST‘ zu bezeichnen.“ Das Blatt ist kostenfrei, ohne Personenbezug und ohne Rechte Dritter veröffentlicht — damit offene Daten nach Nr. 2 (dl-de/by-2-0, Namensnennung). Bestätigung beim LVermGeo (service.lvermgeo@sachsen-anhalt.de) empfohlen.",
+  "verwendung": "produkt",
+  "auflagen": "Quellenangabe. Die Modellparameter der landesweiten Modellbeschreibung sind einzuhalten (Modellkonformität).",
+  "fundstelle": "Sachwertfaktoren für Reihenhäuser und Doppelhaushälften, Altmarkkreis Salzwedel und Landkreis Stendal, veröffentlicht am 22.01.2025, S. 1–2.",
+  "geerntet_am": "2026-12-07"
  }
 ]

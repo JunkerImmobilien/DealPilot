@@ -2142,7 +2142,8 @@
   "gebiet_name": "Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Wiesbaden",
   "gaa_name": "Gutachterausschuss für Immobilienwerte für den Bereich der Stadt Wiesbaden",
   "kennzahl": "liegenschaftszinssatz",
-  "zweig": "efh",
+  "zweig": "ezfh",
+  "zweig_hinweis": "Umgestellt 07.12.2026 von efh auf ezfh: der Bericht nennt die Spalte „Ein-/Zweifamilienhäuser“, und der IMB 2026 führt dieselbe Spalte unter ezfh (lzs-he-2026.json, 1,9 %). Unter efh lief dieser Satz von 2024 VOR dem Satz 2026, weil die Zweigsuche für ein Einfamilienhaus zuerst efh, dann ezfh fragt (ValuationService). Jetzt entscheidet der Jahrgang (findeZweig: jüngster Satz; _zumStichtag: Modell des Stichtags); dieser Satz bleibt für Stichtage vor 2026.",
   "formel": {
    "form": "konstante",
    "liefert": "prozent",

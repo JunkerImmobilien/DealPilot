@@ -43,7 +43,7 @@ const WERKZEUGE_MIT_ANSICHT = ['dealpilot_start', 'einrichtung_gefuehrt', 'einri
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-start', title: 'DealPilot Start und Einrichtung', mimeType: UI_MIME,
   description: 'Start mit drei Wegen, geführte Einrichtung, Neues Objekt (Vermieten oder Selbst nutzen), Quick-Check und Haus-Check geführt mit Ergebnis (MCP App).' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
 /* ── Zugänge nach außen, im Prüfer ersetzbar ── */
 const STANDARD = {

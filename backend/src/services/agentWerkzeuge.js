@@ -64,7 +64,30 @@ const flowProfil = require('./flowProfil');           /* v3290: Bewertungsprofil
 
 /* ═══ LESEN ═══════════════════════════════════════════════════════════ */
 
-async function objekte_liste(ctx) {
+/* v6390 · Suchwort und Status für die Objektliste (Marcel 07.12.2026: „Welche Objekte habe ich in Musterstadt?“ als Karten).
+   Ohne Argumente unverändert (Telegram, Hub). Suchwort: alle Wörter müssen in Anschrift, PLZ, Ort, Objektnummer oder Objektart
+   stehen, Groß- und Kleinschreibung und ß/ss egal. Die Nummer bleibt die der ganzen Liste. */
+function _suchNorm(t) { return String(t == null ? '' : t).toLowerCase().replace(/ß/g, 'ss').replace(/[^a-z0-9äöü]+/g, ' ').trim(); }
+function _objekteFiltern(ergebnis, args) {
+  const a = args || {};
+  const wort = _suchNorm(a.suche).slice(0, 80), st = typeof a.status === 'string' ? a.status : null;
+  if (!wort && !st) return ergebnis;
+  const teile = wort ? wort.split(' ').filter(Boolean) : [];
+  const gesamt = ergebnis.objekte.length;
+  ergebnis.objekte = ergebnis.objekte.filter((o) => {
+    if (st && o.status !== st) return false;
+    if (!teile.length) return true;
+    const h = _suchNorm([o.adresse, o.objektnummer, o.objektart].join(' '));
+    return teile.every((t) => h.indexOf(t) >= 0);
+  });
+  ergebnis.anzahl = ergebnis.objekte.length;
+  ergebnis.anzahl_gesamt = gesamt;
+  ergebnis.filter = { suche: wort ? String(a.suche).trim().slice(0, 80) : null, status: st };
+  if (!ergebnis.objekte.length) ergebnis.hinweis_filter = 'Zu diesem Suchwort passt kein Objekt. Ohne suche aufrufen, um alle ' + gesamt + ' Objekte zu sehen.';
+  return ergebnis;
+}
+
+async function objekte_liste(ctx, args) {
   const liste = await dialog.objekteListe(ctx.userId, 60);
   const r = await query(
     `SELECT id,
@@ -132,7 +155,7 @@ async function objekte_liste(ctx) {
       gruppen[k].forEach((o) => { o.gleiche_adresse_wie = gruppen[k].filter((x) => x !== o).map((x) => x.objektnummer || x.id); });
     }
   });
-  return ergebnis;
+  return _objekteFiltern(ergebnis, args);
 }
 
 async function objekt_lesen(ctx, args) {
@@ -4305,8 +4328,12 @@ const WERKZEUGE = [
     beschreibung: 'Alle Objekte des Nutzers mit Nummer, Objektnummer der App (z. B. 2026-1056), Adresse, Status '
       + '(In Prüfung (Ankauf), Gewonnen · im Bestand, Verloren), angelegt und geaendert am, Objektart, Kaufpreis, '
       + 'Wohnflaeche, Baujahr und Scores. Gegenueber dem Nutzer Objekte mit Objektnummer und Adresse benennen, '
-      + 'bei gleicher Adresse mit Status, Datum und unterscheidet_sich_in, nie nur mit der laufenden Nummer.',
-    parameter: { type: 'object', properties: {}, additionalProperties: false } },
+      + 'bei gleicher Adresse mit Status, Datum und unterscheidet_sich_in, nie nur mit der laufenden Nummer. '
+      + 'Fragt der Nutzer nach einem Ort, einer Straße oder PLZ („Welche Objekte habe ich in Musterstadt?“), das Wort als suche mitgeben.',
+    parameter: { type: 'object', properties: {
+      suche: { type: 'string', description: 'Optional: Ort, PLZ, Straße, Objektnummer oder Objektart aus der Frage. Leer = alle Objekte' },
+      status: { type: 'string', enum: ['in_pruefung', 'bestand', 'verloren'], description: 'Optional: nur Objekte mit diesem Status' }
+    }, additionalProperties: false } },
 
   /* v1853 · N8 · Der Bankexport als Uebersicht — eine Zeile je Darlehen. */
   { name: 'bank_uebersicht', stufe: 'lesen', fn: bank_uebersicht,
