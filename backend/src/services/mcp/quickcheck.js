@@ -526,7 +526,7 @@ const WERKZEUG = { name: 'quickcheck_auswertung', stufe: 'lesen', fn: quickcheck
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot Quick-Check', mimeType: 'text/html;profile=mcp-app',
   description: 'Ansicht der Quick-Check-Auswertung im DealPilot-Design (MCP App): Ersteinschätzung, Prüfsteine, Zielkaufpreis, Miete, Dafür/Dagegen, Annahmen ändern.' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
 module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, mietspiegelZu, _deps: () => _deps, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
   karteAusBericht, marktwertAusKarte, ARTEN, vergleichsmiete };

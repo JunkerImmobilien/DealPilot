@@ -123,7 +123,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
     var m = e && e.marke;
     var r = document.documentElement.style;
     if (m && m.akzent && /^#[0-9a-fA-F]{6}$/.test(m.akzent)) { r.setProperty('--gold', m.akzent); r.setProperty('--gold-hi', m.akzent); r.setProperty('--gold-lo', m.akzent); }
-    return '<div class="brand"><span class="logo">' + (m && m.name ? esc(m.name) : 'Deal<b>Pilot</b>') + '</span><span class="neben">' + (m && m.name ? 'Plattform DealPilot' : 'Investment Cockpit') + '</span></div>';
+    return '<div class="brand"><span class="logo">' + (m && m.name ? esc(m.name) : '<i class="dp-sym" aria-hidden="true"></i>Deal<b>Pilot</b>') + '</span><span class="neben">' + (m && m.name ? 'Plattform DealPilot' : 'Investment Cockpit') + '</span></div>';
   }
   function kopf(e, titel, satz) { return marke(e) + '<div class="kopf"><h1>' + esc(titel) + '</h1></div>' + (satz ? '<p class="sagen">' + esc(satz) + '</p>' : ''); }
   var SYM = {

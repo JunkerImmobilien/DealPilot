@@ -349,8 +349,8 @@ ol.quellen{padding-left:20px;font-size:12.5px;color:var(--tx2)}ol.quellen li{mar
 
   /* ── Liste der Berichte des Kontos ── */
   function liste(e) {
-    if (!e.berichte || !e.berichte.length) return '<div class="seite"><h2>Marktberichte</h2><p class="sub">Noch kein Marktbericht in diesem Konto.</p></div>';
-    return '<div class="seite liste"><div class="eyebrow">Marktberichte</div><h2>' + e.anzahl + (e.anzahl === 1 ? ' Bericht' : ' Berichte') + '</h2>'
+    if (!e.berichte || !e.berichte.length) return '<div class="marke"><i></i>DealPilot · Marktberichte</div><div class="seite"><h2>Marktberichte</h2><p class="sub">Noch kein Marktbericht in diesem Konto.</p></div>';
+    return '<div class="marke"><i></i>DealPilot · Marktberichte</div><div class="seite liste"><div class="eyebrow">Marktberichte</div><h2>' + e.anzahl + (e.anzahl === 1 ? ' Bericht' : ' Berichte') + '</h2>'
       + '<p class="sub">Antippen blendet den Bericht im Aufbau des PDFs ein.' + (e.ohne_objekt ? ' ' + e.ohne_objekt + ' davon ohne Objekt.' : '') + '</p>'
       + e.berichte.map(function (b) {
         return '<button class="zeile" type="button" data-rid="' + esc(b.report_id) + '" data-oid="' + esc(b.objekt_id || '') + '"><span class="nr">Nr. ' + esc(b.report_id) + '</span>'

@@ -140,7 +140,8 @@ console.log('A  JSON-RPC (services/mcpRpc.js)');
 const z0 = { user_id: 'u1', zugang_id: 1, zustand: {} };
 const ini = await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'pruefer' } } }, z0, 'https://x');
 ok(ini && ini.result && ini.result.protocolVersion === '2025-06-18' && ini.result.capabilities.tools && ini.result.serverInfo.name === 'DealPilot' && ini.result.serverInfo.title === 'DealPilot', 'initialize: Version, Werkzeuge, Servername DealPilot');
-{ const si = ini.result.serverInfo; ok(si.websiteUrl === 'https://dealpilot.immo' && Array.isArray(si.icons) && si.icons.length >= 2 && si.icons.every((i) => /^https:\/\/x\/assets\/dp-pwa-\d+\.png$/.test(i.src) && i.mimeType === 'image/png' && Array.isArray(i.sizes)), 'initialize: websiteUrl und Logo (icons 192/512, PNG, MCP 2025-11-25)'); }
+{ const si = ini.result.serverInfo; ok(si.websiteUrl === 'https://dealpilot.immo' && Array.isArray(si.icons) && si.icons.filter((i) => /^https:\/\/x\/assets\/dp-pwa-\d+\.png$/.test(i.src) && i.mimeType === 'image/png' && Array.isArray(i.sizes)).length >= 2
+    && si.icons.every((i) => /^https:\/\/x\/assets\/(dp-pwa-\d+\.png|dp-symbol\.svg)$/.test(i.src) && Array.isArray(i.sizes)), 'initialize: websiteUrl und Logo (icons 192/512 PNG, seit v6390 dazu dp-symbol.svg, MCP 2025-11-25)'); }
 ok(/info@dealpilot\.immo/.test(ini.result.instructions) && /\[Name 1\]/.test(ini.result.instructions), 'initialize: Kontakt info@dealpilot.immo und Platzhalter-Regel in den Instruktionen');
 const ini2 = await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '1999-01-01' } }, z0, 'https://x');
 ok(ini2.result.protocolVersion === RPC.VERSIONEN[0], 'unbekannte Protokollversion: Server nennt seine (' + RPC.VERSIONEN[0] + ')');

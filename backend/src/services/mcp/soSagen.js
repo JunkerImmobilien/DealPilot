@@ -95,12 +95,15 @@ const BILDEN = {
     L.forEach((o) => { if (o && je[o.status] != null) je[o.status]++; });
     e.anzahl = L.length;
     e.anzahl_je_status = je;
-    if (!L.length) return 'Du hast noch keine Objekte in DealPilot.';
     const teile = [];
     if (je.bestand) teile.push(je.bestand + ' im Bestand');
     if (je.in_pruefung) teile.push(je.in_pruefung + ' in Prüfung');
     if (je.verloren) teile.push(je.verloren + ' verloren');
-    const s1 = 'Du hast ' + _objekte(L.length) + (teile.length ? ', ' + (teile.length > 1 ? teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1] : teile[0]) : '');
+    /* v6390 · mit Suchwort (objekte_liste suche): die Zählung gilt dem Suchwort, nicht dem ganzen Bestand */
+    const zu = e.filter && e.filter.suche ? 'Zu „' + e.filter.suche + '“ hast du ' : 'Du hast ';
+    if (!L.length && e.filter) return zu + 'kein Objekt' + (e.anzahl_gesamt ? ', insgesamt sind es ' + e.anzahl_gesamt : '') + '.';
+    if (!L.length) return 'Du hast noch keine Objekte in DealPilot.';
+    const s1 = zu + _objekte(L.length) + (teile.length ? ', ' + (teile.length > 1 ? teile.slice(0, -1).join(', ') + ' und ' + teile[teile.length - 1] : teile[0]) : '');
     const mitScore = L.filter((o) => _zahl(o.dealscore) != null).sort((a, b) => b.dealscore - a.dealscore);
     const s2 = mitScore.length ? 'Den besten Deal-Score hat ' + (mitScore[0].adresse || 'ein Objekt ohne Anschrift') + ' mit ' + mitScore[0].dealscore : null;
     return _saetze([s1, s2]);

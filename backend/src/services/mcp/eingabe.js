@@ -25,7 +25,7 @@ const ARTEN = { gefuehrt: true, mietleiter: true, immometrica: true };
 const RESSOURCE = { uri: UI_URI, name: 'dealpilot-eingabe', title: 'DealPilot Eingabe, Mietleiter, ImmoMetrica', mimeType: UI_MIME,
   description: 'Geführte Objekterfassung mit Fortschritt, Mietleiter (Ist, zulässig, Ziel) und ImmoMetrica-Angebote mit Kontingent (MCP App).' };
 let _html = null;
-function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
+function uiHtml() { return _html || (_html = require('./ansichtStil').einbetten(fs.readFileSync(UI_DATEI, 'utf8'))); }
 
 /** Gehört das Ergebnis (auch eine Rückfrage des Tors mit vorschau.ergebnis) zu dieser Ansicht? */
 function art(e) {
