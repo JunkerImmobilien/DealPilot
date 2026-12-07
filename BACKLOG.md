@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ Prod-Rollout release-1207f (marktvergleich-1/1a, v6410/v6410a, v6420 GModG, Mietspiegel Emden/Aurich/Norden/Nordenham, Raster Nordhorn, Runde 2 offen) · FERTIG 07.12.2026, Prod 1c8754905
+Merge von staging 6374fd059 auf origin/main, Hückelhoven und Staging-Demos wie main. Mietableitungen ohne Hückelhoven: miete behalten (n 243, neue Fassung schlechter), regional/form übernommen. Alle Prüfer RC 0, Register SOLL = IST 6.515, Miete der fünf neuen Orte Prod = Staging, Greifswald 6,67 unverändert. Journal „release-1207f“. Rest: Connector-Objektfragen nicht in Claude/ChatGPT auf Prod abgenommen, Hückelhoven wartet auf Marcel.
+
 ## ✓ v6420 GModG statt GEG, Energieausweis gültig bis, Skill um die vier Objektfragen · FERTIG 07.12.2026, Staging d504bbcbe (nicht Prod)
 Befund: § 72 GEG (Austauschpflicht Heizkessel) stand in der Risikoprüfung der Unterlagen, im KI-Prompt der Gesamtauswertung, in Besichtigung, Eigennutzer und der Landing-Checkliste als geltendes Recht. Belegt an der Verkündung BGBl. 2026 I Nr. 226 (Art. 1 Nr. 32, §§ 71 bis 73 gestrichen, in Kraft 29.07.2026), gesetze-im-internet.de war nicht erreichbar, Zweitquelle buzer.de. Gültig-bis und Wärmeerzeuger des Energieausweises wurden gelesen, aber nicht gespeichert: jetzt drei Felder, objekt_termine führt den Ablauf. Skill dealpilot-vivi und Pilot-Tabelle um die vier v6410-Werkzeuge. Einzelheiten wissen/2026-12-07.md.
 
