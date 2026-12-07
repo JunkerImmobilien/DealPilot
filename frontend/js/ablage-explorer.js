@@ -363,5 +363,6 @@
     return true;
   }
 
-  window.DpAblageExplorer = { VERSION: 'start-wahl-2', reiter: reiter, einbauen: einbauen, oeffnen: oeffnen };
+  /* v6340 · css, sauber und Anzeige für Einstellungen › Dokumente (dokumente-explorer.js): dieselbe Optik, nicht nachgebaut */
+  window.DpAblageExplorer = { VERSION: 'v6340', reiter: reiter, einbauen: einbauen, oeffnen: oeffnen, css: css, sauber: sauber, anzeige: N, BANK: BANK };
 })();

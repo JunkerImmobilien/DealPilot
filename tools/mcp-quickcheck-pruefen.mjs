@@ -101,7 +101,7 @@ ok(sha(path.join(WURZEL, 'frontend', 'js', 'data', 'kappungsgrenzen.json')) === 
 const QA_HTML = fs.readFileSync(path.join(WURZEL, 'frontend', 'quickcheck-app.html'), 'utf8');
 ['QcAuswertung.knkSaetze(', 'QcAuswertung.ekAuto(', 'QcAuswertung.mietpotenzial(', 'QcAuswertung.score(', 'QcAuswertung.kpCf0(', 'QcAuswertung.prosCons(',
   'QcAuswertung.urteilDaten(', 'QcAuswertung.urteil(', 'QcAuswertung.bewertung(', 'QcAuswertung.bewertungHtml('].forEach((f) => ok(QA_HTML.indexOf(f) >= 0, 'Quick-Check der App ruft ' + f + ')'));
-ok(/<script src="js\/qc-auswertung\.js\?v=v6090"><\/script>/.test(QA_HTML) && QA_HTML.indexOf('qc-auswertung.js?v=') < QA_HTML.indexOf('window._qcKnkPct = function'), 'quickcheck-app.html lädt qc-auswertung.js vor dem ersten Gebrauch');
+ok(/<script src="js\/qc-auswertung\.js\?v=[A-Za-z0-9._-]+"><\/script>/.test(QA_HTML) && QA_HTML.indexOf('qc-auswertung.js?v=') < QA_HTML.indexOf('window._qcKnkPct = function'), 'quickcheck-app.html lädt qc-auswertung.js vor dem ersten Gebrauch');
 ok(QA_HTML.indexOf('function _qcVglAusMs') < 0 && QA_HTML.indexOf('pros.push(`Bruttomietrendite') < 0 && QA_HTML.indexOf("var WORTE = {") < 0
   && QA_HTML.indexOf('const zk = (lbl, v, art, satz)') < 0, 'keine zweite Rechnung mehr inline (Vergleichsmiete, Dafür/Dagegen, Urteilsworte, Zielkaufpreis-Karten)');
 

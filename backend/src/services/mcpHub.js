@@ -29,7 +29,8 @@ const VORSILBE = 'hub_';
 /* nur für den abschaltbaren Schalter MCP_HUB_MIN_PLAN - die Hub-Werkzeuge selbst hängen an keinem Plannamen */
 const PLAN_RANG = ['free', 'starter', 'investor', 'pro', 'partner'];
 /* v6160 · Hub-Werkzeuge, die unabhängig von destructiveHint durch das Einmal-Token-Tor gehen (eine gesendete Mail lässt sich nicht zurückholen) */
-const TOR_IMMER = { entwurf_senden: true };
+/* v6360 · vorhaben_bestaetigen (Makler-Hub 0.46.0) führt ein Vorhaben mit Außenwirkung aus: immer durchs Tor, auch wenn der Hub das sendet-Kennzeichen verliert */
+const TOR_IMMER = { entwurf_senden: true, vorhaben_bestaetigen: true };
 /* v6160 · längere Zeit je Werkzeug: expose_an_dealpilot ruft im Hub unser akquise_expose (Auslesen des Exposés) und wartet darauf */
 const ZEIT_JE_WERKZEUG = { expose_an_dealpilot: 120000 };
 function torPflicht(w) { return !!(w && ((w.annotations && w.annotations.destructiveHint === true) || TOR_IMMER[w.name] === true)); }
@@ -117,7 +118,7 @@ function fuerListe(s) {
     return { name: VORSILBE + w.name, title: name + ': ' + (w.title || w.name.replace(/_/g, ' ')),
       description: name + ': ' + String(w.description || '').slice(0, 2000),
       inputSchema: _schemaMitToken(w.inputSchema && w.inputSchema.type === 'object' ? w.inputSchema : { type: 'object', properties: {} }, torPflicht(w)),
-      annotations: { title: name + ': ' + (w.title || w.name), readOnlyHint: ro, destructiveHint: a.destructiveHint === true,
+      annotations: { title: name + ': ' + (w.title || w.name), readOnlyHint: ro && !torPflicht(w), destructiveHint: a.destructiveHint === true || TOR_IMMER[w.name] === true,
         openWorldHint: a.openWorldHint === true } };
   });
 }

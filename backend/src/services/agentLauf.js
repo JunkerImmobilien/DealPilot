@@ -78,6 +78,7 @@ const wissen = projektwissen.wissen;
 
 const OPENAI_URL = 'https://api.openai.com/v1/responses';
 const kiVerbrauch = require('./kiVerbrauch');   /* v3318 */
+const kiSchluessel = require('./kiSchluessel');   /* v6220 · eigener Schluessel des Kunden hat Vorrang */
 const RUNDEN_MAX = 6;
 
 /* ── v1813c · EINE FRIST AUF DEN RUNDEN IST KEINE FRIST AUF DEM GANZEN ──
@@ -231,9 +232,12 @@ const SYSTEM =
 + 'FORMAT: Telegram-Markdown. *fett* fuer Zahlen und Namen, _kursiv_ fuer '
 + 'Nebenbemerkungen. Keine Ueberschriften, keine Tabellen.';
 
-async function _ruf(body, apiKey) {
+async function _ruf(body, apiKey, userId) {
   /* v3318 · Monatsdeckel vor dem Aufruf, Zeile in ki_verbrauch danach (services/kiVerbrauch.js) */
-  const _eigen = !!(apiKey && apiKey !== config.openai.apiKey);
+  /* v6220 · der gespeicherte Schluessel des Nutzers (Telegram/Hub: Nutzer aus setzeKontext) schlaegt den Vorschlag */
+  const _ks = await kiSchluessel.aufloesen({ vorschlag: apiKey, userId: userId });
+  apiKey = _ks.apiKey;
+  const _eigen = _ks.eigener;
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen, funktion: 'agent' });
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), FRIST_MS);
@@ -246,6 +250,7 @@ async function _ruf(body, apiKey) {
     });
     if (!r.ok) {
       const txt = await r.text();
+      { const _kf = kiSchluessel.fehlerNachAntwort(_ks, r.status, txt); if (_kf) throw _kf; }   /* v6220 · kein Rueckfall */
       const e = new Error('OpenAI ' + r.status + ': ' + txt.slice(0, 300));
       e.status = r.status;
       throw e;
@@ -280,7 +285,8 @@ function _zerlege(data) {
  */
 async function laufen(frage, ctx, opts) {
   const o = opts || {};
-  const apiKey = config.openai.apiKey || o.userApiKey;
+  /* v6220 · Hier stand `config.openai.apiKey || o.userApiKey` - der Kundenschluessel griff nie. */
+  const apiKey = (await kiSchluessel.aufloesen({ userId: ctx && ctx.userId, browserKey: o.userApiKey })).apiKey;
   if (!apiKey) { const e = new Error('Kein OpenAI-Key verfuegbar.'); e.code = 'NO_API_KEY'; throw e; }
 
   /* ── v1927 · DER SCHLUESSEL GEHOERT IN DEN KONTEXT ───────────────────
@@ -341,7 +347,7 @@ async function laufen(frage, ctx, opts) {
       input: eingabe,
       tools: tools,
       max_output_tokens: 4000
-    }, apiKey);
+    }, apiKey, ctx && ctx.userId);
 
     const { text, aufrufe } = _zerlege(data);
     if (text) letzterText = text;

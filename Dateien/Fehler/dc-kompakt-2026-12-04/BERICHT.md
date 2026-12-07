@@ -142,3 +142,29 @@ Prod-Rollout neu aufgenommen werden** (Einbettung 520 px, zugeklappt, Höhe jetz
 `01-haus-check-1280-selbst-zugeklappt.jpg`, `02-startseite-1280-ergebnis-53-solide.png`,
 `03-startseite-1280-ergebnis-87-freigabe.png`, `04-haus-check-1280-ergebnis-62-solide.png`, `05-startseite-390-zugeklappt.png`,
 `06-startseite-390-aufgeklappt.png`, `07-einbettung-520-358-zugeklappt.png`
+
+## Nachtrag 04.12.2026 mittags · Prod und Junker live (dcprod-1)
+
+- **Stempel-Fix** `3b19ae328` (dcprod-1, staging): am Desktop (ab 641 px) zweizeilig, höchstens 118 px, 10 px Schrift, rechts
+  neben dem Ring. Gemessen auf Staging bei 700, 900, 1024, 1280 px: frei von Ring und Stufenwort, innerhalb der Karte
+  (1280: Stempel x 1043 bis 1166, Ring bis 1032). 390 px unverändert im Fluss unter der Skala. Buster `dealcheck-glanz.css?v=dcprod-1`.
+- **Prod:** dc-bilder-1 bis 1b samt Bericht und den zwölf webp unter `frontend/landing/assets/img/dc-bg/`, dc-kompakt-1 bis 1d und
+  der Stempel-Fix per cherry-pick auf origin/main, **main `ad9a9d7f7`**. Prüfer grün: score-ketten (442), buster-ebenen,
+  landing-schema (39), sitemap-lastmod (0 abweichend), vorschau (9, Gegenprobe 19/19). Prod: Haupt-DB gesichert
+  (`/root/backups/haupt-20261204-1100-dcprod.sql.gz`, 7,4 MB, 124 Tabellen), kein Build lief, `git pull --ff-only`.
+- **Nachgemessen auf dealpilot.immo:** 53 Punkte (150.000 € / 670 € / PLZ 12345) „Prüfen und verhandeln“ gold, 1280 und 390 ohne
+  Überlappung. Aufklappen 1280: 666 → 1037 → 666 px, 390: 737 → 1149 px, `inert` offen false. haus-check.html: Selbst nutzen
+  `efh-1` → nach 6,5 s `efh-2`, Vermieten `mfh-1`, zurück `efh-1`, Haus-Check zu/auf 532/952 px, 62 „Prüfen und verhandeln“.
+  Einbettung zugeklappt: 520 px → 450 px (wie `melden()` rechnet), 358 px → 487 px.
+- **Junker live:** Commits `adfc106`, `6de4b0b` (Datenschutzabschnitt „Deal-Check von DealPilot“, Vorschaubild vom Prod-Stand
+  520 × 446), `dd00a41` (Journal). dev im Browser geprüft, `-Uebernehmen -Bestaetigt`, 10 Dateien lokal = dev = live (sha256).
+  Live 1280: Karte lädt beim Scrollen ohne Klick von dealpilot.immo, `dp:hoehe` 561 → 512 → 450, Fokus bleibt auf BODY.
+- **Datenschutz, gemessen statt angenommen:** Die Einbettung überträgt an app.dealpilot.immo nur PLZ und optional Ort, Baujahr,
+  Wohnfläche, Objektart, Wohnungen, Modernisierungspunkte (`/market-stats/schnellcheck`), dazu `/market-rates/bauzins` und
+  `/public/hauscheck/preis` ohne Parameter. **Kaufpreis und Miete gehen nicht raus** (der Vorschlag oben nannte den Kaufpreis,
+  das war falsch). Keine DB-Zeile je Abfrage, Antwort 24 h im Arbeitsspeicher. Caddy protokolliert mit `ip_mask 16 32` nach
+  stdout (Docker json-file ohne Rotation, Log beginnt am 03.12.). sessionStorage `dp_quelle`, `dp_dc_erw_*`, keine Cookies.
+
+Offen: DealPilots Datenschutzerklärung verspricht für Server-Logs 30 Tage, auf Prod ist für den Caddy-Container keine
+Log-Rotation eingestellt (kein `daemon.json`, LogConfig leer). Gekürzt sind die IPs schon beim Schreiben, eine feste
+Löschfrist ist damit aber nicht technisch belegt. Für den Junker-Abschnitt offen: § 25 TDDDG zu `dp_quelle` (Anwalt).

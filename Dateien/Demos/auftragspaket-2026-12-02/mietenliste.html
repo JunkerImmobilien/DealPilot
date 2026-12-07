@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mietenliste nach Baujahr und Größe · gibt es schon</title><link rel="stylesheet" href="dp-demo.css">
+<style>
+.mod{background:var(--creme);color:#050505;border-radius:16px;max-width:720px;margin:20px auto;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.mod .k{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #EFE7D6}
+.mod .k b{font:600 18px 'Space Grotesk'}
+.mod .i{padding:16px 20px}
+.mod table td,.mod table th{border-bottom:1px solid #EFE7D6;color:#050505;text-align:right;font-size:13px}
+.mod table th{color:#6b6355;font-size:10px}
+.mod td:first-child,.mod th:first-child,.mod td:nth-child(2),.mod th:nth-child(2){text-align:left}
+.mod small{display:block;font-size:10.5px;color:#6b6355}
+.mod .hier{outline:2px solid #C9A84C;outline-offset:-2px;border-radius:4px;font-weight:700}
+.mod .zo{background:#FBF6E9}
+.zeile-app{display:flex;align-items:center;gap:10px;background:#121214;border:1px solid var(--linie);border-radius:12px;padding:12px 14px;max-width:720px;margin:10px auto}
+.zeile-app .tk{margin-left:auto;border:1px solid var(--gold);color:var(--gold-hi);border-radius:8px;padding:5px 10px;font:600 12px Inter}
+</style></head>
+<body>
+<div class="kopf"><div class="marke">Deal<b>Pilot</b> <span class="mono" style="margin-left:10px">Mietenliste</span></div><a class="knopf leer klein" href="index.html">Zur Übersicht</a></div>
+<div class="wrap">
+<h1>Die Mietenliste gibt es schon</h1>
+<div class="box">
+<p><b>Gebaut am 01.12.2026 als MT3</b> (<code>frontend/js/miete-tabelle.js</code>, Route <code>GET /marktbericht/mietspiegel/raster</code>):</p>
+<ul>
+<li><b>Wo:</b> Reiter <b>Miete</b>, in der Zeile mit der Vergleichsmiete (Mietspiegel-Hinweis <code>#ms-hinweis</code>). Dort steht der Knopf <b>„Tabelle“</b>. Er erscheint nur, wenn die Gemeinde des Objekts bekannt ist (PLZ und Ort eingetragen).</li>
+<li><b>Was:</b> Fenster „Tabelle für &lt;Gemeinde&gt;“ mit Baujahr (1955, 1970, 1985, 2000, ab 2015) × Modernisierung (0, 8, 14, 19 Punkte) × Wohnfläche (45, 70, 100 m²). Je Zelle Mittelwert und Spanne. Die Zelle, die dem Objekt am nächsten liegt, ist markiert.</li>
+<li><b>Rechnung:</b> Jede Zelle rechnet der Server mit derselben Funktion wie die Zahl im Reiter. Lage, Ausstattung und Merkmale reisen mit.</li>
+<li><b>M8-Regel eingehalten:</b> In Städten mit gesperrtem Gemeinde-Mietspiegel liefert die Route nur die <b>DealPilot-Näherung</b>, nie die Tabelle des Mietspiegels (<code>werte.js ausgabeWerteFuer()</code>). Die Quelle steht unter der Tabelle.</li>
+<li><b>Schließen</b> nur über ×, „Schließen“ oder Esc.</li>
+</ul>
+<p class="hinweis">So sieht es aus. Nachgebaut, die Zahlen sind <b>Beispielwerte</b>.</p>
+</div>
+<div class="zeile-app"><span class="mono">Vergleichsmiete</span><span>ca. 5,83 bis 6,59 €/m² · DealPilot-Näherung</span><span class="tk">Tabelle</span></div>
+<div class="mod"><div class="k"><b>Tabelle für Beispielgemeinde</b><span>×</span></div><div class="i">
+<table><tr><th>Baujahr</th><th>Modernisierung</th><th>45 m²</th><th>70 m²</th><th>100 m²</th></tr>
+<tr><td><b>1970</b></td><td>keine</td><td>6,40<small>5,70 bis 7,10</small></td><td>5,90<small>5,30 bis 6,60</small></td><td>5,60<small>5,00 bis 6,20</small></td></tr>
+<tr class="zo"><td></td><td>8 Punkte</td><td>6,80<small>6,10 bis 7,50</small></td><td class="hier">6,20<small>5,60 bis 6,90</small></td><td>5,90<small>5,30 bis 6,60</small></td></tr>
+<tr><td></td><td>19 Punkte</td><td>7,60<small>6,80 bis 8,40</small></td><td>6,90<small>6,20 bis 7,60</small></td><td>6,60<small>5,90 bis 7,30</small></td></tr>
+<tr><td><b>1985</b></td><td>keine</td><td>6,70<small>6,00 bis 7,40</small></td><td>6,20<small>5,60 bis 6,90</small></td><td>5,90<small>5,30 bis 6,50</small></td></tr>
+</table>
+<p style="font-size:12px;color:#3a352c;margin:12px 0 0">Nettokaltmiete in €/m², Mittelwert und Spanne. Quelle: DealPilot-Näherung aus amtlichen Mietdaten der Gemeinde. Die markierte Zelle liegt deinem Objekt am nächsten.</p>
+</div></div>
+<div class="box"><h3>Vorschläge</h3><ol>
+<li><b>Knopf sichtbarer:</b> „Tabelle“ heißt künftig „Mieten nach Baujahr und Größe“ und steht als eigener Knopf neben „Mietpreis recherchieren“, nicht klein in der Hinweiszeile. Darum war er schwer zu finden.</li>
+<li><b>Ohne PLZ</b> erscheint der Knopf trotzdem, mit dem Hinweis „PLZ und Ort eintragen, dann rechnen wir die Tabelle“, statt unsichtbar zu sein.</li>
+<li><b>Auch im Quick Boarding</b> als kleiner Link unter der Vergleichsmiete.</li>
+</ol></div>
+</div></body></html>

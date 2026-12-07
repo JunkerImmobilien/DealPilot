@@ -20,10 +20,24 @@
      Zweiter Bereich „Verbinden und lernen“ (start-verbinden-1), kleinere Kacheln:
      Videothek                → dealpilot.immo/videothek.html (eigener Tab)
      Mit Claude verbinden     → DpMcpApps.anleitung() (mcp-apps.js), nur mit Vorschau 'mcp' (DpVorschau.frei)
+     Mit ChatGPT verbinden    → DpMcpApps.anleitung('chatgpt'), dasselbe Fenster mit dem ChatGPT-Teil offen (v6250)
      Verbindungen             → Fenster mit dem Stand je Integration (nur lesende GETs der vorhandenen Karten) und dem
                                 Sprung in die vorhandene Einstellungs-Karte über sprung.js (dp_sprung, DpSprung.ausfuehren)
      Hilfe                    → DealPilotHilfe.oeffne() bzw. showHelp()
      Zuletzt bearbeitet       → loadSaved(key) der Karten in der Seitenleiste (storage.js), nach data-updated
+   v6260 · Marcel 06.12.2026: „Wenn ein Kunde startet, sollte er am Anfang auch die Videothek vorgeschlagen bekommen. Das
+   Investorenset sollte vielleicht auch unter Start zu finden sein.“
+     Videothek-Empfehlung  → Kachel oben im Start mit drei Einstiegsvideos aus der EINEN Liste
+                             landing/assets/videothek/videos.json (dieselbe Datei wie dealpilot.immo/videothek.html), Klick
+                             öffnet videothek.html?v=<id>. Investor: Spot und Überblick 1 und 2, Partner (Menü Partner-Cockpit
+                             frei): Partner 1 bis 3. Selbstnutzer ist keine Eigenschaft des Kontos, sondern des Objekts, deshalb
+                             keine eigene Auswahl. Nur für neue Konten (createdAt jünger als 30 Tage, dieselbe Regel wie
+                             onboarding.js _neuesKonto), bis die Videothek einmal aus dem Start geöffnet oder die Kachel per ×
+                             geschlossen ist. Gemerkt am KONTO: user_settings „hinweise“ (hinweise.js) Schlüssel
+                             start_videothek, gelesen und gemischt geschrieben, damit andere Hinweise erhalten bleiben.
+                             Zurück über die Pilot-Hilfe, Chip „Einstiegsvideos“ (window.dpStartVideothek).
+     Dein Anlegerprofil     → Einstellungen › Mein Profil (showSettings('standardwerte'), dort „Dein Anlegerprofil“ mit den
+                             Sets aus standardwerte-karten.js). Der vorhandene Ort, nichts doppelt.
    Farben über die Whitelabel-Tokens, Gold nur als Akzent. Das Fenster nach dem Dateiwählen schließt nur per × oder Esc. */
 (function () {
   'use strict';
@@ -75,6 +89,32 @@
     + '#dp-start .dps-k2 small{display:block;font-size:11.5px;line-height:1.35;color:#6B6356}'
     + '#dp-start .dps-k2 .neu{display:inline-block;margin-left:6px;font:700 8.5px "JetBrains Mono",monospace;letter-spacing:.08em;color:#5a4a14;background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 22%,#fff);border-radius:999px;padding:1px 6px;vertical-align:1px}'
     + '#dp-start .dps-k2[hidden]{display:none}'
+    /* v6260 · Videothek-Empfehlung für neue Konten */
+    + '#dp-start .dps-vt{position:relative;border:1px solid #E9E1D0;border-radius:16px;background:#fff;padding:16px 18px 14px;margin:0 0 16px;box-shadow:0 1px 2px rgba(5,5,5,.04)}'
+    + '#dp-start .dps-vt[hidden]{display:none}'
+    + '#dp-start .dps-vt-kopf{display:flex;align-items:flex-start;gap:12px;margin:0 36px 12px 0}'
+    + '#dp-start .dps-vt-kopf .dps-ic{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#FBF6E9;color:var(--wl-b8932f,#b8932f)}'
+    + '#dp-start .dps-vt-kopf b{display:block;font:600 16px "Space Grotesk",system-ui,sans-serif;color:#050505;margin:1px 0 3px}'
+    + '#dp-start .dps-vt-kopf small{display:block;font-size:12.5px;line-height:1.45;color:#5C564C}'
+    + '#dp-start .dps-vt-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:8px;border:1px solid #E9E1D0;background:#FDFCFA;color:#5C564C;display:grid;place-items:center;cursor:pointer;padding:0;min-height:0}'
+    + '#dp-start .dps-vt-x:hover,#dp-start .dps-vt-x:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);color:#050505;outline:none}'
+    + '#dp-start .dps-vt-x svg{width:14px;height:14px;pointer-events:none}'
+    + '#dp-start .dps-vt-liste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
+    + '#dp-start .dps-vt-v{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid #EFE9DC;border-radius:12px;background:#FDFCFA;padding:8px;cursor:pointer;font:inherit;color:inherit;min-width:0;transition:border-color .15s,box-shadow .15s,transform .15s}'
+    + '#dp-start .dps-vt-v:hover,#dp-start .dps-vt-v:focus-visible{border-color:var(--wl-c9a84c,#C9A84C);background:#fff;box-shadow:0 6px 16px rgba(5,5,5,.06);transform:translateY(-1px);outline:none}'
+    + '#dp-start .dps-vt-bild{position:relative;display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#F4EEE1}'
+    + '#dp-start .dps-vt-bild img{display:block;width:100%;height:100%;object-fit:cover}'
+    + '#dp-start .dps-vt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,5,.72);color:var(--wl-e8cc7a,#E8CC7A)}'
+    + '#dp-start .dps-vt-play svg{width:16px;height:16px;margin-left:2px}'
+    + '#dp-start .dps-vt-dauer{position:absolute;right:6px;bottom:6px;font:600 10px "JetBrains Mono",monospace;letter-spacing:.04em;color:#fff;background:rgba(5,5,5,.72);border-radius:5px;padding:2px 6px}'
+    + '#dp-start .dps-vt-text{display:block;padding:0 4px 4px;min-width:0}'
+    + '#dp-start .dps-vt-text b{display:block;font:600 13.5px Inter,system-ui,sans-serif;color:#050505;margin:0 0 2px}'
+    + '#dp-start .dps-vt-text small{display:block;font-size:12px;line-height:1.4;color:#5C564C}'
+    + '#dp-start .dps-vt-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:#7A7266}'
+    + '#dp-start .dps-vt-alle{border:0;background:transparent;padding:0;font:600 13px Inter,system-ui,sans-serif;color:#050505;text-decoration:underline;text-decoration-color:var(--wl-c9a84c,#C9A84C);text-underline-offset:3px;cursor:pointer;min-height:0}'
+    + '@media (max-width:640px){#dp-start .dps-vt{padding:14px 12px 12px}#dp-start .dps-vt-liste{grid-template-columns:1fr;gap:8px}'
+    + '#dp-start .dps-vt-v{flex-direction:row;align-items:center;gap:10px;padding:6px}#dp-start .dps-vt-bild{flex:0 0 112px;width:112px}'
+    + '#dp-start .dps-vt-play{width:28px;height:28px}#dp-start .dps-vt-play svg{width:12px;height:12px}#dp-start .dps-vt-text{padding:0;flex:1}}'
     + '@media (max-width:640px){#dp-start{padding:16px 12px 30px}#dp-start h2{font-size:23px}#dp-start .dps-drop{padding:22px 14px}'
     + '#dp-start .dps-raster{grid-template-columns:1fr 1fr;gap:10px}#dp-start .dps-k{flex-direction:column;gap:8px;padding:12px}#dp-start .dps-k small{font-size:11.5px}'
     + '#dp-start .dps-raster2{grid-template-columns:1fr 1fr;gap:8px}#dp-start .dps-k2{flex-direction:column;align-items:flex-start;gap:6px;padding:10px}#dp-start .dps-k2 small{font-size:11px}}'
@@ -87,7 +127,11 @@
     partner: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.7 2.6 2.4 3 5.2"/></svg>',
     video: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
     claude: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
+    chatgpt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
     verb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></svg>',
+    profil: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',   /* v6260 */
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     hilfe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
     hoch: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>'
   };
@@ -125,15 +169,24 @@
       + (istPartner() ? karte('partner', 'Partner-Cockpit', 'Kunden, Objekte senden und Anmerkungen.', 'data-dps="partner"') : '');
     /* start-verbinden-1 · Marcel 04.12.2026: „darunter solche Sachen wie Videothek, Verbindungen, Konnektoren mit den
        Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
-    var k2 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
-      + karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
-      + karte2('verb', 'Verbindungen', 'Makler-Hub, ViVi, Telegram, ImmoMetrica und API mit Stand.', 'data-dps="verbindungen"')
+    /* v6300 · Marcel 06.12.2026: „Verbinden und lernen könnte man trennen in Verbindungen und Einstellungen und
+       darunter Lernen mit der Hilfe und der Videothek.“ k2 = Verbindungen und Einstellungen, k3 = Lernen. */
+    var k2 = karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
+      /* v6250 · Marcel 06.12.2026: „ChatGPT MCP sollte auch unter Start in Verbindung mit ‚Mit Claude verbinden‘ möglich sein.“
+         Eigene Kachel gleich daneben, dieselbe Freigabe (Vorschau 'mcp'), dasselbe Fenster mit dem ChatGPT-Teil offen. */
+      + karte2('chatgpt', 'Mit ChatGPT verbinden', 'Dieselbe Verbindung für ChatGPT im Browser.', 'data-dps="chatgpt" hidden')
+      /* v6260 · „Das Investorenset sollte vielleicht auch unter Start zu finden sein“: das Anlegerprofil (Sets Ausgewogen,
+         Vorsichtig, Renditeorientiert) liegt in Einstellungen › Mein Profil. Die Kachel springt dorthin. */
+      + karte2('profil', 'Dein Anlegerprofil', 'Ausgewogen, vorsichtig oder renditeorientiert. Damit rechnet jedes Objekt.', 'data-dps="profil"')
+      + karte2('verb', 'Verbindungen', 'Claude, ChatGPT, Makler-Hub, ViVi, Telegram, API und mehr mit Stand.', 'data-dps="verbindungen"');
+    var k3 = karte2('video', 'Videothek', 'Jeder Bereich in wenigen Minuten erklärt.', 'data-dps="video"')
       + karte2('hilfe', 'Hilfe', 'Themen, Prozess-Atlas und der Pilot auf F1.', 'data-dps="hilfe"');
     var z = zuletzt();
     return '<div class="dps-in">'
       + '<div class="dps-eye">Pre-Flight · Start</div>'
       + '<h2>Womit willst du starten?</h2>'
       + '<p class="dps-unter">Zieh deine Unterlagen hinein oder wähl einen Weg. Alles andere findest du links im Menü.</p>'
+      + '<section class="dps-vt" id="dps-vt" hidden aria-label="Einstiegsvideos"></section>'   /* v6260 · gefüllt von vtFuellen() */
       + '<div class="dps-drop" id="dps-drop" role="button" tabindex="0" aria-label="Unterlagen auswählen oder hineinziehen">'
       + '<div class="dps-pfeil">' + IC.hoch + '</div>'
       + '<b>Unterlagen hier hineinziehen</b>'
@@ -143,7 +196,8 @@
       + '<input type="file" id="dps-input" multiple accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="display:none">'
       + '<div class="dps-status" id="dps-status" aria-live="polite"></div></div>'
       + '<div class="dps-titel2">Oder direkt</div><div class="dps-raster">' + k + '</div>'
-      + '<div class="dps-titel2">Verbinden und lernen</div><div class="dps-raster2">' + k2 + '</div>'
+      + '<div class="dps-titel2">Verbindungen und Einstellungen</div><div class="dps-raster2">' + k2 + '</div>'
+      + '<div class="dps-titel2">Lernen</div><div class="dps-raster2 dps-lernen">' + k3 + '</div>'
       + (z.length ? '<div class="dps-titel2">Zuletzt bearbeitet</div><div class="dps-zuletzt">' + z.map(function (o) {
           return '<button type="button" class="dps-z" data-dps-key="' + esc(o.key) + '"><span>' + esc(o.text) + '</span>' + (o.seq ? '<i>' + esc(o.seq) + '</i>' : '') + '</button>';
         }).join('') + '</div>' : '')
@@ -355,17 +409,26 @@
     + '.dpsv-pille::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}'
     + '.dpsv-pille.ok{background:rgba(63,165,108,.12);color:#2E7D52}'
     + '.dpsv-pille.paket{background:#F6F3EC;color:#8A8276}'
+    + '.dpsv-pille.fehler{background:rgba(184,98,92,.12);color:#A04E48}'   /* v6250 · Statusfarbe Rot, nie tokenisiert */
+    + '.dpsv-zeile[data-v="ki"] .dpsv-pille{text-transform:none;letter-spacing:.02em}'   /* v6250 · OpenAI ••••1234 nicht in Versalien */
     + '.dpsv-knopf{flex:0 0 auto;border:1.5px solid #0a0a0a;border-radius:9px;padding:8px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;background:#0a0a0a;color:var(--wl-e8cc7a,#E8CC7A);min-height:0;white-space:nowrap}'
     + '.dpsv-knopf.leise{background:#fff;color:#2A2727;border-color:#D9D2C4}'
     + '.dpsv-knopf:hover{border-color:var(--wl-c9a84c,#C9A84C)}'
+    + '.dpsv-zeile code{font:12px "JetBrains Mono",monospace;color:#2A2727;background:#F4EFE4;border-radius:6px;padding:1px 6px;display:inline-block;max-width:100%;overflow-wrap:anywhere}'   /* v6280 */
+    + '.dpsv-knoepfe{flex:0 0 auto;display:flex;gap:6px}'
     + '.dpsv-satz{margin:0 0 12px;font-size:13px;line-height:1.5;color:#4A443B}'
-    + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}}';
+    + '@media (max-width:560px){.dpsv-zeile{flex-wrap:wrap}.dpsv-zeile .mitte{flex:1 1 calc(100% - 50px)}.dpsv-knopf{width:100%}.dpsv-knoepfe{width:100%}.dpsv-knoepfe .dpsv-knopf{flex:1 1 0;width:auto}}';
   var VERB_IC = {
     claude: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6M12 7v6"/></svg>',
     hub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
     vivi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 13h6M9 17h6"/></svg>',
     telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 7-5"/></svg>',
     immometrica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+    chatgpt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>',
+    ki: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>',
+    /* v6280 · ViVi-Connector und Skill */
+    vivimcp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12"/><path d="M10 14h4M12 12v4"/></svg>',
+    skill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
     api: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M16 6l3 3"/></svg>'
   };
   function verbZeile(id, titel, satz) {
@@ -395,8 +458,20 @@
       + '<div class="dpsw-body">'
       + '<p class="dpsv-satz">Zugangsdaten trägst du nur in DealPilot ein, sie werden verschlüsselt gespeichert und nirgends angezeigt.</p>'
       + verbZeile('claude', 'Claude', 'DealPilot im Chat mit Claude, am Rechner und auf dem Handy.')
+      + verbZeile('chatgpt', 'ChatGPT', 'Derselbe Connector in ChatGPT im Browser.')   /* v6250 */
+      + verbZeile('ki', 'Eigener KI-Schlüssel', 'Pilot, Co-Pilot und Analysen über dein Konto bei OpenAI.')   /* v6250 · nur mit Vorschau ki_eigener_schluessel */
       + verbZeile('hub', 'Makler-Hub', 'Termine, Aufgaben und Mails, verknüpft mit deinem DealPilot-Konto.')
       + verbZeile('vivi', 'ViVi', 'Objektverwaltung: Objekte, Mieten und Darlehen abgleichen.')
+      /* v6280 · Marcel 06.12.2026: den Skill „ausdrücklich auch unter Verbindungen“. Adresse und Download kommen aus
+         mcp-apps.js (DpMcpApps.VIVI_MCP, DpMcpApps.skillZip), die Anleitung ist dieselbe wie dort. Nur mit Vorschau 'mcp'. */
+      + '<div class="dpsv-zeile" data-v="vivimcp" hidden><span class="ic" aria-hidden="true">' + VERB_IC.vivimcp + '</span>'
+      + '<span class="mitte"><b>ViVi in Claude/ChatGPT</b><small>Der eigene Connector von ViVi. Zusammen mit DealPilot prüft Claude Nebenkosten, Anlage V und Mieteingänge. Adresse: <code data-vivi-adr></code></small>'
+      + '<span class="dpsv-pille" data-pille>Wird geprüft …</span></span>'
+      + '<button type="button" class="dpsv-knopf leise" data-kopie-vivi>Adresse kopieren</button></div>'
+      + '<div class="dpsv-zeile" data-v="skill" hidden><span class="ic" aria-hidden="true">' + VERB_IC.skill + '</span>'
+      + '<span class="mitte"><b>Skill für Abrechnungen mit ViVi</b><small>Für Claude: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Jahresabschluss. In ChatGPT als Ablauf „Abrechnung mit ViVi“.</small></span>'
+      + '<span class="dpsv-knoepfe"><a class="dpsv-knopf" data-skill-zip download="dealpilot-vivi-skill.zip" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Herunterladen</a>'
+      + '<button type="button" class="dpsv-knopf leise" data-skill-anleitung>Anleitung</button></span></div>'
       + verbZeile('telegram', 'Telegram-Bot', 'Fragen und Quick-Checks unterwegs per Nachricht.')
       + verbZeile('immometrica', 'ImmoMetrica', 'Inserate aus Favoriten und Suchaufträgen übernehmen.')
       + verbZeile('api', 'API-Schlüssel', 'Eigene Anbindungen und Flow-Linien.')
@@ -408,7 +483,7 @@
     function setze(id, stand, text, knopf, ziel) {
       var z = ov.querySelector('[data-v="' + id + '"]'); if (!z) return;
       var p = z.querySelector('[data-pille]'), b = z.querySelector('[data-knopf]');
-      p.className = 'dpsv-pille' + (stand === 'ok' ? ' ok' : stand === 'paket' ? ' paket' : '');
+      p.className = 'dpsv-pille' + (stand === 'ok' ? ' ok' : stand === 'paket' ? ' paket' : stand === 'fehler' ? ' fehler' : '');
       p.textContent = text;
       b.textContent = knopf; b.classList.toggle('leise', stand === 'ok' || stand === 'paket');
       ziele[id] = ziel;
@@ -418,16 +493,45 @@
     var konto = function (feld) { return { art: 'einst', tab: 'account', feld: feld }; };
     var paketZiel = { art: 'einst', tab: 'plan' };
 
-    /* Claude: nur mit Vorschau 'mcp' */
-    var cz = ov.querySelector('[data-v="claude"]');
+    /* Claude und ChatGPT: nur mit Vorschau 'mcp'. v6250 · dieselbe Liste /mcp-zugaenge, getrennt nach Anbieter am
+       gespeicherten Namen (Backend setzt bei ChatGPT „ChatGPT“ davor, mcpZugang.zugangsName, wie anbieterVon in mcp-apps.js).
+       Alexa-Verbindungen zählen weder hier noch dort. */
+    var cz = ov.querySelector('[data-v="claude"]'), gz = ov.querySelector('[data-v="chatgpt"]');
     if (cz) cz.hidden = true;
+    if (gz) gz.hidden = true;
+    function anbieterVon(n) { n = String(n || ''); return /alexa/i.test(n) ? 'alexa' : (/chatgpt|openai/i.test(n) ? 'chatgpt' : 'claude'); }
+    function mcpStand(n) { return [n ? 'ok' : 'offen', n ? (n === 1 ? 'Verbunden' : n + ' Verbindungen') : 'Nicht verbunden', n ? 'Verwalten' : 'Einrichten']; }
     if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) {
       if (!f || !window.DpMcpApps || !cz) return;
-      cz.hidden = false;
+      cz.hidden = false; if (gz) gz.hidden = false;
       abruf('/mcp-zugaenge').then(function (r) {
-        var n = ((r && r.zugaenge) || []).length;
-        setze('claude', n ? 'ok' : 'offen', n ? (n === 1 ? 'Verbunden' : n + ' Verbindungen') : 'Nicht verbunden', n ? 'Verwalten' : 'Einrichten', { art: 'claude' });
-      }).catch(function () { setze('claude', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'claude' }); });
+        var z = (r && r.zugaenge) || [];
+        var nc = z.filter(function (x) { return anbieterVon(x.client_name) === 'claude'; }).length;
+        var ng = z.filter(function (x) { return anbieterVon(x.client_name) === 'chatgpt'; }).length;
+        var a = mcpStand(nc), b = mcpStand(ng);
+        setze('claude', a[0], a[1], a[2], { art: 'claude' });
+        setze('chatgpt', b[0], b[1], b[2], { art: 'chatgpt' });
+      }).catch(function () {
+        setze('claude', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'claude' });
+        setze('chatgpt', 'offen', 'Stand nicht lesbar', 'Anleitung', { art: 'chatgpt' });
+      });
+    });
+    /* v6250 · Eigener KI-Schlüssel (Einstellungen › KI-Anbieter, js/ki-schluessel.js): nur mit Vorschau
+       ki_eigener_schluessel, sonst bleibt die Zeile weg (die Route antwortet dann ohnehin 403). Gelesen wird nur der
+       Stand, den der Reiter selbst zeigt: Anbieter, Endung ••••1234 und Status, nie der Schlüssel. */
+    var kz = ov.querySelector('[data-v="ki"]');
+    if (kz) kz.hidden = true;
+    var KI_STAND = { ok: ['ok', 'gültig'], ungeprueft: ['offen', 'noch nicht geprüft'], ungueltig: ['fehler', 'abgelehnt'], guthaben: ['fehler', 'kein Guthaben'] };
+    if (window.DpVorschau) DpVorschau.frei('ki_eigener_schluessel').then(function (f) {
+      if (!f || !kz) return;
+      kz.hidden = false;
+      var ziel = { art: 'einst', tab: 'ki_anbieter' };
+      abruf('/ki-schluessel').then(function (r) {
+        var s = r && r.schluessel;
+        if (!s) { setze('ki', 'offen', 'Kein Schlüssel', 'Verwalten', ziel); return; }
+        var st = KI_STAND[s.status] || ['offen', String(s.status || '')];
+        setze('ki', st[0], (s.anbieter === 'openai' || !s.anbieter ? 'OpenAI' : String(s.anbieter)) + ' ' + String(s.endung || '') + ', ' + st[1], 'Verwalten', ziel);
+      }).catch(function () { setze('ki', 'offen', 'Stand nicht lesbar', 'Verwalten', ziel); });
     });
     abruf('/hub/status').then(function (r) {
       var imPaket = !!(r && r.paket && r.paket.makler_hub);
@@ -435,12 +539,24 @@
       else if (imPaket) setze('hub', 'offen', 'Nicht verknüpft', 'Im Hub anmelden', { art: 'url', url: HUB_SEITE });
       else setze('hub', 'paket', 'Nicht in deinem Paket', 'Paket ansehen', paketZiel);
     }).catch(function () { setze('hub', 'offen', 'Stand nicht lesbar', 'Paket ansehen', paketZiel); });
+    /* v6280 · ViVi-Connector und Skill: sichtbar mit Vorschau 'mcp' und geladenem mcp-apps.js. Die Pille der Connector-Zeile
+       sagt, ob ViVi in DealPilot verbunden ist (dieselbe Antwort von /vivi/verbindung wie die ViVi-Zeile, kein zweiter Abruf). */
+    var vmz = ov.querySelector('[data-v="vivimcp"]'), skz = ov.querySelector('[data-v="skill"]');
+    function viviPille(t, ok) { var p = vmz && vmz.querySelector('[data-pille]'); if (p) { p.className = 'dpsv-pille' + (ok ? ' ok' : ''); p.textContent = t; } }
+    if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) {
+      var M = window.DpMcpApps;
+      if (!f || !M || !M.skillZip || !vmz || !skz) return;
+      vmz.querySelector('[data-vivi-adr]').textContent = M.VIVI_MCP;
+      skz.querySelector('[data-skill-zip]').setAttribute('href', M.skillZip);
+      vmz.hidden = false; skz.hidden = false;
+    });
     abruf('/vivi/verbindung').then(function (r) {
       var ja = !!(r && r.vivi && r.vivi.exists);
       setze('vivi', ja ? 'ok' : 'offen', ja ? 'Verbunden' : 'Nicht verbunden', ja ? 'Verwalten' : 'Einrichten', konto('pk-vivi-host'));
+      viviPille(ja ? 'ViVi in DealPilot verbunden' : 'ViVi in DealPilot nicht verbunden', ja);
     }).catch(function (e) {
-      if (status(e) === 403) setze('vivi', 'paket', 'Ab Investor', 'Paket ansehen', paketZiel);
-      else setze('vivi', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('pk-vivi-host'));
+      if (status(e) === 403) { setze('vivi', 'paket', 'Ab Investor', 'Paket ansehen', paketZiel); viviPille('ViVi in DealPilot ab Investor', false); }
+      else { setze('vivi', 'offen', 'Stand nicht lesbar', 'Öffnen', konto('pk-vivi-host')); viviPille('Stand nicht lesbar', false); }
     });
     abruf('/telegram/status').then(function (r) {
       var ja = !!(r && r.verbunden), bot = !!(r && r.bot_bereit);
@@ -464,12 +580,28 @@
     document.addEventListener('keydown', escTaste, true);
     ov.addEventListener('click', function (e) {
       if (e.target.closest('[data-zu]')) { zu(); return; }
+      /* v6280 · ViVi-Adresse kopieren (Fenster bleibt offen), Skill-Anleitung im Fenster von mcp-apps.js */
+      var kv = e.target.closest('[data-kopie-vivi]');
+      if (kv) {
+        var adr = (window.DpMcpApps && DpMcpApps.VIVI_MCP) || '';
+        var fertig = function () { kv.textContent = 'Kopiert'; setTimeout(function () { kv.textContent = 'Adresse kopieren'; }, 1800); };
+        /* ohne Zugriff auf die Zwischenablage (Rechte, altes Gerät) die Adresse markieren statt eines blockierenden prompt() */
+        var markieren = function () {
+          try { var c = ov.querySelector('[data-vivi-adr]'), rg = document.createRange(); rg.selectNodeContents(c); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (y) {}
+          kv.textContent = 'Markiert, jetzt kopieren'; setTimeout(function () { kv.textContent = 'Adresse kopieren'; }, 2500);
+        };
+        try { navigator.clipboard.writeText(adr).then(fertig, markieren); } catch (x) { markieren(); }
+        return;
+      }
+      if (e.target.closest('[data-skill-anleitung]')) { zu(); if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('skill'); return; }
+      if (e.target.closest('[data-skill-zip]')) return;   /* Download über den Link selbst */
       var b = e.target.closest('[data-knopf]'); if (!b) return;
       var id = b.closest('[data-v]').getAttribute('data-v'), z = ziele[id];
       if (!z) return;   /* Stand noch nicht da */
       if (z.art === 'url') { window.open(z.url, '_blank', 'noopener'); return; }
       zu();
       if (z.art === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (z.art === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       zeigen(false);
       zuEinstellungen(z.tab, z.feld);
     });
@@ -548,8 +680,12 @@
       if (z) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); try { window.loadSaved(z.getAttribute('data-dps-key')); } catch (x) {} return; }
       var b = e.target.closest ? e.target.closest('[data-dps]') : null; if (!b) return;
       var w = b.getAttribute('data-dps');
-      if (w === 'video') { window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
+      if (w === 'video') { vtErledigt(); window.open(SITE + '/videothek.html', '_blank', 'noopener'); return; }
+      if (w === 'vt-v' || w === 'vt-alle') { vtErledigt(); window.open(SITE + '/videothek.html' + (b.getAttribute('data-vt') || ''), '_blank', 'noopener'); return; }   /* v6260 */
+      if (w === 'vt-zu') { vtErledigt(); return; }
+      if (w === 'profil') { try { if (typeof window.showSettings === 'function') window.showSettings('standardwerte'); } catch (x) {} return; }   /* v6260 · derselbe Weg wie erststart.js */
       if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (w === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       if (w === 'verbindungen') { verbindungen(); return; }
       if (w === 'hilfe') { if (typeof window.showHelp === 'function') window.showHelp(); return; }
       zeigen(false);
@@ -560,6 +696,81 @@
       else if (w === 'leer' && typeof window.setMainView === 'function') window.setMainView('single');
     });
   }
+
+  /* ── v6260 · Videothek-Empfehlung ─────────────────────────────────────────────────────────────────────────────── */
+  var VT_KEY = 'start_videothek', VT_QUELLE = 'landing/assets/videothek/videos.json?v=landing-videothek-28';
+  var VT_WAHL = {
+    investor: ['ueberblick-1-quick-boarding', 'ueberblick-2-objekt-bis-investment-pdf', 'modul-03-datenaufnahme-vier-wege'],   /* v6290 · Marcel 06.12.: Basis-Videos statt Werbespot */
+    partner: ['partner-1', 'partner-2', 'partner-3']
+  };
+  var vtZwingend = false;   /* aus der Pilot-Hilfe zurückgeholt: auch für ältere Konten zeigen */
+  function sitzung() { try { return (window.Auth && Auth.getSession && Auth.getSession()) || null; } catch (e) { return null; } }
+  function neuesKonto() {
+    var s = sitzung(), t = s && s.createdAt ? Date.parse(s.createdAt) : NaN;
+    return Number.isFinite(t) && (Date.now() - t) < 30 * 864e5;
+  }
+  function apiDa() { try { return !!(window.Auth && Auth.apiCall && (!Auth.isApiMode || Auth.isApiMode())); } catch (e) { return false; } }
+  /** Stand der Hinweise am Konto (Server gewinnt), sonst der Browser. → Promise<{}> */
+  function hinweiseLesen() {
+    var lokal = {}; try { lokal = JSON.parse(localStorage.getItem('dp_hinweise') || '{}') || {}; } catch (e) {}
+    if (!apiDa()) return Promise.resolve(lokal);
+    return Auth.apiCall('/user-settings/hinweise').then(function (r) { return (r && r.wert && typeof r.wert === 'object') ? r.wert : lokal; }, function () { return lokal; });
+  }
+  /** Einen Schlüssel setzen oder löschen, die übrigen Hinweise bleiben (frisch gelesen, gemischt geschrieben). */
+  function hinweisSetzen(an) {
+    return hinweiseLesen().then(function (h) {
+      h = h || {};
+      if (an) h[VT_KEY] = true; else delete h[VT_KEY];
+      try { localStorage.setItem('dp_hinweise', JSON.stringify(h)); } catch (e) {}
+      var w = apiDa() ? Auth.apiCall('/user-settings/hinweise', { method: 'PUT', body: { wert: h } }).catch(function () {}) : Promise.resolve();
+      return w.then(function () { try { if (window.DpHinweise && DpHinweise.laden) DpHinweise.laden(); } catch (e) {} });
+    });
+  }
+  function vtErledigt() {
+    vtZwingend = false;
+    var v = el('dps-vt'); if (v) { v.hidden = true; v.innerHTML = ''; }
+    hinweisSetzen(true);
+  }
+  function minuten(s) { var m = Math.max(1, Math.round((Number(s) || 0) / 60)); return m + ' Min.'; }
+  function vtHtml(liste, partner) {
+    return '<button type="button" class="dps-vt-x" data-dps="vt-zu" aria-label="Hinweis schließen">' + IC.x + '</button>'
+      + '<div class="dps-vt-kopf"><span class="dps-ic">' + IC.video + '</span><span><b>Erst mal reinschauen: die Videothek</b>'
+      + '<small>' + (partner ? 'Drei Videos für den Einstieg als Partner. So arbeitest du mit deinen Kunden in DealPilot.' : 'Drei Videos für den Einstieg. So sieht ein Objekt vom Exposé bis zum fertigen Investment-PDF aus.') + '</small></span></div>'
+      + '<div class="dps-vt-liste">' + liste.map(function (v) {
+          return '<button type="button" class="dps-vt-v" data-dps="vt-v" data-vt="?v=' + esc(encodeURIComponent(v.id)) + '">'
+            + '<span class="dps-vt-bild">' + (v.poster ? '<img src="' + esc(v.bild) + '" alt="" loading="lazy" decoding="async">' : '')
+            + '<span class="dps-vt-play">' + IC.play + '</span><span class="dps-vt-dauer">' + esc(minuten(v.dauer_ton || v.dauer)) + '</span></span>'
+            + '<span class="dps-vt-text"><b>' + esc(v.titel) + '</b><small>' + esc(v.unterzeile || v.nutzen || '') + '</small></span></button>';
+        }).join('') + '</div>'
+      + '<div class="dps-vt-fuss"><span>Echte Aufnahmen aus der App, mit Sprecher.</span>'
+      + '<button type="button" class="dps-vt-alle" data-dps="vt-alle" data-vt="' + (partner ? '#reihe-partner' : '') + '">Alle Videos</button></div>';
+  }
+  function vtFuellen(box) {
+    var ziel = box.querySelector('#dps-vt'); if (!ziel) return;
+    if (!vtZwingend && !neuesKonto()) return;   /* bestehende Konten: keine Kachel */
+    var partner = istPartner();
+    Promise.all([vtZwingend ? Promise.resolve({}) : hinweiseLesen(), fetch(VT_QUELLE, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })])
+      .then(function (e) {
+        if (!vtZwingend && e[0] && e[0][VT_KEY] === true) return;
+        var D = e[1] || {}, alle = (D.videos || []).filter(function (v) { return v && v.datei && !v.geplant; });
+        var basis = 'landing/' + (D.basis_bilder || 'assets/videothek/');
+        var liste = VT_WAHL[partner ? 'partner' : 'investor'].map(function (id) { return alle.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean);
+        if (liste.length < 3) {   /* umbenannt oder entfernt: mit der Reihe auffüllen, nie erfinden */
+          alle.filter(function (v) { return v.kategorie === (partner ? 'partner' : 'ueberblick') && liste.indexOf(v) < 0 && v.dauer < 900; }).forEach(function (v) { if (liste.length < 3) liste.push(v); });
+        }
+        if (!liste.length || !el('dps-vt') || el('dps-vt') !== ziel) return;
+        liste.forEach(function (v) { v.bild = basis + v.poster + '?v=v3650'; });
+        ziel.innerHTML = vtHtml(liste, partner);
+        ziel.hidden = false;
+      }).catch(function () { /* ohne Liste keine Kachel, die Kachel Videothek unten bleibt */ });
+  }
+  /* Pilot-Hilfe › „Einstiegsvideos“: Hinweis am Konto zurücksetzen und den Start mit der Kachel öffnen */
+  window.dpStartVideothek = function () {
+    vtZwingend = true;
+    hinweisSetzen(false);
+    if (typeof window.setMainView === 'function') { try { window.setMainView('single'); } catch (e) {} }
+    zeigen(true);
+  };
 
   function behaelter() {
     var box = el(ID); if (box) return box;
@@ -581,8 +792,8 @@
          unter dem Start (iframe 2.304 px hoch). Der Modus selbst wird verlassen, wie partner-kunden.js und
          marktbericht-view.js es beim Öffnen ihres Arbeitsbereichs tun. */
       try { if (document.body.classList.contains('qc-standalone-active') && typeof window.exitQuickCheckMode === 'function') window.exitQuickCheckMode(); } catch (e) {}
-      box.innerHTML = html(); verdrahten(box);
-      if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { var c = box.querySelector('[data-dps="claude"]'); if (c && f && window.DpMcpApps) c.hidden = false; });
+      box.innerHTML = html(); verdrahten(box); vtFuellen(box);
+      if (window.DpVorschau) DpVorschau.frei('mcp').then(function (f) { if (!f || !window.DpMcpApps) return; ['claude', 'chatgpt'].forEach(function (k) { var c = box.querySelector('[data-dps="' + k + '"]'); if (c) c.hidden = false; }); });   /* v6250 · ChatGPT dazu */
       box.classList.add('an'); offen = true;
       document.documentElement.setAttribute('data-dp-start', '1');
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -642,5 +853,5 @@
     setTimeout(function () { if (offen && window._currentObjKey) { zeigen(false); if (typeof window.setMainView === 'function') window.setMainView('single'); } }, 50);
   });
 
-  window.DpStartbereich = { VERSION: 'start-verbinden-1', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
+  window.DpStartbereich = { VERSION: 'v6280', oeffnen: function () { zeigen(true); }, schliessen: function () { zeigen(false); }, offen: function () { return offen; } };
 })();

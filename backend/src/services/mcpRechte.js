@@ -24,9 +24,14 @@ const MERKMALE = { lesen: 'mcp_lesen', schreiben: 'mcp_schreiben', pdf: 'mcp_pdf
    (Free ohne mcp_schreiben) muss eine Linie abwählen können. Der Schreibweg bleibt hinter dem Einmal-Token (stufe schreiben). */
 const IMMER = { hilfe_suchen: true, pakete_und_preise: true, integrationen_status: true, integration_einrichten: true, hub_linien: true, hub_linien_setzen: true };
 
+/* v6240 · Werkzeuge mit Stufe schreiben NUR wegen der Rückfrage mit Einmal-Token, die nichts in DealPilot schreiben: Recht mcp_lesen.
+   immometrica_angebote liest Angebote bei ImmoMetrica und fragt vorher nach dem Verbrauch des Kontingents (services/mcp/immometrica.js). */
+const LESEN_MIT_RUECKFRAGE = { immometrica_angebote: true };
+
 /** Gruppe eines DealPilot-Werkzeugs: immer | lesen | schreiben | pdf | kostet */
 function gruppe(name, stufe) {
   if (IMMER[name]) return 'immer';
+  if (LESEN_MIT_RUECKFRAGE[name]) return 'lesen';
   if (name === 'pdf_erstellen') return 'pdf';
   if (stufe === 'schreiben') return 'schreiben';
   if (stufe === 'kostet') return 'kostet';
@@ -53,4 +58,4 @@ const PAKET_AB = 'Investor';
 const TEXT_GESPERRT = 'DealPilot für Claude gibt es ab dem Paket ' + PAKET_AB + ' (auch in Pro und Partner). Dein Konto hat dieses Paket gerade nicht, deshalb wurde nichts ausgeführt. '
   + 'Hilfe und Pakete gehen weiter. Welche Pakete es gibt, zeigt pakete_und_preise, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html.';
 
-module.exports = { MERKMALE, IMMER, gruppe, bereiche, darf, TEXT_GESPERRT, PAKET_AB };
+module.exports = { MERKMALE, IMMER, LESEN_MIT_RUECKFRAGE, gruppe, bereiche, darf, TEXT_GESPERRT, PAKET_AB };

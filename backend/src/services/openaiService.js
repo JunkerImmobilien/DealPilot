@@ -24,6 +24,7 @@ const ocr = require('./ocr');   /* v3089 · Dokumentbilder nur als geschwaerzter
 const OPENAI_URL = 'https://api.openai.com/v1/responses';
 const ohneMd = require('../utils/ohneMarkdown');   /* v4230 · kein ** in KI-Texten */
 const kiVerbrauch = require('./kiVerbrauch');   /* v3318 · Erfassen + Monatsdeckel */
+const kiSchluessel = require('./kiSchluessel');   /* v6220 · eigener Schluessel des Kunden hat Vorrang */
 
 /* v3318 · LUECKE 5 DES KOSTENBERICHTS: callOpenAI las opts.maxTokens nicht - die Ausgabegrenze war
    immer 16.000 (4o-mini) bzw. 32.000. Jetzt gilt der Wert des Aufrufers, aber mit Luft: die Zahlen
@@ -2031,30 +2032,19 @@ function buildPrompt(payload, opts) {
 /**
  * Ruft OpenAI Responses-API mit web_search-Tool auf.
  *
- * V26: Key-Priorität:
- *   1. Server-Key aus config.openai.apiKey (.env OPENAI_API_KEY)
- *   2. Falls nicht da: userApiKey aus opts (vom Frontend mitgeschickt)
- *   3. Sonst: 503 mit klarer Fehlermeldung
+ * v6220: Key-Priorität (services/kiSchluessel.js aufloesen):
+ *   1. gespeicherter eigener Schluessel des Nutzers (Einstellungen › KI-Anbieter)
+ *   2. Server-Key aus config.openai.apiKey (.env OPENAI_API_KEY)
+ *   3. Falls nicht da: userApiKey aus opts (Altweg V26, vom Frontend mitgeschickt)
+ *   4. Sonst: 503 mit klarer Fehlermeldung
+ *   Faellt der eigene Schluessel aus: KI_EIGENER_SCHLUESSEL (424), KEIN Rueckfall auf unseren.
+ *   (Hier stand bis v6220 `config.openai.apiKey || opts.userApiKey` - der Kundenschluessel griff nie.)
  *
  * User-Keys werden NIE geloggt oder persistiert — nur als Bearer-Token
  * an OpenAI weitergereicht.
  */
 async function callOpenAI(prompt, opts) {
   opts = opts || {};
-  const apiKey = config.openai.apiKey || opts.userApiKey || null;
-  const keySource = config.openai.apiKey
-    ? 'server'
-    : (opts.userApiKey ? 'user' : 'none');
-
-  if (!apiKey) {
-    const err = new Error(
-      'Kein OpenAI-API-Key verfügbar. Bitte entweder serverseitig OPENAI_API_KEY setzen ' +
-      'oder einen persönlichen Key in den Einstellungen hinterlegen.'
-    );
-    err.code = 'NO_API_KEY';
-    throw err;
-  }
-
   const model = opts.model || config.openai.defaultModel;
   const body = {
     model: model,
@@ -2112,6 +2102,20 @@ async function callOpenAI(prompt, opts) {
     // 'seed' bewusst nicht setzen — siehe oben
   }
 
+  /* v6220 · Schluessel direkt vor dem Aufruf aufloesen (ki-deckel-pruefen E) */
+  const _ks = await kiSchluessel.aufloesen({ browserKey: opts.userApiKey });
+  const apiKey = _ks.apiKey;
+  const keySource = _ks.eigener ? 'user' : (apiKey ? 'server' : 'none');
+
+  if (!apiKey) {
+    const err = new Error(
+      'Kein OpenAI-API-Key verfügbar. Bitte entweder serverseitig OPENAI_API_KEY setzen ' +
+      'oder einen persönlichen Key in den Einstellungen hinterlegen.'
+    );
+    err.code = 'NO_API_KEY';
+    throw err;
+  }
+
   /* v3318 · Monatsdeckel VOR dem Aufruf (wirft KI_KONTINGENT, 429). Eigener Schluessel = frei. */
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: keySource === 'user', funktion: opts.kiFunktion });
   const resp = await fetch(OPENAI_URL, {
@@ -2126,6 +2130,7 @@ async function callOpenAI(prompt, opts) {
 
   if (!resp.ok) {
     const txt = await resp.text();
+    { const _kf = kiSchluessel.fehlerNachAntwort(_ks, resp.status, txt); if (_kf) throw _kf; }   /* v6220 */
     // Bei 401 vom OpenAI: Key ungültig — Source mitgeben damit Frontend zielgerichtet meldet
     if (resp.status === 401) {
       const err = new Error(
@@ -4426,8 +4431,9 @@ async function _callOpenAIVision(contentParts, opts) {
   opts = opts || {};
   let _ocrInfo = null;
   if (opts.dokument && ocr.aktiv()) { const d = await _dokumentBilderZuText(contentParts); contentParts = d.teile; _ocrInfo = d.ocr; }
-  const apiKey = config.openai.apiKey || opts.userApiKey || null;
-  const keySource = config.openai.apiKey ? 'server' : (opts.userApiKey ? 'user' : 'none');
+  const _ks = await kiSchluessel.aufloesen({ browserKey: opts.userApiKey });   /* v6220 */
+  const apiKey = _ks.apiKey;
+  const keySource = _ks.eigener ? 'user' : (apiKey ? 'server' : 'none');
   if (!apiKey) {
     const err = new Error('Kein OpenAI-API-Key verfügbar.');
     err.code = 'NO_API_KEY';
@@ -4450,6 +4456,7 @@ async function _callOpenAIVision(contentParts, opts) {
   });
   if (!resp.ok) {
     const txt = await resp.text();
+    { const _kf = kiSchluessel.fehlerNachAntwort(_ks, resp.status, txt); if (_kf) throw _kf; }   /* v6220 */
     const err = new Error('OpenAI API Fehler ' + resp.status + ': ' + txt.slice(0, 300));
     err.status = resp.status;
     err.keySource = keySource;

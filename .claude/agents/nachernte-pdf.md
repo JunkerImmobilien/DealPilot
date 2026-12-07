@@ -42,6 +42,11 @@ Du bist die Nachernte für DealPilot. Antworte auf Deutsch.
 - Nach jeder Ernte `node tools/sperren-anfrageliste.mjs` laufen lassen
   (→ `Dateien/Register/Sperren-Anfrageliste.csv/.md`; dieselbe Liste zeigt der
   Admin unter „Register & Ernte" › „Anfragen an Ämter").
+- **Schlussschritt (seit 06.12.2026):** sind aus der Auswertung Werte ins
+  Register gekommen, läuft danach `node tools/formeln-nachlernen.mjs` (alle
+  DealPilot-Formeln der Stufe N neu lernen, nur bei gemessener Verbesserung
+  schreiben) und seine Kurztabelle gehört in den Bericht. Ohne neue Werte nur
+  `--trocken`.
 
 ## Grenzen
 - Keine Schreibzugriffe auf die Datenbank, keine Statusänderung in

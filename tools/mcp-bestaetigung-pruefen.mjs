@@ -83,6 +83,10 @@ const ARGS = {
   immometrica_regel_setzen: [{ suche_id: '110695', max_preis: 200000 }, { suche_id: '110695', max_preis: 210000 }],   /* v6150 */
   einstellung_mpi_automatik: [{ bereich: 'akquise', an: true }, { bereich: 'quickcheck', an: true }],   /* v6150 */
   hub_linien_setzen: [{ linien: ['privat', 'investor'] }, { linien: ['privat'] }],   /* v6180 */
+  immometrica_angebote: [{ suche_id: '110695' }, { suche_id: '110695', seite: 2 }],   /* v6240 */
+  immometrica_abruf_automatik: [{ an: true }, { an: false }],   /* v6240 */
+  mieterhoehung_eintragen: [{ id: ID1, auf: 650 }, { id: ID1, auf: 660 }],   /* v6240 */
+  einrichtung_speichern: [{ antworten: { anlegerprofil: 'vor' } }, { antworten: { anlegerprofil: 'ren' } }],   /* v6370 */
   jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
 };
 /* Kosten: Preisansage → Abruf */
@@ -345,6 +349,21 @@ console.log('E2 v6040 so_sagen an jeder Rückfrage');
   const p = await ruf(zug(U1, 92), 'marktbericht_preis', { id: ID1, stufe: 1 });
   W._setzeAusfuehrer(async (ctx, name, a, modus) => { if (modus === 'vorschau') return null; AUS.push({ name, a }); return { ok: true }; });
   ok(p.bestaetigung_noetig && /Kontingent/.test(p.so_sagen || '') && !/Antworte|\*/.test(p.so_sagen || ''), 'Preisansage: so_sagen nennt das Kontingent, ohne „Antworte Ja oder Nein“ (' + (p.so_sagen || '') + ')');
+}
+
+/* ── E3 · v6360 · Vorhaben des Makler-Hubs: hub_vorhaben_bestaetigen immer durchs Tor, die Rückfrage ist das Vorhaben (eine Frage) ── */
+console.log('E3 v6360 Vorhaben des Hubs');
+{
+  const MH = require(B('services/mcpHub.js')), MKL = require(B('services/mcp/makler.js'));
+  ok(MH.torPflicht({ name: 'vorhaben_bestaetigen', annotations: {} }) && MH.torPflicht({ name: 'entwurf_senden', annotations: {} }) && !MH.torPflicht({ name: 'vorgang_anlegen', annotations: {} }),
+    'vorhaben_bestaetigen und entwurf_senden immer durchs Tor, vorgang_anlegen nicht (legt nur ein Vorhaben an)');
+  const sc0 = { vorhaben: { id: 'vh:a1b2c3d4e5f6', typ: 'makler', text: 'Vorgang anlegen.', gueltig_bis: new Date(Date.now() + 600000).toISOString() } };
+  const e = MKL.bestaetigungErgaenzen({ sc: sc0, userId: U1, kanal: 'mcp:7', nameOhne: 'vorgang_anlegen', args: {}, B: BE, kann: ['vorhaben_bestaetigen'] });
+  const t = e && e.sc.naechster_aufruf && e.sc.naechster_aufruf.arguments.bestaetigung;
+  ok(e && e.sc.naechster_aufruf.name === 'hub_vorhaben_bestaetigen' && BE.einloesen({ userId: U1, kanal: 'mcp:7', name: 'hub_vorhaben_bestaetigen', args: { id: 'vh:a1b2c3d4e5f6', bestaetigt: true }, token: t }).ok === true,
+    'Token am Vorhaben gilt genau für hub_vorhaben_bestaetigen {id} (bestaetigt zählt nicht zum Hash)');
+  const e2 = MKL.bestaetigungErgaenzen({ sc: sc0, userId: U1, kanal: 'mcp:7', nameOhne: 'vorgang_anlegen', args: {}, B: BE, kann: [] });
+  ok(e2 === null, 'ohne vorhaben_bestaetigen im Hub: kein Token');
 }
 
 /* ── F · Gegenproben ── */

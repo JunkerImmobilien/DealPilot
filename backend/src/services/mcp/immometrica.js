@@ -34,8 +34,15 @@ const STANDARD = {
   get fuehrung() { return require('../fuehrungService'); },
   anlegen: (uid, data) => require('../objectService').create(uid, { data: data, aiAnalysis: null, photos: [] }),
   plan: (uid) => require('../subscriptionService').getEffectivePlan(uid),
-  werkzeuge: () => require('../mcpWerkzeuge')
+  werkzeuge: () => require('../mcpWerkzeuge'),
+  get kontingent() { return require('../immometricaKontingent'); },   /* v6240 */
+  auto: async (uid) => (await require('./steuerung').schluesselLesen(uid, AUTO_SCHLUESSEL)) === '1',   /* v6240 · Schalter am Konto */
+  autoSetzen: (uid, ein) => require('./steuerung').schluesselSetzen(uid, AUTO_SCHLUESSEL, ein),
+  jetzt: () => Date.now()
 };
+/* v6240 · Abrufe ohne Rückfrage (innerhalb der Deckel), am Konto wie die Marktpreisindikation (user_settings browser_vorgaben keys) */
+const AUTO_SCHLUESSEL = 'dp_imo_mcp_auto';
+const CACHE_MS = 24 * 3600 * 1000;
 let _deps = null;
 function deps() { return _deps || STANDARD; }
 function _setzeDeps(d) {
@@ -96,7 +103,7 @@ async function immometrica_treffer(ctx, a) {
   if (!token) return OHNE_ZUGANG;
   if (!a.suche_id) {
     let suchen;
-    try { suchen = await d.imo.getSearches(token); } catch (e) { return _fehler(e); }
+    try { suchen = await suchenHolen(ctx.userId, token); } catch (e) { return _fehler(e); }
     let ereignisse = [];
     try {
       const r = await d.query("SELECT art, suche_id, offer_id, titel, link, preis_alt, preis_neu, senkung_pct, at FROM immometrica_ereignisse WHERE user_id = $1 "
@@ -108,41 +115,236 @@ async function immometrica_treffer(ctx, a) {
       ereignisse: ereignisse, ereignisse_hinweis: ereignisse.length ? undefined : 'In den letzten 14 Tagen keine gemeldeten Ereignisse (neu, Preis gesenkt). Der regelmäßige Abgleich läuft nur, wenn er eingeschaltet ist.',
       hinweis: 'Die Suchaufträge des ImmoMetrica-Kontos. Für die Angebote einer Suche immometrica_treffer mit suche_id. Die Liste selbst verbraucht nichts.' };
   }
+  /* v6240 · Angebote einer Suche kosten Kontingent: derselbe geschützte Weg wie immometrica_angebote (Cache, Deckel, Rückfrage).
+     Ohne Schalter am Konto kommt hier keine Liste, sondern der Hinweis auf immometrica_angebote (dort die Rückfrage mit Token). */
+  const r = await angeboteHolen(ctx, a, false);
+  if (r && r.vorschau) {
+    return { ok: false, nicht_ausgefuehrt: true, art: 'immometrica', ansicht: 'rueckfrage', suche_id: String(a.suche_id), suche_name: r.suche_name, kontingent: r.kontingent,
+      kontingent_text: r.kontingent_text,
+      hinweis: 'Dieser Abruf zählt auf das ImmoMetrica-Kontingent und wurde NICHT ausgeführt. Rufe immometrica_angebote mit denselben Angaben auf: '
+        + 'es nennt dem Nutzer den Verbrauch und fragt nach seinem Ja.',
+      naechster_aufruf_vorschlag: { name: 'immometrica_angebote', arguments: _argsOhne(a) } };
+  }
+  if (r && typeof r === 'object') delete r.nur_lesen;
+  return r;
+}
+
+/* ══ v6240 · Angebote mit Kontingent-Deckel, Cache und Rückfrage ═════════════════════════════════════════════════════════
+   Marcel 06.12.2026: „ImmoMetrica abfragen können, aber auf die 600 Abrufe der Schnittstelle achten.“
+   Reihenfolge je Abruf einer Ergebnisseite:
+     1. Cache: gleiche Suche, Seite und neuer_als_id in den letzten 24 Stunden → aus der eigenen Datenbank, kostet nichts
+     2. Deckel (services/immometricaKontingent.js): nie über 95 Prozent gesamt, Connector höchstens 20 Prozent, geprüft mit dem
+        schlechtesten Fall der Seite (bis zu 50 neue Angebote, weniger, wenn die Suche weniger Treffer hat)
+     3. Rückfrage mit Verbrauch („kann bis zu 50 zählen, Stand 158 von 600“), außer der Schalter am Konto ist an
+     4. Abruf, Buchung mit dem Kopf X-Limit-Used (gezählt = nachher minus vorher), Cache schreiben */
+function _argsOhne(a) { const x = {}; ['suche_id', 'seite', 'neuer_als_id', 'sortieren', 'max'].forEach((k) => { if (a[k] != null) x[k] = a[k]; }); return x; }
+function cacheSchluessel(a) { return [String(a.suche_id), Number.isInteger(a.seite) && a.seite > 1 ? a.seite : 1, a.neuer_als_id ? String(a.neuer_als_id) : ''].join('|'); }
+async function cacheLesen(userId, schl) {
+  try {
+    const r = await deps().query('SELECT antwort, abgerufen_at FROM mcp_immometrica_cache WHERE user_id = $1 AND schluessel = $2', [userId, schl]);
+    if (!r.rowCount) return null;
+    const am = new Date(r.rows[0].abgerufen_at).getTime();
+    if (!(deps().jetzt() - am < CACHE_MS)) return null;
+    let x = r.rows[0].antwort; if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { x = null; } }
+    return x ? Object.assign({}, x, { abgerufen_at: new Date(am).toISOString() }) : null;
+  } catch (e) { return null; }
+}
+async function cacheSchreiben(userId, schl, sucheId, antwort) {
+  try {
+    await deps().query('INSERT INTO mcp_immometrica_cache (user_id, schluessel, suche_id, antwort, abgerufen_at) VALUES ($1,$2,$3,$4::jsonb,NOW()) '
+      + 'ON CONFLICT (user_id, schluessel) DO UPDATE SET antwort = EXCLUDED.antwort, abgerufen_at = NOW()', [userId, schl, String(sucheId), JSON.stringify(antwort)]);
+    await deps().query("DELETE FROM mcp_immometrica_cache WHERE user_id = $1 AND abgerufen_at < NOW() - INTERVAL '7 days'", [userId]);
+  } catch (e) { /* Cache ist Komfort */ }
+}
+/** Ein Angebot aus den gecachten Seiten einer Suche (24 Stunden), ohne Abruf → { raw } | null */
+async function cacheAngebot(userId, sucheId, angebotId) {
+  try {
+    const r = await deps().query('SELECT antwort, abgerufen_at FROM mcp_immometrica_cache WHERE user_id = $1 AND suche_id = $2 ORDER BY abgerufen_at DESC LIMIT 40', [userId, String(sucheId)]);
+    for (const z of r.rows) {
+      if (!(deps().jetzt() - new Date(z.abgerufen_at).getTime() < CACHE_MS)) continue;
+      let x = z.antwort; if (typeof x === 'string') { try { x = JSON.parse(x); } catch (e) { x = null; } }
+      const t = x && Array.isArray(x.roh) ? x.roh.find((it) => it && String(it.id) === String(angebotId)) : null;
+      if (t) return { raw: t, abgerufen_at: new Date(z.abgerufen_at).toISOString() };
+    }
+  } catch (e) { /* ohne Cache */ }
+  return null;
+}
+/* v6240 · Suchliste je Konto 15 Minuten im Speicher: sie kostet kein Kontingent, aber zwei Anfragen (Wurzel und searches/). Rückfrage und
+   Abruf danach brauchen sie nicht erneut. */
+const _suchen = new Map();
+async function suchenHolen(userId, token) {
+  const m = _suchen.get(userId), jetzt = deps().jetzt();
+  if (m && jetzt - m.zeit < 15 * 60 * 1000) return m.liste;
+  const l = await deps().imo.getSearches(token);
+  _suchen.set(userId, { zeit: jetzt, liste: l });
+  if (_suchen.size > 2000) _suchen.clear();
+  return l;
+}
+async function _sucheZu(userId, token, sucheId) {
+  try { const l = await suchenHolen(userId, token); return (l || []).find((s) => String(s.id) === String(sucheId)) || null; } catch (e) { return null; }
+}
+/** Schlechtester Fall der Seite: bis zu 50, weniger, wenn die Suche weniger Treffer hat (count aus der kostenlosen Suchliste) */
+function moeglichAuf(suche, a) {
+  const S = deps().kontingent.SEITE_MAX;
+  if (a.neuer_als_id || !suche || suche.count == null || !Number.isFinite(Number(suche.count))) return S;
+  const seite = Number.isInteger(a.seite) && a.seite > 1 ? a.seite : 1;
+  return Math.max(0, Math.min(S, Number(suche.count) - (seite - 1) * S));
+}
+async function _liste(ctx, roh, a) {
+  const items = roh.map((raw) => ({ raw: raw, dp: deps().mapping.mapToDp(raw) }));
+  const ids = items.map((it) => String(it.raw.id)).filter(Boolean);
+  const dp = await _inDealpilot(ctx.userId, ids);
+  let liste = items.map((it) => treffer(it, dp[String(it.raw.id)]));
+  if (a.sortieren === 'rendite') liste = liste.slice().sort((x, y) => (y.bruttorendite_pct || 0) - (x.bruttorendite_pct || 0));
+  return liste;
+}
+async function _kontingentJetzt(ctx, moeglich) {
+  const K = deps().kontingent;
+  const s = await K.stand(ctx.userId), c = await K.connector(ctx.userId);
+  const p = K.pruefen(s, c, moeglich);
+  p.stand_am = s.am || null; p.stand_quelle = s.quelle || null;
+  return p;
+}
+const HINWEIS_ANGEBOTE = 'Angebote der Suche. link_angebot öffnet das Inserat, eine Anfrage an den Anbieter stellt der Nutzer dort (ImmoMetrica liefert '
+  + 'keine Kontaktdaten und keinen eigenen Anfrage-Link). Übernehmen nach DealPilot: immometrica_uebernehmen mit suche_id und angebot_id '
+  + '(Vorschau mit kostenlosem Quick-Check, angelegt erst nach dem Ja). Dieselbe Seite kommt 24 Stunden lang aus DealPilot, ohne neuen Abruf. '
+  + 'Keine Portalnamen nennen.';
+
+/** Kern für immometrica_angebote und immometrica_treffer mit suche_id. bestaetigt: der Nutzer hat die Rückfrage bejaht (Einmal-Token). */
+async function angeboteHolen(ctx, a, bestaetigt) {
+  a = a || {};
+  const d = deps(), K = d.kontingent;
+  const token = await d.token(ctx.userId);
+  if (!token) return OHNE_ZUGANG;
+  const max = Number.isInteger(a.max) && a.max > 0 ? Math.min(a.max, 50) : 20;
   const seite = Number.isInteger(a.seite) && a.seite > 1 ? a.seite : null;
+  const schl = cacheSchluessel(a);
+  /* 1 · Cache */
+  const c = await cacheLesen(ctx.userId, schl);
+  if (c && Array.isArray(c.roh)) {
+    const liste = await _liste(ctx, c.roh, a);
+    return { ok: true, nur_lesen: bestaetigt ? undefined : true, art: 'immometrica', ansicht: 'angebote', suche_id: String(a.suche_id), suche_name: c.suche_name || undefined,
+      anzahl: liste.length, insgesamt: c.count != null ? c.count : undefined, weitere_seite: c.next ? (seite || 1) + 1 : undefined,
+      treffer: liste.slice(0, max), treffer_weitere: liste.length > max ? liste.length - max : undefined,
+      aus_cache: true, abgerufen_at: c.abgerufen_at, gezaehlt: 0,
+      kontingent: await _kontingentJetzt(ctx, 0),
+      kontingent_text: 'Aus DealPilot (abgerufen am ' + _zeit(c.abgerufen_at) + '), kein neuer Abruf, nichts gezählt.', hinweis: HINWEIS_ANGEBOTE };
+  }
+  /* 2 · Deckel */
+  const suche = await _sucheZu(ctx.userId, token, a.suche_id);
+  const p = await _kontingentJetzt(ctx, moeglichAuf(suche, a));
+  if (!p.erlaubt) {
+    return { ok: false, nicht_ausgefuehrt: true, art: 'immometrica', ansicht: 'gesperrt', suche_id: String(a.suche_id), suche_name: suche ? suche.name : undefined,
+      kontingent_gesperrt: p.grund, kontingent: p, kontingent_text: K.text(p), hinweis: K.GRUND_TEXT[p.grund] };
+  }
+  /* 3 · Rückfrage */
+  let auto = false;
+  if (!bestaetigt) { try { auto = await d.auto(ctx.userId); } catch (e) { auto = false; } }
+  if (!bestaetigt && !auto) {
+    return { ok: false, vorschau: true, art: 'immometrica', ansicht: 'rueckfrage', suche_id: String(a.suche_id), suche_name: suche ? suche.name : undefined,
+      seite: seite || 1, kontingent: p, kontingent_text: K.text(p),
+      bestaetigungsfrage: K.text(p) + ' Soll DealPilot die Angebote' + (suche && suche.name ? ' der Suche „' + String(suche.name).slice(0, 80) + '“' : '') + ' jetzt bei ImmoMetrica abrufen?',
+      schalter: 'Ohne diese Rückfrage (innerhalb der Deckel): immometrica_abruf_automatik mit an true.' };
+  }
+  /* 4 · Abruf und Buchung */
+  const vorher = await K.stand(ctx.userId);
   let r;
   try { r = await d.imo.getResults(token, String(a.suche_id), seite, a.neuer_als_id ? { offer_id_gt: String(a.neuer_als_id) } : null); }
-  catch (e) { return _fehler(e); }
-  const items = (r.items || []).filter((it) => it && (it.raw || it));
-  const ids = items.map((it) => String((it.raw || it).id)).filter(Boolean);
-  const dp = await _inDealpilot(ctx.userId, ids);
-  let liste = items.map((it) => treffer(it, dp[String((it.raw || it).id)]));
-  const max = Number.isInteger(a.max) && a.max > 0 ? Math.min(a.max, 50) : 20;
-  if (a.sortieren === 'rendite') liste = liste.slice().sort((x, y) => (y.bruttorendite_pct || 0) - (x.bruttorendite_pct || 0));
-  return { ok: true, suche_id: String(a.suche_id), anzahl: liste.length, insgesamt: r.count != null ? r.count : undefined, weitere_seite: r.next ? (seite || 1) + 1 : undefined,
+  catch (e) { return Object.assign(_fehler(e), { art: 'immometrica', ansicht: 'gesperrt' }); }
+  const roh = (r.items || []).map((it) => (it && (it.raw || it))).filter(Boolean);
+  const b = await K.buchen(ctx.userId, vorher, r.kontingent, roh.length);
+  const antwort = { roh: roh, count: r.count != null ? r.count : null, next: !!r.next, suche_name: suche ? suche.name : null };
+  await cacheSchreiben(ctx.userId, schl, a.suche_id, antwort);
+  const liste = await _liste(ctx, roh, a);
+  const nachher = await _kontingentJetzt(ctx, 0);
+  return { ok: true, nur_lesen: bestaetigt ? undefined : true, art: 'immometrica', ansicht: 'angebote', suche_id: String(a.suche_id), suche_name: suche ? suche.name : undefined,
+    anzahl: liste.length, insgesamt: r.count != null ? r.count : undefined, weitere_seite: r.next ? (seite || 1) + 1 : undefined,
     treffer: liste.slice(0, max), treffer_weitere: liste.length > max ? liste.length - max : undefined,
-    kontingent: r.kontingent ? { limit: r.kontingent.limit, genutzt: r.kontingent.genutzt } : undefined,
-    hinweis: 'Angebote der Suche. link_angebot öffnet das Inserat, eine Anfrage an den Anbieter stellt der Nutzer dort (ImmoMetrica liefert '
-      + 'keine Kontaktdaten und keinen eigenen Anfrage-Link). Übernehmen nach DealPilot: immometrica_uebernehmen mit suche_id und angebot_id '
-      + '(Vorschau mit kostenlosem Quick-Check, angelegt erst nach dem Ja). ImmoMetrica zählt neu gesehene Angebote auf das Monatskontingent des Kontos. '
-      + 'Keine Portalnamen nennen.' };
+    aus_cache: false, gezaehlt: b.gezaehlt, gezaehlt_aus_kopf: b.aus_kopf, ohne_rueckfrage: !bestaetigt ? true : undefined,
+    kontingent: nachher,
+    kontingent_text: 'Abgerufen. ImmoMetrica hat ' + b.gezaehlt + (b.gezaehlt === 1 ? ' neues Angebot' : ' neue Angebote') + ' gezählt'
+      + (b.aus_kopf ? '' : ' (ohne Zählerkopf als Obergrenze gebucht)') + '. '
+      + (nachher.genutzt != null ? 'Stand ' + nachher.genutzt + ' von ' + nachher.limit + '.' : ''),
+    hinweis: HINWEIS_ANGEBOTE };
+}
+function _zeit(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] + ' UTC' : String(iso || ''); }
+
+/** immometrica_angebote (Stufe schreiben wegen der Rückfrage mit Einmal-Token, liest aber nur; Recht: mcp_lesen, mcpRechte.LESEN_MIT_RUECKFRAGE) */
+async function immometrica_angebote(ctx, a) {
+  a = a || {};
+  if (a.angebot_id) {
+    /* Einzelinserat: nur aus dem Cache der letzten 24 Stunden (die Search API kennt keinen Abruf eines einzelnen Angebots) */
+    const token = await deps().token(ctx.userId);
+    if (!token) return OHNE_ZUGANG;
+    const c = await cacheAngebot(ctx.userId, a.suche_id, a.angebot_id);
+    if (!c) return { ok: false, nicht_ausgefuehrt: true, art: 'immometrica', ansicht: 'gesperrt', suche_id: String(a.suche_id),
+      hinweis: 'Dieses Angebot ist in den letzten 24 Stunden nicht abgerufen worden. Erst immometrica_angebote mit suche_id (ohne angebot_id) aufrufen. Nichts abgerufen.' };
+    const dp = await _inDealpilot(ctx.userId, [String(c.raw.id)]);
+    const t = treffer({ raw: c.raw }, dp[String(c.raw.id)]);
+    const m = deps().mapping.mapToDp(c.raw);
+    const zusatz = { zustand: c.raw.condition || undefined, energieklasse: c.raw.energy_efficiency_class || undefined, hausgeld_monat_eur: _z(c.raw.maintenance) || undefined,
+      grundstueck_m2: _z(c.raw.property_area) || undefined, einheiten: _z(c.raw.number_of_apartments) || undefined, provision: c.raw.commission_text ? String(c.raw.commission_text).slice(0, 80) : undefined,
+      privat: c.raw.is_private === true ? true : undefined, felder_fuer_dealpilot: nachAussen(_felder(m)) };
+    return { ok: true, nur_lesen: a.bestaetigt ? undefined : true, art: 'immometrica', ansicht: 'angebot', suche_id: String(a.suche_id), angebot: Object.assign(t, zusatz),
+      aus_cache: true, abgerufen_at: c.abgerufen_at, gezaehlt: 0,
+      hinweis: 'Ein Angebot aus der Liste der letzten 24 Stunden, ohne neuen Abruf. Übernehmen: immometrica_uebernehmen. Keine Portalnamen nennen.' };
+  }
+  return angeboteHolen(ctx, a, a.bestaetigt === true);
+}
+
+/** immometrica_kontingent (lesen): Stand, Deckel, Schalter, Cache, ohne Abruf */
+async function immometrica_kontingent(ctx) {
+  const d = deps(), K = d.kontingent;
+  const token = await d.token(ctx.userId);
+  const s = await K.stand(ctx.userId), c = await K.connector(ctx.userId);
+  const p = K.pruefen(s, c, K.SEITE_MAX);
+  let auto = false; try { auto = await d.auto(ctx.userId); } catch (e) { auto = false; }
+  let cache = 0;
+  try { const r = await d.query("SELECT COUNT(*) AS n FROM mcp_immometrica_cache WHERE user_id = $1 AND abgerufen_at > NOW() - INTERVAL '24 hours'", [ctx.userId]); cache = r.rowCount ? Number(r.rows[0].n) || 0 : 0; } catch (e) { cache = 0; }
+  return { ok: true, art: 'immometrica', ansicht: 'kontingent', zugang: !!token, monat: K.monat(),
+    kontingent: Object.assign(p, { stand_am: s.am || null, stand_quelle: s.quelle || null, stand_grund: s.grund || undefined, connector_abrufe: c.abrufe }),
+    regel: { gesamt_grenze_pct: Math.round(K.GESAMT_GRENZE * 100), connector_anteil_pct: Math.round(K.CONNECTOR_ANTEIL * 100), seite_bis: K.SEITE_MAX, cache_stunden: 24 },
+    ohne_rueckfrage: auto, seiten_im_cache: cache,
+    kontingent_text: (s.bekannt ? 'Stand ' + s.genutzt + ' von ' + (s.limit || K.LIMIT_VORGABE) + ' genutzt' : 'Stand in diesem Monat noch unbekannt')
+      + '. Über DealPilot für Claude und ChatGPT in diesem Monat ' + c.genutzt + ' von höchstens ' + p.deckel_connector + '.',
+    hinweis: 'ImmoMetrica zählt jedes neu gesehene Angebot je Monat (Suchliste und schon gesehene Angebote kosten nichts). DealPilot für Claude und ChatGPT ruft '
+      + 'höchstens ' + Math.round(K.CONNECTOR_ANTEIL * 100) + ' Prozent des Monatskontingents ab und nie, wenn das Konto damit über ' + Math.round(K.GESAMT_GRENZE * 100)
+      + ' Prozent kommen könnte. Dieselbe Seite kommt 24 Stunden aus DealPilot. ' + (auto ? 'Abrufe ohne Rückfrage sind an.' : 'Vor jedem Abruf kommt eine Rückfrage mit dem Verbrauch.')
+      + (token ? '' : ' Für dieses Konto ist kein ImmoMetrica-Zugang hinterlegt (integration_einrichten, art immometrica).') };
+}
+
+/** immometrica_abruf_automatik (schreiben): Schalter am Konto */
+async function immometrica_abruf_automatik(ctx, a) {
+  a = a || {};
+  const an = a.an === true;
+  const K = deps().kontingent;
+  const vorher = await deps().auto(ctx.userId).catch(() => false);
+  if (a.bestaetigt !== true) {
+    if (vorher === an) return { ok: true, nur_lesen: true, art: 'immometrica', ansicht: 'kontingent', ohne_rueckfrage: an, unveraendert: true,
+      hinweis: an ? 'Abrufe ohne Rückfrage sind schon an.' : 'Vor jedem Abruf kommt schon eine Rückfrage.' };
+    return { ok: false, vorschau: true, alt: vorher ? 'ohne Rückfrage' : 'mit Rückfrage', neu: an ? 'ohne Rückfrage' : 'mit Rückfrage',
+      bestaetigungsfrage: an
+        ? 'Soll DealPilot ImmoMetrica-Angebote künftig ohne Rückfrage abrufen? Die Deckel bleiben: höchstens ' + Math.round(K.CONNECTOR_ANTEIL * 100)
+          + ' Prozent des Monatskontingents über Claude und ChatGPT und nie über ' + Math.round(K.GESAMT_GRENZE * 100) + ' Prozent gesamt. Jeder Abruf kann bis zu 50 neue Angebote zählen.'
+        : 'Soll DealPilot vor jedem ImmoMetrica-Abruf wieder nach deinem Ja fragen?' };
+  }
+  await deps().autoSetzen(ctx.userId, an);
+  return { ok: true, art: 'immometrica', ansicht: 'kontingent', ohne_rueckfrage: an, gespeichert: true,
+    hinweis: an ? 'Gespeichert: Abrufe ohne Rückfrage, innerhalb der Deckel.' : 'Gespeichert: vor jedem Abruf kommt eine Rückfrage mit dem Verbrauch.' };
 }
 
 /* ── immometrica_uebernehmen ─────────────────────────────────────────── */
-async function _finden(token, sucheId, angebotId) {
-  const imo = deps().imo;
-  const id = String(angebotId);
-  if (/^\d+$/.test(id)) {
-    const r = await imo.getResults(token, sucheId, null, { offer_id_gt: String(BigInt(id) - 1n) });
-    const t = (r.items || []).find((it) => String((it.raw || it).id) === id);
-    if (t) return t;
+/* v6240 · nach außen (Claude, ChatGPT, Hub) keine Portalnamen: die Zeile „Quelle: <Portal> … <Link>“ der Notiz (immometricaMapping.buildSummary)
+   wird zu „Inserat: <Link>“. Am Objekt bleibt die Notiz wie beim Import der App. */
+function nachAussen(felder) {
+  const x = Object.assign({}, felder);
+  if (typeof x.notizen === 'string') {
+    x.notizen = x.notizen.split('\n').map((z) => {
+      if (/^Quelle: /.test(z)) { const m = z.match(/(https?:\/\/\S+)/); return m ? 'Inserat: ' + m[1] : 'Inserat'; }
+      return /^Auf \d+ Portalen gelistet$/.test(z) ? 'Auf mehreren Seiten inseriert' : z;
+    }).join('\n');
   }
-  for (let s = 1; s <= 3; s++) {
-    const r = await imo.getResults(token, sucheId, s > 1 ? s : null);
-    const t = (r.items || []).find((it) => String((it.raw || it).id) === id);
-    if (t) return t;
-    if (!r.next) break;
-  }
-  return null;
+  return x;
 }
 function _felder(dp) {
   const f = deps().fuehrung, felder = {};
@@ -160,9 +362,12 @@ async function immometrica_uebernehmen(ctx, a) {
   const d = deps();
   const token = await d.token(ctx.userId);
   if (!token) return OHNE_ZUGANG;
-  let it;
-  try { it = await _finden(token, String(a.suche_id), String(a.angebot_id)); } catch (e) { return _fehler(e); }
-  if (!it) return { ok: false, nicht_ausgefuehrt: true, hinweis: 'Dieses Angebot steht in der Suche nicht (mehr). Erst immometrica_treffer mit suche_id aufrufen.' };
+  /* v6240 · nur aus den Angeboten der letzten 24 Stunden (Cache), nie ein eigener Abruf: bis v6230 suchte _finden bis zu
+     vier Seiten bei ImmoMetrica, an der Kontingent-Rückfrage vorbei. */
+  const c = await cacheAngebot(ctx.userId, a.suche_id, a.angebot_id);
+  const it = c ? { raw: c.raw } : null;
+  if (!it) return { ok: false, nicht_ausgefuehrt: true, hinweis: 'Dieses Angebot ist in den letzten 24 Stunden nicht abgerufen worden. Erst immometrica_angebote mit suche_id aufrufen '
+    + '(mit Rückfrage zum Kontingent), dann übernehmen. Nichts angelegt, nichts abgerufen.' };
   const raw = it.raw || it, dp = it.dp || d.mapping.mapToDp(raw);
   const felder = _felder(dp);
   const meta = {}; META.forEach((k) => { if (dp[k] != null && dp[k] !== '') meta[k] = dp[k]; });
@@ -181,7 +386,7 @@ async function immometrica_uebernehmen(ctx, a) {
     hinweis: 'Unter dieser Anschrift gibt es schon ' + dub.map((x) => 'Objekt ' + (x.objektnummer || x.id) + ' (' + x.status + ')').join(' und ')
       + '. Nichts angelegt. Nur wenn der Nutzer ausdrücklich ein zweites Objekt will: gleiche_anschrift_ok true.' };
   if (a.bestaetigt !== true) {
-    return { ok: false, nicht_ausgefuehrt: true, vorschau: true, angebot: t, wuerde_anlegen: felder, status_neu: 'In Prüfung',
+    return { ok: false, nicht_ausgefuehrt: true, vorschau: true, angebot: t, wuerde_anlegen: nachAussen(felder), status_neu: 'In Prüfung',
       quickcheck: qc || { gerechnet: false, grund: 'Kaufpreis oder Kaltmiete fehlen im Angebot' },
       bestaetigungsfrage: 'Soll DealPilot das Angebot ' + (t.adresse || t.titel || t.angebot_id) + ' als Objekt im Status In Prüfung anlegen?' };
   }
@@ -206,10 +411,10 @@ const WERKZEUGE = [
   { name: 'immometrica_treffer', stufe: 'lesen', fn: immometrica_treffer, titel: 'ImmoMetrica: Suchaufträge und Treffer',
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     beschreibung: 'Liest das ImmoMetrica-Konto des Nutzers: ohne suche_id die Suchaufträge und die zuletzt gemeldeten Ereignisse (neu, Preis gesenkt, '
-      + 'unter Zielpreis), mit suche_id die Angebote einer Seite mit Kaufpreis, Fläche, Miete, Bruttorendite, Link zum Inserat (link_angebot, dort '
-      + 'stellt der Nutzer die Anfrage) und ob das Angebot schon in DealPilot ist. Wann nehmen: „was gibt es Neues bei ImmoMetrica?“, „zeig mir die '
-      + 'Treffer meiner Suche“, interessante Angebote öffnen. Wann nicht: Marktmiete oder Marktwert (marktmiete, marktpreis_ohne_objekt) und eigene '
-      + 'Objekte (objekte_liste). Ohne hinterlegten Zugang: integration_einrichten mit art immometrica.',
+      + 'unter Zielpreis), ohne Abruf und ohne Kontingent. Mit suche_id kommen die Angebote nur aus den letzten 24 Stunden oder mit eingeschaltetem '
+      + 'Schalter (immometrica_abruf_automatik), sonst der Hinweis auf immometrica_angebote (Rückfrage zum Kontingent). Wann nehmen: „was gibt es Neues '
+      + 'bei ImmoMetrica?“, „welche Suchaufträge habe ich?“. Wann nicht: die Angebote einer Suche abrufen (immometrica_angebote), Marktmiete oder '
+      + 'Marktwert (marktmiete, marktpreis_ohne_objekt), eigene Objekte (objekte_liste). Ohne hinterlegten Zugang: integration_einrichten mit art immometrica.',
     parameter: { type: 'object', properties: { suche_id: SUCHE,
       seite: { type: 'integer', minimum: 1, maximum: 200, description: 'Seite der Treffer (50 je Seite)' },
       neuer_als_id: { type: 'string', maxLength: 30, description: 'nur Angebote mit höherer Id (neu seit dem letzten Blick)' },
@@ -225,13 +430,45 @@ const WERKZEUGE = [
     parameter: { type: 'object', properties: { suche_id: { type: 'string', maxLength: 60, description: 'suche_id aus immometrica_treffer' },
       angebot_id: { type: 'string', maxLength: 30, description: 'angebot_id aus immometrica_treffer' },
       gleiche_anschrift_ok: { type: 'boolean', description: 'true nur, wenn der Nutzer ausdrücklich ein zweites Objekt an derselben Anschrift will' } },
-      required: ['suche_id', 'angebot_id'], additionalProperties: false } }
+      required: ['suche_id', 'angebot_id'], additionalProperties: false } },
+  /* v6240 · Angebote mit Kontingent-Deckel, Cache und Rückfrage (Stufe schreiben nur wegen des Einmal-Tokens, Recht mcp_lesen) */
+  { name: 'immometrica_angebote', stufe: 'schreiben', fn: immometrica_angebote, titel: 'ImmoMetrica: Angebote einer Suche abrufen', ansicht: true,
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    beschreibung: 'Ruft die Angebote eines ImmoMetrica-Suchauftrags ab (Kaufpreis, Fläche, Miete, Bruttorendite, Link zum Inserat, schon in DealPilot) '
+      + 'und achtet auf das Monatskontingent: dieselbe Seite kommt 24 Stunden aus DealPilot ohne neuen Abruf. Sonst nennt der erste Aufruf den Verbrauch '
+      + '(„kann bis zu 50 neue Angebote zählen, Stand 158 von 600“) und fragt nach dem Ja, abgerufen wird erst mit naechster_aufruf. Über Claude und '
+      + 'ChatGPT höchstens 20 Prozent des Monatskontingents und nie über 95 Prozent gesamt. Mit angebot_id ein einzelnes Angebot aus den letzten 24 Stunden '
+      + '(ohne Abruf). Wann nehmen: „zeig mir die Treffer meiner Suche“, „was ist neu in meiner Suche?“, ein Angebot im Detail. Wann nicht: Liste der '
+      + 'Suchaufträge (immometrica_treffer ohne suche_id), Stand des Kontingents (immometrica_kontingent).',
+    parameter: { type: 'object', properties: { suche_id: { type: 'string', maxLength: 60, description: 'suche_id aus immometrica_treffer' },
+      seite: { type: 'integer', minimum: 1, maximum: 200, description: 'Seite der Treffer (50 je Seite)' },
+      neuer_als_id: { type: 'string', maxLength: 30, description: 'nur Angebote mit höherer Id (neu seit dem letzten Blick)' },
+      sortieren: { type: 'string', enum: ['rendite', 'eingang'], description: 'rendite: höchste Bruttorendite zuerst' },
+      max: { type: 'integer', minimum: 1, maximum: 50, description: 'höchstens so viele Angebote zeigen (Vorgabe 20)' },
+      angebot_id: { type: 'string', maxLength: 30, description: 'ein Angebot aus der Liste im Detail (nur aus den letzten 24 Stunden, ohne Abruf)' } },
+      required: ['suche_id'], additionalProperties: false } },
+  { name: 'immometrica_kontingent', stufe: 'lesen', fn: immometrica_kontingent, titel: 'ImmoMetrica: Kontingent', ansicht: true,
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    beschreibung: 'Zeigt das ImmoMetrica-Monatskontingent des Kontos ohne Abruf: genutzt von Limit (aus dem Zählerkopf der letzten Antwort), den Anteil '
+      + 'über Claude und ChatGPT mit Deckel (20 Prozent), die Grenze von 95 Prozent, ob vor jedem Abruf gefragt wird und wie viele Seiten im 24-Stunden-Speicher '
+      + 'liegen. Wann nehmen: „wie viel ImmoMetrica-Kontingent habe ich noch?“, vor größeren Abrufen. Wann nicht: Angebote abrufen (immometrica_angebote), Kontingent für Marktberichte (marktbericht_preis).',
+    parameter: { type: 'object', properties: {}, additionalProperties: false } },
+  { name: 'immometrica_abruf_automatik', stufe: 'schreiben', fn: immometrica_abruf_automatik, titel: 'ImmoMetrica: Abruf ohne Rückfrage',
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    beschreibung: 'Schalter am Konto: ImmoMetrica-Angebote über Claude und ChatGPT ohne Rückfrage abrufen (an true) oder wieder vor jedem Abruf fragen (an false). '
+      + 'Die Deckel (20 Prozent über den Connector, nie über 95 Prozent gesamt) gelten immer. Mit Rückfrage und Einmal-Token. Wann nehmen: der Nutzer sagt '
+      + '„frag nicht jedes Mal“ bzw. „frag wieder vorher“. Wann nicht: einen einzelnen Abruf bestätigen (dafür naechster_aufruf der Rückfrage).',
+    parameter: { type: 'object', properties: { an: { type: 'boolean', description: 'true: ohne Rückfrage, false: vor jedem Abruf fragen' } }, required: ['an'], additionalProperties: false } }
 ];
 
 /** EINE Zeile in mcpWerkzeuge.js */
 function registrieren(eigene) {
   WERKZEUGE.forEach((w) => { if (!eigene.some((x) => x.name === w.name)) eigene.push(w); });
-  require('./bestaetigung').VORSCHAU.immometrica_uebernehmen = 'fn';
+  const V = require('./bestaetigung').VORSCHAU;
+  V.immometrica_uebernehmen = 'fn';
+  V.immometrica_angebote = 'fn';   /* v6240 · erster Aufruf: Cache, Deckel oder Rückfrage mit Verbrauch (schreibt nie) */
+  V.immometrica_abruf_automatik = 'fn';
 }
 
-module.exports = { WERKZEUGE, registrieren, immometrica_treffer, immometrica_uebernehmen, treffer, link, OHNE_ZUGANG, _setzeDeps };
+module.exports = { WERKZEUGE, registrieren, immometrica_treffer, immometrica_uebernehmen, immometrica_angebote, immometrica_kontingent, immometrica_abruf_automatik,
+  angeboteHolen, cacheSchluessel, cacheAngebot, moeglichAuf, suchenHolen, treffer, link, OHNE_ZUGANG, AUTO_SCHLUESSEL, _setzeDeps, _suchenLeeren: () => _suchen.clear() };

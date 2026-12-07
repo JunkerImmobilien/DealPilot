@@ -161,7 +161,7 @@ const GRUPPEN = {
   analyse:   [/^ai\/analyze$/, /offerte/],
   recherche: [/^ai\/(lage|ds2-suggest|qc-suggest|bodenrichtwert|bmf-gaa|enrich-market-fields|quickcheck-analyse)$/, /^unterlagen\//],
   dokument:  [/^ai\/(extract-(expose|paket|dokument|rndg|market-data|beleg|zustand-bilder)|seiten-lesen|dokumente-auswerten)$/,
-              /^public\/einzelcheck\/(auslesen|bericht)$/, /^mcp\/einlesen$/]   /* v5980 · mcp/einlesen: Dokumente über Claude (services/mcp/dokumente.js) · v3940 · ohne Konto: kein Monatsdeckel je Nutzer, Tagesdeckel in services/einzelcheck.js */
+              /^public\/einzelcheck\/(auslesen|bericht)$/, /^mcp\/einlesen$/, /^dateien\/:id\/vorschlag$/]   /* v6340 · KI-Vorschlag der Konto-Ablage (services/ablageVorschlag.js) */   /* v5980 · mcp/einlesen: Dokumente über Claude (services/mcp/dokumente.js) · v3940 · ohne Konto: kein Monatsdeckel je Nutzer, Tagesdeckel in services/einzelcheck.js */
 };
 const GRUPPEN_NAME = { analyse: 'Deal-Analysen', recherche: 'KI-Recherchen', dokument: 'Dokument-Auswertungen' };
 function gruppeAus(endpunkt) {
@@ -345,6 +345,9 @@ async function vorAufruf(opts) {
   const ep = o.endpunkt || endpunktAus(s);
   if (!imDeckel(ep, o.funktion)) return null;
   if (s && s.geprueft) return null;
+  /* v6220 · gespeicherter eigener Schluessel (Einstellungen › KI-Anbieter): der Kunde zahlt selbst, kein Deckel.
+     Auch fuer die Vorpruefung der Routen (routes/ai.js _kiPruefung ruft vorAufruf({}) ohne Schluessel). */
+  if (await require('./kiSchluessel').aktiv(uid)) return null;
   let st;
   try { st = await stand(uid, { endpunkt: ep, ohneVorgang: s && s.vorgang }); }
   catch (e) { try { console.warn('[kiVerbrauch] Pruefung nicht moeglich, Aufruf laeuft:', e.message); } catch (x) {} return null; }

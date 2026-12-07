@@ -106,7 +106,13 @@ const INHALT_QUELLEN = {
   'hilfe': path.join(FE, 'js', 'help.js'),
   'objekt-reiter': path.join(FE, 'js', 'objekt-reiter.js'),
   'dealpilot-mb': path.join(FE, 'js', 'dealpilot-mb.js'),
-  'landing-fragen': path.join(FE, 'landing', 'fragen.html')   /* v5990 · FAQ der Landing für den Claude-Connector */
+  'landing-fragen': path.join(FE, 'landing', 'fragen.html'),   /* v5990 · FAQ der Landing für den Claude-Connector */
+  /* v6370 · Anlegerprofile (Ausgewogen, Vorsichtig, Renditeorientiert) mit ihren Werten, wie Einstellungen › Standardwerte und das
+     Einrichtungsfenster (onboarding.js _setKarten) sie setzen. Für die geführte Einrichtung im Connector (services/mcp/einrichtung.js). */
+  'standardwerte-karten': path.join(FE, 'js', 'standardwerte-karten.js'),
+  /* v6370 · Finanzierungsgrenzen und Risikotext je Bewertungsprofil (onboarding.js GRENZEN): das Einrichtungsfenster schreibt
+     beim Profil den Risikotext (ai_risk) ins Investmentprofil, die Zahlen sind Orientierung auf der Kachel. */
+  'onboarding': path.join(FE, 'js', 'onboarding.js')
 };
 
 function inhaltSumme(wert) {
@@ -318,7 +324,32 @@ function ernte() {
            + 'fuettert; grundfelder steht dort literal in der ersten Zeile von inputs().'
   };
 
+  /* ── 8 · v6370 · Anlegerprofile (DpStandardKarten.SETS): id, Name, Satz, Bewertungsprofil (dealscore2-Schlüssel) und die fünf
+     Set-Werte (ip_tilgung_default, ip_ek_quote_default, ip_mietausfall_pct, ip_min_dscr, ip_angebot_abschlag_pct). Das Modul legt beim
+     Laden nur window.DpStandardKarten an (der Rest läuft erst mit dem Einstellungsfenster), ein nachgiebiger Kontext genügt. */
+  {
+    const nachg = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : nachg()), apply: () => nachg() });
+    const sw = { console, document: nachg(), localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, setTimeout: () => 0, addEventListener: () => {} };
+    sw.window = sw;
+    const swK = vm.createContext(sw);
+    ladeModul(INHALT_QUELLEN['standardwerte-karten'], swK);
+    const SK = swK.DpStandardKarten || sw.DpStandardKarten;
+    if (!SK || !Array.isArray(SK.SETS) || SK.SETS.length < 3) throw new Error('DpStandardKarten.SETS nicht erreichbar');
+    ergebnis.daten.anlegerprofile = JSON.parse(JSON.stringify(SK.SETS)).map((x) => ({ id: x.id, name: x.name, txt: x.txt, ds: x.ds, werte: x.werte }));
+  }
+  {
+    /* GRENZEN ist ein reines Objektliteral in der IIFE (keine Funktion), deshalb ausgeschnitten und für sich ausgewertet */
+    const ob = fs.readFileSync(INHALT_QUELLEN['onboarding'], 'utf8');
+    const g = /var GRENZEN = (\{[\s\S]*?\n  \});/.exec(ob);
+    if (!g) throw new Error('onboarding.js: var GRENZEN nicht gefunden');
+    const GR = vm.runInNewContext('(' + g[1] + ')', {});
+    if (!GR || !GR.balanced || !GR.conservative || !GR.optimistic) throw new Error('onboarding.js GRENZEN ohne die drei Hauptprofile');
+    ergebnis.daten.profil_grenzen = JSON.parse(JSON.stringify(GR));
+  }
+
   ergebnis.inhalt = {
+    anlegerprofile: inhaltSumme(ergebnis.daten.anlegerprofile),
+    profil_grenzen: inhaltSumme(ergebnis.daten.profil_grenzen),
     hilfe: inhaltSumme(ergebnis.daten.hilfe),
     bewertung: inhaltSumme(ergebnis.daten.bewertung),
     landing_fragen: inhaltSumme(ergebnis.daten.landing_fragen)

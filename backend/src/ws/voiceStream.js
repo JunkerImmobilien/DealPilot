@@ -54,22 +54,28 @@ function attach(server) {
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); socket.destroy(); return;
     }
     /* v3318 · Monatsdeckel vor dem Verbindungsaufbau */
-    kiVerbrauch.vorAufruf({ userId: req._kiUid, endpunkt: 'ws/voice-stream', funktion: 'realtime' }).then(function () {
+    /* v6220 · eigener Schluessel des Kunden zuerst (services/kiSchluessel.js); faellt er aus: 424, kein Rueckfall */
+    require('../services/kiSchluessel').aufloesen({ userId: req._kiUid, vorschlag: apiKey }).then(function (ks) {
+      req._kiKey = ks;
+      return kiVerbrauch.vorAufruf({ userId: req._kiUid, endpunkt: 'ws/voice-stream', funktion: 'realtime', eigenerSchluessel: ks.eigener });
+    }).then(function () {
       wss.handleUpgrade(req, socket, head, function (client) { wss.emit('connection', client, req); });
-    }, function () {
+    }, function (e) {
+      if (e && e.code === 'KI_EIGENER_SCHLUESSEL') { socket.write('HTTP/1.1 424 Failed Dependency\r\n\r\n'); socket.destroy(); return; }
       socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n'); socket.destroy();
     });
   });
 
   wss.on('connection', function (client, req) {
     const _kiUid = (req && req._kiUid) || null;   /* v3318 */
+    const _kiKey = (req && req._kiKey) || { apiKey: apiKey, eigener: false };   /* v6220 */
     let closed = false, msgCount = 0, commitTimer = null, lastCommitBytes = 0, audioFrames = 0, audioBytes = 0;  /* v531-commit */
     console.log('[voiceStream] Client verbunden -> verbinde OpenAI (' + LIVE_MODEL + ') ' + REALTIME_URL);
 
     function closeBoth() {
       if (closed) return; closed = true;
       /* v3318 · Realtime-Transkription nach Minuten: PCM16 mono 24 kHz = 48.000 Byte je Sekunde */
-      try { kiVerbrauch.erfassen({ funktion: 'realtime', modell: LIVE_MODEL, data: null, audioSekunden: audioBytes / 48000, userId: _kiUid, endpunkt: 'ws/voice-stream' }); } catch (e) {}
+      try { kiVerbrauch.erfassen({ funktion: 'realtime', modell: LIVE_MODEL, data: null, audioSekunden: audioBytes / 48000, userId: _kiUid, endpunkt: 'ws/voice-stream', eigenerSchluessel: _kiKey.eigener }); } catch (e) {}
       try { if (commitTimer) { clearInterval(commitTimer); commitTimer = null; } } catch (e) {}  /* v531-commit */
       try { up.close(); } catch (e) {}
       try { client.close(); } catch (e) {}
@@ -77,7 +83,7 @@ function attach(server) {
     function tellClient(obj) { try { client.send(JSON.stringify(obj)); } catch (e) {} }
 
     const up = new WebSocket(REALTIME_URL, {
-      headers: { Authorization: 'Bearer ' + apiKey }  /* v509: GA-Interface — KEIN OpenAI-Beta-Header (sonst beta_api_shape_disabled) */
+      headers: { Authorization: 'Bearer ' + _kiKey.apiKey }  /* v509: GA-Interface — KEIN OpenAI-Beta-Header (sonst beta_api_shape_disabled) */
     });
 
     // OpenAI lehnt den WS-Upgrade ab (HTTP-Fehler vor dem Open) — DAS ist der

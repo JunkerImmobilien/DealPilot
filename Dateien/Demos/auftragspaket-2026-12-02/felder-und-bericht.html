@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felder bewerten und Haus-Check-Bericht prüfen</title><link rel="stylesheet" href="dp-demo.css"></head>
+<body>
+<div class="kopf"><div class="marke">Deal<b>Pilot</b> <span class="mono" style="margin-left:10px">Felder und Bericht</span></div><a class="knopf leer klein" href="index.html">Zur Übersicht</a></div>
+<div class="wrap">
+<h1>Welche Felder Sinn machen</h1>
+<p class="hinweis">Stand 02.12.2026, gemessen am Code: Deal-Check <code>frontend/landing/dp2-dealcheck.js</code> (Felder <code>dc…</code>), Haus-Check <code>frontend/landing/haus-check-landing.js</code> (Felder <code>eg…</code>).</p>
+
+<h2 style="margin-top:22px">Deal-Check · Vermieten</h2>
+<div class="box"><table>
+<tr><th>Feld</th><th>heute</th><th>Empfehlung</th><th>Begründung</th></tr>
+<tr><td>Kaufpreis</td><td>Pflicht, vorbelegt</td><td><span class="pille p-behalten">behalten</span></td><td>Kern der Rechnung. Vorbelegung als grauer Platzhalter statt Wert, damit niemand mit Beispielzahlen rechnet.</td></tr>
+<tr><td>Kaltmiete im Monat</td><td>Pflicht, vorbelegt</td><td><span class="pille p-behalten">behalten</span></td><td>wie Kaufpreis</td></tr>
+<tr><td>Stellplatz, Küche, Sonstiges</td><td>optional</td><td><span class="pille p-optional">zusammenfassen</span></td><td>Drei Felder für meist kleine Beträge. Ein Feld „Weitere Einnahmen im Monat“ reicht im Schnellcheck, die Aufteilung macht die App.</td></tr>
+<tr><td>Eigenkapital</td><td>optional, „automatisch“</td><td><span class="pille p-behalten">behalten</span></td><td>Steuert Beleihung und Zinsstufe. Gut als optional.</td></tr>
+<tr><td>Zins, Tilgung</td><td>optional bzw. vorbelegt 1,5</td><td><span class="pille p-optional">optional</span></td><td>Zins kommt tagesaktuell. Tilgung unter „Weitere Angaben“ verstecken.</td></tr>
+<tr><td>Straße und Hausnummer</td><td>optional</td><td><span class="pille p-optional">erst beim Kauf</span></td><td>Das kostenlose Ergebnis rechnet nicht mit der Straße, die Miete hängt an PLZ bzw. Gemeinde (<code>dp2-dealcheck.js</code> liest das Feld nicht aus). Gebraucht wird sie nur für den kostenpflichtigen Einzel-Check mit Bericht (<code>einzelcheck.js:176, 412</code>). Vorschlag: Das Feld erscheint erst im Kaufschritt. Damit ist der Schnellcheck kürzer.</td></tr>
+<tr><td>PLZ, Ort</td><td>optional</td><td><span class="pille p-behalten">behalten</span></td><td>Bringt Vergleichsmiete und Lage. Ortsvorschläge beim Tippen (Idee 7).</td></tr>
+<tr><td>Baujahr, Wohnfläche</td><td>optional</td><td><span class="pille p-behalten">behalten</span></td><td>Nötig für eine genaue Vergleichsmiete.</td></tr>
+<tr><td>Zustand</td><td>optional (neu seit v5640)</td><td><span class="pille p-behalten">behalten</span></td><td>Modernisierung hebt die Vergleichsmiete deutlich.</td></tr>
+<tr><td>Hausgeld nicht umlagefähig</td><td>fehlt</td><td><span class="pille p-neu">neu</span></td><td>Ersetzt die 17-%-Pauschale, wenn bekannt. Bei Wohnungen der größte Unsicherheitsfaktor (Idee 2).</td></tr>
+</table></div>
+
+<h2 style="margin-top:22px">Haus-Check · Selbst nutzen</h2>
+<div class="box"><table>
+<tr><th>Feld</th><th>heute</th><th>Empfehlung</th><th>Begründung</th></tr>
+<tr><td>Kaufpreis, Wohnfläche, Baujahr</td><td>Pflicht, vorbelegt 310.000 / 130 / 1998</td><td><span class="pille p-behalten">behalten</span></td><td>Vorbelegung als Platzhalter statt Wert.</td></tr>
+<tr><td>Straße und Nr., PLZ, Ort</td><td>PLZ Pflicht, Straße optional</td><td><span class="pille p-behalten">behalten</span></td><td>Hier sinnvoll: Bodenrichtwert und Lage hängen an der Adresse. Das graue Feld (Autofill) ist seit heute behoben.</td></tr>
+<tr><td>Zustand</td><td>Auswahl</td><td><span class="pille p-behalten">behalten</span></td><td>Score und Miete hängen daran.</td></tr>
+<tr><td>Eigenkapital</td><td>vorbelegt 100.000</td><td><span class="pille p-behalten">behalten</span></td><td>Ohne Eigenkapital rechnet die Rate mit voller Finanzierung. Vorbelegung deutlich als Beispiel kennzeichnen.</td></tr>
+<tr><td>Netto im Monat</td><td>vorbelegt 5.200</td><td><span class="pille p-optional">optional, leer</span></td><td><b>Wichtigster Fund:</b> Die Leistbarkeit rechnet heute mit 5.200 €, auch wenn der Kunde nichts eingibt (Idee 1).</td></tr>
+<tr><td>Grundstück m²</td><td>vorbelegt 600</td><td><span class="pille p-optional">optional, leer</span></td><td>Beispielwert fließt in den Wert ein. Leer lassen, ohne Angabe Hinweis statt Zahl.</td></tr>
+<tr><td>Zins, Tilgung, Zinsbindung, Restlaufzeit</td><td>optional</td><td><span class="pille p-optional">unter „Mehr“</span></td><td>Für Erstkäufer zu viel auf einmal. Zins von heute bleibt Standard.</td></tr>
+<tr><td>Ausstattung, Dach, Keller, Geschosse, Heizung Baujahr, Energieklasse</td><td>unter „Mehr“</td><td><span class="pille p-behalten">behalten unter „Mehr“</span></td><td>Gut für Genauigkeit, nicht für den ersten Blick.</td></tr>
+<tr><td>Erbbaurecht mit Erbbauzins und Restlaufzeit</td><td>Häkchen</td><td><span class="pille p-behalten">behalten</span></td><td>Selten, aber entscheidend. Als Häkchen richtig.</td></tr>
+</table></div>
+
+<h1 style="margin-top:36px">Haus-Check-Bericht geprüft</h1>
+<p class="hinweis">Gelesen: <code>frontend/js/haus-check-pdf.js</code> (544 Zeilen, 14 Kapitel), <code>backend/src/services/hausCheck.js</code>. Gegen die vorsichtigen Texte vom 02.12. abgeglichen.</p>
+<div class="box"><table>
+<tr><th>Versprechen (Kaufbox)</th><th>Im Bericht</th><th>Befund</th></tr>
+<tr><td>Wertindikation mit Rechenweg nach ImmoWertV</td><td>Kapitel „Preis gegen Wert, mit Rechenweg“, <code>haus-check-pdf.js:203</code></td><td class="gruen">passt. „Verkehrswert“ nur bei vollständigem Wert (Z. 82 bis 84).</td></tr>
+<tr><td>Haushaltsrechnung</td><td>„Leistbarkeit“, Z. 310</td><td class="gelb">passt, aber: Mit dem Beispiel-Netto aus dem Rechner steht im Bericht eine Quote, die nicht vom Kunden stammt. Behebt Idee 1.</td></tr>
+<tr><td>Wo ein Wert vorliegt, indikativer Beleihungswert</td><td>„Für das Bankgespräch“, nur wenn <code>L.beleihungswert</code> da ist, Z. 480</td><td class="gruen">passt zur neuen Formulierung</td></tr>
+<tr><td>Zustand, Lage, Umfeld</td><td>Z. 394, 417, 425</td><td class="gruen">passt</td></tr>
+<tr><td>Kaufen oder mieten</td><td>Z. 292</td><td class="gruen">passt</td></tr>
+<tr><td>Checklisten für Besichtigung und Bank</td><td>Besichtigung Z. 465, „Unterlagen für die Bank“ Z. 482</td><td class="gruen">passt. Die Bankliste ist fest (Exposé, Energieausweis, Grundbuch, Einkommen), nicht objektbezogen.</td></tr>
+<tr><td>Inhaltsseite „Jede Zahl steht mit ihrer Herkunft da“</td><td>Z. 505</td><td class="gelb">stimmt nicht ganz: Bei Beispielwerten (Netto, Grundstück, Eigenkapital) steht „deine Angabe“, obwohl der Kunde sie nicht eingegeben hat. Vorschlag: im Rechner ein Merker „Beispielwert“, im Bericht dann „Beispielwert, nicht deine Angabe“.</td></tr>
+<tr><td>Grenzen</td><td>Z. 500 „kein Gutachten und keine Finanzierungszusage“</td><td class="gruen">gut und klar</td></tr>
+</table></div>
+<p class="hinweis" style="margin-top:10px">Einen Musterbericht habe ich nicht neu erzeugt. Dafür bräuchte es einen echten Kauf oder Prod-Daten (Marktbericht-Wert, Beleihung). Die Prüfung beruht auf dem Code.</p>
+</div></body></html>

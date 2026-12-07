@@ -159,6 +159,13 @@ Jeder **Wert** zusätzlich:
    Basislinie für neue Dateien) und `node tools/saat-pruefen.mjs --basislinie`.
 5. Gegen das **Anwendungsbeispiel des amtlichen Dokuments** nachrechnen, wo
    eines abgedruckt ist — nie gegen eine selbst ausgerechnete Zahl.
+6. **Schlussschritt (seit 06.12.2026): die DealPilot-Formeln nachlernen.**
+   `node tools/formeln-nachlernen.mjs` lässt alle Ableitungen der Stufe N in der
+   richtigen Reihenfolge laufen (LZS, UK-Fläche, WGFZ, SWF nur als Messung,
+   Mietmodell erst regional, dann Form) und behält eine neue Fassung nur, wenn
+   sie gemessen gleich gut oder besser ist. Danach `wertermittlung-pruefen`,
+   `uk-flaeche-pruefen`, `uk-wgfz-pruefen`, `irw-pruefen`; die geänderten
+   `*-naeherung.json` einzeln mitmelden (Kurztabelle des Werkzeugs in den Bericht).
 
 ## Grenzen
 - Keine Datenbank. `register-saat.mjs` (Datei → `mb.param_modell`) läuft nur

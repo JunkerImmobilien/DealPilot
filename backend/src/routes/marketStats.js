@@ -89,9 +89,13 @@ router.get('/umfeld', umfeldLimit, async (req, res) => {
   res.json(d);
 });
 
-router.get('/schnellcheck', schnellLimit, async (req, res) => {
+/* v6370 · Die Rechnung der Route als Funktion (gleiche Antwort, gleicher Speicher): der Haus-Check im Connector
+   (services/mcp/einrichtung.js) holt Vergleichsmiete, Lage und Nebenkosten auf genau diesem Weg, ohne HTTP und ohne Bremse
+   der öffentlichen Route. → { status, d, cache } */
+async function schnellcheckDaten(query) {
+  const req = { query: query || {} };
   const plz = String(req.query.plz || '').trim();
-  if (!/^\d{5}$/.test(plz)) return res.status(400).json({ error: 'plz_fehlt' });
+  if (!/^\d{5}$/.test(plz)) return { status: 400, d: { error: 'plz_fehlt' } };
   const ort = String(req.query.ort || '').replace(/[^A-Za-zÄÖÜäöüß .\-]/g, '').trim().slice(0, 60);
   /* landing-dealcheck-6 · Vergleichsmiete: Baujahr und Wohnflaeche des Objekts (optional). Ohne Angabe die Normwohnung
      Baujahr 1975 / 70 m^2 (an ihr ist die DealPilot-Naeherung gemessen, 85 % innerhalb +-10 %) - die Antwort sagt, welche. */
@@ -112,7 +116,7 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
   const wst = String(req.query.wertstufe || '') === '1';   /* landing-checks-ux-3 · Haus-Check fragt vor der Leistungsbeschreibung, ob amtliche Kennzahlen da sind */
   const key = (await kalibrierStand()) + (wst ? '|w' : '') + '|' + plz + '|' + ort.toLowerCase() + '|' + (bj || '') + '|' + (wfl || '') + '|' + (modP == null ? '' : modP) + '|' + (oa || '') + '|' + (einh || '');
   const alt = schnellSpeicher.get(key);
-  if (alt && Date.now() - alt.t < SCHNELL_TTL) return res.set('Cache-Control', 'public, max-age=300').json(alt.d);   /* v5640 · Browser nur 5 Minuten */
+  if (alt && Date.now() - alt.t < SCHNELL_TTL) return { status: 200, d: alt.d, cache: 'public, max-age=300' };   /* v5640 · Browser nur 5 Minuten */
   const q = '?plz=' + plz + (ort ? '&ort=' + encodeURIComponent(ort) : '');
   const [lage, miete] = await Promise.all([mbJson('/lage/gemessen' + q, 8000), mbJson('/zensus/fortgeschrieben' + q, 6000)]);
   const gem = lage && lage.gebiet && lage.gebiet.gemeinde_ags;
@@ -155,7 +159,14 @@ router.get('/schnellcheck', schnellLimit, async (req, res) => {
     if (schnellSpeicher.size > 3000) schnellSpeicher.clear();
     schnellSpeicher.set(key, { t: Date.now(), d });
   }
-  res.set('Cache-Control', leer ? 'no-store' : 'public, max-age=300').json(d);
+  return { status: 200, d: d, cache: leer ? 'no-store' : 'public, max-age=300' };
+}
+
+router.get('/schnellcheck', schnellLimit, async (req, res) => {
+  const r = await schnellcheckDaten(req.query);
+  if (r.cache) res.set('Cache-Control', r.cache);
+  res.status(r.status).json(r.d);
 });
 
 module.exports = router;
+module.exports.schnellcheckDaten = schnellcheckDaten;   /* v6370 */

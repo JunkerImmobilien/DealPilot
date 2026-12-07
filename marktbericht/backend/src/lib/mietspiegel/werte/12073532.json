@@ -1,0 +1,409 @@
+{
+ "ags": "12073532",
+ "gemeinde": "Schwedt/Oder",
+ "art": "qualifiziert",
+ "stand": "2026-04-20",
+ "erhebungsstichtag": "2025-10-31",
+ "gueltig_ab": "2026-04-20",
+ "gueltig_bis": "2028-04-19",
+ "naechste_ausgabe": null,
+ "quelle": {
+  "url": "https://www.schwedt.eu/media_fast/4/Mietspiegel_2026.pdf",
+  "dokument": "Qualifizierter Mietspiegel 2026 für nicht preisgebundenen Wohnraum in der Stadt Schwedt/Oder, Abschnitt 8 Mietspiegeltabelle",
+  "seite": "S. 6–7 (PDF-S. 8–9) Tabelle; S. 1 Inkrafttreten und Arbeitskreis; S. 4 Geltungsbereich; S. 8–10 Erläuterungen; S. 12 Impressum",
+  "lizenz": "kein Rechtevorbehalt und kein Speicherverbot im Dokument (Impressum S. 12, Umschlag und letzte Seiten gelesen, geprüft 06.12.2026); amtliche Veröffentlichung nach § 558c Abs. 4 BGB",
+  "abgerufen": "2026-12-06"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Tabelle ohne Wohnflächenachse: Baualtersklasse × Lage (Kernstadt/Ortsteile) × Modernisierungsgrad × Balkon/Terrasse × Aufzug × energetische Beschaffenheit (S. 6–7). Die vier Merkmale Modernisierungsgrad, Balkon, Aufzug und energetische Beschaffenheit sind als EINE Ausstattungsachse mit zusammengesetztem Schlüssel abgebildet (nur die im Dokument belegten Kombinationen); Lage und Ausstattung haben keinen Standard, ohne Angabe kein Wert. Leerfelder „–“ (unter 13 Mietwerte) nicht eingetragen. Mit * markiert (unter 30 Datensätze, „Aussage eingeschränkt“): bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut; bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse nein, Aufzug ja, energetische Beschaffenheit sehr gut; bis 1955 kernstadt vollmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit sehr gut; bis 1955 kernstadt geringmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit gut; 1956–1989 kernstadt geringmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut; 1956–1989 ortsteile vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit gut; 1956–1989 ortsteile vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut. Die Klasse „einfache energetische Beschaffenheit“ (EEK F bis H, S. 10) hat kein besetztes Feld. Feld 2004–2025/Kernstadt/voll/Balkon ja/Aufzug ja/gut: Mittelwert 7,88 gleich Spannenobergrenze 7,88, so gedruckt (Druckbild geprüft). Mittelwert = arithmetisches Mittel, Spanne = zwei Drittel der Mieten (S. 5). Werte am Druckbild (PDF-S. 8–9) abgelesen und mit der Textschicht abgeglichen (gleich). Nur Wohnungen in Mehrfamilienhäusern, Wohn- und Geschäftshäusern und Geschosswohnungsbau mit drei oder mehr Wohneinheiten (S. 4). Umfassend kernsanierte Altbauten werden einer jüngeren Baualtersklasse zugeordnet (S. 9).",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "hinweis": "Ein- und Zweifamilienhäuser fehlen nur in der Erhebung, kein Ausschluss des Geltungsbereichs (Maßstab D7)",
+  "beleg": "S. 4 Abschnitt 6: „Nicht in den Mietspiegel aufgenommen wurden: Wohnungen in Ein- und Zweifamilienhäusern“"
+ },
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1955,
+     "label": "bis 1955"
+    },
+    {
+     "von": 1956,
+     "bis": 1989,
+     "label": "1956–1989"
+    },
+    {
+     "von": 1990,
+     "bis": 2003,
+     "label": "1990–2003"
+    },
+    {
+     "von": 2004,
+     "bis": 2025,
+     "label": "2004–2025"
+    }
+   ],
+   "lage": [
+    {
+     "schluessel": "kernstadt",
+     "label": "Kernstadt"
+    },
+    {
+     "schluessel": "ortsteile",
+     "label": "Ortsteile",
+     "aliase": [
+      "ortsteil"
+     ]
+    }
+   ],
+   "ausstattung": [
+    {
+     "schluessel": "voll_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "voll_balkon-nein_aufzug-ja_energetisch-sehr-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse nein, Aufzug ja, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "voll_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "voll_balkon-ja_aufzug-ja_energetisch-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse ja, Aufzug ja, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "voll_balkon-ja_aufzug-ja_energetisch-sehr-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse ja, Aufzug ja, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "voll_balkon-ja_aufzug-nein_energetisch-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "voll_balkon-nein_aufzug-nein_energetisch-gut",
+     "label": "vollmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "teil_balkon-ja_aufzug-nein_energetisch-gut",
+     "label": "teilmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "teil_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+     "label": "teilmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "teil_balkon-nein_aufzug-nein_energetisch-gut",
+     "label": "teilmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "teil_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+     "label": "teilmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit sehr gut"
+    },
+    {
+     "schluessel": "gering_balkon-nein_aufzug-nein_energetisch-gut",
+     "label": "geringmodernisiert, Balkon/Terrasse nein, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "gering_balkon-ja_aufzug-nein_energetisch-gut",
+     "label": "geringmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit gut"
+    },
+    {
+     "schluessel": "gering_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+     "label": "geringmodernisiert, Balkon/Terrasse ja, Aufzug nein, energetische Beschaffenheit sehr gut"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 4.36,
+    "mittel": 5.02,
+    "oben": 5.81,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 0,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-nein_aufzug-ja_energetisch-sehr-gut",
+    "unten": 4.95,
+    "mittel": 5.22,
+    "oben": 5.46,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 0,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+    "unten": 5.23,
+    "mittel": 5.24,
+    "oben": 5.46,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 0,
+    "lage": "kernstadt",
+    "ausstattung": "gering_balkon-nein_aufzug-nein_energetisch-gut",
+    "unten": 5,
+    "mittel": 5.76,
+    "oben": 6.87,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-gut",
+    "unten": 5.21,
+    "mittel": 5.64,
+    "oben": 6.5,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-sehr-gut",
+    "unten": 5.11,
+    "mittel": 5.54,
+    "oben": 5.94,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-gut",
+    "unten": 5.21,
+    "mittel": 5.57,
+    "oben": 6.2,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 5.07,
+    "mittel": 5.45,
+    "oben": 5.75,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-nein_aufzug-ja_energetisch-sehr-gut",
+    "unten": 5.13,
+    "mittel": 5.56,
+    "oben": 5.75,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-nein_aufzug-nein_energetisch-gut",
+    "unten": 5.11,
+    "mittel": 5.44,
+    "oben": 6,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+    "unten": 4.79,
+    "mittel": 5.25,
+    "oben": 5.63,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-ja_aufzug-nein_energetisch-gut",
+    "unten": 5,
+    "mittel": 5.53,
+    "oben": 6,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 4.17,
+    "mittel": 4.9,
+    "oben": 5.41,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-nein_aufzug-nein_energetisch-gut",
+    "unten": 5,
+    "mittel": 5.26,
+    "oben": 5.5,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+    "unten": 4.75,
+    "mittel": 5.03,
+    "oben": 5.36,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "gering_balkon-ja_aufzug-nein_energetisch-gut",
+    "unten": 4.01,
+    "mittel": 4.63,
+    "oben": 5.5,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "kernstadt",
+    "ausstattung": "gering_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 3.32,
+    "mittel": 3.59,
+    "oben": 4.02,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "ortsteile",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-gut",
+    "unten": 5,
+    "mittel": 5.55,
+    "oben": 6.15,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "ortsteile",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 5.15,
+    "mittel": 5.66,
+    "oben": 6.2,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "ortsteile",
+    "ausstattung": "voll_balkon-nein_aufzug-nein_energetisch-gut",
+    "unten": 4.8,
+    "mittel": 5.56,
+    "oben": 6.32,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "ortsteile",
+    "ausstattung": "voll_balkon-nein_aufzug-nein_energetisch-sehr-gut",
+    "unten": 4.71,
+    "mittel": 4.85,
+    "oben": 5.02,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 1,
+    "lage": "ortsteile",
+    "ausstattung": "teil_balkon-ja_aufzug-nein_energetisch-gut",
+    "unten": 5.03,
+    "mittel": 5.64,
+    "oben": 6.46,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 2,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-sehr-gut",
+    "unten": 6.15,
+    "mittel": 6.61,
+    "oben": 7.05,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 3,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-gut",
+    "unten": 6.15,
+    "mittel": 7.88,
+    "oben": 7.88,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 3,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-sehr-gut",
+    "unten": 7.4,
+    "mittel": 8.39,
+    "oben": 9.61,
+    "seite": "6–7 (PDF-S. 8–9)"
+   },
+   {
+    "baujahr": 3,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-ja_aufzug-nein_energetisch-sehr-gut",
+    "unten": 6.45,
+    "mittel": 7.53,
+    "oben": 8.25,
+    "seite": "6–7 (PDF-S. 8–9)"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 60,
+    "lage": "kernstadt",
+    "ausstattung": "voll_balkon-ja_aufzug-ja_energetisch-gut"
+   },
+   "erwartet": {
+    "unten": 5.21,
+    "mittel": 5.64,
+    "oben": 6.5
+   },
+   "seite": "6–7 (PDF-S. 8–9)",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2010,
+    "wfl": 70,
+    "lage": "kernstadt",
+    "ausstattung": "teil_balkon-ja_aufzug-nein_energetisch-sehr-gut"
+   },
+   "erwartet": {
+    "unten": 6.45,
+    "mittel": 7.53,
+    "oben": 8.25
+   },
+   "seite": "6–7 (PDF-S. 8–9)",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1950,
+    "wfl": 60,
+    "lage": "ortsteile",
+    "ausstattung": "voll_balkon-ja_aufzug-nein_energetisch-sehr-gut"
+   },
+   "erwartet": null,
+   "seite": "6–7 (PDF-S. 8–9)",
+   "art": "tabellenzelle"
+  }
+ ]
+}

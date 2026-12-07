@@ -262,6 +262,13 @@ function showSettings(initialTab) {
             '<span class="help-sidebar-item-title">Dokumente</span></div>' +
           '<span class="help-sidebar-item-desc">Ablage, Ordner, Speicher</span>' +
         '</button>' +
+        /* v6220 · KI-Anbieter (eigener KI-Schluessel, js/ki-schluessel.js). Vorschau ki_eigener_schluessel:
+           der Knopf ist ueber data-vorschau aus, bis DpKiSchluessel.knopfZeigen ihn freigibt. */
+        '<button class="help-sidebar-item st-tab ms-tab" data-tab="ki_anbieter" data-vorschau="ki_eigener_schluessel" onclick="_swSet(this)">' +
+          '<div class="help-sidebar-item-row"><span class="help-sidebar-item-icon"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-brain"/></svg></span>' +
+            '<span class="help-sidebar-item-title">KI-Anbieter</span></div>' +
+          '<span class="help-sidebar-item-desc">Eigener Schl&uuml;ssel, Kosten</span>' +
+        '</button>' +
         '<button class="help-sidebar-item st-tab ms-tab" data-tab="mandanten" onclick="_swSet(this)">' +
           '<div class="help-sidebar-item-row"><span class="help-sidebar-item-icon"><svg width="16" height="16" viewBox="0 0 24 24"><use href="#i-home"/></svg></span>' +
             '<span class="help-sidebar-item-title">Mandanten</span></div>' +
@@ -774,9 +781,13 @@ function showSettings(initialTab) {
         '<div id="mand-settings-host"><!-- mand v803: lazy --></div>' +
       '</div>' +
 
+      '<div class="st-pane" data-pane="ki_anbieter" style="display:none">' +
+        '<h2 class="set-section-h2">KI-Anbieter</h2>' +
+        '<div id="st-ki-anbieter-host"><!-- v6220 · DpKiSchluessel.einbauen füllt beim Tab-Wechsel --></div>' +
+      '</div>' +
       '<div class="st-pane" data-pane="dokumente" style="display:none">' +
         '<h2 class="set-section-h2">Dokumente</h2>' +
-        '<div id="st-dokumente-host"><!-- v4910 · DpAblage.verwaltung füllt beim Tab-Wechsel --></div>' +
+        '<div id="st-dokumente-host"><!-- v6340 · DpDokExplorer.einbauen füllt beim Tab-Wechsel --></div>' +
       '</div>' +
       '<div class="st-pane" data-pane="datenraum" style="display:none">' +
         '<h2 class="set-section-h2">Datenraum</h2>' +
@@ -1073,6 +1084,8 @@ function showSettings(initialTab) {
       '</div>' +    // set-modal-content Ende
     '</div>';
   document.body.appendChild(modal);
+  /* v6220 · Reiter KI-Anbieter nur mit Freigabe (Vorschau ki_eigener_schluessel) */
+  try { if (window.DpKiSchluessel && window.DpVorschau) window.DpVorschau.frei('ki_eigener_schluessel').then(function (f) { if (f) window.DpKiSchluessel.knopfZeigen(modal.querySelector('.st-tab[data-tab="ki_anbieter"]')); }); } catch (e) {}
   /* v795-2fa-direct: 2FA-Status sofort rendern (nicht erst nach Tab-Wechsel). */
   setTimeout(function(){ try { if (typeof _renderTwoFactor === 'function') _renderTwoFactor(); } catch(e){} }, 60);
 
@@ -1301,7 +1314,8 @@ function _swSet(btn) {
       darstellung:['Darstellung','Was angezeigt wird und wie es aussieht.'],
 
       datenraum:['Datenraum','Geteilte Objekte und Portfolio-P\u00e4sse.'],
-      dokumente:['Dokumente','Deine abgelegten Unterlagen nach Objekt, Ordner und Jahr.'],
+      dokumente:['Dokumente','Ordner, Unterordner und Unterlagen aller Objekte. Die KI schlägt die Ablage vor.'],
+      ki_anbieter:['KI-Anbieter','Dein eigener Schlüssel bei einem KI-Anbieter.'],
       mandanten:['Mandanten','Gesellschaften, Halter und Steuerregime verwalten.'],
       plan:['Plan','Dein aktueller Tarif und dein Bewertungs-Kontingent.'],
       info:['Info','Version, Changelog und Systemstatus.'],
@@ -1317,7 +1331,10 @@ function _swSet(btn) {
     }
   } catch (e) {}
   /* v4910 · Dokumente: Verwaltung beim Öffnen frisch laden */
-  if (pane === 'dokumente') { try { var _dh = document.getElementById('st-dokumente-host'); if (_dh && window.DpAblage && window.DpAblage.verwaltung) window.DpAblage.verwaltung(_dh); } catch (e) {} }
+  /* v6220 · KI-Anbieter: Stand beim Öffnen frisch laden (Vorschau ki_eigener_schluessel) */
+  if (pane === 'ki_anbieter') { try { var _kh = document.getElementById('st-ki-anbieter-host'); if (_kh && window.DpKiSchluessel && window.DpVorschau) window.DpVorschau.frei('ki_eigener_schluessel').then(function (f) { if (f) window.DpKiSchluessel.einbauen(_kh); }); } catch (e) {} }
+  /* v6340 · Explorer mit Ordnern und KI-Zuordnung (dokumente-explorer.js), sonst die bisherige Liste */
+  if (pane === 'dokumente') { try { var _dh = document.getElementById('st-dokumente-host'); if (_dh && window.DpDokExplorer) window.DpDokExplorer.einbauen(_dh); else if (_dh && window.DpAblage && window.DpAblage.verwaltung) window.DpAblage.verwaltung(_dh); } catch (e) {} }
   document.querySelectorAll('.st-pane').forEach(function(p) {
     var show = p.dataset.pane === pane;
     p.classList.toggle('active', show);

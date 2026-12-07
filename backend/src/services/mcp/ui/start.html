@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Start</title>
+<!-- v6370 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für services/mcp/einrichtung.js, läuft in Claude und ChatGPT
+     (window.openai als Ausweichweg). Fünf Arten in einer Bildsprache (Obsidian, Gold, Creme, Whitelabel-Akzent des Kontos):
+     · start         dealpilot_start: drei Wege als große Wahlkarten (Einrichten, Neues Objekt, Quick-Check), Stand des Kontos
+     · einrichtung   einrichtung_gefuehrt / einrichtung_speichern: Schrittleiste wie das Einrichtungsfenster der App, Karten zum Anklicken,
+                     Felder, Zusammenfassung alt und neu, „Speichern“ sendet den naechster_aufruf von DealPilot erst nach DIESEM Klick
+     · neu           objekt_neu: Vermieten oder Selbst nutzen, dann Quick-Check bzw. Haus-Check oder komplettes Objekt
+     · qc_gefuehrt   quickcheck_gefuehrt: sechs Zahlen nacheinander oder auf einmal, Ergebnis mit Score-Dial (Stufe aus ScoreTier),
+                     Ampeln, Zielkaufpreis bzw. im Bestand Halten und optimieren, „Als Objekt anlegen“ über quickcheck_uebernehmen mit Rückfrage
+     · hauscheck     haus_check: Haus-Score-Dial, Teile, Leistbarkeit als Ampel, Finanzierung, Kurzurteil
+     Keine externen Skripte, Schriften oder Bilder. Texte nur maskiert (esc), EINE innerHTML-Stelle (setzen). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--rot2:#D8564C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.brand{display:flex;align-items:center;gap:10px;background:#070707;color:#fff;border-radius:14px;padding:10px 14px;position:relative;overflow:hidden;flex-wrap:wrap}
+.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.brand .logo{font:700 16px "Space Grotesk",Inter,sans-serif;letter-spacing:.3px}.brand .logo b{color:var(--gold-hi)}
+.brand .neben{margin-left:auto;font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#bdb49f}
+.kopf{margin:14px 0 6px}.kopf h1{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.sagen{color:var(--tx2);margin:2px 0 12px;font-size:13.5px}
+.karte{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;box-shadow:var(--schatten);min-width:0;margin-bottom:12px}
+.karte>h2{font-size:15.5px;margin-bottom:8px}
+button{font:600 12.5px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:9px;padding:6px 12px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:default}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:var(--gold-lo)}
+button.l{background:none;border-color:transparent;color:var(--tx2);text-decoration:underline;padding:6px 4px}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+/* Wahlkarten */
+.wahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.wk{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--fl);border:1.5px solid var(--rand);border-radius:14px;padding:14px;min-height:112px;width:100%;box-shadow:var(--schatten);position:relative;font-weight:400}
+.wk:hover{border-color:var(--gold)}
+.wk.an{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.wk .sym{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--obs)}
+.wk .sym svg{width:20px;height:20px;color:var(--gold-hi)}
+.wk b{font:700 15.5px "Space Grotesk",Inter,sans-serif}
+.wk .s{color:var(--tx2);font-size:13px;line-height:1.4}
+.wk .chip{font:600 11px Inter,sans-serif;border:1px solid var(--rand);border-radius:999px;padding:1px 8px;color:var(--tx2)}
+.wk .chip.ok{border-color:var(--gruen);color:var(--gruen)}
+.wk .kreis{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:2px solid var(--rand)}
+.wk.an .kreis{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 45%,transparent 50%)}
+.wk[disabled]{opacity:.55;cursor:default}
+.wk .werte{display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:12px;color:var(--tx2);margin-top:2px}
+.wk .werte span:nth-child(2n){color:var(--tx);font-weight:600;text-align:right}
+/* Schrittleiste */
+.leiste{display:flex;gap:5px;flex-wrap:wrap;padding:2px 0 8px}
+.pkt{flex:0 1 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--rand);border-radius:999px;padding:3px 10px 3px 4px;background:var(--fl2);font:600 12px Inter,sans-serif;color:var(--tx2);min-height:30px;white-space:nowrap}
+.pkt i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px "JetBrains Mono",monospace;font-style:normal;background:var(--fl);border:1px solid var(--rand)}
+.pkt.fertig{color:var(--gruen);border-color:var(--gruen)}.pkt.fertig i{background:var(--gruen);color:#fff;border-color:var(--gruen)}
+.pkt.aktuell{color:var(--tx);border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 25%,transparent)}.pkt.aktuell i{background:var(--gold);color:#050505;border-color:var(--gold)}
+.pkt.app{border-style:dashed}.pkt.uebersprungen{text-decoration:line-through}
+.balken{height:8px;border-radius:99px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden;margin:4px 0 2px}
+.balken>b{display:block;height:100%;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.klein{color:var(--tx2);font-size:12.5px;overflow-wrap:anywhere}
+/* Formular */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px 14px;margin-top:10px}
+.feld{display:grid;gap:4px;min-width:0}
+.feld label{font-weight:600;font-size:13px}
+.feld small{color:var(--tx2);font-size:12px}
+input,select{font:15px Inter,"Segoe UI",system-ui,sans-serif;border:1px solid var(--rand);border-radius:10px;padding:8px 10px;background:var(--fl);color:var(--tx);width:100%;min-height:40px}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:0}
+.gross input{font:700 22px "Space Grotesk",Inter,sans-serif;min-height:52px}
+.abgew{border-left:3px solid var(--rot);padding:4px 10px;margin:6px 0;font-size:13px}
+/* Zusammenfassung */
+.tab{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.tab th:nth-child(1){width:38%}.tab th:nth-child(2),.tab th:nth-child(3){width:31%}
+.tab th{text-align:left;font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);padding:4px 6px;border-bottom:1px solid var(--rand)}
+.tab td{padding:6px;border-bottom:1px solid var(--rand);vertical-align:top;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.tab td.neu{font-weight:600}.tab td.alt{color:var(--tx2)}
+/* Ergebnis */
+.erg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:460px){.erg{grid-template-columns:1fr;justify-items:center;text-align:center}.erg>div{width:100%}.erg .teil{text-align:left}}
+.dial{width:150px;height:150px}
+.stufe{display:inline-block;border-radius:999px;padding:2px 10px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;color:#050505;background:var(--gold)}
+.stufe.green{background:var(--gruen);color:#fff}.stufe.red{background:var(--rot);color:#fff}.stufe.top{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.ampeln{display:grid;gap:6px;margin-top:4px}
+.amp{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--rand);border-radius:10px;padding:7px 10px;background:var(--fl2)}
+.amp .d{width:12px;height:12px;border-radius:50%;background:#8d8676}
+.amp .d.gruen{background:var(--gruen)}.amp .d.gelb{background:var(--gold)}.amp .d.rot{background:var(--rot2)}
+.amp .t{font-weight:600;font-size:13px;overflow-wrap:anywhere}.amp .v{font:600 12.5px "JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.kachel{border:1px solid var(--rand);border-radius:12px;padding:10px;background:var(--fl2);min-width:0}
+.kachel .v{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:2px;overflow-wrap:anywhere}
+.ziel{border:1.5px solid var(--gold);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--gold) 8%,var(--fl))}
+.ziel .v{font:700 24px "Space Grotesk",Inter,sans-serif}
+.teil{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.teil .bar{height:10px;border-radius:6px;background:var(--fl2);border:1px solid var(--rand);overflow:hidden}.teil .bar b{display:block;height:100%;background:var(--gold)}
+.teil .n{font:600 12.5px "JetBrains Mono",monospace;text-align:right}
+.gauge{position:relative;height:14px;border-radius:99px;overflow:hidden;display:flex;border:1px solid var(--rand)}
+.gauge span{height:100%}.gauge .g1{background:color-mix(in srgb,var(--gruen) 70%,#fff)}.gauge .g2{background:color-mix(in srgb,var(--gold) 70%,#fff)}.gauge .g3{background:color-mix(in srgb,var(--rot2) 65%,#fff)}
+.gauge .m{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--obs);border-radius:2px}
+:root[data-theme="dark"] .gauge .m{background:#fff}
+.meldung{border-left:3px solid var(--gold);padding:8px 12px;margin-top:10px;background:var(--fl2);border-radius:0 10px 10px 0}
+.meldung.ok{border-left-color:var(--gruen)}
+.urteil li{margin:3px 0}
+.leer{color:var(--tx2);font-size:13px}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="leer">DealPilot lädt …</div></div>
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var host = { id: 0, offen: {}, bereit: false };
+  var st = { e: null, ant: {}, ueber: [], vg: false, qc: {}, hc: {}, neu: {}, naechster: null, alle: false, bestand: false };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(x, st2) { var n = Number(x); if (x == null || x === '' || !isFinite(n)) return ''; return n.toLocaleString('de-DE', { minimumFractionDigits: st2 || 0, maximumFractionDigits: st2 == null ? 2 : st2 }); }
+  function eur(x) { return x == null || !isFinite(Number(x)) ? '·' : Math.round(Number(x)).toLocaleString('de-DE') + ' €'; }
+  function setzen(h) { app.innerHTML = h; melden(); }
+  function marke(e) {
+    var m = e && e.marke;
+    var r = document.documentElement.style;
+    if (m && m.akzent && /^#[0-9a-fA-F]{6}$/.test(m.akzent)) { r.setProperty('--gold', m.akzent); r.setProperty('--gold-hi', m.akzent); r.setProperty('--gold-lo', m.akzent); }
+    return '<div class="brand"><span class="logo">' + (m && m.name ? esc(m.name) : 'Deal<b>Pilot</b>') + '</span><span class="neben">' + (m && m.name ? 'Plattform DealPilot' : 'Investment Cockpit') + '</span></div>';
+  }
+  function kopf(e, titel, satz) { return marke(e) + '<div class="kopf"><h1>' + esc(titel) + '</h1></div>' + (satz ? '<p class="sagen">' + esc(satz) + '</p>' : ''); }
+  var SYM = {
+    einrichten: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+    neu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 13v5M9.5 15.5h5"/></svg>',
+    quickcheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.5-6"/></svg>',
+    vermieten: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/><path d="M15 6h4"/></svg>',
+    eigen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M12 17.5s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/></svg>',
+    hauscheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 15l2 2 4-4"/></svg>',
+    objekt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>'
+  };
+  function wkarte(daten, sym, titel, satz, an, extra, gesperrt) {
+    return '<button type="button" class="wk' + (an ? ' an' : '') + '" ' + daten + (gesperrt ? ' disabled' : '') + '><span class="kreis"></span>'
+      + (sym ? '<span class="sym">' + (SYM[sym] || '') + '</span>' : '') + '<b>' + esc(titel) + '</b><span class="s">' + esc(satz || '') + '</span>' + (extra || '')
+      + (gesperrt ? '<span class="chip">' + esc(gesperrt) + '</span>' : '') + '</button>';
+  }
+  /* Score-Dial: Ring mit Farbe der Stufe (ScoreTier: top, green, gold, red), Farben literal (kein var() in SVG-Attributen) */
+  function farbe(f) { var g = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim() || '#C9A84C'; return f === 'green' ? '#3FA56C' : f === 'red' ? '#B8625C' : g; }
+  function dial(score, stufe, unter) {
+    var s = Math.max(0, Math.min(100, Number(score) || 0)), r = 60, u = 2 * Math.PI * r, f = farbe(stufe && stufe.farbe);
+    var dunkel = document.documentElement.getAttribute('data-theme') === 'dark' || (!document.documentElement.getAttribute('data-theme') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    return '<svg class="dial" viewBox="0 0 150 150" role="img" aria-label="Score ' + Math.round(s) + '"><circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + (dunkel ? '#2c2924' : '#ece4cf') + '" stroke-width="12"/>'
+      + '<circle cx="75" cy="75" r="' + r + '" fill="none" stroke="' + f + '" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (u * s / 100).toFixed(1) + ' ' + u.toFixed(1) + '" transform="rotate(-90 75 75)"/>'
+      + '<text x="75" y="78" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="40" font-weight="700" fill="' + (dunkel ? '#f3efe4' : '#1d1b18') + '">' + Math.round(s) + '</text>'
+      + '<text x="75" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="1" fill="' + (dunkel ? '#a59d8b' : '#6b6457') + '">' + esc(unter || 'VON 100') + '</text></svg>';
+  }
+  function stufePille(s) { return s ? '<span class="stufe ' + esc(s.farbe || '') + '">' + esc(s.versal || s.wort || '') + '</span>' : ''; }
+  function leiste(schritte, klick) {
+    return '<div class="leiste">' + (schritte || []).map(function (x, i) {
+      var k = 'pkt ' + (x.stand === 'fertig' ? 'fertig' : '') + (x.aktuell ? ' aktuell' : '') + (x.stand === 'app' ? ' app' : '') + (x.stand === 'uebersprungen' ? ' uebersprungen' : '');
+      return '<button type="button" class="' + k + '" ' + (klick ? 'data-' + klick + '="' + esc(x.id) + '"' : '') + '><i>' + (x.stand === 'fertig' ? '✓' : (i + 1)) + '</i>' + esc(x.kurz || x.titel) + (x.stand === 'app' ? ' · App' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function fortschritt(f) { if (!f) return ''; var p = f.schritte ? Math.round(f.fertig / f.schritte * 100) : 0; return '<div class="balken"><b style="width:' + p + '%"></b></div><div class="klein">' + f.fertig + ' von ' + f.schritte + ' Schritten</div>'; }
+
+  /* ══ Start ══ */
+  function zeigeStart(e) {
+    var h = kopf(e, e.titel || 'Womit willst du starten?', 'Wähl einen Weg. Alles lässt sich später in DealPilot ändern.');
+    h += '<div class="wahl">' + e.wege.map(function (w) {
+      return wkarte('data-weg="' + esc(w.werkzeug) + '"', w.id, w.titel, w.satz, false, w.stand ? '<span class="chip' + (/^eingerichtet/.test(w.stand) ? ' ok' : '') + '">' + esc(w.stand) + '</span>' : '');
+    }).join('') + '</div>';
+    if (e.unterlagen) h += '<div class="karte" style="margin-top:12px"><div class="lab">Unterlagen</div><p class="klein" style="margin:4px 0 0">' + esc(e.unterlagen.satz) + '</p><div class="knoepfe"><button data-sag="Ich will Unterlagen zu einem Objekt hochladen.">Unterlagen hochladen</button></div></div>';
+    if (e.konto) h += '<p class="klein">' + (e.konto.objekte != null ? esc(e.konto.objekte) + ' Objekte · ' : '') + 'Anlegerprofil ' + esc(e.konto.anlegerprofil) + ' · Bewertung ' + esc(e.konto.bewertungsprofil) + '</p>';
+    if (e.link) h += '<div class="knoepfe"><button class="l" data-link="' + esc(e.link) + '">DealPilot öffnen</button></div>';
+    setzen(h);
+  }
+
+  /* ══ Einrichtung ══ */
+  function feldHtml(q, wert) {
+    var id = 'f_' + q.feld, v = wert != null ? wert : '';
+    var inner;
+    if (q.erlaubte_werte) inner = '<select id="' + esc(id) + '" data-feld="' + esc(q.feld) + '"><option value="">' + esc(q.steht_auf ? 'bleibt: ' + q.steht_auf : 'bitte wählen') + '</option>'
+      + q.erlaubte_werte.map(function (o) { return '<option value="' + esc(o.wert) + '"' + (String(o.wert) === String(v) ? ' selected' : '') + '>' + esc(o.text) + '</option>'; }).join('') + '</select>';
+    else inner = '<input id="' + esc(id) + '" data-feld="' + esc(q.feld) + '" inputmode="decimal" autocomplete="off" value="' + esc(v) + '" placeholder="' + esc(q.steht_auf ? 'bleibt: ' + q.steht_auf : '') + '">';
+    return '<div class="feld"><label for="' + esc(id) + '">' + esc(q.bezeichnung || q.frage || q.feld) + (q.einheit && !q.erlaubte_werte && q.einheit !== 'Text' ? ' <span class="klein">(' + esc(q.einheit) + ')</span>' : '') + '</label>' + inner
+      + (q.hilfe ? '<small>' + esc(q.hilfe) + '</small>' : '') + '</div>';
+  }
+  function zusammenfassung(z) {
+    if (!z || !z.length) return '';
+    return '<table class="tab"><thead><tr><th>Einstellung</th><th>bisher</th><th>neu</th></tr></thead><tbody>' + z.map(function (r) {
+      return '<tr><td>' + esc(r.wort) + '</td><td class="alt">' + esc(r.alt) + '</td><td class="neu">' + esc(r.neu) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  function zeigeEinrichtung(e0) {
+    var v = e0.vorschau && e0.vorschau.ergebnis && e0.vorschau.ergebnis.art === 'einrichtung' ? e0.vorschau.ergebnis : null, e = v || e0;
+    if (v || e.ansicht === 'rueckfrage') {
+      st.naechster = e0.naechster_aufruf || null;
+      return setzen(kopf(e0, 'Einrichtung speichern?', 'Das ändert DealPilot an deinem Konto. Bestehende Objekte behalten ihre Werte.') + '<div class="karte">' + zusammenfassung(e.zusammenfassung)
+        + '<div class="knoepfe">' + (st.naechster ? '<button class="p" data-ja="1">Ja, speichern</button>' : '') + '<button data-einr="neu">Zurück zur Einrichtung</button></div><div id="aktion"></div></div>');
+    }
+    if (e.ansicht === 'gespeichert') {
+      return setzen(kopf(e, 'Gespeichert', e.hinweis) + '<div class="karte">' + zusammenfassung(e.zusammenfassung) + '<div class="meldung ok">DealPilot rechnet ab jetzt mit diesen Werten. Ein offenes App-Fenster einmal neu laden.</div>'
+        + '<div class="knoepfe">' + (e.link ? '<button class="p" data-link="' + esc(e.link) + '">Einstellungen öffnen</button>' : '') + '<button data-weg="objekt_neu">Neues Objekt</button><button data-weg="quickcheck_gefuehrt">Quick-Check</button></div></div>');
+    }
+    if (e.ok === false) return setzen(kopf(e, 'Einrichtung', e.hinweis));
+    st.e = e; if (e.angenommen) st.ant = Object.assign({}, e.angenommen, st.ant);
+    var s = e.schritt, h = kopf(e, 'DealPilot einrichten', 'Dieselben Schritte wie beim ersten Anmelden in der App. Gespeichert wird erst nach deinem Ja.');
+    h += '<div class="karte">' + leiste(e.schritte, 'schritt') + fortschritt(e.fortschritt) + '</div>';
+    if (e.abgewiesen) h += e.abgewiesen.map(function (x) { return '<div class="abgew">' + esc(x.feld) + ': ' + esc(x.grund) + '</div>'; }).join('');
+    if (s) {
+      h += '<div class="karte"><div class="lab">Schritt</div><h2>' + esc(s.titel) + '</h2><p class="klein" style="margin:0 0 10px">' + esc(s.satz || '') + '</p>';
+      if (s.id === 'anlegerprofil') {
+        var gew = st.ant.anlegerprofil || (s.karten.filter(function (k) { return k.gewaehlt; })[0] || {}).wert;
+        h += '<div class="wahl">' + s.karten.map(function (k) {
+          var werte = k.werte ? '<span class="werte">' + k.werte.map(function (w) { return '<span>' + esc(w.wort) + '</span><span>' + esc(w.wert) + '</span>'; }).join('') + '</span>' : '';
+          return wkarte('data-wahl="anlegerprofil" data-wert="' + esc(k.wert) + '"', null, k.titel, k.satz, gew === k.wert, werte + (k.bewertung ? '<span class="chip">Deal Score ' + esc(k.bewertung) + '</span>' : ''));
+        }).join('') + '</div>';
+        if (gew === 'eigen') h += '<div class="form">' + s.fragen.map(function (q) { return feldHtml(q, st.ant[q.feld]); }).join('') + '</div>';
+      } else if (s.id === 'bewertung') {
+        var gb = st.ant.bewertungsprofil || (s.karten.filter(function (k) { return k.gewaehlt; })[0] || {}).wert;
+        var haupt = s.karten.filter(function (k) { return k.haupt; }), fein = s.karten.filter(function (k) { return !k.haupt; });
+        var kk = function (k) { return wkarte('data-wahl="bewertungsprofil" data-wert="' + esc(k.wert) + '"', null, k.titel, k.satz, gb === k.wert,
+          k.grenzen ? '<span class="klein">Orientierung: DSCR ' + zahl(k.grenzen.dscr) + ', LTV ' + zahl(k.grenzen.ltv) + ' %, EK ' + zahl(k.grenzen.ek) + ' %</span>' : ''); };
+        if (s.vorschlag) h += '<p class="klein">' + esc(s.vorschlag.text) + '</p>';
+        h += '<div class="wahl">' + haupt.map(kk).join('') + '</div><div class="lab" style="margin:12px 0 6px">Feinjustierung, optional</div><div class="wahl">' + fein.map(kk).join('') + '</div>';
+      } else if (s.id === 'verbindungen') {
+        h += (s.verbindungen || []).map(function (x) { return '<div class="amp"><span class="d ' + (x.stand === 'verbunden' ? 'gruen' : '') + '"></span><span class="t">' + esc(x.name) + '<br><span class="klein">' + esc(x.stand === 'verbunden' ? 'verbunden' : x.stand === 'nicht_im_paket' ? 'nicht im Paket' : 'nicht verbunden') + '</span></span>'
+          + (x.link ? '<button class="l" data-link="' + esc(x.link) + '">In der App</button>' : '<span></span>') + '</div>'; }).join('') || '<p class="leer">Stand gerade nicht lesbar.</p>';
+      } else if (s.fragen && s.fragen.length) {
+        h += '<div class="form">' + s.fragen.map(function (q) { return feldHtml(q, st.ant[q.feld]); }).join('') + '</div>';
+      }
+      if (s.in_der_app) h += '<p class="klein" style="margin-top:10px">' + esc(s.in_der_app.text) + ' <button class="l" data-link="' + esc(s.in_der_app.link) + '">in der App</button></p>';
+      h += '<div class="knoepfe"><button class="p" data-einr="weiter">Weiter</button><button data-einr="ueber">Überspringen</button></div></div>';
+    }
+    var app0 = (e.schritte || []).filter(function (x) { return x.stand === 'app'; });
+    if (app0.length) h += '<div class="karte"><div class="lab">In der App</div>' + app0.map(function (x) { return '<div class="amp"><span class="d"></span><span class="t">' + esc(x.titel) + '</span>' + (x.link ? '<button class="l" data-link="' + esc(x.link) + '">öffnen</button>' : '<span></span>') + '</div>'; }).join('') + '</div>';
+    if (e.zusammenfassung && e.zusammenfassung.length) {
+      st.naechster = e.naechster_aufruf || null;
+      h += '<div class="karte"><div class="lab">Zusammenfassung</div><h2>Das würde DealPilot speichern</h2>' + zusammenfassung(e.zusammenfassung)
+        + '<div class="knoepfe">' + (st.naechster ? '<button class="p" data-ja="1">Speichern</button>' : '<button data-einr="speichern">Speichern vorbereiten</button>') + '</div><div id="aktion"></div></div>';
+    }
+    setzen(h);
+  }
+  function formLesen() {
+    var a = {};
+    Array.prototype.forEach.call(app.querySelectorAll('[data-feld]'), function (el) { var v = String(el.value || '').trim(); if (v !== '') a[el.getAttribute('data-feld')] = v; });
+    return a;
+  }
+  function einrichtungRufen(extra) {
+    var args = Object.assign({ antworten: st.ant }, st.ueber.length ? { ueberspringen: st.ueber } : {}, st.vg ? { verbindungen_gesehen: true } : {}, extra || {});
+    return rufen('einrichtung_gefuehrt', args, 'Lass uns DealPilot weiter einrichten.');
+  }
+
+  /* ══ Neues Objekt ══ */
+  function zeigeNeu(e) {
+    st.neu = { nutzung: e.nutzung || st.neu.nutzung || null, ziel: e.ziel || null };
+    var h = kopf(e, 'Neues Objekt', 'Erst die Nutzung, dann was du machen willst. Gespeichert wird erst nach deinem Ja.');
+    e.fragen.forEach(function (f, i) {
+      h += '<div class="karte"><div class="lab">' + (i + 1) + ' · ' + esc(f.id === 'nutzung' ? 'Nutzung' : 'Ziel') + '</div><h2>' + esc(f.titel) + '</h2><div class="wahl">'
+        + f.karten.map(function (k) { return wkarte('data-neu="' + esc(f.id) + '" data-wert="' + esc(k.wert) + '"', k.wert, k.titel, k.satz, st.neu[f.id] === k.wert, '', k.gesperrt); }).join('') + '</div></div>';
+    });
+    if (e.weiter) h += '<div class="knoepfe"><button class="p" data-weiter="1">Weiter</button></div>';
+    if (e.ok === false && e.hinweis) h += '<div class="meldung">' + esc(e.hinweis) + '</div>';
+    st.e = e; setzen(h);
+  }
+
+  /* ══ Quick-Check geführt ══ */
+  function zeigeQc(e) {
+    st.e = e; if (e.eingaben && !e.fertig) st.qc = Object.assign({}, e.eingaben); if (e.bestand) st.bestand = true;
+    if (e.ok !== false && !e.fertig) {
+      var s = e.schritt, h = kopf(e, 'Quick-Check', 'Sechs Zahlen, Urteil in 30 Sekunden. Nichts wird gespeichert.');
+      h += '<div class="karte">' + leiste(e.schritte, 'qcschritt') + fortschritt(e.fortschritt) + '</div>';
+      h += '<div class="karte">';
+      if (st.alle) {
+        h += '<h2>Alle Angaben auf einmal</h2><div class="form">' + [['kaufpreis', 'Kaufpreis', 'Euro'], ['nettokaltmiete_monat', 'Nettokaltmiete', 'Euro im Monat'], ['wohnflaeche', 'Wohnfläche', 'm²'],
+          ['plz', 'PLZ', ''], ['ort', 'Ort', ''], ['hausgeld_monat', 'Hausgeld', 'Euro im Monat'], ['nicht_umlagefaehig_prozent', 'davon nicht umlagefähig', 'Prozent']].map(function (x) {
+          return feldHtml({ feld: x[0], bezeichnung: x[1], einheit: x[2] }, st.qc[x[0]]); }).join('') + '</div>';
+      } else if (s) {
+        h += '<div class="lab">Schritt</div><h2>' + esc(s.frage || s.titel) + '</h2><div class="form gross">' + s.felder.map(function (f) { return feldHtml({ feld: f.feld, bezeichnung: f.alternative ? 'oder: ' + f.frage : (s.felder.length > 1 ? f.frage : s.titel), einheit: f.einheit }, st.qc[f.feld]); }).join('') + '</div>';
+      }
+      h += '<label class="klein" style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="bestand" style="width:auto;min-height:0"' + (st.bestand ? ' checked' : '') + '> Das Objekt ist schon in meinem Bestand</label>';
+      h += '<div class="knoepfe"><button class="p" data-qc="weiter">' + (st.alle ? 'Rechnen' : 'Weiter') + '</button><button class="l" data-qc="alle">' + (st.alle ? 'Schritt für Schritt' : 'Alle sechs auf einmal') + '</button></div></div>';
+      return setzen(h);
+    }
+    if (e.ok === false) return setzen(kopf(e, 'Quick-Check', e.hinweis) + (e.fragen ? '<div class="karte">' + e.fragen.map(function (f) { return '<p>' + esc(f) + '</p>'; }).join('') + '</div>' : ''));
+    var k = e.kurz || {}, kz = k.kennzahlen || {};
+    var h2 = kopf(e, 'Quick-Check · ' + ((k.stufe && k.stufe.wort) || ''), k.ueberschrift || '');
+    h2 += '<div class="karte"><div class="erg">' + dial(k.score, k.stufe, 'DEAL SCORE') + '<div>' + stufePille(k.stufe) + '<p style="margin:8px 0 0">' + esc(k.begruendung || '') + '</p>'
+      + (k.urteil && k.urteil.wort && k.urteil.wort !== k.ueberschrift ? '<p class="klein" style="margin:6px 0 0"><b>' + esc(k.urteil.wort) + '</b></p>' : '') + '</div></div></div>';
+    h2 += '<div class="karte"><div class="lab">Prüfsteine</div><div class="ampeln">' + (k.ampeln || []).map(function (a) {
+      return '<div class="amp"><span class="d ' + esc(a.ampel) + '"></span><span class="t">' + esc(a.titel) + (a.unter ? '<br><span class="klein">' + esc(a.unter) + '</span>' : '') + '</span><span class="v">' + esc(a.wert) + '</span></div>'; }).join('') + '</div></div>';
+    if (e.bestand) h2 += '<div class="karte ziel"><div class="lab">Im Bestand</div><div class="v">Halten und optimieren</div><p class="klein" style="margin:4px 0 0">' + esc(k.urteil ? k.urteil.begruendung : '') + '</p></div>';
+    else if (k.zielkaufpreis) h2 += '<div class="karte ziel"><div class="lab">Zielkaufpreis</div><div class="v">' + eur(k.zielkaufpreis.betrag) + '</div><p class="klein" style="margin:4px 0 0">'
+      + esc(k.zielkaufpreis.grenze || '') + (k.zielkaufpreis.text ? ' · ' + esc(k.zielkaufpreis.text) : '') + '</p></div>';
+    h2 += '<div class="karte"><div class="kacheln"><div class="kachel"><div class="lab">Kaufpreis</div><div class="v">' + eur(kz.kaufpreis) + '</div></div><div class="kachel"><div class="lab">Bruttorendite</div><div class="v">' + zahl(kz.bruttorendite_pct) + ' %</div></div>'
+      + '<div class="kachel"><div class="lab">Cashflow</div><div class="v">' + eur(kz.cashflow_monat) + '</div><div class="klein">im Monat vor Steuern</div></div><div class="kachel"><div class="lab">DSCR</div><div class="v">' + (kz.dscr == null ? '·' : zahl(kz.dscr)) + '</div></div></div>'
+      + '<div class="knoepfe">' + (e.uebernehmen_argumente ? '<button class="p" data-anlegen="1">Als Objekt anlegen</button>' : '') + '<button data-sag="Zeig mir die ganze Quick-Check-Auswertung zu diesen Zahlen.">Ganze Auswertung</button><button data-qc="neu">Neuer Quick-Check</button></div><div id="aktion"></div></div>';
+    setzen(h2);
+  }
+
+  /* ══ Haus-Check ══ */
+  function zeigeHaus(e) {
+    st.e = e; if (e.eingaben && !e.fertig) { st.hc = Object.assign({}, e.eingaben); delete st.hc.netto_einkommen; delete st.hc.mit_einkommen; }
+    if (e.ok === false) return setzen(kopf(e, 'Haus-Check', e.hinweis));
+    if (!e.fertig) {
+      var s = e.schritt, h = kopf(e, 'Haus-Check', 'Für dein eigenes Zuhause: Haus-Score und Leistbarkeit. Nichts wird gespeichert.');
+      h += '<div class="karte">' + leiste(e.schritte, 'hcschritt') + fortschritt(e.fortschritt) + '</div><div class="karte"><div class="lab">Schritt</div><h2>' + esc(s.frage) + '</h2><div class="form gross">'
+        + s.felder.map(function (f) { return feldHtml({ feld: f.feld, bezeichnung: s.felder.length > 1 ? f.frage : s.titel, einheit: f.einheit, erlaubte_werte: f.erlaubte_werte ? f.erlaubte_werte.map(function (w) { return { wert: w, text: w }; }) : null }, st.hc[f.feld]); }).join('') + '</div>'
+        + '<div class="form">' + feldHtml({ feld: 'netto_einkommen', bezeichnung: 'Netto-Einkommen im Monat, freiwillig', einheit: 'Euro', hilfe: 'Nur für die Leistbarkeit, wird nicht gespeichert.' }, st.netto) + '</div>'
+        + '<div class="knoepfe"><button class="p" data-hc="weiter">Weiter</button></div></div>';
+      return setzen(h);
+    }
+    var H = e.haus, L = e.leistbarkeit, F = e.finanzierung;
+    var h2 = kopf(e, 'Haus-Check · ' + ((H.stufe && H.stufe.wort) || ''), 'Ist das Haus gut, und passt es zu dir?');
+    h2 += '<div class="karte"><div class="erg">' + dial(H.score, H.stufe, 'HAUS-SCORE') + '<div>' + stufePille(H.stufe) + '<div style="margin-top:8px">' + (H.gruppen || []).filter(function (g) { return !g.eigen; }).map(function (g) {
+      return '<div class="teil"><span>' + esc(g.name) + '</span><span class="bar"><b style="width:' + Math.max(0, Math.min(100, g.punkte || 0)) + '%"></b></span><span class="n">' + (g.punkte == null ? '·' : esc(g.punkte)) + '</span></div>'; }).join('') + '</div></div></div></div>';
+    var q = L.quote_pct, gr = L.grenzen || { gruen: 40, gelb: 50 };
+    h2 += '<div class="karte"><div class="lab">Leistbarkeit</div>' + (q == null ? '<p class="klein">Mit deinem Netto-Einkommen rechnet DealPilot die Belastung. Es wird nicht gespeichert.</p>'
+      : '<h2>' + zahl(q, 0) + ' % vom Netto · ' + (L.ampel === 'gruen' ? 'gut tragbar' : L.ampel === 'gelb' ? 'knapp' : 'zu hoch') + '</h2><div class="gauge" aria-hidden="true"><span class="g1" style="width:' + (gr.gruen / 70 * 100) + '%"></span><span class="g2" style="width:' + ((gr.gelb - gr.gruen) / 70 * 100) + '%"></span><span class="g3" style="flex:1"></span><span class="m" style="left:calc(' + Math.min(100, q / 70 * 100) + '% - 1px)"></span></div>'
+      + '<p class="klein">Grün bis ' + gr.gruen + ' %, gelb bis ' + gr.gelb + ' %. Wohnkosten ' + eur(L.wohnkosten_monat) + ' im Monat.</p>') + '</div>';
+    h2 += '<div class="karte"><div class="kacheln"><div class="kachel"><div class="lab">Zins</div><div class="v">' + zahl(F.zins_pct) + ' %</div><div class="klein">' + esc(F.zins_herkunft || '') + '</div></div><div class="kachel"><div class="lab">Rate</div><div class="v">' + eur(F.rate_monat) + '</div><div class="klein">im Monat</div></div>'
+      + '<div class="kachel"><div class="lab">Darlehen</div><div class="v">' + eur(F.darlehen) + '</div></div><div class="kachel"><div class="lab">Ersparte Miete</div><div class="v">' + eur(e.miete && e.miete.ersparte_miete_monat) + '</div><div class="klein">' + esc((e.miete && e.miete.quelle) || '') + '</div></div></div>'
+      + (e.urteil && e.urteil.length ? '<ul class="urteil">' + e.urteil.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>' : '')
+      + '<div class="knoepfe"><button class="p" data-sag="Lege das Haus als selbst genutztes Objekt in DealPilot an, geführt.">Als selbst genutztes Objekt anlegen</button><button data-hc="neu">Neuer Haus-Check</button></div></div>';
+    setzen(h2);
+  }
+
+  function zeigen(e) {
+    if (!e || typeof e !== 'object') return;
+    /* die Rückfrage des Tors trägt art 'aktion' (visuell.antwort), die eigentliche Art steht in vorschau.ergebnis */
+    var a = e.art && e.art !== 'aktion' ? e.art : (e.vorschau && e.vorschau.ergebnis && e.vorschau.ergebnis.art);
+    if (a === 'start') return zeigeStart(e);
+    if (a === 'einrichtung') return zeigeEinrichtung(e);
+    if (a === 'neu') return zeigeNeu(e);
+    if (a === 'qc_gefuehrt') return zeigeQc(e);
+    if (a === 'hauscheck') return zeigeHaus(e);
+    if (e.bestaetigung_noetig && e.naechster_aufruf) { st.naechster = e.naechster_aufruf; return setzen(kopf(e, 'Rückfrage', e.frage) + '<div class="karte"><div class="knoepfe"><button class="p" data-ja="1">Ja</button></div><div id="aktion"></div></div>'); }
+    setzen(kopf(e, 'DealPilot', '') + '<div class="karte"><p>' + esc(e.hinweis || e.frage || 'Nichts zu zeigen.') + '</p></div>');
+  }
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage, sonst window.openai) ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (x) {} }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function werkzeug(name, args) {
+    if (window.openai && typeof window.openai.callTool === 'function' && !host.bereit) return window.openai.callTool(name, args);
+    return anfrage('tools/call', { name: name, arguments: args });
+  }
+  function nachricht(text) {
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return window.openai.sendFollowUpMessage({ prompt: text });
+    return anfrage('ui/message', { role: 'user', content: { type: 'text', text: text } });
+  }
+  function ergebnis(r) {
+    if (!r) return null; if (r.structuredContent) return r.structuredContent; if (r.art) return r;
+    try { var t = (r.content || []).filter(function (c) { return c.type === 'text'; }); return JSON.parse(t[t.length - 1].text); } catch (x) { return null; }
+  }
+  function rufen(name, args, ersatz) {
+    var knoepfe = app.querySelectorAll('button'); Array.prototype.forEach.call(knoepfe, function (b) { b.disabled = true; });
+    return Promise.resolve(werkzeug(name, args)).then(function (r) { var j = ergebnis(r); if (j) zeigen(j); else Array.prototype.forEach.call(knoepfe, function (b) { b.disabled = false; }); return j; },
+      function () { Array.prototype.forEach.call(knoepfe, function (b) { b.disabled = false; }); if (ersatz) nachricht(ersatz).catch(function () {}); });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent || ergebnis(m.params));
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Start', version: '6370' }, clientInfo: { name: 'DealPilot Start', version: '6370' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau oder ChatGPT */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.addEventListener('openai:set_globals', function () { try { if (window.openai && window.openai.toolOutput && window.openai.toolOutput !== st.letzt) { st.letzt = window.openai.toolOutput; zeigen(window.openai.toolOutput); } } catch (x) {} });
+  window.__startZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+
+  /* ── Knöpfe ── */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled) return;
+    var link = b.getAttribute('data-link');
+    if (link) return anfrage('ui/open-link', { url: link }).catch(function () { try { window.open(link, '_blank', 'noopener'); } catch (x) {} });
+    var sag = b.getAttribute('data-sag'); if (sag) { b.disabled = true; return nachricht(sag).catch(function () { b.disabled = false; }); }
+    var weg = b.getAttribute('data-weg');
+    if (weg) { st.ant = {}; st.ueber = []; st.vg = false; st.qc = {}; st.hc = {}; st.neu = {}; st.bestand = false; return rufen(weg, {}, 'Lass uns mit ' + b.textContent.trim() + ' starten.'); }
+    /* Einrichtung */
+    var wahl = b.getAttribute('data-wahl');
+    if (wahl) { st.ant[wahl] = b.getAttribute('data-wert'); return zeigeEinrichtung(st.e); }
+    var sch = b.getAttribute('data-schritt');
+    if (sch) return einrichtungRufen({ schritt: sch });
+    var ei = b.getAttribute('data-einr');
+    if (ei) {
+      var s = st.e && st.e.schritt;
+      if (ei === 'weiter' || ei === 'speichern') { Object.assign(st.ant, formLesen()); if (s && s.id === 'verbindungen') st.vg = true; }
+      if (ei === 'ueber' && s && st.ueber.indexOf(s.id) < 0) st.ueber.push(s.id);
+      return einrichtungRufen(ei === 'speichern' ? { jetzt_speichern: true } : {});
+    }
+    /* Einmal-Bestätigung: genau den naechster_aufruf senden, den DealPilot ausgestellt hat, erst nach DIESEM Klick */
+    if (b.getAttribute('data-ja') && st.naechster) {
+      var na = st.naechster; st.naechster = null; b.disabled = true;
+      return Promise.resolve(werkzeug(na.name, na.arguments || {})).then(function (r) {
+        var j = ergebnis(r) || {}, z = document.getElementById('aktion');
+        if (j.art) return zeigen(j);
+        if (z) { z.innerHTML = '<div class="meldung' + (j.ok ? ' ok' : '') + '">' + (j.ok && j.id ? 'Angelegt.' + (j.link ? ' <button class="p" data-link="' + esc(j.link) + '">In DealPilot öffnen</button>' : '') : esc(j.hinweis || j.frage || 'Nicht ausgeführt.')) + '</div>'; melden(); }
+      }, function () { b.disabled = false; nachricht('Ja, speichern.').catch(function () {}); });
+    }
+    /* Neues Objekt */
+    var nf = b.getAttribute('data-neu');
+    if (nf) { st.neu[nf] = b.getAttribute('data-wert'); if (nf === 'nutzung') st.neu.ziel = null; return rufen('objekt_neu', { nutzung: st.neu.nutzung || undefined, ziel: st.neu.ziel || undefined }); }
+    if (b.getAttribute('data-weiter') && st.e && st.e.weiter) {
+      var wt = st.e.weiter;
+      if (wt.werkzeug === 'objekt_gefuehrt') { b.disabled = true; return nachricht(st.neu.nutzung === 'eigen' ? 'Lass uns ein selbst genutztes Objekt zusammen erfassen (objekt_gefuehrt mit nutzung eigen).' : 'Lass uns ein neues Objekt zum Vermieten zusammen erfassen.').catch(function () { b.disabled = false; }); }
+      st.qc = {}; st.hc = {}; return rufen(wt.werkzeug, wt.arguments || {});
+    }
+    /* Quick-Check */
+    var qc = b.getAttribute('data-qc');
+    if (qc === 'alle') { Object.assign(st.qc, formLesen()); st.alle = !st.alle; return zeigeQc(st.e); }
+    if (qc === 'neu') { st.qc = {}; st.bestand = false; return rufen('quickcheck_gefuehrt', {}); }
+    if (qc === 'weiter') { Object.assign(st.qc, formLesen()); var be = document.getElementById('bestand'); st.bestand = !!(be && be.checked); return rufen('quickcheck_gefuehrt', Object.assign({}, qcArgs(), st.bestand ? { bestand: true } : {})); }
+    var qs = b.getAttribute('data-qcschritt'); if (qs) return rufen('quickcheck_gefuehrt', Object.assign({}, qcArgs(), { schritt: qs }, st.bestand ? { bestand: true } : {}));
+    if (b.getAttribute('data-anlegen') && st.e && st.e.uebernehmen_argumente) {
+      b.disabled = true;
+      return Promise.resolve(werkzeug('quickcheck_uebernehmen', JSON.parse(JSON.stringify(st.e.uebernehmen_argumente)))).then(function (r) {
+        var j = ergebnis(r) || {}, z = document.getElementById('aktion');
+        st.naechster = j.naechster_aufruf || null;
+        z.innerHTML = '<div class="meldung">' + (j.bestaetigung_noetig && st.naechster ? esc(j.frage || 'Soll DealPilot das Objekt anlegen?') + ' <button class="p" data-ja="1">Ja, anlegen</button>' : esc(j.hinweis || 'Nicht ausgeführt.')) + '</div>'; melden();
+      }, function () { b.disabled = false; nachricht('Lege diesen Quick-Check als neues Objekt in DealPilot an.').catch(function () {}); });
+    }
+    /* Haus-Check */
+    var hc = b.getAttribute('data-hc');
+    if (hc === 'neu') { st.hc = {}; st.netto = null; return rufen('haus_check', {}); }
+    if (hc === 'weiter') { var f = formLesen(); if (f.netto_einkommen) { st.netto = f.netto_einkommen; delete f.netto_einkommen; } Object.assign(st.hc, f); return rufen('haus_check', hcArgs()); }
+    var hs = b.getAttribute('data-hcschritt'); if (hs) return rufen('haus_check', Object.assign({}, hcArgs(), { schritt: hs }));
+  });
+  function num(v) { var s = String(v == null ? '' : v).trim(); if (!s) return undefined; var n = Number(s.indexOf(',') >= 0 ? s.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s)); return isFinite(n) ? n : undefined; }
+  var TEXT = { plz: 1, ort: 1, objektart: 1, zustand: 1, lageklasse: 1, beleihung: 1, strasse: 1, hausnummer: 1, energieklasse: 1, akquise_vorgang: 1 };
+  function qcArgs() { var a = {}; Object.keys(st.qc).forEach(function (k) { var v = st.qc[k]; if (v == null || v === '') return; a[k] = TEXT[k] ? String(v) : (typeof v === 'number' ? v : num(v)); if (a[k] === undefined) delete a[k]; }); return a; }
+  function hcArgs() { var a = qcArgsVon(st.hc); if (st.netto) a.netto_einkommen = num(st.netto); if (a.baujahr) a.baujahr = Math.round(a.baujahr); if (a.zinsbindung) a.zinsbindung = Math.round(a.zinsbindung); return a; }
+  function qcArgsVon(o) { var a = {}; Object.keys(o).forEach(function (k) { var v = o[k]; if (v == null || v === '') return; a[k] = TEXT[k] ? String(v) : (typeof v === 'number' ? v : num(v)); if (a[k] === undefined) delete a[k]; }); return a; }
+})();
+</script>
+</body>
+</html>

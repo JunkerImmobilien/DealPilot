@@ -250,17 +250,38 @@ async function objekt_gefuehrt(ctx, a) {
     aus.speichern = await rueck('felder_aendern', { id: obj.id, felder: gueltig });
   } else if (!obj) {
     aus.gesammelt = Object.keys(gueltig).length ? gueltig : undefined;
-    if (Object.keys(gueltig).length && (pflichtErfasst || a.jetzt_anlegen === true)) aus.speichern = await rueck('objekt_anlegen', { felder: gueltig });
+    /* v6370 · Selbst nutzen (objekt_neu, Start der App): objekt_anlegen setzt _nutzung = 'eigen' nur mit der Vorschau-Funktion eigennutzer */
+    if (Object.keys(gueltig).length && (pflichtErfasst || a.jetzt_anlegen === true)) aus.speichern = await rueck('objekt_anlegen', Object.assign({ felder: gueltig }, a.nutzung === 'eigen' ? { nutzung: 'eigen' } : {}));
   }
   if (aus.speichern && aus.speichern.bestaetigung_noetig) {
     aus.bestaetigung_noetig = true; aus.frage = aus.speichern.frage; aus.naechster_aufruf = aus.speichern.naechster_aufruf; aus.gueltig_bis = aus.speichern.gueltig_bis;
   }
   if (pflichtErfasst || kz.gerechnet) aus.kennzahlen = Object.assign({ mit_antworten_dieser_runde: Object.keys(gueltig).length ? true : undefined }, kz);
+  /* v6240 · Ansicht (ui://dealpilot/eingabe-…): alle Schritte der App-Reihenfolge mit Stand, fehlende Pflichtschritte, Stufe des Scores
+     aus ScoreTier (gespiegelt, dieselbe Kette wie die Objektkarte). Nichts Neues gerechnet. */
+  aus.art = 'gefuehrt';
+  if (!obj && a.nutzung === 'eigen') aus.nutzung = 'eigen';   /* v6370 */
+  try {
+    const alle = F.luecken({ objart: d.objart }, { modus: 'anlegen' });
+    const aktuell = block ? _schluessel(block) : null;
+    aus.schritte = alle.map((b) => {
+      const k = _schluessel(b), et = etappen.find((e) => e.nr === (b.et || 1)) || {};
+      return { schritt: k, etappe: b.et || 1, etappe_name: et.name || undefined, frage: String(b.frage || k).slice(0, 120), pflicht: pflicht(b),
+        stand: beantwortet(b, d) ? 'fertig' : (ueber.has(k) ? 'uebersprungen' : 'offen'), aktuell: k === aktuell || undefined };
+    });
+  } catch (e) { aus.schritte = undefined; }
+  aus.fehlende_pflicht = pflichtOffen.map((b) => ({ schritt: _schluessel(b), frage: String(b.frage || '').slice(0, 120) }));
+  if (aus.kennzahlen && aus.kennzahlen.score != null) {
+    try { const s = require('../rechenkerne').stufe(aus.kennzahlen.score); aus.kennzahlen.stufe_wort = s.wort; aus.kennzahlen.stufe_farbe = s.farbe; } catch (e) { /* ohne Stufe */ }
+  }
+  if (obj) aus.link = (() => { try { return require('./integrationen').appLink(ctx, { zu: '1', obj: obj.id, reiter: 'objekt' }); } catch (e) { return undefined; } })();
   aus.hinweis = (block ? 'Stell dem Nutzer die frage des Schritts (die Felder in fragen, mit Einheit und erlaubten Werten), eine Frage nach der anderen ist auch gut. '
       + 'Mit seinen Antworten objekt_gefuehrt erneut aufrufen' + (obj ? ' (id ' + obj.id + ')' : ', ohne id und mit ALLEN bisherigen antworten (gesammelt)') + '. '
       + 'Weiß er etwas nicht, den Schritt in ueberspringen aufnehmen, nie selbst einen Wert annehmen. ' : 'Alle Schritte sind beantwortet. ')
     + (aus.speichern && aus.speichern.bestaetigung_noetig ? 'Speichern erst nach dem Ja des Nutzers mit naechster_aufruf (zeigt vorher alt und neu). ' : '')
     + (mitVorschlag && obj ? 'Für Schätzvorschläge gibt es feld_vorschlag (nur belegte Ableitungen). ' : '')
+    + (!obj && aus.speichern && aus.speichern.bestaetigung_noetig ? 'Nach dem Anlegen objekt_gefuehrt mit der neuen id aufrufen: dann stehen die gespeicherten Kennzahlen da und die restlichen Schritte. ' : '')
+    + (!obj && a.nutzung === 'eigen' ? 'Das Objekt wird als selbst genutzt angelegt, nutzung eigen bei jedem Aufruf mitschicken. ' : '')
     + 'Score-Stufe wörtlich übernehmen.';
   return aus;
 }
@@ -279,7 +300,8 @@ const WERKZEUGE = [
       antworten: { type: 'object', description: 'Feld zu Antwort, z. B. {"kp": "189000", "nkm": "720", "objart": "ETW"}. Ohne id ALLE bisherigen Antworten mitschicken' },
       ueberspringen: { type: 'array', items: { type: 'string', maxLength: 40 }, maxItems: 30, description: 'Schritte (schritt aus der Antwort), die der Nutzer nicht beantworten kann' },
       schritt: { type: 'string', maxLength: 40, description: 'einen bestimmten Schritt zeigen statt des nächsten offenen' },
-      jetzt_anlegen: { type: 'boolean', description: 'ohne id: das Objekt schon vor dem Ende der Pflichtblöcke anlegen (Rückfrage kommt mit)' } },
+      jetzt_anlegen: { type: 'boolean', description: 'ohne id: das Objekt schon vor dem Ende der Pflichtblöcke anlegen (Rückfrage kommt mit)' },
+      nutzung: { type: 'string', enum: ['vermieten', 'eigen'], description: 'v6370 · ohne id: eigen legt das Objekt als selbst genutzt an (wie die Wahl im Start der App, nur mit Freigabe des Eigennutzer-Modus)' } },
       additionalProperties: false } }
 ];
 

@@ -225,9 +225,22 @@
   }, 1500);
   window.addEventListener('dp:indexreihen', function () { _sig = null; });
 
+  /* v6310 · Staffel- und Index-Angaben am Einzelobjekt nur bei dieser Vertragsart. Beim MFH mit Wohnungen stehen sie je Wohnung. */
+  function vertragZusatz() {
+    var art = (el('mv_art') || {}).value || '', mfh = einheitenGelten();
+    var st = el('mv-staffel-box'), ix = el('mv-index-box');
+    if (st) st.style.display = art === 'staffel' && !mfh ? '' : 'none';
+    if (ix) ix.style.display = art === 'index' && !mfh ? '' : 'none';
+    var sfx = el('mv-erh-wert-sfx'), ea = (el('mv_erhoehung_art') || {}).value;
+    if (sfx) sfx.textContent = ea === 'prozent' ? '%' : ea === 'betrag' ? '€' : '';
+  }
   function start() {
     var fertig = optionenFuellen();
     mfhHinweis();
+    try { vertragZusatz(); } catch (e) {}
+    ['mv_art', 'mv_erhoehung_art'].forEach(function (id) { var x = el(id); if (x && !x._dpMvZusatz) { x._dpMvZusatz = true; x.addEventListener('change', function () { vertragZusatz(); try { window.dispatchEvent(new CustomEvent('dp:erhoehungen', { detail: { vertrag: true } })); } catch (e) {} }); } });
+    ['mv_naechste_anpassung', 'mv_erhoehung_wert', 'mv_rhythmus_jahre', 'mv_stufen_offen', 'mv_index_basis', 'mv_index_aktuell', 'mv_index_aktuell_monat'].forEach(function (id) {
+      var x = el(id); if (x && !x._dpMvZusatz) { x._dpMvZusatz = true; x.addEventListener('change', function () { try { window.dispatchEvent(new CustomEvent('dp:erhoehungen', { detail: { vertrag: true } })); } catch (e) {} }); } });
     try { uebersicht(); } catch (e) {}   /* v3027 */
     var art = el('objart');
     if (art && !art._dpMvGebunden) {
@@ -248,7 +261,8 @@
     }, 250);
   }
   window.addEventListener('dp:object-ready', function () { setTimeout(start, 120); });
+  window.addEventListener('dp:object-ready', function () { setTimeout(vertragZusatz, 700); });   /* v6310 · nach dem Füllen der Felder */
 
   window.DealPilotMietvertragObjekt = { fuellen: optionenFuellen, hinweis: mfhHinweis,
-    uebersicht: uebersicht, einheitenGelten: einheitenGelten };   /* v3027 */
+    uebersicht: uebersicht, einheitenGelten: einheitenGelten, vertragZusatz: vertragZusatz };   /* v3027, v6310 */
 })();

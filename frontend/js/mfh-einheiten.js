@@ -543,7 +543,7 @@
      loeschen. Abgelegt werden Vertragsdaten und Miete zu diesem Zeitpunkt; die Ist-Miete bleibt an der Einheit. */
   var MV_FELDER = ['mv_art', 'mv_beginn', 'mv_mieter', 'mv_kaution', 'mv_letzte_erhoehung', 'mv_letzte_erhoehung_betrag', 'mv_naechste_anpassung',
     'mv_befristet_bis', 'mv_kuendigungsverzicht_bis', 'mv_abw_jahre', 'mv_erhoehung_art', 'mv_erhoehung_wert', 'mv_rhythmus_jahre', 'mv_stufen_offen',
-    'mv_in_mietentwicklung', 'mv_notiz', 'nk_vorauszahlung', 'stellplatz_miete'];
+    'mv_in_mietentwicklung', 'mv_notiz', 'nk_vorauszahlung', 'stellplatz_miete', 'mv_index_basis', 'mv_index_aktuell', 'mv_index_aktuell_monat'];   /* v6310 */
   function vertragAblegen(e, grund, ohneLeeren) {
     if (!e) return false;
     var alt = {}; var hat = false;
@@ -680,6 +680,12 @@
               f('mv_erhoehung_wert', 'Nächste Erhöhung (Höhe)', 'z. B. 3 oder 45', 'decimal') +
               f('mv_rhythmus_jahre', 'Rhythmus (alle … Jahre)', 'z. B. 2', 'decimal') +
               f('mv_stufen_offen', 'Noch offene Stufen', 'z. B. 3', 'decimal') +
+            '</div>' +
+            /* v6310 · Indexmiete: VPI der letzten Anpassung und aktueller VPI, wenn die amtliche Reihe fehlt (potenzial.js vpiMitEigenen) */
+            '<div id="mfh-we-index-vpi" class="mfh-we-raster" style="display:none">' +
+              f('mv_index_basis', 'VPI bei der letzten Anpassung (2020 = 100)', 'aus der amtlichen Reihe', 'decimal') +
+              f('mv_index_aktuell', 'Aktueller VPI, falls nicht geladen', 'nur ohne amtliche Reihe', 'decimal') +
+              f('mv_index_aktuell_monat', 'Monat des aktuellen VPI', 'MM/JJJJ') +
             '</div>' +
             '<label class="mfh-we-haken"><input type="checkbox" data-wkb="mv_in_mietentwicklung"' +
               (e.mv_in_mietentwicklung ? ' checked' : '') + '>' +
@@ -990,6 +996,7 @@
       box.style.display = (a === 'staffel' || a === 'index') ? '' : 'none';
       var warn = el('mfh-we-index-warn');
       if (warn) warn.style.display = (a === 'index') ? '' : 'none';
+      var vpiB = el('mfh-we-index-vpi'); if (vpiB) vpiB.style.display = (a === 'index') ? '' : 'none';   /* v6310 */
       /* v3026 · Indexmiete: Tabelle Jahr | Index | mögliche Miete | Erhöhung | wirksam ab (potenzial.js → js/indexmiete.js) */
       var it = el('mfh-we-index-tab');
       if (it) { try { it.innerHTML = (a === 'index' && window.DpPotenzial && DpPotenzial.indexmieteHtml) ? DpPotenzial.indexmieteHtml({ hat_index: true, art: 'einzel', wohnungen: [{ index: DpPotenzial.indexmieteFuer(e) }] }) : ''; } catch (x) { it.innerHTML = ''; } }

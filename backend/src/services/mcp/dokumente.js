@@ -863,5 +863,5 @@ function fensterRouter() {
 
 module.exports = { fensterRouter, fensterLesen, fensterEinloesen, herkunftErlaubt, HERKUNFT, WERKZEUGE, INHALT, registrieren, router, ZIEL, NUR_AUS, EXPOSE_ZIEL, LINK_MS, MAX_DATEIEN, MAX_BYTES, HINWEIS_DATEN,
   schreibwert, gleich, meaProzent, anweisungsVerdacht, seiteVon, artBestimmen, vorschlaegeEiner, zusammenfuehren, abgleich, dateiPruefen,
-  leseEine, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
+  leseEine, textAus /* v6340 · auch services/ablageVorschlag.js */, verarbeiten, uebersicht, linkAnlegen, linkLesen, linkEinloesen, tokenForm, sha,
   unterlagen_hochladen, einlesen_stand, einlesen_uebernehmen, expose_text_einlesen, _setzeDeps };

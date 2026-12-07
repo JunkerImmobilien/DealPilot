@@ -22,6 +22,11 @@
  * mit Rücktausch (services/mcpSchwaerzen.js), Logo und Kontakt in initialize (services/mcpRpc.js).
  *
  * Vorschau-Funktion 'mcp' (services/vorschau-funktionen.json): jeder Aufruf von /mcp fragt vorschau.darf(…, 'mcp').
+ *
+ * chatgpt-1 · Marcel 06.12.2026: derselbe Server auch als ChatGPT-Connector (Plugins › „Add custom MCP server“, Developer Mode).
+ * Keine zweite Werkzeugschicht. ChatGPT registriert sich per DCR (Rückleitung chatgpt.com/connector/oauth/{callback_id}), schickt
+ * PKCE S256 und resource bei authorize UND token; Ansichten im MCP-Apps-Format (text/html;profile=mcp-app) zeigt ChatGPT ebenfalls.
+ * Doku: Dateien/MCP/ANLEITUNG-CHATGPT.md, Bericht: Dateien/MCP/BERICHT-CHATGPT.md.
  * ═══════════════════════════════════════════════════════════════════════════ */
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -103,7 +108,7 @@ router.get('/oauth2/authorize', async function (req, res) {
   try {
     const q = req.query || {};
     const c = await zugang.client(q.client_id);
-    if (!c) return seiteFehler(res, 'Unbekannter Client. Bitte den Connector in Claude neu hinzufügen.');
+    if (!c) return seiteFehler(res, 'Unbekannter Client. Bitte den Connector in Claude bzw. ChatGPT neu hinzufügen.');
     const uris = Array.isArray(c.redirect_uris) ? c.redirect_uris : [];
     const ziel = String(q.redirect_uri || (uris.length === 1 ? uris[0] : ''));
     if (!ziel || uris.indexOf(ziel) < 0) return seiteFehler(res, 'Die Rückleitungsadresse ist für diesen Client nicht registriert.');
@@ -136,6 +141,8 @@ router.post('/oauth2/token', tokenBremse, async function (req, res) {
     if (anm === 'falsch') { res.set('WWW-Authenticate', 'Basic realm="dealpilot"'); return res.status(401).json({ error: 'invalid_client' }); }
     b._vertraulich = anm === 'ok';
     delete b.client_secret;
+    /* chatgpt-1 · ChatGPT schickt resource auch an den Token-Endpunkt (RFC 8707): fremde Ressource abweisen */
+    if (b.resource && String(b.resource).indexOf(basis(req)) !== 0) return res.status(400).json({ error: 'invalid_target', error_description: 'resource gehört nicht zu diesem Server.' });
     let r;
     if (b.grant_type === 'authorization_code') r = await zugang.codeEinloesen(b);
     else if (b.grant_type === 'refresh_token') r = await zugang.erneuern(b);
@@ -155,7 +162,7 @@ router.post('/oauth2/revoke', tokenBremse, async function (req, res) {
 /* ── Downloads ────────────────────────────────────────────────────────── */
 router.get('/mcp/datei/:token', function (req, res) {
   const d = werkzeuge.downloadHolen(req.params.token);
-  if (!d) return res.status(404).type('text').send('Der Link ist abgelaufen. Bitte in Claude erneut anfordern.');
+  if (!d) return res.status(404).type('text').send('Der Link ist abgelaufen. Bitte im Chat erneut anfordern.');
   res.set('Content-Type', d.mime || 'application/octet-stream');
   res.set('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(d.dateiname));
   res.set('X-Robots-Tag', 'noindex');
@@ -189,7 +196,7 @@ router.post('/mcp', async function (req, res) {
     }
     /* v5860 · Vorschau-Funktion 'mcp': auf Prod zuerst nur Admin und Freigabeliste */
     if (!(await vorschau.darf({ id: z.user_id, role: z.role }, 'mcp'))) {
-      return res.status(403).json(fehler(null, -32002, 'DealPilot für Claude ist für dieses Konto noch nicht freigeschaltet.'));
+      return res.status(403).json(fehler(null, -32002, 'DealPilot für Claude und ChatGPT ist für dieses Konto noch nicht freigeschaltet.'));
     }
     if (!rateOk(z.zugang_id)) return res.status(429).json(fehler(null, -32003, 'Zu viele Aufrufe (120 je Minute). Bitte kurz warten.'));
     const b = basis(req);

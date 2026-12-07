@@ -1,0 +1,121 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deal-Check · Optik-Demo</title>
+<base href="https://dealpilot.immo/">
+<script>
+/* Demo: Abrufe mit heute (02.12.2026) gespeicherten echten Antworten von dealpilot.immo */
+(function(){var Z={"modell":"bund+aufschlag","quelle":"live","abgerufen":"2026-12-01T18:00:00.856Z","maturities":["5","10","15","20"],"indicativeRates":{"5":{"premium":3.89,"standard":4.09,"schwach":4.31,"voll":4.54},"10":{"premium":3.95,"standard":4.15,"schwach":4.37,"voll":4.6},"15":{"premium":4.15,"standard":4.35,"schwach":4.57,"voll":4.8},"20":{"premium":4.27,"standard":4.47,"schwach":4.69,"voll":4.92}},"stufen_ltv":{"premium":60,"standard":80,"schwach":90,"voll":100},"formel":{"text":"Bauzins = Bundesanleihe (Tag) + Marktaufschlag (Monat) + K + Beleihungszuschlag","bund":{"5":3.1,"10":3.36,"15":3.56,"20":3.68},"bund_datum":{"5":"2026-12-01","10":"2026-12-01","15":"2026-12-01","20":"2026-12-01"},"aufschlag":{"5":0.583,"10":0.378,"15":0.378,"20":0.378},"aufschlag_monat":"2026-09","aufschlag_monat_je":{"5":"2026-09","10":"2026-09","15":"2026-09","20":"2026-09"},"mfi":{"5":4.03,"10":3.91,"15":4.13,"20":4.13},"mfi_reihe":{"5":"I","10":"O","15":"P","20":"P"},"k":0.41,"k_stand":"2026-11-05","k_bezug":"10 J Zinsbindung, 80 % Beleihung","zuschlaege":[[60,-0.2],[70,-0.1],[80,0],[90,0.22],[100,0.45],[110,0.95]],"zuschlag_bezug_ltv":80},"pfandbrief":{"5":3.53,"10":3.76,"15":3.89,"20":3.96},"verlauf":{"wochen":[{"woche":"2026-W38","von":"2026-09-14","bis":"2026-09-18","bund10":3.588,"bauzins10":4.38,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.924,"pfandbrief_spread":0.34},{"woche":"2026-W39","von":"2026-09-21","bis":"2026-09-25","bund10":3.558,"bauzins10":4.35,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.92,"pfandbrief_spread":0.36},{"woche":"2026-W40","von":"2026-09-28","bis":"2026-10-02","bund10":3.632,"bauzins10":4.42,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":4.03,"pfandbrief_spread":0.4},{"woche":"2026-W41","von":"2026-10-05","bis":"2026-10-09","bund10":3.536,"bauzins10":4.32,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.968,"pfandbrief_spread":0.43},{"woche":"2026-W42","von":"2026-10-12","bis":"2026-10-16","bund10":3.492,"bauzins10":4.28,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.916,"pfandbrief_spread":0.42},{"woche":"2026-W43","von":"2026-10-19","bis":"2026-10-23","bund10":3.454,"bauzins10":4.24,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.914,"pfandbrief_spread":0.46},{"woche":"2026-W44","von":"2026-10-26","bis":"2026-10-30","bund10":3.42,"bauzins10":4.21,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.872,"pfandbrief_spread":0.45},{"woche":"2026-W45","von":"2026-11-02","bis":"2026-11-06","bund10":3.35,"bauzins10":4.14,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.818,"pfandbrief_spread":0.47},{"woche":"2026-W46","von":"2026-11-09","bis":"2026-11-13","bund10":3.36,"bauzins10":4.15,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.78,"pfandbrief_spread":0.42},{"woche":"2026-W47","von":"2026-11-16","bis":"2026-11-20","bund10":3.428,"bauzins10":4.22,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.846,"pfandbrief_spread":0.42},{"woche":"2026-W48","von":"2026-11-23","bis":"2026-11-27","bund10":3.336,"bauzins10":4.12,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.78,"pfandbrief_spread":0.44},{"woche":"2026-W49","von":"2026-11-30","bis":"2026-12-01","bund10":3.35,"bauzins10":4.14,"aufschlag":0.79,"aufschlag_monat":"2026-09","pfandbrief10":3.76,"pfandbrief_spread":0.41}],"monate":[{"monat":"2025-09","mfi":3.6,"bund_avg":2.778,"aufschlag":0.822,"reihe":"O"},{"monat":"2025-10","mfi":3.58,"bund_avg":2.705,"aufschlag":0.875,"reihe":"O"},{"monat":"2025-11","mfi":3.56,"bund_avg":2.756,"aufschlag":0.804,"reihe":"O"},{"monat":"2025-12","mfi":3.58,"bund_avg":2.919,"aufschlag":0.661,"reihe":"O"},{"monat":"2026-01","mfi":3.58,"bund_avg":2.927,"aufschlag":0.653,"reihe":"O"},{"monat":"2026-02","mfi":3.61,"bund_avg":2.855,"aufschlag":0.755,"reihe":"O"},{"monat":"2026-03","mfi":3.6,"bund_avg":2.993,"aufschlag":0.607,"reihe":"O"},{"monat":"2026-04","mfi":3.66,"bund_avg":3.098,"aufschlag":0.562,"reihe":"O"},{"monat":"2026-05","mfi":3.74,"bund_avg":3.128,"aufschlag":0.612,"reihe":"O"},{"monat":"2026-06","mfi":3.76,"bund_avg":3.045,"aufschlag":0.715,"reihe":"O"},{"monat":"2026-07","mfi":3.78,"bund_avg":3.154,"aufschlag":0.626,"reihe":"O"},{"monat":"2026-08","mfi":3.81,"bund_avg":3.252,"aufschlag":0.558,"reihe":"O"},{"monat":"2026-09","mfi":3.91,"bund_avg":3.532,"aufschlag":0.378,"reihe":"O"}],"monate_je_bindung":{"5":[{"monat":"2025-09","mfi":3.58,"bund_avg":2.256,"aufschlag":1.324,"reihe":"I"},{"monat":"2025-10","mfi":3.6,"bund_avg":2.212,"aufschlag":1.388,"reihe":"I"},{"monat":"2025-11","mfi":3.56,"bund_avg":2.259,"aufschlag":1.301,"reihe":"I"},{"monat":"2025-12","mfi":3.61,"bund_avg":2.423,"aufschlag":1.187,"reihe":"I"},{"monat":"2026-01","mfi":3.6,"bund_avg":2.414,"aufschlag":1.186,"reihe":"I"},{"monat":"2026-02","mfi":3.63,"bund_avg":2.331,"aufschlag":1.3,"reihe":"I"},{"monat":"2026-03","mfi":3.63,"bund_avg":2.592,"aufschlag":1.038,"reihe":"I"},{"monat":"2026-04","mfi":3.78,"bund_avg":2.69,"aufschlag":1.09,"reihe":"I"},{"monat":"2026-05","mfi":3.92,"bund_avg":2.736,"aufschlag":1.184,"reihe":"I"},{"monat":"2026-06","mfi":3.96,"bund_avg":2.67,"aufschlag":1.29,"reihe":"I"},{"monat":"2026-07","mfi":3.97,"bund_avg":2.794,"aufschlag":1.176,"reihe":"I"},{"monat":"2026-08","mfi":4.03,"bund_avg":2.886,"aufschlag":1.144,"reihe":"I"},{"monat":"2026-09","mfi":4.03,"bund_avg":3.242,"aufschlag":0.788,"reihe":"I"}],"10":[{"monat":"2025-09","mfi":3.6,"bund_avg":2.778,"aufschlag":0.822,"reihe":"O"},{"monat":"2025-10","mfi":3.58,"bund_avg":2.705,"aufschlag":0.875,"reihe":"O"},{"monat":"2025-11","mfi":3.56,"bund_avg":2.756,"aufschlag":0.804,"reihe":"O"},{"monat":"2025-12","mfi":3.58,"bund_avg":2.919,"aufschlag":0.661,"reihe":"O"},{"monat":"2026-01","mfi":3.58,"bund_avg":2.927,"aufschlag":0.653,"reihe":"O"},{"monat":"2026-02","mfi":3.61,"bund_avg":2.855,"aufschlag":0.755,"reihe":"O"},{"monat":"2026-03","mfi":3.6,"bund_avg":2.993,"aufschlag":0.607,"reihe":"O"},{"monat":"2026-04","mfi":3.66,"bund_avg":3.098,"aufschlag":0.562,"reihe":"O"},{"monat":"2026-05","mfi":3.74,"bund_avg":3.128,"aufschlag":0.612,"reihe":"O"},{"monat":"2026-06","mfi":3.76,"bund_avg":3.045,"aufschlag":0.715,"reihe":"O"},{"monat":"2026-07","mfi":3.78,"bund_avg":3.154,"aufschlag":0.626,"reihe":"O"},{"monat":"2026-08","mfi":3.81,"bund_avg":3.252,"aufschlag":0.558,"reihe":"O"},{"monat":"2026-09","mfi":3.91,"bund_avg":3.532,"aufschlag":0.378,"reihe":"O"}],"15":[{"monat":"2025-09","mfi":3.79,"bund_avg":3.106,"aufschlag":0.684,"reihe":"P"},{"monat":"2025-10","mfi":3.71,"bund_avg":3.026,"aufschlag":0.684,"reihe":"P"},{"monat":"2025-11","mfi":3.72,"bund_avg":3.08,"aufschlag":0.64,"reihe":"P"},{"monat":"2025-12","mfi":3.73,"bund_avg":3.245,"aufschlag":0.485,"reihe":"P"},{"monat":"2026-01","mfi":3.84,"bund_avg":3.261,"aufschlag":0.579,"reihe":"P"},{"monat":"2026-02","mfi":3.82,"bund_avg":3.212,"aufschlag":0.608,"reihe":"P"},{"monat":"2026-03","mfi":3.74,"bund_avg":3.278,"aufschlag":0.462,"reihe":"P"},{"monat":"2026-04","mfi":3.91,"bund_avg":3.36,"aufschlag":0.55,"reihe":"P"},{"monat":"2026-05","mfi":3.97,"bund_avg":3.391,"aufschlag":0.579,"reihe":"P"},{"monat":"2026-06","mfi":3.98,"bund_avg":3.313,"aufschlag":0.667,"reihe":"P"},{"monat":"2026-07","mfi":3.92,"bund_avg":3.417,"aufschlag":0.503,"reihe":"P"},{"monat":"2026-08","mfi":4.04,"bund_avg":3.51,"aufschlag":0.53,"reihe":"P"},{"monat":"2026-09","mfi":4.13,"bund_avg":3.729,"aufschlag":0.401,"reihe":"P"}],"20":[{"monat":"2025-09","mfi":3.79,"bund_avg":3.264,"aufschlag":0.526,"reihe":"P"},{"monat":"2025-10","mfi":3.71,"bund_avg":3.182,"aufschlag":0.528,"reihe":"P"},{"monat":"2025-11","mfi":3.72,"bund_avg":3.245,"aufschlag":0.475,"reihe":"P"},{"monat":"2025-12","mfi":3.73,"bund_avg":3.418,"aufschlag":0.312,"reihe":"P"},{"monat":"2026-01","mfi":3.84,"bund_avg":3.44,"aufschlag":0.4,"reihe":"P"},{"monat":"2026-02","mfi":3.82,"bund_avg":3.405,"aufschlag":0.415,"reihe":"P"},{"monat":"2026-03","mfi":3.74,"bund_avg":3.442,"aufschlag":0.298,"reihe":"P"},{"monat":"2026-04","mfi":3.91,"bund_avg":3.502,"aufschlag":0.408,"reihe":"P"},{"monat":"2026-05","mfi":3.97,"bund_avg":3.536,"aufschlag":0.435,"reihe":"P"},{"monat":"2026-06","mfi":3.98,"bund_avg":3.466,"aufschlag":0.514,"reihe":"P"},{"monat":"2026-07","mfi":3.92,"bund_avg":3.568,"aufschlag":0.352,"reihe":"P"},{"monat":"2026-08","mfi":4.04,"bund_avg":3.655,"aufschlag":0.385,"reihe":"P"},{"monat":"2026-09","mfi":4.13,"bund_avg":3.836,"aufschlag":0.294,"reihe":"P"}]}},"fehlt":[]}, S={"plz":"32609","gebiet":"Hüllhorst","gemeinde_eindeutig":true,"gemeinden_zur_plz":null,"makrolage":{"wert":54,"einheit":"Score","wort":"durchschnittlich","ton":"mittel","stand":2025,"ebene":"Gemeinde und Kreis"},"bevoelkerung":{"wert":0.03,"einheit":"%/Jahr","wort":"stabil","ton":"mittel","stand":2025,"ebene":"Kreis"},"leerstand":{"wert":1.2,"einheit":"% Leerstand","wort":"sehr niedrig","ton":"gut","stand":"15.05.2022","ebene":"Gemeinde"},"miete":{"qm":5.7,"ebene":"gemeinde","monat":"2026-10"},"vergleichsmiete":{"qm":5.83,"unten":null,"oben":null,"quelle":"naeherung","abweichung_pct":7.7,"objekt":{"baujahr":1975,"wfl":70,"norm":false,"wfl_wohnung":70,"wohnungen":1},"haus_regel":null,"haus_regel_enthalten":false,"haus_zuschlag_pct":null,"kalibrierung_text":"abgeglichen an 19 Mietspiegeln aus der Region","oben_wohnung":6.59,"oben_ca":true},"einwohner":{"wert":319491,"jahr":2025,"ebene":"kreis","gebiet":"Minden-Lübbecke, Kreis","vorjahr_pct":-0.3,"fuenf_jahre_pct":3,"stichtag":"2025-12-31"},"wertgrundlage":null,"nebenkosten":{"qm":1.01,"ortsgenau":["grundsteuer","wasser"],"posten":[{"id":"grundsteuer","name":"Grundsteuer","qm":0.13,"herkunft":"gemeinde"},{"id":"wasser","name":"Wasser und Abwasser","qm":0.27,"herkunft":"gemeinde"},{"id":"muell","name":"Müllabfuhr","qm":0.16,"herkunft":"bund"},{"id":"versicherung","name":"Gebäudeversicherung","qm":0.31,"herkunft":"bund"},{"id":"schornstein","name":"Schornsteinfeger","qm":0.04,"herkunft":"bund"},{"id":"strasse","name":"Straßenreinigung","qm":0.04,"herkunft":"bund"},{"id":"strom_allgemein","name":"Strom für Außenbereich und Allgemeinflächen","qm":0.06,"herkunft":"bund"}]},"kappung":{"pct":20,"verordnung":false,"pruefen":false,"text":"Kappungsgrenze 20 % in 3 Jahren (§ 558 Abs. 3 BGB): Gemeinde nicht in der Landesverordnung"},"mietpreisbremse":{"gilt":false,"bis":null,"pruefen":false,"text":"Keine Mietpreisbremse: die Gemeinde steht nicht in der Mieterschutzverordnung NRW."},"mietspiegel":{"art":"unklar","gemeinde":"Hüllhorst","stand":null},"quellen":"Amtliche Daten: Regionaldatenbank der Statistischen Ämter, Zensus 2022, Destatis-Nettokaltmietenindex, Mietspiegel der Gemeinde","lizenz":"dl-de/by-2-0"}, P={"amount_cents":999,"currency":"eur","frist_tage":14,"verkauf":true};
+ var orig=window.fetch; window.fetch=function(u){u=String(u&&u.url||u);
+  var t=/bauzins/.test(u)?Z:/schnellcheck/.test(u)?S:/hauscheck\/preis/.test(u)?P:null;
+  if(t) return Promise.resolve(new Response(JSON.stringify(t),{status:200,headers:{'content-type':'application/json'}}));
+  return orig.apply(this,arguments).catch(function(){return new Response('{}',{status:503});});};})();
+</script>
+<link rel="stylesheet" href="/fonts/dp-fonts.css"><link rel="stylesheet" href="dp2.css"><link rel="stylesheet" href="dp2-teile.css">
+<link rel="stylesheet" href="dp2-dealcheck.css"><link rel="stylesheet" href="dp2-dealcheck-d3.css">
+<style>
+html,body{background:#050505}body{margin:0}
+.rv{opacity:1!important;transform:none!important}
+.ox-kopf{font:600 13px/1.4 Inter,system-ui,sans-serif;color:#ECE6D6;padding:14px 20px 0;max-width:1180px;margin:0 auto}
+.ox-kopf b{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#C9A84C;display:block;margin-bottom:6px}
+
+body.idee-1{}
+
+body.idee-1 .ox-leiste{display:flex;gap:6px;margin:2px 0 4px}
+body.idee-1 .ox-leiste span{flex:1;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;border:1px solid rgba(236,230,214,.14);font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(236,230,214,.45);transition:all .35s}
+body.idee-1 .ox-leiste span i{width:7px;height:7px;border-radius:50%;background:rgba(236,230,214,.25);box-shadow:none;transition:all .35s;flex:none}
+body.idee-1 .ox-leiste span.an{color:#F4E2A8;border-color:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 55%,transparent);background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 9%,transparent)}
+body.idee-1 .ox-leiste span.an i{background:#3FA56C;box-shadow:0 0 0 3px rgba(63,165,108,.18),0 0 12px rgba(63,165,108,.7)}
+body.idee-1 .dk-los.ox-bereit{animation:oxGlow 1.8s ease-in-out infinite}
+@keyframes oxGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,204,122,0),0 10px 30px -12px rgba(201,168,76,.6)}50%{box-shadow:0 0 0 6px rgba(232,204,122,.16),0 14px 40px -10px rgba(201,168,76,.85)}}
+@media (prefers-reduced-motion:reduce){.dk-los.ox-bereit{animation:none}}
+body.idee-2{}
+
+body.idee-2 .dk-szene{perspective:1100px}
+body.idee-2 .dk-karte{transition:transform .8s cubic-bezier(.2,.8,.2,1),height .5s ease}
+body.idee-2 .dk-karte .dk-seite{position:relative;overflow:hidden}
+body.idee-2 .dk-karte .dk-seite::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(115deg,transparent 40%,rgba(255,240,200,.10) 48%,rgba(255,255,255,.16) 50%,rgba(255,240,200,.08) 52%,transparent 60%);transform:translateX(-60%);pointer-events:none;transition:none}
+body.idee-2 .dk-karte.ox-glanz .dk-seite::after{animation:oxStreif 1.4s ease forwards}
+@keyframes oxStreif{to{transform:translateX(60%)}}
+body.idee-2 .dk-karte .dk-seite::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(232,204,122,.16),transparent 45%)}
+body.idee-2 .dk-ring{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--dk-f) 55%,transparent))}
+body.idee-2 .dk-ring-z b{background:linear-gradient(180deg,#fff 30%,#E8CC7A 120%);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.idee-2 .ox-funke{position:absolute;width:6px;height:6px;border-radius:50%;background:#F4E2A8;box-shadow:0 0 10px #E8CC7A;pointer-events:none;animation:oxFunke .9s ease-out forwards}
+@keyframes oxFunke{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dk-karte.ox-glanz .dk-seite::after,.ox-funke{animation:none;display:none}}
+body.idee-3{}
+
+body.idee-3 .ox-urteil{margin:2px 0 2px;font:700 22px/1.2 var(--disp);color:#fff}
+body.idee-3 .ox-urteil b{color:var(--ox-f,#E8CC7A)}
+body.idee-3 .ox-urteil small{display:block;margin-top:4px;font:500 13px/1.4 var(--body);color:rgba(236,230,214,.65)}
+body.idee-3 .dk-hinten .dk-kpi{gap:8px}
+body.idee-3 .dk-hinten .dk-kpi>div{border:1px solid rgba(236,230,214,.12);border-radius:10px;padding:10px 10px 9px;background:rgba(255,255,255,.025)}
+body.idee-3 .dk-hinten .dk-kpi>div b{font-size:22px}
+body.idee-3 .ox-ann{margin-top:4px}
+body.idee-3 .ox-ann summary{cursor:pointer;font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(236,230,214,.55);list-style:none}
+body.idee-3 .ox-ann summary::before{content:"▸ ";color:#C9A84C}
+body.idee-3 .ox-ann[open] summary::before{content:"▾ "}
+body.idee-4{}
+
+body.idee-4 .ox-stempel{position:absolute;right:16px;top:52px;transform:rotate(-12deg) scale(2.2);opacity:0;padding:6px 10px;border:2px solid currentColor;border-radius:6px;font:800 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+body.idee-4 .ox-stempel.an{animation:oxStempel .45s cubic-bezier(.2,1.4,.4,1) .9s forwards}
+@keyframes oxStempel{to{transform:rotate(-12deg) scale(1);opacity:.92}}
+body.idee-4 .ox-stempel.gut{color:#3FA56C}.ox-stempel.pruef{color:#D8564C}
+body.idee-4 .dk-hinten .dk-score{position:relative;padding-bottom:14px;margin-bottom:6px}
+body.idee-4 .dk-hinten .dk-score::after{content:"";position:absolute;left:-18px;right:-18px;bottom:0;border-bottom:2px dashed rgba(236,230,214,.18)}
+body.idee-4 .ox-mehr{margin:4px 0 0}
+body.idee-4 .ox-mehr>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(236,230,214,.14);font:700 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(236,230,214,.6)}
+body.idee-4 .ox-mehr>summary b{font:700 10px/1 var(--mono);padding:3px 7px;border-radius:9px;background:color-mix(in srgb,var(--wl-c9a84c,#C9A84C) 18%,transparent);color:#F4E2A8}
+</style></head>
+<body><div class="ox-kopf" id="oxKopf"></div>
+<section class="sec sec-dark dealcheck dk dk-d3" id="dealcheck" style="padding-top:28px"><div class="wrap dk-g">
+  <div class="dk-text"><div class="eye">Deal-Check · 20 Sekunden</div>
+    <h2>Rechnet sich das? <span class="ac">Ergebnis sofort.</span></h2>
+    <p>Kaufpreis, Miete und PLZ genügen. Gerechnet wird mit demselben Kern wie in der App.</p></div>
+  <div class="dk-szene"><div class="dk-karte" id="dkKarte"></div></div>
+</div></section>
+<script>
+var IDEE=parseInt((location.search.match(/idee=(\d)/)||[0,0])[1],10)||0; document.body.classList.add('idee-'+IDEE);
+var I=[{"n":0,"titel":"Heute (zum Vergleich)","kurz":"Die Karte, wie sie auf dealpilot.immo steht."},{"n":1,"titel":"Cockpit-Leiste","kurz":"Oben eine Leiste mit drei Lampen: Objekt, Finanzierung, Lage. Sie leuchten, sobald die Angaben stehen. Sind alle drei an, glüht der Knopf „Deal prüfen“. Der Kunde sieht, wie weit er ist, ohne Text."},{"n":2,"titel":"Hochglanz und Licht","kurz":"Die Karte reagiert auf die Maus: leichte 3D-Neigung, ein Lichtstreif läuft über das Glas, der goldene Rand fängt das Licht. Auf der Rückseite leuchtet der Score-Ring in der Farbe der Stufe, ab „Gut“ mit einem kurzen Funkeln."},{"n":3,"titel":"Ergebnis auf einen Blick","kurz":"Die Rückseite beginnt mit einem Satz statt mit Zahlen: „Gut. +257 € Cashflow im Monat.“ Darunter Ring und drei Kennzahlen als große Kacheln. Die Annahmen klappen erst auf, wenn man sie sehen will. Das Drehen bleibt, das Ergebnis ist aber sofort lesbar."},{"n":4,"titel":"Boarding-Freigabe","kurz":"Das Drehen wird zum Moment: Auf der Rückseite landet ein Stempel „Freigabe erteilt“ (ab Solide) oder „Erst prüfen“. Eine Perforation trennt Score und Kennzahlen wie bei einer Bordkarte. Vorne bleiben Kaufpreis und Miete groß, der Rest steckt in „Mehr Angaben“ mit Zähler."}].filter(function(x){return x.n===IDEE})[0];
+document.getElementById('oxKopf').innerHTML='<b>Idee '+IDEE+' · '+I.titel+'</b>'+I.kurz+' <em style="color:#8a8478">Beispielwerte, Zins und Lage vom 02.12.2026.</em>';
+function warte(f){var n=0;(function t(){if(document.getElementById('dkDreh')&&document.getElementById('dcErg'))return f(); if(n++<100)setTimeout(t,100);})();}
+if(IDEE===1){
+function ox1(){var v=document.getElementById('dkVorn'); if(!v||document.querySelector('.ox-leiste'))return;
+ var l=document.createElement('div'); l.className='ox-leiste'; l.innerHTML='<span data-k="o"><i></i>Objekt</span><span data-k="f"><i></i>Finanzierung</span><span data-k="l"><i></i>Lage</span>';
+ var k=v.querySelector('.dk-kopf'); k.parentNode.insertBefore(l,k.nextSibling);
+ function z(id){var e=document.getElementById(id); if(!e)return 0; var s=String(e.value||'').replace(/\./g,'').replace(',','.'); return parseFloat(s)||0;}
+ function f(){var o=z('dcKp')>0&&z('dcNkm')>0, fi=!!document.querySelector('.dk-bind .an')||z('dcZins')>0, la=/^\d{5}$/.test((document.getElementById('dcPlz')||{}).value||'');
+  l.querySelector('[data-k=o]').classList.toggle('an',o); l.querySelector('[data-k=f]').classList.toggle('an',fi); l.querySelector('[data-k=l]').classList.toggle('an',la);
+  var b=document.getElementById('dkDreh'); if(b)b.classList.toggle('ox-bereit',o&&fi&&la);}
+ v.addEventListener('input',f); v.addEventListener('click',function(){setTimeout(f,50)}); f();}
+warte(ox1);}
+if(IDEE===2){
+function ox2(){var s=document.querySelector('.dk-szene'), k=document.getElementById('dkKarte'); if(!s||!k)return;
+ var ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ s.addEventListener('mousemove',function(e){var r=s.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  k.querySelectorAll('.dk-seite').forEach(function(p){p.style.setProperty('--mx',(x*100)+'%');p.style.setProperty('--my',(y*100)+'%');});
+  if(!ruhig){var g=k.classList.contains('gedreht')?180:0; k.style.transform='rotateY('+(g+(x-.5)*7)+'deg) rotateX('+((.5-y)*6)+'deg)';}});
+ s.addEventListener('mouseleave',function(){k.style.transform='';});
+ s.addEventListener('mouseenter',function(){k.classList.remove('ox-glanz'); void k.offsetWidth; k.classList.add('ox-glanz');});
+ document.addEventListener('dp:dealcheck-ergebnis',function(ev){k.style.transform=''; if(ruhig||!ev.detail||ev.detail.score<70)return; setTimeout(function(){var ring=document.getElementById('dcRing'); if(!ring)return;
+  for(var i=0;i<14;i++){var f=document.createElement('i'); f.className='ox-funke'; var a=i/14*Math.PI*2; f.style.left='50%'; f.style.top='50%'; f.style.setProperty('--dx',Math.cos(a)*70+'px'); f.style.setProperty('--dy',Math.sin(a)*70+'px'); ring.appendChild(f); setTimeout(function(x){return function(){x.remove()}}(f),1000);} },1500);});}
+warte(ox2);}
+if(IDEE===3){
+function ox3(){document.addEventListener('dp:dealcheck-ergebnis',function(ev){var r=ev.detail; if(!r)return; var h=document.getElementById('dcErg'); if(!h)return;
+ var u=h.querySelector('.ox-urteil'); if(!u){u=document.createElement('div'); u.className='ox-urteil'; var k=h.querySelector('.dk-kopf'); k.parentNode.insertBefore(u,k.nextSibling);}
+ var cf=Math.round(r.k.cf_m), farbe={top:'#3FA56C',green:'#3FA56C',gold:'#E8CC7A',red:'#D8564C'}[r.st.farbe]||'#E8CC7A';
+ u.style.setProperty('--ox-f',farbe);
+ u.innerHTML='<b>'+r.st.wort+'.</b> '+(cf>=0?'+':'−')+Math.abs(cf).toLocaleString('de-DE')+' € Cashflow im Monat.<small>'+(cf>=0?'Die Miete trägt Zins, Tilgung und Kosten.':'Die Miete trägt Zins, Tilgung und Kosten noch nicht ganz.')+'</small>';
+ var a=document.getElementById('dcAnnahme'); if(a&&!a.closest('.ox-ann')){var d=document.createElement('details'); d.className='ox-ann'; d.innerHTML='<summary>Annahmen</summary>'; a.parentNode.insertBefore(d,a); d.appendChild(a);} });}
+warte(ox3);}
+if(IDEE===4){
+function ox4(){var h=document.getElementById('dcErg'); if(!h)return; h.style.position='relative';
+ var st=document.createElement('div'); st.className='ox-stempel'; h.appendChild(st);
+ document.addEventListener('dp:dealcheck-ergebnis',function(ev){var r=ev.detail; if(!r)return; st.className='ox-stempel'; void st.offsetWidth; var gut=r.score>=50; st.textContent=gut?'Freigabe erteilt':'Erst prüfen'; st.classList.add(gut?'gut':'pruef','an');});
+ var v=document.getElementById('dkVorn'), obj=document.getElementById('dkObj'); if(v&&obj&&!v.querySelector('.ox-mehr')){var d=document.createElement('details'); d.className='ox-mehr';
+  d.innerHTML='<summary>Mehr Angaben <b>0 von 7</b></summary>'; obj.parentNode.insertBefore(d,obj); d.appendChild(obj);
+  var z=function(){var n=[].slice.call(obj.querySelectorAll('input,select')).filter(function(e){return String(e.value||'').trim()!==''}).length; d.querySelector('summary b').textContent=n+' von '+obj.querySelectorAll('input,select').length;};
+  obj.addEventListener('input',z); obj.addEventListener('change',z); z();}}
+warte(ox4);}
+</script>
+<script src="dealcheck-laden.js"></script>
+<script src="dp2-dealcheck-d3.js"></script>
+</body></html>

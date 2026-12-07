@@ -95,6 +95,7 @@ const MAX_OPTIONS = 40;        /* Optionen je Select */
    Dienst einsammelt, wird ausserdem als Zeile in ki_verbrauch geschrieben (Monatsdeckel). */
 const config = require('../config');
 const kiVerbrauch = require('./kiVerbrauch');
+const kiSchluessel = require('./kiSchluessel');   /* v6220 · eigener Schluessel des Kunden hat Vorrang, kein Rueckfall */
 const preisFuer = kiVerbrauch.preisFuer;
 function _eigen(apiKey) { return !!(apiKey && apiKey !== config.openai.apiKey); }
 
@@ -189,6 +190,7 @@ async function transcribe(buf, mime, apiKey, sammler) {
   fd.append('model', TRANSCRIBE_MODEL);
   fd.append('language', 'de');
   fd.append('file', new Blob([buf], { type: mime || 'audio/webm' }), 'aufnahme.' + extFromMime(mime));
+  const _ks = await kiSchluessel.aufloesen({ vorschlag: apiKey }); apiKey = _ks.apiKey;   /* v6220 */
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {
@@ -203,6 +205,7 @@ async function transcribe(buf, mime, apiKey, sammler) {
   }
   if (!r.ok) {
     const t = await r.text().catch(() => '');
+    { const _kf = kiSchluessel.fehlerNachAntwort(_ks, r.status, t); if (_kf) throw _kf; }   /* v6220 */
     if (r.status === 401) throw httpErr(401, 'OpenAI-Key ungueltig (Transkription).');
     throw httpErr(502, 'Transkription fehlgeschlagen (HTTP ' + r.status + '): ' + t.slice(0, 300));
   }
@@ -397,6 +400,7 @@ async function extractFields(transcript, catalog, apiKey, sammler, zusatz) {
      Katalog), laeuft der alte Weg weiter - der funktioniert, er ist
      nur weniger zuverlaessig. */
   const _fmt = formatAusKatalog(catalog);
+  const _ks = await kiSchluessel.aufloesen({ vorschlag: apiKey }); apiKey = _ks.apiKey;   /* v6220 */
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {
@@ -417,6 +421,7 @@ async function extractFields(transcript, catalog, apiKey, sammler, zusatz) {
   }
   if (!r.ok) {
     const t = await r.text().catch(() => '');
+    { const _kf = kiSchluessel.fehlerNachAntwort(_ks, r.status, t); if (_kf) throw _kf; }   /* v6220 */
     if (r.status === 401) throw httpErr(401, 'OpenAI-Key ungueltig (Extraktion).');
     throw httpErr(502, 'Extraktion fehlgeschlagen (HTTP ' + r.status + '): ' + t.slice(0, 300));
   }
@@ -568,7 +573,8 @@ async function quickMatch(transcript, catalog, apiKey) {
   const cat = sanitizeCatalog(catalog);
   if (!cat.length || !transcript || transcript.length < 3) return { ids: [] };
   /* v3318 · fail-soft wie der ganze Quickmatch: Kontingent leer -> keine Live-Hilfe */
-  try { await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) }); } catch (e) { return { ids: [] }; }
+  /* v6220 · eigener Schluessel zuerst; faellt er aus, bleibt die Live-Hilfe still (kein Rueckfall auf unseren) */
+  try { apiKey = (await kiSchluessel.aufloesen({ vorschlag: apiKey })).apiKey; await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) }); } catch (e) { return { ids: [] }; }
   let r;
   try {
     r = await fetch('https://api.openai.com/v1/responses', {
@@ -666,6 +672,7 @@ async function verifyFields(transcript, prev, catalog, apiKey, sammler) {
   const seed = {};
   Object.keys((prev && prev.fields) || {}).forEach(function (k) { seed[k] = prev.fields[k]; });
   if (prev && Array.isArray(prev.unsicher)) seed._unsicher = prev.unsicher.slice();
+  try { apiKey = (await kiSchluessel.aufloesen({ vorschlag: apiKey })).apiKey; } catch (e) { return prev; }   /* v6220 · fail-soft wie die Pruefung */
   await kiVerbrauch.vorAufruf({ eigenerSchluessel: _eigen(apiKey) });   /* v3318 */
   let r;
   try {

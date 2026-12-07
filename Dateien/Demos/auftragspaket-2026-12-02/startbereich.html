@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start-Arbeitsbereich · 10 Ideen im App-Rahmen</title><link rel="stylesheet" href="dp-demo.css">
+<style>
+.app{display:grid;grid-template-columns:270px 1fr;grid-template-rows:56px 46px 1fr;height:760px;border:1px solid var(--linie);border-radius:14px;overflow:hidden;background:#0b0b0c}
+.hdr{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#050505;border-bottom:1px solid #1e1e21}
+.hdr .rechts{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut)}
+.hdr .av{width:30px;height:30px;border-radius:50%;background:#2a2620;display:grid;place-items:center;color:var(--gold);font:700 12px Inter}
+.tabs{grid-column:2;display:flex;gap:2px;align-items:flex-end;padding:0 12px;background:#0a0a0b;border-bottom:1px solid #1e1e21;overflow:hidden}
+.tabs b{padding:10px 12px;font:500 13px Inter;color:#6f6c64;border-radius:8px 8px 0 0}
+.tabs b.an{color:#fff;background:#121214;border:1px solid #1e1e21;border-bottom-color:#121214}
+.tabs.gedimmt b{opacity:.35}
+.side{grid-row:2/4;background:#080809;border-right:1px solid #1e1e21;padding:12px;overflow:auto}
+.side .such{background:#111;border:1px solid #222;border-radius:9px;padding:8px 10px;color:#666;font-size:13px;margin-bottom:10px}
+.side .leer{border:1px dashed #2c2a24;border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:13px}
+.side .akt{margin-top:14px;font:600 11px 'JetBrains Mono';letter-spacing:.1em;color:var(--gold)}
+.side .akt + div{font-size:13px;color:#bdb9af;line-height:2}
+.haupt{background:#121214;padding:26px;overflow:auto}
+.k{background:linear-gradient(180deg,#17171a,#111113);border:1px solid #2a2824;border-radius:16px;padding:18px;cursor:pointer;transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-2px);border-color:var(--gold)}
+.k h3{font-size:17px;margin:8px 0 4px}.k p{margin:0;font-size:13px;color:var(--mut)}
+.k .ic{width:38px;height:38px;border-radius:10px;background:#221e14;display:grid;place-items:center;color:var(--gold);font-size:19px}
+.k.gross{background:linear-gradient(135deg,#2a2314,#14120c);border-color:#4a3f22}
+.raster{display:grid;gap:14px}
+.r3{grid-template-columns:repeat(3,1fr)}.r2{grid-template-columns:repeat(2,1fr)}.r4{grid-template-columns:repeat(4,1fr)}
+.titel{font:700 26px 'Space Grotesk';margin:0 0 4px}.unter{color:var(--mut);margin:0 0 20px}
+.zeile{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid #26241f;border-radius:12px;margin-bottom:8px;background:#151517}
+.zeile .ic{width:32px;height:32px;border-radius:8px;background:#221e14;display:grid;place-items:center;color:var(--gold)}
+.zeile b{flex:1}.zeile span{color:var(--mut);font-size:12px}
+.chat{max-width:620px}
+.blase{background:#1a1a1d;border:1px solid #2a2a2e;border-radius:14px 14px 14px 4px;padding:12px 14px;margin:8px 0;max-width:80%}
+.blase.ich{margin-left:auto;background:#2a2314;border-color:#4a3f22;border-radius:14px 14px 4px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{border:1px solid #4a3f22;color:var(--gold-hi);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+.runway{position:relative;height:8px;border-radius:8px;background:#222;margin:8px 0 18px}.runway i{position:absolute;inset:0 70% 0 0;background:linear-gradient(110deg,#E8CC7A,#C9A84C 55%,#b8932f);border-radius:8px}
+.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #222}
+.check i{width:20px;height:20px;border-radius:50%;border:2px solid #444;flex:none}.check i.ok{background:var(--gruen);border-color:var(--gruen)}
+.pane{border:1px solid #26241f;border-radius:14px;padding:16px;background:#151517}
+.gate{display:grid;grid-template-columns:90px 1fr 120px;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #222;font:500 14px Inter}
+.gate .g{font:700 20px 'JetBrains Mono';color:var(--gold)}.gate .s{font:600 11px 'JetBrains Mono';letter-spacing:.1em;color:var(--gruen);text-align:right}
+.drop{border:2px dashed #4a3f22;border-radius:18px;padding:40px;text-align:center;background:#16140f}
+.erkl{margin-top:16px}
+</style></head>
+<body>
+<div class="kopf"><div class="marke">Deal<b>Pilot</b> <span class="mono" style="margin-left:10px">Start-Arbeitsbereich · 10 Ideen</span></div><a class="knopf leer klein" href="index.html">Zur Übersicht</a></div>
+<div class="wrap">
+<h1>„Womit willst du starten?“</h1>
+<p class="hinweis">Nachgebaut im Rahmen der App: Kopfleiste, Reiter (Objekt bis Deal-Aktion) und Seitenleiste. Gezeigt werden nur Wege, die es heute wirklich gibt (gemessen in <code>frontend/index.html</code>, Seitenleiste „Aktionen“ und Datenaufnahme-Leiste <code>#obj-action-bar</code>): Neues Objekt (mit Vermieten oder Selbst nutzen), Quick Boarding, Datenaufnahme (Unterlagen, Exposé, Sprache, ImmoMetrica, Geführte Eingabe), Import der DealPilot-Sicherung, Alle Objekte, Portfolio-Cockpit, Vermögen und Haushalt, Partner-Cockpit bzw. Mein Partner, Bankexport, Track Record, Hilfe (Pilot, Tour), Videothek. Der Startbereich erscheint, solange kein Objekt geöffnet ist, und später über einen Eintrag „Start“ in der Seitenleiste.</p>
+<div class="box" style="margin:14px 0"><div class="schalter" id="sw"></div>
+<div class="schalter" id="rolle" style="margin-top:10px"><button data-r="neu" class="an">Ganz neuer Nutzer</button><button data-r="bestand">Nutzer mit Objekten</button><button data-r="partner">Partner</button></div></div>
+<div class="app">
+  <div class="hdr"><div class="marke">Deal<b>Pilot</b></div><div class="rechts">Kontingent · Pro <div class="av">MJ</div></div></div>
+  <div class="tabs gedimmt" id="tabs"><b class="an">Start</b><b>Objekt</b><b>Investition</b><b>Miete</b><b>Finanzierung</b><b>Bewirtschaftung</b><b>Steuer</b><b>Pilot-Analyse</b><b>Bewertung</b><b>Deal-Aktion</b></div>
+  <div class="side"><div class="such">Objekte suchen …</div><div id="liste"></div><div class="akt">AKTIONEN</div><div>Neues Objekt<br>Quick Boarding<br>Import<br>Ansichten<br>Ausgeben<br>Einstellungen</div></div>
+  <div class="haupt" id="haupt"></div>
+</div>
+<div class="box erkl" id="erkl"></div>
+</div>
+<script>
+(function(){
+var ROLLE='neu';
+var E={
+ neu:{ic:'＋',t:'Neues Objekt',p:'Zum Vermieten oder selbst nutzen. Danach wählst du, wie du die Daten aufnimmst.'},
+ qb:{ic:'✈',t:'Quick Boarding',p:'Sechs Zahlen, Urteil in 30 Sekunden. Später als Objekt übernehmen.'},
+ expose:{ic:'⇪',t:'Exposé oder Unterlagen einlesen',p:'PDF hineinziehen, DealPilot füllt das Objekt aus.'},
+ sprache:{ic:'🎙',t:'Per Sprache',p:'Objekt erzählen, DealPilot schreibt mit.'},
+ gefuehrt:{ic:'☰',t:'Geführte Eingabe',p:'Schritt für Schritt, Frage für Frage.'},
+ import:{ic:'⟲',t:'DealPilot-Sicherung laden',p:'Objekte aus einer Sicherung übernehmen.'},
+ alle:{ic:'▦',t:'Alle Objekte',p:'Lage, Rendite und DSCR nebeneinander.'},
+ portfolio:{ic:'◎',t:'Portfolio-Cockpit',p:'Bestand, Cashflow und Darlehen im Überblick.'},
+ verm:{ic:'€',t:'Vermögen und Haushalt',p:'Vermögensaufstellung mit Verlauf.'},
+ partner:{ic:'⚑',t:'Partner-Cockpit',p:'Kunden, Objekte senden, Anmerkungen.'},
+ bank:{ic:'🏦',t:'Bankexport',p:'Alle Darlehen und Objekte für die Bank.'},
+ video:{ic:'▶',t:'Videothek',p:'Jeder Bereich in wenigen Minuten erklärt.'},
+ tour:{ic:'?',t:'Rundgang mit dem Pilot',p:'Die App in zwei Minuten gezeigt.'}
+};
+function karte(k,gross){var e=E[k];return '<div class="k'+(gross?' gross':'')+'"><div class="ic">'+e.ic+'</div><h3>'+e.t+'</h3><p>'+e.p+'</p></div>';}
+function zeile(k,r){var e=E[k];return '<div class="zeile"><div class="ic">'+e.ic+'</div><b>'+e.t+'</b><span>'+(r||e.p)+'</span></div>';}
+function haupt3(){return ROLLE==='bestand'?['portfolio','alle','neu']:ROLLE==='partner'?['partner','neu','alle']:['neu','qb','expose'];}
+var V=[
+ {n:'1 · Drei große Karten',w:'Klar und ruhig. Drei Wege, mehr nicht. Für neue Nutzer: Neues Objekt, Quick Boarding, Exposé einlesen. Je Rolle andere drei.',
+  f:function(){var h=haupt3();return '<p class="titel">Womit willst du starten?</p><p class="unter">Du kannst später jederzeit wechseln.</p><div class="raster r3">'+h.map(function(k){return karte(k,true);}).join('')+'</div><p class="hinweis" style="margin-top:16px">Oder: '+['tour','video','import'].map(function(k){return '<a href="#">'+E[k].t+'</a>';}).join(' · ')+'</p>';}},
+ {n:'2 · Cockpit-Kacheln',w:'Alle Wege als Kacheln, wie ein Instrumentenbrett. Viel auf einen Blick, gut für Wiederkehrer.',
+  f:function(){var a=ROLLE==='partner'?['partner','neu','qb','expose','alle','portfolio','bank','video']:['neu','qb','expose','sprache','alle','portfolio','verm','video'];return '<p class="titel">Cockpit</p><p class="unter">Wähle dein Instrument.</p><div class="raster r4">'+a.map(function(k){return karte(k);}).join('')+'</div>';}},
+ {n:'3 · Frage zuerst',w:'Eine Frage, zwei Antworten, wie beim Anlegen: Vermieten oder selbst nutzen. Danach erst die Wege. Ersetzt die doppelte Nutzungswahl im Reiter Objekt.',
+  f:function(){return '<p class="titel">Was hast du vor?</p><p class="unter">Danach zeigen wir dir den kürzesten Weg.</p><div class="raster r2"><div class="k gross"><div class="ic">🔑</div><h3>Ich will vermieten</h3><p>Rendite, Cashflow, Finanzierung und Steuer.</p></div><div class="k gross"><div class="ic">🏡</div><h3>Ich will selbst einziehen</h3><p>Fairer Preis, Rate, kaufen oder mieten.</p></div></div><p class="hinweis" style="margin-top:14px">Danach: <b>Exposé einlesen</b> · <b>Per Sprache</b> · <b>Von Hand</b></p>';}},
+ {n:'4 · Hineinziehen',w:'Eine große Ablagefläche: Exposé, Mieterliste oder Unterlagen hineinziehen, DealPilot legt das Objekt an. Darunter kleine Alternativen.',
+  f:function(){return '<p class="titel">Exposé hier hineinziehen</p><div class="drop"><div style="font-size:40px">⇪</div><h3>PDF, Bild oder Mieterliste</h3><p class="hinweis">DealPilot erkennt die Art und schlägt die Werte vor. Du prüfst und übernimmst.</p><a class="knopf" href="#">Datei auswählen</a></div><div class="raster r3" style="margin-top:14px">'+['qb','sprache','gefuehrt'].map(function(k){return karte(k);}).join('')+'</div>';}},
+ {n:'5 · Pre-Flight-Checkliste',w:'Für Einsteiger: drei Schritte als Checkliste mit Startbahn als Fortschritt. Führt durch den ersten Deal.',
+  f:function(){return '<p class="titel">Pre-Flight-Check</p><p class="unter">Dein erstes Objekt in drei Schritten.</p><div class="runway"><i></i></div><div class="pane"><div class="check"><i class="ok"></i><b>Konto angelegt</b></div><div class="check"><i></i><b>Objekt anlegen</b><span class="hinweis" style="margin-left:auto">Exposé, Sprache oder von Hand</span></div><div class="check"><i></i><b>Score ansehen</b><span class="hinweis" style="margin-left:auto">Pilot-Analyse</span></div><div class="check"><i></i><b>Bank-PDF erzeugen</b><span class="hinweis" style="margin-left:auto">Deal-Aktion</span></div><a class="knopf" style="margin-top:14px" href="#">Weiter mit Schritt 2</a></div>';}},
+ {n:'6 · Pilot fragt',w:'Der Co-Pilot begrüßt und bietet Antwort-Chips an. Persönlich, passt zur Luftfahrt-Sprache. Nur Chips, kein freies Tippen nötig.',
+  f:function(){return '<div class="chat"><div class="blase">Willkommen an Bord. Womit starten wir heute?</div><div class="chips"><span>Neues Objekt prüfen</span><span>Exposé einlesen</span><span>Quick Boarding</span>'+(ROLLE!=='neu'?'<span>Mein Bestand</span>':'')+(ROLLE==='partner'?'<span>Partner-Cockpit</span>':'')+'<span>Zeig mir die App</span></div><div class="blase ich" style="margin-top:18px">Exposé einlesen</div><div class="blase">Zieh die PDF hier hinein oder wähle sie aus. Ich lege das Objekt an.</div></div>';}},
+ {n:'7 · Abflugtafel',w:'Liste im Stil einer Abflugtafel: zuletzt bearbeitete Objekte als „Gates“ mit Stufe, oben die Startwege. Stark für Nutzer mit Bestand.',
+  f:function(){var g=ROLLE==='neu'?'<p class="hinweis">Noch keine Objekte. Dein erstes erscheint hier.</p>':'<div class="gate"><span class="g">A1</span><b>Beispielobjekt · Musterstraße 1</b><span class="s">GUT · 74</span></div><div class="gate"><span class="g">A2</span><b>Beispielobjekt · Am Markt 9</b><span class="s" style="color:var(--gold)">SOLIDE · 58</span></div>';return '<p class="titel">Abflüge</p><div class="raster r3" style="margin-bottom:16px">'+['neu','qb','expose'].map(function(k){return karte(k);}).join('')+'</div><div class="pane"><div class="mono" style="margin-bottom:6px">Zuletzt bearbeitet · Beispiel</div>'+g+'</div>';}},
+ {n:'8 · Zwei Spalten: Neu und Bestand',w:'Links „Neues Objekt prüfen“, rechts „Bestand verwalten“. Trennt Ankauf und Bestand sauber, wie in der App.',
+  f:function(){return '<div class="raster r2"><div class="pane"><div class="mono">Ankauf</div><h3 style="margin:6px 0 12px">Neues Objekt prüfen</h3>'+['neu','qb','expose','sprache'].map(function(k){return zeile(k);}).join('')+'</div><div class="pane"><div class="mono">Bestand</div><h3 style="margin:6px 0 12px">Bestand verwalten</h3>'+['alle','portfolio','verm','bank'].map(function(k){return zeile(k);}).join('')+'</div></div>';}},
+ {n:'9 · Nach Detailgrad',w:'Je nach Wahl Einsteiger, Fortgeschritten oder Experte (gibt es schon in der App) andere Startwege. Einsteiger sieht drei Karten, Experte alles.',
+  f:function(){return '<div class="schalter" style="margin-bottom:14px"><button class="an">Einsteiger</button><button>Fortgeschritten</button><button>Experte</button></div><p class="titel">Leicht starten</p><div class="raster r3">'+['qb','expose','tour'].map(function(k){return karte(k,true);}).join('')+'</div><p class="hinweis" style="margin-top:12px">Fortgeschritten zeigt zusätzlich Sprache und Geführte Eingabe, Experte alle Wege und den Import.</p>';}},
+ {n:'10 · Schnellsuche mit Befehlen',w:'Eine große Suchzeile („Was möchtest du tun?“) mit Vorschlägen, dazu Tastenkürzel. Für Profis und Partner mit vielen Objekten.',
+  f:function(){return '<p class="titel">Was möchtest du tun?</p><div class="such" style="background:#0b0b0c;border:1px solid #4a3f22;border-radius:12px;padding:14px 16px;font-size:16px;color:#888">Tippe z. B. „neues Objekt“, „Bankexport“ oder einen Straßennamen …</div><div style="margin-top:12px">'+['neu','qb','expose','alle',ROLLE==='partner'?'partner':'portfolio','bank'].map(function(k,i){return zeile(k,'Strg + '+(i+1));}).join('')+'</div>';}}
+];
+var sw=document.getElementById('sw'),akt=0;
+V.forEach(function(v,i){var b=document.createElement('button');b.textContent=v.n;if(!i)b.className='an';b.onclick=function(){akt=i;[].forEach.call(sw.children,function(x,j){x.classList.toggle('an',j===i);});zeig();};sw.appendChild(b);});
+document.getElementById('rolle').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ROLLE=b.dataset.r;[].forEach.call(this.children,function(x){x.classList.toggle('an',x===b);});zeig();});
+function zeig(){document.getElementById('haupt').innerHTML=V[akt].f();document.getElementById('erkl').innerHTML='<h3>'+V[akt].n+'</h3><p>'+V[akt].w+'</p>';
+ document.getElementById('liste').innerHTML=ROLLE==='neu'?'<div class="leer">Noch keine Objekte</div>':'<div class="zeile"><b>Musterstraße 1</b><span>74</span></div><div class="zeile"><b>Am Markt 9</b><span>58</span></div><p class="hinweis">Beispielobjekte</p>';}
+zeig();
+})();
+</script>
+</body></html>

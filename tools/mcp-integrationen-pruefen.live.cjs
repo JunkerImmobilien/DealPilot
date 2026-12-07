@@ -127,7 +127,17 @@ async function werkzeug(token, name, args) {
     const spt = await sp.text();
     ok(sp.status === 200 && /anderen DealPilot-Konto/.test(spt) && /zu === 'hilfe'/.test(spt), 'sprung.js v5990 ausgeliefert (Kontoprüfung, Hilfe-Absprung)');
     const ix = await (await fetch(BASIS + '/')).text();
-    ok(/sprung\.js\?v=v5990/.test(ix), 'index.html lädt sprung.js?v=v5990');
+    /* v6270 · der Buster wandert mit (v6210), geprüft wird, dass index.html sprung.js lädt und die ausgelieferte Fassung die Kontoprüfung kennt */
+    const spB = (/sprung\.js\?v=([A-Za-z0-9_-]+)/.exec(ix) || [])[1];
+    const spAkt = spB ? await (await fetch(BASIS + '/js/sprung.js?v=' + spB)).text() : '';
+    ok(!!spB && /anderen DealPilot-Konto/.test(spAkt), 'index.html lädt sprung.js?v=' + (spB || '?') + ' mit Kontoprüfung');
+    /* v6270 · Skill DealPilot und ViVi zum Herunterladen */
+    const mcpB = (/mcp-apps\.js\?v=([A-Za-z0-9_-]+)/.exec(ix) || [])[1];
+    const mcpJs = mcpB ? await (await fetch(BASIS + '/js/mcp-apps.js?v=' + mcpB)).text() : '';
+    const zipPfad = (/SKILL_ZIP = '([^']+)'/.exec(mcpJs) || [])[1];
+    const zr = zipPfad ? await fetch(BASIS + '/' + zipPfad) : null;
+    const zb = zr && zr.status === 200 ? Buffer.from(await zr.arrayBuffer()) : null;
+    ok(!!zb && zb.readUInt32LE(0) === 0x04034b50 && zb.indexOf('dealpilot-vivi/SKILL.md') > 0, 'Skill-ZIP ausgeliefert: ' + (zipPfad || '?') + ' (' + (zb ? zb.length : 0) + ' Bytes)');
   } catch (e) {
     console.log('ROT Ausnahme: ' + String((e && e.stack) || e).slice(0, 400));
   } finally {

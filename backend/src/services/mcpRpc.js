@@ -16,9 +16,10 @@ const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
+const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6210';   /* prod6210 · v6210 per Cherry-Pick (Jahresabschluss je Objekt und Portfolio, geführt durchführen) · prod6200 · v6200 per Cherry-Pick (Marktbericht wie das Profi-PDF, marktberichte_liste) · prod6180 · v6180 per Cherry-Pick · prod6150 · Prod: v6060, v6070, v6080, bgf-1, v6110, v6140, v6160 per Cherry-Pick, dazu v6090, v6100, v6120, v6130 (prodpaket 04.12.), v6150, v6150b, v6170, claude-pilot-1 (prod6150 04.12.) */
+const SERVER_VERSION = '6370';   /* v6370 · Start, Einrichtung, Neues Objekt, Quick-Check und Haus-Check geführt mit Ansicht · v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten Vorgänge, Vorgang, Unterschrift · v6240 · geführte Eingabe mit Ansicht, Mietleiter und Mieterhöhung eintragen, ImmoMetrica-Angebote mit Kontingent-Deckel · v6210 · Jahresabschluss je Objekt und Portfolio mit eigener Ansicht, geführt durchführen ·  v6200 · Marktbericht als Ansicht wie das Profi-PDF (mit und ohne Objekt), marktberichte_liste · v6150 · Akquise-Pipeline, Wächter, Einstellung MPI, Datei öffnen */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -104,6 +105,8 @@ async function konto(z, opt) {
   if (opt.hub !== false && hub.bereit()) {
     if (await hub.planErlaubt(z.user_id, z.role, async () => plan)) h = await hub.stand(z.user_id);
     else h = { stand: 'plan', tools: [], produkt: null };
+    /* v6360 · Linie Makler nur abfragen, wenn der Hub Makler-Werkzeuge liefert (Kopie, der Zwischenspeicher des Hubs bleibt unberührt) */
+    if (makler.hubHatMakler(h)) h = Object.assign({}, h, { makler: await makler.linieAktiv(z.user_id, plan) });
   }
   return { plan: plan, dp: dp, hub: h };
 }
@@ -122,6 +125,10 @@ function _anleitung(k, z) {
     /* v6140c · Tagesübersicht immer über tagesplan (mit Ansicht) */
     if (tagesplan.eintrag(k.hub)) s.push('den Tagesplan (Termine und Aufgaben eines Tages, mit Ansicht) über das Werkzeug tagesplan, nicht über hub_termine oder hub_aufgaben');
     if (postfach.eintrag(k.hub)) s.push('das Postfach (neueste Mails, mit Ansicht) über das Werkzeug postfach');
+    if (k.hub.makler === true) s.push('die Linie Makler (Vorgänge, Interessenten, Bewertungen, Unterschriften über Dropbox Sign, mit Ansichten) über hub_vorgaenge, hub_vorgang und hub_unterschrift_status. '
+      + 'Schreibende Makler-Werkzeuge legen nur ein Vorhaben an: Vorhaben zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden, ohne zweite Rückfrage');
+    else if ((k.hub.tools || []).some((w) => w && w.name === 'unterschrift_anfordern')) s.push('Unterschriften für beliebige Dokumente über Dropbox Sign (hub_unterschrift_anfordern, Stand mit Ansicht über hub_unterschrift_status). '
+      + 'hub_unterschrift_anfordern legt nur ein Vorhaben an: zeigen, auf das Ja warten, dann genau den naechster_aufruf (hub_vorhaben_bestaetigen) senden');
   }
   let t = ' Bereiche dieses Kontos: ' + (s.length ? s.join(' sowie ') : 'nur Hilfe und Pakete') + '.';
   if (!k.dp.lesen) t += ' Die DealPilot-Objektwerkzeuge kommen ab dem Paket ' + rechte.PAKET_AB + ' dazu, auch mit Pro und Partner (pakete_und_preise zeigt sie, gebucht wird in DealPilot oder auf dealpilot.immo/preise.html). Keine Preise nennen, die pakete_und_preise nicht liefert.';
@@ -139,6 +146,14 @@ function _icons(b) {
     { src: b + '/assets/dp-pwa-192.png', mimeType: 'image/png', sizes: ['192x192'] },
     { src: b + '/assets/dp-pwa-512.png', mimeType: 'image/png', sizes: ['512x512'] }
   ];
+}
+
+/* chatgpt-1 · ChatGPT liest bei Ansichten 'openai/widgetDomain' (bzw. _meta.ui.domain) für „In App öffnen“ und Links. Nur der
+   openai/-Schlüssel, nicht ui.domain: Claude deutet ui.domain als eigene Sandbox-Herkunft. Claude übergeht openai/-Schlüssel. */
+function _widgetDomain(r, b) {
+  if (!r || !Array.isArray(r.contents) || !/^https:\/\//.test(String(b || ''))) return r;
+  r.contents.forEach((c) => { if (c && /profile=mcp-app/.test(String(c.mimeType || ''))) c._meta = Object.assign({}, c._meta || {}, { 'openai/widgetDomain': b }); });
+  return r;
 }
 
 function _textErgebnis(id, text, isError) {
@@ -174,20 +189,23 @@ async function bearbeiten(msg, z, b) {
       const pf = postfach.eintrag(k.hub);   /* v6160 · nur mit verknüpftem Hub, der mails anbietet */
       /* v6140c · hub_tagesliste nicht zusätzlich listen, wenn tagesplan da ist: Claude nahm am 04.12.2026 (Prod, mcp_protokoll 11:07:05)
          hub_tagesliste, das keine Ansicht hat, und zeigte nur Text. tagesplan ruft tagesliste selbst. Ebenso hub_mails neben postfach. */
-      const hubListe = hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE));
+      /* v6360 · Makler-Werkzeuge nur mit Linie Makler, mit Ansichten */
+      const hubListe = makler.filtern(hub.fuerListe(k.hub).filter((w) => !(tp && w.name === hub.VORSILBE + tagesplan.HUB_LISTE) && !(pf && w.name === hub.VORSILBE + postfach.HUB_LISTE)), k.hub.makler === true, hub.VORSILBE);
       return { jsonrpc: '2.0', id: id, result: { tools: visuell.listeErgaenzen(eigene).concat(tp ? [tp] : [], pf ? [pf] : [], hubListe) } };
     }
     /* v5990 · Hilfe als Resources (services/mcp/ressourcen.js), geführte Abläufe als Prompts (services/mcp/prompts.js) */
-    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
+    case 'resources/list': return { jsonrpc: '2.0', id: id, result: { resources: visuell.RESSOURCEN.concat([tagesplan.RESSOURCE, postfach.RESSOURCE, makler.RESSOURCE], await require('./mcp/ressourcen').liste({ userId: z.user_id, basis: b })) } };
     case 'resources/read': {
       const vr = visuell.ressourceLesen(p.uri, b);   /* v5970 · Ansicht ui://dealpilot/… · v6030 mit connectDomains des eigenen Ursprungs */
-      if (vr) return { jsonrpc: '2.0', id: id, result: vr };
+      if (vr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(vr, b) };
       const tr = tagesplan.ressourceLesen(p.uri);   /* v6140 */
-      if (tr) return { jsonrpc: '2.0', id: id, result: tr };
+      if (tr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(tr, b) };
       const pr = postfach.ressourceLesen(p.uri);   /* v6160 */
-      if (pr) return { jsonrpc: '2.0', id: id, result: pr };
+      if (pr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(pr, b) };
+      const mr = makler.ressourceLesen(p.uri);   /* v6360 */
+      if (mr) return { jsonrpc: '2.0', id: id, result: _widgetDomain(mr, b) };
       const ar = ansichtAlias(p.uri, b);   /* ansicht-fix · älterer Name einer Ansicht → aktuelle Fassung */
-      if (ar) return { jsonrpc: '2.0', id: id, result: ar };
+      if (ar) return { jsonrpc: '2.0', id: id, result: _widgetDomain(ar, b) };
       const r = await require('./mcp/ressourcen').lesen({ userId: z.user_id, basis: b }, p.uri);
       return r ? { jsonrpc: '2.0', id: id, result: r } : fehler(id, -32002, 'Resource not found: ' + String(p.uri || '').slice(0, 200));
     }
@@ -272,6 +290,8 @@ async function _hubPruefen(z, nameOhne) {
   let plan = null;
   if (hub.einstellungen().minPlan) { try { plan = await _planLeser(z.user_id); } catch (e) { plan = null; } }
   if (!(await hub.planErlaubt(z.user_id, z.role, async () => plan))) return { abgewiesen: 'Die Hub-Werkzeuge sind für dieses DealPilot-Paket hier nicht freigeschaltet.', grund: 'plan' };
+  /* v6360 · Makler-Werkzeuge nur mit Linie Makler, bei jedem Aufruf neu und vor jedem Kontakt mit dem Hub (der Hub listet einige auch ohne Linie) */
+  if (makler.brauchtLinie(nameOhne) && !(await makler.linieAktiv(z.user_id, plan))) return { abgewiesen: makler.TEXT.linie, grund: 'linie' };   /* v6360b · Unterschrift für alle Linien */
   const x = await hub.werkzeug(z.user_id, nameOhne);
   if (x.stand.stand === 'nicht_verknuepft') return { abgewiesen: 'Dein DealPilot-Konto ist mit keinem Hub verknüpft. Verbinde ihn dort mit „Mit DealPilot anmelden“ (Inhaberkonto).', grund: 'nicht_verknuepft' };
   if (x.stand.stand !== 'ok') return { abgewiesen: 'Der Hub antwortet gerade nicht. Die DealPilot-Werkzeuge gehen weiter.', grund: 'fehler' };
@@ -294,7 +314,7 @@ function _hubTor(z, name, w, args) {
   const t = B.ausstellen({ userId: z.user_id, kanal: kanal, name: name, args: a });
   const grundText = e.grund && e.grund !== 'erster_aufruf' ? B.GRUND[e.grund] : null;
   return { antwort: { ok: false, nicht_ausgefuehrt: true, bestaetigung_noetig: true, grund: grundText ? e.grund : undefined,
-    frage: 'Soll ' + name + ' wirklich ausgeführt werden? Das lässt sich nicht rückgängig machen.',
+    frage: makler.torFrage(z.user_id, name, a) || ('Soll ' + name + ' wirklich ausgeführt werden? Das lässt sich nicht rückgängig machen.'),
     vorschau: { werkzeug: name, argumente: a },
     naechster_aufruf: { name: name, arguments: Object.assign({}, a, { bestaetigt: true, bestaetigung: t.token }) },
     gueltig_bis: t.gueltig_bis,
@@ -313,23 +333,83 @@ async function hubAufruf(id, z, name, args, t0) {
     try { a = await _pseudonymisieren(z, nameOhne, true, a, 'struktur'); } catch (e) { return _textErgebnis(id, 'Die Rückfrage ließ sich nicht sicher aufbereiten.', true); }
     return { jsonrpc: '2.0', id: id, result: { content: [{ type: 'text', text: _json(a) }], structuredContent: a, isError: false } };
   }
+  const mk = makler.istMakler(nameOhne);
+  /* v6360 · Personen aus schreibenden Makler-Argumenten vorher in die Zuordnung, damit die Antwort des Hubs sie als Platzhalter zeigt */
+  let zo = null;
+  if (mk && schwaerzen.betroffen(nameOhne, true)) {
+    zo = schwaerzen.zuordnung(z.user_id, z.zugang_id);
+    makler.personenAusArgs(nameOhne, tor.args).forEach((p) => zo.platzhalter(p.typ, p.wert));
+  }
   const r = await hub.aufrufen(z.user_id, nameOhne, tor.args);
   if (r.fehler) return ende(false, r.fehler, true);
+  /* v6140 · structuredContent des Hubs, pseudonymisiert wie der Text (die Ansicht liest ihn, Platzhalter tauschen beim nächsten Aufruf zurück).
+     v6360 · zuerst die Struktur, dann der Text: so kennt die Zuordnung die Namen aus den Feldern, bevor der Fließtext kommt. */
+  let sc;
+  const roh = r.structuredContent || (mk ? makler.hubDaten(r) : null);
+  if (roh) { try { sc = await _pseudonymisieren(z, nameOhne, true, roh, 'struktur'); } catch (e) { sc = undefined; } }
+  /* v6360 · Makler: Namen aus Titeln („Bewertungsanfrage von …“) eintragen, dann jeden bekannten Klartext auch in Freitextfeldern ersetzen */
+  if (mk && sc && schwaerzen.betroffen(nameOhne, true)) {
+    try {
+      zo = zo || schwaerzen.zuordnung(z.user_id, z.zugang_id);
+      makler.personenAusDaten(nameOhne, roh).forEach((p) => zo.platzhalter(p.typ, p.wert));
+      sc = JSON.parse(schwaerzen.bekannteErsetzen(zo, JSON.stringify(sc)));
+    } catch (e) { sc = undefined; }
+  }
+  if (mk && makler.mitAnsicht(nameOhne) && !r.isError) {
+    if (!sc) return ende(false, 'Der Hub hat keine lesbaren Daten geliefert, deshalb wird nichts gezeigt.', true);
+    return maklerAnsicht(id, z, nameOhne, tor.args, sc, x.stand, t0);
+  }
   const content = [];
   for (const c of r.content) {
     if (c && c.type === 'text' && typeof c.text === 'string') {
       let t;
-      try { t = await _pseudonymisieren(z, nameOhne, true, c.text, 'text'); } catch (e) { t = 'Die Antwort des Hubs ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.'; }
+      try {
+        t = await _pseudonymisieren(z, nameOhne, true, c.text, 'text');
+        if (mk && schwaerzen.betroffen(nameOhne, true)) t = schwaerzen.bekannteErsetzen(zo || schwaerzen.zuordnung(z.user_id, z.zugang_id), t);
+      } catch (e) { t = 'Die Antwort des Hubs ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.'; }
       content.push({ type: 'text', text: t.length > 90000 ? t.slice(0, 90000) + '\n… (gekürzt)' : t });
     }
     /* andere Inhaltsarten (Bilder, Dateien) gehen nicht an Claude: sie lassen sich nicht schwärzen */
   }
   if (!content.length) content.push({ type: 'text', text: '(keine Textantwort)' });
-  /* v6140 · structuredContent des Hubs, pseudonymisiert wie der Text (die Ansicht liest ihn, Platzhalter tauschen beim nächsten Aufruf zurück) */
-  let sc;
-  if (r.structuredContent) { try { sc = await _pseudonymisieren(z, nameOhne, true, r.structuredContent, 'struktur'); } catch (e) { sc = undefined; } }
+  /* v6360 · Vorhaben bzw. Entwurf der Makler-Linie: EIN Einmal-Token, die Rückfrage ist das Vorhaben selbst */
+  if (mk && sc && !r.isError) {
+    const B = require('./mcp/bestaetigung');
+    const erg = makler.bestaetigungErgaenzen({ sc: sc, userId: z.user_id, kanal: B.kanalSchluessel(z), nameOhne: nameOhne, args: tor.args, B: B,
+      kann: (x.stand.tools || []).map((w) => w.name) });
+    if (erg) { sc = erg.sc; content.push({ type: 'text', text: erg.zusatzText }); }
+  }
   zugang.protokoll(z.user_id, z.zugang_id, name, !r.isError, Date.now() - t0);
   return { jsonrpc: '2.0', id: id, result: Object.assign({ content: content, isError: !!r.isError }, sc ? { structuredContent: sc } : {}) };
+}
+
+/* v6360 · hub_vorgaenge, hub_vorgang, hub_unterschrift_status: aufbereitet mit Ansicht (services/mcp/makler.js). Der Vorgang holt den
+   Unterschrift-Stand seiner Dokumente dazu (hub unterschrift_status {vorgang}), über denselben Weg und ebenso pseudonymisiert. */
+async function maklerAnsicht(id, z, nameOhne, args, sc, stand, t0) {
+  const kann = (stand.tools || []).map((w) => w.name);
+  let unterschriften = [];
+  if (nameOhne === 'vorgang' && kann.indexOf('unterschrift_status') >= 0 && sc.vorgang && sc.vorgang.id) {
+    try {
+      const u = await hub.aufrufen(z.user_id, 'unterschrift_status', { vorgang: String(sc.vorgang.id) });
+      const d = u && !u.fehler && !u.isError ? makler.hubDaten(u) : null;
+      if (d) { const ds = await _pseudonymisieren(z, 'unterschrift_status', true, d, 'struktur'); unterschriften = Array.isArray(ds.unterschriften) ? ds.unterschriften : []; }
+    } catch (e) { unterschriften = []; }
+  }
+  const filter = {};
+  if (args && typeof args === 'object') ['suche', 'nur_aktiv', 'id', 'vorgang', 'spalte'].forEach((k) => { if (args[k] != null && args[k] !== '') filter[k] = args[k]; });
+  let e;
+  try {
+    e = makler.aufbereiten(nameOhne, sc, { produkt: stand.produkt && stand.produkt.name, kann: kann, unterschriften: unterschriften, filter: filter });
+    /* Filter kann Klartext aus den Argumenten tragen: wie alles andere nur pseudonymisiert ausgeben */
+    if (e && e.filter) e.filter = await _pseudonymisieren(z, nameOhne, true, e.filter, 'struktur');
+    if (e && schwaerzen.betroffen(nameOhne, true)) {
+      const zo = schwaerzen.zuordnung(z.user_id, z.zugang_id);
+      e = JSON.parse(schwaerzen.bekannteErsetzen(zo, JSON.stringify(e)));
+    }
+  } catch (x) { e = null; }
+  zugang.protokoll(z.user_id, z.zugang_id, hub.VORSILBE + nameOhne, !!e, Date.now() - t0);
+  if (!e) return _textErgebnis(id, 'Die Antwort des Hubs ließ sich nicht sicher aufbereiten und wird deshalb nicht gezeigt.', true);
+  return { jsonrpc: '2.0', id: id, result: makler.antwort(e) };
 }
 
 /* v6140 · tagesplan: hub_tagesliste über denselben Weg (Rechte, Signatur, Pseudonymisierung), aufbereitet mit Ansicht */

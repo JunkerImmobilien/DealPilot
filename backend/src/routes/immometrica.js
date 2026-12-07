@@ -83,15 +83,19 @@ router.get('/searches', authenticate, limiter, async (req, res) => {
 });
 
 router.get('/searches/:id/results', authenticate, limiter, async (req, res) => {
-  try { const t = await tokenOr428(req, res); if (!t) return; res.json(await imo.getResults(t, req.params.id, req.query.page, {   /* v3168 · inkrementelle Filter (Support 04.11.2026) */
+  try { const t = await tokenOr428(req, res); if (!t) return; const r = await imo.getResults(t, req.params.id, req.query.page, {   /* v3168 · inkrementelle Filter (Support 04.11.2026) */
       offer_id_gt: req.query.offer_id_gt, last_modified_after: req.query.last_modified_after,
-      offline_date_after: req.query.offline_date_after, reactivated_after: req.query.reactivated_after })); }
+      offline_date_after: req.query.offline_date_after, reactivated_after: req.query.reactivated_after });
+    await require('../services/immometricaKontingent').merken(uid(req), r && r.kontingent, 'app');   /* v6240 · ein Stand je Konto für App und Connector */
+    res.json(r); }
   catch (e) { res.status(e.status || 502).json({ error: 'ImmoMetrica-Fehler', detail: String(e.message) }); }
 });
 
 /* v3168 · was ist seit dem letzten Abruf neu / geaendert / offline / wieder online (art; seit = ID oder ISO-Zeit) */
 router.get('/searches/:id/aenderungen', authenticate, limiter, async (req, res) => {
-  try { const t = await tokenOr428(req, res); if (!t) return; res.json(await imo.getAenderungen(t, req.params.id, String(req.query.art || ''), req.query.seit)); }
+  try { const t = await tokenOr428(req, res); if (!t) return; const r = await imo.getAenderungen(t, req.params.id, String(req.query.art || ''), req.query.seit);
+    await require('../services/immometricaKontingent').merken(uid(req), r && r.kontingent, 'app');   /* v6240 */
+    res.json(r); }
   catch (e) { res.status(e.status || 502).json({ error: 'ImmoMetrica-Fehler', detail: String(e.message) }); }
 });
 /* v3169 · Suche aus DealPilot anlegen bzw. loeschen (ImmoMetrica createSearch/deleteSearch) */

@@ -101,6 +101,25 @@ async function client(id) {
   return r.rowCount ? r.rows[0] : null;
 }
 
+/* ── chatgpt-1 · Marcel 06.12.2026 „können wir das auch mit OpenAI bzw. ChatGPT machen? … dann setz es um“ ─────────
+   Derselbe Server, dieselben Werkzeuge, dieselbe Schwärzung. ChatGPT registriert sich per DCR mit der Rückleitung
+   https://chatgpt.com/connector/oauth/{callback_id} (ohne RFC 9207 iss) bzw. https://chatgpt.com/connector_platform_oauth_redirect
+   (developers.openai.com/apps-sdk/build/auth). Erkannt wird der Anbieter an der Rückleitung, nicht am frei wählbaren Namen. */
+const CHATGPT_HOSTS = ['chatgpt.com', 'chat.openai.com'];
+function anbieterAusRueckleitung(uri) {
+  let h = '';
+  try { h = new URL(String(uri || '')).hostname.toLowerCase(); } catch (e) { return 'claude'; }
+  return CHATGPT_HOSTS.indexOf(h) >= 0 ? 'chatgpt' : 'claude';
+}
+/** Name des Anbieters für Texte: 'Claude' | 'ChatGPT' | 'Alexa'. */
+function anbieterName(kanal) { return kanal === 'chatgpt' ? 'ChatGPT' : (kanal === 'alexa' ? 'Alexa' : 'Claude'); }
+/** Name der Verbindung in Einstellungen › Konto: bei ChatGPT immer mit „ChatGPT“ vorn (der DCR-Name ist frei wählbar). */
+function zugangsName(clientName, redirectUri) {
+  const n = String(clientName || '').trim();
+  if (anbieterAusRueckleitung(redirectUri) !== 'chatgpt') return n || 'Claude';
+  return /chatgpt|openai/i.test(n) ? n : ('ChatGPT' + (n && n !== 'MCP-Client' ? ' · ' + n : ''));
+}
+
 /** /oauth2/authorize: die Anfrage festhalten, bis der Nutzer zustimmt. */
 async function anfrageAnlegen(p) {
   const id = zufall(24);
@@ -130,14 +149,14 @@ async function erlauben(userId, anfrageId, opt) {
   /* v5930 · Marcel 03.12.2026: Pflicht-Häkchen „Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.“ - auch hier geprüft */
   if (opt.bestimmungen !== true) return { ok: false, status: 400, fehler: 'Bitte bestätige zuerst, dass du die Details und Bestimmungen gelesen hast.' };
   const a = await anfrageLesen(anfrageId);
-  if (!a) return { ok: false, status: 404, fehler: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude erneut „Verbinden“ wählen.' };
+  if (!a) return { ok: false, status: 404, fehler: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude bzw. ChatGPT erneut „Verbinden“ wählen.' };
   const u = await query("UPDATE mcp_anfragen SET status = 'erlaubt' WHERE id = $1 AND status = 'offen' RETURNING id", [a.id]);
   if (!u.rowCount) return { ok: false, status: 409, fehler: 'Diese Anmeldung wurde schon beantwortet.' };
   let z = await query('SELECT id FROM mcp_zugaenge WHERE user_id = $1 AND client_id = $2 AND revoked_at IS NULL ORDER BY id DESC LIMIT 1', [userId, a.client_id]);
   let zugangId;
   if (z.rowCount) zugangId = z.rows[0].id;
   else {
-    z = await query('INSERT INTO mcp_zugaenge (user_id, client_id, client_name) VALUES ($1,$2,$3) RETURNING id', [userId, a.client_id, a.client_name]);
+    z = await query('INSERT INTO mcp_zugaenge (user_id, client_id, client_name) VALUES ($1,$2,$3) RETURNING id', [userId, a.client_id, zugangsName(a.client_name, a.redirect_uri)]);   /* chatgpt-1 */
     zugangId = z.rows[0].id;
   }
   /* v5930 · eigenes Häkchen „Inhalte meiner Belege und Unterlagen“, Vorgabe aus, gilt je Zugang und wird bei jeder Zustimmung neu gesetzt */
@@ -261,5 +280,5 @@ function protokoll(userId, zugangId, werkzeug, ok, ms) {
     [userId, zugangId || null, String(werkzeug || '?').slice(0, 80), ok !== false, ms == null ? null : Math.round(ms)]).catch(() => {});
 }
 
-module.exports = { alexaEinstellungen, istAlexa, alexaAnmeldung, ALEXA_REFRESH_TAGE, dokumenteSetzen, SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
+module.exports = { anbieterAusRueckleitung, anbieterName, zugangsName, CHATGPT_HOSTS, alexaEinstellungen, istAlexa, alexaAnmeldung, ALEXA_REFRESH_TAGE, dokumenteSetzen, SCOPE, ACCESS_S, REFRESH_TAGE, sha256, s256, zufall, rueckleitungOk, clientRegistrieren, client, anfrageAnlegen,
   anfrageLesen, erlauben, ablehnen, codeEinloesen, erneuern, widerrufenToken, pruefen, zustandSpeichern, liste, trennen, protokoll };

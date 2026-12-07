@@ -348,7 +348,7 @@ const ohneStrich = (t) => !/[–;]/.test(String(t || ''));
   ok(o1.ok && /zu=datei/.test(o1.link) && /datei=66666666/.test(o1.link) && /konto=/.test(o1.link) && !o1.inhalt && !o1.datei_base64, 'Link zu=datei mit Konto, kein Inhalt');
   const o2 = await S.ablage_datei_oeffnen({ userId: U2 }, { datei_id: DID });
   ok(o2.ok === false, 'fremde Datei: nicht gefunden');
-  ok(lies('frontend/js/sprung.js').indexOf("s.zu === 'datei'") >= 0 && /sprung\.js\?v=v6150/.test(lies('frontend/index.html')), 'sprung.js kennt zu=datei, Buster v6150');
+  ok(lies('frontend/js/sprung.js').indexOf("s.zu === 'datei'") >= 0 && /sprung\.js\?v=[A-Za-z0-9._-]+/.test(lies('frontend/index.html')), 'sprung.js kennt zu=datei, mit Buster');
   const u = await S.ausUnterlagen(U1, OBJ);
   ok(u.anzahl === 3 && u.felder[0].datei === 'Expose.pdf' && u.felder[0].seite === 1 && u.felder[0].datum === '2026-12-04' && u.felder.find((f) => f.feld === 'hg_nul').quelle === 'Hausgeldabrechnung 2025, Seite 3',
     'Aus Unterlagen: Feld, Wert, Datei, Seite, Datum, dazu Herkunftsvermerk am Objekt (übernommener Wert gewinnt)');

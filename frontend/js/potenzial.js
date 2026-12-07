@@ -1132,10 +1132,25 @@
     var n = (a == null || a === '') ? NaN : Number(String(a).replace(',', '.'));
     return isFinite(n) && n > -5 && n < 15 ? n : null;
   }
+  /* v6310 · Marcel 06.12.2026: Indexmiete mit Basisindex und aktuellem VPI. Die amtliche Reihe (indexreihen.js, Destatis
+     61111-0002, 2020 = 100) bleibt die Quelle. Eigene Angaben ergänzen sie nur: der VPI im Monat der letzten Anpassung
+     (mv_index_basis) gilt, wenn die Reihe diesen Monat nicht führt oder der Vertrag ihn nennt, der aktuelle VPI
+     (mv_index_aktuell, Monat mv_index_aktuell_monat MM/JJJJ) nur für Monate nach dem letzten Wert der Reihe. Rein. */
+  function vpiMitEigenen(vpi, e) {
+    var b = zahl(e && e.mv_index_basis), a = zahl(e && e.mv_index_aktuell);
+    var mA = /^(\d{1,2})[./-](\d{4})$/.exec(String((e && e.mv_index_aktuell_monat) || '').trim());
+    var bm = /^(\d{4}-\d{2})/.exec(String((e && (e.mv_letzte_erhoehung || e.mv_beginn)) || ''));
+    if (!(b > 0) && !(a > 0 && mA)) return vpi;
+    var m = Object.assign({}, (vpi && vpi.monate) || {}), ks = Object.keys(m).sort(), lk = ks.length ? ks[ks.length - 1] : '';
+    if (b > 0 && bm) m[bm[1]] = b;
+    if (a > 0 && mA) { var k = mA[2] + '-' + ('0' + mA[1]).slice(-2); if (!lk || k > lk) m[k] = a; }
+    return Object.assign({}, vpi || {}, { monate: m, eigene: true });
+  }
   function indexmieteFuer(e) {
     var I = window.DpIndexmiete;
     if (!I || !e || vertragGrenzen(e).art !== 'index' || e.status === 'leer') return null;
     var R = window.DpIndexreihen, vpi = R && R.reihe ? R.reihe('vpi') : null;
+    vpi = vpiMitEigenen(vpi, e);   /* v6310 */
     return I.rechne({ miete: zahl(e.ist), beginn: e.mv_beginn, letzte: e.mv_letzte_erhoehung, vpi: vpi, annahme_pct: indexAnnahme() });
   }
   /* v3075 · Rechnung im Kern; hier kommt nur die Katalog-Aufloesung der Massnahmen dazu. */
@@ -1527,6 +1542,7 @@
         soll: zahl(wert('zb_soll_qm')) > 0 && wflO > 0 ? zahl(wert('zb_soll_qm')) * wflO : 0,
         soll_ab: wert('zb_soll_ab'), vgl_qm: 0, mv_letzte_erhoehung: wert('mv_letzte_erhoehung'), mv_letzte_erhoehung_betrag: wert('mv_letzte_erhoehung_betrag'),
         mv_art: wert('mv_art'), mv_beginn: wert('mv_beginn'),   /* v3026 · bis hier sah die Objektebene ihre Vertragsart nicht */
+        mv_index_basis: wert('mv_index_basis'), mv_index_aktuell: wert('mv_index_aktuell'), mv_index_aktuell_monat: wert('mv_index_aktuell_monat'),   /* v6310 */
         massnahmen: objektMassnahmen() };
       var sO = sollFuer(eO, ctx);
       var sOZ = null; try { sOZ = sollZulFuer(eO, ctx, sO, wflO); } catch (x) { sOZ = null; }   /* M1a */
@@ -3842,6 +3858,7 @@
     sollFuerMietentwicklung: sollFuerMietentwicklung, objektKarte: objektKarte, zbSchalter: zbSchalter, zbErfasst: zbErfasst,   /* v3710 */
     herkunft: herkunft, herkunftAusDaten: herkunftAusDaten, herkunftHtml: herkunftHtml, leeren: leeren,   /* v2988 */
     indexmieteFuer: indexmieteFuer, indexmieteHtml: indexmieteHtml, indexmieteDaten: indexmieteDaten,   /* v3026 */
+    vpiMitEigenen: vpiMitEigenen,   /* v6310 */
     mhTermine: mhTermine, wirksamNachZugang: wirksamNachZugang, TERMIN_REGEL: TERMIN_REGEL, mmjj: mmjj,   /* v3028 */
     zielBmrAn: zielBmrAn, zielBmrPruefen: zielBmrPruefen,   /* v3213 · W-6 */
     zielBremseUmtragen: zielBremseUmtragen, zielBremseKappen: zielBremseKappen, zielDeckelText: zielDeckelText, zielDeckelHtml: zielDeckelHtml, BREMSE_AUSNAHME_FELD: BREMSE_AUSNAHME_FELD, _bremseUmtragenNeu: bremseUmtragenNeu,   /* v3312 */

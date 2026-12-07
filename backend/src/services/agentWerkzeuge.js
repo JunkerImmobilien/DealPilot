@@ -3225,6 +3225,15 @@ async function objekt_anlegen(ctx, args) {
     return { ok: false, unbekannte_felder: unbekannt,
       hinweis: 'Keine verwertbaren Felder. Frag nach Adresse, Objektart und Flaeche.' };
   }
+  /* v6370 · Nutzung wie das Fenster „Wofür ist das Objekt?“ der App (nutzung-anlegen.js, Feld _nutzung wie der Umschalter im
+     Reiter Objekt). Selbst nutzen nur mit der Vorschau-Funktion eigennutzer, sonst wird nichts angelegt. */
+  if (args && args.nutzung === 'eigen') {
+    const vorschau = require('./vorschau');
+    if (!(await vorschau.darf({ id: ctx.userId }, 'eigennutzer'))) {
+      return { ok: false, hinweis: 'Selbst nutzen ist für dieses Konto noch nicht freigeschaltet (Vorschau). Nichts angelegt. Ohne nutzung wird das Objekt zum Vermieten angelegt.' };
+    }
+    sauber._nutzung = 'eigen';
+  }
 
   /* ── v1887 · DASSELBE HAUS ZWEIMAL ───────────────────────────────────
    *
@@ -4628,7 +4637,8 @@ const WERKZEUGE = [
     parameter: { type: 'object',
       properties: {
         beschreibung: { type: 'string', description: 'Der Satz des Nutzers, woertlich' },
-        felder: { type: 'object', description: 'Feld-Id zu Wert, soweit sicher bekannt' }
+        felder: { type: 'object', description: 'Feld-Id zu Wert, soweit sicher bekannt' },
+        nutzung: { type: 'string', enum: ['vermieten', 'eigen'], description: 'eigen = selbst genutzt (nur mit Freigabe des Eigennutzer-Modus), sonst vermieten' }   /* v6370 */
       }, additionalProperties: false } },
 
   { name: 'hilfe_suchen', stufe: 'lesen', fn: hilfe_suchen,

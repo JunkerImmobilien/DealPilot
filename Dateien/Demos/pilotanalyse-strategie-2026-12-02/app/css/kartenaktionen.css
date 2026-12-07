@@ -1,0 +1,102 @@
+/* ══════════════════════════════════════════════════════════════════════════════
+   v5200k1 · Duplizieren und Löschen an der Objektkarte
+
+   Marcel 30.11.2026: „beim Drüberfahren ‚duplizieren‘ und ‚löschen‘. Das kann man
+   beim Drüberfahren nicht richtig sehen, die Icons.“
+
+   GEMESSEN auf Staging (Aktenmappe v1b, 1440 px, Karte 217 x 44):
+     Knopf 20 x 20, Zeichen ⎘ und × als Schrift 13 px, kein Symbol
+     dunkel: Farbe rgba(255,255,255,.70) auf rgba(0,0,0,.65), Rand weiß/35 %
+     hell:   Farbe rgb(26,26,26) auf rgba(0,0,0,.65) in der dunklen Schiene
+             -> schwarz auf schwarz, praktisch unsichtbar
+     390 px: 26 x 26, grau rgba(168,162,153,.85), immer sichtbar
+   Die Knöpfe stehen in rund zwanzig Regeln aus drei Dateien, die stärkste mit
+   ID-Anker (aside#sidebar). Deshalb trägt jede Regel hier :is(#sidebar, …), das
+   bringt die ID-Spezifität mit, und die Klasse .sbc-akt dreifach, damit sie auch
+   die doppelten Attributketten aus layout-varianten.css (v1929a) überstimmt.
+
+   Farben: Grund der Karte ist in beiden Fassungen und beiden Layouts dunkel,
+   gemessen rgb(14,13,11). Eine helle Variante gibt es deshalb nicht (siehe unten).
+   Gold nur als Whitelabel-Token, Rot bleibt Statusfarbe.
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt {
+  width: 30px !important; height: 30px !important;
+  min-width: 30px !important; min-height: 30px !important;
+  padding: 0 !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(237,231,218,.42) !important;
+  background: #1C1A16 !important;
+  color: #EDE7DA !important;
+  opacity: 1 !important;
+  font: 600 12px/1 Inter, system-ui, sans-serif !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.45) !important;
+  cursor: pointer !important;
+  transition: background-color .12s, border-color .12s, color .12s !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt svg {
+  width: 16px !important; height: 16px !important; display: block !important;
+  stroke: currentColor !important; fill: none !important; pointer-events: none !important;
+}
+/* Duplizieren: Gold beim Drüberfahren */
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-dup:hover,
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-dup:focus-visible {
+  border-color: var(--wl-c9a84c, #C9A84C) !important;
+  color: var(--wl-e8cc7a, #E8CC7A) !important;
+  background: #2A2519 !important;
+}
+/* Löschen: Rot beim Drüberfahren */
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-del:hover,
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-del:focus-visible {
+  border-color: #D8564C !important;
+  color: #FFB4AC !important;
+  background: #3A1D1A !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt:focus-visible {
+  outline: 2px solid var(--wl-c9a84c, #C9A84C) !important; outline-offset: 1px !important;
+}
+
+/* ── Rückfrage an der Karte: „Löschen? [×] [✓]“, der Haken an der Stelle des Papierkorbs ── */
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-actions:is(.sbc-fragt, .sbc-geht) {
+  opacity: 1 !important; pointer-events: auto !important; visibility: visible !important;
+  display: flex !important; align-items: center !important; gap: 5px !important;
+  background: #0E0D0B !important;
+  border-radius: 10px !important;
+  padding: 2px 0 2px 8px !important;
+  box-shadow: -10px 0 12px #0E0D0B !important;
+  width: auto !important; max-width: none !important;
+  z-index: 20 !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-frage-text {
+  font: 600 12px/1 Inter, system-ui, sans-serif !important;
+  color: #FFB4AC !important; white-space: nowrap !important; letter-spacing: 0 !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-ja {
+  background: #D8564C !important; border-color: #D8564C !important; color: #FFFFFF !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-ja:hover {
+  background: #B8625C !important; border-color: #B8625C !important;
+}
+/* Nach dem Haken: Karte blass, an derselben Stelle „Gelöscht · Rückgängig“ */
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card.sbc-geht > :not(.sbc-actions) {
+  opacity: .35 !important; filter: grayscale(1) !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card.sbc-geht { cursor: default !important; }
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions .sbc-btn.sbc-akt.sbc-akt.sbc-akt.sbc-zurueck {
+  width: auto !important; padding: 0 10px !important;
+  color: var(--wl-e8cc7a, #E8CC7A) !important;
+  border-color: var(--wl-c9a84c, #C9A84C) !important;
+}
+html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-geht .sbc-frage-text { color: #EDE7DA !important; }
+
+/* Touch ohne Hover: Knöpfe immer zeigen (die Schublade unter 900 px tut das schon, v1191) */
+@media (hover: none) {
+  html body :is(#sidebar, .dpl-schiene, #sb-list) .sb-card .sbc-actions.sbc-actions.sbc-k1 {
+    opacity: 1 !important; pointer-events: auto !important;
+  }
+}
+
+/* Keine eigene helle Fassung: gemessen 30.11.2026 liegt die Karte in Aktenmappe und Kanzlei,
+   dunkel und hell, 1440 und 390 px immer auf rgb(14,13,11). Die alte Regel
+   body.dp-chrome-hell aside.sidebar .sb-card { #F6F2E9 } greift in keinem der beiden Layouts. */

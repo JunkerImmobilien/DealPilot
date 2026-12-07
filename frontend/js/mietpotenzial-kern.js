@@ -785,6 +785,117 @@
     return r;
   }
 
+  /* ── v6310 · STAND DER NÄCHSTEN MIETERHÖHUNG JE MIETQUELLE (Objekt oder Wohnung), je Vertragsart ──────────
+     Marcel 06.12.2026: „Es kann ja auch sein, dass man ohne Mieterhöhung weitermachen möchte … Dann wird es grün.
+     Geht das auch für Index- und Staffelmieten?“ EINE Regel für Jahresabgleich, Reiter Miete und Connector.
+       § 558 (Standard)  offen, wenn der Aufrufer Luft meldet (s558.luft aus sollFuer/teil558, hier nicht neu gerechnet)
+       Staffel § 557a    der Termin der nächsten Staffel aus dem Vertrag. Fällig, sobald er erreicht ist (die Staffel wirkt
+                         ohne Erklärung). Neue Miete aus Ist plus Betrag bzw. Prozent je Staffel.
+       Index § 557b      Erklärung in Textform frühestens 10 Monate nach der letzten Anpassung, wirksam ab dem übernächsten
+                         Monat (mhTermine '557b', zusammen ein Jahr, § 557b Abs. 2 und 3). Höhe nur aus dem VPI: der Aufrufer
+                         gibt das Ergebnis von DpIndexmiete.rechne mit (index), sonst bleibt die Höhe offen (nie erfunden).
+       § 558 ist bei Staffel und Index ausgeschlossen (§ 557a Abs. 2, § 557b Abs. 2 Satz 3), vertragGrenzen sagt dasselbe.
+     Erledigt (grün): bewusst ohne Erhöhung weiter (verzicht.bis nach heute), eine künftige Erhöhung derselben Art ist
+     eingetragen, oder im laufenden Jahr wurde eine Erhöhung dieser Art schon umgesetzt und keine ist offen.
+     o = { mv_art, heute 'JJJJ-MM-TT', ist (€/Monat), liste [{ datum, art, auf }], verzicht { am, bis, grund } | null,
+           letzte 'JJJJ-MM-TT' (letzte Anpassung, sonst Mietbeginn), staffel { naechste, wert, art: 'prozent'|'betrag', rhythmus, offen },
+           index (DpIndexmiete.rechne) | null, s558 { luft, auf, wirksam_ab 'JJJJ-MM' } | null }
+     Kein DOM, keine Einstellung. Prüfer tools/mietpotenzial-pruefen.mjs Abschnitt V. */
+  function nz(v) { if (v == null || String(v).trim() === '') return null; var n = zahl(v); return isFinite(n) ? n : null; }
+  function istIso(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function plusJahreIso(iso, n) { return istIso(iso) ? (+iso.slice(0, 4) + n) + iso.slice(4) : null; }
+  function erhArt(mv) { var a = String(mv || '').toLowerCase(); return a === 'staffel' || a === 'index' || a === 'gewerbe' ? a : '558'; }
+  function staffelMiete(ist, s) {
+    var w = nz(s && s.wert); if (!(ist > 0) || w == null || !(w > 0) || (s.art !== 'prozent' && s.art !== 'betrag')) return null;   /* ohne Einheit keine Zahl */
+    return Math.round((s.art === 'prozent' ? ist * (1 + w / 100) : ist + w) * 100) / 100;
+  }
+  function erhoehungStand(o) {
+    o = o || {};
+    var heute = istIso(o.heute) ? o.heute : heuteIso(), jahr = heute.slice(0, 4), art = erhArt(o.mv_art), ist = nz(o.ist);
+    var r = { art: art, stand: 'nichts', erledigt: false, termin: null, auf: null, fehlt: [], norm: null, text: '' };
+    var L = (Array.isArray(o.liste) ? o.liste : []).filter(function (x) { return x && istIso(x.datum); })
+      .slice().sort(function (a, b) { return a.datum < b.datum ? -1 : (a.datum > b.datum ? 1 : 0); });
+    var gleicheArt = function (x) { var a = String(x.art || '558'); return art === '558' ? a === '558' : a === art; };
+    if (art === 'gewerbe') { r.text = 'Gewerbemiete: Anpassungen richten sich nach dem Vertrag.'; return r; }
+    r.norm = art === 'staffel' ? '§ 557a BGB' : art === 'index' ? '§ 557b BGB' : '§ 558 BGB';
+    var v = o.verzicht;
+    if (v && istIso(v.bis) && v.bis > heute) {
+      r.stand = 'verzichtet'; r.erledigt = true; r.termin = v.bis;
+      r.text = 'Bewusst ohne Erhöhung weiter bis ' + deDatum(v.bis) + (v.grund ? ' (' + String(v.grund).replace(/\s*[–—;]\s*/g, ', ') + ')' : '') + '.';
+      return r;
+    }
+    var kommt = L.filter(function (x) { return x.datum > heute && gleicheArt(x); })[0];
+    if (kommt) {
+      r.stand = 'eingetragen'; r.erledigt = true; r.termin = kommt.datum; r.auf = nz(kommt.auf);
+      r.text = 'Erhöhung ab ' + deDatum(kommt.datum) + (r.auf != null ? ' auf ' + eur2(r.auf) : '') + ' eingetragen.';
+      return r;
+    }
+    var diesesJahr = L.filter(function (x) { return x.datum.slice(0, 4) === jahr && x.datum <= heute && gleicheArt(x); }).pop() || null;
+    if (art === 'staffel') {
+      var s = o.staffel || {}, T = istIso(s.naechste) ? s.naechste : null, offenN = nz(s.offen);
+      if (!T) {
+        if (diesesJahr) { r.stand = 'umgesetzt'; r.erledigt = true; r.text = 'Staffel am ' + deDatum(diesesJahr.datum) + ' umgesetzt. Der Termin der nächsten Staffel fehlt noch.'; return r; }
+        if (offenN === 0) { r.text = 'Alle Staffeln sind umgesetzt. Danach gilt die Miete weiter, eine Erhöhung nach § 558 BGB ist erst nach dem Ende der Staffel möglich.'; return r; }
+        r.stand = 'fehlt'; r.fehlt = ['Termin der nächsten Staffel'];
+        r.text = 'Staffelmiete: trag den Termin der nächsten Staffel und die Erhöhung je Staffel ein, dann verfolgt DealPilot sie.';
+        return r;
+      }
+      r.termin = T; r.auf = staffelMiete(ist, s);
+      if (r.auf == null) r.fehlt = ['Erhöhung je Staffel mit Einheit (Euro oder Prozent)'];
+      if (T <= heute) {
+        r.stand = 'offen';
+        r.text = 'Die Staffel vom ' + deDatum(T) + ' ist fällig' + (r.auf != null ? ', neue Miete ' + eur2(r.auf) + ' im Monat' : '') + '. Sie gilt ohne Erklärung (§ 557a BGB), trag sie ein.';
+        return r;
+      }
+      if (diesesJahr) { r.stand = 'umgesetzt'; r.erledigt = true; r.text = 'Staffel am ' + deDatum(diesesJahr.datum) + ' umgesetzt. Nächste Staffel am ' + deDatum(T) + (r.auf != null ? ' auf ' + eur2(r.auf) : '') + '.'; return r; }
+      r.stand = 'kommt'; r.text = 'Nächste Staffel am ' + deDatum(T) + (r.auf != null ? ' auf ' + eur2(r.auf) + ' im Monat' : '') + '. Sie gilt ohne Erklärung.';
+      return r;
+    }
+    if (art === 'index') {
+      var I = o.index && o.index.ok && o.index.naechste ? o.index.naechste : null, ver = null, wirk = null;
+      if (I) { ver = I.erklaerung; wirk = I.wirksam; }
+      else {
+        var basis = istIso(o.letzte) ? o.letzte : null;
+        if (!basis) { r.stand = 'fehlt'; r.fehlt = ['Mietbeginn oder letzte Anpassung'];
+          r.text = 'Indexmiete: trag den Mietbeginn oder die letzte Anpassung ein, dann rechnet DealPilot den nächsten Termin.'; return r; }
+        var t = mhTermine({ art: '557b', letzte: basis, heute: heute.slice(0, 7) });
+        ver = t.verlangbar_ab; wirk = t.wirksam_ab;
+      }
+      r.termin = ver + '-01'; r.wirksam_ab = wirk;
+      if (I) r.auf = I.miete_neu;
+      var hYm = heute.slice(0, 7);
+      if (ver <= hYm) {
+        if (I && !(I.plus_monat > 0.004)) { r.text = 'Der Verbraucherpreisindex ist seit der letzten Anpassung nicht gestiegen, eine Erhöhung ist nicht offen.'; return r; }
+        r.stand = 'offen';
+        r.text = 'Indexmiete: Erklärung in Textform ab sofort möglich, die neue Miete gilt ab ' + mmjj(wirk) + (r.auf != null ? ', möglich ' + eur2(r.auf) + ' im Monat' : ', die Höhe ergibt sich aus dem Verbraucherpreisindex') + ' (§ 557b Abs. 3 BGB).';
+        return r;
+      }
+      if (diesesJahr) { r.stand = 'umgesetzt'; r.erledigt = true; r.text = 'Indexanpassung am ' + deDatum(diesesJahr.datum) + ' umgesetzt. Nächste Erklärung frühestens ' + mmjj(ver) + '.'; return r; }
+      r.stand = 'kommt'; r.text = 'Nächste Indexanpassung: Erklärung frühestens ' + mmjj(ver) + ', wirksam ab ' + mmjj(wirk) + (r.auf != null ? ', möglich ' + eur2(r.auf) + ' im Monat' : '') + '.';
+      return r;
+    }
+    var m = o.s558 || null;
+    if (m && m.luft) {
+      r.stand = 'offen'; r.auf = nz(m.auf); r.termin = /^\d{4}-\d{2}/.test(m.wirksam_ab || '') ? String(m.wirksam_ab).slice(0, 7) + '-01' : null;
+      r.text = 'Erhöhung nach § 558 BGB möglich' + (r.auf != null ? ' auf ' + eur2(r.auf) + ' im Monat' : '') + (r.termin ? ', frühestens wirksam ab ' + deDatum(r.termin) : '') + '.';
+      return r;
+    }
+    if (diesesJahr) { r.stand = 'umgesetzt'; r.erledigt = true; r.text = 'Erhöhung am ' + deDatum(diesesJahr.datum) + ' umgesetzt.'; return r; }
+    r.text = 'Heute ist keine Erhöhung nach § 558 BGB offen.';
+    return r;
+  }
+  /** v6310 · Vorschlag „ohne Erhöhung weiter bis“: der nächste mögliche Termin. Staffel: die Staffel danach, sonst in einem Jahr. */
+  function verzichtVorschlag(o) {
+    o = o || {};
+    var heute = istIso(o.heute) ? o.heute : heuteIso(), art = erhArt(o.mv_art), s = o.staffel || {};
+    if (art === 'staffel' && istIso(s.naechste)) {
+      var rh = Math.max(1, Math.round(nz(s.rhythmus) || 1)), b = plusJahreIso(s.naechste, rh);
+      while (b <= heute) b = plusJahreIso(b, rh);
+      return b;
+    }
+    return plusJahreIso(heute, 1);
+  }
+
   g.DpMietpotenzial = {
     MS_ART: MS_ART, MS_WAHL: MS_WAHL, HW_MS: HW_MS,   /* v3246 */
     ymAus: ymAus, mietspiegelAus: mietspiegelAus, mietspiegelWert: mietspiegelWert, abschlagStufe: abschlagStufe, vglAusAngebot: vglAusAngebot,   /* v3246 */
@@ -796,7 +907,8 @@
     sollFuer: sollFuer, zulaessig: zulaessig, neuvermietung: neuvermietung,
     teil558: teil558, teilVertrag: teilVertrag,   /* v3244 */
     zielmieteVorschlag: zielmieteVorschlag,   /* v3130 · N115 */
-    BREMSE_AUSNAHME: BREMSE_AUSNAHME, zielmieteBremse: zielmieteBremse   /* v3312 */
+    BREMSE_AUSNAHME: BREMSE_AUSNAHME, zielmieteBremse: zielmieteBremse,   /* v3312 */
+    erhoehungStand: erhoehungStand, verzichtVorschlag: verzichtVorschlag, staffelMiete: staffelMiete   /* v6310 */
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = g.DpMietpotenzial;
 })(typeof window !== 'undefined' ? window : globalThis);

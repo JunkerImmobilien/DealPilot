@@ -46348,3 +46348,517 @@ Prod 1.0.35 → 1.0.41 an einem Abend: GNotKG-Notarkosten, Gesamtscore über zwe
 - **1.0.296 · v5570m4 · M4 Mietspiegel mit Speicherverbot (01.12.2026):** 61 Gemeinde-Mietspiegel mit Speicherverbot einmal gelesen, je Gemeinde nur ein Quotient in naeherung-speicherverbot.json, eigener Faktor (Stufe gemeinde), nach außen „DealPilot-Näherung, abgeglichen an …“. Commit staging 19719e233, main cb9ba35a4 + 3e1de2559. Nachweis: mietmodell-pruefen H SAUBER (Gegenprobe mittel/tabelle rot), mietpotenzial/dhh/wertermittlung/hauscheck/eigennutzer RC 0; Prod Stuttgart 0,969 Stufe gemeinde, Biberbach unverändert; Bestand 0 Objekte betroffen. Backups /root/backups/m4-haupt-20261130-2334.sql.gz (7,3 MB), m4-mb-20261130-2334.sql.gz (31 MB). Rest: 33 Gemeinde-Mietspiegel und die M5-Formelstädte in die zweite Runde (Liste in Dateien/Konzepte/Mietmodell-Genauigkeit-2026-11-30.md).
 
 - **v5580m6 · 01.12.2026 · Prod 1.0.297** · Mietmodell: 24 weitere Abgleichsfaktoren aus Gemeinde-Mietspiegeln mit Speicherverbot (gesamt 85, nur Quotient). Ableitung: Speicherverbot-Quotienten jetzt auch in Kreis/Region (Median 6,46 gegen 6,49 %). Commits staging ae6639ddb, main 0a76e0a79/2b6f31576. Nachweis: Prüfer mietmodell, mietpotenzial (318), dhh, wertermittlung, hauscheck, eigennutzer, steuerzeichen, mietspiegel-werte grün; Prod-Route Konstanz 9,75 €/m². Backups /root/backups/m6-*-20261130-2350. Rest: 11 Städte ohne Faktor (Gründe in Dateien/Konzepte/Mietmodell-Genauigkeit-2026-11-30.md).
+
+- **1.0.298 · Gleichzug Staging → Prod (01.12.2026):** Marcel: „staging und prod jetzt gleichziehen bis auf das gutachten.org button und dem modus selbst genutzt“. Nach Prod: Menü E2 (gemeinsamer Kopf, 27 Seiten), Videothek Modul 21 ausführlich und Video 40 (4 MP4 per scp -3, md5 gleich), Datenschutz 1.9 (11a Besucherzählung), landing-zaehlen-4, Quick-Check Modernisierungspunkte (v5440q2), Mietkachel der Wohnung (v5420h4), Arbeitsbereich „Ansicht anpassen“ (pf-werkstatt; auf Prod ist grafiken_neu für alle frei, also für alle sichtbar), Code für Stand laut Bank und Nutzung beim Anlegen hinter Vorschau eigennutzer. **Bleibt nur auf Staging:** landing-reiter-1 bis -2b (dealcheck-reiter.*, Reiter in index/haus-check und den Buster-Zeilen der Ratgeberseiten), Überschrift „Rechnet sich deine Immobilie? … selbst genutzt“ (Prod behält „Rechnet sich der Deal?“), demo-hero-3d. gutachten.org und eigennutzer stehen auf Prod nicht in vorschau_freigaben. Gebaut von Hand statt rollout-prod.ps1 (das Skript nimmt den ganzen Zweig): Baum aus origin/staging, Reiter-Dateien von main, Kopf-Diff 34cab850a^..01ad48cda auf die Reiter-HTML, commit-tree auf origin/main. Commits main 2b80e57cd, staging 6b6ce5cd7 (Rückmerge -s ours + version.json). Nachweis: landing-kopf --pruefen SAUBER (27), buster-ebenen SAUBER (einzelcheck.js-Buster dp-dokument/darlehen-weitere angeglichen), vorschau-pruefen SAUBER, landing-zaehlen SAUBER, gold-audit RC 0; Prod app 200, version patch 298, Landing mit nav-e2 und alter Überschrift, dealcheck-reiter.js 404, Datenschutz 1.9, Videos 206. Backups /root/backups/haupt-20261201-0554.sql.gz (7,3 MB), mb-20261201-0554.sql.gz (31 MB). Rest: Staging-Landing weicht weiter bewusst ab (Reiter, Überschrift, Demo-Seiten).
+
+- **1.0.299 · Landing wie Staging (01.12.2026):** Marcel: „kannst du die landing noch nachziehen? der haus check und landing soll schon passen“. Nach Prod: Reiter-Karte Zum Vermieten / Selbst nutzen (landing-reiter-1 bis -2b), Überschrift „Rechnet sich deine Immobilie?“. Dazu **gleich-1201**: auf haus-check.html nannte die Zeile „Oder genauer mit Unterlagen“ den Einzel-Check für 3,99 €, obwohl dort der Haus-Check (9,99 €) verkauft wird; jetzt „Oder mit Bericht … Haus-Check für 9,99 €“ (Preis aus /public/hauscheck/preis, bei Verkauf aus entfällt die Zeile), Klick öffnet den Reiter Bericht. **v5590g**: 1.0.298 hatte den Buster von dp-dokument.js in der App von v5060m auf v4830a1 zurückgesetzt (Datei auf Prod am 26.11. geändert, also Gefahr alter Cache-Stände); neuer Buster an allen drei Stellen. Commits main ba5153893, staging 4a0840812/2b9a48215 + Rückmerge a3e18c12e. Nachweis: Prüfer landing-kopf (27), buster-ebenen, vorschau, landing-zaehlen SAUBER; Prod im Browser: Startseite neue Überschrift, Deal-Check 61 Solide, Zeile 3,99 €; haus-check.html Selbst nutzen aktiv, PLZ leer, Zeile 9,99 €, Haus-Check 68 Solide (Herford). Rest: nur demo-hero-3d weicht ab; haus-check.html hat weiter die Überschrift „Rechnet sich der Deal?“ (auf Staging gleich, Frage an Marcel).
+
+- **1.0.300 · landing-hero-haus-1 (01.12.2026):** Marcel „ja soll er“: haus-check.html trägt die Überschrift der Startseite („Rechnet sich deine Immobilie? / Prüfe es in 30 Sekunden. Als Investor oder selbst genutzt.“). Commits staging 2b1510eff, main f5a04ab5c. Nachweis: landing-kopf SAUBER (27), landing-zaehlen SAUBER, Staging im Browser, Prod per curl. Staging = Prod bis auf demo-hero-3d.
+
+- **1.0.301 · Hero-Absatz und Datenschutz 1.10 (01.12.2026):** Marcel „ok los“. Absatz unter der Überschrift (Startseite und haus-check.html) nach dem Vorschlag vom 30.11.: „Kaufpreis und Miete oder Wohnfläche eintragen. Du siehst sofort, ob sich der Kauf rechnet, als Anlage oder fürs eigene Zuhause. Danach begleitet DealPilot …“. Datenschutz 1.10, neue Ziffer 5 (3b) „Kostenlose Rechner auf der Website“: im Browser bleiben Kaufpreis, Miete, EK, Zins, Tilgung, Einkommen, Straße; an den Server geht nur die Marktabfrage /market-stats/schnellcheck mit PLZ und ggf. Ort, Baujahr, Wohnfläche, Objektart, Wohnungen, Modernisierungspunkten (Code gelesen: dp2-dealcheck.js, eigennutzer-kern.js, Route marketStats.js; Antwort 24 h im Arbeitsspeicher, SCHNELL_TTL), Übergabe in die App per Internetadresse mit PLZ und Ort, ohne Straße; Rechtsgrundlage lit. b. Commits staging f581e2698, main 3bd2e40f1. Nachweis: landing-kopf und landing-zaehlen SAUBER, Staging im Browser, Prod per curl (beide Seiten, Datenschutz auf beiden Domains 1.10, patch 301).
+
+- **1.0.302 · v5600e Einlese-Fenster (01.12.2026):** Marcel (Bild Dateien/Fehler/einlesen.png): rechts abgeschnitten. Ursache gemessen: style.css `select{width:100%}` traf `.oabi-file select`, Feld 518 px, `.nm` 0 px, Status und Ansehen liefen aus dem Fenster. Fix in object-actions.js (eingespritzte Regeln): select width:auto, flex 0 0 auto, max 200 px; .nm flex 1 1 160px, min 120 px; Zeile flex-wrap. Nachweis Staging: vier Zeilen, alle Teile innerhalb 506..1205 px, Dateiname sichtbar. Commits staging da558360d, main d4ad791cb.
+
+- **1.0.303 · v5600f/g (01.12.2026):** Marcel (Bilder Dateien/Fehler/1.png, 2.png). Einlese-Fenster: feste Spalten (Art 170 px, Status 200 px), Bilderzeile „6 Fotos aus dem Exposé“ statt Dateiname (Name als Tooltip), Fensterhöhe calc(100dvh - 140px) statt 90vh (Taskleiste verdeckte den Fuß). Quick-Check: `makler_p` (Käuferprovision aus dem Exposé) fehlte in OBJ2QC, der Quick-Check rechnete immer mit dem Profilsatz; neu verstecktes Feld `qc_makler_import`, `_qcKnkPct` nimmt es vor dem Profil, Rechenweg „Makler (7,14 %, laut Exposé)“. Nachweis Staging: MFH Wolfenbüttel 449.000 €, knk 5;0.91;0.46;7.14;0 bleibt nach Beleihungswechsel, 80 %: EK 150.460 €, CF −44 €, DSCR 0,97, Score 49. Commits staging cc57838ac/6338306e8, main fed44788a. Offen (Marcel entscheidet): Quick-Check „Bewirtschaftung % der NKM“ vergleicht beim MFH ohne WEG die Gesamtbewirtschaftung inkl. umlagefähiger Betriebskosten mit der ETW-Hausgeld-Regel 18 bis 35 % (Wolfenbüttel: 60 % statt 24 % nicht umlagefähig), fließt auch in den Teilscore Effizienz.
+
+- **1.0.304 · v5600h/i Einlesen (01.12.2026):** Gemessen an echten Unterlagen eines MFH (8 Dateien, Staging): (1) Die KI las in der Mieterliste die Spalte €/m² als Fläche (5,28 → 52,8 m², 7,92 → 79,2 m²), Summe 290,8 m² ersetzte 322 m² des Exposés. Neu: Fläche aus der Liste nur, wenn die Einheiten zur eigenen Summenzeile `summe_wfl_m2` passen (±1 %), sonst Hinweis. (2) Energieausweis „Anzahl der Wohnungen 5“ als 8 gelesen, ersetzte das Exposé; neu: abweichende Einheitenzahl aus einer Unterlage ersetzt nichts, Hinweis. (3) `einheiten` fehlte in OBJ2QC, der Quick-Check rechnete Verwaltung für 1 Einheit (Cashflow +79 € statt −14 €). Commits staging 674be10b5/dec9956c2, main f35b8f005. Offen: Dokumentarten Grundsteuerbescheid, Modernisierungsliste, Wohnflächenberechnung, Grundrisse fehlen („Art unklar“); KI-Risiken teils falsch („Baujahr Wärmeerzeuger unklar“ bei 2015 im Ausweis); Küchenmiete aus Mieterlisten-Anmerkung kommt über „Einheiten erfassen“ ins Objekt, auch wenn in der Übernahme abgewählt; AfA 2,5 % vor 1925 nur Warnung, Vorgabe bleibt 2,0 %; Investment-PDF Kurzfassung hat 13 bis 14 Seiten, Seite 6 fast leer (Fotos).
+
+- **1.0.305 · v5600j (01.12.2026):** Marcel: „da wo wir 2,5 Prozent AfA haben, soll er das auch automatisch setzen“. afa-ui.js `afaAutoFertigstellung()`: Baujahr eingetragen/geändert (input/change am #baujahr, Quick-Check-Übernahme) und vor 1925 → afa_satz 2,0 → 2,5; nie beim Laden (loadData löst keine Ereignisse aus), eigener Satz (data-eigen) bleibt. Gemessen Staging: 1912 → 2.5, 1960 → bleibt 2.0. Küche aus Mieterlisten-Anmerkung bleibt in der Rechnung (Marcel), aber mit Hinweis „Summe der Liste geht ohne Küche auf, beim Makler nachfragen“ (Importhinweis und Herleitung). main 8584519a6, staging 0fe5f8e9d. Offen: Investment-PDF Kurzfassung Abschnitt 9 „Gesamtbewertung“ (KI-Text) widerspricht den Zahlen (EK-Rendite vor Steuern −11,5 % gegen 7,9 % auf Seite 10), Zeile „Modernisierungsgrad (flächengewichtet) 0,0 …, angesetzt 8“ bei Quelle Felder.
+- **v5610dk · Dokumentarten und KI-Risiken (01.12.2026, Fork DK, nur Staging):** Marcel: Grundsteuerbescheid, Modernisierungsliste, Wohnflächenberechnung und Grundrisse eines MFH-Pakets liefen als „Art unklar“, die KI-Risiken waren teils falsch oder banal. Neu in `dokumentSchemas.js` vier Arten (`grundsteuerbescheid`, `modernisierungsliste`, `wohnflaechenberechnung`, `grundriss`) mit Leitbegriffen und Schema. `dokument-import.js`: Grundsteuer / Jahr ins Feld `grundsteuer` (nur aus dem Bescheid) plus Hinweis mit Gebühren (umlagefähig § 2 BetrKV), Wohnflächenberechnung als Prüfwert (Zeile nur im Quick-Check ohne Fläche, sonst Hinweis bestätigt bzw. weicht ab, Summe der Wohnungen gegen Gesamt), Modernisierungsliste nur Hinweis (Zeitraum, Summe, letzte Jahre je Gewerk, keine Punkte), Grundriss nur Hinweis. `object-actions.js` istDokument: DOK_LEIT Grundbesitzabgaben/Grundsteuerbescheid, DOK_KOPF Wohnflächenberechnung/Modernisierungs-/Renovierungs-/Erhaltungsmaßnahmen/Grundriss (nur Kopf, Exposés nennen sie im Text), DOK_NAME grundsteuer|grundbesitz|wohnfl|modernisier|renovier|grundriss. KI-Risiken: `RISIKO_REGELN` an jedes Schema mit "risiken" (wörtliches Zitat Pflicht, nichts über Fehlendes, keine Binsen, § 72 GEG nur bei Wärmeerzeuger älter als 30 Jahre, Schwere nach Kostenfolge); `risikenPruefen()` verwirft im Code ohne auffindbares Zitat, Binsen, Aussagen über Fehlendes und falsche § 72 (gemeldet als `risiken_verworfen`); dieselben Regeln in `dokumenteAuswerten` mit `auswertungRisikenPruefen()` (risiken_text wird neu gesetzt, wenn etwas wegfällt). Prüfer neu `tools/dokumentarten-pruefen.mjs` (49 Punkte, Gegenprobe Binsen/§ 72 abgeschaltet = rot). Grün: ki-deckel, prompt-lecks, beleg-leser, einzelcheck, sonderumlage, unterlagen-steuer, beleg-adresse, buster-ebenen. Schon vorher rot und unverändert: gesamtflow F6c, miete-zusatz (`_qcVglAusMs`), vivi (Datei fehlt im Arbeitsordner). Prod braucht Backend-Rebuild.
+
+- **1.0.306 · v5610dk (01.12.2026, Fork DK):** vier Dokumentarten (Grundsteuerbescheid, Modernisierungsliste, Wohnflächenberechnung, Grundriss), KI-Risiken nur mit Zitat (`risikenPruefen`). Abnahme Staging mit echtem MFH-Paket: alle vier erkannt, Grundsteuer 882,79 € richtig. Rest: Risiko „jährliche Belastung durch Grundsteuer“ ist eine Binse (umlagefähig). Backups 20261201-1621, main 13b1f940f, Backend-Rebuild.
+- **1.0.307 · v5610e (01.12.2026):** openaiService `fmtPct` rät die Einheit (|v| <= 1 = Anteil); k.ekr kommt in Prozent → aus −0,115 % wurde im KI-Text „−11,5 %“. Neu `fmtProz` für EK-Rendite, Miet-/Wertsteigerung, Brutto-/Nettomietrendite. main d91a8c778, Backend-Rebuild. Rest: Pilot-Analyse nennt „fehlende Energieeffizienzklasse“ trotz Klasse C und „keine Leerstandsreserve“ als Schwäche; Satz am Ende der Gesamtbewertung im Investment-PDF bricht ab („(ca.“).
+
+- **v5610f bis v5610i (01.12.2026, nur Staging):** Marcel: „welche Daten gehen an die KI … muss im Objektwissen gespeichert werden … dann neues PDF“. (f) Kernfakten je Dokument `_dokFakten` (Energieausweis ohne Ausweisart/Wohnungszahl, Grundsteuer, Modernisierungsliste, Wohnflächenberechnung, Mieterliste) in `_dok_auswertung.dokumente[].fakten`, `promptTeile().dok_fakten` → ui.js Payload → openaiService Prompt „Fakten aus den Unterlagen“, objektWissen.js `fakten` für Co-Pilot/Bot. Import ersetzt den Risiken-/These-Block des LETZTEN Imports statt zu stapeln (auch wenn keine neuen Risiken kommen, v5610g). `_istText`: 0 ist kein bisheriger Wert (Grundsteuer war nicht vorgehakt). Pilot-Analyse-Prompt: Vollvermietung/reine Wohnnutzung keine Schwäche, erledigte Modernisierungen Stärke, nichts als fehlend nennen, was in Daten/Fakten steht. dokumenteAuswerten: erledigte Maßnahmen kein Risiko. dp-dokumente `kuerzen()` nicht nach Abkürzungen („(ca.“). (i) „Was der Verlauf zeigt“ unter dem Steuer-Diagramm aus cfRows (Erstattungsjahre, Umkehrjahr, Sprung Anschluss, Summe). Gemessen Staging MFH Wolfenbüttel: neue Pilot-Analyse ohne „Effizienzklasse fehlt“/„Leerstandsreserve“. Offen: Prod-Rollout (Backend-Rebuild), PDF mit Steuertext noch nicht nachgelesen; Marktbericht-Vorbefüllung: Wohnfläche „321,84“ kam nicht an, Einheiten 3 statt 5; Marktbericht Stufe 3 für das Objekt mit BRW 260 (BORIS), Standardstufe 3, BGF 756 (151,23 × 5 Ebenen, Annahme), LZS 2,68 % Stufe B laut Server-Log.
+
+- **1.0.308 (01.12.2026):** v5610f–j nach Prod (Objektwissen mit Dokumentfakten für KI/Co-Pilot/Bot, Import ersetzt alten Risikoblock, 0 kein bisheriger Wert, Binsen-Regeln Pilot-Analyse, Kürzen nicht nach Abkürzungen, „Was der Verlauf zeigt“ unter dem Steuer-Diagramm, Hinweis „Kein Verkehrswert“ → Stufe 3 im Reiter Objekt statt alter Marktbericht-Ansicht). Backups 20261201-1705, main 7d477f18f, Backend-Rebuild. Nachweis Staging: Investment-PDF Kurzfassung MFH Wolfenbüttel mit Stufe-3-Bericht (von Marcel erzeugt): Rechenweg Boden-/Ertragswert, Ertragswert 504.600 € bei LZS 2,68 %, Steuertext korrekt (Erstattung bis 2034, Umkehr 2035, Sprung 2037 +3.823 €). Offen: Rechenweg-Zeile nennt LZS „(A, angepasst)“, Tabelle „Stufe B“; Energieklasse im PDF „Kennwert nicht erfasst“ obwohl 79 kWh in den Fakten (kein Objektfeld befüllt); Kurzfassung 15 Seiten, Seite 6 fast leer.
+
+- **MT1–MT3g (01.12.2026, nur Staging):** Mietmodell nach Marcels Mietaufstellung der fünf Orte. **MT1** Näherung: ab Zensus-Baujahresklasse 1980 nie günstiger als eine ältere Klasse derselben Gemeinde (laufendes Maximum, im Rechenweg „angehoben auf die ältere Klasse“). Kirchlengern 70 m²: 2015 6,57 → 6,66 €/m² (= 2000). Genauigkeit Leave-one-Familie-out, Verfahren s: Median 6,46 → 6,33 %, Mittel 8,18 → 8,02 % (a: 6,82 → 6,69), `naeherung-regional.json` neu abgeleitet. **MT2** Modernisierung einheitlich: Näherung nimmt die Kreis-Stufen aus dem MM6-Register (Kreis Herford nur ab 18 Punkten, 17 %; Kirchlengern 1970/70 m² 0/8/14/19 P. vorher 5,87/6,19/6,52/6,69, jetzt 5,87/5,87/5,87/6,87); Mietspiegel setzt ab 18 Punkten sein Modernisierungs-Merkmal selbst (Herford 1970/70 m² 19 P. 6,12 → 7,22, bis Baujahr 1990 laut Mietspiegel), abgewählt bleibt abgewählt, Einordnung zählt es nicht doppelt. **MT3** Knopf „Tabelle“ an der Kachel Vergleichsmiete (Miete heute und Spielraum), an der Zeile Vergleichsmiete der Mietrecht-Karte und in der Mietspiegel-Zeile; Fenster `js/miete-tabelle.js`, Route `/marktbericht/mietspiegel/raster` (mb `mietspiegelAntwort()` = Rumpf von `/mietspiegel`, 17 Zeilen × 3 Flächen, 173 ms), Schließen nur ×/Schließen/Esc, 390 px gemessen (354 px Tabelle in 370 px, Ausnahme `data-dptk-nein` in `tabellen-karten.js`). Commits c91809638, fdcdb1e36, a42c21999, 24874be26, c3c018b75, d2a10504e, 08ade367d. Prüfer grün: mietmodell (7 neue Punkte MT1/MT2 mit Gegenproben), mietanker, mietspiegel-werte, mietpotenzial, wertermittlung (Ebene C unverändert), dhh, hauscheck, eigennutzer, buster-ebenen. Prod-Bestand (nur lesend): 0 Objekte mit ≥ 18 Punkten, 0 im Kreis Herford mit 6–17 Punkten (4 Treffer im Raum 32xxx liegen im Kreis Minden-Lübbecke, ohne Register, unverändert), 36 Objekte Baujahr ≥ 1980 als Obergrenze für MT1 (nur in Näherungs-Gemeinden mit Zensus-Umkehr betroffen). Offen: Prod-Rollout; Kachel Vergleichsmiete zeigte am Demo-Objekt Musterweg 7 „–“, die Mietrecht-Karte 8,40 €/m² (vorbestehend, nicht MT).
+
+## Rollout-Journal · 01.12.2026 abends — v5620/v5621 Rohertrag nach Modell, BelWertV-Wortlaut
+- **Was:** Toleranz der Marktüblichkeit aus dem Register (`rohertrag_toleranz_pct`, `rohertrag_pruefebene`), NI 40 und HE 43 Sätze. Beleihungswert-Check auf den Wortlaut der BelWertV nachgezogen (§§ 4, 11, 13), Rohertragszeile im PDF und Profi-Bericht nennt die Ist-Miete nach Modell.
+- **Commit:** main b570a3f13 (commit-tree, 10 Dateien), staging 648117510 · d87c6c91e · 4f1be4c3e · 72dacb0bb · 8c1bcf3a6, Rückmerge 04958d9a6.
+- **Nachweis:** wertermittlung-pruefen RC 0, beleihungswert-pruefen 108 Werte RC 0, buster-ebenen sauber (Arbeitskopie auf dem Prod-Stand), Prod-Container mit v5621, Sicherungen haupt- und mb-20261201-1653.
+- **Rest:** `register-saat --nur=NI` und `--nur=HE` auf Prod (DB-Eingriff, Freigabe Marcel). BelWertV-Restpunkte siehe wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 spätabends — v5622/v5625 Mietprüfung nach Modell für alle Länder, Score aus dem Bericht
+- **Was:** Kern kennt Art (anker/spanne), Ebene, Regeln nur_marktmiete/ist_miete_unterstellt/ohne_zahl/ohne_pruefregel und Bandgrenze (Bochum). 1.401 LZS-Sätze aus allen Ländern mit Beleg. Score übernimmt Marktmiete und Marktfaktor aus dem Stufe-3-Bericht mit Vermerk.
+- **Commit:** main 384f9ca3d (commit-tree, 38 Dateien), staging 7c6ec03d0 · e99bd17cd · e9be5f267 · 782eced4a · ed640836d · 520565bcb · 8d1fd96b7 · b015baa47.
+- **Nachweis:** buster-ebenen sauber, wertermittlung-, saat- (Basislinie) und beleihungswert-pruefen RC 0 auf dem Prod-Stand, register-saat Prod 1.401 Zeilen = Staging, Sicherung mb-20261201-1725-vor-saat-alle. Score am Kundenfall 69 → 67 mit Vermerk.
+- **Rest:** Backend-Score ohne Berichtsübernahme, Liste „nicht geprüft“ in wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 nachts — v5627 M7 Mietmodell Formkorrektur
+- **Was:** Formkorrektur der Mietnäherung (naeherung-form.json, beta 0,5, 48 Klassenpaare, bundesweit), 45 Raster gesperrter Gemeinde-Mietspiegel nur lokal als Kalibrierdaten (Dateien/Mietspiegel-Kalibrierung, .gitignore), Prüfer mietmodell-pruefen K.
+- **Commit:** staging a0c310e2d, main d99e04aa0 (commit-tree, 18 Dateien), Rückmerge c5a2769e8.
+- **Nachweis:** Leave-one-Familie-out dicht 7,38 → 6,85 %, Standard 6,24 → 6,15 %. mietmodell-, dhh-, hauscheck-, mietanker-, mietpotenzial-, mietspiegel-werte-, wertermittlung-, einzelcheck-pruefen RC 0. Route auf Staging und Prod: Rechenweg zeigt „Formkorrektur DealPilot-Mietmodell × …“ (Biberbach 7,79, Hildesheim 7,21, Stuttgart 10,00 €/m²).
+- **Rest:** 40 Speicherverbot-Mietspiegel ungelesen, Ausreißer Zirndorf/Cuxhaven/Bremen weiter in der Kalibrierung (Entscheidung offen).
+
+
+## Rollout-Journal · 01.12.2026 spätabends — v5630 Newsletter-Einwilligung, Vorlage Black Week
+
+- **Was:** Häkchen bei der Registrierung wird gespeichert und mit Wortlaut protokolliert (vorher von zod verworfen), Double-Opt-in über den Bestätigungslink, Newsletter nur an Einwilligung plus bestätigte Adresse, signierter Abmeldelink mit List-Unsubscribe, Schalter in Einstellungen › Account, Werbesperre im Betriebsmodus, Admin-Vorlage Black Week (nicht gesendet), Datenschutz 1.11.
+- **Commit:** staging 1df6f8118, 2758ba88e, cccdf185e · Prod e5e087c11 (nur eigene Dateien, ohne Frontend-Konstanten), Rückmerge 140766258.
+- **Nachweis:** newsletter-einwilligung-pruefen 51/51 mit --live auf Staging, buster-ebenen sauber, Staging im Browser: Häkchen nicht vorausgewählt, Schalter ein/aus mit Server-Stand. Prod: Backup haupt-20261201-1939-vor-v5630 (7,4 MB), Abmelderoute 200 (Vorschau) / 400 (falsche Signatur), Buster v5630/v5630b ausgeliefert.
+- **Rest:** 0 Empfänger auf Prod. Admin-Vorlage nur ohne Admin-Anmeldung geprüft.
+
+## Rollout-Journal · 01.12.2026 nachts — v5627b M7 Runde 2: alle 85 Speicherverbot-Raster und Nürnberg
+- **Was:** 40 weitere Raster (plus Nürnberg) nur lokal gelesen, Basistabellen im Tabellenmodus nachgelesen, regionale und Form-Ableitung neu (beta 0,5, k 0,993).
+- **Nachweis:** dicht 7,32 → 6,81 %, Standard 6,20 → 6,17 % (309 Städte). Prüfer wie v5627 RC 0.
+- **Rest:** M6-Rest (Magdeburg, Zwickau, Brandenburg, Puchheim, Nordhorn, Hildesheim, Passau, Friedrichshafen, Greifswald, Schwäbisch Gmünd) nicht lesbar, Gründe in wissen/2026-12-01.md.
+
+## Rollout-Journal · 01.12.2026 nachts — landing-seo-7 SEO/GEO: KI-Crawler, sechs Ratgeberseiten, Glossar, eine Entität
+- **Was:** robots.txt in drei Gruppen (Suche und KI-Suche erlaubt, Trainings-Crawler gesperrt, Sperren in jeder erlaubenden Gruppe), sieben neue Landing-Seiten mit Titelbild, JSON-LD einheitlich auf #organisation, #software, #website, #marcel-junker, WebPage und BreadcrumbList auf elf Seiten, llms.txt mit Markenbeziehung, KI-Referrer vor Suchmaschinen im Zählskript, tools/sitemap-lastmod.mjs, tools/landing-schema-pruefen.mjs, GEO-Monitoring-Konzept.
+- **Commit:** staging 204bc8776, 30c04a3fa · main (Cherry-Pick, kein Merge staging → main) 5d293542c, 95a915279. Prod per git pull (Landing volume-mounted, kein Rebuild).
+- **Nachweis:** landing-schema-pruefen --basis auf Staging und Prod 248 Punkte sauber, robots/sitemap/llms 200, neue Seiten 200 mit Canonical und lesbarem JSON-LD, landing-zaehlen 107 grün, faq-schema RC 0, buster-ebenen sauber, 390/1440 px ohne Überbreite. Lighthouse mobil Prod: Startseite 75 (LCP 6,2 s), dscr 97, mietrendite 96.
+- **Rest:** LCP Startseite (Rückfrage vor Umbau), eigener GEO-Lauf, externe Schritte Marcel (Bing Webmaster Tools, Search-Console-Adressänderung, Bewertungsportale, Social-Profile für sameAs), Entscheidung Google-Extended (sperrt auch Gemini-Grounding).
+
+## Rollout-Journal · 02.12.2026 — landing-perf-1: Startseite mobil schneller, Google-Extended frei, Staging noindex
+- **Was:** Hero-Poster als WebP und je Breite vorgeladen. Das Handy-Poster kommt per Inline-Skript am Video statt am Seitenende, kein `poster` mehr im HTML. Die Objektfoto-Kachel nutzt hero-400.webp. preconnect zur App-Domain. robots.txt: Google-Extended erlaubt. Server: Caddy-encode für /api/v1/market-rates (Prod und Staging), X-Robots-Tag noindex auf der Staging-Landing (nur Staging-Caddyfile, Sicherung `Caddyfile.pre-landing-perf-1`).
+- **Commit:** staging 67a61737a, 990a126ce · main (Cherry-Pick) eb8b2e115, 083314fdd. Prod per git pull.
+- **Nachweis:** Lighthouse mobil Prod vorher 75/6,2 s und 76/5,9 s, nachher 87/3,9 s, 88/3,8 s, 78/5,4 s, Gewicht 1.461 → 1.366 KiB. curl: dealpilot.immo ohne X-Robots-Tag, staging.dealpilot.immo mit `noindex, nofollow`. market-rates liefert `Content-Encoding: zstd/gzip`. Die robots.txt auf Prod führt Google-Extended in Gruppe 2. Screenshots 390/1440 px gleich wie vorher. buster-ebenen, sitemap-lastmod, landing-schema sauber. Das google-site-verification-Tag ist auf beiden Servern noch da.
+- **Rest:** LCP noch über 2,5 s (13 Stylesheets, videos.json doppelt, Handy-Video), Staging misst wegen umgebung.js schlechter als Prod.
+
+## Rollout-Journal · 02.12.2026 — v5640 landing-dealcheck-zustand-1 (+ Demo landing-haus-hero-1 nur Staging)
+
+- **Was:**
+  - Deal-Check mit optionalem Zustand. Die Stufen kommen aus `DpEigennutzerKern.ZSTUFE`, an `/market-stats/schnellcheck` geht `&mod_punkte`.
+  - Der Haus-Check-Zins rechnet stufenlos (`dpBauzinsRechnen` mit der Formel aus `/market-rates/bauzins`).
+  - Den Faktor 1,14 gibt es nur noch in `lib/mietanker.js`: `vglAus` liefert `oben_wohnung`.
+  - Der schnellcheck-Speicher hängt am Kalibrierstand (mb `/mietspiegel/stand`), Browser-Cache 300 s.
+  - Menü: Haus-Check und Fürs eigene Haus führen auf `/haus-check.html#dealcheck`.
+- **Commit:** staging 0e560618c + 0857df455, main 8f0c4747a + 3c0389f1f. Backend und mb-backend auf Prod neu gebaut, vorher Sicherung `haupt-/mb-20261202-0542.sql.gz`.
+- **Nachweis:** Miete Landing gleich App an 4 Orten mit und ohne Zustand, z. B. Hüllhorst 5,83/6,59, 6,15/6,95 und 6,65/7,51 (ohne, teilweise, kernsaniert). Zins Haus-Check 70 % 4,05, 85 % 4,26. Prüfer grün: eigennutzer 101, hauscheck 60, dhh, buster-ebenen, landing-schema 39/248, Kopf 34.
+- **Rest:** Demo `landing-haus-hero-1` (eigener Selbstnutzer-Kopf auf `haus-check.html`) liegt nur auf Staging (200c5132c, 9c2443ca5) und wartet auf Marcel.
+
+## Rollout-Journal · 02.12.2026 — landing-haus-hero-2 (Haus-Check-Seite), landing-fuss-5/6, landing-checks-ux-1/2
+
+- **Was (Prod):**
+  - haus-check.html mit eigenem Kopf für Selbstnutzer (1/1a) und Hausbild (WebP 1600/600) statt Flugvideo.
+  - Am Handy Haus über der Überschrift, kein zweiter Absatz.
+  - Ohne Investor-Abschnitte: #pricing, #workflow, #einlesen, #fuer-partner und das Band „Ansichten aus DealPilot“.
+  - Fuß mit sichtbaren E-Mail-Adressen als Text plus Knopf „Kopieren“ (landing-kopf.js, Buster landing-kopf-e2-3). Der Absprung „Kontakt“ entfällt.
+  - Grau durch Chrome-Autofill in den Feldern von Deal-Check und Haus-Check behoben (dealcheck-reiter.css landing-checks-ux-1, Schatten innen statt UA-Hintergrund).
+- **Commits:**
+  - main 1425e2c70, 3cef69b67, 9d052aa6f, 67a1c4839, 3f81f1d6c, 14f5f512d, b3cd60b57, 9d4ebfcb4, 3aaa1290f
+  - staging 200c5132c … bc40e3715
+- **Nur Staging (Demo):** landing-checks-ux-2 3cc076649. Weniger Text links neben den Karten, „Ergebnis sofort.“ statt „Dreh die Karte um.“, ohne Kennzahlen-Leiste.
+- **Nachweis:**
+  - Prüfer: buster-ebenen SAUBER, eigennutzer 101/0, hauscheck 60/0, landing-kopf `--pruefen` 34 SAUBER, landing-schema Prod 39/248, sitemap-lastmod 0, gold-audit RC 0.
+  - Kopieren-Knopf am Computer per echtem Klick: „Kopiert“, Breite gleich (80 px).
+  - 390 px: kein Überlauf, keine Konsolenfehler.
+- **Rest:** Demo-Text abnehmen. Beispiel-Einkommen 5.200 € im Haus-Check fließt ungefragt in die Leistbarkeit (siehe Backlog).
+
+
+## Rollout-Journal · 02.12.2026 abends — v5650 App-Runde (Score-Schiene, Miete-i, Stapel „verwalten“; Staging: Cockpit leer, Nutzung)
+- **Was:**
+  - Prod: Deal-Score-Block in der Schiene mit Luft unten, Reiter Miete ohne „i“ (Erklärung beim Klick), „verwalten“ hebt die Einstellungen über das Beleg-Fenster.
+  - Staging zur Abnahme: Leer-Karte im Objekt-Cockpit, Nutzung im Reiter Objekt nur Anzeige + „ändern“, Nutzungs-Fenster im DealPilot-Design.
+- **Commit:** Prod 80306d21f, a3f8adde7 · Staging 31e44ac0f, baa9b0382, f80e3c8c1, 4f517e63b
+- **Nachweis:** buster-ebenen SAUBER, gold-audit RC 0 (Staging und Prod), Prod-Dateien 200 mit v5650/v5650c, Stapel gemessen (Einstellungen z 10011 über oabi-ov 10001), 390 px ohne Überlauf.
+- **Rest:** Punkt 7 echtes Abschneiden nicht reproduziert. Punkte 2 und 4 warten auf Marcels Blick.
+
+## Rollout-Journal · 02.12.2026 nachts · v5660 Start, Ablage-Explorer, Mietenliste (nur Staging)
+
+- **Was:**
+  - Start „Womit willst du starten?“ (`js/startbereich.js`)
+  - Reiter Ablage und Speicherort im Fenster Belege, Unterlagen und Rechnungen (`js/ablage-explorer.js`, Feld `_ablage_ordner`)
+  - Mietenliste 9 × 7 mit Modernisierung in Worten (`miete-tabelle.js`, `marktbericht/backend/src/routes/api.js` RASTER_*)
+- **Commits:** da415b79a, c0ca2cda0, 715a39b01, f1c9ba5f4 (Staging). mb-backend auf Staging neu gebaut.
+- **Nachweis:**
+  - buster-ebenen, objekt-mapper, vorschau und mietmodell sauber, gold-audit RC 0.
+  - Im Browser am Computer und bei 390 px gemessen (Bilder in `Dateien/Fehler/app-runde-2026-12-02/teil2/`).
+- **Rest:**
+  - Abnahme durch Marcel, danach Prod: Cherry-pick, mb-backend neu bauen.
+  - Datenschutz-Absatz zur Ablage entscheiden (`Dateien/Recht/Datenschutz-Ablage-Vorschlag-2026-12-02.md`).
+  - Cloud-Verbindung offen.
+
+
+## Rollout-Journal · 02.12.2026 nachts · v5670/v5670a/v5670b — Score-Springen, Cockpit-Leiste, Prozesskarte, Kontraste
+
+- **Was:** DS2 erst nach geladenem Marktbericht speichern bzw. anzeigen (`DpWertZielbild.bereit()`, `_dpScoreNachBericht`), Kontraste `ki-lage-tag`/`oe-genau-k`, Label mit `.dp-rnd-info` darf umbrechen, Prozesskarte mit Kopf und Fuß (landing-pk-1). Nur Staging: Cockpit-Leerzustand als eine Leiste (v5670a).
+- **Commit:** staging 90d88d196, 9cb45a05f, 8c20b3095 · main 94756708d, a5f05fe43.
+- **Nachweis:** Westerfeldstr. 146 und Zickerickstr. 2 bei Wechseln nach 6, 7,5 und 9 s stabil 67 (vorher 67/69), DB 67. buster-ebenen SAUBER, gold-audit RC 0 (Staging und Prod), vorschau-pruefen SAUBER, score-ketten 216, landing-schema Prod 39/248. Prozesskarte auf Prod mit Kopfleiste und Fuß, 390 px ohne Überlauf.
+- **Rest:** v5670a wartet auf Marcels Blick. `sb-user-plan-pill` (1,99 laut Quercheck) am Computer nicht nachgestellt. Fachfrage Modernisierung in M8-Städten offen (Vorschlag im Bericht).
+
+## Rollout-Journal · 02.12.2026 · v5660 + v5680 auf Prod (Start, Ablage, Mietenliste, Datenschutz 1.12)
+- **Was:** Startbereich „Womit willst du starten?“, Reiter Ablage und Speicherort, Mietenliste 9 × 7 (Marcel „können wir live stellen“). Angezeigte Ordnernamen „Belege und Rechnungen“ und „Kaufvertrag und Objekt“ über `DpAblage.anzeige`, die Schlüssel bleiben. Datenschutzerklärung 1.12 mit Absatz „Dokumentenablage“ und Speicherort der Dateien.
+- **Commit:** main 78ce35c4d, 2f70fe299, 3db2351a6, 6dee661d0, 0fa955451 (Cherry-pick aus staging da415b79a, c0ca2cda0, 715a39b01, f1c9ba5f4, 37f7247f4 über einen eigenen Worktree). Buster-Konflikt `storage.js` gelöst: v5680p (Inhalt main + v5660, ohne das Staging-Cockpit v5670a).
+- **Nachweis:** Sicherung `mb-20261202-0834.sql.gz` (32 MB, Kopf geprüft), danach mb-backend neu gebaut (87 Rasterdateien im Image). Raster Prod: Nürnberg `quelle: naeherung`, Herford freier Mietspiegel, 9 Baujahre × 7 Flächen. App Prod: Start sichtbar, Skripte v5680 bzw. v5660, `DpAblage.anzeige('Kauf & Objekt')` = „Kaufvertrag und Objekt“. Datenschutz Prod Version 1.12 mit `#dokumentenablage`. gold-audit Prod RC 0, buster-ebenen, vorschau-pruefen, mietmodell-pruefen und sitemap-lastmod sauber.
+- **Rest:** Cloud-Anbindung steht im Backlog. Backlog aufgeräumt, 7 alte Abschnitte und 122 erledigte Einträge vor dem 04.11. wörtlich nach `BACKLOG-archiv.md` verschoben.
+
+## Rollout-Journal · 02.12.2026 · Landing: Kartendesign, Vorbelegung per Link, Haus-Check ohne Vorbelegung (Prod) · v5690 Herkunft bei Registrierung (nur Staging)
+- **Was:** Deal-Check und Haus-Check mit Hochglanz/Licht plus Boarding-Freigabe (glanz-1 bis 1e). Vorbelegung per Fragment `#dealcheck&kp=&nkm=&wfl=&bj=&plz=&quelle=` (link-1, 1a), Herkunft `quelle` (Weißliste `junker`) an Registrieren-Links, `#dc=` und Käufe (Stripe `metadata.quelle`). **landing-checks-ux-4:** Haus-Check ohne vorbelegtes Netto, Eigenkapital und Grundstück (Platzhalter „z. B.“). Ist das Eigenkapital leer, gilt eine sichtbare Annahme (Darlehen 80 % wie im Deal-Check), nie als „deine Angabe“. Der Kauf verlangt ein eigenes Eigenkapital (auch 0). Datenschutz 1.13, Absatz „Herkunft des Aufrufs“ in (3a).
+- **Commit:** main 8f5ce64f5, d638ffe20, 0ccd6dcb6, c235662ce, 92778599a, f665bcbca, 307d95aa5, 80004a5bb (Cherry-pick aus staging b7a8939e2, 34619e43b, fb46394a1, 672c46c34, 1e704bd49, e851a9630, 92a2ab6a7, 317947b56 über einen eigenen Worktree). Konflikt `demo-hero-3d-screen.html` (nur staging) beim Cherry-pick entfernt. Staging zusätzlich 642ac98ab (v5690, nur Staging).
+- **Nachweis:** Sicherung `haupt-20261202-0912.sql.gz` (7,4 MB, Kopf geprüft), Backend Prod neu gebaut (healthy, `quelleSauber('junker')` = junker, `'x<y'` = null). Prod gemessen: Haus-Check-Link ergibt Ergebnis, EK und Netto leer, Annahme-Satz sichtbar, keine 5.200, `dp_quelle=junker`, Adresszeile `#dealcheck`. Deal-Check-Link ergibt Ergebnis, 10 Registrieren-Links mit `quelle=junker`. Stempel ohne Überdeckung mit dem Ring bei 390 px, kein Überlauf, keine Konsolenfehler, keine Ideen-Leiste auf Prod. gold-audit Prod RC 0, landing-schema Prod 39/248, buster-ebenen, landing-kopf, eigennutzer 101/0, hauscheck 63/0, einzelcheck GRÜN (Prüfer P liess `quelle` nicht zu, angepasst), sitemap-lastmod 0.
+- **v5690 (nur Staging):** Migration 138 `users.herkunft`, `register-with-verify` nimmt `quelle` (Weißliste). Die App merkt `?quelle=` vor dem Entfernen der Parameter (`auth.js`), die Admin-Nutzerliste zeigt „über junker“. Gemessen mit zwei Testkonten `@herkunft-pruefer.dealpilot.test`: junker gespeichert, `<boese>` = NULL. Die Testkonten sind danach auf is_test_user und inaktiv gesetzt.
+- **Rest:** v5690 auf Prod nach Marcels OK. Dafür braucht die Datenschutzerklärung noch einen Halbsatz, dass die Herkunft auch beim Konto gespeichert wird. CORS für junker-immobilien.io weiter aus.
+
+## Rollout-Journal · 02.12.2026 · v5680p–t + v5690/v5690b PDF-Durchsicht auf Prod · v5690a/c/d Auswahl nur Staging
+
+- **Was (Prod):**
+  - Westerfeld-PDF-Fixes v5680p–t.
+  - Anhänge der Deal-Aktion über `DpDokWeiche.alsBlob` im neuen Design.
+  - LTV mit Basis an der Zahl, im Ankauf der Start-LTV.
+  - Datum der Pilot-Analyse mit Änderungshinweis.
+  - Kein KI-Anschluss-Block im Bestand.
+  - „Zensus“ in KI-Texten wird zu „amtliche Statistik“ (Prompt, Backend-Filter, Anzeige- und PDF-Filter).
+- **Was (Staging, Abnahme Marcel):** Bausteine im PDF in drei Gruppen mit den Voreinstellungen „Für mich“, „Für die Bank“ und „Kurz“.
+- **Commit:**
+  - main 6e1ee05eb, Cherry-pick über einen eigenen Worktree aus staging 0ad007c4a, bcb31853e, 7f6e94394, fc239ddaa, f24dd73dd, 3a0619955 und 322477c67, ohne Konflikt.
+  - Nur Staging: 316494cb9, 3b753a771 und f2d820f24.
+- **Nachweis:**
+  - Sicherung `haupt-20261202-0935-v5690.sql.gz` (7,4 MB, Kopf geprüft), Backend auf Staging und Prod neu gebaut.
+  - Prod gemessen: Buster v5690/v5690b geladen, `DpDokWeiche.alsBlob` vorhanden, `_ohnePortal('Laut Zensus …')` ergibt „Laut amtlicher Statistik …“.
+  - Staging-PDFs unter `Dateien/Berichte/westerfeld-pdf-2026-12-02/nach-fix/`: 0 × Zensus, „Pilot-Analyse vom 25.11.2026“, LTV-Basis an beiden Stellen, Anhänge gehen an `html-pdf`.
+  - Prüfer grün: buster-ebenen, score-ketten (216), vorschau (16/16), prompt-lecks, ki-text-zahlen (60/60), gold-audit RC 0.
+- **Rest:**
+  - Demo-Daten Westerfeld 146: Der Ankauf-Stand trägt Hausnummer 140 und eine fremde Analyse (DEMO-LE1). Wartet auf OK.
+  - `messe-drehbuch.js` nutzt für die Videos noch den alten Bankweg.
+  - v5690 ist doppelt vergeben (landing-link-2). Kein Buster-Konflikt.
+
+## Rollout-Journal · 02.12.2026 · PDF-Auswahl (v5690a/c/d) und Herkunft am Konto (v5690) auf Prod, Datenschutz 1.14
+
+- **Was:** Marcel hat in dieser Sitzung freigegeben („ja mach das alles“). Auf Prod gingen:
+  - die PDF-Auswahl in der Pilot-Analyse (Für mich, Für die Bank, Kurz), ohne Abnahme-Hinweis
+  - die Herkunft der Registrierung (`quelle=junker`) in `users.herkunft`, Migration 138
+  - die Datenschutzerklärung 1.14: Absatz „Herkunft des Aufrufs“, jetzt auch beim Konto, Zweck Auswertung der Partnerkanäle, Löschung mit dem Konto
+- **Commits:**
+  - main: 2bb96d067, 39d4fb02a, 0870a4ab6, 1b3fa8f7c, dae040e03
+  - staging: 7ba3e6383 (Datenschutz)
+  - Buster `css/style.css` auf main: v5690q. Staging bleibt bei v5690c. Der Inhalt ist verschieden, weil das Cockpit v5670a nur auf Staging liegt.
+- **Nachweis:**
+  - Sicherung `/root/backups/haupt-20261202-0954-v5690herkunft.sql.gz` (7,4 MB, 114 Tabellen), vor dem Neubau angesehen.
+  - Spalte `users.herkunft` vorhanden, `schema_migrations` steht auf 138.
+  - Zwei Testkonten `@herkunft-pruefer.dealpilot.test` über `/auth/register-with-verify`: `junker` wird gespeichert, `<boese>` ergibt NULL. Danach `is_test_user=true` und `is_active=false`.
+  - Prod liefert „Für die Bank“ und die Buster pdf.js v5690c bzw. dp-dokumente.js v5690a.
+  - Datenschutz 1.14 auf dealpilot.immo abgerufen.
+  - Prüfer: buster-ebenen SAUBER, vorschau SAUBER, gold-audit Prod RC 0.
+  - Das PDF selbst ist auf Prod NICHT gemessen, weil es dort keine Anmeldung im Browser gab. Auf Staging gemessen (pdfauswahl-1), der Code ist derselbe.
+- **Nebenbefund:** Ein Konto aus `register-with-verify` steht gleich nach dem Anlegen auf `is_active=true`, obwohl der Kopf der Route „is_active=false bis zum Klick“ sagt. Nicht untersucht.
+
+## Rollout-Journal · 02.12.2026 · landing-einbettung-dc-1 auf Prod, landing-clickjack-1 (Staging und Prod)
+
+- **Was:**
+  - Die Deal-Check-Karte zum Einbetten ist auf Prod.
+  - Clickjacking-Schutz für alle übrigen Landing-Seiten.
+  - Freigegeben von Marcel („1 ja 2. ja“).
+- **Commits:** main adcbb38aa, 0f4b4bb6b
+- **Caddy** (nicht im Repo, Sicherung `Caddyfile.pre-landing-clickjack-1`, Inode unverändert):
+  - `/dealcheck-einbettung.html`: frame-ancestors 'self' plus die drei Junker-Origins
+  - alle übrigen Pfade: frame-ancestors 'self' und X-Frame-Options SAMEORIGIN
+- **Nachweis:** curl und Browser auf Prod, Staging ebenso.
+- **Rest:** Den echten Rahmentest von junker-immobilien.io aus macht die Junker-Sitzung.
+
+## Rollout-Journal · 02.12.2026 mittags · v5700 — Potenzial erst mit vollständigen Eingaben
+
+- **Was:** `potenzial.js` `rechnen()` wartet auf das Mietspiegel-Verzeichnis, die Mietspiegel-Werte je Wohnung und `DpWertZielbild.bereit()`, höchstens 8 Runden. Ein Ergebnis zu überholten Eingaben wird nicht mehr in `_dpPotenzial` abgelegt. Buster `potenzial.js` v5700.
+- **Ursache:** Der Auftrag ging 5 s nach dem Öffnen ohne Vergleichsmiete raus. `saveObj` speicherte Zielbild 845.000 statt 880.000 € (Westerfeld 146).
+- **Commit:** staging 9f9a52f27, main 1658a228e (Cherry-pick im eigenen Worktree-Zweig von origin/main).
+- **Nachweis:** zehn Wechsel zwischen drei Demo-Objekten. Jeder Auftrag mit dem richtigen Prüfwert, die DB nur mit Zeitstempeln geändert. Prüfer grün: mietpotenzial 320/320, score-ketten, buster-ebenen, flow-berechnen. Prod liefert `potenzial.js?v=v5700` mit dem neuen Block aus.
+- **Rest:** Ein Prod-Kundenobjekt (MFH acbf9f94) ist Verdachtsfall ohne Mieterhöhungsstufe. Nicht angefasst, es heilt sich beim nächsten Öffnen selbst.
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5740 / v5740a — Restfehler Funktionscheck Teil 1
+
+- **Was:** Küche aus dem Mietvertrag beim Nachreichen in die Zusatzeinnahmen. BMF-Arbeitshilfe Feld 22 mit Stellplatzmiete (Wortlaut „Gesamtrohertrag … incl. Stellplätze“). Hauskacheln „ohne Vergleich“ / „laut Vertrag“ statt „ausgereizt“. Quick Boarding setzt umlagef nicht mehr auf 0. Die BK-Abrechnung des ganzen Hauses bietet die umlagefähigen Kosten an. Der AfA-Erstjahr-State wird zurückgesetzt.
+- **Commit:** Staging `a1fa0b235`, `d5c482e6f`. Prod (Cherry-pick, Frontend) `4683c3d75`, `393110f3c`.
+- **Nachweis:**
+  - Gemessen an einer Kopie des Testobjekts (Staging 2026-1290): Hauskacheln, `_bmfRohertragMonat` 6.615 €, AfA-Faktor 1 ↔ 0,833, eingespielte BK-Abrechnung 45.950 € + Grundsteuer 3.920 €, Mietvertrag WE 2 → Teil Küche 85 €.
+  - Das Objekt ist danach aus der TSV-Sicherung wiederhergestellt (md5 gleich).
+  - Prüfer grün: buster-ebenen, score-ketten, mietpotenzial 320/320, flow-berechnen.
+  - Prod liefert die Dateien mit v5740 aus.
+- **Rest:**
+  - Entscheidungen bei Marcel: 15-%-Grenze an der Pauschale, Kopfkarte gegen Stufe 3.
+  - Altbestand umlagef 0 aus dem Quick Boarding bleibt, bis jemand die Bewirtschaftung anfasst.
+  - 2026-1216 und 2026-1290 auf „Verloren“ setzen.
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5730 + v5750 — Score-Band je Plan und zuklappbar
+
+- **Was:**
+  - v5730: sechs Teilscores des Investor Deal Score in der linken Schiene. Marcel hat abgenommen.
+  - v5750, Plan-Wahl: Im Starter (`deal_score_v2: false`) war das Score-Band LEER. Jetzt steht dort der DealPilot Score aus `DealScore.compute()` mit Cashflow, Rendite (NMR), LTV, Risiko (DSCR) und Potenzial.
+  - v5750, Neuzeichnen: Nach `dp:plan-ready` wird das Band neu gezeichnet.
+  - v5750, Zuklappen: Klick, Enter oder Leertaste auf den Score-Kopf klappt die Bestandteile zu bzw. auf. Dazu `aria-expanded`, Chevron und der Merker `dp_score_zu` in localStorage (eine Ansichtsvorliebe des Geräts, wie `dp_chrome_hell`).
+- **Commit:** Staging `23f522206`, `4999ce93d`. Prod (Cherry-pick, Frontend) `7562fca3f`, `6411f0c14`. Konflikt nur am Buster von calc.js, aufgelöst auf v5750.
+- **Nachweis:**
+  - Je Plan in einer eigenen Lasche simuliert, mit gestubbtem `pricing.hasFeature`, an der Westerfeldstr. 146 auf Staging:
+    - Free: Demo mit fünf Bereichen.
+    - Starter: DealPilot Score 84 mit fünf Bestandteilen.
+    - Investor, Pro und Partner: 6 Teilscores plus Investor-Abzeichen.
+  - Zuklappen bei 855 px Höhe: 313 → 67 px. Der Zustand überlebt das Neuzeichnen. Es ist kein Name abgeschnitten, die Schiene scrollt nicht.
+  - Prod bei 962 px Höhe: 314 → 67 → 314 px, 6 Teilscores. Schreibaufrufe waren in der Lasche gesperrt.
+  - Prüfer grün: buster-ebenen, score-ketten (216), vorschau.
+  - BMF-Übernahme an Musterhof 8 geprüft, Ablauf nach Marcel:
+    - Gewählt „Optimiert“, also 20 % Abschlag auf den Boden.
+    - #geb_ant 82 → 85,36. AfA/Jahr 8.897 €, gleich wie die Tabelle.
+    - Die 15-%-Grenze wurde neu gerechnet: 64.098 → 66.725 €.
+    - In Ordnung, keine Änderung.
+  - Westerfeldstr. 146 und Musterhof 8 aus den TSV-Sicherungen `/root/backups/obj-*-vor-score-plan-20261202.tsv` zurückgesetzt. Abgleich danach: Inhalt gleich, nur `version` und `updated_at` höher.
+- **Rest:** keiner. Die Lasche `?scoreplan=2` auf Staging blieb offen (beforeunload), Schreibaufrufe darin gesperrt.
+
+
+## Rollout-Journal · 02.12.2026 nachmittags · v5770 bis v5770c: Restpunkte Funktionscheck Teil 2
+
+- **Was:**
+  - Summe umlagefähig aus den Positionen des Wirtschaftsplans (`dokument-import.js`).
+  - „Seite verlassen?“ behoben: `saveObj` → `dpMarkClean`, der Dirty-Tracker zählt nur echte Eingaben (`storage.js`).
+  - Küchenzuschlag als Hinweis in der ViVi-Vorschau (`viviMapping.js`).
+  - Co-Pilot mit `steuer_je_jahr` (`routes/ai.js`).
+  - Excel mit Darlehen II, Darlehensart und Bausparvertrag (`storage.js`).
+  - Portfolio-CSV mit Baujahr (`portfolio-export.js`).
+- **Commit:**
+  - Staging: `26ffcd38a`, `ba80d89c0`, `10e30811a`, `15b57b38a`
+  - Prod: Cherry-pick `271dce981` bis `a38610685`, Buster `dc6bb7b7b`. Backend neu gebaut, Sicherung `/root/backups/haupt-20261202-1400-vor-v5770.sql.gz` (7,4 MB, angesehen).
+- **Nachweis:**
+  - Staging im Browser: leere App nicht ungesichert, Eingabe → ungesichert → `saveObj` → gesichert, Neuladen ohne Dialog.
+  - Co-Pilot: drei Fragen richtig beantwortet.
+  - Excel und CSV abgefangen und geprüft.
+  - .dpkt-Import 2026-1292 mit 404 gleichen Feldern, danach verloren.
+  - `nachVivi` mit echten Daten.
+  - Prüfer grün: buster-ebenen, score-ketten, steuerjahr, flow-berechnen, prompt-lecks, ki-deckel, vivi.
+  - Prod: Buster ausgeliefert, Funktionen im Image, Backend healthy.
+- **Rest:**
+  - ViVi-Übertragung des Küchenzuschlags als `other` (braucht den Rückweg).
+  - Ablage-Dateien in der .dpkt (Entscheidung Marcel).
+  - Kein Browserlauf auf Prod.
+
+## Rollout-Journal · 02.12.2026 abends · Sitzungsabschluss (Nachträge)
+- **Einbettung junker-immobilien.io (landing-einbettung-dc-1b bis dc-2a, Staging und Prod):**
+  - Die Höhe kommt aus dem body bzw. dem Ende des Abschnitts, nachgemessen nach jedem Klick und jeder Transition, plus 4 px.
+  - Der Hintergrund ist durchsichtig.
+  - `dp:bereit` wird einmal gesendet.
+  - `dp:fokus` kommt nur von der erlaubten Elternseite und setzt den Fokus ins erste leere Pflichtfeld.
+  - Nachweis: Die Junker-Sitzung hat auf Prod getestet (Fokus PLZ, Score 87, 758 px, keine innere Scrollleiste).
+  - Fehler: 133ff978e trug nur den Buster, ab9960422 holt den Code nach.
+- **v5710 bis v5710f, Funktionscheck Teil 1 (MFH mit 16 Wohnungen, Staging 2026-1217):**
+  - Annuitätendarlehen und Tilgungsaussetzung kommen in getrennte Darlehen.
+  - Das Quick Boarding rechnet mit gewogenem Zins und gewogener Tilgung.
+  - Wohnungen gleicher Lage verschmelzen nicht mehr.
+  - Mietverträge werden über die Wohnfläche zugeordnet.
+  - Nachgereichte Unterlagen ergänzen statt zu ersetzen.
+  - Küche, Inventar und Besitzübergang kommen aus dem Kaufvertrag.
+  - Die AK-Anzeige im BMF-Fenster stimmt.
+  - Prod d6d1b25a4 bis f459b40dc.
+  - Bericht: `Dateien/Fehler/funktionscheck-2026-12-02/TEIL1.md`.
+- **v5760 / v5760a, Funktionscheck Teil 2 (Staging 2026-1291, Kopie mit Kauf 01/2026):**
+  - Zinsbescheinigungen werden gelesen.
+  - „Original aufbewahren“ gilt auch für Belege.
+  - Ein Steuerjahr oder ein Ordner lässt sich als ZIP herunterladen.
+  - Das Eingangsfenster stapelt sich nicht mehr.
+  - Prod 27d6ee985.
+  - Bericht: `TEIL2.md`.
+- **Kanzlei-Konto Schmidt & Partner (Prod, kein Code):**
+  - Login `kanzlei@schmidt-partner.dealpilot.test`, Marcel hat das Passwort gesetzt.
+  - 20 Mandantenplätze und 8 Teamplätze als freier Rahmen.
+  - 5 Berater als Einladung vorgemerkt (über `einladen()` ohne Absender, keine Mail).
+  - Anleitungen liegen in `Dateien/Kanzlei-Schmidt-Partner/`.
+  - Sicherungen `haupt-20261202-1215-kanzlei-sp`, `haupt-20261202-1252-team-sp`.
+- **Entscheidungen Marcel:**
+  - 15-%-Grenze bzw. BMF: Ablauf 80/20 → Arbeitshilfe → optimiert −20 % → Übernehmen, ohne Warnhinweis (Übernahme nachgeprüft, die 15-%-Grenze rechnet neu).
+  - Kopfkarte (Angebotspreise) gegen Ertragswert ist kein Widerspruch.
+  - Der Score-Block ist abgenommen.
+- **Rest bzw. offen bei Marcel:**
+  - Pauschale „nicht umlagefähig“ und Belege desselben Jahres doppelt (Vorschlag: Pauschale entfällt bzw. ist abwählbar).
+  - Umlagefähige Belege ohne Umlage-Einnahme.
+  - Die .dpkt nimmt die Ablage-Dateien nur als Liste mit.
+  - Der Küchenzuschlag geht nicht nach ViVi (nur Hinweis).
+  - Knopf „Einladung senden“ für vorgemerkte Berater fehlt.
+  - Protokoll, wer an einem Kundenstand was geändert hat, fehlt.
+  - Pilot-Analyse-Reiter (Demo `Dateien/Demos/pilotanalyse-strategie-2026-12-02/`) noch nicht angesehen.
+  - Die Geheimhaltungsvereinbarung der Kanzlei ist nicht gefunden, Marcel legt sie ab.
+  - Staging-Objekte 2026-1216, 1290 und 1292 auf „Verloren“ setzen (1292 ist erledigt).
+
+## Rollout-Journal · 03.12.2026 · v5780 — ESt-Tarif je Jahr 2020 bis 2024, Anlage V je Jahr geprüft
+- **Was:**
+  - `tax.js` `TARIFE` um 2020 bis 2024 ergänzt, dazu die Soli-Freigrenzen je Jahr. 2020 mit Milderungszone 20 % (`soliMilderung`).
+  - Vorher nahm `tarifFuer()` für jedes Jahr vor 2025 den Tarif 2025. Projektionszeilen, Steuer-Reiter und Steuer-Mappe rechneten Bestandsjahre 2020 bis 2024 zu niedrig.
+  - Jahreswerte-Register: `est_tarif_32a` fällig 22.12.2026 (2027 noch nicht verkündet), `anlage_v` fällig 31.01.2027 (Vordruck 2026 im Formularcenter noch nicht erschienen, gemessen: est19 bis est25).
+- **Commit:** Staging 5ae7ef0fb (Buster `tax.js?v=v5800a`, zusammen mit v5800), Prod 789bddcee (Buster v5780, nur Frontend).
+- **Nachweis:**
+  - Echter Kern auf Staging und Prod (ausgelieferte Datei): ESt 50 T€ 2020 12.141 / 2023 11.343 / 2024 10.872 €, vorher je 10.691 €.
+  - 2023 von Hand an der Gesetzesformel nachgerechnet.
+  - Stetigkeit über 7 Jahrgänge.
+  - Grün: steuerjahr 43/0, anlage-v 5.280, jahreswerte, flow-berechnen, buster-ebenen.
+  - Stichprobe der Anlage-V-Zeilen 2020 bis 2025 gegen die amtlichen PDFs.
+- **Rest:**
+  - Tarif 2027 nach Verkündung.
+  - Anlage V 2026 abschreiben, sobald erschienen.
+  - V-Sonstige und V-FeWo nur 2025.
+  - Admin-Anzeige der Jahreswerte erst nach Neubau des mb-backend.
+  - `steuer-audit-pruefen` G (Werbungskosten-PDF Betriebskosten) und `jahresabgleich-pruefen` V waren schon vorher rot.
+  - Bericht: `Dateien/Fehler/steuer-jahre-2026-12-03.md`.
+
+## Rollout-Journal · 03.12.2026 · v5800 / v5800a — Pauschale gegen Belege, Umlage, Sicherung mit Ablage, Küche nach ViVi
+- **Was:** vier Entscheidungen aus Funktionscheck Teil 2 umgesetzt (Marcel 03.12.2026). tax.js: Belege ersetzen je Kostenart ihren Teil der Pauschale nk_n_umlf, einnahmen_nk folgt nk_umlf, nk_umlf-Beleg ersetzt die Umlage-Pauschale bis zu ihrer Höhe, Herkunft je Zeile im Formular. beleg-import.js: Grundsteuer/Versicherung nach nk_umlf bei Umlage. storage.js: .dpkt mit Ablage-Dateien (50 MB), Import legt sie ab. viviMapping.js / vivi-felder.js: Küchenzuschlag hin und zurück.
+- **Commit:** Staging 9e2650457, 4ae780322 · Prod 7f2cc1000, 2d502a969 (Cherry-pick auf origin/main, Buster tax.js v5800a wie Staging). Backend auf Staging und Prod neu gebaut, Prod vorher `haupt-20261203-0644-vor-v5800.sql.gz` (7,4 MB, angesehen).
+- **Nachweis:** pauschale-belege-pruefen 18/18 (mit Gegenprobe), sicherung-ablage-pruefen 18/18, vivi-pruefen 395, steuerjahr 43, buster-ebenen sauber; ViVi live auf Staging (Küche 30 € hin und zurück, Testprojekt gelöscht). Prod liefert tax.js?v=v5800a mit dem Block und storage.js?v=v5800, Backend healthy.
+- **Rest:** Browser-Abnahme Steuerformular und .dpkt (Staging-Tabs abgemeldet). Bestandsbuchungen vor v5800 (Grundsteuer/Versicherung in betr_sonst) bleiben. Umlage-Einnahme berücksichtigt Leerstand nicht (wie vorher in calc.js).
+
+## Rollout-Journal · 03.12.2026 · v5790 / v5790a — Testreihe B (fünf MFH Süd/Ost, Stufe 3, eigene Werte)
+- **Was:**
+  - **Eigener Sachwertfaktor beim MFH bzw. bei der ETW:** Er wird weiter verworfen (§ 10 ImmoWertV), aber jetzt im Bericht genannt. Neu sind die Hinweise in `CrossCheckService` und der Text in `WertParameterService`, ohne Semikolon.
+  - **BORIS:** Mit dem Land aus dem AGS steht dessen Dienst vorn. Ein fremder Rechteck-Dienst wird nicht als zuständig genannt (`connectors/boris/registry.js`).
+  - **Liegenschaftszins-Rückfrage:** Die Lagen stehen lesbar da.
+  - **v5790a:** Mietspiegel-Basistabelle je vollem m² (Frankfurt, Bonn), Nachkommaflächen linear interpoliert (`lib/mietspiegel/werte.js` `basisInterpoliert`). Die Prüfbeispiele Frankfurt (S. 10: 15,07) und Bonn tragen den Wert.
+- **Commit:**
+  - Staging: `1e1975bcf`, `d2d871eee`
+  - Prod (Cherry-pick): `c7be858b8`, `c74a3a5fd`
+  - mb-backend auf beiden Servern neu gebaut
+- **Nachweis:**
+  - Gegenprobe auf Staging: Stuttgart kommt ohne fremden Landesdienst aus, Leipzig sagt „über BORIS-D".
+  - Der Sachwertfaktor-Hinweis steht bei den Hinweisen.
+  - Frankfurt B: Anker Bestandsmiete 10,76 statt Angebot 16,61, Ertragswert 2,345 statt 3,14 Mio. €.
+  - Auf Prod liegen die neuen Dateien im Container.
+  - Prüfer grün: wertermittlung, mietspiegel-werte, mietmodell (lokale Raster), mietanker, dhh, miete-reiter, mietpotenzial.
+- **Rest:**
+  - App-Teil braucht Login, die Staging-App war abgemeldet und Token-Erzeugung abgelehnt.
+  - Lage-Feld (`ref.lage` nie gesetzt).
+  - Zensus im KI-Text des Marktberichts.
+  - 13 Berichtsdatensätze `reiheb-*` ohne Nutzer im mb (Staging).
+  - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B.md`.
+
+## Rollout-Journal · 03.12.2026 · v5820: Profi-Bericht mit App-Score, fünf Prüfer bereinigt
+- **Was:**
+  - Der Profi-Bericht zeigt den gespeicherten App-Score statt `p.deal_score` des Marktbericht-Backends. Im Investor-Plan ist das der Investor Deal Score, sonst der DealPilot Score, ohne Wert keine Zeile.
+  - Fünf rote Prüfpunkte (steuer-audit, sanierung, jahresabgleich, gesamtflow, wertvergleich) waren veraltete Quelltextsuchen. Sie prüfen jetzt am echten Kern bzw. per Muster mit Gegenprobe.
+- **Commit:** Staging 5aa4e1688 und 8e3f20cfb, Prod 86a14d5ab und 6241800f5. Nur Frontend und Prüfer, kein Neubau.
+- **Nachweis:**
+  - Am echten `DpProfi._html` mit dem Staging-Payload der Westerfeldstr. 146: alt 84, neu Investor 67 bzw. Starter 84.
+  - Prod liefert `marktbericht-profi.js?v=v5820` mit `appScore` aus.
+  - Neun Prüfer RC=0.
+- **Rest:** Die Abnahme am erzeugten PDF im Browser ist offen, weil die Staging-Tabs abgemeldet waren.
+
+## Rollout-Journal · 03.12.2026 · v5830: Berliner Liegenschaftszins je Gebietsgruppe, Darlehensart aus ViVi zurück
+- **Was:**
+  - Berlin, nur mb-Backend:
+    - Zuordnung Ortsteil → Gebietsgruppe, Altbezirk und Stadtlage aus Tabelle 1 des Gutachterausschusses (`lib/data/be-gebietsgruppen.json`, Jahrgang 2025 = 2026).
+    - Der Ortsteil kommt aus dem ALKIS-Ortsteildienst (`lib/be_ortsteil.js`), die Modelleingaben baut `lib/gebietsgruppe.js`.
+    - Die Zweigwahl löst Sätze mit `geltungsbereich.gebietsgruppe` auf. Ohne Gruppe gibt es eine Rückfrage statt des gesperrten Altsatzes.
+  - ViVi, Backend:
+    - `ausVivi` liest die Darlehensart zurück, wo sie eindeutig ist (Tilgungsersatz, „(KfW)“ im Namen, D I ohne Tilgungsersatz).
+    - `nachVivi` schreibt „(KfW)“ in den Namen.
+    - Stellplätze auf Hausebene bleiben ein Hinweis (F19).
+- **Commit:** Staging f2a69ff92, Prod c6eac27b4. backend und mb-backend sind auf beiden Servern neu gebaut.
+- **Sicherung vorher:** Staging `mb-`/`haupt-20261203-0718-vor-v5830.sql.gz` (49/66 MB), Prod `mb-`/`haupt-20261203-0723-vor-v5830.sql.gz` (32/7,4 MB).
+- **Nachweis:**
+  - Echter WertParameterService auf Staging und Prod: Sonnenallee City, Rudow Südost, Marzahn Ost und Charlottenburg City mit Stufe A, 3,2 bis 3,6 % (vorher Stufe D).
+  - Stufe-3-Lauf am mb-Backend Staging: Herkunft Stufe A, 3,2 %.
+  - ViVi live auf Staging mit dem Demo-Zugang: D II tilgungsaussetzung bzw. kfw kommt zurück, Testprojekte und Testobjekte danach gelöscht.
+  - Prüfer grün: `be-gebietsgruppen-pruefen` (neu, 68 bzw. 71 mit `--live`), `vivi-pruefen` (405), `wertermittlung-pruefen`, `saat-pruefen --basislinie`.
+- **Rest:**
+  - Berliner Haus mit Gewerbe: Der Gewerbeanteil an der Miete fehlt dem Bericht.
+  - Der Bausparvertrag geht nicht nach ViVi.
+  - Register-Dokumentstand 19.10. gegen PDF 30.10.2026, die Tabellen sind gleich.
+
+## Rollout-Journal · 03.12.2026 · v5810 bis v5810b: Testreihe A (Hamburg, Berlin, Köln, Düsseldorf, Hannover)
+- **Was:**
+  - Hamburg: Der Liegenschaftszins nimmt den Stadtteil aus der BRW-Zone statt des Bezirks. Damit Stufe A mit 2,46 %, Ertragswert 1,215 statt 1,025 Mio. €.
+  - Düsseldorf: Ein Grünflächen-BRW (10 €/m²) wird für Gebäude verworfen, mit Hinweis.
+  - Die LZS-Zeile im Reiter Objekt nennt den amtlichen Zins aus dem Bericht.
+  - Der Hinweis nach Stufe 3 ohne Verfahren nennt die fehlende Angabe.
+- **Commit:** Staging `97b283cf2`, `8a5f9df5d`, `1c86d44b5`, Doku `cfc3533e5`. Prod `4ce0b8f0c`, `f0f5353d4`, `f9e8be366`, mb-Backend neu gebaut.
+- **Nachweis:** `Dateien/Fehler/testreihe-2026-12-03/REIHE-A.md`. Alle 5 Profi-Berichte ohne Überstand. Die eigene LZS wirkt (Stufe E). ViVi an Düsseldorf und Hannover vollständig hin und zurück. Gelöscht-Anzeige ok.
+- **Rest:**
+  - Berlin, erledigt in v5830.
+  - Score Profi gegen App, erledigt in v5820.
+  - „Zensus“ nach außen: Entscheidung Marcel.
+  - Der Agent erzeugte für den Browser-Teil einen kurzlebigen Server-Zugang für das Demo-Konto (danach entfernt). Ab sofort verboten, Marcel meldet sich selbst an.
+  - Alle Testobjekte in DealPilot und ViVi sind gelöscht.
+
+## Rollout-Journal · 03.12.2026 · v5850 (messkabine-1): Darstellung und Kundentexte aus der Messkabine
+- **Was:**
+  - Eingangsfenster: „Schließen“ war bei 390 px 80 px außerhalb, die Fußleiste bricht unter 640 px um.
+  - Markenleiste mit Kreuz bleibt in Ablage und Speicherort.
+  - Marktbericht-Pille: einzeilig, bei offenem Handy-Menü weg.
+  - Objekt-Raster: Label mit DS2 oder Pflichtmarke wächst.
+  - Bordkarte 8,5 px.
+  - Kundentexte ohne „–“ und „;“ (Wert & Zielbild, Anlegerprofil, Detailgrad, Zugänge), LTV-Zeile, „(V292-Pipeline)“ raus.
+- **Commit:** Staging 0c32e3e8d, af891141e. Prod 2a0e453fc (Cherry-pick, nur Frontend).
+- **Nachweis:**
+  - In der Messkabine auf Staging nachgemessen: Pille 1 Zeile, Fuß Schließen bei left 43, Markenleiste sichtbar, Pille bei Menü unsichtbar, DS2 im Label, `.sbc-seq` 8,5 px, LTV-Text, kein „;“ und kein „ — “ in Bewertung.
+  - Prod liefert v5850 aus.
+  - Demo-Objekte unverändert (Prüfsummen vor und nach).
+  - `buster-ebenen` sauber.
+- **Rest:** siehe Backlog „Messkabine: Rest“ (ji_e in `bmf-modal-v292.js`, Pille über Inhalt, Score-Block bei niedriger Höhe, Raster einspaltig unter 420 px, DSCR-Spanne im Kern).
+
+## Rollout-Journal · 03.12.2026 · v5860 / v5860a: DealPilot für Claude (MCP-Connector)
+- **Was:** Remote-MCP-Server für claude.ai und die Claude-App. Marcel 03.12.2026: „setz das um, wenn es geht, mit allem, was geht: auch PDF“.
+  - Adresse `https://app.dealpilot.immo/mcp`, Staging `https://app.staging.dealpilot.immo/mcp`. Eingerichtet in claude.ai › Einstellungen › Connectors › „Eigenen Connector hinzufügen“, Zustimmung in der App (`frontend/mcp-verbinden.html`).
+  - OAuth 2.1 wie der Makler-Hub: Discovery (RFC 8414/9728), Dynamic Client Registration, PKCE S256 Pflicht, Zugangs-Token 1 h, Erneuerung 60 Tage rotierend, Widerruf. Jedes Geheimnis nur als SHA-256 (`services/mcpZugang.js`, Migration 139).
+  - JSON-RPC 2.0 über Streamable HTTP ohne Sitzung (`services/mcpRpc.js`, `routes/mcpServer.js`), montiert VOR cors() und dem allgemeinen Limiter, eigenes Limit 120/min je Zugang.
+  - Werkzeuge = die Werkzeuge des Telegram-Bots und der Flow-Schnittstelle (`agentWerkzeuge.js`, keine zweite Rechnung) plus schnellcheck, was_waere_wenn, steuer_je_jahr, ablage_liste, ablage_datei_link, pdf_erstellen, dealpilot_copilot (`services/mcpWerkzeuge.js`). 43 Werkzeuge, kein Löschen.
+  - Kosten nur mit `bestaetigt:true` UND vorheriger Preisansage (30 min, Zustand je Zugang in `mcp_zugaenge.zustand`), Objekt und Stufe aus der Preisansage, Freigaberegeln des Nutzers gelten (`_kostenToken` mit Kanal 'mcp').
+  - PDF serverseitig über den PDF-Dienst, NUR einheitliche Dokumente und Profi-Bericht (nie jsPDF, auch nicht bei „klassisch“), Link 15 Minuten im Speicher.
+  - Objektgrenze des Plans beim Anlegen, Protokoll `mcp_protokoll` ohne Inhalte, Einstellungen › Konto › „Mit Claude verbunden“ (`js/mcp-apps.js`) mit Trennen.
+  - Vorschau-Funktion 'mcp' (Admin und Freigabeliste). Caddy: `@mcp`-Block vor „# API → Backend“ auf beiden Servern (Inode gleich, `Caddyfile.pre-v5860`).
+- **Commit:** Staging `6136882ab` + `f7d02b868`, Prod `b2133efdf` + `161e71e7e`. Backend auf beiden Servern neu gebaut, Migration 139.
+- **Nachweis:** `tools/mcp-pruefen.mjs` 43 Punkte (A, mit Gegenprobe), `--live` 93 Punkte auf Staging über die öffentliche Adresse: OAuth-Fehlerfälle, Code einmal, PKCE, rotierende Erneuerung, Trennen, Vorschau-Sperre 403, fremdes Objekt unsichtbar, Kosten ohne Bestätigung nicht ausgeführt, Schnellcheck Score 84 „Gut“, Was-wäre-wenn speichert nichts, PDF-Link liefert 838 KB in 11 s, Protokoll ohne Inhalte, Testkonten abgeräumt. Zustimmungsseite mit Marcels Staging-Sitzung angesehen (nicht bestätigt): `Dateien/MCP/zustimmung-staging.jpg`. Prod: Discovery und 401 auf app.dealpilot.immo und app.dealpilot.junker-immobilien.io, Zustimmungsseite 200. vorschau, buster-ebenen, ki-deckel, takt-sperre, flow-berechnen grün.
+  - Erster Live-Lauf rot (3): pdf_erstellen „unbekannt“ (finde prüfte AUSGELASSEN vor EIGENE) und Schnellcheck ohne Score (ohne Bewirtschaftung rechnet der Kern keinen Score). Beides in v5860a.
+- **Rest:**
+  - Marcels Prod-Konto (`info@junker-immobilien.io`, Rolle user) steht noch nicht auf der Vorschau-Freigabeliste: Admin › Vorschau. Ohne das scheitert „Verbinden“ auf Prod mit „noch nicht freigeschaltet“.
+  - Den Connector in claude.ai verbindet Marcel selbst (`Dateien/MCP/ANLEITUNG.md`).
+  - Datenschutzerklärung: Entwurf `Dateien/MCP/DATENSCHUTZ-ENTWURF.md`, nicht live.
+  - Kein Test mit dem offiziellen MCP-SDK-Client bzw. Inspector (Paket nicht installiert); geprüft ist das Protokoll Aufruf für Aufruf über HTTP.
+  - Plan für die spätere Freigabe entscheidet Marcel.
+
+## Rollout-Journal · 03.12.2026 · v5840 / v5840a: Testreihe B in der App
+- **Was:**
+  - Das Profi-PDF nimmt den neuesten Stufe-3-Bericht (`marktbericht-profi.js` `berichtFuer` sortiert jetzt).
+  - Bodenrichtwert, Grundstück, MEA, Grundsteuerwert und Inventar erben nicht mehr vom vorigen Objekt (`storage.js` `resetFields`).
+  - Der BORIS-D-Nutzungsschlüssel wird ohne Fehlwarnung angezeigt (`bodenrichtwert.js`).
+- **Commit:** Staging `87481e940`, `0f9e5ea95`. Prod `843345f31`, `217508df3`, nur Frontend.
+- **Nachweis:**
+  - MUC mit Berichten 679 und 680: das PDF zeigte vorher 679, jetzt 680.
+  - FFM laden, dann DRS laden: BRW und Grundstück leer.
+  - Dresden zeigt „✓ … Nutzungsschlüssel 1100“.
+  - Prod liefert die drei Dateien mit v5840 aus. `buster-ebenen` ist sauber.
+  - Bericht: `Dateien/Fehler/testreihe-2026-12-03/REIHE-B-APP.md`.
+- **Rest:**
+  - Stufe-3-Kontingent Demo-Konto 5/5, deshalb Berlin und Dresden in der App offen.
+  - Anlage V mit Belegen im Browser offen.
+  - `.dpkt` nutzt ein natives `confirm`.
+
+## Rollout-Journal · 05.12.2026 · vp-1205: Videos gegen die UI-Änderungen geprüft, vier Drehbuch-Anpassungen
+- **Was:** 49 Videothek- und 6 Messe-Videos gegen `git log` seit Aufnahme abgeglichen, Tabelle `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`. Drehbücher: Ü1 Szene 0 „Der Start“ (Startbereich), `rhStart` fängt das Nutzungs-Fenster ab (v5420e5), Jahresabgleich Szene 5 „Erhöhung vorbereiten“ (mhf-1, Entwurf verworfen), Haus-Check PLZ und „Erweiterte Angaben“ (landing-reiter-2b, dc-kompakt-1). Buster messe-drehbuch vp-1205.
+- **Nachweis:** `node --check` beider Dateien, `buster-ebenen-pruefen` SAUBER, `frontend-konstanten` neu. Selektor-Abgleich: alle 158 Feld-IDs vorhanden, 10 fehlende Klassen/IDs nur als Rückfall.
+- **Rest:** nicht im Browser gelaufen (Chrome belegt). Prüflauf mit Abrufprotokoll und 12 Neuaufnahmen in Phase 2 nach Marcels Freigabe.
+
+## Rollout-Journal · 05.12.2026 · vp2-1205a–d: Prüfläufe Phase 2 Teil A, Drehbücher nachgezogen
+- **Was:** 12 JA-Drehbücher und 11 PRÜFEN-Videos auf Staging im Studio durchgelaufen, ohne Aufnahme. Mindeststandzeit je Zeile (`zeileRest()` in `zeige()`), Ü2-PDF-Seiten nach Kopfzeile, 02 und Webinar Kap. 9 beantworten „Wofür ist das Objekt?“, 19 Fassungen aus dem Fenster, 32 Szene 5 im laufenden Jahr, 33 Ablage nur Demo-Anschriften, Partner 5 an die Objektliste (v3830 F), Aufräumen löscht abgelegte Dateien des Laufs und setzt drei Ansichts-Merker zurück. Tabelle: `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Abschnitt Phase 2 Teil A.
+- **Commit:** 8f6976844 (a), 19b487606 (b), 64838dd38 (c), 8f2d277ac (d), dazu dieser Eintrag.
+- **Nachweis:** Caddy-Protokoll je Lauf: keine Marktpreisindikation, kein Kontingent, KI nur 36 Deal-Check (0,0028 € je Lauf). info@: 305 Objekte md5-gleich vorher/nachher; 28: 15 Dateien angelegt, 0 übrig. `buster-ebenen-pruefen` SAUBER.
+- **Rest:** Aufnahme offen (Bildschirmaufnahme vom Berechtigungsfilter abgelehnt, verstecktes Profil abgemeldet). 35 ViVi: Musterhof 8 nicht mehr verknüpft. Spot Bestand: Ertragswert im Zielbild „–“. Neue Ton-Zeilen nötig für Ü1 Szene 0, Ü2 PDF, 19 Fassungen, 32 Szene 5, 37, 10a (1), 27 (4), P1. Reste früherer Läufe in der Ablage von info@ (Lindenallee-PDFs 26.–30.11., „Ohne Objekt“) nicht angefasst.
+
+## Rollout-Journal · 06.12.2026 · vid-1206 / vid-1206a: Videos Phase 2 Teil B
+
+- **Was:** P1, P5, 36 Deal-Check, 37 Haus-Check neu aufgenommen (CDP-Screencast im eigenen Headless-Chrome; Demo-Partner bzw. Landing ohne Anmeldung). Haus-Check-Drehbuch (`js/messe-landing.js`) Szene 3/5/8 an landing-reiter-2 und dc-kompakt-1 angepasst.
+- **Commit:** 8c6a15441 (vid-1206), 878ea9b72 (vid-1206a), dazu dieser Eintrag.
+- **Nachweis:** Abrufe je Lauf aus dem Caddy-Protokoll und `ki_verbrauch`: 0 KI außer Deal-Check (2 Abrufe, rund 0,003 €). Haus-Check zweiter Lauf 9 Zeilen, jede mit Rahmen. Bericht `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Teil B.
+- **Rest:** 8 Tonzeilen mit Klonstimme offen (`Dateien/Messe/Videos/2026-12-06/vertonung-offen.json`). Alle Videos im Konto info@ nicht aufgenommen: keine Testzugangsdaten in den Projektdateien.
+
+## Rollout-Journal · 06.12.2026 · vid2-1206 / vid2-1206a / vid2-1206b: Videos Teil C (Konto info@), abgebrochen
+
+- **Was:** Spot Bestand Potenzial-Mitschnitt neu nach v6210 (Schlüssel 52.382), Musterhof 8 neu mit ViVi verknüpft, Aufnahme im sichtbaren Chrome per Popup vorbereitet, 32 aufgenommen.
+- **Commit:** 547ca743b (vid2-1206), 74b19e6c6 (vid2-1206a), dd61f3ed6 (vid2-1206b), dazu dieser Eintrag. Nur Staging.
+- **Nachweis:** Probelauf Spot Bestand meldete den fehlenden Schlüssel, `?qgbmit=1` lieferte beide. info@ nach dem Lauf md5-gleich (Kopie 2026-1300 gesichert und gelöscht), Musterhof 8 unverändert.
+- **Rest:** Eine parallele Sitzung überschrieb mitten in der Aufnahme `ji_token` im selben Chrome-Profil (Testkonto), 32 damit unbrauchbar. Alle 13 Videos offen, bis info@ wieder angemeldet ist und keine andere Sitzung im Browser arbeitet. Bericht: `Dateien/Messe/Videos/PRUEFUNG-2026-12-05.md`, Teil C.
+
+## Rollout-Journal · 06.12.2026 · v6330 bis v6330d: Einstellungen › ViVi mit Mehrfachauswahl (Staging und Prod)
+
+- **Was:** Objektliste unter Einstellungen › Konto › ViVi mit festen Spalten (Auswahl, Objekt, Status-Pille, Knöpfe), Aktionsleiste „Alle auswählen“, Aktion (In ViVi anlegen, Mit ViVi abgleichen), „Ausführen (n)“. Bestätigung mit Liste und Vorschau je Objekt, Lauf nacheinander über `anlegenSenden` (derselbe Weg wie die Einzelanlage), 2 s Pause, Fortschritt und Ergebnis je Zeile, Anhalten. Esc im ViVi-Fenster schließt die Einstellungen darunter nicht mehr (v6330b).
+- **Commit:** Staging 6068b78cf, f4e0a2b74, b174a4b59, 2e9e72452, 475ac74e8. Prod (cherry-pick auf origin/main, nicht rollout-prod.ps1) 2aaecb104 bis 3e8b15f1c, Sicherung `/root/backups/haupt-20261206-1709-vor-v6330.sql.gz` (7,5 MB, 124 Tabellen).
+- **Nachweis:** vivi-pruefen 430 grün (neu Teil MF, 24 Punkte: Erfolg, Fehler bei einem von drei, Abbruch, Bremse 429/428), vivi-copilot 47, vivi-belege-fuehrung 69, buster-ebenen und vorschau sauber, gold-audit ohne neues Gold in vivi.js. Staging im eigenen Headless-Chrome mit Testkonto `vivi-mehrfach@…dealpilot.test` und erfundenem Token, alle /vivi-Schreibwege abgefangen: 3 gewählt, 2 angelegt, 1 Fehler mit Grund, Klick daneben und Esc schließen nicht. Prod nur lesend: beide Adressen liefern `vivi.js?v=v6330d`. Bilder `Dateien/Fehler/v6330-vivi-mehrfach/`.
+- **Rest:** Abbruch nur im Prüfer gemessen, nicht im Browser. Einen echten Mehrfachlauf gegen ViVi gab es bewusst nicht (info@ hängt an Marcels echtem ViVi).
+
+## Rollout-Journal · 06.12.2026 · vid3-1206: Videos Teil D (Konto info@)
+
+- **Was:** 13 Videos im Konto info@ aufgenommen (32, 33, 35, 02, 03, 10a, 19, 27, 28, Ü2, Spot Bestand, Spot App-Teil, Ü1 nach v6300), Sprecher-Fassung für 33, 35, 10a, 28. Kein Code geändert.
+- **Commit:** vid3-1206 (Bericht, wissen, dieser Eintrag). Videos nicht in git. Nur Staging.
+- **Nachweis:** /auth/me 200 als info@ vor und nach jedem Lauf. Caddy und ki_verbrauch: 0 KI, 0 Kontingent. 8 Kopien und 29 Dateien der Läufe gelöscht. info@ 54 von 55 Objekten md5-gleich, Westerfeldstr. 146 von einem anderen App-Tab mitgespeichert, `data` aus der Sicherung zurückgeschrieben.
+- **Rest:** 38 Tonzeilen in `Dateien/Messe/Videos/2026-12-06/vertonung-offen-2.json`, danach acht Mischungen (Befehle in `PRUEFUNG-2026-12-05.md`, Teil D). Videothek und YouTube nicht umgestellt.
+
+## Rollout-Journal · 06.12.2026 · mw-spanne-1: Quick-Check rechnet mit der Spanne, die die Karte zeigt
+
+- **Was:** Im Spot „Das Haus hab ich.“ stand „34 % unter Marktwert“ (690.000 € gegen das obere Spannenende 925.000 €), die Karte zeigte Ø 700.000 €. Ursache: `AvmSection._state.span` beginnt immer bei 'mid', Urteil/Zielkaufpreis/Miete lasen `qc_span_config` ('high' von einem früheren Klick). `_oabFeed` stellt die Karte jetzt auf `_spanConfig`, der Wertpuffer nennt das Spannenende („(oberes Ende der Spanne)“, „am oberen Ende der Marktspanne“), das Spot-Drehbuch setzt 'mid'.
+- **Commit:** Staging f65e7d145. Prod per cherry-pick auf origin/main 0aca04704 + 606b0ccdd (Teil 2, weil der erste Commit nur den Prüfer trug), Sicherung `/root/backups/haupt-20261206-1910-vor-mw-spanne-1.sql.gz` (7,5 MB, 124 Tabellen). Backend Staging neu gebaut, Prod nicht (gespiegelte Kerne nur um einen Parameter ergänzt, den das Backend nicht übergibt; baut der nächste Rollout).
+- **Nachweis:** qc-marktwert-spanne-pruefen 12 grün (Gegenprobe alter Stand 6 rot), rechenkerne-spiegeln, score-ketten 442, flow-berechnen, buster-ebenen, mcp-quickcheck 62, qc-objekt-gleich 21, einzelcheck grün (Staging). Headless mit eigenem Profil, `qc_span_config = 'high'`: Karte zeigt jetzt „Oben 925.000 €“ statt Ø, auf Staging und Prod; Prod liefert IFRAME_SRC und Buster mw-spanne-1.
+- **Rest:** Ob der Wertpuffer immer gegen Ø gerechnet werden soll, ist Marcels Entscheidung (wissen 06.12.). mcp-quickcheck auf main hat einen alten roten Punkt (Ladereihenfolge qc-auswertung.js), nicht aus diesem Paket.

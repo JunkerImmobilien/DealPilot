@@ -180,7 +180,7 @@ for (const art of ['ETW', 'EFH']) for (const [stufe, name] of [[3, 'Experte'], [
   const pk = lies('frontend/js/partner-kunden.js');
   ok(/DpDetailgrad\.setzen = function \(n, opt\).*s0\.call\(this, n, opt\)/.test(pk), 'T partner-kunden.js reicht opt (fluechtig) an DpDetailgrad.setzen durch, sonst wird das Einblenden zur Einstellung');
   const idx = lies('frontend/index.html');
-  ok(/js\/jahresabgleich\.js\?v=mh-fuehrung-1/.test(idx) && /js\/mieterhoehungen\.js\?v=mh-fuehrung-1/.test(idx), 'T Buster mh-fuehrung-1 in index.html');
+  ok(/js\/jahresabgleich\.js\?v=(mh-fuehrung-1|v6310)/.test(idx) && /js\/mieterhoehungen\.js\?v=(mh-fuehrung-1|v6310)/.test(idx), 'T Buster mh-fuehrung-1 (seit v6310 v6310) in index.html');
 }
 
 console.log(`mh-fuehrung-pruefen: ${gruen} grün, ${rot} rot`);

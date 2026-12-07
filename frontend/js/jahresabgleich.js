@@ -48,7 +48,7 @@
 (function (global) {
   'use strict';
   if (global.DpJahresabgleich) return;
-  var VERSION = 'v6210';
+  var VERSION = 'v6310a';
   var GOLD = 'var(--wl-c9a84c, #C9A84C)';
   /* v4090 · Marcel 23.11.2026: „ich würde die Reihenfolge ändern in Miete, Wert, Haus und dann Steuern" (die Steuer braucht die Zahlen der drei davor) */
   var SCHRITTE = [['miete', 'Miete'], ['wert', 'Wert'], ['haus', 'Haus'], ['steuer', 'Steuer']];
@@ -161,6 +161,7 @@
        Jahr ist bei der Miete erst erledigt, wenn die Ist-Miete da ist (eingetragen oder aus ViVi) oder der Schritt
        festgeschrieben ist. Bis v4036 galt jedes vergangene Jahr als erledigt, auch nur mit gerechneter Miete. */
     s.miete = lauf ? 'laufend' : ((z.miete_eigen || z.miete_vivi) ? 'ok' : 'offen');
+    if (lauf && z.jahr === heuteJahr()) { try { var mz = mhZusammen(); if (mz && mz.gruen) s.miete = 'ok'; } catch (e) {} }   /* v6310 */
     s.steuer = lauf ? 'laufend' : steuerStand(z.status);
     s.wert = z.mb ? 'ok' : (lauf ? 'laufend' : 'offen');
     s.haus = weg ? hausStand(h, lauf) : (lauf ? 'laufend' : steuerStand(z.status));
@@ -287,7 +288,11 @@
       return { nr: mfh ? String(w.nr || w.i + 1) : '', liste: mfh ? (e.erhoehungen || []) : E.objektListe(), heute: w.ist,
         letzte: mfh ? e.mv_letzte_erhoehung : feld('mv_letzte_erhoehung'), betrag: mfh ? e.mv_letzte_erhoehung_betrag : feld('mv_letzte_erhoehung_betrag'),
         wfl: w.wfl, mv_art: w.mv_art || '', art: w.art || 'wohnen', vgl_qm: (w.soll && w.soll.vgl_qm) || vgO, vgl_art: (w.soll && w.soll.vgl_quelle_art) || (m.vgl && m.vgl.quelle_art) || null,
-        vgl_eigen: mfh ? (e.vgl_qm || '') : '', beginn: mfh ? (e.mv_beginn || '') : feld('mv_beginn') };   /* mh-fuehrung-1 · Mietbeginn für die Sperrfrist des Entwurfs */
+        vgl_eigen: mfh ? (e.vgl_qm || '') : '', beginn: mfh ? (e.mv_beginn || '') : feld('mv_beginn'),   /* mh-fuehrung-1 · Mietbeginn für die Sperrfrist des Entwurfs */
+        /* v6310 · Staffel und Index je Mietquelle, dazu der Schlüssel der Entscheidung „ohne Erhöhung weiter“ */
+        staffel: mfh ? { naechste: e.mv_naechste_anpassung, wert: e.mv_erhoehung_wert, art: e.mv_erhoehung_art, rhythmus: e.mv_rhythmus_jahre, offen: e.mv_stufen_offen }
+          : { naechste: feld('mv_naechste_anpassung'), wert: feld('mv_erhoehung_wert'), art: feld('mv_erhoehung_art'), rhythmus: feld('mv_rhythmus_jahre'), offen: feld('mv_stufen_offen') },
+        index: w.index || null, vkey: mfh ? String(w.nr || w.i + 1) : null };
     });
     return { quellen: q, ctx: { kapp: m.kappung }, mfh: m.art === 'mfh', vgl: m.vgl || null };
   }
@@ -985,6 +990,71 @@
     else t += 'Letzte Erhöhung und Mietbeginn fehlen, die Sperrfrist ist nicht geprüft.';
     return t;
   }
+  /* v6310 · Marcel 06.12.2026: „Es kann ja auch sein, dass man ohne Mieterhöhung weitermachen möchte, dann soll man auch sagen
+     können, dass man ohne Mieterhöhung weitermacht. Dann wird es grün. Geht das auch für Index- und Staffelmieten?“
+     Je Mietquelle der Stand aus dem Kern (DpMietpotenzial.erhoehungStand): § 558 mit der Luft aus entwurfRein, Staffel mit
+     Termin und Betrag aus dem Vertrag, Index mit dem Ergebnis von DpIndexmiete (VPI-Reihe), dazu die Entscheidung
+     „ohne Erhöhung weiter“ (DpErhoehungen.verzichtFuer). Grün, wenn nichts offen ist und mindestens eine Quelle erledigt. */
+  function letzteAnpassung(q, L, h) {
+    var l = (L || []).filter(function (x) { return x.datum <= h && (!x.art || x.art === '558' || x.art === 'index' || x.art === 'staffel'); }).pop();
+    if (l) return l.datum;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(String(q.letzte || ''))) return q.letzte;
+    return /^\d{4}-\d{2}-\d{2}/.test(String(q.beginn || '')) ? String(q.beginn).slice(0, 10) : null;
+  }
+  function mhStaende() {
+    var K = global.DpMietpotenzial, E = global.DpErhoehungen; if (!K || !K.erhoehungStand || !E || !E.sortiert) return null;
+    mpJahr(heuteJahr()); var Q = _mp.q; if (!Q || !Q.quellen || !Q.quellen.length) return null;
+    var h = heuteIsoJ();
+    return Q.quellen.map(function (q) {
+      var en = null; try { en = entwurfRein(q, h, Q.ctx, K, E); } catch (x) { en = null; }
+      var L = E.sortiert(q.liste);
+      var st = K.erhoehungStand({ mv_art: q.mv_art, heute: h, ist: E.mieteMonat({ liste: L, heute: q.heute, letzte: q.letzte, betrag: q.betrag }, h), liste: L,
+        verzicht: E.verzichtFuer ? E.verzichtFuer(q.vkey) : null, letzte: letzteAnpassung(q, L, h), staffel: q.staffel || null, index: q.index || null,
+        s558: en ? { luft: en.luft, auf: en.auf, wirksam_ab: en.wirksam_ab } : null });
+      return { q: q, st: st, en: en };
+    });
+  }
+  function mhZusammen() {
+    var L = mhStaende(); if (!L) return null;
+    var mfh = !!(_mp.q && _mp.q.mfh), wo = function (x) { return mfh && x.q.nr ? 'Wohnung ' + x.q.nr + ': ' : ''; };
+    var mit = function (n, t) { return n > 1 ? ' Dazu ' + (n - 1) + (n === 2 ? ' weitere Wohnung' : ' weitere Wohnungen') + t : ''; };
+    var offen = L.filter(function (x) { return x.st.stand === 'offen'; }), fehlt = L.filter(function (x) { return x.st.stand === 'fehlt'; });
+    var verz = L.filter(function (x) { return x.st.stand === 'verzichtet'; }), erl = L.filter(function (x) { return x.st.erledigt; });
+    var r = { gruen: false, t: '', kn: '', offen: offen, verz: verz, alle: L };
+    if (offen.length) {
+      var x = offen[0], wort = x.st.art === 'staffel' ? 'Staffel eintragen' : x.st.art === 'index' ? 'Indexanpassung vorbereiten' : 'Mieterhöhung vorbereiten';
+      r.t = wo(x) + x.st.text + mit(offen.length, ' mit offener Erhöhung.');
+      r.kn = knopf('mieterhoehung', wort, true) + ' ' + knopf('mh-verzicht', 'Ohne Erhöhung weiter', false)
+        + (x.st.art === '558' && global.DpViviMieterhoehung && global.DpViviMieterhoehung.verfuegbar() ? ' ' + knopf('vivi-mh', 'In ViVi anlegen', false) : '');
+      return r;
+    }
+    if (fehlt.length) { r.t = wo(fehlt[0]) + fehlt[0].st.text; r.kn = knopf('mieterhoehung', 'Angaben ergänzen', false); return r; }
+    if (erl.length) {
+      var y = verz[0] || erl[0]; r.gruen = true;
+      r.t = wo(y) + y.st.text + mit(erl.length, ' erledigt.');
+      r.kn = verz.length ? knopf('mh-verzicht-weg', 'Rückgängig', false) : knopf('miete', 'Erhöhung eintragen', false);
+      return r;
+    }
+    /* nichts offen: der Schritt läuft, die Entscheidung „ohne Erhöhung weiter“ steht trotzdem zur Wahl (Marcel 06.12.2026) */
+    var k = L.filter(function (x) { return x.st.stand === 'kommt'; })[0];
+    r.t = k ? wo(k) + k.st.text : 'Heute ist keine Erhöhung offen. Erhöhungen eintragen, sobald sie gelten.';
+    r.kn = knopf('miete', 'Erhöhung eintragen', false) + ' ' + knopf('mh-verzicht', 'Ohne Erhöhung weiter', false);
+    return r;
+  }
+  /** v6310 · „Ohne Erhöhung weiter“ aus dem Jahresabgleich: für jede offene Quelle bis zum nächsten möglichen Termin, ohne Grund.
+      Zeitraum und Grund lassen sich im Reiter Miete ändern. */
+  function mhVerzichtAlle(weg) {
+    var K = global.DpMietpotenzial, E = global.DpErhoehungen, z = mhZusammen(); if (!K || !E || !E.verzichtSetzen || !z) return 0;
+    var h = heuteIsoJ(), n = 0, bis = null;
+    var ziel = weg ? z.verz : (z.offen.length ? z.offen : z.alle.filter(function (x) { return !x.st.erledigt && x.st.stand !== 'fehlt' && x.st.art !== 'gewerbe'; }));
+    ziel.forEach(function (x) {
+      if (weg) { E.verzichtSetzen(x.q.vkey, null); n++; return; }
+      bis = K.verzichtVorschlag({ mv_art: x.q.mv_art, heute: h, staffel: x.q.staffel || null });
+      E.verzichtSetzen(x.q.vkey, { bis: bis, grund: '' }); n++;
+    });
+    try { if (typeof global.toast === 'function') global.toast(weg ? 'Zurückgenommen, die Mieterhöhung ist wieder offen.' : 'Ohne Erhöhung weiter bis ' + datumText(bis) + '. Zeitraum und Grund änderst du im Reiter Miete.'); } catch (x) {}
+    return n;
+  }
   function heuteIsoJ() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function zuReiter(sec) {
     var d = doc(), t = d && d.querySelector('.tab[data-target-sec="' + sec + '"]');
@@ -1077,9 +1147,18 @@
       if (Q && Q.quellen) q = mfh ? Q.quellen.filter(function (x) { return String(x.nr) === String(en.nr); })[0] : Q.quellen[0];
       var r = entwurfRein(q, heuteIsoJ(), Q && Q.ctx, global.DpMietpotenzial, global.DpErhoehungen);
       if (r) {
-        en.vorbelegt = true; en.rechnung = r;
+        en.vorbelegt = true; en.rechnung = r; en.offen = !!r.luft;
         en.werte = { art: '558', von: r.von, auf: r.auf, datum: r.datum || '', beleg: '' };
         en.info = (mfh ? 'Wohnung ' + esc(en.nr) + '. ' : '') + esc(entwurfText(r));
+      }
+      /* v6310 · Staffel und Index: der Entwurf nimmt Termin und neue Miete aus dem Kern (erhoehungStand), nie § 558 */
+      var K6 = global.DpMietpotenzial, S6 = (mhStaende() || []).filter(function (x) { return mfh ? String(x.q.nr) === String(en.nr) : true; })[0];
+      if (S6 && K6 && K6.verzichtVorschlag) en.verzicht_bis = K6.verzichtVorschlag({ mv_art: S6.q.mv_art, heute: heuteIsoJ(), staffel: S6.q.staffel || null });
+      if (S6 && (S6.st.art === 'staffel' || S6.st.art === 'index')) {
+        var t6 = S6.st.art === 'index' ? (S6.st.wirksam_ab ? S6.st.wirksam_ab + '-01' : '') : (S6.st.termin || '');
+        en.offen = S6.st.stand === 'offen'; en.vorbelegt = en.offen;
+        en.werte = { art: S6.st.art, von: r ? r.von : null, auf: S6.st.auf, datum: en.offen ? t6 : '', beleg: '' };
+        en.info = (mfh ? 'Wohnung ' + esc(en.nr) + '. ' : '') + esc(S6.st.text) + (S6.st.fehlt && S6.st.fehlt.length ? ' Es fehlt: ' + esc(S6.st.fehlt.join(', ')) + ' (Karte Mietvertrag).' : '');
       }
     } catch (x) {}
     return en;
@@ -1166,7 +1245,9 @@
     var J = z.jahr, st = s[k], fest = s.fest && s.fest[k], h = s._haus || {}, r = { st: fest ? 'fest' : st, t: '', kn: '', tip: '' };
     if (fest) { r.t = 'Festgeschrieben am ' + datumText(fest) + '.'; r.tip = 'Zum Ändern erst wieder freigeben.'; return r; }
     if (lauf) {
-      if (k === 'miete') {
+      var mz = null; if (k === 'miete' && J === heuteJahr()) { try { mz = mhZusammen(); } catch (e) { mz = null; } }   /* v6310 */
+      if (mz) { r.st = mz.gruen ? 'ok' : st; r.t = mz.t; r.kn = mz.kn; r.tip = 'Die Ist-Miete ' + J + ' trägst du nach dem Jahresende ein. Jetzt kannst du Erhöhungen vorbereiten, eintragen oder bewusst ohne Erhöhung weitermachen.'; }
+      else if (k === 'miete') {
         var mp = null; try { mp = mpJahr(J); } catch (e) { mp = null; }
         var luft = !!(mp && mp.n && mp.zul > mp.ist + 0.5);
         var kommt = null; try { var hI = heuteIsoJ(); kommt = (global.DpErhoehungen.alle() || []).filter(function (x) { return x.datum > hI && (!x.art || x.art === '558'); })[0] || null; } catch (e) { kommt = null; }
@@ -1338,6 +1419,8 @@
       }
       if (a === 'miete') { zuMiete('erh'); return; }
       if (a === 'mieterhoehung') { zuMiete('mh'); return; }
+      if (a === 'mh-verzicht') { mhVerzichtAlle(false); return; }   /* v6310 */
+      if (a === 'mh-verzicht-weg') { mhVerzichtAlle(true); return; }
       if (a === 'vivi-reiter') { try { global.DpViviReiter.oeffnen(Number(b.getAttribute('data-ja-j')) || null); } catch (x) {} return; }   /* v4042 */
       if (a === 'vivi-mh') { try { global.DpViviMieterhoehung.oeffnen({ quelle: 'pilot-analyse' }); } catch (x) {} return; }   /* v4037 */
       if (a === 'steuer') { zuAnlageV(); return; }   /* v4110 · bis zur Anlage V rollen (nur mit Stufe, sonst nur der Reiter) */
@@ -1374,7 +1457,7 @@
     hgViviRein: hgViviRein, hausMitViviRein: hausMitViviRein, hgPlanVergleichRein: hgPlanVergleichRein,   /* v5920a */ offenListe: offenListe, fertigErgebnis: fertigErgebnis,   /* v4100 */
     standFuer: function (j) { var z = zeileJahr(j), w = mitWeg(); return z ? { z: z, s: stand(z, w, hausLesen()), weg: w } : null; },
     entwurfRein: entwurfRein, entwurfText: entwurfText, mhEntwurfBauen: mhEntwurfBauen,   /* mh-fuehrung-1 */
-    viviVerknuepft: viviVerknuepft, viviAbgleichen: viviAbgleichen, viviHgJahr: viviHgJahr, zuMiete: zuMiete, zuReiter: zuReiter, hervorheben: hervorheben,
+    viviVerknuepft: viviVerknuepft, viviAbgleichen: viviAbgleichen, viviHgJahr: viviHgJahr, zuMiete: zuMiete, zuReiter: zuReiter, hervorheben: hervorheben, mhStaende: mhStaende, mhZusammen: mhZusammen, mhVerzichtAlle: mhVerzichtAlle,   /* v6310 */
     anlageVErlaubt: anlageVErlaubt, zuAnlageV: zuAnlageV, wechselJahr: wechselJahr,   /* v4110 */
     schritt: schritt };   /* v4150 · für den Prüfer */
 })(typeof window !== 'undefined' ? window : globalThis);

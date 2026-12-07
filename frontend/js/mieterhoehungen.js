@@ -39,7 +39,7 @@
 (function (global) {
   'use strict';
   if (global.DpErhoehungen) return;
-  var VERSION = 'mh-fuehrung-1a';
+  var VERSION = 'v6310';
   var ARTEN = [['558', 'Erhöhung auf die Vergleichsmiete (§ 558 BGB)'], ['559', 'Modernisierungsumlage (§ 559 BGB)'], ['staffel', 'Staffelmiete'],
     ['index', 'Indexmiete'], ['neuvermietung', 'Neuvermietung'], ['sonstig', 'sonstige Änderung']];
   var SPERRE_ARTEN = { '558': 1, staffel: 1, index: 1 };
@@ -187,19 +187,28 @@
     var s = d.createElement('style'); s.id = 'dp-erh-stil';
     s.textContent = [
       '.dp-erh{margin:10px 0 4px;padding:8px 10px;border:1px solid rgba(128,128,128,.25);border-radius:8px;font:400 12.5px/1.5 Inter,system-ui,sans-serif}',
-      '.dp-erh-t{font-weight:600;margin-bottom:4px}.dp-erh-t span{font-weight:400;color:#6B645A;font-size:11.5px}',
+      '.dp-erh-t{font-weight:600;margin-bottom:4px}.dp-erh-t span{font-weight:400;color:var(--muted);font-size:11.5px}',
       '.dp-erh-z{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:4px 0;border-top:1px solid rgba(128,128,128,.15)}',
-      '.dp-erh-z small{grid-column:2 / -1;color:#6B645A}',
-      '.dp-erh-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}',
-      '.dp-erh-f label{display:flex;flex-direction:column;font-size:11.5px;gap:2px}',
-      '.dp-erh-f input,.dp-erh-f select{font:inherit;padding:5px 6px;border:1px solid rgba(128,128,128,.4);border-radius:6px;background:transparent;color:inherit;min-width:0}',
+      '.dp-erh-z small{grid-column:2 / -1;color:var(--muted)}',
+      /* v6310 · Marcel 06.12.2026: „Unter Mieterhöhung vorbereiten sind die Eingabefelder und Texte nicht passend formatiert.“ GEMESSEN
+         (Staging, ETW, 1280 px): die Felder hatten kein type und fielen nicht unter input[type=text] der App (style.css Z. 45), dazu
+         eigene Regeln: durchsichtiger Grund, Rand rgba(128,128,128,.4), Innenabstand 5px 6px statt Weiß, var(--border), 0 11px.
+         Das Auswahlfeld Art schnitt bei 167 px ab. Jetzt dieselben Bausteine wie jedes Formular (.f, label, .iw, .pfx, .trl,
+         .hint), hier nur das Raster. */
+      '.dp-erh-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;margin-top:8px}.dp-erh-f>.f{min-width:0}',
+      '.dp-erh-f>.dp-erh-breit{grid-column:span 2}.dp-erh-f>.dp-erh-ganz{grid-column:1 / -1}',
+      '@media (max-width:760px){.dp-erh-f{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+      '@media (max-width:520px){.dp-erh-f{grid-template-columns:minmax(0,1fr)}.dp-erh-f>.dp-erh-breit{grid-column:1 / -1}}',
+      '.dp-erh-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+      '.dp-erh-verz{margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}.dp-erh-verz>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600}',
+      '.dp-erh-verz .dp-erh-f{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}@media (max-width:520px){.dp-erh-verz .dp-erh-f{grid-template-columns:minmax(0,1fr)}}',
       '.dp-erh-x{background:none;border:none;color:#B8625C;cursor:pointer;font:inherit;padding:6px}',
       '.dp-erh-fehler{color:#B8625C;margin-top:4px}',
       '.dp-erh-ok{margin:4px 0 6px;padding:6px 9px;border-left:3px solid #3FA56C;background:rgba(63,165,108,.07);font-size:12px;line-height:1.5}',
       '.dp-erh-ok button{margin-left:6px}',
       '.dp-erh-entwurf{margin:6px 0 8px;padding:9px 11px;border:1px solid var(--wl-c9a84c,#C9A84C);border-radius:8px;background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 6%, transparent)}',
       '.dp-erh-entwurf-t{font-weight:600;margin-bottom:4px}.dp-erh-entwurf ol{margin:6px 0 4px 18px;padding:0}.dp-erh-entwurf li{margin:1px 0}',
-      '.dp-erh-entwurf .dp-erh-vor{margin:2px 0 4px}.dp-erh-entwurf small{display:block;color:#6B645A;margin-top:6px}',
+      '.dp-erh-entwurf .dp-erh-vor{margin:2px 0 4px}.dp-erh-entwurf small{display:block;color:var(--muted);margin-top:6px}',
       '.dp-erh-gepl{background:color-mix(in srgb, var(--wl-c9a84c, #C9A84C) 7%, transparent)}.dp-erh-gepl em{font-style:normal;font-weight:600;color:var(--wl-b8932f,#b8932f)}'
     ].join('\n');
     d.head.appendChild(s);
@@ -231,14 +240,11 @@
     return '<div class="dp-erh-t">Mieterhöhungen <span>Trag jede Erhöhung mit Datum ein. Die jüngste setzt „Letzte Erhöhung“' + (o.wo ? ' ' + esc(o.wo) : '') + '. Daraus rechnet DealPilot die Miete vergangener Jahre in der Mietentwicklung und die Sperrfrist für die nächste Erhöhung.</span></div>'
       + (o.meldung ? '<div class="dp-erh-ok">' + o.meldung + '</div>' : '')
       + (o.vivi != null && global.DpViviMieterhoehung && global.DpViviMieterhoehung.verfuegbar() && (!global.DpViviMieterhoehung.spielraum || global.DpViviMieterhoehung.spielraum(o.vivi)) ? '<button type="button" class="btn btn-outline btn-sm" data-erh-vivi="' + esc(String(o.vivi)) + '" style="margin:2px 0 6px">Mieterhöhung in ViVi anlegen</button>' : '')   /* v4037 */
-      + (zeilen || '<div style="color:#6B645A">Noch keine Erhöhung eingetragen.</div>') + hin + vorb
-      + (o.entwurf ? entwurfHtml(o.entwurf, a, opt) : '<details' + (l.length ? '' : '') + '><summary style="cursor:pointer;margin-top:6px;min-height:28px;display:flex;align-items:center">Erhöhung eintragen</summary><div class="dp-erh-f">'
-      + '<label>Wirksam ab<input type="date" data-erh-feld="datum"></label>'
-      + '<label>Art<select data-erh-feld="art">' + opt + '</select></label>'
-      + '<label>Miete bisher (€ im Monat)<input inputmode="decimal" data-erh-feld="von" placeholder="' + (istZahl(a.miete_zuletzt) ? esc(String(a.miete_zuletzt).replace('.', ',')) : 'z. B. 650') + '"></label>'
-      + '<label>Miete neu (€ im Monat)<input inputmode="decimal" data-erh-feld="auf" placeholder="z. B. 700"></label>'
-      + '<label>Beleg oder Notiz (freiwillig)<input data-erh-feld="beleg" placeholder="z. B. Schreiben vom 12.03."></label>'
-      + '</div><button type="button" class="btn btn-sm" data-erh-neu="1" style="margin-top:6px">Eintragen</button><div class="dp-erh-fehler" data-erh-fehler="1"></div></details>');
+      + (zeilen || '<div style="color:var(--muted)">Noch keine Erhöhung eingetragen.</div>') + hin + vorb
+      + verzichtZeile(o.verzicht)
+      + (o.entwurf ? entwurfHtml(o.entwurf, a, opt, o) : '<details><summary style="cursor:pointer;margin-top:6px;min-height:28px;display:flex;align-items:center">Erhöhung eintragen</summary>'
+      + felderHtml({}, a) + '<div class="dp-erh-knoepfe"><button type="button" class="btn btn-sm" data-erh-neu="1">Eintragen</button></div><div class="dp-erh-fehler" data-erh-fehler="1"></div></details>'
+      + (o.verzichtBar && !o.entwurf ? verzichtHtml(o.verzichtVorschlag) : ''));
   }
   /* mh-fuehrung-1 · Marcel 06.12.2026: „Ich drücke ‚Mieterhöhung vorbereiten‘. Der springt nur in den Tab Miete … Und was muss
      ich dort dann machen? Wo kann ich die Erhöhung eintragen?“ Der Knopf im Jahresabgleich legt einen ENTWURF an (nur hier im
@@ -246,21 +252,75 @@
      mit „Übernehmen“ (derselbe Weg wie „Eintragen“), „Verwerfen“ räumt ihn weg. entwurf = { werte: {datum, art, von, auf, beleg},
      vorbelegt, info (HTML, schon maskiert), mfh } */
   function wertFeld(v) { return v == null || v === '' ? '' : (typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v)); }
-  function entwurfHtml(en, a, opt) {
-    var w = en.werte || {}, sel = function (k) { return ARTEN.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (w.art || '558') ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); };
-    return '<div class="dp-erh-entwurf" data-erh-entwurf="1"><div class="dp-erh-entwurf-t">' + (en.vorbelegt ? 'Mieterhöhung vorbereitet, noch nicht gespeichert' : 'Mieterhöhung eintragen') + '</div>'
-      + (en.info ? '<div class="dp-erh-vor">' + en.info + '</div>' : '')
-      + '<div>So gehst du vor:</div><ol><li>Erhöhungsverlangen an den Mieter (Textform, Begründung z. B. Mietspiegel).</li><li>Zustimmung abwarten.</li><li>Hier mit dem Datum eintragen, ab dem die neue Miete gilt.</li></ol>'
+  /* v6310 · Felder im App-Standard. w = Vorbelegung { datum, art, von, auf, beleg } */
+  function felderHtml(w, a) {
+    w = w || {};
+    var sel = ARTEN.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === (w.art || '558') ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+    var ph = istZahl(a && a.miete_zuletzt) ? esc(String(a.miete_zuletzt).replace('.', ',')) : 'z. B. 650';
+    return '<div class="dp-erh-f">'
+      + '<div class="f dp-erh-breit"><label>Art</label><div class="iw"><select data-erh-feld="art">' + sel + '</select></div></div>'
+      + '<div class="f dp-erh-breit"><label>Wirksam ab</label><div class="iw"><input type="date" data-erh-feld="datum" value="' + esc(w.datum || '') + '"></div></div>'
+      + '<div class="f"><label>Miete bisher je Monat</label><div class="iw"><span class="pfx">€</span><input type="text" inputmode="decimal" class="trl" data-erh-feld="von" value="' + esc(wertFeld(w.von)) + '" placeholder="' + ph + '"></div></div>'
+      + '<div class="f"><label>Miete neu je Monat</label><div class="iw"><span class="pfx">€</span><input type="text" inputmode="decimal" class="trl" data-erh-feld="auf" value="' + esc(wertFeld(w.auf)) + '" placeholder="z. B. 700"></div></div>'
+      + '<div class="f dp-erh-breit"><label>Beleg oder Notiz (freiwillig)</label><div class="iw"><input type="text" data-erh-feld="beleg" value="' + esc(w.beleg || '') + '" placeholder="z. B. Schreiben vom 12.03."></div></div>'
+      + '</div>';
+  }
+  /* v6310 · „Ohne Mieterhöhung weiter“ (Marcel 06.12.2026): bewusst keine Erhöhung bis zu einem Datum, mit Grund. Danach
+     erscheint der Punkt wieder. Gilt je Mietquelle (Objekt oder Wohnung), gespeichert am Objekt in _mh_verzicht. */
+  function verzichtHtml(bis) {
+    return '<details class="dp-erh-verz" data-erh-verz-box="1"><summary>Ohne Mieterhöhung weiter</summary>'
+      + '<div class="hint" style="margin:4px 0 2px;font-style:normal">Du entscheidest dich bewusst gegen eine Erhöhung. Der Schritt gilt damit als erledigt. Zum gewählten Datum erscheint er wieder, rückgängig machen geht jederzeit.</div>'
       + '<div class="dp-erh-f">'
-      + '<label>Wirksam ab<input type="date" data-erh-feld="datum" value="' + esc(w.datum || '') + '"></label>'
-      + '<label>Art<select data-erh-feld="art">' + sel() + '</select></label>'
-      + '<label>Miete bisher (€ im Monat)<input inputmode="decimal" data-erh-feld="von" value="' + esc(wertFeld(w.von)) + '" placeholder="' + (istZahl(a.miete_zuletzt) ? esc(String(a.miete_zuletzt).replace('.', ',')) : 'z. B. 650') + '"></label>'
-      + '<label>Miete neu (€ im Monat)<input inputmode="decimal" data-erh-feld="auf" value="' + esc(wertFeld(w.auf)) + '" placeholder="z. B. 700"></label>'
-      + '<label>Beleg oder Notiz (freiwillig)<input data-erh-feld="beleg" value="' + esc(w.beleg || '') + '" placeholder="z. B. Schreiben vom 12.03."></label>'
-      + '</div><button type="button" class="btn btn-sm" data-erh-neu="1" style="margin-top:6px">Übernehmen</button> '
-      + '<button type="button" class="btn btn-outline btn-sm" data-erh-verwerfen="1" style="margin-top:6px">Verwerfen</button><div class="dp-erh-fehler" data-erh-fehler="1"></div>'
+      + '<div class="f"><label>Ohne Erhöhung bis</label><div class="iw"><input type="date" data-erh-verz="bis" value="' + esc(bis || '') + '"></div></div>'
+      + '<div class="f"><label>Grund (freiwillig)</label><div class="iw"><input type="text" data-erh-verz="grund" maxlength="140" placeholder="z. B. langjähriger Mieter, Miete passt"></div></div>'
+      + '</div><div class="dp-erh-knoepfe"><button type="button" class="btn btn-sm" data-erh-verzicht="1">Ohne Mieterhöhung weiter</button></div>'
+      + '<div class="dp-erh-fehler" data-erh-verz-fehler="1"></div></details>';
+  }
+  function verzichtZeile(v) {
+    if (!v || !istDatum(v.bis) || v.bis <= heuteIso()) return '';
+    return '<div class="dp-erh-ok" data-erh-verz-an="1">Bewusst ohne Mieterhöhung weiter bis ' + datumDe(v.bis) + (v.grund ? ' (' + esc(v.grund) + ')' : '') + ', entschieden am ' + datumDe(v.am) + '. Der Schritt gilt als erledigt.'
+      + ' <button type="button" class="btn btn-outline btn-sm" data-erh-verzicht-weg="1">Rückgängig</button></div>';
+  }
+  var SCHRITTE_ART = {
+    '558': '<li>Erhöhungsverlangen an den Mieter (Textform, Begründung z. B. Mietspiegel).</li><li>Zustimmung abwarten.</li><li>Hier mit dem Datum eintragen, ab dem die neue Miete gilt.</li>',
+    staffel: '<li>Die Staffel gilt laut Vertrag ohne Erklärung (§ 557a BGB).</li><li>Prüfe Termin und neue Miete.</li><li>Hier eintragen. DealPilot rückt den Termin der nächsten Staffel weiter.</li>',
+    index: '<li>Erklärung in Textform an den Mieter, mit der Änderung des Verbraucherpreisindex und der neuen Miete.</li><li>Die neue Miete gilt ab Beginn des übernächsten Monats nach Zugang (§ 557b Abs. 3 BGB).</li><li>Hier mit diesem Datum eintragen.</li>'
+  };
+  function entwurfHtml(en, a, opt, o) {
+    var w = en.werte || {}, art = SCHRITTE_ART[w.art] ? w.art : '558';
+    var titel = en.vorbelegt && en.offen !== false ? (art === 'staffel' ? 'Staffel vorbereitet, noch nicht gespeichert' : art === 'index' ? 'Indexanpassung vorbereitet, noch nicht gespeichert' : 'Mieterhöhung vorbereitet, noch nicht gespeichert')
+      : (en.offen === false ? 'Mieterhöhung prüfen' : 'Mieterhöhung eintragen');
+    return '<div class="dp-erh-entwurf" data-erh-entwurf="1"><div class="dp-erh-entwurf-t">' + titel + '</div>'
+      + (en.info ? '<div class="dp-erh-vor">' + en.info + '</div>' : '')
+      + '<div>So gehst du vor:</div><ol>' + SCHRITTE_ART[art] + '</ol>'
+      + felderHtml(w, a)
+      + '<div class="dp-erh-knoepfe"><button type="button" class="btn btn-sm" data-erh-neu="1">Übernehmen</button>'
+      + '<button type="button" class="btn btn-outline btn-sm" data-erh-verwerfen="1">Verwerfen</button></div><div class="dp-erh-fehler" data-erh-fehler="1"></div>'
       + '<small>' + (en.mfh ? 'Übernehmen trägt die Erhöhung bei dieser Wohnung ein. Gespeichert wird sie mit „Fertig“ und danach „Speichern“ im Fenster Einheiten. ' : 'Übernehmen speichert die Erhöhung im Objekt. ')
-      + 'Ein Hinweis aus deinen Angaben, keine Rechtsberatung.</small></div>';
+      + 'Ein Hinweis aus deinen Angaben, keine Rechtsberatung.</small>'
+      + (o && o.verzichtBar ? verzichtHtml(en.verzicht_bis || (o && o.verzichtVorschlag)) : '') + '</div>';
+  }
+  /* v6310 · _mh_verzicht am Objekt: { '': {am, bis, grund}, '<Wohnungsnr>': {…} }, '' = das Objekt selbst. Rein bis auf D(). */
+  function verzichtKey(nr) { return nr == null ? '' : String(nr); }
+  function verzichtFuer(nr) { var d = D(), m = d && d._mh_verzicht && typeof d._mh_verzicht === 'object' ? d._mh_verzicht : null; var v = m ? m[verzichtKey(nr)] : null; return v && istDatum(v.bis) ? v : null; }
+  function verzichtAktiv(nr, heute) { var v = verzichtFuer(nr); return v && v.bis > (heute || heuteIso()) ? v : null; }
+  function verzichtSetzen(nr, v) {
+    var d = D(); if (!d) return false;
+    var m = d._mh_verzicht && typeof d._mh_verzicht === 'object' ? Object.assign({}, d._mh_verzicht) : {};
+    if (v) m[verzichtKey(nr)] = { am: heuteIso(), bis: v.bis, grund: String(v.grund || '').replace(/\s*[–—;]\s*/g, ', ').trim().slice(0, 140) || null };
+    else delete m[verzichtKey(nr)];
+    if (Object.keys(m).length) d._mh_verzicht = m; else delete d._mh_verzicht;
+    try { global.DpSpeichernFolge(); } catch (e) {}
+    try { global.dispatchEvent(new CustomEvent('dp:erhoehungen', { detail: { verzicht: true } })); } catch (e) {}
+    return true;
+  }
+  /** v6310 · Prüfung der Eingabe „ohne Erhöhung bis“: ein Datum nach heute, höchstens fünf Jahre. Rein. */
+  function verzichtAus(f, heute) {
+    f = f || {}; heute = istDatum(heute) ? heute : heuteIso();
+    if (!istDatum(f.bis)) return { fehler: 'Bitte das Datum eintragen, bis zu dem du ohne Erhöhung weitermachst.' };
+    if (f.bis <= heute) return { fehler: 'Das Datum muss nach heute liegen.' };
+    if (f.bis > minusJahre(heute, -5)) return { fehler: 'Höchstens fünf Jahre im Voraus.' };
+    return { verzicht: { bis: f.bis, grund: String(f.grund || '').trim() } };
   }
   /* Entwurf je Ziel: 'objekt' oder { einheit: nr }. Liegt nur im Speicher dieser Seite, ein Objektwechsel räumt ihn weg. */
   var _entwurf = null;
@@ -289,11 +349,13 @@
     stil();
     host.classList.add('dp-erh');
     var meldung = '';
-    function zeichne() { host.innerHTML = html(h.liste(), { vorbelegbar: !!(h.vorbelegen && h.vorbelegen(true)), wo: h.wo, meldung: meldung, geplant: h.geplant ? h.geplant() : [], vivi: h.vivi ? h.vivi() : null, entwurf: h.entwurf ? h.entwurf() : null }); meldung = ''; }
+    function zeichne() { host.innerHTML = html(h.liste(), { vorbelegbar: !!(h.vorbelegen && h.vorbelegen(true)), wo: h.wo, meldung: meldung, geplant: h.geplant ? h.geplant() : [], vivi: h.vivi ? h.vivi() : null, entwurf: h.entwurf ? h.entwurf() : null,
+      verzicht: h.verzichtNr !== undefined ? verzichtFuer(h.verzichtNr()) : null, verzichtBar: h.verzichtNr !== undefined && !verzichtAktiv(h.verzichtNr()), verzichtVorschlag: h.verzichtVorschlag ? h.verzichtVorschlag() : minusJahre(heuteIso(), -1) }); meldung = ''; }   /* v6310 */
     function fertig(l, neu) {
       /* v4090 · festgeschriebene Mietjahre bleiben, wie sie sind (jahresbuch.js erhoehungenSchuetzen) */
       try { var JBx = global.DpJahresbuch; if (JBx && JBx.erhoehungenSchuetzen) { var rx = JBx.erhoehungenSchuetzen(h.liste(), l); if (rx.abgewiesen) { l = rx.liste; neu = null; } } } catch (x) {}
       h.setzen(l); var a = ableiten(l); if (h.geaendert) h.geaendert(a);
+      if (neu && h.nachEintrag) { try { h.nachEintrag(neu); } catch (x) {} }   /* v6310 · Staffel: nächster Termin */
       if (neu) meldung = rueckmeldung(neu, a, h.heute ? h.heute() : null, h.wohin || null);
       zeichne();
     }
@@ -303,6 +365,16 @@
       if (vv) { ev.preventDefault(); var ve = vv.getAttribute('data-erh-vivi'); try { global.DpViviMieterhoehung.oeffnen({ einheit: ve === 'objekt' ? null : ve, quelle: 'Reiter Miete' }); } catch (x) {} return; }
       var weg = t.closest('[data-erh-weg]'), neu = t.closest('[data-erh-neu]'), vb = t.closest('[data-erh-vorbelegen]');
       if (t.closest('[data-erh-verwerfen]')) { ev.preventDefault(); _entwurf = null; zeichne(); return; }   /* mh-fuehrung-1 */
+      if (t.closest('[data-erh-verzicht]') && h.verzichtNr !== undefined) {   /* v6310 */
+        ev.preventDefault();
+        var fv = {}; host.querySelectorAll('[data-erh-verz]').forEach(function (i) { fv[i.getAttribute('data-erh-verz')] = i.value; });
+        var rv = verzichtAus(fv), fvE = host.querySelector('[data-erh-verz-fehler]');
+        if (rv.fehler) { if (fvE) fvE.textContent = rv.fehler; return; }
+        _entwurf = null; verzichtSetzen(h.verzichtNr(), rv.verzicht);
+        meldung = 'Gespeichert: ohne Mieterhöhung weiter bis ' + datumDe(rv.verzicht.bis) + '. Im Jahresabgleich ist der Schritt Miete damit erledigt.';
+        zeichne(); return;
+      }
+      if (t.closest('[data-erh-verzicht-weg]') && h.verzichtNr !== undefined) { ev.preventDefault(); verzichtSetzen(h.verzichtNr(), null); meldung = 'Die Entscheidung ist zurückgenommen. Die Mieterhöhung ist wieder offen.'; zeichne(); return; }
       if (weg) { ev.preventDefault(); var id = weg.getAttribute('data-erh-weg'); fertig(h.liste().filter(function (x) { return x && x.id !== id; })); return; }
       if (vb) { ev.preventDefault(); var e0 = h.vorbelegen(); if (e0) fertig(h.liste().concat([e0])); return; }
       if (neu) {
@@ -351,6 +423,19 @@
     f.value = v == null ? '' : v;
     try { f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
   }
+  /** v6310 · Eine eingetragene Staffel zum vereinbarten Termin rückt den Termin der nächsten Staffel um den Rhythmus weiter und zählt
+      die offenen Staffeln herunter (wie staffelFaelligUebernehmen). Rein: { mv_naechste_anpassung, mv_stufen_offen } oder null. */
+  function staffelWeiter(v, n) {
+    if (!v || String(v.mv_art || '') !== 'staffel' || !n || n.art !== 'staffel') return null;
+    var T = String(v.mv_naechste_anpassung || ''); if (!istDatum(T) || n.datum < T) return null;
+    var rh = Math.max(1, Math.round(zahl(v.mv_rhythmus_jahre) || 1)), offR = zahl(v.mv_stufen_offen), off = istZahl(offR) ? Math.round(offR) : null;
+    while (T <= n.datum && (off == null || off > 0)) { T = (+T.slice(0, 4) + rh) + T.slice(4); if (off != null) off--; }
+    return { mv_naechste_anpassung: off == null || off > 0 ? T : '', mv_stufen_offen: off == null ? null : String(off) };
+  }
+  function vorschlagObjekt() {
+    var K = global.DpMietpotenzial;
+    return K && K.verzichtVorschlag ? K.verzichtVorschlag({ mv_art: (el('mv_art') || {}).value, heute: heuteIso(), staffel: { naechste: (el('mv_naechste_anpassung') || {}).value, rhythmus: (el('mv_rhythmus_jahre') || {}).value } }) : minusJahre(heuteIso(), -1);
+  }
   function objektMount() {
     var karte = el('mv-objekt-karte'); if (!karte) return;
     var host = el('mv-erh-host');
@@ -371,7 +456,7 @@
       var we = alle().filter(function (x) { return x.einheit != null; }).reverse(), alt = objektListe();
       host.innerHTML = '<div class="dp-erh-t">Mieterhöhungen <span>Beim Mehrfamilienhaus trägst du eine Erhöhung bei der Wohnung ein. Dort zählt sie für die Mietentwicklung, die Sperrfrist und die Kappungsgrenze dieser Wohnung. Unten in dieser Karte über „Einheiten bearbeiten“.</span></div>'
         + (we.length ? we.map(function (x) { return '<div class="dp-erh-z"><b>' + datumDe(x.datum) + '</b><span>Wohnung ' + esc(x.nr) + ', ' + esc(artWort(x.art)) + ': auf <b>' + eur(zahl(x.auf)) + '</b></span><span></span></div>'; }).join('')
-          : '<div style="color:#6B645A">In den Wohnungen ist noch keine Erhöhung eingetragen.</div>')
+          : '<div style="color:var(--muted)">In den Wohnungen ist noch keine Erhöhung eingetragen.</div>')
         + (alt.length ? '<div class="cf-hint" style="margin-top:6px">Am Haus stehen noch ' + alt.length + ' ältere Einträge. Sie rechnen nicht mit, weil die Miete aus den Wohnungen kommt. Trag sie bei der Wohnung ein und entferne sie hier. ' + alt.map(function (x) { return datumDe(x.datum) + ' auf ' + eur(zahl(x.auf)) + ' <button type="button" class="dp-erh-x" data-erh-alt-weg="' + esc(x.id) + '" aria-label="Eintrag entfernen">✕</button>'; }).join(' ') + '</div>' : '')
         + '';   /* v3860 · Marcel 19.11.2026: zwei Knoepfe zur selben Stelle. Es bleibt „Einheiten bearbeiten“ unten in der Karte (mietvertrag-objekt.js). */
       host.onclick = function (ev) {
@@ -391,6 +476,10 @@
       geplant: geplantObjekt,   /* v4037 */
       vivi: function () { return 'objekt'; },   /* v4037 */
       entwurf: function () { return entwurfFuer('objekt'); },   /* mh-fuehrung-1 */
+      verzichtNr: function () { return null; },   /* v6310 */
+      verzichtVorschlag: function () { return vorschlagObjekt(); },
+      nachEintrag: function (n) { var st = staffelWeiter({ mv_art: (el('mv_art') || {}).value, mv_naechste_anpassung: (el('mv_naechste_anpassung') || {}).value, mv_rhythmus_jahre: (el('mv_rhythmus_jahre') || {}).value, mv_stufen_offen: (el('mv_stufen_offen') || {}).value }, n);
+        if (st) { setzeFeld('mv_naechste_anpassung', st.mv_naechste_anpassung); if (st.mv_stufen_offen != null) setzeFeld('mv_stufen_offen', st.mv_stufen_offen); } },
       setzen: function (l) { var d = D(); if (d) d._erhoehungen = l; },
       vorbelegen: function (nurPruefen) {
         var e = ausVertrag((el('mv_letzte_erhoehung') || {}).value, (el('mv_letzte_erhoehung_betrag') || {}).value, (el('nkm') || {}).value);
@@ -463,6 +552,9 @@
       vivi: function () { var L = global._dpMfh && global._dpMfh.einheiten; var k = Array.isArray(L) ? L.indexOf(e) : -1; return k >= 0 ? k : null; },   /* v4037 */
       setzen: function (l) { e.erhoehungen = l; },
       entwurf: function () { return entwurfFuer('einheit', e.nr); },   /* mh-fuehrung-1 */
+      verzichtNr: function () { var L = global._dpMfh && global._dpMfh.einheiten; var k = Array.isArray(L) ? L.indexOf(e) : -1; return String(e.nr != null && e.nr !== '' ? e.nr : (k >= 0 ? k + 1 : '1')); },   /* v6310 */
+      verzichtVorschlag: function () { var K = global.DpMietpotenzial; return K && K.verzichtVorschlag ? K.verzichtVorschlag({ mv_art: e.mv_art, heute: heuteIso(), staffel: { naechste: e.mv_naechste_anpassung, rhythmus: e.mv_rhythmus_jahre } }) : minusJahre(heuteIso(), -1); },
+      nachEintrag: function (n) { var st = staffelWeiter(e, n); if (st) { e.mv_naechste_anpassung = st.mv_naechste_anpassung; if (st.mv_stufen_offen != null) e.mv_stufen_offen = st.mv_stufen_offen; } },
       vorbelegen: function (nurPruefen) { var x = ausVertrag(e.mv_letzte_erhoehung, e.mv_letzte_erhoehung_betrag, e.ist); return nurPruefen ? !!x : x; },
       geaendert: function (a) {
         if (a.letzte) e.mv_letzte_erhoehung = a.letzte;
@@ -492,6 +584,7 @@
     ableiten: ableiten, mieteAm: mieteAm, imJahr: imJahr, eintragAus: eintragAus, ausVertrag: ausVertrag, sortiert: sortiert,
     html: html, binden: binden, rueckmeldung: rueckmeldung,   /* v3840 */
     entwurfSetzen: entwurfSetzen, entwurfFuer: entwurfFuer, entwurfHtml: entwurfHtml,   /* mh-fuehrung-1 */
+    felderHtml: felderHtml, verzichtHtml: verzichtHtml, verzichtFuer: verzichtFuer, verzichtAktiv: verzichtAktiv, verzichtSetzen: verzichtSetzen, verzichtAus: verzichtAus, staffelWeiter: staffelWeiter,   /* v6310 */
  objektMount: objektMount, einheitBinden: einheitBinden, kuenftigeLetzteBereinigen: kuenftigeLetzteBereinigen, staffelFaelligUebernehmen: staffelFaelligUebernehmen,   /* v5370f6 */ objektListe: objektListe, alle: alle,
     mieteMonat: mieteMonat, jahresFaktor: jahresFaktor, quellenObjekt: quellenObjekt, istFaktor: istFaktor,   /* v3366 */
     planFaktor: planFaktor, geplant: geplant, geplantObjekt: geplantObjekt, geplantLetztesJahr: geplantLetztesJahr, geplantNiveau: geplantNiveau   /* v4037 */

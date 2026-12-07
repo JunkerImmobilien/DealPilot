@@ -42,6 +42,7 @@
     feedback: 'Feedback geben',
     tour: 'App-Tour',
     videothek: 'Videothek',
+    einstieg: 'Einstiegsvideos',   /* v6260 · holt die Videothek-Empfehlung in den Start zurück (startbereich.js) */
     imAtlas: 'Im Prozess-Atlas:',
     sag: 'Sag zum Beispiel in Claude:',
     beispiel: 'Beispiel',
@@ -297,7 +298,8 @@
         + '<button type="button" class="dpp-chip" data-dpp-flow="support">' + esc(TEXTE.problem) + '</button>'
         + '<button type="button" class="dpp-chip" data-dpp-flow="feedback">' + esc(TEXTE.feedback) + '</button>'
         + '<button type="button" class="dpp-chip"' + zielAttr({ fn: 'helpStartTour' }) + '>' + esc(TEXTE.tour) + '</button>'
-        + '<button type="button" class="dpp-chip"' + zielAttr({ video: '' }) + '>' + esc(TEXTE.videothek) + '</button></div>')
+        + '<button type="button" class="dpp-chip"' + zielAttr({ video: '' }) + '>' + esc(TEXTE.videothek) + '</button>'
+        + (typeof window.dpStartVideothek === 'function' ? '<button type="button" class="dpp-chip"' + zielAttr({ fn: 'dpStartVideothek' }) + '>' + esc(TEXTE.einstieg) + '</button>' : '') + '</div>')
       + '<div class="dpp-inhalt" aria-live="polite"></div>'
       + (opts.onKi ? '<div class="dpp-ki"><span>' + esc(TEXTE.kiSatz) + '</span><button type="button" data-dpp-ki>' + esc(TEXTE.ki) + '</button></div>' : '')
       + '</div>';

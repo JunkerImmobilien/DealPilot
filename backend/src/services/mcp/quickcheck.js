@@ -528,5 +528,5 @@ const RESSOURCE = { uri: UI_URI, name: 'dealpilot-quickcheck', title: 'DealPilot
 let _html = null;
 function uiHtml() { return _html || (_html = fs.readFileSync(UI_DATEI, 'utf8')); }
 
-module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
+module.exports = { WERKZEUG, RESSOURCE, UI_URI, uiHtml, markdown, quickcheck_auswertung, mietspiegelZu, _deps: () => _deps, pflichtPruefen, ipGet, zinsAusMarkt, text, _setzeDeps, PARAMETER,
   karteAusBericht, marktwertAusKarte, ARTEN, vergleichsmiete };

@@ -36,6 +36,12 @@
   'use strict';
   var KEY = 'dp_dealcheck_uebergabe';
   var TTL = 7 * 24 * 3600 * 1000;
+  /* dc-weiter-1 · ohne Rückfrage anlegen nur, wenn die Übergabe aus der Karte kommt: check-weiter-einloesen.js setzt den
+     Merker dp_weiter_auto direkt vor dem Neuladen, NACHDEM der Server den Code eingelöst hat. Ein Link mit #dc=… allein
+     setzt ihn nie. dc-weiter-1b · gemessen 06.12.2026: ein neues Konto lädt die Seite nach der Anmeldung noch einmal
+     (Einrichtung), der Merker nur für diesen Lauf ging dabei verloren und es kam doch das Band. Jetzt steht in der
+     gemerkten Übergabe eine Frist auto_bis (10 Minuten), danach gilt wieder die Rückfrage. */
+  var AUTO_MS = 10 * 60 * 1000;
 
   /* ── 1 · Annehmen (synchron, beim Laden) ────────────────────────────── */
   function grenze(x, lo, hi) { var n = parseFloat(x); return (isFinite(n) && n >= lo && n <= hi) ? n : null; }
@@ -60,9 +66,12 @@
         plz: /^\d{5}$/.test(p.get('plz') || '') ? p.get('plz') : null,
         ort: /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .\-()/]{1,59}$/.test(p.get('ort') || '') ? p.get('ort') : null,
         art: /^(ETW|EFH|ZFH|DHH|RH|MFH)$/.test(p.get('art') || '') ? p.get('art') : null,
+        /* dc-weiter-1 · Haus-Check (Selbst nutzen): ohne Kaltmiete, das Objekt wird selbst genutzt */
+        modus: p.get('modus') === 'selbst' || p.get('modus') === 'vermieten' ? p.get('modus') : null,
         t: Date.now()
       };
-      if (w.kp != null && w.nkm != null) localStorage.setItem(KEY, JSON.stringify(w));
+      if (w.kp != null && (w.nkm != null || w.modus === 'selbst')) localStorage.setItem(KEY, JSON.stringify(w));
+      try { if (sessionStorage.getItem('dp_weiter_auto') === '1') { sessionStorage.removeItem('dp_weiter_auto'); w.auto_bis = Date.now() + AUTO_MS; if (w.kp != null && (w.nkm != null || w.modus === 'selbst')) localStorage.setItem(KEY, JSON.stringify(w)); } } catch (e) {}
       /* Nur das Fragment nehmen, ?register=1 bleibt für register-easter-egg.js stehen */
       history.replaceState(history.state, '', location.pathname + location.search);
     }
@@ -71,7 +80,7 @@
   function lesen() {
     try {
       var w = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!w || !(w.kp > 0) || !(w.nkm > 0)) return null;
+      if (!w || !(w.kp > 0) || !(w.nkm > 0 || w.modus === 'selbst')) return null;   /* dc-weiter-1 · Haus-Check ohne Miete */
       if (!(Date.now() - (w.t || 0) < TTL)) { localStorage.removeItem(KEY); return null; }
       return w;
     } catch (e) { return null; }
@@ -140,9 +149,11 @@
     if (!konto) return;   /* Server kennt die Anmeldung nicht: nichts anbieten, Übergabe bleibt gemerkt */
     if (gezeigt || fensterOffen()) { if (!gezeigt) setTimeout(anbieten, 2500); return; }
     gezeigt = true;
+    /* dc-weiter-1 · aus der Karte („In DealPilot weiter rechnen“, eben registriert oder angemeldet): sofort anlegen */
+    if (w.auto_bis && w.auto_bis > Date.now()) { anlegen(w); return; }
     band('<div style="font:600 11px JetBrains Mono,monospace;letter-spacing:.08em;color:var(--wl-b8932f, #b8932f);text-transform:uppercase">Deal-Check von der Startseite</div>'
       + '<div style="font:600 16px Space Grotesk,Inter,sans-serif;margin:4px 0 6px">Deal-Check übernehmen?</div>'
-      + '<div>Kaufpreis ' + eur(w.kp) + ' · Kaltmiete ' + eur(w.nkm) + ' im Monat' + (w.ze > 0 ? ' · Zusatzeinnahmen ' + eur(w.ze) + ' im Monat' : '') + ' · Eigenkapital ' + eur(ekVon(w))
+      + '<div>Kaufpreis ' + eur(w.kp) + (w.modus === 'selbst' ? ' · selbst genutzt' : ' · Kaltmiete ' + eur(w.nkm) + ' im Monat') + (w.ze > 0 ? ' · Zusatzeinnahmen ' + eur(w.ze) + ' im Monat' : '') + ' · Eigenkapital ' + eur(ekVon(w))
       + ' · Zins ' + dez(zinsVon(w), 2) + ' %' + (w.bind != null ? ' (' + Math.round(w.bind) + ' J)' : '') + ' · Tilgung ' + dez(w.tilg != null ? w.tilg : 1.5, 2) + ' % · Nebenkosten ' + dez(nkVon(w), 0) + ' %</div>'   /* v3932 */
       + '<div style="color:#6b655c;font-size:12.5px;margin-top:6px">Angemeldet als <b>' + String(konto).replace(/[<>&"]/g, '') + '</b> – das Objekt kommt in dieses Konto. DealPilot legt daraus ein neues Objekt als Entwurf an. '
       + 'Adresse, Wohnfläche und Hausgeld trägst du danach selbst ein, erst dann rechnen Lage, Steuer und Wert mit.</div>',
@@ -207,10 +218,17 @@
 
       ['_deal_won_state', '_deal_lost_state', '_deal_won_at_state'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
 
-      setze('kuerzel', 'Deal-Check vom ' + datum());
+      var selbst = w.modus === 'selbst';   /* dc-weiter-1 · Haus-Check: selbst genutzt, keine Miete */
+      setze('kuerzel', (selbst ? 'Haus-Check vom ' : 'Deal-Check vom ') + datum());
       setze('kp', String(Math.round(w.kp)));
-      setze('nkm', String(Math.round(w.nkm)));
+      if (!selbst) setze('nkm', String(Math.round(w.nkm)));
       setze('ze', String(w.ze > 0 ? Math.round(w.ze) : 0));   /* v3890 */
+      if (selbst) {
+        /* dasselbe Feld wie der Umschalter im Reiter Objekt (eigennutzer-app.js DpEigApp.nutzung), ohne dessen Sofort-Speichern */
+        setze('_nutzung', 'eigen');
+        var na = document.getElementById('nutzungsart');
+        if (na) { na.value = 'eigennutzung'; try { na.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+      }
       setze('ek', String(Math.round(ek)));
       /* v3940 · aus dem Einzel-Check: Wohnfläche, Baujahr, PLZ, Ort, Objektart (Straße bleibt leer) */
       if (w.wfl != null) setze('wfl', dez(w.wfl, 0));
@@ -240,6 +258,7 @@
       if (ausz && !ausz.value) { var n0 = new Date(); ausz.value = ('0' + (n0.getMonth() + 1)).slice(-2) + '.' + n0.getFullYear(); }
 
       /* Bewirtschaftung wie auf der Landing: 16 % nicht umlagefähig + 1 % Leerstand */
+      if (!selbst) {   /* dc-weiter-1 · selbst genutzt: keine Miete, keine Bewirtschaftung nach Miete */
       if (typeof window.switchBwkMode === 'function') window.switchBwkMode('percent');
       else window._bwkMode = 'percent';
       window._bwkPctMode = 'nkm';
@@ -249,12 +268,13 @@
       setze('bwk_ul_pct', '0');
       setze('leerstand', mitBwk ? '0' : '1');
       ['san', 'moebl', 'umlagef'].forEach(function (id) { setze(id, '0'); });
+      }
 
-      setze('notizen', 'Aus dem Deal-Check der Startseite übernommen am ' + datum() + new Date().getFullYear()
-        + ': Kaufpreis ' + eur(w.kp) + ', Nettokaltmiete ' + eur(w.nkm) + ' im Monat, Eigenkapital ' + eur(ek)
+      setze('notizen', (selbst ? 'Aus dem Haus-Check der Startseite übernommen am ' : 'Aus dem Deal-Check der Startseite übernommen am ') + datum() + new Date().getFullYear()
+        + ': Kaufpreis ' + eur(w.kp) + (selbst ? ', selbst genutzt' : ', Nettokaltmiete ' + eur(w.nkm) + ' im Monat') + ', Eigenkapital ' + eur(ek)
         + ', Zins ' + dez(zins, 2) + ' %' + (w.bind != null ? ' (' + Math.round(w.bind) + ' Jahre Zinsbindung)' : '') + ', Tilgung ' + dez(tilg, 2) + ' %, Nebenkosten pauschal ' + dez(nkPct, 0) + ' %, '
-        + (mitBwk ? 'nicht umlagefähige Kosten ' + eur(w.bwkj) + ' im Jahr aus dem Wirtschaftsplan. ' : 'nicht umlagefähige Kosten 16 % der Kaltmiete und 1 % Leerstand. ')
-        + (w.wfl != null || w.plz ? 'Aus dem Einzel-Check: ' + [w.wfl != null ? dez(w.wfl, 0) + ' m²' : '', w.bj != null ? 'Baujahr ' + Math.round(w.bj) : '', [w.plz, w.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') + '. Straße und Hausnummer fehlen noch.'
+        + (selbst ? '' : mitBwk ? 'nicht umlagefähige Kosten ' + eur(w.bwkj) + ' im Jahr aus dem Wirtschaftsplan. ' : 'nicht umlagefähige Kosten 16 % der Kaltmiete und 1 % Leerstand. ')
+        + (w.wfl != null || w.plz ? (selbst ? 'Aus dem Haus-Check: ' : w.modus === 'vermieten' ? 'Aus dem Deal-Check: ' : 'Aus dem Einzel-Check: ') + [w.wfl != null ? dez(w.wfl, 0) + ' m²' : '', w.bj != null ? 'Baujahr ' + Math.round(w.bj) : '', [w.plz, w.ort].filter(Boolean).join(' ')].filter(Boolean).join(', ') + '. Straße und Hausnummer fehlen noch.'
           : 'Adresse, Objektart, Wohnfläche und Hausgeld fehlen noch.'));
 
       /* v3313a · calc() ist entprellt (300 ms): nach den Eingabe-Ereignissen oben lief
@@ -270,7 +290,7 @@
         if (ps && typeof ps.then === 'function') await ps;
       }
       if (typeof window.switchTab === 'function') { try { window.switchTab(0); } catch (e) {} }
-      if (typeof window.toast === 'function') window.toast('✓ Deal-Check als neues Objekt angelegt, trag jetzt Adresse und Wohnfläche ein.');
+      if (typeof window.toast === 'function') window.toast(selbst ? '✓ Haus-Check als neues Objekt angelegt, trag jetzt die Adresse ein.' : '✓ Deal-Check als neues Objekt angelegt, trag jetzt Adresse und Wohnfläche ein.');
     } catch (e) {
       try { console.error('[dealcheck-uebernahme]', e); } catch (x) {}
       if (typeof window.toast === 'function') window.toast('Deal-Check konnte nicht angelegt werden, bitte neu laden.');

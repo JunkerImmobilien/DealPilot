@@ -57,6 +57,15 @@ const ALEXA_DATENSCHUTZ = 'Deine gesprochene Frage wandelt Amazon in Text um und
   + 'Karte in deiner Alexa-App. DealPilot protokolliert je Aufruf nur, wer welches Werkzeug wann genutzt hat, ohne Inhalte.';
 const ALEXA_TRENNEN = 'Die Verbindung trennst du jederzeit in DealPilot unter Einstellungen › Konto › „Mit Claude verbunden“ (Eintrag Amazon Alexa) oder in der Alexa-App beim Skill. Alle Zugänge gelten danach sofort nicht mehr.';
 const ALEXA_KONTINGENT = 'Marktberichte und Marktpreisindikationen kosten Kontingent wie in der App. Alexa nennt vorher den Preis und ruft erst nach deinem gesprochenen Ja ab. Jede Frage zählt zum Tageslimit des Co-Piloten.';
+/* chatgpt-1 · Marcel 06.12.2026: derselbe Server auch für ChatGPT (OpenAI). Erkannt an der Rückleitung (mcpZugang.anbieterAusRueckleitung).
+   Texte wie bei Claude, nur Anbieter und Datenschutz anders. „Mit Claude verbunden“ ist der Name des Abschnitts in den Einstellungen und bleibt. */
+const CHATGPT_DATENSCHUTZ = 'Was ChatGPT abfragt, geht an OpenAI und wird dort unter deinem ChatGPT-Konto verarbeitet, nach den Bedingungen und Datenschutzeinstellungen dieses Kontos. '
+  + 'DealPilot protokolliert je Aufruf nur, wer welches Werkzeug wann genutzt hat, ohne Inhalte. ChatGPT sieht nur dein Konto, nie fremde Objekte.';
+function fuerChatGPT(t) {
+  if (t == null) return t;
+  const ABSCHNITT = '„Mit Claude verbunden“';
+  return String(t).split(ABSCHNITT).map((x) => x.replace(/Claude-Konto/g, 'ChatGPT-Konto').replace(/Claude/g, 'ChatGPT')).join(ABSCHNITT);
+}
 const PFLICHT = 'Ich habe die Details und Bestimmungen gelesen und erlaube den Zugriff.';
 /* v5930 · Marcel 03.12.2026: eigenes Häkchen für die Inhalte von Belegen und Unterlagen, Vorgabe aus */
 const DOKUMENTE = 'Claude darf Inhalte meiner Belege und Unterlagen lesen. Personenbezogene Daten werden dabei durch Platzhalter ersetzt.';
@@ -67,7 +76,7 @@ const DOKUMENTE_ERKL = 'Gemeint ist, was DealPilot beim Einlesen gespeichert hat
 router.get('/anfrage/:id', async function (req, res, next) {
   try {
     const a = await zugang.anfrageLesen(req.params.id);
-    if (!a) return res.status(404).json({ error: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude erneut „Verbinden“ wählen.' });
+    if (!a) return res.status(404).json({ error: 'Die Anmeldung ist abgelaufen oder schon erledigt. Bitte in Claude bzw. ChatGPT erneut „Verbinden“ wählen.' });
     let host = ''; try { host = new URL(a.redirect_uri).host; } catch (e) { host = ''; }
     res.set('Cache-Control', 'no-store');
     let k = null;
@@ -75,6 +84,15 @@ router.get('/anfrage/:id', async function (req, res, next) {
     const dp = k ? k.dp : { lesen: false, schreiben: false, pdf: false };
     const h = k ? k.hub : null;
     const alexa = zugang.istAlexa(a.client_id);
+    const chatgpt = !alexa && zugang.anbieterAusRueckleitung(a.redirect_uri) === 'chatgpt';   /* chatgpt-1 */
+    if (chatgpt) {
+      return res.json({ client_name: 'ChatGPT', anbieter: 'ChatGPT', kanal: 'chatgpt', rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
+        darf: darfListe(dp, h).map(fuerChatGPT), kurz: kurzListe(dp, h).map(fuerChatGPT), pflicht: PFLICHT,
+        details: { kontingent: dp.lesen ? fuerChatGPT(KONTINGENT) : null, trennen: fuerChatGPT(TRENNEN), datenschutz: CHATGPT_DATENSCHUTZ, ruecktausch: fuerChatGPT(RUECKTAUSCH) },
+        links: { datenschutz: 'https://dealpilot.immo/datenschutz.html', agb: 'https://dealpilot.immo/agb.html' }, hub: h && h.stand === 'ok' && h.tools.length ? { name: h.produkt.name } : null,
+        schwaerzen: fuerChatGPT(SCHWAERZEN),
+        dokumente: dp.lesen ? { text: fuerChatGPT(DOKUMENTE), erklaerung: fuerChatGPT(DOKUMENTE_ERKL), vorgabe: false } : null, kontakt: 'info@dealpilot.immo', gueltig_bis: a.expires_at });
+    }
     res.json({ client_name: alexa ? 'Amazon Alexa' : a.client_name, anbieter: alexa ? 'Alexa' : 'Claude', kanal: alexa ? 'alexa' : 'claude', rueckleitung: host, konto: { email: req.user.email, name: req.user.name },
       darf: darfListe(dp, h).map((t) => (alexa ? t.replace(/Claude/g, 'Alexa') : t)),
       kurz: kurzListe(dp, h).map((t) => (alexa && /Platzhalter/.test(t) ? 'Änderungen und Abrufe nur nach deinem gesprochenen Ja, nichts löschen' : t)), pflicht: PFLICHT,

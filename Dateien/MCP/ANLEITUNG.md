@@ -30,6 +30,7 @@ Trennen: DealPilot › Einstellungen › Konto › „Mit Claude verbunden“ �
 | Unterlagen hochladen (v5980) | `unterlagen_hochladen` gibt einen Link (30 Minuten, einmal), dort wählst du bis 10 Dateien. DealPilot liest sie, `einlesen_stand` zeigt die Werte mit Datei und Seite, `einlesen_uebernehmen` übernimmt nach deinem Ja und legt die Originale in die Ablage |
 | Integrationen (v5990) | `integrationen_status`, `integration_einrichten` (Makler-Hub, ViVi, Telegram, API-Schlüssel, ImmoMetrica): Claude nennt Schritte und Link, Zugangsdaten gibst du nur in DealPilot ein |
 | Hilfe und Abläufe (v5990) | Hilfe-Themen und Kennzahlen als Resources, geführte Abläufe als Prompts |
+| Skill und Ablauf „Abrechnung mit ViVi“ (v6270) | Claude-Skill `dealpilot-vivi` zum Herunterladen (Einstellungen › Konto › „Skill für Abrechnungen mit ViVi“) und MCP-Prompt `abrechnung_mit_vivi`: Nebenkostenabrechnung prüfen, Anlage V vorbereiten, Mieteingänge gegen Soll, Mieterhöhung, Jahresabschluss mit DealPilot und dem Connector von ViVi (`https://mcp.vivi-immo.de/mcp`). Anleitung `Dateien/MCP/ANLEITUNG-SKILL-VIVI.md` |
 | PDF | Investment Case, Bankfassung, Kurzfassung, Kaufpreisaufteilung, Werbungskosten (mit Anlage V), Marktbericht als Profi-Bericht, Track Record, Bankexport. Link gilt 15 Minuten. Nur das neue Design |
 | Kostet Kontingent | Marktbericht Stufe 1 bis 3, Marktpreisindikation ohne Objekt. Immer zuerst der Preis, dann dein Ja |
 | Nicht dabei | Löschen jeder Art. Dateien der Ablage gibt DealPilot nicht an Claude heraus (seit v5900), geöffnet werden sie in DealPilot |
