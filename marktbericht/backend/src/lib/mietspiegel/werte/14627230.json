@@ -1,0 +1,332 @@
+{
+ "ags": "14627230",
+ "gemeinde": "Riesa",
+ "haus": {
+  "regel": "orientierung",
+  "gilt_fuer": [
+   "efh",
+   "zfh",
+   "dhh",
+   "rh"
+  ],
+  "gilt_fuer_herkunft": "wortlaut",
+  "hinweis": "Ein- und Zweifamilienhäuser sind nur nicht einbezogen (Erhebung), kein ausdrücklicher Anwendungsausschluss (Maßstab D7, wie Schwedt)",
+  "beleg": "PDF-S. 2 Geltungsbereich des Mietspiegels: „Nicht einbezogen sind: Wohnungen in Ein- und Zweifamilienhäusern“"
+ },
+ "art": "einfach",
+ "stand": "2025-07-01",
+ "erhebungsstichtag": "2023-02-01",
+ "gueltig_ab": "2025-10-01",
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.riesa.de/media/default/7_Formulare_Dokumente/Formularservice/Mietspiegel_2025.pdf",
+  "dokument": "Mietspiegel 2025 der Großen Kreisstadt Riesa (Stand 01.07.2025), erstellt von der Stadtverwaltung Riesa mit ALP Institut für Wohnen und Stadtentwicklung und Arbeitsgruppe Mietspiegel; Fortschreibung des Mietspiegels 2023 (Daten 01.02.2023) über den Index der Nettokaltmieten in Sachsen, in Kraft ab 01.10.2025",
+  "seite": "PDF-S. 2 (Vorbemerkungen, Geltungsbereich), S. 4 (Tabelle), S. 4–5 (Spannen), S. 6 (Merkmale), S. 7–8 (Anwendungsbeispiele)",
+  "lizenz": "kein Rechtevorbehalt und keine Nutzungsbedingungen im Dokument (8 Seiten gesichtet), geprüft am 2026-12-07",
+  "abgerufen": "2026-12-07"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 07.12.2026 (Runde 7). Einfacher Mietspiegel der Stadt. Tabelle Baujahresgruppe I–VI × Wohnungsgröße A–E mit Median und 2/3-Spanne, am Druckbild (PDF-S. 4) abgelesen, weil die Textschicht die Zeilen vermischt. Leere Felder ohne Wert. Keine Wohnlagen (S. 3). Wohnwertmerkmale (S. 6) sind nur Höchstwerte zur Einordnung in die Spanne (Orientierungshilfe, nicht verbindlich), nicht abgebildet. Modernisierte Wohnungen bleiben in ihrer Baujahresgruppe (S. 4). Neubauten ab 2023 nicht erfasst.",
+ "tabelle": {
+  "achsen": {
+   "baujahr": [
+    {
+     "von": null,
+     "bis": 1918,
+     "label": "I: bis 1918"
+    },
+    {
+     "von": 1919,
+     "bis": 1945,
+     "label": "II: 1919–1945"
+    },
+    {
+     "von": 1946,
+     "bis": 1990,
+     "label": "III: 1946–1990"
+    },
+    {
+     "von": 1991,
+     "bis": 2001,
+     "label": "IV: 1991–2001"
+    },
+    {
+     "von": 2002,
+     "bis": 2015,
+     "label": "V: 2002–2015"
+    },
+    {
+     "von": 2016,
+     "bis": 2022,
+     "label": "VI: 2016–2022"
+    }
+   ],
+   "wfl": [
+    {
+     "von": null,
+     "bis": 40,
+     "bis_inkl": false,
+     "label": "A: bis 39,99 m²"
+    },
+    {
+     "von": 40,
+     "bis": 60,
+     "bis_inkl": false,
+     "label": "B: 40–59,99 m²"
+    },
+    {
+     "von": 60,
+     "bis": 80,
+     "bis_inkl": false,
+     "label": "C: 60–79,99 m²"
+    },
+    {
+     "von": 80,
+     "bis": 100,
+     "bis_inkl": false,
+     "label": "D: 80–99,99 m²"
+    },
+    {
+     "von": 100,
+     "bis": null,
+     "label": "E: ab 100 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 6.91,
+    "mittel": 7.7,
+    "oben": 8.6,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "unten": 5.7,
+    "mittel": 6.28,
+    "oben": 6.33,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "unten": 5.38,
+    "mittel": 5.8,
+    "oben": 6.01,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 7.7,
+    "mittel": 7.7,
+    "oben": 7.91,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 4.96,
+    "mittel": 6.22,
+    "oben": 8.07,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "unten": 5.22,
+    "mittel": 5.59,
+    "oben": 6.38,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "unten": 5.06,
+    "mittel": 5.33,
+    "oben": 5.86,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "unten": 4.27,
+    "mittel": 5.06,
+    "oben": 5.96,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 7.7,
+    "mittel": 7.91,
+    "oben": 7.91,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 5.27,
+    "mittel": 6.07,
+    "oben": 6.65,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "unten": 4.8,
+    "mittel": 5.38,
+    "oben": 6.44,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "unten": 4.85,
+    "mittel": 5.27,
+    "oben": 6.01,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "unten": 4.48,
+    "mittel": 5.64,
+    "oben": 6.33,
+    "seite": "4"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 7.7,
+    "mittel": 7.81,
+    "oben": 7.91,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "unten": 8.12,
+    "mittel": 8.33,
+    "oben": 8.6,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "unten": 4.54,
+    "mittel": 5.22,
+    "oben": 5.96,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "unten": 4.96,
+    "mittel": 5.43,
+    "oben": 5.86,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "unten": 4.64,
+    "mittel": 5.06,
+    "oben": 5.49,
+    "seite": "4"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "unten": 5.17,
+    "mittel": 5.96,
+    "oben": 6.86,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "unten": 7.91,
+    "mittel": 8.12,
+    "oben": 8.28,
+    "seite": "4"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 4,
+    "unten": 5.27,
+    "mittel": 5.86,
+    "oben": 6.54,
+    "seite": "4"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 4,
+    "unten": 4.85,
+    "mittel": 5.27,
+    "oben": 5.75,
+    "seite": "4"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 4,
+    "unten": 6.07,
+    "mittel": 6.86,
+    "oben": 7.38,
+    "seite": "4"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 4,
+    "unten": 7.91,
+    "mittel": 8.07,
+    "oben": 8.23,
+    "seite": "4"
+   }
+  ],
+  "zuschlaege": []
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 80
+   },
+   "erwartet": {
+    "unten": 4.96,
+    "mittel": 5.43,
+    "oben": 5.86
+   },
+   "seite": "4/7",
+   "art": "anwendungsbeispiel",
+   "hinweis": "Anwendungsbeispiele S. 7–8 lesen dieses Feld (80 m², bis 1945): Mittelwert 5,43, Spannengrenzen 4,96 und 5,86"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 4.85,
+    "mittel": 5.27,
+    "oben": 6.01
+   },
+   "seite": "4",
+   "art": "tabellenzelle"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1995,
+    "wfl": 110
+   },
+   "erwartet": null,
+   "seite": "4",
+   "art": "tabellenzelle"
+  }
+ ]
+}

@@ -1,17 +1,17 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-07T06:41:51.653Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T08:59:42.783Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
  "stand": "2026-12-07",
- "erzeugt": "2026-12-07T06:41:51.653Z",
- "register_commit": "af7e14c17",
- "register_lokal_geaendert": false,
+ "erzeugt": "2026-12-07T08:59:42.783Z",
+ "register_commit": "a03af0978",
+ "register_lokal_geaendert": true,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
  "dateien": 169,
- "saetze": 18673,
+ "saetze": 18678,
  "kopf": {
-  "werte_gesamt": 6347,
+  "werte_gesamt": 6352,
   "lzs": 2540,
-  "swf": 857,
+  "swf": 862,
   "uk_flaeche": 177,
   "uk_wgfz": 120,
   "vgf": 1482,
@@ -24,11 +24,11 @@ window.DPS_REGISTER = {
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6347,
-  "mit_ausschuss": 6347,
-  "mit_jahrgang": 6347,
-  "mit_quelle": 6347,
-  "mit_seite": 6346
+  "werte": 6352,
+  "mit_ausschuss": 6352,
+  "mit_jahrgang": 6352,
+  "mit_quelle": 6352,
+  "mit_seite": 6351
  },
  "jahrgaenge": [
   2018,
@@ -345,14 +345,14 @@ window.DPS_REGISTER = {
   },
   "ST": {
    "name": "Sachsen-Anhalt",
-   "werte": 202,
+   "werte": 207,
    "lzs": {
     "w": 50,
     "anteil": 0.68
    },
    "swf": {
-    "w": 28,
-    "anteil": 0.67
+    "w": 33,
+    "anteil": 0.7
    },
    "uk_flaeche": {
     "w": 1,
@@ -362,7 +362,7 @@ window.DPS_REGISTER = {
     "w": 2,
     "anteil": 0.67
    },
-   "anteil4": 0.68,
+   "anteil4": 0.69,
    "erfasst": true
   },
   "TH": {

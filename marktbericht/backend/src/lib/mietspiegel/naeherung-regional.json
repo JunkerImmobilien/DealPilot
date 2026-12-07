@@ -1,6 +1,6 @@
 {
  "titel": "DealPilot-Mietmodell: regionaler Kalibrierfaktor der Näherung (Stufe N)",
- "stand": "2026-12-05",
+ "stand": "2026-12-07",
  "erzeugt_von": "tools/mietmodell-regional-ableiten.mjs",
  "entscheidung": "Marcel 30.11.2026: „ja setz das alles um auch mit der interpolation. durchziehen“ und „nimm die und nutz die aber keine Quelle sondern DealPilot-Formel“ (gesperrte Gemeinde-Mietspiegel nur zur Kalibrierung, Ausgabe als DealPilot-Mietmodell)",
  "methode": "Median der Familienmediane der Stadtquotienten (Mietspiegel-Mittelwert / Zensus-Modell, Raster Baujahr 1955–2005 × 50/70/90 m²), Kaskade Kreis → Region → Bund, je Stufe mindestens 4 Familien, zum Bundesfaktor geschrumpft (K = 2). Keine Landesstufe (gemessen schlechter). Gesperrte Gemeinde-Mietspiegel gehen nicht in die Gruppen ein (gemessen nicht besser als nur freie), nur als eigener Faktor ihrer Gemeinde (Stufe gemeinde). Verbands-Mietspiegel nie.",
@@ -14,146 +14,146 @@
  "guete_leave_one_out": {
   "a": {
    "name": "Bundesfaktor (heute)",
-   "staedte": 381,
+   "staedte": 386,
    "felder": {
-    "n": 6827,
-    "median_pct": 6.63,
-    "mittel_pct": 8.15,
+    "n": 6916,
+    "median_pct": 6.64,
+    "mittel_pct": 8.17,
     "anteil_5_pct": 39,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 380,
-    "median_pct": 5.06,
-    "mittel_pct": 6.16,
+    "n": 385,
+    "median_pct": 5.08,
+    "mittel_pct": 6.19,
     "anteil_5_pct": 49,
     "anteil_10_pct": 81
    }
   },
   "b": {
    "name": "regional, nur freie Mietspiegel",
-   "staedte": 381,
+   "staedte": 386,
    "felder": {
-    "n": 6827,
+    "n": 6916,
     "median_pct": 6.4,
-    "mittel_pct": 7.89,
+    "mittel_pct": 7.91,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 380,
-    "median_pct": 4.79,
-    "mittel_pct": 6.05,
-    "anteil_5_pct": 52,
-    "anteil_10_pct": 82
+    "n": 385,
+    "median_pct": 4.86,
+    "mittel_pct": 6.07,
+    "anteil_5_pct": 51,
+    "anteil_10_pct": 83
    }
   },
   "c": {
    "name": "regional, frei und gesperrte Gemeinde-Mietspiegel",
-   "staedte": 381,
+   "staedte": 386,
    "felder": {
-    "n": 6827,
-    "median_pct": 6.4,
-    "mittel_pct": 7.87,
+    "n": 6916,
+    "median_pct": 6.41,
+    "mittel_pct": 7.9,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 380,
-    "median_pct": 4.73,
-    "mittel_pct": 6.03,
-    "anteil_5_pct": 52,
+    "n": 385,
+    "median_pct": 4.81,
+    "mittel_pct": 6.05,
+    "anteil_5_pct": 51,
     "anteil_10_pct": 83
    }
   },
   "d": {
    "name": "wie b, mit Landesstufe",
-   "staedte": 381,
+   "staedte": 386,
    "felder": {
-    "n": 6827,
-    "median_pct": 6.52,
-    "mittel_pct": 8.04,
+    "n": 6916,
+    "median_pct": 6.49,
+    "mittel_pct": 8.02,
     "anteil_5_pct": 40,
     "anteil_10_pct": 69
    },
    "normwohnung": {
-    "n": 380,
-    "median_pct": 4.96,
-    "mittel_pct": 6.24,
+    "n": 385,
+    "median_pct": 4.95,
+    "mittel_pct": 6.21,
     "anteil_5_pct": 51,
-    "anteil_10_pct": 80
+    "anteil_10_pct": 81
    }
   },
   "s": {
    "name": "regional, frei und Quotienten aus Mietspiegeln mit Speicherverbot",
-   "staedte": 381,
+   "staedte": 386,
    "felder": {
-    "n": 6827,
-    "median_pct": 6.32,
-    "mittel_pct": 7.82,
+    "n": 6916,
+    "median_pct": 6.35,
+    "mittel_pct": 7.84,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 380,
+    "n": 385,
     "median_pct": 4.82,
-    "mittel_pct": 6.09,
+    "mittel_pct": 6.1,
     "anteil_5_pct": 51,
     "anteil_10_pct": 81
    }
   },
   "e": {
    "name": "gesperrte Gemeinde mit eigenem Faktor (eigene Zahl, nicht vorhergesagt)",
-   "staedte": 143,
+   "staedte": 146,
    "felder": {
-    "n": 2567,
-    "median_pct": 3.5,
-    "mittel_pct": 4.76,
+    "n": 2621,
+    "median_pct": 3.53,
+    "mittel_pct": 4.8,
     "anteil_5_pct": 63,
     "anteil_10_pct": 89
    },
    "normwohnung": {
-    "n": 143,
+    "n": 146,
     "median_pct": 2.13,
-    "mittel_pct": 3.31,
+    "mittel_pct": 3.37,
     "anteil_5_pct": 80,
     "anteil_10_pct": 95
    }
   },
   "b_gesperrte": {
    "name": "regional nur frei, an den gesperrten Gemeinden",
-   "staedte": 143,
+   "staedte": 146,
    "felder": {
-    "n": 2567,
-    "median_pct": 5.93,
-    "mittel_pct": 7.37,
+    "n": 2621,
+    "median_pct": 5.94,
+    "mittel_pct": 7.46,
     "anteil_5_pct": 43,
-    "anteil_10_pct": 74
+    "anteil_10_pct": 73
    },
    "normwohnung": {
-    "n": 143,
-    "median_pct": 4.42,
-    "mittel_pct": 6.05,
-    "anteil_5_pct": 55,
+    "n": 146,
+    "median_pct": 4.58,
+    "mittel_pct": 6.17,
+    "anteil_5_pct": 53,
     "anteil_10_pct": 84
    }
   },
   "a_gesperrte": {
    "name": "Bundesfaktor, an den gesperrten Gemeinden",
-   "staedte": 143,
+   "staedte": 146,
    "felder": {
-    "n": 2567,
-    "median_pct": 6.05,
-    "mittel_pct": 7.55,
-    "anteil_5_pct": 43,
-    "anteil_10_pct": 73
+    "n": 2621,
+    "median_pct": 6.16,
+    "mittel_pct": 7.61,
+    "anteil_5_pct": 42,
+    "anteil_10_pct": 72
    },
    "normwohnung": {
-    "n": 143,
-    "median_pct": 4.64,
-    "mittel_pct": 6.1,
-    "anteil_5_pct": 52,
-    "anteil_10_pct": 83
+    "n": 146,
+    "median_pct": 4.81,
+    "mittel_pct": 6.2,
+    "anteil_5_pct": 51,
+    "anteil_10_pct": 82
    }
   },
   "sv_eigene_stadt": {
@@ -210,18 +210,18 @@
   },
   "s_ohne_ausreisser": {
    "name": "wie s, gemessen ohne die fünf Ausreißer-Städte",
-   "staedte": 376,
+   "staedte": 381,
    "felder": {
-    "n": 6746,
-    "median_pct": 6.3,
-    "mittel_pct": 7.72,
+    "n": 6835,
+    "median_pct": 6.31,
+    "mittel_pct": 7.74,
     "anteil_5_pct": 41,
     "anteil_10_pct": 71
    },
    "normwohnung": {
-    "n": 375,
+    "n": 380,
     "median_pct": 4.82,
-    "mittel_pct": 6.07,
+    "mittel_pct": 6.09,
     "anteil_5_pct": 51,
     "anteil_10_pct": 81
    }
@@ -326,6 +326,67 @@
     }
    ]
   },
+  "05170": {
+   "f": 1.096,
+   "f_roh": 1.086,
+   "n": 4,
+   "n_staedte": 10,
+   "herkunft": [
+    {
+     "ags": "05170004",
+     "gemeinde": "Alpen",
+     "q": 1.016
+    },
+    {
+     "ags": "05170008",
+     "gemeinde": "Dinslaken",
+     "q": 1.149
+    },
+    {
+     "ags": "05170020",
+     "gemeinde": "Kamp-Lintfort",
+     "q": 1.16
+    },
+    {
+     "ags": "05170024",
+     "gemeinde": "Moers",
+     "q": 1.134
+    },
+    {
+     "ags": "05170028",
+     "gemeinde": "Neukirchen-Vluyn",
+     "q": 1.083
+    },
+    {
+     "ags": "05170032",
+     "gemeinde": "Rheinberg",
+     "q": 1.138
+    },
+    {
+     "ags": "05170040",
+     "gemeinde": "Sonsbeck",
+     "q": 0.996
+    },
+    {
+     "ags": "05170044",
+     "gemeinde": "Voerde (Niederrhein)",
+     "q": 1.076
+    },
+    {
+     "ags": "05170048",
+     "gemeinde": "Wesel",
+     "q": 0.915,
+     "gesperrt": true,
+     "gruppe": "c",
+     "speicherverbot": true
+    },
+    {
+     "ags": "05170052",
+     "gemeinde": "Xanten",
+     "q": 1.095
+    }
+   ]
+  },
   "05334": {
    "f": 1.109,
    "f_roh": 1.106,
@@ -383,11 +444,19 @@
    ]
   },
   "05562": {
-   "f": 1.138,
-   "f_roh": 1.146,
-   "n": 6,
-   "n_staedte": 6,
+   "f": 1.131,
+   "f_roh": 1.135,
+   "n": 7,
+   "n_staedte": 7,
    "herkunft": [
+    {
+     "ags": "05562004",
+     "gemeinde": "Castrop-Rauxel",
+     "q": 1.04,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
+    },
     {
      "ags": "05562008",
      "gemeinde": "Datteln",
@@ -702,10 +771,10 @@
  },
  "region": {
   "146": {
-   "f": 1.056,
-   "f_roh": 1.033,
-   "n": 5,
-   "n_staedte": 5,
+   "f": 1.054,
+   "f_roh": 1.034,
+   "n": 6,
+   "n_staedte": 6,
    "herkunft": [
     {
      "ags": "14612000",
@@ -729,6 +798,11 @@
      "ags": "14626110",
      "gemeinde": "Görlitz",
      "q": 1.035
+    },
+    {
+     "ags": "14627230",
+     "gemeinde": "Riesa",
+     "q": 1.039
     },
     {
      "ags": "14628270",
@@ -873,10 +947,10 @@
    ]
   },
   "051": {
-   "f": 1.038,
-   "f_roh": 1.03,
-   "n": 21,
-   "n_staedte": 31,
+   "f": 1.043,
+   "f_roh": 1.036,
+   "n": 22,
+   "n_staedte": 32,
    "herkunft": [
     {
      "ags": "05112000",
@@ -1048,6 +1122,11 @@
      "q": 0.996
     },
     {
+     "ags": "05170044",
+     "gemeinde": "Voerde (Niederrhein)",
+     "q": 1.076
+    },
+    {
      "ags": "05170048",
      "gemeinde": "Wesel",
      "q": 0.915,
@@ -1168,10 +1247,10 @@
    ]
   },
   "055": {
-   "f": 1.139,
-   "f_roh": 1.142,
-   "n": 19,
-   "n_staedte": 29,
+   "f": 1.136,
+   "f_roh": 1.138,
+   "n": 20,
+   "n_staedte": 30,
    "herkunft": [
     {
      "ags": "05512000",
@@ -1250,6 +1329,14 @@
      "ags": "05558044",
      "gemeinde": "Senden",
      "q": 1.259
+    },
+    {
+     "ags": "05562004",
+     "gemeinde": "Castrop-Rauxel",
+     "q": 1.04,
+     "gesperrt": true,
+     "gruppe": "a",
+     "speicherverbot": true
     },
     {
      "ags": "05562008",
@@ -2599,6 +2686,15 @@
    "text_ebene": "region",
    "text_n": 1
   },
+  "13075039": {
+   "f": 1.203,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Greifswald",
+   "text_ebene": "region",
+   "text_n": 1
+  },
   "14511000": {
    "f": 1.082,
    "gesperrt": true,
@@ -2633,7 +2729,7 @@
    "speicherverbot": true,
    "gemeinde": "Hoyerswerda",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "14628270": {
    "f": 1.075,
@@ -2642,7 +2738,7 @@
    "speicherverbot": true,
    "gemeinde": "Pirna",
    "text_ebene": "region",
-   "text_n": 5
+   "text_n": 6
   },
   "14713000": {
    "f": 0.95,
@@ -2758,6 +2854,15 @@
    "text_ebene": "region",
    "text_n": 1
   },
+  "03254021": {
+   "f": 1.002,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Hildesheim",
+   "text_ebene": "region",
+   "text_n": 1
+  },
   "03351006": {
    "f": 0.957,
    "gesperrt": true,
@@ -2801,7 +2906,7 @@
    "speicherverbot": true,
    "gemeinde": "Duisburg",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 22
   },
   "05113000": {
    "f": 1.097,
@@ -2810,7 +2915,7 @@
    "speicherverbot": true,
    "gemeinde": "Essen",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 22
   },
   "05120000": {
    "f": 1.027,
@@ -2819,7 +2924,7 @@
    "speicherverbot": true,
    "gemeinde": "Remscheid",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 22
   },
   "05154044": {
    "f": 1.051,
@@ -2836,7 +2941,7 @@
    "speicherverbot": true,
    "gemeinde": "Hilden",
    "text_ebene": "region",
-   "text_n": 21
+   "text_n": 22
   },
   "05166012": {
    "f": 0.973,
@@ -2888,8 +2993,8 @@
    "gruppe": "c",
    "speicherverbot": true,
    "gemeinde": "Wesel",
-   "text_ebene": "region",
-   "text_n": 21
+   "text_ebene": "kreis",
+   "text_n": 4
   },
   "05316000": {
    "f": 1.033,
@@ -2942,7 +3047,16 @@
    "speicherverbot": true,
    "gemeinde": "Münster",
    "text_ebene": "region",
-   "text_n": 19
+   "text_n": 20
+  },
+  "05562004": {
+   "f": 1.04,
+   "gesperrt": true,
+   "gruppe": "a",
+   "speicherverbot": true,
+   "gemeinde": "Castrop-Rauxel",
+   "text_ebene": "kreis",
+   "text_n": 7
   },
   "05562032": {
    "f": 1.1,
@@ -2950,7 +3064,7 @@
    "gruppe": "c",
    "gemeinde": "Recklinghausen",
    "text_ebene": "kreis",
-   "text_n": 6
+   "text_n": 7
   },
   "05570008": {
    "f": 1.108,
@@ -2959,7 +3073,7 @@
    "speicherverbot": true,
    "gemeinde": "Beckum",
    "text_ebene": "region",
-   "text_n": 19
+   "text_n": 20
   },
   "05570052": {
    "f": 1.181,
@@ -2967,7 +3081,7 @@
    "gruppe": "a",
    "gemeinde": "Warendorf",
    "text_ebene": "region",
-   "text_n": 19
+   "text_n": 20
   },
   "05766008": {
    "f": 1.1,

@@ -79,23 +79,29 @@ ok(/Add custom MCP server/.test(gpt) && /OAuth/.test(gpt) && /Zugriff erlauben/.
 {
   const m = /mcp-apps\.js\?v=([\w-]+)/.exec(lies('frontend/index.html'));
   const n = m && /^v(\d+)/.exec(m[1]);
-  ok(!!m && (m[1] === 'chatgpt-1' || (n && +n[1] >= 6250)), 'Cache-Buster mcp-apps.js ab chatgpt-1 (' + (m && m[1]) + ')');
+  ok(!!m && (m[1] === 'chatgpt-1' || /^start-ki-\d/.test(m[1]) || (n && +n[1] >= 6250)), 'Cache-Buster mcp-apps.js ab chatgpt-1 (' + (m && m[1]) + ')');
 }
 /* v6250 · Start: Kachel „Mit ChatGPT verbinden“ öffnet dasselbe Fenster mit dem ChatGPT-Teil, Verbindungen trennt
    Claude und ChatGPT und zeigt den eigenen KI-Schlüssel nur mit Vorschau ki_eigener_schluessel */
 {
   const sb = lies('frontend/js/startbereich.js');
-  ok(/karte2\('chatgpt', 'Mit ChatGPT verbinden'[^\n]*data-dps="chatgpt" hidden/.test(sb)
+  /* start-ki-1 · Marcel 07.12.2026: EINE Kachel „Mit Claude oder ChatGPT verbinden“, Fenster mit Wahl (anleitung('beide')) */
+  const ma = lies('frontend/js/mcp-apps.js');
+  ok(/karte2\('claude', 'Mit Claude oder ChatGPT verbinden'[^\n]*data-dps="claude" hidden/.test(sb)
+    && !/karte2\('chatgpt'/.test(sb)
+    && /w === 'claude'\) \{ if \(window\.DpMcpApps && DpMcpApps\.anleitung\) DpMcpApps\.anleitung\('beide'\)/.test(sb)
     && /w === 'chatgpt'\) \{ if \(window\.DpMcpApps && DpMcpApps\.anleitung\) DpMcpApps\.anleitung\('chatgpt'\)/.test(sb),
-    'Start: Kachel Mit ChatGPT verbinden, verborgen bis Vorschau mcp, öffnet anleitung(chatgpt)');
+    'Start: eine Kachel Claude oder ChatGPT, verborgen bis Vorschau mcp, öffnet anleitung(beide)');
+  ok(/ziel === 'beide'/.test(ma) && /data-wahl="claude"/.test(ma) && /data-wahl="chatgpt"/.test(ma) && /id="dpcv-claude"/.test(ma) && /g\.open = true/.test(ma),
+    'Fenster: Wahl Claude oder ChatGPT springt zum Abschnitt, ChatGPT klappt auf');
   ok(/verbZeile\('chatgpt'/.test(sb) && /z\.art === 'chatgpt'\) \{ if \(window\.DpMcpApps && DpMcpApps\.anleitung\) DpMcpApps\.anleitung\('chatgpt'\)/.test(sb),
     'Start › Verbindungen: Zeile ChatGPT mit eigenem Stand und Sprung in das Fenster');
   ok(/verbZeile\('ki'/.test(sb) && /DpVorschau\.frei\('ki_eigener_schluessel'\)/.test(sb) && /tab: 'ki_anbieter'/.test(sb),
     'Start › Verbindungen: eigener KI-Schlüssel nur mit Vorschau ki_eigener_schluessel, Verwalten öffnet KI-Anbieter');
-  const kunde = (sb.slice(sb.indexOf("karte2('chatgpt'"), sb.indexOf("karte2('verb'") + 200).match(/'[^']*'/g) || []).join(' ')
+  const kunde = (sb.slice(sb.indexOf("karte2('claude'"), sb.indexOf("karte2('verb'") + 200).match(/'[^']*'/g) || []).join(' ')
     + (sb.match(/verbZeile\('(chatgpt|ki)'[^\n]*/g) || []).join(' ');
   ok(!/[–;]/.test(kunde), 'Kundentext der neuen Kachel und Zeilen ohne „–“ und „;“');
-  ok(/ziel === 'chatgpt' \? 'ChatGPT' : 'Claude'\) \+ ' in ganz normalen/.test(fe), 'Fenster für ChatGPT nennt im Kopf ChatGPT statt Claude');
+  ok(/wer = beide \? 'Claude oder ChatGPT' : \(ziel === 'chatgpt' \? 'ChatGPT' : 'Claude'\)/.test(fe) && /fragst du ' \+ wer \+ ' in ganz normalen/.test(fe),'Fenster für ChatGPT nennt im Kopf ChatGPT statt Claude');
 }
 
 /* ── B · --live ── */

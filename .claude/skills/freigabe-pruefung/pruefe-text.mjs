@@ -9,6 +9,8 @@
 // ausgegeben. .srt und .txt werden ganz geprueft (Zeitstempel und Nummern uebersprungen).
 //
 // ROT  = darf so nicht raus (RC 1).  GELB = Marcel oder Agent muss hinsehen (RC 0).
+// Score-Kette (06.12.2026): Zahl, Stufenwort und Stempel in einer Zeile muessen zur Kette passen, sonst ROT.
+// Bilder und Reels prueft das Skript nicht: dort steht die Beschreibung im ```kunde alt``` bzw. in der FREIGABE.md.
 // Der Pruefer ersetzt das Lesen nicht. Er faengt die Fehler, die beim Lesen durchrutschen.
 
 import fs from 'fs';
@@ -43,6 +45,40 @@ const GELB = [
   [/steuer|afa|abschreib/i, 'Steuerthema: Satz „Allgemeine Information, keine Steuerberatung.“ vorhanden?'],
   [/\b\d{2,}\s*(nutzer|kunden|investoren)\b/i, 'Nutzerzahl: nur, wenn sie gemessen ist (Startseite nennt > 870)']
 ];
+
+// Score-Kette (Marcel 06.12.2026, nach „66 in Gelb mit ‚Freigabe erteilt‘ in Grün“): Zahl, Stufenwort und Stempel
+// muessen zusammenpassen. Quelle der Kette: js/score-tiers.js und frontend/landing/dealcheck-glanz.js (dc-kompakt-1).
+const KETTE = [
+  [85, 'Sehr gut', 'Freigabe erteilt', 'gruen'],
+  [70, 'Gut', 'Freigabe mit Hinweisen', 'gruen'],
+  [50, 'Solide', 'Prüfen und verhandeln', 'gold'],
+  [35, 'Schwach', 'Nur mit Nachbesserung', 'rot'],
+  [0, 'Kritisch', 'Keine Freigabe', 'rot']
+];
+const stufeVon = (n) => KETTE.find((k) => n >= k[0]);
+const STEMPEL_RE = /freigabe erteilt|freigabe mit hinweisen|prüfen und verhandeln|pruefen und verhandeln|nur mit nachbesserung|keine freigabe|erst prüfen/gi;
+const STUFE_RE = /sehr gut|\bgut\b|\bsolide\b|\bschwach\b|\bkritisch\b/i;
+function scoreKette(zeile) {
+  const funde = [];
+  const re = /(?:score[^\d\n]{0,14}|\bring\b[^\d\n]{0,10})(\d{1,3})\b|\b(\d{1,3})\s*(?:von 100|\/\s*100)/gi;
+  let m; const scores = [];
+  while ((m = re.exec(zeile))) {
+    const n = Number(m[1] || m[2]); if (!(n >= 0 && n <= 100)) continue;
+    const k = stufeVon(n); scores.push(k);
+    const nach = zeile.slice(re.lastIndex, re.lastIndex + 40).replace(/^\s*(von 100|\/\s*100)/i, '');
+    const w = nach.match(STUFE_RE);
+    if (w) {
+      const wort = /sehr gut/i.test(w[0]) ? 'Sehr gut' : w[0][0].toUpperCase() + w[0].slice(1).toLowerCase();
+      if (wort !== k[1]) funde.push('Score ' + n + ' ist ' + k[1] + ', nicht ' + wort);
+    }
+  }
+  const stempel = (zeile.match(STEMPEL_RE) || []).map((x) => x.toLowerCase().replace('pruefen', 'prüfen'));
+  for (const st of stempel) {
+    if (st === 'erst prüfen') { funde.push('alter Stempel „Erst prüfen“ (gilt seit dc-kompakt-1 nicht mehr)'); continue; }
+    if (scores.length && !scores.some((k) => k[2].toLowerCase() === st)) funde.push('Stempel „' + st + '“ passt nicht zu Score ' + scores.map((k) => k[1]).join('/') + ' (richtig: „' + scores[0][2] + '“)');
+  }
+  return funde;
+}
 
 function geld(zeile) {
   const funde = [];
@@ -91,6 +127,7 @@ function pruefe(datei) {
       if (!z.trim()) return;
       for (const [re, t] of ROT) if (re.test(z)) befunde.push({ s: 'ROT', z: nr, t, zeile: z.trim() });
       for (const [re, t] of GELB) if (re.test(z)) befunde.push({ s: 'GELB', z: nr, t, zeile: z.trim() });
+      for (const t of scoreKette(z)) befunde.push({ s: 'ROT', z: nr, t: 'Score-Kette: ' + t, zeile: z.trim() });
       for (const g of geld(z)) befunde.push({ s: 'GELB', z: nr, t: 'Betrag ' + g + ' ist kein Preis aus preise.json: Beispielrechnung kennzeichnen oder belegen', zeile: z.trim() });
       hashtags += (z.match(/#[\p{L}\d_]+/gu) || []).length;
       woerter.push(...z.split(/\s+/).filter(Boolean));

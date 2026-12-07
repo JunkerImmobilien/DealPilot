@@ -171,10 +171,11 @@
        Absprüngen dazu. Das ein bisschen besser aufsplitten.“ Claude erst sichtbar, wenn DpVorschau.frei('mcp') ja sagt. */
     /* v6300 · Marcel 06.12.2026: „Verbinden und lernen könnte man trennen in Verbindungen und Einstellungen und
        darunter Lernen mit der Hilfe und der Videothek.“ k2 = Verbindungen und Einstellungen, k3 = Lernen. */
-    var k2 = karte2('claude', 'Mit Claude verbinden', 'Deine Objekte im Chat, Schritt für Schritt eingerichtet.', 'data-dps="claude" hidden')   /* mcp-frei-1 · ohne Zusatz Vorschau, für alle frei (Migration 145) */
-      /* v6250 · Marcel 06.12.2026: „ChatGPT MCP sollte auch unter Start in Verbindung mit ‚Mit Claude verbinden‘ möglich sein.“
-         Eigene Kachel gleich daneben, dieselbe Freigabe (Vorschau 'mcp'), dasselbe Fenster mit dem ChatGPT-Teil offen. */
-      + karte2('chatgpt', 'Mit ChatGPT verbinden', 'Dieselbe Verbindung für ChatGPT im Browser.', 'data-dps="chatgpt" hidden')
+    /* start-ki-1 · Marcel 07.12.2026: „können wir unter Start ‚Mit Claude verbinden‘ und ‚Mit ChatGPT verbinden‘ verbinden?
+       ist ja eigentlich dieselbe Einrichtung“. EINE Kachel, dasselbe Fenster mit Wahl Claude oder ChatGPT (anleitung('beide')).
+       Freigabe wie bisher (Vorschau 'mcp', mcp-frei-1). Der Weg data-dps="chatgpt" bleibt für ältere Aufrufer bestehen.
+       Vorher (v6250): eigene Kachel 'Mit ChatGPT verbinden' neben 'Mit Claude verbinden'. */
+    var k2 = karte2('claude', 'Mit Claude oder ChatGPT verbinden', 'Deine Objekte im Chat. Eine Einrichtung, Schritt für Schritt.', 'data-dps="claude" hidden')
       /* v6260 · „Das Investorenset sollte vielleicht auch unter Start zu finden sein“: das Anlegerprofil (Sets Ausgewogen,
          Vorsichtig, Renditeorientiert) liegt in Einstellungen › Mein Profil. Die Kachel springt dorthin. */
       + karte2('profil', 'Dein Anlegerprofil', 'Ausgewogen, vorsichtig oder renditeorientiert. Damit rechnet jedes Objekt.', 'data-dps="profil"')
@@ -684,7 +685,7 @@
       if (w === 'vt-v' || w === 'vt-alle') { vtErledigt(); window.open(SITE + '/videothek.html' + (b.getAttribute('data-vt') || ''), '_blank', 'noopener'); return; }   /* v6260 */
       if (w === 'vt-zu') { vtErledigt(); return; }
       if (w === 'profil') { try { if (typeof window.showSettings === 'function') window.showSettings('standardwerte'); } catch (x) {} return; }   /* v6260 · derselbe Weg wie erststart.js */
-      if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung(); return; }
+      if (w === 'claude') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('beide'); return; }   /* start-ki-1 */
       if (w === 'chatgpt') { if (window.DpMcpApps && DpMcpApps.anleitung) DpMcpApps.anleitung('chatgpt'); return; }   /* v6250 */
       if (w === 'verbindungen') { verbindungen(); return; }
       if (w === 'hilfe') { if (typeof window.showHelp === 'function') window.showHelp(); return; }

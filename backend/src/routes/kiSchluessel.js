@@ -6,7 +6,8 @@
  *   PUT    /           { anbieter, schluessel } pruefen, dann verschluesselt speichern (ungueltig -> 422)
  *   DELETE /           entfernen; danach laeuft die KI wieder ueber DealPilot und das Kontingent
  *
- * Vorschau-Funktion ki_eigener_schluessel (vorschau-funktionen.json): zunaechst nur Admin und Freigabeliste.
+ * Vorschau-Funktion ki_eigener_schluessel (vorschau-funktionen.json): bis v6370 nur Admin und Freigabeliste,
+ * seit v6380 ki-frei-1 fuer alle angemeldeten Konten (Migration 151, vorschau_freigaben.fuer_alle, Marcel 07.12.2026).
  * Der Schluessel steht im Koerper und wird nie geloggt, nie zurueckgegeben und nie in eine Meldung kopiert.
  */
 const express = require('express');
