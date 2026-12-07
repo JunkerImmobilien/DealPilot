@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Strategie</title>
+<!-- v6450 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für services/mcp/strategie.js:
+       marktzinsen       Bauzinsen je Zinsbindung und Beleihung, Verlauf, Anschlussfinanzierung eines Objekts oder Bindungsenden im Bestand
+       objekt_zielbild   Ist, Soll und Zielbild: Miete je Stufe, Kennzahlen je Stufe, Hebel, Halten und optimieren im Bestand
+       objekt_steuer     Anlage V als Wasserfall, Steuerwirkung, Verlauf je Jahr, AfA, Halter und Steuerart, Frist der 15-%-Grenze
+     Kopf, Logo, Runway und die Brücke für Knöpfe (window.DPB) kommen aus services/mcp/ansichtStil.js. Keine eigene Rechnung, keine
+     externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:15.5px;margin:0 0 8px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.sub{color:var(--tx2);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.kopfz{margin-bottom:12px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.panel{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;min-width:0;box-shadow:var(--schatten)}
+.panel.gold{border-top:3px solid var(--gold)}
+.panel.voll{grid-column:1 / -1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.kpi{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden;min-width:0}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.kpi .v{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:3px;overflow-wrap:anywhere}
+.kpi .v.pos{color:var(--gruen)}.kpi .v.neg{color:var(--rot)}.kpi .v.fehlt{color:var(--tx2);font-size:13px;font-weight:600}
+.kpi .d{font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}
+.tabwrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:left;vertical-align:top}
+th{font:600 10.5px/1.3 "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+td.z,th.z{text-align:right;white-space:nowrap}
+td.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+td .e,th .e{display:block;font-size:11px;color:var(--tx2)}
+td.an{background:var(--fl2);box-shadow:inset 0 0 0 2px var(--gold);border-radius:6px;font-weight:700}
+.stufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.stufe{border:1px solid var(--rand);border-radius:12px;padding:10px 12px;background:var(--fl);position:relative;min-width:0}
+.stufe.an{border-color:var(--gold);background:var(--fl2)}
+.stufe .t{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2)}
+.stufe .v{font:700 19px "Space Grotesk",Inter,sans-serif;margin-top:2px}
+.stufe .d{font-size:11.5px;color:var(--tx2)}
+.pfeil{color:var(--gold);font-weight:700}
+.balken{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px}
+.balken .n{color:var(--tx2);overflow-wrap:anywhere}
+.balken .bahn{height:14px;border-radius:5px;background:var(--fl2);position:relative;overflow:hidden}
+.balken .bahn i{position:absolute;top:0;bottom:0;left:0;border-radius:5px;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.balken .bahn i.ist{background:var(--tx2)}
+.balken .bahn i.gruen{background:var(--gruen)}.balken .bahn i.rot{background:var(--rot)}
+.balken .wv{font:600 12px "JetBrains Mono",monospace;white-space:nowrap;text-align:right}
+.fall{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:13px}
+.fall .n{color:var(--tx2);overflow-wrap:anywhere}
+.fall .n b{color:var(--tx);font-weight:600}
+.fall .bahn{height:16px;border-radius:5px;background:var(--fl2);position:relative;overflow:hidden}
+.fall .bahn i{position:absolute;top:0;bottom:0;border-radius:5px}
+.fall .wv{font:600 12px "JetBrains Mono",monospace;white-space:nowrap;text-align:right}
+.jahre{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--rand);position:relative;margin-top:6px}
+.jahre .sp{flex:1 1 0;min-width:4px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative;cursor:default}
+.jahre .sp i{display:block;border-radius:3px 3px 0 0}
+.jahre .sp.an i{outline:2px solid var(--gold);outline-offset:1px}
+.jl{display:flex;justify-content:space-between;font-size:11px;color:var(--tx2);margin-top:3px}
+svg.linie{width:100%;height:110px;display:block}
+.hoch{margin-top:10px;padding:9px 12px;border-left:3px solid var(--gold);background:var(--fl2);border-radius:8px;font-size:12.5px}
+.abgleich{margin-top:12px;padding:9px 12px;border:1px dashed var(--gold);border-radius:10px;font-size:12.5px;color:var(--tx)}
+.hebel{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--rand);font-size:13px}
+.hebel:last-child{border-bottom:0}
+.hebel b{font-family:"Space Grotesk",Inter,sans-serif}
+.hebel small{display:block;color:var(--tx2);font-size:12px;margin-top:2px}
+.emp{font:700 18px "Space Grotesk",Inter,sans-serif}
+.chip{display:inline-block;font:600 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;border:1px solid var(--rand);color:var(--tx2);white-space:nowrap;margin:0 6px 3px 0}
+.chip.gold{border-color:var(--gold);color:var(--gold-lo)}
+:root[data-theme="dark"] .chip.gold{color:var(--gold-hi)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .chip.gold{color:var(--gold-hi)}}
+.chip.gruen{border-color:var(--gruen);color:var(--gruen)}.chip.rot{border-color:var(--rot);color:var(--rot)}
+button{font:600 12px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fehlt{border:1px dashed var(--gold);border-radius:12px;padding:12px;background:var(--fl2);margin-top:12px}
+.fehlt .z{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13px}
+.fehlt .z:last-child{border-bottom:0}
+.fehlt .z span{min-width:0;overflow-wrap:anywhere}
+.fehlt .z small{display:block;color:var(--tx2);font-size:11.5px}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px;overflow-wrap:anywhere}
+.recht{font-size:12px;color:var(--tx2);margin-top:14px;padding-top:10px;border-top:1px solid var(--rand)}
+.leer{font-size:13px;color:var(--tx2);padding:14px;border:1px dashed var(--rand);border-radius:12px;text-align:center}
+.meldung{padding:12px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2);font-size:13px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+@media (max-width:520px){.wn{display:none}th,td{padding:6px 5px}td.mono{font-size:11.5px}}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot · Strategie</div><div class="leer">Wird geladen.</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null };
+  var app = document.getElementById('app');
+  var GOLD = '#C9A84C', GOLD_LO = '#b8932f', GRUEN = '#3FA56C', ROT = '#B8625C', GRAU = '#a59d8b';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahlOk(x) { return x != null && isFinite(Number(x)); }
+  function eur(x) { return zahlOk(x) ? Math.round(Number(x)).toLocaleString('de-DE') + ' €' : ''; }
+  function pct(x, n) { return zahlOk(x) ? Number(x).toFixed(n == null ? 2 : n).replace('.', ',') + ' %' : ''; }
+  function z2(x) { return zahlOk(x) ? (Math.round(Number(x) * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''; }
+  function datumDe(iso) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(iso || '')); return m ? (m[3] ? m[3] + '.' + m[2] + '.' + m[1] : m[2] + '/' + m[1]) : String(iso || ''); }
+  var FEHLT = 'fehlt, in DealPilot eintragen';
+  var aktionen = [];
+  function knopf(k, p) { aktionen.push(k); return '<button type="button" class="' + (p ? 'p' : '') + '" data-k="' + (aktionen.length - 1) + '">' + esc(k.titel) + '</button>'; }
+  function knoepfe(l) { return (l || []).length ? '<div class="knoepfe">' + l.map(function (k, i) { return knopf(k, i === 0); }).join('') + '</div>' : ''; }
+  function kpi(lab, v, d, kl) { return '<div class="kpi"><div class="lab">' + esc(lab) + '</div><div class="v ' + (kl || '') + '">' + esc(v) + '</div>' + (d ? '<div class="d">' + esc(d) + '</div>' : '') + '</div>'; }
+  function vz(x) { return !zahlOk(x) ? '' : (x > 0 ? 'pos' : x < 0 ? 'neg' : ''); }
+  function halterText(o) { return o && o.halter && o.halter !== 'Privat' ? o.halter + ' · ' : ''; }
+  function kopf(titel, h1, sub, chips) {
+    return '<div class="marke"><i></i>DealPilot · ' + esc(titel) + '</div><div class="kopfz"><div class="lab">' + esc(titel) + '</div><h1>' + esc(h1) + '</h1>'
+      + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + (chips ? '<div style="margin-top:6px">' + chips + '</div>' : '') + '</div>';
+  }
+  function fehltBlock(l) {
+    if (!l || !l.length) return '';
+    return '<div class="fehlt"><div class="lab" style="margin-bottom:4px">Fehlt, in DealPilot eintragen</div>' + l.map(function (f) {
+      return '<div class="z"><span>' + esc(f.was) + '<small>' + esc(f.wo || '') + '</small></span>' + (f.link ? knopf({ titel: 'Öffnen', link: f.link }) : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  /* Linie als SVG (nur Punkte der Daten, Achse beschriftet an Anfang und Ende) */
+  function linie(punkte, farbe, einheit) {
+    var p = (punkte || []).filter(function (x) { return zahlOk(x.wert); });
+    if (p.length < 2) return '';
+    var min = Math.min.apply(null, p.map(function (x) { return x.wert; })), max = Math.max.apply(null, p.map(function (x) { return x.wert; }));
+    if (max - min < 0.05) { max += 0.05; min -= 0.05; }
+    var W = 300, H = 90, pad = 6;
+    var xy = p.map(function (x, i) { return [pad + i * (W - 2 * pad) / (p.length - 1), pad + (H - 2 * pad) * (1 - (x.wert - min) / (max - min))]; });
+    var d = xy.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ');
+    var letzte = xy[xy.length - 1];
+    return '<svg class="linie" viewBox="0 0 ' + W + ' ' + (H + 18) + '" preserveAspectRatio="none" role="img" aria-label="Verlauf">'
+      + '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
+      + '<circle cx="' + letzte[0].toFixed(1) + '" cy="' + letzte[1].toFixed(1) + '" r="3.2" fill="' + farbe + '"/>'
+      + '<text x="' + pad + '" y="' + (H + 15) + '" font-size="10" fill="' + GRAU + '">' + esc(p[0].lab) + '</text>'
+      + '<text x="' + (W - pad) + '" y="' + (H + 15) + '" font-size="10" fill="' + GRAU + '" text-anchor="end">' + esc(p[p.length - 1].lab + ': ' + pct(p[p.length - 1].wert)) + '</text></svg>';
+  }
+  function balken(zeilen) {
+    var max = 0; zeilen.forEach(function (z) { if (zahlOk(z.wert) && Math.abs(z.wert) > max) max = Math.abs(z.wert); });
+    return '<div class="balken">' + zeilen.map(function (z) {
+      var p = max > 0 && zahlOk(z.wert) ? Math.max(2, Math.round(Math.abs(z.wert) / max * 100)) : 0;
+      return '<div class="n">' + esc(z.name) + '</div><div class="bahn"><i class="' + (z.kl || '') + '" style="width:' + p + '%"></i></div><div class="wv">' + esc(zahlOk(z.wert) ? (z.f ? z.f(z.wert) : eur(z.wert)) : (z.leer || '·')) + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* ── marktzinsen ── */
+  function marktzinsen(e) {
+    var hv = e.hervorgehoben || {};
+    var h = kopf('Marktzinsen', 'Bauzinsen heute', 'Stand ' + (e.stand_text || '') + (e.vorlaeufig ? ', hinterlegter Stand des Zinsmodells' : '') + '. Sollzins je Zinsbindung und Beleihungsauslauf, darunter effektiv.',
+      '<span class="chip gold">DealPilot-Zinsmodell</span><span class="chip">indikativ</span>');
+    var z10 = (e.zinsen || []).filter(function (z) { return z.bindung_jahre === hv.bindung_jahre; })[0];
+    h += '<div class="kpis">' + (e.zinsen || []).map(function (z) {
+      return kpi(z.bindung_jahre + ' Jahre bei ' + hv.ltv_pct + ' %', pct(z.soll[hv.ltv_pct]), 'effektiv ' + pct(z.effektiv[hv.ltv_pct]));
+    }).join('') + '</div>';
+    h += '<div class="raster"><div class="panel gold"><h2>Zinsen je Bindung und Beleihung</h2><div class="tabwrap"><table><tr><th>Bindung</th>'
+      + e.beleihungsauslauf.map(function (l) { return '<th class="z">' + l + ' %</th>'; }).join('') + '<th class="z wn">Banken im Schnitt</th></tr>'
+      + e.zinsen.map(function (z) {
+        return '<tr><td>' + z.bindung_jahre + ' Jahre</td>' + e.beleihungsauslauf.map(function (l) {
+          var an = z.bindung_jahre === hv.bindung_jahre && l === hv.ltv_pct;
+          return '<td class="z mono' + (an ? ' an' : '') + '">' + esc(pct(z.soll[l])) + '<span class="e">eff. ' + esc(pct(z.effektiv[l])) + '</span></td>';
+        }).join('') + '<td class="z mono wn">' + esc(z.banken_durchschnitt_effektiv != null ? pct(z.banken_durchschnitt_effektiv) : '') + '</td></tr>';
+      }).join('') + '</table></div><div class="hinweis">Banken im Schnitt: Effektivzins neu vergebener Wohnungsbaukredite (Monatswert). Vergleichsportale nennen meist den Effektivzins.</div></div>';
+    var v = e.verlauf || {};
+    var li = linie((v.wochen || []).map(function (w) { return { wert: w.zins, lab: datumDe(w.bis) }; }), GOLD);
+    var lm = linie((v.monate || []).map(function (m) { return { wert: m.zins, lab: datumDe(m.monat) }; }), GRAU);
+    if (li || lm) h += '<div class="panel"><h2>Verlauf</h2>' + (li ? '<div class="lab">' + esc(v.wochen_text) + '</div>' + li : '') + (lm ? '<div class="lab" style="margin-top:8px">' + esc(v.monate_text) + '</div>' + lm : '') + '</div>';
+    h += '</div>';
+    var a = e.anschluss;
+    if (a && !a.vorhanden) h += fehltBlock(a.fehlt);
+    else if (a) {
+      h += '<div class="panel gold" style="margin-top:12px"><div class="lab">Anschlussfinanzierung</div><h2 style="margin-top:2px">' + esc((e.objekt.objektnummer ? e.objekt.objektnummer + ' · ' : '') + (e.objekt.adresse || e.objekt.bezeichnung)) + '</h2>'
+        + '<div class="kpis">' + kpi('Zins am Objekt', a.zins_objekt_pct != null ? pct(a.zins_objekt_pct) : FEHLT, a.bindung_jahre ? a.bindung_jahre + ' Jahre Bindung' : '', a.zins_objekt_pct != null ? '' : 'fehlt')
+        + kpi('Marktzins heute', pct(a.markt.sollzins_pct), a.markt.bindung_jahre + ' Jahre bei ' + a.markt.ltv_stufe_pct + ' %, eff. ' + pct(a.markt.effektiv_pct))
+        + kpi('Unterschied', a.differenz_pp != null ? (a.differenz_pp > 0 ? '+' : '') + z2(a.differenz_pp) + ' Pkt.' : '', a.differenz_pp == null ? '' : a.differenz_pp > 0 ? 'heute teurer' : a.differenz_pp < 0 ? 'heute günstiger' : 'gleich wie am Objekt', vz(-a.differenz_pp))
+        + kpi('Bindung endet', a.bindung_ende_text || FEHLT, a.monate_bis_ende != null ? (a.monate_bis_ende >= 0 ? 'noch ' + a.monate_bis_ende + ' Monate' : 'abgelaufen') : '', a.bindung_ende_text ? '' : 'fehlt')
+        + kpi('Restschuld am Ende', a.restschuld_bindungsende != null ? eur(a.restschuld_bindungsende) : FEHLT, 'wie in DealPilot gespeichert', a.restschuld_bindungsende != null ? '' : 'fehlt') + '</div>';
+      if (a.zinsen_erstes_jahr) h += '<div style="margin-top:12px">' + balken([{ name: 'Zinsen 1. Jahr mit Zins am Objekt', wert: a.zinsen_erstes_jahr.mit_zins_heute, kl: 'ist' }, { name: 'Zinsen 1. Jahr mit Marktzins', wert: a.zinsen_erstes_jahr.mit_marktzins }])
+        + '<div class="hinweis">' + esc(a.zinsen_erstes_jahr.text) + '.</div></div>';
+      if (a.was_waere_wenn) {
+        var vo = a.was_waere_wenn.vorher || {}, na = a.was_waere_wenn.nachher || {};
+        h += '<div class="tabwrap" style="margin-top:10px"><table><tr><th>Kennzahl</th><th class="z">Heute (' + esc(pct(vo.zins_pct)) + ')</th><th class="z">Mit Marktzins (' + esc(pct(na.zins_pct)) + ')</th></tr>'
+          + '<tr><td>Kapitaldienst im Jahr</td><td class="z mono">' + esc(eur(vo.kapitaldienst_jahr)) + '</td><td class="z mono">' + esc(eur(na.kapitaldienst_jahr)) + '</td></tr>'
+          + '<tr><td>Cashflow vor Steuer im Monat</td><td class="z mono">' + esc(eur(vo.cashflow_vor_steuer_monat)) + '</td><td class="z mono">' + esc(eur(na.cashflow_vor_steuer_monat)) + '</td></tr>'
+          + '<tr><td>DSCR</td><td class="z mono">' + esc(z2(vo.dscr)) + '</td><td class="z mono">' + esc(z2(na.dscr)) + '</td></tr></table></div>'
+          + '<div class="hinweis">' + esc(a.was_waere_wenn.text) + '</div>';
+      }
+      h += fehltBlock(a.fehlt) + '</div>';
+    }
+    if (e.bestand && e.bestand.length) {
+      h += '<div class="panel" style="margin-top:12px"><h2>Nächste Bindungsenden im Bestand</h2><div class="tabwrap"><table><tr><th>Objekt</th><th>Endet</th><th class="z">Zins Objekt</th><th class="z">Markt heute</th><th class="z wn">Restschuld</th></tr>'
+        + e.bestand.map(function (b) {
+          return '<tr><td>' + esc((b.objektnummer ? b.objektnummer + ' ' : '') + b.bezeichnung) + '</td><td>' + esc(b.bindung_ende || '') + (b.lage === 'bald' ? ' <span class="chip gold">bald</span>' : b.lage === 'abgelaufen' ? ' <span class="chip rot">abgelaufen</span>' : '')
+            + '</td><td class="z mono">' + esc(b.zins_objekt_pct != null ? pct(b.zins_objekt_pct) : '') + '</td><td class="z mono">' + esc(b.marktzins_pct != null ? pct(b.marktzins_pct) : '') + '<span class="e">' + esc(b.markt_bindung_jahre + ' J.') + '</span></td><td class="z mono wn">' + esc(eur(b.restschuld_bindungsende)) + '</td></tr>';
+        }).join('') + '</table></div></div>';
+    }
+    h += '<div class="abgleich"><b>Abgleich:</b> ' + esc(e.abgleich) + '</div>';
+    h += knoepfe((e.knoepfe || []).concat(e.link ? [{ titel: 'Reiter Finanzierung öffnen', link: e.link }] : []));
+    h += '<div class="recht">' + esc(e.methode) + '</div>';
+    return h;
+  }
+
+  /* ── objekt_zielbild ── */
+  function stufeKarte(t, v, d, an) { return '<div class="stufe' + (an ? ' an' : '') + '"><div class="t">' + esc(t) + '</div><div class="v">' + esc(v) + '</div>' + (d ? '<div class="d">' + esc(d) + '</div>' : '') + '</div>'; }
+  function wertF(v, art) { return v == null ? '' : art === 'eur' ? eur(v) : art === 'pct' ? pct(v) : art === 'z2' ? z2(v) : String(Math.round(v)); }
+  function zielbild(e) {
+    var chips = '<span class="chip ' + (e.phase === 'bestand' ? 'gruen' : 'gold') + '">' + esc(e.phase_text) + '</span>' + (e.objektnummer ? '<span class="chip">Nr. ' + esc(e.objektnummer) + '</span>' : '') + (e.objektart ? '<span class="chip">' + esc(e.objektart) + '</span>' : '');
+    var h = kopf('Zielbild', e.bezeichnung || e.adresse, e.adresse, chips);
+    var m = e.miete || {};
+    h += '<div class="panel gold"><div class="lab">' + esc(e.phase === 'bestand' ? 'Objekt im Bestand' : 'Objekt im Ankauf') + '</div>'
+      + '<div class="emp" style="margin-top:2px">' + esc(e.empfehlung ? e.empfehlung.text : (e.score ? e.score.name : 'Strategie')) + '</div>'
+      + (e.empfehlung && e.empfehlung.zusatz ? '<div class="sub">' + esc(e.empfehlung.zusatz) + '</div>' : '')
+      + (e.score ? '<div class="sub">' + esc(e.score.name + ' ' + e.score.punkte + ' von 100' + (e.score.stufe ? ', ' + e.score.stufe.wort : '')) + '</div>' : '') + '</div>';
+    h += '<div class="panel" style="margin-top:12px"><h2>Miete im Monat: Ist, Soll, Zielbild</h2><div class="stufen">'
+      + stufeKarte('Ist', m.ist_monat != null ? eur(m.ist_monat) : FEHLT, 'heute', false)
+      + stufeKarte('Soll', m.soll_monat != null ? eur(m.soll_monat) : 'nicht hinterlegt', m.soll_ab ? 'Mieterhöhung ab ' + m.soll_ab : 'Mieterhöhung', m.soll_monat != null)
+      + stufeKarte('Zielbild', m.zielbild_monat != null ? eur(m.zielbild_monat) : 'nicht hinterlegt', 'Maximum als Investor', m.zielbild_monat != null)
+      + (m.zulaessig_heute_monat != null ? stufeKarte('Zulässig heute', eur(m.zulaessig_heute_monat), '§ 558 BGB, Kappung und Vergleichsmiete', false) : '') + '</div>'
+      + (e.hochrechnung ? '<div class="hoch">' + esc(e.hochrechnung) + '</div>' : '')
+      + (m.stand ? '<div class="hinweis">Mieterhöhung und Zielbild gespeichert am ' + esc(m.stand) + '.' + (m.vergleichsmiete_je_m2 != null ? ' Ortsübliche Vergleichsmiete ' + esc(z2(m.vergleichsmiete_je_m2)) + ' €/m² (' + esc(m.vergleichsmiete_quelle || '') + ').' : '') + '</div>' : '') + '</div>';
+    var st = e.stufen;
+    var raster = '';
+    if (e.verlauf && e.verlauf.length) raster += '<div class="panel"><h2>Kaltmiete im Jahr je Stufe</h2>' + balken(e.verlauf.map(function (v, i) { return { name: v.stufe, wert: v.kaltmiete_jahr, kl: i === 0 ? 'ist' : '' }; })) + '</div>';
+    if (st && st.zeilen) {
+      var wert = st.zeilen.filter(function (r) { return r.kennzahl === 'Ertragswert' || r.kennzahl === 'Marktpreisindikation'; });
+      if (wert.length) {
+        var zz = [];
+        wert.forEach(function (r) { st.spalten.forEach(function (s) { if (r.werte[s.key] != null) zz.push({ name: (r.kennzahl === 'Ertragswert' ? 'Ertragswert' : 'Marktpreis') + ' ' + s.titel.replace(/^Mieterhöhung/, 'Erhöhung'), wert: r.werte[s.key], kl: s.key === 'heute' ? 'ist' : '' }); }); });
+        raster += '<div class="panel"><h2>Wert je Stufe</h2>' + balken(zz) + '</div>';
+      }
+    }
+    if (raster) h += '<div class="raster">' + raster + '</div>';
+    if (st && st.zeilen && st.zeilen.length) {
+      h += '<div class="panel" style="margin-top:12px"><h2>Kennzahlen je Stufe</h2><div class="tabwrap"><table><tr><th>Kennzahl</th>' + st.spalten.map(function (s) { return '<th class="z">' + esc(s.titel) + (s.stand ? '<span class="e" style="text-transform:none;letter-spacing:0">' + esc(datumDe(s.stand)) + '</span>' : '') + '</th>'; }).join('') + '</tr>'
+        + st.zeilen.map(function (r) { return '<tr><td>' + esc(r.kennzahl) + '</td>' + st.spalten.map(function (s) { return '<td class="z mono">' + esc(wertF(r.werte[s.key], r.einheit)) + '</td>'; }).join('') + '</tr>'; }).join('')
+        + '</table></div>' + (st.zielerreichung_hinweis ? '<div class="hinweis">' + esc(st.zielerreichung_hinweis) + '</div>' : '') + '</div>';
+    }
+    var kz = e.kennzahlen_heute || {};
+    h += '<div class="kpis" style="margin-top:12px">' + kpi('Cashflow vor Steuer', kz.cashflow_vor_steuer_jahr != null ? eur(kz.cashflow_vor_steuer_jahr) : 'nicht hinterlegt', 'im Jahr, heute', vz(kz.cashflow_vor_steuer_jahr))
+      + kpi('Cashflow nach Steuer', kz.cashflow_nach_steuer_jahr != null ? eur(kz.cashflow_nach_steuer_jahr) : 'nicht hinterlegt', 'im Jahr, heute', vz(kz.cashflow_nach_steuer_jahr))
+      + kpi('Bruttorendite', kz.bruttorendite_pct != null ? pct(kz.bruttorendite_pct) : '', 'heute') + kpi('DSCR', kz.dscr != null ? z2(kz.dscr) : '', 'heute') + kpi('LTV', kz.ltv_pct != null ? pct(kz.ltv_pct, 1) : '', 'heute') + '</div>';
+    if ((e.hebel || []).length) h += '<div class="panel" style="margin-top:12px"><h2>' + esc(e.phase === 'bestand' ? 'Hebel: halten und optimieren' : 'Hebel') + '</h2>' + e.hebel.map(function (x) {
+      return '<div class="hebel"><b>' + esc(x.bereich) + '</b><span>' + esc(x.text) + (x.markt ? '<small>' + esc(x.markt) + '</small>' : '') + '</span></div>';
+    }).join('') + '</div>';
+    var rest = '';
+    if (e.steuer && e.steuer.erklaerung) rest += '<div class="panel"><h2>Steuer</h2><div class="lab">' + esc(halterText(e.steuer) + e.steuer.steuerart) + '</div><div class="sub">' + esc(e.steuer.erklaerung) + '</div></div>';
+    if (e.exit && e.exit.exit && e.exit.exit.length) rest += '<div class="panel"><h2>Exit</h2>' + e.exit.exit.map(function (x) { return '<div style="margin:6px 0"><b style="font-size:13px">' + esc(x.frage) + '</b><div class="sub">' + esc(x.antwort) + '</div></div>'; }).join('') + '<div class="hinweis">' + esc(e.exit.quelle) + '</div></div>';
+    if (rest) h += '<div class="raster">' + rest + '</div>';
+    h += fehltBlock(e.fehlt);
+    h += knoepfe((e.knoepfe || []).concat(e.link ? [{ titel: 'Reiter Miete öffnen', link: e.link }] : []));
+    return h;
+  }
+
+  /* ── objekt_steuer ── */
+  function steuer(e) {
+    var o = e.einordnung || {};
+    var chips = '<span class="chip gold">' + esc(o.steuerart || '') + '</span>' + (halterText(o) ? '<span class="chip">' + esc(o.halter) + '</span>' : '') + (e.objektnummer ? '<span class="chip">Nr. ' + esc(e.objektnummer) + '</span>' : '');
+    var h = kopf('Steuer', 'Anlage V' + (e.jahr ? ' ' + e.jahr : '') + ': ' + (e.bezeichnung || e.adresse), e.adresse, chips);
+    if (e.leer) return h + '<div class="meldung">' + esc(e.hinweis || '') + '</div>' + fehltBlock(e.fehlt)
+      + (o.erklaerung ? '<div class="panel" style="margin-top:12px"><h2>Halter und Steuerart</h2><div class="lab">' + esc(halterText(o) + o.steuerart) + '</div><div class="sub">' + esc(o.erklaerung) + '</div></div>' : '')
+      + '<div class="recht">' + esc(e.hinweis_text) + '</div>';
+    var a = e.anlage_v || {};
+    var sw = a.steuerwirkung;
+    h += '<div class="kpis">' + kpi('Einnahmen', eur(a.einnahmen), a.kaltmiete != null ? 'Kaltmiete ' + eur(a.kaltmiete) : '')
+      + kpi('Werbungskosten', eur(a.werbungskosten), a.schuldzinsen ? 'Schuldzinsen ' + eur(a.schuldzinsen) : '')
+      + kpi('Ergebnis Anlage V', eur(a.ergebnis_vv), a.ergebnis_vv < 0 ? 'Verlust mindert die Steuer' : 'Gewinn wird versteuert', a.ergebnis_vv < 0 ? 'pos' : '')
+      + kpi('Steuerwirkung', sw != null ? eur(Math.abs(sw)) : 'nicht gespeichert', sw == null ? '' : (sw >= 0 ? 'Erstattung' : 'Nachzahlung') + (a.grenzsteuersatz_pct != null ? ' bei ' + pct(a.grenzsteuersatz_pct, 1) : ''), sw == null ? '' : sw >= 0 ? 'pos' : 'neg')
+      + kpi('AfA', e.afa && e.afa.betrag != null ? eur(e.afa.betrag) : FEHLT, e.afa && e.afa.satz_pct != null ? z2(e.afa.satz_pct) + ' % auf den Gebäudeanteil' + (e.afa.gebaeudeanteil_pct != null ? ' (' + z2(e.afa.gebaeudeanteil_pct) + ' %)' : '') : '') + '</div>';
+    var wf = e.wasserfall || [];
+    if (wf.length) {
+      var max = 0, lauf = 0; wf.forEach(function (w) { if (Math.abs(w.betrag) > max) max = Math.abs(w.betrag); });
+      var start = wf[0].betrag; lauf = start;
+      h += '<div class="panel gold" style="margin-top:12px"><h2>Von den Einnahmen zum Ergebnis</h2><div class="fall">' + wf.map(function (w) {
+        var von, bis, farbe;
+        if (w.art === 'start') { von = 0; bis = w.betrag; farbe = GOLD; }
+        else if (w.art === 'minus') { von = lauf - w.betrag; bis = lauf; lauf = lauf - w.betrag; farbe = GRAU; }
+        else { von = Math.min(0, w.betrag); bis = Math.max(0, w.betrag); farbe = w.betrag < 0 ? GRUEN : ROT; }
+        var lo = Math.min(von, bis), hi = Math.max(von, bis), basis = Math.min(0, Math.min.apply(null, wf.map(function (x) { return x.art === 'ende' ? x.betrag : 0; })));
+        var spann = max - basis || 1;
+        var l = Math.max(0, (lo - basis) / spann * 100), b = Math.max(1, (hi - lo) / spann * 100);
+        return '<div class="n">' + (w.art !== 'minus' ? '<b>' + esc(w.name) + '</b>' : esc(w.name)) + '</div><div class="bahn"><i style="left:' + l.toFixed(1) + '%;width:' + Math.min(100 - l, b).toFixed(1) + '%;background:' + farbe + '"></i></div><div class="wv">' + esc((w.art === 'minus' ? '- ' : '') + eur(w.betrag)) + '</div>';
+      }).join('') + '</div>' + (e.steuer_hinweis ? '<div class="hinweis">' + esc(e.steuer_hinweis) + '</div>' : '') + '<div class="hinweis">Steuerstand ' + esc(a.stand || 'geplant') + (a.gespeichert_am ? ', gespeichert am ' + esc(datumDe(a.gespeichert_am)) : '') + '.</div></div>';
+    }
+    var V = e.verlauf || [];
+    if (V.length) {
+      var mx = 0; V.forEach(function (r) { if (zahlOk(r.ergebnis_vv) && Math.abs(r.ergebnis_vv) > mx) mx = Math.abs(r.ergebnis_vv); });
+      h += '<div class="raster"><div class="panel voll"><h2>Ergebnis aus Vermietung je Jahr</h2><div class="jahre">' + V.map(function (r) {
+        var hp = mx > 0 && zahlOk(r.ergebnis_vv) ? Math.max(2, Math.round(Math.abs(r.ergebnis_vv) / mx * 100)) : 0;
+        return '<div class="sp' + (r.jahr === e.jahr ? ' an' : '') + '" title="' + esc(r.jahr + ': ' + eur(r.ergebnis_vv)) + '"><i style="height:' + hp + '%;background:' + (r.ergebnis_vv < 0 ? GRUEN : ROT) + '"></i></div>';
+      }).join('') + '</div><div class="jl"><span>' + esc(V[0].jahr) + '</span><span>' + esc(V[V.length - 1].jahr) + '</span></div>'
+        + '<div class="leg"><span><i style="background:' + GRUEN + '"></i>Verlust, mindert die Steuer</span><span><i style="background:' + ROT + '"></i>Gewinn, wird versteuert</span>'
+        + (e.wendepunkt ? '<span>Ab ' + esc(e.wendepunkt) + ' dauerhaft Gewinn</span>' : '') + '</div>'
+        + (V[V.length - 1].jahr > new Date().getFullYear() ? '<div class="hinweis">Jahre nach ' + new Date().getFullYear() + ' sind der Plan aus der Rechnung der App.</div>' : '')
+        + '<div class="kpis" style="margin-top:10px">' + kpi('Summe Ergebnis', eur(e.summen.ergebnis_vv), V[0].jahr + ' bis ' + V[V.length - 1].jahr) + kpi('Summe Steuerwirkung', eur(e.summen.steuerwirkung), V[0].jahr + ' bis ' + V[V.length - 1].jahr + ', positiv = Erstattung', vz(e.summen.steuerwirkung))
+        + kpi('Verlustjahre', String(e.verlustjahre), '') + '</div></div></div>';
+    }
+    var rest = '';
+    if (o.erklaerung) rest += '<div class="panel"><h2>Halter und Steuerart</h2><div class="lab">' + esc(halterText(o) + o.steuerart) + '</div><div class="sub">' + esc(o.erklaerung) + '</div></div>';
+    var g = e.grenze15;
+    if (g && g.vorhanden) rest += '<div class="panel"><h2>15-%-Grenze</h2><span class="chip ' + (g.laeuft ? 'gold' : 'gruen') + '">' + esc(g.laeuft ? 'Frist läuft bis ' + g.frist_ende : 'Frist vorbei seit ' + g.frist_ende) + '</span>'
+      + '<div class="kpis" style="margin-top:8px">' + (g.sanierung_am_objekt ? kpi('Sanierung am Objekt', eur(g.sanierung_am_objekt.betrag), g.sanierung_am_objekt.art) : '')
+      + kpi('Erhaltung ' + g.jahre, eur(g.erhaltung_in_frist), 'in der Anlage V') + kpi('Anschaffungsnah', eur(g.anschaffungsnah_in_anlage_v), 'über die AfA') + '</div><div class="hinweis">' + esc(g.text) + '</div></div>';
+    else if (g && g.fehlt) rest += '<div class="panel"><h2>15-%-Grenze</h2>' + fehltBlock(g.fehlt) + '</div>';
+    if ((e.posten || []).length) rest += '<div class="panel"><h2>Posten ' + esc(e.jahr) + '</h2>' + balken(e.posten.map(function (p) { return { name: p.name, wert: p.betrag }; })) + '</div>';
+    if (rest) h += '<div class="raster">' + rest + '</div>';
+    h += knoepfe((e.knoepfe || []).concat(e.link ? [{ titel: 'Reiter Steuer öffnen', link: e.link }] : []));
+    h += '<div class="recht">' + esc(e.hinweis_text) + '</div>';
+    return h;
+  }
+
+  function zeigen(e) {
+    if (!e) return;
+    stand.e = e; aktionen = [];
+    var h;
+    if (e.ok === false) h = '<div class="marke"><i></i>DealPilot · Strategie</div><div class="meldung">' + esc(e.hinweis || 'Keine Auswertung.') + '</div>';
+    else if (e.art === 'marktzinsen') h = marktzinsen(e);
+    else if (e.art === 'zielbild') h = zielbild(e);
+    else if (e.art === 'steuer') h = steuer(e);
+    else h = '<div class="marke"><i></i>DealPilot · Strategie</div><div class="meldung">' + esc(e.hinweis || '') + '</div>';
+    app.innerHTML = h;
+    melden();
+  }
+
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !stand.e || !b.hasAttribute('data-k')) return;
+    var k = aktionen[+b.getAttribute('data-k')]; if (!k) return;
+    if (k.link) { (window.DPB ? window.DPB.link(k.link) : anfrage('ui/open-link', { url: k.link })).catch(function () { /* Kopierhilfe zeigt die Brücke */ }); return; }
+    if (k.nachricht) nachricht(k.nachricht).catch(function () { /* */ });
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie hilfe.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) { /* */ } }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Strategie', version: '6450' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__strategieZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

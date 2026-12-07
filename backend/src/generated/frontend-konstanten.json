@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T15:31:25.264Z",
+ "erzeugt_am": "2026-12-07T18:23:42.068Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "dc2f8c9d6ec46a7e",
-  "index-html": "9a200c5a0d4b0f7f",
+  "storage": "90de83ca829359d9",
+  "index-html": "6365f13bef5fd302",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -769,6 +769,7 @@
    "vgf_wohnlage",
    "vgf_ausstattung",
    "gemarkung_eigen",
+   "vollgeschosse",
    "nhk_haus",
    "nhk_geschosse",
    "nhk_dach",
@@ -2934,6 +2935,11 @@
     "id": "gemarkung_eigen",
     "kind": "text",
     "label": "Gemarkung"
+   },
+   {
+    "id": "vollgeschosse",
+    "kind": "text",
+    "label": "davon Vollgeschosse"
    },
    {
     "id": "nhk_haus",
@@ -6001,6 +6007,7 @@
     "vgf_wohnlage",
     "vgf_ausstattung",
     "gemarkung_eigen",
+    "vollgeschosse",
     "nhk_haus",
     "nhk_geschosse",
     "nhk_dach",
@@ -6178,10 +6185,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 84,
+     "claude": 93,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 395,
+     "eintraege": 404,
      "rubriken": 20
     },
     "rubriken": [
@@ -6673,10 +6680,16 @@
          "c-immometrica_angebote",
          "c-tagesplan",
          "c-postfach",
+         "c-partner_cockpit",
          "c-objekt_termine",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
-         "c-objekt_energie"
+         "c-objekt_energie",
+         "c-marktzinsen",
+         "c-objekt_zielbild",
+         "c-objekt_steuer",
+         "c-mietpotenzial_objekt",
+         "c-mietpotenzial_portfolio"
         ]
        },
        {
@@ -6703,9 +6716,14 @@
          "c-vivi_abrechnung",
          "c-track_record",
          "c-ablage",
+         "c-partner_cockpit",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
          "c-objekt_energie",
+         "c-marktzinsen",
+         "c-objekt_zielbild",
+         "c-mietpotenzial_objekt",
+         "c-mietpotenzial_portfolio",
          "c-fachfragen"
         ]
        },
@@ -6735,6 +6753,9 @@
          "c-status",
          "c-fehlend",
          "c-vorgaben",
+         "c-partner_anmerkung",
+         "c-partner_uebergeben",
+         "c-mieterhoehung_schreiben",
          "c-bestaetigung",
          "c-loeschen"
         ]
@@ -6762,7 +6783,8 @@
          "c-steuer",
          "c-steuer_checkliste",
          "c-steuerverlauf",
-         "c-jahresabschluss"
+         "c-jahresabschluss",
+         "c-objekt_steuer"
         ]
        },
        {
@@ -6777,6 +6799,7 @@
          "c-mpi_ohne_objekt",
          "c-pdf",
          "c-mpi_automatik",
+         "c-mieterhoehung_schreiben",
          "c-kosten"
         ]
        },
@@ -8911,6 +8934,45 @@
       "sagen": "Welche Aufgaben hat mir mein Steuerberater gestellt?"
      },
      {
+      "id": "c-partner_cockpit",
+      "r": "claude",
+      "frage": "Kann Claude mein Partner-Cockpit zeigen?",
+      "a": "Ja, wenn du das Paket Partner hast oder Berater im Team eines Partners bist. Claude zeigt deine Kundenplätze, verbundene Kunden, neue Kundenstände, Antworten auf deine Anmerkungen, offene Aufgaben und laufende Übergaben, dazu jeden Kunden als Karte mit seinen Objekten und dem Score. Deine Kunden heißen dort Kunde 1, Kunde 2 und so weiter, ihre Namen und Adressen bleiben in DealPilot.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "partner cockpit partnercockpit kunden mandanten plaetze kundenplatz kundenstaende steuerberater kanzlei berater freigabe",
+      "sagen": "Zeig mir mein Partner-Cockpit.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-partner_anmerkung",
+      "r": "claude",
+      "frage": "Kann Claude meinen Kunden Anmerkungen schreiben?",
+      "a": "Ja. Claude legt eine Anmerkung als Entwurf an einem gesendeten Stand deines Kunden an, etwa Bitte prüfen oder Bitte nachreichen, und gibt alle Entwürfe auf dein Ja an den Kunden zurück. Er bekommt eine Aufgabe in DealPilot und, wenn für ihn eingeschaltet, eine kurze E-Mail in deiner Marke.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anmerkung anmerken rueckmeldung zurueck an kunden nachreichen pruefen hinweis mandant",
+      "sagen": "Schreib Kunde 2 zum Kaufpreis, er soll den Kaufvertrag nachreichen.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_uebergeben",
+      "r": "claude",
+      "frage": "Kann Claude ein Objekt an meinen Kunden übergeben?",
+      "a": "Ja, ein eigenes Objekt. Claude fragt vorher, dann schickt DealPilot deinem Kunden eine E-Mail in deiner Marke mit einem Link, 30 Tage gültig. Er bekommt eine Kopie, dein Objekt bleibt bei dir. An eine neue Adresse geht es nur mit einem freien Kundenplatz.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben",
+      "sagen": "Übergib Objekt 2026-004 an Kunde 2.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
       "id": "c-todos",
       "r": "claude",
       "frage": "Was ist bei meinen Objekten noch offen?",
@@ -8970,6 +9032,84 @@
       "sagen": "Muss ich bei Objekt 2026-001 die Heizung tauschen?",
       "m": [
        "ansicht"
+      ]
+     },
+     {
+      "id": "c-marktzinsen",
+      "r": "claude",
+      "frage": "Kennt Claude die aktuellen Bauzinsen?",
+      "a": "Ja, aus DealPilot selbst. Claude zeigt die Bauzinsen je Zinsbindung und Beleihung mit Stand und Verlauf. Für ein Objekt vergleicht Claude den Zins am Objekt mit dem heutigen Marktzins und rechnet die Anschlussfinanzierung, ohne etwas zu speichern. Weitere Zinsen aus dem Netz nennt Claude nur zum Vergleich.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "bauzins bauzinsen zins zinsen marktzins zinsniveau anschlussfinanzierung forward umschulden zinsbindung kredit",
+      "sagen": "Wie hoch sind die Bauzinsen heute und was heißt das für die Anschlussfinanzierung von Objekt 2026-001?",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-objekt_zielbild",
+      "r": "claude",
+      "frage": "Zeigt Claude Ist, Soll und Zielbild meines Objekts?",
+      "a": "Ja. Claude zeigt je Objekt die Miete heute, nach der Mieterhöhung und im Zielbild, dazu Rendite, DSCR und Wert je Stufe und die Hebel Miete, Anschlussfinanzierung und Kosten. Im Bestand heißt es halten und optimieren, ohne Kaufempfehlung. Rechnet DealPilot eine Miete als Investor hoch, sagt Claude das dazu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "zielbild strategie soll ist potenzial optimieren halten hebel mietpotenzial ziel",
+      "sagen": "Zeig mir Ist, Soll und Zielbild von Objekt 2026-001.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-objekt_steuer",
+      "r": "claude",
+      "frage": "Zeigt Claude die Anlage V meines Objekts?",
+      "a": "Ja. Claude zeigt die Anlage V eines Jahres von den Einnahmen bis zum Ergebnis, die Steuerwirkung, den Verlauf über alle Jahre, die AfA, ob das Objekt privat oder in einer Gesellschaft gehalten wird und die Frist der 15-Prozent-Grenze. Allgemeine Information, keine Steuerberatung.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze",
+      "sagen": "Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-mietpotenzial_objekt",
+      "r": "claude",
+      "frage": "Zeigt Claude das Mietpotenzial je Wohnung?",
+      "a": "Ja. Claude zeigt jede Einheit eines Objekts als Karte mit Miete heute, Vergleichsmiete, zulässiger Miete und dem Termin, ab dem du die Erhöhung verlangen kannst, farbig nach Potenzial. Die Grenze rechnet DealPilot als Investor mit dem Oberwert, den vorsichtigen Wert mit dem Mittelwert zeigt Claude daneben. Mit Übernehmen merkst du die Erhöhung vor, geschrieben wird erst nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mietpotenzial einheit einheiten wohnung wohnungen je wohnung mieterhoehung vergleichsmiete kappung uebernehmen vormerken mfh",
+      "sagen": "Zeig mir das Mietpotenzial je Wohnung von Objekt 2026-001.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-mietpotenzial_portfolio",
+      "r": "claude",
+      "frage": "Zeigt Claude eine Liste aller Einheiten mit Mietpotenzial?",
+      "a": "Claude listet alle Einheiten deiner Bestandsobjekte mit Potenzial, sortiert nach Mehrmiete oder nach Termin, auf Wunsch nur die, bei denen die Erhöhung jetzt möglich ist. Dazu die Summe je Monat und Jahr. Von der Liste aus übernimmst du einzelne Erhöhungen, wieder erst nach deinem Ja.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mietpotenzial portfolio bestand alle objekte liste jetzt moeglich mieterhoehung mehrmiete summe termin",
+      "sagen": "Zeig mir die Liste aller Einheiten mit Mietpotenzial, jetzt mögliche zuerst.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-mieterhoehung_schreiben",
+      "r": "claude",
+      "frage": "Kann Claude ein Mieterhöhungsschreiben erstellen?",
+      "a": "Ja, für eine Wohnung. Claude nennt dir vorher Miete heute, neue Miete, Begründung mit der Vergleichsmiete und ab wann sie gilt, und erstellt nach deinem Ja das Schreiben als PDF in der Ablage des Objekts. Den Namen des Mieters setzt nur DealPilot ein. Es bleibt ein Muster, keine Rechtsberatung, verschickt wird es von dir.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mieterhoehung schreiben brief verlangen 558a zustimmung mieter pdf erhoehungsverlangen",
+      "sagen": "Erstell das Mieterhöhungsschreiben für Wohnung 2 in Objekt 2026-001.",
+      "m": [
+       "fragt"
       ]
      },
      {
@@ -11733,6 +11873,81 @@
      ]
     },
     {
+     "id": "ueberblick-0-einrichten",
+     "kategorie": "ueberblick",
+     "titel": "Einrichten: die ersten Schritte in DealPilot",
+     "unterzeile": "Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen und Hilfe.",
+     "nutzen": "In wenigen Minuten eingerichtet, damit jedes Objekt mit deinen Werten rechnet.",
+     "dauer": 222,
+     "kapitel": [
+      {
+       "t": 0,
+       "titel": "Einstieg",
+       "stichworte": "Einrichten: die ersten Schritte in DealPilot. Anlegerprofil, Einstellungen, erstes Objekt, Verbindungen und Hilfe."
+      },
+      {
+       "t": 11,
+       "titel": "Willkommen an Bord",
+       "stichworte": "Nach dem Anmelden landest du im Start. Von hier aus richtest du DealPilot einmal ein, dann geht es los."
+      },
+      {
+       "t": 24,
+       "titel": "Zuerst: Dein Anlegerprofil",
+       "stichworte": "Damit rechnet jedes Objekt: Eigenkapital, Tilgung, Mindestwerte und dein Steuersatz. Einmal einstellen, gilt überall."
+      },
+      {
+       "t": 40,
+       "titel": "Dein Anlegerprofil",
+       "stichworte": "Ausgewogen, Vorsichtig und Renditeorientiert: ein Klick setzt die Vorgaben und die Gewichtung des Deal Score zusammen. Aktiv ist hier Ausgewogen."
+      },
+      {
+       "t": 56,
+       "titel": "Finanzierungsannahmen",
+       "stichworte": "Eigenkapital 10 % v. KP, Tilgung 1,5 %, Zinsbindung 10 Jahre und Zins: Marktzins 4,77 %. Mit diesen Werten startet jedes neue Objekt, im Objekt änderst du sie jederzeit."
+      },
+      {
+       "t": 74,
+       "titel": "Steuer",
+       "stichworte": "Dein Grenzsteuersatz: 40,45 %. Damit rechnet DealPilot den Cashflow nach Steuern in jedem Objekt, daneben Familie und Güterstand."
+      },
+      {
+       "t": 89,
+       "titel": "Kaufnebenkosten",
+       "stichworte": "Makler 3,57 %, Notar 1 %, Grundbuch 0,5 % und Bundesland Nordrhein-Westfalen. Die Grunderwerbsteuer kommt später aus der Postleitzahl des Objekts."
+      },
+      {
+       "t": 107,
+       "titel": "Dein erstes Objekt",
+       "stichworte": "Am schnellsten mit Unterlagen: Exposé, Mietaufstellung oder Kaufvertrag hineinziehen. DealPilot liest jeden Wert mit Quelle und fragt dann, wofür das Objekt ist."
+      },
+      {
+       "t": 129,
+       "titel": "Oder: Neues Objekt",
+       "stichworte": "Leer angelegt, oben die Datenaufnahme mit 5 Wegen: Exposé / Dokumente, Sprache, ImmoMetrica, Geführte Eingabe und DealPilot. Einer reicht, den Rest fragt DealPilot nach."
+      },
+      {
+       "t": 152,
+       "titel": "Verbindungen",
+       "stichworte": "Claude, ChatGPT, ViVi und Telegram-Bot, dazu 6 weitere, jede mit ihrem Stand. Verbunden wird nur, was du willst, Zugangsdaten bleiben verschlüsselt."
+      },
+      {
+       "t": 166,
+       "titel": "Mit Claude oder ChatGPT",
+       "stichworte": "Einmal verbunden, fragst du deine Objekte im Chat ab: Kennzahlen, Steuer, Unterlagen. Rechnen tut DealPilot, der Chat erklärt."
+      },
+      {
+       "t": 185,
+       "titel": "Hilfe mit F1",
+       "stichworte": "Wo du auch bist: F1 öffnet die Pilot-Hilfe. Suchen kostet nichts, dazu Themen, der Prozess-Atlas und „Zeig mir das Feld“."
+      },
+      {
+       "t": 201,
+       "titel": "Lernen",
+       "stichworte": "Videothek und Hilfe. Die Videothek zeigt jeden Bereich in wenigen Minuten, echte Aufnahmen aus der App."
+      }
+     ]
+    },
+    {
      "id": "ueberblick-1-quick-boarding",
      "kategorie": "ueberblick",
      "titel": "Quick-Check",
@@ -11878,7 +12093,7 @@
      "titel": "Vom neuen Objekt zum DealScore und Investment-PDF",
      "unterzeile": "Der ganze Weg am Stück, in fünf Minuten.",
      "nutzen": "Der komplette Flugplan eines Ankaufs, ohne ein einziges Mal die Daten abzutippen.",
-     "dauer": 331,
+     "dauer": 332,
      "kapitel": [
       {
        "t": 0,
@@ -11886,112 +12101,112 @@
        "stichworte": "Vom neuen Objekt zum DealScore und Investment-PDF. Der ganze Weg am Stück, in fünf Minuten."
       },
       {
-       "t": 13,
+       "t": 15,
        "titel": "Ein neues Objekt",
        "stichworte": "Links „Neues Objekt“, oder du übernimmst ein Ergebnis aus dem Quick Boarding (Überblick 1)."
       },
       {
-       "t": 25,
+       "t": 27,
        "titel": "Das Beispiel",
        "stichworte": "Ein Mehrfamilienhaus: Westerfeldstr. 140, Bielefeld, 6 Wohnungen, 390 m², Baujahr 1967, Kaufpreis 545.000 €. Adresse, Objektart, Fläche, Baujahr, mehr braucht der Start nicht."
       },
       {
-       "t": 44,
+       "t": 46,
        "titel": "Marktbewertung · Stufe 2",
        "stichworte": "Mit Kaufpreis und Miete: bereit. Ein Klick, DealPilot holt Lage, Vergleichspreise und Mieten."
       },
       {
-       "t": 57,
+       "t": 59,
        "titel": "Marktbewertung · Stufe 2",
        "stichworte": "Standort, Vergleichsdaten, Bodenrichtwert, Schritt für Schritt."
       },
       {
-       "t": 69,
+       "t": 70,
        "titel": "Marktpreis und Lage",
-       "stichworte": "Marktpreisindikation 1.017.000 €, dein Preis: Deutlich unter Markt. Mikrolage Sehr gut · 8,4, Makrolage Durchschnittlich · 5,0."
+       "stichworte": "Marktpreisindikation aus Angeboten 860.000 €, dein Kaufpreis liegt darunter. Amtliche Gegenprobe 710.000 €. Mikrolage Sehr gut · 9,0, Makrolage Durchschnittlich · 5,1."
       },
       {
-       "t": 85,
+       "t": 86,
        "titel": "Investition",
        "stichworte": "Kaufpreis 545.000 €, die Nebenkosten kommen aus deinen Standardwerten."
       },
       {
-       "t": 94,
+       "t": 96,
        "titel": "Investition",
        "stichworte": "Kaufpreis 545.000 €. Nebenkosten: Makler 3,57 %, Notar 1 %, Grundbuch 0,5 %, Grunderwerbsteuer Nordrhein-Westfalen 6,5 % nach PLZ, zusammen 62.602 € (11,5 %)."
       },
       {
-       "t": 112,
+       "t": 113,
        "titel": "Miete",
-       "stichworte": "Ist: 2.805 € kalt im Monat, 7,19 €/m², die Marktbewertung sieht 9,49 €/m². Der Abstand ist dein Potenzial."
+       "stichworte": "Ist: 2.805 € kalt im Monat, 7,19 €/m², die Marktbewertung sieht 9,20 €/m². Der Abstand ist dein Potenzial."
       },
       {
-       "t": 126,
+       "t": 127,
        "titel": "Kapitaldeckung",
        "stichworte": "Eigenkapital und Darlehen müssen die Gesamtinvestition decken, ein Klick passt das Darlehen an."
       },
       {
-       "t": 139,
+       "t": 141,
        "titel": "Finanzierung",
        "stichworte": "Eigenkapital 74.592 €, Darlehen 543.010 € zu 4,0 %, der Marktzins für 10 Jahre liegt bei 4,71 %."
       },
       {
-       "t": 152,
+       "t": 153,
        "titel": "Finanzierung",
        "stichworte": "Rate 2.262,54 € im Monat, Beleihung 99,6 %."
       },
       {
-       "t": 162,
+       "t": 163,
        "titel": "Bewirtschaftung",
        "stichworte": "Laufende Kosten 22.866 € im Jahr, 65,8 % der Kaltmiete, umlagefähig und nicht umlagefähig getrennt, mit Rücklage."
       },
       {
-       "t": 177,
+       "t": 178,
        "titel": "Steuer",
        "stichworte": "Gebäudeanteil 32,72 %, AfA 6,25 % eigener Satz, 12.227,70 € Abschreibung im Jahr."
       },
       {
-       "t": 188,
+       "t": 190,
        "titel": "Steuer",
        "stichworte": "Ergebnis aus Vermietung: -11.813 € im ersten Jahr, mit deinem Grenzsteuersatz verrechnet."
       },
       {
-       "t": 202,
+       "t": 203,
        "titel": "Kennzahlen mit Ampel",
        "stichworte": "Cashflow -306 € stark negativ, DSCR 0,87 kritisch, Nettorendite 3,82 % durchschnittlich, LTV 99,6 % erhöht."
       },
       {
-       "t": 216,
+       "t": 217,
        "titel": "Das Urteil",
        "stichworte": "Investor Deal Score 55 · Solide, Investment 63, Finanzierung 31. Modul 12 zeigt, wie es entsteht."
       },
       {
-       "t": 231,
+       "t": 232,
        "titel": "Drei Fassungen",
        "stichworte": "Beim Klick fragt DealPilot: Kombi, Kurzfassung oder Bankfassung. Vorausgewählt ist die Kombi."
       },
       {
-       "t": 244,
+       "t": 245,
        "titel": "Das Investment-PDF",
        "stichworte": "Ein Klick, der Business-Case für die Bank: Kaufpreis, Finanzierung, Cashflow, DSCR und LTV, Stresstest."
       },
       {
-       "t": 262,
+       "t": 263,
        "titel": "Deckblatt",
        "stichworte": "Objekt, Kaufpreis, Eckdaten, in deiner Marke oder als neutrale Bankfassung."
       },
       {
-       "t": 277,
+       "t": 278,
        "titel": "Auf einen Blick",
        "stichworte": "Die wichtigsten Zahlen auf einer Seite, dazu der Investor Deal Score mit Investment- und Finanzierungs-Score."
       },
       {
-       "t": 295,
+       "t": 296,
        "titel": "Objekt und Lage",
        "stichworte": "Das Objekt mit seinen Eckdaten und seiner Lage, die Bank sieht, was sie finanziert."
       },
       {
-       "t": 311,
+       "t": 312,
        "titel": "Finanzierung und Anschluss",
        "stichworte": "Darlehen, Zins, Restschuld und Anschluss, das will die Bank sehen."
       }
@@ -15546,11 +15761,11 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "5f55551b77ea0cc0",
+  "hilfe_gesamt": "9633ba83efbd1ddd",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",
-  "bewertung": "04de3c89011b4b50",
+  "bewertung": "650f74fd1aaa2537",
   "landing_fragen": "c95130eb227eb91e"
  }
 }

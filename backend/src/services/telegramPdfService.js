@@ -35,6 +35,7 @@ const ARTEN = {
   dok_trackrecord: { name: 'Track Record (einheitlich)', objekt: false },
   dok_bankexport: { name: 'Bankexport (einheitlich)', objekt: false },
   dok_vermoegen: { name: 'Vermögen & Haushalt (einheitlich)', objekt: false },   /* v3226 */
+  dok_mieterhoehung: { name: 'Mieterhöhungsverlangen', objekt: true },   /* v6510 · § 558a BGB, optionen { nr, stufe, zugang } */
   html: { name: 'Dokument', objekt: false }   /* v3183 · fertiges HTML der App drucken */
 };
 

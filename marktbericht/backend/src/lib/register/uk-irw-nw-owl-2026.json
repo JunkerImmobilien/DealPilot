@@ -1488,28 +1488,937 @@
   },
   {
     "land_code": "NW",
-    "ags": "05770",
-    "gasl": "31700",
     "ebene": "kreis",
-    "gebiet_name": "Kreis Minden-Lübbecke (ohne Stadt Minden)",
-    "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke",
     "kennzahl": "umrechnung_irw",
-    "zweig": "alle",
     "stufe": "A",
     "stichtag": "2026-01-01",
     "berichtsjahr": 2026,
     "jahrgang": 2026,
-    "vollstaendig": false,
-    "zugang": "nicht abgeleitet",
-    "warum_kein_wert": "Der Gutachterausschuss im Kreis Minden-Lübbecke hat keine Immobilienrichtwerte beschlossen (BORIS-NRW, Verfügbarkeitsebene: „Richtwerte noch nicht beschlossen\", gemessen 21.10.2026 für Hüllhorst). Amtliche Vergleichsfaktoren stehen dort im Grundstücksmarktbericht (Abschnitte 5.1.2 und 6.1.2, siehe vergleichsfaktoren_nrw.js).",
-    "quelle_url": "https://www.wms.nrw.de/boris/wms_nw_irw",
     "lizenz": "dl-de/zero-2-0",
+    "quellenvermerk": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke, Örtliche Fachinformationen zu den Immobilienrichtwerten 2026 (BORIS-NRW), dl-de/zero-2-0",
+    "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
+    "quelle_parser": "manuell (Seitenbild des PDF und BORIS-NRW WMS wms_nw_irw, 07.12.2026)",
+    "vollstaendig": true,
+    "ags": "05770",
+    "gasl": "31700",
+    "gebiet_name": "Kreis Minden-Lübbecke (ohne Stadt Minden)",
+    "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke",
+    "zweig": "efh_zfh",
+    "geltungsbereich": {
+      "teilmarkt": 2,
+      "objektarten": [
+        "efh",
+        "zfh",
+        "dhh",
+        "rh"
+      ],
+      "objektarten_ausgeschlossen": [
+        "mfh",
+        "etw"
+      ],
+      "gemeinden": "alle Gemeinden des Kreises Minden-Lübbecke außer der Stadt Minden (eigener Ausschuss, GASL 26100)",
+      "hinweis": "Titel des Dokuments: „Teilmarkt freistehende Ein- und Zweifamilienhäuser / Doppel- und Reihenhäuser“ (S. 1). Der Ausschuss führt keinen eigenen Teilmarkt 3 (BORIS-NRW WMS Ebene 15 ohne Treffer, 07.12.2026); Doppelhaushälften, Reihenend- und Reihenmittelhäuser rechnen über die Anbauweise dieses Modells (0,905, S. 3).",
+      "ausserhalb_wortlaut": "Die Immobilienrichtwerte beziehen sich ausschließlich auf Weiterverkäufe (nicht auf Neubauten), gelten für schadenfreie Objekte und nicht für selbstständig nutzbare Teilflächen (S. 1)."
+    },
+    "formel": {
+      "form": "irw_umrechnung",
+      "verknuepfung": "multiplikativ",
+      "interpolation": "keine (Klassen)",
+      "extrapolation": false,
+      "irw_lageangepasst": false,
+      "rundung_eur_qm": 10,
+      "rundung_hinweis": "Anwendungsbeispiel S. 5: „= rd. 1.850 €/m²“, danach „120 m² Wohnfläche x 1.850 €/m² Wohnfläche = 222.000 €“ — der angepasste Richtwert wird auf 10 €/m² gerundet und so weitergerechnet.",
+      "stellplaetze_im_irw": false,
+      "stellplaetze_hinweis": "Die Immobilienrichtwerte „beinhalten keine Nebengebäude (Garagen, Carports, Schuppen, etc.)“; „Werte für Garagen, Carports und Nebengebäude sind sachverständig zu veranschlagen“ (S. 1).",
+      "nebengebaeude": {
+        "im_irw": false,
+        "seite": "S. 1",
+        "wortlaut": "Folgende Werte können hierfür angesetzt werden: BJ >2000: Garage 19.000 €, Doppelgarage 30.000 €, Carport 6.000 €, Doppelcarport 10.000 € · BJ >1980: Garage 10.000 €, Doppelgarage 16.000 €, Carport 3.000 €, Doppelcarport 5.000 € · BJ <1980: Garage 4.000 €, Doppelgarage 6.000 €, Carport 2.000 €, Doppelcarport 3.500 €",
+        "zuschlaege_eur": {
+          "bj_ueber_2000": {
+            "garage": 19000,
+            "doppelgarage": 30000,
+            "carport": 6000,
+            "doppelcarport": 10000
+          },
+          "bj_ueber_1980": {
+            "garage": 10000,
+            "doppelgarage": 16000,
+            "carport": 3000,
+            "doppelcarport": 5000
+          },
+          "bj_unter_1980": {
+            "garage": 4000,
+            "doppelgarage": 6000,
+            "carport": 2000,
+            "doppelcarport": 3500
+          }
+        }
+      },
+      "normobjekt": {
+        "ergaenzende_gebaeudeart": "freistehend",
+        "gebaeudeart": "Einfamilienhaus",
+        "baujahr": "1961 - 1970",
+        "wohnflaeche": "126 m² - 150 m²",
+        "modernisierung": "nicht modernisiert/kleine Modernisierungen",
+        "gebaeudestandard": "mittel",
+        "vollgeschosse": 1,
+        "grundstuecksflaeche": "501 m² - 1.000 m²",
+        "bodenrichtwert": "111 €/m² - 140 €/m²",
+        "seite": "S. 2 (Gebäudeart „Einfamilienhaus“ aus dem Beispiel S. 5)",
+        "hinweis": "„Da die Darstellung in BORIS bei den Merkmalen Baujahr und Bodenwert nur Einzelwerte erlaubt, ist dort ein Wert in der hier angegebenen Normklasse gegeben. Der Immobilienrichtwert bezieht sich allerdings auf die gesamte Normklasse und nicht nur auf den Einzelwert.“ (S. 2)"
+      },
+      "merkmale": [
+        {
+          "id": "gebaeudeart",
+          "name": "Gebäudeart",
+          "eingabe": "gebaeudeart",
+          "art": "kategorien",
+          "norm_feld": "GART",
+          "norm": "Einfamilienhaus",
+          "zuordnung": {
+            "efh": "Einfamilienhaus",
+            "efh_einlieger": "Einfamilienhaus mit Einliegerwohnung",
+            "zfh": "Zweifamilienhaus"
+          },
+          "norm_zuordnung": {
+            "13": "Einfamilienhaus",
+            "17": "Zweifamilienhaus"
+          },
+          "werte": {
+            "Einfamilienhaus": 1,
+            "Einfamilienhaus mit Einliegerwohnung": 0.976,
+            "Zweifamilienhaus": 0.976
+          }
+        },
+        {
+          "id": "anbauweise",
+          "name": "Anbauweise",
+          "eingabe": "anbauweise",
+          "art": "kategorien",
+          "norm_feld": "EGART",
+          "norm": "freistehend",
+          "norm_zuordnung": {
+            "1": "freistehend",
+            "2": "doppelhaushaelfte",
+            "4": "reihenmittelhaus",
+            "5": "reihenendhaus"
+          },
+          "zuordnung_herkunft": "Tabelle S. 3: „Doppelhaushälfte, Reihenmittelhaus, Reihenendhaus 0,905“ (ein Koeffizient für alle drei).",
+          "werte": {
+            "freistehend": 1,
+            "doppelhaushaelfte": 0.905,
+            "reihenendhaus": 0.905,
+            "reihenmittelhaus": 0.905
+          }
+        },
+        {
+          "id": "baujahr",
+          "name": "Baujahr",
+          "eingabe": "baujahr",
+          "art": "klassen",
+          "norm_feld": "BJ",
+          "norm": "1961 - 1970",
+          "zuordnung_herkunft": "S. 2: „Als Baujahr ist das Ursprungsjahr anzuhalten, auch im Falle von modernisierten Objekten“. Die Tabelle endet bei 2020 (Weiterverkäufe, keine Neubauten); vor 1900 und ab 2021 kein Koeffizient.",
+          "klassen": [
+            {
+              "name": "1900 - 1940",
+              "von": 1900,
+              "bis": 1940,
+              "uk": 0.821
+            },
+            {
+              "name": "1941 - 1950",
+              "von": 1941,
+              "bis": 1950,
+              "uk": 0.883
+            },
+            {
+              "name": "1951 - 1960",
+              "von": 1951,
+              "bis": 1960,
+              "uk": 0.953
+            },
+            {
+              "name": "1961 - 1970",
+              "von": 1961,
+              "bis": 1970,
+              "uk": 1
+            },
+            {
+              "name": "1971 - 1980",
+              "von": 1971,
+              "bis": 1980,
+              "uk": 1.087
+            },
+            {
+              "name": "1981 - 1990",
+              "von": 1981,
+              "bis": 1990,
+              "uk": 1.212
+            },
+            {
+              "name": "1991 - 2000",
+              "von": 1991,
+              "bis": 2000,
+              "uk": 1.374
+            },
+            {
+              "name": "2001 - 2010",
+              "von": 2001,
+              "bis": 2010,
+              "uk": 1.469
+            },
+            {
+              "name": "2011 - 2020",
+              "von": 2011,
+              "bis": 2020,
+              "uk": 1.632
+            }
+          ]
+        },
+        {
+          "id": "wohnflaeche",
+          "name": "Wohnfläche",
+          "eingabe": "wohnflaeche",
+          "art": "klassen",
+          "norm_feld": "WHNFL",
+          "norm": "126 - 150",
+          "runden": 0,
+          "klassen": [
+            {
+              "name": "< 100",
+              "von": null,
+              "bis": 99,
+              "uk": 1.2
+            },
+            {
+              "name": "100 - 125",
+              "von": 100,
+              "bis": 125,
+              "uk": 1.095
+            },
+            {
+              "name": "126 - 150",
+              "von": 126,
+              "bis": 150,
+              "uk": 1
+            },
+            {
+              "name": "151 - 175",
+              "von": 151,
+              "bis": 175,
+              "uk": 0.889
+            },
+            {
+              "name": "176 - 200",
+              "von": 176,
+              "bis": 200,
+              "uk": 0.841
+            },
+            {
+              "name": "> 200",
+              "von": 201,
+              "bis": null,
+              "uk": 0.717
+            }
+          ]
+        },
+        {
+          "id": "modernisierung",
+          "name": "Modernisierungsgrad",
+          "eingabe": "mgrad",
+          "art": "kategorien",
+          "norm_feld": "MGRAD",
+          "norm": "ursprünglicher Zustand, kleinere Modernisierungen",
+          "zuordnung": {
+            "1": "ursprünglicher Zustand, kleinere Modernisierungen",
+            "2": "ursprünglicher Zustand, kleinere Modernisierungen",
+            "3": "mittlerer Modernisierungsgrad",
+            "4": "überwiegend modernisiert",
+            "5": "überwiegend modernisiert"
+          },
+          "punkte_zuordnung": [
+            {
+              "von": 0,
+              "bis": 5,
+              "wert": 2
+            },
+            {
+              "von": 6,
+              "bis": 10,
+              "wert": 3
+            },
+            {
+              "von": 11,
+              "bis": 20,
+              "wert": 4
+            }
+          ],
+          "punkte_zuordnung_herkunft": "Merkmalsdefinition des Ausschusses, S. 3: „ursprünglicher Zustand, kleinere Modernisierungen 0 – 5 Pkt · mittlerer Modernisierungsgrad 6 – 10 Pkt · überwiegend bis umfassend modernisiert 11 – 20 Pkt“ (Anlage 2 Nr. I 2 ImmoWertV). IRW-Codes 1 (nicht modernisiert) und 2 (kleine) gehören zur ersten, 4 und 5 zur dritten Stufe.",
+          "werte": {
+            "ursprünglicher Zustand, kleinere Modernisierungen": 1,
+            "mittlerer Modernisierungsgrad": 1.069,
+            "überwiegend modernisiert": 1.281
+          }
+        },
+        {
+          "id": "gebaeudestandard",
+          "name": "Gebäudestandard",
+          "eingabe": "standardstufe",
+          "art": "klassen",
+          "norm_feld": "GSTAND",
+          "norm": "mittel",
+          "runden": 1,
+          "norm_zuordnung": {
+            "1": "einfach",
+            "2": "einfach",
+            "3": "einfach",
+            "4": "mittel",
+            "5": "mittel",
+            "6": "gehoben",
+            "7": "gehoben",
+            "8": "gehoben",
+            "9": "gehoben",
+            "10": "gehoben"
+          },
+          "zuordnung_herkunft": "Merkmalsdefinition des Ausschusses, S. 2: „einfach 1,0 – 2,2 · mittel 2,3 – 3,2 · gehoben > 3,2“ (Standardstufe nach Anlage 4 ImmoWertV, eine Nachkommastelle wie im IRW-Datenmodell Feld 60).",
+          "klassen": [
+            {
+              "name": "einfach",
+              "von": 1,
+              "bis": 2.2,
+              "uk": 0.867
+            },
+            {
+              "name": "mittel",
+              "von": 2.3,
+              "bis": 3.2,
+              "uk": 1
+            },
+            {
+              "name": "gehoben",
+              "von": 3.3,
+              "bis": 5,
+              "uk": 1.06
+            }
+          ]
+        },
+        {
+          "id": "vollgeschosse",
+          "name": "Anzahl der Vollgeschosse",
+          "eingabe": "geschosse",
+          "zaehlweise": "vollgeschosse",
+          "zaehlweise_text": "Vollgeschosse ohne Keller und ohne ein Dachgeschoss, das kein Vollgeschoss ist (Grundstücksmarktbericht 2026 S. 55 bis 56).",
+          "vollgeschosse_aus_nhk": true,
+          "vollgeschosse_aus_nhk_beleg": "Merkmal „Anzahl der Vollgeschosse“ (LGDIR_2_0531700_2026.pdf S. 1 Normobjekt „1“, Tabelle S. 3 mit 1 und 2); das Dachgeschoss führt der Ausschuss nicht als eigene Klasse. Grundstücksmarktbericht 2026 S. 55–56: „Typisch für Doppelhaushälften … ist die eingeschossige Bauweise“, Reihenhäuser „zweigeschossig“ — gezählt werden Vollgeschosse ohne das (ausgebaute) Dachgeschoss. Passt zur Ableitung aus der NHK-Gebäudeart (x.0y/x.2y = 1, x.1y/x.3y = 2), Marcel 07.12.2026.",
+          "art": "klassen",
+          "norm_feld": "ANZG",
+          "norm": "1",
+          "zuordnung_herkunft": "Tabelle S. 3 „Anzahl der Vollgeschosse“ mit 1 und 2; drei und mehr führt der Ausschuss nicht (kein Wert).",
+          "klassen": [
+            {
+              "name": "1",
+              "von": 1,
+              "bis": 1,
+              "uk": 1
+            },
+            {
+              "name": "2",
+              "von": 2,
+              "bis": 2,
+              "uk": 1.051
+            }
+          ]
+        },
+        {
+          "id": "grundstuecksflaeche",
+          "name": "Grundstücksgröße",
+          "eingabe": "grundstuecksflaeche",
+          "art": "klassen",
+          "norm_feld": "FLAE",
+          "norm": "501 - 1.000",
+          "runden": 0,
+          "norm_zuordnung": {
+            "500-1000": "501 - 1.000",
+            "501-1000": "501 - 1.000"
+          },
+          "zuordnung_herkunft": "Das Zonenfeld FLAE lautet „500-1000“, das Dokument nennt die Normklasse „501 m² - 1.000 m²“ (S. 2) — dieselbe Klasse.",
+          "klassen": [
+            {
+              "name": "< 501",
+              "von": null,
+              "bis": 500,
+              "uk": 0.939
+            },
+            {
+              "name": "501 - 1.000",
+              "von": 501,
+              "bis": 1000,
+              "uk": 1
+            },
+            {
+              "name": "> 1.000",
+              "von": 1001,
+              "bis": null,
+              "uk": 1.023
+            }
+          ]
+        },
+        {
+          "id": "bodenrichtwert",
+          "name": "Boden-/Lagewert (Bodenrichtwert)",
+          "eingabe": "bodenrichtwert",
+          "art": "klassen",
+          "norm_feld": "BOWL",
+          "norm": "111 - 140",
+          "runden": 0,
+          "zuordnung_herkunft": "Tabelle S. 3 „Bodenrichtwert in €/m²“; unter 20 €/m² kein Koeffizient.",
+          "klassen": [
+            {
+              "name": "20 - 50",
+              "von": 20,
+              "bis": 50,
+              "uk": 0.876
+            },
+            {
+              "name": "51 - 80",
+              "von": 51,
+              "bis": 80,
+              "uk": 0.928
+            },
+            {
+              "name": "81 - 110",
+              "von": 81,
+              "bis": 110,
+              "uk": 0.968
+            },
+            {
+              "name": "111 - 140",
+              "von": 111,
+              "bis": 140,
+              "uk": 1
+            },
+            {
+              "name": "141 - 170",
+              "von": 141,
+              "bis": 170,
+              "uk": 1.08
+            },
+            {
+              "name": "> 170",
+              "von": 171,
+              "bis": null,
+              "uk": 1.136
+            }
+          ]
+        }
+      ],
+      "hinweis_ausschuss": "„Insbesondere in den Randbereichen der Merkmalsklassen sind die Umrechnungskoeffizienten sachverständig anzuwenden.“ (S. 2)"
+    },
+    "anwendungsbeispiel": {
+      "seite": "S. 5",
+      "irw": 1650,
+      "objekt": {
+        "gebaeudeart": "efh",
+        "anbauweise": "freistehend",
+        "baujahr": 1978,
+        "wohnflaeche": 120,
+        "mgrad": 3,
+        "standardstufe": "einfach",
+        "geschosse": 2,
+        "grundstuecksflaeche": 850,
+        "bodenrichtwert": 90
+      },
+      "norm_zone": {
+        "GART": "13",
+        "EGART": "1",
+        "BJ": "1965",
+        "WHNFL": "126-150",
+        "MGRAD": "2",
+        "GSTAND": "5",
+        "ANZG": "1",
+        "FLAE": "500-1000",
+        "BOWL": "125"
+      },
+      "norm_zone_herkunft": "Zonenfelder der Richtwertzone 1005 (Lübbecke, IRW 1.650 €/m², BORIS-NRW WMS wms_nw_irw Ebene 18, Abruf 07.12.2026) — dieselben Normklassen wie das Beispiel.",
+      "faktoren": {
+        "gebaeudeart": 1,
+        "anbauweise": 1,
+        "baujahr": 1.087,
+        "wohnflaeche": 1.095,
+        "modernisierung": 1.069,
+        "gebaeudestandard": 0.867,
+        "vollgeschosse": 1.051,
+        "grundstuecksflaeche": 1,
+        "bodenrichtwert": 0.968
+      },
+      "ergebnis_eur_qm": 1850,
+      "toleranz_eur_qm": 1,
+      "wohnflaeche": 120,
+      "ergebnis_eur": 222000,
+      "ergebnis_eur_gerundet": 220000,
+      "wortlaut": "1.650 €/m² x 1,000 x 1,000 x 1,087 x 1,095 x 1,069 x 0,867 x 1,051 x 1,000 x 0,968 = rd. 1.850 €/m² · vorläufiger Vergleichswert: 120 m² Wohnfläche x 1.850 €/m² Wohnfläche = 222.000 € · rd. 220.000 €"
+    },
     "belege": [
-      "BORIS-NRW WMS wms_nw_irw, Ebene 1 (irw_verfuegbarkeit), GESL 05770016, STATUS „Richtwerte noch nicht beschlossen\", Abruf 21.10.2026; Shape IRW_2026 (19.388 Sätze, 71 Ausschüsse) führt GASL 31700 nicht."
+      "Örtliche Fachinformationen zur Verwendung der Immobilienrichtwerte für den Teilmarkt freistehende Ein- und Zweifamilienhäuser / Doppel- und Reihenhäuser, Stichtag 01.01.2026: S. 1 Hinweise (1.752 Kaufpreise 2021–2025, multiple Regression, Weiterverkäufe, ohne Nebengebäude, Werte für Garagen/Carports), S. 2 Normobjekt und Merkmalsdefinitionen, S. 3 Modernisierungsgrad und Tabellen der Umrechnungskoeffizienten, S. 5 Anwendungsbeispiel (IRW 1.650 €/m², rd. 1.850 €/m², 222.000 €).",
+      "BORIS-NRW WMS wms_nw_irw, Abruf 07.12.2026, GESL 05770020 (Lübbecke): Ebene 1 STATUS „Richtwerte verfuegbar“; Ebene 18 WNUM 1005, IMRW 1650, STAG 01.01.2026, TEILMA 2, GART 13, EGART 1, BJ 1965, WHNFL 126-150, FLAE 500-1000, BOWL 125, GSTAND 5, MGRAD 2, ANZG 1, BRECHV 2, UDOK_URL LGDIR_2_0531700_2026.pdf; Ebene 15 (Doppel-/Reihenhäuser) ohne Treffer.",
+      "Die Richtwertzonen sind NICHT lageangepasst: Bodenrichtwert und Grundstücksgröße sind eigene Merkmale der Umrechnung (S. 3)."
     ],
-    "modellversion": "IRW NRW 2026",
-    "quelle_parser": "WMS-Abruf und Shape-Auswertung (21.10.2026, v2620)",
-    "modellansaetze": {},
-    "quellenvermerk": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke, Örtliche Fachinformationen zu den Immobilienrichtwerten 2026 (BORIS-NRW), dl-de/zero-2-0"
+    "seite": "S. 1–5",
+    "quelle_url": "https://www.boris.nrw.de/borisfachdaten/lgd/irw/2026/LGDIR_2_0531700_2026.pdf",
+    "modellansaetze": {
+      "teilmarkt_code": 2,
+      "normobjekt_quelle": "PDF S. 2 und Zonenfelder GART/EGART/BJ/WHNFL/MGRAD/GSTAND/ANZG/FLAE/BOWL",
+      "rundung_uk": 3,
+      "brechv": 2,
+      "kaufpreise": "1.752 Kaufpreise 2021–2025 (S. 1)"
+    }
+  },
+  {
+    "land_code": "NW",
+    "ebene": "kreis",
+    "kennzahl": "umrechnung_irw",
+    "stufe": "A",
+    "stichtag": "2026-01-01",
+    "berichtsjahr": 2026,
+    "jahrgang": 2026,
+    "lizenz": "dl-de/zero-2-0",
+    "quellenvermerk": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke, Örtliche Fachinformationen zu den Immobilienrichtwerten 2026 (BORIS-NRW), dl-de/zero-2-0",
+    "modellversion": "IRW NRW 2026 (Örtliche Fachinformationen)",
+    "quelle_parser": "manuell (Seitenbild des PDF und BORIS-NRW WMS wms_nw_irw, 07.12.2026)",
+    "vollstaendig": true,
+    "ags": "05770",
+    "gasl": "31700",
+    "gebiet_name": "Kreis Minden-Lübbecke (ohne Stadt Minden)",
+    "gaa_name": "Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke",
+    "zweig": "etw",
+    "geltungsbereich": {
+      "teilmarkt": 1,
+      "objektarten": [
+        "etw"
+      ],
+      "objektarten_ausgeschlossen": [
+        "efh",
+        "zfh",
+        "dhh",
+        "rh",
+        "mfh"
+      ],
+      "gemeinden": "alle Gemeinden des Kreises Minden-Lübbecke außer der Stadt Minden (eigener Ausschuss, GASL 26100)",
+      "ausserhalb_wortlaut": "Die Immobilienrichtwerte beziehen sich ausschließlich auf Weiterverkäufe (nicht auf Neubauten oder Erstverkäufe aus Umwandlungen) und gelten für schadenfreie Objekte (S. 1)."
+    },
+    "formel": {
+      "form": "irw_umrechnung",
+      "verknuepfung": "multiplikativ",
+      "interpolation": "keine (Klassen)",
+      "extrapolation": false,
+      "irw_lageangepasst": false,
+      "rundung_eur_qm": 10,
+      "rundung_hinweis": "Anwendungsbeispiel S. 5: „= rd. 1.230 €/m² Wohnfläche“, danach „120 m² Wohnfläche x 1.230 €/m² Wohnfläche = 147.600 €“ — der angepasste Richtwert wird auf 10 €/m² gerundet und so weitergerechnet.",
+      "stellplaetze_im_irw": false,
+      "stellplaetze_hinweis": "Die Immobilienrichtwerte „beinhalten keine Pkw-Stellplätze oder Garagen“; „Werte für Garagen, Stellplätze und Sondernutzungsrechte sind sachverständig zu veranschlagen“ (S. 1).",
+      "nebengebaeude": {
+        "im_irw": false,
+        "seite": "S. 1",
+        "wortlaut": "Folgende Werte können hierfür angesetzt werden: Garagenstellplatz 4.000 €, Stellplatz 1.000 €, Carport 2.000 €, Tiefgaragenstellplatz 7.000 €",
+        "zuschlaege_eur": {
+          "garagenstellplatz": 4000,
+          "stellplatz": 1000,
+          "carport": 2000,
+          "tiefgaragenstellplatz": 7000
+        }
+      },
+      "normobjekt": {
+        "baujahr": "1991 - 2000",
+        "wohnflaeche": "50 m² - 110 m²",
+        "modernisierung": "ursprünglicher Zustand, kleinere Modernisierungen",
+        "gebaeudestandard": "mittel",
+        "geschosse": "1 - 2",
+        "einheiten": "6 - 10",
+        "bodenrichtwert": "121 €/m² - 600 €/m²",
+        "aufzug": "nicht vorhanden",
+        "balkon": "vorhanden (Balkon/Terrasse)",
+        "mietsituation": "unvermietet",
+        "seite": "S. 2",
+        "hinweis": "Das Beispiel S. 5 nennt beim Richtwert „Anzahl Wohneinheiten im Gebäude 5 - 10“, das Zonenfeld ANZEGEB ebenso „5-10“; Normobjekt (S. 2) und Tabelle (S. 3, fett) führen „6 - 10“. Beides ist die Normklasse (Koeffizient 1,000)."
+      },
+      "merkmale": [
+        {
+          "id": "baujahr",
+          "name": "Baujahr",
+          "eingabe": "baujahr",
+          "art": "klassen",
+          "norm_feld": "BJ",
+          "norm": "1991 - 2000",
+          "zuordnung_herkunft": "S. 2: Ursprungsbaujahr, auch bei modernisierten Objekten. Tabelle S. 3 von 1950 bis 2020; davor und ab 2021 kein Koeffizient.",
+          "klassen": [
+            {
+              "name": "1950 - 1960",
+              "von": 1950,
+              "bis": 1960,
+              "uk": 0.658
+            },
+            {
+              "name": "1961 - 1970",
+              "von": 1961,
+              "bis": 1970,
+              "uk": 0.793
+            },
+            {
+              "name": "1971 - 1980",
+              "von": 1971,
+              "bis": 1980,
+              "uk": 0.824
+            },
+            {
+              "name": "1981 - 1990",
+              "von": 1981,
+              "bis": 1990,
+              "uk": 0.906
+            },
+            {
+              "name": "1991 - 2000",
+              "von": 1991,
+              "bis": 2000,
+              "uk": 1
+            },
+            {
+              "name": "2001 - 2010",
+              "von": 2001,
+              "bis": 2010,
+              "uk": 1.108
+            },
+            {
+              "name": "2011 - 2020",
+              "von": 2011,
+              "bis": 2020,
+              "uk": 1.301
+            }
+          ]
+        },
+        {
+          "id": "wohnflaeche",
+          "name": "Wohnfläche",
+          "eingabe": "wohnflaeche",
+          "art": "klassen",
+          "norm_feld": "WHNFL",
+          "norm": "50 - 110",
+          "runden": 0,
+          "zuordnung_herkunft": "Tabelle S. 3: „50-110 1,000 · > 110 0,990“; unter 50 m² kein Koeffizient.",
+          "klassen": [
+            {
+              "name": "50 - 110",
+              "von": 50,
+              "bis": 110,
+              "uk": 1
+            },
+            {
+              "name": "> 110",
+              "von": 111,
+              "bis": null,
+              "uk": 0.99
+            }
+          ]
+        },
+        {
+          "id": "modernisierung",
+          "name": "Modernisierungsgrad",
+          "eingabe": "mgrad",
+          "art": "kategorien",
+          "norm_feld": "MGRAD",
+          "norm": "ursprünglicher Zustand, kleinere Modernisierungen",
+          "zuordnung": {
+            "1": "ursprünglicher Zustand, kleinere Modernisierungen",
+            "2": "ursprünglicher Zustand, kleinere Modernisierungen",
+            "3": "mittlerer Modernisierungsgrad",
+            "4": "überwiegend modernisiert",
+            "5": "überwiegend modernisiert"
+          },
+          "punkte_zuordnung": [
+            {
+              "von": 0,
+              "bis": 5,
+              "wert": 2
+            },
+            {
+              "von": 6,
+              "bis": 10,
+              "wert": 3
+            },
+            {
+              "von": 11,
+              "bis": 20,
+              "wert": 4
+            }
+          ],
+          "punkte_zuordnung_herkunft": "Merkmalsdefinition des Ausschusses, S. 3: „ursprünglicher Zustand, kleinere Modernisierungen 0 – 5 Pkt · mittlerer Modernisierungsgrad 6 – 10 Pkt · überwiegend bis umfassend modernisiert 11 – 20 Pkt“ (Anlage 2 Nr. I 2 ImmoWertV). IRW-Codes 1 (nicht modernisiert) und 2 (kleine) gehören zur ersten, 4 und 5 zur dritten Stufe.",
+          "werte": {
+            "ursprünglicher Zustand, kleinere Modernisierungen": 1,
+            "mittlerer Modernisierungsgrad": 1.031,
+            "überwiegend modernisiert": 1.099
+          }
+        },
+        {
+          "id": "gebaeudestandard",
+          "name": "Gebäudestandard",
+          "eingabe": "standardstufe",
+          "art": "klassen",
+          "norm_feld": "GSTAND",
+          "norm": "mittel",
+          "runden": 1,
+          "norm_zuordnung": {
+            "1": "einfach",
+            "2": "einfach",
+            "3": "einfach",
+            "4": "mittel",
+            "5": "mittel",
+            "6": "gehoben",
+            "7": "gehoben",
+            "8": "gehoben",
+            "9": "gehoben",
+            "10": "gehoben"
+          },
+          "zuordnung_herkunft": "Merkmalsdefinition des Ausschusses, S. 2: „einfach 1,0 – 2,2 · mittel 2,3 – 3,2 · gehoben > 3,2“ (Standardstufe nach Anlage 4 ImmoWertV, eine Nachkommastelle wie im IRW-Datenmodell Feld 60).",
+          "klassen": [
+            {
+              "name": "einfach",
+              "von": 1,
+              "bis": 2.2,
+              "uk": 0.901
+            },
+            {
+              "name": "mittel",
+              "von": 2.3,
+              "bis": 3.2,
+              "uk": 1
+            },
+            {
+              "name": "gehoben",
+              "von": 3.3,
+              "bis": 5,
+              "uk": 1.106
+            }
+          ]
+        },
+        {
+          "id": "geschosse",
+          "name": "Anzahl der Geschosse (Vollgeschosse)",
+          "eingabe": "geschosse",
+          "art": "klassen",
+          "norm_feld": "ANZG",
+          "norm": "1 - 2",
+          "zuordnung_herkunft": "Merkmalsdefinition S. 3: „Anzahl der Geschosse — Anzahl der Vollgeschosse“.",
+          "klassen": [
+            {
+              "name": "1 - 2",
+              "von": 1,
+              "bis": 2,
+              "uk": 1
+            },
+            {
+              "name": "3 - 6",
+              "von": 3,
+              "bis": 6,
+              "uk": 0.992
+            },
+            {
+              "name": "> 6",
+              "von": 7,
+              "bis": null,
+              "uk": 0.954
+            }
+          ]
+        },
+        {
+          "id": "einheiten",
+          "name": "Anzahl der Wohneinheiten pro Gebäude",
+          "eingabe": "einheiten",
+          "art": "klassen",
+          "norm_feld": "ANZEGEB",
+          "norm": "6 - 10",
+          "norm_zuordnung": {
+            "5-10": "6 - 10",
+            "6-10": "6 - 10"
+          },
+          "zuordnung_herkunft": "Tabelle S. 3: „3 - 5 1,028 · 6 - 10 1,000 · > 10 0,972“; unter 3 Einheiten kein Koeffizient. Zonenfeld ANZEGEB „5-10“ = Normklasse (siehe normobjekt.hinweis).",
+          "klassen": [
+            {
+              "name": "3 - 5",
+              "von": 3,
+              "bis": 5,
+              "uk": 1.028
+            },
+            {
+              "name": "6 - 10",
+              "von": 6,
+              "bis": 10,
+              "uk": 1
+            },
+            {
+              "name": "> 10",
+              "von": 11,
+              "bis": null,
+              "uk": 0.972
+            }
+          ]
+        },
+        {
+          "id": "aufzug",
+          "name": "Aufzug",
+          "eingabe": "aufzug",
+          "art": "kategorien",
+          "norm_feld": "AUFZUG",
+          "norm": "nicht vorhanden",
+          "zuordnung": {
+            "ja": "vorhanden",
+            "nein": "nicht vorhanden"
+          },
+          "norm_zuordnung": {
+            "0": "nicht vorhanden",
+            "1": "vorhanden"
+          },
+          "werte": {
+            "vorhanden": 1.057,
+            "nicht vorhanden": 1
+          }
+        },
+        {
+          "id": "balkon",
+          "name": "Balkon",
+          "eingabe": "balkon",
+          "art": "kategorien",
+          "norm_feld": "BK",
+          "norm": "vorhanden",
+          "zuordnung": {
+            "ja": "vorhanden",
+            "nein": "nicht vorhanden"
+          },
+          "norm_zuordnung": {
+            "0": "nicht vorhanden",
+            "1": "vorhanden",
+            "2": "vorhanden",
+            "3": "vorhanden",
+            "4": "vorhanden"
+          },
+          "zuordnung_herkunft": "Normobjekt S. 2 „Balkon/Terrasse vorhanden“, Tabelle S. 3 „Balkon“ — eine Terrasse zählt hier mit.",
+          "werte": {
+            "vorhanden": 1,
+            "nicht vorhanden": 0.906
+          }
+        },
+        {
+          "id": "mietsituation",
+          "name": "Mietsituation",
+          "eingabe": "vermietet",
+          "art": "kategorien",
+          "norm_feld": "MIETS",
+          "norm": "unvermietet",
+          "zuordnung": {
+            "ja": "vermietet",
+            "nein": "unvermietet"
+          },
+          "norm_zuordnung": {
+            "1": "unvermietet",
+            "2": "vermietet"
+          },
+          "werte": {
+            "vermietet": 0.945,
+            "unvermietet": 1
+          }
+        },
+        {
+          "id": "bodenrichtwert",
+          "name": "Bodenrichtwert",
+          "eingabe": "bodenrichtwert",
+          "art": "klassen",
+          "norm_feld": "BOWL",
+          "norm": "> 120",
+          "runden": 0,
+          "zuordnung_herkunft": "Tabelle S. 3: „20-80 0,865 · 81-120 0,956 · > 120 1,000“ (Normobjekt S. 2: 121 €/m² - 600 €/m²); unter 20 €/m² kein Koeffizient.",
+          "klassen": [
+            {
+              "name": "20 - 80",
+              "von": 20,
+              "bis": 80,
+              "uk": 0.865
+            },
+            {
+              "name": "81 - 120",
+              "von": 81,
+              "bis": 120,
+              "uk": 0.956
+            },
+            {
+              "name": "> 120",
+              "von": 121,
+              "bis": null,
+              "uk": 1
+            }
+          ]
+        }
+      ],
+      "hinweis_ausschuss": "„Insbesondere in den Randbereichen der Merkmalsklassen sind die Umrechnungskoeffizienten sachverständig anzuwenden.“ (S. 2)"
+    },
+    "anwendungsbeispiel": {
+      "seite": "S. 5",
+      "irw": 1750,
+      "objekt": {
+        "baujahr": 1978,
+        "wohnflaeche": 120,
+        "mgrad": 3,
+        "standardstufe": "einfach",
+        "geschosse": 2,
+        "einheiten": 4,
+        "aufzug": false,
+        "balkon": true,
+        "vermietet": true,
+        "bodenrichtwert": 100
+      },
+      "norm_zone": {
+        "BJ": "1995",
+        "WHNFL": "50-110",
+        "MGRAD": "2",
+        "GSTAND": "5",
+        "ANZG": "1-2",
+        "ANZEGEB": "5-10",
+        "AUFZUG": "0",
+        "BK": "1",
+        "MIETS": "1",
+        "BOWL": "150"
+      },
+      "norm_zone_herkunft": "Zonenfelder der Richtwertzone 2005 (Lübbecke, IRW 1.870 €/m², BORIS-NRW WMS wms_nw_irw Ebene 20/21, Abruf 07.12.2026) — dieselben Normklassen wie das Beispiel (IRW dort 1.750 €/m²).",
+      "faktoren": {
+        "baujahr": 0.824,
+        "wohnflaeche": 0.99,
+        "modernisierung": 1.031,
+        "gebaeudestandard": 0.901,
+        "geschosse": 1,
+        "einheiten": 1.028,
+        "aufzug": 1,
+        "balkon": 1,
+        "mietsituation": 0.945,
+        "bodenrichtwert": 0.956
+      },
+      "ergebnis_eur_qm": 1230,
+      "toleranz_eur_qm": 1,
+      "wohnflaeche": 120,
+      "ergebnis_eur": 147600,
+      "ergebnis_eur_gerundet": 150000,
+      "wortlaut": "1.750 €/m² x 0,824 x 0,990 x 1,031 x 0,901 x 1,000 x 1,028 x 1,000 x 1,000 x 0,945 x 0,956 = rd. 1.230 €/m² Wohnfläche · vorläufiger Vergleichswert: 120 m² Wohnfläche x 1.230 €/m² Wohnfläche = 147.600 € · rd. 150.000 €"
+    },
+    "belege": [
+      "Örtliche Fachinformationen zur Verwendung der Immobilienrichtwerte für den Teilmarkt Wohnungseigentum, Stichtag 01.01.2026: S. 1 Hinweise (1.440 Kaufpreise 2017–2025, multiple Regression, Weiterverkäufe, ohne Stellplätze/Garagen, Werte für Stellplätze), S. 2 Normobjekt und Merkmalsdefinitionen, S. 3 Tabellen der Umrechnungskoeffizienten, S. 5 Anwendungsbeispiel (IRW 1.750 €/m², rd. 1.230 €/m², 147.600 €).",
+      "BORIS-NRW WMS wms_nw_irw, Abruf 07.12.2026, GESL 05770020 (Lübbecke): Ebene 20/21 WNUM 2005, IMRW 1870, STAG 01.01.2026, TEILMA 1, BJ 1995, WHNFL 50-110, ANZG 1-2, ANZEGEB 5-10, BOWL 150, GSTAND 5, MGRAD 2, AUFZUG 0, BK 1, MIETS 1, BRECHV 2, UDOK_URL LGDIR_1_0531700_2026.pdf."
+    ],
+    "seite": "S. 1–5",
+    "quelle_url": "https://www.boris.nrw.de/borisfachdaten/lgd/irw/2026/LGDIR_1_0531700_2026.pdf",
+    "modellansaetze": {
+      "teilmarkt_code": 1,
+      "normobjekt_quelle": "PDF S. 2 und Zonenfelder BJ/WHNFL/MGRAD/GSTAND/ANZG/ANZEGEB/AUFZUG/BK/MIETS/BOWL",
+      "rundung_uk": 3,
+      "brechv": 2,
+      "kaufpreise": "1.440 Kaufpreise 2017–2025 (S. 1)"
+    }
   }
 ]

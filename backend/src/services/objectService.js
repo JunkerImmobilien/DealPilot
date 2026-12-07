@@ -135,6 +135,7 @@ async function getManyById(userId, ids) {
 
 // qb-seqfix: kollisionssichere, fortlaufende Objekt-Nummer (selbstheilend: MAX+1 aus Tabelle)
 async function nextFreeSeq(userId, year) {
+  /* kundenstand-ok: Nummernvergabe, Kundenstaende tragen K-Nummern und stoeren sie nicht (v6530: Vermerk statt Zeilennummer im Pruefer) */
   const r = await query(
     `SELECT COALESCE(MAX(CASE WHEN seq_no ~ '^[0-9]{4}-[0-9]+$' THEN split_part(seq_no,'-',2)::int END),0) + 1 AS n
        FROM objects WHERE user_id = $1 AND seq_no LIKE $2`,

@@ -369,6 +369,7 @@ async function createMandantShare(userId, objectId) {
 }
 
 async function listMandantShares(userId) {
+  /* kundenstand-ok: Kundenseite, listet die eigenen Freigaben des Kunden (Originale), keine Kopien (v6530: Vermerk statt Zeilennummer) */
   const r = await query(
     `SELECT s.id, s.object_id, s.status, s.created_at, s.updated_at,
             COALESCE(NULLIF(o.name,''), o.kuerzel, 'Objekt') AS obj_name, o.ort, o.seq_no

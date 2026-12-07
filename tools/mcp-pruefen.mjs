@@ -89,6 +89,9 @@ function listePruefen(tools, bot, still) {
 }
 const rot = (f) => f.filter((x) => !x[0]).length;
 const echt = W.liste();
+/* v6520 · Partner-Werkzeuge (services/mcp/partner.js) sieht nur ein Konto mit Partner-Paket bzw. ein Berater im Team: die Prüfkonten ohne reseller nicht */
+const PARTNER = require(B('services/mcp/partner.js'));
+const echtOhnePartner = echt.filter((t) => !PARTNER.istPartnerWerkzeug(t.name));
 listePruefen(echt, BOT.WERKZEUGE).forEach((x) => ok(x[0], x[1]));
 const pdf = Object.values(W.PDF_ARTEN).map((a) => a.art);
 ok(pdf.every((a) => /^dok_/.test(a) || a === 'marktbericht_profi'), 'PDF nur einheitliche Dokumente und Profi-Bericht: ' + pdf.join(', '));
@@ -153,7 +156,12 @@ ok(ini2.result.protocolVersion === RPC.VERSIONEN[0], 'unbekannte Protokollversio
 const nurModell = (t) => !(t && t._meta && t._meta.ui && Array.isArray(t._meta.ui.visibility) && t._meta.ui.visibility.indexOf('model') < 0);
 const tlRoh = await S._bearbeiten({ jsonrpc: '2.0', id: 3, method: 'tools/list' }, z0, 'https://x');
 const tl = { result: { tools: tlRoh.result.tools.filter(nurModell) } };
-ok(tl.result && Array.isArray(tl.result.tools) && tl.result.tools.length === echt.length, 'tools/list liefert ' + echt.length + ' Werkzeuge für das Modell');
+ok(tl.result && Array.isArray(tl.result.tools) && tl.result.tools.length === echtOhnePartner.length, 'tools/list liefert ' + echtOhnePartner.length + ' Werkzeuge für das Modell (ohne die ' + (echt.length - echtOhnePartner.length) + ' Partner-Werkzeuge)');
+{ PLAENE.u1p = { plan_id: 'partner', plan_features: Object.assign({ reseller: true }, ALLE) };
+  const tlP = (await S._bearbeiten({ jsonrpc: '2.0', id: 31, method: 'tools/list' }, { user_id: 'u1p', zugang_id: 9, zustand: {} }, 'https://x')).result.tools.filter(nurModell);
+  ok(tlP.length === echt.length && PARTNER.NAMEN.every((n) => tlP.some((t) => t.name === n)), 'v6520: Konto mit Partner-Paket sieht alle ' + echt.length + ' Werkzeuge, darunter ' + PARTNER.NAMEN.join(', '));
+  const rP = await S._bearbeiten({ jsonrpc: '2.0', id: 32, method: 'tools/call', params: { name: 'partner_cockpit', arguments: {} } }, z0, 'https://x');
+  ok(rP.result && rP.result.isError === true && /Paket Partner/.test(rP.result.content[0].text), 'v6520: partner_cockpit ohne Partner-Paket abgewiesen'); }
 { const ar = tlRoh.result.tools.filter((t) => !nurModell(t));
   ok(ar.length === 1 && ar[0].name === 'ansicht_rueckmeldung' && ar[0]._meta.ui.visibility.join() === 'app' && ar[0].annotations.readOnlyHint === true, 'v6400: dazu genau ein Werkzeug nur für Ansichten (ansicht_rueckmeldung, nur lesend)'); }
 const um = await S._bearbeiten({ jsonrpc: '2.0', id: 4, method: 'gibt/es/nicht' }, z0, 'https://x');
@@ -275,7 +283,7 @@ console.log('A  Hub-Weiterleitung gegen nachgebauten Hub');
   const liste = async (uid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, zz(uid), 'https://x')).result.tools.filter(nurModell);
   const ruf = async (uid, name, args, zid) => (await S._bearbeiten({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: name, arguments: args || {} } }, zz(uid, zid), 'https://x')).result;
   const namen = (l) => l.map((t) => t.name);
-  const dpZahl = W.liste().length;
+  const dpZahl = W.liste().filter((t) => !PARTNER.istPartnerWerkzeug(t.name)).length;   /* v6520 · ohne Partner-Paket */
 
   /* nur DealPilot: 404 vom Hub */
   const lDp = await liste('u-dp');

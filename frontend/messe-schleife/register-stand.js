@@ -1,34 +1,34 @@
-/* messe-schleife-daten.mjs · erzeugt 2026-12-07T09:34:47.926Z — NICHT von Hand ändern.
+/* messe-schleife-daten.mjs · erzeugt 2026-12-07T18:20:35.727Z — NICHT von Hand ändern.
    Neu erzeugen: node tools/messe-schleife-daten.mjs */
 window.DPS_REGISTER = {
  "stand": "2026-12-07",
- "erzeugt": "2026-12-07T09:34:47.926Z",
- "register_commit": "d4f2b2370",
- "register_lokal_geaendert": true,
+ "erzeugt": "2026-12-07T18:20:35.727Z",
+ "register_commit": "da4dec49d",
+ "register_lokal_geaendert": false,
  "quelle": "registerDeckung() · lib/register_deckung.js, ohne Datenbank (wie Admin „Register & Ernte\")",
  "dateien": 171,
- "saetze": 18799,
+ "saetze": 18800,
  "kopf": {
-  "werte_gesamt": 6515,
+  "werte_gesamt": 6517,
   "lzs": 2540,
   "swf": 862,
   "uk_flaeche": 177,
   "uk_wgfz": 174,
   "vgf": 1591,
   "uk": 351,
-  "irw_tabellen": 135,
-  "irw_ausschuesse": 57,
+  "irw_tabellen": 137,
+  "irw_ausschuesse": 58,
   "ausschuesse": 203,
   "laender_erfasst": 16,
   "laender_mit_wert": 15,
   "laender_gesamt": 16
  },
  "herkunft": {
-  "werte": 6515,
-  "mit_ausschuss": 6515,
-  "mit_jahrgang": 6515,
-  "mit_quelle": 6515,
-  "mit_seite": 6514
+  "werte": 6517,
+  "mit_ausschuss": 6517,
+  "mit_jahrgang": 6517,
+  "mit_quelle": 6517,
+  "mit_seite": 6516
  },
  "jahrgaenge": [
   2018,
@@ -125,7 +125,7 @@ window.DPS_REGISTER = {
   },
   "NW": {
    "name": "Nordrhein-Westfalen",
-   "werte": 2886,
+   "werte": 2888,
    "lzs": {
     "w": 1486,
     "anteil": 1

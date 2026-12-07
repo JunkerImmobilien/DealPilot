@@ -62,7 +62,8 @@ const ARTEN = {
   dok_finanzamt_anlagev: { objekt: true, name: 'Werbungskosten mit Anlage V (einheitlich)' },
   html: { objekt: false, name: 'Dokument' },   /* v3183 · fertiges HTML aus der App drucken */
   dok_trackrecord: { objekt: false, name: 'Track Record (einheitlich)' },
-  dok_bankexport: { objekt: false, name: 'Bankexport (einheitlich)' }
+  dok_bankexport: { objekt: false, name: 'Bankexport (einheitlich)' },
+  dok_mieterhoehung: { objekt: true, name: 'Mieterhöhungsverlangen' }   /* v6510 · § 558a BGB, optionen { nr, stufe, zugang } */
 };
 
 /* Was die App schreiben darf, waehrend wir sie fernsteuern. */

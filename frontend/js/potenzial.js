@@ -427,7 +427,9 @@
           + (so.termine && so.termine.letzte_fehlt ? ' · letzte Erhöhung nicht eingetragen' : '')
           + (sz ? ' · Zulässig ist die Vergleichsmiete der Wohnung, ' + eur2(sz.evm_qm) + '/m². Das Maximum ' + eur(so.miete) + '/Monat gilt, wenn Ausstattung, Lage und Zustand den Oberwert tragen (BGH VIII ZR 82/18). DealPilot rechnet im Zielbild mit dem Maximum.' : ''),   /* M1a */
         tag: eigenS ? 'eigene Angabe' : 'DealPilot rechnet vor',
-        k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } } });
+        k: (eigenS || !f.sollSetzen) ? null : { lbl: sz ? 'Maximum übernehmen' : 'übernehmen', fn: function () { f.sollSetzen(so.miete, wirk); } },
+        /* v6510 · Mieterhöhungsverlangen nach § 558a BGB als PDF (mieterhoehung-schreiben.js), je Wohnung */
+        k2: (window.DpMhSchreiben && w.art !== 'gewerbe') ? { lbl: 'Mieterhöhungsschreiben', fn: function () { if (f.schreiben) f.schreiben(); else window.DpMhSchreiben.dialog({ modell: m, idx: idx }); } } : null });
     } else {
       /* v3860 · Marcel 19.11.2026 (Westerfeldstr. Whg. 1): „Warum steht da kein Spielraum? ... Mir ist ganz wichtig, dass immer
          hervorgeht, warum wir keinen Spielraum haben und auf was sich das bezieht." Grund + Ist + Vergleichsmiete + Quelle + Ausweg. */
@@ -494,13 +496,18 @@
       return '<div class="dp-ml-z dp-ml-' + r.c + (r.bad ? ' dp-ml-bad' : r.warn ? ' dp-ml-warn' : '') + '"><span class="dp-ml-p"></span>'
         + '<div class="dp-ml-txt"><span class="dp-ml-t">' + esc(r.t) + (r.tag ? ' <i>' + esc(r.tag) + '</i>' : '') + '</span>'
         + '<b class="dp-ml-v">' + esc(r.v) + '</b>' + (r.u ? '<span class="dp-ml-u">' + esc(r.u) + '</span>' : '') + '</div>'
-        + (r.k ? '<button type="button" class="dp-ml-k" data-ml="' + j + '">' + esc(r.k.lbl) + ' ›</button>' : '') + '</div>';
+        + ((r.k || r.k2) ? '<span class="dp-ml-ks">' + (r.k ? '<button type="button" class="dp-ml-k" data-ml="' + j + '">' + esc(r.k.lbl) + ' ›</button>' : '')
+          + (r.k2 ? '<button type="button" class="dp-ml-k dp-ml-k2" data-ml2="' + j + '">' + esc(r.k2.lbl) + ' ›</button>' : '') + '</span>' : '') + '</div>';   /* v6510 · k2 */
     }).join('') + '</div>' + (z._kapp ? '<p class="dp-ml-fuss">' + esc(z._kapp) + '</p>' : '');
   }
   function leiterBinden(host, z) {
     host.querySelectorAll('[data-ml]').forEach(function (b) {
       var r = z[+b.getAttribute('data-ml')];
       b.addEventListener('click', function () { if (r && r.k) r.k.fn(); });
+    });
+    host.querySelectorAll('[data-ml2]').forEach(function (b) {   /* v6510 */
+      var r = z[+b.getAttribute('data-ml2')];
+      b.addEventListener('click', function () { if (r && r.k2) r.k2.fn(); });
     });
   }
   function leiterStil() {
@@ -520,6 +527,7 @@
       '.dp-ml-bad .dp-ml-v{color:#B8625C}.dp-ml-bad .dp-ml-p{background:#B8625C}',
       '.dp-ml-warn .dp-ml-u{color:var(--wl-b8932f, #b8932f)}',   /* v3312 · begrenzte Zielmiete */
       '.dp-ml-k{border:1px solid var(--wl-c9a84c, #C9A84C);background:#fff;color:#2A2727;border-radius:7px;padding:5px 9px;font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}',
+      '.dp-ml-ks{display:flex;flex-direction:column;gap:5px;align-items:flex-end}.dp-ml-k2{background:var(--wl-c9a84c, #C9A84C);color:#0a0a0a}',   /* v6510 */
       '.dp-ml-k:hover{background:color-mix(in srgb,var(--wl-c9a84c, #C9A84C) 12%,#fff)}',
       '.dp-ml-fuss{font-size:11.5px;color:#8A8272;margin:6px 0 0;line-height:1.45}',
       /* v3071 · Balken Ist / nach Mieterhöhung / Zielbild */
@@ -1235,14 +1243,11 @@
      Die Merkmale der Einordnung (Standardstufe, Mikrolage, Modernisierungspunkte, Zustand) und das Zielbild-Jahr reisen
      als Parameter mit; die Antwort liegt je Schlüssel in _msVz. */
   var _msVz = {};
+  /* v6510d · Merkmale (Standardstufe, Mikrolage, Punkte, Zustand, Zieljahr, Mietsteigerung, Lage/Ausstattung/Zu- und Abschläge laut
+     Mietspiegel, Straße, Objektart) bildet der Kern (DpMietpotenzial.msMerkmalPaare), derselbe, mit dem der Connector die Route fragt. */
   function msMerkmalQuery() {
-    var q = [['standardstufe', wert('standardstufe')], ['mikrolage', wert('mikrolage')], ['mod_punkte', wert('mod_punkte')],
-      ['zustand', wert('ds2_zustand')], ['zieljahr', wert('zb_fertig_jahr')], ['mietstg', wert('mietstg')],
-      ['lage', wert('ms_lage')], ['ausstattung', wert('ms_ausst')], ['merkmale', wert('ms_merk')],   /* v3880 · Merkmale laut Mietspiegel */
-      ['strasse', wert('str')], ['hnr', wert('hnr')],   /* v5910 · Lage laut Mietspiegel je Adresse (Frankfurt: Lage-Verzeichnis der Stadt im mb-Backend) */
-      ['objektart', (el('objart') && el('objart').value) || '']]   /* v5080 · Häuser: Zuschlag oder Ausschluss laut Mietspiegel */
-      .filter(function (x) { return x[1] != null && String(x[1]).trim() !== ''; })
-      .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(String(x[1]).trim().replace(',', '.')); });
+    var q = K.msMerkmalPaare(function (f) { return wert(f); })
+      .map(function (x) { return '&' + x[0] + '=' + encodeURIComponent(x[1]); });
     return q.join('') + (window.DpMieteRegel ? DpMieteRegel.query() : '') + msMarktQuery();   /* v3845, M1a */
   }
   /* M1a · Marcel 30.11.2026: ohne Mietpreisbremse ist das Maximum der Neuvermietung die Angebotsmiete der Marktbewertung
@@ -1297,7 +1302,7 @@
     return w > 0 && Math.abs(w - fl) < 0.01;
   }
   /* D6 · F-G · der Schluessel traegt auch die Zahl der erfassten Einheiten (1 gegen 2 gleich grosse Einheiten = andere Abfrage) */
-  function msSchluessel(g, bj, fl) { var _D = window._dpMfh, _nE = (artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+  function msSchluessel(g, bj, fl) { var _D = window._dpMfh, _nE = (artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? K.msEinheitenZahl(_D.einheiten) : 0;
     return g + '|' + bj + '|' + fl + '|' + msMerkmalQuery() + (msGanzesObjekt(fl) ? '|o' + (wert('einheiten') || '') : '|e' + _nE); }
   function msWerteFuer(wflW) {
     var g = agsJetzt(), reg = msRegister();
@@ -1308,9 +1313,11 @@
     var k = msSchluessel(g, bj, fl), ganz = msGanzesObjekt(fl);   /* D4 */
     if (k in _msWerte) { var c = _msWerte[k]; return c && typeof c.then !== 'function' ? c : null; }
     if (!window.Auth || typeof Auth.apiCall !== 'function') return null;
-    var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? _D.einheiten.filter(function (e) { return e && e.art !== 'gewerbe'; }).length : 0;
+    var _D = window._dpMfh, _nE = (!ganz && artMitEinheiten() && _D && Array.isArray(_D.einheiten)) ? K.msEinheitenZahl(_D.einheiten) : 0;
     /* D4 · mit erfassten Einheiten ist fl die Wohnungsgröße, die Zahl der Wohnungen sagt der Route „keine Haus-Regel“ */
-    var flQ = ganz ? '&wfl_objekt=' + fl + (zahl(wert('einheiten')) > 0 ? '&einheiten=' + Math.round(zahl(wert('einheiten'))) : '') : '&wfl=' + fl + (_nE >= 1 ? '&einheiten=' + _nE : '');   /* D5 · F4: auch bei genau 1 erfassten Einheit, sonst setzt die Route beim ZFH 2 an */
+    /* D5 · F4: auch bei genau 1 erfassten Einheit, sonst setzt die Route beim ZFH 2 an. v6510d · gebildet im Kern (msFlaechePaare), wie im Connector */
+    var flQ = K.msFlaechePaare({ fl: fl, ganz: ganz, einheiten_objekt: zahl(wert('einheiten')), einheiten_erfasst: _nE })
+      .map(function (x) { return '&' + x[0] + '=' + x[1]; }).join('');
     _msWerte[k] = Auth.apiCall('/marktbericht/mietspiegel?ags=' + encodeURIComponent(g) + '&baujahr=' + bj + flQ + msMerkmalQuery(), { method: 'GET' }).then(function (a) {
       _msWerte[k] = a && a.werte ? a.werte : null;
       _msNz[k] = a && a.naeherung ? a.naeherung : null;   /* v3266 */

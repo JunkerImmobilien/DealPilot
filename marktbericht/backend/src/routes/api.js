@@ -43,6 +43,8 @@ import { baukosten as msBaukosten, baupreisindex as msBpi } from '../services/Ba
 import { sperrenAnfrageliste, ANFRAGE_STATUS, STATUS_NAME, GRUND_NAME as ANFRAGE_GRUND_NAME } from '../lib/sperren_anfragen.js';   /* v3020 */
 import { DestatisConnector } from '../connectors/stubConnectors.js';
 import { AgsResolver } from '../connectors/AgsResolver.js';
+import { IrwConnector, IRW_EBENEN, ebeneFuer as irwEbeneFuer } from '../connectors/IrwConnector.js';   /* vollgeschosse-feld */
+import { satzFuer as irwSatzFuer, geschosseMerkmal as irwGeschosseMerkmal } from '../lib/vergleichswert_irw.js';   /* vollgeschosse-feld */
 /* v1846 · fuer POST /wertparameter/zinssatz — der amtliche Zins und die
    RND nach Anlage 2 als LESEROUTE, damit das Haupt-Backend (Jacoby) nicht
    nachbaut, was hier schon steht. */
@@ -256,6 +258,46 @@ router.get('/register/probe', (req, res) => {
   res.json({ ags: String(ags), kennzahl: String(kennzahl),
              zustaendig: GAA.zustaendig ? (GAA.zustaendig(String(ags)) || null) : null,
              ergebnis: r });
+});
+
+/* ═══ vollgeschosse-feld · 07.12.2026 · POST /irw/geschosse ══════════════════
+ * Body: { object } wie /wertparameter/zinssatz. NUR LESEN, kein Bericht, kein Kontingent.
+ * Fragt fuer ein HAUS (EFH, ZFH, DHH, RH) denselben Weg wie der Bericht (Adresse -> Koordinaten ->
+ * Immobilienrichtwert-Zone -> Registersatz des Ausschusses, ReportOrchestrator v2660) und meldet,
+ * ob dessen Modell ein Merkmal „Geschosse“ fuehrt und wie es zaehlt (lib/vergleichswert_irw.js
+ * geschosseMerkmal). Daran haengt im Reiter Objekt die Zeile unter „Anzahl Etagen“: sie erscheint
+ * nur, wo das Modell sie braucht (wie Gemarkung, Wohnlage). Ausserhalb NRW gibt es keine IRW. */
+router.post('/irw/geschosse', async (req, res) => {
+  try {
+    const obj = (req.body && req.body.object) || {};
+    const m = DealPilotObjectMapper.reportInput(obj);
+    const d = (obj && obj.data) || obj;
+    const art = String(d.objart || d.objektart || '').toUpperCase();
+    if (['EFH', 'ZFH', 'DHH', 'RH'].indexOf(art) < 0) return res.json({ noetig: false, grund: 'kein_haus' });
+    const plz = String(d.plz || '').trim();
+    if (!/^\d{5}$/.test(plz)) return res.json({ noetig: false, grund: 'plz_fehlt' });
+    const agsInfo = await AgsResolver.fromPostcode(plz).catch(() => null);
+    const ags = String((agsInfo && agsInfo.kreis_ags) || '');
+    if (ags && !/^05/.test(ags)) return res.json({ noetig: false, grund: 'ausserhalb_nrw' });
+    if (!m.address) return res.json({ noetig: false, grund: 'adresse_fehlt' });
+    const geo = await GeocodingService.geocode(m.address).catch(() => null);
+    if (!geo || geo.lat == null || geo.lon == null) return res.json({ noetig: false, grund: 'nicht_geokodierbar' });
+    const oa = m.property_subtype || m.property_type;
+    let irw = await IrwConnector.hole({ lat: Number(geo.lat), lon: Number(geo.lon), objektart: oa, anzahlWe: m.units });
+    if (irw && !irw.verfuegbar && irw.grund === 'kein_treffer' && irwEbeneFuer(oa, m.units) === IRW_EBENEN.reihen_doppelhaeuser) {
+      const i18 = await IrwConnector.hole({ lat: Number(geo.lat), lon: Number(geo.lon), objektart: oa, anzahlWe: m.units, ebene: IRW_EBENEN.ein_zweifamilienhaeuser });
+      if (i18 && i18.verfuegbar) irw = i18;
+    }
+    if (!irw || !irw.verfuegbar) return res.json({ noetig: false, grund: 'kein_irw' });
+    const roh = irw.roh || {};
+    const satz = irwSatzFuer({ gasl: irw.gasl || roh.GASL, teilmarkt: Number(irw.teilmarkt_code || roh.TEILMA),
+      jahrgang: irw.stichtag ? Number(String(irw.stichtag).slice(-4)) : null });
+    const gm = irwGeschosseMerkmal(satz, { nhk_typ: m.nhk_typ || null });
+    if (!gm) return res.json({ noetig: false, grund: satz ? 'merkmal_nicht_im_modell' : 'kein_satz', gasl: irw.gasl || roh.GASL || null });
+    res.json(Object.assign({ noetig: true, zone: irw.zonennummer || null }, gm));
+  } catch (e) {
+    res.status(500).json({ noetig: false, grund: 'fehler', message: e.message });
+  }
 });
 
 router.get('/health', async (req, res) => {

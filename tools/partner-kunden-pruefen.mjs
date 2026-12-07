@@ -4,7 +4,11 @@
  *
  *   A  ohne DB: Rechte-Vorgaben (Partnerplatz vs. eigener Plan), Verbindungscode (Zeichen ohne Verwechsler, Normalform)
  *   B  jede Abfrage im Backend, die Objekte eines Nutzers LISTET oder ZAEHLT, schliesst Kundenstaende aus
- *      (kunden_freigabe_id IS NULL) oder steht begruendet in der Ausnahmeliste. Neue Stelle ohne beides = rot.
+ *      (kunden_freigabe_id IS NULL bzw. NUR_EIGENE aus services/eigeneObjekte.js) oder steht begruendet in der
+ *      Ausnahmeliste. Neue Stelle ohne beides = rot. v6530: Ausnahmen einzelner Stellen stehen als Vermerk
+ *      „kundenstand-ok: <Grund>“ im Code (bis sieben Zeilen ueber der Abfrage) statt als Zeilennummer hier: die
+ *      Zeilennummern wanderten (objectService 122 → 140, agentWerkzeuge 1539 → 1611) und machten den Pruefer rot.
+ *      Dazu der echte Lauf der gemeinsamen Stelle eigeneObjekte.js (Anschriften, Anzahl) mit Gegenprobe.
  *   C  Plan-Schutz steht in assignSeat und unassignSeat, Kundenstand ist im Update schreibgeschuetzt,
  *      die Kostenstellen Marktbericht und KI fragen die Partner-Rechte.
  *
@@ -73,13 +77,14 @@ const AUSNAHMEN = {
   'services/partnerKunden.js': 'der Dienst selbst',
   'services/immometricaFlow.js': 'Suche nach ImmoMetrica-ID, Kopien tragen keine',
   'routes/network.js': 'Suche nach einem Objekt per Kennung',
-  'services/agentWerkzeuge.js#1539': 'Suche nach Name',
-  'services/resellerService.js#377':   /* v3830: drei Zeilen tiefer (createClient mit Berater) */ 'Kundenseite: listet die eigenen Freigaben des Kunden (Originale), keine Kopien',
-  'services/objectService.js#122': 'Nummernvergabe (Kundenstaende tragen K-Nummern und stoeren sie nicht)',   /* v3700: eine Zeile tiefer (kunde_ziel), v3830 drei weitere (Zuordnung) */
+  'services/eigeneObjekte.js': 'die gemeinsame Stelle selbst (NUR_EIGENE steht dort im SQL)',
+  /* v6530 · die frueheren Zeilen-Ausnahmen (agentWerkzeuge#1539, resellerService#377, objectService#122) stehen jetzt als
+     Vermerk „kundenstand-ok:“ im Code; die Namenssuche in agentWerkzeuge schliesst Kundenstaende inzwischen selbst aus. */
 };
+const VERMERK = /kundenstand-ok:\s*\S/;
 const dateien = [];
 (function lauf(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { if (f !== 'generated' && f !== 'node_modules') lauf(p); } else if (f.endsWith('.js')) dateien.push(p); } })(path.join(WURZEL, 'backend/src'));
-let stellen = 0;
+let stellen = 0, vermerke = 0;
 for (const p of dateien) {
   const rel = path.relative(path.join(WURZEL, 'backend/src'), p).replace(/\\/g, '/');
   const txt = fs.readFileSync(p, 'utf8').split(/\r?\n/);
@@ -89,12 +94,53 @@ for (const p of dateien) {
     if (!/user_id\s*=\s*\$1/.test(block)) return;            /* nicht je Nutzer */
     if (/\bid\s*=\s*\$1\b|WHERE id\s*=|AND id\s*=|id\s*=\s*ANY|id::text\s*=/.test(block)) return;   /* eine bestimmte ID */
     stellen++;
-    if (/kunden_freigabe_id IS NULL/.test(block)) return;
-    if (AUSNAHMEN[rel] || AUSNAHMEN[rel + '#' + (i + 1)]) return;
+    if (/kunden_freigabe_id IS NULL|\bNUR_EIGENE\b|nurEigene\(/.test(block)) return;
+    if (AUSNAHMEN[rel]) return;
+    if (VERMERK.test(txt.slice(Math.max(0, i - 7), i + 1).join(' '))) { vermerke++; return; }
     ok('B', rel + ':' + (i + 1) + ' listet Objekte ohne Ausschluss der Kundenstaende', false);
   });
 }
 ok('B', 'Listen- und Zaehlstellen geprueft', stellen >= 10, stellen);
+ok('B', 'Ausnahmen per Vermerk „kundenstand-ok:“ (Nummernvergabe, Freigaben des Kunden, zwei Dateilisten)', vermerke >= 4, vermerke);
+
+/* v6530 · die gemeinsame Stelle eigeneObjekte.js am ECHTEN Modul: SQL mit Ausschluss, Anschriften und Anzahl */
+{
+  const eo = require(path.join(WURZEL, 'backend/src/services/eigeneObjekte.js'));
+  ok('B', 'eigeneObjekte: NUR_EIGENE und nurEigene(alias)', eo.NUR_EIGENE === 'kunden_freigabe_id IS NULL' && eo.nurEigene('o') === 'o.kunden_freigabe_id IS NULL');
+  /* Nachbau der Tabelle: zwei eigene Objekte, ein Kundenstand mit fremder Anschrift */
+  const ZEILEN = [{ str: 'Musterweg', hnr: '3', ks: null }, { str: 'Beispielallee', hnr: '10a', ks: null }, { str: 'Kundengasse', hnr: '7', ks: 'f1' }];
+  const sqls = [];
+  const db = async (sql, p) => {
+    sqls.push(sql);
+    const nurEigen = /kunden_freigabe_id IS NULL/.test(sql);
+    const z = ZEILEN.filter((x) => !nurEigen || x.ks === null);
+    if (/COUNT\(\*\)/.test(sql)) return { rows: [{ n: z.length }] };
+    return { rows: z.map((x) => ({ str: x.str, hnr: x.hnr })) };
+  };
+  eo._setzeAbfrage(db);
+  const an = await eo.anschriften('u-test');
+  ok('B', 'eigeneObjekte.anschriften: nur eigene, Kundenstand fehlt', an.join('|') === 'Musterweg 3|Beispielallee 10a', an.join('|'));
+  const an2 = await eo.anschriften('u-test');
+  ok('B', 'eigeneObjekte.anschriften: 5 Minuten im Speicher (zweiter Aufruf ohne Abfrage)', sqls.length === 1 && an2 === an, sqls.length);
+  ok('B', 'eigeneObjekte.anzahl: 2 statt 3', (await eo.anzahl('u-test', db)) === 2);
+  ok('B', 'eigeneObjekte.anzahl: Abfragefehler -> null', (await eo.anzahl('u-test', async () => { throw new Error('x'); })) === null);
+  /* GEGENPROBE: Ausschluss aus dem Quelltext entfernt -> der Kundenstand kommt wieder (Punkt oben muss dann rot werden) */
+  const q = fs.readFileSync(path.join(WURZEL, 'backend/src/services/eigeneObjekte.js'), 'utf8').replace("const NUR_EIGENE = 'kunden_freigabe_id IS NULL';", "const NUR_EIGENE = 'TRUE';");
+  const mod = { exports: {} };
+  new Function('module', 'exports', 'require', q)(mod, mod.exports, require);
+  mod.exports._setzeAbfrage(db);
+  const gp = await mod.exports.anschriften('u-test');
+  ok('B', 'GEGENPROBE: ohne Ausschluss steht die Kundenanschrift in der Liste', gp.indexOf('Kundengasse 7') >= 0, gp.join('|'));
+  eo._setzeAbfrage(null);
+  /* die Aufrufer nutzen die gemeinsame Stelle (keine eigene Abfrage mehr) */
+  const rpc = lies0('backend/src/services/mcpRpc.js'), kan = lies0('backend/src/services/mcpKanal.js');
+  ok('B', 'mcpRpc und mcpKanal: eigene Anschriften aus eigeneObjekte.anschriften, keine eigene Abfrage',
+    /require\('\.\/eigeneObjekte'\)\.anschriften/.test(rpc) && /require\('\.\/eigeneObjekte'\)\.anschriften/.test(kan) && !/AS hnr FROM objects/.test(rpc + kan));
+  ok('B', 'Connector-Start zaehlt ueber eigeneObjekte.anzahl', /eigeneObjekte'\)\.anzahl\(ctx\.userId/.test(lies0('backend/src/services/mcp/einrichtung.js')));
+  const av = lies0('backend/src/services/ablageVorschlag.js');
+  ok('B', 'Ablage-Vorschlag: ordnet nur eigenen Objekten zu, schwaerzt alle Anschriften', /AS eigen FROM objects/.test(av) && /objektFinden\(roh, objekte\.filter\(\(o\) => o\.eigen !== false\)\)/.test(av) && /anschriftenSchwaerzen\(sw\.text, objekte\)/.test(av));
+}
+function lies0(r) { return fs.readFileSync(path.join(WURZEL, r), 'utf8'); }
 
 // ── C ─────────────────────────────────────────────────────────────────────
 const lies = (r) => fs.readFileSync(path.join(WURZEL, r), 'utf8');
@@ -215,7 +261,7 @@ ok('C', 'Marke nur bei aktiver Verbindung und Wahl Partner', /getrennt_am IS NUL
   ok('D', 'Objektliste liefert den Kunden (kunde_client_id, kunde_name, kunde_nr)', /'_von_kunde'->>'client_id', \(SELECT z\.client_id::text FROM partner_objekt_kunden z WHERE z\.object_id = objects\.id\)\) AS kunde_client_id/.test(ob2) && /'_von_kunde'->>'kundennummer', \(SELECT c\.kundennummer FROM partner_objekt_kunden z JOIN reseller_clients c ON c\.id = z\.client_id WHERE z\.object_id = objects\.id\)\) AS kunde_nr/.test(ob2));   /* v3830 F: oder aus der Zuordnung */
   const st = lies('frontend/js/storage.js');
   ok('D', 'Objektliste: Sortiermodus kunde, Gruppenkopf, Filter im selben Menue, Hinweis auf der Karte',
-    /var _SB_MODI = \['recent', 'id', 'kaufdat', 'lage', 'kunde'\]/.test(st) && /h\.textContent = k \? \('Kunde ' \+ k\) : 'Eigene Objekte'/.test(st) && /data-kunde="/.test(st) && /o\.kunde_client_id \? \(o\.kunde_ziel === 'kunde' \? 'Kundenobjekt von ' : 'Kunde '\) \+ _sbKundeVon\(o\)/.test(st));   /* v3830 D */
+    /var _SB_MODI = \[[^\]]*'kunde'[^\]]*\]/.test(st) &&/h\.textContent = k \? \('Kunde ' \+ k\) : 'Eigene Objekte'/.test(st) && /data-kunde="/.test(st) && /o\.kunde_client_id \? \(o\.kunde_ziel === 'kunde' \? 'Kundenobjekt von ' : 'Kunde '\) \+ _sbKundeVon\(o\)/.test(st));   /* v3830 D */
   const pkf = lies('frontend/js/partner-kunden.js');
   ok('D', 'Cockpit: Kundennummer in Kundenliste, Kundenstaenden, Meldungen, Aufgaben; aenderbar in beiden Kundendialogen',
     /nrEtikett\(k\.kundennummer\)/.test(pkf) && /nrEtikett\(k\.kunde_nr\)/.test(pkf) && /m\.kunde_nr/.test(pkf) && /k\.kundennummer \? k\.kundennummer/.test(pkf) && /kundennummer: wert\(b, '#pk-k-nr'\)/.test(pkf) && /var reiter = \[kundeReiter\(k\), steuerReiter\(\)\];/.test(pkf));
@@ -224,7 +270,7 @@ ok('C', 'Marke nur bei aktiver Verbindung und Wahl Partner', /getrennt_am IS NUL
     /className = 'rnd-wiz-overlay rnd-hub dppk-hub'/.test(pkf) && /rnd-wiz-steps rnd-hub-schritte/.test(pkf) && /rnd-wiz-footer rnd-hub-nav/.test(pkf) && /kurz: 'Stufe'/.test(pkf) && /kurz: 'Rechte'/.test(pkf) && /kurz: 'Kontingente'/.test(pkf) && /kurz: 'Marke'/.test(pkf) && /kurz: 'Platz'/.test(pkf));
   ok('D', 'Mein Partner im Arbeitsbereich (arbeitsbereichZeigen kunde), Reiter Freigaben nutzt dieselben Karten nur lesend beim Platz',
     /arbeitsbereichZeigen\('kunde'/.test(pkf) && /k_freigaben: 'shieldCheck'/.test(pkf) && /freigabeReiter\(v, v\.partner_name, true\)/.test(pkf) && !/return ansichtOeffnen\('Mein Partner'/.test(pkf));
-  ok('D', 'Einstellungen: nur noch ein Verweis auf Aktionen › Mein Partner, kein Verbindungscode dort', /Mein Partner findest du jetzt unter/.test(pkf) && !/'Verbindungscode erzeugen'\) \+ '<\/button>'/.test(pkf));
+  ok('D', 'Einstellungen: nur noch ein Verweis auf Aktionen › Mein Partner, kein Verbindungscode dort', /Mein Partner findest du unter <a href="#" data-mp="1">Aktionen › Mein Partner<\/a>/.test(pkf) && !/'Verbindungscode erzeugen'\) \+ '<\/button>'/.test(pkf));
   ok('D', 'rnd-wizard.js nicht angefasst von v3640 (keine dppk-Bezuege)', !/dppk/.test(lies('frontend/js/rnd-wizard.js')));
   ok('D', 'Cockpit: Rueckfrage eigener Chip, Uebernehmen mit Rueckfrage aktualisieren/neu', /pk-chip frage/.test(pkf) && /los\('neu'\)/.test(pkf) && /'Bestehendes aktualisieren'/.test(pkf));
   ok('D', 'Kunde: Senden-Dialog prueft frisch und sperrt sichtbar (fehlenJeObjekt), Sendungen-Knopf aus', /function sendenDialog[\s\S]{0,200}api\('\/mein-partner'\)/.test(pkf) && /disabled data-gesperrt="1"/.test(pkf) && /data-neu="' \+ s\.object_id \+ '"' \+ \(f \? ' disabled/.test(pkf));
@@ -695,5 +741,5 @@ if (process.argv.includes('--live')) {
   } catch (e) { process.stdout.write(String(e.stdout || '')); ok('E', 'Live-Lauf', false, String(e.stderr || e.message).slice(0, 300)); }
 }
 
-console.log('\npartner-kunden-pruefen v3830 · ' + n + ' Punkte, ' + (n - rot) + ' gruen, ' + rot + ' rot');
+console.log('\npartner-kunden-pruefen v6530 · ' + n + ' Punkte, ' + (n - rot) + ' gruen, ' + rot + ' rot');
 process.exit(rot ? 1 : 0);

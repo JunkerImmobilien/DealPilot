@@ -96,8 +96,25 @@
     return 'aktueller Marktdurchschnitt';
   }
 
-  function anwenden(card) {
-    if (!card || !card.mw || card.abschlag) return card;
+  /* mb-altabschlag (07.12.2026) · ALTBERICHT OHNE ABSCHLAG. Seit v2367 (18.10.2026) fuehrt
+     jeder Bericht mit Marktwert market_value.angebot_abschlag (auch 0 %, v2490). Fehlt er,
+     stammt der Bericht aus der Zeit davor: der Wert ist das Angebotsniveau, und WELCHER Teil
+     davon aus Angebotspreisen kam, rechnete das alte Modell anders (Mehrflaeche mit
+     Marktfaktor 0,4 statt Umrechnungskoeffizient, kein oertlicher Satz, kein Deckel).
+     Bis hierher zog die Karte dann den HEUTIGEN Satz ueber den GANZEN Wert ab, auch ueber
+     Stellplatz und Mehrflaeche - eine Zahl, die kein Bericht je gerechnet hat. Jetzt: kein
+     Abschlag, die Karte zeigt den Wert des Berichts und sagt, dass er ohne Abschlag steht
+     (Verlauf, Zielbild und Wertanker fuehren ihn schon als „ohne Abschlag“).
+     Gemessen Prod 07.12.2026: 19 von 94 Berichten mit Marktwert, juengster 13.10.2026. */
+  function altbericht(mv) {
+    return !!(mv && typeof mv === 'object' && mv.estimated != null && isFinite(Number(mv.estimated)) && !mv.angebot_abschlag);
+  }
+
+  /* card = gemappte Karte; mv = market_value des Berichts (mapCard). Ohne mv (Mitschnitte
+     der Messe-Drehbuecher, die schon gemappte Karten tragen) bleibt der alte Weg. */
+  function anwenden(card, mv) {
+    if (!card || !card.mw || card.abschlag || card.abschlag_fehlt) return card;
+    if (mv !== undefined && altbericht(mv)) { card.abschlag_fehlt = { grund: 'bericht_vor_v2367' }; return card; }
     var s = satz();
     if (s == null) return card;   /* v3021 · kein Satz bekannt - nichts erfinden */
     var f = 1 - s / 100;
@@ -115,6 +132,11 @@
     var st = null; try { var el = document.getElementById('_mb_state'); st = el && el.value ? JSON.parse(el.value) : null; } catch (e) {}
     var c = st && st.card, a = c && c.abschlag;
     var alt = karte.querySelector('.dp-abschlag');
+    /* mb-altabschlag · Altbericht: kein Satz, aber der Hinweis, dass der Wert ohne Abschlag steht */
+    /* Haupt-App: auch eine GESPEICHERTE Karte mit Wert ohne Abschlag (restore() in dealpilot-mb.js
+       markiert sie nur im Speicher, #_mb_state bleibt unveraendert). Im Quick-Check-iframe nur mit
+       Vermerk - dort legen die Messe-Drehbuecher Karten ohne Abruf ab. */
+    if (!a && c && (c.abschlag_fehlt || (c.mw && c.mw.med != null && !eltern()))) { zeile(karte, alt, altText(c)); return; }
     if (!a || !(Number(a.pct) > 0)) { if (alt) alt.remove(); return; }
     /* v2490 · mit Herkunft - Marcel sah 15,9 % im Reiter Objekt (Bielefeld, oertlich
        gemessen) und 5,8 % im Quick-Check (Marktdurchschnitt) und konnte den
@@ -126,6 +148,14 @@
     var oertl = /rtlich/i.test(String(a.quelle || ''));
     var txt = 'inkl. ' + String(a.pct).replace('.', ',') + ' % Abschlag auf Angebotspreise · '
       + (oertl ? 'örtlich gemessen' + (a.kurz ? ' (' + a.kurz + ')' : '') : herkunftText(a));
+    zeile(karte, alt, txt);
+  }
+  /* mb-altabschlag · Kundentext ohne Gedankenstrich und Semikolon */
+  function altText(c) {
+    return 'ohne Abschlag auf Angebotspreise gerechnet · Bericht' + (c && c.bericht_datum ? ' vom ' + c.bericht_datum : '')
+      + ' aus der Zeit vor dem Angebotsabschlag, bitte neu abrufen';
+  }
+  function zeile(karte, alt, txt) {
     if (alt && alt.textContent === txt) return;
     /* v2237d · Marcel: „Formatierung passt nicht". Der Hinweis hängt jetzt an
        der vorhandenen Fußzeile der Karte (.legal, „Marktpreisindikation — kein
@@ -147,7 +177,7 @@
       .observe(document.documentElement, { childList: true, subtree: true });
   }
 
-  global.DealPilotAbschlag = { satz: satz, markt: markt, quelle: quelle, anwenden: anwenden, eigen: eigen, deckel: deckel /* v3043 */, herkunftText: herkunftText, laden: laden };
+  global.DealPilotAbschlag = { satz: satz, markt: markt, quelle: quelle, anwenden: anwenden, altbericht: altbericht, altText: altText /* mb-altabschlag */, eigen: eigen, deckel: deckel /* v3043 */, herkunftText: herkunftText, laden: laden };
   /* v3021 · frueh laden (Profil-Hinweis „leer = Ø Markt x %") und nach der Anmeldung erneut */
   try { laden(); global.addEventListener('dp:plan-ready', function () { laden(); }); } catch (e) {}
 })(window);

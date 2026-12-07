@@ -357,6 +357,9 @@
   /* ── v4910 · Einstellungen › Dokumente: Objekt › Ordner › Jahr (Marcel 25.11.2026) ── */
   var _vHost = null, _vListe = [], _vStand = null, _vOffen = {};
   function verwaltung(host) {
+    /* v6470 · EINE Ablage: steht der Explorer bereit, zeigt er Objekt › Ordner › Dateien (dokumente-explorer.js).
+       Die Liste unten bleibt nur als Rückfall, falls dokumente-explorer.js nicht geladen ist. */
+    if (window.DpDokExplorer && (host || _vHost)) { _vHost = host || _vHost; return window.DpDokExplorer.einbauen(_vHost); }
     _vHost = host || _vHost; if (!_vHost) return;
     _vHost.innerHTML = '<p class="dp-pa-p" style="opacity:.7">Ablage wird geladen …</p>';
     if (!window.Auth || typeof Auth.apiCall !== 'function') return;

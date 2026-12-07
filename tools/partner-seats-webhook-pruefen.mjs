@@ -179,11 +179,24 @@ ok(s(T_M, 0) === 0 && s(T_M, 1) === 1900 && s(T_M, 9) === 17100, 'Staffel monatl
 ok(s(T_M, 10) === 15000 && s(T_M, 24) === 36000 && s(T_M, 25) === 30000, 'Volume: 10 -> 150 EUR, 24 -> 360 EUR, 25 -> 300 EUR (alle Plaetze zum Satz der Stufe)');
 ok(s(T_J, 10) === 165000 && s(T_J, 1) === 20900, 'Staffel jaehrlich: 1 -> 209 EUR, 10 -> 1.650 EUR (11 Monatsraten)');
 ok(s(T_M, 10, 'graduated') === 9 * 1900 + 1500, 'Gegenprobe graduated rechnet anders (10 -> 186 EUR) - die Form ist pruefbar');
+/* pruefer-rot-1207 · Bis landing-partner-preise-1 (ad03263d7, 24.11.2026) stand auf partner.html eine eigene Staffel-Tabelle
+   („1 – 9 MANDANTEN … 19 € / Platz“, data-m/data-j, „desto günstiger jeder einzelne Platz“). Seitdem zeigt die Seite
+   dieselben vier Pakete wie preise.html, gerechnet von partner-pakete.js aus der EINEN Quelle js/kundenplatz-staffel.js
+   (Zeichengleichheit mit preise.html prüft teamplatz-pruefen L2). Die alten Muster fanden nichts mehr, der Prüfer war
+   seit dem 24.11. rot, die Preise auf der Seite stimmten. Geprüft wird jetzt die Quelle (echt geladen) gegen die
+   Stripe-Stufen und der Rückfall-Text der Seite ohne Skript. */
+const KP = require(join(ROOT, 'frontend/js/kundenplatz-staffel.js'));
+const centM = KP.stripeStufen('monthly'), centJ = KP.stripeStufen('yearly');
+const gleich = (a, t) => a.length === t.length && a.every((x, i) => x.bis === t[i].up_to && x.cent === t[i].unit_amount);
+ok(gleich(centM, T_M) && gleich(centJ, T_J), 'kundenplatz-staffel.js (Quelle der Landing) = Stripe-Stufen monatlich 19/15/12, jaehrlich 209/165/132');
+ok(KP.plan('monthly') === 99 && KP.plan('yearly') === 1089, 'kundenplatz-staffel.js: Partner-Plan 99 EUR / 1.089 EUR');
+ok(KP.MODUS === 'volume', 'kundenplatz-staffel.js: Modus volume = tiers_mode volume');
 const land = text('frontend/landing/partner.html');
-ok(/1 – 9 MANDANTEN<\/div><div class="pv">19 € \/ Platz/.test(land) && /10 – 24 MANDANTEN<\/div><div class="pv">15 € \/ Platz/.test(land)
-   && /AB 25 MANDANTEN<\/div><div class="pv">12 € \/ Platz/.test(land), 'Landing partner.html: 1-9 19 EUR, 10-24 15 EUR, ab 25 12 EUR = Stripe-Stufen');
-ok(/data-m="99 €" data-j="1.089 €"/.test(land), 'Landing partner.html: 99 EUR / 1.089 EUR');
-ok(/desto günstiger jeder einzelne Platz/.test(land), 'Landing beschreibt Volume (jeder Platz wird guenstiger) - passt zu tiers_mode volume');
+ok(/Kundenplatz 19 € für 1 bis 9 Kunden, 15 € für 10 bis 24 Kunden, 12 € ab 25 Kunden, alle Plätze zum Satz der erreichten Stufe/.test(land),
+  'Landing partner.html (Rueckfall ohne Skript): 1-9 19 EUR, 10-24 15 EUR, ab 25 12 EUR, alle Plaetze zum Satz der Stufe (volume)');
+ok(/Partner-Plan<small>du als Inhaber<\/small><\/span><b>99 €<\/b>/.test(land), 'Landing partner.html: Partner-Plan 99 EUR');
+ok(/10 Kundenplätze<small>10 × 15 €<\/small><\/span><b>150 €<\/b>/.test(land) && /25 Kundenplätze<small>25 × 12 €<\/small><\/span><b>300 €<\/b>/.test(land),
+  'Landing partner.html: Pakete rechnen volume (10 x 15 = 150 EUR, 25 x 12 = 300 EUR)');
 const rp = text('frontend/js/reseller-portal.js');
 ok(/bis: 9,\s+monat: 19, jahr: 209/.test(rp) && /bis: 24,\s+monat: 15, jahr: 165/.test(rp) && /bis: Infinity, monat: 12, jahr: 132/.test(rp), 'Cockpit-Vorschau STAFFEL = Stripe-Stufen');
 

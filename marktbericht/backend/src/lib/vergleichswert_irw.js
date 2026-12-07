@@ -221,9 +221,81 @@ function eingabeWert(k, m, objekt, ctx = {}) {
         text: `Modernisierungsgrad nicht angegeben — bei einem Gebäudealter von ${ctx.jahr - num(objekt.baujahr)} Jahren mit „kleinen Modernisierungen“ (Stufe 2 nach Anlage 2) angesetzt, DealPilot-Setzung. Wer anders modernisiert hat, trägt die Punkte im Reiter Objekt ein.` });
     }
   }
+  /* irw-vollgeschosse · Vollgeschosse eines Hauses aus der NHK-2010-Gebaeudeart (Stufe N,
+     Marcel 07.12.2026 „ja"): x.0y/x.2y = Erdgeschoss (+ Dachgeschoss) = 1, x.1y/x.3y = Erd- und
+     Obergeschoss = 2. NUR wo das Merkmal des Ausschusses so zaehlt (`vollgeschosse_aus_nhk: true`
+     im Registersatz, mit Beleg) - „Vollgeschoss" ist landesrechtlich definiert, ein ausgebautes
+     Dachgeschoss kann eines sein, und manche Ausschuesse zaehlen alle Geschosse (Siegen 2-5).
+     Die eigene Angabe (objekt.geschosse) geht immer vor; hier nur, wenn sie fehlt. */
+  if (k === 'geschosse' && leer(v) && m.vollgeschosse_aus_nhk === true && objekt
+      && objekt.vollgeschosse_nhk && num(objekt.vollgeschosse_nhk.wert) != null) {
+    const a = objekt.vollgeschosse_nhk;
+    v = num(a.wert);
+    if (Array.isArray(ctx.annahmen)) ctx.annahmen.push({ id: m.id, eingabe: 'geschosse', wert: v, stufe: 'N', abgeleitet: true,
+      text: `Vollgeschosse aus dem Gebäudetyp abgeleitet: NHK 2010 Gebäudeart ${a.nhk_typ} (${a.beschreibung}) = ${v} Vollgeschoss${v > 1 ? 'e' : ''} `
+        + '(DealPilot-Ableitung, Stufe N). Eigene Angabe genauer — ein ausgebautes Dachgeschoss kann nach der Landesbauordnung selbst ein Vollgeschoss sein.' });
+  }
   if (typeof v === 'boolean') v = v ? 'ja' : 'nein';
   if (m.runden != null && typeof v === 'number') v = Math.round(v * 10 ** m.runden) / 10 ** m.runden;
   return leer(v) ? null : v;
+}
+
+/** irw-vollgeschosse · Vollgeschosse aus der NHK-2010-Gebaeudeart (SW-RL Anlage 1):
+    zweite Ziffer 0/2 = Erdgeschoss (+ Dachgeschoss) → 1, 1/3 = Erd- und Obergeschoss → 2.
+    Dritte Ziffer 1/2/3 = Dachgeschoss ausgebaut / nicht ausgebaut / Flachdach. Sonst null. */
+export function vollgeschosseAusNhk(nhkTyp) {
+  const mh = String(nhkTyp || '').trim().match(/^([123])\.([0-3])([1-3])$/);
+  if (!mh) return null;
+  const gs = Number(mh[2]), dach = Number(mh[3]);
+  const wert = gs === 1 || gs === 3 ? 2 : 1;
+  const beschreibung = (gs <= 1 ? 'Keller, ' : 'ohne Keller, ') + (wert === 2 ? 'Erd- und Obergeschoss' : 'Erdgeschoss')
+    + (dach === 1 ? ', Dachgeschoss ausgebaut' : dach === 2 ? ', Dachgeschoss nicht ausgebaut' : ', Flachdach');
+  return { wert, nhk_typ: mh[0], beschreibung };
+}
+/** vollgeschosse-feld · 07.12.2026 (Marcel „ja“ zum Feld, Einwand „wir haben aber ein Feld Anzahl Etagen“):
+    Was das Modell des Ausschusses fuer ein HAUS unter „Geschosse“ zaehlt, und wie die Zeile unter
+    „Anzahl Etagen“ (Reiter Objekt, Feld `vollgeschosse`) dann heisst. Eine Stelle fuer die Probe
+    (/irw/geschosse) und den Fehlt-Text im Bericht. Zaehlweise aus dem Registersatz (`zaehlweise`),
+    sonst aus dem Namen: „Vollgeschoss…“ = vollgeschosse, alles andere = unbestimmt (nie geraten).
+    „Anzahl Etagen“ wird beim Haus NIE still als Vollgeschosse gelesen: ein EFH mit EG + DG hat
+    2 Etagen, aber meist 1 Vollgeschoss (UK Minden 1,051 statt 1,000). */
+export const ZAEHLWEISE = {
+  vollgeschosse: { label: 'davon Vollgeschosse',
+    hinweis: 'Bauordnungsrechtliche Vollgeschosse, ohne Keller. Das Dachgeschoss zählt nur, wenn es selbst ein Vollgeschoss ist. Ein ausgebautes Dachgeschoss ist das nicht immer.' },
+  alle_geschosse: { label: 'Geschosse laut Modell des Ausschusses',
+    hinweis: 'Der Gutachterausschuss zählt alle Geschosse einschließlich Keller- und Dachgeschoss, nicht nur Vollgeschosse. „Anzahl Etagen“ zählt das nicht unbedingt mit.' },
+  unbestimmt: { label: 'Geschosse laut Modell des Ausschusses',
+    hinweis: 'Zählweise des Ausschusses nicht festgelegt. Sein Modell nennt nur „Anzahl der Geschosse“ und sagt nicht, ob ein ausgebautes Dachgeschoss mitzählt.' },
+};
+export function geschosseMerkmal(satz, { nhk_typ = null } = {}) {
+  if (!satz || !satz.formel || satz.zweig === 'etw' || satz.vollstaendig === false) return null;
+  const m = (satz.formel.merkmale || []).find((x) => [].concat(x.eingabe || []).includes('geschosse'));
+  if (!m) return null;
+  const zw = ZAEHLWEISE[m.zaehlweise] ? m.zaehlweise : (/vollgeschoss/i.test(String(m.name || m.id)) ? 'vollgeschosse' : 'unbestimmt');
+  let werte = [];
+  if (Array.isArray(m.klassen)) werte = m.klassen.map((k) => (k.von === k.bis ? String(k.von) : null)).filter(Boolean);
+  else if (m.werte && typeof m.werte === 'object') werte = Object.keys(m.werte);
+  const vorschlag = m.vollgeschosse_aus_nhk === true ? vollgeschosseAusNhk(nhk_typ) : null;
+  const spanne = werte.length ? (werte.length === 2 ? werte.join(' oder ') : werte[0] + ' bis ' + werte[werte.length - 1]) : null;
+  const hinweis = ZAEHLWEISE[zw].hinweis
+    + (spanne ? ' Der Gutachterausschuss rechnet hier mit ' + spanne + '.' : '')
+    + (m.vollgeschosse_aus_nhk === true
+      ? (vorschlag ? ' Leer lassen: DealPilot leitet aus der Hausform (NHK 2010 ' + vorschlag.nhk_typ + ') ' + vorschlag.wert + ' ab, im Bericht gekennzeichnet.'
+                   : ' Leer lassen geht, wenn die Hausform nach NHK 2010 (Wertermittlung) gewählt ist. Dann leitet DealPilot die Zahl ab.')
+      : ' Ohne Angabe rechnet der Vergleichswert aus dem Immobilienrichtwert nicht.');
+  return { merkmal_id: m.id, name: m.name || m.id, zaehlweise: zw, label: ZAEHLWEISE[zw].label, hinweis,
+    zaehlweise_text: m.zaehlweise_text || null, werte, norm: m.norm != null ? String(m.norm) : null,
+    ableitung_erlaubt: m.vollgeschosse_aus_nhk === true, vorschlag,
+    ausschuss: satz.gaa_name || null, gasl: satz.gasl, jahrgang: satz.jahrgang || null, quelle_url: satz.quelle_url || null };
+}
+/** vollgeschosse-feld · Ort der Angabe im Fehlt-Text. Beim Haus zeigt „geschosse“ auf die Zeile unter
+    „Anzahl Etagen“ (seit v2660 stand dort „Etagen gesamt“, das beim Haus nicht gelesen wird). */
+export function eingabeOrt(k, { haus = false, name = '' } = {}) {
+  if (haus && k === 'geschosse') {
+    return (/vollgeschoss/i.test(String(name)) ? 'Vollgeschosse' : 'Geschosse laut Modell des Ausschusses')
+      + ' (Reiter Objekt, Zeile unter „Anzahl Etagen“)';
+  }
+  return EINGABE_ORT[k] || null;
 }
 function objektWert(m, objekt, ctx = {}) {
   const liste = Array.isArray(m.eingabe) ? m.eingabe : [m.eingabe];
@@ -783,7 +855,9 @@ export function vergleichswertIrw({ irw, objekt = {}, bog = [], saetze = null, e
     const nTxt = u.summe_norm ? ` / (1 ${u.summe_norm < 0 ? '−' : '+'} ${de(Math.abs(u.summe_norm), 3)} Zonennorm)` : '';
     rechenweg.push({ pos: '= angepasster Richtwert', detail: `additive Verknüpfung nach dem Ausschuss: Richtwert × (1 ${u.summe_objekt < 0 ? '−' : '+'} ${de(Math.abs(u.summe_objekt), 3)})${nTxt} = × ${de(u.produkt, 4)}`, wert: Math.round((Number(irw.wert_qm) * u.produkt) * 100) / 100, einheit: '€/m²' });
   } else {
-    for (const x of u.faktoren) rechenweg.push({ pos: `× ${x.name}`, detail: x.text, faktor: r3(x.uk) });
+    /* irw-vollgeschosse · abgeleitete Merkmale (Stufe N) tragen den Vermerk in ihrer Zeile */
+    const abgId = new Set((u.annahmen || []).filter((a) => a.abgeleitet).map((a) => a.id));
+    for (const x of u.faktoren) rechenweg.push({ pos: `× ${x.name}`, detail: x.text + (abgId.has(x.id) ? ' — aus dem Gebäudetyp abgeleitet (DealPilot-Ableitung, Stufe N), eigene Angabe genauer' : ''), faktor: r3(x.uk), ...(abgId.has(x.id) ? { stufe: 'N' } : {}) });
     rechenweg.push({ pos: u.zuschlaege.length ? '= Richtwert nach Koeffizienten' : '= angepasster Richtwert', detail: u.produkt_ungerundet != null ? `Produkt der Koeffizienten ${de(u.produkt_ungerundet, 4)}, gerundet auf ${de(u.produkt, f.rundung_produkt)} wie im Anwendungsbeispiel des Ausschusses` : `Produkt der Koeffizienten ${de(u.produkt, 4)}`, wert: Math.round((Number(irw.wert_qm) * u.produkt) * 100) / 100, einheit: '€/m²' });
   }
   for (const z of u.zuschlaege) rechenweg.push({ pos: `${z.eur_qm < 0 ? '−' : '+'} ${z.name}`, detail: z.text, wert: Math.round(z.eur_qm * 100) / 100, einheit: '€/m²' });
@@ -873,6 +947,7 @@ export function vergleichswertIrw({ irw, objekt = {}, bog = [], saetze = null, e
       + `Umrechnungskoeffizienten (Örtliche Fachinformationen ${satz.jahrgang}, ${satz.seite || ''}), ${satz.lizenz}`,
     satz_id: `${satz.gasl}/${satz.zweig}/${satz.jahrgang}`,
     annahmen: u.annahmen || [],   /* v3175: vorbelegte Merkmale (junges Gebaeude → mgrad 0 Punkte) */
+    abgeleitet: (u.annahmen || []).filter((a) => a.abgeleitet),   /* irw-vollgeschosse: Merkmale der Stufe N */
     hinweise,
     rechtsgrundlage: '§§ 24–26 ImmoWertV i. V. m. § 20 ImmoWertV (Vergleichsfaktor)',
   };
@@ -993,6 +1068,14 @@ export function objektAusRef(ref = {}, { bodenrichtwert = null } = {}) {
     if (fl === 0) o.geschoss = 88;
     else if (fl != null && fl > 0) o.geschoss = fl;
     setze('geschosse', z(r.geschosse_gesamt) > 0 ? z(r.geschosse_gesamt) : null);
+  } else {
+    /* irw-vollgeschosse · Haus: eigene Angabe `vollgeschosse` (Zahl) ist die Anzahl; ohne sie
+       nur der VORSCHLAG aus der NHK-Gebaeudeart - ob er greift, entscheidet der Registersatz
+       (`vollgeschosse_aus_nhk`) in eingabeWert(). „Anzahl Etagen" (geschosse_gesamt) wird
+       beim Haus bewusst nicht gelesen: Etagen sind keine Vollgeschosse. */
+    const vg = z(r.vollgeschosse);
+    if (vg != null && vg >= 1 && vg <= 10) o.geschosse = vg;
+    else if (nhk) { const a = vollgeschosseAusNhk(r.nhk_typ); if (a) o.vollgeschosse_nhk = a; }
   }
   const bk = z(r.balcony_area);
   if (bk != null) o.balkon = bk > 0;
@@ -1037,4 +1120,4 @@ export function pruefeBeispiel(satz) {
   return { ok: !abw.length, abw, wert_qm: u.wert_qm, faktoren: u.faktoren.length };
 }
 
-export default { KENNZAHL, TEILMAERKTE, EINGABEN, EINGABE_ORT, objektAusRef, ladeSaetze, satzFuer, merkmalFaktor, matrixLinearBei, umrechnen, vergleichswertIrw, pruefeBeispiel, gstandAusStandardstufe };
+export default { KENNZAHL, TEILMAERKTE, EINGABEN, EINGABE_ORT, ZAEHLWEISE, geschosseMerkmal, eingabeOrt, objektAusRef, vollgeschosseAusNhk, ladeSaetze, satzFuer, merkmalFaktor, matrixLinearBei, umrechnen, vergleichswertIrw, pruefeBeispiel, gstandAusStandardstufe };

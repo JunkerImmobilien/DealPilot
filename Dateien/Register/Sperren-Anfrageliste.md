@@ -7,7 +7,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | | |
 |---|---:|
 | Ausschüsse mit Sperren | 397 |
-| Sperren | 12284 |
+| Sperren | 12283 |
 | davon Ausschüsse mit belegter E-Mail der Geschäftsstelle | 368 |
 | nur E-Mail der oberen Stelle | 1 |
 | nur Kontaktformular | 2 |
@@ -19,7 +19,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 |---|---:|
 | kostenpflichtig | 3666 |
 | auf Anfrage | 3313 |
-| nicht abgeleitet | 2523 |
+| nicht abgeleitet | 2522 |
 | genehmigungspflichtig | 1018 |
 | nicht veröffentlicht | 867 |
 | frei, aber nicht verwertbar | 398 |
@@ -41,7 +41,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | HH | 1 | 7 | 1 |
 | MV | 9 | 107 | 9 |
 | NI | 10 | 338 | 0 |
-| NW | 72 | 250 | 68 |
+| NW | 72 | 249 | 68 |
 | RP | 13 | 479 | 12 |
 | SH | 15 | 159 | 15 |
 | SL | 7 | 109 | 7 |
@@ -415,7 +415,6 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Der Gutachterausschuss für Grundstückswerte im Hochsauerlandkreis | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@hochsauerlandkreis.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_31100_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Kreis Herford und in der Stadt Herford | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@kreis-herford.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_31000_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Kreis Lippe und in der Stadt Detmold | 2 | UK Grundstücksgröße 1, UK WGFZ 1 | frei, aber nicht verwertbar 1, nicht abgeleitet 1 |  | 2026 | ga@kreis-lippe.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/lgd/brw/2026/LGDBR_1_0531400_2026.pdf) |
-| Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke | 2 | IRW-Umrechnung 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@minden-luebbecke.de | [Quelle](https://www.wms.nrw.de/boris/wms_nw_irw) |
 | Der Gutachterausschuss für Grundstückswerte im Kreis Steinfurt | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@kreis-steinfurt.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_32700_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Oberbergischen Kreis | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@obk.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_31900_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Rhein-Erft-Kreis | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@rhein-erft-kreis.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_30600_2026.pdf) |
@@ -430,6 +429,7 @@ Stand 2026-12-07 · erzeugt mit `node tools/sperren-anfrageliste.mjs` aus den ak
 | Der Gutachterausschuss für Grundstückswerte in der Stadt Wuppertal | 2 | UK WGFZ 1, Sachwertfaktor 1 | nicht abgeleitet 2 |  | 2026 | gutachterausschuss@stadt.wuppertal.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_12300_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Ennepe-Ruhr-Kreis und in der Stadt Witten | 1 | UK WGFZ 1 | nicht abgeleitet 1 |  | 2026 | gutachterausschuss@en-kreis.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/gmb/2026/GMB_30500_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte im Kreis Höxter | 1 | Sachwertfaktor 1 | nicht abgeleitet 1 |  | 2026 | – | [Quelle](https://www.gars.nrw/images/user/GA_H%C3%B6xter/pdf/hx_GMB_312_2026.pdf) |
+| Der Gutachterausschuss für Grundstückswerte im Kreis Minden-Lübbecke | 1 | Sachwertfaktor 1 | nicht abgeleitet 1 |  | 2026 | gutachterausschuss@minden-luebbecke.de | [Quelle](https://www.gars.nrw/images/user/GA_Minden-Luebbecke/pdf/MiLu_GMB26.pdf) |
 | Der Gutachterausschuss für Grundstückswerte in der Stadt Bielefeld | 1 | Sachwertfaktor 1 | nicht abgeleitet 1 |  | 2026 | – | [Quelle](https://gars.nrw/images/user/GA_Bielefeld/pdf/GMB_10200_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte in der Stadt Duisburg | 1 | UK Grundstücksgröße 1 | nicht abgeleitet 1 |  | 2026 | gutachterausschuss@stadt-duisburg.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/lgd/brw/2026/LGDBR_0_0510800_2026.pdf) |
 | Der Gutachterausschuss für Grundstückswerte in der Stadt Herne | 1 | UK Grundstücksgröße 1 | nicht abgeleitet 1 |  | 2026 | gutachterausschuss@herne.de | [Quelle](https://www.boris.nrw.de/borisfachdaten/lgd/brw/2026/LGDBR_1_0511300_2026.pdf) |

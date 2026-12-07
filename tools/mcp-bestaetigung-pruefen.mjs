@@ -86,8 +86,12 @@ const ARGS = {
   immometrica_angebote: [{ suche_id: '110695' }, { suche_id: '110695', seite: 2 }],   /* v6240 */
   immometrica_abruf_automatik: [{ an: true }, { an: false }],   /* v6240 */
   mieterhoehung_eintragen: [{ id: ID1, auf: 650 }, { id: ID1, auf: 660 }],   /* v6240 */
+  mieterhoehung_schreiben: [{ id: ID1, einheit: '1' }, { id: ID1, einheit: '2' }],   /* v6510 */
   einrichtung_speichern: [{ antworten: { anlegerprofil: 'vor' } }, { antworten: { anlegerprofil: 'ren' } }],   /* v6370 */
-  jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }]   /* v6050c */
+  jahresabgleich_gefuehrt: [{ id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9000 } }, { id: ID1, jahr: 2025, schritt: 'miete', antworten: { miete_ist_jahr: 9100 } }],   /* v6050c */
+  partner_anmerkung_schreiben: [{ stand_id: ID1, text: 'Bitte den Kaufvertrag nachreichen' }, { stand_id: ID1, text: 'Bitte den Mietvertrag nachreichen' }],   /* v6520 */
+  partner_rueckmeldung_senden: [{ stand_id: ID1 }, { stand_id: ID1, text: 'Danke dir' }],   /* v6520 */
+  partner_objekt_uebergeben: [{ objekt_id: ID1, kunde_nr: 1 }, { objekt_id: ID1, kunde_nr: 2 }]   /* v6520 */
 };
 /* Kosten: Preisansage → Abruf */
 const PREIS = { marktbericht_abrufen: ['marktbericht_preis', { id: ID1, stufe: 1 }, { id: ID1, stufe: 2 }], marktpreis_ohne_objekt_abrufen: ['marktpreis_ohne_objekt',

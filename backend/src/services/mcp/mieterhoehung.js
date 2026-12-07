@@ -35,6 +35,9 @@ const STANDARD = {
   query: (...a) => require('../../db/pool').query(...a),
   kerne: () => require('../rechenkerne').qcKerne(),
   qc: () => require('./quickcheck'),
+  /* v6510d · Mietspiegel-Route wie die App: Gemeinde und Abfrage aus mcp/mietspiegel.js (Kern msMerkmalPaare/msFlaechePaare) */
+  ags: async (d) => { const g = await require('./mietspiegel')._ags({ plz: d.plz }, d); return g ? g.ags : null; },
+  msRoute: (userId, paare) => require('./mietspiegel').routeHolen(userId, paare),
   heute: () => new Date().toISOString().slice(0, 10),
   appLink: (ctx, w) => require('./integrationen').appLink(ctx, w)
 };
@@ -74,23 +77,30 @@ function _einheiten(d) {
   return l.filter((e) => e && (zahl(e.wfl) > 0 || zahl(e.ist) > 0));
 }
 
-/* ── Vergleichsmiete je Wohnungsgröße (Mietspiegel-Route wie der Quick-Check, nur freie Werte) ── */
-async function _vglJe(ctx, d, wfl, cache) {
-  const schl = Math.round(Number(wfl) || 0);
+/* ── Vergleichsmiete je Wohnungsgröße: die Mietspiegel-Route mit DERSELBEN Abfrage wie die App (nur freie Werte) ──
+   v6510d · Bis v6510 lief das über den Weg des Quick-Checks (quickcheck.mietspiegelZu): ohne Ausstattung, Lage, Straße und Zu-/Abschläge
+   der Wohnung, und die Fläche der Wohnung ging als Fläche des GANZEN Objekts (wfl_objekt) mit der Zahl der Wohnungen. Gemessen 07.12.2026
+   an 2026-032 Wohnung 1: Rückfrage oben 654,00 € und Mittel 8,01 €/m², Brief der App 604,80 € und 6,95 €/m². Jetzt bildet der Kern
+   (msMerkmalPaare, msFlaechePaare) die Abfrage für App und Connector. o = { ganz, einheiten_erfasst, faktor_ohne } */
+async function _vglJe(ctx, d, wfl, cache, o) {
+  o = o || {};
+  const schl = Math.round((Number(wfl) || 0) * 100) / 100 + (o.ganz ? '|o' : '|e' + (o.einheiten_erfasst || 0)) + (o.gewerbe ? '|g' : '');
   if (cache[schl] !== undefined) return cache[schl];
   let out = null;
   try {
-    const Q = deps().qc();
-    const QA = deps().kerne().QcAuswertung;
-    const i = { plz: String(d.plz || ''), ort: String(d.ort || ''), objektart: String(d.objart || ''), wfl: String(r2(wfl) || '').replace('.', ','),
-      bj: String(parseInt(d.baujahr, 10) || ''), einheiten: zahl(d.einheiten) > 0 ? String(Math.round(zahl(d.einheiten))) : '' };
-    if (/^\d{5}$/.test(i.plz) && parseInt(i.bj, 10) > 1000 && wfl > 0) {
-      const z = await Q.mietspiegelZu(ctx, i, d.zustand || '');
+    const K = deps().kerne();
+    const QA = K.QcAuswertung;
+    const bj = parseInt(d.baujahr, 10);
+    const ags = /^\d{5}$/.test(String(d.plz || '').trim()) ? await deps().ags(d) : null;
+    if (ags && o.gewerbe) out = { qm: null, ags: ags };   /* Gewerbe: kein Mietspiegel, die App fragt die Route dafür nicht (nur die Gemeinde zählt) */
+    else if (ags && bj > 1000 && wfl > 0) {
+      const paare = require('./mietspiegel').routeAnfrage(d, { ags: ags, wfl: wfl, ganz: !!o.ganz, einheiten_erfasst: o.einheiten_erfasst || 0, faktor_ohne: o.faktor_ohne }, K.DpMietpotenzial);
+      const z = { ags: ags, msRoh: await deps().msRoute(ctx.userId, paare) };
       const v = QA.vglAusMs(z.msRoh);
       if (v && v.qm > 0) {
         const wahl = String(d.ms_wahl || 'oben');
         const qm = wahl === 'mittel' && v.mittel > 0 ? r2(v.mittel) : v.qm;
-        out = { qm: qm, mittel: v.mittel ? r2(v.mittel) : null, herkunft: (wahl === 'mittel' && v.mittel > 0 ? String(v.herkunft || '').replace(/oberer (Spannenw|W)ert/, 'Mittelwert') : v.herkunft) || 'Mietspiegel',
+        out = { qm: qm, mittel: v.mittel ? r2(v.mittel) : null, oben: r2(v.qm), herkunft: (wahl === 'mittel' && v.mittel > 0 ? String(v.herkunft || '').replace(/oberer (Spannenw|W)ert/, 'Mittelwert') : v.herkunft) || 'Mietspiegel',
           quelle_art: v.quelle_art, ziel_maximum: v.ziel || null, ags: z.ags || null };
       } else out = { qm: null, ags: z.ags || null };
     }
@@ -111,7 +121,7 @@ function leiter(K, e, o) {
   if (bremse && bremse.gilt === true && bj >= 2015) bremse = Object.assign({}, bremse, { gilt: false, neubau: true, text: 'Mietpreisbremse gilt hier nicht: Erstbezug nach dem 01.10.2014 (Baujahr ' + bj + ', § 556f BGB)' });
   const x = { nr: e.nr || null, lage: e.lage || null, art: gewerbe ? 'gewerbe' : 'wohnen', wfl_m2: r2(wfl) || null, status: leer ? 'leer' : 'vermietet',
     ist_monat: leer ? 0 : r2(ist), ist_qm: !leer && wfl > 0 ? r2(ist / wfl) : null,
-    vergleichsmiete: vgl ? { qm: vgl.qm, herkunft: vgl.herkunft, quelle_art: vgl.quelle_art || null } : { qm: null, herkunft: 'nicht ermittelt (Anschrift, Baujahr und Fläche nötig)' },
+    vergleichsmiete: vgl ? { qm: vgl.qm, herkunft: vgl.herkunft, quelle_art: vgl.quelle_art || null, mittel: vgl.mittel > 0 ? vgl.mittel : undefined, oben: vgl.oben > 0 ? vgl.oben : undefined } : { qm: null, herkunft: 'nicht ermittelt (Anschrift, Baujahr und Fläche nötig)' },
     kappung: { pct: kapp.pct, text: ohneStrich(kapp.text), pruefen: !!kapp.pruefen }, mietpreisbremse: { gilt: bremse ? bremse.gilt : null, text: ohneStrich(bremse && bremse.text) } };
   /* Stufe 2 · zulässig nach § 558 (Kern zulaessig, mit Sperrfrist aus der letzten Erhöhung) */
   if (!leer && !gewerbe) {
@@ -123,6 +133,12 @@ function leiter(K, e, o) {
       verlangbar_ab: t ? t.verlangbar_ab : null, verlangbar_sofort: t ? !!t.verlangbar_sofort : null, wirksam_ab: t ? t.wirksam_ab : null,
       termin_text: t && z.miete_monat > ist + 0.01 ? 'verlangbar ' + (t.verlangbar_sofort ? 'ab sofort' : 'ab ' + mmjj(t.verlangbar_ab)) + ', wirksam ab ' + mmjj(t.wirksam_ab) + ' (' + t.norm + ')' : null,
       sperrfrist: z.sperrfrist === true || undefined, hinweise: (z.hinweise || []).map(ohneStrich) };
+    /* v6460 · vorsichtig: dieselbe Rechnung des Kerns mit dem MITTELWERT des Mietspiegels (rechtlich meist durchsetzbar). Nur Zusatz, die
+       Grenze bleibt der Oberwert mit Kappungspfad (Investorensicht, mietanker.js v3343). Bei eigener Vergleichsmiete entfällt sie. */
+    if (vgl && vgl.quelle_art !== 'eigen' && vgl.mittel > 0 && vgl.mittel < vgl.qm - 0.004) {
+      const zm = Km.zulaessig({ ist: ist, wfl: wfl, vgl_qm: vgl.mittel, kappung_pct: kapp.pct, letzte: e.letzte || null, letzte_betrag: e.letzte_betrag || null, mv_art: e.mv_art || '', heute: o.heute });
+      if (zm && zm.miete_monat != null) x.zulaessig_mittel = { monat: r2(zm.miete_monat), plus_monat: r2(Math.max(0, zm.miete_monat - ist)), vgl_qm: vgl.mittel };
+    }
   } else if (gewerbe) {
     x.zulaessig = { monat: leer ? null : r2(ist), grund: 'gewerbe', text: 'Gewerbemiete: §§ 558 und 559 BGB gelten nur für Wohnraum, Erhöhungen richten sich nach dem Vertrag.' };
   } else {
@@ -191,12 +207,14 @@ async function rechnen(ctx, id, nurNr) {
   const liste = _einheiten(d);
   const zeilen = [];
   const verz = d._mh_verzicht && typeof d._mh_verzicht === 'object' ? d._mh_verzicht : {};   /* v6310 */
-  const basisOrt = async (wfl) => { const v = await _vglJe(ctx, d, wfl, cache); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };
+  const mfhRoh = _json(d._mfh);
+  const nE = K.DpMietpotenzial.msEinheitenZahl(mfhRoh && Array.isArray(mfhRoh.einheiten) ? mfhRoh.einheiten : []);   /* v6510d · wie die App */
+  const basisOrt = async (wfl, ganz, gewerbe) => { const v = await _vglJe(ctx, d, wfl, cache, { ganz: ganz, einheiten_erfasst: nE, faktor_ohne: faktorOhne, gewerbe: !!gewerbe }); return { v: v, ort: v && v.ags ? { ags: v.ags } : { land: null, ort: d.ort || '' } }; };
   if (liste.length) {
     for (let i = 0; i < liste.length; i++) {
       const e = liste[i], nr = e.nr || String(i + 1);
       if (nurNr && String(nr) !== String(nurNr)) continue;
-      const b = await basisOrt(zahl(e.wfl));
+      const b = await basisOrt(zahl(e.wfl), false, e.art === 'gewerbe');
       zeilen.push(Object.assign(leiter(K, { nr: nr, lage: e.lage || null, art: e.art, wfl: e.wfl, ist: e.ist, status: e.status, mv_art: e.mv_art, letzte: e.mv_letzte_erhoehung,
         letzte_betrag: e.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(e.vgl_qm), ziel_qm: e.ziel_qm, ausnahme: e.bremse_ausnahme,
         vertrag: _vertrag(e, e.erhoehungen, verz[String(nr)], heute) },
@@ -204,7 +222,7 @@ async function rechnen(ctx, id, nurNr) {
     }
   } else {
     const ist = zahl(d.nkm);
-    const b = await basisOrt(zahl(d.wfl));
+    const b = await basisOrt(zahl(d.wfl), true);
     zeilen.push(Object.assign(leiter(K, { nr: null, art: 'wohnen', wfl: d.wfl, ist: ist, status: ist > 0 ? 'vermietet' : 'leer', mv_art: d.mv_art, letzte: d.mv_letzte_erhoehung,
       letzte_betrag: d.mv_letzte_erhoehung_betrag, vgl_eigen: zahl(d.zb_vgl_qm), ziel_qm: d.zb_ziel_qm, ausnahme: d.zb_bremse_ausnahme,
       vertrag: _vertrag(d, d._erhoehungen, verz[''], heute) },
@@ -237,10 +255,11 @@ async function mieterhoehung_berechnen(ctx, a) {
     jetzt_verlangbar: sofort.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, wirksam_ab: z.zulaessig.wirksam_ab })),
     spaeter_verlangbar: spaeter.map((z) => ({ nr: z.nr, plus_monat: z.zulaessig.plus_monat, verlangbar_ab: z.zulaessig.verlangbar_ab })),
     app_stand: app || undefined,
+    hochrechnung: r.zeilen.some((z) => z.ziel && z.ziel.monat != null) ? require('./strategie').HOCHRECHNUNG : undefined,   /* v6450 · das Ziel bei Neuvermietung ist Hochrechnung als Investor */
     link: deps().appLink(ctx, { zu: '1', obj: r.o.id, reiter: 'miete' }),
     hinweis: 'Zahlen aus dem Rechenkern der App (Kappungsgrenze, Vergleichsmiete, Sperrfrist, Mietpreisbremse) mit den Angaben am Objekt. '
-      + 'Eintragen einer Erhöhung: mieterhoehung_eintragen (Rückfrage mit alt und neu). Das Erhöhungsverlangen selbst schreibt der Nutzer (Textform, '
-      + 'Begründung z. B. Mietspiegel, § 558a BGB), DealPilot hat dafür keine Vorlage. Orientierung, keine Rechtsberatung. Beträge wörtlich übernehmen.' };
+      + 'Eintragen einer Erhöhung: mieterhoehung_eintragen (Rückfrage mit alt und neu). Das Erhöhungsverlangen (Textform, Begründung mit dem Mietspiegel, '
+      + '§ 558a BGB) erstellt mieterhoehung_schreiben als PDF in die Ablage (Rückfrage). Orientierung, keine Rechtsberatung. Beträge wörtlich übernehmen.' };
 }
 
 /* ── mieterhoehung_eintragen ─────────────────────────────────────────── */
@@ -316,7 +335,7 @@ async function mieterhoehung_eintragen(ctx, a) {
   return { ok: true, art: 'mietleiter_eintrag', id: o.id, eingetragen: Object.assign({ wo: wo }, vorschau.neu, { art: ARTEN[art], geplant: kuenftig || undefined, beleg: beleg }),
     link: deps().appLink(ctx, { zu: '1', obj: o.id, reiter: 'miete' }),
     hinweis: 'Eingetragen in die Liste der Mieterhöhungen (Reiter Miete). ' + (kuenftig ? 'Bis ' + datumDe(datum) + ' steht sie dort unter geplant. ' : '')
-      + 'Das Erhöhungsverlangen an den Mieter stellt der Nutzer selbst (Textform, mit Begründung).' };
+      + 'Das Erhöhungsverlangen an den Mieter erstellt mieterhoehung_schreiben als PDF (Versand durch den Nutzer).' };
 }
 
 const ID = { type: 'string', description: 'Objekt-UUID aus objekte_liste' };

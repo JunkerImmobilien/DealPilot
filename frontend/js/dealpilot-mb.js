@@ -161,7 +161,7 @@ if (!window._wlc) {
        mea und das Erbbaurecht, die der Mapper schon immer las und die die
        Karte nie schickte. */
     'nkm', 'brw', 'mea', 'erbpacht', 'erbbauzins', 'erb_restlz', 'nutzungsart', 'garagen', 'stellpl_aussen', 'balkon_flae', 'bad_anz',
-    'baustatus', 'bgf', 'standardstufe', 'grundriss', 'mod_punkte', 'mod_ableitung', 'ds2_zustand_quelle' /* v3660 */, 'sachwertfaktor', 'uk_flaeche' /* v2282 */, 'wgfz_objekt' /* v2361 */, 'vgf_wohnlage', 'vgf_ausstattung' /* v3008 */, 'gemarkung_eigen' /* gemarkung-1 */, 'nhk_haus', 'nhk_geschosse', 'nhk_dach',
+    'baustatus', 'bgf', 'standardstufe', 'grundriss', 'mod_punkte', 'mod_ableitung', 'ds2_zustand_quelle' /* v3660 */, 'sachwertfaktor', 'uk_flaeche' /* v2282 */, 'wgfz_objekt' /* v2361 */, 'vgf_wohnlage', 'vgf_ausstattung' /* v3008 */, 'gemarkung_eigen' /* gemarkung-1 */, 'vollgeschosse' /* vollgeschosse-feld */, 'nhk_haus', 'nhk_geschosse', 'nhk_dach',
     'hinterland_qm', 'hinterland_eur_qm', 'hinterland_rentierlich', 'garagen_bgf_qm', 'garagen_stufe', 'garagen_baujahr' /* v3043 */, 'aussenanlagen_pct', 'aussenanlagen',
     'ausst_aussenwaende', 'ausst_dach', 'ausst_fenster', 'ausst_innenwaende', 'ausst_decken', 'ausst_fussboeden', 'ausst_sanitaer', 'ausst_heizung', 'ausst_technik',
     'bes_bauteile', 'btl_gauben', 'btl_balkone', 'btl_vordach', 'btl_terrassen', 'btl_sonstige',
@@ -353,7 +353,9 @@ if (!window._wlc) {
                          kurz: _ab.kurz || null };   /* v2672 · Ausschuss + Jahrgang fuer die Fusszeile */
       }
     } catch (e) {}
-    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out); } catch (e) {}
+    /* mb-altabschlag · mv mitgeben: ein Bericht ohne angebot_abschlag (vor v2367) wird NICHT nachtraeglich
+       abgeschlagen, die Karte traegt dann abschlag_fehlt (marktwert-abschlag.js altbericht) */
+    try { if (global.DealPilotAbschlag) global.DealPilotAbschlag.anwenden(out, mv); } catch (e) {}
     return out;
   }
 
@@ -771,6 +773,10 @@ if (!window._wlc) {
     if (c && !c.bericht_datum && s.ts) {
       try { c.bericht_datum = new Date(s.ts).toLocaleDateString('de-DE'); } catch (e) {}
     }
+    /* mb-altabschlag · eine gespeicherte Karte mit Wert, aber ohne Abschlag stammt aus einem Bericht
+       vor v2367 (seit v2367 traegt jede Karte den Abschlag des Berichts, auch 0 %). Der Wert bleibt,
+       wie er ist, die Karte sagt nur, dass er ohne Abschlag steht. */
+    if (c && c.mw && !c.abschlag && !c.abschlag_fehlt) c.abschlag_fehlt = { grund: 'bericht_vor_v2367' };
     D = c; mode = s.mode || _prefSpan() || 'med'; collapsed = true; /* v564-collapsed-default; v969c */ render();
   }
 
