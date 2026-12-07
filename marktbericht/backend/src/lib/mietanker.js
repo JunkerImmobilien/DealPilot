@@ -146,7 +146,7 @@ export function vergleichsmieteWohnung(k, wfl) {
        Haus-Regel gar nicht (Prüfbericht R7 Befund 1). Ausgeschlossen filtert mietanker_kontext.js vorher heraus. */
     const merk = Object.assign({}, k.merkmale || {});
     const haus = k.objektart ? hausAnwenden(k.werte, k.objektart, merk) : null;
-    const r = mietspiegelWerteFuer(k.werte, { baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk, mod_punkte: k.signale ? k.signale.mod_punkte : null /* MT2 */ });
+    const r = mietspiegelWerteFuer(k.werte, { objektart: k.objektart || null /* ms-emden-aurich-1207 */, baujahr: k.baujahr, wfl: fl, lage: k.lage || null, ausstattung: k.ausstattung || null, merkmale: merk, mod_punkte: k.signale ? k.signale.mod_punkte : null /* MT2 */ });
     /* D8 · Prüfbericht D7 Befund 2: endet der Mietspiegel vor DIESEM Objekt (Wohnfläche außerhalb, r.ende), rechnet
        die Näherung wie in der Route (Hinweis „Mietspiegel endet bei X m²“). Leeres Tabellenfeld oder fehlendes Merkmal: kein Wert. */
     if (!(r && r.mittel > 0)) {
