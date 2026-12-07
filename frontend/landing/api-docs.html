@@ -58,6 +58,8 @@
   <div class="wrap">
     <p class="kick">◆ DealPilot Platform</p>
     <h1>DealPilot API</h1>
+    <!-- landing-connector-1 · 07.12.2026: diese Kurzfassung ist älter, die gepflegte Doku ist api.html (auch Connector, Ablage, PDF, Flow) -->
+    <p><b>Aktuelle und vollständige Dokumentation:</b> <a href="/api.html" style="color:inherit">dealpilot.immo/api.html</a>, dort auch Unterlagen-Ablage, PDF, Flow-Endpunkte und der Connector (MCP) für Claude und ChatGPT.</p>
     <p>Greife programmatisch auf deine Immobilien-Objekte zu, anlegen, lesen, ändern, löschen. Eine vollständige REST-Schnittstelle über HTTPS, JSON rein und raus. Für Pro-Konten.</p>
   </div>
 </header>
@@ -88,11 +90,11 @@
 
   <h2 id="start"><span class="num">02</span>Schnellstart</h2>
   <p class="lead">Basis-URL für alle Aufrufe:</p>
-  <pre>https://app.dealpilot.junker-immobilien.io/api/v1</pre>
+  <pre>https://app.dealpilot.immo/api/v1</pre>
   <p>Den API-Key erzeugst du in DealPilot unter <b>Einstellungen → Account &amp; Sicherheit → DealPilot API</b>. Er wird genau einmal vollständig angezeigt (Aufbau <code>dpk_live_…</code>), danach nur noch der Anfang. Verloren? Einfach widerrufen und neu erzeugen.</p>
   <pre><span class="c"># Alle eigenen Objekte abrufen</span>
 curl -H "X-API-Key: dpk_live_DEIN_KEY" \
-  https://app.dealpilot.junker-immobilien.io/api/v1/objects</pre>
+  https://app.dealpilot.immo/api/v1/objects</pre>
 
   <h2 id="auth"><span class="num">03</span>Authentifizierung</h2>
   <table>
@@ -110,7 +112,7 @@ curl -H "X-API-Key: dpk_live_DEIN_KEY" \
   <div class="ep"><span class="m get">GET</span><span class="path">/objects/:id</span><span class="desc">Ein Objekt vollständig (inkl. data)</span></div>
   <div class="ep"><span class="m post">POST</span><span class="path">/objects</span><span class="desc">Anlegen</span></div>
   <pre>{ "name": "Beispielstraße 1", "data": { "kp": 250000, "nkm": 980, "halter": "privat" } }</pre>
-  <div class="ep"><span class="m put">PUT</span><span class="path">/objects/:id</span><span class="desc">Ändern (name und/oder data)</span></div>
+  <div class="ep"><span class="m put">PUT</span><span class="path">/objects/:id</span><span class="desc">Ändern. <code>data</code> wird komplett ersetzt, also erst lesen, dann das ganze data zurücksenden. Optional <code>expectedVersion</code> (sonst 409 bei Konflikt)</span></div>
   <div class="ep"><span class="m del">DELETE</span><span class="path">/objects/:id</span><span class="desc">Löschen</span></div>
   <pre>{ "ok": true }</pre>
 
@@ -201,24 +203,24 @@ curl -H "X-API-Key: dpk_live_DEIN_KEY" \
   <pre><span class="c"># Objekt anlegen</span>
 curl -X POST -H "X-API-Key: dpk_live_DEIN_KEY" -H "Content-Type: application/json" \
   -d '{"name":"Beispielstraße 1","data":{"kp":250000,"nkm":980,"d1":200000,"d1z":3.8}}' \
-  https://app.dealpilot.junker-immobilien.io/api/v1/objects
+  https://app.dealpilot.immo/api/v1/objects
 
-<span class="c"># Miete aktualisieren</span>
+<span class="c"># Miete aktualisieren: PUT ersetzt data KOMPLETT. Erst GET /objects/OBJEKT_ID, nkm im data ändern, ganzes data zurück</span>
 curl -X PUT -H "X-API-Key: dpk_live_DEIN_KEY" -H "Content-Type: application/json" \
-  -d '{"data":{"nkm":1050}}' \
-  https://app.dealpilot.junker-immobilien.io/api/v1/objects/OBJEKT_ID
+  -d '{"data":{ …komplettes data aus dem GET…, "nkm":1050 },"expectedVersion":7}' \
+  https://app.dealpilot.immo/api/v1/objects/OBJEKT_ID
 
-<span class="c"># Objekt einer Gesellschaft zuweisen</span>
+<span class="c"># Objekt einer Gesellschaft zuweisen (ebenfalls Read-Modify-Write)</span>
 curl -X PUT -H "X-API-Key: dpk_live_DEIN_KEY" -H "Content-Type: application/json" \
-  -d '{"data":{"halter":"MANDANT_ID","obj_herkunft":"ueberfuehrung"}}' \
-  https://app.dealpilot.junker-immobilien.io/api/v1/objects/OBJEKT_ID
+  -d '{"data":{ …komplettes data…, "halter":"MANDANT_ID","obj_herkunft":"ueberfuehrung" }}' \
+  https://app.dealpilot.immo/api/v1/objects/OBJEKT_ID
 
 <span class="c"># Objekt löschen</span>
 curl -X DELETE -H "X-API-Key: dpk_live_DEIN_KEY" \
-  https://app.dealpilot.junker-immobilien.io/api/v1/objects/OBJEKT_ID</pre>
+  https://app.dealpilot.immo/api/v1/objects/OBJEKT_ID</pre>
 
   <footer>
-    DealPilot API · Junker Solution · Fragen an <a href="mailto:dealpilot@junker-immobilien.io">dealpilot@junker-immobilien.io</a><br>
+    DealPilot API · Junker Solution · Fragen an <a href="mailto:info@dealpilot.immo">info@dealpilot.immo</a><br>
     Endpunkte v1 · voller CRUD-Zugriff für Pro-Konten · <code>data</code> ist voll durchlässig.
   </footer>
 </div>

@@ -17,7 +17,8 @@ const SEITEN = ['fragen.html', 'immobilien-rendite-berechnen.html', 'cashflow-im
   'immobilien-investment-rechner.html', 'renditeobjekt-pruefen.html',
   'immobilienbewertung-immowertv.html', 'immobilien-ankauf-checkliste.html',
   /* landing-seo-7 (01.12.2026) */ 'mietrendite-berechnen.html', 'afa-rechner-immobilie.html', 'immobilienfinanzierung-berechnen.html',
-  'excel-oder-software-immobilienkalkulation.html', 'immobilie-als-kapitalanlage.html', 'immobilien-portfolio-software.html']
+  'excel-oder-software-immobilienkalkulation.html', 'immobilie-als-kapitalanlage.html', 'immobilien-portfolio-software.html',
+  /* landing-connector-1 (07.12.2026) */ 'claude-chatgpt.html']
   .filter((s, i) => i === 0 || fs.existsSync(join(LANDING, s)));
 const ent = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&thinsp;/g, ' ').replace(/&shy;/g, '').replace(/&[a-z]+;/g, ' ');
