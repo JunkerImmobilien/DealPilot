@@ -155,7 +155,12 @@
     stellplatz_miete_eur: ['ze_stp_monat', 'Zusätzliche Einnahmen: Stellplatz / Monat', 'eur'],
     kueche_miete_eur: ['ze_kueche_monat', 'Zusätzliche Einnahmen: Küche / Möblierung / Monat', 'eur'],
     /* v5610dk · Grundsteuerbescheid → Bewirtschaftung, Grundsteuer / Jahr (umlagefähig) */
-    grundsteuer_jahr_eur: ['grundsteuer', 'Grundsteuer / Jahr', 'eur']
+    grundsteuer_jahr_eur: ['grundsteuer', 'Grundsteuer / Jahr', 'eur'],
+    /* v6420 · Energieausweis: gültig bis, Baujahr des Wärmeerzeugers und Energieträger der Heizung wurden gelesen, aber nirgends
+       gespeichert (Staging 07.12.2026: 0 Objekte). Jetzt in eigene Felder am Objekt, objekt_termine führt den Ablauf. */
+    gueltig_bis: ['ea_gueltig_bis', 'Energieausweis gültig bis', 'datum'],
+    baujahr_waermeerzeuger: ['ea_bj_waermeerzeuger', 'Wärmeerzeuger Baujahr (Energieausweis)', 'jahr'],
+    wesentlicher_energietraeger: ['ea_energietraeger', 'Energieträger Heizung (Energieausweis)', 'text']
   };
   /* v3016 · nur aus diesen Arten - eine Kaltmiete aus der Mieterliste eines MFH ist
      die Summe vieler Wohnungen und geht über die Einheiten, nicht in ein Feld */
@@ -166,7 +171,8 @@
     tilgungsfrei_monate: { darlehensvertrag: 1 }, auszahlung: { darlehensvertrag: 1 }, auszahlungskurs_pct: { darlehensvertrag: 1 }, bereitstellungsfrei_monate: { darlehensvertrag: 1 },
     bereitstellungszins_pct_monat: { darlehensvertrag: 1 }, sondertilgung_pct: { darlehensvertrag: 1 },   /* v3992 */ bank: { darlehensvertrag: 1 }, vertragsnummer: { darlehensvertrag: 1 }, brutto_eur: { sanierungsangebot: 1 },   /* v3982 */
     kaltmiete_eur: { mietvertrag: 1 }, wohnflaeche_m2: { mietvertrag: 1, vwg_vorgutachten: 1 }, zimmer: { mietvertrag: 1 }, stellplatz_miete_eur: { mietvertrag: 1 }, kueche_miete_eur: { mietvertrag: 1 },
-    grundsteuer_jahr_eur: { grundsteuerbescheid: 1 } /* v5610dk */, besitzuebergang: { kaufvertrag: 1 } /* v5710f */ };
+    grundsteuer_jahr_eur: { grundsteuerbescheid: 1 } /* v5610dk */, besitzuebergang: { kaufvertrag: 1 } /* v5710f */,
+    gueltig_bis: { energieausweis: 1 }, baujahr_waermeerzeuger: { energieausweis: 1 }, wesentlicher_energietraeger: { energieausweis: 1 } /* v6420 */ };
   /* Klartext statt Schluessel fuer die uebrigen Angaben */
   var NAMEN = {
     notar: 'Notar', ur_nr: 'Urkundennummer', nebenkosten_eur: 'Nebenkosten', verkaeufer_anzahl: 'Verkäufer (Anzahl)', kaeufer_anzahl: 'Käufer (Anzahl)',

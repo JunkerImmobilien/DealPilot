@@ -69,7 +69,7 @@
     if (s.indexOf('§') >= 0) {
       s = s.replace(/(§§?) (?=\d)/g, '$1 ')
         .replace(/(§ [\d.]+[a-z]?) (Abs\.|Satz|Nr\.)( )?(\d*)/g, function (m, a, b, c, d) { return a + ' ' + b + (c ? ' ' : '') + d; })
-        .replace(/(\d[a-z]?) (BauGB|BGB|EStG|ImmoWertV|ImmoWertA|BewG|GrEStG|WEG|HGB|UStG|BelWertV|GEG|WoFlV|BetrKV|KStG|UmwStG|AO)\b/g, '$1 $2');
+        .replace(/(\d[a-z]?) (BauGB|BGB|EStG|ImmoWertV|ImmoWertA|BewG|GrEStG|WEG|HGB|UStG|BelWertV|GEG|GModG|WoFlV|BetrKV|KStG|UmwStG|AO)\b/g, '$1 $2');
     }
     /* schneller Weg: alles schon WinAnsi */
     if (!/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/.test(s)) return s;

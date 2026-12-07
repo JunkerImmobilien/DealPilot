@@ -117,6 +117,7 @@ const GEBRAUCHT = [
   ['DealScore2', '_zweiScores'],   /* v6030 · Investment- und Finanzierungs-Score */
   ['DpQcScore', 'rechne'], ['DpMietpotenzial', 'zulaessig'], ['DealPilotSchwellen', 'get'], ['QcAuswertung', 'bewertung'],   /* v6090 · Quick-Check-Auswertung */
   ['DpProfiDaten', 'bericht'],   /* v6200 · Datenaufbereitung des Profi-Marktberichts */
+  ['DealPilotUeberfuehrungKern', 'paragraph23'],   /* v6410 · § 23 EStG für Verkauf und Exit im Connector */
   /* v2071 — der RND-Kern. `DealPilotRND_GND` stellt die
      Gesamtnutzungsdauer-Tabelle und muss VOR `DealPilotRND` stehen. */
   ['DpModernisierung', 'bestimmen'],   /* v3660 · vor rnd-calc.js */
@@ -381,6 +382,14 @@ function ds2Presets() {
   return (k.DealScore2.getPresets() || []).map((p) => ({ key: p.key, label: p.label, description: p.description || '' }));
 }
 
+/** v6410 · Zehnjahresfrist und privates Veräußerungsgeschäft (js/ueberfuehrung-kern.js, gespiegelt): frist23, afaBisStichtag,
+ *  paragraph23, steuer23, HINWEIS_VERKAUF_GES. Derselbe Kern wie der Exit in calc.js. Für services/mcp/objektfragen.js. */
+function ueberfuehrungKern() {
+  const k = _oder_wirf(), U = k._ctx.DealPilotUeberfuehrungKern;
+  if (!U || typeof U.paragraph23 !== 'function') throw new Error('DealPilotUeberfuehrungKern fehlt in der Spiegelung (node tools/rechenkerne-spiegeln.mjs)');
+  return U;
+}
+
 /** Welche Quellen gespiegelt sind und wann — fuer Auskunft und Pruefung. */
 function herkunft() {
   _laden();
@@ -396,6 +405,7 @@ module.exports = {
   ds2Konfig, zweiScores, dscrAusGespeichert,   /* v6030 */
   qcKerne, schwellenAus,   /* v6090 */
   profiDaten,   /* v6200 */
+  ueberfuehrungKern,   /* v6410 · Verkauf und Exit im Connector */
   eigennutzerKern, ds2Presets,   /* v6370 · Einrichtung, Haus-Check im Connector */
   kpis, dscr, score, stufe, heuristik,
   scoreGewichte,               /* v3289 · Flow Investor */

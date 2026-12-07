@@ -2,9 +2,9 @@
 
 Erzeugt am 2026-12-07 mit `node tools/mietspiegel-arbeitsliste.mjs` aus `marktbericht/backend/src/lib/mietspiegel/verzeichnis.json` (alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.
 
-**Gesamt:** 716 Gemeinden · verboten 130 · fertig 268 · unklar 147 · kein 70 · gesperrt 55 · offen 38 · nicht_frei 8
+**Gesamt:** 723 Gemeinden · verboten 130 · fertig 272 · unklar 147 · kein 75 · gesperrt 55 · offen 9 · ohne_datei 33 · nicht_frei 2
 
-Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
+Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · **verboten** = Speicherverbot im Dokument, nie eine Datei · **ohne_datei** = bewusst keine Wertedatei (Grund in `werte_ohne_datei`, z. B. Raster nur lokal) · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · **unklar** = Art erst klären · **kein** = Gemeinde hat keinen.
 
 ## Regeln für die Erntenden
 
@@ -67,7 +67,7 @@ Wortlaut des Dokuments, `gilt_fuer_herkunft: "wortlaut"`. Ist er unklar (nur „
 ohne „freistehend“ umfasst das Einfamilienhaus auch Doppelhaushälfte und Reihenhaus (§ 181 Abs. 2 BewG, AG Hanau),
 Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `gilt_fuer_begruendung`.
 
-## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 43, unklar 45, kein 11, gesperrt 1, offen 4
+## Region Nord (SH, HH, NI, HB, MV) · verboten 16, fertig 47, unklar 39, kein 15, gesperrt 1, offen 1, ohne_datei 1
 
 ### Schleswig-Holstein · 11 Gemeinden · verboten 3, fertig 4, unklar 1, kein 3
 
@@ -91,7 +91,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 |---|---|---:|---|---|---|---|---|---|
 | Hamburg | 02000000 | 1.862.565 | qualifiziert | tabelle | frei | nächste 2027 | fertig | [Quelle](https://dokumente.hamburg.de/resource/blob/1125234/4c27733314ff7c3144a31415cea3924c/d-mietenspiegel-broschuere-2025-data.pdf) |
 
-### Niedersachsen · 100 Gemeinden · fertig 34, verboten 9, gesperrt 1, offen 4, unklar 44, kein 8
+### Niedersachsen · 100 Gemeinden · fertig 38, verboten 9, gesperrt 1, kein 12, unklar 38, offen 1, ohne_datei 1
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -115,15 +115,15 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Wolfenbüttel | 03158037 | 52.604 | qualifiziert | punkte | frei | 2027-12-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.wolfenbuettel.de/Stadtleben/Planen-Bauen-und-Wohnen/Mietspiegel/) |
 | Peine | 03157006 | 50.987 | qualifiziert | tabelle | frei | 2028-02-28 | fertig | [Quelle](https://www.peine.de/de-wAssets/docs/mediadaten_stadt/eigene_daten/Hochbau/Bauleitplaene-Stadtplanung/Laufende/Broschuere-Mietspiegel-2026-Fortschreibung_ohne_leere_Seite.pdf) |
 | Cuxhaven | 03352011 | 49.697 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hwg-cuxhaven.de/wp/wp-content/uploads/2026/02/Mietspiegel-Cuxhaven-u-Landkreis-Hochformat-ab-2026.pdf) |
-| Emden | 03402000 | 49.202 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf) |
-| Stade | 03359038 | 48.699 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Emden | 03402000 | 49.202 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf) |
+| Stade | 03359038 | 48.699 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Goslar | 03153017 | 47.454 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Melle | 03459024 | 46.396 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund.de/verein/osnabrueck/sites/default/files/downloads/mietpreisspiegel-melle-2026-2027.pdf) |
 | Neustadt am Rübenberge | 03241012 | 44.668 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644661/file/Mietspiegel_Neustadt_am_Ruebenberge_2025.pdf) |
 | Lehrte | 03241011 | 44.255 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644660/file/Mietspiegel_Lehrte_2025.pdf) |
 | Seevetal | 03353031 | 44.091 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Gifhorn | 03151009 | 42.816 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Aurich | 03452001 | 42.612 | einfach | tabelle | frei |  | OFFEN | [Quelle](http://www.aurich.de/fileadmin/user_upload/pdf-files/Mietspiegel_2022_-_korrigierte_Fassung_vom_12.07.2023.pdf) |
+| Aurich | 03452001 | 42.612 | einfach | tabelle | frei |  | fertig | [Quelle](http://www.aurich.de/fileadmin/user_upload/pdf-files/Mietspiegel_2022_-_korrigierte_Fassung_vom_12.07.2023.pdf) |
 | Laatzen | 03241009 | 41.838 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/528890/file/Mietspiegel_Laatzen_2025.pdf) |
 | Buchholz in der Nordheide | 03353005 | 41.737 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.buchholz.de/buergerservice/dienstleistungen/mietspiegel-154-0.html?myMedium=1&selected_kommune=20101) |
 | Wunstorf | 03241021 | 41.211 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542202/file/Mietspiegel_Wunstorf_2025.pdf) |
@@ -147,19 +147,19 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Weyhe | 03251047 | 31.004 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.weyhe.de/portal/seiten/weyhe-als-kommune-mit-angespanntem-wohnungsmarkt-900000429-21850.html) |
 | Walsrode | 03358024 | 30.942 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Wedemark | 03241019 | 29.803 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542201/file/Mietspiegel_Wedemark_2025.pdf) |
-| Osterholz-Scharmbeck | 03356007 | 29.757 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Osterholz-Scharmbeck | 03356007 | 29.757 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Bad Zwischenahn | 03451002 | 29.613 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Einbeck | 03155013 | 29.472 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.einbeck.de/buergerservice/dienstleistungen/mietpreisspiegel-900001169-30110.html?myMedium=1) |
 | Springe | 03241017 | 28.669 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/651035/file/Mietspiegel_Springe_2025.pdf) |
 | Lohne (Oldenburg) | 03460006 | 28.114 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Bramsche | 03459014 | 27.864 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.bramsche.de/bauen-wirtschaft/bauen-wohnen/mietpreisspiegel/) |
-| Verden (Aller) | 03361012 | 27.273 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Verden (Aller) | 03361012 | 27.273 | einfach | unbekannt | auf_anfrage |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: nur wenn Stadt oder Landkreis ihn v | [Quelle](https://www.gag.niedersachsen.de/download/210964) |
 | Northeim | 03155011 | 27.174 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Nordenham | 03461007 | 25.759 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Nordenham | 03461007 | 25.759 | einfach | tabelle | frei |  | fertig | [Quelle](https://wesermarsch.de/wp-content/uploads/2024/07/Einfacher-Mietspiegel-2024.pdf) |
 | Rinteln | 03257031 | 25.382 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Syke | 03251041 | 25.301 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Helmstedt | 03154028 | 25.048 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
+| Norden | 03452019 | 24.978 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.norden.de/loadDocument.phtml?FID=3170.3723.1&Ext=PDF) |
 | Varel | 03455026 | 24.635 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Haren (Ems) | 03454018 | 24.175 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Isernhagen | 03241008 | 24.074 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/541292/file/Mietspiegel_Isernhagen_2025.pdf) |
@@ -171,7 +171,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Hann. Münden | 03159017 | 23.367 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Moormerland | 03457014 | 23.357 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Walsrode | 03358022 | 23.262 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Rotenburg (Wümme) | 03357039 | 23.211 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Rotenburg (Wümme) | 03357039 | 23.211 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Helmstedt | 03154010 | 23.129 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Rastede | 03451005 | 22.936 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Friesoythe | 03453007 | 22.806 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -188,7 +188,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Duderstadt | 03152007 | 20.702 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Burgwedel | 03241004 | 20.379 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/542198/file/Mietspiegel_Burgwedel_2025.pdf) |
 | Duderstadt | 03159010 | 20.173 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Lilienthal | 03356005 | 20.148 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
+| Lilienthal | 03356005 | 20.148 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gag.niedersachsen.de/download/210963) |
 | Uetze | 03241018 | 20.064 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/644663/file/Mietspiegel_Uetze_2025.pdf) |
 | Hemmingen | 03241007 | 18.932 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/533041/file/Mietspiegel_Hemmingen_2025.pdf) |
 | Gehrden | 03241006 | 15.301 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hannover.de/content/download/544628/file/Mietspiegel_Gehrden_2025.pdf) |
@@ -214,9 +214,9 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Stralsund | 13073088 | 54.094 | qualifiziert | tabelle | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://service.stralsund.de/dienstleistungen/-/egov-bis-detail/dienstleistung/23498/show) |
 | Wismar | 13074087 | 43.329 | qualifiziert | regression | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://www.wismar.de/PDF/Mietspiegel_2026_2027.PDF?ObjSvrID=4176&ObjID=474&ObjLa=1&Ext=PDF&WTR=1&_ts=1765369849) |
 
-## Region West (NW) · verboten 21, fertig 155, gesperrt 32, offen 18, kein 12, nicht_frei 8, unklar 17
+## Region West (NW) · verboten 21, fertig 155, gesperrt 32, offen 7, kein 12, ohne_datei 17, nicht_frei 2, unklar 17
 
-### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 155, gesperrt 32, offen 18, kein 12, nicht_frei 8, unklar 17
+### Nordrhein-Westfalen · 263 Gemeinden · verboten 21, fertig 155, gesperrt 32, offen 7, kein 12, ohne_datei 17, nicht_frei 2, unklar 17
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -297,7 +297,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Gummersbach | 05374012 | 51.290 | einfach | online_rechner | online_rechner | nächste 2027-10-01 | OFFEN (nur Online-Rechner, Dokumentation suchen) | [Quelle](https://rio.obk.de/omix/omix.php) |
 | Bad Oeynhausen | 05770004 | 50.620 | einfach | unbekannt | frei |  | fertig | [Quelle](https://www.badoeynhausen.de/rathaus-service-politik/stadtverwaltung/was-erledige-ich-wo/dienstleistungen-a-z/mietspiegel) |
 | Gronau (Westf.) | 05554020 | 50.547 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.gronau.de/rathaus/news/2026/news-oktober-2026/mietspiegel-befragung-von-gronauer-vermietenden-beginnt/) |
-| Willich | 05166036 | 49.374 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.stadt-willich.de/system/files/2025-02/Mietspiegel%202025_0.pdf) |
+| Willich | 05166036 | 49.374 | einfach | tabelle | frei |  | ohne Datei: Raster nur lokal (Kalibrierung und Einzelwert M8), Gruppe c, Runde 5: Gemeinde-Mietspiegel | [Quelle](https://www.stadt-willich.de/system/files/2025-02/Mietspiegel%202025_0.pdf) |
 | Bergkamen | 05978004 | 49.143 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Bergkamen.pdf) |
 | Alsdorf | 05334004 | 48.893 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://buergerportal.alsdorf.de/detail/-/vr-bis-detail/dokument/24243/download) |
 | Erftstadt | 05362020 | 48.772 | einfach | tabelle | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/2026_Erftstadt_1752.pdf) |
@@ -311,21 +311,21 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Schwerte | 05978028 | 45.821 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Brühl | 05362012 | 45.555 | einfach | tabelle | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/Bru_hl_2026_1734.pdf) |
 | Erkelenz | 05370004 | 45.239 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.erkelenz.de/leben-in-erkelenz/wohnen-und-eigenheim/mietspiegel-2024.pdf?cid=my4) |
-| Monheim am Rhein | 05158026 | 43.716 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
-| Erkrath | 05158004 | 43.555 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Monheim am Rhein | 05158026 | 43.716 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Erkrath | 05158004 | 43.555 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Kaarst | 05162016 | 43.295 | einfach | tabelle | frei Schutzgebühr 3,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hausundgrundneuss.de/fileadmin/neuss/media/pdfs/Mietspiegel_Kaarst_2023.pdf) |
 | Borken | 05554012 | 43.170 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Heinsberg (Rhld.) | 05370016 | 43.116 | einfach | tabelle | frei |  | fertig | [Quelle](https://service.heinsberg.de/detail/-/vr-bis-detail/dienstleistung/7133/show) |
 | Kamen | 05978020 | 42.319 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Kamen.pdf) |
 | Siegburg | 05382060 | 42.204 | qualifiziert | unbekannt | frei | 2026-12-31 | OFFEN | [Quelle](https://siegburg.de/buergerservice-views/leistungen/NRW:entry:41989-VLR/mietspiegel/) |
-| Nettetal | 05166016 | 41.711 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.nettetal.de/system/files/2026-11/mietspiegel_2025.pdf) |
+| Nettetal | 05166016 | 41.711 | einfach | tabelle | frei |  | ohne Datei: Raster nur lokal (Kalibrierung und Einzelwert M8), Gruppe c, Runde 5: Gemeinde-Mietspiegel | [Quelle](https://www.nettetal.de/system/files/2026-11/mietspiegel_2025.pdf) |
 | Hückelhoven | 05370020 | 41.148 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.hueckelhoven.de/dienstleistungen/mietspiegel/) |
 | Löhne | 05758024 | 40.826 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.loehne.de/mietspiegel) |
 | Königswinter | 05382024 | 40.458 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Würselen | 05334036 | 40.249 | einfach | tabelle | frei | 2028-01-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://serviceportal.wuerselen.de/detail/-/vr-bis-detail/dokument/435677/download?_19_WAR_vrportlet_priv_r_p_action=vr-bis-detail-dienstleistung-show) |
 | Ahaus | 05554004 | 40.183 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://epflicht.ulb.uni-muenster.de/download/pdf/567359) |
 | Lemgo | 05766044 | 39.959 | einfach | tabelle | frei |  | fertig | [Quelle](https://mieterbund-owl.de/wp-content/uploads/2025/10/Mietspiegel-Lemgo-2025.pdf) |
-| Mettmann | 05158024 | 39.595 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Mettmann | 05158024 | 39.595 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Niederkassel | 05382044 | 38.357 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Coesfeld | 05558012 | 38.237 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel/Coesfeld_2026.pdf) |
 | Kamp-Lintfort | 05170020 | 38.217 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund-moers.de/fileadmin/moers/media/downloads/Mietspiegel_Kamp-Lintfort_2025_download.pdf) |
@@ -333,11 +333,11 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Greven | 05566012 | 38.080 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Haltern am See | 05562016 | 38.029 | einfach | tabelle | frei | 2026-10-31 | fertig | [Quelle](https://bso.gkd-re.de/bsointer160/redirect?mandant=160&netz=4&typ=2&id=5889) |
 | Warendorf | 05570052 | 37.703 | qualifiziert | tabelle | frei | 2028-03-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.warendorf.de/de/stadt/stadtverwaltung/satzungen-verordnungen/alphabetische-uebersicht/5-03-qualifizierter-mietspiegel-2026-31.03.2026.pdf?cid=i0g) |
-| Beckum | 05570008 | 37.110 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://serviceportal.beckum.de/detail/-/vr-bis-detail/dokument/705903/download) |
+| Beckum | 05570008 | 37.110 | einfach | tabelle | frei |  | ohne Datei: Raster nur lokal (Kalibrierung und Einzelwert M8), Gruppe c, Runde 5: Gemeinde-Mietspiegel | [Quelle](https://serviceportal.beckum.de/detail/-/vr-bis-detail/dokument/705903/download) |
 | Porta Westfalica | 05770032 | 36.521 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.portawestfalica.de/rathaus/verwaltung/bauordnung-untere-denkmalbehoerde/links/mietspiegel-gueltig-ab-20230601.pdf?cid=dg1) |
 | Emsdetten | 05566008 | 36.159 | qualifiziert | regression | frei |  | fertig | [Quelle](https://www.emsdetten.de/pdfs/bauen-wohnen-umwelt-verkehr/wohnen/fortschreibung-mietspiegel-emsdetten-2026.pdf?cid=1xod) |
 | Voerde (Niederrhein) | 05170044 | 35.529 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.voerde.de/system/files/2026-01/Mietspiegel_2026-2027.pdf) |
-| Jülich | 05358024 | 35.146 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.juelich.de/lw_resource/datapool/systemfiles/elements/files/25dd6428-fd7e-11ef-ac3c-deadb24d5328/live/document/Mietspiegel2025.pdf) |
+| Jülich | 05358024 | 35.146 | einfach | tabelle | frei |  | ohne Datei: Raster lokal (Gruppe c: Stadt mit Mieterverein und Haus & Grund, Rechtevorbehalt), nicht i | [Quelle](https://www.juelich.de/lw_resource/datapool/systemfiles/elements/files/25dd6428-fd7e-11ef-ac3c-deadb24d5328/live/document/Mietspiegel2025.pdf) |
 | Hemer | 05962016 | 35.005 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Datteln | 05562008 | 34.972 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.datteln.de/sites/default/files/2023-01/Mietspiegel_Stadt_Datteln.pdf) |
 | Geldern | 05154012 | 34.953 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.geldern.de/system/files/2026-02/mietspiegel_1.pdf) |
@@ -346,7 +346,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Lage | 05766040 | 34.818 | qualifiziert | tabelle | frei |  | verboten (Speicherverbot) | [Quelle](https://mieterbund-owl.de/wp-content/uploads/2026/10/Mietspiegel_Lage-2026-.pdf) |
 | Korschenbroich | 05162020 | 34.600 | einfach | tabelle | frei Schutzgebühr 3,00 € für das gedruckte Exemplar; PDF frei abrufbar |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hausundgrundneuss.de/fileadmin/neuss/media/pdfs/Mietspiegel_Korschenbroich_2023.pdf) |
 | Wermelskirchen | 05378032 | 34.254 | einfach | tabelle | frei PDF frei; gedruckt 3,50 € Schutzgebühr |  | verboten (Speicherverbot) | [Quelle](https://www.rheinische-immobilienboerse.de/upload/Wermelskirchen_2025_1651.pdf) |
-| Kempen | 05166012 | 33.897 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.kempen.de/system/files/2025-01/Mietspiegel%202025.pdf) |
+| Kempen | 05166012 | 33.897 | einfach | tabelle | frei |  | ohne Datei: Raster nur lokal (Kalibrierung und Einzelwert M8), Gruppe c, Runde 5: Gemeinde-Mietspiegel | [Quelle](https://www.kempen.de/system/files/2025-01/Mietspiegel%202025.pdf) |
 | Delbrück | 05774020 | 32.140 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Emmerich am Rhein | 05154008 | 31.736 | einfach | unbekannt | auf_anfrage |  | nicht frei (auf_anfrage) | [Quelle](https://www.emmerich.de/stadt-rathaus/serviceportal/dienstleistungen-a-z/mietspiegel) |
 | Oer-Erkenschwick | 05562028 | 31.499 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.oer-erkenschwick.de/sites/default/files/2026-02/Mietspiegel%202026.pdf) |
@@ -355,13 +355,13 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Lohmar | 05382028 | 30.904 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.lohmar.de/buergerservice-aktuelles-verwaltung-und-rat/info-service/anliegen/mietspiegel/) |
 | Werne | 05978040 | 30.202 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Werne.pdf) |
 | Rietberg | 05754032 | 30.055 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.rietberg.de/fileadmin/user_upload/LEBEN_IN_RIETBERG/Bauen_Wohnen/Mietspiegel_Rietberg_2026.pdf) |
-| Haan | 05158008 | 29.973 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Haan | 05158008 | 29.973 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Oelde | 05570028 | 29.961 | einfach | tabelle | frei | 2026-12-31 | fertig | [Quelle](https://oelde.de/de/leben-in-oelde/wohnen/mietspiegel/mietspiegel-fuer-webseite-2025-2027.pdf?cid=2qh7) |
-| Gevelsberg | 05954012 | 29.932 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
+| Gevelsberg | 05954012 | 29.932 | einfach | tabelle | frei |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Meschede | 05958032 | 29.615 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Werl | 05974052 | 29.600 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.werl.de/fileadmin/user_upload/Formulare/Mietspiegel_Werl_2026.pdf) |
-| Tönisvorst | 05166028 | 29.296 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.toenisvorst.de/system/files/2025-01/Mietspiegel%202025.pdf) |
-| Ennepetal | 05954008 | 29.266 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
+| Tönisvorst | 05166028 | 29.296 | einfach | tabelle | frei |  | ohne Datei: Raster nur lokal (Kalibrierung und Einzelwert M8), Gruppe c, Runde 5: Gemeinde-Mietspiegel | [Quelle](https://www.toenisvorst.de/system/files/2025-01/Mietspiegel%202025.pdf) |
+| Ennepetal | 05954008 | 29.266 | einfach | tabelle | frei |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Waltrop | 05562036 | 29.125 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.waltrop.de/node/3890) |
 | Mechernich | 05366028 | 29.116 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.mechernich.de/fileadmin/user_upload/stadt-mechernich/rathaus-und-politik/formulare-und-broschueren/buergerservice-und-standesamt/buergerservice/Mietspiegel_2025.pdf) |
 | Baesweiler | 05334008 | 29.038 | keiner | unbekannt |  |  | kein Mietspiegel |  |
@@ -371,7 +371,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Leichlingen (Rhld.) | 05378016 | 28.205 | einfach | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.leichlingen.de/fileadmin/user_upload/Dokumente/50_Sozialamt/Mietspiegel_2026.pdf) |
 | Wegberg | 05370040 | 28.001 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://service.wegberg.de/detail/-/vr-bis-detail/dienstleistung/9057/show) |
 | Höxter | 05762020 | 27.908 | keiner | unbekannt | frei |  | kein Mietspiegel | [Quelle](https://www.hoexter.de/bildung-soziales/soziales-jugend/wohnungswesen/mietspiegel/) |
-| Schwelm | 05954024 | 27.880 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
+| Schwelm | 05954024 | 27.880 | einfach | tabelle | frei |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://breckerfeld.de/images/pdf_60/Mietspiegel_Gevelsberg__Ennepetal_und_Breckerfeld.pdf) |
 | Sundern (Sauerland) | 05958044 | 27.654 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Neukirchen-Vluyn | 05170028 | 27.140 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.hausundgrund-moers.de/fileadmin/moers/media/downloads/Mietspiegel_Neukirchen-Vluyn_2025_download.pdf) |
 | Rheinbach | 05382048 | 27.012 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -381,7 +381,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Schloß Holte-Stukenbrock | 05754036 | 26.297 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Selm | 05978032 | 25.969 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Selm.pdf) |
 | Wetter (Ruhr) | 05954032 | 25.959 | einfach | tabelle | frei gedruckt bei den Vereinen gegen Gebühr, elektronisch kostenlos | 2028-11-30 | fertig | [Quelle](https://www.herdecke.de/buergerservice/dienstleistungen/mietspiegel-900000115-0.html) |
-| Heiligenhaus | 05158012 | 25.844 | einfach | tabelle | kostenpflichtig Schutzgebühr 3 € (PDF beim Mieterverein abrufbar) |  | nicht frei (kostenpflichtig, Schutzgebühr 3 € (PDF beim Mieterverein abrufbar)) | [Quelle](https://www.mieterverein-velbert.de/pdf/Mietspiegel_Heiligenhaus_2025.pdf) |
+| Heiligenhaus | 05158012 | 25.844 | einfach | tabelle | kostenpflichtig Schutzgebühr 3 € (PDF beim Mieterverein abrufbar) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://www.mieterverein-velbert.de/pdf/Mietspiegel_Heiligenhaus_2025.pdf) |
 | Verl | 05754044 | 25.762 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Harsewinkel | 05754016 | 25.523 | qualifiziert | tabelle | frei | nächste 2028 | fertig | [Quelle](https://www.borgholzhausen.de/soziales-bildung-sport/soziale-angelegenheiten/wohnen/mietspiegel/mietspiegeldokumentation-2026.pdf?cid=3d7) |
 | Espelkamp | 05770008 | 25.486 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -393,14 +393,14 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Wiehl | 05374048 | 25.213 | einfach | online_rechner | online_rechner | nächste 2027-10-01 | OFFEN (nur Online-Rechner, Dokumentation suchen) | [Quelle](https://rio.obk.de/omix/omix.php) |
 | Meckenheim | 05382032 | 24.936 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://meckenheim.de/B%C3%BCrgerdienste/Servicebereich/Dienstleistungen-A-Z/Mietspiegel.php?ModID=10&FID=3947.329.1) |
 | Bad Honnef | 05382008 | 24.930 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Warstein | 05974044 | 24.857 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.hausundgrund.de/verein/warstein/warsteiner-mietspiegel-20262027) |
+| Warstein | 05974044 | 24.857 | einfach | tabelle | frei |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://www.hausundgrund.de/verein/warstein/warsteiner-mietspiegel-20262027) |
 | Schmallenberg | 05958040 | 24.711 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Olpe | 05966024 | 24.518 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://kreis-olpe.de/Themen/Bauen-Wohnen/Mietspiegel/) |
 | Plettenberg | 05962052 | 24.429 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Übach-Palenberg | 05370028 | 24.144 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Sprockhövel | 05954028 | 24.116 | einfach | tabelle | frei | 2025-12-31 | fertig | [Quelle](https://www.sprockhoevel.de/familien-und-soziales/wohnungswesen/mietspiegel-2023.pdf?cid=2ca) |
 | Lennestadt | 05966020 | 24.025 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://kreis-olpe.de/Themen/Bauen-Wohnen/Mietspiegel/) |
-| Jüchen | 05162012 | 23.901 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024.pdf) |
+| Jüchen | 05162012 | 23.901 | einfach | tabelle | frei |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://hausundgrund-grevenbroich.de/wp-content/uploads/2023/12/Mietspiegel-2024.pdf) |
 | Alfter | 05382004 | 23.766 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Attendorn | 05966004 | 23.376 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://kreis-olpe.de/Themen/Bauen-Wohnen/Mietspiegel/) |
 | Warburg | 05762036 | 23.210 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -421,7 +421,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Büren | 05774016 | 20.930 | keiner | unbekannt | frei |  | kein Mietspiegel | [Quelle](https://www.bueren.de/de/leben/ordnung-sicherheit/mietspiegel.php) |
 | Stadtlohn | 05554056 | 20.856 | keiner | unbekannt |  |  | kein Mietspiegel |  |
 | Senden | 05558044 | 20.844 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.kreis-coesfeld.de/media/GAA/Downloads/Mietspiegel/Senden_2026.pdf) |
-| Wülfrath | 05158036 | 20.704 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | nicht frei (kostenpflichtig, Schutzgebühr bei den Vereinen (Höhe nicht genannt)) | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
+| Wülfrath | 05158036 | 20.704 | einfach | unbekannt | kostenpflichtig Schutzgebühr bei den Vereinen (Höhe nicht genannt) |  | ohne Datei: Verbands-Mietspiegel, nicht genutzt (Regel 07.12.2026: Verbands-Mietspiegel nur, wenn die  | [Quelle](https://e-pflicht.ulb.hhu.de/download/pdf/428301) |
 | Enger | 05758008 | 20.688 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.enger.de/loadDocument.phtml?ObjSvrID=1470&ObjID=6005&ObjLa=1&Ext=PDF) |
 | Fröndenberg/Ruhr | 05978012 | 20.504 | qualifiziert | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.gars.nrw/images/user/GA_Kreis_Unna/Mietspiegel/Mietspiegel_2026_Fr%C3%B6ndenberg.pdf) |
 | Ochtrup | 05566068 | 20.358 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
@@ -484,7 +484,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Nachrodt-Wiblingwerde | 05962044 | 6.159 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 | Hallenberg | 05958020 | 4.367 | einfach | tabelle | frei |  | fertig | [Quelle](https://haus-und-grund-westfalen.de/sites/default/files/ckffiles/mietspiegel_hsk_mk.pdf) |
 
-## Region Mitte (HE, RP, SL) · gesperrt 1, verboten 10, fertig 29, kein 19, unklar 29, offen 2
+## Region Mitte (HE, RP, SL) · gesperrt 1, verboten 10, fertig 29, kein 19, unklar 31, ohne_datei 2
 
 ### Hessen · 68 Gemeinden · gesperrt 1, verboten 2, fertig 22, kein 16, unklar 27
 
@@ -559,7 +559,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Nauheim | 06433009 | 10.496 | qualifiziert | regression | frei |  | fertig | [Quelle](https://www.nauheim.de/loadDocument.phtml?FID=3687.2665.1&Ext=PDF) |
 | Großkrotzenburg | 06435011 | 7.284 | einfach | tabelle | frei | 2028-09-30 | fertig | [Quelle](https://www.hanau.de/mam/formulare/mietspiegel_hanau_2026.pdf) |
 
-### Rheinland-Pfalz · 18 Gemeinden · fertig 6, verboten 8, unklar 1, kein 3
+### Rheinland-Pfalz · 19 Gemeinden · fertig 6, verboten 8, unklar 2, kein 3
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -575,6 +575,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Speyer | 07318000 | 49.564 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.speyer.de/de/standort/stadtentwicklung/mietspiegel/251211-mietspiegel-2026-broschuere.pdf?cid=4d0y) |
 | Landau in der Pfalz | 07313000 | 48.209 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Frankenthal (Pfalz) | 07311000 | 48.140 | qualifiziert | regression | frei |  | fertig | [Quelle](https://www.frankenthal.de/stadt-frankenthal/de/wirtschaft/bauen-wohnen/mietspiegel/mietspiegelbroschuere-frankenthal-2026.pdf?cid=2qqa) |
+| Pirmasens | 07317000 | 39.761 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.pirmasens.de/) |
 | Ingelheim am Rhein | 07339030 | 35.016 | einfach | tabelle | frei |  | fertig | [Quelle](https://ingelheim.de/wohnen-umwelt/grundstuecke-und-immobilien/mietpreisspiegel/mietpreisspiegel-anpassung-2025.pdf?cid=ljj) |
 | Zweibrücken | 07320000 | 33.323 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.zweibruecken.de/de/verwaltung/aemter/stadtbauamt/mietspiegel/msp-stadt-zweibruecken-2026.pdf?cid=22bj) |
 | Bingen am Rhein | 07339005 | 25.384 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.bingen.de/leben/wohnen-in-bingen/mietspiegel) |
@@ -582,18 +583,19 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Konz | 07235068 | 18.121 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.konz.de/de/buergerservice/leistungen/RLP:entry:247939/mietspiegel/) |
 | Bitburg | 07232018 | 15.554 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://bitburg.de/buergerservice-views/leistungen/RLP:entry:199318253:072320018018:ANLR/mietspiegel) |
 
-### Saarland · 4 Gemeinden · fertig 1, unklar 1, offen 2
+### Saarland · 5 Gemeinden · fertig 1, unklar 2, ohne_datei 2
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
 | Saarbrücken | 10041100 | 182.971 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.saarbruecken.de/media/download-6a7ac2f4d9bb1) |
 | Neunkirchen (Saar) | 10043114 | 47.344 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Homburg | 10045114 | 43.382 | einfach | tabelle | frei | nächste 2026 | OFFEN | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
-| St. Ingbert | 10045117 | 35.453 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
+| Homburg | 10045114 | 43.382 | einfach | tabelle | frei | nächste 2026 | ohne Datei: keine Wertedatei: Stand 2020 (Daten 2017/18), seit 09.12.2022 nicht mehr qualifiziert, Neu | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
+| Völklingen | 10041519 | 40.952 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.voelklingen.de/) |
+| St. Ingbert | 10045117 | 35.453 | einfach | punkte | frei |  | ohne Datei: wie Homburg: Stand 2020 (Daten 2017/18), Punkte-Tabelle, Neuerstellung 2026 angekündigt; d | [Quelle](https://www.homburg.de/media/kkzfakrk/mietspiegel_2020.pdf) |
 
-## Region Süd (BW, BY) · verboten 73, gesperrt 18, fertig 16, kein 23, unklar 53, offen 11
+## Region Süd (BW, BY) · verboten 73, gesperrt 18, fertig 16, kein 23, unklar 53, ohne_datei 11
 
-### Baden-Württemberg · 115 Gemeinden · verboten 50, gesperrt 13, fertig 6, kein 11, unklar 24, offen 11
+### Baden-Württemberg · 115 Gemeinden · verboten 50, gesperrt 13, fertig 6, kein 11, unklar 24, ohne_datei 11
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -625,7 +627,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Rastatt | 08216043 | 50.741 | qualifiziert | tabelle | frei Broschüre kostenlos im Bürgerbüro | 2026-12-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.rastatt.de/mietspiegel) |
 | Ravensburg | 08436064 | 50.628 | qualifiziert | regression | frei 7,50 € Ausdruck (Bürgeramt/Ortsverwaltungen); PDF kostenlos |  | verboten (Speicherverbot) | [Quelle](https://www.ravensburg.de/rv-wAssets/pdf/buergerservice-verwaltung/Mietspiegel-RV_2026_Einzelseiten.pdf) |
 | Heidenheim an der Brenz | 08135019 | 50.618 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.heidenheim.de/site/Heidenheim/get/params_E-1908627137_Dattachment/833730/Integriertes%20Stadtentwicklungskonzept.pdf) |
-| Leonberg | 08115028 | 49.514 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.leonberg.de/loadDocument.phtml?FID=2691.16225.1&Ext=PDF) |
+| Leonberg | 08115028 | 49.514 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08115028.json, nie git, auf Staging  | [Quelle](https://www.leonberg.de/loadDocument.phtml?FID=2691.16225.1&Ext=PDF) |
 | Singen (Hohentwiel) | 08335075 | 48.089 | qualifiziert | regression | frei | 2026-02-28 | verboten (Speicherverbot) | [Quelle](https://www.singen.de/site/Singen/get/documents_E-899869562/singen/Singen_Dateien/Leben/Bauen/Mietspiegel/Qualifizierter_Mietspiegel_Singen_2024.pdf) |
 | Bruchsal | 08215009 | 47.578 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Albstadt | 08417079 | 47.047 | qualifiziert | regression | frei | 2027-04-30 | verboten (Speicherverbot) | [Quelle](https://www.albstadt.de/uploads_new/Bauen_Wohnen/qulifizierter-mietspiegel-2024-2025.pdf) |
@@ -633,7 +635,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Filderstadt | 08116077 | 46.274 | qualifiziert | regression | frei |  | fertig | [Quelle](https://a.storyblok.com/f/330605/x/e3fc3147b4/mietspiegelfilderstadt_le-2026.pdf) |
 | Weinheim | 08226096 | 45.919 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Rottenburg am Neckar | 08416036 | 45.579 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Bietigheim-Bissingen | 08118079 | 43.354 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.bietigheim-bissingen.de/fileadmin/user_upload_stadtverwaltung/seitenstruktur/buergerservice-rathaus-politik/bauen-und-wohnen/wohnen-mietspiegel/Mietspiegel_2026.pdf) |
+| Bietigheim-Bissingen | 08118079 | 43.354 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08118079.json, nie git, auf Staging  | [Quelle](https://www.bietigheim-bissingen.de/fileadmin/user_upload_stadtverwaltung/seitenstruktur/buergerservice-rathaus-politik/bauen-und-wohnen/wohnen-mietspiegel/Mietspiegel_2026.pdf) |
 | Schwäbisch Hall | 08127076 | 42.705 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://buergerservice.schwaebischhall.de/kontakt-info/faq) |
 | Kirchheim unter Teck | 08116033 | 42.382 | qualifiziert | regression | frei | 2028-11-30 | verboten (Speicherverbot) | [Quelle](https://www.gutachterausschuss-lkes.de/fileadmin/Dateien/Website/Dateien/Mietspiegel/Qualifizierter_Mietspiegel_2026_ZV_GuA_im_LKR_ES.pdf) |
 | Schorndorf | 08119067 | 41.469 | qualifiziert | regression | frei | 2027-07-14 | verboten (Speicherverbot) | [Quelle](https://www.schorndorf.de/ceasy/resource/?id=25691&download=1) |
@@ -657,25 +659,25 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Winnenden | 08119085 | 29.844 | qualifiziert | regression | frei | 2027-10-31 | verboten (Speicherverbot) | [Quelle](https://www.winnenden.de/site/Winnenden-2025/get/params_E468423338/24507676/Stadt%20Winnenden_Mietspiegel_2025.pdf) |
 | Emmendingen | 08316011 | 29.530 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Gaggenau | 08216015 | 29.394 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Vaihingen an der Enz | 08118073 | 28.558 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.vaihingen.de/fileadmin/Dateien/Dateien/Mietspiegel/Mietspiegel_Vaihingen_2026.pdf) |
+| Vaihingen an der Enz | 08118073 | 28.558 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08118073.json, nie git, auf Staging  | [Quelle](https://www.vaihingen.de/fileadmin/Dateien/Dateien/Mietspiegel/Mietspiegel_Vaihingen_2026.pdf) |
 | Bühl | 08216007 | 28.433 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.buehl.de/de/Stadt-Buerger/Leben-in-Buehl/Bauen-und-Wohnen) |
 | Wangen im Allgäu | 08436081 | 28.412 | qualifiziert | regression | frei | 2027-07-31 | verboten (Speicherverbot) | [Quelle](https://www.wangen.de/fileadmin/1_Wangen.de/2_B%C3%BCrger/1_Leben_in_Wangen/1_-_Bauen_und_Wohnen/Dokumentbibliothek/Wangen_2025_Mietspiegel_Fortschreibung.pdf) |
 | Wiesloch | 08226098 | 27.911 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.wiesloch.de/bauen--stadtentwicklung/bauen/gutachterausschuss) |
-| Geislingen an der Steige | 08117024 | 27.781 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.geislingen.de/fileadmin/Dateien/Dateien/PDF-Dateien/Gutachterausschuss/2025/Mietspiegel_Geislingen_Steige_2025.pdf) |
+| Geislingen an der Steige | 08117024 | 27.781 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08117024.json, nie git, auf Staging  | [Quelle](https://www.geislingen.de/fileadmin/Dateien/Dateien/PDF-Dateien/Gutachterausschuss/2025/Mietspiegel_Geislingen_Steige_2025.pdf) |
 | Ehingen (Donau) | 08425033 | 27.700 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.ehingen.de/fileadmin/Dateien/Cross7/Vorseite/Services_BW/Burgerserviceportal/Wohnen_%26_Bauen/Themenubersicht/Mietspiegel/Mietspiegelbroschure_Ehingen_2026.pdf) |
-| Weinstadt | 08119091 | 26.926 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.weinstadt.de/ceasy/resource/?id=14683&download=1) |
+| Weinstadt | 08119091 | 26.926 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08119091.json, nie git, auf Staging  | [Quelle](https://www.weinstadt.de/ceasy/resource/?id=14683&download=1) |
 | Achern | 08317001 | 26.873 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.achern.de/de/Rathaus/Buergerservice-A-Z/Lebenslagen/Lebenslage?view=publish&item=situation&id=443) |
 | Leimen | 08226041 | 26.815 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Mühlacker | 08236040 | 26.793 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Neckarsulm | 08125065 | 26.431 | einfach | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.neckarsulm.de/site/Neckarsulm-2022/get/params_E-1939337566_Dattachment/1707545/Mietspiegel_Neckarsulm%202026.pdf) |
-| Remseck am Neckar | 08118081 | 26.089 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.stadt-remseck.de/resources/01%20Website/Unterseiten/05%20Kultur%20%26%20Leben%20%26%20Wohnen/Bauen%26Wohnen/Wohnen%2C%20Mieten%20%26%20Vermieten/Mietspiegel_Remseck_am_Neckar_2026.pdf) |
+| Remseck am Neckar | 08118081 | 26.089 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08118081.json, nie git, auf Staging  | [Quelle](https://www.stadt-remseck.de/resources/01%20Website/Unterseiten/05%20Kultur%20%26%20Leben%20%26%20Wohnen/Bauen%26Wohnen/Wohnen%2C%20Mieten%20%26%20Vermieten/Mietspiegel_Remseck_am_Neckar_2026.pdf) |
 | Öhringen | 08126066 | 25.871 | qualifiziert | regression | frei | 2028-11-30 | verboten (Speicherverbot) | [Quelle](https://www.oehringen.de/fileadmin/Dateien/Cross7/Startseite/Leben_%26_Wohnen/Gutachterausschuss/Mietspiegel_fur_Wohngebaude/Ohringen_Mietspiegel_2026_1.12.2026-1796110533.pdf) |
 | Horb am Neckar | 08237040 | 25.687 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Stutensee | 08215109 | 25.422 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.stutensee.de/Immobilienangebote) |
 | Waldshut-Tiengen | 08337126 | 25.084 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.waldshut-tiengen.de/fileadmin/Dateien/Bilder/Stadtverwaltung/Mietspiegel_WT.pdf) |
 | Weingarten | 08436082 | 25.034 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.stadt-weingarten.de/site/Weingarten-2023/get/documents_E-746417807/weingarten/Weingarten_Mediathek/Service%20%26%20Verwaltung/B%C3%BCrgerservice/Mietspiegel%202026%20Brosch%C3%BCre.pdf) |
-| Rottweil | 08325049 | 25.001 | einfach | tabelle | frei | 2027-02 | OFFEN | [Quelle](https://www.rottweil.de/ceasy/serve/usage/main.php?view=publish&item=form&id=161) |
-| Calw | 08235085 | 24.750 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.gutachterausschuss-calw.de/wp-content/uploads/2026/06/Mietspiegel_Calw_2026.pdf) |
+| Rottweil | 08325049 | 25.001 | einfach | tabelle | frei | 2027-02 | ohne Datei: Verbands-Mietwerttabelle (Haus- und Grundeigentümerverein und Mieterverein Rottweil im Ein | [Quelle](https://www.rottweil.de/ceasy/serve/usage/main.php?view=publish&item=form&id=161) |
+| Calw | 08235085 | 24.750 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08235085.json, nie git, auf Staging  | [Quelle](https://www.gutachterausschuss-calw.de/wp-content/uploads/2026/06/Mietspiegel_Calw_2026.pdf) |
 | Ellwangen (Jagst) | 08136019 | 24.589 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Freudenstadt | 08237028 | 24.537 | einfach | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.freudenstadt.de/ceasy/resource/?id=9615&download=1) |
 | Mosbach | 08225058 | 24.393 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.mosbach.de/stadt-und-verwaltung/stadtportraet/daten+_+fakten) |
@@ -688,13 +690,13 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Eppingen | 08125026 | 22.796 | qualifiziert | regression | frei | 2028-05-18 | verboten (Speicherverbot) | [Quelle](https://www.eppingen.de/fileadmin/Website/Dateien/Stadtentwicklung___Bauen/Gutachterausschuss/Mietspiegel_S%C3%BCdwestlicher_Landkreis_Heilbronn_03.06.2026.pdf) |
 | Überlingen | 08435059 | 22.735 | qualifiziert | regression | frei | 2028-07-31 | verboten (Speicherverbot) | [Quelle](https://cms.ueberlingen.de/mediamanager/2026/07/berlingen-mietspiegel-2026-fortschreibung-endversion.pdf) |
 | Bad Rappenau | 08125006 | 22.728 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.badrappenau.de/wirtschaft/bauen-und-wohnen/mietspiegel) |
-| Ditzingen | 08118011 | 22.551 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.ditzingen.de/fileadmin/Dateien/Cross7/Startseite/Leben_%26_Wohnen/Wohnen/Mietspiegel/Mietspiegel_Ditzingen_2026.pdf) |
+| Ditzingen | 08118011 | 22.551 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08118011.json, nie git, auf Staging  | [Quelle](https://www.ditzingen.de/fileadmin/Dateien/Cross7/Startseite/Leben_%26_Wohnen/Wohnen/Mietspiegel/Mietspiegel_Ditzingen_2026.pdf) |
 | Waghäusel | 08215106 | 22.301 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Eislingen/Fils | 08117019 | 22.168 | qualifiziert | regression | frei | 2028-01-31 | verboten (Speicherverbot) | [Quelle](https://www.eislingen.de/ceasy/resource/?id=24942&download=1) |
 | Schwetzingen | 08226084 | 21.767 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
 | Donaueschingen | 08326012 | 21.734 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Waldkirch | 08316056 | 21.725 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Mössingen | 08416025 | 21.658 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](http://www.mietspiegel-moessingen.de/Mietspiegel_Moessingen_2025.pdf) |
+| Mössingen | 08416025 | 21.658 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08416025.json, nie git, auf Staging  | [Quelle](http://www.mietspiegel-moessingen.de/Mietspiegel_Moessingen_2025.pdf) |
 | Hockenheim | 08226032 | 21.623 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
 | Bad Krozingen | 08315006 | 21.620 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
 | Rheinstetten | 08215108 | 21.267 | einfach | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.rheinstetten.de/site/Rheinstetten/get/params_E1004696904/1995458/mietspiegelbroschuere_rheinstetten_2022.pdf) |
@@ -703,7 +705,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Schramberg | 08325053 | 20.415 | qualifiziert | regression | frei | 2028-05-31 | verboten (Speicherverbot) | [Quelle](https://www.hardt-online.de/fileadmin/Website/Dateien/Wohnen_und_Leben/Mietspiegel/Schramberg_2026_Mietspiegel_V7.pdf) |
 | Müllheim im Markgräflerland | 08315074 | 20.241 | qualifiziert | regression | frei | 2027-12-31 | verboten (Speicherverbot) | [Quelle](https://www.muellheim.de/media/mietspiegel-stadt-muellheim-i-m-2025.pdf) |
 | Schopfheim | 08336081 | 20.198 | unklar | unbekannt |  |  | unklar, erst Art klären |  |
-| Pfullingen | 08415059 | 20.032 | einfach | punkte | frei |  | OFFEN (Punkte) | [Quelle](https://www.mietspiegel-pfullingen.de/Mietspiegel_Pfullingen_2025.pdf) |
+| Pfullingen | 08415059 | 20.032 | einfach | punkte | frei |  | ohne Datei: Raster lokal (Dateien/Mietspiegel-Kalibrierung/raster/08415059.json, nie git, auf Staging  | [Quelle](https://www.mietspiegel-pfullingen.de/Mietspiegel_Pfullingen_2025.pdf) |
 | Eppelheim | 08226018 | 15.663 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
 | Brühl | 08226009 | 14.328 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
 | Ketsch | 08226037 | 13.117 | einfach | punkte | frei |  | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.hockenheim.de/site/Hockenheim/get/params_E639528925_Dattachment/1628441/Mietu%CC%88bersicht%20als%20Mietspiegel%20anerkannt.pdf) |
@@ -797,7 +799,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Garching b. München | 09184119 | 17.656 | qualifiziert | tabelle | frei | 2028-11-30 | fertig | [Quelle](https://www.garching.de/Qualifizierter-Mietspiegel/_/Garching_2026_Mietspiegel_V10_clean.pdf) |
 | Feucht | 09574123 | 13.714 | einfach | tabelle | frei |  | verboten (Speicherverbot) | [Quelle](https://www.feucht.de/fileadmin/Dateien/Dateien/Bauen_Wirtschaft_Umwelt/Mietspiegel/Feucht_2025_Mietspiegel_V2.pdf) |
 
-## Region Ost (BE, BB, SN, ST, TH) · fertig 25, gesperrt 3, verboten 10, offen 3, kein 5, unklar 3
+## Region Ost (BE, BB, SN, ST, TH) · fertig 25, gesperrt 3, verboten 10, offen 1, kein 6, unklar 7, ohne_datei 2
 
 ### Berlin · 1 Gemeinden · fertig 1
 
@@ -805,7 +807,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 |---|---|---:|---|---|---|---|---|---|
 | Berlin | 11000000 | 3.685.265 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.berlin.de/sen/sbw/presse/pressemeldungen/pressemitteilung.1674998.php) |
 
-### Brandenburg · 14 Gemeinden · fertig 8, gesperrt 1, verboten 1, offen 2, kein 1, unklar 1
+### Brandenburg · 15 Gemeinden · fertig 8, gesperrt 1, verboten 1, offen 1, kein 2, unklar 1, ohne_datei 1
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -816,7 +818,8 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Oranienburg | 12065256 | 49.122 | qualifiziert | tabelle | frei |  | OFFEN | [Quelle](https://oranienburg.de/media/custom/2967_353_1.PDF?1524648103) |
 | Falkensee | 12063080 | 45.720 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://www.falkensee.de/seite/552977/faq-h%C3%A4ufig-gestellte-fragen.html) |
 | Bernau bei Berlin | 12060020 | 44.597 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.bernau.de/) |
-| Eberswalde | 12060052 | 41.481 | einfach | tabelle | frei |  | OFFEN | [Quelle](https://www.eberswalde.de/uploads/B%C3%BCrgerservice/Dienstleistungen/Mietspiegel_Eberswalde.pdf) |
+| Eberswalde | 12060052 | 41.481 | einfach | tabelle | frei |  | ohne Datei: Stand 2016, seit Jahren nicht angepasst; Neuauflage in Prüfung | [Quelle](https://www.eberswalde.de/uploads/B%C3%BCrgerservice/Dienstleistungen/Mietspiegel_Eberswalde.pdf) |
+| Königs Wusterhausen | 12061260 | 39.360 | keiner | unbekannt |  |  | kein Mietspiegel | [Quelle](https://gutachterausschuss.brandenburg.de/sixcms/media.php/9/Mietauswertung_LDS_2022-2024.pdf) |
 | Schwedt/Oder | 12073532 | 33.730 | qualifiziert | tabelle | frei | 2028-04-19 | fertig | [Quelle](https://www.schwedt.eu/media_fast/4/Mietspiegel_2026.pdf) |
 | Ludwigsfelde | 12072240 | 29.514 | qualifiziert | tabelle | frei | 2028-11-14 | fertig | [Quelle](https://www.ludwigsfelde.de/wp-content/uploads/2026/11/Mietspiegel-2026.pdf) |
 | Strausberg | 12064472 | 27.719 | qualifiziert | tabelle | frei | 2028-10-31 | fertig | [Quelle](https://www.stadt-strausberg.de/wp-content/uploads/2026/10/Angepasster-neunter-Mietspiegel_2026_final-1.pdf) |
@@ -824,7 +827,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Hennigsdorf | 12065136 | 26.677 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.hennigsdorf.de/media/custom/3590_5594_1.PDF) |
 | Prenzlau | 12073452 | 18.928 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.prenzlau.eu/sixcms/media.php/54/Qualifizierter%20Prenzlauer%20Mietspiegel%202026%20Tabelle.pdf) |
 
-### Sachsen · 17 Gemeinden · gesperrt 1, fertig 8, verboten 6, kein 2
+### Sachsen · 18 Gemeinden · gesperrt 1, fertig 8, verboten 6, unklar 1, kein 2
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -836,6 +839,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Görlitz | 14626110 | 55.186 | qualifiziert | tabelle | frei |  | fertig | [Quelle](https://www.goerlitz.de/uploads/02-Buerger-Dokumente/Mietspiegelbroschuere_Goerlitz_2024.pdf) |
 | Freiberg | 14522180 | 41.519 | qualifiziert | tabelle | frei | 2026-11-30 | verboten (Speicherverbot) | [Quelle](https://www.freiberg.de/fileadmin/Formulare_Markbl%C3%A4tter_Hinweise/Wohngeldbeh%C3%B6rde/Freiberg_2024_Mietspiegel.pdf) |
 | Pirna | 14628270 | 40.128 | einfach | unbekannt | frei |  | verboten (Speicherverbot) | [Quelle](https://www.pirna.de/fileadmin/user_upload/5_Rathaus_Online/5.3_Dienstleistungen_A-Z/M/mietspiegel-pirna-wohnlage-kosten-wohnung-miete-hoehe-durchschnitt-2026.pdf) |
+| Freital | 14628110 | 39.281 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.freital.de/?ffmod=suche&NavID=3303.1.1&such=Mietspiegel) |
 | Bautzen | 14625020 | 37.566 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.bautzen.de/fileadmin/media/statistik_wahlen/8.-bautzener-mietspiegel.pdf) |
 | Radebeul | 14627210 | 32.979 | einfach | tabelle | frei | 2027-12-30 | fertig | [Quelle](https://www.radebeul.de/radebeulmedia/Dokumente/Merk-und-Informationsblaetter/Mietspiegel/Wohnraummietspiegel-der-Grossen-Kreisstadt-Radebeul-2026.pdf) |
 | Hoyerswerda | 14625240 | 30.759 | qualifiziert | regression | frei |  | verboten (Speicherverbot) | [Quelle](https://www.hoyerswerda.de/wp-content/uploads/2025/05/MietspiegelHoyerswerda2025-Broschuere25032025.pdf) |
@@ -859,7 +863,7 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Naumburg (Saale) | 15084355 | 31.940 | qualifiziert | tabelle | frei | 2028-10-31 | fertig | [Quelle](https://www.naumburg.de/de/datei/anzeigen/id/109674,1164/fortschreibung_qualifizierter_mietspiegel_naumburg_+_bad_koesen_2026-2028.pdf) |
 | Aschersleben | 15089015 | 25.647 | einfach | tabelle | frei | 2025-12-31 | Datei gesperrt (Rechtevorbehalt, nur Staging) | [Quelle](https://www.aschersleben.de/output/download.php?fid=3666.1137.1.PDF) |
 
-### Thüringen · 9 Gemeinden · fertig 7, unklar 1, offen 1
+### Thüringen · 12 Gemeinden · fertig 7, unklar 4, ohne_datei 1
 
 | Gemeinde | AGS | Einwohner | Art | Form | Zugang | gültig bis | Status | Link |
 |---|---|---:|---|---|---|---|---|---|
@@ -868,8 +872,11 @@ Zweifamilienhaus nur, wo genannt; dann `gilt_fuer_herkunft: "rechtslage"` mit `g
 | Gera | 16052000 | 95.608 | einfach | tabelle | frei |  | fertig | [Quelle](https://cms.gera.de/fileadmin/gera_de/Stadtverwaltung/3000/3100_Sozialamt/Dokumente/Dokumente/2026_Mietspiegel_Gera.pdf) |
 | Weimar | 16055000 | 65.954 | einfach | tabelle | frei |  | fertig | [Quelle](https://stadt.weimar.de/datei/anzeigen/id/87907,48/20251231_mietspiegel_weimar_2025.pdf) |
 | Gotha | 16067029 | 46.400 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.gotha.de/de/planen-bauen.html) |
+| Nordhausen | 16062041 | 40.767 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.nordhausen.de/stadtratsinfo) |
+| Eisenach | 16063105 | 40.747 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.eisenach.de/fileadmin/user_upload/Rathaus/Satzungen/Stadtrecht/Konzepte/Wohnungsmarktprognose.pdf) |
+| Ilmenau | 16070029 | 38.834 | unklar | unbekannt |  |  | unklar, erst Art klären | [Quelle](https://www.ilmenau.de/de/suche/?search=Mietspiegel) |
 | Suhl | 16054000 | 34.685 | einfach | tabelle | frei | 2027-12-31 | fertig | [Quelle](https://www.suhl.eu/_files/ugd/b4a114_6fe15c80d2e7451cb1cefd9c5257fd2b.pdf) |
-| Altenburg | 16077001 | 31.093 | einfach | tabelle | frei | 2027-12-31 | OFFEN | [Quelle](https://daten2.verwaltungsportal.de/dateien/seitengenerator/a0d633e23b179018d7369ddebd7a2c8f69729/Mietspiegel_2026_2027_II_1.pdf) |
+| Altenburg | 16077001 | 31.093 | einfach | tabelle | frei | 2027-12-31 | ohne Datei: Raster lokal (Gruppe a: Stadt Herausgeberin, Rechtevorbehalt), nicht im Repo, Dateien/Miet | [Quelle](https://daten2.verwaltungsportal.de/dateien/seitengenerator/a0d633e23b179018d7369ddebd7a2c8f69729/Mietspiegel_2026_2027_II_1.pdf) |
 | Saalfeld/Saale | 16073077 | 29.086 | einfach | regression | frei |  | fertig | [Quelle](https://www.saalfeld.de/files/19C94C37E9C/Ver%C3%B6ffentlichung%20Mietspiegel%202026.pdf) |
 | Rudolstadt | 16073076 | 24.852 | einfach | tabelle | frei |  | fertig | [Quelle](https://www.rudolstadt.de/fileadmin/1_Leben/Bauen_Wohnen/Wohnungs-_Immobilienmarkt/Mietspiegel/Mietspiegel_120126.pdf) |
 

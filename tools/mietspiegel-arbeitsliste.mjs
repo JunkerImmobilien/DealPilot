@@ -28,6 +28,8 @@ function status(s) {
   const w = W[s.ags];
   if (w) return w.freigabe === 'gesperrt' ? ['gesperrt', 'Datei gesperrt (Rechtevorbehalt, nur Staging)'] : ['fertig', 'fertig'];
   if (s.werte_nutzung === 'verboten') return ['verboten', 'verboten (Speicherverbot)'];
+  /* 07.12.2026: bewusst ohne Wertedatei (Raster lokal, Verband, veraltet …), sonst stand das hier als OFFEN und wurde doppelt geerntet */
+  if (s.werte_ohne_datei) return ['ohne_datei', 'ohne Datei: ' + String(s.werte_ohne_datei).slice(0, 90)];
   if (s.art === 'keiner') return ['kein', 'kein Mietspiegel'];
   if (s.art === 'unklar') return ['unklar', 'unklar, erst Art klären'];
   if (s.zugang && s.zugang !== 'frei' && s.zugang !== 'online_rechner') return ['nicht_frei', 'nicht frei (' + s.zugang + (s.preis ? ', ' + s.preis : '') + ')'];
@@ -63,7 +65,7 @@ kopf += 'Erzeugt am ' + new Date().toISOString().slice(0, 10) + ' mit `node tool
   + '(alle Gemeinden ab 50.000 Einwohnern, Destatis 31.12.2024, dazu die Demo-Orte) und dem Ordner `werte/`.\n\n';
 kopf += '**Gesamt:** ' + v.saetze.length + ' Gemeinden · ' + Object.entries(gesamt).map(([k, n]) => k + ' ' + n).join(' · ') + '\n\n';
 kopf += 'Status: **fertig** = Wertedatei frei nutzbar · **gesperrt** = Wertedatei mit Rechtevorbehalt (`freigabe: gesperrt`, nur Staging) · '
-  + '**verboten** = Speicherverbot im Dokument, nie eine Datei · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · '
+  + '**verboten** = Speicherverbot im Dokument, nie eine Datei · **ohne_datei** = bewusst keine Wertedatei (Grund in `werte_ohne_datei`, z. B. Raster nur lokal) · **OFFEN** = zu ernten · **nicht_frei** = nur gegen Gebühr oder auf Anfrage · '
   + '**unklar** = Art erst klären · **kein** = Gemeinde hat keinen.\n\n';
 const regeln = fs.existsSync(REGELN) ? fs.readFileSync(REGELN, 'utf8') + '\n' : '';
 fs.mkdirSync(path.dirname(ZIEL), { recursive: true });

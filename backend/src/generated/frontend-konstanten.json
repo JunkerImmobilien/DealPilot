@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T11:26:28.015Z",
+ "erzeugt_am": "2026-12-07T13:18:28.411Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
-  "storage": "736b98db52b735b8",
-  "index-html": "cb3814f88a4e4e05",
+  "storage": "dc2f8c9d6ec46a7e",
+  "index-html": "0052698cc409cdd5",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -675,6 +675,9 @@
    "_dok_auswertung",
    "_dok_eingang",
    "_ablage_ordner",
+   "ea_gueltig_bis",
+   "ea_bj_waermeerzeuger",
+   "ea_energietraeger",
    "einheiten",
    "wohnungen_geb",
    "kpa_kosten",

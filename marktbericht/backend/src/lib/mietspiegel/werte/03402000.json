@@ -1,0 +1,2943 @@
+{
+ "ags": "03402000",
+ "gemeinde": "Emden",
+ "art": "einfach",
+ "stand": "2023",
+ "erhebungsstichtag": "2020-12-31",
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://www.emden.de/fileadmin/media/stadtemden/PDF/FB_300/FD_361/Mietspiegel-Emden_Fortschreibung_2023.pdf",
+  "dokument": "Mietspiegel für die Stadt Emden, Fortschreibung 2023 (Indexfortschreibung +8,2 %, Mieten 2015–2020), Herausgeber Stadt Emden, Auswertung Geschäftsstelle des Gutachterausschusses für Grundstückswerte Aurich",
+  "seite": "S. 2 Anwendungs- und Geltungsbereich, S. 3 Einflussgrößen, S. 4 Energiebedarf, S. 5 Reihenhäuser/Doppelhaushälften, S. 6 Wohnungen Genossenschaften/Gesellschaften, S. 7 Wohnungen private Vermieter, S. 8 Wohnungen Baujahre vor 1950",
+  "lizenz": "kein Rechtevorbehalt und kein Nutzungshinweis im Dokument (S. 1–8 gelesen), Herausgeber Stadt Emden, frei abrufbar; geprüft am 2026-12-07",
+  "abgerufen": "2026-12-07"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Ernte 07.12.2026 (ms-emden-aurich-1207). Stützpunkt-Mietspiegel: Baujahr (1880 … 1940 Tabelle vor 1950, 1955 … 2015) und Wohnfläche (40 … 120 m², Häuser 80 … 180 m²) als einzelne Stützpunkte ohne Klassengrenzen, keine Interpolationsregel im Dokument (Volltext ohne „interpol“, „zwischen“, „Stützpunkt“). Regel Marcel 07.12.2026: zwischen zwei Stützpunkten linear interpoliert (tabelle.bj_stuetzpunkte, wfl_stuetzpunkte; beide Achsen bilinear), auf dem Stützpunkt exakt, außerhalb kein Wert, nie extrapoliert. Zwischen den beiden Wohnungstabellen (1941–1954) kein Wert (abschnitt). Vermieter: getrennte Tabellen ohne Standard im Dokument; DealPilot nimmt „private Vermieter“ an (Nutzer der App vermieten privat), Angabe vermieter=genossenschaft wählt S. 6. Wohnlage über den Bodenrichtwert (Stichtag 31.12.2020): Ab-/Zuschlag nur an den genannten Bodenrichtwerten, keine Regel dazwischen, deshalb nur als Lage-Angabe einfach/gut (sonst mittlere Lage = Tabellenwert). Energiebedarf-Zu-/Abschläge (S. 4) nicht abgebildet. Spannen = 2/3-Spanne laut Tabelle (einfache Ausstattung unten, gehobene oben, S. 3). Kein Anwendungsbeispiel im Dokument, Prüfbeispiele sind Tabellenfelder, Interpolationen und Grenzen. Alle 147 Mittelwerte und Spannen gegen die Textschicht des PDF (S. 5–8) in Zeilenfolge verglichen.",
+ "haus": {
+  "regel": "gilt",
+  "beleg": "S. 2 Anwendungsbereich: „Der Mietspiegel gibt die in der Stadt Emden üblichen Mieten für nicht preisgebundene Wohnungen und Einfamilienhäuser an.“ S. 5 eigene Tabelle Reihenhäuser und Doppelhaushälften, Zuschlag für freistehendes Einfamilienhaus +8 %. Zweifamilienhaus: keine eigene Tabelle, gerechnet wie eine Wohnung.",
+  "hinweis": "Für Zweifamilienhäuser hat der Mietspiegel keine eigene Tabelle, gerechnet wie eine Wohnung gleicher Größe"
+ },
+ "haus_tabellen": {
+  "efh": {
+   "titel": "Reihenhäuser und Doppelhaushälften",
+   "seite": 5,
+   "bj_stuetzpunkte": true,
+   "wfl_stuetzpunkte": true,
+   "achsen": {
+    "baujahr": [
+     {
+      "von": 1955,
+      "bis": 1955,
+      "label": "1955"
+     },
+     {
+      "von": 1965,
+      "bis": 1965,
+      "label": "1965"
+     },
+     {
+      "von": 1975,
+      "bis": 1975,
+      "label": "1975"
+     },
+     {
+      "von": 1985,
+      "bis": 1985,
+      "label": "1985"
+     },
+     {
+      "von": 1995,
+      "bis": 1995,
+      "label": "1995"
+     },
+     {
+      "von": 2005,
+      "bis": 2005,
+      "label": "2005"
+     },
+     {
+      "von": 2015,
+      "bis": 2015,
+      "label": "2015"
+     }
+    ],
+    "wfl": [
+     {
+      "von": 80,
+      "bis": 80,
+      "label": "80 m²"
+     },
+     {
+      "von": 100,
+      "bis": 100,
+      "label": "100 m²"
+     },
+     {
+      "von": 120,
+      "bis": 120,
+      "label": "120 m²"
+     },
+     {
+      "von": 140,
+      "bis": 140,
+      "label": "140 m²"
+     },
+     {
+      "von": 160,
+      "bis": 160,
+      "label": "160 m²"
+     },
+     {
+      "von": 180,
+      "bis": 180,
+      "label": "180 m²"
+     }
+    ],
+    "vermieter": [
+     {
+      "schluessel": "genossenschaft",
+      "label": "Wohnungs(bau)genossenschaft, -gesellschaft, -verein",
+      "aliase": [
+       "genossenschaft",
+       "gesellschaft",
+       "wohnungsgesellschaft",
+       "wohnungsbaugesellschaft"
+      ]
+     },
+     {
+      "schluessel": "privat",
+      "label": "private Vermieter",
+      "standard": true,
+      "aliase": [
+       "private vermieter",
+       "privater vermieter",
+       "private"
+      ]
+     }
+    ]
+   },
+   "zellen": [
+    {
+     "baujahr": 0,
+     "wfl": 0,
+     "unten": 5.05,
+     "mittel": 6.05,
+     "oben": 7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 1,
+     "unten": 4.9,
+     "mittel": 5.85,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 2,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 3,
+     "unten": 4.55,
+     "mittel": 5.5,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 4,
+     "unten": 4.35,
+     "mittel": 5.35,
+     "oben": 6.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 5,
+     "unten": 4.2,
+     "mittel": 5.15,
+     "oben": 6.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 0,
+     "unten": 5.25,
+     "mittel": 6.25,
+     "oben": 7.2,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 1,
+     "unten": 5.1,
+     "mittel": 6.05,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 2,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 3,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 4,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 5,
+     "unten": 4.4,
+     "mittel": 5.35,
+     "oben": 6.35,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 0,
+     "unten": 5.45,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 1,
+     "unten": 5.3,
+     "mittel": 6.25,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 2,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 3,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 4,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 5,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.55,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 0,
+     "unten": 5.7,
+     "mittel": 6.65,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 1,
+     "unten": 5.5,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 2,
+     "unten": 5.3,
+     "mittel": 6.3,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 3,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 4,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 5,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.75,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 0,
+     "unten": 5.9,
+     "mittel": 6.85,
+     "oben": 7.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 1,
+     "unten": 5.7,
+     "mittel": 6.7,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 2,
+     "unten": 5.5,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 3,
+     "unten": 5.35,
+     "mittel": 6.3,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 4,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 5,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.95,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 0,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 1,
+     "unten": 5.9,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 2,
+     "unten": 5.75,
+     "mittel": 6.7,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 3,
+     "unten": 5.55,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 4,
+     "unten": 5.35,
+     "mittel": 6.35,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 5,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 0,
+     "unten": 6.35,
+     "mittel": 7.3,
+     "oben": 8.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 1,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 2,
+     "unten": 5.95,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 3,
+     "unten": 5.75,
+     "mittel": 6.75,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 4,
+     "unten": 5.55,
+     "mittel": 6.55,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 5,
+     "unten": 5.4,
+     "mittel": 6.35,
+     "oben": 7.35,
+     "seite": "5"
+    }
+   ],
+   "zuschlaege": [
+    {
+     "merkmal": "lage:mittel",
+     "art": "pct",
+     "wert": 0,
+     "standard": true,
+     "label": "mittlere Wohnlage (Bodenrichtwert 90 €/m²)",
+     "aliase": [
+      "mittlere wohnlage",
+      "mittlere lage",
+      "normal",
+      "normale lage",
+      "mittel"
+     ],
+     "beleg": "S. 5 Anmerkungen: Mieten beziehen sich auf eine mittlere Wohnlage mit einem Bodenrichtwert von 90 €/m²; S. 3 „Die ausgewiesenen Mieten … beziehen sich auf diejenige Wohnlage, in der die meisten Mietobjekte verzeichnet sind“"
+    },
+    {
+     "merkmal": "lage:einfach",
+     "art": "pct",
+     "wert": -15,
+     "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+     "aliase": [
+      "minder",
+      "mindere",
+      "mindere wohnlage",
+      "mindere lage",
+      "einfache lage",
+      "einfache wohnlage",
+      "einfach"
+     ],
+     "beleg": "S. 5 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -15 %"
+    },
+    {
+     "merkmal": "lage:gut",
+     "art": "pct",
+     "wert": 20,
+     "label": "bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr)",
+     "aliase": [
+      "besser",
+      "bessere",
+      "bessere wohnlage",
+      "bessere lage",
+      "gute lage",
+      "gute wohnlage",
+      "gut"
+     ],
+     "beleg": "S. 5 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr) +20 %"
+    },
+    {
+     "merkmal": "vermieter:privat",
+     "art": "pct",
+     "wert": 6,
+     "label": "Zuschlag für private Vermieter",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für private Vermieter +6 % (Tabelle: Vermieter Wohnungs(bau)genossenschaft / -gesellschaft / -verein)"
+    },
+    {
+     "merkmal": "stadtzentrum",
+     "art": "pct",
+     "wert": 5,
+     "label": "Zuschlag für Stadtzentrum",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für Stadtzentrum +5 %"
+    },
+    {
+     "merkmal": "freistehendes_einfamilienhaus",
+     "immer": true,
+     "art": "pct",
+     "wert": 8,
+     "label": "Zuschlag für freistehendes Einfamilienhaus",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für freistehendes Einfamilienhaus +8 %"
+    }
+   ]
+  },
+  "dhh": {
+   "titel": "Reihenhäuser und Doppelhaushälften",
+   "seite": 5,
+   "bj_stuetzpunkte": true,
+   "wfl_stuetzpunkte": true,
+   "achsen": {
+    "baujahr": [
+     {
+      "von": 1955,
+      "bis": 1955,
+      "label": "1955"
+     },
+     {
+      "von": 1965,
+      "bis": 1965,
+      "label": "1965"
+     },
+     {
+      "von": 1975,
+      "bis": 1975,
+      "label": "1975"
+     },
+     {
+      "von": 1985,
+      "bis": 1985,
+      "label": "1985"
+     },
+     {
+      "von": 1995,
+      "bis": 1995,
+      "label": "1995"
+     },
+     {
+      "von": 2005,
+      "bis": 2005,
+      "label": "2005"
+     },
+     {
+      "von": 2015,
+      "bis": 2015,
+      "label": "2015"
+     }
+    ],
+    "wfl": [
+     {
+      "von": 80,
+      "bis": 80,
+      "label": "80 m²"
+     },
+     {
+      "von": 100,
+      "bis": 100,
+      "label": "100 m²"
+     },
+     {
+      "von": 120,
+      "bis": 120,
+      "label": "120 m²"
+     },
+     {
+      "von": 140,
+      "bis": 140,
+      "label": "140 m²"
+     },
+     {
+      "von": 160,
+      "bis": 160,
+      "label": "160 m²"
+     },
+     {
+      "von": 180,
+      "bis": 180,
+      "label": "180 m²"
+     }
+    ],
+    "vermieter": [
+     {
+      "schluessel": "genossenschaft",
+      "label": "Wohnungs(bau)genossenschaft, -gesellschaft, -verein",
+      "aliase": [
+       "genossenschaft",
+       "gesellschaft",
+       "wohnungsgesellschaft",
+       "wohnungsbaugesellschaft"
+      ]
+     },
+     {
+      "schluessel": "privat",
+      "label": "private Vermieter",
+      "standard": true,
+      "aliase": [
+       "private vermieter",
+       "privater vermieter",
+       "private"
+      ]
+     }
+    ]
+   },
+   "zellen": [
+    {
+     "baujahr": 0,
+     "wfl": 0,
+     "unten": 5.05,
+     "mittel": 6.05,
+     "oben": 7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 1,
+     "unten": 4.9,
+     "mittel": 5.85,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 2,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 3,
+     "unten": 4.55,
+     "mittel": 5.5,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 4,
+     "unten": 4.35,
+     "mittel": 5.35,
+     "oben": 6.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 5,
+     "unten": 4.2,
+     "mittel": 5.15,
+     "oben": 6.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 0,
+     "unten": 5.25,
+     "mittel": 6.25,
+     "oben": 7.2,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 1,
+     "unten": 5.1,
+     "mittel": 6.05,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 2,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 3,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 4,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 5,
+     "unten": 4.4,
+     "mittel": 5.35,
+     "oben": 6.35,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 0,
+     "unten": 5.45,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 1,
+     "unten": 5.3,
+     "mittel": 6.25,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 2,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 3,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 4,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 5,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.55,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 0,
+     "unten": 5.7,
+     "mittel": 6.65,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 1,
+     "unten": 5.5,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 2,
+     "unten": 5.3,
+     "mittel": 6.3,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 3,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 4,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 5,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.75,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 0,
+     "unten": 5.9,
+     "mittel": 6.85,
+     "oben": 7.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 1,
+     "unten": 5.7,
+     "mittel": 6.7,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 2,
+     "unten": 5.5,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 3,
+     "unten": 5.35,
+     "mittel": 6.3,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 4,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 5,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.95,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 0,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 1,
+     "unten": 5.9,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 2,
+     "unten": 5.75,
+     "mittel": 6.7,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 3,
+     "unten": 5.55,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 4,
+     "unten": 5.35,
+     "mittel": 6.35,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 5,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 0,
+     "unten": 6.35,
+     "mittel": 7.3,
+     "oben": 8.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 1,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 2,
+     "unten": 5.95,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 3,
+     "unten": 5.75,
+     "mittel": 6.75,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 4,
+     "unten": 5.55,
+     "mittel": 6.55,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 5,
+     "unten": 5.4,
+     "mittel": 6.35,
+     "oben": 7.35,
+     "seite": "5"
+    }
+   ],
+   "zuschlaege": [
+    {
+     "merkmal": "lage:mittel",
+     "art": "pct",
+     "wert": 0,
+     "standard": true,
+     "label": "mittlere Wohnlage (Bodenrichtwert 90 €/m²)",
+     "aliase": [
+      "mittlere wohnlage",
+      "mittlere lage",
+      "normal",
+      "normale lage",
+      "mittel"
+     ],
+     "beleg": "S. 5 Anmerkungen: Mieten beziehen sich auf eine mittlere Wohnlage mit einem Bodenrichtwert von 90 €/m²; S. 3 „Die ausgewiesenen Mieten … beziehen sich auf diejenige Wohnlage, in der die meisten Mietobjekte verzeichnet sind“"
+    },
+    {
+     "merkmal": "lage:einfach",
+     "art": "pct",
+     "wert": -15,
+     "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+     "aliase": [
+      "minder",
+      "mindere",
+      "mindere wohnlage",
+      "mindere lage",
+      "einfache lage",
+      "einfache wohnlage",
+      "einfach"
+     ],
+     "beleg": "S. 5 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -15 %"
+    },
+    {
+     "merkmal": "lage:gut",
+     "art": "pct",
+     "wert": 20,
+     "label": "bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr)",
+     "aliase": [
+      "besser",
+      "bessere",
+      "bessere wohnlage",
+      "bessere lage",
+      "gute lage",
+      "gute wohnlage",
+      "gut"
+     ],
+     "beleg": "S. 5 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr) +20 %"
+    },
+    {
+     "merkmal": "vermieter:privat",
+     "art": "pct",
+     "wert": 6,
+     "label": "Zuschlag für private Vermieter",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für private Vermieter +6 % (Tabelle: Vermieter Wohnungs(bau)genossenschaft / -gesellschaft / -verein)"
+    },
+    {
+     "merkmal": "stadtzentrum",
+     "art": "pct",
+     "wert": 5,
+     "label": "Zuschlag für Stadtzentrum",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für Stadtzentrum +5 %"
+    }
+   ]
+  },
+  "rh": {
+   "titel": "Reihenhäuser und Doppelhaushälften",
+   "seite": 5,
+   "bj_stuetzpunkte": true,
+   "wfl_stuetzpunkte": true,
+   "achsen": {
+    "baujahr": [
+     {
+      "von": 1955,
+      "bis": 1955,
+      "label": "1955"
+     },
+     {
+      "von": 1965,
+      "bis": 1965,
+      "label": "1965"
+     },
+     {
+      "von": 1975,
+      "bis": 1975,
+      "label": "1975"
+     },
+     {
+      "von": 1985,
+      "bis": 1985,
+      "label": "1985"
+     },
+     {
+      "von": 1995,
+      "bis": 1995,
+      "label": "1995"
+     },
+     {
+      "von": 2005,
+      "bis": 2005,
+      "label": "2005"
+     },
+     {
+      "von": 2015,
+      "bis": 2015,
+      "label": "2015"
+     }
+    ],
+    "wfl": [
+     {
+      "von": 80,
+      "bis": 80,
+      "label": "80 m²"
+     },
+     {
+      "von": 100,
+      "bis": 100,
+      "label": "100 m²"
+     },
+     {
+      "von": 120,
+      "bis": 120,
+      "label": "120 m²"
+     },
+     {
+      "von": 140,
+      "bis": 140,
+      "label": "140 m²"
+     },
+     {
+      "von": 160,
+      "bis": 160,
+      "label": "160 m²"
+     },
+     {
+      "von": 180,
+      "bis": 180,
+      "label": "180 m²"
+     }
+    ],
+    "vermieter": [
+     {
+      "schluessel": "genossenschaft",
+      "label": "Wohnungs(bau)genossenschaft, -gesellschaft, -verein",
+      "aliase": [
+       "genossenschaft",
+       "gesellschaft",
+       "wohnungsgesellschaft",
+       "wohnungsbaugesellschaft"
+      ]
+     },
+     {
+      "schluessel": "privat",
+      "label": "private Vermieter",
+      "standard": true,
+      "aliase": [
+       "private vermieter",
+       "privater vermieter",
+       "private"
+      ]
+     }
+    ]
+   },
+   "zellen": [
+    {
+     "baujahr": 0,
+     "wfl": 0,
+     "unten": 5.05,
+     "mittel": 6.05,
+     "oben": 7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 1,
+     "unten": 4.9,
+     "mittel": 5.85,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 2,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 3,
+     "unten": 4.55,
+     "mittel": 5.5,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 4,
+     "unten": 4.35,
+     "mittel": 5.35,
+     "oben": 6.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 0,
+     "wfl": 5,
+     "unten": 4.2,
+     "mittel": 5.15,
+     "oben": 6.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 0,
+     "unten": 5.25,
+     "mittel": 6.25,
+     "oben": 7.2,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 1,
+     "unten": 5.1,
+     "mittel": 6.05,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 2,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 3,
+     "unten": 4.7,
+     "mittel": 5.7,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 4,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 1,
+     "wfl": 5,
+     "unten": 4.4,
+     "mittel": 5.35,
+     "oben": 6.35,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 0,
+     "unten": 5.45,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 1,
+     "unten": 5.3,
+     "mittel": 6.25,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 2,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 3,
+     "unten": 4.9,
+     "mittel": 5.9,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 4,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 2,
+     "wfl": 5,
+     "unten": 4.55,
+     "mittel": 5.55,
+     "oben": 6.55,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 0,
+     "unten": 5.7,
+     "mittel": 6.65,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 1,
+     "unten": 5.5,
+     "mittel": 6.45,
+     "oben": 7.45,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 2,
+     "unten": 5.3,
+     "mittel": 6.3,
+     "oben": 7.25,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 3,
+     "unten": 5.1,
+     "mittel": 6.1,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 4,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 3,
+     "wfl": 5,
+     "unten": 4.75,
+     "mittel": 5.75,
+     "oben": 6.75,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 0,
+     "unten": 5.9,
+     "mittel": 6.85,
+     "oben": 7.85,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 1,
+     "unten": 5.7,
+     "mittel": 6.7,
+     "oben": 7.65,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 2,
+     "unten": 5.5,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 3,
+     "unten": 5.35,
+     "mittel": 6.3,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 4,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 4,
+     "wfl": 5,
+     "unten": 4.95,
+     "mittel": 5.95,
+     "oben": 6.95,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 0,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.05,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 1,
+     "unten": 5.9,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 2,
+     "unten": 5.75,
+     "mittel": 6.7,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 3,
+     "unten": 5.55,
+     "mittel": 6.5,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 4,
+     "unten": 5.35,
+     "mittel": 6.35,
+     "oben": 7.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 5,
+     "wfl": 5,
+     "unten": 5.15,
+     "mittel": 6.15,
+     "oben": 7.15,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 0,
+     "unten": 6.35,
+     "mittel": 7.3,
+     "oben": 8.3,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 1,
+     "unten": 6.1,
+     "mittel": 7.1,
+     "oben": 8.1,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 2,
+     "unten": 5.95,
+     "mittel": 6.9,
+     "oben": 7.9,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 3,
+     "unten": 5.75,
+     "mittel": 6.75,
+     "oben": 7.7,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 4,
+     "unten": 5.55,
+     "mittel": 6.55,
+     "oben": 7.5,
+     "seite": "5"
+    },
+    {
+     "baujahr": 6,
+     "wfl": 5,
+     "unten": 5.4,
+     "mittel": 6.35,
+     "oben": 7.35,
+     "seite": "5"
+    }
+   ],
+   "zuschlaege": [
+    {
+     "merkmal": "lage:mittel",
+     "art": "pct",
+     "wert": 0,
+     "standard": true,
+     "label": "mittlere Wohnlage (Bodenrichtwert 90 €/m²)",
+     "aliase": [
+      "mittlere wohnlage",
+      "mittlere lage",
+      "normal",
+      "normale lage",
+      "mittel"
+     ],
+     "beleg": "S. 5 Anmerkungen: Mieten beziehen sich auf eine mittlere Wohnlage mit einem Bodenrichtwert von 90 €/m²; S. 3 „Die ausgewiesenen Mieten … beziehen sich auf diejenige Wohnlage, in der die meisten Mietobjekte verzeichnet sind“"
+    },
+    {
+     "merkmal": "lage:einfach",
+     "art": "pct",
+     "wert": -15,
+     "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+     "aliase": [
+      "minder",
+      "mindere",
+      "mindere wohnlage",
+      "mindere lage",
+      "einfache lage",
+      "einfache wohnlage",
+      "einfach"
+     ],
+     "beleg": "S. 5 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -15 %"
+    },
+    {
+     "merkmal": "lage:gut",
+     "art": "pct",
+     "wert": 20,
+     "label": "bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr)",
+     "aliase": [
+      "besser",
+      "bessere",
+      "bessere wohnlage",
+      "bessere lage",
+      "gute lage",
+      "gute wohnlage",
+      "gut"
+     ],
+     "beleg": "S. 5 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 180 €/m² und mehr) +20 %"
+    },
+    {
+     "merkmal": "vermieter:privat",
+     "art": "pct",
+     "wert": 6,
+     "label": "Zuschlag für private Vermieter",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für private Vermieter +6 % (Tabelle: Vermieter Wohnungs(bau)genossenschaft / -gesellschaft / -verein)"
+    },
+    {
+     "merkmal": "stadtzentrum",
+     "art": "pct",
+     "wert": 5,
+     "label": "Zuschlag für Stadtzentrum",
+     "beleg": "S. 5 Anmerkungen: Zuschlag für Stadtzentrum +5 %"
+    }
+   ]
+  }
+ },
+ "tabelle": {
+  "titel": "Wohnungen in Mehrfamilienhäusern",
+  "bj_stuetzpunkte": true,
+  "wfl_stuetzpunkte": true,
+  "achsen": {
+   "baujahr": [
+    {
+     "von": 1880,
+     "bis": 1880,
+     "label": "1880",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1890,
+     "bis": 1890,
+     "label": "1890",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1900,
+     "bis": 1900,
+     "label": "1900",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1910,
+     "bis": 1910,
+     "label": "1910",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1920,
+     "bis": 1920,
+     "label": "1920",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1930,
+     "bis": 1930,
+     "label": "1930",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1940,
+     "bis": 1940,
+     "label": "1940",
+     "abschnitt": "vor_1950"
+    },
+    {
+     "von": 1955,
+     "bis": 1955,
+     "label": "1955",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 1965,
+     "bis": 1965,
+     "label": "1965",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 1975,
+     "bis": 1975,
+     "label": "1975",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 1985,
+     "bis": 1985,
+     "label": "1985",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 1995,
+     "bis": 1995,
+     "label": "1995",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 2005,
+     "bis": 2005,
+     "label": "2005",
+     "abschnitt": "ab_1950"
+    },
+    {
+     "von": 2015,
+     "bis": 2015,
+     "label": "2015",
+     "abschnitt": "ab_1950"
+    }
+   ],
+   "wfl": [
+    {
+     "von": 40,
+     "bis": 40,
+     "label": "40 m²"
+    },
+    {
+     "von": 60,
+     "bis": 60,
+     "label": "60 m²"
+    },
+    {
+     "von": 80,
+     "bis": 80,
+     "label": "80 m²"
+    },
+    {
+     "von": 100,
+     "bis": 100,
+     "label": "100 m²"
+    },
+    {
+     "von": 120,
+     "bis": 120,
+     "label": "120 m²"
+    }
+   ],
+   "vermieter": [
+    {
+     "schluessel": "genossenschaft",
+     "label": "Wohnungs(bau)genossenschaft, -gesellschaft, -verein",
+     "aliase": [
+      "genossenschaft",
+      "gesellschaft",
+      "wohnungsgesellschaft",
+      "wohnungsbaugesellschaft"
+     ]
+    },
+    {
+     "schluessel": "privat",
+     "label": "private Vermieter",
+     "standard": true,
+     "aliase": [
+      "private vermieter",
+      "privater vermieter",
+      "private"
+     ]
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "baujahr": 0,
+    "wfl": 0,
+    "unten": 6.3,
+    "mittel": 6.95,
+    "oben": 7.6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 1,
+    "unten": 5.75,
+    "mittel": 6.4,
+    "oben": 7.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 2,
+    "unten": 5.4,
+    "mittel": 6.1,
+    "oben": 6.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 3,
+    "unten": 5.2,
+    "mittel": 5.85,
+    "oben": 6.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 0,
+    "wfl": 4,
+    "unten": 5.05,
+    "mittel": 5.75,
+    "oben": 6.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 0,
+    "unten": 6,
+    "mittel": 6.65,
+    "oben": 7.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 1,
+    "unten": 5.45,
+    "mittel": 6.1,
+    "oben": 6.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 2,
+    "unten": 5.15,
+    "mittel": 5.8,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 3,
+    "unten": 5,
+    "mittel": 5.65,
+    "oben": 6.3,
+    "seite": "8"
+   },
+   {
+    "baujahr": 1,
+    "wfl": 4,
+    "unten": 4.85,
+    "mittel": 5.5,
+    "oben": 6.15,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 0,
+    "unten": 5.65,
+    "mittel": 6.35,
+    "oben": 7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 1,
+    "unten": 5.2,
+    "mittel": 5.85,
+    "oben": 6.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 2,
+    "unten": 4.95,
+    "mittel": 5.6,
+    "oben": 6.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 3,
+    "unten": 4.75,
+    "mittel": 5.4,
+    "oben": 6.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 2,
+    "wfl": 4,
+    "unten": 4.65,
+    "mittel": 5.3,
+    "oben": 5.95,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 0,
+    "unten": 5.4,
+    "mittel": 6.05,
+    "oben": 6.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 1,
+    "unten": 4.95,
+    "mittel": 5.6,
+    "oben": 6.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 2,
+    "unten": 4.7,
+    "mittel": 5.35,
+    "oben": 6.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 3,
+    "unten": 4.55,
+    "mittel": 5.2,
+    "oben": 5.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 3,
+    "wfl": 4,
+    "unten": 4.45,
+    "mittel": 5.1,
+    "oben": 5.75,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 0,
+    "unten": 5.15,
+    "mittel": 5.8,
+    "oben": 6.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 1,
+    "unten": 4.75,
+    "mittel": 5.4,
+    "oben": 6.05,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 2,
+    "unten": 4.5,
+    "mittel": 5.2,
+    "oben": 5.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 3,
+    "unten": 4.35,
+    "mittel": 5.05,
+    "oben": 5.7,
+    "seite": "8"
+   },
+   {
+    "baujahr": 4,
+    "wfl": 4,
+    "unten": 4.25,
+    "mittel": 4.9,
+    "oben": 5.55,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 0,
+    "unten": 4.9,
+    "mittel": 5.55,
+    "oben": 6.2,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 1,
+    "unten": 4.55,
+    "mittel": 5.2,
+    "oben": 5.85,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 2,
+    "unten": 4.35,
+    "mittel": 5,
+    "oben": 5.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 3,
+    "unten": 4.2,
+    "mittel": 4.85,
+    "oben": 5.5,
+    "seite": "8"
+   },
+   {
+    "baujahr": 5,
+    "wfl": 4,
+    "unten": 4.1,
+    "mittel": 4.75,
+    "oben": 5.4,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 0,
+    "unten": 4.7,
+    "mittel": 5.35,
+    "oben": 6,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 1,
+    "unten": 4.35,
+    "mittel": 5,
+    "oben": 5.65,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 2,
+    "unten": 4.15,
+    "mittel": 4.8,
+    "oben": 5.45,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 3,
+    "unten": 4.05,
+    "mittel": 4.7,
+    "oben": 5.35,
+    "seite": "8"
+   },
+   {
+    "baujahr": 6,
+    "wfl": 4,
+    "unten": 3.95,
+    "mittel": 4.6,
+    "oben": 5.25,
+    "seite": "8"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 5,
+    "mittel": 5.55,
+    "oben": 6.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 4.75,
+    "mittel": 5.3,
+    "oben": 5.9,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 4.6,
+    "mittel": 5.15,
+    "oben": 5.7,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 4.4,
+    "mittel": 5,
+    "oben": 5.55,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 4.3,
+    "mittel": 4.85,
+    "oben": 5.4,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 5.05,
+    "mittel": 5.6,
+    "oben": 6.15,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 4.85,
+    "mittel": 5.4,
+    "oben": 5.95,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 4.65,
+    "mittel": 5.2,
+    "oben": 5.75,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 4.5,
+    "mittel": 5.05,
+    "oben": 5.6,
+    "seite": "6"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 4.35,
+    "mittel": 4.9,
+    "oben": 5.45,
+    "seite": "6"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 5.2,
+    "mittel": 5.75,
+    "oben": 6.35,
+    "seite": "6"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 5,
+    "mittel": 5.55,
+    "oben": 6.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 4.8,
+    "mittel": 5.35,
+    "oben": 5.9,
+    "seite": "6"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 4.65,
+    "mittel": 5.2,
+    "oben": 5.75,
+    "seite": "6"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 4.5,
+    "mittel": 5.05,
+    "oben": 5.6,
+    "seite": "6"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 5.4,
+    "mittel": 5.95,
+    "oben": 6.5,
+    "seite": "6"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 5.2,
+    "mittel": 5.75,
+    "oben": 6.3,
+    "seite": "6"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 5,
+    "mittel": 5.55,
+    "oben": 6.1,
+    "seite": "6"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 4.8,
+    "mittel": 5.4,
+    "oben": 5.95,
+    "seite": "6"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 4.7,
+    "mittel": 5.25,
+    "oben": 5.8,
+    "seite": "6"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 5.8,
+    "mittel": 6.35,
+    "oben": 6.9,
+    "seite": "6"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 5.55,
+    "mittel": 6.1,
+    "oben": 6.65,
+    "seite": "6"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 5.35,
+    "mittel": 5.9,
+    "oben": 6.45,
+    "seite": "6"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 5.2,
+    "mittel": 5.75,
+    "oben": 6.3,
+    "seite": "6"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 5.05,
+    "mittel": 5.6,
+    "oben": 6.15,
+    "seite": "6"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 6.2,
+    "mittel": 6.75,
+    "oben": 7.3,
+    "seite": "6"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 5.95,
+    "mittel": 6.5,
+    "oben": 7.05,
+    "seite": "6"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 5.75,
+    "mittel": 6.3,
+    "oben": 6.85,
+    "seite": "6"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 5.55,
+    "mittel": 6.1,
+    "oben": 6.7,
+    "seite": "6"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 5.4,
+    "mittel": 5.95,
+    "oben": 6.5,
+    "seite": "6"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 0,
+    "vermieter": "genossenschaft",
+    "unten": 6.6,
+    "mittel": 7.15,
+    "oben": 7.7,
+    "seite": "6"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 1,
+    "vermieter": "genossenschaft",
+    "unten": 6.35,
+    "mittel": 6.9,
+    "oben": 7.45,
+    "seite": "6"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 2,
+    "vermieter": "genossenschaft",
+    "unten": 6.15,
+    "mittel": 6.7,
+    "oben": 7.25,
+    "seite": "6"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 3,
+    "vermieter": "genossenschaft",
+    "unten": 5.95,
+    "mittel": 6.5,
+    "oben": 7.05,
+    "seite": "6"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 4,
+    "vermieter": "genossenschaft",
+    "unten": 5.8,
+    "mittel": 6.35,
+    "oben": 6.9,
+    "seite": "6"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 6.1,
+    "mittel": 6.95,
+    "oben": 7.8,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 5.65,
+    "mittel": 6.5,
+    "oben": 7.3,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 5.3,
+    "mittel": 6.1,
+    "oben": 6.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 5,
+    "mittel": 5.85,
+    "oben": 6.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 7,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 4.75,
+    "mittel": 5.6,
+    "oben": 6.45,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 6.2,
+    "mittel": 7.05,
+    "oben": 7.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 5.75,
+    "mittel": 6.55,
+    "oben": 7.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 5.35,
+    "mittel": 6.2,
+    "oben": 7.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 5.1,
+    "mittel": 5.9,
+    "oben": 6.75,
+    "seite": "7"
+   },
+   {
+    "baujahr": 8,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 4.85,
+    "mittel": 5.65,
+    "oben": 6.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 6.5,
+    "mittel": 7.3,
+    "oben": 8.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 5.95,
+    "mittel": 6.8,
+    "oben": 7.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 5.6,
+    "mittel": 6.4,
+    "oben": 7.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 5.25,
+    "mittel": 6.1,
+    "oben": 6.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 9,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 5,
+    "mittel": 5.85,
+    "oben": 6.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 6.8,
+    "mittel": 7.65,
+    "oben": 8.45,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 6.25,
+    "mittel": 7.1,
+    "oben": 7.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 5.85,
+    "mittel": 6.65,
+    "oben": 7.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 5.5,
+    "mittel": 6.35,
+    "oben": 7.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 10,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 5.25,
+    "mittel": 6.05,
+    "oben": 6.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 7.5,
+    "mittel": 8.3,
+    "oben": 9.15,
+    "seite": "7"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 6.85,
+    "mittel": 7.7,
+    "oben": 8.5,
+    "seite": "7"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 6.4,
+    "mittel": 7.2,
+    "oben": 8.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 6,
+    "mittel": 6.85,
+    "oben": 7.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 11,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 5.7,
+    "mittel": 6.5,
+    "oben": 7.35,
+    "seite": "7"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 8.3,
+    "mittel": 9.15,
+    "oben": 9.95,
+    "seite": "7"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 7.55,
+    "mittel": 8.4,
+    "oben": 9.2,
+    "seite": "7"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 7,
+    "mittel": 7.85,
+    "oben": 8.65,
+    "seite": "7"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 6.55,
+    "mittel": 7.4,
+    "oben": 8.25,
+    "seite": "7"
+   },
+   {
+    "baujahr": 12,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 6.2,
+    "mittel": 7.05,
+    "oben": 7.85,
+    "seite": "7"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 0,
+    "vermieter": "privat",
+    "unten": 9.25,
+    "mittel": 10.1,
+    "oben": 10.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 1,
+    "vermieter": "privat",
+    "unten": 8.35,
+    "mittel": 9.2,
+    "oben": 10.05,
+    "seite": "7"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 2,
+    "vermieter": "privat",
+    "unten": 7.75,
+    "mittel": 8.55,
+    "oben": 9.4,
+    "seite": "7"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 3,
+    "vermieter": "privat",
+    "unten": 7.2,
+    "mittel": 8.05,
+    "oben": 8.9,
+    "seite": "7"
+   },
+   {
+    "baujahr": 13,
+    "wfl": 4,
+    "vermieter": "privat",
+    "unten": 6.8,
+    "mittel": 7.65,
+    "oben": 8.45,
+    "seite": "7"
+   }
+  ],
+  "zuschlaege": [
+   {
+    "merkmal": "lage:mittel",
+    "art": "pct",
+    "wert": 0,
+    "standard": true,
+    "label": "mittlere Wohnlage (Tabellenwert)",
+    "aliase": [
+     "mittlere wohnlage",
+     "mittlere lage",
+     "normal",
+     "normale lage",
+     "mittel"
+    ],
+    "beleg": "S. 6, 7, 8 Anmerkungen: Mieten beziehen sich auf eine mittlere Wohnlage (Bodenrichtwert 80 / 120 / 70 €/m²); S. 3 „Die ausgewiesenen Mieten … beziehen sich auf diejenige Wohnlage, in der die meisten Mietobjekte verzeichnet sind“"
+   },
+   {
+    "merkmal": "lage:einfach",
+    "art": "pct",
+    "wert": -9,
+    "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+    "aliase": [
+     "minder",
+     "mindere",
+     "mindere wohnlage",
+     "mindere lage",
+     "einfache lage",
+     "einfache wohnlage",
+     "einfach"
+    ],
+    "beleg": "S. 8 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -9 %",
+    "bedingung": {
+     "baujahr_bis": 1949
+    }
+   },
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 24,
+    "label": "bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr)",
+    "aliase": [
+     "besser",
+     "bessere",
+     "bessere wohnlage",
+     "bessere lage",
+     "gute lage",
+     "gute wohnlage",
+     "gut"
+    ],
+    "beleg": "S. 8 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr) +24 %",
+    "bedingung": {
+     "baujahr_bis": 1949
+    }
+   },
+   {
+    "merkmal": "lage:einfach",
+    "art": "pct",
+    "wert": -6,
+    "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+    "aliase": [
+     "minder",
+     "mindere",
+     "mindere wohnlage",
+     "mindere lage",
+     "einfache lage",
+     "einfache wohnlage",
+     "einfach"
+    ],
+    "beleg": "S. 6 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -6 %",
+    "bedingung": {
+     "baujahr_von": 1950,
+     "vermieter": "genossenschaft"
+    }
+   },
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 18,
+    "label": "bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr)",
+    "aliase": [
+     "besser",
+     "bessere",
+     "bessere wohnlage",
+     "bessere lage",
+     "gute lage",
+     "gute wohnlage",
+     "gut"
+    ],
+    "beleg": "S. 6 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr) +18 %",
+    "bedingung": {
+     "baujahr_von": 1950,
+     "vermieter": "genossenschaft"
+    }
+   },
+   {
+    "merkmal": "lage:einfach",
+    "art": "pct",
+    "wert": -9,
+    "label": "mindere Wohnlage (Bodenrichtwert 40 €/m²)",
+    "aliase": [
+     "minder",
+     "mindere",
+     "mindere wohnlage",
+     "mindere lage",
+     "einfache lage",
+     "einfache wohnlage",
+     "einfach"
+    ],
+    "beleg": "S. 7 Anmerkungen: Abschlag für mindere Wohnlage (Bodenrichtwert 40 €/m²) -9 %",
+    "bedingung": {
+     "baujahr_von": 1950,
+     "vermieter": "privat"
+    }
+   },
+   {
+    "merkmal": "lage:gut",
+    "art": "pct",
+    "wert": 11,
+    "label": "bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr)",
+    "aliase": [
+     "besser",
+     "bessere",
+     "bessere wohnlage",
+     "bessere lage",
+     "gute lage",
+     "gute wohnlage",
+     "gut"
+    ],
+    "beleg": "S. 7 Anmerkungen: Zuschlag für bessere Wohnlage (Bodenrichtwert 250 €/m² und mehr) +11 %",
+    "bedingung": {
+     "baujahr_von": 1950,
+     "vermieter": "privat"
+    }
+   },
+   {
+    "merkmal": "vermieter:privat",
+    "art": "pct",
+    "wert": 8,
+    "bedingung": {
+     "baujahr_bis": 1949
+    },
+    "label": "Zuschlag für private Vermieter (Baujahre vor 1950)",
+    "beleg": "S. 8 Anmerkungen: Zuschlag für private Vermieter +8 %"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 80
+   },
+   "erwartet": {
+    "unten": 5.6,
+    "mittel": 6.4,
+    "oben": 7.25
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "private Vermieter (Standard), Stützpunkt 1975 / 80 m², mittlere Lage"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 80,
+    "vermieter": "genossenschaft"
+   },
+   "erwartet": {
+    "unten": 4.8,
+    "mittel": 5.35,
+    "oben": 5.9
+   },
+   "seite": "6",
+   "art": "tabellenzelle",
+   "anmerkung": "Genossenschaft, Stützpunkt 1975 / 80 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.78,
+    "mittel": 6.6,
+    "oben": 7.45
+   },
+   "seite": "7",
+   "art": "rechenweg",
+   "anmerkung": "Bj 1975, 70 m² zwischen 60 (6,80) und 80 m² (6,40) linear"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1980,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.91,
+    "mittel": 6.74,
+    "oben": 7.58
+   },
+   "seite": "7",
+   "art": "rechenweg",
+   "anmerkung": "bilinear zwischen 1975/1985 und 60/80 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 80,
+    "lage": "einfach"
+   },
+   "erwartet": {
+    "unten": 5.1,
+    "mittel": 5.82,
+    "oben": 6.6
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "mindere Wohnlage −9 % (privat)"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 60
+   },
+   "erwartet": {
+    "unten": 4.91,
+    "mittel": 5.62,
+    "oben": 6.32
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahre vor 1950, Stützpunkt 1930 / 60 m², private Vermieter +8 %"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1930,
+    "wfl": 60,
+    "vermieter": "genossenschaft"
+   },
+   "erwartet": {
+    "unten": 4.55,
+    "mittel": 5.2,
+    "oben": 5.85
+   },
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "Baujahre vor 1950, Genossenschaft ohne Zuschlag"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1945,
+    "wfl": 60
+   },
+   "erwartet": null,
+   "seite": "6, 8",
+   "art": "tabellenzelle",
+   "anmerkung": "zwischen 1940 (Tabelle vor 1950) und 1955: kein Wert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2015,
+    "wfl": 120
+   },
+   "erwartet": {
+    "unten": 6.8,
+    "mittel": 7.65,
+    "oben": 8.45
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "letzter Stützpunkt exakt"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2018,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "über 2015: kein Wert, nie extrapoliert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1870,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "8",
+   "art": "tabellenzelle",
+   "anmerkung": "unter 1880: kein Wert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 35
+   },
+   "erwartet": null,
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "unter 40 m²: kein Wert"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 125
+   },
+   "erwartet": null,
+   "seite": "7",
+   "art": "tabellenzelle",
+   "anmerkung": "über 120 m²: kein Wert"
+  },
+  {
+   "eingabe": {
+    "objektart": "DHH",
+    "baujahr": 1975,
+    "wfl": 120
+   },
+   "erwartet": {
+    "unten": 5.41,
+    "mittel": 6.47,
+    "oben": 7.47
+   },
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "Doppelhaushälfte, eigene Tabelle S. 5, private Vermieter +6 %"
+  },
+  {
+   "eingabe": {
+    "objektart": "EFH",
+    "baujahr": 1975,
+    "wfl": 120,
+    "vermieter": "genossenschaft"
+   },
+   "erwartet": {
+    "unten": 5.51,
+    "mittel": 6.59,
+    "oben": 7.61
+   },
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "freistehendes Einfamilienhaus +8 % auf die Tabelle S. 5"
+  },
+  {
+   "eingabe": {
+    "objektart": "RH",
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": null,
+   "seite": "5",
+   "art": "tabellenzelle",
+   "anmerkung": "Haustabelle beginnt bei 80 m²: kein Wert"
+  }
+ ]
+}

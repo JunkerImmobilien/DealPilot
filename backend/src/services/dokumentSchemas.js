@@ -99,7 +99,7 @@ const DOKUMENT_TYPEN = {
   energieausweis: {
     label: 'Energieausweis',
     leit: ['Energieausweis', 'Endenergiebedarf', 'Endenergieverbrauch', 'Primärenergiebedarf', 'Energieeffizienzklasse'],
-    keywords: ['GEG', 'EnEV', 'kWh', 'Energieträger', 'Modernisierungsempfehlungen', 'Gebäudenutzfläche']
+    keywords: ['GEG', 'GModG', 'EnEV', 'kWh', 'Energieträger', 'Modernisierungsempfehlungen', 'Gebäudenutzfläche']
   },
   teilungserklaerung: {
     label: 'Teilungserklärung',
@@ -500,7 +500,7 @@ const SCHEMATA = {
   },
 
   energieausweis: {
-    einleitung: 'Aus dem folgenden Energieausweis (GEG) extrahiere die Daten als JSON.',
+    einleitung: 'Aus dem folgenden Energieausweis (GEG bzw. GModG) extrahiere die Daten als JSON.',
     schema: [
       '{',
       '  "ausweisart": "Bedarf"|"Verbrauch",',
@@ -516,7 +516,7 @@ const SCHEMATA = {
       '  "modernisierungsempfehlungen": [string],',
       '  "gemarkung": string, "flur": string, "flurstueck": string (falls im selben Dokument eine Flurkarte oder ein Katasterauszug steht),',
       '  "grundstuecksflaeche_m2": number (nur aus einer Flurkarte/einem Katasterauszug im selben Dokument),',
-      '  "risiken": [{"titel": string (kurz), "beschreibung": string (1-2 Saetze: was steht da, was folgt daraus fuer einen Kaeufer/Investor), "schwere": "hoch"|"mittel"|"niedrig", "kosten_eur": number|null, "jahr": number|null, "fundstelle": string (Seite/TOP/Abteilung)}] (z. B. Klasse F-H, Waermeerzeuger aelter als 30 Jahre - Austauschpflicht § 72 GEG, Ausweis abgelaufen)',
+      '  "risiken": [{"titel": string (kurz), "beschreibung": string (1-2 Saetze: was steht da, was folgt daraus fuer einen Kaeufer/Investor), "schwere": "hoch"|"mittel"|"niedrig", "kosten_eur": number|null, "jahr": number|null, "fundstelle": string (Seite/TOP/Abteilung)}] (z. B. Klasse F-H, Waermeerzeuger aelter als 30 Jahre als Kostenpunkt ohne Pflicht, Ausweis abgelaufen)',
       '}'
     ],
     zahlen: { endenergie_kwh_m2a: [0, 1000], primaerenergie_kwh_m2a: [0, 1500], baujahr_gebaeude: [1500, 2100], baujahr_waermeerzeuger: [1900, 2100], anzahl_wohnungen: [1, 1000], gebaeudenutzflaeche_m2: [1, 1e6], grundstuecksflaeche_m2: [1, 1e7] }
@@ -814,7 +814,7 @@ function weitereTypen(text, dateiname, haupt) {
 }
 
 /* v5610dk · Marcel 01.12.2026: „mit den KI-Risiken … dass wir da was Besseres hinbekommen“. Gemessen an einem
-   MFH-Paket: „Baujahr des Waermeerzeugers unklar, Austauschpflicht § 72 GEG“ (der Ausweis nannte 2015),
+   MFH-Paket: „Baujahr des Waermeerzeugers unklar, Austauschpflicht § 72 GEG“ (der Ausweis nannte 2015, und § 72 ist seit 29.07.2026 aufgehoben, v6420),
    „Keine Leerstandsreserve: alle Einheiten vermietet“, „Keine Gewerbe- oder Sondernutzung“, „Mieterliste
    inkonsistent“ (war ein Lesefehler), „keine Effizienzklasse“. Deshalb: jedes Risiko braucht ein woertliches
    Zitat aus DIESEM Dokument, Fehlendes und Binsen sind kein Risiko. risikenPruefen() setzt das im Code durch. */
@@ -824,7 +824,9 @@ const RISIKO_REGELN = [
   '- Nur Risiken, die IN DIESEM Dokument woertlich belegt sind. Jedes Risiko bekommt zusaetzlich "zitat": die belegende Stelle woertlich aus dem Dokument (hoechstens 160 Zeichen).',
   '- Keine Aussagen ueber Fehlendes oder Unklares ("nicht angegeben", "unklar", "fehlt"), keine Vermutungen, keine Lesefehler als Inkonsistenz.',
   '- Keine Binsen: Vollvermietung, reine Wohnnutzung, fehlender Einnahmenmix oder fehlende Stellplaetze sind KEIN Risiko.',
-  '- Austauschpflicht nach § 72 GEG nur, wenn das Baujahr des Waermeerzeugers im Dokument steht und mehr als 30 Jahre zurueckliegt.',
+  /* v6420 · § 72 GEG (Austauschpflicht alter Heizkessel) ist seit 29.07.2026 gestrichen: Art. 1 Nr. 32 des Gesetzes vom 23.07.2026,
+     BGBl. 2026 I Nr. 226 (in Kraft am Tag nach der Verkuendung, Art. 9 Abs. 1). Das GEG heisst seitdem Gebaeudemodernisierungsgesetz (GModG). */
+  '- Keine Austauschpflicht fuer alte Heizkessel nennen: § 72 GEG ist seit 29.07.2026 aufgehoben (Gebaeudemodernisierungsgesetz). Ein Waermeerzeuger, dessen Baujahr im Dokument steht und mehr als 30 Jahre zurueckliegt, darf als Kostenpunkt (Erneuerung absehbar) genannt werden, ohne Pflicht.',
   '- "schwere" nach Kostenfolge: hoch = absehbar fuenfstellig oder Rechtsfolge, mittel = vierstellig oder Verhandlungspunkt, niedrig = Hinweis.',
   '- Gibt es kein belegtes Risiko: "risiken": [].'
 ];
@@ -845,7 +847,7 @@ function baueprompt(typ, text) {
 }
 
 /* v5610dk · Risiken nach der Auslese pruefen: ohne Zitat, das im Dokument steht, ohne Wert; Binsen und
-   Aussagen ueber Fehlendes raus; § 72 GEG nur bei Waermeerzeuger aelter als 30 Jahre. Gibt die verworfenen
+   Aussagen ueber Fehlendes raus; eine Austauschpflicht (§ 72 GEG, seit 29.07.2026 aufgehoben) immer raus (v6420). Gibt die verworfenen
    mit Grund zurueck (nie still verwerfen). */
 function _norm(s) {
   return String(s || '').toLowerCase().replace(/[„“"'’`´]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9äöü%€,.]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -862,6 +864,11 @@ function _zitatImText(zitat, textNorm) {
 }
 const BINSEN = /vollvermiet|alle (einheiten|wohnungen) (sind )?vermietet|keine leerstandsreserve|keine? (gewerbe|sondernutzung)|kein(en)? einnahmenmix|diversifi|ausschlie(ss|ß)lich wohn|keine stellpl/i;
 /* nur Aussagen ueber das DOKUMENT („unklar“, „nicht angegeben“), nicht ueber die Sache - „Erhaltungsruecklage fehlt“ bleibt ein Risiko */
+/* v6420 · Die Austauschpflicht fuer alte Heizkessel (§ 72 GEG) ist mit dem Gebaeudemodernisierungsgesetz entfallen: Art. 1 Nr. 32 des
+   Gesetzes vom 23.07.2026 (BGBl. 2026 I Nr. 226) streicht die §§ 71 bis 73, in Kraft seit 29.07.2026 (Art. 9 Abs. 1). Ein Risiko, das
+   eine solche Pflicht behauptet, ist falsch, egal wie alt der Kessel ist. Das Alter selbst darf als Kostenpunkt stehen (ohne „Pflicht“). */
+const AUSTAUSCHPFLICHT = /austauschpflicht|austausch-?pflicht|betriebsverbot|§\s*72(\s*abs\.?\s*\d+)?\s*geg|geg\s*§\s*72/i;
+const AUSTAUSCH_GRUND = 'Austauschpflicht fuer alte Heizkessel (§ 72 GEG) seit 29.07.2026 aufgehoben (GModG, BGBl. 2026 I Nr. 226)';
 const FEHLENDES = /\b(unklar|nicht angegeben|nicht ersichtlich|keine angabe|nicht erkennbar|inkonsistent)/i;
 function risikenPruefen(ext, text, jetzt) {
   const aus = { behalten: [], verworfen: [] };
@@ -876,7 +883,7 @@ function risikenPruefen(ext, text, jetzt) {
     if (!r.zitat || !_zitatImText(r.zitat, tn)) grund = 'kein woertlicher Beleg im Dokument';
     else if (BINSEN.test(satz)) grund = 'Binse, kein Risiko';
     else if (FEHLENDES.test(r.titel || '') ) grund = 'Aussage ueber Fehlendes';
-    else if (/§\s*72|austauschpflicht/i.test(satz) && !(bjW > 1900 && jahr - bjW > 30)) grund = 'Waermeerzeuger nicht aelter als 30 Jahre oder Baujahr nicht im Dokument';
+    else if (AUSTAUSCHPFLICHT.test(satz)) grund = AUSTAUSCH_GRUND;
     if (grund) aus.verworfen.push({ titel: r.titel || '', grund: grund });
     else aus.behalten.push(r);
   });
@@ -884,8 +891,8 @@ function risikenPruefen(ext, text, jetzt) {
 }
 
 /* v5610dk · dieselben Regeln fuer die Gesamtauswertung (dokumenteAuswerten): dort gibt es kein Zitat, nur
-   "quelle". Verworfen werden Binsen, Aussagen ueber Fehlendes (Titel) und § 72 GEG, wenn kein gelesener
-   Energieausweis ein Waermeerzeuger-Baujahr aelter als 30 Jahre nennt. Fiel etwas weg, wird risiken_text
+   "quelle". Verworfen werden Binsen, Aussagen ueber Fehlendes (Titel) und jede Austauschpflicht nach § 72 GEG
+   (seit 29.07.2026 aufgehoben, v6420; bis dahin galt sie bei Waermeerzeuger aelter als 30 Jahre). Fiel etwas weg, wird risiken_text
    aus den verbliebenen Risiken neu gesetzt, damit Feld und Liste uebereinstimmen. */
 function auswertungRisikenPruefen(ausw, doks, jetzt) {
   const out = { auswertung: ausw, verworfen: [] };
@@ -901,7 +908,7 @@ function auswertungRisikenPruefen(ausw, doks, jetzt) {
     let grund = null;
     if (BINSEN.test(satz)) grund = 'Binse, kein Risiko';
     else if (FEHLENDES.test(r.titel || '')) grund = 'Aussage ueber Fehlendes';
-    else if (/§\s*72|austauschpflicht/i.test(satz) && !(bjW && jahr - bjW > 30)) grund = 'Waermeerzeuger nicht aelter als 30 Jahre oder Baujahr in keiner Unterlage';
+    else if (AUSTAUSCHPFLICHT.test(satz)) grund = AUSTAUSCH_GRUND;
     if (grund) out.verworfen.push({ titel: r.titel || '', grund: grund }); else bleiben.push(r);
   });
   if (out.verworfen.length) {

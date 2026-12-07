@@ -1113,6 +1113,10 @@ label.dp-required.qc-required::after {
   <input type="hidden" id="_ablage_ordner" value="">  <!-- v5660: eigene leere Ordner der Ablage (ablage-explorer.js), JSON-Liste -->
   <input type="hidden" id="_dok_eingang" value="">  <!-- v3120: Herkunft der Steuerposten und Verlauf des Eingangs (unterlagen-eingang.js), JSON -->
   <input type="hidden" id="_dok_auswertung" value="">  <!-- v3016: Auswertung der Unterlagen (WEG, Grundbuch, Teilung), JSON - unterlagen.js -->
+  <!-- v6420: aus dem eingelesenen Energieausweis (dokument-import.js ZIEL, nur Art energieausweis), gelesen von objekt_termine und objekt_energie (mcp/objektfragen.js) -->
+  <input type="hidden" id="ea_gueltig_bis" value="">  <!-- JJJJ-MM-TT -->
+  <input type="hidden" id="ea_bj_waermeerzeuger" value="">  <!-- Baujahr des Wärmeerzeugers laut Ausweis -->
+  <input type="hidden" id="ea_energietraeger" value="">  <!-- wesentlicher Energieträger für die Heizung laut Ausweis -->
   <input type="hidden" id="_lage_herkunft" value="">  <!-- v2515: Herkunft je Lage-Feld (gemessen | ki | eigen), JSON -->
   <input type="hidden" id="_immometrica_id" value="">
   <input type="hidden" id="_immometrica_online_since" value="">
@@ -4106,7 +4110,7 @@ label.dp-required.qc-required::after {
 <script src="/vendor/cdn/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="/vendor/cdn/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="/vendor/cdn/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="js/pdf-text-sauber.js?v=v2992"></script><!-- v2970 · EINE Text-Bereinigung fuer jedes jsPDF-Dokument, direkt nach jsPDF -->
+<script src="js/pdf-text-sauber.js?v=v6420"></script><!-- v2970 · EINE Text-Bereinigung fuer jedes jsPDF-Dokument, direkt nach jsPDF -->
 <script src="js/pdf-logo.js?v=v3630b"></script><!-- v1634 · muss VOR den PDF-Bausteinen stehen: waermt das Logo vor -->
 <script src="js/pdf-anlage-bmf.js?v=v4810"></script>
 <script src="js/pdf-blocksatz.js?v=v2830a"></script><!-- v2830 · Blocksatz fuer alle PDFs -->
@@ -4153,7 +4157,7 @@ label.dp-required.qc-required::after {
   <script src="js/finanzierungskosten.js?v=v3994"></script><!-- v3992 · F6 Disagio, Bereitstellungszinsen (Rechenkern) -->
   <script src="js/ek-rendite.js?v=v4620a"></script><!-- v4610 · EK-Rendite in vier Stufen, VOR calc.js -->
   <script src="js/ek-rendite-ui.js?v=v4620c"></script><!-- v4620 · EK-Rendite-Karte: ein Tooltip, Klick schaltet die Stufen -->
-  <script src="js/calc.js?v=ft-1205d"></script>
+  <script src="js/calc.js?v=marktvergleich-1"></script>
   <script src="js/zahlenfelder.js?v=v3800e"></script>
 <script src="js/d1-type-handler.js?v=v4810"></script>
 <script src="js/icons.js?v=166"></script>
@@ -4163,8 +4167,8 @@ label.dp-required.qc-required::after {
 <script src="js/tax.js?v=ft-1205e"></script>
 <script src="js/steuer-verlauf.js?v=v5250f2"></script>
 <script src="js/pa-potenzial.js?v=v4810"></script><!-- v3323 · Pilot-Analyse: Reiter Potenzialanalyse -->
-<script src="js/hausverlauf.js?v=v5280p1"></script><script src="js/besichtigung.js?v=v5150pp6"></script><!-- v5020 · Besichtigungs-Checkliste (Pilot-Analyse, Kaufpreis & Offerte) --><!-- v3323 · Pilot-Analyse: Reiter Hausverlauf (WEG-Unterlagen chronologisch) · v3430 Haus je Jahr -->
-<script src="js/pilot-analyse-v4.js?v=v5670a"></script><script src="js/objekt-cockpit.js?v=v5880"></script><!-- v4460 · Objekt-Cockpit vorne bei gewonnenen Objekten --><!-- v3099 · Pilot-Analyse Fassung 4 (v3259: eine Kopfzeile + Reiterleiste; Kopfzeile, Einfach/Detail, Uebersicht, Risiken & Szenarien, Wertverlauf) -->
+<script src="js/hausverlauf.js?v=v5280p1"></script><script src="js/besichtigung.js?v=v6420"></script><!-- v5020 · Besichtigungs-Checkliste (Pilot-Analyse, Kaufpreis & Offerte) --><!-- v3323 · Pilot-Analyse: Reiter Hausverlauf (WEG-Unterlagen chronologisch) · v3430 Haus je Jahr -->
+<script src="js/pilot-analyse-v4.js?v=marktvergleich-1"></script><script src="js/objekt-cockpit.js?v=v5880"></script><!-- v4460 · Objekt-Cockpit vorne bei gewonnenen Objekten --><!-- v3099 · Pilot-Analyse Fassung 4 (v3259: eine Kopfzeile + Reiterleiste; Kopfzeile, Einfach/Detail, Uebersicht, Risiken & Szenarien, Wertverlauf) -->
 <script src="js/config.js?v=belw2027"></script>
 <script src="js/check-weiter-einloesen.js?v=dc-weiter-1"></script><!-- dc-weiter-1 · Code aus der Karte (#weiter=) vor allem anderen einlösen -->
 <script src="js/dealcheck-uebernahme.js?v=dc-weiter-1b"></script><!-- v3313 · Deal-Check der Startseite: Fragment vor auth.js/register-easter-egg.js annehmen -->
@@ -4179,10 +4183,10 @@ label.dp-required.qc-required::after {
 <script src="js/lage-profil.js?v=v2159"></script><!-- v1956 · A-/B-/C-Lage und die Zielrenditen -->
 <script src="js/score-tiers.js?v=v3254"></script><script src="js/dp-kachel.js?v=v4710"></script>
 <script src="js/dealscore.js?v=v3289"></script>
-<script src="js/qc-heuristik.js?v=mw-spanne-1"></script>
+<script src="js/qc-heuristik.js?v=marktvergleich-1a"></script>
 <link rel="stylesheet" href="css/datenraum.css?v=W34">
 <script src="js/datenraum.js?v=v4810m"></script>
-<script src="js/tooltip-content.js?v=v5320e3"></script>
+<script src="js/tooltip-content.js?v=v6420"></script>
   <script src="js/tooltip-engine.js?v=pilotprod-2"></script><script src="js/feld-tipps.js?v=v5000m"></script><!-- v5000 · lange Feldtexte ins ⓘ -->
   <script src="js/immometrica-import.js?v=v5160v1"></script>
   <script src="js/immometrica-qc.js?v=v4810m"></script>
@@ -4192,7 +4196,7 @@ label.dp-required.qc-required::after {
   <script src="js/mandanten.js?v=v4810"></script>
   <script src="js/ueberfuehrung-wizard.js?v=v4810"></script>
   <script src="js/apikeys.js?v=v4810"></script>
-  <script src="js/mcp-apps.js?v=v6400"></script><!-- v6400 DealPilot-Logo im Fenster, Datenschutz kurz je Anbieter (Claude/Anthropic, ChatGPT/OpenAI, beide) · start-ki-1 Wahl Claude oder ChatGPT · v6270 Skill DealPilot und ViVi zum Herunterladen · v6250 ChatGPT-Fenster aus dem Start · chatgpt-1 Abschnitt Mit ChatGPT verbinden · start-verbinden-1 Anleitung-Fenster · v6010 Hub-Assistent-Schalter · v5860 · DealPilot für Claude: Einstellungen › Konto › Mit Claude verbunden (Vorschau 'mcp') -->
+  <script src="js/mcp-apps.js?v=v6420"></script><!-- v6400 DealPilot-Logo im Fenster, Datenschutz kurz je Anbieter (Claude/Anthropic, ChatGPT/OpenAI, beide) · start-ki-1 Wahl Claude oder ChatGPT · v6270 Skill DealPilot und ViVi zum Herunterladen · v6250 ChatGPT-Fenster aus dem Start · chatgpt-1 Abschnitt Mit ChatGPT verbinden · start-verbinden-1 Anleitung-Fenster · v6010 Hub-Assistent-Schalter · v5860 · DealPilot für Claude: Einstellungen › Konto › Mit Claude verbunden (Vorschau 'mcp') -->
   <!-- pilot-eins-1 · das Fenster „Mit Claude verbinden“ nutzt den EINEN Piloten (pilot-eins.js), claude-pilot.js ist seit pilotprod-2 entfernt -->
   <script src="js/telegram-panel.js?v=v4810"></script>
   <script src="js/unterlagen-modal.js?v=v4810"></script>
@@ -4226,7 +4230,7 @@ label.dp-required.qc-required::after {
 <script src="js/ui.js?v=v6100"></script>
 <script src="js/ki-text.js?v=v4230"></script><!-- v4230 · KI-Text ohne Markdown (Co-Pilot, Portfolio-Pilot) -->
 <script src="js/sidebar-collapse.js?v=20260611174630"></script>
-<script src="js/storage.js?v=v6311gm1"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
+<script src="js/storage.js?v=v6420"></script><script src="js/karten-loeschen.js?v=v5380p2"></script><!-- v5200k1 · Löschen mit Rückfrage an der Karte --><script src="js/leerzustand.js?v=v5050"></script><!-- v5020 · Leerzustände ohne Objekt / ohne Bestand -->
 <script src="js/nachrechnen.js?v=v3031"></script><!-- v3031: Kennzahlen/Scores gespeicherter Objekte neu rechnen (nur auf Aufruf) -->
 <!-- v845-newsearch-removed: sb-search.js entfernt (Kollision mit sidebar-search.js) -->
 <script src="js/inventar-sync.js?v=v3006c"></script><!-- V291-inv-sync-applied -->
@@ -4261,7 +4265,7 @@ label.dp-required.qc-required::after {
 <script src="js/ki-miete.js?v=v5650c"></script>
 <script src="js/star-rating.js?v=v4810"></script>
 <script src="js/pdf-import.js?v=v4810"></script>
-<script src="js/adress-pruefung.js?v=v4930"></script><!-- v4930 · Adressprüfung eingelesener Unterlagen (fremde Anschrift wird abgelehnt) --><script src="js/dokument-import.js?v=v5920a"></script>
+<script src="js/adress-pruefung.js?v=v4930"></script><!-- v4930 · Adressprüfung eingelesener Unterlagen (fremde Anschrift wird abgelehnt) --><script src="js/dokument-import.js?v=v6420"></script>
 <script src="js/unterlagen.js?v=v5760"></script>
 <script src="js/sonderumlage.js?v=v5260f3"></script><script src="js/hausgeld-positionen.js?v=v3860"></script><!-- v3860 · Zusammensetzung des Hausgelds -->
 <script src="js/sanierung-plan.js?v=v5240f1"></script><!-- v3214 · N137 · W-15: weitere Sanierungen in spaeteren Jahren -->
@@ -4274,7 +4278,7 @@ label.dp-required.qc-required::after {
 <script src="js/immokalk-import.js?v=v5170w1"></script>
 <script src="js/import-export-modal.js?v=v4810m"></script>
 <script src="js/quick-check.js?v=v6100"></script>
-<script src="js/qc-bridge.js?v=mw-spanne-1"></script>
+<script src="js/qc-bridge.js?v=marktvergleich-1a"></script>
 <script src="js/bodenrichtwert.js?v=v5890"></script>
 <script src="js/brw-karte.js?v=v3241"></script><!-- v3237 · Bodenrichtwert-Karte -->
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
@@ -4382,7 +4386,7 @@ label.dp-required.qc-required::after {
 <script src="js/bwk-profil.js?v=dealcheck-pauschale-1"></script>
 <script src="js/dashboard.js?v=cockpit-tempo-1"></script>
 <!-- v5180e1 · Eigennutzer-Modus am Objekt (Vorschau eigennutzer, Marcel 29.11.2026, zweiter Anlauf): Kern, Haus-Bericht, Leiste -->
-<script src="js/eigennutzer-kern.js?v=v5640"></script><script src="js/haus-check-pdf.js?v=landing-checks-ux-3"></script><script src="js/haus-check-ablauf.js?v=v5540d10"></script><script src="js/eigennutzer-app.js?v=qc-fix-1"></script>
+<script src="js/eigennutzer-kern.js?v=v6420"></script><script src="js/haus-check-pdf.js?v=landing-checks-ux-3"></script><script src="js/haus-check-ablauf.js?v=v5540d10"></script><script src="js/eigennutzer-app.js?v=v6420"></script>
 <script src="js/grafiken-neu.js?v=v4520"></script><!-- v4140 · neue Grafiken Pilot-Analyse und Portfolio-Cockpit (Vorschau-Funktion grafiken_neu), v4160 Verlauf Jahresabgleich -->
 <script src="js/grafiken-premium.js?v=v5270f4"></script><!-- v4160 · Pilot-Analyse im Premium-Stil: Einordnung, Fingerabdruck, Heatmap, Mieteuro, Fahrplan, Wertverlauf, Monte-Carlo, Hebel, Ausstieg (Vorschau grafiken_neu), API window.DpGrafiken -->
 <script src="js/pf-kit.js?v=v5000a"></script><script src="js/pf-bausteine.js?v=v5000a"></script><script src="js/pf-katalog.js?v=v4730a"></script><script src="js/pf-modell.js?v=v4770"></script><!-- v4730 · Portfolio-Module aus den Demos (Runde d): Motor, Bausteine, Katalog, Datenmodell --><script src="js/portfolio-objektmatrix.js?v=v5000a"></script><!-- v4690 · Objektmatrix (Demo 07): Objektkarten zum Umdrehen --><script src="js/pf-werkstatt.js?v=cockpit-tempo-2d"></script><!-- v4870 · Arbeitsbereich „Ansicht anpassen“ (nur Staging bis zur Freigabe) --><script src="js/grafiken-portfolio.js?v=cockpit-tempo-2c"></script><!-- v4480 · Pilot-Farben, Cashflow vor/nach Steuer je Objekt, Cashflow-Verlauf, Stichpunkte in Einfach · v4180 · Portfolio auf einen Blick: Kennzahlen und Gesamtbewertung oben vereint, je Objekt Miete, Cashflow n. St., Steuer; Zinsbindung mit Mehrbelastung (Vorschau grafiken_neu) -->
@@ -4833,7 +4837,7 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
-<script src="js/pilot-wissen.js?v=release-1207"></script><script src="js/pilot-eins.js?v=v6260"></script><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
+<script src="js/pilot-wissen.js?v=v6420"></script><script src="js/pilot-eins.js?v=v6260"></script><!-- v6260 Chip Einstiegsvideos · pilot-eins-1 · der EINE Pilot: Hilfe, Felder, Claude, Support und Feedback (Wissen aus tools/pilot-wissen.mjs) -->
 <script src="js/pilot-blase.js?v=pilot-aus-1a"></script><!-- pilot-aus-1 Ausblenden im Kopf · v3218 · W-4 · EINE Pilot-Blase unten rechts: Co-Pilot-Chat in jeder Ansicht, F1 bleibt Feld-Hilfe -->
 <script src="js/erinnerung-mieterhoehung.js?v=v4810"></script><!-- v3218 · W-12b · Einstellung Erinnerung vor Mieterhoehung -->
 <script src="js/copilot.js?v=v5270f4"></script>

@@ -97,7 +97,7 @@ export const EINGABEN = {
   denkmalschutz: 'Baudenkmal, ja/nein (54)',
   /* v2680 · Merkmale, die Umrechnungsdokumente weiterer Ausschüsse führen, DealPilot aber
      (noch) nicht als Eingabe hat. Ohne Angabe meldet der Kern merkmal_fehlt — es wird nichts geraten. */
-  energieklasse: 'Energieeffizienzklasse nach GEG (A+, A, B … H)',
+  energieklasse: 'Energieeffizienzklasse nach § 86 GModG (A+, A, B … H)',
   energiekennwert: 'Endenergiebedarf bzw. -verbrauch in kWh/(m²·a), Zahl',
   rohertrag_qm: 'Nettokaltmiete in €/m² Wohnfläche und Monat, Zahl',
   balkon_art: "Art des Freisitzes: 'balkon' | 'loggia' | 'terrasse' | 'dachterrasse' | 'keiner'",

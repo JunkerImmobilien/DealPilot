@@ -1,0 +1,157 @@
+{
+ "ags": "03461007",
+ "gemeinde": "Nordenham",
+ "art": "einfach",
+ "stand": "2024-07-24",
+ "erhebungsstichtag": null,
+ "gueltig_ab": null,
+ "gueltig_bis": null,
+ "quelle": {
+  "url": "https://wesermarsch.de/wp-content/uploads/2024/07/Einfacher-Mietspiegel-2024.pdf",
+  "dokument": "Einfacher Mietspiegel 2024 für die Netto-Kaltmiete des nicht preisgebundenen Wohnraumes im Bereich des Landkreises Wesermarsch, Stand 24. Juli 2024, Herausgeber Landkreis Wesermarsch, Fachdienst Soziales; Berechnung Analyse & Konzepte immo.consult GmbH",
+  "seite": "S. 1 (Titel, Herausgeber), S. 2 (Datenerhebung 12/2021–02/2022, 5.522 Mietdaten, Indexfortschreibung zum 01.12.2023), S. 3 (Geltungsbereich, Ausschlüsse), S. 4–5 (Ausstattung, Lage), S. 6 (Tabellenerläuterung), S. 7 (Tabelle, Zeile „Stadt Nordenham“), S. 8–9 (Anlage 1 Orientierungsmerkmale)",
+  "lizenz": "kein Rechtevorbehalt im Dokument (kein Nachdruck- oder Speicherverbot, kein Urheberrechtsvermerk), alle 9 Seiten geprüft am 2026-12-07",
+  "abgerufen": "2026-12-07"
+ },
+ "einheit": "eur_qm_nettokalt",
+ "form": "tabelle",
+ "rundung": 2,
+ "hinweis": "Kreisweiter einfacher Mietspiegel des Landkreises Wesermarsch (Herausgeber der Landkreis selbst, Fachdienst Soziales, nicht die Gemeinde und keine Verbände; Erhebung des Kreises bei Vermietern 12/2021–02/2022, Indexfortschreibung zum 01.12.2023). Tabelle nur Kommune × 6 Größenklassen (Mittelwert, 2/3-Spanne), keine Baualtersklassen, kein Lagezuschlag innerhalb der Kommune. Gilt für frei finanzierte Mietwohnungen mit Bad und Sammelheizung (S. 3, S. 4); Balkon/Loggia/Terrasse, Isolierverglasung und Keller sind üblicher Standard (S. 4). Spalte „Gesamt“ (5,39, 5,01–5,77) nicht übernommen. Leere Felder: Dokument empfiehlt Nachbarfelder (S. 6), DealPilot nimmt das nicht. Das Dokument sagt nichts zu Häusern („frei finanzierte Mietwohnungen“), deshalb kein Feld haus. Bei Ernte (07.12.2026) keine neuere Fassung gefunden; Anpassung nach zwei Jahren (§ 558c Abs. 3 BGB) seit Mitte 2026 fällig. Kein Anwendungsbeispiel im Dokument, Prüfbeispiele sind Tabellenzellen (Textschicht = Druckbild S. 7).",
+ "tabelle": {
+  "geltung": {
+   "wfl_von": 25
+  },
+  "achsen": {
+   "wfl": [
+    {
+     "von": 25,
+     "bis": 50,
+     "label": "25-50 m²"
+    },
+    {
+     "von": 50.01,
+     "bis": 60,
+     "label": "50,01-60 m²"
+    },
+    {
+     "von": 60.01,
+     "bis": 75,
+     "label": "60,01-75 m²"
+    },
+    {
+     "von": 75.01,
+     "bis": 85,
+     "label": "75,01-85 m²"
+    },
+    {
+     "von": 85.01,
+     "bis": 95,
+     "label": "85,01-95 m²"
+    },
+    {
+     "von": 95.01,
+     "bis": null,
+     "label": "über 95 m²"
+    }
+   ]
+  },
+  "zellen": [
+   {
+    "wfl": 0,
+    "unten": 5.17,
+    "mittel": 5.49,
+    "oben": 5.89,
+    "seite": "7"
+   },
+   {
+    "wfl": 1,
+    "unten": 5.02,
+    "mittel": 5.38,
+    "oben": 5.61,
+    "seite": "7"
+   },
+   {
+    "wfl": 2,
+    "unten": 5.16,
+    "mittel": 5.39,
+    "oben": 5.66,
+    "seite": "7"
+   },
+   {
+    "wfl": 3,
+    "unten": 4.82,
+    "mittel": 5.28,
+    "oben": 5.59,
+    "seite": "7"
+   },
+   {
+    "wfl": 4,
+    "unten": 4.83,
+    "mittel": 5.28,
+    "oben": 6.06,
+    "seite": "7"
+   },
+   {
+    "wfl": 5,
+    "unten": 4.2,
+    "mittel": 5.1,
+    "oben": 6.12,
+    "seite": "7"
+   }
+  ]
+ },
+ "pruefbeispiele": [
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 70
+   },
+   "erwartet": {
+    "unten": 5.16,
+    "mittel": 5.39,
+    "oben": 5.66
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "beleg": "Stadt Nordenham, 60,01-75 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 2000,
+    "wfl": 40
+   },
+   "erwartet": {
+    "unten": 5.17,
+    "mittel": 5.49,
+    "oben": 5.89
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "beleg": "Stadt Nordenham, 25-50 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1960,
+    "wfl": 120
+   },
+   "erwartet": {
+    "unten": 4.2,
+    "mittel": 5.1,
+    "oben": 6.12
+   },
+   "seite": "7",
+   "art": "tabellenzelle",
+   "beleg": "Stadt Nordenham, über 95 m²"
+  },
+  {
+   "eingabe": {
+    "baujahr": 1975,
+    "wfl": 20
+   },
+   "erwartet": null,
+   "seite": "7",
+   "art": "tabellenzelle",
+   "beleg": "unter 25 m² keine Größenklasse"
+  }
+ ]
+}

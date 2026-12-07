@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealPilot Objektfragen</title>
+<!-- v6410 · MCP-App-Ansicht (io.modelcontextprotocol/ui, 2026-01-26) für services/mcp/objektfragen.js:
+       objekt_verkauf         Verkauf und Exit: vom Verkaufspreis zum Erlös nach Steuer, Zehnjahresfrist als Zeitleiste, Hinweise zum Darlehen
+       objekt_termine         Termine und Fristen als Zeitleiste, Filter nach Bereich, je Objekt oder für den ganzen Bestand
+       objekt_versicherungen  was in DealPilot zu Versicherungen steht, was bei dieser Objektart üblich ist
+       objekt_energie         Energieklasse auf der Skala, Heizung, Energieausweis, Pflichten mit Paragraf
+     Kopf, Logo, Runway und die Brücke für Knöpfe (window.DPB) kommen aus services/mcp/ansichtStil.js. Keine eigene Rechnung, keine
+     externen Skripte, Schriften oder Bilder. Texte nie als HTML (esc). -->
+<style>
+:root{--obs:#050505;--gold:#C9A84C;--gold-hi:#E8CC7A;--gold-lo:#b8932f;--gruen:#3FA56C;--rot:#B8625C;--creme:#FDFCFA;--karte:#FBF6E9;
+  --bg:var(--creme);--fl:#fff;--fl2:var(--karte);--tx:#1d1b18;--tx2:#6b6457;--rand:#e9e1cc;--schatten:0 1px 2px rgba(5,5,5,.06),0 4px 14px rgba(5,5,5,.05)}
+:root[data-theme="dark"]{--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0b0a;--fl:#141311;--fl2:#1b1916;--tx:#f3efe4;--tx2:#a59d8b;--rand:#2c2924;--schatten:none}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.w{padding:16px;width:100%;overflow-x:hidden}
+h1,h2,h3{font-family:"Space Grotesk",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:15.5px;margin:0 0 8px}
+.lab{font:600 10.5px/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.sub{color:var(--tx2);font-size:13px;margin-top:3px}
+.kopfz{margin-bottom:12px}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.panel{background:var(--fl);border:1px solid var(--rand);border-radius:14px;padding:14px;min-width:0;box-shadow:var(--schatten)}
+.panel.gold{border-top:3px solid var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.kpi{background:var(--fl);border:1px solid var(--rand);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden;min-width:0}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.kpi .v{font:700 18px "Space Grotesk",Inter,sans-serif;margin-top:3px;overflow-wrap:anywhere}
+.kpi .v.pos{color:var(--gruen)}.kpi .v.neg{color:var(--rot)}.kpi .v.fehlt{color:var(--tx2);font-size:13px;font-weight:600}
+.kpi .d{font-size:11.5px;color:var(--tx2);overflow-wrap:anywhere}
+.fall{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:13px}
+.fall .n{color:var(--tx2);overflow-wrap:anywhere}
+.fall .n b{color:var(--tx);font-weight:600}
+.fall .bahn{height:16px;border-radius:5px;background:var(--fl2);position:relative;overflow:hidden}
+.fall .bahn i{position:absolute;top:0;bottom:0;border-radius:5px}
+.fall .w{padding:0;font:600 12px "JetBrains Mono",monospace;white-space:nowrap;text-align:right}
+.fall .summe{font-weight:700}
+.zeitleiste{position:relative;height:12px;border-radius:6px;background:var(--fl2);margin:10px 0 6px;overflow:hidden}
+.zeitleiste i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo))}
+.zeitleiste.frei i{background:var(--gruen)}
+.zl{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--tx2);flex-wrap:wrap}
+.liste{margin:0;padding:0;list-style:none}
+.liste li{padding:8px 0;border-bottom:1px solid var(--rand);font-size:13px;overflow-wrap:anywhere}
+.liste li:last-child{border-bottom:0}
+.termin{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid var(--rand);border-radius:12px;background:var(--fl);margin-bottom:8px;box-shadow:var(--schatten);border-left:3px solid var(--rand)}
+.termin.jetzt,.termin.bald{border-left-color:var(--gold)}
+.termin.erledigt{opacity:.7;border-left-color:var(--gruen)}
+.termin.vorbei{opacity:.6}
+.termin .dat{font:700 13.5px "Space Grotesk",Inter,sans-serif}
+.termin .tg{font-size:11px;color:var(--tx2)}
+.termin .was{font-size:13px;overflow-wrap:anywhere}
+.termin .q{font-size:11px;color:var(--tx2);margin-top:3px}
+.chip{display:inline-block;font:600 10px/1.4 "JetBrains Mono",monospace;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:1px 8px;border:1px solid var(--rand);color:var(--tx2);white-space:nowrap;margin:0 6px 3px 0}
+.chip.gold{border-color:var(--gold);color:var(--gold-lo)}
+:root[data-theme="dark"] .chip.gold{color:var(--gold-hi)}
+.chip.gruen{border-color:var(--gruen);color:var(--gruen)}.chip.rot{border-color:var(--rot);color:var(--rot)}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+button{font:600 12px Inter,sans-serif;border:1px solid var(--rand);background:var(--fl);color:var(--tx);border-radius:8px;padding:6px 10px;cursor:pointer}
+button.an{border-color:var(--gold);background:var(--fl2)}
+button.p{background:linear-gradient(110deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));color:#050505;border-color:transparent}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fehlt{border:1px dashed var(--gold);border-radius:12px;padding:12px;background:var(--fl2);margin-top:12px}
+.fehlt .z{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13px}
+.fehlt .z:last-child{border-bottom:0}
+.fehlt .z span{min-width:0;overflow-wrap:anywhere}
+.fehlt .z small{display:block;color:var(--tx2);font-size:11.5px}
+.hinweis{font-size:12px;color:var(--tx2);margin-top:12px}
+.recht{font-size:12px;color:var(--tx2);margin-top:14px;padding-top:10px;border-top:1px solid var(--rand)}
+.skala{display:flex;gap:3px;margin:8px 0 4px}
+.skala span{flex:1;text-align:center;font:700 11px/22px "Space Grotesk",sans-serif;color:#fff;border-radius:4px;opacity:.38}
+.skala span.an{opacity:1;transform:scaleY(1.25);box-shadow:0 0 0 2px var(--tx)}
+.pfl{border:1px solid var(--rand);border-radius:12px;padding:12px;background:var(--fl);margin-bottom:10px;box-shadow:var(--schatten)}
+.pfl .k{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.pfl h3{font-size:14px}
+.pfl p{margin:6px 0 0;font-size:13px}
+.pfl .st{font-size:12px;color:var(--tx2);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--rand);vertical-align:top}
+th{font:600 10.5px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+td.z{text-align:right;white-space:nowrap}
+.meldung{padding:12px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fl2)}
+.leer{font-size:13px;color:var(--tx2);padding:14px;border:1px dashed var(--rand);border-radius:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="w" id="app"><div class="marke"><i></i>DealPilot · Objekt</div><div class="leer">Wird geladen.</div></div>
+<script>
+(function () {
+  'use strict';
+  var host = { id: 0, offen: {}, bereit: false };
+  var stand = { e: null, filter: '' };
+  var app = document.getElementById('app');
+  var FEHLT = 'fehlt, in DealPilot eintragen';
+  var KLASSEN = ['A+', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var KFARBE = ['#2e8b57', '#3FA56C', '#6db04f', '#a8c23f', '#d8c43a', '#e3a33a', '#d9803a', '#c9603f', '#B8625C'];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function zahl(v) { if (v == null || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+  function eur(x) { x = zahl(x); return x == null ? FEHLT : Math.round(x).toLocaleString('de-DE') + ' €'; }
+  function marke(bereich) { return '<div class="marke"><i></i>DealPilot · ' + esc(bereich) + '</div>'; }
+  function kopf(e, ober) {
+    return '<div class="kopfz"><div class="lab">' + esc(ober + (e.objektnummer ? ' · Nr. ' + e.objektnummer : '')) + '</div><h1>' + esc(e.adresse || 'Objekt') + '</h1>'
+      + '<div class="sub">' + esc([e.objektart, e.baujahr ? 'Baujahr ' + e.baujahr : null, e.status === 'bestand' ? 'im Bestand' : (e.status === 'ankauf' ? 'im Ankauf' : null)].filter(Boolean).join(' · ')) + '</div></div>';
+  }
+  function kpi(lab, v, d, kl) { return '<div class="kpi"><div class="lab">' + esc(lab) + '</div><div class="v ' + (kl || '') + '">' + esc(v) + '</div>' + (d ? '<div class="d">' + esc(d) + '</div>' : '') + '</div>'; }
+  function knopf(k, i) { return '<button type="button" class="' + (i === 0 ? 'p' : '') + '" data-k="' + i + '">' + esc(k.titel) + '</button>'; }
+  function fehltBlock(e) {
+    if (!e.fehlt || !e.fehlt.length) return '';
+    return '<div class="fehlt"><div class="lab">Fehlt, in DealPilot eintragen</div>' + e.fehlt.map(function (f, i) {
+      return '<div class="z"><span>' + (e.portfolio && f.objekt ? '<b>' + esc(f.objekt) + ':</b> ' : '') + esc(f.was) + '<small>' + esc(f.wo || '') + '</small></span>'
+        + '<span style="display:flex;gap:6px;flex-wrap:wrap">' + (f.werkzeug ? '<button type="button" class="p" data-f="' + i + '">Hochladen</button>' : '')
+        + (f.link ? '<button type="button" data-link="' + esc(f.link) + '">In DealPilot öffnen</button>' : '') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function fuss(e) {
+    return (e.knoepfe && e.knoepfe.length ? '<div class="knoepfe">' + e.knoepfe.map(knopf).join('') + (e.link ? '<button type="button" data-link="' + esc(e.link) + '">In DealPilot öffnen</button>' : '') + '</div>' : '')
+      + '<div class="recht">' + esc(e.hinweis_text || '') + '</div>';
+  }
+
+  /* ── Verkauf und Exit ── */
+  function verkauf(e) {
+    var h = marke('Verkauf und Exit') + kopf(e, 'Verkauf am ' + (e.verkaufsdatum_text || ''));
+    var w = e.wert ? zahl(e.wert.betrag) : null, rs = e.restschuld ? zahl(e.restschuld.betrag) : null, st = e.steuer ? zahl(e.steuer.betrag) : null;
+    h += '<div class="kpis">' + kpi('Verkaufspreis', w == null ? FEHLT : eur(w), e.wert ? e.wert.herkunft + (e.wert.stand ? ', Stichtag ' + e.wert.stand : '') : 'kein Wert gespeichert', w == null ? 'fehlt' : '')
+      + kpi('Restschuld', rs == null ? (e.erloes_vor_steuer != null ? 'kein Darlehen' : FEHLT) : eur(rs), e.restschuld ? 'Stand ' + (e.restschuld.stand || 'heute') : '', rs == null && e.erloes_vor_steuer == null ? 'fehlt' : '')
+      + kpi('Steuer auf den Gewinn', st == null ? (e.halter === 'gesellschaft' ? 'Reiter Steuer' : FEHLT) : eur(st), e.steuer ? e.steuer.methode : '', st == null ? 'fehlt' : '')
+      + kpi('Erlös nach Steuer', e.erloes_nach_steuer == null ? FEHLT : eur(e.erloes_nach_steuer), 'ohne Verkaufskosten', e.erloes_nach_steuer == null ? 'fehlt' : (e.erloes_nach_steuer >= 0 ? 'pos' : 'neg')) + '</div>';
+    /* Weg vom Preis zum Erlös */
+    if (w != null) {
+      var max = Math.max(w, 1), zeilen = [['Verkaufspreis', w, 'var(--gold)', false], ['minus Restschuld', rs, '#8f877a', true], ['minus Steuer', st, 'var(--rot)', true],
+        ['Erlös nach Steuer', e.erloes_nach_steuer != null ? e.erloes_nach_steuer : e.erloes_vor_steuer, 'var(--gruen)', false]];
+      h += '<div class="panel" style="margin-top:12px"><h2>Vom Preis zum Erlös</h2><div class="fall">' + zeilen.map(function (z, i) {
+        var v = zahl(z[1]), br = v == null ? 0 : Math.max(0, Math.min(100, Math.abs(v) / max * 100));
+        return '<div class="n">' + (i === 3 ? '<b>' + esc(z[0]) + '</b>' : esc(z[0])) + '</div><div class="bahn"><i style="left:0;width:' + br.toFixed(1) + '%;background:' + z[2] + '"></i></div>'
+          + '<div class="w ' + (i === 3 ? 'summe' : '') + '">' + (v == null ? (i === 2 && e.halter === 'gesellschaft' ? 'offen' : 'fehlt') : (z[3] && v ? '- ' : '') + eur(v)) + '</div>';
+      }).join('') + '</div>' + (e.restschuld && e.restschuld.hinweis ? '<div class="hinweis">' + esc(e.restschuld.hinweis) + '</div>' : '') + '</div>';
+    }
+    /* Zehnjahresfrist */
+    var sf = e.spekulationsfrist || {};
+    h += '<div class="raster"><div class="panel gold"><h2>Zehnjahresfrist (§ 23 EStG)</h2>';
+    if (sf.frist_ende && e.kaufdatum) {
+      var a = Date.parse(e.kaufdatum.split('.').reverse().join('-')), b = Date.parse(sf.frist_ende.split('.').reverse().join('-')), v = Date.parse(e.verkaufsdatum);
+      var p = isFinite(a) && isFinite(b) && b > a ? Math.max(0, Math.min(100, (v - a) / (b - a) * 100)) : 0;
+      h += '<div class="zeitleiste ' + (sf.art === 'frei' ? 'frei' : '') + '"><i style="width:' + p.toFixed(1) + '%"></i></div><div class="zl"><span>Kauf ' + esc(e.kaufdatum) + '</span><span>steuerfrei ab ' + esc(sf.steuerfrei_ab) + '</span></div>';
+    }
+    h += '<p style="margin:8px 0 0;font-size:13px">' + esc(sf.text || '') + '</p>'
+      + (e.gewinn_23 ? '<table style="margin-top:8px"><tr><td>Anschaffungskosten mit Nebenkosten</td><td class="z">' + esc(e.anschaffungskosten ? eur(e.anschaffungskosten.summe) : FEHLT) + '</td></tr>'
+        + '<tr><td>AfA bisher<br><small style="color:var(--tx2)">' + esc(e.afa_bisher ? e.afa_bisher.herkunft : '') + '</small></td><td class="z">- ' + esc(e.afa_bisher ? eur(e.afa_bisher.betrag) : FEHLT) + '</td></tr>'
+        + '<tr><td><b>Gewinn nach § 23</b></td><td class="z"><b>' + esc(eur(e.gewinn_23.gewinn)) + '</b></td></tr></table>' : '') + '</div>';
+    h += '<div class="panel"><h2>Darlehen beim Verkauf</h2>' + (e.finanzierung_hinweise && e.finanzierung_hinweise.length
+      ? '<ul class="liste">' + e.finanzierung_hinweise.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '<div class="sub">Kein Darlehen hinterlegt.</div>')
+      + (e.zinsbindung_ende ? '<div class="hinweis">Zinsbindung bis ' + esc(e.zinsbindung_ende) + (e.restschuld_bindungsende != null ? ', Restschuld dann ' + esc(eur(e.restschuld_bindungsende)) : '') + '.</div>' : '')
+      + '<div class="hinweis">Nicht enthalten: ' + esc((e.nicht_enthalten || []).join(', ')) + '.</div></div></div>';
+    return h + fehltBlock(e) + fuss(e);
+  }
+
+  /* ── Termine und Fristen ── */
+  var LAGE = { jetzt: ['jetzt möglich', 'gold'], bald: ['bald', 'gold'], spaeter: ['', ''], erledigt: ['erledigt', 'gruen'], vorbei: ['vorbei', ''], offen: ['offen', ''] };
+  function termine(e) {
+    var h = marke('Termine und Fristen') + (e.portfolio ? '<div class="kopfz"><div class="lab">Bestand · ' + esc(e.anzahl_objekte) + ' Objekte · Stand ' + esc(e.stand) + '</div><h1>Termine und Fristen</h1></div>' : kopf(e, 'Termine und Fristen'));
+    var arten = []; (e.termine || []).forEach(function (t) { if (arten.indexOf(t.art) < 0) arten.push(t.art); });
+    h += '<div class="kpis">' + kpi('Termine', String(e.anzahl || 0), 'aus DealPilot und Gesetz') + kpi('Jetzt oder bald', String(e.bald || 0), 'in den nächsten zwei Monaten', e.bald ? '' : 'pos')
+      + kpi('Erinnerung Mieterhöhung', e.erinnerung && e.erinnerung.mieterhoehung ? 'an' : 'aus', e.erinnerung && e.erinnerung.mieterhoehung ? 'Mail rund zwei Monate vorher' : 'in den Einstellungen einschalten') + '</div>';
+    h += '<div class="filter"><button type="button" data-filter="" class="' + (stand.filter ? '' : 'an') + '">Alle</button>' + arten.map(function (a) { return '<button type="button" data-filter="' + esc(a) + '" class="' + (stand.filter === a ? 'an' : '') + '">' + esc(a) + '</button>'; }).join('') + '</div>';
+    var l = (e.termine || []).filter(function (t) { return !stand.filter || t.art === stand.filter; });
+    h += l.length ? l.map(function (t) {
+      var lg = LAGE[t.lage] || ['', ''];
+      var tg = t.tage == null ? '' : (t.tage < 0 ? 'vor ' + (-t.tage) + ' Tagen' : (t.tage === 0 ? 'heute' : 'in ' + t.tage.toLocaleString('de-DE') + ' Tagen'));
+      return '<div class="termin ' + esc(t.lage) + '"><div><div class="dat">' + esc(t.datum_text || 'offen') + '</div><div class="tg">' + esc(t.lage === 'erledigt' || t.lage === 'jetzt' ? '' : tg) + '</div></div>'
+        + '<div><span class="chip gold">' + esc(t.art) + '</span>' + (lg[0] ? '<span class="chip ' + lg[1] + '">' + esc(lg[0]) + '</span>' : '') + (e.portfolio ? '<span class="chip">' + esc(t.objektnummer ? 'Nr. ' + t.objektnummer : t.objekt) + '</span>' : '')
+        + '<div class="was">' + (e.portfolio ? '<b>' + esc(t.objekt) + ':</b> ' : '') + esc(t.was) + '</div>' + (t.quelle ? '<div class="q">' + esc(t.quelle) + '</div>' : '')
+        + (t.link ? '<div style="margin-top:6px"><button type="button" data-link="' + esc(t.link) + '">In DealPilot öffnen</button></div>' : '') + '</div></div>';
+    }).join('') : '<div class="leer">Keine Termine in diesem Bereich.</div>';
+    h += '<div class="hinweis">' + esc(e.erinnerung ? e.erinnerung.text : '') + '</div>';
+    return h + fehltBlock(e) + fuss(e);
+  }
+
+  /* ── Versicherungen ── */
+  function versicherung(e) {
+    var h = marke('Versicherungen') + kopf(e, 'Versicherungen');
+    var bj = (e.belege || [])[0];
+    h += '<div class="kpis">' + kpi('In DealPilot erfasst', e.erfasst ? 'ja' : 'nein', e.erfasst ? 'Belege, Unterlagen oder Ablage' : 'noch nichts eingelesen', e.erfasst ? 'pos' : 'neg')
+      + kpi('Letzte Beiträge', bj ? eur(bj.summe) : FEHLT, bj ? (bj.jahr || 'ohne Jahr') + ', ' + bj.anzahl + ' Beleg(e), brutto' : '', bj ? '' : 'fehlt')
+      + (e.checkliste || []).map(function (c) { return kpi('Steuer-Checkliste ' + c.jahr, c.stand, c.quelle, c.stand === 'erledigt' ? 'pos' : (c.stand === 'fehlt' ? 'neg' : '')); }).join('') + '</div>';
+    h += '<div class="raster"><div class="panel gold"><h2>Was in DealPilot steht</h2>';
+    if ((e.belege || []).length) h += '<table><tr><th>Jahr</th><th>Belege</th><th class="z">Summe</th></tr>' + e.belege.map(function (b) { return '<tr><td>' + esc(b.jahr || 'ohne Jahr') + '</td><td>' + esc(b.anzahl) + '</td><td class="z">' + esc(eur(b.summe)) + '</td></tr>'; }).join('') + '</table>';
+    if ((e.unterlagen || []).length) h += '<ul class="liste">' + e.unterlagen.map(function (u) { return '<li>' + esc(u.art) + (u.datum ? ' <span class="chip">' + esc(u.datum) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+    if ((e.ablage || []).length) h += '<ul class="liste">' + e.ablage.map(function (a) { return '<li>' + esc(a.anzahl + ' Datei(en) im Ordner ' + a.ordner + (a.jahr ? ', ' + a.jahr : '')) + '</li>'; }).join('') + '</ul>';
+    if (!e.erfasst) h += '<div class="sub">' + esc(e.nicht_gespeichert || '') + '</div>';
+    h += '</div><div class="panel"><h2>Üblich bei dieser Objektart</h2><ul class="liste">' + (e.ueblich || []).map(function (u) {
+      return '<li><b>' + esc(u.police) + '</b><br><span style="color:var(--tx2)">' + esc(u.wer) + (u.pflicht ? '. ' + u.pflicht : '') + '</span></li>'; }).join('') + '</ul>'
+      + (e.umlage ? '<div class="hinweis">' + esc(e.umlage) + '</div>' : '') + '<div class="hinweis">' + esc(e.steuer || '') + '</div></div></div>';
+    return h + fehltBlock(e) + fuss(e);
+  }
+
+  /* ── Energie ── */
+  function energie(e) {
+    var h = marke('Energie und Pflichten') + kopf(e, 'Energie und Gebäudemodernisierungsgesetz');
+    var hz = e.heizung || {};
+    h += '<div class="kpis">' + kpi('Energieklasse', e.energieklasse || FEHLT, e.energieklasse ? 'am Objekt' : '', e.energieklasse ? '' : 'fehlt')
+      + kpi('Heizung', hz.art || FEHLT, hz.standardstufe ? 'Standardstufe ' + hz.standardstufe : '', hz.art ? '' : 'fehlt')
+      + kpi('Heizung modernisiert', hz.modernisiert || FEHLT, hz.modernisiert ? 'zuletzt' : '', hz.modernisiert ? '' : 'fehlt')
+      + kpi('Wärmeerzeuger', hz.baujahr_waermeerzeuger ? 'Baujahr ' + hz.baujahr_waermeerzeuger : FEHLT, hz.energietraeger || (hz.baujahr_waermeerzeuger ? 'laut Energieausweis' : ''), hz.baujahr_waermeerzeuger ? '' : 'fehlt')
+      /* v6420 · gültig bis aus dem eingelesenen Ausweis */
+      + kpi('Energieausweis', e.energieausweis && e.energieausweis.vorhanden ? 'vorhanden' : FEHLT,
+        e.energieausweis && e.energieausweis.gueltig_bis ? (e.energieausweis.abgelaufen ? 'abgelaufen am ' : 'gültig bis ') + e.energieausweis.gueltig_bis : (e.energieausweis && e.energieausweis.vorhanden ? 'in Unterlagen oder Ablage' : ''),
+        e.energieausweis && e.energieausweis.vorhanden ? (e.energieausweis.abgelaufen ? 'fehlt' : 'pos') : 'fehlt') + '</div>';
+    var i = KLASSEN.indexOf(String(e.energieklasse || '').toUpperCase());
+    h += '<div class="panel" style="margin-top:12px"><h2>Effizienzklasse</h2><div class="skala" role="img" aria-label="Energieklasse ' + esc(e.energieklasse || 'offen') + '">' + KLASSEN.map(function (k, j) {
+      return '<span class="' + (j === i ? 'an' : '') + '" style="background:' + KFARBE[j] + '">' + esc(k) + '</span>'; }).join('') + '</div>'
+      + '<div class="zl"><span>sehr effizient</span><span>' + esc(i >= 0 ? 'hier: ' + e.energieklasse : 'Klasse ' + FEHLT) + '</span><span>wenig effizient</span></div></div>';
+    h += '<h2 style="margin-top:16px">Pflichten als Hinweis</h2>' + (e.pflichten || []).map(function (p) {
+      return '<div class="pfl"><div class="k"><h3>' + esc(p.thema) + '</h3><span class="chip gold">' + esc(p.paragraf) + '</span></div><p>' + esc(p.text) + '</p>'
+        + (p.stand ? '<div class="st">Hier: ' + esc(p.stand) + (p.frist ? ', Frist bis ' + esc(p.frist) : '') + '</div>' : '') + '</div>'; }).join('');
+    h += '<div class="hinweis">' + esc(e.gesetz || '') + '</div>';
+    return h + fehltBlock(e) + fuss(e);
+  }
+
+  function zeigen(e) {
+    if (!e) return;
+    stand.e = e;
+    var h;
+    if (e.ok === false) h = marke('Objekt') + '<div class="meldung">' + esc(e.hinweis || 'Keine Auswertung.') + '</div>';
+    else if (e.art === 'verkauf') h = verkauf(e);
+    else if (e.art === 'termine') h = termine(e);
+    else if (e.art === 'versicherung') h = versicherung(e);
+    else if (e.art === 'energie') h = energie(e);
+    else h = marke('Objekt') + '<div class="meldung">' + esc(e.hinweis || 'Keine Auswertung.') + '</div>';
+    app.innerHTML = h;
+    melden();
+  }
+
+  function bitteAus(k) {
+    if (k.nachricht) return k.nachricht;
+    if (k.werkzeug === 'unterlagen_hochladen') return 'Ich möchte Unterlagen für dieses Objekt hochladen (unterlagen_hochladen' + (k.argumente ? ' mit ' + JSON.stringify(k.argumente) : '') + ').';
+    return 'Bitte ' + (k.titel || '') + (k.werkzeug ? ' (' + k.werkzeug + (k.argumente ? ' mit ' + JSON.stringify(k.argumente) : '') + ')' : '') + '.';
+  }
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !stand.e) return;
+    if (b.hasAttribute('data-filter')) { stand.filter = b.getAttribute('data-filter'); zeigen(stand.e); return; }
+    var l = b.getAttribute('data-link');
+    if (l) { (window.DPB ? window.DPB.link(l) : anfrage('ui/open-link', { url: l })).catch(function () { /* Kopierhilfe zeigt die Brücke */ }); return; }
+    if (b.hasAttribute('data-k')) { var k = (stand.e.knoepfe || [])[+b.getAttribute('data-k')]; if (k) nachricht(bitteAus(k)).catch(function () { /* */ }); return; }
+    if (b.hasAttribute('data-f')) { var f = (stand.e.fehlt || [])[+b.getAttribute('data-f')]; if (f) nachricht(bitteAus(f)).catch(function () { /* */ }); }
+  });
+
+  /* ── Verbindung zum Host (MCP Apps: JSON-RPC 2.0 über postMessage), wie objekte.html ── */
+  function senden(m) { try { window.parent.postMessage(m, '*'); } catch (e) { /* */ } }
+  function anfrage(method, params) {
+    return new Promise(function (ok, nein) {
+      var id = ++host.id; host.offen[id] = { ok: ok, nein: nein };
+      senden({ jsonrpc: '2.0', id: id, method: method, params: params || {} });
+      setTimeout(function () { if (host.offen[id]) { delete host.offen[id]; nein(new Error('Zeitüberschreitung')); } }, 60000);
+    });
+  }
+  function hinweisAn(method, params) { senden({ jsonrpc: '2.0', method: method, params: params || {} }); }
+  function nachricht(text) {
+    if (window.DPB && typeof window.DPB.nachricht === 'function') return window.DPB.nachricht(text);
+    if (window.openai && typeof window.openai.sendFollowUpMessage === 'function' && !host.bereit) return Promise.resolve(window.openai.sendFollowUpMessage({ prompt: text }));
+    return anfrage('ui/message', { role: 'user', content: [{ type: 'text', text: text }] });
+  }
+  function themaSetzen(ctx) { if (ctx && (ctx.theme === 'dark' || ctx.theme === 'light')) document.documentElement.setAttribute('data-theme', ctx.theme); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data; if (!m || m.jsonrpc !== '2.0') return;
+    if (m.id != null && host.offen[m.id] && (m.result !== undefined || m.error)) { var p = host.offen[m.id]; delete host.offen[m.id]; return m.error ? p.nein(m.error) : p.ok(m.result); }
+    if (m.method === 'ui/notifications/tool-result' && m.params) zeigen(m.params.structuredContent);
+    else if (m.method === 'ui/notifications/host-context-changed') themaSetzen(m.params);
+    else if (m.method === 'ui/resource-teardown' && m.id != null) senden({ jsonrpc: '2.0', id: m.id, result: {} });
+  });
+  var letzteH = 0;
+  function melden() { var h = Math.ceil(document.documentElement.scrollHeight); if (h !== letzteH) { letzteH = h; hinweisAn('ui/notifications/size-changed', { width: Math.ceil(document.documentElement.scrollWidth), height: h }); } }
+  if (window.ResizeObserver) new ResizeObserver(melden).observe(document.body);
+  anfrage('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'DealPilot Objektfragen', version: '6420' },
+    appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] } }).then(function (r) {
+    host.bereit = true; themaSetzen(r && r.hostContext); hinweisAn('ui/notifications/initialized', {});
+  }, function () { /* ohne Host: lokale Vorschau */ });
+  if (window.openai && window.openai.toolOutput) zeigen(window.openai.toolOutput);
+  window.__objektfragenZeigen = zeigen;   /* nur für die lokale Vorschau des Prüfers */
+})();
+</script>
+</body>
+</html>

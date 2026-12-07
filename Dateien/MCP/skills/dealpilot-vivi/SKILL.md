@@ -1,6 +1,6 @@
 ---
 name: dealpilot-vivi
-description: Abrechnungen und Jahresarbeit für vermietete Immobilien mit DealPilot und ViVi zusammen. Prüft die Nebenkostenabrechnung (Kosten aus ViVi gegen Flächen, Umlage und Vorauszahlungen aus DealPilot), bereitet die Anlage V vor (Buchungen aus ViVi, AfA und Schuldzinsen aus DealPilot), gleicht Mieteingänge gegen das Soll ab, zeigt Mieterhöhungsspielraum und macht den Jahresabschluss je Objekt. Einsetzen bei Fragen wie „prüf meine Nebenkostenabrechnung 2025“, „bereite die Anlage V vor“, „sind alle Mieten eingegangen?“, „Jahresabschluss für die Lindenallee“. Braucht den Connector DealPilot, der Connector ViVi ist empfohlen.
+description: Abrechnungen und Jahresarbeit für vermietete Immobilien mit DealPilot und ViVi zusammen. Prüft die Nebenkostenabrechnung (Kosten aus ViVi gegen Flächen, Umlage und Vorauszahlungen aus DealPilot), bereitet die Anlage V vor (Buchungen aus ViVi, AfA und Schuldzinsen aus DealPilot), gleicht Mieteingänge gegen das Soll ab, zeigt Mieterhöhungsspielraum und macht den Jahresabschluss je Objekt, dazu Termine und Fristen, Verkauf, Versicherungen und Energie je Objekt. Einsetzen bei Fragen wie „prüf meine Nebenkostenabrechnung 2025“, „bereite die Anlage V vor“, „sind alle Mieten eingegangen?“, „Jahresabschluss für die Lindenallee“, „welche Fristen stehen an?“, „wann läuft der Energieausweis ab?“. Braucht den Connector DealPilot, der Connector ViVi ist empfohlen.
 ---
 
 # DealPilot und ViVi: Abrechnungen und Jahresabschluss
@@ -49,8 +49,23 @@ DealPilot zeigt viele Ergebnisse als Ansicht direkt im Chat. Nimm dafür diese W
 | „Wie steht mein Portfolio?“ | `portfolio_lesen` | Dashboard: Kacheln, Cashflow je Objekt, Darlehen und Zinsbindung, Score-Verteilung |
 | Jahresabschluss eines Objekts | `jahresabschluss` (id, jahr) | Strecke Miete, Wert, Haus und Belege, Steuer, Festschreiben mit dem, was je Schritt fehlt |
 | Belege nachreichen | `unterlagen_hochladen` (id, jahr) | Feld zum Hineinziehen oder Auswählen, die Dateien gehen direkt an DealPilot |
+| „Welche Termine und Fristen stehen an?“ | `objekt_termine` (id, ohne id der ganze Bestand) | Zeitleiste mit Zinsbindung, Mieterhöhung, Zehnjahresfrist, Nebenkostenabrechnung, Steuererklärung, Grundsteuer und Ablauf des Energieausweises |
+| „Was bleibt mir beim Verkauf?“ | `objekt_verkauf` (id, auf Wunsch verkaufspreis, verkaufsdatum) | Verkaufspreis, Restschuld, Steuer nach § 23 EStG, Erlös vor und nach Steuer, Zehnjahresfrist |
+| „Wie ist das Objekt versichert?“ | `objekt_versicherungen` (id) | Belege je Jahr, Unterlagen, Stand der Checkliste, übliche Policen |
+| Energieausweis, Heizung, Pflichten | `objekt_energie` (id) | Energieklasse, Heizung, Wärmeerzeuger, Gültigkeit des Ausweises, Pflichten nach dem Gebäudemodernisierungsgesetz mit Paragraf |
 
 Knöpfe in einer Ansicht schicken eine Bitte in den Chat („Führ mich durch den Schritt Miete 2025 …“). Behandle sie wie eine Nachricht von mir. Festschreiben stößt die Ansicht nur an, gespeichert wird weiter erst nach meinem ausdrücklichen Ja. Hochgeladene Belege liest DealPilot selbst und nimmt Namen und Kontodaten heraus, bevor etwas an dich geht. Danach `einlesen_stand` mit dem Vorgang, Dateinamen siehst du dort nur als „Datei 1 (Art)“.
+
+## Fragen je Objekt
+
+Neben den fünf Abläufen beantwortest du mit vier Werkzeugen von DealPilot jede Frage zu einem Objekt. Sie lesen nur, jedes zeigt eine Ansicht.
+
+- `objekt_termine`: alle Termine und Fristen mit Paragraf. Nimm es im Jahresabschluss für die Frist der Nebenkostenabrechnung (§ 556 Abs. 3 BGB) und die Steuererklärung (§ 149 AO), und wenn ich frage, was ansteht. Ohne id kommt der ganze Bestand.
+- `objekt_verkauf`: was beim Verkauf bleibt. Nennt Verkaufspreis mit Herkunft, Restschuld, Steuer auf den Gewinn und das Ende der Zehnjahresfrist. Einen anderen Preis rechnest du nur, wenn ich ihn nenne. Die Vorfälligkeitsentschädigung wird nie beziffert.
+- `objekt_versicherungen`: was zu Versicherungen in DealPilot steht. Vergleich mit den Versicherungsbelegen aus ViVi, wenn der Connector ViVi verbunden ist. Keine Versicherer nennen, keine Versicherungsberatung.
+- `objekt_energie`: Energieklasse, Heizung, Baujahr des Wärmeerzeugers, Gültigkeit des Energieausweises und die Pflichten nach dem Gebäudemodernisierungsgesetz (vormals GEG). Eine Pflicht zum Austausch alter Heizkessel gibt es seit dem 29.07.2026 nicht mehr, nenne sie nie als geltende Pflicht.
+
+Was dort unter „fehlt“ steht, nennst du als „fehlt, in DealPilot eintragen“ mit dem Link, nie geschätzt.
 
 ## Regeln, die immer gelten
 
