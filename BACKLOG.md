@@ -8,6 +8,9 @@ Dort **ohne** Nummer: Nummern sind Reihenfolge, kein Name. Die verbleibenden
 Punkte werden fortlaufend neu durchnummeriert. Hängt etwas, kommt `**BLOCKIERT:**` mit einem Satz Begründung
 direkt unter den Punkt — nicht kommentarlos liegenlassen.
 
+## ✓ v6410 Connector: Verkauf und Exit, Termine und Fristen, Versicherungen, Energie je Objekt · FERTIG 07.12.2026, Staging f4bce00f4 (nicht Prod)
+Befund: Die vier Lücken der Abdeckungsliste v6400 hatten kein Werkzeug. § 23 EStG lag nur im Browser-Kern (`ueberfuehrung-kern.js`), jetzt gespiegelt. Versicherungen haben keine Felder am Objekt, gelesen werden Belege, Unterlagen, Ablage. Am Demokonto zehn Objekte mit Wertangabe ohne Herkunft (v6410a: nie als Verkaufspreis). **Offen:** Abnahme in Claude/ChatGPT, § 72 GEG in `dokumentSchemas.js`, Gültig-bis des Energieausweises speichern.
+
 ## ✓ Prod-Rollout release-1207e (v6390/v6400 Connector-Ansichten, gemarkung-1, landing-connector-1, api-liste-1, api-auf-anfrage-1, datenschutz-chatgpt-1, Mietspiegel Runde 8) · FERTIG 07.12.2026, Prod dc5a46ce6
 Befund: Merge von staging d6fb1b823 auf main, Hückelhoven 05370020 und Staging-Demos wie main. Mietableitungen ohne Hückelhoven neu (Raster 134 = Prod 120 + 14), alle drei Schritte übernommen, Form beta 0,5. Register Prod SOLL = IST 6.515. Caddy: `X-Api-Key` aus den Zugriffsprotokollen gestrichen (Caddy-Neustart nötig, Einzeldatei-Mount liest sonst die alte Datei). **Offen:** Hückelhoven (Marcel), staging 8a81cf70d (Mietspiegel offen Runde 2) kam nach dem Merge und ist nicht auf Prod.
 
