@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T15:31:25.264Z",
+ "erzeugt_am": "2026-12-07T16:53:49.975Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "dc2f8c9d6ec46a7e",
-  "index-html": "9a200c5a0d4b0f7f",
+  "index-html": "7d29781caaabfb65",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6178,10 +6178,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 84,
+     "claude": 87,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 395,
+     "eintraege": 398,
      "rubriken": 20
     },
     "rubriken": [
@@ -6676,7 +6676,10 @@
          "c-objekt_termine",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
-         "c-objekt_energie"
+         "c-objekt_energie",
+         "c-marktzinsen",
+         "c-objekt_zielbild",
+         "c-objekt_steuer"
         ]
        },
        {
@@ -6706,6 +6709,8 @@
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
          "c-objekt_energie",
+         "c-marktzinsen",
+         "c-objekt_zielbild",
          "c-fachfragen"
         ]
        },
@@ -6762,7 +6767,8 @@
          "c-steuer",
          "c-steuer_checkliste",
          "c-steuerverlauf",
-         "c-jahresabschluss"
+         "c-jahresabschluss",
+         "c-objekt_steuer"
         ]
        },
        {
@@ -8968,6 +8974,45 @@
       "vorschau": "mcp",
       "worte": "energie energieausweis energieklasse heizung geg gmodg gebaeudemodernisierungsgesetz daemmung pflicht",
       "sagen": "Muss ich bei Objekt 2026-001 die Heizung tauschen?",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-marktzinsen",
+      "r": "claude",
+      "frage": "Kennt Claude die aktuellen Bauzinsen?",
+      "a": "Ja, aus DealPilot selbst. Claude zeigt die Bauzinsen je Zinsbindung und Beleihung mit Stand und Verlauf. Für ein Objekt vergleicht Claude den Zins am Objekt mit dem heutigen Marktzins und rechnet die Anschlussfinanzierung, ohne etwas zu speichern. Weitere Zinsen aus dem Netz nennt Claude nur zum Vergleich.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "bauzins bauzinsen zins zinsen marktzins zinsniveau anschlussfinanzierung forward umschulden zinsbindung kredit",
+      "sagen": "Wie hoch sind die Bauzinsen heute und was heißt das für die Anschlussfinanzierung von Objekt 2026-001?",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-objekt_zielbild",
+      "r": "claude",
+      "frage": "Zeigt Claude Ist, Soll und Zielbild meines Objekts?",
+      "a": "Ja. Claude zeigt je Objekt die Miete heute, nach der Mieterhöhung und im Zielbild, dazu Rendite, DSCR und Wert je Stufe und die Hebel Miete, Anschlussfinanzierung und Kosten. Im Bestand heißt es halten und optimieren, ohne Kaufempfehlung. Rechnet DealPilot eine Miete als Investor hoch, sagt Claude das dazu.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "zielbild strategie soll ist potenzial optimieren halten hebel mietpotenzial ziel",
+      "sagen": "Zeig mir Ist, Soll und Zielbild von Objekt 2026-001.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-objekt_steuer",
+      "r": "claude",
+      "frage": "Zeigt Claude die Anlage V meines Objekts?",
+      "a": "Ja. Claude zeigt die Anlage V eines Jahres von den Einnahmen bis zum Ergebnis, die Steuerwirkung, den Verlauf über alle Jahre, die AfA, ob das Objekt privat oder in einer Gesellschaft gehalten wird und die Frist der 15-Prozent-Grenze. Allgemeine Information, keine Steuerberatung.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "steuer anlage v werbungskosten afa abschreibung steuerwirkung erstattung nachzahlung halter fuenfzehn prozent grenze",
+      "sagen": "Zeig mir die Steuer von Objekt 2026-001 mit Anlage V.",
       "m": [
        "ansicht"
       ]
@@ -15546,7 +15591,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "5f55551b77ea0cc0",
+  "hilfe_gesamt": "795bd8dd7c5292d7",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",

@@ -10,7 +10,7 @@ export const FRAGEN = [
   { q: 'Was ist der Liegenschaftszins?', a: ['glossar', 'h-marktbericht-8', 'h-marktbericht-9'], text: /Liegenschaftszins/, wz: 'marktbericht_preis', glossar: /Liegenschaftszins/ },
   { q: 'Was bedeutet DSCR?', a: ['h-kennzahlen-2', 'h-glossar-9', 'f-tab5.dscr'], wz: 'objekt_kennzahlen', glossar: /DSCR/ },
   { q: 'Wie funktioniert die Kappungsgrenze?', text: /Kappung|§ 558/, wz: 'mietspiegel', video: /mieterhoehung|miete/ },
-  { q: 'Wo trage ich die AfA ein?', a: ['h-steuer_tief-3', 'f-tab4.afa_satz', 'h-glossar-0'], wz: 'steuer_je_jahr', video: /afa|steuer/, app: 's3-tax' },
+  { q: 'Wo trage ich die AfA ein?', a: ['h-steuer_tief-3', 'f-tab4.afa_satz', 'h-glossar-0'], wz: 'objekt_steuer', video: /afa|steuer/, app: 's3-tax' },   /* v6450 · Anlage V mit Ansicht statt steuer_je_jahr */
   { q: 'Wie lege ich ein Objekt an?', a: ['c-objekt_neu', 'a-neu', 'c-anlegen'] },
   { q: 'Was ist der Sachwertfaktor?', a: ['h-marktbericht-8', 'h-marktbericht-6', 'glossar'], text: /Sachwert/, wz: 'marktbericht_preis' },
   { q: 'Wie funktioniert der Quick-Check?', a: ['a-quickcheck', 'c-quickcheck', 'h-quickcheck-0', 'h-ablaeufe-1'], video: /quick-boarding|deal-check/ },

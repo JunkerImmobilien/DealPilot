@@ -147,7 +147,8 @@ function _wohnung(s, wfl) {
     out.potenzielle_miete = { bestand_zulaessig_eur_qm: z.bestand_zulaessig_qm, bestand_max_eur_qm: z.bestand_max_qm,
       neuvermietung_max_eur_qm: z.neu_max_qm, neuvermietung_ohne_oberwert_eur_qm: z.neu_zulaessig_qm, faktor_neuvermietung: z.faktor,
       mietpreisbremse_gilt: z.bremse_gilt, neubau: !!z.neubau, bedingung: z.bedingung || null, warnung: z.warnung || null,
-      texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null };
+      texte: z.texte || [], hinweis: z.hinweis || null, rechtsstand: z.stand || null,
+      hochrechnung: require('./strategie').HOCHRECHNUNG };   /* v6450 · Marcel 07.12.2026: sagen, wenn als Investor hochgerechnet */
   }
   if (w && !(w.mittel > 0) && (w.hinweise || []).length) out.kein_wert_grund = w.hinweise;
   if (s.werte_ende_text) out.tabellenende = s.werte_ende_text;
@@ -243,6 +244,7 @@ function _md(e) {
     if (rw) { L.push('**Berechnungsweg:** ' + rw); L.push(''); }
     if (w0.ortsuebliche_vergleichsmiete && w0.ortsuebliche_vergleichsmiete.herkunft) { L.push('**Herkunft:** ' + w0.ortsuebliche_vergleichsmiete.herkunft); L.push(''); }
     if (w0.potenzielle_miete && (w0.potenzielle_miete.texte || []).length) { L.push('**Mögliche Miete (Orientierung, keine Rechtsberatung):**'); w0.potenzielle_miete.texte.forEach((t) => L.push('- ' + t)); L.push(''); }
+    if (w0.potenzielle_miete && w0.potenzielle_miete.hochrechnung) { L.push('_' + w0.potenzielle_miete.hochrechnung + '_'); L.push(''); }   /* v6450 */
     if (w0.tabellenende) { L.push('**Ende der Tabelle:** ' + w0.tabellenende); L.push(''); }
     if (w0.kein_wert_grund) { L.push('**Kein Wert, weil:** ' + w0.kein_wert_grund.join(' ')); L.push(''); }
   }
@@ -360,8 +362,9 @@ async function mietspiegel(ctx, args) {
     begriffe: BEGRIFFE,
     rechnung: 'Gerechnet in DealPilot mit derselben Route wie der Reiter Miete der App (Mietspiegel, Wertedatei, Näherung Stufe N, Vergleichsmiete der Wohnung). Keine eigene Rechnung von Claude.',
     hinweis: 'Nenne Mietspiegel (Art, Stand, Gültigkeit, Link) und die ortsübliche Vergleichsmiete je m² und je Monat mit Stufe. Halte die Begriffe getrennt (begriffe): '
-      + 'Vergleichsmiete, Mietspiegel, Angebotsmiete, Ist-Miete, potenzielle Miete nie vermischen. Keine Websuche und keine eigene Schätzung. '
-      + 'Ist stufe naeherung_n, sag ausdrücklich, dass es kein Mietspiegelwert ist. Fehlende Angaben nennen und erfragen. Keine Datenquellen oder Portale nennen.'
+      + 'Vergleichsmiete, Mietspiegel, Angebotsmiete, Ist-Miete, potenzielle Miete nie vermischen. Keine Websuche als Wert und keine eigene Schätzung. '
+      + 'Ist stufe naeherung_n, sag ausdrücklich, dass es kein Mietspiegelwert ist. Fehlende Angaben nennen und erfragen. Keine Datenquellen oder Portale nennen. '
+      + 'Nennst du die mögliche Miete (potenzielle_miete), sag den Satz unter hochrechnung dazu. ' + require('./strategie').ABGLEICH_MIETE
   };
   erg._darstellung = { markdown: _md(erg) };
   return erg;

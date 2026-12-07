@@ -200,6 +200,7 @@ async function objekt_cockpit(ctx, a) {
     ok: true, art: 'cockpit', id: z.id, im_bestand: gewonnen,
     objekt: sb.objekt, kauf: sb.kauf, miete: sb.miete, kennzahlen: sb.kennzahlen, finanzierung: Object.assign({}, sb.finanzierung, { bindung_jahre: zahl(d.d1_bindj) }),
     scores: sb.scores, verlauf: sb.verlauf,
+    hochrechnung_miete: sb.miete && sb.miete.hochrechnung ? sb.miete.hochrechnung : null,   /* v6450 · Mieterhöhung und Zielbild sind Hochrechnung als Investor */
     jahre: jahre, plan_vorhanden: !!(d._ankauf && Array.isArray(d._ankauf.plan) && d._ankauf.plan.length),
     soll_ist: si && si.ankauf_stand ? { stichtag: si.stichtag, zeilen: si.zeilen, besser: si.besser, schlechter: si.schlechter } : null,
     soll_ist_hinweis: si && !si.ankauf_stand ? si.so_sagen : undefined,
@@ -613,6 +614,7 @@ function markdown(e) {
     if (e.soll_ist) t.push('**Soll/Ist seit dem Ankauf** (' + (e.soll_ist.stichtag || '') + ')\n\n' + tab(['Kennzahl', 'Ankauf', 'Heute', 'Richtung'], e.soll_ist.zeilen.map((x) => [x.kennzahl, x.ankauf, x.heute, x.richtung])));
     if (e.finanzierung) t.push('**Finanzierung:** Darlehen ' + eur(e.finanzierung.darlehen) + ', Restschuld Ende Zinsbindung ' + eur(e.finanzierung.restschuld_bindungsende) + (e.finanzierung.bindung_ende ? ' (' + e.finanzierung.bindung_ende + ')' : ''));
     if (e.hausgeld) t.push('**Hausgeld im Plan:** ' + eur(e.hausgeld.plan_monat.gesamt) + ' im Monat');
+    if (e.verlauf && e.verlauf.length) t.push('**Mietentwicklung:** ' + e.verlauf.map((v) => v.stufe + ' ' + eur(v.kaltmiete_jahr) + ' im Jahr').join(', ') + (e.hochrechnung_miete ? '. ' + e.hochrechnung_miete : ''));   /* v6450 */
     if (e.offene_punkte.length) t.push('**Offene Punkte**\n' + e.offene_punkte.map((x) => '- ' + x.art + ': ' + x.was).join('\n'));
     return t.join('\n\n') + '\n\n[Objekt-Cockpit öffnen](' + e.link + ')';
   }
