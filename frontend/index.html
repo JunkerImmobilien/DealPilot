@@ -1173,9 +1173,15 @@ label.dp-required.qc-required::after {
         <!-- v445-obj-reorder -->
         <div class="f"><label class="dp-required" data-v236-required-set="1">Baujahr <button type="button" class="dp-tip" data-tip-id="tab1.baujahr" tabindex="-1" aria-label="Hilfe zu Baujahr"></button></label><input id="baujahr" type="text" inputmode="decimal" placeholder="1997"></div>
         <div class="f"><label>Etage</label><input id="etage" type="text" inputmode="decimal" placeholder="z.B. 1"></div>
-        <div class="f"><label>Anzahl Etagen</label><input id="etagen_ges" type="text" inputmode="decimal" placeholder="z.B. 3"></div>
-        <!-- vollgeschosse-feld · 07.12.2026 · Zeile zu „Anzahl Etagen“, nur Haus und nur wo das Modell des Gutachterausschusses (Immobilienrichtwert) die Geschosszahl fuehrt. js/vollgeschosse-feld.js blendet sie ein und setzt Beschriftung und Hinweis je Modell. -->
-        <div class="f od-vollgeschosse" id="vollgeschosse_feld" style="display:none"><label id="vollgeschosse_label" title="Das Modell des Gutachterausschusses rechnet mit der Geschosszahl. „Anzahl Etagen“ ist nicht dasselbe: ein ausgebautes Dachgeschoss ist nicht immer ein Vollgeschoss. Das Feld erscheint nur, wo es gebraucht wird.">davon Vollgeschosse</label><input id="vollgeschosse" type="text" inputmode="numeric" placeholder="1 bis 5"><small id="vollgeschosse_hilfe" class="cf-hint" style="display:block;margin-top:3px;font-size:11px;line-height:1.35"></small></div>
+        <div class="f"><label>Anzahl Etagen</label><input id="etagen_ges" type="text" inputmode="decimal" placeholder="z.B. 3">
+          <!-- vollgeschosse-feld · 07.12.2026 · kleine Zeile direkt unter „Anzahl Etagen“ (Marcel: „Wir haben aber ein Feld Anzahl Etagen“), nur Haus und nur wo das Modell des Gutachterausschusses (Immobilienrichtwert) die Geschosszahl fuehrt. js/vollgeschosse-feld.js blendet sie ein und setzt Beschriftung und Hinweis je Modell. -->
+          <div id="vollgeschosse_feld" class="od-vg" style="display:none;margin-top:6px">
+            <div style="display:flex;align-items:center;gap:6px"><label for="vollgeschosse" id="vollgeschosse_label" style="flex:1 1 auto;min-width:0;font-size:11px;line-height:1.25;margin:0" title="Das Modell des Gutachterausschusses rechnet mit der Geschosszahl. „Anzahl Etagen“ ist nicht dasselbe: ein ausgebautes Dachgeschoss ist nicht immer ein Vollgeschoss. Die Zeile erscheint nur, wo sie gebraucht wird.">davon Vollgeschosse</label><input id="vollgeschosse" type="text" inputmode="numeric" placeholder="z.B. 1" style="flex:0 0 52px;width:52px;text-align:center"></div>
+            <small id="vollgeschosse_kurz" style="display:block;margin-top:3px;font-size:10.5px;line-height:1.3;color:var(--muted)"></small>
+            <details id="vollgeschosse_mehr" style="margin-top:2px;font-size:10.5px;line-height:1.35;color:var(--muted)"><summary style="cursor:pointer">Wie zählt der Ausschuss?</summary><span id="vollgeschosse_hilfe"></span></details>
+            <small id="vollgeschosse_warn" style="display:none;margin-top:3px;font-size:10.5px;line-height:1.3;color:#B8625C"></small>
+          </div>
+        </div>
         <div class="f"><label>Wohneinheiten im Gebäude</label><div class="iw"><input id="einheiten" type="text" inputmode="numeric" placeholder="10" class="tr" oninput="calc()"></div></div>
         <!-- v3945 · nur Wohnungseigentum: Wohnungen im ganzen Gebaeude (Staffel des Liegenschaftszinses, z. B. Offenbach bis/ueber 10). Eigenes Feld, weil einheiten an fuenf Stellen die Wohnflaeche teilt -->
         <div class="f"><label>Wohnungen im Gebäude</label><div class="iw"><input id="wohnungen_geb" type="text" inputmode="numeric" placeholder="z.B. 8" class="tr"></div></div>
@@ -4286,7 +4292,7 @@ label.dp-required.qc-required::after {
 <!-- v1391: welche Felder zu welcher Objektart gehoeren -->
 <script src="js/objektart-felder.js?v=v5470d4"></script>
 <script src="js/vgf-merkmale.js?v=v6311gm1"></script>
-<script src="js/vollgeschosse-feld.js?v=v6480vg"></script>
+<script src="js/vollgeschosse-feld.js?v=v6485vg"></script>
 <!-- v3073: Detailgrad Einsteiger · Fortgeschritten · Experte - Zuordnung (erzeugt aus design/Vorschläge/arbeitsbereich-detailgrad-zuordnung.json) und Modul -->
 <script src="js/data/detailgrad-zuordnung.js?v=v3950"></script>
 <script src="js/detailgrad.js?v=v4810m"></script>

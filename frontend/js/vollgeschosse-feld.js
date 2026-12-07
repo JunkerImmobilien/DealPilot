@@ -62,22 +62,35 @@
     return '';
   }
 
+  /* Kurzzeile unter der Eingabe (die Zelle ist schmal), der volle Hinweis steht aufklappbar darunter */
+  var KURZ = {
+    vollgeschosse: 'ohne Keller, Dachgeschoss nur wenn Vollgeschoss',
+    alle_geschosse: 'mit Keller und Dachgeschoss, so zählt der Ausschuss',
+    unbestimmt: 'Zählweise des Ausschusses nicht festgelegt',
+  };
+
   function darstellen() {
     var w = $('vollgeschosse_feld'), lb = $('vollgeschosse_label'), hl = $('vollgeschosse_hilfe'), inp = $('vollgeschosse');
+    var ku = $('vollgeschosse_kurz'), wa = $('vollgeschosse_warn');
     if (!w || !inp) return;
     var m = _m;
     /* Haus und Modell braucht es; oder ein eingetragener Wert (damit er sichtbar bleibt und geloescht werden kann) */
     var zeigen = istHaus() && (!!m || !!wert('vollgeschosse'));
     if (!zeigen) { w.style.display = 'none'; return; }
+    var zw = m ? m.zaehlweise : 'vollgeschosse';
     if (lb) lb.textContent = m ? m.label : 'davon Vollgeschosse';
-    inp.placeholder = m && m.vorschlag ? 'leer = ' + m.vorschlag.wert + ' aus der Hausform'
-      : (m && m.werte && m.werte.length ? m.werte[0] + ' bis ' + m.werte[m.werte.length - 1] : '1 bis 5');
+    inp.placeholder = m && m.vorschlag ? String(m.vorschlag.wert) : (m && m.werte && m.werte.length ? 'z.B. ' + m.werte[0] : 'z.B. 1');
+    if (ku) {
+      ku.textContent = (KURZ[zw] || KURZ.vollgeschosse)
+        + (m && m.werte && m.werte.length ? ', ' + (m.werte.length === 2 ? m.werte.join(' oder ') : m.werte[0] + ' bis ' + m.werte[m.werte.length - 1]) : '')
+        + (m && m.vorschlag ? '. Leer: ' + m.vorschlag.wert + ' aus der Hausform' : '');
+    }
     var warn = warnung(m);
     if (hl) {
       hl.innerHTML = (m ? esc(m.hinweis) + (m.quelle_url ? ' <a href="' + esc(m.quelle_url) + '" target="_blank" rel="noopener">Modell nachlesen</a>' : '')
-        : esc('Bauordnungsrechtliche Vollgeschosse, ohne Keller. Das Dachgeschoss zählt nur, wenn es selbst ein Vollgeschoss ist.'))
-        + (warn ? '<span class="dp-vg-warn" style="display:block;margin-top:3px;color:#B8625C">' + esc(warn) + '</span>' : '');
+        : esc('Bauordnungsrechtliche Vollgeschosse, ohne Keller. Das Dachgeschoss zählt nur, wenn es selbst ein Vollgeschoss ist.'));
     }
+    if (wa) { wa.textContent = warn; wa.style.display = warn ? 'block' : 'none'; }
     /* nur wo die Angabe fehlt und keine Ableitung traegt, faellt das Feld auf (Statusfarbe, nicht tokenisiert) */
     var fehlt = !!m && !wert('vollgeschosse') && !m.vorschlag;
     inp.style.borderColor = (fehlt || warn) ? '#B8625C' : '';
