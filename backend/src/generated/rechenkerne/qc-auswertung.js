@@ -350,6 +350,10 @@
       marktwert: o.mw != null ? o.mw : null, marktwert_grund: o.mwGrund || null,
       /* mw-spanne-1 · welche Stelle der Spanne der Marktwert ist ('low' | 'mid' | 'high', ohne Angabe null = Mitte) */
       marktwert_stelle: (o.mwStelle === 'low' || o.mwStelle === 'high') ? o.mwStelle : null,
+      /* marktvergleich-1 · Verkehrswert des Objekts (Stufe 3, Gutachten, Bank), wo der Aufrufer ihn hat. Ohne: Durchschnitt der Gegend */
+      verkehrswert: num(o.vw) > 0 ? num(o.vw) : null,
+      verkehrswert_art: (o.vwArt === 'gutachten' || o.vwArt === 'bank') ? o.vwArt : (num(o.vw) > 0 ? 'indikativ' : null),
+      durchschnitt_qm: num(o.mwQm) > 0 ? num(o.mwQm) : ((o.mw != null && num(i.wfl) > 0) ? Math.round(num(o.mw) / num(i.wfl)) : null),
       teilnoten: (sc.sub && ('potenzial' in sc.sub || 'risiko' in sc.sub)) ? sc.sub : null,
       objektart: i.objektart || null,
       san: Math.max(0, num(i.san) || 0),
@@ -393,11 +397,11 @@
       ? cons.slice(0, 2).map(function (c) { return c.replace(/<strong>/g, '„').replace(/<\/strong>/g, '“'); }).join(' · ')
       : '';
     var kopf = w.kopf;
-    if (e.wert && e.wert.pct > 0) {
+    if (e.wert && e.wert.pct > 0 && e.wert.vergleich) {
       var neg = (e.verdict === 'NICHT KAUFEN' || e.verdict === 'KRITISCH' || e.verdict === 'PASS');
-      /* mw-spanne-1 · gegen ein Spannenende gemessen steht das dabei, sonst liest es sich als Abstand zur Mitte */
-      var stelle = daten.marktwert_stelle === 'high' ? ' (oberes Ende der Spanne)' : daten.marktwert_stelle === 'low' ? ' (unteres Ende der Spanne)' : '';
-      kopf += (neg ? ' · trotz ' : ' · ') + e.wert.pct + ' % unter Marktwert' + stelle;
+      /* marktvergleich-1 · Marcel 07.12.2026: gegen den Verkehrswert des Objekts, sonst ausdrücklich „unter dem Durchschnitt der
+         Gegend“ (mit der Stelle der Spanne, mw-spanne-1), nie „unter Marktwert“. Prozent auf die Vergleichszahl. */
+      kopf += (neg ? ' · trotz ' : ' · ') + e.wert.vergleich.kurz;
     }
     return {
       ton: w.ton, zeichen: w.zeichen, verdict: e.verdict,
@@ -406,6 +410,7 @@
         ? ' Argumente für das Gespräch: ' + argumente + '.' : ''),
       ziel_kp: e.ziel_kp,
       marktwert: daten.marktwert,
+      vergleich: e.vergleich || null,   /* marktvergleich-1 */
       kern: e
     };
   }
@@ -445,7 +450,8 @@
         pos_unten: pos(span.low), pos_mitte: pos(span.med), pos_oben: pos(span.high), pos_kaufpreis: pos(kp), ueber: ueber, unter: unter };
     } else if (u && u.marktwert > 0 && kp > 0) {
       var ab2 = Math.round((kp / u.marktwert - 1) * 100);
-      pz('preis', ab2 > 5 ? 'bad' : 'ok', ab2 > 5 ? 'Preis über dem Marktwert' : 'Preis im Rahmen des Marktwerts', 'Marktwert ' + e0(u.marktwert), e0(kp), (ab2 >= 0 ? '+' : '') + ab2 + ' %');
+      /* marktvergleich-1 · der Marktwert hier ist der Durchschnitt der Gegend (Marktbewertung aus Angeboten), so heißt er auch */
+      pz('preis', ab2 > 5 ? 'bad' : 'ok', ab2 > 5 ? 'Preis über dem Durchschnitt der Gegend' : 'Preis im Rahmen des Durchschnitts der Gegend', 'Durchschnitt der Gegend ' + e0(u.marktwert), e0(kp), (ab2 >= 0 ? '+' : '') + ab2 + ' %');
     } else {
       pz('preis', '', 'Preis ohne Marktvergleich', 'Für den Vergleich oben die DealPilot-Marktbewertung abrufen.', kp ? e0(kp) : '–', '');
     }

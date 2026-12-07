@@ -1579,6 +1579,12 @@ function _calcImmediate(){
   }
   State.wert_basis = wert_basis;
   State.wert_basis_quelle = _wbQuelle;
+  /* marktvergleich-1 · Marcel 07.12.2026: „x % unter Marktwert“ misst den Kaufpreis am Verkehrswert des Objekts. Verkehrswert =
+     Wertangabe aus Gutachten oder Bankbewertung, sonst das maßgebende gerechnete Verfahren des Marktberichts (Stufe 3, nicht
+     vorläufig). Nie die Marktpreisindikation aus Angeboten und nie eine eigene Schätzung: dann null, und die Anzeige spricht vom
+     Durchschnitt der Gegend. Gelesen von QcHeuristik.vergleichAussage (pilot-analyse-v4.js). */
+  State.verkehrswert_vergleich = (svw > 0 && _svwBelastbar) ? { wert: svw, art: _svwHerk }
+    : (_mbAnker && _mbAnker.wert > 0 && /^(ertragswert|sachwert|vergleichswert)$/.test(_mbAnker.art || '')) ? { wert: _mbAnker.wert, art: 'indikativ' } : null;
   /* v4300 · Anker mit Jahr: der Bericht bewertet zu SEINEM Stichtag. Weiter unten (nach wstg) wird auf den Beginn der
      Projektion zurueckgerechnet, damit wert_y im Berichtsjahr den Berichtswert trifft. */
   State.wert_anker = (_wbQuelle === 'marktbericht' && _mbAnker) ? { wert: _mbAnker.wert, art: _mbAnker.art, vor_bog: !!_mbAnker.vor_bog, datum: _mbAnker.datum || null,

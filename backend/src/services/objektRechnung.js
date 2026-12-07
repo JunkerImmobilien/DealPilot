@@ -281,6 +281,13 @@ function rechnen(daten, opt) {
   if (wak != null && (wa2.wert || 0) > 0 && !/^mpi/.test(String((d._wert_anker && d._wert_anker.art) || '')) && !/^(gutachten|bank|marktbericht|indikation)$/.test(String(wa2.herkunft || ''))) wp = wak - kp;
   r.wpAnker = wak != null && wp === wak - kp ? wak : null;
   r.svw2 = svw2; r.svwIndikation = svwIndikation; r.wp = wp;
+  /* marktvergleich-1 · Marcel 07.12.2026: „x % unter Marktwert“ misst den Kaufpreis am Verkehrswert des Objekts, nicht am
+     Durchschnitt der Gegend. Verkehrswert = Wertangabe aus Gutachten oder Bankbewertung, sonst der gespeicherte maßgebende Wert
+     des Marktberichts (_wert_anker, nur ein gerechnetes Verfahren, nie die Marktpreisindikation). Ohne beides null: dann spricht
+     die Heuristik vom Durchschnitt der Gegend. Der Score bleibt unberührt. */
+  const _waArt = String((d._wert_anker && d._wert_anker.art) || '');
+  r.verkehrswert = (svw2 > 0 && /^(gutachten|bank)$/.test(String(wa2.herkunft || ''))) ? { wert: svw2, art: wa2.herkunft }
+    : (wak != null && /^(ertragswert|sachwert|vergleichswert)$/.test(_waArt)) ? { wert: wak, art: 'indikativ' } : null;
   r.wpAngenommen = !(svw2 > 0) && !svwIndikation;
 
   /* ── Der Deal-Score aus DealScore.computeFromKpis() — nur mit allem, was er braucht ── */
@@ -334,6 +341,7 @@ function bewerten(r, score, opt) {
     ekr: K.ekr, bewirtPctNkm: bwkQuote || 0,
     marktwert: opt.marktBasis == null ? null : opt.marktBasis,
     marktwert_grund: opt.marktGrund == null ? null : opt.marktGrund,
+    verkehrswert: r.verkehrswert ? r.verkehrswert.wert : null, verkehrswert_art: r.verkehrswert ? r.verkehrswert.art : null,   /* marktvergleich-1 */
     zielBmr: opt.zielBmr == null ? null : opt.zielBmr, lageklasse: r.lageklasse,
     bestand: opt.bestand === true, hebel: Array.isArray(opt.hebel) ? opt.hebel : undefined   /* v6100 · E1 */
   }, undefined, na) : null;
