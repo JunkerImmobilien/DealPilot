@@ -194,19 +194,29 @@
     return r;
   }
 
-  /* ── Wartet einmal auf die Mietspiegel-Werte (sie kommen asynchron, potenzial.js msWerteFuer) ── */
-  function mitWerten(opt) {
-    var d = daten(opt);
-    var reg = null; try { reg = P() && P().msRegister ? P().msRegister() : null; } catch (e) { reg = null; }
-    if (d.vergleich && d.vergleich.art === 'mietspiegel') return Promise.resolve(d);
-    if (!(reg && reg.werte_verfuegbar) || typeof global.addEventListener !== 'function') return Promise.resolve(d);
-    return new Promise(function (ok) {
-      var fertig = false;
-      var los = function () { if (fertig) return; fertig = true; global.removeEventListener('dp:mietspiegel-werte', los); ok(daten(opt)); };
-      global.addEventListener('dp:mietspiegel-werte', los);
-      setTimeout(los, 6000);
+  /* ── Wartet auf Kappungsdaten, Gemeinde, Mietspiegel-Register und -Werte (alles kommt asynchron, potenzial.js). Gemessen 07.12.2026 im
+     PDF-Dienst (frisches Fenster, Objekt gerade geladen): ohne Warten rechnete der Brief ohne Mietspiegel und fand keinen Spielraum, die
+     Rückfrage des Connectors (Backend, Mietspiegel-Route) dagegen 576,72 €. Höchstens 12 s, dann gilt, was da ist. ── */
+  function bereit(opt) {
+    var Pp = P(); if (!Pp) return Promise.resolve();
+    var schritte = [];
+    try { if (Pp.kappungLaden) schritte.push(Promise.resolve(Pp.kappungLaden()).catch(function () {})); } catch (e) {}
+    try { if (Pp.agsHolen) schritte.push(Promise.resolve(Pp.agsHolen()).catch(function () {})); } catch (e) {}
+    return Promise.all(schritte).then(function () {
+      try { if (Pp.msRegisterHolen) Pp.msRegisterHolen(); } catch (e) {}
+      var bis = Date.now() + 12000;
+      return new Promise(function (ok) {
+        (function warte() {
+          var reg = null; try { reg = Pp.msRegister ? Pp.msRegister() : null; } catch (e) { reg = null; }
+          var d = null; try { d = daten(opt); } catch (e) { d = null; }
+          var fertig = (d && d.vergleich && d.vergleich.art === 'mietspiegel') || (reg && !reg.werte_verfuegbar) || (!Pp.agsJetzt || !Pp.agsJetzt()) && Date.now() > bis - 9000;
+          if (fertig || Date.now() > bis) return ok();
+          setTimeout(warte, 250);
+        })();
+      });
     });
   }
+  function mitWerten(opt) { return bereit(opt).then(function () { return daten(opt); }); }
 
   /* ── Das Schreiben (HTML im DealPilot-Dokumentdesign, Whitelabel über --gold) ───────────── */
   var CSS = [

@@ -214,7 +214,7 @@ const AUFRUFE = { pdf: [], ablage: [] };
 const PDF_STUB = { verfuegbar: () => true, fehlerSatz: (e) => 'Fehler: ' + e.message,
   erzeugen: async (u, art, oid, rid, opt) => { AUFRUFE.pdf.push({ art, oid, opt }); return { pdf: Buffer.from('%PDF-1.4 Muster ' + MIETER), dateiname: 'Mieterhöhungsverlangen.pdf' }; } };
 const ABLAGE_STUB = { ablegen: async (u, x) => { AUFRUFE.ablage.push(x); return { id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', ordner: x.ordner, name: x.name }; } };
-MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', appLink: (c, w) => 'https://app.example.invalid/?zu=' + w.zu + '&datei=' + (w.datei || '') });
+MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER, appLink: (c, w) => 'https://app.example.invalid/?zu=' + w.zu + '&datei=' + (w.datei || '') });
 const CTX = { userId: 'u-1', basis: 'https://api.example.invalid', merkeObjekt: () => {} };
 const json = (x) => JSON.stringify(x);
 let r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', zugang: '10.12.2026' });
@@ -229,16 +229,21 @@ ok(AUFRUFE.ablage.length === 1 && AUFRUFE.ablage[0].ordner === 'Mietverträge/Mi
 ok(!json(r).includes(MIETER) && /zu=datei/.test(r.link) && r.abgelegt === true, 'Ergebnis an den Chat: Link in DealPilot, kein Mietername');
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true, _version: 2 });
 ok(r.ok === false && /geändert/.test(r.hinweis), 'Versionsbindung: Objekt seit der Rückfrage geändert, nichts erstellt');
-MS._setzeDeps({ rechnen: rechnenStub({ e: { erhoehungen: [{ datum: '2026-06-01', art: '558', von: 360, auf: 390 }] } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07' });
+MS._setzeDeps({ rechnen: rechnenStub({ e: { erhoehungen: [{ datum: '2026-06-01', art: '558', von: 360, auf: 390 }] } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER });
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true });
 ok(r.ok === false && r.bestaetigbar === false && /01\.06\.2027/.test(r.hinweis) && AUFRUFE.pdf.length === 1, 'Sperrfrist: abgewiesen, kein PDF');
-MS._setzeDeps({ rechnen: rechnenStub({ e: { mv_art: 'staffel' } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07' });
+MS._setzeDeps({ rechnen: rechnenStub({ e: { mv_art: 'staffel' } }), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => VERMIETER });
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4' });
 ok(r.ok === false && r.bestaetigbar === false && /Staffel/.test(r.hinweis), 'Staffelmiete: abgewiesen');
 MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ({ ablegen: async () => { throw Object.assign(new Error('Die Dokumentenablage gibt es ab dem Plan Starter.'), { status: 403 }); } }),
-  heute: () => '2026-12-07', download: () => ({ token: 'tok', gueltig_bis: 'x' }) });
+  heute: () => '2026-12-07', profil: async () => VERMIETER, download: () => ({ token: 'tok', gueltig_bis: 'x' }) });
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true });
 ok(r.ok === true && r.abgelegt === false && /mcp\/datei\/tok/.test(r.link) && !json(r).includes(MIETER), 'ohne Ablage (Plan): 15-Minuten-Link wie pdf_erstellen, kein Name');
+MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => ({ user_name: 'Max Beispielvermieter' }), appLink: () => 'https://app.example.invalid/?zu=einstellungen' });
+const vorPdf = AUFRUFE.pdf.length;
+r = await MS.mieterhoehung_schreiben(CTX, { id: OID, einheit: '4', bestaetigt: true });
+ok(r.ok === false && r.bestaetigbar === false && /Einstellungen › Profil/.test(r.hinweis) && /einstellungen/.test(r.link || '') && AUFRUFE.pdf.length === vorPdf, 'ohne Anschrift im Profil: abgewiesen vor dem PDF, Link in die Einstellungen');
+MS._setzeDeps({ rechnen: rechnenStub(), pdf: () => PDF_STUB, ablage: () => ABLAGE_STUB, heute: () => '2026-12-07', profil: async () => ({ settings: VERMIETER }) });
 r = await MS.mieterhoehung_schreiben(CTX, { id: OID });
 ok(r.ok === false && /mehrere Wohnungen/.test(r.hinweis), 'MFH ohne Wohnungsnummer: Rückfrage nach der Einheit');
 ok(typeof BE.VORSCHAU.mieterhoehung_schreiben === 'function' && W.finde('mieterhoehung_schreiben') && W.finde('mieterhoehung_schreiben').stufe === 'schreiben', 'Werkzeug registriert, stufe schreiben, eigene Vorschau im Tor');

@@ -30,6 +30,12 @@ const STANDARD = {
   ablage: () => require('../dateiAblage'),
   download: (u, p, n) => require('../mcpWerkzeuge').downloadAblegen(u, p, n, 'application/pdf'),
   appLink: (ctx, w) => require('./integrationen').appLink(ctx, w),
+  /* Absender des Briefes: Einstellungen › Profil (user_settings stammdaten, konto-stammdaten.js), dieselben Felder wie die App */
+  profil: async (userId) => {
+    const r = await require('../../db/pool').query('SELECT wert FROM user_settings WHERE user_id = $1 AND schluessel = $2', [userId, 'stammdaten']);
+    let w = r.rows[0] && r.rows[0].wert; if (typeof w === 'string') { try { w = JSON.parse(w); } catch (e) { w = null; } }
+    return (w && (w.settings || w)) || {};
+  },
   heute: () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
 };
 let D = Object.assign({}, STANDARD);
@@ -74,6 +80,13 @@ async function _pruefen(ctx, a) {
   let zugang = a.zugang ? _datum(a.zugang) : plusTage(heute, 3);
   if (a.zugang && !zugang) return { fehler: 'Zugang bitte als TT.MM.JJJJ (der Tag, an dem der Mieter das Schreiben erhält).' };
   if (zugang < heute) return { fehler: 'Der Zugang liegt in der Vergangenheit. Bitte einen Tag ab heute angeben.' };
+  /* Absender: ohne Name bzw. Firma und Anschrift baut die App keinen Brief, also vorher sagen */
+  let pr = {}; try { pr = (await D.profil(ctx.userId)) || {}; } catch (e) { pr = {}; }
+  const t = (k) => String(pr[k] || '').trim();
+  if (!((t('user_company') || t('user_name')) && t('pdf_address') && (t('pdf_plz') || t('pdf_city')))) {
+    return { fehler: 'Absender fehlt: In DealPilot unter Einstellungen › Profil Name oder Firma und Anschrift eintragen, dann das Schreiben erstellen.',
+      link: D.appLink(ctx, { zu: 'einstellungen', tab: 'profil' }) };
+  }
   const zl = z.zulaessig || {};
   if (z.status === 'leer') return { fehler: 'Die Wohnung steht leer. Ein Mieterhöhungsverlangen gibt es nur im laufenden Mietvertrag.' };
   if (zl.grund === 'gewerbe' || zl.grund === 'vertrag') return { fehler: ohne(zl.text) + ' Ein Verlangen nach § 558 BGB ist hier nicht möglich.' };
@@ -115,7 +128,7 @@ function _adresse(d) { return [[d.str, d.hnr].filter(Boolean).join(' '), [d.plz,
 async function mieterhoehung_schreiben(ctx, a) {
   a = a || {};
   const p = await _pruefen(ctx, a);
-  if (p.fehler) return { ok: false, bestaetigbar: false, art: 'mieterhoehung_schreiben', gefunden: p.gefunden, hinweis: p.fehler };
+  if (p.fehler) return { ok: false, bestaetigbar: false, art: 'mieterhoehung_schreiben', gefunden: p.gefunden, hinweis: p.fehler, link: p.link };
   if (a._version != null && Number(a._version) !== Number(p.r.o.version)) return { ok: false, hinweis: 'Das Objekt wurde seit der Rückfrage geändert. Nichts erstellt. Bitte noch einmal fragen.' };
   const v = p.vorschau;
   if (a.bestaetigt !== true) {
