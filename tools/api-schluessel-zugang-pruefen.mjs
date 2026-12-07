@@ -21,6 +21,11 @@
  *   A5  Sitzung (JWT) erreicht die internen Routen weiter (unveraendert).
  *   A6  Gegenproben: Eintrag entfernt -> A1 rot · Muster zu weit -> A2 rot ·
  *       Doku-Zeile mehr -> A1 rot · Pruefung in auth.js entfernt -> A4 rot.
+ *   A7  api-auf-anfrage-1 (Marcel 07.12.2026): API_AUF_ANFRAGE (nur Doku) -
+ *       jede Route existiert im Code, keine steht in API_ROUTEN/Endpunkte,
+ *       keine aus ausgeschlossenen Bereichen (AUSGESCHLOSSEN), je Gruppe 2-6,
+ *       api.html Abschnitt 09 zeigt genau diese Liste, Kundentext ohne „–“/„;“,
+ *       mit Schluessel weiter 403 plus Hinweis „auf Anfrage“; Gegenproben.
  *
  * Aufruf: node tools/api-schluessel-zugang-pruefen.mjs     RC 0 = alles gruen
  * ══════════════════════════════════════════════════════════════════════ */
@@ -249,6 +254,89 @@ liste.istApiRoute = () => true;
 const ohnePruefung = await lauf(mitKey('crud'), 'POST', '/api/v1/ai/analyze');
 liste.istApiRoute = echt;
 pruef('A6 Gegenprobe: Pruefung in auth.js wirkt (ohne sie -> durch)', ohnePruefung.weiter === true, ohnePruefung);
+
+/* A7 · api-auf-anfrage-1: Abschnitt „Auf Anfrage“ (API_AUF_ANFRAGE, nur Doku) */
+const CODE = new Set(routen.map((r) => r.methode + ' ' + r.pfad));
+function anfrageHtmlLesen(html) {
+  const ab = html.indexOf('id="ap-anfrage"');
+  if (ab < 0) return null;
+  let bis = html.indexOf('class="apsec"', ab + 10);
+  if (bis < 0) bis = html.indexOf('</main>', ab);
+  const teil = html.slice(ab, bis > ab ? bis : undefined);
+  const routenSet = new Set(), gruppen = [];
+  for (const g of teil.matchAll(/<div class="grp aa-grp" data-gruppe="([a-z]+)"><h3>([^<]+)/g)) gruppen.push(g[1] + '|' + g[2].trim());
+  for (const m of teil.matchAll(/<span class="mm [a-z]+">([A-Z]+)<\/span><span class="path">([^<]+)<\/span>/g)) {
+    routenSet.add((m[1] === 'DEL' ? 'DELETE' : m[1]) + ' ' + norm(m[2].replace(/&amp;/g, '&')));
+  }
+  const text = teil.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&ndash;|&#8211;/g, '–').replace(/&mdash;/g, '—');
+  return { teil, routenSet, gruppen, text };
+}
+function a7(gruppenListe, html) {
+  const r = { fehltImCode: [], freigegeben: [], ausgeschlossen: [], doppelt: [], anzahl: [], htmlFehlt: [], htmlMehr: [], gruppenUngleich: false, zeichen: [] };
+  const alle = new Set();
+  for (const g of gruppenListe) {
+    if (g.routen.length < 2 || g.routen.length > 6) r.anzahl.push(g.id + ':' + g.routen.length);
+    for (const t of [g.titel, g.text]) if (/[–;]/.test(t)) r.zeichen.push(g.id + ': ' + t);
+    for (const [m, p, d] of g.routen) {
+      const k = m + ' ' + norm(p);
+      if (alle.has(k)) r.doppelt.push(k); alle.add(k);
+      if (!CODE.has(k)) r.fehltImCode.push(k);
+      if (liste.istApiRoute(m, konkret(p)) || DOKU.has(k)) r.freigegeben.push(k);
+      if (liste.AUSGESCHLOSSEN.test(norm(p))) r.ausgeschlossen.push(k);
+      if (/[–;]/.test(d || '')) r.zeichen.push(k + ': ' + d);
+    }
+  }
+  const h = anfrageHtmlLesen(html);
+  if (!h) { r.htmlFehlt.push('Abschnitt id="ap-anfrage" fehlt'); return r; }
+  for (const k of alle) if (!h.routenSet.has(k)) r.htmlFehlt.push(k);
+  for (const k of h.routenSet) if (!alle.has(k)) r.htmlMehr.push(k);
+  r.gruppenUngleich = h.gruppen.join(',') !== gruppenListe.map((g) => g.id + '|' + g.titel).join(',');
+  if (/[–;]/.test(h.text)) r.zeichen.push('api.html Abschnitt 09: ' + (h.text.match(/.{0,40}[–;].{0,40}/) || [''])[0].replace(/\s+/g, ' '));
+  return r;
+}
+const a7Ok = (r) => !r.fehltImCode.length && !r.freigegeben.length && !r.ausgeschlossen.length && !r.doppelt.length
+  && !r.anzahl.length && !r.htmlFehlt.length && !r.htmlMehr.length && !r.gruppenUngleich && !r.zeichen.length;
+const GR = liste.API_AUF_ANFRAGE;
+const r7 = a7(GR, HTML);
+const zahlAA = GR.reduce((s, g) => s + g.routen.length, 0);
+pruef('A7 Liste gelesen (mind. 6 Gruppen, mind. 20 Routen)', GR.length >= 6 && zahlAA >= 20, { gruppen: GR.length, routen: zahlAA });
+pruef('A7 jede Gruppe 2 bis 6 Endpunkte', r7.anzahl.length === 0, r7.anzahl);
+pruef('A7 kein Endpunkt doppelt', r7.doppelt.length === 0, r7.doppelt);
+pruef('A7 jede Route existiert im Code', r7.fehltImCode.length === 0, r7.fehltImCode);
+pruef('A7 keine Route steht in API_ROUTEN oder unter Endpunkte', r7.freigegeben.length === 0, r7.freigegeben);
+pruef('A7 keine Route aus ausgeschlossenen Bereichen', r7.ausgeschlossen.length === 0, r7.ausgeschlossen);
+pruef('A7 api.html zeigt jede Route der Liste', r7.htmlFehlt.length === 0, r7.htmlFehlt);
+pruef('A7 api.html zeigt keine Route ausserhalb der Liste', r7.htmlMehr.length === 0, r7.htmlMehr);
+pruef('A7 Gruppen in api.html gleich (Kennung, Titel, Reihenfolge)', !r7.gruppenUngleich, anfrageHtmlLesen(HTML) && anfrageHtmlLesen(HTML).gruppen);
+pruef('A7 Kundentext ohne „–“ und „;“', r7.zeichen.length === 0, r7.zeichen);
+const hA = anfrageHtmlLesen(HTML) || { teil: '' , text: '' };
+pruef('A7 Abschnitt nennt Kontakt info@dealpilot.immo', /mailto:info@dealpilot\.immo/.test(hA.teil));
+pruef('A7 Abschnitt sagt „auf Anfrage für deinen Schlüssel frei“', /auf Anfrage für deinen Schlüssel frei/.test(hA.text));
+pruef('A7 Sprungnavigation fuehrt auf #ap-anfrage', /<a href="#ap-anfrage"/.test(HTML));
+/* durch die echte Middleware: weiter 403, mit Hinweis „auf Anfrage“ */
+LAGE.plan = plan({ api_access: true }); LAGE.zusatz = null;
+let aaGesperrt = 0; const aaOffen = [];
+for (const g of GR) for (const [m, p] of g.routen) {
+  const x = await lauf(mitKey('crud'), m, konkret(p));
+  const b = x.body || {};
+  if (!x.weiter && x.status === 403 && b.code === 'API_ROUTE_NICHT_FREIGEGEBEN' && b.auf_anfrage === true
+    && /auf Anfrage/.test(b.error) && /info@dealpilot\.immo/.test(b.error) && !/[–;]/.test(b.error)) aaGesperrt++;
+  else aaOffen.push(m + ' ' + p + ' -> ' + x.status + ' ' + JSON.stringify(b).slice(0, 120));
+}
+pruef('A7 jede Route „auf Anfrage“ bleibt mit Schluessel 403, Meldung mit Hinweis und Kontakt (' + zahlAA + ')', aaOffen.length === 0, aaOffen.slice(0, 5));
+const nichtAA = await lauf(mitKey('crud'), 'GET', '/api/v1/admin/users');
+pruef('A7 andere interne Route: kein Hinweis „auf Anfrage“', nichtAA.body && nichtAA.body.auf_anfrage === false && !/auf Anfrage/.test(nichtAA.body.error), nichtAA.body);
+pruef('A7 istAufAnfrage trifft keinen Endpunkt der Freigabeliste', liste.API_ROUTEN.every(([m, , d]) => !liste.istAufAnfrage(m, konkret(d))));
+/* Gegenproben */
+const mit = (extra) => GR.map((g, i) => (i === 0 ? Object.assign({}, g, { routen: g.routen.slice(0, 5).concat([extra]) }) : g));
+pruef('A7 Gegenprobe: erfundene Route -> rot', !a7Ok(a7(mit(['GET', '/tax-records/gibt-es-nicht', 'x']), HTML)) && a7(mit(['GET', '/tax-records/gibt-es-nicht', 'x']), HTML).fehltImCode.length === 1);
+pruef('A7 Gegenprobe: freigegebene Route -> rot', a7(mit(['GET', '/objects', 'x']), HTML).freigegeben.length === 1);
+pruef('A7 Gegenprobe: Admin-Route -> rot', a7(mit(['GET', '/admin/users', 'x']), HTML).ausgeschlossen.length === 1);
+pruef('A7 Gegenprobe: Zugangsdaten -> rot', a7(mit(['GET', '/immometrica/credentials', 'x']), HTML).ausgeschlossen.length === 1);
+pruef('A7 Gegenprobe: Liste ohne Eintrag -> HTML mehr -> rot', a7(GR.map((g, i) => (i === 0 ? Object.assign({}, g, { routen: g.routen.slice(1) }) : g)), HTML).htmlMehr.length === 1);
+const htmlOhne = HTML.replace(/<div class="ep"><span class="mm get">GET<\/span><span class="path">\/erinnerungen<\/span>/, '<div class="ep">');
+pruef('A7 Gegenprobe: Zeile in api.html fehlt -> rot', a7(GR, htmlOhne).htmlFehlt.length === 1);
+pruef('A7 Gegenprobe: Semikolon im Text -> rot', a7(GR.map((g, i) => (i === 0 ? Object.assign({}, g, { text: g.text + '; x' }) : g)), HTML).zeichen.length === 1);
 
 const z = liste.zahlenJeBereich();
 console.log('Freigabeliste: ' + z.gesamt + ' Eintraege · read ' + z.read + ' · write ' + z.write + ' · crud ' + z.crud
