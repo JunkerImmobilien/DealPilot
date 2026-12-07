@@ -170,7 +170,10 @@
     };
     var V = D.verfahren;
     function z(s, name, zusatz, u, m, o, f) { V.push({ schluessel: s, name: name, zusatz: zusatz || null, unten: u, mitte: m, oben: o, fuehrend: !!f, abw_zur_mpi_pct: s === 'mpi' ? null : rund1(abw(m, mw)) }); }
-    z('mpi', 'Marktpreisindikation', mitAb ? 'nach ' + dez(ab, 1) + ' % Abschlag auf Angebotspreise' : 'aus Angebotspreisen vergleichbarer Objekte', lo, mw, hi, fu === 'vergleichswert' && vw == null);
+    /* mb-altabschlag (07.12.2026) · ohne Abschlag-Spalte stammt der Bericht von vor v2367 (Angebotsniveau) - so sagen, nichts nachrechnen */
+    var altB = ab == null && h.angebot_abschlag_pct == null;
+    D.altbericht_ohne_abschlag = altB;
+    z('mpi', 'Marktpreisindikation', mitAb ? 'nach ' + dez(ab, 1) + ' % Abschlag auf Angebotspreise' : (altB ? 'ohne Abschlag auf Angebotspreise (älterer Bericht, bitte neu abrufen)' : 'aus Angebotspreisen vergleichbarer Objekte'), lo, mw, hi, fu === 'vergleichswert' && vw == null);
     if (mitAb) z('mpi_roh', 'ohne Abschlag', 'Angebotsniveau, wie es im Markt ausgeschrieben ist', D.ohne_abschlag.unten, roh, D.ohne_abschlag.oben, false);
     if (ew != null) z('ertragswert', D.ertragswert.vor_bog ? 'Ertragswert (vor besonderen objektspezifischen Grundstücksmerkmalen)' : (D.ertragswert.vorlaeufig ? 'Ertragswert (vorläufig)' : 'Ertragswert'),
       D.ertragswert.lzs_pct != null ? 'Liegenschaftszins ' + dez(D.ertragswert.lzs_pct, 2) + ' %' + (D.ertragswert.lzs_stufe ? ', Stufe ' + D.ertragswert.lzs_stufe : '') : null,
