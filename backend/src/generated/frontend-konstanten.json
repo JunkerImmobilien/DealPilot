@@ -1,10 +1,10 @@
 {
- "erzeugt_am": "2026-12-07T17:51:51.481Z",
+ "erzeugt_am": "2026-12-07T17:54:52.583Z",
  "quellen": {
   "voice-import": "b9abd28ca57f479a",
   "objektart-felder": "46e254960c4dab16",
   "storage": "90de83ca829359d9",
-  "index-html": "e8228653d3ea5794",
+  "index-html": "e3e8d04081bb6c65",
   "grest": "81f3fb0a4de3a6cf",
   "config": "babe97d5f61dfbd1"
  },
@@ -6185,10 +6185,10 @@
     "stand": {
      "hilfeThemen": 19,
      "hilfeAbschnitte": 199,
-     "claude": 89,
+     "claude": 93,
      "felder": 112,
      "aktionen": 10,
-     "eintraege": 400,
+     "eintraege": 404,
      "rubriken": 20
     },
     "rubriken": [
@@ -6680,6 +6680,7 @@
          "c-immometrica_angebote",
          "c-tagesplan",
          "c-postfach",
+         "c-partner_cockpit",
          "c-objekt_termine",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
@@ -6715,6 +6716,7 @@
          "c-vivi_abrechnung",
          "c-track_record",
          "c-ablage",
+         "c-partner_cockpit",
          "c-objekt_verkauf",
          "c-objekt_versicherungen",
          "c-objekt_energie",
@@ -6751,6 +6753,9 @@
          "c-status",
          "c-fehlend",
          "c-vorgaben",
+         "c-partner_anmerkung",
+         "c-partner_uebergeben",
+         "c-mieterhoehung_schreiben",
          "c-bestaetigung",
          "c-loeschen"
         ]
@@ -6794,6 +6799,7 @@
          "c-mpi_ohne_objekt",
          "c-pdf",
          "c-mpi_automatik",
+         "c-mieterhoehung_schreiben",
          "c-kosten"
         ]
        },
@@ -8928,6 +8934,45 @@
       "sagen": "Welche Aufgaben hat mir mein Steuerberater gestellt?"
      },
      {
+      "id": "c-partner_cockpit",
+      "r": "claude",
+      "frage": "Kann Claude mein Partner-Cockpit zeigen?",
+      "a": "Ja, wenn du das Paket Partner hast oder Berater im Team eines Partners bist. Claude zeigt deine Kundenplätze, verbundene Kunden, neue Kundenstände, Antworten auf deine Anmerkungen, offene Aufgaben und laufende Übergaben, dazu jeden Kunden als Karte mit seinen Objekten und dem Score. Deine Kunden heißen dort Kunde 1, Kunde 2 und so weiter, ihre Namen und Adressen bleiben in DealPilot.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "partner cockpit partnercockpit kunden mandanten plaetze kundenplatz kundenstaende steuerberater kanzlei berater freigabe",
+      "sagen": "Zeig mir mein Partner-Cockpit.",
+      "m": [
+       "ansicht"
+      ]
+     },
+     {
+      "id": "c-partner_anmerkung",
+      "r": "claude",
+      "frage": "Kann Claude meinen Kunden Anmerkungen schreiben?",
+      "a": "Ja. Claude legt eine Anmerkung als Entwurf an einem gesendeten Stand deines Kunden an, etwa Bitte prüfen oder Bitte nachreichen, und gibt alle Entwürfe auf dein Ja an den Kunden zurück. Er bekommt eine Aufgabe in DealPilot und, wenn für ihn eingeschaltet, eine kurze E-Mail in deiner Marke.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "anmerkung anmerken rueckmeldung zurueck an kunden nachreichen pruefen hinweis mandant",
+      "sagen": "Schreib Kunde 2 zum Kaufpreis, er soll den Kaufvertrag nachreichen.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
+      "id": "c-partner_uebergeben",
+      "r": "claude",
+      "frage": "Kann Claude ein Objekt an meinen Kunden übergeben?",
+      "a": "Ja, ein eigenes Objekt. Claude fragt vorher, dann schickt DealPilot deinem Kunden eine E-Mail in deiner Marke mit einem Link, 30 Tage gültig. Er bekommt eine Kopie, dein Objekt bleibt bei dir. An eine neue Adresse geht es nur mit einem freien Kundenplatz.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben",
+      "sagen": "Übergib Objekt 2026-004 an Kunde 2.",
+      "m": [
+       "fragt"
+      ]
+     },
+     {
       "id": "c-todos",
       "r": "claude",
       "frage": "Was ist bei meinen Objekten noch offen?",
@@ -9052,6 +9097,19 @@
       "sagen": "Zeig mir die Liste aller Einheiten mit Mietpotenzial, jetzt mögliche zuerst.",
       "m": [
        "ansicht"
+      ]
+     },
+     {
+      "id": "c-mieterhoehung_schreiben",
+      "r": "claude",
+      "frage": "Kann Claude ein Mieterhöhungsschreiben erstellen?",
+      "a": "Ja, für eine Wohnung. Claude nennt dir vorher Miete heute, neue Miete, Begründung mit der Vergleichsmiete und ab wann sie gilt, und erstellt nach deinem Ja das Schreiben als PDF in der Ablage des Objekts. Den Namen des Mieters setzt nur DealPilot ein. Es bleibt ein Muster, keine Rechtsberatung, verschickt wird es von dir.",
+      "q": "claude",
+      "vorschau": "mcp",
+      "worte": "mieterhoehung schreiben brief verlangen 558a zustimmung mieter pdf erhoehungsverlangen",
+      "sagen": "Erstell das Mieterhöhungsschreiben für Wohnung 2 in Objekt 2026-001.",
+      "m": [
+       "fragt"
       ]
      },
      {
@@ -15628,7 +15686,7 @@
   }
  },
  "inhalt": {
-  "hilfe_gesamt": "c6260c867d13885f",
+  "hilfe_gesamt": "fbc6f1a459b3dfa5",
   "anlegerprofile": "e04b10da5180ec83",
   "profil_grenzen": "a45961c7ded2b695",
   "hilfe": "68614590de08cfe6",

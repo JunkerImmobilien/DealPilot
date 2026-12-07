@@ -16,12 +16,13 @@ const schwaerzen = require('./mcpSchwaerzen');
 const visuell = require('./mcp/visuell');   /* v5970 · Steckbrief, Vergleich, Score, Quick-Check mit Ansicht (MCP Apps) */
 const tagesplan = require('./mcp/tagesplan');   /* v6140 · Tagesplan des Hubs mit Ansicht (services/mcp/tagesplan.js) */
 const postfach = require('./mcp/postfach');   /* v6160 · Postfach des Hubs mit Ansicht (services/mcp/postfach.js) */
+const partner = require('./mcp/partner');   /* v6520 · Partner-Cockpit nur für Partner (Plan-Merkmal reseller) und Berater im Team */
 const makler = require('./mcp/makler');   /* v6360 · Makler-Werkzeuge des Hubs nur mit Linie Makler, Vorhaben mit einer Rückfrage, Ansichten */
 const objekte = require('./mcp/objekte');
 const rueckmeldung = require('./mcp/rueckmeldung');   /* v6400 · Rückmeldung der Ansichten (Brücke in ansichtStil.js), nur für Ansichten sichtbar */   /* v6390 · objekte_liste, objekte_rangliste, portfolio_lesen mit Ansicht (Karten, Rangliste, Portfolio) */
 
 const VERSIONEN = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const SERVER_VERSION = '6510';   /* v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
+const SERVER_VERSION = '6520';   /* v6520 · Partner-Cockpit (partner_cockpit, partner_kunde mit Ansicht, Anmerkung schreiben, Rückmeldung senden, Objekt übergeben), nur für Partner, Kunden nur als Platzhalter · v6510 · mieterhoehung_schreiben (Mieterhöhungsverlangen § 558a BGB als PDF, Knopf in der Ansicht Mietpotenzial) */
 const KONTAKT = 'info@dealpilot.immo';
 const WEBSEITE = 'https://dealpilot.immo';
 
@@ -62,7 +63,9 @@ const ANLEITUNG = 'DealPilot ist die Software für Immobilieninvestoren (Kennzah
   + 'Regel (11) und (13) gelten weiter. '   /* v6430 · v6450 */
   + '(18) Ankauf, Bestand und Strategie: im Ankauf quickcheck_auswertung, score_detail und objekt_steckbrief, im Bestand objekt_steckbrief, objekt_cockpit, jahresabschluss und portfolio_lesen, '
   + 'für Ist, Soll und Zielbild objekt_zielbild, für die Steuer objekt_steuer (Anlage V, AfA, Steuerwirkung, Halter, 15-%-Grenze). Im Bestand nie eine Kaufempfehlung oder einen Zielkaufpreis, sondern halten und optimieren. '
-  + 'Zeigt ein Werkzeug eine Soll-, Ziel- oder Neuvermietungsmiete statt der Ist-Miete, sag dazu den Satz unter hochrechnung: ' + require('./mcp/strategie').HOCHRECHNUNG;   /* v6450 */
+  + 'Zeigt ein Werkzeug eine Soll-, Ziel- oder Neuvermietungsmiete statt der Ist-Miete, sag dazu den Satz unter hochrechnung: ' + require('./mcp/strategie').HOCHRECHNUNG   /* v6450 */
+  + ' (19) Partner (nur mit Partner-Paket): Überblick über Kunden und Plätze mit partner_cockpit, ein Kunde mit partner_kunde, Anmerkungen mit partner_anmerkung_schreiben '
+  + 'und partner_rueckmeldung_senden, eigenes Objekt an einen Kunden mit partner_objekt_uebergeben. Kunden heißen dort Kunde 1, Kunde 2 usw., nenne nie einen erfundenen Namen.';   /* v6520 */
 
 /* v5930 · Marcel 03.12.2026: Inhalte von Belegen und Unterlagen nur mit dem eigenen Häkchen der Verbindung (mcp_zugaenge.dokumente_lesen) */
 const TEXT_DOKUMENTE_AUS = 'Das Lesen von Inhalten deiner Belege und Unterlagen ist für diese Verbindung ausgeschaltet. Nichts wurde gelesen. '
@@ -202,7 +205,7 @@ async function bearbeiten(msg, z, b) {
     case 'ping': return istHinweis ? null : { jsonrpc: '2.0', id: id, result: {} };
     case 'tools/list': {
       const k = await konto(z);
-      const eigene = werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); });
+      const eigene = await partner.filtern(werkzeuge.liste().filter((w) => { const f = werkzeuge.finde(w.name); return rechte.darf(w.name, f && f.stufe, k.dp); }), z.user_id, k.plan);   /* v6520 */
       const tp = tagesplan.eintrag(k.hub);   /* v6140 · nur mit verknüpftem Hub, der tagesliste anbietet */
       const pf = postfach.eintrag(k.hub);   /* v6160 · nur mit verknüpftem Hub, der mails anbietet */
       /* v6140c · hub_tagesliste nicht zusätzlich listen, wenn tagesplan da ist: Claude nahm am 04.12.2026 (Prod, mcp_protokoll 11:07:05)
@@ -275,6 +278,11 @@ async function eigenerAufruf(id, z, name, args, b, t0) {
     if (!rechte.darf(name, w.stufe, k.dp)) {
       zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
       return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'paket', hinweis: rechte.TEXT_GESPERRT }), true);
+    }
+    /* v6520 · Partner-Werkzeuge nur mit Partner-Paket bzw. als Berater im Team (die Werkzeuge prüfen es selbst noch einmal) */
+    if (partner.istPartnerWerkzeug(name) && !(await partner.zugang(z.user_id, k.plan))) {
+      zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);
+      return _textErgebnis(id, _json({ ok: false, nicht_ausgefuehrt: true, gesperrt: 'partner', hinweis: partner.TEXT_GESPERRT }), true);
     }
     if (werkzeuge.INHALT_WERKZEUGE[name] && z.dokumente_lesen !== true) {
       zugang.protokoll(z.user_id, z.zugang_id, name, false, Date.now() - t0);

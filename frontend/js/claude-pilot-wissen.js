@@ -2,8 +2,8 @@
    (services/mcpWerkzeuge.liste(), services/mcp/*.js) und den Texten in tools/claude-pilot-tabelle.mjs. Nicht von Hand ändern,
    neu erzeugen mit: node tools/claude-pilot-wissen.mjs */
 window.DpClaudePilotWissen = {
- "werkzeuge": 131,
- "eintraege": 89,
+ "werkzeuge": 137,
+ "eintraege": 93,
  "rubriken": [
   {
    "id": "ansichten",
@@ -1360,6 +1360,66 @@ window.DpClaudePilotWissen = {
    "worte": "partner steuerberater berater makler aufgaben gestellt erinnerung"
   },
   {
+   "id": "partner_cockpit",
+   "rubriken": [
+    "ansichten",
+    "lesen"
+   ],
+   "frage": "Kann Claude mein Partner-Cockpit zeigen?",
+   "antwort": "Ja, wenn du das Paket Partner hast oder Berater im Team eines Partners bist. Claude zeigt deine Kundenplätze, verbundene Kunden, neue Kundenstände, Antworten auf deine Anmerkungen, offene Aufgaben und laufende Übergaben, dazu jeden Kunden als Karte mit seinen Objekten und dem Score. Deine Kunden heißen dort Kunde 1, Kunde 2 und so weiter, ihre Namen und Adressen bleiben in DealPilot.",
+   "sagen": "Zeig mir mein Partner-Cockpit.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": false,
+   "kostet": false,
+   "ansicht": true,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_cockpit",
+    "partner_kunde"
+   ],
+   "worte": "partner cockpit partnercockpit kunden mandanten plaetze kundenplatz kundenstaende steuerberater kanzlei berater freigabe"
+  },
+  {
+   "id": "partner_anmerkung",
+   "rubriken": [
+    "aendern"
+   ],
+   "frage": "Kann Claude meinen Kunden Anmerkungen schreiben?",
+   "antwort": "Ja. Claude legt eine Anmerkung als Entwurf an einem gesendeten Stand deines Kunden an, etwa Bitte prüfen oder Bitte nachreichen, und gibt alle Entwürfe auf dein Ja an den Kunden zurück. Er bekommt eine Aufgabe in DealPilot und, wenn für ihn eingeschaltet, eine kurze E-Mail in deiner Marke.",
+   "sagen": "Schreib Kunde 2 zum Kaufpreis, er soll den Kaufvertrag nachreichen.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_anmerkung_schreiben",
+    "partner_rueckmeldung_senden"
+   ],
+   "worte": "anmerkung anmerken rueckmeldung zurueck an kunden nachreichen pruefen hinweis mandant"
+  },
+  {
+   "id": "partner_uebergeben",
+   "rubriken": [
+    "aendern"
+   ],
+   "frage": "Kann Claude ein Objekt an meinen Kunden übergeben?",
+   "antwort": "Ja, ein eigenes Objekt. Claude fragt vorher, dann schickt DealPilot deinem Kunden eine E-Mail in deiner Marke mit einem Link, 30 Tage gültig. Er bekommt eine Kopie, dein Objekt bleibt bei dir. An eine neue Adresse geht es nur mit einem freien Kundenplatz.",
+   "sagen": "Übergib Objekt 2026-004 an Kunde 2.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "partner_objekt_uebergeben"
+   ],
+   "worte": "uebergeben uebergabe objekt schicken senden an kunden mandant weitergeben"
+  },
+  {
    "id": "todos",
    "rubriken": [
     "aufgaben"
@@ -1557,6 +1617,26 @@ window.DpClaudePilotWissen = {
     "mietpotenzial_portfolio"
    ],
    "worte": "mietpotenzial portfolio bestand alle objekte liste jetzt moeglich mieterhoehung mehrmiete summe termin"
+  },
+  {
+   "id": "mieterhoehung_schreiben",
+   "rubriken": [
+    "aendern",
+    "berichte"
+   ],
+   "frage": "Kann Claude ein Mieterhöhungsschreiben erstellen?",
+   "antwort": "Ja, für eine Wohnung. Claude nennt dir vorher Miete heute, neue Miete, Begründung mit der Vergleichsmiete und ab wann sie gilt, und erstellt nach deinem Ja das Schreiben als PDF in der Ablage des Objekts. Den Namen des Mieters setzt nur DealPilot ein. Es bleibt ein Muster, keine Rechtsberatung, verschickt wird es von dir.",
+   "sagen": "Erstell das Mieterhöhungsschreiben für Wohnung 2 in Objekt 2026-001.",
+   "kosten": "",
+   "hub": false,
+   "fragtVorher": true,
+   "kostet": false,
+   "ansicht": false,
+   "pdf": false,
+   "werkzeuge": [
+    "mieterhoehung_schreiben"
+   ],
+   "worte": "mieterhoehung schreiben brief verlangen 558a zustimmung mieter pdf erhoehungsverlangen"
   },
   {
    "id": "verbinden_wie",
